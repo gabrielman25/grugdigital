@@ -116,6 +116,9 @@ blocky character wearing it, uncropped) and drop or paste it on the page (or the
 await GrugMinecraft.importRoblox(image)   // → { kind: 'shirt' | 'pants' | 'outfit', match, top, bottom }
 ```
 
+Four examples are on the From Roblox tab (a suit jacket, a blue jacket, jeans, a cami and shorts):
+`GrugMinecraft.robloxExamples()` lists them with their URLs, and `importRoblox(url)` converts one.
+
 Shirts become the top, pants the bottoms (Roblox pants that also paint the torso are shown with no top, as in Roblox).
 Anything the item leaves bare takes the skin tone. The picture only shows the front, so the sides and back are filled in
 from it. `{ as: 'shirt' }` or `{ as: 'pants' }` forces the kind. Only use pictures the person has the right to use.

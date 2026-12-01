@@ -748,6 +748,19 @@ async function importRoblox(src, opts){
   toast('Converted from Roblox'); emit('roblox');
   return { kind, match, cover, top: state.top, bottom: state.bottom, under: !!(state.rbx.pants && state.rbx.pants.under && state.bottom === 'rbx-pants') };
 }
+/* the examples on the From Roblox tab: catalog pictures of two shirts and two pants (heads flattened, like the mannequin) */
+const RBX_EXAMPLES = [
+  { id: 'suit-jacket', name: 'Suit jacket', kind: 'Shirt' }, { id: 'blue-jacket', name: 'Blue jacket', kind: 'Shirt' },
+  { id: 'jeans', name: 'Jeans', kind: 'Pants' }, { id: 'cami-and-shorts', name: 'Cami and shorts', kind: 'Pants' },
+];
+const exSrc = id => `/agents/minecraft/roblox-examples/${id}.png`;
+$('#rEx').innerHTML = RBX_EXAMPLES.map(e => `<button data-ex="${e.id}" title="Convert the ${esc(e.name)}"><img src="${exSrc(e.id)}" alt="Roblox catalog picture: ${esc(e.name)}" loading="lazy">${esc(e.name)}<small>${e.kind}</small></button>`).join('');
+$('#rEx').addEventListener('click', async e => {
+  const b = e.target.closest('[data-ex]'); if (!b) return;
+  const ex = RBX_EXAMPLES.find(x => x.id === b.dataset.ex);
+  $$('#rEx button').forEach(x => x.classList.toggle('on', x === b));
+  try { await importRoblox(exSrc(ex.id), { name: ex.name }); } catch (err) { rsay(err.message, 'err'); }
+});
 const rsay = (t, kind) => { const m = $('#rMsg'); if (!m) return; m.textContent = t; m.className = 'msg' + (kind ? ' ' + kind : ''); };
 
 /* ================================================================
@@ -829,6 +842,7 @@ const api = window.GrugMinecraft = {
   paintOutfit, prompt: o => prompt(o), copyTemplate, copyPrompt, downloadTemplate, templateDataURL: () => ensureReference().canvas.toDataURL('image/png'),
   wear: async (image, o) => { await whenReady; await loadPainted(image, { review: !!(o && o.review) }); if (o && o.review) return status(); const st = await wearIt(); return { ...st, match: painted.match, note: painted.match < 0.8 ? 'The silhouette match is low: check the 3D view; if it looks wrong, ask Gemini again for the same picture with nothing moved.' : 'Looks lined up.' }; },
   importRoblox: async (image, o) => { await whenReady; return importRoblox(image, o); },
+  robloxExamples: () => RBX_EXAMPLES.map(e => ({ ...e, url: location.origin + exSrc(e.id) })),
   wearIt, match: () => painted ? painted.match : null, autoAlign: () => painted ? autoAlign() : null,
   skinDataURL: () => skin ? skin.toDataURL('image/png') : null, download,
   // self-test: the reference picture as if Gemini had painted the current skin onto it perfectly (feed it to wear() to check the round trip)
