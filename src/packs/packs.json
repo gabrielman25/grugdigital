@@ -1,0 +1,169 @@
+{
+  "_about": "The avatar accessory packs that get their own pages under /packs/ (written by src/packs/build.py). Each pack's items (names, descriptions, triangle counts, which are free) are in items.json, read from the pack's asset zoo on itch.io; the words here are written by hand. 'blocky' packs fit the blocky 8x8 head and are listed on /packs/blocky-hats/; the others are for rounded avatar heads and are listed there separately, never called blocky. 'groups' sorts the items into tables: each group takes the names listed (in that order) and the last group with an empty list takes whatever is left. Prices are the regular itch.io prices (itch shows sales).",
+  "hub": {
+    "url": "/packs/blocky-hats/",
+    "title": "Blocky hats and accessories for 3D games · Low-poly, free to try · Grug Digital",
+    "h1": "Blocky hats and accessories",
+    "desc": "Low-poly hats, helmets, crowns, hair, wings and headwear made for blocky 8x8-head avatars, as OBJ in metres and Roblox studs, for Roblox, Unity, Godot and Blender. Six packs on itch.io, many of the models free."
+  },
+  "packs": [
+    {
+      "slug": "hats-headgear",
+      "name": "Hats & Headgear",
+      "itch": "https://polysw.itch.io/hats-headgear",
+      "price": "$7.99",
+      "blocky": true,
+      "kw": "blocky-hats",
+      "kind": "blocky hats, crowns, helmets and glasses",
+      "short": "Top hats, crowns, helmets, wizard hats, glasses and masks.",
+      "intro": "Sixty-seven hats, crowns, helmets, glasses and masks, each one modelled to sit on a blocky 8x8 head. There are top hats and beanies, a Viking helmet and a knight helm, wizard and witch hats, astronaut and gold helmets, cat ears, devil horns, a pumpkin head and a curly mustache. Twenty of them are in the free download, so you can check the fit in your own game before you buy the rest.",
+      "best": "A big wardrobe in one go: avatar shops, dress-up games, RPG loot, simulators and obbies.",
+      "formats": "OBJ in metres and in Roblox studs",
+      "guide": "Roblox, Blender, Unity and Godot",
+      "credit": "Textures: Pixel Perfection by XSSheep, CC BY-SA 4.0.",
+      "groups": [
+        ["Hats and caps", ["Top Hat", "Magician's Top Hat", "White Top Hat", "Bowler Hat", "Fedora", "Cowboy Hat", "Pirate Captain Hat", "Red Pompom Beanie", "Teal Pompom Beanie", "Cream Pompom Beanie", "Frog Beanie", "Red Baseball Cap", "Blue Baseball Cap", "Propeller Cap", "Sailor Cap", "Red Beret", "Denim Bucket Hat", "Straw Sun Hat", "Graduation Cap", "Detective Deerstalker", "Jester Cap", "Party Hat", "Santa Hat", "Chef Toque", "UFO Hat", "Red Mushroom Cap", "Brown Mushroom Cap"]],
+        ["Wizard and witch hats", ["Starry Wizard Hat", "Plum Wizard Hat", "Witch Hat"]],
+        ["Crowns, tiaras and halos", ["Royal Gold Crown", "Ice Crown", "Silver Tiara", "Flower Crown", "Golden Halo"]],
+        ["Helmets", ["Knight Helm", "Viking Helmet", "Hard Hat", "Miner Headlamp Helmet", "Iron Helmet", "Gold Helmet", "Diamond Helmet", "Emerald Helmet", "Astronaut Helmet", "Gold Visor Space Helmet"]],
+        ["Ears, horns and headbands", ["Cat Ears", "Bunny Ears", "Bear Ears", "Devil Horns", "Reindeer Antlers", "Bee Antennae", "Unicorn Headband"]],
+        ["Glasses and goggles", ["Sunglasses", "Aviator Goggles", "Heart Glasses", "Round Glasses", "Lab Goggles", "Steampunk Goggles", "VR Visor"]],
+        ["Masks, heads and the rest", []]
+      ]
+    },
+    {
+      "slug": "bows-buns-blooms",
+      "name": "Bows, Buns & Blooms",
+      "itch": "https://polysw.itch.io/bows-buns-blooms",
+      "price": "$5.99",
+      "blocky": true,
+      "kw": "blocky-hair-accessories",
+      "kind": "blocky hairstyles, bows, clips and tiaras",
+      "short": "13 hairstyles and 30 bows, clips, flowers and tiaras.",
+      "intro": "Forty-three hairstyles and hair accessories for a blocky 8x8 head. Thirteen hairstyles, from space buns and twin braids to afro puffs, a hime cut and a pixie cut, and thirty bows, clips, flowers, tiaras, halos and hats that stack on top of any of them. Fourteen are free, four hairstyles among them.",
+      "best": "Character creators and dress-up games that need hair as well as hats.",
+      "formats": "OBJ in metres and in Roblox studs",
+      "guide": "Roblox, Blender, Unity and Godot",
+      "groups": [
+        ["Hairstyles", ["Bubblegum Pigtails", "Messy Top Bun", "High Ponytail", "Blunt Bob", "Lavender Space Buns", "Long Waves", "Twin Braids", "Side Braid", "Afro Puffs", "Hime Cut", "Pastel Rainbow Hair", "Twin Drills", "Rosy Pixie Cut"]],
+        ["Bows", ["Big Pink Bow", "Velvet Back Bow", "Polka-Dot Bow", "Twin Mini Bows", "Lace Ribbon Bow"]],
+        ["Clips and pins", ["Star Clips", "Heart Clips", "Butterfly Clips", "Strawberry Clip", "Pastel Bobby Pins", "Sunflower Clip", "Sakura Kanzashi"]],
+        ["Flowers, tiaras and halos", ["Hibiscus Flower", "Daisy Chain", "Rose Wreath", "Princess Tiara", "Heart Tiara", "Heart Halo", "Starlight Circlet"]],
+        ["Headbands, hats and the rest", []]
+      ]
+    },
+    {
+      "slug": "wings-capes-pet-gear",
+      "name": "Wings, Capes & Pet Gear",
+      "itch": "https://polysw.itch.io/wings-capes-pet-gear",
+      "price": "$4.99",
+      "blocky": true,
+      "kw": "blocky-avatar-accessories",
+      "kind": "blocky wings, capes, backpacks and pet hats",
+      "short": "Wings, capes, a jetpack, mini pet hats and emotes.",
+      "intro": "Back items and extras for a blocky avatar: angel, demon, butterfly and fairy wings, a hero cape and a royal cape, a jetpack and an adventure backpack, all sitting on the shoulders. It also has mini hats for pets (a top hat, a wizard hat, a crown, a cowboy hat and a mandarin orange) and four floating emotes. Seven of the twenty-two are free.",
+      "best": "Back slots, pet systems and emote bubbles, next to the hats in the other packs.",
+      "formats": "OBJ in metres and in Roblox studs",
+      "guide": "Roblox, Blender, Unity and Godot",
+      "credit": "Textures: Pixel Perfection by XSSheep, CC BY-SA 4.0.",
+      "groups": [
+        ["Wings and capes", ["Angel Wings", "Demon Wings", "Butterfly Wings", "Fairy Wings", "Hero Cape", "Royal Cape"]],
+        ["Backpacks", ["Adventure Backpack", "Jetpack"]],
+        ["Pet hats", ["Pet Party Hat", "Pet Crown", "Pet Top Hat", "Pet Wizard Hat", "Pet Bow", "Pet Daisy", "Pet Halo", "Pet Beanie", "Pet Cowboy Hat", "Mandarin Hat"]],
+        ["Emotes", []]
+      ]
+    },
+    {
+      "slug": "kawaii-critter-hats",
+      "name": "Kawaii Critter Hats",
+      "itch": "https://polysw.itch.io/kawaii-critter-hats",
+      "price": "$3.99",
+      "blocky": true,
+      "kw": "blocky-hats",
+      "kind": "cute blocky animal hats and hoods",
+      "short": "Animal hoods and ears, and critters that ride on your head.",
+      "intro": "Twelve cute critter hats for a blocky 8x8 head: fawn, black cat and bunny hoods, deer ears with a bow, and little animals that ride on top of your head, like a sleeping kitten, a mama kiwi with her chick, a koala in shades and a blue morpho butterfly. There's a full goat mask and a sprout too. The droopy cat ears and the big white bow are free.",
+      "best": "Cute games, pet games and cosmetic shops.",
+      "formats": "OBJ in metres and in Roblox studs",
+      "guide": "Roblox, Blender, Unity and Godot",
+      "groups": [
+        ["Every critter hat", []]
+      ]
+    },
+    {
+      "slug": "winter-wonderland-hats",
+      "name": "Winter Wonderland Hats",
+      "itch": "https://polysw.itch.io/winter-wonderland-hats",
+      "price": "$3.99",
+      "blocky": true,
+      "kw": "blocky-winter-hats",
+      "kind": "blocky winter and Christmas hats",
+      "short": "Ushanka, earmuffs, fur hood, Christmas tree hat and more.",
+      "intro": "Twelve winter and holiday hats for a blocky 8x8 head: an ushanka, chunky earmuffs, a fur hood, a Nordic knit chullo, a ribbon beret, a Christmas tree hat, a holly crown and reindeer antlers with a bow. The green elf hat and the holiday lights headband are free, ready for a seasonal update.",
+      "best": "Winter maps, Christmas events and seasonal shop rotations.",
+      "formats": "OBJ in metres and in Roblox studs",
+      "guide": "Roblox, Blender, Unity and Godot",
+      "groups": [
+        ["Every winter hat", []]
+      ]
+    },
+    {
+      "slug": "y2k-pastel-goth-headwear",
+      "name": "Y2K & Pastel Goth Headwear",
+      "itch": "https://polysw.itch.io/y2k-pastel-goth-headwear",
+      "price": "$3.99",
+      "blocky": true,
+      "kw": "blocky-headwear",
+      "kind": "blocky Y2K and pastel goth headbands, ears and hoods",
+      "short": "Headbands, bunny ears, hoods, a halo and butterfly clips.",
+      "intro": "Twelve Y2K and pastel goth pieces for a blocky 8x8 head: fluffy and polka-dot headbands, plaid bunny ears, a studded emo bow, a striped bunny hood, a pastel halo, a black ribbon, butterfly clips and a bunny beanie with heart goggles. The fluffy fur headband and the pink monkey ears are free.",
+      "best": "Fashion and dress-up games, and avatar shops with a style theme.",
+      "formats": "OBJ in metres and in Roblox studs",
+      "guide": "Roblox, Blender, Unity and Godot",
+      "groups": [
+        ["Every piece", []]
+      ]
+    },
+    {
+      "slug": "cozy-christmas-accessories",
+      "name": "Cozy Christmas Accessories",
+      "itch": "https://polysw.itch.io/cozy-christmas-accessories",
+      "price": "$3.99",
+      "blocky": false,
+      "kw": "avatar-accessories",
+      "kind": "Christmas earmuffs, glasses, jewellery and hair",
+      "short": "Earmuffs, headphones, shades, earrings, necklaces and hair.",
+      "intro": "Twenty-four Christmas accessories for rounded avatar heads (these are not shaped for the blocky 8x8 head): fluffy earmuffs, headphones, five pairs of glasses and shades, earrings, necklaces and four hairstyles. Every piece comes as GLB, FBX and OBJ, upright and rigid, so it attaches to a head bone without any rigging. Three are free.",
+      "best": "Holiday events and avatar shops for smooth, rounded characters.",
+      "formats": "GLB, FBX and OBJ, in metres, Y up",
+      "guide": "Roblox, Blockbench, Blender, Unity and Godot",
+      "note": "The outfits and grey mannequin in the previews are for display only: the download is the accessories.",
+      "groups": [
+        ["Glasses and shades", "eyewear"],
+        ["Earmuffs and headphones", "sound"],
+        ["Earrings", "earrings"],
+        ["Necklaces", "necklaces"],
+        ["Hairstyles", "hair"]
+      ]
+    },
+    {
+      "slug": "shred-season-goggles",
+      "name": "Shred Season Goggles",
+      "itch": "https://polysw.itch.io/shred-season-goggles",
+      "price": "$3.99",
+      "blocky": false,
+      "kw": "snowboard-goggles",
+      "kind": "snowboard and ski goggles",
+      "short": "15 wrap-around snowboard goggles and 5 retro frames.",
+      "intro": "Twenty snowboard and ski goggles for rounded avatar heads (these are not shaped for the blocky 8x8 head): fifteen wrap-around goggles in mirrored, gradient and clear lenses, and five retro frames, each with its own plain or striped strap. Every piece comes as GLB, FBX and OBJ, upright and rigid. Three are free.",
+      "best": "Snow maps, ski and snowboard games, and winter cosmetics.",
+      "formats": "GLB, FBX and OBJ, in metres, Y up",
+      "guide": "Roblox, Blockbench, Blender, Unity and Godot",
+      "note": "The outfits and grey mannequin in the previews are for display only: the download is the goggles.",
+      "groups": [
+        ["Wrap-around snowboard goggles", ["Sunset Mirror Goggles", "Ice Blue Mirror Goggles", "Toxic Lime Goggles", "Rainbow Retro Goggles", "Clear Storm Goggles", "Gold Chrome Goggles", "Night Shift Goggles", "Pink Powder Goggles", "Arctic White Goggles", "Lava Gradient Goggles", "Teal Lagoon Goggles", "Olive Trail Goggles", "Purple Haze Goggles", "Candy Cane Goggles", "Evergreen Goggles"]],
+        ["Retro goggles", []]
+      ]
+    }
+  ]
+}

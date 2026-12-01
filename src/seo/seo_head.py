@@ -117,6 +117,7 @@ def build_pages(G):
                   graph=[{'@type': 'CollectionPage', 'url': SITE + '/packs/', 'name': 'Grug Digital asset packs', 'publisher': {'@id': SITE + '/#org'}, 'keywords': KEYWORDS,
                           'description': 'Low-poly 3D asset packs for Roblox, Unity, Godot and other engines: characters, pets, hats and props, from the Grug Digital store on itch.io.'}],
                   images=[]))
+    P += pack_pages()
     P.append(dict(file='restaurants/index.html', url=SITE + '/restaurants/', title=None, desc=None, og=OG['home'], og_alt='Grug Digital',
                   og_title='Grug for restaurants · A free rewards card, website and dashboard',
                   graph=[{'@type': 'WebPage', 'url': SITE + '/restaurants/', 'name': 'Grug for restaurants', 'publisher': {'@id': SITE + '/#org'},
@@ -129,6 +130,54 @@ def build_pages(G):
         P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=og, og_alt='Grug Digital', og_title=t, graph=[{'@type': 'WebPage', 'url': SITE + u, 'name': t, 'publisher': {'@id': SITE + '/#org'}}], images=[]))
     for f, u in [('tizzy/index.html', '/tizzy/'), ('itch/index.html', '/itch/')]:   # promo landing pages (noindex): just the share card
         P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=OG['studio'], og_alt='Custom Roblox avatars made in the Grug Avatar Studio', graph=None, images=[], nositemap=True))
+    return P
+
+
+def pack_pages():
+    """The accessory pages written by src/packs/build.py: /packs/blocky-hats/ and one page per pack. Their pictures carry
+    their own XMP (src/packs/images.py), and here they get ImageObject data that names the itch.io page as the place to
+    get a licence, which is what Google Images shows as "Licensable"."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('pack_build', os.path.join(ROOT, 'src/packs/build.py'))
+    B = importlib.util.module_from_spec(spec); spec.loader.exec_module(B)
+    LASTMOD = '2026-12-01'
+    crumbs = lambda *L: {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': k + 1, 'name': n, 'item': SITE + u} for k, (n, u) in enumerate(L)]}
+
+    def pimg(p, name):
+        rel = f'static/packs/{p["slug"]}/{p["slug"]}-{p["kw"]}-{name}.webp'
+        title, desc = B.pack_images.meta(p, B.items(p))[rel.rsplit('/', 1)[1]]
+        rights = '© 2026 Grug Digital. ' + (p['credit'] if p.get('credit') else 'All rights reserved.')
+        return rel, {'@type': 'ImageObject', 'contentUrl': f'{SITE}/{rel}', 'url': f'{SITE}/{rel}', 'name': title, 'caption': desc, 'description': desc,
+                     'creator': {'@id': SITE + '/#org'}, 'creditText': 'Grug Digital', 'copyrightNotice': rights, 'copyrightHolder': {'@id': SITE + '/#org'},
+                     'license': p['itch'], 'acquireLicensePage': p['itch']}
+
+    P = []
+    H = B.CFG['hub']
+    hub_imgs = [pimg(p, 'cover') for p in B.BLOCKY + B.ROUND]
+    P.append(dict(file='packs/blocky-hats/index.html', url=SITE + H['url'], title=None, desc=None, og='static/og/blocky-hats-and-accessories.jpg',
+                  og_alt='Covers of six Grug Digital asset packs of blocky hats and accessories', lastmod=LASTMOD,
+                  graph=[{'@type': 'CollectionPage', 'url': SITE + H['url'], 'name': H['h1'], 'description': H['desc'], 'publisher': {'@id': SITE + '/#org'},
+                          'keywords': 'blocky hats, blocky accessories, blocky avatar hats, low poly hats, voxel hats, Roblox hats OBJ, free 3D hats, 8x8 head, Grug Digital',
+                          'mainEntity': {'@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': k + 1, 'url': f'{SITE}/packs/{p["slug"]}/', 'name': p['name']}
+                                                                                  for k, p in enumerate(B.BLOCKY + B.ROUND)]},
+                          'image': [o for _, o in hub_imgs]},
+                         crumbs(('Asset packs', '/packs/'), ('Blocky hats and accessories', H['url']))],
+                  images=['static/og/blocky-hats-and-accessories.jpg'] + [r for r, _ in hub_imgs]))
+    for p in B.PACKS:
+        url = f'/packs/{p["slug"]}/'
+        ims = [pimg(p, n) for n in ('cover', 'preview-1', 'preview-2', 'preview-3')]
+        og = f'static/og/{p["slug"]}-{p["kw"]}.jpg'
+        P.append(dict(file=f'packs/{p["slug"]}/index.html', url=SITE + url, title=None, desc=None, og=og, og_alt=ims[0][1]['name'], lastmod=LASTMOD,
+                      graph=[{'@type': 'Product', '@id': SITE + url + '#pack', 'name': p['name'], 'url': SITE + url, 'description': p['intro'],
+                              'category': '3D models > Avatar accessories', 'brand': {'@type': 'Brand', 'name': 'Grug Digital'}, 'manufacturer': {'@id': SITE + '/#org'},
+                              'image': [o for _, o in ims],
+                              'keywords': ', '.join([p['kind'], 'low poly', '3D models', 'game assets'] + (['blocky hats', 'blocky avatar', '8x8 head', 'voxel'] if p['blocky'] else ['avatar accessories'])
+                                                    + ['Roblox', 'Unity', 'Godot', 'Blender']),
+                              'offers': {'@type': 'Offer', 'url': p['itch'], 'price': p['price'].lstrip('$'), 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock',
+                                         'seller': {'@id': SITE + '/#org'}}},
+                             crumbs(('Asset packs', '/packs/'), ('Blocky hats and accessories' if p['blocky'] else 'Avatar accessories', H['url'] if p['blocky'] else H['url'] + '#rounded'),
+                                    (p['name'], url))],
+                      images=[og] + [r for r, _ in ims]))
     return P
 
 
@@ -175,7 +224,7 @@ def sitemap(P):
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
     for p in P:
         if p.get('nositemap'): continue
-        out.append('  <url>'); out.append(f'    <loc>{esc(p["url"])}</loc>'); out.append(f'    <lastmod>{TODAY}</lastmod>')
+        out.append('  <url>'); out.append(f'    <loc>{esc(p["url"])}</loc>'); out.append(f'    <lastmod>{p.get("lastmod", TODAY)}</lastmod>')
         for i in dict.fromkeys(p.get('images', [])): out.append(f'    <image:image><image:loc>{SITE}/{i}</image:loc></image:image>')
         out.append('  </url>')
     out.append('</urlset>')
