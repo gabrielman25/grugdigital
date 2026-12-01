@@ -13,6 +13,11 @@
 - [Guide for Claude and other AI agents](https://grugdigital.com/agents/studio/claude.md): how to make a character for
   someone who pasted the studio's link into a chat, step by step, including the `window.GrugStudio` JavaScript API and
   recipe links (`/agents/studio/?hair=…&outfit=…`) for when you can't use a browser.
+- [Minecraft Skin Studio](https://grugdigital.com/agents/minecraft/): makes a Minecraft skin of a featureless blocky
+  mannequin in a shirt and trousers: HD 128x128 (16x16 head, Bedrock) by default, or Standard 64x64. Outfits from a
+  ready-made wardrobe, painted in Gemini (Nano Banana) from a description, or converted from a Roblox catalog picture of a
+  shirt or pants. `window.GrugMinecraft` does everything from code; the
+  [guide for agents](https://grugdigital.com/agents/minecraft/claude.md) has the steps and recipe links.
 - [Grug for agents](https://grugdigital.com/agents/): prompts to copy and send to an agent, the Claude skill and links
   to the source on GitHub.
 - [Claude skill (zip)](https://grugdigital.com/character/roblox-characters.zip): install it so Claude uses the studio

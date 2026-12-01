@@ -1,0 +1,43 @@
+# Minecraft Skin Studio (`/agents/minecraft/`)
+
+A separate page in the developers' section: a featureless blocky mannequin (no face, no hair) in a shirt and trousers,
+saved as a Minecraft skin. **HD 128 × 128 (16 × 16 head, Bedrock) is the default and the one the page shows off**;
+Standard 64 × 64 (8 × 8 head, Java and Bedrock) is a small switch beside it. Both use the classic 4-pixel arms and the
+base layer only. The bottom row of every arm side and the arm ends are always skin (the hands: 1 px at 64, 2 px at 128).
+
+| File | What it is |
+| --- | --- |
+| `agents/minecraft/index.html` | The page: the 3D view on the left, one panel on the right, in the `/agents/` look (`static/modern.css`, `data-theme="dev"`). |
+| `agents/minecraft/studio.js` | Everything it does, and `window.GrugMinecraft` (the same things for agents). |
+| `agents/minecraft/claude.md` | The agent guide. Keep it in step with the API. |
+| `agents/minecraft/skins/` | The Wardrobe converted: `<id>-64.png` and `<id>-128.png` (clothes only, skin transparent) and `outfits.json`. |
+| `agents/minecraft/roblox-mannequin.png` | The bare R6 mannequin from the Roblox catalog camera (head flattened, no face): the "nothing worn" reference for the From Roblox import. |
+| `src/minecraft/convert.py` | Builds `skins/` from `character/wardrobe/` and `character/looks/`. Re-run it when the Wardrobe changes. |
+
+```
+python3 src/minecraft/convert.py
+```
+
+## Where the clothes come from
+
+1. **The Wardrobe** (`convert.py`, offline): each Roblox classic template face maps onto the Minecraft face of the same
+   name (both unfold the side strips around the front the same way) and is resized. Bare skin baked into the Gemini
+   paintings is found per outfit from the painted hands and cleared, so the person's skin tone shows through; half of the
+   baked side shading is taken back out; white strips Gemini left down a face's edge are filled in. The docstring says how.
+2. **Gemini** (in the page): `buildReference()` ray-casts two mannequins (front standing, back exploded, the parts in
+   the studio's pastel colours, a smaller head so it doesn't hide the chest) and remembers which skin texel every pixel
+   shows. The painted picture is lined up by its outline (`autoAlign`), read back texel by texel (with the baked shading
+   taken out), unseen texels are filled from their mirror twin and their neighbours, and texels close to the reference's
+   skin tone become transparent. `GrugMinecraft._paintedFromSkin()` renders the current skin into the reference as a
+   perfect painting: feeding it to `wear()` checks the round trip (it comes back within a few levels per channel).
+3. **From Roblox** (in the page): a catalog preview picture (the 420 × 420 thumbnail; screenshots are lined up to the
+   mannequin by outline). The thumbnail camera (`RBX` in `studio.js`) was fitted to the bare mannequin's outline and the
+   edges between its flat-shaded faces, so the fronts are read square and level. Only the fronts are read (the side
+   strips and arm tops are a few rounded pixels); sides carry the front's edge columns round, the back is the mirrored
+   front with centre details that aren't the row's cloth painted over. A pixel within `RBX_TOL` of the bare mannequin's
+   own pixel is bare skin. Shirts become the top, pants the bottoms; pants that paint the torso are shown under the top.
+
+The **clothes colour** sliders (brightness, contrast, saturation) apply to every outfit's clothes, never the skin tone.
+Once the owner settles on values, bake them in as the defaults (`state.adj` in `studio.js`) or into `convert.py`.
+
+Saved in the browser as `grug.mcskin.v1`. No Pearls: downloading is free.
