@@ -1,0 +1,1578 @@
+{
+ "hats-headgear": {
+  "title": "Hats & Headgear",
+  "items": [
+   {
+    "k": "hat_top_magician",
+    "name": "Magician's Top Hat",
+    "desc": "Plum magician top hat with a gold band and a glitter star.",
+    "tris": 80,
+    "free": false
+   },
+   {
+    "k": "hat_top_white",
+    "name": "White Top Hat",
+    "desc": "White top hat with a black band.",
+    "tris": 44,
+    "free": false
+   },
+   {
+    "k": "hat_wizard_purple",
+    "name": "Plum Wizard Hat",
+    "desc": "Plum wizard hat with silver stars.",
+    "tris": 210,
+    "free": false
+   },
+   {
+    "k": "hat_witch",
+    "name": "Witch Hat",
+    "desc": "Black witch hat: wide brim, crooked cone, purple band, gold buckle.",
+    "tris": 118,
+    "free": false
+   },
+   {
+    "k": "tiara_silver",
+    "name": "Silver Tiara",
+    "desc": "Silver tiara with a diamond centre.",
+    "tris": 100,
+    "free": false
+   },
+   {
+    "k": "beanie_teal",
+    "name": "Teal Pompom Beanie",
+    "desc": "Teal ribbed beanie with a cream pompom.",
+    "tris": 60,
+    "free": false
+   },
+   {
+    "k": "beanie_cream",
+    "name": "Cream Pompom Beanie",
+    "desc": "Cream ribbed beanie with a pink pompom.",
+    "tris": 60,
+    "free": false
+   },
+   {
+    "k": "cap_blue",
+    "name": "Blue Baseball Cap",
+    "desc": "Blue baseball cap.",
+    "tris": 74,
+    "free": false
+   },
+   {
+    "k": "beret_red",
+    "name": "Red Beret",
+    "desc": "Red beret, tilted, with a little stalk.",
+    "tris": 52,
+    "free": false
+   },
+   {
+    "k": "fedora",
+    "name": "Fedora",
+    "desc": "Grey fedora with a pinched crown and black band.",
+    "tris": 64,
+    "free": false
+   },
+   {
+    "k": "cap_graduation",
+    "name": "Graduation Cap",
+    "desc": "Graduation mortarboard with a gold tassel.",
+    "tris": 92,
+    "free": false
+   },
+   {
+    "k": "hat_straw",
+    "name": "Straw Sun Hat",
+    "desc": "Wide straw sun hat with a red ribbon and a daisy.",
+    "tris": 68,
+    "free": false
+   },
+   {
+    "k": "hat_miner",
+    "name": "Miner Headlamp Helmet",
+    "desc": "Miner helmet with a glowing headlamp.",
+    "tris": 82,
+    "free": false
+   },
+   {
+    "k": "hat_mushroom",
+    "name": "Red Mushroom Cap",
+    "desc": "Red-and-white mushroom cap (red_mushroom_block).",
+    "tris": 166,
+    "free": false
+   },
+   {
+    "k": "hat_mushroom_brown",
+    "name": "Brown Mushroom Cap",
+    "desc": "Brown mushroom cap (brown_mushroom_block).",
+    "tris": 52,
+    "free": false
+   },
+   {
+    "k": "hat_frog",
+    "name": "Frog Beanie",
+    "desc": "Lime frog beanie with googly eyes.",
+    "tris": 118,
+    "free": false
+   },
+   {
+    "k": "antlers",
+    "name": "Reindeer Antlers",
+    "desc": "Reindeer antlers on a brown headband.",
+    "tris": 140,
+    "free": false
+   },
+   {
+    "k": "helmet_diamond",
+    "name": "Diamond Helmet",
+    "desc": "Diamond-block helmet, blocky-adventure style.",
+    "tris": 50,
+    "free": false
+   },
+   {
+    "k": "helmet_gold",
+    "name": "Gold Helmet",
+    "desc": "Gold-block helmet.",
+    "tris": 50,
+    "free": false
+   },
+   {
+    "k": "helmet_iron",
+    "name": "Iron Helmet",
+    "desc": "Iron helmet (iron_block plates, brightened).",
+    "tris": 50,
+    "free": false
+   },
+   {
+    "k": "helmet_emerald",
+    "name": "Emerald Helmet",
+    "desc": "Emerald-block helmet.",
+    "tris": 50,
+    "free": false
+   },
+   {
+    "k": "helmet_astronaut",
+    "name": "Astronaut Helmet",
+    "desc": "Astronaut bubble helmet: clear glass, white collar, antenna.",
+    "tris": 182,
+    "free": false
+   },
+   {
+    "k": "helmet_astronaut_gold",
+    "name": "Gold Visor Space Helmet",
+    "desc": "Astronaut helmet with a gold mirrored visor.",
+    "tris": 182,
+    "free": false
+   },
+   {
+    "k": "head_pumpkin",
+    "name": "Pumpkin Head",
+    "desc": "Carved pumpkin head (pumpkin_face tile).",
+    "tris": 36,
+    "free": false
+   },
+   {
+    "k": "head_jack_o_lantern",
+    "name": "Jack-o'-Lantern Head",
+    "desc": "Glowing jack-o-lantern head.",
+    "tris": 36,
+    "free": false
+   },
+   {
+    "k": "ears_bunny",
+    "name": "Bunny Ears",
+    "desc": "Bunny-ears headband (white with pink).",
+    "tris": 66,
+    "free": false
+   },
+   {
+    "k": "ears_bear",
+    "name": "Bear Ears",
+    "desc": "Round brown bear-ears headband.",
+    "tris": 60,
+    "free": false
+   },
+   {
+    "k": "headband_unicorn",
+    "name": "Unicorn Headband",
+    "desc": "Unicorn headband: spiral gold horn, little ears, rainbow flowers.",
+    "tris": 120,
+    "free": false
+   },
+   {
+    "k": "crown_flowers",
+    "name": "Flower Crown",
+    "desc": "Flower crown: green vine with pink, white and yellow blooms.",
+    "tris": 240,
+    "free": false
+   },
+   {
+    "k": "bandana_red",
+    "name": "Red Bandana",
+    "desc": "Red paisley bandana (red glazed terracotta) knotted at the back.",
+    "tris": 74,
+    "free": false
+   },
+   {
+    "k": "bandana_blue",
+    "name": "Blue Bandana",
+    "desc": "Blue patterned bandana (blue glazed terracotta).",
+    "tris": 74,
+    "free": false
+   },
+   {
+    "k": "goggles_lab",
+    "name": "Lab Goggles",
+    "desc": "Lab safety goggles over the eyes: clear lenses, black strap.",
+    "tris": 108,
+    "free": false
+   },
+   {
+    "k": "goggles_steampunk",
+    "name": "Steampunk Goggles",
+    "desc": "Steampunk goggles: copper rims, green lenses, brass gears.",
+    "tris": 132,
+    "free": false
+   },
+   {
+    "k": "glasses_heart",
+    "name": "Heart Glasses",
+    "desc": "Pink heart-shaped party glasses.",
+    "tris": 144,
+    "free": false
+   },
+   {
+    "k": "glasses_round",
+    "name": "Round Glasses",
+    "desc": "Round gold reading glasses.",
+    "tris": 88,
+    "free": false
+   },
+   {
+    "k": "visor_vr",
+    "name": "VR Visor",
+    "desc": "VR visor with a glowing screen.",
+    "tris": 106,
+    "free": false
+   },
+   {
+    "k": "hat_bowler",
+    "name": "Bowler Hat",
+    "desc": "Black bowler hat.",
+    "tris": 60,
+    "free": false
+   },
+   {
+    "k": "hat_bucket",
+    "name": "Denim Bucket Hat",
+    "desc": "Denim bucket hat with a sloped brim.",
+    "tris": 52,
+    "free": false
+   },
+   {
+    "k": "hat_jester",
+    "name": "Jester Cap",
+    "desc": "Jester cap: red and yellow halves, curled horns with gold bells.",
+    "tris": 156,
+    "free": false
+   },
+   {
+    "k": "crown_ice",
+    "name": "Ice Crown",
+    "desc": "Ice crown: packed-frost band, ice-block spikes, glowing frost gem.",
+    "tris": 174,
+    "free": false
+   },
+   {
+    "k": "hat_detective",
+    "name": "Detective Deerstalker",
+    "desc": "Detective deerstalker: khaki tweed, front and back peaks, flaps tied on top.",
+    "tris": 124,
+    "free": false
+   },
+   {
+    "k": "antennae_bee",
+    "name": "Bee Antennae",
+    "desc": "Bumblebee antennae headband.",
+    "tris": 102,
+    "free": false
+   },
+   {
+    "k": "hat_sailor",
+    "name": "Sailor Cap",
+    "desc": "Sailor cap: white top, blue band, black peak, gold anchor.",
+    "tris": 90,
+    "free": false
+   },
+   {
+    "k": "mask_ninja",
+    "name": "Ninja Mask",
+    "desc": "Ninja head wrap with an eye slit and trailing tails.",
+    "tris": 144,
+    "free": false
+   },
+   {
+    "k": "hood_dino",
+    "name": "Dino Hood",
+    "desc": "Dino hood: green hood with a spiky crest and white teeth.",
+    "tris": 208,
+    "free": false
+   },
+   {
+    "k": "mustache_curly",
+    "name": "Curly Mustache",
+    "desc": "Curly brown mustache.",
+    "tris": 56,
+    "free": false
+   },
+   {
+    "k": "hat_ufo",
+    "name": "UFO Hat",
+    "desc": "Tiny flying saucer with a glass dome and a little green pilot.",
+    "tris": 114,
+    "free": false
+   },
+   {
+    "k": "hat_top",
+    "name": "Top Hat",
+    "desc": "Black top hat with a red band.",
+    "tris": 44,
+    "free": true
+   },
+   {
+    "k": "hat_wizard",
+    "name": "Starry Wizard Hat",
+    "desc": "Starry blue wizard hat with a bent tip.",
+    "tris": 210,
+    "free": true
+   },
+   {
+    "k": "crown_gold",
+    "name": "Royal Gold Crown",
+    "desc": "Gold-block crown with diamond, emerald, ruby and lapis gems.",
+    "tris": 288,
+    "free": true
+   },
+   {
+    "k": "hat_cowboy",
+    "name": "Cowboy Hat",
+    "desc": "Tan leather cowboy hat with curled brim and dark band.",
+    "tris": 96,
+    "free": true
+   },
+   {
+    "k": "beanie_red",
+    "name": "Red Pompom Beanie",
+    "desc": "Red ribbed beanie with a white pompom.",
+    "tris": 60,
+    "free": true
+   },
+   {
+    "k": "cap_red",
+    "name": "Red Baseball Cap",
+    "desc": "Red baseball cap with a white bill.",
+    "tris": 74,
+    "free": true
+   },
+   {
+    "k": "cap_propeller",
+    "name": "Propeller Cap",
+    "desc": "Rainbow propeller beanie cap.",
+    "tris": 130,
+    "free": true
+   },
+   {
+    "k": "hat_pirate",
+    "name": "Pirate Captain Hat",
+    "desc": "Black pirate bicorne with gold trim and a skull.",
+    "tris": 164,
+    "free": true
+   },
+   {
+    "k": "hat_party",
+    "name": "Party Hat",
+    "desc": "Striped party cone with a pompom.",
+    "tris": 76,
+    "free": true
+   },
+   {
+    "k": "hat_santa",
+    "name": "Santa Hat",
+    "desc": "Santa hat: red with a fluffy white trim and a drooping pompom.",
+    "tris": 108,
+    "free": true
+   },
+   {
+    "k": "hat_hard",
+    "name": "Hard Hat",
+    "desc": "Yellow hard hat.",
+    "tris": 58,
+    "free": true
+   },
+   {
+    "k": "helmet_knight",
+    "name": "Knight Helm",
+    "desc": "Closed knight helm with eye slits and a red plume.",
+    "tris": 128,
+    "free": true
+   },
+   {
+    "k": "helmet_viking",
+    "name": "Viking Helmet",
+    "desc": "Steel viking helmet with bone horns and a nose guard.",
+    "tris": 188,
+    "free": true
+   },
+   {
+    "k": "ears_cat",
+    "name": "Cat Ears",
+    "desc": "Black cat-ears headband.",
+    "tris": 84,
+    "free": true
+   },
+   {
+    "k": "horns_devil",
+    "name": "Devil Horns",
+    "desc": "Little red devil horns.",
+    "tris": 88,
+    "free": true
+   },
+   {
+    "k": "halo",
+    "name": "Golden Halo",
+    "desc": "Glowing golden halo floating above the head.",
+    "tris": 40,
+    "free": true
+   },
+   {
+    "k": "goggles_aviator",
+    "name": "Aviator Goggles",
+    "desc": "Aviator goggles pushed up on the forehead: brass rims, amber lenses, leather strap.",
+    "tris": 108,
+    "free": true
+   },
+   {
+    "k": "sunglasses",
+    "name": "Sunglasses",
+    "desc": "Black sunglasses.",
+    "tris": 64,
+    "free": true
+   },
+   {
+    "k": "headphones",
+    "name": "Headphones",
+    "desc": "Black over-ear headphones with glowing cyan rings.",
+    "tris": 92,
+    "free": true
+   },
+   {
+    "k": "hat_chef",
+    "name": "Chef Toque",
+    "desc": "Tall pleated chef toque (quartz-pillar fluting = pleats).",
+    "tris": 68,
+    "free": true
+   }
+  ],
+  "source": "zoo.json / items.json from the pack's asset zoo on itch.io"
+ },
+ "wings-capes-pet-gear": {
+  "title": "Wings, Capes & Pet Gear",
+  "items": [
+   {
+    "k": "wings_demon",
+    "name": "Demon Wings",
+    "desc": "Bat-like demon wings: black bones, red membrane, spiked tips.",
+    "tris": 296,
+    "free": false
+   },
+   {
+    "k": "wings_butterfly",
+    "name": "Butterfly Wings",
+    "desc": "Butterfly wings in glazed-terracotta patterns.",
+    "tris": 188,
+    "free": false
+   },
+   {
+    "k": "jetpack",
+    "name": "Jetpack",
+    "desc": "Twin-tank jetpack with glowing exhaust flames.",
+    "tris": 136,
+    "free": false
+   },
+   {
+    "k": "wings_fairy",
+    "name": "Fairy Wings",
+    "desc": "See-through fairy wings with glowing edges.",
+    "tris": 164,
+    "free": false
+   },
+   {
+    "k": "cape_royal",
+    "name": "Royal Cape",
+    "desc": "Royal cape: plum velvet with an ermine hem.",
+    "tris": 74,
+    "free": false
+   },
+   {
+    "k": "pet_top_hat",
+    "name": "Pet Top Hat",
+    "desc": "Mini black top hat with a red band.",
+    "tris": 36,
+    "free": false
+   },
+   {
+    "k": "pet_wizard_hat",
+    "name": "Pet Wizard Hat",
+    "desc": "Mini starry wizard hat.",
+    "tris": 98,
+    "free": false
+   },
+   {
+    "k": "pet_bow",
+    "name": "Pet Bow",
+    "desc": "Pink bow for pets.",
+    "tris": 32,
+    "free": false
+   },
+   {
+    "k": "pet_flower",
+    "name": "Pet Daisy",
+    "desc": "Daisy for a pet to wear.",
+    "tris": 52,
+    "free": false
+   },
+   {
+    "k": "pet_halo",
+    "name": "Pet Halo",
+    "desc": "Tiny glowing halo for pets.",
+    "tris": 40,
+    "free": false
+   },
+   {
+    "k": "pet_beanie",
+    "name": "Pet Beanie",
+    "desc": "Mini red beanie with a pompom.",
+    "tris": 44,
+    "free": false
+   },
+   {
+    "k": "pet_cowboy_hat",
+    "name": "Pet Cowboy Hat",
+    "desc": "Mini cowboy hat.",
+    "tris": 64,
+    "free": false
+   },
+   {
+    "k": "pet_mandarin",
+    "name": "Mandarin Hat",
+    "desc": "A mandarin orange balanced on a pet's head (capybara classic).",
+    "tris": 32,
+    "free": false
+   },
+   {
+    "k": "emote_note",
+    "name": "Music Note Emote",
+    "desc": "Music note emote.",
+    "tris": 66,
+    "free": false
+   },
+   {
+    "k": "emote_zzz",
+    "name": "Sleepy Zzz Emote",
+    "desc": "Sleepy Zzz emote.",
+    "tris": 84,
+    "free": false
+   },
+   {
+    "k": "wings_angel",
+    "name": "Angel Wings",
+    "desc": "Fluffy white angel wings that beat slowly.",
+    "tris": 256,
+    "free": true
+   },
+   {
+    "k": "cape_red",
+    "name": "Hero Cape",
+    "desc": "Hero cape: red with a gold collar; swings out when you run.",
+    "tris": 38,
+    "free": true
+   },
+   {
+    "k": "backpack",
+    "name": "Adventure Backpack",
+    "desc": "Canvas adventure backpack with a leather flap, pocket and shoulder straps.",
+    "tris": 122,
+    "free": true
+   },
+   {
+    "k": "pet_party_hat",
+    "name": "Pet Party Hat",
+    "desc": "Mini party cone for pets.",
+    "tris": 56,
+    "free": true
+   },
+   {
+    "k": "pet_crown",
+    "name": "Pet Crown",
+    "desc": "Mini gold crown with a ruby.",
+    "tris": 92,
+    "free": true
+   },
+   {
+    "k": "emote_heart",
+    "name": "Heart Emote",
+    "desc": "Pixel heart emote (glows).",
+    "tris": 80,
+    "free": true
+   },
+   {
+    "k": "emote_star",
+    "name": "Star Emote",
+    "desc": "Pixel star emote (glows).",
+    "tris": 92,
+    "free": true
+   }
+  ],
+  "source": "zoo.json / items.json from the pack's asset zoo on itch.io"
+ },
+ "kawaii-critter-hats": {
+  "title": "Kawaii Critter Hats",
+  "items": [
+   {
+    "k": "hood_fawn",
+    "name": "Fawn Fluff Hood",
+    "desc": "Light brown fluffy fawn hood with white spots, soft ears and a cream trim.",
+    "tris": 122,
+    "free": false
+   },
+   {
+    "k": "ears_deer_bow",
+    "name": "Deer Ears with Bow",
+    "desc": "Brown deer-ear headband with little antler nubs and a pink bow.",
+    "tris": 216,
+    "free": false
+   },
+   {
+    "k": "hood_cat_black",
+    "name": "Black Cat Hood",
+    "desc": "Black cat hood with pointy ears, pink inner ears and a white muzzle trim.",
+    "tris": 186,
+    "free": false
+   },
+   {
+    "k": "hood_bunny_white",
+    "name": "Fluffy Bunny Hood",
+    "desc": "White fluffy bunny hood with long floppy ears and a pink ribbon bow.",
+    "tris": 212,
+    "free": false
+   },
+   {
+    "k": "pet_cat_sleeping",
+    "name": "Sleeping Cat on Head",
+    "desc": "Grey tabby kitten curled up asleep on top of your head.",
+    "tris": 218,
+    "free": false
+   },
+   {
+    "k": "pet_kiwi",
+    "name": "Mama Kiwi",
+    "desc": "Round brown kiwi bird with a long beak, perched on your head with a tiny chick.",
+    "tris": 370,
+    "free": false
+   },
+   {
+    "k": "pet_koala",
+    "name": "Too Cool Koala",
+    "desc": "Grey koala hugging the top of your head, wearing tiny black shades.",
+    "tris": 270,
+    "free": false
+   },
+   {
+    "k": "hat_butterfly",
+    "name": "Butterfly Hat",
+    "desc": "Big blue morpho butterfly perched on top of the head, wings raised.",
+    "tris": 244,
+    "free": false
+   },
+   {
+    "k": "mask_goat",
+    "name": "Goat Mask",
+    "desc": "Full goat head mask: shaggy white fur, curled horns, floppy ears, beard and slit-pupil eyes.",
+    "tris": 282,
+    "free": false
+   },
+   {
+    "k": "hat_sprout",
+    "name": "Sprout in Sunlight",
+    "desc": "A tiny green sprout growing from the top of your head, two fresh leaves and a seed.",
+    "tris": 204,
+    "free": false
+   },
+   {
+    "k": "ears_cat_droopy",
+    "name": "Droopy Cat Ears",
+    "desc": "Low, droopy black kitty ears with pink insides on a black headband.",
+    "tris": 180,
+    "free": true
+   },
+   {
+    "k": "bow_white_big",
+    "name": "Big White Hair Bow",
+    "desc": "Oversized white satin ribbon bow on the back of the head with long tails.",
+    "tris": 156,
+    "free": true
+   }
+  ],
+  "source": "zoo.json / items.json from the pack's asset zoo on itch.io"
+ },
+ "winter-wonderland-hats": {
+  "title": "Winter Wonderland Hats",
+  "items": [
+   {
+    "k": "ushanka_brown",
+    "name": "Light Brown Ushanka",
+    "desc": "Light brown ushanka: leather crown, cream sheepskin fur, front flap folded up, ear flaps down.",
+    "tris": 188,
+    "free": false
+   },
+   {
+    "k": "earmuffs_white",
+    "name": "Chunky White Earmuffs",
+    "desc": "Chunky white fluffy earmuffs on a silver band.",
+    "tris": 132,
+    "free": false
+   },
+   {
+    "k": "earmuffs_pink_scarf",
+    "name": "Pink Earmuffs & Scarf",
+    "desc": "Pink fluffy earmuffs with a matching knitted scarf and hanging tail.",
+    "tris": 192,
+    "free": false
+   },
+   {
+    "k": "hood_fur_black",
+    "name": "Black Winter Fur Hood",
+    "desc": "Black puffer winter hood with a big white faux-fur trim around the face.",
+    "tris": 152,
+    "free": false
+   },
+   {
+    "k": "hat_christmas_tree",
+    "name": "Christmas Tree Hat",
+    "desc": "Spruce Christmas tree hat with glowing baubles and a shining gold star.",
+    "tris": 208,
+    "free": false
+   },
+   {
+    "k": "crown_holly",
+    "name": "Holly Holiday Crown",
+    "desc": "Gold holiday crown wrapped in holly leaves with red berries and a gold star.",
+    "tris": 334,
+    "free": false
+   },
+   {
+    "k": "antlers_bow",
+    "name": "Reindeer Antlers with Bow",
+    "desc": "Reindeer antlers on a red headband with a big red bow and a jingle bell.",
+    "tris": 244,
+    "free": false
+   },
+   {
+    "k": "hat_santa_pink",
+    "name": "Comfy Pink Santa Hat",
+    "desc": "Pink plush Santa hat with a fluffy white trim and a pompom flopped to the side.",
+    "tris": 158,
+    "free": false
+   },
+   {
+    "k": "chullo_nordic",
+    "name": "Nordic Knit Chullo",
+    "desc": "Cream and navy Nordic-pattern knit chullo with ear flaps, braided ties and a pompom.",
+    "tris": 364,
+    "free": false
+   },
+   {
+    "k": "beret_white_ribbon",
+    "name": "White Winter Ribbon Beret",
+    "desc": "White wool beret with a black satin ribbon bow on the side.",
+    "tris": 276,
+    "free": false
+   },
+   {
+    "k": "hat_elf",
+    "name": "Green Elf Hat",
+    "desc": "Green elf hat with a red-and-white striped cuff, a curled tip and a gold jingle bell.",
+    "tris": 134,
+    "free": true
+   },
+   {
+    "k": "lights_holiday",
+    "name": "Holiday Lights Headband",
+    "desc": "String of glowing holiday lights looped around the head.",
+    "tris": 520,
+    "free": true
+   }
+  ],
+  "source": "zoo.json / items.json from the pack's asset zoo on itch.io"
+ },
+ "y2k-pastel-goth-headwear": {
+  "title": "Y2K & Pastel Goth Headwear",
+  "items": [
+   {
+    "k": "bandana_silk_pearl",
+    "name": "Silk Bandana Headband",
+    "desc": "Pearl-white Y2K silk bandana tied as a headband, knot and tails at the back.",
+    "tris": 120,
+    "free": false
+   },
+   {
+    "k": "headband_polka_cyan",
+    "name": "Gyaru Polka Dot Headband",
+    "desc": "Wide cyan headband with white polka dots and two big pastel buttons.",
+    "tris": 56,
+    "free": false
+   },
+   {
+    "k": "ears_bunny_vkei",
+    "name": "Plaid Goth Bunny Ears",
+    "desc": "Black-and-red plaid bunny ears on a black band, one ear wrapped in a bandage.",
+    "tris": 120,
+    "free": false
+   },
+   {
+    "k": "headband_bear_ruffle",
+    "name": "Pastel Goth Bear Headband",
+    "desc": "Black ruffled headband with lilac bear ears and a tiny pink bow.",
+    "tris": 164,
+    "free": false
+   },
+   {
+    "k": "headband_studded_bow",
+    "name": "Studded Emo Bow Headband",
+    "desc": "Black headband with silver studs, a chain and a big black bow.",
+    "tris": 218,
+    "free": false
+   },
+   {
+    "k": "hood_bunny_emo",
+    "name": "Emo Striped Bunny Hood",
+    "desc": "Black-and-white striped bunny hood with floppy ears and silver studs.",
+    "tris": 190,
+    "free": false
+   },
+   {
+    "k": "halo_pastel",
+    "name": "Pastel Divine Halo",
+    "desc": "Glowing pastel-rainbow halo floating above the head, with tiny star sparkles.",
+    "tris": 96,
+    "free": false
+   },
+   {
+    "k": "ribbon_black",
+    "name": "Black Head Ribbon",
+    "desc": "Black satin ribbon tied around the head with a bow at the side.",
+    "tris": 142,
+    "free": false
+   },
+   {
+    "k": "beanie_bunny_hearts",
+    "name": "Heart Goggles Bunny Beanie",
+    "desc": "White bunny-ear beanie with pink heart-shaped goggles pushed up on the front.",
+    "tris": 314,
+    "free": false
+   },
+   {
+    "k": "clips_butterfly",
+    "name": "Y2K Butterfly Clips",
+    "desc": "Rainbow of little glitter butterfly clips scattered through the hair.",
+    "tris": 84,
+    "free": false
+   },
+   {
+    "k": "headband_fluffy_white",
+    "name": "Fluffy Fur Headband",
+    "desc": "Chunky white faux-fur Y2K headband / ear warmer.",
+    "tris": 112,
+    "free": true
+   },
+   {
+    "k": "ears_monkey_pink",
+    "name": "Pink Monkey Ear Headband",
+    "desc": "Kawaii pink headband with round monkey ears and cream centres.",
+    "tris": 116,
+    "free": true
+   }
+  ],
+  "source": "zoo.json / items.json from the pack's asset zoo on itch.io"
+ },
+ "bows-buns-blooms": {
+  "title": "Bows, Buns & Blooms",
+  "items": [
+   {
+    "k": "hair_space_buns",
+    "name": "Lavender Space Buns",
+    "desc": "Lavender hair with curtain bangs and two round space buns wrapped in pink ribbon.",
+    "tris": 566,
+    "free": false
+   },
+   {
+    "k": "hair_long_wavy",
+    "name": "Long Waves",
+    "desc": "Long, wavy chocolate-brown hair with curtain bangs, falling past the shoulders.",
+    "tris": 198,
+    "free": false
+   },
+   {
+    "k": "hair_braids_ginger",
+    "name": "Twin Braids",
+    "desc": "Copper-ginger hair parted in the middle into two long braids tied with leafy green bands.",
+    "tris": 260,
+    "free": false
+   },
+   {
+    "k": "hair_side_braid",
+    "name": "Side Braid",
+    "desc": "Honey-blonde hair gathered into a chunky side braid over the right shoulder, finished with a blue bow.",
+    "tris": 232,
+    "free": false
+   },
+   {
+    "k": "hair_afro_puffs",
+    "name": "Afro Puffs",
+    "desc": "Two big, fluffy afro puffs in deep espresso, held with sunny yellow ties.",
+    "tris": 358,
+    "free": false
+   },
+   {
+    "k": "hair_hime",
+    "name": "Hime Cut",
+    "desc": "Long, sleek ink-black hair with a blunt fringe and straight-cut cheek-length sidelocks.",
+    "tris": 114,
+    "free": false
+   },
+   {
+    "k": "hair_pastel_rainbow",
+    "name": "Pastel Rainbow Hair",
+    "desc": "Long, dreamy hair streaked in pastel pink, peach, butter, mint, sky and lilac.",
+    "tris": 202,
+    "free": false
+   },
+   {
+    "k": "hair_twin_drills",
+    "name": "Twin Drills",
+    "desc": "Princess-style blonde twin drills (ringlet curls) with little red bows.",
+    "tris": 390,
+    "free": false
+   },
+   {
+    "k": "hair_pixie_rose",
+    "name": "Rosy Pixie Cut",
+    "desc": "Short, playful rose-pink pixie cut with a swoopy fringe and a tousled crown.",
+    "tris": 130,
+    "free": false
+   },
+   {
+    "k": "bow_red_back",
+    "name": "Velvet Back Bow",
+    "desc": "Deep cherry velvet bow for the back of the head, with long ribbon tails.",
+    "tris": 232,
+    "free": false
+   },
+   {
+    "k": "bow_polka",
+    "name": "Polka-Dot Bow",
+    "desc": "Cherry-red bow with white polka dots, sitting on the top-right of the head.",
+    "tris": 120,
+    "free": false
+   },
+   {
+    "k": "bows_twin_mini",
+    "name": "Twin Mini Bows",
+    "desc": "A matching pair of little lilac bows for the top corners of the head.",
+    "tris": 128,
+    "free": false
+   },
+   {
+    "k": "bow_lace_gothic",
+    "name": "Lace Ribbon Bow",
+    "desc": "Black satin bow with frilly white lace edging and ribbon tails, worn on the left.",
+    "tris": 264,
+    "free": false
+   },
+   {
+    "k": "headband_knot",
+    "name": "Knotted Headband",
+    "desc": "Padded cream headband with a twisted top knot, the cutest everyday basic.",
+    "tris": 68,
+    "free": false
+   },
+   {
+    "k": "clips_butterfly",
+    "name": "Butterfly Clips",
+    "desc": "Three pastel butterfly clips (lilac, pink and mint) fluttering along the right side.",
+    "tris": 212,
+    "free": false
+   },
+   {
+    "k": "clip_strawberry",
+    "name": "Strawberry Clip",
+    "desc": "Chunky strawberry hair clip with golden seeds and a leafy top.",
+    "tris": 96,
+    "free": false
+   },
+   {
+    "k": "clips_bobby_pastel",
+    "name": "Pastel Bobby Pins",
+    "desc": "A stack of chunky pastel bobby pins clipped along the right side.",
+    "tris": 60,
+    "free": false
+   },
+   {
+    "k": "kanzashi_sakura",
+    "name": "Sakura Kanzashi",
+    "desc": "Japanese-style hairpin with a cluster of cherry blossoms and dangling pink beads.",
+    "tris": 348,
+    "free": false
+   },
+   {
+    "k": "flower_sunflower",
+    "name": "Sunflower Clip",
+    "desc": "Cheerful oversized sunflower clip with a seedy brown centre.",
+    "tris": 188,
+    "free": false
+   },
+   {
+    "k": "crown_roses",
+    "name": "Rose Wreath",
+    "desc": "Romantic wreath of red, blush and cream roses with leaves, worn around the crown.",
+    "tris": 248,
+    "free": false
+   },
+   {
+    "k": "tiara_heart",
+    "name": "Heart Tiara",
+    "desc": "Silver filigree tiara with a big ruby heart in the middle.",
+    "tris": 228,
+    "free": false
+   },
+   {
+    "k": "halo_heart",
+    "name": "Heart Halo",
+    "desc": "Glowing pink heart-shaped halo floating just behind the head.",
+    "tris": 344,
+    "free": false
+   },
+   {
+    "k": "circlet_starlight",
+    "name": "Starlight Circlet",
+    "desc": "Fine silver circlet worn across the forehead, with a glowing star and twinkling side gems.",
+    "tris": 132,
+    "free": false
+   },
+   {
+    "k": "hat_sun_bow",
+    "name": "Floppy Sun Hat",
+    "desc": "Wide, floppy cream sun hat with a pink ribbon band and a bow on the side.",
+    "tris": 560,
+    "free": false
+   },
+   {
+    "k": "headscarf_gingham",
+    "name": "Gingham Headscarf",
+    "desc": "Pink gingham headscarf tied at the nape, with a knot and two little tails.",
+    "tris": 100,
+    "free": false
+   },
+   {
+    "k": "veil_bridal",
+    "name": "Bridal Veil",
+    "desc": "Pearl comb with a sheer white tulle veil flowing down the back.",
+    "tris": 114,
+    "free": false
+   },
+   {
+    "k": "sleepmask_kitty",
+    "name": "Kitty Sleep Mask",
+    "desc": "Pink kitty sleep mask pushed up on the forehead, with stitched sleepy eyes and tiny ears.",
+    "tris": 132,
+    "free": false
+   },
+   {
+    "k": "beanie_kitty",
+    "name": "Kitty Beanie",
+    "desc": "Lilac knit beanie with pointy kitty ears and a folded cuff.",
+    "tris": 112,
+    "free": false
+   },
+   {
+    "k": "hat_bucket_strawberry",
+    "name": "Strawberry Bucket Hat",
+    "desc": "Pastel pink bucket hat covered in a tiny strawberry print.",
+    "tris": 52,
+    "free": false
+   },
+   {
+    "k": "hair_pigtails_pink",
+    "name": "Bubblegum Pigtails",
+    "desc": "Bubblegum-pink hair with a choppy fringe and two bouncy pigtail bunches tied with mint scrunchies.",
+    "tris": 190,
+    "free": true
+   },
+   {
+    "k": "hair_top_bun",
+    "name": "Messy Top Bun",
+    "desc": "Chestnut hair swept up into a messy top bun with a pink scrunchie and loose face-framing strands.",
+    "tris": 324,
+    "free": true
+   },
+   {
+    "k": "hair_ponytail_blonde",
+    "name": "High Ponytail",
+    "desc": "Golden-blonde high ponytail with a side-swept fringe and a pink scrunchie.",
+    "tris": 144,
+    "free": true
+   },
+   {
+    "k": "hair_bob_black",
+    "name": "Blunt Bob",
+    "desc": "Glossy blue-black chin-length bob with a blunt fringe.",
+    "tris": 86,
+    "free": true
+   },
+   {
+    "k": "bow_pink_big",
+    "name": "Big Pink Bow",
+    "desc": "Oversized bubblegum bow perched on top of the head, with a satin knot.",
+    "tris": 136,
+    "free": true
+   },
+   {
+    "k": "headband_pearl",
+    "name": "Pearl Headband",
+    "desc": "Blush satin headband topped with a row of glossy pearls.",
+    "tris": 130,
+    "free": true
+   },
+   {
+    "k": "headband_heart_boppers",
+    "name": "Heart Boppers",
+    "desc": "Pink headband with two springy heart boppers bouncing on top.",
+    "tris": 292,
+    "free": true
+   },
+   {
+    "k": "clips_star",
+    "name": "Star Clips",
+    "desc": "A pair of sunny yellow star hair clips on the right side.",
+    "tris": 152,
+    "free": true
+   },
+   {
+    "k": "clips_heart",
+    "name": "Heart Clips",
+    "desc": "Three little heart clips in pink, red and pink, zig-zagging down the right side.",
+    "tris": 156,
+    "free": true
+   },
+   {
+    "k": "flower_hibiscus",
+    "name": "Hibiscus Flower",
+    "desc": "Big coral hibiscus tucked behind the right ear, with a glossy leaf.",
+    "tris": 192,
+    "free": true
+   },
+   {
+    "k": "crown_daisy",
+    "name": "Daisy Chain",
+    "desc": "A sweet daisy-chain crown: white daisies with sunny centres on a leafy vine.",
+    "tris": 412,
+    "free": true
+   },
+   {
+    "k": "tiara_pink",
+    "name": "Princess Tiara",
+    "desc": "Golden princess tiara with pink heart-cut gems and a sparkly centre point.",
+    "tris": 140,
+    "free": true
+   },
+   {
+    "k": "beret_pink",
+    "name": "Pink Beret",
+    "desc": "Soft pink beret slouched to one side, with a little red heart pin.",
+    "tris": 112,
+    "free": true
+   },
+   {
+    "k": "earmuffs_fluffy",
+    "name": "Fluffy Earmuffs",
+    "desc": "Cosy winter earmuffs: fluffy cream puffs on a pink band.",
+    "tris": 244,
+    "free": true
+   }
+  ],
+  "source": "zoo.json / items.json from the pack's asset zoo on itch.io"
+ },
+ "cozy-christmas-accessories": {
+  "title": "Cozy Christmas Accessories",
+  "items": [
+   {
+    "k": "candy_hearts",
+    "name": "Candy Heart Shades",
+    "desc": "Glasses: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 2400,
+    "free": true,
+    "set": "eyewear"
+   },
+   {
+    "k": "frost_stars",
+    "name": "Frost Star Shades",
+    "desc": "Glasses: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 2400,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "gold_rounds",
+    "name": "Gold Round Specs",
+    "desc": "Glasses: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 2632,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "ski_visor",
+    "name": "Ski Goggle Visor",
+    "desc": "Glasses: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 1736,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "snow_kitty",
+    "name": "Snow Kitty Shades",
+    "desc": "Glasses: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 2400,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "muffs_snow",
+    "name": "Snowy Bunny Earmuffs",
+    "desc": "Headphones: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 3136,
+    "free": true,
+    "set": "sound"
+   },
+   {
+    "k": "muffs_cranberry",
+    "name": "Cranberry Earmuffs",
+    "desc": "Headphones: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 2608,
+    "free": false,
+    "set": "sound"
+   },
+   {
+    "k": "muffs_pine_bow",
+    "name": "Pine Bow Earmuffs",
+    "desc": "Headphones: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 2772,
+    "free": false,
+    "set": "sound"
+   },
+   {
+    "k": "muffs_cloud_bear",
+    "name": "Icy Bear Earmuffs",
+    "desc": "Headphones: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 3136,
+    "free": false,
+    "set": "sound"
+   },
+   {
+    "k": "cocoa_cans",
+    "name": "Hot Cocoa Headphones",
+    "desc": "Headphones: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 3240,
+    "free": false,
+    "set": "sound"
+   },
+   {
+    "k": "candy_cans",
+    "name": "Candy Cane Headphones",
+    "desc": "Headphones: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 3128,
+    "free": false,
+    "set": "sound"
+   },
+   {
+    "k": "star_studs",
+    "name": "Gold Star Studs",
+    "desc": "Earrings: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 152,
+    "free": true,
+    "set": "earrings"
+   },
+   {
+    "k": "bow_drops",
+    "name": "Red Bow Drops",
+    "desc": "Earrings: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 744,
+    "free": false,
+    "set": "earrings"
+   },
+   {
+    "k": "icicle_drops",
+    "name": "Icicle Drops",
+    "desc": "Earrings: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 720,
+    "free": false,
+    "set": "earrings"
+   },
+   {
+    "k": "ornament_drops",
+    "name": "Ornament Drops",
+    "desc": "Earrings: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 636,
+    "free": false,
+    "set": "earrings"
+   },
+   {
+    "k": "pine_gems",
+    "name": "Pine Gem and Pearl Studs",
+    "desc": "Earrings: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 372,
+    "free": false,
+    "set": "earrings"
+   },
+   {
+    "k": "star_chain",
+    "name": "Gold Star Chain",
+    "desc": "Necklace: a rigid mesh, parent it to spine_M_04_jnt with no offset",
+    "tris": 1976,
+    "free": false,
+    "set": "necklaces"
+   },
+   {
+    "k": "bow_choker",
+    "name": "Red Bow Choker",
+    "desc": "Necklace: a rigid mesh, parent it to spine_M_04_jnt with no offset",
+    "tris": 544,
+    "free": false,
+    "set": "necklaces"
+   },
+   {
+    "k": "snow_pearls",
+    "name": "Snow Pearl Strand",
+    "desc": "Necklace: a rigid mesh, parent it to spine_M_04_jnt with no offset",
+    "tris": 4884,
+    "free": false,
+    "set": "necklaces"
+   },
+   {
+    "k": "gem_pendant",
+    "name": "Evergreen Gem Pendant",
+    "desc": "Necklace: a rigid mesh, parent it to spine_M_04_jnt with no offset",
+    "tris": 1908,
+    "free": false,
+    "set": "necklaces"
+   },
+   {
+    "k": "frost_waves",
+    "name": "Frost Platinum Waves",
+    "desc": "Hair: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 3434,
+    "free": false,
+    "set": "hair"
+   },
+   {
+    "k": "cocoa_bun",
+    "name": "Cocoa Messy Bun",
+    "desc": "Hair: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 2060,
+    "free": false,
+    "set": "hair"
+   },
+   {
+    "k": "cranberry_braids",
+    "name": "Cranberry Braids",
+    "desc": "Hair: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 1622,
+    "free": false,
+    "set": "hair"
+   },
+   {
+    "k": "pine_bob",
+    "name": "Pine Green Bob",
+    "desc": "Hair: a rigid mesh, parent it to the head bone with no offset",
+    "tris": 1888,
+    "free": false,
+    "set": "hair"
+   }
+  ],
+  "source": "zoo.json / items.json from the pack's asset zoo on itch.io"
+ },
+ "shred-season-goggles": {
+  "title": "Shred Season Goggles",
+  "items": [
+   {
+    "k": "sunset_mirror",
+    "name": "Sunset Mirror Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2052,
+    "free": true,
+    "set": "eyewear"
+   },
+   {
+    "k": "ice_blue_mirror",
+    "name": "Ice Blue Mirror Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2052,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "toxic_lime",
+    "name": "Toxic Lime Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2052,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "rainbow_retro",
+    "name": "Rainbow Retro Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2052,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "clear_storm",
+    "name": "Clear Storm Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2052,
+    "free": true,
+    "set": "eyewear"
+   },
+   {
+    "k": "gold_chrome",
+    "name": "Gold Chrome Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2052,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "night_shift",
+    "name": "Night Shift Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2052,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "pink_powder",
+    "name": "Pink Powder Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2052,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "arctic_white",
+    "name": "Arctic White Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2052,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "lava_gradient",
+    "name": "Lava Gradient Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2052,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "teal_lagoon",
+    "name": "Teal Lagoon Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2052,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "camo_olive",
+    "name": "Olive Trail Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2052,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "purple_haze",
+    "name": "Purple Haze Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2052,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "candy_cane",
+    "name": "Candy Cane Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2052,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "evergreen",
+    "name": "Evergreen Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2052,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "rose_gold_round",
+    "name": "Rose Gold Round Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2908,
+    "free": true,
+    "set": "eyewear"
+   },
+   {
+    "k": "aviator_ace",
+    "name": "Ace Aviator Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2908,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "retro_rect",
+    "name": "Retro Rectangle Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2908,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "hex_frost",
+    "name": "Hex Frost Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2908,
+    "free": false,
+    "set": "eyewear"
+   },
+   {
+    "k": "oval_cocoa",
+    "name": "Cocoa Oval Goggles",
+    "desc": "Goggles: upright, origin on the head joint",
+    "tris": 2908,
+    "free": false,
+    "set": "eyewear"
+   }
+  ],
+  "source": "zoo.json / items.json from the pack's asset zoo on itch.io"
+ }
+}

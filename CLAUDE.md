@@ -320,6 +320,15 @@ to start a game, what is already there, and the rules.
 - "Nintendo 64" is written in plain text with the trademark line, never Nintendo's logos or artwork, and every
   character, sound and picture in a ROM is Grug's own.
 
+## The accessory pack pages (`/packs/blocky-hats/`, `/packs/<slug>/`, `src/packs/`)
+
+Search pages for the avatar accessory packs, in the developers' section (same look and bar as `/packs/`):
+`/packs/blocky-hats/` lists the blocky packs side by side with their free models, and each pack has a page with every
+model in it. **Generated** by `python3 src/packs/build.py` from `src/packs/packs.json` (the words) and `items.json` (the
+models, from each pack's asset zoo); pictures and their Google Images metadata by `src/packs/images.py`. Run
+`python3 src/seo/seo_head.py` after either. Only packs made for the blocky 8x8 head are called blocky: Cozy Christmas
+Accessories and Shred Season Goggles are for rounded heads and are listed apart. Read `src/packs/README.md` first.
+
 ## Grug Arcade (`/arcade/`)
 
 Games live in `arcade/<slug>/index.html`; follow `arcade/claude.md` (no title screens, flat classic UI, retro

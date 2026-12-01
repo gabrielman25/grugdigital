@@ -20,6 +20,9 @@
 - [Asset packs](https://grugdigital.com/packs/): low-poly 3D packs (avatar accessories, characters, pets, game kits),
   sold on [itch.io](https://polysw.itch.io/). [The list as JSON](https://grugdigital.com/api/itch-assets): every pack with
   its price, description, cover and itch link, grouped into categories.
+- [Blocky hats and accessories](https://grugdigital.com/packs/blocky-hats/): the avatar accessory packs (hats, hair,
+  headwear, wings, pet hats) for a blocky 8x8 head, each with its own page listing every model, its triangle count and
+  whether it's in the free download (`/packs/<slug>/`, e.g. https://grugdigital.com/packs/hats-headgear/).
 
 ## For players
 

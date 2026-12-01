@@ -24,6 +24,9 @@ and to look right when a link is shared on Discord, X, iMessage and other sites.
   Twitter cards, and JSON-LD (Grug Digital as the Organization with its logo and socials, the games as `VideoGame`,
   the Avatar Studio's two versions as `WebApplication`, and the promotional images as `ImageObject`s with creator, credit and copyright).
   The game page (`/arcade/place/?id=…`) adds its own canonical address and `VideoGame` data from its script.
+- **The accessory pack pages** (`/packs/blocky-hats/`, `/packs/<slug>/`): their pictures are tagged by
+  `src/packs/images.py` (not `images.json`), and `seo_head.py` gives each pack page `Product` data and its pictures
+  `ImageObject`s whose licence page is the pack on itch.io (Google Images' "Licensable" link). See `src/packs/README.md`.
 - **`sitemap.xml`** (every page, with its images) and **`robots.txt`** pointing to it.
 
 `python3 src/seo/seo_head.py` writes the head blocks, the sitemap and robots.txt. It's safe to re-run.
