@@ -621,7 +621,12 @@ const RBX = { E: [2.749458, 3.272753, 5.708434], X: [0.900906, 0.000075, -0.4340
 const R6 = { body: { min: [-1, 0, -0.5], max: [1, 2, 0.5] }, rarm: { min: [-2, 0, -0.5], max: [-1, 2, 0.5] }, larm: { min: [1, 0, -0.5], max: [2, 2, 0.5] },
   rleg: { min: [-1, -2, -0.5], max: [0, 0, 0.5] }, lleg: { min: [0, -2, -0.5], max: [1, 0, 0.5] } };
 const RBX_SEEN = { body: ['F'], rarm: ['F'], larm: ['F'], rleg: ['F'], lleg: ['F'] };
-const RBX_TOL = 22;   // a pixel within this of the bare mannequin's own pixel is bare: it becomes the skin tone
+/* Bare or not: a pixel is bare (it becomes the skin tone) only when it and its neighbourhood match the bare mannequin's
+   own pixels almost exactly. White cloth renders very close to the light grey body, but never identically: the fabric,
+   folds and edges the creator drew differ by a few levels, where truly bare pixels differ by 0 to 2 in a catalog picture.
+   The limit is set per picture from the part the item leaves bare (the arms for pants, the legs for shirts), so a
+   resized screenshot, which differs everywhere a little, gets a looser one. */
+const RBX_TOL = { min: 4, max: 22, win: 2 };   // win: the neighbourhood is (2*win+1) pixels square
 const rbxProject = P => { const d = sub(P, RBX.E), z = -dot(d, RBX.Z); return [RBX.cx + RBX.f * dot(d, RBX.X) / z, RBX.cy - RBX.f * dot(d, RBX.Y) / z]; };
 let mannequin = null;
 async function loadMannequin(){
@@ -666,8 +671,26 @@ function alignToMannequin(P){
   return { A, match: Math.round(best * 1000) / 1000 };
 }
 /* read every texel of the faces the camera sees, then fill the rest from them */
+function bareMap(d){
+  const N = RBX.size, M = mannequin.d, diff = new Float32Array(N * N);
+  for (let i = 0; i < N * N; i++) { const o = i * 4; diff[i] = Math.max(Math.abs(d[o] - M[o]), Math.abs(d[o + 1] - M[o + 1]), Math.abs(d[o + 2] - M[o + 2])); }
+  // the picture's own noise: the 75th percentile of the difference over whichever of the arms or the legs the item left bare
+  const p75 = rects => { const v = []; rects.forEach(([x0, y0, x1, y1]) => { for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) v.push(diff[y * N + x]); }); v.sort((a, b) => a - b); return v[Math.floor(v.length * 0.75)]; };
+  const noise = Math.min(p75([[108, 150, 138, 225], [272, 160, 318, 235]]), p75([[160, 265, 195, 330], [205, 270, 240, 335]]));
+  const tol = clamp(noise * 2 + RBX_TOL.min, RBX_TOL.min, RBX_TOL.max), w = RBX_TOL.win;
+  const sat = new Float64Array((N + 1) * (N + 1));   // summed-area table of the difference, for the neighbourhood mean
+  for (let y = 0; y < N; y++) { let row = 0; for (let x = 0; x < N; x++) { row += diff[y * N + x]; sat[(y + 1) * (N + 1) + x + 1] = sat[y * (N + 1) + x + 1] + row; } }
+  const bare = new Uint8Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x; if (diff[i] > tol * 1.5) continue;
+    const x0 = Math.max(0, x - w), y0 = Math.max(0, y - w), x1 = Math.min(N, x + w + 1), y1 = Math.min(N, y + w + 1);
+    const sum = sat[y1 * (N + 1) + x1] - sat[y0 * (N + 1) + x1] - sat[y1 * (N + 1) + x0] + sat[y0 * (N + 1) + x0];
+    if (sum / ((x1 - x0) * (y1 - y0)) <= tol) bare[i] = 1;
+  }
+  return { bare, tol, noise };
+}
 function ripRoblox(src){
-  const N = RBX.size, M = mannequin, d = src, out = {}, cover = {};
+  const N = RBX.size, M = mannequin, d = src, out = {}, cover = {}, B = bareMap(d);
   const bil = (a, x, y, k) => { x = clamp(x, 0, N - 1.001); y = clamp(y, 0, N - 1.001); const x0 = x | 0, y0 = y | 0, tx = x - x0, ty = y - y0, i = (y0 * N + x0) * 4 + k;
     return a[i] * (1 - tx) * (1 - ty) + a[i + 4] * tx * (1 - ty) + a[i + N * 4] * (1 - tx) * ty + a[i + N * 4 + 4] * tx * ty; };
   for (const res of [64, 128]) {
@@ -681,7 +704,7 @@ function ripRoblox(src){
           const fx = ins + (1 - 2 * ins) * (tx + (sx + 0.5) / n) / W, fy = ins + (1 - 2 * ins) * (ty + (sy + 0.5) / n) / H;
           const [X, Y] = rbxProject(facePoint(R6[part], f, fx, fy));
           const pr = bil(d, X, Y, 0), pg = bil(d, X, Y, 1), pb = bil(d, X, Y, 2);
-          if (Math.max(Math.abs(pr - bil(M.d, X, Y, 0)), Math.abs(pg - bil(M.d, X, Y, 1)), Math.abs(pb - bil(M.d, X, Y, 2))) < RBX_TOL) bare++;
+          if (B.bare[clamp(Math.round(Y), 0, N - 1) * N + clamp(Math.round(X), 0, N - 1)]) bare++;
           else { r += pr; g += pg; b += pb; cl++; }
         }
         const i = ((v * s + ty) * res + u * s + tx); seen[i] = 1;
@@ -695,7 +718,7 @@ function ripRoblox(src){
       Object.assign(cover, { torso: frac(['body']), arms: frac(['rarm', 'larm']), legs: frac(['rleg', 'lleg']) });
     }
   }
-  return { layer: out, cover };
+  return { layer: out, cover, tol: B.tol };
 }
 function fillUnseen(D, res){
   const s = res / 64;
@@ -734,7 +757,7 @@ async function importRoblox(src, opts){
   fx.setTransform(1 / A.kx, 0, 0, 1 / A.ky, -A.bx / A.kx, -A.by / A.ky); fx.imageSmoothingQuality = 'high'; fx.drawImage(img, 0, 0);
   const { layer: L, cover } = ripRoblox(fx.getImageData(0, 0, N, N).data);
   let kind = opts.as || (cover.arms > 0.15 && cover.legs > 0.15 ? 'outfit' : cover.arms > 0.15 ? 'shirt' : cover.legs > 0.15 ? 'pants' : cover.torso > 0.15 ? 'shirt' : null);
-  if (!kind) throw new Error("That picture matches the bare mannequin: there's no shirt or pants on it to convert.");
+  if (!kind) throw new Error("That picture matches the bare mannequin: there's no shirt or pants on it to convert. (A plain white item renders exactly like the bare body, so there's nothing to tell it apart by.)");
   const name = String(opts.name || '').slice(0, 24);
   if (kind === 'shirt' || kind === 'outfit') { state.rbx.shirt = { 64: L[64], 128: L[128], name: name || 'Roblox shirt' }; state.top = 'rbx-shirt'; }
   if (kind === 'pants' || kind === 'outfit') {

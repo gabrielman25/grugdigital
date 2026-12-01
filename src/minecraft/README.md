@@ -35,8 +35,12 @@ python3 src/minecraft/convert.py
    mannequin by outline). The thumbnail camera (`RBX` in `studio.js`) was fitted to the bare mannequin's outline and the
    edges between its flat-shaded faces, so the fronts are read square and level. Only the fronts are read (the side
    strips and arm tops are a few rounded pixels); sides carry the front's edge columns round, the back is the mirrored
-   front with centre details that aren't the row's cloth painted over. A pixel within `RBX_TOL` of the bare mannequin's
-   own pixel is bare skin. Shirts become the top, pants the bottoms; pants that paint the torso are shown under the top.
+   front with centre details that aren't the row's cloth painted over. **Bare skin** (`bareMap`): a pixel is bare only
+   when it and its 5 x 5 neighbourhood match the bare mannequin almost exactly. White cloth renders close to the light
+   grey body but differs by 4 to 20 levels (fabric, folds, drawn edges), where bare pixels in a catalog picture differ
+   by 0 to 2. The limit is set per picture from the arms or legs the item leaves bare, so resized screenshots get a
+   looser one (`RBX_TOL`: 4 to 22). Tested on 30 paid shirts and 30 paid pants from the catalog: only an item that
+   renders pixel-for-pixel like the bare body (plain white trousers) still comes out bare. Shirts become the top, pants the bottoms; pants that paint the torso are shown under the top.
 
 The **clothes colour** sliders (brightness, contrast, saturation) apply to every outfit's clothes, never the skin tone.
 Once the owner settles on values, bake them in as the defaults (`state.adj` in `studio.js`) or into `convert.py`.
