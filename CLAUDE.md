@@ -157,8 +157,8 @@ including canvas text (`ctx.font = 'bold 20px Allo,Arial'`). Monospace stays mon
   range. If a page starts loading `allo.woff2`, add its character to the range: `static/fonts/allo.css` says how.
 - The Avatar Studio (both versions) gets the link and its own font stacks from `src/character/patch_studio.py`
   (and `classic.css`; the agents' console sets Allo in `agent_studio.css`). The legacy banner (`functions/_middleware.js`) adds the stylesheet to the page, since a shadow
-  root ignores `@font-face`; the itch.io zoo ad (`static/ads/zoo-ad.js`) loads the Latin file from grugdigital.com
-  (`_headers` allows that). `src/ads/` renders its GIFs with it too (copy `allo-latin.woff2` next to the sources).
+  root ignores `@font-face`; the itch.io asset zoos load `static/ads/zoo-ad.js` from grugdigital.com (since December 2026 it
+  shows no ads, only a quiet logo link: customers found the pop-up annoying; keep ads out of the previewers). `src/ads/` renders its GIFs with it too (copy `allo-latin.woff2` next to the sources).
 
 ## Always send the owner a preview link (not just screenshots)
 
