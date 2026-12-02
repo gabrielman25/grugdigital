@@ -69,6 +69,10 @@ OVERRIDE = {
     ('pink_santa_hat', 'flop_0'): {2: (-1.5, 1.5)},     # as the Santa hat
     ('pink_santa_hat', 'flop_1'): {2: (-.5, .5)},
     ('pink_santa_hat', 'pompom'): {2: (-1.25, 1.75)},
+    ('wanderer_hood', 'shell'): {1: (-1, 7)},             # hangs below this head's base, as on the classic head
+    ('wanderer_hood', 'brim_left'): {1: (-1, 7)},
+    ('wanderer_hood', 'brim_right'): {1: (-1, 7)},
+    ('space_helmet', 'shell'): {1: (-1, 7)},
 }
 AX = 'xyz'
 

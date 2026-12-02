@@ -21,6 +21,7 @@ flower crowns, strawberry hats). They are original designs: the trend, not anyon
 - Files: blockwear-cute-previewer.zip (played in the browser, 960 x 600, mobile friendly, autostart, fullscreen button;
   only this pack's hats), blockwear-cute-hats-full.zip ("Blockwear Cute Hats: all 10 hats", paid),
   blockwear-cute-hats-free.zip ("Free sample: 2 hats", "This file is a demo": coquette bow and strawberry hat)
+- 1x only (standard resolution: no 2x files, pictures or previewer toggle).
 - Hats only: the outfits dress the dummies in the pictures and the previewer but are not in the zips (`sell_outfits`).
 - Theme: background #ffffff, no background image
 - Description, in order: the logo (240 wide), blockwear-cute-hats.gif, blockwear-cute-hero.gif,
@@ -30,7 +31,7 @@ flower crowns, strawberry hats). They are original designs: the trend, not anyon
 <p>Cute hats, bows, ears and crowns for a blocky 8x8 head. 10 hats: a coquette bow, a bow beret, a lace bonnet, fawn ears, a princess tiara, a polka-dot bow headband, fluffy earmuffs, a pink Santa hat, a flower crown and a strawberry hat.</p>
 <p>2 hats free in the free download.</p>
 <h2>What you get</h2>
-<ul><li>OBJ, FBX, glTF and Blockbench models, in 1x and 2x pixel detail</li><li>Fits three blocky avatars: an 8x8 head, Roblox R6 (in studs) and Allumeria</li><li>Crisp blocky pixel textures, recolourable in the previewer</li><li>Try every hat on in the 3D previewer above</li></ul>
+<ul><li>OBJ, FBX, glTF and Blockbench models</li><li>Fits three blocky avatars: an 8x8 head, Roblox R6 (in studs) and Allumeria</li><li>Crisp blocky pixel textures, recolourable in the previewer</li><li>Try every hat on in the 3D previewer above</li></ul>
 <p>Use them in your own games, free or paid. Please don’t resell the files.</p>
 <p>More blocky headwear: <a href="https://polysw.itch.io/hats-headgear">Hats &amp; Headgear</a></p>
 ```

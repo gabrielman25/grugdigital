@@ -27,12 +27,12 @@ if (WHAT === 'files' || WHAT === 'all') {
   const MODELS = { classic: 'classic', allum: 'allumeria', roblox: 'roblox' };
   const ONLY = process.env.ONLY_HATS ? process.env.ONLY_HATS.split(',') : null;   // remake just these hats (and no outfits)
   const hats = (await p.evaluate(() => window.Blockwear.hats())).filter(h => inPack(h) && (!ONLY || ONLY.includes(h)));
-  for (const [m, dir] of Object.entries(MODELS)) for (const x2 of [false, true]) {
+  for (const [m, dir] of Object.entries(MODELS)) for (const x2 of [false]) {     // 1x only: the packs have no HD versions
     for (const hat of hats) {
       await set({ model: m, x2, hat, top: null, bottom: null });
       for (const fmt of ['bbmodel', 'obj', 'glb', 'fbx']) {
         const files = await p.evaluate(async f => (await window.Blockwear.hatFiles(f)).map(x => [x.name, Array.from(x.data)]), fmt);
-        for (const [n, d] of files) write(`files/hats/${dir}/${x2 ? '2x' : '1x'}/${hat}/${n}`, Buffer.from(d));
+        for (const [n, d] of files) write(`files/hats/${dir}/${hat}/${n}`, Buffer.from(d));
       }
     }
     for (const id of ONLY || !SELL_OUTFITS ? [] : CFG.outfits.map(o => o[0])) {
@@ -50,7 +50,7 @@ if (WHAT === 'frames' || WHAT === 'all') {
   // 1. the three avatars side by side, walking, each in a look
   if (PART.includes('hero')) await open(1280, 900);
   for (const [i, [m, hat, outfit, body]] of PART.includes('hero') ? CFG.hero.entries() : []) {
-    await set({ model: m, x2: true, hat, top: outfit, bottom: outfit, body, walk: true, tab: 'shirts' });
+    await set({ model: m, x2: false, hat, top: outfit, bottom: outfit, body, walk: true, tab: 'shirts' });
     for (let f = 0; f < 48; f++) { const t = f / 48 * WALK; png(`frames/hero/${i}/${String(f).padStart(3, '0')}.png`, await p.evaluate((t, y) => window.Blockwear.shot(t, y, .12, 9), t, Math.PI - .55 + .45 * Math.sin(f / 48 * 2 * Math.PI))); }
     console.log('hero', i);
   }
@@ -58,7 +58,7 @@ if (WHAT === 'frames' || WHAT === 'all') {
   if (PART.includes('cover')) {
     await open(1280, 900);
     for (const [i, [m, hat, outfit]] of (CFG.cover || []).entries()) {
-      await set({ model: m, x2: true, hat, top: outfit, bottom: outfit, body: CFG.body || 'snow', walk: false, tab: 'shirts' });
+      await set({ model: m, x2: false, hat, top: outfit, bottom: outfit, body: CFG.body || 'snow', walk: false, tab: 'shirts' });
       png(`frames/cover/${i}.png`, await p.evaluate(y => window.Blockwear.shot(0, y, .15, 9), Math.PI - .4));
     }
   }
@@ -66,12 +66,12 @@ if (WHAT === 'frames' || WHAT === 'all') {
   // 2b. the cover's turntable: every hat framed the same way (the head never moves), 32 frames a turn
   if (PART.includes('spin')) await open(900, 700, 2);
   for (const hat of PART.includes('spin') ? (await p.evaluate(() => window.Blockwear.hats())).filter(inPack) : []) {
-    await set({ model: 'classic', x2: true, hat, top: null, bottom: null, body: CFG.body || 'snow', walk: false, tab: 'hats' });
+    await set({ model: 'classic', x2: false, hat, top: null, bottom: null, body: CFG.body || 'snow', walk: false, tab: 'hats' });
     for (let f = 0; f < 32; f++) png(`frames/spin/${hat}/${String(f).padStart(3, '0')}.png`, await p.evaluate((t, y) => window.Blockwear.shot(t, y, .3, 16, true), f * 50, Math.PI - .55 + f / 32 * 2 * Math.PI));
   }
   if (PART.includes('hats')) await open(900, 700);
   for (const hat of PART.includes('hats') ? (await p.evaluate(() => window.Blockwear.hats())).filter(inPack) : []) {
-    await set({ model: 'classic', x2: true, hat, top: null, bottom: null, body: CFG.body || 'snow', walk: false, tab: 'hats' });
+    await set({ model: 'classic', x2: false, hat, top: null, bottom: null, body: CFG.body || 'snow', walk: false, tab: 'hats' });
     for (let f = 0; f < 36; f++) png(`frames/hats/${hat}/${String(f).padStart(3, '0')}.png`, await p.evaluate((t, y) => window.Blockwear.shot(t, y, .3, 16), f * 60, Math.PI - .55 + f / 36 * 2 * Math.PI));
     console.log('hat', hat);
   }
@@ -80,17 +80,17 @@ if (WHAT === 'frames' || WHAT === 'all') {
   await open(1280, 900);
   let n = 0;
   for (const [hat, outfit, body] of CFG.looks) {
-    await set({ model: 'classic', x2: true, hat, top: outfit, bottom: outfit, body, walk: true, tab: 'shirts' });
+    await set({ model: 'classic', x2: false, hat, top: outfit, bottom: outfit, body, walk: true, tab: 'shirts' });
     for (let f = 0; f < 12; f++, n++) png(`frames/looks/${String(n).padStart(3, '0')}.png`, await p.evaluate((t, y) => window.Blockwear.shot(t, y, .12, 9), n * 50, Math.PI - .5));
   }
   n = 0;
   for (const m of ['classic', 'roblox', 'allum']) {
-    await set({ model: m, x2: true, hat: CFG.models[0], top: CFG.models[1], bottom: CFG.models[1], body: CFG.models[2], walk: true, tab: 'shirts' });
+    await set({ model: m, x2: false, hat: CFG.models[0], top: CFG.models[1], bottom: CFG.models[1], body: CFG.models[2], walk: true, tab: 'shirts' });
     for (let f = 0; f < 16; f++, n++) png(`frames/models/${String(n).padStart(3, '0')}.png`, await p.evaluate((t, y) => window.Blockwear.shot(t, y, .12, 9), n * 50, Math.PI - .55 + n / 48 * 2 * Math.PI));
   }
   n = 0;
   for (const [cols, body] of CFG.colours.steps) {
-    await set({ model: 'classic', x2: true, hat: CFG.colours.hat, top: CFG.colours.outfit, bottom: CFG.colours.outfit, body, walk: false, tab: 'hats', cols: { [CFG.colours.hat]: cols } });
+    await set({ model: 'classic', x2: false, hat: CFG.colours.hat, top: CFG.colours.outfit, bottom: CFG.colours.outfit, body, walk: false, tab: 'hats', cols: { [CFG.colours.hat]: cols } });
     for (let f = 0; f < 8; f++, n++) png(`frames/colours/${String(n).padStart(3, '0')}.png`, await p.evaluate((t, y) => window.Blockwear.shot(t, y, .25, 9), n * 60, Math.PI - .55 + n / (8 * CFG.colours.steps.length) * 2 * Math.PI));
   }
   }

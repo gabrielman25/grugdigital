@@ -2,7 +2,7 @@
 
 Writes into OUT_DIR/upload/:
   blockwear-hats-outfits-full.zip   every hat (Blockbench, OBJ, glTF, FBX; classic 8x8, Allumeria 6x6, Roblox studs;
-                                    1x and 2x) and the pack's outfits
+                                    1x only) and the pack's outfits
   blockwear-hats-outfits-free.zip   the free tier (pack.json "free")
   blockwear-previewer.zip           the text-free 3D previewer (the page with data-icons), played in the browser on itch
   *.gif, cover.png, logo.png        the pictures for the page: no words in them but the Grug Digital logo
@@ -30,7 +30,7 @@ OUTFIT_NAMES = dict(CFG['outfits'])
 README = CFG.get('readme_title', 'Blockwear: Blocky Hats & Outfits') + """, by Grug Digital (grugdigital.com)
 
 HATS
-  Hats/<avatar>/<1x or 2x>/<hat>/
+  Hats/<avatar>/<hat>/
     .bbmodel   Blockbench model (textures embedded; animated hats keep their animation)
     .obj       OBJ + .mtl + .png
     .glb       glTF binary (texture embedded, pixel-sharp sampling)
@@ -39,15 +39,15 @@ HATS
     Classic 8x8 head     fits 64x64 blocky skins (8x8 head); 1 unit = 1 block (16 px)
     Allumeria 6x6 head   fitted to the Allumeria player's 6x6 head, facing +Z; 1 unit = 1 block (16 px)
     Roblox R6 (studs)    for an R6 avatar with a cube head 1.5 studs across; 1 unit = 1 stud
-  1x is one texel per pixel; 2x has twice the texels on the same shapes.
+  One texel per pixel, the standard blocky resolution.
   Each hat stands on the head's base, centred, facing the avatar's front.
 """ + CFG.get('readme_animated', """  Animated hats (flame crown, rainbow beanie, cyber visor, crown, halo, headphones, propeller beanie, alien antennae,
   ninja headband) keep their first frame in OBJ, glTF and FBX.
 """) + ("""
 OUTFITS
   Outfits/<outfit>/
-    classic-64.png, classic-128.png        clothes for a 64x64 (or 128x128) classic skin layout, clothes only
-    allumeria-64.png, allumeria-128.png    the same on Allumeria's skin layout
+    classic-64.png                         clothes for a 64x64 classic skin layout, clothes only
+    allumeria-64.png                       the same on Allumeria's skin layout
     roblox-shirt.png, roblox-pants.png     Roblox classic shirt and pants templates (585x559)
   The outfits are clothes only: put them over your own base skin.
 """ if SELL_OUTFITS else "") + """
@@ -63,11 +63,10 @@ def pack_zip(name, hats, outfits):
         top = CFG.get('folder', 'Blockwear Hats & Outfits') + '/'
         z.writestr(top + 'README.txt', README)
         for av, avname in AVATARS.items():
-            for res in ('1x', '2x'):
-                for hat in hats:
-                    src = os.path.join(OUT, 'files', 'hats', av, res, hat)
-                    for f in sorted(os.listdir(src)):
-                        z.write(os.path.join(src, f), f'{top}Hats/{avname}/{res}/{NAMES[hat]}/{f}')
+            for hat in hats:
+                src = os.path.join(OUT, 'files', 'hats', av, hat)
+                for f in sorted(os.listdir(src)):
+                    z.write(os.path.join(src, f), f'{top}Hats/{avname}/{NAMES[hat]}/{f}')
         for o in outfits:
             src = os.path.join(OUT, 'files', 'outfits', o)
             for f in sorted(os.listdir(src)):
@@ -75,7 +74,7 @@ def pack_zip(name, hats, outfits):
                 z.write(os.path.join(src, f), f'{top}Outfits/{OUTFIT_NAMES[o]}/{n}')
     print(name, round(os.path.getsize(path) / 1e6, 2), 'MB')
 
-hats_all = CFG.get('hats') or sorted(os.listdir(os.path.join(OUT, 'files', 'hats', 'classic', '1x')), key=lambda h: list(NAMES).index(h))
+hats_all = CFG.get('hats') or sorted(os.listdir(os.path.join(OUT, 'files', 'hats', 'classic')), key=lambda h: list(NAMES).index(h))
 pack_zip(f'{ZIP}-full.zip', hats_all, [o for o, _ in CFG['outfits']] if SELL_OUTFITS else [])
 pack_zip(f'{ZIP}-free.zip', CFG['free']['hats'], CFG['free']['outfits'] if SELL_OUTFITS else [])
 
@@ -88,11 +87,15 @@ def previewer():
     html = re.sub(r'<!-- seo:.*?<!-- /seo -->\s*', '', html, flags=re.S)
     html = re.sub(r'<link rel="icon"[^>]*>\s*', '', html)
     html = re.sub(r'<title>.*?</title>', '<title>' + CFG.get('previewer_title', 'Blockwear') + '</title>', html)
-    html = html.replace("body: 'natural', ctab", "body: 'snow', ctab", 1)                  # the very light mannequin, as in the pictures
+    html = html.replace("body: 'natural', ctab", "body: 'snow', ctab", 1)
+    html = re.sub(r'<div class="seg" role="group" aria-label="Texture detail">.*?</div>', '', html, count=1)   # 1x only
+    assert 'S.x2 = !!S.x2;' in html; html = html.replace('S.x2 = !!S.x2;', 'S.x2 = false;', 1)                  # the very light mannequin, as in the pictures
     open(os.path.join(d, 'index.html'), 'w').write(html)
     for f in ('export.js', 'mannequin.png', 'mannequin-allumeria.png'): shutil.copy(os.path.join(SITE, f), d)
     hj = json.load(open(os.path.join(SITE, 'hats.json')))
-    hj['hats'] = [h for h in hj['hats'] if h['id'] in hats_all]                    # only this pack's hats
+    hj['hats'] = [h for h in hj['hats'] if h['id'] in hats_all]                    # only this pack's hats, 1x only
+    for h in hj['hats']:
+        for k in ('classic2', 'allum2'): h['v'].pop(k, None)
     json.dump(hj, open(os.path.join(d, 'hats.json'), 'w'), separators=(',', ':'))
     keep = [o for o, _ in CFG['outfits']]
     clothes = [c for c in json.load(open(os.path.join(SITE, 'clothes.json'))) if c['id'] in keep]
@@ -102,7 +105,7 @@ def previewer():
             ext = os.path.splitext(src)[1]; rel = f"rbx/{c['id']}-{'shirt' if k == 0 else 'pants'}{ext}"
             shutil.copy(os.path.join(ROOT, src.lstrip('/')), os.path.join(d, rel)); c['rbx'][k] = rel
     json.dump(clothes, open(os.path.join(d, 'clothes.json'), 'w'), separators=(',', ':'))
-    for sub in ('clothes', 'clothes-hd', 'clothes-allumeria', 'clothes-allumeria-hd'):
+    for sub in ('clothes', 'clothes-allumeria'):
         os.makedirs(os.path.join(d, sub))
         for o in keep: shutil.copy(os.path.join(SITE, sub, o + '.png'), os.path.join(d, sub))
     path = os.path.join(UP, f'{PRE}-previewer.zip')

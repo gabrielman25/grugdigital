@@ -11,7 +11,7 @@ Every hat comes three ways: classic (8 x 8 head), and fitted to the Allumeria 6 
 import json, math, os, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
-import gen5, gen7, gen8, gen9, allumeria
+import gen5, gen7, gen8, gen9, gen10, allumeria
 from PIL import Image
 from gen5 import REG, bake2, normal, shade_of, RAMPS
 from gen3 import rotate, png_b64
@@ -26,7 +26,11 @@ NAMES = {'crown': 'Crown', 'top_hat': 'Top Hat', 'wizard_hat': 'Wizard Hat', 'vi
          'frog_hat': 'Frog Hat', 'beret': 'Beret', 'alien_antennae': 'Alien Antennae', 'ninja_headband': 'Ninja Headband',
          'coquette_bow': 'Coquette Bow', 'bow_beret': 'Bow Beret', 'lace_bonnet': 'Lace Bonnet', 'fawn_ears': 'Fawn Ears',
          'princess_tiara': 'Princess Tiara', 'bow_headband': 'Polka Bow Headband', 'fluffy_earmuffs': 'Fluffy Earmuffs',
-         'pink_santa_hat': 'Pink Santa Hat', 'flower_crown': 'Flower Crown', 'strawberry_hat': 'Strawberry Hat'}
+         'pink_santa_hat': 'Pink Santa Hat', 'flower_crown': 'Flower Crown', 'strawberry_hat': 'Strawberry Hat',
+         'backwards_cap': 'Backwards Cap', 'knit_beanie': 'Knit Beanie', 'trapper_ushanka': 'Trapper Ushanka',
+         'iron_horns': 'Iron Horns', 'spiky_headphones': 'Spiky Headphones', 'shades_up': 'Shades Up',
+         'captain_hat': 'Captain Hat', 'wanderer_hood': 'Wanderer Hood', 'space_helmet': 'Space Helmet',
+         'tactical_helmet': 'Tactical Helmet'}
 
 def hat_entry(hat, r=1, cy=4, allum=False):
     """cy: the head's centre height in hat coordinates (4 classic, 3 Allumeria). allum: export facing +Z."""
@@ -103,7 +107,7 @@ def skin_key(path):
 
 def main():
     hats = []
-    for fn in gen9.HATS:
+    for fn in gen10.HATS:
         REG.clear()
         hat = fn(); hat.cull(); hat.check(); gen7.zcheck(hat)
         fitted = allumeria.fit(hat); fitted.cull(); fitted.check(); allumeria.zcheck(fitted)

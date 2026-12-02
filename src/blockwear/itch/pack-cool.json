@@ -1,0 +1,225 @@
+{
+  "name": "Blockwear: Cool Blocky Hats",
+  "prefix": "blockwear-cool",
+  "zip": "blockwear-cool-hats",
+  "folder": "Blockwear Cool Hats",
+  "readme_title": "Blockwear: Cool Blocky Hats",
+  "previewer_title": "Blockwear Cool Hats",
+  "readme_animated": "",
+  "sell_outfits": false,
+  "grid_cols": 5,
+  "hats": [
+    "backwards_cap",
+    "knit_beanie",
+    "trapper_ushanka",
+    "iron_horns",
+    "spiky_headphones",
+    "shades_up",
+    "captain_hat",
+    "wanderer_hood",
+    "space_helmet",
+    "tactical_helmet"
+  ],
+  "outfits": [
+    [
+      "look-skater",
+      "Skater"
+    ],
+    [
+      "camo-hoodie",
+      "Orange Camo"
+    ],
+    [
+      "hiker",
+      "Hiker"
+    ],
+    [
+      "vampire",
+      "Vampire"
+    ],
+    [
+      "cyberpunk",
+      "Cyberpunk"
+    ],
+    [
+      "techwear",
+      "Techwear"
+    ],
+    [
+      "tuxedo",
+      "Tuxedo"
+    ],
+    [
+      "look-ranger",
+      "Ranger"
+    ],
+    [
+      "star-captain",
+      "Star Captain"
+    ],
+    [
+      "look-scavenger",
+      "Scavenger"
+    ]
+  ],
+  "free": {
+    "hats": [
+      "backwards_cap",
+      "knit_beanie"
+    ],
+    "outfits": []
+  },
+  "hero": [
+    [
+      "classic",
+      "backwards_cap",
+      "look-skater",
+      "snow"
+    ],
+    [
+      "allum",
+      "iron_horns",
+      "vampire",
+      "snow"
+    ],
+    [
+      "roblox",
+      "space_helmet",
+      "star-captain",
+      "snow"
+    ]
+  ],
+  "looks": [
+    [
+      "backwards_cap",
+      "look-skater",
+      "snow"
+    ],
+    [
+      "knit_beanie",
+      "camo-hoodie",
+      "snow"
+    ],
+    [
+      "trapper_ushanka",
+      "hiker",
+      "snow"
+    ],
+    [
+      "iron_horns",
+      "vampire",
+      "snow"
+    ],
+    [
+      "spiky_headphones",
+      "cyberpunk",
+      "snow"
+    ],
+    [
+      "shades_up",
+      "techwear",
+      "snow"
+    ],
+    [
+      "captain_hat",
+      "tuxedo",
+      "snow"
+    ],
+    [
+      "wanderer_hood",
+      "look-ranger",
+      "snow"
+    ],
+    [
+      "space_helmet",
+      "star-captain",
+      "snow"
+    ],
+    [
+      "tactical_helmet",
+      "look-scavenger",
+      "snow"
+    ]
+  ],
+  "models": [
+    "spiky_headphones",
+    "cyberpunk",
+    "snow"
+  ],
+  "colours": {
+    "hat": "captain_hat",
+    "outfit": "tuxedo",
+    "steps": [
+      [
+        {},
+        "snow"
+      ],
+      [
+        {
+          "0": 9,
+          "1": 4
+        },
+        "snow"
+      ],
+      [
+        {
+          "0": 2,
+          "1": 10
+        },
+        "snow"
+      ],
+      [
+        {
+          "0": 13,
+          "1": 6
+        },
+        "snow"
+      ],
+      [
+        {
+          "0": 8,
+          "1": 1
+        },
+        "snow"
+      ],
+      [
+        {
+          "0": 11,
+          "1": 9
+        },
+        "snow"
+      ],
+      [
+        {
+          "0": 14,
+          "1": 5
+        },
+        "snow"
+      ],
+      [
+        {
+          "0": 6,
+          "1": 12
+        },
+        "snow"
+      ]
+    ]
+  },
+  "cover": [
+    [
+      "classic",
+      "trapper_ushanka",
+      "hiker"
+    ],
+    [
+      "allum",
+      "iron_horns",
+      "vampire"
+    ],
+    [
+      "roblox",
+      "spiky_headphones",
+      "cyberpunk"
+    ]
+  ]
+}
