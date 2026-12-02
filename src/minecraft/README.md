@@ -40,7 +40,10 @@ python3 src/minecraft/convert.py
    grey body but differs by 4 to 20 levels (fabric, folds, drawn edges), where bare pixels in a catalog picture differ
    by 0 to 2. The limit is set per picture from the arms or legs the item leaves bare, so resized screenshots get a
    looser one (`RBX_TOL`: 4 to 22). Tested on 30 paid shirts and 30 paid pants from the catalog: only an item that
-   renders pixel-for-pixel like the bare body (plain white trousers) still comes out bare. Shirts become the top, pants the bottoms; pants that paint the torso are shown under the top.
+   renders pixel-for-pixel like the bare body (plain white trousers) still comes out bare. Cloth then grows from what is surely
+   cloth into touching pixels that differ even slightly (white socks, pale lace), and each front face is tidied
+   (`cleanFace`): the grey shadow a hem casts on the leg goes, and lone specks follow their neighbours. Very pale or
+   white parts (white socks under a skirt, white lace) can still come out with holes: avoid them as examples. Shirts become the top, pants the bottoms; pants that paint the torso are shown under the top.
 
 The **clothes colour** sliders (brightness, contrast, saturation) apply to every outfit's clothes, never the skin tone.
 Once the owner settles on values, bake them in as the defaults (`state.adj` in `studio.js`) or into `convert.py`.

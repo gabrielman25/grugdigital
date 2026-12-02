@@ -626,7 +626,7 @@ const RBX_SEEN = { body: ['F'], rarm: ['F'], larm: ['F'], rleg: ['F'], lleg: ['F
    folds and edges the creator drew differ by a few levels, where truly bare pixels differ by 0 to 2 in a catalog picture.
    The limit is set per picture from the part the item leaves bare (the arms for pants, the legs for shirts), so a
    resized screenshot, which differs everywhere a little, gets a looser one. */
-const RBX_TOL = { min: 4, max: 22, win: 2 };   // win: the neighbourhood is (2*win+1) pixels square
+const RBX_TOL = { min: 4, max: 22, win: 2, weak: 2.5 };   // win: the neighbourhood is (2*win+1) pixels square
 const rbxProject = P => { const d = sub(P, RBX.E), z = -dot(d, RBX.Z); return [RBX.cx + RBX.f * dot(d, RBX.X) / z, RBX.cy - RBX.f * dot(d, RBX.Y) / z]; };
 let mannequin = null;
 async function loadMannequin(){
@@ -687,7 +687,13 @@ function bareMap(d){
     const sum = sat[y1 * (N + 1) + x1] - sat[y0 * (N + 1) + x1] - sat[y1 * (N + 1) + x0] + sat[y0 * (N + 1) + x0];
     if (sum / ((x1 - x0) * (y1 - y0)) <= tol) bare[i] = 1;
   }
-  return { bare, tol, noise };
+  // cloth grows from what is surely cloth into neighbours that differ even a little (white socks, pale lace): bare
+  // skin in a catalog picture differs by 0 to 2, so a run of slightly different pixels touching cloth is cloth too
+  const weak = Math.max(RBX_TOL.weak, noise * 1.5), q = [];
+  for (let i = 0; i < N * N; i++) if (!bare[i] && mannequin.mask[i]) q.push(i);
+  while (q.length) { const i = q.pop(), x = i % N;
+    for (const j of [x > 0 ? i - 1 : -1, x < N - 1 ? i + 1 : -1, i - N, i + N]) if (j >= 0 && j < N * N && bare[j] && diff[j] > weak) { bare[j] = 0; q.push(j); } }
+  return { bare, tol, noise, diff };
 }
 function ripRoblox(src){
   const N = RBX.size, M = mannequin, d = src, out = {}, cover = {}, B = bareMap(d);
@@ -695,21 +701,25 @@ function ripRoblox(src){
     return a[i] * (1 - tx) * (1 - ty) + a[i + 4] * tx * (1 - ty) + a[i + N * 4] * (1 - tx) * ty + a[i + N * 4 + 4] * tx * ty; };
   for (const res of [64, 128]) {
     const s = res / 64, n = res === 64 ? 4 : 3, ins = 0.07, c = cnv(res, res), x = ctx2(c), im = x.createImageData(res, res), D = im.data;
-    const seen = new Uint8Array(res * res);
+    const seen = new Uint8Array(res * res), shade = new Uint8Array(res * res);
     for (const part in RBX_SEEN) for (const f of RBX_SEEN[part]) {
       const [u, v, w, h] = UV[part][f], W = w * s, H = h * s;
       for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++) {
-        let r = 0, g = 0, b = 0, cl = 0, bare = 0;
+        let r = 0, g = 0, b = 0, cl = 0, bare = 0, mr = 0, mg = 0, mb = 0;
         for (let sy = 0; sy < n; sy++) for (let sx = 0; sx < n; sx++) {
           const fx = ins + (1 - 2 * ins) * (tx + (sx + 0.5) / n) / W, fy = ins + (1 - 2 * ins) * (ty + (sy + 0.5) / n) / H;
           const [X, Y] = rbxProject(facePoint(R6[part], f, fx, fy));
           const pr = bil(d, X, Y, 0), pg = bil(d, X, Y, 1), pb = bil(d, X, Y, 2);
           if (B.bare[clamp(Math.round(Y), 0, N - 1) * N + clamp(Math.round(X), 0, N - 1)]) bare++;
-          else { r += pr; g += pg; b += pb; cl++; }
+          else { r += pr; g += pg; b += pb; cl++; mr += bil(M.d, X, Y, 0); mg += bil(M.d, X, Y, 1); mb += bil(M.d, X, Y, 2); }
         }
         const i = ((v * s + ty) * res + u * s + tx); seen[i] = 1;
-        if (cl > bare) { D[i * 4] = r / cl; D[i * 4 + 1] = g / cl; D[i * 4 + 2] = b / cl; D[i * 4 + 3] = 255; }
+        if (cl > bare) { D[i * 4] = r / cl; D[i * 4 + 1] = g / cl; D[i * 4 + 2] = b / cl; D[i * 4 + 3] = 255;
+          // the shadow a hem casts on the bare body: grey, a little darker than the body there, at the cloth's edge
+          const dr = r / cl - mr / cl, dg = g / cl - mg / cl, db = b / cl - mb / cl, R = r / cl, G = g / cl, Bl = b / cl;
+          if (Math.max(R, G, Bl) - Math.min(R, G, Bl) < 22 && dr + dg + db < 0 && Math.max(-dr, -dg, -db) < 45) shade[i] = bare ? 2 : 1; }
       }
+      cleanFace(D, shade, res, (u * s), (v * s), W, H);
     }
     fillUnseen(D, res);
     x.putImageData(im, 0, 0); out[res] = c;
@@ -719,6 +729,28 @@ function ripRoblox(src){
     }
   }
   return { layer: out, cover, tol: B.tol };
+}
+/* tidy one front face: a hem's shadow along the cloth's edge goes, and lone specks (a clear texel inside cloth, a cloth
+   texel alone on bare skin) follow their neighbours, so pale cloth comes out whole instead of speckled */
+function cleanFace(D, shade, res, u0, v0, W, H){
+  const at = (x, y) => ((v0 + y) * res + u0 + x), on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && D[at(x, y) * 4 + 3] > 0;
+  const edge = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => x + a >= 0 && y + b >= 0 && x + a < W && y + b < H && !on(x + a, y + b));
+  const drop = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = at(x, y); if (shade[i] === 2 || (shade[i] && edge(x, y))) drop.push(i); }
+  drop.forEach(i => { D[i * 4 + 3] = 0; });
+  for (let pass = 0; pass < 2; pass++) {
+    const fill = [], clear = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      let n = 0, t = 0, r = 0, g = 0, b = 0;
+      for (let b2 = -1; b2 <= 1; b2++) for (let a = -1; a <= 1; a++) { if (!a && !b2) continue; const X = x + a, Y = y + b2; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; t++;
+        if (on(X, Y)) { n++; const j = at(X, Y) * 4; r += D[j]; g += D[j + 1]; b += D[j + 2]; } }
+      const i = at(x, y);
+      if (!on(x, y) && n >= Math.max(5, t - 2)) fill.push([i, r / n, g / n, b / n]);
+      else if (on(x, y) && n <= Math.min(1, t - 4)) clear.push(i);
+    }
+    fill.forEach(([i, r, g, b]) => { D[i * 4] = r; D[i * 4 + 1] = g; D[i * 4 + 2] = b; D[i * 4 + 3] = 255; });
+    clear.forEach(i => { D[i * 4 + 3] = 0; });
+  }
 }
 function fillUnseen(D, res){
   const s = res / 64;
