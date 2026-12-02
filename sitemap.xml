@@ -168,6 +168,14 @@
     <image:image><image:loc>https://grugdigital.com/static/agents/agent-avatar-studio-for-ai-agents.webp</image:loc></image:image>
   </url>
   <url>
+    <loc>https://grugdigital.com/agents/minecraft/</loc>
+    <lastmod>2026-11-26</lastmod>
+  </url>
+  <url>
+    <loc>https://grugdigital.com/minecraft/</loc>
+    <lastmod>2026-11-26</lastmod>
+  </url>
+  <url>
     <loc>https://grugdigital.com/packs/</loc>
     <lastmod>2026-11-26</lastmod>
   </url>

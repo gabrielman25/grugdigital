@@ -112,6 +112,20 @@ def build_pages(G):
                           'description': 'The Grug Avatar Studio for AI agents: no pickers or sliders, a JavaScript API (window.GrugStudio) and the steps on the page. Makes rigged Roblox R6 characters with painted outfits.',
                           'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'}, 'publisher': {'@id': SITE + '/#org'}, 'keywords': KEYWORDS, 'image': [img(OG['studio'])]}],
                   images=[OG['studio'], 'static/agents/agent-avatar-studio-for-ai-agents.webp']))
+    P.append(dict(file='agents/minecraft/index.html', url=SITE + '/agents/minecraft/', title=None, desc=None, og=OG['studio'],
+                  og_alt='Custom avatars made in the Grug Avatar Studio', og_title='Minecraft Skin Studio · Grug for agents',
+                  og_desc='Dress a blocky mannequin from the Grug Wardrobe, paint an outfit in Gemini, or convert a Roblox shirt or pants, then download a Minecraft skin: HD 128 x 128 for Bedrock or Standard 64 x 64.',
+                  graph=[{'@type': 'WebApplication', 'name': 'Grug Minecraft Skin Studio', 'url': SITE + '/agents/minecraft/', 'applicationCategory': 'DesignApplication', 'operatingSystem': 'Any (web browser)',
+                          'description': 'Makes Minecraft skins of a featureless blocky mannequin in a shirt and trousers: HD 128x128 (Bedrock) or Standard 64x64. Outfits from a wardrobe, painted in Gemini, or converted from a Roblox catalog picture. A JavaScript API (window.GrugMinecraft) for AI agents.',
+                          'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'}, 'publisher': {'@id': SITE + '/#org'}, 'keywords': KEYWORDS}],
+                  images=[]))
+    P.append(dict(file='minecraft/index.html', url=SITE + '/minecraft/', title=None, desc=None, og=OG['studio'],
+                  og_alt='Custom avatars made in Grug Digital', og_title='Make your own Minecraft skin · Grug',
+                  og_desc='Pick a shirt, pick pants and a skin colour, and download your own Minecraft skin, free: super sharp HD for Bedrock or classic for every Minecraft.',
+                  graph=[{'@type': 'WebApplication', 'name': 'Grug Minecraft Skin Maker', 'url': SITE + '/minecraft/', 'applicationCategory': 'DesignApplication', 'operatingSystem': 'Any (web browser)',
+                          'description': 'A free Minecraft skin maker for kids: pick a shirt, pants and a skin colour on a blocky character and download the skin, HD 128x128 for Bedrock or classic 64x64.',
+                          'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'}, 'publisher': {'@id': SITE + '/#org'}, 'keywords': KEYWORDS}],
+                  images=[]))
     P.append(dict(file='packs/index.html', url=SITE + '/packs/', title=None, desc=None, og=OG['home'], og_alt='Grug Digital characters Ranger, Skater and Grug over Grug City',
                   og_title='Asset packs · Low-poly 3D models for Roblox, Unity and Godot · Grug Digital',
                   graph=[{'@type': 'CollectionPage', 'url': SITE + '/packs/', 'name': 'Grug Digital asset packs', 'publisher': {'@id': SITE + '/#org'}, 'keywords': KEYWORDS,
