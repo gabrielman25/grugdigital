@@ -22,6 +22,7 @@ const LEGACY_ORIGIN = 'https://legacy.grugdigital.pages.dev';
 // images renamed to descriptive names (for Google Images, src/seo/README.md): the old addresses still work (old embeds,
 // the itch.io ads already out there, other sites linking them) with a permanent redirect to the new name
 const MOVED = {
+  '/blockwear': '/allumeria-skin-creator/', '/blockwear/': '/allumeria-skin-creator/', '/blockwear/index.html': '/allumeria-skin-creator/',
   '/arcade/brickbound/cover.jpg': '/arcade/brickbound/brickbound-grug-arcade.jpg',
   '/arcade/grug-city/cover.jpg': '/arcade/grug-city/grug-city-grug-arcade.jpg',
   '/arcade/grug-kingdom/cover.jpg': '/arcade/grug-kingdom/grug-kingdom-grug-arcade.jpg',

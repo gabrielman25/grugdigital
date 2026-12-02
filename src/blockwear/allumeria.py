@@ -1,4 +1,4 @@
-"""The Allumeria player model for /blockwear/, and the hats fitted to its 6 x 6 x 6 head.
+"""The Allumeria player model for /allumeria-skin-creator/, and the hats fitted to its 6 x 6 x 6 head.
 
 The body (boxes and their 64 x 64 texture layout) is taken from the Allumeria character model reference: head 6^3,
 neck 4x1x3, torso 6x11x3, arms and legs 3x12x3, facing +Z, feet at y = 0. Here it is turned to face -Z like the
@@ -158,16 +158,22 @@ def box_faces(size, uv, c, inset=0):
             ('right',  [P(xi, top, zi), P(xi, top, -zi), P(xi, -y, -zi), P(xi, -y, zi)], (u + d + w, v + d, d, h)),
             ('back',   [P(xi, top, -zi), P(-xi, top, -zi), P(-xi, -y, -zi), P(xi, -y, -zi)], (u + 2 * d + w, v + d, w, h))]
 
-def body_quads(shade, normal):
-    """Quads in viewer space: turned to face -Z, head centre (y 27) at the origin, 8 pixels = 1."""
-    q = []
+PIVOTS = {'armL': (-4.5, 21.5, 0), 'armR': (4.5, 21.5, 0), 'legL': (-1.5, 12, 0), 'legR': (1.5, 12, 0)}   # shoulders, hips
+
+def body_parts(shade, normal):
+    """Quads per body part, in viewer space: turned to face -Z, head centre (y 27) at the origin, 8 pixels = 1.
+    Each part carries its swing pivot (viewer space) for the walk."""
+    W = lambda p: (-p[0] / 8, (p[1] - 27) / 8, -p[2] / 8)
+    out = {}
     for name, (size, uv, c) in BOXES.items():
+        q = []
         for face, C, (u, v, w, h) in box_faces(size, uv, c, LEG_INSET if name.startswith('leg') else 0):
             C = [(-p[0], p[1], -p[2]) for p in C]
             wp = [(p[0] / 8, (p[1] - 27) / 8, p[2] / 8) for p in C]
             UV = [(u, v), (u + w, v), (u + w, v + h), (u, v + h)]
             q.append([round(k, 4) for p in wp for k in p] + [k for p in UV for k in p] + [shade(normal(C))])
-    return q
+        out[name] = {'q': q, 'pivot': [round(k, 4) for k in W(PIVOTS[name])] if name in PIVOTS else None}
+    return out
 
 # which classic part and face each Allumeria face takes its clothes from (character's right = classic 'R')
 PART_FROM = {'torso': 'body', 'armL': 'rarm', 'armR': 'larm', 'legL': 'rleg', 'legR': 'lleg'}
@@ -180,15 +186,17 @@ def classic_rect(part, f):
     return {'U': (u + d, v, w, d), 'D': (u + d + w, v, w, d), 'R': (u, v + d, d, h), 'F': (u + d, v + d, w, h),
             'L': (u + d + w, v + d, d, h), 'B': (u + 2 * d + w, v + d, w, h)}[f]
 
-def convert_clothes(src):
-    """A classic 64 x 64 clothing layer -> the Allumeria layout. Faces are resampled at evenly spaced texel centres
+def convert_clothes(src, scale=1):
+    """A classic clothing layer (64 x 64, or 128 x 128 with scale 2) -> the Allumeria layout at the same scale. Faces are resampled at evenly spaced texel centres
     (8 -> 6 keeps columns 0 2 3 4 6 7), so edges and the centre seam survive. Bottoms are flipped to match."""
     from PIL import Image
-    out = Image.new('RGBA', (64, 64), (0, 0, 0, 0)); ps, po = src.load(), out.load()
+    k = scale
+    out = Image.new('RGBA', (64 * k, 64 * k), (0, 0, 0, 0)); ps, po = src.load(), out.load()
     for name, part in PART_FROM.items():
         size, uv, c = BOXES[name]
-        for face, _, (u, v, w, h) in box_faces(size, uv, c):
-            su, sv, sw, sh = classic_rect(part, FACE_FROM[face])
+        for face, _, rect in box_faces(size, uv, c):
+            u, v, w, h = (x * k for x in rect)
+            su, sv, sw, sh = (x * k for x in classic_rect(part, FACE_FROM[face]))
             for s in range(w):
                 for t in range(h):
                     x = su + min(sw - 1, int((s + .5) * sw / w))

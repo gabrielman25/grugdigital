@@ -131,6 +131,18 @@ def build_pages(G):
                   graph=[{'@type': 'CollectionPage', 'url': SITE + '/packs/', 'name': 'Grug Digital asset packs', 'publisher': {'@id': SITE + '/#org'}, 'keywords': KEYWORDS,
                           'description': 'Low-poly 3D asset packs for Roblox, Unity, Godot and other engines: characters, pets, hats and props, from the Grug Digital store on itch.io.'}],
                   images=[]))
+    BW = SITE + '/allumeria-skin-creator/'; BW_IMG = 'allumeria-skin-creator/allumeria-skin-creator-blocky-hats.jpg'
+    P.append(dict(file='allumeria-skin-creator/index.html', url=BW, title=None, desc=None, og=BW_IMG, og_alt='Three blocky avatars in a wizard hat, a crown and a cowboy hat, made in Blockwear',
+                  og_title='Allumeria Skin Creator and Blocky Hats · Blockwear',
+                  graph=[{'@type': 'WebApplication', '@id': BW + '#app', 'name': 'Blockwear', 'alternateName': ['Allumeria Skin Creator', 'Allumeria Skin Maker', 'Blocky Hat Maker'],
+                          'url': BW, 'applicationCategory': 'DesignApplication', 'operatingSystem': 'Any (web browser)', 'isAccessibleForFree': True,
+                          'description': 'A free Allumeria skin creator and blocky hat maker in the browser: dress the Allumeria player model, a classic 8x8-head avatar or a Roblox R6 body in shirts, pants and 17 pixel-perfect hats, recolour the hats, and download the skin (64x64 or 128x128) and the hat as a Blockbench model, OBJ, glTF or FBX.',
+                          'featureList': ['Allumeria skin creator with the Allumeria skin layout', '17 blocky hats built like Blockbench models, some animated', 'Hat recolouring',
+                                          'Hat downloads: Blockbench .bbmodel, OBJ, glTF .glb, FBX', '1x and 2x texture detail', 'Walk animation preview'],
+                          'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'}, 'publisher': {'@id': SITE + '/#org'},
+                          'keywords': 'Allumeria skin creator, Allumeria skin maker, Allumeria skin editor, Allumeria skins, blocky hats, Blockbench hats, voxel hats, skin maker',
+                          'screenshot': img(BW_IMG), 'image': img(BW_IMG)}],
+                  images=[BW_IMG]))
     P += pack_pages()
     P.append(dict(file='restaurants/index.html', url=SITE + '/restaurants/', title=None, desc=None, og=OG['home'], og_alt='Grug Digital',
                   og_title='Grug for restaurants · A free rewards card, website and dashboard',

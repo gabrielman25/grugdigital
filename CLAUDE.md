@@ -78,12 +78,15 @@ the kids' page simply has no Gemini, Roblox, slider or API markup: keep it that 
 it converts bestselling paid catalog items into Minecraft skins and sends them to him. Those are other creators' designs:
 never put them on the site unless the owner says so for a specific item.
 
-## Blockwear (`/blockwear/`): standalone, unlinked
+## Blockwear (`/allumeria-skin-creator/`): standalone, unlinked, but searchable
 
-A clean avatar editor (hats, shirts, pants; a classic 8 x 8-head model and the Allumeria 6 x 6-head model, Allumeria
-hats at 1x or 2x) that the owner wants **orphaned from the rest of the site**: don't link it from any nav, the
-directory, footers or the sitemap, and never put the word "Minecraft" in its address, text or file names. One screen
-that never scrolls; the catalog is paged with arrows. Built by `python3 src/blockwear/build.py`; read
+A clean avatar editor (hats, shirts, pants on three bodies: Minecraft, Roblox R6 with a cube head 1.5 studs across, Allumeria; 1x / 2x
+texture detail; a walk preview, on by default; a Colours tab for the hats; hat downloads as Blockbench, OBJ, glTF and
+FBX; every outfit in the Avatar Studio's "Grug PS1" look, the same code as `/character/`) that the owner wants **orphaned from the rest of the site**: don't link it from any nav, the directory or footers.
+It *is* in the sitemap, with its own share card and JSON-LD (`seo_head.py`), because the owner wants it found for
+"Allumeria skin creator / maker" and "blocky hats". The owner asked for the "Minecraft" and "Roblox" avatar labels;
+never put the word "Minecraft" in its address or file names. `/blockwear/` redirects to it (`MOVED`). One screen that
+never scrolls; the catalog is paged with arrows. Built by `python3 src/blockwear/build.py`; read
 `src/blockwear/README.md` first.
 
 ## Building Studio: retired (November 2026)

@@ -1,10 +1,11 @@
-"""Builds the hat catalog for /blockwear/ (python3 src/blockwear/build.py).
+"""Builds the hat catalog for /allumeria-skin-creator/ (python3 src/allumeria-skin-creator/build.py).
 
-Writes, next to blockwear/index.html:
+Writes, next to allumeria-skin-creator/index.html:
   hats.json     every hat: index-coded texture strip (each texel = colour slot + shade, so the page can recolour it),
                 its colour slots, the quads the page draws, and a Blockbench template the page fills in to download
-  clothes.json  the shirts and pants (the Wardrobe outfits) and clothes/<id>.png, their 64 x 64 clothing layers;
-                clothes-allumeria/<id>.png, the same clothes on the Allumeria layout (see allumeria.py)
+  clothes.json  the shirts and pants (the Wardrobe outfits): clothes/ and clothes-hd/ (their 64 and 128 clothing layers),
+                clothes-allumeria/ and clothes-allumeria-hd/ (the same on the Allumeria layout, see allumeria.py), and for
+                the Roblox model the paths of the Avatar Studio's own shirt and pants templates (/character/...)
 Every hat comes three ways: classic (8 x 8 head), and fitted to the Allumeria 6 x 6 head at 1 and 2 texels a pixel.
 """
 import json, math, os, shutil, sys
@@ -16,7 +17,7 @@ from gen5 import REG, bake2, normal, shade_of, RAMPS
 from gen3 import rotate, png_b64
 from gen2 import FACES
 
-OUT = os.path.join(ROOT, 'blockwear')
+OUT = os.path.join(ROOT, 'allumeria-skin-creator')
 NAMES = {'crown': 'Crown', 'top_hat': 'Top Hat', 'wizard_hat': 'Wizard Hat', 'viking_helmet': 'Viking Helmet',
          'cowboy_hat': 'Cowboy Hat', 'headphones': 'Headphones', 'party_hat': 'Party Hat', 'halo': 'Halo',
          'graduation_cap': 'Graduation Cap', 'propeller_beanie': 'Propeller Beanie', 'cat_ears': 'Cat Ears',
@@ -65,22 +66,35 @@ def main():
         hat = fn(); hat.cull(); hat.check(); gen7.zcheck(hat)
         fitted = allumeria.fit(hat); fitted.cull(); fitted.check(); allumeria.zcheck(fitted)
         hats.append({'id': hat.name, 'name': NAMES[hat.name], 'v': {
-            'classic': hat_entry(hat),                                    # 8 x 8 head
+            'classic': hat_entry(hat),                                    # 8 x 8 head (Minecraft and Roblox models)
+            'classic2': hat_entry(hat, 2),                                # the same, twice the texels (16 x 16 head detail)
             'allum1': hat_entry(fitted, 1, 3, True),                      # Allumeria 6 x 6 head, native
             'allum2': hat_entry(fitted, 2, 3, True)}})                    # Allumeria, twice the texels
         print(f'  {hat.name:17s} classic {len(hat.els):2d} parts, Allumeria {len(fitted.els):2d}')
-    body = {'allum': allumeria.body_quads(shade_of, normal), 'allumRegions': allumeria.ALLUM_REGIONS}
+    body = {'allum': allumeria.body_parts(shade_of, normal), 'allumRegions': allumeria.ALLUM_REGIONS}
     json.dump({'hats': hats, 'ramps': RAMPS, 'body': body}, open(os.path.join(OUT, 'hats.json'), 'w'), separators=(',', ':'))
-    # the shirts and pants: the Wardrobe's 64 x 64 clothing layers (made by src/minecraft/convert.py)
+
+    # the shirts and pants: the Wardrobe's clothing layers (made by src/minecraft/convert.py) at 64 and 128, the same
+    # moved onto the Allumeria layout, and for the Roblox model the Avatar Studio's own templates (used where they are)
     src = os.path.join(ROOT, 'agents', 'minecraft', 'skins')
-    os.makedirs(os.path.join(OUT, 'clothes'), exist_ok=True)
+    dirs = {d: os.path.join(OUT, d) for d in ('clothes', 'clothes-hd', 'clothes-allumeria', 'clothes-allumeria-hd')}
+    for d in dirs.values(): os.makedirs(d, exist_ok=True)
     items = json.load(open(os.path.join(src, 'outfits.json')))['items']
-    os.makedirs(os.path.join(OUT, 'clothes-allumeria'), exist_ok=True)
+    out = []
     for it in items:
-        shutil.copyfile(os.path.join(src, it['id'] + '-64.png'), os.path.join(OUT, 'clothes', it['id'] + '.png'))
-        allumeria.convert_clothes(Image.open(os.path.join(src, it['id'] + '-64.png')).convert('RGBA')).save(
-            os.path.join(OUT, 'clothes-allumeria', it['id'] + '.png'), optimize=True)
-    json.dump([{'id': it['id'], 'name': it['name']} for it in items], open(os.path.join(OUT, 'clothes.json'), 'w'), separators=(',', ':'))
+        i = it['id']
+        lo, hi = os.path.join(src, i + '-64.png'), os.path.join(src, i + '-128.png')
+        shutil.copyfile(lo, os.path.join(dirs['clothes'], i + '.png'))
+        shutil.copyfile(hi, os.path.join(dirs['clothes-hd'], i + '.png'))
+        allumeria.convert_clothes(Image.open(lo).convert('RGBA')).save(os.path.join(dirs['clothes-allumeria'], i + '.png'), optimize=True)
+        allumeria.convert_clothes(Image.open(hi).convert('RGBA'), 2).save(os.path.join(dirs['clothes-allumeria-hd'], i + '.png'), optimize=True)
+        if i.startswith('look-'):
+            base = f'/character/looks/{i[5:]}/'; shirt, pants = base + 'shirt.png', base + 'pants.png'
+        else:
+            base = f'/character/wardrobe/{i}/'; shirt, pants = base + 'shirt.webp', base + 'pants.webp'
+        for f in (shirt, pants): assert os.path.exists(os.path.join(ROOT, f.lstrip('/'))), f
+        out.append({'id': i, 'name': it['name'], 'rbx': [shirt, pants]})
+    json.dump(out, open(os.path.join(OUT, 'clothes.json'), 'w'), separators=(',', ':'))
     print(len(hats), 'hats,', len(items), 'outfits ->', OUT)
 
 if __name__ == '__main__':

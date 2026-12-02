@@ -1,27 +1,57 @@
-# Blockwear (`/blockwear/`)
+# Blockwear (`/allumeria-skin-creator/`)
 
-A standalone avatar editor: a blocky mannequin in hats, shirts and pants. It is **not linked from the rest of the
-site** (no nav, no directory entry, not in the sitemap), and the page, its files and its requests never use the
-word "Minecraft". Keep both of those true.
+A standalone avatar editor: a blocky mannequin in hats, shirts and pants, in three bodies (Minecraft, Roblox, Allumeria).
+It is **not linked from the rest of the site** (no nav, no directory entry, no footers), but it is in the sitemap and
+has its own search and share tags, because the owner wants it found on Google for "Allumeria skin creator / maker"
+and "blocky hats". The owner asked for the "Minecraft" and "Roblox" labels on the avatar switch; the word
+"Minecraft" still stays out of the address, the file names and the requests (legal), and the About box says Blockwear
+isn't affiliated with Mojang, Microsoft, Roblox or the makers of Allumeria. The old address, `/blockwear/`, redirects
+here (`MOVED` in `functions/_middleware.js`).
 
 ```
 python3 src/blockwear/build.py
+python3 src/seo/seo_head.py        # after changing the page's title or description
 ```
 
-writes everything the page loads, next to `blockwear/index.html` (which is hand-written):
+writes everything the page loads, next to `allumeria-skin-creator/index.html` (which is hand-written, like `export.js`):
 
 | File | What it is |
 | --- | --- |
-| `blockwear/hats.json` | 17 hats, each three ways: `classic` (8 x 8 head), `allum1` and `allum2` (the Allumeria 6 x 6 head at 1 and 2 texels a pixel). Each has an index-coded texture strip (a texel = colour slot + shade, so the page recolours it live), its colour slots, the quads the page draws and a Blockbench template the Download button fills in with the chosen colours. Also the recolour palette (`ramps`, Resurrect 64 ramps) and the Allumeria body. |
-| `blockwear/clothes.json`, `clothes/` | The shirts and pants: the Wardrobe outfits' 64 x 64 clothing layers, copied from `agents/minecraft/skins/` (re-run after `src/minecraft/convert.py`). A shirt is one outfit's torso and arms, pants another's legs. |
-| `blockwear/clothes-allumeria/` | The same layers moved onto the Allumeria skin layout (`allumeria.convert_clothes`). |
+| `hats.json` | 17 hats, each four ways: `classic` and `classic2` (the 8 x 8 head at 1 and 2 texels a pixel; Minecraft and Roblox wear these), `allum1` and `allum2` (the Allumeria 6 x 6 head). Each has an index-coded texture strip (a texel = colour slot + shade, so the page recolours it live), its colour slots, the quads the page draws and a Blockbench template the Download menu fills in with the chosen colours. Also the recolour palette (`ramps`, Resurrect 64 ramps), the Allumeria body (`body.allum`: quads per part, with the shoulder and hip pivots the walk swings from) and its skin regions. |
+| `clothes.json` | The shirts and pants: one entry per Wardrobe outfit, with its Avatar Studio shirt and pants templates (`rbx`, under `/character/wardrobe/` and `/character/looks/`) for the Roblox body. A shirt is one outfit's torso and arms, pants another's legs. |
+| `clothes/`, `clothes-hd/` | The outfits' classic clothing layers, 64 x 64 and 128 x 128 (2x), copied from `agents/minecraft/skins/` (re-run after `src/minecraft/convert.py`). |
+| `clothes-allumeria/`, `clothes-allumeria-hd/` | The same layers moved onto the Allumeria skin layout (`allumeria.convert_clothes`). |
+| `export.js` | The hat exporters (OBJ + MTL + PNG in a zip, glTF binary, FBX 7.4 binary) and a small zip writer. |
+| `allumeria-skin-creator-blocky-hats.jpg` | The share picture (listed in `src/seo/images.json`). |
+
+## The page
+
+- **Avatar**: Minecraft (key `classic`), Roblox, Allumeria. **1x / 2x** doubles the texels of the hat and of the
+  clothes (the Roblox clothes are the studio's own templates, already sharp, drawn with smooth filtering like the
+  studio). **Walk / Stand**: the walk is on when the page opens; arms and legs swing from shoulder and hip.
+- **Roblox** is the studio's R6 body in studs (torso 2 x 2 x 1, limbs 1 x 2 x 1) with a cube head 1.5 studs across
+  (a little bigger than a standard Roblox head, the owner's call). The head is drawn 1 unit across, like the Minecraft
+  one, so it wears the same 8 x 8-head hats; hat downloads for Roblox are in studs to match. Its texture is one atlas: the shirt over the
+  pants' torso on top, the pants (legs) underneath. Its Skin download is the shirt and pants templates.
+- **The clothes wear the Avatar Studio's look** (its default "Grug PS1" style: contrast, baked ambient occlusion and a
+  soft top-left light, half resolution, 12-bit colour with a 4 x 4 Bayer dither, nearest-neighbour). `fxFace` /
+  `fxImage` in the page are `processFace` / `quantizeFace` / `upscaleFace` from `/character/`, and the Roblox shirt and
+  pants come out pixel for pixel the same as the studio's (checked against its `postFX`; keep them in step if the studio's
+  default `PRESETS.grug` changes). The Minecraft and Allumeria layers keep their own resolution and take the same
+  shading, measured in template pixels, and the same colour depth and dither.
+- **Colours** is a tab of its own: the worn hat's parts, then a colour for the picked part (Original and 15 ramps).
+- **Download**: the skin (64 x 64, or 128 x 128 at 2x; Allumeria in its own layout), and the hat as Blockbench,
+  OBJ, glTF or FBX. The mesh formats stand on the head's base, face the avatar's way (Allumeria +Z, the others -Z),
+  1 unit = 1 block (16 px) for Minecraft and Allumeria and 1 stud for Roblox, and keep an animated hat's first frame.
+  Test them with assimp (`assimpjs` from npm) and `gltf-validator` after changing `export.js`.
+- One screen that never scrolls, on phones too (check 390 px wide).
 
 ## The hats
 
 Built from cuboids and planes on the head's pixel grid (Blockbench style), every colour from one Lospec palette
 (`palettes/`). The rules every hat meets, checked on every build:
 
-- Whole-pixel sizes and one texel per pixel (two for `allum2`): no mixels.
+- Whole-pixel sizes and one texel per pixel (two at 2x): no mixels.
 - No two faces share a plane and overlap, rotated pieces included, against the head and the skin's outer head layer
   too (`gen7.zcheck`; `allumeria.zcheck` for the 6 x 6 head). A failing hat stops the build.
 
@@ -39,5 +69,5 @@ one pixel comes out of each side of the centre and two out of the height, and te
 (nothing stretches). Turned pieces keep their size and move with their pivot. Where the automatic fit would make two
 faces share a plane, or a piece belongs at this head's eyes, `OVERRIDE` sets the size by hand.
 
-Both models' legs are pulled in and down by 0.02 of a pixel, so the leg tops never share a plane with the torso and
+Every model's legs are pulled in and down by 0.02 of a pixel, so the leg tops never share a plane with the torso and
 the legs never touch.
