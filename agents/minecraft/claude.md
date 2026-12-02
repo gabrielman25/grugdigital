@@ -18,7 +18,8 @@ free, and everything stays in the person's browser.
 **Three ways to dress it:**
 
 1. **The Wardrobe**: 39 ready-made outfits (the Grug Avatar Studio's Wardrobe, converted to Minecraft), picked as a top
-   and bottoms separately.
+   and bottoms separately, plus Grug's own pixel-art pieces under **New every day** (a few new tops and bottoms most
+   days; each is only a top or only a bottom, its `part` in `wardrobe()`).
 2. **Paint it in Gemini (Nano Banana)**: the page draws two grey blocky mannequins, Gemini paints the described outfit
    onto them, and the painted picture is pasted back, lined up and read onto the skin. Use this when the person describes
    an outfit the Wardrobe doesn't have.
@@ -63,7 +64,7 @@ Reddish brown `#694028`, Bright yellow `#f5cd30`, Medium stone grey `#a3a2a5`, o
 ### 3a. A ready-made outfit
 
 ```js
-GrugMinecraft.wardrobe()                     // [{ id, name, theme, desc }]
+GrugMinecraft.wardrobe()                     // [{ id, name, theme, desc, part? }]: part 'top' or 'bottom' for the New every day pieces
 await GrugMinecraft.wearOutfit('Police Officer')   // top and bottoms from the same outfit
 await GrugMinecraft.wearTop('Gridiron')            // or mix: a top from one
 await GrugMinecraft.wearBottom('Techwear')         // and bottoms from another

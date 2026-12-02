@@ -71,6 +71,10 @@ const state = { name: '', res: 128, tone: [234, 184, 146], top: 'look-grug', bot
   outfit: '', painted: null, paintedAt: 0, rbx: { shirt: null, pants: null } };   // rbx: pieces converted from Roblox catalog pictures
 let items = [], themes = [], tab = 'top', theme = 'All';
 const BASE = '/agents/minecraft/skins/';
+// the daily originals (skins/daily.json, made by src/minecraft/daily/originals.py): a top or a bottom each ("part"), newest
+// first, their layers in skins/daily/; "under": a dress, whose top half shows wherever the top leaves skin
+const itemOf = id => items.find(i => i.id === id);
+const underOf = id => id === 'rbx-pants' ? !!(state.rbx.pants && state.rbx.pants.under) : !!(itemOf(id) || {}).under;
 
 function save(){
   try {
@@ -123,7 +127,7 @@ function layer(id, res){
   if (id === 'rbx-shirt' || id === 'rbx-pants') { const L = state.rbx[id.slice(4)]; return Promise.resolve(L ? L[res] : null); }
   if (!id || id === 'none') return Promise.resolve(null);
   const k = id + '-' + res;
-  if (!layerCache.has(k)) layerCache.set(k, canvasFrom(`${BASE}${id}-${res}.png`).catch(e => { layerCache.delete(k); throw e; }));
+  if (!layerCache.has(k)) layerCache.set(k, canvasFrom(`${BASE}${(itemOf(id) || {}).dir || ''}${id}-${res}.png`).catch(e => { layerCache.delete(k); throw e; }));
   return layerCache.get(k);
 }
 function composeSkin(res, tone, top, bottom, under){   // under: the bottoms paint the torso too (Roblox pants), shown wherever the top leaves it bare
@@ -146,7 +150,7 @@ async function rebuild(){
   try { [top, bottom] = await Promise.all([layer(state.top, state.res), layer(state.bottom, state.res)]); }
   catch (e) { console.error(e); toast("Couldn't load that outfit"); }
   if (n !== buildN) return;
-  skin = composeSkin(state.res, state.tone, top && adjust(top), bottom && adjust(bottom), state.bottom === 'rbx-pants' && state.rbx.pants && state.rbx.pants.under);
+  skin = composeSkin(state.res, state.tone, top && adjust(top), bottom && adjust(bottom), underOf(state.bottom));
   view.setTexture(skin);
   const f = $('#flat'); f.width = f.height = state.res; f.getContext('2d').drawImage(skin, 0, 0);
   drawPanel(); save(); emit('skin');
@@ -278,14 +282,15 @@ function setTab(t){
 }
 function renderGrid(){
   if (tab === 'paint' || tab === 'roblox') return;
-  const counts = { All: items.length }; items.forEach(i => { counts[i.theme] = (counts[i.theme] || 0) + 1; });
+  const mineTab = items.filter(i => !i.part || i.part === tab);   // a daily top is only a top, a daily bottom only a bottom
+  const counts = { All: mineTab.length }; mineTab.forEach(i => { counts[i.theme] = (counts[i.theme] || 0) + 1; });
   $('#themes').innerHTML = ['All'].concat(themes.filter(t => counts[t])).map(t => `<button class="${t === theme ? 'on' : ''}" data-theme="${esc(t)}">${esc(t)}</button>`).join('');
   const mine = [];
   if (state.painted && !KIDS) mine.push({ id: 'painted', name: 'Your painted outfit', theme: 'Gemini' });
   if (tab === 'top' && state.rbx.shirt && !KIDS) mine.push({ id: 'rbx-shirt', name: state.rbx.shirt.name || 'Roblox shirt', theme: 'From Roblox' });
   if (tab === 'bottom' && state.rbx.pants && !KIDS) mine.push({ id: 'rbx-pants', name: state.rbx.pants.name || 'Roblox pants', theme: 'From Roblox' });
   mine.push({ id: 'none', name: tab === 'top' ? (KIDS ? 'No shirt' : 'No top') : (KIDS ? 'No pants' : 'No bottoms'), theme: KIDS ? 'Nothing' : 'Bare' });
-  const list = mine.concat(items.filter(i => theme === 'All' || i.theme === theme));
+  const list = mine.concat(mineTab.filter(i => theme === 'All' || i.theme === theme));
   const cur = tab === 'top' ? state.top : state.bottom;
   $('#grid').innerHTML = list.map(i => `<button class="it${i.id === cur ? ' on' : ''}" data-id="${esc(i.id)}" title="${esc(i.desc || i.name)}"><canvas width="64" height="64" data-thumb="${esc(i.id)}"></canvas>${esc(i.name)}<small>${esc(i.theme)}</small></button>`).join('');
   drawThumbs();
@@ -300,7 +305,7 @@ async function drawThumbs(){
   for (const c of cs) {
     let L; try { L = await layer(c.dataset.thumb, res); } catch (e) { continue; }
     if (n !== thumbN) return;
-    const A = L && adjust(L), sk = composeSkin(res, state.tone, A, A, c.dataset.thumb === 'rbx-pants'), x = c.getContext('2d');
+    const A = L && adjust(L), sk = composeSkin(res, state.tone, A, A, underOf(c.dataset.thumb)), x = c.getContext('2d');
     x.imageSmoothingEnabled = false; x.clearRect(0, 0, 64, 64);
     const k = 4 / s;   // canvas pixels per skin pixel: 16 skin units across 64 canvas pixels
     const put = (part, f, sx, sy, sw, sh, dx, dy) => { const [u, v] = UV[part][f]; x.drawImage(sk, (u + sx) * s, (v + sy) * s, sw * s, sh * s, dx * 4, dy * 4, sw * 4, sh * 4); };
@@ -898,7 +903,7 @@ const api = window.GrugMinecraft = {
   whenReady, ready: false, help, get, set, status, steps: () => STEPS.map((s, i) => `${i + 1}. ${s}`),
   options: () => ({ resolutions: [{ res: 128, name: 'HD', head: '16x16', for: 'Minecraft Bedrock', default: true }, { res: 64, name: 'Standard', head: '8x8', for: 'Minecraft Java and Bedrock' }],
     skins: SKINS.map(([name, c]) => ({ name, hex: hex(c) })), adjust: ADJ.map(([key, name, min, max]) => ({ key, name, min, max, default: 0 })), wardrobe: api.wardrobe() }),
-  wardrobe: () => items.map(i => ({ id: i.id, name: i.name, theme: i.theme, desc: i.desc })),
+  wardrobe: () => items.map(i => ({ id: i.id, name: i.name, theme: i.theme, desc: i.desc, ...(i.part ? { part: i.part } : {}) })),
   wearTop: id => set({ top: id }), wearBottom: id => set({ bottom: id }), wearOutfit: id => set({ look: id }),
   paintOutfit, prompt: o => prompt(o), copyTemplate, copyPrompt, downloadTemplate, templateDataURL: () => ensureReference().canvas.toDataURL('image/png'),
   wear: async (image, o) => { await whenReady; await loadPainted(image, { review: !!(o && o.review) }); if (o && o.review) return status(); const st = await wearIt(); return { ...st, match: painted.match, note: painted.match < 0.8 ? 'The silhouette match is low: check the 3D view; if it looks wrong, ask Gemini again for the same picture with nothing moved.' : 'Looks lined up.' }; },
@@ -915,6 +920,10 @@ $('#download').addEventListener('click', () => download().then(r => { $('#export
 (async () => {
   await restore();
   try { const w = await (await fetch(BASE + 'outfits.json')).json(); items = w.items || []; themes = w.themes || []; } catch (e) { $('#grid').innerHTML = '<p class="msg err">The wardrobe didn\'t load.</p>'; }
+  try {
+    const d = await (await fetch(BASE + 'daily.json')).json(), news = (d.items || []).filter(i => i.part === 'top' || i.part === 'bottom').map(i => ({ ...i, dir: 'daily/' }));
+    if (news.length) { items = news.concat(items); themes = [d.theme || 'New every day'].concat(themes); }
+  } catch (e) {}
   const known = (id, k) => id === 'painted' || id === 'none' || (id === 'rbx-' + k && state.rbx[k]) || items.find(i => i.id === id);
   if (!known(state.top, 'shirt')) state.top = 'look-grug';
   if (!known(state.bottom, 'pants')) state.bottom = 'look-grug';

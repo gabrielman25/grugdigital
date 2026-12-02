@@ -74,9 +74,11 @@ One engine, `agents/minecraft/studio.js` (`window.GrugMinecraft`), on two pages.
 classic look: `data-kids` on `<html>` switches the script to plain words and the Wardrobe only (shirts, pants, a skin
 colour, a name, Super sharp HD or Classic, download, how to put it in Minecraft). Elements a page leaves out are stubs, so
 the kids' page simply has no Gemini, Roblox, slider or API markup: keep it that way. Downloads are free. Read
-`src/minecraft/README.md`. **The daily Roblox run** (`src/minecraft/daily/`: `find.py` then `make.py`) is for the owner:
-it converts bestselling paid catalog items into Minecraft skins and sends them to him. Those are other creators' designs:
-never put them on the site unless the owner says so for a specific item.
+`src/minecraft/README.md`. **The daily Roblox run** (`src/minecraft/daily/`: `find.py`, `make.py`, then `originals.py`):
+it converts bestselling paid catalog items into Minecraft skins and sends them to the owner, then draws an **original**
+pixel-art top or bottom from each (only the cut and broad colours kept, new motifs and trims, Lospec palette colours)
+and publishes those under "New every day" in both Minecraft studios (`agents/minecraft/skins/daily.json`). The catalog
+items are other creators' designs: their names, ids, pictures and first conversions never go on the site.
 
 ## Building Studio: retired (November 2026)
 

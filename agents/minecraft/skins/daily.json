@@ -1,0 +1,100 @@
+{
+ "theme": "New every day",
+ "items": [
+  {
+   "id": "new-midnight-apron-top",
+   "name": "Midnight Apron Top",
+   "theme": "New every day",
+   "part": "top",
+   "desc": "dark top with a white apron front, frilled cuffs and a bow",
+   "palette": "Sweetie 16 by GrafxKid",
+   "added": "2026-12-02"
+  },
+  {
+   "id": "new-cranberry-snow-sweater",
+   "name": "Cranberry Snow Sweater",
+   "theme": "New every day",
+   "part": "top",
+   "desc": "cranberry knit sweater with a band of snowflakes",
+   "palette": "Resurrect 64 by Kerrie Lake",
+   "added": "2026-12-02"
+  },
+  {
+   "id": "new-frosty-star-sweater",
+   "name": "Frosty Star Sweater",
+   "theme": "New every day",
+   "part": "top",
+   "desc": "icy blue knit sweater scattered with little stars",
+   "palette": "Resurrect 64 by Kerrie Lake",
+   "added": "2026-12-02"
+  },
+  {
+   "id": "new-bubblegum-heart-top",
+   "name": "Bubblegum Heart Top",
+   "theme": "New every day",
+   "part": "top",
+   "desc": "pink babydoll top with hearts, a lace hem and a bow",
+   "palette": "Zughy 32 by Zughy",
+   "added": "2026-12-02"
+  },
+  {
+   "id": "new-lemon-daisy-cami",
+   "name": "Lemon Daisy Cami",
+   "theme": "New every day",
+   "part": "top",
+   "desc": "lemon yellow cami with daisies and a lace hem",
+   "palette": "Pear36 by PineappleOnPizza",
+   "added": "2026-12-02"
+  },
+  {
+   "id": "new-strawberry-picnic-dress",
+   "name": "Strawberry Picnic Dress",
+   "theme": "New every day",
+   "part": "bottom",
+   "under": true,
+   "desc": "cream top and pink skirt with a strawberry print, a lace hem and a bow",
+   "palette": "Lospec500 by the Lospec community",
+   "added": "2026-12-02"
+  },
+  {
+   "id": "new-mermaid-party-dress",
+   "name": "Mermaid Party Dress",
+   "theme": "New every day",
+   "part": "bottom",
+   "under": true,
+   "desc": "sea green party dress with stars and a frilled skirt",
+   "palette": "AAP-64 by Adigun A. Polack",
+   "added": "2026-12-02"
+  },
+  {
+   "id": "new-navy-pleated-skirt",
+   "name": "Navy Pleated Skirt",
+   "theme": "New every day",
+   "part": "bottom",
+   "under": true,
+   "desc": "navy pleated skirt with a red stripe at the hem, white socks",
+   "palette": "AAP-64 by Adigun A. Polack",
+   "added": "2026-12-02"
+  },
+  {
+   "id": "new-denim-heart-skirt",
+   "name": "Denim Heart Skirt",
+   "theme": "New every day",
+   "part": "bottom",
+   "under": true,
+   "desc": "denim skirt with tiny hearts over tights and boots",
+   "palette": "AAP-64 by Adigun A. Polack",
+   "added": "2026-12-02"
+  },
+  {
+   "id": "new-midnight-lace-skirt",
+   "name": "Midnight Lace Skirt",
+   "theme": "New every day",
+   "part": "bottom",
+   "under": true,
+   "desc": "dark pleated skirt with a lace hem, and stockings",
+   "palette": "AAP-64 by Adigun A. Polack",
+   "added": "2026-12-02"
+  }
+ ]
+}

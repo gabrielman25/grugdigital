@@ -57,9 +57,11 @@ makes the script use plain words ("No shirt", "Super sharp (HD)", "Download my s
 Roblox pieces out of the clothes grid. The page has no markup for the Gemini, From Roblox, colour slider or API panels:
 `$()` in the script hands back a do-nothing stub for any element a page leaves out.
 
-## The daily Roblox run (`daily/`)
+## The daily Roblox run (`daily/`) and the New every day clothes
 
-For the owner, run by a scheduled task every day. Nothing from it goes on the site.
+Run by a scheduled task every day. **The catalog items themselves never go on the site** (they are other creators'
+designs): their names, ids, pictures and first conversions go to the owner only. What goes on the site is Grug's own
+pixel art made from them by `originals.py` (step 5), which keeps only an item's cut and broad colours.
 
 1. `python3 -I src/minecraft/daily/find.py OUT [seen.json] --n 16`: bestselling paid shirts and pants from the catalog
    for girl-styled keywords (coquette, kawaii, Y2K, skirts, babydoll tops…), minus brand, character and not-for-kids
@@ -70,3 +72,14 @@ For the owner, run by a scheduled task every day. Nothing from it goes on the si
    `GrugMinecraft.importRoblox`, writing a whole skin and a clothes-only layer at HD and Standard for each, a
    `preview.png` and `minecraft-skins.zip`.
 4. The ids done are kept in `seen.json` on the `minecraft-daily` branch (only that file), so no item comes twice.
+5. `python3 src/minecraft/daily/originals.py RECIPE.json DONE OUT --publish`: an original design for each converted item.
+   From the item it takes the cut (which rows of the body, arms and legs the cloth covers, cleaned and made symmetrical,
+   with straps and a front panel such as an apron where there is one) and up to three colour areas, each moved to a
+   bright colour of a Lospec palette (`daily/palettes.json`, credited there; the best fit unless the recipe names one).
+   Everything on top is new and drawn at each size (64 and 128 have their own sprites and trims): motifs (strawberry,
+   heart, star, snowflake, flower, cherry, dot), lace and frilled hems, knit ribs, pleats, gingham, stripes, a bow. The
+   recipe (one line per item: a new name, a description, the motif, trim, texture, bow, and the colours as seen in the
+   catalog picture) is written by whoever picks the items; the docstring lists every key. `--publish` adds the layers to
+   `agents/minecraft/skins/daily/` and `skins/daily.json` (newest first), which both Minecraft studios list under
+   **New every day**: a top only in Shirts, a bottom only in Pants, and a dress (`under`) shows its top half wherever
+   the top leaves skin. Ids are `new-<name>`; nothing in them points back to the catalog.
