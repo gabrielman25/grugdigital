@@ -82,7 +82,8 @@ never put them on the site unless the owner says so for a specific item.
 
 A clean avatar editor (hats, shirts, pants on three bodies: Minecraft, Roblox R6 with a cube head 1.5 studs across, Allumeria; 1x / 2x
 texture detail; a walk preview, on by default; a Colours tab for the hats; hat downloads as Blockbench, OBJ, glTF and
-FBX; every outfit in the Avatar Studio's "Grug PS1" look, the same code as `/character/`) that the owner wants **orphaned from the rest of the site**: don't link it from any nav, the directory or footers.
+FBX; every outfit in the Avatar Studio's "Grug PS1" look, the same code as `/character/`; the owner's wooden mannequin
+under the clothes, tintable, never in a download; a black outline round every model) that the owner wants **orphaned from the rest of the site**: don't link it from any nav, the directory or footers.
 It *is* in the sitemap, with its own share card and JSON-LD (`seo_head.py`), because the owner wants it found for
 "Allumeria skin creator / maker" and "blocky hats". The owner asked for the "Minecraft" and "Roblox" avatar labels;
 never put the word "Minecraft" in its address or file names. `/blockwear/` redirects to it (`MOVED`). One screen that

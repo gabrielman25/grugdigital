@@ -40,7 +40,7 @@
   function concat(arrs) { const n = arrs.reduce((s, a) => s + a.length, 0), o = new Uint8Array(n); let k = 0; for (const a of arrs) { o.set(a, k); k += a.length; } return o; }
 
   /* ---------- OBJ + MTL ---------- */
-  function obj(m) {
+  function objFiles(m) {
     const L = [`# ${m.name}`, `mtllib ${m.name}.mtl`, `o ${m.name}`], V = [], T = [], N = [], F = [];
     m.quads.forEach((q, k) => {
       const n = normalOf(q);
@@ -52,8 +52,9 @@
     });
     const objText = [...L, ...V, ...T, ...N, `usemtl ${m.name}`, 's off', ...F, ''].join('\n');
     const mtl = [`newmtl ${m.name}`, 'Ka 1 1 1', 'Kd 1 1 1', 'Ks 0 0 0', 'd 1', 'illum 1', `map_Kd ${m.name}.png`, `map_d ${m.name}.png`, ''].join('\n');
-    return zip([{ name: m.name + '.obj', data: objText }, { name: m.name + '.mtl', data: mtl }, { name: m.name + '.png', data: m.png }]);
+    return [{ name: m.name + '.obj', data: objText }, { name: m.name + '.mtl', data: mtl }, { name: m.name + '.png', data: m.png }];
   }
+  const obj = m => zip(objFiles(m));
 
   /* ---------- glTF binary ---------- */
   function glb(m) {
@@ -179,5 +180,5 @@
     return fbxBytes(top);
   }
 
-  root.BlockwearExport = { zip, obj, glb, fbx, crc32 };
+  root.BlockwearExport = { zip, obj, objFiles, glb, fbx, crc32 };
 })(typeof window !== 'undefined' ? window : globalThis);

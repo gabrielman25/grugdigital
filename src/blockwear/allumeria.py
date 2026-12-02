@@ -186,13 +186,14 @@ def classic_rect(part, f):
     return {'U': (u + d, v, w, d), 'D': (u + d + w, v, w, d), 'R': (u, v + d, d, h), 'F': (u + d, v + d, w, h),
             'L': (u + d + w, v + d, d, h), 'B': (u + 2 * d + w, v + d, w, h)}[f]
 
-def convert_clothes(src, scale=1):
+def convert_clothes(src, scale=1, whole=False):
     """A classic clothing layer (64 x 64, or 128 x 128 with scale 2) -> the Allumeria layout at the same scale. Faces are resampled at evenly spaced texel centres
     (8 -> 6 keeps columns 0 2 3 4 6 7), so edges and the centre seam survive. Bottoms are flipped to match."""
     from PIL import Image
     k = scale
     out = Image.new('RGBA', (64 * k, 64 * k), (0, 0, 0, 0)); ps, po = src.load(), out.load()
-    for name, part in PART_FROM.items():
+    parts = dict(PART_FROM, head='head', neck='body') if whole else PART_FROM      # whole: a full skin (the mannequin), head and neck too
+    for name, part in parts.items():
         size, uv, c = BOXES[name]
         for face, _, rect in box_faces(size, uv, c):
             u, v, w, h = (x * k for x in rect)

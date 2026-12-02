@@ -39,8 +39,18 @@ writes everything the page loads, next to `allumeria-skin-creator/index.html` (w
   pants come out pixel for pixel the same as the studio's (checked against its `postFX`; keep them in step if the studio's
   default `PRESETS.grug` changes). The Minecraft and Allumeria layers keep their own resolution and take the same
   shading, measured in template pixels, and the same colour depth and dither.
-- **Colours** is a tab of its own: the worn hat's parts, then a colour for the picked part (Original and 15 ramps).
-- **Download**: the skin (64 x 64, or 128 x 128 at 2x; Allumeria in its own layout), and the hat as Blockbench,
+- **The mannequin** (`src/blockwear/mannequin.png`, the owner's base skin) is under the clothes on every avatar:
+  copied as `mannequin.png`, converted for Allumeria (`mannequin-allumeria.png`), and drawn onto the Roblox atlas face
+  by face (the head gets its own six faces in a strip under the atlas). Colours > Body tints it (`TINTS`: each pixel
+  keeps its share of the skin's mean brightness). It is never in a download: Outfit downloads are the clothes alone.
+  The Roblox shirt templates paint bare skin in the studio's peach; `skin_key` in `build.py` finds it (skin-coloured
+  pixels joined to a cuff, an arm's underside, the neckline or the top) and the page clears it, so the wood shows.
+- **Black outlines**: the renderer draws the model off screen (colour, then depth) and composites it with a black line
+  round the silhouette and wherever one part stands in front of another, like the other accessory packs' pictures.
+  A face's own depth slope is allowed for, so faces seen edge-on don't turn black.
+- **Colours** is a tab of its own: Hat (the worn hat's parts, then a colour for the picked part: Original and 15
+  ramps) or Body (the mannequin's tint).
+- **Download**: the outfit, clothes only (64 x 64, or 128 x 128 at 2x; Allumeria in its own layout), and the hat as Blockbench,
   OBJ, glTF or FBX. The mesh formats stand on the head's base, face the avatar's way (Allumeria +Z, the others -Z),
   1 unit = 1 block (16 px) for Minecraft and Allumeria and 1 stud for Roblox, and keep an animated hat's first frame.
   Test them with assimp (`assimpjs` from npm) and `gltf-validator` after changing `export.js`.
@@ -52,14 +62,19 @@ Built from cuboids and planes on the head's pixel grid (Blockbench style), every
 (`palettes/`). The rules every hat meets, checked on every build:
 
 - Whole-pixel sizes and one texel per pixel (two at 2x): no mixels.
+- Shapes cut out of planes (ears, brims, walls, horns) have hard edges and a **solid one-texel outline** in one colour
+  (`gen8.outline_paint`), not anti-alias shades. The owner's rule from December 2026: new hats use it, and older hats
+  that still use `shape_paint`'s anti-aliased edge (wizard and top hat brims, cowboy brim, viking horns, halo, cat ears,
+  propeller) move to it when they're next changed.
 - No two faces share a plane and overlap, rotated pieces included, against the head and the skin's outer head layer
   too (`gen7.zcheck`; `allumeria.zcheck` for the 6 x 6 head). A failing hat stops the build.
 
 The generator grew in steps and is kept as it was written: `gen.py` (shared helpers and the reference face),
 `gen2.py` (palettes, ramps), `gen3.py` (cubes, planes, culling, baking), `gen4.py` (the hats' textures: flat colour, a
 one-texel light edge, only the details that say what the hat is), `gen5.py` (colour slots, the newer hats),
-`gen7.py` (the rotation-aware overlap check and the animated hats; `HATS` there is the list). Add a hat as a function
-returning a `Hat` and append it to `gen7.HATS`, with its display name in `NAMES` in `build.py`.
+`gen7.py` (the rotation-aware overlap check and the animated hats), `gen8.py` (six more hats and `outline_paint`;
+`gen8.HATS` is the list the build uses). Add a hat as a function returning a `Hat` and append it to `gen8.HATS`
+(or a newer `genN.py` that extends it), with its display name in `NAMES` in `build.py`.
 
 ## The Allumeria model (`allumeria.py`)
 
@@ -71,3 +86,9 @@ faces share a plane, or a piece belongs at this head's eyes, `OVERRIDE` sets the
 
 Every model's legs are pulled in and down by 0.02 of a pixel, so the leg tops never share a plane with the torso and
 the legs never touch.
+
+## For scripts: `window.Blockwear`
+
+`set({...state})` (model, x2, hat, top, bottom, body, walk...), `hatFiles(format)` and `outfitFiles()` (the same files
+the Download menu makes, as `{name, data}`), `shot(t, yaw, pitch)` (one frame at time t in ms from a set angle, as a
+PNG data URL; the walk and animated hats follow t exactly). Used to make the asset pack and its pictures.

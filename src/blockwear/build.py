@@ -11,7 +11,7 @@ Every hat comes three ways: classic (8 x 8 head), and fitted to the Allumeria 6 
 import json, math, os, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
-import gen5, gen7, allumeria
+import gen5, gen7, gen8, allumeria
 from PIL import Image
 from gen5 import REG, bake2, normal, shade_of, RAMPS
 from gen3 import rotate, png_b64
@@ -22,7 +22,8 @@ NAMES = {'crown': 'Crown', 'top_hat': 'Top Hat', 'wizard_hat': 'Wizard Hat', 'vi
          'cowboy_hat': 'Cowboy Hat', 'headphones': 'Headphones', 'party_hat': 'Party Hat', 'halo': 'Halo',
          'graduation_cap': 'Graduation Cap', 'propeller_beanie': 'Propeller Beanie', 'cat_ears': 'Cat Ears',
          'santa_hat': 'Santa Hat', 'chef_hat': 'Chef Hat', 'mushroom_cap': 'Mushroom Cap', 'flame_crown': 'Flame Crown',
-         'rainbow_beanie': 'Rainbow Beanie', 'cyber_visor': 'Cyber Visor'}
+         'rainbow_beanie': 'Rainbow Beanie', 'cyber_visor': 'Cyber Visor', 'pirate_hat': 'Pirate Hat', 'bunny_ears': 'Bunny Ears',
+         'frog_hat': 'Frog Hat', 'beret': 'Beret', 'alien_antennae': 'Alien Antennae', 'ninja_headband': 'Ninja Headband'}
 
 def hat_entry(hat, r=1, cy=4, allum=False):
     """cy: the head's centre height in hat coordinates (4 classic, 3 Allumeria). allum: export facing +Z."""
@@ -59,9 +60,47 @@ def hat_entry(hat, r=1, cy=4, allum=False):
     return {'tw': W, 'th': H, 'F': hat.F, 'ft': hat.ft, 'idx': 'data:image/png;base64,' + png_b64(idx),
             'slots': slots, 'q': q, 'lo': lo, 'hi': hi, 'bb': els}
 
+# The Avatar Studio's shirt templates paint bare skin (hands, short sleeves, necklines) in its peach. On the mannequin
+# that paint is cleared, so the wood shows: skin-coloured pixels joined to an arm's cuff, the arm's underside, the
+# front's neckline or the top. Saved as runs [y, x, length] per shirt and cleared in the page before the studio's look.
+RB_TORSO = {'F': (231, 74, 128, 128), 'U': (231, 8, 128, 64)}
+RB_LIMBS = [{'L': (19, 355, 64, 128), 'B': (85, 355, 64, 128), 'R': (151, 355, 64, 128), 'F': (217, 355, 64, 128), 'D': (217, 485, 64, 64)},
+            {'F': (308, 355, 64, 128), 'L': (374, 355, 64, 128), 'B': (440, 355, 64, 128), 'R': (506, 355, 64, 128), 'D': (308, 485, 64, 64)}]
+
+def skin_key(path):
+    import colorsys
+    im = Image.open(path).convert('RGBA'); px = im.load(); m = set()
+    def skin(p):
+        r, g, b, a = p
+        if a < 128: return False
+        h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+        return 15 / 360 <= h <= 34 / 360 and .22 <= s <= .5 and v >= .55
+    def fill(rect, seeds):
+        x0, y0, w, h = rect; st = [p for p in seeds if skin(px[p])]
+        while st:
+            x, y = st.pop()
+            if (x, y) in m: continue
+            m.add((x, y))
+            for X, Y in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if x0 <= X < x0 + w and y0 <= Y < y0 + h and (X, Y) not in m and skin(px[X, Y]): st.append((X, Y))
+    every = lambda r: [(x, y) for x in range(r[0], r[0] + r[2]) for y in range(r[1], r[1] + r[3])]
+    for L in RB_LIMBS:
+        for f in 'FBLR': x0, y0, w, h = L[f]; fill(L[f], [(x, y0 + h - 1) for x in range(x0, x0 + w)])
+        fill(L['D'], every(L['D']))
+    x0, y0, w, h = RB_TORSO['F']; fill(RB_TORSO['F'], [(x, y0) for x in range(x0, x0 + w)])
+    fill(RB_TORSO['U'], every(RB_TORSO['U']))
+    runs = []
+    for y in sorted({p[1] for p in m}):
+        xs = sorted(p[0] for p in m if p[1] == y); start = prev = xs[0]
+        for x in xs[1:] + [None]:
+            if x is not None and x == prev + 1: prev = x; continue
+            runs.append([y, start, prev - start + 1])
+            if x is not None: start = prev = x
+    return runs
+
 def main():
     hats = []
-    for fn in gen7.HATS:
+    for fn in gen8.HATS:
         REG.clear()
         hat = fn(); hat.cull(); hat.check(); gen7.zcheck(hat)
         fitted = allumeria.fit(hat); fitted.cull(); fitted.check(); allumeria.zcheck(fitted)
@@ -93,8 +132,13 @@ def main():
         else:
             base = f'/character/wardrobe/{i}/'; shirt, pants = base + 'shirt.webp', base + 'pants.webp'
         for f in (shirt, pants): assert os.path.exists(os.path.join(ROOT, f.lstrip('/'))), f
-        out.append({'id': i, 'name': it['name'], 'rbx': [shirt, pants]})
+        out.append({'id': i, 'name': it['name'], 'rbx': [shirt, pants], 'key': skin_key(os.path.join(ROOT, shirt.lstrip('/')))})
     json.dump(out, open(os.path.join(OUT, 'clothes.json'), 'w'), separators=(',', ':'))
+
+    # the mannequin: the owner's base skin, under the clothes on every avatar (tinted in the page, never in a download)
+    mq = Image.open(os.path.join(HERE, 'mannequin.png')).convert('RGBA')
+    mq.save(os.path.join(OUT, 'mannequin.png'), optimize=True)
+    allumeria.convert_clothes(mq, 1, whole=True).save(os.path.join(OUT, 'mannequin-allumeria.png'), optimize=True)
     print(len(hats), 'hats,', len(items), 'outfits ->', OUT)
 
 if __name__ == '__main__':
