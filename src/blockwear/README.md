@@ -90,5 +90,21 @@ the legs never touch.
 ## For scripts: `window.Blockwear`
 
 `set({...state})` (model, x2, hat, top, bottom, body, walk...), `hatFiles(format)` and `outfitFiles()` (the same files
-the Download menu makes, as `{name, data}`), `shot(t, yaw, pitch)` (one frame at time t in ms from a set angle, as a
-PNG data URL; the walk and animated hats follow t exactly). Used to make the asset pack and its pictures.
+the Download menu makes, as `{name, data}`), `shot(t, yaw, pitch, line, same)` (one frame at time t in ms from a set angle, as a
+PNG data URL; the walk and animated hats follow t exactly; `line` is the outline width in px; `same` frames every hat
+alike, with room for the biggest, so the head is in the same spot whatever the hat). Used to make the asset pack and
+its pictures.
+
+## The itch.io asset pack (`src/blockwear/itch/`)
+
+Draft at https://polysw.itch.io/blockwear-blocky-hats (the settings, tags and words are in `itch/page.md`).
+`pack.json` says what goes in it (outfits, the free tier, the hero, looks and cover picks; dummies in `snow`).
+Serve the repo on port 8765, then from `src/blockwear/itch/` (puppeteer-core in its gitignored `node_modules`):
+
+1. `node make.mjs OUT files` writes every hat (3 avatars x 1x/2x x Blockbench/OBJ/glTF/FBX) and outfit;
+   `node make.mjs OUT frames` the picture frames (`FRAMES=hero,cover,hats,spin,looks,models,colours` picks which;
+   `ONLY_HATS=a,b` remakes just those hats' files).
+2. `python3 assemble.py OUT` writes `OUT/upload/`: the full and free zips, `blockwear-previewer.zip` (this page in
+   `data-icons` mode: icons, no words), the GIFs (vibrant backgrounds, hats first, outfits only dress the dummies,
+   itch takes images up to 3 MB in a description) and `blockwear-cover.gif` (six hats turning on still heads, a new six
+   and new colours every 0.8 s, the loop two whole turns, the logo on white below).
