@@ -192,3 +192,28 @@ cover.alpha_composite(left, (6, 500 - left.height)); cover.alpha_composite(right
 cover.convert('RGB').save(os.path.join(UP, 'blockwear-cover.png'))
 fit(Image.open(LOGO).convert('RGBA'), 480, 120).save(os.path.join(UP, 'grug-digital-logo.png'))
 print('cover and logo written')
+
+# the animated cover (630 x 500): six turning hats at a time, a new random six with new colours every 0.8 s, the logo below
+import random
+rnd = random.Random(7); order = list(hats); rnd.shuffle(order)
+sets = [order[i:i + 6] for i in range(0, len(order), 6)]
+if len(sets[-1]) < 6: sets[-1] += [h for h in order if h not in sets[-1]][:6 - len(sets[-1])]
+CELL, GAP = 200, 6; X0 = (630 - 3 * CELL - 2 * GAP) // 2; Y0 = 8
+logo = fit(Image.open(LOGO).convert('RGBA'), 220, 52)
+STEPS, MS = 8, 100                                         # 8 frames of 100 ms = 0.8 s a set
+prev = [None] * 6; ims = []; t = 0
+for hs in sets:
+    while True:
+        cols = rnd.sample(VIBRANT, 6)
+        if all(c != p for c, p in zip(cols, prev)): break
+    prev = cols
+    for f in range(STEPS):
+        can = Image.new('RGBA', (630, 500), (255, 255, 255, 255))
+        for i, h in enumerate(hs):
+            x, y = X0 + (i % 3) * (CELL + GAP), Y0 + (i // 3) * (CELL + GAP)
+            can.paste(cols[i] + (255,), (x, y, x + CELL, y + CELL))
+            c = fit(seqs[h][(f + 1) % len(seqs[h])].crop(boxes[h]), CELL - 16, CELL - 16)
+            can.alpha_composite(c, (x + (CELL - c.width) // 2, y + (CELL - c.height) // 2))
+        can.alpha_composite(logo, ((630 - logo.width) // 2, Y0 + 2 * CELL + GAP + (500 - (Y0 + 2 * CELL + GAP) - logo.height) // 2))
+        ims.append(can); t += 1
+save_gif('blockwear-cover.gif', ims, MS, 200, (255, 255, 255))
