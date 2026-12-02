@@ -83,3 +83,5 @@ pixel art made from them by `originals.py` (step 5), which keeps only an item's 
    `agents/minecraft/skins/daily/` and `skins/daily.json` (newest first), which both Minecraft studios list under
    **New every day**: a top only in Shirts, a bottom only in Pants, and a dress (`under`) shows its top half wherever
    the top leaves skin. Ids are `new-<name>`; nothing in them points back to the catalog.
+6. `python3 src/minecraft/daily/shots.py DATE OUT.png`: the day's new clothes worn on `/minecraft/` (front and back),
+   one sheet to send the owner.
