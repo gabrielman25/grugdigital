@@ -10,8 +10,8 @@ const CFG = JSON.parse(fs.readFileSync(new URL('./pack.json', import.meta.url)))
 const b = await puppeteer.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await b.newPage();
 const errs = []; p.on('pageerror', e => errs.push(e.message));
-const open = async (w, h) => {
-  await p.setViewport({ width: w, height: h, deviceScaleFactor: 1 });
+const open = async (w, h, dpr = 1) => {
+  await p.setViewport({ width: w, height: h, deviceScaleFactor: dpr });
   await p.goto(PAGE, { waitUntil: 'load', timeout: 180000 });
   await p.evaluate(() => localStorage.clear()); await p.reload({ waitUntil: 'load', timeout: 180000 });
   await p.waitForFunction(() => window.Blockwear && window.Blockwear.hats().length, { timeout: 180000 });
@@ -61,6 +61,12 @@ if (WHAT === 'frames' || WHAT === 'all') {
     }
   }
   // 2. every hat turning on the head
+  // 2b. the cover's turntable: every hat framed the same way (the head never moves), 32 frames a turn
+  if (PART.includes('spin')) await open(900, 700, 2);
+  for (const hat of PART.includes('spin') ? await p.evaluate(() => window.Blockwear.hats()) : []) {
+    await set({ model: 'classic', x2: true, hat, top: null, bottom: null, body: CFG.body || 'snow', walk: false, tab: 'hats' });
+    for (let f = 0; f < 32; f++) png(`frames/spin/${hat}/${String(f).padStart(3, '0')}.png`, await p.evaluate((t, y) => window.Blockwear.shot(t, y, .3, 16, true), f * 50, Math.PI - .55 + f / 32 * 2 * Math.PI));
+  }
   if (PART.includes('hats')) await open(900, 700);
   for (const hat of PART.includes('hats') ? await p.evaluate(() => window.Blockwear.hats()) : []) {
     await set({ model: 'classic', x2: true, hat, top: null, bottom: null, body: CFG.body || 'snow', walk: false, tab: 'hats' });

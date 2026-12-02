@@ -884,8 +884,13 @@ window.Blockwear = {
   state: S, hats: () => D.hats.map(h => h.id), outfits: () => CLOTHES.map(c => c.id),
   async set(o) { Object.assign(S, o); drawSwitches(); await Promise.all([dressBody(), showHat()]); frame(); Object.assign(cam, goal); draw(); },
   hatFiles, outfitFiles,
-  shot(t, yaw, pitch = .18, line = 0) {           // draw one frame at time t (ms) from a set angle (line: outline width in px), and return it
-    manual = true; lineW = line; pop = 1; frame(); Object.assign(cam, goal); cam.yaw = goal.yaw = yaw; cam.pitch = goal.pitch = pitch;
+  shot(t, yaw, pitch = .18, line = 0, same = false) {   // draw one frame at time t (ms) from a set angle (line: outline width in px), and return it
+    manual = true; lineW = line; pop = 1;            // same: frame every hat alike (room for the biggest), so the head is always in the same spot
+    if (same) { const m = MODEL[S.model], lo = [-m.head * 1.5, -m.head * 1.4, -m.head * 1.2], hi = [m.head * 1.5, m.head * 1.2, m.head * 1.2];
+      D.hats.forEach(h => { const v = variant(h); for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], v.lo[i]); hi[i] = Math.max(hi[i], v.hi[i]); } });
+      const r = Math.max(...[0, 1, 2].map(i => Math.max(-lo[i], hi[i]))); fit([-r, lo[1], -r], [r, hi[1], r]); }   // round the turn: as wide as the widest hat at any angle
+    else frame();
+    Object.assign(cam, goal); cam.yaw = goal.yaw = yaw; cam.pitch = goal.pitch = pitch;
     walkAmp = S.walk ? 1 : 0; tPrev = t - 1000 / 30; walkT = t / 1000 - walkAmp / 30;   // the walk's phase follows t exactly
     step(t); return view.toDataURL('image/png');
   },
