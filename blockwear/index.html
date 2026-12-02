@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preload" href="/static/fonts/allo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/fonts/allo.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blockwear · Dress your blocky avatar</title>
+<meta name="description" content="Dress a blocky avatar in hats, shirts and pants, recolour the hats, and download the skin and the hat. Free, in your browser.">
+<meta name="theme-color" content="#f3f4f6">
+<link rel="icon" href="/favicon.png">
+<style>
+/* Blockwear: a standalone avatar editor (not linked from the rest of the site). One screen, never scrolls:
+   the avatar on the left (on top on phones), the catalog on the right, paged with arrows.
+   Built with src/blockwear/build.py (hats.json, clothes.json, clothes/). */
+:root{--bg:#f3f4f6;--card:#fff;--ink:#16181c;--mute:#6b7079;--line:#e3e5e9;--soft:#f6f7f9;--hover:#eef0f3}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.4 Allo,Arial,Helvetica,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,520px);gap:16px;
+  padding:16px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.stage,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;position:relative;overflow:hidden}
+.stage{background:radial-gradient(90% 70% at 50% 40%,#fff 0%,#f1f2f5 100%)}
+.top{position:absolute;left:18px;top:14px;right:14px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;z-index:2}
+.brand{padding-top:6px}
+.brand{font-weight:700;font-size:18px;letter-spacing:-.01em}
+.sws2{display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:auto}
+.seg{display:inline-grid;grid-auto-flow:column;gap:2px;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;height:30px;padding:0 12px;border-radius:999px;font-weight:600;font-size:13px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.seg[hidden]{display:none}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#view.drag{cursor:grabbing}
+.acts{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px;z-index:2}
+.btn{height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:14px}
+.btn:hover{background:var(--hover)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.dark:hover{background:#2a2d33}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.tab:focus-visible,.tile:focus-visible,.pg:focus-visible,.chip:focus-visible,.sw:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.panel{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:'tabs' 'main' 'extra' 'pager';gap:12px;padding:14px}
+.tabs{grid-area:tabs}.grid{grid-area:main}.colors{grid-area:extra}.pager{grid-area:pager}
+.panel.copen .colors{grid-area:main;align-content:start;border-top:0;padding-top:4px}.panel.copen .grid{display:none}
+.grid[hidden]{display:none}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);border-radius:12px;padding:4px}
+.tab{height:38px;border:0;border-radius:9px;background:transparent;font-weight:600;font-size:14px;color:var(--mute)}
+.tab[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.grid{display:grid;gap:10px;align-content:start;min-height:0;overflow:hidden}
+.tile{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:4px;padding:6px 6px 7px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:center;min-height:0}
+.tile:hover{background:var(--hover)}
+.tile.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.thumb{border-radius:8px;background:var(--soft);display:grid;place-items:center;min-height:0;overflow:hidden;position:relative}
+.thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.thumb img.px{width:84%;height:84%;image-rendering:pixelated}
+.thumb .anim{position:absolute;right:5px;top:5px;width:18px;height:18px;border-radius:50%;background:#fff;color:var(--mute);font-size:8px;line-height:18px;text-align:center;box-shadow:0 0 0 1px var(--line)}
+.nm{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.colors{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.colors[hidden]{display:none}
+.row{display:flex;align-items:center;gap:8px}
+.lbl{font-size:12.5px;font-weight:600;color:var(--mute);width:52px;flex:none}
+.chip{width:30px;height:30px;border-radius:50%;border:1px solid rgba(0,0,0,.12);padding:0;flex:none}
+.chip.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.sws{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;flex:1}
+.sw{aspect-ratio:1;border-radius:8px;border:1px solid rgba(0,0,0,.1);padding:0;max-height:30px}
+.sw.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.sw.orig{background:#fff;display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--mute)}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mid{display:flex;align-items:center;gap:10px}
+.ctog{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:13px}.ctog:hover{background:var(--hover)}.ctog[hidden]{display:none}
+.ctog:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pg{width:44px;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;display:grid;place-items:center}
+.pg:hover{background:var(--hover)}.pg:disabled{opacity:.35;cursor:default;background:#fff}
+.pg svg{width:16px;height:16px}
+.count{font-size:13px;font-weight:600;color:var(--mute)}
+.menu{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px;display:grid;min-width:220px;z-index:3}
+.menu[hidden]{display:none}
+.menu button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:9px;font-size:14px;font-weight:600}
+.menu button span{display:block;font-weight:400;font-size:12.5px;color:var(--mute)}
+.menu button:hover{background:var(--hover)}.menu button:disabled{opacity:.4}
+.toast{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:7px 12px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:4}
+.toast.show{opacity:1}
+@media (max-width:760px),(orientation:portrait) and (max-width:1100px){
+  .app{grid-template-columns:1fr;grid-template-rows:minmax(0,44fr) minmax(0,56fr);gap:10px;padding:10px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  .panel{padding:10px;gap:10px}
+  .acts{bottom:10px}.btn{height:36px;padding:0 14px}
+  .top{left:14px;top:10px}.brand{font-size:16px}
+  .tab{height:34px}.grid{gap:8px}
+  .menu{bottom:54px}
+  .seg button{height:26px;padding:0 10px;font-size:12px}
+}
+@media (max-width:760px) and (max-height:700px){.app{grid-template-rows:minmax(0,38fr) minmax(0,62fr)}}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<main class="app">
+  <section class="stage" aria-label="Your avatar">
+    <div class="top"><span class="brand">Blockwear</span>
+      <div class="sws2">
+        <div class="seg" role="group" aria-label="Character"><button data-model="classic">Classic</button><button data-model="allum">Allumeria</button></div>
+        <div class="seg" id="resSeg" role="group" aria-label="Hat detail" hidden><button data-x2="0">1×</button><button data-x2="1">2×</button></div>
+      </div>
+    </div>
+    <canvas id="view" tabindex="0" aria-label="Your avatar in 3D. Drag to turn, pinch or scroll to zoom."></canvas>
+    <div class="acts"><button class="btn dark" id="dl" aria-haspopup="true" aria-expanded="false">Download</button></div>
+    <div class="menu" id="menu" hidden>
+      <button id="dlSkin">Skin<span id="dlSkinNote">64 × 64 PNG: shirt and pants</span></button>
+      <button id="dlHat">Hat<span>Blockbench model with your colours</span></button>
+    </div>
+    <div class="toast" id="toast"></div>
+  </section>
+  <section class="panel" aria-label="Catalog">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="hats">Hats</button>
+      <button class="tab" role="tab" data-tab="shirts">Shirts</button>
+      <button class="tab" role="tab" data-tab="pants">Pants</button>
+    </div>
+    <div class="grid" id="grid" role="tabpanel"></div>
+    <div class="colors" id="colors" hidden>
+      <div class="row"><span class="lbl">Colours</span><div class="row" id="slots"></div></div>
+      <div class="row"><span class="lbl"></span><div class="sws" id="sws"></div></div>
+    </div>
+    <div class="pager">
+      <button class="pg" id="prev" aria-label="Previous page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg></button>
+      <div class="mid"><span class="count" id="count"></span><button class="ctog" id="ctog" hidden>Colours</button></div>
+      <button class="pg" id="next" aria-label="Next page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg></button>
+    </div>
+  </section>
+</main>
+<script>
+{
+'use strict';
+const $ = s => document.querySelector(s);
+const rgb = h => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+const TONE = [234, 184, 146];                 // the mannequin's skin
+const KEY = 'grug.blockwear.v1';
+const S = { tab: 'hats', hat: 'crown', top: 'look-grug', bottom: 'look-grug', cols: {}, slot: 0, model: 'classic', x2: false, page: { hats: 0, shirts: 0, pants: 0 } };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ tab: S.tab, hat: S.hat, top: S.top, bottom: S.bottom, cols: S.cols, model: S.model, x2: S.x2 })); } catch (e) {} };
+let toastT = 0;
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); };
+
+/* ---------- the skin layout (64 x 64) and the mannequin, facing -z ---------- */
+const PARTS = [['head', [0, 0], [8, 8, 8], [-4, 24, -4], [4, 32, 4]], ['body', [16, 16], [8, 12, 4], [-4, 12, -2], [4, 24, 2]],
+  ['rarm', [40, 16], [4, 12, 4], [4, 12, -2], [8, 24, 2]], ['larm', [32, 48], [4, 12, 4], [-8, 12, -2], [-4, 24, 2]],
+  ['rleg', [0, 16], [4, 12, 4], [0, 0, -2], [4, 12, 2]], ['lleg', [16, 48], [4, 12, 4], [-4, 0, -2], [0, 12, 2]]];
+const regions = ([u, v], [w, h, d]) => ({ up: [u + d, v, w, d], down: [u + d + w, v, w, d], east: [u, v + d, d, h],
+  north: [u + d, v + d, w, h], west: [u + d + w, v + d, d, h], south: [u + 2 * d + w, v + d, w, h] });
+function corners([x1, y1, z1], [x2, y2, z2], f) {
+  return { north: [[x2, y2, z1], [x1, y2, z1], [x1, y1, z1], [x2, y1, z1]], south: [[x1, y2, z2], [x2, y2, z2], [x2, y1, z2], [x1, y1, z2]],
+    east: [[x2, y2, z2], [x2, y2, z1], [x2, y1, z1], [x2, y1, z2]], west: [[x1, y2, z1], [x1, y2, z2], [x1, y1, z2], [x1, y1, z1]],
+    up: [[x2, y2, z2], [x1, y2, z2], [x1, y2, z1], [x2, y2, z1]], down: [[x2, y1, z1], [x1, y1, z1], [x1, y1, z2], [x2, y1, z2]] }[f];
+}
+function normal(p) {
+  const a = p[1].map((v, i) => v - p[0][i]), b = p[3].map((v, i) => v - p[0][i]);
+  const n = [b[1] * a[2] - b[2] * a[1], b[2] * a[0] - b[0] * a[2], b[0] * a[1] - b[1] * a[0]], l = Math.hypot(...n);
+  return n.map(v => v / l);
+}
+const shade = ([x, y, z]) => x * x * .86 + z * z * (z < 0 ? 1 : .8) + y * y * (y > 0 ? .93 : .62);   // front-lit, like the hats
+const bodyQuads = [], LEG = .02;   // legs pulled in and down a fiftieth of a pixel: no shared planes with the torso or each other
+for (const [name, uv, dims, f0, t0] of PARTS) for (const [face, [u, v, w, h]] of Object.entries(regions(uv, dims))) {
+  const leg = name.endsWith('leg'), f = leg ? [f0[0] + LEG, f0[1], f0[2] + LEG] : f0, t = leg ? [t0[0] - LEG, t0[1] - LEG, t0[2] - LEG] : t0;
+  const C = corners(f, t, face);
+  bodyQuads.push([...C.flatMap(p => [p[0] / 8, (p[1] - 28) / 8, p[2] / 8]), u, v, u + w, v, u + w, v + h, u, v + h, shade(normal(C))]);
+}
+
+/* ---------- WebGL: one small renderer, used for the stage and for the hat thumbnails ---------- */
+function renderer(canvas) {
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+  if (!gl) return null;
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  const prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); return p; };
+  const P = prog('attribute vec3 p;attribute vec2 t;attribute float l;uniform mat4 M;uniform float s,o;uniform vec2 z;varying vec2 q;varying float k;void main(){q=(t+vec2(0.,o))/z;k=l;gl_Position=M*vec4(p*s,1.);}',
+    'precision mediump float;uniform sampler2D T;varying vec2 q;varying float k;void main(){vec4 c=texture2D(T,q);if(c.a<.5)discard;gl_FragColor=vec4(c.rgb*k,1.);}');
+  const PS = prog('attribute vec2 p;uniform mat4 M;uniform float y,r;varying vec2 q;void main(){q=p;gl_Position=M*vec4(p.x*r,y,p.y*r,1.);}',
+    'precision mediump float;varying vec2 q;void main(){float d=length(q);gl_FragColor=vec4(0.,0.,0.,.16*smoothstep(1.,.0,d));}');
+  const quadBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+  const loc = {}; const L = (p, n) => (loc[n] = loc[n] || (n[0] === 'u' ? gl.getUniformLocation(p, n.slice(1)) : gl.getAttribLocation(p, n.slice(1))));
+  return {
+    gl, canvas,
+    mesh(q) {
+      const n = q.length, pos = new Float32Array(n * 18), uv = new Float32Array(n * 12), sh = new Float32Array(n * 6), E = .002, ord = [0, 3, 2, 0, 2, 1];
+      q.forEach((a, k) => {
+        const cu = (a[12] + a[14] + a[16] + a[18]) / 4, cv = (a[13] + a[15] + a[17] + a[19]) / 4;
+        ord.forEach((c, j) => { const o = k * 6 + j;
+          pos[o * 3] = a[c * 3]; pos[o * 3 + 1] = a[c * 3 + 1]; pos[o * 3 + 2] = a[c * 3 + 2];
+          uv[o * 2] = a[12 + c * 2] + Math.sign(cu - a[12 + c * 2]) * E; uv[o * 2 + 1] = a[13 + c * 2] + Math.sign(cv - a[13 + c * 2]) * E; sh[o] = a[20]; });
+      });
+      const b = d => { const x = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, x); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); return x; };
+      return { pos: b(pos), uv: b(uv), sh: b(sh), count: n * 6, tex: gl.createTexture() };
+    },
+    upload(m, src, w, h) {
+      gl.bindTexture(gl.TEXTURE_2D, m.tex);
+      if (src instanceof Uint8Array) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    },
+    begin(M, shadowY, shadowR) {
+      gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      if (shadowR) {
+        gl.useProgram(PS); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf); const a = gl.getAttribLocation(PS, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+        gl.uniformMatrix4fv(gl.getUniformLocation(PS, 'M'), false, M); gl.uniform1f(gl.getUniformLocation(PS, 'y'), shadowY); gl.uniform1f(gl.getUniformLocation(PS, 'r'), shadowR);
+        gl.disable(gl.CULL_FACE); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.enable(gl.CULL_FACE); gl.disableVertexAttribArray(a); gl.depthMask(true); gl.disable(gl.BLEND);
+      }
+    },
+    draw(m, M, o = {}) {
+      gl.useProgram(P);
+      const at = (n, b, k) => { const l = gl.getAttribLocation(P, n); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, 0, 0); };
+      at('p', m.pos, 3); at('t', m.uv, 2); at('l', m.sh, 1);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, m.tex); gl.uniform1i(gl.getUniformLocation(P, 'T'), 0);
+      gl.uniform1f(gl.getUniformLocation(P, 'o'), (o.frame || 0) * (o.th || 0));
+      gl.uniform2f(gl.getUniformLocation(P, 'z'), o.tw, o.texH);
+      gl.uniformMatrix4fv(gl.getUniformLocation(P, 'M'), false, M);
+      gl.uniform1f(gl.getUniformLocation(P, 's'), o.scale || 1);
+      gl.drawArrays(gl.TRIANGLES, 0, m.count);
+    },
+  };
+}
+function persp(fy, asp, n, f) { const t = 1 / Math.tan(fy / 2), nf = 1 / (n - f); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) * nf, -1, 0, 0, 2 * f * n * nf, 0]; }
+function lookAt(e, c) {
+  let z = e.map((v, i) => v - c[i]); let l = Math.hypot(...z); z = z.map(v => v / l);
+  let x = [z[2], 0, -z[0]]; l = Math.hypot(...x) || 1; x = x.map(v => v / l);
+  const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+  return { m: [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -(x[0] * e[0] + x[1] * e[1] + x[2] * e[2]), -(y[0] * e[0] + y[1] * e[1] + y[2] * e[2]), -(z[0] * e[0] + z[1] * e[1] + z[2] * e[2]), 1], x, y };
+}
+const mmul = (a, b) => { const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; };
+
+/* ---------- hats: index textures (slot, shade) recoloured live ---------- */
+const decode = uri => new Promise((res, rej) => { const im = new Image(); im.onload = () => {
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+  res({ w: im.width, h: im.height, d: x.getImageData(0, 0, im.width, im.height).data }); }; im.onerror = rej; im.src = uri; });
+let D = null, CLOTHES = [], hatById = {};
+const variant = h => h.v[S.model === 'classic' ? 'classic' : S.x2 ? 'allum2' : 'allum1'];
+function slotColour(h, slot, i) {
+  const s = h.slotById[slot], pick = (S.cols[h.id] || {})[slot];
+  if (pick == null) return rgb(s.cols[Math.min(i, s.cols.length - 1)]);
+  return rgb(D.ramps[pick][Math.max(0, Math.min(4, 2 + i - s.base))]);
+}
+function hatPixels(h) {
+  const d = h.dec.d, out = new Uint8Array(d.length);
+  for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) continue;
+    const c = slotColour(h, Math.round((d[i] - 8) / 16), Math.round((d[i + 1] - 8) / 16)); out[i] = c[0]; out[i + 1] = c[1]; out[i + 2] = c[2]; out[i + 3] = 255; }
+  return out;
+}
+const swatch = (h, s) => { const p = (S.cols[h.id] || {})[s.id]; return '#' + (p == null ? s.cols[s.base] : D.ramps[p][2]); };
+// every variant carries its hat's id, so colour picks are shared by the classic and Allumeria versions
+
+/* ---------- clothes: the Wardrobe's 64 x 64 layers on the mannequin ---------- */
+const imgs = {};
+const loadImg = (id, dir = 'clothes') => imgs[dir + id] || (imgs[dir + id] = new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = `${dir}/${id}.png`; }));
+const TOP = ['body', 'rarm', 'larm'], BOTTOM = ['rleg', 'lleg'];
+function composeSkin(top, bottom) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const tone = `rgb(${TONE})`; x.fillStyle = tone;
+  for (const [, uv, dims] of PARTS) for (const [u, v, w, h] of Object.values(regions(uv, dims))) x.fillRect(u, v, w, h);
+  const lay = (im, names) => im && PARTS.filter(p => names.includes(p[0])).forEach(([, uv, dims]) => Object.values(regions(uv, dims)).forEach(([u, v, w, h]) => x.drawImage(im, u, v, w, h, u, v, w, h)));
+  lay(top, TOP); lay(bottom, BOTTOM);
+  x.fillStyle = tone;                                     // hands: the arm's bottom row and its end
+  for (const [name, uv, dims] of PARTS) if (name.endsWith('arm')) { const R = regions(uv, dims);
+    for (const f of ['north', 'south', 'east', 'west']) { const [u, v, w, h] = R[f]; x.fillRect(u, v + h - 1, w, 1); }
+    x.fillRect(...R.down); }
+  return c;
+}
+
+function composeAllum(top, bottom) {           // the same outfit on the Allumeria layout (converted by build.py)
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), A = D.body.allumRegions;
+  const tone = `rgb(${TONE})`; x.fillStyle = tone;
+  for (const part of Object.values(A)) for (const [u, v, w, h] of Object.values(part)) x.fillRect(u, v, w, h);
+  const lay = (im, names) => im && names.forEach(n => Object.values(A[n]).forEach(([u, v, w, h]) => x.drawImage(im, u, v, w, h, u, v, w, h)));
+  lay(top, ['torso', 'armL', 'armR']); lay(bottom, ['legL', 'legR']);
+  x.fillStyle = tone;
+  for (const n of ['armL', 'armR']) { const R = A[n];
+    for (const f of ['front', 'back', 'left', 'right']) { const [u, v, w, h] = R[f]; x.fillRect(u, v + h - 1, w, 1); }
+    x.fillRect(...R.bottom); }
+  return c;
+}
+
+/* ---------- the stage ---------- */
+const view = $('#view'), R = renderer(view);
+if (!R) $('.stage').insertAdjacentHTML('beforeend', '<p style="position:absolute;inset:40% 10% auto;text-align:center;color:#6b7079">This browser can\'t show 3D, but the catalog and downloads still work.</p>');
+let bodies = {}, body = null, hatMesh = null, curHat = null, curVar = null;
+const MODEL = { classic: { feet: -3.5, head: .5, chest: .55 }, allum: { feet: -3.375, head: .375, chest: .45 } };
+const FOV = 30 * Math.PI / 180, Y0 = Math.PI - 0.55;
+const cam = { yaw: Y0, pitch: .18, dist: 9, tx: 0, ty: -1.4, tz: 0 }, goal = { ...cam };
+let vel = { yaw: 0, pitch: 0 }, pop = 1, popT = 0;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fit(lo, hi) {
+  const c = lo.map((v, i) => (v + hi[i]) / 2), r = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2;
+  const asp = view.clientWidth / Math.max(1, view.clientHeight), half = Math.min(FOV / 2, Math.atan(Math.tan(FOV / 2) * asp));
+  goal.tx = c[0]; goal.ty = c[1]; goal.tz = c[2]; goal.dist = r * 1.12 / Math.sin(half);
+}
+function frame() {                                  // hats: head and hat; clothes: the whole avatar
+  if (S.tab === 'hats') { const h = hatById[S.hat];
+    const m = MODEL[S.model], lo = [-m.head * 1.5, -m.head * 1.4, -m.head * 1.2], hi = [m.head * 1.5, m.head * 1.2, m.head * 1.2];
+    if (h) { const v = variant(h); for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], v.lo[i]); hi[i] = Math.max(hi[i], v.hi[i]); } }
+    fit(lo, hi); }
+  else { const h = hatById[S.hat], m = MODEL[S.model]; fit([-1, m.feet - .05, -.5], [1, Math.max(m.chest, h ? variant(h).hi[1] : 0), .5]); }
+}
+const ptrs = new Map(); let mode = null, last = null, lastTap = 0, moved = 0, basis = { x: [1, 0, 0], y: [0, 1, 0] };
+function pan(dx, dy) { const k = cam.dist * 2 * Math.tan(FOV / 2) / view.clientHeight;
+  ['tx', 'ty', 'tz'].forEach((p, i) => { const d = (-dx * basis.x[i] + dy * basis.y[i]) * k; goal[p] += d; cam[p] += d; }); }
+const zoom = f => { goal.dist = Math.min(22, Math.max(1.2, goal.dist * f)); };
+const pinch = () => { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+view.addEventListener('pointerdown', e => { view.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); vel.yaw = vel.pitch = 0; moved = 0;
+  if (ptrs.size === 2) { mode = 'pinch'; last = pinch(); } else if (ptrs.size === 1) { mode = (e.button === 2 || e.button === 1 || e.shiftKey) ? 'pan' : 'orbit'; last = { x: e.clientX, y: e.clientY }; }
+  view.classList.add('drag'); });
+view.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (mode === 'pinch' && ptrs.size === 2) { const p = pinch(); if (last.d > 0) zoom(last.d / p.d); pan(p.x - last.x, p.y - last.y); last = p; moved += 10; }
+  else if (ptrs.size === 1) { const dx = e.clientX - last.x, dy = e.clientY - last.y; last = { x: e.clientX, y: e.clientY }; moved += Math.abs(dx) + Math.abs(dy);
+    if (mode === 'pan') pan(dx, dy); else if (mode === 'orbit') { const k = .0085; goal.yaw -= dx * k; goal.pitch = Math.max(-1.3, Math.min(1.3, goal.pitch + dy * k)); vel.yaw = -dx * k; vel.pitch = dy * k; } } });
+const up = e => { ptrs.delete(e.pointerId);
+  if (ptrs.size === 1) { mode = 'orbit'; const p = [...ptrs.values()][0]; last = { x: p.x, y: p.y }; vel.yaw = vel.pitch = 0; }
+  if (!ptrs.size) { view.classList.remove('drag'); mode = null;
+    if (e.type === 'pointerup' && moved < 6) { const t = performance.now(); if (t - lastTap < 320) { frame(); goal.yaw = Y0 + Math.round((cam.yaw - Y0) / (2 * Math.PI)) * 2 * Math.PI; goal.pitch = .18; vel.yaw = vel.pitch = 0; lastTap = 0; } else lastTap = t; } } };
+view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+view.addEventListener('contextmenu', e => e.preventDefault());
+view.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY * (e.ctrlKey ? .01 : .0015))); }, { passive: false });
+
+let tPrev = performance.now();
+function loop(t) {
+  requestAnimationFrame(loop);
+  if (!R || document.hidden) return;
+  const dt = Math.min(.05, (t - tPrev) / 1000); tPrev = t;
+  const dpr = Math.min(devicePixelRatio || 1, 2), W = Math.round(view.clientWidth * dpr), H = Math.round(view.clientHeight * dpr);
+  if (!W || !H) return;
+  if (view.width !== W || view.height !== H) { view.width = W; view.height = H; }
+  if (!mode && (vel.yaw || vel.pitch)) { goal.yaw += vel.yaw; goal.pitch = Math.max(-1.3, Math.min(1.3, goal.pitch + vel.pitch));
+    const d = Math.pow(.0025, dt); vel.yaw *= d; vel.pitch *= d; if (Math.abs(vel.yaw) + Math.abs(vel.pitch) < 1e-5) vel.yaw = vel.pitch = 0; }
+  const k = 1 - Math.pow(reduce ? 0 : .00004, dt);
+  for (const p in goal) cam[p] += (goal[p] - cam[p]) * k;
+  if (pop < 1) pop = Math.min(1, (t - popT) / 260);
+  const ps = pop >= 1 ? 1 : .9 + .1 * (1 - Math.pow(1 - pop, 3)) + Math.sin(pop * Math.PI) * .025;
+  const cp = Math.cos(cam.pitch), eye = [cam.tx + cam.dist * cp * Math.sin(cam.yaw), cam.ty + cam.dist * Math.sin(cam.pitch), cam.tz + cam.dist * cp * Math.cos(cam.yaw)];
+  const Lk = lookAt(eye, [cam.tx, cam.ty, cam.tz]); basis = Lk;
+  const M = mmul(persp(FOV, W / H, .05, 80), Lk.m);
+  R.begin(M, MODEL[S.model].feet, 1.5);
+  if (body) R.draw(body, M, { tw: 64, texH: 64 });
+  const v = curVar;
+  if (hatMesh && v) R.draw(hatMesh, M, { tw: v.tw, th: v.th, texH: v.th * v.F, scale: ps, frame: v.F > 1 ? Math.floor(t / (v.ft * 50)) % v.F : 0 });
+}
+
+/* ---------- thumbnails ---------- */
+const thumbCanvas = document.createElement('canvas'); thumbCanvas.width = thumbCanvas.height = 160;
+const TR = renderer(thumbCanvas), thumbs = {};
+function hatThumb(h) {
+  if (!TR) return '';
+  const k = h.id + JSON.stringify(S.cols[h.id] || {}); if (thumbs[k]) return thumbs[k];
+  const v = h.v.classic;
+  if (!v.tm) v.tm = TR.mesh(v.q);
+  TR.upload(v.tm, hatPixels(v), v.dec.w, v.dec.h);
+  const lo = v.lo, hi = v.hi, c = lo.map((v, i) => (v + hi[i]) / 2), r = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2, d = r * 1.05 / Math.sin(.26);
+  const yaw = Y0 + .15, eye = [c[0] + d * Math.cos(.35) * Math.sin(yaw), c[1] + d * Math.sin(.35), c[2] + d * Math.cos(.35) * Math.cos(yaw)];
+  const M = mmul(persp(.52, 1, .05, 80), lookAt(eye, c).m);
+  TR.begin(M, 0, 0); TR.draw(v.tm, M, { tw: v.tw, th: v.th, texH: v.th * v.F });
+  return (thumbs[k] = thumbCanvas.toDataURL());
+}
+const clothCache = {};
+function clothThumb(id, part) {                      // the front of the shirt (arms and body) or the pants (legs)
+  const im = new Image(); im.alt = ''; im.className = 'px'; const k = id + part;
+  if (clothCache[k]) { im.src = clothCache[k]; return im; }
+  loadImg(id).then(src => {
+    const sk = composeSkin(part === 'top' ? src : null, part === 'top' ? null : src), c = document.createElement('canvas'), x = c.getContext('2d');
+    if (part === 'top') { c.width = 16; c.height = 16; x.drawImage(sk, 44, 20, 4, 12, 0, 2, 4, 12); x.drawImage(sk, 20, 20, 8, 12, 4, 2, 8, 12); x.drawImage(sk, 36, 52, 4, 12, 12, 2, 4, 12); }
+    else { c.width = 12; c.height = 12; x.drawImage(sk, 4, 20, 4, 12, 2, 0, 4, 12); x.drawImage(sk, 20, 52, 4, 12, 6, 0, 4, 12); }
+    im.src = clothCache[k] = c.toDataURL();
+  }).catch(() => {});
+  return im;
+}
+
+/* ---------- the catalog: tabs, a grid that always fits, pages ---------- */
+const grid = $('#grid');
+let per = 8, cols = 4;
+const items = () => S.tab === 'hats' ? D.hats.map(h => ({ id: h.id, name: h.name, anim: h.v.classic.F > 1 })) : CLOTHES;
+const worn = () => S.tab === 'hats' ? S.hat : S.tab === 'shirts' ? S.top : S.bottom;
+function measure() {
+  const small = matchMedia('(max-width:760px),(orientation:portrait) and (max-width:1100px)').matches && innerWidth <= 760;
+  const r = grid.getBoundingClientRect(), gap = small ? 8 : 10, min = small ? 84 : 108;
+  cols = Math.max(2, Math.floor((r.width + gap) / (min + gap)));
+  const tw = (r.width - gap * (cols - 1)) / cols, th = tw + 26;
+  const rows = Math.max(1, Math.floor((r.height + gap) / (th + gap)));
+  grid.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; grid.style.gridTemplateRows = `repeat(${rows},${Math.floor(Math.min(th * 1.3, (r.height - gap * (rows - 1)) / rows))}px)`;
+  per = cols * rows;
+}
+function draw() {
+  if (!D) return;
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === S.tab));
+  const avail = S.tab === 'hats' && !!hatById[S.hat], compact = $('.panel').clientHeight < 600;
+  const open = !!(avail && compact && S.copen);
+  $('.panel').classList.toggle('copen', open);
+  $('#colors').hidden = !(avail && (!compact || open));
+  $('#ctog').hidden = !(avail && compact); $('#ctog').textContent = open ? 'Done' : 'Colours';
+  for (const k of ['#prev', '#next', '#count']) $(k).style.visibility = open ? 'hidden' : '';
+  if (avail) drawColours();
+  if (open) return;
+  measure();
+  const list = items(), pages = Math.max(1, Math.ceil(list.length / per));
+  S.page[S.tab] = Math.max(0, Math.min(pages - 1, S.page[S.tab]));
+  const p = S.page[S.tab];
+  grid.textContent = '';
+  for (const it of list.slice(p * per, p * per + per)) {
+    const b = document.createElement('button'); b.className = 'tile' + (it.id === worn() ? ' on' : '');
+    b.setAttribute('aria-pressed', it.id === worn()); b.title = it.name;
+    const th = document.createElement('div'); th.className = 'thumb';
+    if (S.tab === 'hats') { const im = new Image(); im.alt = ''; im.src = hatThumb(hatById[it.id]); th.append(im);
+      if (it.anim) th.insertAdjacentHTML('beforeend', '<span class="anim" title="Animated" aria-label="Animated">▶</span>'); }
+    else th.append(clothThumb(it.id, S.tab === 'shirts' ? 'top' : 'bottom'));
+    const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = it.name;
+    b.append(th, nm);
+    b.addEventListener('click', () => wear(it.id));
+    grid.append(b);
+  }
+  $('#count').textContent = `${p + 1} / ${pages}`;
+  $('#prev').disabled = p === 0; $('#next').disabled = p >= pages - 1;
+  $('#dlHat').disabled = !hatById[S.hat];
+}
+function drawColours() {
+  const h = variant(hatById[S.hat]), slots = $('#slots'), sws = $('#sws');
+  if (S.slot >= h.slots.length) S.slot = 0;
+  slots.textContent = ''; sws.textContent = '';
+  h.slots.forEach((s, k) => { const b = document.createElement('button'); b.className = 'chip' + (k === S.slot ? ' on' : '');
+    b.style.background = swatch(h, s); b.setAttribute('aria-label', `Colour ${k + 1}`); b.setAttribute('aria-pressed', k === S.slot);
+    b.addEventListener('click', () => { S.slot = k; drawColours(); }); slots.append(b); });
+  const s = h.slots[S.slot], pick = (S.cols[h.id] || {})[s.id];
+  const ob = document.createElement('button'); ob.className = 'sw orig' + (pick == null ? ' on' : ''); ob.textContent = 'Orig';
+  ob.style.background = `linear-gradient(135deg,#${s.cols[s.base]} 0 50%,#fff 50%)`; ob.style.color = 'transparent'; ob.setAttribute('aria-label', 'Original colour');
+  ob.addEventListener('click', () => recolour(h, s, null)); sws.append(ob);
+  D.ramps.forEach((r, i) => { const b = document.createElement('button'); b.className = 'sw' + (pick === i ? ' on' : '');
+    b.style.background = `linear-gradient(180deg,#${r[3]} 0 33%,#${r[2]} 33% 67%,#${r[1]} 67%)`; b.setAttribute('aria-label', `Palette ${i + 1}`);
+    b.addEventListener('click', () => recolour(h, s, i)); sws.append(b); });
+}
+function recolour(h, s, i) {
+  (S.cols[h.id] = S.cols[h.id] || {})[s.id] = i;
+  if (i == null) delete S.cols[h.id][s.id];
+  if (R && hatMesh && curVar) R.upload(hatMesh, hatPixels(curVar), curVar.dec.w, curVar.dec.h);
+  save(); draw();
+}
+async function wear(id) {
+  if (S.tab === 'hats') { S.hat = S.hat === id ? null : id; await showHat(); }
+  else { if (S.tab === 'shirts') S.top = S.top === id ? null : id; else S.bottom = S.bottom === id ? null : id; await dressBody(); }
+  save(); draw();
+}
+async function showHat() {
+  const h = hatById[S.hat];
+  if (!R) { curHat = h || null; curVar = h ? variant(h) : null; return; }
+  if (!h) { curHat = curVar = null; hatMesh = null; frame(); return; }
+  const v = variant(h);
+  hatMesh = R.mesh(v.q); R.upload(hatMesh, hatPixels(v), v.dec.w, v.dec.h); curHat = h; curVar = v;
+  if (!reduce) { pop = 0; popT = performance.now(); }
+  frame();
+}
+let skin = null;
+async function dressBody() {
+  const dir = S.model === 'classic' ? 'clothes' : 'clothes-allumeria';
+  const [top, bottom] = await Promise.all([S.top ? loadImg(S.top, dir).catch(() => null) : null, S.bottom ? loadImg(S.bottom, dir).catch(() => null) : null]);
+  skin = S.model === 'classic' ? composeSkin(top, bottom) : composeAllum(top, bottom);
+  if (R) { body = bodies[S.model] || (bodies[S.model] = R.mesh(S.model === 'classic' ? bodyQuads : D.body.allum)); R.upload(body, skin); }
+}
+function drawSwitches() {
+  document.querySelectorAll('[data-model]').forEach(b => b.setAttribute('aria-pressed', b.dataset.model === S.model));
+  document.querySelectorAll('[data-x2]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.x2 === '1') === S.x2));
+  $('#resSeg').hidden = S.model !== 'allum';
+  $('#dlSkinNote').textContent = S.model === 'classic' ? '64 × 64 PNG: shirt and pants' : '64 × 64 PNG, Allumeria layout';
+}
+async function setModel(m, x2) {
+  if (m) S.model = m; if (x2 != null) S.x2 = x2;
+  drawSwitches(); await Promise.all([dressBody(), showHat()]); frame(); save(); draw();
+}
+document.querySelectorAll('[data-model]').forEach(b => b.addEventListener('click', () => setModel(b.dataset.model)));
+document.querySelectorAll('[data-x2]').forEach(b => b.addEventListener('click', () => setModel(null, b.dataset.x2 === '1')));
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { S.tab = b.dataset.tab; S.copen = false; frame(); save(); draw(); }));
+$('#prev').addEventListener('click', () => { S.page[S.tab]--; draw(); });
+$('#ctog').addEventListener('click', () => { S.copen = !S.copen; draw(); });
+$('#next').addEventListener('click', () => { S.page[S.tab]++; draw(); });
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input')) return;
+  if (e.key === 'ArrowLeft' && !$('#prev').disabled) { S.page[S.tab]--; draw(); } else if (e.key === 'ArrowRight' && !$('#next').disabled) { S.page[S.tab]++; draw(); } });
+let rT = 0, gridSize = '';
+const ro = new ResizeObserver(() => { const r = grid.getBoundingClientRect(), k = Math.round(r.width) + 'x' + Math.round(r.height);
+  if (k === gridSize) return; gridSize = k; clearTimeout(rT); rT = setTimeout(() => { frame(); draw(); }, 30); });
+ro.observe(grid);
+
+/* ---------- downloads ---------- */
+const menu = $('#menu');
+$('#dl').addEventListener('click', e => { e.stopPropagation(); menu.hidden = !menu.hidden; $('#dl').setAttribute('aria-expanded', !menu.hidden); });
+addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) { menu.hidden = true; $('#dl').setAttribute('aria-expanded', false); } });
+function save_(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+$('#dlSkin').addEventListener('click', () => { menu.hidden = true; if (skin) skin.toBlob(b => { save_(b, S.model === 'classic' ? 'blockwear-skin.png' : 'blockwear-allumeria-skin.png'); toast('Skin saved'); }); });
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
+$('#dlHat').addEventListener('click', () => {
+  menu.hidden = true; const hat = hatById[S.hat]; if (!hat) return; const h = variant(hat);
+  const fname = hat.id + (S.model === 'classic' ? '' : S.x2 ? '_allumeria_x2' : '_allumeria');
+  const c = document.createElement('canvas'); c.width = h.dec.w; c.height = h.dec.h;
+  const im = c.getContext('2d').createImageData(c.width, c.height); im.data.set(hatPixels(h)); c.getContext('2d').putImageData(im, 0, 0);
+  const ids = [], FACES = ['north', 'south', 'east', 'west', 'up', 'down'];
+  const elements = h.bb.map(e => { const el = { name: e.n, box_uv: false, rescale: false, locked: false, render_order: 'default', allow_mirror_modeling: true,
+    from: e.f, to: e.t, autouv: 0, color: 0, origin: e.o || [0, 24, 0], type: 'cube', uuid: uid(),
+    faces: Object.fromEntries(FACES.map(f => [f, e.uv[f] ? Object.assign({ uv: e.uv[f].slice(0, 4), texture: 0 }, e.uv[f][4] ? { rotation: e.uv[f][4] } : {}) : { uv: [0, 0, 0, 0], texture: null }])) };
+    if (e.r) el.rotation = e.r; ids.push(el.uuid); return el; });
+  const grp = (name, children) => ({ name, origin: [0, 24, 0], color: 0, uuid: uid(), export: true, mirror_uv: false, isOpen: true, locked: false, visibility: true, autouv: 0, children });
+  const doc = { meta: { format_version: '4.10', model_format: 'bedrock', box_uv: false }, name: fname, model_identifier: fname, visible_box: [2, 3, 1],
+    variable_placeholders: '', variable_placeholder_buttons: [], timeline_setups: [], unhandled_root_fields: {}, resolution: { width: h.tw, height: h.th },
+    elements, outliner: [grp('head', [grp(fname, ids)])],
+    textures: [{ path: '', name: fname + '.png', folder: '', namespace: '', id: '0', width: h.tw, height: h.th * h.F, uv_width: h.tw, uv_height: h.th, particle: false,
+      use_as_default: true, layers_enabled: false, render_mode: 'default', render_sides: 'double', frame_time: h.ft, frame_order_type: 'loop', frame_order: '',
+      frame_interpolate: false, visible: true, internal: true, saved: false, uuid: uid(), source: c.toDataURL('image/png') }] };
+  save_(new Blob([JSON.stringify(doc)], { type: 'application/json' }), fname + '.bbmodel'); toast('Hat saved');
+});
+
+/* ---------- start ---------- */
+(async () => {
+  try {
+    [D, CLOTHES] = await Promise.all([fetch('hats.json').then(r => r.json()), fetch('clothes.json').then(r => r.json())]);
+  } catch (e) { toast("Couldn't load the catalog"); return; }
+  await Promise.all(D.hats.flatMap(h => { hatById[h.id] = h; h.slots = h.v.classic.slots;
+    return Object.values(h.v).map(async v => { v.id = h.id; v.slotById = {}; v.slots.forEach(s => v.slotById[s.id] = s); v.dec = await decode(v.idx); }); }));
+  if (!MODEL[S.model]) S.model = 'classic'; S.x2 = !!S.x2; drawSwitches();
+  const tab = location.hash.slice(1); if (['hats', 'shirts', 'pants'].includes(tab)) S.tab = tab;
+  if (S.hat && !hatById[S.hat]) S.hat = null;
+  if (S.top && !CLOTHES.some(c => c.id === S.top)) S.top = null;
+  if (S.bottom && !CLOTHES.some(c => c.id === S.bottom)) S.bottom = null;
+  await Promise.all([dressBody(), showHat()]);
+  frame(); Object.assign(cam, goal); draw();
+  requestAnimationFrame(loop);
+})();
+}
+</script>
+</body>
+</html>

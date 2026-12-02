@@ -78,6 +78,14 @@ the kids' page simply has no Gemini, Roblox, slider or API markup: keep it that 
 it converts bestselling paid catalog items into Minecraft skins and sends them to him. Those are other creators' designs:
 never put them on the site unless the owner says so for a specific item.
 
+## Blockwear (`/blockwear/`): standalone, unlinked
+
+A clean avatar editor (hats, shirts, pants; a classic 8 x 8-head model and the Allumeria 6 x 6-head model, Allumeria
+hats at 1x or 2x) that the owner wants **orphaned from the rest of the site**: don't link it from any nav, the
+directory, footers or the sitemap, and never put the word "Minecraft" in its address, text or file names. One screen
+that never scrolls; the catalog is paged with arrows. Built by `python3 src/blockwear/build.py`; read
+`src/blockwear/README.md` first.
+
 ## Building Studio: retired (November 2026)
 
 `/build/` shows a short "retired" page, and `functions/_middleware.js` sends its other old addresses (examples, guide,
