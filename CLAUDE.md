@@ -12,7 +12,7 @@ section's nav and from the directory, and don't cross-sell another section's too
 
 | Section | Who | Pages | Look |
 | --- | --- | --- | --- |
-| **Players** | people who want to play and dress an avatar | `/arcade/` (and every game), `/character/` (the players' Avatar Studio), `/character/pearls/`, the promo pages | **classic** (the 2011 games site, green nav) |
+| **Players** | people who want to play and dress an avatar | `/arcade/` (and every game), `/character/` (the players' Avatar Studio), `/minecraft/` (the kids' Minecraft skin maker), `/character/pearls/`, the promo pages | **classic** (the 2011 games site, green nav) |
 | **Game developers** | people whose AI agent makes characters for their game | `/agents/`, `/agents/studio/` (the agents' Avatar Studio), `/packs/` (the itch.io asset packs) | **modern**, dark (`data-theme="dev"`) |
 | **Restaurants** | owners and managers | `/restaurants/`, and the tools it opens on the legacy deploy | **modern**, white and tomato (`data-theme="rest"`) |
 | the directory | everyone | `/` (home), `support.html` (Help and contact), `privacy.html`, `terms.html`, `404.html`, `build/` | **modern**, light grey and Grug's green |
@@ -66,6 +66,17 @@ sends one; without it the layers are refreshed in place). Read `src/character/RE
 - **The guide** is `claude.md.tmpl`, written by `build.py` to `agents/studio/claude.md` and to `character/claude.md` (the
   address older prompts and skills fetch). Keep it accurate when the studio, the console or the API changes, and test
   the whole flow headless on both pages (set → wear an image → downloadR6) before pushing.
+
+## Minecraft skins (`/minecraft/` for players, `/agents/minecraft/` for agents)
+
+One engine, `agents/minecraft/studio.js` (`window.GrugMinecraft`), on two pages. `/agents/minecraft/` is the full studio
+(Wardrobe, Gemini, From Roblox, colour sliders, the API). `/minecraft/` is the players' page, made for kids, in the
+classic look: `data-kids` on `<html>` switches the script to plain words and the Wardrobe only (shirts, pants, a skin
+colour, a name, Super sharp HD or Classic, download, how to put it in Minecraft). Elements a page leaves out are stubs, so
+the kids' page simply has no Gemini, Roblox, slider or API markup: keep it that way. Downloads are free. Read
+`src/minecraft/README.md`. **The daily Roblox run** (`src/minecraft/daily/`: `find.py` then `make.py`) is for the owner:
+it converts bestselling paid catalog items into Minecraft skins and sends them to him. Those are other creators' designs:
+never put them on the site unless the owner says so for a specific item.
 
 ## Building Studio: retired (November 2026)
 

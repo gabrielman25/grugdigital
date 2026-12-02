@@ -49,3 +49,24 @@ The **clothes colour** sliders (brightness, contrast, saturation) apply to every
 Once the owner settles on values, bake them in as the defaults (`state.adj` in `studio.js`) or into `convert.py`.
 
 Saved in the browser as `grug.mcskin.v1`. No Pearls: downloading is free.
+
+## The players' page (`/minecraft/`)
+
+`minecraft/index.html`, the kids' skin maker in the classic look, runs the same `studio.js`. `data-kids` on `<html>`
+makes the script use plain words ("No shirt", "Super sharp (HD)", "Download my skin") and leave the Gemini outfit and
+Roblox pieces out of the clothes grid. The page has no markup for the Gemini, From Roblox, colour slider or API panels:
+`$()` in the script hands back a do-nothing stub for any element a page leaves out.
+
+## The daily Roblox run (`daily/`)
+
+For the owner, run by a scheduled task every day. Nothing from it goes on the site.
+
+1. `python3 -I src/minecraft/daily/find.py OUT [seen.json] --n 16`: bestselling paid shirts and pants from the catalog
+   for girl-styled keywords (coquette, kawaii, Y2K, skirts, babydoll tops…), minus brand, character and not-for-kids
+   names (`BLOCK`), items already done and mostly white or pale items (`pale` > 0.2: the converter leaves holes in plain
+   white cloth). Writes numbered contact sheets, `OUT/candidates-shirts.png` and `-pants.png`.
+2. Look at the sheets and pick 5 of each that show no logo, brand, character, anime face or anything not kid-friendly.
+3. `python3 src/minecraft/daily/make.py OUT DONE shirts:ID,… pants:ID,…`: converts them in headless Chrome through
+   `GrugMinecraft.importRoblox`, writing a whole skin and a clothes-only layer at HD and Standard for each, a
+   `preview.png` and `minecraft-skins.zip`.
+4. The ids done are kept in `seen.json` on the `minecraft-daily` branch (only that file), so no item comes twice.
