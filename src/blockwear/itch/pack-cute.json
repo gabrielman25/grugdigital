@@ -1,0 +1,225 @@
+{
+  "name": "Blockwear: Cute Blocky Hats",
+  "prefix": "blockwear-cute",
+  "zip": "blockwear-cute-hats",
+  "folder": "Blockwear Cute Hats",
+  "readme_title": "Blockwear: Cute Blocky Hats",
+  "previewer_title": "Blockwear Cute Hats",
+  "readme_animated": "",
+  "sell_outfits": false,
+  "grid_cols": 5,
+  "hats": [
+    "coquette_bow",
+    "bow_beret",
+    "lace_bonnet",
+    "fawn_ears",
+    "princess_tiara",
+    "bow_headband",
+    "fluffy_earmuffs",
+    "pink_santa_hat",
+    "flower_crown",
+    "strawberry_hat"
+  ],
+  "outfits": [
+    [
+      "breton-stripe",
+      "Breton Stripe"
+    ],
+    [
+      "aerobics",
+      "80s Aerobics"
+    ],
+    [
+      "velvet-blazer",
+      "Velvet Blazer"
+    ],
+    [
+      "linen-suit",
+      "Summer Linen"
+    ],
+    [
+      "festive",
+      "Festive Sweater"
+    ],
+    [
+      "tie-dye",
+      "Tie-Dye Summer"
+    ],
+    [
+      "royal",
+      "Royal"
+    ],
+    [
+      "look-skater",
+      "Skater"
+    ],
+    [
+      "look-snow-rider",
+      "Snow Rider"
+    ],
+    [
+      "witch",
+      "Witch"
+    ]
+  ],
+  "free": {
+    "hats": [
+      "coquette_bow",
+      "strawberry_hat"
+    ],
+    "outfits": []
+  },
+  "hero": [
+    [
+      "classic",
+      "coquette_bow",
+      "breton-stripe",
+      "snow"
+    ],
+    [
+      "allum",
+      "flower_crown",
+      "tie-dye",
+      "snow"
+    ],
+    [
+      "roblox",
+      "princess_tiara",
+      "royal",
+      "snow"
+    ]
+  ],
+  "looks": [
+    [
+      "coquette_bow",
+      "breton-stripe",
+      "snow"
+    ],
+    [
+      "bow_beret",
+      "velvet-blazer",
+      "snow"
+    ],
+    [
+      "lace_bonnet",
+      "linen-suit",
+      "snow"
+    ],
+    [
+      "fawn_ears",
+      "look-skater",
+      "snow"
+    ],
+    [
+      "princess_tiara",
+      "royal",
+      "snow"
+    ],
+    [
+      "bow_headband",
+      "aerobics",
+      "snow"
+    ],
+    [
+      "fluffy_earmuffs",
+      "look-snow-rider",
+      "snow"
+    ],
+    [
+      "pink_santa_hat",
+      "festive",
+      "snow"
+    ],
+    [
+      "flower_crown",
+      "tie-dye",
+      "snow"
+    ],
+    [
+      "strawberry_hat",
+      "breton-stripe",
+      "snow"
+    ]
+  ],
+  "models": [
+    "bow_headband",
+    "aerobics",
+    "snow"
+  ],
+  "colours": {
+    "hat": "bow_beret",
+    "outfit": "velvet-blazer",
+    "steps": [
+      [
+        {},
+        "snow"
+      ],
+      [
+        {
+          "0": 2,
+          "1": 10
+        },
+        "snow"
+      ],
+      [
+        {
+          "0": 13,
+          "1": 4
+        },
+        "snow"
+      ],
+      [
+        {
+          "0": 8,
+          "1": 1
+        },
+        "snow"
+      ],
+      [
+        {
+          "0": 6,
+          "1": 12
+        },
+        "snow"
+      ],
+      [
+        {
+          "0": 11,
+          "1": 9
+        },
+        "snow"
+      ],
+      [
+        {
+          "0": 14,
+          "1": 5
+        },
+        "snow"
+      ],
+      [
+        {
+          "0": 3,
+          "1": 13
+        },
+        "snow"
+      ]
+    ]
+  },
+  "cover": [
+    [
+      "classic",
+      "bow_beret",
+      "velvet-blazer"
+    ],
+    [
+      "allum",
+      "flower_crown",
+      "tie-dye"
+    ],
+    [
+      "roblox",
+      "fluffy_earmuffs",
+      "look-snow-rider"
+    ]
+  ]
+}

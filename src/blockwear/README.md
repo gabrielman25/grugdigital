@@ -17,7 +17,7 @@ writes everything the page loads, next to `allumeria-skin-creator/index.html` (w
 
 | File | What it is |
 | --- | --- |
-| `hats.json` | 17 hats, each four ways: `classic` and `classic2` (the 8 x 8 head at 1 and 2 texels a pixel; Minecraft and Roblox wear these), `allum1` and `allum2` (the Allumeria 6 x 6 head). Each has an index-coded texture strip (a texel = colour slot + shade, so the page recolours it live), its colour slots, the quads the page draws and a Blockbench template the Download menu fills in with the chosen colours. Also the recolour palette (`ramps`, Resurrect 64 ramps), the Allumeria body (`body.allum`: quads per part, with the shoulder and hip pivots the walk swings from) and its skin regions. |
+| `hats.json` | 33 hats, each four ways: `classic` and `classic2` (the 8 x 8 head at 1 and 2 texels a pixel; Minecraft and Roblox wear these), `allum1` and `allum2` (the Allumeria 6 x 6 head). Each has an index-coded texture strip (a texel = colour slot + shade, so the page recolours it live), its colour slots, the quads the page draws and a Blockbench template the Download menu fills in with the chosen colours. Also the recolour palette (`ramps`, Resurrect 64 ramps), the Allumeria body (`body.allum`: quads per part, with the shoulder and hip pivots the walk swings from) and its skin regions. |
 | `clothes.json` | The shirts and pants: one entry per Wardrobe outfit, with its Avatar Studio shirt and pants templates (`rbx`, under `/character/wardrobe/` and `/character/looks/`) for the Roblox body. A shirt is one outfit's torso and arms, pants another's legs. |
 | `clothes/`, `clothes-hd/` | The outfits' classic clothing layers, 64 x 64 and 128 x 128 (2x), copied from `agents/minecraft/skins/` (re-run after `src/minecraft/convert.py`). |
 | `clothes-allumeria/`, `clothes-allumeria-hd/` | The same layers moved onto the Allumeria skin layout (`allumeria.convert_clothes`). |
@@ -72,9 +72,9 @@ Built from cuboids and planes on the head's pixel grid (Blockbench style), every
 The generator grew in steps and is kept as it was written: `gen.py` (shared helpers and the reference face),
 `gen2.py` (palettes, ramps), `gen3.py` (cubes, planes, culling, baking), `gen4.py` (the hats' textures: flat colour, a
 one-texel light edge, only the details that say what the hat is), `gen5.py` (colour slots, the newer hats),
-`gen7.py` (the rotation-aware overlap check and the animated hats), `gen8.py` (six more hats and `outline_paint`;
-`gen8.HATS` is the list the build uses). Add a hat as a function returning a `Hat` and append it to `gen8.HATS`
-(or a newer `genN.py` that extends it), with its display name in `NAMES` in `build.py`.
+`gen7.py` (the rotation-aware overlap check and the animated hats), `gen8.py` (six more hats and `outline_paint`),
+`gen9.py` (the cute pack's ten hats and `bow_shape`; `gen9.HATS` is the list the build uses). Add a hat as a function
+returning a `Hat` and append it to `gen9.HATS` (or a newer `genN.py` that extends it), with its display name in `NAMES` in `build.py`.
 
 ## The Allumeria model (`allumeria.py`)
 
@@ -108,3 +108,8 @@ Serve the repo on port 8765, then from `src/blockwear/itch/` (puppeteer-core in 
    `data-icons` mode: icons, no words), the GIFs (vibrant backgrounds, hats first, outfits only dress the dummies,
    itch takes images up to 3 MB in a description) and `blockwear-cover.gif` (six hats turning on still heads, a new six
    and new colours every 0.8 s, the loop two whole turns, the logo on white below).
+
+More than one pack: a pack file lists its own `hats` (the zips, the pictures and the previewer's catalog take only
+those), and can set `prefix` / `zip` / `folder` (file names), `sell_outfits: false` (hats-only zips; the outfits only
+dress the dummies) and `grid_cols`. `PACK=pack-cute.json` before `make.mjs` and `assemble.py` builds the cute pack
+(https://polysw.itch.io/blockwear-cute-blocky-hats, `itch/page-cute.md`); without it, `pack.json` (the first pack).

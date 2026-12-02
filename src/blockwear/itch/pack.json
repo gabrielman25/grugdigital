@@ -1,5 +1,30 @@
 {
   "name": "Blockwear: Blocky Hats & Outfits",
+  "hats": [
+    "crown",
+    "top_hat",
+    "wizard_hat",
+    "viking_helmet",
+    "cowboy_hat",
+    "headphones",
+    "party_hat",
+    "halo",
+    "graduation_cap",
+    "propeller_beanie",
+    "cat_ears",
+    "santa_hat",
+    "chef_hat",
+    "mushroom_cap",
+    "flame_crown",
+    "rainbow_beanie",
+    "cyber_visor",
+    "pirate_hat",
+    "bunny_ears",
+    "frog_hat",
+    "beret",
+    "alien_antennae",
+    "ninja_headband"
+  ],
   "outfits": [
     [
       "look-grug",

@@ -6,7 +6,9 @@ import puppeteer from 'puppeteer-core';
 import fs from 'fs'; import path from 'path';
 const OUT = process.argv[2] || 'itch-out', WHAT = process.argv[3] || 'all';
 const PAGE = process.env.BLOCKWEAR_URL || 'http://localhost:8765/allumeria-skin-creator/';
-const CFG = JSON.parse(fs.readFileSync(new URL('./pack.json', import.meta.url)));
+const CFG = JSON.parse(fs.readFileSync(new URL('./' + (process.env.PACK || 'pack.json'), import.meta.url)));   // PACK=pack-cute.json for the cute pack
+const inPack = h => !CFG.hats || CFG.hats.includes(h);                             // a pack's own hats (all of them if it has no list)
+const SELL_OUTFITS = CFG.sell_outfits !== false;
 const b = await puppeteer.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await b.newPage();
 const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -24,7 +26,7 @@ if (WHAT === 'files' || WHAT === 'all') {
   await open(1000, 700);
   const MODELS = { classic: 'classic', allum: 'allumeria', roblox: 'roblox' };
   const ONLY = process.env.ONLY_HATS ? process.env.ONLY_HATS.split(',') : null;   // remake just these hats (and no outfits)
-  const hats = (await p.evaluate(() => window.Blockwear.hats())).filter(h => !ONLY || ONLY.includes(h));
+  const hats = (await p.evaluate(() => window.Blockwear.hats())).filter(h => inPack(h) && (!ONLY || ONLY.includes(h)));
   for (const [m, dir] of Object.entries(MODELS)) for (const x2 of [false, true]) {
     for (const hat of hats) {
       await set({ model: m, x2, hat, top: null, bottom: null });
@@ -33,7 +35,7 @@ if (WHAT === 'files' || WHAT === 'all') {
         for (const [n, d] of files) write(`files/hats/${dir}/${x2 ? '2x' : '1x'}/${hat}/${n}`, Buffer.from(d));
       }
     }
-    for (const id of ONLY ? [] : CFG.outfits.map(o => o[0])) {
+    for (const id of ONLY || !SELL_OUTFITS ? [] : CFG.outfits.map(o => o[0])) {
       await set({ model: m, x2, hat: null, top: id, bottom: id });
       const files = await p.evaluate(async () => (await window.Blockwear.outfitFiles()).map(x => [x.name, Array.from(x.data)]));
       for (const [n, d] of files) write(`files/outfits/${id}/${dir}${m === 'roblox' ? '' : x2 ? '-128' : '-64'}${m === 'roblox' ? '-' + n : '.png'}`, Buffer.from(d));
@@ -63,12 +65,12 @@ if (WHAT === 'frames' || WHAT === 'all') {
   // 2. every hat turning on the head
   // 2b. the cover's turntable: every hat framed the same way (the head never moves), 32 frames a turn
   if (PART.includes('spin')) await open(900, 700, 2);
-  for (const hat of PART.includes('spin') ? await p.evaluate(() => window.Blockwear.hats()) : []) {
+  for (const hat of PART.includes('spin') ? (await p.evaluate(() => window.Blockwear.hats())).filter(inPack) : []) {
     await set({ model: 'classic', x2: true, hat, top: null, bottom: null, body: CFG.body || 'snow', walk: false, tab: 'hats' });
     for (let f = 0; f < 32; f++) png(`frames/spin/${hat}/${String(f).padStart(3, '0')}.png`, await p.evaluate((t, y) => window.Blockwear.shot(t, y, .3, 16, true), f * 50, Math.PI - .55 + f / 32 * 2 * Math.PI));
   }
   if (PART.includes('hats')) await open(900, 700);
-  for (const hat of PART.includes('hats') ? await p.evaluate(() => window.Blockwear.hats()) : []) {
+  for (const hat of PART.includes('hats') ? (await p.evaluate(() => window.Blockwear.hats())).filter(inPack) : []) {
     await set({ model: 'classic', x2: true, hat, top: null, bottom: null, body: CFG.body || 'snow', walk: false, tab: 'hats' });
     for (let f = 0; f < 36; f++) png(`frames/hats/${hat}/${String(f).padStart(3, '0')}.png`, await p.evaluate((t, y) => window.Blockwear.shot(t, y, .3, 16), f * 60, Math.PI - .55 + f / 36 * 2 * Math.PI));
     console.log('hat', hat);

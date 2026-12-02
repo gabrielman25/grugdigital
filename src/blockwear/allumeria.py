@@ -61,6 +61,14 @@ OVERRIDE = {
     ('cyber_visor', 'visor'): {1: (1, 4)},              # over this head's eye rows
     ('cyber_visor', 'ear_left'): {1: (1, 4)},
     ('cyber_visor', 'ear_right'): {1: (1, 4)},
+    ('lace_bonnet', 'shell'): {1: (1, 7)},              # its rim stays clear of this head's base
+    ('lace_bonnet', 'brim_left'): {1: (1, 7)},
+    ('lace_bonnet', 'brim_right'): {1: (1, 7)},
+    ('fawn_ears', 'bow'): {2: (-1.5, -1.5)},           # stays half a pixel in front of the band
+    ('princess_tiara', 'crest'): {2: (-1.5, -1.5)},
+    ('pink_santa_hat', 'flop_0'): {2: (-1.5, 1.5)},     # as the Santa hat
+    ('pink_santa_hat', 'flop_1'): {2: (-.5, .5)},
+    ('pink_santa_hat', 'pompom'): {2: (-1.25, 1.75)},
 }
 AX = 'xyz'
 
@@ -73,6 +81,7 @@ def wrap(old, maps):
             m = maps[k]
             if m[0] == 'fit': q.append(fy_inv(Pt[k]) if k == 1 else fx_inv(Pt[k]))
             elif m[0] == 'shift': q.append(Pt[k] - m[1])
+            elif m[4] == m[3]: q.append(m[1])                  # a plane's own axis
             else: q.append(m[1] + (Pt[k] - m[3]) / (m[4] - m[3]) * (m[2] - m[1]))
         return q
     def p(e, face, u, v, w, h, Pt, f, r):

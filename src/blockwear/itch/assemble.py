@@ -14,7 +14,10 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(os.pa
 SITE = os.path.join(ROOT, 'allumeria-skin-creator')
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'itch-out'
 UP = os.path.join(OUT, 'upload'); os.makedirs(UP, exist_ok=True)
-CFG = json.load(open(os.path.join(HERE, 'pack.json')))
+CFG = json.load(open(os.path.join(HERE, os.environ.get('PACK', 'pack.json'))))   # PACK=pack-cute.json for the cute pack
+PRE = CFG.get('prefix', 'blockwear')                       # the uploads' file names start with it
+ZIP = CFG.get('zip', 'blockwear-hats-outfits')
+SELL_OUTFITS = CFG.get('sell_outfits', True)               # False: the zips are hats only, the outfits only dress the dummies
 sys.path.insert(0, os.path.dirname(HERE)); from build import NAMES
 BG = (255, 255, 255)
 # every picture gets its own vibrant background (and every hat in the grid its own)
@@ -24,7 +27,7 @@ LOGO = os.path.join(HERE, 'grug-digital-logo.png')
 # ------------------------------------------------------------------ the downloads
 AVATARS = {'classic': 'Classic 8x8 head', 'allumeria': 'Allumeria 6x6 head', 'roblox': 'Roblox R6 (studs)'}
 OUTFIT_NAMES = dict(CFG['outfits'])
-README = """Blockwear: Blocky Hats & Outfits, by Grug Digital (grugdigital.com)
+README = CFG.get('readme_title', 'Blockwear: Blocky Hats & Outfits') + """, by Grug Digital (grugdigital.com)
 
 HATS
   Hats/<avatar>/<1x or 2x>/<hat>/
@@ -38,16 +41,16 @@ HATS
     Roblox R6 (studs)    for an R6 avatar with a cube head 1.5 studs across; 1 unit = 1 stud
   1x is one texel per pixel; 2x has twice the texels on the same shapes.
   Each hat stands on the head's base, centred, facing the avatar's front.
-  Animated hats (flame crown, rainbow beanie, cyber visor, crown, halo, headphones, propeller beanie, alien antennae,
+""" + CFG.get('readme_animated', """  Animated hats (flame crown, rainbow beanie, cyber visor, crown, halo, headphones, propeller beanie, alien antennae,
   ninja headband) keep their first frame in OBJ, glTF and FBX.
-
+""") + ("""
 OUTFITS
   Outfits/<outfit>/
     classic-64.png, classic-128.png        clothes for a 64x64 (or 128x128) classic skin layout, clothes only
     allumeria-64.png, allumeria-128.png    the same on Allumeria's skin layout
     roblox-shirt.png, roblox-pants.png     Roblox classic shirt and pants templates (585x559)
   The outfits are clothes only: put them over your own base skin.
-
+""" if SELL_OUTFITS else "") + """
 LICENCE
   Use them in your own games and projects, free or paid. Please don't resell or redistribute the files themselves.
 
@@ -57,7 +60,7 @@ Blockwear is not affiliated with Mojang, Microsoft, Roblox Corporation or the ma
 def pack_zip(name, hats, outfits):
     path = os.path.join(UP, name)
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        top = 'Blockwear Hats & Outfits/'
+        top = CFG.get('folder', 'Blockwear Hats & Outfits') + '/'
         z.writestr(top + 'README.txt', README)
         for av, avname in AVATARS.items():
             for res in ('1x', '2x'):
@@ -72,9 +75,9 @@ def pack_zip(name, hats, outfits):
                 z.write(os.path.join(src, f), f'{top}Outfits/{OUTFIT_NAMES[o]}/{n}')
     print(name, round(os.path.getsize(path) / 1e6, 2), 'MB')
 
-hats_all = sorted(os.listdir(os.path.join(OUT, 'files', 'hats', 'classic', '1x')), key=lambda h: list(NAMES).index(h))
-pack_zip('blockwear-hats-outfits-full.zip', hats_all, [o for o, _ in CFG['outfits']])
-pack_zip('blockwear-hats-outfits-free.zip', CFG['free']['hats'], CFG['free']['outfits'])
+hats_all = CFG.get('hats') or sorted(os.listdir(os.path.join(OUT, 'files', 'hats', 'classic', '1x')), key=lambda h: list(NAMES).index(h))
+pack_zip(f'{ZIP}-full.zip', hats_all, [o for o, _ in CFG['outfits']] if SELL_OUTFITS else [])
+pack_zip(f'{ZIP}-free.zip', CFG['free']['hats'], CFG['free']['outfits'] if SELL_OUTFITS else [])
 
 # ------------------------------------------------------------------ the previewer (the page, text-free, with its data)
 def previewer():
@@ -84,10 +87,13 @@ def previewer():
     html = re.sub(r'<link rel="preload" href="/static/fonts/[^>]*>\s*<link rel="stylesheet" href="/static/fonts/allo.css">\s*', '', html)
     html = re.sub(r'<!-- seo:.*?<!-- /seo -->\s*', '', html, flags=re.S)
     html = re.sub(r'<link rel="icon"[^>]*>\s*', '', html)
-    html = re.sub(r'<title>.*?</title>', '<title>Blockwear</title>', html)
+    html = re.sub(r'<title>.*?</title>', '<title>' + CFG.get('previewer_title', 'Blockwear') + '</title>', html)
     html = html.replace("body: 'natural', ctab", "body: 'snow', ctab", 1)                  # the very light mannequin, as in the pictures
     open(os.path.join(d, 'index.html'), 'w').write(html)
-    for f in ('export.js', 'hats.json', 'mannequin.png', 'mannequin-allumeria.png'): shutil.copy(os.path.join(SITE, f), d)
+    for f in ('export.js', 'mannequin.png', 'mannequin-allumeria.png'): shutil.copy(os.path.join(SITE, f), d)
+    hj = json.load(open(os.path.join(SITE, 'hats.json')))
+    hj['hats'] = [h for h in hj['hats'] if h['id'] in hats_all]                    # only this pack's hats
+    json.dump(hj, open(os.path.join(d, 'hats.json'), 'w'), separators=(',', ':'))
     keep = [o for o, _ in CFG['outfits']]
     clothes = [c for c in json.load(open(os.path.join(SITE, 'clothes.json'))) if c['id'] in keep]
     os.makedirs(os.path.join(d, 'rbx'))
@@ -99,11 +105,11 @@ def previewer():
     for sub in ('clothes', 'clothes-hd', 'clothes-allumeria', 'clothes-allumeria-hd'):
         os.makedirs(os.path.join(d, sub))
         for o in keep: shutil.copy(os.path.join(SITE, sub, o + '.png'), os.path.join(d, sub))
-    path = os.path.join(UP, 'blockwear-previewer.zip')
+    path = os.path.join(UP, f'{PRE}-previewer.zip')
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for base, _, files in os.walk(d):
             for f in files: z.write(os.path.join(base, f), os.path.relpath(os.path.join(base, f), d))
-    print('blockwear-previewer.zip', round(os.path.getsize(path) / 1e6, 2), 'MB')
+    print(f'{PRE}-previewer.zip', round(os.path.getsize(path) / 1e6, 2), 'MB')
 previewer()
 
 # ------------------------------------------------------------------ the pictures
@@ -158,9 +164,9 @@ for f in range(len(seqs[0])):
         c = s[f].crop(boxes[i]); c = c.resize((round(c.width * kh), round(c.height * kh)), Image.LANCZOS)
         can.alpha_composite(c, (i * cw + (cw - c.width) // 2, HH - c.height))
     hero.append(can)
-save_gif('blockwear-hero.gif', hero, 48, 160, VIBRANT[1])
+save_gif(f'{PRE}-hero.gif', hero, 48, 160, VIBRANT[1])
 # every hat turning, in a grid
-hats = hats_all; cols = 6; rows = -(-len(hats) // cols); cell = W // cols
+hats = hats_all; cols = CFG.get('grid_cols', 6); rows = -(-len(hats) // cols); cell = W // cols
 seqs = {h: frames(f'hats/{h}') for h in hats}; boxes = {}
 for h in hats:                                         # the hat and the head under it: a square from the top of what moves
     x0, y0, x1, y1 = union_box(seqs[h]); side = x1 - x0; boxes[h] = (x0, y0, x1, min(y1, y0 + side))
@@ -172,10 +178,10 @@ for f in range(36):
         c = fit(seqs[h][f].crop(boxes[h]), cell - 10, cell - 10)
         can.alpha_composite(c, ((i % cols) * cell + (cell - c.width) // 2, (i // cols) * cell + (cell - c.height) // 2))
     grid.append(can)
-save_gif('blockwear-hats.gif', grid, 60, 96)               # itch takes up to about 3.8 MB a file
-save_gif('blockwear-looks.gif', strip('looks', 400, 400, VIBRANT[2], .5), 50, 160)
-save_gif('blockwear-avatars.gif', strip('models', 400, 400, VIBRANT[3], .5), 50)
-save_gif('blockwear-colours.gif', strip('colours', 400, 400, VIBRANT[4]), 60)
+save_gif(f'{PRE}-hats.gif', grid, 60, 96)               # itch takes up to about 3.8 MB a file
+save_gif(f'{PRE}-looks.gif', strip('looks', 400, 400, VIBRANT[2], .5), 50, 160)
+save_gif(f'{PRE}-avatars.gif', strip('models', 400, 400, VIBRANT[3], .5), 50)
+save_gif(f'{PRE}-colours.gif', strip('colours', 400, 400, VIBRANT[4]), 60)
 
 # the cover (630 x 500): the logo and the featured hats (pack.json "cover"), chest up so the hats lead
 cover = Image.new('RGBA', (630, 500), VIBRANT[5] + (255,))
@@ -189,7 +195,7 @@ def scale(c, w): k = w / c.width; return c.resize((round(c.width * k), round(c.h
 back = scale(crops[0], 270); left, right = scale(crops[1], 300), scale(crops[2], 300)
 cover.alpha_composite(back, ((630 - back.width) // 2, 88))
 cover.alpha_composite(left, (6, 500 - left.height)); cover.alpha_composite(right, (630 - 6 - right.width, 500 - right.height))
-cover.convert('RGB').save(os.path.join(UP, 'blockwear-cover.png'))
+cover.convert('RGB').save(os.path.join(UP, f'{PRE}-cover.png'))
 fit(Image.open(LOGO).convert('RGBA'), 480, 120).save(os.path.join(UP, 'grug-digital-logo.png'))
 print('cover and logo written')
 
@@ -223,4 +229,4 @@ for hs in sets:
             can.alpha_composite(spin[h][g % TURN].crop(SPIN_BOX).resize((CELL, CELL), Image.LANCZOS), (x, y))
         can.alpha_composite(logo, ((630 - logo.width) // 2, Y0 + 2 * CELL + GAP + (500 - (Y0 + 2 * CELL + GAP) - logo.height) // 2))
         ims.append(can); g += 1
-save_gif('blockwear-cover.gif', ims, MS, 128, (255, 255, 255))
+save_gif(f'{PRE}-cover.gif', ims, MS, 128, (255, 255, 255))
