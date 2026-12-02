@@ -30,23 +30,14 @@ def pirate():
     hat = Hat('pirate_hat', 'Endesga 32')
     BLK = ramp(P, 25, 24, 23, 22)
     GOLD = ramp(P, 9, 10, 11)
-    BONE = ramp(P, 20, 19)
     hat.add((-5, 7, -5), (5, 9, 5), flat(BLK, 1), 'band')
     hat.add((-4, 9, -4), (4, 11, 4), flat(BLK, 1), 'crown')
     # front and back: upturned walls with a curved top, gold along the curve; a small skull on the front
     arch = lambda x, y: abs(x) <= 7.5 and 7 <= y <= 13 - 4.6 * (x / 7.5) ** 2
-    SKULL = {12: '.WWW.', 11: 'WBWBW', 10: '.WWW.', 9: '.W.W.'}     # rows by height, columns at x -2 .. 2
-    def wall(skull):
-        def fill(e, face, u, v, w, h, Pt, f, r):
-            x, y = Pt[0], Pt[1]
-            if skull and abs(x) < 2.5 and math.floor(y) in SKULL:
-                ch = SKULL[math.floor(y)][int(math.floor(x + 2.5))]
-                if ch == 'W': return BONE[1]
-                if ch == 'B': return BLK[0]
-            return BLK[1]
-        return outline_paint(arch, fill, GOLD[1])                     # a solid gold rim all round
-    hat.add((-7.5, 7, -5.5), (7.5, 13, -5.5), wall(True), 'wall_front', faces=['north'])
-    hat.add((-7.5, 7, 5.5), (7.5, 13, 5.5), wall(False), 'wall_back', faces=['south'])
+    def wall():
+        return outline_paint(arch, lambda e, face, u, v, w, h, Pt, f, r: BLK[1], GOLD[1])   # black felt, a solid gold rim
+    hat.add((-7.5, 7, -5.5), (7.5, 13, -5.5), wall(), 'wall_front', faces=['north'])
+    hat.add((-7.5, 7, 5.5), (7.5, 13, 5.5), wall(), 'wall_back', faces=['south'])
     return hat
 
 
