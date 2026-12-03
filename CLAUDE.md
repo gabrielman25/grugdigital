@@ -97,6 +97,13 @@ counterpart to the voxel Pet Pals pack. The page is the itch.io pack's previewer
 renderer, recolouring, Blockbench / OBJ / animated glTF and FBX downloads). Don't link it. Built by
 `python3 src/blockpets/build.py`; read `src/blockpets/README.md` first (it has the eye rule and the itch steps).
 
+## Blocky Props (`/blocky-props/`): unlinked, noindex
+
+Medieval fantasy level props (a treasure chest, barrel, crate, brazier, banner, campfire, lantern post, cauldron, anvil,
+stone well, signpost, magic crystals) on the Blocky Pets engine, with use and idle animations instead of walk and idle.
+The page is generated from the Blocky Pets page. Don't link it. Built by `python3 src/blockprops/build.py`; read
+`src/blockprops/README.md` first.
+
 ## Building Studio: retired (November 2026)
 
 `/build/` shows a short "retired" page, and `functions/_middleware.js` sends its other old addresses (examples, guide,

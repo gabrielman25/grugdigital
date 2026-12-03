@@ -584,7 +584,8 @@ def entry(pet):
                 n = normal(pts)
                 sides = [((0, 1, 2, 3), n)] + ([((1, 0, 3, 2), [-k for k in n])] if e.plane else [])
                 for order, nn in sides:
-                    q.append([round(c, 5) for i in order for c in wp[i]] + [c for i in order for c in UV[i]] + [shade_of(nn)])
+                    q.append([round(c, 5) for i in order for c in wp[i]] + [c for i in order for c in UV[i]] +
+                             [1.0 if fc in e.glow else shade_of(nn)])          # glow faces (flames, crystals) unlit
             el = {'n': e.name, 'f': list(e.f), 't': list(e.t), 'uv': {fc: list(uv[(id(e), fc)]) for fc in e.faces}}
             if e.rot: el['o'] = list(e.rot[2]); el['r'] = [e.rot[1] if e.rot[0] == a else 0 for a in 'xyz']
             bb.append(el)
