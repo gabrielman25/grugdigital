@@ -92,8 +92,8 @@ never scrolls; the catalog is paged with arrows. Built by `python3 src/blockwear
 
 ## Blocky Pets (`/blocky-pets/`): unlinked, noindex
 
-Twenty animated pets (walk and idle) built with the Blockwear hats' rules and helpers, for a blocky 8x8 head: the
-counterpart to the voxel Pet Pals pack. The page is the itch.io pack's previewer (Blockwear's look and outline
+Animated pets (walk and idle) built with the Blockwear hats' rules and helpers, for a blocky 8x8 head: the
+counterpart to the voxel Pet Pals pack, sold in themed itch.io packs (Blocky Pets, Blocky Cats). The page is the itch.io pack's previewer (Blockwear's look and outline
 renderer, recolouring, Blockbench / OBJ / animated glTF and FBX downloads). Don't link it. Built by
 `python3 src/blockpets/build.py`; read `src/blockpets/README.md` first (it has the eye rule and the itch steps).
 

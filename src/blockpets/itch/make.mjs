@@ -1,12 +1,13 @@
 // Renders the Blocky Pets asset pack's files and pictures from the page's own code (window.BlockyPets).
 // Needs the repo served on port 8765 (python3 -m http.server 8765), Chrome, and puppeteer-core (npm i in this folder):
 //   node src/blockpets/itch/make.mjs OUT [files|frames|all]      then: python3 src/blockpets/itch/assemble.py OUT
-// FRAMES=grid,hero,colours,cover picks pictures; ONLY=pug,frog remakes just those pets' files.
+// FRAMES=grid,hero,colours,cover picks pictures; ONLY=pug,frog remakes just those pets' files; PACK=pack-<slug>.json picks the pack.
 import puppeteer from 'puppeteer-core';
 import fs from 'fs'; import path from 'path';
 const OUT = process.argv[2] || 'itch-out', WHAT = process.argv[3] || 'all';
 const PAGE = process.env.PETS_URL || 'http://localhost:8765/blocky-pets/';
-const CFG = JSON.parse(fs.readFileSync(new URL('./pack.json', import.meta.url)));
+const CFG = JSON.parse(fs.readFileSync(new URL('./' + (process.env.PACK || 'pack.json'), import.meta.url)));   // PACK=pack-cats.json for the cats pack
+const inPack = id => !CFG.pets || CFG.pets.includes(id);
 const b = await puppeteer.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await b.newPage();
 const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -24,7 +25,7 @@ const Y0 = Math.PI - .62;
 
 if (WHAT === 'files' || WHAT === 'all') {
   await open(1000, 700);
-  const ids = process.env.ONLY ? process.env.ONLY.split(',') : await p.evaluate(() => window.BlockyPets.pets());
+  const ids = process.env.ONLY ? process.env.ONLY.split(',') : (await p.evaluate(() => window.BlockyPets.pets())).filter(inPack);
   for (const id of ids) {
     await set({ pet: id, cols: {} });
     const get = (fmt, units) => p.evaluate(async (f, u, id) => (await window.BlockyPets.petFiles(f, u, id)).map(x => [x.name, Array.from(x.data)]), fmt, units, id);
@@ -38,7 +39,7 @@ if (WHAT === 'frames' || WHAT === 'all') {
   const PART = (process.env.FRAMES || 'grid,hero,colours,cover').split(',');
   const N = 32, LOOP = 2000;                       // 32 frames over 2 s: two walk cycles, one idle cycle, one whole turn
   await open(1400, 1000, 2);
-  const ids = await p.evaluate(() => window.BlockyPets.pets());
+  const ids = (await p.evaluate(() => window.BlockyPets.pets())).filter(inPack);
   // the grid and the cover: every pet walking while it turns once, framed alike (same) so they line up in the cells
   if (PART.includes('grid') || PART.includes('cover')) for (const id of ids) {
     await set({ pet: id, anim: 'walk', cols: {} });

@@ -553,8 +553,262 @@ def unicorn():
     return pet
 
 
+# ===================================================================== felines (the Blocky Cats pack)
+def ring(faces, z0, z1, col):
+    """A band round a part running along z (a tail): on its sides and top and bottom."""
+    out = []
+    if set(faces) & {'east', 'west'}: out.append(mk('east west', z0, z1, -99, 99, col))
+    if set(faces) & {'up', 'down'}: out.append(mk('up down', -99, 99, z0, z1, col))
+    return out
+
+def spots(faces, pts, col, w=2, h=1):
+    """Regular spots (rosettes) at the given (a, b) corners, w x h, in each face's own axes."""
+    return [mk(faces, a, a + w, b, b + h, col) for a, b in pts]
+
+def feline(pet, K, FUR, base, *, L=5, bw=6, bh=5, z0=-5, z1=6, lw=2, hw=8, hh=7, hd=6, eye_w=2,
+           ears='point', ew=None, EAR=None, EARIN=None, tail='up', tl=10, TAIL=None, mw=2, mh=2, MUZ=None, NOSE=None,
+           body=(), head=(), legs=(), tailm=(), earm=(), swing=32):
+    """A cat: body, four legs, a head overlapping the body by a pixel, a muzzle, ears and a tail, from a few numbers.
+    Returns the head part and the numbers extras need."""
+    TAIL, EAR = TAIL or (FUR, base), EAR or (FUR, base)
+    bpart = pet.part('body', (0, L + bh / 2, 0), walk=WALK_BODY, idle=IDLE_BODY)
+    pet.box(bpart, (-bw / 2, L, z0), (bw / 2, L + bh, z1), fill(FUR, base, *body), 'body')
+    legs4(pet, bpart, (-bw / 2, bw / 2 - lw), (z0 + 1, z1 - 1 - lw), lw, L, lw, fill(FUR, base, *legs), swing=swing)
+    hy0, hz0 = L + bh - 2, z0 - hd + 1; hy1 = hy0 + hh
+    hp = pet.part('head', (0, hy0 + 2, z0 + 1), bpart, walk=HEAD_WALK, idle=HEAD_IDLE)
+    ey = hy0 + hh - 4
+    xs = ((-3, 1) if eye_w == 2 else (-2, 1)) if hw >= 8 else ((-2, 1) if eye_w == 1 else (-3, 1))
+    pet.box(hp, (-hw / 2, hy0, hz0), (hw / 2, hy1, z0 + 1), fill(FUR, base, *eyes(ey, xs, K[0], K[1], w=eye_w), *head), 'head')
+    if mw:
+        M = MUZ or (FUR, base)
+        top = hy0 + 1 + mh
+        pet.box(hp, (-mw / 2, hy0 + 1, hz0 - 1), (mw / 2, top, hz0 + 1),
+                fill(M[0], M[1], mk('north', -1, 1, top - 1, top, NOSE[1] if NOSE else K[0]), mk('up', -1, 1, hz0 - 1, hz0, NOSE[1] if NOSE else K[0])), 'muzzle')
+    ew = ew or (3 if hw >= 8 else 2); ez = hz0 + 2
+    ER, EB = EAR
+    for s in ('r', 'l'):
+        if ears == 'side':
+            x0 = hw / 2 if s == 'r' else -hw / 2 - 1
+            pet.box(hp, (x0, hy1 - 3, ez), (x0 + 1, hy1 - 1, ez + 2), fill(ER, EB, *earm), f'ear_{s}', off=['west' if s == 'r' else 'east'])
+            continue
+        if ears == 'fold':
+            x0 = hw / 2 - ew - 1 if s == 'r' else -hw / 2 + 1
+            pet.box(hp, (x0, hy1, ez - 1), (x0 + ew, hy1 + 1, ez + 1), fill(ER, EB, *earm), f'ear_{s}', off=['down'])
+            continue
+        x0 = hw / 2 - ew if s == 'r' else -hw / 2
+        tall = {'point': 2, 'tuft': 2, 'big': 3, 'round': 2}[ears]
+        inner = [mk('north', x0 + 1, x0 + ew - 1 if ew > 2 else x0 + ew, hy1, hy1 + tall - 1, EARIN[1])] if EARIN else []
+        if ew == 2 and EARIN: inner = [mk('north', (x0 + 1 if s == 'l' else x0), (x0 + 2 if s == 'l' else x0 + 1), hy1, hy1 + 1, EARIN[1])]
+        tilt = ('z', -22.5 if s == 'r' else 22.5, (x0 + ew / 2, hy1, ez + .5)) if ears == 'big' else None
+        pet.box(hp, (x0, hy1, ez), (x0 + ew, hy1 + tall, ez + 1), fill(ER, EB, *inner, *earm), f'ear_{s}', off=['down'], rot=tilt)
+        if ears in ('point', 'tuft') and ew == 3:
+            pet.box(hp, (x0 + 1, hy1 + 2, ez), (x0 + 2, hy1 + 3, ez + 1), fill(ER, EB, *earm), f'ear_tip_{s}', off=['down'])
+        if ears == 'tuft':
+            pet.box(hp, (x0 + 1, hy1 + 3, ez), (x0 + 2, hy1 + 5, ez + 1), fill(K, 0), f'ear_tuft_{s}', off=['down'])
+    TR, TB = TAIL
+    if tail == 'up':
+        ty = L + bh - 3
+        tp = pet.part('tail', (0, ty + 1, z1), bpart, walk=TAIL_WALK, idle=[('ry', 18, 0, 1), ('rx', 8, .25, 1)])
+        pet.box(tp, (-1, ty, z1 - 1), (1, ty + 2, z1 + 1), fill(TR, TB), 'tail_0', off=['south'])
+        pet.box(tp, (-1, ty, z1 + 1), (1, ty + tl, z1 + 3), fill(TR, TB, *tailm), 'tail_1')
+    elif tail == 'bushy':
+        ty = L + bh - 4
+        tp = pet.part('tail', (0, ty + 1, z1), bpart, walk=TAIL_WALK, idle=[('ry', 16, 0, 1), ('rx', 6, .25, 1)])
+        pet.box(tp, (-2, ty, z1 - 1), (2, ty + 3, z1 + 1), fill(TR, TB), 'tail_0', off=['south'])
+        pet.box(tp, (-2, ty, z1 + 1), (2, ty + tl, z1 + 4), fill(TR, TB, *tailm), 'tail_1')
+    elif tail == 'bob':
+        ty = L + bh - 3
+        tp = pet.part('tail', (0, ty + 1, z1), bpart, walk=[('rx', 18, 0, 4)], idle=[('rx', 20, 0, 4)])
+        pet.box(tp, (-1, ty, z1 - 1), (1, ty + 2, z1 + 2), fill(TR, TB, *tailm), 'tail')
+    elif tail in ('long', 'thick'):
+        t = 1 if tail == 'long' else 2
+        ty = L + bh - 2 - 2 * t
+        tp = pet.part('tail', (0, ty + t, z1), bpart, walk=[('ry', 14, 0, 2)], idle=[('ry', 20, 0, 1), ('rx', -6, .25, 1)])
+        pet.box(tp, (-t, ty, z1 - 1), (t, ty + 2 * t, z1 + tl), fill(TR, TB, *tailm), 'tail', rot=('x', 22.5, (0, ty + t, z1)))
+    return hp, dict(hy0=hy0, hy1=hy1, hz0=hz0, ey=ey, L=L, bh=bh, z0=z0, z1=z1)
+
+
+def persian():
+    pet = Pet('persian', 'Persian')
+    K = RP(0, 37)
+    WH, PINK, NOSE = RP(39, 38, 37, 22), RP(26, 25, 24), RP(26, 25)
+    feline(pet, K, WH, 2, L=4, bw=8, bh=6, z0=-5, z1=6, lw=2, hw=10, hh=8, hd=6, ears='round', ew=2, EARIN=PINK,
+           tail='bushy', tl=8, mw=4, mh=2, MUZ=(WH, 3), NOSE=NOSE, swing=26)
+    return pet
+
+def maine_coon():
+    pet = Pet('maine_coon', 'Maine Coon')
+    K = RP(0, 37)
+    FUR, CHEST, PINK = RP(31, 32, 33, 34), RP(60, 59, 58, 23), RP(26, 25)
+    stripes = [mk('up east west', -9, 9, z, z + 1, FUR[1]) for z in (-4, -1, 2, 5)]
+    feline(pet, K, FUR, 2, L=6, bw=8, bh=6, z0=-6, z1=7, lw=2, hw=10, hh=8, hd=6, ears='tuft', EARIN=PINK,
+           tail='bushy', tl=11, TAIL=(FUR, 2), mw=4, mh=2, MUZ=(CHEST, 2), NOSE=PINK,
+           body=[*stripes, mk('north', -3, 3, 6, 11, CHEST[2])], head=[mk('north', -1, 1, 14, 17, FUR[1])],
+           tailm=[mk('east west north south', -99, 99, y, y + 1, FUR[1]) for y in (11, 14, 17)])
+    return pet
+
+def sphynx():
+    pet = Pet('sphynx', 'Sphynx')
+    K = RP(0, 37)
+    SKIN, PINK = RP(45, 46, 47, 24), RP(26, 25)
+    feline(pet, K, SKIN, 2, L=6, bw=4, bh=5, z0=-5, z1=6, lw=1, hw=6, hh=7, hd=5, eye_w=1, ears='big', ew=2, EARIN=PINK,
+           tail='up', tl=11, mw=2, mh=2, NOSE=PINK,
+           head=[mk('north', -2, 2, 13, 14, SKIN[1]), mk('north', -1, 1, 15, 16, SKIN[1])])
+    return pet
+
+def russian_blue():
+    pet = Pet('russian_blue', 'Russian Blue')
+    K = RP(0, 37)
+    FUR, PINK = RP(42, 41, 40, 39), RP(40, 39)
+    feline(pet, K, FUR, 2, L=6, bw=6, bh=5, ears='point', EARIN=FUR and RP(41, 40), tail='up', tl=11, NOSE=PINK)
+    return pet
+
+def bengal():
+    pet = Pet('bengal', 'Bengal')
+    K = RP(0, 37)
+    FUR, SP, CHEST, PINK = RP(33, 34, 35, 36), RP(31, 32, 33), RP(59, 58, 23), RP(26, 25)
+    side = spots('east west', [(-4, 9), (0, 8), (3, 9), (-2, 7)], SP[1])
+    top = spots('up', [(-2, -3), (0, 1), (-2, 4)], SP[1])
+    feline(pet, K, FUR, 1, L=6, bw=6, bh=5, ears='point', EARIN=PINK, tail='long', tl=11, MUZ=(CHEST, 1), NOSE=PINK,
+           body=[*side, *top, mk('north', -2, 2, 7, 10, CHEST[1])], head=[mk('north', -1, 1, 14, 16, SP[1])],
+           tailm=[*ring('east west up down', 9, 10, SP[1]), *ring('east west up down', 12, 13, SP[1]), *ring('east west up down', 15, 17, SP[0])])
+    return pet
+
+def scottish_fold():
+    pet = Pet('scottish_fold', 'Scottish Fold')
+    K = RP(0, 37)
+    FUR, PINK = RP(41, 40, 39, 38), RP(26, 25)
+    stripes = [mk('up east west', -9, 9, z, z + 1, FUR[1]) for z in (-2, 1, 4)]
+    feline(pet, K, FUR, 2, L=5, bw=6, bh=5, hw=8, hh=8, ears='fold', ew=3, tail='up', tl=9, mw=2, NOSE=PINK,
+           body=stripes, head=[mk('north', -1, 1, 15, 17, FUR[1])])
+    return pet
+
+def ragdoll():
+    pet = Pet('ragdoll', 'Ragdoll')
+    K = RP(0, 37)
+    CREAM, PT, MITT, PINK = RP(59, 58, 23, 22), RP(63, 62, 61), RP(38, 37, 22), RP(26, 25)
+    feline(pet, K, CREAM, 1, L=5, bw=8, bh=6, z0=-5, z1=7, lw=2, hw=10, hh=8, hd=6, ears='point', EAR=(PT, 1),
+           tail='bushy', tl=9, TAIL=(PT, 1), mw=4, mh=2, MUZ=(MITT, 1), NOSE=PINK,
+           head=[mk('north', -4, 4, 13, 16, PT[1]), mk('north', -1, 1, 16, 17, PT[1])], legs=[mk('north south east west', -9, 9, 0, 2, MITT[1])])
+    return pet
+
+def tortoiseshell():
+    pet = Pet('tortoiseshell', 'Tortoiseshell')
+    K = RP(0, 37)
+    BLK, ORG, PINK = RP(1, 30, 29), RP(5, 6, 7, 8), RP(26, 25)
+    patches = [mk('up east west south', -9, 9, -6, -1, ORG[1]), mk('up east', -1, 9, 2, 6, ORG[2]), mk('west south', -9, 9, 3, 9, BLK[1])]
+    feline(pet, K, BLK, 1, L=6, bw=6, bh=5, ears='point', EARIN=PINK, tail='up', tl=10, MUZ=(ORG, 2), NOSE=PINK,
+           body=[mk('up east west', -9, 9, -5, -1, ORG[1]), mk('up east', 0, 9, 2, 5, ORG[2])],
+           head=[mk('north', -4, 0, 9, 16, ORG[2]), mk('north', 0, 4, 9, 12, ORG[1])],
+           legs=[mk('north south east west', 1, 9, -99, 99, ORG[1])], tailm=[mk('north south east west up', -9, 9, 14, 21, ORG[1])])
+    return pet
+
+def pallas_cat():
+    pet = Pet('pallas_cat', "Pallas's Cat")
+    K = RP(0, 37)
+    FUR, MUZ, BAR = RP(41, 40, 39, 38), RP(38, 37, 22), RP(42, 41)
+    feline(pet, K, FUR, 2, L=3, bw=8, bh=6, z0=-5, z1=6, lw=2, hw=10, hh=7, hd=6, ears='round', ew=2, tail='thick', tl=9,
+           mw=4, mh=2, MUZ=(MUZ, 1), NOSE=RP(43, 44), swing=24,
+           head=[mk('north', -5, -3, 8, 9, BAR[0]), mk('north', 3, 5, 8, 9, BAR[0]), mk('north', -1, 1, 12, 14, BAR[0])],
+           tailm=[*ring('east west up down', 9, 10, BAR[0]), *ring('east west up down', 11, 12, BAR[0]), *ring('east west up down', 13, 15, BAR[0])])
+    return pet
+
+def lion_cub():
+    pet = Pet('lion_cub', 'Lion Cub')
+    K = RP(0, 37)
+    FUR, MUZ, TUFT, NOSE = RP(61, 60, 59, 58), RP(58, 23, 22), RP(32, 33, 34), RP(44, 45)
+    _, v = feline(pet, K, FUR, 1, L=5, bw=8, bh=6, z0=-5, z1=6, lw=3, hw=10, hh=8, hd=6, ears='round', ew=2, EAR=(TUFT, 2),
+           tail='long', tl=12, mw=4, mh=2, MUZ=(MUZ, 1), NOSE=NOSE, swing=26,
+           body=[mk('down', -9, 9, -9, 9, MUZ[0])], tailm=[mk('east west up down south', -99, 99, 15, 18, TUFT[1]), mk('south', -9, 9, -99, 99, TUFT[1])])
+    head = next(p for p in pet.parts if p.name == 'head')
+    pet.box(head, (-6, v['hy0'] - 1, v['z0'] - 1), (6, v['hy1'] + 1, v['z0'] + 2), fill(TUFT, 2), 'mane')
+    return pet
+
+def snow_leopard():
+    pet = Pet('snow_leopard', 'Snow Leopard Cub')
+    K = RP(0, 37)
+    FUR, SP, PINK = RP(39, 38, 37, 48), RP(41, 40, 39), RP(26, 25)
+    side = spots('east west', [(-4, 9), (-1, 7), (2, 9), (4, 7)], SP[1])
+    top = spots('up', [(-2, -3), (1, 0), (-3, 3)], SP[1])
+    feline(pet, K, FUR, 2, L=5, bw=8, bh=6, z0=-5, z1=6, lw=3, hw=10, hh=8, hd=6, ears='round', ew=2,
+           tail='thick', tl=13, mw=4, mh=2, NOSE=PINK, swing=26,
+           body=[*side, *top], head=[mk('north', -1, 1, 16, 17, SP[1])],
+           tailm=[*ring('east west up down', 9, 10, SP[1]), *ring('east west up down', 12, 13, SP[1]), *ring('east west up down', 15, 19, SP[0])])
+    return pet
+
+def cheetah_cub():
+    pet = Pet('cheetah_cub', 'Cheetah Cub')
+    K = RP(0, 37)
+    FUR, SP, BELLY = RP(34, 35, 36, 23), RP(0, 1, 30), RP(58, 23, 22)
+    side = spots('east west', [(-4, 10), (-1, 12), (2, 10), (5, 12), (0, 9)], SP[1], w=1)
+    top = spots('up', [(-2, -3), (1, -1), (-1, 2), (1, 5)], SP[1], w=1)
+    feline(pet, K, FUR, 1, L=8, bw=6, bh=5, z0=-5, z1=6, lw=2, hw=8, hh=7, hd=6, ears='round', ew=2,
+           tail='long', tl=12, mw=2, mh=2, MUZ=(BELLY, 1), swing=36,
+           body=[*side, *top, mk('down', -9, 9, -9, 9, BELLY[1])],
+           head=[mk('north', -3, -2, 12, 14, SP[1]), mk('north', 2, 3, 12, 14, SP[1])],
+           tailm=[*ring('east west up down', 9, 10, SP[1]), *ring('east west up down', 12, 13, SP[1]), mk('south east west up down', -99, 99, 16, 18, BELLY[2]), mk('south', -9, 9, -99, 99, BELLY[2])])
+    return pet
+
+def lynx():
+    pet = Pet('lynx', 'Lynx')
+    K = RP(0, 37)
+    FUR, CHEST, SP, PINK = RP(63, 62, 61, 60), RP(59, 58, 23), RP(32, 63), RP(26, 25)
+    feline(pet, K, FUR, 2, L=7, bw=6, bh=5, z0=-5, z1=6, lw=2, hw=8, hh=7, hd=6, ears='tuft', EARIN=PINK,
+           tail='bob', TAIL=(FUR, 2), mw=4, mh=2, MUZ=(CHEST, 1), NOSE=PINK,
+           body=[*spots('east west', [(-3, 10), (1, 9), (3, 11)], SP[0], w=1), mk('north', -2, 2, 8, 11, CHEST[1])],
+           tailm=[mk('south up', -9, 9, -99, 99, K[0])])
+    return pet
+
+def serval():
+    pet = Pet('serval', 'Serval')
+    K = RP(0, 37)
+    FUR, SP, BELLY, PINK = RP(5, 6, 7, 8), RP(0, 1, 30), RP(58, 23, 22), RP(26, 25)
+    feline(pet, K, FUR, 2, L=9, bw=4, bh=5, z0=-5, z1=6, lw=1, hw=6, hh=6, hd=5, eye_w=1, ears='big', ew=2, EARIN=PINK,
+           tail='long', tl=9, MUZ=(BELLY, 1), NOSE=PINK, swing=34,
+           body=[*spots('east west', [(-4, 11), (-1, 13), (2, 11), (4, 13)], SP[1], w=1), *[mk('up', x, x + 1, -5, 6, SP[1]) for x in (-1, 0)]],
+           head=[mk('north', -1, 1, 17, 18, SP[1])],
+           tailm=[*ring('east west up down', 8, 9, SP[1]), *ring('east west up down', 11, 12, SP[1]), *ring('east west up down', 13, 15, SP[1])])
+    return pet
+
+def sand_cat():
+    pet = Pet('sand_cat', 'Sand Cat')
+    K = RP(0, 37)
+    FUR, CHEST, BAR, PINK = RP(60, 59, 58, 23), RP(58, 23, 22), RP(61, 60), RP(26, 25)
+    feline(pet, K, FUR, 1, L=3, bw=4, bh=4, z0=-4, z1=4, lw=1, hw=6, hh=6, hd=5, eye_w=1, ears='big', ew=2, EARIN=PINK,
+           tail='long', tl=8, mw=2, mh=2, MUZ=(CHEST, 1), NOSE=PINK, swing=36,
+           body=[mk('east west', -9, 9, 4, 5, BAR[0])],
+           tailm=[*ring('east west up down', 7, 8, BAR[0]), mk('south east west up down', -99, 99, 9, 11, K[0]), mk('south', -9, 9, -99, 99, K[0])])
+    return pet
+
+def lucky_cat():
+    """A beckoning-cat figurine: sitting upright, one paw raised that waves, a red collar painted on and a gold bell."""
+    pet = Pet('lucky_cat', 'Lucky Cat')
+    K = RP(0, 37)
+    WH, RED, GOLD, ORG, BLK, PINK = RP(39, 38, 37, 22), RP(3, 4, 5), RP(7, 8, 9), RP(5, 6, 7), RP(1, 30), RP(26, 25)
+    body = pet.part('body', (0, 0, 0), walk=[('hop', 1.5, 0, 2)], idle=[('rz', 2, 0, 1)])
+    pet.box(body, (-3, 0, -3), (3, 7, 3), fill(WH, 2, mk('north south east west', -9, 9, 5, 6, RED[1]), mk('east up', 0, 9, -1, 3, ORG[1]), mk('south', -9, 9, 1, 4, BLK[1])), 'body')
+    pet.box(body, (-1, 3, -4), (1, 5, -2), fill(GOLD, 1), 'bell')
+    for s, x0 in (('r', 0), ('l', -3)):
+        pet.box(body, (x0 + (1 if s == 'r' else 0), 0, -5), (x0 + (3 if s == 'r' else 2), 2, -3), fill(WH, 2), f'foot_{s}', off=['south'])
+    head = pet.part('head', (0, 7, 0), body, walk=[('rx', 4, 0, 2)], idle=[('rz', 5, 0, 1)])
+    pet.box(head, (-4, 6, -4), (4, 13, 2), fill(WH, 2, *eyes(9, (-3, 1), K[0], K[1], w=2), mk('north', 1, 4, 11, 13, ORG[1]), mk('north', -4, -2, 11, 13, BLK[1]),
+            mk('up', 0, 4, -4, 2, ORG[1]), mk('up', -4, -1, -1, 2, BLK[1])), 'head')
+    pet.box(head, (-1, 7, -5), (1, 9, -3), fill(WH, 3, mk('north', -1, 1, 8, 9, PINK[1])), 'muzzle')
+    for s, x0 in (('r', 1), ('l', -4)):
+        pet.box(head, (x0, 13, -2), (x0 + 3, 15, -1), fill(WH, 2, mk('north', x0 + 1, x0 + 2, 13, 14, PINK[1])), f'ear_{s}', off=['down'])
+    paw = pet.part('paw', (4, 6, -1), body, walk=[('rx', -10, 0, 2)], idle=[('rx', -28, 0, 2)])
+    pet.box(paw, (3, 4, -2), (5, 12, 0), fill(WH, 2, mk('north south east up', -9, 99, 11, 12, PINK[1])), 'paw', off=['west'])
+    tail = pet.part('tail', (0, 1, 3), body, walk=[('ry', 10, 0, 2)], idle=[('ry', 16, 0, 1)])
+    pet.box(tail, (-1, 1, 2), (1, 3, 6), fill(WH, 2, mk('south up', -9, 9, -99, 99, BLK[1])), 'tail')
+    return pet
+
+
+FELINES = [persian, maine_coon, sphynx, russian_blue, bengal, scottish_fold, ragdoll, tortoiseshell,
+           pallas_cat, lucky_cat, lion_cub, snow_leopard, cheetah_cub, lynx, serval, sand_cat]
+
+
 PETS = [pug, dachshund, ginger_cat, tuxedo_cat, guinea_pig, hedgehog, frog, axolotl, turtle, otter,
-        goat_kid, pony, chick, parrot, bear_cub, sloth, monkey, fruit_bat, baby_dragon, unicorn]
+        goat_kid, pony, chick, parrot, bear_cub, sloth, monkey, fruit_bat, baby_dragon, unicorn] + FELINES
 
 # recolour ramps for the previewer's Colours tab (AAP-64, five shades, dark to light; the middle one is the base)
 RAMPS = [[P[i] for i in r] for r in (

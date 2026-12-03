@@ -1,6 +1,6 @@
 # Blocky Pets (`/blocky-pets/`)
 
-Twenty animated pets made the way the Blockwear hats are made (`src/blockwear/README.md`, the blocky-hats skill), for a
+Animated pets made the way the Blockwear hats are made (`src/blockwear/README.md`, the blocky-hats skill), for a
 blocky avatar with an 8 x 8 head: cubes and planes on the pixel grid, one texel per pixel, one Lospec palette (AAP-64),
 flat colour with a one-texel lighter top edge, a solid one-texel outline on cut planes, and Blockwear's black outline
 round every model in the previewer and the pictures. Made as the counterpart to Pet Pals (https://polysw.itch.io/pet-pals,
@@ -61,3 +61,17 @@ node verify.mjs OUT/files        # must print "all files check out"
 node make.mjs OUT frames         # FRAMES=grid,hero,colours,cover picks which
 python3 assemble.py OUT          # OUT/upload/: zips, previewer zip, GIFs, cover
 ```
+
+## The packs
+
+Every pet lives in `pets.py` and on `/blocky-pets/`; a pack file in `itch/` picks its own (`pets`) and names its uploads
+(`prefix`). `PACK=pack-<slug>.json` before `make.mjs` and `assemble.py` builds that pack; without it, `pack.json`.
+
+| Pack | File | Pets | Draft |
+| --- | --- | --- | --- |
+| Blocky Pets | `pack.json` | 20 (pug to unicorn) | https://polysw.itch.io/blocky-pets (`page.md`) |
+| Blocky Cats | `pack-cats.json` | 16 felines (`FELINES`, made with `feline()`) | https://polysw.itch.io/blocky-cats (`page-cats.md`) |
+
+`feline()` builds a cat from a few numbers (leg height, body and head sizes, ear style `point` / `tuft` / `big` (tilted out)
+/ `round` / `fold` / `side`, tail style `up` / `bushy` / `bob` / `long` / `thick`, muzzle size) plus marks; `spots()` and
+`ring()` paint regular spots and tail rings. Keep a head a different width from its body.

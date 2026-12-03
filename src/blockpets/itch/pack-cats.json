@@ -1,0 +1,13 @@
+{
+  "title": "Blocky Cats",
+  "folder": "Blocky Cats",
+  "prefix": "blocky-cats",
+  "pets": ["persian", "maine_coon", "sphynx", "russian_blue", "bengal", "scottish_fold", "ragdoll", "tortoiseshell",
+           "pallas_cat", "lucky_cat", "lion_cub", "snow_leopard", "cheetah_cub", "lynx", "serval", "sand_cat"],
+  "free": ["persian", "tortoiseshell", "lion_cub", "sand_cat"],
+  "hero": [["maine_coon", "walk"], ["lucky_cat", "idle"], ["snow_leopard", "walk"]],
+  "colours": ["scottish_fold", 0, [null, 9, 3, 6, 15, 11, 13, 17]],
+  "cover": ["lucky_cat", "maine_coon", "snow_leopard", "tortoiseshell", "serval", "persian", "lion_cub", "sphynx", "ragdoll",
+            "cheetah_cub", "pallas_cat", "russian_blue", "lynx", "bengal", "sand_cat", "scottish_fold"],
+  "grid_cols": 4
+}

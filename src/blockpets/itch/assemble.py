@@ -16,15 +16,16 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(os.pa
 SITE = os.path.join(ROOT, 'blocky-pets')
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'itch-out'
 UP = os.path.join(OUT, 'upload'); os.makedirs(UP, exist_ok=True)
-CFG = json.load(open(os.path.join(HERE, 'pack.json')))
+CFG = json.load(open(os.path.join(HERE, os.environ.get('PACK', 'pack.json'))))   # PACK=pack-cats.json for the cats pack
+TITLE, FOLDER = CFG.get('title', 'Blocky Pets'), CFG.get('folder', CFG.get('title', 'Blocky Pets'))
 PRE = CFG['prefix']
 PETS = json.load(open(os.path.join(SITE, 'pets.json')))['pets']
-NAME = {p['id']: p['name'] for p in PETS}; IDS = [p['id'] for p in PETS]
+NAME = {p['id']: p['name'] for p in PETS}; IDS = CFG.get('pets') or [p['id'] for p in PETS]
 VIBRANT = [(155, 227, 56), (79, 195, 247), (255, 111, 181), (255, 159, 64), (155, 108, 255), (255, 210, 63), (46, 196, 182), (255, 107, 107)]
 LOGO = os.path.join(ROOT, 'src', 'blockwear', 'itch', 'grug-digital-logo.png')
 
 # ------------------------------------------------------------------ the downloads
-README = f"""Blocky Pets, by Grug Digital (grugdigital.com)
+README = f"""{TITLE}, by Grug Digital (grugdigital.com)
 
 {len(IDS)} animated pets built like Blockbench models: cubes and flat planes on the pixel grid, one texel per pixel
 (the standard blocky 16 pixels a block), sized for a blocky avatar with an 8x8 head.
@@ -54,7 +55,7 @@ LICENCE
 """
 
 def pack_zip(name, ids):
-    path = os.path.join(UP, name); F = os.path.join(OUT, 'files'); top = 'Blocky Pets/'
+    path = os.path.join(UP, name); F = os.path.join(OUT, 'files'); top = FOLDER + '/'
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         z.writestr(top + 'README.txt', README)
         for i in ids:
@@ -74,9 +75,11 @@ def previewer():
     html = html.replace('<html lang="en">', '<html lang="en" data-icons>', 1)
     html = re.sub(r'<link rel="preload" href="/static/fonts/[^>]*>\s*<link rel="stylesheet" href="/static/fonts/allo.css">\s*', '', html)
     html = re.sub(r'<link rel="icon"[^>]*>\s*', '', html)
-    html = re.sub(r'<title>.*?</title>', '<title>Blocky Pets</title>', html)
+    html = re.sub(r'<title>.*?</title>', f'<title>{TITLE}</title>', html)
     open(os.path.join(d, 'index.html'), 'w').write(html)
-    for f in ('export.js', 'pets.json'): shutil.copy(os.path.join(SITE, f), d)
+    shutil.copy(os.path.join(SITE, 'export.js'), d)
+    pj = json.load(open(os.path.join(SITE, 'pets.json'))); pj['pets'] = [p for p in pj['pets'] if p['id'] in IDS]   # only this pack's pets
+    json.dump(pj, open(os.path.join(d, 'pets.json'), 'w'), separators=(',', ':'))
     path = os.path.join(UP, f'{PRE}-previewer.zip')
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for f in sorted(os.listdir(d)): z.write(os.path.join(d, f), f)
@@ -141,6 +144,7 @@ save_gif(f'{PRE}-colours.gif', [Image.alpha_composite(Image.new('RGBA', (300, 30
 order = list(CFG.get('cover') or IDS); sets = [order[i:i + 6] for i in range(0, len(order), 6)]
 if len(sets[-1]) < 6: sets[-1] += [i for i in order if i not in sets[-1]][:6 - len(sets[-1])]
 STEPS, MS = 16, 50
+while len(sets) * STEPS % TURN: sets.append(order[(len(sets) * 6) % len(order):][:6] + order[:max(0, 6 - len(order[(len(sets) * 6) % len(order):]))])   # whole turns
 assert len(sets) * STEPS % TURN == 0, 'the loop must end on a whole turn'
 CELL, GAP = 200, 6; X0 = (630 - 3 * CELL - 2 * GAP) // 2; Y0 = 8
 logo = fit(Image.open(LOGO).convert('RGBA'), 220, 52)
