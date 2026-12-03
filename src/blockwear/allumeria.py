@@ -73,6 +73,21 @@ OVERRIDE = {
     ('wanderer_hood', 'brim_left'): {1: (-1, 7)},
     ('wanderer_hood', 'brim_right'): {1: (-1, 7)},
     ('space_helmet', 'shell'): {1: (-1, 7)},
+    ('great_helm', 'shell'): {1: (-1, 7)},
+    ('unicorn_horn', 'mane_top'): {2: (2, 5)},          # clear of the band
+    ('unicorn_horn', 'horn_0'): {0: (-1.5, 1.5)},       # keeps its width, clear of the ears              # covers the whole head, as on the classic head
+    ('jester_hat', 'point_left_0'): {2: (-1.5, 1.5)},        # each turned piece keeps its own depth (as the Santa hat)
+    ('jester_hat', 'point_left_1'): {2: (-1, 1)},
+    ('jester_hat', 'point_left_2'): {2: (-0.75, 1.25)},
+    ('jester_hat', 'point_left_bell'): {2: (-1.25, 0.75)},
+    ('jester_hat', 'point_right_0'): {2: (-1.5, 1.5)},
+    ('jester_hat', 'point_right_1'): {2: (-1, 1)},
+    ('jester_hat', 'point_right_2'): {2: (-0.75, 1.25)},
+    ('jester_hat', 'point_right_bell'): {2: (-1.25, 0.75)},
+    ('jester_hat', 'point_back_0'): {0: (-1.5, 1.5)},
+    ('jester_hat', 'point_back_1'): {0: (-1, 1)},
+    ('jester_hat', 'point_back_2'): {0: (-0.75, 1.25)},
+    ('jester_hat', 'point_back_bell'): {0: (-1.25, 0.75)},
 }
 AX = 'xyz'
 

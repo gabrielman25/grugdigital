@@ -11,7 +11,7 @@ Every hat comes three ways: classic (8 x 8 head), and fitted to the Allumeria 6 
 import json, math, os, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
-import gen5, gen7, gen8, gen9, gen10, allumeria
+import gen5, gen7, gen8, gen9, gen10, gen11, allumeria
 from PIL import Image
 from gen5 import REG, bake2, normal, shade_of, RAMPS
 from gen3 import rotate, png_b64
@@ -30,7 +30,10 @@ NAMES = {'crown': 'Crown', 'top_hat': 'Top Hat', 'wizard_hat': 'Wizard Hat', 'vi
          'backwards_cap': 'Backwards Cap', 'knit_beanie': 'Knit Beanie', 'trapper_ushanka': 'Trapper Ushanka',
          'iron_horns': 'Iron Horns', 'spiky_headphones': 'Spiky Headphones', 'shades_up': 'Shades Up',
          'captain_hat': 'Captain Hat', 'wanderer_hood': 'Wanderer Hood', 'space_helmet': 'Space Helmet',
-         'tactical_helmet': 'Tactical Helmet'}
+         'tactical_helmet': 'Tactical Helmet', 'great_helm': "Knight's Great Helm", 'jester_hat': 'Jester Hat',
+         'hennin': 'Hennin', 'archer_cap': "Archer's Cap", 'kettle_helm': 'Kettle Helm', 'elf_ears': 'Elf Ears',
+         'druid_antlers': 'Druid Antlers', 'unicorn_horn': 'Unicorn Horn', 'winged_helm': 'Winged Helm',
+         'arcane_circlet': 'Arcane Circlet'}
 
 def hat_entry(hat, r=1, cy=4, allum=False):
     """cy: the head's centre height in hat coordinates (4 classic, 3 Allumeria). allum: export facing +Z."""
@@ -107,7 +110,7 @@ def skin_key(path):
 
 def main():
     hats = []
-    for fn in gen10.HATS:
+    for fn in gen11.HATS:
         REG.clear()
         hat = fn(); hat.cull(); hat.check(); gen7.zcheck(hat)
         fitted = allumeria.fit(hat); fitted.cull(); fitted.check(); allumeria.zcheck(fitted)
