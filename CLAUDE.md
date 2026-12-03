@@ -90,6 +90,13 @@ never put the word "Minecraft" in its address or file names. `/blockwear/` redir
 never scrolls; the catalog is paged with arrows. Built by `python3 src/blockwear/build.py`; read
 `src/blockwear/README.md` first.
 
+## Blocky Pets (`/blocky-pets/`): unlinked, noindex
+
+Twenty animated pets (walk and idle) built with the Blockwear hats' rules and helpers, for a blocky 8x8 head: the
+counterpart to the voxel Pet Pals pack. The page is the itch.io pack's previewer (Blockwear's look and outline
+renderer, recolouring, Blockbench / OBJ / animated glTF and FBX downloads). Don't link it. Built by
+`python3 src/blockpets/build.py`; read `src/blockpets/README.md` first (it has the eye rule and the itch steps).
+
 ## Building Studio: retired (November 2026)
 
 `/build/` shows a short "retired" page, and `functions/_middleware.js` sends its other old addresses (examples, guide,

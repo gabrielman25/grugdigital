@@ -1,0 +1,9 @@
+{
+  "title": "Blocky Pets",
+  "prefix": "blocky-pets",
+  "free": ["pug", "ginger_cat", "frog", "chick"],
+  "hero": [["pug", "walk"], ["axolotl", "walk"], ["baby_dragon", "idle"]],
+  "colours": ["tuxedo_cat", 0, [null, 9, 3, 6, 15, 11, 13, 17]],
+  "cover": ["pug", "axolotl", "baby_dragon", "ginger_cat", "frog", "parrot", "unicorn", "hedgehog", "turtle", "bear_cub", "chick", "fruit_bat", "tuxedo_cat", "pony", "guinea_pig", "otter", "goat_kid", "monkey", "sloth", "dachshund"],
+  "grid_cols": 5
+}

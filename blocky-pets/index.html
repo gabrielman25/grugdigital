@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preload" href="/static/fonts/allo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/fonts/allo.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Blocky Pets: animated pets for a blocky 8x8 head · Grug Digital</title>
+<meta name="description" content="Twenty animated blocky pets built like Blockbench models, one texel per pixel, for a blocky 8x8-head avatar. Recolour them and download each as Blockbench, OBJ, glTF or FBX with walk and idle animations.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3f4f6">
+<link rel="icon" href="/favicon.png">
+<style>
+/* Blocky Pets: the pet pack's previewer (not linked from the rest of the site), in Blockwear's look. One screen, never
+   scrolls: the pet on the left (on top on phones), the catalog on the right, paged with arrows.
+   Built by src/blockpets/build.py from src/blockpets/page/ (pets.json from src/blockpets/pets.py). */
+:root{--bg:#f3f4f6;--card:#fff;--ink:#16181c;--mute:#6b7079;--line:#e3e5e9;--soft:#f6f7f9;--hover:#eef0f3}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.4 Allo,Arial,Helvetica,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,520px);gap:16px;
+  padding:16px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.stage,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;position:relative;overflow:hidden}
+.stage{background:radial-gradient(90% 70% at 50% 40%,#fff 0%,#f1f2f5 100%)}
+.top{position:absolute;left:18px;top:14px;right:14px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none;z-index:2}
+h1{margin:0;padding-top:5px;font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+h1 span{display:block;font-size:12.5px;font-weight:600;color:var(--mute);letter-spacing:0;margin-top:2px}
+.sws2{display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:auto}
+.seg{display:inline-grid;grid-auto-flow:column;gap:2px;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;height:30px;padding:0 12px;border-radius:999px;font-weight:600;font-size:13px;color:var(--mute);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#view.drag{cursor:grabbing}
+.acts{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px;z-index:2;pointer-events:none}
+.acts>*{pointer-events:auto}
+.btn{height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:14px}
+.btn:hover{background:var(--hover)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.dark:hover{background:#2a2d33}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sm{height:32px;padding:0 12px;font-size:13px}
+.info{position:absolute;left:14px;bottom:16px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;font-weight:700;font-size:14px;color:var(--mute);z-index:2}
+.info:hover{background:var(--hover)}
+.btn:focus-visible,.tab:focus-visible,.tile:focus-visible,.pg:focus-visible,.slot:focus-visible,.sw:focus-visible,.info:focus-visible,.fmts button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.panel{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:'tabs' 'main' 'pager';gap:12px;padding:14px}
+.tabs{grid-area:tabs}.grid,.colors{grid-area:main}.pager{grid-area:pager}
+.grid[hidden],.colors[hidden],.pager[hidden]{display:none}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;background:var(--soft);border-radius:12px;padding:4px}
+.tab{height:38px;border:0;border-radius:9px;background:transparent;font-weight:600;font-size:14px;color:var(--mute)}
+.tab[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.grid{display:grid;gap:10px;align-content:start;min-height:0;overflow:hidden}
+.tile{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:4px;padding:6px 6px 7px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:center;min-height:0}
+.tile:hover{background:var(--hover)}
+.tile.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.thumb{border-radius:8px;background:var(--soft);display:grid;place-items:center;min-height:0;overflow:hidden;position:relative}
+.thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.nm{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.colors{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:hidden}
+.colors .sws{flex:1 1 auto}
+.chead{display:flex;align-items:center;gap:12px}
+.chead img{width:56px;height:56px;border-radius:10px;background:var(--soft);flex:none}
+.chead div{flex:1}.chead b{display:block;font-size:15px}.chead small{font-size:12.5px;color:var(--mute)}
+.slots{display:flex;flex-wrap:wrap;gap:10px}
+.slot{display:grid;justify-items:center;gap:3px;border:0;background:none;padding:0;font-size:11.5px;font-weight:600;color:var(--mute)}
+.slot[aria-pressed=true]{color:var(--ink)}
+.chip{width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.12);display:block}
+.slot[aria-pressed=true] .chip{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:8px;align-content:start;min-height:0;overflow:hidden}
+.sw{aspect-ratio:1;max-height:52px;border-radius:10px;border:1px solid rgba(0,0,0,.1);padding:0}
+.sw.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pg{width:44px;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;display:grid;place-items:center}
+.pg:hover{background:var(--hover)}.pg:disabled{opacity:.35;cursor:default;background:#fff}
+.pg svg{width:16px;height:16px}
+.count{font-size:13px;font-weight:600;color:var(--mute)}
+.menu{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px;display:grid;gap:2px;width:260px;max-width:calc(100% - 20px);z-index:3}
+.menu[hidden]{display:none}
+.mh{padding:8px 10px 4px;font-size:14px;font-weight:600}
+.mh span{display:block;font-weight:400;font-size:12.5px;color:var(--mute)}
+.fmts{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:2px 4px 4px}
+.fmts button{height:34px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:13px;font-weight:600}
+.fmts button:hover{background:var(--hover)}
+.toast{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:7px 12px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:4;white-space:nowrap}
+.toast.show{opacity:1}
+dialog{border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px;max-width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink);font-size:14px}
+dialog::backdrop{background:rgba(20,22,26,.35)}
+dialog h2{margin:0 0 8px;font-size:18px}dialog h3{margin:14px 0 4px;font-size:15px}dialog p{margin:0 0 6px;color:#3a3e45}
+dialog .fine{font-size:12px;color:var(--mute);margin-top:12px}
+dialog form{margin-top:12px;text-align:right}
+@media (max-width:760px),(orientation:portrait) and (max-width:1100px){
+  .app{grid-template-columns:1fr;grid-template-rows:minmax(0,46fr) minmax(0,54fr);gap:10px;padding:10px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  .panel{padding:10px;gap:10px}
+  .acts{bottom:10px}.btn{height:36px;padding:0 14px}.info{bottom:11px;left:10px;width:32px;height:32px}
+  .top{left:14px;top:10px;right:10px}h1{font-size:16px}
+  .tab{height:34px;font-size:13.5px}.grid{gap:8px}
+  .menu{bottom:54px}
+  .seg button{height:26px;padding:0 9px;font-size:12px}
+}
+@media (max-width:520px){h1 span{display:none}}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+/* data-icons: the text-free previewer for the itch.io page (src/blockpets/itch/): no words, only pictures */
+[data-icons] h1,[data-icons] .info,[data-icons] .acts,[data-icons] .menu,[data-icons] .toast,[data-icons] .count,[data-icons] .nm,
+[data-icons] .chead div,[data-icons] .chead .btn{display:none}
+[data-icons] .tile{grid-template-rows:minmax(0,1fr)}
+[data-icons] .slot{font-size:0;gap:0}
+[data-icons] .seg button,[data-icons] .tab{display:grid;place-items:center}
+[data-icons] .seg button svg{height:18px;width:auto}[data-icons] .tab svg{height:20px;width:20px}
+</style>
+</head>
+<body>
+<main class="app">
+  <section class="stage" aria-label="Your pet">
+    <div class="top"><h1>Blocky Pets<span>Animated pets for a blocky 8x8 head</span></h1>
+      <div class="sws2">
+        <div class="seg" role="group" aria-label="Animation"><button data-anim="walk">Walk</button><button data-anim="idle">Idle</button></div>
+      </div>
+    </div>
+    <canvas id="view" tabindex="0" aria-label="Your pet in 3D. Drag to turn, pinch or scroll to zoom."></canvas>
+    <button class="info" id="info" aria-label="About Blocky Pets">?</button>
+    <div class="acts"><button class="btn dark" id="dl" aria-haspopup="true" aria-expanded="false">Download</button></div>
+    <div class="menu" id="menu" hidden>
+      <div class="mh"><b id="dlName">Pet</b><span>With your colours, walk and idle</span></div>
+      <div class="fmts"><button data-fmt="bbmodel">Blockbench</button><button data-fmt="obj">OBJ</button><button data-fmt="glb">glTF</button><button data-fmt="fbx">FBX</button></div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+  </section>
+  <section class="panel" aria-label="Catalog">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="pets">Pets</button>
+      <button class="tab" role="tab" data-tab="colours">Colours</button>
+    </div>
+    <div class="grid" id="grid" role="tabpanel"></div>
+    <div class="colors" id="colors" role="tabpanel" hidden></div>
+    <div class="pager">
+      <button class="pg" id="prev" aria-label="Previous page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg></button>
+      <span class="count" id="count"></span>
+      <button class="pg" id="next" aria-label="Next page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg></button>
+    </div>
+  </section>
+</main>
+<dialog id="about" aria-labelledby="aboutT">
+  <h2 id="aboutT">Blocky Pets</h2>
+  <p>Twenty animated pets built like Blockbench models: cubes and flat planes on the pixel grid, one texel per pixel, so nothing blurs or flickers. They're sized for a blocky avatar with an 8 × 8 head.</p>
+  <h3>Walk and idle</h3>
+  <p>Every pet walks and idles. Switch at the top; drag to turn the pet, scroll or pinch to zoom, double-tap to reset.</p>
+  <h3>Colours and downloads</h3>
+  <p>Recolour any pet in Colours, then download it as a Blockbench model (.bbmodel), OBJ, glTF (.glb) or FBX. The glTF, FBX and Blockbench files carry both animations; OBJ is the pet standing still.</p>
+  <p class="fine">Made by Grug Digital.</p>
+  <form method="dialog"><button class="btn sm">Close</button></form>
+</dialog>
+<noscript><p style="position:fixed;inset:auto 0 0;padding:12px;background:#fff;text-align:center">Blocky Pets needs JavaScript.</p></noscript>
+<script src="export.js"></script>
+<script>
+{
+'use strict';
+const $ = s => document.querySelector(s);
+const rgb = h => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+const KEY = 'grug.blockypets.v1';
+const S = { tab: 'pets', pet: 'pug', anim: 'walk', cols: {}, slot: 0, page: 0 };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ tab: S.tab, pet: S.pet, anim: S.anim, cols: S.cols, page: S.page })); } catch (e) {} };
+let toastT = 0;
+const ICONS = document.documentElement.hasAttribute('data-icons');
+const toast = (m, ms = 2200) => { if (ICONS) return; const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg = (vb, body) => `<svg viewBox="${vb}" fill="currentColor" aria-hidden="true">${body}</svg>`;
+const ICON = {
+  pets: svg('0 0 16 16', '<path d="M2 6h9v5H2zM9 3h5v5H9zM2 11h2v3H2zM8 11h2v3H8zM0 6h2v2H0zM10 1h1v2h-1zM13 1h1v2h-1z"/>'),
+  colours: svg('0 0 16 16', '<path d="M8 1.5a6.5 6.5 0 1 0 0 13c1 0 1.5-.6 1.5-1.3 0-.8-.6-1-.6-1.8 0-.8.6-1.4 1.4-1.4h1.6c1.8 0 2.6-1.2 2.6-2.8C14.5 4 11.6 1.5 8 1.5z"/><circle cx="4.8" cy="7" r="1.1" fill="#fff"/><circle cx="7.2" cy="4.4" r="1.1" fill="#fff"/><circle cx="10.6" cy="5" r="1.1" fill="#fff"/>'),
+  walk: svg('0 0 16 16', '<path d="M4 2.5v11l9-5.5z"/>'),
+  idle: svg('0 0 16 16', '<path d="M4 3h3v10H4zM9 3h3v10H9z"/>'),
+};
+if (ICONS) {
+  const set = (el, html) => { el.setAttribute('aria-label', el.textContent.trim()); el.innerHTML = html; };
+  document.querySelectorAll('.tab').forEach(b => set(b, ICON[b.dataset.tab]));
+  document.querySelectorAll('[data-anim]').forEach(b => set(b, ICON[b.dataset.anim]));
+}
+
+/* ---------- the renderer: Blockwear's, with its black outline (copied by build.py from /allumeria-skin-creator/) ---------- */
+const I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+const HI = 'precision highp float;';
+function renderer(canvas) {
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+  if (!gl) return null;
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  const prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); return p; };
+  const P = prog('attribute vec3 p;attribute vec2 t;attribute float l;uniform mat4 M,W;uniform float s,o;uniform vec2 z;varying vec2 q;varying float k;void main(){q=(t+vec2(0.,o))/z;k=l;gl_Position=M*W*vec4(p*s,1.);}',
+    HI + 'uniform sampler2D T;uniform float Dm;varying vec2 q;varying float k;vec3 pk(float v){vec3 e=fract(v*vec3(1.,255.,65025.));e-=e.yzz*vec3(1./255.,1./255.,0.);return e;}' +
+    'void main(){vec4 c=texture2D(T,q);if(c.a<.5)discard;gl_FragColor=Dm>.5?vec4(pk(gl_FragCoord.z),1.):vec4(c.rgb*k,1.);}');
+  /* the outline: the model is drawn off screen twice (colour, then depth packed into colour), and a last pass draws it
+     onto the canvas with a black line wherever a pixel is near a nearer surface: round the silhouette, and where one
+     part stands in front of another (a brim over a face, a crown's points over its velvet) */
+  const PC = prog('attribute vec2 p;varying vec2 q;void main(){q=p*.5+.5;gl_Position=vec4(p,0.,1.);}',
+    HI + 'uniform sampler2D C,Z;uniform vec2 px,nf;uniform float w;uniform vec3 lc;varying vec2 q;' +
+    'float li(vec2 o){vec4 c=texture2D(C,o);if(c.a<.5)return 1e5;float z=dot(texture2D(Z,o).rgb,vec3(1.,1./255.,1./65025.));return 2.*nf.x*nf.y/(nf.y+nf.x-(z*2.-1.)*(nf.y-nf.x));}' +
+    'void main(){vec4 c=texture2D(C,q);float zs=li(q);float e=0.;' +
+    // how fast this surface's own depth changes per pixel (the smoother side), so a face seen edge-on isn't mistaken for an edge
+    'float gx=min(abs(li(q+vec2(px.x,0.))-zs),abs(zs-li(q-vec2(px.x,0.))));float gy=min(abs(li(q+vec2(0.,px.y))-zs),abs(zs-li(q-vec2(0.,px.y))));float g=zs>1e4?0.:max(gx,gy);' +
+    'for(int i=0;i<16;i++){float a=float(i)*.785398+(i<8?0.:.3927);float r=i<8?w:w*.6;float zn=li(q+vec2(cos(a),sin(a))*r*px);if(zn<zs-(.06+.004*zn+g*r*1.5))e=1.;}' +
+    'gl_FragColor=e>0.?vec4(lc,1.):c;}');
+  const tgt = {};
+  function target(k, w, h) {
+    let t = tgt[k];
+    if (t && t.w === w && t.h === h) return t;
+    if (!t) t = tgt[k] = { fb: gl.createFramebuffer(), tex: gl.createTexture(), rb: gl.createRenderbuffer() };
+    t.w = w; t.h = h;
+    gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, t.rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_STENCIL, w, h);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.tex, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, t.rb);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return t;
+  }
+  const PS = prog('attribute vec2 p;uniform mat4 M;uniform float y,r;varying vec2 q;void main(){q=p;gl_Position=M*vec4(p.x*r,y,p.y*r,1.);}',
+    'precision mediump float;varying vec2 q;void main(){float d=length(q);gl_FragColor=vec4(0.,0.,0.,.16*smoothstep(1.,.0,d));}');
+  const quadBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+  const U = {}; const u = n => U[n] || (U[n] = gl.getUniformLocation(P, n));
+  const A = { p: gl.getAttribLocation(P, 'p'), t: gl.getAttribLocation(P, 't'), l: gl.getAttribLocation(P, 'l') };
+  return {
+    gl, canvas,
+    tex: () => gl.createTexture(),
+    mesh(q, E = .002) {               // E: how far UVs are pulled into their face (texels), so nothing samples a neighbour
+      const n = q.length, pos = new Float32Array(n * 18), uv = new Float32Array(n * 12), sh = new Float32Array(n * 6), ord = [0, 3, 2, 0, 2, 1];
+      q.forEach((a, k) => {
+        const cu = (a[12] + a[14] + a[16] + a[18]) / 4, cv = (a[13] + a[15] + a[17] + a[19]) / 4;
+        ord.forEach((c, j) => { const o = k * 6 + j;
+          pos[o * 3] = a[c * 3]; pos[o * 3 + 1] = a[c * 3 + 1]; pos[o * 3 + 2] = a[c * 3 + 2];
+          uv[o * 2] = a[12 + c * 2] + Math.sign(cu - a[12 + c * 2]) * E; uv[o * 2 + 1] = a[13 + c * 2] + Math.sign(cv - a[13 + c * 2]) * E; sh[o] = a[20]; });
+      });
+      const b = d => { const x = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, x); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); return x; };
+      return { pos: b(pos), uv: b(uv), sh: b(sh), count: n * 6 };
+    },
+    upload(tex, src, w, h, linear) {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      if (src instanceof Uint8Array) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, linear ? gl.LINEAR : gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    },
+    begin(M, shadowY, shadowR) {
+      gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      if (shadowR) {
+        gl.useProgram(PS); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf); const a = gl.getAttribLocation(PS, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+        gl.uniformMatrix4fv(gl.getUniformLocation(PS, 'M'), false, M); gl.uniform1f(gl.getUniformLocation(PS, 'y'), shadowY); gl.uniform1f(gl.getUniformLocation(PS, 'r'), shadowR);
+        gl.disable(gl.CULL_FACE); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.enable(gl.CULL_FACE); gl.disableVertexAttribArray(a); gl.depthMask(true); gl.disable(gl.BLEND);
+      }
+    },
+    draw(m, tex, M, W, o = {}) {
+      gl.useProgram(P);
+      const at = (l, b, k) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, 0, 0); };
+      at(A.p, m.pos, 3); at(A.t, m.uv, 2); at(A.l, m.sh, 1);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(u('T'), 0);
+      gl.uniform1f(u('o'), (o.frame || 0) * (o.th || 0));
+      gl.uniform2f(u('z'), o.tw, o.texH);
+      gl.uniformMatrix4fv(u('M'), false, M); gl.uniformMatrix4fv(u('W'), false, W || I4);
+      gl.uniform1f(u('s'), o.scale || 1);
+      gl.drawArrays(gl.TRIANGLES, 0, m.count);
+    },
+    scene(M, items, { shadowY = 0, shadowR = 0, near = .05, far = 80, line = 2 } = {}) {   // items: [mesh, texture, W, options]
+      const w = canvas.width, h = canvas.height;
+      for (const [k, mode] of [['c', 0], ['z', 1]]) {
+        const t = target(k, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.viewport(0, 0, w, h);
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.useProgram(P); gl.uniform1f(u('Dm'), mode);
+        for (const [m, tex, Wm, o] of items) this.draw(m, tex, M, Wm, o);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      this.begin(M, shadowY, shadowR);
+      gl.useProgram(PC); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tgt.c.tex); gl.uniform1i(gl.getUniformLocation(PC, 'C'), 0);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tgt.z.tex); gl.uniform1i(gl.getUniformLocation(PC, 'Z'), 1);
+      gl.uniform2f(gl.getUniformLocation(PC, 'px'), 1 / w, 1 / h); gl.uniform2f(gl.getUniformLocation(PC, 'nf'), near, far);
+      gl.uniform1f(gl.getUniformLocation(PC, 'w'), line); gl.uniform3f(gl.getUniformLocation(PC, 'lc'), .05, .05, .06);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf); const a = gl.getAttribLocation(PC, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disableVertexAttribArray(a);
+      gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.activeTexture(gl.TEXTURE0);
+    },
+  };
+}
+function persp(fy, asp, n, f) { const t = 1 / Math.tan(fy / 2), nf = 1 / (n - f); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) * nf, -1, 0, 0, 2 * f * n * nf, 0]; }
+function lookAt(e, c) {
+  let z = e.map((v, i) => v - c[i]); let l = Math.hypot(...z); z = z.map(v => v / l);
+  let x = [z[2], 0, -z[0]]; l = Math.hypot(...x) || 1; x = x.map(v => v / l);
+  const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+  return { m: [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -(x[0] * e[0] + x[1] * e[1] + x[2] * e[2]), -(y[0] * e[0] + y[1] * e[1] + y[2] * e[2]), -(z[0] * e[0] + z[1] * e[1] + z[2] * e[2]), 1], x, y };
+}
+const mmul = (a, b) => { const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; };
+const tr = ([x, y, z]) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
+const rx = a => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]; };
+const rz = a => { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; };
+
+const ry = a => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]; };
+
+/* ---------- pets: index textures (slot, shade) recoloured live ---------- */
+const decode = uri => new Promise((res, rej) => { const im = new Image(); im.onload = () => {
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+  res({ w: im.width, h: im.height, d: x.getImageData(0, 0, im.width, im.height).data }); }; im.onerror = rej; im.src = uri; });
+let D = null, petById = {};
+function slotColour(p, slot, i) {
+  const s = p.slotById[slot], pick = (S.cols[p.id] || {})[slot];
+  if (pick == null) return rgb(s.cols[Math.min(i, s.cols.length - 1)]);
+  return rgb(D.ramps[pick][Math.max(0, Math.min(4, 2 + i - s.base))]);
+}
+function petPixels(p) {
+  const d = p.dec.d, out = new Uint8Array(d.length);
+  for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) continue;
+    const c = slotColour(p, Math.round((d[i] - 8) / 16), Math.round((d[i + 1] - 8) / 16)); out[i] = c[0]; out[i + 1] = c[1]; out[i + 2] = c[2]; out[i + 3] = 255; }
+  return out;
+}
+const swatch = (p, s) => { const k = (S.cols[p.id] || {})[s.id]; return '#' + (k == null ? s.cols[s.base] : D.ramps[k][2]); };
+
+/* ---------- animation: each channel is [part, kind, amplitude, phase, cycles]; value = amp sin(2 pi (cycles t / T + phase)) ---------- */
+function channel(c, t, T) {
+  const x = c[4] * t / T + c[3];
+  return c[1] === 'hop' ? c[2] * Math.abs(Math.sin(Math.PI * x)) : c[2] * Math.sin(2 * Math.PI * x);
+}
+function pose(p, t, weights) {                      // per part: rotation (degrees, x y z) and rise
+  const out = p.parts.map(() => ({ r: [0, 0, 0], ty: 0 }));
+  for (const [clip, w] of Object.entries(weights)) { if (!w) continue; const A = p.anims[clip];
+    for (const c of A.ch) { const v = channel(c, t, A.T) * w, o = out[c[0]];
+      if (c[1] === 'ty' || c[1] === 'hop') o.ty += v; else o.r['xyz'.indexOf(c[1][1])] += v; } }
+  return out;
+}
+const D2R = Math.PI / 180;
+function worlds(p, ps) {                            // each part's matrix: parent * T(pivot + rise) Rz Ry Rx T(-pivot)
+  const W = [];
+  p.parts.forEach((q, i) => { const o = ps[i], v = q.piv;
+    let L = mmul(tr([v[0], v[1] + o.ty, v[2]]), mmul(rz(o.r[2] * D2R), mmul(ry(o.r[1] * D2R), mmul(rx(o.r[0] * D2R), tr(v.map(a => -a))))));
+    W.push(q.par >= 0 ? mmul(W[q.par], L) : L); });
+  return W;
+}
+
+/* ---------- the stage ---------- */
+const view = $('#view'), R = renderer(view);
+if (!R) toast("This browser can't show 3D");
+let cur = null, curTex = null;
+const FOV = 30 * Math.PI / 180, Y0 = Math.PI - 0.62;
+const cam = { yaw: Y0, pitch: .3, dist: 4, tx: 0, ty: .5, tz: 0 }, goal = { ...cam };
+let vel = { yaw: 0, pitch: 0 }, pop = 1, popT = 0;
+function fit(lo, hi) {
+  const c = lo.map((v, i) => (v + hi[i]) / 2), r = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2;
+  const H = Math.max(1, view.clientHeight), small = H < 520, top = small ? 64 : 80, bot = small ? 52 : 64, band = Math.max(.45, (H - top - bot) / H);
+  const asp = view.clientWidth / H, half = Math.min(Math.atan(Math.tan(FOV / 2) * band), Math.atan(Math.tan(FOV / 2) * asp));
+  goal.dist = r * 1.12 / Math.sin(half);
+  goal.tx = c[0]; goal.tz = c[2]; goal.ty = c[1] + (top - bot) / 2 * (2 * goal.dist * Math.tan(FOV / 2) / H);
+}
+const box = p => { const m = .12; return [p.lo.map((v, i) => v - (i === 1 ? 0 : m)), p.hi.map((v, i) => v + m)]; };
+function frame() { if (cur) fit(...box(cur)); }
+const ptrs = new Map(); let mode = null, last = null, lastTap = 0, moved = 0, basis = { x: [1, 0, 0], y: [0, 1, 0] };
+function pan(dx, dy) { const k = cam.dist * 2 * Math.tan(FOV / 2) / view.clientHeight;
+  ['tx', 'ty', 'tz'].forEach((p, i) => { const d = (-dx * basis.x[i] + dy * basis.y[i]) * k; goal[p] += d; cam[p] += d; }); }
+const zoom = f => { goal.dist = Math.min(12, Math.max(.6, goal.dist * f)); };
+const pinch = () => { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+view.addEventListener('pointerdown', e => { view.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); vel.yaw = vel.pitch = 0; moved = 0;
+  if (ptrs.size === 2) { mode = 'pinch'; last = pinch(); } else if (ptrs.size === 1) { mode = (e.button === 2 || e.button === 1 || e.shiftKey) ? 'pan' : 'orbit'; last = { x: e.clientX, y: e.clientY }; }
+  view.classList.add('drag'); });
+view.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (mode === 'pinch' && ptrs.size === 2) { const p = pinch(); if (last.d > 0) zoom(last.d / p.d); pan(p.x - last.x, p.y - last.y); last = p; moved += 10; }
+  else if (ptrs.size === 1) { const dx = e.clientX - last.x, dy = e.clientY - last.y; last = { x: e.clientX, y: e.clientY }; moved += Math.abs(dx) + Math.abs(dy);
+    if (mode === 'pan') pan(dx, dy); else if (mode === 'orbit') { const k = .0085; goal.yaw -= dx * k; goal.pitch = Math.max(-1.3, Math.min(1.3, goal.pitch + dy * k)); vel.yaw = -dx * k; vel.pitch = dy * k; } } });
+const up = e => { ptrs.delete(e.pointerId);
+  if (ptrs.size === 1) { mode = 'orbit'; const p = [...ptrs.values()][0]; last = { x: p.x, y: p.y }; vel.yaw = vel.pitch = 0; }
+  if (!ptrs.size) { view.classList.remove('drag'); mode = null;
+    if (e.type === 'pointerup' && moved < 6) { const t = performance.now(); if (t - lastTap < 320) { frame(); goal.yaw = Y0 + Math.round((cam.yaw - Y0) / (2 * Math.PI)) * 2 * Math.PI; goal.pitch = .3; vel.yaw = vel.pitch = 0; lastTap = 0; } else lastTap = t; } } };
+view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+view.addEventListener('contextmenu', e => e.preventDefault());
+view.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY * (e.ctrlKey ? .01 : .0015))); }, { passive: false });
+
+let tPrev = performance.now(), animT = 0, wWalk = S.anim === 'walk' ? 1 : 0, manual = false, lineW = 0;
+function loop(t) {
+  requestAnimationFrame(loop);
+  if (manual) return;
+  try { step(t); } catch (e) { window.BlockyPetsErrors = (window.BlockyPetsErrors || 0) + 1; }
+}
+function step(t, fixed) {
+  if (!R || !cur || document.hidden) return;
+  const dt = Math.min(.05, (t - tPrev) / 1000); tPrev = t;
+  const dpr = Math.min(devicePixelRatio || 1, 2), W = Math.round(view.clientWidth * dpr), H = Math.round(view.clientHeight * dpr);
+  if (!W || !H) return;
+  if (view.width !== W || view.height !== H) { view.width = W; view.height = H; }
+  if (!mode && (vel.yaw || vel.pitch)) { goal.yaw += vel.yaw; goal.pitch = Math.max(-1.3, Math.min(1.3, goal.pitch + vel.pitch));
+    const d = Math.pow(.0025, dt); vel.yaw *= d; vel.pitch *= d; if (Math.abs(vel.yaw) + Math.abs(vel.pitch) < 1e-5) vel.yaw = vel.pitch = 0; }
+  const k = 1 - Math.pow(reduce ? 0 : .00004, dt);
+  for (const p in goal) cam[p] += (goal[p] - cam[p]) * k;
+  if (pop < 1) pop = Math.min(1, (t - popT) / 260);
+  const ps = pop >= 1 ? 1 : .9 + .1 * (1 - Math.pow(1 - pop, 3)) + Math.sin(pop * Math.PI) * .025;
+  const cp = Math.cos(cam.pitch), eye = [cam.tx + cam.dist * cp * Math.sin(cam.yaw), cam.ty + cam.dist * Math.sin(cam.pitch), cam.tz + cam.dist * cp * Math.cos(cam.yaw)];
+  const Lk = lookAt(eye, [cam.tx, cam.ty, cam.tz]); basis = Lk;
+  const M = mmul(persp(FOV, W / H, .05, 80), Lk.m);
+  if (fixed == null) { wWalk += ((S.anim === 'walk' ? 1 : 0) - wWalk) * Math.min(1, dt * 6); animT += reduce ? 0 : dt; }
+  const time = fixed == null ? animT : fixed / 1000;
+  const Ws = worlds(cur, pose(cur, time, { walk: wWalk, idle: 1 - wWalk }));
+  const items = cur.meshes.map((m, i) => [m, curTex, mmul(ps === 1 ? I4 : [ps, 0, 0, 0, 0, ps, 0, 0, 0, 0, ps, 0, 0, 0, 0, 1], Ws[i]), { tw: cur.tw, texH: cur.th }]).filter(it => it[0].count);
+  const r = Math.max(cur.hi[0] - cur.lo[0], cur.hi[2] - cur.lo[2]) * .62;
+  R.scene(M, items, { shadowY: .002, shadowR: r, line: lineW || Math.max(2.5, Math.min(6, H / 170)) });
+}
+
+/* ---------- thumbnails ---------- */
+const thumbCanvas = document.createElement('canvas'); thumbCanvas.width = thumbCanvas.height = 180;
+const TR = renderer(thumbCanvas), thumbs = {};
+function petThumb(p) {
+  if (!TR) return '';
+  const k = p.id + JSON.stringify(S.cols[p.id] || {}); if (thumbs[k]) return thumbs[k];
+  if (!p.tm) { p.tm = p.parts.map(q => TR.mesh(q.q)); p.tt = TR.tex(); }
+  TR.upload(p.tt, petPixels(p), p.dec.w, p.dec.h);
+  const lo = p.lo, hi = p.hi, c = lo.map((v, i) => (v + hi[i]) / 2), r = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2, d = r * .9 / Math.sin(.26);
+  const yaw = Y0, eye = [c[0] + d * Math.cos(.38) * Math.sin(yaw), c[1] + d * Math.sin(.38), c[2] + d * Math.cos(.38) * Math.cos(yaw)];
+  const M = mmul(persp(.52, 1, .05, 80), lookAt(eye, c).m);
+  TR.scene(M, p.tm.map(m => [m, p.tt, I4, { tw: p.tw, texH: p.th }]).filter(it => it[0].count), { line: 3.5 });
+  return (thumbs[k] = thumbCanvas.toDataURL());
+}
+
+/* ---------- the catalog ---------- */
+const grid = $('#grid'), panel = $('.panel');
+let per = 8, cols = 4, ready = false;
+function measure() {
+  const small = innerWidth <= 760;
+  const r = grid.getBoundingClientRect(), gap = small ? 8 : 10, min = small ? 84 : 108;
+  cols = Math.max(2, Math.floor((r.width + gap) / (min + gap)));
+  const tw = (r.width - gap * (cols - 1)) / cols, th = tw + (ICONS ? 0 : 26);
+  const rows = Math.max(1, Math.floor((r.height + gap) / (th + gap)));
+  grid.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; grid.style.gridTemplateRows = `repeat(${rows},${Math.floor(Math.min(th * 1.3, (r.height - gap * (rows - 1)) / rows))}px)`;
+  per = cols * rows;
+}
+function draw() {
+  if (!ready) return;
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === S.tab));
+  document.querySelectorAll('[data-anim]').forEach(b => b.setAttribute('aria-pressed', b.dataset.anim === S.anim));
+  const col = S.tab === 'colours';
+  grid.hidden = col; $('#colors').hidden = !col; $('.pager').hidden = col;
+  $('#dlName').textContent = cur ? cur.name : 'Pet';
+  if (col) { drawColours(); return; }
+  measure();
+  const list = D.pets, pages = Math.max(1, Math.ceil(list.length / per));
+  S.page = Math.max(0, Math.min(pages - 1, S.page || 0));
+  grid.textContent = '';
+  for (const p of list.slice(S.page * per, S.page * per + per)) {
+    const b = document.createElement('button'); b.className = 'tile' + (p.id === S.pet ? ' on' : '');
+    b.setAttribute('aria-pressed', p.id === S.pet); b.title = p.name;
+    const th = document.createElement('div'); th.className = 'thumb'; const im = new Image(); im.alt = ''; im.src = petThumb(p); th.append(im);
+    const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = p.name;
+    b.append(th, nm); b.addEventListener('click', () => choose(p.id)); grid.append(b);
+  }
+  $('#count').textContent = `${S.page + 1} / ${pages}`;
+  $('#prev').disabled = S.page === 0; $('#next').disabled = S.page >= pages - 1;
+}
+const SLOT_NAMES = ['Main', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'];
+function drawColours() {
+  const box = $('#colors'), p = cur; box.textContent = ''; if (!p) return;
+  if (S.slot >= p.slots.length) S.slot = 0;
+  const head = document.createElement('div'); head.className = 'chead';
+  head.innerHTML = `<img alt="" src="${petThumb(p)}"><div><b></b><small>Pick a part, then a colour</small></div>`;
+  head.querySelector('b').textContent = p.name;
+  const reset = document.createElement('button'); reset.className = 'btn sm'; reset.textContent = 'Reset';
+  reset.disabled = !Object.keys(S.cols[p.id] || {}).length;
+  reset.addEventListener('click', () => { delete S.cols[p.id]; applyColours(); });
+  head.append(reset);
+  const slots = document.createElement('div'); slots.className = 'slots'; slots.setAttribute('role', 'group'); slots.setAttribute('aria-label', 'Pet parts');
+  p.slots.forEach((s, k) => { const b = document.createElement('button'); b.className = 'slot'; b.setAttribute('aria-pressed', k === S.slot);
+    b.innerHTML = `<i class="chip" style="background:${swatch(p, s)}"></i>${SLOT_NAMES[k] || k + 1}`;
+    b.addEventListener('click', () => { S.slot = k; drawColours(); }); slots.append(b); });
+  const s = p.slots[S.slot], pick = (S.cols[p.id] || {})[s.id];
+  const sws = document.createElement('div'); sws.className = 'sws'; sws.setAttribute('role', 'group'); sws.setAttribute('aria-label', 'Colours');
+  const ob = document.createElement('button'); ob.className = 'sw' + (pick == null ? ' on' : ''); ob.title = 'Original';
+  ob.style.background = `linear-gradient(135deg,#${s.cols[Math.min(s.cols.length - 1, s.base + 1)]} 0 33%,#${s.cols[s.base]} 33% 67%,#${s.cols[Math.max(0, s.base - 1)]} 67%)`;
+  ob.setAttribute('aria-label', 'Original colour'); ob.setAttribute('aria-pressed', pick == null);
+  ob.addEventListener('click', () => recolour(p, s, null)); sws.append(ob);
+  D.ramps.forEach((r, i) => { const b = document.createElement('button'); b.className = 'sw' + (pick === i ? ' on' : '');
+    b.style.background = `linear-gradient(135deg,#${r[3]} 0 33%,#${r[2]} 33% 67%,#${r[1]} 67%)`; b.setAttribute('aria-label', `Colour ${i + 1}`); b.setAttribute('aria-pressed', pick === i);
+    b.addEventListener('click', () => recolour(p, s, i)); sws.append(b); });
+  box.append(head, slots, sws);
+}
+function applyColours() { if (R && cur) R.upload(curTex, petPixels(cur), cur.dec.w, cur.dec.h); save(); draw(); }
+function recolour(p, s, i) {
+  const c = S.cols[p.id] = S.cols[p.id] || {};
+  if (i == null) delete c[s.id]; else c[s.id] = i;
+  if (!Object.keys(c).length) delete S.cols[p.id];
+  applyColours();
+}
+function show() {
+  const p = petById[S.pet] || D.pets[0]; S.pet = p.id; cur = p;
+  if (!R) return;
+  if (!p.meshes) p.meshes = p.parts.map(q => R.mesh(q.q));
+  if (!curTex) curTex = R.tex();
+  R.upload(curTex, petPixels(p), p.dec.w, p.dec.h);
+  if (!reduce) { pop = 0; popT = performance.now(); }
+  frame();
+}
+function choose(id) { S.pet = id; show(); save(); draw(); }
+function setTab(t) { S.tab = t; save(); draw(); }
+document.querySelectorAll('[data-anim]').forEach(b => b.addEventListener('click', () => { S.anim = b.dataset.anim; save(); draw(); }));
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+$('#prev').addEventListener('click', () => { S.page--; draw(); });
+$('#next').addEventListener('click', () => { S.page++; draw(); });
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,dialog')) return;
+  if (S.tab === 'colours') return;
+  if (e.key === 'ArrowLeft' && !$('#prev').disabled) { S.page--; draw(); } else if (e.key === 'ArrowRight' && !$('#next').disabled) { S.page++; draw(); } });
+let rT = 0, gridSize = '';
+new ResizeObserver(() => { const r = panel.getBoundingClientRect(), k = Math.round(r.width) + 'x' + Math.round(r.height);
+  if (k === gridSize) return; gridSize = k; clearTimeout(rT); rT = setTimeout(() => { frame(); draw(); }, 30); }).observe(panel);
+$('#info').addEventListener('click', () => $('#about').showModal());
+
+/* ---------- downloads: the pet in your colours, 1 unit = 1 block (16 px) = 1 m, or Roblox studs (an 8 x 8 head = 1.5 studs) ---------- */
+const menu = $('#menu'), X = window.BlockyPetsExport;
+$('#dl').addEventListener('click', e => { e.stopPropagation(); menu.hidden = !menu.hidden; $('#dl').setAttribute('aria-expanded', !menu.hidden); });
+addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) { menu.hidden = true; $('#dl').setAttribute('aria-expanded', false); } });
+function saveFile(data, name, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type })); a.download = name;
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+const pngOf = c => new Promise(res => c.toBlob(b => b.arrayBuffer().then(a => res(new Uint8Array(a))), 'image/png'));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
+function petCanvas(p) { const c = document.createElement('canvas'); c.width = p.dec.w; c.height = p.dec.h;
+  const x = c.getContext('2d'), im = x.createImageData(p.dec.w, p.dec.h); im.data.set(petPixels(p)); x.putImageData(im, 0, 0); return c; }
+const UNITS = { m: 1, studs: 3 };                   // studs: 16 px = 3 studs, so a pet stands next to a Roblox R6 body with a 1.5-stud cube head
+const FPS = 24;
+function clips(p, sc = 1) {                          // the clips sampled for the files: euler angles (degrees) and rises per animated part
+  return Object.entries(p.anims).map(([name, A]) => {
+    const n = Math.round(A.T * FPS), times = [...Array(n + 1)].map((_, k) => k / FPS);
+    const parts = [...new Set(Object.values(p.anims).flatMap(a => a.ch.map(c => c[0])))].sort((a, b) => a - b);
+    const tracks = parts.map(i => {
+      const kinds = new Set(Object.values(p.anims).flatMap(a => a.ch.filter(c => c[0] === i).map(c => c[1])));
+      const samples = times.map(t => pose(p, t, { [name]: 1 })[i]);
+      return { part: i, euler: [...kinds].some(k => k[0] === 'r') ? samples.map(o => o.r.map(v => Math.round(v * 1e4) / 1e4)) : null,
+        ty: kinds.has('ty') || kinds.has('hop') ? samples.map(o => Math.round(o.ty * sc * 1e5) / 1e5) : null };
+    });
+    return { name, T: A.T, times, tracks };
+  });
+}
+async function rigOf(p, units = 'm') {
+  const sc = UNITS[units] || 1, r5 = v => Math.round(v * 1e5) / 1e5;
+  const parts = p.parts.map(q => ({ name: q.n, piv: q.piv.map(v => r5(v * sc)), par: q.par,
+    quads: q.q.map(a => [0, 1, 2, 3].map(c => [a[c * 3], a[c * 3 + 1], a[c * 3 + 2]].map(v => r5(v * sc)))),
+    uvs: q.q.map(a => [0, 1, 2, 3].map(c => [a[12 + c * 2] / p.tw, a[13 + c * 2] / p.th])) }));
+  return { name: p.id, png: await pngOf(petCanvas(p)), parts, clips: clips(p, sc) };
+}
+function bbmodel(p) {                                // Blockbench (Generic Model): a group per part at its pivot, both animations as keyframes
+  const FACES = ['north', 'south', 'east', 'west', 'up', 'down'], groups = [], elements = [];
+  p.parts.forEach(q => { const g = { name: q.n, origin: q.pivpx, rotation: [0, 0, 0], color: 0, uuid: uid(), export: true, mirror_uv: false, isOpen: true, locked: false, visibility: true, autouv: 0, children: [] };
+    for (const e of q.bb) { const el = { name: e.n, box_uv: false, rescale: false, locked: false, render_order: 'default', allow_mirror_modeling: true,
+      from: e.f, to: e.t, autouv: 0, color: 0, origin: e.o || q.pivpx, type: 'cube', uuid: uid(),
+      faces: Object.fromEntries(FACES.map(f => [f, e.uv[f] ? { uv: e.uv[f].slice(0, 4), texture: 0 } : { uv: [0, 0, 0, 0], texture: null }])) };
+      if (e.r) el.rotation = e.r; elements.push(el); g.children.push(el.uuid); }
+    groups.push(g); });
+  const outliner = [];
+  p.parts.forEach((q, i) => (q.par >= 0 ? groups[q.par].children : outliner).push(groups[i]));
+  // Blockbench turns bones by -x, -y, +z (Bedrock's convention) and moves them by -x, +y, +z
+  const animations = clips(p, 16).map(c => ({ uuid: uid(), name: c.name, loop: 'loop', override: false, length: c.T, snapping: FPS, selected: false,
+    anim_time_update: '', blend_weight: '', start_delay: '', loop_delay: '',
+    animators: Object.fromEntries(c.tracks.map(tk => [groups[tk.part].uuid, { name: groups[tk.part].name, type: 'bone', keyframes: [
+      ...(tk.euler ? c.times.map((t, k) => ({ channel: 'rotation', data_points: [{ x: String(-tk.euler[k][0]), y: String(-tk.euler[k][1]), z: String(tk.euler[k][2]) }],
+        uuid: uid(), time: Math.round(t * 1e4) / 1e4, color: -1, interpolation: 'linear' })) : []),
+      ...(tk.ty ? c.times.map((t, k) => ({ channel: 'position', data_points: [{ x: '0', y: String(tk.ty[k]), z: '0' }],
+        uuid: uid(), time: Math.round(t * 1e4) / 1e4, color: -1, interpolation: 'linear' })) : [])] }])) }));
+  return JSON.stringify({ meta: { format_version: '4.10', model_format: 'free', box_uv: false }, name: p.id, model_identifier: p.id, visible_box: [2, 2, 1],
+    variable_placeholders: '', variable_placeholder_buttons: [], timeline_setups: [], unhandled_root_fields: {}, resolution: { width: p.tw, height: p.th },
+    elements, outliner, animations,
+    textures: [{ path: '', name: p.id + '.png', folder: '', namespace: '', id: '0', width: p.tw, height: p.th, uv_width: p.tw, uv_height: p.th, particle: false,
+      use_as_default: true, layers_enabled: false, render_mode: 'default', render_sides: 'double', frame_time: 1, frame_order_type: 'loop', frame_order: '',
+      frame_interpolate: false, visible: true, internal: true, saved: false, uuid: uid(), source: petCanvas(p).toDataURL('image/png') }] });
+}
+async function petFiles(fmt, units = 'm', id = S.pet) {   // one pet (yours by default), in one format: [{ name, data }]
+  const p = petById[id]; if (!p) return [];
+  if (fmt === 'bbmodel') return [{ name: p.id + '.bbmodel', data: new TextEncoder().encode(bbmodel(p)) }];
+  if (fmt === 'png') return [{ name: p.id + '.png', data: await pngOf(petCanvas(p)) }];
+  const rig = await rigOf(p, units);
+  if (fmt === 'obj') { const quads = rig.parts.flatMap(q => q.quads), uvs = rig.parts.flatMap(q => q.uvs);
+    return X.objFiles({ name: p.id, quads, uvs, png: rig.png }).map(f => ({ name: f.name, data: typeof f.data === 'string' ? new TextEncoder().encode(f.data) : f.data })); }
+  if (fmt === 'glb') return [{ name: p.id + '.glb', data: X.glbRig(rig) }];
+  return [{ name: p.id + '.fbx', data: X.fbxRig(rig) }];
+}
+document.querySelectorAll('[data-fmt]').forEach(b => b.addEventListener('click', async () => {
+  menu.hidden = true; const f = b.dataset.fmt;
+  try {
+    const files = await petFiles(f);
+    if (f === 'obj') saveFile(X.zip(files), S.pet + '_obj.zip', 'application/zip');
+    else saveFile(files[0].data, files[0].name, f === 'bbmodel' ? 'application/json' : f === 'glb' ? 'model/gltf-binary' : 'application/octet-stream');
+    toast('Pet saved');
+  } catch (e) { toast("Couldn't save the pet"); }
+}));
+
+/* ---------- for scripts: the asset pack and its pictures (src/blockpets/itch/make.mjs) ---------- */
+window.BlockyPets = {
+  state: S, pets: () => D.pets.map(p => p.id), petFiles,
+  slotIds: id => petById[id].slots.map(s => s.id),
+  async set(o) { Object.assign(S, o); if (o.anim) wWalk = S.anim === 'walk' ? 1 : 0; show(); Object.assign(cam, goal); draw(); },
+  shot(t, yaw, pitch = .3, line = 0, same = false) {   // one frame at time t (ms) from a set angle; same: room to turn (this pet, or 'all' pets alike)
+    manual = true; lineW = line; pop = 1;
+    if (same) { const lo = [9, 9, 9], hi = [-9, -9, -9];   // same 'all': every pet alike; otherwise this pet's own turning room
+      (same === 'all' ? D.pets : [cur]).forEach(p => { const [a, b] = box(p); for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], a[i]); hi[i] = Math.max(hi[i], b[i]); } });
+      const r = Math.max(...[0, 2].map(i => Math.max(-lo[i], hi[i]))); fit([-r, lo[1], -r], [r, hi[1], r]); }
+    else frame();
+    Object.assign(cam, goal); cam.yaw = goal.yaw = yaw; cam.pitch = goal.pitch = pitch;
+    wWalk = S.anim === 'walk' ? 1 : 0; tPrev = t - 1000 / 30;
+    step(t, t); return view.toDataURL('image/png');
+  },
+};
+
+/* ---------- start ---------- */
+(async () => {
+  try { D = await fetch('pets.json').then(r => r.json()); } catch (e) { toast("Couldn't load the pets"); return; }
+  await Promise.all(D.pets.map(async p => { petById[p.id] = p; p.slotById = {}; p.slots.forEach(s => p.slotById[s.id] = s); p.dec = await decode(p.idx); }));
+  if (!['pets', 'colours'].includes(S.tab)) S.tab = 'pets';
+  if (!['walk', 'idle'].includes(S.anim)) S.anim = 'walk';
+  const q = new URLSearchParams(location.search).get('pet'); if (q && petById[q]) S.pet = q;
+  show(); ready = true; Object.assign(cam, goal); draw();
+  requestAnimationFrame(loop);
+})();
+}
+</script>
+</body>
+</html>
