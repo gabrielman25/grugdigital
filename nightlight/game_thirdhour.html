@@ -1,0 +1,59 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<title>The Third Hour (RC1) - NES homebrew by tpell</title>
+<style type="text/css">
+body{margin:0;background:#E5E5E5;font:12px Verdana,Arial,sans-serif;color:#000;text-align:center}
+a{color:#006699}
+.page{width:680px;max-width:96%;margin:16px auto;background:#fff;border:1px solid #98AAB1;padding:14px;box-sizing:border-box}
+h1{font:bold 20px "Trebuchet MS",Verdana;margin:0 0 4px}
+.tv{background:linear-gradient(#5a4a3a,#3a2e24);border-radius:18px;padding:22px 26px 34px;margin:14px auto;width:600px;max-width:100%;box-sizing:border-box;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.crt{background:#111;border-radius:30px/24px;padding:16px;box-shadow:inset 0 0 20px #000}
+#game-slot{width:512px;max-width:100%;aspect-ratio:16/15;margin:0 auto;background:#000;position:relative;overflow:hidden;border-radius:16px/12px;image-rendering:pixelated}
+#game-slot:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.55));pointer-events:none}
+.msg{position:absolute;left:0;right:0;top:46%;color:#fff;font:bold 14px "Courier New";letter-spacing:2px}
+.knobs{text-align:right;margin-top:10px}.knobs span{display:inline-block;width:18px;height:18px;border-radius:50%;background:#222;margin-left:10px;border:2px solid #777}
+.cart{display:inline-block;background:#8a8a8a;border:2px solid #555;padding:6px 10px 4px;border-radius:3px 3px 0 0}
+.cart div{background:#f4f0e6;border:1px solid #333;padding:6px 14px;font:bold 12px Verdana}
+.cart small{display:block;font:10px Verdana;color:#555}
+table.specs{margin:10px auto;border-collapse:collapse;font-size:11px}
+table.specs td{border:1px solid #D1D7DC;padding:3px 8px;text-align:left}
+table.specs td:first-child{background:#DEE3E7;font-weight:bold}
+</style>
+<style id="tile">html,body{background-image:url("data:image/jpeg;base64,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") !important;background-repeat:repeat !important}</style>
+</head>
+<body>
+<div class="page">
+<img src="gif/grandfather_clock.gif" width="72" height="98" alt="clock" style="float:left"><img src="gif/clock_tower_moon.gif" width="96" height="98" alt="clock tower" style="float:right"><h1>The Third Hour</h1>
+<div class="gensmall">release candidate 1 &middot; March 14, 2009 &middot; by tpell</div>
+
+<div class="tv"><div class="crt">
+
+<!-- =====================================================================
+     GAME GOES HERE
+     Replace the contents of #game-slot with the playable The Third Hour.
+     Suggested: 256x240 canvas scaled 2x (512x480), NES palette, 8x8/8x16 sprites,
+     max 8 sprites per scanline (flicker is part of the look), 16x16 color areas.
+     Controls: arrows = d-pad, Z = B, X = A, Enter = START, Shift = SELECT.
+     ===================================================================== -->
+<div id="game-slot">
+<div class="msg">PUSH START BUTTON</div>
+</div>
+<!-- ======================= END GAME SLOT ======================= -->
+
+</div><div class="knobs"><span></span><span></span></div></div>
+
+<div class="cart"><div>THE THIRD HOUR<small>tpell &middot; 2009 &middot; NROM-128 &middot; for my dad</small></div></div>
+
+<table class="specs">
+<tr><td>File</td><td>thirdhour_rc1.nes &middot; 24,592 bytes (16KB PRG + 8KB CHR + header)</td></tr>
+<tr><td>Mapper</td><td>0 (NROM-128)</td></tr>
+<tr><td>Tested on</td><td>Nintendulator; real NES with a PowerPak</td></tr>
+<tr><td>Goal</td><td>Twelve hours, eleven spaces. Make it fit.</td></tr>
+<tr><td>Known issue</td><td>Hour hand leaves a faint shadow on some TVs. Not in the ROM. Not sure where it comes from.</td></tr>
+</table>
+<p><img src="gif/clock_dancer.gif" width="70" height="80" alt="clock"><br><a href="nesdev_thirdhour.html">&laquo; back to the forum thread</a> &middot; <a href="index.html">Nightlight Ring</a></p>
+</div>
+<SCRIPT SRC="fx.js"></SCRIPT>
+</body>
+</html>

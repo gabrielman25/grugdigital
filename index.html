@@ -122,8 +122,20 @@
 .foot .row{display:flex;flex-wrap:wrap;gap:8px 22px;margin-bottom:22px}
 .foot .row a{color:var(--text)}
 
+/* the Nightlight Ring: a whole-row door into the 1990s web dream at /nightlight/ (its pages keep their own period look) */
+.door.ring{grid-column:1/-1;min-height:0;flex-direction:row;background:#000010;color:#c8c8e8}
+.door.ring .art{width:46%;height:auto;min-height:250px;background:#000010 url(/nightlight/gif/full_moon.gif) 85% 50%/120px no-repeat;border-right:1px solid #1a1a4a}
+.door.ring .art::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 80px 120px,#ccf,transparent),radial-gradient(1px 1px at 150px 60px,#fff,transparent),radial-gradient(1px 1px at 200px 170px,#ffc,transparent),radial-gradient(1px 1px at 110px 190px,#fff,transparent);background-size:230px 210px}
+.door.ring pre{position:absolute;left:28px;top:34px;margin:0;font:.82rem/1.45 var(--mono);color:#ffffcc;white-space:pre}
+.door.ring p,.door.ring .more{color:#9999cc}
+.door.ring .more a{color:#ffcc66}
+.door.ring .btn{background:#ffcc66;border-color:#ffcc66;color:#10100a}
+.door.ring .btn:hover{background:#ffd98a;border-color:#ffd98a}
+
 @media (max-width:940px){
   .top{padding:40px 0 22px}
+  .door.ring{flex-direction:column}
+  .door.ring .art{width:auto;border-right:0;border-bottom:1px solid #1a1a4a;background-position:92% 88%;background-size:72px}
   .doors{grid-template-columns:1fr;padding-bottom:60px}
   .door{min-height:0}
   .door .art{height:220px}
@@ -142,6 +154,7 @@
       <a href="/arcade/">Players</a>
       <a href="/agents/">Game developers</a>
       <a href="/restaurants/">Restaurants</a>
+      <a href="/nightlight/">Nightlight Ring</a>
       <a href="#directory">Site directory</a>
     </nav>
     <div class="right">
@@ -154,7 +167,7 @@
 <header class="top">
   <div class="wrap">
     <h1>What brings you to Grug?</h1>
-    <p class="lead">Free games to play, an avatar studio your AI agent can drive, and free tools for restaurants. Each one has its own part of the site.</p>
+    <p class="lead">Free games to play, an avatar studio your AI agent can drive, free tools for restaurants, and a web dream from the 90s. Each one has its own part of the site.</p>
   </div>
 </header>
 
@@ -217,6 +230,27 @@ GrugStudio.wear(img)
         <a class="btn lg" href="/restaurants/">Grug for restaurants</a>
       </div>
     </section>
+    <section class="door ring" id="nightlight" aria-labelledby="doorRing">
+      <div class="art" aria-hidden="true">
+        <pre>THE  NIGHTLIGHT  RING
+~ sites that stay up late ~
+
+[ &lt;&lt; Prev | Random | Next &gt;&gt; ]
+
+est. 10/31/1998
+last updated 03/14/2009</pre>
+      </div>
+      <div class="body">
+        <h2 id="doorRing">The Nightlight Ring</h2>
+        <p>A web dream from 1994 to 2009: a ring of little homepages, two shareware developers, a fan wiki about the VTech V.Flash, homebrew for the Atari 2600, Game Boy Color and NES, and a few pages nobody can explain. Tiled backgrounds included.</p>
+        <ul class="more">
+          <li><a href="/nightlight/pinwheel.html">Pinwheel Software (1996)</a></li>
+          <li><a href="/nightlight/vflash.html">FlashDisc Wiki: the V.Flash</a></li>
+          <li><a href="/nightlight/links.html">Cool Links!!!</a></li>
+        </ul>
+        <a class="btn lg" href="/nightlight/">Enter the ring</a>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -264,6 +298,18 @@ GrugStudio.wear(img)
         </ul>
       </div>
       <div>
+        <h3>The Nightlight Ring</h3>
+        <ul>
+          <li><a href="/nightlight/">The ring</a><small>Sites that stay up late, 1998 to 2009</small></li>
+          <li><a href="/nightlight/pinwheel.html">Pinwheel Software</a><small>Shareware from a basement, 1996</small></li>
+          <li><a href="/nightlight/dana2600.html">Porch Light</a><small>An Atari 2600 homebrew diary</small></li>
+          <li><a href="/nightlight/kestrel_gbc.html">Kestrel's Pixel Garden</a><small>A Game Boy Color fan port</small></li>
+          <li><a href="/nightlight/nesdev_thirdhour.html">The Third Hour</a><small>An NES homebrew forum thread</small></li>
+          <li><a href="/nightlight/vflash.html">FlashDisc Wiki</a><small>The VTech V.Flash and its games</small></li>
+          <li><a href="/nightlight/sleepymoth.html">sleepymoth's notebook</a><small>A blog, 2006 to 2009</small></li>
+        </ul>
+      </div>
+      <div>
         <h3>Grug Digital</h3>
         <ul>
           <li><a href="/support.html">Help and contact</a></li>
@@ -298,6 +344,7 @@ GrugStudio.wear(img)
       <a href="/arcade/">Players</a>
       <a href="/agents/">Game developers</a>
       <a href="/restaurants/">Restaurants</a>
+      <a href="/nightlight/">Nightlight Ring</a>
       <a href="/support.html">Help</a>
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>

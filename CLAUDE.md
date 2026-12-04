@@ -27,6 +27,23 @@ section's nav and from the directory, and don't cross-sell another section's too
 - The Avatar Studio comes in **two versions built from one file** (below): never add agent or Claude panels to the
   players' one, and never add pickers or sliders to the agents' one.
 
+## The Nightlight Ring (`/nightlight/`): a fourth section (December 2026)
+
+Added at the owner's request: a 1994 to 2009 "web dream" (a webring hub, a 1996 shareware site and its diary, a 2006-09 blog,
+a small fan wiki about the VTech V.Flash, Atari 2600 / Game Boy Color / NES homebrew pages, game pages with empty
+`GAME GOES HERE` slots for games the owner will add, and a few deliberately strange pages, including the WG-7 site in
+`nightlight/wg7/`). It has a door and a directory column on the home page and a link in the directory's nav and footer.
+
+- **It keeps its own period look on purpose**: old HTML, tiled backgrounds, Times / Comic Sans / Verdana, no Allo and no
+  modern bar (the hub has a small "back to grugdigital.com" link instead). Don't restyle it in the modern or classic look.
+- Each page's tile is embedded in its `<style id="tile">` as a data URI (the owner's tile pictures), so there are no tile files.
+- `nightlight/gif/` are animated GIFs found on GifCities (the Internet Archive's GeoCities GIFs): third-party images, so
+  never tag them in `src/seo/` or use them as promotional images. `fx.js` is the section's own effects script (cursor trail,
+  falling sparkles, rainbow / wavy / typewriter text, the fake status bar, the beeping "MIDI" player).
+- The V.Flash wiki's facts are real (checked in December 2026); everything else (Pinwheel, Wes, Dana, kestrel, tpell, R.,
+  their games) is fiction. Keep the wiki's real facts accurate if you edit it.
+- `src/seo/seo_head.py` lists its pages in the sitemap only (it leaves their heads alone).
+
 ## The legacy pass-through (don't break it)
 
 `functions/_middleware.js` serves every address `main` has no file for from the legacy deploy

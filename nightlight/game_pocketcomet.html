@@ -1,0 +1,57 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<title>Pocket Comet (unfinished) - sleepymoth</title>
+<style type="text/css">
+body{background:#1a0f3a;color:#333;font:13px/1.55 Georgia,serif;margin:0}
+#page{width:680px;max-width:100%;margin:24px auto;background:#fff;border:1px solid #c9c3dc;padding:20px 28px;box-sizing:border-box}
+h1{font:normal 26px Georgia;color:#5a3f8f;margin:0 0 2px}
+.sub{color:#999;font:11px 'Trebuchet MS',Arial;text-transform:uppercase;letter-spacing:.15em}
+a{color:#6b4fa8}
+#game-slot{width:640px;max-width:100%;aspect-ratio:4/3;margin:18px auto;background:radial-gradient(circle at 70% 25%,#fffbe0 0,#ffe680 2%,transparent 4%),linear-gradient(#1a0f3a,#3b1f6b 70%,#6b3f8f);border:10px solid #c8c8cc;border-radius:6px;box-shadow:inset 0 0 40px #000;position:relative;overflow:hidden;box-sizing:border-box}
+.tv{position:absolute;bottom:14px;width:100%;text-align:center;color:#fff;font:bold 14px Arial;text-shadow:1px 1px 0 #000}
+.note{background:#fffbe6;border:1px dashed #d8c77a;padding:8px 12px;font-size:12px}
+pre{background:#f4f2f8;border:1px solid #ddd;padding:8px;font-size:11px;overflow:auto}
+</style>
+<style id="tile">html,body{background-image:url("data:image/jpeg;base64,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") !important;background-repeat:repeat !important}</style>
+</head>
+<body>
+<div id="page">
+<img src="gif/moon_water.gif" width="121" height="57" alt="moon" style="float:right"><h1>Pocket Comet <img src="gif/smiley_comet.gif" width="51" height="18" alt="comet"></h1>
+<img src="gif/crescent.gif" width="33" height="50" alt="moon" style="float:left;margin-right:8px"><div class="sub">a V.Flash game that never was &middot; 2007&ndash;2008 &middot; unfinished</div>
+
+<!-- =====================================================================
+     GAME GOES HERE
+     Replace the contents of #game-slot with the playable Pocket Comet.
+     Suggested: 640x480 (4:3, composite-TV look), low-poly 3D or pre-rendered,
+     spelling/constellation levels as described below.
+     ===================================================================== -->
+<div id="game-slot">
+<div class="tv">PLEASE INSERT V.DISC</div>
+</div>
+<!-- ======================= END GAME SLOT ======================= -->
+
+<p class="note"><b>Build status:</b> not available. The only build is on a CD-R in a shoebox labeled TUESDAY.
+It showed a title screen for four seconds, once. See <a href="sleepymoth.html">the blog</a>.</p>
+
+<h2 style="font:normal 18px Georgia;color:#5a3f8f">From the pitch (Oct 2007)</h2>
+<p>A child finds a comet small enough to fit in a jam jar. It is lost. To get it home, you fly it through
+the constellations in order, and you open each one by spelling its name with the stars. The comet glows
+brighter when you're going the right way.</p>
+<pre>
+LEVELS (draft)
+ 1. Back porch        - tutorial, spell "JAR"
+ 2. Little Dipper     - spell "DIPPER"
+ 3. The Swan          - spell "CYGNUS"   (too hard? ask Dana)
+ 4. The Lantern       - not a real constellation. keep it anyway.
+ 5. Home              - no spelling. just let it go.
+</pre>
+
+<p style="text-align:center;font-size:11px;color:#999">
+<a href="sleepymoth.html">sleepymoth's notebook</a> &middot; <a href="vflash.html#homebrew">FlashDisc Wiki: Homebrew</a> &middot; <a href="index.html">Nightlight Ring</a>
+</p>
+</div>
+<SCRIPT SRC="fx.js"></SCRIPT>
+</body>
+</html>

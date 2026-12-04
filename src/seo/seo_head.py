@@ -144,6 +144,11 @@ def build_pages(G):
         P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=og, og_alt='Grug Digital', og_title=t, graph=[{'@type': 'WebPage', 'url': SITE + u, 'name': t, 'publisher': {'@id': SITE + '/#org'}}], images=[]))
     for f, u in [('tizzy/index.html', '/tizzy/'), ('itch/index.html', '/itch/')]:   # promo landing pages (noindex): just the share card
         P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=OG['studio'], og_alt='Custom Roblox avatars made in the Grug Avatar Studio', graph=None, images=[], nositemap=True))
+    # the Nightlight Ring (/nightlight/): a 1990s web dream with its own period pages; listed in the sitemap only, its heads are left as they are
+    for n in ['', 'pinwheel.html', 'pinwheel_diary.html', 'dana2600.html', 'kestrel_gbc.html', 'nesdev_thirdhour.html', 'sleepymoth.html',
+              'vflash.html', 'vflash_wackyrace.html', 'vflash_spiderman.html', 'links.html', 'guestbook.html', 'ringmaster.html', 'glowshrine.html',
+              'tidepool_faq.html', 'wg7/']:
+        P.append(dict(sitemap_only=True, url=f'{SITE}/nightlight/{n}', images=[]))
     return P
 
 

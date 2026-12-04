@@ -1,0 +1,140 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html dir="ltr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+<title>Basement 6502 :: View topic - WIP: The Third Hour (NROM-128 clock puzzle)</title>
+<style type="text/css">
+body{background:#E5E5E5;color:#000;margin:6px;font-family:Verdana,Arial,Helvetica,sans-serif}
+a:link,a:active,a:visited{color:#006699}a:hover{color:#DD6900;text-decoration:underline}
+.bodyline{background:#fff;border:1px solid #98AAB1}
+.forumline{background:#fff;border:2px solid #006699}
+td.row1{background:#EFEFEF}td.row2{background:#DEE3E7}td.spaceRow{background:#D1D7DC;height:1px}
+th{color:#FFA34F;font-size:11px;font-weight:bold;background:#006699 linear-gradient(#1a7ab0,#006699);height:25px}
+td.catHead{background:#C7D0D7;height:28px}
+.maintitle{font-weight:bold;font-size:22px;font-family:"Trebuchet MS",Verdana,Arial;color:#000}
+.gen{font-size:12px}.genmed{font-size:11px}.gensmall{font-size:10px}
+.name{font-size:11px;color:#000}.postdetails{font-size:10px;color:#000}
+.postbody{font-size:12px;line-height:18px}
+.nav{font-weight:bold;font-size:11px}
+.code{font-family:Courier,'Courier New',sans-serif;font-size:11px;color:#006600;background:#FAFAFA;border:1px solid #D1D7DC;padding:4px;display:block;white-space:pre;overflow:auto}
+.quote{font-size:11px;color:#444;background:#FAFAFA;border:1px solid #D1D7DC;padding:4px;display:block}
+.img{display:inline-block;width:256px;height:120px;background:#000;color:#666;font:10px Verdana;text-align:center;line-height:120px;border:1px solid #999}
+.rank{font-size:10px;color:#555}
+</style>
+<style id="tile">html,body{background-image:url("data:image/jpeg;base64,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") !important;background-repeat:repeat !important}</style>
+</head>
+<body>
+<a name="top"></a>
+<table width="100%" cellspacing="0" cellpadding="10" border="0" align="center"><tr><td class="bodyline">
+
+<table width="100%" cellspacing="0" cellpadding="0" border="0"><tr>
+<td width="60" valign="middle"><div style="width:52px;height:52px;background:#006699;color:#fff;font:bold 13px Arial;text-align:center;line-height:52px;border:2px solid #003355">6502</div></td>
+<td align="center" width="100%" valign="middle"><span class="maintitle">Basement 6502</span><br><span class="gen">homebrew for 8-bit consoles &middot; since 2003<br>&nbsp;</span>
+<span class="genmed"><a href="nowhere.html">FAQ</a> &nbsp; <a href="nowhere.html">Search</a> &nbsp; <a href="nowhere.html">Memberlist</a> &nbsp; <a href="nowhere.html">Usergroups</a> &nbsp; <a href="nowhere.html">Register</a> &nbsp; <a href="nowhere.html">Log in to check your private messages</a></span></td>
+</tr></table>
+<br>
+
+<table width="100%" cellspacing="2" cellpadding="2" border="0" align="center"><tr>
+<td align="left" valign="bottom" colspan="2"><span class="maintitle" style="font-size:18px">WIP: The Third Hour (NROM-128 clock puzzle)</span><br>
+<span class="gensmall"><b>Goto page 1</b></span></td></tr>
+<tr><td align="left" class="nav"><a href="nowhere.html">Basement 6502 Forum Index</a> -&gt; <a href="nowhere.html">NES Homebrew: Works in Progress</a></td></tr>
+</table>
+
+<table class="forumline" width="100%" cellspacing="1" cellpadding="3" border="0">
+<tr><th width="150" height="26">Author</th><th>Message</th></tr>
+
+<tr><td width="150" align="left" valign="top" class="row1"><span class="name"><b>tpell</b></span><br><span class="postdetails"><span class="rank">Newbie</span><br><img src="gif/clock_creature.gif" width="80" height="74" alt="avatar"><br><br>Joined: 03 Oct 2008<br>Posts: 7<br>Location: Saint Paul, MN</span></td>
+<td class="row1" valign="top"><span class="postdetails">Posted: Sun Oct 12, 2008 11:58 pm &nbsp; Post subject: WIP: The Third Hour (NROM-128 clock puzzle)</span><hr><span class="postbody">
+Hi all. Long-time lurker, first NES project.<br><br>
+<b>The Third Hour</b> is a puzzle game inside a clock tower. The clock has twelve hours but only eleven spaces,
+and you climb the gears and push the hands around to make the twelfth one fit. It's NROM-128, so 16KB of program
+and 8KB of graphics, no mapper. Writing it in ca65 and testing in Nintendulator.<br><br>
+<span class="img">[ screenshot: clock face, 256x240 ]</span><br><br>
+A bit of backstory, since people always ask: when I was a kid my dad worked for something called a working group.
+He'd come home and say "the third hour is still missing" and I thought it was a joke. Turns out he meant it. This game is for him.
+<br>_________________<br><span class="code" style="color:#333">   .-----.
+  / 11 12 \   tpell
+ | 10  |  1 |  "twelve hours,
+ |  9  o  ? |   eleven spaces"
+  \  7  5  /
+   '-----'</span>
+</span></td></tr>
+<tr><td class="spaceRow" colspan="2"></td></tr>
+
+<tr><td align="left" valign="top" class="row2"><span class="name"><b>cycle_counter</b></span><br><span class="postdetails"><span class="rank">Moderator</span><br><img src="gif/typing_pc.gif" width="80" height="80" alt="avatar"><br><br>Joined: 11 Jan 2004<br>Posts: 4412</span></td>
+<td class="row2" valign="top"><span class="postdetails">Posted: Mon Oct 13, 2008 8:20 am</span><hr><span class="postbody">
+Welcome! Usual advice for a first project:<br>
+- You've only got 2KB of RAM. Plan it on paper.<br>
+- Do your PPU writes during vblank (in your NMI handler), or you'll get garbage on screen.<br>
+- Build your sprite list in RAM and copy it every frame with OAM DMA:
+<span class="code">  lda #$02      ; sprite table lives at $0200
+  sta $4014     ; OAM DMA, copies all 256 bytes</span>
+Looking forward to it.
+</span></td></tr>
+<tr><td class="spaceRow" colspan="2"></td></tr>
+
+<tr><td align="left" valign="top" class="row1"><span class="name"><b>tpell</b></span><br><span class="postdetails"><span class="rank">Newbie</span><br><img src="gif/clock_creature.gif" width="80" height="74" alt="avatar"><br><br>Joined: 03 Oct 2008<br>Posts: 7</span></td>
+<td class="row1" valign="top"><span class="postdetails">Posted: Sat Nov 08, 2008 2:14 am</span><hr><span class="postbody">
+Progress. Ran straight into the sprite limit: the NES shows 64 sprites, but only 8 on any one line. When the hour and
+minute hands cross the gears, the 9th sprite just disappears. I'm rotating the order of the sprite table every frame,
+so instead of vanishing, things flicker. It looks a bit like the clock is breathing. I'm keeping it.
+</span></td></tr>
+<tr><td class="spaceRow" colspan="2"></td></tr>
+
+<tr><td align="left" valign="top" class="row2"><span class="name"><b>pal_pete</b></span><br><span class="postdetails"><span class="rank">Member</span><br><img src="gif/yellow_creature.gif" width="60" height="80" alt="avatar"><br><br>Joined: 22 Jun 2006<br>Posts: 980</span></td>
+<td class="row2" valign="top"><span class="postdetails">Posted: Sat Nov 08, 2008 9:41 am</span><hr><span class="postbody">
+<span class="quote">tpell wrote:<br>It looks a bit like the clock is breathing.</span>
+Ha, nice. One tip from the screenshot: background colours are set per 16x16 area (the attribute table), so line your
+clock face up on a 16-pixel grid or you'll get colour bleeding at the edges of the numerals.
+</span></td></tr>
+<tr><td class="spaceRow" colspan="2"></td></tr>
+
+<tr><td align="left" valign="top" class="row1"><span class="name"><b>tpell</b></span><br><span class="postdetails"><span class="rank">Newbie</span><br><img src="gif/clock_creature.gif" width="80" height="74" alt="avatar"><br><br>Joined: 03 Oct 2008<br>Posts: 7</span></td>
+<td class="row1" valign="top"><span class="postdetails">Posted: Wed Dec 17, 2008 1:03 am</span><hr><span class="postbody">
+Fixed the colours, thanks pete. Added a status bar: the gears scroll but the hour counter at the top stays still.
+I'm doing it with a sprite 0 hit: wait for the first sprite to touch the background, then change the scroll.
+Spent three nights on this. It was one wrong bit.
+</span></td></tr>
+<tr><td class="spaceRow" colspan="2"></td></tr>
+
+<tr><td align="left" valign="top" class="row2"><span class="name"><b>tpell</b></span><br><span class="postdetails"><span class="rank">Newbie</span><br><img src="gif/clock_creature.gif" width="80" height="74" alt="avatar"><br><br>Joined: 03 Oct 2008<br>Posts: 7</span></td>
+<td class="row2" valign="top"><span class="postdetails">Posted: Sat Jan 24, 2009 3:12 am</span><hr><span class="postbody">
+Saved up and bought a PowerPak (the CompactFlash cart you can put your own ROMs on). <b>It runs on a real NES.</b><br><br>
+One odd thing. On my TV the hour hand leaves a faint shadow behind it that isn't there in the emulator. It's probably
+the composite signal. Probably.
+</span></td></tr>
+<tr><td class="spaceRow" colspan="2"></td></tr>
+
+<tr><td align="left" valign="top" class="row1"><span class="name"><b>R.</b></span><br><span class="postdetails"><span class="rank">Guest</span><br><img src="gif/hourglass.gif" width="80" height="80" alt="avatar"><br><br>Joined: 31 Oct 1998<br>Posts: 1</span></td>
+<td class="row1" valign="top"><span class="postdetails">Posted: Sat Feb 14, 2009 11:59 pm</span><hr><span class="postbody">
+The hour isn't missing. It's resting.
+</span></td></tr>
+<tr><td class="spaceRow" colspan="2"></td></tr>
+
+<tr><td align="left" valign="top" class="row2"><span class="name"><b>tpell</b></span><br><span class="postdetails"><span class="rank">Newbie</span><br><img src="gif/clock_creature.gif" width="80" height="74" alt="avatar"><br><br>Joined: 03 Oct 2008<br>Posts: 7</span></td>
+<td class="row2" valign="top"><span class="postdetails">Posted: Sun Feb 15, 2009 12:20 am</span><hr><span class="postbody">
+Who is this? My dad used to say that. How does your account say 1998, the forum didn't exist then.
+</span></td></tr>
+<tr><td class="spaceRow" colspan="2"></td></tr>
+
+<tr><td align="left" valign="top" class="row1"><span class="name"><b>tpell</b></span><br><span class="postdetails"><span class="rank">Newbie</span><br><img src="gif/clock_creature.gif" width="80" height="74" alt="avatar"><br><br>Joined: 03 Oct 2008<br>Posts: 7</span></td>
+<td class="row1" valign="top"><span class="postdetails">Posted: Sat Mar 14, 2009 11:30 pm</span><hr><span class="postbody">
+<b>Release candidate is up:</b> <a href="game_thirdhour.html">The Third Hour (RC1)</a>. All twelve hours fit now.<br><br>
+Also: somebody added my thread to a webring called the Nightlight Ring. I didn't sign up for a webring.
+The listing says "joined 2008." I'm leaving it.
+</span></td></tr>
+</table>
+
+<table width="100%" cellspacing="2" border="0" align="center" cellpadding="2"><tr>
+<td align="left" valign="middle" class="nav"><a href="nowhere.html">Basement 6502 Forum Index</a> -&gt; <a href="nowhere.html">NES Homebrew: Works in Progress</a></td>
+<td align="right" class="gensmall">All times are GMT - 6 Hours</td></tr></table>
+
+<br><div align="center" class="gensmall" style="border:2px solid #ffcc66;background:#000010;color:#c8c8e8;padding:4px;width:240px;margin:0 auto">
+<a href="index.html" style="color:#ffcc66">Nightlight Ring</a><br>
+<a href="vflash.html" style="color:#ffcc66">&laquo; prev</a> &middot; <a href="nowhere.html" style="color:#ffcc66">random</a> &middot; <a href="index.html" style="color:#ffcc66">next &raquo;</a></div>
+
+<div align="center"><span class="gensmall"><br>Powered by phpBB &copy; 2001, 2005 phpBB Group</span></div>
+</td></tr></table>
+<SCRIPT SRC="fx.js"></SCRIPT>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<HTML>
+<HEAD>
+<TITLE>PORCH LIGHT :: an Atari 2600 homebrew :: dev notes</TITLE>
+<META NAME="description" CONTENT="Porch Light, a 4K homebrew game for the Atari 2600 VCS. Development notes.">
+<style type="text/css">
+body{margin:0;background:#1a1410;font:12px Verdana,Arial,sans-serif;color:#e8dcc8}
+a{color:#ff9d3c}a:visited{color:#d98a4a}a:hover{color:#fff}
+.wood{background:repeating-linear-gradient(90deg,#5a3418 0,#6e4220 7px,#4e2c12 11px,#7a4a26 19px,#5a3418 26px);border-bottom:3px solid #000;padding:14px 0}
+.ridges{background:repeating-linear-gradient(0deg,#111 0,#111 3px,#2a2a2a 3px,#2a2a2a 5px);height:22px;border-bottom:1px solid #444}
+.label{display:inline-block;background:#111;border:2px solid #c8c8c8;padding:8px 22px;font:bold 28px "Arial Black",Arial;letter-spacing:4px;color:#ff9d3c}
+.label small{display:block;font:11px Verdana;letter-spacing:2px;color:#c8c8c8}
+td.side{background:#241c16;border-right:1px solid #3e3024;vertical-align:top;padding:10px;width:170px}
+td.main{vertical-align:top;padding:14px 22px;background:rgba(26,20,16,.9)}
+h3{font:bold 13px Verdana;color:#ff9d3c;border-bottom:1px dotted #6e4220;margin:18px 0 6px}
+.entry{margin-bottom:16px;line-height:1.55}
+.date{color:#9a8a74;font-weight:bold}
+pre{background:#0e0b08;border:1px solid #3e3024;color:#c8e0a0;padding:8px;font:11px "Courier New";overflow:auto}
+.late{font-family:Georgia,serif;font-size:13px;background:#2a2018;border:1px dashed #6e4220;padding:10px;color:#f4ead8}
+</style>
+<style id="tile">html,body{background-image:url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAsICAoIBwsKCQoNDAsNERwSEQ8PESIZGhQcKSQrKigkJyctMkA3LTA9MCcnOEw5PUNFSElIKzZPVU5GVEBHSEX/2wBDAQwNDREPESESEiFFLicuRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUX/wAARCAEAAQADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDjZmysP+6P5VE3AxTmOYoT6KR+NMzXKj0Rvc457VYt15dj0ACj3JquoyR+dWk4i6c8/wAqTCQ6Qgke3y5/z9ahkY5z6VM+AMDHrVeRuopIRH0/WilpKoob6009acab/EPrVAxQcOPqf0qRR8hz1zio4xkjv8xH86kXo59W/oKTEOH3/wAKbJ/SnD75prDikBC52gnHQVHjH/AFFSSDcFHqaT+HJHLEHFWiGKBhSOpJ/rS9cD1oB6n0GaOgx36UFIUc89s8Uo6fWkI4xS9zSLCnH7ppOhpf4T9akQwg5B7D/wCvTv8Alr+ApG5U/UfzFKf9cPcCmCFToKd601euKk680gImGcY/iNJnO764p5HzKOxNLxjOO+TQBGBkt78Ug6g/U07PzfjTV4P0qgAZ4z1/+vS9z9KQ5DAHrxSjpQSSqc249mpp6UiNkMv40E1I0PiXcwq1/EB2XPNRQJhc9zT2Py/55qWJjSxYE5BGeMf5+tQOfm4+lTscKPU9KrsKENABQRSDqfzpzdKoLkZpmdpBPQZP6Gnmon+63sD/ACNUgZJFkAk8HOcVKOmPxz71GgOMc++amA+YenSkx9BOrNikYZBpScAk+lNLAcE8t0FSIhJ5J9BgUc7VJ70zOYiR1dtoqztynA4H9Kt6E7kPc5HJI4FKOTk9qXGN3rmgDH50DSF96QdDQelA52jpk5oLHHqTS9j9aTIPOOKM8GpEDfdb6ZoP3lNHUfhQOgpiF71KORn86i64p+QFA9RSGLjmm4wmKd/Dmg/cNIZFjNNH3qeOtNPQ/WqBiH76/hQKD99frSHgUyGOQ4Ye5qVEy3PXsKhQZYe1WYh1I/OpkBOcKMDtUZbJoc846VEz4GB1qUIexJBPftUT8N+FOU5Qg+9Nl6j6D+VNFIaD81OJ+Wo+rfWnk5GaYhjcY+tRsOH/AN3+hp56U1/4/oapAyVRwOOKdnknp3pq54/3sCnJzj3FSxsUgHIPeo5G4RiRnPOPfin56VG4yQCeAen+fqaEJjFQDaMdM4qUv+7C+uaYTyv0P9KcP9WD68VTAO/1pOxpT97P1pD3pFCEZ49aTJyzDtwKU9jQgGVz06/lTAfjBReuBk0jfdGaRTliSewFKeR+tIQ0dKXNIe1KDzQA4UGkHWlpFIcp4NOH3SKatOz8rfSkDI6QjOfane9J3PvVARtwc0MPm/GlbtSH7xpkMVcjFWYjwB2AqsvJFWIzjJ9Sf8KmQglO05Pbkmoj059c06bk49TTTgsQB2xQgHJySPX+oP8AhRIQSDnPyj+VIh+QH1Iz+tN9vajqUJnBBNO/gph5P409j8uO/WmAymSH5W9xTjxTXHbFUJkudsY9ev608jB47VGMlGxjJyB+dSn74A96hj3EP3iO2ajk++foD/OpO+f89Kjfr/wE0ITEbgE+gNHICAf3wP0pDypHqCKMHeP9kM38qoB56mkPU0E8k/56Ud2pFidvxo/uj1zR2pCcc+hpiFU8Mf8AapTwB7Ui9SPr/n9aXPFIQh64oBpM5GfSlHXimId3FKetN9KdSKQ4HHNKv3TTR0NOz8uPpUjGHvQeDil65pp61QMGHWmnsfalNN7UyWKvBz6VKpwqj1wP61FjGaepyQfTJpMkVzyDTR/Slfov0NIO30oGOU4+maafWnKRgj3pnWgoABnPpSk5JNIx6CkPPFMTE7Uh5I+oFKefwppOMn0yf0pkskj5jye4JxUp9fRaZGMIPYU4dMZ9hUMaEPH5Ux+v4YqQ/eOeg/pUWc+5OKEDEJAwT2JpSTkn/ZAH50jYGe/P9KXOWHpnNUCDtS/xGmjpzTu9BSAdfwpoGc+4pe4pAefxoAUHjd6c/wCf0obgZoXHI7YzQeV+hwaRI33pw4xTR3FKOcevemA4dad603uaWkNDhyfrR1H1o9/Xig9vpSKA9qaRyfwpaTNMGFNNONNPX9aZLA85py/cP0NNHSnx9RnpzSZIOeBSDt9KH4WhR834CgfUXoxFJ0XPc8ClY5dvTNI3JA9KChG+8aQ8Gg8sfrSUyRD0xSN0+uaU+g9KG6A0ySUH5SB64/WnDhvZRTU+83sacAenc81DLQ0/cxnljimAfMMd6c7ZbjtwPrQBhkHvmmJjWHWkHShjz+VJ0I/GmIdjBPvQD0o/+t/Kk9KChTwR9aToT9aU0n8RoGIpw4PXsf50q9CvX/63FIBkn86XPIP+fQ/0oJEpw6tj6008fgaVRjH+6RQIcOp+lKKQU4dhSZSDuKCetHqaM0igoHWkopgB6Uw9/wAaf2pp7U0QxAaevf8AOmnr9KVDzQIV+U+tCnkUfw49KReB+lIfUVfvUndaF/i+lH8QoKE7/jSUo6009KZId6CPkH5Ud80HoB70ySVB29eTTwfvN7cU0dCaU8KBUFoYBghe+eaO4P1H8qF7sc0Hqi/jTExjc9KDztOeoz/KiQ/vCPQUg4RPrj9aZI7sDSdqUd6QdKCkBoPBpT2pDyRQMBw30pMHGPQkUpGW+oxRnJH+0KBCP0PqRSj7z47f4CjsCfWhAdoz1brQIcOpFOHrSetKOoHpUloPakB60E/rxQODimAUlL3pO1AmL14pp6U8feP1odcUAxh649f/AK9IP50pNIe1MkeDSDgkUUUhir396O9IpxRQMQDikboacKa1MTD/ABoUc5oHf2pyUCJAOKRsE7uuM4FPYYUUnA+gqChmMKFPrk0mCWBpSDtUfxMfyobAAqgZD96Zj+Q/GlP3R9aSIfvG+gzTj92qIWw48FqaKX+9Te5+tIYvpSjtSHtThQUI39aQ8bfbilPSmt6e4/nQJjscEUA96Q8nA707qfagQo64pQeM0g5oJzx7VJaDv+tGPmoH3h70gOcH3pgKeooHb60H71A6/SgTFA4z6mnBgyEGmnoox/nrSDigbWg3qfoaQ9CfxoPXGM80oGAB7UyBR0pKQdM0tA0ApR0NNzyR6Uo64oGHSg9M0HvSdqBAOn1OaVKTt+lOTg0MRO33celMC7gM9CefpmlBzjPr/Q0DhagoQnL59jTH7fjSt1IHYYpG5K+4qkEiOEct7mlP3QfU0RHC5+poP3UFPqR0F7031p3rTaYxR2p2KQf0p3c1JY09PyprHDD6/wBKceSB6mmH5s/j+vFNEsf6mlFB5b6GgUhCngUHr+FKPvZ7Ck9zSLQDgj60i8KKUdvak/uimArfeoH3T7mgn5iffFL2X25oGKepJpMc/lSsMLn1p7rgKfc0gZAMeYDQMYGTQv8ArP8AgNOK4H4mqJsN9frQD0/Kg9PxpKBPQP48+vFA6DPOKD0460oHzke9AARg0Cg/XrSngfSgBp64pynqab7+tAPIoEiYdc++f0NO6qR0/wAmmrSr1H0P+f51DLGHk5xjikbgr9KReAfpSMTu/CqJY1Puj6Up5f8ADpSL0/GlHLE+ppki/wBaTtSk0h54oKQ5aB0pR0pOgNIoTo2fQU1eg+tOHP4nFNH3V+maZDFHI+pp/vTRSkcAUgQvQAUHvR1o7njr/KkWH9Wo/izQOSD9TSdgfU0wF7UvU0d8UA857ZoGPAzAx7gDH5miQ8Ko9M/pTlGI1B/iKZ/mf51G55+i0hDE5kP0p7jr9aSEEy/59DSvzTe4DKQ9adjkD3FI3amJjR1pwzyQaQD5hTv4QPWhiE7A47f1pCO1KeSB26UE4yfakA1uv0pF60UL296onqTKeV/CnA4H0pi08nrUM0I+m4U1vvfhTmPLfQU1jgk+lNEMatOHApqjpn0pSeMetUIBQvWjPFOAwoNItCjpSE4B/wA9qcelMbo3+e1IY0HAB9yf0pQMKB7Cmnp+Df0pxpkCjp+FPamD+lPPQfSkCDt7c0gyT9TStyoUd6Rvvn2GKRYfwn3oPLqPQE0HsPQUA8s3tTAUcAk0dsfhQOMA/U/hQvJXP1NAyWQ88dh/9aom5J/AU9uVye5A/rTRyrH1NIB0HCu57Cmn3qRRi3Qf3zuP0qI5x70dSQHJH1pD0p2MflSN/SmA0AllxTugz17ClUYbPtilPyqf9n+dK4hjcMo96ax5x70vVx9aaeoOevNUgY2nIOhNCjNOoYRQ5eCKcxpE5YGhqkpjGPNIwycfjQ9BPf14qiGIM4z6mg9aXHIHpTfU0xAKkPUD0pgHNP8AekzRbC/40zs30p3amY6/SkgEx8v0z/OlPT60n8LH2/rTjTIDpTjyuaYe/wCFP/gI96QIVeuSfWkPX9aVfuj3JpGP60ixM8E+tKo7elIeuPTFLnCkjqeBTBAOQffCj6U4ckmkHyge2aBwAPf+VAx7nG0egJpF/wBX+tI/LEewFLn9yT6nFICVv9Xnt90VD1I/OrEi7LeIEckZP1NVwM/ypIlBSH7xp+OM03GWNMZIowajl4G3v941Oo5JNVS25mPqMUluSB4b6dPzpp6gegperqPxpuckt71aBj14WjvQBwBSjrSKQ8dQKaTzSg5P1FN680hDX7j0pO49qVvv0g6e5qiWJ60UGj1piHKcZPoKXoo7mkB+al9qRoO/hFMHenfwikAw5HtikMYOmPb+ppT0FB4De3+NB+6KZDA9/rS5+Wk70DnigEP6AD0oP3x7UoPBJ+tNx8vuakoM5yfU5pTywHoP1pD6d6X+In1NMAPf8AKcBlwPTimryyj8aUH5WbuaBiZ6t65NPYfuFHrTD2FPJzGp7DikDLFwdyA/hVdeo/OrE4/0eJe5Az9T1quD81JbEokxhTUYHI9zUhPy0xPvj6UFEsnCnHsKqtwwHtVqQYQe5qtIcMT7ZoiQMzgFh3GBQByFpwHIB6IoH401e59eKsB/U5o7Unel7GkUKKF5JHpQO9EfLH6UhDH4JNIPve1PcZIplUhMbS9zQfWk9KZI5T0NL2P0pB2pR0J98fypGiHAcAH+9SdwfbNL3/M0nU/hSGIwwX/OkH3RTsdSeu2kUfLQSxKOmKUD5vqKTqCcdKYWH9cAUDlj6DilHyg56gUKMD61IxpPU0HgfhRQTz+tMBR/Efwp3oKYvAFOoGIecCp0UNEi9gSxqBuBmpo2CxEZ5PFJiZLcNmNT6Z/lVbGP5VZmGLRD65/nVc9aSEKTxRF9+mE0+EZfHtTexXQlkOdo9s1VYFjgfTNW5OCgz2H8qroPn6dMmlEhCMM/KOrMSabj0qZVwrNnnaP1qKqTKQg/1g+v9DS9V+ppF6k/Wl6YHoKAFHeiPqfpigcfzohH7pWP8R/rSYuoEZJ/KozUvr71G4wxHpTQMTvTR2pwPNNPHNUQKv3T9aeP65qNfuGn0i4iqeSaP60nrTuopFCfwn6UAfKaD0PvS9jQJjc/Mp9jSgD5h2zSD730FKvWgEKeQ3vxTjy34mjsPU5pvYj8aQMQ0h6H8qU80g5I+uaYDv4senFGflz75pGOFJ70AYOPSgbF/iGe3JpY+cA+lNz8vuT+lPi60CRbmH+iR/739aqnp9atXB/cxj15/marfwj61KJGHrU1sD5jEdQP6VCetWLUfPkjuSffim9insLLzIACCABz6/5xUIBA7ZZRVhshVzyWGOPQE4qMjBT1xUolDWICEVEaczAnA9abVIoaOgHvQT+tHf6Ck71QMeDhiewoiP7vJ6LgD9KafukdzxTx0PBxwR+dSwFxzj2qOQcn8Kkz834GmyD5jQgIj96mucKTTjUbncMep6/lVmbJAOo/z1NOzTR95j75/Sl9B7UFIUUopBzz6mnCkWJ3pe1HpS9BSExmPn+oper49hSHqPr/AI05R+9Ge6igEOzwPpSH19KFHyL9MUevvSGNzhTQvWhumKB1P4CmICMso9TSKfvHuTS/8tM+i0g6Ae9MBT1+gpyEAg009SfrSjhx7YpCP//Z") !important;background-repeat:repeat !important}</style>
+</HEAD>
+<BODY data-status="PORCH LIGHT - a 4K Atari 2600 homebrew - 128 bytes of RAM - 76 cycles per line - no frame buffer - no dog (cut for space) ">
+
+<DIV CLASS="wood"><CENTER>
+<DIV CLASS="label">PORCH LIGHT<small>a homebrew for the atari 2600 vcs &middot; 4K &middot; NTSC</small></DIV>
+</CENTER></DIV>
+<DIV CLASS="ridges"></DIV>
+
+<TABLE WIDTH="100%" CELLPADDING="0" CELLSPACING="0" BORDER="0"><TR>
+<TD CLASS="side">
+<B STYLE="color:#ff9d3c">THE CART</B><BR>
+Cartridge: 4K, no bankswitching<BR>
+RAM used: 121 / 128 bytes<BR>
+Players: 1<BR>
+Controller: joystick<BR>
+Status: <I>binary done, cart run ???</I><BR><BR>
+<A HREF="game_porchlight.html"><B>&raquo; PLAY PORCH LIGHT</B></A><BR><BR>
+
+<CENTER><IMG SRC="gif/joystick_black.gif" WIDTH="100" HEIGHT="120" ALT="joystick"></CENTER>
+<PRE STYLE="font-size:10px;color:#c8e0a0;background:none;border:0;padding:0">
+  RAM MAP (128 bytes)
+  $80 ######## gloria
+  $88 ######## porches
+  $90 ######## moths
+  $98 ######## scroll
+  $A0 #####... sound
+  $F0 ######## stack
+</PRE>
+<B STYLE="color:#ff9d3c">MY TOOLS</B><BR>
+DASM (assembler)<BR>
+z26 and Stella (emulators)<BR>
+Starpath Supercharger<BR>
+a 2600 Jr. from a garage sale<BR>
+a 13" TV that hums<BR><BR>
+
+<B STYLE="color:#ff9d3c">ELSEWHERE</B><BR>
+<A HREF="pinwheel.html">Pinwheel Software</A><BR>
+<A HREF="pinwheel_diary.html">DIARY.TXT</A><BR>
+<A HREF="kestrel_gbc.html">kestrel's GBC port</A><BR>
+<A HREF="index.html">Nightlight Ring</A><BR><BR>
+
+<DIV STYLE="border:2px solid #ffcc66;background:#000010;padding:4px;text-align:center;font-size:10px;color:#c8c8e8">
+<A HREF="index.html">Nightlight Ring</A><BR>
+<A HREF="nowhere.html">&laquo;</A> &middot; <A HREF="nowhere.html">rand</A> &middot; <A HREF="kestrel_gbc.html">&raquo;</A>
+</DIV>
+</TD>
+
+<TD CLASS="main">
+
+<IMG SRC="gif/arcade_stick.gif" WIDTH="100" HEIGHT="80" ALT="joystick" ALIGN="RIGHT"><P><B>Hi. I'm Dana.</B> Half of <A HREF="pinwheel.html">Pinwheel Software</A>, back in the 90s. After the web company let me go
+I needed something to do with my hands, so I'm writing a game for a console that stopped being made
+before I could drive. These are my notes. They are mostly for me.
+
+<h3>Dev notes</h3>
+
+<DIV CLASS="entry"><SPAN CLASS="date">04.17.2001</SPAN><BR>
+The web company folded on a Tuesday. Everyone got a box for their desk stuff. My box had a stapler and
+a Glowworm Lane floppy in it, which I don't remember bringing.<BR>
+Someone on a newsgroup pointed me at the Stella mailing list, where people still write new Atari 2600
+games. It started in 1996, around the Supercharger CD project, and it's still going. I joined. I've been
+reading the archives until 3 AM.</DIV>
+
+<DIV CLASS="entry"><SPAN CLASS="date">05.02.2001</SPAN><BR>
+Things I've learned about the 2600:<BR>
+&bull; It has <B>128 bytes</B> of RAM. Bytes. My Glowworm save files were bigger than that.<BR>
+&bull; There's no frame buffer. You don't draw a picture, you draw <I>each line as the TV beam passes</I>.
+They call it "racing the beam." You get 76 CPU cycles per line, and there are 192 lines you can see.<BR>
+&bull; For graphics you get a background "playfield," two players, two missiles and a ball. That's it.
+That's the whole budget.</DIV>
+
+<DIV CLASS="entry"><SPAN CLASS="date">06.10.2001</SPAN><BR>
+The design: one street at night, porches scrolling past. You light each one before the sun comes up.
+The moths come to the lights. Gloria the glowworm is... the <B>ball</B> now. One object, a few pixels wide.
+She would be furious. She'd also understand.
+<PRE>
+; the kernel, roughly
+Kernel:   sta WSYNC        ; wait for the beam to reach the left edge
+          lda PorchGfx,y   ; this line's slice of the porch
+          sta PF1
+          ...              ; 76 cycles. no more. not one.
+          dey
+          bne Kernel
+</PRE></DIV>
+
+<DIV CLASS="entry"><SPAN CLASS="date">08.23.2001</SPAN><BR>
+FIRST TIME ON REAL HARDWARE. The Supercharger plugs into the cartridge slot, and you load the game into it
+through your PC's <I>sound card</I>, like an old cassette. My computer screamed at the Atari for a few seconds,
+and then there she was on the humming TV. A yellow dot on a blue street. I cried a little bit. Don't tell Wes.</DIV>
+
+<DIV CLASS="entry"><SPAN CLASS="date">11.06.2001</SPAN><BR>
+The picture keeps rolling on the real TV but not in the emulator. Someone on the list explained: every frame
+has to be exactly the same number of lines, or the TV loses its grip. One of my branches took an extra line
+when a moth was on screen. The moths were literally shaking the picture. Fixed.</DIV>
+
+<DIV CLASS="entry"><SPAN CLASS="date">02.14.2002</SPAN><BR>
+Out of room. 4,096 bytes and 4,073 of them are used. Something has to go. I cut the dog.<BR>
+The dog is resting. Again.</DIV>
+
+<DIV CLASS="entry"><SPAN CLASS="date">09.30.2002</SPAN><BR>
+Posted a binary to the list. The nicest feedback I've ever gotten on anything: "the scanline timing is
+clean and the ending made me turn the lights off." Someone asked about doing a small cartridge run. Thinking about it.</DIV>
+
+<DIV CLASS="entry"><SPAN CLASS="date">03.08.2003</SPAN><BR>
+Wes emailed. He asked if I'd ever come back to Pinwheel. I said Pinwheel never left, it's resting.
+He sent me a Flash game about a moth. I played it four times.</DIV>
+
+<DIV CLASS="entry late"><SPAN CLASS="date">03.14.2009</SPAN> &nbsp;<I>(added years later)</I><BR>
+I never did the cart run. The binary is <A HREF="game_porchlight.html">here</A>, and it'll stay here as
+long as this page does. R. says the ring is closing at the end of the month. I'm back in Duluth.
+The porch light is on.<BR>&mdash;D</DIV>
+
+<P><HR SIZE="1" COLOR="#3e3024">
+<FONT SIZE="1" COLOR="#7a6a54">Made on Windows 98 SE with HomeSite and a lot of tea. Best viewed in Internet Explorer 5.5 at 800x600.<BR>
+Atari 2600 is a trademark of its owner. This is a fan project and is not endorsed by anyone, including the TV.<BR>
+Last updated 03.14.2009</FONT>
+
+</TD></TR></TABLE>
+<SCRIPT SRC="fx.js"></SCRIPT>
+</BODY>
+</HTML>
