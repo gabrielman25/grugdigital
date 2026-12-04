@@ -231,7 +231,8 @@ rewrite**: each page keeps its markup and scripts and loads, just before `</head
   `/nightlight/`; always with `?spooky` in the address) one banner is Rent-A-Hitman (a parody site), Enrick's Mirror,
   or the patient orientation page (`nightlight/orientation.html`, the owner's YouTube video embedded). Only on the
   directory, help, legal and developers' pages and in `/nightlight/`: never on the Arcade, the kids' and Pearls pages or
-  the restaurants' page.
+  the restaurants' page. The directory (`index.html`, Nightlight Ring column) also lists all three
+  plainly (the owner's call), the two outside sites marked "not ours".
 - **The GIFs** are `/nightlight/gif/` ones (third-party, decoration only), added by `retro.js` per section.
 
 ## The look: classic for the Arcade, modern for everything else
