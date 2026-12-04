@@ -185,6 +185,31 @@ characters). Get the exact addresses from the commit's **Cloudflare Pages** chec
 `gh api repos/gabrielman25/grugdigital/commits/$(git rev-parse HEAD)/check-runs --jq '.check_runs[] | select(.name=="Cloudflare Pages") | {status, conclusion, summary: .output.summary}'`
 and link straight to the pages that changed. A preview also falls back to the legacy site, so old pages work there too.
 
+## The 90s look over everything (December 2026, the owner's call)
+
+The owner had the whole site rethemed in a 1990s style, with the old site archived first on the branch
+`archive-2026-12-03` (the commit that was live before). It is a **layer of stylesheets over the looks below, never a
+rewrite**: each page keeps its markup and scripts and loads, just before `</head>`:
+
+```html
+<link rel="stylesheet" href="/static/retro.css">
+<link rel="stylesheet" href="/static/retro-modern.css">   <!-- or retro-classic.css (the Arcade) / retro-site.css (site.css pages) -->
+<script src="/static/retro.js" defer></script>
+```
+
+- `retro-modern.css` goes over `static/modern.css` and `/agents/`'s own copy (the directory, help, legal, 404, /build/,
+  /restaurants/, /packs/ and every pack page: `src/packs/build.py` writes the lines, so keep them there). `retro-classic.css`
+  over `arcade/arcade.css` (`/arcade/`, `/arcade/place/`). `retro-site.css` over `static/site.css` (Pearls, /tizzy, /itch,
+  /minecraft/). The games themselves, both Avatar Studios and `/agents/minecraft/` are left alone.
+- The look: the owner's tiles in `static/retro/` (stars for the directory, chain-link for the developers, kitchen tile for
+  the restaurants, parchment for privacy and terms, green mesh for the Arcade, a green carpet for the small pages), content
+  in bevelled boxes on the tile, grey Windows bars and buttons, navy title bars, Times headings, Verdana text, blue links.
+  It overrides the font stacks, so Allo is still linked but these pages show Verdana and Times.
+- `retro.js` adds the **Nightlight Ring box** above the footer (Grug Digital is member #10 of the ring; Prev / Random /
+  List / Next go to `/nightlight/` pages), a fake status bar along the bottom (`<body data-status="...">` sets its line) and
+  a star trail after the mouse (mouse only; off for reduced motion or `<body data-no-trail>`). It only adds elements.
+- A new page in any section adds the three lines. To undo the whole thing, take them out: nothing else depends on it.
+
 ## The look: classic for the Arcade, modern for everything else
 
 **The Arcade side is the only part of the site in the classic look.** Everything that isn't about the Arcade is modern

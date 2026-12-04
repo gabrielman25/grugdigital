@@ -1,0 +1,45 @@
+/* The 90s look over the Arcade's classic pages (/arcade/ and the game pages, /arcade/place/), December 2026: goes after
+   arcade/arcade.css and changes only how things look. The slow Grug City pans give way to the owner's green mesh tile,
+   the shiny green nav becomes a grey Windows bar, the dark shiny tabs become navy title bars, the orange strip goes yellow,
+   buttons are bevelled, and the type is Verdana with Times headings. Shared pieces: static/retro.css. */
+body{background:#0a2a05 url(/static/retro/green-mesh.jpg) repeat}
+.bgfx{display:none}
+#Container,#Container *,.sky,.sky *{font-family:Verdana,Tahoma,Arial,sans-serif!important}
+h1,h2,h3,#Spotlight .txt h2,.UnderCon h3{font-family:"Times New Roman",Times,Georgia,serif!important}
+
+/* the column sits in a bevelled frame */
+#Container>#Header,#Body,#Footer{box-shadow:none}
+#Body{border:4px ridge #c0c0c0;background:#ffffff}
+
+/* the nav: a grey Windows menu bar */
+.Navigation{background:#c0c0c0;box-shadow:inset 0 2px 0 #fff,inset 0 -2px 0 #808080;border:2px solid #000}
+.Navigation li>a{color:#000;text-shadow:none;text-decoration:underline}
+.Navigation li>a:hover{color:#000080}
+.Navigation .sect{color:#000080;text-shadow:none}
+.dropdown{background:#c0c0c0;border:3px outset #e8e8e8;border-radius:0;box-shadow:4px 4px 0 rgba(0,0,0,.45)}
+.dropdown .gen a,.dropdown .more a{color:#000}
+
+/* the announcement strip: yellow, red letters */
+.SystemAlertText{background:#ffff00;color:#cc0000;border:2px solid #000;font-weight:bold}
+.SystemAlertText a{color:#0000ee}
+
+/* box tabs: navy title bars */
+.StandardBoxHeader{background:#000080!important;border-radius:0!important;box-shadow:inset 0 2px 0 #3c3cc8,inset 0 -2px 0 #000040}
+.StandardBoxHeader::before,.StandardBoxHeader::after{display:none!important}
+.StandardBox,.StandardBoxGray{background:#ffffff;border:2px solid #000}
+.Tab{border-radius:0!important;background:#c0c0c0;box-shadow:inset 2px 2px 0 #fff,inset -2px 0 0 #808080}
+.Tab.on{background:#ffffff}
+.GameFilter li a{color:#0000ee;text-decoration:underline}
+
+/* buttons */
+#Spotlight .play,.gbtn,.Paging .Arrow,.lb .go,.rect .go{border-radius:0!important;border:3px outset #e8e8e8!important;box-shadow:1px 1px 0 #000!important}
+#Spotlight .play:active,.gbtn:active{border-style:inset!important}
+
+/* the game tiles */
+.AlwaysShown .thumb{border:3px ridge #c0c0c0;box-sizing:border-box}
+.GameName{color:#0000ee;text-decoration:underline}
+
+/* the footer */
+#Footer{background:#c0c0c0;color:#000;border-top:3px ridge #e8e8e8}
+.FooterNav a,.Legalese a{color:#0000ee}
+.Legalese{color:#000}

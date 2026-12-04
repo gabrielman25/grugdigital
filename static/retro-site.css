@@ -1,0 +1,17 @@
+/* The 90s look over the players' small pages that wear static/site.css (Pearls, /tizzy, /itch, the kids' Minecraft page),
+   December 2026: goes after static/site.css and changes only how things look. The owner's green tile under everything,
+   a grey Windows nav strip, navy title bars on the boxes, bevelled buttons, Verdana text and Times headings.
+   Shared pieces: static/retro.css. */
+html{background:#0a2a05}
+body{background:#0a2a05 url(/static/retro/grove.jpg) repeat;font-family:Verdana,Tahoma,Arial,sans-serif}
+h1,h2{font-family:"Times New Roman",Times,Georgia,serif}
+.site-top nav{background:#c0c0c0;border:2px solid #000;box-shadow:inset 0 2px 0 #fff,inset 0 -2px 0 #808080}
+.site-top nav a{color:#000;text-shadow:none;text-decoration:underline;font-family:Verdana,Tahoma,Arial,sans-serif}
+.card{background:#fff;border:4px ridge #c0c0c0;box-shadow:6px 6px 0 rgba(0,0,0,.45)}
+.card>h2:first-child{background:#000080;font-family:"Times New Roman",Times,Georgia,serif}
+a{color:#0000ee}
+.btn{border-radius:0;border:3px outset #e8e8e8;box-shadow:1px 1px 0 #000;font-family:Verdana,Tahoma,Arial,sans-serif;text-shadow:none;background:#9be338}
+.btn--ghost{background:#c0c0c0}
+.btn:active{border-style:inset;filter:none}
+.back{color:#ffff66}
+body>main>.fine,body>main>p.fine{color:#fff;background:rgba(0,0,0,.55);padding:4px 8px}

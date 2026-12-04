@@ -1,0 +1,87 @@
+/* The 90s look over the modern pages (December 2026, the owner's call): goes after static/modern.css (or a page's own copy
+   of it, like /agents/), changes only how things look, never what's on the page. Tiled backgrounds (the owner's tiles),
+   content in bevelled boxes floating on them, grey Windows-style bars and buttons, Times headings, Verdana text, blue links.
+   Each palette keeps its own tile: the directory (stars), the developers (chain-link), the restaurants (kitchen tile),
+   the privacy policy and terms (parchment). Shared pieces (the ring box, status bar, star trail): static/retro.css. */
+:root{
+  --display:"Times New Roman",Times,Georgia,serif;
+  --body:Verdana,Tahoma,"Segoe UI",Arial,sans-serif;
+  --mono:"Courier New",Courier,monospace;
+  --panel:#ffffff; --raise:#e6e6e6; --line:#808080; --line-hi:#404040; --text:#000000; --mute:#333333;
+}
+[data-theme=dev]{--panel:#000000; --raise:#101410; --line:#3a6a3a; --line-hi:#7fbf7f; --text:#e8ffe8; --mute:#a8d8a8}
+[data-theme=rest]{--panel:#fffdf7; --raise:#f3ece2; --line:#a08a78; --line-hi:#6c5f57; --text:#1f1613; --mute:#4d403a}
+
+html{background:#000010}
+body{background:#000010 url(/static/retro/stars.gif) repeat;font-size:15px;line-height:1.55}
+[data-theme=dev] body{background:#000 url(/static/retro/chainlink.jpg) repeat}
+[data-theme=rest] body{background:#fff url(/static/retro/kitchen-tile.jpg) repeat}
+html:has(link[href="/static/legal.css"]) body{background:#efe4c8 url(/static/retro/parchment.jpg) repeat}
+
+/* type */
+h1,h2,h3{font-family:var(--display);font-weight:bold;letter-spacing:0}
+h1{color:#000080}
+[data-theme=dev] h1{color:#9be33c;text-shadow:2px 2px 0 #003300}
+[data-theme=rest] h1{color:#a01a0a}
+p a,li a,dd a,td a,.a a,.doc a{color:#0000ee}
+p a:visited,li a:visited,.doc a:visited{color:#551a8b}
+[data-theme=dev] p a,[data-theme=dev] li a{color:#66ccff}
+[data-theme=dev] p a:visited,[data-theme=dev] li a:visited{color:#cc99ff}
+
+/* the top bar: a grey Windows menu bar */
+.nav{background:#c0c0c0;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:0;box-shadow:inset 0 2px 0 #fff,inset 0 -2px 0 #808080,0 2px 0 #000}
+.nav .brand,.nav .brand span{color:#000}
+.nav nav a{color:#000;text-decoration:underline}
+.nav nav a:hover,.nav nav a[aria-current]{color:#000080}
+[data-theme=dev] .nav .brand,[data-theme=dev] .nav nav a{color:#000}
+
+/* the content floats on the tile in bevelled boxes */
+header.top>.wrap,header.hero>.wrap,.sec>.wrap,section.end>.wrap,main>.wrap,main.doc .wrap,footer.foot>.wrap,.solo .in{
+  background:var(--panel);border:4px ridge #c0c0c0;padding-top:26px;padding-bottom:26px;box-shadow:6px 6px 0 rgba(0,0,0,.45)}
+[data-theme=dev] header.top>.wrap,[data-theme=dev] header.hero>.wrap,[data-theme=dev] .sec>.wrap,[data-theme=dev] section.end>.wrap,
+[data-theme=dev] footer.foot>.wrap{border-color:#3a6a3a}
+[data-theme=rest] header.top>.wrap,[data-theme=rest] header.hero>.wrap,[data-theme=rest] .sec>.wrap,[data-theme=rest] footer.foot>.wrap{border-color:#c9b9a6}
+.sec,header.top,header.hero{border-bottom:0}
+.sec{padding:22px 0}
+.sec.tight{padding:18px 0}
+header.top,header.hero{padding-top:22px}
+footer.foot{padding:22px 0 30px}
+.solo{min-height:0;padding:40px 16px}
+.solo .in{padding:26px 26px}
+
+/* buttons: grey and bevelled; the one main action keeps its colour */
+.btn{border-radius:0;border:3px outset #e8e8e8;background:#c0c0c0;color:#000;font-family:var(--body);font-weight:bold;box-shadow:1px 1px 0 #000}
+.btn:hover{border-color:#ffffff;background:#d0d0d0;color:#000}
+.btn:active{border-style:inset}
+[data-theme=dev] .btn{border-color:#e8e8e8;background:#c0c0c0;color:#000}
+[data-theme=dev] .btn:hover{border-color:#fff;background:#d0d0d0}
+.btn.go,[data-theme=dev] .btn.go{background:var(--accent);color:var(--accent-ink);border-color:var(--accent-hi)}
+.btn.lg,.btn.sm{border-radius:0}
+
+/* strips and steps become plain tables */
+.facts,.steps{border-radius:0;border:2px solid var(--line-hi)}
+.facts>*,.steps li{border-left-color:var(--line-hi)}
+.steps li::before{border-radius:0;border:2px outset #e8e8e8;background:#c0c0c0;color:#000}
+
+/* the home page's doors */
+.door{border-radius:0;border:4px ridge #c0c0c0;box-shadow:5px 5px 0 rgba(0,0,0,.4)}
+.door .btn{border-color:#e8e8e8}
+
+/* the footer */
+footer.foot{color:var(--mute)}
+.foot a{color:#0000ee;text-decoration:underline}
+[data-theme=dev] .foot a{color:#66ccff}
+
+@media (max-width:940px){
+  .facts>*,.steps li{border-top-color:var(--line-hi)}
+}
+@media (max-width:520px){
+  header.top>.wrap,header.hero>.wrap,.sec>.wrap,section.end>.wrap,main>.wrap,main.doc .wrap,footer.foot>.wrap{border-width:3px;box-shadow:3px 3px 0 rgba(0,0,0,.45);margin:0 6px}
+}
+
+/* links inside coloured panels keep the panel's own colours */
+.door p a,.door li a,.way p a,.way li a{color:inherit}
+/* Verdana runs wider than Allo: on a phone, let a long small button wrap instead of widening the page */
+@media (max-width:520px){.links .btn,.cta .btn{white-space:normal;height:auto;min-height:36px;padding-top:6px;padding-bottom:6px;text-align:center}}
+/* pages that name Allo in their own styles get Verdana too (code and pre stay monospace) */
+body :is(p,li,small,label,figcaption,td,th,dd,dt,.btn,.lead){font-family:var(--body)}
