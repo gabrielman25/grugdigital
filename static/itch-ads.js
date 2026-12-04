@@ -24,7 +24,7 @@
     return loading;
   }
   function take() { if (!order.length) return null; var p = order[at % order.length]; at++; return p; }
-  function price(p) { return p.price && !/^\$?0(\.00)?$/.test(p.price) ? p.price : 'FREE'; }
+  function price(p) { return p.price && !/^\$?0(\.00)?$|free/i.test(p.price) ? p.price : 'FREE'; }
   function color() { return COLORS[Math.floor(Math.random() * COLORS.length)]; }
   function a(cls, p, inner, style) {
     var label = p.title + ' on itch.io, ' + price(p) + ' (Grug Digital asset pack)';
