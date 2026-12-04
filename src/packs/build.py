@@ -55,7 +55,7 @@ HEAD = '''<!DOCTYPE html>
 <meta charset="utf-8">
 <link rel="preload" href="/static/fonts/allo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/fonts/allo.css">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=1000">
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="icon" href="/favicon.png">
@@ -145,7 +145,9 @@ HEAD = '''<!DOCTYPE html>
 <!-- the 90s look (static/retro*.css, static/retro.js) -->
 <link rel="stylesheet" href="/static/retro.css">
 <link rel="stylesheet" href="/static/retro-modern.css">
+<script src="/static/itch-ads.js"></script>
 <script src="/static/retro.js" defer></script>
+<script src="/static/archive.js" defer></script>
 </head>
 <body>
 <div class="nav">

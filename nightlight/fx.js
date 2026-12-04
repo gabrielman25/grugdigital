@@ -110,6 +110,21 @@
     bar.append(b, s); body.appendChild(bar); body.classList.add('fx-has-status');
   }
 
+  /* now and then a strange banner shows up at the bottom of the page (always with ?spooky in the address) */
+  if (Math.random() < 0.08 || /[?&]spooky\b/.test(location.search)) {
+    const S = [
+      ['https://rentahitman.com/rent-a-hitman', 1, 'background:#000;color:#cc0000;border:2px solid #cc0000', '<b style="font:bold 18px Courier New,monospace">RENT-A-HITMAN.COM</b><br><span style="font:11px Courier New,monospace;color:#aaa">Problems? We make them go away. Discreet consultations, 24/7.</span>'],
+      ['https://enricks-mirror.github.io/index.html', 1, 'background:#0b0b0b;color:#c8c8c8;border:2px solid #333', '<b style="font:bold 18px Courier New,monospace">ENRICK\'S MIRROR</b><br><b style="font:bold 18px Courier New,monospace;display:inline-block;transform:scaleY(-1);opacity:.2">ENRICK\'S MIRROR</b><br><span style="font:11px Courier New,monospace;color:#666">look into it. it has already looked into you.</span>'],
+      ['/nightlight/orientation.html', 0, 'background:#dfeee6;color:#1d3b33;border:2px solid #7a9a8a', '<b style="font:bold 18px Courier New,monospace">PATIENT ORIENTATION</b><br><span style="font:11px Courier New,monospace">Your stay begins soon. Please watch the video before you are admitted.</span>']];
+    const [href, ext, style, html] = S[Math.floor(Math.random() * S.length)];
+    const box = document.createElement('div');
+    box.style.cssText = 'width:468px;max-width:96%;margin:22px auto;text-align:center';
+    box.innerHTML = '<div style="font:9px Verdana,sans-serif;letter-spacing:2px;color:#999">ADVERTISEMENT</div><a href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : '') +
+      ' style="display:block;box-sizing:border-box;height:60px;padding:6px;text-decoration:none;overflow:hidden;' + style + '">' + html + '</a>';
+    const last = [...body.children].reverse().find(e => e.tagName !== 'SCRIPT' && e.id !== 'fx-status');
+    if (last && last.parentNode) last.parentNode.insertBefore(box, last.nextSibling); else body.appendChild(box);
+  }
+
   /* "MIDI" player: square-wave beeps through WebAudio, started by a click */
   const NOTE = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 };
   const freq = n => { const m = /^([A-G])(#?)(\d)$/.exec(n); if (!m) return 0; return 440 * Math.pow(2, (NOTE[m[1]] + (m[2] ? 1 : 0) + (parseInt(m[3], 10) - 4) * 12) / 12); };

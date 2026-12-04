@@ -28,3 +28,68 @@ body.has-status90{padding-bottom:24px}
 @keyframes blink90{50%{visibility:hidden}}
 
 @media (prefers-reduced-motion:reduce){#status90 span,.blink90{animation:none}}
+
+/* ---------- ads (static/itch-ads.js, static/retro.js) ---------- */
+.ad90{width:476px;max-width:100%;margin:18px auto;text-align:center;position:relative;z-index:3}
+.ad90-k{display:block;font:9px/1.4 Verdana,Arial,sans-serif;letter-spacing:2px;color:#999}
+.ad90-in{min-height:60px}
+
+/* Grug's asset packs on itch.io: loud, bevelled, cover picture, a price badge and a CLICK HERE */
+.itchad{box-sizing:border-box;display:flex;align-items:center;gap:8px;overflow:hidden;text-decoration:none!important;border:3px outset #e8e8e8;
+  box-shadow:2px 2px 0 #000;font-family:Verdana,Tahoma,Arial,sans-serif!important;position:relative;text-align:left;
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 6px,transparent 6px 12px)}
+.itchad:hover{border-style:inset}
+.itchad .ia-t{font:bold 15px/1.05 Impact,"Arial Black",sans-serif!important;letter-spacing:.5px;text-transform:uppercase}
+.itchad .ia-s{display:block;font-size:10px;line-height:1.25;opacity:.9}
+.itchad .ia-from{display:block;font-size:9px;opacity:.75}
+.itchad .ia-price{flex:none;background:#ff0000;color:#ffff00;font:bold 12px/1 Impact,"Arial Black",sans-serif!important;padding:6px 7px;transform:rotate(-6deg);border:2px solid #ffff00;box-shadow:1px 1px 0 #000}
+.itchad .ia-go{flex:none;background:#c0c0c0;color:#000;border:2px outset #fff;font:bold 10px Verdana,Arial,sans-serif!important;padding:4px 6px}
+.itchad .ia-new{color:#ff0000;background:#ffff00;font:bold 10px Verdana,Arial,sans-serif!important;padding:0 3px;border:1px solid #ff0000}
+.itchad .nocover{display:grid;place-items:center;background:#000;color:#9be33c;font:bold 14px Impact,sans-serif}
+.itchad .ia-mid{flex:1;min-width:0;overflow:hidden}
+.ia-ban{width:468px;max-width:100%;height:60px;padding:0 6px 0 0}
+.ia-ban .ia-cov{width:75px;height:54px;object-fit:cover;flex:none;border-right:2px solid #000}
+.ia-ban .ia-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ia-lb{width:728px;height:90px;padding:0 10px 0 0;gap:12px}
+.ia-lb .ia-cov{width:106px;height:84px;object-fit:cover;flex:none;border-right:2px solid #000}
+.ia-lb .ia-t{font-size:22px!important}
+.ia-lb .ia-s{font-size:11px;max-height:2.6em;overflow:hidden}
+.ia-lb .ia-price{font-size:16px!important;padding:8px 10px}
+.ia-lb .ia-go{font-size:12px!important;padding:6px 8px}
+.ia-rect{display:block;width:300px;height:250px;padding:0;background:#000;border-color:#e8e8e8}
+.ia-rect .ia-big{display:block;width:100%;height:100%;object-fit:cover}
+.ia-rect .ia-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:6px 8px;background:#000080;color:#fff}
+.ia-rect .ia-bar .ia-t{flex:1;font-size:16px!important}
+.ia-rect .ia-tag{position:absolute;left:6px;top:6px;background:#ffff00;color:#000;font:bold 10px Verdana,sans-serif!important;padding:1px 4px;border:1px solid #000}
+.ia-rect .ia-new{position:absolute;right:6px;top:6px}
+.sky .ia-sky{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:12px 8px;text-align:center;border:3px outset #e8e8e8;border-radius:0;box-shadow:none}
+.ia-sky .ia-k{font:bold 13px Impact,sans-serif!important;color:#ff0000;background:#ffff00;padding:1px 6px;border:1px solid #000}
+.ia-sky .ia-t{font-size:22px!important}
+.ia-sky .ia-cov{width:136px;height:108px;object-fit:cover;border:3px ridge #c0c0c0}
+.ia-sky .ia-s{font-size:11px}
+.ia-sky .ia-price{font-size:18px!important;padding:8px 10px}
+.ia-sky .ia-go{margin-top:auto;font-size:13px!important;padding:6px 10px}
+
+/* the strange ones (rare) */
+.spook{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:10px;width:468px;max-width:100%;height:60px;overflow:hidden;position:relative;text-decoration:none!important;text-align:left}
+.spook .sp-t{font:bold 18px/1 "Courier New",monospace}
+.spook .sp-s{display:block;font:11px/1.25 "Courier New",monospace}
+.spook .sp-go{flex:none;font:bold 11px "Courier New",monospace;padding:4px 6px}
+.sp-hit{background:#000;color:#cc0000;border:2px solid #cc0000;flex-wrap:wrap;align-content:center;gap:0 10px}
+.sp-hit .sp-s{color:#aaa}
+.sp-hit .sp-go{background:#cc0000;color:#000}
+.sp-hit .sp-fine{position:absolute;right:4px;bottom:1px;font:8px "Courier New",monospace;color:#555}
+.sp-mir{background:#0b0b0b;color:#c8c8c8;border:2px solid #333;flex-direction:column;gap:0;filter:contrast(1.2)}
+.sp-mir .sp-flip{transform:scaleY(-1);opacity:.18;margin-top:-4px}
+.sp-mir .sp-s{color:#666;letter-spacing:2px}
+.sp-mir:hover .sp-flip{opacity:.55}
+.sp-hos{background:#dfeee6;color:#1d3b33;border:2px solid #7a9a8a;justify-content:flex-start;padding:0 8px}
+.sp-hos .sp-h{flex:none;width:40px;height:40px;display:grid;place-items:center;background:#1d5a9a;color:#fff;font:bold 28px Arial,sans-serif}
+.sp-hos .sp-mid{flex:1}
+.sp-hos .sp-go{background:#fff;color:#1d3b33;border:1px solid #7a9a8a}
+
+/* GIFs */
+.gifs90{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:14px;margin:24px auto 0;position:relative;z-index:3}
+.gifs90 img,.gifbox90 img,.uc90{image-rendering:auto;height:auto}
+.gifbox90{width:126px;margin:0 0 8px;padding:8px 5px;border:2px solid #000;background:#000;text-align:center;font:bold 10px Verdana,sans-serif;color:#9be33c}
+.uc90{display:block;margin:0 auto 10px;max-width:100%}

@@ -85,3 +85,11 @@ footer.foot{color:var(--mute)}
 @media (max-width:520px){.links .btn,.cta .btn{white-space:normal;height:auto;min-height:36px;padding-top:6px;padding-bottom:6px;text-align:center}}
 /* pages that name Allo in their own styles get Verdana too (code and pre stay monospace) */
 body :is(p,li,small,label,figcaption,td,th,dd,dt,.btn,.lead){font-family:var(--body)}
+
+/* a fixed-width page, like the old days: the column is always 960 px (phones get a 1000 px wide viewport on these pages) */
+body{min-width:1000px}
+.wrap{width:960px;max-width:none;box-sizing:border-box}
+/* Verdana runs wider than Allo: tighten the top bar so its links fit the 960 px column */
+.nav .wrap{gap:14px}
+.nav nav{gap:12px;font-size:13px;margin-left:0}
+.nav .right .btn{font-size:12px;padding:0 9px}

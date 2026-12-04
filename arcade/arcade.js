@@ -152,8 +152,12 @@
     if ($('Banner') && !$('Stamps')) $('Banner').insertAdjacentHTML('beforeend', `<div id="Stamps">${stamps}</div>`);
     const lg = document.querySelector('#Footer .Legalese'); if (lg && !document.querySelector('#Footer .Stamps')) lg.insertAdjacentHTML('beforebegin', `<div class="FooterNav Stamps">${stamps}</div>`);
     /* our partner in the 728x90 banner and the 300x250 box about half the time (the page's own ad the rest) */
+    /* the rest of the time, mostly Grug's own asset packs on itch.io (static/itch-ads.js), which are most of Grug's revenue */
+    const IA = window.GrugItchAds;
     const lbBox = $('Leaderboard'); if (lbBox && Math.random() < 0.5) lbBox.innerHTML = WDAD.leader();
+    else if (lbBox && IA && Math.random() < 0.8) IA.load().then(() => { const p = IA.take(); if (p) lbBox.innerHTML = IA.leader(p); });
     const rect = document.querySelector('#GamePageAdDiv .rect'); if (rect && Math.random() < 0.5) { rect.outerHTML = WDAD.rect(); const n = document.querySelector('#GamePageAdDiv .rect-note'); if (n) n.textContent = 'Our partner: an indie console family'; }
+    else if (rect && IA && Math.random() < 0.8) IA.load().then(() => { const p = IA.take(); if (!p) return; rect.outerHTML = IA.rect(p); const n = document.querySelector('#GamePageAdDiv .rect-note'); if (n) n.textContent = 'Our asset packs on itch.io'; });
     const drop = $('dropNav'), tog = $('gamesMenuToggle');
     if (drop && tog) {
       const setDrop = on => { drop.classList.toggle('open', on); tog.setAttribute('aria-expanded', on); };
@@ -226,18 +230,22 @@
             <div class="sub" style="margin-top:10px;color:#3a3a6a">Roblox UGC for your avatar</div>
             <div class="figs" style="height:120px"><img src="${R6('grug')}" alt="" style="left:50%;translate:-50% 0;height:116px"></div>
             <div class="cta">Shop on Roblox ›</div>`, 'KimiLand on Roblox (sponsor)');
-        return { L: [ads.discordLive, WDAD.skyA(), ads.igGrid, kimiA, ads.ytLatest], R: [ads.ytStack, ads.discordWho, WDAD.skyB(), ads.igChars, kimiB] };
+        // two of Grug's itch.io asset packs a side (static/itch-ads.js), a different pack each time
+        const ia = () => { const p = IA && IA.take(); return p ? IA.sky(p) : null; };
+        const L = [ads.discordLive, WDAD.skyA(), ia(), ads.igGrid, kimiA, ia(), ads.ytLatest].filter(Boolean);
+        const R = [ads.ytStack, ia(), ads.discordWho, WDAD.skyB(), ia(), ads.igChars, kimiB].filter(Boolean);
+        return { L, R };
       }
       function run(box, list, delay) {
         box.innerHTML = list.join(''); const els = [...box.children]; let i = 0; els[0].classList.add('on');
         if (els.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         setTimeout(() => setInterval(() => { if (document.hidden) return; els[i].classList.remove('on'); i = (i + 1) % els.length; els[i].classList.add('on'); }, 9000), delay);
       }
-      S.get().then(d => { const b = build(d); run(L, b.L, 0); run(R, b.R, 4500); });
+      Promise.all([S.get(), IA ? IA.load() : null]).then(([d]) => { const b = build(d); run(L, b.L, 0); run(R, b.R, 4500); });
       // "Users online" over the games list: the Grug Discord's live count (hidden until there is one), a link to join
       const uo = $('UsersOnline'), online = d => { const n = d && d.discord && d.discord.online; if (!uo) return; uo.href = (d.links && d.links.discord) || uo.href; if (n) { uo.querySelector('b').textContent = S.n(n); uo.hidden = false; } };
       S.get().then(online); setInterval(() => S.get().then(online), 90000);
-      for (const box of [L, R]) box.addEventListener('click', e => { if (!e.target.closest('a.ad') || e.target.closest('a.sp') || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); S.popup(); });   // a banner opens every social, side by side
+      for (const box of [L, R]) box.addEventListener('click', e => { if (!e.target.closest('a.ad') || e.target.closest('a.sp') || e.target.closest('a.itchad') || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); S.popup(); });   // a banner opens every social, side by side
     })();
     /* Pearls (the small green button where the classic page had Login) */
     function pearls() { if (!P) return; $('pearls').hidden = false; $('pearlN').textContent = P.balance().toLocaleString(); }

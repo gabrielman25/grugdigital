@@ -43,3 +43,20 @@ h1,h2,h3,#Spotlight .txt h2,.UnderCon h3{font-family:"Times New Roman",Times,Geo
 #Footer{background:#c0c0c0;color:#000;border-top:3px ridge #e8e8e8}
 .FooterNav a,.Legalese a{color:#0000ee}
 .Legalese{color:#000}
+
+/* the Arcade's own ads (not Warpdrive, not KimiLand): 90s banners */
+.lb:not(.wd):not(.itchad){border:3px outset #e8e8e8;border-radius:0;box-sizing:border-box;background:#000080 url(/static/retro/stars.gif)!important}
+.lb:not(.wd) .t b,.lb:not(.wd) .t{font-family:Impact,"Arial Black",sans-serif!important;color:#ffff00!important;text-shadow:2px 2px 0 #000}
+.lb:not(.wd) .go{background:#c0c0c0!important;color:#000!important;border-radius:0!important}
+.rect:not(.wd):not(.itchad){border:3px outset #e8e8e8;border-radius:0;box-sizing:border-box;background:#00ffff!important;color:#000080}
+.sky .ad:not(.sp):not(.itchad){border:3px outset #e8e8e8;box-sizing:border-box;box-shadow:none;border-radius:0}
+.sky .ad:not(.sp):not(.itchad) .h{font-family:Impact,"Arial Black",sans-serif!important;letter-spacing:1px;text-shadow:2px 2px 0 #000}
+.sky .ad:not(.sp):not(.itchad) .cta{border-radius:0;border:3px outset #fff;background:#c0c0c0;color:#000;font-family:Verdana,sans-serif!important}
+.sky .dc,.sky .dk{background:#000080 url(/static/retro/stars.gif)!important}
+.sky .yt,.sky .yk{background:#cc0000!important;color:#fff}
+.sky .ig{background:#ff66cc!important}
+.sky .cr{background:#ffccff!important}
+.sky .thumb,.sky .grid span{border:2px ridge #c0c0c0;border-radius:0}
+
+/* a fixed-width page, like the old days (the phones' viewport is 1000 px wide on these pages) */
+body{min-width:1000px}

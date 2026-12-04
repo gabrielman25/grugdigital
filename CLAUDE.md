@@ -42,6 +42,10 @@ a small fan wiki about the VTech V.Flash, Atari 2600 / Game Boy Color / NES home
   falling sparkles, rainbow / wavy / typewriter text, the fake status bar, the beeping "MIDI" player).
 - The V.Flash wiki's facts are real (checked in December 2026); everything else (Pinwheel, Wes, Dana, kestrel, tpell, R.,
   their games) is fiction. Keep the wiki's real facts accurate if you edit it.
+- **Every fictional game and download links to `nightlight/not-found.html?f=<the missing file>`** (an old Apache "Not
+  Found", the owner's call). The `game_*.html` pages are kept, unlinked, with their `GAME GOES HERE` slots: when the owner
+  adds a real game, point that game's links back at its page. `not-found.html` is not named `404.html` on purpose: a
+  nested 404 page would get in the way of the legacy pass-through.
 - `src/seo/seo_head.py` lists its pages in the sitemap only (it leaves their heads alone).
 
 ## The legacy pass-through (don't break it)
@@ -208,7 +212,27 @@ rewrite**: each page keeps its markup and scripts and loads, just before `</head
 - `retro.js` adds the **Nightlight Ring box** above the footer (Grug Digital is member #10 of the ring; Prev / Random /
   List / Next go to `/nightlight/` pages), a fake status bar along the bottom (`<body data-status="...">` sets its line) and
   a star trail after the mouse (mouse only; off for reduced motion or `<body data-no-trail>`). It only adds elements.
-- A new page in any section adds the three lines. To undo the whole thing, take them out: nothing else depends on it.
+- A new page in any section adds the three lines (today five: also `static/itch-ads.js` before `retro.js`, and
+  `static/archive.js` after it) and `<meta name="viewport" content="width=1000">`. To undo the whole thing, take them out.
+- **Fixed width, like the old days**: the column is always 960 px on the modern pages and the Arcade keeps its 920 px;
+  these pages set `width=1000` in their viewport tag, so a phone shows the whole page zoomed out (the owner's call:
+  the phone layouts under 940 px don't apply on these pages any more).
+- **The archive banner** (`static/archive.js`, also on every `/nightlight/` page): a strip along the top saying the page
+  is an archived copy, with a capture date between 1998-10-31 and 2009-03-14 worked out from the address. Generic on
+  purpose: never a real archive's name, logo or look. "Hide" puts it away for the session.
+- **Ads for the itch.io asset packs** (`static/itch-ads.js`, `window.GrugItchAds`; most of Grug's revenue, the owner's call):
+  read from `/api/itch-assets` (falling back to `static/itch-assets.json`), so every pack, new uploads too, takes turns.
+  On the Arcade they share the slots with Warpdrive (`arcade/arcade.js`): Warpdrive keeps its half of the 728x90 and the
+  300x250, the packs get most of the rest, and two pack skyscrapers join each side's rotation (the sky click handler
+  leaves `a.itchad` alone). On every other rethemed page `retro.js` puts a 468x60 pack banner under the header and above
+  the ring box. The Arcade's own house ads (Discord, YouTube, Instagram, the "Your avatar" banner) wear the 90s look
+  too; Warpdrive and KimiLand keep their own.
+- **The strange ads** (`SPOOKS` in `static/retro.js`, and the same three in `nightlight/fx.js`): rarely (6% of pages; 8% on
+  `/nightlight/`; always with `?spooky` in the address) one banner is Rent-A-Hitman (a parody site), Enrick's Mirror,
+  or the patient orientation page (`nightlight/orientation.html`, the owner's YouTube video embedded). Only on the
+  directory, help, legal and developers' pages and in `/nightlight/`: never on the Arcade, the kids' and Pearls pages or
+  the restaurants' page.
+- **The GIFs** are `/nightlight/gif/` ones (third-party, decoration only), added by `retro.js` per section.
 
 ## The look: classic for the Arcade, modern for everything else
 
