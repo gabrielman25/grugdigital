@@ -4,6 +4,39 @@
 The **old** site is on the `legacy` branch, unchanged, with its own long CLAUDE.md: read that one only when working on
 the legacy branch. See `README.md` for how the two fit together.
 
+## The home page is a blank page now, and `/history/` keeps every earlier one (December 2026)
+
+The owner is starting the storefront over: **`index.html` is a blank page** (the Grug mark, a "Site history" button and an
+empty `<main>` where the new storefront gets built). It keeps the legacy Home-button script at the top of `<head>` (it
+sends people who tap Home on a legacy page back to `/legacy`): keep that script in any new home page. It carries none
+of the 90s layers (`retro*.css`, `retro.js`, `itch-ads.js`, `archive.js`) on purpose. Everything else on the site is
+still live and unchanged; the sections below describe it. Where they call the home page "the directory", that is now
+the `history-directory` version (below), not `/`.
+
+**Site history (`/history/`)**: every earlier home page, newest first, with the dates it was the home page, a screenshot
+and a "Visit this version" link that opens a full, working copy of the site as it was. Each copy is a **branch frozen at
+the last commit of that design**, which Cloudflare Pages deploys at `https://history-<name>.grugdigital.pages.dev/`
+(middleware, games, studios and the legacy fallback all run there as they did):
+
+| Branch | Commit | Home page from (Central time) |
+| --- | --- | --- |
+| `history-legacy` | `772b908` | October to Nov 23, 2026, 1:52 AM: the original Grug site (the `legacy` branch) |
+| `history-under-construction` | `0b49144` | Nov 23, 1:52 AM to 9:29 AM: "Something new is on the way" |
+| `history-game-assets` | `cf96fd8` | Nov 23, 9:29 AM to 8:07 PM: "Make your game look great, faster" |
+| `history-claude-slop` | `bb9e7aa` | Nov 23, 8:07 PM to Nov 24, 4:10 PM: "Stop the Claude slop" |
+| `history-classic` | `100f36c` | Nov 24, 4:10 PM to Nov 26, 4:40 PM: the 2011 games site |
+| `history-directory` | `c06ecd0` | Nov 26, 4:40 PM to Dec 3, 9:47 PM: the three-door directory (same commit as `archive-2026-12-03`) |
+| `history-nightlight` | `ac280e5` | Dec 3, 10:01 PM to Dec 4: the 90s look and the Nightlight Ring |
+
+- **Never push to, rebase or delete a `history-*` branch**: it is what visitors open. Fix nothing in them; they are kept
+  exactly as they were, bugs included.
+- **To add a version** when the home page changes a lot: push the last commit of the outgoing design as
+  `history-<name>` (`git push origin <sha>:refs/heads/history-<name>`, 28 characters at most), screenshot its home page at
+  1280x800 into `history/<name>.webp` (960x600, WebP), add an `<li class="era">` at the top of the list in
+  `history/index.html` with its dates, and move the "now" entry's date.
+- The copies live on another address, so saved data there (Pearls, outfits, games) is separate from grugdigital.com's.
+  Branch deploys are `noindex`, so they don't compete with the main site in search.
+
 ## Three sections, one directory (keep them apart)
 
 The site is three places for three audiences, and the home page (`index.html`) is the directory that sends people to
