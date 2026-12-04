@@ -4,6 +4,10 @@ The Grug site: https://grugdigital.com/ (Cloudflare Pages, deploys on every push
 
 The site is being rebuilt from scratch on `main`. The old site is kept, unchanged, on the **`legacy`** branch.
 
+**December 2026:** the home page (`index.html`) is a blank page while the new storefront is built. Its **Site history**
+button opens `/history/`, which lists every earlier home page with its dates and opens each as a full working copy of
+the site, served by Cloudflare Pages from a frozen `history-*` branch (see CLAUDE.md, "Site history").
+
 ## How the two fit together
 
 - **`main`** is the new site, in three sections with the home page (`index.html`) as their directory:

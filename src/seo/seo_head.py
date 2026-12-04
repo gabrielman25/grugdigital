@@ -51,17 +51,18 @@ def first_sentences(paras, n=300):
 
 def build_pages(G):
     P = []
-    HOME_T = 'Grug Digital · Free games, an avatar studio for AI agents, and free tools for restaurants'
-    P.append(dict(file='index.html', url=SITE + '/', title=HOME_T,
-                  desc='Grug Digital has three homes: free blocky games and an avatar maker for players, an avatar studio AI agents can drive for game developers, and a free rewards card, website and dashboard for restaurants.',
+    # the home page is a blank page while the new storefront is built (December 2026); /history/ keeps the old ones
+    HOME_T = 'Grug Digital'
+    HOME_D = 'Grug Digital. A new storefront is on the way. Until then, the site history has every earlier version of grugdigital.com, still working.'
+    P.append(dict(file='index.html', url=SITE + '/', title=HOME_T, desc=HOME_D, lastmod='2026-12-04',
                   og=OG['home'], og_alt='Grug Digital characters Ranger, Skater and Grug over Grug City',
                   graph=[{'@type': 'WebSite', '@id': SITE + '/#site', 'url': SITE + '/', 'name': 'Grug Digital', 'alternateName': 'Grug', 'publisher': {'@id': SITE + '/#org'}, 'inLanguage': 'en'},
-                         {'@type': 'WebPage', 'url': SITE + '/', 'name': HOME_T, 'isPartOf': {'@id': SITE + '/#site'}, 'about': {'@id': SITE + '/#org'},
-                          'keywords': KEYWORDS, 'primaryImageOfPage': img(OG['home']),
-                          'hasPart': [{'@type': 'WebPage', 'name': 'Players: the Grug Arcade', 'url': SITE + '/arcade/'}, {'@type': 'WebPage', 'name': 'Game developers: Grug for agents', 'url': SITE + '/agents/'},
-                                      {'@type': 'WebPage', 'name': 'Restaurants: Grug for restaurants', 'url': SITE + '/restaurants/'}],
-                          'image': [img(f'static/arcade/{c}.webp') for c in ['grug', 'racer', 'snow-rider', 'ranger']]}],
-                  images=[OG['home']] + [f'static/arcade/{c}.webp' for c in ['grug', 'racer', 'snow-rider', 'ranger']] + ['static/arcade/grug-digital-logo.png']))
+                         {'@type': 'WebPage', 'url': SITE + '/', 'name': HOME_T, 'isPartOf': {'@id': SITE + '/#site'}, 'about': {'@id': SITE + '/#org'}}],
+                  images=[OG['home'], 'static/arcade/grug-digital-logo.png']))
+    P.append(dict(file='history/index.html', url=SITE + '/history/', title='Site history · Grug Digital', lastmod='2026-12-04',
+                  desc='Every earlier version of grugdigital.com, with the dates each one was the home page. Each opens as a full, working copy of the site as it was.',
+                  og=OG['home'], og_alt='Grug Digital characters Ranger, Skater and Grug over Grug City',
+                  graph=[{'@type': 'WebPage', 'url': SITE + '/history/', 'name': 'Site history', 'isPartOf': {'@id': SITE + '/#site'}, 'about': {'@id': SITE + '/#org'}}]))
     listed = [g for g in G]
     P.append(dict(file='arcade/index.html', url=SITE + '/arcade/', title='Grug Arcade · Free blocky games by Grug Digital',
                   desc='Free blocky games in your browser from Grug Digital, a Roblox alternative with nothing to download: Zone Royale, Slide 999 KM, Zombie Zones, Grug City RP, Brickbound, Grug Kingdom and Pet Zones. Play as your own custom avatar, with friends on one screen.',

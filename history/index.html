@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preload" href="/static/fonts/allo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/fonts/allo.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site history · Grug Digital</title>
+<!-- seo: written by src/seo/seo_head.py (re-run it, don't edit by hand) -->
+<meta property="og:site_name" content="Grug Digital">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Site history · Grug Digital">
+<meta property="og:description" content="Every earlier version of grugdigital.com, with the dates each one was the home page. Each opens as a full, working copy of the site as it was.">
+<meta property="og:url" content="https://grugdigital.com/history/">
+<meta property="og:image" content="https://grugdigital.com/static/og/grug-digital-custom-avatars-and-free-games.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Grug Digital characters Ranger, Skater and Grug over Grug City">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Site history · Grug Digital">
+<meta name="twitter:description" content="Every earlier version of grugdigital.com, with the dates each one was the home page. Each opens as a full, working copy of the site as it was.">
+<meta name="twitter:image" content="https://grugdigital.com/static/og/grug-digital-custom-avatars-and-free-games.jpg">
+<meta name="twitter:image:alt" content="Grug Digital characters Ranger, Skater and Grug over Grug City">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://grugdigital.com/#org","name":"Grug Digital","alternateName":"Grug","url":"https://grugdigital.com/","logo":{"@type":"ImageObject","url":"https://grugdigital.com/static/arcade/grug-digital-logo.png"},"sameAs":["https://www.youtube.com/@PolySwitchOfficial","https://www.instagram.com/grugdigital","https://discord.gg/3ENePvNGJy","https://polysw.itch.io/"]},{"@type":"WebPage","url":"https://grugdigital.com/history/","name":"Site history","isPartOf":{"@id":"https://grugdigital.com/#site"},"about":{"@id":"https://grugdigital.com/#org"}}]}</script>
+<!-- /seo -->
+<meta name="description" content="Every earlier version of grugdigital.com, with the dates each one was the home page. Each opens as a full, working copy of the site as it was.">
+<link rel="icon" href="/favicon.png">
+<link rel="canonical" href="https://grugdigital.com/history/">
+<meta name="theme-color" content="#ffffff">
+<style>
+/* Site history: every earlier home page of grugdigital.com, newest first. Each version is a branch frozen at the last
+   commit of that design (history-<name>), which Cloudflare Pages serves as a whole working site at
+   https://history-<name>.grugdigital.pages.dev/. To add one: push the commit as history-<name>, screenshot its home page
+   at 1280x800 into history/<name>.webp (960x600), and add an <li> below. See CLAUDE.md, "Site history". */
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:#1d1d1b}
+body{font:400 16px/1.55 Allo,Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(18px,4vw,40px)}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:700;font-size:1.06rem}
+.mark{flex:none;width:30px;height:30px;border-radius:8px;background:#9be33c;position:relative}
+.mark::after{content:"";position:absolute;inset:4px;background:#10200a;-webkit-mask:url(/favicon.png) center/contain no-repeat;mask:url(/favicon.png) center/contain no-repeat}
+.pill{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:999px;background:#f1f1ee;
+  font:600 .95rem/1 Allo,Arial,sans-serif;text-decoration:none;transition:background .15s}
+.pill:hover{background:#e6e6e1}
+a:focus-visible{outline:2px solid #1d1d1b;outline-offset:3px}
+
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.top{padding:48px 0 56px;max-width:40em}
+h1{font-size:clamp(2.4rem,5.4vw,3.6rem);line-height:1.02;letter-spacing:-.02em;margin:0}
+.top p{margin:18px 0 0;font-size:1.1rem;color:#55554f}
+
+.eras{list-style:none;margin:0;padding:0 0 96px}
+.era{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start;padding:44px 0}
+.when{font-weight:700;font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.1;letter-spacing:-.01em}
+.long{margin-top:6px;color:#77776f;font-size:.95rem}
+.era h2{font-size:1.25rem;line-height:1.25;margin:22px 0 0}
+.era p{margin:8px 0 0;color:#45453f;max-width:30em}
+.go{display:inline-flex;align-items:center;height:44px;margin-top:22px;padding:0 20px;border-radius:999px;background:#9BE338;
+  color:#1d1d1b;font:700 1rem/1 Allo,Arial,sans-serif;text-decoration:none;transition:background .15s}
+.go:hover{background:#8bd626}
+
+/* each home page in a plain browser window, showing the address it lives at */
+.win{display:block;border-radius:14px;overflow:hidden;background:#f1f1ee;text-decoration:none;
+  box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.10);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.win:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgba(0,0,0,.06),0 18px 40px rgba(0,0,0,.14)}
+.win .url{display:flex;align-items:center;height:38px;padding:0 14px}
+.win .url span{display:block;width:100%;padding:5px 12px;border-radius:7px;background:#fff;color:#66665f;
+  font:400 .82rem/1.2 Allo,Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win img{display:block;width:100%;height:auto;aspect-ratio:8/5;background:#e9e9e4}
+
+/* now: the blank page, no window */
+.era.now .when{color:#1d1d1b}
+.blank{border-radius:14px;background:#fafaf8;border:1px dashed #d9d9d2;aspect-ratio:8/5;display:flex;align-items:center;justify-content:center;
+  color:#99998f;font-size:.95rem}
+
+
+@media (max-width:760px){
+  .era{grid-template-columns:1fr;gap:20px;padding:36px 0}
+  .era .shot{order:2}
+  .top{padding:28px 0 32px}
+}
+@media (prefers-reduced-motion:reduce){.win,.go,.pill{transition:none}.win:hover{transform:none}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/"><i class="mark" aria-hidden="true"></i>Grug Digital</a>
+  <a class="pill" href="/">Home</a>
+</header>
+
+<main class="wrap">
+  <div class="top">
+    <h1>Site history</h1>
+    <p>Every home page grugdigital.com has had, newest first. Each version opens in a new tab as a full copy of the site
+      from those days, so its games, studios and pages work just as they did. Anything you save there stays with that version.</p>
+  </div>
+
+  <ol class="eras" reversed>
+    <li class="era now">
+      <div>
+        <div class="when">Dec 4, 2026 – now</div>
+        <h2>A fresh start</h2>
+        <p>A blank page. The new storefront gets built here.</p>
+        <a class="go" href="/">Go to the home page</a>
+      </div>
+      <div class="shot"><div class="blank">Nothing here yet</div></div>
+    </li>
+
+    <li class="era">
+      <div>
+        <div class="when">Dec 3 – 4, 2026</div>
+        <div class="long">Home page for about a day</div>
+        <h2>The Nightlight Ring</h2>
+        <p>The whole site turned into a 1990s homepage on a starry tile, with bevelled boxes, banner ads, a mouse trail and
+          a webring. The ring leads into a shareware site and its diary, a fan wiki, homebrew pages and a few stranger places.</p>
+        <a class="go" href="https://history-nightlight.grugdigital.pages.dev/" target="_blank" rel="noopener">Visit this version</a>
+      </div>
+      <a class="shot win" href="https://history-nightlight.grugdigital.pages.dev/" target="_blank" rel="noopener" aria-label="Open the Nightlight Ring version">
+        <div class="url"><span>history-nightlight.grugdigital.pages.dev</span></div>
+        <img src="/history/nightlight.webp" alt="The Grug Digital home page from December 3, 2026: a 90s page on a starry background" width="960" height="600" loading="lazy">
+      </a>
+    </li>
+
+    <li class="era">
+      <div>
+        <div class="when">Nov 26 – Dec 3, 2026</div>
+        <div class="long">Home page for a week</div>
+        <h2>The directory</h2>
+        <p>“What brings you to Grug?” Three doors, one each for players, game developers and restaurants, in a clean,
+          modern look, with every page on the site listed below them.</p>
+        <a class="go" href="https://history-directory.grugdigital.pages.dev/" target="_blank" rel="noopener">Visit this version</a>
+      </div>
+      <a class="shot win" href="https://history-directory.grugdigital.pages.dev/" target="_blank" rel="noopener" aria-label="Open the directory version">
+        <div class="url"><span>history-directory.grugdigital.pages.dev</span></div>
+        <img src="/history/directory.webp" alt="The Grug Digital home page from late November 2026: three doors for players, game developers and restaurants" width="960" height="600" loading="lazy">
+      </a>
+    </li>
+
+    <li class="era">
+      <div>
+        <div class="when">Nov 24 – 26, 2026</div>
+        <div class="long">Home page for two days</div>
+        <h2>The 2011 games site</h2>
+        <p>Grug City panning slowly behind a shiny green nav bar, glossy boxes, skyscraper ads in the gutters and an
+          orange announcement strip, like a games site from 2011.</p>
+        <a class="go" href="https://history-classic.grugdigital.pages.dev/" target="_blank" rel="noopener">Visit this version</a>
+      </div>
+      <a class="shot win" href="https://history-classic.grugdigital.pages.dev/" target="_blank" rel="noopener" aria-label="Open the 2011 games site version">
+        <div class="url"><span>history-classic.grugdigital.pages.dev</span></div>
+        <img src="/history/classic.webp" alt="The Grug Digital home page from November 24, 2026: a 2011-style games site over Grug City" width="960" height="600" loading="lazy">
+      </a>
+    </li>
+
+    <li class="era">
+      <div>
+        <div class="when">Nov 23 – 24, 2026</div>
+        <div class="long">Home page for about 20 hours</div>
+        <h2>Stop the Claude slop</h2>
+        <p>Roblox characters an AI made on its own, side by side with the ones it made using the Grug Avatar Studio.</p>
+        <a class="go" href="https://history-claude-slop.grugdigital.pages.dev/" target="_blank" rel="noopener">Visit this version</a>
+      </div>
+      <a class="shot win" href="https://history-claude-slop.grugdigital.pages.dev/" target="_blank" rel="noopener" aria-label="Open the Stop the Claude slop version">
+        <div class="url"><span>history-claude-slop.grugdigital.pages.dev</span></div>
+        <img src="/history/claude-slop.webp" alt="The Grug Digital home page from November 23, 2026: before and after Roblox characters" width="960" height="600" loading="lazy">
+      </a>
+    </li>
+
+    <li class="era">
+      <div>
+        <div class="when">Nov 23, 2026</div>
+        <div class="long">Home page for about 11 hours</div>
+        <h2>Make your game look great, faster</h2>
+        <p>The first real page of the rebuild: 3D asset packs for Roblox and other engines, the Avatar Studio and the Arcade.</p>
+        <a class="go" href="https://history-game-assets.grugdigital.pages.dev/" target="_blank" rel="noopener">Visit this version</a>
+      </div>
+      <a class="shot win" href="https://history-game-assets.grugdigital.pages.dev/" target="_blank" rel="noopener" aria-label="Open the Make your game look great version">
+        <div class="url"><span>history-game-assets.grugdigital.pages.dev</span></div>
+        <img src="/history/game-assets.webp" alt="The Grug Digital home page from November 23, 2026: asset packs and a character on a purple slide" width="960" height="600" loading="lazy">
+      </a>
+    </li>
+
+    <li class="era">
+      <div>
+        <div class="when">Nov 23, 2026</div>
+        <div class="long">Home page for about 8 hours</div>
+        <h2>Under construction</h2>
+        <p>“Something new is on the way.” The night the rebuild started, with the Avatar Studio as its first new tool.</p>
+        <a class="go" href="https://history-under-construction.grugdigital.pages.dev/" target="_blank" rel="noopener">Visit this version</a>
+      </div>
+      <a class="shot win" href="https://history-under-construction.grugdigital.pages.dev/" target="_blank" rel="noopener" aria-label="Open the Under construction version">
+        <div class="url"><span>history-under-construction.grugdigital.pages.dev</span></div>
+        <img src="/history/under-construction.webp" alt="The Grug Digital home page from November 23, 2026: an under construction card" width="960" height="600" loading="lazy">
+      </a>
+    </li>
+
+    <li class="era">
+      <div>
+        <div class="when">Oct – Nov 22, 2026</div>
+        <div class="long">Home page for about a month</div>
+        <h2>The original Grug</h2>
+        <p>Free games made in Katy, Texas: play as your own avatar and dress it up as you go, with games on cartridges
+          and tools for restaurants.</p>
+        <a class="go" href="https://history-legacy.grugdigital.pages.dev/" target="_blank" rel="noopener">Visit this version</a>
+      </div>
+      <a class="shot win" href="https://history-legacy.grugdigital.pages.dev/" target="_blank" rel="noopener" aria-label="Open the original Grug version">
+        <div class="url"><span>history-legacy.grugdigital.pages.dev</span></div>
+        <img src="/history/legacy.webp" alt="The original Grug home page: an avatar and a carousel of game cartridges" width="960" height="600" loading="lazy">
+      </a>
+    </li>
+  </ol>
+</main>
+
+</body>
+</html>
