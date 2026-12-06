@@ -86,7 +86,7 @@ html,body,button,.btn{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 function backToEditor() {
   try { if (window.opener && !window.opener.closed) window.opener.focus(); } catch (e) { }
   window.close();
-  setTimeout(() => { location.href = '../'; }, 150);   // a tab the editor didn't open can't close itself
+  setTimeout(() => { location.href = '../index.html'; }, 150);   // a tab the editor didn't open can't close itself
 }
 ''' + s[j:]
 

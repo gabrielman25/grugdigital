@@ -85,7 +85,7 @@ YouTube / itch.io links. Styled with the Grug Digital brand kit v3 (`simple/grug
 - Both a catalog preview picture and a **classic clothing template** (585 x 559, the shirt or pants file itself) work:
   `convertRoblox` spots a template by its size and maps each face onto the Minecraft face of the same name, as
   `convert.py` does; see-through template pixels are bare skin.
-- **Test this skin in game** writes the skin to `localStorage 'grug.mcskin.test.v1'`, opens `simple/play/` in a tab
+- **Test this skin in game** writes the skin to `localStorage 'grug.mcskin.test.v1'`, opens `simple/play/index.html` (itch.io's file host has no folder index) in a tab
   named `grug-skin-test`, and also posts it there (the game says `grug-skin-hello` to its opener when it loads): in a
   frame, as on itch.io, the browser can keep the page's storage apart from the tab's.
 - **The first-visit demo**: while nothing is worn, a cursor drags `simple/demo-shirt.png` (a catalog picture the owner

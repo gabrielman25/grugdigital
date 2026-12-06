@@ -340,7 +340,7 @@ const shareSkin = () => {
 };
 addEventListener('grug:minecraft', e => { if (e.detail && e.detail.type === 'skin') shareSkin(); });
 addEventListener('message', e => { if (e.data && e.data.type === 'grug-skin-hello') { game = e.source; shareSkin(); } });   // the game asks once it has loaded
-$('#play').addEventListener('click', async () => { if (demo.on) await wear(); game = window.open('play/', 'grug-skin-test'); shareSkin(); });
+$('#play').addEventListener('click', async () => { if (demo.on) await wear(); game = window.open('play/index.html', 'grug-skin-test'); shareSkin(); });
 
 /* ---------- save the current outfit ---------- */
 $('#save').addEventListener('click', async () => { if (demo.on) await wear(); const r = await MC.download(); toast('Saved ' + r.file); });
