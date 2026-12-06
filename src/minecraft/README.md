@@ -85,8 +85,18 @@ YouTube / itch.io links. Styled with the Grug Digital brand kit v3 (`simple/grug
 - Both a catalog preview picture and a **classic clothing template** (585 x 559, the shirt or pants file itself) work:
   `convertRoblox` spots a template by its size and maps each face onto the Minecraft face of the same name, as
   `convert.py` does; see-through template pixels are bare skin.
-- **Test this skin in game** writes the skin to `localStorage 'grug.mcskin.test.v1'` and opens `simple/play/` in a tab
-  named `grug-skin-test`. The game follows that key while it is open.
+- **Test this skin in game** writes the skin to `localStorage 'grug.mcskin.test.v1'`, opens `simple/play/` in a tab
+  named `grug-skin-test`, and also posts it there (the game says `grug-skin-hello` to its opener when it loads): in a
+  frame, as on itch.io, the browser can keep the page's storage apart from the tab's.
+- **The first-visit demo**: while nothing is worn, a cursor drags `simple/demo-shirt.png` (a catalog picture the owner
+  chose for this) onto the mannequin, clicks Shirt in a small picker, the shirt goes on, comes off, and it repeats. It
+  stops for good at the first real drop, paste or catalog click, and is skipped for reduced motion.
+- **Please rate it**: after the first imported piece is worn, a card at the bottom left links to the itch.io page's
+  rating (`https://polysw.itch.io/roblox-to-minecraft/rate?source=game`). Asked once (`rateAsked`).
+- The cursor is drawn at twice the usual size (ink, lime over things you can click); the game does the same.
+- **itch.io**: `python3 src/minecraft/play/itch.py OUT.zip` packs the page and the game into the zip for the itch.io
+  project (https://polysw.itch.io/roblox-to-minecraft, played in the browser). The page uses relative paths and
+  `studio.js` finds its files next to itself, so the same files work on both. Re-upload after changing either.
 
 ### The skin test game (`/agents/minecraft/simple/play/`)
 

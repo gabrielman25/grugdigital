@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roblox to Minecraft · Grug Digital</title>
 <meta name="description" content="Paste a Roblox shirt or pants and wear it as a Minecraft skin: Standard 64 x 64 or Bedrock HD 128 x 128.">
-<link rel="icon" href="/agents/minecraft/simple/grug-tile.svg" type="image/svg+xml">
+<link rel="icon" href="grug-tile.svg" type="image/svg+xml">
 <link rel="canonical" href="https://grugdigital.com/agents/minecraft/simple/">
-<link rel="stylesheet" href="/agents/minecraft/simple/grug.css">
+<link rel="stylesheet" href="grug.css">
 <style>
 /* Roblox to Minecraft (/agents/minecraft/simple/): a white page, the mannequin in the middle, the catalog on the right.
    Brand: Grug Digital brand kit v3 (grug.css = its font and token blocks). Engine: /agents/minecraft/studio.js. */
@@ -16,6 +16,10 @@ html,body{height:100%;margin:0}
 body{font-family:var(--g-font);color:var(--g-text);background:var(--g-white);-webkit-font-smoothing:antialiased;overflow:hidden}
 button{font:inherit;color:inherit}
 :focus-visible{outline:.19rem solid var(--g-accent-deep);outline-offset:.15rem}
+/* the cursor at twice the usual size: ink everywhere, lime over anything you can click */
+:root{--cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 22 22'%3E%3Cpath d='M2 2 L2 18 L6.5 13.8 L9.6 20.5 L12.6 19.1 L9.6 12.6 L15.6 12.6 Z' fill='%231F1A17' stroke='%23FFFFFF' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E") 4 4, auto;--cur-hit:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 22 22'%3E%3Cpath d='M2 2 L2 18 L6.5 13.8 L9.6 20.5 L12.6 19.1 L9.6 12.6 L15.6 12.6 Z' fill='%239BE338' stroke='%231F1A17' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E") 4 4, pointer}
+html,body,#view,#view.drag{cursor:var(--cur)}
+a,button,.it,[role=button],.links a,.foot a{cursor:var(--cur-hit)}
 
 .app{display:grid;grid-template-columns:minmax(0,1fr) 19rem;grid-template-rows:minmax(0,1fr) auto;height:100%}
 
@@ -78,6 +82,24 @@ kbd{display:inline-block;min-width:1.7em;padding:.1em .45em;border-radius:var(--
 .card .row button:active{transform:scale(var(--g-press))}
 .card .row button svg{width:1.1em;height:1.1em;fill:currentColor}
 .card.busy{opacity:.6;pointer-events:none}
+/* the first-visit demo: a cursor drags the shirt picture onto the mannequin, picks Shirt, and it's worn */
+.demo{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.demo[hidden]{display:none}
+.demo>*{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity}
+.d-card{width:6rem;height:6rem;border-radius:var(--g-r-lg);background:var(--g-white);box-shadow:0 .6rem 1.6rem rgba(31,26,23,.2);object-fit:contain}
+.d-cur{width:44px;height:44px}
+.d-pick{display:flex;gap:.3rem;padding:.4rem;border-radius:var(--g-r-xl);background:var(--g-white);box-shadow:0 .5rem 1.4rem rgba(31,26,23,.18)}
+.d-pick span{display:inline-flex;align-items:center;gap:.3em;padding:.4em .8em;border-radius:var(--g-r-pill);background:var(--g-ink);color:var(--g-white);font:700 var(--g-fs-xs)/1 var(--g-font);transition:background-color .12s}
+.d-pick span.press{background:#000;transform:scale(.94)}
+.d-pick svg{width:1em;height:1em;fill:currentColor}
+
+/* please rate it (after the first piece is worn) */
+.rate{position:fixed;left:1.25rem;bottom:1.25rem;z-index:15;display:flex;align-items:center;gap:.75rem;padding:.6rem .6rem .6rem 1rem;border-radius:var(--g-r-pill);
+  background:var(--g-white);box-shadow:0 .6rem 1.8rem rgba(31,26,23,.18);font:700 var(--g-fs-sm)/1.2 var(--g-font);animation:pop var(--g-dur-2) var(--g-ease-bounce) both}
+.rate[hidden]{display:none}
+.rate a{display:inline-flex;align-items:center;min-height:2.2rem;padding:.3em 1em;border-radius:var(--g-r-pill);background:var(--g-lime);color:var(--g-ink);text-decoration:none;white-space:nowrap}
+.rate a:hover{filter:brightness(.95)}
+.rate .x{width:2rem;height:2rem;border:0;border-radius:50%;background:var(--g-surface-2);display:grid;place-items:center;padding:0;font:700 1rem/1 var(--g-font)}
 @keyframes pop{0%{opacity:0;transform:scale(.92)}100%{opacity:1;transform:none}}
 
 .toast{position:fixed;left:50%;bottom:8.5rem;z-index:30;transform:translate(-50%,1rem);opacity:0;pointer-events:none;padding:.7rem 1.2rem;border-radius:var(--g-r-pill);
@@ -94,6 +116,7 @@ kbd{display:inline-block;min-width:1.7em;padding:.1em .45em;border-radius:var(--
   .seg{top:1rem;left:auto;right:1rem;transform:none}
   #view{top:4rem;bottom:4.5rem;height:calc(100% - 8.5rem)}
   .ask{bottom:1rem}
+  .rate{left:.75rem;right:.75rem;bottom:.75rem;justify-content:space-between}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -102,13 +125,18 @@ kbd{display:inline-block;min-width:1.7em;padding:.1em .45em;border-radius:var(--
 <div class="app">
   <main class="stage">
     <canvas id="view" aria-label="3D preview of the Minecraft skin"></canvas>
-    <a class="logo" href="/" aria-label="Grug Digital home"><img src="/agents/minecraft/simple/grug-tile.svg" alt=""></a>
+    <a class="logo" href="https://grugdigital.com/" target="_top" aria-label="Grug Digital home"><img src="grug-tile.svg" alt=""></a>
     <div class="seg" role="group" aria-label="Skin size">
       <button data-res="64" aria-pressed="false">Standard</button><button data-res="128" aria-pressed="true">Bedrock HD</button>
     </div>
     <button class="ask" id="ask"><svg class="g-icon" viewBox="0 0 16 16"><path d="M7 4a3 3 0 0 0 3 3h3v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h2zm-3 8v1a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1l-1-1-2 2-3-3zm7-4a1 1 0 1 0 0 2 1 1 0 0 0 0-2"/><path d="M13 6h-3a2 2 0 0 1-2-2V1z"/></svg>
       <span>Drop a Roblox PNG or <kbd id="mod">Ctrl</kbd>+<kbd>V</kbd></span></button>
     <input type="file" id="file" accept="image/*" hidden>
+    <div class="demo" id="demo" aria-hidden="true" hidden>
+      <img class="d-card" src="demo-shirt.png" alt="">
+      <div class="d-pick"><span class="d-shirt"><svg viewBox="0 0 16 16"><path d="M15.162 3.665a1 1 0 0 1 .59 1.203l-.487 1.702a1 1 0 0 1-1.204.696L13 7v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7l-1.062.266A1 1 0 0 1 .734 6.57L.248 4.868a1 1 0 0 1 .59-1.203L5 2c1.5 2 4.5 2 6 0z"/></svg>Shirt</span><span><svg viewBox="0 0 16 16"><path d="M12.143 1a1 1 0 0 1 .988.848l1.723 11.207a1 1 0 0 1-.791 1.133l-3.034.606a1 1 0 0 1-1.184-.832L8.5 5h-1l-1.345 8.962a1 1 0 0 1-1.184.832l-3.034-.607a1 1 0 0 1-.792-1.132L2.87 1.848A1 1 0 0 1 3.86 1z"/></svg>Pants</span></div>
+      <svg class="d-cur" viewBox="0 0 22 22"><path d="M2 2 L2 18 L6.5 13.8 L9.6 20.5 L12.6 19.1 L9.6 12.6 L15.6 12.6 Z" fill="#1F1A17" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>
+    </div>
   </main>
   <aside class="side" aria-label="Your clothes">
     <nav class="links" aria-label="Roblox catalog">
@@ -136,9 +164,10 @@ kbd{display:inline-block;min-width:1.7em;padding:.1em .45em;border-radius:var(--
     </div>
   </div>
 </div>
+<div class="rate" id="rate" hidden><span>Enjoying it?</span><a id="rateGo" href="https://polysw.itch.io/roblox-to-minecraft/rate?source=game" target="_blank" rel="noopener">Please rate it ★</a><button class="x" id="rateX" aria-label="Close">×</button></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="/agents/minecraft/studio.js"></script>
+<script src="../studio.js"></script>
 <script>
 /* The page: paste or drop a Roblox PNG (a shirt or pants template, or a catalog picture), say shirt or pants, and it is
    converted (GrugMinecraft.convertRoblox), worn (wearLayers) and kept in the catalog on the right (localStorage). */
@@ -194,6 +223,7 @@ async function drawShelf(){
   for (let i = db.items.length; i < 9 || i % 3; i++) shelf.insertAdjacentHTML('beforeend', '<div class="slot"></div>');
 }
 async function wear(){
+  demo.stop();
   const get = async k => { const it = db.items.find(i => i.id === db.worn[k]); return it ? layerOf(it) : null; };
   const [top, bottom] = await Promise.all([get('shirt'), get('pants')]);
   await MC.wearLayers({ top, bottom });
@@ -220,6 +250,7 @@ document.querySelector('.seg').addEventListener('click', async e => {
 let pending = null;
 function take(file){
   if (!file || !file.type.startsWith('image/')) return;
+  demo.stop();
   if (pending) URL.revokeObjectURL(pending.url);
   pending = { file, url: URL.createObjectURL(file) };
   $('#pickImg').src = pending.url;
@@ -239,6 +270,7 @@ $('#pick').addEventListener('click', async e => {
     db.items.unshift(it); db.worn[kind] = it.id; persist();
     closePick(); await wear(); await drawShelf();
     toast(kind === 'shirt' ? 'Shirt added' : 'Pants added');
+    if (!db.rateAsked) { db.rateAsked = true; persist(); setTimeout(() => { $('#rate').hidden = false; }, 1200); }
   } catch (err) { console.error(err); closePick(); toast("Couldn't read that picture"); }
 });
 addEventListener('keydown', e => { if (e.key === 'Escape' && pending) closePick(); });
@@ -251,14 +283,67 @@ addEventListener('drop', e => { e.preventDefault(); depth = 0; document.body.cla
 $('#ask').addEventListener('click', () => $('#file').click());
 $('#file').addEventListener('change', e => { take(e.target.files[0]); e.target.value = ''; });
 
+/* ---------- please rate it ---------- */
+$('#rateX').addEventListener('click', () => { $('#rate').hidden = true; });
+$('#rateGo').addEventListener('click', () => { setTimeout(() => { $('#rate').hidden = true; }, 300); });
+
+/* ---------- the first-visit demo: nothing worn yet, so show what a drop does (stops for good at the first real one) ---------- */
+const demo = (() => {
+  const box = $('#demo'), card = box.querySelector('.d-card'), cur = box.querySelector('.d-cur'), pick = box.querySelector('.d-pick'), btn = box.querySelector('.d-shirt');
+  let run = 0, layer = null, dressed = false;
+  const live = id => id === run;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const at = (el, x, y, o, sc) => { el.getAnimations().forEach(a => a.cancel()); el.style.transform = `translate(${x}px,${y}px) scale(${sc || 1})`; el.style.opacity = o; };
+  const go = (el, x, y, o, ms, sc) => { const from = { transform: el.style.transform, opacity: el.style.opacity || 0 }, to = { transform: `translate(${x}px,${y}px) scale(${sc || 1})`, opacity: o };
+    return el.animate([from, to], { duration: ms, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }).finished.then(() => at(el, x, y, o, sc)).catch(() => {}); };
+  const dress = async on => { dressed = on; await MC.wearLayers({ top: on ? layer : null, bottom: null }); };
+  async function loop(id){
+    while (live(id)) {
+      const v = $('#view').getBoundingClientRect(), b = box.getBoundingClientRect(), W = b.width, H = b.height;
+      const cx = v.left - b.left + v.width / 2, cy = v.top - b.top + v.height * 0.42, sx = W * 0.84, sy = H * 0.8;
+      const C = 96, CX = -C + 30, CY = -C + 26;   // the card hangs off the cursor's tip
+      at(card, sx + CX, sy + CY, 0); at(cur, sx - 4, sy - 4, 0); at(pick, cx - 70, cy + 70, 0, .9);
+      await Promise.all([go(card, sx + CX, sy + CY, 1, 350), go(cur, sx - 4, sy - 4, 1, 350)]); await wait(350); if (!live(id)) return;
+      await Promise.all([go(card, cx + CX, cy + CY, 1, 1300), go(cur, cx - 4, cy - 4, 1, 1300)]); await wait(150); if (!live(id)) return;
+      await go(card, cx + CX + 20, cy + CY + 20, 0, 260, .6); await wait(250); if (!live(id)) return;
+      const pw = pick.offsetWidth, px = cx - pw / 2, py = cy + 70;
+      await go(pick, px, py, 1, 220); await wait(250); if (!live(id)) return;
+      const bx = px + btn.offsetLeft + btn.offsetWidth / 2, by = py + btn.offsetTop + btn.offsetHeight / 2;
+      await go(cur, bx - 4, by - 4, 1, 650); await wait(150); if (!live(id)) return;
+      btn.classList.add('press'); await go(cur, bx - 4, by - 4, 1, 120, .85); await wait(140); btn.classList.remove('press'); await go(cur, bx - 4, by - 4, 1, 120); if (!live(id)) return;
+      await Promise.all([go(pick, px, py, 0, 200, .9), dress(true)]); await go(cur, bx + 60, by + 40, 0, 500); if (!live(id)) return;
+      await wait(2200); if (!live(id)) return;
+      await dress(false); await wait(1300);
+    }
+  }
+  return {
+    async start(){
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const id = ++run;
+      try { if (!layer) layer = (await MC.convertRoblox(new URL('demo-shirt.png', location.href).href, { as: 'shirt' })).layers; } catch (e) { return; }
+      if (!live(id)) return;
+      box.hidden = false; loop(id);
+    },
+    stop(){ run++; box.hidden = true; if (dressed) { dressed = false; MC.wearLayers({ top: null, bottom: null }); } },
+    get on(){ return !box.hidden; },
+  };
+})();
+
 /* ---------- test it in game: the game tab reads the skin from localStorage (and follows it while open) ---------- */
 const TEST_KEY = 'grug.mcskin.test.v1';
-const shareSkin = () => { const png = MC.skinDataURL(); if (png) try { localStorage.setItem(TEST_KEY, JSON.stringify({ png, res: db.res })); } catch (e) {} };
+let game = null;
+const shareSkin = () => {
+  if (demo.on) return;
+  const png = MC.skinDataURL(); if (!png) return;
+  try { localStorage.setItem(TEST_KEY, JSON.stringify({ png, res: db.res })); } catch (e) {}
+  try { if (game && !game.closed) game.postMessage({ type: 'grug-skin', png }, '*'); } catch (e) {}
+};
 addEventListener('grug:minecraft', e => { if (e.detail && e.detail.type === 'skin') shareSkin(); });
-$('#play').addEventListener('click', () => { shareSkin(); window.open('/agents/minecraft/simple/play/', 'grug-skin-test'); });
+addEventListener('message', e => { if (e.data && e.data.type === 'grug-skin-hello') { game = e.source; shareSkin(); } });   // the game asks once it has loaded
+$('#play').addEventListener('click', async () => { if (demo.on) await wear(); game = window.open('play/', 'grug-skin-test'); shareSkin(); });
 
 /* ---------- save the current outfit ---------- */
-$('#save').addEventListener('click', async () => { const r = await MC.download(); toast('Saved ' + r.file); });
+$('#save').addEventListener('click', async () => { if (demo.on) await wear(); const r = await MC.download(); toast('Saved ' + r.file); });
 
 /* ---------- start ---------- */
 (async () => {
@@ -267,6 +352,7 @@ $('#save').addEventListener('click', async () => { const r = await MC.download()
   showRes(); await MC.set({ res: db.res });
   ['shirt', 'pants'].forEach(k => { if (db.worn[k] && !db.items.some(i => i.id === db.worn[k])) db.worn[k] = null; });
   await wear(); drawShelf();
+  if (!db.worn.shirt && !db.worn.pants) demo.start();
 })();
 })();
 </script>

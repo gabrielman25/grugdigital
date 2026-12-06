@@ -73,7 +73,9 @@ const STORE = 'grug.mcskin.v1';
 const state = { name: '', res: 128, tone: [234, 184, 146], top: 'look-grug', bottom: 'look-grug', adj: { brightness: 0, contrast: 0, saturation: 0 },
   outfit: '', painted: null, paintedAt: 0, rbx: { shirt: null, pants: null } };   // rbx: pieces converted from Roblox catalog pictures
 let items = [], themes = [], tab = 'top', theme = 'All';
-const BASE = '/agents/minecraft/skins/';
+// the folder this script was loaded from (/agents/minecraft/ on the site; the zip's root in the itch.io build)
+const HOME = (() => { try { return new URL('.', document.currentScript.src).href; } catch (e) { return '/agents/minecraft/'; } })();
+const BASE = HOME + 'skins/';
 
 function save(){
   if (OWN) return;
@@ -642,7 +644,7 @@ const rbxProject = P => { const d = sub(P, RBX.E), z = -dot(d, RBX.Z); return [R
 let mannequin = null;
 async function loadMannequin(){
   if (mannequin) return mannequin;
-  const c = await canvasFrom('/agents/minecraft/roblox-mannequin.png'), N = RBX.size, d = ctx2(c).getImageData(0, 0, N, N).data, mask = new Uint8Array(N * N);
+  const c = await canvasFrom(HOME + 'roblox-mannequin.png'), N = RBX.size, d = ctx2(c).getImageData(0, 0, N, N).data, mask = new Uint8Array(N * N);
   let x0 = N, y0 = N, x1 = 0, y1 = 0;
   for (let i = 0; i < N * N; i++) if (d[i * 4 + 3] > 128) { mask[i] = 1; const x = i % N, y = (i / N) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   return (mannequin = { d, mask, bbox: [x0, y0, x1, y1] });
@@ -876,7 +878,7 @@ const RBX_EXAMPLES = [
   { id: 'suit-jacket', name: 'Suit jacket', kind: 'Shirt' }, { id: 'blue-jacket', name: 'Blue jacket', kind: 'Shirt' },
   { id: 'jeans', name: 'Jeans', kind: 'Pants' }, { id: 'cami-and-shorts', name: 'Cami and shorts', kind: 'Pants' },
 ];
-const exSrc = id => `/agents/minecraft/roblox-examples/${id}.png`;
+const exSrc = id => `${HOME}roblox-examples/${id}.png`;
 $('#rEx').innerHTML = RBX_EXAMPLES.map(e => `<button data-ex="${e.id}" title="Convert the ${esc(e.name)}"><img src="${exSrc(e.id)}" alt="Roblox catalog picture: ${esc(e.name)}" loading="lazy">${esc(e.name)}<small>${e.kind}</small></button>`).join('');
 $('#rEx').addEventListener('click', async e => {
   const b = e.target.closest('[data-ex]'); if (!b) return;
@@ -967,7 +969,7 @@ const api = window.GrugMinecraft = {
   wear: async (image, o) => { await whenReady; await loadPainted(image, { review: !!(o && o.review) }); if (o && o.review) return status(); const st = await wearIt(); return { ...st, match: painted.match, note: painted.match < 0.8 ? 'The silhouette match is low: check the 3D view; if it looks wrong, ask Gemini again for the same picture with nothing moved.' : 'Looks lined up.' }; },
   importRoblox: async (image, o) => { await whenReady; return importRoblox(image, o); },
   convertRoblox: async (image, o) => { await whenReady; return convertRoblox(image, o); }, wearLayers: async o => { await whenReady; return wearLayers(o); },
-  robloxExamples: () => RBX_EXAMPLES.map(e => ({ ...e, url: location.origin + exSrc(e.id) })),
+  robloxExamples: () => RBX_EXAMPLES.map(e => ({ ...e, url: exSrc(e.id) })),
   wearIt, match: () => painted ? painted.match : null, autoAlign: () => painted ? autoAlign() : null,
   skinDataURL: () => skin ? skin.toDataURL('image/png') : null, download,
   // self-test: the reference picture as if Gemini had painted the current skin onto it perfectly (feed it to wear() to check the round trip)
@@ -978,7 +980,7 @@ $('#download').addEventListener('click', () => download().then(r => { $('#export
 
 (async () => {
   await restore();
-  try { const w = await (await fetch(BASE + 'outfits.json')).json(); items = w.items || []; themes = w.themes || []; } catch (e) { $('#grid').innerHTML = '<p class="msg err">The wardrobe didn\'t load.</p>'; }
+  if (!OWN) try { const w = await (await fetch(BASE + 'outfits.json')).json(); items = w.items || []; themes = w.themes || []; } catch (e) { $('#grid').innerHTML = '<p class="msg err">The wardrobe didn\'t load.</p>'; }
   const known = (id, k) => id === 'painted' || id === 'none' || (id === 'rbx-' + k && state.rbx[k]) || items.find(i => i.id === id);
   if (!known(state.top, 'shirt')) state.top = 'look-grug';
   if (!known(state.bottom, 'pants')) state.bottom = 'look-grug';

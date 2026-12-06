@@ -9,8 +9,10 @@ What it changes (every patch is an exact text replacement and the build stops if
     random seed, and nothing is saved
   - the pause menu has two buttons: Resume game, Back to skin editor (closes this tab, or goes back to the editor)
   - no debug / creative mode (Ctrl+C, the controller's LS click and the touch DEBUG / Blocks buttons are gone)
+  - the cursor is twice the usual size (the system one and the in-game arrow the menus use)
   - the player wears the skin the editor saved in localStorage ('grug.mcskin.test.v1': { png, res }); it updates live if
-    the editor saves a new one while the game is open
+    the editor saves a new one while the game is open; the editor also posts it to this tab
+    (postMessage), since a page in a frame (itch.io) can have its storage kept apart from the tab's
   - first person: the right arm (from the skin) sits at the bottom right and swings on a click
   - F5 (or the camera chip, the touch Camera button, the controller's View button) cycles first person → behind → in
     front; both third-person cameras are fixed to the head, and the player is drawn as a Minecraft player model with
@@ -34,6 +36,9 @@ def main():
             sys.exit(f'patch failed ({n} matches, wanted {count}): {old[:90]!r}')
         s = s.replace(old, new)
 
+    # ---- the in-game arrow (menus while the mouse is locked) at twice the size: its tip is at (4, 4) now ----
+    rep('vcEl.style.transform = `translate(${VC.x - 2}px,${VC.y - 2}px)`;', 'vcEl.style.transform = `translate(${VC.x - 4}px,${VC.y - 4}px)`;')
+
     # ---- page title, engine title ----
     rep('<title>Blockbase Creative</title>', '<title>Skin test · Grug Digital</title>')
     rep("  title: 'Blockbase Creative',", "  title: 'Skin test',")
@@ -45,6 +50,8 @@ def main():
 body.touch #camChip{right:auto;left:50%;transform:translateX(-50%)}
 body.touch #camChip b{display:none}
 #tDbg,#tInv{display:none!important}
+html,body,button,.btn{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 22 22'%3E%3Cpath d='M2 2 L2 18 L6.5 13.8 L9.6 20.5 L12.6 19.1 L9.6 12.6 L15.6 12.6 Z' fill='%23fff' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 4 4, auto!important}
+#vcursor,#vcursor svg{width:44px!important;height:44px!important}
 #dbgBadge{position:fixed;''')
     rep('<button class="tb" id="tPause" aria-label="Menu">❚❚</button></div>',
         '<button class="tb" id="tPause" aria-label="Menu">❚❚</button></div>\n<button id="camChip" type="button"><b>F5</b><span id="camName">Third person</span></button>')
@@ -79,7 +86,7 @@ body.touch #camChip b{display:none}
 function backToEditor() {
   try { if (window.opener && !window.opener.closed) window.opener.focus(); } catch (e) { }
   window.close();
-  setTimeout(() => { location.href = '/agents/minecraft/simple/'; }, 150);   // a tab the editor didn't open can't close itself
+  setTimeout(() => { location.href = '../'; }, 150);   // a tab the editor didn't open can't close itself
 }
 ''' + s[j:]
 
@@ -134,7 +141,12 @@ function setSkin(url) {
   img.onload = () => { if (!gl) return; gl.bindTexture(gl.TEXTURE_2D, skinTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.bindTexture(gl.TEXTURE_2D, atlasTex); };
   img.src = url;
 }
-function loadSkin() { try { const o = JSON.parse(lsGet(SKIN_KEY) || 'null'); if (o && o.png) setSkin(o.png); } catch (e) { } }
+function loadSkin() {
+  try { const o = JSON.parse(lsGet(SKIN_KEY) || 'null'); if (o && o.png) setSkin(o.png); } catch (e) { }
+  // the editor also sends it straight here (its storage can be kept apart from this tab's when it runs in a frame, as on itch.io)
+  try { if (window.opener) window.opener.postMessage({ type: 'grug-skin-hello' }, '*'); } catch (e) { }
+}
+addEventListener('message', e => { const d = e.data; if (d && d.type === 'grug-skin' && typeof d.png === 'string' && d.png.startsWith('data:image/png')) setSkin(d.png); });
 addEventListener('storage', e => { if (e.key === SKIN_KEY) loadSkin(); });
 const VIEW_NEXT = ['Third person', 'Front view', 'First person'];
 function cycleView() { P.view = ((P.view || 0) + 1) % 3; $('camName').textContent = VIEW_NEXT[P.view]; hudDirty = true; }
