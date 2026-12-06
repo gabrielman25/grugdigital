@@ -70,3 +70,30 @@ For the owner, run by a scheduled task every day. Nothing from it goes on the si
    `GrugMinecraft.importRoblox`, writing a whole skin and a clothes-only layer at HD and Standard for each, a
    `preview.png` and `minecraft-skins.zip`.
 4. The ids done are kept in `seen.json` on the `minecraft-daily` branch (only that file), so no item comes twice.
+
+## Roblox to Minecraft, the simple page (`/agents/minecraft/simple/`)
+
+A white page with the mannequin in the middle: drop or paste (Ctrl/⌘+V) a Roblox PNG, say **Shirt** or **Pants**, and it
+is converted, worn and kept in the catalog on the right (`localStorage 'grug.mcsimple.v1'`). Standard / Bedrock HD,
+Save PNG, Test this skin in game, the Roblox Classic Shirts and Pants catalog links, and the Discord / Instagram /
+YouTube / itch.io links. Styled with the Grug Digital brand kit v3 (`simple/grug.css` is its font and token blocks,
+`simple/grug-tile.svg` its tile logo), not the site's 90s layer.
+
+- It runs the same `studio.js` with `data-own-input` on `<html>`: the engine starts bare, ignores paste and drop, and
+  doesn't touch `grug.mcskin.v1`. The page uses `GrugMinecraft.convertRoblox(image, { as })` (a layer at 64 and 128
+  without wearing it) and `wearLayers({ top, bottom })`.
+- Both a catalog preview picture and a **classic clothing template** (585 x 559, the shirt or pants file itself) work:
+  `convertRoblox` spots a template by its size and maps each face onto the Minecraft face of the same name, as
+  `convert.py` does; see-through template pixels are bare skin.
+- **Test this skin in game** writes the skin to `localStorage 'grug.mcskin.test.v1'` and opens `simple/play/` in a tab
+  named `grug-skin-test`. The game follows that key while it is open.
+
+### The skin test game (`/agents/minecraft/simple/play/`)
+
+Generated from the owner's Blockbase game template (the single-file "Blockbase Creative" engine) by
+`python3 src/minecraft/play/build.py /path/to/GAME_TEMPLATE.html`; don't hand-edit it. The script's docstring lists
+the patches: a random infinite world straight away (nothing saved), a pause menu with only Resume game and Back to
+skin editor, no debug mode, the skin on a Minecraft player model, the right arm in first person, and F5 (or the camera
+chip, the touch chip, the controller's View button) cycling first person → behind → in front, both third-person
+cameras fixed to the head. Every patch is an exact text match, so a new template that no longer matches stops the
+build instead of half-applying.

@@ -121,7 +121,9 @@ Four examples are on the From Roblox tab (a suit jacket, a blue jacket, jeans, a
 
 Shirts become the top, pants the bottoms (Roblox pants that also paint the torso are shown with no top, as in Roblox).
 Anything the item leaves bare takes the skin tone. The picture only shows the front, so the sides and back are filled in
-from it. `{ as: 'shirt' }` or `{ as: 'pants' }` forces the kind. Only use pictures the person has the right to use.
+from it. A Roblox classic clothing template (the 585 × 559 shirt or pants file) works too: pass
+`{ as: 'shirt' }` or `{ as: 'pants' }`, since the same layout is used for both. `GrugMinecraft.convertRoblox(image, { as })`
+returns the converted layers without wearing them. `{ as: 'shirt' }` or `{ as: 'pants' }` forces the kind. Only use pictures the person has the right to use.
 
 ### 4. Colour, check, download
 

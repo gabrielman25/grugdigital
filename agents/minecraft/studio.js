@@ -12,6 +12,9 @@ const STUB = new Proxy(function(){}, { get: (t, k) => k === 'classList' ? { add(
   k === Symbol.toPrimitive ? () => '' : ['value', 'textContent', 'innerHTML', 'className'].includes(k) ? '' : STUB, set: () => true, apply: () => STUB });
 const $ = s => document.querySelector(s) || STUB, $$ = s => [...document.querySelectorAll(s)];
 const KIDS = document.documentElement.hasAttribute('data-kids');   // the players' page: plain words, wardrobe only
+// a page with its own paste, drop and saving (/agents/minecraft/simple/): the engine starts bare, leaves the clipboard and
+// drops alone, and doesn't read or write grug.mcskin.v1
+const OWN = document.documentElement.hasAttribute('data-own-input');
 const cnv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const ctx2 = c => c.getContext('2d', { willReadFrequently: true });
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
@@ -73,6 +76,7 @@ let items = [], themes = [], tab = 'top', theme = 'All';
 const BASE = '/agents/minecraft/skins/';
 
 function save(){
+  if (OWN) return;
   try {
     const o = { name: state.name, res: state.res, tone: state.tone, top: state.top, bottom: state.bottom, adj: state.adj, outfit: state.outfit };
     if (state.painted) o.painted = { 64: state.painted[64].toDataURL(), 128: state.painted[128].toDataURL(), at: state.paintedAt };
@@ -81,6 +85,7 @@ function save(){
   } catch (e) {}
 }
 async function restore(){
+  if (OWN) { state.top = state.bottom = 'none'; return; }
   let o; try { o = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) {}
   if (!o) return;
   if (typeof o.name === 'string') state.name = o.name.slice(0, 24);
@@ -452,8 +457,8 @@ async function takePicture(file){
     else await loadPainted(c);
   } catch (err) { toast(err.message); if (tab === 'roblox') rsay(err.message, 'err'); }
 }
-addEventListener('drop', e => { e.preventDefault(); $('#rDrop').classList.remove('over'); const f = [...(e.dataTransfer?.files || [])].find(f => f.type.startsWith('image/')); if (f) takePicture(f); });
-addEventListener('paste', e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if (it) { e.preventDefault(); takePicture(it.getAsFile()); } });
+if (!OWN) addEventListener('drop', e => { e.preventDefault(); $('#rDrop').classList.remove('over'); const f = [...(e.dataTransfer?.files || [])].find(f => f.type.startsWith('image/')); if (f) takePicture(f); });
+if (!OWN) addEventListener('paste', e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if (it) { e.preventDefault(); takePicture(it.getAsFile()); } });
 
 /* ---------- the painted picture: its mask, the line-up, the match ---------- */
 let painted = null;   // { img (canvas), w, h, mask (Uint8Array), A: { kx, ky, bx, by }, match }
@@ -787,19 +792,76 @@ function fillUnseen(D, res){
   ['body', 'rarm', 'larm', 'rleg', 'lleg'].forEach(p => { sideFromFront(p, 'R', 'left'); sideFromFront(p, 'L', 'right'); topFromFront(p); back(p); bottomFromSides(p); });
 
 }
-async function importRoblox(src, opts){
+/* ---------- a Roblox classic clothing template (585 x 559, the shirt or pants file itself) ---------- */
+// the template's faces [x, y, w, h]; each maps onto the Minecraft face of the same name (both unfold the same way), as in
+// src/minecraft/convert.py. Transparent template pixels are bare skin.
+const TPL = { w: 585, h: 559,
+  torso: { F: [231, 74, 128, 128], B: [427, 74, 128, 128], R: [165, 74, 64, 128], L: [361, 74, 64, 128], U: [231, 8, 128, 64], D: [231, 204, 128, 64] },
+  rlimb: { L: [19, 355, 64, 128], B: [85, 355, 64, 128], R: [151, 355, 64, 128], F: [217, 355, 64, 128], U: [217, 289, 64, 64], D: [217, 485, 64, 64] },
+  llimb: { F: [308, 355, 64, 128], L: [374, 355, 64, 128], B: [440, 355, 64, 128], R: [506, 355, 64, 128], U: [308, 289, 64, 64], D: [308, 485, 64, 64] } };
+const isTemplate = img => Math.abs(img.width / img.height - TPL.w / TPL.h) < 0.012 && img.width >= 290;
+function ripTemplate(img, kind){
+  const t = cnv(TPL.w, TPL.h), tx = ctx2(t); tx.imageSmoothingEnabled = img.width !== TPL.w; tx.drawImage(img, 0, 0, TPL.w, TPL.h);
+  const d = tx.getImageData(0, 0, TPL.w, TPL.h).data, ins = 2;
+  const parts = kind === 'pants' ? [['rleg', 'rlimb'], ['lleg', 'llimb'], ['body', 'torso']] : [['body', 'torso'], ['rarm', 'rlimb'], ['larm', 'llimb']];
+  const out = {}; let torso = 0, torsoN = 0;
+  for (const res of [64, 128]) {
+    const s = res / 64, c = cnv(res, res), x = ctx2(c), im = x.createImageData(res, res), D = im.data;
+    for (const [part, src] of parts) for (const f of FACES) {
+      const [sx, sy, sw, sh] = TPL[src][f], [u, v, w, h] = UV[part][f], W = w * s, H = h * s;
+      const X0 = sx + ins, Y0 = sy + ins, SW = sw - 2 * ins, SH = sh - 2 * ins;
+      for (let ty = 0; ty < H; ty++) for (let tx2 = 0; tx2 < W; tx2++) {
+        const ya = Y0 + Math.floor(ty * SH / H), yb = Math.max(ya + 1, Y0 + Math.floor((ty + 1) * SH / H));
+        const xa = X0 + Math.floor(tx2 * SW / W), xb = Math.max(xa + 1, X0 + Math.floor((tx2 + 1) * SW / W));
+        const bins = new Map(); let n = 0, on = 0, r = 0, g = 0, b = 0;
+        for (let yy = ya; yy < yb; yy++) for (let xx = xa; xx < xb; xx++) { const i = (yy * TPL.w + xx) * 4; n++; if (d[i + 3] < 128) continue; on++;
+          r += d[i]; g += d[i + 1]; b += d[i + 2]; const k = (d[i] / 24 | 0) * 10000 + (d[i + 1] / 24 | 0) * 100 + (d[i + 2] / 24 | 0), e = bins.get(k) || [0, 0, 0, 0];
+          e[0]++; e[1] += d[i]; e[2] += d[i + 1]; e[3] += d[i + 2]; bins.set(k, e); }
+        if (res === 64 && part === 'body' && f === 'F') { torsoN++; if (on * 2 >= n) torso++; }
+        if (on * 2 < n) continue;   // mostly see-through: bare skin
+        let top = null; bins.forEach(e => { if (!top || e[0] > top[0]) top = e; });
+        let col = [r / on, g / on, b / on];
+        if (top[0] / on >= 0.45) col = col.map((m, k) => top[k + 1] / top[0] * 0.7 + m * 0.3);   // crisp stripes and letters
+        const yo = f === 'D' ? H - 1 - ty : ty, o = ((v * s + yo) * res + u * s + tx2) * 4;   // Minecraft's bottom faces run back to front
+        D[o] = col[0]; D[o + 1] = col[1]; D[o + 2] = col[2]; D[o + 3] = 255;
+      }
+    }
+    x.putImageData(im, 0, 0); out[res] = c;
+  }
+  return { layer: out, cover: { torso: torsoN ? torso / torsoN : 0 } };
+}
+/* a Roblox picture (a catalog preview or the template itself) → a clothing layer at 64 and 128, without wearing it */
+async function convertRoblox(src, opts){
   opts = opts || {};
+  const img = await toCanvas(src);
+  if (isTemplate(img)) {
+    const kind = opts.as === 'pants' ? 'pants' : 'shirt', { layer, cover } = ripTemplate(img, kind);
+    return { kind, match: 1, template: true, layers: layer, under: kind === 'pants' && cover.torso > 0.08, cover };
+  }
   await loadMannequin();
-  const img = await toCanvas(src), P = figureMask(img), { A, match } = alignToMannequin(P), N = RBX.size;
+  const P = figureMask(img), { A, match } = alignToMannequin(P), N = RBX.size;
   const fr = cnv(N, N), fx = ctx2(fr);
   fx.setTransform(1 / A.kx, 0, 0, 1 / A.ky, -A.bx / A.kx, -A.by / A.ky); fx.imageSmoothingQuality = 'high'; fx.drawImage(img, 0, 0);
   const { layer: L, cover } = ripRoblox(fx.getImageData(0, 0, N, N).data);
-  let kind = opts.as || (cover.arms > 0.15 && cover.legs > 0.15 ? 'outfit' : cover.arms > 0.15 ? 'shirt' : cover.legs > 0.15 ? 'pants' : cover.torso > 0.15 ? 'shirt' : null);
+  const kind = opts.as || (cover.arms > 0.15 && cover.legs > 0.15 ? 'outfit' : cover.arms > 0.15 ? 'shirt' : cover.legs > 0.15 ? 'pants' : cover.torso > 0.15 ? 'shirt' : null);
   if (!kind) throw new Error("That picture matches the bare mannequin: there's no shirt or pants on it to convert. (A plain white item renders exactly like the bare body, so there's nothing to tell it apart by.)");
+  return { kind, match, template: false, layers: L, under: kind === 'pants' && cover.torso > 0.08, cover };
+}
+/* wear clothing layers directly: { top: { 64, 128 } | null, bottom: { 64, 128, under } | null } */
+async function wearLayers(o){
+  o = o || {};
+  if ('top' in o) { state.rbx.shirt = o.top ? { 64: o.top[64], 128: o.top[128], name: o.top.name || 'Roblox shirt' } : null; state.top = o.top ? 'rbx-shirt' : 'none'; }
+  if ('bottom' in o) { state.rbx.pants = o.bottom ? { 64: o.bottom[64], 128: o.bottom[128], under: !!o.bottom.under, name: o.bottom.name || 'Roblox pants' } : null; state.bottom = o.bottom ? 'rbx-pants' : 'none'; }
+  await rebuild();
+  return get();
+}
+async function importRoblox(src, opts){
+  opts = opts || {};
+  const { kind, match, layers: L, under: under0, cover } = await convertRoblox(src, opts);
   const name = String(opts.name || '').slice(0, 24);
   if (kind === 'shirt' || kind === 'outfit') { state.rbx.shirt = { 64: L[64], 128: L[128], name: name || 'Roblox shirt' }; state.top = 'rbx-shirt'; }
   if (kind === 'pants' || kind === 'outfit') {
-    const under = kind === 'pants' && cover.torso > 0.08;
+    const under = under0;
     state.rbx.pants = { 64: L[64], 128: L[128], under, name: name || 'Roblox pants' }; state.bottom = 'rbx-pants';
     if (under && !opts.keepTop) state.top = 'none';   // Roblox pants that paint the torso: show it (a top would cover it, as in Roblox)
   }
@@ -890,7 +952,8 @@ const help = () =>
   'wearTop(id) · wearBottom(id) · wearOutfit(id): ready-made outfits from the Wardrobe\n' +
   'paintOutfit("<garments, colours, patterns, shoes>") → the Gemini steps · prompt() · copyTemplate() · copyPrompt() · downloadTemplate() · templateDataURL()\n' +
   'wear(image, { review }) paste, line up and wear Gemini\'s picture · wearIt() · match() · status() (its next field says what to do)\n' +
-  'importRoblox(image, { as: "shirt"|"pants"|"outfit", name }) a Roblox catalog preview picture of a shirt or pants → the top or bottoms (tops: "none" for no top)\n' +
+  'importRoblox(image, { as: "shirt"|"pants"|"outfit", name }) a Roblox catalog preview picture (or a 585x559 clothing template) of a shirt or pants → the top or bottoms (tops: "none" for no top)\n' +
+  'convertRoblox(image, { as }) → { kind, layers: { 64, 128 }, under } without wearing · wearLayers({ top, bottom })\n' +
   'skinDataURL() · download() → <name>-hd.png or <name>.png · cam("front"|"back") · walk(on)';
 
 let readyRes; const whenReady = new Promise(r => { readyRes = r; });
@@ -903,6 +966,7 @@ const api = window.GrugMinecraft = {
   paintOutfit, prompt: o => prompt(o), copyTemplate, copyPrompt, downloadTemplate, templateDataURL: () => ensureReference().canvas.toDataURL('image/png'),
   wear: async (image, o) => { await whenReady; await loadPainted(image, { review: !!(o && o.review) }); if (o && o.review) return status(); const st = await wearIt(); return { ...st, match: painted.match, note: painted.match < 0.8 ? 'The silhouette match is low: check the 3D view; if it looks wrong, ask Gemini again for the same picture with nothing moved.' : 'Looks lined up.' }; },
   importRoblox: async (image, o) => { await whenReady; return importRoblox(image, o); },
+  convertRoblox: async (image, o) => { await whenReady; return convertRoblox(image, o); }, wearLayers: async o => { await whenReady; return wearLayers(o); },
   robloxExamples: () => RBX_EXAMPLES.map(e => ({ ...e, url: location.origin + exSrc(e.id) })),
   wearIt, match: () => painted ? painted.match : null, autoAlign: () => painted ? autoAlign() : null,
   skinDataURL: () => skin ? skin.toDataURL('image/png') : null, download,
