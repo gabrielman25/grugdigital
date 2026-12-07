@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preload" href="/static/fonts/allo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/fonts/allo.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Hair Studio · Grug Avatar Studio</title>
+<link rel="icon" href="/favicon.png">
+<style>
+  :root{--nav:linear-gradient(#8fdc4c 0,#5cb41e 45%,#3f9612 50%,#3a8c10 100%);--green:linear-gradient(#c6f57a,#9be338 50%,#86cf27 51%,#9be338);
+    --gray:linear-gradient(#fafafa,#e3e3e3 50%,#d6d6d6 51%,#e6e6e6);--ink:#1f1a17;--muted:#6e6b66;--box:#fff linear-gradient(#ececec,#fff 90px) no-repeat;
+    --font:Allo,Arial,Helvetica,sans-serif;--panel:380px}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;font:15px/1.3 var(--font);color:var(--ink);-webkit-tap-highlight-color:transparent}
+  body{background:linear-gradient(#7cc4ff 0,#b9e1ff 55%,#e9f5ff 100%)}
+  button,select,input{font:inherit;color:inherit}
+
+  /* the top bar: the studio's green nav bar */
+  .top{position:fixed;z-index:5;left:.75rem;right:.75rem;top:.75rem;height:3.6rem;display:flex;align-items:center;gap:.5rem;padding:0 .5rem;
+    background:var(--nav);border:1px solid #2a6c08;border-radius:4px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+  .logo{width:9.5rem;height:2.2rem;background:url(/static/arcade/grug-digital-logo.png) left center/contain no-repeat;
+    filter:drop-shadow(0 1px 0 #0a2f72) drop-shadow(0 0 3px rgba(5,25,70,.5));flex:none}
+  .top h1{margin:0 .4rem 0 .2rem;font-size:1.15rem;color:#fff;filter:drop-shadow(0 1px 0 rgba(0,40,0,.45));white-space:nowrap}
+  .top .sp{flex:1}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:2.4rem;padding:0 .8rem;border:1px solid #8a8a8a;border-radius:5px;
+    background:var(--gray);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.15);font-weight:bold;cursor:pointer;text-decoration:none;color:#333;white-space:nowrap;
+    -webkit-user-select:none;user-select:none}
+  .btn:hover{filter:brightness(1.05)} .btn:active{filter:brightness(.95);box-shadow:inset 0 2px 3px rgba(0,0,0,.2)}
+  .btn.go,.btn.on{background:var(--green);border-color:#5f9a18;color:var(--ink)}
+  .btn.sm{min-height:2rem;padding:0 .6rem;font-size:.85rem}
+  .btn.ic{width:2.4rem;padding:0} .btn.ic.sm{width:2rem}
+  .btn[disabled]{opacity:.45;pointer-events:none}
+  .btn svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .top .btn{border-color:#2a6c08}
+  .sel{height:2.4rem;border:1px solid #2a6c08;border-radius:5px;background:var(--gray);padding:0 .5rem;font-weight:bold;cursor:pointer}
+
+  /* the 3D view: the head, face and hair, nothing else */
+  #stage{position:fixed;left:0;top:0;bottom:0;right:var(--panel);touch-action:none}
+  #view{display:block;width:100%;height:100%;cursor:grab;outline:none}
+  #view.place{cursor:crosshair} #view.drag{cursor:grabbing}
+  .prompt{position:absolute;left:50%;bottom:1.2rem;transform:translateX(-50%);padding:.5rem .9rem;border:1px solid #888;border-radius:6px;
+    background:#fff;font-weight:bold;box-shadow:0 3px 10px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
+  .prompt[hidden]{display:none}
+
+  /* the panel */
+  #panel{position:fixed;z-index:4;right:.75rem;top:5.1rem;bottom:.75rem;width:calc(var(--panel) - 1.5rem);overflow:auto;padding:.75rem;
+    background:var(--box);border:1px solid #999;border-radius:4px;box-shadow:0 3px 12px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:.7rem;
+    overscroll-behavior:contain}
+  .tabs{display:flex;gap:.3rem}
+  .tabs .btn{flex:1}
+  .lbl{font-size:.7rem;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 .3rem}
+  .swatches{display:flex;flex-wrap:wrap;gap:.3rem}
+  .sw{width:1.7rem;height:1.7rem;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #888;cursor:pointer;padding:0}
+  .sw.on{box-shadow:0 0 0 2px var(--ink)}
+  .sw.pick{position:relative;overflow:hidden;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)}
+  .sw.pick input{position:absolute;inset:-6px;opacity:0;cursor:pointer}
+  .chips{display:flex;flex-wrap:wrap;gap:.35rem}
+  .chip{min-height:2rem;padding:0 .65rem;border:1px solid #aaa;border-radius:999px;background:#fff;font-size:.85rem;font-weight:bold;cursor:pointer}
+  .chip.on{background:var(--green);border-color:#5f9a18}
+  .tiles{display:flex;flex-wrap:wrap;gap:.35rem}
+  .tile{position:relative;width:3.1rem;height:3.6rem;border:1px solid #aaa;border-radius:4px;background:#f4f4f4;padding:0;cursor:pointer;display:grid;place-items:center}
+  .tile canvas{width:100%;height:100%;display:block}
+  .tile.on{border-color:#3a8c10;box-shadow:0 0 0 2px #7fcf43;background:#fff}
+  .tile.add{font-size:1.5rem;font-weight:bold;color:#3a8c10}
+  .tile .n{position:absolute;right:2px;top:1px;font-size:.65rem;font-weight:bold;color:var(--muted)}
+
+  /* the vector editors */
+  .ed{position:relative;border:1px solid #aaa;border-radius:4px;background:#fff;overflow:hidden}
+  .ed canvas{display:block;margin:0 auto;touch-action:none;cursor:default}
+  .ed{background:#eef0ec}
+  .edbar{display:flex;gap:.3rem;flex-wrap:wrap}
+  .edbar .sp{flex:1}
+
+  .rows{display:grid;grid-template-columns:4.6rem 1fr 2.6rem;gap:.35rem .5rem;align-items:center}
+  .rows label{font-size:.85rem;font-weight:bold}
+  .rows output{font-size:.8rem;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:#5cb41e}
+  .acts{display:flex;gap:.35rem;flex-wrap:wrap}
+  section[hidden]{display:none!important}
+  section{display:flex;flex-direction:column;gap:.7rem}
+
+  @media (max-width:760px){
+    :root{--panel:0px}
+    .top{left:.4rem;right:.4rem;top:.4rem;height:3.1rem;gap:.3rem;padding:0 .3rem}
+    .logo{display:none} .top h1{font-size:1rem}
+    .top .btn{min-height:2.2rem;padding:0 .55rem} .top .btn.ic{width:2.2rem;padding:0}
+    .sel{height:2.2rem;max-width:6.5rem}
+    #stage{right:0;bottom:auto;height:46vh}
+    #panel{left:.4rem;right:.4rem;width:auto;top:calc(46vh + .2rem);bottom:.4rem}
+    .prompt{bottom:.5rem}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="btn ic" href="/character/" aria-label="Back to the Avatar Studio" title="Avatar Studio"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <span class="logo" role="img" aria-label="Grug Digital"></span>
+  <h1>Hair Studio</h1>
+  <span class="sp"></span>
+  <select class="sel" id="headPick" aria-label="Head shape" title="Head shape"></select>
+  <button class="btn ic" id="undo" title="Undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+  <button class="btn ic" id="redo" title="Redo" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+</header>
+
+<div id="stage">
+  <canvas id="view" tabindex="0" aria-label="Your head and hair"></canvas>
+  <div class="prompt" id="prompt" hidden>Tap the head</div>
+</div>
+
+<aside id="panel">
+  <div class="tabs" role="tablist">
+    <button class="btn" data-tab="base" role="tab">Base</button>
+    <button class="btn" data-tab="tufts" role="tab">Tufts</button>
+  </div>
+  <div>
+    <p class="lbl">Colour</p>
+    <div class="swatches" id="colors"></div>
+  </div>
+
+  <section id="tabBase">
+    <div>
+      <p class="lbl">Hairline</p>
+      <div class="chips" id="basePresets"></div>
+    </div>
+    <div class="ed"><canvas id="baseEd" aria-label="Hairline shape"></canvas></div>
+    <div class="edbar" id="baseBar"></div>
+    <div class="rows" id="baseRows"></div>
+  </section>
+
+  <section id="tabTufts" hidden>
+    <div>
+      <p class="lbl">Wearing</p>
+      <div class="tiles" id="tuftList"></div>
+    </div>
+    <div>
+      <p class="lbl">Shape</p>
+      <div class="tiles" id="shapeList"></div>
+    </div>
+    <div class="ed"><canvas id="shapeEd" aria-label="Tuft shape"></canvas></div>
+    <div class="edbar" id="shapeBar"></div>
+    <div class="rows" id="tuftRows"></div>
+    <div class="acts" id="tuftActs"></div>
+  </section>
+</aside>
+
+<script src="/static/vendor/three-r128.min.js"></script>
+<script src="/static/outfits.js"></script>
+<script src="face-parts.js"></script>
+<script src="hair.js"></script>
+</body>
+</html>

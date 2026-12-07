@@ -121,6 +121,14 @@ sends one; without it the layers are refreshed in place). Read `src/character/RE
   address older prompts and skills fetch). Keep it accurate when the studio, the console or the API changes, and test
   the whole flow headless on both pages (set → wear an image → downloadR6) before pushing.
 
+## Hair Studio (`/character/hair/`): the next hair editor (December 2026, work in progress)
+
+A page of its own with only the head, face and hair: the player's own head (from the outfit they play as), a duplicate
+of it as the hair's base cut to a hairline drawn with a vector editor, and tufts that are flat cards cut to vector shapes
+(not the studio's tapered tubes). Hand-written (`character/hair/index.html`, `hair.js`) apart from `face-parts.js`
+(`python3 src/hair/build.py`, re-run after a new studio file). `noindex`, not linked or in the sitemap, and nothing
+outside the page uses its designs yet: read `src/hair/README.md` before changing it or wiring it into the studio.
+
 ## Minecraft skins (`/minecraft/` for players, `/agents/minecraft/` for agents)
 
 One engine, `agents/minecraft/studio.js` (`window.GrugMinecraft`), on two pages. `/agents/minecraft/` is the full studio
