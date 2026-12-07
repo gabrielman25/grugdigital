@@ -1,16 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dev">
+<html lang="en" data-g-theme="light">
 <head>
 <meta charset="utf-8">
-<link rel="preload" href="/static/fonts/allo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/fonts/allo.css">
-<meta name="viewport" content="width=1000">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Asset packs · Low-poly 3D models for Roblox, Unity and Godot · Grug Digital</title>
 <!-- seo: written by src/seo/seo_head.py (re-run it, don't edit by hand) -->
 <meta property="og:site_name" content="Grug Digital">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Asset packs · Low-poly 3D models for Roblox, Unity and Godot · Grug Digital">
-<meta property="og:description" content="Grug Digital&#x27;s low-poly 3D asset packs for Roblox, Unity, Godot and other engines: characters, pets, hats and props, live from the itch.io store.">
+<meta property="og:description" content="Low-poly 3D asset packs for Roblox, Unity, Godot and other engines: characters, pets, hats and props, from the Grug Digital store on itch.io.">
 <meta property="og:url" content="https://grugdigital.com/packs/">
 <meta property="og:image" content="https://grugdigital.com/static/og/grug-digital-custom-avatars-and-free-games.jpg">
 <meta property="og:image:width" content="1200">
@@ -18,227 +16,102 @@
 <meta property="og:image:alt" content="Grug Digital characters Ranger, Skater and Grug over Grug City">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Asset packs · Low-poly 3D models for Roblox, Unity and Godot · Grug Digital">
-<meta name="twitter:description" content="Grug Digital&#x27;s low-poly 3D asset packs for Roblox, Unity, Godot and other engines: characters, pets, hats and props, live from the itch.io store.">
+<meta name="twitter:description" content="Low-poly 3D asset packs for Roblox, Unity, Godot and other engines: characters, pets, hats and props, from the Grug Digital store on itch.io.">
 <meta name="twitter:image" content="https://grugdigital.com/static/og/grug-digital-custom-avatars-and-free-games.jpg">
 <meta name="twitter:image:alt" content="Grug Digital characters Ranger, Skater and Grug over Grug City">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://grugdigital.com/#org","name":"Grug Digital","alternateName":"Grug","url":"https://grugdigital.com/","logo":{"@type":"ImageObject","url":"https://grugdigital.com/static/arcade/grug-digital-logo.png"},"sameAs":["https://www.youtube.com/@PolySwitchOfficial","https://www.instagram.com/grugdigital","https://discord.gg/3ENePvNGJy","https://polysw.itch.io/"]},{"@type":"CollectionPage","url":"https://grugdigital.com/packs/","name":"Grug Digital asset packs","publisher":{"@id":"https://grugdigital.com/#org"},"keywords":"Grug Digital, custom avatar, Roblox alternative, Roblox asset creator, free 3D game assets, Roblox avatar maker, R6 avatar, blocky games, browser games, low poly","description":"Low-poly 3D asset packs for Roblox, Unity, Godot and other engines: characters, pets, hats and props, from the Grug Digital store on itch.io."}]}</script>
 <!-- /seo -->
-<meta name="description" content="Grug Digital's low-poly 3D asset packs for Roblox, Unity, Godot and other engines: characters, pets, hats and props, live from the itch.io store.">
+<meta name="description" content="Low-poly 3D asset packs for Roblox, Unity, Godot and other engines: characters, pets, hats and props, from the Grug Digital store on itch.io.">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://grugdigital.com/packs/">
-<meta name="theme-color" content="#0d0e10">
-<link rel="preconnect" href="https://img.itch.zone">
-<link rel="stylesheet" href="/static/modern.css">
-<style>
-/* The asset pack catalog: the developers' section's other page, in the same dark look as /agents/ (static/modern.css,
-   data-theme="dev"). The packs come live from itch.io (the script at the bottom). Two sponsor placements live here, as
-   they did when the catalog was on the home page: our partner Warpdrive's tile on the first screen of packs, and
-   KimiLand's box under them. */
-.top{padding:64px 0 36px}
-.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end}
-.top .lead{margin-top:16px}
-
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-bottom:22px}
-.pills{display:flex;flex-wrap:wrap;gap:6px}
-.pills button,.seg button{border:1px solid var(--line);background:none;color:var(--mute);font:600 .9rem var(--body);height:36px;padding:0 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
-.pills button:hover,.seg button:hover{color:var(--text);border-color:var(--line-hi)}
-.pills button[aria-pressed=true]{background:var(--text);border-color:var(--text);color:var(--bg)}
-.seg{display:inline-flex;gap:2px;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:11px;margin-left:auto}
-.seg button{border:0;border-radius:8px;height:30px;padding:0 11px;font-size:.86rem}
-.seg button[aria-pressed=true]{background:var(--raise);color:var(--text);box-shadow:inset 0 0 0 1px #3a3e45}
-.find{position:relative}
-.find input{width:230px;height:36px;padding:0 12px 0 34px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:.92rem var(--body)}
-.find input:focus{outline:0;border-color:var(--accent)}
-.find svg{position:absolute;left:11px;top:10px;width:16px;height:16px;color:var(--mute);pointer-events:none}
-
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.pack{display:flex;flex-direction:column;text-decoration:none;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
-.pack:hover{border-color:var(--line-hi)}
-.pack .cover{position:relative;aspect-ratio:315/250;background:var(--raise);overflow:hidden}
-.pack .cover img{width:100%;height:100%;object-fit:cover}
-.pack .tag{position:absolute;left:10px;top:10px;padding:3px 8px;border-radius:999px;background:var(--bg);color:var(--text);font:600 .74rem/1.3 var(--body)}
-.pack .info{padding:12px 14px 14px}
-.pack b{display:block;font:500 1rem/1.3 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pack small{display:block;margin-top:3px;font-size:.88rem;color:var(--mute)}
-.pack small strong{color:var(--text);font-weight:600}
-/* our own tile (a character from the studio) and our partner's */
-.pack.own .cover img.bg{position:absolute;inset:0}
-.pack.own .cover img.fg{position:absolute;left:50%;bottom:-4%;width:auto;height:96%;transform:translateX(-50%);object-fit:contain}
-.pack.wd .cover{display:grid;place-items:center;background:#170c2e}
-.pack.wd .cover img{width:62%;height:auto;image-rendering:pixelated}
-.skel .cover,.skel b,.skel small{animation:pulse 1.2s ease-in-out infinite}
-.skel b,.skel small{background:var(--raise);color:transparent;border-radius:4px}
-@keyframes pulse{50%{opacity:.5}}
-.none{grid-column:1/-1;padding:40px 0;color:var(--mute)}
-.none a{color:var(--text)}
-.count{margin:18px 2px 0;font-size:.9rem;color:var(--mute)}
-
-.kimi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center;margin-top:44px;padding:20px 24px;border:1px solid var(--line);border-radius:16px;background:var(--panel);text-decoration:none}
-.kimi:hover{border-color:var(--line-hi)}
-.kimi img{width:76px;height:76px}
-.kimi b{display:block;font:600 1.15rem/1.2 var(--display)}
-.kimi span{display:block;margin-top:2px;color:var(--mute);font-size:.95rem}
-
-@media (max-width:940px){
-  .top{padding:40px 0 26px}
-  .top .wrap{grid-template-columns:1fr;gap:18px}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .seg{margin-left:0}
-  .find,.find input{width:100%}
-  .kimi{grid-template-columns:auto minmax(0,1fr)}
-  .kimi .btn{grid-column:1/-1}
-}
-</style>
-<!-- the 90s look (static/retro*.css, static/retro.js) -->
-<link rel="stylesheet" href="/static/retro.css">
-<link rel="stylesheet" href="/static/retro-modern.css">
-<script src="/static/itch-ads.js"></script>
-<script src="/static/retro.js" defer></script>
-<script src="/static/archive.js" defer></script>
+<meta name="theme-color" content="#EFEFEF">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/site.css">
+<script src="/static/grug/grug.js" defer></script>
+<script src="/static/grug/profile.js" defer></script>
+<script src="/static/grug/site.js" defer></script>
 </head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="search" viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 10l4.5 4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
-</svg>
-
-<div class="nav">
-  <div class="wrap">
-    <a class="brand" href="/agents/"><img src="/favicon.png" alt="" width="30" height="30">Grug <span>for agents</span></a>
-    <nav aria-label="Sections">
-      <a href="/agents/#characters">Characters</a>
-      <a href="/agents/studio/">Agent Studio</a>
-      <a href="/agents/#how">How it works</a>
-      <a href="/agents/#skills">Skill</a>
-      <a href="/packs/" aria-current="page">Asset packs</a>
-      <a href="/">Grug home</a>
-    </nav>
-    <div class="right">
-      <a class="btn sm hide-sm" href="https://polysw.itch.io/" target="_blank" rel="noopener">Store on itch.io</a>
-      <a class="btn sm go" href="/agents/#ask">Ask your agent</a>
-    </div>
+<body class="g-root">
+<nav class="g-nav" aria-label="Grug Digital">
+  <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
+  <div class="g-nav-links">
+    <a href="/packs/" class="is-on" aria-current="page"><i data-g-icon="cube"></i>Packs</a>
+    <a href="/arcade/"><i data-g-icon="controller"></i>Games</a>
+    <a href="/toolbox/"><i data-g-icon="wrench"></i>Tools</a>
+    <a class="g-btn g-btn--primary g-btn--sm" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
   </div>
-</div>
+</nav>
 
 <main>
-<header class="top">
-  <div class="wrap">
-    <div>
-      <h1>Asset packs</h1>
-      <p class="lead">Low-poly 3D models for Roblox, Unity, Godot and other engines: characters, pets, hats and props. Each pack opens on our itch.io store.</p>
-      <div class="links" style="margin-top:18px"><a class="btn sm" href="/packs/blocky-hats/">Blocky hats and accessories, with every model listed</a></div>
-    </div>
-    <label class="find"><svg aria-hidden="true"><use href="#search"/></svg><input id="searchbox" type="search" placeholder="Search packs" aria-label="Search asset packs"></label>
-  </div>
-</header>
+  <div class="s-col s-top" data-g-accent="teal">
 
-<section class="sec tight" id="assets" style="padding-top:0">
-  <div class="wrap">
-    <div class="bar">
-      <div class="pills" id="catList" role="group" aria-label="Category"><button type="button" data-cat="all" aria-pressed="true">All</button></div>
-      <div class="seg" id="sortList" role="group" aria-label="Sort by">
-        <button type="button" data-sort="featured" aria-pressed="true">Featured</button><button type="button" data-sort="newest" aria-pressed="false">Newest</button><button type="button" data-sort="price" aria-pressed="false">Lowest price</button>
+    <div class="g-grid">
+      <div class="g-item is-wide">
+        <div class="g-cover" style="display:flex;gap:4cqi;align-items:center;justify-content:center"><div class="g-pattern" data-g-pattern="voronoi"></div><span class="g-cover-icon" style="font-size:clamp(2rem,9cqi,5rem)"><i data-g-icon="cube"></i></span><h1 class="g-cover-word" style="padding:0">Packs</h1></div>
+        <p class="g-title"><b>Blocky 3D packs</b> <span class="g-by">GLB, FBX and OBJ for any engine</span></p>
       </div>
     </div>
-    <div class="grid" id="packs" aria-live="polite"><noscript><p class="none">See every pack at <a href="https://polysw.itch.io/">polysw.itch.io</a>.</p></noscript></div>
-    <p class="count" id="count"></p>
 
-    <a class="kimi" href="https://www.roblox.com/communities/5835899/KimiLand#!/store" target="_blank" rel="noopener sponsored" aria-label="KimiLand: Roblox UGC from our official sponsor">
-      <img src="/static/sponsor/kimiland-logo.png" alt="KimiLand" width="76" height="76">
-      <div><b>KimiLand on Roblox</b><span>Sponsor. UGC from our official Roblox sponsor.</span></div>
-      <span class="btn sm">Shop KimiLand</span>
-    </a>
+    <div class="g-tray s-gap">
+      <button class="g-tray-btn" data-tray="-1" aria-label="Scroll back"><i data-g-icon="arrow_left"></i></button>
+      <ul class="g-tray-list">
+        <li><a class="g-tile" href="#packs" data-cat="all" data-g-accent="ink" role="button" aria-pressed="true"><div class="g-pattern" data-g-pattern="star"></div><span class="g-cover-word">All</span></a></li>
+        <li><a class="g-tile" href="#packs" data-cat="characters" data-g-accent="yellow" role="button" aria-pressed="false"><div class="g-pattern" data-g-pattern="diamond"></div><span class="g-cover-word">Characters</span></a></li>
+        <li><a class="g-tile" href="#packs" data-cat="accessories" data-g-accent="pink" role="button" aria-pressed="false"><div class="g-pattern" data-g-pattern="wave"></div><span class="g-cover-word">Hats</span></a></li>
+        <li><a class="g-tile" href="#packs" data-cat="pets" data-g-accent="teal" role="button" aria-pressed="false"><div class="g-pattern" data-g-pattern="voronoi"></div><span class="g-cover-word">Pets</span></a></li>
+        <li><a class="g-tile" href="#packs" data-cat="kits" data-g-accent="orange" role="button" aria-pressed="false"><div class="g-pattern" data-g-pattern="spark"></div><span class="g-cover-word">Kits</span></a></li>
+        <li><a class="g-tile" href="#packs" data-cat="more" data-g-accent="blue" role="button" aria-pressed="false"><div class="g-pattern" data-g-pattern="grid"></div><span class="g-cover-word">More</span></a></li>
+      </ul>
+      <button class="g-tray-btn" data-tray="1" aria-label="Scroll forward"><i data-g-icon="arrow_right"></i></button>
+    </div>
+
+    <div class="g-pills s-gap">
+      <button class="g-pill g-pill--solid" data-g-accent="purple" data-sort="new" aria-pressed="true">Newest</button>
+      <button class="g-pill g-pill--solid" data-g-accent="orange" data-sort="low" aria-pressed="false">Lowest price</button>
+      <a class="g-pill g-pill--solid" data-g-accent="green" href="/gold/">3 a month with Gold</a>
+      <a class="g-pill" href="/packs/blocky-hats/">Every hat, listed</a>
+      <a class="g-pill" href="https://polysw.itch.io/" rel="noopener">Store on itch.io</a>
+    </div>
+
+    <div class="g-grid g-grid--3 s-sec" id="packs" data-packs="all" style="margin-top:2.5rem"></div>
+
+    <section class="s-sec g-card s-join">
+      <h2 class="g-h2">Get new packs first</h2>
+      <div class="s-row">
+        <a class="g-btn g-btn--primary" data-g-accent="orange" href="https://polysw.itch.io/" rel="noopener"><i data-g-icon="heart"></i>Follow on itch.io</a>
+        <a class="g-btn" href="https://discord.gg/3ENePvNGJy" rel="noopener"><i data-g-icon="speech_bubble"></i>Join the Discord</a>
+      </div>
+    </section>
+
   </div>
-</section>
 </main>
-
-<footer class="foot">
-  <div class="wrap">
-    <div class="cols">
-      <div><h3>Game developers</h3><ul><li><a href="/agents/">Grug for agents</a></li><li><a href="/agents/studio/">Agent Avatar Studio</a></li><li><a href="/agents/studio/claude.md">Agent guide</a></li><li><a href="/agents/#skills">Claude skill</a></li><li><a href="/packs/blocky-hats/">Blocky hats and accessories</a></li><li><a href="https://github.com/gabrielman25/grugdigital" target="_blank" rel="noopener">GitHub</a></li></ul></div>
-      <div><h3>Players</h3><ul><li><a href="/arcade/">Grug Arcade</a></li><li><a href="/character/">Avatar Studio</a></li></ul></div>
-      <div><h3>Restaurants</h3><ul><li><a href="/restaurants/">Grug for restaurants</a></li></ul></div>
-      <div><h3>Grug Digital</h3><ul><li><a href="/">Grug home</a></li><li><a href="/support.html">Help and contact</a></li><li><a href="/privacy.html">Privacy policy</a></li><li><a href="/terms.html">Terms</a></li></ul></div>
-    </div>
-    <div class="stamps">
-      <a href="https://warpdrive.team/" target="_blank" rel="noopener sponsored" title="Warpdrive: release your dream game on it (our partner)"><img src="/static/stamps/warpdrive.gif" alt="Release your dream game on Warpdrive" width="88" height="31"></a>
-      <a href="https://www.youtube.com/@PolySwitchOfficial" target="_blank" rel="noopener" title="Grug on YouTube (PolySwitch)"><img src="/static/stamps/youtube.gif" alt="YouTube: subscribe" width="88" height="31"></a>
-      <a href="https://discord.gg/3ENePvNGJy" target="_blank" rel="noopener" title="Join the Grug Discord"><img src="/static/stamps/discord.gif" alt="Discord: join now" width="88" height="31"></a>
-    </div>
-    <p class="legal">Grug, Grug Digital, Pearls, characters, logos, names, and all related indicia are trademarks of Grug Digital, ©2026. Grug is not sponsored, authorized or endorsed by Roblox Corporation, Anthropic or Google. Roblox is a trademark of Roblox Corporation, Claude of Anthropic and Gemini of Google, and no affiliation with these companies is intended.</p>
+<footer class="g-footer">
+  <span class="g-brandmark" aria-hidden="true"></span>
+  <p class="g-footer-small">© 2026 Grug Digital. Not sponsored or endorsed by Roblox Corporation.</p>
+  <div class="g-footer-cols">
+    <ul>
+      <li><a href="/packs/">Packs</a></li>
+      <li><a href="/gold/">Grug Gold</a></li>
+      <li><a href="/wallet/">Wallet</a></li>
+      <li><a href="https://polysw.itch.io/" rel="noopener">Store on itch.io</a></li>
+    </ul>
+    <ul>
+      <li><a href="/arcade/">Games</a></li>
+      <li><a href="/character/">Avatar Studio</a></li>
+      <li><a href="/minecraft/">Minecraft skins</a></li>
+    </ul>
+    <ul>
+      <li><a href="/toolbox/">Tools</a></li>
+      <li><a href="/agents/">For AI agents</a></li>
+      <li><a href="/restaurants/">For restaurants</a></li>
+    </ul>
+    <ul>
+      <li><a href="/history/">Site history</a></li>
+      <li><a href="/support.html">Help</a></li>
+      <li><a href="/privacy.html">Privacy</a></li>
+      <li><a href="/terms.html">Terms</a></li>
+    </ul>
   </div>
 </footer>
-
-<script>
-/* Asset packs: live from itch.io via /api/itch-assets (functions/api/itch-assets.js, src/itch/itch.js), falling back to
-   the copy in static/itch-assets.json. The itch collections are the category pills (plus "Just added": packs not in a
-   collection yet, and new ones); the three buttons sort; the search box filters. Every pack that matches is shown. Two
-   tiles that aren't packs sit among them when nothing is being searched: one of our own characters, which opens the
-   Agent Avatar Studio, and our partner Warpdrive's (pre-orders aren't open: it sends people to see it, never "buy"). */
-(function () {
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const OWN = [
-    { id: 'ranger', bg: 'zombie-zones-desert-houses-1', h: 'Have your agent make a character', p: 'Free tool' },
-    { id: 'skater', bg: 'slide-999-km-purple-slide-2', h: 'One character, every engine', p: 'Free tool' },
-    { id: 'snow-rider', bg: 'slide-999-km-purple-slide-3', h: 'NPCs that look the part', p: 'Free tool' }
-  ];
-  const own = OWN[Math.floor(Math.random() * OWN.length)];
-  const state = { cat: 'all', sort: 'featured', q: '' };
-  let data = null, cats = [];
-
-  const ownTile = () => `<a class="pack own" href="/agents/studio/"><span class="cover"><img class="bg" src="/static/showcase/${own.bg}.jpg" alt="" loading="lazy"><img class="fg" src="/static/showcase/grug-digital-avatar-${own.id}.webp" alt="A character made in the Grug Avatar Studio" loading="lazy"><span class="tag">Free tool</span></span>
-    <span class="info"><b>${esc(own.h)}</b><small><strong>Free</strong> in the Agent Avatar Studio</small></span></a>`;
-  const wdTile = () => `<a class="pack wd" href="https://warpdrive.team/" target="_blank" rel="noopener sponsored" aria-label="Warpdrive, an indie console family (sponsor)"><span class="cover"><img src="/static/stamps/warpdrive.gif" alt="Release your dream game on Warpdrive" width="176" height="62"><span class="tag">Sponsor</span></span>
-    <span class="info"><b>Warpdrive: an indie console family</b><small><strong>90% to devs</strong> at warpdrive.team</small></span></a>`;
-  const tile = it => `<a class="pack" href="${esc(it.url)}" target="_blank" rel="noopener" title="${esc(it.text || it.title)}"><span class="cover">${it.cover ? `<img src="${esc(it.cover)}" alt="" loading="lazy" decoding="async" width="315" height="250"${it.gif ? ` data-gif="${esc(it.gif)}"` : ''}>` : ''}${it.new ? '<span class="tag">New</span>' : ''}</span>
-    <span class="info"><b>${esc(it.title)}</b><small><strong>${esc(it.price || 'Free')}</strong> on itch.io</small></span></a>`;
-  const price = it => parseFloat(String(it.price || '0').replace(/[^0-9.]/g, '')) || 0;
-
-  function list() {
-    const c = cats.find(x => x.id === state.cat) || cats[0];
-    let L = c ? c.items.slice() : [];
-    if (state.q) { const q = state.q.toLowerCase(); L = L.filter(i => (i.title + ' ' + (i.text || '')).toLowerCase().includes(q)); }
-    if (state.sort === 'newest') L.sort((a, b) => (b.new ? 1 : 0) - (a.new ? 1 : 0));
-    if (state.sort === 'price') L.sort((a, b) => price(a) - price(b));
-    return L;
-  }
-  function draw() {
-    const L = list(), show = L.map(tile);
-    if (!state.q && show.length > 2) { show.splice(Math.min(show.length, 3), 0, ownTile()); if (state.cat === 'all') show.splice(Math.min(show.length, 7), 0, wdTile()); }
-    $('packs').innerHTML = show.length ? show.join('') :
-      `<p class="none">No packs ${state.q ? 'match "' + esc(state.q) + '"' : 'here yet'}. <a href="#assets" data-cat="all">See all packs</a>, or <a href="/agents/studio/">have your agent make a character</a>.</p>`;
-    $('count').textContent = L.length ? L.length + (L.length === 1 ? ' pack' : ' packs') + '. New uploads to the itch.io store show up here on their own.' : '';
-    document.querySelectorAll('#catList button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === state.cat));
-    document.querySelectorAll('#sortList button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sort === state.sort));
-  }
-  function load(d) {
-    data = d;
-    const col = d.collections.map(c => ({ id: 'c' + c.id, title: c.title, items: c.items.map(id => d.items.find(i => i.id === id)).filter(Boolean) })).filter(c => c.items.length);
-    const fresh = d.items.filter(i => i.new || !i.cats || !i.cats.length);
-    cats = [{ id: 'all', title: 'All', items: d.items }].concat(fresh.length ? [{ id: 'new', title: 'Just added', items: fresh }] : [], col);
-    $('catList').innerHTML = cats.map(c => `<button type="button" data-cat="${c.id}" aria-pressed="${c.id === state.cat}">${esc(c.title)}</button>`).join('');
-    draw();
-  }
-
-  document.addEventListener('click', e => {
-    const c = e.target.closest('[data-cat]');
-    if (c) { e.preventDefault(); state.cat = c.dataset.cat; if (c.tagName === 'A') { state.q = ''; $('searchbox').value = ''; } draw(); return; }
-    const s = e.target.closest('#sortList [data-sort]');
-    if (s) { state.sort = s.dataset.sort; draw(); }
-  });
-  $('searchbox').addEventListener('input', e => { state.q = e.target.value.trim(); if (data) draw(); });
-
-  // GIF covers play on hover
-  const box = $('packs');
-  box.addEventListener('mouseover', e => { const t = e.target.closest('.pack'), img = t && t.querySelector('img[data-gif]'); if (img && !img.dataset.still) { img.dataset.still = img.src; img.src = img.dataset.gif; } });
-  box.addEventListener('mouseout', e => { const t = e.target.closest('.pack'); if (!t || t.contains(e.relatedTarget)) return; const img = t.querySelector('img[data-still]'); if (img) { img.src = img.dataset.still; delete img.dataset.still; } });
-
-  box.innerHTML = Array.from({ length: 8 }, () => '<div class="pack skel"><span class="cover"></span><span class="info"><b>Loading pack</b><small>Loading</small></span></div>').join('');
-  const get = u => fetch(u, { headers: { accept: 'application/json' } }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => (j && Array.isArray(j.items) && j.items.length) ? j : Promise.reject('empty'));
-  get('/api/itch-assets').catch(() => get('/static/itch-assets.json')).then(load).catch(() => {
-    box.innerHTML = '<p class="none">The packs couldn\'t load right now. See them all at <a href="https://polysw.itch.io/" target="_blank" rel="noopener">polysw.itch.io</a>.</p>';
-  });
-})();
-</script>
 </body>
 </html>

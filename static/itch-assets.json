@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-23T15:25:39.133Z",
+ "updated": "2026-12-07T17:52:27.897Z",
  "profile": "https://polysw.itch.io/",
  "collections": [
   {
@@ -7,6 +7,7 @@
    "title": "Avatar Accessories",
    "url": "https://itch.io/c/8515954/avatar-accessories",
    "items": [
+    5504257,
     5233506,
     5233502,
     5384515,
@@ -22,6 +23,7 @@
    "title": "Characters & Avatars",
    "url": "https://itch.io/c/8550309/characters-avatars",
    "items": [
+    5481459,
     5233408,
     5233374,
     5406127
@@ -52,6 +54,98 @@
  ],
  "items": [
   {
+   "id": 5522828,
+   "title": "Retro Handheld Console - Free 3D Model",
+   "url": "https://polysw.itch.io/retro-handheld-3d-model",
+   "cover": "https://img.itch.zone/aW1nLzMzMzI2MjUyLnBuZw==/315x250%23c/dU8OHE.png",
+   "gif": "",
+   "price": "Free",
+   "text": "Free CC0 retro handheld + cartridge in GLB, 8 colourways. Press any key to swap palette.",
+   "cats": [],
+   "new": true
+  },
+  {
+   "id": 5506181,
+   "title": "Blocky Cats: Kittens & Wild Cats",
+   "url": "https://polysw.itch.io/blocky-cats",
+   "cover": "https://img.itch.zone/aW1nLzMzMjEzMzc0LmdpZg==/315x250%23c/ZMju1F.gif",
+   "gif": "https://img.itch.zone/aW1nLzMzMjEzMzc0LmdpZg==/original/D%2FaxO8.gif",
+   "price": "$3.99",
+   "text": "16 animated house cats and wild cats for a blocky 8x8 head, with walk and idle animations.",
+   "cats": [],
+   "new": true
+  },
+  {
+   "id": 5506009,
+   "title": "Blocky Pets: Animated Pets & Critters",
+   "url": "https://polysw.itch.io/blocky-pets",
+   "cover": "https://img.itch.zone/aW1nLzMzMjEyMjg2LmdpZg==/315x250%23c/Mc2LQb.gif",
+   "gif": "https://img.itch.zone/aW1nLzMzMjEyMjg2LmdpZg==/original/uj%2BfEb.gif",
+   "price": "$4.99",
+   "text": "20 animated pets and critters for a blocky 8x8 head, with walk and idle animations.",
+   "cats": [],
+   "new": true
+  },
+  {
+   "id": 5504463,
+   "title": "Blockwear: Cute Blocky Hats",
+   "url": "https://polysw.itch.io/blockwear-cute-blocky-hats",
+   "cover": "https://img.itch.zone/aW1nLzMzMjAzNzczLmdpZg==/315x250%23c/aLlrqz.gif",
+   "gif": "https://img.itch.zone/aW1nLzMzMjAzNzczLmdpZg==/original/aD%2B6KX.gif",
+   "price": "$2.99",
+   "text": "10 cute hats, bows, ears and crowns fitted to a blocky 8x8 head.",
+   "cats": [],
+   "new": false
+  },
+  {
+   "id": 5504257,
+   "title": "Party Pack - Blocky Hats & Outfits",
+   "url": "https://polysw.itch.io/blockwear-blocky-hats",
+   "cover": "https://img.itch.zone/aW1nLzMzMjAxNjgzLmdpZg==/315x250%23c/7Q%2Fnls.gif",
+   "gif": "https://img.itch.zone/aW1nLzMzMjAxNjgzLmdpZg==/original/eDrFVG.gif",
+   "price": "$4.99",
+   "text": "23 hats, crowns, caps and helmets fitted to a blocky 8x8 head, with outfits to match.",
+   "cats": [
+    8515954
+   ],
+   "new": false
+  },
+  {
+   "id": 5481601,
+   "title": "Grug's 8x8 Pixel Fonts & UI Kit",
+   "url": "https://polysw.itch.io/glyphworks-8x8",
+   "cover": "https://img.itch.zone/aW1nLzMzMDUxMjUwLmdpZg==/315x250%23c/Qqo7LZ.gif",
+   "gif": "https://img.itch.zone/aW1nLzMzMDUxMjUwLmdpZg==/original/ROjeY%2B.gif",
+   "price": "Free",
+   "text": "8x8 and 16x16 fonts",
+   "cats": [],
+   "new": false
+  },
+  {
+   "id": 5481544,
+   "title": "8x8 castle pack",
+   "url": "https://polysw.itch.io/castle8x8",
+   "cover": "https://img.itch.zone/aW1nLzMzMDUwOTIxLmdpZg==/315x250%23c/uHY%2FmK.gif",
+   "gif": "https://img.itch.zone/aW1nLzMzMDUwOTIxLmdpZg==/original/Tv%2BnvP.gif",
+   "price": "Free",
+   "text": "tileset",
+   "cats": [],
+   "new": false
+  },
+  {
+   "id": 5481459,
+   "title": "Grug Characters: General 1",
+   "url": "https://polysw.itch.io/grug-characters-general-1",
+   "cover": "https://img.itch.zone/aW1nLzMzMDUwNDYxLmdpZg==/315x250%23c/6UWkNf.gif",
+   "gif": "https://img.itch.zone/aW1nLzMzMDUwNDYxLmdpZg==/original/h%2FWx71.gif",
+   "price": "$5.99",
+   "text": "30 rigged blocky R6 characters with 27 animations each, plus Roblox shirt and pants templates",
+   "cats": [
+    8550309
+   ],
+   "new": false
+  },
+  {
    "id": 5414387,
    "title": "Shred Season Goggles",
    "url": "https://polysw.itch.io/shred-season-goggles",
@@ -62,7 +156,7 @@
    "cats": [
     8515954
    ],
-   "new": true
+   "new": false
   },
   {
    "id": 5412501,
@@ -75,7 +169,7 @@
    "cats": [
     8515954
    ],
-   "new": true
+   "new": false
   },
   {
    "id": 5406127,
@@ -88,7 +182,7 @@
    "cats": [
     8550309
    ],
-   "new": true
+   "new": false
   },
   {
    "id": 5397868,

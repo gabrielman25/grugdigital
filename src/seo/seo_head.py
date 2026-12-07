@@ -51,10 +51,10 @@ def first_sentences(paras, n=300):
 
 def build_pages(G):
     P = []
-    # the home page is a blank page while the new storefront is built (December 2026); /history/ keeps the old ones
-    HOME_T = 'Grug Digital'
-    HOME_D = 'Grug Digital. A new storefront is on the way. Until then, the site history has every earlier version of grugdigital.com, still working.'
-    P.append(dict(file='index.html', url=SITE + '/', title=HOME_T, desc=HOME_D, lastmod='2026-12-04',
+    # the storefront (December 2026): /, /packs/, /gold/ and /toolbox/ in the brand kit's catalog look
+    HOME_T = 'Grug Digital · Blocky characters, pets and hats for your game'
+    HOME_D = 'Blocky characters, pets and hats for Roblox, Godot and Unity. One rig, every piece fits. Asset packs, free games and free tools from Grug Digital.'
+    P.append(dict(file='index.html', url=SITE + '/', title=HOME_T, desc=HOME_D, lastmod='2026-12-07',
                   og=OG['home'], og_alt='Grug Digital characters Ranger, Skater and Grug over Grug City',
                   graph=[{'@type': 'WebSite', '@id': SITE + '/#site', 'url': SITE + '/', 'name': 'Grug Digital', 'alternateName': 'Grug', 'publisher': {'@id': SITE + '/#org'}, 'inLanguage': 'en'},
                          {'@type': 'WebPage', 'url': SITE + '/', 'name': HOME_T, 'isPartOf': {'@id': SITE + '/#site'}, 'about': {'@id': SITE + '/#org'}}],
@@ -143,6 +143,10 @@ def build_pages(G):
                         ('privacy.html', '/privacy.html', 'Privacy policy · Grug Digital', OG['home']),
                         ('terms.html', '/terms.html', 'Terms of service · Grug Digital', OG['home'])]:
         P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=og, og_alt='Grug Digital', og_title=t, graph=[{'@type': 'WebPage', 'url': SITE + u, 'name': t, 'publisher': {'@id': SITE + '/#org'}}], images=[]))
+    for f, u, t in [('gold/index.html', '/gold/', 'Grug Gold · 3 asset packs a month · Grug Digital'), ('toolbox/index.html', '/toolbox/', 'Free tools for making games · Grug Digital'),
+                    ('wallet/index.html', '/wallet/', 'Wallet · Grug Digital')]:
+        P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=OG['home'], og_alt='Grug Digital', og_title=t, lastmod='2026-12-07',
+                      graph=[{'@type': 'WebPage', 'url': SITE + u, 'name': t, 'isPartOf': {'@id': SITE + '/#site'}, 'publisher': {'@id': SITE + '/#org'}}], images=[]))
     for f, u in [('tizzy/index.html', '/tizzy/'), ('itch/index.html', '/itch/')]:   # promo landing pages (noindex): just the share card
         P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=OG['studio'], og_alt='Custom Roblox avatars made in the Grug Avatar Studio', graph=None, images=[], nositemap=True))
     # the Nightlight Ring (/nightlight/): a 1990s web dream with its own period pages; listed in the sitemap only, its heads are left as they are

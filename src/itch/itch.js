@@ -119,7 +119,9 @@ export async function loadAssets(fetcher = fetch) {
 
   // the profile's own copy of each pack, plus any pack put in a collection without being on the profile
   const byId = new Map();
-  for (const p of profile) if (assetIds.has(p.id)) byId.set(p.id, p);
+  // the profile lists a collection's packs without their price tags, so a pack's price comes from whichever copy has one
+  const priced = p => { const c = inCol.get(p.id); return p.price === 'Free' && c && c.price !== 'Free' ? { ...p, price: c.price } : p; };
+  for (const p of profile) if (assetIds.has(p.id)) byId.set(p.id, priced(p));
   for (const [id, it] of inCol) if (!byId.has(id)) byId.set(id, it);
 
   const items = [...byId.values()].sort((a, b) => b.id - a.id).map(({ kind, genre, web, ...it }, i) => ({

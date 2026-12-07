@@ -85,6 +85,8 @@
   }
   function spend(n, what) {
     return locked(() => {
+      // the household PIN (static/grug/profile.js, set on /wallet/): no spending in this browser until it is typed
+      if (window.GrugProfile && window.GrugProfile.locked()) { const e = new Error('Locked. Type your PIN on the Wallet page.'); e.code = 'pin'; throw e; }
       const w = wallet();
       if (w.balance < n) { const e = new Error('Not enough Pearls: this costs ' + n + ' and you have ' + w.balance + '.'); e.code = 'short'; e.need = n; e.have = w.balance; throw e; }
       w.balance -= n; w.spends = [{ at: Date.now(), n, what: String(what || '').slice(0, 80) }].concat(Array.isArray(w.spends) ? w.spends : []).slice(0, 50);

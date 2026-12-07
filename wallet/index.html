@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-g-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wallet · Grug Digital</title>
+<!-- seo: written by src/seo/seo_head.py (re-run it, don't edit by hand) -->
+<meta property="og:site_name" content="Grug Digital">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Wallet · Grug Digital">
+<meta property="og:description" content="Your Grug name, Pearls and Grug Gold, kept in this browser. No account and no sign-up.">
+<meta property="og:url" content="https://grugdigital.com/wallet/">
+<meta property="og:image" content="https://grugdigital.com/static/og/grug-digital-custom-avatars-and-free-games.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Grug Digital">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Wallet · Grug Digital">
+<meta name="twitter:description" content="Your Grug name, Pearls and Grug Gold, kept in this browser. No account and no sign-up.">
+<meta name="twitter:image" content="https://grugdigital.com/static/og/grug-digital-custom-avatars-and-free-games.jpg">
+<meta name="twitter:image:alt" content="Grug Digital">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://grugdigital.com/#org","name":"Grug Digital","alternateName":"Grug","url":"https://grugdigital.com/","logo":{"@type":"ImageObject","url":"https://grugdigital.com/static/arcade/grug-digital-logo.png"},"sameAs":["https://www.youtube.com/@PolySwitchOfficial","https://www.instagram.com/grugdigital","https://discord.gg/3ENePvNGJy","https://polysw.itch.io/"]},{"@type":"WebPage","url":"https://grugdigital.com/wallet/","name":"Wallet · Grug Digital","isPartOf":{"@id":"https://grugdigital.com/#site"},"publisher":{"@id":"https://grugdigital.com/#org"}}]}</script>
+<!-- /seo -->
+<meta name="description" content="Your Grug name, Pearls and Grug Gold, kept in this browser. No account and no sign-up.">
+<link rel="icon" href="/favicon.png">
+<link rel="canonical" href="https://grugdigital.com/wallet/">
+<meta name="theme-color" content="#EFEFEF">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/site.css">
+<script src="/static/grug/grug.js" defer></script>
+<script src="/static/grug/profile.js" defer></script>
+<script src="/static/grug/site.js" defer></script>
+</head>
+<body class="g-root" data-g-accent="yellow">
+<nav class="g-nav" aria-label="Grug Digital">
+  <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
+  <div class="g-nav-links">
+    <a href="/packs/"><i data-g-icon="cube"></i>Packs</a>
+    <a href="/arcade/"><i data-g-icon="controller"></i>Games</a>
+    <a href="/toolbox/"><i data-g-icon="wrench"></i>Tools</a>
+    <a class="g-btn g-btn--primary g-btn--sm" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
+  </div>
+</nav>
+
+<main>
+  <div class="s-col s-top" id="wallet" style="max-width:40rem">
+
+    <div class="g-grid">
+      <div class="g-item is-wide">
+        <div class="g-cover" style="display:flex;gap:4cqi;align-items:center;justify-content:center"><div class="g-pattern" data-g-pattern="diamond"></div><span class="g-cover-icon" style="font-size:clamp(2rem,11cqi,4rem)"><i data-g-icon="coins"></i></span><h1 class="g-cover-word" style="padding:0" id="w-hello">Hi</h1></div>
+        <p class="g-title"><b>Your wallet</b> <span class="g-by">saved in this browser only</span></p>
+      </div>
+    </div>
+
+    <section class="g-card s-gap" id="w-locked" hidden>
+      <form class="s-form" id="w-unlock-form">
+        <input class="g-input g-input--pill" id="w-unlock" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN" aria-label="PIN" required>
+        <button class="g-btn g-btn--primary" type="submit"><i data-g-icon="lock"></i>Unlock</button>
+      </form>
+    </section>
+
+    <div id="w-open">
+      <section class="g-card s-gap">
+        <div class="s-row" style="justify-content:space-between">
+          <span><b class="g-fun" style="font-size:var(--g-fs-2xl)" id="w-pearls">0</b> Pearls</span>
+          <a class="g-btn g-btn--sm" href="/character/pearls/"><i data-g-icon="coins"></i>Get Pearls</a>
+        </div>
+        <hr class="g-divider">
+        <div class="s-row" style="justify-content:space-between">
+          <span><b>Grug Gold</b> <span class="g-small" id="w-gold">Not a member</span></span>
+          <a class="g-btn g-btn--primary g-btn--sm" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
+        </div>
+      </section>
+
+      <section class="g-card s-gap">
+        <form class="s-form" id="w-name-form" style="max-width:none">
+          <input class="g-input g-input--pill" id="w-name" maxlength="24" autocomplete="off" placeholder="Your name" aria-label="Your name">
+          <button class="g-btn g-btn--primary" type="submit"><i data-g-icon="checkmark"></i>Save name</button>
+        </form>
+      </section>
+
+      <section class="g-card s-gap">
+        <form class="s-form" id="w-pin-form" style="max-width:none">
+          <span id="w-pin-set" style="display:contents">
+            <input class="g-input g-input--pill" id="w-pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="off" placeholder="New PIN, 4 to 8 numbers" aria-label="New PIN">
+            <button class="g-btn g-btn--primary" type="submit"><i data-g-icon="lock"></i>Add PIN</button>
+          </span>
+        </form>
+        <div class="s-row" id="w-pin-on" hidden>
+          <button class="g-btn" type="button" id="w-lock"><i data-g-icon="lock"></i>Lock now</button>
+          <button class="g-btn g-btn--ghost" type="button" id="w-pin-off">Remove PIN</button>
+        </div>
+      </section>
+    </div>
+
+  </div>
+</main>
+<footer class="g-footer">
+  <span class="g-brandmark" aria-hidden="true"></span>
+  <p class="g-footer-small">© 2026 Grug Digital. Not sponsored or endorsed by Roblox Corporation.</p>
+  <div class="g-footer-cols">
+    <ul>
+      <li><a href="/packs/">Packs</a></li>
+      <li><a href="/gold/">Grug Gold</a></li>
+      <li><a href="/wallet/">Wallet</a></li>
+      <li><a href="https://polysw.itch.io/" rel="noopener">Store on itch.io</a></li>
+    </ul>
+    <ul>
+      <li><a href="/arcade/">Games</a></li>
+      <li><a href="/character/">Avatar Studio</a></li>
+      <li><a href="/minecraft/">Minecraft skins</a></li>
+    </ul>
+    <ul>
+      <li><a href="/toolbox/">Tools</a></li>
+      <li><a href="/agents/">For AI agents</a></li>
+      <li><a href="/restaurants/">For restaurants</a></li>
+    </ul>
+    <ul>
+      <li><a href="/history/">Site history</a></li>
+      <li><a href="/support.html">Help</a></li>
+      <li><a href="/privacy.html">Privacy</a></li>
+      <li><a href="/terms.html">Terms</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

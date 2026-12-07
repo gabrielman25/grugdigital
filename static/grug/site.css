@@ -1,0 +1,69 @@
+/* The storefront's own layout, on top of the brand kit (static/grug/grug.css). Catalog look: one centred column on
+   paper, colour cover cards with their names underneath, pills, stickers. Colours and sizes come from the kit's
+   tokens only. Used by /, /packs/, /gold/ and /toolbox/. */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+img{max-width:100%}
+.s-col{width:100%;max-width:var(--g-col);margin:0 auto;padding:0 1.25rem}
+.s-top{padding-top:2.25rem}
+.s-sec{margin-top:4rem}
+.s-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.25rem}
+.s-more{text-align:center;margin-top:1.75rem}
+.s-doors{margin-top:var(--g-gap)}
+.s-gap{margin-top:var(--g-gap)}
+
+/* a cover that shows art instead of a flat colour */
+.g-cover>img.s-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.s-doors .g-cover{flex-direction:column;gap:.2rem;display:flex;align-items:center;justify-content:center}
+.s-doors .g-cover-icon{font-size:clamp(2.5rem,24cqi,5.5rem)}
+.s-doors .g-cover-word{font-size:clamp(1.4rem,15cqi,3rem)}
+
+/* the billboard's words */
+.s-hero .g-cover{padding:2.5rem 1.5rem;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem}
+.s-hero h1{margin:0;max-width:17ch;font:900 clamp(2.1rem,6.2vw,4.2rem)/var(--g-lh-tight) var(--g-font);letter-spacing:var(--g-track-display)}
+.s-hero .g-logo{height:clamp(4rem,10vw,6rem)}
+.s-row{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;align-items:center}
+
+/* the Gold card: a wide cover with a price sticker */
+.s-gold .g-cover{display:flex;align-items:center;justify-content:center;gap:4cqi}
+.s-gold .g-cover-icon{font-size:clamp(2rem,9cqi,5rem)}
+.s-gold .g-cover-word{font-size:clamp(1.3rem,7.5cqi,4.2rem);padding:0}
+
+/* the follow card and the wallet's small forms */
+.s-join{text-align:center;padding:2.25rem 1.5rem}
+.s-join h2{margin:0 0 1rem}
+.s-form{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;max-width:32rem;margin:0 auto}
+.s-form .g-input{flex:1 1 14rem;width:auto}
+.s-form-note{margin:.9rem 0 0;min-height:1.3em}
+
+/* a detail page's band (Gold) */
+.s-band-body{padding:2.5rem 1.25rem 3.25rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1.25rem}
+.s-band-body .g-shout{max-width:12ch}
+.s-price{font:700 var(--g-fs-3xl)/1 var(--g-font-fun)}
+.s-price small{font:400 var(--g-fs-lg)/1 var(--g-font)}
+.s-facts .g-cover{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem}
+.s-facts .g-cover-icon{font-size:clamp(2rem,18cqi,4rem)}
+.s-facts .g-cover-word{font-size:clamp(1.2rem,13cqi,2.6rem)}
+.s-compare{width:100%;border-collapse:collapse;font-size:var(--g-fs-body)}
+.s-compare th,.s-compare td{padding:.7rem .75rem;text-align:left;vertical-align:top}
+.s-compare thead th{font-weight:800;font-size:var(--g-fs-lg)}
+.s-compare tbody tr:nth-child(odd){background:var(--g-surface-2)}
+.s-compare td:first-child{font-weight:700;white-space:nowrap}
+.s-compare .g-icon{color:var(--g-accent-text)}
+
+/* small screens: fewer nav words, one column of doors */
+@media (max-width:640px){
+  .g-nav{gap:.75rem}
+  .g-nav-links{gap:.8rem}
+  .g-nav-links a:not(.g-btn){font-size:1rem}
+  .s-sec{margin-top:3rem}
+  .s-compare td:first-child{white-space:normal}
+}
+@media (max-width:420px){
+  .g-nav>a>.g-logo{height:1.5rem}
+  .g-nav-links a:not(.g-btn) .g-icon{display:none}
+}
+
+[hidden]{display:none!important}

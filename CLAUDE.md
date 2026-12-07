@@ -4,6 +4,44 @@
 The **old** site is on the `legacy` branch, unchanged, with its own long CLAUDE.md: read that one only when working on
 the legacy branch. See `README.md` for how the two fit together.
 
+## The storefront draft (`storefront-draft` branch, December 2026)
+
+A draft of the new site, **not on `main`** (there the home page stays blank until the owner says to ship it). It follows
+the brand kit v3 (`src/brand/GrugDigital-BrandKit-v3.html`: read the brief in the comment at its top before designing
+anything). Five pages, one nav (Packs, Games, Tools, and the Gold pill), one footer:
+
+| Page | What it is | Colour it owns |
+| --- | --- | --- |
+| `/` (`index.html`) | billboard, three doors (Packs, Games, Tools), the Gold card, newest packs, three games, the follow card | lime |
+| `/packs/` | every itch.io pack: a tray of categories, sort pills, cover cards with price stickers that open the itch.io page | teal |
+| `/gold/` | Grug Gold, the membership (joined on Gumroad; the key is entered on `/character/pearls/`) | purple |
+| `/wallet/` | the name, the PIN, the Pearls and Gold status, all in this browser | yellow |
+| `/toolbox/` | the free tools, on the site and on itch.io (`tools/` is a legacy address, so the page is `toolbox/`) | blue |
+
+- **`static/grug/grug.css` and `grug.js` are the brand kit**, written by `python3 src/brand/build.py` (fonts, tokens,
+  components, the logo, patterns and only the icons named in `src/brand/icons.txt`). Never edit them by hand, never
+  retype the logo, never add a colour or an icon set the kit doesn't have.
+- **`static/grug/site.css` and `site.js`** are the storefront's own layout and script (pack cards from
+  `/api/itch-assets`, the tray, the wallet page). Pack categories are the itch collections; each owns one accent
+  (`CATS` in `site.js`).
+- **Keep it simple enough for a five-year-old**: one column, big colour cards with one word and one picture, titles
+  under the covers, a few words per card. No paragraphs, no explainer text, no pop-ups.
+- **No accounts, no sign-ups, no server that stores anything about a visitor. This is the owner's rule and it comes
+  before profit**: his legal safety is the priority, so other companies hold the data. People pay on **itch.io** (single
+  packs) or **Gumroad** (Grug Gold), and a member's Gumroad licence key is the proof of membership, checked from the
+  browser with Gumroad's public licence API (the legacy `/assets/gold.js`). Never add an email form, a login, a
+  database, KV or analytics that identifies people. Yes, a browser wallet can be edited to get free things: the owner
+  accepts that.
+- **The "account" is `/wallet/`**: a name and an optional PIN kept in this browser (`static/grug/profile.js`,
+  `localStorage 'grug.profile.v1'`), next to the Pearls wallet. The PIN is a household lock: `static/pearls.js` refuses
+  to spend while it is locked. Following for news happens on itch.io and Discord, not on a list of ours.
+- **Gold's numbers are the owner's to confirm** ($7.99 a month, 900 Pearls, a pack for 300): they come from the
+  strategy doc. Gumroad still sells Gold at $3 for 200 Pearls (`CLUB` in the legacy `assets/gold.js`), so change the
+  Gumroad product, `CLUB` and `/character/pearls/` together before this page goes live. Packs bought with Pearls on the
+  site don't exist yet.
+- The home page keeps the legacy Home-button script at the top of `<head>`.
+- The older pages (`/arcade/`, `/character/`, `/agents/`, `/packs/<pack>/`…) still wear their earlier looks.
+
 ## The home page is a blank page now, and `/history/` keeps every earlier one (December 2026)
 
 The owner is starting the storefront over: **`index.html` is a blank page** (the Grug mark, a "Site history" button and an

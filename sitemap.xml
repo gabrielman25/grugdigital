@@ -3,7 +3,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://grugdigital.com/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <image:image><image:loc>https://grugdigital.com/static/og/grug-digital-custom-avatars-and-free-games.jpg</image:loc></image:image>
     <image:image><image:loc>https://grugdigital.com/static/arcade/grug-digital-logo.png</image:loc></image:image>
   </url>
@@ -283,6 +283,18 @@
   <url>
     <loc>https://grugdigital.com/terms.html</loc>
     <lastmod>2026-11-26</lastmod>
+  </url>
+  <url>
+    <loc>https://grugdigital.com/gold/</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://grugdigital.com/toolbox/</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://grugdigital.com/wallet/</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://grugdigital.com/nightlight/</loc>
