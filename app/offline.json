@@ -1,5 +1,5 @@
 {
- "v": "4ce54c1d823c",
+ "v": "e23420ba2f28",
  "apps": {
   "grug": [
    "grug",
@@ -410,7 +410,7 @@
     "/me/cards/": "bc7189095b",
     "/me/": "ace48c1b35",
     "/offline.html": "c1b6421a93",
-    "/pearls.html": "57dbf13206",
+    "/pearls.html": "f349f5490f",
     "/privacy.html": "2bea77a8a5",
     "/profile/": "ec05878579",
     "/rewards/card/": "a0046245b0",
@@ -420,7 +420,7 @@
     "/support.html": "4e19678ee5",
     "/terms.html": "a1578ecad9"
    },
-   "bytes": 37873776
+   "bytes": 37874455
   },
   "daypart": {
    "title": "Daypart",
