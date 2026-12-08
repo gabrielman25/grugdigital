@@ -90,4 +90,48 @@
     $('w-pin-off').addEventListener('click', function () { if (P.clearPin()) G.toast('PIN off'); });
     addEventListener('grug:profile', paint); paint();
   }
+
+  /* /gold/: Grug Gold, sold on Gumroad. The settings, the licence check and the member test are the legacy site's module
+     (/assets/gold.js → GrugGold, served here by the legacy pass-through), so the price and perks are written in one
+     place: CLUB there. The key is checked with Gumroad from the browser and kept in the Pearls wallet in this browser;
+     nothing is sent to Grug. Monthly Pearls are added once per calendar month, the same way /pearls.html does it. */
+  var goldForm = document.getElementById('gold-form');
+  if (goldForm) addEventListener('load', function () {
+    var GG = window.GrugGold, GP = window.GrugPearls, say = function (t) { document.getElementById('gold-msg').textContent = t || ''; };
+    if (!GG || !GG.CLUB || !GG.CLUB.productId) { say("Couldn't load Grug Gold. Try again in a bit."); return; }
+    var C = GG.CLUB, T = C.tiers[0];
+    var put = function (k, v) { $$('[data-gold="' + k + '"]').forEach(function (el) { if (k === 'link') el.href = v; else el.textContent = v; }); };
+    put('price', T.price); put('monthly', T.monthly); put('phones', C.maxPhones); put('link', C.link);
+    if (GP && GP.CFG) put('daily', GP.CFG.dailyGold);
+    var monthKey = function () { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+    function grant() {   // this month's Pearls, once
+      var w = GG.wallet(), t = GG.member(w), c = w.club; if (!t || !c) return 0;
+      c.granted = c.granted && typeof c.granted === 'object' ? c.granted : {};
+      if (c.granted[monthKey()] || Date.now() < (+c.started || 0) + C.trialDays * 864e5) return 0;
+      c.granted[monthKey()] = T.monthly; w.balance = (+w.balance || 0) + T.monthly; GG.setWallet(w); return T.monthly;
+    }
+    function paint(first) {
+      var t = GG.member();
+      document.getElementById('gold-out').hidden = !!t; document.getElementById('gold-in').hidden = !t;
+      if (t) { var got = grant(); if (got) { say(got + ' Pearls added'); G.toast('+' + got + ' Pearls'); } else if (!first) say(''); }
+    }
+    goldForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var key = document.getElementById('gold-key').value.trim().toUpperCase(), btn = goldForm.querySelector('button');
+      if (!/^[A-Z0-9-]{16,64}$/.test(key)) return say("That's not a licence key. Copy it from your Gumroad email.");
+      btn.disabled = true; say('Checking with Gumroad…');
+      var ready = GP && GP.start ? GP.start().catch(function () {}) : Promise.resolve();   // makes the wallet on a new browser
+      ready.then(function () { return GG.verify(key, true); }).then(function (g) {
+        if (!g.ok) return say(g.missing ? "Gumroad doesn't know that key." : "Couldn't reach Gumroad. Try again.");
+        if (g.uses > C.maxPhones) return say('This key is already on ' + C.maxPhones + ' devices.');
+        if (!g.active) return say('That membership has ended.');
+        if (!g.tier) return say("Your membership is active, but it didn't match. Message us.");
+        var w = GG.wallet();
+        w.club = Object.assign({}, w.club, { key: key, tier: g.tier.id, active: true, checkedAt: Date.now(), ends: g.ends, started: g.started, since: (w.club && w.club.since) || Date.now() });
+        GG.setWallet(w); say(''); paint();
+      }, function () { say("Couldn't reach Gumroad. Try again."); }).then(function () { btn.disabled = false; });
+    });
+    addEventListener('grug:gold', function () { paint(); });
+    GG.ensure().then(function () { paint(true); });
+  });
 })();

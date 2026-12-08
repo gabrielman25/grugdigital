@@ -143,7 +143,7 @@ def build_pages(G):
                         ('privacy.html', '/privacy.html', 'Privacy policy · Grug Digital', OG['home']),
                         ('terms.html', '/terms.html', 'Terms of service · Grug Digital', OG['home'])]:
         P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=og, og_alt='Grug Digital', og_title=t, graph=[{'@type': 'WebPage', 'url': SITE + u, 'name': t, 'publisher': {'@id': SITE + '/#org'}}], images=[]))
-    for f, u, t in [('gold/index.html', '/gold/', 'Grug Gold · 3 asset packs a month · Grug Digital'), ('toolbox/index.html', '/toolbox/', 'Free tools for making games · Grug Digital'),
+    for f, u, t in [('gold/index.html', '/gold/', 'Grug Gold · More Pearls every day · Grug Digital'), ('toolbox/index.html', '/toolbox/', 'Free tools for making games · Grug Digital'),
                     ('wallet/index.html', '/wallet/', 'Wallet · Grug Digital')]:
         P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=OG['home'], og_alt='Grug Digital', og_title=t, lastmod='2026-12-07',
                       graph=[{'@type': 'WebPage', 'url': SITE + u, 'name': t, 'isPartOf': {'@id': SITE + '/#site'}, 'publisher': {'@id': SITE + '/#org'}}], images=[]))
