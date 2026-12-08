@@ -10,7 +10,7 @@
    Buying in-game currency with Pearls (always asks first, shows the balance, handles "not enough"):
      const ok = await GrugPearlPopup.buy({ pearls: 5, label: '$1,000', what: 'Slide 999 KM: $1,000' })
      if (ok) giveCash(1000)
-   Resolves true only if the Pearls were spent. Short of Pearls: the box says so and offers a "Get Pearls" link.
+   Resolves true only if the Pearls were spent. Short of Pearls: the box says so and offers a "Grug Gold" link (Pearls come with the membership).
    Flat, classic-game look (no gradients) so it fits any Grug game; it sits above everything. */
 (function () {
   'use strict';
@@ -44,7 +44,7 @@
     const P = window.GrugPearls, n = Math.max(1, Math.floor(+o.pearls || 0));
     if (!P) { await box(`${PEARL}<b style="font-size:18px">Pearls work on grugdigital.com</b><small>Play this game there to spend Pearls.</small>`, [{ text: 'OK', value: false }]); return false; }
     const have = P.balance();
-    if (have < n) { await box(`${PEARL}<b style="font-size:18px">Not enough Pearls</b><small>${esc(o.label)} costs ${n} Pearls. You have ${have.toLocaleString()}.</small>`, [{ text: 'Get Pearls', href: '/character/pearls/', value: false }, { text: 'OK', value: false }]); return false; }
+    if (have < n) { await box(`${PEARL}<b style="font-size:18px">Not enough Pearls</b><small>${esc(o.label)} costs ${n} Pearls. You have ${have.toLocaleString()}.</small>`, [{ text: 'Grug Gold', href: '/gold/', value: false }, { text: 'OK', value: false }]); return false; }
     const go = await box(`${PEARL}<b style="font-size:18px">Buy ${esc(o.label)} for ${n} Pearl${n === 1 ? '' : 's'}?</b><small>You have ${have.toLocaleString()} Pearls.</small>`, [{ text: 'Cancel', value: false }, { text: 'Buy', value: true }]);
     if (!go) return false;
     try { await P.spend(n, o.what || o.label); return true; }

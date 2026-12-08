@@ -192,13 +192,13 @@ async function charId(){   // the same character (look + painted outfit) gives t
 }
 let lastPaidId = null;
 const paidNow = () => !!(lastPaidId && P() && P().paid(lastPaidId));
-function pearlInfo(){ return P() ? { balance: P().balance(), exportFee: FEE(), paidForThisCharacter: paidNow(), getMore: location.origin + '/character/pearls/' } : null; }
+function pearlInfo(){ return P() ? { balance: P().balance(), exportFee: FEE(), paidForThisCharacter: paidNow(), getMore: location.origin + '/gold/' } : null; }
 async function payFromApi(o){
   if (!P()) return 0;
   const id = await charId(); lastPaidId = id;
   if (P().paid(id)) return 0;
   const fee = FEE(), have = P().balance();
-  if (have < fee) throw new Error(`Not enough Pearls: exporting costs ${fee} and the person has ${have}. They get ${P().CFG.daily} free every day (${P().CFG.dailyGold} with Grug Gold) or can buy more at ${location.origin}/character/pearls/. Tell them; don't buy Pearls for them.`);
+  if (have < fee) throw new Error(`Not enough Pearls: exporting costs ${fee} and the person has ${have}. Pearls come with the Grug Gold membership (${location.origin}/gold/): ${P().CFG.dailyGold} for every day they visit, and more every month. Tell them; don't buy Pearls for them.`);
   if (!(o && o.spendPearls)) throw new Error(`Exporting this character costs ${fee} Pearls (the person has ${have}; re-downloading the same character later is free). Ask the person whether to spend them, then call again with { spendPearls: true }.`);
   await P().spend(fee, 'R6 export: ' + fileName()); P().markPaid(id); paintPearls(); toast(`${fee} Pearls spent. Enjoy ${fileName().replace(/\.glb$/, '')}!`);
   return fee;
@@ -211,7 +211,7 @@ function payDialog(){
     const fee = FEE(), have = P().balance(), short = have < fee, d = $q('#payDlg');
     $q('#payTitle').textContent = short ? 'You need a few more Pearls' : `Export for ${fee} Pearls?`;
     $q('#payText').textContent = short
-      ? `Exporting ${fileName().replace(/\.glb$/, '')} as a Roblox R6 character costs ${fee} Pearls, and you have ${have}. You get ${P().CFG.daily} free Pearls every day you visit (${P().CFG.dailyGold} with Grug Gold), or you can get more now.`
+      ? `Exporting ${fileName().replace(/\.glb$/, '')} as a Roblox R6 character costs ${fee} Pearls, and you have ${have}. Pearls come with Grug Gold: ${P().CFG.dailyGold} for every day you visit, and more every month.`
       : `Exporting ${fileName().replace(/\.glb$/, '')} as a Roblox R6 character costs ${fee} Pearls. You have ${have}. Downloading this same character again later is free.`;
     $q('#payGo').hidden = short; $q('#payMore').hidden = !short;
     $q('#payGo').textContent = `Export · ${fee} Pearls`;

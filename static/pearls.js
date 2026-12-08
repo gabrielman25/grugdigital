@@ -4,7 +4,8 @@
    the wallet: started, promo, promosUsed, daily (the last day the daily Pearls were claimed), spends, r6 (characters already exported),
    rewards ({game: when it last paid out}, so clearing a game's own save can't skip its cooldown), earns (a log, like spends).
 
-   GrugPearls.CFG            the numbers: starting balance, promo balances, daily Pearls (free / Grug Gold), R6 export fee
+   GrugPearls.CFG            the two switches (memberOnly, shop) and the numbers: starting balance, promo balances, daily
+                             Pearls (free / Grug Gold), R6 export fee
    GrugPearls.start(promo)   run once on page load: makes a new player's wallet (80 Pearls, or the promo's amount) and then
                              hands out today's daily Pearls. Promise of {welcome, promo, promoRefused, daily, gold, balance}
    GrugPearls.balance()      the current balance
@@ -19,6 +20,13 @@
 (function () {
   'use strict';
   const CFG = {
+    // December 2026, the owner's rule: Pearls come ONLY with the Grug Gold membership (Gumroad). With memberOnly on,
+    // nobody gets welcome, promo or free daily Pearls, and a game's reward pays members only (reward() refuses others
+    // with .code 'gold'). Pearls already in a wallet stay. Turn it off to bring the free Pearls below back.
+    memberOnly: true,
+    // Pearl packs (Stripe Payment Links: PACKS in /character/pearls/ and the legacy /pearls.html) are switched off, not
+    // deleted, in case the owner wants them back: set shop to true (and SHOP in the legacy pearls.html) to sell again.
+    shop: false,
     start: 80,                      // a new player's first balance
     promos: { tizzy: 600, itch: 275 }, // grugdigital.com/<promo>: bonus Pearls (600 = the $9.99 pack, 275 = the $4.99 one), for new players on top of
                                     // the starting 80, for existing wallets added to the balance. Once per wallet (w.promosUsed).
@@ -43,6 +51,8 @@
     return true;
   }
   const balance = () => wallet().balance;
+  // a Grug Gold member, by the answer Gumroad last gave (the same test as GrugGold.member in /assets/gold.js)
+  const isMember = w => { const c = w && w.club; return !!(c && c.key && c.active && Date.now() - (+c.checkedAt || 0) <= 4 * 864e5); };
   // one tab at a time for anything that adds or takes Pearls
   const locked = fn => (navigator.locks && navigator.locks.request) ? navigator.locks.request('grug-pearls', fn) : Promise.resolve().then(fn);
 
@@ -60,23 +70,24 @@
       const out = { welcome: 0, promo: null, promoRefused: false, daily: 0, gold: null };
       let w = raw();
       if (!w) {   // a new player on this device
-        const n = CFG.start + (CFG.promos[promo] != null ? CFG.promos[promo] : 0);
-        w = wallet(); w.balance = n; w.started = Date.now(); w.daily = today();   // the welcome Pearls count as today's
-        if (CFG.promos[promo] != null) { w.promo = promo; w.promosUsed = [promo]; out.promo = promo; }
+        const n = CFG.memberOnly ? 0 : CFG.start + (CFG.promos[promo] != null ? CFG.promos[promo] : 0);
+        w = wallet(); w.balance = n; w.started = Date.now(); if (!CFG.memberOnly) w.daily = today();   // the welcome Pearls count as today's
+        if (!CFG.memberOnly && CFG.promos[promo] != null) { w.promo = promo; w.promosUsed = [promo]; out.promo = promo; }
         save(w); out.welcome = n;
       } else {
         w = wallet();
         // a promo link works for existing players too, once per wallet
-        if (promo && CFG.promos[promo] != null) {
+        if (!CFG.memberOnly && promo && CFG.promos[promo] != null) {
           const used = Array.isArray(w.promosUsed) ? w.promosUsed : (w.promo ? [w.promo] : []);
           if (used.includes(promo)) out.promoRefused = true;
           else { const n = CFG.promos[promo]; w.balance += n; w.promosUsed = used.concat(promo); save(w); out.promo = promo; out.bonus = n; }
         }
         if (!/^GR-/.test(raw().code || '')) save(w);   // an older wallet without a purchase code gets one (the Pearls pages need it)
-        if (w.daily !== today()) {
+        if (w.daily !== today() && (!CFG.memberOnly || w.club)) {   // memberOnly: someone who never joined has nothing to check
           const t = await gold(); out.gold = t;
           w = wallet();   // re-read: the Gumroad check may have updated the wallet
-          if (w.daily !== today()) { const n = t ? CFG.dailyGold : CFG.daily; w.balance += n; w.daily = today(); save(w); out.daily = n; }
+          const n = t ? CFG.dailyGold : (CFG.memberOnly ? 0 : CFG.daily);
+          if (n && w.daily !== today()) { w.balance += n; w.daily = today(); save(w); out.daily = n; }
         }
       }
       out.balance = balance();
@@ -102,6 +113,7 @@
     game = String(game || '').slice(0, 40); n = Math.max(0, Math.floor(+n || 0));
     return locked(() => {
       const w = wallet(); w.rewards = (w.rewards && typeof w.rewards === 'object' && !Array.isArray(w.rewards)) ? w.rewards : {};
+      if (CFG.memberOnly && !isMember(w)) { const e = new Error('Pearl rewards are for Grug Gold members.'); e.code = 'gold'; throw e; }
       const last = +w.rewards[game] || 0, next = last + (+cooldown || 0);
       if (last && Date.now() < next) { const e = new Error('That reward is on cooldown.'); e.code = 'cooldown'; e.next = next; throw e; }
       if (!w.started) w.started = Date.now();
@@ -116,5 +128,5 @@
   const nextDaily = () => { const d = new Date(); d.setHours(24, 0, 0, 0); return d; };
 
   addEventListener('storage', e => { if (e.key === WKEY) try { dispatchEvent(new CustomEvent('grug:pearls', { detail: { balance: balance() } })); } catch (x) {} });
-  window.GrugPearls = { CFG, start, balance, spend, reward, rewardStatus, paid, markPaid, gold, loadGold, wallet, today, nextDaily, claimedToday: () => (raw() || {}).daily === today() };
+  window.GrugPearls = { CFG, isMember: () => isMember(raw()), start, balance, spend, reward, rewardStatus, paid, markPaid, gold, loadGold, wallet, today, nextDaily, claimedToday: () => (raw() || {}).daily === today() };
 })();

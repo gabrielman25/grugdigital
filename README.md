@@ -68,7 +68,8 @@ The Roblox character maker: hair, face, a custom shirt and pants painted with Ge
   the studio with a character already set up.
 - A new studio version: `python3 src/character/build.py path/to/studio.html` (no path: refresh the layers only), then
   `python3 src/seo/seo_head.py`.
-- Pearls: `static/pearls.js` (the shared wallet, daily Pearls, the starting balance and the `/tizzy` promo),
+- Pearls: since December 2026 they come only with the Grug Gold membership, and Pearl packs (Stripe) are switched off:
+  `CFG.memberOnly` and `CFG.shop` in `static/pearls.js` (the shared wallet, daily Pearls, the starting balance and the `/tizzy` promo),
   `character/pearls/` (the studio's Pearls page: packs, Grug Gold, daily Pearls), `tizzy/` and `itch/` (the promo landing pages; `itch/` is where the ads on the itch.io pages and zoos land,
   see `static/ads/`).
   R6 exports cost Pearls; making and saving characters is free.

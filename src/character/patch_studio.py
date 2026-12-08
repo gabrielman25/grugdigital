@@ -137,7 +137,7 @@ PAY = f'''<section id="payDlg" class="cg-wrap" aria-labelledby="payTitle">
     <div class="cg-row">
       <button id="payNo" class="g-btn">Not now</button>
       <button id="payGo" class="g-btn g-btn--primary">Export</button>
-      <a id="payMore" class="g-btn g-btn--primary" href="/character/pearls/" hidden>Get Pearls</a>
+      <a id="payMore" class="g-btn g-btn--primary" href="/gold/" hidden>Grug Gold</a>
     </div>
     <p class="cg-need">Making and saving characters is always free. Pearls are only for exporting an R6 character.</p>
   </div>

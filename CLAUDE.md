@@ -29,9 +29,16 @@ comment at its top before designing anything). Five pages, one nav (Packs, Games
   before profit**: his legal safety is the priority, so other companies hold the data. Never add an email form, a
   login, a database, KV or analytics that identifies people. Yes, a browser wallet can be edited to get free things:
   the owner accepts that. Following for news happens on itch.io and Discord, not on a list of ours.
-- **Money comes through itch.io and Gumroad only. No Stripe**: don't add Stripe links, checkouts or Pearl packs to the
-  storefront, and don't link the storefront to `/character/pearls/` (that older page still sells Pearl packs through
-  Stripe; the owner hasn't said to remove it).
+- **Money comes through itch.io and Gumroad only, and Pearls come ONLY with the Grug Gold membership** (the owner's
+  rule, December 2026). Two switches in `static/pearls.js` carry it: `CFG.memberOnly` (on: no welcome, promo or free
+  daily Pearls for anyone, and a game's `reward()` pays members only, refusing others with `.code 'gold'`) and
+  `CFG.shop` (off: the Pearl packs on `/character/pearls/` are hidden). The legacy `/pearls.html` has the same switch,
+  `SHOP`. **Stripe is switched off, not removed**: the Payment Links, the "before you buy" step and the code that
+  credits a returning purchase all stay in the files in case the owner turns it back on, so don't delete them and don't
+  add new Stripe links. Pearls already in a wallet stay. Never write "free Pearls", "buy Pearls" or a promo amount
+  anywhere while these switches are as they are; older notes below that describe 80 starting Pearls, 5 a day, the
+  `/itch` and `/tizzy` bonuses or Pearl packs describe what the switches turned off. The animated itch.io ads in
+  `src/ads/` still say "275 free Pearls": they need new art before they are used again.
 - **Grug Gold is the Gumroad membership as it is sold today**, and its settings live in ONE place: `CLUB` in the legacy
   site's `assets/gold.js` (the product, the link, $3 a month, 200 Pearls a month, 2 devices), with the daily Pearls in
   `static/pearls.js` (`dailyGold`). `/gold/` loads that module (`/assets/gold.js` reaches main through the legacy

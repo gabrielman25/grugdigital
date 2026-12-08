@@ -70,8 +70,8 @@ For each character:
    `await GrugStudio.downloadR6(null, { spendPearls: true })` saves `<Name>.glb` to the browser's Downloads folder, or
    `await GrugStudio.downloadZip({ spendPearls: true })` saves the whole set (the `.glb`, `shirt.png`, `pants.png`, the
    face, `R6-setup.lua` and a preview). For a big cast, give the total up front (for example 5 characters × 25 Pearls).
-   Short of Pearls: tell them. Everyone gets free Pearls once a day by visiting (5, or 20 with Grug Gold), new players
-   start with 80, and they can buy more at https://grugdigital.com/character/pearls/. Never buy Pearls for them.
+   Short of Pearls: tell them. Pearls come only with the Grug Gold membership (https://grugdigital.com/gold/, on Gumroad):
+   200 a month and 20 for each day a member visits. Never buy a membership for them.
 
 `GrugStudio.status().next` always says what's left. `GrugStudio.help()` prints a short summary of the API.
 

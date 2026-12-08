@@ -148,8 +148,8 @@ Without `spendPearls: true` these throw an error that states the price (unless t
 By clicking: **Download &lt;Name&gt;.glb** in step 3 of the console shows an "Export for 25 Pearls?" sheet; only click
 **Export** once the person has said yes.
 
-**Not enough Pearls?** Tell the person. Everyone gets free Pearls once a day just by visiting (5, or 20 with Grug Gold),
-new players start with 80, and more can be bought at `/character/pearls/`. **Never buy Pearls or a membership for
+**Not enough Pearls?** Tell the person. Pearls come only with the Grug Gold membership (`/gold/`, sold on Gumroad):
+200 a month and 20 for each day a member visits. There are no free Pearls and none are sold. **Never buy Pearls or a membership for
 them**; they do that themselves. The shirt, pants and face pictures stay free (the **Shirt**, **Pants** and **Face**
 buttons on the last page of the players' studio, `/character/`, which opens the same character), which is enough for
 classic Roblox clothing.

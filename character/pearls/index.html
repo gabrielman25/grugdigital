@@ -99,7 +99,7 @@ details summary{cursor:pointer;font-weight:600;margin-top:12px}
     </ul>
   </section>
 
-  <section class="card" aria-labelledby="packsTitle">
+  <section class="card" aria-labelledby="packsTitle" id="packsCard" style="display:none">
     <h2 id="packsTitle">Get more Pearls</h2>
     <p id="packsLead">Pay once with Stripe. Pearls work in the Avatar Studio and everywhere else on Grug.</p>
     <div class="note" id="packsOff" hidden></div>
@@ -166,8 +166,10 @@ details summary{cursor:pointer;font-weight:600;margin-top:12px}
     $('#bal').textContent = fmt(P.balance());
     $('#code').textContent = P.wallet().code;
     $('#feeTag').innerHTML = PEARL + ' ' + P.CFG.exportFee;
-    const per = tier ? P.CFG.dailyGold : P.CFG.daily;
-    if (P.claimedToday()) {
+    const per = tier ? P.CFG.dailyGold : P.CFG.daily, noFree = P.CFG.memberOnly && !tier;
+    $('#packsCard').style.display = P.CFG.shop ? '' : 'none';   // Pearl packs (Stripe) are switched off: GrugPearls.CFG.shop
+    if (noFree) { $('#dailyH').textContent = 'Pearls come with Grug Gold'; $('#dailyT').textContent = `Members get ${P.CFG.dailyGold} Pearls every day they visit, and more every month.`; }
+    else if (P.claimedToday()) {
       const h = Math.max(1, Math.round((P.nextDaily() - Date.now()) / 3600e3));
       $('#dailyH').textContent = 'Today’s Pearls are in'; $('#dailyT').textContent = `Come back tomorrow for ${per} more${tier ? ' (Grug Gold)' : ''}: about ${h} hour${h === 1 ? '' : 's'} to go. No limit on how many you save up.`;
     } else { $('#dailyH').textContent = 'Daily Pearls'; $('#dailyT').textContent = `${per} free Pearls every day you visit.`; }
@@ -182,7 +184,7 @@ details summary{cursor:pointer;font-weight:600;margin-top:12px}
     const b = $('#goldBody');
     if (!G || !G.CLUB || !G.CLUB.productId) { b.innerHTML = '<p>Grug Gold isn’t available right now.</p>'; return; }
     const C = G.CLUB, t = C.tiers[0];
-    const perks = `<ul><li><b>${P.CFG.dailyGold} Pearls every day</b> in the Avatar Studio (instead of ${P.CFG.daily})</li><li>+${t.bonus}% on every Pearl pack</li><li>${fmt(t.monthly)} Pearls every month and the other Gold perks across Grug</li></ul>`;
+    const perks = `<ul><li><b>${P.CFG.dailyGold} Pearls every day</b> in the Avatar Studio${P.CFG.memberOnly ? '' : ` (instead of ${P.CFG.daily})`}</li>${P.CFG.shop ? `<li>+${t.bonus}% on every Pearl pack</li>` : ''}<li>${fmt(t.monthly)} Pearls every month and the other Gold perks across Grug</li></ul>`;
     if (tier) { b.innerHTML = `<p class="member">You’re a ${esc(C.name)} member</p>${perks}<p class="fine">Manage or cancel your membership on Gumroad.</p>`; return; }
     b.innerHTML = `<p>${esc(t.price)} a month on Gumroad. Cancel any time.</p>${perks}
       <div class="row"><a class="btn" href="${esc(C.link)}" target="_blank" rel="noopener">Join ${esc(C.name)}</a></div>
@@ -212,6 +214,7 @@ details summary{cursor:pointer;font-weight:600;margin-top:12px}
 
   /* buying: the same "before you buy" step as /pearls.html, then Stripe in this tab */
   function openCf(p) {
+    if (!P.CFG.shop) return;
     pending = p;
     $('#cfSum').innerHTML = 'You’re buying <b>' + fmt(p.pearls) + ' Pearls</b> for <b>' + esc(p.price) + '</b>. You’ll pay on Stripe’s secure checkout page.';
     $('#cfCode').textContent = P.wallet().code; $('#cfOk').checked = false; $('#cfGo').disabled = true; $('#cf').classList.add('open'); $('#cfOk').focus();
@@ -237,6 +240,7 @@ details summary{cursor:pointer;font-weight:600;margin-top:12px}
   P.start().then(async r => {
     ready = true; paint();
     G = await P.loadGold(); tier = G ? await G.ensure() : null; paint();
+    if (P.CFG.memberOnly && !tier) return;
     if (r.welcome) { $('#dailyH').textContent = `Welcome! ${r.welcome} Pearls to start`; }
     else if (r.daily) { $('#dailyH').textContent = `+${r.daily} Pearls today${r.gold ? ' (Grug Gold)' : ''}`; }
   });

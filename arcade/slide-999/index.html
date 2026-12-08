@@ -1440,6 +1440,7 @@ function renderRebirth() {
   $('rbN').textContent = Save.rebirths ? `You've reborn ${Save.rebirths} time${Save.rebirths === 1 ? '' : 's'}.` : '';
   if (!P()) { btn.disabled = true; $('rbNote').textContent = 'Pearls only work on grugdigital.com. Play there to rebirth for Pearls.'; return; }
   if (!me.admin) { btn.disabled = true; $('rbNote').textContent = 'Get FREE ADMIN first: slide all 999 KM and walk through the golden door.'; return; }
+  if (P().CFG.memberOnly && !P().isMember()) { btn.disabled = true; $('rbNote').textContent = 'Rebirth Pearls are for Grug Gold members.'; return; }
   if (!st.ready) { btn.disabled = true; $('rbNote').textContent = `Your next rebirth is ready in ${hm(st.next - Date.now())}.`; return; }
   btn.disabled = false; $('rbNote').textContent = 'Ready!';
 }
@@ -1452,7 +1453,7 @@ async function rebirth() {
     if (me.cashGot) me.cashGot.clear(); save(); panel('rebirth', false); panel('admin', false); spawn(me, CPS[0]);
     hint(`Rebirth #${Save.rebirths}! Admin is gone: slide 999 KM again to earn it back. Next rebirth in 24 hours.`, 8);
     Snd.fanfare(); pearlPop(REBIRTH.pearls, `Rebirth #${Save.rebirths}`);
-  } catch (e) { $('rbNote').textContent = e.code === 'cooldown' ? `Your next rebirth is ready in ${hm(e.next - Date.now())}.` : "Couldn't rebirth right now."; }
+  } catch (e) { $('rbNote').textContent = e.code === 'cooldown' ? `Your next rebirth is ready in ${hm(e.next - Date.now())}.` : e.code === 'gold' ? 'Rebirth Pearls are for Grug Gold members.' : "Couldn't rebirth right now."; }
 }
 $('rebirthBtn').addEventListener('click', () => { renderRebirth(); panel('rebirth'); });
 $('rbGo').addEventListener('click', rebirth);

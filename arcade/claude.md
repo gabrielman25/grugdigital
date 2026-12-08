@@ -151,7 +151,7 @@ game's own outfits different heads (`head: 'Jaw'`, `'Egg'`, `'Square'`…) to ma
 
 ## 4. Pearls (the site's currency)
 
-- On load: `GrugPearls.start()` (new players get their welcome Pearls, everyone gets daily Pearls). If it reports
+- On load: `GrugPearls.start()` (Grug Gold members get their daily Pearls; since December 2026 nobody else gets free Pearls, and `reward()` pays members only). If it reports
   some, show the pop-up: `r.welcome` → `GrugPearlPopup.show(r.welcome, { title: 'Welcome to Grug!' })`, `r.daily` →
   `GrugPearlPopup.show(r.daily, { title: 'Daily Pearls' })`.
 - **Never show a Pearl balance on the game screen.** When the player gets Pearls, show `GrugPearlPopup.show(n)`:
@@ -164,7 +164,7 @@ game's own outfits different heads (`head: 'Jaw'`, `'Egg'`, `'Square'`…) to ma
   ```
   Example: Slide 999 KM's **Rebirth** (after getting admin: 2 Pearls, start the whole game again, once per 24 hours).
 - **Buying in-game currency with Pearls**: `if (await GrugPearlPopup.buy({ pearls: 5, label: '$1,000', what: 'My Game: $1,000' })) giveCash(1000);`
-  It asks first, shows their balance, and handles "not enough Pearls" with a link to buy more. Never spend Pearls
+  It asks first, shows their balance, and handles "not enough Pearls" with a link to Grug Gold. Never spend Pearls
   without that confirmation. Never buy Pearls for the player.
 
 ## 5. Saving

@@ -52,7 +52,7 @@
       controls: [['WASD', 'Move'], ['Mouse', 'Look (click the game to lock the mouse)'], ['Left click', 'Shoot / swing'], ['Right click', 'Aim down sights'], ['Space', 'Jump · jump out of the plane · open the glider'], ['Shift', 'Sprint'], ['C / Ctrl', 'Dodge roll'], ['E', 'Open a chest, pick up'], ['F', 'Pickaxe'], ['R', 'Reload'], ['1-6 / wheel', 'Pick a slot'], ['M', 'Map'], ['Esc', 'Game Menu']] },
     { slug: 'slide-999', coop: true, name: 'Slide 999 KM for FREE ADMIN!!', genres: ['adventure', 'funny'], tag: 'Obby slide · free admin', featured: true,
       added: '2026-11-23T10:47:46-06:00', updated: '2026-11-23T11:38:37-06:00', alt: 'A cart flying down a blocky sky slide',
-      stats: ['999 km of slide and obbies', 'Rebirth: 2 Pearls a day'], players: '1',
+      stats: ['999 km of slide and obbies', 'Rebirth: 2 Pearls a day with Gold'], players: '1',
       about: ['Slide all the way down: 999 KM of sky slide. There is a checkpoint every 111 KM, so if you fall off (or touch anything red) you start again from the last one. Yellow arrows boost you, cyan pads bounce you and blue strips push you sideways.',
         'Between slides there are obbies to walk and jump across, each with a green $ ledge that needs a Speed or Gravity Coil. Reach the bottom and walk through the golden door for FREE ADMIN.'],
       controls: [['A / D or ← / →', 'Steer'], ['W / S', 'Push / brake'], ['Space', 'Jump'], ['On foot: WASD', 'Walk'], ['Shift', 'Dodge roll'], ['Right-drag', 'Turn the camera'], ['E', 'Fire the Rocket Booster'], ['1-3', 'Equip gear'], ['Esc', 'Game Menu']] },
