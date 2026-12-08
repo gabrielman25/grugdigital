@@ -43,10 +43,10 @@ unasked.
   (`?make=kenney`), dresses Kenney's CC0 characters in the same clothes: `src/character/kenney/bake.py "<pack folder>"`
   cuts the pack's four bodies (Feminine, Masculine = the pack's "large", Medium, Small) into `character/kenney/<body>.json`
   with the torso, arms, legs and feet mapped onto the shirt and pants templates, so they are drawn with the textures the
-  avatar is wearing. The head is never clothed (the face cannot be covered), the feet are part of the pants, hands are
-  the skin colour, and the neck wears the top of the shirt up to a level rim under the head (the owner asked for little
-  bare neck and no jagged edge there). The head is one of Kenney's five, or the studio's own blocky head with its faces and hair
-  (`#knBar`). The bodies are rigged (`bake.py` also writes `anims.json`, the pack's ten clips); the studio skins them on
+  avatar is wearing. The feet are part of the pants; hands and the neck are the skin colour: the shirt stops level at
+  the collar and the neck is bare skin up to a level rim under the head (the owner's call; the Small body has almost no
+  neck by its shape). **The head is always the studio's blocky head**, with its faces and hair: Kenney's own heads are no
+  longer offered and the pack's skins are not in the repo (`#knBar` is the body choice and the Shape card). The bodies are rigged (`bake.py` also writes `anims.json`, the pack's ten clips); the studio skins them on
   the processor every frame (`knPose`), the Moves page lists the clips, and a **Shape** card has five sliders (shoulders,
   shoulder height, arms, legs, head) that move the bind pose and its joints (`knPoint`, `knBuild`).
   **Hair hangs straight down and the head is stiff** (the owner's call): `patch_outfits.straight_hair` turns off the hair's

@@ -27,14 +27,12 @@
   body.mc #s3>*:not(#mcDone){display:none!important}
   body:not(.mc) #mcDone{display:none!important}
 
-  /* the Kenney maker (body.kn): which body and which head, under the switch; no Moves; a picture on the last page */
+  /* the Kenney maker (body.kn): which body, and the Shape sliders, under the switch; no Moves; a picture on the last page */
   #knBar{position:fixed;z-index:5;left:1.25rem;top:9.4rem;display:none;flex-direction:column;align-items:flex-start;gap:.45rem}
   body.kn #knBar{display:flex}
   .kn-row{display:flex;align-items:center;gap:.2rem;padding:.2rem;border-radius:999px;background:#fff;box-shadow:var(--k-shadow)}
   .kn-row button{min-height:2.1rem;padding:0 .75rem;border:0;border-radius:999px;background:transparent;color:#5d5852;font:700 .85rem/1 var(--g-font);cursor:pointer;white-space:nowrap}
   .kn-row button.on{background:var(--k-lime);color:var(--k-ink)}
-  .kn-heads button[style]{width:2.3rem;height:2.3rem;min-height:0;padding:0;background-color:#f6c3a6;background-size:1100% 1100%;background-position:26.5% 18%;background-repeat:no-repeat;opacity:.75}
-  .kn-heads button[style].on{opacity:1;box-shadow:0 0 0 3px var(--k-lime)}
   #knShape{display:grid;gap:.35rem;width:13.5rem;padding:.7rem .8rem;border-radius:16px;background:#fff;box-shadow:var(--k-shadow);font:700 .78rem/1.2 var(--g-font);color:var(--k-ink)}
   #knShape[hidden]{display:none}
   #knShape label{display:grid;gap:.1rem}
@@ -99,7 +97,6 @@
     body.mc #agentDoor{top:calc(var(--fy0,7.6rem) + 5.8rem)}
     #knBar{left:.35rem;top:calc(var(--fy0,7.6rem) + 3.1rem);gap:.3rem}
     .kn-row button{min-height:1.9rem;padding:0 .55rem;font-size:.78rem}
-    .kn-heads button[style]{width:1.9rem;height:1.9rem}
     #knShape{width:11rem;padding:.5rem .6rem;gap:.2rem;font-size:.72rem}
     .rbx-demo{--rbx-dx:9.5rem}
     .rbx-demo .d-pic{width:5rem;height:5rem;left:.8rem;top:2.2rem}.rbx-demo .d-hand{left:4.2rem;top:5.6rem}
