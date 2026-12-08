@@ -13,7 +13,8 @@ floor, cut into four meshes (each {p, n, t}, three corners per triangle):
   head    the Kenney head with the pack's own texture coordinates: drawn with one of the pack's skins, or left out
           and the blocky head put on in its place
 
-plus where the neck ends and how wide the head is. It also copies the pack's five skins (only their heads are used) and
+plus where the neck ends, how wide the head is, and (for the proportion sliders) the joints and, per corner, how much
+of it is arm (`a`, negative on the character's right), leg (`l`) and head (`h`). It also copies the pack's five skins (only their heads are used) and
 its licence. The pack's own body texture coordinates are not used: they are flat projections where front and back
 share pixels, so a shirt could not have a back.
 
@@ -96,6 +97,22 @@ def bake(body, src):
     # zigzag from triangle to triangle), and whatever of the torso is above the neck joint is skin
     jy = lambda n: m['jpos'][m['names'].index(n)][1]
     hip, neck_y = (jy('LeftUpLeg') + jy('RightUpLeg')) / 2, jy('Neck')
+    # cut every triangle that crosses the hip line or the neck line along it, so the hem and the collar are level lines
+    def mid(i, j, level):
+        nonlocal P, N, T
+        t = (level - P[i, 1]) / (P[j, 1] - P[i, 1]); mixv = lambda A: A[i] + (A[j] - A[i]) * t
+        P = np.vstack([P, mixv(P)]); N = np.vstack([N, mixv(N)]); T = np.vstack([T, mixv(T)])
+        for kk in kinds: W[kk] = np.append(W[kk], mixv(W[kk]))
+        return len(P) - 1
+    for level, who in ((hip, ('torso', 'rleg', 'lleg')), (neck_y, ('torso',))):     # the hem, then the collar
+        newI, newPart = [], []
+        for tri, part in zip(I, tri_part):
+            ys = P[tri, 1]; up = ys > level
+            if part not in who or up.all() or (~up).all() or np.abs(ys - level).min() < 1e-6: newI.append(list(tri)); newPart.append(part); continue
+            lone = int(np.where(up == (up.sum() == 1))[0][0]); a_, b_, c_ = tri[lone], tri[(lone + 1) % 3], tri[(lone + 2) % 3]
+            ab, ac = mid(a_, b_, level), mid(a_, c_, level)
+            newI += [[a_, ab, ac], [ab, b_, c_], [ab, c_, ac]]; newPart += [part] * 3
+        I, tri_part = np.array(newI), np.array(newPart)
     cen = P[I].mean(1)
     for f in range(len(I)):
         if tri_part[f] in ('torso', 'rleg', 'lleg'):
@@ -149,14 +166,22 @@ def bake(body, src):
         w = (W[s + 'arm'] + W[s + 'hand'])[:, None]; c, sn = np.cos(ang), np.sin(ang); Rm = np.array([[c, -sn, 0], [sn, c, 0], [0, 0, 1]])
         Pp = Pp + w * (((Pp - pivot) @ Rm.T + pivot) - Pp); Np = Np + w * ((Np @ Rm.T) - Np)
     Np /= np.maximum(np.linalg.norm(Np, axis=1, keepdims=True), 1e-9)
-    k = HEIGHT / (Pp[:, 1].max() - Pp[:, 1].min()); Pp = (Pp - [0, Pp[:, 1].min(), 0]) * k
+    floor_y = Pp[:, 1].min(); k = HEIGHT / (Pp[:, 1].max() - floor_y); Pp = (Pp - [0, floor_y, 0]) * k
     headv = W['head'] > 0.5
     assert m['jpos'][m['names'].index('RightArm')][0] < 0, "the character's right should be -x"
+    # for the proportion sliders: how much of each corner is arm (signed: the character's right is negative), leg, head,
+    # and where the joints are once posed and scaled
+    arm_w = (W['larm'] + W['lhand']) - (W['rarm'] + W['rhand']); leg_w = W['lleg'] + W['lfoot'] + W['rleg'] + W['rfoot']
+    base = np.array([0, floor_y, 0])
+    jp = lambda n: [round(float(v), 4) for v in (m['jpos'][m['names'].index(n)] - base) * k]
+    joints = dict(shR=jp('RightArm'), shL=jp('LeftArm'), hip=round(float((hip - floor_y) * k), 4), neckJ=round(float((neck_y - floor_y) * k), 4),
+                  armDir=[round(float(-np.cos(ARM_DOWN)), 4), round(float(-np.sin(ARM_DOWN)), 4), 0])
     def cut(sel, clothes):
         tris = np.where(sel)[0]; vi = I[tris].reshape(-1)
         t = (TX[tris].reshape(-1, 2) / [585, 559]) if clothes else T[vi]
-        return dict(p=[round(float(v), 4) for v in Pp[vi].reshape(-1)], n=[round(float(v), 3) for v in Np[vi].reshape(-1)], t=[round(float(v), 5) for v in np.asarray(t).reshape(-1)])
-    info = dict(body=body, height=HEIGHT, neck=round(float(Pp[headv, 1].min()), 4), headWidth=round(float(np.ptp(Pp[headv, 0])), 4), headZ=round(float(Pp[headv, 2].mean()), 4),
+        return dict(a=[round(float(v), 2) for v in arm_w[vi]], l=[round(float(v), 2) for v in leg_w[vi]], h=[round(float(v), 2) for v in W['head'][vi]],
+                    p=[round(float(v), 4) for v in Pp[vi].reshape(-1)], n=[round(float(v), 3) for v in Np[vi].reshape(-1)], t=[round(float(v), 5) for v in np.asarray(t).reshape(-1)])
+    info = dict(body=body, height=HEIGHT, joints=joints, neck=round(float(Pp[headv, 1].min()), 4), headWidth=round(float(np.ptp(Pp[headv, 0])), 4), headZ=round(float(Pp[headv, 2].mean()), 4),
                 upper=cut((code == SHIRT) | (code == BOTH), True), legs=cut(code == PANTS, True), skin=cut(code == SKIN, False), head=cut(code == KEEP, False))
     json.dump(info, open(os.path.join(OUT, body + '.json'), 'w'), separators=(',', ':'))
     print(body, 'verts', len(P), 'tris', len(I), {k: int((tri_part == k).sum()) for k in kinds}, 'neck', info['neck'], 'head width', info['headWidth'])

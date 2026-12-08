@@ -983,7 +983,12 @@ i[data-g-icon]{display:inline-flex;font-style:normal;line-height:0}
   .kn-row button.on{background:var(--k-lime);color:var(--k-ink)}
   .kn-heads button[style]{width:2.3rem;height:2.3rem;min-height:0;padding:0;background-color:#f6c3a6;background-size:1100% 1100%;background-position:26.5% 18%;background-repeat:no-repeat;opacity:.75}
   .kn-heads button[style].on{opacity:1;box-shadow:0 0 0 3px var(--k-lime)}
-  body.kn #agentDoor{top:15.6rem}
+  #knShape{display:grid;gap:.35rem;width:13.5rem;padding:.7rem .8rem;border-radius:16px;background:#fff;box-shadow:var(--k-shadow);font:700 .78rem/1.2 var(--g-font);color:var(--k-ink)}
+  #knShape[hidden]{display:none}
+  #knShape label{display:grid;gap:.1rem}
+  #knShape input{width:100%;margin:0;accent-color:var(--k-ink)}
+  #knReset{justify-self:start;min-height:1.8rem;padding:0 .7rem;border:0;border-radius:999px;background:var(--k-soft);color:var(--k-ink);font:700 .78rem/1 var(--g-font);cursor:pointer}
+  body.kn #agentDoor{display:none}
   body.kn .cat[data-c="anim"],body.kn #toOutfits,body.kn #toOutfitsM,body.kn #pearlChip{display:none!important}
   body.kn #s3>*:not(#knDone){display:none!important}
   body:not(.kn) #knDone{display:none!important}
@@ -1040,7 +1045,7 @@ i[data-g-icon]{display:inline-flex;font-style:normal;line-height:0}
     #knBar{left:.35rem;top:calc(var(--fy0,7.6rem) + 3.1rem);gap:.3rem}
     .kn-row button{min-height:1.9rem;padding:0 .55rem;font-size:.78rem}
     .kn-heads button[style]{width:1.9rem;height:1.9rem}
-    body.kn #agentDoor{top:calc(var(--fy0,7.6rem) + 8.3rem)}
+    #knShape{width:11rem;padding:.5rem .6rem;gap:.2rem;font-size:.72rem}
     .rbx-demo{--rbx-dx:9.5rem}
     .rbx-demo .d-pic{width:5rem;height:5rem;left:.8rem;top:2.2rem}.rbx-demo .d-hand{left:4.2rem;top:5.6rem}
     .rbx-demo .d-drop,.rbx-demo .d-out{right:.8rem;width:6.5rem;height:6.5rem;top:1.5rem}
@@ -6053,23 +6058,95 @@ function skinTexture(M) {   // the engine's finished skin → a texture with har
    neck) is drawn in the skin colour; `head` is Kenney's own head, drawn with one of the pack's five skins. The head is
    never given clothes, so nothing can cover the face, and the feet are part of the pants (the shoe rows at the bottom of
    the legs), so the pants cover them. With the blocky head chosen, Kenney's head is left out and the studio draws its own
-   head, face and hair on the neck, sized to the head it replaces: everything but the head is filtered out of the studio's
-   own drawChar for that pass. */
+   head and face on the neck, sized to the head it replaces: everything but the head is filtered out of the studio's
+   own drawChar for that pass. The hair is drawn here instead, from the studio's own hair (window.hairExport), with
+   whatever hangs below the head laid over this body's back and chest in place of the blocky torso it was shaped for
+   (knHair). Five sliders change the body's proportions (knPoint moves each corner by how much of it is arm, leg or
+   head, which the bake records); the meshes and the hair are rebuilt when one moves. */
 const KBODY = [['feminine', 'Feminine'], ['large', 'Masculine'], ['medium', 'Medium'], ['small', 'Small']];
 const KHEAD = [['skater-masculine', 'Skater'], ['skater-feminine', 'Skater girl'], ['adventurer', 'Adventurer'], ['criminal-masculine', 'Moustache'], ['cyborg-feminine', 'Cyborg']];
 let knOn = false;
-const kn = { body: 'medium', head: 'skater-masculine', mesh: null, tex: null, meshes: {}, texes: {}, shot: null };
-try { const o = JSON.parse(localStorage.getItem('grug.studio.kenney') || '{}'); if (KBODY.some(b => b[0] === o.body)) kn.body = o.body; if (o.head === 'blocky' || KHEAD.some(h => h[0] === o.head)) kn.head = o.head; } catch (e) {}
+const SHAPE = [['sw', 'Shoulders', .8, 1.35, 1], ['sh', 'Shoulder height', -.25, .3, 0], ['arm', 'Arms', .8, 1.3, 1], ['leg', 'Legs', .75, 1.35, 1], ['head', 'Head', .8, 1.3, 1]];
+const shape0 = () => Object.fromEntries(SHAPE.map(x => [x[0], x[4]]));
+const kn = { body: 'medium', head: 'skater-masculine', shape: shape0(), raw: null, mesh: null, tex: null, raws: {}, texes: {}, shot: null, hairM: null, hairK: '' };
+try { const o = JSON.parse(localStorage.getItem('grug.studio.kenney') || '{}'); if (KBODY.some(b => b[0] === o.body)) kn.body = o.body; if (o.head === 'blocky' || KHEAD.some(h => h[0] === o.head)) kn.head = o.head;
+  SHAPE.forEach(([k, , lo, hi]) => { const v = o.shape && +o.shape[k]; if (v === v && v >= lo && v <= hi) kn.shape[k] = v; }); } catch (e) {}
 const knBlocky = () => kn.head === 'blocky';
+const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+// one corner of the body, moved by the sliders. a: how much of it is arm (negative on the character's right), l: leg, h: head
+function knPoint(J, x, y, z, a, l, h) {
+  const s = kn.shape, aw = Math.abs(a), side = a < 0 ? -1 : 1, body = Math.max(0, 1 - aw - h), S = side < 0 ? J.shR : J.shL, sy = J.shL[1], x0 = x, y0 = y;
+  if (h > 0) { const q = 1 + h*(s.head - 1); x *= q; y = J.neck + (y - J.neck)*q; z = J.headZ + (z - J.headZ)*q; }
+  if (aw > 0) { const ax = -side*J.armDir[0], ay = J.armDir[1], t = (x - S[0])*ax + (y - S[1])*ay, g = aw*(s.arm - 1)*t; x += g*ax; y += g*ay; }   // longer along the arm, no thicker
+  x += body*x0*(s.sw - 1)*sm(J.hip + .35*(sy - J.hip), sy, y0) + aw*side*(s.sw - 1)*Math.abs(S[0]);
+  y += s.sh*(aw + body*sm(J.hip + .5*(sy - J.hip), sy, y0)*clamp01(Math.abs(x0)/Math.abs(S[0])));
+  y = l*y*s.leg + (1 - l)*(y + J.hip*(s.leg - 1));
+  return [x, y, z];
+}
+function knBuild() {   // the four meshes, with the sliders applied
+  const R = V3.r, j = kn.raw; if (!j) return;
+  const J = Object.assign({ neck: j.neck, headZ: j.headZ }, j.joints), old = kn.mesh, geo = {};
+  const mk = (name, g) => { const n = g.p.length/3, p = new Float32Array(n*3);
+    for (let i = 0; i < n; i++) { const q = knPoint(J, g.p[i*3], g.p[i*3 + 1], g.p[i*3 + 2], g.a[i], g.l[i], g.h[i]); p[i*3] = q[0]; p[i*3 + 1] = q[1]; p[i*3 + 2] = q[2]; }
+    geo[name] = p; return R.mesh({ p, n: g.n, t: g.t, i: Array.from({ length: n }, (_, i) => i) }); };
+  kn.mesh = { upper: mk('upper', j.upper), legs: mk('legs', j.legs), skin: mk('skin', j.skin), head: mk('head', j.head), geo,
+    neck: j.neck + J.hip*(kn.shape.leg - 1), headZ: j.headZ, k: (5.25 - j.neck)/1.25*kn.shape.head };
+  if (old) ['upper', 'legs', 'skin', 'head'].forEach(k => R.free(old[k]));
+  kn.hairK = '';
+}
 async function knLoad() {
   const R = V3.r, b = kn.body, h = kn.head;
-  if (!kn.meshes[b]) kn.meshes[b] = fetch(`/character/kenney/${b}.json`).then(r => r.json()).then(j => {
-    const mk = g => R.mesh({ p: g.p, n: g.n, t: g.t, i: Array.from({ length: g.p.length / 3 }, (_, i) => i) });
-    return { upper: mk(j.upper), legs: mk(j.legs), skin: mk(j.skin), head: mk(j.head), neck: j.neck, headZ: j.headZ };
-  });
+  if (!kn.raws[b]) kn.raws[b] = fetch(`/character/kenney/${b}.json`).then(r => r.json());
   if (h !== 'blocky' && !kn.texes[h]) kn.texes[h] = new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(R.tex(im)); im.onerror = no; im.src = `/character/kenney/skin-${h}.png`; });
-  try { const [m, t] = await Promise.all([kn.meshes[b], h === 'blocky' ? null : kn.texes[h]]); if (b === kn.body && h === kn.head) { kn.mesh = m; kn.tex = t; } }
+  try { const [j, t] = await Promise.all([kn.raws[b], h === 'blocky' ? null : kn.texes[h]]); if (b === kn.body && h === kn.head) { if (kn.raw !== j) { kn.raw = j; knBuild(); } kn.tex = t; } }
   catch (e) { console.error(e); say("Couldn't load that character"); }
+}
+/* the hair for the blocky head on this body. The studio shapes hair for a head on a slab of a torso (front and back at
+   z = +-0.5): here every point below the head keeps its distance from that slab, but measured from this body's own back
+   or chest at that spot (a depth picture of the body, front and back, filled out sideways past its edges). */
+function knHair(R) {
+  const M = kn.mesh, hs = (window.CH && CH.headSize) || 1, key = [window.CH && CH.hairV, window.CH && CH.head, kn.body, hs, JSON.stringify(kn.shape)].join('|');
+  if (kn.hairK === key) return kn.hairM;
+  if (kn.hairM) R.free(kn.hairM); kn.hairM = null; kn.hairK = key;
+  const h = window.hairExport && window.hairExport(); if (!h) return null;
+  const NX = 96, NY = 120, X0 = -2.4, XW = 4.8, YH = 6, F = new Float32Array(NX*NY).fill(-9), B = new Float32Array(NX*NY).fill(9);
+  for (const name of ['upper', 'legs', 'skin']) { const p = M.geo[name];
+    for (let t = 0; t < p.length; t += 9) {
+      const ax = p[t], ay = p[t + 1], az = p[t + 2], bx = p[t + 3], by = p[t + 4], bz = p[t + 5], cx = p[t + 6], cy = p[t + 7], cz = p[t + 8], d = (by - cy)*(ax - cx) + (cx - bx)*(ay - cy);
+      const i0 = Math.max(0, Math.floor((Math.min(ax, bx, cx) - X0)/XW*NX)), i1 = Math.min(NX - 1, Math.floor((Math.max(ax, bx, cx) - X0)/XW*NX)), j0 = Math.max(0, Math.floor(Math.min(ay, by, cy)/YH*NY)), j1 = Math.min(NY - 1, Math.floor(Math.max(ay, by, cy)/YH*NY));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        let z; const x = X0 + (i + .5)/NX*XW, y = (j + .5)/NY*YH;
+        if (Math.abs(d) < 1e-9) z = (az + bz + cz)/3;
+        else { const u = ((by - cy)*(x - cx) + (cx - bx)*(y - cy))/d, v = ((cy - ay)*(x - cx) + (ax - cx)*(y - cy))/d, w = 1 - u - v; if (u < -.25 || v < -.25 || w < -.25) continue; z = clamp01(u)*az + clamp01(v)*bz + clamp01(w)*cz; }
+        const k = j*NX + i; if (z > F[k]) F[k] = z; if (z < B[k]) B[k] = z;
+      } } }
+  for (let j = 0; j < NY; j++) {   // past the body's edge, carry the edge's depth outwards
+    let a = -1, b = -1; for (let i = 0; i < NX; i++) if (F[j*NX + i] > -8) { if (a < 0) a = i; b = i; }
+    if (a < 0) continue;
+    for (let i = 0; i < a; i++) { F[j*NX + i] = F[j*NX + a]; B[j*NX + i] = B[j*NX + a]; }
+    for (let i = b + 1; i < NX; i++) { F[j*NX + i] = F[j*NX + b]; B[j*NX + i] = B[j*NX + b]; }
+    for (let i = a; i <= b; i++) if (F[j*NX + i] < -8) { F[j*NX + i] = F[j*NX + i - 1]; B[j*NX + i] = B[j*NX + i - 1]; }
+  }
+  for (let j = 1; j < NY; j++) if (F[j*NX] < -8) for (let i = 0; i < NX; i++) { F[j*NX + i] = F[(j - 1)*NX + i]; B[j*NX + i] = B[(j - 1)*NX + i]; }   // above the shoulders: as the row below
+  for (const G of [F, B]) for (let n = 0; n < 3; n++) {   // soften it, so the hair does not crease at every edge of the body
+    const T = G.slice(); for (let j = 1; j < NY - 1; j++) for (let i = 1; i < NX - 1; i++) { const k = j*NX + i; if (Math.abs(T[k]) > 8) continue; let q = 0, c = 0;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const v = T[k + dj*NX + di]; if (Math.abs(v) < 8) { q += v; c++; } } G[k] = q/c; } }
+  const at = (G, x, y, none) => { const fx = clamp01((x - X0)/XW)*NX - .5, fy = clamp01(y/YH)*NY - .5, i = Math.max(0, Math.min(NX - 2, Math.floor(fx))), j = Math.max(0, Math.min(NY - 2, Math.floor(fy))), u = clamp01(fx - i), v = clamp01(fy - j);
+    const g = (ii, jj) => { const q = G[jj*NX + ii]; return Math.abs(q) > 8 ? none : q; };
+    return (g(i, j)*(1 - u) + g(i + 1, j)*u)*(1 - v) + (g(i, j + 1)*(1 - u) + g(i + 1, j + 1)*u)*v; };
+  const K = M.k*hs, n = h.pos.length/3, p = new Float32Array(n*3), nr = new Float32Array(n*3);
+  for (let i = 0; i < n; i++) {
+    const x = h.pos[i*3], y = h.pos[i*3 + 1], z = h.pos[i*3 + 2], X = K*x, Y = M.neck + K*y; let Z = M.headZ + K*z;
+    const t = sm(.1, -.7, y);   // eased in over the length of the hang: no shelf under the head
+    if (t > 0) { const d = Math.max(.05*K, (Math.abs(z) - .5)*K), Zn = z > .15 ? at(F, X, Y, Z - d) + d : at(B, X, Y, Z + d) - d; Z += (Zn - Z)*t; }
+    p[i*3] = X; p[i*3 + 1] = Y; p[i*3 + 2] = Z;
+  }
+  for (let t = 0; t < h.idx.length; t += 3) {   // the hang has moved: fresh normals
+    const a = h.idx[t]*3, b = h.idx[t + 1]*3, c = h.idx[t + 2]*3, ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+    const nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx; for (const q of [a, b, c]) { nr[q] += nx; nr[q + 1] += ny; nr[q + 2] += nz; }
+  }
+  for (let i = 0; i < n; i++) { const l = Math.hypot(nr[i*3], nr[i*3 + 1], nr[i*3 + 2]); if (l > 1e-9) { nr[i*3] /= l; nr[i*3 + 1] /= l; nr[i*3 + 2] /= l; } else { nr[i*3] = h.nor[i*3]; nr[i*3 + 1] = h.nor[i*3 + 1]; nr[i*3 + 2] = h.nor[i*3 + 2]; } }
+  return kn.hairM = R.mesh({ p, n: nr, t: new Float32Array(n*2), i: h.idx });
 }
 function drawKenney(own, mv, P, tx) {
   const M = kn.mesh, sp = this.spec, po = this.pose, w0 = this.wrap, one = [1, 1, 1];
@@ -6078,14 +6155,17 @@ function drawKenney(own, mv, P, tx) {
   this.draw(M.legs, tx.legs, mv, P, one, false);
   this.draw(M.skin, this.white, mv, P, tx.skin || tx.tint || one, false);
   if (!knBlocky()) { if (kn.tex) this.draw(M.head, kn.tex, mv, P, one, false); this.spec = sp; this.wrap = w0; }
-  else {   // the studio's own head (y 4 to 5.25) on Kenney's neck, as tall as the head it replaces
+  else {   // the studio's own head (y 4 to 5.25) on Kenney's neck, as tall as the head it replaces; then the hair, fitted to this body
     this.spec = sp; this.wrap = w0;
-    const k = (5.25 - M.neck) / 1.25, Sm = m4T(0, 0, 0); Sm[0] = Sm[5] = Sm[10] = k;
+    const Sm = m4T(0, 0, 0); Sm[0] = Sm[5] = Sm[10] = M.k;
     const hm = m4mul(mv, m4mul(m4T(0, M.neck, M.headZ), m4mul(Sm, m4T(0, -4, 0))));
     const B = this.body, d = this.draw, ol = this.outline.on, studs = new Set((B.studs || []).filter(x => x.part === 'head').map(x => x.mesh));
     this.outline.on = false;
-    this.draw = function (m) { if (m === B.head || m === B.cube || m === B.inlet || m === this._hairM || studs.has(m)) return d.apply(this, arguments); };
+    this.draw = function (m) { if (m === B.head || m === B.cube || m === B.inlet || studs.has(m)) return d.apply(this, arguments); };
     try { own.call(this, hm, P, tx); } finally { delete this.draw; this.outline.on = ol; }
+    let hair = null; try { hair = knHair(this); } catch (e) { console.error(e); }
+    if (hair) { const n0 = this.nstr, c = /^#[0-9a-f]{6}$/i.test(CH.hairColor || '') ? [1, 3, 5].map(i => parseInt(CH.hairColor.slice(i, i + 2), 16)/255) : one;
+      this.wrap = .38; this.spec = 0; this.nstr = 0; this.draw(hair, this.white, mv, P, c, false); this.wrap = w0; this.spec = sp; this.nstr = n0; }
   }
   this.pose = po;
   if (kn.shot) { const f = kn.shot; kn.shot = null; try { f(this.gl.canvas.toDataURL('image/png')); } catch (e) { f(null); } }
@@ -6146,16 +6226,32 @@ rs.addEventListener('click', e => { const b = e.target.closest('[data-res]'); if
 // the Kenney maker's two choices: which body, and which head (one of Kenney's, or the blocky head with its faces and hair)
 const kb = document.createElement('div'); kb.id = 'knBar';
 kb.innerHTML = `<div class="kn-row" role="group" aria-label="Body">${KBODY.map(([id, n]) => `<button data-kbody="${id}">${n}</button>`).join('')}</div>
-  <div class="kn-row kn-heads" role="group" aria-label="Head">${KHEAD.map(([id, n]) => `<button data-khead="${id}" title="${n}" aria-label="${n}" style="background-image:url(/character/kenney/skin-${id}.png)"></button>`).join('')}<button data-khead="blocky">Blocky head</button></div>`;
+  <div class="kn-row kn-heads" role="group" aria-label="Head">${KHEAD.map(([id, n]) => `<button data-khead="${id}" title="${n}" aria-label="${n}" style="background-image:url(/character/kenney/skin-${id}.png)"></button>`).join('')}<button data-khead="blocky">Blocky head</button></div>
+  <div class="kn-row"><button id="knShapeBtn" aria-expanded="false" aria-controls="knShape">Shape</button></div>
+  <div id="knShape" hidden>${SHAPE.map(([k, n, lo, hi]) => `<label>${n}<input type="range" data-shape="${k}" min="${lo}" max="${hi}" step="0.01"></label>`).join('')}<button id="knReset" type="button">Reset</button></div>`;
 document.body.appendChild(kb);
 function knSync() {
   kb.querySelectorAll('[data-kbody]').forEach(b => b.classList.toggle('on', b.dataset.kbody === kn.body));
   kb.querySelectorAll('[data-khead]').forEach(b => b.classList.toggle('on', b.dataset.khead === kn.head));
-  try { localStorage.setItem('grug.studio.kenney', JSON.stringify({ body: kn.body, head: kn.head })); } catch (e) {}
+  kb.querySelectorAll('[data-shape]').forEach(i => { i.value = kn.shape[i.dataset.shape]; });
+  try { localStorage.setItem('grug.studio.kenney', JSON.stringify({ body: kn.body, head: kn.head, shape: kn.shape })); } catch (e) {}
   if (knOn) { knLoad(); lite(!knBlocky()); }
 }
-function setKenney(o) { if (o.body && KBODY.some(b => b[0] === o.body)) kn.body = o.body; if (o.head && (o.head === 'blocky' || KHEAD.some(h => h[0] === o.head))) kn.head = o.head; knSync(); }
-kb.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setKenney({ body: b.dataset.kbody, head: b.dataset.khead }); });
+function setKenney(o) {
+  if (o.body && KBODY.some(b => b[0] === o.body)) kn.body = o.body;
+  if (o.head && (o.head === 'blocky' || KHEAD.some(h => h[0] === o.head))) kn.head = o.head;
+  if (o.shape) { SHAPE.forEach(([k, , lo, hi]) => { const v = +o.shape[k]; if (o.shape[k] != null && v === v) kn.shape[k] = Math.max(lo, Math.min(hi, v)); }); knBuild(); }
+  knSync();
+}
+const shapeOpen = on => { $q('#knShape').hidden = !on; $q('#knShapeBtn').setAttribute('aria-expanded', on); $q('#knShapeBtn').classList.toggle('on', on); };
+kb.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'knShapeBtn') return shapeOpen($q('#knShape').hidden);
+  if (b.id === 'knReset') return setKenney({ shape: shape0() });
+  setKenney({ body: b.dataset.kbody, head: b.dataset.khead });
+});
+kb.addEventListener('input', e => { const i = e.target.closest('[data-shape]'); if (i) setKenney({ shape: { [i.dataset.shape]: +i.value } }); });
+if (innerWidth > 820) shapeOpen(true);
 const headWord = $q('#cats .cat[data-c="head"] span');
 // "lite": a maker with no hair or face of its own (the Minecraft skin, a Kenney head): the Head page is just the skin colour
 let isLite = false;
@@ -6269,7 +6365,7 @@ S.whenReady.then(() => {
   if (q.get('make') === 'minecraft' || q.get('make') === 'kenney') setMake(q.get('make'));
   if (q.get('import') === 'roblox') { C.setCat('shirt'); open(); }
 });
-window.GrugMerge = { setMake, setRes, res: () => res, make: () => (mcOn ? 'minecraft' : knOn ? 'kenney' : 'avatar'), setKenney, kenney: () => ({ body: kn.body, head: kn.head, ready: !!kn.mesh }), push, importRoblox, minecraft: mc };
+window.GrugMerge = { setMake, setRes, res: () => res, make: () => (mcOn ? 'minecraft' : knOn ? 'kenney' : 'avatar'), setKenney, kenney: () => ({ body: kn.body, head: kn.head, shape: Object.assign({}, kn.shape), ready: !!kn.mesh }), push, importRoblox, minecraft: mc };
 })();
 </script>
 <!--/go:js--></body>

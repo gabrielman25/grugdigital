@@ -35,7 +35,12 @@
   .kn-row button.on{background:var(--k-lime);color:var(--k-ink)}
   .kn-heads button[style]{width:2.3rem;height:2.3rem;min-height:0;padding:0;background-color:#f6c3a6;background-size:1100% 1100%;background-position:26.5% 18%;background-repeat:no-repeat;opacity:.75}
   .kn-heads button[style].on{opacity:1;box-shadow:0 0 0 3px var(--k-lime)}
-  body.kn #agentDoor{top:15.6rem}
+  #knShape{display:grid;gap:.35rem;width:13.5rem;padding:.7rem .8rem;border-radius:16px;background:#fff;box-shadow:var(--k-shadow);font:700 .78rem/1.2 var(--g-font);color:var(--k-ink)}
+  #knShape[hidden]{display:none}
+  #knShape label{display:grid;gap:.1rem}
+  #knShape input{width:100%;margin:0;accent-color:var(--k-ink)}
+  #knReset{justify-self:start;min-height:1.8rem;padding:0 .7rem;border:0;border-radius:999px;background:var(--k-soft);color:var(--k-ink);font:700 .78rem/1 var(--g-font);cursor:pointer}
+  body.kn #agentDoor{display:none}
   body.kn .cat[data-c="anim"],body.kn #toOutfits,body.kn #toOutfitsM,body.kn #pearlChip{display:none!important}
   body.kn #s3>*:not(#knDone){display:none!important}
   body:not(.kn) #knDone{display:none!important}
@@ -92,7 +97,7 @@
     #knBar{left:.35rem;top:calc(var(--fy0,7.6rem) + 3.1rem);gap:.3rem}
     .kn-row button{min-height:1.9rem;padding:0 .55rem;font-size:.78rem}
     .kn-heads button[style]{width:1.9rem;height:1.9rem}
-    body.kn #agentDoor{top:calc(var(--fy0,7.6rem) + 8.3rem)}
+    #knShape{width:11rem;padding:.5rem .6rem;gap:.2rem;font-size:.72rem}
     .rbx-demo{--rbx-dx:9.5rem}
     .rbx-demo .d-pic{width:5rem;height:5rem;left:.8rem;top:2.2rem}.rbx-demo .d-hand{left:4.2rem;top:5.6rem}
     .rbx-demo .d-drop,.rbx-demo .d-out{right:.8rem;width:6.5rem;height:6.5rem;top:1.5rem}
