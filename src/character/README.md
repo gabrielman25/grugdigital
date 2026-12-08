@@ -14,6 +14,7 @@ Without a path it refreshes the layers in the page that's already built (the own
 | --- | --- |
 | `patch_studio.py` | From a new studio file: the page head, Allo, the Pearls chip and price sheet, and the `GrugStudio` API. Asserts every anchor it patches, so it fails loudly if a new studio version moved something. (It no longer adds the "Make with Claude" sheet or the skill panel: agents have their own page.) |
 | `agent.js` | `window.GrugStudio`, the same on both pages: options/get/set, prompt, copyTemplate, wear, downloadR6 and friends; recipe links (`?hair=…&outfit=…`); the template **Copy** button. Sends a `grug:studio` event after every change. |
+| `skin.css` | The players' studio's look: the brand kit v3 (it replaced `classic.css` in December 2026). Put in by `patch_outfits.py`. |
 | `players.css`, `players.js` | The kids-and-hobbyists layer of the players' studio: words under the tab icons, the Back / Next bar, the hello for first-timers, plain-words copy. Put in by `patch_outfits.py`. |
 | `agent_studio.py`, `agent_studio.css`, `agent_studio.js` | The agents' studio: copies `character/index.html`, sets `body.agent`, hides the hand controls and adds the console (instructions, a Next box, three steps). |
 | `labels.json` | Plain-words labels for the 45 eyes, 18 brows and 12 mouths (the studio only has pictures of them) and named hair colours. If a new studio adds face parts, add labels in the same order. |

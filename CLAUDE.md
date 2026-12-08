@@ -7,15 +7,19 @@ the legacy branch. See `README.md` for how the two fit together.
 ## The storefront (live on `main` since December 8, 2026)
 
 The site's front, in the brand kit v3 catalog look (`src/brand/GrugDigital-BrandKit-v3.html`: read the brief in the
-comment at its top before designing anything). Five pages, one nav (Packs, Games, Tools, and the Gold pill), one footer:
+comment at its top before designing anything). One nav (Packs, Tools, and the Gold pill), one footer. **There is no
+Games section on the storefront for now** (the owner's call, December 2026): `/arcade/` and its games still work at their
+addresses, but nothing on the storefront, the Tools page or the Character Studio links to them. Don't add the link back
+unasked.
 
 | Page | What it is | Colour it owns |
 | --- | --- | --- |
-| `/` (`index.html`) | billboard, three doors (Packs, Games, Tools), the Gold card, newest packs, three games, the follow card | lime |
+| `/` (`index.html`) | billboard, two doors (Packs, Tools), two follow covers (Discord, itch.io), the Gold card, newest packs, the follow card | lime |
 | `/packs/` | every itch.io pack: a tray of categories, sort pills, cover cards with price stickers that open the itch.io page | teal |
 | `/gold/` | Grug Gold: the offer, Join on Gumroad, and the box where a member types their licence key | purple |
 | `/wallet/` | the name, the PIN, the Pearls and Gold status, all in this browser | yellow |
-| `/toolbox/` | the free tools, on the site and on itch.io (`tools/` is a legacy address, so the page is `toolbox/`) | blue |
+| `/toolbox/` | the tools, each with a picture, in two sections: **Character Studio** (blocky avatar, Minecraft skin, Roblox to Minecraft) and **Game engines** (Grug 3D 4 and Grug 3D Chroma, on itch.io). The owner left Icon Studio and Liminal out. (`tools/` is a legacy address, so the page is `toolbox/`) | blue |
+| `/studio/` | the Character Studio's start page: "What do you want to make?" and the three makers | (none) |
 
 - **`static/grug/grug.css` and `grug.js` are the brand kit**, written by `python3 src/brand/build.py` (fonts, tokens,
   components, the logo, patterns and only the icons named in `src/brand/icons.txt`). Never edit them by hand, never
@@ -23,6 +27,19 @@ comment at its top before designing anything). Five pages, one nav (Packs, Games
 - **`static/grug/site.css` and `site.js`** are the storefront's own layout and script (pack cards from
   `/api/itch-assets`, the tray, the wallet page, the Gold page). Pack categories are the itch collections; each owns
   one accent (`CATS` in `site.js`).
+- **Joining the Discord and following on itch.io are what the owner most wants from a visit.** Every storefront page
+  ends with the follow card ("Get new packs and tools first": the two buttons), the home page has the two big follow
+  covers under the doors, and the footer lists both. Keep them on any new page.
+- **The Character Studio is three makers under one roof**: the blocky avatar (`/character/`, the Avatar Studio), the
+  Minecraft skin and Roblox to Minecraft (both `/minecraft/`; `#roblox` opens the Roblox tab). `/studio/` is where a
+  visitor picks one, `static/grug/studio.css` is the bar across the top of `/studio/` and `/minecraft/` (back to the
+  chooser, the logo, the three-way switch) and the Minecraft maker's controls, and the Avatar Studio's Back button goes
+  to `/studio/`. They are still two engines on two pages, not one program. Tool pictures are
+  `static/grug/tools/*.webp` (960x576): retake them when a maker's look changes.
+- **Hats in the Character Studio: asked for, not built.** The owner wants every maker to wear the hats from the hat
+  packs. The repo has no hat models (the pack pages only list them) and the Avatar Studio has no hat slot, so it needs
+  the hat `.glb` files from the owner first; a Minecraft skin is a flat picture, so a hat there can only be painted on
+  the head.
 - **Keep it simple enough for a five-year-old**: one column, big colour cards with one word and one picture, titles
   under the covers, a few words per card. No paragraphs, no explainer text, no pop-ups.
 - **No accounts, no sign-ups, no server that stores anything about a visitor. This is the owner's rule and it comes
@@ -51,7 +68,8 @@ comment at its top before designing anything). Five pages, one nav (Packs, Games
 - The strategy doc proposes a bigger Gold (packs for Pearls, three a month). None of that is built or promised on the
   site: the owner decides it on Gumroad first.
 - The home page keeps the legacy Home-button script at the top of `<head>`.
-- The older pages (`/arcade/`, `/character/`, `/agents/`, `/packs/<pack>/`…) still wear their earlier looks.
+- `/character/` and `/minecraft/` wear the brand kit (below). The other older pages (`/arcade/`, `/agents/`,
+  `/character/pearls/`, `/packs/<pack>/`…) still wear their earlier looks.
 - `/history/` shows every earlier home page. The blank "under construction" home (December 4 to 8, 2026) is the last
   commit before this one on `main` if it ever needs a place there.
 
@@ -157,12 +175,18 @@ them: change the sources and run `python3 src/character/build.py` (add the path 
 sends one; without it the layers are refreshed in place). Read `src/character/README.md` first, and run
 `python3 src/seo/seo_head.py` afterwards.
 
-- **`/character/`, the players' studio: made for kids and hobbyists.** The owner's studio in the classic look, with the
+- **`/character/`, the players' studio: made for kids and hobbyists.** The owner's studio in the **brand kit v3 look**
+  (`src/character/skin.css`, which replaced `classic.css` in December 2026: Schibsted Grotesk from
+  `static/grug/fonts.css`, white pill top bar, pill buttons, lime for what is picked, flat colour, one soft shadow), with the
   My outfits and Wardrobe layers, and `players.css` / `players.js` on top: words under the tab icons, a Back / Next bar
   that walks the tabs in order and ends on "Play in the Arcade", a short hello for first-timers, plain-words copy, and a
   note that the Gemini step needs a grown-up for under-13s. It has **no** "Make with Claude" sheet, skill panel or agent
   instructions (`patch_studio.py` no longer adds them, and `patch_outfits.py` strips them from an older build). Old
-  `?claude` and `?skill` links go to `/agents/`.
+  `?claude` and `?skill` links go to `/agents/`. **The one door for agents is `#agentDoor`** (`players.js`): a small,
+  quiet "AI agent?" button under My outfits, top left, that opens `/agents/studio/`. The owner asked for it in place of
+  a separate "Grug for agents" tool card; keep it small and out of the way. (`#forAgents` is the page's own hidden
+  note for agents: a different thing, don't reuse the id.) The arcade card (`#toArcade`) is hidden while the
+  storefront has no Games section.
 - **`/agents/studio/`, the agents' studio: clean and minimal.** `agent_studio.py` copies the players' page, sets
   `body.agent`, hides every picker, slider and tab (`agent_studio.css`) and adds one console (`agent_studio.js`): the
   agent's instructions first in `<body>` (an AI that only fetches the link reads them), a **Next** box, and three steps
@@ -178,10 +202,12 @@ sends one; without it the layers are refreshed in place). Read `src/character/RE
 ## Minecraft skins (`/minecraft/` for players, `/agents/minecraft/` for agents)
 
 One engine, `agents/minecraft/studio.js` (`window.GrugMinecraft`), on two pages. `/agents/minecraft/` is the full studio
-(Wardrobe, Gemini, From Roblox, colour sliders, the API). `/minecraft/` is the players' page, made for kids, in the
-classic look: `data-kids` on `<html>` switches the script to plain words and the Wardrobe only (shirts, pants, a skin
-colour, a name, Super sharp HD or Classic, download, how to put it in Minecraft). Elements a page leaves out are stubs, so
-the kids' page simply has no Gemini, Roblox, slider or API markup: keep it that way. Downloads are free. Read
+(Wardrobe, Gemini, From Roblox, colour sliders, the API), in the agents' dark look. `/minecraft/` is the people's page,
+part of the Character Studio, in the brand kit look (`static/grug/studio.css`): the Wardrobe (Shirts, Pants) **and From
+Roblox** (the owner merged the Roblox to Minecraft converter into it, December 2026), a skin colour, a name, Super sharp
+HD or Classic, download, how to put it in Minecraft. `data-plain` on `<html>` gives it plain words (`PLAIN` in the
+script); `data-kids`, the older switch, also hides Roblox imports and is no longer used by any page. Elements a page
+leaves out are stubs, so `/minecraft/` simply has no Gemini, slider or API markup: keep it that way. Downloads are free. Read
 `src/minecraft/README.md`. **The daily Roblox run** (`src/minecraft/daily/`: `find.py` then `make.py`) is for the owner:
 it converts bestselling paid catalog items into Minecraft skins and sends them to him. Those are other creators' designs:
 never put them on the site unless the owner says so for a specific item.
@@ -264,7 +290,7 @@ including canvas text (`ctx.font = 'bold 20px Allo,Arial'`). Monospace stays mon
   symbols the site uses (✓ ✕ ★ ▶ ◀ ● ⚠ ⌘ ♥ ↻); `allo.woff2` is the whole font and loads only for characters outside that
   range. If a page starts loading `allo.woff2`, add its character to the range: `static/fonts/allo.css` says how.
 - The Avatar Studio (both versions) gets the link and its own font stacks from `src/character/patch_studio.py`
-  (and `classic.css`; the agents' console sets Allo in `agent_studio.css`). The legacy banner (`functions/_middleware.js`) adds the stylesheet to the page, since a shadow
+  (the players' one is now set in the brand kit's Schibsted Grotesk by `skin.css`; the agents' console sets Allo in `agent_studio.css`). The legacy banner (`functions/_middleware.js`) adds the stylesheet to the page, since a shadow
   root ignores `@font-face`; the itch.io asset zoos load `static/ads/zoo-ad.js` from grugdigital.com (since December 2026 it
   shows no ads, only a quiet logo link: customers found the pop-up annoying; keep ads out of the previewers). `src/ads/` renders its GIFs with it too (copy `allo-latin.woff2` next to the sources).
 
@@ -360,8 +386,8 @@ the house ad zoomed to fit), and `modern.css` stacks its grids and hides the bar
   `.blue`; `.Sec` tabbed boxes of any width; `.chips`). `static/legal.css`: the privacy/terms document, in the modern look.
 - `static/site.css`: the classic look for the players' small card pages (`character/pearls/`, `tizzy/`, `itch/`): the city
   background fading into green, a `.site-top` logo + nav strip, boxes whose first `h2` becomes a dark shiny title bar.
-- The players' Avatar Studio's theme is `src/character/classic.css` (the green nav as its top bar, with the logo; two
-  rows on phones), put in by `patch_outfits.py`. Rebuild after changing it.
+- The players' Avatar Studio's theme is `src/character/skin.css` (the brand kit look since December 2026; two rows on
+  phones), put in by `patch_outfits.py`. Rebuild after changing it.
 - Keep the nav in step on the small pages too (`.site-top` in `tizzy/`, `itch/`, `character/pearls/`).
 
 ## Partners, sponsors and the stamps

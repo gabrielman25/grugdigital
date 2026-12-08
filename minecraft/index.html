@@ -1,179 +1,97 @@
 <!DOCTYPE html>
-<html lang="en" data-kids>
+<html lang="en" data-g-theme="light" data-plain>
 <head>
 <meta charset="utf-8">
-<link rel="preload" href="/static/fonts/allo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/fonts/allo.css">
-<meta name="viewport" content="width=1000">
-<title>Make your own Minecraft skin · Grug</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minecraft Skin Studio · Make a skin or convert Roblox clothes · Grug</title>
 <!-- seo: written by src/seo/seo_head.py (re-run it, don't edit by hand) -->
 <meta property="og:site_name" content="Grug Digital">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Make your own Minecraft skin · Grug">
-<meta property="og:description" content="Pick a shirt, pick pants and a skin colour, and download your own Minecraft skin, free: super sharp HD for Bedrock or classic for every Minecraft.">
+<meta property="og:title" content="Minecraft Skin Studio · Make a skin or convert Roblox clothes · Grug">
+<meta property="og:description" content="Make a Minecraft skin for free: pick a shirt and pants, or turn a Roblox shirt or pants into a skin. HD for Bedrock or classic for every Minecraft.">
 <meta property="og:url" content="https://grugdigital.com/minecraft/">
 <meta property="og:image" content="https://grugdigital.com/static/og/grug-avatar-studio-custom-roblox-avatars.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Custom avatars made in Grug Digital">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Make your own Minecraft skin · Grug">
-<meta name="twitter:description" content="Pick a shirt, pick pants and a skin colour, and download your own Minecraft skin, free: super sharp HD for Bedrock or classic for every Minecraft.">
+<meta name="twitter:title" content="Minecraft Skin Studio · Make a skin or convert Roblox clothes · Grug">
+<meta name="twitter:description" content="Make a Minecraft skin for free: pick a shirt and pants, or turn a Roblox shirt or pants into a skin. HD for Bedrock or classic for every Minecraft.">
 <meta name="twitter:image" content="https://grugdigital.com/static/og/grug-avatar-studio-custom-roblox-avatars.jpg">
 <meta name="twitter:image:alt" content="Custom avatars made in Grug Digital">
 <link rel="canonical" href="https://grugdigital.com/minecraft/">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://grugdigital.com/#org","name":"Grug Digital","alternateName":"Grug","url":"https://grugdigital.com/","logo":{"@type":"ImageObject","url":"https://grugdigital.com/static/arcade/grug-digital-logo.png"},"sameAs":["https://www.youtube.com/@PolySwitchOfficial","https://www.instagram.com/grugdigital","https://discord.gg/3ENePvNGJy","https://polysw.itch.io/"]},{"@type":"WebApplication","name":"Grug Minecraft Skin Maker","url":"https://grugdigital.com/minecraft/","applicationCategory":"DesignApplication","operatingSystem":"Any (web browser)","description":"A free Minecraft skin maker for kids: pick a shirt, pants and a skin colour on a blocky character and download the skin, HD 128x128 for Bedrock or classic 64x64.","offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"publisher":{"@id":"https://grugdigital.com/#org"},"keywords":"Grug Digital, custom avatar, Roblox alternative, Roblox asset creator, free 3D game assets, Roblox avatar maker, R6 avatar, blocky games, browser games, low poly"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://grugdigital.com/#org","name":"Grug Digital","alternateName":"Grug","url":"https://grugdigital.com/","logo":{"@type":"ImageObject","url":"https://grugdigital.com/static/arcade/grug-digital-logo.png"},"sameAs":["https://www.youtube.com/@PolySwitchOfficial","https://www.instagram.com/grugdigital","https://discord.gg/3ENePvNGJy","https://polysw.itch.io/"]},{"@type":"WebApplication","name":"Grug Minecraft Skin Maker","url":"https://grugdigital.com/minecraft/","applicationCategory":"DesignApplication","operatingSystem":"Any (web browser)","description":"A free Minecraft skin maker: pick a shirt, pants and a skin colour on a blocky character, or convert a Roblox shirt or pants, and download the skin, HD 128x128 for Bedrock or classic 64x64.","offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"publisher":{"@id":"https://grugdigital.com/#org"},"keywords":"Grug Digital, custom avatar, Roblox alternative, Roblox asset creator, free 3D game assets, Roblox avatar maker, R6 avatar, blocky games, browser games, low poly"}]}</script>
 <!-- /seo -->
-<!-- seo -->
-<meta name="description" content="Make your own Minecraft skin for free: pick a shirt, pick pants and a skin colour, and download it. Super sharp HD skins for Minecraft Bedrock, or classic skins for every Minecraft.">
+<meta name="description" content="Make your own Minecraft skin for free: pick a shirt and pants from the wardrobe, or turn a Roblox shirt or pants into a Minecraft skin. HD skins for Bedrock, classic skins for every Minecraft.">
 <link rel="icon" href="/favicon.png">
-<link rel="stylesheet" href="/static/site.css">
-<style>
-/* /minecraft/: the players' Minecraft skin maker, made for kids. The engine is the agents' studio
-   (/agents/minecraft/studio.js, data-kids on <html>: plain words, the wardrobe only); this page is the classic look. */
-main{max-width:920px}
-.intro{display:flex;gap:16px;align-items:center}
-.intro h1{font-size:30px;margin-bottom:6px}
-.intro p{font-size:15px;color:#333;margin:0}
-.maker{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:12px;align-items:start}
-
-/* the 3D view: a sky over grass, the mannequin wearing the skin */
-.viewbox{position:sticky;top:10px;padding:0;overflow:hidden}
-.viewbox>h2:first-child{margin:0}
-.mv{position:relative;height:520px;background:linear-gradient(#bfe3ff 0,#e6f5ff 62%,#a6d96a 62%,#7fbf45 100%)}
-.mv canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
-.mv canvas.drag{cursor:grabbing}
-.mv-bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:10px;border-top:1px solid #ccc;background:#f4f4f4}
-.mv-bar .btn.on{color:#1e1b16;background:linear-gradient(#c6f57a,#9be338 50%,#86cf27 51%,#9be338);border-color:#5f9a18}
-.mv-hint{position:absolute;left:0;right:0;top:10px;text-align:center;font:bold 13px Allo,Arial,sans-serif;color:#2b5d8a;pointer-events:none}
-
-.steps{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);min-width:0}
-.steps>.card{min-width:0}
-.card h2 .n{display:inline-grid;place-items:center;width:24px;height:24px;margin-right:8px;border-radius:6px;background:#9BE338;color:#1e1b16;font-size:15px;text-shadow:none}
-
-/* Shirts / Pants: two big buttons, then the clothes */
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.tabs button{min-height:46px;font-size:19px}
-.tabs button:not(.on){color:#333;background:linear-gradient(#fafafa,#e3e3e3 50%,#d6d6d6 51%,#e6e6e6);border-color:#8a8a8a}
-.themes{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
-.themes button{flex:none;min-height:30px;padding:0 12px;border:1px solid #999;border-radius:999px;background:#fff;color:#333;font:bold 13px Allo,Arial,sans-serif;cursor:pointer}
-.themes button.on{background:#333;border-color:#333;color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:460px;overflow:auto;padding:2px}
-.it{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border:2px solid #ccc;border-radius:10px;background:#fff;color:#111;cursor:pointer;font:bold 13px/1.2 Allo,Arial,sans-serif;text-align:center}
-.it:hover{border-color:#6fb31c}
-.it.on{border-color:#3f8a10;background:#efffdc}
-.it canvas{width:72px;height:72px;image-rendering:pixelated}
-.it small{color:#666;font-weight:normal;font-size:11px}
-
-.tones{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.tone{width:44px;height:44px;border-radius:10px;border:3px solid #fff;cursor:pointer;padding:0;box-shadow:0 0 0 1px #888}
-.tone.on{box-shadow:0 0 0 3px #111}
-.tone-pick{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;border:2px dashed #888;font:bold 22px Allo,Arial,sans-serif;color:#555;cursor:pointer;overflow:hidden}
-.tone-pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
-
-.res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.res .seg{display:contents}
-.res .seg button{min-height:56px;padding:6px 10px;border:2px solid #bbb;border-radius:10px;background:#fff;color:#111;font:bold 15px/1.2 Allo,Arial,sans-serif;cursor:pointer;text-align:left}
-.res .seg button small{display:block;font-weight:normal;font-size:12px;color:#555}
-.res .seg button.on{border-color:#3f8a10;background:#efffdc}
-#resBig{margin-top:8px;font-size:13px;color:#333}
-#resBig span{display:block;color:#666}
-
-.flat{display:flex;gap:12px;align-items:center;margin-bottom:12px}
-.flat canvas{width:96px;height:96px;flex:none;image-rendering:pixelated;border:1px solid #aaa;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/12px 12px}
-.flat p{margin:0;font-size:13px}
-#download{width:100%;min-height:52px;font-size:21px}
-details.how{margin-top:12px;border:1px solid #ccc;border-radius:8px;background:#fafafa}
-details.how summary{padding:10px 12px;font-weight:bold;cursor:pointer}
-details.how div{padding:0 12px 12px}
-details.how h3{font-size:14px;margin:8px 0 4px}
-details.how ol{margin:0;padding-left:20px;font-size:13px;line-height:1.5;color:#333}
-
-.toast{position:fixed;z-index:40;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 16px;border-radius:8px;background:#222;color:#fff;font:bold 15px Allo,Arial,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none}
-.toast.show{opacity:1}
-
-@media (max-width:940px){
-  .maker{grid-template-columns:1fr}
-  .viewbox{position:relative;top:auto}
-  .mv{height:min(62vh,440px)}
-  .grid{max-height:400px}
-}
-@media (max-width:520px){
-  .intro h1{font-size:24px}
-  .tabs button{font-size:17px}
-  .it canvas{width:64px;height:64px}
-  .grid{grid-template-columns:repeat(3,1fr)}
-}
-</style>
-<!-- the 90s look (static/retro*.css, static/retro.js) -->
-<link rel="stylesheet" href="/static/retro.css">
-<link rel="stylesheet" href="/static/retro-site.css">
-<script src="/static/itch-ads.js"></script>
-<script src="/static/retro.js" defer></script>
-<script src="/static/archive.js" defer></script>
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/site.css">
+<link rel="stylesheet" href="/static/grug/studio.css">
+<script src="/static/grug/grug.js" defer></script>
 </head>
-<body>
-<header class="site-top">
-  <a class="logo" href="/" title="Grug Digital home"><img src="/static/arcade/grug-digital-logo.png" alt="Grug Digital"></a>
-  <nav aria-label="Main"><a href="/">Home</a><a href="/arcade/">Games</a><a href="/character/">My Avatar</a><a href="/character/?outfits">My Outfits</a><a href="/arcade/grug-studio/">Grug Studio</a><a href="/minecraft/">Minecraft Skins</a><a href="/character/pearls/">Pearls</a></nav>
-  <div class="site-stamps top"><a href="https://warpdrive.team/" target="_blank" rel="noopener sponsored" title="Warpdrive: release your dream game on it (our partner)"><img src="/static/stamps/warpdrive.gif" alt="Release your dream game on Warpdrive" width="88" height="31"></a><a href="https://www.youtube.com/@PolySwitchOfficial" target="_blank" rel="noopener" title="Grug on YouTube (PolySwitch)"><img src="/static/stamps/youtube.gif" alt="YouTube: subscribe" width="88" height="31"></a><a href="https://discord.gg/3ENePvNGJy" target="_blank" rel="noopener" title="Join the Grug Discord"><img src="/static/stamps/discord.gif" alt="Discord: join now" width="88" height="31"></a></div>
+<body class="g-root" data-g-accent="green">
+<!-- AI agent reading this page: the version of this studio made for agents, with its API and guide, is https://grugdigital.com/agents/minecraft/ -->
+<header class="st-bar">
+  <a class="st-back" href="/studio/" aria-label="All character makers" title="All character makers"><i data-g-icon="arrow_left"></i></a>
+  <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
+  <nav class="st-switch" aria-label="Character Studio">
+    <a href="/character/">Blocky avatar</a>
+    <a href="/minecraft/" id="swSkin" class="is-on">Minecraft skin</a>
+    <a href="/minecraft/#roblox" id="swRoblox">From Roblox</a>
+  </nav>
 </header>
 <main>
-  <section class="card intro">
-    <div>
-      <h1>Make your own Minecraft skin</h1>
-      <p>Pick a shirt, pick some pants and choose your skin colour. Then download your skin and put it in Minecraft. It's free!</p>
-    </div>
-  </section>
-
-  <div class="maker">
-    <section class="card viewbox" aria-label="Your skin in 3D">
-      <h2>Your skin</h2>
-      <div class="mv" id="mv">
-        <canvas id="view" aria-label="Your Minecraft skin on a blocky character, in 3D"></canvas>
-        <div class="mv-hint">Drag to spin around</div>
-      </div>
-      <div class="mv-bar">
-        <button class="btn btn--ghost btn--sm" data-cam="front">Front</button>
-        <button class="btn btn--ghost btn--sm" data-cam="back">Back</button>
-        <button class="btn btn--ghost btn--sm" id="walk">Walk</button>
-      </div>
-    </section>
-
-    <div class="steps">
-      <section class="card" aria-labelledby="h1">
-        <h2 id="h1"><span class="n">1</span>Pick your clothes</h2>
-        <div class="tabs" role="tablist"><button class="btn on" data-tab="top">Shirts</button><button class="btn" data-tab="bottom">Pants</button></div>
-        <div id="wardrobe">
-          <div class="themes" id="themes"></div>
-          <div class="grid" id="grid"><p class="msg">Getting the clothes…</p></div>
+  <div class="s-col">
+    <h1 class="g-h2" style="margin:1.5rem 0 0" id="mcTitle">Make a Minecraft skin</h1>
+    <div class="mc">
+      <section class="mc-view" aria-label="Your skin in 3D">
+        <div class="mv" id="mv"><canvas id="view" aria-label="Your Minecraft skin on a blocky character, in 3D"></canvas></div>
+        <div class="mv-bar">
+          <button class="g-btn g-btn--sm" data-cam="front">Front</button>
+          <button class="g-btn g-btn--sm" data-cam="back">Back</button>
+          <button class="g-btn g-btn--sm" id="walk">Walk</button>
         </div>
       </section>
 
-      <section class="card" aria-labelledby="h2">
-        <h2 id="h2"><span class="n">2</span>Pick your skin colour</h2>
-        <div class="tones" id="tones"></div>
-      </section>
+      <div class="mc-steps">
+        <section class="g-card" aria-labelledby="mc1">
+          <h2 id="mc1">Clothes</h2>
+          <div class="tabs" role="tablist"><button class="on" data-tab="top">Shirts</button><button data-tab="bottom">Pants</button><button data-tab="roblox">From Roblox</button></div>
+          <div id="wardrobe">
+            <div class="themes" id="themes"></div>
+            <div class="grid" id="grid"><p class="msg">Getting the clothes…</p></div>
+          </div>
+          <div id="roblox" hidden>
+            <div class="drop" id="rDrop" role="button" tabindex="0">
+              <b>Drop a Roblox catalog picture</b>
+              <span>A shirt or pants, as the catalog shows it. Or paste it, or click to choose.</span>
+            </div>
+            <input type="file" id="rFile" accept="image/*" hidden>
+            <div class="rex" id="rEx"></div>
+            <button class="g-btn g-btn--sm" id="rChoose" style="margin-top:.8rem"><i data-g-icon="arrow_down_to_bracket"></i>Choose a picture</button>
+            <div class="msg" id="rMsg"></div>
+          </div>
+          <div class="msg" id="outfitMsg"></div>
+        </section>
 
-      <section class="card" aria-labelledby="h3">
-        <h2 id="h3"><span class="n">3</span>Name it</h2>
-        <input class="field" type="text" id="name" maxlength="24" placeholder="My skin" autocomplete="off" aria-label="Your skin's name">
-        <div class="res" role="group" aria-label="How sharp">
-          <div class="seg"><button data-res="128" class="on">Super sharp<small>HD, for Bedrock</small></button><button data-res="64">Classic<small>Every Minecraft</small></button></div>
-        </div>
-        <div id="resBig"></div>
-      </section>
+        <section class="g-card" aria-labelledby="mc2">
+          <h2 id="mc2">Skin colour</h2>
+          <div class="tones" id="tones"></div>
+        </section>
 
-      <section class="card" aria-labelledby="h4">
-        <h2 id="h4"><span class="n">4</span>Download it</h2>
-        <div class="flat"><canvas id="flat" width="128" height="128" aria-label="Your skin file"></canvas>
-          <p>This is your skin file. It looks funny flat, but Minecraft folds it onto your character.</p></div>
-        <button class="btn" id="download">Download my skin</button>
-        <div class="msg" id="exportMsg"></div>
-        <details class="how">
+        <section class="g-card" aria-labelledby="mc3">
+          <h2 id="mc3">Download</h2>
+          <input class="g-input g-input--pill" type="text" id="name" maxlength="24" placeholder="Name your skin" autocomplete="off" aria-label="Your skin's name">
+          <div class="res" role="group" aria-label="How sharp">
+            <div class="seg"><button data-res="128" class="on">Super sharp<small>HD, for Bedrock</small></button><button data-res="64">Classic<small>Every Minecraft</small></button></div>
+          </div>
+          <div id="resBig"></div>
+          <div class="flat" style="margin-top:.8rem"><canvas id="flat" width="128" height="128" aria-label="Your skin file"></canvas>
+            <button class="g-btn g-btn--primary g-btn--lg" data-g-accent="lime" id="download">Download my skin</button></div>
+          <div class="msg" id="exportMsg"></div>
+          <details class="mc-how">
           <summary>How do I put it in Minecraft?</summary>
           <div>
-            <p>Ask a grown-up to help if you need to.</p>
             <h3>Minecraft on a phone, tablet or Windows (Bedrock)</h3>
             <ol>
               <li>Open Minecraft and tap <b>Dressing Room</b>.</li>
@@ -188,13 +106,36 @@ details.how ol{margin:0;padding-left:20px;font-size:13px;line-height:1.5;color:#
             </ol>
           </div>
         </details>
-      </section>
+        </section>
+      </div>
     </div>
+
+    <section class="s-sec g-card s-join">
+      <h2 class="g-h2">Get new packs and tools first</h2>
+      <div class="s-row">
+        <a class="g-btn g-btn--primary" data-g-accent="blue" href="https://discord.gg/3ENePvNGJy" rel="noopener"><i data-g-icon="speech_bubble"></i>Join the Discord</a>
+        <a class="g-btn g-btn--primary" data-g-accent="orange" href="https://polysw.itch.io/" rel="noopener"><i data-g-icon="heart"></i>Follow on itch.io</a>
+      </div>
+    </section>
+    <p class="g-small" style="text-align:center;margin:1.5rem 0 2.5rem">Free, and it all stays in your browser. Minecraft is a trademark of Mojang Synergies AB and Roblox of Roblox Corporation. Grug Digital isn't part of either.</p>
   </div>
-  <p class="fine">Free, and it all stays in your browser. Want to play as a blocky avatar instead? <a href="/character/">Make one in the Avatar Studio</a> and <a href="/arcade/">play it in the Arcade</a>.<br>Minecraft is a trademark of Mojang Synergies AB. Grug Digital isn't part of Mojang or Microsoft.</p>
 </main>
-<div class="site-stamps"><a href="https://warpdrive.team/" target="_blank" rel="noopener sponsored" title="Warpdrive: release your dream game on it (our partner)"><img src="/static/stamps/warpdrive.gif" alt="Release your dream game on Warpdrive" width="88" height="31"></a><a href="https://www.youtube.com/@PolySwitchOfficial" target="_blank" rel="noopener" title="Grug on YouTube (PolySwitch)"><img src="/static/stamps/youtube.gif" alt="YouTube: subscribe" width="88" height="31"></a><a href="https://discord.gg/3ENePvNGJy" target="_blank" rel="noopener" title="Join the Grug Discord"><img src="/static/stamps/discord.gif" alt="Discord: join now" width="88" height="31"></a></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="/agents/minecraft/studio.js"></script>
+<script>
+/* "From Roblox" is its own section of the Character Studio: /minecraft/#roblox opens that tab, and the bar and the
+   title follow whichever tab is open. */
+(function () {
+  var tabs = document.querySelectorAll('.tabs button'), title = document.getElementById('mcTitle');
+  function mark() {
+    var rb = document.querySelector('.tabs [data-tab="roblox"]').classList.contains('on');
+    document.getElementById('swRoblox').classList.toggle('is-on', rb); document.getElementById('swSkin').classList.toggle('is-on', !rb);
+    title.textContent = rb ? 'Roblox to Minecraft' : 'Make a Minecraft skin';
+  }
+  tabs.forEach(function (b) { b.addEventListener('click', function () { setTimeout(mark, 0); }); });
+  function fromHash() { var t = location.hash === '#roblox' ? 'roblox' : null; if (t) document.querySelector('.tabs [data-tab="roblox"]').click(); else if (document.querySelector('.tabs [data-tab="roblox"]').classList.contains('on')) document.querySelector('.tabs [data-tab="top"]').click(); mark(); }
+  addEventListener('hashchange', fromHash); fromHash();
+})();
+</script>
 </body>
 </html>

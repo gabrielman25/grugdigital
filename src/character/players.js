@@ -17,6 +17,16 @@ const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const NAMES = { head: 'Head', hair: 'Hair', hairShape: 'Cut', hairTuft: 'Tufts', brow: 'Brows', eye: 'Eyes', mouth: 'Mouth', shirt: 'Outfit', anim: 'Moves' };
 document.querySelectorAll('#cats .cat').forEach(b => { const n = NAMES[b.dataset.c]; if (n && !b.querySelector('span')) { const s = document.createElement('span'); s.textContent = n; b.appendChild(s); } });
 
+/* ---------- one Character Studio: Back goes to the chooser (/studio/), and a quiet button for AI agents ---------- */
+if (!embed) {
+  const back = $q('#goBack'); if (back) { back.href = '/studio/'; back.title = 'All character makers'; back.setAttribute('aria-label', 'Back to the Character Studio'); }
+  if (!$q('#agentDoor')) {
+    const a = document.createElement('a'); a.id = 'agentDoor'; a.href = '/agents/studio/'; a.title = 'AI agents (Claude and others): open the version of this studio made for you';
+    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4M9 13v1.5M15 13v1.5M2 13v2M22 13v2"/></svg><span>AI agent?</span>';
+    document.body.appendChild(a);
+  }
+}
+
 /* ---------- plain words ---------- */
 const words = (sel, text) => { const e = $q(sel); if (e) e.textContent = text; };
 const label = (sel, text) => {   // a button with an icon: change its words, keep the icon

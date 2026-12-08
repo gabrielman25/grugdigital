@@ -53,7 +53,7 @@ def build_pages(G):
     P = []
     # the storefront (December 2026): /, /packs/, /gold/ and /toolbox/ in the brand kit's catalog look
     HOME_T = 'Grug Digital · Blocky characters, pets and hats for your game'
-    HOME_D = 'Blocky characters, pets and hats for Roblox, Godot and Unity. One rig, every piece fits. Asset packs, free games and free tools from Grug Digital.'
+    HOME_D = 'Blocky characters, pets and hats for Roblox, Godot and Unity. One rig, every piece fits. Asset packs and free tools from Grug Digital.'
     P.append(dict(file='index.html', url=SITE + '/', title=HOME_T, desc=HOME_D, lastmod='2026-12-07',
                   og=OG['home'], og_alt='Grug Digital characters Ranger, Skater and Grug over Grug City',
                   graph=[{'@type': 'WebSite', '@id': SITE + '/#site', 'url': SITE + '/', 'name': 'Grug Digital', 'alternateName': 'Grug', 'publisher': {'@id': SITE + '/#org'}, 'inLanguage': 'en'},
@@ -121,10 +121,10 @@ def build_pages(G):
                           'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'}, 'publisher': {'@id': SITE + '/#org'}, 'keywords': KEYWORDS}],
                   images=[]))
     P.append(dict(file='minecraft/index.html', url=SITE + '/minecraft/', title=None, desc=None, og=OG['studio'],
-                  og_alt='Custom avatars made in Grug Digital', og_title='Make your own Minecraft skin · Grug',
-                  og_desc='Pick a shirt, pick pants and a skin colour, and download your own Minecraft skin, free: super sharp HD for Bedrock or classic for every Minecraft.',
+                  og_alt='Custom avatars made in Grug Digital', og_title='Minecraft Skin Studio · Make a skin or convert Roblox clothes · Grug',
+                  og_desc='Make a Minecraft skin for free: pick a shirt and pants, or turn a Roblox shirt or pants into a skin. HD for Bedrock or classic for every Minecraft.',
                   graph=[{'@type': 'WebApplication', 'name': 'Grug Minecraft Skin Maker', 'url': SITE + '/minecraft/', 'applicationCategory': 'DesignApplication', 'operatingSystem': 'Any (web browser)',
-                          'description': 'A free Minecraft skin maker for kids: pick a shirt, pants and a skin colour on a blocky character and download the skin, HD 128x128 for Bedrock or classic 64x64.',
+                          'description': 'A free Minecraft skin maker: pick a shirt, pants and a skin colour on a blocky character, or convert a Roblox shirt or pants, and download the skin, HD 128x128 for Bedrock or classic 64x64.',
                           'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'}, 'publisher': {'@id': SITE + '/#org'}, 'keywords': KEYWORDS}],
                   images=[]))
     P.append(dict(file='packs/index.html', url=SITE + '/packs/', title=None, desc=None, og=OG['home'], og_alt='Grug Digital characters Ranger, Skater and Grug over Grug City',
@@ -144,7 +144,8 @@ def build_pages(G):
                         ('terms.html', '/terms.html', 'Terms of service · Grug Digital', OG['home'])]:
         P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=og, og_alt='Grug Digital', og_title=t, graph=[{'@type': 'WebPage', 'url': SITE + u, 'name': t, 'publisher': {'@id': SITE + '/#org'}}], images=[]))
     for f, u, t in [('gold/index.html', '/gold/', 'Grug Gold · More Pearls every day · Grug Digital'), ('toolbox/index.html', '/toolbox/', 'Free tools for making games · Grug Digital'),
-                    ('wallet/index.html', '/wallet/', 'Wallet · Grug Digital')]:
+                    ('wallet/index.html', '/wallet/', 'Wallet · Grug Digital'),
+                    ('studio/index.html', '/studio/', 'Character Studio · Blocky avatars and Minecraft skins · Grug')]:
         P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=OG['home'], og_alt='Grug Digital', og_title=t, lastmod='2026-12-07',
                       graph=[{'@type': 'WebPage', 'url': SITE + u, 'name': t, 'isPartOf': {'@id': SITE + '/#site'}, 'publisher': {'@id': SITE + '/#org'}}], images=[]))
     for f, u in [('tizzy/index.html', '/tizzy/'), ('itch/index.html', '/itch/')]:   # promo landing pages (noindex): just the share card

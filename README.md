@@ -4,7 +4,7 @@ The Grug site: https://grugdigital.com/ (Cloudflare Pages, deploys on every push
 
 The site is being rebuilt from scratch on `main`. The old site is kept, unchanged, on the **`legacy`** branch.
 
-**December 8, 2026:** the home page is the new storefront (brand kit v3: `/`, `/packs/`, `/gold/`, `/wallet/`, `/toolbox/`; see CLAUDE.md). No accounts, and money only through itch.io and Gumroad. Before that, from December 4, the home page (`index.html`) is a blank page while the new storefront is built. Its **Site history**
+**December 8, 2026:** the home page is the new storefront (brand kit v3: `/`, `/packs/`, `/gold/`, `/wallet/`, `/toolbox/`; see CLAUDE.md). The storefront has no Games section for now, and the Avatar Studio and the Minecraft Skin Studio are one **Character Studio** (`/studio/`) in the same look. No accounts, and money only through itch.io and Gumroad. Before that, from December 4, the home page (`index.html`) is a blank page while the new storefront is built. Its **Site history**
 button opens `/history/`, which lists every earlier home page with its dates and opens each as a full working copy of
 the site, served by Cloudflare Pages from a frozen `history-*` branch (see CLAUDE.md, "Site history").
 

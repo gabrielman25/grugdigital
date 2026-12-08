@@ -12,6 +12,7 @@ const STUB = new Proxy(function(){}, { get: (t, k) => k === 'classList' ? { add(
   k === Symbol.toPrimitive ? () => '' : ['value', 'textContent', 'innerHTML', 'className'].includes(k) ? '' : STUB, set: () => true, apply: () => STUB });
 const $ = s => document.querySelector(s) || STUB, $$ = s => [...document.querySelectorAll(s)];
 const KIDS = document.documentElement.hasAttribute('data-kids');   // the players' page: plain words, wardrobe only
+const PLAIN = KIDS || document.documentElement.hasAttribute('data-plain');   // /minecraft/ (the Character Studio): plain words, with the Wardrobe and From Roblox
 const cnv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const ctx2 = c => c.getContext('2d', { willReadFrequently: true });
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
@@ -235,13 +236,13 @@ const view = (() => {
    ================================================================ */
 function drawPanel(){
   $$('.res .seg button').forEach(b => b.classList.toggle('on', +b.dataset.res === state.res));
-  $('#resBig').innerHTML = KIDS ? (state.res === 128 ? 'Super sharp (HD)<span>For Minecraft on phones, tablets and Windows (Bedrock)</span>' : 'Classic<span>Works in every Minecraft, Java too</span>')
+  $('#resBig').innerHTML = PLAIN ? (state.res === 128 ? 'Super sharp (HD)<span>For Minecraft on phones, tablets and Windows (Bedrock)</span>' : 'Classic<span>Works in every Minecraft, Java too</span>')
     : state.res === 128 ? 'HD skin · 128 × 128<span>16 × 16 head · Minecraft Bedrock</span>' : 'Standard skin · 64 × 64<span>8 × 8 head · Minecraft Java and Bedrock</span>';
   $('#tagRes').innerHTML = state.res === 128 ? '<b>HD 128 × 128</b> · 16 × 16 head' : '<b>Standard 64 × 64</b> · 8 × 8 head';
   $$('#tones .tone').forEach(b => b.classList.toggle('on', b.dataset.hex === hex(state.tone)));
   if (document.activeElement !== $('#name')) $('#name').value = state.name;
   ADJ.forEach(([k]) => { const r = $('#adj_' + k); if (r && document.activeElement !== r) r.value = state.adj[k]; const o = $('#adjv_' + k); if (o) o.textContent = (state.adj[k] > 0 ? '+' : '') + state.adj[k]; });
-  $('#download').textContent = KIDS ? 'Download my skin' : 'Download ' + fileName();
+  $('#download').textContent = PLAIN ? 'Download my skin' : 'Download ' + fileName();
   if (document.activeElement !== $('#desc') && state.outfit && !$('#desc').value) $('#desc').value = state.outfit;
   $('#next span').textContent = status().next;
 }
@@ -284,7 +285,7 @@ function renderGrid(){
   if (state.painted && !KIDS) mine.push({ id: 'painted', name: 'Your painted outfit', theme: 'Gemini' });
   if (tab === 'top' && state.rbx.shirt && !KIDS) mine.push({ id: 'rbx-shirt', name: state.rbx.shirt.name || 'Roblox shirt', theme: 'From Roblox' });
   if (tab === 'bottom' && state.rbx.pants && !KIDS) mine.push({ id: 'rbx-pants', name: state.rbx.pants.name || 'Roblox pants', theme: 'From Roblox' });
-  mine.push({ id: 'none', name: tab === 'top' ? (KIDS ? 'No shirt' : 'No top') : (KIDS ? 'No pants' : 'No bottoms'), theme: KIDS ? 'Nothing' : 'Bare' });
+  mine.push({ id: 'none', name: tab === 'top' ? (PLAIN ? 'No shirt' : 'No top') : (PLAIN ? 'No pants' : 'No bottoms'), theme: PLAIN ? 'Nothing' : 'Bare' });
   const list = mine.concat(items.filter(i => theme === 'All' || i.theme === theme));
   const cur = tab === 'top' ? state.top : state.bottom;
   $('#grid').innerHTML = list.map(i => `<button class="it${i.id === cur ? ' on' : ''}" data-id="${esc(i.id)}" title="${esc(i.desc || i.name)}"><canvas width="64" height="64" data-thumb="${esc(i.id)}"></canvas>${esc(i.name)}<small>${esc(i.theme)}</small></button>`).join('');
@@ -293,7 +294,7 @@ function renderGrid(){
 $('#themes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { theme = b.dataset.theme; renderGrid(); } });
 $('#grid').addEventListener('click', e => { const b = e.target.closest('.it'); if (!b) return;
   const it = items.find(i => i.id === b.dataset.id) || { name: b.textContent.trim() };
-  set(tab === 'top' ? { top: b.dataset.id } : { bottom: b.dataset.id }).then(() => toast(tab === 'top' ? `${KIDS ? 'Shirt' : 'Top'}: ${it.name}` : `${KIDS ? 'Pants' : 'Bottoms'}: ${it.name}`)); });
+  set(tab === 'top' ? { top: b.dataset.id } : { bottom: b.dataset.id }).then(() => toast(tab === 'top' ? `${PLAIN ? 'Shirt' : 'Top'}: ${it.name}` : `${PLAIN ? 'Pants' : 'Bottoms'}: ${it.name}`)); });
 let thumbN = 0;
 async function drawThumbs(){
   const n = ++thumbN, cs = $$('#grid canvas[data-thumb]'), res = state.res, s = res / 64;

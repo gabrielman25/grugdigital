@@ -140,7 +140,7 @@ def apply(s, agent_js=None, labels=None):
         s = s.replace(old, new)
     sub('<link rel="help" href="/character/claude.md">',
         '<link rel="help" href="/character/claude.md"><!--go:head-->\n<script src="/static/outfits.js"></script><!--/go:head-->')
-    sub('</head>', CSS + '<!--go:classic--><style id="grug-classic">\n' + (HERE / 'classic.css').read_text(encoding='utf-8') + '</style><!--/go:classic-->'
+    sub('</head>', CSS + '<!--go:classic--><style id="grug-classic">\n' + (HERE / 'skin.css').read_text(encoding='utf-8') + '</style><!--/go:classic-->'
         + '<!--go:players--><style id="grug-players">\n' + (HERE / 'players.css').read_text(encoding='utf-8') + '</style><!--/go:players--></head>')
     sub('<body class="g-root flat" data-cat="head">', '<body class="g-root flat" data-cat="head">' + AGENT_NOTE)
     # a Back button at the start of the top bar: to the page they came from on this site, or the home page
