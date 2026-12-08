@@ -84,124 +84,136 @@ function skinTexture(M) {   // the engine's finished skin → a texture with har
   }; }
 
 /* ---------- the Kenney maker: Kenney's characters (CC0, www.kenney.nl) in the same scene, in the same clothes ----------
-   src/character/kenney/bake.py cuts each of the pack's four bodies into four meshes (character/kenney/<body>.json):
-   `upper` and `legs` are mapped onto the shirt and pants templates, so they are drawn with the very textures the blocky
-   avatar is wearing (nothing to convert, and whatever the studio does to the clothes shows here too); `skin` (hands,
-   neck) is drawn in the skin colour; `head` is Kenney's own head, drawn with one of the pack's five skins. The head is
-   never given clothes, so nothing can cover the face, and the feet are part of the pants (the shoe rows at the bottom of
-   the legs), so the pants cover them. With the blocky head chosen, Kenney's head is left out and the studio draws its own
-   head and face on the neck, sized to the head it replaces: everything but the head is filtered out of the studio's
-   own drawChar for that pass. The hair is drawn here instead, from the studio's own hair (window.hairExport), with
-   whatever hangs below the head laid over this body's back and chest in place of the blocky torso it was shaped for
-   (knHair). Five sliders change the body's proportions (knPoint moves each corner by how much of it is arm, leg or
-   head, which the bake records); the meshes and the hair are rebuilt when one moves. */
+   src/character/kenney/bake.py writes each of the pack's four bodies as a rigged model in its bind pose
+   (character/kenney/<body>.json) and the pack's ten clips (anims.json). Torso and arms are mapped onto the shirt template
+   and legs and feet onto the pants template, so they are drawn with the very textures the blocky avatar is wearing;
+   hands and neck are drawn in the skin colour; the head is Kenney's own, with one of the pack's five skins. The head is
+   never given clothes, so nothing can cover the face, and the feet are part of the pants, so the pants cover them.
+   With the blocky head chosen, Kenney's head is left out and the studio draws its own head, face and hair on the head
+   joint (everything but the head is filtered out of the studio's own drawChar for that pass). The hair hangs straight
+   down from the head, and the head is stiff on the chest in every clip (the bake leaves the neck and head out), so the
+   two never fight.
+   Five sliders change the proportions: knPoint moves each vertex and each joint of the bind pose by how much of it is
+   arm, leg or head, and the rig is rebuilt around the moved joints (knBuild). The model is skinned here, on the
+   processor, every frame (knPose): the studio's renderer has no skinning of its own.
+   The download (knGLB) is a .glb with the same rig, the clothes as textures and all ten clips. */
 const KBODY = [['feminine', 'Feminine'], ['large', 'Masculine'], ['medium', 'Medium'], ['small', 'Small']];
 const KHEAD = [['skater-masculine', 'Skater'], ['skater-feminine', 'Skater girl'], ['adventurer', 'Adventurer'], ['criminal-masculine', 'Moustache'], ['cyborg-feminine', 'Cyborg']];
 let knOn = false;
 const SHAPE = [['sw', 'Shoulders', .8, 1.35, 1], ['sh', 'Shoulder height', -.25, .3, 0], ['arm', 'Arms', .8, 1.3, 1], ['leg', 'Legs', .75, 1.35, 1], ['head', 'Head', .8, 1.3, 1]];
 const shape0 = () => Object.fromEntries(SHAPE.map(x => [x[0], x[4]]));
-const kn = { body: 'medium', head: 'skater-masculine', shape: shape0(), raw: null, mesh: null, tex: null, raws: {}, texes: {}, shot: null, hairM: null, hairK: '' };
+const kn = { body: 'medium', head: 'skater-masculine', shape: shape0(), clip: 'idle', t0: 0, raw: null, rig: null, mesh: null, tex: null, raws: {}, texes: {}, anims: null, shot: null };
 try { const o = JSON.parse(localStorage.getItem('grug.studio.kenney') || '{}'); if (KBODY.some(b => b[0] === o.body)) kn.body = o.body; if (o.head === 'blocky' || KHEAD.some(h => h[0] === o.head)) kn.head = o.head;
   SHAPE.forEach(([k, , lo, hi]) => { const v = o.shape && +o.shape[k]; if (v === v && v >= lo && v <= hi) kn.shape[k] = v; }); } catch (e) {}
 const knBlocky = () => kn.head === 'blocky';
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
-// one corner of the body, moved by the sliders. a: how much of it is arm (negative on the character's right), l: leg, h: head
+/* 4 x 4 matrices, column by column, as the studio's own */
+const mMul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c*4 + r] = a[r]*b[c*4] + a[4 + r]*b[c*4 + 1] + a[8 + r]*b[c*4 + 2] + a[12 + r]*b[c*4 + 3]; return o; };
+const mTRS = (t, q, sc) => { const [x, y, z, w] = q, o = new Float32Array(16);
+  o[0] = (1 - 2*(y*y + z*z))*sc[0]; o[1] = 2*(x*y + z*w)*sc[0]; o[2] = 2*(x*z - y*w)*sc[0];
+  o[4] = 2*(x*y - z*w)*sc[1]; o[5] = (1 - 2*(x*x + z*z))*sc[1]; o[6] = 2*(y*z + x*w)*sc[1];
+  o[8] = 2*(x*z + y*w)*sc[2]; o[9] = 2*(y*z - x*w)*sc[2]; o[10] = (1 - 2*(x*x + y*y))*sc[2];
+  o[12] = t[0]; o[13] = t[1]; o[14] = t[2]; o[15] = 1; return o; };
+const mInv = m => { const a = m[0], b = m[1], c = m[2], d = m[4], e = m[5], f = m[6], g = m[8], h = m[9], i = m[10], A = e*i - f*h, B = -(b*i - c*h), Cc = b*f - c*e, det = a*A + d*B + g*Cc || 1e-12, o = new Float32Array(16);
+  o[0] = A/det; o[1] = B/det; o[2] = Cc/det; o[4] = -(d*i - f*g)/det; o[5] = (a*i - c*g)/det; o[6] = -(a*f - c*d)/det; o[8] = (d*h - e*g)/det; o[9] = -(a*h - b*g)/det; o[10] = (a*e - b*d)/det;
+  o[12] = -(o[0]*m[12] + o[4]*m[13] + o[8]*m[14]); o[13] = -(o[1]*m[12] + o[5]*m[13] + o[9]*m[14]); o[14] = -(o[2]*m[12] + o[6]*m[13] + o[10]*m[14]); o[15] = 1; return o; };
+const mPt = (m, x, y, z) => [m[0]*x + m[4]*y + m[8]*z + m[12], m[1]*x + m[5]*y + m[9]*z + m[13], m[2]*x + m[6]*y + m[10]*z + m[14]];
+// what a joint is, for the sliders: [arm (negative on the character's right), leg, head]
+const knClass = n => { const side = /^Right/.test(n) ? -1 : /^Left/.test(n) ? 1 : 0, r = n.replace(/^(Right|Left)/, '');
+  return n === 'Head' ? [0, 0, 1] : side && /^(Arm|ForeArm|Hand)/.test(r) ? [side, 0, 0] : side && /^(UpLeg|Leg|Foot|Toe|Heel|Knee)/.test(r) ? [0, 1, 0] : [0, 0, 0]; };
+// one point of the bind pose (the T-pose), moved by the sliders
 function knPoint(J, x, y, z, a, l, h) {
   const s = kn.shape, aw = Math.abs(a), side = a < 0 ? -1 : 1, body = Math.max(0, 1 - aw - h), S = side < 0 ? J.shR : J.shL, sy = J.shL[1], x0 = x, y0 = y;
   if (h > 0) { const q = 1 + h*(s.head - 1); x *= q; y = J.neck + (y - J.neck)*q; z = J.headZ + (z - J.headZ)*q; }
-  if (aw > 0) { const ax = -side*J.armDir[0], ay = J.armDir[1], t = (x - S[0])*ax + (y - S[1])*ay, g = aw*(s.arm - 1)*t; x += g*ax; y += g*ay; }   // longer along the arm, no thicker
+  if (aw > 0) x += aw*(s.arm - 1)*(x - S[0]);                                                      // longer along the arm, no thicker
   x += body*x0*(s.sw - 1)*sm(J.hip + .35*(sy - J.hip), sy, y0) + aw*side*(s.sw - 1)*Math.abs(S[0]);
   y += s.sh*(aw + body*sm(J.hip + .5*(sy - J.hip), sy, y0)*clamp01(Math.abs(x0)/Math.abs(S[0])));
   y = l*y*s.leg + (1 - l)*(y + J.hip*(s.leg - 1));
   return [x, y, z];
 }
-function knBuild() {   // the four meshes, with the sliders applied
+function knBuild() {   // the rig and the bind pose with the sliders applied, and the four meshes
   const R = V3.r, j = kn.raw; if (!j) return;
-  const J = Object.assign({ neck: j.neck, headZ: j.headZ }, j.joints), old = kn.mesh, geo = {};
-  const mk = (name, g) => { const n = g.p.length/3, p = new Float32Array(n*3);
-    for (let i = 0; i < n; i++) { const q = knPoint(J, g.p[i*3], g.p[i*3 + 1], g.p[i*3 + 2], g.a[i], g.l[i], g.h[i]); p[i*3] = q[0]; p[i*3 + 1] = q[1]; p[i*3 + 2] = q[2]; }
-    geo[name] = p; return R.mesh({ p, n: g.n, t: g.t, i: Array.from({ length: n }, (_, i) => i) }); };
-  kn.mesh = { upper: mk('upper', j.upper), legs: mk('legs', j.legs), skin: mk('skin', j.skin), head: mk('head', j.head), geo,
-    neck: j.neck + J.hip*(kn.shape.leg - 1), headZ: j.headZ, k: (5.25 - j.neck)/1.25*kn.shape.head };
+  const G = j.joints, nj = G.names.length, nv = j.v.p.length/3, cls = G.names.map(knClass);
+  const W0 = []; for (let i = 0; i < nj; i++) { const m = mTRS(G.t[i], G.r[i], G.s[i]); W0[i] = G.parent[i] >= 0 ? mMul(W0[G.parent[i]], m) : m; }
+  const at = n => { const m = W0[G.names.indexOf(n)]; return [m[12], m[13], m[14]]; };
+  const J = { shR: at('RightArm'), shL: at('LeftArm'), hip: j.hip, neck: j.neck, headZ: j.headZ };
+  // the joints, moved: same turn, new place; and each joint's place relative to its parent
+  const W1 = W0.map((m, i) => { const o = new Float32Array(m), q = knPoint(J, m[12], m[13], m[14], cls[i][0], cls[i][1], cls[i][2]); o[12] = q[0]; o[13] = q[1]; o[14] = q[2]; return o; });
+  const IB = W1.map(mInv), t1 = W1.map((m, i) => G.parent[i] >= 0 ? mPt(IB[G.parent[i]], m[12], m[13], m[14]) : [m[12], m[13], m[14]]);
+  const bp = new Float32Array(nv*3);
+  for (let v = 0; v < nv; v++) { let a = 0, l = 0, h = 0; for (let c = 0; c < 4; c++) { const w = j.v.w[v*4 + c]; if (w > 0) { const k = cls[j.v.j[v*4 + c]]; a += w*k[0]; l += w*k[1]; h += w*k[2]; } }
+    const q = knPoint(J, j.v.p[v*3], j.v.p[v*3 + 1], j.v.p[v*3 + 2], a, l, h); bp[v*3] = q[0]; bp[v*3 + 1] = q[1]; bp[v*3 + 2] = q[2]; }
+  const old = kn.mesh, mk = g => { const n = g.i.length, t = new Float32Array(n*2); if (g.t) t.set(g.t); else for (let c = 0; c < n; c++) { t[c*2] = j.v.t[g.i[c]*2]; t[c*2 + 1] = j.v.t[g.i[c]*2 + 1]; }
+    const m = R.mesh({ p: new Float32Array(n*3), n: new Float32Array(n*3), t, i: Array.from({ length: n }, (_, c) => c) }); m.idx = g.i; m.P = new Float32Array(n*3); m.N = new Float32Array(n*3); return m; };
+  kn.mesh = { upper: mk(j.upper), legs: mk(j.legs), skin: mk(j.skin), head: mk(j.head) };
   if (old) ['upper', 'legs', 'skin', 'head'].forEach(k => R.free(old[k]));
-  kn.hairK = '';
+  kn.rig = { G, nj, nv, W1, IB, t1, bp, head: G.names.indexOf('Head'), hipH: j.hip*kn.shape.leg, neck: j.neck + j.hip*(kn.shape.leg - 1), headZ: j.headZ, k: (5.25 - j.neck)/1.25*kn.shape.head,
+    sp: new Float32Array(nv*3), sn: new Float32Array(nv*3), headM: null };
 }
 async function knLoad() {
   const R = V3.r, b = kn.body, h = kn.head;
   if (!kn.raws[b]) kn.raws[b] = fetch(`/character/kenney/${b}.json`).then(r => r.json());
+  if (!kn.animsP) kn.animsP = fetch('/character/kenney/anims.json').then(r => r.json()).then(a => { kn.anims = a; knMoves(); return a; });
   if (h !== 'blocky' && !kn.texes[h]) kn.texes[h] = new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(R.tex(im)); im.onerror = no; im.src = `/character/kenney/skin-${h}.png`; });
-  try { const [j, t] = await Promise.all([kn.raws[b], h === 'blocky' ? null : kn.texes[h]]); if (b === kn.body && h === kn.head) { if (kn.raw !== j) { kn.raw = j; knBuild(); } kn.tex = t; } }
+  try { const [j, t] = await Promise.all([kn.raws[b], h === 'blocky' ? null : kn.texes[h], kn.animsP]); if (b === kn.body && h === kn.head) { if (kn.raw !== j) { kn.raw = j; knBuild(); } kn.tex = t; } }
   catch (e) { console.error(e); say("Couldn't load that character"); }
 }
-/* the hair for the blocky head on this body. The studio shapes hair for a head on a slab of a torso (front and back at
-   z = +-0.5): here every point below the head keeps its distance from that slab, but measured from this body's own back
-   or chest at that spot (a depth picture of the body, front and back, filled out sideways past its edges). */
-function knHair(R) {
-  const M = kn.mesh, hs = (window.CH && CH.headSize) || 1, key = [window.CH && CH.hairV, window.CH && CH.head, kn.body, hs, JSON.stringify(kn.shape)].join('|');
-  if (kn.hairK === key) return kn.hairM;
-  if (kn.hairM) R.free(kn.hairM); kn.hairM = null; kn.hairK = key;
-  const h = window.hairExport && window.hairExport(); if (!h) return null;
-  const NX = 96, NY = 120, X0 = -2.4, XW = 4.8, YH = 6, F = new Float32Array(NX*NY).fill(-9), B = new Float32Array(NX*NY).fill(9);
-  for (const name of ['upper', 'legs', 'skin']) { const p = M.geo[name];
-    for (let t = 0; t < p.length; t += 9) {
-      const ax = p[t], ay = p[t + 1], az = p[t + 2], bx = p[t + 3], by = p[t + 4], bz = p[t + 5], cx = p[t + 6], cy = p[t + 7], cz = p[t + 8], d = (by - cy)*(ax - cx) + (cx - bx)*(ay - cy);
-      const i0 = Math.max(0, Math.floor((Math.min(ax, bx, cx) - X0)/XW*NX)), i1 = Math.min(NX - 1, Math.floor((Math.max(ax, bx, cx) - X0)/XW*NX)), j0 = Math.max(0, Math.floor(Math.min(ay, by, cy)/YH*NY)), j1 = Math.min(NY - 1, Math.floor(Math.max(ay, by, cy)/YH*NY));
-      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-        let z; const x = X0 + (i + .5)/NX*XW, y = (j + .5)/NY*YH;
-        if (Math.abs(d) < 1e-9) z = (az + bz + cz)/3;
-        else { const u = ((by - cy)*(x - cx) + (cx - bx)*(y - cy))/d, v = ((cy - ay)*(x - cx) + (ax - cx)*(y - cy))/d, w = 1 - u - v; if (u < -.25 || v < -.25 || w < -.25) continue; z = clamp01(u)*az + clamp01(v)*bz + clamp01(w)*cz; }
-        const k = j*NX + i; if (z > F[k]) F[k] = z; if (z < B[k]) B[k] = z;
-      } } }
-  for (let j = 0; j < NY; j++) {   // past the body's edge, carry the edge's depth outwards
-    let a = -1, b = -1; for (let i = 0; i < NX; i++) if (F[j*NX + i] > -8) { if (a < 0) a = i; b = i; }
-    if (a < 0) continue;
-    for (let i = 0; i < a; i++) { F[j*NX + i] = F[j*NX + a]; B[j*NX + i] = B[j*NX + a]; }
-    for (let i = b + 1; i < NX; i++) { F[j*NX + i] = F[j*NX + b]; B[j*NX + i] = B[j*NX + b]; }
-    for (let i = a; i <= b; i++) if (F[j*NX + i] < -8) { F[j*NX + i] = F[j*NX + i - 1]; B[j*NX + i] = B[j*NX + i - 1]; }
-  }
-  for (let j = 1; j < NY; j++) if (F[j*NX] < -8) for (let i = 0; i < NX; i++) { F[j*NX + i] = F[(j - 1)*NX + i]; B[j*NX + i] = B[(j - 1)*NX + i]; }   // above the shoulders: as the row below
-  for (const G of [F, B]) for (let n = 0; n < 3; n++) {   // soften it, so the hair does not crease at every edge of the body
-    const T = G.slice(); for (let j = 1; j < NY - 1; j++) for (let i = 1; i < NX - 1; i++) { const k = j*NX + i; if (Math.abs(T[k]) > 8) continue; let q = 0, c = 0;
-      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const v = T[k + dj*NX + di]; if (Math.abs(v) < 8) { q += v; c++; } } G[k] = q/c; } }
-  const at = (G, x, y, none) => { const fx = clamp01((x - X0)/XW)*NX - .5, fy = clamp01(y/YH)*NY - .5, i = Math.max(0, Math.min(NX - 2, Math.floor(fx))), j = Math.max(0, Math.min(NY - 2, Math.floor(fy))), u = clamp01(fx - i), v = clamp01(fy - j);
-    const g = (ii, jj) => { const q = G[jj*NX + ii]; return Math.abs(q) > 8 ? none : q; };
-    return (g(i, j)*(1 - u) + g(i + 1, j)*u)*(1 - v) + (g(i, j + 1)*(1 - u) + g(i + 1, j + 1)*u)*v; };
-  const K = M.k*hs, n = h.pos.length/3, p = new Float32Array(n*3), nr = new Float32Array(n*3);
-  for (let i = 0; i < n; i++) {
-    const x = h.pos[i*3], y = h.pos[i*3 + 1], z = h.pos[i*3 + 2], X = K*x, Y = M.neck + K*y; let Z = M.headZ + K*z;
-    const t = sm(.1, -.7, y);   // eased in over the length of the hang: no shelf under the head
-    if (t > 0) { const d = Math.max(.05*K, (Math.abs(z) - .5)*K), Zn = z > .15 ? at(F, X, Y, Z - d) + d : at(B, X, Y, Z + d) - d; Z += (Zn - Z)*t; }
-    p[i*3] = X; p[i*3 + 1] = Y; p[i*3 + 2] = Z;
-  }
-  for (let t = 0; t < h.idx.length; t += 3) {   // the hang has moved: fresh normals
-    const a = h.idx[t]*3, b = h.idx[t + 1]*3, c = h.idx[t + 2]*3, ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
-    const nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx; for (const q of [a, b, c]) { nr[q] += nx; nr[q + 1] += ny; nr[q + 2] += nz; }
-  }
-  for (let i = 0; i < n; i++) { const l = Math.hypot(nr[i*3], nr[i*3 + 1], nr[i*3 + 2]); if (l > 1e-9) { nr[i*3] /= l; nr[i*3 + 1] /= l; nr[i*3 + 2] /= l; } else { nr[i*3] = h.nor[i*3]; nr[i*3 + 1] = h.nor[i*3 + 1]; nr[i*3 + 2] = h.nor[i*3 + 2]; } }
-  return kn.hairM = R.mesh({ p, n: nr, t: new Float32Array(n*2), i: h.idx });
+// every joint's rotation (and the hips' place) at a moment of a clip; 'still' is the first frame of Idle
+function knLocal(clip, sec) {
+  const g = kn.rig, G = g.G, A = kn.anims, c = A && A.clips[clip === 'still' ? 'idle' : clip], out = { r: G.r, hips: null, hj: -1 };
+  if (!c) return out;
+  const n = c.frames, dur = (n - 1)/c.fps; let u = clip === 'still' ? 0 : c.loop ? (sec % dur)/dur*(n - 1) : Math.min(n - 1, (sec % (dur + .7))*c.fps);   // a one-shot holds its last frame a moment, then plays again
+  const f0 = Math.floor(u), f1 = c.loop ? (f0 + 1) % (n - 1 || 1) : Math.min(n - 1, f0 + 1), k = u - f0;
+  out.r = G.names.map((nm, i) => { const q = c.rot[nm]; if (!q) return G.r[i]; const a = f0*4, b = f1*4, d = q[a]*q[b] + q[a + 1]*q[b + 1] + q[a + 2]*q[b + 2] + q[a + 3]*q[b + 3] < 0 ? -1 : 1;
+    const o = [0, 1, 2, 3].map(e => q[a + e] + (d*q[b + e] - q[a + e])*k), l = Math.hypot(o[0], o[1], o[2], o[3]) || 1; return o.map(v => v/l); });
+  if (c.hips) { out.hj = G.names.indexOf(c.hipsJoint); out.hips = [0, 1, 2].map(e => (c.hips[f0*3 + e] + (c.hips[f1*3 + e] - c.hips[f0*3 + e])*k)*g.hipH); }
+  return out;
 }
+function knPose(R, sec) {   // skin the model for this moment and hand the new places to the renderer
+  const g = kn.rig, G = g.G, L = knLocal(kn.clip, sec), Wm = [], Sk = [];
+  for (let i = 0; i < g.nj; i++) { const t = i === L.hj ? [g.t1[i][0] + L.hips[0], g.t1[i][1] + L.hips[1], g.t1[i][2] + L.hips[2]] : g.t1[i], m = mTRS(t, L.r[i], G.s[i]); Wm[i] = G.parent[i] >= 0 ? mMul(Wm[G.parent[i]], m) : m; Sk[i] = mMul(Wm[i], g.IB[i]); }
+  const j = kn.raw.v, sp = g.sp, sn = g.sn;
+  for (let v = 0; v < g.nv; v++) { const x = g.bp[v*3], y = g.bp[v*3 + 1], z = g.bp[v*3 + 2], nx = j.n[v*3], ny = j.n[v*3 + 1], nz = j.n[v*3 + 2]; let px = 0, py = 0, pz = 0, qx = 0, qy = 0, qz = 0;
+    for (let c = 0; c < 4; c++) { const w = j.w[v*4 + c]; if (!(w > 0)) continue; const m = Sk[j.j[v*4 + c]];
+      px += w*(m[0]*x + m[4]*y + m[8]*z + m[12]); py += w*(m[1]*x + m[5]*y + m[9]*z + m[13]); pz += w*(m[2]*x + m[6]*y + m[10]*z + m[14]);
+      qx += w*(m[0]*nx + m[4]*ny + m[8]*nz); qy += w*(m[1]*nx + m[5]*ny + m[9]*nz); qz += w*(m[2]*nx + m[6]*ny + m[10]*nz); }
+    sp[v*3] = px; sp[v*3 + 1] = py; sp[v*3 + 2] = pz; sn[v*3] = qx; sn[v*3 + 1] = qy; sn[v*3 + 2] = qz; }
+  const gl = R.gl;
+  for (const k of ['upper', 'legs', 'skin', 'head']) { const m = kn.mesh[k], ix = m.idx; if (k === 'head' && knBlocky()) continue;
+    for (let c = 0; c < ix.length; c++) { const v = ix[c]*3; m.P[c*3] = sp[v]; m.P[c*3 + 1] = sp[v + 1]; m.P[c*3 + 2] = sp[v + 2]; m.N[c*3] = sn[v]; m.N[c*3 + 1] = sn[v + 1]; m.N[c*3 + 2] = sn[v + 2]; }
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.p); gl.bufferData(gl.ARRAY_BUFFER, m.P, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, m.n); gl.bufferData(gl.ARRAY_BUFFER, m.N, gl.DYNAMIC_DRAW); }
+  g.headM = mMul(Sk[g.head], knHeadRest());   // where the blocky head sits: carried rigidly by the head joint
+}
+// the blocky head's own place in the bind pose: its base (y = 4 in the studio) on the neck, as tall as the head it replaces
+function knHeadRest() { const g = kn.rig, m = new Float32Array(16); m[0] = m[5] = m[10] = g.k; m[15] = 1; m[12] = 0; m[13] = g.neck - 4*g.k; m[14] = g.headZ; return m; }
 function drawKenney(own, mv, P, tx) {
   const M = kn.mesh, sp = this.spec, po = this.pose, w0 = this.wrap, one = [1, 1, 1];
+  if (!kn.t0) kn.t0 = performance.now();
+  try { knPose(this, (performance.now() - kn.t0)/1000); } catch (e) { console.error(e); return own.call(this, mv, P, tx); }
   this.pose = null; this.spec = 0; this.wrap = .35;
   this.draw(M.upper, tx.upper, mv, P, one, false);
   this.draw(M.legs, tx.legs, mv, P, one, false);
   this.draw(M.skin, this.white, mv, P, tx.skin || tx.tint || one, false);
   if (!knBlocky()) { if (kn.tex) this.draw(M.head, kn.tex, mv, P, one, false); this.spec = sp; this.wrap = w0; }
-  else {   // the studio's own head (y 4 to 5.25) on Kenney's neck, as tall as the head it replaces; then the hair, fitted to this body
+  else {   // the studio's own head, face and hair, on the head joint
     this.spec = sp; this.wrap = w0;
-    const Sm = m4T(0, 0, 0); Sm[0] = Sm[5] = Sm[10] = M.k;
-    const hm = m4mul(mv, m4mul(m4T(0, M.neck, M.headZ), m4mul(Sm, m4T(0, -4, 0))));
-    const B = this.body, d = this.draw, ol = this.outline.on, studs = new Set((B.studs || []).filter(x => x.part === 'head').map(x => x.mesh));
+    const hm = m4mul(mv, kn.rig.headM), B = this.body, d = this.draw, ol = this.outline.on, studs = new Set((B.studs || []).filter(x => x.part === 'head').map(x => x.mesh));
     this.outline.on = false;
-    this.draw = function (m) { if (m === B.head || m === B.cube || m === B.inlet || studs.has(m)) return d.apply(this, arguments); };
+    this.draw = function (m) { if (m === B.head || m === B.cube || m === B.inlet || m === this._hairM || studs.has(m)) return d.apply(this, arguments); };
     try { own.call(this, hm, P, tx); } finally { delete this.draw; this.outline.on = ol; }
-    let hair = null; try { hair = knHair(this); } catch (e) { console.error(e); }
-    if (hair) { const n0 = this.nstr, c = /^#[0-9a-f]{6}$/i.test(CH.hairColor || '') ? [1, 3, 5].map(i => parseInt(CH.hairColor.slice(i, i + 2), 16)/255) : one;
-      this.wrap = .38; this.spec = 0; this.nstr = 0; this.draw(hair, this.white, mv, P, c, false); this.wrap = w0; this.spec = sp; this.nstr = n0; }
   }
   this.pose = po;
   if (kn.shot) { const f = kn.shot; kn.shot = null; try { f(this.gl.canvas.toDataURL('image/png')); } catch (e) { f(null); } }
 }
+// the Moves page lists Kenney's clips while the Kenney maker is open
+function knMoves() {
+  const pg = $q('#pgAnim'); if (!pg || !kn.anims || $q('#knMoves')) return;
+  const d = document.createElement('div'); d.className = 'ansec'; d.id = 'knMoves';
+  d.innerHTML = '<div class="anims">' + [['still', 'Still']].concat(kn.anims.order.map(id => [id, kn.anims.clips[id].label])).map(([id, n]) => `<button type="button" class="anim${id === kn.clip ? ' on' : ''}" data-kclip="${id}">${n}</button>`).join('') + '</div>';
+  pg.appendChild(d);
+  d.addEventListener('click', e => { const b = e.target.closest('[data-kclip]'); if (b) setClip(b.dataset.kclip); });
+}
+function setClip(id) { if (id !== 'still' && !(kn.anims && kn.anims.clips[id])) return; kn.clip = id; kn.t0 = performance.now(); document.querySelectorAll('#knMoves [data-kclip]').forEach(b => b.classList.toggle('on', b.dataset.kclip === id)); }
 
 /* ---------- the Minecraft engine (made the first time it is needed, never shown) ---------- */
 let frame = null, mcReady = null, mcOn = false;
@@ -290,7 +302,7 @@ let isLite = false;
 function lite(on) {
   isLite = on; document.body.classList.toggle('lite', on);
   if (headWord) headWord.textContent = on ? 'Skin' : 'Head';
-  if (on) { const v = S.status().view; if (v !== 'head' && v !== 'shirt' && v !== 'finish') C.setCat('shirt'); skinTab(); }
+  if (on) { const v = S.status().view; if (v !== 'head' && v !== 'shirt' && v !== 'finish' && !(knOn && v === 'anim')) C.setCat('shirt'); skinTab(); }
   else { const t = document.querySelectorAll('#subtabs .subtab').item(0); if (t && document.body.dataset.cat === 'head' && !t.classList.contains('on')) t.click(); }
 }
 function skinTab() {
@@ -306,7 +318,6 @@ function setMake(m) {
   sw.querySelectorAll('button').forEach(b => { const on = b.dataset.make === m; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   if (mcOn) { mc(); push(); }
   if (knOn) knSync(); else lite(mcOn);
-  if (knOn && S.status().view === 'anim') C.setCat('shirt');
   try { history.replaceState(null, '', m === 'avatar' ? location.pathname : '?make=' + m); } catch (e) {}
 }
 sw.addEventListener('click', e => { const b = e.target.closest('[data-make]'); if (b) setMake(b.dataset.make); });
@@ -319,6 +330,7 @@ if (s3) {
   d.innerHTML = `<h2 class="ttl">Your Minecraft skin</h2>
     <div class="mc-res" role="group" aria-label="Skin size"><button data-res="128">x16<small>HD, for Bedrock</small></button><button data-res="64">x8<small>Classic, every Minecraft</small></button></div>
     <button id="mcDl" class="g-btn g-btn--primary full" type="button">Download my skin</button>
+    <button id="mcGlb" class="g-btn full" type="button" style="margin-top:.6rem">Download the model (.glb)</button>
     <details><summary>How do I put it in Minecraft?</summary>
       <h3>Phone, tablet or Windows (Bedrock)</h3><ol><li>Open Minecraft and tap <b>Dressing Room</b>.</li><li>Go to <b>Classic Skins</b>, then <b>Owned</b>, and tap <b>Import</b>.</li><li>Tap <b>Choose New Skin</b> and pick the file.</li></ol>
       <h3>Java on a computer</h3><ol><li>Download the <b>Classic</b> skin.</li><li>Open the Launcher, go to <b>Skins</b>, then <b>New skin</b>.</li><li>Pick the file and click <b>Save &amp; Use</b>.</li></ol>
@@ -327,15 +339,124 @@ if (s3) {
   d.addEventListener('click', async e => {
     const r = e.target.closest('[data-res]');
     if (r) return setRes(+r.dataset.res);
+    if (e.target.closest('#mcGlb')) { try { const M = await mc(); await push(); if (!(await paidModel())) return; saveGLB(await mcGLB(M), fileBase('minecraft-character')); } catch (x) { console.error(x); say("Couldn't save the model"); } return; }
     if (e.target.closest('#mcDl')) { try { const M = await mc(); await push(); await M.set({ name: S.get().name || '' }); const out = await M.download(); say('Saved ' + ((out && out.file) || 'your skin')); } catch (x) { console.error(x); say("Couldn't save the skin"); } }
   });
 }
 
-/* ---------- the Kenney maker's Done page: a picture ---------- */
+/* ---------- model downloads (.glb) for the Minecraft skin and the Kenney character ----------
+   The blocky avatar already has one (the studio's own R6 .glb, behind the Pearls price sheet). These two go through the
+   same sheet: paidModel() presses the studio's own button with the download caught, so the price, the "already paid for
+   this character" memory and the wording are the studio's, and what it would have saved (the avatar's .glb) comes back
+   here: the Kenney model takes its blocky head and hair from it. */
+async function paidModel() {
+  const btn = $q('#dlGLB'), keep = GRUG.download; let got = null;
+  if (!btn || !btn.onclick) return null;
+  GRUG.download = (f, b) => { got = b; };
+  try { await btn.onclick.call(btn, {}); for (let i = 0; i < 30 && !got; i++) await new Promise(r => setTimeout(r, 100)); } finally { GRUG.download = keep; }
+  return got ? new Uint8Array(await got.arrayBuffer()) : null;
+}
+/* a small .glb writer: bytes are added as buffer views, the rest is the glTF description */
+function glbWriter() {
+  const chunks = [], g = { asset: { version: '2.0', generator: 'Grug Character Studio' }, scene: 0, scenes: [{ nodes: [] }], nodes: [], meshes: [], materials: [], textures: [], images: [], samplers: [], accessors: [], bufferViews: [], buffers: [{}] };
+  let len = 0;
+  const view = (bytes, target) => { const pad = (4 - len % 4) % 4; if (pad) { chunks.push(new Uint8Array(pad)); len += pad; } const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    chunks.push(b); g.bufferViews.push(Object.assign({ buffer: 0, byteOffset: len, byteLength: b.byteLength }, target ? { target } : {})); len += b.byteLength; return g.bufferViews.length - 1; };
+  const acc = (arr, type, o) => { const n = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }[type], ct = arr instanceof Float32Array ? 5126 : arr instanceof Uint16Array ? 5123 : arr instanceof Uint8Array ? 5121 : 5125;
+    const a = Object.assign({ bufferView: view(arr, o && o.target), componentType: ct, count: arr.length/n, type }, (o && o.extra) || {});
+    if (o && o.minmax) { const lo = Array(n).fill(Infinity), hi = Array(n).fill(-Infinity); for (let i = 0; i < arr.length; i++) { const k = i % n; if (arr[i] < lo[k]) lo[k] = arr[i]; if (arr[i] > hi[k]) hi[k] = arr[i]; } a.min = lo; a.max = hi; }
+    g.accessors.push(a); return g.accessors.length - 1; };
+  const png = async (canvasOrBytes, name) => { const bytes = canvasOrBytes instanceof Uint8Array ? canvasOrBytes : new Uint8Array(await (await new Promise(r => canvasOrBytes.toBlob(r, 'image/png'))).arrayBuffer());
+    g.images.push({ bufferView: view(bytes), mimeType: 'image/png', name }); return g.images.length - 1; };
+  const finish = () => { g.buffers[0].byteLength = len; ['textures', 'images', 'samplers', 'animations', 'skins'].forEach(k => { if (g[k] && !g[k].length) delete g[k]; });
+    let js = new TextEncoder().encode(JSON.stringify(g)); const jp = (4 - js.length % 4) % 4, bp = (4 - len % 4) % 4, total = 12 + 8 + js.length + jp + 8 + len + bp, out = new Uint8Array(total), dv = new DataView(out.buffer);
+    dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, total, true); dv.setUint32(12, js.length + jp, true); dv.setUint32(16, 0x4E4F534A, true); out.set(js, 20); out.fill(32, 20 + js.length, 20 + js.length + jp);
+    let o = 20 + js.length + jp; dv.setUint32(o, len + bp, true); dv.setUint32(o + 4, 0x004E4942, true); o += 8; for (const c of chunks) { out.set(c, o); o += c.byteLength; } return out; };
+  return { g, view, acc, png, finish };
+}
+// read a .glb: its description and a way to copy an accessor out
+function glbRead(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), n = dv.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(u8.subarray(20, 20 + n))), bin = u8.subarray(20 + n + 8);
+  const acc = i => { const a = j.accessors[i], v = j.bufferViews[a.bufferView], k = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }[a.type], T = { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array, 5121: Uint8Array }[a.componentType], sz = T.BYTES_PER_ELEMENT*k, st = v.byteStride || sz, off = (v.byteOffset || 0) + (a.byteOffset || 0);
+    const out = new T(a.count*k), d = new DataView(bin.buffer, bin.byteOffset + off, st*(a.count - 1) + sz), get = { 5126: 'getFloat32', 5123: 'getUint16', 5125: 'getUint32', 5121: 'getUint8' }[a.componentType];
+    for (let e = 0; e < a.count; e++) for (let c = 0; c < k; c++) out[e*k + c] = d[get](e*st + c*T.BYTES_PER_ELEMENT, true); return out; };
+  const image = i => { const v = j.bufferViews[j.images[i].bufferView]; return bin.slice(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength); };
+  return { j, acc, image };
+}
+const lin = c => c.map(v => Math.pow(v, 2.2));
+const fileBase = d => (S.get().name || d).replace(/[^\w -]+/g, '').trim() || d;
+/* the Kenney character: the rig as it stands (sliders included), clothes as textures, all ten clips */
+async function knGLB(avatar) {
+  const g = kn.rig, G = g.G, j = kn.raw, W = glbWriter(), o = W.g, LIN = 9729, CLAMP = 33071;
+  o.asset.extras = { units: 'The studio\'s units: about 5.25 tall, feet at the origin, facing +Z.', rig: 'Kenney Animated Characters (CC0, www.kenney.nl)', clips: kn.anims.order.map(id => kn.anims.clips[id].label),
+    note: 'One skinned mesh: Shirt (torso and arms), Pants (legs and feet), Skin (hands and neck) and the head. The head and neck are not animated: the head stays stiff on the chest.' };
+  o.samplers.push({ magFilter: LIN, minFilter: LIN, wrapS: CLAMP, wrapT: CLAMP });
+  const tex = async (c, name) => { o.textures.push({ source: await W.png(c, name), sampler: 0 }); return o.textures.length - 1; };
+  const mat = (name, t, col) => { o.materials.push({ name, pbrMetallicRoughness: Object.assign({ metallicFactor: 0, roughnessFactor: 1 }, t != null ? { baseColorTexture: { index: t } } : {}, col ? { baseColorFactor: col.concat(1) } : {}) }); return o.materials.length - 1; };
+  const skinHex = ($q('#skin') && $q('#skin').value) || '#f2c39a', skinRgb = [1, 3, 5].map(i => parseInt(skinHex.slice(i, i + 2), 16)/255);
+  const prim = (grp, material, uv) => { const ix = grp.i, n = ix.length, P = new Float32Array(n*3), N = new Float32Array(n*3), T = new Float32Array(n*2), Jn = new Uint8Array(n*4), Wt = new Float32Array(n*4);
+    for (let c = 0; c < n; c++) { const v = ix[c]; for (let e = 0; e < 3; e++) { P[c*3 + e] = g.bp[v*3 + e]; N[c*3 + e] = j.v.n[v*3 + e]; } T[c*2] = grp.t ? grp.t[c*2] : j.v.t[v*2]; T[c*2 + 1] = grp.t ? grp.t[c*2 + 1] : j.v.t[v*2 + 1];
+      let sum = 0; for (let e = 0; e < 4; e++) sum += j.v.w[v*4 + e]; for (let e = 0; e < 4; e++) { Jn[c*4 + e] = j.v.w[v*4 + e] > 0 ? j.v.j[v*4 + e] : 0; Wt[c*4 + e] = j.v.w[v*4 + e]/(sum || 1); } }
+    const at = { POSITION: W.acc(P, 'VEC3', { target: 34962, minmax: true }), NORMAL: W.acc(N, 'VEC3', { target: 34962 }), JOINTS_0: W.acc(Jn, 'VEC4', { target: 34962 }), WEIGHTS_0: W.acc(Wt, 'VEC4', { target: 34962 }) };
+    if (uv) at.TEXCOORD_0 = W.acc(T, 'VEC2', { target: 34962 }); return { attributes: at, material }; };
+  const prims = [prim(j.upper, mat('Shirt', await tex(V3.comp.upper, 'Shirt')), true), prim(j.legs, mat('Pants', await tex(V3.comp.legs, 'Pants')), true), prim(j.skin, mat('Skin', null, lin(skinRgb)), false)];
+  if (!knBlocky()) prims.push(prim(j.head, mat('Head', await tex(new Uint8Array(await (await fetch(`/character/kenney/skin-${kn.head}.png`)).arrayBuffer()), 'Head')), true));
+  // the joints, then the mesh
+  G.names.forEach((nm, i) => o.nodes.push({ name: nm, translation: Array.from(g.t1[i]), rotation: G.r[i], scale: G.s[i] }));
+  G.parent.forEach((p, i) => { if (p >= 0) (o.nodes[p].children = o.nodes[p].children || []).push(i); });
+  const ibm = new Float32Array(g.nj*16); g.IB.forEach((m, i) => ibm.set(m, i*16));
+  o.skins = [{ name: 'Rig', joints: G.names.map((_, i) => i), inverseBindMatrices: W.acc(ibm, 'MAT4') }];
+  o.meshes.push({ name: 'Character', primitives: prims });
+  o.nodes.push({ name: 'Character', mesh: 0, skin: 0 }); const meshNode = o.nodes.length - 1;
+  o.scenes[0].nodes = G.parent.map((p, i) => p < 0 ? i : -1).filter(i => i >= 0).concat(meshNode);
+  if (knBlocky() && avatar) {   // the blocky head and its hair, from the avatar's own .glb, carried by the head joint
+    const A = glbRead(avatar), hn = A.j.nodes.find(n => n.name === 'Head'), hm = A.j.meshes[hn.mesh], hp = [];
+    for (const p of hm.primitives) { const am = A.j.materials[p.material], bt = am.pbrMetallicRoughness.baseColorTexture, at = { POSITION: W.acc(A.acc(p.attributes.POSITION), 'VEC3', { target: 34962, minmax: true }), NORMAL: W.acc(A.acc(p.attributes.NORMAL), 'VEC3', { target: 34962 }) };
+      let ti = null; if (bt) { const t = A.j.textures[bt.index], sm0 = A.j.samplers[t.sampler]; o.samplers.push(sm0); o.textures.push({ source: await W.png(A.image(t.source), 'Face'), sampler: o.samplers.length - 1 }); ti = o.textures.length - 1; at.TEXCOORD_0 = W.acc(A.acc(p.attributes.TEXCOORD_0), 'VEC2', { target: 34962 }); }
+      const ia = A.acc(p.indices); hp.push({ attributes: at, indices: W.acc(ia instanceof Uint8Array ? Uint16Array.from(ia) : ia, 'SCALAR', { target: 34963 }), material: mat('Face', ti) }); }
+    o.meshes.push({ name: 'BlockyHead', primitives: hp });
+    // the avatar's file faces -Z with its head's base at the node: turn it round, then to its place under the head joint
+    const turn = new Float32Array(16); turn[0] = -g.k; turn[5] = g.k; turn[10] = -g.k; turn[15] = 1; turn[13] = g.neck; turn[14] = g.headZ;
+    o.nodes.push({ name: 'BlockyHead', mesh: o.meshes.length - 1, matrix: Array.from(mMul(g.IB[g.head], turn)) });
+    (o.nodes[g.head].children = o.nodes[g.head].children || []).push(o.nodes.length - 1);
+  }
+  o.animations = kn.anims.order.map(id => { const c = kn.anims.clips[id], times = Float32Array.from({ length: c.frames }, (_, f) => f/c.fps), ti = W.acc(times, 'SCALAR', { minmax: true }), a = { name: c.label, channels: [], samplers: [] };
+    const add = (node, path, arr, type) => { a.samplers.push({ input: ti, output: W.acc(arr, type), interpolation: 'LINEAR' }); a.channels.push({ sampler: a.samplers.length - 1, target: { node, path } }); };
+    G.names.forEach((nm, i) => { if (c.rot[nm]) add(i, 'rotation', Float32Array.from(c.rot[nm]), 'VEC4'); });
+    if (c.hips) { const hj = G.names.indexOf(c.hipsJoint); add(hj, 'translation', Float32Array.from(c.hips, (v, e) => g.t1[hj][e % 3] + v*g.hipH), 'VEC3'); }
+    return a; });
+  return W.finish();
+}
+/* the Minecraft character: six boxes on their joints, wearing the skin */
+async function mcGLB(M) {
+  const W = glbWriter(), o = W.g, skin = M.skinCanvas();
+  o.asset.extras = { units: 'About 5.25 tall (32 Minecraft pixels), feet at the origin, facing +Z.', note: 'Head, Body, RightArm, LeftArm, RightLeg, LeftLeg: each part turns about its own joint. The texture is the Minecraft skin itself.' };
+  o.samplers.push({ magFilter: 9728, minFilter: 9728, wrapS: 33071, wrapT: 33071 });
+  o.textures.push({ source: await W.png(skin, 'Skin'), sampler: 0 });
+  o.materials.push({ name: 'Skin', pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0, roughnessFactor: 1 }, alphaMode: 'MASK', alphaCutoff: .5 });
+  const part = (name, cx, cy, w, h, d, u, v, py) => {   // py: the joint's height, in pixels
+    const P = [], N = [], T = [], I = [], E = .02;
+    const face = (pts, nr, r) => { const b = P.length/3; pts.forEach(q => P.push(q[0]*K, (q[1] - py)*K, q[2]*K)); for (let k = 0; k < 4; k++) N.push(nr[0], nr[1], nr[2]);
+      const u0 = (r[0] + E)/64, v0 = (r[1] + E)/64, u1 = (r[0] + r[2] - E)/64, v1 = (r[1] + r[3] - E)/64; T.push(u0, v0, u1, v0, u1, v1, u0, v1); I.push(b, b + 3, b + 2, b, b + 2, b + 1); };
+    const x0 = cx - w/2, x1 = cx + w/2, y0 = cy - h/2, y1 = cy + h/2, z0 = -d/2, z1 = d/2;
+    face([[x0, y1, z1], [x1, y1, z1], [x1, y0, z1], [x0, y0, z1]], [0, 0, 1], [u + d, v + d, w, h]); face([[x1, y1, z0], [x0, y1, z0], [x0, y0, z0], [x1, y0, z0]], [0, 0, -1], [u + 2*d + w, v + d, w, h]);
+    face([[x0, y1, z0], [x0, y1, z1], [x0, y0, z1], [x0, y0, z0]], [-1, 0, 0], [u, v + d, d, h]); face([[x1, y1, z1], [x1, y1, z0], [x1, y0, z0], [x1, y0, z1]], [1, 0, 0], [u + d + w, v + d, d, h]);
+    face([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [0, 1, 0], [u + d, v, w, d]); face([[x0, y0, z1], [x1, y0, z1], [x1, y0, z0], [x0, y0, z0]], [0, -1, 0], [u + d + w, v, w, d]);
+    o.meshes.push({ name, primitives: [{ attributes: { POSITION: W.acc(new Float32Array(P), 'VEC3', { target: 34962, minmax: true }), NORMAL: W.acc(new Float32Array(N), 'VEC3', { target: 34962 }), TEXCOORD_0: W.acc(new Float32Array(T), 'VEC2', { target: 34962 }) }, indices: W.acc(new Uint16Array(I), 'SCALAR', { target: 34963 }), material: 0 }] });
+    o.nodes.push({ name, mesh: o.meshes.length - 1, translation: [0, (py - 12)*K, 0] }); return o.nodes.length - 1; };
+  o.nodes.push({ name: 'Body', translation: [0, 12*K, 0], children: [] });   // the root: at the hips; its own box hangs from it
+  const kids = [part('Torso', 0, 18, 8, 12, 4, 16, 16, 12), part('Head', 0, 28, 8, 8, 8, 0, 0, 24), part('RightArm', -6, 18, 4, 12, 4, 40, 16, 22), part('LeftArm', 6, 18, 4, 12, 4, 32, 48, 22), part('RightLeg', -2, 6, 4, 12, 4, 0, 16, 12), part('LeftLeg', 2, 6, 4, 12, 4, 16, 48, 12)];
+  o.nodes[0].children = kids; o.scenes[0].nodes = [0];
+  return W.finish();
+}
+const saveGLB = (u8, name) => { GRUG.download(name + '.glb', new Blob([u8], { type: 'model/gltf-binary' })); say('Saved ' + name + '.glb'); };
+
+/* ---------- the Kenney maker's Done page: the model, and a picture ---------- */
 if (s3) {
   const d = document.createElement('div'); d.id = 'knDone'; d.className = 'g-card card';
-  d.innerHTML = '<h2 class="ttl">Your Kenney character</h2><button id="knPic" class="g-btn g-btn--primary full" type="button">Save a picture</button><p class="kn-cc">Characters by <a href="https://www.kenney.nl" target="_blank" rel="noopener">Kenney</a> (CC0)</p>';
+  d.innerHTML = '<h2 class="ttl">Your Kenney character</h2><button id="knDl" class="g-btn g-btn--primary full" type="button">Download the model (.glb)</button><button id="knPic" class="g-btn full" type="button" style="margin-top:.6rem">Save a picture</button><p class="kn-cc">Characters by <a href="https://www.kenney.nl" target="_blank" rel="noopener">Kenney</a> (CC0)</p>';
   s3.prepend(d);
+  $q('#knDl').addEventListener('click', async () => { try { if (!kn.rig || !kn.anims) return; const av = await paidModel(); if (!av) return; say('Making the model…'); saveGLB(await knGLB(av), fileBase('kenney-character')); } catch (e) { console.error(e); say("Couldn't save the model"); } });
   $q('#knPic').addEventListener('click', () => { kn.shot = u => { if (!u) return say("Couldn't save the picture"); const a = document.createElement('a'); a.href = u; a.download = ((S.get().name || 'kenney-character').replace(/[^\w -]+/g, '').trim() || 'kenney-character') + '.png'; document.body.appendChild(a); a.click(); a.remove(); say('Saved'); }; });
 }
 
@@ -397,5 +518,5 @@ S.whenReady.then(() => {
   if (q.get('make') === 'minecraft' || q.get('make') === 'kenney') setMake(q.get('make'));
   if (q.get('import') === 'roblox') { C.setCat('shirt'); open(); }
 });
-window.GrugMerge = { setMake, setRes, res: () => res, make: () => (mcOn ? 'minecraft' : knOn ? 'kenney' : 'avatar'), setKenney, kenney: () => ({ body: kn.body, head: kn.head, shape: Object.assign({}, kn.shape), ready: !!kn.mesh }), push, importRoblox, minecraft: mc };
+window.GrugMerge = { knGLB, mcGLB, paidModel, setMake, setRes, res: () => res, make: () => (mcOn ? 'minecraft' : knOn ? 'kenney' : 'avatar'), setKenney, kenney: () => ({ body: kn.body, head: kn.head, shape: Object.assign({}, kn.shape), clip: kn.clip, ready: !!kn.mesh }), setClip, push, importRoblox, minecraft: mc };
 })();

@@ -129,8 +129,21 @@ def strip_agent_panels(s):
                'then play as it in the Grug games or take it to Roblox as a rigged R6 .glb. Free to make.">', s, count=1)
     return s
 
+def straight_hair(s):
+    """The owner's call (December 2026): hair hangs straight down from the head (no more sliding round the shoulders of a
+    torso it may not even be on: the Kenney maker puts this head on other bodies), and to make up for it the head is
+    stiff: it no longer turns with the moves in the preview. Safe to run again."""
+    s = s.replace("if (p[1] < top + .14 && Math.abs(p[0]) < 2.1 + rw){ const lim", "if (false && p[1] < top + .14 && Math.abs(p[0]) < 2.1 + rw){ const lim")
+    # ...and the long hair's "drape", which flattened whatever hangs below the head against the back of a block torso
+    s = s.replace("if (y < 4.14){ const t = sm(4.14, 4.0, y)*drapeW(a);", "if (false && y < 4.14){ const t = sm(4.14, 4.0, y)*drapeW(a);")
+    s = s.replace("pose.head = [0, (pose.head || [0, 0, 0])[1], 0]; r.pose = pose;   // the head is held stiffly upright on the torso: it may turn, but never nods or tilts",
+                  "pose.head = [0, 0, 0]; r.pose = pose;   // the head is stiff on the torso: the hair hangs straight down from it")
+    return s
+
+
 def apply(s, agent_js=None, labels=None):
     """Add (or replace) the outfits layer. agent_js/labels: also refresh the agent API block from source."""
+    s = straight_hair(s)
     import patch_pose; s = patch_pose.apply(s)   # the standing reference picture (and black soles / leg tops)
     s = strip(s)
     s = strip_agent_panels(s)

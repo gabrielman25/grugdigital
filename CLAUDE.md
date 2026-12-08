@@ -45,9 +45,15 @@ unasked.
   with the torso, arms, legs and feet mapped onto the shirt and pants templates, so they are drawn with the textures the
   avatar is wearing. The head is never clothed (the face cannot be covered), the feet are part of the pants, hands and
   neck are the skin colour. The head is one of Kenney's five, or the studio's own blocky head with its faces and hair
-  (`#knBar`). With the blocky head, the hair is redrawn fitted to that body (`knHair`: what hangs below the head lies on
-  the body's own back and chest, not on the blocky torso). A **Shape** card has five sliders (shoulders, shoulder height,
-  arms, legs, head) that reshape the body live (`knPoint`). Its last page only saves a picture: there is no model export for Kenney characters yet. Wardrobe pieces are set in the
+  (`#knBar`). The bodies are rigged (`bake.py` also writes `anims.json`, the pack's ten clips); the studio skins them on
+  the processor every frame (`knPose`), the Moves page lists the clips, and a **Shape** card has five sliders (shoulders,
+  shoulder height, arms, legs, head) that move the bind pose and its joints (`knPoint`, `knBuild`).
+  **Hair hangs straight down and the head is stiff** (the owner's call): `patch_outfits.straight_hair` turns off the hair's
+  shoulder slide and drape in the studio file and stops the avatar's head turning in the preview, and the bake leaves the
+  neck and head out of every Kenney clip. **Every maker has a model download**: the avatar's own R6 `.glb`, a Minecraft
+  `.glb` (`mcGLB`: six boxes on joints with the skin) and a Kenney `.glb` (`knGLB`: rig, clothes as textures, ten clips,
+  the blocky head and hair taken from the avatar's file). The two new ones go through the studio's own Pearls price sheet
+  (`paidModel` presses `#dlGLB` with the download caught); the Minecraft skin PNG and the Kenney picture stay free. Wardrobe pieces are set in the
   engine by id, anything else is converted face by face between the 585 x 559 shirt / pants templates and
   the Minecraft skin layout. In the Minecraft maker (`body.mc`) the hair, face and Moves tabs are put away, Head becomes
   Skin (the colour swatches), and Done is the skin download (HD or Classic). `/character/?make=minecraft` opens it

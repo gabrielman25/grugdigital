@@ -41,7 +41,10 @@
   #knShape input{width:100%;margin:0;accent-color:var(--k-ink)}
   #knReset{justify-self:start;min-height:1.8rem;padding:0 .7rem;border:0;border-radius:999px;background:var(--k-soft);color:var(--k-ink);font:700 .78rem/1 var(--g-font);cursor:pointer}
   body.kn #agentDoor{display:none}
-  body.kn .cat[data-c="anim"],body.kn #toOutfits,body.kn #toOutfitsM,body.kn #pearlChip{display:none!important}
+  body.kn #toOutfits,body.kn #toOutfitsM,body.kn #pearlChip{display:none!important}
+  body.kn .cat[data-c="anim"]{display:flex!important}
+  body.kn #pgAnim>.ansec:not(#knMoves){display:none}
+  body:not(.kn) #knMoves{display:none}
   body.kn #s3>*:not(#knDone){display:none!important}
   body:not(.kn) #knDone{display:none!important}
   #knDone .kn-cc{margin:.8rem 0 0;font-size:.8rem;color:#5d5852}
