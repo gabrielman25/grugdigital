@@ -14,6 +14,7 @@
      - a Roblox catalog picture goes to GrugMinecraft.importRoblox, and the layer it makes comes back the other way
        (toTemplate) for the avatar to wear with GrugStudio.wearTemplates.
    A Roblox box and a Minecraft box unfold the same way, so each face maps onto the face of the same name.
+   A third maker, "Kenney", puts the same clothes on Kenney's CC0 characters: see "the Kenney maker" below.
    Not in the agents' studio (body.agent) and not inside the Grug Studio game (?embed). */
 (() => {
 'use strict';
@@ -75,11 +76,57 @@ function skinTexture(M) {   // the engine's finished skin → a texture with har
 }
 { const R = V3.r, own = R.drawChar;
   R.drawChar = function (mv, P, tx) {
+    if (knOn && kn.mesh) return drawKenney.call(this, own, mv, P, tx);
     if (!mcOn || !manMesh || !manTex) return own.call(this, mv, P, tx);
     const sp = this.spec, po = this.pose; this.spec = 0; this.pose = null;
     this.draw(manMesh, manTex, mv, P, [1, 1, 1], false);
     this.spec = sp; this.pose = po;
   }; }
+
+/* ---------- the Kenney maker: Kenney's characters (CC0, www.kenney.nl) in the same scene, in the same clothes ----------
+   src/character/kenney/bake.py cuts each of the pack's four bodies into four meshes (character/kenney/<body>.json):
+   `upper` and `legs` are mapped onto the shirt and pants templates, so they are drawn with the very textures the blocky
+   avatar is wearing (nothing to convert, and whatever the studio does to the clothes shows here too); `skin` (hands,
+   neck) is drawn in the skin colour; `head` is Kenney's own head, drawn with one of the pack's five skins. The head is
+   never given clothes, so nothing can cover the face, and the feet are part of the pants (the shoe rows at the bottom of
+   the legs), so the pants cover them. With the blocky head chosen, Kenney's head is left out and the studio draws its own
+   head, face and hair on the neck, sized to the head it replaces: everything but the head is filtered out of the studio's
+   own drawChar for that pass. */
+const KBODY = [['feminine', 'Feminine'], ['large', 'Masculine'], ['medium', 'Medium'], ['small', 'Small']];
+const KHEAD = [['skater-masculine', 'Skater'], ['skater-feminine', 'Skater girl'], ['adventurer', 'Adventurer'], ['criminal-masculine', 'Moustache'], ['cyborg-feminine', 'Cyborg']];
+let knOn = false;
+const kn = { body: 'medium', head: 'skater-masculine', mesh: null, tex: null, meshes: {}, texes: {}, shot: null };
+try { const o = JSON.parse(localStorage.getItem('grug.studio.kenney') || '{}'); if (KBODY.some(b => b[0] === o.body)) kn.body = o.body; if (o.head === 'blocky' || KHEAD.some(h => h[0] === o.head)) kn.head = o.head; } catch (e) {}
+const knBlocky = () => kn.head === 'blocky';
+async function knLoad() {
+  const R = V3.r, b = kn.body, h = kn.head;
+  if (!kn.meshes[b]) kn.meshes[b] = fetch(`/character/kenney/${b}.json`).then(r => r.json()).then(j => {
+    const mk = g => R.mesh({ p: g.p, n: g.n, t: g.t, i: Array.from({ length: g.p.length / 3 }, (_, i) => i) });
+    return { upper: mk(j.upper), legs: mk(j.legs), skin: mk(j.skin), head: mk(j.head), neck: j.neck, headZ: j.headZ };
+  });
+  if (h !== 'blocky' && !kn.texes[h]) kn.texes[h] = new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(R.tex(im)); im.onerror = no; im.src = `/character/kenney/skin-${h}.png`; });
+  try { const [m, t] = await Promise.all([kn.meshes[b], h === 'blocky' ? null : kn.texes[h]]); if (b === kn.body && h === kn.head) { kn.mesh = m; kn.tex = t; } }
+  catch (e) { console.error(e); say("Couldn't load that character"); }
+}
+function drawKenney(own, mv, P, tx) {
+  const M = kn.mesh, sp = this.spec, po = this.pose, w0 = this.wrap, one = [1, 1, 1];
+  this.pose = null; this.spec = 0; this.wrap = .35;
+  this.draw(M.upper, tx.upper, mv, P, one, false);
+  this.draw(M.legs, tx.legs, mv, P, one, false);
+  this.draw(M.skin, this.white, mv, P, tx.skin || tx.tint || one, false);
+  if (!knBlocky()) { if (kn.tex) this.draw(M.head, kn.tex, mv, P, one, false); this.spec = sp; this.wrap = w0; }
+  else {   // the studio's own head (y 4 to 5.25) on Kenney's neck, as tall as the head it replaces
+    this.spec = sp; this.wrap = w0;
+    const k = (5.25 - M.neck) / 1.25, Sm = m4T(0, 0, 0); Sm[0] = Sm[5] = Sm[10] = k;
+    const hm = m4mul(mv, m4mul(m4T(0, M.neck, M.headZ), m4mul(Sm, m4T(0, -4, 0))));
+    const B = this.body, d = this.draw, ol = this.outline.on, studs = new Set((B.studs || []).filter(x => x.part === 'head').map(x => x.mesh));
+    this.outline.on = false;
+    this.draw = function (m) { if (m === B.head || m === B.cube || m === B.inlet || m === this._hairM || studs.has(m)) return d.apply(this, arguments); };
+    try { own.call(this, hm, P, tx); } finally { delete this.draw; this.outline.on = ol; }
+  }
+  this.pose = po;
+  if (kn.shot) { const f = kn.shot; kn.shot = null; try { f(this.gl.canvas.toDataURL('image/png')); } catch (e) { f(null); } }
+}
 
 /* ---------- the Minecraft engine (made the first time it is needed, never shown) ---------- */
 let frame = null, mcReady = null, mcOn = false;
@@ -121,7 +168,7 @@ addEventListener('grug:studio', pushSoon);
 
 /* ---------- the switch ---------- */
 const sw = document.createElement('div'); sw.id = 'makeSwitch'; sw.setAttribute('role', 'tablist'); sw.setAttribute('aria-label', 'What to make');
-sw.innerHTML = '<button role="tab" data-make="avatar" class="on" aria-selected="true">Blocky avatar</button><button role="tab" data-make="minecraft" aria-selected="false">Minecraft skin</button>';
+sw.innerHTML = '<button role="tab" data-make="avatar" class="on" aria-selected="true">Blocky avatar</button><button role="tab" data-make="minecraft" aria-selected="false">Minecraft skin</button><button role="tab" data-make="kenney" aria-selected="false">Kenney</button>';
 document.body.appendChild(sw);
 // x16 or x8: how many pixels across the head (HD 128 x 128 for Bedrock, or the classic 64 x 64 that every Minecraft takes)
 const rs = document.createElement('div'); rs.id = 'mcRes'; rs.setAttribute('role', 'group'); rs.setAttribute('aria-label', 'Skin size');
@@ -133,27 +180,43 @@ function setRes(r) {
   if (mcOn) push();
 }
 rs.addEventListener('click', e => { const b = e.target.closest('[data-res]'); if (b) setRes(+b.dataset.res); });
+// the Kenney maker's two choices: which body, and which head (one of Kenney's, or the blocky head with its faces and hair)
+const kb = document.createElement('div'); kb.id = 'knBar';
+kb.innerHTML = `<div class="kn-row" role="group" aria-label="Body">${KBODY.map(([id, n]) => `<button data-kbody="${id}">${n}</button>`).join('')}</div>
+  <div class="kn-row kn-heads" role="group" aria-label="Head">${KHEAD.map(([id, n]) => `<button data-khead="${id}" title="${n}" aria-label="${n}" style="background-image:url(/character/kenney/skin-${id}.png)"></button>`).join('')}<button data-khead="blocky">Blocky head</button></div>`;
+document.body.appendChild(kb);
+function knSync() {
+  kb.querySelectorAll('[data-kbody]').forEach(b => b.classList.toggle('on', b.dataset.kbody === kn.body));
+  kb.querySelectorAll('[data-khead]').forEach(b => b.classList.toggle('on', b.dataset.khead === kn.head));
+  try { localStorage.setItem('grug.studio.kenney', JSON.stringify({ body: kn.body, head: kn.head })); } catch (e) {}
+  if (knOn) { knLoad(); lite(!knBlocky()); }
+}
+function setKenney(o) { if (o.body && KBODY.some(b => b[0] === o.body)) kn.body = o.body; if (o.head && (o.head === 'blocky' || KHEAD.some(h => h[0] === o.head))) kn.head = o.head; knSync(); }
+kb.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setKenney({ body: b.dataset.kbody, head: b.dataset.khead }); });
 const headWord = $q('#cats .cat[data-c="head"] span');
-function skinTab() {   // the Head page is the skin colour in the Minecraft maker
-  if (!mcOn || document.body.dataset.cat !== 'head') return;
+// "lite": a maker with no hair or face of its own (the Minecraft skin, a Kenney head): the Head page is just the skin colour
+let isLite = false;
+function lite(on) {
+  isLite = on; document.body.classList.toggle('lite', on);
+  if (headWord) headWord.textContent = on ? 'Skin' : 'Head';
+  if (on) { const v = S.status().view; if (v !== 'head' && v !== 'shirt' && v !== 'finish') C.setCat('shirt'); skinTab(); }
+  else { const t = document.querySelectorAll('#subtabs .subtab').item(0); if (t && document.body.dataset.cat === 'head' && !t.classList.contains('on')) t.click(); }
+}
+function skinTab() {
+  if (!isLite || document.body.dataset.cat !== 'head') return;
   const t = document.querySelectorAll('#subtabs .subtab').item(1); if (t && !t.classList.contains('on')) t.click();
   // a skin colour is the whole body: stand back as far as the Outfit page does, instead of closing in on the head
-  setTimeout(() => { if (mcOn && document.body.dataset.cat === 'head') { C.SCN.t = { dist: 14.5, lookY: 2.75, yaw: -0.5, pitch: 0.13 }; C.SCN.ease = true; } }, 30);
+  setTimeout(() => { if (isLite && document.body.dataset.cat === 'head') { C.SCN.t = { dist: 14.5, lookY: 2.75, yaw: -0.5, pitch: 0.13 }; C.SCN.ease = true; } }, 30);
 }
 function setMake(m) {
-  mcOn = m === 'minecraft';
-  document.body.classList.toggle('mc', mcOn);
+  if (m !== 'minecraft' && m !== 'kenney') m = 'avatar';
+  mcOn = m === 'minecraft'; knOn = m === 'kenney';
+  document.body.classList.toggle('mc', mcOn); document.body.classList.toggle('kn', knOn);
   sw.querySelectorAll('button').forEach(b => { const on = b.dataset.make === m; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-  if (headWord) headWord.textContent = mcOn ? 'Skin' : 'Head';
-  const done = $q('#doneTitle');
-  if (mcOn) {
-    mc(); push();
-    const v = S.status().view; if (v !== 'head' && v !== 'shirt' && v !== 'finish') C.setCat('shirt');
-    skinTab();
-  } else {
-    const t = document.querySelectorAll('#subtabs .subtab').item(0); if (t && document.body.dataset.cat === 'head' && !t.classList.contains('on')) t.click();
-  }
-  try { history.replaceState(null, '', mcOn ? '?make=minecraft' : location.pathname); } catch (e) {}
+  if (mcOn) { mc(); push(); }
+  if (knOn) knSync(); else lite(mcOn);
+  if (knOn && S.status().view === 'anim') C.setCat('shirt');
+  try { history.replaceState(null, '', m === 'avatar' ? location.pathname : '?make=' + m); } catch (e) {}
 }
 sw.addEventListener('click', e => { const b = e.target.closest('[data-make]'); if (b) setMake(b.dataset.make); });
 new MutationObserver(skinTab).observe(document.body, { attributes: true, attributeFilter: ['data-cat'] });
@@ -175,6 +238,14 @@ if (s3) {
     if (r) return setRes(+r.dataset.res);
     if (e.target.closest('#mcDl')) { try { const M = await mc(); await push(); await M.set({ name: S.get().name || '' }); const out = await M.download(); say('Saved ' + ((out && out.file) || 'your skin')); } catch (x) { console.error(x); say("Couldn't save the skin"); } }
   });
+}
+
+/* ---------- the Kenney maker's Done page: a picture ---------- */
+if (s3) {
+  const d = document.createElement('div'); d.id = 'knDone'; d.className = 'g-card card';
+  d.innerHTML = '<h2 class="ttl">Your Kenney character</h2><button id="knPic" class="g-btn g-btn--primary full" type="button">Save a picture</button><p class="kn-cc">Characters by <a href="https://www.kenney.nl" target="_blank" rel="noopener">Kenney</a> (CC0)</p>';
+  s3.prepend(d);
+  $q('#knPic').addEventListener('click', () => { kn.shot = u => { if (!u) return say("Couldn't save the picture"); const a = document.createElement('a'); a.href = u; a.download = ((S.get().name || 'kenney-character').replace(/[^\w -]+/g, '').trim() || 'kenney-character') + '.png'; document.body.appendChild(a); a.click(); a.remove(); say('Saved'); }; });
 }
 
 /* ---------- Import from Roblox ---------- */
@@ -232,8 +303,8 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.con
 setRes(res);
 const q = new URLSearchParams(location.search);
 S.whenReady.then(() => {
-  if (q.get('make') === 'minecraft') setMake('minecraft');
+  if (q.get('make') === 'minecraft' || q.get('make') === 'kenney') setMake(q.get('make'));
   if (q.get('import') === 'roblox') { C.setCat('shirt'); open(); }
 });
-window.GrugMerge = { setMake, setRes, res: () => res, make: () => (mcOn ? 'minecraft' : 'avatar'), push, importRoblox, minecraft: mc };
+window.GrugMerge = { setMake, setRes, res: () => res, make: () => (mcOn ? 'minecraft' : knOn ? 'kenney' : 'avatar'), setKenney, kenney: () => ({ body: kn.body, head: kn.head, ready: !!kn.mesh }), push, importRoblox, minecraft: mc };
 })();

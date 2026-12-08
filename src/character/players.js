@@ -49,7 +49,7 @@ words('#pgAnim .pg-head p', 'See how your character moves.');
 /* ---------- Back / Next: walks the tabs in order, then on to the games ---------- */
 // the Minecraft maker (body.mc, src/character/merge.js) has a skin colour, clothes and a download: no hair or face
 const ALL = ['head', 'hair', 'brow', 'eye', 'mouth', 'shirt', 'finish'], MCORDER = ['head', 'shirt', 'finish'];
-const isMc = () => document.body.classList.contains('mc');
+const isMc = () => document.body.classList.contains('lite');   // the Minecraft skin, or a Kenney head
 const order = () => isMc() ? MCORDER : ALL;
 const STEP = { head: 'Head', hair: 'Hair', brow: 'Eyebrows', eye: 'Eyes', mouth: 'Mouth', shirt: 'Outfit', finish: 'Done' };
 const here = () => { const v = S.status().view; return v === 'hairShape' || v === 'hairTuft' ? 'hair' : v === 'paint' || v === 'anim' ? 'shirt' : v; };
@@ -63,7 +63,7 @@ if (panel && !$q('.kid-steps')) {
     const ORDER = order(), i = Math.max(0, ORDER.indexOf(here())), last = i === ORDER.length - 1;
     back.disabled = i === 0; back.style.visibility = i === 0 ? 'hidden' : '';
     count.textContent = (i + 1) + ' of ' + ORDER.length;
-    next.innerHTML = last ? (embed ? 'Looks good' : '') : 'Next: ' + (isMc() && ORDER[i + 1] === 'finish' ? 'Download' : STEP[ORDER[i + 1]]) + ARROW;
+    next.innerHTML = last ? (embed ? 'Looks good' : '') : 'Next: ' + (document.body.classList.contains('mc') && ORDER[i + 1] === 'finish' ? 'Download' : STEP[ORDER[i + 1]]) + ARROW;
     next.hidden = last;   // the last page has its own buttons (the storefront has no Games section for now, so no "Play in the Arcade")
   };
   back.addEventListener('click', () => { const ORDER = order(), i = ORDER.indexOf(here()); if (i > 0) C.setCat(ORDER[i - 1]); });

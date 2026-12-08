@@ -37,3 +37,9 @@ Copy picture, paste an image back, Wear it, Done › Roblox R6 character (.glb).
 The API reaches into the studio through `window.__creator` (extended by `patch_studio.py`) and the studio's own
 top-level functions (`setImage`, `build`, `buildCharacterGLB`, `refWhite`, `state`, …). If those are renamed in a new
 version, `agent.js` needs the same change.
+
+## The Kenney maker
+
+`kenney/bake.py "<path to Kenney's Animated Characters pack>"` writes `character/kenney/` (four bodies as JSON, the pack's
+five skins, its CC0 licence). `merge.js` draws them in the studio's scene in place of the avatar (`drawKenney`). Run the
+bake again only if the pack or the mapping changes; the pack itself is not in the repo.

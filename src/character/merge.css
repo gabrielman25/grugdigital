@@ -1,6 +1,6 @@
 
   /* ===== One Character Studio (src/character/merge.css + merge.js, put in by patch_outfits.py) =====
-     The same panel makes a blocky avatar or a Minecraft skin. A switch under the top bar picks which; in the Minecraft
+     The same panel makes a blocky avatar, a Minecraft skin or a Kenney character. A switch under the top bar picks which; in the Minecraft
      maker (body.mc) the 3D view is the Minecraft mannequin (an iframe of /minecraft/view/ over the studio's own canvas)
      and the tabs a skin has no use for are put away. The clothes and the skin colour carry across. */
   #makeSwitch{position:fixed;z-index:5;left:1.25rem;top:5.9rem;display:flex;gap:.2rem;padding:.2rem;border-radius:999px;background:#fff;box-shadow:var(--k-shadow)}
@@ -20,12 +20,26 @@
   #mcRes button.on{background:var(--k-lime);color:var(--k-ink)}
   body.mc #agentDoor{top:12.4rem}
 
-  /* the Minecraft maker: a skin colour, clothes, a download */
-  body.mc .cat[data-c="hair"],body.mc .cat[data-c="hairShape"],body.mc .cat[data-c="hairTuft"],body.mc .cat[data-c="brow"],body.mc .cat[data-c="eye"],
-  body.mc .cat[data-c="mouth"],body.mc .cat[data-c="anim"],body.mc .cats .sep,body.mc #toOutfits,body.mc #toOutfitsM,body.mc #pearlChip,body.mc #crRandom,
-  body.mc #subtabs,body.mc #crAdjust,body.mc .kid-hi,body.mc #toPaint,body.mc #wdArms,body.mc #pgShirt>.card:not(#wdCard),body.mc #tuftBar,body.mc #hairHandles{display:none!important}
+  /* a maker with no hair or face of its own (body.lite: the Minecraft skin, a Kenney head): a skin colour, clothes, a last page */
+  body.lite .cat[data-c="hair"],body.lite .cat[data-c="hairShape"],body.lite .cat[data-c="hairTuft"],body.lite .cat[data-c="brow"],body.lite .cat[data-c="eye"],
+  body.lite .cat[data-c="mouth"],body.lite .cat[data-c="anim"],body.lite .cats .sep,body.lite #toOutfits,body.lite #toOutfitsM,body.lite #pearlChip,body.lite #crRandom,
+  body.lite #subtabs,body.lite #crAdjust,body.lite .kid-hi,body.lite #toPaint,body.lite #wdArms,body.lite #pgShirt>.card:not(#wdCard),body.lite #tuftBar,body.lite #hairHandles{display:none!important}
   body.mc #s3>*:not(#mcDone){display:none!important}
   body:not(.mc) #mcDone{display:none!important}
+
+  /* the Kenney maker (body.kn): which body and which head, under the switch; no Moves; a picture on the last page */
+  #knBar{position:fixed;z-index:5;left:1.25rem;top:9.4rem;display:none;flex-direction:column;align-items:flex-start;gap:.45rem}
+  body.kn #knBar{display:flex}
+  .kn-row{display:flex;align-items:center;gap:.2rem;padding:.2rem;border-radius:999px;background:#fff;box-shadow:var(--k-shadow)}
+  .kn-row button{min-height:2.1rem;padding:0 .75rem;border:0;border-radius:999px;background:transparent;color:#5d5852;font:700 .85rem/1 var(--g-font);cursor:pointer;white-space:nowrap}
+  .kn-row button.on{background:var(--k-lime);color:var(--k-ink)}
+  .kn-heads button[style]{width:2.3rem;height:2.3rem;min-height:0;padding:0;background-color:#f6c3a6;background-size:1100% 1100%;background-position:26.5% 18%;background-repeat:no-repeat;opacity:.75}
+  .kn-heads button[style].on{opacity:1;box-shadow:0 0 0 3px var(--k-lime)}
+  body.kn #agentDoor{top:15.6rem}
+  body.kn .cat[data-c="anim"],body.kn #toOutfits,body.kn #toOutfitsM,body.kn #pearlChip{display:none!important}
+  body.kn #s3>*:not(#knDone){display:none!important}
+  body:not(.kn) #knDone{display:none!important}
+  #knDone .kn-cc{margin:.8rem 0 0;font-size:.8rem;color:#5d5852}
   #mcDone .mc-res{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.2rem 0 .8rem}
   #mcDone .mc-res button{min-height:3.4rem;padding:.4rem .8rem;border:0;border-radius:14px;background:var(--k-soft);color:var(--k-ink);font:700 .95rem/1.2 var(--g-font);cursor:pointer;text-align:left}
   #mcDone .mc-res small{display:block;font-weight:500;font-size:.75rem;color:#5d5852}
@@ -72,8 +86,13 @@
     #makeSwitch{left:.35rem;top:calc(var(--fy0,7.6rem) + .4rem)}
     #makeSwitch button{min-height:2.1rem;padding:0 .7rem;font-size:.82rem}
     body.players #agentDoor{left:.35rem;top:calc(var(--fy0,7.6rem) + 3.1rem)}
-    #mcRes{left:auto;right:.35rem;top:calc(var(--fy0,7.6rem) + .4rem)}
-    body.mc #agentDoor{top:calc(var(--fy0,7.6rem) + 3.1rem)}
+    #makeSwitch button{padding:0 .6rem}
+    #mcRes{left:.35rem;top:calc(var(--fy0,7.6rem) + 3.1rem)}
+    body.mc #agentDoor{top:calc(var(--fy0,7.6rem) + 5.8rem)}
+    #knBar{left:.35rem;top:calc(var(--fy0,7.6rem) + 3.1rem);gap:.3rem}
+    .kn-row button{min-height:1.9rem;padding:0 .55rem;font-size:.78rem}
+    .kn-heads button[style]{width:1.9rem;height:1.9rem}
+    body.kn #agentDoor{top:calc(var(--fy0,7.6rem) + 8.3rem)}
     .rbx-demo{--rbx-dx:9.5rem}
     .rbx-demo .d-pic{width:5rem;height:5rem;left:.8rem;top:2.2rem}.rbx-demo .d-hand{left:4.2rem;top:5.6rem}
     .rbx-demo .d-drop,.rbx-demo .d-out{right:.8rem;width:6.5rem;height:6.5rem;top:1.5rem}

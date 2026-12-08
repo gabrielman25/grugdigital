@@ -39,7 +39,13 @@ unasked.
   engine runs out of sight in a same-origin frame, `/minecraft/view/`, and only makes the skin picture; **the mannequin
   is drawn by the studio's own renderer in the studio's own scene** (the same sky and grey studded baseplate and the
   same camera: the owner's rule is one scene for every maker, so never give a maker its own background). An **x16 / x8**
-  switch (`#mcRes`: HD 128 x 128 or the classic 64 x 64) sits under the maker switch. Wardrobe pieces are set in the
+  switch (`#mcRes`: HD 128 x 128 or the classic 64 x 64) sits under the maker switch. A third maker, **Kenney**
+  (`?make=kenney`), dresses Kenney's CC0 characters in the same clothes: `src/character/kenney/bake.py "<pack folder>"`
+  cuts the pack's four bodies (Feminine, Masculine = the pack's "large", Medium, Small) into `character/kenney/<body>.json`
+  with the torso, arms, legs and feet mapped onto the shirt and pants templates, so they are drawn with the textures the
+  avatar is wearing. The head is never clothed (the face cannot be covered), the feet are part of the pants, hands and
+  neck are the skin colour. The head is one of Kenney's five, or the studio's own blocky head with its faces and hair
+  (`#knBar`). Its last page only saves a picture: there is no model export for Kenney characters yet. Wardrobe pieces are set in the
   engine by id, anything else is converted face by face between the 585 x 559 shirt / pants templates and
   the Minecraft skin layout. In the Minecraft maker (`body.mc`) the hair, face and Moves tabs are put away, Head becomes
   Skin (the colour swatches), and Done is the skin download (HD or Classic). `/character/?make=minecraft` opens it
