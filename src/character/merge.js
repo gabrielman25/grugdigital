@@ -87,7 +87,7 @@ function skinTexture(M) {   // the engine's finished skin → a texture with har
    src/character/kenney/bake.py writes each of the pack's four bodies as a rigged model in its bind pose
    (character/kenney/<body>.json) and the pack's ten clips (anims.json). Torso and arms are mapped onto the shirt template
    and legs and feet onto the pants template, so they are drawn with the very textures the blocky avatar is wearing;
-   hands and neck are drawn in the skin colour; the head is Kenney's own, with one of the pack's five skins. The head is
+   hands are drawn in the skin colour and the neck wears the top of the shirt; the head is Kenney's own, with one of the pack's five skins. The head is
    never given clothes, so nothing can cover the face, and the feet are part of the pants, so the pants cover them.
    With the blocky head chosen, Kenney's head is left out and the studio draws its own head, face and hair on the head
    joint (everything but the head is filtered out of the studio's own drawChar for that pass). The hair hangs straight
@@ -145,8 +145,8 @@ function knBuild() {   // the rig and the bind pose with the sliders applied, an
     const q = knPoint(J, j.v.p[v*3], j.v.p[v*3 + 1], j.v.p[v*3 + 2], a, l, h); bp[v*3] = q[0]; bp[v*3 + 1] = q[1]; bp[v*3 + 2] = q[2]; }
   const old = kn.mesh, mk = g => { const n = g.i.length, t = new Float32Array(n*2); if (g.t) t.set(g.t); else for (let c = 0; c < n; c++) { t[c*2] = j.v.t[g.i[c]*2]; t[c*2 + 1] = j.v.t[g.i[c]*2 + 1]; }
     const m = R.mesh({ p: new Float32Array(n*3), n: new Float32Array(n*3), t, i: Array.from({ length: n }, (_, c) => c) }); m.idx = g.i; m.P = new Float32Array(n*3); m.N = new Float32Array(n*3); return m; };
-  kn.mesh = { upper: mk(j.upper), legs: mk(j.legs), skin: mk(j.skin), head: mk(j.head) };
-  if (old) ['upper', 'legs', 'skin', 'head'].forEach(k => R.free(old[k]));
+  kn.mesh = { upper: mk(j.upper), legs: mk(j.legs), skin: mk(j.skin), head: mk(j.head), collar: mk(j.collar) };
+  if (old) ['upper', 'legs', 'skin', 'head', 'collar'].forEach(k => R.free(old[k]));
   kn.rig = { G, nj, nv, W1, IB, t1, bp, head: G.names.indexOf('Head'), hipH: j.hip*kn.shape.leg, neck: j.neck + j.hip*(kn.shape.leg - 1), headZ: j.headZ, k: (5.25 - j.neck)/1.25*kn.shape.head,
     sp: new Float32Array(nv*3), sn: new Float32Array(nv*3), headM: null };
 }
@@ -154,7 +154,8 @@ async function knLoad() {
   const R = V3.r, b = kn.body, h = kn.head;
   if (!kn.raws[b]) kn.raws[b] = fetch(`/character/kenney/${b}.json`).then(r => r.json());
   if (!kn.animsP) kn.animsP = fetch('/character/kenney/anims.json').then(r => r.json()).then(a => { kn.anims = a; knMoves(); return a; });
-  if (h !== 'blocky' && !kn.texes[h]) kn.texes[h] = new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(R.tex(im)); im.onerror = no; im.src = `/character/kenney/skin-${h}.png`; });
+  // (a head's texture also carries `tone`: its own skin colour, read under the chin, for the bit of neck under it)
+  if (h !== 'blocky' && !kn.texes[h]) kn.texes[h] = new Promise((ok, no) => { const im = new Image(); im.onload = () => { const t = R.tex(im); try { const c = cnv(8, 8), x = c.getContext('2d'); x.drawImage(im, 180, 410, 40, 40, 0, 0, 8, 8); const d = x.getImageData(4, 4, 1, 1).data; t.tone = [d[0]/255, d[1]/255, d[2]/255]; } catch (e) {} ok(t); }; im.onerror = no; im.src = `/character/kenney/skin-${h}.png`; });
   try { const [j, t] = await Promise.all([kn.raws[b], h === 'blocky' ? null : kn.texes[h], kn.animsP]); if (b === kn.body && h === kn.head) { if (kn.raw !== j) { kn.raw = j; knBuild(); } kn.tex = t; } }
   catch (e) { console.error(e); say("Couldn't load that character"); }
 }
@@ -179,7 +180,7 @@ function knPose(R, sec) {   // skin the model for this moment and hand the new p
       qx += w*(m[0]*nx + m[4]*ny + m[8]*nz); qy += w*(m[1]*nx + m[5]*ny + m[9]*nz); qz += w*(m[2]*nx + m[6]*ny + m[10]*nz); }
     sp[v*3] = px; sp[v*3 + 1] = py; sp[v*3 + 2] = pz; sn[v*3] = qx; sn[v*3 + 1] = qy; sn[v*3 + 2] = qz; }
   const gl = R.gl;
-  for (const k of ['upper', 'legs', 'skin', 'head']) { const m = kn.mesh[k], ix = m.idx; if (k === 'head' && knBlocky()) continue;
+  for (const k of ['upper', 'legs', 'skin', 'head', 'collar']) { const m = kn.mesh[k], ix = m.idx; if (!ix.length || ((k === 'head' || k === 'collar') && knBlocky())) continue;
     for (let c = 0; c < ix.length; c++) { const v = ix[c]*3; m.P[c*3] = sp[v]; m.P[c*3 + 1] = sp[v + 1]; m.P[c*3 + 2] = sp[v + 2]; m.N[c*3] = sn[v]; m.N[c*3 + 1] = sn[v + 1]; m.N[c*3 + 2] = sn[v + 2]; }
     gl.bindBuffer(gl.ARRAY_BUFFER, m.p); gl.bufferData(gl.ARRAY_BUFFER, m.P, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, m.n); gl.bufferData(gl.ARRAY_BUFFER, m.N, gl.DYNAMIC_DRAW); }
   g.headM = mMul(Sk[g.head], knHeadRest());   // where the blocky head sits: carried rigidly by the head joint
@@ -194,7 +195,7 @@ function drawKenney(own, mv, P, tx) {
   this.draw(M.upper, tx.upper, mv, P, one, false);
   this.draw(M.legs, tx.legs, mv, P, one, false);
   this.draw(M.skin, this.white, mv, P, tx.skin || tx.tint || one, false);
-  if (!knBlocky()) { if (kn.tex) this.draw(M.head, kn.tex, mv, P, one, false); this.spec = sp; this.wrap = w0; }
+  if (!knBlocky()) { if (M.collar.idx.length) this.draw(M.collar, this.white, mv, P, (kn.tex && kn.tex.tone) || tx.skin || one, false); if (kn.tex) this.draw(M.head, kn.tex, mv, P, one, false); this.spec = sp; this.wrap = w0; }
   else {   // the studio's own head, face and hair, on the head joint
     this.spec = sp; this.wrap = w0;
     const hm = m4mul(mv, kn.rig.headM), B = this.body, d = this.draw, ol = this.outline.on, studs = new Set((B.studs || []).filter(x => x.part === 'head').map(x => x.mesh));
@@ -399,7 +400,8 @@ async function knGLB(avatar) {
       let sum = 0; for (let e = 0; e < 4; e++) sum += j.v.w[v*4 + e]; for (let e = 0; e < 4; e++) { Jn[c*4 + e] = j.v.w[v*4 + e] > 0 ? j.v.j[v*4 + e] : 0; Wt[c*4 + e] = j.v.w[v*4 + e]/(sum || 1); } }
     const at = { POSITION: W.acc(P, 'VEC3', { target: 34962, minmax: true }), NORMAL: W.acc(N, 'VEC3', { target: 34962 }), JOINTS_0: W.acc(Jn, 'VEC4', { target: 34962 }), WEIGHTS_0: W.acc(Wt, 'VEC4', { target: 34962 }) };
     if (uv) at.TEXCOORD_0 = W.acc(T, 'VEC2', { target: 34962 }); return { attributes: at, material }; };
-  const prims = [prim(j.upper, mat('Shirt', await tex(V3.comp.upper, 'Shirt')), true), prim(j.legs, mat('Pants', await tex(V3.comp.legs, 'Pants')), true), prim(j.skin, mat('Skin', null, lin(skinRgb)), false)];
+  const shirtM = mat('Shirt', await tex(V3.comp.upper, 'Shirt')), prims = [prim(j.upper, shirtM, true), prim(j.legs, mat('Pants', await tex(V3.comp.legs, 'Pants')), true), prim(j.skin, mat('Skin', null, lin(skinRgb)), false)];
+  if (!knBlocky() && j.collar.i.length) prims.push(prim(j.collar, mat('Neck', null, lin((kn.tex && kn.tex.tone) || skinRgb)), false));
   if (!knBlocky()) prims.push(prim(j.head, mat('Head', await tex(new Uint8Array(await (await fetch(`/character/kenney/skin-${kn.head}.png`)).arrayBuffer()), 'Head')), true));
   // the joints, then the mesh
   G.names.forEach((nm, i) => o.nodes.push({ name: nm, translation: Array.from(g.t1[i]), rotation: G.r[i], scale: G.s[i] }));

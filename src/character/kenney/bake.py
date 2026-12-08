@@ -13,7 +13,8 @@ Writes into character/kenney/:
                   upper    torso and arms: i (three vertex numbers per triangle) and t (a place on the 585 x 559 shirt
                            template for every corner): drawn with the studio's own shirt texture
                   legs     legs and feet, the same on the pants template: drawn with the studio's own pants texture
-                  skin     hands and neck (i only): drawn in the skin colour
+                  collar   the bit of neck that reaches up among the head's triangles: drawn in the head's own skin tone, and only with a Kenney head
+                  skin     hands (i only): drawn in the skin colour
                   head     the Kenney head (i only), textured with one of the pack's skins, or left out for the blocky head
                   hip, neckJ, neck (where the head starts), headZ
   anims.json    the pack's ten clips, shared by every body: for each, fps, frame count, whether it loops, per joint name a
@@ -26,7 +27,8 @@ How a body part gets its template pixel: each triangle belongs to the part its b
 its face (front, back, the character's right, left) is read from its normal, and its place on that face from where it
 sits in the part's box. Arms are measured along the T-pose arm (shoulder to wrist is top to bottom of the sleeve; hands
 stay bare). Feet belong to the legs, and a foot's top counts as the leg's front, so the bottom of the pants (the shoes)
-covers the whole foot. Triangles that cross the hip line or the neck line are cut along it, so hem and collar are level.
+covers the whole foot. Triangles that cross the hip line are cut along it, so the hem is level; the neck wears the top rows of the shirt, and
+the torso is cut level where the head starts, so the blocky head sits on a clean rim.
 The head is left alone, so clothes can never cover the face. The pack's own body texture coordinates are not used: they
 are flat projections where front and back share pixels, so a shirt could not have a back.
 """
@@ -42,10 +44,10 @@ CLIPS = [('idle', 'Idle', True), ('walk', 'Walk', True), ('run', 'Run', True), (
          ('punch', 'Punch', False), ('kick', 'Kick', False), ('attack', 'Attack', False), ('shoot', 'Shoot', False), ('death', 'Death', False)]
 HEIGHT, FPS = 5.25, 24
 
-TORSO = dict(F=(231, 74, 128, 128), B=(427, 74, 128, 128), R=(165, 74, 64, 128), L=(361, 74, 64, 128))
+TORSO = dict(F=(231, 74, 128, 128), B=(427, 74, 128, 128), R=(165, 74, 64, 128), L=(361, 74, 64, 128), U=(231, 8, 128, 64))
 RLIMB = dict(L=(19, 355, 64, 128), B=(85, 355, 64, 128), R=(151, 355, 64, 128), F=(217, 355, 64, 128), U=(217, 289, 64, 64), D=(217, 485, 64, 64))
 LLIMB = dict(F=(308, 355, 64, 128), L=(374, 355, 64, 128), B=(440, 355, 64, 128), R=(506, 355, 64, 128), U=(308, 289, 64, 64), D=(308, 485, 64, 64))
-KEEP, SHIRT, PANTS, BOTH, SKIN = 0, 1, 2, 3, 4
+KEEP, SHIRT, PANTS, BOTH, SKIN, COLLAR = 0, 1, 2, 3, 4, 5
 COMP = {5120: ('b', 1), 5121: ('B', 1), 5122: ('h', 2), 5123: ('H', 2), 5125: ('I', 4), 5126: ('f', 4)}
 NUM = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 
@@ -140,7 +142,7 @@ def bake(body, src):
     tri_part = []
     for tri in I:
         s = {k: W[k][tri].sum() for k in kinds}; tri_part.append(max(s, key=s.get))
-    tri_part = np.array(tri_part)
+    tri_part = np.array(tri_part, dtype=object)
     hip, neck_y = (jpos[names.index('LeftUpLeg')][1] + jpos[names.index('RightUpLeg')][1]) / 2, jpos[names.index('Neck')][1]
 
     def mid(i, k_, level):
@@ -155,7 +157,8 @@ def bake(body, src):
         top = sorted(both.items(), key=lambda kv: -kv[1])[:4]; top += [(0, 0.0)] * (4 - len(top)); tot = sum(w for _, w in top)
         JN = np.vstack([JN, [k for k, _ in top]]); JW = np.vstack([JW, [w / tot for _, w in top]])
         return len(P) - 1
-    for level, who in ((hip, ('torso', 'rleg', 'lleg')), (neck_y, ('torso',))):     # the hem, then the collar
+    head_y = P[np.unique(I[tri_part == 'head'])][:, 1].min()        # where the head's own triangles start
+    for level, who in ((hip, ('torso', 'rleg', 'lleg')), (head_y, ('torso', 'neck'))):     # the hem, then under the head
         newI, newPart = [], []
         for tri, part in zip(I, tri_part):
             ys = P[tri, 1]; up = ys > level
@@ -163,12 +166,16 @@ def bake(body, src):
             lone = int(np.where(up == (up.sum() == 1))[0][0]); a_, b_, c_ = tri[lone], tri[(lone + 1) % 3], tri[(lone + 2) % 3]
             ab, ac = mid(a_, b_, level), mid(a_, c_, level)
             newI += [[a_, ab, ac], [ab, b_, c_], [ab, c_, ac]]; newPart += [part] * 3
-        I, tri_part = np.array(newI), np.array(newPart)
+        I, tri_part = np.array(newI), np.array(newPart, dtype=object)
     cen = P[I].mean(1)
-    for f in range(len(I)):   # between torso and legs the hip line decides; whatever of the torso is above the neck joint is skin
+    # between torso and legs the hip line decides. The neck is shirt: it takes the top rows of the shirt picture, so little
+    # bare neck shows. Whatever reaches up past the start of the head is the `collar`: drawn in the head's skin tone, and left out
+    # with the head when the blocky head is on, so that leaves a level rim, not teeth.
+    for f in range(len(I)):
         if tri_part[f] in ('torso', 'rleg', 'lleg'):
             if cen[f, 1] < hip: tri_part[f] = 'rleg' if cen[f, 0] < 0 else 'lleg'
-            else: tri_part[f] = 'neck' if cen[f, 1] > neck_y else 'torso'
+            else: tri_part[f] = 'collar' if cen[f, 1] > head_y else 'torso'
+        elif tri_part[f] == 'neck': tri_part[f] = 'collar' if cen[f, 1] > head_y else 'torso'
     fn = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]]); fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-9)
 
     def box(sel):
@@ -178,15 +185,17 @@ def bake(body, src):
     def unit(a, lo, hi): return np.clip((a - lo) / max(hi - lo, 1e-6), 0.03, 0.97)
 
     code = np.zeros(len(I), int); TX = np.zeros((len(I), 3, 2))
+    tri_box = {k: (P[np.unique(I[tri_part == k])].min(0), P[np.unique(I[tri_part == k])].max(0)) for k in ('rarm', 'larm')}
     for f, (tri, part) in enumerate(zip(I, tri_part)):
         nx, ny, nz = fn[f]; ax, ay, az = abs(nx), abs(ny), abs(nz); p = P[tri]
         if part == 'head': code[f] = KEEP; continue
         if part in ('neck', 'rhand', 'lhand'): code[f] = SKIN; continue
-        if part == 'torso':
-            lo, hi = box(['torso']); R = TORSO; code[f] = BOTH
-            face = ('F' if nz > 0 else 'B') if az >= ax else ('L' if nx > 0 else 'R')
+        if part in ('torso', 'collar'):
+            lo, hi = box(['torso']); R = TORSO; code[f] = BOTH if part == 'torso' else COLLAR
+            if ny > 0 and ay >= ax and ay >= az: face = 'U'                    # the tops of the shoulders: the shirt's own top square, not a smear of its top row
+            else: face = ('F' if nz > 0 else 'B') if az >= ax else ('L' if nx > 0 else 'R')
             x, y, z = unit(p[:, 0], lo[0], hi[0]), unit(p[:, 1], hip, neck_y), unit(p[:, 2], lo[2], hi[2])
-            u, v = {'F': (x, 1 - y), 'B': (1 - x, 1 - y), 'R': (z, 1 - y), 'L': (1 - z, 1 - y)}[face]
+            u, v = {'F': (x, 1 - y), 'B': (1 - x, 1 - y), 'R': (z, 1 - y), 'L': (1 - z, 1 - y), 'U': (x, z)}[face]
         elif part in ('rleg', 'lleg', 'rfoot', 'lfoot'):
             s = part[0]; lo, hi = box([s + 'leg']); flo, _ = box([s + 'leg', s + 'foot']); R = RLIMB if s == 'r' else LLIMB; code[f] = PANTS
             foot = part.endswith('foot')
@@ -196,7 +205,7 @@ def bake(body, src):
             if foot: y = np.minimum(y, 0.12)
             u, v = {'F': (x, 1 - y), 'B': (1 - x, 1 - y), 'R': (z, 1 - y), 'L': (1 - z, 1 - y), 'D': (x, 1 - z)}[face]
         else:
-            s = part[0]; lo, hi = box([part]); R = RLIMB if s == 'r' else LLIMB; code[f] = SHIRT
+            s = part[0]; lo, hi = tri_box[part]; R = RLIMB if s == 'r' else LLIMB; code[f] = SHIRT      # measured over the sleeve's own triangles: nothing falls outside and smears
             down = unit(p[:, 0], lo[0], hi[0]); down = down if s == 'l' else 1 - down
             y, z = unit(p[:, 1], lo[1], hi[1]), unit(p[:, 2], lo[2], hi[2])
             if az >= ax and az >= ay: face = 'F' if nz > 0 else 'B'
@@ -225,7 +234,7 @@ def bake(body, src):
     info = dict(body=body, height=HEIGHT, hip=round(float((hip - floor) * k), 4), neckJ=round(float((neck_y - floor) * k), 4), neck=round(float(Ps[headv, 1].min()), 4), headZ=round(float(Ps[headv, 2].mean()), 4),
                 joints=dict(names=names, parent=parent, t=[x[0] for x in tr], r=[x[1] for x in tr], s=[x[2] for x in tr]),
                 v=dict(p=r4(Ps), n=[round(float(v), 4) for v in N.reshape(-1)], t=[round(float(v), 5) for v in T.reshape(-1)], j=[int(v) for v in JN.reshape(-1)], w=[round(float(v), 3) for v in JW.reshape(-1)]),
-                upper=grp((code == SHIRT) | (code == BOTH), True), legs=grp(code == PANTS, True), skin=grp(code == SKIN, False), head=grp(code == KEEP, False))
+                upper=grp((code == SHIRT) | (code == BOTH), True), collar=grp(code == COLLAR, True), legs=grp(code == PANTS, True), skin=grp(code == SKIN, False), head=grp(code == KEEP, False))
     json.dump(info, open(os.path.join(OUT, body + '.json'), 'w'), separators=(',', ':'))
     print(body, 'verts', len(P), 'tris', len(I), 'neck', info['neck'])
 
