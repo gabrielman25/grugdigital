@@ -1,5 +1,11 @@
 # Ads on itch.io
 
+**December 2026: the ads no longer offer free Pearls.** Pearls come only with Grug Gold now (`CFG.memberOnly` in
+`static/pearls.js`), so `itch-ad.gif` and `itch-banner.gif` are plain brand-kit pictures ("Blocky characters, pets and hats
+for your game"), and `/itch` is a plain welcome page. The animated sources in `src/ads/` still say "275 free Pearls":
+don't rebuild from them without changing the words. The profile banner is uploaded to itch.io by hand, so the owner
+has to upload the new `itch-banner.gif` there himself. The notes below describe the earlier promo.
+
 The ads on https://polysw.itch.io (every public project's description, the profile page and the asset zoos) all send
 people to https://grugdigital.com/itch, which gives 275 bonus Pearls (the $4.99 pack) once per wallet
 (`GrugPearls.CFG.promos.itch` in `static/pearls.js`).
