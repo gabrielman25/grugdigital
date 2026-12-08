@@ -911,6 +911,7 @@ const api = window.GrugMinecraft = {
   wearLayer: async (part, layers, name) => { await whenReady; if (part !== 'shirt' && part !== 'pants') throw new Error("part is 'shirt' or 'pants'.");
     state.rbx[part] = { 64: layers[64], 128: layers[128], under: false, name: String(name || (part === 'shirt' ? 'Your shirt' : 'Your pants')).slice(0, 24) };
     state[part === 'shirt' ? 'top' : 'bottom'] = 'rbx-' + part; await rebuild(); renderGrid(); return get(); },
+  skinCanvas: () => skin,   // the finished skin as a canvas (the Character Studio draws its own mannequin with it, in its own scene)
   layerOf: part => state.rbx[part] ? { 64: state.rbx[part][64], 128: state.rbx[part][128], name: state.rbx[part].name } : null,
   robloxExamples: () => RBX_EXAMPLES.map(e => ({ ...e, url: location.origin + exSrc(e.id) })),
   wearIt, match: () => painted ? painted.match : null, autoAlign: () => painted ? autoAlign() : null,

@@ -11,8 +11,14 @@
   body.players #agentDoor{top:12.6rem}
   body.embed #makeSwitch{display:none}
 
-  #mcView{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;visibility:hidden;background:#BFE3FF}
-  body.mc #mcView{visibility:visible}
+  /* the Minecraft engine's frame only makes the skin picture: it is never shown (the mannequin is drawn in the studio's scene) */
+  #mcView{position:fixed;left:-9999px;top:0;width:320px;height:320px;border:0;visibility:hidden;pointer-events:none}
+  /* x16 / x8, beside the switch while the Minecraft maker is open */
+  #mcRes{position:fixed;z-index:5;left:1.25rem;top:9.4rem;display:none;gap:.2rem;padding:.2rem;border-radius:999px;background:#fff;box-shadow:var(--k-shadow)}
+  body.mc #mcRes{display:flex}
+  #mcRes button{min-height:2.1rem;min-width:3rem;padding:0 .8rem;border:0;border-radius:999px;background:transparent;color:#5d5852;font:800 .9rem/1 var(--g-font);cursor:pointer}
+  #mcRes button.on{background:var(--k-lime);color:var(--k-ink)}
+  body.mc #agentDoor{top:12.4rem}
 
   /* the Minecraft maker: a skin colour, clothes, a download */
   body.mc .cat[data-c="hair"],body.mc .cat[data-c="hairShape"],body.mc .cat[data-c="hairTuft"],body.mc .cat[data-c="brow"],body.mc .cat[data-c="eye"],
@@ -66,6 +72,8 @@
     #makeSwitch{left:.35rem;top:calc(var(--fy0,7.6rem) + .4rem)}
     #makeSwitch button{min-height:2.1rem;padding:0 .7rem;font-size:.82rem}
     body.players #agentDoor{left:.35rem;top:calc(var(--fy0,7.6rem) + 3.1rem)}
+    #mcRes{left:auto;right:.35rem;top:calc(var(--fy0,7.6rem) + .4rem)}
+    body.mc #agentDoor{top:calc(var(--fy0,7.6rem) + 3.1rem)}
     .rbx-demo{--rbx-dx:9.5rem}
     .rbx-demo .d-pic{width:5rem;height:5rem;left:.8rem;top:2.2rem}.rbx-demo .d-hand{left:4.2rem;top:5.6rem}
     .rbx-demo .d-drop,.rbx-demo .d-out{right:.8rem;width:6.5rem;height:6.5rem;top:1.5rem}

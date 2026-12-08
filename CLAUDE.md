@@ -36,8 +36,11 @@ unasked.
   Minecraft converter is the wardrobe's first tile, **Import from Roblox**: a sheet with a looping demo (a picture
   dragged onto the box, then the character wearing it), a drop zone and four examples; what it converts is worn by both
   characters. It is `src/character/merge.js` + `merge.css` (read the comment at the top of `merge.js`): the Minecraft
-  engine runs in a same-origin frame, `/minecraft/view/` (only its 3D mannequin), over the studio's canvas; wardrobe
-  pieces are set there by id, anything else is converted face by face between the 585 x 559 shirt / pants templates and
+  engine runs out of sight in a same-origin frame, `/minecraft/view/`, and only makes the skin picture; **the mannequin
+  is drawn by the studio's own renderer in the studio's own scene** (the same sky and grey studded baseplate and the
+  same camera: the owner's rule is one scene for every maker, so never give a maker its own background). An **x16 / x8**
+  switch (`#mcRes`: HD 128 x 128 or the classic 64 x 64) sits under the maker switch. Wardrobe pieces are set in the
+  engine by id, anything else is converted face by face between the 585 x 559 shirt / pants templates and
   the Minecraft skin layout. In the Minecraft maker (`body.mc`) the hair, face and Moves tabs are put away, Head becomes
   Skin (the colour swatches), and Done is the skin download (HD or Classic). `/character/?make=minecraft` opens it
   directly, `&import=roblox` opens the import sheet, and `/minecraft/` redirects there. `/studio/` is still the start

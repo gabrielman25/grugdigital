@@ -4,23 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grug Avatar Studio for agents · Roblox R6 characters from one prompt</title>
-<!-- seo: written by src/seo/seo_head.py (re-run it, don't edit by hand) -->
-<meta property="og:site_name" content="Grug Digital">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Grug Avatar Studio for agents · Roblox R6 characters from one prompt">
-<meta property="og:description" content="The Grug Avatar Studio with the hand controls taken away, for AI agents: set a look with window.GrugStudio, paint a shirt and pants in Gemini, and export a rigged Roblox R6 .glb.">
-<meta property="og:url" content="https://grugdigital.com/agents/studio/">
-<meta property="og:image" content="https://grugdigital.com/static/og/grug-avatar-studio-custom-roblox-avatars.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Custom Roblox avatars made in the Grug Avatar Studio">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Grug Avatar Studio for agents · Roblox R6 characters from one prompt">
-<meta name="twitter:description" content="The Grug Avatar Studio with the hand controls taken away, for AI agents: set a look with window.GrugStudio, paint a shirt and pants in Gemini, and export a rigged Roblox R6 .glb.">
-<meta name="twitter:image" content="https://grugdigital.com/static/og/grug-avatar-studio-custom-roblox-avatars.jpg">
-<meta name="twitter:image:alt" content="Custom Roblox avatars made in the Grug Avatar Studio">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://grugdigital.com/#org","name":"Grug Digital","alternateName":"Grug","url":"https://grugdigital.com/","logo":{"@type":"ImageObject","url":"https://grugdigital.com/static/arcade/grug-digital-logo.png"},"sameAs":["https://www.youtube.com/@PolySwitchOfficial","https://www.instagram.com/grugdigital","https://discord.gg/3ENePvNGJy","https://polysw.itch.io/"]},{"@type":"WebApplication","name":"Grug Avatar Studio for agents","url":"https://grugdigital.com/agents/studio/","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","description":"The Grug Avatar Studio for AI agents: no pickers or sliders, a JavaScript API (window.GrugStudio) and the steps on the page. Makes rigged Roblox R6 characters with painted outfits.","offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"publisher":{"@id":"https://grugdigital.com/#org"},"keywords":"Grug Digital, custom avatar, Roblox alternative, Roblox asset creator, free 3D game assets, Roblox avatar maker, R6 avatar, blocky games, browser games, low poly","image":[{"@type":"ImageObject","contentUrl":"https://grugdigital.com/static/og/grug-avatar-studio-custom-roblox-avatars.jpg","url":"https://grugdigital.com/static/og/grug-avatar-studio-custom-roblox-avatars.jpg","name":"Grug Avatar Studio: make a custom Roblox avatar","caption":"Snow Rider, Grug and Skater on the Slide 999 KM sky slide: custom Roblox R6 avatars made in the free Grug Digital Avatar Studio.","description":"Snow Rider, Grug and Skater on the Slide 999 KM sky slide: custom Roblox R6 avatars made in the free Grug Digital Avatar Studio.","creator":{"@id":"https://grugdigital.com/#org"},"creditText":"Grug Digital","copyrightNotice":"© 2026 Grug Digital. All rights reserved.","copyrightHolder":{"@id":"https://grugdigital.com/#org"},"license":"https://grugdigital.com/terms.html","acquireLicensePage":"https://grugdigital.com/terms.html","keywords":"Grug Avatar Studio, Roblox avatar maker, R6 avatar, Grug Digital"}]}]}</script>
-<!-- /seo -->
 <meta name="description" content="The Grug Avatar Studio with the hand controls taken away, for AI agents: set a look with window.GrugStudio, paint a shirt and pants in Gemini, and export a rigged Roblox R6 .glb. No pickers or sliders, and the steps are on the page.">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://grugdigital.com/agents/studio/">
@@ -5984,8 +5967,10 @@ if (first && !seen && !embed) {
    switch between "Blocky avatar" and "Minecraft skin". The Roblox to Minecraft converter is the wardrobe's first tile,
    "Import from Roblox", and what it converts is worn by both.
 
-   How: the Minecraft engine (agents/minecraft/studio.js) runs in a same-origin iframe, /minecraft/view/, that shows only
-   its 3D mannequin over the studio's own canvas. This layer drives it through window.GrugMinecraft in that frame:
+   How: the Minecraft engine (agents/minecraft/studio.js) runs out of sight in a same-origin iframe, /minecraft/view/,
+   and only makes the skin picture. The mannequin itself is drawn by the studio's own renderer, in the studio's own
+   scene (the same sky and grey studded baseplate, the same camera: the owner's rule is one scene for both), wearing
+   that picture: see "the mannequin" below. This layer drives the engine through window.GrugMinecraft in the frame:
      - a wardrobe top or bottom is the same id in both, so it is set by id (the Minecraft copy was made by
        src/minecraft/convert.py, which cleans bare skin and shading properly);
      - anything else the avatar wears (the starting outfit, a painted one, mixed sleeves) is resized face by face from
@@ -6021,23 +6006,58 @@ function toTemplate(layer, parts) {
   return c;
 }
 
-/* ---------- the Minecraft view (made the first time it is needed) ---------- */
-let frame = null, mcReady = null, mcOn = false;
-const given = { shirt: null, pants: null };   // the template canvases the Minecraft side already wears a layer for
-function fit() {   // keep the mannequin clear of the top bar and the panel
-  if (!frame || !frame.contentDocument) return;
-  const p = $q('#panel').getBoundingClientRect(), st = frame.contentDocument.documentElement.style, side = p.left > innerWidth * 0.3;
-  st.setProperty('--pad-t', '5.5rem'); st.setProperty('--pad-r', side ? Math.round(innerWidth - p.left) + 'px' : '0px'); st.setProperty('--pad-b', side ? '0px' : Math.round(innerHeight - p.top) + 'px');
-  try { frame.contentWindow.dispatchEvent(new Event('resize')); } catch (e) {}
+/* ---------- the mannequin: a Minecraft character in the studio's own scene ----------
+   Six boxes in Minecraft's proportions (32 pixels tall, scaled to the avatar's height, feet on the same floor), mapped to
+   the skin layout, built with the studio renderer's own mesh() and drawn with its draw() in place of the avatar
+   (V3.r.drawChar is wrapped: with the Minecraft maker off it is the studio's own). The character's right is -x and its
+   front +z, as in the studio. */
+const K = 5.25 / 32;
+function mannequinGeo() {
+  const g = { p: [], n: [], t: [], i: [] }, E = 0.02;
+  const face = (P, N, r) => { const o = g.p.length / 3; P.forEach(q => g.p.push(q[0] * K, q[1] * K, q[2] * K)); for (let k = 0; k < 4; k++) g.n.push(N[0], N[1], N[2]);
+    const u0 = (r[0] + E) / 64, v0 = (r[1] + E) / 64, u1 = (r[0] + r[2] - E) / 64, v1 = (r[1] + r[3] - E) / 64;
+    g.t.push(u0, v0, u1, v0, u1, v1, u0, v1); g.i.push(o, o + 3, o + 2, o, o + 2, o + 1); };   // corners: top-left, top-right, bottom-right, bottom-left, seen from outside
+  const part = (cx, cy, w, h, d, u, v) => { const x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - h / 2, y1 = cy + h / 2, z0 = -d / 2, z1 = d / 2;
+    face([[x0, y1, z1], [x1, y1, z1], [x1, y0, z1], [x0, y0, z1]], [0, 0, 1], [u + d, v + d, w, h]);            // front
+    face([[x1, y1, z0], [x0, y1, z0], [x0, y0, z0], [x1, y0, z0]], [0, 0, -1], [u + 2 * d + w, v + d, w, h]);   // back
+    face([[x0, y1, z0], [x0, y1, z1], [x0, y0, z1], [x0, y0, z0]], [-1, 0, 0], [u, v + d, d, h]);               // the character's right
+    face([[x1, y1, z1], [x1, y1, z0], [x1, y0, z0], [x1, y0, z1]], [1, 0, 0], [u + d + w, v + d, d, h]);        // left
+    face([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [0, 1, 0], [u + d, v, w, d]);                // top
+    face([[x0, y0, z1], [x1, y0, z1], [x1, y0, z0], [x0, y0, z0]], [0, -1, 0], [u + d + w, v, w, d]); };        // bottom
+  part(0, 28, 8, 8, 8, 0, 0); part(0, 18, 8, 12, 4, 16, 16); part(-6, 18, 4, 12, 4, 40, 16); part(6, 18, 4, 12, 4, 32, 48); part(-2, 6, 4, 12, 4, 0, 16); part(2, 6, 4, 12, 4, 16, 48);
+  return g;
 }
+let manMesh = null, manTex = null;
+function skinTexture(M) {   // the engine's finished skin → a texture with hard pixels
+  const R = V3.r, gl = R.gl, c = M.skinCanvas(); if (!c) return;
+  if (!manMesh) manMesh = R.mesh(mannequinGeo());
+  if (manTex) gl.deleteTexture(manTex);
+  manTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, manTex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+  [gl.TEXTURE_MAG_FILTER, gl.TEXTURE_MIN_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST));
+}
+{ const R = V3.r, own = R.drawChar;
+  R.drawChar = function (mv, P, tx) {
+    if (!mcOn || !manMesh || !manTex) return own.call(this, mv, P, tx);
+    const sp = this.spec, po = this.pose; this.spec = 0; this.pose = null;
+    this.draw(manMesh, manTex, mv, P, [1, 1, 1], false);
+    this.spec = sp; this.pose = po;
+  }; }
+
+/* ---------- the Minecraft engine (made the first time it is needed, never shown) ---------- */
+let frame = null, mcReady = null, mcOn = false;
+let res = 128; try { res = +localStorage.getItem('grug.studio.mcres') === 64 ? 64 : 128; } catch (e) {}
+const given = { shirt: null, pants: null };   // the template canvases the Minecraft side already wears a layer for
 function mc() {
   if (!mcReady) {
-    frame = document.createElement('iframe'); frame.id = 'mcView'; frame.title = 'Your Minecraft skin in 3D'; frame.src = '/minecraft/view/';
-    $q('#view3d').after(frame);
-    mcReady = new Promise((res, rej) => frame.addEventListener('load', async () => {
-      try { const M = frame.contentWindow.GrugMinecraft; await M.whenReady; fit(); res(M); } catch (e) { rej(e); }
+    frame = document.createElement('iframe'); frame.id = 'mcView'; frame.title = 'Minecraft skin maker'; frame.setAttribute('aria-hidden', 'true'); frame.tabIndex = -1; frame.src = '/minecraft/view/';
+    document.body.appendChild(frame);
+    mcReady = new Promise((ok, rej) => frame.addEventListener('load', async () => {
+      try { const M = frame.contentWindow.GrugMinecraft; await M.whenReady;
+        frame.contentWindow.addEventListener('grug:minecraft', e => { if (e.detail && e.detail.type === 'skin') skinTexture(M); });
+        skinTexture(M); ok(M); } catch (e) { rej(e); }
     }));
-    addEventListener('resize', fit);
   }
   return mcReady;
 }
@@ -6046,7 +6066,7 @@ let pushN = 0;
 async function push() {
   if (!mcOn) return;
   const n = ++pushN, M = await mc(); if (n !== pushN) return;
-  const w = S.worn(), g = S.get(), o = { skin: g.skin, name: g.name || '' }, top = w.top && !w.mixed;
+  const w = S.worn(), g = S.get(), o = { skin: g.skin, name: g.name || '', res }, top = w.top && !w.mixed;
   if (top) o.top = w.top;
   if (w.bottom) o.bottom = w.bottom;
   try {
@@ -6067,10 +6087,22 @@ addEventListener('grug:studio', pushSoon);
 const sw = document.createElement('div'); sw.id = 'makeSwitch'; sw.setAttribute('role', 'tablist'); sw.setAttribute('aria-label', 'What to make');
 sw.innerHTML = '<button role="tab" data-make="avatar" class="on" aria-selected="true">Blocky avatar</button><button role="tab" data-make="minecraft" aria-selected="false">Minecraft skin</button>';
 document.body.appendChild(sw);
+// x16 or x8: how many pixels across the head (HD 128 x 128 for Bedrock, or the classic 64 x 64 that every Minecraft takes)
+const rs = document.createElement('div'); rs.id = 'mcRes'; rs.setAttribute('role', 'group'); rs.setAttribute('aria-label', 'Skin size');
+rs.innerHTML = '<button data-res="128" title="HD: a 16 x 16 head, for Minecraft Bedrock">x16</button><button data-res="64" title="Classic: an 8 x 8 head, for every Minecraft">x8</button>';
+document.body.appendChild(rs);
+function setRes(r) {
+  res = r === 64 ? 64 : 128; try { localStorage.setItem('grug.studio.mcres', String(res)); } catch (e) {}
+  document.querySelectorAll('#mcRes [data-res], #mcDone [data-res]').forEach(b => b.classList.toggle('on', +b.dataset.res === res));
+  if (mcOn) push();
+}
+rs.addEventListener('click', e => { const b = e.target.closest('[data-res]'); if (b) setRes(+b.dataset.res); });
 const headWord = $q('#cats .cat[data-c="head"] span');
 function skinTab() {   // the Head page is the skin colour in the Minecraft maker
   if (!mcOn || document.body.dataset.cat !== 'head') return;
   const t = document.querySelectorAll('#subtabs .subtab').item(1); if (t && !t.classList.contains('on')) t.click();
+  // a skin colour is the whole body: stand back as far as the Outfit page does, instead of closing in on the head
+  setTimeout(() => { if (mcOn && document.body.dataset.cat === 'head') { C.SCN.t = { dist: 14.5, lookY: 2.75, yaw: -0.5, pitch: 0.13 }; C.SCN.ease = true; } }, 30);
 }
 function setMake(m) {
   mcOn = m === 'minecraft';
@@ -6079,7 +6111,7 @@ function setMake(m) {
   if (headWord) headWord.textContent = mcOn ? 'Skin' : 'Head';
   const done = $q('#doneTitle');
   if (mcOn) {
-    mc().then(fit); push();
+    mc(); push();
     const v = S.status().view; if (v !== 'head' && v !== 'shirt' && v !== 'finish') C.setCat('shirt');
     skinTab();
   } else {
@@ -6095,7 +6127,7 @@ const s3 = $q('#s3');
 if (s3) {
   const d = document.createElement('div'); d.id = 'mcDone'; d.className = 'g-card card';
   d.innerHTML = `<h2 class="ttl">Your Minecraft skin</h2>
-    <div class="mc-res" role="group" aria-label="How sharp"><button data-res="128" class="on">Super sharp<small>HD, for Bedrock</small></button><button data-res="64">Classic<small>Every Minecraft</small></button></div>
+    <div class="mc-res" role="group" aria-label="Skin size"><button data-res="128">x16<small>HD, for Bedrock</small></button><button data-res="64">x8<small>Classic, every Minecraft</small></button></div>
     <button id="mcDl" class="g-btn g-btn--primary full" type="button">Download my skin</button>
     <details><summary>How do I put it in Minecraft?</summary>
       <h3>Phone, tablet or Windows (Bedrock)</h3><ol><li>Open Minecraft and tap <b>Dressing Room</b>.</li><li>Go to <b>Classic Skins</b>, then <b>Owned</b>, and tap <b>Import</b>.</li><li>Tap <b>Choose New Skin</b> and pick the file.</li></ol>
@@ -6104,7 +6136,7 @@ if (s3) {
   s3.prepend(d);
   d.addEventListener('click', async e => {
     const r = e.target.closest('[data-res]');
-    if (r) { d.querySelectorAll('[data-res]').forEach(b => b.classList.toggle('on', b === r)); (await mc()).set({ res: +r.dataset.res }); return; }
+    if (r) return setRes(+r.dataset.res);
     if (e.target.closest('#mcDl')) { try { const M = await mc(); await push(); await M.set({ name: S.get().name || '' }); const out = await M.download(); say('Saved ' + ((out && out.file) || 'your skin')); } catch (x) { console.error(x); say("Couldn't save the skin"); } }
   });
 }
@@ -6161,12 +6193,13 @@ addEventListener('paste', e => { if (!sheet.classList.contains('open')) return; 
 addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) close(); });
 
 /* ---------- start: /character/?make=minecraft opens the Minecraft maker, &import=roblox the import sheet ---------- */
+setRes(res);
 const q = new URLSearchParams(location.search);
 S.whenReady.then(() => {
   if (q.get('make') === 'minecraft') setMake('minecraft');
   if (q.get('import') === 'roblox') { C.setCat('shirt'); open(); }
 });
-window.GrugMerge = { setMake, make: () => (mcOn ? 'minecraft' : 'avatar'), push, importRoblox, minecraft: mc };
+window.GrugMerge = { setMake, setRes, res: () => res, make: () => (mcOn ? 'minecraft' : 'avatar'), push, importRoblox, minecraft: mc };
 })();
 </script>
 <!--/go:js--><script id="agent-studio-js">
