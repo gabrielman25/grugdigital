@@ -137,7 +137,7 @@ footer a{color:var(--ink2);font-weight:700}
 <main class="wrap">
   <article class="pl">
     <h1>Pearls</h1>
-    <p class="lede">One balance for every Grug game. Buy Pearls once and spend them on in-game items in any Grug game. Nothing random is ever sold: what you buy is exactly what it says.</p>
+    <p class="lede">One balance for every Grug game. Pearls come with Grug Gold: spend them on in-game items in any Grug game. Nothing random is ever sold: what you buy is exactly what it says.</p>
 
     <div class="box thanks" id="thanks" hidden></div>
 
@@ -164,7 +164,7 @@ footer a{color:var(--ink2);font-weight:700}
     </div>
     <div class="from" id="from" hidden></div>
 
-    <details class="once" id="once">
+    <details class="once" id="once" hidden>
       <summary><span>One-time Pearl packs</span><small>From $1.99, no subscription</small><i aria-hidden="true">&#8964;</i></summary>
       <div class="in">
         <div class="box warnbox" id="noStore" role="alert" hidden>
@@ -250,6 +250,13 @@ footer a{color:var(--ink2);font-weight:700}
    Apps link here with ?from=<path on this site>&app=<name> so the guest can go back.
    There is no server, so a typed return link gives free Pearls; Pearls only buy game items.
    ===================================================================================== */
+/* December 2026, the owner's rule: money comes through Gumroad (Grug Gold) and itch.io only, and Pearls come only with
+   the membership. The one-time Pearl packs below are switched OFF, not deleted: set SHOP to true (and CFG.shop in the
+   new site's static/pearls.js) to sell them again. The "coming back from Stripe" code stays live either way, so a
+   purchase that was already under way still lands. */
+const SHOP = false;
+document.addEventListener('DOMContentLoaded', () => { const o = document.getElementById('once'); if(o) o.hidden = !SHOP; });
+{ const o = document.getElementById('once'); if(o) o.hidden = !SHOP; }
 const PACKS = [
   { id: 'p100',  pearls: 100,  price: '$1.99',  link: 'https://buy.stripe.com/00wfZh2owfhw9nv1Ww5J604' },
   { id: 'p275',  pearls: 275,  price: '$4.99',  link: 'https://buy.stripe.com/3cI00jbZ64CS43b0Ss5J607', tag: 'Popular' },
@@ -330,7 +337,7 @@ const monthName = () => new Date().toLocaleDateString([], {month: 'long'});
 /* the perks, one card each: [icon, title, one line] */
 const PERKS = x => [
   ['pearl', fmt(x.monthly) + ' Pearls every month', 'A fresh stack of Pearls each month for every Grug game, claimed right here.'],
-  ['gift', '+' + x.bonus + '% on every pack', 'Bonus Pearls on top of every one-time Pearl pack you buy.'],
+  ...(SHOP ? [['gift', '+' + x.bonus + '% on every pack', 'Bonus Pearls on top of every one-time Pearl pack you buy.']] : []),
   ['cube', '3D model downloads', 'Every model in the <a href="create/">3D library</a> as OBJ, STL or a Model Kit project (GLB is free for everyone).'],
   ['seal-check', 'Member badge', 'A ' + esc(ONE ? CLUB.name : x.name) + ' badge on your Pearls, so everyone knows.']
 ];
@@ -451,6 +458,7 @@ function openCf(p, from){
   $('#cf').hidden = false; document.body.style.overflow = 'hidden'; $('#cfOk').focus();
 }
 $('#packs').addEventListener('click', e => {
+  if(!SHOP) return;
   const b = e.target.closest('[data-pack]'); if(!b || b.disabled) return; const p = PACKS.find(x => x.id === b.dataset.pack); if(!p) return;
   if(!storageOK() || iosApp()){ render(); return; }
   openCf(p, b);
