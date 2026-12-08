@@ -1,5 +1,7 @@
 # Minecraft Skin Studio (`/agents/minecraft/`)
 
+**December 2026:** people now make skins inside the Character Studio (`/character/?make=minecraft`, `src/character/merge.js`), which frames `/minecraft/view/` (this engine, mannequin only) and drives it. `/minecraft/` redirects there. This page, for agents, is unchanged.
+
 A separate page in the developers' section: a featureless blocky mannequin (no face, no hair) in a shirt and trousers,
 saved as a Minecraft skin. **HD 128 × 128 (16 × 16 head, Bedrock) is the default and the one the page shows off**;
 Standard 64 × 64 (8 × 8 head, Java and Bedrock) is a small switch beside it. Both use the classic 4-pixel arms and the

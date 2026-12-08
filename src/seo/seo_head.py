@@ -120,13 +120,7 @@ def build_pages(G):
                           'description': 'Makes Minecraft skins of a featureless blocky mannequin in a shirt and trousers: HD 128x128 (Bedrock) or Standard 64x64. Outfits from a wardrobe, painted in Gemini, or converted from a Roblox catalog picture. A JavaScript API (window.GrugMinecraft) for AI agents.',
                           'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'}, 'publisher': {'@id': SITE + '/#org'}, 'keywords': KEYWORDS}],
                   images=[]))
-    P.append(dict(file='minecraft/index.html', url=SITE + '/minecraft/', title=None, desc=None, og=OG['studio'],
-                  og_alt='Custom avatars made in Grug Digital', og_title='Minecraft Skin Studio · Make a skin or convert Roblox clothes · Grug',
-                  og_desc='Make a Minecraft skin for free: pick a shirt and pants, or turn a Roblox shirt or pants into a skin. HD for Bedrock or classic for every Minecraft.',
-                  graph=[{'@type': 'WebApplication', 'name': 'Grug Minecraft Skin Maker', 'url': SITE + '/minecraft/', 'applicationCategory': 'DesignApplication', 'operatingSystem': 'Any (web browser)',
-                          'description': 'A free Minecraft skin maker: pick a shirt, pants and a skin colour on a blocky character, or convert a Roblox shirt or pants, and download the skin, HD 128x128 for Bedrock or classic 64x64.',
-                          'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'}, 'publisher': {'@id': SITE + '/#org'}, 'keywords': KEYWORDS}],
-                  images=[]))
+    # /minecraft/ is a redirect into the Character Studio (/character/?make=minecraft) since December 2026: not listed
     P.append(dict(file='packs/index.html', url=SITE + '/packs/', title=None, desc=None, og=OG['home'], og_alt='Grug Digital characters Ranger, Skater and Grug over Grug City',
                   og_title='Asset packs · Low-poly 3D models for Roblox, Unity and Godot · Grug Digital',
                   graph=[{'@type': 'CollectionPage', 'url': SITE + '/packs/', 'name': 'Grug Digital asset packs', 'publisher': {'@id': SITE + '/#org'}, 'keywords': KEYWORDS,

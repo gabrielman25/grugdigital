@@ -44,7 +44,19 @@ def main():
         'window.GRUG_DATA=' + json.dumps(r['d'], separators=(',', ':')) + ';\n' + colors + js)
     # the fonts alone, for pages that have their own styles but wear the kit's type (the Character Studio pages)
     open(os.path.join(OUT, 'fonts.css'), 'w', encoding='utf-8').write('/* Grug Digital brand kit v3 fonts. Written by src/brand/build.py: do not edit by hand. */\n' + block(src, 'style', 'grug-font'))
-    for f in ('grug.css', 'grug.js', 'fonts.css'):
+    # the logo as files (light scheme), for pages that can't run the kit's script (the Character Studio has its own GRUG)
+    logos = ("const fs=require('fs');const document={addEventListener(){},readyState:'loading',querySelectorAll(){return[]},documentElement:{dataset:{},style:{}},"
+             "createElement(){return{style:{},setAttribute(){},appendChild(){}}},head:{appendChild(){}},body:null};"
+             "const window={document,addEventListener(){},matchMedia(){return{matches:false,addEventListener(){}}}};"
+             "new Function('window','document','navigator',fs.readFileSync(%s,'utf8'))(window,document,{});"
+             "for(const v of ['lockup','tile'])fs.writeFileSync(%s+'/logo-'+v+'.svg',window.GRUG.logo(v,'light',{cls:false}));") % (json.dumps(os.path.join(OUT, 'grug.js')), json.dumps(OUT))
+    with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as t:
+        t.write(logos)
+    try:
+        subprocess.run(['node', t.name], check=True)
+    finally:
+        os.unlink(t.name)
+    for f in ('grug.css', 'grug.js', 'fonts.css', 'logo-lockup.svg', 'logo-tile.svg'):
         print(f, os.path.getsize(os.path.join(OUT, f)) // 1024, 'KB')
 
 

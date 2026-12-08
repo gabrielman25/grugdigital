@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" data-plain>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Minecraft skin view · Grug</title>
+<!-- The Minecraft mannequin on its own: the Character Studio (/character/, src/character/merge.js) shows this page in a
+     frame over its 3D view and drives it through window.GrugMinecraft. It has no controls of its own: every element the
+     engine (agents/minecraft/studio.js) doesn't find is a stub. --pad-* keep the mannequin clear of the studio's bars. -->
+<style>
+html,body{margin:0;height:100%;overflow:hidden}
+.mv{box-sizing:border-box;height:100%;padding:var(--pad-t,0) var(--pad-r,0) var(--pad-b,0) 0;background:linear-gradient(#BFE3FF 0,#E6F5FF 62%,#A6D96A 62%,#7FBF45 100%)}
+.mv canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.mv canvas.drag{cursor:grabbing}
+</style>
+</head>
+<body>
+<div class="mv" id="mv"><canvas id="view" aria-label="Your Minecraft skin on a blocky character, in 3D"></canvas></div>
+<script src="/agents/minecraft/studio.js"></script>
+</body>
+</html>

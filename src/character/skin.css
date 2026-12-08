@@ -20,7 +20,8 @@
 
   /* the top bar: a white pill with the Grug mark */
   .topbar{background:#fff;border:0;border-radius:22px;box-shadow:var(--k-shadow)}
-  .topbar .g-brandmark{color:var(--k-ink);margin-left:.2rem}
+  .topbar .g-brandmark{-webkit-mask:none;mask:none;background:url(/static/grug/logo-lockup.svg) left center/contain no-repeat;width:9.6rem;height:1.7rem;margin:0 .3rem 0 .2rem;flex:none}
+  @media (max-width:1320px){ .topbar .g-brandmark{background-image:url(/static/grug/logo-tile.svg);width:1.9rem;height:1.9rem} }
   .topbar h1{display:none}
   .cat{color:var(--k-ink);border-radius:14px}
   .cat:hover{background:var(--k-soft2);color:var(--k-ink)}
@@ -77,7 +78,7 @@
   /* phones: the top bar takes two rows (buttons, then every tab), the floating buttons sit under it, the bubble under them */
   @media (max-width:820px){
     .topbar{flex-wrap:wrap;gap:.3rem .4rem;padding:.3rem .35rem;left:.35rem;right:.35rem;top:.35rem;border-radius:18px}
-    .topbar .g-brandmark{margin-right:auto}
+    .topbar .g-brandmark{margin-right:auto;background-image:url(/static/grug/logo-lockup.svg);width:8.4rem;height:1.5rem}
     .topbar .cats{order:10;flex:1 1 100%;justify-content:space-between;background:var(--k-soft);border-radius:12px;padding:.15rem}
     .cat{width:2.2rem;height:2.3rem} .cat svg{width:1.3rem;height:1.3rem} .cats .sep{margin:.4rem .1rem}
     .cg-fabs{top:calc(var(--fy0,7.6rem) + .4rem);right:.35rem}

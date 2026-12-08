@@ -47,7 +47,10 @@ words('#pgAnim .pg-head p', 'See how your character moves.');
 { const r = $q('#restart'); if (r && !embed && !$q('.kid-dev')) { const p = document.createElement('p'); p.className = 'kid-dev'; p.innerHTML = 'Making a game with an AI agent? <a href="/agents/studio/">Use the agents\' studio</a>.'; r.after(p); } }
 
 /* ---------- Back / Next: walks the tabs in order, then on to the games ---------- */
-const ORDER = ['head', 'hair', 'brow', 'eye', 'mouth', 'shirt', 'finish'];
+// the Minecraft maker (body.mc, src/character/merge.js) has a skin colour, clothes and a download: no hair or face
+const ALL = ['head', 'hair', 'brow', 'eye', 'mouth', 'shirt', 'finish'], MCORDER = ['head', 'shirt', 'finish'];
+const isMc = () => document.body.classList.contains('mc');
+const order = () => isMc() ? MCORDER : ALL;
 const STEP = { head: 'Head', hair: 'Hair', brow: 'Eyebrows', eye: 'Eyes', mouth: 'Mouth', shirt: 'Outfit', finish: 'Done' };
 const here = () => { const v = S.status().view; return v === 'hairShape' || v === 'hairTuft' ? 'hair' : v === 'paint' || v === 'anim' ? 'shirt' : v; };
 const panel = $q('#panel');
@@ -57,19 +60,18 @@ if (panel && !$q('.kid-steps')) {
   panel.appendChild(bar);
   const back = $q('#kidBack'), next = $q('#kidNext'), count = $q('#kidCount');
   const draw = () => {
-    const i = Math.max(0, ORDER.indexOf(here())), last = i === ORDER.length - 1;
+    const ORDER = order(), i = Math.max(0, ORDER.indexOf(here())), last = i === ORDER.length - 1;
     back.disabled = i === 0; back.style.visibility = i === 0 ? 'hidden' : '';
     count.textContent = (i + 1) + ' of ' + ORDER.length;
-    next.innerHTML = last ? (embed ? 'Looks good' : 'Play in the Arcade' + ARROW) : 'Next: ' + STEP[ORDER[i + 1]] + ARROW;
-    next.hidden = last && embed;
+    next.innerHTML = last ? (embed ? 'Looks good' : '') : 'Next: ' + (isMc() && ORDER[i + 1] === 'finish' ? 'Download' : STEP[ORDER[i + 1]]) + ARROW;
+    next.hidden = last;   // the last page has its own buttons (the storefront has no Games section for now, so no "Play in the Arcade")
   };
-  back.addEventListener('click', () => { const i = ORDER.indexOf(here()); if (i > 0) C.setCat(ORDER[i - 1]); });
+  back.addEventListener('click', () => { const ORDER = order(), i = ORDER.indexOf(here()); if (i > 0) C.setCat(ORDER[i - 1]); });
   next.addEventListener('click', () => {
-    const i = ORDER.indexOf(here());
+    const ORDER = order(), i = ORDER.indexOf(here());
     if (i < ORDER.length - 1) return C.setCat(ORDER[Math.max(0, i) + 1]);
-    const a = $q('#toArcade'); if (a) a.click();   // saves the character, plays as it, opens the Arcade (outfits.js)
   });
-  new MutationObserver(draw).observe(document.body, { attributes: true, attributeFilter: ['data-cat'] });
+  new MutationObserver(draw).observe(document.body, { attributes: true, attributeFilter: ['data-cat', 'class'] });
   addEventListener('grug:studio', draw);
   draw();
 }
@@ -80,7 +82,7 @@ let seen = false; try { seen = !!localStorage.getItem(KEY); } catch (e) {}
 const first = $q('#pgCreate');
 if (first && !seen && !embed) {
   const d = document.createElement('div'); d.className = 'kid-hi'; d.setAttribute('role', 'note');
-  d.innerHTML = '<b>Make your own Grug character!</b>Go tab by tab with <b style="display:inline;font-size:inherit">Next</b>, or roll the dice for a surprise. When you like it, play as it in every Grug game.<button type="button" aria-label="Close this tip" title="Got it">×</button>';
+  d.innerHTML = '<b>Make your own character!</b>Go tab by tab with <b style="display:inline;font-size:inherit">Next</b>, or roll the dice for a surprise.<button type="button" aria-label="Close this tip" title="Got it">×</button>';
   first.prepend(d);
   const done = () => { d.remove(); try { localStorage.setItem(KEY, '1'); } catch (e) {} };
   d.querySelector('button').addEventListener('click', done);

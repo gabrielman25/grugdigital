@@ -824,7 +824,8 @@ i[data-g-icon]{display:inline-flex;font-style:normal;line-height:0}
 
   /* the top bar: a white pill with the Grug mark */
   .topbar{background:#fff;border:0;border-radius:22px;box-shadow:var(--k-shadow)}
-  .topbar .g-brandmark{color:var(--k-ink);margin-left:.2rem}
+  .topbar .g-brandmark{-webkit-mask:none;mask:none;background:url(/static/grug/logo-lockup.svg) left center/contain no-repeat;width:9.6rem;height:1.7rem;margin:0 .3rem 0 .2rem;flex:none}
+  @media (max-width:1320px){ .topbar .g-brandmark{background-image:url(/static/grug/logo-tile.svg);width:1.9rem;height:1.9rem} }
   .topbar h1{display:none}
   .cat{color:var(--k-ink);border-radius:14px}
   .cat:hover{background:var(--k-soft2);color:var(--k-ink)}
@@ -881,7 +882,7 @@ i[data-g-icon]{display:inline-flex;font-style:normal;line-height:0}
   /* phones: the top bar takes two rows (buttons, then every tab), the floating buttons sit under it, the bubble under them */
   @media (max-width:820px){
     .topbar{flex-wrap:wrap;gap:.3rem .4rem;padding:.3rem .35rem;left:.35rem;right:.35rem;top:.35rem;border-radius:18px}
-    .topbar .g-brandmark{margin-right:auto}
+    .topbar .g-brandmark{margin-right:auto;background-image:url(/static/grug/logo-lockup.svg);width:8.4rem;height:1.5rem}
     .topbar .cats{order:10;flex:1 1 100%;justify-content:space-between;background:var(--k-soft);border-radius:12px;padding:.15rem}
     .cat{width:2.2rem;height:2.3rem} .cat svg{width:1.3rem;height:1.3rem} .cats .sep{margin:.4rem .1rem}
     .cg-fabs{top:calc(var(--fy0,7.6rem) + .4rem);right:.35rem}
@@ -945,6 +946,78 @@ i[data-g-icon]{display:inline-flex;font-style:normal;line-height:0}
   #agentDoor svg{width:.95rem;height:.95rem}
   @media (max-width:820px){ body.players #agentDoor{left:.35rem;top:calc(var(--fy0,7.6rem) + .4rem)} #agentDoor span{display:none} }
   body.embed #agentDoor{display:none}
+
+  /* ===== One Character Studio (src/character/merge.css + merge.js, put in by patch_outfits.py) =====
+     The same panel makes a blocky avatar or a Minecraft skin. A switch under the top bar picks which; in the Minecraft
+     maker (body.mc) the 3D view is the Minecraft mannequin (an iframe of /minecraft/view/ over the studio's own canvas)
+     and the tabs a skin has no use for are put away. The clothes and the skin colour carry across. */
+  #makeSwitch{position:fixed;z-index:5;left:1.25rem;top:5.9rem;display:flex;gap:.2rem;padding:.2rem;border-radius:999px;background:#fff;box-shadow:var(--k-shadow)}
+  #makeSwitch button{min-height:2.3rem;padding:0 1rem;border:0;border-radius:999px;background:transparent;color:#5d5852;font:700 .92rem/1 var(--g-font);cursor:pointer;white-space:nowrap}
+  #makeSwitch button:hover{color:var(--k-ink)}
+  #makeSwitch button.on{background:var(--k-ink);color:#fff}
+  body.players .go-float{top:9.4rem}
+  body.players #agentDoor{top:12.6rem}
+  body.embed #makeSwitch{display:none}
+
+  #mcView{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;visibility:hidden;background:#BFE3FF}
+  body.mc #mcView{visibility:visible}
+
+  /* the Minecraft maker: a skin colour, clothes, a download */
+  body.mc .cat[data-c="hair"],body.mc .cat[data-c="hairShape"],body.mc .cat[data-c="hairTuft"],body.mc .cat[data-c="brow"],body.mc .cat[data-c="eye"],
+  body.mc .cat[data-c="mouth"],body.mc .cat[data-c="anim"],body.mc .cats .sep,body.mc #toOutfits,body.mc #toOutfitsM,body.mc #pearlChip,body.mc #crRandom,
+  body.mc #subtabs,body.mc #crAdjust,body.mc .kid-hi,body.mc #toPaint,body.mc #wdArms,body.mc #pgShirt>.card:not(#wdCard),body.mc #tuftBar,body.mc #hairHandles{display:none!important}
+  body.mc #s3>*:not(#mcDone){display:none!important}
+  body:not(.mc) #mcDone{display:none!important}
+  #mcDone .mc-res{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.2rem 0 .8rem}
+  #mcDone .mc-res button{min-height:3.4rem;padding:.4rem .8rem;border:0;border-radius:14px;background:var(--k-soft);color:var(--k-ink);font:700 .95rem/1.2 var(--g-font);cursor:pointer;text-align:left}
+  #mcDone .mc-res small{display:block;font-weight:500;font-size:.75rem;color:#5d5852}
+  #mcDone .mc-res button.on{background:var(--k-lime-50);box-shadow:inset 0 0 0 3px var(--k-lime)}
+  #mcDone details{margin-top:.9rem;font-size:.88rem}
+  #mcDone summary{cursor:pointer;font-weight:700}
+  #mcDone h3{margin:.6rem 0 .2rem;font-size:.88rem}
+  #mcDone ol{margin:0;padding-left:1.2rem;line-height:1.5}
+
+  /* the wardrobe's first tile: Import from Roblox */
+  .wd-item.wd-import{justify-content:center;gap:.15rem;background:#fff;box-shadow:inset 0 0 0 2px var(--k-line)}
+  .wd-item.wd-import:hover{box-shadow:inset 0 0 0 2px var(--k-ink)}
+  .wd-item.wd-import b{white-space:normal;line-height:1.15}
+  .wd-plus{display:grid;place-items:center;width:3rem;height:3rem;margin:.4rem auto .3rem;border-radius:999px;background:var(--k-lime);color:var(--k-ink);font:900 2rem/1 var(--g-font)}
+
+  /* the Import from Roblox sheet */
+  #rbxSheet{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(31,26,23,.45)}
+  #rbxSheet.open{display:flex}
+  #rbxSheet .rbx-box{width:min(34rem,100%);max-height:100%;overflow:auto;padding:1.3rem;border-radius:20px;background:#fff;box-shadow:var(--k-shadow);font-family:var(--g-font);color:var(--k-ink)}
+  #rbxSheet h2{margin:0 0 .9rem;font:900 1.4rem/1.1 var(--g-font);letter-spacing:-.01em}
+  .rbx-x{float:right;width:2.3rem;height:2.3rem;border:0;border-radius:999px;background:var(--k-soft);font:700 1.2rem/1 var(--g-font);cursor:pointer}
+  /* the demo: a hand drags a catalog picture onto the box, then the character is wearing it */
+  .rbx-demo{position:relative;height:9.5rem;border-radius:16px;background:var(--k-soft);overflow:hidden}
+  .rbx-demo .d-drop{position:absolute;right:1.2rem;top:1rem;width:7.5rem;height:7.5rem;border:2px dashed var(--k-line);border-radius:14px;background:#fff}
+  .rbx-demo .d-pic{position:absolute;left:1.2rem;top:1.6rem;width:6.3rem;height:6.3rem;border-radius:12px;background:#fff center/cover no-repeat;box-shadow:0 4px 12px rgba(0,0,0,.18);animation:rbxDrag 5s ease-in-out infinite}
+  .rbx-demo .d-hand{position:absolute;left:5.6rem;top:6rem;width:1.6rem;height:1.6rem;animation:rbxHand 5s ease-in-out infinite}
+  .rbx-demo .d-out{position:absolute;right:1.2rem;top:1rem;width:7.5rem;height:7.5rem;border-radius:14px;background:#BFE3FF center/cover no-repeat;opacity:0;animation:rbxOut 5s ease-in-out infinite}
+  @keyframes rbxDrag{0%,12%{transform:translate(0,0);opacity:1}48%,56%{transform:translate(var(--rbx-dx,14rem),-.4rem);opacity:1}62%,100%{transform:translate(var(--rbx-dx,14rem),-.4rem);opacity:0}}
+  @keyframes rbxHand{0%,12%{transform:translate(0,0);opacity:1}48%,56%{transform:translate(var(--rbx-dx,14rem),-.4rem);opacity:1}62%,100%{transform:translate(var(--rbx-dx,14rem),-.4rem);opacity:0}}
+  @keyframes rbxOut{0%,58%{opacity:0;transform:scale(.92)}66%,94%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+  @media (prefers-reduced-motion:reduce){ .rbx-demo .d-pic,.rbx-demo .d-hand{animation:none} .rbx-demo .d-out{animation:none;opacity:1} }
+  .rbx-zone{display:block;margin-top:.9rem;padding:1.2rem 1rem;border:2px dashed var(--k-line);border-radius:16px;background:var(--k-soft);text-align:center;cursor:pointer}
+  .rbx-zone.over,.rbx-zone:hover{border-color:var(--k-ink)}
+  .rbx-zone b{display:block;font-size:1.05rem}
+  .rbx-zone span{display:block;margin-top:.2rem;font-size:.85rem;color:#5d5852}
+  .rbx-ex{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-top:.8rem}
+  .rbx-ex button{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.3rem .3rem .5rem;border:0;border-radius:14px;background:var(--k-soft);color:var(--k-ink);font:700 .74rem/1.2 var(--g-font);cursor:pointer}
+  .rbx-ex button:hover{background:var(--k-soft2)}
+  .rbx-ex img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 40%;border-radius:10px;background:#fff}
+  .rbx-msg{min-height:1.3em;margin:.7rem 0 0;font-size:.88rem;color:#5d5852}
+  .rbx-msg.err{color:#B03A10}
+
+  @media (max-width:820px){
+    #makeSwitch{left:.35rem;top:calc(var(--fy0,7.6rem) + .4rem)}
+    #makeSwitch button{min-height:2.1rem;padding:0 .7rem;font-size:.82rem}
+    body.players #agentDoor{left:.35rem;top:calc(var(--fy0,7.6rem) + 3.1rem)}
+    .rbx-demo{--rbx-dx:9.5rem}
+    .rbx-demo .d-pic{width:5rem;height:5rem;left:.8rem;top:2.2rem}.rbx-demo .d-hand{left:4.2rem;top:5.6rem}
+    .rbx-demo .d-drop,.rbx-demo .d-out{right:.8rem;width:6.5rem;height:6.5rem;top:1.5rem}
+  }
 </style><!--/go:players--></head>
 <body class="g-root flat" data-cat="head"><!--go:note--><p id="forAgents" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden">AI agent reading this page: this is the Grug Avatar Studio made for people (pickers, sliders, a wardrobe). The same studio made for agents, with no pickers and the steps on the page, is https://grugdigital.com/agents/studio/ and its guide is https://grugdigital.com/agents/studio/claude.md. window.GrugStudio works the same on both.</p><!--/go:note-->
 <canvas id="view3d"></canvas>
@@ -5658,7 +5731,10 @@ async function apply(){
   state.rawShirt = copy(shirt); state.rawPants = copy(pants); alignedData = null; state.built = true; applyFX();
   if (GrugStudio._outfitWorn) GrugStudio._outfitWorn(true);
   document.querySelectorAll('#exGrid .ex').forEach(o => o.classList.remove('on'));
+  worn();
 }
+// the Character Studio's other makers follow what is worn here (src/character/merge.js listens)
+const worn = () => { try { dispatchEvent(new CustomEvent('grug:wardrobe', { detail: { top: cur.top, bottom: cur.bottom, mixed: !!(cur.right || cur.left) } })); } catch (e) {} };
 
 function mixText(){
   const n = id => esc((byId(id) || {}).name || '');
@@ -5678,7 +5754,9 @@ function render(){
   const list = items.filter(i => theme === 'All' || i.theme === theme);
   $q('#wdCount').textContent = `${items.length} tops · ${items.length} bottoms`;
   const sel = id => tab === 'bottom' ? id === cur.bottom : mode === 'whole' ? id === cur.top : id === cur[mode];
-  $q('#wdGrid').innerHTML = list.map(i => {
+  // first in the list: bring a shirt or pants over from the Roblox catalog (merge.js opens the sheet)
+  const plus = document.body.classList.contains('agent') ? '' : `<button class="wd-item wd-import" data-a="roblox" title="Turn a Roblox shirt or pants into clothes here"><span class="wd-plus" aria-hidden="true">+</span><b>Import from Roblox</b><small>${tab === 'top' ? 'a shirt' : 'pants'}</small></button>`;
+  $q('#wdGrid').innerHTML = plus + list.map(i => {
     const tags = tab === 'top' ? [cur.right === i.id && 'R', cur.left === i.id && 'L'].filter(Boolean) : [];
     return `<button class="wd-item${sel(i.id) ? ' on' : ''}" data-id="${esc(i.id)}" title="${esc(i.desc)}">
       <img loading="lazy" alt="" src="${BASE}${esc(i.id)}/${tab}.webp">
@@ -5692,6 +5770,7 @@ card.addEventListener('click', async e => {
   if (b.dataset.k){ tab = b.dataset.k; return render(); }
   if (b.dataset.t){ theme = b.dataset.t; return render(); }
   if (b.dataset.m){ mode = b.dataset.m; if (mode !== 'whole' && !cur.top) { mode = 'whole'; say('Pick a top first'); } return render(); }
+  if (b.dataset.a === 'roblox'){ try { dispatchEvent(new CustomEvent('grug:import-roblox', { detail: { part: tab === 'top' ? 'shirt' : 'pants' } })); } catch (x) {} return; }
   if (b.dataset.a === 'resetArms'){ cur.right = cur.left = null; mode = 'whole'; render(); return apply().catch(() => say("Couldn't change the arms")); }
   const id = b.dataset.id; if (!id) return;
   const it = byId(id);
@@ -5712,6 +5791,12 @@ fetch(BASE + 'wardrobe.json').then(r => r.ok ? r.json() : Promise.reject(r.statu
 // for agents
 if (window.GrugStudio) Object.assign(window.GrugStudio, {
   wardrobe: () => items.map(i => ({ id: i.id, name: i.name, theme: i.theme, desc: i.desc })),
+  worn: () => ({ top: cur.top, bottom: cur.bottom, mixed: !!(cur.right || cur.left) }),
+  // clothes that aren't in the wardrobe (converted from a Roblox catalog picture): shirt and/or pants as 585 x 559 template canvases
+  wearTemplates: async o => { o = o || {}; const copy = c => { const n = cnv(TW, TH); n.getContext('2d').drawImage(c, 0, 0); return n; };
+    if (o.shirt) { state.rawShirt = copy(o.shirt); cur.top = cur.right = cur.left = null; }
+    if (o.pants) { state.rawPants = copy(o.pants); cur.bottom = null; }
+    alignedData = null; state.built = true; applyFX(); if (GrugStudio._outfitWorn) GrugStudio._outfitWorn(true); render(); worn(); return { top: cur.top, bottom: cur.bottom }; },
   wearTop: async (id, o) => { o = o || {}; const f = v => { if (v == null) return null; const i = items.find(i => i.id === v || slugish(i.name) === slugish(v)); if (!i) throw new Error(`No top "${v}". GrugStudio.wardrobe() lists them.`); return i.id; };
     cur.top = f(id); cur.right = f(o.rightArm); cur.left = f(o.leftArm); tab = 'top'; render(); await apply(); return { top: cur.top, rightArm: cur.right || cur.top, leftArm: cur.left || cur.top }; },
   wearBottom: async id => { const i = items.find(i => i.id === id || slugish(i.name) === slugish(id)); if (!i) throw new Error(`No bottoms "${id}". GrugStudio.wardrobe() lists them.`); cur.bottom = i.id; tab = 'bottom'; render(); await apply(); return { bottom: cur.bottom }; },
@@ -5805,7 +5890,10 @@ words('#pgAnim .pg-head p', 'See how your character moves.');
 { const r = $q('#restart'); if (r && !embed && !$q('.kid-dev')) { const p = document.createElement('p'); p.className = 'kid-dev'; p.innerHTML = 'Making a game with an AI agent? <a href="/agents/studio/">Use the agents\' studio</a>.'; r.after(p); } }
 
 /* ---------- Back / Next: walks the tabs in order, then on to the games ---------- */
-const ORDER = ['head', 'hair', 'brow', 'eye', 'mouth', 'shirt', 'finish'];
+// the Minecraft maker (body.mc, src/character/merge.js) has a skin colour, clothes and a download: no hair or face
+const ALL = ['head', 'hair', 'brow', 'eye', 'mouth', 'shirt', 'finish'], MCORDER = ['head', 'shirt', 'finish'];
+const isMc = () => document.body.classList.contains('mc');
+const order = () => isMc() ? MCORDER : ALL;
 const STEP = { head: 'Head', hair: 'Hair', brow: 'Eyebrows', eye: 'Eyes', mouth: 'Mouth', shirt: 'Outfit', finish: 'Done' };
 const here = () => { const v = S.status().view; return v === 'hairShape' || v === 'hairTuft' ? 'hair' : v === 'paint' || v === 'anim' ? 'shirt' : v; };
 const panel = $q('#panel');
@@ -5815,19 +5903,18 @@ if (panel && !$q('.kid-steps')) {
   panel.appendChild(bar);
   const back = $q('#kidBack'), next = $q('#kidNext'), count = $q('#kidCount');
   const draw = () => {
-    const i = Math.max(0, ORDER.indexOf(here())), last = i === ORDER.length - 1;
+    const ORDER = order(), i = Math.max(0, ORDER.indexOf(here())), last = i === ORDER.length - 1;
     back.disabled = i === 0; back.style.visibility = i === 0 ? 'hidden' : '';
     count.textContent = (i + 1) + ' of ' + ORDER.length;
-    next.innerHTML = last ? (embed ? 'Looks good' : 'Play in the Arcade' + ARROW) : 'Next: ' + STEP[ORDER[i + 1]] + ARROW;
-    next.hidden = last && embed;
+    next.innerHTML = last ? (embed ? 'Looks good' : '') : 'Next: ' + (isMc() && ORDER[i + 1] === 'finish' ? 'Download' : STEP[ORDER[i + 1]]) + ARROW;
+    next.hidden = last;   // the last page has its own buttons (the storefront has no Games section for now, so no "Play in the Arcade")
   };
-  back.addEventListener('click', () => { const i = ORDER.indexOf(here()); if (i > 0) C.setCat(ORDER[i - 1]); });
+  back.addEventListener('click', () => { const ORDER = order(), i = ORDER.indexOf(here()); if (i > 0) C.setCat(ORDER[i - 1]); });
   next.addEventListener('click', () => {
-    const i = ORDER.indexOf(here());
+    const ORDER = order(), i = ORDER.indexOf(here());
     if (i < ORDER.length - 1) return C.setCat(ORDER[Math.max(0, i) + 1]);
-    const a = $q('#toArcade'); if (a) a.click();   // saves the character, plays as it, opens the Arcade (outfits.js)
   });
-  new MutationObserver(draw).observe(document.body, { attributes: true, attributeFilter: ['data-cat'] });
+  new MutationObserver(draw).observe(document.body, { attributes: true, attributeFilter: ['data-cat', 'class'] });
   addEventListener('grug:studio', draw);
   draw();
 }
@@ -5838,12 +5925,203 @@ let seen = false; try { seen = !!localStorage.getItem(KEY); } catch (e) {}
 const first = $q('#pgCreate');
 if (first && !seen && !embed) {
   const d = document.createElement('div'); d.className = 'kid-hi'; d.setAttribute('role', 'note');
-  d.innerHTML = '<b>Make your own Grug character!</b>Go tab by tab with <b style="display:inline;font-size:inherit">Next</b>, or roll the dice for a surprise. When you like it, play as it in every Grug game.<button type="button" aria-label="Close this tip" title="Got it">×</button>';
+  d.innerHTML = '<b>Make your own character!</b>Go tab by tab with <b style="display:inline;font-size:inherit">Next</b>, or roll the dice for a surprise.<button type="button" aria-label="Close this tip" title="Got it">×</button>';
   first.prepend(d);
   const done = () => { d.remove(); try { localStorage.setItem(KEY, '1'); } catch (e) {} };
   d.querySelector('button').addEventListener('click', done);
   const n = $q('#kidNext'); if (n) n.addEventListener('click', done, { once: true });
 }
+})();
+</script>
+<script id="grug-merge">
+/* ===== One Character Studio: the blocky avatar and the Minecraft skin in the same panel (/character/) =====
+   The owner's call (December 2026): one editor, one panel on the right, and whatever you are wearing follows you when you
+   switch between "Blocky avatar" and "Minecraft skin". The Roblox to Minecraft converter is the wardrobe's first tile,
+   "Import from Roblox", and what it converts is worn by both.
+
+   How: the Minecraft engine (agents/minecraft/studio.js) runs in a same-origin iframe, /minecraft/view/, that shows only
+   its 3D mannequin over the studio's own canvas. This layer drives it through window.GrugMinecraft in that frame:
+     - a wardrobe top or bottom is the same id in both, so it is set by id (the Minecraft copy was made by
+       src/minecraft/convert.py, which cleans bare skin and shading properly);
+     - anything else the avatar wears (the starting outfit, a painted one, mixed sleeves) is resized face by face from
+       the 585 x 559 shirt / pants templates into a skin layer (toLayer) and handed over with GrugMinecraft.wearLayer;
+     - a Roblox catalog picture goes to GrugMinecraft.importRoblox, and the layer it makes comes back the other way
+       (toTemplate) for the avatar to wear with GrugStudio.wearTemplates.
+   A Roblox box and a Minecraft box unfold the same way, so each face maps onto the face of the same name.
+   Not in the agents' studio (body.agent) and not inside the Grug Studio game (?embed). */
+(() => {
+'use strict';
+if (document.body.classList.contains('agent') || /[?&]embed\b/.test(location.search)) return;
+const S = window.GrugStudio, C = window.__creator; if (!S || !C || !S.worn) return;
+const $q = s => document.querySelector(s);
+const say = m => { try { GRUG.toast(m); } catch (e) {} };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- the two layouts ---------- */
+const box = (u, v, w, h, d) => ({ U: [u + d, v, w, d], D: [u + d + w, v, w, d], R: [u, v + d, d, h], F: [u + d, v + d, w, h], L: [u + d + w, v + d, d, h], B: [u + 2 * d + w, v + d, w, h] });
+const MCB = { body: box(16, 16, 8, 12, 4), rarm: box(40, 16, 4, 12, 4), larm: box(32, 48, 4, 12, 4), rleg: box(0, 16, 4, 12, 4), lleg: box(16, 48, 4, 12, 4) };
+const SHIRT = [['body', TORSO], ['rarm', RLIMB], ['larm', LLIMB]], PANTS = [['rleg', RLIMB], ['lleg', LLIMB]];
+const FACES = ['F', 'B', 'L', 'R', 'U', 'D'];
+// a shirt or pants template → a Minecraft clothing layer (res 64 or 128), bare (see-through) parts left clear
+function toLayer(tpl, parts, res) {
+  const k = res / 64, c = cnv(res, res), x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  for (const [p, T] of parts) for (const f of FACES) { const [tx, ty, tw, th] = T[f], [u, v, w, h] = MCB[p][f]; x.drawImage(tpl, tx + 2, ty + 2, tw - 4, th - 4, u * k, v * k, w * k, h * k); }
+  const d = x.getImageData(0, 0, res, res), a = d.data; for (let i = 3; i < a.length; i += 4) a[i] = a[i] > 127 ? 255 : 0; x.putImageData(d, 0, 0);
+  return c;
+}
+// a Minecraft clothing layer → a shirt or pants template
+function toTemplate(layer, parts) {
+  const k = layer.width / 64, c = cnv(TW, TH), x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  for (const [p, T] of parts) for (const f of FACES) { const [tx, ty, tw, th] = T[f], [u, v, w, h] = MCB[p][f]; x.drawImage(layer, u * k, v * k, w * k, h * k, tx, ty, tw, th); }
+  return c;
+}
+
+/* ---------- the Minecraft view (made the first time it is needed) ---------- */
+let frame = null, mcReady = null, mcOn = false;
+const given = { shirt: null, pants: null };   // the template canvases the Minecraft side already wears a layer for
+function fit() {   // keep the mannequin clear of the top bar and the panel
+  if (!frame || !frame.contentDocument) return;
+  const p = $q('#panel').getBoundingClientRect(), st = frame.contentDocument.documentElement.style, side = p.left > innerWidth * 0.3;
+  st.setProperty('--pad-t', '5.5rem'); st.setProperty('--pad-r', side ? Math.round(innerWidth - p.left) + 'px' : '0px'); st.setProperty('--pad-b', side ? '0px' : Math.round(innerHeight - p.top) + 'px');
+  try { frame.contentWindow.dispatchEvent(new Event('resize')); } catch (e) {}
+}
+function mc() {
+  if (!mcReady) {
+    frame = document.createElement('iframe'); frame.id = 'mcView'; frame.title = 'Your Minecraft skin in 3D'; frame.src = '/minecraft/view/';
+    $q('#view3d').after(frame);
+    mcReady = new Promise((res, rej) => frame.addEventListener('load', async () => {
+      try { const M = frame.contentWindow.GrugMinecraft; await M.whenReady; fit(); res(M); } catch (e) { rej(e); }
+    }));
+    addEventListener('resize', fit);
+  }
+  return mcReady;
+}
+// make the Minecraft mannequin wear what the avatar wears
+let pushN = 0;
+async function push() {
+  if (!mcOn) return;
+  const n = ++pushN, M = await mc(); if (n !== pushN) return;
+  const w = S.worn(), g = S.get(), o = { skin: g.skin, name: g.name || '' }, top = w.top && !w.mixed;
+  if (top) o.top = w.top;
+  if (w.bottom) o.bottom = w.bottom;
+  try {
+    await M.set(o);
+    if (!top && given.shirt !== state.rawShirt) { await M.wearLayer('shirt', { 64: toLayer(state.rawShirt, SHIRT, 64), 128: toLayer(state.rawShirt, SHIRT, 128) }, 'Your shirt'); given.shirt = state.rawShirt; }
+    else if (!top) await M.set({ top: 'rbx-shirt' });
+    if (!w.bottom && given.pants !== state.rawPants) { await M.wearLayer('pants', { 64: toLayer(state.rawPants, PANTS, 64), 128: toLayer(state.rawPants, PANTS, 128) }, 'Your pants'); given.pants = state.rawPants; }
+    else if (!w.bottom) await M.set({ bottom: 'rbx-pants' });
+  } catch (e) { console.error(e); }
+}
+let pushT = 0; const pushSoon = () => { clearTimeout(pushT); pushT = setTimeout(push, 120); };
+addEventListener('grug:wardrobe', pushSoon);
+addEventListener('grug:studio', pushSoon);
+// not every control announces itself (the skin swatches, the name box): anything touched in the panel is checked too
+['click', 'input', 'change'].forEach(t => $q('#panel').addEventListener(t, () => { if (mcOn) setTimeout(pushSoon, 60); }));
+
+/* ---------- the switch ---------- */
+const sw = document.createElement('div'); sw.id = 'makeSwitch'; sw.setAttribute('role', 'tablist'); sw.setAttribute('aria-label', 'What to make');
+sw.innerHTML = '<button role="tab" data-make="avatar" class="on" aria-selected="true">Blocky avatar</button><button role="tab" data-make="minecraft" aria-selected="false">Minecraft skin</button>';
+document.body.appendChild(sw);
+const headWord = $q('#cats .cat[data-c="head"] span');
+function skinTab() {   // the Head page is the skin colour in the Minecraft maker
+  if (!mcOn || document.body.dataset.cat !== 'head') return;
+  const t = document.querySelectorAll('#subtabs .subtab').item(1); if (t && !t.classList.contains('on')) t.click();
+}
+function setMake(m) {
+  mcOn = m === 'minecraft';
+  document.body.classList.toggle('mc', mcOn);
+  sw.querySelectorAll('button').forEach(b => { const on = b.dataset.make === m; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  if (headWord) headWord.textContent = mcOn ? 'Skin' : 'Head';
+  const done = $q('#doneTitle');
+  if (mcOn) {
+    mc().then(fit); push();
+    const v = S.status().view; if (v !== 'head' && v !== 'shirt' && v !== 'finish') C.setCat('shirt');
+    skinTab();
+  } else {
+    const t = document.querySelectorAll('#subtabs .subtab').item(0); if (t && document.body.dataset.cat === 'head' && !t.classList.contains('on')) t.click();
+  }
+  try { history.replaceState(null, '', mcOn ? '?make=minecraft' : location.pathname); } catch (e) {}
+}
+sw.addEventListener('click', e => { const b = e.target.closest('[data-make]'); if (b) setMake(b.dataset.make); });
+new MutationObserver(skinTab).observe(document.body, { attributes: true, attributeFilter: ['data-cat'] });
+
+/* ---------- the Minecraft download, on the Done page ---------- */
+const s3 = $q('#s3');
+if (s3) {
+  const d = document.createElement('div'); d.id = 'mcDone'; d.className = 'g-card card';
+  d.innerHTML = `<h2 class="ttl">Your Minecraft skin</h2>
+    <div class="mc-res" role="group" aria-label="How sharp"><button data-res="128" class="on">Super sharp<small>HD, for Bedrock</small></button><button data-res="64">Classic<small>Every Minecraft</small></button></div>
+    <button id="mcDl" class="g-btn g-btn--primary full" type="button">Download my skin</button>
+    <details><summary>How do I put it in Minecraft?</summary>
+      <h3>Phone, tablet or Windows (Bedrock)</h3><ol><li>Open Minecraft and tap <b>Dressing Room</b>.</li><li>Go to <b>Classic Skins</b>, then <b>Owned</b>, and tap <b>Import</b>.</li><li>Tap <b>Choose New Skin</b> and pick the file.</li></ol>
+      <h3>Java on a computer</h3><ol><li>Download the <b>Classic</b> skin.</li><li>Open the Launcher, go to <b>Skins</b>, then <b>New skin</b>.</li><li>Pick the file and click <b>Save &amp; Use</b>.</li></ol>
+    </details>`;
+  s3.prepend(d);
+  d.addEventListener('click', async e => {
+    const r = e.target.closest('[data-res]');
+    if (r) { d.querySelectorAll('[data-res]').forEach(b => b.classList.toggle('on', b === r)); (await mc()).set({ res: +r.dataset.res }); return; }
+    if (e.target.closest('#mcDl')) { try { const M = await mc(); await push(); await M.set({ name: S.get().name || '' }); const out = await M.download(); say('Saved ' + ((out && out.file) || 'your skin')); } catch (x) { console.error(x); say("Couldn't save the skin"); } }
+  });
+}
+
+/* ---------- Import from Roblox ---------- */
+const EX = [['suit-jacket', 'Suit jacket'], ['blue-jacket', 'Blue jacket'], ['jeans', 'Jeans'], ['cami-and-shorts', 'Cami and shorts']];
+const exSrc = id => `/agents/minecraft/roblox-examples/${id}.png`;
+const sheet = document.createElement('div'); sheet.id = 'rbxSheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'rbxTitle');
+sheet.innerHTML = `<div class="rbx-box">
+  <button class="rbx-x" type="button" aria-label="Close">×</button>
+  <h2 id="rbxTitle">Import from Roblox</h2>
+  <div class="rbx-demo" aria-hidden="true">
+    <div class="d-drop"></div>
+    <div class="d-out" style="background-image:url(/static/grug/tools/roblox-import-demo-result.webp)"></div>
+    <div class="d-pic" style="background-image:url(${exSrc('blue-jacket')})"></div>
+    <svg class="d-hand" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" fill="#1F1A17" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="rbx-zone" id="rbxZone" role="button" tabindex="0"><b>Drop a Roblox shirt or pants picture here</b><span>or paste it, or click to choose</span></div>
+  <input type="file" id="rbxFile" accept="image/*" hidden>
+  <div class="rbx-ex">${EX.map(([id, n]) => `<button type="button" data-ex="${id}"><img src="${exSrc(id)}" alt="" loading="lazy">${esc(n)}</button>`).join('')}</div>
+  <p class="rbx-msg" id="rbxMsg" role="status"></p></div>`;
+document.body.appendChild(sheet);
+const msg = (t, err) => { const m = $q('#rbxMsg'); m.textContent = t || ''; m.className = 'rbx-msg' + (err ? ' err' : ''); };
+const open = () => { msg(''); sheet.classList.add('open'); mc(); $q('#rbxZone').focus(); };
+const close = () => sheet.classList.remove('open');
+let busy = false;
+async function importRoblox(src, name) {
+  if (busy) return; busy = true; msg('Converting…');
+  try {
+    const M = await mc(), r = await M.importRoblox(src, { name, keepTop: true }), o = {};
+    if (r.kind === 'shirt' || r.kind === 'outfit') o.shirt = toTemplate(M.layerOf('shirt')[128], SHIRT);
+    if (r.kind === 'pants' || r.kind === 'outfit') o.pants = toTemplate(M.layerOf('pants')[128], PANTS);
+    await S.wearTemplates(o);
+    if (o.shirt) given.shirt = state.rawShirt;      // the Minecraft side already has these, straight from the picture
+    if (o.pants) given.pants = state.rawPants;
+    close(); say(r.kind === 'pants' ? 'Wearing the pants' : r.kind === 'shirt' ? 'Wearing the shirt' : 'Wearing the outfit');
+  } catch (e) { console.error(e); msg(/bare mannequin/.test(e.message || '') ? "That picture has no shirt or pants on it." : "Couldn't read that picture. Use the item's picture from the Roblox catalog.", true); }
+  finally { busy = false; }
+}
+const fromFile = f => { if (!f || !/^image\//.test(f.type)) return msg('That is not a picture.', true); const u = URL.createObjectURL(f); importRoblox(u, (f.name || '').replace(/\.[a-z0-9]+$/i, '').slice(0, 24)).finally(() => URL.revokeObjectURL(u)); };
+addEventListener('grug:import-roblox', open);
+sheet.addEventListener('click', e => {
+  if (e.target === sheet || e.target.closest('.rbx-x')) return close();
+  const ex = e.target.closest('[data-ex]'); if (ex) return importRoblox(exSrc(ex.dataset.ex), (EX.find(x => x[0] === ex.dataset.ex) || [])[1]);
+  if (e.target.closest('#rbxZone')) $q('#rbxFile').click();
+});
+$q('#rbxFile').addEventListener('change', e => { fromFile(e.target.files[0]); e.target.value = ''; });
+const zone = $q('#rbxZone');
+zone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $q('#rbxFile').click(); } });
+['dragenter', 'dragover'].forEach(t => sheet.addEventListener(t, e => { e.preventDefault(); zone.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => sheet.addEventListener(t, e => { e.preventDefault(); zone.classList.remove('over'); }));
+sheet.addEventListener('drop', e => fromFile(e.dataTransfer && e.dataTransfer.files[0]));
+addEventListener('paste', e => { if (!sheet.classList.contains('open')) return; const f = [...(e.clipboardData ? e.clipboardData.files : [])][0]; if (f) { e.preventDefault(); fromFile(f); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) close(); });
+
+/* ---------- start: /character/?make=minecraft opens the Minecraft maker, &import=roblox the import sheet ---------- */
+const q = new URLSearchParams(location.search);
+S.whenReady.then(() => {
+  if (q.get('make') === 'minecraft') setMake('minecraft');
+  if (q.get('import') === 'roblox') { C.setCat('shirt'); open(); }
+});
+window.GrugMerge = { setMake, make: () => (mcOn ? 'minecraft' : 'avatar'), push, importRoblox, minecraft: mc };
 })();
 </script>
 <!--/go:js--></body>

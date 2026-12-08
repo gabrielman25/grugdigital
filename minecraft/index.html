@@ -1,141 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" data-g-theme="light" data-plain>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Minecraft Skin Studio · Make a skin or convert Roblox clothes · Grug</title>
-<!-- seo: written by src/seo/seo_head.py (re-run it, don't edit by hand) -->
-<meta property="og:site_name" content="Grug Digital">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Minecraft Skin Studio · Make a skin or convert Roblox clothes · Grug">
-<meta property="og:description" content="Make a Minecraft skin for free: pick a shirt and pants, or turn a Roblox shirt or pants into a skin. HD for Bedrock or classic for every Minecraft.">
-<meta property="og:url" content="https://grugdigital.com/minecraft/">
-<meta property="og:image" content="https://grugdigital.com/static/og/grug-avatar-studio-custom-roblox-avatars.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Custom avatars made in Grug Digital">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Minecraft Skin Studio · Make a skin or convert Roblox clothes · Grug">
-<meta name="twitter:description" content="Make a Minecraft skin for free: pick a shirt and pants, or turn a Roblox shirt or pants into a skin. HD for Bedrock or classic for every Minecraft.">
-<meta name="twitter:image" content="https://grugdigital.com/static/og/grug-avatar-studio-custom-roblox-avatars.jpg">
-<meta name="twitter:image:alt" content="Custom avatars made in Grug Digital">
-<link rel="canonical" href="https://grugdigital.com/minecraft/">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://grugdigital.com/#org","name":"Grug Digital","alternateName":"Grug","url":"https://grugdigital.com/","logo":{"@type":"ImageObject","url":"https://grugdigital.com/static/arcade/grug-digital-logo.png"},"sameAs":["https://www.youtube.com/@PolySwitchOfficial","https://www.instagram.com/grugdigital","https://discord.gg/3ENePvNGJy","https://polysw.itch.io/"]},{"@type":"WebApplication","name":"Grug Minecraft Skin Maker","url":"https://grugdigital.com/minecraft/","applicationCategory":"DesignApplication","operatingSystem":"Any (web browser)","description":"A free Minecraft skin maker: pick a shirt, pants and a skin colour on a blocky character, or convert a Roblox shirt or pants, and download the skin, HD 128x128 for Bedrock or classic 64x64.","offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"publisher":{"@id":"https://grugdigital.com/#org"},"keywords":"Grug Digital, custom avatar, Roblox alternative, Roblox asset creator, free 3D game assets, Roblox avatar maker, R6 avatar, blocky games, browser games, low poly"}]}</script>
-<!-- /seo -->
-<meta name="description" content="Make your own Minecraft skin for free: pick a shirt and pants from the wardrobe, or turn a Roblox shirt or pants into a Minecraft skin. HD skins for Bedrock, classic skins for every Minecraft.">
-<link rel="icon" href="/favicon.png">
-<link rel="stylesheet" href="/static/grug/grug.css">
-<link rel="stylesheet" href="/static/grug/site.css">
-<link rel="stylesheet" href="/static/grug/studio.css">
-<script src="/static/grug/grug.js" defer></script>
+<title>Minecraft Skin Studio · Grug</title>
+<!-- The Minecraft skin maker is part of the Character Studio now (/character/, December 2026): this address sends people
+     there with the Minecraft maker open. /minecraft/#roblox (the old Roblox to Minecraft tab) also opens the import sheet. -->
+<link rel="canonical" href="https://grugdigital.com/character/">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=/character/?make=minecraft">
+<script>location.replace('/character/?make=minecraft' + (location.hash === '#roblox' ? '&import=roblox' : ''));</script>
 </head>
-<body class="g-root" data-g-accent="green">
-<!-- AI agent reading this page: the version of this studio made for agents, with its API and guide, is https://grugdigital.com/agents/minecraft/ -->
-<header class="st-bar">
-  <a class="st-back" href="/studio/" aria-label="All character makers" title="All character makers"><i data-g-icon="arrow_left"></i></a>
-  <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
-  <nav class="st-switch" aria-label="Character Studio">
-    <a href="/character/">Blocky avatar</a>
-    <a href="/minecraft/" id="swSkin" class="is-on">Minecraft skin</a>
-    <a href="/minecraft/#roblox" id="swRoblox">From Roblox</a>
-  </nav>
-</header>
-<main>
-  <div class="s-col">
-    <h1 class="g-h2" style="margin:1.5rem 0 0" id="mcTitle">Make a Minecraft skin</h1>
-    <div class="mc">
-      <section class="mc-view" aria-label="Your skin in 3D">
-        <div class="mv" id="mv"><canvas id="view" aria-label="Your Minecraft skin on a blocky character, in 3D"></canvas></div>
-        <div class="mv-bar">
-          <button class="g-btn g-btn--sm" data-cam="front">Front</button>
-          <button class="g-btn g-btn--sm" data-cam="back">Back</button>
-          <button class="g-btn g-btn--sm" id="walk">Walk</button>
-        </div>
-      </section>
-
-      <div class="mc-steps">
-        <section class="g-card" aria-labelledby="mc1">
-          <h2 id="mc1">Clothes</h2>
-          <div class="tabs" role="tablist"><button class="on" data-tab="top">Shirts</button><button data-tab="bottom">Pants</button><button data-tab="roblox">From Roblox</button></div>
-          <div id="wardrobe">
-            <div class="themes" id="themes"></div>
-            <div class="grid" id="grid"><p class="msg">Getting the clothes…</p></div>
-          </div>
-          <div id="roblox" hidden>
-            <div class="drop" id="rDrop" role="button" tabindex="0">
-              <b>Drop a Roblox catalog picture</b>
-              <span>A shirt or pants, as the catalog shows it. Or paste it, or click to choose.</span>
-            </div>
-            <input type="file" id="rFile" accept="image/*" hidden>
-            <div class="rex" id="rEx"></div>
-            <button class="g-btn g-btn--sm" id="rChoose" style="margin-top:.8rem"><i data-g-icon="arrow_down_to_bracket"></i>Choose a picture</button>
-            <div class="msg" id="rMsg"></div>
-          </div>
-          <div class="msg" id="outfitMsg"></div>
-        </section>
-
-        <section class="g-card" aria-labelledby="mc2">
-          <h2 id="mc2">Skin colour</h2>
-          <div class="tones" id="tones"></div>
-        </section>
-
-        <section class="g-card" aria-labelledby="mc3">
-          <h2 id="mc3">Download</h2>
-          <input class="g-input g-input--pill" type="text" id="name" maxlength="24" placeholder="Name your skin" autocomplete="off" aria-label="Your skin's name">
-          <div class="res" role="group" aria-label="How sharp">
-            <div class="seg"><button data-res="128" class="on">Super sharp<small>HD, for Bedrock</small></button><button data-res="64">Classic<small>Every Minecraft</small></button></div>
-          </div>
-          <div id="resBig"></div>
-          <div class="flat" style="margin-top:.8rem"><canvas id="flat" width="128" height="128" aria-label="Your skin file"></canvas>
-            <button class="g-btn g-btn--primary g-btn--lg" data-g-accent="lime" id="download">Download my skin</button></div>
-          <div class="msg" id="exportMsg"></div>
-          <details class="mc-how">
-          <summary>How do I put it in Minecraft?</summary>
-          <div>
-            <h3>Minecraft on a phone, tablet or Windows (Bedrock)</h3>
-            <ol>
-              <li>Open Minecraft and tap <b>Dressing Room</b>.</li>
-              <li>Go to <b>Classic Skins</b>, then <b>Owned</b>, and tap <b>Import</b>.</li>
-              <li>Tap <b>Choose New Skin</b> and pick the file you downloaded.</li>
-            </ol>
-            <h3>Minecraft Java on a computer</h3>
-            <ol>
-              <li>Download the <b>Classic</b> skin.</li>
-              <li>Open the Minecraft Launcher and go to <b>Skins</b>, then <b>New skin</b>.</li>
-              <li>Pick the file you downloaded and click <b>Save &amp; Use</b>.</li>
-            </ol>
-          </div>
-        </details>
-        </section>
-      </div>
-    </div>
-
-    <section class="s-sec g-card s-join">
-      <h2 class="g-h2">Get new packs and tools first</h2>
-      <div class="s-row">
-        <a class="g-btn g-btn--primary" data-g-accent="blue" href="https://discord.gg/3ENePvNGJy" rel="noopener"><i data-g-icon="speech_bubble"></i>Join the Discord</a>
-        <a class="g-btn g-btn--primary" data-g-accent="orange" href="https://polysw.itch.io/" rel="noopener"><i data-g-icon="heart"></i>Follow on itch.io</a>
-      </div>
-    </section>
-    <p class="g-small" style="text-align:center;margin:1.5rem 0 2.5rem">Free, and it all stays in your browser. Minecraft is a trademark of Mojang Synergies AB and Roblox of Roblox Corporation. Grug Digital isn't part of either.</p>
-  </div>
-</main>
-<div class="toast" id="toast" role="status"></div>
-<script src="/agents/minecraft/studio.js"></script>
-<script>
-/* "From Roblox" is its own section of the Character Studio: /minecraft/#roblox opens that tab, and the bar and the
-   title follow whichever tab is open. */
-(function () {
-  var tabs = document.querySelectorAll('.tabs button'), title = document.getElementById('mcTitle');
-  function mark() {
-    var rb = document.querySelector('.tabs [data-tab="roblox"]').classList.contains('on');
-    document.getElementById('swRoblox').classList.toggle('is-on', rb); document.getElementById('swSkin').classList.toggle('is-on', !rb);
-    title.textContent = rb ? 'Roblox to Minecraft' : 'Make a Minecraft skin';
-  }
-  tabs.forEach(function (b) { b.addEventListener('click', function () { setTimeout(mark, 0); }); });
-  function fromHash() { var t = location.hash === '#roblox' ? 'roblox' : null; if (t) document.querySelector('.tabs [data-tab="roblox"]').click(); else if (document.querySelector('.tabs [data-tab="roblox"]').classList.contains('on')) document.querySelector('.tabs [data-tab="top"]').click(); mark(); }
-  addEventListener('hashchange', fromHash); fromHash();
-})();
-</script>
-</body>
+<body><p><a href="/character/?make=minecraft">Make a Minecraft skin in the Grug Character Studio</a></p></body>
 </html>

@@ -904,6 +904,14 @@ const api = window.GrugMinecraft = {
   paintOutfit, prompt: o => prompt(o), copyTemplate, copyPrompt, downloadTemplate, templateDataURL: () => ensureReference().canvas.toDataURL('image/png'),
   wear: async (image, o) => { await whenReady; await loadPainted(image, { review: !!(o && o.review) }); if (o && o.review) return status(); const st = await wearIt(); return { ...st, match: painted.match, note: painted.match < 0.8 ? 'The silhouette match is low: check the 3D view; if it looks wrong, ask Gemini again for the same picture with nothing moved.' : 'Looks lined up.' }; },
   importRoblox: async (image, o) => { await whenReady; return importRoblox(image, o); },
+  // The Character Studio (/character/, src/character/merge.js) keeps one outfit across its makers. wearLayer puts a
+  // clothing layer it converted from the blocky avatar's shirt or pants on the mannequin (part: 'shirt' or 'pants';
+  // layers: { 64, 128 } canvases in the skin layout, bare skin transparent). layerOf hands back the layer made by
+  // importRoblox, so the avatar can wear the same thing.
+  wearLayer: async (part, layers, name) => { await whenReady; if (part !== 'shirt' && part !== 'pants') throw new Error("part is 'shirt' or 'pants'.");
+    state.rbx[part] = { 64: layers[64], 128: layers[128], under: false, name: String(name || (part === 'shirt' ? 'Your shirt' : 'Your pants')).slice(0, 24) };
+    state[part === 'shirt' ? 'top' : 'bottom'] = 'rbx-' + part; await rebuild(); renderGrid(); return get(); },
+  layerOf: part => state.rbx[part] ? { 64: state.rbx[part][64], 128: state.rbx[part][128], name: state.rbx[part].name } : null,
   robloxExamples: () => RBX_EXAMPLES.map(e => ({ ...e, url: location.origin + exSrc(e.id) })),
   wearIt, match: () => painted ? painted.match : null, autoAlign: () => painted ? autoAlign() : null,
   skinDataURL: () => skin ? skin.toDataURL('image/png') : null, download,

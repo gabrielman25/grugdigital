@@ -18,7 +18,7 @@ unasked.
 | `/packs/` | every itch.io pack: a tray of categories, sort pills, cover cards with price stickers that open the itch.io page | teal |
 | `/gold/` | Grug Gold: the offer, Join on Gumroad, and the box where a member types their licence key | purple |
 | `/wallet/` | the name, the PIN, the Pearls and Gold status, all in this browser | yellow |
-| `/toolbox/` | the tools, each with a picture, in two sections: **Character Studio** (blocky avatar, Minecraft skin, Roblox to Minecraft) and **Game engines** (Grug 3D 4 and Grug 3D Chroma, on itch.io). The owner left Icon Studio and Liminal out. (`tools/` is a legacy address, so the page is `toolbox/`) | blue |
+| `/toolbox/` | the tools, each with a picture, in two sections: **Character Studio** (blocky avatar, Minecraft skin, Import from Roblox: three doors into the one editor) and **Game engines** (Grug 3D 4 and Grug 3D Chroma, on itch.io). The owner left Icon Studio and Liminal out. (`tools/` is a legacy address, so the page is `toolbox/`) | blue |
 | `/studio/` | the Character Studio's start page: "What do you want to make?" and the three makers | (none) |
 
 - **`static/grug/grug.css` and `grug.js` are the brand kit**, written by `python3 src/brand/build.py` (fonts, tokens,
@@ -30,12 +30,21 @@ unasked.
 - **Joining the Discord and following on itch.io are what the owner most wants from a visit.** Every storefront page
   ends with the follow card ("Get new packs and tools first": the two buttons), the home page has the two big follow
   covers under the doors, and the footer lists both. Keep them on any new page.
-- **The Character Studio is three makers under one roof**: the blocky avatar (`/character/`, the Avatar Studio), the
-  Minecraft skin and Roblox to Minecraft (both `/minecraft/`; `#roblox` opens the Roblox tab). `/studio/` is where a
-  visitor picks one, `static/grug/studio.css` is the bar across the top of `/studio/` and `/minecraft/` (back to the
-  chooser, the logo, the three-way switch) and the Minecraft maker's controls, and the Avatar Studio's Back button goes
-  to `/studio/`. They are still two engines on two pages, not one program. Tool pictures are
-  `static/grug/tools/*.webp` (960x576): retake them when a maker's look changes.
+- **The Character Studio is ONE editor: `/character/`** (the owner's call, December 2026; he likes the Avatar Studio's
+  interface, so that panel is the editor). A switch under the top bar picks **Blocky avatar** or **Minecraft skin**; the
+  panel on the right stays the same, and **what you are wearing and your skin colour follow you across**. The Roblox to
+  Minecraft converter is the wardrobe's first tile, **Import from Roblox**: a sheet with a looping demo (a picture
+  dragged onto the box, then the character wearing it), a drop zone and four examples; what it converts is worn by both
+  characters. It is `src/character/merge.js` + `merge.css` (read the comment at the top of `merge.js`): the Minecraft
+  engine runs in a same-origin frame, `/minecraft/view/` (only its 3D mannequin), over the studio's canvas; wardrobe
+  pieces are set there by id, anything else is converted face by face between the 585 x 559 shirt / pants templates and
+  the Minecraft skin layout. In the Minecraft maker (`body.mc`) the hair, face and Moves tabs are put away, Head becomes
+  Skin (the colour swatches), and Done is the skin download (HD or Classic). `/character/?make=minecraft` opens it
+  directly, `&import=roblox` opens the import sheet, and `/minecraft/` redirects there. `/studio/` is still the start
+  page with the three picture cards (its bar and cards: `static/grug/studio.css`). Tool pictures are
+  `static/grug/tools/*.webp` (960x576): retake them when the studio's look changes. Test after any change to either
+  engine: switch makers with a wardrobe top on, with the starting outfit, and after an import; change the skin colour
+  in the Minecraft maker; download a skin.
 - **Hats in the Character Studio: asked for, not built.** The owner wants every maker to wear the hats from the hat
   packs. The repo has no hat models (the pack pages only list them) and the Avatar Studio has no hat slot, so it needs
   the hat `.glb` files from the owner first; a Minecraft skin is a flat picture, so a hat there can only be painted on
@@ -179,7 +188,8 @@ sends one; without it the layers are refreshed in place). Read `src/character/RE
   (`src/character/skin.css`, which replaced `classic.css` in December 2026: Schibsted Grotesk from
   `static/grug/fonts.css`, white pill top bar, pill buttons, lime for what is picked, flat colour, one soft shadow), with the
   My outfits and Wardrobe layers, and `players.css` / `players.js` on top: words under the tab icons, a Back / Next bar
-  that walks the tabs in order and ends on "Play in the Arcade", a short hello for first-timers, plain-words copy, and a
+  that walks the tabs in order (the last page has its own buttons; "Play in the Arcade" is gone while the storefront has
+  no Games section), a short hello for first-timers, plain-words copy, and a
   note that the Gemini step needs a grown-up for under-13s. It has **no** "Make with Claude" sheet, skill panel or agent
   instructions (`patch_studio.py` no longer adds them, and `patch_outfits.py` strips them from an older build). Old
   `?claude` and `?skill` links go to `/agents/`. **The one door for agents is `#agentDoor`** (`players.js`): a small,
@@ -201,13 +211,12 @@ sends one; without it the layers are refreshed in place). Read `src/character/RE
 
 ## Minecraft skins (`/minecraft/` for players, `/agents/minecraft/` for agents)
 
-One engine, `agents/minecraft/studio.js` (`window.GrugMinecraft`), on two pages. `/agents/minecraft/` is the full studio
-(Wardrobe, Gemini, From Roblox, colour sliders, the API), in the agents' dark look. `/minecraft/` is the people's page,
-part of the Character Studio, in the brand kit look (`static/grug/studio.css`): the Wardrobe (Shirts, Pants) **and From
-Roblox** (the owner merged the Roblox to Minecraft converter into it, December 2026), a skin colour, a name, Super sharp
-HD or Classic, download, how to put it in Minecraft. `data-plain` on `<html>` gives it plain words (`PLAIN` in the
-script); `data-kids`, the older switch, also hides Roblox imports and is no longer used by any page. Elements a page
-leaves out are stubs, so `/minecraft/` simply has no Gemini, slider or API markup: keep it that way. Downloads are free. Read
+One engine, `agents/minecraft/studio.js` (`window.GrugMinecraft`). `/agents/minecraft/` is the full studio for agents
+(Wardrobe, Gemini, From Roblox, colour sliders, the API), in the agents' dark look. **People make skins in the Character
+Studio** (`/character/?make=minecraft`, above): `/minecraft/` only redirects there, and `/minecraft/view/` is the bare
+3D mannequin that the Character Studio frames and drives (`data-plain` on `<html>` gives the engine plain words; every
+control it doesn't find on a page is a stub). `GrugMinecraft.wearLayer(part, { 64, 128 })` and `layerOf(part)` are how the
+Character Studio hands a clothing layer over and takes an imported one back. Downloads are free. Read
 `src/minecraft/README.md`. **The daily Roblox run** (`src/minecraft/daily/`: `find.py` then `make.py`) is for the owner:
 it converts bestselling paid catalog items into Minecraft skins and sends them to him. Those are other creators' designs:
 never put them on the site unless the owner says so for a specific item.
