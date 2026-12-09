@@ -133,6 +133,13 @@ unasked.
   ask, Product + FAQPage JSON-LD from `seo_head.py`), with pictures rendered from the pack's own `.glb` files
   (`src/packs/render/`). `src/packs/storefront.py` writes the pack cards into the HTML of `/packs/` and the home page so
   crawlers that don't run scripts (ChatGPT search) see them. See `src/packs/README.md`.
+- **`/roblox-to-minecraft/`** (December 2026): the search landing page for the **Roblox to Minecraft Skin Converter**,
+  which lives on itch.io (https://polysw.itch.io/roblox-to-minecraft, a separate HTML build that is not in this repo).
+  Brand kit look in lime, every button sends people to the itch.io page, and it promotes Grug Characters: General 1
+  (whose shirt and pants templates go through the converter). Hand-written; its head (WebApplication, VideoObject for
+  the YouTube tutorial, HowTo, FAQPage) comes from `roblox_to_minecraft()` in `src/seo/seo_head.py`, whose `RTM_FAQ`
+  must match the page's Questions word for word. Pictures in `static/tools/roblox-to-minecraft/` (rendered from the real
+  converter), tagged through `images.json`.
 - `/history/` shows every earlier home page. The blank "under construction" home (December 4 to 8, 2026) is the last
   commit before this one on `main` if it ever needs a place there.
 
