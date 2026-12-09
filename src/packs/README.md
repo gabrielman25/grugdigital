@@ -29,3 +29,21 @@ Packs whose textures are third-party (Hats & Headgear and Wings, Capes & Pet Gea
 CC BY-SA 4.0) carry that credit on the page and in their pictures' copyright line, instead of "All rights reserved".
 The pictures here aren't in `src/seo/images.json`: `images.py` tags them itself, so `tag_images.py` doesn't overwrite
 that credit.
+
+## Character packs (`/packs/grug-characters-general-1/`)
+
+`characters.json` (the words, by hand) and `characters.py` (the page and its pictures) make one page per character
+pack, in the same look as the accessory pages. The pictures are rendered from the pack's own `.glb` files
+(`render/README.md`), so they show the real models. The page states the facts plainly (counts, clip names, rig, scale,
+formats, engines, licence, the free character) and answers the usual questions, which `src/seo/seo_head.py` also writes
+as `FAQPage` and `Product` JSON-LD: that is what search engines and AI assistants read. Keep it in step with the itch.io
+page, and never list an engine or a format that isn't in the download.
+
+    python3 src/packs/characters.py [--images DIR]
+    python3 src/seo/seo_head.py
+
+## The storefront grids (`storefront.py`)
+
+`/packs/` and the home page fill their pack grids with a script, which most AI crawlers never run. `storefront.py`
+writes the same cards into the HTML from `static/itch-assets.json` (site.js swaps in the live list); re-run it after
+refreshing that file.

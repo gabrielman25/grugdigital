@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script src="/static/vendor/three-r128.min.js"></script>
+<script src="/static/vendor/three-r128-GLTFLoader.js"></script>
+</head><body>
+<script>
+// Renders the Grug Characters: General 1 models (the pack's own .glb files) for the site page and the itch.io cover.
+// ?layout=lineup|row|single  &ids=01-ben,...  &w= &h= &bg=hex  &clip=Idle_Loop &t=0.4 &yaw=deg
+const Q = new URLSearchParams(location.search);
+const W = +Q.get('w') || 1600, H = +Q.get('h') || 900, layout = Q.get('layout') || 'lineup';
+const ALL = ['01-ben','02-cass','03-tilly','04-sam','05-kai','06-cleo','07-zed','08-tess','09-yara','10-elio'];
+const ids = (Q.get('ids') || ALL.join(',')).split(',');
+const bg = Q.get('bg');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: !bg, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+if (bg) renderer.setClearColor(new THREE.Color('#' + bg), 1);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b4ad, 0.95));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+sun.position.set(-7, 24, 9); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 6;
+Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 30, bottom: -30, near: 1, far: 80 });
+scene.add(sun); scene.add(sun.target);
+const fill = new THREE.DirectionalLight(0xffffff, 0.35); fill.position.set(10, 6, -10); scene.add(fill);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: 0.16 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -3; ground.receiveShadow = true; scene.add(ground);
+const loader = new THREE.GLTFLoader();
+const load = id => new Promise((ok, no) => loader.load((Q.get("dir") || "models/") + id + ".glb", ok, undefined, no));
+const clipName = Q.get('clip') || 'Idle_Loop', T = +(Q.get('t') || 0.4);
+window.done = false;
+Promise.all(ids.map(load)).then(gs => {
+  const n = gs.length, yaw = (+(Q.get('yaw') || 0)) * Math.PI / 180;
+  gs.forEach((g, k) => {
+    const o = g.scene; o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; } });
+    let x = 0, z = 0;
+    if (layout === 'lineup') {        // two staggered rows, like a group photo
+      const back = k % 2 === 1, i = Math.floor(k / 2);
+      x = (i - 2) * 5.6 + (back ? 2.8 : 0) - 1.4; z = back ? -4.6 : 1.6;
+    } else if (layout === 'stack') {   // three rows (3, 4, 3) for a near-square cover
+      const rows = [[0, 3], [3, 7], [7, 10]], r = rows.findIndex(([a, b]) => k >= a && k < b), [a, b] = rows[r];
+      x = (k - a - (b - a - 1) / 2) * 5.6; z = [-6.5, -2, 2.5][r];
+    } else if (layout === 'row') { x = (k - (n - 1) / 2) * 4.6; }
+    o.position.set(x, 0, z); o.rotation.y = Math.PI + yaw;   // the rig faces -Z: turn it to the camera
+    scene.add(o);
+    const clip = THREE.AnimationClip.findByName(g.animations, clipName);
+    if (clip) { const mx = new THREE.AnimationMixer(o); mx.clipAction(clip).play(); const off = (+(Q.get('stagger') || 0.37)) * k; mx.setTime(T + off); (window.__mix = window.__mix || []).push([mx, off]); }
+  });
+  const cam = new THREE.PerspectiveCamera(layout === 'single' ? 24 : 22, W / H, 0.1, 500);
+  if (layout === 'single') { cam.position.set(0, 3, 23); cam.lookAt(0, -0.6, 0); }
+  else if (layout === 'row') { const d = n * 4.6 / (2 * Math.tan(11 * Math.PI / 180) * (W / H)) + 2; cam.position.set(0, 2.5, d); cam.lookAt(0, 0.4, 0); }
+  else if (layout === 'stack') { const d = +(Q.get('d') || 40); cam.position.set(0, d * 0.42, d); cam.lookAt(0, -0.3, -2); }
+  else { const d = +(Q.get('d') || 52); cam.position.set(0, d * 0.27, d); cam.lookAt(0, -0.2, -1.2); }
+    const frames = (Q.get('frames') || '').split(',').filter(Boolean).map(Number);
+  if (frames.length) {
+    window.shots = [];
+    for (const t of frames) { window.__mix.forEach(([mx, off]) => mx.setTime(t + off)); renderer.render(scene, cam); window.shots.push(renderer.domElement.toDataURL('image/png')); }
+  }
+  renderer.render(scene, cam);
+  window.shot = renderer.domElement.toDataURL('image/png');
+  window.done = true;
+}).catch(e => { window.err = String(e); window.done = true; });
+</script>
+</body></html>

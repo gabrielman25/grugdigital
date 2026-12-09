@@ -134,6 +134,7 @@ def build_pages(G):
                           'description': 'Low-poly 3D asset packs for Roblox, Unity, Godot and other engines: characters, pets, hats and props, from the Grug Digital store on itch.io.'}],
                   images=[]))
     P += pack_pages()
+    P += character_pages()
     P.append(dict(file='restaurants/index.html', url=SITE + '/restaurants/', title=None, desc=None, og=OG['home'], og_alt='Grug Digital',
                   og_title='Grug for restaurants · A free rewards card, website and dashboard',
                   graph=[{'@type': 'WebPage', 'url': SITE + '/restaurants/', 'name': 'Grug for restaurants', 'publisher': {'@id': SITE + '/#org'},
@@ -206,6 +207,44 @@ def pack_pages():
                              crumbs(('Asset packs', '/packs/'), ('Blocky hats and accessories' if p['blocky'] else 'Avatar accessories', H['url'] if p['blocky'] else H['url'] + '#rounded'),
                                     (p['name'], url))],
                       images=[og] + [r for r, _ in ims]))
+    return P
+
+
+def character_pages():
+    """The character pack pages written by src/packs/characters.py (/packs/grug-characters-general-1/): Product data
+    with every picture, the offer on itch.io, and the page's questions as FAQPage data, so search engines and AI
+    assistants get the same plain facts the page states."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('char_build', os.path.join(ROOT, 'src/packs/characters.py'))
+    C = importlib.util.module_from_spec(spec); spec.loader.exec_module(C)
+    crumbs = lambda *L: {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': k + 1, 'name': n, 'item': SITE + u} for k, (n, u) in enumerate(L)]}
+    P = []
+    for p in C.PACKS:
+        url = f'/packs/{p["slug"]}/'
+        M = C.meta(p)
+        names = ['lineup', 'cover'] + [c['id'] for c in p['characters']] + ['anim-' + c.lower().replace('_', '-') for c, _ in p['anim_shots']]
+        ims = []
+        for n in names:
+            rel = C.img(p, n).lstrip('/'); title, desc = M[rel.rsplit('/', 1)[1]]
+            ims.append((rel, {'@type': 'ImageObject', 'contentUrl': f'{SITE}/{rel}', 'url': f'{SITE}/{rel}', 'name': title, 'caption': desc, 'description': desc,
+                              'creator': {'@id': SITE + '/#org'}, 'creditText': 'Grug Digital', 'copyrightNotice': COPYRIGHT, 'copyrightHolder': {'@id': SITE + '/#org'},
+                              'license': p['itch'], 'acquireLicensePage': p['itch']}))
+        product = {'@type': 'Product', '@id': SITE + url + '#pack', 'name': p['name'], 'url': SITE + url, 'description': p['intro'], 'sku': p['slug'],
+                   'category': '3D models > Characters', 'brand': {'@type': 'Brand', 'name': 'Grug Digital'}, 'manufacturer': {'@id': SITE + '/#org'},
+                   'image': [o for _, o in ims[:12]], 'releaseDate': p['published'],
+                   'keywords': 'blocky R6 characters, Roblox R6 character models, rigged characters, animated characters, GLB, glTF, low poly characters, NPC pack, '
+                               'Roblox shirt and pants templates, Godot characters, Unity characters, Unreal Engine characters, Blender characters, Grug Digital',
+                   'additionalProperty': [{'@type': 'PropertyValue', 'name': k, 'value': v} for k, v in
+                                          [('Characters', p['count']), ('Animations per character', p['anims']), ('File format', 'GLB (glTF 2.0)'), ('Rig', 'Roblox R6'),
+                                           ('Scale', '1 unit = 1 stud'), ('Engines', 'Roblox Studio, Godot, Unity, Unreal Engine, Blender'), ('Free character', p['free']['name'])]],
+                   'offers': [{'@type': 'Offer', 'name': p['name'] + ' (all ' + str(p['count']) + ' characters)', 'url': p['itch'], 'price': p['price'].lstrip('$'), 'priceCurrency': 'USD',
+                               'availability': 'https://schema.org/InStock', 'seller': {'@id': SITE + '/#org'}},
+                              {'@type': 'Offer', 'name': p['free']['name'] + ' (free character)', 'url': p['itch'], 'price': '0', 'priceCurrency': 'USD',
+                               'availability': 'https://schema.org/InStock', 'seller': {'@id': SITE + '/#org'}}]}
+        faq = {'@type': 'FAQPage', 'url': SITE + url + '#questions', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in C.faq(p)]}
+        P.append(dict(file=f'packs/{p["slug"]}/index.html', url=SITE + url, title=None, desc=None, og=C.og(p), og_alt=M[C.og(p).rsplit('/', 1)[1]][0], lastmod=p['updated'],
+                      graph=[product, faq, crumbs(('Asset packs', '/packs/'), (p['name'], url))],
+                      images=[C.og(p)] + [r for r, _ in ims]))
     return P
 
 

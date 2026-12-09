@@ -176,7 +176,7 @@ FOOT = '''</main>
 <footer class="foot">
   <div class="wrap">
     <div class="cols">
-      <div><h3>Game developers</h3><ul><li><a href="/agents/">Grug for agents</a></li><li><a href="/agents/studio/">Agent Avatar Studio</a></li><li><a href="/agents/studio/claude.md">Agent guide</a></li><li><a href="/agents/#skills">Claude skill</a></li><li><a href="/packs/">Asset packs</a></li><li><a href="/packs/blocky-hats/">Blocky hats and accessories</a></li><li><a href="https://github.com/gabrielman25/grugdigital" target="_blank" rel="noopener">GitHub</a></li></ul></div>
+      <div><h3>Game developers</h3><ul><li><a href="/agents/">Grug for agents</a></li><li><a href="/agents/studio/">Agent Avatar Studio</a></li><li><a href="/agents/studio/claude.md">Agent guide</a></li><li><a href="/agents/#skills">Claude skill</a></li><li><a href="/packs/">Asset packs</a></li><li><a href="/packs/blocky-hats/">Blocky hats and accessories</a></li><li><a href="/packs/grug-characters-general-1/">Grug Characters: General 1</a></li><li><a href="https://github.com/gabrielman25/grugdigital" target="_blank" rel="noopener">GitHub</a></li></ul></div>
       <div><h3>Players</h3><ul><li><a href="/arcade/">Grug Arcade</a></li><li><a href="/character/">Avatar Studio</a></li></ul></div>
       <div><h3>Restaurants</h3><ul><li><a href="/restaurants/">Grug for restaurants</a></li></ul></div>
       <div><h3>Grug Digital</h3><ul><li><a href="/">Grug home</a></li><li><a href="/support.html">Help and contact</a></li><li><a href="/privacy.html">Privacy policy</a></li><li><a href="/terms.html">Terms</a></li></ul></div>

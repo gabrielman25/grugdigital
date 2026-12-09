@@ -1,0 +1,194 @@
+{
+  "_about": "The character packs that get their own pages under /packs/<slug>/ (written by src/packs/characters.py, pictures by the same script from renders made with src/packs/render/). Words written by hand. Keep the facts in step with the itch.io page: counts, formats, the licence line and the credits. Never claim an engine or a format that isn't in the download.",
+  "packs": [
+    {
+      "slug": "grug-characters-general-1",
+      "name": "Grug Characters: General 1",
+      "kw": "blocky-r6-characters",
+      "itch": "https://polysw.itch.io/grug-characters-general-1",
+      "price": "$5.99",
+      "published": "2026-11-30",
+      "updated": "2026-12-09",
+      "count": 30,
+      "main": 10,
+      "bonus": 20,
+      "anims": 27,
+      "short": "30 rigged blocky R6 characters with 27 animations each, as GLB, with Roblox shirt and pants templates.",
+      "title": "Grug Characters: General 1 · 30 rigged blocky R6 characters, 27 animations, GLB · Grug Digital",
+      "desc": "30 rigged blocky R6 characters (Roblox-style) with 27 animations each, as GLB files (1 unit = 1 stud), with Roblox shirt and pants templates and an R6 setup script. For Roblox Studio, Godot, Unity, Unreal Engine and Blender. One character is free.",
+      "intro": "Thirty blocky R6 characters, rigged and animated, ready to drop into a game. Each one is a .glb file with the classic six-part R6 body, R6 joint pivots and 27 animations built in, at Roblox scale (1 unit = 1 stud). Every character also comes with its Roblox classic shirt and pants templates, and the pack has a setup script for Roblox Studio. They are real 3D models you can open and edit, not renders or concept art, and because they are plain glTF they work outside Roblox too: in Godot, Unity, Unreal Engine and Blender.",
+      "best": "NPCs, crowds and starter player characters for Roblox-style games: obbies, tycoons, simulators, roleplay towns, shops and quest givers.",
+      "free": {
+        "id": "01-ben",
+        "name": "Ben",
+        "file": "grug-characters-general-1-ben-free.zip",
+        "what": "Ben, in a navy-and-white striped top and khaki trousers, is free: the same rigged .glb with all 27 animations, his shirt and pants templates, the face texture, the R6 setup script and a readme. He is the free download on the pack's itch.io page."
+      },
+      "characters": [
+        {
+          "id": "01-ben",
+          "name": "Ben",
+          "outfit": "navy-and-white striped top, khaki trousers",
+          "free": true
+        },
+        {
+          "id": "02-cass",
+          "name": "Cass",
+          "outfit": "firefighter turnout coat and trousers with reflective stripes"
+        },
+        {
+          "id": "03-tilly",
+          "name": "Tilly",
+          "outfit": "black tuxedo with a bow tie"
+        },
+        {
+          "id": "04-sam",
+          "name": "Sam",
+          "outfit": "navy police uniform with a duty belt"
+        },
+        {
+          "id": "05-kai",
+          "name": "Kai",
+          "outfit": "white lab coat over a shirt and tie"
+        },
+        {
+          "id": "06-cleo",
+          "name": "Cleo",
+          "outfit": "black puffer vest over a grey hoodie, black cargo trousers"
+        },
+        {
+          "id": "07-zed",
+          "name": "Zed",
+          "outfit": "denim jacket over a sunset tee, ripped black jeans, checkered shoes"
+        },
+        {
+          "id": "08-tess",
+          "name": "Tess",
+          "outfit": "orange hi-vis safety vest, jeans, tool belt and work boots"
+        },
+        {
+          "id": "09-yara",
+          "name": "Yara",
+          "outfit": "red number 88 football jersey and white football pants"
+        },
+        {
+          "id": "10-elio",
+          "name": "Elio",
+          "outfit": "orange camo hoodie and dark joggers"
+        }
+      ],
+      "anim_groups": [
+        [
+          "Standing and talking",
+          [
+            "Idle_Loop",
+            "Idle_Talking_Loop",
+            "Interact"
+          ]
+        ],
+        [
+          "Walking and running",
+          [
+            "Walk_Loop",
+            "Walk_Formal_Loop",
+            "Jog_Fwd_Loop",
+            "Sprint_Loop",
+            "Crouch_Idle_Loop",
+            "Crouch_Fwd_Loop"
+          ]
+        ],
+        [
+          "Jumping, rolling and swimming",
+          [
+            "Jump",
+            "Jump_Start",
+            "Jump_Loop",
+            "Jump_Land",
+            "Roll",
+            "Swim_Fwd_Loop"
+          ]
+        ],
+        [
+          "Sitting and driving",
+          [
+            "Sitting_Idle_Loop",
+            "Sitting_Talking_Loop",
+            "Driving_Loop"
+          ]
+        ],
+        [
+          "Doing things",
+          [
+            "Dance_Loop",
+            "PickUp_Table",
+            "Push_Loop"
+          ]
+        ],
+        [
+          "Fighting",
+          [
+            "Punch_Jab",
+            "Punch_Cross",
+            "Sword_Attack",
+            "Spell_Simple_Shoot",
+            "Hit_Chest",
+            "Death01"
+          ]
+        ]
+      ],
+      "anim_shots": [
+        [
+          "Idle_Loop",
+          "standing idle"
+        ],
+        [
+          "Walk_Loop",
+          "walking"
+        ],
+        [
+          "Jump_Loop",
+          "jumping"
+        ],
+        [
+          "Sitting_Idle_Loop",
+          "sitting"
+        ],
+        [
+          "Dance_Loop",
+          "dancing"
+        ],
+        [
+          "Sword_Attack",
+          "swinging a sword"
+        ],
+        [
+          "Swim_Fwd_Loop",
+          "swimming"
+        ]
+      ],
+      "credit": "Outfit textures painted with AI (Google Gemini). Animations retargeted from Quaternius’s CC0 Universal Animation Library.",
+      "bundle": {
+        "name": "Characters & Avatars Bundle",
+        "url": "https://itch.io/s/229439/characters-avatars-bundle",
+        "line": "This pack and 2 more for $8.49"
+      },
+      "related": [
+        {
+          "name": "Summer Festival Avatars",
+          "url": "https://polysw.itch.io/summer-festival-avatars",
+          "short": "4 faceless rigged summer avatars, every outfit piece, 4 base bodies and 16 head accessories."
+        },
+        {
+          "name": "Brainrot Squad",
+          "url": "https://polysw.itch.io/brainrot-squad",
+          "short": "16 original animated brainrot characters."
+        },
+        {
+          "name": "Blocky hats and accessories",
+          "url": "/packs/blocky-hats/",
+          "short": "Hats, hair and wings made for the same cube head, many of them free."
+        }
+      ]
+    }
+  ]
+}
