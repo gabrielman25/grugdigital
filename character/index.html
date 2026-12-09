@@ -5517,6 +5517,7 @@ const api = window.GrugStudio = {
     '1. await GrugStudio.set({name, skin, head, hair, hairColor, eyes, brows, mouth})   (GrugStudio.options() lists the choices)\n' +
     '2. await GrugStudio.paintOutfit("<garments, colours, materials, shoes>") and follow the steps it returns (Gemini round trip)\n' +
     '3. Exporting costs ' + FEE() + ' Pearls (re-downloads of the same character are free). Ask the person first, then await GrugStudio.downloadR6(null, { spendPearls: true })\n' +
+    'Accessories (glasses, goggles, earrings, necklaces, headphones, bags, swords): await GrugStudio.set({ accessories: { eyewear: "Ski goggles" } }), then GrugStudio.accessories.check() and .fit(kind, {…}). ' + ((window.GrugStudio.accessories || {}).help || '') + '\n' +
     'Also: get() · status() · prompt() · wear(image) · wearIt() · downloadZip() · r6Base64() · r6Script()'
 };
 /* which outfit is on: the starter tee, a demo, or a picture pasted back from an image editor */
@@ -6004,10 +6005,13 @@ if (first && !seen && !embed) {
    Seven sliders per piece (three for place, three for turn, one for size) move it about its own middle at draw time.
    The pieces are added to the .glb downloads too (the avatar's and the Kenney one). A Minecraft skin is a flat picture,
    so the tab is put away in the Minecraft maker.
-   Not in the agents' studio (body.agent) and not inside the Grug Studio game (?embed). */
+   The agents' studio (body.agent) has the same pieces with no tab: agents use GrugStudio.accessories and the
+   `accessories` key of GrugStudio.get() / set() (see "for agents" below, and the guide, claude.md.tmpl).
+   Not inside the Grug Studio game (?embed). */
 (() => {
 'use strict';
-if (document.body.classList.contains('agent') || /[?&]embed\b/.test(location.search)) return;
+if (/[?&]embed\b/.test(location.search)) return;
+const AGENT = document.body.classList.contains('agent');
 const S = window.GrugStudio, C = window.__creator; if (!S || !C || typeof GLR === 'undefined') return;
 const $q = s => document.querySelector(s);
 const toast = m => { try { GRUG.toast(m); } catch (e) {} };
@@ -6064,7 +6068,7 @@ const SLIDERS = [
 const worn = {};      // dept → { seed, d, name, fit }
 const built = {};     // dept → the piece as built for the body it is on now (see build)
 try { const o = JSON.parse(localStorage.getItem(KEY) || '{}');
-  for (const k of Object.keys(o.worn || {})) if (DEPT[k] && o.worn[k] && o.worn[k].d) worn[k] = { seed: String(o.worn[k].seed || k), d: o.worn[k].d, name: String(o.worn[k].name || ''), fit: Object.assign(FIT0(), o.worn[k].fit || {}) };
+  for (const k of Object.keys(o.worn || {})) if (DEPT[k] && o.worn[k] && o.worn[k].d) worn[k] = { seed: String(o.worn[k].seed || k), d: o.worn[k].d, name: String(o.worn[k].name || ''), fit: Object.assign(FIT0(), o.worn[k].fit || {}), custom: !!o.worn[k].custom };
 } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ worn })); } catch (e) {} };
 const maker = () => (window.GrugMerge && GrugMerge.make ? GrugMerge.make() : 'avatar');
@@ -6169,7 +6173,8 @@ function standIn(GE) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(new THREE.BufferAttribute(ix, 1));
     const both = new THREE.Mesh(g, new THREE.MeshBasicMaterial()); both.name = 'head'; both.visible = false; hg.add(both); root.updateMatrixWorld(true);
     over = { object3d: root, n3: { headGroup: hg, headMesh: both, faceMesh: face, hairMesh: null }, __jfield: F, __ruffle: null }; }
-  stand = { key, sandy, hm, over, kenney: !!kn, chest,
+  const hairOnly = hair ? v => hm.clearance(v) < -.25 && skin.clearance(v) > -.25 : null;
+  stand = { key, sandy, hm, over, kenney: !!kn, chest, hairOnly,
     // an engine's point → the studio: a head piece about the blocky head (drawn with the head), the rest in the body's own space
     head: (x, y, z) => [HC[0] + x/KH, HC[1] + y/KH, HC[2] + z/KH],
     body: (x, y, z) => [x/Kb, yRef + (y - Y0)/Kb, z/Kb] };
@@ -6275,9 +6280,9 @@ addEventListener('grug:studio', watch);
 setInterval(() => { const k = standKey(); if (k && k !== lastKey && Object.keys(worn).length) watch(); }, 700);
 
 /* ---------- wearing and taking off ---------- */
-async function wear(dept, seed, d0, name) {
+async function wear(dept, seed, d0, name, custom) {
   const E = await engine(), d = design(E, dept, seed, d0), keepFit = worn[dept] ? worn[dept].fit : FIT0();
-  worn[dept] = { seed, d, name: name || nameOf(E, dept, seed, d), fit: keepFit }; save();
+  worn[dept] = { seed, d, name: name || nameOf(E, dept, seed, d), fit: keepFit, custom: !!custom }; save();
   await rebuild(dept); lastKey = standKey(); return worn[dept];
 }
 function takeOff(dept) { delete worn[dept]; freePiece(built[dept]); delete built[dept]; save(); }
@@ -6307,7 +6312,7 @@ function thumb(E, dept, seed, d) {
 /* ---------- the tab and its page ---------- */
 const UI = { dept: 'eyewear', page: {}, drawn: 0 };
 const cats = $q('#cats'), panel = $q('#panel');
-if (cats && panel && !$q('#pgAcc')) {
+if (!AGENT && cats && panel && !$q('#pgAcc')) {
   const b = document.createElement('button'); b.className = 'cat'; b.dataset.c = 'acc'; b.title = 'Clothing'; b.setAttribute('aria-label', 'Clothing'); b.innerHTML = ICON + '<span>Clothing</span>';
   b.onclick = () => C.setCat('acc');
   const shirt = cats.querySelector('.cat[data-c="shirt"]'); if (shirt) shirt.after(b); else cats.appendChild(b);
@@ -6427,6 +6432,83 @@ async function kenneyGlb(u8) {
     piecesOf('body').forEach(it => adds.push({ it, node: k.rig.G.names[st.chest], place: (x, y, z) => [m[0]*x + m[4]*y + m[8]*z + m[12], m[1]*x + m[5]*y + m[9]*z + m[13], m[2]*x + m[6]*y + m[10]*z + m[14]] }));
     return adds.length ? glbAdd(u8, adds) : u8; } catch (e) { console.error(e); return u8; }
 }
+
+/* ---------- for agents: GrugStudio.accessories, and the `accessories` key of GrugStudio.get() / set() ----------
+   The same on both studios. A piece is named by its kind and by which one: a number (its place in the list browse()
+   gives), a name from that list, or for glasses a design of the agent's own. Every piece is fitted to the head, hair
+   and body by itself; fit() is for the rest (the seven sliders), and check() says how much of a piece the hair hides. */
+const ALIAS = { eyewear: 'eyewear', glasses: 'eyewear', goggles: 'eyewear', shades: 'eyewear', sunglasses: 'eyewear', earrings: 'earrings', earring: 'earrings', necklaces: 'necklaces', necklace: 'necklaces',
+  sound: 'sound', headphones: 'sound', earbuds: 'sound', earmuffs: 'sound', purses: 'purses', purse: 'purses', bag: 'purses', bags: 'purses', back: 'back', sword: 'back', swords: 'back' };
+const slugA = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const kindOf = k => { const d = ALIAS[slugA(k)]; if (!d) throw new Error(`Unknown accessory kind "${k}". Kinds: ${DEPTS.map(x => x[0]).join(', ')} (also: glasses, goggles, necklace, headphones, bag, sword).`); return d; };
+const LIMIT = Object.fromEntries(SLIDERS.map(x => [x[0], [x[2], x[3]]]));
+const fitOf = f => { const o = {}; for (const k of Object.keys(f || {})) { if (!LIMIT[k]) throw new Error(`Unknown fit key "${k}". Keys: ${Object.keys(LIMIT).join(', ')}.`); const v = +f[k]; if (v !== v) continue; o[k] = Math.min(LIMIT[k][1], Math.max(LIMIT[k][0], v)); } return o; };
+const seedAt = (dept, n) => dept === 'eyewear' && n < STARTERS.length ? { seed: 'starter-' + n, d0: STARTERS[n][1], name: STARTERS[n][0] } : { seed: dept + '-' + n };
+async function browse(kind, page) {
+  const dept = kindOf(kind), E = await engine(), p = Math.max(0, page | 0);
+  return Array.from({ length: PER_PAGE }, (_, i) => { const n = p*PER_PAGE + i, o = seedAt(dept, n); try { const d = design(E, dept, o.seed, o.d0); return { n, name: o.name || nameOf(E, dept, o.seed, d) }; } catch (e) { return null; } }).filter(Boolean);
+}
+async function wearApi(kind, what, fit) {
+  const dept = kindOf(kind), E = await engine(); let o = null, custom = false;
+  if (what && typeof what === 'object') { if (what.fit && !fit) fit = what.fit;
+    if (what.design) { if (dept !== 'eyewear') throw new Error('Only glasses take a design of your own. For the other kinds pick one from GrugStudio.accessories.browse(kind).'); o = { seed: String(what.seed || 'custom-' + JSON.stringify(what.design).length + '-' + E.GE.util.hash(JSON.stringify(what.design))), d0: what.design, name: what.name ? String(what.name).slice(0, 40) : null }; custom = true; }
+    else what = what.n != null ? what.n : what.seed != null ? what.seed : what.name; }
+  if (!o && typeof what === 'number') o = seedAt(dept, Math.max(0, what | 0));
+  if (!o && typeof what === 'string') { const w = slugA(what), m = /^(starter|[a-z]+)-(\d+)$/.exec(what.trim());
+    if (m) o = seedAt(dept, +m[2]);
+    else { for (let p = 0; p < 4 && !o; p++) { const hit = (await browse(dept, p)).find(x => slugA(x.name) === w) || (await browse(dept, p)).find(x => slugA(x.name).includes(w)); if (hit) o = seedAt(dept, hit.n); }
+      if (!o) throw new Error(`No ${DEPT[dept].word.toLowerCase()} called "${what}". await GrugStudio.accessories.browse('${dept}', page) lists them by name` + (dept === 'eyewear' ? ', or pass { design: {…} } to make your own.' : '.')); } }
+  if (!o) throw new Error('Say which one: a number or a name from GrugStudio.accessories.browse(kind)' + (dept === 'eyewear' ? ', or { design: {…} }.' : '.'));
+  await wear(dept, o.seed, o.d0, o.name, custom);
+  if (fit) Object.assign(worn[dept].fit, FIT0(), fitOf(fit)); save(); ping();
+  return check(dept);
+}
+const ping = () => { try { dispatchEvent(new CustomEvent('grug:studio', { detail: { what: 'accessories' } })); } catch (e) {} };
+// what is worn, as get() gives it and set() takes it back
+function summary() {
+  const o = {}; for (const k of Object.keys(worn)) { const w = worn[k], m = /-(\d+)$/.exec(w.seed);
+    o[k] = Object.assign(w.custom ? { name: w.name, design: w.d } : { n: m ? +m[1] : 0, name: w.name }, { fit: Object.assign({}, w.fit) }); }
+  return o;
+}
+async function applyAll(a) {
+  a = a || {}; const want = {}; for (const k of Object.keys(a)) want[kindOf(k)] = a[k];
+  for (const [dept] of DEPTS) { const v = want[dept];
+    if (v == null || v === false) { if (worn[dept]) takeOff(dept); continue; }
+    const cur = worn[dept], same = cur && typeof v === 'object' && (v.design ? cur.custom && JSON.stringify(v.design) === JSON.stringify(cur.d) : !cur.custom && v.n != null && seedAt(dept, v.n).seed === cur.seed);
+    if (same) { if (v.fit) { cur.fit = Object.assign(FIT0(), fitOf(v.fit)); save(); } } else { if (worn[dept]) worn[dept].fit = FIT0(); await wearApi(dept, v, typeof v === 'object' ? v.fit : null); } }
+  ping();
+}
+// how a piece sits: its fit, and for a head piece how much of it the hair covers (0 to 1; for glasses, of their front)
+function check(kind) {
+  if (kind == null) return Object.keys(worn).map(k => check(k));
+  const dept = kindOf(kind), w = worn[dept], it = built[dept]; if (!w) return null;
+  const out = { kind: dept, name: w.name, on: DEPT[dept].frame, fit: Object.assign({}, w.fit) };
+  try { const st = stand; if (it && it.frame === 'head' && st && st.sandy.n3.hairMesh && st.hairOnly) {
+    const M = fitM(it, w.fit), v = new THREE.Vector3(); let n = 0, hid = 0;
+    for (let i = 0; i < it.p.length; i += 3*Math.max(1, Math.floor(it.p.length/3/1500))) { const x = it.p[i], y = it.p[i + 1], z = it.p[i + 2], q = [M[0]*x + M[4]*y + M[8]*z + M[12], M[1]*x + M[5]*y + M[9]*z + M[13], M[2]*x + M[6]*y + M[10]*z + M[14]];
+      if (dept === 'eyewear' && q[2] < HC[2] + .35) continue; n++; v.set((q[0] - HC[0])*KH, (q[1] - HC[1])*KH, (q[2] - HC[2])*KH); if (st.hairOnly(v)) hid++; }
+    out.hiddenByHair = n ? +(hid/n).toFixed(2) : 0; } else if (it && it.frame === 'head') out.hiddenByHair = 0; } catch (e) {}
+  return out;
+}
+S.accessories = {
+  kinds: DEPTS.map(d => ({ kind: d[0], word: d[1], on: d[2] })), fitKeys: Object.fromEntries(SLIDERS.map(x => [x[0], { what: x[1], min: x[2], max: x[3] }])),
+  glasses: STARTERS.map((x, n) => ({ n, name: x[0] })), browse, wear: wearApi, check, list: summary,
+  fit: (kind, f) => { const dept = kindOf(kind), w = worn[dept]; if (!w) throw new Error(`No ${dept} is worn.`); Object.assign(w.fit, fitOf(f)); save(); if (UI.dept === dept) drawFit(); ping(); return check(dept); },
+  remove: kind => { const dept = kindOf(kind); takeOff(dept); if ($q('#pgAcc') && !$q('#pgAcc').hidden) drawPage(); ping(); return summary(); },
+  clear: () => { Object.keys(worn).forEach(takeOff); ping(); return {}; },
+  look: kind => { UI.dept = kindOf(kind); aim(); return check(kind); },
+  help: 'await GrugStudio.accessories.wear(kind, which, fit?) · browse(kind, page) · fit(kind, { y, z, x, rx, ry, rz, s }) · check(kind?) · remove(kind) · clear() · look(kind). Kinds: eyewear, earrings, necklaces, sound (headphones), purses (bags), back (swords).'
+};
+{ const get0 = S.get, set0 = S.set, opt0 = S.options;
+  S.get = function () { return Object.assign(get0.apply(this, arguments), { accessories: summary() }); };
+  S.set = async function (r) {
+    const out = await set0.apply(this, arguments);
+    if (r && 'accessories' in r) await applyAll(r.accessories); else if (r && r.reset) Object.keys(worn).forEach(takeOff);
+    const k = standKey(); if (k && k !== lastKey && Object.keys(worn).length) { lastKey = k; await rebuild(); }   // a new head or hair: the pieces are fitted again before this returns
+    return Object.assign(out, { accessories: summary() });
+  };
+  if (opt0) S.options = function () { return Object.assign(opt0.apply(this, arguments), { accessories: { kinds: S.accessories.kinds.map(k => k.kind), glasses: STARTERS.map(x => x[0]), fit: S.accessories.fitKeys,
+    note: 'Glasses, goggles, earrings, necklaces, headphones, bags and swords. await GrugStudio.accessories.browse(kind) lists the pieces of a kind by name; wear one with set({ accessories: { eyewear: "Ski goggles" } }) or accessories.wear(kind, which). Then accessories.check() and a screenshot, and accessories.fit(kind, {…}) if it needs moving.' } }); }; }
 
 /* ---------- for other layers and for looking around from the console ---------- */
 window.GrugAcc = { DEPTS: DEPTS.map(d => d[0]), worn: () => JSON.parse(JSON.stringify(worn)), wear, takeOff: d => { takeOff(d); if ($q('#pgAcc') && !$q('#pgAcc').hidden) drawPage(); },

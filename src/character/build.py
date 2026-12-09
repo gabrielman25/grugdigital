@@ -58,6 +58,7 @@ rep = {
     'BODIES': ', '.join(f'`{b}`' for b in o['bodies']),
     'LOOKS': ', '.join(f'`{l}`' for l in o['looks']),
     'VIEWS': ', '.join(f'`{v}`' for v in o['views']),
+    'GLASSES': ', '.join(o['accessories']['glasses']),   # the Clothing layer's starter glasses (accessories.js)
 }
 t = (HERE / 'claude.md.tmpl').read_text(encoding='utf-8')
 for k, v in rep.items(): t = t.replace('{{' + k + '}}', v)

@@ -72,7 +72,12 @@ unasked.
   and right, tilt, turn, lean, size). The old Hair department was left out on purpose (the studio makes its own hair),
   and so were the sandals and the old 3D clothes (shaped for the old body). The pieces are in the avatar's and the
   Kenney `.glb` downloads and in a saved character's picture, **but the games don't show them yet**: `static/outfit-rig.js`
-  takes only the six body parts from a saved `.glb`. Test after a change: wear one of each kind, switch to Kenney and
+  takes only the six body parts from a saved `.glb`. **Agents have the same pieces with no tab**: the layer also runs
+  in the agents' studio, and adds `GrugStudio.accessories` (`browse`, `wear`, `fit`, `check`, `look`, `remove`) and an
+  `accessories` key to `GrugStudio.get()` / `set()` / `options()` on both pages, so a saved look carries its pieces.
+  The guide's "Accessories" section (`claude.md.tmpl`, step 2b) tells agents how to pick a piece and when to move it
+  (hair over the lenses, a request for bigger or higher); keep it, the skill and `GrugStudio.help()` in step with the API.
+  Test after a change: wear one of each kind, switch to Kenney and
   back, change the head shape and the hair, download both `.glb` files, and look at 390px wide.
 - **Hats in the Character Studio: asked for, not built.** The owner wants every maker to wear the hats from the hat
   packs. The repo has no hat models (the pack pages only list them) and the Avatar Studio has no hat slot, so it needs

@@ -14,6 +14,8 @@ Parts in a script or generate low-poly meshes. The studio gives each character:
 - a proper Roblox R6 rig: HumanoidRootPart, Torso, Head, Right/Left Arm, Right/Left Leg, with joints and a Humanoid
   once set up in Studio, so normal R6 animations and Humanoid movement work,
 - 3D hair, a cartoon face (45 eyes, 18 brows, 12 mouths), 12 head shapes and skin tones,
+- 3D accessories when the character calls for them: glasses and goggles, earrings, necklaces, headphones, bags and
+  swords, fitted to the head and hair (no hats),
 - a custom shirt and pants painted by Gemini (Nano Banana) from a description, so a "medieval blacksmith" actually
   wears a leather apron over a linen shirt,
 - `shirt.png` / `pants.png` classic clothing templates as well, if they'd rather dress a standard Roblox avatar.
@@ -48,6 +50,12 @@ For each character:
    await GrugStudio.set({ reset: true, name: 'Sir Rowan', skin: 'Nougat', head: 'Square',
      hair: 'Crop', hairColor: 'dark brown', eyes: 'simple dot', brows: 'bold thick slant', mouth: 'smirk' })
    ```
+   Accessories go in the same call or after it: `await GrugStudio.accessories.browse('eyewear')` lists the pieces of a
+   kind by name (kinds: eyewear, earrings, necklaces, sound, purses, back), then
+   `await GrugStudio.set({ accessories: { eyewear: 'Aviator goggles', sword: 1 } })`. Run
+   `GrugStudio.accessories.check()` and take a screenshot; if hair covers a piece or it sits wrong, move it with
+   `GrugStudio.accessories.fit('eyewear', { z: 0.1 })` (`y` up, `z` forward, `x` sideways in studs; `rx` `ry` `rz` in
+   degrees; `s` size). The guide's "Accessories" section says what to change for which problem.
 3. Start the outfit: `await GrugStudio.paintOutfit('<garments, colours, materials, shoes>')`. It opens the painting
    steps and returns them. They are, in short:
    1. **Click** the studio's **Copy picture** button (step 2 of its console). It must be a real click; copying

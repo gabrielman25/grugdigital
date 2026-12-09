@@ -28,7 +28,7 @@ function draw() {
   const st = S.status(), g = S.get();
   if (document.activeElement !== desc && g.outfit && !desc.value) desc.value = g.outfit;
   const fresh = !started && !st.customOutfit && !st.aligning && !st.customImage;
-  $q('#agNext p').textContent = fresh ? 'Start with the look: await GrugStudio.set({ name, skin, head, hair, hairColor, eyes, brows, mouth }), or edit the JSON in step 1 and click Apply. GrugStudio.options() lists every choice.' : st.next;
+  $q('#agNext p').textContent = fresh ? 'Start with the look: await GrugStudio.set({ name, skin, head, hair, hairColor, eyes, brows, mouth }), or edit the JSON in step 1 and click Apply. GrugStudio.options() lists every choice. Glasses, goggles, jewellery, headphones, a bag or a sword: set({ accessories: { eyewear: "Ski goggles" } }), then GrugStudio.accessories.check().' : st.next;
   $q('#agLook').classList.toggle('done', started);
   $q('#agOutfit').classList.toggle('done', !!st.customOutfit);
   say($q('#agOutfitMsg'),
