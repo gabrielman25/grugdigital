@@ -5936,10 +5936,11 @@ words('#pgAnim .pg-head p', 'See how your character moves.');
 
 /* ---------- Back / Next: walks the tabs in order, then on to the games ---------- */
 // the Minecraft maker (body.mc, src/character/merge.js) has a skin colour, clothes and a download: no hair or face
-const ALL = ['head', 'hair', 'brow', 'eye', 'mouth', 'shirt', 'finish'], MCORDER = ['head', 'shirt', 'finish'];
+const ALL = ['head', 'hair', 'brow', 'eye', 'mouth', 'shirt', 'acc', 'finish'], MCORDER = ['head', 'shirt', 'finish'], KNORDER = ['head', 'shirt', 'acc', 'finish'];   // 'acc' is the Clothing tab (accessories.js)
 const isMc = () => document.body.classList.contains('lite');   // the Minecraft skin, or a Kenney head
-const order = () => isMc() ? MCORDER : ALL;
-const STEP = { head: 'Head', hair: 'Hair', brow: 'Eyebrows', eye: 'Eyes', mouth: 'Mouth', shirt: 'Outfit', finish: 'Done' };
+const hasAcc = () => !!$q('.cat[data-c="acc"]');   // not inside the Grug Studio game (?embed)
+const order = () => (document.body.classList.contains('mc') ? MCORDER : isMc() ? KNORDER : ALL).filter(c => c !== 'acc' || hasAcc());
+const STEP = { head: 'Head', hair: 'Hair', brow: 'Eyebrows', eye: 'Eyes', mouth: 'Mouth', shirt: 'Outfit', acc: 'Clothing', finish: 'Done' };
 const here = () => { const v = S.status().view; return v === 'hairShape' || v === 'hairTuft' ? 'hair' : v === 'paint' || v === 'anim' ? 'shirt' : v; };
 const panel = $q('#panel');
 if (panel && !$q('.kid-steps')) {
@@ -5976,6 +5977,454 @@ if (first && !seen && !embed) {
   d.querySelector('button').addEventListener('click', done);
   const n = $q('#kidNext'); if (n) n.addEventListener('click', done, { once: true });
 }
+})();
+</script>
+<script id="grug-acc">
+/* ===== Clothing: the old catalog's accessories on the blocky avatar and the Kenney bodies (/character/) =====
+   The owner's call (December 2026): the glasses, shades and goggles, earrings, necklaces, headphones, bags and swords
+   of the old avatar catalog (legacy branch, avatar/index.html) are worn in the Character Studio, on a new Clothing tab.
+   The old Hair department is not here: the studio makes its own hair. The old 3D clothes and the sandals are not here
+   either (they were shaped for the old body).
+
+   How: the old engines are kept as they were, in /character/acc/ (eyewear.js, jewelry.js, patterns.js, with the three.js
+   they are written for), and loaded the first time they are needed. They fit every piece to a body by asking it
+   questions (how far out is the head in this direction, where is the chest at this height), so this layer hands them a
+   stand-in for the old avatar that answers from the studio's own shapes: the blocky head as it is now (its shape and
+   hair), and the blocky torso or the Kenney body as its sliders have it (standIn). What an engine builds is baked into
+   one mesh and one picture (the engine's own bakeSingle), turned into the studio's units, and drawn by the studio's own
+   renderer after the character: head pieces on the head, the rest on the torso (or the Kenney chest joint).
+   Seven sliders per piece (three for place, three for turn, one for size) move it about its own middle at draw time.
+   The pieces are added to the .glb downloads too (the avatar's and the Kenney one). A Minecraft skin is a flat picture,
+   so the tab is put away in the Minecraft maker.
+   Not in the agents' studio (body.agent) and not inside the Grug Studio game (?embed). */
+(() => {
+'use strict';
+if (document.body.classList.contains('agent') || /[?&]embed\b/.test(location.search)) return;
+const S = window.GrugStudio, C = window.__creator; if (!S || !C || typeof GLR === 'undefined') return;
+const $q = s => document.querySelector(s);
+const toast = m => { try { GRUG.toast(m); } catch (e) {} };
+const BASE = '/character/acc/', KEY = 'grug.studio.acc.v1';
+const K = 22, KH = 16.5, Y0 = 149.4;          // centimetres to a studio unit · old head units to a studio unit · the old avatar's shoulder height
+const HC = [0, 4.625, 0];                     // the middle of the blocky head, in the studio
+const EYE_Y = 4.81;                           // how high its painted eyes are
+
+/* ---------- what there is ---------- */
+const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = svg('<circle cx="6.5" cy="13" r="3.8"/><circle cx="17.5" cy="13" r="3.8"/><path d="M10.3 12.4c1-.9 2.4-.9 3.4 0M2.7 12.2L2 8.5M21.3 12.2l.7-3.7"/>');
+// [id, word, where it is worn, a nudge that sits it well on a blocky head or body, where the camera goes]
+const DEPTS = [
+  ['eyewear', 'Glasses', 'head', { y: 0, z: 0 }, { dist: 10, lookY: 4.5, yaw: -.35, pitch: .06 }],
+  ['earrings', 'Earrings', 'head', {}, { dist: 10, lookY: 4.4, yaw: -.8, pitch: .06 }],
+  ['necklaces', 'Necklace', 'body', {}, { dist: 11, lookY: 3.8, yaw: -.3, pitch: .12 }],
+  ['sound', 'Headphones', 'head', {}, { dist: 10.5, lookY: 4.5, yaw: -.6, pitch: .08 }],
+  ['purses', 'Bag', 'body', {}, { dist: 13.5, lookY: 3, yaw: .35, pitch: .1 }],
+  ['back', 'Sword', 'body', { s: .78 }, { dist: 14, lookY: 3, yaw: Math.PI - .6, pitch: .12 }],
+];
+const DEPT = Object.fromEntries(DEPTS.map(d => [d[0], { id: d[0], word: d[1], frame: d[2], nudge: d[3], cam: d[4] }]));
+// the old catalog's starter glasses, shades and goggles
+const STARTERS = [
+  ['Classic glasses', { shape: 'rect', build: 0.3, bridgeH: 0.48, frame: '#16161a', finish: 'gloss', tint: '#e8f2ff', dark: 0.06, lensW: 7.0, lensH: 5.4, round: 0.45 }],
+  ['Aviator goggles', { shape: 'round', build: 0.85, finish: 'gloss', frame: '#2b2b30', rimT: 0.85, lensW: 6.6, lensH: 7.1, strap: '#6b4428', tint: '#ffb347', dark: 0.45, tilt: 0.5 }],
+  ['Ski goggles', { shape: 'visor', build: 0.9, frame: '#f4f4f2', finish: 'gloss', rimT: 0.9, wrap: 0.7, lensW: 8.1, lensH: 6.6, strap: '#d62f2f', strapPattern: 'stripes', strap2: '#f4f4f2', tint: '#ffb347', dark: 0.8, mirror: 0.85, env: 'sunset' }],
+  ['Bold shades', { shape: 'trap', build: 0.5, taper: 0.5, frame: '#16161a', finish: 'gloss', tint: '#2e3136', dark: 0.9, glare: 0.6 }],
+  ['Wire rounds', { shape: 'round', build: 0.03, finish: 'metal', frame: '#d4af37', rimT: 0.14, lensW: 6.4, lensH: 6.8, pads: true, tint: '#f2f6f8', dark: 0.05 }],
+  ['Steampunk', { shape: 'octa', build: 0.82, finish: 'metal', frame: '#9c6b30', rimT: 0.9, round: 0.2, lensW: 6.4, lensH: 7.1, strap: '#4a2c1a', gasket: '#2a160c', tint: '#e89a2c', dark: 0.6, tilt: 0.9 }],
+  ['Swim goggles', { shape: 'oval', build: 0.7, finish: 'crystal', frame: '#4fd8e0', rimT: 0.6, lensW: 6.0, lensH: 4.9, gap: 1.2, strap: '#2b62d9', gasket: '#4fd8e0', tint: '#2b62d9', dark: 0.5, mirror: 0.7, env: 'rainbow' }],
+  ['Aviator shades', { shape: 'aviator', build: 0.04, finish: 'metal', frame: '#d4af37', rimT: 0.16, bridge: 'double', pads: true, lensW: 7.6, lensH: 7.1, tint: '#3f5a3a', dark: 0.8, mirror: 0.85, env: 'sunset' }],
+  ['Party hearts', { shape: 'heart', build: 0.4, frame: '#ff6fb0', finish: 'gloss', rimT: 0.42, lensW: 7.4, lensH: 7.3, tint: '#ff6fb0', dark: 0.62 }],
+  ['Kitty shades', { shape: 'cat', build: 0.34, frame: '#1d1d22', finish: 'gloss', rimT: 0.42, lensW: 7.4, lensH: 6.9, tint: '#ff8fc2', dark: 0.6 }],
+  ['Sport visor', { shape: 'visor', build: 0.3, wrap: 0.85, lift: 0.4, frame: '#16161a', finish: 'matte', lensW: 7.8, lensH: 5.6, tint: '#2b5fae', dark: 0.8, mirror: 0.9, env: 'ocean' }],
+  ['Rose-tinted', { shape: 'hex', build: 0.06, finish: 'metal', frame: '#e0a68f', rimT: 0.16, round: 0.4, lensW: 6.8, lensH: 6.3, pads: true, tint: '#ff7aa8', dark: 0.38, grad: 0.35, tint2: '#ff4f8b' }],
+  ['Cat-eye shades', { shape: 'cateye', build: 0.45, lift: 0.5, frame: '#d62f2f', finish: 'gloss', tint: '#3a3d42', dark: 0.82, grad: 0.7, tint2: '#3a3d42' }],
+  ['Browline', { shape: 'rect', rim: 'half', build: 0.4, frame: '#16161a', finish: 'matte', lensW: 7.0, lensH: 5.6, tint: '#e8f2ff', dark: 0.06 }],
+  ['Bifocal readers', { shape: 'rect', build: 0.22, frame: '#6b4428', pattern: 'tortoise', frame2: '#c98a2b', tint: '#eef5e6', dark: 0.05, bifocal: 'moon', lensH: 5.9 }],
+];
+const PER_PAGE = 15;
+const FIT0 = () => ({ x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1 });
+// [key, words, lowest, highest, step, how it reads]
+const SLIDERS = [
+  ['y', 'Up and down', -1, 1, .01, v => (v > 0 ? '+' : '') + Math.round(v*100)],
+  ['z', 'Forward and back', -1, 1, .01, v => (v > 0 ? '+' : '') + Math.round(v*100)],
+  ['x', 'Left and right', -1, 1, .01, v => (v > 0 ? '+' : '') + Math.round(v*100)],
+  ['rx', 'Tilt', -90, 90, 1, v => Math.round(v) + '°'],
+  ['ry', 'Turn', -180, 180, 1, v => Math.round(v) + '°'],
+  ['rz', 'Lean', -90, 90, 1, v => Math.round(v) + '°'],
+  ['s', 'Size', .5, 2, .01, v => Math.round(v*100) + '%'],
+];
+
+/* ---------- what is worn: one piece per kind, kept in this browser ---------- */
+const worn = {};      // dept → { seed, d, name, fit }
+const built = {};     // dept → the piece as built for the body it is on now (see build)
+try { const o = JSON.parse(localStorage.getItem(KEY) || '{}');
+  for (const k of Object.keys(o.worn || {})) if (DEPT[k] && o.worn[k] && o.worn[k].d) worn[k] = { seed: String(o.worn[k].seed || k), d: o.worn[k].d, name: String(o.worn[k].name || ''), fit: Object.assign(FIT0(), o.worn[k].fit || {}) };
+} catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ worn })); } catch (e) {} };
+const maker = () => (window.GrugMerge && GrugMerge.make ? GrugMerge.make() : 'avatar');
+
+/* ---------- the engines, loaded once, when first needed ---------- */
+let engineP = null;
+const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('could not load ' + src)); document.head.appendChild(s); });
+function engine() {
+  if (!engineP) engineP = (async () => {
+    window.GRUG_ASSETS = BASE;                                   // where the engines look for their pictures and sword parts
+    if (!window.THREE) await script(BASE + 'three.min.js');
+    if (THREE.ColorManagement) THREE.ColorManagement.enabled = false;   // the engines were written for three.js before it managed colours itself
+    await script(BASE + 'patterns.js'); await script(BASE + 'eyewear.js'); await script(BASE + 'jewelry.js');
+    await GrugJewelry.ready();
+    return { GE: window.GrugEyewear, J: window.GrugJewelry };
+  })().catch(e => { engineP = null; throw e; });
+  return engineP;
+}
+
+/* ---------- the stand-in body the engines fit to ----------
+   The old avatar's world is in centimetres, about 150 at the shoulders, and her head has its own units. The stand-in
+   puts the studio's shapes there: `toCm` takes a studio point to her world, `back` takes an engine's point home again. */
+const tris = (out, p, idx, keep) => { for (let k = 0; k + 2 < idx.length; k += 3) { if (keep && !keep(idx[k], idx[k + 1], idx[k + 2])) continue; for (let c = 0; c < 3; c++) { const v = idx[k + c]*3; out.push(p[v], p[v + 1], p[v + 2]); } } };
+// front and back surfaces of a body over a grid (her world, cm), as the old engine measured hers: sampled, filled, softened
+function field(soup, toCm) {
+  const X0 = -42, X1 = 42, YA = 84, YB = 176, Sg = .5, NX = Math.round((X1 - X0)/Sg) + 1, NY = Math.round((YB - YA)/Sg) + 1;
+  const zF = new Float32Array(NX*NY).fill(-1e9), zB = new Float32Array(NX*NY).fill(1e9);
+  for (let t = 0; t + 8 < soup.length; t += 9) {
+    const a = toCm(soup[t], soup[t + 1], soup[t + 2]), b = toCm(soup[t + 3], soup[t + 4], soup[t + 5]), c = toCm(soup[t + 6], soup[t + 7], soup[t + 8]);
+    const L = Math.max(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), Math.hypot(b[0] - c[0], b[1] - c[1], b[2] - c[2]), Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2])), m = Math.min(220, Math.max(1, Math.ceil(L/.3)));
+    for (let i = 0; i <= m; i++) for (let j = 0; j <= m - i; j++) { const s = i/m, u = j/m, w = 1 - s - u, x = a[0]*w + b[0]*s + c[0]*u, y = a[1]*w + b[1]*s + c[1]*u, z = a[2]*w + b[2]*s + c[2]*u;
+      if (x < X0 || x > X1 || y < YA || y > YB) continue; const id = Math.round((y - YA)/Sg)*NX + Math.round((x - X0)/Sg); if (z > zF[id]) zF[id] = z; if (z < zB[id]) zB[id] = z; }
+  }
+  const has = v => Math.abs(v) < 1e8;
+  for (let pass = 0; pass < 4; pass++) for (let iy = 1; iy < NY - 1; iy++) for (let ix = 1; ix < NX - 1; ix++) { const id = iy*NX + ix; if (has(zF[id])) continue; let s = 0, sb = 0, c = 0; for (const dd of [-1, 1, -NX, NX]) if (has(zF[id + dd])) { s += zF[id + dd]; sb += zB[id + dd]; c++; } if (c > 1) { zF[id] = s/c; zB[id] = sb/c; } }
+  const filt = (A, hi) => { const B = new Float32Array(A.length); for (let iy = 0; iy < NY; iy++) for (let ix = 0; ix < NX; ix++) { let v = hi ? -1e9 : 1e9; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const x = ix + dx, y = iy + dy; if (x < 0 || y < 0 || x >= NX || y >= NY) continue; const a = A[y*NX + x]; if (!has(a)) continue; v = hi ? Math.max(v, a) : Math.min(v, a); } B[iy*NX + ix] = v; } return B; };
+  const soft = A => { for (let pass = 0; pass < 2; pass++) { const B = A.slice(); for (let iy = 1; iy < NY - 1; iy++) for (let ix = 1; ix < NX - 1; ix++) { const id = iy*NX + ix, c = [A[id], A[id - 1], A[id + 1], A[id - NX], A[id + NX]]; if (c.some(v => !has(v))) continue; B[id] = (c[0]*2 + c[1] + c[2] + c[3] + c[4])/6; } A.set(B); } return A; };
+  const F1 = soft(filt(zF, true)), B1 = soft(filt(zB, false));
+  // where there is no body: above its top, the top's own surface carries on up (a cord lies level there); to the sides, nothing
+  let top = NY - 1; while (top > 0 && !has(F1[top*NX + (NX >> 1)])) top--;
+  const at = (A, x, y, def) => { const fx = (Math.min(Math.max(x, X0), X1 - Sg) - X0)/Sg, fy = Math.min((Math.min(Math.max(y, YA), YB - Sg) - YA)/Sg, top - .001), ix = Math.floor(fx), iy = Math.max(0, Math.floor(fy)), tx = fx - ix, ty = fy - iy,
+    g = (a, b) => { const v = A[Math.min(NY - 1, iy + b)*NX + ix + a]; return has(v) ? v : def; }; return (g(0, 0)*(1 - tx) + g(1, 0)*tx)*(1 - ty) + (g(0, 1)*(1 - tx) + g(1, 1)*tx)*ty; };
+  const mid = y => { const f = at(F1, 0, y, 0), b = at(B1, 0, y, 0); return (f + b)/2; };
+  const F = { front: (x, y) => at(F1, x, y, mid(y)), back: (x, y) => at(B1, x, y, mid(y)), topY: YA + top*Sg };
+  F.halfW = y => { let w = 4; for (let x = 0; x <= X1 - 1; x += .5) if (F.front(x, y) - F.back(x, y) > 3) w = x; return w; };
+  return F;
+}
+let stand = null;
+function standKey() {
+  const mk = maker(), CH = C.CH, hair = CH.hair && CH.hair.on ? CH.hairV : 'bald';
+  if (mk === 'minecraft') return null;
+  if (mk === 'kenney') { const k = GrugMerge.kn && GrugMerge.kn(); return k && k.rig ? ['kenney', k.body, JSON.stringify(k.shape), CH.head, hair].join('|') : null; }
+  return ['avatar', V3.body, CH.head, hair].join('|');
+}
+function standIn(GE) {
+  const key = standKey(); if (!key) return null;
+  if (stand && stand.key === key) return stand;
+  const mk = maker(), kn = mk === 'kenney' ? GrugMerge.kn() : null, CH = C.CH, hs = CH.headSize || 1;
+  // the body: the blocky torso and legs, or the Kenney body as it stands (without its arms: a strap goes round the chest, not round them)
+  const soup = []; let yRef = 4, headAt = [0, 4, 0], headK = 1, chest = -1, Kb = K;
+  if (kn) {
+    const g = kn.rig, G = g.G, j = kn.raw, arm = G.names.map(n => /^(Right|Left)(Arm|ForeArm|Hand)/.test(n)), aw = v => { let a = 0; for (let c = 0; c < 4; c++) if (arm[j.v.j[v*4 + c]]) a += j.v.w[v*4 + c]; return a; };
+    const body = (a, b, c) => aw(a) < .5 && aw(b) < .5 && aw(c) < .5;
+    for (const part of [j.upper, j.legs, j.skin]) tris(soup, g.bp, part.i, body);
+    headAt = [0, g.neck, g.headZ]; headK = g.k;
+    for (const n of ['UpperChest', 'Spine2', 'Chest', 'Spine1', 'Spine', 'Hips']) { chest = G.names.indexOf(n); if (chest >= 0) break; }
+    if (chest < 0) chest = Math.max(0, G.parent[g.head]);
+    // the top of the shoulders: the highest the body is still wide, under the neck
+    let lo = Infinity, hi = -Infinity; for (let v = 1; v < soup.length; v += 3) { lo = Math.min(lo, soup[v]); hi = Math.max(hi, soup[v]); }
+    const wide = y => { let w = 0; for (let v = 0; v < soup.length; v += 3) if (Math.abs(soup[v + 1] - y) < .04) w = Math.max(w, Math.abs(soup[v])); return w; };
+    const wMax = Math.max(...[.5, .6, .7, .8].map(f => wide(lo + (hi - lo)*f)));
+    yRef = hi; for (let y = hi; y > lo + (hi - lo)*.5; y -= .02) if (wide(y) > wMax*.6) { yRef = y; break; }
+    Kb = Math.min(48, Math.max(K, 2*K/Math.max(.5, yRef - g.hipH)));   // a Kenney body is smaller than a blocky one: its shoulders-to-hips is the blocky torso's two units
+  } else {
+    for (const name of ['torso', 'rleg', 'lleg']) { const p = PARTS.find(q => q.name === name); let g = null; try { g = partGeo(p, V3.body); } catch (e) {} if (!g) g = partGeo(p, 'classic'); tris(soup, g.p, g.i); }
+  }
+  const toCm = (x, y, z) => [x*Kb, Y0 + (y - yRef)*Kb, z*Kb];
+  const F = field(soup, toCm);
+  if (kn) { const yN = (toCm(0, headAt[1], 0)[1] + F.topY)/2 - 1; F.neckY = Math.min(yN, toCm(0, headAt[1], 0)[1] - .6); const zf = F.front(0, F.neckY), zb = F.back(0, F.neckY); F.zc = (zf + zb)/2; F.hz = Math.max(3, (zf - zb)/2); }
+  else { F.neckY = Y0 + .7; F.zc = 0; F.hz = 11.4; }   // a blocky body has no neck: the cord lies on the shoulders, round the foot of the head
+  // the head: the studio's own, as it is shaped now, in her head units about its middle
+  const hg = new THREE.Group(), root = new THREE.Group(); root.add(hg);
+  const hc = toCm(headAt[0], headAt[1] + (HC[1] - 4)*headK*hs, headAt[2]); hg.position.set(hc[0], hc[1], hc[2]); hg.scale.setScalar(headK*hs*Kb/KH);
+  const geoOf = g => { const b = new THREE.BufferGeometry(), p = new Float32Array(g.p.length); for (let i = 0; i < p.length; i += 3) { p[i] = (g.p[i] - HC[0])*KH; p[i + 1] = (g.p[i + 1] - HC[1])*KH; p[i + 2] = (g.p[i + 2] - HC[2])*KH; }
+    b.setAttribute('position', new THREE.BufferAttribute(p, 3)); b.setIndex(new THREE.BufferAttribute(Uint32Array.from(g.i), 1)); return b; };
+  const hgeo = roundHeadGeo(VIEW_HEAD), head = new THREE.Mesh(geoOf(hgeo), new THREE.MeshBasicMaterial()); head.name = 'head'; hg.add(head);
+  // ears a blocky head doesn't have: a small ledge each side at eye height, for temples to rest on and earrings to hang from
+  const hp = head.geometry.attributes.position; let sideX = 0, y0 = 1e9, y1 = -1e9; for (let i = 0; i < hp.count; i++) { y0 = Math.min(y0, hp.getY(i)); y1 = Math.max(y1, hp.getY(i)); }
+  const earY = y0 + (y1 - y0)*.38; for (let i = 0; i < hp.count; i++) if (Math.abs(hp.getY(i) - earY) < 2.2 && Math.abs(hp.getZ(i) + .6) < 2.4) sideX = Math.max(sideX, Math.abs(hp.getX(i)));
+  if (!sideX) sideX = .65*KH;
+  // the painted eyes are above the middle of a blocky face: a face the engine can measure, with its eye line on them
+  const eyeLine = (EYE_Y - HC[1])*KH, face = new THREE.Mesh(new THREE.BoxGeometry(2, 10, 1), new THREE.MeshBasicMaterial()); face.name = 'face'; face.visible = false; face.position.set(0, eyeLine + .6, 0); hg.add(face);
+  for (const sx of [1, -1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(1, 5, 2.4), new THREE.MeshBasicMaterial()); e.name = 'ear'; e.position.set(sx*(sideX + .1), earY, -.6); hg.add(e); }
+  let hair = null; if (CH.hair && CH.hair.on) { try { const g = C.hairGeo(CH.hair); if (g && g.p.length) { hair = new THREE.Mesh(geoOf(g), new THREE.MeshBasicMaterial()); hair.name = 'hair'; hg.add(hair); } } catch (e) {} }
+  root.updateMatrixWorld(true);
+  const sandy = { object3d: root, n3: { headGroup: hg, headMesh: head, faceMesh: face, hairMesh: hair }, __jfield: F, __ruffle: null };
+  const skin = GE.headModel(sandy), hm = hair ? GE.headModel(sandy, { also: [hair] }) : skin; hm.skin = skin;
+  // headphones go over the hair, so they are fitted to the head and hair as one shape
+  let over = sandy;
+  if (hair) { const a = head.geometry, b = hair.geometry, pa = a.attributes.position.array, pb = b.attributes.position.array, p = new Float32Array(pa.length + pb.length), ix = new Uint32Array(a.index.count + b.index.count);
+    p.set(pa); p.set(pb, pa.length); ix.set(a.index.array); for (let i = 0; i < b.index.count; i++) ix[a.index.count + i] = b.index.array[i] + pa.length/3;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(new THREE.BufferAttribute(ix, 1));
+    const both = new THREE.Mesh(g, new THREE.MeshBasicMaterial()); both.name = 'head'; both.visible = false; hg.add(both); root.updateMatrixWorld(true);
+    over = { object3d: root, n3: { headGroup: hg, headMesh: both, faceMesh: face, hairMesh: null }, __jfield: F, __ruffle: null }; }
+  stand = { key, sandy, hm, over, kenney: !!kn, chest,
+    // an engine's point → the studio: a head piece about the blocky head (drawn with the head), the rest in the body's own space
+    head: (x, y, z) => [HC[0] + x/KH, HC[1] + y/KH, HC[2] + z/KH],
+    body: (x, y, z) => [x/Kb, yRef + (y - Y0)/Kb, z/Kb] };
+  return stand;
+}
+
+/* ---------- one piece, built for the body it is on ---------- */
+let buildSeq = 0;
+function design(E, dept, seed, d0) {
+  if (dept === 'eyewear') { const d = d0 || E.GE.random(seed); return E.GE.validate(d.d || d).d; }
+  const d = d0 || E.J.random(dept, seed), v = E.J.validate(dept, d.d || d, (d.d || d).brand); return v.d || v;
+}
+function nameOf(E, dept, seed, d) { try { return dept === 'eyewear' ? E.GE.nameFor(d, seed) : E.J.nameFor(dept, d, seed); } catch (e) { return DEPT[dept].word; } }
+// the engine's piece → one mesh and one picture, in the studio's units
+function bake(E, dept, seed, d, st) {
+  let b;
+  if (dept === 'eyewear') b = E.GE.build(d, st.hm, { seed });
+  else { E.J.init({ sandy: dept === 'sound' ? st.over : st.sandy, hm: st.hm, env: null }); b = E.J.build(dept, d); }
+  const frame = dept === 'eyewear' || b.frame === 'head' ? 'head' : 'body', grp = E.GE.bakeSingle(b.root, 1024), mesh = grp.getObjectByName ? grp.children.find(o => o.isMesh) : null;
+  if (!mesh) { try { b.dispose && b.dispose(); } catch (e) {} return null; }
+  const g = mesh.geometry, P0 = g.attributes.position.array, N0 = g.attributes.normal.array, U0 = g.attributes.uv.array, I0 = g.index.array, n = P0.length/3, to = st[frame];
+  const p = new Float32Array(n*3), nr = new Float32Array(N0), t = new Float32Array(n*2), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < n; i++) { const q = to(P0[i*3], P0[i*3 + 1], P0[i*3 + 2]); p[i*3] = q[0]; p[i*3 + 1] = q[1]; p[i*3 + 2] = q[2]; t[i*2] = U0[i*2]; t[i*2 + 1] = 1 - U0[i*2 + 1];
+    for (let c = 0; c < 3; c++) { if (q[c] < lo[c]) lo[c] = q[c]; if (q[c] > hi[c]) hi[c] = q[c]; } }
+  const m = mesh.material, canvas = m.map.userData.canvas, out = { dept, seed, frame, p, n: nr, t, i: Uint32Array.from(I0), canvas, blend: !!m.transparent, mask: m.alphaTest > 0, c: [(lo[0] + hi[0])/2, (lo[1] + hi[1])/2, (lo[2] + hi[2])/2], lo, hi, gl: new Map() };
+  try { b.dispose && b.dispose(); g.dispose(); m.map.dispose(); m.dispose(); } catch (e) {}
+  return out;
+}
+function freePiece(it) { if (!it) return; for (const [R, rec] of it.gl) { try { rec.meshes.forEach(m => R.free(m)); R.gl.deleteTexture(rec.tex); } catch (e) {} } it.gl.clear(); }
+// build again whatever is worn (after a change of body, head, hair or maker): one at a time, the newest request wins
+async function rebuild(only) {
+  const seq = ++buildSeq, list = only ? [only] : Object.keys(worn);
+  for (const k of Object.keys(built)) if (!worn[k]) { freePiece(built[k]); delete built[k]; }
+  if (!list.some(k => worn[k]) || maker() === 'minecraft') return;
+  let E; try { E = await engine(); } catch (e) { console.error(e); toast("Couldn't load the clothing"); return; }
+  for (const dept of list) {
+    if (seq !== buildSeq) return; const w = worn[dept]; if (!w) continue;
+    const st = standIn(E.GE); if (!st) return;
+    try { const it = bake(E, dept, w.seed, w.d, st); if (seq !== buildSeq) { freePiece(it); return; } freePiece(built[dept]); if (it) { it.key = st.key; built[dept] = it; } else delete built[dept]; }
+    catch (e) { console.error('clothing', dept, e); }
+    await new Promise(r => setTimeout(r, 0));
+  }
+}
+
+/* ---------- drawing: after the character, with the studio's own renderer ---------- */
+const scaleAbout = (c, k) => { const m = m4I(); m[0] = m[5] = m[10] = k; return m4mul(m4T(c[0], c[1], c[2]), m4mul(m, m4T(-c[0], -c[1], -c[2]))); };
+function fitM(it, f) {   // the sliders: about the piece's own middle
+  const n = DEPT[it.dept].nudge, c = it.c, D2 = Math.PI/180;
+  let m = m4T(c[0] + f.x + (n.x || 0), c[1] + f.y + (n.y || 0), c[2] + f.z + (n.z || 0));
+  if (f.ry) m = m4mul(m, m4RY(f.ry*D2)); if (f.rx) m = m4mul(m, m4RX(f.rx*D2)); if (f.rz) m = m4mul(m, m4RZ(f.rz*D2));
+  const k = f.s*(n.s || 1); if (k !== 1) { const s = m4I(); s[0] = s[5] = s[10] = k; m = m4mul(m, s); }
+  return m4mul(m, m4T(-c[0], -c[1], -c[2]));
+}
+function glOf(R, it) {
+  let rec = it.gl.get(R); if (rec) return rec;
+  const meshes = [], nv = it.p.length/3;
+  if (nv <= 65535) meshes.push(R.mesh({ p: it.p, n: it.n, t: it.t, i: it.i }));
+  else for (let a = 0; a < it.i.length; a += 60000) {   // too many corners for one buffer: in pieces, corner by corner
+    const ix = it.i.subarray(a, Math.min(it.i.length, a + 60000)), p = new Float32Array(ix.length*3), n = new Float32Array(ix.length*3), t = new Float32Array(ix.length*2);
+    for (let c = 0; c < ix.length; c++) { const v = ix[c]; p.set(it.p.subarray(v*3, v*3 + 3), c*3); n.set(it.n.subarray(v*3, v*3 + 3), c*3); t.set(it.t.subarray(v*2, v*2 + 2), c*2); }
+    meshes.push(R.mesh({ p, n, t, i: Array.from({ length: ix.length }, (_, c) => c) })); }
+  rec = { meshes, tex: R.tex(it.canvas) }; it.gl.set(R, rec); return rec;
+}
+const draw0 = GLR.prototype.draw;
+function drawPieces(R, frame, M, P) {
+  const gl = R.gl, keep = { spec: R.spec, wrap: R.wrap, cut: R.cut, affine: R.affine, snap: R.snap };
+  R.wrap = .3; R.spec = Math.min(.35, (keep.spec || 0) + .15);
+  for (const dept of Object.keys(built)) { const it = built[dept], w = worn[dept]; if (!w || it.frame !== frame) continue;
+    const rec = glOf(R, it), mv = m4mul(M, fitM(it, w.fit));
+    if (it.blend) {   // what is solid first; then the see-through parts (lenses) over it, without hiding what is behind them
+      R.cut = .9; rec.meshes.forEach(m => draw0.call(R, m, rec.tex, mv, P, [1, 1, 1], false));
+      gl.depthMask(false); R.cut = .02; rec.meshes.forEach(m => draw0.call(R, m, rec.tex, mv, P, [1, 1, 1], false)); gl.depthMask(true);
+    } else { R.cut = it.mask ? .4 : .02; rec.meshes.forEach(m => draw0.call(R, m, rec.tex, mv, P, [1, 1, 1], false)); }
+  }
+  R.spec = keep.spec; R.wrap = keep.wrap; R.cut = keep.cut;
+}
+const any = frame => Object.keys(built).some(k => worn[k] && built[k].frame === frame);
+let shots = 0;   // while a saved character's picture is taken, its renderer draws the pieces too
+const drawChar1 = GLR.prototype.drawChar;
+GLR.prototype.drawChar = function (mv, P, tx) {
+  drawChar1.call(this, mv, P, tx);
+  if (this.headDims !== VIEW_HEAD || this.headCube || this.headCyl || !(this === V3.r || shots > 0)) return;
+  const mk = maker(); if (mk === 'minecraft') return;
+  try {
+    if (any('head')) drawPieces(this, 'head', m4mul(this.partMV(mv, 'head'), scaleAbout([0, 4, 0], C.CH.headSize || 1)), P);
+    if (mk !== 'kenney' && any('body')) drawPieces(this, 'body', this.partMV(mv, 'torso'), P);   // on a Kenney body this call is the head alone: see drawBody
+  } catch (e) { if (!drawPieces.err) { drawPieces.err = 1; console.error(e); } }
+};
+// the Kenney maker calls this once the body is posed: the pieces ride on the chest joint
+function drawBody(R, mv, P) {
+  try { const k = GrugMerge.kn(), st = stand; if (!k || !k.rig || !k.rig.Sk || !st || !st.kenney || !any('body')) return; drawPieces(R, 'body', m4mul(mv, k.rig.Sk[st.chest]), P); }
+  catch (e) { if (!drawBody.err) { drawBody.err = 1; console.error(e); } }
+}
+if (typeof window.renderThumb === 'function') { const t0 = window.renderThumb; window.renderThumb = function () { shots++; try { return t0.apply(this, arguments); } finally { shots--; } }; }
+
+/* ---------- keeping up with the character: a new head, hair, body or maker means a new fit ---------- */
+let lastKey = null, watchT = 0;
+function watch() {
+  clearTimeout(watchT);
+  watchT = setTimeout(() => { const k = standKey(); if (k && k !== lastKey && Object.keys(worn).length) { lastKey = k; rebuild(); } }, 350);
+}
+addEventListener('grug:studio', watch);
+setInterval(() => { const k = standKey(); if (k && k !== lastKey && Object.keys(worn).length) watch(); }, 700);
+
+/* ---------- wearing and taking off ---------- */
+async function wear(dept, seed, d0, name) {
+  const E = await engine(), d = design(E, dept, seed, d0), keepFit = worn[dept] ? worn[dept].fit : FIT0();
+  worn[dept] = { seed, d, name: name || nameOf(E, dept, seed, d), fit: keepFit }; save();
+  await rebuild(dept); lastKey = standKey(); return worn[dept];
+}
+function takeOff(dept) { delete worn[dept]; freePiece(built[dept]); delete built[dept]; save(); }
+
+/* ---------- little pictures for the tiles: each piece on its own, by the engines' three.js ---------- */
+const thumbs = new Map(); let thumbR = null, thumbQ = Promise.resolve();
+function thumb(E, dept, seed, d) {
+  const key = dept + '|' + seed; if (thumbs.has(key)) return thumbs.get(key);
+  const p = (thumbQ = thumbQ.then(async () => {
+    await new Promise(r => setTimeout(r, 0));
+    const st = standIn(E.GE); if (!st) return null;
+    let b; if (dept === 'eyewear') b = E.GE.build(d, st.hm, { seed }); else { E.J.init({ sandy: dept === 'sound' ? st.over : st.sandy, hm: st.hm, env: null }); b = E.J.build(dept, d); }
+    const grp = E.GE.bakeSingle(b.root, 512), mesh = grp.children.find(o => o.isMesh); if (!mesh) return null;
+    if (!thumbR) { thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); thumbR.setSize(168, 168, false); thumbR.setClearColor(0, 0); }
+    const sc = new THREE.Scene(), src = mesh.material, mat = new THREE.MeshLambertMaterial({ map: src.map, side: THREE.DoubleSide, transparent: !!src.transparent, alphaTest: src.alphaTest || 0 });
+    const m = new THREE.Mesh(mesh.geometry, mat); sc.add(m); sc.add(new THREE.AmbientLight(0xffffff, 2.1)); const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-.4, .8, 1); sc.add(sun);
+    const box = new THREE.Box3().setFromObject(m), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+    const yaw = dept === 'back' ? Math.PI - .5 : dept === 'earrings' ? -1.1 : dept === 'sound' ? -.7 : -.45, dir = new THREE.Vector3(Math.sin(-yaw), .22, Math.cos(yaw)).normalize();
+    const r = Math.max(sz.x, sz.y, sz.z)*.62 || 1, cam = new THREE.OrthographicCamera(-r, r, r, -r, .01, r*20); cam.position.copy(c).addScaledVector(dir, r*8); cam.lookAt(c);
+    thumbR.render(sc, cam); const url = thumbR.domElement.toDataURL('image/png');
+    try { b.dispose && b.dispose(); mesh.geometry.dispose(); src.map.dispose(); src.dispose(); mat.dispose(); } catch (e) {}
+    return url;
+  }).catch(e => { console.error('clothing picture', dept, e); return null; }));
+  thumbs.set(key, p); return p;
+}
+
+/* ---------- the tab and its page ---------- */
+const UI = { dept: 'eyewear', page: {}, drawn: 0 };
+const cats = $q('#cats'), panel = $q('#panel');
+if (cats && panel && !$q('#pgAcc')) {
+  const b = document.createElement('button'); b.className = 'cat'; b.dataset.c = 'acc'; b.title = 'Clothing'; b.setAttribute('aria-label', 'Clothing'); b.innerHTML = ICON + '<span>Clothing</span>';
+  b.onclick = () => C.setCat('acc');
+  const shirt = cats.querySelector('.cat[data-c="shirt"]'); if (shirt) shirt.after(b); else cats.appendChild(b);
+  const pg = document.createElement('section'); pg.className = 'page'; pg.id = 'pgAcc'; pg.hidden = true;
+  pg.innerHTML = '<div class="pg-head"><h2>Clothing</h2><p>Glasses, goggles and more. Tap one to wear it.</p></div>'
+    + '<div class="subtabs acc-depts" id="accDepts" role="tablist"></div>'
+    + '<div class="tilewrap"><div class="tiles" id="accTiles"></div></div>'
+    + '<button id="accMore" class="g-btn full" type="button">More</button>'
+    + '<div class="g-card card acc-fit" id="accFit" hidden><h2 class="ttl">Make it fit</h2><div class="adjust" id="accSliders"></div><button id="accReset" class="g-btn g-btn--sm" type="button">Start over</button></div>';
+  const steps = panel.querySelector('.kid-steps'); if (steps) panel.insertBefore(pg, steps); else panel.appendChild(pg);
+  const depts = $q('#accDepts');
+  DEPTS.forEach(([id, word]) => { const t = document.createElement('button'); t.className = 'subtab'; t.type = 'button'; t.dataset.d = id; t.setAttribute('role', 'tab'); t.textContent = word; t.onclick = () => { UI.dept = id; drawPage(); aim(); }; depts.appendChild(t); });
+  $q('#accMore').onclick = () => { UI.page[UI.dept] = (UI.page[UI.dept] || 0) + 1; drawPage(); };
+  $q('#accReset').onclick = () => { const w = worn[UI.dept]; if (!w) return; w.fit = FIT0(); save(); drawFit(); };
+  new MutationObserver(show).observe(document.body, { attributes: true, attributeFilter: ['data-cat', 'class'] });
+  show();
+}
+function aim() { try { C.SCN.t = Object.assign({}, DEPT[UI.dept].cam); C.SCN.ease = true; } catch (e) {} }
+function show() {
+  const pg = $q('#pgAcc'); if (!pg) return;
+  const mc = document.body.classList.contains('mc'), on = document.body.dataset.cat === 'acc';
+  if (on && mc) { C.setCat('shirt'); return; }   // a Minecraft skin is a flat picture: nothing to put glasses on
+  if (pg.hidden === !on) return; pg.hidden = !on;
+  if (on) { drawPage(); aim(); }
+}
+function items(E, dept, page) {
+  const list = [];
+  for (let i = 0; i < PER_PAGE; i++) {
+    const n = page*PER_PAGE + i;
+    if (dept === 'eyewear' && n < STARTERS.length) list.push({ seed: 'starter-' + n, d0: STARTERS[n][1], name: STARTERS[n][0] });
+    else list.push({ seed: dept + '-' + n });
+  }
+  return list.map(o => { try { const d = design(E, dept, o.seed, o.d0); return { seed: o.seed, d, name: o.name || nameOf(E, dept, o.seed, d) }; } catch (e) { return null; } }).filter(Boolean);
+}
+async function drawPage() {
+  const tiles = $q('#accTiles'); if (!tiles) return; const run = ++UI.drawn, dept = UI.dept;
+  document.querySelectorAll('#accDepts .subtab').forEach(t => { const on = t.dataset.d === dept; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
+  drawFit();
+  if (!tiles.children.length) tiles.innerHTML = '<p class="acc-wait">One moment…</p>';
+  let E; try { E = await engine(); } catch (e) { console.error(e); tiles.innerHTML = '<p class="acc-wait">Couldn\'t load. Try again in a moment.</p>'; return; }
+  if (run !== UI.drawn) return;
+  tiles.innerHTML = '';
+  const mark = () => tiles.querySelectorAll('.tile').forEach(t => t.classList.toggle('on', worn[dept] ? t.dataset.seed === worn[dept].seed : t.classList.contains('none')));
+  const none = document.createElement('button'); none.className = 'tile none'; none.type = 'button'; none.title = 'None'; none.setAttribute('aria-label', 'None: take it off'); none.onclick = () => { takeOff(dept); mark(); drawFit(); }; tiles.appendChild(none);
+  for (const it of items(E, dept, UI.page[dept] || 0)) {
+    const t = document.createElement('button'); t.className = 'tile acc-tile'; t.type = 'button'; t.dataset.seed = it.seed; t.title = it.name; t.setAttribute('aria-label', it.name);
+    t.onclick = async () => { tiles.querySelectorAll('.tile').forEach(o => o.classList.toggle('on', o === t)); try { await wear(dept, it.seed, it.d, it.name); } catch (e) { console.error(e); toast("That one didn't work"); } mark(); drawFit(); };
+    tiles.appendChild(t);
+    thumb(E, dept, it.seed, it.d).then(url => { if (url && t.isConnected) { const im = new Image(); im.alt = ''; im.src = url; t.appendChild(im); } });
+  }
+  mark();
+}
+function drawFit() {
+  const card = $q('#accFit'), host = $q('#accSliders'); if (!card || !host) return; const w = worn[UI.dept];
+  card.hidden = !w; if (!w) return; host.innerHTML = '';
+  SLIDERS.forEach(([k, words, lo, hi, step, fmt], n) => {
+    const d = document.createElement('label'); d.className = 'sl'; d.innerHTML = `<span>${words}<output></output></span><input id="accSl${n}" class="g-range" type="range" min="${lo}" max="${hi}" step="${step}">`;
+    const inp = d.querySelector('input'), out = d.querySelector('output'); inp.value = w.fit[k]; out.textContent = fmt(+w.fit[k]);
+    inp.addEventListener('input', () => { const cur = worn[UI.dept]; if (!cur) return; cur.fit[k] = +inp.value; out.textContent = fmt(+inp.value); clearTimeout(drawFit.t); drawFit.t = setTimeout(save, 250); });
+    host.appendChild(d);
+  });
+}
+
+/* ---------- the downloads: the pieces go into the .glb files too ---------- */
+const glbParse = u8 => { const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), n = dv.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(u8.subarray(20, 20 + n))), bl = dv.getUint32(20 + n, true); return { j, bin: u8.subarray(28 + n, 28 + n + bl) }; };
+function glbPack(j, chunks) {
+  let len = 0; for (const c of chunks) len += c.byteLength; j.buffers = [{ byteLength: len }];
+  const js = new TextEncoder().encode(JSON.stringify(j)), jp = (4 - js.length % 4) % 4, bp = (4 - len % 4) % 4, total = 28 + js.length + jp + len + bp, out = new Uint8Array(total), dv = new DataView(out.buffer);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, total, true); dv.setUint32(12, js.length + jp, true); dv.setUint32(16, 0x4E4F534A, true); out.set(js, 20); out.fill(32, 20 + js.length, 20 + js.length + jp);
+  let o = 20 + js.length + jp; dv.setUint32(o, len + bp, true); dv.setUint32(o + 4, 0x004E4942, true); o += 8; for (const c of chunks) { out.set(c, o); o += c.byteLength; } return out;
+}
+// add pieces to a .glb: each a node under the named node, its points given by place(piece) → (x, y, z) => [x, y, z] in that node's space
+async function glbAdd(u8, adds) {
+  if (!adds.length) return u8;
+  const { j, bin } = glbParse(u8), chunks = [bin.slice()]; let len = bin.byteLength;
+  const pad = () => { const p = (4 - len % 4) % 4; if (p) { chunks.push(new Uint8Array(p)); len += p; } };
+  pad();
+  const view = (arr, target) => { pad(); const b = new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength); chunks.push(b); j.bufferViews.push(Object.assign({ buffer: 0, byteOffset: len, byteLength: b.byteLength }, target ? { target } : {})); len += b.byteLength; return j.bufferViews.length - 1; };
+  const acc = (arr, type, ct, target, mm) => { const k = { SCALAR: 1, VEC2: 2, VEC3: 3 }[type], a = { bufferView: view(arr, target), componentType: ct, count: arr.length/k, type };
+    if (mm) { const lo = Array(k).fill(Infinity), hi = Array(k).fill(-Infinity); for (let i = 0; i < arr.length; i++) { const c = i % k; if (arr[i] < lo[c]) lo[c] = arr[i]; if (arr[i] > hi[c]) hi[c] = arr[i]; } a.min = lo; a.max = hi; } j.accessors.push(a); return j.accessors.length - 1; };
+  for (const k of ['samplers', 'textures', 'images', 'materials', 'meshes']) j[k] = j[k] || [];
+  for (const { it, node, place, flip } of adds) {
+    const host = j.nodes.findIndex(n => n.name === node); if (host < 0) continue;
+    const n = it.p.length/3, P = new Float32Array(n*3), N = new Float32Array(n*3), M = fitM(it, worn[it.dept].fit), nm = [M[0], M[1], M[2], M[4], M[5], M[6], M[8], M[9], M[10]];
+    for (let v = 0; v < n; v++) { const x = it.p[v*3], y = it.p[v*3 + 1], z = it.p[v*3 + 2], q = place(M[0]*x + M[4]*y + M[8]*z + M[12], M[1]*x + M[5]*y + M[9]*z + M[13], M[2]*x + M[6]*y + M[10]*z + M[14]);
+      const a = it.n[v*3], b = it.n[v*3 + 1], c = it.n[v*3 + 2]; let nx = nm[0]*a + nm[3]*b + nm[6]*c, ny = nm[1]*a + nm[4]*b + nm[7]*c, nz = nm[2]*a + nm[5]*b + nm[8]*c; const l = Math.hypot(nx, ny, nz) || 1;
+      P[v*3] = q[0]; P[v*3 + 1] = q[1]; P[v*3 + 2] = q[2]; N[v*3] = (flip ? -1 : 1)*nx/l; N[v*3 + 1] = ny/l; N[v*3 + 2] = (flip ? -1 : 1)*nz/l; }
+    const png = new Uint8Array(await (await new Promise(r => it.canvas.toBlob(r, 'image/png'))).arrayBuffer());
+    j.images.push({ bufferView: view(png), mimeType: 'image/png', name: DEPT[it.dept].word }); j.samplers.push({ magFilter: 9729, minFilter: 9729, wrapS: 33071, wrapT: 33071 }); j.textures.push({ source: j.images.length - 1, sampler: j.samplers.length - 1 });
+    j.materials.push(Object.assign({ name: DEPT[it.dept].word, doubleSided: true, pbrMetallicRoughness: { baseColorTexture: { index: j.textures.length - 1 }, metallicFactor: 0, roughnessFactor: .6 } }, it.blend ? { alphaMode: 'BLEND' } : it.mask ? { alphaMode: 'MASK', alphaCutoff: .4 } : {}));
+    j.meshes.push({ name: DEPT[it.dept].word, primitives: [{ attributes: { POSITION: acc(P, 'VEC3', 5126, 34962, true), NORMAL: acc(N, 'VEC3', 5126, 34962), TEXCOORD_0: acc(it.t, 'VEC2', 5126, 34962) }, indices: acc(it.i, 'SCALAR', 5125, 34963), material: j.materials.length - 1 }] });
+    j.nodes.push({ name: DEPT[it.dept].word, mesh: j.meshes.length - 1 }); (j.nodes[host].children = j.nodes[host].children || []).push(j.nodes.length - 1);
+  }
+  return glbPack(j, chunks);
+}
+const piecesOf = frame => Object.keys(built).filter(k => worn[k] && built[k].frame === frame).map(k => built[k]);
+// the avatar's own .glb: each part's points are about its joint, turned to face the way Roblox wants (rbxV)
+if (typeof window.buildCharacterGLB === 'function' && typeof rbxV === 'function') {
+  const b0 = window.buildCharacterGLB;
+  window.buildCharacterGLB = async function () {
+    const blob = await b0.apply(this, arguments);
+    try {
+      if (maker() !== 'avatar' || !Object.keys(built).length || V3.headCube) return blob;   // the Kenney file adds its own (kenneyGlb)
+      const hs = C.CH.headSize || 1, hj = R6_JOINT.head, flip = rbxV([1, 0, 0])[0] < 0;
+      const adds = piecesOf('head').map(it => ({ it, node: R6_NAMES.head, flip, place: (x, y, z) => rbxV([x*hs - hj[0], 4 + (y - 4)*hs - hj[1], z*hs - hj[2]]) }));
+      piecesOf('body').forEach(it => adds.push({ it, node: R6_NAMES.torso, flip, place: (x, y, z) => rbxV([x - R6_ROOT[0], y - R6_ROOT[1], z - R6_ROOT[2]]) }));
+      if (!adds.length) return blob;
+      return new Blob([await glbAdd(new Uint8Array(await blob.arrayBuffer()), adds)], { type: blob.type || 'model/gltf-binary' });
+    } catch (e) { console.error(e); return blob; }
+  };
+}
+// the Kenney .glb: head pieces ride on its blocky head (the avatar's own head, carried over point for point), the rest on the chest joint
+async function kenneyGlb(u8) {
+  try { const k = GrugMerge.kn(), st = stand; if (!k || !k.rig || !st || !st.kenney) return u8;
+    const hs = C.CH.headSize || 1, hj = R6_JOINT.head, flip = rbxV([1, 0, 0])[0] < 0, m = k.rig.IB[st.chest];
+    const adds = piecesOf('head').map(it => ({ it, node: 'BlockyHead', flip, place: (x, y, z) => rbxV([x*hs - hj[0], 4 + (y - 4)*hs - hj[1], z*hs - hj[2]]) }));
+    piecesOf('body').forEach(it => adds.push({ it, node: k.rig.G.names[st.chest], place: (x, y, z) => [m[0]*x + m[4]*y + m[8]*z + m[12], m[1]*x + m[5]*y + m[9]*z + m[13], m[2]*x + m[6]*y + m[10]*z + m[14]] }));
+    return adds.length ? glbAdd(u8, adds) : u8; } catch (e) { console.error(e); return u8; }
+}
+
+/* ---------- for other layers and for looking around from the console ---------- */
+window.GrugAcc = { DEPTS: DEPTS.map(d => d[0]), worn: () => JSON.parse(JSON.stringify(worn)), wear, takeOff: d => { takeOff(d); if ($q('#pgAcc') && !$q('#pgAcc').hidden) drawPage(); },
+  fit: (dept, f) => { const w = worn[dept]; if (!w) return null; Object.assign(w.fit, f || {}); save(); if (UI.dept === dept) drawFit(); return Object.assign({}, w.fit); },
+  open: dept => { if (DEPT[dept]) UI.dept = dept; C.setCat('acc'); if (DEPT[dept]) { drawPage(); aim(); } }, drawBody, kenneyGlb, rebuild, engine, built: () => built, ready: () => rebuild() };
+if (Object.keys(worn).length) setTimeout(() => rebuild().then(() => { lastKey = standKey(); }), 600);
 })();
 </script>
 <script id="grug-merge">
@@ -6159,6 +6608,7 @@ function knPose(R, sec) {   // skin the model for this moment and hand the new p
   for (const k of ['upper', 'legs', 'skin']) { const m = kn.mesh[k], ix = m.idx;
     for (let c = 0; c < ix.length; c++) { const v = ix[c]*3; m.P[c*3] = sp[v]; m.P[c*3 + 1] = sp[v + 1]; m.P[c*3 + 2] = sp[v + 2]; m.N[c*3] = sn[v]; m.N[c*3 + 1] = sn[v + 1]; m.N[c*3 + 2] = sn[v + 2]; }
     gl.bindBuffer(gl.ARRAY_BUFFER, m.p); gl.bufferData(gl.ARRAY_BUFFER, m.P, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, m.n); gl.bufferData(gl.ARRAY_BUFFER, m.N, gl.DYNAMIC_DRAW); }
+  g.Sk = Sk;   // every joint's skinning matrix: the Clothing layer hangs its pieces on the chest joint with it
   g.headM = mMul(Sk[g.head], knHeadRest());   // where the blocky head sits: carried rigidly by the head joint
 }
 // the blocky head's own place in the bind pose: its base (y = 4 in the studio) on the neck, as tall as the head it replaces
@@ -6171,6 +6621,7 @@ function drawKenney(own, mv, P, tx) {
   this.draw(M.upper, tx.upper, mv, P, one, false);
   this.draw(M.legs, tx.legs, mv, P, one, false);
   this.draw(M.skin, this.white, mv, P, tx.skin || tx.tint || one, false);
+  if (window.GrugAcc) GrugAcc.drawBody(this, mv, P);   // necklaces, bags and swords (src/character/accessories.js)
   {   // the studio's own head, face and hair, on the head joint
     this.spec = sp; this.wrap = w0;
     const hm = m4mul(mv, kn.rig.headM), B = this.body, d = this.draw, ol = this.outline.on, studs = new Set((B.studs || []).filter(x => x.part === 'head').map(x => x.mesh));
@@ -6428,7 +6879,7 @@ if (s3) {
   const d = document.createElement('div'); d.id = 'knDone'; d.className = 'g-card card';
   d.innerHTML = '<h2 class="ttl">Your Kenney character</h2><button id="knDl" class="g-btn g-btn--primary full" type="button">Download the model (.glb)</button><button id="knPic" class="g-btn full" type="button" style="margin-top:.6rem">Save a picture</button><p class="kn-cc">Characters by <a href="https://www.kenney.nl" target="_blank" rel="noopener">Kenney</a> (CC0)</p>';
   s3.prepend(d);
-  $q('#knDl').addEventListener('click', async () => { try { if (!kn.rig || !kn.anims) return; const av = await paidModel(); if (!av) return; say('Making the model…'); saveGLB(await knGLB(av), fileBase('kenney-character')); } catch (e) { console.error(e); say("Couldn't save the model"); } });
+  $q('#knDl').addEventListener('click', async () => { try { if (!kn.rig || !kn.anims) return; const av = await paidModel(); if (!av) return; say('Making the model…'); let u8 = await knGLB(av); if (window.GrugAcc) u8 = await GrugAcc.kenneyGlb(u8); saveGLB(u8, fileBase('kenney-character')); } catch (e) { console.error(e); say("Couldn't save the model"); } });
   $q('#knPic').addEventListener('click', () => { kn.shot = u => { if (!u) return say("Couldn't save the picture"); const a = document.createElement('a'); a.href = u; a.download = ((S.get().name || 'kenney-character').replace(/[^\w -]+/g, '').trim() || 'kenney-character') + '.png'; document.body.appendChild(a); a.click(); a.remove(); say('Saved'); }; });
 }
 
@@ -6490,7 +6941,7 @@ S.whenReady.then(() => {
   if (q.get('make') === 'minecraft' || q.get('make') === 'kenney') setMake(q.get('make'));
   if (q.get('import') === 'roblox') { C.setCat('shirt'); open(); }
 });
-window.GrugMerge = { knGLB, mcGLB, paidModel, setMake, setRes, res: () => res, make: () => (mcOn ? 'minecraft' : knOn ? 'kenney' : 'avatar'), setKenney, kenney: () => ({ body: kn.body, head: kn.head, shape: Object.assign({}, kn.shape), clip: kn.clip, ready: !!kn.mesh }), setClip, push, importRoblox, minecraft: mc };
+window.GrugMerge = { kn: () => kn, knGLB, mcGLB, paidModel, setMake, setRes, res: () => res, make: () => (mcOn ? 'minecraft' : knOn ? 'kenney' : 'avatar'), setKenney, kenney: () => ({ body: kn.body, head: kn.head, shape: Object.assign({}, kn.shape), clip: kn.clip, ready: !!kn.mesh }), setClip, push, importRoblox, minecraft: mc };
 })();
 </script>
 <!--/go:js--><script id="agent-studio-js">

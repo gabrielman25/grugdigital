@@ -48,10 +48,11 @@ words('#pgAnim .pg-head p', 'See how your character moves.');
 
 /* ---------- Back / Next: walks the tabs in order, then on to the games ---------- */
 // the Minecraft maker (body.mc, src/character/merge.js) has a skin colour, clothes and a download: no hair or face
-const ALL = ['head', 'hair', 'brow', 'eye', 'mouth', 'shirt', 'finish'], MCORDER = ['head', 'shirt', 'finish'];
+const ALL = ['head', 'hair', 'brow', 'eye', 'mouth', 'shirt', 'acc', 'finish'], MCORDER = ['head', 'shirt', 'finish'], KNORDER = ['head', 'shirt', 'acc', 'finish'];   // 'acc' is the Clothing tab (accessories.js)
 const isMc = () => document.body.classList.contains('lite');   // the Minecraft skin, or a Kenney head
-const order = () => isMc() ? MCORDER : ALL;
-const STEP = { head: 'Head', hair: 'Hair', brow: 'Eyebrows', eye: 'Eyes', mouth: 'Mouth', shirt: 'Outfit', finish: 'Done' };
+const hasAcc = () => !!$q('.cat[data-c="acc"]');   // not inside the Grug Studio game (?embed)
+const order = () => (document.body.classList.contains('mc') ? MCORDER : isMc() ? KNORDER : ALL).filter(c => c !== 'acc' || hasAcc());
+const STEP = { head: 'Head', hair: 'Hair', brow: 'Eyebrows', eye: 'Eyes', mouth: 'Mouth', shirt: 'Outfit', acc: 'Clothing', finish: 'Done' };
 const here = () => { const v = S.status().view; return v === 'hairShape' || v === 'hairTuft' ? 'hair' : v === 'paint' || v === 'anim' ? 'shirt' : v; };
 const panel = $q('#panel');
 if (panel && !$q('.kid-steps')) {

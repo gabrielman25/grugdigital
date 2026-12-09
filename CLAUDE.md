@@ -63,6 +63,17 @@ unasked.
   `static/grug/tools/*.webp` (960x576): retake them when the studio's look changes. Test after any change to either
   engine: switch makers with a wardrobe top on, with the starting outfit, and after an import; change the skin colour
   in the Minecraft maker; download a skin.
+- **The Clothing tab (`src/character/accessories.js`, December 2026)**: the old catalog's accessories, ported at the
+  owner's request: glasses, shades and goggles, earrings, necklaces, headphones, bags and swords, on the blocky avatar
+  and on every Kenney body (the tab is put away in the Minecraft maker: a skin is a flat picture). The old engines are
+  kept unchanged in `character/acc/` (read its README) and loaded on first use; the layer hands them a stand-in body
+  built from the studio's own shapes, so each piece is fitted to the head shape, the hair and the body it is on, and
+  built again when any of those change. **Make it fit**: seven sliders per piece (up and down, forward and back, left
+  and right, tilt, turn, lean, size). The old Hair department was left out on purpose (the studio makes its own hair),
+  and so were the sandals and the old 3D clothes (shaped for the old body). The pieces are in the avatar's and the
+  Kenney `.glb` downloads and in a saved character's picture, **but the games don't show them yet**: `static/outfit-rig.js`
+  takes only the six body parts from a saved `.glb`. Test after a change: wear one of each kind, switch to Kenney and
+  back, change the head shape and the hair, download both `.glb` files, and look at 390px wide.
 - **Hats in the Character Studio: asked for, not built.** The owner wants every maker to wear the hats from the hat
   packs. The repo has no hat models (the pack pages only list them) and the Avatar Studio has no hat slot, so it needs
   the hat `.glb` files from the owner first; a Minecraft skin is a flat picture, so a hat there can only be painted on

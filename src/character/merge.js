@@ -178,6 +178,7 @@ function knPose(R, sec) {   // skin the model for this moment and hand the new p
   for (const k of ['upper', 'legs', 'skin']) { const m = kn.mesh[k], ix = m.idx;
     for (let c = 0; c < ix.length; c++) { const v = ix[c]*3; m.P[c*3] = sp[v]; m.P[c*3 + 1] = sp[v + 1]; m.P[c*3 + 2] = sp[v + 2]; m.N[c*3] = sn[v]; m.N[c*3 + 1] = sn[v + 1]; m.N[c*3 + 2] = sn[v + 2]; }
     gl.bindBuffer(gl.ARRAY_BUFFER, m.p); gl.bufferData(gl.ARRAY_BUFFER, m.P, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, m.n); gl.bufferData(gl.ARRAY_BUFFER, m.N, gl.DYNAMIC_DRAW); }
+  g.Sk = Sk;   // every joint's skinning matrix: the Clothing layer hangs its pieces on the chest joint with it
   g.headM = mMul(Sk[g.head], knHeadRest());   // where the blocky head sits: carried rigidly by the head joint
 }
 // the blocky head's own place in the bind pose: its base (y = 4 in the studio) on the neck, as tall as the head it replaces
@@ -190,6 +191,7 @@ function drawKenney(own, mv, P, tx) {
   this.draw(M.upper, tx.upper, mv, P, one, false);
   this.draw(M.legs, tx.legs, mv, P, one, false);
   this.draw(M.skin, this.white, mv, P, tx.skin || tx.tint || one, false);
+  if (window.GrugAcc) GrugAcc.drawBody(this, mv, P);   // necklaces, bags and swords (src/character/accessories.js)
   {   // the studio's own head, face and hair, on the head joint
     this.spec = sp; this.wrap = w0;
     const hm = m4mul(mv, kn.rig.headM), B = this.body, d = this.draw, ol = this.outline.on, studs = new Set((B.studs || []).filter(x => x.part === 'head').map(x => x.mesh));
@@ -447,7 +449,7 @@ if (s3) {
   const d = document.createElement('div'); d.id = 'knDone'; d.className = 'g-card card';
   d.innerHTML = '<h2 class="ttl">Your Kenney character</h2><button id="knDl" class="g-btn g-btn--primary full" type="button">Download the model (.glb)</button><button id="knPic" class="g-btn full" type="button" style="margin-top:.6rem">Save a picture</button><p class="kn-cc">Characters by <a href="https://www.kenney.nl" target="_blank" rel="noopener">Kenney</a> (CC0)</p>';
   s3.prepend(d);
-  $q('#knDl').addEventListener('click', async () => { try { if (!kn.rig || !kn.anims) return; const av = await paidModel(); if (!av) return; say('Making the model…'); saveGLB(await knGLB(av), fileBase('kenney-character')); } catch (e) { console.error(e); say("Couldn't save the model"); } });
+  $q('#knDl').addEventListener('click', async () => { try { if (!kn.rig || !kn.anims) return; const av = await paidModel(); if (!av) return; say('Making the model…'); let u8 = await knGLB(av); if (window.GrugAcc) u8 = await GrugAcc.kenneyGlb(u8); saveGLB(u8, fileBase('kenney-character')); } catch (e) { console.error(e); say("Couldn't save the model"); } });
   $q('#knPic').addEventListener('click', () => { kn.shot = u => { if (!u) return say("Couldn't save the picture"); const a = document.createElement('a'); a.href = u; a.download = ((S.get().name || 'kenney-character').replace(/[^\w -]+/g, '').trim() || 'kenney-character') + '.png'; document.body.appendChild(a); a.click(); a.remove(); say('Saved'); }; });
 }
 
@@ -509,5 +511,5 @@ S.whenReady.then(() => {
   if (q.get('make') === 'minecraft' || q.get('make') === 'kenney') setMake(q.get('make'));
   if (q.get('import') === 'roblox') { C.setCat('shirt'); open(); }
 });
-window.GrugMerge = { knGLB, mcGLB, paidModel, setMake, setRes, res: () => res, make: () => (mcOn ? 'minecraft' : knOn ? 'kenney' : 'avatar'), setKenney, kenney: () => ({ body: kn.body, head: kn.head, shape: Object.assign({}, kn.shape), clip: kn.clip, ready: !!kn.mesh }), setClip, push, importRoblox, minecraft: mc };
+window.GrugMerge = { kn: () => kn, knGLB, mcGLB, paidModel, setMake, setRes, res: () => res, make: () => (mcOn ? 'minecraft' : knOn ? 'kenney' : 'avatar'), setKenney, kenney: () => ({ body: kn.body, head: kn.head, shape: Object.assign({}, kn.shape), clip: kn.clip, ready: !!kn.mesh }), setClip, push, importRoblox, minecraft: mc };
 })();

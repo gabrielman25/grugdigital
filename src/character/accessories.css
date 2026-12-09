@@ -1,0 +1,21 @@
+  /* ---------- Clothing: the old catalog's accessories (src/character/accessories.js) ---------- */
+  #pgAcc{gap:.7rem}
+  #pgAcc[hidden]{display:none}
+  #pgAcc>*{flex:none}
+  body.mc .cat[data-c="acc"]{display:none!important}
+  .acc-depts{flex-wrap:wrap;border-radius:1.2rem!important}
+  .acc-depts .subtab{flex:1 0 30%;padding:.5rem .3rem;white-space:nowrap}
+  #pgAcc .tilewrap{flex:1 1 11.5rem;min-height:11.5rem}
+  .acc-tile img{display:block;width:100%;height:100%;object-fit:contain}
+  .acc-wait{grid-column:1/-1;margin:.6rem 0;color:#5d5852;font-size:.9rem}
+  .acc-fit{display:flex;flex-direction:column;gap:.5rem;padding:.8rem 1rem!important}
+  .acc-fit[hidden]{display:none}
+  .acc-fit .ttl{margin:0}
+  .acc-fit .adjust{margin:0;padding:0;background:none;border:0;gap:.4rem .9rem}
+  .acc-fit .sl:last-child{grid-column:1/-1}
+  #accReset{align-self:flex-start}
+  @media (max-width:760px){
+    #pgAcc .tilewrap{flex-basis:8.5rem;min-height:8.5rem}
+    .acc-depts .subtab{font-size:.8rem;padding:.4rem .2rem}
+    body.players .cats{gap:.1rem} body.players .cat{min-width:2rem;width:2rem}   /* one more tab has to fit the bar */
+  }
