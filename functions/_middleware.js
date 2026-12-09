@@ -76,7 +76,7 @@ export async function onRequest(ctx) {
   if (path.startsWith('/build/') && path !== '/build/' && path !== '/build/index.html' && path !== '/build/core.js') return Response.redirect(url.origin + '/build/', 302);
 
   const res = await next();
-  if (res.status !== 404) return res;
+  if (res.status !== 404) return request.method === 'GET' && !DIR.test(path) ? withDirLink(res) : res;
   return fromLegacy(ctx, legacy, path, url, res);
 }
 
@@ -103,7 +103,70 @@ async function fromLegacy(ctx, legacy, path, url, fallback) {
   const type = out.headers.get('content-type') || '';
   if (!/text\/html/i.test(type) || request.method === 'HEAD' || (out.status >= 300 && out.status < 400)) return out;
   if (GUEST.test(path)) return out;
-  return addBanner(out, REST.test(path) ? BAR_REST : BAR_LEGACY);
+  return withDirLink(addBanner(out, REST.test(path) ? BAR_REST : BAR_LEGACY));
+}
+
+/* ---------- the site directory link at the bottom of every page ---------- */
+// /directory/ lists every page (the owner's call, December 2026). Every HTML page main or the legacy deploy serves gets
+// a "Site directory" link at its bottom, except the pages a shop's own guests open (GUEST) and pages shown in a frame.
+// A page whose footer already links /directory/ (the storefront's) is left alone. Otherwise the link joins the page's
+// own footer, or, with no footer, sits in a small grey bar at the end of the page. Full-screen pages (the games, the
+// studios: a page that doesn't scroll, or one a canvas fills) get no bar, so nothing covers or shifts a game.
+const DIR = /^\/directory(\/|\/index\.html)?$/;
+const DIRLINK = `<script data-grug-dirlink>(function(){
+  if (window.top !== window.self) return;
+  var done = false;
+  var FOOT = 'footer,.g-footer,.foot,#footer,#Footer,.footer';
+  function has() {
+    if (done || document.getElementById('grug-dirlink')) return true;
+    var a = document.querySelectorAll('a[href="/directory/"],a[href="/directory"]'), i;
+    for (i = 0; i < a.length; i++) if (a[i].closest(FOOT)) return true;
+    return false;
+  }
+  function link() { var a = document.createElement('a'); a.href = '/directory/'; a.textContent = 'Site directory'; return a; }
+  function footer() {
+    var fs = document.querySelectorAll(FOOT), i, f;
+    for (i = fs.length - 1; i >= 0; i--) { f = fs[i]; if (f.getClientRects().length && !f.closest('[data-grug-legacy],#grug-legacy-bar')) return f; }
+    return null;
+  }
+  function app() {
+    var de = document.documentElement, b = document.body, h = innerHeight, w = innerWidth, cs = function (e) { return getComputedStyle(e); };
+    if (/hidden|clip/.test(cs(de).overflowY + cs(b).overflowY)) return true;
+    var big = document.querySelectorAll('canvas,iframe,model-viewer'), i, r;
+    for (i = 0; i < big.length; i++) { r = big[i].getBoundingClientRect(); if (r.width * r.height > 0.5 * w * h) return true; }
+    return de.scrollHeight <= h + 2 && b.scrollHeight <= h + 2 && document.querySelector('canvas') !== null;
+  }
+  function inFooter() {
+    var f = footer(); if (!f) return false;
+    var p = document.createElement('p'); p.id = 'grug-dirlink';
+    p.setAttribute('style', 'margin:10px 0 0;grid-column:1/-1;flex:0 0 100%;font-size:13px');
+    p.appendChild(link());
+    // a footer with an inner column (.wrap): the link goes in the column, under the footer's own links
+    var c = f.lastElementChild; if (c && typeof c.className === 'string' && /(^|[ _-])(wrap|container|inner)/i.test(c.className)) f = c;
+    f.appendChild(p); done = true; return true;
+  }
+  function bar() {
+    if (app()) return;
+    var d = document.createElement('div'); d.id = 'grug-dirlink';
+    d.setAttribute('style', 'all:initial;display:block;box-sizing:border-box;width:100%;flex:0 0 100%;grid-column:1/-1;clear:both;position:relative;z-index:2;margin:18px 0 0;padding:7px 10px;background:#c0c0c0;border-top:2px solid #fff;border-bottom:2px solid #808080;text-align:center;font:12px/1.4 Verdana,Arial,sans-serif;color:#000');
+    var a = link(); a.setAttribute('style', 'color:#0000ee;text-decoration:underline;font:bold 12px Verdana,Arial,sans-serif');
+    d.appendChild(document.createTextNode('[ ')); d.appendChild(a); d.appendChild(document.createTextNode(' ]'));
+    document.body.appendChild(d); done = true;
+  }
+  function early() { if (!has() && document.body) inFooter(); }
+  function late() { if (has() || !document.body) return; if (!inFooter()) bar(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', early); else early();
+  if (document.readyState === 'complete') setTimeout(late, 300); else addEventListener('load', function () { setTimeout(late, 300); });
+})();</script>`;
+
+function withDirLink(res) {
+  const type = res.headers.get('content-type') || '';
+  if (res.status !== 200 || !/text\/html/i.test(type)) return res;
+  let done = false;
+  return new HTMLRewriter()
+    .on('body', { element(el) { if (!done) { done = true; el.append(DIRLINK, { html: true }); } } })
+    .onDocument({ end(end) { if (!done) { done = true; end.append(DIRLINK, { html: true }); } } })
+    .transform(res);
 }
 
 /* ---------- the banner on legacy pages ---------- */

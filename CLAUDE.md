@@ -131,6 +131,25 @@ unasked.
 - `/history/` shows every earlier home page. The blank "under construction" home (December 4 to 8, 2026) is the last
   commit before this one on `main` if it ever needs a place there.
 
+## The site directory (`/directory/`, December 2026)
+
+**Every page on the site is listed on `/directory/`** (the owner's call): the shop, the pack pages, the Character Studio
+(with its `?make=` links), the agent tools and their guides, the Arcade, the restaurants, the Nightlight Ring, help, the
+old versions and the legacy site. It is one hand-written page in a 1998 look (stars tile, silver boxes, navy title bars,
+Times and Verdana) decorated with the `/nightlight/gif/` GIFs (third-party: decoration only). **A new page goes in the
+section it belongs to there.** Left out on purpose: the legacy pages made for real businesses (`work/`, the rewards and
+demo pages named after real shops), templates, the Nightlight `game_*.html` pages, `labs/hair-studio-x8f3k2/`, and the
+placeholder 18+ game.
+
+- **The link at the bottom of every page comes from `functions/_middleware.js`** (`DIRLINK`, `withDirLink`): every HTML
+  page main or the legacy deploy serves gets a small script that puts a "Site directory" link in the page's own footer
+  (`footer`, `.g-footer`, `.foot`, `#footer`, `#Footer`, `.footer`; inside its `.wrap` column if it has one), or, with no
+  footer, in a small grey bar at the end of the page. It skips frames, the GUEST pages, `/directory/` itself and
+  full-screen pages (a page that can't scroll, or one a canvas fills: the games and the studios), so nothing covers a game.
+  New pages get it with no work.
+- The storefront's six footers (`/`, `/packs/`, `/gold/`, `/wallet/`, `/toolbox/`, `/studio/`) have the link typed in, in
+  the last column; the script leaves a footer that already links `/directory/` alone. Keep them in step.
+
 ## `/history/` keeps every earlier home page (December 2026)
 
 **Update, December 8: the blank page described here has been replaced by the storefront (the section above).** The

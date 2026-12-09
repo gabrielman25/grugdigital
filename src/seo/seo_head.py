@@ -151,6 +151,8 @@ def build_pages(G):
                       graph=[{'@type': 'WebPage', 'url': SITE + u, 'name': t, 'isPartOf': {'@id': SITE + '/#site'}, 'publisher': {'@id': SITE + '/#org'}}], images=[]))
     for f, u in [('tizzy/index.html', '/tizzy/'), ('itch/index.html', '/itch/')]:   # promo landing pages (noindex): just the share card
         P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=OG['studio'], og_alt='Custom Roblox avatars made in the Grug Avatar Studio', graph=None, images=[], nositemap=True))
+    # the site directory (/directory/): every page in a 1998 look; its head is written by hand, so it is in the sitemap only
+    P.append(dict(sitemap_only=True, url=SITE + '/directory/', lastmod='2026-12-09', images=[]))
     # the Nightlight Ring (/nightlight/): a 1990s web dream with its own period pages; listed in the sitemap only, its heads are left as they are
     for n in ['', 'pinwheel.html', 'pinwheel_diary.html', 'dana2600.html', 'kestrel_gbc.html', 'nesdev_thirdhour.html', 'sleepymoth.html',
               'vflash.html', 'vflash_wackyrace.html', 'vflash_spiderman.html', 'links.html', 'guestbook.html', 'ringmaster.html', 'glowshrine.html',

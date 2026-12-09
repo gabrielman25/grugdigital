@@ -4,6 +4,8 @@
 > can drive for game developers, and free tools for restaurants. The home page (https://grugdigital.com/) is the directory.
 > The old site is still served at its old paths.
 
+Every page on the site, in one list: [Site directory](https://grugdigital.com/directory/).
+
 ## For game developers and their AI agents
 
 - [Avatar Studio for agents](https://grugdigital.com/agents/studio/): a browser app (WebGL) that makes a blocky Roblox
