@@ -1,6 +1,7 @@
 /* The storefront's script (/, /packs/, /gold/, /toolbox/). Needs the brand kit's runtime (static/grug/grug.js).
    - Packs: read live from /api/itch-assets (functions/api/itch-assets.js), or the saved copy static/itch-assets.json
-     when the live list can't be reached. <div data-packs="4"> shows the newest four; <div data-packs="all"> shows
+     when the live list can't be reached. The grids already hold cards written into the HTML by src/packs/storefront.py
+     (for crawlers that don't run scripts); this replaces them with the live list. <div data-packs="4"> shows the newest four; <div data-packs="all"> shows
      every pack, filtered by the tray (data-cat) and sorted by the pills (data-sort).
    - Trays: the round arrow buttons scroll the list.
    - /wallet/: the name and PIN kept in this browser (static/grug/profile.js). The site has no accounts, no sign-up
@@ -57,7 +58,7 @@
     $$('[data-sort]').forEach(function (b) { b.addEventListener('click', function () { state.sort = b.dataset.sort; $$('[data-sort]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); draw(); }); });
     draw();
   }).catch(function () {
-    boxes.forEach(function (box) { box.innerHTML = '<p class="g-small" style="grid-column:1/-1;text-align:center"><a class="g-link" href="https://polysw.itch.io/">See the packs on itch.io</a></p>'; });
+    boxes.forEach(function (box) { if (!box.querySelector('.g-item')) box.innerHTML = '<p class="g-small" style="grid-column:1/-1;text-align:center"><a class="g-link" href="https://polysw.itch.io/">See the packs on itch.io</a></p>'; });   // keeps the cards src/packs/storefront.py wrote into the page
   });
 
   /* tray arrows */

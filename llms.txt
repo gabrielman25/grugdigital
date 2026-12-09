@@ -25,6 +25,11 @@
 - [Asset packs](https://grugdigital.com/packs/): low-poly 3D packs (avatar accessories, characters, pets, game kits),
   sold on [itch.io](https://polysw.itch.io/). [The list as JSON](https://grugdigital.com/api/itch-assets): every pack with
   its price, description, cover and itch link, grouped into categories.
+- [Grug Characters: General 1](https://grugdigital.com/packs/grug-characters-general-1/): 30 rigged blocky Roblox R6
+  characters (10 main, 20 bonus), each a `.glb` (glTF 2.0, 1 unit = 1 stud, R6 joint pivots) with 27 animations, plus
+  Roblox shirt and pants templates and an R6 setup script for Roblox Studio. Works in Roblox Studio, Godot, Unity,
+  Unreal Engine and Blender. $5.99 on [itch.io](https://polysw.itch.io/grug-characters-general-1); one character (Ben)
+  is free there. The page lists every character, every animation clip by name, the specifications and the licence.
 - [Blocky hats and accessories](https://grugdigital.com/packs/blocky-hats/): the avatar accessory packs (hats, hair,
   headwear, wings, pet hats) for a blocky 8x8 head, each with its own page listing every model, its triangle count and
   whether it's in the free download (`/packs/<slug>/`, e.g. https://grugdigital.com/packs/hats-headgear/).
