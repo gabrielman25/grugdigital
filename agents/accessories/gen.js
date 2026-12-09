@@ -154,6 +154,7 @@ async function add(kind, what) {
 async function reroll(i) { await ready; const it = items[i]; if (!it) throw new Error('No piece ' + i + '.'); const seed = it.seed + '~', n = make(it.kind, seed, roll(it.kind, seed, setInfo.theme || themeOf('classic'))); dropItem(it); items[i] = n; draw(); return list()[i]; }
 async function update(i, design, name) { await ready; const it = items[i]; if (!it) throw new Error('No piece ' + i + '.'); const d = Object.assign({}, it.d, design), v = it.kind === 'eyewear' ? GE.validate(d).d : J.validate(it.kind, d, 'grug').d, n = make(it.kind, it.seed, v, name || it.name); dropItem(it); items[i] = n; draw(); return list()[i]; }
 function remove(i) { const it = items.splice(i, 1)[0]; if (it) dropItem(it); draw(); return list(); }
+function move(i, to) { const it = items.splice(i, 1)[0]; if (it) items.splice(Math.max(0, Math.min(items.length, to | 0)), 0, it); draw(); return list(); }   // the first six are the cover
 function rename(i, name) { if (i == null) { setInfo.name = String(name).slice(0, 60); draw(); return setInfo.name; } items[i].name = String(name).slice(0, 60); draw(); return list()[i]; }
 const fileOf = (it, i) => String(i + 1).padStart(2, '0') + '-' + GrugItchMedia.slug(it.name) + '.glb';
 async function files() { await ready; const out = []; for (let i = 0; i < items.length; i++) out.push({ name: fileOf(items[i], i), data: await glb(items[i]) }); return out; }
@@ -190,7 +191,7 @@ ready.then(() => {
 }).catch(e => { console.error(e); say("Couldn't load. Try again in a moment."); });
 
 window.GrugAccessories = { whenReady: ready, kinds: KINDS.map(k => ({ kind: k[0], what: k[1], wornOn: k[2] })), themes: () => Object.fromEntries(Object.keys(J.THEMES).map(k => [k, { label: J.THEMES[k].label, cols: J.THEMES[k].cols, metal: J.THEMES[k].metal, charm: J.THEMES[k].charm }])),
-  makeSet, list, add, reroll, update, remove, rename, clear: () => { items.splice(0).forEach(dropItem); draw(); return []; },
+  makeSet, list, add, reroll, update, remove, rename, move, clear: () => { items.splice(0).forEach(dropItem); draw(); return []; },
   design: i => JSON.parse(JSON.stringify(items[i].d)), shot: (i, f) => items[i].frames[(f | 0) % T].toDataURL('image/png'), files, kit, lastKit: () => lastKit,
-  help: () => 'Grug Accessory Generator. Guide: ' + location.origin + '/agents/accessories/claude.md\n1. await GrugAccessories.makeSet({ name, theme, count, kinds? })   theme: ' + Object.keys(J ? J.THEMES : {}).join(', ') + ', or { cols: [hex × 3+], metal: [hex], charm }\n2. Screenshot the page and look. reroll(i) · remove(i) · add(kind, { design? }) · design(i) / update(i, { … }) · rename(i, name)\n3. await GrugAccessories.kit({ free: 3, tags, blurb }) downloads <slug>-itch-kit.zip: media/ (cover.gif, cover.png, all.gif, screenshots), upload/ (full and free zips of .glb files), page.md' };
+  help: () => 'Grug Accessory Generator. Guide: ' + location.origin + '/agents/accessories/claude.md\n1. await GrugAccessories.makeSet({ name, theme, count, kinds? })   theme: ' + Object.keys(J ? J.THEMES : {}).join(', ') + ', or { cols: [hex × 3+], metal: [hex], charm }\n2. Screenshot the page and look. reroll(i) · remove(i) · add(kind, { design? }) · design(i) / update(i, { … }) · rename(i, name) · move(i, to)\n3. await GrugAccessories.kit({ free: 3, tags, blurb }) downloads <slug>-itch-kit.zip: media/ (cover.gif, cover.png, all.gif, screenshots), upload/ (full and free zips of .glb files), page.md' };
 })();

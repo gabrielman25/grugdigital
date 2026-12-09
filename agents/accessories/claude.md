@@ -55,6 +55,7 @@ piece reads as what it is and suits the theme. Then, only where needed:
 | `await GrugAccessories.add('eyewear', { name, design: {…} })` | you want a particular pair of glasses or goggles |
 | `GrugAccessories.design(i)` then `await GrugAccessories.update(i, { … })` | change a few things about one piece (its colours, for example) and keep the rest |
 | `GrugAccessories.rename(i, 'Coral Reef Goggles')` | the generated name is off-theme. `rename(null, 'Pack name')` renames the set |
+| `GrugAccessories.move(i, to)` | put the best six first: they are the cover |
 
 Names go on the files and the page, so make them fit the theme. Glasses designs take: `shape` (round, oval, rect,
 square, cateye, aviator, trap, hex, octa, heart, star, cat, visor), `build` 0 to 1 (goggles with a strap from 0.66),
@@ -96,6 +97,7 @@ triangles each.
 | `add(kind, { design, name, seed }?)` / `reroll(i)` / `remove(i)` / `clear()` | change the set |
 | `design(i)` / `update(i, design, name?)` | read a piece's design / change keys of it |
 | `rename(i, name)` | rename a piece (`i` null: the set) |
+| `move(i, to)` | reorder: the first six are on the cover, the first `free` are the free download |
 | `shot(i, frame?)` | one picture of a piece as a PNG data URL (frame 0 to 15 of its turn) |
 | `files()` | the `.glb` files: `[{ name, data }]` |
 | `kit({ title, slug, free, price, tags, blurb, bullets, download })` | build and download the itch.io kit |
