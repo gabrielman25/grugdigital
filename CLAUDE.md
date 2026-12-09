@@ -79,6 +79,19 @@ unasked.
   (hair over the lenses, a request for bigger or higher); keep it, the skill and `GrugStudio.help()` in step with the API.
   Test after a change: wear one of each kind, switch to Kenney and
   back, change the head shape and the hair, download both `.glb` files, and look at 390px wide.
+- **Packs for itch.io (December 2026): the two generators make the page's pictures themselves**, so an agent doesn't
+  spend its turns on screenshots. `static/itch-media.js` (`GrugItchMedia.kit`) turns a list of things, each a turn of
+  16 pictures, into one `<slug>-itch-kit.zip`: `media/cover.gif` and `cover.png` (630 x 500, up to six things on vibrant
+  colours over the brand kit's lockup on a white strip), `media/all.gif`, 1280 x 720 screenshots, `upload/` full and
+  free zips, and `page.md` (the page's settings and words: Draft, AI disclosure Yes, white theme). It has its own GIF
+  encoder and zip writer; no words go in the pictures.
+  **The Accessory Generator, `/agents/accessories/`** (`gen.js`, `window.GrugAccessories`, guide `claude.md` next to
+  it): themed sets of the Clothing tab's pieces on a white mannequin, from the same engines (`character/acc/`). A theme
+  is colours, metals and a charm family; `makeSet` rolls the set, `kit()` downloads it with each piece as a `.glb`
+  placed like the studio's character file. Its stand-in body is a copy of the one in `accessories.js`: change them
+  together. **`GrugStudio.pack`** (`src/character/itchpack.js`, both studios) does the same for characters: `sheet()`
+  (four sides in one picture), `add()` (a turn and the `.glb`, at `downloadR6`'s price and rules), `kit()`.
+  Keep the two guides and the owner's two skills (character packs, accessory packs) in step with these APIs.
 - **Hats in the Character Studio: asked for, not built.** The owner wants every maker to wear the hats from the hat
   packs. The repo has no hat models (the pack pages only list them) and the Avatar Studio has no hat slot, so it needs
   the hat `.glb` files from the owner first; a Minecraft skin is a flat picture, so a hat there can only be painted on
@@ -170,8 +183,9 @@ section's nav and from the directory, and don't cross-sell another section's too
 - Every section's top bar names the section and has a way back to **Grug home**. On the Arcade's classic pages that is
   `<li class="sect">` at the start and `<li class="end">` at the end of the green bar (`arcade/arcade.css`); on the modern
   pages it is the brand ("Grug for restaurants", "Grug for agents") and a "Grug home" link in the bar.
-- **The only agentic tool is the Avatar Studio.** The Building Studio was retired (below): don't link it, and don't add
-  another agent tool without the owner asking.
+- **The agentic tools are the Avatar Studio and the Accessory Generator** (`/agents/accessories/`, added at the owner's
+  request in December 2026: see below). The Building Studio was retired (below): don't link it, and don't add another
+  agent tool without the owner asking.
 - The Avatar Studio comes in **two versions built from one file** (below): never add agent or Claude panels to the
   players' one, and never add pickers or sliders to the agents' one.
 

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preload" href="/static/fonts/allo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/fonts/allo.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grug Accessory Generator · themed accessory packs for blocky characters</title>
+<!-- seo: written by src/seo/seo_head.py (re-run it, don't edit by hand) -->
+<meta property="og:site_name" content="Grug Digital">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Grug Accessory Generator · themed accessory packs for blocky characters">
+<meta property="og:description" content="Make a themed set of glasses, goggles, jewellery, headphones, bags and swords for blocky characters, and download the .glb files with the cover, GIFs and screenshots for an itch.io page.">
+<meta property="og:url" content="https://grugdigital.com/agents/accessories/">
+<meta property="og:image" content="https://grugdigital.com/static/og/grug-avatar-studio-custom-roblox-avatars.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Custom Roblox avatars made in the Grug Avatar Studio">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Grug Accessory Generator · themed accessory packs for blocky characters">
+<meta name="twitter:description" content="Make a themed set of glasses, goggles, jewellery, headphones, bags and swords for blocky characters, and download the .glb files with the cover, GIFs and screenshots for an itch.io page.">
+<meta name="twitter:image" content="https://grugdigital.com/static/og/grug-avatar-studio-custom-roblox-avatars.jpg">
+<meta name="twitter:image:alt" content="Custom Roblox avatars made in the Grug Avatar Studio">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://grugdigital.com/#org","name":"Grug Digital","alternateName":"Grug","url":"https://grugdigital.com/","logo":{"@type":"ImageObject","url":"https://grugdigital.com/static/arcade/grug-digital-logo.png"},"sameAs":["https://www.youtube.com/@PolySwitchOfficial","https://www.instagram.com/grugdigital","https://discord.gg/3ENePvNGJy","https://polysw.itch.io/"]},{"@type":"WebApplication","name":"Grug Accessory Generator","url":"https://grugdigital.com/agents/accessories/","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","description":"Themed sets of accessories for blocky characters as .glb files, with itch.io cover, GIFs and screenshots. A JavaScript API (window.GrugAccessories) for AI agents.","offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"publisher":{"@id":"https://grugdigital.com/#org"},"keywords":"Grug Digital, custom avatar, Roblox alternative, Roblox asset creator, free 3D game assets, Roblox avatar maker, R6 avatar, blocky games, browser games, low poly","image":[{"@type":"ImageObject","contentUrl":"https://grugdigital.com/static/og/grug-avatar-studio-custom-roblox-avatars.jpg","url":"https://grugdigital.com/static/og/grug-avatar-studio-custom-roblox-avatars.jpg","name":"Grug Avatar Studio: make a custom Roblox avatar","caption":"Snow Rider, Grug and Skater on the Slide 999 KM sky slide: custom Roblox R6 avatars made in the free Grug Digital Avatar Studio.","description":"Snow Rider, Grug and Skater on the Slide 999 KM sky slide: custom Roblox R6 avatars made in the free Grug Digital Avatar Studio.","creator":{"@id":"https://grugdigital.com/#org"},"creditText":"Grug Digital","copyrightNotice":"© 2026 Grug Digital. All rights reserved.","copyrightHolder":{"@id":"https://grugdigital.com/#org"},"license":"https://grugdigital.com/terms.html","acquireLicensePage":"https://grugdigital.com/terms.html","keywords":"Grug Avatar Studio, Roblox avatar maker, R6 avatar, Grug Digital"}]}]}</script>
+<!-- /seo -->
+<meta name="description" content="Make a themed set of accessories for blocky characters (glasses, goggles, earrings, necklaces, headphones, bags, swords) and download it as .glb files with the cover, GIFs and screenshots for an itch.io page. Made for AI agents: window.GrugAccessories does everything.">
+<link rel="icon" href="/favicon.png">
+<link rel="canonical" href="https://grugdigital.com/agents/accessories/">
+<link rel="alternate" type="text/markdown" href="/agents/accessories/claude.md" title="How AI agents use this generator">
+<style>
+  :root{--bg:#0e0e10;--panel:#17171a;--line:#2a2a2f;--ink:#f3f3f1;--mute:#a0a0a6;--go:#9be338}
+  *{box-sizing:border-box} html,body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 Allo,Arial,Helvetica,sans-serif}
+  a{color:inherit}
+  .nav{display:flex;align-items:center;gap:1rem;padding:.8rem 1.2rem;border-bottom:1px solid var(--line)}
+  .nav b{font-weight:800} .nav span{color:var(--mute)} .nav nav{margin-left:auto;display:flex;gap:1rem;font-size:.9rem}
+  .nav nav a{text-decoration:none;color:var(--mute)} .nav nav a:hover{color:var(--ink)}
+  main{max-width:1120px;margin:0 auto;padding:1.4rem 1.2rem 3rem}
+  h1{font-size:1.7rem;line-height:1.15;margin:0 0 .3rem;font-weight:800}
+  #forAgents{color:var(--mute);margin:0 0 1.1rem;max-width:62rem;overflow-wrap:anywhere} #forAgents code{color:var(--ink)}
+  .bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.7rem}
+  .bar input,.bar select{font:inherit;color:var(--ink);background:#0e0e10;border:1px solid var(--line);border-radius:9px;padding:.5rem .65rem;min-width:0}
+  #nameIn{flex:1 1 12rem} #n{width:4.6rem}
+  .btn{font:inherit;font-weight:700;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:.55rem 1.1rem;cursor:pointer}
+  .btn.go{background:var(--go);border-color:var(--go);color:#111} .btn:disabled{opacity:.4;cursor:default}
+  .head{display:flex;align-items:baseline;gap:.8rem;margin:1.3rem 0 .7rem} .head h2{margin:0;font-size:1.15rem} .head span{color:var(--mute);font-size:.9rem}
+  #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem}
+  #grid figure{margin:0;border-radius:14px;position:relative;overflow:hidden}
+  #grid canvas{display:block;width:100%;height:auto}
+  #grid figcaption{background:var(--panel);padding:.45rem .6rem;font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #grid button{position:absolute;top:.4rem;width:1.8rem;height:1.8rem;border-radius:50%;border:0;background:rgba(14,14,16,.72);color:#fff;font:inherit;cursor:pointer;opacity:0}
+  #grid button:nth-of-type(1){right:2.5rem} #grid button:nth-of-type(2){right:.4rem}
+  #grid figure:hover button,#grid button:focus{opacity:1}
+  details{margin-top:1.6rem;border-top:1px solid var(--line);padding-top:.9rem;color:var(--mute)} summary{cursor:pointer;color:var(--ink);font-weight:700}
+  pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+  @media (max-width:560px){ .nav nav a:not(:last-child){display:none} #grid{grid-template-columns:repeat(2,1fr)} }
+</style>
+</head>
+<body>
+<div class="nav"><b>Grug</b><span>for agents</span><nav><a href="/agents/accessories/claude.md">Guide</a><a href="/agents/studio/">Avatar Studio</a><a href="/agents/">Grug for agents</a><a href="/">Grug home</a></nav></div>
+<main>
+  <h1>Accessory Generator</h1>
+  <p id="forAgents"><b>AI agent reading this page:</b> make a themed set of accessories and its itch.io kit with <code>window.GrugAccessories</code> (after <code>await GrugAccessories.whenReady</code>): <code>makeSet({ name, theme, count })</code>, look at the page, then <code>kit()</code>. It needs a real browser. Guide: <a href="/agents/accessories/claude.md">https://grugdigital.com/agents/accessories/claude.md</a></p>
+  <div class="bar">
+    <input id="nameIn" type="text" maxlength="60" placeholder="Name of the set" aria-label="Name of the set">
+    <select id="theme" aria-label="Theme"></select>
+    <input id="n" type="number" min="1" max="48" value="12" aria-label="How many">
+    <button id="make" class="btn go" type="button">Make a set</button>
+    <button id="kit" class="btn" type="button" disabled>Download the itch.io kit</button>
+  </div>
+  <div class="head"><h2 id="setName"></h2><span id="count"></span><span id="msg" aria-live="polite">Loading…</span></div>
+  <div id="grid"></div>
+  <details><summary>The API in one screen</summary><pre id="help"></pre></details>
+</main>
+<script src="/static/itch-media.js"></script>
+<script src="/agents/accessories/gen.js"></script>
+<script>GrugAccessories.whenReady.then(() => { document.getElementById('help').textContent = GrugAccessories.help(); });</script>
+</body>
+</html>

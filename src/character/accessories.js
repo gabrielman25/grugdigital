@@ -522,6 +522,7 @@ S.accessories = {
 /* ---------- for other layers and for looking around from the console ---------- */
 window.GrugAcc = { DEPTS: DEPTS.map(d => d[0]), worn: () => JSON.parse(JSON.stringify(worn)), wear, takeOff: d => { takeOff(d); if ($q('#pgAcc') && !$q('#pgAcc').hidden) drawPage(); },
   fit: (dept, f) => { const w = worn[dept]; if (!w) return null; Object.assign(w.fit, f || {}); save(); if (UI.dept === dept) drawFit(); return Object.assign({}, w.fit); },
+  shoot: fn => { shots++; try { return fn(); } finally { shots--; } },   // draw the pieces on another renderer's picture (itchpack.js)
   open: dept => { if (DEPT[dept]) UI.dept = dept; C.setCat('acc'); if (DEPT[dept]) { drawPage(); aim(); } }, drawBody, kenneyGlb, rebuild, engine, built: () => built, ready: () => rebuild() };
 if (Object.keys(worn).length) setTimeout(() => rebuild().then(() => { lastKey = standKey(); }), 600);
 })();

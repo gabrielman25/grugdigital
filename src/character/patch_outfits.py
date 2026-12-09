@@ -173,7 +173,7 @@ def apply(s, agent_js=None, labels=None):
         s = s[:a] + agent_js.replace('__LABELS__', json.dumps(labels, ensure_ascii=False)) + s[b:]
     js = (HERE / 'outfits.js').read_text(encoding='utf-8')
     wd = (HERE / 'wardrobe.js').read_text(encoding='utf-8')
-    sub('</script>\n</body>\n</html>', '</script>\n<!--go:js-->' + SHEET + '\n<script id="game-outfits">\n' + js + '</script>\n<script id="wardrobe">\n' + wd + '</script>\n<script id="grug-embed">\n' + (HERE / 'embed.js').read_text(encoding='utf-8') + '</script>\n<script id="grug-players">\n' + (HERE / 'players.js').read_text(encoding='utf-8') + '</script>\n<script id="grug-acc">\n' + (HERE / 'accessories.js').read_text(encoding='utf-8') + '</script>\n<script id="grug-merge">\n' + (HERE / 'merge.js').read_text(encoding='utf-8') + '</script>\n<!--/go:js--></body>\n</html>')
+    sub('</script>\n</body>\n</html>', '</script>\n<!--go:js-->' + SHEET + '\n<script id="game-outfits">\n' + js + '</script>\n<script id="wardrobe">\n' + wd + '</script>\n<script id="grug-embed">\n' + (HERE / 'embed.js').read_text(encoding='utf-8') + '</script>\n<script id="grug-players">\n' + (HERE / 'players.js').read_text(encoding='utf-8') + '</script>\n<script id="grug-acc">\n' + (HERE / 'accessories.js').read_text(encoding='utf-8') + '</script>\n<script id="grug-itchpack">\n' + (HERE / 'itchpack.js').read_text(encoding='utf-8') + '</script>\n<script id="grug-merge">\n' + (HERE / 'merge.js').read_text(encoding='utf-8') + '</script>\n<!--/go:js--></body>\n</html>')
     return s
 
 if __name__ == '__main__':

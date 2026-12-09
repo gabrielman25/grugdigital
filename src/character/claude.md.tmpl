@@ -249,6 +249,26 @@ do this when you can write it straight to a file, as with Playwright).
   step 3 of the console, and returned by `GrugStudio.r6Script()`.
 - For a classic avatar instead, upload `shirt.png` as a Shirt and `pants.png` as Pants in the Creator Hub (Avatar Items).
 
+## A pack of characters for itch.io
+
+When the job is an asset pack of several characters, the studio makes the page's pictures for you. Don't take
+turntable screenshots, crop covers or build GIFs by hand.
+
+- **Checking a character costs one picture, not four screenshots:** `GrugStudio.pack.sheet()` returns a PNG data URL
+  of the character from the front, three-quarters, side and back.
+- **After each finished character** (look, accessories, painted outfit worn): `await GrugStudio.pack.add({ spendPearls: true })`.
+  It keeps a turn of 16 pictures and the character's `.glb`. The `.glb` has the same price and rules as
+  `downloadR6()`: tell the person the total (characters x 25 Pearls) and get their yes first. `{ glb: false }` keeps
+  the pictures only (no upload zips then).
+- Start the next one with `set({ reset: true, … })`. **Stay on the page**: the pack lives in it and a reload empties it.
+- **At the end:** `await GrugStudio.pack.kit({ title: 'Castle Folk', free: 2, tags: [...], blurb: '…' })` downloads
+  `<slug>-itch-kit.zip`: `media/cover.gif` and `cover.png` (630 x 500, the characters on vibrant colours with the Grug
+  Digital logo), `media/all.gif` (everyone turning), `media/screenshot-N.png` (1280 x 720), `upload/<slug>-full.zip`
+  and `-free.zip` (the `.glb` files and a README) and `page.md` (the itch.io page's settings and words).
+- `GrugStudio.pack.list()`, `remove(i)`, `clear()`. A character added again under the same name replaces the old one.
+
+The itch.io page itself is always saved as a **Draft**, with the AI disclosure answered Yes.
+
 ## No browser: send a recipe link
 
 If you can't use a browser, build a link that opens the studio with the character already set up and the Gemini prompt
@@ -347,6 +367,10 @@ All of these come from `GrugStudio.options()`. Use the name (or a few words of i
 | `accessories.look(kind)` | turn the camera to a piece |
 | `accessories.list()` | what is worn (the same as `get().accessories`) |
 | `accessories.remove(kind)` / `accessories.clear()` | take one off / take everything off |
+| `pack.sheet()` | one PNG data URL of the character from four sides |
+| `pack.add({ spendPearls, starterOutfit, glb }?)` | add the character as it stands to the itch.io pack (its turn and its `.glb`; same price and rules as `downloadR6`) |
+| `pack.list()` / `pack.remove(i)` / `pack.clear()` | what is in the pack |
+| `pack.kit({ title, slug, free, price, tags, blurb, bullets, download }?)` | download `<slug>-itch-kit.zip`: cover, GIFs, screenshots, upload zips, `page.md` |
 | `wardrobe()` | the ready-made Wardrobe: `[{ id, name, theme, desc }]`, each one a top and a bottom |
 | `wearTop(id, { rightArm, leftArm }?)` | wear a Wardrobe top; `rightArm` / `leftArm` take the sleeve from another top |
 | `wearBottom(id)` | wear Wardrobe bottoms (trousers and shoes) |

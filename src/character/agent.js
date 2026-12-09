@@ -255,6 +255,7 @@ const api = window.GrugStudio = {
     '2. await GrugStudio.paintOutfit("<garments, colours, materials, shoes>") and follow the steps it returns (Gemini round trip)\n' +
     '3. Exporting costs ' + FEE() + ' Pearls (re-downloads of the same character are free). Ask the person first, then await GrugStudio.downloadR6(null, { spendPearls: true })\n' +
     'Accessories (glasses, goggles, earrings, necklaces, headphones, bags, swords): await GrugStudio.set({ accessories: { eyewear: "Ski goggles" } }), then GrugStudio.accessories.check() and .fit(kind, {…}). ' + ((window.GrugStudio.accessories || {}).help || '') + '\n' +
+    ((window.GrugStudio.pack || {}).help || '') + '\n' +
     'Also: get() · status() · prompt() · wear(image) · wearIt() · downloadZip() · r6Base64() · r6Script()'
 };
 /* which outfit is on: the starter tee, a demo, or a picture pasted back from an image editor */
