@@ -29,52 +29,62 @@
           "id": "01-ben",
           "name": "Ben",
           "outfit": "navy-and-white striped top, khaki trousers",
-          "free": true
+          "free": true,
+          "short": "striped top"
         },
         {
           "id": "02-cass",
           "name": "Cass",
-          "outfit": "firefighter turnout coat and trousers with reflective stripes"
+          "outfit": "firefighter turnout coat and trousers with reflective stripes",
+          "short": "firefighter"
         },
         {
           "id": "03-tilly",
           "name": "Tilly",
-          "outfit": "black tuxedo with a bow tie"
+          "outfit": "black tuxedo with a bow tie",
+          "short": "tuxedo"
         },
         {
           "id": "04-sam",
           "name": "Sam",
-          "outfit": "navy police uniform with a duty belt"
+          "outfit": "navy police uniform with a duty belt",
+          "short": "police officer"
         },
         {
           "id": "05-kai",
           "name": "Kai",
-          "outfit": "white lab coat over a shirt and tie"
+          "outfit": "white lab coat over a shirt and tie",
+          "short": "lab coat"
         },
         {
           "id": "06-cleo",
           "name": "Cleo",
-          "outfit": "black puffer vest over a grey hoodie, black cargo trousers"
+          "outfit": "black puffer vest over a grey hoodie, black cargo trousers",
+          "short": "puffer vest"
         },
         {
           "id": "07-zed",
           "name": "Zed",
-          "outfit": "denim jacket over a sunset tee, ripped black jeans, checkered shoes"
+          "outfit": "denim jacket over a sunset tee, ripped black jeans, checkered shoes",
+          "short": "denim jacket"
         },
         {
           "id": "08-tess",
           "name": "Tess",
-          "outfit": "orange hi-vis safety vest, jeans, tool belt and work boots"
+          "outfit": "orange hi-vis safety vest, jeans, tool belt and work boots",
+          "short": "hi-vis vest"
         },
         {
           "id": "09-yara",
           "name": "Yara",
-          "outfit": "red number 88 football jersey and white football pants"
+          "outfit": "red number 88 football jersey and white football pants",
+          "short": "football jersey"
         },
         {
           "id": "10-elio",
           "name": "Elio",
-          "outfit": "orange camo hoodie and dark joggers"
+          "outfit": "orange camo hoodie and dark joggers",
+          "short": "orange camo"
         }
       ],
       "anim_groups": [

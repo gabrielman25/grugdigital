@@ -6,8 +6,9 @@
     python3 src/packs/characters.py --images DIR    # first: make the pictures from the renders in DIR (see render/README.md)
     python3 src/seo/seo_head.py                     # always after: share card, JSON-LD (Product + FAQPage) and sitemap
 
-Never hand-edit the pages: change characters.json (the words) or this file. The pages wear the developers' modern look,
-with the same head, top bar and footer as the accessory pages (HEAD and FOOT in build.py). They exist so that people,
+Never hand-edit the pages: change characters.json (the words) or this file. The pages wear the storefront's catalog
+look (brand kit v3: static/grug/grug.css + site.css, the s-* detail-page pieces at the bottom of site.css), with the
+storefront's nav, follow card and footer: keep those in step with packs/index.html. They exist so that people,
 search engines and AI assistants (ChatGPT search reads the page's HTML, not what scripts add) find one plain page that
 says exactly what is in the pack: so everything is written into the HTML, the facts are stated once and plainly, and
 the questions people ask are answered on the page (the same answers go into the FAQPage JSON-LD).
@@ -108,161 +109,195 @@ def faq(p):
     f = p['free']
     return [
         ('What is in Grug Characters: General 1?',
-         f'{p["count"]} rigged blocky R6 characters ({p["main"]} main and {p["bonus"]} bonus), each with {p["anims"]} animations. For every character you get a .glb file, '
-         'its Roblox classic shirt and pants templates (585 x 559), and the pack has an R6 setup script for Roblox Studio.'),
+         f'{p["count"]} rigged blocky R6 characters ({p["main"]} main, {p["bonus"]} bonus), each a .glb with {p["anims"]} animations and its Roblox shirt and pants templates. Plus an R6 setup script for Roblox Studio.'),
         ('Are these real 3D models or just renders?',
-         'Real 3D models. Each character is a rigged glTF 2.0 (.glb) file with its animations inside, which you can open, edit and use in a game. The pictures on this page are rendered from those same files.'),
+         'Real 3D models: rigged .glb files you can open, edit and put in a game. The pictures here are rendered from them.'),
         ('Do they work in Roblox Studio?',
-         'Yes. Import the .glb with the 3D Importer, select the model and run the R6 setup script in the Command Bar: it names the parts, adds the Motor6D joints and an R6 Humanoid. '
-         'You can also upload the shirt and pants templates to dress a standard avatar.'),
+         'Yes. Import the .glb with the 3D Importer and run the R6 setup script in the Command Bar: it adds the Motor6D joints and an R6 Humanoid. The shirt and pants templates also dress a standard avatar.'),
         ('Can I use them outside Roblox, in Godot, Unity, Unreal or Blender?',
-         'Yes. They are plain glTF 2.0 files: Godot and Blender open .glb directly, Unreal Engine 5 imports glTF, and Unity reads it with a glTF importer package such as glTFast. '
-         'The animations come in as separate clips.'),
+         'Yes. Godot and Blender open .glb directly, Unreal Engine 5 imports glTF, and Unity reads it with a glTF importer such as glTFast. The animations come in as separate clips.'),
         ('Are they R6 or R15?',
-         'R6: six parts (Head, Torso, two arms, two legs) under a HumanoidRootPart, with the pivots of the R6 Motor6D joints. Each body part is a rigid mesh moved by its joint, as in Roblox R6, so there is no skinned mesh; in Unity use it as a Generic rig.'),
+         'R6: six rigid parts (Head, Torso, two arms, two legs) under a HumanoidRootPart, on the R6 Motor6D pivots. No skinned mesh, so in Unity use a Generic rig.'),
         ('What scale are they?',
-         '1 unit = 1 stud, the Roblox scale, with the origin at the HumanoidRootPart (the middle of the torso). The rig faces -Z with the right arm on +X.'),
-        ('Which animations are included?',
-         f'All {p["anims"]}, in every character: ' + ', '.join(a for _, g in p['anim_groups'] for a in g) + '.'),
+         '1 unit = 1 stud (Roblox scale), origin at the HumanoidRootPart, facing -Z.'),
         ('Is there an FBX version?',
-         'No, the pack is GLB (glTF 2.0). If your tool needs FBX, open the .glb in Blender and export FBX from there.'),
+         'No, GLB (glTF 2.0). Blender can export FBX from it.'),
         ('Can I use them in a game I sell?',
-         'Yes. Use them in any personal or commercial project. Please don’t resell or redistribute the files themselves.'),
+         'Yes, in any personal or commercial project. Please don’t resell or redistribute the files.'),
         ('Can I try one before buying?',
-         f'Yes. {f["name"]} is free: the same rigged .glb with all {p["anims"]} animations, his shirt and pants templates and the setup script. He is the free download on the itch.io page, which also has a 3D previewer of the ten main characters.'),
+         f'Yes. {f["name"]} is the free download on the itch.io page, with all {p["anims"]} animations. The page also has a 3D previewer of the ten main characters.'),
         ('Was AI used to make them?',
-         'For the outfit textures: they were painted with AI (Google Gemini) in the Grug Avatar Studio. The animations are retargeted from Quaternius’s CC0 Universal Animation Library. The models and rigs are Grug Digital’s.'),
+         'For the outfit textures, painted with Google Gemini in the Grug Avatar Studio. The animations are retargeted from Quaternius’s CC0 Universal Animation Library.'),
         ('How much is it?',
-         f'{p["price"]} on itch.io (sale prices show there), or in the {p["bundle"]["name"]} on itch.io: {p["bundle"]["line"].lower()}.'),
+         f'{p["price"]} on itch.io, or in the {p["bundle"]["name"]}: {p["bundle"]["line"].lower()}.'),
     ]
 
 
+STORE_HEAD = """<!DOCTYPE html>
+<html lang="en" data-g-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<link rel="icon" href="/favicon.png">
+<link rel="canonical" href="https://grugdigital.com{url}">
+<meta name="theme-color" content="#FFC833">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/site.css">
+<script src="/static/grug/grug.js" defer></script>
+</head>
+"""
+
+STORE_FOOT = """<footer class="g-footer">
+  <span class="g-brandmark" aria-hidden="true"></span>
+  <p class="g-footer-small">© 2026 Grug Digital. Not sponsored or endorsed by Roblox Corporation.</p>
+  <div class="g-footer-cols">
+    <ul>
+      <li><a href="/packs/">Packs</a></li>
+      <li><a href="/gold/">Grug Gold</a></li>
+      <li><a href="/wallet/">Wallet</a></li>
+    </ul>
+    <ul>
+      <li><a href="/toolbox/">Tools</a></li>
+      <li><a href="/studio/">Character Studio</a></li>
+      <li><a href="/restaurants/">For restaurants</a></li>
+    </ul>
+    <ul>
+      <li><a href="https://discord.gg/3ENePvNGJy" rel="noopener">Discord</a></li>
+      <li><a href="https://polysw.itch.io/" rel="noopener">itch.io</a></li>
+      <li><a href="https://www.youtube.com/@PolySwitchOfficial" rel="noopener">YouTube</a></li>
+    </ul>
+    <ul>
+      <li><a href="/history/">Site history</a></li>
+      <li><a href="/support.html">Help</a></li>
+      <li><a href="/privacy.html">Privacy</a></li>
+      <li><a href="/terms.html">Terms</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>
+"""
+
+
 def page(p):
+    """The storefront's catalog look (brand kit v3, static/grug/grug.css + site.css): a detail page that opens with a
+    band in the Characters colour (yellow, CATS in site.js), cover cards with their names underneath, pills, and a few
+    words per card. The facts are all on the page as plain HTML (short tables and one-line answers) for search engines
+    and AI assistants, which read the HTML and not what scripts add."""
     n, a, f = p['count'], p['anims'], p['free']
     url = f'/packs/{p["slug"]}/'
-    s = B.HEAD.format(title=e(p['title']), desc=e(p['desc']), url=url)
-    s = s.replace('</style>', '''.hero{margin:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#efefef}
-.hero img{width:100%;height:auto}
-.cast{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.cast figure{margin:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
-.cast img{width:100%;height:auto;background:#efefef}
-.cast figcaption{padding:10px 14px 14px;font-size:.9rem;color:var(--mute)}
-.cast figcaption b{display:block;color:var(--text);font:600 1.02rem/1.3 var(--display)}
-.cast.seven{grid-template-columns:repeat(7,minmax(0,1fr))}
-.free{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;align-items:center;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:22px}
-.free img{border-radius:12px;background:#efefef}
-.free p{color:var(--mute);margin-top:8px}
-.free ul{margin:12px 0 0;padding-left:20px;color:var(--mute)}
-.steps2{margin:0;padding-left:22px;color:var(--mute)}
-.steps2 li{margin-top:6px}
-@media (max-width:940px){.cast,.cast.seven{grid-template-columns:repeat(3,minmax(0,1fr))}.free{grid-template-columns:1fr}}
-@media (max-width:520px){.cast,.cast.seven{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>''', 1)
-    rows = ''.join(f'<div class="grp"><h3>{e(t)} <span class="mute">({len(g)})</span></h3><table class="items"><thead><tr><th>Animation</th><th class="d">Clip name in the file</th></tr></thead><tbody>'
-                   + ''.join(f'<tr><td class="n">{e(anim_label(c))}<small>{e(c)}</small></td><td class="d"><code>{e(c)}</code></td></tr>' for c in g) + '</tbody></table></div>'
-                   for t, g in p['anim_groups'])
-    cast = ''.join(f'<figure><img src="{img(p, c["id"])}" alt="{e(alt(p, c["id"]))}" width="360" height="360" loading="lazy">'
-                   f'<figcaption><b>{e(c["name"])}{" · Free" if c.get("free") else ""}</b>{e(c["outfit"][0].upper() + c["outfit"][1:])}</figcaption></figure>' for c in p['characters'])
-    shots = ''.join(f'<figure><img src="{img(p, "anim-" + clip.lower().replace("_", "-"))}" alt="{e(alt(p, "anim-" + clip.lower().replace("_", "-")))}" width="360" height="360" loading="lazy">'
-                    f'<figcaption><b>{e(anim_label(clip))}</b><code>{e(clip)}</code></figcaption></figure>' for clip, _ in p['anim_shots'])
-    use = [('Roblox Studio', '<ol class="steps2"><li>Import the character’s .glb with the 3D Importer (Import 3D).</li><li>Select the imported model, open View › Command Bar, paste the R6 setup script and press Enter.</li>'
-            '<li>The script names the parts, adds the Motor6D joints and an R6 Humanoid, so normal R6 animations and Humanoid movement work.</li></ol>'),
-           ('Godot and Blender', '<p>Open the .glb directly (Godot: drag it into the project; Blender: File › Import › glTF 2.0). The animations arrive as separate clips: in Godot they are in the AnimationPlayer.</p>'),
-           ('Unity and Unreal', '<p>Unreal Engine 5 imports glTF. Unity reads it with a glTF importer package such as glTFast. Each body part is a rigid mesh on its joint, so in Unity use it as a Generic rig.</p>'),
-           ('Licence', f'<p>Use the characters in any personal or commercial project, free or paid. Please don’t resell or redistribute the files. {e(p["credit"])}</p>')]
-    specs = [('Characters', f'{n}: {p["main"]} main and {p["bonus"]} bonus'), ('Animations', f'{a} per character, inside each .glb'),
-             ('Format', 'glTF 2.0 binary (.glb), one file per character'), ('Rig', 'Roblox R6: HumanoidRootPart › Torso › Head, Right Arm, Left Arm, Right Leg, Left Leg'),
-             ('Joints', 'R6 Motor6D pivots: RootJoint, Neck, Right and Left Shoulder, Right and Left Hip'), ('Scale', '1 unit = 1 stud, origin at the HumanoidRootPart, facing -Z'),
-             ('Textures', 'Shirt, pants and face inside each .glb (shirt and pants with normal maps), plus the Roblox shirt and pants templates (585 x 559) as PNG'),
-             ('Roblox', 'R6 setup script for Roblox Studio (Command Bar)'), ('Engines', 'Roblox Studio, Godot, Unity, Unreal Engine, Blender'), ('Price', f'{p["price"]} on itch.io; {f["name"]} free')]
-    s += f'''<header class="top">
-  <div class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/packs/">Asset packs</a> › Characters › {e(p["name"])}</nav>
-    <h1>{e(p["name"])}</h1>
-    <p class="sub">{n} rigged blocky R6 characters, {a} animations each, as GLB. {e(f["name"])} is free.</p>
-    <p class="lead">{e(p["intro"])}</p>
-    <div class="cta"><a class="btn lg go" href="{e(p["itch"])}" target="_blank" rel="noopener">Get it on itch.io · {e(p["price"])}</a><a class="btn lg" href="#free">Download {e(f["name"])} free</a><a class="btn lg" href="#characters">See the characters</a></div>
-    <p class="fine">{e(p["price"])} for all {n} on itch.io (sale prices show there), or {e(p["bundle"]["line"].lower())} in the <a href="{e(p["bundle"]["url"])}" target="_blank" rel="noopener">{e(p["bundle"]["name"])}</a>. The itch.io page has a 3D previewer of the ten main characters and {e(f["name"])} as a free download.</p>
+    itch = e(p['itch'])
+    clip_slug = lambda c: 'anim-' + c.lower().replace('_', '-')
+    cast = ''.join(
+        f'<a class="g-item" href="{itch}" rel="noopener">'
+        + (f'<div class="g-sticker g-sticker--fun" data-g-accent="lime"><span>Free</span><b>Try me</b></div>' if c.get('free') else '')
+        + f'<div class="g-cover s-sq"><img class="s-art" src="{img(p, c["id"])}" alt="{e(alt(p, c["id"]))}" width="360" height="360" loading="lazy"></div>'
+        f'<h3 class="g-title"><b>{e(c["name"])}</b> <span class="g-by">{e(c["short"])}</span></h3></a>' for c in p['characters'])
+    moves = ''.join(
+        f'<div class="g-item"><div class="g-cover s-sq"><img class="s-art" src="{img(p, clip_slug(c))}" alt="{e(alt(p, clip_slug(c)))}" width="360" height="360" loading="lazy"></div>'
+        f'<h3 class="g-title"><b>{e(anim_label(c))}</b> <span class="g-by g-mono">{e(c)}</span></h3></div>' for c, _ in p['anim_shots'][:4])
+    groups = ''.join(f'<tr><td>{e(t)}</td><td><div class="g-pills s-pills">' + ''.join(f'<span class="g-pill g-pill--sm g-pill--line g-mono">{e(c)}</span>' for c in g) + '</div></td></tr>'
+                     for t, g in p['anim_groups'])
+    use = [('Roblox Studio', 'Import the .glb with the 3D Importer, then run the R6 setup script in the Command Bar. It adds the joints and an R6 Humanoid.'),
+           ('Godot', 'Drag the .glb into your project. The animations are in its AnimationPlayer.'),
+           ('Blender', 'File › Import › glTF 2.0.'),
+           ('Unreal Engine 5', 'Import the .glb (glTF).'),
+           ('Unity', 'Use a glTF importer such as glTFast, as a Generic rig.')]
+    specs = [('Characters', f'{n}: {p["main"]} main, {p["bonus"]} bonus'), ('Animations', f'{a} in every character, inside the .glb'),
+             ('File', 'GLB (glTF 2.0), one per character'), ('Rig', 'Roblox R6: HumanoidRootPart, Torso, Head, two arms, two legs'),
+             ('Joints', 'R6 Motor6D pivots: RootJoint, Neck, Shoulders, Hips'), ('Scale', '1 unit = 1 stud'),
+             ('Clothes', 'Roblox shirt and pants templates (585 x 559 PNG) for every character'), ('Roblox', 'R6 setup script for Roblox Studio'),
+             ('Licence', 'Any personal or commercial project. Don’t resell the files.'), ('Made with', p['credit'])]
+    qa = ''.join(f'<div><h3 class="g-h4">{e(q)}</h3><p>{e(ans)}</p></div>' for q, ans in faq(p))
+    s = STORE_HEAD.format(title=e(p['title']), desc=e(p['desc']), url=url)
+    s += f"""<body class="g-root" data-g-accent="yellow">
+<header class="g-band g-has-pattern">
+  <div class="g-pattern" data-g-pattern="diamond"></div>
+  <nav class="g-nav" aria-label="Grug Digital">
+    <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup" data-g-scheme="ink"></span></a>
+    <div class="g-nav-links">
+      <a href="/packs/" aria-current="page"><i data-g-icon="cube"></i>Packs</a>
+      <a href="/toolbox/"><i data-g-icon="wrench"></i>Tools</a>
+      <a class="g-btn g-btn--ink g-btn--sm" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
+    </div>
+  </nav>
+  <div class="s-band-body">
+    <nav class="g-crumbs" aria-label="Breadcrumb"><a href="/packs/">Packs</a><i data-g-icon="arrow_right"></i><span>Characters</span></nav>
+    <h1 class="g-shout s-name">{e(p["name"])}</h1>
+    <p class="s-sub">{n} rigged blocky R6 characters · {a} animations each · GLB</p>
+    <div class="s-row">
+      <a class="g-btn g-btn--ink g-btn--lg" href="{itch}" rel="noopener"><i data-g-icon="shopping_bag"></i>Get all {n} <span class="g-price">{e(p["price"])}</span></a>
+      <a class="g-btn g-btn--outline g-btn--lg" href="#free"><i data-g-icon="gift"></i>{e(f["name"])} is free</a>
+    </div>
   </div>
 </header>
+<main>
+  <div class="s-col s-top">
 
-<section class="sec tight">
-  <div class="wrap">
-    <figure class="hero"><img src="{img(p, "lineup")}" alt="{e(alt(p, "lineup"))}" width="1200" height="360"></figure>
-  </div>
-</section>
-
-<section class="sec tight">
-  <div class="wrap">
-    <div class="facts four">
-      <div><b>{n}</b><p>rigged blocky R6 characters</p></div>
-      <div><b>{a}</b><p>animations in every character</p></div>
-      <div><b>GLB</b><p>glTF 2.0, 1 unit = 1 stud</p></div>
-      <div><b>R6</b><p>joint pivots, setup script for Roblox Studio</p></div>
+    <div class="g-item is-wide">
+      <div class="g-cover s-line"><img class="s-art" src="{img(p, "lineup")}" alt="{e(alt(p, "lineup"))}" width="1200" height="360"></div>
+      <p class="g-title"><b>The ten main characters</b> <span class="g-by">and {p["bonus"]} bonus ones in the pack</span></p>
     </div>
-  </div>
-</section>
 
-<section class="sec" id="characters">
-  <div class="wrap">
-    <div class="sec-head"><h2>The ten main characters</h2><p>{e(p["best"])} The pack also has {p["bonus"]} bonus characters, set up the same way.</p></div>
-    <div class="cast">{cast}</div>
-  </div>
-</section>
+    <div class="g-grid g-grid--4 s-facts s-gap">
+      <div class="g-item" data-g-accent="yellow"><div class="g-cover"><div class="g-pattern" data-g-pattern="diamond"></div><span class="g-cover-icon"><i data-g-icon="people"></i></span><span class="g-cover-word">{n}</span></div><h2 class="g-title"><b>Characters</b> <span class="g-by">rigged R6</span></h2></div>
+      <div class="g-item" data-g-accent="purple"><div class="g-cover"><div class="g-pattern" data-g-pattern="wave"></div><span class="g-cover-icon"><i data-g-icon="play"></i></span><span class="g-cover-word">{a}</span></div><h2 class="g-title"><b>Animations</b> <span class="g-by">in every one</span></h2></div>
+      <div class="g-item" data-g-accent="teal"><div class="g-cover"><div class="g-pattern" data-g-pattern="voronoi"></div><span class="g-cover-icon"><i data-g-icon="cube"></i></span><span class="g-cover-word">GLB</span></div><h2 class="g-title"><b>1 unit = 1 stud</b> <span class="g-by">glTF 2.0</span></h2></div>
+      <div class="g-item" data-g-accent="pink"><div class="g-cover"><div class="g-pattern" data-g-pattern="star"></div><span class="g-cover-icon"><i data-g-icon="shirt"></i></span><span class="g-cover-word">Shirts</span></div><h2 class="g-title"><b>Roblox templates</b> <span class="g-by">shirt and pants</span></h2></div>
+    </div>
 
-<section class="sec" id="animations">
-  <div class="wrap">
-    <div class="sec-head"><h2>{a} animations in every character</h2><p>The clips are inside each .glb, named as below, and the same in all {n} characters, so one animation setup drives the whole cast.</p></div>
-    <div class="cast seven" style="margin-bottom:40px">{shots}</div>
-    {rows}
-  </div>
-</section>
+    <section class="s-sec" id="characters">
+      <div class="s-head"><h2 class="g-h2">The characters</h2><a class="g-pill" href="{itch}" rel="noopener">See them in 3D</a></div>
+      <div class="g-grid g-grid--4">{cast}</div>
+    </section>
 
-<section class="sec" id="free">
-  <div class="wrap">
-    <div class="sec-head"><h2>{e(f["name"])} is free</h2><p>Try one character in your own game before you buy the pack.</p></div>
-    <div class="free">
-      <img src="{img(p, f["id"])}" alt="{e(alt(p, f["id"]))}" width="260" height="260" loading="lazy">
+    <section class="s-sec" id="animations">
+      <div class="s-head"><h2 class="g-h2">{a} animations</h2><span class="g-small">the same clip names in every character</span></div>
+      <div class="g-grid g-grid--4">{moves}</div>
+      <div class="g-card s-gap"><table class="s-compare s-list"><tbody>{groups}</tbody></table></div>
+    </section>
+
+    <section class="s-sec g-card s-free" id="free">
+      <img src="{img(p, f["id"])}" alt="{e(alt(p, f["id"]))}" width="360" height="360" loading="lazy">
       <div>
-        <h3>{e(f["name"])}: the free character from {e(p["name"])}</h3>
-        <p>{e(f["what"])}</p>
-        <ul><li>{e(f["name"])}.glb, rigged, {a} animations, 1 unit = 1 stud</li><li>shirt.png and pants.png (585 x 559 Roblox templates) and the face texture</li><li>R6-setup.lua for Roblox Studio, and a readme</li></ul>
-        <div class="cta" style="margin-top:18px"><a class="btn go" href="{e(p["itch"])}" target="_blank" rel="noopener">Download {e(f["name"])} free on itch.io</a><a class="btn" href="{e(p["itch"])}" target="_blank" rel="noopener">Get all {n} · {e(p["price"])}</a></div>
+        <h2 class="g-h2">{e(f["name"])} is free</h2>
+        <p class="g-lede">The same rigged .glb, all {a} animations, his shirt and pants and the setup script.</p>
+        <div class="s-row s-left">
+          <a class="g-btn g-btn--primary g-btn--lg" href="{itch}" rel="noopener"><i data-g-icon="arrow_down_to_bracket"></i>Download {e(f["name"])}</a>
+          <a class="g-btn g-btn--lg" href="{itch}" rel="noopener">Get all {n} <span class="g-price">{e(p["price"])}</span></a>
+        </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<section class="sec" id="use">
-  <div class="wrap">
-    <div class="sec-head"><h2>Using them in your game</h2><p>The same .glb works in Roblox Studio and in other engines.</p></div>
-    <div class="facts two">{"".join(f"<div><h3>{e(t)}</h3>{b}</div>" for t, b in use)}</div>
-  </div>
-</section>
+    <section class="s-sec" id="use">
+      <div class="s-head"><h2 class="g-h2">Works in</h2></div>
+      <div class="g-card"><table class="s-compare"><tbody>{"".join(f"<tr><td>{e(k)}</td><td>{e(v)}</td></tr>" for k, v in use)}</tbody></table></div>
+    </section>
 
-<section class="sec" id="specs">
-  <div class="wrap">
-    <div class="sec-head"><h2>Specifications</h2><p>Everything in the download, in one place.</p></div>
-    <table class="which"><tbody>{"".join(f"<tr><td>{e(k)}</td><td>{e(v)}</td></tr>" for k, v in specs)}</tbody></table>
-  </div>
-</section>
+    <section class="s-sec" id="specs">
+      <div class="s-head"><h2 class="g-h2">What’s in it</h2></div>
+      <div class="g-card"><table class="s-compare"><tbody>{"".join(f"<tr><td>{e(k)}</td><td>{e(v)}</td></tr>" for k, v in specs)}</tbody></table></div>
+    </section>
 
-<section class="sec faq" id="questions">
-  <div class="wrap">
-    <div class="sec-head"><h2>Questions</h2><p>Anything else: <a href="/support.html">Help and contact</a>.</p></div>
-    <div class="facts two">{"".join(f"<div><h3>{e(q)}</h3><p>{e(a_)}</p></div>" for q, a_ in faq(p))}</div>
-    <div class="cta" style="margin-top:26px"><a class="btn go" href="{e(p["itch"])}" target="_blank" rel="noopener">Get {e(p["name"])} on itch.io</a></div>
-  </div>
-</section>
+    <section class="s-sec" id="questions">
+      <div class="s-head"><h2 class="g-h2">Questions</h2><a class="g-pill" href="/support.html">Help</a></div>
+      <div class="g-card s-qa">{qa}</div>
+    </section>
 
-<section class="sec">
-  <div class="wrap">
-    <div class="sec-head"><h2>More from Grug Digital</h2><p>More characters, and hats for the same blocky head. <a href="/packs/">Every pack</a>.</p></div>
-    <div class="facts">{"".join(f'<div><h3><a href="{e(r["url"])}"{"" if r["url"].startswith("/") else " target=_blank rel=noopener"}>{e(r["name"])}</a></h3><p>{e(r["short"])}</p></div>' for r in p["related"])}</div>
+    <section class="s-sec g-card s-join">
+      <h2 class="g-h2">Get new packs and tools first</h2>
+      <div class="s-row">
+        <a class="g-btn g-btn--primary" data-g-accent="blue" href="https://discord.gg/3ENePvNGJy" rel="noopener"><i data-g-icon="speech_bubble"></i>Join the Discord</a>
+        <a class="g-btn g-btn--primary" data-g-accent="orange" href="https://polysw.itch.io/" rel="noopener"><i data-g-icon="heart"></i>Follow on itch.io</a>
+      </div>
+    </section>
+
   </div>
-</section>
-'''
-    return s + B.FOOT
+</main>
+"""
+    return s + STORE_FOOT
 
 
 if __name__ == '__main__':

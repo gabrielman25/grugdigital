@@ -97,6 +97,11 @@ unasked.
 - The home page keeps the legacy Home-button script at the top of `<head>`.
 - `/character/` and `/minecraft/` wear the brand kit (below). The other older pages (`/arcade/`, `/agents/`,
   `/character/pearls/`, `/packs/<pack>/`…) still wear their earlier looks.
+- **`/packs/grug-characters-general-1/`** (December 2026) is the first pack detail page in the brand kit look:
+  `src/packs/characters.py` writes it (band in the Characters yellow, cover cards, short tables, the questions people
+  ask, Product + FAQPage JSON-LD from `seo_head.py`), with pictures rendered from the pack's own `.glb` files
+  (`src/packs/render/`). `src/packs/storefront.py` writes the pack cards into the HTML of `/packs/` and the home page so
+  crawlers that don't run scripts (ChatGPT search) see them. See `src/packs/README.md`.
 - `/history/` shows every earlier home page. The blank "under construction" home (December 4 to 8, 2026) is the last
   commit before this one on `main` if it ever needs a place there.
 
