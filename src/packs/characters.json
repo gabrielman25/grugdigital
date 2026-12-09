@@ -146,36 +146,6 @@
           ]
         ]
       ],
-      "anim_shots": [
-        [
-          "Idle_Loop",
-          "standing idle"
-        ],
-        [
-          "Walk_Loop",
-          "walking"
-        ],
-        [
-          "Jump_Loop",
-          "jumping"
-        ],
-        [
-          "Sitting_Idle_Loop",
-          "sitting"
-        ],
-        [
-          "Dance_Loop",
-          "dancing"
-        ],
-        [
-          "Sword_Attack",
-          "swinging a sword"
-        ],
-        [
-          "Swim_Fwd_Loop",
-          "swimming"
-        ]
-      ],
       "credit": "Outfit textures painted with AI (Google Gemini). Animations retargeted from Quaternius’s CC0 Universal Animation Library.",
       "bundle": {
         "name": "Characters & Avatars Bundle",
@@ -198,7 +168,36 @@
           "url": "/packs/blocky-hats/",
           "short": "Hats, hair and wings made for the same cube head, many of them free."
         }
-      ]
+      ],
+      "anim_cast": {
+        "Idle_Loop": "01-ben",
+        "Idle_Talking_Loop": "02-cass",
+        "Interact": "03-tilly",
+        "Walk_Loop": "04-sam",
+        "Walk_Formal_Loop": "05-kai",
+        "Jog_Fwd_Loop": "06-cleo",
+        "Sprint_Loop": "07-zed",
+        "Crouch_Idle_Loop": "08-tess",
+        "Crouch_Fwd_Loop": "09-yara",
+        "Jump": "10-elio",
+        "Jump_Start": "01-ben",
+        "Jump_Loop": "02-cass",
+        "Jump_Land": "03-tilly",
+        "Roll": "04-sam",
+        "Swim_Fwd_Loop": "05-kai",
+        "Sitting_Idle_Loop": "06-cleo",
+        "Sitting_Talking_Loop": "07-zed",
+        "Driving_Loop": "08-tess",
+        "Dance_Loop": "09-yara",
+        "PickUp_Table": "10-elio",
+        "Push_Loop": "01-ben",
+        "Punch_Jab": "02-cass",
+        "Punch_Cross": "03-tilly",
+        "Sword_Attack": "04-sam",
+        "Spell_Simple_Shoot": "05-kai",
+        "Hit_Chest": "06-cleo",
+        "Death01": "07-zed"
+      }
     }
   ]
 }

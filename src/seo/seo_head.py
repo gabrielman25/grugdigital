@@ -222,7 +222,7 @@ def character_pages():
     for p in C.PACKS:
         url = f'/packs/{p["slug"]}/'
         M = C.meta(p)
-        names = ['lineup', 'cover'] + [c['id'] for c in p['characters']] + ['anim-' + c.lower().replace('_', '-') for c, _ in p['anim_shots']]
+        names = ['lineup', 'lineup-dance', 'cover'] + [c['id'] for c in p['characters']] + C.anim_images(p)
         ims = []
         for n in names:
             rel = C.img(p, n).lstrip('/'); title, desc = M[rel.rsplit('/', 1)[1]]

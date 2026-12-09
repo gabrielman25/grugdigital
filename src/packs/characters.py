@@ -43,14 +43,23 @@ def meta(p):
     for c in p['characters']:
         out[f'{base(p)}-{c["id"]}.webp'] = (f'{c["name"]}, a rigged blocky R6 character from {p["name"]}',
                                             f'{c["name"]} from {p["name"]} by Grug Digital: a blocky R6 character in a {c["outfit"]}, rigged with {a} animations, as a GLB file.')
-    for clip, what in p['anim_shots']:
-        out[f'{base(p)}-anim-{clip.lower().replace("_", "-")}.webp'] = (f'A blocky R6 character {what} ({clip} animation)',
-                                                                        f'Yara from {p["name"]} playing the {clip} animation, one of the {a} animations every character in the pack has.')
+    for _, g in p['anim_groups']:
+        for clip in g:
+            c = next(c for c in p['characters'] if c['id'] == p['anim_cast'][clip])
+            for suf in ('', '-still'):
+                out[f'{base(p)}-anim-{clip.lower().replace("_", "-")}{suf}.webp'] = (
+                    f'{c["name"]} playing the {clip} animation ({anim_label(clip).lower()}), a blocky R6 character from {p["name"]}',
+                    f'{c["name"]} from {p["name"]} by Grug Digital playing the {clip} animation, one of the {a} animations inside every character’s .glb.')
+    out[f'{base(p)}-lineup-dance.webp'] = (f'{p["name"]}: the ten main blocky R6 characters dancing (Dance_Loop)',
+                                           f'The ten main characters of {p["name"]} by Grug Digital playing the Dance_Loop animation together.')
     out[f'{base(p)}.jpg'] = (f'{p["name"]} by Grug Digital: {n} rigged blocky R6 characters', p['desc'])
     return out
 
 
 def alt(p, name): return meta(p)[f'{base(p)}-{name}.webp'][0]
+def clip_slug(c): return 'anim-' + c.lower().replace('_', '-')
+def anim_images(p): return [clip_slug(c) for _, g in p['anim_groups'] for c in g]
+def who(p, cid): return next(c for c in p['characters'] if c['id'] == cid)
 
 
 def xmp(p, title, desc, url):
@@ -90,7 +99,20 @@ def make_images(p, src):
     save(Image.open(os.path.join(src, 'lineup.png')).convert('RGB').crop((0, 225, 1600, 705)).resize((1200, 360), Image.LANCZOS), f'{base(p)}-lineup.webp', 88)
     save(Image.open(os.path.join(src, 'cover.png')).convert('RGB'), f'{base(p)}-cover.webp', 88)
     for c in p['characters']: save(sq(f'char-{c["id"]}.png'), f'{base(p)}-{c["id"]}.webp')
-    for clip, _ in p['anim_shots']: save(sq(f'anim-{clip}.png'), f'{base(p)}-anim-{clip.lower().replace("_", "-")}.webp')
+    # the animations: animated WebPs (and a still of each, for reduced motion) made by render/anims.py into <src>/webp/
+    def save_anim(srcfile, name):
+        rel = f'static/packs/{p["slug"]}/{name}'; t, desc = M[name]
+        im = Image.open(srcfile); frames, dur = [], []
+        for k in range(getattr(im, 'n_frames', 1)):
+            im.seek(k); frames.append(im.convert('RGB')); dur.append(im.info.get('duration', 80))
+        frames[0].save(os.path.join(ROOT, rel), save_all=True, append_images=frames[1:], duration=dur, loop=0, quality=80, method=6,
+                       xmp=xmp(p, t, desc, f'{SITE}/{rel}'))
+    W = os.path.join(src, 'webp')
+    for _, g in p['anim_groups']:
+        for clip in g:
+            save_anim(os.path.join(W, f'{clip}.webp'), f'{base(p)}-{clip_slug(clip)}.webp')
+            save(Image.open(os.path.join(W, f'{clip}-still.webp')).convert('RGB'), f'{base(p)}-{clip_slug(clip)}-still.webp')
+    save_anim(os.path.join(W, 'lineup-dance.webp'), f'{base(p)}-lineup-dance.webp')
     # the share card: the lineup with the name and the counts on a dark strip
     W, H = 1200, 630
     card = Image.new('RGB', (W, H), '#0d0e10'); card.paste(Image.open(os.path.join(src, 'og.png')).convert('RGB').crop((0, 40, 1200, 520)), (0, 0))
@@ -189,17 +211,17 @@ def page(p):
     n, a, f = p['count'], p['anims'], p['free']
     url = f'/packs/{p["slug"]}/'
     itch = e(p['itch'])
-    clip_slug = lambda c: 'anim-' + c.lower().replace('_', '-')
     cast = ''.join(
         f'<a class="g-item" href="{itch}" rel="noopener">'
         + (f'<div class="g-sticker g-sticker--fun" data-g-accent="lime"><span>Free</span><b>Try me</b></div>' if c.get('free') else '')
         + f'<div class="g-cover s-sq"><img class="s-art" src="{img(p, c["id"])}" alt="{e(alt(p, c["id"]))}" width="360" height="360" loading="lazy"></div>'
         f'<h3 class="g-title"><b>{e(c["name"])}</b> <span class="g-by">{e(c["short"])}</span></h3></a>' for c in p['characters'])
-    moves = ''.join(
-        f'<div class="g-item"><div class="g-cover s-sq"><img class="s-art" src="{img(p, clip_slug(c))}" alt="{e(alt(p, clip_slug(c)))}" width="360" height="360" loading="lazy"></div>'
-        f'<h3 class="g-title"><b>{e(anim_label(c))}</b> <span class="g-by g-mono">{e(c)}</span></h3></div>' for c, _ in p['anim_shots'][:4])
-    groups = ''.join(f'<tr><td>{e(t)}</td><td><div class="g-pills s-pills">' + ''.join(f'<span class="g-pill g-pill--sm g-pill--line g-mono">{e(c)}</span>' for c in g) + '</div></td></tr>'
-                     for t, g in p['anim_groups'])
+    def anim_card(c):
+        ch = who(p, p['anim_cast'][c]); a_ = clip_slug(c)
+        return (f'<div class="g-item"><div class="g-cover s-sq"><picture><source media="(prefers-reduced-motion: reduce)" srcset="{img(p, a_ + "-still")}">'
+                f'<img class="s-art" src="{img(p, a_)}" alt="{e(alt(p, a_))}" width="320" height="320" loading="lazy"></picture></div>'
+                f'<h3 class="g-title"><b>{e(anim_label(c))}</b> <span class="g-by g-mono">{e(c)}</span></h3></div>')
+    moves = ''.join(f'<h3 class="g-h4 s-group">{e(t)}</h3><div class="g-grid g-grid--4">' + ''.join(anim_card(c) for c in g) + '</div>' for t, g in p['anim_groups'])
     use = [('Roblox Studio', 'Import the .glb with the 3D Importer, then run the R6 setup script in the Command Bar. It adds the joints and an R6 Humanoid.'),
            ('Godot', 'Drag the .glb into your project. The animations are in its AnimationPlayer.'),
            ('Blender', 'File › Import › glTF 2.0.'),
@@ -237,13 +259,13 @@ def page(p):
   <div class="s-col s-top">
 
     <div class="g-item is-wide">
-      <div class="g-cover s-line"><img class="s-art" src="{img(p, "lineup")}" alt="{e(alt(p, "lineup"))}" width="1200" height="360"></div>
+      <div class="g-cover s-line"><picture><source media="(prefers-reduced-motion: reduce)" srcset="{img(p, "lineup")}"><img class="s-art" src="{img(p, "lineup-dance")}" alt="{e(alt(p, "lineup-dance"))}" width="1200" height="360"></picture></div>
       <p class="g-title"><b>The ten main characters</b> <span class="g-by">and {p["bonus"]} bonus ones in the pack</span></p>
     </div>
 
     <div class="g-grid g-grid--4 s-facts s-gap">
-      <div class="g-item" data-g-accent="yellow"><div class="g-cover"><div class="g-pattern" data-g-pattern="diamond"></div><span class="g-cover-icon"><i data-g-icon="people"></i></span><span class="g-cover-word">{n}</span></div><h2 class="g-title"><b>Characters</b> <span class="g-by">rigged R6</span></h2></div>
-      <div class="g-item" data-g-accent="purple"><div class="g-cover"><div class="g-pattern" data-g-pattern="wave"></div><span class="g-cover-icon"><i data-g-icon="play"></i></span><span class="g-cover-word">{a}</span></div><h2 class="g-title"><b>Animations</b> <span class="g-by">in every one</span></h2></div>
+      <a class="g-item" href="#characters" data-g-accent="yellow"><div class="g-cover"><div class="g-pattern" data-g-pattern="diamond"></div><span class="g-cover-icon"><i data-g-icon="people"></i></span><span class="g-cover-word">{n}</span></div><h2 class="g-title"><b>Characters</b> <span class="g-by">rigged R6</span></h2></a>
+      <a class="g-item" href="#animations" data-g-accent="purple"><div class="g-cover"><div class="g-pattern" data-g-pattern="wave"></div><span class="g-cover-icon"><i data-g-icon="play"></i></span><span class="g-cover-word">{a}</span></div><h2 class="g-title"><b>Animations</b> <span class="g-by">in every one</span></h2></a>
       <div class="g-item" data-g-accent="teal"><div class="g-cover"><div class="g-pattern" data-g-pattern="voronoi"></div><span class="g-cover-icon"><i data-g-icon="cube"></i></span><span class="g-cover-word">GLB</span></div><h2 class="g-title"><b>1 unit = 1 stud</b> <span class="g-by">glTF 2.0</span></h2></div>
       <div class="g-item" data-g-accent="pink"><div class="g-cover"><div class="g-pattern" data-g-pattern="star"></div><span class="g-cover-icon"><i data-g-icon="shirt"></i></span><span class="g-cover-word">Shirts</span></div><h2 class="g-title"><b>Roblox templates</b> <span class="g-by">shirt and pants</span></h2></div>
     </div>
@@ -254,9 +276,8 @@ def page(p):
     </section>
 
     <section class="s-sec" id="animations">
-      <div class="s-head"><h2 class="g-h2">{a} animations</h2><span class="g-small">the same clip names in every character</span></div>
-      <div class="g-grid g-grid--4">{moves}</div>
-      <div class="g-card s-gap"><table class="s-compare s-list"><tbody>{groups}</tbody></table></div>
+      <div class="s-head"><h2 class="g-h2">{a} animations</h2><span class="g-small">in every character, same names</span></div>
+      {moves}
     </section>
 
     <section class="s-sec g-card s-free" id="free">
