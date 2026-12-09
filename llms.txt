@@ -13,8 +13,8 @@
 - [Guide for Claude and other AI agents](https://grugdigital.com/agents/studio/claude.md): how to make a character for
   someone who pasted the studio's link into a chat, step by step, including the `window.GrugStudio` JavaScript API and
   recipe links (`/agents/studio/?hair=…&outfit=…`) for when you can't use a browser.
-- [Accessory Generator](https://grugdigital.com/agents/accessories/): makes themed sets of accessories for blocky
-  characters (glasses and goggles, earrings, necklaces, headphones, bags, swords) as `.glb` files, with the cover, GIFs,
+- [Accessory Generator](https://grugdigital.com/agents/accessories/): makes themed sets of accessories for Roblox-style
+  characters with the classic cylinder head (glasses and goggles, earrings, necklaces, headphones, bags, swords) as `.glb` files, with the cover, GIFs,
   screenshots, upload zips and page words for an itch.io pack in one download. `window.GrugAccessories` does everything
   from code; the [guide for agents](https://grugdigital.com/agents/accessories/claude.md) has the steps. The Avatar
   Studio makes the same kit for a pack of characters (`GrugStudio.pack`).

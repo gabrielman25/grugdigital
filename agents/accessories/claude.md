@@ -1,6 +1,6 @@
 # Grug Accessory Generator: guide for Claude and other agents
 
-https://grugdigital.com/agents/accessories/ makes **themed sets of accessories** for blocky characters and everything
+https://grugdigital.com/agents/accessories/ makes **themed sets of accessories** for Roblox-style characters and everything
 an itch.io pack page needs for them, in the browser, from code. One call makes the set; one call downloads the kit.
 
 **What you hand over:** `<slug>-itch-kit.zip`, holding
@@ -44,7 +44,7 @@ It returns `{ name, theme, items: [{ i, kind, name, triangles }] }`.
 
 ## 3. Look once, fix what's off
 
-The page shows every piece turning on a white mannequin. **Take one screenshot of the page** and check that each
+The page shows every piece turning on a white mannequin with the classic Roblox cylinder head. **Take one screenshot of the page** and check that each
 piece reads as what it is and suits the theme. Then, only where needed:
 
 | Call | Use it when |
@@ -69,8 +69,8 @@ One more screenshot after the fixes is enough. Don't screenshot piece by piece.
 
 ```js
 await GrugAccessories.kit({ free: 3, title: 'Deep Sea Accessories',
-  tags: ['accessories', 'low-poly', '3d', 'roblox', 'blocky', 'characters', 'asset-pack'],
-  blurb: '12 ocean accessories for blocky characters: …' })
+  tags: ['accessories', 'roblox', 'r6', 'low-poly', '3d', 'characters', 'asset-pack'],
+  blurb: '12 ocean accessories for Roblox-style characters: …' })
 ```
 
 Every key is optional (`free` defaults to 3; the tags and words have sensible defaults). It saves
@@ -81,9 +81,10 @@ Unzip it and read `page.md`: it has the settings and the words for the itch.io p
 
 ## The files
 
-Each `.glb` is one mesh with one texture, in studs (1 unit = 1 stud), **already placed** for a blocky R6 character
-5.25 studs tall: the origin is the character's HumanoidRootPart (3 studs up) and it faces -Z, the same as the
-characters from https://grugdigital.com/character/. `asset.extras.wornOn` says `Head` or `Torso`. Under 4,000
+Each `.glb` is one mesh with one texture, in studs (1 unit = 1 stud), **made for the classic Roblox R6 character**:
+the cylinder head (1.25 studs across and tall) and the 2 x 2 x 1 torso. The origin is the character's
+HumanoidRootPart (3 studs up) and it faces -Z. (The Avatar Studio's own head is a wider rounded block: pieces for
+those characters are worn in the studio, not taken from here.) `asset.extras.wornOn` says `Head` or `Torso`. Under 4,000
 triangles each.
 
 ## API reference (`window.GrugAccessories`)

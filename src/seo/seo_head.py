@@ -114,10 +114,10 @@ def build_pages(G):
                           'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'}, 'publisher': {'@id': SITE + '/#org'}, 'keywords': KEYWORDS, 'image': [img(OG['studio'])]}],
                   images=[OG['studio'], 'static/agents/agent-avatar-studio-for-ai-agents.webp']))
     P.append(dict(file='agents/accessories/index.html', url=SITE + '/agents/accessories/', title=None, desc=None, og=OG['studio'],
-                  og_alt='Custom Roblox avatars made in the Grug Avatar Studio', og_title='Grug Accessory Generator · themed accessory packs for blocky characters',
-                  og_desc='Make a themed set of glasses, goggles, jewellery, headphones, bags and swords for blocky characters, and download the .glb files with the cover, GIFs and screenshots for an itch.io page.',
+                  og_alt='Custom Roblox avatars made in the Grug Avatar Studio', og_title='Grug Accessory Generator · themed accessory packs for Roblox-style characters',
+                  og_desc='Make a themed set of glasses, goggles, jewellery, headphones, bags and swords for the classic Roblox cylinder head, and download the .glb files with the cover, GIFs and screenshots for an itch.io page.',
                   graph=[{'@type': 'WebApplication', 'name': 'Grug Accessory Generator', 'url': SITE + '/agents/accessories/', 'applicationCategory': 'DeveloperApplication', 'operatingSystem': 'Any (web browser)',
-                          'description': 'Themed sets of accessories for blocky characters as .glb files, with itch.io cover, GIFs and screenshots. A JavaScript API (window.GrugAccessories) for AI agents.',
+                          'description': 'Themed sets of accessories for Roblox-style characters as .glb files, with itch.io cover, GIFs and screenshots. A JavaScript API (window.GrugAccessories) for AI agents.',
                           'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'}, 'publisher': {'@id': SITE + '/#org'}, 'keywords': KEYWORDS, 'image': [img(OG['studio'])]}],
                   images=[OG['studio']]))
     P.append(dict(file='agents/minecraft/index.html', url=SITE + '/agents/minecraft/', title=None, desc=None, og=OG['studio'],

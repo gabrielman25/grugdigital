@@ -86,9 +86,11 @@ unasked.
   free zips, and `page.md` (the page's settings and words: Draft, AI disclosure Yes, white theme). It has its own GIF
   encoder and zip writer; no words go in the pictures.
   **The Accessory Generator, `/agents/accessories/`** (`gen.js`, `window.GrugAccessories`, guide `claude.md` next to
-  it): themed sets of the Clothing tab's pieces on a white mannequin, from the same engines (`character/acc/`). A theme
+  it): themed sets of the Clothing tab's pieces, from the same engines (`character/acc/`), on a white mannequin with **the
+  classic Roblox cylinder head** (1.25 studs across; the owner's call: Roblox users won't take to another head, so the
+  packs are made for that one, not for the studio's rounded block). A theme
   is colours, metals and a charm family; `makeSet` rolls the set, `kit()` downloads it with each piece as a `.glb`
-  placed like the studio's character file. Its stand-in body is a copy of the one in `accessories.js`: change them
+  placed about the HumanoidRootPart, facing -Z. Its stand-in body is a copy of the one in `accessories.js`: change them
   together. **`GrugStudio.pack`** (`src/character/itchpack.js`, both studios) does the same for characters: `sheet()`
   (four sides in one picture), `add()` (a turn and the `.glb`, at `downloadR6`'s price and rules), `kit()`.
   Keep the two guides and the owner's two skills (character packs, accessory packs) in step with these APIs.

@@ -4,7 +4,9 @@
    the page's words, in one download (GrugItchMedia.kit, /static/itch-media.js).
 
    The pieces come from the same engines as the Character Studio's Clothing tab (/character/acc/, read its README),
-   fitted to a plain white mannequin with the studio's blocky head and R6 body. A theme is a handful of colours, a few
+   fitted to a plain white mannequin: the classic Roblox R6 body with its cylinder head (1.25 studs across and tall,
+   rounded at the top and bottom). The owner's call (December 2026): the packs are for Roblox users, so the pieces are
+   made for that head, not for the studio's rounded block. A theme is a handful of colours, a few
    metals and (optionally) a family of charms; the engines roll every piece from it, so a set looks like a set.
    The stand-in body the engines fit to is a copy of the one in src/character/accessories.js (field, the ears, the eye
    line): change them together.
@@ -16,7 +18,7 @@
      await GrugAccessories.kit({ free: 3, tags: [...], blurb: '…' })                     // downloads <slug>-itch-kit.zip */
 (() => {
 'use strict';
-const BASE = '/character/acc/', K = 22, KH = 16.5, Y0 = 149.4, HC = [0, 4.625, 0], EYE_Y = 4.81, HS = 1.1, T = 16, SIZE = 256;
+const BASE = '/character/acc/', K = 22, KH = 16.5, Y0 = 149.4, HC = [0, 4.625, 0], EYE_Y = 4.8, HS = 1, HR = .625, T = 16, SIZE = 256;
 const $ = s => document.querySelector(s);
 const KINDS = [['eyewear', 'Glasses and goggles', 'head'], ['necklaces', 'Necklaces', 'body'], ['sound', 'Headphones', 'head'], ['purses', 'Bags', 'body'], ['earrings', 'Earrings', 'head'], ['back', 'Swords', 'body']];
 const KIND = Object.fromEntries(KINDS.map(k => [k[0], { word: k[1], frame: k[2] }]));
@@ -39,7 +41,7 @@ const ready = (async () => {
   buildDummy(); buildStand();
 })();
 
-/* ---------- the mannequin: the studio's blocky head (rounded, 1.25 tall, drawn 1.1 times as big) on an R6 body ---------- */
+/* ---------- the mannequin: the classic Roblox R6 body and its cylinder head ---------- */
 function roundBox(w, h, d, r, n) {   // a box with rounded edges, as points and corners
   const g = new THREE.BoxGeometry(w, h, d, n, n, n), p = g.attributes.position, v = new THREE.Vector3(), c = new THREE.Vector3(), hx = w/2 - r, hy = h/2 - r, hz = d/2 - r;
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); c.set(Math.max(-hx, Math.min(hx, v.x)), Math.max(-hy, Math.min(hy, v.y)), Math.max(-hz, Math.min(hz, v.z))); v.sub(c); if (v.lengthSq() > 1e-9) v.setLength(r); v.add(c); p.setXYZ(i, v.x, v.y, v.z); }
@@ -49,7 +51,9 @@ const PARTS = [[-1, 2, -.5, 1, 4, .5], [1, 2, -.5, 2, 4, .5], [-2, 2, -.5, -1, 4
 let headGeo;
 function buildDummy() {
   dummy = new THREE.Group(); const mat = new THREE.MeshLambertMaterial({ color: 0xf2f2f5 });
-  headGeo = roundBox(1.3, 1.25, 1.3, .3, 8); headGeo.translate(HC[0], HC[1], HC[2]);
+  { const b = .2, prof = [[0, 4]], arc = (cx, cy, a0, a1) => { for (let k = 0; k <= 6; k++) { const a = a0 + (a1 - a0)*k/6; prof.push([cx + Math.cos(a)*b, cy + Math.sin(a)*b]); } };
+    arc(HR - b, 4 + b, -Math.PI/2, 0); arc(HR - b, 5.25 - b, 0, Math.PI/2); prof.push([0, 5.25]);   // a cylinder with its top and bottom edges rounded
+    headGeo = new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), 40); headGeo.computeVertexNormals(); }
   const head = new THREE.Mesh(headGeo, mat); head.position.y = 4; head.scale.setScalar(HS); head.geometry = headGeo.clone().translate(0, -4, 0); dummy.add(head);
   for (const [x0, y0, z0, x1, y1, z1] of PARTS) { const m = new THREE.Mesh(roundBox(x1 - x0 - .02, y1 - y0 - .02, z1 - z0, .06, 3), mat); m.position.set((x0 + x1)/2, (y0 + y1)/2, (z0 + z1)/2); dummy.add(m); }
   scene.add(dummy);
@@ -63,7 +67,7 @@ function buildStand() {
   const hg = new THREE.Group(), root = new THREE.Group(); root.add(hg);
   hg.position.set(0, Y0 + (HC[1] - 4)*HS*K, 0); hg.scale.setScalar(HS*K/KH);
   const g = headGeo.clone().translate(-HC[0], -HC[1], -HC[2]).scale(KH, KH, KH), head = new THREE.Mesh(g, new THREE.MeshBasicMaterial()); head.name = 'head'; hg.add(head);
-  const earY = (-.625 + 1.25*.38)*KH, sideX = .65*KH;
+  const earY = (-.625 + 1.25*.38)*KH, sideX = HR*KH;
   for (const sx of [1, -1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(1, 5, 2.4), new THREE.MeshBasicMaterial()); e.name = 'ear'; e.position.set(sx*(sideX + .1), earY, -.6); hg.add(e); }
   const face = new THREE.Mesh(new THREE.BoxGeometry(2, 10, 1), new THREE.MeshBasicMaterial()); face.name = 'face'; face.visible = false; face.position.set(0, (EYE_Y - HC[1])*KH + .6, 0); hg.add(face);
   root.updateMatrixWorld(true);
@@ -122,7 +126,7 @@ async function glb(it) {
   for (let i = 0; i < n; i++) { const q = [-P0[i*3], P0[i*3 + 1] - 3, -P0[i*3 + 2]]; P.set(q, i*3); N.set([-N0[i*3], N0[i*3 + 1], -N0[i*3 + 2]], i*3); U[i*2] = U0[i*2]; U[i*2 + 1] = 1 - U0[i*2 + 1]; for (let c = 0; c < 3; c++) { lo[c] = Math.min(lo[c], q[c]); hi[c] = Math.max(hi[c], q[c]); } }
   const I = Uint32Array.from(g.index.array), png = await GrugItchMedia.png(it.canvas), chunks = [], views = []; let len = 0;
   const view = (a, target) => { const b = new Uint8Array(a.buffer, a.byteOffset, a.byteLength), pad = (4 - len % 4) % 4; if (pad) { chunks.push(new Uint8Array(pad)); len += pad; } views.push(Object.assign({ buffer: 0, byteOffset: len, byteLength: b.byteLength }, target ? { target } : {})); chunks.push(b); len += b.byteLength; return views.length - 1; };
-  const j = { asset: { version: '2.0', generator: 'Grug Accessory Generator', extras: { units: '1 unit = 1 stud. Placed for a blocky R6 character 5.25 studs tall: the origin is its HumanoidRootPart (3 studs up), it faces -Z.', wornOn: it.frame === 'head' ? 'Head' : 'Torso', kind: it.kind } },
+  const j = { asset: { version: '2.0', generator: 'Grug Accessory Generator', extras: { units: '1 unit = 1 stud. Placed for a classic Roblox R6 character (cylinder head 1.25 studs across): the origin is its HumanoidRootPart (3 studs up), it faces -Z.', wornOn: it.frame === 'head' ? 'Head' : 'Torso', kind: it.kind } },
     scene: 0, scenes: [{ nodes: [0] }], nodes: [{ name: it.name, mesh: 0 }],
     meshes: [{ name: it.name, primitives: [{ attributes: { POSITION: 0, NORMAL: 1, TEXCOORD_0: 2 }, indices: 3, material: 0 }] }],
     accessors: [{ bufferView: view(P, 34962), componentType: 5126, count: n, type: 'VEC3', min: lo, max: hi }, { bufferView: view(N, 34962), componentType: 5126, count: n, type: 'VEC3' }, { bufferView: view(U, 34962), componentType: 5126, count: n, type: 'VEC2' }, { bufferView: view(I, 34963), componentType: 5125, count: I.length, type: 'SCALAR' }],
@@ -162,11 +166,11 @@ async function kit(o) {
   await ready; o = o || {}; if (!items.length) throw new Error('Make a set first: await GrugAccessories.makeSet({ name, theme, count }).');
   say('Making the pack…'); await tick();
   const models = await files(), kinds = [...new Set(items.map(it => KIND[it.kind].word.toLowerCase()))];
-  const readme = `${setInfo.name}\n${items.length} accessories as .glb files, by Grug Digital (https://grugdigital.com).\n\nEach file is one mesh with one texture. 1 unit = 1 stud. Every piece is placed for a blocky R6 character 5.25 studs\ntall (a 1.25 stud head drawn 1.1 times as big): the origin is the character's HumanoidRootPart, 3 studs up, facing -Z.\nPut a piece at the character's root and parent it to the Head or the Torso (extras.wornOn in each file says which).\nThey fit the characters made at https://grugdigital.com/character/ as they are.\n\nUse them in your own games, free or sold. Don't resell the files on their own.\n\n${items.map((it, i) => fileOf(it, i) + '  ' + it.name + ' (' + (it.frame === 'head' ? 'Head' : 'Torso') + ')').join('\n')}\n`;
+  const readme = `${setInfo.name}\n${items.length} accessories as .glb files, by Grug Digital (https://grugdigital.com).\n\nEach file is one mesh with one texture. 1 unit = 1 stud. Every piece is made for the classic Roblox R6\ncharacter: the cylinder head (1.25 studs across and tall) and the 2 x 2 x 1 torso. The origin is the character's\nHumanoidRootPart, 3 studs up, facing -Z. Put a piece at the character's root and parent it to the Head or the Torso\n(extras.wornOn in each file says which).\n\nUse them in your own games, free or sold. Don't resell the files on their own.\n\n${items.map((it, i) => fileOf(it, i) + '  ' + it.name + ' (' + (it.frame === 'head' ? 'Head' : 'Torso') + ')').join('\n')}\n`;
   const k = await GrugItchMedia.kit({ title: o.title || setInfo.name, slug: o.slug, what: 'accessories', items: items.map(it => ({ name: it.name, frames: it.frames })), models, extra: [{ name: 'README.txt', data: readme }], free: o.free,
-    price: o.price, tags: o.tags || ['accessories', 'low-poly', '3d', 'roblox', 'blocky', 'characters', 'asset-pack'],
-    blurb: o.blurb || `${items.length} ${setInfo.theme && setInfo.theme.id !== 'custom' ? setInfo.theme.label.toLowerCase() + ' ' : ''}accessories for blocky characters: ${kinds.join(', ')}. Each one is a single mesh with a single texture, sized in studs and placed for an R6 character, so it drops straight onto the head or torso.`,
-    bullets: o.bullets || [`${items.length} accessories as .glb files (${kinds.join(', ')})`, 'One mesh and one texture each, under 4,000 triangles', 'Placed for a blocky R6 character: no fitting to do', 'Use them in your own games, free or sold'] });
+    price: o.price, tags: o.tags || ['accessories', 'roblox', 'r6', 'low-poly', '3d', 'characters', 'asset-pack'],
+    blurb: o.blurb || `${items.length} ${setInfo.theme && setInfo.theme.id !== 'custom' ? setInfo.theme.label.toLowerCase() + ' ' : ''}accessories for Roblox-style characters: ${kinds.join(', ')}. Each one is a single mesh with a single texture, sized in studs and made for the classic R6 cylinder head and torso, so it drops straight on.`,
+    bullets: o.bullets || [`${items.length} accessories as .glb files (${kinds.join(', ')})`, 'One mesh and one texture each, under 4,000 triangles', 'Made for the classic Roblox R6 head and torso: no fitting to do', 'Use them in your own games, free or sold'] });
   if (o.download !== false) k.download(); say(''); lastKit = k; return { file: k.slug + '-itch-kit.zip', downloaded: o.download !== false, files: k.list };
 }
 let lastKit = null;

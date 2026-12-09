@@ -113,9 +113,10 @@
     // everything in the pack, turning
     { const cols = Math.min(8, colsFor(items.length, 1.6)), rows = Math.ceil(items.length/cols), cell = Math.max(96, Math.min(200, Math.floor(960/cols)));
       files.push({ name: 'media/all.gif', data: gif(Array.from({ length: T }, (_, f) => grid(items, f, { w: cols*cell, h: rows*cell, cols, rows, pad: 4 })), { delay: o.delay || 70 }) }); }
-    // screenshots: eight a picture, five pictures at most, each from a different side
-    for (let s = 0; s*8 < items.length && s < 5; s++) { const part = items.slice(s*8, s*8 + 8), cols = part.length > 4 ? 4 : part.length, rows = Math.ceil(part.length/cols);
-      files.push({ name: `media/screenshot-${s + 1}.png`, data: await png(grid(part, still + s*2, { w: 1280, h: 720, cols, rows, shift: s*3, pad: 14 })) }); }
+    // screenshots: up to eight a picture, five pictures at most, each from a different side
+    { const pages = Math.min(5, Math.ceil(items.length/8)), per = Math.min(8, Math.ceil(items.length/pages));   // spread evenly, so the last one isn't left with two
+      for (let s = 0; s < pages; s++) { const part = items.slice(s*per, s*per + per); if (!part.length) break; const cols = part.length <= 3 ? part.length : Math.ceil(part.length/2), rows = Math.ceil(part.length/cols);
+        files.push({ name: `media/screenshot-${s + 1}.png`, data: await png(grid(part, still + s*2, { w: 1280, h: 720, cols, rows, shift: s*3, pad: 14 })) }); } }
     const models = o.models || [];
     if (models.length) { const per = models.length/items.length, extra = o.extra || [];
       files.push({ name: `upload/${o.slug}-full.zip`, data: zip(models.concat(extra)) });
