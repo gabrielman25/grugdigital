@@ -44,7 +44,7 @@ Promise.all(ids.map(load)).then(gs => {
       const rows = [[0, 3], [3, 7], [7, 10]], r = rows.findIndex(([a, b]) => k >= a && k < b), [a, b] = rows[r];
       x = (k - a - (b - a - 1) / 2) * 5.6; z = [-6.5, -2, 2.5][r];
     } else if (layout === 'row') { x = (k - (n - 1) / 2) * 4.6; }
-    o.position.set(x, 0, z); o.rotation.y = Math.PI + yaw;   // the rig faces -Z: turn it to the camera
+    o.position.set(x, +(Q.get('oy') || 0), z); o.rotation.y = Math.PI + yaw;   // the rig faces -Z: turn it to the camera
     scene.add(o);
     const clip = THREE.AnimationClip.findByName(g.animations, clipName);
     if (clip) { const mx = new THREE.AnimationMixer(o); mx.clipAction(clip).play(); const off = (+(Q.get('stagger') || 0.37)) * k; mx.setTime(T + off); (window.__mix = window.__mix || []).push([mx, off]); }

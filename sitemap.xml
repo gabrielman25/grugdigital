@@ -265,6 +265,7 @@
     <lastmod>2026-12-09</lastmod>
     <image:image><image:loc>https://grugdigital.com/static/og/grug-characters-general-1-blocky-r6-characters.jpg</image:loc></image:image>
     <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-lineup.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-lineup-dance.webp</image:loc></image:image>
     <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-cover.webp</image:loc></image:image>
     <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-01-ben.webp</image:loc></image:image>
     <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-02-cass.webp</image:loc></image:image>
@@ -277,12 +278,32 @@
     <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-09-yara.webp</image:loc></image:image>
     <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-10-elio.webp</image:loc></image:image>
     <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-idle-loop.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-idle-talking-loop.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-interact.webp</image:loc></image:image>
     <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-walk-loop.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-walk-formal-loop.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-jog-fwd-loop.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-sprint-loop.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-crouch-idle-loop.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-crouch-fwd-loop.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-jump.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-jump-start.webp</image:loc></image:image>
     <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-jump-loop.webp</image:loc></image:image>
-    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-sitting-idle-loop.webp</image:loc></image:image>
-    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-dance-loop.webp</image:loc></image:image>
-    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-sword-attack.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-jump-land.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-roll.webp</image:loc></image:image>
     <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-swim-fwd-loop.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-sitting-idle-loop.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-sitting-talking-loop.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-driving-loop.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-dance-loop.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-pickup-table.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-push-loop.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-punch-jab.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-punch-cross.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-sword-attack.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-spell-simple-shoot.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-hit-chest.webp</image:loc></image:image>
+    <image:image><image:loc>https://grugdigital.com/static/packs/grug-characters-general-1/grug-characters-general-1-blocky-r6-characters-anim-death01.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://grugdigital.com/restaurants/</loc>

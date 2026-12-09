@@ -23,3 +23,8 @@ clip's one second, `stagger=0.13`, rendered 630 x 420) over a dark strip with th
 (`static/arcade/grug-digital-logo.png`, 40 px tall), 50 ms a frame, 128 colours: about 1.4 MB.
 
 Run with `--use-angle=swiftshader` (in the scripts): no GPU needed.
+
+**The animation previews**: `python3 anims.py` renders all 27 clips (each on a different character, `out/anim_cast.json`:
+copy it into `characters.json` as `anim_cast`), writes `out/webp/<Clip>.webp` (animated, 320 x 320) and
+`<Clip>-still.webp`, and the dancing lineup `out/webp/lineup-dance.webp` (1200 x 360). `characters.py --images out`
+reads them from `out/webp/`. The page shows the stills to people who ask their system for reduced motion.

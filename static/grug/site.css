@@ -90,3 +90,8 @@ img{max-width:100%}
   .s-qa{grid-template-columns:1fr}
   .s-list td{display:block;width:auto!important}
 }
+.s-group{margin:2rem 0 1rem}
+.s-group:first-of-type{margin-top:0}
+.g-cover>picture{position:absolute;inset:0}
+.g-cover>picture>img.s-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.g-title .g-by.g-mono{font-size:.8em;overflow-wrap:anywhere}
