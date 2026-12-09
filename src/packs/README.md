@@ -33,7 +33,9 @@ that credit.
 ## Character packs (`/packs/grug-characters-general-1/`)
 
 `characters.json` (the words, by hand) and `characters.py` (the page and its pictures) make one page per character
-pack, in the same look as the accessory pages. The pictures are rendered from the pack's own `.glb` files
+pack, in the storefront's brand kit v3 look (a detail page: a band in the Characters yellow, cover cards with their names
+underneath, short tables; the `s-*` detail pieces at the bottom of `static/grug/site.css`), not the older dark look of
+the accessory pages. The pictures are rendered from the pack's own `.glb` files
 (`render/README.md`), so they show the real models. The page states the facts plainly (counts, clip names, rig, scale,
 formats, engines, licence, the free character) and answers the usual questions, which `src/seo/seo_head.py` also writes
 as `FAQPage` and `Product` JSON-LD: that is what search engines and AI assistants read. Keep it in step with the itch.io

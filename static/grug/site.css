@@ -68,3 +68,25 @@ img{max-width:100%}
 
 .s-follow{margin-bottom:2rem}
 [hidden]{display:none!important}
+
+/* a pack's detail page (/packs/grug-characters-general-1/, written by src/packs/characters.py) */
+.s-name{max-width:16ch;font-size:clamp(2.2rem,6vw,var(--g-fs-5xl))}
+.s-sub{margin:0;font:700 var(--g-fs-lg)/1.3 var(--g-font)}
+.g-band .g-crumbs{justify-content:center}
+.g-cover.s-sq{aspect-ratio:1}
+.g-cover.s-line,.g-cover.s-sq{--g-cover-bg:var(--g-white);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line)}
+.s-pills{justify-content:flex-start;gap:.35rem}
+.s-list td:first-child{width:1%}
+.s-free{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:1.75rem;align-items:center}
+.s-free img{width:100%;height:auto;border-radius:var(--g-r-cover);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line)}
+.s-free .g-lede{margin:.6rem 0 1.25rem}
+.s-row.s-left{justify-content:flex-start}
+.s-qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem 2rem}
+.s-qa p{margin:.35rem 0 0;color:var(--g-text-2)}
+@media (max-width:640px){
+  .s-free{grid-template-columns:1fr;text-align:center}
+  .s-free img{max-width:14rem;margin:0 auto}
+  .s-row.s-left{justify-content:center}
+  .s-qa{grid-template-columns:1fr}
+  .s-list td{display:block;width:auto!important}
+}
