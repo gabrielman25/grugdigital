@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T17:52:27.897Z",
+ "updated": "2026-12-09T11:37:43.897Z",
  "profile": "https://polysw.itch.io/",
  "collections": [
   {
@@ -54,6 +54,17 @@
  ],
  "items": [
   {
+   "id": 5548554,
+   "title": "Horror Materials: PBR + PS1/N64",
+   "url": "https://polysw.itch.io/horror-materials",
+   "cover": "https://img.itch.zone/aW1nLzMzNDkzMjgwLnBuZw==/315x250%23c/CkZDWe.png",
+   "gif": "",
+   "price": "$12.99",
+   "text": "48 seamless horror materials as full PBR sets up to 4K, plus PS1 and N64 retro versions. CC0.",
+   "cats": [],
+   "new": true
+  },
+  {
    "id": 5522828,
    "title": "Retro Handheld Console - Free 3D Model",
    "url": "https://polysw.itch.io/retro-handheld-3d-model",
@@ -84,7 +95,7 @@
    "price": "$4.99",
    "text": "20 animated pets and critters for a blocky 8x8 head, with walk and idle animations.",
    "cats": [],
-   "new": true
+   "new": false
   },
   {
    "id": 5504463,
@@ -134,12 +145,12 @@
   },
   {
    "id": 5481459,
-   "title": "Grug Characters: General 1",
+   "title": "Grug Characters: General 1 - 30 Rigged R6 Characters",
    "url": "https://polysw.itch.io/grug-characters-general-1",
-   "cover": "https://img.itch.zone/aW1nLzMzMDUwNDYxLmdpZg==/315x250%23c/6UWkNf.gif",
-   "gif": "https://img.itch.zone/aW1nLzMzMDUwNDYxLmdpZg==/original/h%2FWx71.gif",
+   "cover": "https://img.itch.zone/aW1nLzMzNTY0NTg4LmdpZg==/315x250%23c/d9Xr8O.gif",
+   "gif": "https://img.itch.zone/aW1nLzMzNTY0NTg4LmdpZg==/original/uGCSbZ.gif",
    "price": "$5.99",
-   "text": "30 rigged blocky R6 characters with 27 animations each, plus Roblox shirt and pants templates",
+   "text": "30 rigged blocky R6 characters, 27 animations each. GLB, Roblox shirt and pants templates. Ben is free.",
    "cats": [
     8550309
    ],
