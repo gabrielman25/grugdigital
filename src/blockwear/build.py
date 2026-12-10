@@ -11,7 +11,7 @@ Every hat comes three ways: classic (8 x 8 head), and fitted to the Allumeria 6 
 import json, math, os, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
-import gen5, gen7, gen8, gen9, gen10, gen11, gen12, gen13, gen14, allumeria
+import gen5, gen7, gen8, gen9, gen10, gen11, gen12, gen13, gen14, gen15, allumeria
 from PIL import Image
 from gen5 import REG, bake2, normal, shade_of, RAMPS
 from gen3 import rotate, png_b64
@@ -40,7 +40,9 @@ NAMES = {'crown': 'Crown', 'top_hat': 'Top Hat', 'wizard_hat': 'Wizard Hat', 'vi
          'man_bun': 'Man Bun', 'curtain_bangs': 'Curtain Bangs', 'shaggy_hair': 'Shaggy Hair', 'locs': 'Locs',
          'high_top_fade': 'High-Top Fade',
          'coral_sun_hat': 'Coral Sun Hat', 'cobalt_sun_visor': 'Cobalt Sun Visor', 'crimson_fascinator': 'Crimson Fascinator',
-         'violet_fedora': 'Violet Fedora'}
+         'violet_fedora': 'Violet Fedora',
+         'snorkel_mask': 'Snorkel Mask', 'sunny_bucket_hat': 'Sunny Bucket Hat', 'hibiscus_clip': 'Hibiscus Clip',
+         'breeze_headscarf': 'Breeze Headscarf'}
 
 def hat_entry(hat, r=1, cy=4, allum=False):
     """cy: the head's centre height in hat coordinates (4 classic, 3 Allumeria). allum: export facing +Z."""
@@ -117,7 +119,7 @@ def skin_key(path):
 
 def main():
     hats = []
-    for fn in gen14.HATS:
+    for fn in gen15.HATS:
         REG.clear()
         hat = fn(); hat.cull(); hat.check(); gen7.zcheck(hat)
         fitted = allumeria.fit(hat); fitted.cull(); fitted.check(); allumeria.zcheck(fitted)

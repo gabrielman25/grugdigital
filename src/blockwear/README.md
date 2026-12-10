@@ -17,7 +17,7 @@ writes everything the page loads, next to `allumeria-skin-creator/index.html` (w
 
 | File | What it is |
 | --- | --- |
-| `hats.json` | 77 hats and hairstyles, each four ways: `classic` and `classic2` (the 8 x 8 head at 1 and 2 texels a pixel; Minecraft and Roblox wear these), `allum1` and `allum2` (the Allumeria 6 x 6 head). Each has an index-coded texture strip (a texel = colour slot + shade, so the page recolours it live), its colour slots, the quads the page draws and a Blockbench template the Download menu fills in with the chosen colours. Also the recolour palette (`ramps`, Resurrect 64 ramps), the Allumeria body (`body.allum`: quads per part, with the shoulder and hip pivots the walk swings from) and its skin regions. |
+| `hats.json` | 81 hats and hairstyles, each four ways: `classic` and `classic2` (the 8 x 8 head at 1 and 2 texels a pixel; Minecraft and Roblox wear these), `allum1` and `allum2` (the Allumeria 6 x 6 head). Each has an index-coded texture strip (a texel = colour slot + shade, so the page recolours it live), its colour slots, the quads the page draws and a Blockbench template the Download menu fills in with the chosen colours. Also the recolour palette (`ramps`, Resurrect 64 ramps), the Allumeria body (`body.allum`: quads per part, with the shoulder and hip pivots the walk swings from) and its skin regions. |
 | `clothes.json` | The shirts and pants: one entry per Wardrobe outfit, with its Avatar Studio shirt and pants templates (`rbx`, under `/character/wardrobe/` and `/character/looks/`) for the Roblox body. A shirt is one outfit's torso and arms, pants another's legs. |
 | `clothes/`, `clothes-hd/` | The outfits' classic clothing layers, 64 x 64 and 128 x 128 (2x), copied from `agents/minecraft/skins/` (re-run after `src/minecraft/convert.py`). |
 | `clothes-allumeria/`, `clothes-allumeria-hd/` | The same layers moved onto the Allumeria skin layout (`allumeria.convert_clothes`). |
@@ -78,8 +78,9 @@ floppy points of turned cubes), `gen12.py` (ten hairstyles: `shell()` builds hai
 hair below the head hangs behind the torso from z = 3, and `@hair` registers each style's Allumeria fit; read its notes
 first), `gen13.py` (ten boys' hairstyles on the same helpers), `gen14.py` (four head pieces made to match four women's
 skins: a straw sun hat, a sun visor, a fascinator and a fedora, each hat's main ramp the hue its skin is coloured in;
-`gen14.HATS` is the list the build uses). Add a hat as a function returning a `Hat` and append it to `gen14.HATS` (or a
-newer `genN.py` that extends it), with its display name in `NAMES` in `build.py`.
+`gen15.py` (four beach head pieces for four more skins: a snorkel mask with its tube, a bucket hat, a hibiscus clip
+and a headscarf; `gen15.HATS` is the list the build uses). Add a hat as a function returning a `Hat` and append it to
+`gen15.HATS` (or a newer `genN.py` that extends it), with its display name in `NAMES` in `build.py`.
 
 ## The Allumeria model (`allumeria.py`)
 
