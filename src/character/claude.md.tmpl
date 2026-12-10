@@ -371,7 +371,7 @@ All of these come from `GrugStudio.options()`. Use the name (or a few words of i
 | `pack.add({ spendPearls, starterOutfit, glb }?)` | add the character as it stands to the itch.io pack (its turn and its `.glb`; same price and rules as `downloadR6`) |
 | `pack.list()` / `pack.remove(i)` / `pack.clear()` | what is in the pack |
 | `pack.kit({ title, slug, free, price, tags, blurb, bullets, download }?)` | download `<slug>-itch-kit.zip`: cover, GIFs, screenshots, upload zips, `page.md` |
-| `wardrobe()` | the ready-made Wardrobe: `[{ id, name, theme, desc }]`, each one a top and a bottom |
+| `wardrobe()` | the ready-made Wardrobe: `[{ id, name, theme, desc }]`, each one a top and a bottom, except the Graphic tees (`only: 'top'`: a plain tee with a pixel-art print, worn with `wearTop`) |
 | `wearTop(id, { rightArm, leftArm }?)` | wear a Wardrobe top; `rightArm` / `leftArm` take the sleeve from another top |
 | `wearBottom(id)` | wear Wardrobe bottoms (trousers and shoes) |
 

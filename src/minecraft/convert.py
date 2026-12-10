@@ -184,6 +184,8 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     items = []
     for it in wd['items']:
+        if it.get('pixel'):   # drawn pixel for pixel by src/character/tees/build.py: keep its layers as they are
+            items.append({k: it[k] for k in ('id', 'name', 'theme', 'desc', 'only', 'pixel') if k in it}); continue
         if it.get('look'):
             base = os.path.join(ROOT, 'character', 'looks', it['look'])
             shirt, pants = load(os.path.join(base, 'shirt.png')), load(os.path.join(base, 'pants.png'))

@@ -1,6 +1,7 @@
 /* ===== Wardrobe: ready-made tops and bottoms (painted in Gemini, in /character/wardrobe/), mix and match =====
    Tops and bottoms are picked separately. With a top on, "Mix arms" swaps the right or left sleeve for one from any
-   other top. Built by src/character/wardrobe.py; put into character/index.html by patch_outfits.py. */
+   other top. Built by src/character/wardrobe.py; put into character/index.html by patch_outfits.py.
+   An item with "only": "top" (the Graphic tees, src/character/tees/build.py) is listed under Tops and not Bottoms. */
 (() => {
 'use strict';
 const $q = s => document.querySelector(s);
@@ -28,6 +29,7 @@ const byId = id => items.find(i => i.id === id);
 const src = (it, part) => it.look ? `/character/looks/${it.look}/${part}.png` : `${BASE}${it.id}/${part}.webp`;
 const load = u => { if (!cache.has(u)) cache.set(u, new Promise((res, rej) => { const i = new Image(); i.onload = () => { const c = cnv(TW, TH); c.getContext('2d').drawImage(i, 0, 0); res(c); }; i.onerror = () => { cache.delete(u); rej(new Error('Could not load ' + u)); }; i.src = u; })); return cache.get(u); };
 const LIMB_RECTS = L => Object.values(L);
+const fits = (i, part) => !i.only || i.only === part;   // a graphic tee is a top only
 
 async function composeTop(){
   const t = byId(cur.top); if (!t) return null;
@@ -64,13 +66,14 @@ function mixText(){
 }
 function render(){
   card.querySelectorAll('.wd-tabs button').forEach(b => { const on = b.dataset.k === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-  const counts = { All: items.length }; items.forEach(i => { counts[i.theme] = (counts[i.theme] || 0) + 1; });
+  const here = items.filter(i => fits(i, tab)), counts = { All: here.length }; here.forEach(i => { counts[i.theme] = (counts[i.theme] || 0) + 1; });
+  if (theme !== 'All' && !counts[theme]) theme = 'All';
   $q('#wdChips').innerHTML = ['All'].concat(themes.filter(t => counts[t])).map(t => `<button class="wd-chip${t === theme ? ' on' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
   const arms = $q('#wdArms'); arms.hidden = tab !== 'top';
   card.querySelectorAll('#wdSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
   $q('#wdMix').innerHTML = mixText();
-  const list = items.filter(i => theme === 'All' || i.theme === theme);
-  $q('#wdCount').textContent = `${items.length} tops · ${items.length} bottoms`;
+  const list = here.filter(i => theme === 'All' || i.theme === theme);
+  $q('#wdCount').textContent = `${items.filter(i => fits(i, 'top')).length} tops · ${items.filter(i => fits(i, 'bottom')).length} bottoms`;
   const sel = id => tab === 'bottom' ? id === cur.bottom : mode === 'whole' ? id === cur.top : id === cur[mode];
   // first in the list: bring a shirt or pants over from the Roblox catalog (merge.js opens the sheet)
   const plus = document.body.classList.contains('agent') ? '' : `<button class="wd-item wd-import" data-a="roblox" title="Turn a Roblox shirt or pants into clothes here"><span class="wd-plus" aria-hidden="true">+</span><b>Import from Roblox</b><small>${tab === 'top' ? 'a shirt' : 'pants'}</small></button>`;
@@ -108,7 +111,7 @@ fetch(BASE + 'wardrobe.json').then(r => r.ok ? r.json() : Promise.reject(r.statu
 
 // for agents
 if (window.GrugStudio) Object.assign(window.GrugStudio, {
-  wardrobe: () => items.map(i => ({ id: i.id, name: i.name, theme: i.theme, desc: i.desc })),
+  wardrobe: () => items.map(i => Object.assign({ id: i.id, name: i.name, theme: i.theme, desc: i.desc }, i.only ? { only: i.only } : {})),
   worn: () => ({ top: cur.top, bottom: cur.bottom, mixed: !!(cur.right || cur.left) }),
   // clothes that aren't in the wardrobe (converted from a Roblox catalog picture): shirt and/or pants as 585 x 559 template canvases
   wearTemplates: async o => { o = o || {}; const copy = c => { const n = cnv(TW, TH); n.getContext('2d').drawImage(c, 0, 0); return n; };
@@ -117,7 +120,7 @@ if (window.GrugStudio) Object.assign(window.GrugStudio, {
     alignedData = null; state.built = true; applyFX(); if (GrugStudio._outfitWorn) GrugStudio._outfitWorn(true); render(); worn(); return { top: cur.top, bottom: cur.bottom }; },
   wearTop: async (id, o) => { o = o || {}; const f = v => { if (v == null) return null; const i = items.find(i => i.id === v || slugish(i.name) === slugish(v)); if (!i) throw new Error(`No top "${v}". GrugStudio.wardrobe() lists them.`); return i.id; };
     cur.top = f(id); cur.right = f(o.rightArm); cur.left = f(o.leftArm); tab = 'top'; render(); await apply(); return { top: cur.top, rightArm: cur.right || cur.top, leftArm: cur.left || cur.top }; },
-  wearBottom: async id => { const i = items.find(i => i.id === id || slugish(i.name) === slugish(id)); if (!i) throw new Error(`No bottoms "${id}". GrugStudio.wardrobe() lists them.`); cur.bottom = i.id; tab = 'bottom'; render(); await apply(); return { bottom: cur.bottom }; },
+  wearBottom: async id => { const i = items.find(i => fits(i, 'bottom') && (i.id === id || slugish(i.name) === slugish(id))); if (!i) throw new Error(`No bottoms "${id}". GrugStudio.wardrobe() lists them.`); cur.bottom = i.id; tab = 'bottom'; render(); await apply(); return { bottom: cur.bottom }; },
 });
 function slugish(s){ return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
 })();

@@ -467,7 +467,7 @@ With noticeable lashes (a common pick for a female character): 2, 4, 5, 10, 11, 
 | `hairFlip` | `true` mirrors the hair |
 | `body` | `classic`, `smooth`, `brick`, `slender` |
 | `outfit` | free text for the Gemini prompt |
-| `look` | ready-made outfit, only if the person turns down a painted one: `Flannel & jeans`, `Grug`, `Skater`, `Ranger`, `Scavenger`, `Medic`, `Racer`, `Snow Rider`, `Breton Stripe`, `Techwear`, `Orange Camo`, `Tie-Dye Summer`, `Gridiron`, `Karate Gi`, `Chef`, `Firefighter`, `Police Officer`, `Scientist`, `Construction`, `Mechanic`, `Tuxedo`, `Business Suit`, `Velvet Blazer`, `Summer Linen`, `Wizard`, `Pirate Captain`, `Viking`, `Royal`, `Cyberpunk`, `Star Captain`, `Vampire`, `Skeleton`, `Zombie`, `Witch`, `Pumpkin Patch`, `Mummy`, `Hiker`, `Festive Sweater`, `80s Aerobics` |
+| `look` | ready-made outfit, only if the person turns down a painted one: `Flannel & jeans`, `Grug`, `Skater`, `Ranger`, `Scavenger`, `Medic`, `Racer`, `Snow Rider`, `Breton Stripe`, `Techwear`, `Orange Camo`, `Tie-Dye Summer`, `Dino Tee`, `Bolt Tee`, `Heart Tee`, `Pizza Tee`, `Rocket Tee`, `Ghost Tee`, `Cat Tee`, `Planet Tee`, `Cactus Tee`, `Crown Tee`, `Gridiron`, `Karate Gi`, `Chef`, `Firefighter`, `Police Officer`, `Scientist`, `Construction`, `Mechanic`, `Tuxedo`, `Business Suit`, `Velvet Blazer`, `Summer Linen`, `Wizard`, `Pirate Captain`, `Viking`, `Royal`, `Cyberpunk`, `Star Captain`, `Vampire`, `Skeleton`, `Zombie`, `Witch`, `Pumpkin Patch`, `Mummy`, `Hiker`, `Festive Sweater`, `80s Aerobics` |
 | `tee` | a plain tee in any colour (hex), with jeans and sneakers (same: only if they turn down a painted outfit) |
 | `view` | where the camera looks (and, in the players' studio, which page is open): `head`, `hair`, `hairShape`, `hairTuft`, `brow`, `eye`, `mouth`, `shirt`, `paint`, `anim`, `finish` |
 | `random` | `true` for a random character (then adjust) |
@@ -514,7 +514,7 @@ With noticeable lashes (a common pick for a female character): 2, 4, 5, 10, 11, 
 | `pack.add({ spendPearls, starterOutfit, glb }?)` | add the character as it stands to the itch.io pack (its turn and its `.glb`; same price and rules as `downloadR6`) |
 | `pack.list()` / `pack.remove(i)` / `pack.clear()` | what is in the pack |
 | `pack.kit({ title, slug, free, price, tags, blurb, bullets, download }?)` | download `<slug>-itch-kit.zip`: cover, GIFs, screenshots, upload zips, `page.md` |
-| `wardrobe()` | the ready-made Wardrobe: `[{ id, name, theme, desc }]`, each one a top and a bottom |
+| `wardrobe()` | the ready-made Wardrobe: `[{ id, name, theme, desc }]`, each one a top and a bottom, except the Graphic tees (`only: 'top'`: a plain tee with a pixel-art print, worn with `wearTop`) |
 | `wearTop(id, { rightArm, leftArm }?)` | wear a Wardrobe top; `rightArm` / `leftArm` take the sleeve from another top |
 | `wearBottom(id)` | wear Wardrobe bottoms (trousers and shoes) |
 

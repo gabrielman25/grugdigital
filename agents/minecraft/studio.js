@@ -279,14 +279,14 @@ function setTab(t){
 }
 function renderGrid(){
   if (tab === 'paint' || tab === 'roblox') return;
-  const counts = { All: items.length }; items.forEach(i => { counts[i.theme] = (counts[i.theme] || 0) + 1; });
+  const here = items.filter(i => !i.only || i.only === tab), counts = { All: here.length }; here.forEach(i => { counts[i.theme] = (counts[i.theme] || 0) + 1; });   // a graphic tee is a top only
   $('#themes').innerHTML = ['All'].concat(themes.filter(t => counts[t])).map(t => `<button class="${t === theme ? 'on' : ''}" data-theme="${esc(t)}">${esc(t)}</button>`).join('');
   const mine = [];
   if (state.painted && !KIDS) mine.push({ id: 'painted', name: 'Your painted outfit', theme: 'Gemini' });
   if (tab === 'top' && state.rbx.shirt && !KIDS) mine.push({ id: 'rbx-shirt', name: state.rbx.shirt.name || 'Roblox shirt', theme: 'From Roblox' });
   if (tab === 'bottom' && state.rbx.pants && !KIDS) mine.push({ id: 'rbx-pants', name: state.rbx.pants.name || 'Roblox pants', theme: 'From Roblox' });
   mine.push({ id: 'none', name: tab === 'top' ? (PLAIN ? 'No shirt' : 'No top') : (PLAIN ? 'No pants' : 'No bottoms'), theme: PLAIN ? 'Nothing' : 'Bare' });
-  const list = mine.concat(items.filter(i => theme === 'All' || i.theme === theme));
+  const list = mine.concat(here.filter(i => theme === 'All' || i.theme === theme));
   const cur = tab === 'top' ? state.top : state.bottom;
   $('#grid').innerHTML = list.map(i => `<button class="it${i.id === cur ? ' on' : ''}" data-id="${esc(i.id)}" title="${esc(i.desc || i.name)}"><canvas width="64" height="64" data-thumb="${esc(i.id)}"></canvas>${esc(i.name)}<small>${esc(i.theme)}</small></button>`).join('');
   drawThumbs();

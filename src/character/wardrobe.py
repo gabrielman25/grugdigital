@@ -8,7 +8,8 @@ folder, else character/wardrobe/outfits.json). For every picture this runs the s
 localhost:8765 first: `python3 -m http.server 8765` from the repo root), lines the picture up with GrugStudio.wear(),
 and writes character/wardrobe/<id>/shirt.webp + pants.webp (the Roblox 585x559 templates) and top.webp + bottom.webp
 (a Grug wearing just the top, or just the bottoms, over plain basics). The game looks in character/looks/ are added too.
-character/wardrobe/wardrobe.json is the catalog the studio reads (src/character/wardrobe.js)."""
+character/wardrobe/wardrobe.json is the catalog the studio reads (src/character/wardrobe.js). The Graphic tees in it are
+made by src/character/tees/build.py, not from Gemini pictures; this script keeps them as they are."""
 import asyncio, base64, io, json, pathlib, sys
 from PIL import Image
 from playwright.async_api import async_playwright
@@ -18,7 +19,7 @@ OUT = ROOT / 'character' / 'wardrobe'
 URL = 'http://localhost:8765/character/'
 LOOK = dict(reset=True, name='Grug', skin='#eab892', head='Heart', hair='Crop', hairColor='#4a2c1a', eyes=6, brows=2, mouth=6)
 MIN_MATCH = 0.75
-THEMES = ['Casual', 'Streetwear', 'Sports', 'Work', 'Formal', 'Fantasy', 'Sci-Fi', 'Spooky', 'Outdoors', 'Retro', 'Grug games']
+THEMES = ['Casual', 'Streetwear', 'Graphic tees', 'Sports', 'Work', 'Formal', 'Fantasy', 'Sci-Fi', 'Spooky', 'Outdoors', 'Retro', 'Grug games']
 
 SETUP = r"""() => {
   // plain basics worn under a single piece in its preview: a light grey tee, charcoal trousers with dark shoes

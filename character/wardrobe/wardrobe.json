@@ -2,6 +2,7 @@
  "themes": [
   "Casual",
   "Streetwear",
+  "Graphic tees",
   "Sports",
   "Work",
   "Formal",
@@ -40,6 +41,86 @@
    "theme": "Streetwear",
    "desc": "rainbow spiral tie-dye short-sleeve t-shirt, light-wash denim shorts ending above the knee with bare legs below, white crew socks and white sneakers",
    "match": 0.933
+  },
+  {
+   "id": "tee-dino",
+   "name": "Dino Tee",
+   "theme": "Graphic tees",
+   "desc": "sand t-shirt with a green pixel dinosaur on the chest",
+   "only": "top",
+   "pixel": true
+  },
+  {
+   "id": "tee-bolt",
+   "name": "Bolt Tee",
+   "theme": "Graphic tees",
+   "desc": "navy t-shirt with a yellow pixel lightning bolt on the chest",
+   "only": "top",
+   "pixel": true
+  },
+  {
+   "id": "tee-heart",
+   "name": "Heart Tee",
+   "theme": "Graphic tees",
+   "desc": "white t-shirt with a red pixel heart on the chest",
+   "only": "top",
+   "pixel": true
+  },
+  {
+   "id": "tee-pizza",
+   "name": "Pizza Tee",
+   "theme": "Graphic tees",
+   "desc": "teal t-shirt with a pixel pizza slice on the chest",
+   "only": "top",
+   "pixel": true
+  },
+  {
+   "id": "tee-rocket",
+   "name": "Rocket Tee",
+   "theme": "Graphic tees",
+   "desc": "royal blue t-shirt with a pixel rocket on the chest",
+   "only": "top",
+   "pixel": true
+  },
+  {
+   "id": "tee-ghost",
+   "name": "Ghost Tee",
+   "theme": "Graphic tees",
+   "desc": "purple t-shirt with a pixel ghost on the chest",
+   "only": "top",
+   "pixel": true
+  },
+  {
+   "id": "tee-cat",
+   "name": "Cat Tee",
+   "theme": "Graphic tees",
+   "desc": "mint t-shirt with an orange pixel cat face on the chest",
+   "only": "top",
+   "pixel": true
+  },
+  {
+   "id": "tee-planet",
+   "name": "Planet Tee",
+   "theme": "Graphic tees",
+   "desc": "black t-shirt with a purple ringed pixel planet on the chest",
+   "only": "top",
+   "pixel": true
+  },
+  {
+   "id": "tee-cactus",
+   "name": "Cactus Tee",
+   "theme": "Graphic tees",
+   "desc": "sky blue t-shirt with a potted pixel cactus on the chest",
+   "only": "top",
+   "pixel": true
+  },
+  {
+   "id": "tee-crown",
+   "name": "Crown Tee",
+   "theme": "Graphic tees",
+   "desc": "red t-shirt with a gold pixel crown on the chest",
+   "only": "top",
+   "pixel": true
   },
   {
    "id": "football",

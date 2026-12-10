@@ -79,6 +79,12 @@ unasked.
   (hair over the lenses, a request for bigger or higher); keep it, the skill and `GrugStudio.help()` in step with the API.
   Test after a change: wear one of each kind, switch to Kenney and
   back, change the head shape and the hair, download both `.glb` files, and look at 390px wide.
+- **Graphic tees in the Wardrobe (December 2026)**: a "Graphic tees" theme of ten plain tees with a pixel-art print on
+  the chest (dino, bolt, heart, pizza, rocket, ghost, cat, planet, cactus, crown), made by `src/character/tees/build.py`
+  from Sprite Smith prints with rich anti-aliasing: 32 px on the Roblox shirt front (at 3x), 16 px on the HD Minecraft
+  chest, 8 px (placed by hand) on the classic one. They are tops only (`"only": "top"` hides them from Bottoms in
+  `wardrobe.js` and the Minecraft engine) and their Minecraft layers are drawn pixel for pixel (`"pixel": true`, kept by
+  `convert.py`). A new tee: add its spec to `tees_rig.py`, render the prints, run the build with `--previews`.
 - **Packs for itch.io (December 2026): the two generators make the page's pictures themselves**, so an agent doesn't
   spend its turns on screenshots. `static/itch-media.js` (`GrugItchMedia.kit`) turns a list of things, each a turn of
   16 pictures, into one `<slug>-itch-kit.zip`: `media/cover.gif` and `cover.png` (630 x 500, up to six things on vibrant
