@@ -41,10 +41,15 @@ No reading, no tabs to find, every thing you can do is something you walk up to.
    it's on you.
 7. **Customize**: Hats first (every group as a chip, "Get the pack" for pieces from an itch.io pack), then the Roblox
    player, the skin colours (fixed squares, so they look the same in every browser), the download.
-8. **Decorations** (`mall/props/`, CC0, `License.txt` beside each kit): Kenney's Platformer Kit in the Meadow (trees
-   along the hedges, each trunk a 2 x 2 column you can't walk through; flowers, grass, mushrooms, stones; flags at the
-   gate; arrows on the path; a platformer piece is one tile, drawn 4 studs across so it fills a grid cell) and its
-   crates as Candy Land's breakables; the Food Kit as giant sweets in Candy Land (the cake has a collision box).
+8. **The world is big and open** (the owner's call): the Meadow is 192 x 192 studs, Candy Land 128 x 128. Blocks are
+   flat colour, with no lines between them. There are no hedge walls: the edges are rows of trees (lollipops in Candy
+   Land) over walls you can't see (`edge()`, which the camera passes through). Beyond them is background only: one
+   flat-shaded ground mesh (`groundH`: forest on rolling hills that climb into a range of snowy mountains) and Kenney's
+   trees drawn as instances (about 700, only the ones within 30 studs of an edge cast shadows; keep it near 200k
+   triangles for phones). Decorations (`mall/props/`, CC0, `License.txt` beside each kit): Kenney's Platformer Kit in
+   the Meadow (trees with a 2 x 2 trunk column, flowers, grass, mushrooms, stones, flags at the gate, arrows on the
+   path) and its crates as Candy Land's breakables; the Food Kit as giant sweets in Candy Land (the cake has a
+   collision box).
 9. **Pets**: Kenney's Cube Pets (CC0, `mall/pets/`, `License.txt` beside them; `mall/pets/pics/` are the pack's own
    previews), with their idle / walk / run / eat clips. You get a Dog on your first visit. Up to four follow you; they
    go for the nearest coin pile, present, chest or crate within 26 studs (or the one you click), and its coins fly to
