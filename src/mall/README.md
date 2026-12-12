@@ -27,9 +27,13 @@ No reading, no tabs to find, every thing you can do is something you walk up to.
    their cubes land on whole studs. Parts meet face to face and never overlap. Soft ground colours (`W`) with the
    brand's accents on the things you use. Two areas: **the Meadow** (where you start) and **Candy Land** behind a
    gate (250 coins).
-5. **The ways out are billboards** on the north hedge: Discord, the Roblox group, Grug shop (`/packs/`), Grug Gold
-   (`/gold/`), itch.io. Walk onto the coloured step in front of one (a pill with its verb; E on a keyboard) or click it.
-   **Join** in the corner has the same four follow links.
+5. **The ways out are five animated billboards** along the sand path from the start to Candy Land's gate: Discord,
+   the Roblox group, Grug shop (`/packs/`), Grug Gold (`/gold/`), itch.io. Each is a 12 x 7 screen in a 1-stud frame on
+   two 1-stud poles, turned 45 degrees to face you as you walk east (the one place the grid rule bends, the owner's
+   call). The screens are canvases drawn about 24 times a second while you're within 70 studs (`SCREENS`): a chat of
+   pets that never stops, the group doing a wave, the game's own hats on two moving shelves, a gem with rays and falling
+   coins, pets hopping past. Walk up to one (a pill with its verb; E on a keyboard) or click it. **Join** in the corner
+   has the same four follow links.
 6. **The fitting room** is the only walk-in place: a pink booth (the hedge is its back wall) with a round pad. Step on
    the pad and Customize opens, the camera turns to face you and frames you beside the panel; Done (or Esc) walks you
    a few studs off the pad toward the start, so you can step back on. The big **Customize avatar** button does the
@@ -37,7 +41,11 @@ No reading, no tabs to find, every thing you can do is something you walk up to.
    it's on you.
 7. **Customize**: Hats first (every group as a chip, "Get the pack" for pieces from an itch.io pack), then the Roblox
    player, the skin colours (fixed squares, so they look the same in every browser), the download.
-8. **Pets**: Kenney's Cube Pets (CC0, `mall/pets/`, `License.txt` beside them; `mall/pets/pics/` are the pack's own
+8. **Decorations** (`mall/props/`, CC0, `License.txt` beside each kit): Kenney's Platformer Kit in the Meadow (trees
+   along the hedges, each trunk a 2 x 2 column you can't walk through; flowers, grass, mushrooms, stones; flags at the
+   gate; arrows on the path; a platformer piece is one tile, drawn 4 studs across so it fills a grid cell) and its
+   crates as Candy Land's breakables; the Food Kit as giant sweets in Candy Land (the cake has a collision box).
+9. **Pets**: Kenney's Cube Pets (CC0, `mall/pets/`, `License.txt` beside them; `mall/pets/pics/` are the pack's own
    previews), with their idle / walk / run / eat clips. You get a Dog on your first visit. Up to four follow you; they
    go for the nearest coin pile, present, chest or crate within 26 studs (or the one you click), and its coins fly to
    you. Two eggs: the Meadow egg (40) and the Candy egg (300), each with its odds in `EGGS`; rarity sets a pet's power
