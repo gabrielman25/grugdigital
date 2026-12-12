@@ -21,7 +21,7 @@ No reading, no tabs to find, every thing you can do is something you walk up to.
    landing (a spring, stepped at 240 Hz so a slow frame can't blow it up), a lean into running, a bob, dust behind the
    feet, a puff on the jump, a ring of dust on a hard landing, and quiet synth blips (coins, jump, land, hatch).
    Off the island's edge (`fallenPartsHeight` -60) you're back at the start.
-4. **The world is a 4-stud grid** (the owner's rule): `B4` (floors, hedges, walls, stands, billboards: every corner a
+4. **The world is a 4-stud grid** (the owner's rule): `B4` (floors, walls, stands: every corner a
    multiple of 4, and the texture draws one cell per 4 studs) and `B1` (small things: whole studs). Nothing smaller
    than 1 stud, nothing on a half stud: breakables and eggs are centred on grid lines and built with even widths so
    their cubes land on whole studs. Parts meet face to face and never overlap. Soft ground colours (`W`) with the
@@ -34,7 +34,7 @@ No reading, no tabs to find, every thing you can do is something you walk up to.
    pets that never stops, the group doing a wave, the game's own hats on two moving shelves, a gem with rays and falling
    coins, pets hopping past. Walk up to one (a pill with its verb; E on a keyboard) or click it. **Join** in the corner
    has the same four follow links.
-6. **The fitting room** is the only walk-in place: a pink booth (the hedge is its back wall) with a round pad. Step on
+6. **The fitting room** is the only walk-in place: a pink booth with three walls and a round pad. Step on
    the pad and Customize opens, the camera turns to face you and frames you beside the panel; Done (or Esc) walks you
    a few studs off the pad toward the start, so you can step back on. The big **Customize avatar** button does the
    same from anywhere. Eight **hat stands** in the booth show the newest hats on little heads: walk up to one and
