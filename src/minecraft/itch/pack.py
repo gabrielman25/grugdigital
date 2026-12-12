@@ -10,7 +10,7 @@ one button that opens it there. Upload the zip on https://itch.io/game/edit/5529
 import os, sys, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FILES = ['index.html', 'grug-tile.svg']
+FILES = ['index.html', 'grug-tile.svg', 'fonts.css', 'character.jpg']
 
 
 def main():

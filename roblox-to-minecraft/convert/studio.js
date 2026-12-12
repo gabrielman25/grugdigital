@@ -133,13 +133,13 @@ function layer(id, res){
   if (!layerCache.has(k)) layerCache.set(k, canvasFrom(`${BASE}${id}-${res}.png`).catch(e => { layerCache.delete(k); throw e; }));
   return layerCache.get(k);
 }
-function composeSkin(res, tone, top, bottom, under, parts, face){   // face: a layer with the head's front painted (a Roblox player's face)   // under: the bottoms paint the torso too (Roblox pants), shown wherever the top leaves it bare
+function composeSkin(res, tone, top, bottom, under, parts){   // under: the bottoms paint the torso too (Roblox pants), shown wherever the top leaves it bare
   const s = res / 64, c = cnv(res, res), x = ctx2(c);   // parts: { head, body, rarm, larm, rleg, lleg } colours (a Roblox player's body colours), else all the tone
   const col = p => hex(parts && parts[p] || tone);
   PARTS.forEach(p => { x.fillStyle = col(p); FACES.forEach(f => { const [u, v, w, h] = UV[p][f]; x.fillRect(u * s, v * s, w * s, h * s); }); });
   const lay = (L, parts) => L && parts.forEach(p => FACES.forEach(f => { const [u, v, w, h] = UV[p][f]; x.drawImage(L, u * s, v * s, w * s, h * s, u * s, v * s, w * s, h * s); }));
   if (under) lay(bottom, TOP_PARTS);
-  lay(top, TOP_PARTS); lay(bottom, BOTTOM_PARTS); if (face) lay(face, ['head']);
+  lay(top, TOP_PARTS); lay(bottom, BOTTOM_PARTS);
   // the hands: 1 pixel at 64, 2 at 128, and the arm ends
   ['rarm', 'larm'].forEach(p => { x.fillStyle = col(p); 'FBLR'.split('').forEach(f => { const [u, v, w, h] = UV[p][f]; x.fillRect(u * s, (v + h - 1) * s, w * s, s); });
     const [u, v, w, h] = UV[p].D; x.fillRect(u * s, v * s, w * s, h * s); });
@@ -153,7 +153,7 @@ async function rebuild(){
   try { [top, bottom] = await Promise.all([layer(state.top, state.res), layer(state.bottom, state.res)]); }
   catch (e) { console.error(e); toast("Couldn't load that outfit"); }
   if (n !== buildN) return;
-  skin = composeSkin(state.res, state.tone, top && adjust(top), bottom && adjust(bottom), state.bottom === 'rbx-pants' && state.rbx.pants && state.rbx.pants.under, state.parts, state.face && state.face[state.res]);
+  skin = composeSkin(state.res, state.tone, top && adjust(top), bottom && adjust(bottom), state.bottom === 'rbx-pants' && state.rbx.pants && state.rbx.pants.under, state.parts);
   view.setTexture(skin);
   const f = $('#flat'); f.width = f.height = state.res; f.getContext('2d').drawImage(skin, 0, 0);
   drawPanel(); save(); emit('skin');
@@ -200,12 +200,13 @@ const view = (() => {
     o[12] = -(x[0] * e[0] + x[1] * e[1] + x[2] * e[2]); o[13] = -(y[0] * e[0] + y[1] * e[1] + y[2] * e[2]); o[14] = -(z[0] * e[0] + z[1] * e[1] + z[2] * e[2]); return o; };
   const PIV = { rarm: [-6, 22, 0], larm: [6, 22, 0], rleg: [-2, 12, 0], lleg: [2, 12, 0] };
   const FRONT = -0.5, cam = { yaw: FRONT, pitch: 0.14, dist: 64, tyaw: FRONT };
-  let walking = false, t0 = performance.now(), dragging = null, dirty = true, auto = false;
+  let walking = false, t0 = performance.now(), dragging = null, dirty = true, auto = false, spinning = null;   // spinning: a showcase turn { from, at, ms }
 
   function frame(now){
     requestAnimationFrame(frame);
     if (document.hidden) return;
     const t = (now - t0) / 1000;
+    if (spinning) { const k = Math.min(1, (now - spinning.at) / spinning.ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; cam.yaw = spinning.from + e * Math.PI * 2; if (k >= 1) spinning = null; }
     if (auto) { cam.yaw += (cam.tyaw - cam.yaw) * 0.12; if (Math.abs(cam.tyaw - cam.yaw) < 0.002) { cam.yaw = cam.tyaw; auto = false; } }
     const dpr = Math.min(devicePixelRatio || 1, 2), W = Math.round(c.clientWidth * dpr), H = Math.round(c.clientHeight * dpr);
     if (!W || !H) return;
@@ -222,7 +223,7 @@ const view = (() => {
     gl.uniform1f(U.mode, 1); gl.depthMask(false); bind(shadow); gl.uniformMatrix4fv(U.M, false, tr(0, 0.02, 0)); gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0); gl.depthMask(true);
   }
   requestAnimationFrame(frame);
-  c.addEventListener('pointerdown', e => { dragging = { x: e.clientX, y: e.clientY }; auto = false; c.setPointerCapture(e.pointerId); c.classList.add('drag'); });
+  c.addEventListener('pointerdown', e => { dragging = { x: e.clientX, y: e.clientY }; auto = false; spinning = null; c.setPointerCapture(e.pointerId); c.classList.add('drag'); });
   c.addEventListener('pointermove', e => { if (!dragging) return; cam.yaw -= (e.clientX - dragging.x) * 0.01; cam.pitch = clamp(cam.pitch + (e.clientY - dragging.y) * 0.006, -0.35, 0.95); dragging = { x: e.clientX, y: e.clientY }; });
   const up = () => { dragging = null; c.classList.remove('drag'); };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
@@ -232,6 +233,7 @@ const view = (() => {
     setTexture(canvas){ gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas); },
     cam(which){ const two = Math.PI * 2, base = which === 'back' ? FRONT + Math.PI : FRONT; cam.tyaw = base + Math.round((cam.yaw - base) / two) * two; cam.pitch = 0.14; auto = true; },
     walk(on){ walking = on == null ? !walking : !!on; return walking; },
+    spin(ms){ const two = Math.PI * 2; auto = false; cam.pitch = 0.14; spinning = { from: FRONT + Math.round((cam.yaw - FRONT) / two) * two, at: performance.now(), ms: ms || 2600 }; },   // one full turn, ending face on
     png: () => c.toDataURL('image/png'),
   };
   return api;
@@ -853,7 +855,6 @@ async function convertRoblox(src, opts){
 async function wearLayers(o){
   o = o || {};
   if ('top' in o) { state.rbx.shirt = o.top ? { 64: o.top[64], 128: o.top[128], name: o.top.name || 'Roblox shirt' } : null; state.top = o.top ? 'rbx-shirt' : 'none'; }
-  if ('face' in o) state.face = o.face ? { 64: o.face[64], 128: o.face[128] } : null;
   if ('bottom' in o) { state.rbx.pants = o.bottom ? { 64: o.bottom[64], 128: o.bottom[128], under: !!o.bottom.under, name: o.bottom.name || 'Roblox pants' } : null; state.bottom = o.bottom ? 'rbx-pants' : 'none'; }
   await rebuild();
   return get();
@@ -976,7 +977,7 @@ const api = window.GrugMinecraft = {
   wearIt, match: () => painted ? painted.match : null, autoAlign: () => painted ? autoAlign() : null,
   skinDataURL: () => skin ? skin.toDataURL('image/png') : null, download,
   // self-test: the reference picture as if Gemini had painted the current skin onto it perfectly (feed it to wear() to check the round trip)
-  _paintedFromSkin: () => { ensureReference(); return buildReference(skin).toDataURL('image/png'); }, cam: w => view.cam(w), walk: on => view.walk(on),
+  _paintedFromSkin: () => { ensureReference(); return buildReference(skin).toDataURL('image/png'); }, cam: w => view.cam(w), walk: on => view.walk(on), spin: ms => view.spin(ms),
 };
 $('#help').textContent = help();
 $('#download').addEventListener('click', () => download().then(r => { $('#exportMsg').textContent = `Saved ${r.file}.`; $('#exportMsg').className = 'msg ok'; }));

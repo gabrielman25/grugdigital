@@ -83,9 +83,6 @@ dropping pictures): `functions/api/roblox.js` returns the player's classic Shirt
 catalog pictures, and their six body colours. Shirts and pants go through `GrugMinecraft.convertRoblox`; a T-shirt's
 decal is cut from its catalog picture (the square from 20% to 80%, the tee's white around it see-through) and stretched
 over the torso front, over the shirt. Body colours go to the engine as `set({ parts })` (per-part colours; hands take
-the arm's colour). **The face** is cut from the player's 420 × 420 headshot (`faceLayers`): the biggest patch of the
-head's colour near the middle, holes filled, is the face; a square of its width standing on the chin becomes the head's
-front, painting only cells that are mostly not skin (eyes, mouth), so hats and hair stay off; a covered face gives none.
-It goes to the engine as `wearLayers({ face })`. Its `studio.js` is a copy of the engine with those two additions. Kept in `localStorage 'grug.rtm.v1'`.
+the arm's colour). Its `studio.js` is a copy of the engine with that and a showcase turn (`spin(ms)`, after OK on the first-visit card). The first visit is a card with the tool's name in plain text, a username box, then a preview of the player (picture, name, the classic pieces found) and OK. (A face cut from the headshot was tried and taken out, December 2026: too hit and miss.) Kept in `localStorage 'grug.rtm.v1'`.
 
 The itch.io page (`src/minecraft/itch/`, zipped by `pack.py`) is now one button that opens the converter here.

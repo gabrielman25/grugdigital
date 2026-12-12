@@ -22,7 +22,7 @@
    it on a wide screen). Grug's own logo, font and words; nothing of Roblox's (logos, Robux, its font). Engine: studio.js
    (GrugMinecraft, data-own-input). Username lookups: /api/roblox (functions/api/roblox.js). */
 :root{--bg:#111214;--sheet:#1f2023;--tile:#303236;--tile-hi:#3b3d42;--line:#3d3f44;--text:#f7f7f8;--sub:#b5b7bc;--pill:rgba(17,18,20,.62);
-  --r:10px;--font:'Schibsted Grotesk','Helvetica Neue',Arial,system-ui,sans-serif}
+  --r:10px;--font:'Schibsted Grotesk','Helvetica Neue',Arial,system-ui,sans-serif;--display:'Fredoka','Schibsted Grotesk',Arial,sans-serif}
 *,*::before,*::after{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
 button,input{font:inherit;color:inherit}
@@ -54,7 +54,7 @@ svg{display:block}
 .back:hover{background:rgba(255,255,255,.1)}
 .back svg{width:1.5rem;height:1.5rem}
 .seg{margin:0 auto;display:flex;gap:.15rem;padding:.2rem;border-radius:12px;background:var(--pill);backdrop-filter:blur(6px)}
-.seg button{border:0;background:transparent;padding:.5rem .95rem;border-radius:9px;font-weight:700;font-size:1.02rem;color:var(--sub);white-space:nowrap}
+.seg button{border:0;background:transparent;padding:.5rem .95rem;border-radius:9px;font:600 1.05rem/1.2 var(--display);color:var(--sub);white-space:nowrap}
 .seg button[aria-pressed=true]{background:rgba(255,255,255,.16);color:#fff}
 .logo{width:2.6rem;height:2.6rem;display:grid;place-items:center}
 .logo img{width:2.1rem;height:2.1rem;border-radius:8px}
@@ -65,7 +65,7 @@ svg{display:block}
 .who-pill svg{width:1.45rem;height:1.45rem;fill:#fff}
 .right-pills{position:absolute;right:.9rem;top:4.4rem;display:flex;flex-direction:column;align-items:flex-end;gap:.5rem}
 .save-pill{display:flex;align-items:center;gap:.45rem;height:3rem;padding:0 1.1rem 0 .9rem;border:0;border-radius:999px;
-  background:var(--pill);backdrop-filter:blur(6px);font-weight:700;font-size:1.05rem}
+  background:var(--pill);backdrop-filter:blur(6px);font:600 1.1rem/1 var(--display)}
 .save-pill:hover{background:rgba(17,18,20,.8)}
 .save-pill svg{width:1.25rem;height:1.25rem;fill:#fff}
 .res{display:flex;padding:.2rem;border-radius:999px;background:var(--pill);backdrop-filter:blur(6px)}
@@ -83,13 +83,13 @@ svg{display:block}
 .grip::before{content:"";width:2.6rem;height:5px;border-radius:3px;background:#5b5d62}
 .tabs{display:flex;gap:1.6rem;padding:0 1rem;overflow-x:auto;scrollbar-width:none;flex:none;border-bottom:1px solid var(--line)}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{position:relative;border:0;background:transparent;padding:.55rem 0 .7rem;font-weight:700;font-size:1.2rem;color:var(--sub);white-space:nowrap}
+.tabs button{position:relative;border:0;background:transparent;padding:.55rem 0 .7rem;font:600 1.25rem/1.2 var(--display);color:var(--sub);white-space:nowrap}
 .tabs button[aria-selected=true]{color:#fff}
 .tabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:2px;background:#fff}
-.pane{flex:1;min-height:0;overflow-y:auto;padding:.85rem 1rem calc(1rem + env(safe-area-inset-bottom));scrollbar-width:thin;scrollbar-color:#4a4c51 transparent}
+.pane{flex:1;min-height:0;overflow-y:auto;padding:.85rem 1rem 1rem;scrollbar-width:thin;scrollbar-color:#4a4c51 transparent}
 .chips{display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;margin-bottom:.85rem}
 .chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;border:0;border-radius:999px;background:var(--tile);padding:.5rem 1rem;font-weight:700;font-size:.95rem;color:var(--text)}
+.chips button{flex:none;border:0;border-radius:999px;background:var(--tile);padding:.5rem 1rem;font:600 .98rem/1.1 var(--display);color:var(--text)}
 .chips button[aria-pressed=true]{background:#fff;color:#111214}
 .search{display:flex;align-items:center;gap:.55rem;height:2.9rem;padding:0 .9rem;margin-bottom:.85rem;border-radius:999px;background:var(--tile)}
 .search:focus-within{box-shadow:inset 0 0 0 2px #fff}
@@ -116,25 +116,51 @@ svg{display:block}
 .t .x svg{width:.8rem;height:.8rem;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
 @media (hover:hover){.t:hover .x,.t:focus-within .x{display:grid}}
 .tone{width:72%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.legal{flex:none;margin:0;padding:.55rem 1rem calc(.55rem + env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--sub);font:500 .8rem/1.35 var(--font);text-align:center}
+.legal b{color:var(--text);font-weight:600}
+.legal a{color:var(--sub)}
 .empty{grid-column:1/-1;color:var(--sub);font-size:.95rem;padding:.4rem 0}
 
-/* the first visit: a username to begin */
-.start{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:1rem;background:rgba(10,11,12,.55);backdrop-filter:blur(4px)}
+/* the first visit: a username to begin, then a look at who that is */
+.start{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:1rem;background:linear-gradient(180deg,rgba(17,18,20,.15),rgba(17,18,20,.55))}
 .start[hidden]{display:none}
-.card.big{width:min(27rem,100%);padding:2rem 1.6rem 1.6rem;gap:.7rem}
-.card.big h2{font-size:1.6rem}
-.card.big input{width:100%;height:3.4rem;margin-top:.4rem;padding:0 1.2rem;border:0;border-radius:999px;background:var(--tile);color:var(--text);font-size:1.2rem;font-weight:700;text-align:center;outline:0}
-.card.big input:focus{box-shadow:inset 0 0 0 2px #fff}
-.card.big input::placeholder{color:var(--sub);font-weight:500}
-.card.big input::-webkit-search-cancel-button{display:none}
-.card .go.white{border:0;background:#fff;color:#111214;font-size:1.15rem}
-.card.busy{opacity:.6;pointer-events:none}
+.welcome{width:min(26rem,100%);border-radius:24px;background:#fff;color:#1f1a17;box-shadow:0 1.5rem 4rem rgba(0,0,0,.35);overflow:hidden;animation:pop .35s cubic-bezier(.34,1.56,.64,1) both}
+.step{display:flex;flex-direction:column;align-items:center;gap:.75rem;padding:1.6rem 1.5rem 1.4rem;text-align:center}
+.step[hidden]{display:none}
+.by{display:flex;align-items:center;gap:.45rem;font:600 .95rem/1 var(--display);color:#6b6560}
+.by img{width:1.6rem;height:1.6rem;border-radius:7px}
+.welcome h1,.welcome h2{margin:0;font:700 2rem/1.08 var(--display);letter-spacing:-.01em;color:#1f1a17}
+.welcome h2{font-size:1.7rem}
+.lede{margin:0;font:500 1.12rem/1.35 var(--font);color:#4a4440}
+.facts{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin:.1rem 0 .2rem;padding:0;list-style:none}
+.facts li{padding:.35rem .75rem;border-radius:999px;background:#eef9dd;color:#2f5a0c;font:600 .9rem/1 var(--display)}
+.facts li.no{background:#f1efed;color:#8a837d}
+.field{display:flex;align-items:center;gap:.6rem;width:100%;height:3.5rem;padding:0 1rem;border-radius:16px;background:#f3f1ef;box-shadow:inset 0 0 0 2px #e4e0dc;cursor:text}
+.field:focus-within{box-shadow:inset 0 0 0 2.5px #1f1a17;background:#fff}
+.field svg{width:1.4rem;height:1.4rem;fill:none;stroke:#8a837d;stroke-width:2;stroke-linecap:round;flex:none}
+.field input{flex:1;min-width:0;border:0;background:transparent;outline:0;color:#1f1a17;font:600 1.2rem/1 var(--font)}
+.field input::placeholder{color:#a09993;font-weight:500}
+.field input::-webkit-search-cancel-button{display:none}
+.cta{width:100%;height:3.4rem;border:0;border-radius:16px;background:#9be338;color:#1f1a17;font:700 1.3rem/1 var(--display);box-shadow:0 4px 0 #6fae1e;transition:transform .1s,box-shadow .1s}
+.cta:hover{filter:brightness(1.04)}
+.cta:active{transform:translateY(3px);box-shadow:0 1px 0 #6fae1e}
+.ghost{flex:0 0 auto;height:3.4rem;padding:0 1.3rem;border:0;border-radius:16px;background:#f1efed;color:#1f1a17;font:600 1.15rem/1 var(--display)}
+.fine{margin:0;font:500 .82rem/1.3 var(--font);color:#8a837d}
+.busy{opacity:.6;pointer-events:none}
+.busy .cta{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{filter:brightness(.88)}}
+.pv-pic{width:11rem;height:11rem;border-radius:20px;background:radial-gradient(circle at 50% 40%,#fff,#e8f2fb 70%);display:grid;place-items:center;overflow:hidden}
+.pv-pic img{width:100%;height:100%;object-fit:contain}
+.pv-user{margin:-.4rem 0 0;font:500 1rem/1 var(--font);color:#8a837d}
+.pv-row{display:flex;gap:.6rem;width:100%}
+.pv-row .cta{flex:1}
+@keyframes pop{0%{opacity:0;transform:scale(.94)}100%{opacity:1;transform:none}}
 /* the Marketplace: Grug's Discord */
 .market{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:1rem;background:rgba(0,0,0,.6)}
 .market.open{display:grid}
 .card{position:relative;width:min(23rem,100%);display:flex;flex-direction:column;align-items:center;gap:.8rem;padding:1.6rem 1.4rem 1.4rem;border-radius:16px;background:var(--sheet);box-shadow:0 1rem 3rem rgba(0,0,0,.5);text-align:center}
 .card img{width:3.4rem;height:3.4rem;border-radius:12px}
-.card h2{margin:0;font-size:1.35rem;line-height:1.2}
+.card h2{margin:0;font:700 1.5rem/1.15 var(--display)}
 .card p{margin:0;color:var(--sub);font-size:1rem;line-height:1.4}
 .card p b{color:var(--text)}
 .card .go{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;margin-top:.3rem;padding:.85rem 1rem;border-radius:999px;background:#5865f2;color:#fff;font-weight:700;font-size:1.08rem;text-decoration:none}
@@ -142,7 +168,7 @@ svg{display:block}
 .card .go svg{width:1.4rem;height:1.4rem;fill:#fff}
 .card .x{position:absolute;right:.7rem;top:.7rem;width:2.2rem;height:2.2rem;border:0;border-radius:50%;background:var(--tile);color:#fff;font-weight:700;font-size:1.1rem}
 .toast{position:fixed;left:50%;top:5.2rem;z-index:30;transform:translate(-50%,-.6rem);opacity:0;pointer-events:none;padding:.65rem 1.1rem;border-radius:999px;
-  background:#fff;color:#111214;font-weight:700;font-size:.98rem;transition:opacity .2s,transform .2s;white-space:nowrap}
+  background:#fff;color:#111214;font:600 1rem/1.2 var(--display);transition:opacity .2s,transform .2s;white-space:nowrap}
 .toast.on,.toast.show{opacity:1;transform:translate(-50%,0)}
 .rate{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:.7rem;padding:.5rem .5rem .5rem 1rem;border-radius:999px;
   background:#fff;color:#111214;font-weight:700;font-size:.95rem;box-shadow:0 .6rem 1.8rem rgba(0,0,0,.4);white-space:nowrap}
@@ -207,16 +233,29 @@ svg{display:block}
       <div class="chips"><button aria-pressed="true" tabindex="-1">Skin Tone</button></div>
       <div class="grid" id="tones"></div>
     </div>
+    <p class="legal"><b>Roblox to Minecraft Skin Converter</b> · free, by <a href="/">Grug Digital</a> · not affiliated with Roblox or Mojang</p>
   </section>
 </div>
 <div class="start" id="start" role="dialog" aria-modal="true" aria-labelledby="stTitle" hidden>
-  <form class="card big" id="startForm" autocomplete="off">
-    <img src="/static/grug/logo-tile.svg" alt="">
-    <h2 id="stTitle">Type a Roblox username</h2>
-    <p>Yours or anyone's.</p>
-    <input id="startName" type="search" enterkeyhint="go" placeholder="Roblox username" maxlength="100" spellcheck="false" autocapitalize="off" aria-label="Roblox username" required>
-    <button class="go white" id="startGo">Start</button>
-  </form>
+  <div class="welcome">
+    <form class="step" id="startForm" autocomplete="off">
+      <div class="by"><img src="/static/grug/logo-tile.svg" alt="">Grug Digital</div>
+      <h1 id="stTitle">Roblox to Minecraft Skin Converter</h1>
+      <p class="lede">Turn any Roblox avatar into a Minecraft skin.</p>
+      <ul class="facts"><li>Free</li><li>No sign-up</li><li>Java &amp; Bedrock</li></ul>
+      <label class="field"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <input id="startName" type="search" enterkeyhint="go" placeholder="Roblox username" maxlength="100" spellcheck="false" autocapitalize="off" aria-label="Roblox username" required></label>
+      <button class="cta" id="startGo">Find avatar</button>
+      <p class="fine">Yours or anyone's. Not affiliated with Roblox or Mojang.</p>
+    </form>
+    <div class="step" id="preview" hidden>
+      <div class="pv-pic"><img id="pvPic" alt=""></div>
+      <h2 id="pvName"></h2>
+      <p class="pv-user" id="pvUser"></p>
+      <ul class="facts" id="pvFound"></ul>
+      <div class="pv-row"><button class="ghost" id="pvBack" type="button">Back</button><button class="cta" id="pvOk" type="button">OK</button></div>
+    </div>
+  </div>
 </div>
 <div class="market" id="marketCard" role="dialog" aria-modal="true" aria-labelledby="mkTitle">
   <div class="card">
@@ -264,7 +303,7 @@ const loadCanvas = async src => { const i = await loadImg(src); const c = cnv(i.
 /* ---------- what's kept ----------
    items: [{ id, kind, name, rid, pic, l64, l128, under }]  (rid: Roblox asset id; pic: the catalog picture or a small copy)
    players: [{ id, name, displayName, headshot, avatar, items: [{ id, name, type, thumb }], body }] */
-let db = { res: 128, worn: { shirt: null, tshirt: null, pants: null }, tone: '#eab892', parts: null, face: null, player: null, items: [], players: [] };
+let db = { res: 128, worn: { shirt: null, tshirt: null, pants: null }, tone: '#eab892', parts: null, player: null, items: [], players: [] };
 try { const o = JSON.parse(localStorage.getItem(STORE) || 'null'); if (o && Array.isArray(o.items)) db = Object.assign(db, o); } catch (e) {}
 db.worn = Object.assign({ shirt: null, tshirt: null, pants: null }, db.worn);
 const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) { toast('Storage full'); } };
@@ -276,10 +315,10 @@ const layerOf = it => {
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 /* ---------- undo / redo: what's worn and the body ---------- */
-const snap = () => JSON.stringify({ worn: db.worn, tone: db.tone, parts: db.parts, face: db.face, player: db.player });
+const snap = () => JSON.stringify({ worn: db.worn, tone: db.tone, parts: db.parts, player: db.player });
 const past = [], future = [];
 const remember = () => { past.push(snap()); if (past.length > 50) past.shift(); future.length = 0; showUndo(); };
-const restore = s => { const o = JSON.parse(s); db.worn = o.worn; db.tone = o.tone; db.parts = o.parts; db.face = o.face || null; db.player = o.player; };
+const restore = s => { const o = JSON.parse(s); db.worn = o.worn; db.tone = o.tone; db.parts = o.parts; db.player = o.player; };
 const showUndo = () => { $('#undo').disabled = !past.length; $('#redo').disabled = !future.length; };
 $('#undo').addEventListener('click', async () => { if (!past.length) return; future.push(snap()); restore(past.pop()); showUndo(); await changed(); });
 $('#redo').addEventListener('click', async () => { if (!future.length) return; past.push(snap()); restore(future.pop()); showUndo(); await changed(); });
@@ -294,9 +333,8 @@ const over = (a, b) => {   // the T-shirt's decal over the shirt (or over nothin
 async function wear(){
   const get = async k => { const it = db.items.find(i => i.id === db.worn[k]); return it ? layerOf(it) : null; };
   const [s, t, p] = await Promise.all(KINDS.map(get));
-  const fp = db.players.find(x => x.id === db.face), face = fp && fp.face ? await faceCanvas(fp.face) : null;
   await MC.set({ skin: db.tone, parts: db.parts });
-  await MC.wearLayers({ top: over(s, t), bottom: p, face });
+  await MC.wearLayers({ top: over(s, t), bottom: p });
 }
 async function changed(){ persist(); draw(); await wear(); }
 
@@ -332,76 +370,6 @@ function teeLayers(img){
   return out;
 }
 
-/* ---------- the face: cut from the player's headshot onto the front of the Minecraft head ----------
-   The head's skin is found by its body colour (allowing for the light and shade on it): the biggest patch of it near the
-   middle of the picture, with its holes filled, is the face. A square of the face's width, standing on the chin, becomes
-   the head's front; a cell is painted where it is mostly something on the face that isn't skin (eyes, mouth, freckles),
-   and left as the head's colour otherwise, so hats and hair stay off. A face that's covered (a mask, a helmet) gives
-   nothing, and the head stays plain. */
-function faceLayers(img, headHex){
-  const W = img.naturalWidth, H = img.naturalHeight, c = cnv(W, H), x = c.getContext('2d', { willReadFrequently: true });
-  x.drawImage(img, 0, 0);
-  const a = x.getImageData(0, 0, W, H).data, n = W * H;
-  const hc = [1, 3, 5].map(i => parseInt(headHex.slice(i, i + 2), 16)), hh = hc[0] * hc[0] + hc[1] * hc[1] + hc[2] * hc[2];
-  const skin = new Uint8Array(n);
-  for (let i = 0; i < n; i++) {
-    if (a[i * 4 + 3] < 200) continue;
-    const r = a[i * 4], g = a[i * 4 + 1], b = a[i * 4 + 2];
-    const k = Math.min(1.4, Math.max(0.5, (r * hc[0] + g * hc[1] + b * hc[2]) / hh));
-    if (Math.max(Math.abs(r - k * hc[0]), Math.abs(g - k * hc[1]), Math.abs(b - k * hc[2])) < 26) skin[i] = 1;
-  }
-  // the biggest patch of skin near the middle
-  const lab = new Int32Array(n), stack = [];
-  let best = 0, bestN = 0, id = 0;
-  for (let i = 0; i < n; i++) {
-    if (!skin[i] || lab[i]) continue;
-    id++; let cnt = 0, sx = 0; stack.push(i); lab[i] = id;
-    while (stack.length) { const j = stack.pop(), X = j % W, Y = (j / W) | 0; cnt++; sx += X;
-      if (X > 0 && skin[j - 1] && !lab[j - 1]) { lab[j - 1] = id; stack.push(j - 1); }
-      if (X < W - 1 && skin[j + 1] && !lab[j + 1]) { lab[j + 1] = id; stack.push(j + 1); }
-      if (Y > 0 && skin[j - W] && !lab[j - W]) { lab[j - W] = id; stack.push(j - W); }
-      if (Y < H - 1 && skin[j + W] && !lab[j + W]) { lab[j + W] = id; stack.push(j + W); } }
-    const cx = sx / cnt / W;
-    if (cnt > n * 0.01 && cx > 0.25 && cx < 0.75 && cnt > bestN) { best = id; bestN = cnt; }
-  }
-  if (!best) return null;
-  // fill its holes: everything not reached from the picture's edge without crossing it
-  const out = new Uint8Array(n);
-  for (let i = 0; i < n; i++) { const X = i % W, Y = (i / W) | 0; if ((X === 0 || Y === 0 || X === W - 1 || Y === H - 1) && lab[i] !== best) { out[i] = 1; stack.push(i); } }
-  while (stack.length) { const j = stack.pop(), X = j % W, Y = (j / W) | 0;
-    [[X - 1, Y], [X + 1, Y], [X, Y - 1], [X, Y + 1]].forEach(([u, v]) => { if (u < 0 || v < 0 || u >= W || v >= H) return; const k = v * W + u; if (!out[k] && lab[k] !== best) { out[k] = 1; stack.push(k); } }); }
-  let x0 = W, x1 = 0, y1 = 0;
-  for (let i = 0; i < n; i++) if (!out[i]) { const X = i % W, Y = (i / W) | 0; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y > y1) y1 = Y; }
-  const side = x1 + 1 - x0, top = y1 + 1 - side;
-  const L = {};
-  let any = false;
-  for (const r of [64, 128]) {
-    const N = r / 8, s = r / 64, lc = cnv(r, r), lx = lc.getContext('2d');
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-      const ya = Math.max(0, Math.floor(top + j * side / N)), yb = Math.floor(top + (j + 1) * side / N), xa = Math.floor(x0 + i * side / N), xb = Math.floor(x0 + (i + 1) * side / N);
-      let tot = 0, f = 0, R = 0, G = 0, B = 0;
-      for (let Y = ya; Y < yb; Y++) for (let X = xa; X < xb; X++) { const k = Y * W + X; tot++; if (!out[k] && !skin[k]) { f++; R += a[k * 4]; G += a[k * 4 + 1]; B += a[k * 4 + 2]; } }
-      if (tot && f / tot > 0.3) { lx.fillStyle = `rgb(${R / f | 0},${G / f | 0},${B / f | 0})`; lx.fillRect((8 + i * 8 / N) * s, (8 + j * 8 / N) * s, s * 8 / N, s * 8 / N); any = true; }
-    }
-    L[r] = lc;
-  }
-  return any ? L : null;
-}
-async function faceOf(p){   // → { l64, l128 } or null, kept on the player
-  if (p.face !== undefined) return p.face;
-  p.face = null;
-  try {
-    if (p.headshot && p.body) {
-      const url = URL.createObjectURL(await blobOf(p.headshot));
-      try { const L = faceLayers(await loadImg(url), p.body.head); if (L) p.face = { l64: L[64].toDataURL('image/png'), l128: L[128].toDataURL('image/png') }; }
-      finally { URL.revokeObjectURL(url); }
-    }
-  } catch (e) { console.error(e); delete p.face; }
-  return p.face;
-}
-const faceLayersOf = new Map();
-const faceCanvas = f => { const k = f.l128.slice(-40); if (!faceLayersOf.has(k)) faceLayersOf.set(k, Promise.all([loadCanvas(f.l64), loadCanvas(f.l128)]).then(([a, b]) => ({ 64: a, 128: b }))); return faceLayersOf.get(k); };
-
 // a picture (URL) → converted and kept (not worn). rid: a Roblox asset id, so the same piece isn't kept twice
 async function convert(src, kind, o){
   o = o || {};
@@ -436,25 +404,33 @@ async function wearPlayer(p){
   }
   if (failed && !got) toast('Roblox is busy');
   if (p.body) db.parts = partsOf(p.body);
-  db.face = (await faceOf(p)) ? p.id : null;
   db.player = p.id;
   await changed();
   return got;
 }
-async function lookup(q){
+// a username → the player (null, with a toast, when there's none)
+async function fetchPlayer(q){
+  let d;
+  try { d = await (await fetch(API + '?user=' + encodeURIComponent(q))).json(); } catch (e) { d = { error: 'roblox' }; }
+  if (d.error) { toast(d.error === 'notfound' ? 'Player not found' : d.error === 'name' ? 'Check the name' : 'Roblox is busy'); return null; }
+  return Object.assign({}, d.user, { items: d.items || [], body: d.body || null });
+}
+// keep the player and put their look on
+async function adopt(p){
+  db.players = [p].concat(db.players.filter(x => x.id !== p.id)).slice(0, 40);
+  const got = await wearPlayer(p);
+  if (got || !p.items.length) toast(got ? 'Outfit added' : 'No classic clothes');
+  if (got) askRate();
+  return got;
+}
+async function lookup(q){   // the Avatars tab's search: straight on, like the Roblox editor
   const spin = $('#whoSpin');
   if (!spin.hidden) return false;
   spin.hidden = false;
   try {
-    let d;
-    try { d = await (await fetch(API + '?user=' + encodeURIComponent(q))).json(); } catch (e) { d = { error: 'roblox' }; }
-    if (d.error) { toast(d.error === 'notfound' ? 'Player not found' : d.error === 'name' ? 'Check the name' : 'Roblox is busy'); return false; }
-    const p = Object.assign({}, d.user, { items: d.items || [], body: d.body || null });
-    db.players = [p].concat(db.players.filter(x => x.id !== p.id)).slice(0, 40);
+    const p = await fetchPlayer(q); if (!p) return false;
     $('#whoName').value = ''; $('#whoName').blur();
-    const got = await wearPlayer(p);
-    if (got || !p.items.length) toast(got ? 'Outfit added' : 'No classic clothes');
-    if (got) askRate();
+    await adopt(p);
     return true;
   } finally { spin.hidden = true; }
 }
@@ -484,14 +460,6 @@ function draw(){
   $('#tones').innerHTML = (p && p.body ? tile(db.parts ? 'on' : '', '<span data-fig></span>', p.displayName || p.name, `data-parts="${p.id}"`) : '') +
     TONES.map(h => tile(!db.parts && db.tone === h ? 'on' : '', `<span class="tone" style="background:${h}"></span>`, '', `data-tone="${h}" aria-label="Skin tone ${h}"`)).join('');
   const f = $('#tones [data-fig]'); if (f) f.replaceWith(figure(partsOf(p.body), db.tone));
-  if (p && p.face) {   // the face, as its own tile after the player's colours: tap to take it off or put it back
-    const fc = cnv(64, 64), fx = fc.getContext('2d'); fx.imageSmoothingEnabled = false;
-    fx.fillStyle = (db.parts && db.parts.head) || db.tone; fx.fillRect(0, 0, 64, 64);
-    const im = new Image(); im.onload = () => fx.drawImage(im, 16, 16, 16, 16, 0, 0, 64, 64); im.src = p.face.l128;
-    const t = document.createElement('div'); t.className = 't' + (db.face === p.id ? ' on' : ''); t.role = 'button'; t.tabIndex = 0; t.dataset.face = p.id;
-    t.innerHTML = '<span class="sq"></span><span class="nm">Face</span>'; fc.style.height = '62%'; fc.style.borderRadius = '6px'; t.firstChild.append(fc);
-    const first = $('#tones .t'); first ? first.after(t) : $('#tones').prepend(t);
-  }
   const me = db.players.find(x => x.id === db.player);
   $('#meFace').src = me && me.headshot || '/static/grug/logo-tile.svg';
   document.querySelectorAll('#tones .t .nm').forEach(n => { if (!n.textContent) n.remove(); });
@@ -522,8 +490,7 @@ $('#closet').addEventListener('click', async e => {
 $('#tones').addEventListener('click', async e => {
   const b = e.target.closest('.t'); if (!b) return;
   remember();
-  if (b.dataset.face) { db.face = db.face === +b.dataset.face ? null : +b.dataset.face; }
-  else if (b.dataset.tone) { db.tone = b.dataset.tone; db.parts = null; }
+  if (b.dataset.tone) { db.tone = b.dataset.tone; db.parts = null; }
   else { const p = db.players.find(x => x.id === +b.dataset.parts); if (p) db.parts = partsOf(p.body); }
   await changed();
 });
@@ -559,14 +526,32 @@ document.querySelector('.res').addEventListener('click', async e => {
 /* ---------- the scenery: the test game's plains, always the same seed and spot (play/index.html?backdrop) ---------- */
 addEventListener('message', e => { if (e.data && e.data.type === 'grug-backdrop-ready') document.querySelector('.stage').classList.add('live'); });
 
-/* ---------- the first visit: a big card asking for a username ---------- */
+/* ---------- the first visit: a username, a look at who that is, then OK and their skin turns round ---------- */
 const startCard = $('#start');
+let previewed = null;
+const showStep = which => { $('#startForm').hidden = which !== 'form'; $('#preview').hidden = which !== 'preview'; };
 $('#startForm').addEventListener('submit', async e => {
   e.preventDefault();
   const q = $('#startName').value.trim(); if (!q) return;
   $('#startForm').classList.add('busy');
-  try { if (await lookup(q)) startCard.hidden = true; else $('#startName').select(); }
-  finally { $('#startForm').classList.remove('busy'); }
+  try {
+    const p = await fetchPlayer(q);
+    if (!p) { $('#startName').select(); return; }
+    previewed = p;
+    const kinds = KINDS.filter(k => p.items.some(i => TYPE[i.type] === k));
+    $('#pvPic').src = p.avatar || p.headshot || '/static/grug/logo-tile.svg';
+    $('#pvName').textContent = p.displayName || p.name;
+    $('#pvUser').textContent = '@' + p.name;
+    $('#pvFound').innerHTML = kinds.length ? kinds.map(k => `<li>${WORD[k]}</li>`).join('') : '<li class="no">No classic clothes</li>';
+    showStep('preview'); $('#pvOk').focus();
+  } finally { $('#startForm').classList.remove('busy'); }
+});
+$('#pvBack').addEventListener('click', () => { previewed = null; showStep('form'); $('#startName').select(); });
+$('#pvOk').addEventListener('click', async () => {
+  if (!previewed) return;
+  $('#preview').classList.add('busy');
+  try { await adopt(previewed); startCard.hidden = true; showStep('form'); MC.spin(2800); }
+  finally { $('#preview').classList.remove('busy'); }
 });
 
 /* ---------- the Marketplace: Grug's Discord, where players sell, show off and browse avatar accessories ---------- */

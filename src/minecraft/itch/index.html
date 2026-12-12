@@ -4,20 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roblox to Minecraft Skin Converter</title>
+<link rel="stylesheet" href="fonts.css">
 <style>
-/* The itch.io build (https://polysw.itch.io/roblox-to-minecraft): the converter now lives on grugdigital.com, so this is
-   one button that opens it (the owner's call, December 2026). Zip with pack.py and upload on the itch.io Edit page. */
+/* The itch.io build (https://polysw.itch.io/roblox-to-minecraft): the converter lives on grugdigital.com, so this panel
+   says what it is in plain words and opens it (the owner's call, December 2026). Zip with pack.py; upload on the itch.io
+   Edit page. fonts.css is the brand kit's (Fredoka and Schibsted Grotesk, both SIL OFL). */
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{display:grid;place-items:center;background:#111214;font-family:'Helvetica Neue',Arial,system-ui,sans-serif}
-.go{display:flex;align-items:center;gap:1rem;padding:1.1rem 2.2rem 1.1rem 1.2rem;border-radius:999px;background:#fff;color:#111214;
-  font-weight:800;font-size:clamp(1.2rem,3.4vw,1.9rem);letter-spacing:-.01em;text-decoration:none;box-shadow:0 .8rem 2.4rem rgba(0,0,0,.45);transition:transform .15s}
-.go:hover{transform:scale(1.04)}
-.go:active{transform:scale(.97)}
-.go img{width:3.2rem;height:3.2rem;border-radius:14px}
+body{display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#e9f6ff 0%,#f3fbe8 100%);color:#1f1a17;
+  font-family:'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.panel{display:flex;align-items:center;gap:44px;width:min(1000px,100%)}
+.text{flex:1;min-width:0}
+.by{display:flex;align-items:center;gap:8px;margin-bottom:12px;font:600 17px/1 'Fredoka',sans-serif;color:#6b6560}
+.by img{width:28px;height:28px;border-radius:8px}
+h1{margin:0;font:700 clamp(30px,4.6vw,50px)/1.04 'Fredoka',sans-serif;letter-spacing:-.01em}
+.lede{margin:12px 0 0;font-size:clamp(16px,1.9vw,20px);line-height:1.4;color:#4a4440}
+.facts{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 22px;padding:0;list-style:none}
+.facts li{padding:7px 13px;border-radius:999px;background:#fff;box-shadow:0 1px 0 #e3e8dd,inset 0 0 0 1px #e3e8dd;font:600 15px/1 'Fredoka',sans-serif;color:#2f5a0c}
+.go{display:inline-flex;align-items:center;gap:12px;padding:17px 30px;border-radius:18px;background:#9be338;color:#1f1a17;text-decoration:none;
+  font:700 clamp(20px,2.4vw,25px)/1 'Fredoka',sans-serif;box-shadow:0 5px 0 #6fae1e;transition:transform .1s,box-shadow .1s,filter .1s}
+.go:hover{filter:brightness(1.04)}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #6fae1e}
+.go svg{width:24px;height:24px}
+.fine{margin:14px 0 0;font-size:14px;color:#8a837d}
+.pic{flex:none;width:clamp(170px,24vw,250px);aspect-ratio:3/4.2;border-radius:24px;overflow:hidden;box-shadow:0 16px 40px rgba(31,26,23,.22);transform:rotate(2deg)}
+.pic img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+@media (max-width:620px){.panel{flex-direction:column-reverse;gap:22px;text-align:center}.by,.facts{justify-content:center}.pic{width:150px}}
 </style>
 </head>
 <body>
-<a class="go" href="https://grugdigital.com/roblox-to-minecraft/convert/" target="_blank" rel="noopener"><img src="grug-tile.svg" alt="">Open the converter</a>
+<main class="panel">
+  <div class="text">
+    <div class="by"><img src="grug-tile.svg" alt="">Grug Digital</div>
+    <h1>Roblox to Minecraft Skin Converter</h1>
+    <p class="lede">Type any Roblox username and get their outfit as a Minecraft skin.</p>
+    <ul class="facts"><li>Free</li><li>No sign-up</li><li>Java &amp; Bedrock</li><li>64×64 and HD</li></ul>
+    <a class="go" href="https://grugdigital.com/roblox-to-minecraft/convert/" target="_blank" rel="noopener">Open the converter
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <p class="fine">Opens grugdigital.com in a new tab. Not affiliated with Roblox or Mojang.</p>
+  </div>
+  <div class="pic"><img src="character.jpg" alt="A Roblox jacket and jeans worn by a Minecraft character in a plains meadow"></div>
+</main>
 </body>
 </html>
