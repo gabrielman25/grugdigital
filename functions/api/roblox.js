@@ -1,7 +1,7 @@
 /* GET /api/roblox?user=<username, user id or profile link> · what a Roblox player is wearing, for the Roblox to Minecraft
    Skin Converter (/roblox-to-minecraft/convert/), which can't ask Roblox itself: Roblox's web APIs send no CORS headers.
 
-   { user: { id, name, displayName, headshot, avatar },          // headshot and full-body pictures, 150 x 150
+   { user: { id, name, displayName, headshot, avatar },          // headshot 420 x 420 (the face is cut from it), full body 150 x 150
      shirt, pants, tshirt: <asset id or null>,                       // the classic Shirt, Pants and T-shirt they have on
      items: [{ id, name, type, thumb }],                            // just those classic pieces; thumb = 420 x 420 PNG
      body: { head, torso, rightArm, leftArm, rightLeg, leftLeg } }  // their body colours, '#rrggbb'
@@ -107,7 +107,7 @@ export async function onRequestGet({ request }) {
     const T = 'https://thumbnails.roblox.com/v1/users/';
     const [av, head, full] = await Promise.all([
       rb(`https://avatar.roblox.com/v2/avatar/users/${user.id}/avatar`),
-      rb(`${T}avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=false`).catch(() => null),
+      rb(`${T}avatar-headshot?userIds=${user.id}&size=420x420&format=Png&isCircular=false`).catch(() => null),
       rb(`${T}avatar?userIds=${user.id}&size=150x150&format=Png&isCircular=false`).catch(() => null),
     ]);
     if (!av) return json({ error: 'notfound' });

@@ -133,13 +133,13 @@ function layer(id, res){
   if (!layerCache.has(k)) layerCache.set(k, canvasFrom(`${BASE}${id}-${res}.png`).catch(e => { layerCache.delete(k); throw e; }));
   return layerCache.get(k);
 }
-function composeSkin(res, tone, top, bottom, under, parts){   // under: the bottoms paint the torso too (Roblox pants), shown wherever the top leaves it bare
+function composeSkin(res, tone, top, bottom, under, parts, face){   // face: a layer with the head's front painted (a Roblox player's face)   // under: the bottoms paint the torso too (Roblox pants), shown wherever the top leaves it bare
   const s = res / 64, c = cnv(res, res), x = ctx2(c);   // parts: { head, body, rarm, larm, rleg, lleg } colours (a Roblox player's body colours), else all the tone
   const col = p => hex(parts && parts[p] || tone);
   PARTS.forEach(p => { x.fillStyle = col(p); FACES.forEach(f => { const [u, v, w, h] = UV[p][f]; x.fillRect(u * s, v * s, w * s, h * s); }); });
   const lay = (L, parts) => L && parts.forEach(p => FACES.forEach(f => { const [u, v, w, h] = UV[p][f]; x.drawImage(L, u * s, v * s, w * s, h * s, u * s, v * s, w * s, h * s); }));
   if (under) lay(bottom, TOP_PARTS);
-  lay(top, TOP_PARTS); lay(bottom, BOTTOM_PARTS);
+  lay(top, TOP_PARTS); lay(bottom, BOTTOM_PARTS); if (face) lay(face, ['head']);
   // the hands: 1 pixel at 64, 2 at 128, and the arm ends
   ['rarm', 'larm'].forEach(p => { x.fillStyle = col(p); 'FBLR'.split('').forEach(f => { const [u, v, w, h] = UV[p][f]; x.fillRect(u * s, (v + h - 1) * s, w * s, s); });
     const [u, v, w, h] = UV[p].D; x.fillRect(u * s, v * s, w * s, h * s); });
@@ -153,7 +153,7 @@ async function rebuild(){
   try { [top, bottom] = await Promise.all([layer(state.top, state.res), layer(state.bottom, state.res)]); }
   catch (e) { console.error(e); toast("Couldn't load that outfit"); }
   if (n !== buildN) return;
-  skin = composeSkin(state.res, state.tone, top && adjust(top), bottom && adjust(bottom), state.bottom === 'rbx-pants' && state.rbx.pants && state.rbx.pants.under, state.parts);
+  skin = composeSkin(state.res, state.tone, top && adjust(top), bottom && adjust(bottom), state.bottom === 'rbx-pants' && state.rbx.pants && state.rbx.pants.under, state.parts, state.face && state.face[state.res]);
   view.setTexture(skin);
   const f = $('#flat'); f.width = f.height = state.res; f.getContext('2d').drawImage(skin, 0, 0);
   drawPanel(); save(); emit('skin');
@@ -853,6 +853,7 @@ async function convertRoblox(src, opts){
 async function wearLayers(o){
   o = o || {};
   if ('top' in o) { state.rbx.shirt = o.top ? { 64: o.top[64], 128: o.top[128], name: o.top.name || 'Roblox shirt' } : null; state.top = o.top ? 'rbx-shirt' : 'none'; }
+  if ('face' in o) state.face = o.face ? { 64: o.face[64], 128: o.face[128] } : null;
   if ('bottom' in o) { state.rbx.pants = o.bottom ? { 64: o.bottom[64], 128: o.bottom[128], under: !!o.bottom.under, name: o.bottom.name || 'Roblox pants' } : null; state.bottom = o.bottom ? 'rbx-pants' : 'none'; }
   await rebuild();
   return get();

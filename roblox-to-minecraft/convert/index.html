@@ -233,7 +233,7 @@ const loadCanvas = async src => { const i = await loadImg(src); const c = cnv(i.
 /* ---------- what's kept ----------
    items: [{ id, kind, name, rid, pic, l64, l128, under }]  (rid: Roblox asset id; pic: the catalog picture or a small copy)
    players: [{ id, name, displayName, headshot, avatar, items: [{ id, name, type, thumb }], body }] */
-let db = { res: 128, worn: { shirt: null, tshirt: null, pants: null }, tone: '#eab892', parts: null, player: null, items: [], players: [] };
+let db = { res: 128, worn: { shirt: null, tshirt: null, pants: null }, tone: '#eab892', parts: null, face: null, player: null, items: [], players: [] };
 try { const o = JSON.parse(localStorage.getItem(STORE) || 'null'); if (o && Array.isArray(o.items)) db = Object.assign(db, o); } catch (e) {}
 db.worn = Object.assign({ shirt: null, tshirt: null, pants: null }, db.worn);
 const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) { toast('Storage full'); } };
@@ -245,10 +245,10 @@ const layerOf = it => {
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 /* ---------- undo / redo: what's worn and the body ---------- */
-const snap = () => JSON.stringify({ worn: db.worn, tone: db.tone, parts: db.parts, player: db.player });
+const snap = () => JSON.stringify({ worn: db.worn, tone: db.tone, parts: db.parts, face: db.face, player: db.player });
 const past = [], future = [];
 const remember = () => { past.push(snap()); if (past.length > 50) past.shift(); future.length = 0; showUndo(); };
-const restore = s => { const o = JSON.parse(s); db.worn = o.worn; db.tone = o.tone; db.parts = o.parts; db.player = o.player; };
+const restore = s => { const o = JSON.parse(s); db.worn = o.worn; db.tone = o.tone; db.parts = o.parts; db.face = o.face || null; db.player = o.player; };
 const showUndo = () => { $('#undo').disabled = !past.length; $('#redo').disabled = !future.length; };
 $('#undo').addEventListener('click', async () => { if (!past.length) return; future.push(snap()); restore(past.pop()); showUndo(); await changed(); });
 $('#redo').addEventListener('click', async () => { if (!future.length) return; past.push(snap()); restore(future.pop()); showUndo(); await changed(); });
@@ -263,8 +263,9 @@ const over = (a, b) => {   // the T-shirt's decal over the shirt (or over nothin
 async function wear(){
   const get = async k => { const it = db.items.find(i => i.id === db.worn[k]); return it ? layerOf(it) : null; };
   const [s, t, p] = await Promise.all(KINDS.map(get));
+  const fp = db.players.find(x => x.id === db.face), face = fp && fp.face ? await faceCanvas(fp.face) : null;
   await MC.set({ skin: db.tone, parts: db.parts });
-  await MC.wearLayers({ top: over(s, t), bottom: p });
+  await MC.wearLayers({ top: over(s, t), bottom: p, face });
 }
 async function changed(){ persist(); draw(); await wear(); }
 
@@ -300,6 +301,76 @@ function teeLayers(img){
   return out;
 }
 
+/* ---------- the face: cut from the player's headshot onto the front of the Minecraft head ----------
+   The head's skin is found by its body colour (allowing for the light and shade on it): the biggest patch of it near the
+   middle of the picture, with its holes filled, is the face. A square of the face's width, standing on the chin, becomes
+   the head's front; a cell is painted where it is mostly something on the face that isn't skin (eyes, mouth, freckles),
+   and left as the head's colour otherwise, so hats and hair stay off. A face that's covered (a mask, a helmet) gives
+   nothing, and the head stays plain. */
+function faceLayers(img, headHex){
+  const W = img.naturalWidth, H = img.naturalHeight, c = cnv(W, H), x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(img, 0, 0);
+  const a = x.getImageData(0, 0, W, H).data, n = W * H;
+  const hc = [1, 3, 5].map(i => parseInt(headHex.slice(i, i + 2), 16)), hh = hc[0] * hc[0] + hc[1] * hc[1] + hc[2] * hc[2];
+  const skin = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    if (a[i * 4 + 3] < 200) continue;
+    const r = a[i * 4], g = a[i * 4 + 1], b = a[i * 4 + 2];
+    const k = Math.min(1.4, Math.max(0.5, (r * hc[0] + g * hc[1] + b * hc[2]) / hh));
+    if (Math.max(Math.abs(r - k * hc[0]), Math.abs(g - k * hc[1]), Math.abs(b - k * hc[2])) < 26) skin[i] = 1;
+  }
+  // the biggest patch of skin near the middle
+  const lab = new Int32Array(n), stack = [];
+  let best = 0, bestN = 0, id = 0;
+  for (let i = 0; i < n; i++) {
+    if (!skin[i] || lab[i]) continue;
+    id++; let cnt = 0, sx = 0; stack.push(i); lab[i] = id;
+    while (stack.length) { const j = stack.pop(), X = j % W, Y = (j / W) | 0; cnt++; sx += X;
+      if (X > 0 && skin[j - 1] && !lab[j - 1]) { lab[j - 1] = id; stack.push(j - 1); }
+      if (X < W - 1 && skin[j + 1] && !lab[j + 1]) { lab[j + 1] = id; stack.push(j + 1); }
+      if (Y > 0 && skin[j - W] && !lab[j - W]) { lab[j - W] = id; stack.push(j - W); }
+      if (Y < H - 1 && skin[j + W] && !lab[j + W]) { lab[j + W] = id; stack.push(j + W); } }
+    const cx = sx / cnt / W;
+    if (cnt > n * 0.01 && cx > 0.25 && cx < 0.75 && cnt > bestN) { best = id; bestN = cnt; }
+  }
+  if (!best) return null;
+  // fill its holes: everything not reached from the picture's edge without crossing it
+  const out = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { const X = i % W, Y = (i / W) | 0; if ((X === 0 || Y === 0 || X === W - 1 || Y === H - 1) && lab[i] !== best) { out[i] = 1; stack.push(i); } }
+  while (stack.length) { const j = stack.pop(), X = j % W, Y = (j / W) | 0;
+    [[X - 1, Y], [X + 1, Y], [X, Y - 1], [X, Y + 1]].forEach(([u, v]) => { if (u < 0 || v < 0 || u >= W || v >= H) return; const k = v * W + u; if (!out[k] && lab[k] !== best) { out[k] = 1; stack.push(k); } }); }
+  let x0 = W, x1 = 0, y1 = 0;
+  for (let i = 0; i < n; i++) if (!out[i]) { const X = i % W, Y = (i / W) | 0; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y > y1) y1 = Y; }
+  const side = x1 + 1 - x0, top = y1 + 1 - side;
+  const L = {};
+  let any = false;
+  for (const r of [64, 128]) {
+    const N = r / 8, s = r / 64, lc = cnv(r, r), lx = lc.getContext('2d');
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const ya = Math.max(0, Math.floor(top + j * side / N)), yb = Math.floor(top + (j + 1) * side / N), xa = Math.floor(x0 + i * side / N), xb = Math.floor(x0 + (i + 1) * side / N);
+      let tot = 0, f = 0, R = 0, G = 0, B = 0;
+      for (let Y = ya; Y < yb; Y++) for (let X = xa; X < xb; X++) { const k = Y * W + X; tot++; if (!out[k] && !skin[k]) { f++; R += a[k * 4]; G += a[k * 4 + 1]; B += a[k * 4 + 2]; } }
+      if (tot && f / tot > 0.3) { lx.fillStyle = `rgb(${R / f | 0},${G / f | 0},${B / f | 0})`; lx.fillRect((8 + i * 8 / N) * s, (8 + j * 8 / N) * s, s * 8 / N, s * 8 / N); any = true; }
+    }
+    L[r] = lc;
+  }
+  return any ? L : null;
+}
+async function faceOf(p){   // → { l64, l128 } or null, kept on the player
+  if (p.face !== undefined) return p.face;
+  p.face = null;
+  try {
+    if (p.headshot && p.body) {
+      const url = URL.createObjectURL(await blobOf(p.headshot));
+      try { const L = faceLayers(await loadImg(url), p.body.head); if (L) p.face = { l64: L[64].toDataURL('image/png'), l128: L[128].toDataURL('image/png') }; }
+      finally { URL.revokeObjectURL(url); }
+    }
+  } catch (e) { console.error(e); delete p.face; }
+  return p.face;
+}
+const faceLayersOf = new Map();
+const faceCanvas = f => { const k = f.l128.slice(-40); if (!faceLayersOf.has(k)) faceLayersOf.set(k, Promise.all([loadCanvas(f.l64), loadCanvas(f.l128)]).then(([a, b]) => ({ 64: a, 128: b }))); return faceLayersOf.get(k); };
+
 // a picture (URL) → converted and kept (not worn). rid: a Roblox asset id, so the same piece isn't kept twice
 async function convert(src, kind, o){
   o = o || {};
@@ -334,6 +405,7 @@ async function wearPlayer(p){
   }
   if (failed && !got) toast('Roblox is busy');
   if (p.body) db.parts = partsOf(p.body);
+  db.face = (await faceOf(p)) ? p.id : null;
   db.player = p.id;
   await changed();
   return got;
@@ -380,6 +452,14 @@ function draw(){
   $('#tones').innerHTML = (p && p.body ? tile(db.parts ? 'on' : '', '<span data-fig></span>', p.displayName || p.name, `data-parts="${p.id}"`) : '') +
     TONES.map(h => tile(!db.parts && db.tone === h ? 'on' : '', `<span class="tone" style="background:${h}"></span>`, '', `data-tone="${h}" aria-label="Skin tone ${h}"`)).join('');
   const f = $('#tones [data-fig]'); if (f) f.replaceWith(figure(partsOf(p.body), db.tone));
+  if (p && p.face) {   // the face, as its own tile after the player's colours: tap to take it off or put it back
+    const fc = cnv(64, 64), fx = fc.getContext('2d'); fx.imageSmoothingEnabled = false;
+    fx.fillStyle = (db.parts && db.parts.head) || db.tone; fx.fillRect(0, 0, 64, 64);
+    const im = new Image(); im.onload = () => fx.drawImage(im, 16, 16, 16, 16, 0, 0, 64, 64); im.src = p.face.l128;
+    const t = document.createElement('div'); t.className = 't' + (db.face === p.id ? ' on' : ''); t.role = 'button'; t.tabIndex = 0; t.dataset.face = p.id;
+    t.innerHTML = '<span class="sq"></span><span class="nm">Face</span>'; fc.style.height = '62%'; fc.style.borderRadius = '6px'; t.firstChild.append(fc);
+    const first = $('#tones .t'); first ? first.after(t) : $('#tones').prepend(t);
+  }
   const me = db.players.find(x => x.id === db.player);
   $('#meFace').src = me && me.headshot || '/static/grug/logo-tile.svg';
   document.querySelectorAll('#tones .t .nm').forEach(n => { if (!n.textContent) n.remove(); });
@@ -410,7 +490,8 @@ $('#closet').addEventListener('click', async e => {
 $('#tones').addEventListener('click', async e => {
   const b = e.target.closest('.t'); if (!b) return;
   remember();
-  if (b.dataset.tone) { db.tone = b.dataset.tone; db.parts = null; }
+  if (b.dataset.face) { db.face = db.face === +b.dataset.face ? null : +b.dataset.face; }
+  else if (b.dataset.tone) { db.tone = b.dataset.tone; db.parts = null; }
   else { const p = db.players.find(x => x.id === +b.dataset.parts); if (p) db.parts = partsOf(p.body); }
   await changed();
 });
