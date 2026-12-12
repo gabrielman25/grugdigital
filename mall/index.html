@@ -210,13 +210,15 @@ body.touch .prompt{bottom:calc(max(1.5rem,env(safe-area-inset-bottom)) + 5.8rem)
 <aside class="sheet" id="look" hidden aria-label="Customize avatar">
   <div class="sh-head"><h2>Customize</h2><button class="g-btn g-btn--ink" id="lookDone" type="button">Done</button></div>
   <div class="sh-body">
-    <div class="sh-sec">
+    <div class="sh-sec" id="secHats">
       <span class="g-label">Hats</span>
       <div class="chips" id="accChips"></div>
       <div class="acc-grid" id="accGrid"></div>
       <div class="acc-worn" id="accWorn"></div>
       <p class="credit" id="accCredit" hidden></p>
     </div>
+    <div class="sh-sec" id="secShirts"><span class="g-label">Shirts</span><div class="acc-grid ward" id="shirtGrid"></div></div>
+    <div class="sh-sec" id="secPants"><span class="g-label">Pants</span><div class="acc-grid ward" id="pantsGrid"></div></div>
     <div class="sh-sec">
       <span class="g-label">Roblox player</span>
       <form id="lkForm" autocomplete="off"><label class="field"><i data-g-icon="magnifying_glass"></i><input id="lkName" type="search" enterkeyhint="search" placeholder="Roblox username" maxlength="100" spellcheck="false" autocapitalize="off" aria-label="Roblox username"></label></form>
@@ -428,7 +430,7 @@ const SUN_DIR = new THREE.Vector3(-0.4, 1, 0.45).normalize();
 const C = { lime: 0x9BE338, ink: 0x1F1A17, white: 0xFFFFFF, yellow: 0xFFC833, orange: 0xEF5023, purple: 0x6C00FF,
   green: 0x2C7D46, teal: 0x4FD8C4, pink: 0xFF8FC2, blue: 0x2F4BE0 };
 const ON = { lime: '#1F1A17', yellow: '#1F1A17', orange: '#1F1A17', teal: '#1F1A17', pink: '#1F1A17', purple: '#FFFFFF', green: '#FFFFFF', blue: '#FFFFFF', ink: '#FFFFFF' };
-const W = { grass: 0x93BE70, sand: 0xD8CBA8, hedge: 0x5E9A4C, candy: 0xEBB4CB, candyHedge: 0xC57FA6, stone: 0xB8B2A6, wood: 0x9A6B45, booth: 0xF2A9C8 };
+const W = { grass: 0x93BE70, sand: 0xD8CBA8 };
 const hexs = n => '#' + n.toString(16).padStart(6, '0');
 
 /* ---------- parts on the grid ----------
@@ -444,12 +446,49 @@ function canvasTex(w, h, draw) {
 }
 const mats = new Map();   // flat colour, no lines between blocks (the owner's call)
 const mat = c => { if (!mats.has(c)) mats.set(c, new THREE.MeshLambertMaterial({ color: c })); return mats.get(c); };
+/* ---------- block textures: the Grug block sheet (static/textures/blocks/: "Pixel Perfection" by XSSheep, CC BY-SA 4.0,
+   by way of the Blockbase engine). A part given a tile name (or { top, side, bottom }) draws one tile per 4 studs, so
+   every 4-stud cell reads as one block. The tiles are cut out when the sheet arrives. ---------- */
+const SHEET = '/static/textures/blocks/';
+const sheetReady = Promise.all([fetch(SHEET + 'blocks.json').then(r => r.json()),
+  new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = SHEET + 'blocks.png'; })]);
+const tileTex = new Map();
+function tileTexture(name) {
+  if (tileTex.has(name)) return tileTex.get(name);
+  const cv = document.createElement('canvas'); cv.width = cv.height = 16;
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;   // nearest neighbour only: sharp pixels at any distance
+  sheetReady.then(([meta, img]) => { const c = meta.tiles[name]; if (!c) { console.warn('no tile', name); return; } cv.getContext('2d').drawImage(img, c[0] * 16, c[1] * 16, 16, 16, 0, 0, 16, 16); t.needsUpdate = true; });
+  tileTex.set(name, t); return t;
+}
+const tmats = new Map();
+function tmat(name, glow) {
+  const k = name + (glow ? '+' : '');
+  if (!tmats.has(k)) {
+    const cut = /leaves|glass|sapling|bush|fern|poppy|dandelion|tulip|orchid|allium|bluet|daisy|cornflower|mushroom$|cobweb|torch|sugar_cane|wheat/.test(name), o = { map: tileTexture(name) };
+    if (cut) Object.assign(o, { alphaTest: .5, side: THREE.DoubleSide });
+    if (glow) Object.assign(o, { emissive: 0xffffff, emissiveMap: o.map, emissiveIntensity: .55 });
+    tmats.set(k, new THREE.MeshLambertMaterial(o));
+  }
+  return tmats.get(k);
+}
+const isTile = m => typeof m === 'string' || (m && typeof m === 'object' && !m.isMaterial && !Array.isArray(m) && (m.top || m.side));
+function blockMats(m) {   // BoxGeometry's faces: +x, -x, +y, -y, +z, -z
+  if (typeof m === 'string') return tmat(m);
+  const s = tmat(m.side), t = tmat(m.top || m.side), b = tmat(m.bottom || m.top || m.side);
+  return [s, s, t, b, s, s];
+}
+function tileUV(geo, sx, sy, sz) {   // one tile per 4 studs on every face, starting at the part's corner (parts sit on the grid)
+  const uv = geo.attributes.uv, d = [[sz, sy], [sz, sy], [sx, sz], [sx, sz], [sx, sy], [sx, sy]];
+  for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const k = f * 4 + i; uv.setXY(k, uv.getX(k) * d[f][0] / 4, uv.getY(k) * d[f][1] / 4); }
+}
 const parts = [];
 function addPart(x0, y0, z0, x1, y1, z1, material, o = {}) {
   const b = { minX: x0, maxX: x1, minY: y0, maxY: y1, minZ: z0, maxZ: z1, tag: o.tag, bounce: o.bounce, noCam: o.noCam };
   if (!o.ghost) parts.push(b);
   const sx = x1 - x0, sy = y1 - y0, sz = z1 - z0, geo = new THREE.BoxGeometry(sx, sy, sz);
-  const m = new THREE.Mesh(geo, typeof material === 'number' ? mat(material) : material);
+  if (isTile(material)) tileUV(geo, sx, sy, sz);
+  const m = new THREE.Mesh(geo, typeof material === 'number' ? mat(material) : isTile(material) ? blockMats(material) : material);
   m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
   m.castShadow = !o.noShadow; m.receiveShadow = true;
   scene.add(m); b.mesh = m;
@@ -467,47 +506,99 @@ const svgImg = svg => new Promise((res, rej) => { const i = new Image(); i.onloa
 const iconSVG = (name, col) => G.icon(name, { cls: false, size: 64 }).replace(/currentColor/g, col).replace(' class="false"', '');
 const faceMats = (front, rest, face) => { const a = [rest, rest, rest, rest, rest, rest]; a[face] = front; return a; };   // 4 = +z
 // a label that always faces the camera
-function label(text, x, y, z, w, accent) {
-  const t = canvasTex(512, 128, (g) => {
+function label(text, x, y, z, w, accent) {   // w: the width a short label gets; a longer one grows so its words fit
+  const font = '800 64px "Schibsted Grotesk", Arial, sans-serif', m = document.createElement('canvas').getContext('2d');
+  m.font = font; const cw = Math.max(512, Math.ceil((m.measureText(text).width + 112) / 64) * 64);
+  const t = canvasTex(cw, 128, (g) => {
     g.fillStyle = accent ? hexs(C[accent]) : 'rgba(31,26,23,.86)';
-    g.beginPath(); g.roundRect ? g.roundRect(4, 4, 504, 120, 60) : g.rect(4, 4, 504, 120); g.fill();
-    g.fillStyle = accent ? ON[accent] : '#fff'; g.font = '800 64px "Schibsted Grotesk", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(text, 256, 70);
+    g.beginPath(); g.roundRect ? g.roundRect(4, 4, cw - 8, 120, 60) : g.rect(4, 4, cw - 8, 120); g.fill();
+    g.fillStyle = accent ? ON[accent] : '#fff'; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, cw / 2, 70);
   });
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false }));
-  sp.scale.set(w, w / 4, 1); sp.position.set(x, y, z); scene.add(sp);
+  sp.scale.set(w * cw / 512, w / 4, 1); sp.position.set(x, y, z); scene.add(sp);
   return sp;
 }
 
 /* ================================================================
-   The island: the Meadow (where you start) and Candy Land behind a gate
+   The world, west to east: the clearing where you start, the Meadow, then three zones behind castle walls
+   (the Desert, Frost Peak, the Badlands). Blocks are textured, one tile per 4-stud cell.
    ================================================================ */
-// the clearing where you start, 96 x 96: nothing in it but grass, and a sand path east into the Meadow
-B4(-192, -4, -48, -96, 0, -8, W.grass, { tag: 'floor' });
-B4(-192, -4, 8, -96, 0, 48, W.grass, { tag: 'floor' });
-B4(-192, -4, -8, -148, 0, 8, W.grass, { tag: 'floor' });
-B4(-148, -4, -8, -96, 0, 8, W.sand, { tag: 'floor' });
-// the Meadow, 192 x 192: a sand square in the middle, grass round it, the path across it to Candy Land (slabs, flush)
-B4(-24, -4, -24, 24, 0, 24, W.sand, { tag: 'floor' });
-B4(-96, -4, -96, 96, 0, -24, W.grass, { tag: 'floor' });
-B4(-96, -4, 24, 96, 0, 96, W.grass, { tag: 'floor' });
-B4(-96, -4, -24, -24, 0, -8, W.grass, { tag: 'floor' });
-B4(-96, -4, 8, -24, 0, 24, W.grass, { tag: 'floor' });
-B4(-96, -4, -8, -24, 0, 8, W.sand, { tag: 'floor' });
-B4(24, -4, -24, 96, 0, -8, W.grass, { tag: 'floor' });
-B4(24, -4, 8, 96, 0, 24, W.grass, { tag: 'floor' });
-B4(24, -4, -8, 96, 0, 8, W.sand, { tag: 'floor' });   // the path to Candy Land
-// Candy Land, 128 x 128, behind the gate
-B4(96, -4, -64, 224, 0, 64, W.candy, { tag: 'floor' });
-// the edges are rows of trees (and lollipops in Candy Land) over walls you can't see; the camera passes through them
+const GRASS = { top: 'grass_block_top', side: 'grass_block_side', bottom: 'dirt' };
+// a floor with a path down the middle (z -8..8), slabs flush
+function floor(x0, x1, z0, z1, main, path) {
+  B4(x0, -4, z0, x1, 0, -8, main, { tag: 'floor' });
+  B4(x0, -4, 8, x1, 0, z1, main, { tag: 'floor' });
+  B4(x0, -4, -8, x1, 0, 8, path, { tag: 'floor' });
+}
+// the clearing, 96 x 96: grass and a sand path east
+B4(-192, -4, -48, -96, 0, -8, GRASS, { tag: 'floor' });
+B4(-192, -4, 8, -96, 0, 48, GRASS, { tag: 'floor' });
+B4(-192, -4, -8, -148, 0, 8, GRASS, { tag: 'floor' });
+B4(-148, -4, -8, -96, 0, 8, 'sand', { tag: 'floor' });
+// the Meadow, 192 x 192: a sand square in the middle, the path across it
+B4(-24, -4, -24, 24, 0, 24, 'sand', { tag: 'floor' });
+B4(-96, -4, -96, 96, 0, -24, GRASS, { tag: 'floor' });
+B4(-96, -4, 24, 96, 0, 96, GRASS, { tag: 'floor' });
+B4(-96, -4, -24, -24, 0, -8, GRASS, { tag: 'floor' });
+B4(-96, -4, 8, -24, 0, 24, GRASS, { tag: 'floor' });
+B4(-96, -4, -8, -24, 0, 8, 'sand', { tag: 'floor' });
+B4(24, -4, -24, 96, 0, -8, GRASS, { tag: 'floor' });
+B4(24, -4, 8, 96, 0, 24, GRASS, { tag: 'floor' });
+B4(24, -4, -8, 96, 0, 8, 'sand', { tag: 'floor' });
+// the three zones, 128 x 128 each
+floor(96, 224, -64, 64, 'sand', { top: 'sandstone_top', side: 'sandstone_side', bottom: 'sandstone_bottom' });   // the Desert
+floor(224, 352, -64, 64, 'snow', 'ice');                                                                           // Frost Peak
+floor(352, 480, -64, 64, 'red_sand', 'terracotta');                                                                // the Badlands
+// edges you can't see (rows of trees and lollipops stand in front of them); the camera passes through
 const edge = (x0, z0, x1, z1) => { B4(x0, 0, z0, x1, 16, z1, 0, { noCam: true }).mesh.visible = false; };
-edge(-100, -100, 100, -92); edge(-100, 92, 100, 100); edge(-100, -92, -92, -24); edge(-100, 24, -92, 92);   // open to the clearing
+edge(-100, -100, 100, -92); edge(-100, 92, 100, 100); edge(-100, -92, -92, -24); edge(-100, 24, -92, 92);   // the Meadow, open to the clearing
 edge(-196, -52, -96, -48); edge(-196, 48, -96, 52); edge(-196, -48, -192, 48);                                  // the clearing
-edge(88, -92, 96, -8); edge(88, 8, 96, 92);                       // between the two areas, with the gate in the gap
-edge(96, -68, 228, -60); edge(96, 60, 228, 68); edge(216, -60, 228, 60);
-const gate = B4(88, 0, -8, 96, 12, 8, C.pink, { tag: 'gate' });
+edge(224, -68, 352, -60); edge(224, 60, 352, 68);                                                                // Frost Peak (pines in front)
+// the Desert's sides: low sandstone ridges, stepped
+const SST = { top: 'sandstone_top', side: 'sandstone_side', bottom: 'sandstone_bottom' };
+for (const [z0, z1, zs0, zs1] of [[-64, -60, -60, -56], [60, 64, 56, 60]]) {
+  B4(96, 0, z0, 216, 12, z1, SST);
+  for (let x = 96; x < 216; x += 24) B4(x, 0, zs0, x + 12, 4, zs1, SST);
+}
+// the Badlands: terracotta cliffs in bands, like a mesa
+const BANDS = ['orange_terracotta', 'terracotta', 'yellow_terracotta', 'white_terracotta', 'brown_terracotta', 'red_terracotta', 'orange_terracotta', 'terracotta'];
+for (const [x0, z0, x1, z1] of [[352, -64, 480, -60], [352, 60, 480, 64], [476, -60, 480, 60]])
+  BANDS.forEach((t, i) => B4(x0, i * 4, z0, x1, i * 4 + 4, z1, t));
 
-/* ---------- the billboards: the ways out, animated, along the path to Candy Land ----------
+/* ---------- castle walls between the zones: stone brick, two towers, a portcullis you pay to lift ---------- */
+const GATES = [
+  { id: 'desert', name: 'Desert', x0: 88, z0: -92, z1: 92, price: 250, accent: 'yellow', banner: 'yellow_wool' },
+  { id: 'frost', name: 'Frost Peak', x0: 216, z0: -64, z1: 64, price: 1500, accent: 'blue', banner: 'light_blue_wool' },
+  { id: 'badlands', name: 'Badlands', x0: 344, z0: -64, z1: 64, price: 6000, accent: 'orange', banner: 'orange_wool' },
+];
+const STONE = { top: 'smooth_stone', side: 'stone_bricks', bottom: 'stone_bricks' };
+function castleWall(G) {
+  const { x0, z0, z1 } = G, x1 = x0 + 8;
+  B4(x0, 0, z0, x1, 16, -24, STONE); B4(x0, 0, 24, x1, 16, z1, STONE);
+  for (let z = z0; z < -24; z += 8) B4(x0, 16, z, x1, 20, z + 4, STONE);           // battlements
+  for (let z = 28; z < z1; z += 8) B4(x0, 16, z, x1, 20, z + 4, STONE);
+  for (const [a, b] of [[-24, -8], [8, 24]]) {                                      // the towers, 16 x 16, 28 tall
+    B4(x0 - 4, 0, a, x1 + 4, 28, b, { top: 'smooth_stone', side: 'cobblestone', bottom: 'cobblestone' });
+    for (const [cx, cz] of [[x0 - 4, a], [x1, a], [x0 - 4, b - 4], [x1, b - 4]]) B4(cx, 28, cz, cx + 4, 32, cz + 4, 'cobblestone');
+    B1(x0 - 5, 10, a + 5, x0 - 4, 24, b - 5, G.banner);                             // a banner in the zone's colour, on the side you come from
+  }
+  B4(x0, 12, -8, x1, 20, 8, STONE);                                                 // over the gateway
+  B1(x0 - 1, 11, -8, x0, 12, 8, 'dark_oak_planks');                                // the gateway's lintel trim
+  // the portcullis: bars of dark oak, lifted into the wall when you pay
+  const port = new THREE.Group(), bar = (x0b, y0, z0b, x1b, y1, z1b) => { const g = new THREE.BoxGeometry(x1b - x0b, y1 - y0, z1b - z0b); tileUV(g, x1b - x0b, y1 - y0, z1b - z0b);
+    const m = new THREE.Mesh(g, tmat('dark_oak_log')); m.position.set((x0b + x1b) / 2, (y0 + y1) / 2, (z0b + z1b) / 2); m.castShadow = true; port.add(m); };
+  for (let z = -7; z < 8; z += 2) bar(x0 + 3, 0, z, x0 + 4, 12, z + 1);
+  for (const y of [2, 6, 10]) bar(x0 + 2, y, -8, x0 + 3, y + 1, 8);
+  scene.add(port);
+  G.port = port;
+  G.block = B4(x0, 0, -8, x1, 12, 8, 0, { tag: 'gate' }); G.block.mesh.visible = false;
+  G.label = label(G.name + ' · ' + G.price, x0 - 2, 23, 0, 9, G.accent);
+  return G;
+}
+GATES.forEach(castleWall);
+
+/* ---------- the billboards: the ways out, animated, along the path ----------
    Each is a 12 x 7 screen in a 1-stud frame on two 1-stud poles, turned 45 degrees to face you as you walk east (the
    one place the grid rule bends, the owner's call). The screens are drawn on a canvas, about 24 times a second while
    you're near: their own little scenes, the hats and pets that are really in the game. */
@@ -519,9 +610,10 @@ const PET_PICS = ['dog', 'cat', 'bunny', 'fox', 'panda', 'tiger', 'penguin', 'ko
 const SHOP_CELLS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 17, 23, 24, 27, 30, 33, 36, 41, 43, 46, 49];   // hats in the atlas (index.json cells)
 const FONT = (w, s) => `${w} ${s}px "Schibsted Grotesk", Arial, sans-serif`;
 function rr(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
-function title(g, text, x, y, size, col, align) { g.font = FONT(900, size); g.textAlign = align || 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = col; g.fillText(text, x, y); }
+function title(g, text, x, y, size, col, align) { const room = (align === 'center' ? Math.min(x, g.canvas.width - x) * 2 : g.canvas.width - x) - 40; g.font = FONT(900, size); while (size > 20 && g.measureText(text).width > room) g.font = FONT(900, size -= 4); g.textAlign = align || 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = col; g.fillText(text, x, y); }
 function pill(g, text, x, y, bg, fg, size) {
-  g.font = FONT(800, size || 34); const w = g.measureText(text).width + 44, h = (size || 34) * 1.6;
+  size = size || 34; g.font = FONT(800, size); while (size > 14 && g.measureText(text).width + 44 > g.canvas.width - x - 30) g.font = FONT(800, size -= 2);
+  const w = g.measureText(text).width + 44, h = size * 1.6;
   rr(g, x, y, w, h, h / 2); g.fillStyle = bg; g.fill(); g.fillStyle = fg; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(text, x + 22, y + h / 2 + 1);
   return w;
 }
@@ -664,60 +756,222 @@ billboard(-112, -20, NW, 'lime', 'shop', { name: 'Grug shop', verb: 'Shop', icon
 billboard(-112, 20, SW, 'purple', 'gold', { name: 'Grug Gold', verb: 'See', icon: 'gem', href: '/gold/' });
 billboard(78, -16, NW, 'orange', 'itch', { name: 'Grug on itch.io', verb: 'Follow', icon: 'heart', href: 'https://polysw.itch.io/' });
 
-/* ---------- the fitting room: a booth with a round pad, and hats on stands ---------- */
-const PAD = { x: -48, z: 36, r: 3.6 };
-B4(-64, 0, 24, -40, 8, 28, W.booth);         // three walls, open to the east
-B4(-64, 0, 44, -40, 8, 48, W.booth);
-B4(-64, 0, 28, -60, 8, 44, W.booth);
-B1(-52, 0, 32, -44, 1, 40, C.white);          // the pad's base
-const padRing = (() => {
-  const g = new THREE.Group();
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(PAD.r, 48), new THREE.MeshBasicMaterial({ color: C.pink, transparent: true, opacity: .55 }));
-  const ring = new THREE.Mesh(new THREE.RingGeometry(PAD.r - .45, PAD.r, 48), new THREE.MeshBasicMaterial({ color: C.pink }));
+/* ---------- the clothing store: walk in, the shopkeeper says hi, step on a pad in a section to dress ----------
+   A walk-in shop in the Meadow's south-west, open to the sky (so the camera stays free): Hats on stands along the west
+   wall, Shirts and Pants on mannequins along the east wall, the counter at the back. Walk into a stand or mannequin to
+   put that piece on; step on a section's pad to open Customize at that section. */
+const SHOP = { x0: -88, x1: -40, z0: 24, z1: 64 };
+const WALL = 'birch_planks', POST = { side: 'stripped_oak_log', top: 'stripped_oak_log_top' };
+// the floor (flush with the grass round it) and the walls, 12 tall, with windows at the front and a door in the middle
+B4(-88, -4, 24, -40, 0, 64, 'oak_planks', { tag: 'floor' });
+for (const [a, b] of [[-88, -68], [-60, -40]]) {
+  B4(a, 0, 24, a + 4, 12, 28, POST); B4(b - 4, 0, 24, b, 12, 28, POST);
+  B4(a + 4, 0, 24, b - 4, 4, 28, WALL); B4(a + 4, 4, 24, b - 4, 12, 28, 'glass');
+}
+B4(-68, 8, 24, -60, 12, 28, WALL);                                       // over the door
+B4(-88, 0, 28, -84, 12, 60, WALL); B4(-44, 0, 28, -40, 12, 60, WALL);    // the sides
+B4(-88, 0, 60, -40, 12, 64, WALL);                                       // the back
+[[-88, 60], [-44, 60]].forEach(([x, z]) => B4(x, 0, z, x + 4, 12, z + 4, POST));
+// the sign over the door
+const signTex = canvasTex(512, 128, g => { g.fillStyle = '#1F1A17'; g.fillRect(0, 0, 512, 128); g.fillStyle = '#fff'; g.font = '900 84px "Schibsted Grotesk", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Clothes', 256, 70); });
+B4(-76, 12, 24, -52, 16, 28, 0).mesh.material = faceMats(new THREE.MeshLambertMaterial({ map: signTex }), mat(C.ink), 5);
+// the counter at the back, and the till on it
+B4(-72, 0, 52, -56, 4, 56, { side: 'stripped_oak_log', top: 'oak_planks' });
+B1(-60, 4, 53, -58, 6, 55, 'iron_block_side');
+
+// the section pads: a ring on the floor and a word over it
+const PADS = [
+  { id: 'hats', word: 'Hats', x: -74, z: 44, accent: 'pink' },
+  { id: 'shirts', word: 'Shirts', x: -52, z: 36, accent: 'blue' },
+  { id: 'pants', word: 'Pants', x: -52, z: 50, accent: 'teal' },
+];
+PADS.forEach(p => {
+  p.r = 3.6; const g = new THREE.Group();
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(p.r, 48), new THREE.MeshBasicMaterial({ color: C[p.accent], transparent: true, opacity: .55 }));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(p.r - .45, p.r, 48), new THREE.MeshBasicMaterial({ color: C[p.accent] }));
   disc.rotation.x = ring.rotation.x = -Math.PI / 2; ring.position.y = .01;
-  g.add(disc, ring); g.position.set(PAD.x, 1.03, PAD.z); scene.add(g);
-  return g;
-})();
-const padLabel = label('Customize', PAD.x, 9, PAD.z, 7, 'pink');
-// the hat stands: the newest hats, each on a little head; walk into one to put it on
-const STANDS = [[-58, 28], [-54, 28], [-50, 28], [-46, 28], [-58, 42], [-54, 42], [-50, 42], [-46, 42]];
+  g.add(disc, ring); g.position.set(p.x, .03, p.z); scene.add(g);
+  p.ring = ring; p.label = label(p.word, p.x, 8.5, p.z, 5, p.accent); p.armed = true;
+});
+// the hat stands along the west wall and in the front window: walk into one to put its hat on
+const STANDS = [[-83, 30], [-83, 35], [-83, 40], [-83, 45], [-83, 50], [-83, 55], [-79, 29], [-75, 29]];
 const standHats = ['dino_hood', 'chicken_hat', 'traffic_cone', 'bear_beanie', 'gamer_headset', 'devil_horns', 'flat_snapback', 'sprout'];
-const stands = STANDS.map(([x0, z0], i) => { B1(x0, 0, z0, x0 + 2, 2, z0 + 2, C.white); return { x: x0 + 1, z: z0 + 1, id: standHats[i], group: null, near: false }; });
+const stands = STANDS.map(([x0, z0], i) => { B1(x0, 0, z0, x0 + 2, 2, z0 + 2, 'smooth_stone'); return { x: x0 + 1, z: z0 + 1, id: standHats[i], group: null, near: false }; });
 
-/* ---------- eggs: stands with a price, one in each area ---------- */
-const eggs = [];
-function eggStand(x0, z0, kind) {
-  const E = EGGS[kind];
-  B4(x0, 0, z0, x0 + 8, 4, z0 + 8, W.stone);
-  B1(x0, 0, z0 + 8, x0 + 8, 1, z0 + 12, C[E.accent]);                  // the step in front
-  const egg = voxelEgg(E.col, E.spot); egg.position.set(x0 + 4, 4, z0 + 4); scene.add(egg);
-  label(E.name + ' · ' + E.price, x0 + 4, 13, z0 + 4, 6, E.accent);
-  const z = { box: { minX: x0, maxX: x0 + 8, minZ: z0 + 8, maxZ: z0 + 14 }, name: E.name, verb: 'Hatch ' + E.price, accent: E.accent, icon: 'gift', act: () => hatch(kind, egg) };
-  zones.push(z); eggs.push({ egg, kind, x: x0 + 4, z: z0 + 4 }); clickable.push({ mesh: egg, act: () => hatch(kind, egg) });
-}
-function voxelEgg(col, spot) {   // an egg of 1-stud cubes, centred on a grid line (even widths)
-  const g = new THREE.Group();
-  [[0, 2, col], [1, 4, col], [2, 4, spot], [3, 4, col], [4, 4, col], [5, 2, spot], [6, 2, col]].forEach(([y, w, c]) => {
-    for (let i = 0; i < w; i++) for (let k = 0; k < w; k++) {
-      if (w === 4 && (i === 0 || i === 3) && (k === 0 || k === 3)) continue;   // round the corners off
-      const x = i - w / 2, z = k - w / 2;
-      cube(g, x, y, z, x + 1, y + 1, z + 1, (c === spot && (i + k) % 2) ? spot : col);
-    }
+/* ---------- people made of the character's six boxes: the mannequins and the shopkeeper ---------- */
+function blockFigure(canvas) {
+  const tex = new THREE.CanvasTexture(canvas); tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.flipY = false; tex.generateMipmaps = false;
+  const mt = new THREE.MeshLambertMaterial({ map: tex }), root = new THREE.Group(), body = new THREE.Group(), jt = {};
+  body.rotation.y = Math.PI; root.add(body);
+  ['head', 'body', 'rarm', 'larm', 'rleg', 'lleg'].forEach(p => {
+    const pivot = new THREE.Group(), piv = PIV[p]; pivot.position.set(piv[0] * PX, piv[1] * PX, piv[2] * PX);
+    const m = new THREE.Mesh(partGeo(p), mt); m.castShadow = true; pivot.add(m); body.add(pivot); jt[p] = pivot;
   });
-  return g;
+  return { root, jt, tex };
+}
+const WARD = id => ({ 64: '/agents/minecraft/skins/' + id + '-64.png', 128: '/agents/minecraft/skins/' + id + '-128.png', under: false, ward: id });
+const SHIRT_REG = [[16, 16, 24, 16], [40, 16, 16, 16], [32, 48, 16, 16]], PANTS_REG = [[0, 16, 16, 16], [16, 48, 16, 16]];
+async function mannequinSkin(id, regions) {
+  const c = cnv(64, 64), g = c.getContext('2d'); g.fillStyle = '#e8d9c4'; g.fillRect(0, 0, 64, 64);
+  try { const im = await loadImg('/agents/minecraft/skins/' + id + '-64.png'); regions.forEach(([x, y, w, h]) => g.drawImage(im, x, y, w, h, x, y, w, h)); } catch (e) {}
+  return c;
+}
+const MANNEQUINS = [
+  { kind: 'top', id: 'breton-stripe', x: -46, z: 31 }, { kind: 'top', id: 'camo-hoodie', x: -46, z: 36 }, { kind: 'top', id: 'tie-dye', x: -46, z: 41 },
+  { kind: 'bottom', id: 'look-skater', x: -46, z: 46 }, { kind: 'bottom', id: 'cyberpunk', x: -46, z: 51 }, { kind: 'bottom', id: 'hiker', x: -46, z: 56 },
+];
+MANNEQUINS.forEach(m => { B1(m.x - 1, 0, m.z - 1, m.x + 1, 1, m.z + 1, 'smooth_stone'); m.near = false; });
+const dressMannequins = () => MANNEQUINS.forEach(m => {
+  mannequinSkin(m.id, m.kind === 'top' ? SHIRT_REG : PANTS_REG).then(c => {
+    const f = blockFigure(c); f.root.position.set(m.x, 1 + 18 * PX, m.z); f.root.rotation.y = -Math.PI / 2; scene.add(f.root); m.fig = f;
+    f.jt.rarm.rotation.x = -.1; f.jt.larm.rotation.x = .1;
+    clickable.push({ mesh: f.root, act: () => mannequinWear(m) });
+  });
+});
+async function mannequinWear(m) {
+  const cur = m.kind === 'top' ? S.top : S.bottom; if (cur && cur.ward === m.id) return;
+  await wearPiece(m.kind, m.id);
+  FX.puff(ch.x, ch.y, ch.z, 10, 6, .4); shout(wardName(m.id), m.kind === 'top' ? 'Shirt' : 'Pants', m.kind === 'top' ? 'blue' : 'teal');
+}
+// the shopkeeper: behind the counter, in a blazer and a cap; waves and says hi when you come in
+const keeper = { x: -64, z: 58, said: -99, inside: false, wave: 0 };
+const makeKeeper = async () => {
+  const c = cnv(64, 64), g = c.getContext('2d'), tone = '#b07a54', hair = '#3a2a1e';
+  g.fillStyle = tone; g.fillRect(0, 0, 64, 64);
+  try { const im = await loadImg('/agents/minecraft/skins/velvet-blazer-64.png'); [...SHIRT_REG, ...PANTS_REG].forEach(([x, y, w, h]) => g.drawImage(im, x, y, w, h, x, y, w, h)); } catch (e) {}
+  g.fillStyle = hair; g.fillRect(8, 0, 8, 8); g.fillRect(0, 8, 32, 2); g.fillRect(24, 8, 8, 8); g.fillRect(8, 8, 8, 1);   // hair on top, round the sides and back
+  g.fillStyle = '#fff'; g.fillRect(9, 12, 2, 2); g.fillRect(13, 12, 2, 2); g.fillStyle = '#1F1A17'; g.fillRect(10, 12, 1, 2); g.fillRect(13, 12, 1, 2);   // eyes
+  g.fillStyle = '#6b3b2a'; g.fillRect(10, 15, 4, 1);   // a smile
+  const f = blockFigure(c); f.root.position.set(keeper.x, 18 * PX, keeper.z); f.root.rotation.y = 0; scene.add(f.root); keeper.fig = f;
+  try { const it = (await accLoad()).byId.flat_snapback; if (it) { const w = await accMesh(it); w.mesh.position.set(0, 0, 0); f.jt.head.children[0].add(w.mesh); } } catch (e) { console.error(e); }
+  clickable.push({ mesh: f.root, act: () => greet(true) });
+};
+let keeperBubble = null;
+function greet(force) {
+  const t = performance.now() / 1000;
+  if (!force && t - keeper.said < 12) return;
+  keeper.said = t; keeper.wave = 1.6; sfx.pop();
+  if (keeperBubble) scene.remove(keeperBubble);
+  keeperBubble = label('Welcome in!', keeper.x, 8.2, keeper.z, 6);
+}
+function updateStore(dt, t) {
+  const inside = ch.x > SHOP.x0 && ch.x < SHOP.x1 && ch.z > SHOP.z0 && ch.z < SHOP.z1;
+  if (inside && !keeper.inside && playing === true) greet();
+  keeper.inside = inside;
+  if (keeperBubble && t - keeper.said > 2.6) { scene.remove(keeperBubble); keeperBubble = null; }
+  const f = keeper.fig; if (f) {
+    const look = Math.atan2(ch.x - keeper.x, ch.z - keeper.z);   // turns to you while you're in the shop
+    f.root.rotation.y += ((inside ? look : Math.PI) - f.root.rotation.y) * (1 - Math.exp(-4 * dt));
+    keeper.wave = Math.max(0, keeper.wave - dt);
+    f.jt.rarm.rotation.z = keeper.wave > 0 ? -2.6 : 0; f.jt.rarm.rotation.x = keeper.wave > 0 ? Math.sin(t * 12) * .35 : Math.sin(t * 1.6) * .04;
+    f.root.position.y = 18 * PX + Math.sin(t * 2) * .04;
+  }
+  for (const m of MANNEQUINS) {
+    const near = Math.hypot(ch.x - m.x, ch.z - m.z) < 2.6 && playing === true;
+    if (near && !m.near) mannequinWear(m);
+    m.near = near;
+  }
 }
 
-/* ---------- breakables: coin piles and presents in the Meadow, chests in Candy Land ---------- */
+/* ---------- eggs: a smooth egg over a thin round pad; walk up to it from any side ---------- */
+const eggs = [];
+function eggTex(col, spot) {
+  return canvasTex(128, 64, g => { g.fillStyle = hexs(col); g.fillRect(0, 0, 128, 64); g.fillStyle = hexs(spot);
+    [[14, 14, 6], [44, 24, 8], [76, 12, 5], [100, 30, 7], [24, 42, 5], [62, 46, 7], [116, 50, 5], [88, 54, 4]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }); });
+}
+function eggMesh(col, spot) {
+  const pts = [];
+  for (let i = 0; i <= 24; i++) { const a = -Math.PI / 2 + Math.PI * i / 24, top = a > 0; pts.push(new THREE.Vector2(Math.max(.001, Math.cos(a) * 2.2 * (top ? .86 : 1)), 2.2 + Math.sin(a) * 2.2 * (top ? 1.45 : 1))); }
+  const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 32), new THREE.MeshLambertMaterial({ map: eggTex(col, spot) }));
+  m.castShadow = true; return m;
+}
+function eggStand(cx, cz, kind) {
+  const E = EGGS[kind], R = 6;
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(R, R, .3, 48), new THREE.MeshLambertMaterial({ color: C[E.accent] }));
+  pad.position.set(cx, .15, cz); pad.receiveShadow = true; scene.add(pad);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(R - .6, R - .2, 48), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  ring.rotation.x = -Math.PI / 2; ring.position.set(cx, .31, cz); scene.add(ring);
+  B1(cx - 3, 0, cz - 3, cx + 3, 8, cz + 3, 0).mesh.visible = false;      // the egg itself: you bump into it
+  const egg = new THREE.Group(), body = eggMesh(E.col, E.spot); body.scale.setScalar(1.35); egg.add(body); egg.position.set(cx, .3, cz); scene.add(egg);
+  label(E.name + ' · ' + E.price.toLocaleString(), cx, 12.5, cz, 8, E.accent);
+  const z = { circle: { x: cx, z: cz, r: R + 2.5 }, name: E.name, verb: 'Hatch ' + E.price.toLocaleString(), accent: E.accent, icon: 'gift', act: () => hatch(kind, egg) };
+  zones.push(z); eggs.push({ egg, kind, x: cx, z: cz }); clickable.push({ mesh: egg, act: () => hatch(kind, egg) });
+}
+
 const loader = new THREE.GLTFLoader();
-/* ---------- decorations: Kenney's Platformer Kit in the Meadow, the Food Kit as giant candy in Candy Land (both CC0,
-   mall/props/, License.txt beside them). A platformer piece is one 1 x 1 tile: drawn 4 studs across, it fills one
-   grid cell. Decorations don't collide, except where a box is listed for one (whole studs). ---------- */
+/* ---------- the Kenney models in Minecraft textures: every face takes the block tile closest to its own colour ----------
+   Kenney's models colour each face from a small palette picture; we read that colour, pick a tile (greens: grass block
+   top; browns: logs and planks; greys: stone; the rest: wool), and project the tile onto the face, one tile per model
+   two tiles per model unit for the platformer kit (a tile per 2 studs at scale 4), three across for the food kit. */
+const WOOLS = ['white_wool', 'light_gray_wool', 'gray_wool', 'black_wool', 'red_wool', 'orange_wool', 'yellow_wool', 'lime_wool', 'green_wool', 'cyan_wool',
+  'light_blue_wool', 'blue_wool', 'purple_wool', 'magenta_wool', 'pink_wool', 'brown_wool'];
+let tileAvg = null;
+const tileAvgs = sheetReady.then(([meta, img]) => {
+  const c = cnvEarly(img.width, img.height), g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, img.width, img.height).data, out = {};
+  for (const [n, [cx, cy]] of Object.entries(meta.tiles)) { let r = 0, gg = 0, b = 0, k = 0;
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const i = ((cy * 16 + y) * img.width + cx * 16 + x) * 4; if (d[i + 3] < 128) continue; r += d[i]; gg += d[i + 1]; b += d[i + 2]; k++; }
+    if (k) out[n] = [r / k, gg / k, b / k]; }
+  return (tileAvg = out);
+});
+function cnvEarly(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function hsl([r, g, b]) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return [0, 0, l]; const s = d / (1 - Math.abs(2 * l - 1)); let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(h * 60 + 360) % 360, s, l]; }
+const nearestTile = (rgb, list) => list.reduce((best, n) => { const a = tileAvg[n]; if (!a) return best; const d = (a[0] - rgb[0]) ** 2 + (a[1] - rgb[1]) ** 2 + (a[2] - rgb[2]) ** 2; return d < best[1] ? [n, d] : best; }, [list[0], 1e9])[0];
+function tileFor(rgb, food) {
+  const [h, s, l] = hsl(rgb);
+  if (food) {   // keep the sweets' colours: pale pinks stay pink, not white
+    if (s < .12) return l > .75 ? 'white_wool' : l > .45 ? 'light_gray_wool' : l > .2 ? 'gray_wool' : 'black_wool';
+    if (h >= 18 && h < 48 && s < .6) return l < .35 ? 'dark_oak_planks' : l < .6 ? 'oak_planks' : 'birch_planks';
+    const sat = rgb.map(v => v + (v - (rgb[0] + rgb[1] + rgb[2]) / 3) * 1.6);   // judge by hue: push the colour away from grey first
+    return nearestTile(sat, WOOLS.slice(4));
+  }
+  if (s < .16) return l > .8 ? 'snow' : l > .5 ? 'stone' : l > .3 ? 'cobblestone' : 'coal_block';
+  if (h >= 62 && h <= 175) return 'grass_block_top';
+  if (h >= 8 && h < 52) return 'oak_log';   // trunks: bark all the way down
+  return nearestTile(rgb, WOOLS);
+}
+async function pixelate(scene, food) {
+  await tileAvgs;
+  const meshes = []; scene.traverse(o => { if (o.isMesh) meshes.push(o); });
+  for (const o of meshes) {
+    const m0 = o.material, map = m0.map, src = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    let pix = null, W = 0, H = 0;
+    if (map && map.image) { const im = map.image; W = im.width; H = im.height; const c = cnvEarly(W, H), g = c.getContext('2d'); g.drawImage(im, 0, 0); pix = g.getImageData(0, 0, W, H).data; map.updateMatrix(); }
+    const pos = src.attributes.position, uv0 = src.attributes.uv, n = pos.count / 3;
+    src.computeBoundingBox(); const bb = src.boundingBox, size = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z) || 1;
+    const k = food ? 3 / size : 2, v3 = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), c3 = new THREE.Vector3(), nrm = new THREE.Vector3();
+    const tris = [];
+    for (let t = 0; t < n; t++) {
+      a.fromBufferAttribute(pos, t * 3); b.fromBufferAttribute(pos, t * 3 + 1); c3.fromBufferAttribute(pos, t * 3 + 2);
+      nrm.subVectors(c3, b).cross(v3.subVectors(a, b)).normalize();
+      let rgb = [m0.color.r * 255, m0.color.g * 255, m0.color.b * 255];
+      if (pix && uv0) { const u = new THREE.Vector2((uv0.getX(t * 3) + uv0.getX(t * 3 + 1) + uv0.getX(t * 3 + 2)) / 3, (uv0.getY(t * 3) + uv0.getY(t * 3 + 1) + uv0.getY(t * 3 + 2)) / 3).applyMatrix3(map.matrix);
+        const px = Math.min(W - 1, Math.max(0, Math.floor((u.x - Math.floor(u.x)) * W))), py = Math.min(H - 1, Math.max(0, Math.floor((u.y - Math.floor(u.y)) * H))), i = (py * W + px) * 4; rgb = [pix[i], pix[i + 1], pix[i + 2]]; }
+      const ax = Math.abs(nrm.x), ay = Math.abs(nrm.y), az = Math.abs(nrm.z), uvs = [];
+      for (const p of [a, b, c3]) uvs.push(ay >= ax && ay >= az ? [p.x * k, p.z * k] : ax >= az ? [p.z * k, p.y * k] : [p.x * k, p.y * k]);
+      tris.push({ tile: tileFor(rgb, food), t, uvs });
+    }
+    const names = [...new Set(tris.map(x => x.tile))];
+    tris.sort((x, y) => names.indexOf(x.tile) - names.indexOf(y.tile));
+    const P = new Float32Array(n * 9), N = new Float32Array(n * 9), U = new Float32Array(n * 6), nr = src.attributes.normal, geo = new THREE.BufferGeometry();
+    let start = 0, cur = null;
+    tris.forEach((x, i) => {
+      for (let j = 0; j < 3; j++) { const q = x.t * 3 + j; P.set([pos.getX(q), pos.getY(q), pos.getZ(q)], (i * 3 + j) * 3); if (nr) N.set([nr.getX(q), nr.getY(q), nr.getZ(q)], (i * 3 + j) * 3); U.set(x.uvs[j], (i * 3 + j) * 2); }
+      if (x.tile !== cur) { if (cur !== null) geo.addGroup(start * 3, (i - start) * 3, names.indexOf(cur)); cur = x.tile; start = i; }
+    });
+    if (cur !== null) geo.addGroup(start * 3, (n - start) * 3, names.indexOf(cur));
+    geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+    if (nr) geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); else geo.computeVertexNormals();
+    o.geometry = geo; o.material = names.map(nm => tmat(nm));
+  }
+}
+/* ---------- decorations: Kenney's Platformer Kit and Food Kit (CC0, mall/props/, License.txt beside them). A platformer
+   piece is one 1 x 1 tile: drawn 4 studs across, it fills one grid cell. They don't collide unless a box is listed. ---------- */
 const propModels = new Map();
 const loadProp = path => {
-  if (!propModels.has(path)) propModels.set(path, new Promise((res, rej) => loader.load('/mall/props/' + path + '.glb', g => {
-    g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; const m0 = o.material;
-      o.material = new THREE.MeshLambertMaterial({ map: m0.map || null, color: m0.map ? 0xffffff : m0.color });
-      if (o.material.map) { o.material.map.encoding = THREE.LinearEncoding; o.material.map.needsUpdate = true; } } });
+  if (!propModels.has(path)) propModels.set(path, new Promise((res, rej) => loader.load('/mall/props/' + path + '.glb', async g => {
+    g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    try { await pixelate(g.scene, path.startsWith('food/')); } catch (e) { console.error(e); }
     res(g);
   }, undefined, rej)));
   return propModels.get(path);
@@ -727,25 +981,34 @@ async function prop(path, x, z, scale, rot, y) {
   o.scale.setScalar(scale); o.position.set(x, y || 0, z); o.rotation.y = rot || 0; scene.add(o);
   return o;
 }
-const P4 = (name, x, z, rot) => prop('platformer/' + name, x, z, 4, rot);
-// every piece sits on whole studs: a breakable's centre is on a grid line, so its widths are even
-const cube = (g, x0, y0, z0, x1, y1, z1, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat(c, true));
-  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.castShadow = true; g.add(m); return m; };
+
+/* ---------- what you break: ores and trees, each kind worth its own amount ----------
+   Each is made of block cells centred on a grid line (even widths, whole studs). The richer the zone, the richer the ore. */
+const cube = (g, x0, y0, z0, x1, y1, z1, m) => {
+  const geo = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); if (isTile(m)) tileUV(geo, x1 - x0, y1 - y0, z1 - z0);
+  const o = new THREE.Mesh(geo, typeof m === 'number' ? mat(m) : isTile(m) ? blockMats(m) : m);
+  o.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; };
+const ore = (tile, glow) => () => { const g = new THREE.Group(); const m = cube(g, -2, 0, -2, 2, 4, 2, tile); if (glow) m.material = tmat(tile, true); return g; };
+const tree = name => () => { const g = new THREE.Group();
+  loadProp('platformer/' + name).then(m => { const o = m.scene.clone(true); o.scale.setScalar(7); g.add(o); }); return g; };
 const KINDS_B = {
-  pile: { hp: 6, coins: 4, build: () => { const g = new THREE.Group();
-    cube(g, -2, 0, -1, 2, 1, 1, C.yellow); cube(g, -1, 0, -2, 1, 1, -1, C.yellow); cube(g, -1, 0, 1, 1, 1, 2, C.yellow);
-    cube(g, -1, 1, -1, 1, 2, 1, C.yellow); cube(g, 0, 2, -1, 1, 3, 0, 0xFFE07A); return g; } },
-  present: { hp: 18, coins: 14, build: () => { const g = new THREE.Group();
-    cube(g, -2, 0, -2, 2, 3, 2, C.teal); cube(g, -1, 3, -1, 1, 4, 1, C.pink); cube(g, -2, 3, 0, -1, 4, 1, C.pink); cube(g, 1, 3, -1, 2, 4, 0, C.pink); return g; } },
-  chest: { hp: 50, coins: 45, build: () => { const g = new THREE.Group();   // Kenney's crate, 4 studs across
-    loadProp('platformer/crate').then(m => { const o = m.scene.clone(true); o.scale.setScalar(8); g.add(o); }); return g; } },
-  crate: { hp: 32, coins: 28, build: () => { const g = new THREE.Group();   // Kenney's strong crate, 4 studs across
-    loadProp('platformer/crate-strong').then(m => { const o = m.scene.clone(true); o.scale.setScalar(4 / .6); g.add(o); }); return g; } },
+  coal:     { name: 'Coal', hp: 6, coins: 4, build: ore('coal_ore'), bar: 6 },
+  oak:      { name: 'Oak tree', hp: 12, coins: 9, build: tree('tree'), bar: 15 },
+  iron:     { name: 'Iron', hp: 22, coins: 16, build: ore('iron_ore'), bar: 6 },
+  gold:     { name: 'Gold', hp: 36, coins: 30, build: ore('gold_ore'), bar: 6 },
+  redstone: { name: 'Redstone', hp: 46, coins: 40, build: ore('redstone_ore'), bar: 6 },
+  lapis:    { name: 'Lapis', hp: 58, coins: 52, build: ore('lapis_ore'), bar: 6 },
+  spruce:   { name: 'Spruce tree', hp: 90, coins: 75, build: tree('tree-pine'), bar: 15 },
+  diamond:  { name: 'Diamond', hp: 160, coins: 140, build: ore('diamond_ore'), bar: 6 },
+  emerald:  { name: 'Emerald', hp: 230, coins: 210, build: ore('emerald_ore'), bar: 6 },
+  goldb:    { name: 'Gold block', hp: 320, coins: 280, build: ore('gold_block_side'), bar: 6 },
+  emeraldb: { name: 'Emerald block', hp: 440, coins: 400, build: ore('emerald_block'), bar: 6 },
+  dblock:   { name: 'Diamond block', hp: 800, coins: 760, build: ore('diamond_block_side'), bar: 6 },
 };
 const breakables = [];
 function addBreakable(kind, x, z, zone) {
   const K = KINDS_B[kind], g = K.build(); g.position.set(x, 0, z); scene.add(g);
-  const bar = hpBar(); bar.group.position.set(x, 6.5, z);
+  const bar = hpBar(); bar.group.position.set(x, K.bar + .5, z);
   const br = { kind, x, z, zone, hp: K.hp, max: K.hp, g, bar, dead: 0, shake: 0 };
   breakables.push(br); clickable.push({ mesh: g, act: () => target(br) });
   return br;
@@ -759,11 +1022,12 @@ function hpBar() {   // turned to face the camera every frame
   group.add(bg, fill); group.visible = false; scene.add(group);
   return { group, fill };
 }
-[[-60, -60], [-36, -68], [-12, -60], [12, -60], [36, -68], [60, -64], [-68, -28], [-44, -12], [-20, -20], [8, -36], [-4, -44], [80, -72],
- [-36, 76], [36, 76], [76, 76], [-76, 76], [-76, -28], [0, 60], [56, 48], [-80, 36], [64, -40], [-24, 44]]
-  .forEach(([x, z], i) => addBreakable(i % 4 === 3 ? 'present' : 'pile', x, z, 1));
-[[116, -44], [140, -52], [164, -44], [188, -52], [208, -40], [116, 44], [140, 52], [164, 44], [188, 52], [208, 40], [128, -20], [128, 20], [176, -20], [176, 20]]
-  .forEach(([x, z], i) => addBreakable(i % 2 ? 'crate' : 'chest', x, z, 2));
+const placeB = (zone, kinds, list) => list.forEach(([x, z], i) => addBreakable(kinds[i % kinds.length], x, z, zone));
+placeB('meadow', ['coal', 'coal', 'oak', 'iron'], [[-60, -60], [-36, -68], [-12, -60], [12, -60], [36, -68], [60, -64], [-68, -28], [-44, -12], [-20, -20], [8, -36],
+  [-4, -44], [80, -72], [-36, 76], [36, 76], [76, 76], [-76, 76], [-76, -28], [0, 60], [56, 48], [-12, 84], [64, -40], [-24, 44]]);
+placeB('desert', ['gold', 'redstone', 'gold', 'lapis'], [[112, -40], [128, -52], [144, -40], [172, -48], [188, -36], [204, -52], [112, 40], [136, 48], [164, 44], [176, 54], [204, 44], [132, -20], [172, -20], [148, 20]]);
+placeB('frost', ['spruce', 'diamond', 'spruce', 'emerald'], [[240, -40], [256, -52], [272, -36], [288, -48], [304, -36], [320, -48], [240, 40], [260, 48], [280, 36], [300, 50], [316, 34], [256, -20], [296, -20], [276, 20]]);
+placeB('badlands', ['goldb', 'emeraldb', 'goldb', 'dblock'], [[368, -44], [384, -30], [400, -48], [420, -36], [440, -48], [460, -34], [368, 44], [388, 30], [408, 48], [428, 40], [448, 48], [464, 30], [392, -14], [436, 14]]);
 
 /* ---------- the pets ---------- */
 const RAR = { common: { word: 'Common', power: 1, accent: 'lime' }, rare: { word: 'Rare', power: 2, accent: 'blue' }, epic: { word: 'Epic', power: 4, accent: 'purple' }, legendary: { word: 'Legendary', power: 8, accent: 'orange' } };
@@ -772,47 +1036,53 @@ const PETS = {
   fox: ['Fox', 'rare'], beaver: ['Beaver', 'rare'], penguin: ['Penguin', 'rare'], hog: ['Hog', 'rare'],
   monkey: ['Monkey', 'common'], panda: ['Panda', 'rare'], koala: ['Koala', 'rare'], deer: ['Deer', 'rare'], tiger: ['Tiger', 'epic'], lion: ['Lion', 'epic'],
   elephant: ['Elephant', 'epic'], giraffe: ['Giraffe', 'epic'], polar: ['Polar bear', 'epic'], parrot: ['Parrot', 'legendary'], bee: ['Bee', 'legendary'],
+  fish: ['Fish', 'rare'], crab: ['Crab', 'epic'], caterpillar: ['Caterpillar', 'legendary'],
 };
 const EGGS = {
   meadow: { name: 'Meadow egg', price: 40, accent: 'yellow', col: 0xF6EFD9, spot: 0x93BE70,
     odds: [['dog', 22], ['cat', 20], ['bunny', 18], ['chick', 15], ['pig', 10], ['cow', 7], ['fox', 4], ['beaver', 2], ['penguin', 1.5], ['hog', .5]] },
-  candy: { name: 'Candy egg', price: 300, accent: 'pink', col: 0xFFD3E6, spot: 0x6C00FF,
+  desert: { name: 'Desert egg', price: 300, accent: 'yellow', col: 0xF3E3B5, spot: 0xC98A3A,
     odds: [['monkey', 24], ['panda', 20], ['koala', 18], ['deer', 14], ['tiger', 9], ['lion', 7], ['elephant', 4], ['giraffe', 2.5], ['polar', 1], ['parrot', .35], ['bee', .15]] },
+  frost: { name: 'Frost egg', price: 1500, accent: 'blue', col: 0xE4F3FF, spot: 0x2F4BE0,
+    odds: [['penguin', 24], ['fish', 20], ['fox', 16], ['deer', 14], ['crab', 10], ['polar', 8], ['elephant', 5], ['giraffe', 2], ['parrot', .7], ['bee', .3]] },
+  badlands: { name: 'Badlands egg', price: 6000, accent: 'orange', col: 0xD9773E, spot: 0x6B3A22,
+    odds: [['crab', 22], ['tiger', 20], ['lion', 18], ['polar', 14], ['elephant', 10], ['giraffe', 8], ['caterpillar', 4], ['parrot', 2.5], ['bee', 1.5]] },
 };
-eggStand(24, 28, 'meadow');
-eggStand(196, -4, 'candy');
+eggStand(28, 32, 'meadow');
+eggStand(196, 24, 'desert');
+eggStand(324, 22, 'frost');
+eggStand(452, 18, 'badlands');
 const MAX_EQ = 4;
 
-// the Meadow: a few trees inside (each trunk a 2 x 2 column), flowers, grass, mushrooms and stones
+// a few trees inside the Meadow (each trunk a 2 x 2 column) and a handful of flowers and stones
 const P = (name, x, z, sc, rot) => prop('platformer/' + name, x, z, sc, rot);
-[[-72, -72], [-84, -58], [72, -48], [-80, 52], [-66, 64], [62, 66], [16, 80], [-16, 82], [40, -82], [-44, -82], [84, 40]]
+[[-72, -72], [72, -48], [62, 66], [16, 80], [40, -82], [84, 40]]
   .forEach(([x, z], i) => { P(i % 3 === 1 ? 'tree-pine' : 'tree', x, z, 6, (i % 4) * Math.PI / 2); B1(x - 1, 0, z - 1, x + 1, 8, z + 1, 0).mesh.visible = false; });
-[['flowers', -76, -68], ['grass', -48, -40], ['mushrooms', -70, 18], ['flowers-tall', -12, -76], ['grass', 28, -44], ['rocks', 68, -80], ['flowers', -4, 76],
- ['grass', 20, 60], ['mushrooms', 76, 60], ['flowers-tall', -44, 60], ['stones', 4, -28], ['plant', -32, 52], ['flowers', 60, -48], ['grass', -60, -36],
- ['flowers', 44, 52], ['mushrooms', -52, -68], ['flowers-tall', 20, -72], ['plant', 68, 48], ['grass', -20, 68], ['flowers', 28, 72],
- ['rocks', -84, 20], ['flowers', -36, -48], ['grass', 48, 84], ['flowers-tall', 84, -84], ['stones', -60, 84], ['flowers', 8, 40]]
+[['flowers', -48, -40], ['rocks', 68, -80], ['flowers', -4, 76], ['stones', 4, -28], ['flowers', 44, 52], ['rocks', -84, 20], ['flowers-tall', 20, -72], ['stones', -60, 84]]
   .forEach(([n, x, z], i) => P(n, x, z, 4, (i % 4) * Math.PI / 2));
-// the way to Candy Land: flags at the gate, arrows on the path
-P('flag', 84, -12, 4, Math.PI); P('flag', 84, 12, 4, Math.PI);
 P('arrow', 30, 0, 4, 0); P('arrow', 60, 0, 4, 0);
-// Candy Land: lollipops for its edges, giant sweets inside
-const F = (name, x, z, s, rot) => prop('food/' + name, x, z, s, rot);
-for (let x = 104; x <= 210; x += 14) { F('lollypop', x, -58, 40, x * .13); F('lollypop', x, 58, 40, x * .17); }
-for (let z = -44; z <= 44; z += 14) F('lollypop', 216, z, 40, z * .11);
-for (const z of [-54, -40, -26, 26, 40, 54]) F('lollypop', 100, z, 40, z * .07);
-F('cake-birthday', 152, 0, 16, .3); B1(146, 0, -6, 158, 6, 6, 0).mesh.visible = false;
-F('donut-sprinkles', 124, -32, 30, .4); F('donut-chocolate', 124, 32, 30, 1.2);
-F('cupcake', 204, -24, 18, 0); F('sundae', 204, 24, 14, 0); F('ice-cream', 128, -56, 16, 1); F('popsicle', 128, 56, 16, 2);
-F('candy-bar', 176, -36, 26, .2); F('donut-sprinkles', 152, -36, 30, 2); F('cupcake', 152, 36, 18, 1); F('sundae', 176, 0, 14, .5); F('cookie-chocolate', 176, 36, 40, 0); F('cherries', 104, -46, 34, 0); F('strawberry', 104, 46, 34, 0);
+// the Desert: cacti (Minecraft's, block by block) and dead bushes
+const cross = (tile, x, z, size) => { const m = tmat(tile); for (const r of [Math.PI / 4, -Math.PI / 4]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(size, size), m); q.position.set(x, size / 2, z); q.rotation.y = r; scene.add(q); } };
+[[108, -28, 12], [140, -12, 8], [180, -40, 16], [120, 52, 8], [160, 20, 12], [200, -16, 8], [148, 44, 8]].forEach(([x, z, h]) => B4(x, 0, z, x + 4, h, z + 4, { side: 'cactus_side', top: 'cactus_top', bottom: 'cactus_bottom' }));
+[[118, -12], [134, 30], [170, -30], [188, 14], [104, 20], [208, 30], [156, -50]].forEach(([x, z]) => cross('dead_bush', x, z, 4));
+// Frost Peak: ice spikes and snow drifts
+[[236, -56, 16], [252, 52, 12], [312, -56, 20], [336, 52, 12], [284, -56, 8], [232, 48, 8]].forEach(([x, z, h]) => {
+  B4(x, 0, z, x + 4, h, z + 4, 'ice'); if (h > 8) B4(x, h, z, x + 4, h + 4, z + 4, 'snow');
+});
+[[248, -28], [300, 28], [268, 52]].forEach(([x, z]) => B4(x, 0, z, x + 8, 4, z + 4, 'snow'));
+// the Badlands: dead bushes and a few red sandstone boulders
+[[372, -24], [396, 36], [416, -40], [444, 24], [460, -20], [384, 12], [430, 50]].forEach(([x, z]) => cross('dead_bush', x, z, 4));
+[[404, 16], [424, -24], [368, -8]].forEach(([x, z]) => B4(x, 0, z, x + 8, 4, z + 4, { top: 'red_sandstone_top', side: 'red_sandstone_side', bottom: 'red_sandstone_bottom' }));
 
-/* ---------- beyond the edges: a thick forest of Kenney's trees on a flat meadow, the trees bigger the further out
-   they stand, so the forest rises like a hill and you can't see through it. Drawn as instances (a few draw calls). */
-const AREAS = [[-192, -48, -96, 48], [-96, -96, 96, 96], [96, -64, 224, 64]];
+/* ---------- beyond the edges: a thick forest of Kenney's trees, bigger the further out, so you can't see through it ---------- */
+const AREAS = [[-192, -48, -96, 48], [-96, -96, 96, 96], [96, -64, 480, 64]];
 const outside = (x, z) => Math.min(...AREAS.map(([x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1))));
 const hash = (x, z) => { const h = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return h - Math.floor(h); };
 (function ground() {   // the grass under the forest, out to where the fog takes over
-  const m = new THREE.Mesh(new THREE.CircleGeometry(1400, 48), new THREE.MeshLambertMaterial({ color: W.grass }));
-  m.rotation.x = -Math.PI / 2; m.position.set(64, -.2, 0); m.receiveShadow = true; scene.add(m);
+  const t = tileTexture('grass_block_top').clone(); t.repeat.set(700, 700); t.needsUpdate = true;
+  sheetReady.then(() => setTimeout(() => { t.image = tileTexture('grass_block_top').image; t.needsUpdate = true; }, 50));
+  const m = new THREE.Mesh(new THREE.CircleGeometry(1400, 48), new THREE.MeshLambertMaterial({ map: t }));
+  m.rotation.x = -Math.PI / 2; m.position.set(140, -.2, 0); m.receiveShadow = true; scene.add(m);
 })();
 async function forest(name, list, shadow) {   // one InstancedMesh per piece of the tree: hundreds of trees for a few draw calls
   if (!list.length) return;
@@ -828,34 +1098,32 @@ async function forest(name, list, shadow) {   // one InstancedMesh per piece of 
 (function trees() {
   const near = { tree: [], 'tree-pine': [], 'tree-pine-small': [] }, far = { tree: [], 'tree-pine': [], 'tree-pine-small': [] };
   const put = (k, x, z, s) => (outside(x, z) < 14 ? near : far)[k].push([x, -.2, z, s, hash(z, x) * 6.28]);
-  // the edges: a line of trees just inside each wall
-  for (let x = -92; x <= 92; x += 8) { put(x % 16 ? 'tree' : 'tree-pine', x, -92, 6 + hash(x, 1) * 2); put(x % 16 ? 'tree-pine' : 'tree', x, 92, 6 + hash(x, 2) * 2); }
+  // the edges: a line of trees just inside each wall you can't see
+  for (let x = -92; x <= 84; x += 8) { put(x % 16 ? 'tree' : 'tree-pine', x, -92, 6 + hash(x, 1) * 2); put(x % 16 ? 'tree-pine' : 'tree', x, 92, 6 + hash(x, 2) * 2); }
   for (let z = -84; z <= 84; z += 8) if (Math.abs(z) > 28) put(z % 16 ? 'tree' : 'tree-pine', -92, z, 6 + hash(z, 3) * 2);
   for (let x = -188; x <= -100; x += 8) { put(x % 16 ? 'tree-pine' : 'tree', x, -44, 6 + hash(x, 5) * 2); put(x % 16 ? 'tree' : 'tree-pine', x, 44, 6 + hash(x, 6) * 2); }
   for (let z = -36; z <= 36; z += 8) put(z % 16 ? 'tree-pine' : 'tree', -188, z, 6 + hash(z, 7) * 2);
-  for (let z = -84; z <= 84; z += 8) if (Math.abs(z) > 12) put(z % 16 ? 'tree-pine' : 'tree', 92, z, 6 + hash(z, 4) * 2);
+  for (let x = 228; x <= 340; x += 8) { put('tree-pine', x, -60, 6 + hash(x, 8) * 3); put('tree-pine', x, 60, 6 + hash(x, 9) * 3); }   // Frost Peak's pines
   // the forest beyond, in three rings, each of bigger trees further apart: no gaps to see through
   const ring = (d0, d1, step, s0, s1) => {
-    for (let x = -192 - d1; x <= 224 + d1; x += step) for (let z = -96 - d1; z <= 96 + d1; z += step) {
+    for (let x = -192 - d1; x <= 480 + d1; x += step) for (let z = -96 - d1; z <= 96 + d1; z += step) {
       const jx = x + (hash(x, z) - .5) * step * .8, jz = z + (hash(z, x) - .5) * step * .8, d = outside(jx, jz);
       if (d < d0 || d >= d1) continue;
       const r = hash(jx, jz * 7);
       put(r < .5 ? 'tree-pine' : r < .65 ? 'tree-pine-small' : 'tree', jx, jz, s0 + hash(jz, jx * 5) * (s1 - s0));
     }
   };
-  ring(4, 30, 10, 6, 9.5); ring(30, 70, 15, 11, 16); ring(70, 120, 26, 19, 28);
+  ring(4, 30, 11, 6, 9.5); ring(30, 70, 17, 11, 17); ring(70, 120, 30, 20, 30);
   for (const k in near) { forest(k, near[k], true); forest(k, far[k], false); }
 })();
-(function groundCover() {
-  const kinds = { grass: [], 'flowers': [], 'flowers-tall': [], rocks: [], stones: [], plant: [], mushrooms: [] };
-  const busy = [...breakables.map(b => [b.x, b.z, 5]), ...boards.map(b => [b.x, b.z, 9]), ...eggs.map(e => [e.x, e.z, 9]), [PAD.x, PAD.z, 14], [152, 0, 10]];
-  for (const [x0, z0, x1, z1] of [[-188, -44, -100, 44], [-90, -90, 90, 90]]) for (let x = x0; x <= x1; x += 6) for (let z = z0; z <= z1; z += 6) {
-    const jx = x + (hash(x, z) - .5) * 5, jz = z + (hash(z, x) - .5) * 5, r = hash(jx * 2, jz * 3);
-    if (r > .5 || Math.abs(jz) < 11 || (Math.abs(jx) < 26 && Math.abs(jz) < 26)) continue;   // off the path and the sand square
-    if (jx > -66 && jx < -38 && jz > 22 && jz < 50) continue;                                   // out of the fitting room
+(function groundCover() {   // sparse: a tuft here and there in the clearing and the Meadow
+  const kinds = { grass: [], flowers: [], rocks: [] };
+  const busy = [...breakables.map(b => [b.x, b.z, 8]), ...boards.map(b => [b.x, b.z, 9]), ...eggs.map(e => [e.x, e.z, 10]), [-64, 44, 30]];
+  for (const [x0, z0, x1, z1] of [[-188, -44, -100, 44], [-90, -90, 90, 90]]) for (let x = x0; x <= x1; x += 10) for (let z = z0; z <= z1; z += 10) {
+    const jx = x + (hash(x, z) - .5) * 8, jz = z + (hash(z, x) - .5) * 8, r = hash(jx * 2, jz * 3);
+    if (r > .16 || Math.abs(jz) < 11 || (Math.abs(jx) < 26 && Math.abs(jz) < 26)) continue;
     if (busy.some(([bx, bz, br]) => Math.hypot(jx - bx, jz - bz) < br)) continue;
-    const k = r < .26 ? 'grass' : r < .34 ? 'flowers' : r < .39 ? 'flowers-tall' : r < .43 ? 'rocks' : r < .46 ? 'stones' : r < .48 ? 'plant' : 'mushrooms';
-    kinds[k].push([jx, -.2, jz, 3 + hash(jz, jx) * 2.5, hash(jx, 9) * 6.28]);
+    kinds[r < .1 ? 'grass' : r < .13 ? 'flowers' : 'rocks'].push([jx, -.2, jz, 3 + hash(jz, jx) * 2, hash(jx, 9) * 6.28]);
   }
   for (const k in kinds) forest(k, kinds[k], false);
 })();
@@ -863,7 +1131,7 @@ async function forest(name, list, shadow) {   // one InstancedMesh per piece of 
 const petModels = new Map();
 const loadPet = kind => {
   if (!petModels.has(kind)) petModels.set(kind, new Promise((res, rej) => loader.load('/mall/pets/animal-' + kind + '.glb', g => {
-    g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; const m0 = o.material; o.material = new THREE.MeshLambertMaterial({ map: m0.map || null, color: m0.map ? 0xffffff : m0.color }); if (o.material.map) { o.material.map.magFilter = THREE.NearestFilter; o.material.map.encoding = THREE.LinearEncoding; o.material.map.needsUpdate = true; } } });   // the world is drawn without colour management, like the skin   // lit like the rest of the world
+    g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; const m0 = o.material; o.material = new THREE.MeshLambertMaterial({ map: m0.map || null, color: m0.map ? 0xffffff : m0.color }); if (o.material.map) { o.material.map.magFilter = o.material.map.minFilter = THREE.NearestFilter; o.material.map.generateMipmaps = false; o.material.map.encoding = THREE.LinearEncoding; o.material.map.needsUpdate = true; } } });   // the world is drawn without colour management, like the skin   // lit like the rest of the world
     const box = new THREE.Box3().setFromObject(g.scene), h = box.max.y - box.min.y || 1;
     res({ scene: g.scene, clips: g.animations, scale: 2.2 / h });
   }, undefined, rej)));
@@ -1182,7 +1450,8 @@ function readMove() {
    Saved state, coins, the shout
    ================================================================ */
 const saved = (() => { try { return JSON.parse(localStorage.getItem(STORE) || 'null') || {}; } catch (e) { return {}; } })();
-const S = Object.assign({ res: 128, tone: '#eab892', parts: null, top: null, bottom: null, player: null, players: [], coins: 0, pets: [], eq: [], candy: false }, saved);
+const S = Object.assign({ res: 128, tone: '#eab892', parts: null, top: null, bottom: null, player: null, players: [], coins: 0, pets: [], eq: [], open: {} }, saved);
+S.open = Object.assign({}, S.open); if (S.candy || S.open.candy) S.open.desert = true; if (S.open.nether) S.open.badlands = true; delete S.candy;   // older saves
 S.acc = Object.assign({ hat: null, hair: null }, S.acc);
 let saveT = 0;
 const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }, 150); };
@@ -1200,7 +1469,7 @@ let targetB = null;
 function target(br) { if (br.dead) return; targetB = br; sfx.tap(); }
 function nearestBreakable() {
   let best = null, bd = 26 * 26;
-  for (const b of breakables) { if (b.dead || (b.zone === 2 && !S.candy)) continue; const d = (b.x - ch.x) ** 2 + (b.z - ch.z) ** 2; if (d < bd) { bd = d; best = b; } }
+  for (const b of breakables) { if (b.dead || (b.zone !== 'meadow' && !S.open[b.zone])) continue; const d = (b.x - ch.x) ** 2 + (b.z - ch.z) ** 2; if (d < bd) { bd = d; best = b; } }
   return best;
 }
 function breakIt(b) {
@@ -1286,21 +1555,24 @@ async function hatch(kind, eggMesh) {
   setTimeout(() => { eggMesh.visible = true; eggMesh.scale.setScalar(.01); const t1 = performance.now(); const grow = () => { const k = Math.min(1, (performance.now() - t1) / 300); eggMesh.scale.setScalar(.01 + k); if (k < 1) requestAnimationFrame(grow); }; grow(); hatching = false; }, 900);
 }
 function shakeCoins() { const c = $('#coins'); c.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 260 }); }
-// the gate to Candy Land
-const GATE_PRICE = 250;
-zones.push({ box: { minX: 82, maxX: 88, minZ: -8, maxZ: 8 }, name: 'Candy Land', verb: 'Open ' + GATE_PRICE, accent: 'pink', icon: 'lock', act: () => openGate(), gate: true });
-clickable.push({ mesh: gate.mesh, act: () => openGate() });
-const gateLabel = label('Candy Land · ' + GATE_PRICE, 92, 15, 0, 8, 'pink');
-function openGate(free) {
-  if (!gate.mesh.parent) return;
+// the gates: pay to lift the portcullis; it stays up from then on
+GATES.forEach(G => {
+  G.zone = { box: { minX: G.x0 - 6, maxX: G.x0, minZ: -8, maxZ: 8 }, name: G.name, verb: 'Open ' + G.price.toLocaleString(), accent: G.accent, icon: 'lock', act: () => openGate(G), gate: true };
+  zones.push(G.zone); clickable.push({ mesh: G.port, act: () => openGate(G) });
+});
+function openGate(G, free) {
+  if (G.opened) return;
   if (!free) {
-    if (S.coins < GATE_PRICE) { sfx.deny(); toast((GATE_PRICE - S.coins) + ' more coins'); shakeCoins(); return; }
-    S.coins -= GATE_PRICE; showCoins(true); S.candy = true; persist();
-    FX.puff(92, 4, 0, 30, 14, 1); sfx.pop(); shout('Candy Land', 'Open', 'pink');
+    if (S.coins < G.price) { sfx.deny(); toast((G.price - S.coins).toLocaleString() + ' more coins'); shakeCoins(); return; }
+    S.coins -= G.price; showCoins(true); S.open[G.id] = true; persist();
+    FX.puff(G.x0 + 4, 4, 0, 30, 14, 1); sfx.pop(); shout(G.name, 'Open', G.accent);
   }
-  scene.remove(gate.mesh); scene.remove(gateLabel);
-  parts.splice(parts.indexOf(gate), 1); CAMP = parts.filter(b => !b.noCam);
-  zones.splice(zones.findIndex(z => z.gate), 1);
+  G.opened = true;
+  scene.remove(G.label);
+  parts.splice(parts.indexOf(G.block), 1); CAMP = parts.filter(b => !b.noCam);
+  zones.splice(zones.indexOf(G.zone), 1);
+  if (free) { G.port.position.y = 11; return; }
+  const t0 = performance.now(); const lift = () => { const k = Math.min(1, (performance.now() - t0) / 1100); G.port.position.y = 11 * (1 - Math.pow(1 - k, 3)); if (k < 1) requestAnimationFrame(lift); }; lift();
 }
 
 /* ---------- the hat stands ---------- */
@@ -1332,14 +1604,16 @@ function updateStands(t) {
 }
 
 /* ---------- the fitting room's pad: step on it to customize; Done walks you off it ---------- */
-let padArmed = true;
 function updatePad(t) {
-  padRing.children[1].scale.setScalar(1 + Math.sin(t * 4) * .04);
-  padLabel.visible = !panelOpen();
-  const on = Math.hypot(ch.x - PAD.x, ch.z - PAD.z) < PAD.r - .3;
-  if (!on) padArmed = true;
-  if (on && padArmed && playing === true && !overlay() && !autoWalk && ch.grounded) { padArmed = false; openLook(true); }
+  for (const p of PADS) {
+    p.ring.scale.setScalar(1 + Math.sin(t * 4) * .04);
+    p.label.visible = !panelOpen();
+    const on = Math.hypot(ch.x - p.x, ch.z - p.z) < p.r - .3;
+    if (!on) p.armed = true;
+    if (on && p.armed && playing === true && !overlay() && !autoWalk && ch.grounded) { p.armed = false; padOn = p; rigYaw = Math.atan2(-64 - p.x, 0) - Math.PI; openLook(true, p.id); }   // turn to the aisle: the camera gets the open side
+  }
 }
+let padOn = null;
 
 /* ---------- the doorway pill ---------- */
 let zoneOn = null;
@@ -1522,7 +1796,7 @@ function figure(parts) {
 }
 async function drawLook() {
   document.querySelectorAll('#res button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.res === S.res)));
-  drawAcc();
+  drawAcc(); drawWard();
   const pl = S.players.map(p => `<button type="button" data-pl="${p.id}" class="${S.player && S.player.id === p.id ? 'is-on' : ''}" aria-label="${esc(nameOf(p))}"><img alt="" referrerpolicy="no-referrer" src="${esc(p.avatar || p.headshot || '/static/grug/logo-tile.svg')}"></button>`).join('');
   const p = S.player;
   $('#tones').innerHTML = (p && p.body ? `<button type="button" class="fig ${S.parts ? 'is-on' : ''}" data-fig>${esc(nameOf(p))}</button>` : '') +
@@ -1550,15 +1824,22 @@ function openPanel(id) {
   camSettle = { from: cam.yaw, to: nearYaw(cam.yaw, rigYaw + Math.PI), t: 0 };
   cam.pitch = 0.12; cam.targetDist = innerWidth > 640 ? 10 : 16;
 }
-function openLook(fromPad) { lookFromPad = !!fromPad; openPanel('#look'); drawLook(); sfx.tap(); }
+function openLook(fromPad, sec) {
+  lookFromPad = !!fromPad;
+  const body = $('#look .sh-body'), order = sec === 'shirts' ? ['secShirts', 'secHats', 'secPants'] : sec === 'pants' ? ['secPants', 'secHats', 'secShirts'] : ['secHats', 'secShirts', 'secPants'];
+  order.slice().reverse().forEach(id => body.prepend($('#' + id))); body.scrollTop = 0;
+  openPanel('#look'); drawLook(); sfx.tap();
+}
 function openPets() { lookFromPad = false; openPanel('#petsSheet'); drawPets(); sfx.tap(); }
 function closePanels() {
   if (!panelOpen()) return;
   $('#look').hidden = true; $('#petsSheet').hidden = true; frameView(); cv.focus();
   if (lookBack) { cam.pitch = lookBack.pitch; cam.targetDist = lookBack.dist; lookBack = null; }
-  if (lookFromPad || Math.hypot(ch.x - PAD.x, ch.z - PAD.z) < PAD.r) {   // a short walk off the pad, toward the start
-    autoWalk = { x: 1, z: 0, t: .55 };
-    camSettle = { from: cam.yaw, to: nearYaw(cam.yaw, -Math.PI / 2), t: 0 };
+  const p = padOn && Math.hypot(ch.x - padOn.x, ch.z - padOn.z) < padOn.r ? padOn : null;
+  if (p) {   // a short walk off the pad, toward the shop's middle aisle
+    const dx = -64 - p.x, dz = (p.z < 40 ? 4 : -4), d = Math.hypot(dx, dz);
+    autoWalk = { x: dx / d, z: dz / d, t: .6 };
+    camSettle = { from: cam.yaw, to: nearYaw(cam.yaw, Math.atan2(-dx, -dz)), t: 0 };
   } else camSettle = { from: cam.yaw, to: nearYaw(cam.yaw, rigYaw), t: 0 };
   lookFromPad = false;
 }
@@ -1688,6 +1969,25 @@ async function drawAcc() {
   const cr = g.items.map(id => idx.byId[id].credit).find(Boolean);
   $('#accCredit').hidden = !cr; $('#accCredit').textContent = cr || '';
 }
+/* ---------- Shirts and Pants: the Wardrobe's outfits (/agents/minecraft/skins/), worn a piece at a time ---------- */
+let wardIdx = null;
+const wardLoad = () => wardIdx || (wardIdx = fetch('/mall/wardrobe/index.json').then(r => r.json()));
+const wardName = id => (wardIdx && wardIdx.then ? null : null) || id.replace(/^look-/, '').replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
+async function drawWard() {
+  const w = await wardLoad(), rows = Math.ceil(w.items.length / w.cols);
+  for (const [kind, el, sheet] of [['top', '#shirtGrid', 'shirts'], ['bottom', '#pantsGrid', 'pants']]) {
+    const grid = $(el), cur = kind === 'top' ? S.top : S.bottom;
+    grid.style.setProperty('--atlas', `url(/mall/wardrobe/${sheet}.webp)`); grid.style.setProperty('--aw', w.cols * 100 + '%');
+    grid.innerHTML = w.items.map((it, k) => `<button type="button" data-ward="${it.id}" data-kind="${kind}" class="${cur && cur.ward === it.id ? 'is-on' : ''}" aria-label="${esc(it.name)}" title="${esc(it.name)}"
+      style="background-position:${(k % w.cols) / (w.cols - 1) * 100}% ${Math.floor(k / w.cols) / (rows - 1) * 100}%"></button>`).join('');
+  }
+}
+async function wearPiece(kind, id) {
+  if (kind === 'top') { S.top = WARD(id); if (!S.bottom && !S.player) S.bottom = WARD('look-grug'); }
+  else { S.bottom = WARD(id); if (!S.top && !S.player) S.top = WARD('look-grug'); }
+  persist(); sfx.tap(); await applyLook(); if (!$('#look').hidden) drawWard();
+}
+document.querySelectorAll('.ward').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('[data-ward]'); if (b) wearPiece(b.dataset.kind, b.dataset.ward); }));
 $('#accChips').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { accGroup = b.dataset.g; drawAcc(); } });
 $('#accGrid').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (b) wearAcc(b.dataset.acc); });
 $('#accWorn').addEventListener('click', async e => { const b = e.target.closest('[data-off]'); if (!b) return; S.acc[b.dataset.off] = null; persist(); await putOn(b.dataset.off, null); drawAcc(); });
@@ -1777,7 +2077,7 @@ function step(now) {
   updateBreakables(dt);
   updatePets(dt, t);
   updateStands(t);
-  updatePad(t);
+  updatePad(t); updateStore(dt, t);
   updateBoards(t);
   eggs.forEach((e, i) => { if (!hatching) e.egg.rotation.y = Math.sin(t * 1.5 + i) * .3; });
   FX.update(dt);
@@ -1792,10 +2092,10 @@ function step(now) {
 CAMP = parts.filter(b => !b.noCam);
 G.hydrate();
 showCoins(); drawPetsBtn();
-if (S.candy) openGate(true);
+GATES.forEach(G => { if (S.open[G.id]) openGate(G, true); });
 (async () => {
   requestAnimationFrame(frame);
-  dressStands();
+  dressStands(); dressMannequins(); makeKeeper();
   const q = new URLSearchParams(location.search).get('user');
   if (q) {
     applyLook();

@@ -21,48 +21,48 @@ No reading, no tabs to find, every thing you can do is something you walk up to.
    landing (a spring, stepped at 240 Hz so a slow frame can't blow it up), a lean into running, a bob, dust behind the
    feet, a puff on the jump, a ring of dust on a hard landing, and quiet synth blips (coins, jump, land, hatch).
    Off the island's edge (`fallenPartsHeight` -60) you're back at the start.
-4. **The world is a 4-stud grid** (the owner's rule): `B4` (floors, walls, stands: every corner a
-   multiple of 4, and the texture draws one cell per 4 studs) and `B1` (small things: whole studs). Nothing smaller
-   than 1 stud, nothing on a half stud: breakables and eggs are centred on grid lines and built with even widths so
-   their cubes land on whole studs. Parts meet face to face and never overlap. Soft ground colours (`W`) with the
-   brand's accents on the things you use. Two areas: **the Meadow** (where you start) and **Candy Land** behind a
-   gate (250 coins).
-5. **The ways out are five animated billboards**, spread out along the sand path (Discord and Roblox behind you at the
-   start, Grug shop and Gold at the clearing's way out, itch.io by Candy Land's gate): Discord,
-   the Roblox group, Grug shop (`/packs/`), Grug Gold (`/gold/`), itch.io. Each is a 12 x 7 screen in a 1-stud frame on
-   two 1-stud poles, turned 45 degrees to face you as you walk east (the one place the grid rule bends, the owner's
-   call). The screens are canvases drawn about 24 times a second while you're within 70 studs (`SCREENS`): a chat of
-   pets that never stops, the group doing a wave, the game's own hats on two moving shelves, a gem with rays and falling
-   coins, pets hopping past. Walk up to one (a pill with its verb; E on a keyboard) or click it. **Join** in the corner
-   has the same four follow links.
-6. **The fitting room** is the only walk-in place: a pink booth with three walls and a round pad. Step on
-   the pad and Customize opens, the camera turns to face you and frames you beside the panel; Done (or Esc) walks you
-   a few studs off the pad toward the start, so you can step back on. The big **Customize avatar** button does the
-   same from anywhere. Eight **hat stands** in the booth show the newest hats on little heads: walk up to one and
-   it's on you.
-7. **Customize**: Hats first (every group as a chip, "Get the pack" for pieces from an itch.io pack), then the Roblox
-   player, the skin colours (fixed squares, so they look the same in every browser), the download.
-8. **The world is big and open** (the owner's call): you start in an empty clearing (96 x 96, only grass, flowers and
-   rocks on the ground) looking east down a sand path, with two billboards behind you and two at the way out; then the
-   Meadow (192 x 192: the egg, the fitting room, coins, the itch.io board by the gate), then Candy Land (128 x 128).
-   Ground cover (grass, flowers, rocks, stones) is scattered as instances, off the path and away from things you use. Blocks are
-   flat colour, with no lines between them. There are no hedge walls: the edges are rows of trees (lollipops in Candy
-   Land) over walls you can't see (`edge()`, which the camera passes through). Beyond them is background only: a flat grass disc and
-   a thick forest of Kenney's trees in three rings, each ring of bigger trees further apart, so the forest rises and
-   you can't see through it (the owner had a polygon mountain range taken out). The trees are instances (about 1,000;
-   only those within 14 studs of an edge cast shadows; keep it under about 300k triangles for phones). Decorations (`mall/props/`, CC0, `License.txt` beside each kit): Kenney's Platformer Kit in
-   the Meadow (trees with a 2 x 2 trunk column, flowers, grass, mushrooms, stones, flags at the gate, arrows on the
-   path) and its crates as Candy Land's breakables; the Food Kit as giant sweets in Candy Land (the cake has a
-   collision box).
-9. **Pets**: Kenney's Cube Pets (CC0, `mall/pets/`, `License.txt` beside them; `mall/pets/pics/` are the pack's own
-   previews), with their idle / walk / run / eat clips. You get a Dog on your first visit. Up to four follow you; they
-   go for the nearest coin pile, present, chest or crate within 26 studs (or the one you click), and its coins fly to
-   you. Two eggs: the Meadow egg (40) and the Candy egg (300), each with its odds in `EGGS`; rarity sets a pet's power
-   (`RAR`). The Pets button lists what you have; tap one to send it out or call it back.
+4. **The world is a 4-stud grid of textured blocks** (the owner's rule): `B4` (floors, walls, stands: every corner a
+   multiple of 4) and `B1` (small things: whole studs). Nothing smaller than 1 stud, nothing on a half stud: ores and
+   eggs are centred on grid lines with even widths. Parts meet face to face and never overlap. A part given a tile name
+   (or `{ top, side, bottom }`) draws **one Minecraft texture tile per 4-stud cell**, from the Grug block sheet
+   (`static/textures/blocks/`, see its README: "Pixel Perfection" by XSSheep, CC BY-SA 4.0, by way of the Blockbase
+   engine). **Nearest-neighbour only, no mipmaps** (the owner's call: sharp pixels at any distance).
+5. **The zones**, west to east: an empty start clearing; the **Meadow** (plains, 192 x 192); then three behind castle
+   walls: the **Desert** (sand, sandstone ridges, cacti, dead bushes), **Frost Peak** (snow, an ice path, ice spikes,
+   pines) and the **Badlands** (red sand, mesa cliffs in terracotta bands). Plain outdoor places, nothing fantastical
+   (the owner's call: no sweets, no lava). Each wall (`GATES`, `castleWall`) is stone brick with battlements, two
+   cobblestone towers with a wool banner in the zone's colour and a dark oak portcullis; pay (250 / 1,500 / 6,000) and
+   it lifts into the wall, and stays up (`S.open`).
+6. **What you break is ore and trees**, each kind worth its own amount (`KINDS_B`): coal, oak trees and iron in the
+   Meadow; gold, redstone and lapis in the Desert; spruce trees, diamond and emerald in Frost Peak; gold, emerald and
+   diamond blocks in the Badlands. Up to four pets follow you and go for the nearest one within 26 studs (or the one you
+   click); its coins fly to you. Each zone has an **egg**: a smooth egg on a thin round pad, reachable from every side
+   (Meadow 40, Desert 300, Frost 1,500, Badlands 6,000; odds in `EGGS`, power by rarity in `RAR`).
+7. **The ways out are five animated billboards** along the path (Discord and Roblox behind you at the start, Grug shop
+   and Gold at the clearing's way out, itch.io by the first gate). Each is a 12 x 7 screen in a 1-stud frame on two
+   1-stud poles, turned 45 degrees (the one place the grid rule bends). The screens are canvases drawn about 24 times a
+   second while you're near (`SCREENS`); their words shrink to fit. **Join** in the corner has the same four links.
+8. **The clothing store** (`SHOP`, the Meadow's south-west, open to the sky so the camera stays free): a sign over the
+   door, windows, a counter with a **shopkeeper** (a blocky figure in a blazer and cap who turns to you, waves and says
+   "Welcome in!" when you walk in, or when you click him). Three sections, each with a round pad that opens Customize
+   at that section (`PADS`): **Hats** (eight stands along the west wall: walk into one to wear it), **Shirts** and
+   **Pants** (mannequins along the east wall wearing Wardrobe outfits: walk into one to put it on). Done walks you a
+   few studs off the pad toward the middle aisle. The big **Customize avatar** button opens it from anywhere.
+9. **Customize**: Hats, Shirts and Pants (the 39 Wardrobe outfits from `/agents/minecraft/skins/`, worn a piece at a
+   time: the shirt from one, the pants from another; pictures in `mall/wardrobe/`, made by the snippet in its commit),
+   then the Roblox player, skin colours, the download.
+10. **Decorations and background**: Kenney's Platformer Kit (CC0, `mall/props/platformer/`), re-skinned at load by
+   `pixelate()`: each face takes the block tile closest to its own colour (greens the grass block top, browns oak bark
+   all the way down, greys stone, the rest wool), so everything is pixelated alike. A few trees, flowers and stones in
+   the Meadow, sparse. Beyond the edges, a grass disc and a thick forest of the same trees in three rings, bigger
+   further out, so you can't see through it (instances; only those near an edge cast shadows; keep the whole scene
+   under about 300k triangles for phones).
+11. **Pets**: Kenney's Cube Pets (CC0, `mall/pets/`), with their idle / walk / run / eat clips. A Dog on your first
+   visit; the Pets button lists them.
 
 Saved in this browser only: `localStorage 'grug.mall.v1'` (the look's clothing layers, tone, body colours, player,
-recent players, worn hat and hair, coins, pets, which are out, Candy Land open). No Pearls, no money: coins are only
-for eggs and the gate. Nothing about a visitor leaves the browser.
+recent players, worn hat and hair, coins, pets, which are out, the gates you've opened). No Pearls, no money: coins
+are only for eggs and gates. Nothing about a visitor leaves the browser.
 
 ## Accessories (`mall/acc/`)
 
