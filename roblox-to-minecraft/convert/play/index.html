@@ -239,8 +239,11 @@ body.vc-on,body.vc-on *{cursor:none !important}
 .sw-pop input,.sw-pop select{width:100%;min-width:56px;height:30px;border:1px solid var(--jr-line);border-radius:6px;background:var(--jr-input);color:var(--jr-text);padding:0 8px;font:13px system-ui,sans-serif}
 .sw-pop .jr-ok{margin-top:0}
 .sw-pop .sw-note{margin:0;color:var(--jr-muted);font-size:11px;max-width:240px}
-/* ?backdrop: the converter's scenery (only the world, no interface) */
-html.backdrop body>*:not(#gl){display:none!important}
+/* ?backdrop: the converter's stage (only the world and the character, no interface); .playing: walking about in it */
+html.backdrop:not(.playing) body>*:not(#gl){display:none!important}
+html.backdrop.playing #camChip{display:none!important}
+html.backdrop:not(.playing) #gl{cursor:grab;touch-action:none}
+html.backdrop:not(.playing) #gl.drag{cursor:grabbing}
 html.backdrop body{background:#8fb8ff}
 </style>
 </head>
@@ -2593,6 +2596,7 @@ function cutsceneOn() { return false; }
 function tickMobs() { }
 function tickCutscene() { }
 function cameraView(ex, ey, ez) {
+  if (mode === 'backdrop') return stageCam();
   if (!P.view) { camState.third = false; return null; }
   const cp = Math.cos(P.pitch), dx = -Math.sin(P.yaw) * cp, dy = Math.sin(P.pitch), dz = -Math.cos(P.yaw) * cp, s = P.view === 1 ? -1 : 1;
   let d = 0.2; for (; d < 4; d += 0.1) { const id = getB(Math.floor(ex + dx * s * d), Math.floor(ey + dy * s * d), Math.floor(ez + dz * s * d)); if (id && OPQ[id]) { d -= 0.25; break; } }
@@ -3137,6 +3141,7 @@ function showControls(back) {
 }
 function showPause() {
   if (mode !== 'game') return;
+  if (BACKDROP) { exitPlay(true); return; }
   showMenu('pause', `<h2>Paused</h2>${btn('Resume game', 'pBack')}${btn('Back to skin editor', 'pEditor')}`, 'dim');
   $('pBack').onclick = resume;
   $('pEditor').onclick = backToEditor;
@@ -3505,7 +3510,7 @@ function loadingStep() {
   const b = $('lbar'); if (b) b.style.width = (ready / need * 100) + '%';
   if (ready === need) {
     if (P.needsTop) { placeOnTop(); if (!W.spawn || W.saveAfterLoad) W.spawn = [P.x, P.y, P.z]; P.needsTop = false; P.px = P.x; P.py = P.y; P.pz = P.z; }
-    if (BACKDROP) { P.y += BD.rise; P.px = P.x; P.py = P.y; P.pz = P.z; mode = 'backdrop'; hideMenu(); W.saveAfterLoad = false; parent.postMessage({ type: 'grug-backdrop-ready' }, '*'); return; }
+    if (BACKDROP) { bdSpot = [P.x, P.y, P.z]; mode = 'backdrop'; stageReset(); hideMenu(); W.saveAfterLoad = false; parent.postMessage({ type: 'grug-backdrop-ready' }, '*'); return; }
     mode = 'game'; hideMenu(); hudDirty = true;
     if (W.startDebug) { W.startDebug = false; setDebug(true); }
     updateModeUI();
@@ -3526,6 +3531,7 @@ function unlockPointer() { $('clickplay').style.display = 'none'; }
 document.addEventListener('pointerlockchange', () => {
   if (document.pointerLockElement === glCanvas) { $('clickplay').style.display = 'none'; return; }
   input.lmb = input.rmb = false; input.f = input.b = input.l = input.r = 0; input.jump = input.sneak = false;
+  if (mode === 'game' && BACKDROP) { showClickToPlay(); return; }   // the converter: the mouse is free for its buttons; Esc again ends the walk
   if (mode === 'game' && !uiOpen()) showPause();
 });
 const KEYMAP = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
@@ -3689,24 +3695,84 @@ function gameTick() {
   if (GAME.hooks.onTick) GAME.hooks.onTick();
   if (W.tick % 40 === 0) unloadFar();
 }
-/* BACKDROP (?backdrop): the Roblox to Minecraft converter shows this world behind the character. Always the same seed,
-   the same plains spot, the same camera and noon, so the view is the same for everyone and never lands somewhere odd.
-   Nothing is saved, no interface shows, and once the chunks in view are built it stops drawing (a redraw on resize).
-   ?seed=, ?x=, ?z=, ?yaw=, ?pitch= override it, for choosing a view. */
+/* STAGE (?backdrop): the Roblox to Minecraft converter's character stands here, in this world. Always the same seed, the
+   same plains spot and noon, so everyone sees the same meadow and the camera never lands somewhere odd. The camera orbits
+   the character (drag, wheel, double-click for face on); the character stays put. Nothing is saved and no interface
+   shows; once the chunks are built and nothing moves it stops drawing. The page talks to it with postMessage:
+     → { type: 'grug-skin', png }   the skin to wear (handled by the skin test code)
+     → { type: 'grug-orbit-spin', ms }   one showcase turn of the camera, ending face on
+     → { type: 'grug-play' }   walk about in it (first person, the game's own controls); 'grug-view' { view } picks
+       0 first person, 1 third person from behind, 2 third person from the front; 'grug-edit' goes back to the stage
+     ← { type: 'grug-backdrop-ready' } once it's built; { type: 'grug-play-exit' } when Esc ends the walk
+   ?seed=, ?x=, ?z=, ?yaw= override the spot, for choosing another. */
 const BD_Q = new URLSearchParams(location.search), BACKDROP = BD_Q.has('backdrop');
-const BD = { seed: '1234', x: 78, z: -135, yaw: 5.498, pitch: -0.1, time: 6000, rise: 1.2 };   // a flowery plains meadow, trees on the skyline (chosen December 2026)
-['seed', 'x', 'z', 'yaw', 'pitch', 'time', 'rise'].forEach(k => { if (BD_Q.has(k)) BD[k] = k === 'seed' ? BD_Q.get(k) : +BD_Q.get(k); });
-let bdIdle = 0;
-function backdropFrame(){
-  W.time = BD.time; P.view = 0; P.yaw = BD.yaw; P.pitch = BD.pitch; P.target = null; showHUD = false;
+const BD = { seed: '1234', x: 78, z: -135, yaw: 5.498, time: 6000 };   // a flowery plains meadow, trees on the skyline (chosen December 2026)
+['seed', 'x', 'z', 'yaw', 'time'].forEach(k => { if (BD_Q.has(k)) BD[k] = k === 'seed' ? BD_Q.get(k) : +BD_Q.get(k); });
+const ORBIT = { yaw: BD.yaw, pitch: 0.12, dist: 3.4, aim: 0.05, spin: null };   // aim: how far above P.y the camera looks (the middle of the body)   // the camera looks along yaw, as the player's would
+let bdIdle = 0, bdSpot = null;
+const bdWake = () => { bdIdle = 0; };
+function stageCam(){   // the orbit camera around the character's middle
+  camState.third = true;
+  const tx = P.x, ty = P.y + ORBIT.aim, tz = P.z, cp = Math.cos(ORBIT.pitch);
+  const dx = -Math.sin(ORBIT.yaw) * cp, dy = -Math.sin(ORBIT.pitch), dz = -Math.cos(ORBIT.yaw) * cp;   // the way it looks
+  // never inside a tree or a hill: come in front of the first solid block between the character and the camera
+  let d = 0.3; for (; d < ORBIT.dist; d += 0.1) { const id = getB(Math.floor(tx - dx * d), Math.floor(ty - dy * d), Math.floor(tz - dz * d)); if (id && OPQ[id]) { d -= 0.3; break; } }
+  d = Math.max(0.8, Math.min(d, ORBIT.dist));
+  return { x: tx - dx * d, y: ty - dy * d, z: tz - dz * d, yaw: ORBIT.yaw, pitch: ORBIT.pitch };
+}
+function backdropFrame(now){
+  W.time = BD.time; P.target = null; showHUD = false;
+  if (ORBIT.spin) { const k = Math.min(1, (now - ORBIT.spin.at) / ORBIT.spin.ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    ORBIT.yaw = ORBIT.spin.from + e * Math.PI * 2; bdIdle = 0; if (k >= 1) ORBIT.spin = null; }
   const before = chunkUpdates;
   processChunks(isTouch ? 6 : 10);
   if (chunkUpdates !== before || W.dirtyBD) { bdIdle = 0; W.dirtyBD = false; }
-  if (bdIdle++ < 30) drawWorld(0);   // keep drawing while chunks land, then leave the last picture up
+  if (bdIdle++ < 30) drawWorld(0);   // keep drawing while chunks land or the camera moves, then leave the last picture up
+}
+function stageReset(){   // back on the spot, facing the camera's starting place
+  if (bdSpot) { P.x = bdSpot[0]; P.y = bdSpot[1]; P.z = bdSpot[2]; }
+  P.px = P.x; P.py = P.y; P.pz = P.z; P.mx = P.my = P.mz = 0; P.yaw = BD.yaw + Math.PI; P.pitch = 0; P.view = 0;
+  ORBIT.yaw = BD.yaw; ORBIT.pitch = 0.12; ORBIT.spin = null; bdWake();
+}
+function startPlay(){
+  if (mode !== 'backdrop') return;
+  document.documentElement.classList.add('playing');
+  P.yaw = ORBIT.yaw; P.pitch = 0; P.view = 0; showHUD = true; mode = 'game'; hideMenu(); hudDirty = true; updateModeUI();
+  if (!isTouch) showClickToPlay();
+}
+function exitPlay(tell){
+  if (mode !== 'game') return;
+  if (document.pointerLockElement) document.exitPointerLock();
+  hideMenu(); document.documentElement.classList.remove('playing'); mode = 'backdrop'; stageReset();
+  if (tell) parent.postMessage({ type: 'grug-play-exit' }, '*');
+}
+if (BACKDROP) {
+  addEventListener('message', e => {
+    const d = e.data || {};
+    if (d.type === 'grug-skin') bdWake();
+    else if (d.type === 'grug-orbit-spin' && mode === 'backdrop') { const two = Math.PI * 2; ORBIT.spin = { from: BD.yaw + Math.round((ORBIT.yaw - BD.yaw) / two) * two, at: performance.now(), ms: d.ms || 2800 }; ORBIT.pitch = 0.12; }
+    else if (d.type === 'grug-play') startPlay();
+    else if (d.type === 'grug-edit') exitPlay(false);
+    else if (d.type === 'grug-view' && mode === 'game') { P.view = [0, 1, 2].includes(d.view) ? d.view : 0; hudDirty = true; }
+  });
+  // the orbit: drag to turn round the character, wheel (or pinch) to come closer, double-click for face on
+  let drag = null; const pts = new Map();
+  addEventListener('pointerdown', e => { if (mode !== 'backdrop') return; pts.set(e.pointerId, [e.clientX, e.clientY]); drag = [e.clientX, e.clientY]; ORBIT.spin = null; glCanvas && glCanvas.classList.add('drag'); });
+  addEventListener('pointermove', e => {
+    if (mode !== 'backdrop' || !drag || !pts.has(e.pointerId)) return;
+    if (pts.size === 2) { const [a, b] = [...pts.values()], d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); pts.set(e.pointerId, [e.clientX, e.clientY]);
+      const [c, f] = [...pts.values()], d1 = Math.hypot(c[0] - f[0], c[1] - f[1]); ORBIT.dist = clamp(ORBIT.dist * d0 / Math.max(1, d1), 1.6, 6); bdWake(); return; }
+    ORBIT.yaw += (e.clientX - drag[0]) * 0.01; ORBIT.pitch = clamp(ORBIT.pitch + (e.clientY - drag[1]) * 0.006, 0.02, 0.9);   // never below the character's middle: no peeking under the grass
+    drag = [e.clientX, e.clientY]; pts.set(e.pointerId, drag); bdWake();
+  });
+  const up = e => { pts.delete(e.pointerId); if (!pts.size) { drag = null; glCanvas && glCanvas.classList.remove('drag'); } };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  addEventListener('wheel', e => { if (mode !== 'backdrop') return; ORBIT.dist = clamp(ORBIT.dist * (1 + Math.sign(e.deltaY) * 0.08), 1.6, 6); bdWake(); }, { passive: true });
+  addEventListener('dblclick', () => { if (mode !== 'backdrop') return; const two = Math.PI * 2; ORBIT.spin = null; ORBIT.yaw = BD.yaw + Math.round((ORBIT.yaw - BD.yaw) / two) * two; ORBIT.pitch = 0.12; bdWake(); });
 }
 function frame(now) {
   requestAnimationFrame(frame);
-  if (mode === 'backdrop') { backdropFrame(); return; }
+  if (mode === 'backdrop') { backdropFrame(now); return; }
   let dt = now - lastT; lastT = now; if (dt > 250) dt = 250;
   pollPad(dt / 1000);
   frames++; if (now - fpsT > 1000) { fps = frames; frames = 0; fpsT = now; chunkUpdShown = chunkUpdates; chunkUpdates = 0; }
@@ -3750,7 +3816,8 @@ async function boot() {
     startNewWorld(-1, 'Backdrop', BD.seed, { type: 'infinite' });
     W.saveAfterLoad = false;
     if (BD.x != null && BD.z != null) { P.x = BD.x + .5; P.z = BD.z + .5; }
-    P.yaw = BD.yaw; P.pitch = BD.pitch; P.view = 0; P.needsTop = true; P.px = P.x; P.pz = P.z;
+    P.yaw = BD.yaw + Math.PI; P.pitch = 0; P.view = 0; P.needsTop = true; P.px = P.x; P.pz = P.z;
+    addEventListener('resize', () => { updateScale(); });
     addEventListener('resize', () => { if (W) W.dirtyBD = true; });
   } else { updateScale(); updateModeUI(); loadSkin(); startNewWorld(-1, 'Skin test', '', { type: 'infinite' }); }
   requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });

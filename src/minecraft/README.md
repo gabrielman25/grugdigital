@@ -92,3 +92,11 @@ in December 2026 for bright classic shirts and pants that convert well (pale or 
 and shown by their avatar picture only, via `/api/roblox?thumbs=`: their names never appear on the page (the preview
 says "Example avatar", the tiles say "Example"). Four random ones sit under the welcome card's button; all eight are in
 the Avatars tab. If a member changes into something that converts badly or leaves the group, swap their id.
+
+**The stage** (December 2026): the character stands in the test game's world, `play/index.html?backdrop` in a frame
+behind the editor (fixed seed `1234`, the plains spot at 78, -135, noon). The game draws the player model with the
+skin the editor sends (`grug-skin`); the camera orbits the character (drag, wheel or pinch, double-click for face on),
+stays at or above the character's middle and comes in front of any block in the way. Until the world is built (or on a
+browser without WebGL 2) the editor's own mannequin shows instead. **Play** hides the editor and hands the world over to
+the game in first person (`grug-play`); the top-left button picks first person, third person from behind or from the
+front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), brings the editor back on the spot.
