@@ -79,8 +79,10 @@ hair below the head hangs behind the torso from z = 3, and `@hair` registers eac
 first), `gen13.py` (ten boys' hairstyles on the same helpers), `gen14.py` (four head pieces made to match four women's
 skins: a straw sun hat, a sun visor, a fascinator and a fedora, each hat's main ramp the hue its skin is coloured in;
 `gen15.py` (four beach head pieces for four more skins: a snorkel mask with its tube, a bucket hat, a hibiscus clip
-and a headscarf; `gen15.HATS` is the list the build uses). Add a hat as a function returning a `Hat` and append it to
-`gen15.HATS` (or a newer `genN.py` that extends it), with its display name in `NAMES` in `build.py`.
+and a headscarf), `gen16.py` (the mall pack: eight head pieces for the Grug Mall's Minecraft character, `/mall/` on
+`main`: a dino hood, a chicken hat, a traffic cone, a bear beanie, a gamer headset, devil horns, a flat snapback, a
+sprout; `gen16.HATS` is the list the build uses). Add a hat as a function returning a `Hat` and append it to
+`gen16.HATS` (or a newer `genN.py` that extends it), with its display name in `NAMES` in `build.py`.
 
 ## The Allumeria model (`allumeria.py`)
 

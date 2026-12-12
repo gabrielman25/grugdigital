@@ -73,6 +73,15 @@ OVERRIDE = {
     ('wanderer_hood', 'brim_left'): {1: (-1, 7)},
     ('wanderer_hood', 'brim_right'): {1: (-1, 7)},
     ('space_helmet', 'shell'): {1: (-1, 7)},
+    ('dino_hood', 'shell'): {1: (-1, 7)},                 # the mall pack's hood hangs below the base like the wanderer's
+    ('dino_hood', 'cheek_left'): {1: (-1, 7)},
+    ('dino_hood', 'cheek_right'): {1: (-1, 7)},
+    ('chicken_hat', 'body'): {0: (-3, 3)},                # the hen keeps her classic width, so her head and comb
+    ('chicken_hat', 'hen_head'): {0: (-2, 2)},            # stay narrower than the body under them
+    ('chicken_hat', 'foot_left'): {0: (-4, -2)},
+    ('chicken_hat', 'foot_right'): {0: (2, 4)},
+    ('gamer_headset', 'boom'): {1: (1, 2)},               # the mic's boom keeps a little height on this head
+    ('gamer_headset', 'mic'): {1: (0, 3)},
     ('great_helm', 'shell'): {1: (-1, 7)},
     ('unicorn_horn', 'mane_top'): {2: (2, 5)},          # clear of the band
     ('unicorn_horn', 'horn_0'): {0: (-1.5, 1.5)},       # keeps its width, clear of the ears              # covers the whole head, as on the classic head
