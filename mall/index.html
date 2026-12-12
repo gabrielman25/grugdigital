@@ -405,7 +405,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 6000);
-scene.fog = new THREE.Fog(0xcfe7f7, 300, 1400);
+scene.fog = new THREE.Fog(0xcfe7f7, 180, 760);
 
 /* ---------- sky and light ---------- */
 const sky = new THREE.Mesh(new THREE.SphereGeometry(4000, 32, 16), new THREE.ShaderMaterial({
@@ -482,11 +482,18 @@ function label(text, x, y, z, w, accent) {
 /* ================================================================
    The island: the Meadow (where you start) and Candy Land behind a gate
    ================================================================ */
-// the Meadow, 192 x 192: a sand square in the middle, grass round it, a sand path east to Candy Land (slabs, flush)
+// the clearing where you start, 96 x 96: nothing in it but grass, and a sand path east into the Meadow
+B4(-192, -4, -48, -96, 0, -8, W.grass, { tag: 'floor' });
+B4(-192, -4, 8, -96, 0, 48, W.grass, { tag: 'floor' });
+B4(-192, -4, -8, -148, 0, 8, W.grass, { tag: 'floor' });
+B4(-148, -4, -8, -96, 0, 8, W.sand, { tag: 'floor' });
+// the Meadow, 192 x 192: a sand square in the middle, grass round it, the path across it to Candy Land (slabs, flush)
 B4(-24, -4, -24, 24, 0, 24, W.sand, { tag: 'floor' });
 B4(-96, -4, -96, 96, 0, -24, W.grass, { tag: 'floor' });
 B4(-96, -4, 24, 96, 0, 96, W.grass, { tag: 'floor' });
-B4(-96, -4, -24, -24, 0, 24, W.grass, { tag: 'floor' });
+B4(-96, -4, -24, -24, 0, -8, W.grass, { tag: 'floor' });
+B4(-96, -4, 8, -24, 0, 24, W.grass, { tag: 'floor' });
+B4(-96, -4, -8, -24, 0, 8, W.sand, { tag: 'floor' });
 B4(24, -4, -24, 96, 0, -8, W.grass, { tag: 'floor' });
 B4(24, -4, 8, 96, 0, 24, W.grass, { tag: 'floor' });
 B4(24, -4, -8, 96, 0, 8, W.sand, { tag: 'floor' });   // the path to Candy Land
@@ -494,7 +501,8 @@ B4(24, -4, -8, 96, 0, 8, W.sand, { tag: 'floor' });   // the path to Candy Land
 B4(96, -4, -64, 224, 0, 64, W.candy, { tag: 'floor' });
 // the edges are rows of trees (and lollipops in Candy Land) over walls you can't see; the camera passes through them
 const edge = (x0, z0, x1, z1) => { B4(x0, 0, z0, x1, 16, z1, 0, { noCam: true }).mesh.visible = false; };
-edge(-100, -100, 100, -92); edge(-100, 92, 100, 100); edge(-100, -92, -92, 92);
+edge(-100, -100, 100, -92); edge(-100, 92, 100, 100); edge(-100, -92, -92, -24); edge(-100, 24, -92, 92);   // open to the clearing
+edge(-196, -52, -96, -48); edge(-196, 48, -96, 52); edge(-196, -48, -192, 48);                                  // the clearing
 edge(88, -92, 96, -8); edge(88, 8, 96, 92);                       // between the two areas, with the gate in the gap
 edge(96, -68, 228, -60); edge(96, 60, 228, 68); edge(216, -60, 228, 60);
 const gate = B4(88, 0, -8, 96, 12, 8, C.pink, { tag: 'gate' });
@@ -649,19 +657,19 @@ function updateBoards(t) {
     b.last = t; b.draw(b.g, 960, 560, t); b.tex.needsUpdate = true;
   }
 }
-const NW = -Math.PI / 4, SW = -3 * Math.PI / 4;   // facing south-west (north side of the path), north-west (south side)
-billboard(24, -16, NW, 'blue', 'discord', { name: 'Grug Discord', verb: 'Join', icon: 'speech_bubble', href: DISCORD });
-billboard(38, 16, SW, 'green', 'roblox', { name: 'Roblox group', verb: 'Join', icon: 'people', href: ROBLOX_GROUP });
-billboard(52, -16, NW, 'lime', 'shop', { name: 'Grug shop', verb: 'Shop', icon: 'shop', href: '/packs/' });
-billboard(66, 16, SW, 'purple', 'gold', { name: 'Grug Gold', verb: 'See', icon: 'gem', href: '/gold/' });
+const NW = -Math.PI / 4, SW = -3 * Math.PI / 4, NE = Math.PI / 4, SE = 3 * Math.PI / 4;   // facing south-west (north side of the path), north-west (south side)
+billboard(-176, -20, NE, 'blue', 'discord', { name: 'Grug Discord', verb: 'Join', icon: 'speech_bubble', href: DISCORD });
+billboard(-176, 20, SE, 'green', 'roblox', { name: 'Roblox group', verb: 'Join', icon: 'people', href: ROBLOX_GROUP });
+billboard(-112, -20, NW, 'lime', 'shop', { name: 'Grug shop', verb: 'Shop', icon: 'shop', href: '/packs/' });
+billboard(-112, 20, SW, 'purple', 'gold', { name: 'Grug Gold', verb: 'See', icon: 'gem', href: '/gold/' });
 billboard(78, -16, NW, 'orange', 'itch', { name: 'Grug on itch.io', verb: 'Follow', icon: 'heart', href: 'https://polysw.itch.io/' });
 
 /* ---------- the fitting room: a booth with a round pad, and hats on stands ---------- */
-const PAD = { x: -48, z: 16, r: 3.6 };
-B4(-64, 0, 4, -40, 8, 8, W.booth);           // three walls, open toward the start
-B4(-64, 0, 24, -40, 8, 28, W.booth);
-B4(-64, 0, 8, -60, 8, 24, W.booth);
-B1(-52, 0, 12, -44, 1, 20, C.white);          // the pad's base
+const PAD = { x: -48, z: 36, r: 3.6 };
+B4(-64, 0, 24, -40, 8, 28, W.booth);         // three walls, open to the east
+B4(-64, 0, 44, -40, 8, 48, W.booth);
+B4(-64, 0, 28, -60, 8, 44, W.booth);
+B1(-52, 0, 32, -44, 1, 40, C.white);          // the pad's base
 const padRing = (() => {
   const g = new THREE.Group();
   const disc = new THREE.Mesh(new THREE.CircleGeometry(PAD.r, 48), new THREE.MeshBasicMaterial({ color: C.pink, transparent: true, opacity: .55 }));
@@ -672,7 +680,7 @@ const padRing = (() => {
 })();
 const padLabel = label('Customize', PAD.x, 9, PAD.z, 7, 'pink');
 // the hat stands: the newest hats, each on a little head; walk into one to put it on
-const STANDS = [[-58, 8], [-54, 8], [-50, 8], [-46, 8], [-58, 22], [-54, 22], [-50, 22], [-46, 22]];
+const STANDS = [[-58, 28], [-54, 28], [-50, 28], [-46, 28], [-58, 42], [-54, 42], [-50, 42], [-46, 42]];
 const standHats = ['dino_hood', 'chicken_hat', 'traffic_cone', 'bear_beanie', 'gamer_headset', 'devil_horns', 'flat_snapback', 'sprout'];
 const stands = STANDS.map(([x0, z0], i) => { B1(x0, 0, z0, x0 + 2, 2, z0 + 2, C.white); return { x: x0 + 1, z: z0 + 1, id: standHats[i], group: null, near: false }; });
 
@@ -752,7 +760,7 @@ function hpBar() {   // turned to face the camera every frame
   return { group, fill };
 }
 [[-60, -60], [-36, -68], [-12, -60], [12, -60], [36, -68], [60, -64], [-68, -28], [-44, -12], [-20, -20], [8, -36], [-4, -44], [80, -72],
- [-36, 76], [36, 76], [76, 76], [-76, 76], [-76, -4], [0, 60], [56, 48], [-56, 48], [64, -40], [-24, 44]]
+ [-36, 76], [36, 76], [76, 76], [-76, 76], [-76, -28], [0, 60], [56, 48], [-80, 36], [64, -40], [-24, 44]]
   .forEach(([x, z], i) => addBreakable(i % 4 === 3 ? 'present' : 'pile', x, z, 1));
 [[116, -44], [140, -52], [164, -44], [188, -52], [208, -40], [116, 44], [140, 52], [164, 44], [188, 52], [208, 40], [128, -20], [128, 20], [176, -20], [176, 20]]
   .forEach(([x, z], i) => addBreakable(i % 2 ? 'crate' : 'chest', x, z, 2));
@@ -779,7 +787,7 @@ const MAX_EQ = 4;
 const P = (name, x, z, sc, rot) => prop('platformer/' + name, x, z, sc, rot);
 [[-72, -72], [-84, -58], [72, -48], [-80, 52], [-66, 64], [62, 66], [16, 80], [-16, 82], [40, -82], [-44, -82], [84, 40]]
   .forEach(([x, z], i) => { P(i % 3 === 1 ? 'tree-pine' : 'tree', x, z, 6, (i % 4) * Math.PI / 2); B1(x - 1, 0, z - 1, x + 1, 8, z + 1, 0).mesh.visible = false; });
-[['flowers', -76, -68], ['grass', -48, -40], ['mushrooms', -68, 4], ['flowers-tall', -12, -76], ['grass', 28, -44], ['rocks', 68, -80], ['flowers', -4, 76],
+[['flowers', -76, -68], ['grass', -48, -40], ['mushrooms', -70, 18], ['flowers-tall', -12, -76], ['grass', 28, -44], ['rocks', 68, -80], ['flowers', -4, 76],
  ['grass', 20, 60], ['mushrooms', 76, 60], ['flowers-tall', -44, 60], ['stones', 4, -28], ['plant', -32, 52], ['flowers', 60, -48], ['grass', -60, -36],
  ['flowers', 44, 52], ['mushrooms', -52, -68], ['flowers-tall', 20, -72], ['plant', 68, 48], ['grass', -20, 68], ['flowers', 28, 72],
  ['rocks', -84, 20], ['flowers', -36, -48], ['grass', 48, 84], ['flowers-tall', 84, -84], ['stones', -60, 84], ['flowers', 8, 40]]
@@ -797,45 +805,14 @@ F('donut-sprinkles', 124, -32, 30, .4); F('donut-chocolate', 124, 32, 30, 1.2);
 F('cupcake', 204, -24, 18, 0); F('sundae', 204, 24, 14, 0); F('ice-cream', 128, -56, 16, 1); F('popsicle', 128, 56, 16, 2);
 F('candy-bar', 176, -36, 26, .2); F('donut-sprinkles', 152, -36, 30, 2); F('cupcake', 152, 36, 18, 1); F('sundae', 176, 0, 14, .5); F('cookie-chocolate', 176, 36, 40, 0); F('cherries', 104, -46, 34, 0); F('strawberry', 104, 46, 34, 0);
 
-/* ---------- beyond the edges: a forest on rolling hills that climb into a range of snowy mountains ----------
-   Background only: one ground mesh of flat-shaded triangles, and Kenney's trees drawn as instances (cheap). */
-const AREAS = [[-96, -96, 96, 96], [96, -64, 224, 64]];
+/* ---------- beyond the edges: a thick forest of Kenney's trees on a flat meadow, the trees bigger the further out
+   they stand, so the forest rises like a hill and you can't see through it. Drawn as instances (a few draw calls). */
+const AREAS = [[-192, -48, -96, 48], [-96, -96, 96, 96], [96, -64, 224, 64]];
 const outside = (x, z) => Math.min(...AREAS.map(([x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1))));
 const hash = (x, z) => { const h = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return h - Math.floor(h); };
-const vnoise = (x, z) => { const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
-  const a = hash(xi, zi), b = hash(xi + 1, zi), c = hash(xi, zi + 1), d = hash(xi + 1, zi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
-const fbm = (x, z) => (vnoise(x, z) * 4 + vnoise(x * 2.1, z * 2.1) * 2 + vnoise(x * 4.3, z * 4.3)) / 7;
-const smooth = (a, b, t) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
-function groundH(x, z) {
-  const d = outside(x, z); if (d <= 0) return -.2;
-  const hills = smooth(6, 70, d) * (3 + fbm(x * .02, z * .02) * 16);
-  const ridge = 1 - Math.abs(fbm(x * .0045 + 9, z * .0045 + 4) * 2 - 1);
-  const peaks = smooth(200, 620, d) * (1 - smooth(950, 1150, d) * .8) * (90 + Math.pow(ridge, 2.2) * 360);
-  return -.2 + hills + peaks;
-}
-(function ground() {
-  const N = 120, SZ = 2400, cx = 64, step = SZ / N, pos = [], col = [];
-  const grass = new THREE.Color(W.grass), forest = new THREE.Color(0x6E9F55), dark = new THREE.Color(0x52804A),
-    rock = new THREE.Color(0x9C968B), rock2 = new THREE.Color(0x857F76), snow = new THREE.Color(0xF2F5F8), c = new THREE.Color();
-  const H = []; for (let i = 0; i <= N; i++) { H.push([]); for (let j = 0; j <= N; j++) H[i].push(groundH(cx - SZ / 2 + i * step, -SZ / 2 + j * step)); }
-  const tri = (a, b, e) => {
-    const top = Math.max(a[1], b[1], e[1]), mid = (a[1] + b[1] + e[1]) / 3, spread = top - Math.min(a[1], b[1], e[1]);
-    if (top < 0) return;
-    const n = hash(a[0], a[2]);
-    if (mid < 4) c.copy(grass); else if (mid < 90) c.copy(n < .5 ? forest : dark);
-    else if (mid < 230 || spread > 70) c.copy(n < .5 ? rock : rock2); else c.copy(snow);
-    for (const p of [a, b, e]) { pos.push(p[0], p[1], p[2]); col.push(c.r, c.g, c.b); }
-  };
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-    const x0 = cx - SZ / 2 + i * step, z0 = -SZ / 2 + j * step, x1 = x0 + step, z1 = z0 + step;
-    const p00 = [x0, H[i][j], z0], p10 = [x1, H[i + 1][j], z0], p01 = [x0, H[i][j + 1], z1], p11 = [x1, H[i + 1][j + 1], z1];
-    tri(p00, p01, p10); tri(p10, p01, p11);
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
-  m.receiveShadow = true; scene.add(m);
+(function ground() {   // the grass under the forest, out to where the fog takes over
+  const m = new THREE.Mesh(new THREE.CircleGeometry(1400, 48), new THREE.MeshLambertMaterial({ color: W.grass }));
+  m.rotation.x = -Math.PI / 2; m.position.set(64, -.2, 0); m.receiveShadow = true; scene.add(m);
 })();
 async function forest(name, list, shadow) {   // one InstancedMesh per piece of the tree: hundreds of trees for a few draw calls
   if (!list.length) return;
@@ -850,19 +827,37 @@ async function forest(name, list, shadow) {   // one InstancedMesh per piece of 
 }
 (function trees() {
   const near = { tree: [], 'tree-pine': [], 'tree-pine-small': [] }, far = { tree: [], 'tree-pine': [], 'tree-pine-small': [] };
-  const put = (k, x, z, s) => (outside(x, z) < 30 ? near : far)[k].push([x, groundH(x, z) + (outside(x, z) > 0 ? -.3 : 0), z, s, hash(z, x) * 6.28]);
+  const put = (k, x, z, s) => (outside(x, z) < 14 ? near : far)[k].push([x, -.2, z, s, hash(z, x) * 6.28]);
   // the edges: a line of trees just inside each wall
   for (let x = -92; x <= 92; x += 8) { put(x % 16 ? 'tree' : 'tree-pine', x, -92, 6 + hash(x, 1) * 2); put(x % 16 ? 'tree-pine' : 'tree', x, 92, 6 + hash(x, 2) * 2); }
-  for (let z = -84; z <= 84; z += 8) put(z % 16 ? 'tree' : 'tree-pine', -92, z, 6 + hash(z, 3) * 2);
+  for (let z = -84; z <= 84; z += 8) if (Math.abs(z) > 28) put(z % 16 ? 'tree' : 'tree-pine', -92, z, 6 + hash(z, 3) * 2);
+  for (let x = -188; x <= -100; x += 8) { put(x % 16 ? 'tree-pine' : 'tree', x, -44, 6 + hash(x, 5) * 2); put(x % 16 ? 'tree' : 'tree-pine', x, 44, 6 + hash(x, 6) * 2); }
+  for (let z = -36; z <= 36; z += 8) put(z % 16 ? 'tree-pine' : 'tree', -188, z, 6 + hash(z, 7) * 2);
   for (let z = -84; z <= 84; z += 8) if (Math.abs(z) > 12) put(z % 16 ? 'tree-pine' : 'tree', 92, z, 6 + hash(z, 4) * 2);
-  // the forest beyond: thick by the edges, thinning out up the hills (big trees further out, so fewer fill the view)
-  for (let x = -260; x <= 380; x += 12) for (let z = -260; z <= 260; z += 12) {
-    const jx = x + (hash(x, z) - .5) * 10, jz = z + (hash(z, x) - .5) * 10, d = outside(jx, jz);
-    if (d < 5 || d > 150 || hash(jx * 3, jz * 3) > 1.1 - d / 120) continue;
-    const r = hash(jx, jz * 7);
-    put(r < .45 ? 'tree-pine' : r < .7 ? 'tree-pine-small' : 'tree', jx, jz, 7 + hash(jz, jx * 5) * 5 + d / 30);
-  }
+  // the forest beyond, in three rings, each of bigger trees further apart: no gaps to see through
+  const ring = (d0, d1, step, s0, s1) => {
+    for (let x = -192 - d1; x <= 224 + d1; x += step) for (let z = -96 - d1; z <= 96 + d1; z += step) {
+      const jx = x + (hash(x, z) - .5) * step * .8, jz = z + (hash(z, x) - .5) * step * .8, d = outside(jx, jz);
+      if (d < d0 || d >= d1) continue;
+      const r = hash(jx, jz * 7);
+      put(r < .5 ? 'tree-pine' : r < .65 ? 'tree-pine-small' : 'tree', jx, jz, s0 + hash(jz, jx * 5) * (s1 - s0));
+    }
+  };
+  ring(4, 30, 10, 6, 9.5); ring(30, 70, 15, 11, 16); ring(70, 120, 26, 19, 28);
   for (const k in near) { forest(k, near[k], true); forest(k, far[k], false); }
+})();
+(function groundCover() {
+  const kinds = { grass: [], 'flowers': [], 'flowers-tall': [], rocks: [], stones: [], plant: [], mushrooms: [] };
+  const busy = [...breakables.map(b => [b.x, b.z, 5]), ...boards.map(b => [b.x, b.z, 9]), ...eggs.map(e => [e.x, e.z, 9]), [PAD.x, PAD.z, 14], [152, 0, 10]];
+  for (const [x0, z0, x1, z1] of [[-188, -44, -100, 44], [-90, -90, 90, 90]]) for (let x = x0; x <= x1; x += 6) for (let z = z0; z <= z1; z += 6) {
+    const jx = x + (hash(x, z) - .5) * 5, jz = z + (hash(z, x) - .5) * 5, r = hash(jx * 2, jz * 3);
+    if (r > .5 || Math.abs(jz) < 11 || (Math.abs(jx) < 26 && Math.abs(jz) < 26)) continue;   // off the path and the sand square
+    if (jx > -66 && jx < -38 && jz > 22 && jz < 50) continue;                                   // out of the fitting room
+    if (busy.some(([bx, bz, br]) => Math.hypot(jx - bx, jz - bz) < br)) continue;
+    const k = r < .26 ? 'grass' : r < .34 ? 'flowers' : r < .39 ? 'flowers-tall' : r < .43 ? 'rocks' : r < .46 ? 'stones' : r < .48 ? 'plant' : 'mushrooms';
+    kinds[k].push([jx, -.2, jz, 3 + hash(jz, jx) * 2.5, hash(jx, 9) * 6.28]);
+  }
+  for (const k in kinds) forest(k, kinds[k], false);
 })();
 
 const petModels = new Map();
@@ -963,9 +958,9 @@ function setSkin(src) {
 
 
 /* ---------- the character, its R6 poses and a bit of squash and stretch ---------- */
-const SPAWN = [0, 3.5, 16];
+const SPAWN = [-152, 3.5, 0];
 const ch = makeCharacter(...SPAWN);
-let prevPos = { x: ch.x, y: ch.y, z: ch.z }, rigYaw = 0;
+let prevPos = { x: ch.x, y: ch.y, z: ch.z }, rigYaw = -Math.PI / 2;
 const joint = { rs: 0, ls: 0, rh: 0, lh: 0 };
 let walkT = 0;
 const squash = { v: 1, vel: 0 };   // body height scale, as a spring back to 1
@@ -1052,7 +1047,7 @@ const sfx = (() => {
 /* ================================================================
    Camera (Roblox's: orbit, zoom, shift lock, first person) and input
    ================================================================ */
-const cam = { yaw: 0, pitch: 0.32, dist: 16, targetDist: 16 };
+const cam = { yaw: -Math.PI / 2, pitch: 0.32, dist: 16, targetDist: 16 };
 const CAM_MIN = 0.5, CAM_MAX = 90, PITCH_LIMIT = 1.396;
 let shiftLock = false, inFirstPerson = false, CAMP = null;
 function rayBox(ox, oy, oz, dx, dy, dz, b, tMax) {
@@ -1509,7 +1504,7 @@ let playing = false, camSettle = null;
 function startPlaying() {
   $('#start').hidden = true; $('#obPv').hidden = true; $('#obForm').hidden = false;
   playing = true; document.body.classList.add('playing'); cam.pitch = 0.32; cam.targetDist = 16;
-  camSettle = { from: cam.yaw, to: Math.round(cam.yaw / (Math.PI * 2)) * Math.PI * 2, t: 0 };
+  rigYaw = -Math.PI / 2; camSettle = { from: cam.yaw, to: nearYaw(cam.yaw, -Math.PI / 2), t: 0 };   // looking east, down the path
   cv.focus();
   if (!S.pets.length) {   // your first pet, straight away
     const p = { id: 'first', kind: 'dog' }; S.pets.push(p); S.eq = ['first']; persist(); drawPetsBtn();

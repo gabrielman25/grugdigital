@@ -27,7 +27,8 @@ No reading, no tabs to find, every thing you can do is something you walk up to.
    their cubes land on whole studs. Parts meet face to face and never overlap. Soft ground colours (`W`) with the
    brand's accents on the things you use. Two areas: **the Meadow** (where you start) and **Candy Land** behind a
    gate (250 coins).
-5. **The ways out are five animated billboards** along the sand path from the start to Candy Land's gate: Discord,
+5. **The ways out are five animated billboards**, spread out along the sand path (Discord and Roblox behind you at the
+   start, Grug shop and Gold at the clearing's way out, itch.io by Candy Land's gate): Discord,
    the Roblox group, Grug shop (`/packs/`), Grug Gold (`/gold/`), itch.io. Each is a 12 x 7 screen in a 1-stud frame on
    two 1-stud poles, turned 45 degrees to face you as you walk east (the one place the grid rule bends, the owner's
    call). The screens are canvases drawn about 24 times a second while you're within 70 studs (`SCREENS`): a chat of
@@ -41,12 +42,15 @@ No reading, no tabs to find, every thing you can do is something you walk up to.
    it's on you.
 7. **Customize**: Hats first (every group as a chip, "Get the pack" for pieces from an itch.io pack), then the Roblox
    player, the skin colours (fixed squares, so they look the same in every browser), the download.
-8. **The world is big and open** (the owner's call): the Meadow is 192 x 192 studs, Candy Land 128 x 128. Blocks are
+8. **The world is big and open** (the owner's call): you start in an empty clearing (96 x 96, only grass, flowers and
+   rocks on the ground) looking east down a sand path, with two billboards behind you and two at the way out; then the
+   Meadow (192 x 192: the egg, the fitting room, coins, the itch.io board by the gate), then Candy Land (128 x 128).
+   Ground cover (grass, flowers, rocks, stones) is scattered as instances, off the path and away from things you use. Blocks are
    flat colour, with no lines between them. There are no hedge walls: the edges are rows of trees (lollipops in Candy
-   Land) over walls you can't see (`edge()`, which the camera passes through). Beyond them is background only: one
-   flat-shaded ground mesh (`groundH`: forest on rolling hills that climb into a range of snowy mountains) and Kenney's
-   trees drawn as instances (about 700, only the ones within 30 studs of an edge cast shadows; keep it near 200k
-   triangles for phones). Decorations (`mall/props/`, CC0, `License.txt` beside each kit): Kenney's Platformer Kit in
+   Land) over walls you can't see (`edge()`, which the camera passes through). Beyond them is background only: a flat grass disc and
+   a thick forest of Kenney's trees in three rings, each ring of bigger trees further apart, so the forest rises and
+   you can't see through it (the owner had a polygon mountain range taken out). The trees are instances (about 1,000;
+   only those within 14 studs of an edge cast shadows; keep it under about 300k triangles for phones). Decorations (`mall/props/`, CC0, `License.txt` beside each kit): Kenney's Platformer Kit in
    the Meadow (trees with a 2 x 2 trunk column, flowers, grass, mushrooms, stones, flags at the gate, arrows on the
    path) and its crates as Candy Land's breakables; the Food Kit as giant sweets in Candy Land (the cake has a
    collision box).
