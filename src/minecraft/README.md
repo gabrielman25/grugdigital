@@ -72,3 +72,10 @@ For the owner, run by a scheduled task every day. Nothing from it goes on the si
    `GrugMinecraft.importRoblox`, writing a whole skin and a clothes-only layer at HD and Standard for each, a
    `preview.png` and `minecraft-skins.zip`.
 4. The ids done are kept in `seen.json` on the `minecraft-daily` branch (only that file), so no item comes twice.
+
+## The itch.io converter (`src/minecraft/itch/`)
+
+The Roblox to Minecraft Skin Converter on itch.io (https://polysw.itch.io/roblox-to-minecraft) is this folder, zipped by
+`pack.py`. Its username box calls `functions/api/roblox.js` on grugdigital.com, which turns a username, id or profile link
+into the player's worn items and their 420 × 420 catalog pictures (the same pictures the From Roblox import reads). The
+classic Shirt and Pants are converted and worn at once; tapping any other worn item opens the usual Shirt / Pants choice.
