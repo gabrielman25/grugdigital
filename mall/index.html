@@ -1,0 +1,1255 @@
+<!doctype html>
+<html lang="en" data-g-theme="light" data-own-input data-plain>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grug Mall · Roblox avatar to Minecraft skin, then play · Grug Digital</title>
+<meta name="description" content="Type a Roblox username or pick an example: get a Minecraft skin of their outfit, then walk around the Grug Mall in it. Free, in your browser.">
+<link rel="canonical" href="https://grugdigital.com/mall/">
+<meta name="theme-color" content="#EFEFEF">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Grug Digital">
+<meta property="og:title" content="Grug Mall · Roblox avatar to Minecraft skin">
+<meta property="og:description" content="Type a Roblox username, get a Minecraft skin, then walk around the Grug Mall in it.">
+<meta property="og:url" content="https://grugdigital.com/mall/">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<script src="/static/grug/grug.js"></script>
+<style>
+/* Grug Mall (/mall/): the Character Studio's front door. A Roblox username (or an example player) becomes a Minecraft
+   skin with the Roblox to Minecraft converter's engine (/roblox-to-minecraft/convert/studio.js, run out of sight), and
+   you walk around a small mall in it with the R6 baseplate's movement (Humanoid defaults: WalkSpeed 16, JumpHeight 7.2,
+   Gravity 196.2, 240 Hz). The shops are the ways out: Discord, the Roblox group, the shop, Gold, itch.io; the fitting
+   room opens the Look panel. Brand kit v3 (static/grug/grug.css). Nothing about a visitor leaves the browser. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfe3f2}
+body{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+#c{position:fixed;inset:0;display:block;width:100%;height:100%;outline:none}
+[hidden]{display:none!important}
+.g-btn,.g-pill{user-select:none}
+
+/* the HUD */
+.hud{position:fixed;left:0;right:0;top:0;display:flex;align-items:flex-start;gap:.6rem;padding:max(.75rem,env(safe-area-inset-top)) max(.75rem,env(safe-area-inset-right)) 0 max(.75rem,env(safe-area-inset-left));pointer-events:none;z-index:5}
+.hud>*{pointer-events:auto}
+.hud-logo{display:block;line-height:0}
+.hud-logo .g-logo{height:2.6rem}
+.hud-mid{flex:1;display:flex;justify-content:center;gap:.5rem;pointer-events:none}
+.hud-mid .g-pill{font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 var(--g-bw) var(--g-line)}
+.hud-mid .g-icon{color:var(--g-yellow-deep)}
+.hud-right{display:flex;gap:.5rem}
+.hud .g-btn{box-shadow:inset 0 0 0 var(--g-bw) var(--g-line)}
+.hud .g-btn--primary{box-shadow:none}
+.lockdot{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.4);pointer-events:none;display:none;z-index:4}
+
+/* a shop's doorway: what it is and one button */
+.prompt{position:fixed;left:50%;bottom:max(1.25rem,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:.75rem;
+  padding:.5rem .5rem .5rem .55rem;border-radius:var(--g-r-pill);background:var(--g-white);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line);white-space:nowrap;animation:g-pop var(--g-dur-2) var(--g-ease-bounce) both}
+.prompt .pr-ic{width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center;background:var(--g-accent);color:var(--g-on-accent);font-size:1.25rem}
+.prompt b{font-size:var(--g-fs-lg);letter-spacing:-.015em;padding-right:.25rem}
+.prompt .g-kbd{margin-right:.1rem;background:transparent;box-shadow:inset 0 0 0 var(--g-bw) currentColor;color:inherit}
+@media (hover:none){.prompt .g-kbd{display:none}}
+
+/* touch: a stick where the thumb lands, and a jump button */
+.stick{position:fixed;width:7.5rem;height:7.5rem;margin:-3.75rem 0 0 -3.75rem;border-radius:50%;background:rgba(31,26,23,.18);pointer-events:none;z-index:4;display:none}
+.stick i{position:absolute;left:50%;top:50%;width:3.2rem;height:3.2rem;margin:-1.6rem 0 0 -1.6rem;border-radius:50%;background:rgba(255,255,255,.9)}
+.jump{position:fixed;right:max(1.25rem,env(safe-area-inset-right));bottom:max(1.5rem,env(safe-area-inset-bottom));width:4.6rem;height:4.6rem;border:0;border-radius:50%;z-index:5;
+  background:rgba(255,255,255,.88);color:var(--g-ink);font-size:1.8rem;display:none;place-items:center;touch-action:none}
+.jump:active{transform:scale(var(--g-press))}
+.jump .g-icon{transform:rotate(-90deg)}
+body.touch.playing .jump{display:grid}
+body.touch .prompt{bottom:calc(max(1.5rem,env(safe-area-inset-bottom)) + 5.6rem)}
+
+/* cards over the mall */
+.scrim{position:fixed;inset:0;z-index:20;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:1rem;background:rgba(31,26,23,.28);overflow-y:auto}
+.card{width:min(25rem,100%);background:var(--g-white);border-radius:var(--g-r-2xl);padding:1.6rem 1.4rem 1.3rem;display:flex;flex-direction:column;align-items:center;gap:.9rem;text-align:center;animation:g-pop var(--g-dur-2) var(--g-ease-bounce) both}
+.card .g-logo{height:2.1rem}
+.card h1,.card h2{margin:0;font:700 clamp(1.7rem,6vw,2.1rem)/1.05 var(--g-font-fun);letter-spacing:0}
+.field{display:flex;align-items:center;gap:.55rem;width:100%;min-height:3.4rem;padding:0 1rem;border-radius:var(--g-r-pill);background:var(--g-white);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line);cursor:text}
+.field:focus-within{box-shadow:inset 0 0 0 .19rem var(--g-ink)}
+.field .g-icon{font-size:1.25rem;color:var(--g-muted);flex:none}
+.field input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:700 1.15rem/1 var(--g-font);color:var(--g-text);user-select:text}
+.field input:focus-visible{outline:none}
+.field input::placeholder{color:var(--g-faint);font-weight:500}
+.field input::-webkit-search-cancel-button{display:none}
+.wide{width:100%}
+.ex{width:100%;display:flex;flex-direction:column;gap:.45rem}
+.ex-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.ex-row button,.ex-row a{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:var(--g-r-lg);background:var(--g-paper);overflow:hidden;cursor:pointer;transition:transform var(--g-dur-1) var(--g-ease)}
+.ex-row button:hover{transform:translateY(-.15rem)}
+.ex-row button.is-on{box-shadow:inset 0 0 0 .19rem var(--g-ink)}
+.ex-row img{width:100%;height:100%;object-fit:contain;display:block}
+.ex-row .ph{position:absolute;inset:22%;border-radius:50%;background:var(--g-surface-3)}
+.more{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem}
+.more .g-pill{background:var(--g-paper);text-decoration:none;color:var(--g-text-2)}
+.more .g-pill:hover{color:var(--g-text)}
+.pv-pic{width:11rem;height:11rem;border-radius:var(--g-r-xl);background:var(--g-paper);overflow:hidden}
+.pv-pic img{width:100%;height:100%;object-fit:contain}
+.pv-user{margin:-.55rem 0 0;color:var(--g-muted)}
+.row{display:flex;gap:.6rem;width:100%}
+.row .g-btn{flex:1}
+.busy{pointer-events:none}
+.busy .go{opacity:.7;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+
+/* Look: a panel on the right (a sheet from the bottom on phones) */
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(24rem,100%);z-index:15;background:var(--g-white);display:flex;flex-direction:column;animation:slide var(--g-dur-3) var(--g-ease) both}
+@keyframes slide{from{transform:translateX(100%)}to{transform:none}}
+.sh-head{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1rem .4rem 1.25rem}
+.sh-head h2{margin:0;font:800 var(--g-fs-2xl)/1 var(--g-font);letter-spacing:-.02em}
+.sh-body{flex:1;overflow-y:auto;padding:.25rem 1.25rem 1.5rem;display:flex;flex-direction:column;gap:1.15rem}
+.dlrow{display:flex;gap:.5rem;align-items:center}.dlrow .g-btn{flex:1}
+.sh-sec{display:flex;flex-direction:column;gap:.55rem}
+.sh-sec>.g-label{color:var(--g-muted)}
+.tones{display:grid;grid-template-columns:repeat(8,1fr);gap:.4rem}
+.tones button{aspect-ratio:1;border:0;border-radius:50%;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(31,26,23,.15)}
+.tones button.is-on{box-shadow:0 0 0 .16rem var(--g-white),0 0 0 .32rem var(--g-ink)}
+.tones button.fig{border-radius:var(--g-r-sm);background:var(--g-paper);display:grid;place-items:center}
+.tones button.fig canvas{height:80%;image-rendering:pixelated}
+.sh-sec .more{justify-content:flex-start}
+@media (max-width:640px){
+  .sheet{top:auto;width:100%;height:min(58dvh,36rem);border-radius:var(--g-r-2xl) var(--g-r-2xl) 0 0;animation-name:rise}
+  @keyframes rise{from{transform:translateY(100%)}to{transform:none}}
+}
+
+.tabs{align-self:stretch;display:flex}.tabs button{flex:1;justify-content:center}
+.tabp{display:flex;flex-direction:column;gap:1.15rem}
+.chips{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;margin:0 -1.25rem;padding:0 1.25rem}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:0;border-radius:var(--g-r-pill);padding:.45em .9em;background:var(--g-paper);color:var(--g-text-2);font:700 var(--g-fs-sm)/1 var(--g-font);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--g-ink);color:var(--g-white)}
+.acc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.acc-grid button{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:var(--g-r-lg);background-color:var(--g-paper);cursor:pointer;
+  background-image:var(--atlas);background-repeat:no-repeat;background-size:var(--aw) auto;image-rendering:auto;transition:transform var(--g-dur-1) var(--g-ease)}
+.acc-grid button:hover{transform:translateY(-.15rem)}
+.acc-grid button.is-on{box-shadow:inset 0 0 0 .19rem var(--g-ink)}
+.acc-grid button.none{display:grid;place-items:center;color:var(--g-muted);font:700 var(--g-fs-sm)/1 var(--g-font)}
+.acc-worn{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;min-height:2.1rem}
+.acc-worn .g-pill:not(.g-pill--solid){background:var(--g-paper)}
+.credit{margin:0;color:var(--g-muted);font-size:var(--g-fs-xs)}
+
+/* Join: the four ways to keep up */
+.joins{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;width:100%}
+.joins a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;aspect-ratio:5/3;border-radius:var(--g-r-cover);
+  background:var(--g-accent);color:var(--g-on-accent);text-decoration:none;font:800 var(--g-fs-lg)/1.1 var(--g-font);letter-spacing:-.015em;transition:transform var(--g-dur-1) var(--g-ease)}
+.joins a:hover{transform:translateY(-.15rem)}
+.joins .g-icon{font-size:1.9rem}
+
+@media (max-width:520px){
+  .hud-logo .g-logo{height:2.25rem}
+  .hud .g-btn{min-height:2.4rem;padding:.4em .9em}
+  .hud .g-btn span{display:none}
+  .hud .g-btn{width:2.4rem;padding:0}
+}
+@media (prefers-reduced-motion:reduce){.card,.sheet,.prompt{animation:none}}
+.err{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:2rem;z-index:50;background:var(--g-paper)}
+</style>
+</head>
+<body class="g-root">
+<canvas id="c" tabindex="0" aria-label="Grug Mall"></canvas>
+<canvas id="view" hidden></canvas><!-- the skin engine draws nothing here: the mall is the preview -->
+
+<div class="hud">
+  <a class="hud-logo" href="/" target="_blank" rel="noopener" aria-label="Grug Digital"><span data-g-logo="tile"></span></a>
+  <div class="hud-mid">
+    <span class="g-pill" id="coinPill" hidden><i data-g-icon="coin"></i><span><b id="coinN">0</b> / 12</span></span>
+    <span class="g-pill" id="timePill" hidden><i data-g-icon="clock"></i><b id="timeN">0.0</b></span>
+  </div>
+  <div class="hud-right">
+    <button class="g-btn g-btn--primary" data-g-accent="pink" id="lookBtn" type="button" aria-label="Look"><i data-g-icon="shirt"></i><span>Look</span></button>
+    <button class="g-btn" id="joinBtn" type="button" aria-label="Join"><i data-g-icon="people"></i><span>Join</span></button>
+  </div>
+</div>
+<div class="lockdot" id="lockdot"></div>
+
+<div class="prompt" id="prompt" hidden>
+  <span class="pr-ic" id="prIc"></span><b id="prName"></b>
+  <a class="g-btn g-btn--primary" id="prGo" href="#" target="_blank" rel="noopener"><span class="g-kbd">E</span><span id="prVerb"></span></a>
+</div>
+
+<div class="stick" id="stick"><i></i></div>
+<button class="jump" id="jumpBtn" type="button" aria-label="Jump"><i data-g-icon="arrow_right"></i></button>
+
+<!-- first visit: a Roblox username or an example, a look at who that is, then Play -->
+<div class="scrim" id="start" hidden>
+  <form class="card" id="obForm" autocomplete="off">
+    <span data-g-logo="lockup"></span>
+    <h1>Make your character</h1>
+    <label class="field"><i data-g-icon="person"></i><input id="obName" type="search" enterkeyhint="go" placeholder="Roblox username" maxlength="100" spellcheck="false" autocapitalize="off" aria-label="Roblox username"></label>
+    <button class="g-btn g-btn--brand g-btn--lg wide go" type="submit">Go</button>
+    <div class="ex" id="obExWrap"><span class="g-label">Or pick one</span><div class="ex-row" id="obEx"></div></div>
+    <div class="more">
+      <button class="g-pill g-pill--sm" type="button" id="obSkip">Play as Grug</button>
+      <a class="g-pill g-pill--sm" href="/character/" target="_blank" rel="noopener">Blocky avatar</a>
+      <a class="g-pill g-pill--sm" href="/character/?make=kenney" target="_blank" rel="noopener">Kenney</a>
+    </div>
+  </form>
+  <div class="card" id="obPv" hidden>
+    <div class="pv-pic"><img id="pvPic" alt="" referrerpolicy="no-referrer"></div>
+    <h2 id="pvName"></h2>
+    <p class="pv-user" id="pvUser"></p>
+    <div class="g-pills" id="pvFound"></div>
+    <div class="row"><button class="g-btn g-btn--lg" id="pvBack" type="button">Back</button><button class="g-btn g-btn--brand g-btn--lg go" id="pvOk" type="button"><i data-g-icon="play"></i>Play</button></div>
+  </div>
+</div>
+
+<!-- Look: change who you are, the skin's colour and size, download it -->
+<aside class="sheet" id="look" hidden aria-label="Look">
+  <div class="sh-head"><h2>Look</h2><button class="g-btn g-btn--ink g-btn--sm" id="lookDone" type="button">Done</button></div>
+  <div class="sh-body">
+    <div class="g-seg tabs" id="lookTabs" role="tablist"><button type="button" data-tab="skin" aria-pressed="true"><i data-g-icon="person"></i>Skin</button><button type="button" data-tab="acc" aria-pressed="false"><i data-g-icon="star"></i>Accessories</button></div>
+    <div class="tabp" id="tabAcc" hidden>
+      <div class="chips" id="accChips"></div>
+      <div class="acc-grid" id="accGrid"></div>
+      <div class="acc-worn" id="accWorn"></div>
+      <p class="credit" id="accCredit" hidden></p>
+    </div>
+    <div class="tabp" id="tabSkin">
+    <div class="dlrow"><button class="g-btn g-btn--brand" id="dl" type="button"><i data-g-icon="arrow_down_to_bracket"></i>Download skin</button>
+      <div class="g-seg" id="res" role="group" aria-label="Skin size"><button type="button" data-res="128">HD</button><button type="button" data-res="64">Classic</button></div></div>
+    <div class="sh-sec">
+      <span class="g-label">Roblox player</span>
+      <form id="lkForm" autocomplete="off"><label class="field"><i data-g-icon="magnifying_glass"></i><input id="lkName" type="search" enterkeyhint="search" placeholder="Roblox username" maxlength="100" spellcheck="false" autocapitalize="off" aria-label="Roblox username"></label></form>
+      <div class="ex-row" id="lkPlayers"></div>
+    </div>
+    <div class="sh-sec"><span class="g-label">Skin</span><div class="tones" id="tones"></div></div>
+    <div class="sh-sec">
+      <span class="g-label">More</span>
+      <div class="more">
+        <a class="g-pill g-pill--sm" id="fullEd" href="/roblox-to-minecraft/convert/" target="_blank" rel="noopener">Full skin editor</a>
+        <a class="g-pill g-pill--sm" href="/character/" target="_blank" rel="noopener">Blocky avatar</a>
+        <a class="g-pill g-pill--sm" href="/character/?make=kenney" target="_blank" rel="noopener">Kenney</a>
+      </div>
+    </div>
+    </div>
+  </div>
+</aside>
+
+<div class="scrim" id="join" hidden>
+  <div class="card">
+    <h2>Join Grug</h2>
+    <div class="joins">
+      <a data-g-accent="blue" href="https://discord.gg/3ENePvNGJy" target="_blank" rel="noopener"><i data-g-icon="speech_bubble"></i>Discord</a>
+      <a data-g-accent="green" id="joinGroup" href="#" target="_blank" rel="noopener"><i data-g-icon="people"></i>Roblox group</a>
+      <a data-g-accent="lime" href="/packs/" target="_blank" rel="noopener"><i data-g-icon="shop"></i>Grug shop</a>
+      <a data-g-accent="orange" href="https://polysw.itch.io/" target="_blank" rel="noopener"><i data-g-icon="heart"></i>itch.io</a>
+    </div>
+    <button class="g-btn wide" id="joinDone" type="button">Back to the mall</button>
+  </div>
+</div>
+
+<div class="err" id="err"><div><span data-g-logo="lockup"></span><p>This browser can't show 3D.</p><p><a class="g-btn g-btn--brand" href="/roblox-to-minecraft/convert/">Skin converter</a></p></div></div>
+
+<script src="/static/vendor/three-r128.min.js"></script>
+<script src="/roblox-to-minecraft/convert/studio.js"></script>
+
+<!-- ===================== Movement physics: the R6 baseplate's, unchanged (no rendering code) ===================== -->
+<script id="sim">
+// Units are studs and seconds. Defaults match a fresh Roblox place.
+const CFG = {
+  gravity: 196.2,        // Workspace.Gravity
+  walkSpeed: 16,         // Humanoid.WalkSpeed
+  jumpHeight: 7.2,       // Humanoid.JumpHeight
+  accel: 40,             // how fast velocity reaches WalkSpeed (1/s, exponential)
+  stepRiseSpeed: 40,     // studs/s the body is lifted onto a step or ledge it walked/fell onto
+  snapDown: 0.35,        // walking down a drop smaller than this keeps you grounded
+  jumpCooldown: 0,
+  fallenPartsHeight: -500
+};
+// R6 body from the HumanoidRootPart centre. The Minecraft model is drawn at 6 skin pixels a stud, so its legs are the
+// R6 legs (2 studs), its body the torso (2) and its head 1.33: the same collision body as R6.
+const BODY = { rootToFeet: 3, rootToTorsoBottom: 1, rootToHeadTop: 2.33, radius: 1, floorRadius: 0.8 };
+const SIM_DT = 1 / 240;
+
+function jumpVelocity() { return Math.sqrt(2 * CFG.gravity * CFG.jumpHeight); }
+function makeCharacter(x, y, z) { return { x, y, z, vx: 0, vy: 0, vz: 0, grounded: false, cd: 0, jump: null, last: null, floorPart: null, spawn: { x, y, z } }; }
+function respawn(ch) { Object.assign(ch, { x: ch.spawn.x, y: ch.spawn.y, z: ch.spawn.z, vx: 0, vy: 0, vz: 0, grounded: false, jump: null, floorPart: null }); }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function circleOverlapsBox(cx, cz, r, b) {
+  const dx = cx - clamp(cx, b.minX, b.maxX), dz = cz - clamp(cz, b.minZ, b.maxZ);
+  return dx * dx + dz * dz < r * r;
+}
+
+// input: { mx, mz } world-space move direction (length <= 1), jump: bool (held)
+function stepCharacter(ch, input, parts, dt) {
+  const prevY = ch.y;
+  let mx = input.mx || 0, mz = input.mz || 0;
+  const ml = Math.hypot(mx, mz);
+  if (ml > 1) { mx /= ml; mz /= ml; }
+  const k = 1 - Math.exp(-CFG.accel * dt);
+  ch.vx += (mx * CFG.walkSpeed - ch.vx) * k;
+  ch.vz += (mz * CFG.walkSpeed - ch.vz) * k;
+  if (ch.cd > 0) ch.cd -= dt;
+
+  if (ch.grounded && input.jump && ch.cd <= 0 && !ch.rising) {
+    ch.vy = jumpVelocity();
+    ch.grounded = false;
+    ch.jump = { startY: ch.y - BODY.rootToFeet, peak: ch.y - BODY.rootToFeet, t: 0, sx: ch.x, sz: ch.z };
+  }
+
+  ch.x += ch.vx * dt;
+  ch.z += ch.vz * dt;
+  const R = BODY.radius;
+  const lo = ch.y - BODY.rootToTorsoBottom + 0.01, hi = ch.y + BODY.rootToHeadTop - 0.01;
+  for (let it = 0; it < 3; it++) {
+    let hit = false;
+    for (const b of parts) {
+      if (b.maxY <= lo || b.minY >= hi) continue;
+      const px = clamp(ch.x, b.minX, b.maxX), pz = clamp(ch.z, b.minZ, b.maxZ);
+      const dx = ch.x - px, dz = ch.z - pz, d2 = dx * dx + dz * dz;
+      if (d2 >= R * R) continue;
+      hit = true;
+      if (d2 > 1e-10) {
+        const d = Math.sqrt(d2), nx = dx / d, nz = dz / d;
+        ch.x += nx * (R - d); ch.z += nz * (R - d);
+        const vn = ch.vx * nx + ch.vz * nz;
+        if (vn < 0) { ch.vx -= vn * nx; ch.vz -= vn * nz; }
+      } else {
+        const l = ch.x - b.minX, r = b.maxX - ch.x, n = ch.z - b.minZ, f = b.maxZ - ch.z, m = Math.min(l, r, n, f);
+        if (m === l) { ch.x = b.minX - R; ch.vx = Math.min(ch.vx, 0); }
+        else if (m === r) { ch.x = b.maxX + R; ch.vx = Math.max(ch.vx, 0); }
+        else if (m === n) { ch.z = b.minZ - R; ch.vz = Math.min(ch.vz, 0); }
+        else { ch.z = b.maxZ + R; ch.vz = Math.max(ch.vz, 0); }
+      }
+    }
+    if (!hit) break;
+  }
+
+  if (!ch.grounded) {
+    ch.y += ch.vy * dt - 0.5 * CFG.gravity * dt * dt;
+    ch.vy -= CFG.gravity * dt;
+  }
+
+  if (ch.vy > 0) {
+    const prevTop = prevY + BODY.rootToHeadTop, top = ch.y + BODY.rootToHeadTop;
+    let ceil = Infinity;
+    for (const b of parts) {
+      if (b.minY >= prevTop - 0.01 && b.minY < top && b.minY < ceil && circleOverlapsBox(ch.x, ch.z, R * 0.9, b)) ceil = b.minY;
+    }
+    if (ceil !== Infinity) { ch.y = ceil - BODY.rootToHeadTop; ch.vy = 0; }
+  }
+
+  const lim = Math.max(ch.y, prevY) - BODY.rootToTorsoBottom + 0.01;
+  let floor = -Infinity, fp = null;
+  for (const b of parts) {
+    if (b.maxY <= lim && b.maxY > floor && circleOverlapsBox(ch.x, ch.z, BODY.floorRadius, b)) { floor = b.maxY; fp = b; }
+  }
+  const feet = ch.y - BODY.rootToFeet, prevFeet = prevY - BODY.rootToFeet;
+
+  if (ch.jump) { ch.jump.t += dt; if (feet > ch.jump.peak) ch.jump.peak = feet; }
+
+  if (ch.grounded) {
+    ch.rising = false;
+    if (floor === -Infinity) ch.grounded = false;
+    else {
+      const gap = feet - floor;
+      ch.rising = gap < -0.05;
+      if (gap < 0) ch.y += Math.min(-gap, CFG.stepRiseSpeed * dt);
+      else if (gap <= CFG.snapDown) ch.y = floor + BODY.rootToFeet;
+      else ch.grounded = false;
+    }
+  } else if (floor !== -Infinity && ch.vy <= 0 && feet <= floor) {
+    if (prevFeet >= floor - 0.01) ch.y = floor + BODY.rootToFeet;
+    ch.grounded = true;
+    ch.rising = ch.y - BODY.rootToFeet < floor - 0.05;
+    ch.vy = 0;
+    ch.cd = CFG.jumpCooldown;
+    if (ch.jump) {
+      ch.last = { height: ch.jump.peak - ch.jump.startY, air: ch.jump.t, dist: Math.hypot(ch.x - ch.jump.sx, ch.z - ch.jump.sz) };
+      ch.jump = null;
+    }
+  }
+  ch.floorPart = ch.grounded ? fp : null;
+  // the mall's one addition: a trampoline throws you up the moment your feet are on it
+  if (ch.grounded && fp && fp.bounce && !ch.rising) { ch.vy = fp.bounce; ch.grounded = false; ch.floorPart = null; }
+
+  if (ch.y - BODY.rootToFeet < CFG.fallenPartsHeight) respawn(ch);
+}
+</script>
+
+<!-- ===================== The mall, the Minecraft rig, camera, input, skins ===================== -->
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const MC = window.GrugMinecraft;
+const G = window.GRUG;
+const STORE = 'grug.mall.v1';
+const DISCORD = 'https://discord.gg/3ENePvNGJy';
+// The Grug Digital Roblox group. Until its own link is put here, the button searches Roblox's communities for it.
+const ROBLOX_GROUP = 'https://www.roblox.com/search/communities?keyword=Grug%20Digital';
+$('#joinGroup').href = ROBLOX_GROUP;
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: true }); }
+catch (e) { $('#err').style.display = 'grid'; G && G.hydrate(); return; }
+const touch = matchMedia('(hover:none) and (pointer:coarse)').matches;
+if (touch) document.body.classList.add('touch');
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, touch ? 1.5 : 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 6000);
+scene.fog = new THREE.Fog(0xdcefff, 500, 2400);
+
+/* ---------- sky ---------- */
+const sky = new THREE.Mesh(new THREE.SphereGeometry(4000, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { top: { value: new THREE.Color(0x3f93e0) }, mid: { value: new THREE.Color(0x9fd0f3) }, bottom: { value: new THREE.Color(0xdcefff) } },
+  vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; varying vec3 vP;' +
+    'void main(){ float h = normalize(vP).y; vec3 c = h > 0.0 ? mix(mid, top, pow(h, 0.6)) : mix(mid, bottom, min(1.0, -h * 3.0)); gl_FragColor = vec4(c, 1.0); }'
+}));
+sky.renderOrder = -1; scene.add(sky);
+
+/* ---------- light ---------- */
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b6b0, 0.82));
+const sun = new THREE.DirectionalLight(0xffffff, 0.32);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 400 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
+scene.add(sun, sun.target);
+const SUN_DIR = new THREE.Vector3(-0.35, 1, 0.3).normalize();
+
+/* ---------- brand colours (brand kit v3) ---------- */
+const C = { lime: 0x9BE338, ink: 0x1F1A17, paper: 0xEFEFEF, white: 0xFFFFFF, yellow: 0xFFC833, orange: 0xEF5023, purple: 0x6C00FF,
+  green: 0x2C7D46, teal: 0x4FD8C4, pink: 0xFF8FC2, blue: 0x2F4BE0 };
+const ON = { lime: '#1F1A17', yellow: '#1F1A17', orange: '#1F1A17', teal: '#1F1A17', pink: '#1F1A17', purple: '#FFFFFF', green: '#FFFFFF', blue: '#FFFFFF', ink: '#FFFFFF' };
+const hexs = n => '#' + n.toString(16).padStart(6, '0');
+const mats = new Map();
+const mat = c => { if (!mats.has(c)) mats.set(c, new THREE.MeshLambertMaterial({ color: c })); return mats.get(c); };
+
+/* ---------- parts ---------- */
+const parts = [];   // solid boxes (collision); each may carry tag, bounce, noCam
+function addPart(cx, cy, cz, sx, sy, sz, material, o = {}) {
+  const b = { minX: cx - sx / 2, maxX: cx + sx / 2, minY: cy - sy / 2, maxY: cy + sy / 2, minZ: cz - sz / 2, maxZ: cz + sz / 2, tag: o.tag, bounce: o.bounce, noCam: o.noCam };
+  if (!o.ghost) parts.push(b);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), typeof material === 'number' ? mat(material) : material);
+  m.position.set(cx, cy, cz);
+  m.castShadow = !o.noShadow; m.receiveShadow = true;
+  scene.add(m); b.mesh = m;
+  return b;
+}
+// a box given by its bottom: x, z centre, y from bottom to top
+
+function canvasTex(w, h, draw) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  draw(cv.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(cv);
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+const svgImg = svg => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+const iconSVG = (name, col) => G.icon(name, { cls: false, size: 64 }).replace(/currentColor/g, col).replace(' class="false"', '');
+
+// a shop sign: the shop's colour, its icon and name in Schibsted Grotesk, text in the colour's -on shade
+function signTex(word, accent, icon) {
+  const bg = hexs(C[accent]), fg = ON[accent];
+  const t = canvasTex(1152, 256, (g, w, h) => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.fillStyle = fg; g.font = '800 120px "Schibsted Grotesk", Arial, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
+    const tw = g.measureText(word).width, iw = icon ? 130 : 0, x0 = (w - tw - iw) / 2;
+    g.fillText(word, x0 + iw, h / 2 + 6);
+    if (icon) svgImg(iconSVG(icon, fg)).then(img => { g.drawImage(img, x0, h / 2 - 52, 104, 104); t.needsUpdate = true; }).catch(() => {});
+  });
+  return t;
+}
+const faceMats = (front, rest, face) => { const a = [rest, rest, rest, rest, rest, rest]; a[face == null ? 4 : face] = front; return a; };   // 4 = +z, 5 = -z
+
+/* ---------- the world's own colours: soft neutrals, the shops in the brand's accents ---------- */
+const N = { wall: 0xCFCAC0, trim: 0xB9B3A8, roof: 0xC6C1B7, column: 0xB3AEA4, tileA: '#BEB8AD', tileB: '#C7C2B8', dark: 0x5E5A54 };
+// every part is a box between two whole-stud corners: x0 y0 z0 (the low corner) to x1 y1 z1. Parts meet face to face and
+// never overlap, so nothing pokes through anything else and no two faces fight.
+const B = (x0, y0, z0, x1, y1, z1, c, o) => {
+  for (const v of [x0, y0, z0, x1, y1, z1]) if (v !== Math.round(v)) throw new Error('off the stud grid: ' + [x0, y0, z0, x1, y1, z1]);
+  return addPart((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, c, o);
+};
+
+/* ---------- outside: the Grug baseplate (512 x 20 x 512, top at 0) ---------- */
+function gridTexture(base, line) {
+  return canvasTex(128, 128, (g) => { g.fillStyle = base; g.fillRect(0, 0, 128, 128); g.strokeStyle = line; g.lineWidth = 3; g.strokeRect(0, 0, 128, 128); });
+}
+{
+  const side = mat(0x5b5a5e), topT = gridTexture('#636266', '#58575b');
+  topT.wrapS = topT.wrapT = THREE.RepeatWrapping; topT.repeat.set(128, 128);
+  addPart(0, -10, 0, 512, 20, 512, [side, side, new THREE.MeshLambertMaterial({ map: topT }), side, side, side], { noShadow: true, tag: 'floor' });
+}
+
+/* ---------- the mall: 128 x 96 inside, walls 32 tall, a skylight over the middle ---------- */
+const MX = 64, MZ = 48, H = 32, T = 2;
+{
+  // the inside floor: 8-stud tiles in two soft shades, drawn on the baseplate (the baseplate does the colliding)
+  const ft = canvasTex(256, 256, (g) => { g.fillStyle = N.tileA; g.fillRect(0, 0, 256, 256); g.fillStyle = N.tileB; g.fillRect(0, 0, 128, 128); g.fillRect(128, 128, 128, 128); });
+  ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(MX * 2 / 16, MZ * 2 / 16);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(MX * 2, MZ * 2), new THREE.MeshLambertMaterial({ map: ft }));
+  fl.rotation.x = -Math.PI / 2; fl.position.y = 0.02; fl.receiveShadow = true; scene.add(fl);
+}
+B(-MX - T, 0, -MZ - T, MX + T, H, -MZ, N.wall);           // north
+B(-MX - T, 0, -MZ, -MX, H, MZ, N.wall);                   // west
+B(MX, 0, -MZ, MX + T, H, MZ, N.wall);                     // east
+B(-MX - T, 0, MZ, -8, H, MZ + T, N.wall);                 // south, either side of the doors, and over them
+B(8, 0, MZ, MX + T, H, MZ + T, N.wall);
+B(-8, 14, MZ, 8, H, MZ + T, N.wall);
+const SX = 24, SZ = 16, roofO = { noShadow: true };
+B(-MX - T, H, -MZ - T, MX + T, H + 2, -SZ, N.roof, roofO);
+B(-MX - T, H, SZ, MX + T, H + 2, MZ + T, N.roof, roofO);
+B(-MX - T, H, -SZ, -SX, H + 2, SZ, N.roof, roofO);
+B(SX, H, -SZ, MX + T, H + 2, SZ, N.roof, roofO);
+{
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(SX * 2, 0.2, SZ * 2), new THREE.MeshLambertMaterial({ color: 0xbfe2ff, transparent: true, opacity: 0.2, depthWrite: false }));
+  glass.position.set(0, H + 1, 0); scene.add(glass);
+}
+[[-SX - 2, -SZ - 2], [SX, -SZ - 2], [-SX - 2, SZ], [SX, SZ]].forEach(([x, z]) => B(x, 0, z, x + 2, H, z + 2, N.column));
+// the doors: a dark frame either side, glass panes standing open against it
+B(-8, 0, MZ, -7, 14, MZ + T, N.dark); B(7, 0, MZ, 8, 14, MZ + T, N.dark);
+{
+  const g = new THREE.MeshLambertMaterial({ color: 0xbfe2ff, transparent: true, opacity: 0.28, depthWrite: false });
+  [-10, 10].forEach(x => { const m = new THREE.Mesh(new THREE.BoxGeometry(4, 13, 0.2), g); m.position.set(x, 6.5, MZ + T + 0.2); scene.add(m); });
+}
+
+/* ---------- the shops: one row of six along the north wall, 18 wide, 14 deep ---------- */
+const zones = [];   // { box, name, verb, accent, icon, href | act }
+const SHOP_D = 14, SHOP_Z = -MZ + SHOP_D, DOOR_H = 14, SIGN_H = 18;
+function shop(x0, o) {
+  const x1 = x0 + 18, accent = o.accent;
+  const front = new THREE.MeshLambertMaterial({ map: signTex(o.word, accent, o.icon) });
+  B(x0, DOOR_H, SHOP_Z - 1, x1, SIGN_H, SHOP_Z, faceMats(front, mat(C[accent]), 4));   // the sign, flush with the dividers' fronts
+  B(x0, SIGN_H, SHOP_Z - 1, x1, H, SHOP_Z, N.wall);                                     // the wall over it, up to the roof
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(18, SHOP_D - 1), new THREE.MeshLambertMaterial({ color: C[accent] }));
+  f.rotation.x = -Math.PI / 2; f.position.set(x0 + 9, 0.04, -MZ + (SHOP_D - 1) / 2); f.receiveShadow = true; scene.add(f);
+  B(x0 + 5, 0, -MZ, x1 - 5, 3, -MZ + 3, C[accent]);                                       // the counter against the back wall
+  if (o.decor) o.decor(x0, x1);
+  zones.push(Object.assign({ box: { minX: x0, maxX: x1, minZ: -MZ, maxZ: SHOP_Z }, accent }, o.zone));
+}
+// the end pieces and the dividers between the shops, full height
+B(-MX, 0, -MZ, -59, H, SHOP_Z, N.wall); B(59, 0, -MZ, MX, H, SHOP_Z, N.wall);
+[-41, -21, -1, 19, 39].forEach(x => B(x, 0, -MZ, x + 2, H, SHOP_Z, N.wall));
+shop(-59, { accent: 'pink', word: 'Fitting room', icon: 'shirt', zone: { name: 'Fitting room', verb: 'Look', icon: 'shirt', act: () => openLook() },
+  decor: (x0, x1) => { B(x0, 0, -40, x0 + 1, 12, -38, N.trim); B(x1 - 1, 0, -40, x1, 12, -38, N.trim); } });   // two mirrors
+shop(-39, { accent: 'blue', word: 'Discord', icon: 'speech_bubble', zone: { name: 'Grug Discord', verb: 'Join', icon: 'speech_bubble', href: DISCORD },
+  decor: (x0) => { B(x0 + 2, 0, -40, x0 + 8, 2, -37, C.ink); B(x0 + 10, 0, -40, x0 + 16, 2, -37, C.ink); } });  // two sofas
+shop(-19, { accent: 'lime', word: 'Grug shop', icon: 'shop', zone: { name: 'Grug shop', verb: 'Shop', icon: 'shop', href: '/packs/' },
+  decor: (x0, x1) => { B(x0, 0, -44, x0 + 2, 8, -36, N.trim); B(x1 - 2, 0, -44, x1, 8, -36, N.trim); } });     // shelves along the sides
+shop(1, { accent: 'purple', word: 'Gold', icon: 'gem', zone: { name: 'Grug Gold', verb: 'See', icon: 'gem', href: '/gold/' },
+  decor: (x0) => { B(x0 + 8, 0, -40, x0 + 10, 3, -38, N.trim); } });
+shop(21, { accent: 'green', word: 'Roblox group', icon: 'people', zone: { name: 'Roblox group', verb: 'Join', icon: 'people', href: ROBLOX_GROUP } });
+shop(41, { accent: 'orange', word: 'itch.io', icon: 'heart', zone: { name: 'Grug on itch.io', verb: 'Follow', icon: 'heart', href: 'https://polysw.itch.io/' },
+  decor: (x0, x1) => { B(x0, 0, -44, x0 + 2, 8, -36, N.trim); B(x1 - 2, 0, -44, x1, 8, -36, N.trim); } });
+
+/* ---------- the middle: a fountain with Grug on top ---------- */
+const markTex = (() => {
+  const t = canvasTex(256, 256, (g) => { g.fillStyle = '#9BE338'; g.fillRect(0, 0, 256, 256); });
+  svgImg(G.logo('mark', 'ink', { cls: false })).then(img => {
+    const g = t.image.getContext('2d'), h = 168, w = h * img.width / img.height;
+    g.drawImage(img, (256 - w) / 2, (256 - h) / 2, w, h); t.needsUpdate = true;
+  }).catch(() => {});
+  return t;
+})();
+{
+  B(-8, 0, -8, 8, 1, -7, N.trim); B(-8, 0, 7, 8, 1, 8, N.trim); B(-8, 0, -7, -7, 1, 7, N.trim); B(7, 0, -7, 8, 1, 7, N.trim);
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshLambertMaterial({ color: 0x7cc7f0, transparent: true, opacity: 0.85 }));
+  water.rotation.x = -Math.PI / 2; water.position.y = 0.6; scene.add(water);
+  B(-2, 0, -2, 2, 3, 2, N.trim);
+  const m = new THREE.MeshLambertMaterial({ map: markTex }), l = mat(C.lime);
+  B(-3, 3, -3, 3, 9, 3, [m, m, l, l, m, m]);
+}
+
+/* ---------- the obby (west): a climb from the start pad to the trophy, one stud of rise at a time ---------- */
+const OB_COL = ['lime', 'yellow', 'orange', 'pink', 'purple', 'blue', 'teal', 'green'];
+B(-58, 0, 30, -52, 1, 36, C.lime, { tag: 'start' });
+[ // x0, z0, x1, z1, top
+  [-58, 22, -52, 26, 3], [-58, 14, -54, 18, 5], [-62, 8, -58, 12, 7], [-62, 0, -58, 4, 9], [-56, -4, -52, 0, 11],
+  [-56, -12, -54, -6, 13], [-50, -18, -46, -14, 15], [-50, -26, -46, -22, 17]
+].forEach(([x0, z0, x1, z1, top], i) => B(x0, top - 1, z0, x1, top, z1, C[OB_COL[i]], { noCam: true }));
+B(-62, 17, -34, -54, 18, -26, N.trim, { noCam: true, tag: 'finish' });
+B(-59, 18, -33, -57, 22, -31, C.yellow, { noCam: true });     // the trophy
+
+/* ---------- the play corner (east): three trampolines, a ledge on the wall, a stair of pillars ---------- */
+[[44, 14, 'pink'], [52, 2, 'teal'], [44, -10, 'yellow']].forEach(([x, z, c]) => B(x, 0, z, x + 6, 1, z + 6, C[c], { bounce: 95 }));
+B(52, 14, -30, MX, 15, -20, N.trim, { noCam: true });
+[[3, 'lime'], [5, 'teal'], [7, 'purple'], [9, 'orange']].forEach(([h, c], i) => B(60, 0, 30 - i * 6, MX, h, 34 - i * 6, C[c]));
+
+/* ---------- outside: the sign over the doors, a few trees ---------- */
+{
+  const t = canvasTex(1024, 256, (g, w, h) => { g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); });
+  svgImg(G.logo('lockup', 'light', { cls: false })).then(img => {
+    const g = t.image.getContext('2d'), hh = 150, ww = hh * img.width / img.height;
+    g.drawImage(img, (1024 - ww) / 2, (256 - hh) / 2, ww, hh); t.needsUpdate = true;
+  }).catch(() => {});
+  B(-12, 18, MZ + T, 12, 24, MZ + T + 1, faceMats(new THREE.MeshLambertMaterial({ map: t }), mat(C.white), 4));
+}
+const tree = (x, z) => { B(x, 0, z, x + 2, 6, z + 2, 0x7a5a3a); B(x - 3, 6, z - 3, x + 5, 12, z + 5, C.green); B(x - 1, 12, z - 1, x + 3, 15, z + 3, C.green); };
+[[-40, 72], [38, 72], [-88, 30], [86, 30], [-88, -30], [86, -30]].forEach(([x, z]) => tree(x, z));
+
+/* ---------- coins: twelve to find ---------- */
+const COINS = [[-60, 8.6, 10], [-56, 19.6, -30], [-48, 16.6, -16], [58, 16.6, -25], [62, 10.6, 13], [-50, 2.2, -40], [-30, 3.6, -38.5],
+  [10, 4.6, -39], [50, 2.2, -40], [0, 2.4, 5], [0, 2.2, 66], [55, 14, 5]];
+const coinGeo = new THREE.CylinderGeometry(1, 1, 0.3, 24); coinGeo.rotateX(Math.PI / 2);
+const coinMat = new THREE.MeshLambertMaterial({ color: C.yellow, emissive: 0x3a2a00 });
+const coins = COINS.map(([x, y, z]) => { const m = new THREE.Mesh(coinGeo, coinMat); m.position.set(x, y, z); m.castShadow = true; scene.add(m); return { m, got: false }; });
+
+/* ================================================================
+   The Minecraft character: six boxes on joints, textured with the skin
+   ================================================================ */
+const PX = 1 / 6;
+const box = (u, v, w, h, d) => ({ U: [u + d, v, w, d], D: [u + d + w, v, w, d], R: [u, v + d, d, h], F: [u + d, v + d, w, h], L: [u + d + w, v + d, d, h], B: [u + 2 * d + w, v + d, w, h] });
+const UV = { head: box(0, 0, 8, 8, 8), body: box(16, 16, 8, 12, 4), rarm: box(40, 16, 4, 12, 4), larm: box(32, 48, 4, 12, 4), rleg: box(0, 16, 4, 12, 4), lleg: box(16, 48, 4, 12, 4) };
+const GEO = { head: { min: [-4, 24, -4], max: [4, 32, 4] }, body: { min: [-4, 12, -2], max: [4, 24, 2] }, rarm: { min: [-8, 12, -2], max: [-4, 24, 2] },
+  larm: { min: [4, 12, -2], max: [8, 24, 2] }, rleg: { min: [-4, 0, -2], max: [0, 12, 2] }, lleg: { min: [0, 0, -2], max: [4, 12, 2] } };
+const NORMAL = { F: [0, 0, 1], B: [0, 0, -1], R: [-1, 0, 0], L: [1, 0, 0], U: [0, 1, 0], D: [0, -1, 0] };
+function facePoint(g, f, fx, fy) {
+  const [x0, y0, z0] = g.min, [x1, y1, z1] = g.max, w = x1 - x0, h = y1 - y0, d = z1 - z0;
+  switch (f) {
+    case 'F': return [x0 + fx * w, y1 - fy * h, z1];
+    case 'B': return [x1 - fx * w, y1 - fy * h, z0];
+    case 'R': return [x0, y1 - fy * h, z0 + fx * d];
+    case 'L': return [x1, y1 - fy * h, z1 - fx * d];
+    case 'U': return [x0 + fx * w, y1, z0 + fy * d];
+    default:  return [x0 + fx * w, y0, z0 + fy * d];
+  }
+}
+const ROOT_Y = 18;   // the HumanoidRootPart: the middle of the body, 3 studs over the feet
+const PIV = { head: [0, 24, 0], body: [0, ROOT_Y, 0], rarm: [-6, 22, 0], larm: [6, 22, 0], rleg: [-2, 12, 0], lleg: [2, 12, 0] };
+function partGeo(p) {
+  const pos = [], uv = [], nrm = [], idx = [], g = GEO[p], piv = PIV[p];
+  'FBRLUD'.split('').forEach((f, fi) => {
+    const [u0, v0, w, h] = UV[p][f], e = 0.01;
+    [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(([fx, fy]) => {
+      const q = facePoint(g, f, fx, fy);
+      pos.push((q[0] - piv[0]) * PX, (q[1] - piv[1]) * PX, (q[2] - piv[2]) * PX);
+      uv.push((u0 + e + fx * (w - 2 * e)) / 64, (v0 + e + fy * (h - 2 * e)) / 64);
+      nrm.push(...NORMAL[f]);
+    });
+    const b = fi * 4; idx.push(b, b + 2, b + 1, b, b + 3, b + 2);
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  geo.setIndex(idx);
+  return geo;
+}
+const skinCanvas = document.createElement('canvas'); skinCanvas.width = skinCanvas.height = 64;
+{ const g = skinCanvas.getContext('2d'); g.fillStyle = '#eab892'; g.fillRect(0, 0, 64, 64); }
+const skinTex = new THREE.CanvasTexture(skinCanvas);
+skinTex.magFilter = skinTex.minFilter = THREE.NearestFilter; skinTex.flipY = false; skinTex.generateMipmaps = false;
+const skinMat = new THREE.MeshLambertMaterial({ map: skinTex, side: THREE.DoubleSide });
+const rig = new THREE.Group(), model = new THREE.Group();
+model.rotation.y = Math.PI;   // the skin faces +z; the character faces -z, like R6
+rig.add(model); scene.add(rig);
+const joints = {};
+['head', 'body', 'rarm', 'larm', 'rleg', 'lleg'].forEach(p => {
+  const pivot = new THREE.Group(), piv = PIV[p];
+  pivot.position.set(piv[0] * PX, (piv[1] - ROOT_Y) * PX, piv[2] * PX);
+  const m = new THREE.Mesh(partGeo(p), skinMat); m.castShadow = true; m.receiveShadow = true;
+  pivot.add(m); model.add(pivot); joints[p] = pivot;
+});
+function setSkin(src) {
+  const img = new Image();
+  img.onload = () => {
+    skinCanvas.width = img.naturalWidth; skinCanvas.height = img.naturalHeight;
+    const g = skinCanvas.getContext('2d'); g.clearRect(0, 0, img.naturalWidth, img.naturalHeight); g.drawImage(img, 0, 0);
+    skinTex.dispose(); skinTex.image = skinCanvas; skinTex.needsUpdate = true;
+  };
+  img.src = src;
+}
+
+/* ---------- the character and its R6 poses ---------- */
+const SPAWN = [0, 3.5, 38];
+const ch = makeCharacter(...SPAWN);
+let prevPos = { x: ch.x, y: ch.y, z: ch.z }, rigYaw = 0;
+const joint = { rs: 0, ls: 0, rh: 0, lh: 0 };
+let walkT = 0;
+function animateRig(dt) {
+  const speed = Math.hypot(ch.vx, ch.vz);
+  let target, rate;
+  if (!ch.grounded) { target = { rs: -Math.PI, ls: -Math.PI, rh: 0, lh: 0 }; rate = 30; walkT = 0; }
+  else if (speed > 0.5) { walkT += dt; const s = Math.sin(walkT * 9); target = { rs: s, ls: -s, rh: -s, lh: s }; rate = 12; }
+  else { target = { rs: 0, ls: 0, rh: 0, lh: 0 }; rate = 9; walkT = 0; }
+  for (const k in joint) joint[k] += clamp(target[k] - joint[k], -rate * dt, rate * dt);
+  joints.rarm.rotation.x = joint.rs; joints.larm.rotation.x = joint.ls;
+  joints.rleg.rotation.x = joint.rh; joints.lleg.rotation.x = joint.lh;
+}
+
+/* ================================================================
+   Camera (Roblox's: orbit, zoom, shift lock, first person) and input
+   ================================================================ */
+const cam = { yaw: 0, pitch: 0.3, dist: 14, targetDist: 14 };
+const CAM_MIN = 0.5, CAM_MAX = 90, PITCH_LIMIT = 1.396;
+let shiftLock = false, inFirstPerson = false;
+const camParts = () => parts.filter(b => !b.noCam);
+let CAMP = null;
+function rayBox(ox, oy, oz, dx, dy, dz, b, tMax) {
+  let t0 = 0, t1 = tMax;
+  const o = [ox, oy, oz], d = [dx, dy, dz], mn = [b.minX, b.minY, b.minZ], mx = [b.maxX, b.maxY, b.maxZ];
+  for (let i = 0; i < 3; i++) {
+    if (Math.abs(d[i]) < 1e-9) { if (o[i] < mn[i] || o[i] > mx[i]) return Infinity; continue; }
+    let ta = (mn[i] - o[i]) / d[i], tb = (mx[i] - o[i]) / d[i];
+    if (ta > tb) { const t = ta; ta = tb; tb = t; }
+    t0 = Math.max(t0, ta); t1 = Math.min(t1, tb);
+    if (t0 > t1) return Infinity;
+  }
+  return t0;
+}
+function updateCamera(px, py, pz, dt) {
+  cam.dist += (cam.targetDist - cam.dist) * (1 - Math.exp(-14 * dt));
+  const look = !$('#look').hidden;
+  const fx = px, fy = py + (look ? 0.4 : 1.5), fz = pz;
+  const firstPerson = cam.targetDist <= CAM_MIN + 0.01;
+  let ox = 0, oz = 0;
+  if (shiftLock && !firstPerson) { ox = Math.cos(cam.yaw) * 1.75; oz = -Math.sin(cam.yaw) * 1.75; }
+  const cp = Math.cos(cam.pitch);
+  const dx = Math.sin(cam.yaw) * cp, dy = Math.sin(cam.pitch), dz = Math.cos(cam.yaw) * cp;
+  const ax = fx + ox, ay = fy, az = fz + oz;
+  let d = cam.dist;
+  for (const b of CAMP) {
+    const t = rayBox(ax, ay, az, dx, dy, dz, b, d + 0.3);
+    if (t !== Infinity && t - 0.3 < d) d = Math.max(CAM_MIN, t - 0.3);
+  }
+  camera.position.set(ax + dx * d, ay + dy * d, az + dz * d);
+  camera.lookAt(ax, ay, az);
+  rig.visible = d >= 1.2;
+  return firstPerson;
+}
+
+const keys = new Set();
+let pointerLocked = false, dragging = null;
+const overlay = () => !$('#start').hidden || !$('#join').hidden || !$('#look').hidden;
+const typing = e => e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeAll(); return; }
+  if (typing(e) || overlay()) return;
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+  keys.add(e.code);
+  if (e.repeat) return;
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { shiftLock = !shiftLock; if (shiftLock) tryLock(); else if (!inFirstPerson) document.exitPointerLock && document.exitPointerLock(); }
+  if (e.code === 'KeyR') respawn(ch);
+  if (e.code === 'KeyE' && zoneOn) useZone(zoneOn);
+});
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => { keys.clear(); dragging = null; stick.id = null; });
+function tryLock() { try { const p = $('#c').requestPointerLock && $('#c').requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
+document.addEventListener('pointerlockchange', () => {
+  const was = pointerLocked; pointerLocked = document.pointerLockElement === $('#c');
+  if (was && !pointerLocked) shiftLock = false;
+});
+const turnCam = (mx, my, k) => { cam.yaw -= mx * k; cam.pitch = clamp(cam.pitch + my * k, -PITCH_LIMIT, PITCH_LIMIT); };
+addEventListener('mousemove', e => {
+  if (!pointerLocked) return;
+  if (Math.abs(e.movementX) > 250 || Math.abs(e.movementY) > 250) return;
+  turnCam(e.movementX, e.movementY, 0.0055);
+});
+const cv = $('#c');
+cv.addEventListener('contextmenu', e => e.preventDefault());
+
+// pointers: a mouse drags the camera; a finger on the left half is the stick, on the right half the camera
+const stick = { id: null, x: 0, y: 0, mx: 0, my: 0 };
+const stickEl = $('#stick'), knob = stickEl.firstElementChild;
+cv.addEventListener('pointerdown', e => {
+  cv.focus();
+  if (e.pointerType === 'mouse') {
+    if ((shiftLock || inFirstPerson) && !pointerLocked) { tryLock(); return; }
+    dragging = { id: e.pointerId, x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); return;
+  }
+  if (e.clientX < innerWidth * 0.45 && stick.id == null) {
+    Object.assign(stick, { id: e.pointerId, x: e.clientX, y: e.clientY, mx: 0, my: 0 });
+    stickEl.style.left = e.clientX + 'px'; stickEl.style.top = e.clientY + 'px'; stickEl.style.display = 'block'; knob.style.transform = '';
+  } else if (!dragging) dragging = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove', e => {
+  if (e.pointerId === stick.id) {
+    const R = 56; let dx = e.clientX - stick.x, dy = e.clientY - stick.y; const l = Math.hypot(dx, dy);
+    if (l > R) { dx *= R / l; dy *= R / l; }
+    stick.mx = dx / R; stick.my = dy / R; knob.style.transform = `translate(${dx}px,${dy}px)`;
+  } else if (dragging && e.pointerId === dragging.id) {
+    turnCam(e.clientX - dragging.x, e.clientY - dragging.y, e.pointerType === 'mouse' ? 0.0055 : 0.008);
+    dragging.x = e.clientX; dragging.y = e.clientY;
+  }
+});
+const up = e => {
+  if (e.pointerId === stick.id) { stick.id = null; stick.mx = stick.my = 0; stickEl.style.display = 'none'; }
+  if (dragging && e.pointerId === dragging.id) dragging = null;
+};
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const f = e.deltaY > 0 ? 1.18 : 1 / 1.18;
+  let t = cam.targetDist <= CAM_MIN + 0.01 && e.deltaY > 0 ? 1.6 : cam.targetDist * f;
+  if (t < 1.3) t = CAM_MIN;
+  cam.targetDist = clamp(t, CAM_MIN, CAM_MAX);
+}, { passive: false });
+let jumpHeld = false;
+const jb = $('#jumpBtn');
+jb.addEventListener('pointerdown', e => { e.preventDefault(); jumpHeld = true; jb.setPointerCapture(e.pointerId); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => jb.addEventListener(t, () => { jumpHeld = false; }));
+
+function readMove() {
+  if (playing !== true || overlay()) return { mx: 0, mz: 0, jump: false };
+  let fw = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
+  let st = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
+  if (stick.id != null) { fw = -stick.my; st = stick.mx; }
+  const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
+  let mx = fx * fw + rx * st, mz = fz * fw + rz * st;
+  const l = Math.hypot(mx, mz);
+  if (l > 1) { mx /= l; mz /= l; }
+  return { mx, mz, jump: keys.has('Space') || jumpHeld };
+}
+
+/* ================================================================
+   The things to do: coins, the obby's clock, the shops' doorways
+   ================================================================ */
+const saved = (() => { try { return JSON.parse(localStorage.getItem(STORE) || 'null') || {}; } catch (e) { return {}; } })();
+const S = Object.assign({ res: 128, tone: '#eab892', parts: null, top: null, bottom: null, player: null, players: [], best: null }, saved);
+S.acc = Object.assign({ hat: null, hair: null }, S.acc);
+const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} };
+const toast = m => G.toast(m, 1800);
+
+let coinN = 0;
+function collectCoins(t) {
+  for (const c of coins) {
+    if (c.got) continue;
+    c.m.rotation.y = t * 2.2;
+    const dx = c.m.position.x - ch.x, dy = c.m.position.y - ch.y, dz = c.m.position.z - ch.z;
+    if (dx * dx + dz * dz < 4.4 && dy > -2.6 && dy < 3.6) {
+      c.got = true; c.m.visible = false; coinN++;
+      $('#coinN').textContent = coinN; $('#coinPill').hidden = false;
+      if (coinN === coins.length) toast('All 12 coins');
+    }
+  }
+}
+let run = null;   // the obby: null, { armed }, { t0 }
+const fmt = s => s.toFixed(1) + ' s';
+function obby(now) {
+  const fp = ch.floorPart;
+  if (fp && fp.tag === 'start') { run = { armed: true }; $('#timePill').hidden = true; return; }
+  if (run && run.armed && !(fp && fp.tag === 'start')) { run = { t0: now }; $('#timePill').hidden = false; }
+  if (!run || run.t0 == null) return;
+  const s = (now - run.t0) / 1000;
+  $('#timeN').textContent = s.toFixed(1);
+  if (fp && fp.tag === 'floor') { run = null; $('#timePill').hidden = true; return; }
+  if (fp && fp.tag === 'finish') {
+    const best = S.best == null || s < S.best;
+    if (best) { S.best = s; persist(); }
+    toast(best ? 'Best: ' + fmt(s) : fmt(s));
+    run = null; setTimeout(() => { if (!run) $('#timePill').hidden = true; }, 2500);
+  }
+}
+let zoneOn = null;
+function zoneAt(x, z) { return zones.find(o => x > o.box.minX && x < o.box.maxX && z > o.box.minZ && z < o.box.maxZ) || null; }
+function showZone(o) {
+  if (o === zoneOn) return;
+  zoneOn = o;
+  const p = $('#prompt');
+  if (!o) { p.hidden = true; return; }
+  p.setAttribute('data-g-accent', o.accent);
+  $('#prIc').innerHTML = G.icon(o.icon); $('#prName').textContent = o.name; $('#prVerb').textContent = o.verb;
+  const a = $('#prGo');
+  if (o.href) { a.href = o.href; a.target = '_blank'; } else { a.removeAttribute('href'); a.removeAttribute('target'); }
+  p.hidden = false;
+}
+function useZone(o) { if (o.act) o.act(); else if (o.href) open(o.href, '_blank', 'noopener'); }
+$('#prGo').addEventListener('click', e => { if (zoneOn && zoneOn.act) { e.preventDefault(); zoneOn.act(); } });
+
+/* ================================================================
+   Skins: a Roblox player's classic clothes and colours → a Minecraft skin (the converter's way)
+   ================================================================ */
+const KINDS = ['shirt', 'tshirt', 'pants'];
+const TYPE = { Shirt: 'shirt', TShirt: 'tshirt', Pants: 'pants' };
+const WORD = { shirt: 'Shirt', tshirt: 'T-shirt', pants: 'Pants' };
+const PART = { head: 'head', torso: 'body', rightArm: 'rarm', leftArm: 'larm', rightLeg: 'rleg', leftLeg: 'lleg' };
+const TONES = ['#f2f3f3', '#ffcc99', '#eab892', '#d7c59a', '#cc8e69', '#a05f35', '#7c5c46', '#694028', '#56423a', '#352a21',
+  '#f5cd30', '#ff9800', '#c4281c', '#ff66cc', '#b480ff', '#0d69ac', '#80bbdb', '#4b974b', '#a3a2a5', '#635f62', '#1b2a35', '#111111', '#fdea8d'];
+// example players: members of the Grug Digital Roblox group who opted in (the converter's list). Shown by picture only.
+const EXAMPLES = [189466385, 3200999956, 1503347827, 3597445370, 1198723945, 1427659174, 3178843566, 3421592963];
+const API = (new URLSearchParams(location.search).get('api') ||
+  (/(^|\.)grugdigital\.com$|\.pages\.dev$|^localhost$|^127\./.test(location.hostname) ? '' : 'https://grugdigital.com')) + '/api/roblox';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const cnv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = rej; i.src = src; });
+const canvasOf = async src => { const i = await loadImg(src); const c = cnv(i.naturalWidth, i.naturalHeight); c.getContext('2d').drawImage(i, 0, 0); return c; };
+const layerOut = L => L ? { 64: L[64].toDataURL('image/png'), 128: L[128].toDataURL('image/png'), under: !!L.under } : null;
+const layerIn = async o => o ? { 64: await canvasOf(o[64]), 128: await canvasOf(o[128]), under: !!o.under } : null;
+
+// a catalog T-shirt picture: the decal on the torso front, the white tee round it see-through (from the converter)
+function teeLayers(img) {
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const N = 256, d = cnv(N, N), dx = d.getContext('2d', { willReadFrequently: true });
+  dx.imageSmoothingQuality = 'high';
+  dx.drawImage(img, W * 0.2, H * 0.2, W * 0.6, H * 0.6, 0, 0, N, N);
+  {
+    const im = dx.getImageData(0, 0, N, N), a = im.data, seen = new Uint8Array(N * N), q = [];
+    const white = i => a[i * 4 + 3] > 200 && a[i * 4] > 238 && a[i * 4 + 1] > 238 && a[i * 4 + 2] > 238;
+    for (let i = 0; i < N; i++) [i, (N - 1) * N + i, i * N, i * N + N - 1].forEach(j => { if (!seen[j] && white(j)) { seen[j] = 1; q.push(j); } });
+    while (q.length) { const j = q.pop(); a[j * 4 + 3] = 0; const X = j % N, Y = (j / N) | 0;
+      [[X - 1, Y], [X + 1, Y], [X, Y - 1], [X, Y + 1]].forEach(([u, v]) => { if (u < 0 || v < 0 || u >= N || v >= N) return; const k = v * N + u; if (!seen[k] && white(k)) { seen[k] = 1; q.push(k); } }); }
+    dx.putImageData(im, 0, 0);
+  }
+  const out = {};
+  for (const r of [64, 128]) {
+    const s = r / 64, w = 8 * s, h = 12 * s;
+    let src = d, sw = N, sh = N;
+    while (sw / 2 >= w * 2 || sh / 2 >= h * 2) { const n = cnv(Math.max(w, sw >> 1), Math.max(h, sh >> 1)); const nx = n.getContext('2d'); nx.imageSmoothingQuality = 'high'; nx.drawImage(src, 0, 0, sw, sh, 0, 0, n.width, n.height); src = n; sw = n.width; sh = n.height; }
+    const L = cnv(r, r), lx = L.getContext('2d', { willReadFrequently: true });
+    lx.imageSmoothingQuality = 'high'; lx.drawImage(src, 0, 0, sw, sh, 20 * s, 20 * s, w, h);
+    const im = lx.getImageData(20 * s, 20 * s, w, h), a = im.data;
+    for (let i = 3; i < a.length; i += 4) a[i] = a[i] >= 128 ? 255 : 0;
+    lx.putImageData(im, 20 * s, 20 * s);
+    out[r] = L;
+  }
+  return out;
+}
+const over = (a, b) => {
+  if (!b) return a; if (!a) return b;
+  const o = { under: false };
+  for (const r of [64, 128]) { const c = cnv(r, r), x = c.getContext('2d'); x.drawImage(a[r], 0, 0); x.drawImage(b[r], 0, 0); o[r] = c; }
+  return o;
+};
+async function convertItem(a) {
+  const kind = TYPE[a.type];
+  const r = await fetch(a.thumb, { mode: 'cors', credentials: 'omit' }); if (!r.ok) throw new Error('picture ' + r.status);
+  const url = URL.createObjectURL(await r.blob());
+  try {
+    if (kind === 'tshirt') return teeLayers(await loadImg(url));
+    const c = await MC.convertRoblox(url, { as: kind }); return Object.assign({}, c.layers, { under: !!c.under });
+  } finally { URL.revokeObjectURL(url); }
+}
+async function fetchPlayer(q) {
+  let d;
+  try { d = await (await fetch(API + '?user=' + encodeURIComponent(q))).json(); } catch (e) { d = { error: 'roblox' }; }
+  if (d.error) { toast(d.error === 'notfound' ? 'Player not found' : d.error === 'name' ? 'Check the name' : 'Roblox is busy'); return null; }
+  const p = Object.assign({}, d.user, { items: d.items || [], body: d.body || null });
+  if (EXAMPLES.includes(p.id)) p.example = true;
+  return p;
+}
+const nameOf = p => p.example ? 'Example' : (p.displayName || p.name);
+let thumbs = null;
+const loadThumbs = async () => {
+  if (thumbs) return thumbs;
+  try { thumbs = (await (await fetch(API + '?thumbs=' + EXAMPLES.join(','))).json()).thumbs || {}; } catch (e) { thumbs = {}; }
+  return thumbs;
+};
+// wear a player's look: their classic shirt, T-shirt and pants, and their body colours
+async function adopt(p) {
+  const L = {};
+  let failed = 0;
+  for (const kind of KINDS) {
+    const a = p.items.find(i => TYPE[i.type] === kind); if (!a) continue;
+    try { L[kind] = await convertItem(a); } catch (e) { console.error(e); failed++; }
+  }
+  if (failed && !Object.keys(L).length) toast('Roblox is busy');
+  S.top = layerOut(over(L.shirt, L.tshirt)); S.bottom = layerOut(L.pants || null);
+  S.parts = p.body ? Object.fromEntries(Object.entries(PART).map(([k, q]) => [q, p.body[k]])) : null;
+  const keep = { id: p.id, name: p.name, displayName: p.displayName, headshot: p.headshot, avatar: p.avatar, example: !!p.example, body: p.body };
+  S.player = keep; S.players = [keep].concat(S.players.filter(x => x.id !== p.id)).slice(0, 8);
+  S.chosen = true; persist();
+  await applyLook();
+  drawLook();
+}
+let grugLook = null;
+async function defaultLayers() {   // the Grug look from the Wardrobe, for a character that hasn't picked anyone
+  if (!grugLook) grugLook = (async () => { const o = { under: false }; for (const r of [64, 128]) o[r] = await canvasOf('/agents/minecraft/skins/look-grug-' + r + '.png'); return o; })().catch(() => null);
+  return grugLook;
+}
+async function applyLook() {
+  await MC.whenReady;
+  await MC.set({ res: S.res, skin: S.tone, parts: S.parts });
+  if (!S.player && !S.top && !S.bottom) { const g = await defaultLayers(); await MC.wearLayers({ top: g, bottom: g }); }
+  else await MC.wearLayers({ top: await layerIn(S.top), bottom: await layerIn(S.bottom) });
+}
+addEventListener('grug:minecraft', e => { if (e.detail && e.detail.type === 'skin') { const u = MC.skinDataURL(); if (u) setSkin(u); } });
+
+/* ---------- the first visit ---------- */
+const exTile = (id, url) => `<button type="button" data-ex="${id}" aria-label="Example player">${url ? `<img alt="" referrerpolicy="no-referrer" src="${esc(url)}">` : '<span class="ph"></span>'}</button>`;
+async function fillExamples(el, n) {
+  el.innerHTML = Array.from({ length: n }, () => exTile('', '')).join('');
+  const th = await loadThumbs(), ids = EXAMPLES.filter(id => th[id]).sort(() => Math.random() - 0.5).slice(0, n);
+  el.innerHTML = ids.map(id => exTile(id, th[id])).join('');
+  if (!ids.length && el.id === 'obEx') $('#obExWrap').hidden = true;
+}
+let pv = null;
+function preview(p) {
+  pv = p;
+  $('#pvPic').src = p.avatar || p.headshot || '/static/grug/logo-tile.svg';
+  $('#pvName').textContent = p.example ? 'Example' : (p.displayName || p.name);
+  $('#pvUser').textContent = p.example ? '' : '@' + p.name; $('#pvUser').hidden = !!p.example;
+  const kinds = KINDS.filter(k => p.items.some(i => TYPE[i.type] === k));
+  $('#pvFound').innerHTML = (kinds.length ? kinds : ['none']).map(k => `<span class="g-pill g-pill--sm" style="background:var(--g-paper)">${k === 'none' ? 'Body colours' : WORD[k]}</span>`).join('');
+  $('#obForm').hidden = true; $('#obPv').hidden = false; $('#pvOk').focus();
+}
+const busy = async (el, fn) => { el.classList.add('busy'); try { return await fn(); } finally { el.classList.remove('busy'); } };
+$('#obForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = $('#obName').value.trim(); if (!q) { $('#obName').focus(); return; }
+  busy($('#obForm'), async () => { const p = await fetchPlayer(q); if (p) preview(p); else $('#obName').select(); });
+});
+$('#obEx').addEventListener('click', e => {
+  const b = e.target.closest('[data-ex]'); if (!b || !b.dataset.ex) return;
+  busy($('#obForm'), async () => { const p = await fetchPlayer(b.dataset.ex); if (p) preview(p); });
+});
+$('#pvBack').addEventListener('click', () => { pv = null; $('#obPv').hidden = true; $('#obForm').hidden = false; $('#obName').select(); });
+$('#pvOk').addEventListener('click', () => busy($('#obPv'), async () => { if (pv) await adopt(pv); startPlaying(); }));
+$('#obSkip').addEventListener('click', () => { S.chosen = true; persist(); startPlaying(); });
+
+let playing = false;
+function startPlaying() {
+  $('#start').hidden = true; $('#obPv').hidden = true; $('#obForm').hidden = false;
+  playing = true; document.body.classList.add('playing'); cam.pitch = 0.3; cam.targetDist = 14;
+  camSettle = { from: cam.yaw, to: Math.round(cam.yaw / (Math.PI * 2)) * Math.PI * 2, t: 0 };
+  cv.focus();
+}
+let camSettle = null;
+
+/* ---------- Look ---------- */
+function figure(parts) {
+  const s = 4, c = cnv(16 * s, 32 * s), x = c.getContext('2d'), col = p => parts[p];
+  [['head', 4, 0, 8, 8], ['body', 4, 8, 8, 12], ['rarm', 0, 8, 4, 12], ['larm', 12, 8, 4, 12], ['rleg', 4, 20, 4, 12], ['lleg', 8, 20, 4, 12]]
+    .forEach(([p, X, Y, w, h]) => { x.fillStyle = col(p); x.fillRect(X * s, Y * s, w * s, h * s); });
+  return c;
+}
+async function drawLook() {
+  document.querySelectorAll('#res button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.res === S.res)));
+  const pl = S.players.map(p => `<button type="button" data-pl="${p.id}" class="${S.player && S.player.id === p.id ? 'is-on' : ''}" aria-label="${esc(nameOf(p))}"><img alt="" referrerpolicy="no-referrer" src="${esc(p.avatar || p.headshot || '/static/grug/logo-tile.svg')}"></button>`).join('');
+  const th = await loadThumbs();
+  const ex = EXAMPLES.filter(id => th[id] && !S.players.some(p => p.id === id)).slice(0, Math.max(0, 8 - S.players.length)).map(id => exTile(id, th[id])).join('');
+  $('#lkPlayers').innerHTML = pl + ex;
+  const p = S.player;
+  $('#tones').innerHTML = (p && p.body ? '<button type="button" class="fig" data-fig aria-label="Player colours"></button>' : '') +
+    TONES.map(h => `<button type="button" data-tone="${h}" style="background:${h}" class="${!S.parts && S.tone === h ? 'is-on' : ''}" aria-label="Skin ${h}"></button>`).join('');
+  const f = $('#tones [data-fig]');
+  if (f) { f.appendChild(figure(Object.fromEntries(Object.entries(PART).map(([k, q]) => [q, p.body[k]])))); f.classList.toggle('is-on', !!S.parts); }
+  $('#fullEd').href = '/roblox-to-minecraft/convert/' + (p && !p.example ? '?user=' + encodeURIComponent(p.name) : '');
+}
+// Look: the camera turns to face you and frames you beside the panel (the mall is the preview, hats and all)
+let lookBack = null;
+const nearYaw = (from, to) => from + angleDelta(from, to);
+function frameView() {
+  const W = innerWidth, Hh = innerHeight;
+  if ($('#look').hidden) { camera.clearViewOffset(); return; }
+  const r = $('#look').getBoundingClientRect();
+  if (W > 640) camera.setViewOffset(W, Hh, r.width / 2, 0, W, Hh); else camera.setViewOffset(W, Hh, 0, r.height / 2, W, Hh);
+}
+function openLook() {
+  if (!playing) return;
+  $('#look').hidden = false; drawLook(); frameView();
+  lookBack = { pitch: cam.pitch, dist: cam.targetDist };
+  keys.clear(); shiftLock = false; if (pointerLocked) document.exitPointerLock();
+  camSettle = { from: cam.yaw, to: nearYaw(cam.yaw, rigYaw + Math.PI), t: 0 };
+  cam.pitch = 0.12; cam.targetDist = innerWidth > 640 ? 9 : 16;
+}
+function closeLook() {
+  $('#look').hidden = true; frameView(); cv.focus();
+  if (lookBack) { cam.pitch = lookBack.pitch; cam.targetDist = lookBack.dist; lookBack = null; }
+  camSettle = { from: cam.yaw, to: nearYaw(cam.yaw, rigYaw), t: 0 };
+}
+$('#lookBtn').addEventListener('click', () => $('#look').hidden ? openLook() : closeLook());
+$('#lookDone').addEventListener('click', closeLook);
+$('#lkForm').addEventListener('submit', e => {
+  e.preventDefault(); const q = $('#lkName').value.trim(); if (!q) return;
+  busy($('#look'), async () => { const p = await fetchPlayer(q); if (p) { await adopt(p); $('#lkName').value = ''; toast(p.items.length ? 'Outfit on' : 'No classic clothes'); } });
+});
+$('#lkPlayers').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const id = b.dataset.pl || b.dataset.ex; if (!id) return;
+  busy($('#look'), async () => { const p = await fetchPlayer(id); if (p) await adopt(p); });
+});
+$('#tones').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tone) { S.tone = b.dataset.tone; S.parts = null; }
+  else if (S.player && S.player.body) S.parts = Object.fromEntries(Object.entries(PART).map(([k, q]) => [q, S.player.body[k]]));
+  persist(); drawLook(); await MC.set({ skin: S.tone, parts: S.parts });
+});
+$('#res').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.res = +b.dataset.res; persist(); drawLook(); await MC.set({ res: S.res });
+});
+$('#dl').addEventListener('click', async () => { const r = await MC.download(); toast('Saved ' + r.file); });
+
+/* ---------- Accessories: blocky pieces for the 8 x 8 head (mall/acc/, written by src/mall/acc.py) ----------
+   Blockwear's hats (head units: 1 = 8 skin pixels, the head's centre at 0, front -z) and the older voxel packs (metres:
+   1 = 16 skin pixels, origin on top of the head, front +z), both put on the head joint. One hat and one hairdo at once. */
+const ACC = '/mall/acc/', ATLAS_COLS = 16;
+let accIndex = null, accBW = null, accGroup = null;
+const accLoad = () => accIndex || (accIndex = fetch(ACC + 'index.json').then(r => r.json()).then(d => { d.byId = Object.fromEntries(d.items.map(i => [i.id, i])); return d; }));
+const bwLoad = () => accBW || (accBW = fetch(ACC + 'bw.json').then(r => r.json()));
+const texLoader = new THREE.TextureLoader();
+const loadTex = (url, flip) => new Promise((res, rej) => texLoader.load(url, t => {
+  t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.flipY = flip; t.needsUpdate = true; res(t); }, undefined, rej));
+async function accMesh(it) {
+  const geo = new THREE.BufferGeometry();
+  let tex, anim = null, m;
+  if (it.src === 'bw') {
+    const h = (await bwLoad())[it.id], texH = h.th * h.F, E = .002, U = 8 * PX, n = h.q.length;
+    const pos = new Float32Array(n * 18), uv = new Float32Array(n * 12), ord = [0, 3, 2, 0, 2, 1];
+    h.q.forEach((a, k) => {
+      const cu = (a[12] + a[14] + a[16] + a[18]) / 4, cv = (a[13] + a[15] + a[17] + a[19]) / 4;
+      ord.forEach((c, j) => { const o = k * 6 + j;
+        pos[o * 3] = -a[c * 3] * U; pos[o * 3 + 1] = a[c * 3 + 1] * U + 4 * PX; pos[o * 3 + 2] = -a[c * 3 + 2] * U;   // turned to face +z
+        uv[o * 2] = (a[12 + c * 2] + Math.sign(cu - a[12 + c * 2]) * E) / h.tw; uv[o * 2 + 1] = (a[13 + c * 2] + Math.sign(cv - a[13 + c * 2]) * E) / texH; });
+    });
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.computeVertexNormals();
+    tex = await loadTex(h.tex, false);
+    if (h.F > 1) anim = { tex, F: h.F, ft: h.ft };
+    m = new THREE.MeshLambertMaterial({ map: tex, alphaTest: .5, side: THREE.DoubleSide });
+  } else {
+    const d = await (await fetch(ACC + 'vox/' + it.id + '.json')).json(), s = 16 * PX;
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(d.v.map((v, i) => v * s + (i % 3 === 1 ? 8 * PX : 0)), 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(d.t, 2));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(d.n, 3));
+    geo.setIndex(d.i);
+    tex = await loadTex(ACC + 'vox/' + it.id + '.png', true);
+    const o = { map: tex, alphaTest: .04, side: THREE.DoubleSide, transparent: !!it.glass };
+    if (it.emi) Object.assign(o, { emissiveMap: await loadTex(ACC + 'vox/' + it.id + '_e.png', true), emissive: new THREE.Color(0xffffff), emissiveIntensity: 1.2 });
+    m = new THREE.MeshLambertMaterial(o);
+  }
+  const mesh = new THREE.Mesh(geo, m); mesh.castShadow = true;
+  return { mesh, anim };
+}
+const worn = { hat: null, hair: null };   // slot -> { id, mesh, anim }
+const wearN = { hat: 0, hair: 0 };
+async function putOn(slot, id) {
+  const n = ++wearN[slot];
+  if (worn[slot]) { joints.head.remove(worn[slot].mesh); worn[slot] = null; }
+  if (!id) return;
+  const idx = await accLoad(), it = idx.byId[id]; if (!it) return;
+  const w = await accMesh(it); if (n !== wearN[slot]) return;   // a newer pick for this slot won
+  w.id = id; worn[slot] = w; joints.head.add(w.mesh);
+}
+async function wearAcc(id) {
+  const it = (await accLoad()).byId[id]; if (!it) return;
+  const on = S.acc[it.slot] === id;
+  S.acc[it.slot] = on ? null : id; persist();
+  await putOn(it.slot, S.acc[it.slot]);
+  drawAcc();
+}
+function animateAcc(t) {
+  for (const k in worn) { const a = worn[k] && worn[k].anim; if (a) a.tex.offset.y = (Math.floor(t * 1000 / (a.ft * 50)) % a.F) / a.F; }
+}
+async function drawAcc() {
+  const idx = await accLoad();
+  if (!accGroup) accGroup = idx.groups[0].id;
+  const rows = Math.ceil(idx.items.length / ATLAS_COLS), grid = $('#accGrid');
+  grid.style.setProperty('--atlas', `url(${ACC}thumbs.webp)`); grid.style.setProperty('--aw', ATLAS_COLS * 100 + '%');
+  $('#accChips').innerHTML = idx.groups.map(g => `<button type="button" data-g="${g.id}" aria-pressed="${g.id === accGroup}">${esc(g.word)}</button>`).join('');
+  const g = idx.groups.find(x => x.id === accGroup);
+  const tile = it => { const c = it.cell % ATLAS_COLS, r = Math.floor(it.cell / ATLAS_COLS);
+    return `<button type="button" data-acc="${it.id}" class="${S.acc[it.slot] === it.id ? 'is-on' : ''}" aria-label="${esc(it.name)}" title="${esc(it.name)}"
+      style="background-position:${c / (ATLAS_COLS - 1) * 100}% ${rows > 1 ? r / (rows - 1) * 100 : 0}%"></button>`; };
+  grid.innerHTML = g.items.map(id => tile(idx.byId[id])).join('');
+  // what's on: its name, and the pack it comes from on itch.io
+  $('#accWorn').innerHTML = ['hat', 'hair'].map(s => S.acc[s] && idx.byId[S.acc[s]]).filter(Boolean).map(it =>
+    `<span class="g-pill g-pill--sm">${esc(it.name)}</span>` + (it.url ? `<a class="g-pill g-pill--sm g-pill--solid" data-g-accent="orange" href="${esc(it.url)}" target="_blank" rel="noopener">Get the pack</a>` : '') +
+    `<button class="g-pill g-pill--sm" type="button" data-off="${it.slot}">Take off</button>`).join('');
+  const cr = g.items.map(id => idx.byId[id].credit).find(Boolean);
+  $('#accCredit').hidden = !cr; $('#accCredit').textContent = cr || '';
+}
+$('#accChips').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { accGroup = b.dataset.g; drawAcc(); } });
+$('#accGrid').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (b) wearAcc(b.dataset.acc); });
+$('#accWorn').addEventListener('click', async e => { const b = e.target.closest('[data-off]'); if (!b) return; S.acc[b.dataset.off] = null; persist(); await putOn(b.dataset.off, null); drawAcc(); });
+$('#lookTabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  document.querySelectorAll('#lookTabs button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  $('#tabSkin').hidden = b.dataset.tab !== 'skin'; $('#tabAcc').hidden = b.dataset.tab !== 'acc';
+  if (b.dataset.tab === 'acc') drawAcc();
+});
+// the tab's pictures, for src/mall/thumbs.py: each piece on a bare head, three-quarter front, in index order
+async function accThumbs(size) {
+  size = size || 96;
+  const idx = await accLoad();
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(1); r.setSize(size, size); r.setClearColor(0, 0);
+  const sc = new THREE.Scene();
+  sc.add(new THREE.HemisphereLight(0xffffff, 0xa8a49c, 1.0));
+  const dl = new THREE.DirectionalLight(0xffffff, .45); dl.position.set(2, 3, 4); sc.add(dl);
+  const cam2 = new THREE.PerspectiveCamera(28, 1, .1, 200);
+  const head = new THREE.Mesh(partGeo('head'), new THREE.MeshLambertMaterial({ color: 0xd9b48f }));
+  const out = [];
+  for (const it of idx.items) {
+    const grp = new THREE.Group(); grp.add(head);
+    let w = null;
+    try { w = await accMesh(it); grp.add(w.mesh); } catch (e) { console.error(it.id, e); }
+    grp.rotation.y = -0.55; sc.add(grp); grp.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(grp), c = box.getCenter(new THREE.Vector3()), rad = box.getSize(new THREE.Vector3()).length() / 2;
+    const d = rad / Math.sin(THREE.MathUtils.degToRad(14)) * .86;
+    cam2.position.set(c.x, c.y + d * .28, c.z + d * .96); cam2.lookAt(c);
+    r.render(sc, cam2); out.push(r.domElement.toDataURL('image/png'));
+    sc.remove(grp); if (w) { w.mesh.geometry.dispose(); }
+  }
+  r.dispose();
+  return out;
+}
+
+/* ---------- Join ---------- */
+$('#joinBtn').addEventListener('click', () => { $('#join').hidden = false; });
+$('#joinDone').addEventListener('click', () => { $('#join').hidden = true; cv.focus(); });
+$('#join').addEventListener('click', e => { if (e.target === $('#join')) { $('#join').hidden = true; cv.focus(); } });
+function closeAll() { if (!$('#join').hidden) $('#join').hidden = true; else if (!$('#look').hidden) closeLook(); }
+
+/* ================================================================
+   The loop
+   ================================================================ */
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); frameView();
+}
+addEventListener('resize', resize); resize();
+function angleDelta(a, b) { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; }
+
+let acc = 0, last = performance.now();
+window.GrugLoopErrors = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  try { step(now); } catch (e) { window.GrugLoopErrors++; if (window.GrugLoopErrors < 5) console.error(e); }
+}
+function step(now) {
+  const dt = Math.min((now - last) / 1000, 0.25); last = now;
+  if (!playing) cam.yaw += dt * 0.16;   // the first visit: a slow turn round the character
+  else if (camSettle) { camSettle.t = Math.min(1, camSettle.t + dt / 0.9); const k = 1 - Math.pow(1 - camSettle.t, 3); cam.yaw = camSettle.from + (camSettle.to - camSettle.from) * k; if (camSettle.t >= 1) camSettle = null; }
+  const turn = (keys.has('ArrowLeft') ? 1 : 0) - (keys.has('ArrowRight') ? 1 : 0);
+  cam.yaw += turn * 2.4 * dt;
+  const input = readMove();
+  acc += dt;
+  while (acc >= SIM_DT) {
+    prevPos = { x: ch.x, y: ch.y, z: ch.z };
+    stepCharacter(ch, input, parts, SIM_DT);
+    obby(now);
+    acc -= SIM_DT;
+  }
+  const a = acc / SIM_DT;
+  const px = prevPos.x + (ch.x - prevPos.x) * a, py = prevPos.y + (ch.y - prevPos.y) * a, pz = prevPos.z + (ch.z - prevPos.z) * a;
+  if (shiftLock || inFirstPerson) rigYaw = cam.yaw;
+  else if (input.mx || input.mz) rigYaw += angleDelta(rigYaw, Math.atan2(-input.mx, -input.mz)) * (1 - Math.exp(-18 * dt));
+  rig.position.set(px, py, pz); rig.rotation.y = rigYaw;
+  animateRig(dt);
+  inFirstPerson = updateCamera(px, py, pz, dt);
+  $('#lockdot').style.display = shiftLock && !inFirstPerson ? 'block' : 'none';
+  collectCoins(now / 1000);
+  animateAcc(now / 1000);
+  showZone(playing === true && !overlay() ? zoneAt(ch.x, ch.z) : null);
+  sky.position.copy(camera.position);
+  sun.position.set(px + SUN_DIR.x * 150, py + SUN_DIR.y * 150, pz + SUN_DIR.z * 150);
+  sun.target.position.set(px, py, pz);
+  renderer.render(scene, camera);
+}
+
+/* ---------- start ---------- */
+CAMP = camParts();
+G.hydrate();
+(async () => {
+  requestAnimationFrame(frame);
+  const q = new URLSearchParams(location.search).get('user');
+  if (q) {   // ?user=name: straight to that player
+    applyLook();
+    $('#start').hidden = false;
+    busy($('#obForm'), async () => { const p = await fetchPlayer(q); if (p) preview(p); });
+    return;
+  }
+  await applyLook();
+  ['hat', 'hair'].forEach(k => { if (S.acc[k]) putOn(k, S.acc[k]); });
+  if (S.chosen) startPlaying();
+  else { $('#start').hidden = false; fillExamples($('#obEx'), 4); if (!touch) setTimeout(() => $('#obName').focus(), 60); }
+})();
+window.GrugMall = { ch, parts, zones, S, cam, start: startPlaying, adopt, fetchPlayer, applyLook, wearAcc, accThumbs, face: a => { rigYaw = a; } };
+})();
+</script>
+</body>
+</html>

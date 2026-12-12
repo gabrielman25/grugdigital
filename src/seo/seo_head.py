@@ -152,6 +152,8 @@ def build_pages(G):
                       graph=[{'@type': 'WebPage', 'url': SITE + u, 'name': t, 'isPartOf': {'@id': SITE + '/#site'}, 'publisher': {'@id': SITE + '/#org'}}], images=[]))
     P.append(roblox_to_minecraft())
     P.append(dict(sitemap_only=True, url=SITE + '/roblox-to-minecraft/convert/', images=[]))
+    # the Grug Mall (/mall/): the Character Studio's front door; its head is written by hand (a full-screen game page)
+    P.append(dict(sitemap_only=True, url=SITE + '/mall/', lastmod='2026-12-12', images=[]))
     for f, u in [('tizzy/index.html', '/tizzy/'), ('itch/index.html', '/itch/')]:   # promo landing pages (noindex): just the share card
         P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=OG['studio'], og_alt='Custom Roblox avatars made in the Grug Avatar Studio', graph=None, images=[], nositemap=True))
     # the site directory (/directory/): every page in a 1998 look; its head is written by hand, so it is in the sitemap only
