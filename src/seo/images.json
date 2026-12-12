@@ -446,8 +446,8 @@
     ]
   },
   "static/tools/roblox-to-minecraft/how-to-convert-roblox-shirt-to-minecraft-skin.webp": {
-    "title": "How to convert a Roblox shirt to a Minecraft skin",
-    "description": "Step by step in the Roblox to Minecraft skin converter by Grug Digital: drop a Roblox shirt, pick Shirt, add the pants, spin the 3D preview, choose Standard or Bedrock HD and save the skin PNG.",
+    "title": "The Roblox to Minecraft skin converter by Grug Digital",
+    "description": "The Roblox to Minecraft skin converter by Grug Digital, laid out like the Roblox avatar editor: a Roblox jacket and jeans worn by the Minecraft character, spun round, swapped for a suit and shorts, and shown in different skin tones.",
     "keywords": [
       "Roblox to Minecraft skin converter",
       "Roblox to Minecraft",
@@ -460,7 +460,7 @@
   },
   "static/tools/roblox-to-minecraft/how-to-convert-roblox-shirt-to-minecraft-skin-still.webp": {
     "title": "A Roblox jacket and jeans as a Minecraft skin in the converter",
-    "description": "The Roblox to Minecraft skin converter by Grug Digital with a Roblox jacket and jeans worn by the Minecraft character, ready to save as a skin PNG.",
+    "description": "The Roblox to Minecraft skin converter by Grug Digital, laid out like the Roblox avatar editor, with a Roblox jacket and jeans worn by the Minecraft character, ready to save as a skin PNG.",
     "keywords": [
       "Roblox to Minecraft skin converter",
       "Roblox to Minecraft",
@@ -520,6 +520,17 @@
       "Roblox shirt",
       "Roblox pants",
       "Roblox outfit",
+      "Roblox avatar to Minecraft skin"
+    ]
+  },
+  "static/og/roblox-to-minecraft-converter-editor.jpg": {
+    "title": "The Roblox to Minecraft skin converter by Grug Digital",
+    "description": "The Roblox to Minecraft skin converter by Grug Digital, laid out like the Roblox avatar editor: a Roblox jacket and jeans worn by a Minecraft character standing in a plains meadow.",
+    "keywords": [
+      "Roblox to Minecraft skin converter",
+      "Roblox to Minecraft",
+      "Minecraft skin",
+      "Roblox username",
       "Roblox avatar to Minecraft skin"
     ]
   }

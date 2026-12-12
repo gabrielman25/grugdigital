@@ -239,6 +239,9 @@ body.vc-on,body.vc-on *{cursor:none !important}
 .sw-pop input,.sw-pop select{width:100%;min-width:56px;height:30px;border:1px solid var(--jr-line);border-radius:6px;background:var(--jr-input);color:var(--jr-text);padding:0 8px;font:13px system-ui,sans-serif}
 .sw-pop .jr-ok{margin-top:0}
 .sw-pop .sw-note{margin:0;color:var(--jr-muted);font-size:11px;max-width:240px}
+/* ?backdrop: the converter's scenery (only the world, no interface) */
+html.backdrop body>*:not(#gl){display:none!important}
+html.backdrop body{background:#8fb8ff}
 </style>
 </head>
 <body>
@@ -3502,6 +3505,7 @@ function loadingStep() {
   const b = $('lbar'); if (b) b.style.width = (ready / need * 100) + '%';
   if (ready === need) {
     if (P.needsTop) { placeOnTop(); if (!W.spawn || W.saveAfterLoad) W.spawn = [P.x, P.y, P.z]; P.needsTop = false; P.px = P.x; P.py = P.y; P.pz = P.z; }
+    if (BACKDROP) { P.y += BD.rise; P.px = P.x; P.py = P.y; P.pz = P.z; mode = 'backdrop'; hideMenu(); W.saveAfterLoad = false; parent.postMessage({ type: 'grug-backdrop-ready' }, '*'); return; }
     mode = 'game'; hideMenu(); hudDirty = true;
     if (W.startDebug) { W.startDebug = false; setDebug(true); }
     updateModeUI();
@@ -3685,8 +3689,24 @@ function gameTick() {
   if (GAME.hooks.onTick) GAME.hooks.onTick();
   if (W.tick % 40 === 0) unloadFar();
 }
+/* BACKDROP (?backdrop): the Roblox to Minecraft converter shows this world behind the character. Always the same seed,
+   the same plains spot, the same camera and noon, so the view is the same for everyone and never lands somewhere odd.
+   Nothing is saved, no interface shows, and once the chunks in view are built it stops drawing (a redraw on resize).
+   ?seed=, ?x=, ?z=, ?yaw=, ?pitch= override it, for choosing a view. */
+const BD_Q = new URLSearchParams(location.search), BACKDROP = BD_Q.has('backdrop');
+const BD = { seed: '1234', x: 78, z: -135, yaw: 5.498, pitch: -0.1, time: 6000, rise: 1.2 };   // a flowery plains meadow, trees on the skyline (chosen December 2026)
+['seed', 'x', 'z', 'yaw', 'pitch', 'time', 'rise'].forEach(k => { if (BD_Q.has(k)) BD[k] = k === 'seed' ? BD_Q.get(k) : +BD_Q.get(k); });
+let bdIdle = 0;
+function backdropFrame(){
+  W.time = BD.time; P.view = 0; P.yaw = BD.yaw; P.pitch = BD.pitch; P.target = null; showHUD = false;
+  const before = chunkUpdates;
+  processChunks(isTouch ? 6 : 10);
+  if (chunkUpdates !== before || W.dirtyBD) { bdIdle = 0; W.dirtyBD = false; }
+  if (bdIdle++ < 30) drawWorld(0);   // keep drawing while chunks land, then leave the last picture up
+}
 function frame(now) {
   requestAnimationFrame(frame);
+  if (mode === 'backdrop') { backdropFrame(); return; }
   let dt = now - lastT; lastT = now; if (dt > 250) dt = 250;
   pollPad(dt / 1000);
   frames++; if (now - fpsT > 1000) { fps = frames; frames = 0; fpsT = now; chunkUpdShown = chunkUpdates; chunkUpdates = 0; }
@@ -3725,7 +3745,14 @@ async function boot() {
   if (matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0)) { setupTouch(); if (!lsGet(OPT_KEY)) { opts.rd = 5; renderDist = 5; } }
   addEventListener('beforeunload', () => { if (mode === 'game' && W) saveWorld(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'game' && W) saveWorld(); });
-  updateScale(); updateModeUI(); loadSkin(); startNewWorld(-1, 'Skin test', '', { type: 'infinite' });
+  if (BACKDROP) {
+    document.documentElement.classList.add('backdrop');
+    startNewWorld(-1, 'Backdrop', BD.seed, { type: 'infinite' });
+    W.saveAfterLoad = false;
+    if (BD.x != null && BD.z != null) { P.x = BD.x + .5; P.z = BD.z + .5; }
+    P.yaw = BD.yaw; P.pitch = BD.pitch; P.view = 0; P.needsTop = true; P.px = P.x; P.pz = P.z;
+    addEventListener('resize', () => { if (W) W.dirtyBD = true; });
+  } else { updateScale(); updateModeUI(); loadSkin(); startNewWorld(-1, 'Skin test', '', { type: 'infinite' }); }
   requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 }
 /* =====================================================================

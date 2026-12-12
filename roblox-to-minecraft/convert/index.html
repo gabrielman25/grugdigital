@@ -7,6 +7,13 @@
 <meta name="description" content="Type a Roblox username or drop a Roblox shirt, T-shirt or pants: get a Minecraft skin, 64 x 64 or HD 128 x 128. Free, in your browser.">
 <link rel="canonical" href="https://grugdigital.com/roblox-to-minecraft/convert/">
 <meta name="theme-color" content="#111214">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Roblox to Minecraft Skin Converter">
+<meta property="og:description" content="Type a Roblox username, get their outfit as a Minecraft skin. Free, in your browser.">
+<meta property="og:url" content="https://grugdigital.com/roblox-to-minecraft/convert/">
+<meta property="og:image" content="https://grugdigital.com/static/og/roblox-to-minecraft-converter-editor.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.png">
 <link rel="stylesheet" href="/static/grug/fonts.css">
 <style>
@@ -36,6 +43,9 @@ svg{display:block}
     linear-gradient(180deg,transparent 0,transparent 30%,#4a4c51 30%,#4a4c51 58%,transparent 58%) 100% 0/18% 100% no-repeat,
     linear-gradient(180deg,transparent 0,transparent 38%,#4e5055 38%,#4e5055 58%,transparent 58%) 18% 0/10% 100% no-repeat,
     linear-gradient(180deg,transparent 0,transparent 33%,#4c4e53 33%,#4c4e53 58%,transparent 58%) 80% 0/9% 100% no-repeat}
+#scenery{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity .6s}
+.stage.live #scenery{opacity:1}
+.stage.live::before{display:none}
 #view{position:absolute;left:0;top:3.5rem;width:100%;height:calc(100% - 3.5rem);display:block;touch-action:none;cursor:grab}
 #view.drag{cursor:grabbing}
 .bar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:.5rem;padding:.75rem .9rem;pointer-events:none}
@@ -108,6 +118,17 @@ svg{display:block}
 .tone{width:72%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .empty{grid-column:1/-1;color:var(--sub);font-size:.95rem;padding:.4rem 0}
 
+/* the first visit: a username to begin */
+.start{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:1rem;background:rgba(10,11,12,.55);backdrop-filter:blur(4px)}
+.start[hidden]{display:none}
+.card.big{width:min(27rem,100%);padding:2rem 1.6rem 1.6rem;gap:.7rem}
+.card.big h2{font-size:1.6rem}
+.card.big input{width:100%;height:3.4rem;margin-top:.4rem;padding:0 1.2rem;border:0;border-radius:999px;background:var(--tile);color:var(--text);font-size:1.2rem;font-weight:700;text-align:center;outline:0}
+.card.big input:focus{box-shadow:inset 0 0 0 2px #fff}
+.card.big input::placeholder{color:var(--sub);font-weight:500}
+.card.big input::-webkit-search-cancel-button{display:none}
+.card .go.white{border:0;background:#fff;color:#111214;font-size:1.15rem}
+.card.busy{opacity:.6;pointer-events:none}
 /* the Marketplace: Grug's Discord */
 .market{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:1rem;background:rgba(0,0,0,.6)}
 .market.open{display:grid}
@@ -143,6 +164,7 @@ svg{display:block}
 <body>
 <div class="app" id="app">
   <section class="stage">
+    <iframe id="scenery" src="play/index.html?backdrop" tabindex="-1" aria-hidden="true" title="Plains scenery"></iframe>
     <canvas id="view" aria-label="3D preview of the Minecraft skin"></canvas>
     <header class="bar">
       <a class="back" href="/roblox-to-minecraft/" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></a>
@@ -186,6 +208,15 @@ svg{display:block}
       <div class="grid" id="tones"></div>
     </div>
   </section>
+</div>
+<div class="start" id="start" role="dialog" aria-modal="true" aria-labelledby="stTitle" hidden>
+  <form class="card big" id="startForm" autocomplete="off">
+    <img src="/static/grug/logo-tile.svg" alt="">
+    <h2 id="stTitle">Type a Roblox username</h2>
+    <p>Yours or anyone's.</p>
+    <input id="startName" type="search" enterkeyhint="go" placeholder="Roblox username" maxlength="100" spellcheck="false" autocapitalize="off" aria-label="Roblox username" required>
+    <button class="go white" id="startGo">Start</button>
+  </form>
 </div>
 <div class="market" id="marketCard" role="dialog" aria-modal="true" aria-labelledby="mkTitle">
   <div class="card">
@@ -412,18 +443,19 @@ async function wearPlayer(p){
 }
 async function lookup(q){
   const spin = $('#whoSpin');
-  if (!spin.hidden) return;
+  if (!spin.hidden) return false;
   spin.hidden = false;
   try {
     let d;
     try { d = await (await fetch(API + '?user=' + encodeURIComponent(q))).json(); } catch (e) { d = { error: 'roblox' }; }
-    if (d.error) { toast(d.error === 'notfound' ? 'Player not found' : d.error === 'name' ? 'Check the name' : 'Roblox is busy'); return; }
+    if (d.error) { toast(d.error === 'notfound' ? 'Player not found' : d.error === 'name' ? 'Check the name' : 'Roblox is busy'); return false; }
     const p = Object.assign({}, d.user, { items: d.items || [], body: d.body || null });
     db.players = [p].concat(db.players.filter(x => x.id !== p.id)).slice(0, 40);
     $('#whoName').value = ''; $('#whoName').blur();
     const got = await wearPlayer(p);
     if (got || !p.items.length) toast(got ? 'Outfit added' : 'No classic clothes');
     if (got) askRate();
+    return true;
   } finally { spin.hidden = true; }
 }
 $('#who').addEventListener('submit', e => { e.preventDefault(); const q = $('#whoName').value.trim(); if (q) lookup(q); });
@@ -524,6 +556,19 @@ document.querySelector('.res').addEventListener('click', async e => {
   db.res = +b.dataset.res; persist(); showRes(); await MC.set({ res: db.res });
 });
 
+/* ---------- the scenery: the test game's plains, always the same seed and spot (play/index.html?backdrop) ---------- */
+addEventListener('message', e => { if (e.data && e.data.type === 'grug-backdrop-ready') document.querySelector('.stage').classList.add('live'); });
+
+/* ---------- the first visit: a big card asking for a username ---------- */
+const startCard = $('#start');
+$('#startForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const q = $('#startName').value.trim(); if (!q) return;
+  $('#startForm').classList.add('busy');
+  try { if (await lookup(q)) startCard.hidden = true; else $('#startName').select(); }
+  finally { $('#startForm').classList.remove('busy'); }
+});
+
 /* ---------- the Marketplace: Grug's Discord, where players sell, show off and browse avatar accessories ---------- */
 const openMarket = () => { $('#marketCard').classList.add('open'); $('#marketX').focus(); };
 const closeMarket = () => { $('#marketCard').classList.remove('open'); $('#market').focus(); };
@@ -560,9 +605,9 @@ $('#save').addEventListener('click', async () => { const r = await MC.download()
   showRes(); await MC.set({ res: db.res });
   KINDS.forEach(k => { if (db.worn[k] && !db.items.some(i => i.id === db.worn[k])) db.worn[k] = null; });
   draw(); await wear(); showUndo();
-  if (!db.items.length && !db.players.length) showTab('avatars');
   const q = new URLSearchParams(location.search).get('user');
   if (q) lookup(q);
+  else if (!db.players.length) { startCard.hidden = false; setTimeout(() => $('#startName').focus(), 50); }
 })();
 })();
 </script>
