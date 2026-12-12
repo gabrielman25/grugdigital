@@ -3708,7 +3708,7 @@ function gameTick() {
 const BD_Q = new URLSearchParams(location.search), BACKDROP = BD_Q.has('backdrop');
 const BD = { seed: '1234', x: 78, z: -135, yaw: 5.498, time: 6000 };   // a flowery plains meadow, trees on the skyline (chosen December 2026)
 ['seed', 'x', 'z', 'yaw', 'time'].forEach(k => { if (BD_Q.has(k)) BD[k] = k === 'seed' ? BD_Q.get(k) : +BD_Q.get(k); });
-const ORBIT = { yaw: BD.yaw, pitch: 0.12, dist: 3.4, aim: 0.05, spin: null };   // aim: how far above P.y the camera looks (the middle of the body)   // the camera looks along yaw, as the player's would
+const ORBIT = { yaw: BD.yaw, pitch: 0.12, dist: 3.4, aim: 0.9, spin: null };   // pitch: how far above the character it sits (radians); aim: the point it looks at, above the feet   // the camera looks along yaw, as the player's would
 let bdIdle = 0, bdSpot = null;
 const bdWake = () => { bdIdle = 0; };
 function stageCam(){   // the orbit camera around the character's middle
@@ -3718,7 +3718,7 @@ function stageCam(){   // the orbit camera around the character's middle
   // never inside a tree or a hill: come in front of the first solid block between the character and the camera
   let d = 0.3; for (; d < ORBIT.dist; d += 0.1) { const id = getB(Math.floor(tx - dx * d), Math.floor(ty - dy * d), Math.floor(tz - dz * d)); if (id && OPQ[id]) { d -= 0.3; break; } }
   d = Math.max(0.8, Math.min(d, ORBIT.dist));
-  return { x: tx - dx * d, y: ty - dy * d, z: tz - dz * d, yaw: ORBIT.yaw, pitch: ORBIT.pitch };
+  return { x: tx - dx * d, y: ty - dy * d, z: tz - dz * d, yaw: ORBIT.yaw, pitch: -ORBIT.pitch };   // the game's pitch is up-positive; ORBIT.pitch is how far above it sits
 }
 function backdropFrame(now){
   W.time = BD.time; P.target = null; showHUD = false;
