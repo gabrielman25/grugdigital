@@ -3,63 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Grug Mall · Roblox avatar to Minecraft skin, then play · Grug Digital</title>
-<meta name="description" content="Type a Roblox username or pick an example: get a Minecraft skin of their outfit, then walk around the Grug Mall in it. Free, in your browser.">
+<title>Grug Pets · Roblox avatar to Minecraft skin, hats and pets · Grug Digital</title>
+<meta name="description" content="Type a Roblox username: get a Minecraft skin of their outfit, put on blocky hats, hatch pets and break coin piles. Free, in your browser.">
 <link rel="canonical" href="https://grugdigital.com/mall/">
 <meta name="theme-color" content="#EFEFEF">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Grug Digital">
-<meta property="og:title" content="Grug Mall · Roblox avatar to Minecraft skin">
-<meta property="og:description" content="Type a Roblox username, get a Minecraft skin, then walk around the Grug Mall in it.">
+<meta property="og:title" content="Grug Pets · Roblox avatar to Minecraft skin">
+<meta property="og:description" content="Type a Roblox username, get a Minecraft skin, wear blocky hats and hatch pets.">
 <meta property="og:url" content="https://grugdigital.com/mall/">
 <link rel="icon" href="/favicon.png">
 <link rel="stylesheet" href="/static/grug/grug.css">
 <script src="/static/grug/grug.js"></script>
 <style>
-/* Grug Mall (/mall/): the Character Studio's front door. A Roblox username (or an example player) becomes a Minecraft
-   skin with the Roblox to Minecraft converter's engine (/roblox-to-minecraft/convert/studio.js, run out of sight), and
-   you walk around a small mall in it with the R6 baseplate's movement (Humanoid defaults: WalkSpeed 16, JumpHeight 7.2,
-   Gravity 196.2, 240 Hz). The shops are the ways out: Discord, the Roblox group, the shop, Gold, itch.io; the fitting
-   room opens the Look panel. Brand kit v3 (static/grug/grug.css). Nothing about a visitor leaves the browser. */
+/* Grug Pets (/mall/): the Character Studio's front door, and a very small pet simulator. A Roblox username (or an example
+   player) becomes a Minecraft skin with the Roblox to Minecraft converter's engine (/roblox-to-minecraft/convert/studio.js,
+   run out of sight); you play in it with the R6 baseplate's movement (WalkSpeed 16, JumpHeight 7.2, Gravity 196.2, 240 Hz).
+   Everything is in the one space: the fitting room's round pad opens Customize, hats stand on pedestals beside it, the
+   billboards are the ways out (Grug shop, Gold, Discord, the Roblox group, itch.io), pets break coin piles, eggs hatch
+   pets, a gate opens the second area. The world is built on a 4-stud grid (1 stud for small things, never less). Brand kit
+   v3 (static/grug/grug.css). Nothing about a visitor leaves the browser: read src/mall/README.md. */
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#cfe3f2}
 body{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 #c{position:fixed;inset:0;display:block;width:100%;height:100%;outline:none}
 [hidden]{display:none!important}
-.g-btn,.g-pill{user-select:none}
 
-/* the HUD */
+/* the HUD: the coins in the middle, the two big buttons on the right */
 .hud{position:fixed;left:0;right:0;top:0;display:flex;align-items:flex-start;gap:.6rem;padding:max(.75rem,env(safe-area-inset-top)) max(.75rem,env(safe-area-inset-right)) 0 max(.75rem,env(safe-area-inset-left));pointer-events:none;z-index:5}
 .hud>*{pointer-events:auto}
 .hud-logo{display:block;line-height:0}
 .hud-logo .g-logo{height:2.6rem}
-.hud-mid{flex:1;display:flex;justify-content:center;gap:.5rem;pointer-events:none}
-.hud-mid .g-pill{font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 var(--g-bw) var(--g-line)}
-.hud-mid .g-icon{color:var(--g-yellow-deep)}
-.hud-right{display:flex;gap:.5rem}
-.hud .g-btn{box-shadow:inset 0 0 0 var(--g-bw) var(--g-line)}
-.hud .g-btn--primary{box-shadow:none}
+.hud-mid{flex:1;display:flex;justify-content:center;pointer-events:none}
+.coins{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem 1.1rem .45rem .7rem;border-radius:var(--g-r-pill);background:var(--g-white);
+  box-shadow:inset 0 0 0 var(--g-bw) var(--g-line);font:900 1.6rem/1 var(--g-font-fun);font-variant-numeric:tabular-nums;color:var(--g-ink)}
+.coins .g-icon{font-size:1.7rem;color:var(--g-yellow-deep)}
+.coins.pop{animation:pop .3s var(--g-ease-bounce)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+.side{position:fixed;right:max(.75rem,env(safe-area-inset-right));top:5.2rem;display:flex;flex-direction:column;align-items:flex-end;gap:.6rem;z-index:5}
+.big{min-height:3.6rem;padding:.6em 1.4em;font-size:1.3rem;border-radius:var(--g-r-pill);box-shadow:none}
+.big .g-icon{font-size:1.5rem}
+.hud .g-btn:not(.g-btn--primary){box-shadow:inset 0 0 0 var(--g-bw) var(--g-line)}
 .lockdot{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.4);pointer-events:none;display:none;z-index:4}
 
-/* a shop's doorway: what it is and one button */
+/* one pill for whatever you're standing at */
 .prompt{position:fixed;left:50%;bottom:max(1.25rem,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:.75rem;
   padding:.5rem .5rem .5rem .55rem;border-radius:var(--g-r-pill);background:var(--g-white);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line);white-space:nowrap;animation:g-pop var(--g-dur-2) var(--g-ease-bounce) both}
-.prompt .pr-ic{width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center;background:var(--g-accent);color:var(--g-on-accent);font-size:1.25rem}
+.prompt .pr-ic{width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;background:var(--g-accent);color:var(--g-on-accent);font-size:1.3rem}
 .prompt b{font-size:var(--g-fs-lg);letter-spacing:-.015em;padding-right:.25rem}
+.prompt .g-btn{min-height:3rem;font-size:1.1rem}
 .prompt .g-kbd{margin-right:.1rem;background:transparent;box-shadow:inset 0 0 0 var(--g-bw) currentColor;color:inherit}
 @media (hover:none){.prompt .g-kbd{display:none}}
+
+/* a big word in the middle for a moment: a new pet, an area opened */
+.shout{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;text-align:center;animation:shout 1.8s var(--g-ease) both}
+.shout b{display:block;font:900 clamp(2.4rem,8vw,4.5rem)/1 var(--g-font-fun);color:var(--g-white);-webkit-text-stroke:.14em var(--g-ink);paint-order:stroke fill}
+.shout span{display:inline-block;margin-top:.5rem;padding:.3em .9em;border-radius:var(--g-r-pill);background:var(--g-accent);color:var(--g-on-accent);font:800 1.2rem/1.1 var(--g-font)}
+@keyframes shout{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%)}}
 
 /* touch: a stick where the thumb lands, and a jump button */
 .stick{position:fixed;width:7.5rem;height:7.5rem;margin:-3.75rem 0 0 -3.75rem;border-radius:50%;background:rgba(31,26,23,.18);pointer-events:none;z-index:4;display:none}
 .stick i{position:absolute;left:50%;top:50%;width:3.2rem;height:3.2rem;margin:-1.6rem 0 0 -1.6rem;border-radius:50%;background:rgba(255,255,255,.9)}
-.jump{position:fixed;right:max(1.25rem,env(safe-area-inset-right));bottom:max(1.5rem,env(safe-area-inset-bottom));width:4.6rem;height:4.6rem;border:0;border-radius:50%;z-index:5;
-  background:rgba(255,255,255,.88);color:var(--g-ink);font-size:1.8rem;display:none;place-items:center;touch-action:none}
+.jump{position:fixed;right:max(1.25rem,env(safe-area-inset-right));bottom:max(1.5rem,env(safe-area-inset-bottom));width:4.8rem;height:4.8rem;border:0;border-radius:50%;z-index:5;
+  background:rgba(255,255,255,.9);color:var(--g-ink);font-size:1.9rem;display:none;place-items:center;touch-action:none}
 .jump:active{transform:scale(var(--g-press))}
 .jump .g-icon{transform:rotate(-90deg)}
 body.touch.playing .jump{display:grid}
-body.touch .prompt{bottom:calc(max(1.5rem,env(safe-area-inset-bottom)) + 5.6rem)}
+body.touch .prompt{bottom:calc(max(1.5rem,env(safe-area-inset-bottom)) + 5.8rem)}
 
-/* cards over the mall */
+/* cards over the world */
 .scrim{position:fixed;inset:0;z-index:20;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:1rem;background:rgba(31,26,23,.28);overflow-y:auto}
 .card{width:min(25rem,100%);background:var(--g-white);border-radius:var(--g-r-2xl);padding:1.6rem 1.4rem 1.3rem;display:flex;flex-direction:column;align-items:center;gap:.9rem;text-align:center;animation:g-pop var(--g-dur-2) var(--g-ease-bounce) both}
 .card .g-logo{height:2.1rem}
@@ -73,15 +85,14 @@ body.touch .prompt{bottom:calc(max(1.5rem,env(safe-area-inset-bottom)) + 5.6rem)
 .field input::-webkit-search-cancel-button{display:none}
 .wide{width:100%}
 .ex{width:100%;display:flex;flex-direction:column;gap:.45rem}
-.ex-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
-.ex-row button,.ex-row a{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:var(--g-r-lg);background:var(--g-paper);overflow:hidden;cursor:pointer;transition:transform var(--g-dur-1) var(--g-ease)}
+.ex-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+.ex-row button{position:relative;width:100%;height:auto;aspect-ratio:1;border:0;padding:0;border-radius:var(--g-r-lg);background:var(--g-paper);overflow:hidden;cursor:pointer;transition:transform var(--g-dur-1) var(--g-ease)}
 .ex-row button:hover{transform:translateY(-.15rem)}
 .ex-row button.is-on{box-shadow:inset 0 0 0 .19rem var(--g-ink)}
 .ex-row img{width:100%;height:100%;object-fit:contain;display:block}
 .ex-row .ph{position:absolute;inset:22%;border-radius:50%;background:var(--g-surface-3)}
 .more{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem}
 .more .g-pill{background:var(--g-paper);text-decoration:none;color:var(--g-text-2)}
-.more .g-pill:hover{color:var(--g-text)}
 .pv-pic{width:11rem;height:11rem;border-radius:var(--g-r-xl);background:var(--g-paper);overflow:hidden}
 .pv-pic img{width:100%;height:100%;object-fit:contain}
 .pv-user{margin:-.55rem 0 0;color:var(--g-muted)}
@@ -91,41 +102,45 @@ body.touch .prompt{bottom:calc(max(1.5rem,env(safe-area-inset-bottom)) + 5.6rem)
 .busy .go{opacity:.7;animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.45}}
 
-/* Look: a panel on the right (a sheet from the bottom on phones) */
-.sheet{position:fixed;top:0;right:0;bottom:0;width:min(24rem,100%);z-index:15;background:var(--g-white);display:flex;flex-direction:column;animation:slide var(--g-dur-3) var(--g-ease) both}
+/* the panels: Customize and Pets, on the right (a sheet from the bottom on phones) */
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(25rem,100%);z-index:15;background:var(--g-white);display:flex;flex-direction:column;animation:slide var(--g-dur-3) var(--g-ease) both}
 @keyframes slide{from{transform:translateX(100%)}to{transform:none}}
 .sh-head{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1rem .4rem 1.25rem}
 .sh-head h2{margin:0;font:800 var(--g-fs-2xl)/1 var(--g-font);letter-spacing:-.02em}
-.sh-body{flex:1;overflow-y:auto;padding:.25rem 1.25rem 1.5rem;display:flex;flex-direction:column;gap:1.15rem}
-.dlrow{display:flex;gap:.5rem;align-items:center}.dlrow .g-btn{flex:1}
+.sh-head .g-btn{min-height:2.6rem;padding:.4em 1.2em;font-size:1rem}
+.sh-body{flex:1;overflow-y:auto;padding:.25rem 1.25rem 1.5rem;display:flex;flex-direction:column;gap:1.1rem}
 .sh-sec{display:flex;flex-direction:column;gap:.55rem}
 .sh-sec>.g-label{color:var(--g-muted)}
-.tones{display:grid;grid-template-columns:repeat(8,1fr);gap:.4rem}
-.tones button{aspect-ratio:1;border:0;border-radius:50%;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(31,26,23,.15)}
-.tones button.is-on{box-shadow:0 0 0 .16rem var(--g-white),0 0 0 .32rem var(--g-ink)}
-.tones button.fig{border-radius:var(--g-r-sm);background:var(--g-paper);display:grid;place-items:center}
-.tones button.fig canvas{height:80%;image-rendering:pixelated}
-.sh-sec .more{justify-content:flex-start}
-@media (max-width:640px){
-  .sheet{top:auto;width:100%;height:min(58dvh,36rem);border-radius:var(--g-r-2xl) var(--g-r-2xl) 0 0;animation-name:rise}
-  @keyframes rise{from{transform:translateY(100%)}to{transform:none}}
-}
-
-.tabs{align-self:stretch;display:flex}.tabs button{flex:1;justify-content:center}
-.tabp{display:flex;flex-direction:column;gap:1.15rem}
 .chips{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;margin:0 -1.25rem;padding:0 1.25rem}
 .chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;border:0;border-radius:var(--g-r-pill);padding:.45em .9em;background:var(--g-paper);color:var(--g-text-2);font:700 var(--g-fs-sm)/1 var(--g-font);cursor:pointer}
+.chips button{flex:none;border:0;border-radius:var(--g-r-pill);padding:.5em .95em;background:var(--g-paper);color:var(--g-text-2);font:700 var(--g-fs-sm)/1 var(--g-font);cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--g-ink);color:var(--g-white)}
-.acc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
-.acc-grid button{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:var(--g-r-lg);background-color:var(--g-paper);cursor:pointer;
-  background-image:var(--atlas);background-repeat:no-repeat;background-size:var(--aw) auto;image-rendering:auto;transition:transform var(--g-dur-1) var(--g-ease)}
+.acc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+.acc-grid button{position:relative;width:100%;height:auto;aspect-ratio:1;border:0;padding:0;border-radius:var(--g-r-lg);background-color:var(--g-paper);cursor:pointer;
+  background-image:var(--atlas);background-repeat:no-repeat;background-size:var(--aw) auto;transition:transform var(--g-dur-1) var(--g-ease)}
 .acc-grid button:hover{transform:translateY(-.15rem)}
 .acc-grid button.is-on{box-shadow:inset 0 0 0 .19rem var(--g-ink)}
-.acc-grid button.none{display:grid;place-items:center;color:var(--g-muted);font:700 var(--g-fs-sm)/1 var(--g-font)}
-.acc-worn{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;min-height:2.1rem}
+.acc-worn{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.acc-worn:empty{display:none}
 .acc-worn .g-pill:not(.g-pill--solid){background:var(--g-paper)}
 .credit{margin:0;color:var(--g-muted);font-size:var(--g-fs-xs)}
+/* skin colours: fixed squares, so they look the same in every browser and at every width */
+.tones{display:flex;flex-wrap:wrap;gap:.4rem}
+.tones button{flex:none;width:2.1rem;height:2.1rem;min-width:0;min-height:0;padding:0;border:0;border-radius:.5rem;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(31,26,23,.18)}
+.tones button.is-on{box-shadow:0 0 0 .14rem var(--g-white),0 0 0 .3rem var(--g-ink)}
+.tones button.fig{width:auto;padding:0 .7rem;background:var(--g-paper);font:700 var(--g-fs-sm)/1 var(--g-font);color:var(--g-text-2)}
+.dlrow{display:flex;gap:.5rem;align-items:center}.dlrow .g-btn{flex:1}
+/* pets */
+.pet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+.pet-grid button{position:relative;display:flex;flex-direction:column;align-items:center;gap:.25rem;border:0;padding:.5rem .3rem .45rem;border-radius:var(--g-r-lg);background:var(--g-paper);cursor:pointer;
+  font:700 var(--g-fs-sm)/1.1 var(--g-font);color:var(--g-text)}
+.pet-grid img{width:64px;height:64px;image-rendering:pixelated}
+.pet-grid small{font:800 var(--g-fs-xs)/1 var(--g-font);letter-spacing:.04em;text-transform:uppercase;color:var(--g-accent-text)}
+.pet-grid button.is-on{box-shadow:inset 0 0 0 .19rem var(--g-ink);background:var(--g-white)}
+@media (max-width:640px){
+  .sheet{top:auto;width:100%;height:min(60dvh,38rem);border-radius:var(--g-r-2xl) var(--g-r-2xl) 0 0;animation-name:rise}
+  @keyframes rise{from{transform:translateY(100%)}to{transform:none}}
+}
 
 /* Join: the four ways to keep up */
 .joins{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;width:100%}
@@ -134,30 +149,29 @@ body.touch .prompt{bottom:calc(max(1.5rem,env(safe-area-inset-bottom)) + 5.6rem)
 .joins a:hover{transform:translateY(-.15rem)}
 .joins .g-icon{font-size:1.9rem}
 
-@media (max-width:520px){
-  .hud-logo .g-logo{height:2.25rem}
-  .hud .g-btn{min-height:2.4rem;padding:.4em .9em}
-  .hud .g-btn span{display:none}
-  .hud .g-btn{width:2.4rem;padding:0}
+@media (max-width:640px){
+  .hud-logo .g-logo{height:2.2rem}
+  .coins{font-size:1.3rem;padding:.4rem .9rem .4rem .6rem}.coins .g-icon{font-size:1.4rem}
+  .hud-right .g-btn span{display:none}.hud-right .g-btn{width:2.6rem;padding:0}
+  .side{top:4.4rem}
+  .big{min-height:3rem;font-size:1.05rem;padding:.5em 1.1em}
 }
-@media (prefers-reduced-motion:reduce){.card,.sheet,.prompt{animation:none}}
+@media (prefers-reduced-motion:reduce){.card,.sheet,.prompt,.shout,.coins.pop{animation:none}}
 .err{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:2rem;z-index:50;background:var(--g-paper)}
 </style>
 </head>
 <body class="g-root">
-<canvas id="c" tabindex="0" aria-label="Grug Mall"></canvas>
-<canvas id="view" hidden></canvas><!-- the skin engine draws nothing here: the mall is the preview -->
+<canvas id="c" tabindex="0" aria-label="Grug Pets"></canvas>
+<canvas id="view" hidden></canvas><!-- the skin engine draws nothing here: the world is the preview -->
 
 <div class="hud">
   <a class="hud-logo" href="/" target="_blank" rel="noopener" aria-label="Grug Digital"><span data-g-logo="tile"></span></a>
-  <div class="hud-mid">
-    <span class="g-pill" id="coinPill" hidden><i data-g-icon="coin"></i><span><b id="coinN">0</b> / 12</span></span>
-    <span class="g-pill" id="timePill" hidden><i data-g-icon="clock"></i><b id="timeN">0.0</b></span>
-  </div>
-  <div class="hud-right">
-    <button class="g-btn g-btn--primary" data-g-accent="pink" id="lookBtn" type="button" aria-label="Look"><i data-g-icon="shirt"></i><span>Look</span></button>
-    <button class="g-btn" id="joinBtn" type="button" aria-label="Join"><i data-g-icon="people"></i><span>Join</span></button>
-  </div>
+  <div class="hud-mid"><span class="coins" id="coins"><i data-g-icon="coin"></i><b id="coinN">0</b></span></div>
+  <div class="hud-right"><button class="g-btn" id="joinBtn" type="button" aria-label="Join"><i data-g-icon="people"></i><span>Join</span></button></div>
+</div>
+<div class="side" id="side">
+  <button class="g-btn g-btn--primary big" data-g-accent="pink" id="lookBtn" type="button"><i data-g-icon="shirt"></i>Customize avatar</button>
+  <button class="g-btn g-btn--primary big" data-g-accent="teal" id="petsBtn" type="button"><i data-g-icon="paw_print"></i><span id="petsN">Pets</span></button>
 </div>
 <div class="lockdot" id="lockdot"></div>
 
@@ -192,36 +206,36 @@ body.touch .prompt{bottom:calc(max(1.5rem,env(safe-area-inset-bottom)) + 5.6rem)
   </div>
 </div>
 
-<!-- Look: change who you are, the skin's colour and size, download it -->
-<aside class="sheet" id="look" hidden aria-label="Look">
-  <div class="sh-head"><h2>Look</h2><button class="g-btn g-btn--ink g-btn--sm" id="lookDone" type="button">Done</button></div>
+<!-- Customize: hats first, then who you are, the skin's colour, the download -->
+<aside class="sheet" id="look" hidden aria-label="Customize avatar">
+  <div class="sh-head"><h2>Customize</h2><button class="g-btn g-btn--ink" id="lookDone" type="button">Done</button></div>
   <div class="sh-body">
-    <div class="g-seg tabs" id="lookTabs" role="tablist"><button type="button" data-tab="skin" aria-pressed="true"><i data-g-icon="person"></i>Skin</button><button type="button" data-tab="acc" aria-pressed="false"><i data-g-icon="star"></i>Accessories</button></div>
-    <div class="tabp" id="tabAcc" hidden>
+    <div class="sh-sec">
+      <span class="g-label">Hats</span>
       <div class="chips" id="accChips"></div>
       <div class="acc-grid" id="accGrid"></div>
       <div class="acc-worn" id="accWorn"></div>
       <p class="credit" id="accCredit" hidden></p>
     </div>
-    <div class="tabp" id="tabSkin">
-    <div class="dlrow"><button class="g-btn g-btn--brand" id="dl" type="button"><i data-g-icon="arrow_down_to_bracket"></i>Download skin</button>
-      <div class="g-seg" id="res" role="group" aria-label="Skin size"><button type="button" data-res="128">HD</button><button type="button" data-res="64">Classic</button></div></div>
     <div class="sh-sec">
       <span class="g-label">Roblox player</span>
       <form id="lkForm" autocomplete="off"><label class="field"><i data-g-icon="magnifying_glass"></i><input id="lkName" type="search" enterkeyhint="search" placeholder="Roblox username" maxlength="100" spellcheck="false" autocapitalize="off" aria-label="Roblox username"></label></form>
       <div class="ex-row" id="lkPlayers"></div>
     </div>
     <div class="sh-sec"><span class="g-label">Skin</span><div class="tones" id="tones"></div></div>
-    <div class="sh-sec">
-      <span class="g-label">More</span>
-      <div class="more">
-        <a class="g-pill g-pill--sm" id="fullEd" href="/roblox-to-minecraft/convert/" target="_blank" rel="noopener">Full skin editor</a>
-        <a class="g-pill g-pill--sm" href="/character/" target="_blank" rel="noopener">Blocky avatar</a>
-        <a class="g-pill g-pill--sm" href="/character/?make=kenney" target="_blank" rel="noopener">Kenney</a>
-      </div>
-    </div>
+    <div class="dlrow"><button class="g-btn g-btn--brand" id="dl" type="button"><i data-g-icon="arrow_down_to_bracket"></i>Download skin</button>
+      <div class="g-seg" id="res" role="group" aria-label="Skin size"><button type="button" data-res="128">HD</button><button type="button" data-res="64">Classic</button></div></div>
+    <div class="more" style="justify-content:flex-start">
+      <a class="g-pill g-pill--sm" id="fullEd" href="/roblox-to-minecraft/convert/" target="_blank" rel="noopener">Full skin editor</a>
+      <a class="g-pill g-pill--sm" href="/character/" target="_blank" rel="noopener">Blocky avatar</a>
+      <a class="g-pill g-pill--sm" href="/character/?make=kenney" target="_blank" rel="noopener">Kenney</a>
     </div>
   </div>
+</aside>
+
+<aside class="sheet" id="petsSheet" hidden aria-label="Pets">
+  <div class="sh-head"><h2>Pets</h2><button class="g-btn g-btn--ink" id="petsDone" type="button">Done</button></div>
+  <div class="sh-body"><div class="pet-grid" id="petGrid"></div></div>
 </aside>
 
 <div class="scrim" id="join" hidden>
@@ -233,13 +247,15 @@ body.touch .prompt{bottom:calc(max(1.5rem,env(safe-area-inset-bottom)) + 5.6rem)
       <a data-g-accent="lime" href="/packs/" target="_blank" rel="noopener"><i data-g-icon="shop"></i>Grug shop</a>
       <a data-g-accent="orange" href="https://polysw.itch.io/" target="_blank" rel="noopener"><i data-g-icon="heart"></i>itch.io</a>
     </div>
-    <button class="g-btn wide" id="joinDone" type="button">Back to the mall</button>
+    <button class="g-btn wide" id="joinDone" type="button">Back</button>
   </div>
 </div>
+<div id="shoutBox"></div>
 
 <div class="err" id="err"><div><span data-g-logo="lockup"></span><p>This browser can't show 3D.</p><p><a class="g-btn g-btn--brand" href="/roblox-to-minecraft/convert/">Skin converter</a></p></div></div>
 
 <script src="/static/vendor/three-r128.min.js"></script>
+<script src="/static/vendor/three-r128-GLTFLoader.js"></script>
 <script src="/roblox-to-minecraft/convert/studio.js"></script>
 
 <!-- ===================== Movement physics: the R6 baseplate's, unchanged (no rendering code) ===================== -->
@@ -366,7 +382,7 @@ function stepCharacter(ch, input, parts, dt) {
 }
 </script>
 
-<!-- ===================== The mall, the Minecraft rig, camera, input, skins ===================== -->
+<!-- ===================== The world, the Minecraft rig, camera, input, skins, pets ===================== -->
 <script>
 (() => {
 'use strict';
@@ -375,9 +391,9 @@ const MC = window.GrugMinecraft;
 const G = window.GRUG;
 const STORE = 'grug.mall.v1';
 const DISCORD = 'https://discord.gg/3ENePvNGJy';
-// The Grug Digital Roblox group. Until its own link is put here, the button searches Roblox's communities for it.
-const ROBLOX_GROUP = 'https://www.roblox.com/search/communities?keyword=Grug%20Digital';
+const ROBLOX_GROUP = 'https://www.roblox.com/communities/1037127693/Grug-Digital#!/about';
 $('#joinGroup').href = ROBLOX_GROUP;
+CFG.fallenPartsHeight = -60;   // off the edge of the island: back to the start
 
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: true }); }
@@ -389,48 +405,36 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 6000);
-scene.fog = new THREE.Fog(0xdcefff, 500, 2400);
+scene.fog = new THREE.Fog(0xcfe7f7, 260, 900);
 
-/* ---------- sky ---------- */
+/* ---------- sky and light ---------- */
 const sky = new THREE.Mesh(new THREE.SphereGeometry(4000, 32, 16), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false,
-  uniforms: { top: { value: new THREE.Color(0x3f93e0) }, mid: { value: new THREE.Color(0x9fd0f3) }, bottom: { value: new THREE.Color(0xdcefff) } },
+  uniforms: { top: { value: new THREE.Color(0x4a9ae2) }, mid: { value: new THREE.Color(0xa6d4f4) }, bottom: { value: new THREE.Color(0xdcefff) } },
   vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
   fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; varying vec3 vP;' +
     'void main(){ float h = normalize(vP).y; vec3 c = h > 0.0 ? mix(mid, top, pow(h, 0.6)) : mix(mid, bottom, min(1.0, -h * 3.0)); gl_FragColor = vec4(c, 1.0); }'
 }));
 sky.renderOrder = -1; scene.add(sky);
-
-/* ---------- light ---------- */
-scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b6b0, 0.82));
-const sun = new THREE.DirectionalLight(0xffffff, 0.32);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9a8c, 0.78));
+const sun = new THREE.DirectionalLight(0xffffff, 0.5);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 400 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
 scene.add(sun, sun.target);
-const SUN_DIR = new THREE.Vector3(-0.35, 1, 0.3).normalize();
+const SUN_DIR = new THREE.Vector3(-0.4, 1, 0.45).normalize();
 
-/* ---------- brand colours (brand kit v3) ---------- */
-const C = { lime: 0x9BE338, ink: 0x1F1A17, paper: 0xEFEFEF, white: 0xFFFFFF, yellow: 0xFFC833, orange: 0xEF5023, purple: 0x6C00FF,
+/* ---------- colours: the brand's accents, and soft ground colours for the world ---------- */
+const C = { lime: 0x9BE338, ink: 0x1F1A17, white: 0xFFFFFF, yellow: 0xFFC833, orange: 0xEF5023, purple: 0x6C00FF,
   green: 0x2C7D46, teal: 0x4FD8C4, pink: 0xFF8FC2, blue: 0x2F4BE0 };
 const ON = { lime: '#1F1A17', yellow: '#1F1A17', orange: '#1F1A17', teal: '#1F1A17', pink: '#1F1A17', purple: '#FFFFFF', green: '#FFFFFF', blue: '#FFFFFF', ink: '#FFFFFF' };
+const W = { grass: 0x93BE70, sand: 0xD8CBA8, hedge: 0x5E9A4C, candy: 0xEBB4CB, candyHedge: 0xC57FA6, stone: 0xB8B2A6, wood: 0x9A6B45, booth: 0xF2A9C8 };
 const hexs = n => '#' + n.toString(16).padStart(6, '0');
-const mats = new Map();
-const mat = c => { if (!mats.has(c)) mats.set(c, new THREE.MeshLambertMaterial({ color: c })); return mats.get(c); };
 
-/* ---------- parts ---------- */
-const parts = [];   // solid boxes (collision); each may carry tag, bounce, noCam
-function addPart(cx, cy, cz, sx, sy, sz, material, o = {}) {
-  const b = { minX: cx - sx / 2, maxX: cx + sx / 2, minY: cy - sy / 2, maxY: cy + sy / 2, minZ: cz - sz / 2, maxZ: cz + sz / 2, tag: o.tag, bounce: o.bounce, noCam: o.noCam };
-  if (!o.ghost) parts.push(b);
-  const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), typeof material === 'number' ? mat(material) : material);
-  m.position.set(cx, cy, cz);
-  m.castShadow = !o.noShadow; m.receiveShadow = true;
-  scene.add(m); b.mesh = m;
-  return b;
-}
-// a box given by its bottom: x, z centre, y from bottom to top
-
+/* ---------- parts on the grid ----------
+   B4: the structure (floors, hedges, walls, stands, billboards): every corner a multiple of 4 studs, so the world reads as
+   4 x 4 x 4 cells (the texture draws one cell every 4 studs). B1: small things, on whole studs. Nothing smaller, nothing
+   in between. Parts meet face to face and never overlap. */
 function canvasTex(w, h, draw) {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   draw(cv.getContext('2d'), w, h);
@@ -438,154 +442,229 @@ function canvasTex(w, h, draw) {
   t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   return t;
 }
+const cellTex = canvasTex(64, 64, (g) => {
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 64);
+  g.fillStyle = 'rgba(0,0,0,.07)'; g.fillRect(0, 0, 64, 3); g.fillRect(0, 0, 3, 64);
+  g.fillStyle = 'rgba(255,255,255,.0)';
+});
+cellTex.wrapS = cellTex.wrapT = THREE.RepeatWrapping;
+const mats = new Map();
+const mat = (c, plain) => { const k = c + (plain ? 'p' : ''); if (!mats.has(k)) mats.set(k, new THREE.MeshLambertMaterial(plain ? { color: c } : { color: c, map: cellTex })); return mats.get(k); };
+function cellUV(geo, sx, sy, sz, skip) {   // one texture repeat per 4 studs on every face (but a sign's own face)
+  const uv = geo.attributes.uv, d = [[sz, sy], [sz, sy], [sx, sz], [sx, sz], [sx, sy], [sx, sy]];
+  for (let f = 0; f < 6; f++) if (f !== skip) for (let i = 0; i < 4; i++) { const k = f * 4 + i; uv.setXY(k, uv.getX(k) * d[f][0] / 4, uv.getY(k) * d[f][1] / 4); }
+}
+const parts = [];
+function addPart(x0, y0, z0, x1, y1, z1, material, o = {}) {
+  const b = { minX: x0, maxX: x1, minY: y0, maxY: y1, minZ: z0, maxZ: z1, tag: o.tag, bounce: o.bounce, noCam: o.noCam };
+  if (!o.ghost) parts.push(b);
+  const sx = x1 - x0, sy = y1 - y0, sz = z1 - z0, geo = new THREE.BoxGeometry(sx, sy, sz);
+  if (!o.plain) cellUV(geo, sx, sy, sz, o.skip);
+  const m = new THREE.Mesh(geo, typeof material === 'number' ? mat(material, o.plain) : material);
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  m.castShadow = !o.noShadow; m.receiveShadow = true;
+  scene.add(m); b.mesh = m;
+  return b;
+}
+const B4 = (x0, y0, z0, x1, y1, z1, c, o) => {
+  for (const v of [x0, y0, z0, x1, y1, z1]) if (v % 4) throw new Error('off the 4-stud grid: ' + [x0, y0, z0, x1, y1, z1]);
+  return addPart(x0, y0, z0, x1, y1, z1, c, o);
+};
+const B1 = (x0, y0, z0, x1, y1, z1, c, o) => {
+  for (const v of [x0, y0, z0, x1, y1, z1]) if (v !== Math.round(v)) throw new Error('off the stud grid: ' + [x0, y0, z0, x1, y1, z1]);
+  return addPart(x0, y0, z0, x1, y1, z1, c, Object.assign({ plain: true }, o));
+};
 const svgImg = svg => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
 const iconSVG = (name, col) => G.icon(name, { cls: false, size: 64 }).replace(/currentColor/g, col).replace(' class="false"', '');
+const faceMats = (front, rest, face) => { const a = [rest, rest, rest, rest, rest, rest]; a[face] = front; return a; };   // 4 = +z
+// a label that always faces the camera
+function label(text, x, y, z, w, accent) {
+  const t = canvasTex(512, 128, (g) => {
+    g.fillStyle = accent ? hexs(C[accent]) : 'rgba(31,26,23,.86)';
+    g.beginPath(); g.roundRect ? g.roundRect(4, 4, 504, 120, 60) : g.rect(4, 4, 504, 120); g.fill();
+    g.fillStyle = accent ? ON[accent] : '#fff'; g.font = '800 64px "Schibsted Grotesk", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, 256, 70);
+  });
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false }));
+  sp.scale.set(w, w / 4, 1); sp.position.set(x, y, z); scene.add(sp);
+  return sp;
+}
 
-// a shop sign: the shop's colour, its icon and name in Schibsted Grotesk, text in the colour's -on shade
-function signTex(word, accent, icon) {
+/* ================================================================
+   The island: the Meadow (where you start) and Candy Land behind a gate
+   ================================================================ */
+// the Meadow's floor: sand in the middle, grass round it (five slabs, flush)
+B4(-16, -4, -16, 16, 0, 16, W.sand, { tag: 'floor' });
+B4(-48, -4, -48, 48, 0, -16, W.grass, { tag: 'floor' });
+B4(-48, -4, 16, 48, 0, 48, W.grass, { tag: 'floor' });
+B4(-48, -4, -16, -16, 0, 16, W.grass, { tag: 'floor' });
+B4(16, -4, -16, 48, 0, 16, W.grass, { tag: 'floor' });
+// hedges round it, 8 tall; the east side has the gate
+B4(-48, 0, -48, 48, 8, -44, W.hedge);
+B4(-48, 0, 44, 48, 8, 48, W.hedge);
+B4(-48, 0, -44, -44, 8, 44, W.hedge);
+B4(44, 0, -44, 48, 8, -8, W.hedge);
+B4(44, 0, 8, 48, 8, 44, W.hedge);
+const gate = B4(44, 0, -8, 48, 12, 8, C.pink, { tag: 'gate' });
+// Candy Land
+B4(48, -4, -32, 112, 0, 32, W.candy, { tag: 'floor' });
+B4(48, 0, -36, 116, 8, -32, W.candyHedge);
+B4(48, 0, 32, 116, 8, 36, W.candyHedge);
+B4(112, 0, -32, 116, 8, 32, W.candyHedge);
+
+/* ---------- the billboards: the ways out, standing on the north hedge ---------- */
+const zones = [];   // { box, name, verb, accent, icon, href | act, price? }
+const clickable = [];   // meshes a click or tap acts on: { mesh, act }
+function billboardTex(word, accent, icon) {
   const bg = hexs(C[accent]), fg = ON[accent];
-  const t = canvasTex(1152, 256, (g, w, h) => {
+  const t = canvasTex(1024, 512, (g, w, h) => {
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
-    g.fillStyle = fg; g.font = '800 120px "Schibsted Grotesk", Arial, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
-    const tw = g.measureText(word).width, iw = icon ? 130 : 0, x0 = (w - tw - iw) / 2;
-    g.fillText(word, x0 + iw, h / 2 + 6);
-    if (icon) svgImg(iconSVG(icon, fg)).then(img => { g.drawImage(img, x0, h / 2 - 52, 104, 104); t.needsUpdate = true; }).catch(() => {});
+    g.fillStyle = fg; g.font = '900 128px "Schibsted Grotesk", Arial, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center';
+    g.fillText(word, w / 2, h * .7);
+    svgImg(iconSVG(icon, fg)).then(img => { g.drawImage(img, w / 2 - 90, 40, 180, 180); t.needsUpdate = true; }).catch(() => {});
   });
   return t;
 }
-const faceMats = (front, rest, face) => { const a = [rest, rest, rest, rest, rest, rest]; a[face == null ? 4 : face] = front; return a; };   // 4 = +z, 5 = -z
+const BOARDS = [
+  [-48, 'blue', 'Discord', 'speech_bubble', 'Join', DISCORD],
+  [-28, 'green', 'Roblox group', 'people', 'Join', ROBLOX_GROUP],
+  [-8, 'lime', 'Grug shop', 'shop', 'Shop', '/packs/'],
+  [12, 'purple', 'Grug Gold', 'gem', 'See', '/gold/'],
+  [32, 'orange', 'itch.io', 'heart', 'Follow', 'https://polysw.itch.io/'],
+];
+BOARDS.forEach(([x0, accent, word, icon, verb, href]) => {
+  const front = new THREE.MeshLambertMaterial({ map: billboardTex(word, accent, icon) });
+  const b = B4(x0, 8, -48, x0 + 16, 16, -44, faceMats(front, mat(C[accent]), 4), { skip: 4 });
+  B1(x0, 0, -44, x0 + 16, 1, -40, C[accent]);                          // the step in front of it
+  const z = { box: { minX: x0, maxX: x0 + 16, minZ: -44, maxZ: -38 }, name: word, verb, accent, icon, href };
+  zones.push(z); clickable.push({ mesh: b.mesh, act: () => useZone(z) });
+});
 
-/* ---------- the world's own colours: soft neutrals, the shops in the brand's accents ---------- */
-const N = { wall: 0xCFCAC0, trim: 0xB9B3A8, roof: 0xC6C1B7, column: 0xB3AEA4, tileA: '#BEB8AD', tileB: '#C7C2B8', dark: 0x5E5A54 };
-// every part is a box between two whole-stud corners: x0 y0 z0 (the low corner) to x1 y1 z1. Parts meet face to face and
-// never overlap, so nothing pokes through anything else and no two faces fight.
-const B = (x0, y0, z0, x1, y1, z1, c, o) => {
-  for (const v of [x0, y0, z0, x1, y1, z1]) if (v !== Math.round(v)) throw new Error('off the stud grid: ' + [x0, y0, z0, x1, y1, z1]);
-  return addPart((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, c, o);
-};
-
-/* ---------- outside: the Grug baseplate (512 x 20 x 512, top at 0) ---------- */
-function gridTexture(base, line) {
-  return canvasTex(128, 128, (g) => { g.fillStyle = base; g.fillRect(0, 0, 128, 128); g.strokeStyle = line; g.lineWidth = 3; g.strokeRect(0, 0, 128, 128); });
-}
-{
-  const side = mat(0x5b5a5e), topT = gridTexture('#636266', '#58575b');
-  topT.wrapS = topT.wrapT = THREE.RepeatWrapping; topT.repeat.set(128, 128);
-  addPart(0, -10, 0, 512, 20, 512, [side, side, new THREE.MeshLambertMaterial({ map: topT }), side, side, side], { noShadow: true, tag: 'floor' });
-}
-
-/* ---------- the mall: 128 x 96 inside, walls 32 tall, a skylight over the middle ---------- */
-const MX = 64, MZ = 48, H = 32, T = 2;
-{
-  // the inside floor: 8-stud tiles in two soft shades, drawn on the baseplate (the baseplate does the colliding)
-  const ft = canvasTex(256, 256, (g) => { g.fillStyle = N.tileA; g.fillRect(0, 0, 256, 256); g.fillStyle = N.tileB; g.fillRect(0, 0, 128, 128); g.fillRect(128, 128, 128, 128); });
-  ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(MX * 2 / 16, MZ * 2 / 16);
-  const fl = new THREE.Mesh(new THREE.PlaneGeometry(MX * 2, MZ * 2), new THREE.MeshLambertMaterial({ map: ft }));
-  fl.rotation.x = -Math.PI / 2; fl.position.y = 0.02; fl.receiveShadow = true; scene.add(fl);
-}
-B(-MX - T, 0, -MZ - T, MX + T, H, -MZ, N.wall);           // north
-B(-MX - T, 0, -MZ, -MX, H, MZ, N.wall);                   // west
-B(MX, 0, -MZ, MX + T, H, MZ, N.wall);                     // east
-B(-MX - T, 0, MZ, -8, H, MZ + T, N.wall);                 // south, either side of the doors, and over them
-B(8, 0, MZ, MX + T, H, MZ + T, N.wall);
-B(-8, 14, MZ, 8, H, MZ + T, N.wall);
-const SX = 24, SZ = 16, roofO = { noShadow: true };
-B(-MX - T, H, -MZ - T, MX + T, H + 2, -SZ, N.roof, roofO);
-B(-MX - T, H, SZ, MX + T, H + 2, MZ + T, N.roof, roofO);
-B(-MX - T, H, -SZ, -SX, H + 2, SZ, N.roof, roofO);
-B(SX, H, -SZ, MX + T, H + 2, SZ, N.roof, roofO);
-{
-  const glass = new THREE.Mesh(new THREE.BoxGeometry(SX * 2, 0.2, SZ * 2), new THREE.MeshLambertMaterial({ color: 0xbfe2ff, transparent: true, opacity: 0.2, depthWrite: false }));
-  glass.position.set(0, H + 1, 0); scene.add(glass);
-}
-[[-SX - 2, -SZ - 2], [SX, -SZ - 2], [-SX - 2, SZ], [SX, SZ]].forEach(([x, z]) => B(x, 0, z, x + 2, H, z + 2, N.column));
-// the doors: a dark frame either side, glass panes standing open against it
-B(-8, 0, MZ, -7, 14, MZ + T, N.dark); B(7, 0, MZ, 8, 14, MZ + T, N.dark);
-{
-  const g = new THREE.MeshLambertMaterial({ color: 0xbfe2ff, transparent: true, opacity: 0.28, depthWrite: false });
-  [-10, 10].forEach(x => { const m = new THREE.Mesh(new THREE.BoxGeometry(4, 13, 0.2), g); m.position.set(x, 6.5, MZ + T + 0.2); scene.add(m); });
-}
-
-/* ---------- the shops: one row of six along the north wall, 18 wide, 14 deep ---------- */
-const zones = [];   // { box, name, verb, accent, icon, href | act }
-const SHOP_D = 14, SHOP_Z = -MZ + SHOP_D, DOOR_H = 14, SIGN_H = 18;
-function shop(x0, o) {
-  const x1 = x0 + 18, accent = o.accent;
-  const front = new THREE.MeshLambertMaterial({ map: signTex(o.word, accent, o.icon) });
-  B(x0, DOOR_H, SHOP_Z - 1, x1, SIGN_H, SHOP_Z, faceMats(front, mat(C[accent]), 4));   // the sign, flush with the dividers' fronts
-  B(x0, SIGN_H, SHOP_Z - 1, x1, H, SHOP_Z, N.wall);                                     // the wall over it, up to the roof
-  const f = new THREE.Mesh(new THREE.PlaneGeometry(18, SHOP_D - 1), new THREE.MeshLambertMaterial({ color: C[accent] }));
-  f.rotation.x = -Math.PI / 2; f.position.set(x0 + 9, 0.04, -MZ + (SHOP_D - 1) / 2); f.receiveShadow = true; scene.add(f);
-  B(x0 + 5, 0, -MZ, x1 - 5, 3, -MZ + 3, C[accent]);                                       // the counter against the back wall
-  if (o.decor) o.decor(x0, x1);
-  zones.push(Object.assign({ box: { minX: x0, maxX: x1, minZ: -MZ, maxZ: SHOP_Z }, accent }, o.zone));
-}
-// the end pieces and the dividers between the shops, full height
-B(-MX, 0, -MZ, -59, H, SHOP_Z, N.wall); B(59, 0, -MZ, MX, H, SHOP_Z, N.wall);
-[-41, -21, -1, 19, 39].forEach(x => B(x, 0, -MZ, x + 2, H, SHOP_Z, N.wall));
-shop(-59, { accent: 'pink', word: 'Fitting room', icon: 'shirt', zone: { name: 'Fitting room', verb: 'Look', icon: 'shirt', act: () => openLook() },
-  decor: (x0, x1) => { B(x0, 0, -40, x0 + 1, 12, -38, N.trim); B(x1 - 1, 0, -40, x1, 12, -38, N.trim); } });   // two mirrors
-shop(-39, { accent: 'blue', word: 'Discord', icon: 'speech_bubble', zone: { name: 'Grug Discord', verb: 'Join', icon: 'speech_bubble', href: DISCORD },
-  decor: (x0) => { B(x0 + 2, 0, -40, x0 + 8, 2, -37, C.ink); B(x0 + 10, 0, -40, x0 + 16, 2, -37, C.ink); } });  // two sofas
-shop(-19, { accent: 'lime', word: 'Grug shop', icon: 'shop', zone: { name: 'Grug shop', verb: 'Shop', icon: 'shop', href: '/packs/' },
-  decor: (x0, x1) => { B(x0, 0, -44, x0 + 2, 8, -36, N.trim); B(x1 - 2, 0, -44, x1, 8, -36, N.trim); } });     // shelves along the sides
-shop(1, { accent: 'purple', word: 'Gold', icon: 'gem', zone: { name: 'Grug Gold', verb: 'See', icon: 'gem', href: '/gold/' },
-  decor: (x0) => { B(x0 + 8, 0, -40, x0 + 10, 3, -38, N.trim); } });
-shop(21, { accent: 'green', word: 'Roblox group', icon: 'people', zone: { name: 'Roblox group', verb: 'Join', icon: 'people', href: ROBLOX_GROUP } });
-shop(41, { accent: 'orange', word: 'itch.io', icon: 'heart', zone: { name: 'Grug on itch.io', verb: 'Follow', icon: 'heart', href: 'https://polysw.itch.io/' },
-  decor: (x0, x1) => { B(x0, 0, -44, x0 + 2, 8, -36, N.trim); B(x1 - 2, 0, -44, x1, 8, -36, N.trim); } });
-
-/* ---------- the middle: a fountain with Grug on top ---------- */
-const markTex = (() => {
-  const t = canvasTex(256, 256, (g) => { g.fillStyle = '#9BE338'; g.fillRect(0, 0, 256, 256); });
-  svgImg(G.logo('mark', 'ink', { cls: false })).then(img => {
-    const g = t.image.getContext('2d'), h = 168, w = h * img.width / img.height;
-    g.drawImage(img, (256 - w) / 2, (256 - h) / 2, w, h); t.needsUpdate = true;
-  }).catch(() => {});
-  return t;
+/* ---------- the fitting room: a booth with a round pad, and hats on stands ---------- */
+const PAD = { x: -32, z: 16, r: 3.6 };
+B4(-44, 0, 4, -24, 8, 8, W.booth);           // its two side walls (the hedge is its back wall), open toward the start
+B4(-44, 0, 24, -24, 8, 28, W.booth);
+B1(-36, 0, 12, -28, 1, 20, C.white);          // the pad's base
+const padRing = (() => {
+  const g = new THREE.Group();
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(PAD.r, 48), new THREE.MeshBasicMaterial({ color: C.pink, transparent: true, opacity: .55 }));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(PAD.r - .45, PAD.r, 48), new THREE.MeshBasicMaterial({ color: C.pink }));
+  disc.rotation.x = ring.rotation.x = -Math.PI / 2; ring.position.y = .01;
+  g.add(disc, ring); g.position.set(PAD.x, 1.03, PAD.z); scene.add(g);
+  return g;
 })();
-{
-  B(-8, 0, -8, 8, 1, -7, N.trim); B(-8, 0, 7, 8, 1, 8, N.trim); B(-8, 0, -7, -7, 1, 7, N.trim); B(7, 0, -7, 8, 1, 7, N.trim);
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshLambertMaterial({ color: 0x7cc7f0, transparent: true, opacity: 0.85 }));
-  water.rotation.x = -Math.PI / 2; water.position.y = 0.6; scene.add(water);
-  B(-2, 0, -2, 2, 3, 2, N.trim);
-  const m = new THREE.MeshLambertMaterial({ map: markTex }), l = mat(C.lime);
-  B(-3, 3, -3, 3, 9, 3, [m, m, l, l, m, m]);
+const padLabel = label('Customize', PAD.x, 9, PAD.z, 7, 'pink');
+// the hat stands: the newest hats, each on a little head; walk into one to put it on
+const STANDS = [[-42, 8], [-38, 8], [-34, 8], [-30, 8], [-42, 22], [-38, 22], [-34, 22], [-30, 22]];
+const standHats = ['dino_hood', 'chicken_hat', 'traffic_cone', 'bear_beanie', 'gamer_headset', 'devil_horns', 'flat_snapback', 'sprout'];
+const stands = STANDS.map(([x0, z0], i) => { B1(x0, 0, z0, x0 + 2, 2, z0 + 2, C.white); return { x: x0 + 1, z: z0 + 1, id: standHats[i], group: null, near: false }; });
+
+/* ---------- eggs: stands with a price, one in each area ---------- */
+const eggs = [];
+function eggStand(x0, z0, kind) {
+  const E = EGGS[kind];
+  B4(x0, 0, z0, x0 + 8, 4, z0 + 8, W.stone);
+  B1(x0, 0, z0 + 8, x0 + 8, 1, z0 + 12, C[E.accent]);                  // the step in front
+  const egg = voxelEgg(E.col, E.spot); egg.position.set(x0 + 4, 4, z0 + 4); scene.add(egg);
+  label(E.name + ' · ' + E.price, x0 + 4, 13, z0 + 4, 6, E.accent);
+  const z = { box: { minX: x0, maxX: x0 + 8, minZ: z0 + 8, maxZ: z0 + 14 }, name: E.name, verb: 'Hatch ' + E.price, accent: E.accent, icon: 'gift', act: () => hatch(kind, egg) };
+  zones.push(z); eggs.push({ egg, kind, x: x0 + 4, z: z0 + 4 }); clickable.push({ mesh: egg, act: () => hatch(kind, egg) });
+}
+function voxelEgg(col, spot) {   // an egg of 1-stud cubes, centred on a grid line (even widths)
+  const g = new THREE.Group();
+  [[0, 2, col], [1, 4, col], [2, 4, spot], [3, 4, col], [4, 4, col], [5, 2, spot], [6, 2, col]].forEach(([y, w, c]) => {
+    for (let i = 0; i < w; i++) for (let k = 0; k < w; k++) {
+      if (w === 4 && (i === 0 || i === 3) && (k === 0 || k === 3)) continue;   // round the corners off
+      const x = i - w / 2, z = k - w / 2;
+      cube(g, x, y, z, x + 1, y + 1, z + 1, (c === spot && (i + k) % 2) ? spot : col);
+    }
+  });
+  return g;
 }
 
-/* ---------- the obby (west): a climb from the start pad to the trophy, one stud of rise at a time ---------- */
-const OB_COL = ['lime', 'yellow', 'orange', 'pink', 'purple', 'blue', 'teal', 'green'];
-B(-58, 0, 30, -52, 1, 36, C.lime, { tag: 'start' });
-[ // x0, z0, x1, z1, top
-  [-58, 22, -52, 26, 3], [-58, 14, -54, 18, 5], [-62, 8, -58, 12, 7], [-62, 0, -58, 4, 9], [-56, -4, -52, 0, 11],
-  [-56, -12, -54, -6, 13], [-50, -18, -46, -14, 15], [-50, -26, -46, -22, 17]
-].forEach(([x0, z0, x1, z1, top], i) => B(x0, top - 1, z0, x1, top, z1, C[OB_COL[i]], { noCam: true }));
-B(-62, 17, -34, -54, 18, -26, N.trim, { noCam: true, tag: 'finish' });
-B(-59, 18, -33, -57, 22, -31, C.yellow, { noCam: true });     // the trophy
-
-/* ---------- the play corner (east): three trampolines, a ledge on the wall, a stair of pillars ---------- */
-[[44, 14, 'pink'], [52, 2, 'teal'], [44, -10, 'yellow']].forEach(([x, z, c]) => B(x, 0, z, x + 6, 1, z + 6, C[c], { bounce: 95 }));
-B(52, 14, -30, MX, 15, -20, N.trim, { noCam: true });
-[[3, 'lime'], [5, 'teal'], [7, 'purple'], [9, 'orange']].forEach(([h, c], i) => B(60, 0, 30 - i * 6, MX, h, 34 - i * 6, C[c]));
-
-/* ---------- outside: the sign over the doors, a few trees ---------- */
-{
-  const t = canvasTex(1024, 256, (g, w, h) => { g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); });
-  svgImg(G.logo('lockup', 'light', { cls: false })).then(img => {
-    const g = t.image.getContext('2d'), hh = 150, ww = hh * img.width / img.height;
-    g.drawImage(img, (1024 - ww) / 2, (256 - hh) / 2, ww, hh); t.needsUpdate = true;
-  }).catch(() => {});
-  B(-12, 18, MZ + T, 12, 24, MZ + T + 1, faceMats(new THREE.MeshLambertMaterial({ map: t }), mat(C.white), 4));
+/* ---------- breakables: coin piles and presents in the Meadow, chests in Candy Land ---------- */
+// every piece sits on whole studs: a breakable's centre is on a grid line, so its widths are even
+const cube = (g, x0, y0, z0, x1, y1, z1, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat(c, true));
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.castShadow = true; g.add(m); return m; };
+const KINDS_B = {
+  pile: { hp: 6, coins: 4, build: () => { const g = new THREE.Group();
+    cube(g, -2, 0, -1, 2, 1, 1, C.yellow); cube(g, -1, 0, -2, 1, 1, -1, C.yellow); cube(g, -1, 0, 1, 1, 1, 2, C.yellow);
+    cube(g, -1, 1, -1, 1, 2, 1, C.yellow); cube(g, 0, 2, -1, 1, 3, 0, 0xFFE07A); return g; } },
+  present: { hp: 18, coins: 14, build: () => { const g = new THREE.Group();
+    cube(g, -2, 0, -2, 2, 3, 2, C.teal); cube(g, -1, 3, -1, 1, 4, 1, C.pink); cube(g, -2, 3, 0, -1, 4, 1, C.pink); cube(g, 1, 3, -1, 2, 4, 0, C.pink); return g; } },
+  chest: { hp: 50, coins: 45, build: () => { const g = new THREE.Group();
+    cube(g, -2, 0, -1, 2, 2, 1, W.wood); cube(g, -2, 2, -1, 2, 3, 1, 0x7a5233); cube(g, -1, 1, 1, 1, 2, 2, C.yellow); return g; } },
+  crate: { hp: 32, coins: 28, build: () => { const g = new THREE.Group();
+    cube(g, -2, 0, -2, 2, 4, 2, C.purple); cube(g, -1, 4, -1, 1, 5, 1, C.teal); return g; } },
+};
+const breakables = [];
+function addBreakable(kind, x, z, zone) {
+  const K = KINDS_B[kind], g = K.build(); g.position.set(x, 0, z); scene.add(g);
+  const bar = hpBar(); bar.group.position.set(x, 6.5, z);
+  const br = { kind, x, z, zone, hp: K.hp, max: K.hp, g, bar, dead: 0, shake: 0 };
+  breakables.push(br); clickable.push({ mesh: g, act: () => target(br) });
+  return br;
 }
-const tree = (x, z) => { B(x, 0, z, x + 2, 6, z + 2, 0x7a5a3a); B(x - 3, 6, z - 3, x + 5, 12, z + 5, C.green); B(x - 1, 12, z - 1, x + 3, 15, z + 3, C.green); };
-[[-40, 72], [38, 72], [-88, 30], [86, 30], [-88, -30], [86, -30]].forEach(([x, z]) => tree(x, z));
+const barBg = new THREE.MeshBasicMaterial({ color: 0x1F1A17 }), barFill = new THREE.MeshBasicMaterial({ color: C.lime });
+const barFillGeo = new THREE.PlaneGeometry(1, .34); barFillGeo.translate(.5, 0, 0);
+function hpBar() {   // turned to face the camera every frame
+  const group = new THREE.Group();
+  const bg = new THREE.Mesh(new THREE.PlaneGeometry(3.3, .56), barBg);
+  const fill = new THREE.Mesh(barFillGeo, barFill); fill.position.set(-1.5, 0, .02); fill.scale.x = 3;
+  group.add(bg, fill); group.visible = false; scene.add(group);
+  return { group, fill };
+}
+[[-30, -30], [-18, -34], [-6, -30], [6, -30], [18, -34], [30, -30], [-34, -14], [-22, -6], [-10, -10], [10, -10], [22, -6], [34, -14], [-18, 38], [18, 38], [38, 38], [-38, 38]]
+  .forEach(([x, z], i) => addBreakable(i % 4 === 3 ? 'present' : 'pile', x, z, 1));
+[[58, -22], [70, -26], [82, -22], [94, -26], [106, -22], [58, 22], [70, 26], [82, 22], [94, 26], [106, 22], [76, -10], [76, 10], [90, -12], [90, 12]]
+  .forEach(([x, z], i) => addBreakable(i % 2 ? 'crate' : 'chest', x, z, 2));
 
-/* ---------- coins: twelve to find ---------- */
-const COINS = [[-60, 8.6, 10], [-56, 19.6, -30], [-48, 16.6, -16], [58, 16.6, -25], [62, 10.6, 13], [-50, 2.2, -40], [-30, 3.6, -38.5],
-  [10, 4.6, -39], [50, 2.2, -40], [0, 2.4, 5], [0, 2.2, 66], [55, 14, 5]];
-const coinGeo = new THREE.CylinderGeometry(1, 1, 0.3, 24); coinGeo.rotateX(Math.PI / 2);
-const coinMat = new THREE.MeshLambertMaterial({ color: C.yellow, emissive: 0x3a2a00 });
-const coins = COINS.map(([x, y, z]) => { const m = new THREE.Mesh(coinGeo, coinMat); m.position.set(x, y, z); m.castShadow = true; scene.add(m); return { m, got: false }; });
+/* ---------- the pets ---------- */
+const RAR = { common: { word: 'Common', power: 1, accent: 'lime' }, rare: { word: 'Rare', power: 2, accent: 'blue' }, epic: { word: 'Epic', power: 4, accent: 'purple' }, legendary: { word: 'Legendary', power: 8, accent: 'orange' } };
+const PETS = {
+  dog: ['Dog', 'common'], cat: ['Cat', 'common'], bunny: ['Bunny', 'common'], chick: ['Chick', 'common'], pig: ['Pig', 'common'], cow: ['Cow', 'common'],
+  fox: ['Fox', 'rare'], beaver: ['Beaver', 'rare'], penguin: ['Penguin', 'rare'], hog: ['Hog', 'rare'],
+  monkey: ['Monkey', 'common'], panda: ['Panda', 'rare'], koala: ['Koala', 'rare'], deer: ['Deer', 'rare'], tiger: ['Tiger', 'epic'], lion: ['Lion', 'epic'],
+  elephant: ['Elephant', 'epic'], giraffe: ['Giraffe', 'epic'], polar: ['Polar bear', 'epic'], parrot: ['Parrot', 'legendary'], bee: ['Bee', 'legendary'],
+};
+const EGGS = {
+  meadow: { name: 'Meadow egg', price: 40, accent: 'yellow', col: 0xF6EFD9, spot: 0x93BE70,
+    odds: [['dog', 22], ['cat', 20], ['bunny', 18], ['chick', 15], ['pig', 10], ['cow', 7], ['fox', 4], ['beaver', 2], ['penguin', 1.5], ['hog', .5]] },
+  candy: { name: 'Candy egg', price: 300, accent: 'pink', col: 0xFFD3E6, spot: 0x6C00FF,
+    odds: [['monkey', 24], ['panda', 20], ['koala', 18], ['deer', 14], ['tiger', 9], ['lion', 7], ['elephant', 4], ['giraffe', 2.5], ['polar', 1], ['parrot', .35], ['bee', .15]] },
+};
+eggStand(24, 20, 'meadow');
+eggStand(100, -4, 'candy');
+const MAX_EQ = 4;
+const loader = new THREE.GLTFLoader();
+const petModels = new Map();
+const loadPet = kind => {
+  if (!petModels.has(kind)) petModels.set(kind, new Promise((res, rej) => loader.load('/mall/pets/animal-' + kind + '.glb', g => {
+    g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; const m0 = o.material; o.material = new THREE.MeshLambertMaterial({ map: m0.map || null, color: m0.map ? 0xffffff : m0.color }); if (o.material.map) { o.material.map.magFilter = THREE.NearestFilter; o.material.map.encoding = THREE.LinearEncoding; o.material.map.needsUpdate = true; } } });   // the world is drawn without colour management, like the skin   // lit like the rest of the world
+    const box = new THREE.Box3().setFromObject(g.scene), h = box.max.y - box.min.y || 1;
+    res({ scene: g.scene, clips: g.animations, scale: 2.2 / h });
+  }, undefined, rej)));
+  return petModels.get(kind);
+};
+const pets = [];   // the pets out with you: { id, kind, g, mixer, acts, cur, x, z, y, yaw, hop, atk }
+async function spawnPet(p, at) {
+  const m = await loadPet(p.kind);
+  const g = new THREE.Group(), body = THREE.SkeletonUtils ? THREE.SkeletonUtils.clone(m.scene) : m.scene.clone(true);
+  body.scale.setScalar(m.scale); g.add(body); scene.add(g);
+  const mixer = new THREE.AnimationMixer(body), acts = {};
+  m.clips.forEach(c => { acts[c.name] = mixer.clipAction(c); });
+  const pet = { id: p.id, kind: p.kind, g, mixer, acts, cur: null, x: at ? at.x : ch.x, z: at ? at.z : ch.z, y: at ? at.y : 0, yaw: 0, hop: Math.random() * 6, atk: 0 };
+  pets.push(pet); play(pet, 'idle');
+  return pet;
+}
+function play(pet, name) {
+  if (pet.cur === name || !pet.acts[name]) return;
+  const a = pet.acts[name]; a.reset().fadeIn(.15).play();
+  if (pet.cur && pet.acts[pet.cur]) pet.acts[pet.cur].fadeOut(.15);
+  pet.cur = name;
+}
+function despawnPet(id) { const i = pets.findIndex(p => p.id === id); if (i < 0) return; scene.remove(pets[i].g); pets.splice(i, 1); }
+const power = () => pets.reduce((s, p) => s + RAR[PETS[p.kind][1]].power, 0);
 
 /* ================================================================
    The Minecraft character: six boxes on joints, textured with the skin
@@ -653,31 +732,101 @@ function setSkin(src) {
   img.src = src;
 }
 
-/* ---------- the character and its R6 poses ---------- */
-const SPAWN = [0, 3.5, 38];
+
+
+/* ---------- the character, its R6 poses and a bit of squash and stretch ---------- */
+const SPAWN = [0, 3.5, 30];
 const ch = makeCharacter(...SPAWN);
 let prevPos = { x: ch.x, y: ch.y, z: ch.z }, rigYaw = 0;
 const joint = { rs: 0, ls: 0, rh: 0, lh: 0 };
 let walkT = 0;
-function animateRig(dt) {
-  const speed = Math.hypot(ch.vx, ch.vz);
+const squash = { v: 1, vel: 0 };   // body height scale, as a spring back to 1
+function animateRig(dt, speed) {
   let target, rate;
-  if (!ch.grounded) { target = { rs: -Math.PI, ls: -Math.PI, rh: 0, lh: 0 }; rate = 30; walkT = 0; }
-  else if (speed > 0.5) { walkT += dt; const s = Math.sin(walkT * 9); target = { rs: s, ls: -s, rh: -s, lh: s }; rate = 12; }
+  if (!ch.grounded) { target = { rs: -Math.PI, ls: -Math.PI, rh: .25, lh: -.25 }; rate = 30; }
+  else if (speed > 0.5) { walkT += dt; const s = Math.sin(walkT * 11); target = { rs: s * 1.1, ls: -s * 1.1, rh: -s, lh: s }; rate = 16; }
   else { target = { rs: 0, ls: 0, rh: 0, lh: 0 }; rate = 9; walkT = 0; }
   for (const k in joint) joint[k] += clamp(target[k] - joint[k], -rate * dt, rate * dt);
   joints.rarm.rotation.x = joint.rs; joints.larm.rotation.x = joint.ls;
   joints.rleg.rotation.x = joint.rh; joints.lleg.rotation.x = joint.lh;
+  // the spring
+  for (let h = dt; h > 0; h -= 1 / 240) {   // small steps, so the spring stays stable on a slow frame
+    const k = Math.min(h, 1 / 240);
+    squash.vel += ((1 - squash.v) * 260 - squash.vel * 16) * k; squash.v = clamp(squash.v + squash.vel * k, .62, 1.38);
+  }
+  const sy = squash.v, sxz = 1 / Math.sqrt(Math.max(.4, sy));
+  model.scale.set(sxz, sy, sxz);
+  model.position.y = (sy - 1) * 3 + (ch.grounded && speed > 0.5 ? Math.abs(Math.sin(walkT * 11)) * .18 : 0);   // squash from the feet
+  lean += ((ch.grounded ? -clamp(speed / 16, 0, 1) * .14 : -.06) - lean) * (1 - Math.exp(-10 * dt));
 }
+let lean = 0;
+
+/* ---------- puffs and sparkles: a small pool of cubes ---------- */
+const FX = (() => {
+  const N = 420, geo = new THREE.BoxGeometry(1, 1, 1), m = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  const inst = new THREE.InstancedMesh(geo, m, N); inst.frustumCulled = false; inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const col = new THREE.Color(), dummy = new THREE.Object3D(), P = [];
+  for (let i = 0; i < N; i++) { P.push({ life: 0 }); inst.setColorAt(i, col.set(0xffffff)); dummy.scale.setScalar(0); dummy.updateMatrix(); inst.setMatrixAt(i, dummy.matrix); }
+  scene.add(inst);
+  let next = 0;
+  function spawn(o) {
+    const p = P[next], i = next; next = (next + 1) % N;
+    Object.assign(p, { x: o.x, y: o.y, z: o.z, vx: o.vx || 0, vy: o.vy || 0, vz: o.vz || 0, g: o.g == null ? -10 : o.g, drag: o.drag == null ? 3 : o.drag, life: o.life || .5, max: o.life || .5, size: o.size || .5, home: o.home || null, spin: Math.random() * 6 });
+    inst.setColorAt(i, col.set(o.color || 0xEDE6D6)); inst.instanceColor.needsUpdate = true;
+  }
+  function update(dt) {
+    for (let i = 0; i < N; i++) {
+      const p = P[i];
+      if (p.life <= 0) continue;
+      p.life -= dt;
+      if (p.life <= 0) { if (p.home && p.home.done) p.home.done(); dummy.scale.setScalar(0); dummy.updateMatrix(); inst.setMatrixAt(i, dummy.matrix); continue; }
+      if (p.home) {   // a coin flying to you
+        const k = 1 - p.life / p.max, hx = ch.x, hy = ch.y + 1, hz = ch.z;
+        p.x += (hx - p.x) * Math.min(1, k * 14 * dt * 6); p.y += (hy - p.y) * Math.min(1, k * 14 * dt * 6) + p.vy * dt; p.z += (hz - p.z) * Math.min(1, k * 14 * dt * 6);
+        p.vy *= Math.exp(-4 * dt);
+      } else {
+        p.vy += p.g * dt; const d = Math.exp(-p.drag * dt);
+        p.vx *= d; p.vz *= d; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+        if (p.y < .1) { p.y = .1; p.vy = 0; }
+      }
+      p.spin += dt * 5;
+      const s = p.size * (p.home ? 1 : Math.min(1, p.life / p.max * 1.6));
+      dummy.position.set(p.x, p.y, p.z); dummy.rotation.set(p.spin, p.spin * .7, 0); dummy.scale.setScalar(Math.max(0, s)); dummy.updateMatrix();
+      inst.setMatrixAt(i, dummy.matrix);
+    }
+    inst.instanceMatrix.needsUpdate = true;
+  }
+  const puff = (x, y, z, n, sp, size) => { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = sp * (.6 + Math.random() * .6);
+    spawn({ x, y: y + .2, z, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: 1.5 + Math.random() * 2, g: -4, drag: 4, life: .35 + Math.random() * .25, size: size * (.6 + Math.random() * .6) }); } };
+  return { spawn, update, puff };
+})();
+
+/* ---------- sounds: a few tiny synth blips, quiet ---------- */
+const sfx = (() => {
+  let ctx = null, out = null;
+  const wake = () => { if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; } try { ctx = new (window.AudioContext || window.webkitAudioContext)(); out = ctx.createGain(); out.gain.value = .22; out.connect(ctx.destination); } catch (e) {} };
+  addEventListener('pointerdown', wake); addEventListener('keydown', wake);
+  const tone = (f0, f1, len, type, vol, delay) => { if (!ctx) return; const t = ctx.currentTime + (delay || 0), o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || .5, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g); g.connect(out); o.start(t); o.stop(t + len + .02); };
+  let lastCoin = 0;
+  return {
+    coin: () => { if (!ctx || ctx.currentTime - lastCoin < .045) return; lastCoin = ctx.currentTime; tone(1320, 1760, .09, 'square', .12); tone(1760, 1980, .12, 'square', .1, .06); },
+    jump: () => tone(300, 520, .12, 'triangle', .35),
+    land: v => tone(140, 70, .12, 'sine', Math.min(.6, .2 + v * .02)),
+    tap: () => tone(700, 520, .05, 'triangle', .25),
+    pop: () => { tone(200, 900, .18, 'square', .2); tone(600, 1400, .25, 'triangle', .25, .08); },
+    hit: () => tone(260, 180, .05, 'square', .06),
+    deny: () => tone(200, 150, .15, 'sawtooth', .12),
+  };
+})();
 
 /* ================================================================
    Camera (Roblox's: orbit, zoom, shift lock, first person) and input
    ================================================================ */
-const cam = { yaw: 0, pitch: 0.3, dist: 14, targetDist: 14 };
+const cam = { yaw: 0, pitch: 0.32, dist: 16, targetDist: 16 };
 const CAM_MIN = 0.5, CAM_MAX = 90, PITCH_LIMIT = 1.396;
-let shiftLock = false, inFirstPerson = false;
-const camParts = () => parts.filter(b => !b.noCam);
-let CAMP = null;
+let shiftLock = false, inFirstPerson = false, CAMP = null;
 function rayBox(ox, oy, oz, dx, dy, dz, b, tMax) {
   let t0 = 0, t1 = tMax;
   const o = [ox, oy, oz], d = [dx, dy, dz], mn = [b.minX, b.minY, b.minZ], mx = [b.maxX, b.maxY, b.maxZ];
@@ -692,7 +841,7 @@ function rayBox(ox, oy, oz, dx, dy, dz, b, tMax) {
 }
 function updateCamera(px, py, pz, dt) {
   cam.dist += (cam.targetDist - cam.dist) * (1 - Math.exp(-14 * dt));
-  const look = !$('#look').hidden;
+  const look = panelOpen();
   const fx = px, fy = py + (look ? 0.4 : 1.5), fz = pz;
   const firstPerson = cam.targetDist <= CAM_MIN + 0.01;
   let ox = 0, oz = 0;
@@ -711,9 +860,11 @@ function updateCamera(px, py, pz, dt) {
   return firstPerson;
 }
 
+
 const keys = new Set();
 let pointerLocked = false, dragging = null;
-const overlay = () => !$('#start').hidden || !$('#join').hidden || !$('#look').hidden;
+const panelOpen = () => !$('#look').hidden || !$('#petsSheet').hidden;
+const overlay = () => !$('#start').hidden || !$('#join').hidden || panelOpen();
 const typing = e => e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
 addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeAll(); return; }
@@ -727,25 +878,20 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => { keys.clear(); dragging = null; stick.id = null; });
-function tryLock() { try { const p = $('#c').requestPointerLock && $('#c').requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
-document.addEventListener('pointerlockchange', () => {
-  const was = pointerLocked; pointerLocked = document.pointerLockElement === $('#c');
-  if (was && !pointerLocked) shiftLock = false;
-});
-const turnCam = (mx, my, k) => { cam.yaw -= mx * k; cam.pitch = clamp(cam.pitch + my * k, -PITCH_LIMIT, PITCH_LIMIT); };
-addEventListener('mousemove', e => {
-  if (!pointerLocked) return;
-  if (Math.abs(e.movementX) > 250 || Math.abs(e.movementY) > 250) return;
-  turnCam(e.movementX, e.movementY, 0.0055);
-});
 const cv = $('#c');
+function tryLock() { try { const p = cv.requestPointerLock && cv.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
+document.addEventListener('pointerlockchange', () => { const was = pointerLocked; pointerLocked = document.pointerLockElement === cv; if (was && !pointerLocked) shiftLock = false; });
+const turnCam = (mx, my, k) => { cam.yaw -= mx * k; cam.pitch = clamp(cam.pitch + my * k, -PITCH_LIMIT, PITCH_LIMIT); };
+addEventListener('mousemove', e => { if (!pointerLocked) return; if (Math.abs(e.movementX) > 250 || Math.abs(e.movementY) > 250) return; turnCam(e.movementX, e.movementY, 0.0055); });
 cv.addEventListener('contextmenu', e => e.preventDefault());
-
-// pointers: a mouse drags the camera; a finger on the left half is the stick, on the right half the camera
+// pointers: a mouse drags the camera (a short click acts on what it's on); a finger on the left half is the stick, on the
+// right half the camera (a tap acts)
 const stick = { id: null, x: 0, y: 0, mx: 0, my: 0 };
 const stickEl = $('#stick'), knob = stickEl.firstElementChild;
+let downAt = null;
 cv.addEventListener('pointerdown', e => {
   cv.focus();
+  downAt = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
   if (e.pointerType === 'mouse') {
     if ((shiftLock || inFirstPerson) && !pointerLocked) { tryLock(); return; }
     dragging = { id: e.pointerId, x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); return;
@@ -766,7 +912,19 @@ cv.addEventListener('pointermove', e => {
     dragging.x = e.clientX; dragging.y = e.clientY;
   }
 });
+const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function clickAt(x, y) {
+  ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const hits = raycaster.intersectObjects(clickable.map(c => c.mesh), true);
+  if (!hits.length) return;
+  let o = hits[0].object;
+  while (o && !clickable.some(c => c.mesh === o)) o = o.parent;
+  const c = clickable.find(c => c.mesh === o); if (c) c.act();
+}
 const up = e => {
+  if (downAt && e.pointerId === downAt.id && e.pointerId !== stick.id && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 8 && performance.now() - downAt.t < 400 && playing && !overlay()) clickAt(e.clientX, e.clientY);
+  downAt = null;
   if (e.pointerId === stick.id) { stick.id = null; stick.mx = stick.my = 0; stickEl.style.display = 'none'; }
   if (dragging && e.pointerId === dragging.id) dragging = null;
 };
@@ -783,7 +941,9 @@ const jb = $('#jumpBtn');
 jb.addEventListener('pointerdown', e => { e.preventDefault(); jumpHeld = true; jb.setPointerCapture(e.pointerId); });
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => jb.addEventListener(t, () => { jumpHeld = false; }));
 
+let autoWalk = null;   // the step off the fitting room's pad: { x, z, t }
 function readMove() {
+  if (autoWalk) return { mx: autoWalk.x, mz: autoWalk.z, jump: false };
   if (playing !== true || overlay()) return { mx: 0, mz: 0, jump: false };
   let fw = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
   let st = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
@@ -796,44 +956,169 @@ function readMove() {
 }
 
 /* ================================================================
-   The things to do: coins, the obby's clock, the shops' doorways
+   Saved state, coins, the shout
    ================================================================ */
 const saved = (() => { try { return JSON.parse(localStorage.getItem(STORE) || 'null') || {}; } catch (e) { return {}; } })();
-const S = Object.assign({ res: 128, tone: '#eab892', parts: null, top: null, bottom: null, player: null, players: [], best: null }, saved);
+const S = Object.assign({ res: 128, tone: '#eab892', parts: null, top: null, bottom: null, player: null, players: [], coins: 0, pets: [], eq: [], candy: false }, saved);
 S.acc = Object.assign({ hat: null, hair: null }, S.acc);
-const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} };
-const toast = m => G.toast(m, 1800);
+let saveT = 0;
+const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }, 150); };
+const toast = m => G.toast(m, 1600);
+function shout(big, small, accent) {
+  const d = document.createElement('div'); d.className = 'shout'; if (accent) d.setAttribute('data-g-accent', accent);
+  d.innerHTML = `<b></b>${small ? '<span></span>' : ''}`; d.querySelector('b').textContent = big; if (small) d.querySelector('span').textContent = small;
+  $('#shoutBox').replaceChildren(d); setTimeout(() => d.remove(), 1900);
+}
+function showCoins(pop) { $('#coinN').textContent = S.coins.toLocaleString(); if (pop) { const c = $('#coins'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); } }
+function addCoins(n) { S.coins += n; persist(); showCoins(true); sfx.coin(); }
 
-let coinN = 0;
-function collectCoins(t) {
-  for (const c of coins) {
-    if (c.got) continue;
-    c.m.rotation.y = t * 2.2;
-    const dx = c.m.position.x - ch.x, dy = c.m.position.y - ch.y, dz = c.m.position.z - ch.z;
-    if (dx * dx + dz * dz < 4.4 && dy > -2.6 && dy < 3.6) {
-      c.got = true; c.m.visible = false; coinN++;
-      $('#coinN').textContent = coinN; $('#coinPill').hidden = false;
-      if (coinN === coins.length) toast('All 12 coins');
+/* ---------- pets: break things, hatch eggs ---------- */
+let targetB = null;
+function target(br) { if (br.dead) return; targetB = br; sfx.tap(); }
+function nearestBreakable() {
+  let best = null, bd = 26 * 26;
+  for (const b of breakables) { if (b.dead || (b.zone === 2 && !S.candy)) continue; const d = (b.x - ch.x) ** 2 + (b.z - ch.z) ** 2; if (d < bd) { bd = d; best = b; } }
+  return best;
+}
+function breakIt(b) {
+  b.dead = 6 + Math.random() * 4; b.g.visible = false; b.bar.group.visible = false;
+  if (targetB === b) targetB = null;
+  const K = KINDS_B[b.kind], n = Math.min(14, K.coins);
+  FX.puff(b.x, 1, b.z, 14, 9, .7);
+  let left = n;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2;
+    FX.spawn({ x: b.x + Math.cos(a), y: 1.5, z: b.z + Math.sin(a), vy: 10 + Math.random() * 6, color: C.yellow, size: .55, life: .55 + i * .03,
+      home: { done: () => { left--; addCoins(left === 0 ? K.coins - (n - 1) : 1); } } });
+  }
+  sfx.pop();
+}
+function updateBreakables(dt) {
+  const dps = {};
+  for (const p of pets) if (p.atk && p.atkB) dps[breakables.indexOf(p.atkB)] = (dps[breakables.indexOf(p.atkB)] || 0) + RAR[PETS[p.kind][1]].power * 2;
+  breakables.forEach((b, i) => {
+    if (b.dead) { b.dead -= dt; if (b.dead <= 0) { b.dead = 0; b.hp = b.max; b.g.visible = true; b.g.scale.setScalar(.01); b.pop = .35; } return; }
+    if (b.pop) { b.pop -= dt; const k = 1 - Math.max(0, b.pop) / .35; b.g.scale.setScalar(k < 1 ? .01 + k * 1.1 - Math.sin(k * Math.PI) * .1 : 1); if (b.pop <= 0) { b.pop = 0; b.g.scale.setScalar(1); } }
+    if (dps[i]) {
+      b.hp -= dps[i] * dt; b.shake = .12;
+      if (Math.random() < dt * 6) { sfx.hit(); FX.spawn({ x: b.x + (Math.random() - .5) * 2, y: 2 + Math.random() * 2, z: b.z + (Math.random() - .5) * 2, vy: 5, color: C.yellow, size: .35, life: .4 }); }
+      if (b.hp <= 0) { breakIt(b); return; }
     }
+    if (b.shake > 0) { b.shake -= dt; const s = 1 + Math.sin(performance.now() / 25) * .06; b.g.scale.set(s, 2 - s, s); } else if (!b.pop) b.g.scale.setScalar(1);
+    const show = b.hp < b.max;
+    b.bar.group.visible = show; if (show) { b.bar.fill.scale.x = Math.max(.001, 3 * b.hp / b.max); b.bar.group.quaternion.copy(camera.quaternion); }
+  });
+}
+function updatePets(dt, t) {
+  if (targetB && (targetB.dead || Math.hypot(targetB.x - ch.x, targetB.z - ch.z) > 40)) targetB = null;
+  const tgt = targetB || (playing === true ? nearestBreakable() : null);
+  pets.forEach((p, i) => {
+    let gx, gz, gy = 0, atk = false;
+    if (tgt) {
+      const a = (i / Math.max(1, pets.length)) * Math.PI * 2 + .6;
+      gx = tgt.x + Math.cos(a) * 3; gz = tgt.z + Math.sin(a) * 3; atk = true;
+    } else {
+      const a = rigYaw + (i - (pets.length - 1) / 2) * .7, r = 4 + (i % 2) * 1.2;   // behind you, fanned out
+      gx = ch.x + Math.sin(a) * r; gz = ch.z + Math.cos(a) * r;
+      gy = Math.max(0, ch.y - BODY.rootToFeet - 0);
+      if (!ch.grounded) gy = Math.max(0, ch.y - BODY.rootToFeet);
+    }
+    const dx = gx - p.x, dz = gz - p.z, d = Math.hypot(dx, dz), sp = Math.min(d * 5, 30);
+    if (d > .05) { p.x += dx / d * sp * dt; p.z += dz / d * sp * dt; }
+    p.y += (gy - p.y) * (1 - Math.exp(-8 * dt));
+    const moving = sp > 1.5;
+    const face = moving ? Math.atan2(dx, dz) : (atk ? Math.atan2(tgt.x - p.x, tgt.z - p.z) : p.yaw);
+    p.yaw += ((((face - p.yaw) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2) - Math.PI) * (1 - Math.exp(-10 * dt));
+    p.hop += dt * (moving ? 14 : atk && d < 1 ? 16 : 0);
+    const hop = moving || (atk && d < 1) ? Math.abs(Math.sin(p.hop)) * (moving ? .7 : .9) : 0;
+    p.g.position.set(p.x, p.y + hop, p.z); p.g.rotation.y = p.yaw;
+    p.atk = atk && d < 1.2; p.atkB = p.atk ? tgt : null;
+    play(p, moving ? (sp > 14 ? 'run' : 'walk') : p.atk ? 'eat' : 'idle');
+    p.mixer.update(dt);
+  });
+}
+function weighted(odds) { const sum = odds.reduce((s, o) => s + o[1], 0); let r = Math.random() * sum; for (const [k, w] of odds) { r -= w; if (r <= 0) return k; } return odds[0][0]; }
+let hatching = false;
+async function hatch(kind, eggMesh) {
+  const E = EGGS[kind];
+  if (hatching) return;
+  if (S.coins < E.price) { sfx.deny(); toast((E.price - S.coins) + ' more coins'); shakeCoins(); return; }
+  hatching = true; S.coins -= E.price; showCoins(true); persist();
+  const pk = weighted(E.odds), [name, rar] = PETS[pk];
+  const t0 = performance.now();
+  await new Promise(res => { const tick = () => { const k = (performance.now() - t0) / 900; eggMesh.rotation.z = Math.sin(k * 30) * .25 * k; eggMesh.scale.setScalar(1 + k * .15);
+    if (k < 1) requestAnimationFrame(tick); else res(); }; tick(); });
+  eggMesh.rotation.z = 0; eggMesh.scale.setScalar(1); eggMesh.visible = false;
+  const ep = new THREE.Vector3(); eggMesh.getWorldPosition(ep);
+  FX.puff(ep.x, ep.y + 2, ep.z, 26, 12, .8);
+  for (let i = 0; i < 16; i++) FX.spawn({ x: ep.x, y: ep.y + 3, z: ep.z, vx: (Math.random() - .5) * 14, vy: 8 + Math.random() * 8, vz: (Math.random() - .5) * 14, color: [C.pink, C.yellow, C.teal, C.lime][i % 4], size: .5, life: .9, g: -22, drag: 1 });
+  sfx.pop();
+  const p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), kind: pk };
+  S.pets.push(p);
+  const eq = S.eq.length < MAX_EQ;
+  if (eq) S.eq.push(p.id);
+  persist(); drawPetsBtn();
+  shout(name, RAR[rar].word, RAR[rar].accent);
+  if (eq) await spawnPet(p, { x: ep.x, y: ep.y, z: ep.z });
+  setTimeout(() => { eggMesh.visible = true; eggMesh.scale.setScalar(.01); const t1 = performance.now(); const grow = () => { const k = Math.min(1, (performance.now() - t1) / 300); eggMesh.scale.setScalar(.01 + k); if (k < 1) requestAnimationFrame(grow); }; grow(); hatching = false; }, 900);
+}
+function shakeCoins() { const c = $('#coins'); c.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 260 }); }
+// the gate to Candy Land
+const GATE_PRICE = 250;
+zones.push({ box: { minX: 36, maxX: 44, minZ: -8, maxZ: 8 }, name: 'Candy Land', verb: 'Open ' + GATE_PRICE, accent: 'pink', icon: 'lock', act: () => openGate(), gate: true });
+clickable.push({ mesh: gate.mesh, act: () => openGate() });
+const gateLabel = label('Candy Land · ' + GATE_PRICE, 46, 15, 0, 8, 'pink');
+function openGate(free) {
+  if (!gate.mesh.parent) return;
+  if (!free) {
+    if (S.coins < GATE_PRICE) { sfx.deny(); toast((GATE_PRICE - S.coins) + ' more coins'); shakeCoins(); return; }
+    S.coins -= GATE_PRICE; showCoins(true); S.candy = true; persist();
+    FX.puff(46, 4, 0, 30, 14, 1); sfx.pop(); shout('Candy Land', 'Open', 'pink');
+  }
+  scene.remove(gate.mesh); scene.remove(gateLabel);
+  parts.splice(parts.indexOf(gate), 1); CAMP = parts.filter(b => !b.noCam);
+  zones.splice(zones.findIndex(z => z.gate), 1);
+}
+
+/* ---------- the hat stands ---------- */
+async function dressStands() {
+  const idx = await accLoad();
+  for (const s of stands) {
+    const it = idx.byId[s.id]; if (!it) continue;
+    const g = new THREE.Group();
+    const head = new THREE.Mesh(partGeo('head'), new THREE.MeshLambertMaterial({ color: 0xd9b48f })); g.add(head);
+    try { const w = await accMesh(it); g.add(w.mesh); } catch (e) { console.error(e); }
+    g.scale.setScalar(1.3); g.position.set(s.x, 2 + 1.3 * PX * 0, s.z); scene.add(g); s.group = g;
+    clickable.push({ mesh: g, act: () => standWear(s) });
   }
 }
-let run = null;   // the obby: null, { armed }, { t0 }
-const fmt = s => s.toFixed(1) + ' s';
-function obby(now) {
-  const fp = ch.floorPart;
-  if (fp && fp.tag === 'start') { run = { armed: true }; $('#timePill').hidden = true; return; }
-  if (run && run.armed && !(fp && fp.tag === 'start')) { run = { t0: now }; $('#timePill').hidden = false; }
-  if (!run || run.t0 == null) return;
-  const s = (now - run.t0) / 1000;
-  $('#timeN').textContent = s.toFixed(1);
-  if (fp && fp.tag === 'floor') { run = null; $('#timePill').hidden = true; return; }
-  if (fp && fp.tag === 'finish') {
-    const best = S.best == null || s < S.best;
-    if (best) { S.best = s; persist(); }
-    toast(best ? 'Best: ' + fmt(s) : fmt(s));
-    run = null; setTimeout(() => { if (!run) $('#timePill').hidden = true; }, 2500);
+async function standWear(s) {
+  const it = (await accLoad()).byId[s.id]; if (!it || S.acc[it.slot] === s.id) return;   // a stand only puts its hat on
+  const on = await wearAcc(s.id);
+  if (on) { shout(it.name, null, 'pink'); FX.puff(ch.x, ch.y + 2.4, ch.z, 10, 6, .4); }
+}
+function updateStands(t) {
+  for (const s of stands) {
+    if (!s.group) continue;
+    s.group.rotation.y = t * .8 + s.x;
+    s.group.position.y = 2 + Math.sin(t * 2 + s.z) * .12;
+    const near = Math.hypot(ch.x - s.x, ch.z - s.z) < 3 && playing === true;
+    if (near && !s.near) standWear(s);
+    s.near = near;
   }
 }
+
+/* ---------- the fitting room's pad: step on it to customize; Done walks you off it ---------- */
+let padArmed = true;
+function updatePad(t) {
+  padRing.children[1].scale.setScalar(1 + Math.sin(t * 4) * .04);
+  padLabel.visible = !panelOpen();
+  const on = Math.hypot(ch.x - PAD.x, ch.z - PAD.z) < PAD.r - .3;
+  if (!on) padArmed = true;
+  if (on && padArmed && playing === true && !overlay() && !autoWalk && ch.grounded) { padArmed = false; openLook(true); }
+}
+
+/* ---------- the doorway pill ---------- */
 let zoneOn = null;
 function zoneAt(x, z) { return zones.find(o => x > o.box.minX && x < o.box.maxX && z > o.box.minZ && z < o.box.maxZ) || null; }
 function showZone(o) {
@@ -958,6 +1243,8 @@ async function applyLook() {
 }
 addEventListener('grug:minecraft', e => { if (e.detail && e.detail.type === 'skin') { const u = MC.skinDataURL(); if (u) setSkin(u); } });
 
+
+
 /* ---------- the first visit ---------- */
 const exTile = (id, url) => `<button type="button" data-ex="${id}" aria-label="Example player">${url ? `<img alt="" referrerpolicy="no-referrer" src="${esc(url)}">` : '<span class="ph"></span>'}</button>`;
 async function fillExamples(el, n) {
@@ -990,59 +1277,70 @@ $('#pvBack').addEventListener('click', () => { pv = null; $('#obPv').hidden = tr
 $('#pvOk').addEventListener('click', () => busy($('#obPv'), async () => { if (pv) await adopt(pv); startPlaying(); }));
 $('#obSkip').addEventListener('click', () => { S.chosen = true; persist(); startPlaying(); });
 
-let playing = false;
+let playing = false, camSettle = null;
 function startPlaying() {
   $('#start').hidden = true; $('#obPv').hidden = true; $('#obForm').hidden = false;
-  playing = true; document.body.classList.add('playing'); cam.pitch = 0.3; cam.targetDist = 14;
+  playing = true; document.body.classList.add('playing'); cam.pitch = 0.32; cam.targetDist = 16;
   camSettle = { from: cam.yaw, to: Math.round(cam.yaw / (Math.PI * 2)) * Math.PI * 2, t: 0 };
   cv.focus();
+  if (!S.pets.length) {   // your first pet, straight away
+    const p = { id: 'first', kind: 'dog' }; S.pets.push(p); S.eq = ['first']; persist(); drawPetsBtn();
+    spawnPet(p, { x: ch.x + 3, y: 6, z: ch.z - 2 });
+    setTimeout(() => shout('Dog', 'Your first pet', 'lime'), 700);
+  }
 }
-let camSettle = null;
 
-/* ---------- Look ---------- */
+/* ---------- Customize: the camera turns to face you and frames you beside the panel ---------- */
 function figure(parts) {
-  const s = 4, c = cnv(16 * s, 32 * s), x = c.getContext('2d'), col = p => parts[p];
+  const s = 4, c = cnv(16 * s, 32 * s), x = c.getContext('2d');
   [['head', 4, 0, 8, 8], ['body', 4, 8, 8, 12], ['rarm', 0, 8, 4, 12], ['larm', 12, 8, 4, 12], ['rleg', 4, 20, 4, 12], ['lleg', 8, 20, 4, 12]]
-    .forEach(([p, X, Y, w, h]) => { x.fillStyle = col(p); x.fillRect(X * s, Y * s, w * s, h * s); });
+    .forEach(([p, X, Y, w, h]) => { x.fillStyle = parts[p]; x.fillRect(X * s, Y * s, w * s, h * s); });
   return c;
 }
 async function drawLook() {
   document.querySelectorAll('#res button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.res === S.res)));
+  drawAcc();
   const pl = S.players.map(p => `<button type="button" data-pl="${p.id}" class="${S.player && S.player.id === p.id ? 'is-on' : ''}" aria-label="${esc(nameOf(p))}"><img alt="" referrerpolicy="no-referrer" src="${esc(p.avatar || p.headshot || '/static/grug/logo-tile.svg')}"></button>`).join('');
-  const th = await loadThumbs();
-  const ex = EXAMPLES.filter(id => th[id] && !S.players.some(p => p.id === id)).slice(0, Math.max(0, 8 - S.players.length)).map(id => exTile(id, th[id])).join('');
-  $('#lkPlayers').innerHTML = pl + ex;
   const p = S.player;
-  $('#tones').innerHTML = (p && p.body ? '<button type="button" class="fig" data-fig aria-label="Player colours"></button>' : '') +
+  $('#tones').innerHTML = (p && p.body ? `<button type="button" class="fig ${S.parts ? 'is-on' : ''}" data-fig>${esc(nameOf(p))}</button>` : '') +
     TONES.map(h => `<button type="button" data-tone="${h}" style="background:${h}" class="${!S.parts && S.tone === h ? 'is-on' : ''}" aria-label="Skin ${h}"></button>`).join('');
-  const f = $('#tones [data-fig]');
-  if (f) { f.appendChild(figure(Object.fromEntries(Object.entries(PART).map(([k, q]) => [q, p.body[k]])))); f.classList.toggle('is-on', !!S.parts); }
   $('#fullEd').href = '/roblox-to-minecraft/convert/' + (p && !p.example ? '?user=' + encodeURIComponent(p.name) : '');
+  $('#lkPlayers').innerHTML = pl;
+  const th = await loadThumbs();
+  const ex = EXAMPLES.filter(id => th[id] && !S.players.some(q => q.id === id)).slice(0, Math.max(0, 8 - S.players.length)).map(id => exTile(id, th[id])).join('');
+  $('#lkPlayers').innerHTML = pl + ex;
 }
-// Look: the camera turns to face you and frames you beside the panel (the mall is the preview, hats and all)
-let lookBack = null;
+let lookBack = null, lookFromPad = false;
 const nearYaw = (from, to) => from + angleDelta(from, to);
 function frameView() {
-  const W = innerWidth, Hh = innerHeight;
-  if ($('#look').hidden) { camera.clearViewOffset(); return; }
-  const r = $('#look').getBoundingClientRect();
-  if (W > 640) camera.setViewOffset(W, Hh, r.width / 2, 0, W, Hh); else camera.setViewOffset(W, Hh, 0, r.height / 2, W, Hh);
+  const Wd = innerWidth, Hh = innerHeight, el = !$('#look').hidden ? $('#look') : !$('#petsSheet').hidden ? $('#petsSheet') : null;
+  if (!el) { camera.clearViewOffset(); return; }
+  const r = el.getBoundingClientRect();
+  if (Wd > 640) camera.setViewOffset(Wd, Hh, r.width / 2, 0, Wd, Hh); else camera.setViewOffset(Wd, Hh, 0, r.height / 2, Wd, Hh);
 }
-function openLook() {
+function openPanel(id) {
   if (!playing) return;
-  $('#look').hidden = false; drawLook(); frameView();
-  lookBack = { pitch: cam.pitch, dist: cam.targetDist };
+  ['#look', '#petsSheet'].forEach(s => { $(s).hidden = s !== id; });
+  if (!lookBack) lookBack = { pitch: cam.pitch, dist: cam.targetDist };
   keys.clear(); shiftLock = false; if (pointerLocked) document.exitPointerLock();
+  frameView();
   camSettle = { from: cam.yaw, to: nearYaw(cam.yaw, rigYaw + Math.PI), t: 0 };
-  cam.pitch = 0.12; cam.targetDist = innerWidth > 640 ? 9 : 16;
+  cam.pitch = 0.12; cam.targetDist = innerWidth > 640 ? 10 : 16;
 }
-function closeLook() {
-  $('#look').hidden = true; frameView(); cv.focus();
+function openLook(fromPad) { lookFromPad = !!fromPad; openPanel('#look'); drawLook(); sfx.tap(); }
+function openPets() { lookFromPad = false; openPanel('#petsSheet'); drawPets(); sfx.tap(); }
+function closePanels() {
+  if (!panelOpen()) return;
+  $('#look').hidden = true; $('#petsSheet').hidden = true; frameView(); cv.focus();
   if (lookBack) { cam.pitch = lookBack.pitch; cam.targetDist = lookBack.dist; lookBack = null; }
-  camSettle = { from: cam.yaw, to: nearYaw(cam.yaw, rigYaw), t: 0 };
+  if (lookFromPad || Math.hypot(ch.x - PAD.x, ch.z - PAD.z) < PAD.r) {   // a short walk off the pad, toward the start
+    autoWalk = { x: 1, z: 0, t: .55 };
+    camSettle = { from: cam.yaw, to: nearYaw(cam.yaw, -Math.PI / 2), t: 0 };
+  } else camSettle = { from: cam.yaw, to: nearYaw(cam.yaw, rigYaw), t: 0 };
+  lookFromPad = false;
 }
-$('#lookBtn').addEventListener('click', () => $('#look').hidden ? openLook() : closeLook());
-$('#lookDone').addEventListener('click', closeLook);
+$('#lookBtn').addEventListener('click', () => $('#look').hidden ? openLook() : closePanels());
+$('#lookDone').addEventListener('click', closePanels);
 $('#lkForm').addEventListener('submit', e => {
   e.preventDefault(); const q = $('#lkName').value.trim(); if (!q) return;
   busy($('#look'), async () => { const p = await fetchPlayer(q); if (p) { await adopt(p); $('#lkName').value = ''; toast(p.items.length ? 'Outfit on' : 'No classic clothes'); } });
@@ -1056,13 +1354,37 @@ $('#tones').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.tone) { S.tone = b.dataset.tone; S.parts = null; }
   else if (S.player && S.player.body) S.parts = Object.fromEntries(Object.entries(PART).map(([k, q]) => [q, S.player.body[k]]));
-  persist(); drawLook(); await MC.set({ skin: S.tone, parts: S.parts });
+  persist(); drawLook(); sfx.tap(); await MC.set({ skin: S.tone, parts: S.parts });
 });
 $('#res').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   S.res = +b.dataset.res; persist(); drawLook(); await MC.set({ res: S.res });
 });
 $('#dl').addEventListener('click', async () => { const r = await MC.download(); toast('Saved ' + r.file); });
+
+/* ---------- Pets panel ---------- */
+function drawPetsBtn() { $('#petsN').textContent = 'Pets ' + S.eq.length + '/' + MAX_EQ; }
+function drawPets() {
+  const order = ['legendary', 'epic', 'rare', 'common'];
+  const list = S.pets.slice().sort((a, b) => order.indexOf(PETS[a.kind][1]) - order.indexOf(PETS[b.kind][1]));
+  $('#petGrid').innerHTML = list.map(p => { const [name, rar] = PETS[p.kind];
+    return `<button type="button" data-pet="${p.id}" data-g-accent="${RAR[rar].accent}" class="${S.eq.includes(p.id) ? 'is-on' : ''}"><img alt="" src="/mall/pets/pics/animal-${p.kind}.png">${esc(name)}<small>${RAR[rar].word}</small></button>`; }).join('');
+}
+$('#petGrid').addEventListener('click', async e => {
+  const b = e.target.closest('[data-pet]'); if (!b) return;
+  const id = b.dataset.pet, p = S.pets.find(x => x.id === id); if (!p) return;
+  if (S.eq.includes(id)) { S.eq = S.eq.filter(x => x !== id); despawnPet(id); }
+  else { if (S.eq.length >= MAX_EQ) { const out = S.eq.shift(); despawnPet(out); } S.eq.push(id); spawnPet(p, { x: ch.x, y: ch.y, z: ch.z }); }
+  persist(); drawPets(); drawPetsBtn(); sfx.tap();
+});
+$('#petsBtn').addEventListener('click', () => $('#petsSheet').hidden ? openPets() : closePanels());
+$('#petsDone').addEventListener('click', closePanels);
+
+/* ---------- Join ---------- */
+$('#joinBtn').addEventListener('click', () => { $('#join').hidden = false; sfx.tap(); });
+$('#joinDone').addEventListener('click', () => { $('#join').hidden = true; cv.focus(); });
+$('#join').addEventListener('click', e => { if (e.target === $('#join')) { $('#join').hidden = true; cv.focus(); } });
+function closeAll() { if (!$('#join').hidden) $('#join').hidden = true; else closePanels(); }
 
 /* ---------- Accessories: blocky pieces for the 8 x 8 head (mall/acc/, written by src/mall/acc.py) ----------
    Blockwear's hats (head units: 1 = 8 skin pixels, the head's centre at 0, front -z) and the older voxel packs (metres:
@@ -1119,7 +1441,8 @@ async function wearAcc(id) {
   const on = S.acc[it.slot] === id;
   S.acc[it.slot] = on ? null : id; persist();
   await putOn(it.slot, S.acc[it.slot]);
-  drawAcc();
+  drawAcc(); sfx.tap();
+  return !on;
 }
 function animateAcc(t) {
   for (const k in worn) { const a = worn[k] && worn[k].anim; if (a) a.tex.offset.y = (Math.floor(t * 1000 / (a.ft * 50)) % a.F) / a.F; }
@@ -1145,12 +1468,7 @@ async function drawAcc() {
 $('#accChips').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { accGroup = b.dataset.g; drawAcc(); } });
 $('#accGrid').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (b) wearAcc(b.dataset.acc); });
 $('#accWorn').addEventListener('click', async e => { const b = e.target.closest('[data-off]'); if (!b) return; S.acc[b.dataset.off] = null; persist(); await putOn(b.dataset.off, null); drawAcc(); });
-$('#lookTabs').addEventListener('click', e => {
-  const b = e.target.closest('[data-tab]'); if (!b) return;
-  document.querySelectorAll('#lookTabs button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  $('#tabSkin').hidden = b.dataset.tab !== 'skin'; $('#tabAcc').hidden = b.dataset.tab !== 'acc';
-  if (b.dataset.tab === 'acc') drawAcc();
-});
+
 // the tab's pictures, for src/mall/thumbs.py: each piece on a bare head, three-quarter front, in index order
 async function accThumbs(size) {
   size = size || 96;
@@ -1178,11 +1496,7 @@ async function accThumbs(size) {
   return out;
 }
 
-/* ---------- Join ---------- */
-$('#joinBtn').addEventListener('click', () => { $('#join').hidden = false; });
-$('#joinDone').addEventListener('click', () => { $('#join').hidden = true; cv.focus(); });
-$('#join').addEventListener('click', e => { if (e.target === $('#join')) { $('#join').hidden = true; cv.focus(); } });
-function closeAll() { if (!$('#join').hidden) $('#join').hidden = true; else if (!$('#look').hidden) closeLook(); }
+
 
 /* ================================================================
    The loop
@@ -1194,7 +1508,7 @@ function resize() {
 addEventListener('resize', resize); resize();
 function angleDelta(a, b) { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; }
 
-let acc = 0, last = performance.now();
+let acc = 0, last = performance.now(), stepT = 0, wasGrounded = true, fallV = 0;
 window.GrugLoopErrors = 0;
 function frame(now) {
   requestAnimationFrame(frame);
@@ -1202,28 +1516,47 @@ function frame(now) {
 }
 function step(now) {
   const dt = Math.min((now - last) / 1000, 0.25); last = now;
-  if (!playing) cam.yaw += dt * 0.16;   // the first visit: a slow turn round the character
-  else if (camSettle) { camSettle.t = Math.min(1, camSettle.t + dt / 0.9); const k = 1 - Math.pow(1 - camSettle.t, 3); cam.yaw = camSettle.from + (camSettle.to - camSettle.from) * k; if (camSettle.t >= 1) camSettle = null; }
+  const t = now / 1000;
+  if (!playing) cam.yaw += dt * 0.16;
+  else if (camSettle) { camSettle.t = Math.min(1, camSettle.t + dt / 0.7); const k = 1 - Math.pow(1 - camSettle.t, 3); cam.yaw = camSettle.from + (camSettle.to - camSettle.from) * k; if (camSettle.t >= 1) camSettle = null; }
+  if (autoWalk) { autoWalk.t -= dt; if (autoWalk.t <= 0) autoWalk = null; }
   const turn = (keys.has('ArrowLeft') ? 1 : 0) - (keys.has('ArrowRight') ? 1 : 0);
   cam.yaw += turn * 2.4 * dt;
   const input = readMove();
+  const jumpedBefore = ch.jump;
   acc += dt;
   while (acc >= SIM_DT) {
     prevPos = { x: ch.x, y: ch.y, z: ch.z };
+    if (!ch.grounded) fallV = Math.min(fallV, ch.vy);
     stepCharacter(ch, input, parts, SIM_DT);
-    obby(now);
     acc -= SIM_DT;
   }
+  // juice: a stretch and a puff on the jump, a squash and a ring of dust on landing, dust behind the feet when running
+  const feetY = ch.y - BODY.rootToFeet, speed = Math.hypot(ch.vx, ch.vz);
+  if (!jumpedBefore && ch.jump) { squash.vel += 7; FX.puff(ch.x, feetY, ch.z, 6, 4, .45); sfx.jump(); }
+  if (ch.grounded && !wasGrounded) {
+    const v = -fallV; squash.vel -= Math.min(12, 3 + v * .12);
+    if (v > 20) { FX.puff(ch.x, feetY, ch.z, Math.min(16, 6 + v / 8), 6 + v / 12, .55); sfx.land(v); }
+    fallV = 0;
+  }
+  if (!ch.grounded && wasGrounded) fallV = 0;
+  wasGrounded = ch.grounded;
+  if (ch.grounded && speed > 6) { stepT -= dt; if (stepT <= 0) { stepT = .16; FX.spawn({ x: ch.x - ch.vx * .03 + (Math.random() - .5), y: feetY + .2, z: ch.z - ch.vz * .03 + (Math.random() - .5), vy: 2, vx: -ch.vx * .1, vz: -ch.vz * .1, g: -3, drag: 4, life: .4, size: .45 }); } }
   const a = acc / SIM_DT;
   const px = prevPos.x + (ch.x - prevPos.x) * a, py = prevPos.y + (ch.y - prevPos.y) * a, pz = prevPos.z + (ch.z - prevPos.z) * a;
   if (shiftLock || inFirstPerson) rigYaw = cam.yaw;
   else if (input.mx || input.mz) rigYaw += angleDelta(rigYaw, Math.atan2(-input.mx, -input.mz)) * (1 - Math.exp(-18 * dt));
-  rig.position.set(px, py, pz); rig.rotation.y = rigYaw;
-  animateRig(dt);
+  rig.position.set(px, py, pz); rig.rotation.set(lean, rigYaw, 0, 'YXZ');
+  animateRig(dt, speed);
   inFirstPerson = updateCamera(px, py, pz, dt);
   $('#lockdot').style.display = shiftLock && !inFirstPerson ? 'block' : 'none';
-  collectCoins(now / 1000);
-  animateAcc(now / 1000);
+  animateAcc(t);
+  updateBreakables(dt);
+  updatePets(dt, t);
+  updateStands(t);
+  updatePad(t);
+  eggs.forEach((e, i) => { if (!hatching) e.egg.rotation.y = Math.sin(t * 1.5 + i) * .3; });
+  FX.update(dt);
   showZone(playing === true && !overlay() ? zoneAt(ch.x, ch.z) : null);
   sky.position.copy(camera.position);
   sun.position.set(px + SUN_DIR.x * 150, py + SUN_DIR.y * 150, pz + SUN_DIR.z * 150);
@@ -1232,23 +1565,28 @@ function step(now) {
 }
 
 /* ---------- start ---------- */
-CAMP = camParts();
+CAMP = parts.filter(b => !b.noCam);
 G.hydrate();
+showCoins(); drawPetsBtn();
+if (S.candy) openGate(true);
 (async () => {
   requestAnimationFrame(frame);
+  dressStands();
   const q = new URLSearchParams(location.search).get('user');
-  if (q) {   // ?user=name: straight to that player
+  if (q) {
     applyLook();
     $('#start').hidden = false;
     busy($('#obForm'), async () => { const p = await fetchPlayer(q); if (p) preview(p); });
-    return;
+  } else {
+    await applyLook();
+    if (S.chosen) startPlaying();
+    else { $('#start').hidden = false; fillExamples($('#obEx'), 4); if (!touch) setTimeout(() => $('#obName').focus(), 60); }
   }
-  await applyLook();
   ['hat', 'hair'].forEach(k => { if (S.acc[k]) putOn(k, S.acc[k]); });
-  if (S.chosen) startPlaying();
-  else { $('#start').hidden = false; fillExamples($('#obEx'), 4); if (!touch) setTimeout(() => $('#obName').focus(), 60); }
+  S.eq.forEach(id => { const p = S.pets.find(x => x.id === id); if (p) spawnPet(p); });
 })();
-window.GrugMall = { ch, parts, zones, S, cam, start: startPlaying, adopt, fetchPlayer, applyLook, wearAcc, accThumbs, face: a => { rigYaw = a; } };
+window.GrugMall = { ch, parts, zones, S, cam, start: startPlaying, adopt, fetchPlayer, applyLook, wearAcc, accThumbs, face: a => { rigYaw = a; },
+  three: { camera, rig, model, scene }, addCoins, breakables, pets, hatch: k => hatch(k, eggs.find(e => e.kind === k).egg), openLook, openPets };
 })();
 </script>
 </body>

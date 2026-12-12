@@ -1,61 +1,74 @@
-# Grug Mall (`/mall/`)
+# Grug Pets (`/mall/`)
 
-The Character Studio's front door (December 2026, the owner's call): the one Character Studio card on `/toolbox/`
-opens it. One hand-written page, `mall/index.html`, in the brand kit v3 (`static/grug/grug.css` + `grug.js`).
+The Character Studio's front door and a very small pet simulator (December 2026, the owner's calls): the one Character
+Studio card on `/toolbox/` opens it. One hand-written page, `mall/index.html`, in the brand kit v3 (`static/grug/grug.css`
++ `grug.js`). The owner's rule for it: **everything is in the one space**, for players with a very short attention span.
+No reading, no tabs to find, every thing you can do is something you walk up to.
 
-1. **Onboarding**: a card over the live mall asks for a Roblox username or one of the example players (the Roblox to
+## What's in it
+
+1. **Onboarding**: a card over the live world asks for a Roblox username or one of the example players (the Roblox to
    Minecraft converter's list: Grug Digital Roblox group members who opted in, shown by picture only), shows who that
-   is, then Play. "Play as Grug" skips it (the Wardrobe's Grug look), and two small pills open the secondary makers
-   (`/character/`, `/character/?make=kenney`). A returning visitor goes straight into the mall. `?user=<name>` looks a
-   player up straight away.
+   is, then Play. "Play as Grug" skips it (the Wardrobe's Grug look); two small pills open the other makers
+   (`/character/`, `/character/?make=kenney`). A returning visitor goes straight in. `?user=<name>` looks a player up.
 2. **The skin** is made by the converter's own engine, `/roblox-to-minecraft/convert/studio.js` (`window.GrugMinecraft`,
-   `data-own-input data-plain` on `<html>`), on a hidden canvas: `/api/roblox` (the converter's function) gives the
-   player's classic shirt, T-shirt, pants and body colours; the shirt and pants go through `MC.convertRoblox`, the
-   T-shirt through `teeLayers` (copied from the converter page: keep the two in step). Downloads are free (HD or
-   Classic).
-3. **The mall**: the R6 baseplate's movement and character physics, unchanged (`<script id="sim">`: WalkSpeed 16,
-   JumpHeight 7.2, Gravity 196.2, 240 Hz, the R6 collision body), with the Minecraft model in place of R6 (6 skin
-   pixels a stud, so its legs, body and head match R6's 2 / 2 / 1.33 studs) and the classic R6 Animate poses. The one
-   addition to the physics is the trampoline (`bounce` on a part). Roblox's camera: orbit (drag), zoom (wheel, all the
-   way in is first person), Shift for shift lock; on touch a stick where the left thumb lands, a jump button, and drag
-   on the right to turn.
-4. **The world** is built with `B(x0, y0, z0, x1, y1, z1, colour)`: whole studs only (it throws off the grid), parts
-   meet face to face and never overlap. Soft neutrals (`N`) with the brand's accents on the shops (the owner found
-   white too bright). The entrance hall is kept empty on purpose (the owner found the first version too busy).
-5. **The ways out are the shops**: Fitting room (opens Look), Discord, Grug shop (`/packs/`), Gold (`/gold/`), the
-   Roblox group, itch.io. Walking in shows one pill with the shop's verb (E on a keyboard). The **Join** button has the
-   same four follow links. `ROBLOX_GROUP` at the top of the page's script is a search for the group on Roblox until
-   the owner gives the group's own link.
-6. **Low-stakes play**: twelve coins, an obby on the west side (a clock from the lime start pad to the trophy; falling
-   to the floor just ends the run; the best time is kept), trampolines and a pillar stair on the east side.
-7. **Look**: the camera turns to face you and frames you beside the panel (the mall is the preview). Skin: download,
-   HD / Classic, another Roblox player, skin tones, the full converter and the other makers. **Accessories**: blocky
-   pieces for the 8 x 8 head (below), one hat and one hairdo at once, with "Get the pack" to the piece's itch.io page.
+   `data-own-input data-plain` on `<html>`), on a hidden canvas, from `/api/roblox` (the player's classic shirt,
+   T-shirt, pants and body colours). `teeLayers` is copied from the converter page: keep the two in step. The skin
+   download is free (HD or Classic).
+3. **Movement** is the R6 baseplate's, unchanged (`<script id="sim">`: WalkSpeed 16, JumpHeight 7.2, Gravity 196.2,
+   240 Hz, the R6 collision body), with the Minecraft model at 6 skin pixels a stud (legs, body, head 2 / 2 / 1.33
+   studs, like R6). On top, only looks: the R6 Animate poses a little livelier, squash and stretch on jumping and
+   landing (a spring, stepped at 240 Hz so a slow frame can't blow it up), a lean into running, a bob, dust behind the
+   feet, a puff on the jump, a ring of dust on a hard landing, and quiet synth blips (coins, jump, land, hatch).
+   Off the island's edge (`fallenPartsHeight` -60) you're back at the start.
+4. **The world is a 4-stud grid** (the owner's rule): `B4` (floors, hedges, walls, stands, billboards: every corner a
+   multiple of 4, and the texture draws one cell per 4 studs) and `B1` (small things: whole studs). Nothing smaller
+   than 1 stud, nothing on a half stud: breakables and eggs are centred on grid lines and built with even widths so
+   their cubes land on whole studs. Parts meet face to face and never overlap. Soft ground colours (`W`) with the
+   brand's accents on the things you use. Two areas: **the Meadow** (where you start) and **Candy Land** behind a
+   gate (250 coins).
+5. **The ways out are billboards** on the north hedge: Discord, the Roblox group, Grug shop (`/packs/`), Grug Gold
+   (`/gold/`), itch.io. Walk onto the coloured step in front of one (a pill with its verb; E on a keyboard) or click it.
+   **Join** in the corner has the same four follow links.
+6. **The fitting room** is the only walk-in place: a pink booth (the hedge is its back wall) with a round pad. Step on
+   the pad and Customize opens, the camera turns to face you and frames you beside the panel; Done (or Esc) walks you
+   a few studs off the pad toward the start, so you can step back on. The big **Customize avatar** button does the
+   same from anywhere. Eight **hat stands** in the booth show the newest hats on little heads: walk up to one and
+   it's on you.
+7. **Customize**: Hats first (every group as a chip, "Get the pack" for pieces from an itch.io pack), then the Roblox
+   player, the skin colours (fixed squares, so they look the same in every browser), the download.
+8. **Pets**: Kenney's Cube Pets (CC0, `mall/pets/`, `License.txt` beside them; `mall/pets/pics/` are the pack's own
+   previews), with their idle / walk / run / eat clips. You get a Dog on your first visit. Up to four follow you; they
+   go for the nearest coin pile, present, chest or crate within 26 studs (or the one you click), and its coins fly to
+   you. Two eggs: the Meadow egg (40) and the Candy egg (300), each with its odds in `EGGS`; rarity sets a pet's power
+   (`RAR`). The Pets button lists what you have; tap one to send it out or call it back.
 
 Saved in this browser only: `localStorage 'grug.mall.v1'` (the look's clothing layers, tone, body colours, player,
-recent players, worn accessories, the best obby time). Nothing about a visitor leaves the browser.
+recent players, worn hat and hair, coins, pets, which are out, Candy Land open). No Pearls, no money: coins are only
+for eggs and the gate. Nothing about a visitor leaves the browser.
 
 ## Accessories (`mall/acc/`)
 
-The blocky avatar's and Kenney's accessories are smooth and don't suit the Minecraft head, so this tab has its own:
+The blocky avatar's and Kenney's accessories are smooth and don't suit the Minecraft head, so this page has its own:
 
-- **Blockwear's hats** (`src/blockwear/` on the `blockwear-mall-hats` branch and the branches before it): New (the mall
-  pack, `gen16.py`), Party and Cute (both on itch.io), Cool, Fantasy, Summer, Hair.
+- **Blockwear's hats** (`src/blockwear/` on the `blockwear-mall-hats` branch and the branches before it): New (the
+  mall pack, `gen16.py`), Party and Cute (both on itch.io), Cool, Fantasy, Summer, Hair.
 - **The older voxel packs** on itch.io (Hats & Headgear, Kawaii Critter Hats, Winter Wonderland Hats, Y2K & Pastel Goth
   Headwear, Bows, Buns & Blooms): every head piece from each pack's public asset zoo. Hats & Headgear's textures are
-  based on Pixel Perfection by XSSheep (CC BY-SA 4.0): the tab shows that credit under its pieces.
+  based on Pixel Perfection by XSSheep (CC BY-SA 4.0): Customize shows that credit under its pieces.
 
 ```
 python3 src/mall/acc.py --hats <Blockwear's allumeria-skin-creator/hats.json> --vox <folder> [--fetch]
 python3 -m http.server 8765 &   # then
-python3 src/mall/thumbs.py      # the tab's pictures, mall/acc/thumbs.webp, drawn by the page itself
+python3 src/mall/thumbs.py      # the pictures, mall/acc/thumbs.webp, drawn by the page itself
 ```
 
 `acc.py` writes `index.json` (groups, pieces, packs, picture cells), `bw.json` (the Blockwear pieces: their quads and
 their texture in its own colours) and `vox/<id>.json` + `.png`. Re-run both after Blockwear gets new hats (add their
-run of `hats.json` to `BW_GROUPS`) and retake `static/grug/tools/grug-mall-roblox-avatar-to-minecraft-skin.webp` when
-the mall's look changes.
+run of `hats.json` to `BW_GROUPS`; the stands show `standHats`) and retake
+`static/grug/tools/grug-mall-roblox-avatar-to-minecraft-skin.webp` when the world's look changes.
 
-Test after a change: the onboarding with a username and with an example, Play as Grug, walk, jump, a trampoline, the
-obby clock, a shop's pill, Look on both tabs (wear a Blockwear piece, an animated one, a voxel one and a hairdo), a skin
-download, and 390 px wide.
+Test after a change: the onboarding with a username and with an example, Play as Grug, walk, jump (the squash, the
+dust), the pad (Customize opens, Done walks you off), a hat stand, a hat from each source in Customize, a skin colour,
+the download, a pet breaking a pile, hatching both eggs, the Pets panel, the gate, a billboard's pill and a click on
+one, and 390 px wide.
