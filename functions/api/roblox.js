@@ -6,6 +6,8 @@
      items: [{ id, name, type, thumb }],                            // just those classic pieces; thumb = 420 x 420 PNG
      body: { head, torso, rightArm, leftArm, rightLeg, leftLeg } }  // their body colours, '#rrggbb'
 
+   GET /api/roblox?thumbs=<id>,… gives { thumbs: { id: url } }: full-body pictures for the converter's example tiles.
+
    Only classic clothing is listed (the owner's call): 3D layered clothing and accessories aren't pictures the converter
    can read. The thumbnails are Roblox's catalog pictures on tr.rbxcdn.com, which do send CORS headers, so the page fetches
    them itself. Errors: { error: 'name' | 'notfound' | 'roblox' } with 400, 200 or 502 (never 404: the middleware would
@@ -98,7 +100,18 @@ async function thumbs(ids) {
 }
 
 export async function onRequestGet({ request }) {
-  const q = new URL(request.url).searchParams.get('user');
+  const sp = new URL(request.url).searchParams, q = sp.get('user');
+  // ?thumbs=<id>,<id>,… : just the full-body pictures (150 x 150) of up to 20 players, for the example tiles
+  if (sp.has('thumbs')) {
+    const ids = (sp.get('thumbs') || '').split(',').filter(x => /^\d{1,15}$/.test(x)).slice(0, 20);
+    if (!ids.length) return json({ error: 'name' }, 400);
+    try {
+      const d = await rb('https://thumbnails.roblox.com/v1/users/avatar?userIds=' + ids.join(',') + '&size=150x150&format=Png&isCircular=false');
+      const thumbs = {};
+      for (const t of (d && d.data) || []) if (t.state === 'Completed' && t.imageUrl) thumbs[t.targetId] = t.imageUrl;
+      return new Response(JSON.stringify({ thumbs }), { headers: { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=3600' } });
+    } catch (e) { return json({ error: 'roblox' }, 502); }
+  }
   try {
     const user = await findUser(q);
     if (user === 'name') return json({ error: 'name' }, 400);

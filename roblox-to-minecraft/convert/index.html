@@ -149,6 +149,12 @@ svg{display:block}
 .busy{opacity:.6;pointer-events:none}
 .busy .cta{animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{filter:brightness(.88)}}
+.try{width:100%;display:flex;flex-direction:column;gap:.45rem;margin-top:.15rem}
+.try>span{font:600 .9rem/1 var(--display);color:#8a837d}
+.try-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem}
+.try-row button{aspect-ratio:1;border:0;border-radius:14px;padding:0;background:radial-gradient(circle at 50% 40%,#fff,#e8f2fb 75%);box-shadow:inset 0 0 0 2px #e4e0dc;overflow:hidden;transition:transform .12s,box-shadow .12s}
+.try-row button:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 2px #9be338}
+.try-row img{width:100%;height:100%;object-fit:contain;display:block}
 .pv-pic{width:11rem;height:11rem;border-radius:20px;background:radial-gradient(circle at 50% 40%,#fff,#e8f2fb 70%);display:grid;place-items:center;overflow:hidden}
 .pv-pic img{width:100%;height:100%;object-fit:contain}
 .pv-user{margin:-.4rem 0 0;font:500 1rem/1 var(--font);color:#8a837d}
@@ -246,6 +252,7 @@ svg{display:block}
       <label class="field"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
         <input id="startName" type="search" enterkeyhint="go" placeholder="Roblox username" maxlength="100" spellcheck="false" autocapitalize="off" aria-label="Roblox username" required></label>
       <button class="cta" id="startGo">Find avatar</button>
+      <div class="try" id="tryRow" hidden><span>Or try an example</span><div class="try-row" id="tryList"></div></div>
       <p class="fine">Yours or anyone's. Not affiliated with Roblox or Mojang.</p>
     </form>
     <div class="step" id="preview" hidden>
@@ -286,6 +293,9 @@ const PART = { head: 'head', torso: 'body', rightArm: 'rarm', leftArm: 'larm', r
 const TONES = ['#f2f3f3', '#ffcc99', '#eab892', '#d7c59a', '#cc8e69', '#a05f35', '#7c5c46', '#694028', '#56423a', '#352a21',
   '#f5cd30', '#fdea8d', '#ff9800', '#c4281c', '#ff66cc', '#b480ff', '#0d69ac', '#80bbdb', '#4b974b', '#a4bd47',
   '#a3a2a5', '#635f62', '#1b2a35', '#111111'];
+/* Example players for trying it out: members of the Grug Digital Roblox group who opted in (December 2026). Kept as user
+   ids, and shown by their avatar picture only: their names aren't shown anywhere on the page (they're tagged "Example"). */
+const EXAMPLES = [189466385, 3200999956, 1503347827, 3597445370, 1198723945, 1427659174, 3178843566, 3421592963];
 const API = (new URLSearchParams(location.search).get('api') ||
   (/(^|\.)grugdigital\.com$|\.pages\.dev$|^localhost$|^127\./.test(location.hostname) ? '' : 'https://grugdigital.com')) + '/api/roblox';
 const ICON = {
@@ -413,8 +423,16 @@ async function fetchPlayer(q){
   let d;
   try { d = await (await fetch(API + '?user=' + encodeURIComponent(q))).json(); } catch (e) { d = { error: 'roblox' }; }
   if (d.error) { toast(d.error === 'notfound' ? 'Player not found' : d.error === 'name' ? 'Check the name' : 'Roblox is busy'); return null; }
-  return Object.assign({}, d.user, { items: d.items || [], body: d.body || null });
+  const p = Object.assign({}, d.user, { items: d.items || [], body: d.body || null });
+  if (EXAMPLES.includes(p.id)) p.example = true;
+  return p;
 }
+const nameOf = p => p.example ? 'Example' : (p.displayName || p.name);
+let exampleThumbs = {};
+const loadExamples = async () => {
+  try { const d = await (await fetch(API + '?thumbs=' + EXAMPLES.join(','))).json(); exampleThumbs = d.thumbs || {}; } catch (e) { exampleThumbs = {}; }
+  return exampleThumbs;
+};
 // keep the player and put their look on
 async function adopt(p){
   db.players = [p].concat(db.players.filter(x => x.id !== p.id)).slice(0, 40);
@@ -450,14 +468,16 @@ let kindShown = 'all';
 function draw(){
   // Avatars: + first (find a player), then the players looked up
   $('#players').innerHTML = tile('add', ICON.plus, 'Add', 'data-act="find" aria-label="Find a player"') + db.players.map(p =>
-    tile(db.player === p.id ? 'on' : '', `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(p.avatar || p.headshot || '/static/grug/logo-tile.svg')}">`, p.displayName || p.name, `data-player="${p.id}" title="@${esc(p.name)}"`)).join('');
+    tile(db.player === p.id ? 'on' : '', `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(p.avatar || p.headshot || '/static/grug/logo-tile.svg')}">`, nameOf(p), `data-player="${p.id}"` + (p.example ? '' : ` title="@${esc(p.name)}"`))).join('')
+    + EXAMPLES.filter(id => exampleThumbs[id] && !db.players.some(p => p.id === id)).map(id =>
+    tile('', `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(exampleThumbs[id])}">`, 'Example', `data-example="${id}"`)).join('');
   // Clothing: + first (add a picture), then what's been converted
   const shown = db.items.filter(i => kindShown === 'all' || i.kind === kindShown);
   $('#closet').innerHTML = tile('add', ICON.plus, 'Add', 'data-act="find" aria-label="Find a player"') + shown.map(i =>
     tile(db.worn[i.kind] === i.id ? 'on' : '', `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(i.pic)}"><span class="x" role="button" tabindex="0" data-del="${i.id}" aria-label="Remove">${ICON.x}</span>`, i.name, `data-item="${i.id}"`)).join('')
   // Body: the player's own colours (when there are some), then the tones
   const p = db.players.find(x => x.id === db.player) || db.players.find(x => x.body);
-  $('#tones').innerHTML = (p && p.body ? tile(db.parts ? 'on' : '', '<span data-fig></span>', p.displayName || p.name, `data-parts="${p.id}"`) : '') +
+  $('#tones').innerHTML = (p && p.body ? tile(db.parts ? 'on' : '', '<span data-fig></span>', nameOf(p), `data-parts="${p.id}"`) : '') +
     TONES.map(h => tile(!db.parts && db.tone === h ? 'on' : '', `<span class="tone" style="background:${h}"></span>`, '', `data-tone="${h}" aria-label="Skin tone ${h}"`)).join('');
   const f = $('#tones [data-fig]'); if (f) f.replaceWith(figure(partsOf(p.body), db.tone));
   const me = db.players.find(x => x.id === db.player);
@@ -467,6 +487,7 @@ function draw(){
 $('#players').addEventListener('click', async e => {
   const b = e.target.closest('.t'); if (!b) return;
   if (b.dataset.act === 'find') return findPlayer();
+  if (b.dataset.example) { b.classList.add('busy'); try { const p = await fetchPlayer(b.dataset.example); if (p) await adopt(p); } finally { b.classList.remove('busy'); } return; }
   const p = db.players.find(x => x.id === +b.dataset.player); if (!p) return;
   b.classList.add('busy');
   try { const got = await wearPlayer(p); if (got || !p.items.length) toast(got ? 'Outfit on' : 'No classic clothes'); } finally { b.classList.remove('busy'); }
@@ -537,15 +558,30 @@ $('#startForm').addEventListener('submit', async e => {
   try {
     const p = await fetchPlayer(q);
     if (!p) { $('#startName').select(); return; }
+    preview(p);
+  } finally { $('#startForm').classList.remove('busy'); }
+});
+function preview(p){
     previewed = p;
     const kinds = KINDS.filter(k => p.items.some(i => TYPE[i.type] === k));
     $('#pvPic').src = p.avatar || p.headshot || '/static/grug/logo-tile.svg';
-    $('#pvName').textContent = p.displayName || p.name;
-    $('#pvUser').textContent = '@' + p.name;
+    $('#pvName').textContent = p.example ? 'Example avatar' : (p.displayName || p.name);
+    $('#pvUser').textContent = p.example ? '' : '@' + p.name; $('#pvUser').hidden = !!p.example;
     $('#pvFound').innerHTML = kinds.length ? kinds.map(k => `<li>${WORD[k]}</li>`).join('') : '<li class="no">No classic clothes</li>';
     showStep('preview'); $('#pvOk').focus();
-  } finally { $('#startForm').classList.remove('busy'); }
+}
+$('#tryList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return;
+  $('#startForm').classList.add('busy');
+  try { const p = await fetchPlayer(b.dataset.id); if (p) preview(p); }
+  finally { $('#startForm').classList.remove('busy'); }
 });
+async function showTry(){   // four examples, a different four each visit
+  const th = await loadExamples(), ids = EXAMPLES.filter(id => th[id]).sort(() => Math.random() - .5).slice(0, 4);
+  if (!ids.length) return;
+  $('#tryList').innerHTML = ids.map(id => `<button type="button" data-id="${id}" aria-label="Example avatar"><img alt="" referrerpolicy="no-referrer" src="${esc(th[id])}"></button>`).join('');
+  $('#tryRow').hidden = false; draw();
+}
 $('#pvBack').addEventListener('click', () => { previewed = null; showStep('form'); $('#startName').select(); });
 $('#pvOk').addEventListener('click', async () => {
   if (!previewed) return;
@@ -593,6 +629,7 @@ $('#save').addEventListener('click', async () => { const r = await MC.download()
   const q = new URLSearchParams(location.search).get('user');
   if (q) lookup(q);
   else if (!db.players.length) { startCard.hidden = false; setTimeout(() => $('#startName').focus(), 50); }
+  if (startCard.hidden) loadExamples().then(draw); else showTry();
 })();
 })();
 </script>

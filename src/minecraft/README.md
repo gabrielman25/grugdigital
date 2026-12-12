@@ -86,3 +86,9 @@ over the torso front, over the shirt. Body colours go to the engine as `set({ pa
 the arm's colour). Its `studio.js` is a copy of the engine with that and a showcase turn (`spin(ms)`, after OK on the first-visit card). The first visit is a card with the tool's name in plain text, a username box, then a preview of the player (picture, name, the classic pieces found) and OK. (A face cut from the headshot was tried and taken out, December 2026: too hit and miss.) Kept in `localStorage 'grug.rtm.v1'`.
 
 The itch.io page (`src/minecraft/itch/`, zipped by `pack.py`) is now one button that opens the converter here.
+
+**Examples** (`EXAMPLES` in the converter's script): eight members of the Grug Digital Roblox group who opted in, chosen
+in December 2026 for bright classic shirts and pants that convert well (pale or white clothes don't). Kept as user ids
+and shown by their avatar picture only, via `/api/roblox?thumbs=`: their names never appear on the page (the preview
+says "Example avatar", the tiles say "Example"). Four random ones sit under the welcome card's button; all eight are in
+the Avatars tab. If a member changes into something that converts badly or leaves the group, swap their id.
