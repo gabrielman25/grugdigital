@@ -151,6 +151,7 @@ def build_pages(G):
         P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=OG['home'], og_alt='Grug Digital', og_title=t, lastmod='2026-12-07',
                       graph=[{'@type': 'WebPage', 'url': SITE + u, 'name': t, 'isPartOf': {'@id': SITE + '/#site'}, 'publisher': {'@id': SITE + '/#org'}}], images=[]))
     P.append(roblox_to_minecraft())
+    P.append(dict(sitemap_only=True, url=SITE + '/roblox-to-minecraft/convert/', images=[]))
     for f, u in [('tizzy/index.html', '/tizzy/'), ('itch/index.html', '/itch/')]:   # promo landing pages (noindex): just the share card
         P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=OG['studio'], og_alt='Custom Roblox avatars made in the Grug Avatar Studio', graph=None, images=[], nositemap=True))
     # the site directory (/directory/): every page in a 1998 look; its head is written by hand, so it is in the sitemap only
@@ -163,22 +164,22 @@ def build_pages(G):
     return P
 
 
-RTM_ITCH = 'https://polysw.itch.io/roblox-to-minecraft'
+RTM_APP = SITE + '/roblox-to-minecraft/convert/'   # the converter itself (the itch.io page is now a button to it)
 RTM_FAQ = [   # the same questions and answers as the page's Questions section (roblox-to-minecraft/index.html): keep them in step
-    ('Is the Roblox to Minecraft skin converter free?', "Yes. It's free on itch.io, with an optional tip if you'd like to support it. No account or sign-up."),
+    ('Is the Roblox to Minecraft skin converter free?', "Yes. It's free on grugdigital.com. No account or sign-up."),
     ('Does it work for Minecraft Java and Bedrock?', 'Yes. Standard 64 × 64 skins work in both. Bedrock HD 128 × 128 skins are for Bedrock Edition.'),
-    ('How do I turn my Roblox avatar into a Minecraft skin?', "Convert your avatar's shirt, then its pants, so the character wears both, and press Save PNG. The head stays plain, so you can add a face in any Minecraft skin editor."),
-    ('Which Roblox pictures work?', "The picture from a shirt's or pants' catalog page, or the clothing template file (the 585 × 559 shirt or pants template)."),
-    ('Do I need to download anything?', 'No. The converter runs in the browser on its itch.io page, on a computer, phone or tablet.'),
-    ('Are my pictures uploaded anywhere?', 'No. Everything is converted on your own device, in your browser.'),
-    ('Can I try the skin before I use it?', "Yes. Test this skin in game opens a small blocky world where you walk around in it. It follows your changes while it's open."),
+    ('How do I turn my Roblox avatar into a Minecraft skin?', "Type your Roblox username. Your classic shirt, T-shirt, pants and body colours go on the character, then press Save. The head stays plain, so you can add a face in any Minecraft skin editor."),
+    ('Which Roblox clothes work?', "Classic shirts, T-shirts and pants. 3D layered clothing and accessories aren't converted."),
+    ('Do I need to download anything?', 'No. The converter runs in your browser on grugdigital.com, on a computer, phone or tablet.'),
+    ('Is anything uploaded?', 'No. We ask Roblox what the player is wearing and keep nothing. The skin is made on your own device.'),
+    ('Can I try the skin before I use it?', "Yes. The walking button under the player's picture opens a small blocky world where you walk around in it. It follows your changes while it's open."),
     ('Is it made by Roblox or Mojang?', "No. It's made by Grug Digital and isn't affiliated with Roblox Corporation or Mojang. Only convert clothes you have the right to use."),
 ]
 
 
 def roblox_to_minecraft():
-    """/roblox-to-minecraft/: the search landing page for the Roblox to Minecraft skin converter, which lives on itch.io.
-    The tool as a WebApplication (free, its URL the itch.io page), the tutorial video, the questions as FAQPage data."""
+    """/roblox-to-minecraft/: the search landing page for the Roblox to Minecraft skin converter (/roblox-to-minecraft/convert/).
+    The tool as a WebApplication (free, its URL the converter), the tutorial video, the questions as FAQPage data."""
     url = SITE + '/roblox-to-minecraft/'
     T = 'static/tools/roblox-to-minecraft/'
     shots = [T + n for n in ['roblox-to-minecraft-skin-converter.webp', 'how-to-convert-roblox-shirt-to-minecraft-skin.webp',
@@ -186,19 +187,20 @@ def roblox_to_minecraft():
                              'roblox-outfits-as-minecraft-skins.webp', 'roblox-to-minecraft-skin-converter-still.webp',
                              'how-to-convert-roblox-shirt-to-minecraft-skin-still.webp', 'roblox-skin-in-minecraft-test-world-still.webp']]
     og = 'static/og/roblox-to-minecraft-skin-converter.jpg'
-    desc = ('Free Roblox to Minecraft skin converter. Paste a Roblox shirt or pants (the catalog picture or the clothing template) and get '
+    desc = ('Free Roblox to Minecraft skin converter. Type a Roblox username and their classic shirt, T-shirt, pants and body colours become '
             'a Minecraft skin PNG for Java or Bedrock, including Bedrock HD 128×128. Runs in your browser, no download or sign-up.')
     app = {'@type': 'WebApplication', '@id': url + '#app', 'name': 'Roblox to Minecraft Skin Converter', 'alternateName': ['Roblox to Minecraft skin converter', 'Roblox to Minecraft'],
-           'url': RTM_ITCH, 'sameAs': [url], 'description': desc, 'applicationCategory': 'DesignApplication', 'applicationSubCategory': 'Minecraft skin maker',
+           'url': RTM_APP, 'sameAs': [url, 'https://polysw.itch.io/roblox-to-minecraft'], 'description': desc, 'applicationCategory': 'DesignApplication', 'applicationSubCategory': 'Minecraft skin maker',
            'operatingSystem': 'Any (web browser)', 'browserRequirements': 'A modern web browser with WebGL', 'isAccessibleForFree': True,
            'inLanguage': 'en', 'author': {'@id': SITE + '/#org'}, 'publisher': {'@id': SITE + '/#org'},
-           'featureList': ['Converts Roblox shirts and pants into a Minecraft skin', 'Reads the Roblox catalog picture or the 585 × 559 clothing template',
+           'featureList': ["Converts a Roblox player's classic shirt, T-shirt and pants into a Minecraft skin", 'Finds what a player wears from their Roblox username',
+                           "Carries over the player's Roblox body colours",
                            'Standard 64 × 64 skins for Java and Bedrock', 'Bedrock HD 128 × 128 skins', 'Live 3D preview',
-                           'Test world to walk around in the skin', 'Runs in the browser: pictures are not uploaded'],
+                           'Test world to walk around in the skin', 'Laid out like the Roblox avatar editor'],
            'screenshot': [img(s) for s in shots[:5]], 'image': f'{SITE}/{og}',
            'keywords': 'Roblox to Minecraft skin converter, Roblox to Minecraft skin, convert Roblox shirt to Minecraft skin, Roblox avatar to Minecraft skin, '
                        'Roblox clothes to Minecraft skin, Roblox pants to Minecraft skin, Minecraft Bedrock HD skin, 128x128 Minecraft skin, Minecraft Java skin, Grug Digital',
-           'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD', 'url': RTM_ITCH, 'availability': 'https://schema.org/InStock', 'seller': {'@id': SITE + '/#org'}},
+           'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD', 'url': RTM_APP, 'availability': 'https://schema.org/InStock', 'seller': {'@id': SITE + '/#org'}},
            'video': {'@id': url + '#video'}}
     video = {'@type': 'VideoObject', '@id': url + '#video', 'name': 'Roblox to Minecraft skin converter: video tutorial',
              'description': 'How to turn a Roblox shirt and pants into a Minecraft skin with the free Roblox to Minecraft skin converter by Grug Digital.',
@@ -207,17 +209,17 @@ def roblox_to_minecraft():
              'duration': 'PT3M34S', 'publisher': {'@id': SITE + '/#org'}}
     howto = {'@type': 'HowTo', 'name': 'How to convert a Roblox shirt to a Minecraft skin', 'totalTime': 'PT1M', 'tool': {'@type': 'HowToTool', 'name': 'Roblox to Minecraft Skin Converter'},
              'image': img(shots[1]), 'step': [{'@type': 'HowToStep', 'position': k + 1, 'name': n, 'text': t, 'url': url + '#how'} for k, (n, t) in enumerate([
-                 ('Copy a Roblox picture', 'Open a shirt or pants in the Roblox catalog, right-click its picture and copy it. A clothing template file works too.'),
-                 ('Paste it into the converter', 'Press Ctrl+V (⌘+V on a Mac), drop the file on the character, or tap to choose it on a phone.'),
-                 ('Pick Shirt or Pants', 'Your Minecraft character wears it in 3D straight away.'),
-                 ('Save the skin', 'Choose Standard (64 × 64) or Bedrock HD (128 × 128) and press Save PNG.')])]}
+                 ('Type a Roblox username', "Open the converter and type any player's username in Avatars."),
+                 ('Their clothes go on', 'Their classic shirt, T-shirt, pants and body colours go on your Minecraft character in 3D.'),
+                 ('Change what you like', 'Tap pieces in Clothing to take them off or put them back, or pick a skin tone in Body.'),
+                 ('Save the skin', 'Choose 64 × 64 or HD 128 × 128 and press Save.')])]}
     faq = {'@type': 'FAQPage', 'url': url + '#questions', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in RTM_FAQ]}
     page = {'@type': 'WebPage', '@id': url, 'url': url, 'name': 'Roblox to Minecraft Skin Converter', 'description': desc, 'isPartOf': {'@id': SITE + '/#site'},
             'publisher': {'@id': SITE + '/#org'}, 'about': {'@id': url + '#app'}, 'mainEntity': {'@id': url + '#app'}, 'primaryImageOfPage': img(og), 'inLanguage': 'en'}
     crumbs = {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Tools', 'item': SITE + '/toolbox/'},
                                                              {'@type': 'ListItem', 'position': 2, 'name': 'Roblox to Minecraft', 'item': url}]}
     return dict(file='roblox-to-minecraft/index.html', url=url, title=None, desc=None, og=og, og_alt='Roblox to Minecraft skin converter by Grug Digital: a Roblox jacket and jeans turned into a Minecraft skin',
-                lastmod='2026-12-09', graph=[page, app, video, howto, faq, crumbs], images=[og] + shots)
+                lastmod='2026-12-11', graph=[page, app, video, howto, faq, crumbs], images=[og] + shots)
 
 
 def pack_pages():

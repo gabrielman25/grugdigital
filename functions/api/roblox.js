@@ -1,24 +1,26 @@
 /* GET /api/roblox?user=<username, user id or profile link> · what a Roblox player is wearing, for the Roblox to Minecraft
-   Skin Converter (itch.io, src/minecraft/itch/), which can't ask Roblox itself: Roblox's web APIs send no CORS headers.
+   Skin Converter (/roblox-to-minecraft/convert/), which can't ask Roblox itself: Roblox's web APIs send no CORS headers.
 
-   { user: { id, name, displayName, headshot },
-     shirt: <asset id or null>, pants: <asset id or null>,      // the classic Shirt and Pants they have on
-     items: [{ id, name, type, thumb }] }                       // everything they wear, clothes first; thumb = 420 x 420 PNG
+   { user: { id, name, displayName, headshot, avatar },          // headshot and full-body pictures, 150 x 150
+     shirt, pants, tshirt: <asset id or null>,                       // the classic Shirt, Pants and T-shirt they have on
+     items: [{ id, name, type, thumb }],                            // just those classic pieces; thumb = 420 x 420 PNG
+     body: { head, torso, rightArm, leftArm, rightLeg, leftLeg } }  // their body colours, '#rrggbb'
 
-   The thumbnails are Roblox's catalog pictures on tr.rbxcdn.com, which do send CORS headers, so the page fetches them
-   itself. Errors: { error: 'name' | 'notfound' | 'roblox' } with 400, 200 or 502 (never 404: the middleware would hand
-   a 404 to the legacy site).
+   Only classic clothing is listed (the owner's call): 3D layered clothing and accessories aren't pictures the converter
+   can read. The thumbnails are Roblox's catalog pictures on tr.rbxcdn.com, which do send CORS headers, so the page fetches
+   them itself. Errors: { error: 'name' | 'notfound' | 'roblox' } with 400, 200 or 502 (never 404: the middleware would
+   hand a 404 to the legacy site).
 
-   Nothing is stored: each answer is built from Roblox's public APIs and kept only by browsers and Cloudflare's edge for a
-   minute (the owner's rule: no server that keeps anything about a visitor). */
+   Nothing is stored about a visitor (the owner's rule): each answer is built from Roblox's public APIs and kept only by
+   browsers for a minute; Cloudflare's edge keeps public username → id answers for a day. */
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 const NAME = /^[A-Za-z0-9_]{3,20}$/;
 
-// asset types: what counts as clothing (listed first), and what isn't something you'd see (left out)
-const CLOTHES = ['Shirt', 'Pants', 'TShirt', 'ShirtAccessory', 'TShirtAccessory', 'PantsAccessory', 'JacketAccessory',
-  'SweaterAccessory', 'ShortsAccessory', 'DressSkirtAccessory'];
-const HIDDEN = /Animation$|^(Torso|RightArm|LeftArm|RightLeg|LeftLeg|Head|DynamicHead|EmoteAnimation|AvatarSpawnEffect|Face|LeftShoeAccessory|RightShoeAccessory|EyebrowAccessory|EyelashAccessory)$/;
+// the classic clothing types the converter reads, in the order they're listed
+const CLASSIC = { Shirt: 'shirt', Pants: 'pants', TShirt: 'tshirt' };
+const ORDER = ['Shirt', 'TShirt', 'Pants'];
+const BODY = { head: 'headColor3', torso: 'torsoColor3', rightArm: 'rightArmColor3', leftArm: 'leftArmColor3', rightLeg: 'rightLegColor3', leftLeg: 'leftLegColor3' };
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -102,23 +104,27 @@ export async function onRequestGet({ request }) {
     if (user === 'name') return json({ error: 'name' }, 400);
     if (!user) return json({ error: 'notfound' });
 
-    const [av, head] = await Promise.all([
-      rb(`https://avatar.roblox.com/v1/users/${user.id}/avatar`),
-      rb(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=false`).catch(() => null),
+    const T = 'https://thumbnails.roblox.com/v1/users/';
+    const [av, head, full] = await Promise.all([
+      rb(`https://avatar.roblox.com/v2/avatar/users/${user.id}/avatar`),
+      rb(`${T}avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=false`).catch(() => null),
+      rb(`${T}avatar?userIds=${user.id}&size=150x150&format=Png&isCircular=false`).catch(() => null),
     ]);
     if (!av) return json({ error: 'notfound' });
-    user.headshot = (head && head.data && head.data[0] && head.data[0].imageUrl) || '';
+    const url = d => (d && d.data && d.data[0] && d.data[0].state === 'Completed' && d.data[0].imageUrl) || '';
+    user.headshot = url(head); user.avatar = url(full);
 
-    const rank = t => { const i = CLOTHES.indexOf(t); return i < 0 ? 99 : i; };
     const worn = (av.assets || [])
       .map(a => ({ id: a.id, name: a.name, type: (a.assetType && a.assetType.name) || '' }))
-      .filter(a => a.type && !HIDDEN.test(a.type))
-      .sort((a, b) => rank(a.type) - rank(b.type));
+      .filter(a => CLASSIC[a.type])
+      .sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type));
     const pics = worn.length ? await thumbs(worn.map(a => a.id)) : {};
-    const items = worn.map(a => ({ ...a, thumb: pics[a.id] || '' }));
+    const items = worn.map(a => ({ ...a, thumb: pics[a.id] || '' })).filter(a => a.thumb);
 
-    const pick = type => { const a = items.find(i => i.type === type && i.thumb); return a ? a.id : null; };
-    return json({ user, shirt: pick('Shirt'), pants: pick('Pants'), items });
+    const c3 = av.bodyColor3s || {}, body = {};
+    for (const [k, f] of Object.entries(BODY)) if (/^[0-9a-f]{6}$/i.test(c3[f] || '')) body[k] = '#' + c3[f].toLowerCase();
+    const pick = type => { const a = items.find(i => i.type === type); return a ? a.id : null; };
+    return json({ user, shirt: pick('Shirt'), pants: pick('Pants'), tshirt: pick('TShirt'), items, body: Object.keys(body).length === 6 ? body : null });
   } catch (e) {
     return json({ error: 'roblox', detail: String(e.message || e).slice(0, 160) }, 502);
   }

@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en" data-own-input data-plain>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roblox to Minecraft Skin Converter | Grug Digital</title>
+<meta name="description" content="Type a Roblox username or drop a Roblox shirt, T-shirt or pants: get a Minecraft skin, 64 x 64 or HD 128 x 128. Free, in your browser.">
+<link rel="canonical" href="https://grugdigital.com/roblox-to-minecraft/convert/">
+<meta name="theme-color" content="#111214">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/static/grug/fonts.css">
+<style>
+/* The Roblox to Minecraft Skin Converter, laid out like the Roblox avatar editor on purpose (the owner's call: its players
+   already know where everything is): the character on a grey stage up top, a sheet of tabs and square tiles below (beside
+   it on a wide screen). Grug's own logo, font and words; nothing of Roblox's (logos, Robux, its font). Engine: studio.js
+   (GrugMinecraft, data-own-input). Username lookups: /api/roblox (functions/api/roblox.js). */
+:root{--bg:#111214;--sheet:#1f2023;--tile:#303236;--tile-hi:#3b3d42;--line:#3d3f44;--text:#f7f7f8;--sub:#b5b7bc;--pill:rgba(17,18,20,.62);
+  --r:10px;--font:'Schibsted Grotesk','Helvetica Neue',Arial,system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+svg{display:block}
+[hidden]{display:none!important}
+
+.app{display:grid;grid-template-rows:minmax(0,46fr) minmax(0,54fr);height:100%;height:100dvh}
+.app.tall{grid-template-rows:minmax(0,26fr) minmax(0,74fr)}
+
+/* the stage: a grey room */
+.stage{position:relative;min-height:0;overflow:hidden;
+  background:radial-gradient(120% 70% at 50% 108%,#8a8d93 0,#6a6d73 34%,transparent 62%),
+    linear-gradient(180deg,#3a3c41 0,#55585e 58%,#6d7076 58.2%,#7b7e84 100%)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:linear-gradient(180deg,transparent 0,transparent 20%,#45474c 20%,#45474c 58%,transparent 58%) 0 0/16% 100% no-repeat,
+    linear-gradient(180deg,transparent 0,transparent 30%,#4a4c51 30%,#4a4c51 58%,transparent 58%) 100% 0/18% 100% no-repeat,
+    linear-gradient(180deg,transparent 0,transparent 38%,#4e5055 38%,#4e5055 58%,transparent 58%) 18% 0/10% 100% no-repeat,
+    linear-gradient(180deg,transparent 0,transparent 33%,#4c4e53 33%,#4c4e53 58%,transparent 58%) 80% 0/9% 100% no-repeat}
+#view{position:absolute;left:0;top:3.5rem;width:100%;height:calc(100% - 3.5rem);display:block;touch-action:none;cursor:grab}
+#view.drag{cursor:grabbing}
+.bar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:.5rem;padding:.75rem .9rem;pointer-events:none}
+.bar>*{pointer-events:auto}
+.back{width:2.6rem;height:2.6rem;display:grid;place-items:center;border-radius:50%;color:#fff}
+.back:hover{background:rgba(255,255,255,.1)}
+.back svg{width:1.5rem;height:1.5rem}
+.seg{margin:0 auto;display:flex;gap:.15rem;padding:.2rem;border-radius:12px;background:var(--pill);backdrop-filter:blur(6px)}
+.seg button{border:0;background:transparent;padding:.5rem .95rem;border-radius:9px;font-weight:700;font-size:1.02rem;color:var(--sub);white-space:nowrap}
+.seg button[aria-pressed=true]{background:rgba(255,255,255,.16);color:#fff}
+.logo{width:2.6rem;height:2.6rem;display:grid;place-items:center}
+.logo img{width:2.1rem;height:2.1rem;border-radius:8px}
+.who-pill{position:absolute;left:.9rem;top:4.4rem;display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.3rem;border-radius:999px;background:var(--pill);backdrop-filter:blur(6px)}
+.who-pill button{width:2.9rem;height:2.9rem;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;padding:0}
+.who-pill button:hover{background:rgba(255,255,255,.1)}
+.who-pill img{width:2.7rem;height:2.7rem;border-radius:50%;object-fit:cover;background:#4a4c51}
+.who-pill svg{width:1.45rem;height:1.45rem;fill:#fff}
+.right-pills{position:absolute;right:.9rem;top:4.4rem;display:flex;flex-direction:column;align-items:flex-end;gap:.5rem}
+.save-pill{display:flex;align-items:center;gap:.45rem;height:3rem;padding:0 1.1rem 0 .9rem;border:0;border-radius:999px;
+  background:var(--pill);backdrop-filter:blur(6px);font-weight:700;font-size:1.05rem}
+.save-pill:hover{background:rgba(17,18,20,.8)}
+.save-pill svg{width:1.25rem;height:1.25rem;fill:#fff}
+.res{display:flex;padding:.2rem;border-radius:999px;background:var(--pill);backdrop-filter:blur(6px)}
+.res button{border:0;background:transparent;padding:.35rem .7rem;border-radius:999px;font-weight:700;font-size:.9rem;color:var(--sub)}
+.res button[aria-pressed=true]{background:rgba(255,255,255,.16);color:#fff}
+.undo{position:absolute;left:.9rem;bottom:.9rem;display:flex;border-radius:999px;background:var(--pill);backdrop-filter:blur(6px)}
+.undo button{width:3.1rem;height:2.9rem;border:0;background:transparent;display:grid;place-items:center;border-radius:999px}
+.undo button svg{width:1.3rem;height:1.3rem;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.undo button:disabled svg{opacity:.35}
+.undo button:disabled{cursor:default}
+
+/* the sheet */
+.sheet{position:relative;display:flex;flex-direction:column;min-height:0;background:var(--sheet);border-radius:16px 16px 0 0;margin-top:-14px;z-index:2}
+.grip{align-self:center;width:3.5rem;height:1.5rem;border:0;background:transparent;padding:0;display:grid;place-items:center;flex:none}
+.grip::before{content:"";width:2.6rem;height:5px;border-radius:3px;background:#5b5d62}
+.tabs{display:flex;gap:1.6rem;padding:0 1rem;overflow-x:auto;scrollbar-width:none;flex:none;border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{position:relative;border:0;background:transparent;padding:.55rem 0 .7rem;font-weight:700;font-size:1.2rem;color:var(--sub);white-space:nowrap}
+.tabs button[aria-selected=true]{color:#fff}
+.tabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:2px;background:#fff}
+.pane{flex:1;min-height:0;overflow-y:auto;padding:.85rem 1rem calc(1rem + env(safe-area-inset-bottom));scrollbar-width:thin;scrollbar-color:#4a4c51 transparent}
+.chips{display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;margin-bottom:.85rem}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:0;border-radius:999px;background:var(--tile);padding:.5rem 1rem;font-weight:700;font-size:.95rem;color:var(--text)}
+.chips button[aria-pressed=true]{background:#fff;color:#111214}
+.search{display:flex;align-items:center;gap:.55rem;height:2.9rem;padding:0 .9rem;margin-bottom:.85rem;border-radius:999px;background:var(--tile)}
+.search:focus-within{box-shadow:inset 0 0 0 2px #fff}
+.search svg{width:1.2rem;height:1.2rem;fill:none;stroke:var(--sub);stroke-width:2.2;stroke-linecap:round;flex:none}
+.search input{flex:1;min-width:0;border:0;background:transparent;outline:0;font-size:1.05rem;font-weight:600}
+.search input::placeholder{color:var(--sub);font-weight:500}
+.search input::-webkit-search-cancel-button{display:none}
+.search .spin{width:1.2rem;height:1.2rem;border-radius:50%;border:2.5px solid #5b5d62;border-top-color:#fff;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem .7rem}
+.t{position:relative;display:flex;flex-direction:column;gap:.4rem;min-width:0;cursor:pointer;outline-offset:3px}
+.t .sq{position:relative;aspect-ratio:1;border-radius:var(--r);background:var(--tile);display:grid;place-items:center;overflow:hidden;transition:background-color .12s}
+.t:hover .sq{background:var(--tile-hi)}
+.t .sq img{width:88%;height:88%;object-fit:contain}
+.t .sq canvas{height:78%;image-rendering:pixelated}
+.t .nm{font-size:.92rem;font-weight:600;line-height:1.2;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t.on .sq{box-shadow:inset 0 0 0 3px #fff}
+.t.on .sq::after{content:"";position:absolute;right:.35rem;top:.35rem;width:1.35rem;height:1.35rem;border-radius:50%;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23111214' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat}
+.t.busy{opacity:.45;pointer-events:none}
+.t.add .sq svg{width:1.9rem;height:1.9rem;stroke:#fff;stroke-width:1.6;stroke-linecap:round}
+.t .x{position:absolute;left:.3rem;top:.3rem;width:1.6rem;height:1.6rem;border-radius:50%;background:rgba(17,18,20,.8);display:none;place-items:center;padding:0;z-index:1}
+.t .x svg{width:.8rem;height:.8rem;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+@media (hover:hover){.t:hover .x,.t:focus-within .x{display:grid}}
+.tone{width:72%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.empty{grid-column:1/-1;color:var(--sub);font-size:.95rem;padding:.4rem 0}
+
+/* the Marketplace: Grug's Discord */
+.market{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:1rem;background:rgba(0,0,0,.6)}
+.market.open{display:grid}
+.card{position:relative;width:min(23rem,100%);display:flex;flex-direction:column;align-items:center;gap:.8rem;padding:1.6rem 1.4rem 1.4rem;border-radius:16px;background:var(--sheet);box-shadow:0 1rem 3rem rgba(0,0,0,.5);text-align:center}
+.card img{width:3.4rem;height:3.4rem;border-radius:12px}
+.card h2{margin:0;font-size:1.35rem;line-height:1.2}
+.card p{margin:0;color:var(--sub);font-size:1rem;line-height:1.4}
+.card p b{color:var(--text)}
+.card .go{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;margin-top:.3rem;padding:.85rem 1rem;border-radius:999px;background:#5865f2;color:#fff;font-weight:700;font-size:1.08rem;text-decoration:none}
+.card .go:hover{filter:brightness(1.08)}
+.card .go svg{width:1.4rem;height:1.4rem;fill:#fff}
+.card .x{position:absolute;right:.7rem;top:.7rem;width:2.2rem;height:2.2rem;border:0;border-radius:50%;background:var(--tile);color:#fff;font-weight:700;font-size:1.1rem}
+.toast{position:fixed;left:50%;top:5.2rem;z-index:30;transform:translate(-50%,-.6rem);opacity:0;pointer-events:none;padding:.65rem 1.1rem;border-radius:999px;
+  background:#fff;color:#111214;font-weight:700;font-size:.98rem;transition:opacity .2s,transform .2s;white-space:nowrap}
+.toast.on,.toast.show{opacity:1;transform:translate(-50%,0)}
+.rate{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:.7rem;padding:.5rem .5rem .5rem 1rem;border-radius:999px;
+  background:#fff;color:#111214;font-weight:700;font-size:.95rem;box-shadow:0 .6rem 1.8rem rgba(0,0,0,.4);white-space:nowrap}
+.rate a{padding:.45rem .9rem;border-radius:999px;background:#111214;color:#fff;text-decoration:none}
+.rate .x{width:2rem;height:2rem;border:0;border-radius:50%;background:#e8e9eb;color:#111214;font-weight:700}
+
+/* wide screens: the character on the left, the sheet as a panel on the right */
+@media (min-width:900px) and (min-aspect-ratio:1/1){
+  .app,.app.tall{grid-template-rows:none;grid-template-columns:minmax(0,1fr) 30rem}
+  .sheet{margin:0;border-radius:0}
+  .grip{display:none}
+  .tabs{padding-top:.8rem}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:380px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.seg button{padding:.45rem .65rem;font-size:.95rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <section class="stage">
+    <canvas id="view" aria-label="3D preview of the Minecraft skin"></canvas>
+    <header class="bar">
+      <a class="back" href="/roblox-to-minecraft/" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></a>
+      <div class="seg" role="group" aria-label="Mode"><button id="market" type="button" aria-pressed="false" aria-haspopup="dialog">Marketplace</button><button type="button" aria-pressed="true">Customize</button></div>
+      <a class="logo" href="/" aria-label="Grug Digital home"><img src="/static/grug/logo-tile.svg" alt=""></a>
+    </header>
+    <div class="who-pill">
+      <button id="me" type="button" aria-label="Find a player"><img id="meFace" src="/static/grug/logo-tile.svg" alt=""></button>
+      <button id="play" type="button" aria-label="Test in game" title="Test in game"><svg viewBox="0 0 24 24"><path d="M13.5 5.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9.8 8.9 7 22h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3A7.3 7.3 0 0 0 19 12v-2a5.2 5.2 0 0 1-4.5-2.5l-1-1.6A2 2 0 0 0 11.8 5c-.3 0-.5 0-.8.1L6 7.3V12h2V8.6z"/></svg></button>
+    </div>
+    <div class="right-pills">
+    <button class="save-pill" id="save" type="button"><svg viewBox="0 0 16 16"><path d="M8 1a1 1 0 0 1 1 1v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2a1 1 0 0 1 1-1zM2 13h12v2H2z"/></svg>Save</button>
+    <div class="res" role="group" aria-label="Skin size"><button data-res="64" aria-pressed="false">64</button><button data-res="128" aria-pressed="true">HD</button></div>
+    </div>
+    <div class="undo"><button id="undo" type="button" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="redo" type="button" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></div>
+  </section>
+
+  <section class="sheet" aria-label="Customize">
+    <button class="grip" id="grip" type="button" aria-label="Bigger"></button>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="avatars" aria-selected="true">Avatars</button>
+      <button role="tab" data-tab="clothing" aria-selected="false">Clothing</button>
+      <button role="tab" data-tab="body" aria-selected="false">Body</button>
+    </nav>
+    <div class="pane" data-pane="avatars" role="tabpanel">
+      <form class="search" id="who" autocomplete="off" role="search">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
+        <input id="whoName" type="search" enterkeyhint="search" placeholder="Roblox username" maxlength="100" spellcheck="false" autocapitalize="off" aria-label="Roblox username">
+        <span class="spin" id="whoSpin" hidden></span>
+      </form>
+      <div class="grid" id="players"></div>
+    </div>
+    <div class="pane" data-pane="clothing" role="tabpanel" hidden>
+      <div class="chips" id="chips">
+        <button data-kind="all" aria-pressed="true">All</button><button data-kind="shirt" aria-pressed="false">Shirts</button><button data-kind="tshirt" aria-pressed="false">T-Shirts</button><button data-kind="pants" aria-pressed="false">Pants</button>
+      </div>
+      <div class="grid" id="closet"></div>
+    </div>
+    <div class="pane" data-pane="body" role="tabpanel" hidden>
+      <div class="chips"><button aria-pressed="true" tabindex="-1">Skin Tone</button></div>
+      <div class="grid" id="tones"></div>
+    </div>
+  </section>
+</div>
+<div class="market" id="marketCard" role="dialog" aria-modal="true" aria-labelledby="mkTitle">
+  <div class="card">
+    <button class="x" id="marketX" type="button" aria-label="Close">×</button>
+    <img src="/static/grug/logo-tile.svg" alt="">
+    <h2 id="mkTitle">Grug Marketplace</h2>
+    <p>Sell or show off your avatar accessories, or browse what others made, on our Discord.</p>
+    <p>Join with this link to get the <b>Avatar Creator</b> role.</p>
+    <a class="go" href="https://discord.gg/ggBGs7hG27" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.7 15.7 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.4 1.6 17.3A17 17 0 0 0 6.9 20l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.6 0l.4.3-1.7.8L17 20a17 17 0 0 0 5.3-2.7c.4-4.6-.7-8.5-3-12zM8.5 14.9c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg>Join the Discord</a>
+  </div>
+</div>
+<div class="rate" id="rate" hidden><span>Enjoying it?</span><a id="rateGo" href="https://polysw.itch.io/roblox-to-minecraft/rate?source=game" target="_blank" rel="noopener">Rate it ★</a><button class="x" id="rateX" aria-label="Close">×</button></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="studio.js"></script>
+<script>
+/* The page: Avatars (a Roblox username → their classic shirt, T-shirt, pants and body colours: the only way in, the
+   owner's call), Clothing (what has been converted, tap to wear), Body (skin tones and the player's colours), and the
+   Marketplace (Grug's Discord). Everything is kept in this browser (localStorage). */
+(() => {
+'use strict';
+const MC = window.GrugMinecraft, STORE = 'grug.rtm.v1';
+const $ = s => document.querySelector(s);
+const KINDS = ['shirt', 'tshirt', 'pants'];
+const TYPE = { Shirt: 'shirt', TShirt: 'tshirt', Pants: 'pants' };
+const WORD = { shirt: 'Shirt', tshirt: 'T-Shirt', pants: 'Pants' };
+const PART = { head: 'head', torso: 'body', rightArm: 'rarm', leftArm: 'larm', rightLeg: 'rleg', leftLeg: 'lleg' };   // Roblox → skin
+const TONES = ['#f2f3f3', '#ffcc99', '#eab892', '#d7c59a', '#cc8e69', '#a05f35', '#7c5c46', '#694028', '#56423a', '#352a21',
+  '#f5cd30', '#fdea8d', '#ff9800', '#c4281c', '#ff66cc', '#b480ff', '#0d69ac', '#80bbdb', '#4b974b', '#a4bd47',
+  '#a3a2a5', '#635f62', '#1b2a35', '#111111'];
+const API = (new URLSearchParams(location.search).get('api') ||
+  (/(^|\.)grugdigital\.com$|\.pages\.dev$|^localhost$|^127\./.test(location.hostname) ? '' : 'https://grugdigital.com')) + '/api/roblox';
+const ICON = {
+  plus: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>',
+  x: '<svg viewBox="0 0 12 12" fill="none"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>',
+};
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const cnv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+
+let toastT = 0;
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800); };
+const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+const loadCanvas = async src => { const i = await loadImg(src); const c = cnv(i.naturalWidth, i.naturalHeight); c.getContext('2d').drawImage(i, 0, 0); return c; };
+
+/* ---------- what's kept ----------
+   items: [{ id, kind, name, rid, pic, l64, l128, under }]  (rid: Roblox asset id; pic: the catalog picture or a small copy)
+   players: [{ id, name, displayName, headshot, avatar, items: [{ id, name, type, thumb }], body }] */
+let db = { res: 128, worn: { shirt: null, tshirt: null, pants: null }, tone: '#eab892', parts: null, player: null, items: [], players: [] };
+try { const o = JSON.parse(localStorage.getItem(STORE) || 'null'); if (o && Array.isArray(o.items)) db = Object.assign(db, o); } catch (e) {}
+db.worn = Object.assign({ shirt: null, tshirt: null, pants: null }, db.worn);
+const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) { toast('Storage full'); } };
+const layers = new Map();
+const layerOf = it => {
+  if (!layers.has(it.id)) layers.set(it.id, Promise.all([loadCanvas(it.l64), loadCanvas(it.l128)]).then(([a, b]) => ({ 64: a, 128: b, under: !!it.under })));
+  return layers.get(it.id);
+};
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* ---------- undo / redo: what's worn and the body ---------- */
+const snap = () => JSON.stringify({ worn: db.worn, tone: db.tone, parts: db.parts, player: db.player });
+const past = [], future = [];
+const remember = () => { past.push(snap()); if (past.length > 50) past.shift(); future.length = 0; showUndo(); };
+const restore = s => { const o = JSON.parse(s); db.worn = o.worn; db.tone = o.tone; db.parts = o.parts; db.player = o.player; };
+const showUndo = () => { $('#undo').disabled = !past.length; $('#redo').disabled = !future.length; };
+$('#undo').addEventListener('click', async () => { if (!past.length) return; future.push(snap()); restore(past.pop()); showUndo(); await changed(); });
+$('#redo').addEventListener('click', async () => { if (!future.length) return; past.push(snap()); restore(future.pop()); showUndo(); await changed(); });
+
+/* ---------- put it on the character ---------- */
+const over = (a, b) => {   // the T-shirt's decal over the shirt (or over nothing)
+  if (!b) return a; if (!a) return b;
+  const o = { under: false };
+  for (const r of [64, 128]) { const c = cnv(r, r), x = c.getContext('2d'); x.drawImage(a[r], 0, 0); x.drawImage(b[r], 0, 0); o[r] = c; }
+  return o;
+};
+async function wear(){
+  const get = async k => { const it = db.items.find(i => i.id === db.worn[k]); return it ? layerOf(it) : null; };
+  const [s, t, p] = await Promise.all(KINDS.map(get));
+  await MC.set({ skin: db.tone, parts: db.parts });
+  await MC.wearLayers({ top: over(s, t), bottom: p });
+}
+async function changed(){ persist(); draw(); await wear(); }
+
+/* ---------- T-shirts: a square decal on the front of the torso ----------
+   A catalog T-shirt picture (420 x 420) always shows the decal in the square from 20% to 80% of the picture, on a white
+   tee; the white around the decal (reached from the square's edges) is see-through, as the decal is in Roblox. The square
+   is stretched over the whole torso front, as the shirt's torso is. */
+function teeLayers(img){
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const N = 256, d = cnv(N, N), dx = d.getContext('2d', { willReadFrequently: true });
+  dx.imageSmoothingQuality = 'high';
+  dx.drawImage(img, W * 0.2, H * 0.2, W * 0.6, H * 0.6, 0, 0, N, N);
+  {   // the tee showing round the decal, from the square's edges inwards
+    const im = dx.getImageData(0, 0, N, N), a = im.data, seen = new Uint8Array(N * N), q = [];
+    const white = i => a[i * 4 + 3] > 200 && a[i * 4] > 238 && a[i * 4 + 1] > 238 && a[i * 4 + 2] > 238;
+    for (let i = 0; i < N; i++) [i, (N - 1) * N + i, i * N, i * N + N - 1].forEach(j => { if (!seen[j] && white(j)) { seen[j] = 1; q.push(j); } });
+    while (q.length) { const j = q.pop(); a[j * 4 + 3] = 0; const X = j % N, Y = (j / N) | 0;
+      [[X - 1, Y], [X + 1, Y], [X, Y - 1], [X, Y + 1]].forEach(([u, v]) => { if (u < 0 || v < 0 || u >= N || v >= N) return; const k = v * N + u; if (!seen[k] && white(k)) { seen[k] = 1; q.push(k); } }); }
+    dx.putImageData(im, 0, 0);
+  }
+  const out = {};
+  for (const r of [64, 128]) {
+    const s = r / 64, w = 8 * s, h = 12 * s;   // the torso front: x 20..28, y 20..32 in the 64 layout
+    let src = d, sw = N, sh = N;
+    while (sw / 2 >= w * 2 || sh / 2 >= h * 2) { const n = cnv(Math.max(w, sw >> 1), Math.max(h, sh >> 1)); const nx = n.getContext('2d'); nx.imageSmoothingQuality = 'high'; nx.drawImage(src, 0, 0, sw, sh, 0, 0, n.width, n.height); src = n; sw = n.width; sh = n.height; }
+    const L = cnv(r, r), lx = L.getContext('2d', { willReadFrequently: true });
+    lx.imageSmoothingQuality = 'high'; lx.drawImage(src, 0, 0, sw, sh, 20 * s, 20 * s, w, h);
+    const im = lx.getImageData(20 * s, 20 * s, w, h), a = im.data;
+    for (let i = 3; i < a.length; i += 4) a[i] = a[i] >= 128 ? 255 : 0;   // a skin pixel is there or not
+    lx.putImageData(im, 20 * s, 20 * s);
+    out[r] = L;
+  }
+  return out;
+}
+
+// a picture (URL) → converted and kept (not worn). rid: a Roblox asset id, so the same piece isn't kept twice
+async function convert(src, kind, o){
+  o = o || {};
+  const had = o.rid && db.items.find(i => i.rid === o.rid && i.kind === kind);
+  if (had) return had;
+  let L, under = false;
+  if (kind === 'tshirt') L = teeLayers(await loadImg(src));
+  else { const r = await MC.convertRoblox(src, { as: kind }); L = r.layers; under = !!r.under; }
+  const it = { id: newId(), kind, name: o.name || WORD[kind], pic: o.pic || '', l64: L[64].toDataURL('image/png'), l128: L[128].toDataURL('image/png'), under };
+  if (o.rid) it.rid = o.rid;
+  db.items.unshift(it);
+  return it;
+}
+const blobOf = async url => { const r = await fetch(url, { mode: 'cors', credentials: 'omit' }); if (!r.ok) throw new Error('picture ' + r.status); return r.blob(); };
+async function fromRoblox(a){   // one of a player's items: { id, name, type, thumb }
+  const kind = TYPE[a.type], had = db.items.find(i => i.rid === a.id && i.kind === kind);
+  if (had) return had;
+  const url = URL.createObjectURL(await blobOf(a.thumb));
+  try { return await convert(url, kind, { rid: a.id, name: a.name, pic: a.thumb }); } finally { URL.revokeObjectURL(url); }
+}
+
+/* ---------- a player: their classic clothes and body colours ---------- */
+const partsOf = body => body ? Object.fromEntries(Object.entries(PART).map(([k, p]) => [p, body[k]])) : null;
+async function wearPlayer(p){
+  remember();
+  let got = 0, failed = 0;
+  for (const kind of KINDS) {
+    const a = p.items.find(i => TYPE[i.type] === kind);
+    db.worn[kind] = null;
+    if (!a) continue;
+    try { db.worn[kind] = (await fromRoblox(a)).id; got++; } catch (e) { console.error(e); failed++; }
+  }
+  if (failed && !got) toast('Roblox is busy');
+  if (p.body) db.parts = partsOf(p.body);
+  db.player = p.id;
+  await changed();
+  return got;
+}
+async function lookup(q){
+  const spin = $('#whoSpin');
+  if (!spin.hidden) return;
+  spin.hidden = false;
+  try {
+    let d;
+    try { d = await (await fetch(API + '?user=' + encodeURIComponent(q))).json(); } catch (e) { d = { error: 'roblox' }; }
+    if (d.error) { toast(d.error === 'notfound' ? 'Player not found' : d.error === 'name' ? 'Check the name' : 'Roblox is busy'); return; }
+    const p = Object.assign({}, d.user, { items: d.items || [], body: d.body || null });
+    db.players = [p].concat(db.players.filter(x => x.id !== p.id)).slice(0, 40);
+    $('#whoName').value = ''; $('#whoName').blur();
+    const got = await wearPlayer(p);
+    if (got || !p.items.length) toast(got ? 'Outfit added' : 'No classic clothes');
+    if (got) askRate();
+  } finally { spin.hidden = true; }
+}
+$('#who').addEventListener('submit', e => { e.preventDefault(); const q = $('#whoName').value.trim(); if (q) lookup(q); });
+const findPlayer = () => { showTab('avatars'); $('#whoName').focus(); };
+$('#me').addEventListener('click', findPlayer);
+
+/* ---------- drawing the sheet ---------- */
+const tile = (cls, inner, name, attrs) => `<div role="button" tabindex="0" class="t ${cls}" ${attrs || ''}><span class="sq">${inner}</span><span class="nm">${esc(name)}</span></div>`;
+function figure(parts, tone){   // a small blocky body in these colours
+  const s = 4, c = cnv(16 * s, 32 * s), x = c.getContext('2d'), col = p => (parts && parts[p]) || tone;
+  [['head', 4, 0, 8, 8], ['body', 4, 8, 8, 12], ['rarm', 0, 8, 4, 12], ['larm', 12, 8, 4, 12], ['rleg', 4, 20, 4, 12], ['lleg', 8, 20, 4, 12]]
+    .forEach(([p, X, Y, w, h]) => { x.fillStyle = col(p); x.fillRect(X * s, Y * s, w * s, h * s); });
+  return c;
+}
+let kindShown = 'all';
+function draw(){
+  // Avatars: + first (find a player), then the players looked up
+  $('#players').innerHTML = tile('add', ICON.plus, 'Add', 'data-act="find" aria-label="Find a player"') + db.players.map(p =>
+    tile(db.player === p.id ? 'on' : '', `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(p.avatar || p.headshot || '/static/grug/logo-tile.svg')}">`, p.displayName || p.name, `data-player="${p.id}" title="@${esc(p.name)}"`)).join('');
+  // Clothing: + first (add a picture), then what's been converted
+  const shown = db.items.filter(i => kindShown === 'all' || i.kind === kindShown);
+  $('#closet').innerHTML = tile('add', ICON.plus, 'Add', 'data-act="find" aria-label="Find a player"') + shown.map(i =>
+    tile(db.worn[i.kind] === i.id ? 'on' : '', `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(i.pic)}"><span class="x" role="button" tabindex="0" data-del="${i.id}" aria-label="Remove">${ICON.x}</span>`, i.name, `data-item="${i.id}"`)).join('')
+  // Body: the player's own colours (when there are some), then the tones
+  const p = db.players.find(x => x.id === db.player) || db.players.find(x => x.body);
+  $('#tones').innerHTML = (p && p.body ? tile(db.parts ? 'on' : '', '<span data-fig></span>', p.displayName || p.name, `data-parts="${p.id}"`) : '') +
+    TONES.map(h => tile(!db.parts && db.tone === h ? 'on' : '', `<span class="tone" style="background:${h}"></span>`, '', `data-tone="${h}" aria-label="Skin tone ${h}"`)).join('');
+  const f = $('#tones [data-fig]'); if (f) f.replaceWith(figure(partsOf(p.body), db.tone));
+  const me = db.players.find(x => x.id === db.player);
+  $('#meFace').src = me && me.headshot || '/static/grug/logo-tile.svg';
+  document.querySelectorAll('#tones .t .nm').forEach(n => { if (!n.textContent) n.remove(); });
+}
+$('#players').addEventListener('click', async e => {
+  const b = e.target.closest('.t'); if (!b) return;
+  if (b.dataset.act === 'find') return findPlayer();
+  const p = db.players.find(x => x.id === +b.dataset.player); if (!p) return;
+  b.classList.add('busy');
+  try { const got = await wearPlayer(p); if (got || !p.items.length) toast(got ? 'Outfit on' : 'No classic clothes'); } finally { b.classList.remove('busy'); }
+});
+$('#closet').addEventListener('click', async e => {
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    e.stopPropagation(); remember();
+    const it = db.items.find(i => i.id === del.dataset.del); if (!it) return;
+    db.items = db.items.filter(i => i !== it); layers.delete(it.id);
+    if (db.worn[it.kind] === it.id) db.worn[it.kind] = null;
+    return changed();
+  }
+  const b = e.target.closest('.t'); if (!b) return;
+  if (b.dataset.act === 'find') return findPlayer();
+  const it = db.items.find(i => i.id === b.dataset.item); if (!it) return;
+  remember();
+  db.worn[it.kind] = db.worn[it.kind] === it.id ? null : it.id;   // tap to put on, tap again to take off
+  await changed();
+});
+$('#tones').addEventListener('click', async e => {
+  const b = e.target.closest('.t'); if (!b) return;
+  remember();
+  if (b.dataset.tone) { db.tone = b.dataset.tone; db.parts = null; }
+  else { const p = db.players.find(x => x.id === +b.dataset.parts); if (p) db.parts = partsOf(p.body); }
+  await changed();
+});
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  kindShown = b.dataset.kind;
+  document.querySelectorAll('#chips button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  draw();
+});
+
+document.querySelector('.sheet').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button]')) { e.preventDefault(); e.target.click(); }
+});
+
+/* ---------- tabs and the sheet's handle ---------- */
+function showTab(t){
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+  document.querySelectorAll('.pane').forEach(p => { p.hidden = p.dataset.pane !== t; });
+}
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab); });
+$('#grip').addEventListener('click', () => { const on = $('#app').classList.toggle('tall'); $('#grip').setAttribute('aria-label', on ? 'Smaller' : 'Bigger'); });
+let gy = null;
+$('#grip').addEventListener('pointerdown', e => { gy = e.clientY; });
+addEventListener('pointerup', e => { if (gy == null) return; const d = e.clientY - gy; gy = null; if (Math.abs(d) > 24) { $('#app').classList.toggle('tall', d < 0); } });
+
+/* ---------- size ---------- */
+const showRes = () => document.querySelectorAll('.res button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.res === db.res)));
+document.querySelector('.res').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  db.res = +b.dataset.res; persist(); showRes(); await MC.set({ res: db.res });
+});
+
+/* ---------- the Marketplace: Grug's Discord, where players sell, show off and browse avatar accessories ---------- */
+const openMarket = () => { $('#marketCard').classList.add('open'); $('#marketX').focus(); };
+const closeMarket = () => { $('#marketCard').classList.remove('open'); $('#market').focus(); };
+$('#market').addEventListener('click', openMarket);
+$('#marketX').addEventListener('click', closeMarket);
+$('#marketCard').addEventListener('click', e => { if (e.target === $('#marketCard')) closeMarket(); });
+$('#marketCard .go').addEventListener('click', () => setTimeout(closeMarket, 300));
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('#marketCard').classList.contains('open')) closeMarket(); });
+
+/* ---------- please rate it (once, after the first piece) ---------- */
+function askRate(){ if (!db.rateAsked) { db.rateAsked = true; persist(); setTimeout(() => { $('#rate').hidden = false; }, 1500); } }
+$('#rateX').addEventListener('click', () => { $('#rate').hidden = true; });
+$('#rateGo').addEventListener('click', () => { setTimeout(() => { $('#rate').hidden = true; }, 300); });
+
+/* ---------- test it in game: the game tab reads the skin from localStorage (and follows it while open) ---------- */
+const TEST_KEY = 'grug.mcskin.test.v1';
+let game = null;
+const shareSkin = () => {
+  const png = MC.skinDataURL(); if (!png) return;
+  try { localStorage.setItem(TEST_KEY, JSON.stringify({ png, res: db.res })); } catch (e) {}
+  try { if (game && !game.closed) game.postMessage({ type: 'grug-skin', png }, '*'); } catch (e) {}
+};
+addEventListener('grug:minecraft', e => { if (e.detail && e.detail.type === 'skin') shareSkin(); });
+addEventListener('message', e => { if (e.data && e.data.type === 'grug-skin-hello') { game = e.source; shareSkin(); } });
+$('#play').addEventListener('click', () => { game = window.open('play/index.html', 'grug-skin-test'); shareSkin(); });
+
+/* ---------- save ---------- */
+$('#save').addEventListener('click', async () => { const r = await MC.download(); toast('Saved ' + r.file); });
+
+/* ---------- start (?user=name looks a player up straight away) ---------- */
+(async () => {
+  await MC.whenReady;
+  if (db.res !== 64 && db.res !== 128) db.res = 128;
+  showRes(); await MC.set({ res: db.res });
+  KINDS.forEach(k => { if (db.worn[k] && !db.items.some(i => i.id === db.worn[k])) db.worn[k] = null; });
+  draw(); await wear(); showUndo();
+  if (!db.items.length && !db.players.length) showTab('avatars');
+  const q = new URLSearchParams(location.search).get('user');
+  if (q) lookup(q);
+})();
+})();
+</script>
+</body>
+</html>

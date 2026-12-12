@@ -133,15 +133,15 @@ function layer(id, res){
   if (!layerCache.has(k)) layerCache.set(k, canvasFrom(`${BASE}${id}-${res}.png`).catch(e => { layerCache.delete(k); throw e; }));
   return layerCache.get(k);
 }
-function composeSkin(res, tone, top, bottom, under){   // under: the bottoms paint the torso too (Roblox pants), shown wherever the top leaves it bare
-  const s = res / 64, c = cnv(res, res), x = ctx2(c);
-  x.fillStyle = hex(tone);
-  PARTS.forEach(p => FACES.forEach(f => { const [u, v, w, h] = UV[p][f]; x.fillRect(u * s, v * s, w * s, h * s); }));
+function composeSkin(res, tone, top, bottom, under, parts){   // under: the bottoms paint the torso too (Roblox pants), shown wherever the top leaves it bare
+  const s = res / 64, c = cnv(res, res), x = ctx2(c);   // parts: { head, body, rarm, larm, rleg, lleg } colours (a Roblox player's body colours), else all the tone
+  const col = p => hex(parts && parts[p] || tone);
+  PARTS.forEach(p => { x.fillStyle = col(p); FACES.forEach(f => { const [u, v, w, h] = UV[p][f]; x.fillRect(u * s, v * s, w * s, h * s); }); });
   const lay = (L, parts) => L && parts.forEach(p => FACES.forEach(f => { const [u, v, w, h] = UV[p][f]; x.drawImage(L, u * s, v * s, w * s, h * s, u * s, v * s, w * s, h * s); }));
   if (under) lay(bottom, TOP_PARTS);
   lay(top, TOP_PARTS); lay(bottom, BOTTOM_PARTS);
-  x.fillStyle = hex(tone);   // the hands: 1 pixel at 64, 2 at 128, and the arm ends
-  ['rarm', 'larm'].forEach(p => { 'FBLR'.split('').forEach(f => { const [u, v, w, h] = UV[p][f]; x.fillRect(u * s, (v + h - 1) * s, w * s, s); });
+  // the hands: 1 pixel at 64, 2 at 128, and the arm ends
+  ['rarm', 'larm'].forEach(p => { x.fillStyle = col(p); 'FBLR'.split('').forEach(f => { const [u, v, w, h] = UV[p][f]; x.fillRect(u * s, (v + h - 1) * s, w * s, s); });
     const [u, v, w, h] = UV[p].D; x.fillRect(u * s, v * s, w * s, h * s); });
   return c;
 }
@@ -153,7 +153,7 @@ async function rebuild(){
   try { [top, bottom] = await Promise.all([layer(state.top, state.res), layer(state.bottom, state.res)]); }
   catch (e) { console.error(e); toast("Couldn't load that outfit"); }
   if (n !== buildN) return;
-  skin = composeSkin(state.res, state.tone, top && adjust(top), bottom && adjust(bottom), state.bottom === 'rbx-pants' && state.rbx.pants && state.rbx.pants.under);
+  skin = composeSkin(state.res, state.tone, top && adjust(top), bottom && adjust(bottom), state.bottom === 'rbx-pants' && state.rbx.pants && state.rbx.pants.under, state.parts);
   view.setTexture(skin);
   const f = $('#flat'); f.width = f.height = state.res; f.getContext('2d').drawImage(skin, 0, 0);
   drawPanel(); save(); emit('skin');
@@ -914,6 +914,7 @@ async function set(o){
   if (o.name != null) state.name = String(o.name).slice(0, 24);
   if (o.res != null) { const r = String(o.res).toLowerCase(); state.res = /^(64|standard|std|sd|java|classic)$/.test(r) ? 64 : /^(128|hd|bedrock)$/.test(r) ? 128 : (() => { throw new Error('res is 128 (HD, the default) or 64 (Standard).'); })(); }
   if (o.skin != null) { state.tone = toneFrom(o.skin); refreshRefSoon(); }
+  if ('parts' in o) state.parts = o.parts ? Object.fromEntries(PARTS.map(p => [p, toneFrom(o.parts[p] || hex(state.tone))])) : null;   // body colours per part, or null for the one tone
   if (o.outfit != null) prompt(o.outfit);
   if (o.look != null || o.wear != null) { const id = findItem(o.look != null ? o.look : o.wear); state.top = state.bottom = id; }
   if (o.top != null) state.top = findItem(o.top);
@@ -926,7 +927,8 @@ async function set(o){
 }
 function get(){
   return { name: state.name, res: state.res, skin: hex(state.tone), top: state.top, bottom: state.bottom, brightness: state.adj.brightness, contrast: state.adj.contrast,
-    saturation: state.adj.saturation, outfit: state.outfit, painted: !!state.painted, file: fileName() };
+    saturation: state.adj.saturation, outfit: state.outfit, painted: !!state.painted, file: fileName(),
+    parts: state.parts ? Object.fromEntries(PARTS.map(p => [p, hex(state.parts[p])])) : null };
 }
 function status(){
   const custom = state.top === 'painted' || state.bottom === 'painted';

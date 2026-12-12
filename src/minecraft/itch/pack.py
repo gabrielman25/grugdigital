@@ -1,21 +1,16 @@
 #!/usr/bin/env python3
-"""Zip the Roblox to Minecraft Skin Converter for its itch.io page (https://polysw.itch.io/roblox-to-minecraft).
+"""Zip the itch.io build of the Roblox to Minecraft Skin Converter (https://polysw.itch.io/roblox-to-minecraft).
 
     python3 src/minecraft/itch/pack.py OUT.zip
 
-This folder is the itch.io build itself: index.html (the converter) next to studio.js and the files it loads, and
-play/index.html (the skin test game). Upload the zip on https://itch.io/game/edit/5529512 in place of the old one and tick
-"This file will be played in the browser". itch.io adds its own htmlgame.js script tags when it serves the page; leave
-them out of these files.
-
-The username box asks grugdigital.com/api/roblox (functions/api/roblox.js) for what a player is wearing, so that function
-must be live on grugdigital.com (merged to main) before the new zip goes up. Add ?api=https://<branch>.grugdigital.pages.dev
-to the page's address to try it against a preview deploy.
+Since December 11, 2026 the converter itself lives on grugdigital.com (/roblox-to-minecraft/convert/), and this build is
+one button that opens it there. Upload the zip on https://itch.io/game/edit/5529512 in place of the old one, with
+"This file will be played in the browser" ticked.
 """
 import os, sys, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FILES = ['index.html', 'studio.js', 'grug.css', 'grug-tile.svg', 'demo-shirt.png', 'roblox-mannequin.png', 'play/index.html']
+FILES = ['index.html', 'grug-tile.svg']
 
 
 def main():

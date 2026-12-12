@@ -73,9 +73,16 @@ For the owner, run by a scheduled task every day. Nothing from it goes on the si
    `preview.png` and `minecraft-skins.zip`.
 4. The ids done are kept in `seen.json` on the `minecraft-daily` branch (only that file), so no item comes twice.
 
-## The itch.io converter (`src/minecraft/itch/`)
+## The Roblox to Minecraft Skin Converter (`/roblox-to-minecraft/convert/`)
 
-The Roblox to Minecraft Skin Converter on itch.io (https://polysw.itch.io/roblox-to-minecraft) is this folder, zipped by
-`pack.py`. Its username box calls `functions/api/roblox.js` on grugdigital.com, which turns a username, id or profile link
-into the player's worn items and their 420 × 420 catalog pictures (the same pictures the From Roblox import reads). The
-classic Shirt and Pants are converted and worn at once; tapping any other worn item opens the usual Shirt / Pants choice.
+The converter, on the site since December 11, 2026, laid out like the Roblox avatar editor (the owner's call: its
+players know where everything is): the character on a grey stage, a sheet with Avatars, Clothing and Body tabs, an undo /
+redo pill, and **Marketplace** in the top switch, which opens the Discord invite for selling and showing avatar
+accessories (joining with it gives the Avatar Creator role). **A Roblox username is the only way in** (no pasting or
+dropping pictures): `functions/api/roblox.js` returns the player's classic Shirt, T-shirt and Pants with their 420 × 420
+catalog pictures, and their six body colours. Shirts and pants go through `GrugMinecraft.convertRoblox`; a T-shirt's
+decal is cut from its catalog picture (the square from 20% to 80%, the tee's white around it see-through) and stretched
+over the torso front, over the shirt. Body colours go to the engine as `set({ parts })` (per-part colours; hands take
+the arm's colour). Its `studio.js` is a copy of the engine with that one addition. Kept in `localStorage 'grug.rtm.v1'`.
+
+The itch.io page (`src/minecraft/itch/`, zipped by `pack.py`) is now one button that opens the converter here.
