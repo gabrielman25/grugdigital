@@ -6,7 +6,8 @@
      items: [{ id, name, type, thumb }] }                       // everything they wear, clothes first; thumb = 420 x 420 PNG
 
    The thumbnails are Roblox's catalog pictures on tr.rbxcdn.com, which do send CORS headers, so the page fetches them
-   itself. Errors: { error: 'name' | 'notfound' | 'roblox' } with 400, 404 or 502.
+   itself. Errors: { error: 'name' | 'notfound' | 'roblox' } with 400, 200 or 502 (never 404: the middleware would hand
+   a 404 to the legacy site).
 
    Nothing is stored: each answer is built from Roblox's public APIs and kept only by browsers and Cloudflare's edge for a
    minute (the owner's rule: no server that keeps anything about a visitor). */
@@ -24,16 +25,17 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
   headers: {
     'content-type': 'application/json; charset=utf-8',
     'access-control-allow-origin': '*',
-    'cache-control': status === 200 ? 'public, max-age=60' : 'no-store',
+    'cache-control': status === 200 && !body.error ? 'public, max-age=60' : 'no-store',
   },
 });
 
-async function rb(url, body) {
+async function rb(url, body, tries = 2) {
   const r = await fetch(url, {
     method: body ? 'POST' : 'GET',
     headers: { 'user-agent': UA, accept: 'application/json', ...(body ? { 'content-type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
+  if (r.status === 429 && tries > 1) { await new Promise(res => setTimeout(res, 700)); return rb(url, body, tries - 1); }   // busy: once more
   if (r.status === 404 || r.status === 400) return null;
   if (!r.ok) throw new Error('roblox ' + r.status + ' ' + url.split('?')[0]);
   return r.json();
@@ -51,9 +53,30 @@ async function findUser(q) {
   }
   q = q.replace(/^@/, '');
   if (!NAME.test(q)) return 'name';
-  const d = await rb('https://users.roblox.com/v1/usernames/users', { usernames: [q], excludeBannedUsers: true });
-  const u = d && d.data && d.data[0];
-  return u ? { id: u.id, name: u.name, displayName: u.displayName } : null;
+  return byName(q);
+}
+
+/* username → user. Roblox's username lookup answers 429 to Cloudflare's shared addresses when it's busy, so: Cloudflare's
+   edge cache first (a public name → id, kept a day; nothing about whoever asked), then the lookup, then the profile page's
+   redirect (roblox.com/users/profile?username= → /users/<id>/profile), which is counted separately. */
+async function byName(name) {
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const K = 'https://grugdigital.com/__cache/roblox-user/' + name.toLowerCase();
+  if (cache) { try { const hit = await cache.match(K); if (hit) return hit.json(); } catch (e) {} }
+  let u;
+  try {
+    const d = await rb('https://users.roblox.com/v1/usernames/users', { usernames: [name], excludeBannedUsers: true });
+    const x = d && d.data && d.data[0];
+    u = x ? { id: x.id, name: x.name, displayName: x.displayName } : null;
+  } catch (e) {
+    const r = await fetch('https://www.roblox.com/users/profile?username=' + encodeURIComponent(name), { redirect: 'manual', headers: { 'user-agent': UA } });
+    const id = /\/users\/(\d+)\//.exec(r.headers.get('location') || '');
+    if (!id) { if (r.status >= 300 && r.status < 400) return null; throw e; }
+    const x = await rb(`https://users.roblox.com/v1/users/${id[1]}`);
+    u = x && x.id ? { id: x.id, name: x.name, displayName: x.displayName } : { id: +id[1], name, displayName: name };
+  }
+  if (u && cache) { try { await cache.put(K, new Response(JSON.stringify(u), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=86400' } })); } catch (e) {} }
+  return u;
 }
 
 // asset ids → { id: url } for the 420 x 420 catalog pictures; pictures Roblox is still drawing get one more try
@@ -77,13 +100,13 @@ export async function onRequestGet({ request }) {
   try {
     const user = await findUser(q);
     if (user === 'name') return json({ error: 'name' }, 400);
-    if (!user) return json({ error: 'notfound' }, 404);
+    if (!user) return json({ error: 'notfound' });
 
     const [av, head] = await Promise.all([
       rb(`https://avatar.roblox.com/v1/users/${user.id}/avatar`),
       rb(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=false`).catch(() => null),
     ]);
-    if (!av) return json({ error: 'notfound' }, 404);
+    if (!av) return json({ error: 'notfound' });
     user.headshot = (head && head.data && head.data[0] && head.data[0].imageUrl) || '';
 
     const rank = t => { const i = CLOTHES.indexOf(t); return i < 0 ? 99 : i; };
