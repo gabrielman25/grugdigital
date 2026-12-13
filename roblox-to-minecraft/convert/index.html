@@ -749,6 +749,18 @@ body.touch .app.playing .invite{bottom:auto;top:calc(5.4rem + env(safe-area-inse
 .botbar .actions .resx button{height:2.4em;min-width:2.9em;padding:0 .7em;border:0;border-radius:999px;background:transparent;color:#b9bbc0;font:800 .95em/1 var(--display)}
 .botbar .actions .resx button[aria-pressed=true]{background:#fff;color:#1f1a17}
 @media (max-width:600px),(max-height:520px){.botbar .actions .resx{display:none}}
+/* phones upright, playing: the six buttons share the top row evenly (each half of the row, three buttons a side), so
+   none sits on another on a narrow phone; the Discord pill and an invite sit below the round's line */
+@media (max-aspect-ratio:1/1){
+  .app.playing .hud{width:calc(50% - .9rem);gap:.35rem}
+  .app.playing .hud-l{left:calc(.5rem + env(safe-area-inset-left))}.app.playing .hud-r{right:calc(.5rem + env(safe-area-inset-right))}
+  .app.playing .hb{flex:1 1 0;width:auto;min-width:0;height:3.9rem;padding:.3rem .15rem;font-size:.66rem;line-height:1.05;text-align:center;border-radius:13px}
+  .app.playing .hb svg{width:1.35rem;height:1.35rem}
+  .app.playing .hb.dl img{width:58%;max-height:46%}
+  .app.playing .hb span{white-space:normal}
+  .app.playing .dcount{top:calc(8.2rem + env(safe-area-inset-top))!important}
+  body.touch .app.playing .invite{top:calc(11rem + env(safe-area-inset-top))!important}
+}
 </style>
 </head>
 <body>

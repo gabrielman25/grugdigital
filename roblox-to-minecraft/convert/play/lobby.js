@@ -1502,6 +1502,9 @@ const quiet = () => panel && isTouch;
 function setPanel(on) {
   panel = on; document.documentElement.classList.toggle('dressing', quiet());
   // dressing: you turn to face the camera, a step back, so your whole character is in the middle of the view
+  // the camera's reach: close in the editor (CAM_FAR), far in play (PLAY_FAR, the owner's call: zoom right out to play)
+  if (on) { if (!CAM.edit) CAM.playT = CAM.target; CAM.edit = true; CAM.max = CAM_FAR; }
+  else if (CAM.edit) { CAM.edit = false; CAM.max = PLAY_FAR; CAM.target = clamp(CAM.playT || PLAY_START, CAM.min, CAM.max); }
   if (on && started) { P.byaw = P.pbyaw = P.yaw + PI; CAM.target = CAM_FAR; CAM.spin = null; }
 }
 let ownBanner = true, lastHud = '';
@@ -1597,8 +1600,8 @@ function respawn() {   // R, as in R6: back to the spawn (out of a round, if you
    it too); its distance is CAM. In studs: 12.5 out to start (here closer, to show your character), 0.5 to 128. */
 /* the furthest the camera goes (the owner's call, December 13): 1.9 blocks, where the character fills about 70% of the
    view's height on every screen (the field of view is vertical, so the share doesn't change with the screen's shape) */
-const CAM_FAR = 1.9;
-const CAM = { dist: CAM_FAR, target: CAM_FAR, min: 0.5 * STUD, max: CAM_FAR, shift: false, rmb: false, locked: false, first: false, turn: 0, spin: null, last: 0 };
+const CAM_FAR = 1.9, PLAY_FAR = 128 * STUD, PLAY_START = 3.6;   // the editor's reach; in play, out to 128 studs, starting at 3.6 blocks
+const CAM = { dist: CAM_FAR, target: CAM_FAR, min: 0.5 * STUD, max: CAM_FAR, edit: true, playT: PLAY_START, shift: false, rmb: false, locked: false, first: false, turn: 0, spin: null, last: 0 };
 const PITCH = 1.396;   // about 80 degrees, up or down
 // Inside the converter the converter holds the mouse (its virtual cursor, vcursor.js): the lock is always on there, so
 // nothing here locks or frees it. On its own, this page locks the mouse while the camera needs it.
@@ -1681,7 +1684,7 @@ function bindControls() {
   const spread = () => { const [p, q] = [...fingers.values()]; return Math.hypot(p[0] - q[0], p[1] - q[1]); };
   addEventListener('pointerdown', e => {
     if (e.pointerType !== 'touch' || (e.target && e.target.closest && e.target.closest('button'))) return;
-    if (!quiet() && e.clientX < innerWidth * 0.4 && e.clientY > innerHeight * 0.35) return;
+    if (typeof mode !== 'undefined' && mode === 'game' && !quiet()) return;   // playing: the engine's touch layer pinches (setupTouch)
     fingers.set(e.pointerId, [e.clientX, e.clientY]);
     if (fingers.size === 2) { pinch = { d: Math.max(20, spread()), t: CAM.target }; fing = null; }
   });
@@ -1760,7 +1763,7 @@ addEventListener('message', e => {
   else if (d.type === 'grug-edit') setPanel(true);
   else if (d.type === 'grug-status') setStatus(d.status === 'join' || d.status === 'afk' ? d.status : 'lobby', true);
   else if (d.type === 'grug-orbit-spin') CAM.spin = { from: P.yaw, at: performance.now(), ms: d.ms || 2800 };
-  else if (d.type === 'grug-view') { CAM.target = d.view === 0 ? CAM.min : CAM.max; if (d.view === 0) lockMouse(); else if (!CAM.shift) freeMouse(); }
+  else if (d.type === 'grug-view') { CAM.target = d.view === 0 ? CAM.min : Math.min(CAM.max, 12.5 * STUD); if (d.view === 0) lockMouse(); else if (!CAM.shift) freeMouse(); }
 });
 
 /* ---------------- the sky: three skyboxes in turn (the owner's pictures, December 2026) ----------------
@@ -1891,6 +1894,6 @@ function catchUp() {
 setInterval(() => { if (document.hidden) catchUp(); }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
 
-return { box, mcRound: () => mcRound(), quality: () => ({ level: QA.level, ...QA_LEVELS[QA.level] }), qualityPin: l => { QA.pin = l == null ? -1 : l; if (l != null) qaSet(l); }, RES: 0.6, RBX, Y, FALL_Y, SPAWN, sky, lights, stunned, start, startRound, GAMES, ready, tick, draw, overlay, setStatus, fell, esc, camera, faceCam, kind, pose, setAvatar,
+return { box, zoomBy: (t0, k) => { CAM.target = clamp(t0 * k, CAM.min, CAM.max); }, camTarget: () => CAM.target, mcRound: () => mcRound(), quality: () => ({ level: QA.level, ...QA_LEVELS[QA.level] }), qualityPin: l => { QA.pin = l == null ? -1 : l; if (l != null) qaSet(l); }, RES: 0.6, RBX, Y, FALL_Y, SPAWN, sky, lights, stunned, start, startRound, GAMES, ready, tick, draw, overlay, setStatus, fell, esc, camera, faceCam, kind, pose, setAvatar,
   status: () => me.status, G, NPCS, COURSE, CAM, ME, roundObby: () => ROUND_OBBY, buildRoundObby, clearRoundObby };
 })();

@@ -3729,18 +3729,32 @@ function setupTouch() {
       const hb = hotbarRect();
       if (canEdit() && x * dpr >= hb.x && x * dpr <= hb.x + hb.w && y * dpr >= hb.y - 4 * hb.s) { P.sel = clamp(Math.floor((x * dpr - hb.x) / (20 * hb.s)), 0, 8); hudDirty = true; continue; }
       if (x < innerWidth * 0.4 && y > innerHeight * 0.35 && !touch.joy) {
-        touch.joy = { id: t.identifier, x, y }; joyBase.style.display = 'block'; joyBase.style.left = (x - 60) + 'px'; joyBase.style.top = (y - 60) + 'px'; joyKnob.style.transform = 'translate(0,0)';
+        touch.joy = { id: t.identifier, x, y, t0: performance.now() }; joyBase.style.display = 'block'; joyBase.style.left = (x - 60) + 'px'; joyBase.style.top = (y - 60) + 'px'; joyKnob.style.transform = 'translate(0,0)';
       } else if (!touch.look) {
         touch.look = { id: t.identifier, x, y, sx: x, sy: y, t: performance.now(), moved: false, hold: false };
         touch.look.timer = setTimeout(() => { if (touch.look && !touch.look.moved) { touch.look.hold = true; input.lmb = true; } }, 320);
       }
     }
+    // PINCH (the lobby): two fingers zoom the camera when the thumbstick's finger has only just landed (0.4 s) or hasn't
+    // steered yet (under 14 px), or when neither is on the thumbstick;
+    // the thumbstick and the camera drag let go of them (the owner's call: the thumbstick kept taking his fingers)
+    if (typeof LOBBY !== 'undefined' && LOBBY.zoomBy && e.touches.length >= 2 && !touch.pinch) {
+      const [a, b] = [e.touches[0], e.touches[1]], joyNew = touch.joy && (performance.now() - touch.joy.t0 < 400 || (touch.joy.mv || 0) < 14);   // just landed, or not steering yet
+      const onJoy = id => touch.joy && touch.joy.id === id;
+      if (joyNew || (!onJoy(a.identifier) && !onJoy(b.identifier))) {
+        if (touch.joy) { touch.joy = null; input.joyX = input.joyY = 0; joyBase.style.display = 'none'; }
+        if (touch.look) { clearTimeout(touch.look.timer); if (touch.look.hold) input.lmb = false; touch.look = null; }
+        touch.pinch = { a: a.identifier, b: b.identifier, d: Math.max(20, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)), t: LOBBY.camTarget() };
+      }
+    }
     e.preventDefault();
   }, { passive: false });
   z.addEventListener('touchmove', e => {
+    if (touch.pinch) { const a = [...e.touches].find(t => t.identifier === touch.pinch.a), b = [...e.touches].find(t => t.identifier === touch.pinch.b);
+      if (a && b) LOBBY.zoomBy(touch.pinch.t, touch.pinch.d / Math.max(20, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY))); e.preventDefault(); return; }
     for (const t of e.changedTouches) {
       if (touch.joy && t.identifier === touch.joy.id) {
-        let dx = t.clientX - touch.joy.x, dy = t.clientY - touch.joy.y; const l = Math.hypot(dx, dy), m = 50; if (l > m) { dx *= m / l; dy *= m / l; }
+        let dx = t.clientX - touch.joy.x, dy = t.clientY - touch.joy.y; const l = Math.hypot(dx, dy), m = 50; if (l > m) { dx *= m / l; dy *= m / l; } touch.joy.mv = Math.max(touch.joy.mv || 0, l);
         input.joyX = dx / m; input.joyY = -dy / m; joyKnob.style.transform = `translate(${dx}px,${dy}px)`;
       } else if (touch.look && t.identifier === touch.look.id) {
         const dx = t.clientX - touch.look.x, dy = t.clientY - touch.look.y; touch.look.x = t.clientX; touch.look.y = t.clientY;
@@ -3751,6 +3765,7 @@ function setupTouch() {
     e.preventDefault();
   }, { passive: false });
   const end = e => {
+    if (touch.pinch && [...e.changedTouches].some(t => t.identifier === touch.pinch.a || t.identifier === touch.pinch.b)) touch.pinch = null;
     for (const t of e.changedTouches) {
       if (touch.joy && t.identifier === touch.joy.id) { touch.joy = null; input.joyX = input.joyY = 0; joyBase.style.display = 'none'; }
       else if (touch.look && t.identifier === touch.look.id) {

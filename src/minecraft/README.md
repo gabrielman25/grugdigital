@@ -292,3 +292,9 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
   buttons), so the itch description can show them from grugdigital.com. They were filmed from the live site with a stepped
   clock (Playwright `clock`, `?sky=day` on the game frame, `LOBBY.qualityPin(0)`); re-film when the converter's look changes.
 - Invites from the bots carry a **BOT** tag next to the name (the owner's call): the lobby's other players are bots.
+- **Zoom**: the editor stops at `CAM_FAR` (1.9 blocks); play reaches `PLAY_FAR` (128 studs), starts at 3.6 and remembers
+  your play zoom (`setPanel` swaps them). **Pinch in play** is the engine's touch layer (`setupTouch`): two fingers pinch
+  when the thumbstick's finger has only just landed (0.4 s) or hasn't steered yet (under 14 px), or when neither is on
+  the thumbstick, and the thumbstick and camera drag let go of them. The lobby's own pinch is for the editor only.
+- **Portrait play**: the six buttons share the top row evenly (three a side); the Discord pill and invites sit below
+  the round's line.
