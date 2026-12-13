@@ -1173,7 +1173,13 @@ fetch('/static/grug/logo-lockup.svg').then(r => r.text()).then(t => { document.q
   new MutationObserver(sync).observe($('#skinPng'), { attributes: true, attributeFilter: ['src'] }); sync();
   $('#playDl').addEventListener('click', () => $('#save').click()); }
 /* ---------- how many are on our Discord now (/api/discord: the invite's own counts, cached for everyone) ---------- */
-{ const show = () => fetch('/api/discord').then(r => r.ok ? r.json() : null).then(d => { if (d && d.online) $('#dcN').textContent = d.online.toLocaleString() + ' online'; }).catch(() => {});
+{ const put = n => { if (n) $('#dcN').textContent = n.toLocaleString() + ' online'; };
+  // our own server first; if Discord turned it away, the browser asks Discord's public invite counts itself (no cookies),
+  // at most once every five minutes (the answer is kept in this browser)
+  const direct = () => { try { const c = JSON.parse(localStorage.getItem('grug.discord.count') || 'null'); if (c && Date.now() - c.at < 3e5) return Promise.resolve(c.n); } catch (e) {}
+    return fetch('https://discord.com/api/v10/invites/3ENePvNGJy?with_counts=true', { credentials: 'omit' }).then(r => r.ok ? r.json() : null)
+      .then(d => { const n = d && d.approximate_presence_count; if (n) try { localStorage.setItem('grug.discord.count', JSON.stringify({ n, at: Date.now() })); } catch (e) {} return n; }); };
+  const show = () => fetch('/api/discord').then(r => r.ok ? r.json() : null).then(d => d && d.online ? d.online : direct()).then(put).catch(() => direct().then(put).catch(() => {}));
   show(); setInterval(show, 5 * 60 * 1000); }
 
 /* ---------- the first visit: a username, a look at who that is, then OK and their skin turns round ---------- */
