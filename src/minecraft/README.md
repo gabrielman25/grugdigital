@@ -288,3 +288,6 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
 - Invites show a **bust** of the player, from the game itself (`portraitPass`: drawn once into a 256 x 256 picture of its
   own, head, shoulders and chest, the camera turned 28 degrees; `grug-portrait-req` / `grug-portrait`), or the drawn
   picture if it doesn't come within two seconds.
+- **The itch.io page's pictures** live in `static/itch/roblox-to-minecraft/` (cover, banner, four GIFs, the call-to-action
+  buttons), so the itch description can show them from grugdigital.com. They were filmed from the live site with a stepped
+  clock (Playwright `clock`, `?sky=day` on the game frame, `LOBBY.qualityPin(0)`); re-film when the converter's look changes.
