@@ -182,3 +182,21 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
   pets, each for a lot of Coins or a few Pearls (`GrugPearls.spend`, two presses, the household PIN applies). Coins:
   5 for a round you were in, 25 more for winning it, 40 for the outer obby (`grug.lobby.v1`, this browser only). Some
   other players wear gear too.
+
+### The third playtest (December 13, 2026, same branch)
+
+- **Pets are Kenney's Cube Pets** (CC0, the owner's pack): 24 animals in `play/pets/` (`src/minecraft/lobby/kenney_pets.py`
+  from the pack's OBJ files; the pack's previews are the shop's pictures). Legs walk in diagonal pairs, wings flap, tails
+  wag. They replace the eight boxy pets. A trail starts again after a teleport.
+- **No dark block edges**: the bevel only adds light now (`SHINE.edgeShade` 0, the edge term clamped above 0); the shine stays.
+- **The world draws at 60%** (`LOBBY.RES`), smoothed up by the browser.
+- **Blockwear hats sit on the head**: Blockwear's y is from the middle of the head (it was read as from its foot).
+  The Minecraft character starts in a random hat (`db.bwPicked`).
+- **A face for the Minecraft character, in the game only**: its own Face tab (the studio's eyes, brows and mouth, through
+  the head maker), laid on the front of the head; never in the skin you download.
+- **The editor is the main event**: the panel opens at about 44% of a wide screen with big previews, a big green drag
+  handle with arrows on its edge (and on phones a big handle with arrows), and big tabs, each its own colour.
+- **The username bar** sits at the bottom of the world, as wide as it is, on every screen (on phones it waits in the editor
+  while you play). Clicking it or pasting into it switches to the Minecraft body; Convert takes you to the editor.
+- **Play and Download** side by side above it. **Playing on a desktop**: the world between two dark bars, with the buttons in
+  the bars at about three times the size. Pushing the cursor against the very top or bottom of the screen lets go of the mouse.

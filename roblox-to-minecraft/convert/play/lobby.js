@@ -912,13 +912,13 @@ function emitMesh(mb, r, M, L, rgb) {
     mb.v(W[v * 4], W[v * 4 + 1], W[v * 4 + 2], T ? T[v * 2] : wu, T ? T[v * 2 + 1] : wv, sh * cr, sh * cg, sh * cb, 255, L[0], L[1]); }
 }
 // a Blockwear piece: its quads, from its texels (an animated one shows its frame for now). Blockwear's head units (the front
-// at -z, 0 at the foot of the head, 1 = the head's 8 pixels) become the Minecraft model's pixels (the head at 24 to 32, the front at +z)
+// at -z, 0 at the middle of the head, 1 = the head's 8 pixels) become the Minecraft model's pixels (the head at 24 to 32, the front at +z)
 function emitBW(mb, r, M, L) {
   const h = r.h, F = h.F || 1, fr = F > 1 ? Math.floor(performance.now() / (h.ft * 50)) % F : 0, TH2 = h.th * F;
   for (const a of h.q) {
     const cu = (a[12] + a[14] + a[16] + a[18]) / 4, cv = (a[13] + a[15] + a[17] + a[19]) / 4, sh = clamp(a[20], 0, 1) * 255 | 0;
     for (let c = 0; c < 4; c++) {
-      const x = a[c * 3], y = a[c * 3 + 1], z = a[c * 3 + 2], X = -8 * x, Yy = 24 + 8 * y, Z = -8 * z, u = a[12 + c * 2], v = a[13 + c * 2];
+      const x = a[c * 3], y = a[c * 3 + 1], z = a[c * 3 + 2], X = -8 * x, Yy = 28 + 8 * y, Z = -8 * z, u = a[12 + c * 2], v = a[13 + c * 2];
       mb.v(M[0] * X + M[4] * Yy + M[8] * Z + M[12], M[1] * X + M[5] * Yy + M[9] * Z + M[13], M[2] * X + M[6] * Yy + M[10] * Z + M[14],
         (u + Math.sign(cu - u) * 0.01) / h.tw, (v + Math.sign(cv - v) * 0.01 + fr * h.th) / TH2, sh, sh, sh, 255, L[0], L[1]);
     }
@@ -1010,6 +1010,14 @@ function draw(partial, ex, ey, ez, pv) {
     const by = faceCam() || P.byaw == null ? P.yaw : P.pbyaw == null ? P.byaw : P.pbyaw + angDelta(P.pbyaw, P.byaw) * partial;
     ME._f = { M: xfMat(x, y, z, by, 1.8 / 32), L: entLight(P.x, P.y + 1.2, P.z) }; drawPieces(ME, true, false);
   }
+  if (ME.kind === 'mc' && camState.third && ME.faceTex) {   // the studio's face on the front of your Minecraft head (the game only)
+    const x = lerp(P.px, P.x, partial) - ex, y = lerp(P.py, P.y, partial) - ey, z = lerp(P.pz, P.z, partial) - ez;
+    const by = faceCam() || P.byaw == null ? P.yaw : P.pbyaw == null ? P.byaw : P.pbyaw + angDelta(P.pbyaw, P.byaw) * partial;
+    const M = xfMat(x, y, z, by, 1.8 / 32), L = entLight(P.x, P.y + 1.6, P.z), at = (px, py) => [M[0] * px + M[8] * 4.06 + M[12], M[5] * py + M[13], M[2] * px + M[10] * 4.06 + M[14]];
+    const a = at(4, 24), b = at(-4, 24), c = at(-4, 32), d = at(4, 32), sh = 235;
+    MBN.n = 0; MBN.v(...a, 0, 1, sh, sh, sh, 255, L[0], L[1]); MBN.v(...b, 1, 1, sh, sh, sh, 255, L[0], L[1]); MBN.v(...c, 1, 0, sh, sh, sh, 255, L[0], L[1]); MBN.v(...d, 0, 0, sh, sh, sh, 255, L[0], L[1]);
+    drawMB(npcMesh, MBN, ME.faceTex);
+  }
   gl.bindTexture(gl.TEXTURE_2D, atlasTex);
   emitPotato(partial, ex, ey, ez); emitLava(ex, ey, ez); emitOrbs(ex, ey, ez); drawGear(partial, ex, ey, ez);
   if (MBA.n) drawMB(npcMesh, MBA, null);
@@ -1041,7 +1049,9 @@ const glowQuad = (ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, rgb) => {
 function gearTick(e, wx, wy, wz, dt) {   // where the wearer is now (world): the trail's points, the particles, the pet
   const g = gs(e), gear = gearOf(e); if (!gear) return g;
   const now = performance.now() / 1000;
-  if (gear.trail) { const l = g.trail[g.trail.length - 1]; if (!l || Math.hypot(wx - l.x, wy - l.y, wz - l.z) > 0.12) g.trail.push({ x: wx, y: wy, z: wz, t: now }); }
+  if (gear.trail) { const l = g.trail[g.trail.length - 1], d = l ? Math.hypot(wx - l.x, wy - l.y, wz - l.z) : 0;
+    if (d > 3) g.trail.length = 0;   // a teleport (into a round, back to spawn): the trail starts again there
+    if (!l || d > 0.12) g.trail.push({ x: wx, y: wy, z: wz, t: now }); }
   while (g.trail.length && (now - g.trail[0].t > 0.9 || g.trail.length > 48)) g.trail.shift();
   if (gear.fx) { const k = FX_KIND[gear.fx]; g.acc += dt * (k === 'snow' ? 10 : k === 'flame' ? 14 : 7);
     while (g.acc > 1) { g.acc--; const a = Math.random() * TAU, r = 0.25 + Math.random() * 0.4;
@@ -1056,7 +1066,7 @@ function gearTick(e, wx, wy, wz, dt) {   // where the wearer is now (world): the
     const k = 1 - Math.exp(-6 * dt), ox = p.x, oz = p.z; p.x += (tx - p.x) * k; p.z += (tz - p.z) * k; p.y += (wy - p.y) * (1 - Math.exp(-10 * dt));
     const sp = Math.hypot(p.x - ox, p.z - oz) / Math.max(dt, 1e-3); p.mv += ((sp > 0.4 ? 1 : 0) - p.mv) * Math.min(1, dt * 8);
     if (sp > 0.3) p.yaw += angDelta(p.yaw, Math.atan2(p.x - ox, p.z - oz)) * Math.min(1, dt * 10); else p.yaw += angDelta(p.yaw, yaw + PI) * Math.min(1, dt * 2) * 0;
-    p.hop += dt * 11;
+    p.hop += dt * 11 * Math.max(0.15, p.mv);
   } else g.pet = null;
   return g;
 }
@@ -1076,22 +1086,57 @@ function emitGear(e, wx, wy, wz, ex, ey, ez, dt) {
       for (let r = 0; r < 5; r++) for (let cc = 0; cc < 5; cc++) { if (pic[r][cc] !== '#') continue;
         const ox = (cc - 2.5) * s, oy = (2.5 - r) * s, x0 = q.x - ex + rx * ox, z0 = q.z - ez + rz * ox, y0 = q.y - ey + oy;
         glowQuad(x0, y0 - s, z0, x0 + rx * s, y0 - s, z0 + rz * s, x0 + rx * s, y0, z0 + rz * s, x0, y0, z0, c); } } }
-  // the pet: its boxes in its two colours, lit like the characters, hopping as it goes
-  const pet = gear.pet && GR().byId[gear.pet], p = g.pet;
-  if (pet && p) { const model = GR().PETS[gear.pet]; if (!model) return;
-    const cols = [...pet.cols.map(hexRGB), [27, 27, 31]], hop = Math.abs(Math.sin(p.hop)) * 0.22 * p.mv + (gear.pet === 'pet-slime' ? Math.abs(Math.sin(p.hop * 0.5)) * 0.15 : 0);
-    const s = 1 / 16, cy = Math.cos(p.yaw), sy = Math.sin(p.yaw), L = entLight(p.x, p.y + 0.3, p.z), W = T(0, 4);
-    const at = (x, y, z) => [p.x - ex + (x * cy + z * sy) * s, p.y - ey + hop + y * s, p.z - ez + (-x * sy + z * cy) * s];
-    for (const [x0, y0, z0, x1, y1, z1, ci] of model) { const c = cols[ci] || cols[0];
-      const C = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]].map(q => at(...q));
-      for (const [a0, a1, a2, a3, sh] of [[4, 5, 6, 7, .9], [1, 0, 3, 2, .8], [5, 1, 2, 6, .75], [0, 4, 7, 3, .75], [7, 6, 2, 3, 1], [0, 1, 5, 4, .55]])
-        quad(MBA, ...C[a0], ...C[a1], ...C[a2], ...C[a3], W, .3, .3, .7, .3, .7, .7, .3, .7, c[0] * sh | 0, c[1] * sh | 0, c[2] * sh | 0, 255, L[0], L[1]); } }
+  // the pet: Kenney's model, queued to be drawn with its colour map after everyone's gear (drawPets)
+  if (gear.pet && g.pet) PETQ.push(g.pet.id === gear.pet ? g.pet : Object.assign(g.pet, { id: gear.pet }));
+}
+/* Kenney's Cube Pets (play/pets/, the owner's pack): loaded the first time someone has one. Legs swing in diagonal pairs
+   while it walks, wings flap, a tail wags; the whole pet bobs a little. */
+const PETM = new Map(); let petTex = null, PETQ = [];
+const PET_S = 0.42;   // the pack's units to blocks: a pet about two thirds of a block tall
+function petModel(id) {
+  const name = id.replace(/^pet-/, ''); let m = PETM.get(name); if (m) return m.groups ? m : null;
+  m = {}; PETM.set(name, m);
+  if (!petTex) { petTex = 'loading'; loadImg('pets/colormap.png').then(im => { petTex = glTex(im, false); }).catch(() => { petTex = null; }); }
+  fetch(`pets/${name}.json`).then(r => r.json()).then(d => { m.groups = d.groups; }).catch(() => {});
+  return null;
+}
+function drawPets(ex, ey, ez) {
+  PETQ.forEach(p => petModel(p.id));   // asks for the models (and the colour map) the first time
+  if (!PETQ.length || !petTex || petTex === 'loading') { PETQ = []; return; }
+  MBN.n = 0; const t = performance.now() / 1000;
+  for (const p of PETQ) {
+    const m = petModel(p.id); if (!m) continue;
+    const cy = Math.cos(p.yaw), sy = Math.sin(p.yaw), L = entLight(p.x, p.y + 0.3, p.z), bob = Math.abs(Math.sin(p.hop)) * 0.06 * p.mv, S = PET_S;
+    const swing = Math.sin(p.hop * 0.9) * 0.7 * p.mv, flap = Math.sin(t * 16 + p.x) * 0.55, wag = Math.sin(t * 7 + p.z) * 0.45;
+    for (const g of m.groups) {
+      let ax = 0, ang = 0; const pv = g.piv;
+      if (g.k === 'leg') { ax = 0; ang = swing * g.side * (pv[2] > 0 ? 1 : -1); }
+      else if (g.k === 'wing') { ax = 2; ang = flap * (g.side || 1); }
+      else if (g.k === 'tail') { ax = 1; ang = wag; }
+      const ca = Math.cos(ang), sa = Math.sin(ang), P = g.p, N = g.n, T = g.t;
+      for (let i = 0; i < P.length; i += 9) for (let k = 0; k < 4; k++) {
+        const v = i + (k > 2 ? 6 : k * 3), w = (v / 3) * 2;
+        let x = P[v] - pv[0], y = P[v + 1] - pv[1], z = P[v + 2] - pv[2], nx = N[v], ny = N[v + 1], nz = N[v + 2];
+        if (ang) { if (ax === 0) { const y2 = y * ca - z * sa, z2 = y * sa + z * ca; y = y2; z = z2; const ny2 = ny * ca - nz * sa, nz2 = ny * sa + nz * ca; ny = ny2; nz = nz2; }
+          else if (ax === 1) { const x2 = x * ca + z * sa, z2 = -x * sa + z * ca; x = x2; z = z2; const nx2 = nx * ca + nz * sa, nz2 = -nx * sa + nz * ca; nx = nx2; nz = nz2; }
+          else { const x2 = x * ca - y * sa, y2 = x * sa + y * ca; x = x2; y = y2; const nx2 = nx * ca - ny * sa, ny2 = nx * sa + ny * ca; nx = nx2; ny = ny2; } }
+        x += pv[0]; y += pv[1]; z += pv[2];
+        const wx = (x * cy + z * sy) * S, wz = (-x * sy + z * cy) * S, wnx = nx * cy + nz * sy;
+        const sh = clamp(0.8 + 0.2 * ny - 0.15 * Math.abs(wnx), 0.5, 1) * 255 | 0;
+        MBN.v(p.x - ex + wx, p.y - ey + bob + y * S, p.z - ez + wz, T[w], 1 - T[w + 1], sh, sh, sh, 255, L[0], L[1]);
+      }
+    }
+  }
+  PETQ = [];
+  if (MBN.n) drawMB(npcMesh, MBN, petTex);
+  gl.bindTexture(gl.TEXTURE_2D, atlasTex);
 }
 function drawGear(partial, ex, ey, ez) {
   const dt = FD;
   for (const e of NPCS) { if (!e.ready || !e.gear) continue; const dx = e.x - ex, dz = e.z - ez; if (dx * dx + dz * dz > 48 * 48) continue;
     emitGear(e, lerp(e.px, e.x, partial), lerp(e.py, e.y, partial), lerp(e.pz, e.z, partial), ex, ey, ez, dt); }
   emitGear(ME, lerp(P.px, P.x, partial), lerp(P.py, P.y, partial), lerp(P.pz, P.z, partial), ex, ey, ez, dt);
+  drawPets(ex, ey, ez);
 }
 // Coins: the lobby pays them (into play/gear.js's store), and tells the converter so it can say so
 function pay(n, why) { if (!GR() || !n) return; try { GR().earn(n, why); } catch (e) {} if (EMBED) try { parent.postMessage({ type: 'grug-coins', n, why }, '*'); } catch (e) {} }
@@ -1500,6 +1545,7 @@ addEventListener('message', e => {
       if (KEYMAP[d.code]) input[KEYMAP[d.code]] = d.down ? 1 : 0; else if (d.code === 'Space') input.jump = !!d.down; } }
   else if (d.type === 'grug-avatar') setAvatar(d.av);
   else if (d.type === 'grug-head') setHead(d);
+  else if (d.type === 'grug-mcface') { if (ME.faceTex) try { gl.deleteTexture(ME.faceTex); } catch (e) {} ME.faceTex = d.tex ? glTex(d.tex, true) : null; }
   else if (d.type === 'grug-claimed') claimed = new Set(d.ids || []);
   else if (d.type === 'grug-play') setPanel(false);
   else if (d.type === 'grug-edit') setPanel(true);
@@ -1572,7 +1618,7 @@ function start() {
   const st = document.createElement('style');
   // phones (Roblox's layout): the thumbstick always showing, resting bottom left (it jumps to your thumb when you touch the
   // left of the screen), and a big Jump button bottom right; drag anywhere else to turn the camera
-  st.textContent = '#tSneak,#tDbg,#tInv,#tPause,#camChip,#clickplay,#xhair{display:none!important}html.dressing #touch,html.dressing #hud{display:none!important}html.dressing #gl{touch-action:none}' +
+  st.textContent = '#gl{image-rendering:auto!important}#tSneak,#tDbg,#tInv,#tPause,#camChip,#clickplay,#xhair{display:none!important}html.dressing #touch,html.dressing #hud{display:none!important}html.dressing #gl{touch-action:none}' +
     'body.touch #joy{display:block!important;left:calc(env(safe-area-inset-left) + 22px);top:calc(100% - 200px);width:120px;height:120px;border:3px solid rgba(255,255,255,.55);background:radial-gradient(rgba(0,0,0,.28),rgba(0,0,0,.12))}' +
     'body.touch #joyKnob{left:31px;top:31px;width:52px;height:52px;background:rgba(255,255,255,.7)}' +
     '#tJump{width:86px!important;height:86px!important;right:calc(env(safe-area-inset-right) + 22px)!important;bottom:calc(env(safe-area-inset-bottom) + 84px)!important;border:3px solid rgba(255,255,255,.55)!important;background:rgba(20,20,20,.35)!important;font:700 15px/1 DigitalDisco,sans-serif!important}' +
@@ -1619,6 +1665,6 @@ function catchUp() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
 
-return { RBX, Y, FALL_Y, SPAWN, sky, lights, stunned, start, startRound, GAMES, ready, tick, draw, overlay, setStatus, fell, esc, camera, faceCam, kind, pose, setAvatar,
+return { RES: 0.6, RBX, Y, FALL_Y, SPAWN, sky, lights, stunned, start, startRound, GAMES, ready, tick, draw, overlay, setStatus, fell, esc, camera, faceCam, kind, pose, setAvatar,
   status: () => me.status, G, NPCS, COURSE, CAM, ME, roundObby: () => ROUND_OBBY, buildRoundObby, clearRoundObby };
 })();

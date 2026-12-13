@@ -3,7 +3,7 @@ December 2026: Blockwear's pieces are for the Minecraft character only; Blocky a
 
 Blockwear lives on the branch blockwear-mall-hats (allumeria-skin-creator/hats.json, built by src/blockwear/build.py
 there). This takes each piece's classic version (the 8 x 8 head, one texel a pixel) with its own colours and writes
-roblox-to-minecraft/convert/play/hats/: index.json (quads, in head units: x and z -0.5..0.5, y 0 at the foot of the head,
+roblox-to-minecraft/convert/play/hats/: index.json (quads, in head units: x and z -0.5..0.5, y 0 at the middle of the head,
 the front at -z, as Blockwear has them) and one PNG per piece (every animation frame, stacked).
 
   git show origin/blockwear-mall-hats:allumeria-skin-creator/hats.json > /tmp/hats.json

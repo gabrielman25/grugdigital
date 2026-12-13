@@ -11,7 +11,8 @@
      right button held turns the camera, with the arrow staying where it is;
    - in shift lock and first person (while playing) the arrow goes and the mouse turns the camera; a click is the
      middle of the screen.
-   Esc (the browser frees the mouse) is passed on as an Escape key press. The next click locks it again.
+   Esc (the browser frees the mouse) is passed on as an Escape key press. The next click locks it again. Pushing the
+   arrow against the very top or bottom of the screen lets the mouse go too (for the browser's bar or the taskbar).
    Phones and tablets never use any of this. window.GRUG_VC is what the world (play/lobby.js) calls. */
 (() => {
 'use strict';
@@ -20,7 +21,7 @@ if (!FINE || !document.documentElement.requestPointerLock) { window.GRUG_VC = { 
 
 const root = document.documentElement, stage = () => document.getElementById('scenery');
 const world = () => { const f = stage(); try { return f && f.contentWindow && f.contentWindow.GRUG_LOBBY; } catch (e) { return null; } };
-const st = { x: innerWidth / 2, y: innerHeight / 2, locked: false, mine: false, away: false, rmb: false, left: null, range: null, hand: false, hidden: false };
+const st = { edge: 0, x: innerWidth / 2, y: innerHeight / 2, locked: false, mine: false, away: false, rmb: false, left: null, range: null, hand: false, hidden: false };
 
 /* ---------- the arrow (and a hand over things that can be clicked) ---------- */
 const ARROW = '<svg width="24" height="28" viewBox="0 0 24 28"><path d="M2 2v20.5l5.2-4.9 3.6 8.2 3.6-1.6-3.6-8h7.4z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/></svg>';
@@ -118,6 +119,9 @@ addEventListener('mousemove', e => {
   const dx = e.movementX, dy = e.movementY;
   if (st.rmb || capturing()) { const w = world(); if (w) w.look(dx, dy); show(); return; }   // the arrow stays put while the camera turns
   show();
+  // pushed against the very top or bottom of the screen: you're after the browser's bar or the taskbar, so the mouse is
+  // let go (the owner's call). The browser puts its own cursor back where the lock began; the next click takes it again.
+  if ((st.y <= 0 && dy < -1) || (st.y >= innerHeight - 1 && dy > 1)) { if (++st.edge > 2) { st.edge = 0; GRUG_VC.free(); return; } } else st.edge = 0;
   st.x = Math.min(innerWidth - 1, Math.max(0, st.x + dx)); st.y = Math.min(innerHeight - 1, Math.max(0, st.y + dy)); place();
   if (st.left) { fire(st.left, 'pointermove', 0); fire(st.left, 'mousemove', 0); if (st.range) rangeAt(st.range, st.x); }
   queueHover();

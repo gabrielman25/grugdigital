@@ -61,6 +61,10 @@ async function run(L) {
     return { head: { p: S(g.p, 0), n: Float32Array.from(g.n), t: Float32Array.from(g.t), i: Uint32Array.from(g.i) },
       hair: hx && hx.pos.length ? { p: S(hx.pos, 4), n: Float32Array.from(hx.nor), i: Uint32Array.from(hx.idx) } : null, color: CH.hairColor, tex }; })()`);
   out.tex = await createImageBitmap(out.tex);
+  // the face alone (the studio's HEAD_FACE: its parts on a clear 600 x 488 picture), the square the parts sit in
+  const F = w.HEAD_FACE, c = document.createElement('canvas'); c.width = c.height = 128;
+  if (F && F.width) c.getContext('2d').drawImage(F, 100, 40, 400, 400, 0, 0, 128, 128);
+  out.face = await createImageBitmap(c);
   return out;
 }
 // the newest look wins: one asked for while another is being made waits, and only the last one waiting is made

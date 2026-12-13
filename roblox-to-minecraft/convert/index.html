@@ -312,7 +312,7 @@ body.resizing #scenery{pointer-events:none!important}
 .pearl{display:inline-block;width:1.1rem;height:1.1rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e6dcff 45%,#b9a3f5)}
 .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.6rem,1fr));gap:.7rem;overflow-y:auto;padding-bottom:.6rem}
 .gi{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.6rem;border-radius:14px;background:var(--tile)}
-.gi canvas{width:5.4rem;height:5.4rem}
+.gi canvas,.gi img.pet{width:5.4rem;height:5.4rem;object-fit:contain}
 .gi .nm{font:700 1.05rem/1.2 var(--display)}
 .gi .buy{display:flex;gap:.35rem;width:100%}
 .gi button{flex:1;display:flex;align-items:center;justify-content:center;gap:.3rem;height:2.4rem;border:0;border-radius:999px;font:800 .95rem/1 var(--display);color:#1f1a17;background:#ffd84a}
@@ -334,7 +334,86 @@ body.resizing #scenery{pointer-events:none!important}
 .playbtn:active{transform:translateX(-50%) translateY(4px);box-shadow:0 2px 0 #6fae1e}
 @keyframes playPulse{0%,100%{box-shadow:0 6px 0 #6fae1e,0 .8rem 2rem rgba(0,0,0,.35),0 0 0 0 rgba(155,227,56,.6)}55%{box-shadow:0 6px 0 #6fae1e,0 .8rem 2rem rgba(0,0,0,.35),0 0 0 .9rem rgba(155,227,56,0)}}
 @media (min-aspect-ratio:1/1) and (max-height:520px){.playbtn{height:3.2rem;font-size:1.3rem;padding:0 1.7rem 0 1.4rem;bottom:.6rem}.playbtn svg{width:1.15rem;height:1.15rem}}
-@media (min-width:600px) and (min-aspect-ratio:1/1){.rate{bottom:7.2rem}}
+@media (min-width:600px) and (min-aspect-ratio:1/1){.rate{bottom:11.2rem}}
+
+/* ===== The editor as the main event (the owner's call, December 13, 2026) ===== */
+/* the panel opens wide (his screenshot: about 44% of a desktop screen), with big previews */
+@media (min-width:600px) and (min-aspect-ratio:1/1){
+  .app,.app.tall{grid-template-columns:minmax(0,1fr) var(--panel,clamp(24rem,44vw,64rem))}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:1.1rem .9rem}
+  .t .nm{font-size:1.05rem}
+  /* the handle to make it wider or narrower: always there, big, with arrows */
+  .resizer{left:-22px;width:44px;cursor:col-resize}
+  .resizer::after{display:none}
+  .resizer .grab{position:absolute;left:4px;top:50%;width:36px;height:6.5rem;margin-top:-3.25rem;border-radius:18px;background:#9be338;box-shadow:0 4px 0 #6fae1e,0 .4rem 1.2rem rgba(0,0,0,.4);display:grid;place-items:center;transition:transform .12s}
+  .resizer .grab svg{width:26px;height:26px;fill:none;stroke:#1f1a17;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .resizer:hover .grab,.resizer.vhov .grab,body.resizing .resizer .grab{transform:scale(1.12)}
+}
+.grip{width:6rem;height:2rem;margin-top:-.4rem;border-radius:999px;background:#9be338;box-shadow:0 3px 0 #6fae1e}
+.grip::before{display:none}
+.grip svg{width:1.4rem;height:1.4rem;fill:none;stroke:#1f1a17;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* the tabs: big coloured buttons, each its own colour; the one you're on stands up with a white ring */
+.tabs{gap:.6rem;padding:.8rem 1rem .9rem;border-bottom:0}
+.tabs button{flex:none;padding:.7rem 1.25rem;border-radius:16px;font:800 1.3rem/1 var(--display);color:#1f1a17;background:var(--tc,#9be338);box-shadow:0 4px 0 rgba(0,0,0,.35);opacity:.72;transition:transform .12s,opacity .12s}
+.tabs button:hover,.tabs button.vhov{opacity:.95}
+.tabs button[aria-selected=true]{color:#1f1a17;opacity:1;transform:translateY(-2px);box-shadow:0 0 0 3px #fff,0 6px 0 rgba(0,0,0,.35)}
+.tabs button[aria-selected=true]::after{display:none}
+.tabs [data-tab=avatars],.tabs [data-tab=head]{--tc:#9be338}
+.tabs [data-tab=clothing],.tabs [data-tab=hairs]{--tc:#5fc8ff}
+.tabs [data-tab=body],.tabs [data-tab=face]{--tc:#ff8ad0}
+.tabs [data-tab=hats],.tabs [data-tab=outfit]{--tc:#ffa53a}
+.tabs [data-tab=acc]{--tc:#b58cff}
+.tabs [data-tab=look]{--tc:#ffd84a}
+body:not(.rk) .tabs [data-tab=face]{--tc:#b58cff}
+.chips button{padding:.6rem 1.15rem;font-size:1.08rem;font-weight:700}
+/* Play and Download, side by side at the bottom of the world */
+.actions{position:absolute;left:50%;bottom:1.1rem;transform:translateX(-50%);display:flex;align-items:stretch;gap:.8rem;z-index:4}
+.actions .playbtn{position:static;transform:none;left:auto;right:auto;bottom:auto}
+.actions .playbtn:active{transform:translateY(4px)}
+.actions .save-pill{flex-direction:row;height:4.3rem;padding:.35rem 1.3rem .35rem .35rem;gap:.7rem;border-radius:999px;font:800 1.45rem/1 var(--display);box-shadow:0 6px 0 #6fae1e,0 .8rem 2rem rgba(0,0,0,.35)}
+.actions .save-pill img{width:3.6rem;height:3.6rem;border-radius:50%}
+.actions .save-pill svg{width:1.3rem;height:1.3rem}
+.app.playing .actions{display:none}
+@media (max-width:480px){.actions{gap:.5rem;bottom:.8rem}.actions .save-pill{height:3.5rem;font-size:1.1rem;padding:.3rem 1rem .3rem .3rem}.actions .save-pill img{width:2.9rem;height:2.9rem}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){.actions{bottom:.5rem}.actions .save-pill{height:3.2rem;font-size:1.1rem}.actions .save-pill img{width:2.6rem;height:2.6rem}}
+/* playing on a desktop: the world between two bars (letterboxing), and the buttons in the bars, three times the size */
+@media (min-width:900px) and (min-aspect-ratio:1/1) and (min-height:521px){
+  .app.playing .stage{--lb:clamp(12rem,17vw,21rem);background:#15161a}
+  .app.playing #scenery{left:var(--lb);right:auto;width:calc(100% - 2 * var(--lb))}
+  .app.playing .hud{top:50%;transform:translateY(-50%);width:var(--lb);align-items:center;gap:1.1rem}
+  .app.playing .hud-l{left:0}.app.playing .hud-r{right:0}
+  .app.playing .hb{width:calc(var(--lb) - 3rem);height:min(calc((var(--lb) - 3rem) * .78),27vh);border-radius:26px;gap:.6rem;font-size:clamp(1.3rem,1.6vw,2rem);background:#2a2c31;box-shadow:0 6px 0 #0c0d0f}
+  .app.playing .hb:hover,.app.playing .hb.vhov{background:#35373d}
+  .app.playing .hb svg{width:34%;height:auto;max-height:45%}
+  .app.playing .hb.join[aria-pressed=true]{background:#9be338}
+  .app.playing .hb.afk[aria-pressed=true]{background:#e4e0dc}
+  .app.playing .coinb{top:-.7rem;right:-.7rem;min-width:2.6rem;height:2.6rem;font-size:1.3rem;line-height:2.6rem;padding:0 .7rem}
+}
+/* the rest of the world's buttons, bigger on a desktop */
+@media (min-width:1100px) and (min-aspect-ratio:1/1){
+  .seg button{padding:.7rem 1.3rem;font-size:1.25rem}
+  .mkt,.logo{width:3.3rem;height:3.3rem}.logo img{width:2.8rem;height:2.8rem}
+  .who-pill button{width:3.7rem;height:3.7rem}.who-pill img{width:3.4rem;height:3.4rem}
+  .undo button{width:4rem;height:3.6rem}
+  .stage .res button{padding:.55rem 1rem;font-size:1.1rem}
+}
+
+/* the username bar: the converter itself, so always there, as wide as the world, at the bottom (the owner's call) */
+.whobar{position:absolute;left:1rem;right:1rem;bottom:1rem;height:4.2rem;margin:0;padding:0 .45rem 0 1.4rem;gap:.8rem;z-index:6;background:rgba(17,18,20,.82);backdrop-filter:blur(8px);box-shadow:0 .6rem 1.8rem rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.12)}
+.whobar:focus-within{box-shadow:0 .6rem 1.8rem rgba(0,0,0,.35),inset 0 0 0 3px #9be338}
+.whobar svg{width:1.6rem;height:1.6rem;stroke:#fff}
+.whobar input{font-size:1.35rem;color:#fff}
+.whobar input::placeholder{color:#b9bbc0}
+.whobar .go{flex:none;height:3.3rem;padding:0 1.6rem;border:0;border-radius:999px;background:#9be338;color:#1f1a17;font:800 1.3rem/1 var(--display);box-shadow:0 4px 0 #6fae1e}
+.whobar .spin{width:1.6rem;height:1.6rem}
+.actions{bottom:6.2rem}
+.undo{bottom:6.2rem}
+.app.playing .whobar{display:flex}
+@media (min-width:900px) and (min-aspect-ratio:1/1) and (min-height:521px){.app.playing .whobar{left:calc(var(--lb) + 1rem);right:calc(var(--lb) + 1rem)}}
+@media (max-width:480px){.whobar{left:.5rem;right:.5rem;bottom:.6rem;height:3.4rem;padding-left:.9rem}.whobar input{font-size:1rem}.whobar .go{height:2.7rem;padding:0 1rem;font-size:1.05rem}.actions{bottom:4.6rem}.undo{bottom:4.6rem}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){.whobar{height:3rem;bottom:.4rem}.whobar input{font-size:1rem}.whobar .go{height:2.4rem;font-size:1rem}.actions{bottom:3.9rem}}
+/* phones while playing: the bottom is the thumbstick and Jump, so the bar waits in the editor */
+body.touch .app.playing .whobar{display:none}
 </style>
 </head>
 <body>
@@ -352,10 +431,14 @@ body.resizing #scenery{pointer-events:none!important}
       <button id="play" type="button" aria-label="Play" title="Play"><svg viewBox="0 0 24 24"><path d="M13.5 5.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9.8 8.9 7 22h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3A7.3 7.3 0 0 0 19 12v-2a5.2 5.2 0 0 1-4.5-2.5l-1-1.6A2 2 0 0 0 11.8 5c-.3 0-.5 0-.8.1L6 7.3V12h2V8.6z"/></svg></button>
     </div>
     <div class="right-pills">
-    <button class="save-pill" id="save" type="button" aria-label="Your Minecraft skin: download"><img id="skinPng" alt=""><span><svg viewBox="0 0 16 16"><path d="M8 1a1 1 0 0 1 1 1v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2a1 1 0 0 1 1-1zM2 13h12v2H2z"/></svg>Download</span></button>
+    
     <div class="res" role="group" aria-label="Skin size"><button data-res="64" aria-pressed="false">64</button><button data-res="128" aria-pressed="true">HD</button></div>
     </div>
-    <button class="playbtn" id="playGo" type="button"><svg viewBox="0 0 16 16"><path d="M4 2.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 4 2.5z"/></svg>Play</button>
+    <form class="search whobar" id="who" autocomplete="off" role="search">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
+        <input id="whoName" type="search" enterkeyhint="search" placeholder="Type a Roblox username to turn it into a Minecraft skin" maxlength="100" spellcheck="false" autocapitalize="off" aria-label="Roblox username">
+        <span class="spin" id="whoSpin" hidden></span><button class="go" type="submit">Convert</button></form>
+    <div class="actions"><button class="playbtn" id="playGo" type="button"><svg viewBox="0 0 16 16"><path d="M4 2.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 4 2.5z"/></svg>Play</button><button class="save-pill" id="save" type="button" aria-label="Your Minecraft skin: download"><img id="skinPng" alt=""><span><svg viewBox="0 0 16 16"><path d="M8 1a1 1 0 0 1 1 1v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2a1 1 0 0 1 1-1zM2 13h12v2H2z"/></svg>Download</span></button></div>
     <div class="hud hud-l">
       <button class="hb" id="playEdit" type="button"><svg viewBox="0 0 24 24"><path d="M8 3 3 6v5h3v10h12V11h3V6l-5-3a4 4 0 0 1-8 0z"/></svg><span>Customize</span></button>
       <button class="hb" id="playShop" type="button"><svg viewBox="0 0 24 24"><path d="M6 7V6a6 6 0 0 1 12 0v1h3l-1.5 14h-15L3 7zm2 0h8V6a4 4 0 0 0-8 0z"/></svg><span>Shop</span><b class="coinb" id="coinBadge">0</b></button>
@@ -369,13 +452,14 @@ body.resizing #scenery{pointer-events:none!important}
   </section>
 
   <section class="sheet" aria-label="Customize">
-    <div class="resizer" id="resizer" role="separator" aria-orientation="vertical" aria-label="Panel width"></div>
-    <button class="grip" id="grip" type="button" aria-label="Bigger"></button>
+    <div class="resizer" id="resizer" role="separator" aria-orientation="vertical" aria-label="Panel width"><span class="grab"><svg viewBox="0 0 24 24"><path d="M9 6 3 12l6 6M15 6l6 6-6 6"/></svg></span></div>
+    <button class="grip" id="grip" type="button" aria-label="Bigger"><svg viewBox="0 0 24 24"><path d="M6 9l6-6 6 6M6 15l6 6 6-6"/></svg></button>
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="avatars" data-for="mc" aria-selected="true">Avatars</button>
       <button role="tab" data-tab="clothing" data-for="mc" aria-selected="false">Clothing</button>
       <button role="tab" data-tab="body" data-for="mc" aria-selected="false">Body</button>
       <button role="tab" data-tab="hats" data-for="mc" aria-selected="false">Hats</button>
+      <button role="tab" data-tab="face" data-for="mc" aria-selected="false">Face</button>
       <button role="tab" data-tab="head" data-for="rk" aria-selected="false">Head</button>
       <button role="tab" data-tab="hairs" data-for="rk" aria-selected="false">Hair</button>
       <button role="tab" data-tab="face" data-for="rk" aria-selected="false">Face</button>
@@ -384,11 +468,7 @@ body.resizing #scenery{pointer-events:none!important}
       <button role="tab" data-tab="look" data-for="rk" aria-selected="false">Body</button>
     </nav>
     <div class="pane" data-pane="avatars" role="tabpanel">
-      <form class="search" id="who" autocomplete="off" role="search">
-        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
-        <input id="whoName" type="search" enterkeyhint="search" placeholder="Roblox username" maxlength="100" spellcheck="false" autocapitalize="off" aria-label="Roblox username">
-        <span class="spin" id="whoSpin" hidden></span>
-      </form>
+      
       <div class="grid" id="players"></div>
     </div>
     <div class="pane" data-pane="clothing" role="tabpanel" hidden>
@@ -684,8 +764,15 @@ async function lookup(q){   // the Avatars tab's search: straight on, like the R
     return true;
   } finally { spin.hidden = true; }
 }
-$('#who').addEventListener('submit', e => { e.preventDefault(); const q = $('#whoName').value.trim(); if (q) lookup(q); });
-const findPlayer = () => { showTab('avatars'); $('#whoName').focus(); };
+$('#who').addEventListener('submit', e => { e.preventDefault(); const q = $('#whoName').value.trim(); if (!q) return;
+  if (body !== 'mc') setBody('mc');
+  if ($('#app').classList.contains('playing')) leavePlay(true);   // the outfit lands in the editor, where you can see it
+  showTab('avatars'); lookup(q); });
+// the username bar is the heart of the converter: touching it, or pasting into it, brings back the Minecraft body
+const toMinecraft = () => { if (body !== 'mc') { setBody('mc'); showTab('avatars'); } };
+['focus', 'paste', 'pointerdown'].forEach(t => $('#whoName').addEventListener(t, toMinecraft));
+if (innerWidth < 600) $('#whoName').placeholder = 'Roblox username';
+const findPlayer = () => { toMinecraft(); showTab('avatars'); $('#whoName').focus(); };
 $('#me').addEventListener('click', findPlayer);
 
 /* ---------- drawing the sheet ---------- */
@@ -827,8 +914,7 @@ function gearIcon(it){
     x.fillStyle = '#fff'; x.fillRect(74, 14, 18, 18); }
   else if (it.kind === 'fx') { const pic = { 'fx-sparkles': ['..#..', '..#..', '#####', '..#..', '..#..'], 'fx-snow': ['#.#.#', '.###.', '##.##', '.###.', '#.#.#'], 'fx-hearts': ['.#.#.', '#####', '#####', '.###.', '..#..'], 'fx-bubbles': ['.###.', '#...#', '#...#', '#...#', '.###.'], 'fx-notes': ['..###', '..#.#', '..#..', '###..', '###..'], 'fx-flames': ['..#..', '.##..', '.###.', '#####', '.###.'] }[it.id];
     [[18, 14, 7], [58, 30, 6], [26, 60, 5], [66, 70, 7]].forEach(([ox, oy, s], k) => { x.fillStyle = cols[k % cols.length]; pic.forEach((row, r) => [...row].forEach((ch, q) => { if (ch === '#') x.fillRect(ox + q * s, oy + r * s, s, s); })); }); }
-  else { const m = G2.PETS[it.id] || [], cl = [...cols, '#1b1b1f'], S = 5;
-    [...m].sort((a, b) => a[5] - b[5]).forEach(([x0, y0, , x1, y1, , ci]) => { x.fillStyle = cl[ci] || cl[0]; x.fillRect(54 + x0 * S, 100 - y1 * S, (x1 - x0) * S, (y1 - y0) * S); }); }
+  else { const im = new Image(); im.alt = ''; im.src = 'play/pets/' + it.id.slice(4) + '.png'; im.className = 'pet'; return im; }   // Kenney's own preview
   return c;
 }
 function drawShop(){
@@ -998,7 +1084,9 @@ const sendAvatar = () => toStage({ type: 'grug-avatar', av: Object.assign({ kind
 // the pieces: Blockwear's (play/hats/) for Minecraft, the Character Studio's Clothing tab (play/acc/) for Blocky and Kenney
 const ACC_N = { eyewear: 15, earrings: 10, sound: 10, necklaces: 10, purses: 8, back: 8 };
 let BW = [], ACCNAME = {};
-fetch('play/hats/index.json').then(r => r.json()).then(l => { BW = l.map(h => ({ id: h.id, name: h.name, kind: h.kind })); drawBW(); }).catch(() => {});
+fetch('play/hats/index.json').then(r => r.json()).then(l => { BW = l.map(h => ({ id: h.id, name: h.name, kind: h.kind }));
+  if (!db.bwPicked) { const hats = BW.filter(h => h.kind === 'hat'); db.bwPicked = true; db.bw.hat = hats[Math.floor(Math.random() * hats.length)].id; persist(); sendAvatar(); }   // a hat to start with (the owner's call)
+  drawBW(); }).catch(() => {});
 fetch('play/acc/index.json').then(r => r.json()).then(l => { l.forEach(p => { ACCNAME[p.kind + '-' + p.n] = p.name; }); drawRK(); }).catch(() => {});
 function drawBW(){
   const cur = db.bw[hKind], list = BW.filter(h => h.kind === hKind);
@@ -1033,9 +1121,9 @@ function drawStudio(){
 const headLook = () => { const L = db.look; return { tone: L.tone, head: L.head, headSize: L.headSize, style: L.style, hair: L.hair, eyes: L.eyes, brows: L.brows, mouth: L.mouth, browColor: L.browColor, adj: L.adj }; };
 let headKey = '';
 function sendHead(force){
-  if (body === 'mc') return;
-  const k = JSON.stringify(headLook()); if (!force && k === headKey) return; headKey = k;
-  GrugHeadMaker.make(headLook()).then(r => { if (r) toStage({ type: 'grug-head', head: r.head, hair: r.hair, color: r.color, tex: r.tex }); }).catch(e => console.warn('head', e));
+  const k = body + JSON.stringify(headLook()); if (!force && k === headKey) return; headKey = k;
+  // Minecraft gets the studio's face alone, laid on the front of its head in the game (never in the skin you download)
+  GrugHeadMaker.make(headLook()).then(r => { if (!r) return; if (body === 'mc') toStage({ type: 'grug-mcface', tex: r.face }); else toStage({ type: 'grug-head', head: r.head, hair: r.hair, color: r.color, tex: r.tex }); }).catch(e => console.warn('head', e));
 }
 const headChanged = () => { persist(); drawStudio(); sendHead(); };
 $('#heads').addEventListener('click', e => { const b = e.target.closest('[data-head]'); if (b) { db.look.head = b.dataset.head; headChanged(); } });
@@ -1101,7 +1189,7 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 (() => {
   const app = $('#app'), side = () => matchMedia('(min-width:600px) and (min-aspect-ratio:1/1)').matches;
   const apply = () => {
-    if (side() && db.panelW) document.documentElement.style.setProperty('--panel', Math.round(Math.min(db.panelW, innerWidth * 0.7)) + 'px');
+    if (side() && db.panelW2) document.documentElement.style.setProperty('--panel', Math.round(Math.min(db.panelW2, innerWidth * 0.7)) + 'px');
     else document.documentElement.style.removeProperty('--panel');
     app.style.gridTemplateRows = !side() && db.stageH ? `${Math.round(Math.min(Math.max(db.stageH, 0.18), 0.82) * 100)}fr ${Math.round((1 - Math.min(Math.max(db.stageH, 0.18), 0.82)) * 100)}fr` : '';
   };
@@ -1112,7 +1200,7 @@ document.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('pointermove', e => {
     if (!drag) return;
     if (drag.rows) { db.stageH = Math.min(0.82, Math.max(0.18, e.clientY / innerHeight)); app.classList.remove('tall'); drag.moved = true; }
-    else db.panelW = Math.min(innerWidth * 0.7, Math.max(260, innerWidth - e.clientX));
+    else db.panelW2 = Math.min(innerWidth * 0.7, Math.max(320, innerWidth - e.clientX));
     apply();
   });
   addEventListener('pointerup', () => { if (!drag) return; drag = null; document.body.classList.remove('resizing', 'rows'); persist(); });

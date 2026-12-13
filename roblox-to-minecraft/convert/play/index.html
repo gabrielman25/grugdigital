@@ -1691,7 +1691,7 @@ const GRADE_GLSL = `vec3 grade(vec3 c){
   c = pow(clamp(c, 0.0, 1.0), vec3(${GRADE.lift.toFixed(3)}));
   c *= vec3(1.0 + ${GRADE.warm.toFixed(3)} * l, 1.0 + ${(GRADE.warm * 0.4).toFixed(3)} * l, 1.0 - ${(GRADE.warm * 0.6).toFixed(3)} * l);
   return clamp(c, 0.0, 1.0); }`;
-const SHINE = { width: 0.13, bend: 1.5, edgeLight: 0.55, edgeShade: 0.3, shininess: 70, fresnel: 0.05, lamp: 0.12 };   // the knobs
+const SHINE = { width: 0.13, bend: 1.5, edgeLight: 0.55, edgeShade: 0, shininess: 70, fresnel: 0.05, lamp: 0.12 };   // the knobs (edgeShade 0 and only light added at the edges: the owner didn't want edges darkened)
 const SHINE_GLSL = `const vec3 FN[6] = vec3[6](vec3(-1,0,0), vec3(1,0,0), vec3(0,-1,0), vec3(0,1,0), vec3(0,0,-1), vec3(0,0,1));
 const vec3 FE[24] = vec3[24](vec3(0,-1,0), vec3(0,0,1), vec3(0,1,0), vec3(0,0,-1),   vec3(0,-1,0), vec3(0,0,-1), vec3(0,1,0), vec3(0,0,1),
   vec3(-1,0,0), vec3(0,0,-1), vec3(1,0,0), vec3(0,0,1),   vec3(-1,0,0), vec3(0,0,1), vec3(1,0,0), vec3(0,0,-1),
@@ -1703,8 +1703,7 @@ vec3 shine(vec3 c){
   for (int k = 0; k < 4; k++) if ((vMask & (1 << k)) != 0) { float t = clamp(1.0 - d[k] / ${SHINE.width.toFixed(3)}, 0.0, 1.0); n += FE[vFace * 4 + k] * t * t * ${SHINE.bend.toFixed(3)}; }
   n = normalize(n);
   vec3 L = normalize(uSun), V = normalize(-vP), H = normalize(L + V);
-  c *= 1.0 + (max(dot(n, L), 0.0) - max(dot(N, L), 0.0)) * ${SHINE.edgeLight.toFixed(3)} * vSky;   // the rounded edge catches (or turns from) the sun
-  c *= 1.0 - (1.0 - dot(n, N)) * ${SHINE.edgeShade.toFixed(3)};                                     // and is a touch darker where it turns away
+  c *= 1.0 + max(max(dot(n, L), 0.0) - max(dot(N, L), 0.0), 0.0) * ${SHINE.edgeLight.toFixed(3)} * vSky;   // the rounded edge catches the sun (never darker)
   float spec = pow(max(dot(n, H), 0.0), ${SHINE.shininess.toFixed(1)}) * uSpec.a * vSky;
   float fres = pow(1.0 - max(dot(n, V), 0.0), 5.0) * ${SHINE.fresnel.toFixed(3)} * vSky;
   float lamp = pow(max(dot(n, normalize(V + vec3(0.0, 1.0, 0.0))), 0.0), 18.0) * vBlk * ${SHINE.lamp.toFixed(3)};
@@ -3909,7 +3908,8 @@ function frame(now) {
 }
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  glCanvas.width = Math.floor(innerWidth * dpr); glCanvas.height = Math.floor(innerHeight * dpr);
+  const k = typeof LOBBY !== 'undefined' ? LOBBY.RES : 1;   // the lobby draws the world at 60% and the browser smooths it up (the owner's call)
+  glCanvas.width = Math.max(1, Math.floor(innerWidth * dpr * k)); glCanvas.height = Math.max(1, Math.floor(innerHeight * dpr * k));
 }
 async function boot() {
   try { await Promise.race([Promise.all([document.fonts.load('16px DigitalDisco'), document.fonts.load('100 16px DigitalDisco')]), new Promise(r => setTimeout(r, 1500))]); } catch (e) { }

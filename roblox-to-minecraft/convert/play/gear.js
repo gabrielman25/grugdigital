@@ -8,7 +8,7 @@
 const KEY = 'grug.lobby.v1';
 // what you earn: a round you were in, a round you won (or were one of the winners of), the big obby round the outside
 const EARN = { played: 5, won: 25, obby: 40 };
-// [id, kind, name, coins, pearls, colours…]: a trail's colours run along it; an effect's are its particles'; a pet's are its body and its trim
+// [id, kind, name, coins, pearls, colours…]: a trail's colours run along it; an effect's are its particles'
 const ITEMS = [
   ['trail-neon', 'trail', 'Neon', 300, 3, '#9be338', '#d8ff7a'],
   ['trail-bubblegum', 'trail', 'Bubblegum', 300, 3, '#ff7ac8', '#ffc2e6'],
@@ -22,14 +22,31 @@ const ITEMS = [
   ['fx-bubbles', 'fx', 'Bubbles', 800, 6, '#9fe8ff', '#e6fbff'],
   ['fx-notes', 'fx', 'Music', 1200, 8, '#7a5cff', '#ff5cc8', '#21c7ff'],
   ['fx-flames', 'fx', 'Flames', 2000, 12, '#ff5a1f', '#ffb21f', '#ffe066'],
-  ['pet-chick', 'pet', 'Chick', 800, 6, '#ffe14a', '#ff9a1f'],
-  ['pet-pig', 'pet', 'Pig', 1000, 8, '#ffaac8', '#ff7aa8'],
-  ['pet-bunny', 'pet', 'Bunny', 1200, 8, '#f4f1ec', '#ff9ac0'],
-  ['pet-cat', 'pet', 'Cat', 1500, 10, '#ff9a3a', '#fff1dc'],
-  ['pet-dog', 'pet', 'Dog', 1500, 10, '#b07a4a', '#5a3b22'],
-  ['pet-slime', 'pet', 'Slime', 2000, 12, '#7be35a', '#3c9a2a'],
-  ['pet-fox', 'pet', 'Fox', 2500, 15, '#ff7a1f', '#fff4e6'],
-  ['pet-dragon', 'pet', 'Dragon', 6000, 35, '#9b6bff', '#ffd84a'],
+  // pets: Kenney's Cube Pets (CC0, www.kenney.nl), the owner's pack: play/pets/ (src/minecraft/lobby/kenney_pets.py)
+  ['pet-chick', 'pet', 'Chick', 800, 6],
+  ['pet-bunny', 'pet', 'Bunny', 800, 6],
+  ['pet-pig', 'pet', 'Pig', 800, 6],
+  ['pet-dog', 'pet', 'Dog', 800, 6],
+  ['pet-cat', 'pet', 'Cat', 800, 6],
+  ['pet-fish', 'pet', 'Fish', 800, 6],
+  ['pet-caterpillar', 'pet', 'Caterpillar', 800, 6],
+  ['pet-crab', 'pet', 'Crab', 800, 6],
+  ['pet-beaver', 'pet', 'Beaver', 1500, 10],
+  ['pet-bee', 'pet', 'Bee', 1500, 10],
+  ['pet-cow', 'pet', 'Cow', 1500, 10],
+  ['pet-deer', 'pet', 'Deer', 1500, 10],
+  ['pet-fox', 'pet', 'Fox', 1500, 10],
+  ['pet-hog', 'pet', 'Hog', 1500, 10],
+  ['pet-koala', 'pet', 'Koala', 1500, 10],
+  ['pet-penguin', 'pet', 'Penguin', 1500, 10],
+  ['pet-monkey', 'pet', 'Monkey', 3000, 18],
+  ['pet-panda', 'pet', 'Panda', 3000, 18],
+  ['pet-parrot', 'pet', 'Parrot', 3000, 18],
+  ['pet-polar', 'pet', 'Polar Bear', 3000, 18],
+  ['pet-elephant', 'pet', 'Elephant', 3000, 18],
+  ['pet-lion', 'pet', 'Lion', 6000, 35],
+  ['pet-tiger', 'pet', 'Tiger', 6000, 35],
+  ['pet-giraffe', 'pet', 'Giraffe', 6000, 35],
 ].map(([id, kind, name, coins, pearls, ...cols]) => ({ id, kind, name, coins, pearls, cols }));
 const byId = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 const KINDS = { trail: 'Trails', fx: 'Effects', pet: 'Pets' };
@@ -62,18 +79,5 @@ async function buy(id, how) {
   s.owned.push(id); s.equip[it.kind] = id; return save(s);
 }
 addEventListener('storage', e => { if (e.key === KEY) try { dispatchEvent(new CustomEvent('grug:gear', { detail: load() })); } catch (x) {} });
-// the pets, in pixels (16 to a block), facing +z: [x0, y0, z0, x1, y1, z1, colour] (0 and 1: the pet's own colours; 2: eyes)
-const LEGS = [[-3, 0, 1, -1, 3, 3, 0], [1, 0, 1, 3, 3, 3, 0], [-3, 0, -4, -1, 3, -2, 0], [1, 0, -4, 3, 3, -2, 0]];
-const EYES = (y, z) => [[-2.2, y, z, -0.8, y + 1.4, z + 0.3, 2], [0.8, y, z, 2.2, y + 1.4, z + 0.3, 2]];
-const PETS = {
-  'pet-chick': [[-3, 1, -3, 3, 7, 3, 0], [-1, 3.5, 3, 1, 4.8, 5, 1], [-2, 0, -1, -1, 1, 1, 1], [1, 0, -1, 2, 1, 1, 1], [-3.6, 3, -2, -3, 6, 1, 0], [3, 3, -2, 3.6, 6, 1, 0], [-0.5, 7, -1, 0.5, 8.5, 0, 1], ...EYES(5, 3)],
-  'pet-pig': [[-3.5, 3, -5, 3.5, 8, 4, 0], [-3, 4, 4, 3, 9, 8, 0], [-1.6, 5, 8, 1.6, 7.4, 9, 1], [-3, 9, 6, -1, 10, 7.5, 1], [1, 9, 6, 3, 10, 7.5, 1], ...LEGS, ...EYES(7.4, 8)],
-  'pet-bunny': [[-3, 0, -4, 3, 6, 3, 0], [-2.5, 4, 2, 2.5, 9, 6, 0], [-2, 9, 3.5, -0.8, 15, 4.5, 0], [0.8, 9, 3.5, 2, 15, 4.5, 0], [-1.8, 9.5, 4.5, -1, 14, 4.7, 1], [1, 9.5, 4.5, 1.8, 14, 4.7, 1], [-1.2, 2, -5.5, 1.2, 4.4, -4, 0], [-0.6, 6, 6, 0.6, 6.8, 6.4, 1], ...EYES(7, 6)],
-  'pet-cat': [[-3, 3, -5, 3, 7, 3, 0], [-3, 4.5, 2.5, 3, 9.5, 7, 0], [-3, 9.5, 4, -1, 11.5, 5.5, 0], [1, 9.5, 4, 3, 11.5, 5.5, 0], [-1.4, 5, 7, 1.4, 6.6, 7.6, 1], [-0.6, 5, -7, 0.6, 12, -5.8, 0], ...LEGS, ...EYES(7.2, 7)],
-  'pet-dog': [[-3, 3, -5, 3, 8, 3, 0], [-3, 5, 2.5, 3, 10, 7, 0], [-1.6, 5, 7, 1.6, 7.4, 9.5, 1], [-0.6, 7, 9.5, 0.6, 7.8, 10, 2], [-4, 6, 3.5, -3, 9.5, 6, 1], [3, 6, 3.5, 4, 9.5, 6, 1], [-0.6, 6, -7, 0.6, 9, -5, 0], ...LEGS, ...EYES(8, 7)],
-  'pet-slime': [[-4, 0, -4, 4, 8, 4, 0], [-3, 1, -3, 3, 6, 3.6, 1], ...EYES(5, 4)],
-  'pet-fox': [[-3, 3, -5, 3, 7, 3, 0], [-1.5, 3, 0, 1.5, 6.5, 3.4, 1], [-3, 4.5, 2.5, 3, 9, 7, 0], [-1.4, 4.5, 7, 1.4, 6.6, 9.4, 1], [-0.5, 6, 9.4, 0.5, 6.8, 9.8, 2], [-3, 9, 4, -1, 12, 5.5, 0], [1, 9, 4, 3, 12, 5.5, 0], [-1.5, 4, -10, 1.5, 7, -5, 0], [-1, 4.5, -11.5, 1, 6.5, -10, 1], ...LEGS, ...EYES(7, 7)],
-  'pet-dragon': [[-3.5, 3, -6, 3.5, 8, 3, 0], [-3, 5, 2.5, 3, 10, 8, 0], [-1.6, 5, 8, 1.6, 7.2, 10.5, 0], [-2.5, 10, 4, -1.5, 13, 5, 1], [1.5, 10, 4, 2.5, 13, 5, 1], [-10, 7.5, -3, -3.5, 8.3, 2, 1], [3.5, 7.5, -3, 10, 8.3, 2, 1], [-1, 4, -11, 1, 6, -6, 0], [-1.5, 4.5, -13, 1.5, 6.5, -11, 1], [-0.6, 8, -4, 0.6, 9.4, 2, 1], ...LEGS, ...EYES(8, 8)],
-};
-window.GrugGear = { KEY, EARN, ITEMS, KINDS, PETS, byId, load, save, earn, owns, equip, buy };
+window.GrugGear = { KEY, EARN, ITEMS, KINDS, byId, load, save, earn, owns, equip, buy };
 })();
