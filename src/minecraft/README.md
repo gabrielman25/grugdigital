@@ -231,3 +231,8 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
   own picture (its UV layout).
 - **Discord count**: a "Join community" button over the top left of the world shows how many are online, from
   `/api/discord` (`functions/api/discord.js`: Discord's public invite counts, cached five minutes; nothing about visitors).
+- **Away from the tab** (owner's call: keep the world moving, never load the machine): a hidden tab keeps the rounds and
+  the other players going on a once-a-second timer (`catchUp` in `lobby.js`), silent and with no particles
+  (`window.GRUG_QUIET`; `playSound` and `addPart` also skip while hidden), the audio paused, nothing drawn, and at most
+  a minute of play per wake (about 3 ms per second away, 40 ms for a minute on a slow machine). The Discord count isn't
+  fetched while hidden.

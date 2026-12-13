@@ -1694,18 +1694,24 @@ function tick() {
   playerTick();
 }
 /* while the tab is hidden the browser stops drawing and the engine stops ticking; the lobby shouldn't (the owner's call:
-   the game goes on with or without you). Back on the tab, the rounds, the other players and their customizing catch up
-   on the missed time at once (up to 3 minutes; any more is skipped). The sky keeps the wall clock by itself. */
+   the game goes on with or without you). So a hidden tab keeps the rounds, the other players and their customizing going
+   on a timer, which the browser runs about once a second there (once a minute after a while in Chrome): each wake plays
+   the missed ticks at once, in silence and with no particles (window.GRUG_QUIET; the engine also skips both while
+   hidden), and nothing is drawn. Each wake does at most a minute of play, and a gap longer than that (a sleeping
+   computer) is skipped, so a wake never takes long and nothing piles up. Back on the tab, the last second catches up. */
 let lastTick = 0;
 function catchUp() {
   if (!started || !lastTick) return;
   const gap = Date.now() - lastTick;
-  if (gap < 1500) return;
-  const n = Math.min(3600, Math.floor(gap / 50));
-  for (let i = 0; i < n; i++) { W.tick++; roundTick(); for (const e of NPCS) npcTick(e); }
+  if (gap < 1000) return;
+  const n = Math.min(1200, Math.floor(gap / 50));
+  window.GRUG_QUIET = true;
+  try { for (let i = 0; i < n; i++) { W.tick++; roundTick(); for (const e of NPCS) npcTick(e); } }
+  finally { window.GRUG_QUIET = false; }
   for (const e of NPCS) { e.px = e.x; e.py = e.y; e.pz = e.z; e.pyaw = e.yaw; }
   lastTick = Date.now();
 }
+setInterval(() => { if (document.hidden) catchUp(); }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
 
 return { RES: 0.6, RBX, Y, FALL_Y, SPAWN, sky, lights, stunned, start, startRound, GAMES, ready, tick, draw, overlay, setStatus, fell, esc, camera, faceCam, kind, pose, setAvatar,

@@ -2826,6 +2826,7 @@ function drawArm(partial, ex, ey, ez, bobAmt, wd) {
 /* ---------------- particles ---------------- */
 function partTile(id, meta) { if (id === GRASS) return T(3, 0); if (id === CHEST) return T(10, 1); if (BL[id].shape === SH.CUBE || BL[id].shape === SH.SLAB) return blockTex(id, meta, 0); return itemTile(id); }
 function addPart(x, y, z, vx, vy, vz, t, life, size, col) {
+  if (document.hidden || window.GRUG_QUIET) return;   // nothing draws while away, so nothing piles up to show at once
   if (PARTS.length > 3000) PARTS.shift();
   const c = col || [255, 255, 255];
   PARTS.push({ x, y, z, px: x, py: y, pz: z, mx: vx, my: vy, mz: vz, t, u: Math.floor(Math.random() * 3) / 4, v: Math.floor(Math.random() * 3) / 4, life, size, r: c[0], g: c[1], b: c[2], c: c[0], grav: t >= 0 ? 0.04 : -0.004 });
@@ -3766,6 +3767,8 @@ let AC = null, NOISE = null;
 function initAudio() {
   if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); const n = AC.sampleRate; NOISE = AC.createBuffer(1, n, n); const d = NOISE.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; } catch (e) { AC = null; }
+  // a hidden tab plays nothing, so the audio rests too (it starts again on return, if sound is on)
+  document.addEventListener('visibilitychange', () => { if (!AC) return; try { if (document.hidden) AC.suspend(); else if (opts.sound) AC.resume(); } catch (e) {} });
 }
 const MAT = { stone: ['bandpass', 1700, 0.9, 0.11], wood: ['bandpass', 650, 2.5, 0.13], grass: ['highpass', 2400, 0.7, 0.14], gravel: ['bandpass', 1100, 0.8, 0.15], sand: ['highpass', 3800, 0.6, 0.13], cloth: ['lowpass', 900, 0.7, 0.12], glass: ['bandpass', 3200, 4, 0.12], metal: ['bandpass', 2600, 6, 0.14] };
 function noiseHit(type, freq, q, dur, vol, t0) {
@@ -3779,7 +3782,7 @@ function tone(type, f0, f1, dur, vol) {
   const g = AC.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + 0.02);
 }
 function playSound(name, x, y, z, vol) {
-  if (!opts.sound || !AC || AC.state !== 'running') return;
+  if (!opts.sound || !AC || AC.state !== 'running' || document.hidden || window.GRUG_QUIET) return;   // no sounds for time simulated while away
   let v = vol === undefined ? 1 : vol;
   if (x !== undefined && W) { const d = Math.hypot(x - P.x, y - P.y - 1.6, z - P.z); v *= Math.max(0, 1 - d / 20); if (v < 0.01) return; }
   const [k, m] = name.split(':');
