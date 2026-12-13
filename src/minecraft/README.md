@@ -270,3 +270,11 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
   `GrugGear.roll`, and they wear what they get). No dots. Hidden on touch screens while playing (the thumbstick).
 - Portrait: the size handle sits between the world and the username row. Side by side: the tabs scroll with a lime
   scrollbar. Social buttons: YouTube red, Roblox orange, Discord blue, Grug lime.
+- **The other players**: about three in four Minecraft and Blocky ones wear the round studio head (`e.round`; the head
+  maker's second queue, `GrugHeadMaker.makeFor`, after yours: their tone and hair colour, a random shape, hair and face),
+  and those always wear glasses, shades or goggles (`randomPieces(kind, round)`), sometimes earrings or headphones too.
+- **Invites**: now and then one of them invites you to the Discord or the Roblox group (bottom left, over the chat log,
+  in the editor too): their picture (tone, hair colour, face), Accept (opens it) or Decline. The first about a minute in,
+  then every 3 to 5 minutes, four at most a visit, never to one you accepted (`grug.invites.v1`, this browser).
+- **Wider view** (desktop play, the arrows button in the top bar): the world fills the width behind the side buttons
+  (`grug.wide`, this browser).

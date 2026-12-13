@@ -262,7 +262,13 @@ const NPCS = [];
 const ACC_N = { eyewear: 15, earrings: 10, sound: 10, necklaces: 10, purses: 8, back: 8 };   // how many of each the bake made (acc/index.json)
 const HEADK = new Set(['eyewear', 'earrings', 'sound']);
 // a look of a player's own: Blockwear on a Minecraft character (a hat, sometimes hair), Clothing tab pieces on the others
-function randomPieces(kind) {
+function randomPieces(kind, round) {
+  // the other players with the round head (most of them) always wear glasses, shades or goggles, and sometimes one
+  // more head piece (earrings, headphones); a Blocky one may add a body piece too
+  if (round) { const acc = { eyewear: Math.floor(Math.random() * ACC_N.eyewear) };
+    if (Math.random() < .35) { const k = pick(['earrings', 'sound']); acc[k] = Math.floor(Math.random() * ACC_N[k]); }
+    if (kind === 'r6' && Math.random() < .35) { const k = pick(['necklaces', 'purses', 'back']); acc[k] = Math.floor(Math.random() * ACC_N[k]); }
+    return { acc }; }
   if (kind === 'mc') { const l = PIECES.hats || []; const hats = l.filter(h => h.kind === 'hat'), hair = l.filter(h => h.kind === 'hair');
     return { bw: { hat: Math.random() < .65 && hats.length ? pick(hats).id : null, hair: Math.random() < .3 && hair.length ? pick(hair).id : null } }; }
   const acc = {}, kinds = Object.keys(ACC_N).sort(() => Math.random() - .5).slice(0, 1 + (Math.random() < .5 ? 1 : 0));
@@ -270,7 +276,7 @@ function randomPieces(kind) {
   return { acc };
 }
 function randomLook(e) {
-  return Object.assign({ outfit: pick(OUTFITS), shirt: pick(OUTFITS), pants: pick(OUTFITS), tone: e.look.tone, hair: Math.random() < .3 ? pick(HAIR) : e.look.hair }, randomPieces(e.kind));
+  return Object.assign({ outfit: pick(OUTFITS), shirt: pick(OUTFITS), pants: pick(OUTFITS), tone: e.look.tone, hair: Math.random() < .3 ? pick(HAIR) : e.look.hair }, randomPieces(e.kind, e.round));
 }
 function makeNpc(i) {
   const kind = KINDS[i % KINDS.length], o = OUTFITS[(i * 7) % OUTFITS.length];
@@ -282,6 +288,7 @@ function makeNpc(i) {
     walk: 0, pwalk: 0, bob: 0, pbob: 0, tex: null, ready: false, kn: null, t: 0, j: null, cyc: 30 + i * 9,
     role, joined: role === 'wander', goal: null, wait: rnd() * 60 | 0, cp: 0, at: 0, stuck: 0, frozen: 0, clipT: 0 };
   e.knBody = ['medium', 'feminine', 'large', 'small'][i % 4];
+  e.round = (kind === 'mc' || kind === 'r6') && i % 4 !== 0;   // about three in four: the studio's round head (asked for once the world starts: askHeads)
   setPos(e, 0.5, Y, 38);
   return e;
 }
@@ -932,6 +939,20 @@ function accPiece(kind, n, body) {
   return null;
 }
 const T0W = () => T(0, 4);   // the white wool tile, for things drawn in one colour (hair)
+/* the other players' round heads: the converter's head maker makes each (its second queue, after yours) from their tone
+   and hair colour, with a head shape, hair style and face of its choosing, and sends it back (grug-npchead) */
+function askHeads() {
+  for (const e of NPCS) if (e.round && !e.headAsked) { e.headAsked = true;
+    try { parent.postMessage({ type: 'grug-npchead-req', id: e.id, name: e.name, tone: e.look.tone, hair: e.look.hair }, '*'); } catch (err) {} }
+}
+function setNpcHead(d) {
+  const e = NPCS.find(x => x.id === d.id); if (!e || !d.head) return;
+  const mk = g => g && g.p && g.p.length ? { P: g.p, N: g.n, T: g.t || null, I: g.i, nv: g.p.length / 3, W: new Float32Array(g.p.length / 3 * 4) } : null;
+  if (e.headTex) try { gl.deleteTexture(e.headTex); } catch (err) {}
+  e.headMesh = mk(d.head); e.hairMesh = mk(d.hair); e.headTex = d.tex ? glTex(d.tex, true) : null;
+  const h = String(d.color || '#5a3a22').replace('#', ''); e.hairRGB = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255 || 0);
+  if (!e.look.acc || e.look.acc.eyewear == null) e.look = Object.assign({}, e.look, randomPieces(e.kind, true));
+}
 // your Minecraft character wears the studio's round head (grug-mchead: the converter's Round head / Minecraft head switch)
 const mcRound = () => ME.kind === 'mc' && ME.mcRound && !!ME.headMesh && !!ME.headTex;
 // you, with the studio's head: its mesh, its face picture and its hair in one colour (from the converter's head maker)
@@ -983,6 +1004,15 @@ function emitBW(mb, r, M, L) {
 const ACC_ORDER = ['eyewear', 'earrings', 'sound', 'necklaces', 'purses', 'back'];
 function drawPieces(e, near, light) {
   const f = e._f; if (!f) return;
+  if (e.kind === 'mc' && e.headMesh && e.headTex) {   // the round head on a Minecraft body (the R6 head made the head's 8 pixels), and what's worn on it
+    const k = 8 / 1.2, M = mMul(f.M, mScaleT(0, 28 - 4.6 * k, 0, k, k, k));
+    MBN.n = 0; emitMesh(MBN, e.headMesh, M, f.L); drawMB(npcMesh, MBN, e.headTex);
+    if (e.hairMesh) { MBN.n = 0; emitMesh(MBN, e.hairMesh, M, f.L, e.hairRGB); drawMB(npcMesh, MBN, atlasTex); }
+    const acc = e.look && e.look.acc; if (!acc) return;
+    for (const kk of ACC_ORDER) { if (acc[kk] == null || !HEADK.has(kk)) continue; const r = accPiece(kk, acc[kk], 'blocky'); if (!r) continue;
+      if (light && r.meta.tris > 3000) continue; MBN.n = 0; emitMesh(MBN, r, M, f.L); drawMB(npcMesh, MBN, r.tex); }
+    return;
+  }
   if (e.kind === 'mc') {
     const bw = e.look && e.look.bw; if (!bw) return;
     for (const id of [bw.hair, bw.hat]) { const r = bwPiece(id); if (!r) continue; MBN.n = 0; emitBW(MBN, r, f.M, f.L); drawMB(npcMesh, MBN, r.tex); }
@@ -1009,7 +1039,8 @@ function drawPieces(e, near, light) {
 function emitChar(e, partial, ex, ey, ez) {
   const x = lerp(e.px, e.x, partial) - ex, y = lerp(e.py, e.y, partial) - ey, z = lerp(e.pz, e.z, partial) - ez;
   const yaw = e.pyaw + angDelta(e.pyaw, e.yaw) * partial, L = entLight(e.x, e.y + 1.2, e.z), rot = animate(e, FD);
-  if (e.kind === 'mc') { const xf = xfFor(x, y, z, yaw, 1.8 / 32); for (const p of ['head', 'body', 'rarm', 'larm', 'rleg', 'lleg']) box(MBN, SK_GEO[p], SK_UV[p], 64, 64, SK_PIV[p], rot[p] || 0, xf, L[0], L[1]);
+  if (e.kind === 'mc') { const xf = xfFor(x, y, z, yaw, 1.8 / 32), rh = e.headMesh && e.headTex;
+    for (const p of ['head', 'body', 'rarm', 'larm', 'rleg', 'lleg']) if (p !== 'head' || !rh) box(MBN, SK_GEO[p], SK_UV[p], 64, 64, SK_PIV[p], rot[p] || 0, xf, L[0], L[1]);
     e._f = { M: xfMat(x, y, z, yaw, 1.8 / 32), L }; return; }
   if (e.kind === 'r6') {
     const xf = xfFor(x, y, z, yaw, 1.8 / 5.2);
@@ -1656,6 +1687,7 @@ addEventListener('message', e => {
   else if (d.type === 'grug-head') setHead(d);
   else if (d.type === 'grug-banner') { ownBanner = !!d.on; lastHud = ''; }
   else if (d.type === 'grug-mchead') ME.mcRound = !!d.round;
+  else if (d.type === 'grug-npchead') setNpcHead(d);
   else if (d.type === 'grug-mcface') { if (ME.faceTex) try { gl.deleteTexture(ME.faceTex); } catch (e) {} ME.faceTex = d.tex ? glTex(d.tex, true) : null; }
   else if (d.type === 'grug-claimed') claimed = new Set(d.ids || []);
   else if (d.type === 'grug-play') setPanel(false);
@@ -1720,9 +1752,10 @@ function start() {
   // you stand on the spawn facing the camera (south), the arena behind you; the camera looks north over the island
   P.x = P.px = SPAWN[0]; P.y = P.py = SPAWN[1] + 0.01; P.z = P.pz = SPAWN[2]; P.yaw = 0; P.pitch = -0.18; P.byaw = P.pbyaw = PI; P.needsTop = false; P.view = 1;
   for (let i = 0; i < KINDS.length; i++) NPCS.push(makeNpc(i));
+  askHeads();
   readGear();
   NPCS.forEach(e => { if (GR() && Math.random() < .4) { const v = Math.random() < .5 ? GR().rollVariant() : 'normal'; e.gear = { pet: pick(GR().ITEMS).id + (v === 'normal' ? '' : '@' + v) }; } });   // some players have a pet
-  Promise.all([pieceIndex('hats'), pieceIndex('acc')]).then(() => NPCS.forEach(e => { if (Math.random() < .8) Object.assign(e.look, randomPieces(e.kind)); }));   // most players wear something
+  Promise.all([pieceIndex('hats'), pieceIndex('acc')]).then(() => NPCS.forEach(e => { if (e.round || Math.random() < .8) Object.assign(e.look, randomPieces(e.kind, e.round)); }));   // most players wear something (the round-headed ones always: glasses)
   G.phase = 'intermission'; G.t = 12;
   skyT0 = performance.now(); loadSkies();
   // the engine's touch buttons the lobby has no use for (sneak, debug, blocks, pause), the F5 chip and the crosshair

@@ -702,6 +702,33 @@ body:not(.rk).mcround .tabs [data-for=mc][data-tab=face]{order:2}
 .mkt.yt{background:#ff2a2a}.mkt.yt svg{fill:#fff}
 .mkt.rbx{background:#ff8a1f!important}
 .feed .fdc{display:inline-block!important;width:.95em;height:.95em;margin-right:.3em;fill:#8c9bff;vertical-align:-.15em;flex:none}
+/* an invite from another player in the lobby (to the Discord or the Roblox group): bottom left, over the chat log,
+   in the editor too; Accept opens it, Decline puts it away */
+.invite{position:absolute;left:calc(var(--lb) + .7rem);bottom:calc(var(--bb) + .7rem);z-index:6;display:flex;align-items:center;gap:.55rem;
+  max-width:min(26rem,calc(100% - var(--lb) * 2 - 1.4rem));padding:.5rem .55rem .5rem .5rem;border-radius:14px;background:rgba(10,10,12,.88);color:#fff;
+  box-shadow:0 .5rem 1.4rem rgba(0,0,0,.4);animation:invIn .35s cubic-bezier(.2,1.3,.4,1)}
+.invite[hidden]{display:none}
+.invite img{width:3rem;height:3rem;border-radius:10px;flex:none;background:#2a2c31}
+.inv-t{display:flex;flex-direction:column;gap:.1rem;min-width:0;font:600 .8rem/1.2 var(--font)}
+.inv-t b{font:800 .9rem/1.1 var(--display)}
+.inv-t span{color:#c9ccd2}
+.inv-yes,.inv-no{flex:none;height:2.2rem;padding:0 .85rem;border:0;border-radius:999px;font:800 .85rem/2.2rem var(--display);text-decoration:none;white-space:nowrap}
+.inv-yes{background:#9be338;color:#1f1a17;box-shadow:0 3px 0 #6fae1e}
+.inv-yes.dc{background:#5865f2;color:#fff;box-shadow:0 3px 0 #3b45b8}
+.inv-yes.rbx{background:#ff8a1f;color:#1f1a17;box-shadow:0 3px 0 #c25f08}
+.inv-no{background:rgba(255,255,255,.12);color:#fff}
+.invite:not([hidden]) ~ .feed,.feed:has(~ .invite:not([hidden])){opacity:0}
+@keyframes invIn{from{opacity:0;transform:translateY(.8rem) scale(.96)}to{opacity:1;transform:none}}
+@media (max-width:600px),(max-height:520px){.invite{left:.5rem;right:.5rem;max-width:none;gap:.4rem}.invite img{width:2.5rem;height:2.5rem}.inv-yes,.inv-no{padding:0 .6rem;font-size:.78rem}}
+body.touch .app.playing .invite{bottom:auto;top:calc(5.4rem + env(safe-area-inset-top))}
+/* desktop play: the world can fill the width behind the side buttons (the side bars' black goes, the buttons stay) */
+.mkt.wide{display:none;background:#2a2c31}
+.mkt.wide svg{fill:none!important;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.mkt.wide[aria-pressed=true]{background:#fff}.mkt.wide[aria-pressed=true] svg{stroke:#1f1a17}
+@media (min-width:900px) and (min-aspect-ratio:1/1) and (min-height:521px){
+  .app.playing .mkt.wide{display:grid}
+  .app.playing.wide #scenery{left:0!important;width:100%!important}
+}
 </style>
 </head>
 <body>
@@ -713,6 +740,7 @@ body:not(.rk).mcround .tabs [data-for=mc][data-tab=face]{order:2}
       <div class="ttl"><b>Skin Converter</b></div>
       <div class="seg" id="bodySw" role="group" aria-label="Body"><button type="button" data-body="mc" aria-pressed="true">Minecraft</button><button type="button" data-body="avatar" aria-pressed="false">Blocky</button><button type="button" data-body="kenney" aria-pressed="false">Kenney</button></div>
       <div class="gstat" id="gstat"><b id="gTop"></b><span id="gSub"></span></div>
+      <button class="mkt wide" id="wideBtn" type="button" aria-pressed="false" aria-label="Wider view" data-tip="Wider view"><svg viewBox="0 0 24 24"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></button>
       <a class="mkt yt" id="yt" href="https://www.youtube.com/@PolySwitchOfficial" target="_blank" rel="noopener" aria-label="Our YouTube channel" data-tip="Watch us on YouTube"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg></a>
       <a class="mkt rbx" id="rbx" href="https://www.roblox.com/communities/1037127693/Grug-Digital#!/about" target="_blank" rel="noopener" aria-label="Join our Roblox group" data-tip="Join our Roblox group"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5.6 1.6 1.6 17.9l16.3 4.5 4.5-16.3zm4.9 7.2 4.6 1.3-1.3 4.6-4.6-1.3z"/></svg></a>
       <button class="mkt" id="market" type="button" aria-haspopup="dialog" aria-label="Join our Discord" data-tip="Join our Discord"><svg viewBox="0 0 24 24"><path d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.7 15.7 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.4 1.6 17.3A17 17 0 0 0 6.9 20l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.6 0l.4.3-1.7.8L17 20a17 17 0 0 0 5.3-2.7c.4-4.6-.7-8.5-3-12zM8.5 14.9c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg></button>
@@ -738,6 +766,7 @@ body:not(.rk).mcround .tabs [data-for=mc][data-tab=face]{order:2}
     <a class="lockup side" href="/" aria-label="Grug Digital home"></a>
     <a class="dcount" id="dcount" href="https://discord.gg/3ENePvNGJy" target="_blank" rel="noopener" aria-label="Join our Discord community"><svg viewBox="0 0 24 24"><path d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.7 15.7 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.4 1.6 17.3A17 17 0 0 0 6.9 20l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.6 0l.4.3-1.7.8L17 20a17 17 0 0 0 5.3-2.7c.4-4.6-.7-8.5-3-12zM8.5 14.9c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg><span class="dc-t"><b><i class="dot"></i><span id="dcN">Join</span></b><em>Join community</em></span></a>
     <div class="feed" id="feed" aria-hidden="true"></div>
+    <div class="invite" id="invite" hidden><img id="invPic" alt=""><div class="inv-t"><b id="invWho"></b><span id="invWhat"></span></div><a class="inv-yes" id="invYes" target="_blank" rel="noopener">Accept</a><button class="inv-no" id="invNo" type="button">Decline</button></div>
     <div class="hud hud-l">
       <button class="hb" id="playEdit" type="button"><svg viewBox="0 0 24 24"><path d="M8 3 3 6v5h3v10h12V11h3V6l-5-3a4 4 0 0 1-8 0z"/></svg><span>Customize</span></button>
       <button class="hb" id="playShop" type="button"><svg viewBox="0 0 24 24"><path d="M6 7V6a6 6 0 0 1 12 0v1h3l-1.5 14h-15L3 7zm2 0h8V6a4 4 0 0 0-8 0z"/></svg><span>Pets</span><b class="coinb" id="coinBadge">0</b></button>
@@ -1646,6 +1675,49 @@ addEventListener('message', e => { if (e.data && e.data.type === 'grug-reward' &
     if (!names.length) return; if (!queue.length) queue = names.slice().sort(() => Math.random() - .5);
     line([['', null, false, 'dc'], [queue.pop(), '#aab4ff', true], [' is online']]); };
   refresh(); setTimeout(next, 3000); setInterval(next, 9000); }
+
+/* ---------- the other players' round heads, and their invites ---------- */
+{ const $ = q => document.querySelector(q), stageWin = () => $('#scenery').contentWindow, toStage = m => { try { stageWin().postMessage(m, '*'); } catch (e) {} };
+  const PEOPLE = new Map();   // id -> { name, pic }: the lobby's round-headed players, for their invites
+  // a small picture of a player: their skin tone, their hair colour over the top, their face
+  const portrait = async (r, tone) => { const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d');
+    x.fillStyle = '#2a2c31'; x.fillRect(0, 0, 96, 96);
+    x.fillStyle = tone; x.beginPath(); x.roundRect(14, 16, 68, 72, 22); x.fill();
+    if (r.hair) { x.fillStyle = r.color || '#5a3a22'; x.beginPath(); x.roundRect(10, 10, 76, 30, [24, 24, 8, 8]); x.fill(); }
+    if (r.face) x.drawImage(r.face, 14, 22, 68, 68);
+    return c.toDataURL('image/png'); };
+  addEventListener('message', async e => { const d = e.data || {}; if (d.type !== 'grug-npchead-req' || e.source !== stageWin() || !window.GrugHeadMaker) return;
+    await GrugHeadMaker.ready(); const o = GrugHeadMaker.options() || {}, P = a => a && a.length ? a[Math.floor(Math.random() * a.length)] : undefined, n = a => Math.floor(Math.random() * ((a && a.length) || 1));
+    const look = { tone: d.tone, hair: d.hair, browColor: d.hair, head: P(o.heads), style: Math.random() < .85 ? P((o.hair || []).filter(h => h !== 'None')) : 'None',
+      headSize: 1.05 + Math.random() * 0.1, eyes: n(o.eyes), brows: n(o.brows), mouth: n(o.mouths) };
+    const r = await GrugHeadMaker.makeFor(look); if (!r) return;
+    toStage({ type: 'grug-npchead', id: d.id, head: r.head, hair: r.hair, color: r.color, tex: r.tex });
+    try { PEOPLE.set(d.id, { name: String(d.name || 'A player').slice(0, 24), pic: await portrait(r, d.tone || '#eab892') }); } catch (err) {} });
+  // now and then one of them invites you: the first about a minute in, then every 3 to 5 minutes, four at most a visit,
+  // never to something you already accepted (remembered in this browser), never while the tab is away
+  const WHERE = { discord: { url: 'https://discord.gg/3ENePvNGJy', what: 'invited you to the Grug Digital Discord', cls: 'dc', yes: 'Join' },
+                  roblox: { url: 'https://www.roblox.com/communities/1037127693/Grug-Digital#!/about', what: 'invited you to the Grug Digital Roblox group', cls: 'rbx', yes: 'Join' } };
+  let shown = 0, last = '', hideT = 0;
+  const took = () => { try { return JSON.parse(localStorage.getItem('grug.invites.v1') || '{}'); } catch (e) { return {}; } };
+  const close = () => { $('#invite').hidden = true; clearTimeout(hideT); };
+  const invite = () => {
+    if (document.hidden || shown >= 4 || !$('#invite').hidden || !PEOPLE.size) return;
+    const done = took(), open = Object.keys(WHERE).filter(k => !done[k] && k !== last); if (!open.length) return;
+    const k = open[Math.floor(Math.random() * open.length)], W = WHERE[k], people = [...PEOPLE.values()], who = people[Math.floor(Math.random() * people.length)];
+    $('#invPic').src = who.pic; $('#invWho').textContent = who.name; $('#invWhat').textContent = W.what;
+    const y = $('#invYes'); y.href = W.url; y.className = 'inv-yes ' + W.cls; y.textContent = 'Accept'; y.dataset.k = k;
+    $('#invite').hidden = false; shown++; last = k; clearTimeout(hideT); hideT = setTimeout(close, 25000); };
+  $('#invYes').addEventListener('click', () => { const d = took(); d[$('#invYes').dataset.k] = Date.now(); try { localStorage.setItem('grug.invites.v1', JSON.stringify(d)); } catch (e) {} close(); });
+  $('#invNo').addEventListener('click', close);
+  const plan = first => setTimeout(() => { invite(); plan(false); }, first ? 50000 + Math.random() * 25000 : 180000 + Math.random() * 120000);
+  plan(true);
+  window.grugInviteNow = invite; }
+
+/* the wider view (desktop play): kept in this browser */
+{ const b = document.getElementById('wideBtn'), app = document.getElementById('app');
+  const set = on => { app.classList.toggle('wide', on); b.setAttribute('aria-pressed', String(on)); b.dataset.tip = on ? 'Side bars' : 'Wider view'; try { localStorage.setItem('grug.wide', on ? '1' : ''); } catch (e) {} };
+  let on0 = false; try { on0 = localStorage.getItem('grug.wide') === '1'; } catch (e) {} set(on0);
+  b.addEventListener('click', () => set(!app.classList.contains('wide'))); }
 </script>
 </body>
 </html>

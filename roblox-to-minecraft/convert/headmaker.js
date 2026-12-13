@@ -74,12 +74,24 @@ function make(L) {
   return new Promise((ok, no) => { waiters.push({ ok, no }); pump(); });
 }
 async function pump() {
-  if (busy || !want) return; busy = true;
+  if (busy) return;
+  if (!want) { pumpOthers(); return; }
+  busy = true;
   const L = want, ws = waiters; want = null; waiters = [];
   let r = null, err = null; try { r = await run(L); } catch (e) { err = e; }
   busy = false;
   if (want) ws.forEach(x => x.ok(null)); else ws.forEach(x => err ? x.no(err) : x.ok(r));
-  if (want) pump();
+  pump();
 }
-window.GrugHeadMaker = { ready, make, SLIDERS, adj0, options: () => opts };
+/* heads for the lobby's other players (makeFor): their own queue, made only while yours waits for nothing, one at a time,
+   so they never hold up or replace your own. Afterwards the studio is left on their look: the next make() sets yours
+   again in full. */
+const others = [];
+function makeFor(L) { return new Promise(ok => { others.push({ L: JSON.parse(JSON.stringify(L || {})), ok }); pump(); }); }
+async function pumpOthers() {
+  if (busy || want || !others.length) return; busy = true;
+  const job = others.shift(); let r = null; try { r = await run(job.L); } catch (e) {}
+  busy = false; job.ok(r); pump();
+}
+window.GrugHeadMaker = { ready, make, makeFor, SLIDERS, adj0, options: () => opts };
 })();
