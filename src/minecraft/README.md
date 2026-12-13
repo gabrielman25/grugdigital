@@ -298,3 +298,6 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
   the thumbstick, and the thumbstick and camera drag let go of them. The lobby's own pinch is for the editor only.
 - **Portrait play**: the six buttons share the top row evenly (three a side); the Discord pill and invites sit below
   the round's line.
+- **Effects setting** (Settings tab, last in the editor's tabs): the blocks' soft edges and shine (`uFlat` in the block
+  shader), the characters' soft rims and the coloured lamps, all at once (`fxSet` in `lobby.js`, sent as `grug-fx`).
+  Off by default on touch screens (`pointer: coarse`), on elsewhere; the visitor's choice is kept in `grug.fx`.

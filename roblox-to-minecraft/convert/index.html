@@ -761,6 +761,10 @@ body.touch .app.playing .invite{bottom:auto;top:calc(5.4rem + env(safe-area-inse
   .app.playing .dcount{top:calc(8.2rem + env(safe-area-inset-top))!important}
   body.touch .app.playing .invite{top:calc(11rem + env(safe-area-inset-top))!important}
 }
+/* Settings tab: the Effects switch (soft edges, shine, coloured lights); off on phones and tablets to start */
+.tabs [data-tab=settings]{--tc:#c9ccd2;order:3;display:flex;align-items:center;gap:.4rem}
+.tabs [data-tab=settings] svg{width:1.1em;height:1.1em;fill:#1f1a17}
+.set-h{margin:.2rem 0 .6rem;font:800 1.2rem/1 var(--display);color:#fff}
 </style>
 </head>
 <body>
@@ -827,6 +831,7 @@ body.touch .app.playing .invite{bottom:auto;top:calc(5.4rem + env(safe-area-inse
       <button role="tab" data-tab="outfit" data-for="rk" aria-selected="false">Clothing</button>
       <button role="tab" data-tab="acc" data-for="rk" aria-selected="false">Accessories</button>
       <button role="tab" data-tab="look" data-for="rk" aria-selected="false">Body</button>
+      <button role="tab" data-tab="settings" aria-selected="false" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>Settings</button>
     </nav>
     <div class="pane" data-pane="avatars" role="tabpanel">
       
@@ -869,6 +874,10 @@ body.touch .app.playing .invite{bottom:auto;top:calc(5.4rem + env(safe-area-inse
       <div class="chips mhchips"><button data-mh="round" aria-pressed="true">Round head</button><button data-mh="cube" aria-pressed="false">Minecraft head</button></div>
       <div class="chips" id="hchips"><button data-hk="hat" aria-pressed="true">Hats</button><button data-hk="hair" aria-pressed="false">Hair</button></div>
       <div class="grid" id="bwHats"></div>
+    </div>
+    <div class="pane" data-pane="settings" role="tabpanel" hidden>
+      <h3 class="set-h">Effects</h3>
+      <div class="chips" id="fxChips"><button data-fx="on" aria-pressed="false">On</button><button data-fx="off" aria-pressed="false">Off</button></div>
     </div>
     <div class="pane" data-pane="look" role="tabpanel" hidden>
       <div class="chips" id="lchips"><button data-sec="tone" aria-pressed="true">Skin Tone</button><button data-sec="kbody" id="kbChip" aria-pressed="false">Body Type</button></div>
@@ -1770,6 +1779,15 @@ addEventListener('message', e => { if (e.data && e.data.type === 'grug-reward' &
   const set = on => { app.classList.toggle('wide', on); b.setAttribute('aria-pressed', String(on)); b.dataset.tip = on ? 'Side bars' : 'Wider view'; try { localStorage.setItem('grug.wide', on ? '1' : ''); } catch (e) {} };
   let on0 = false; try { on0 = localStorage.getItem('grug.wide') === '1'; } catch (e) {} set(on0);
   b.addEventListener('click', () => set(!app.classList.contains('wide'))); }
+
+/* ---------- Settings: Effects (sent to the game as grug-fx; kept in this browser) ---------- */
+{ const KEY = 'grug.fx', touch = matchMedia('(pointer: coarse)').matches;
+  const get = () => { try { const v = localStorage.getItem(KEY); if (v === 'on' || v === 'off') return v === 'on'; } catch (e) {} return !touch; };
+  const send = () => { const on = get(); document.querySelectorAll('#fxChips button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.fx === 'on') === on)));
+    try { document.getElementById('scenery').contentWindow.postMessage({ type: 'grug-fx', on }, '*'); } catch (e) {} };
+  document.getElementById('fxChips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    try { localStorage.setItem(KEY, b.dataset.fx); } catch (err) {} send(); });
+  send(); document.getElementById('scenery').addEventListener('load', () => setTimeout(send, 300)); setTimeout(send, 3000); }
 </script>
 </body>
 </html>

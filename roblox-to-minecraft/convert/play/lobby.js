@@ -839,8 +839,16 @@ const shadeOf = (nw) => clamp(0.8 + 0.2 * nw[1] - 0.15 * Math.abs(nw[0]), 0.5, 1
    Nothing counts while the tab is away, or for a few seconds after it comes back or the page loads. */
 const QA_LEVELS = [{ res: 0.6, lamps: 32, rim: true }, { res: 0.5, lamps: 24, rim: true }, { res: 0.42, lamps: 12, rim: true }, { res: 0.36, lamps: 8, rim: false }, { res: 0.3, lamps: 4, rim: false }];
 const QA = { pin: -1, level: 0, lamps: 32, rim: true, n: 0, t0: 0, good: 0, last: 0, trial: -1, hold: 0, wait: 60000, skip: 0 };
+/* EFFECTS (the owner's call, December 13): the blocks' soft edges and shine, the characters' soft rims and the coloured
+   lamps, all at once. Off on phones and tablets unless the visitor turns them on (the converter's Settings tab sends
+   grug-fx); on everywhere else. */
+let FX_ON = true;
+function fxSet(on) {
+  FX_ON = !!on; qaSet(QA.level);
+  try { const mp = progMain; gl.useProgram(mp.p); if (mp.u.uFlat) gl.uniform1f(mp.u.uFlat, FX_ON ? 0 : 1); } catch (e) {}
+}
 function qaSet(l) {
-  QA.level = l; const L = QA_LEVELS[l]; QA.lamps = L.lamps; QA.rim = L.rim;
+  QA.level = l; const L = QA_LEVELS[l]; QA.lamps = FX_ON ? L.lamps : 0; QA.rim = L.rim && FX_ON;
   if (typeof LOBBY !== 'undefined' && LOBBY.RES !== L.res) { LOBBY.RES = L.res; if (typeof resize === 'function') resize(); }
 }
 function qaFrame(now) {
@@ -1147,6 +1155,7 @@ function portraitPass() {
 function draw(partial, ex, ey, ez, pv) {
   if (!npcMesh) npcMesh = makeMesh();
   const mp = progMain; gl.useProgram(mp.p); gl.uniformMatrix4fv(mp.u.uPV, false, pv); gl.uniform3f(mp.u.uOff, 0, 0, 0); gl.uniform1f(mp.u.uCut, 0.5);
+  if (mp.u.uFlat) gl.uniform1f(mp.u.uFlat, FX_ON ? 0 : 1);   // the Effects setting (kept for the next frame's world too)
   MBA.n = 0;
   const R2 = 64 * 64;
   for (const e of NPCS) {
@@ -1755,6 +1764,7 @@ addEventListener('message', e => {
   else if (d.type === 'grug-head') setHead(d);
   else if (d.type === 'grug-banner') { ownBanner = !!d.on; lastHud = ''; }
   else if (d.type === 'grug-mchead') ME.mcRound = !!d.round;
+  else if (d.type === 'grug-fx') fxSet(d.on);
   else if (d.type === 'grug-npchead') setNpcHead(d);
   else if (d.type === 'grug-portrait-req' && PORTRAIT_Q.length < 4) PORTRAIT_Q.push(d.id);
   else if (d.type === 'grug-mcface') { if (ME.faceTex) try { gl.deleteTexture(ME.faceTex); } catch (e) {} ME.faceTex = d.tex ? glTex(d.tex, true) : null; }
