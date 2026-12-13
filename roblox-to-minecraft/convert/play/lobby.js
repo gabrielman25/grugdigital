@@ -838,6 +838,7 @@ const shadeOf = (nw) => clamp(0.8 + 0.2 * nw[1] - 0.15 * Math.abs(nw[0]), 0.5, 1
    level above is tried, and if that one can't hold, it isn't tried again for a while (a minute, then two, then four).
    Nothing counts while the tab is away, or for a few seconds after it comes back or the page loads. */
 const QA_LEVELS = [{ res: 0.6, lamps: 32, rim: true }, { res: 0.5, lamps: 24, rim: true }, { res: 0.42, lamps: 12, rim: true }, { res: 0.36, lamps: 8, rim: false }, { res: 0.3, lamps: 4, rim: false }];
+const TOUCHY = matchMedia('(pointer: coarse)').matches;   // a phone or tablet
 const QA = { pin: -1, level: 0, lamps: 32, rim: true, n: 0, t0: 0, good: 0, last: 0, trial: -1, hold: 0, wait: 60000, skip: 0 };
 /* EFFECTS (the owner's call, December 13): the blocks' soft edges and shine, the characters' soft rims and the coloured
    lamps, all at once. Off on phones and tablets unless the visitor turns them on (the converter's Settings tab sends
@@ -849,7 +850,7 @@ function fxSet(on) {
 }
 function qaSet(l) {
   QA.level = l; const L = QA_LEVELS[l]; QA.lamps = FX_ON ? L.lamps : 0; QA.rim = L.rim && FX_ON;
-  if (typeof LOBBY !== 'undefined' && LOBBY.RES !== L.res) { LOBBY.RES = L.res; if (typeof resize === 'function') resize(); }
+  if (typeof LOBBY !== 'undefined' && LOBBY.RES !== L.res) { LOBBY.RES = L.res; if (typeof resize === 'function' && typeof glCanvas !== 'undefined' && glCanvas) resize(); }
 }
 function qaFrame(now) {
   requestAnimationFrame(qaFrame);
@@ -870,6 +871,7 @@ function qaFrame(now) {
   } else QA.good = 0;
 }
 requestAnimationFrame(qaFrame);
+if (TOUCHY) setTimeout(() => { if (QA.pin < 0 && QA.level === 0) qaSet(1); }, 0);   // phones start a level down; the clock climbs if there's room
 let SUN_NOW = [-0.56, 0.77, 0.31];
 const RIM = { width: 0.045, bend: 1.5, light: 0.55, sheen: 0.09 };
 /* one flat face with soft edges: Q its four corners (world, in order round the face), UV their picture coordinates,
@@ -1830,7 +1832,9 @@ function start() {
   W.spawn = SPAWN.slice();
   // you stand on the spawn facing the camera (south), the arena behind you; the camera looks north over the island
   P.x = P.px = SPAWN[0]; P.y = P.py = SPAWN[1] + 0.01; P.z = P.pz = SPAWN[2]; P.yaw = 0; P.pitch = -0.18; P.byaw = P.pbyaw = PI; P.needsTop = false; P.view = 1;
-  for (let i = 0; i < KINDS.length; i++) NPCS.push(makeNpc(i));
+  // fewer other players on phones and tablets (the owner's call: lighter on them), the full lobby elsewhere
+  const NPC_N = TOUCHY ? 6 : KINDS.length;
+  for (let i = 0; i < NPC_N; i++) NPCS.push(makeNpc(i));
   askHeads();
   readGear();
   NPCS.forEach(e => { if (GR() && Math.random() < .4) { const v = Math.random() < .5 ? GR().rollVariant() : 'normal'; e.gear = { pet: pick(GR().ITEMS).id + (v === 'normal' ? '' : '@' + v) }; } });   // some players have a pet

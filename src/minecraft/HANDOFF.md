@@ -101,6 +101,7 @@ Game → page: `grug-hud`, `grug-coins`, `grug-esc`, `grug-key`, `grug-claimed`,
   (Tag, Spleef, Hot Potato and more), pets from banners with listed odds and rare finishes, Coins.
 - Social: Discord online count, chat log (online names once the widget is on; pet unboxings), invites from the bots to
   the Discord or Roblox group, **marked BOT**, with a 3D bust of the inviter; YouTube / Roblox / Discord / Grug buttons.
+- Installable as an app (Settings → App; `manifest.webmanifest`, `sw.js` scoped to the converter). Phones get 6 bots.
 - Polish: soft rounded edges on every cube but plants and pets, a close camera in the editor (`CAM_FAR` 1.9 blocks), far zoom and pinch in play (`PLAY_FAR`, `setupTouch`), automatic quality
   for 60 fps, an Effects setting (off by default on phones), hidden tabs keep the lobby going cheaply, a desktop "wider view".
 

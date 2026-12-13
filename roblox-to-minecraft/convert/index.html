@@ -15,6 +15,12 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Skin Converter">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="/static/grug/fonts.css">
 <style>
 /* The Roblox to Minecraft Skin Converter, laid out like the Roblox avatar editor on purpose (the owner's call: its players
@@ -765,6 +771,14 @@ body.touch .app.playing .invite{bottom:auto;top:calc(5.4rem + env(safe-area-inse
 .tabs [data-tab=settings]{--tc:#c9ccd2;order:3;display:flex;align-items:center;gap:.4rem}
 .tabs [data-tab=settings] svg{width:1.1em;height:1.1em;fill:#1f1a17}
 .set-h{margin:.2rem 0 .6rem;font:800 1.2rem/1 var(--display);color:#fff}
+/* Settings: the app (the converter installs as its own app: manifest.webmanifest, sw.js) */
+.app-h{margin-top:1.4rem}
+.app-get{display:inline-flex;align-items:center;gap:.6rem;height:3.2rem;padding:0 1.4rem 0 .5rem;border:0;border-radius:999px;background:#9be338;color:#1f1a17;font:800 1.1rem/1 var(--display);box-shadow:0 4px 0 #6fae1e}
+.app-get img{width:2.3rem;height:2.3rem;border-radius:9px}
+.app-how{margin:0;max-width:24rem;color:#d7d9de;font:600 1rem/1.45 var(--font)}
+.app-how b{color:#fff}
+.app-how svg{display:inline-block!important;width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.app-done{margin:0;color:#9be338;font:800 1.05rem/1 var(--display)}
 </style>
 </head>
 <body>
@@ -878,6 +892,10 @@ body.touch .app.playing .invite{bottom:auto;top:calc(5.4rem + env(safe-area-inse
     <div class="pane" data-pane="settings" role="tabpanel" hidden>
       <h3 class="set-h">Effects</h3>
       <div class="chips" id="fxChips"><button data-fx="on" aria-pressed="false">On</button><button data-fx="off" aria-pressed="false">Off</button></div>
+      <h3 class="set-h app-h">App</h3>
+      <button class="app-get" id="appGet" type="button" hidden><img src="app/icon-192.png" alt="">Install app</button>
+      <p class="app-how" id="appHow" hidden></p>
+      <p class="app-done" id="appDone" hidden>Installed</p>
     </div>
     <div class="pane" data-pane="look" role="tabpanel" hidden>
       <div class="chips" id="lchips"><button data-sec="tone" aria-pressed="true">Skin Tone</button><button data-sec="kbody" id="kbChip" aria-pressed="false">Body Type</button></div>
@@ -1788,6 +1806,23 @@ addEventListener('message', e => { if (e.data && e.data.type === 'grug-reward' &
   document.getElementById('fxChips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
     try { localStorage.setItem(KEY, b.dataset.fx); } catch (err) {} send(); });
   send(); document.getElementById('scenery').addEventListener('load', () => setTimeout(send, 300)); setTimeout(send, 3000); }
+
+/* ---------- the app: install it (Chrome, Edge, Android), steps on iPhone and iPad, and the service worker ---------- */
+{ const $ = q => document.querySelector(q);
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {}));
+  let ask = null;
+  const installed = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const SHARE = '<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  const show = () => {
+    $('#appDone').hidden = !installed(); $('#appGet').hidden = installed() || !ask;
+    const how = $('#appHow'); how.hidden = installed() || !!ask;
+    if (!how.hidden) how.innerHTML = ios ? `Tap ${SHARE} <b>Share</b>, then <b>Add to Home Screen</b>.` : 'In your browser\'s menu, pick <b>Install app</b> or <b>Add to Home screen</b>.';
+  };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; show(); });
+  addEventListener('appinstalled', () => { ask = null; show(); });
+  $('#appGet').addEventListener('click', async () => { if (!ask) return; const a = ask; ask = null; try { await a.prompt(); await a.userChoice; } catch (e) {} show(); });
+  show(); }
 </script>
 </body>
 </html>

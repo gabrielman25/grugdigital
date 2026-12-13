@@ -301,3 +301,10 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
 - **Effects setting** (Settings tab, last in the editor's tabs): the blocks' soft edges and shine (`uFlat` in the block
   shader), the characters' soft rims and the coloured lamps, all at once (`fxSet` in `lobby.js`, sent as `grug-fx`).
   Off by default on touch screens (`pointer: coarse`), on elsewhere; the visitor's choice is kept in `grug.fx`.
+- **Phones and tablets** (`TOUCHY` in `lobby.js`): 6 other players instead of 14, and the quality starts a level down
+  (the frame clock climbs back if there's room).
+- **The app**: the converter installs as its own app (`manifest.webmanifest`, icons in `convert/app/`, `convert/sw.js`
+  scoped to `/roblox-to-minecraft/convert/`: network first, a small offline page when there's no connection, nothing
+  cached). The root `/sw.js` and the old manifests are the old installed apps' and stay untouched (CLAUDE.md).
+  Settings → App: an Install button where the browser offers one (Chrome, Edge, Android), the Share → Add to Home
+  Screen steps on iPhone and iPad, a line for other browsers, "Installed" when running as the app.

@@ -1,0 +1,17 @@
+{
+  "name": "Roblox to Minecraft Skin Converter",
+  "short_name": "Skin Converter",
+  "description": "Turn any Roblox avatar into a Minecraft skin, dress up and play minigames in the Grug lobby.",
+  "id": "/roblox-to-minecraft/convert/",
+  "start_url": "/roblox-to-minecraft/convert/?app=1",
+  "scope": "/roblox-to-minecraft/convert/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#15161a",
+  "theme_color": "#15161a",
+  "icons": [
+    { "src": "app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
