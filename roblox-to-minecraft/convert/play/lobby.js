@@ -45,6 +45,44 @@ const onLobby = (x, z) => x >= -13 && x < 14 && z >= 22 && z < 44;
 const onRing = (x, z) => { const r = Math.hypot(x, z); return r >= RING_IN && r < RING_OUT; };
 const onArena = (x, z) => Math.hypot(x, z) < ARENA_R + 0.5;
 
+/* ---------------- coloured lamps (December 2026, the owner's call: colour, a long reach, a lively night) ----------------
+   Every lamp is a point of coloured light (the shader adds up to 32 near the camera: index.html, lamps()). A lamp post's
+   sea lantern wears a cap of stained glass in its light's colour; the outer obby and the bonus parkour have floating
+   orbs that glow in their own colour. LAMPK, from the sky, is how much they show: a little by day, a lot at night. */
+const LAMP_COL = [[1, 0.3, 0.85, 'magenta'], [0.2, 0.85, 1, 'light_blue'], [1, 0.55, 0.15, 'orange'], [0.45, 1, 0.3, 'lime'],
+  [0.4, 0.45, 1, 'blue'], [1, 0.4, 0.55, 'pink'], [1, 0.85, 0.3, 'yellow'], [0.7, 0.35, 1, 'purple']];
+const LIGHTS = [];   // { x, y, z, c: [r, g, b], r: reach in blocks, k: strength, orb: true for the floating ones }
+let LAMPK = 0.3;
+function lamp(q, x, y, z, i, reach) {   // a lamp post's head: the lantern at y, a glass cap over it, its light
+  const c = LAMP_COL[i % LAMP_COL.length];
+  if (q) q(x, y + 1, z, B(c[3] + '_stained_glass'));
+  LIGHTS.push({ x: x + .5, y: y + .6, z: z + .5, c, r: reach || 15, k: 1.15 });
+}
+const orb = (x, y, z, i, reach) => LIGHTS.push({ x, y, z, c: LAMP_COL[i % LAMP_COL.length], r: reach || 12, k: 1, orb: true, ph: i * 1.7 });
+const LP = new Float32Array(128), LC = new Float32Array(128), LORD = [];
+function lights(mp, ex, ey, ez) {   // the 32 lamps nearest the camera, camera-relative
+  LORD.length = 0;
+  for (const l of LIGHTS) { const dx = l.x - ex, dy = l.y - ey, dz = l.z - ez, d = dx * dx + dy * dy + dz * dz; if (d < (l.r + 48) * (l.r + 48)) LORD.push([d, l]); }
+  LORD.sort((a, b) => a[0] - b[0]);
+  const n = Math.min(32, LORD.length), t = performance.now() / 1000;
+  for (let i = 0; i < n; i++) { const l = LORD[i][1], bob = l.orb ? Math.sin(t * 1.6 + l.ph) * 0.18 : 0;
+    LP[i * 4] = l.x - ex; LP[i * 4 + 1] = l.y + bob - ey; LP[i * 4 + 2] = l.z - ez; LP[i * 4 + 3] = l.k;
+    LC[i * 4] = l.c[0]; LC[i * 4 + 1] = l.c[1]; LC[i * 4 + 2] = l.c[2]; LC[i * 4 + 3] = l.r; }
+  gl.uniform4fv(mp.u['uLP[0]'], LP); gl.uniform4fv(mp.u['uLC[0]'], LC); gl.uniform1i(mp.u.uNL, n); gl.uniform1f(mp.u.uLK, LAMPK);
+}
+// the floating orbs: small cubes of light, bobbing, glowing in their own colour (byte 6 = 120: see the vertex shader)
+function emitOrbs(ex, ey, ez) {
+  const t = performance.now() / 1000, W = T(0, 4);
+  for (const l of LIGHTS) { if (!l.orb) continue;
+    const dx = l.x - ex, dz = l.z - ez; if (dx * dx + dz * dz > 80 * 80) continue;
+    const n0 = MBA.n, y = l.y + Math.sin(t * 1.6 + l.ph) * 0.18 - ey, s = 0.42, a = t * 0.9 + l.ph, ca = Math.cos(a) * s / 2, sa = Math.sin(a) * s / 2;
+    const c = l.c, r = 255 * c[0] | 0, g = 255 * c[1] | 0, b = 255 * c[2] | 0, x = l.x - ex, z = l.z - ez;
+    const P8 = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]].map(([px, py, pz]) => [x + px * ca - pz * sa, y + py * s / 2, z + px * sa + pz * ca]);
+    for (const [a0, a1, a2, a3] of [[4, 5, 6, 7], [1, 0, 3, 2], [5, 1, 2, 6], [0, 4, 7, 3], [7, 6, 2, 3], [0, 1, 5, 4]])
+      quad(MBA, ...P8[a0], ...P8[a1], ...P8[a2], ...P8[a3], W, 0, 1, 1, 1, 1, 0, 0, 0, r, g, b, 255, 15, 15);
+    for (let k = n0; k < MBA.n; k++) MBA.u[(k * 7 + 5) * 4 + 6] = 120;
+  }
+}
 function build() {
   const q = (x, y, z, id) => queueEdit(x, y, z, id, 0);
   const STONE_B = B('stone_bricks'), MOSSY_B = B('mossy_stone_bricks');
@@ -66,10 +104,15 @@ function build() {
       if (r > RING_OUT - 1.6) q(x, Y - 3, z, MOSSY_B);
     }
   }
+  for (const [x, z, i] of [[-11, 24, 3], [12, 24, 6], [-11, 41, 1], [12, 41, 7]]) {   // lamp posts at the spawn island's corners
+    q(x, Y, z, B('stripped_spruce_log')); q(x, Y + 1, z, B('stripped_spruce_log')); q(x, Y + 2, z, B('sea_lantern')); lamp(q, x, Y + 2, z, i, 16);
+  }
+  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + PI / 4; orb(Math.cos(a) * 9 + .5, Y + 7, Math.sin(a) * 9 + .5, i * 2 + 1, 14); }   // over the arena
   for (let i = 0; i < 12; i++) {   // lantern posts on the outer edge (not where the island and the obby meet the ring)
     const a = i / 12 * TAU + PI / 12, x = Math.floor(Math.cos(a) * (RING_OUT - 1.2)), z = Math.floor(Math.sin(a) * (RING_OUT - 1.2));
     if (onLobby(x, z) || z > 14) continue;
     q(x, Y, z, B('stripped_spruce_log')); q(x, Y + 1, z, B('stripped_spruce_log')); q(x, Y + 2, z, B('sea_lantern'));
+    lamp(q, x, Y + 2, z, i);
   }
   // the arena: a smooth round floor with a target in the middle, a stone underside tapering away
   const ACOL = [B('white_concrete'), B('light_gray_concrete')];
@@ -146,6 +189,7 @@ function buildCourse(q) {
     if (!c) break; prev = put(c, COL[i % COL.length]);
   }
   put(FIN, GOLD_B);
+  COURSE.forEach((c, k) => { if (k % 3 === 1) orb(c.x, c.y + 2.4, c.z, k); });   // orbs over every third platform
 }
 
 /* ---------------- the round's obby (built over the arena, taken away after) ---------------- */
@@ -214,20 +258,26 @@ const OUTFITS = ["aerobics", "breton-stripe", "builder", "business", "camo-hoodi
 const TONES = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac', '#d4a07a', '#a1665e', '#f5d0b0'];
 const HAIR = ['#2b1d14', '#4a3020', '#8a5a2b', '#d8b26a', '#1b1b1b', '#b5462e', '#e9e0c8', '#5a3b8c'];
 const KINDS = ['mc', 'r6', 'kn', 'mc', 'r6', 'mc', 'kn', 'r6', 'mc', 'r6', 'kn', 'mc', 'r6', 'mc'];
-const ACC = () => window.GRUG_ACC || [];
-const accOf = id => ACC().find(a => a.id === id) || null;
 const NPCS = [];
+const ACC_N = { eyewear: 15, earrings: 10, sound: 10, necklaces: 10, purses: 8, back: 8 };   // how many of each the bake made (acc/index.json)
+const HEADK = new Set(['eyewear', 'earrings', 'sound']);
+// a look of a player's own: Blockwear on a Minecraft character (a hat, sometimes hair), Clothing tab pieces on the others
+function randomPieces(kind) {
+  if (kind === 'mc') { const l = PIECES.hats || []; const hats = l.filter(h => h.kind === 'hat'), hair = l.filter(h => h.kind === 'hair');
+    return { bw: { hat: Math.random() < .65 && hats.length ? pick(hats).id : null, hair: Math.random() < .3 && hair.length ? pick(hair).id : null } }; }
+  const acc = {}, kinds = Object.keys(ACC_N).sort(() => Math.random() - .5).slice(0, 1 + (Math.random() < .5 ? 1 : 0));
+  for (const k of kinds) acc[k] = Math.floor(Math.random() * ACC_N[k]);
+  return { acc };
+}
 function randomLook(e) {
-  const hats = ACC().filter(a => a.slot === 'hat'), faces = ACC().filter(a => a.slot === 'face');
-  return { outfit: pick(OUTFITS), shirt: pick(OUTFITS), pants: pick(OUTFITS), tone: e.look.tone, hair: Math.random() < .3 ? pick(HAIR) : e.look.hair,
-    hat: Math.random() < .7 && hats.length ? pick(hats).id : null, face: Math.random() < .4 && faces.length ? pick(faces).id : null };
+  return Object.assign({ outfit: pick(OUTFITS), shirt: pick(OUTFITS), pants: pick(OUTFITS), tone: e.look.tone, hair: Math.random() < .3 ? pick(HAIR) : e.look.hair }, randomPieces(e.kind));
 }
 function makeNpc(i) {
   const kind = KINDS[i % KINDS.length], o = OUTFITS[(i * 7) % OUTFITS.length];
   // roles: customizing (standing still, trying on looks), the obby, or wandering (and playing the rounds)
   const role = i % 7 === 3 || i === 12 ? 'custom' : i % 4 === 1 ? 'obby' : 'wander';
   const e = { id: i, name: NAMES[i % NAMES.length], kind,
-    look: { outfit: o, shirt: o, pants: o, tone: TONES[i % TONES.length], hair: HAIR[(i * 3) % HAIR.length], hat: kind !== 'mc' && i % 3 === 0 ? ['cap-red', 'beanie-pink', 'headphones', 'cap-blue', 'tophat'][i % 5] : null, face: kind !== 'mc' && i % 5 === 1 ? 'shades' : null },
+    look: { outfit: o, shirt: o, pants: o, tone: TONES[i % TONES.length], hair: HAIR[(i * 3) % HAIR.length] },
     x: 0, y: Y, z: 0, px: 0, py: Y, pz: 0, mx: 0, my: 0, mz: 0, w: 0.6, h: 1.8, onGround: false, fall: 0, yaw: rnd() * TAU, pyaw: 0,
     walk: 0, pwalk: 0, bob: 0, pbob: 0, tex: null, ready: false, kn: null, t: 0, j: null, cyc: 30 + i * 9,
     role, joined: role === 'wander', goal: null, wait: rnd() * 60 | 0, cp: 0, at: 0, stuck: 0, frozen: 0, clipT: 0 };
@@ -547,6 +597,14 @@ function roundAI(e) {
   return [0, 0, false];
 }
 // Spleef for you: click (or tap) the snow to break it, within reach
+// the ray under a point of the screen (this page's coordinates): [where it starts, its direction], in the world
+function rayAt(cx, cy) {
+  if (!pvRot) return null;
+  const r = glCanvas.getBoundingClientRect(), nx = (cx - r.left) / r.width * 2 - 1, ny = 1 - (cy - r.top) / r.height * 2, m = m4inv(pvRot);
+  const un = (z) => { const x = m[0] * nx + m[4] * ny + m[8] * z + m[12], y = m[1] * nx + m[5] * ny + m[9] * z + m[13], zz = m[2] * nx + m[6] * ny + m[10] * z + m[14], w = m[3] * nx + m[7] * ny + m[11] * z + m[15]; return [x / w, y / w, zz / w]; };
+  const a = un(-1), b = un(1), l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  return [[camPos[0] + a[0], camPos[1] + a[1], camPos[2] + a[2]], [(b[0] - a[0]) / l, (b[1] - a[1]) / l, (b[2] - a[2]) / l]];
+}
 function pickAt(cx, cy) {
   if (!pvRot) return null;
   const r = glCanvas.getBoundingClientRect(), nx = (cx - r.left) / r.width * 2 - 1, ny = 1 - (cy - r.top) / r.height * 2, m = m4inv(pvRot);
@@ -727,7 +785,8 @@ async function knRig(body) {
     const grp = (g, dv) => { for (let c = 0; c < g.i.length; c++) tris.push(g.i[c], g.t[c * 2] * TW / TW, (g.t[c * 2 + 1] * TH + dv) / (HEADY + HS)); };
     grp(j.upper, 0); grp(j.legs, TH);
     const sk = HEAD_UV.D; for (const v of j.skin.i) tris.push(v, (sk[0] + sk[2] / 2) / TW, (sk[1] + sk[3] / 2) / (HEADY + HS));
-    return { j, G: G2, nj, IB: W0.map(mInv), head: G2.names.indexOf('Head'), tris, sp: new Float32Array(j.v.p.length), sn: new Float32Array(j.v.n.length) };
+    const chest = ['UpperChest', 'Spine2', 'Chest', 'Spine1', 'Spine', 'Hips'].map(n => G2.names.indexOf(n)).find(i => i >= 0);   // where the studio hangs body pieces
+    return { j, G: G2, nj, IB: W0.map(mInv), head: G2.names.indexOf('Head'), chest: chest == null ? -1 : chest, tris, sp: new Float32Array(j.v.p.length), sn: new Float32Array(j.v.n.length) };
   })();
   return KN.bodies[body];
 }
@@ -749,7 +808,7 @@ function knSkin(R, clip, sec) {
       px += w * (m[0] * x + m[4] * y + m[8] * z + m[12]); py += w * (m[1] * x + m[5] * y + m[9] * z + m[13]); pz += w * (m[2] * x + m[6] * y + m[10] * z + m[14]);
       qx += w * (m[0] * nx + m[4] * ny + m[8] * nz); qy += w * (m[1] * nx + m[5] * ny + m[9] * nz); qz += w * (m[2] * nx + m[6] * ny + m[10] * nz); }
     sp[i * 3] = px; sp[i * 3 + 1] = py; sp[i * 3 + 2] = pz; sn[i * 3] = qx; sn[i * 3 + 1] = qy; sn[i * 3 + 2] = qz; }
-  return Sk[R.head];
+  R.Sk = Sk; return Sk[R.head];
 }
 
 /* ---------------- drawing ---------------- */
@@ -791,30 +850,101 @@ function xfFor(x, y, z, yaw, s) {
   const Rx = Math.cos(yaw), Rz = -Math.sin(yaw), Fx = -Math.sin(yaw), Fz = -Math.cos(yaw);
   return (p, w) => [(-p[0] * Rx + p[2] * Fx) * (w ? s : 1) + (w ? x : 0), p[1] * (w ? s : 1) + (w ? y : 0), (-p[0] * Rz + p[2] * Fz) * (w ? s : 1) + (w ? z : 0)];
 }
-// an accessory's boxes on a head: hp maps head units (see acc.js) to the model, xf the model to the world
-const ACC_TILE = { wool: () => T(0, 4), gold: () => BL[GOLD_B].tex[3], iron: () => BL[IRON_B].tex[3] };
-function emitAcc(look, hp, xf, sl, bl) {
-  for (const slot of ['hat', 'face']) {
-    const a = look && accOf(look[slot]); if (!a) continue;
-    for (const [x0, y0, z0, x1, y1, z1, col, tile] of a.boxes) {
-      const t = (ACC_TILE[tile] || ACC_TILE.wool)(), cr = parseInt(col.slice(1, 3), 16), cg = parseInt(col.slice(3, 5), 16), cb = parseInt(col.slice(5, 7), 16);
-      const C = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]].map(p => xf(hp(p), 1));
-      for (const [a0, a1, a2, a3, n] of [[4, 5, 6, 7, [0, 0, 1]], [1, 0, 3, 2, [0, 0, -1]], [5, 1, 2, 6, [-1, 0, 0]], [0, 4, 7, 3, [1, 0, 0]], [7, 6, 2, 3, [0, 1, 0]], [0, 1, 5, 4, [0, -1, 0]]]) {
-        const sh = shadeOf(xf(n, 0)) / 255;
-        quad(MBA, ...C[a0], ...C[a1], ...C[a2], ...C[a3], t, 0, 1, 1, 1, 1, 0, 0, 0, cr * sh | 0, cg * sh | 0, cb * sh | 0, 255, sl, bl);
-      }
+/* ---------------- accessories (December 2026, the owner's call) ----------------
+   The Minecraft character wears Blockwear's hats and hairstyles (hats/: Blockwear's own hats.json, with their colours,
+   by src/minecraft/lobby/blockwear_hats.py); Blocky and Kenney wear the Character Studio's Clothing tab pieces (acc/:
+   glasses, earrings, headphones, necklaces, bags and swords, each fitted by the studio's own engines and baked there by
+   src/minecraft/lobby/bake_acc.py: head pieces once, body pieces once per body). A piece is loaded the first time
+   someone wears it, and drawn with its own picture after the character it is on. */
+const PIECES = { hats: null, acc: null };
+const idxP = {};
+function pieceIndex(which) { return idxP[which] || (idxP[which] = fetch(`${which}/index.json`).then(r => r.json()).then(l => (PIECES[which] = l)).catch(() => [])); }
+const BWD = new Map(), ACD = new Map();
+function bwPiece(id) {
+  if (!id || !PIECES.hats) return null; let r = BWD.get(id); if (r) return r.tex ? r : null;
+  const h = PIECES.hats.find(x => x.id === id); if (!h) return null;
+  r = { h, tex: null }; BWD.set(id, r); loadImg(`hats/${id}.png`).then(im => { r.tex = glTex(im, false); }).catch(() => {}); return null;
+}
+function accPiece(kind, n, body) {
+  if (!PIECES.acc || n == null) return null;
+  const id = kind + '-' + n + (HEADK.has(kind) ? '' : '-' + (body || 'blocky')); let r = ACD.get(id); if (r) return r.ready ? r : null;
+  const meta = PIECES.acc.find(x => x.id === id); if (!meta) return null;
+  r = { meta, ready: false }; ACD.set(id, r);
+  Promise.all([fetch(`acc/${id}.bin`).then(x => x.arrayBuffer()), loadImg(`acc/${id}.webp`)]).then(([buf, im]) => {
+    const dv = new DataView(buf), nv = dv.getUint32(0, true), nt = dv.getUint32(4, true), lo = [], hi = []; let o = 8;
+    for (let k = 0; k < 3; k++, o += 4) lo.push(dv.getFloat32(o, true)); for (let k = 0; k < 3; k++, o += 4) hi.push(dv.getFloat32(o, true));
+    const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), T = new Float32Array(nv * 2), I = new Uint16Array(nt * 3);
+    for (let i = 0; i < nv; i++) {
+      for (let k = 0; k < 3; k++, o += 2) P[i * 3 + k] = lo[k] + dv.getUint16(o, true) / 65535 * (hi[k] - lo[k]);
+      for (let k = 0; k < 3; k++) N[i * 3 + k] = dv.getInt8(o + k) / 127; o += 4;
+      T[i * 2] = dv.getUint16(o, true) / 65535; T[i * 2 + 1] = dv.getUint16(o + 2, true) / 65535; o += 4;
     }
+    for (let i = 0; i < nt * 3; i++, o += 2) I[i] = dv.getUint16(o, true);
+    Object.assign(r, { P, N, T, I, nv, W: new Float32Array(nv * 4), tex: glTex(im, true), ready: true });
+  }).catch(() => {});
+  return null;
+}
+// a character's frame as a matrix: what xfFor does (model units to the world, camera-relative), for whole meshes
+function xfMat(x, y, z, yaw, s) {
+  const Rx = Math.cos(yaw), Rz = -Math.sin(yaw), Fx = -Math.sin(yaw), Fz = -Math.cos(yaw), m = new Float32Array(16);
+  m[0] = -Rx * s; m[2] = -Rz * s; m[5] = s; m[8] = Fx * s; m[10] = Fz * s; m[12] = x; m[13] = y; m[14] = z; m[15] = 1; return m;
+}
+const mScaleT = (tx, ty, tz, sx, sy, sz) => { const m = new Float32Array(16); m[0] = sx; m[5] = sy; m[10] = sz; m[12] = tx; m[13] = ty; m[14] = tz; m[15] = 1; return m; };
+// a studio piece: every corner moved by M (and its normal turned for the shading), then its triangles
+function emitMesh(mb, r, M, L) {
+  const { P, N, T, I, nv, W } = r;
+  for (let i = 0; i < nv; i++) {
+    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], nx = N[i * 3], ny = N[i * 3 + 1], nz = N[i * 3 + 2];
+    W[i * 4] = M[0] * x + M[4] * y + M[8] * z + M[12]; W[i * 4 + 1] = M[1] * x + M[5] * y + M[9] * z + M[13]; W[i * 4 + 2] = M[2] * x + M[6] * y + M[10] * z + M[14];
+    const qx = M[0] * nx + M[4] * ny + M[8] * nz, qy = M[1] * nx + M[5] * ny + M[9] * nz, qz = M[2] * nx + M[6] * ny + M[10] * nz, l = Math.hypot(qx, qy, qz) || 1;
+    W[i * 4 + 3] = clamp(0.8 + 0.2 * qy / l - 0.15 * Math.abs(qx / l), 0.5, 1) * 255 | 0;
+  }
+  for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 4; k++) { const v = I[t + (k > 2 ? 2 : k)], sh = W[v * 4 + 3]; mb.v(W[v * 4], W[v * 4 + 1], W[v * 4 + 2], T[v * 2], T[v * 2 + 1], sh, sh, sh, 255, L[0], L[1]); }
+}
+// a Blockwear piece: its quads, from its texels (an animated one shows its frame for now). Blockwear's head units (the front
+// at -z, 0 at the foot of the head, 1 = the head's 8 pixels) become the Minecraft model's pixels (the head at 24 to 32, the front at +z)
+function emitBW(mb, r, M, L) {
+  const h = r.h, F = h.F || 1, fr = F > 1 ? Math.floor(performance.now() / (h.ft * 50)) % F : 0, TH2 = h.th * F;
+  for (const a of h.q) {
+    const cu = (a[12] + a[14] + a[16] + a[18]) / 4, cv = (a[13] + a[15] + a[17] + a[19]) / 4, sh = clamp(a[20], 0, 1) * 255 | 0;
+    for (let c = 0; c < 4; c++) {
+      const x = a[c * 3], y = a[c * 3 + 1], z = a[c * 3 + 2], X = -8 * x, Yy = 24 + 8 * y, Z = -8 * z, u = a[12 + c * 2], v = a[13 + c * 2];
+      mb.v(M[0] * X + M[4] * Yy + M[8] * Z + M[12], M[1] * X + M[5] * Yy + M[9] * Z + M[13], M[2] * X + M[6] * Yy + M[10] * Z + M[14],
+        (u + Math.sign(cu - u) * 0.01) / h.tw, (v + Math.sign(cv - v) * 0.01 + fr * h.th) / TH2, sh, sh, sh, 255, L[0], L[1]);
+    }
+  }
+}
+// everything a character wears, after the character (e._f: its frame, set by emitChar)
+const ACC_ORDER = ['eyewear', 'earrings', 'sound', 'necklaces', 'purses', 'back'];
+function drawPieces(e, near, light) {
+  const f = e._f; if (!f) return;
+  if (e.kind === 'mc') {
+    const bw = e.look && e.look.bw; if (!bw) return;
+    for (const id of [bw.hair, bw.hat]) { const r = bwPiece(id); if (!r) continue; MBN.n = 0; emitBW(MBN, r, f.M, f.L); drawMB(npcMesh, MBN, r.tex); }
+    return;
+  }
+  const acc = e.look && e.look.acc; if (!acc) return;
+  for (const k of ACC_ORDER) {
+    if (acc[k] == null) continue;
+    const r = accPiece(k, acc[k], e.kind === 'kn' ? e.knBody : 'blocky'); if (!r) continue;
+    if (light && r.meta.tris > 3000) continue;   // other players: the lighter pieces only
+    let M;
+    if (e.kind === 'r6') M = f.M;
+    else if (HEADK.has(k)) M = mMul(f.XF, mMul(f.HM, f.HB));   // the studio's head (4 to 5.25 high) onto the Kenney's blocky head
+    else { const R = e.kn; if (!R || !R.Sk || R.chest < 0) continue; M = mMul(f.XF, R.Sk[R.chest]); }   // the chest joint, as posed now
+    MBN.n = 0; emitMesh(MBN, r, M, f.L); drawMB(npcMesh, MBN, r.tex);
   }
 }
 // a character (another player, or you as a blocky or Kenney character): its own picture in MBN, its accessories in MBA
 function emitChar(e, partial, ex, ey, ez) {
   const x = lerp(e.px, e.x, partial) - ex, y = lerp(e.py, e.y, partial) - ey, z = lerp(e.pz, e.z, partial) - ez;
   const yaw = e.pyaw + angDelta(e.pyaw, e.yaw) * partial, L = entLight(e.x, e.y + 1.2, e.z), rot = animate(e, FD);
-  if (e.kind === 'mc') { const xf = xfFor(x, y, z, yaw, 1.8 / 32); for (const p of ['head', 'body', 'rarm', 'larm', 'rleg', 'lleg']) box(MBN, SK_GEO[p], SK_UV[p], 64, 64, SK_PIV[p], rot[p] || 0, xf, L[0], L[1]); return; }
+  if (e.kind === 'mc') { const xf = xfFor(x, y, z, yaw, 1.8 / 32); for (const p of ['head', 'body', 'rarm', 'larm', 'rleg', 'lleg']) box(MBN, SK_GEO[p], SK_UV[p], 64, 64, SK_PIV[p], rot[p] || 0, xf, L[0], L[1]);
+    e._f = { M: xfMat(x, y, z, yaw, 1.8 / 32), L }; return; }
   if (e.kind === 'r6') {
     const xf = xfFor(x, y, z, yaw, 1.8 / 5.2);
     for (const p of ['head', 'body', 'rarm', 'larm', 'rleg', 'lleg']) box(MBN, R6_GEO[p], R6_UV[p], TW, HEADY + HS, R6_PIV[p], rot[p] || 0, xf, L[0], L[1]);
-    emitAcc(e.look, p => [p[0] * 1.2, 4 + p[1] * 1.2, p[2] * 1.2], xf, L[0], L[1]);
+    e._f = { M: xfMat(x, y, z, yaw, 1.8 / 5.2), L };
     return;
   }
   // Kenney: skinned triangles (each as a quad with its last corner twice), and the blocky head on the head joint
@@ -833,7 +963,8 @@ function emitChar(e, partial, ex, ey, ez) {
   const hxf = (p, w) => { if (!w) { const q = [HM[0] * p[0] + HM[4] * p[1] + HM[8] * p[2], HM[1] * p[0] + HM[5] * p[1] + HM[9] * p[2], HM[2] * p[0] + HM[6] * p[1] + HM[10] * p[2]]; return xf(q, 0); }
     return xf([HM[0] * p[0] + HM[4] * p[1] + HM[8] * p[2] + HM[12], HM[1] * p[0] + HM[5] * p[1] + HM[9] * p[2] + HM[13], HM[2] * p[0] + HM[6] * p[1] + HM[10] * p[2] + HM[14]], 1); };
   box(MBN, [[-hw, hb, hz - hw], [hw, ht, hz + hw]], HEAD_UV, TW, HEADY + HS, null, 0, hxf, L[0], L[1]);
-  emitAcc(e.look, p => [p[0] * hw * 2, hb + p[1] * (ht - hb), hz + p[2] * hw * 2], hxf, L[0], L[1]);
+  const ky = (ht - hb) / 1.25;
+  e._f = { XF: xfMat(x, y, z, yaw, s), HM, HB: mScaleT(0, hb - 4 * ky, hz, 1, ky, 1), L };
 }
 // the potato over its holder's head: a block of TNT, flashing faster as the fuse runs down
 function emitPotato(partial, ex, ey, ez) {
@@ -845,7 +976,7 @@ function emitPotato(partial, ex, ey, ez) {
 // you, when you're a blocky or Kenney character (a Minecraft skin is drawn by the engine's own player model)
 function meAsChar() {
   return Object.assign(ME, { x: P.x, y: P.y, z: P.z, px: P.px, py: P.py, pz: P.pz, mx: P.mx, my: P.my, mz: P.mz, onGround: P.onGround,
-    yaw: P.byaw == null ? P.yaw : P.byaw, pyaw: P.pbyaw == null ? P.yaw : P.pbyaw });
+    yaw: faceCam() || P.byaw == null ? P.yaw : P.byaw, pyaw: faceCam() || P.pbyaw == null ? P.yaw : P.pbyaw });   // shift lock: glued to the camera
 }
 function drawMB(mesh, mb, tex) { if (tex) gl.bindTexture(gl.TEXTURE_2D, tex); uploadDyn(mesh, mb); gl.bindVertexArray(mesh.vao); gl.drawElements(gl.TRIANGLES, (mb.n >> 2) * 6, gl.UNSIGNED_INT, 0); }
 function draw(partial, ex, ey, ez, pv) {
@@ -856,30 +987,37 @@ function draw(partial, ex, ey, ez, pv) {
   for (const e of NPCS) {
     if (!e.ready || !e.tex) continue;
     const dx = e.x - ex, dy = e.y - ey, dz = e.z - ez; if (dx * dx + dy * dy + dz * dz > R2) continue;
-    MBN.n = 0; emitChar(e, partial, ex, ey, ez); if (MBN.n) drawMB(npcMesh, MBN, e.tex);
+    MBN.n = 0; emitChar(e, partial, ex, ey, ez); if (MBN.n) { drawMB(npcMesh, MBN, e.tex); drawPieces(e, true, dx * dx + dy * dy + dz * dz > 18 * 18); }
   }
-  if (ME.kind !== 'mc' && ME.tex && camState.third && (ME.kind === 'r6' || ME.kn)) { MBN.n = 0; emitChar(meAsChar(), partial, ex, ey, ez); if (MBN.n) drawMB(npcMesh, MBN, ME.tex); }
+  if (ME.kind !== 'mc' && ME.tex && camState.third && (ME.kind === 'r6' || ME.kn)) { MBN.n = 0; emitChar(meAsChar(), partial, ex, ey, ez); if (MBN.n) { drawMB(npcMesh, MBN, ME.tex); drawPieces(ME, true, false); } }
+  if (ME.kind === 'mc' && camState.third && ME.look.bw) {   // the engine draws your Minecraft model; its hat goes on here, in step with it
+    const x = lerp(P.px, P.x, partial) - ex, y = lerp(P.py, P.y, partial) - ey, z = lerp(P.pz, P.z, partial) - ez;
+    const by = faceCam() || P.byaw == null ? P.yaw : P.pbyaw == null ? P.byaw : P.pbyaw + angDelta(P.pbyaw, P.byaw) * partial;
+    ME._f = { M: xfMat(x, y, z, by, 1.8 / 32), L: entLight(P.x, P.y + 1.2, P.z) }; drawPieces(ME, true, false);
+  }
   gl.bindTexture(gl.TEXTURE_2D, atlasTex);
-  emitPotato(partial, ex, ey, ez); emitLava(ex, ey, ez);
+  emitPotato(partial, ex, ey, ez); emitLava(ex, ey, ez); emitOrbs(ex, ey, ez);
   if (MBA.n) drawMB(npcMesh, MBA, null);
   drawAds(ex, ey, ez);
 }
 
-/* ---------------- billboards, LED boards and the bonus island (December 2026, the owner's call) ----------------
-   Ads for the owner's communities and itch.io packs, one every 8 seconds: two big billboards floating over the arena
-   and one over the bonus island (a picture and big words, sliding from one ad to the next with a light sweeping
-   across), and LED boards round the arena's rim like a football ground's (the words scrolling). The bonus island is
-   up a short parkour climb behind the spawn: three pads (the Roblox group, the Discord, itch.io); stepping on one asks
-   the converter (grug-reward) to offer 50 Pearls for taking a look, once each. */
+/* ---------------- billboards and the bonus island (December 2026, the owner's call) ----------------
+   Ads for the owner's communities and itch.io packs on eight double-sided billboards: three floating over the arena,
+   four round the outer obby and one over the bonus island. Every board shows a different ad, each moving on every
+   8 seconds (a slide to the next, a band of light sweeping across, a pulsing edge), and a click on one opens what it
+   shows. The bonus island is up a short parkour climb behind the spawn: three pads (the Roblox group, the Discord,
+   itch.io); stepping on one asks the converter (grug-reward) to offer 50 Pearls for taking a look, once each. */
 const ADS = [
-  { id: 'roblox', bg: '#e8372c', fg: '#ffffff', title: 'Join Grug Digital', sub: 'our Roblox group', img: '/static/grug/logo-tile.svg' },
-  { id: 'chars', bg: '#ffd84a', fg: '#1f1a17', title: 'Grug Characters', sub: 'blocky R6 packs on itch.io', img: '/static/og/grug-characters-general-1-blocky-r6-characters.jpg' },
-  { id: 'discord', bg: '#5865f2', fg: '#ffffff', title: 'Join our Discord', sub: 'new packs and tools first', img: '/static/grug/logo-tile.svg' },
-  { id: 'hats', bg: '#ff8ad0', fg: '#1f1a17', title: 'Blocky Hats', sub: 'hat packs on itch.io', img: '/static/og/hats-headgear-blocky-hats.jpg' },
-  { id: 'g3d', bg: '#9be338', fg: '#1f1a17', title: 'Grug 3D 4', sub: 'make 3D games with blocks', img: '/static/grug/tools/grug-3d-4-block-coding-3d-game-engine.webp' },
-  { id: 'critters', bg: '#7ac8ff', fg: '#1f1a17', title: 'Kawaii Critter Hats', sub: 'on itch.io', img: '/static/og/kawaii-critter-hats-blocky-hats.jpg' },
-  { id: 'chroma', bg: '#26c6da', fg: '#1f1a17', title: 'Grug 3D Chroma', sub: 'tiny 3D games for handhelds', img: '/static/grug/tools/grug-3d-chroma-retro-handheld-game-engine.webp' },
-  { id: 'bows', bg: '#b27aff', fg: '#ffffff', title: 'Bows, Buns & Blooms', sub: 'hair accessories on itch.io', img: '/static/og/bows-buns-blooms-blocky-hair-accessories.jpg' },
+  { id: 'roblox', bg: '#e8372c', fg: '#ffffff', title: 'Join Grug Digital', sub: 'our Roblox group', img: '/static/grug/logo-tile.svg', url: 'https://www.roblox.com/communities/1037127693/Grug-Digital#!/about' },
+  { id: 'chars', bg: '#ffd84a', fg: '#1f1a17', title: 'Grug Characters', sub: 'blocky R6 packs on itch.io', img: '/static/og/grug-characters-general-1-blocky-r6-characters.jpg', url: 'https://polysw.itch.io/grug-characters-general-1' },
+  { id: 'discord', bg: '#5865f2', fg: '#ffffff', title: 'Join our Discord', sub: 'new packs and tools first', img: '/static/grug/logo-tile.svg', url: 'https://discord.gg/3ENePvNGJy' },
+  { id: 'hats', bg: '#ff8ad0', fg: '#1f1a17', title: 'Blocky Hats', sub: 'hat packs on itch.io', img: '/static/og/hats-headgear-blocky-hats.jpg', url: 'https://polysw.itch.io/hats-headgear' },
+  { id: 'g3d', bg: '#9be338', fg: '#1f1a17', title: 'Grug 3D 4', sub: 'make 3D games with blocks', img: '/static/grug/tools/grug-3d-4-block-coding-3d-game-engine.webp', url: 'https://polysw.itch.io/grug-3d-4' },
+  { id: 'critters', bg: '#7ac8ff', fg: '#1f1a17', title: 'Kawaii Critter Hats', sub: 'on itch.io', img: '/static/og/kawaii-critter-hats-blocky-hats.jpg', url: 'https://polysw.itch.io/kawaii-critter-hats' },
+  { id: 'chroma', bg: '#26c6da', fg: '#1f1a17', title: 'Grug 3D Chroma', sub: 'tiny 3D games for handhelds', img: '/static/grug/tools/grug-3d-chroma-retro-handheld-game-engine.webp', url: 'https://polysw.itch.io/grug-3d-chroma' },
+  { id: 'bows', bg: '#b27aff', fg: '#ffffff', title: 'Bows, Buns & Blooms', sub: 'hair accessories on itch.io', img: '/static/og/bows-buns-blooms-blocky-hair-accessories.jpg', url: 'https://polysw.itch.io/bows-buns-blooms' },
+  { id: 'wings', bg: '#ff9a3a', fg: '#1f1a17', title: 'Wings, Capes & Pet Gear', sub: 'on itch.io', img: '/static/og/wings-capes-pet-gear-blocky-avatar-accessories.jpg', url: 'https://polysw.itch.io/wings-capes-pet-gear' },
+  { id: 'itch', bg: '#fa5c5c', fg: '#ffffff', title: 'Every Grug pack', sub: 'polysw on itch.io', img: '/static/grug/logo-tile.svg', url: 'https://polysw.itch.io/' },
 ];
 const AD_MS = 8000;
 const REWARDS = [   // the bonus island's pads: x from the island's middle, the colour of the pad, the words over it
@@ -897,7 +1035,7 @@ function buildBonus(q) {
     const side = i % 2 ? 1 : -1, p = prev;
     const c = nextPlat(p, s => [p.x + side * s * 0.5, p.z + s * 0.87], 1, 1, p.y + 1, GAP(1));
     for (let dx = 0; dx < c.w; dx++) for (let dz = 0; dz < c.d; dz++) q(Math.floor(c.x - c.w / 2 + .5) + dx, c.y - 1, Math.floor(c.z - c.d / 2 + .5) + dz, COL[i % COL.length]);
-    prev = c;
+    prev = c; if (i % 2 === 0) orb(c.x, c.y + 2.2, c.z, i + 2);
   }
   BONUS.y = prev.y + 1;
   const z0 = Math.floor(prev.z + 2.4);   // the island's near edge: one up and a short jump from the last step
@@ -907,7 +1045,7 @@ function buildBonus(q) {
     if (Math.abs(x) < 7 && z > z0 && z < z0 + 6) q(x, BONUS.y - 3, z, B('mossy_stone_bricks'));
   }
   for (const r of REWARDS) for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) q(r.dx + dx, BONUS.y - 1, BONUS.z + dz, B(r.block));
-  for (const x of [-8, 8]) { q(x, BONUS.y, z0 + 6, B('stripped_spruce_log')); q(x, BONUS.y + 1, z0 + 6, B('sea_lantern')); }
+  for (const x of [-8, 8]) { q(x, BONUS.y, z0 + 6, B('stripped_spruce_log')); q(x, BONUS.y + 1, z0 + 6, B('sea_lantern')); lamp(q, x, BONUS.y + 1, z0 + 6, x < 0 ? 0 : 5, 16); }
 }
 function onReward() {   // the pad you're standing on (feet on its floor), if any
   if (!P.onGround || Math.abs(P.y - BONUS.y) > 0.1) return null;
@@ -941,42 +1079,45 @@ function adCard(ad) {
   x.fillText(l2, tx, sy + n * 52); x.globalAlpha = 1;
   return c;
 }
-const BB = { canvas: null, ctx: null, tex: null, led: null, ledTex: null, cards: [], t0: 0, last: 0 };
+// the boards' pictures: one atlas, a slot per board (CW x CH), each slot repainted on its own: every frame while it
+// slides to its next ad, otherwise one slot a frame in turn (so the light sweeps without repainting all eight at once)
+const CW = 640, CH = 320, COLS = 2;
+const BB = { canvas: null, ctx: null, tex: null, cards: [], t0: 0, turn: 0 };
 function initAds() {
-  BB.canvas = cnv(AD_W, AD_H); BB.ctx = BB.canvas.getContext('2d'); BB.t0 = performance.now();
+  BB.canvas = cnv(CW * COLS, CH * Math.ceil(BOARDS.length / COLS)); BB.ctx = BB.canvas.getContext('2d'); BB.t0 = performance.now();
   BB.cards = ADS.map(adCard);
   ADS.forEach((ad, i) => loadImg(ad.img).then(im => { adPics[ad.id] = im; BB.cards[i] = adCard(ad); }).catch(() => {}));
-  // the LED strip: every ad's words in its own colour, end to end, scrolled round the rim
-  BB.led = cnv(2048, 64); const x = BB.led.getContext('2d');
-  x.fillStyle = '#101014'; x.fillRect(0, 0, 2048, 64); x.font = '40px DigitalDisco'; x.textBaseline = 'middle';
-  let px = 20; const msgs = ['JOIN OUR ROBLOX GROUP', 'JOIN THE DISCORD', 'ASSET PACKS ON ITCH.IO', 'GRUG 3D 4', 'BLOCKY HATS', 'GRUG CHARACTERS'];
-  for (let k = 0; px < 2048; k++) { const ad = ADS[k % ADS.length], m = msgs[k % msgs.length] + '  ★  '; x.fillStyle = ad.bg; x.fillText(m, px, 34); px += x.measureText(m).width; }
-  BB.tex = glTex(BB.canvas, true); BB.ledTex = glTexRepeat(BB.led);
+  BB.tex = glTex(BB.canvas, true);
+  gl.bindTexture(gl.TEXTURE_2D, BB.tex); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.bindTexture(gl.TEXTURE_2D, atlasTex);
 }
-function glTexRepeat(c) {
-  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.bindTexture(gl.TEXTURE_2D, atlasTex); return t;
-}
-// the billboard's picture now: this ad, sliding to the next in its last 0.6 s, a band of light sweeping across, an
-// edge that pulses
-function paintBillboard(now) {
-  if (now - BB.last < 66) return; BB.last = now;
-  const t = now - BB.t0, i = Math.floor(t / AD_MS) % ADS.length, k = (t % AD_MS) / AD_MS, x = BB.ctx;
-  const slide = clamp((k - 0.925) / 0.075, 0, 1), e = slide * slide * (3 - 2 * slide);
-  x.drawImage(BB.cards[i], -e * AD_W, 0); if (e > 0) x.drawImage(BB.cards[(i + 1) % ADS.length], (1 - e) * AD_W, 0);
-  const sx = ((t / 2200) % 1.6 - 0.3) * AD_W, g = x.createLinearGradient(sx - 120, 0, sx + 120, 0);
+// board b's ad now, and how far it is through sliding to the next (each board is a step and a bit apart, so no two
+// boards ever show the same ad, and they don't all change at once)
+const adNow = (b, now) => { const t = now - BB.t0 + b * 1000, i = Math.floor(t / AD_MS), k = (t % AD_MS) / AD_MS;
+  return { a: (i + b) % ADS.length, n: (i + b + 1) % ADS.length, slide: clamp((k - 0.925) / 0.075, 0, 1), t }; };
+function paintSlot(b, now) {
+  const { a, n, slide, t } = adNow(b, now), x = BB.ctx, ox = (b % COLS) * CW, oy = Math.floor(b / COLS) * CH, e = slide * slide * (3 - 2 * slide);
+  x.save(); x.beginPath(); x.rect(ox, oy, CW, CH); x.clip(); x.translate(ox, oy);
+  x.drawImage(BB.cards[a], -e * CW, 0, CW, CH); if (e > 0) x.drawImage(BB.cards[n], (1 - e) * CW, 0, CW, CH);
+  const sx = ((t / 2200) % 1.6 - 0.3) * CW, g = x.createLinearGradient(sx - 80, 0, sx + 80, 0);
   g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,.28)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-  x.save(); x.setTransform(1, 0, -0.35, 1, 0, 0); x.fillStyle = g; x.fillRect(sx - 140, 0, 280 + AD_H, AD_H); x.restore();
+  x.setTransform(1, 0, -0.35, 1, ox, oy); x.fillStyle = g; x.fillRect(sx - 90, 0, 180 + CH, CH); x.setTransform(1, 0, 0, 1, ox, oy);
   const pulse = 0.55 + 0.45 * Math.sin(t / 260);
-  x.lineWidth = 18; x.strokeStyle = `rgba(255,255,255,${0.35 + 0.4 * pulse})`; x.strokeRect(9, 9, AD_W - 18, AD_H - 18);
-  gl.bindTexture(gl.TEXTURE_2D, BB.tex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, BB.canvas); gl.generateMipmap(gl.TEXTURE_2D);
+  x.lineWidth = 12; x.strokeStyle = `rgba(255,255,255,${0.35 + 0.4 * pulse})`; x.strokeRect(6, 6, CW - 12, CH - 12);
+  x.restore();
+  gl.bindTexture(gl.TEXTURE_2D, BB.tex);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, ox, oy, gl.RGBA, gl.UNSIGNED_BYTE, x.getImageData(ox, oy, CW, CH));
 }
-// where the boards are: big billboards [centre x, y, z, width, height, facing yaw] and the LED boards round the rim
+function paintBoards(now) {
+  let n = 0;
+  for (let b = 0; b < BOARDS.length; b++) if (adNow(b, now).slide > 0) { paintSlot(b, now); n++; }
+  if (!n) { paintSlot(BB.turn % BOARDS.length, now); BB.turn++; }
+}
+// where the boards are: [centre x, y, z, width, height, facing yaw] (0 faces +z); the bonus island's is placed once
+// the island is built. Over the arena, then round the outer obby (high over it, facing the middle), then the island.
 const BOARDS = [[0, Y + 9, -27, 12, 6, 0], [-25, Y + 7, -9, 9, 4.5, -1.2], [25, Y + 7, -9, 9, 4.5, 1.2]];
-const LEDS = [];
-for (let k = 0; k < 10; k++) { const a = -PI / 2 + (k - 4.5) * 0.48; if (Math.abs(a - PI / 2) < 0.9) continue; LEDS.push(a); }
+for (const a of [0, PI, -PI / 4, -3 * PI / 4]) { const x = Math.cos(a) * 40, z = Math.sin(a) * 40; BOARDS.push([x, Y + 12, z, 12, 6, Math.atan2(-x, -z)]); }
+BOARDS.push(null);   // the bonus island's
+const boardsNow = () => { BOARDS[BOARDS.length - 1] = [BONUS.x + .5, BONUS.y + 4.5, BONUS.z + 5.5, 9, 4.5, PI]; return BOARDS; };
 // a flat board: corners from its middle, size and the way it faces (it faces along yaw: 0 is +z)
 function board(mb, cx, cy, cz, w, h, yaw, ex, ey, ez, u0, u1, v0, v1) {
   const rx = Math.cos(yaw) * w / 2, rz = -Math.sin(yaw) * w / 2, fx = Math.sin(yaw) * 0.04, fz = Math.cos(yaw) * 0.04;
@@ -984,21 +1125,47 @@ function board(mb, cx, cy, cz, w, h, yaw, ex, ey, ez, u0, u1, v0, v1) {
   mb.v(x0 + fx, y0, z0 + fz, u0, v1, 255, 255, 255, 255, 15, 15); mb.v(x1 + fx, y0, z1 + fz, u1, v1, 255, 255, 255, 255, 15, 15);
   mb.v(x1 + fx, y1, z1 + fz, u1, v0, 255, 255, 255, 255, 15, 15); mb.v(x0 + fx, y1, z0 + fz, u0, v0, 255, 255, 255, 255, 15, 15);
 }
+// the frame each board hangs in: a dark border and two thin poles down to nothing (they float)
+function boardFrame(cx, cy, cz, w, h, yaw, ex, ey, ez) {
+  const rx = Math.cos(yaw), rz = -Math.sin(yaw), Tt = BL[B('black_concrete')].tex[3];
+  const bar = (ax, ay, az, bx, by, bz) => { const n0 = MBA.n; itemCube(MBA, B('black_concrete'), 0, 0, 0, 0, 1, 15, 0); const c = [(ax + bx) / 2, (ay + by) / 2, (az + bz) / 2], sx = Math.abs(bx - ax) + .12, sy = Math.abs(by - ay) + .12, sz = Math.abs(bz - az) + .12;
+    for (let k = n0; k < MBA.n; k++) { const q = k * 7; MBA.f[q] = c[0] - ex + MBA.f[q] * sx; MBA.f[q + 1] = c[1] - ey + MBA.f[q + 1] * sy; MBA.f[q + 2] = c[2] - ez + MBA.f[q + 2] * sz; } };
+  const L = [cx - rx * w / 2, cz - rz * w / 2], R = [cx + rx * w / 2, cz + rz * w / 2], y0 = cy - h / 2, y1 = cy + h / 2;
+  bar(L[0], y1, L[1], R[0], y1, R[1]); bar(L[0], y0, L[1], R[0], y0, R[1]); bar(L[0], y0, L[1], L[0], y1, L[1]); bar(R[0], y0, R[1], R[0], y1, R[1]);
+}
 function drawAds(ex, ey, ez) {
   if (!BB.tex) initAds();
-  const now = performance.now(); paintBillboard(now);
-  // the pictures (both sides show it: the back reads backwards, as a real one lit from behind would)
+  const now = performance.now(); paintBoards(now);
   MBN.n = 0;
-  for (const [x, y, z, w, h, yaw] of [...BOARDS, [BONUS.x + .5, BONUS.y + 4.5, BONUS.z + 5.5, 9, 4.5, PI]]) {
+  boardsNow().forEach(([x, y, z, w, h, yaw], b) => {   // both sides show the picture, the right way round from where you are
     const fy = Math.atan2(ex - x, ez - z), face = Math.cos(fy - yaw) > 0 ? yaw : yaw + PI;
-    board(MBN, x, y, z, w, h, face, ex, ey, ez, face === yaw ? 0 : 1, face === yaw ? 1 : 0, 0, 1);
-  }
+    const u0 = (b % COLS) / COLS, u1 = u0 + 1 / COLS, rows = Math.ceil(BOARDS.length / COLS), v0 = Math.floor(b / COLS) / rows, v1 = v0 + 1 / rows;
+    board(MBN, x, y, z, w, h, face, ex, ey, ez, u0, u1, v0, v1);
+    boardFrame(x, y, z, w, h, yaw, ex, ey, ez);
+  });
   drawMB(npcMesh, MBN, BB.tex);
-  // the LED boards: thin, floating just inside the rail, facing the arena, the words scrolling
-  MBN.n = 0; const sc = (now / 1000) * 0.06;
-  LEDS.forEach((a, k) => { const r = RING_IN - 0.35, x = Math.cos(a) * r, z = Math.sin(a) * r; board(MBN, x, Y + 1.55, z, 5.2, 0.62, Math.atan2(-x, -z), ex, ey, ez, sc + k * 0.31, sc + k * 0.31 + 0.42, 0, 1); });
-  drawMB(npcMesh, MBN, BB.ledTex);
   gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+}
+// which board is under a point of the screen (this page's coordinates), and the ad it shows
+function adAt(cx, cy) {
+  if (!BB.tex) return null;
+  const ray = rayAt(cx, cy); if (!ray) return null;
+  const [o, d] = ray; let best = null, bt = 1e9;
+  boardsNow().forEach(([x, y, z, w, h, yaw], b) => {
+    const nx = Math.sin(yaw), nz = Math.cos(yaw), den = d[0] * nx + d[2] * nz; if (Math.abs(den) < 1e-4) return;
+    const t = ((x - o[0]) * nx + (z - o[2]) * nz) / den; if (t <= 0 || t > 90 || t >= bt) return;
+    const px = o[0] + d[0] * t - x, py = o[1] + d[1] * t - y, pz = o[2] + d[2] * t - z, along = px * Math.cos(yaw) - pz * Math.sin(yaw);
+    if (Math.abs(along) <= w / 2 && Math.abs(py) <= h / 2) { bt = t; best = b; }
+  });
+  if (best == null) return null;
+  // something solid in front of the board hides it
+  for (let t = 0.3; t < bt - 0.3; t += 0.25) { const id = getB(Math.floor(o[0] + d[0] * t), Math.floor(o[1] + d[1] * t), Math.floor(o[2] + d[2] * t)); if (id && OPQ[id]) return null; }
+  return ADS[adNow(best, performance.now()).a];
+}
+function adClick(cx, cy) {
+  const ad = adAt(cx, cy); if (!ad) return false;
+  try { (EMBED ? parent : window).open(ad.url, '_blank', 'noopener'); } catch (e) {}
+  return true;
 }
 
 /* ---------------- words on the screen: names, the pads, the round, the shift-lock dot ---------------- */
@@ -1030,7 +1197,7 @@ function overlay(ctx, s) {
     if (!e.ready) continue;
     const d = Math.hypot(e.x - P.x, e.y - P.y, e.z - P.z); if (d > 26) continue;
     ctx.globalAlpha = clamp(1.4 - d / 26, 0.3, 1);
-    const top = e.y + (e.look && accOf(e.look.hat) ? 2.6 : 2.25);
+    const top = e.y + (e.look && e.look.bw && e.look.bw.hat ? 2.6 : 2.25);
     const tag = G.phase === 'round' && G.it === e && G.game === 'tag' ? 'IT' : e.role === 'custom' ? 'Customizing' : e.role === 'afk' ? 'AFK' : '';
     if (G.phase === 'round' && G.it === e && G.stun > 0) label('Stunned', e.x, top + (tag === 'IT' ? 1.0 : 0.45), e.z, '#ffd84a', fs);
     if (tag === 'IT') label(tag, e.x, top + 0.5, e.z, '#ff5a4a', fs * 1.4);
@@ -1093,8 +1260,11 @@ function respawn() {   // R, as in R6: back to the spawn (out of a round, if you
    it too); its distance is CAM. In studs: 12.5 out to start (here closer, to show your character), 0.5 to 128. */
 const CAM = { dist: 3.6, target: 3.6, min: 0.5 * STUD, max: 128 * STUD, shift: false, rmb: false, locked: false, first: false, turn: 0, spin: null, last: 0 };
 const PITCH = 1.396;   // about 80 degrees, up or down
-function lockMouse() { try { const r = glCanvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
-function freeMouse() { if (document.pointerLockElement) try { document.exitPointerLock(); } catch (e) {} }
+// Inside the converter the converter holds the mouse (its virtual cursor, vcursor.js): the lock is always on there, so
+// nothing here locks or frees it. On its own, this page locks the mouse while the camera needs it.
+const VC = () => { try { return EMBED && parent.GRUG_VC && parent.GRUG_VC.on ? parent.GRUG_VC : null; } catch (e) { return null; } };
+function lockMouse() { const v = VC(); if (v) { v.lock(); return; } if (EMBED) return; try { const r = glCanvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+function freeMouse() { if (EMBED) return; if (document.pointerLockElement) try { document.exitPointerLock(); } catch (e) {} }
 function setShift(on) {
   CAM.shift = on;
   if (on) lockMouse(); else if (!CAM.rmb && !CAM.first) freeMouse();
@@ -1134,7 +1304,16 @@ function key(code, down, repeat) {
 }
 function bindControls() {
   const cv = glCanvas;
+  // the mouse on the world while the converter's cursor is free (before the first click, after Esc): the converter
+  // takes the press (and the lock) and does the rest with its own cursor
+  addEventListener('mousedown', e => {
+    const v = VC(); if (!v || e.button > 2) return;
+    if (e.target && e.target.closest && e.target.closest('button')) return;
+    e.preventDefault(); const r = frameElement.getBoundingClientRect(); v.press(e.button, e.clientX + r.left, e.clientY + r.top);
+  }, true);
+  ['mouseup', 'auxclick'].forEach(t => addEventListener(t, e => { if (e.button === 3 || e.button === 4) e.preventDefault(); }));   // the mouse's back and forward buttons never leave the game
   cv.addEventListener('mousedown', e => {
+    if (VC()) return;
     if (e.button === 2) { CAM.rmb = true; lockMouse(); }
     else if ((CAM.shift || CAM.first) && !document.pointerLockElement) lockMouse();
   });
@@ -1144,7 +1323,7 @@ function bindControls() {
     if (was && !CAM.locked && !CAM.rmb) { CAM.shift = false; if (CAM.first) CAM.target = 1.6 * STUD; }   // Esc: out of shift lock (and first person)
   });
   addEventListener('mousemove', e => {
-    if (!(CAM.rmb || CAM.shift || CAM.first)) return;
+    if (VC() || !(CAM.rmb || CAM.shift || CAM.first)) return;
     if (!CAM.rmb && !CAM.locked) return;   // without the lock, the camera turns only while the right button is down
     if (Math.abs(e.movementX) > 250 || Math.abs(e.movementY) > 250) return;   // the jump some browsers give as the lock takes hold
     P.yaw -= e.movementX * 0.0055; P.pitch = clamp(P.pitch - e.movementY * 0.0055, -PITCH, PITCH); CAM.spin = null;
@@ -1170,25 +1349,39 @@ function bindControls() {
   });
   ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, e => { fingers.delete(e.pointerId); if (fingers.size < 2) pinch = null; }));
   // Spleef: a click or a tap on the snow (the touch layer covers the canvas, so listen on the window)
-  addEventListener('pointerdown', e => { if (e.button === 0 && !(e.target && e.target.closest && e.target.closest('button'))) spleefClick(e.clientX, e.clientY); });
+  addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && VC()) return; if (e.button === 0 && !(e.target && e.target.closest && e.target.closest('button'))) worldClick(e.clientX, e.clientY); });
   addEventListener('keydown', e => { if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return; if (key(e.code, true, e.repeat)) e.preventDefault(); });
   addEventListener('keyup', e => key(e.code, false));
   addEventListener('blur', () => { CAM.rmb = false; CAM.turn = 0; CAM.keys = {}; });
   // R6 has no arrow-key strafing (← → turn the camera) and no sneaking (Shift is shift lock)
   delete KEYMAP.ArrowLeft; delete KEYMAP.ArrowRight;
 }
+// a click on the world: Spleef's snow, or a billboard (it opens what it shows)
+function worldClick(x, y) { return spleefClick(x, y) || adClick(x, y); }
+// what the converter's cursor does to the world (it holds the mouse): x, y are this page's own coordinates
+const captures = () => (CAM.shift || CAM.first) && !panel;   // the mouse turns the camera with no button held
+window.GRUG_LOBBY = {
+  look(dx, dy) { if (Math.abs(dx) > 250 || Math.abs(dy) > 250) return; P.yaw -= dx * 0.0055; P.pitch = clamp(P.pitch - dy * 0.0055, -PITCH, PITCH); CAM.spin = null; },
+  rmb(on) { CAM.rmb = !!on; },
+  click(x, y) { const r = glCanvas.getBoundingClientRect(); return captures() ? worldClick(r.left + r.width / 2, r.top + r.height / 2) : worldClick(x, y); },
+  wheel(dy) { zoom(dy); },
+  captures,
+  hot(x, y) { return !captures() && !!adAt(x, y); },   // the cursor is a hand over a billboard
+  unlocked() { CAM.rmb = false; if (CAM.shift) CAM.shift = false; },
+};
 // Esc with nothing held: back to the editor (the converter shows its panel)
-function esc() { if (EMBED) { setPanel(true); try { parent.postMessage({ type: 'grug-play-exit' }, '*'); } catch (e) {} } }
+function esc() { if (EMBED) try { parent.postMessage({ type: 'grug-esc' }, '*'); } catch (e) {} }   // the converter decides: the editor, or back to the game
 
 /* ---------------- you: a Minecraft skin (the engine's own model), or a blocky or Kenney character ---------------- */
-const ME = { id: 99, kind: 'mc', look: { shirt: 'look-grug', pants: 'look-grug', tone: '#eab892', hair: '#4a2c1a', hat: null, face: null }, knBody: 'medium', tex: null, kn: null, j: null, clip: null, clipT: 0 };
+const ME = { id: 99, kind: 'mc', look: { shirt: 'look-grug', pants: 'look-grug', tone: '#eab892', hair: '#4a2c1a', acc: null, bw: null }, knBody: 'medium', tex: null, kn: null, j: null, clip: null, clipT: 0 };
 let meSeq = 0;
 async function setAvatar(av) {
   if (!av) return;
   const kind = av.kind === 'r6' || av.kind === 'kn' ? av.kind : 'mc', seq = ++meSeq;
   ME.kind = kind;
+  ME.look.bw = av.bw ? { hat: av.bw.hat || null, hair: av.bw.hair || null } : null;   // Blockwear: the Minecraft character's
   if (kind === 'mc') return;
-  ME.look = { shirt: av.shirt || null, pants: av.pants || null, tone: av.tone || '#eab892', hair: av.hair || '#4a2c1a', hat: av.hat || null, face: av.face || null };
+  ME.look = { shirt: av.shirt || null, pants: av.pants || null, tone: av.tone || '#eab892', hair: av.hair || '#4a2c1a', acc: av.acc || null, bw: ME.look.bw };
   if (av.knBody) ME.knBody = av.knBody;
   try {
     const [t, r] = await Promise.all([texFor('r6', ME.look), kind === 'kn' ? knRig(ME.knBody) : null]);
@@ -1223,9 +1416,9 @@ addEventListener('message', e => {
    Midday, then sunset, night, morning (the sunset sky again) and back, crossfading; the light, the fog and Minecraft's
    flat clouds follow. Everyone starts at midday. ?sky=day | sunset | night holds one, for a look at it. */
 const SKIES = {
-  day:    { file: 'sky-day.webp',    sub: 0,   tint: [1, 1, 1],          fog: [174, 196, 242], br: 1, spec: [1, 0.97, 0.9, 0.32] },
-  sunset: { file: 'sky-sunset.webp', sub: 1,   tint: [1.08, 0.95, 0.87], fog: [249, 223, 196], br: 0.95, spec: [1, 0.78, 0.55, 0.3] },
-  night:  { file: 'sky-night.webp',  sub: 7.4, tint: [0.72, 0.8, 1.1],   fog: [45, 58, 104],   br: 0.3, spec: [0.65, 0.75, 1, 0.5] },
+  day:    { file: 'sky-day.webp',    sub: 0,   tint: [1, 1, 1],          fog: [174, 196, 242], br: 1, spec: [1, 0.97, 0.9, 0.32], lamp: 0.22 },
+  sunset: { file: 'sky-sunset.webp', sub: 1,   tint: [1.08, 0.95, 0.87], fog: [249, 223, 196], br: 0.95, spec: [1, 0.78, 0.55, 0.3], lamp: 0.65 },
+  night:  { file: 'sky-night.webp',  sub: 7.4, tint: [0.72, 0.8, 1.1],   fog: [45, 58, 104],   br: 0.3, spec: [0.65, 0.75, 1, 0.5], lamp: 1.35 },
 };
 const SKY_TURN = 900;   // the sun (and the moon) is at 0.92 across, 0.22 down in all three pictures
 const CYCLE = [['day', 150], ['sunset', 45], ['night', 100], ['sunset', 40]];   // seconds each, the crossfade inside
@@ -1260,7 +1453,7 @@ function sky(ss) {
   ss.star = 0; ss.rise = [0, 0, 0, 0];
   // the sky turns slowly (one turn in SKY_TURN seconds), so its clouds drift; the sun turns with it
   const rot = ((performance.now() - skyT0) / 1000 / SKY_TURN) % 1, az = (0.42 - rot) * TAU;
-  ss.sunDir = [Math.cos(az) * 0.638, 0.77, Math.sin(az) * 0.638]; ss.spec = A.spec.map((v, k) => L(v, Bs.spec[k]));
+  ss.sunDir = [Math.cos(az) * 0.638, 0.77, Math.sin(az) * 0.638]; ss.spec = A.spec.map((v, k) => L(v, Bs.spec[k])); LAMPK = L(A.lamp, Bs.lamp);
   return { a: skyTex[a], b: skyTex[b], mix: m, rot };
 }
 
@@ -1274,6 +1467,7 @@ function start() {
   // you stand on the spawn facing the camera (south), the arena behind you; the camera looks north over the island
   P.x = P.px = SPAWN[0]; P.y = P.py = SPAWN[1] + 0.01; P.z = P.pz = SPAWN[2]; P.yaw = 0; P.pitch = -0.18; P.byaw = P.pbyaw = PI; P.needsTop = false; P.view = 1;
   for (let i = 0; i < KINDS.length; i++) NPCS.push(makeNpc(i));
+  Promise.all([pieceIndex('hats'), pieceIndex('acc')]).then(() => NPCS.forEach(e => { if (Math.random() < .8) Object.assign(e.look, randomPieces(e.kind)); }));   // most players wear something
   G.phase = 'intermission'; G.t = 12;
   skyT0 = performance.now(); loadSkies();
   // the engine's touch buttons the lobby has no use for (sneak, debug, blocks, pause), the F5 chip and the crosshair
@@ -1327,6 +1521,6 @@ function catchUp() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
 
-return { RBX, Y, FALL_Y, SPAWN, sky, stunned, start, startRound, GAMES, ready, tick, draw, overlay, setStatus, fell, esc, camera, faceCam, kind, pose, setAvatar,
+return { RBX, Y, FALL_Y, SPAWN, sky, lights, stunned, start, startRound, GAMES, ready, tick, draw, overlay, setStatus, fell, esc, camera, faceCam, kind, pose, setAvatar,
   status: () => me.status, G, NPCS, COURSE, CAM, ME, roundObby: () => ROUND_OBBY, buildRoundObby, clearRoundObby };
 })();

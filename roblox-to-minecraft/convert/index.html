@@ -285,6 +285,14 @@ body.resizing #scenery{pointer-events:none!important}
   .chips{margin-bottom:.55rem}.chips button{padding:.38rem .8rem;font-size:.9rem}.search{height:2.4rem;margin-bottom:.55rem}
 }
 .app.playing ~ .rate{display:none!important}
+/* Play: big, in the middle of the bottom of the world, gently pulsing (the owner's call, December 2026) */
+.playbtn{left:50%;right:auto;bottom:1.1rem;transform:translateX(-50%);height:4.3rem;padding:0 2.5rem 0 2.1rem;gap:.75rem;font-size:1.75rem;z-index:4;
+  box-shadow:0 6px 0 #6fae1e,0 .8rem 2rem rgba(0,0,0,.35);animation:playPulse 2.2s ease-in-out infinite}
+.playbtn svg{width:1.55rem;height:1.55rem}
+.playbtn:active{transform:translateX(-50%) translateY(4px);box-shadow:0 2px 0 #6fae1e}
+@keyframes playPulse{0%,100%{box-shadow:0 6px 0 #6fae1e,0 .8rem 2rem rgba(0,0,0,.35),0 0 0 0 rgba(155,227,56,.6)}55%{box-shadow:0 6px 0 #6fae1e,0 .8rem 2rem rgba(0,0,0,.35),0 0 0 .9rem rgba(155,227,56,0)}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){.playbtn{height:3.2rem;font-size:1.3rem;padding:0 1.7rem 0 1.4rem;bottom:.6rem}.playbtn svg{width:1.15rem;height:1.15rem}}
+@media (min-width:600px) and (min-aspect-ratio:1/1){.rate{bottom:7.2rem}}
 </style>
 </head>
 <body>
@@ -293,7 +301,6 @@ body.resizing #scenery{pointer-events:none!important}
     <iframe id="scenery" src="play/index.html?backdrop" title="The Grug lobby: your character and the minigames" allow="fullscreen; gamepad"></iframe>
     <canvas id="view" aria-label="3D preview of the Minecraft skin"></canvas>
     <header class="bar">
-      <a class="back" href="/roblox-to-minecraft/" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></a>
       <div class="seg" id="bodySw" role="group" aria-label="Body"><button type="button" data-body="mc" aria-pressed="true">Minecraft</button><button type="button" data-body="avatar" aria-pressed="false">Blocky</button><button type="button" data-body="kenney" aria-pressed="false">Kenney</button></div>
       <button class="mkt" id="market" type="button" aria-haspopup="dialog" aria-label="Marketplace" title="Marketplace"><svg viewBox="0 0 24 24"><path d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.7 15.7 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.4 1.6 17.3A17 17 0 0 0 6.9 20l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.6 0l.4.3-1.7.8L17 20a17 17 0 0 0 5.3-2.7c.4-4.6-.7-8.5-3-12zM8.5 14.9c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg></button>
       <a class="logo" href="/" aria-label="Grug Digital home"><img src="/static/grug/logo-tile.svg" alt=""></a>
@@ -325,6 +332,7 @@ body.resizing #scenery{pointer-events:none!important}
       <button role="tab" data-tab="avatars" data-for="mc" aria-selected="true">Avatars</button>
       <button role="tab" data-tab="clothing" data-for="mc" aria-selected="false">Clothing</button>
       <button role="tab" data-tab="body" data-for="mc" aria-selected="false">Body</button>
+      <button role="tab" data-tab="hats" data-for="mc" aria-selected="false">Hats</button>
       <button role="tab" data-tab="outfit" data-for="rk" aria-selected="false">Clothing</button>
       <button role="tab" data-tab="acc" data-for="rk" aria-selected="false">Accessories</button>
       <button role="tab" data-tab="look" data-for="rk" aria-selected="false">Body</button>
@@ -352,8 +360,12 @@ body.resizing #scenery{pointer-events:none!important}
       <div class="grid" id="outfits"></div>
     </div>
     <div class="pane" data-pane="acc" role="tabpanel" hidden>
-      <div class="chips" id="achips"><button data-slot="hat" aria-pressed="true">Hats</button><button data-slot="face" aria-pressed="false">Face</button></div>
+      <div class="chips" id="achips"><button data-slot="eyewear" aria-pressed="true">Glasses</button><button data-slot="sound" aria-pressed="false">Headphones</button><button data-slot="earrings" aria-pressed="false">Earrings</button><button data-slot="necklaces" aria-pressed="false">Necklace</button><button data-slot="purses" aria-pressed="false">Bag</button><button data-slot="back" aria-pressed="false">Sword</button></div>
       <div class="grid" id="accs"></div>
+    </div>
+    <div class="pane" data-pane="hats" role="tabpanel" hidden>
+      <div class="chips" id="hchips"><button data-hk="hat" aria-pressed="true">Hats</button><button data-hk="hair" aria-pressed="false">Hair</button></div>
+      <div class="grid" id="bwHats"></div>
     </div>
     <div class="pane" data-pane="look" role="tabpanel" hidden>
       <div class="chips" id="lchips"><button data-sec="tone" aria-pressed="true">Skin Tone</button><button data-sec="hair" aria-pressed="false">Hair</button><button data-sec="kbody" id="kbChip" aria-pressed="false">Body Type</button></div>
@@ -426,8 +438,8 @@ body.resizing #scenery{pointer-events:none!important}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="/static/pearls.js"></script>
-<script src="play/acc.js"></script>
 <script src="studio.js"></script>
+<script src="vcursor.js"></script>
 <script>
 /* The page: Avatars (a Roblox username → their classic shirt, T-shirt, pants and body colours: the only way in, the
    owner's call), Clothing (what has been converted, tap to wear), Body (skin tones and the player's colours), and the
@@ -705,6 +717,7 @@ addEventListener('message', e => {
   if (!e.data || e.source !== stageWin()) return;
   if (e.data.type === 'grug-backdrop-ready') { document.querySelector('.stage').classList.add('live'); sendSkin(); sendAvatar(); toStage({ type: 'grug-claimed', ids: claimedIds() }); }
   else if (e.data.type === 'grug-play-exit') leavePlay(false);
+  else if (e.data.type === 'grug-esc') escNow();
 });
 addEventListener('grug:minecraft', e => { if (e.detail && e.detail.type === 'skin') sendSkin(); });
 const spin = () => { if (live()) toStage({ type: 'grug-orbit-spin', ms: 2800 }); else MC.spin(2800); };
@@ -730,7 +743,10 @@ function leavePlay(tell){
 $('#playGo').addEventListener('click', play);
 $('#playEdit').addEventListener('click', () => leavePlay(true));
 $('#playView').addEventListener('click', () => { view = view ? 0 : 1; $('#playViewName').textContent = view ? 'First person' : 'Third person'; toStage({ type: 'grug-view', view }); $('#scenery').focus(); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && $('#app').classList.contains('playing')) leavePlay(true); });
+// Esc: the editor and the game in turn (a card that is open closes first, by its own handler). The world sends its own
+// Esc here too (grug-esc), and the cursor (vcursor.js) sends one when the browser lets go of the mouse.
+const escNow = () => { if (modalOpen()) return; if ($('#app').classList.contains('playing')) leavePlay(true); else play(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') escNow(); }, true);
 
 /* ---------- the first visit: a username, a look at who that is, then OK and their skin turns round ---------- */
 const startCard = $('#start');
@@ -846,36 +862,40 @@ $('#ownGo').addEventListener('click', () => {
 
 /* ---------- Minecraft, Blocky or Kenney: the bar's switch (everyone starts in Minecraft). All three are you in the lobby,
    in the same world: the Minecraft skin is this page's Roblox clothes; Blocky and Kenney share a look of their own, the
-   Grug Wardrobe's shirts and pants, a hat and a face piece (play/acc.js), skin and hair, and Kenney's body type. Kept in
-   db.look; the world gets it as grug-avatar. ---------- */
+   Grug Wardrobe's shirts and pants, the Character Studio's Clothing tab pieces (play/acc/), skin and hair, and Kenney's body
+   type, in db.look; the Minecraft character wears Blockwear's hats and hair (play/hats/), in db.bw. The world gets both as
+   grug-avatar. ---------- */
 const tplUrl = (id, part) => /^look-/.test(id) ? `/character/looks/${id.slice(5)}/${part}.png` : `/character/wardrobe/${id}/${part}.webp`;   // the Looks keep theirs as PNGs
 const WARDROBE = [["aerobics", "80s Aerobics"], ["breton-stripe", "Breton Stripe"], ["builder", "Construction"], ["business", "Business Suit"], ["camo-hoodie", "Orange Camo"], ["chef", "Chef"], ["cyberpunk", "Cyberpunk"], ["festive", "Festive Sweater"], ["firefighter", "Firefighter"], ["football", "Gridiron"], ["hiker", "Hiker"], ["karate", "Karate Gi"], ["linen-suit", "Summer Linen"], ["look-flannel", "Lumberjack"], ["look-grug", "Grug"], ["look-medic", "Medic"], ["look-racer", "Racer"], ["look-ranger", "Ranger"], ["look-scavenger", "Scavenger"], ["look-skater", "Skater"], ["look-snow-rider", "Snow Rider"], ["mechanic", "Mechanic"], ["mummy", "Mummy"], ["pirate", "Pirate Captain"], ["police", "Police Officer"], ["pumpkin", "Pumpkin Patch"], ["royal", "Royal"], ["scientist", "Scientist"], ["skeleton", "Skeleton"], ["star-captain", "Star Captain"], ["techwear", "Techwear"], ["tie-dye", "Tie-Dye Summer"], ["tuxedo", "Tuxedo"], ["vampire", "Vampire"], ["velvet-blazer", "Velvet Blazer"], ["viking", "Viking"], ["witch", "Witch"], ["wizard", "Wizard"], ["zombie", "Zombie"]];   // [id, name]: character/wardrobe/<id>/ (shirt.webp, pants.webp; top.webp, bottom.webp pictures)
 const HAIRS = ['#2b1d14', '#4a2c1a', '#8a5a2b', '#d8b26a', '#1b1b1b', '#b5462e', '#e9e0c8', '#5a3b8c', '#2f6fd8', '#f27fb2'];
 const KBODIES = [['feminine', 'Feminine'], ['large', 'Masculine'], ['medium', 'Medium'], ['small', 'Small']];
-const ACCS = window.GRUG_ACC || [];
-db.look = Object.assign({ shirt: 'look-grug', pants: 'look-grug', tone: '#eab892', hair: '#4a2c1a', hat: null, face: null, knBody: 'medium' }, db.look || {});
-let body = 'mc', oPart = 'shirt', aSlot = 'hat', lSec = 'tone';
+db.look = Object.assign({ shirt: 'look-grug', pants: 'look-grug', tone: '#eab892', hair: '#4a2c1a', acc: {}, knBody: 'medium' }, db.look || {});
+if (!db.look.acc || typeof db.look.acc !== 'object') db.look.acc = {};
+delete db.look.hat; delete db.look.face;   // the first lobby's own boxes, gone
+db.bw = Object.assign({ hat: null, hair: null }, db.bw || {});   // Blockwear: the Minecraft character's hat and hair
+let body = 'mc', oPart = 'shirt', aSlot = 'eyewear', lSec = 'tone', hKind = 'hat';
 const KIND = { mc: 'mc', avatar: 'r6', kenney: 'kn' };
-const sendAvatar = () => toStage({ type: 'grug-avatar', av: Object.assign({ kind: KIND[body] }, db.look) });
-// an accessory's picture for its tile: the boxes from the front, nearest last
-function accPic(a){
-  const c = cnv(120, 120), x = c.getContext('2d'), S = 64, ox = 60, oy = 104;
-  x.fillStyle = '#e8c39e'; x.fillRect(ox - 0.5 * S, oy - S, S, S);   // the head it sits on
-  x.fillStyle = '#1d1d1f'; x.fillRect(ox - 0.2 * S, oy - 0.45 * S, 6, 10); x.fillRect(ox + 0.12 * S, oy - 0.45 * S, 6, 10);
-  [...a.boxes].sort((p, q) => p[5] - q[5]).forEach(([x0, y0, z0, x1, y1, z1, col, tile]) => {
-    x.fillStyle = tile === 'gold' ? '#f2c13a' : tile === 'iron' ? '#d9d9d9' : col;
-    x.fillRect(ox + x0 * S, oy - y1 * S, (x1 - x0) * S, (y1 - y0) * S);
-  });
-  c.className = 'acc'; return c;
+const sendAvatar = () => toStage({ type: 'grug-avatar', av: Object.assign({ kind: KIND[body] }, db.look, { bw: db.bw }) });
+// the pieces: Blockwear's (play/hats/) for Minecraft, the Character Studio's Clothing tab (play/acc/) for Blocky and Kenney
+const ACC_N = { eyewear: 15, earrings: 10, sound: 10, necklaces: 10, purses: 8, back: 8 };
+let BW = [], ACCNAME = {};
+fetch('play/hats/index.json').then(r => r.json()).then(l => { BW = l.map(h => ({ id: h.id, name: h.name, kind: h.kind })); drawBW(); }).catch(() => {});
+fetch('play/acc/index.json').then(r => r.json()).then(l => { l.forEach(p => { ACCNAME[p.kind + '-' + p.n] = p.name; }); drawRK(); }).catch(() => {});
+function drawBW(){
+  const cur = db.bw[hKind], list = BW.filter(h => h.kind === hKind);
+  $('#bwHats').innerHTML = tile((cur ? '' : 'on') + ' none', 'None', '', 'data-bw=""') + list.map(h => tile(cur === h.id ? 'on' : '', `<img alt="" loading="lazy" src="play/hats/thumbs/${h.id}.webp">`, h.name, `data-bw="${h.id}"`)).join('');
+  document.querySelectorAll('#hchips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hk === hKind)));
 }
+$('#bwHats').addEventListener('click', e => { const b = e.target.closest('[data-bw]'); if (!b) return; db.bw[hKind] = b.dataset.bw || null; persist(); drawBW(); sendAvatar(); });
+$('#hchips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { hKind = b.dataset.hk; drawBW(); } });
 function drawRK(){
   const L = db.look;
   // Clothing: the Wardrobe's shirts (their top pictures) or pants (their bottom pictures)
   $('#outfits').innerHTML = WARDROBE.map(([id, nm]) => tile(L[oPart] === id ? 'on' : '', `<img alt="" loading="lazy" src="/character/wardrobe/${id}/${oPart === 'shirt' ? 'top' : 'bottom'}.webp">`, nm, `data-outfit="${id}"`)).join('');
-  // Accessories: none, then the slot's pieces
-  const list = ACCS.filter(a => a.slot === aSlot);
-  $('#accs').innerHTML = tile((L[aSlot] ? '' : 'on') + ' none', 'None', '', 'data-acc=""') + list.map(a => tile(L[aSlot] === a.id ? 'on' : '', '<span data-accpic></span>', a.name, `data-acc="${a.id}"`)).join('');
-  $('#accs').querySelectorAll('[data-accpic]').forEach((sp, i) => sp.replaceWith(accPic(list[i])));
+  // Accessories: none, then the kind's pieces (the Character Studio's own, with their pictures)
+  const cur = L.acc[aSlot];
+  $('#accs').innerHTML = tile((cur == null ? 'on' : '') + ' none', 'None', '', 'data-acc=""') + Array.from({ length: ACC_N[aSlot] }, (_, n) =>
+    tile(cur === n ? 'on' : '', `<img alt="" loading="lazy" src="play/acc/${aSlot}-${n}-t.webp">`, ACCNAME[aSlot + '-' + n] || '', `data-acc="${n}"`)).join('');
   // Body: skin tones, hair colours, or Kenney's four bodies
   $('#looks').innerHTML = lSec === 'tone' ? TONES.map(h => tile(L.tone === h ? 'on' : '', `<span class="tone" style="background:${h}"></span>`, '', `data-tone="${h}" aria-label="Skin tone ${h}"`)).join('')
     : lSec === 'hair' ? HAIRS.map(h => tile(L.hair === h ? 'on' : '', `<span class="tone" style="background:${h}"></span>`, '', `data-hair="${h}" aria-label="Hair ${h}"`)).join('')
@@ -887,7 +907,7 @@ function drawRK(){
 }
 const lookChanged = () => { persist(); drawRK(); sendAvatar(); skinPic(); };
 $('#outfits').addEventListener('click', e => { const b = e.target.closest('[data-outfit]'); if (!b) return; db.look[oPart] = b.dataset.outfit; lookChanged(); });
-$('#accs').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (!b) return; db.look[aSlot] = b.dataset.acc || null; lookChanged(); });
+$('#accs').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (!b) return; if (b.dataset.acc === '') delete db.look.acc[aSlot]; else db.look.acc[aSlot] = +b.dataset.acc; lookChanged(); });
 $('#looks').addEventListener('click', e => { const b = e.target.closest('.t'); if (!b) return;
   if (b.dataset.tone) db.look.tone = b.dataset.tone; else if (b.dataset.hair) db.look.hair = b.dataset.hair; else if (b.dataset.kbody) db.look.knBody = b.dataset.kbody; lookChanged(); });
 $('#ochips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { oPart = b.dataset.part; drawRK(); } });
@@ -907,7 +927,7 @@ $('#bodySw').addEventListener('click', e => { const b = e.target.closest('[data-
 /* ---------- walking while you dress: keys pressed with the panel in focus go to the world (not while typing) ---------- */
 const GAME_KEYS = /^(Key[WASDR]|Arrow(Up|Down|Left|Right)|Space|Shift(Left|Right))$/;
 const typing = e => e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
-const modalOpen = () => !$('#start').hidden || !$('#skinCard').hidden || !$('#rewardCard').hidden || $('#marketCard').classList.contains('open');
+const modalOpen = () => !$('#start').hidden || !$('#skinCard').hidden || !$('#rewardCard').hidden || $('#marketCard').classList.contains('open') || !!document.querySelector('#sheet.open, .shop.open');
 ['keydown', 'keyup'].forEach(t => addEventListener(t, e => {
   if (typing(e) || modalOpen() || !GAME_KEYS.test(e.code)) return;
   e.preventDefault();
