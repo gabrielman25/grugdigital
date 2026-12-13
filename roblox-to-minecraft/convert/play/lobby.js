@@ -838,13 +838,14 @@ const shadeOf = (nw) => clamp(0.8 + 0.2 * nw[1] - 0.15 * Math.abs(nw[0]), 0.5, 1
    level above is tried, and if that one can't hold, it isn't tried again for a while (a minute, then two, then four).
    Nothing counts while the tab is away, or for a few seconds after it comes back or the page loads. */
 const QA_LEVELS = [{ res: 0.6, lamps: 32, rim: true }, { res: 0.5, lamps: 24, rim: true }, { res: 0.42, lamps: 12, rim: true }, { res: 0.36, lamps: 8, rim: false }, { res: 0.3, lamps: 4, rim: false }];
-const QA = { level: 0, lamps: 32, rim: true, n: 0, t0: 0, good: 0, last: 0, trial: -1, hold: 0, wait: 60000, skip: 0 };
+const QA = { pin: -1, level: 0, lamps: 32, rim: true, n: 0, t0: 0, good: 0, last: 0, trial: -1, hold: 0, wait: 60000, skip: 0 };
 function qaSet(l) {
   QA.level = l; const L = QA_LEVELS[l]; QA.lamps = L.lamps; QA.rim = L.rim;
   if (typeof LOBBY !== 'undefined' && LOBBY.RES !== L.res) { LOBBY.RES = L.res; if (typeof resize === 'function') resize(); }
 }
 function qaFrame(now) {
   requestAnimationFrame(qaFrame);
+  if (QA.pin >= 0) return;   // pinned (for filming: LOBBY.qualityPin)
   if (document.hidden) { QA.skip = now + 3000; QA.n = 0; QA.t0 = 0; return; }
   if (now < QA.skip || now < 6000) return;
   if (!QA.t0) { QA.t0 = now; QA.n = 0; return; }
@@ -1855,6 +1856,6 @@ function catchUp() {
 setInterval(() => { if (document.hidden) catchUp(); }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
 
-return { box, mcRound: () => mcRound(), quality: () => ({ level: QA.level, ...QA_LEVELS[QA.level] }), RES: 0.6, RBX, Y, FALL_Y, SPAWN, sky, lights, stunned, start, startRound, GAMES, ready, tick, draw, overlay, setStatus, fell, esc, camera, faceCam, kind, pose, setAvatar,
+return { box, mcRound: () => mcRound(), quality: () => ({ level: QA.level, ...QA_LEVELS[QA.level] }), qualityPin: l => { QA.pin = l == null ? -1 : l; if (l != null) qaSet(l); }, RES: 0.6, RBX, Y, FALL_Y, SPAWN, sky, lights, stunned, start, startRound, GAMES, ready, tick, draw, overlay, setStatus, fell, esc, camera, faceCam, kind, pose, setAvatar,
   status: () => me.status, G, NPCS, COURSE, CAM, ME, roundObby: () => ROUND_OBBY, buildRoundObby, clearRoundObby };
 })();
