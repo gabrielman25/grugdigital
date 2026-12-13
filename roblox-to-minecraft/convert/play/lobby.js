@@ -884,6 +884,14 @@ function accPiece(kind, n, body) {
   }).catch(() => {});
   return null;
 }
+const T0W = () => T(0, 4);   // the white wool tile, for things drawn in one colour (hair)
+// you, with the studio's head: its mesh, its face picture and its hair in one colour (from the converter's head maker)
+function setHead(d) {
+  const mk = g => g && g.p && g.p.length ? { P: g.p, N: g.n, T: g.t || null, I: g.i, nv: g.p.length / 3, W: new Float32Array(g.p.length / 3 * 4) } : null;
+  if (ME.headTex) try { gl.deleteTexture(ME.headTex); } catch (e) {}
+  ME.headMesh = mk(d.head); ME.hairMesh = mk(d.hair); ME.headTex = d.tex ? glTex(d.tex, true) : null;
+  const h = String(d.color || '#5a3a22').replace('#', ''); ME.hairRGB = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255 || 0);
+}
 // a character's frame as a matrix: what xfFor does (model units to the world, camera-relative), for whole meshes
 function xfMat(x, y, z, yaw, s) {
   const Rx = Math.cos(yaw), Rz = -Math.sin(yaw), Fx = -Math.sin(yaw), Fz = -Math.cos(yaw), m = new Float32Array(16);
@@ -891,15 +899,16 @@ function xfMat(x, y, z, yaw, s) {
 }
 const mScaleT = (tx, ty, tz, sx, sy, sz) => { const m = new Float32Array(16); m[0] = sx; m[5] = sy; m[10] = sz; m[12] = tx; m[13] = ty; m[14] = tz; m[15] = 1; return m; };
 // a studio piece: every corner moved by M (and its normal turned for the shading), then its triangles
-function emitMesh(mb, r, M, L) {
-  const { P, N, T, I, nv, W } = r;
+function emitMesh(mb, r, M, L, rgb) {
+  const { P, N, T, I, nv, W } = r, WT = T0W(), wu = tu(WT, 0.5), wv = tv(WT, 0.5), cr = rgb ? rgb[0] : 1, cg = rgb ? rgb[1] : 1, cb = rgb ? rgb[2] : 1;
   for (let i = 0; i < nv; i++) {
     const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], nx = N[i * 3], ny = N[i * 3 + 1], nz = N[i * 3 + 2];
     W[i * 4] = M[0] * x + M[4] * y + M[8] * z + M[12]; W[i * 4 + 1] = M[1] * x + M[5] * y + M[9] * z + M[13]; W[i * 4 + 2] = M[2] * x + M[6] * y + M[10] * z + M[14];
     const qx = M[0] * nx + M[4] * ny + M[8] * nz, qy = M[1] * nx + M[5] * ny + M[9] * nz, qz = M[2] * nx + M[6] * ny + M[10] * nz, l = Math.hypot(qx, qy, qz) || 1;
     W[i * 4 + 3] = clamp(0.8 + 0.2 * qy / l - 0.15 * Math.abs(qx / l), 0.5, 1) * 255 | 0;
   }
-  for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 4; k++) { const v = I[t + (k > 2 ? 2 : k)], sh = W[v * 4 + 3]; mb.v(W[v * 4], W[v * 4 + 1], W[v * 4 + 2], T[v * 2], T[v * 2 + 1], sh, sh, sh, 255, L[0], L[1]); }
+  for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 4; k++) { const v = I[t + (k > 2 ? 2 : k)], sh = W[v * 4 + 3];
+    mb.v(W[v * 4], W[v * 4 + 1], W[v * 4 + 2], T ? T[v * 2] : wu, T ? T[v * 2 + 1] : wv, sh * cr, sh * cg, sh * cb, 255, L[0], L[1]); }
 }
 // a Blockwear piece: its quads, from its texels (an animated one shows its frame for now). Blockwear's head units (the front
 // at -z, 0 at the foot of the head, 1 = the head's 8 pixels) become the Minecraft model's pixels (the head at 24 to 32, the front at +z)
@@ -923,6 +932,11 @@ function drawPieces(e, near, light) {
     for (const id of [bw.hair, bw.hat]) { const r = bwPiece(id); if (!r) continue; MBN.n = 0; emitBW(MBN, r, f.M, f.L); drawMB(npcMesh, MBN, r.tex); }
     return;
   }
+  if (e.headMesh && e.headTex) {   // the Character Studio's head (its shape and painted face) and hair: see headmaker.js
+    const M = e.kind === 'r6' ? f.M : mMul(f.XF, mMul(f.HM, f.HB));
+    MBN.n = 0; emitMesh(MBN, e.headMesh, M, f.L); drawMB(npcMesh, MBN, e.headTex);
+    if (e.hairMesh) { MBN.n = 0; emitMesh(MBN, e.hairMesh, M, f.L, e.hairRGB); drawMB(npcMesh, MBN, atlasTex); }
+  }
   const acc = e.look && e.look.acc; if (!acc) return;
   for (const k of ACC_ORDER) {
     if (acc[k] == null) continue;
@@ -943,7 +957,7 @@ function emitChar(e, partial, ex, ey, ez) {
     e._f = { M: xfMat(x, y, z, yaw, 1.8 / 32), L }; return; }
   if (e.kind === 'r6') {
     const xf = xfFor(x, y, z, yaw, 1.8 / 5.2);
-    for (const p of ['head', 'body', 'rarm', 'larm', 'rleg', 'lleg']) box(MBN, R6_GEO[p], R6_UV[p], TW, HEADY + HS, R6_PIV[p], rot[p] || 0, xf, L[0], L[1]);
+    for (const p of ['head', 'body', 'rarm', 'larm', 'rleg', 'lleg']) if (p !== 'head' || !e.headMesh) box(MBN, R6_GEO[p], R6_UV[p], TW, HEADY + HS, R6_PIV[p], rot[p] || 0, xf, L[0], L[1]);
     e._f = { M: xfMat(x, y, z, yaw, 1.8 / 5.2), L };
     return;
   }
@@ -962,7 +976,7 @@ function emitChar(e, partial, ex, ey, ez) {
   const j = R.j, hw = 0.6, hb = j.neck - 0.22, ht = hb + 1.18, hz = j.headZ;
   const hxf = (p, w) => { if (!w) { const q = [HM[0] * p[0] + HM[4] * p[1] + HM[8] * p[2], HM[1] * p[0] + HM[5] * p[1] + HM[9] * p[2], HM[2] * p[0] + HM[6] * p[1] + HM[10] * p[2]]; return xf(q, 0); }
     return xf([HM[0] * p[0] + HM[4] * p[1] + HM[8] * p[2] + HM[12], HM[1] * p[0] + HM[5] * p[1] + HM[9] * p[2] + HM[13], HM[2] * p[0] + HM[6] * p[1] + HM[10] * p[2] + HM[14]], 1); };
-  box(MBN, [[-hw, hb, hz - hw], [hw, ht, hz + hw]], HEAD_UV, TW, HEADY + HS, null, 0, hxf, L[0], L[1]);
+  if (!e.headMesh) box(MBN, [[-hw, hb, hz - hw], [hw, ht, hz + hw]], HEAD_UV, TW, HEADY + HS, null, 0, hxf, L[0], L[1]);
   const ky = (ht - hb) / 1.25;
   e._f = { XF: xfMat(x, y, z, yaw, s), HM, HB: mScaleT(0, hb - 4 * ky, hz, 1, ky, 1), L };
 }
@@ -1404,6 +1418,7 @@ addEventListener('message', e => {
   if (d.type === 'grug-key') { if (!key(d.code, !!d.down, !!d.repeat) && typeof KEYMAP !== 'undefined') {
       if (KEYMAP[d.code]) input[KEYMAP[d.code]] = d.down ? 1 : 0; else if (d.code === 'Space') input.jump = !!d.down; } }
   else if (d.type === 'grug-avatar') setAvatar(d.av);
+  else if (d.type === 'grug-head') setHead(d);
   else if (d.type === 'grug-claimed') claimed = new Set(d.ids || []);
   else if (d.type === 'grug-play') setPanel(false);
   else if (d.type === 'grug-edit') setPanel(true);

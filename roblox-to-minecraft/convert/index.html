@@ -285,6 +285,16 @@ body.resizing #scenery{pointer-events:none!important}
   .chips{margin-bottom:.55rem}.chips button{padding:.38rem .8rem;font-size:.9rem}.search{height:2.4rem;margin-bottom:.55rem}
 }
 .app.playing ~ .rate{display:none!important}
+/* Head, Hair and Face (Blocky and Kenney): the studio's own choices (play/studio/ pictures), its sliders, colour dots */
+.t img.st{border-radius:10px}
+.adjs{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.35rem .9rem;margin:0 0 .8rem}
+.adjs:empty{display:none}
+.adj{display:flex;flex-direction:column;gap:.15rem;font:600 .9rem/1.2 var(--display);color:var(--sub)}
+.adj input{width:100%;accent-color:#9be338;height:1.6rem}
+.swatches{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 .8rem}
+.swatches:empty{display:none}
+.swatches button{width:2.3rem;height:2.3rem;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25);padding:0}
+.swatches button[aria-pressed=true]{border-color:#9be338}
 /* Play: big, in the middle of the bottom of the world, gently pulsing (the owner's call, December 2026) */
 .playbtn{left:50%;right:auto;bottom:1.1rem;transform:translateX(-50%);height:4.3rem;padding:0 2.5rem 0 2.1rem;gap:.75rem;font-size:1.75rem;z-index:4;
   box-shadow:0 6px 0 #6fae1e,0 .8rem 2rem rgba(0,0,0,.35);animation:playPulse 2.2s ease-in-out infinite}
@@ -333,6 +343,9 @@ body.resizing #scenery{pointer-events:none!important}
       <button role="tab" data-tab="clothing" data-for="mc" aria-selected="false">Clothing</button>
       <button role="tab" data-tab="body" data-for="mc" aria-selected="false">Body</button>
       <button role="tab" data-tab="hats" data-for="mc" aria-selected="false">Hats</button>
+      <button role="tab" data-tab="head" data-for="rk" aria-selected="false">Head</button>
+      <button role="tab" data-tab="hairs" data-for="rk" aria-selected="false">Hair</button>
+      <button role="tab" data-tab="face" data-for="rk" aria-selected="false">Face</button>
       <button role="tab" data-tab="outfit" data-for="rk" aria-selected="false">Clothing</button>
       <button role="tab" data-tab="acc" data-for="rk" aria-selected="false">Accessories</button>
       <button role="tab" data-tab="look" data-for="rk" aria-selected="false">Body</button>
@@ -355,6 +368,20 @@ body.resizing #scenery{pointer-events:none!important}
       <div class="chips"><button aria-pressed="true" tabindex="-1">Skin Tone</button></div>
       <div class="grid" id="tones"></div>
     </div>
+    <div class="pane" data-pane="head" role="tabpanel" hidden>
+      <div class="adjs" id="headAdj"></div>
+      <div class="grid" id="heads"></div>
+    </div>
+    <div class="pane" data-pane="hairs" role="tabpanel" hidden>
+      <div class="swatches" id="hairCols"></div>
+      <div class="grid" id="hairStyles"></div>
+    </div>
+    <div class="pane" data-pane="face" role="tabpanel" hidden>
+      <div class="chips" id="fchips"><button data-fp="eye" aria-pressed="true">Eyes</button><button data-fp="brow" aria-pressed="false">Brows</button><button data-fp="mouth" aria-pressed="false">Mouth</button></div>
+      <div class="swatches" id="browCols"></div>
+      <div class="adjs" id="faceAdj"></div>
+      <div class="grid" id="faces"></div>
+    </div>
     <div class="pane" data-pane="outfit" role="tabpanel" hidden>
       <div class="chips" id="ochips"><button data-part="shirt" aria-pressed="true">Shirts</button><button data-part="pants" aria-pressed="false">Pants</button></div>
       <div class="grid" id="outfits"></div>
@@ -368,7 +395,7 @@ body.resizing #scenery{pointer-events:none!important}
       <div class="grid" id="bwHats"></div>
     </div>
     <div class="pane" data-pane="look" role="tabpanel" hidden>
-      <div class="chips" id="lchips"><button data-sec="tone" aria-pressed="true">Skin Tone</button><button data-sec="hair" aria-pressed="false">Hair</button><button data-sec="kbody" id="kbChip" aria-pressed="false">Body Type</button></div>
+      <div class="chips" id="lchips"><button data-sec="tone" aria-pressed="true">Skin Tone</button><button data-sec="kbody" id="kbChip" aria-pressed="false">Body Type</button></div>
       <div class="grid" id="looks"></div>
     </div>
     <p class="legal"><b>Roblox to Minecraft Skin Converter</b> · free, by <a href="/">Grug Digital</a> · not affiliated with Roblox or Mojang</p>
@@ -440,6 +467,9 @@ body.resizing #scenery{pointer-events:none!important}
 <script src="/static/pearls.js"></script>
 <script src="studio.js"></script>
 <script src="vcursor.js"></script>
+<script src="headmaker.js"></script>
+<script src="play/gear.js"></script>
+<script src="/static/grug/profile.js"></script>
 <script>
 /* The page: Avatars (a Roblox username → their classic shirt, T-shirt, pants and body colours: the only way in, the
    owner's call), Clothing (what has been converted, tap to wear), Body (skin tones and the player's colours), and the
@@ -715,7 +745,7 @@ const toStage = msg => { try { stageWin().postMessage(msg, '*'); } catch (e) {} 
 const sendSkin = () => { const png = MC.skinDataURL(); if (png) toStage({ type: 'grug-skin', png }); };
 addEventListener('message', e => {
   if (!e.data || e.source !== stageWin()) return;
-  if (e.data.type === 'grug-backdrop-ready') { document.querySelector('.stage').classList.add('live'); sendSkin(); sendAvatar(); toStage({ type: 'grug-claimed', ids: claimedIds() }); }
+  if (e.data.type === 'grug-backdrop-ready') { document.querySelector('.stage').classList.add('live'); sendSkin(); sendAvatar(); sendHead(true); toStage({ type: 'grug-claimed', ids: claimedIds() }); }
   else if (e.data.type === 'grug-play-exit') leavePlay(false);
   else if (e.data.type === 'grug-esc') escNow();
 });
@@ -869,7 +899,9 @@ const tplUrl = (id, part) => /^look-/.test(id) ? `/character/looks/${id.slice(5)
 const WARDROBE = [["aerobics", "80s Aerobics"], ["breton-stripe", "Breton Stripe"], ["builder", "Construction"], ["business", "Business Suit"], ["camo-hoodie", "Orange Camo"], ["chef", "Chef"], ["cyberpunk", "Cyberpunk"], ["festive", "Festive Sweater"], ["firefighter", "Firefighter"], ["football", "Gridiron"], ["hiker", "Hiker"], ["karate", "Karate Gi"], ["linen-suit", "Summer Linen"], ["look-flannel", "Lumberjack"], ["look-grug", "Grug"], ["look-medic", "Medic"], ["look-racer", "Racer"], ["look-ranger", "Ranger"], ["look-scavenger", "Scavenger"], ["look-skater", "Skater"], ["look-snow-rider", "Snow Rider"], ["mechanic", "Mechanic"], ["mummy", "Mummy"], ["pirate", "Pirate Captain"], ["police", "Police Officer"], ["pumpkin", "Pumpkin Patch"], ["royal", "Royal"], ["scientist", "Scientist"], ["skeleton", "Skeleton"], ["star-captain", "Star Captain"], ["techwear", "Techwear"], ["tie-dye", "Tie-Dye Summer"], ["tuxedo", "Tuxedo"], ["vampire", "Vampire"], ["velvet-blazer", "Velvet Blazer"], ["viking", "Viking"], ["witch", "Witch"], ["wizard", "Wizard"], ["zombie", "Zombie"]];   // [id, name]: character/wardrobe/<id>/ (shirt.webp, pants.webp; top.webp, bottom.webp pictures)
 const HAIRS = ['#2b1d14', '#4a2c1a', '#8a5a2b', '#d8b26a', '#1b1b1b', '#b5462e', '#e9e0c8', '#5a3b8c', '#2f6fd8', '#f27fb2'];
 const KBODIES = [['feminine', 'Feminine'], ['large', 'Masculine'], ['medium', 'Medium'], ['small', 'Small']];
-db.look = Object.assign({ shirt: 'look-grug', pants: 'look-grug', tone: '#eab892', hair: '#4a2c1a', acc: {}, knBody: 'medium' }, db.look || {});
+db.look = Object.assign({ shirt: 'look-grug', pants: 'look-grug', tone: '#eab892', hair: '#7a4b2a', acc: {}, knBody: 'medium',
+  head: 'Classic', headSize: 1.1, style: 'Swept & long', eyes: 0, brows: 0, mouth: 0, browColor: '#2a1d18', adj: {} }, db.look || {});
+if (!db.look.adj || typeof db.look.adj !== 'object') db.look.adj = {};
 if (!db.look.acc || typeof db.look.acc !== 'object') db.look.acc = {};
 delete db.look.hat; delete db.look.face;   // the first lobby's own boxes, gone
 db.bw = Object.assign({ hat: null, hair: null }, db.bw || {});   // Blockwear: the Minecraft character's hat and hair
@@ -888,8 +920,49 @@ function drawBW(){
 }
 $('#bwHats').addEventListener('click', e => { const b = e.target.closest('[data-bw]'); if (!b) return; db.bw[hKind] = b.dataset.bw || null; persist(); drawBW(); sendAvatar(); });
 $('#hchips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { hKind = b.dataset.hk; drawBW(); } });
-function drawRK(){
+/* ---------- Head, Hair and Face: the Character Studio's own (the head maker, headmaker.js, runs it out of sight) ---------- */
+const HEADS = ['Classic', 'Round', 'Egg', 'Heart', 'Square', 'Chubby', 'Slim', 'Pear', 'Diamond', 'Chin', 'Bell', 'Jaw'];
+const STYLES = ['None', 'Swept & long', 'Bob & fringe', 'Swoop & flick', 'Buzz', 'Crop', 'Side part', 'Spiky', 'Bowl', 'Puff', 'Curtains', 'Choppy bob', 'Long & straight', 'Wavy & long', 'Pigtails', 'Twin tails', 'Ponytail', 'High pony & fringe', 'Top bun', 'Twin buns', 'Braids', 'Sprout', 'Mohawk'];
+const FACE_N = { eye: 45, brow: 18, mouth: 12 }, FACE_KEY = { eye: 'eyes', brow: 'brows', mouth: 'mouth' };
+const HCOLS = {"black": "#1b1b1f", "dark brown": "#2a1d18", "brown": "#5a3a22", "chestnut": "#7a4b2a", "caramel": "#a8703a", "golden": "#d9a441", "blonde": "#f1d27a", "red": "#c2452d", "ginger": "#e8743b", "grey": "#8e8e96", "white": "#ece8df", "pink": "#ff8fc2", "blue": "#8aa8ff", "teal": "#4fd8c4", "lime": "#9be338", "lavender": "#c59bff"};
+let fPart = 'eye';
+const stPic = (cat, k) => `<img class="st" alt="" loading="lazy" src="play/studio/${cat}-${k}.webp">`;
+const swatches = (cur, attr) => Object.entries(HCOLS).map(([nm, h]) => `<button type="button" ${attr}="${h}" aria-pressed="${String(cur === h)}" aria-label="${nm}" title="${nm}" style="background:${h}"></button>`).join('');
+const slider = (id, label, lo, hi, step, v) => `<label class="adj">${label}<input type="range" id="${id}" min="${lo}" max="${hi}" step="${step}" value="${v}"></label>`;
+function drawStudio(){
   const L = db.look;
+  $('#heads').innerHTML = HEADS.map((nm, k) => tile(L.head === nm ? 'on' : '', stPic('head', k), nm, `data-head="${nm}"`)).join('');
+  $('#headAdj').innerHTML = slider('adjHead', 'Head size', 0.8, 1.3, 0.01, L.headSize);
+  $('#hairCols').innerHTML = swatches(L.hair, 'data-hcol');
+  $('#hairStyles').innerHTML = STYLES.map((nm, k) => tile(L.style === nm ? 'on' : '', stPic('hair', k), nm, `data-style="${nm}"`)).join('');
+  const cur = L[FACE_KEY[fPart]] | 0, a = Object.assign(GrugHeadMaker.adj0(fPart), L.adj[fPart] || {});
+  $('#faces').innerHTML = Array.from({ length: FACE_N[fPart] }, (_, k) => tile(cur === k ? 'on' : '', stPic(fPart, k), '', `data-face="${k}"`)).join('');
+  document.querySelectorAll('#faces .t .nm').forEach(n => { if (!n.textContent) n.remove(); });
+  $('#faceAdj').innerHTML = GrugHeadMaker.SLIDERS[fPart].map(([k, w, lo, hi, st]) => slider('adj_' + k, w, lo, hi, st, a[k])).join('');
+  $('#browCols').innerHTML = fPart === 'brow' ? swatches(L.browColor, 'data-bcol') : '';
+  document.querySelectorAll('#fchips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fp === fPart)));
+}
+// a look for the head maker: what is on, and nothing else
+const headLook = () => { const L = db.look; return { tone: L.tone, head: L.head, headSize: L.headSize, style: L.style, hair: L.hair, eyes: L.eyes, brows: L.brows, mouth: L.mouth, browColor: L.browColor, adj: L.adj }; };
+let headKey = '';
+function sendHead(force){
+  if (body === 'mc') return;
+  const k = JSON.stringify(headLook()); if (!force && k === headKey) return; headKey = k;
+  GrugHeadMaker.make(headLook()).then(r => { if (r) toStage({ type: 'grug-head', head: r.head, hair: r.hair, color: r.color, tex: r.tex }); }).catch(e => console.warn('head', e));
+}
+const headChanged = () => { persist(); drawStudio(); sendHead(); };
+$('#heads').addEventListener('click', e => { const b = e.target.closest('[data-head]'); if (b) { db.look.head = b.dataset.head; headChanged(); } });
+$('#hairStyles').addEventListener('click', e => { const b = e.target.closest('[data-style]'); if (b) { db.look.style = b.dataset.style; headChanged(); } });
+$('#hairCols').addEventListener('click', e => { const b = e.target.closest('[data-hcol]'); if (b) { db.look.hair = b.dataset.hcol; headChanged(); } });
+$('#browCols').addEventListener('click', e => { const b = e.target.closest('[data-bcol]'); if (b) { db.look.browColor = b.dataset.bcol; headChanged(); } });
+$('#faces').addEventListener('click', e => { const b = e.target.closest('[data-face]'); if (b) { db.look[FACE_KEY[fPart]] = +b.dataset.face; headChanged(); } });
+$('#fchips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { fPart = b.dataset.fp; drawStudio(); } });
+let adjT = 0;
+const adjInput = (fn) => e => { if (!e.target.matches('input[type=range]')) return; fn(e.target); persist(); clearTimeout(adjT); adjT = setTimeout(sendHead, 120); };
+$('#headAdj').addEventListener('input', adjInput(t => { db.look.headSize = +t.value; }));
+$('#faceAdj').addEventListener('input', adjInput(t => { db.look.adj[fPart] = Object.assign(GrugHeadMaker.adj0(fPart), db.look.adj[fPart] || {}, { [t.id.slice(4)]: +t.value }); }));
+function drawRK(){
+  const L = db.look; drawStudio();
   // Clothing: the Wardrobe's shirts (their top pictures) or pants (their bottom pictures)
   $('#outfits').innerHTML = WARDROBE.map(([id, nm]) => tile(L[oPart] === id ? 'on' : '', `<img alt="" loading="lazy" src="/character/wardrobe/${id}/${oPart === 'shirt' ? 'top' : 'bottom'}.webp">`, nm, `data-outfit="${id}"`)).join('');
   // Accessories: none, then the kind's pieces (the Character Studio's own, with their pictures)
@@ -898,14 +971,13 @@ function drawRK(){
     tile(cur === n ? 'on' : '', `<img alt="" loading="lazy" src="play/acc/${aSlot}-${n}-t.webp">`, ACCNAME[aSlot + '-' + n] || '', `data-acc="${n}"`)).join('');
   // Body: skin tones, hair colours, or Kenney's four bodies
   $('#looks').innerHTML = lSec === 'tone' ? TONES.map(h => tile(L.tone === h ? 'on' : '', `<span class="tone" style="background:${h}"></span>`, '', `data-tone="${h}" aria-label="Skin tone ${h}"`)).join('')
-    : lSec === 'hair' ? HAIRS.map(h => tile(L.hair === h ? 'on' : '', `<span class="tone" style="background:${h}"></span>`, '', `data-hair="${h}" aria-label="Hair ${h}"`)).join('')
     : KBODIES.map(([id, nm]) => tile(L.knBody === id ? 'on' : '', `<span class="tone" style="background:#3b3d42;border-radius:12px;width:${id === 'small' ? 46 : id === 'large' ? 68 : 58}%"></span>`, nm, `data-kbody="${id}"`)).join('');
   document.querySelectorAll('#looks .t .nm').forEach(n => { if (!n.textContent) n.remove(); });
   document.querySelectorAll('#ochips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.part === oPart)));
   document.querySelectorAll('#achips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slot === aSlot)));
   document.querySelectorAll('#lchips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sec === lSec)));
 }
-const lookChanged = () => { persist(); drawRK(); sendAvatar(); skinPic(); };
+const lookChanged = () => { persist(); drawRK(); sendAvatar(); skinPic(); sendHead(); };
 $('#outfits').addEventListener('click', e => { const b = e.target.closest('[data-outfit]'); if (!b) return; db.look[oPart] = b.dataset.outfit; lookChanged(); });
 $('#accs').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (!b) return; if (b.dataset.acc === '') delete db.look.acc[aSlot]; else db.look.acc[aSlot] = +b.dataset.acc; lookChanged(); });
 $('#looks').addEventListener('click', e => { const b = e.target.closest('.t'); if (!b) return;
@@ -918,9 +990,9 @@ function setBody(b){
   document.querySelectorAll('#bodySw button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.body === b)));
   document.body.classList.toggle('rk', b !== 'mc'); document.body.classList.toggle('kn', b === 'kenney');
   if (b !== 'kenney' && lSec === 'kbody') lSec = 'tone';
-  showTab(b === 'mc' ? 'avatars' : 'outfit');
+  showTab(b === 'mc' ? 'avatars' : 'head');
   $('#save').setAttribute('aria-label', b === 'mc' ? 'Your Minecraft skin: download' : 'Your Roblox clothes: download');
-  drawRK(); sendAvatar(); skinPic();
+  drawRK(); sendAvatar(); skinPic(); sendHead(true);
 }
 $('#bodySw').addEventListener('click', e => { const b = e.target.closest('[data-body]'); if (b && b.dataset.body !== body) setBody(b.dataset.body); });
 
