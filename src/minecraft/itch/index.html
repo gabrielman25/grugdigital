@@ -7,8 +7,11 @@
 <link rel="stylesheet" href="fonts.css">
 <style>
 /* The itch.io build (https://polysw.itch.io/roblox-to-minecraft): the converter lives on grugdigital.com, so this panel
-   says what it is in plain words and opens it (the owner's call, December 2026). Zip with pack.py; upload on the itch.io
-   Edit page. fonts.css is the brand kit's (Fredoka and Schibsted Grotesk, both SIL OFL). */
+   says what it is in plain words and opens it (the owner's call, December 2026). Its one question, "What do you play?",
+   is how the owner learns who uses the tool: each answer opens the converter with ?plays=roblox | minecraft | both, and
+   the converter posts it to the staff's Discord through /api/hello (functions/api/hello.js, which holds the webhook as a
+   Cloudflare secret: never put the webhook address in this file, which anyone can read). Zip with pack.py; upload on the
+   itch.io Edit page. fonts.css is the brand kit's (Fredoka and Schibsted Grotesk, both SIL OFL). */
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#e9f6ff 0%,#f3fbe8 100%);color:#1f1a17;
@@ -26,6 +29,12 @@ h1{margin:0;font:700 clamp(30px,4.6vw,50px)/1.04 'Fredoka',sans-serif;letter-spa
 .go:hover{filter:brightness(1.04)}
 .go:active{transform:translateY(4px);box-shadow:0 1px 0 #6fae1e}
 .go svg{width:24px;height:24px}
+.ask{margin:0 0 10px;font:700 clamp(18px,2.1vw,22px)/1.2 'Fredoka',sans-serif}
+.plays{display:flex;flex-wrap:wrap;gap:12px}
+.plays .go{padding:16px 24px}
+.plays .go.mc{background:#7ccf5a;box-shadow:0 5px 0 #4f9a33}
+.plays .go.both{background:#ffd34d;box-shadow:0 5px 0 #d9a51c}
+@media (max-width:620px){.plays{justify-content:center}}
 .fine{margin:14px 0 0;font-size:14px;color:#8a837d}
 .pic{flex:none;width:clamp(170px,24vw,250px);aspect-ratio:3/4.2;border-radius:24px;overflow:hidden;box-shadow:0 16px 40px rgba(31,26,23,.22);transform:rotate(2deg)}
 .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
@@ -39,8 +48,12 @@ h1{margin:0;font:700 clamp(30px,4.6vw,50px)/1.04 'Fredoka',sans-serif;letter-spa
     <h1>Roblox to Minecraft Skin Converter</h1>
     <p class="lede">Type any Roblox username and get their outfit as a Minecraft skin.</p>
     <ul class="facts"><li>Free</li><li>No sign-up</li><li>Java &amp; Bedrock</li><li>64×64 and HD</li></ul>
-    <a class="go" href="https://grugdigital.com/roblox-to-minecraft/convert/" target="_blank" rel="noopener">Open the converter
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <p class="ask">What do you play?</p>
+    <div class="plays">
+      <a class="go" href="https://grugdigital.com/roblox-to-minecraft/convert/?plays=roblox" target="_blank" rel="noopener">Roblox <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="go mc" href="https://grugdigital.com/roblox-to-minecraft/convert/?plays=minecraft" target="_blank" rel="noopener">Minecraft <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="go both" href="https://grugdigital.com/roblox-to-minecraft/convert/?plays=both" target="_blank" rel="noopener">Both <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
     <p class="fine">Opens grugdigital.com in a new tab. Not affiliated with Roblox or Mojang.</p>
   </div>
   <div class="pic"><img src="character.jpg" alt="A Roblox jacket and jeans worn by a Minecraft character in a plains meadow"></div>

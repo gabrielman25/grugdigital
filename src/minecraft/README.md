@@ -100,3 +100,40 @@ stays at or above the character's middle and comes in front of any block in the 
 browser without WebGL 2) the editor's own mannequin shows instead. **Play** hides the editor and hands the world over to
 the game in first person (`grug-play`); the top-left button picks first person, third person from behind or from the
 front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), brings the editor back on the spot.
+
+### The lobby, the skin card and the body switch (December 13, 2026, branch `experimental-rtm-lobby`)
+
+- **One editor**: the toolbox's three Character Studio cards go to this converter, as do `/character/?make=minecraft`
+  (`functions/_middleware.js`) and `/minecraft/`. The bar switches **Minecraft | Blocky | Kenney**; everyone starts in
+  Minecraft. Blocky and Kenney open the Character Studio (`/character/`) in a frame under the bar, with its own clothes,
+  hats and accessories (the two share them); the Minecraft skin keeps the converter's own. The converter hides the
+  frame's own maker switch (same origin). The Marketplace is the round Discord button beside the logo.
+- **The stage is a minigames lobby**, not the plains: `play/lobby.js` (window `LOBBY`), loaded after the Blockbase engine
+  in `play/index.html` (the engine boots on `DOMContentLoaded`, once `lobby.js` is in). It builds a Minecraft-looking map
+  floating in the void through the engine's own `queueEdit` (ordinary blocks): the spawn island where your character
+  stands in the editor, with a **JOIN** pad and an **AFK** pad ahead of you; the arena in the middle, ringed by a walkway
+  with a glass rail; and an obby round the whole lobby, with checkpoints (sea lanterns) and a gold finish. A round runs
+  about every half minute: **Tag**, **Hot Potato** (a TNT block over the holder; it goes off and they're out) or an
+  **Obby** that climbs round over the arena, built for the round and taken away after. Fourteen other players walk about
+  in all three kinds of avatar the site makes: Minecraft skins (`agents/minecraft/skins/`), blocky R6 Grug characters
+  and Kenney characters (`character/kenney/`, skinned on the processor), dressed in Grug Wardrobe outfits, with invented
+  names. They wander, run the obby, go AFK and play the rounds. Words on screen (names, the pads, the round) show only
+  while playing: the editor's stage is just your character with the lobby behind. Join and AFK are also in the play bar.
+- **Roblox movement in a Minecraft world**: WalkSpeed 16, JumpHeight 7.2 and Gravity 196.2 at a character's height (5
+  studs = 1.8 blocks): instant speed on the ground and in the air, a jump that always peaks at 2.6 blocks, hold Space to
+  keep jumping, the body turning to the way you go in third person, arms straight up in the air. The numbers are `RBX`
+  in `lobby.js`; the player's copy is in the engine's `playerTick`. The obby's gaps are set edge to edge for that jump
+  (`GAP`, `nextPlat`). **Play** starts in third person.
+- **The look**: `GRADE` in the engine (saturation, vibrance, contrast, lift, a warm sun) brightens the Pixel Perfection
+  textures the Roblox way; the side faces are lit brighter than Minecraft's (`SHADE`). **The sky** is the owner's three
+  skyboxes (`play/sky-day.webp`, `sky-sunset.webp`, `sky-night.webp`, equirectangular), in turn: midday, sunset, night,
+  morning (the sunset sky again), crossfading, with the light, the fog and the clouds following (`SKIES`, `CYCLE` in
+  `lobby.js`). `?sky=day|sunset|night` on the play page holds one.
+- **The skin card**: the stage's Download button shows the skin picture; it opens the picture big and sharp (nearest
+  neighbour) with the size switch and **Download skin**. It opens by itself after the first conversion. Before a
+  download of clothes that came from Roblox, one tick: "I bought these shirts and pants on Roblox, or the creator lets
+  me use them." It is asked again when the clothes change (`db.owned`).
+- **What visitors play**: the itch.io forwarder (`src/minecraft/itch/`) asks "What do you play?" (Roblox, Minecraft,
+  Both) and opens the converter with `?plays=`; the converter posts the answer once per visit to `/api/hello`
+  (`functions/api/hello.js`), which forwards it to the staff's Discord. Nothing else is sent. The webhook is the
+  Cloudflare Pages secret `DISCORD_WEBHOOK`, never in the repo or on the itch.io page.

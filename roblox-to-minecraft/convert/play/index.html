@@ -302,12 +302,12 @@ const ANIM_B64 = {"water": "iVBORw0KGgoAAAANSUhEUgAAABAAAAEACAYAAAC6UvZOAAAEL0lE
    under the same license. Memo and border tiles are drawn in code.
    ===================================================================== */
 const GAME = {
-  title: 'Skin test',
+  title: 'Lobby',
   version: '1.0',
   // let the player break/place blocks outside debug mode (no inventory economy; instant, like creative)
   playerCanEdit: false,
   // brightness lift on top of the Alpha light curve (0 = original, 1 = full "bright" gamma). Options menu can change it.
-  defaultGamma: 0.4,
+  defaultGamma: 0.55,
   // deepest the daylight cycle darkens sky light (Alpha used 11 = very dark nights; lower = brighter nights)
   nightDarkness: 8.5,
   // default settings shown on the Create World screen
@@ -1375,7 +1375,7 @@ class MB {
 }
 const MBO = new MB(16384), MBT = new MB(4096), MBE = new MB(4096), MBH = new MB(512);
 let borderMesh = null; const MBB = new MB(4096);
-const SHADE = [0.6, 0.6, 0.5, 1, 0.8, 0.8];
+const SHADE = [0.74, 0.74, 0.56, 1, 0.87, 0.87];   // faces: -x +x -y +y -z +z (Minecraft's were 0.6, 0.6, 0.5, 1, 0.8, 0.8; brighter for the grade)
 const UE = 0.0006;
 function tu(t, q) { return ((t & 15) + (q < UE ? UE : q > 1 - UE ? 1 - UE : q)) / 16; }
 function tv(t, q) { return ((t >> 4) + (q < UE ? UE : q > 1 - UE ? 1 - UE : q)) / ATLAS_ROWS; }
@@ -1652,20 +1652,40 @@ void main(){
   vCol = vec4(mix(aCol.rgb * br, vec3(1.0), flash * 0.65), aCol.a); vUV = aUV;
   vFog = clamp((length(p) - uFog.x) / (uFog.y - uFog.x), 0.0, 1.0);
 }`;
+/* COLOUR GRADE (December 2026, the owner's call: brighter, like a Roblox game, still Minecraft's textures): saturation,
+   then vibrance (pale colours lifted more than strong ones), a little contrast round the middle, a lift of the darks and
+   a warm sun on the lit side. GRADE is the knob; { sat: 1, vib: 0, con: 1, lift: 1, warm: 0 } is the plain engine. */
+const GRADE = { sat: 1.22, vib: 0.65, con: 1.1, lift: 0.84, warm: 0.04 };
+const GRADE_GLSL = `vec3 grade(vec3 c){
+  float l = dot(c, vec3(0.299, 0.587, 0.114));
+  c = mix(vec3(l), c, ${GRADE.sat.toFixed(3)});
+  float s = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+  c = mix(vec3(l), c, 1.0 + ${GRADE.vib.toFixed(3)} * (1.0 - s));
+  c = (c - 0.5) * ${GRADE.con.toFixed(3)} + 0.5;
+  c = pow(clamp(c, 0.0, 1.0), vec3(${GRADE.lift.toFixed(3)}));
+  c *= vec3(1.0 + ${GRADE.warm.toFixed(3)} * l, 1.0 + ${(GRADE.warm * 0.4).toFixed(3)} * l, 1.0 - ${(GRADE.warm * 0.6).toFixed(3)} * l);
+  return clamp(c, 0.0, 1.0); }`;
 const FS_MAIN = `#version 300 es
 precision highp float;
-uniform sampler2D uTex; uniform vec3 uFogC; uniform float uCut; uniform float uAlpha;
+uniform sampler2D uTex; uniform vec3 uFogC; uniform float uCut; uniform float uAlpha; uniform vec3 uTint;
 in vec2 vUV; in vec4 vCol; in float vFog; out vec4 o;
-void main(){ vec4 t = texture(uTex, vUV); if (t.a < uCut) discard; o = t * vCol; o.a *= uAlpha; o.rgb = mix(o.rgb, uFogC, vFog); }`;
+${GRADE_GLSL}
+void main(){ vec4 t = texture(uTex, vUV); if (t.a < uCut) discard; o = t * vCol; o.a *= uAlpha; o.rgb = grade(o.rgb * uTint); o.rgb = mix(o.rgb, uFogC, vFog); }`;
 const VS_SKY = `#version 300 es
 layout(location=0) in vec2 aP; out vec2 vP; void main(){ vP = aP; gl_Position = vec4(aP, 0.99999, 1.0); }`;
 const FS_SKY = `#version 300 es
 precision highp float;
 uniform mat4 uInv; uniform vec3 uSky, uFogC, uSun; uniform vec4 uRise; uniform float uStar, uVoid;
+uniform sampler2D uSkyA, uSkyB; uniform float uSkyMix, uSkyOn;
 in vec2 vP; out vec4 o;
+${GRADE_GLSL}
 float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 void main(){
   vec4 w = uInv * vec4(vP, 1.0, 1.0); vec3 d = normalize(w.xyz / w.w);
+  if (uSkyOn > 0.5) {   // a skybox picture (equirectangular: across is round the horizon, down is from overhead to underfoot)
+    vec2 uv = vec2(atan(d.z, d.x) / 6.2831853 + 0.5, acos(clamp(d.y, -1.0, 1.0)) / 3.14159265);
+    o = vec4(grade(mix(texture(uSkyA, uv).rgb, texture(uSkyB, uv).rgb, uSkyMix)), 1.0); return;
+  }
   float h = d.y;
   vec3 col = mix(uFogC, uSky, smoothstep(0.0, 0.32, h));
   if (h < 0.0) col = mix(uFogC, uFogC * 0.55 * uVoid + uSky * vec3(0.04, 0.04, 0.12), smoothstep(0.0, -0.7, h) * 0.6);
@@ -1722,6 +1742,7 @@ function initGL(canvas) {
   gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: true, powerPreference: 'high-performance' });
   if (!gl) return false;
   progMain = compile(VS_MAIN, FS_MAIN); progSky = compile(VS_SKY, FS_SKY); progLine = compile(VS_LINE, FS_LINE); progCloud = compile(VS_CLOUD, FS_CLOUD);
+  gl.useProgram(progMain.p); gl.uniform3f(progMain.u.uTint, 1, 1, 1);   // no tint until a sky says otherwise
   // shared quad index buffer
   const NQ = 120000, idx = new Uint32Array(NQ * 6);
   for (let i = 0; i < NQ; i++) { const o = i * 6, v = i * 4; idx[o] = v; idx[o + 1] = v + 1; idx[o + 2] = v + 2; idx[o + 3] = v; idx[o + 4] = v + 2; idx[o + 5] = v + 3; }
@@ -1877,8 +1898,8 @@ function skyState(time) {
   const a = celestialAngle(time), c = Math.cos(a * TAU);
   const br = clamp(c * 2 + 0.5, 0, 1);
   const nb = 1 - br; // a little moonlit blue at night so the sky never goes pitch black
-  const sky = [0.48 * br + 0.035 * nb, 0.66 * br + 0.05 * nb, 1.0 * br + 0.11 * nb];
-  const fog = [0.7529 * (br * 0.92 + 0.08), 0.847 * (br * 0.92 + 0.08), 1.0 * (br * 0.88 + 0.12)];
+  const sky = [0.25 * br + 0.035 * nb, 0.56 * br + 0.05 * nb, 1.0 * br + 0.11 * nb];
+  const fog = [0.72 * (br * 0.92 + 0.08), 0.89 * (br * 0.92 + 0.08), 1.0 * (br * 0.88 + 0.12)];
   let rise = [0, 0, 0, 0];
   if (c >= -0.4 && c <= 0.4) { const f = c / 0.4 * 0.5 + 0.5; let al = 1 - (1 - Math.sin(f * PI)) * 0.99; al *= al; rise = [f * 0.3 + 0.7, f * f * 0.7 + 0.2, 0.2, al]; }
   const sun = [-Math.sin(a * TAU), Math.cos(a * TAU), 0];
@@ -1893,6 +1914,7 @@ function drawWorld(partial) {
   const w = glCanvas.width, h = glCanvas.height;
   gl.viewport(0, 0, w, h);
   const ss = skyState(W.time + partial);
+  const skyPic = typeof LOBBY !== 'undefined' ? LOBBY.sky(ss) : null;   // { a, b, mix } textures, or null
   W.skySub = ss.skySub;
   let ex = lerp(P.px, P.x, partial), ey = lerp(P.py, P.y, partial) + P.eye(), ez = lerp(P.pz, P.z, partial);
   // cutscene / third-person cameras (scripting.js) can take over the view
@@ -1931,6 +1953,9 @@ function drawWorld(partial) {
     gl.useProgram(progSky.p); gl.uniformMatrix4fv(progSky.u.uInv, false, m4inv(pv));
     gl.uniform3fv(progSky.u.uSky, ss.sky); gl.uniform3fv(progSky.u.uFogC, fogC); gl.uniform3fv(progSky.u.uSun, ss.sun); gl.uniform4fv(progSky.u.uRise, ss.rise);
     gl.uniform1f(progSky.u.uStar, ss.star); gl.uniform1f(progSky.u.uVoid, ey < SEA ? 0.0 : 1.0);
+    gl.uniform1f(progSky.u.uSkyOn, skyPic ? 1 : 0);
+    if (skyPic) { gl.uniform1f(progSky.u.uSkyMix, skyPic.mix); gl.uniform1i(progSky.u.uSkyA, 1); gl.uniform1i(progSky.u.uSkyB, 2);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, skyPic.a); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, skyPic.b); gl.activeTexture(gl.TEXTURE0); }
     gl.bindVertexArray(skyVao); gl.drawArrays(gl.TRIANGLES, 0, 6);
     gl.depthMask(true);
   }
@@ -1938,7 +1963,7 @@ function drawWorld(partial) {
   // terrain
   const mp = progMain; gl.useProgram(mp.p);
   gl.uniformMatrix4fv(mp.u.uPV, false, pv); gl.uniform1f(mp.u.uSkySub, ss.skySub); gl.uniform2f(mp.u.uFog, fogS, fogE); gl.uniform3fv(mp.u.uFogC, fogC);
-  gl.uniform1f(mp.u.uAlpha, 1); gl.uniform1f(mp.u.uCut, 0.5); gl.uniform1f(mp.u.uGamma, opts.gamma);
+  gl.uniform1f(mp.u.uAlpha, 1); gl.uniform1f(mp.u.uCut, 0.5); gl.uniform1f(mp.u.uGamma, opts.gamma); gl.uniform3fv(mp.u.uTint, ss.tint || [1, 1, 1]);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlasTex); gl.uniform1i(mp.u.uTex, 0);
   gl.disable(gl.BLEND);
   const planes = frustumPlanes(pv); const trans = [];
@@ -1958,6 +1983,7 @@ function drawWorld(partial) {
   buildEntityMesh(partial, ex, ey, ez);
   if (MBE.n) { uploadDyn(dynMesh, MBE); gl.uniform3f(mp.u.uOff, 0, 0, 0); gl.bindVertexArray(dynMesh.vao); gl.drawElements(gl.TRIANGLES, (MBE.n >> 2) * 6, gl.UNSIGNED_INT, 0); }
   if (camState.third) drawSkinModel(partial, ex, ey, ez, pv);
+  if (typeof LOBBY !== 'undefined') { LOBBY.draw(partial, ex, ey, ez, pv); gl.useProgram(mp.p); gl.uniformMatrix4fv(mp.u.uPV, false, pv); }
   // clouds
   if (!inWater && !inLava && ey < 108) {
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -2293,6 +2319,20 @@ function playerTick() {
     moveEntity(P, P.mx, P.my, P.mz, 0.5);
     const k = inW ? 0.8 : 0.5; P.mx *= k; P.my *= k; P.mz *= k; P.my -= 0.02;
     if (P.collidedH && !anyBox(P.x - .3 + P.mx, P.y + P.my + 0.6 - P.y + oy, P.z - .3 + P.mz, P.x + .3 + P.mx, P.y + P.my + 0.6 - P.y + oy + 1.8, P.z + .3 + P.mz)) P.my = 0.3;
+  } else if (typeof LOBBY !== 'undefined') {
+    // the Roblox way (lobby.js, RBX): straight to WalkSpeed in the way you push, on the ground and in the air alike, a
+    // jump that always peaks at the same height, plain gravity; no sneaking
+    const R = LOBBY.RBX, s = Math.sin(P.yaw), c = Math.cos(P.yaw);
+    let wx = -fw * s + st * c, wz = -fw * c - st * s; const l = Math.hypot(wx, wz); if (l > 1) { wx /= l; wz /= l; }
+    P.sneak = false;
+    P.mx += (wx * R.speed - P.mx) * R.accel; P.mz += (wz * R.speed - P.mz) * R.accel;
+    if (jumpK && P.onGround) { P.my = R.jump; P.onGround = false; }
+    const dy = P.my - R.grav / 2, oy = P.y;
+    moveEntity(P, P.mx, dy, P.mz, R.step);
+    if (Math.abs((P.y - oy) - dy) > 1e-7) P.my = 0; else P.my = Math.max(-R.maxFall, P.my - R.grav);
+    P.pbyaw = P.byaw == null ? P.yaw : P.byaw;
+    if (!P.view) P.byaw = P.yaw;
+    else if (l > 0.1) { let d = (Math.atan2(-wx, -wz) - P.byaw) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; P.byaw += d * 0.45; P.pbyaw = P.byaw - d * 0.45; }
   } else {
     if (jumpK && P.onGround) P.my = 0.42;
     let fr = 0.91;
@@ -2324,7 +2364,8 @@ function playerTick() {
   const eyeY = P.y + P.eye(), ex = Math.floor(P.x), ey = Math.floor(eyeY), ez = Math.floor(P.z), eb = getB(ex, ey, ez);
   let eyeWater = false; if (eb === WATER) { const m = getM(ex, ey, ez); eyeWater = eyeY < ey + 1 - ((m >= 8 ? 0 : m) + 1) / 9 + 0.11; }
   P.eyeWater = eyeWater;
-  if (P.y < -64) { // fell out of the world: back to the top of the column (or spawn)
+  if (typeof LOBBY !== 'undefined' && P.y < LOBBY.FALL_Y) LOBBY.fell();
+  else if (P.y < -64) { // fell out of the world: back to the top of the column (or spawn)
     P.mx = P.my = P.mz = 0; if (!placeOnTop() || P.y < 2) { P.x = W.spawn[0]; P.y = W.spawn[1]; P.z = W.spawn[2]; placeOnTop(); }
   }
   // interaction
@@ -2679,13 +2720,16 @@ function skPart(mb, part, rot, xf, sl, bl) {
 function drawSkinModel(partial, ex, ey, ez, pv) {
   MBS.n = 0;
   const px = lerp(P.px, P.x, partial) - ex, py = lerp(P.py, P.y, partial) - ey, pz = lerp(P.pz, P.z, partial) - ez;
-  const s = 1.8 / 32, Rx = Math.cos(P.yaw), Rz = -Math.sin(P.yaw), Fx = -Math.sin(P.yaw), Fz = -Math.cos(P.yaw);
+  let by = P.byaw == null ? P.yaw : P.byaw; if (P.pbyaw != null && mode === 'game') { let d = (by - P.pbyaw) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; by = P.pbyaw + d * partial; }
+  if (mode === 'backdrop') by = P.yaw;
+  const s = 1.8 / 32, Rx = Math.cos(by), Rz = -Math.sin(by), Fx = -Math.sin(by), Fz = -Math.cos(by);
   // model x is the character's left (-right), z is forward
   const xf = (p, w) => [(-p[0] * Rx + p[2] * Fx) * (w ? s : 1) + (w ? px : 0), p[1] * (w ? s : 1) + (w ? py : 0), (-p[0] * Rz + p[2] * Fz) * (w ? s : 1) + (w ? pz : 0)];
   const L = entLight(P.x, P.y + 1.2, P.z);
   const wd = lerp(P.pwalk, P.walk, partial) * PI, amt = clamp(lerp(P.pbob, P.bob, partial) * 9, 0, 1), sw = Math.sin(wd) * 0.9 * amt;
   const swing = P.swing > 0 ? Math.sin((P.swingMax - P.swing + partial) / P.swingMax * PI) : 0;
-  const rot = { head: -P.pitch, rarm: sw - swing * 1.2, larm: -sw, rleg: -sw, lleg: sw, body: 0 };
+  const air = mode === 'game' && !P.onGround && P.my !== 0 && !P.flying;
+  const rot = air ? { head: 0, rarm: PI, larm: PI, rleg: 0, lleg: 0, body: 0 } : { head: P.view ? 0 : -P.pitch, rarm: sw - swing * 1.2, larm: -sw, rleg: -sw, lleg: sw, body: 0 };
   for (const part of ['head', 'body', 'rarm', 'larm', 'rleg', 'lleg']) skPart(MBS, part, rot[part], xf, L[0], L[1]);
   const mp = progMain; gl.useProgram(mp.p); gl.uniformMatrix4fv(mp.u.uPV, false, pv); gl.uniform3f(mp.u.uOff, 0, 0, 0); gl.uniform1f(mp.u.uCut, 0.5);
   gl.bindTexture(gl.TEXTURE_2D, skinTex); uploadDyn(skinMesh, MBS); gl.bindVertexArray(skinMesh.vao); gl.drawElements(gl.TRIANGLES, (MBS.n >> 2) * 6, gl.UNSIGNED_INT, 0);
@@ -2922,6 +2966,7 @@ function drawHUD(st) {
     lines.forEach((l, i) => txt(l, 2 * s, (12 + i * 10) * s + safeT));
   }
   if (P.tip && P.tip.t > performance.now()) { ctx.textAlign = 'center'; txt(P.tip.s, W2 / 2, hb.y - 26 * s); ctx.textAlign = 'left'; }
+  if (typeof LOBBY !== 'undefined') LOBBY.overlay(ctx, s);
 }
 function tip(s) { P.tip = { s, t: performance.now() + 2500 }; }
 
@@ -3510,6 +3555,7 @@ function loadingStep() {
   const b = $('lbar'); if (b) b.style.width = (ready / need * 100) + '%';
   if (ready === need) {
     if (P.needsTop) { placeOnTop(); if (!W.spawn || W.saveAfterLoad) W.spawn = [P.x, P.y, P.z]; P.needsTop = false; P.px = P.x; P.py = P.y; P.pz = P.z; }
+    if (typeof LOBBY !== 'undefined') LOBBY.ready();
     if (BACKDROP) { bdSpot = [P.x, P.y, P.z]; mode = 'backdrop'; stageReset(); hideMenu(); W.saveAfterLoad = false; parent.postMessage({ type: 'grug-backdrop-ready' }, '*'); return; }
     mode = 'game'; hideMenu(); hudDirty = true;
     if (W.startDebug) { W.startDebug = false; setDebug(true); }
@@ -3693,6 +3739,7 @@ function gameTick() {
   tickRandom(Math.floor(P.x) >> 4, Math.floor(P.z) >> 4);
   processRedstone(); flushLight();
   if (GAME.hooks.onTick) GAME.hooks.onTick();
+  if (typeof LOBBY !== 'undefined') LOBBY.tick();
   if (W.tick % 40 === 0) unloadFar();
 }
 /* STAGE (?backdrop): the Roblox to Minecraft converter's character stands here, in this world. Always the same seed, the
@@ -3706,7 +3753,7 @@ function gameTick() {
      ← { type: 'grug-backdrop-ready' } once it's built; { type: 'grug-play-exit' } when Esc ends the walk
    ?seed=, ?x=, ?z=, ?yaw= override the spot, for choosing another. */
 const BD_Q = new URLSearchParams(location.search), BACKDROP = BD_Q.has('backdrop');
-const BD = { seed: '1234', x: 78, z: -135, yaw: 5.498, time: 6000 };   // a flowery plains meadow, trees on the skyline (chosen December 2026)
+const BD = { seed: '1234', x: 78, z: -135, yaw: 0, time: 6000 };   // the lobby (lobby.js): the camera looks north, over your shoulder to the arena
 ['seed', 'x', 'z', 'yaw', 'time'].forEach(k => { if (BD_Q.has(k)) BD[k] = k === 'seed' ? BD_Q.get(k) : +BD_Q.get(k); });
 const ORBIT = { yaw: BD.yaw, pitch: 0.12, dist: 3.4, aim: 0.9, spin: null };   // pitch: how far above the character it sits (radians); aim: the point it looks at, above the feet   // the camera looks along yaw, as the player's would
 let bdIdle = 0, bdSpot = null;
@@ -3724,20 +3771,21 @@ function backdropFrame(now){
   W.time = BD.time; P.target = null; showHUD = false;
   if (ORBIT.spin) { const k = Math.min(1, (now - ORBIT.spin.at) / ORBIT.spin.ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     ORBIT.yaw = ORBIT.spin.from + e * Math.PI * 2; bdIdle = 0; if (k >= 1) ORBIT.spin = null; }
-  const before = chunkUpdates;
   processChunks(isTouch ? 6 : 10);
+  if (typeof LOBBY !== 'undefined') { drawWorld(LOBBY.frame(now)); return; }   // the lobby is alive: tick it and draw every frame
+  const before = chunkUpdates;
   if (chunkUpdates !== before || W.dirtyBD) { bdIdle = 0; W.dirtyBD = false; }
   if (bdIdle++ < 30) drawWorld(0);   // keep drawing while chunks land or the camera moves, then leave the last picture up
 }
 function stageReset(){   // back on the spot, facing the camera's starting place
   if (bdSpot) { P.x = bdSpot[0]; P.y = bdSpot[1]; P.z = bdSpot[2]; }
-  P.px = P.x; P.py = P.y; P.pz = P.z; P.mx = P.my = P.mz = 0; P.yaw = BD.yaw + Math.PI; P.pitch = 0; P.view = 0;
+  P.px = P.x; P.py = P.y; P.pz = P.z; P.mx = P.my = P.mz = 0; P.yaw = BD.yaw + Math.PI; P.byaw = P.pbyaw = P.yaw; P.pitch = 0; P.view = 1; P.onGround = true;
   ORBIT.yaw = BD.yaw; ORBIT.pitch = 0.12; ORBIT.spin = null; bdWake();
 }
-function startPlay(){
+function startPlay(view){
   if (mode !== 'backdrop') return;
   document.documentElement.classList.add('playing');
-  P.yaw = ORBIT.yaw; P.pitch = 0; P.view = 0; showHUD = true; mode = 'game'; hideMenu(); hudDirty = true; updateModeUI();
+  P.yaw = ORBIT.yaw; P.byaw = P.pbyaw = P.yaw; P.pitch = 0; P.view = [0, 1, 2].includes(view) ? view : 1; showHUD = true; mode = 'game'; hideMenu(); hudDirty = true; updateModeUI();
   if (!isTouch) showClickToPlay();
 }
 function exitPlay(tell){
@@ -3751,7 +3799,8 @@ if (BACKDROP) {
     const d = e.data || {};
     if (d.type === 'grug-skin') bdWake();
     else if (d.type === 'grug-orbit-spin' && mode === 'backdrop') { const two = Math.PI * 2; ORBIT.spin = { from: BD.yaw + Math.round((ORBIT.yaw - BD.yaw) / two) * two, at: performance.now(), ms: d.ms || 2800 }; ORBIT.pitch = 0.12; }
-    else if (d.type === 'grug-play') startPlay();
+    else if (d.type === 'grug-play') startPlay(d.view);
+    else if (d.type === 'grug-status' && typeof LOBBY !== 'undefined') LOBBY.setStatus(d.status === 'join' || d.status === 'afk' ? d.status : 'lobby');
     else if (d.type === 'grug-edit') exitPlay(false);
     else if (d.type === 'grug-view' && mode === 'game') { P.view = [0, 1, 2].includes(d.view) ? d.view : 0; hudDirty = true; }
   });
@@ -3813,13 +3862,16 @@ async function boot() {
   document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'game' && W) saveWorld(); });
   if (BACKDROP) {
     document.documentElement.classList.add('backdrop');
-    startNewWorld(-1, 'Backdrop', BD.seed, { type: 'infinite' });
-    W.saveAfterLoad = false;
-    if (BD.x != null && BD.z != null) { P.x = BD.x + .5; P.z = BD.z + .5; }
-    P.yaw = BD.yaw + Math.PI; P.pitch = 0; P.view = 0; P.needsTop = true; P.px = P.x; P.pz = P.z;
+    if (typeof LOBBY !== 'undefined') { LOBBY.start(); P.yaw = BD.yaw + Math.PI; P.view = 1; }
+    else {
+      startNewWorld(-1, 'Backdrop', BD.seed, { type: 'infinite' });
+      W.saveAfterLoad = false;
+      if (BD.x != null && BD.z != null) { P.x = BD.x + .5; P.z = BD.z + .5; }
+      P.yaw = BD.yaw + Math.PI; P.pitch = 0; P.view = 0; P.needsTop = true; P.px = P.x; P.pz = P.z;
+    }
     addEventListener('resize', () => { updateScale(); });
     addEventListener('resize', () => { if (W) W.dirtyBD = true; });
-  } else { updateScale(); updateModeUI(); loadSkin(); startNewWorld(-1, 'Skin test', '', { type: 'infinite' }); }
+  } else { updateScale(); updateModeUI(); loadSkin(); if (typeof LOBBY !== 'undefined') { LOBBY.start(); P.view = 1; } else startNewWorld(-1, 'Skin test', '', { type: 'infinite' }); }
   requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 }
 /* =====================================================================
@@ -4032,9 +4084,10 @@ function padGame(btn, down, up, lx, ly, rx, ry, dt) {
 addEventListener('gamepadconnected', e => { if (mode !== 'game' || uiOpen()) setPadActive(true); tip && mode === 'game' && tip('Controller connected'); });
 addEventListener('gamepaddisconnected', () => { if (pad.active) { setPadActive(false); if (mode === 'game' && !uiOpen()) showPause(); } });
 
-boot();
+addEventListener('DOMContentLoaded', boot);   // after lobby.js, the next script
 
 
 </script>
+<script src="lobby.js"></script>
 </body>
 </html>

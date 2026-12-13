@@ -60,6 +60,9 @@ export async function onRequest(ctx) {
   const path = url.pathname;
 
   if (MOVED[path]) return Response.redirect(url.origin + MOVED[path] + url.search, 301);
+  // one Minecraft editor (the owner's call, December 2026): the Character Studio's Minecraft maker opens the Roblox to
+  // Minecraft Skin Converter instead
+  if ((path === '/character/' || path === '/character/index.html') && url.searchParams.get('make') === 'minecraft') return Response.redirect(url.origin + '/roblox-to-minecraft/convert/', 302);
   // the old home page
   if (path === '/legacy' || path === '/legacy/index.html') return fromLegacy(ctx, legacy, '/', url, null);
   // /legacy/<page> is just <page> (the old pages stay at their own addresses); /legacy/ is the old home page
