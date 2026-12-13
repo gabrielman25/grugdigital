@@ -1314,7 +1314,12 @@ const EMBED = window.parent !== window;   // inside the converter, whose own bar
 // round; one finger turns the camera round you. Play brings the controls back.
 let panel = EMBED;
 const quiet = () => panel && isTouch;
-function setPanel(on) { panel = on; document.documentElement.classList.toggle('dressing', quiet()); }
+function setPanel(on) {
+  panel = on; document.documentElement.classList.toggle('dressing', quiet());
+  // dressing: you turn to face the camera, a step back, so your whole character is in the middle of the view
+  if (on && started) { P.byaw = P.pbyaw = P.yaw + PI; CAM.target = 3.1; CAM.spin = null; }
+}
+let ownBanner = true, lastHud = '';
 function overlay(ctx, s) {
   if (mode !== 'game' || !showHUD || quiet()) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2), fs = Math.max(11, Math.round(7 * s));
@@ -1358,6 +1363,13 @@ function overlay(ctx, s) {
   else if (G.phase === 'round' && (G.game === 'spleef' || G.game === 'lava')) top = `${TITLE[G.game]}  ${G.list.length} left`;
   else if (G.phase === 'round') { top = `${TITLE[G.game]}  ${mmss(G.t)}`; if (G.it === P) { top = me.stun > 0 ? 'Stunned!' : G.game === 'tag' ? "You're IT!" : 'You have the potato!'; col = '#ff6a5a'; } }
   else if (G.phase === 'results') { top = G.banner; col = G.win.includes(P) ? '#ffe14a' : '#fff'; }
+  // the converter shows the round in its own top bar on most screens (it says so with grug-banner): send it there instead
+  if (EMBED && !ownBanner) {
+    const sub = G.phase === 'round' ? (G.it ? `IT: ${nameOf2(G.it)}` : `${G.list.length} playing`) : G.phase === 'results' ? (G.win.length ? G.win.map(nameOf2).slice(0, 4).join(', ') : '') : (me.status === 'join' ? "You're in" : 'Press Join to play');
+    const msg = top + '|' + col + '|' + sub;
+    if (msg !== lastHud) { lastHud = msg; try { parent.postMessage({ type: 'grug-hud', top, col, sub, phase: G.phase, game: G.game }, '*'); } catch (e) {} }
+    top = '';
+  }
   if (top) {
     ctx.font = `${fs * 1.6}px DigitalDisco`; ctx.textBaseline = 'top';
     const w = ctx.measureText(top).width, h = fs * 2.3, y0 = (!EMBED ? 10 : panel ? 66 : innerHeight > innerWidth ? 92 : innerHeight <= 520 ? 86 : 12) * dpr;   // under the converter's bar, or under its buttons when they're along the top
@@ -1418,7 +1430,9 @@ function camera(ex, ey, ez) {
   CAM.dist += (CAM.target - CAM.dist) * (1 - Math.exp(-14 * dt));
   CAM.first = CAM.target <= CAM.min + 0.01;
   // the subject: the head (1.5 studs above the middle of the body), over the right shoulder in shift lock
-  const fx = ex, fy = ey - P.eye() + 4.5 * STUD, fz = ez, c = -P.pitch, cp = Math.cos(c);
+  // while you dress, the camera looks at the middle of your body, so the whole character sits in the middle of the view
+  CAM.mid = (CAM.mid || 0) + ((panel ? 1 : 0) - (CAM.mid || 0)) * (1 - Math.exp(-6 * dt));
+  const fx = ex, fy = ey - P.eye() + (4.5 - 1.9 * CAM.mid) * STUD, fz = ez, c = -P.pitch, cp = Math.cos(c);
   let ox = 0, oz = 0; if (CAM.shift && !CAM.first) { ox = Math.cos(P.yaw) * 1.75 * STUD; oz = -Math.sin(P.yaw) * 1.75 * STUD; }
   const dx = Math.sin(P.yaw) * cp, dy = Math.sin(c), dz = Math.cos(P.yaw) * cp, ax = fx + ox, ay = fy, az = fz + oz;
   let d = CAM.dist;
@@ -1506,7 +1520,10 @@ window.GRUG_LOBBY = {
   click(x, y) { const r = glCanvas.getBoundingClientRect(); return captures() ? worldClick(r.left + r.width / 2, r.top + r.height / 2) : worldClick(x, y); },
   wheel(dy) { zoom(dy); },
   captures,
-  hot(x, y) { return !captures() && !!adAt(x, y); },   // the cursor is a hand over a billboard
+  hot(x, y) {   // what the converter's cursor is over: a billboard, Spleef's snow (during the round), or nothing
+    if (captures()) return null; if (adAt(x, y)) return 'ad';
+    if (G.phase === 'round' && G.game === 'spleef') { const h = pickAt(x, y); if (h && h[3] === SNOW_B && h[1] === FLOOR_Y - 1) return 'snow'; }
+    return null; },
   unlocked() { CAM.rmb = false; if (CAM.shift) CAM.shift = false; },
 };
 // Esc with nothing held: back to the editor (the converter shows its panel)
@@ -1545,6 +1562,7 @@ addEventListener('message', e => {
       if (KEYMAP[d.code]) input[KEYMAP[d.code]] = d.down ? 1 : 0; else if (d.code === 'Space') input.jump = !!d.down; } }
   else if (d.type === 'grug-avatar') setAvatar(d.av);
   else if (d.type === 'grug-head') setHead(d);
+  else if (d.type === 'grug-banner') { ownBanner = !!d.on; lastHud = ''; }
   else if (d.type === 'grug-mcface') { if (ME.faceTex) try { gl.deleteTexture(ME.faceTex); } catch (e) {} ME.faceTex = d.tex ? glTex(d.tex, true) : null; }
   else if (d.type === 'grug-claimed') claimed = new Set(d.ids || []);
   else if (d.type === 'grug-play') setPanel(false);
@@ -1610,7 +1628,7 @@ function start() {
   P.x = P.px = SPAWN[0]; P.y = P.py = SPAWN[1] + 0.01; P.z = P.pz = SPAWN[2]; P.yaw = 0; P.pitch = -0.18; P.byaw = P.pbyaw = PI; P.needsTop = false; P.view = 1;
   for (let i = 0; i < KINDS.length; i++) NPCS.push(makeNpc(i));
   readGear();
-  NPCS.forEach(e => { const r = Math.random(); if (!GR() || r > .5) return; const k = r < .17 ? 'trail' : r < .34 ? 'fx' : 'pet', l = GR().ITEMS.filter(i => i.kind === k); e.gear = { [k]: pick(l).id }; });   // some players show off gear
+  NPCS.forEach(e => { if (GR() && Math.random() < .4) e.gear = { pet: pick(GR().ITEMS).id }; });   // some players have a pet
   Promise.all([pieceIndex('hats'), pieceIndex('acc')]).then(() => NPCS.forEach(e => { if (Math.random() < .8) Object.assign(e.look, randomPieces(e.kind)); }));   // most players wear something
   G.phase = 'intermission'; G.t = 12;
   skyT0 = performance.now(); loadSkies();
@@ -1618,7 +1636,7 @@ function start() {
   const st = document.createElement('style');
   // phones (Roblox's layout): the thumbstick always showing, resting bottom left (it jumps to your thumb when you touch the
   // left of the screen), and a big Jump button bottom right; drag anywhere else to turn the camera
-  st.textContent = '#gl{image-rendering:auto!important}#tSneak,#tDbg,#tInv,#tPause,#camChip,#clickplay,#xhair{display:none!important}html.dressing #touch,html.dressing #hud{display:none!important}html.dressing #gl{touch-action:none}' +
+  st.textContent = '#gl{image-rendering:auto!important;cursor:url(/roblox-to-minecraft/convert/cursors/open.svg) 16 14,grab}#tSneak,#tDbg,#tInv,#tPause,#camChip,#clickplay,#xhair{display:none!important}html.dressing #touch,html.dressing #hud{display:none!important}html.dressing #gl{touch-action:none}' +
     'body.touch #joy{display:block!important;left:calc(env(safe-area-inset-left) + 22px);top:calc(100% - 200px);width:120px;height:120px;border:3px solid rgba(255,255,255,.55);background:radial-gradient(rgba(0,0,0,.28),rgba(0,0,0,.12))}' +
     'body.touch #joyKnob{left:31px;top:31px;width:52px;height:52px;background:rgba(255,255,255,.7)}' +
     '#tJump{width:86px!important;height:86px!important;right:calc(env(safe-area-inset-right) + 22px)!important;bottom:calc(env(safe-area-inset-bottom) + 84px)!important;border:3px solid rgba(255,255,255,.55)!important;background:rgba(20,20,20,.35)!important;font:700 15px/1 DigitalDisco,sans-serif!important}' +

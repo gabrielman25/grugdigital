@@ -200,3 +200,21 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
   while you play). Clicking it or pasting into it switches to the Minecraft body; Convert takes you to the editor.
 - **Play and Download** side by side above it. **Playing on a desktop**: the world between two dark bars, with the buttons in
   the bars at about three times the size. Pushing the cursor against the very top or bottom of the screen lets go of the mouse.
+
+### The fourth playtest (December 13, 2026, same branch)
+
+- **The owner's cursors** (Kenney's Cursor Pack, vector outline: `roblox-to-minecraft/convert/cursors/`), chosen by what is
+  under the arrow (`vcursor.js`, `CUR`): arrow; pointing hand on things to press; open hand over the world and a closed one
+  while turning the camera; I-beam in the username bar; arrows on the drag handles; the "opens elsewhere" arrow on links and
+  billboards; a no-entry sign on what can't be pressed; a spinner while a username is looked up; a shovel over Spleef's snow.
+  Without the lock the same pictures are the real cursor (CSS), the world's included.
+- **The stage sits between two solid bars**: on top the logo tile and "Skin Converter", the body switch (dressing) or the
+  round (playing: `grug-hud` from the world, which stops drawing its own banner when told by `grug-banner`), and Roblox
+  (the group), Discord and Grug; at the bottom the Grug Digital lockup (`/static/grug/logo-lockup.svg`), Back to game,
+  Download (purple), undo, and the username bar under them. Playing on a desktop, the lockup is at the bottom of the left
+  side bar. Phones: one compact bottom row; no bars while playing.
+- **While dressing** your character turns to face the camera, framed in full in the middle of the world.
+- **Everything is 30% bigger on a desktop** (`html{font-size:130%}` from 1100 x 700).
+- **The shop is pets only, from banners** (`play/gear.js`): Meadow, Jungle and Royal, each listing every pet it can give
+  and its chance (shared evenly within a rarity). A pull is Coins or Pearls (`PEARL_PULLS` turns Pearls off); a pet you
+  already have gives half the Coins back; a reveal shows what you got. Trails and effects are gone from the shop.

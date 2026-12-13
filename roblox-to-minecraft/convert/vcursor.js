@@ -3,6 +3,10 @@
    never hides the cursor or brings up the browser's "press Esc" notice. The browser still shows that notice
    whenever the lock starts: once at the first click, and again after Esc or after the window loses focus.
 
+   The cursors are the owner's (Kenney's Cursor Pack, cursors/): an arrow, a pointing hand on things to press, an open hand
+   over the world (drag it round) and a closed one while you do, an I-beam in the username bar, arrows on the drag handles,
+   the 'opens elsewhere' arrow on links and billboards, a no-entry sign on what can't be pressed, a spinner while a
+   username is looked up, a shovel over Spleef's snow.
    The arrow is moved straight from each mouse event (a transform on one element), never waiting for the game's frame,
    so it is always where the mouse is. What the arrow does:
    - over the panel and the buttons: presses, clicks, drags (the panel's edge, sliders) and the wheel (scrolling), sent
@@ -24,19 +28,29 @@ const world = () => { const f = stage(); try { return f && f.contentWindow && f.
 const st = { edge: 0, x: innerWidth / 2, y: innerHeight / 2, locked: false, mine: false, away: false, rmb: false, left: null, range: null, hand: false, hidden: false };
 
 /* ---------- the arrow (and a hand over things that can be clicked) ---------- */
-const ARROW = '<svg width="24" height="28" viewBox="0 0 24 28"><path d="M2 2v20.5l5.2-4.9 3.6 8.2 3.6-1.6-3.6-8h7.4z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/></svg>';
-const HAND = '<svg width="26" height="28" viewBox="0 0 26 28"><path d="M9 13V4a2 2 0 0 1 4 0v8h.2V9.5a2 2 0 0 1 4 0V13h.1v-1.8a2 2 0 0 1 4 0v7.3c0 4.8-3 8-7.6 8h-1.4c-2.6 0-4.4-1.1-5.9-3.2L3 17.6a2 2 0 0 1 3-2.6z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/></svg>';
-const cur = document.createElement('div');
-cur.id = 'vcursor'; cur.setAttribute('aria-hidden', 'true');
-cur.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;display:none;will-change:transform;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))';
-cur.innerHTML = ARROW;
+// the cursors: Kenney's Cursor Pack (vector, outline; the owner's), one for each thing under the arrow.
+// [file, hotspot x, hotspot y] in the pictures' own 32 x 32
+const CUR = { arrow: ['arrow', 3, 3], hand: ['hand', 10, 2], open: ['open', 16, 14], grab: ['grab', 16, 14], text: ['text', 16, 16], ew: ['ew', 16, 16],
+  ns: ['ns', 16, 16], link: ['link', 2, 2], no: ['no', 2, 2], busy: ['busy', 16, 16], dig: ['dig', 6, 6] };
+const BASE = new URL('cursors/', document.currentScript ? document.currentScript.src : location.href).href, SIZE = 40;
+const cur = document.createElement('img');
+cur.id = 'vcursor'; cur.alt = ''; cur.setAttribute('aria-hidden', 'true'); cur.draggable = false;
+cur.style.cssText = `position:fixed;left:0;top:0;width:${SIZE}px;height:${SIZE}px;z-index:2147483647;pointer-events:none;display:none;will-change:transform`;
+let kind = 'arrow'; cur.src = BASE + 'arrow.svg';
+Object.values(CUR).forEach(([f]) => { const i = new Image(); i.src = BASE + f + '.svg'; });   // ready before they're needed
 const style = document.createElement('style');
-style.textContent = 'html.vlock,html.vlock *{cursor:none!important}html.vlock .vhov{filter:brightness(1.07)}';
+// without the lock (before the first click, after Esc) the same pictures are the real cursor
+const css = k => `url(${BASE}${CUR[k][0]}.svg) ${CUR[k][1]} ${CUR[k][2]}`;
+style.textContent = 'html.vlock,html.vlock *{cursor:none!important}html.vlock .vhov{filter:brightness(1.07)}'
+  + `html{cursor:${css('arrow')},auto}button,a[href],label,[role=tab],[role=button],summary,.t,.tile{cursor:${css('hand')},pointer}`
+  + `a[target=_blank]{cursor:${css('link')},alias}input[type=search],input[type=text]{cursor:${css('text')},text}`
+  + `#resizer{cursor:${css('ew')},col-resize}#grip{cursor:${css('ns')},row-resize}button:disabled{cursor:${css('no')},not-allowed}`;
 document.head.appendChild(style);
 const mount = () => document.body.appendChild(cur);
 if (document.body) mount(); else addEventListener('DOMContentLoaded', mount);
-const place = () => { cur.style.transform = `translate3d(${st.hand ? st.x - 8 : st.x - 2}px,${st.y - 2}px,0)`; };
-const setHand = on => { if (on === st.hand) return; st.hand = on; cur.innerHTML = on ? HAND : ARROW; place(); };
+const place = () => { const c = CUR[kind], k = SIZE / 32; cur.style.transform = `translate3d(${st.x - c[1] * k}px,${st.y - c[2] * k}px,0)`; };
+const setKind = k => { if (k === kind || !CUR[k]) return; kind = k; cur.src = BASE + CUR[k][0] + '.svg'; place(); };
+const setHand = on => setKind(on ? 'hand' : 'arrow');
 const show = () => { const hide = !st.locked || capturing(); if (hide !== st.hidden || cur.style.display === '') { st.hidden = hide; cur.style.display = hide ? 'none' : 'block'; } };
 const capturing = () => { const w = world(); return !!(w && w.captures()); };
 
@@ -48,11 +62,20 @@ const CLICKABLE = 'button,a[href],label,[role=tab],[role=button],input,summary,[
 let hov = null, hovQueued = false;
 const hover = () => {
   hovQueued = false; if (!st.locked) return;
-  const el = at(); let hot = false, h = null;
-  if (el && onWorld(el)) { const w = world(), [x, y] = local(); hot = !!(w && w.hot(x, y)); }
-  else if (el) { h = el.closest(CLICKABLE); hot = !!(h && !h.disabled); }
+  const el = at(); let k = 'arrow', h = null;
+  if (st.rmb) k = 'grab';
+  else if (el && onWorld(el)) { const w = world(), [x, y] = local(), hot = w && w.hot(x, y); k = hot === 'ad' ? 'link' : hot === 'snow' ? 'dig' : 'open'; }
+  else if (el) {
+    h = el.closest(CLICKABLE);
+    if (el.closest('#resizer')) k = 'ew'; else if (el.closest('#grip')) k = 'ns';
+    else if (el.closest('input[type=search],input[type=text],textarea')) k = 'text';
+    else if (h && (h.disabled || h.getAttribute('aria-disabled') === 'true')) k = 'no';
+    else if (h && h.matches('a[target=_blank]')) k = 'link';
+    else if (h) k = 'hand';
+  }
+  if (k !== 'grab' && document.querySelector('#whoSpin:not([hidden])') && (k === 'arrow' || k === 'open')) k = 'busy';   // a username is being looked up
   if (h !== hov) { if (hov) hov.classList.remove('vhov'); hov = h; if (h) h.classList.add('vhov'); }
-  setHand(hot && !st.rmb);
+  setKind(k);
 };
 const queueHover = () => { if (!hovQueued) { hovQueued = true; requestAnimationFrame(hover); } };
 
@@ -67,7 +90,7 @@ const rangeAt = (el, x) => { const r = el.getBoundingClientRect(), lo = +el.min 
 
 function down(b) {
   const el = at(); if (!el) return;
-  if (b === 2) { st.rmb = true; const w = world(); if (w) w.rmb(true); setHand(false); return; }   // the camera turns, anywhere (as in Roblox)
+  if (b === 2) { st.rmb = true; const w = world(); if (w) w.rmb(true); setKind('grab'); return; }   // the camera turns, anywhere (as in Roblox)
   if (b !== 0) return;
   if (onWorld(el) || capturing()) { const w = world(); if (w) { const [x, y] = local(); w.click(x, y); } try { stage().focus(); } catch (e) {} return; }
   fire(el, 'pointerdown', 0); fire(el, 'mousedown', 0);

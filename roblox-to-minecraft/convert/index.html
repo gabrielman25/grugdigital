@@ -414,6 +414,137 @@ body:not(.rk) .tabs [data-tab=face]{--tc:#b58cff}
 @media (min-aspect-ratio:1/1) and (max-height:520px){.whobar{height:3rem;bottom:.4rem}.whobar input{font-size:1rem}.whobar .go{height:2.4rem;font-size:1rem}.actions{bottom:3.9rem}}
 /* phones while playing: the bottom is the thumbstick and Jump, so the bar waits in the editor */
 body.touch .app.playing .whobar{display:none}
+
+/* ===== The stage between two solid bars (the owner's call, December 13, 2026): the title, the switch or the round and the
+   links on top; the logo, Back to game, Download and the username bar underneath; the world in between, the character in
+   its middle. While playing on a desktop the buttons sit in the side bars and the logo at the bottom of the left one. ===== */
+@media (min-width:1100px) and (min-height:700px){html{font-size:130%}}   /* every button 30% bigger on a desktop */
+.stage{--tb:4.6rem;--bb:9.4rem;--lb:0px;background:#15161a}
+#scenery{top:var(--tb);height:calc(100% - var(--tb) - var(--bb));left:var(--lb);width:calc(100% - 2 * var(--lb))}
+.stage::before{display:none}
+.who-pill,.stage .right-pills{display:none!important}
+.bar{position:absolute;left:0;right:0;top:0;height:var(--tb);padding:0 1rem;gap:.7rem;background:#15161a;pointer-events:auto;z-index:6;display:flex;align-items:center}
+.bar .ttl{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:#fff;flex:none}
+.bar .ttl img{width:2.6rem;height:2.6rem;border-radius:10px}
+.bar .ttl b{font:800 1.4rem/1 var(--display);white-space:nowrap}
+.bar #bodySw{margin:0 auto}
+.gstat{display:none;flex-direction:column;align-items:center;gap:.15rem;margin:0 auto;min-width:0;text-align:center}
+.gstat b{font:800 1.45rem/1.1 var(--display);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gstat span{font:600 1rem/1.1 var(--display);color:#b9bbc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mkt.rbx{background:#e8372c}
+.mkt.rbx svg{fill:#fff}
+.botbar{position:absolute;left:0;right:0;bottom:0;height:var(--bb);padding:.7rem 1rem .9rem;display:flex;flex-direction:column;justify-content:flex-end;gap:.7rem;background:#15161a;z-index:6}
+.botbar .row1{position:relative;display:flex;align-items:center;justify-content:center;height:4.3rem}
+.botbar .lockup{position:absolute;left:0;top:50%;transform:translateY(-50%)}
+.lockup{display:block;padding:.45rem .8rem;border-radius:14px;background:#fff;line-height:0}
+.lockup img{height:2.2rem;width:auto}
+.lockup.side{display:none;position:absolute;left:1rem;bottom:1rem;z-index:6}
+.botbar .actions{position:static;transform:none;left:auto;bottom:auto}
+.botbar .undo{position:absolute;right:0;left:auto;top:50%;bottom:auto;transform:translateY(-50%)}
+.whobar{position:relative;left:auto;right:auto;bottom:auto;width:100%;flex:none;height:4.3rem;background:#24262b;box-shadow:inset 0 0 0 2px rgba(255,255,255,.1);backdrop-filter:none}
+.whobar .go{transform:translateY(-2px)}   /* its shadow is under it: up a touch so it looks centred */
+.actions .save-pill{background:#a77bff;color:#fff;box-shadow:0 6px 0 #7a4fd6,0 .8rem 2rem rgba(0,0,0,.35)}
+.actions .save-pill:active{box-shadow:0 2px 0 #7a4fd6}
+/* playing: the round in the top bar, no switch; the bottom bar is just the username bar and Download */
+.app.playing .bar{display:flex!important}
+.app.playing .bar #bodySw{display:none}
+.app.playing .gstat{display:flex}
+.app.playing .stage{--bb:5.8rem}
+.app.playing .botbar .row1{display:none}
+.app.playing .botbar{flex-direction:row;align-items:center}
+@media (min-width:900px) and (min-aspect-ratio:1/1) and (min-height:521px){
+  .app.playing .stage{--lb:clamp(12rem,17vw,21rem)}
+  .app.playing .hud{top:calc(50% - (var(--bb) - var(--tb)) / 2)}
+  .app.playing .botbar{left:var(--lb);right:var(--lb)}
+  .app.playing .lockup.side{display:block;left:calc((var(--lb) - 12.5rem) / 2);bottom:calc((var(--bb) - 3.1rem) / 2)}
+}
+/* phones upright, dressing: the tile in the top bar is the logo; one bottom row (the username bar, then Back to game and
+   Download as round buttons); playing: no bars (the buttons are along the top, the thumbstick and Jump at the bottom) */
+@media (max-width:600px),(max-height:520px){
+  .stage{--tb:3.6rem;--bb:4.6rem}
+  .bar{padding:0 .5rem;gap:.4rem}.bar .ttl b{display:none}.bar .ttl img{width:2.3rem;height:2.3rem}
+  .botbar{flex-direction:row;align-items:center;padding:.5rem}
+  .botbar .row1{order:2;height:auto;gap:.4rem;flex:none}
+  .botbar .lockup{display:none}
+  .botbar .undo{display:none}
+  .botbar .actions{gap:.4rem}
+  .botbar .actions .playbtn,.botbar .actions .save-pill{width:3.5rem;height:3.5rem;padding:0;justify-content:center;font-size:0;gap:0;border-radius:50%}
+  .botbar .actions .save-pill img{display:none}
+  .botbar .actions svg{width:1.4rem;height:1.4rem}
+  .botbar .actions .save-pill span{font-size:0;gap:0}
+  .whobar{flex:1;width:auto;height:3.5rem}
+  .app.playing .stage{--tb:0px;--bb:0px}
+  .app.playing .bar,.app.playing .botbar{display:none!important}
+}
+@media (min-aspect-ratio:1/1) and (max-height:520px){.stage{--tb:3rem;--bb:3.8rem}.botbar .actions .playbtn,.botbar .actions .save-pill{width:3rem;height:3rem}.whobar{height:3rem}}
+
+/* the Pets shop: your pets, then the banners with every pet's chance; one scroll, its own scrollbar, nothing jumps */
+.shop-card{width:min(62rem,100%);max-height:min(54rem,100%);padding:1.2rem 1.2rem 0;position:relative;overflow:hidden}
+.shop-top{gap:1rem}
+.shop-top .back{display:flex;align-items:center;gap:.6rem;height:3.2rem;padding:0 1.5rem;border:0;border-radius:999px;background:#9be338;color:#1f1a17;font:800 1.2rem/1 var(--display);box-shadow:0 4px 0 #6fae1e}
+.shop-top .back svg{width:1rem;height:1rem;fill:currentColor}
+.shop-body{overflow-y:auto;scrollbar-gutter:stable;padding:0 .4rem 1.2rem 0;scrollbar-width:thin;scrollbar-color:#9be338 #24262b}
+.shop-body::-webkit-scrollbar{width:12px}.shop-body::-webkit-scrollbar-track{background:#24262b;border-radius:6px}.shop-body::-webkit-scrollbar-thumb{background:#9be338;border-radius:6px;border:3px solid #24262b}
+.shop h3{margin:0;font:800 1.3rem/1.1 var(--display)}
+.mine{margin-bottom:1rem}.mine h3{margin-bottom:.6rem}
+.mine-row{display:flex;gap:.6rem;overflow-x:auto;padding-bottom:.4rem;scrollbar-width:thin;scrollbar-color:#5b5d62 transparent}
+.mine .none{margin:.2rem 0;color:var(--sub);font-weight:600}
+.pt{flex:none;width:6.6rem;display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.5rem .3rem;border:3px solid transparent;border-radius:16px;background:#24262b;color:var(--text);font:700 .9rem/1.1 var(--display)}
+.pt img{width:4.2rem;height:4.2rem;object-fit:contain}
+.pt.on{border-color:var(--rc);background:#2c2e34}
+.banner{margin-bottom:1.1rem;padding:1rem;border-radius:18px;background:#1d1e22;box-shadow:inset 0 0 0 3px var(--bc)}
+.bn-top{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem}
+.bn-top h3{flex:1;color:var(--bc);font-size:1.6rem}
+.bn-buy{display:flex;gap:.5rem}
+.bn-buy button{min-width:7.4rem;height:3rem;display:flex;align-items:center;justify-content:center;gap:.4rem;border:0;border-radius:999px;font:800 1.1rem/1 var(--display);color:#1f1a17;background:#ffd84a;box-shadow:0 4px 0 #c9a21a}
+.bn-buy button.bp{background:#d9ccff;box-shadow:0 4px 0 #a48ae0}
+.bn-buy button.sure{background:#ff8a5c;color:#fff;box-shadow:0 4px 0 #c9603a}
+.bn-buy button:disabled{opacity:.45}
+.tier{margin-top:.7rem}
+.tier-h{display:flex;align-items:center;gap:.6rem;margin-bottom:.45rem}
+.tier-h b{padding:.25rem .7rem;border-radius:999px;background:var(--rc);color:#1f1a17;font:800 .95rem/1 var(--display)}
+.tier-h span{font:800 1rem/1 var(--display);color:var(--rc)}
+.tier-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.4rem,1fr));gap:.5rem}
+.odd{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.45rem .3rem;border-radius:14px;background:#26282d;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--rc) 45%,transparent)}
+.odd img{width:3.4rem;height:3.4rem;object-fit:contain}
+.odd span{font:700 .85rem/1.1 var(--display);color:var(--text)}
+.odd b{font:800 .95rem/1 var(--display);color:var(--rc)}
+.odd.got{opacity:.55}
+.reveal{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,11,13,.78);z-index:3}
+.reveal[hidden]{display:none}
+.rv-card{display:flex;flex-direction:column;align-items:center;gap:.6rem;padding:1.6rem 2.4rem;border-radius:22px;background:#1d1e22;box-shadow:inset 0 0 0 4px var(--rc),0 0 3rem color-mix(in srgb,var(--rc) 55%,transparent);animation:rvpop .45s cubic-bezier(.2,1.6,.4,1)}
+.rv-card img{width:10rem;height:10rem;object-fit:contain}
+.rv-card b{font:800 2rem/1 var(--display)}
+.rv-card span{font:700 1.1rem/1.2 var(--display);color:var(--sub)}
+.rv-card button{margin-top:.4rem;height:3rem;padding:0 2rem;border:0;border-radius:999px;background:#9be338;color:#1f1a17;font:800 1.2rem/1 var(--display);box-shadow:0 4px 0 #6fae1e}
+@keyframes rvpop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+
+/* the bottom row: the logo on the left, Back to game and Download in the middle, undo on the right, none on top of another */
+.botbar .row1{justify-content:space-between;gap:.8rem}
+.botbar .lockup,.botbar .undo{position:static;transform:none;flex:none}
+.botbar .lockup img{height:1.9rem}
+.botbar .actions .playbtn,.botbar .actions .save-pill{height:3.7rem;font-size:1.4rem}
+.botbar .actions .save-pill img{width:3rem;height:3rem}
+.app.playing .botbar{justify-content:flex-start}
+.app.playing .whobar{flex:1;width:auto}
+.botbar .actions .playbtn,.botbar .actions .save-pill span{white-space:nowrap}
+.shop-top .back{flex:none;white-space:nowrap}
+
+/* phones: the compact bottom row and the shop's header, last so they win */
+@media (max-width:600px),(max-height:520px){
+  .botbar .actions .playbtn,.botbar .actions .save-pill{width:3.5rem;height:3.5rem;padding:0;font-size:0;gap:0;border-radius:50%;justify-content:center}
+  .botbar .actions .save-pill img{display:none}
+  .whobar{min-width:0}
+  .whobar input{font-size:1rem}
+  .whobar .go{padding:0 .9rem;font-size:1rem;height:2.7rem}
+  .shop{padding:.5rem}.shop-card{padding:.9rem .8rem 0}
+  .shop-top{flex-wrap:wrap;gap:.6rem}.shop-top h2{font-size:1.5rem}
+  .shop-top .back{order:3;width:100%;justify-content:center;height:3rem}
+  .bn-top{flex-wrap:wrap}.bn-top h3{flex:1 0 100%;font-size:1.35rem}
+  .bn-buy{width:100%}.bn-buy button{flex:1;min-width:0}
+  .tier-row{grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr))}
+}
+@media (min-aspect-ratio:1/1) and (max-height:520px){.botbar .actions .playbtn,.botbar .actions .save-pill{width:3rem;height:3rem}}
 </style>
 </head>
 <body>
@@ -422,7 +553,10 @@ body.touch .app.playing .whobar{display:none}
     <iframe id="scenery" src="play/index.html?backdrop" title="The Grug lobby: your character and the minigames" allow="fullscreen; gamepad"></iframe>
     <canvas id="view" aria-label="3D preview of the Minecraft skin"></canvas>
     <header class="bar">
+      <a class="ttl" href="/" aria-label="Grug Digital home"><img src="/static/grug/logo-tile.svg" alt=""><b>Skin Converter</b></a>
       <div class="seg" id="bodySw" role="group" aria-label="Body"><button type="button" data-body="mc" aria-pressed="true">Minecraft</button><button type="button" data-body="avatar" aria-pressed="false">Blocky</button><button type="button" data-body="kenney" aria-pressed="false">Kenney</button></div>
+      <div class="gstat" id="gstat"><b id="gTop"></b><span id="gSub"></span></div>
+      <a class="mkt rbx" id="rbx" href="https://www.roblox.com/communities/1037127693/Grug-Digital#!/about" target="_blank" rel="noopener" aria-label="Our Roblox group" title="Our Roblox group"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5.6 1.6 1.6 17.9l16.3 4.5 4.5-16.3zm4.9 7.2 4.6 1.3-1.3 4.6-4.6-1.3z"/></svg></a>
       <button class="mkt" id="market" type="button" aria-haspopup="dialog" aria-label="Marketplace" title="Marketplace"><svg viewBox="0 0 24 24"><path d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.7 15.7 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.4 1.6 17.3A17 17 0 0 0 6.9 20l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.6 0l.4.3-1.7.8L17 20a17 17 0 0 0 5.3-2.7c.4-4.6-.7-8.5-3-12zM8.5 14.9c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg></button>
       <a class="logo" href="/" aria-label="Grug Digital home"><img src="/static/grug/logo-tile.svg" alt=""></a>
     </header>
@@ -434,21 +568,26 @@ body.touch .app.playing .whobar{display:none}
     
     <div class="res" role="group" aria-label="Skin size"><button data-res="64" aria-pressed="false">64</button><button data-res="128" aria-pressed="true">HD</button></div>
     </div>
-    <form class="search whobar" id="who" autocomplete="off" role="search">
+
+
+    <div class="botbar">
+      <div class="row1"><a class="lockup" href="/" aria-label="Grug Digital home"><img src="/static/grug/logo-lockup.svg" alt="Grug Digital"></a><div class="actions"><button class="playbtn" id="playGo" type="button"><svg viewBox="0 0 16 16"><path d="M4 2.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 4 2.5z"/></svg>Back to game</button><button class="save-pill" id="save" type="button" aria-label="Your Minecraft skin: download"><img id="skinPng" alt=""><span><svg viewBox="0 0 16 16"><path d="M8 1a1 1 0 0 1 1 1v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2a1 1 0 0 1 1-1zM2 13h12v2H2z"/></svg>Download</span></button></div><div class="undo"><button id="undo" type="button" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="redo" type="button" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></div></div>
+<form class="search whobar" id="who" autocomplete="off" role="search">
         <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
         <input id="whoName" type="search" enterkeyhint="search" placeholder="Type a Roblox username to turn it into a Minecraft skin" maxlength="100" spellcheck="false" autocapitalize="off" aria-label="Roblox username">
         <span class="spin" id="whoSpin" hidden></span><button class="go" type="submit">Convert</button></form>
-    <div class="actions"><button class="playbtn" id="playGo" type="button"><svg viewBox="0 0 16 16"><path d="M4 2.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 4 2.5z"/></svg>Play</button><button class="save-pill" id="save" type="button" aria-label="Your Minecraft skin: download"><img id="skinPng" alt=""><span><svg viewBox="0 0 16 16"><path d="M8 1a1 1 0 0 1 1 1v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2a1 1 0 0 1 1-1zM2 13h12v2H2z"/></svg>Download</span></button></div>
+    </div>
+    <a class="lockup side" href="/" aria-label="Grug Digital home"><img src="/static/grug/logo-lockup.svg" alt="Grug Digital"></a>
     <div class="hud hud-l">
       <button class="hb" id="playEdit" type="button"><svg viewBox="0 0 24 24"><path d="M8 3 3 6v5h3v10h12V11h3V6l-5-3a4 4 0 0 1-8 0z"/></svg><span>Customize</span></button>
-      <button class="hb" id="playShop" type="button"><svg viewBox="0 0 24 24"><path d="M6 7V6a6 6 0 0 1 12 0v1h3l-1.5 14h-15L3 7zm2 0h8V6a4 4 0 0 0-8 0z"/></svg><span>Shop</span><b class="coinb" id="coinBadge">0</b></button>
+      <button class="hb" id="playShop" type="button"><svg viewBox="0 0 24 24"><path d="M6 7V6a6 6 0 0 1 12 0v1h3l-1.5 14h-15L3 7zm2 0h8V6a4 4 0 0 0-8 0z"/></svg><span>Pets</span><b class="coinb" id="coinBadge">0</b></button>
       <button class="hb" id="playView" type="button"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="playViewName">First person</span></button>
     </div>
     <div class="hud hud-r" role="group" aria-label="Minigames">
       <button class="hb join" id="lbJoin" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg><span>Join</span></button>
       <button class="hb afk" id="lbAfk" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg><span>AFK</span></button>
     </div>
-    <div class="undo"><button id="undo" type="button" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="redo" type="button" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></div>
+
   </section>
 
   <section class="sheet" aria-label="Customize">
@@ -574,11 +713,11 @@ body.touch .app.playing .whobar{display:none}
     <a class="go" href="https://discord.gg/ggBGs7hG27" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.7 15.7 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.4 1.6 17.3A17 17 0 0 0 6.9 20l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.6 0l.4.3-1.7.8L17 20a17 17 0 0 0 5.3-2.7c.4-4.6-.7-8.5-3-12zM8.5 14.9c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg>Join the Discord</a>
   </div>
 </div>
-<div class="shop" id="shop" role="dialog" aria-modal="true" aria-label="Shop">
+<div class="shop" id="shop" role="dialog" aria-modal="true" aria-label="Pets">
   <div class="shop-card">
-    <div class="shop-top"><h2>Shop</h2><span class="coins" id="shopCoins"><i class="coin"></i><b>0</b></span><button class="x" id="shopX" type="button" aria-label="Close">×</button></div>
-    <div class="chips" id="shopTabs"><button data-k="trail" aria-pressed="true">Trails</button><button data-k="fx" aria-pressed="false">Effects</button><button data-k="pet" aria-pressed="false">Pets</button></div>
-    <div class="shop-grid" id="shopGrid"></div>
+    <div class="shop-top"><h2>Pets</h2><span class="coins" id="shopCoins"><i class="coin"></i><b>0</b></span><button class="back" id="shopX" type="button"><svg viewBox="0 0 16 16"><path d="M4 2.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 4 2.5z"/></svg>Back to game</button></div>
+    <div class="shop-body" id="shopBody"></div>
+    <div class="reveal" id="reveal" hidden><div class="rv-card"><img id="rvPic" alt=""><b id="rvName"></b><span id="rvNote"></span><button id="rvOk" type="button">Nice!</button></div></div>
   </div>
 </div>
 <div class="rate" id="rate" hidden><span>Enjoying it?</span><a id="rateGo" href="https://polysw.itch.io/roblox-to-minecraft/rate?source=game" target="_blank" rel="noopener">Rate it ★</a><button class="x" id="rateX" aria-label="Close">×</button></div>
@@ -872,9 +1011,10 @@ const toStage = msg => { try { stageWin().postMessage(msg, '*'); } catch (e) {} 
 const sendSkin = () => { const png = MC.skinDataURL(); if (png) toStage({ type: 'grug-skin', png }); };
 addEventListener('message', e => {
   if (!e.data || e.source !== stageWin()) return;
-  if (e.data.type === 'grug-backdrop-ready') { document.querySelector('.stage').classList.add('live'); sendSkin(); sendAvatar(); sendHead(true); toStage({ type: 'grug-claimed', ids: claimedIds() }); }
+  if (e.data.type === 'grug-backdrop-ready') { document.querySelector('.stage').classList.add('live'); sendSkin(); sendAvatar(); sendHead(true); bannerMode(); toStage({ type: 'grug-claimed', ids: claimedIds() }); }
   else if (e.data.type === 'grug-play-exit') leavePlay(false);
   else if (e.data.type === 'grug-esc') escNow();
+  else if (e.data.type === 'grug-hud') { $('#gTop').textContent = e.data.top || ''; $('#gTop').style.color = e.data.col || '#fff'; $('#gSub').textContent = e.data.sub || ''; }
 });
 addEventListener('grug:minecraft', e => { if (e.detail && e.detail.type === 'skin') sendSkin(); });
 const spin = () => { if (live()) toStage({ type: 'grug-orbit-spin', ms: 2800 }); else MC.spin(2800); };
@@ -885,17 +1025,22 @@ let view = 1;
 function play(){
   if (!live()) { window.open('play/index.html', 'grug-skin-test'); shareSkin(); return; }   // no stage (no WebGL 2 here): the test game in a tab
   $('#app').classList.add('playing'); $('#playViewName').textContent = view ? 'First person' : 'Third person';
-  toStage({ type: 'grug-play' }); $('#scenery').focus();
+  toStage({ type: 'grug-play' }); $('#scenery').focus(); bannerMode();
 }
 // the lobby's minigames: Join or AFK (the pads in the world do the same); the world says which is on
 const showWho = st => { $('#lbJoin').setAttribute('aria-pressed', String(st === 'join')); $('#lbAfk').setAttribute('aria-pressed', String(st === 'afk')); };
 $('#lbJoin').addEventListener('click', () => { toStage({ type: 'grug-status', status: $('#lbJoin').getAttribute('aria-pressed') === 'true' ? 'lobby' : 'join' }); $('#scenery').focus(); });
 $('#lbAfk').addEventListener('click', () => { toStage({ type: 'grug-status', status: $('#lbAfk').getAttribute('aria-pressed') === 'true' ? 'lobby' : 'afk' }); $('#scenery').focus(); });
 addEventListener('message', e => { if (e.data && e.data.type === 'grug-status' && e.source === stageWin()) showWho(e.data.status); });
+// the round goes in the top bar, except on phones while playing (no bars then): the world draws it itself
+const phoneLayout = () => matchMedia('(max-width:600px),(max-height:520px)').matches;
+const bannerMode = () => toStage({ type: 'grug-banner', on: $('#app').classList.contains('playing') && phoneLayout() });
+addEventListener('resize', bannerMode);
 function leavePlay(tell){
   if (!$('#app').classList.contains('playing')) return;
   $('#app').classList.remove('playing');
   if (tell) toStage({ type: 'grug-edit' });
+  bannerMode();
 }
 $('#playGo').addEventListener('click', play);
 $('#playEdit').addEventListener('click', () => leavePlay(true));
@@ -905,51 +1050,57 @@ $('#playView').addEventListener('click', () => { view = view ? 0 : 1; $('#playVi
 const escNow = () => { if (modalOpen()) return; if ($('#app').classList.contains('playing')) leavePlay(true); else play(); };
 addEventListener('keydown', e => { if (e.key === 'Escape') escNow(); }, true);
 
-/* ---------- the Shop: trails, effects and pets (play/gear.js), for Coins or Pearls; the world is told what you wear ---------- */
+/* ---------- the Shop: pets from banners (play/gear.js), each pet's chance shown; the world is told which pet you have ---------- */
 const G2 = window.GrugGear;
-let shopK = 'trail', sure = null;
-function gearIcon(it){
-  const c = cnv(108, 108), x = c.getContext('2d'), cols = it.cols;
-  if (it.kind === 'trail') { cols.forEach((h, i) => { x.fillStyle = h; const w = 108 / cols.length; x.beginPath(); x.moveTo(10 + i * w * .8, 96 - i * 8); x.lineTo(10 + (i + 1) * w * .8 + 14, 90 - (i + 1) * 8 - 30); x.lineTo(10 + (i + 1) * w * .8 + 30, 70 - (i + 1) * 8 - 30); x.lineTo(10 + i * w * .8 + 16, 76 - i * 8); x.fill(); });
-    x.fillStyle = '#fff'; x.fillRect(74, 14, 18, 18); }
-  else if (it.kind === 'fx') { const pic = { 'fx-sparkles': ['..#..', '..#..', '#####', '..#..', '..#..'], 'fx-snow': ['#.#.#', '.###.', '##.##', '.###.', '#.#.#'], 'fx-hearts': ['.#.#.', '#####', '#####', '.###.', '..#..'], 'fx-bubbles': ['.###.', '#...#', '#...#', '#...#', '.###.'], 'fx-notes': ['..###', '..#.#', '..#..', '###..', '###..'], 'fx-flames': ['..#..', '.##..', '.###.', '#####', '.###.'] }[it.id];
-    [[18, 14, 7], [58, 30, 6], [26, 60, 5], [66, 70, 7]].forEach(([ox, oy, s], k) => { x.fillStyle = cols[k % cols.length]; pic.forEach((row, r) => [...row].forEach((ch, q) => { if (ch === '#') x.fillRect(ox + q * s, oy + r * s, s, s); })); }); }
-  else { const im = new Image(); im.alt = ''; im.src = 'play/pets/' + it.id.slice(4) + '.png'; im.className = 'pet'; return im; }   // Kenney's own preview
-  return c;
-}
+let sure = null;
+const petPic = id => 'play/pets/' + id.slice(4) + '.png';
+const short = n => n > 9999 ? Math.floor(n / 1000) + 'k' : n;
 function drawShop(){
-  const st = G2.load();
-  $('#shopCoins b').textContent = st.coins; $('#coinBadge').textContent = st.coins > 9999 ? Math.floor(st.coins / 1000) + 'k' : st.coins;
-  document.querySelectorAll('#shopTabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === shopK)));
-  const g = $('#shopGrid'); g.innerHTML = '';
-  G2.ITEMS.filter(i => i.kind === shopK).forEach(it => {
-    const d = document.createElement('div'); d.className = 'gi'; d.appendChild(gearIcon(it));
-    const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = it.name; d.appendChild(nm);
-    const row = document.createElement('div'); row.className = 'buy';
-    if (st.owned.includes(it.id)) { const on = st.equip[it.kind] === it.id; row.innerHTML = `<button class="eq" data-eq="${it.id}" aria-pressed="${on}">${on ? 'Wearing' : 'Wear'}</button>`; }
-    else row.innerHTML = `<button data-buy="${it.id}" data-how="coins" ${st.coins < it.coins ? 'disabled' : ''}><i class="coin"></i>${it.coins}</button>`
-      + `<button class="pp${sure === it.id ? ' sure' : ''}" data-buy="${it.id}" data-how="pearls">${sure === it.id ? 'Sure?' : `<i class="pearl"></i>${it.pearls}`}</button>`;
-    d.appendChild(row); g.appendChild(d);
-  });
+  const st = G2.load(), body = $('#shopBody'), keep = body.scrollTop;   // redrawn in place: where you were stays put
+  $('#shopCoins b').textContent = st.coins; $('#coinBadge').textContent = short(st.coins);
+  let h = '<section class="mine"><h3>Your pets</h3><div class="mine-row">';
+  h += st.owned.length ? G2.ITEMS.filter(i => st.owned.includes(i.id)).map(i => `<button class="pt${st.equip.pet === i.id ? ' on' : ''}" data-eq="${i.id}" style="--rc:${G2.RARITY[i.rarity].color}" aria-pressed="${st.equip.pet === i.id}"><img src="${petPic(i.id)}" alt=""><span>${i.name}</span></button>`).join('')
+    : '<p class="none">Pull a banner to get your first pet.</p>';
+  h += '</div></section>';
+  for (const b of G2.BANNERS) {
+    const list = G2.chances(b), can = st.coins >= b.coins;
+    h += `<section class="banner" style="--bc:${b.color}"><div class="bn-top"><h3>${b.name}</h3><div class="bn-buy">`
+      + `<button class="bc" data-pull="${b.id}" data-how="coins" ${can ? '' : 'disabled'}><i class="coin"></i>${b.coins}</button>`
+      + (G2.PEARL_PULLS ? `<button class="bp${sure === b.id ? ' sure' : ''}" data-pull="${b.id}" data-how="pearls">${sure === b.id ? 'Sure?' : `<i class="pearl"></i>${b.pearls}`}</button>` : '')
+      + '</div></div>';
+    for (const [r, pc] of Object.entries(b.odds)) {
+      h += `<div class="tier" style="--rc:${G2.RARITY[r].color}"><div class="tier-h"><b>${G2.RARITY[r].name}</b><span>${pc}%</span></div><div class="tier-row">`
+        + list.filter(c => c.rarity === r).map(c => `<div class="odd${st.owned.includes(c.id) ? ' got' : ''}"><img src="${petPic(c.id)}" alt=""><span>${G2.byId[c.id].name}</span><b>${+c.pc.toFixed(c.pc < 10 ? 2 : 1)}%</b></div>`).join('')
+        + '</div></div>';
+    }
+    h += '</section>';
+  }
+  body.innerHTML = h; body.scrollTop = keep;
 }
 const openShop = () => { sure = null; drawShop(); $('#shop').classList.add('open'); };
-const closeShop = () => { $('#shop').classList.remove('open'); try { $('#scenery').focus(); } catch (e) {} };
+const closeShop = () => { $('#shop').classList.remove('open'); $('#reveal').hidden = true; try { $('#scenery').focus(); } catch (e) {} };
 $('#playShop').addEventListener('click', openShop);
 $('#shopX').addEventListener('click', closeShop);
 $('#shop').addEventListener('click', e => { if (e.target === $('#shop')) closeShop(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('#shop').classList.contains('open')) closeShop(); });
-$('#shopTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { shopK = b.dataset.k; sure = null; drawShop(); } });
-$('#shopGrid').addEventListener('click', async e => {
+$('#rvOk').addEventListener('click', () => { $('#reveal').hidden = true; });
+$('#shopBody').addEventListener('click', async e => {
   const eq = e.target.closest('[data-eq]'); if (eq) { G2.equip(eq.dataset.eq); drawShop(); return; }
-  const b = e.target.closest('[data-buy]'); if (!b || b.disabled) return;
-  const id = b.dataset.buy, how = b.dataset.how;
+  const b = e.target.closest('[data-pull]'); if (!b || b.disabled) return;
+  const id = b.dataset.pull, how = b.dataset.how;
   if (how === 'pearls' && sure !== id) { sure = id; drawShop(); return; }   // Pearls: a second press to be sure
-  try { await G2.buy(id, how); sure = null; toast(G2.byId[id].name + '!'); drawShop(); }
-  catch (err) { sure = null; drawShop(); toast(err.code === 'short' ? (how === 'coins' ? 'Not enough Coins' : 'Not enough Pearls') : err.code === 'pin' ? 'Locked: type your PIN on the Wallet page' : "That didn't work"); }
+  sure = null;
+  try {
+    const r = await G2.pull(id, how), it = G2.byId[r.id], R = G2.RARITY[r.rarity];
+    $('#rvPic').src = petPic(r.id); $('#rvName').textContent = it.name; $('#rvName').style.color = R.color;
+    $('#rvNote').textContent = r.dupe ? `${R.name} · you have this one: +${r.back} Coins` : `${R.name} · new!`;
+    $('#reveal').style.setProperty('--rc', R.color); $('#reveal').hidden = false;
+    drawShop();
+  } catch (err) { drawShop(); toast(err.code === 'short' ? (how === 'coins' ? 'Not enough Coins' : 'Not enough Pearls') : err.code === 'pin' ? 'Locked: type your PIN on the Wallet page' : "That didn't work"); }
 });
-addEventListener('grug:gear', () => { if ($('#shop').classList.contains('open')) drawShop(); else { const c = G2.load().coins; $('#coinBadge').textContent = c > 9999 ? Math.floor(c / 1000) + 'k' : c; } });
+addEventListener('grug:gear', () => { if ($('#shop').classList.contains('open')) drawShop(); else $('#coinBadge').textContent = short(G2.load().coins); });
 addEventListener('message', e => { if (e.data && e.data.type === 'grug-coins' && e.source === stageWin()) { toast('+' + e.data.n + ' Coins'); dispatchEvent(new CustomEvent('grug:gear')); } });
-{ const c = G2.load().coins; $('#coinBadge').textContent = c; }
+$('#coinBadge').textContent = short(G2.load().coins);
 
 /* ---------- the first visit: a username, a look at who that is, then OK and their skin turns round ---------- */
 const startCard = $('#start');
