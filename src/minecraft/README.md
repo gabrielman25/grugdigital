@@ -150,3 +150,35 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
   Both) and opens the converter with `?plays=`; the converter posts the answer once per visit to `/api/hello`
   (`functions/api/hello.js`), which forwards it to the staff's Discord. Nothing else is sent. The webhook is the
   Cloudflare Pages secret `DISCORD_WEBHOOK`, never in the repo or on the itch.io page.
+
+### The second playtest (December 13, 2026, same branch)
+
+- **The mouse is always ours** (`roblox-to-minecraft/convert/vcursor.js`): the converter keeps the pointer locked and draws
+  its own arrow (a hand over buttons and billboards), moved straight from each mouse event. Holding the right button turns
+  the camera anywhere while the arrow stays put; the wheel scrolls the panel or zooms the world; sliders and the panel's
+  edge drag. The browser still shows its "press Esc" notice whenever a lock starts (the first click, and after Esc): no page
+  can stop that. When the browser lets go (Esc) the page treats it as an Escape key: **Esc swaps the editor and the game**.
+  The mouse's back and forward buttons do nothing here, and the bar's back arrow is gone. The world (`play/lobby.js`)
+  takes the mouse through `window.GRUG_LOBBY` (look, rmb, click, wheel, captures, hot).
+- **Shift lock and first person** turn your character with the camera every frame (no lag).
+- **Play** is big at the bottom middle of the world while you edit. On upright phones, while playing, every button is in a
+  row along the top (Customize, Shop, First person | Join, AFK) and the bottom is the thumbstick and Jump.
+- **Coloured lamps**: up to 32 point lights near the camera (`lamps()` in `play/index.html`'s fragment shader; `LIGHTS` and
+  `lights()` in `lobby.js`), a little by day and a lot at night (`lamp` per sky). Lamp posts wear a glass cap in their
+  light's colour; floating orbs glow over the outer obby, the bonus climb and the arena (byte 6 = 120: glows unlit).
+- **Billboards**: eight, double-sided, each showing a different ad (ten ads), every 8 seconds; a click opens what it
+  shows. Three over the arena, four high round the outer obby, one over the bonus island. The LED strips are gone.
+- **Accessories** (the owner's call): the Minecraft character wears **Blockwear's** hats and hairstyles (`play/hats/`, from
+  `allumeria-skin-creator/hats.json` on the `blockwear-mall-hats` branch by `src/minecraft/lobby/blockwear_hats.py`; tile
+  pictures are Blockwear's own renders). Blocky and Kenney wear the **Character Studio's Clothing tab** pieces (`play/acc/`,
+  baked in the real studio by `src/minecraft/lobby/bake_acc.py`: head pieces once, body pieces per body). The homemade
+  `play/acc.js` is gone.
+- **Blocky and Kenney get the studio's own head, hair and face** (`roblox-to-minecraft/convert/headmaker.js`): the real
+  studio runs in a 2-pixel invisible frame (`/character/?embed`); the Head, Hair and Face tabs drive it (`GrugStudio.set`,
+  and its own face sliders) and read back the head shape, the painted face and the hair as its `.glb` export does, for
+  the world to draw. Tile pictures are the studio's own (`play/studio/`, by `src/minecraft/lobby/studio_tiles.py`).
+  Not yet: the studio's Cut and Tufts hair tools (they brush the hair on the studio's own 3D view).
+- **The Shop and Coins** (`play/gear.js`): trails, effects (pixel sparkles, snow, hearts, bubbles, music, flames) and blocky
+  pets, each for a lot of Coins or a few Pearls (`GrugPearls.spend`, two presses, the household PIN applies). Coins:
+  5 for a round you were in, 25 more for winning it, 40 for the outer obby (`grug.lobby.v1`, this browser only). Some
+  other players wear gear too.

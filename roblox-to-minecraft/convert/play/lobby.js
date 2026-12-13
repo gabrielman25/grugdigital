@@ -379,7 +379,7 @@ function knock(a, nx, nz, k) {   // a bump: pushed away for a few ticks, a littl
 }
 
 function startRound() {
-  G.game = GAMES[G.next++ % GAMES.length]; G.list = participants(); G.fin = []; G.out = []; G.win = []; G.it = null; G.cd = 0; G.stun = 0; G.seq++;
+  G.game = GAMES[G.next++ % GAMES.length]; G.list = participants(); G.meIn = G.list.includes(P); G.fin = []; G.out = []; G.win = []; G.it = null; G.cd = 0; G.stun = 0; G.seq++;
   if (G.list.length < 3) { G.phase = 'wait'; G.t = 5; return; }
   G.phase = 'round';
   const gm = G.game;
@@ -422,6 +422,7 @@ function endRound(win) {
   const iWon = win.includes(P);
   G.banner = !win.length ? 'Nobody won' : iWon ? 'You win!' : win.length > 2 ? 'Winners!' : (win.map(nameOf2).join(' & ') + (win.length > 1 ? ' win!' : ' wins!'));
   if (iWon) playSound('pop');
+  if (G.meIn && GR()) pay(GR().EARN.played + (iWon ? GR().EARN.won : 0), iWon ? 'won' : 'played');
 }
 /* becoming it stuns you for STUN ticks (2 seconds): you can't move, nobody can be tagged, and the round's clock and the
    potato's fuse wait (the owner's call) */
@@ -1010,10 +1011,90 @@ function draw(partial, ex, ey, ez, pv) {
     ME._f = { M: xfMat(x, y, z, by, 1.8 / 32), L: entLight(P.x, P.y + 1.2, P.z) }; drawPieces(ME, true, false);
   }
   gl.bindTexture(gl.TEXTURE_2D, atlasTex);
-  emitPotato(partial, ex, ey, ez); emitLava(ex, ey, ez); emitOrbs(ex, ey, ez);
+  emitPotato(partial, ex, ey, ez); emitLava(ex, ey, ez); emitOrbs(ex, ey, ez); drawGear(partial, ex, ey, ez);
   if (MBA.n) drawMB(npcMesh, MBA, null);
   drawAds(ex, ey, ez);
 }
+
+/* ---------------- gear: trails, effects and pets (December 2026, the owner's call; bought in the converter's shop,
+   play/gear.js) ----------------
+   A trail is a ribbon of light behind you, fading as it goes; an effect is little pixel pictures round you (sparkles,
+   snow, hearts, bubbles, music, flames); a pet is a blocky animal that follows you about, hopping when you move.
+   Everything glows in its own colours (byte 6 = 120), so it shows at night. Some of the other players wear gear too. */
+const GR = () => window.GrugGear;
+const hexRGB = h => { h = String(h).replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) || 0); };
+let myGear = { trail: null, fx: null, pet: null };
+const readGear = () => { try { if (GR()) myGear = Object.assign({}, GR().load().equip); } catch (e) {} };
+addEventListener('grug:gear', readGear);
+const GSTATE = new Map();   // a wearer → { trail: [points], parts: [particles], pet: { x, y, z, yaw, hop } }
+const gs = e => { let g = GSTATE.get(e); if (!g) GSTATE.set(e, g = { trail: [], parts: [], pet: null, acc: 0 }); return g; };
+function gearOf(e) { return e === ME ? myGear : e.gear || null; }
+// pixel pictures for the effects, 5 x 5 ('#' is lit)
+const SPR = {
+  sparkle: ['..#..', '..#..', '#####', '..#..', '..#..'], snow: ['#.#.#', '.###.', '##.##', '.###.', '#.#.#'],
+  heart: ['.#.#.', '#####', '#####', '.###.', '..#..'], bubble: ['.###.', '#...#', '#...#', '#...#', '.###.'],
+  note: ['..###', '..#.#', '..#..', '###..', '###..'], flame: ['..#..', '.##..', '.###.', '#####', '.###.'] };
+const FX_KIND = { 'fx-sparkles': 'sparkle', 'fx-snow': 'snow', 'fx-hearts': 'heart', 'fx-bubbles': 'bubble', 'fx-notes': 'note', 'fx-flames': 'flame' };
+const glowQuad = (ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, rgb) => {
+  const t = T(0, 4), n0 = MBA.n; quad(MBA, ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, t, .3, .3, .7, .3, .7, .7, .3, .7, rgb[0], rgb[1], rgb[2], 255, 15, 15);
+  for (let k = n0; k < MBA.n; k++) MBA.u[(k * 7 + 5) * 4 + 6] = 120; };
+function gearTick(e, wx, wy, wz, dt) {   // where the wearer is now (world): the trail's points, the particles, the pet
+  const g = gs(e), gear = gearOf(e); if (!gear) return g;
+  const now = performance.now() / 1000;
+  if (gear.trail) { const l = g.trail[g.trail.length - 1]; if (!l || Math.hypot(wx - l.x, wy - l.y, wz - l.z) > 0.12) g.trail.push({ x: wx, y: wy, z: wz, t: now }); }
+  while (g.trail.length && (now - g.trail[0].t > 0.9 || g.trail.length > 48)) g.trail.shift();
+  if (gear.fx) { const k = FX_KIND[gear.fx]; g.acc += dt * (k === 'snow' ? 10 : k === 'flame' ? 14 : 7);
+    while (g.acc > 1) { g.acc--; const a = Math.random() * TAU, r = 0.25 + Math.random() * 0.4;
+      g.parts.push({ k, x: wx + Math.cos(a) * r, y: wy + (k === 'snow' ? 2.2 + Math.random() * 0.4 : k === 'flame' ? 0.2 : 0.6 + Math.random() * 1.2), z: wz + Math.sin(a) * r,
+        vx: (Math.random() - .5) * .3, vy: k === 'snow' ? -0.8 : k === 'sparkle' ? 0 : k === 'flame' ? 1.4 : 0.6, vz: (Math.random() - .5) * .3, t: 0, life: k === 'sparkle' ? 0.7 : 1.3, c: Math.random() }); } }
+  for (const q of g.parts) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.k === 'bubble') q.x += Math.sin(q.t * 6 + q.c * 9) * dt * 0.4; }
+  g.parts = g.parts.filter(q => q.t < q.life).slice(-60);
+  if (gear.pet) {
+    const yaw = e === ME ? (P.byaw == null ? P.yaw : P.byaw) : e.yaw, side = e === ME ? 1 : -1;
+    const tx = wx + Math.cos(yaw) * 0.85 * side + Math.sin(yaw) * 0.9, tz = wz - Math.sin(yaw) * 0.85 * side + Math.cos(yaw) * 0.9;   // beside you, a step behind
+    let p = g.pet; if (!p || Math.hypot(p.x - tx, p.z - tz) > 12) p = g.pet = { x: tx, y: wy, z: tz, yaw, hop: 0, mv: 0 };
+    const k = 1 - Math.exp(-6 * dt), ox = p.x, oz = p.z; p.x += (tx - p.x) * k; p.z += (tz - p.z) * k; p.y += (wy - p.y) * (1 - Math.exp(-10 * dt));
+    const sp = Math.hypot(p.x - ox, p.z - oz) / Math.max(dt, 1e-3); p.mv += ((sp > 0.4 ? 1 : 0) - p.mv) * Math.min(1, dt * 8);
+    if (sp > 0.3) p.yaw += angDelta(p.yaw, Math.atan2(p.x - ox, p.z - oz)) * Math.min(1, dt * 10); else p.yaw += angDelta(p.yaw, yaw + PI) * Math.min(1, dt * 2) * 0;
+    p.hop += dt * 11;
+  } else g.pet = null;
+  return g;
+}
+function emitGear(e, wx, wy, wz, ex, ey, ez, dt) {
+  const gear = gearOf(e); if (!gear || !GR()) return;
+  const g = gearTick(e, wx, wy, wz, dt), now = performance.now() / 1000;
+  // the trail: a ribbon from the knees to the chest, shrinking as it fades
+  const it = gear.trail && GR().byId[gear.trail];
+  if (it && g.trail.length > 1) { const cols = it.cols.map(hexRGB);
+    for (let i = 1; i < g.trail.length; i++) { const a = g.trail[i - 1], b = g.trail[i], fa = 1 - (now - a.t) / 0.9, fb = 1 - (now - b.t) / 0.9; if (fb <= 0) continue;
+      const c = cols[(i + Math.floor(now * 6)) % cols.length], ha = 0.5 * Math.max(0, fa), hb = 0.5 * Math.max(0, fb), ma = 0.95, mb = 0.95;
+      glowQuad(a.x - ex, a.y + ma - ha - ey, a.z - ez, b.x - ex, b.y + mb - hb - ey, b.z - ez, b.x - ex, b.y + mb + hb - ey, b.z - ez, a.x - ex, a.y + ma + ha - ey, a.z - ez, c); } }
+  // the effect: pixel pictures facing the camera
+  const fx = gear.fx && GR().byId[gear.fx];
+  if (fx && g.parts.length) { const cols = fx.cols.map(hexRGB), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
+    for (const q of g.parts) { const pic = SPR[q.k], life = q.t / q.life, s = (q.k === 'flame' ? 0.05 * (1 - life) : q.k === 'sparkle' ? 0.04 * Math.sin(life * PI) : 0.035) + 0.005, c = cols[Math.floor(q.c * cols.length)];
+      for (let r = 0; r < 5; r++) for (let cc = 0; cc < 5; cc++) { if (pic[r][cc] !== '#') continue;
+        const ox = (cc - 2.5) * s, oy = (2.5 - r) * s, x0 = q.x - ex + rx * ox, z0 = q.z - ez + rz * ox, y0 = q.y - ey + oy;
+        glowQuad(x0, y0 - s, z0, x0 + rx * s, y0 - s, z0 + rz * s, x0 + rx * s, y0, z0 + rz * s, x0, y0, z0, c); } } }
+  // the pet: its boxes in its two colours, lit like the characters, hopping as it goes
+  const pet = gear.pet && GR().byId[gear.pet], p = g.pet;
+  if (pet && p) { const model = GR().PETS[gear.pet]; if (!model) return;
+    const cols = [...pet.cols.map(hexRGB), [27, 27, 31]], hop = Math.abs(Math.sin(p.hop)) * 0.22 * p.mv + (gear.pet === 'pet-slime' ? Math.abs(Math.sin(p.hop * 0.5)) * 0.15 : 0);
+    const s = 1 / 16, cy = Math.cos(p.yaw), sy = Math.sin(p.yaw), L = entLight(p.x, p.y + 0.3, p.z), W = T(0, 4);
+    const at = (x, y, z) => [p.x - ex + (x * cy + z * sy) * s, p.y - ey + hop + y * s, p.z - ez + (-x * sy + z * cy) * s];
+    for (const [x0, y0, z0, x1, y1, z1, ci] of model) { const c = cols[ci] || cols[0];
+      const C = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]].map(q => at(...q));
+      for (const [a0, a1, a2, a3, sh] of [[4, 5, 6, 7, .9], [1, 0, 3, 2, .8], [5, 1, 2, 6, .75], [0, 4, 7, 3, .75], [7, 6, 2, 3, 1], [0, 1, 5, 4, .55]])
+        quad(MBA, ...C[a0], ...C[a1], ...C[a2], ...C[a3], W, .3, .3, .7, .3, .7, .7, .3, .7, c[0] * sh | 0, c[1] * sh | 0, c[2] * sh | 0, 255, L[0], L[1]); } }
+}
+function drawGear(partial, ex, ey, ez) {
+  const dt = FD;
+  for (const e of NPCS) { if (!e.ready || !e.gear) continue; const dx = e.x - ex, dz = e.z - ez; if (dx * dx + dz * dz > 48 * 48) continue;
+    emitGear(e, lerp(e.px, e.x, partial), lerp(e.py, e.y, partial), lerp(e.pz, e.z, partial), ex, ey, ez, dt); }
+  emitGear(ME, lerp(P.px, P.x, partial), lerp(P.py, P.y, partial), lerp(P.pz, P.z, partial), ex, ey, ez, dt);
+}
+// Coins: the lobby pays them (into play/gear.js's store), and tells the converter so it can say so
+function pay(n, why) { if (!GR() || !n) return; try { GR().earn(n, why); } catch (e) {} if (EMBED) try { parent.postMessage({ type: 'grug-coins', n, why }, '*'); } catch (e) {} }
 
 /* ---------------- billboards and the bonus island (December 2026, the owner's call) ----------------
    Ads for the owner's communities and itch.io packs on eight double-sided billboards: three floating over the arena,
@@ -1234,7 +1315,7 @@ function overlay(ctx, s) {
   else if (G.phase === 'results') { top = G.banner; col = G.win.includes(P) ? '#ffe14a' : '#fff'; }
   if (top) {
     ctx.font = `${fs * 1.6}px DigitalDisco`; ctx.textBaseline = 'top';
-    const w = ctx.measureText(top).width, h = fs * 2.3, y0 = (EMBED ? 66 : 10) * dpr;
+    const w = ctx.measureText(top).width, h = fs * 2.3, y0 = (!EMBED ? 10 : panel ? 66 : innerHeight > innerWidth ? 92 : innerHeight <= 520 ? 86 : 12) * dpr;   // under the converter's bar, or under its buttons when they're along the top
     ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(W2 / 2 - w / 2 - fs, y0, w + fs * 2, h);
     ctx.fillStyle = col; ctx.fillText(top, W2 / 2, y0 + fs * .4);
   }
@@ -1252,7 +1333,7 @@ function playerTick() {
   if (rw && rw !== me.rewardAt) { playSound('pop'); if (EMBED) try { parent.postMessage({ type: 'grug-reward', id: rw }, '*'); } catch (e) {} }
   me.rewardAt = rw;
   const fin = COURSE[COURSE.length - 1];
-  if (fin && onPlat(P, fin) && !me.done) { me.done = true; playSound('pop'); } else if (me.done && !onPlat(P, fin)) me.done = false;
+  if (fin && onPlat(P, fin) && !me.done) { me.done = true; playSound('pop'); if (GR()) pay(GR().EARN.obby, 'obby'); } else if (me.done && !onPlat(P, fin)) me.done = false;
 }
 function toSpot(x, y, z) { P.x = P.px = x; P.y = P.py = y; P.z = P.pz = z; P.mx = P.my = P.mz = 0; P.fall = 0; }
 function fell() {
@@ -1482,6 +1563,8 @@ function start() {
   // you stand on the spawn facing the camera (south), the arena behind you; the camera looks north over the island
   P.x = P.px = SPAWN[0]; P.y = P.py = SPAWN[1] + 0.01; P.z = P.pz = SPAWN[2]; P.yaw = 0; P.pitch = -0.18; P.byaw = P.pbyaw = PI; P.needsTop = false; P.view = 1;
   for (let i = 0; i < KINDS.length; i++) NPCS.push(makeNpc(i));
+  readGear();
+  NPCS.forEach(e => { const r = Math.random(); if (!GR() || r > .5) return; const k = r < .17 ? 'trail' : r < .34 ? 'fx' : 'pet', l = GR().ITEMS.filter(i => i.kind === k); e.gear = { [k]: pick(l).id }; });   // some players show off gear
   Promise.all([pieceIndex('hats'), pieceIndex('acc')]).then(() => NPCS.forEach(e => { if (Math.random() < .8) Object.assign(e.look, randomPieces(e.kind)); }));   // most players wear something
   G.phase = 'intermission'; G.t = 12;
   skyT0 = performance.now(); loadSkies();

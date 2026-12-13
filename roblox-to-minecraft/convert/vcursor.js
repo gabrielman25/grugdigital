@@ -162,5 +162,6 @@ window.GRUG_VC = {
   away() { st.away = true; },   // about to open a new tab or a file picker
   free() { if (document.pointerLockElement === root) { st.mine = true; document.exitPointerLock(); } },
   get locked() { return st.locked; },
+  get state() { return Object.assign({}, st, { left: !!st.left, range: !!st.range }); },
 };
 })();
