@@ -225,6 +225,8 @@ body:not(.kn) #kbChip{display:none}
 .t.none .sq{font:700 1rem/1 var(--display);color:var(--sub)}
 .skin-big.tpl{background:#f3f1ef}
 .skin-big.tpl img{image-rendering:auto;object-fit:contain}
+/* dressing on a phone: nothing on the stage but the character, the switch, Download and Play (the world hides its own) */
+body.touch .app:not(.playing) .who-pill,body.touch .app:not(.playing) .stage .res,body.touch .app:not(.playing) .undo{display:none!important}
 /* the panel's edge: drag it wider or narrower (wide screens), or the handle on top up and down (phones) */
 .resizer{display:none}
 body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
@@ -912,6 +914,7 @@ const modalOpen = () => !$('#start').hidden || !$('#skinCard').hidden || !$('#re
   toStage({ type: 'grug-key', code: e.code, down: t === 'keydown', repeat: e.repeat });
 }));
 addEventListener('blur', () => ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].forEach(code => toStage({ type: 'grug-key', code, down: false })));
+if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
 // never the browser's own right-click menu, anywhere (the owner's call)
 document.addEventListener('contextmenu', e => e.preventDefault());
 

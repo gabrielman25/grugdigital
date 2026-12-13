@@ -1003,8 +1003,13 @@ function drawAds(ex, ey, ez) {
 
 /* ---------------- words on the screen: names, the pads, the round, the shift-lock dot ---------------- */
 const EMBED = window.parent !== window;   // inside the converter, whose own bar covers the top of this view
+// dressing on a phone (the converter's panel open): only your character in the world, no thumbstick, Jump, names or
+// round; one finger turns the camera round you. Play brings the controls back.
+let panel = EMBED;
+const quiet = () => panel && isTouch;
+function setPanel(on) { panel = on; document.documentElement.classList.toggle('dressing', quiet()); }
 function overlay(ctx, s) {
-  if (mode !== 'game' || !showHUD) return;
+  if (mode !== 'game' || !showHUD || quiet()) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2), fs = Math.max(11, Math.round(7 * s));
   ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
   const label = (t, x, y, z, col, size) => {
@@ -1145,6 +1150,25 @@ function bindControls() {
     P.yaw -= e.movementX * 0.0055; P.pitch = clamp(P.pitch - e.movementY * 0.0055, -PITCH, PITCH); CAM.spin = null;
   });
   cv.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY); }, { passive: false });
+  // dressing on a phone: the touch controls are away, so one finger on the world turns the camera
+  let fing = null;
+  cv.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && quiet()) { fing = [e.clientX, e.clientY, e.pointerId]; CAM.spin = null; } });
+  addEventListener('pointermove', e => { if (!fing || e.pointerId !== fing[2] || pinch) return; P.yaw -= (e.clientX - fing[0]) * 0.008; P.pitch = clamp(P.pitch - (e.clientY - fing[1]) * 0.006, -PITCH, PITCH); fing[0] = e.clientX; fing[1] = e.clientY; });
+  ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, e => { if (fing && e.pointerId === fing[2]) fing = null; }));
+  // pinch to zoom (phones): two fingers on the world, not one on the thumbstick (the left of the screen, lower down)
+  const fingers = new Map(); let pinch = null;
+  const spread = () => { const [p, q] = [...fingers.values()]; return Math.hypot(p[0] - q[0], p[1] - q[1]); };
+  addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch' || (e.target && e.target.closest && e.target.closest('button'))) return;
+    if (!quiet() && e.clientX < innerWidth * 0.4 && e.clientY > innerHeight * 0.35) return;
+    fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (fingers.size === 2) { pinch = { d: Math.max(20, spread()), t: CAM.target }; fing = null; }
+  });
+  addEventListener('pointermove', e => {
+    if (!fingers.has(e.pointerId)) return; fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch && fingers.size >= 2) CAM.target = clamp(pinch.t * pinch.d / Math.max(20, spread()), CAM.min, 40 * STUD);
+  });
+  ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, e => { fingers.delete(e.pointerId); if (fingers.size < 2) pinch = null; }));
   // Spleef: a click or a tap on the snow (the touch layer covers the canvas, so listen on the window)
   addEventListener('pointerdown', e => { if (e.button === 0 && !(e.target && e.target.closest && e.target.closest('button'))) spleefClick(e.clientX, e.clientY); });
   addEventListener('keydown', e => { if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return; if (key(e.code, true, e.repeat)) e.preventDefault(); });
@@ -1154,7 +1178,7 @@ function bindControls() {
   delete KEYMAP.ArrowLeft; delete KEYMAP.ArrowRight;
 }
 // Esc with nothing held: back to the editor (the converter shows its panel)
-function esc() { if (EMBED) try { parent.postMessage({ type: 'grug-play-exit' }, '*'); } catch (e) {} }
+function esc() { if (EMBED) { setPanel(true); try { parent.postMessage({ type: 'grug-play-exit' }, '*'); } catch (e) {} } }
 
 /* ---------------- you: a Minecraft skin (the engine's own model), or a blocky or Kenney character ---------------- */
 const ME = { id: 99, kind: 'mc', look: { shirt: 'look-grug', pants: 'look-grug', tone: '#eab892', hair: '#4a2c1a', hat: null, face: null }, knBody: 'medium', tex: null, kn: null, j: null, clip: null, clipT: 0 };
@@ -1188,6 +1212,8 @@ addEventListener('message', e => {
       if (KEYMAP[d.code]) input[KEYMAP[d.code]] = d.down ? 1 : 0; else if (d.code === 'Space') input.jump = !!d.down; } }
   else if (d.type === 'grug-avatar') setAvatar(d.av);
   else if (d.type === 'grug-claimed') claimed = new Set(d.ids || []);
+  else if (d.type === 'grug-play') setPanel(false);
+  else if (d.type === 'grug-edit') setPanel(true);
   else if (d.type === 'grug-status') setStatus(d.status === 'join' || d.status === 'afk' ? d.status : 'lobby', true);
   else if (d.type === 'grug-orbit-spin') CAM.spin = { from: P.yaw, at: performance.now(), ms: d.ms || 2800 };
   else if (d.type === 'grug-view') { CAM.target = d.view === 0 ? CAM.min : 12.5 * STUD; if (d.view === 0) lockMouse(); else if (!CAM.shift) freeMouse(); }
@@ -1254,7 +1280,7 @@ function start() {
   const st = document.createElement('style');
   // phones (Roblox's layout): the thumbstick always showing, resting bottom left (it jumps to your thumb when you touch the
   // left of the screen), and a big Jump button bottom right; drag anywhere else to turn the camera
-  st.textContent = '#tSneak,#tDbg,#tInv,#tPause,#camChip,#clickplay,#xhair{display:none!important}' +
+  st.textContent = '#tSneak,#tDbg,#tInv,#tPause,#camChip,#clickplay,#xhair{display:none!important}html.dressing #touch,html.dressing #hud{display:none!important}html.dressing #gl{touch-action:none}' +
     'body.touch #joy{display:block!important;left:calc(env(safe-area-inset-left) + 22px);top:calc(100% - 200px);width:120px;height:120px;border:3px solid rgba(255,255,255,.55);background:radial-gradient(rgba(0,0,0,.28),rgba(0,0,0,.12))}' +
     'body.touch #joyKnob{left:31px;top:31px;width:52px;height:52px;background:rgba(255,255,255,.7)}' +
     '#tJump{width:86px!important;height:86px!important;right:calc(env(safe-area-inset-right) + 22px)!important;bottom:calc(env(safe-area-inset-bottom) + 84px)!important;border:3px solid rgba(255,255,255,.55)!important;background:rgba(20,20,20,.35)!important;font:700 15px/1 DigitalDisco,sans-serif!important}' +
@@ -1275,6 +1301,7 @@ async function dress() {   // the other players' pictures (and rigs), a few at a
 }
 function ready() {
   if (started) return; started = true;
+  setPanel(panel);
   for (const e of NPCS) { if (e.role === 'obby') { const c = COURSE[(e.id * 7) % 20]; setPos(e, c.x, c.y, c.z); e.at = COURSE.indexOf(c); e.cp = e.at; } else placeNpc(e); }
   dress();
 }

@@ -118,7 +118,9 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
   scroll to zoom (all the way in is first person), ← → turn it too, Shift is shift lock (camera over the shoulder,
   character faces it, a ring in the middle), R respawns, Esc goes back to the panel. Movement: WalkSpeed 16, JumpHeight
   7.2, Gravity 196.2 at a character's height (5 studs = 1.8 blocks), with R6's Animate poses (arms and legs swinging,
-  arms up in the air) on everyone. Phones: the thumbstick rests bottom left, Jump bottom right, drag to look. No
+  arms up in the air) on everyone. Phones: the thumbstick rests bottom left, Jump bottom right, drag to look, pinch to
+  zoom. While dressing on a phone (the panel open) the stage shows only your character in the world: no thumbstick,
+  Jump, names, round or extra pills (`html.dressing` in the world, `body.touch` on the page); one finger turns the camera. No
   "Click to play": the engine's pointer lock, mouse-look and pause screen are off in the lobby (`cameraView`,
   `showClickToPlay`, `showPause` hand over to `LOBBY`). The numbers are `RBX` and `CAM` in `play/lobby.js`.
 - **The lobby** (`play/lobby.js`, loaded after the Blockbase engine): the spawn island with JOIN and AFK pads; the arena,
