@@ -64,7 +64,7 @@ function lights(mp, ex, ey, ez) {   // the 32 lamps nearest the camera, camera-r
   LORD.length = 0;
   for (const l of LIGHTS) { const dx = l.x - ex, dy = l.y - ey, dz = l.z - ez, d = dx * dx + dy * dy + dz * dz; if (d < (l.r + 48) * (l.r + 48)) LORD.push([d, l]); }
   LORD.sort((a, b) => a[0] - b[0]);
-  const n = Math.min(32, LORD.length), t = performance.now() / 1000;
+  const n = Math.min(QA.lamps, LORD.length), t = performance.now() / 1000;
   for (let i = 0; i < n; i++) { const l = LORD[i][1], bob = l.orb ? Math.sin(t * 1.6 + l.ph) * 0.18 : 0;
     LP[i * 4] = l.x - ex; LP[i * 4 + 1] = l.y + bob - ey; LP[i * 4 + 2] = l.z - ez; LP[i * 4 + 3] = l.k;
     LC[i * 4] = l.c[0]; LC[i * 4 + 1] = l.c[1]; LC[i * 4 + 2] = l.c[2]; LC[i * 4 + 3] = l.r; }
@@ -832,11 +832,41 @@ const shadeOf = (nw) => clamp(0.8 + 0.2 * nw[1] - 0.15 * Math.abs(nw[0]), 0.5, 1
    little plastic sheen. The amount rides in the vertex's spare edge byte (aE.y with aE.x 0); the vertex shader
    brightens by it. Positions and picture coordinates are interpolated from the face's four corners, so it costs no
    extra transforms. */
+/* AUTOMATIC QUALITY (December 13, the owner's call: hold 60 frames a second): a frame clock of its own counts the frames
+   the browser shows. Two seconds under 54 a second and the next level down is taken (each lower: the world drawn at
+   fewer pixels, fewer coloured lamps, then the characters' soft edges off); eight seconds steady at 58 or more and the
+   level above is tried, and if that one can't hold, it isn't tried again for a while (a minute, then two, then four).
+   Nothing counts while the tab is away, or for a few seconds after it comes back or the page loads. */
+const QA_LEVELS = [{ res: 0.6, lamps: 32, rim: true }, { res: 0.5, lamps: 24, rim: true }, { res: 0.42, lamps: 12, rim: true }, { res: 0.36, lamps: 8, rim: false }, { res: 0.3, lamps: 4, rim: false }];
+const QA = { level: 0, lamps: 32, rim: true, n: 0, t0: 0, good: 0, last: 0, trial: -1, hold: 0, wait: 60000, skip: 0 };
+function qaSet(l) {
+  QA.level = l; const L = QA_LEVELS[l]; QA.lamps = L.lamps; QA.rim = L.rim;
+  if (typeof LOBBY !== 'undefined' && LOBBY.RES !== L.res) { LOBBY.RES = L.res; if (typeof resize === 'function') resize(); }
+}
+function qaFrame(now) {
+  requestAnimationFrame(qaFrame);
+  if (document.hidden) { QA.skip = now + 3000; QA.n = 0; QA.t0 = 0; return; }
+  if (now < QA.skip || now < 6000) return;
+  if (!QA.t0) { QA.t0 = now; QA.n = 0; return; }
+  QA.n++; const span = now - QA.t0; if (span < 2000) return;
+  const fps = QA.n * 1000 / span; QA.t0 = now; QA.n = 0;
+  if (fps < 54) {
+    QA.good = 0;
+    if (QA.trial >= 0 && now - QA.trial < 6000) { QA.hold = now + QA.wait; QA.wait = Math.min(QA.wait * 2, 240000); }   // the level tried just now can't hold
+    QA.trial = -1;
+    if (QA.level < QA_LEVELS.length - 1) qaSet(QA.level + 1);
+  } else if (fps >= 58) {
+    QA.good += span;
+    if (QA.good >= 8000 && QA.level > 0 && now > QA.hold) { qaSet(QA.level - 1); QA.trial = now; QA.good = 0; }
+  } else QA.good = 0;
+}
+requestAnimationFrame(qaFrame);
 let SUN_NOW = [-0.56, 0.77, 0.31];
 const RIM = { width: 0.045, bend: 1.5, light: 0.55, sheen: 0.09 };
 /* one flat face with soft edges: Q its four corners (world, in order round the face), UV their picture coordinates,
    N its outward normal (world, unit), col its colour (0..255 each) */
 function rimQuad(mb, Q, UV, N, cr, cg, cb, sl, bl) {
+  if (!QA.rim) { for (let c = 0; c < 4; c++) mb.v(Q[c][0], Q[c][1], Q[c][2], UV[c][0], UV[c][1], cr, cg, cb, 255, sl, bl); return; }   // the lowest quality levels
   const L = SUN_NOW, ll = Math.hypot(L[0], L[1], L[2]) || 1, Lx = L[0] / ll, Ly = L[1] / ll, Lz = L[2] / ll;
   const ax = [Q[1][0] - Q[0][0], Q[1][1] - Q[0][1], Q[1][2] - Q[0][2]], ay = [Q[3][0] - Q[0][0], Q[3][1] - Q[0][1], Q[3][2] - Q[0][2]];
   const lx = Math.hypot(ax[0], ax[1], ax[2]) || 1, ly = Math.hypot(ay[0], ay[1], ay[2]) || 1;
@@ -1825,6 +1855,6 @@ function catchUp() {
 setInterval(() => { if (document.hidden) catchUp(); }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
 
-return { box, mcRound: () => mcRound(), RES: 0.6, RBX, Y, FALL_Y, SPAWN, sky, lights, stunned, start, startRound, GAMES, ready, tick, draw, overlay, setStatus, fell, esc, camera, faceCam, kind, pose, setAvatar,
+return { box, mcRound: () => mcRound(), quality: () => ({ level: QA.level, ...QA_LEVELS[QA.level] }), RES: 0.6, RBX, Y, FALL_Y, SPAWN, sky, lights, stunned, start, startRound, GAMES, ready, tick, draw, overlay, setStatus, fell, esc, camera, faceCam, kind, pose, setAvatar,
   status: () => me.status, G, NPCS, COURSE, CAM, ME, roundObby: () => ROUND_OBBY, buildRoundObby, clearRoundObby };
 })();

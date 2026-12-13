@@ -278,3 +278,7 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
   then every 3 to 5 minutes, four at most a visit, never to one you accepted (`grug.invites.v1`, this browser).
 - **Wider view** (desktop play, the arrows button in the top bar): the world fills the width behind the side buttons
   (`grug.wide`, this browser).
+- **Automatic quality** (`QA` in `lobby.js`): its own frame clock; two seconds under 54 frames a second takes the next
+  level down (world resolution 0.6, 0.5, 0.42, 0.36, 0.3; coloured lamps 32 to 4; the characters' soft edges off at the
+  two lowest), eight seconds at 58 or more tries the level above, and a level that can't hold isn't tried again for a
+  minute (then two, then four). `LOBBY.quality()` says where it is.
