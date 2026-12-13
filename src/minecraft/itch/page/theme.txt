@@ -1,0 +1,20 @@
+itch.io page: Roblox to Minecraft Skin Converter (https://polysw.itch.io/roblox-to-minecraft)
+
+Edit game page → Edit theme (the button at the top of the page while you're signed in):
+
+  Background            #15161a   (the converter's own dark)
+  Inner background      #1d1e22
+  Text                  #f2f2f2
+  Links                 #9be338   (Grug lime)
+  Buttons               #9be338
+  Header / body fonts   a bold, rounded font from itch's list for the headers; a clean sans for the body
+  Banner image          banner.png (960 × 240): upload it under "Banner", and it replaces the title text
+  Background image      none (the dark colour reads best behind the GIFs)
+
+Edit game:
+  Cover image           cover.gif (630 × 500)
+  Screenshots           shot-editor.png, shot-play.png, shot-pets.png, shot-hats.png, shot-phone.png
+  Description           paste description.html into the editor's HTML view; its images are hosted on
+                        grugdigital.com/static/itch/roblox-to-minecraft/, and each button is a link
+  Gameplay video        optional: the YouTube tutorial
+  Visibility            leave as it is (Public)

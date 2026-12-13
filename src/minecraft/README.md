@@ -291,3 +291,4 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
 - **The itch.io page's pictures** live in `static/itch/roblox-to-minecraft/` (cover, banner, four GIFs, the call-to-action
   buttons), so the itch description can show them from grugdigital.com. They were filmed from the live site with a stepped
   clock (Playwright `clock`, `?sky=day` on the game frame, `LOBBY.qualityPin(0)`); re-film when the converter's look changes.
+- Invites from the bots carry a **BOT** tag next to the name (the owner's call): the lobby's other players are bots.
