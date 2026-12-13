@@ -282,3 +282,9 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
   level down (world resolution 0.6, 0.5, 0.42, 0.36, 0.3; coloured lamps 32 to 4; the characters' soft edges off at the
   two lowest), eight seconds at 58 or more tries the level above, and a level that can't hold isn't tried again for a
   minute (then two, then four). `LOBBY.quality()` says where it is.
+- **x8 / x16** (the Minecraft skin's size, 64 x 64 or 128 x 128 HD) sits next to Download; the skin pop-up shows both
+  sizes side by side, big (`skinTwo`: made at each size, then back to yours), and you pick one before downloading.
+- The round head on a Minecraft body is 80% of the head's 8 pixels (`RH_K`), its base on the shoulders.
+- Invites show a **bust** of the player, from the game itself (`portraitPass`: drawn once into a 256 x 256 picture of its
+  own, head, shoulders and chest, the camera turned 28 degrees; `grug-portrait-req` / `grug-portrait`), or the drawn
+  picture if it doesn't come within two seconds.

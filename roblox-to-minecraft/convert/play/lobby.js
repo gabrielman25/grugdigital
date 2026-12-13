@@ -984,6 +984,9 @@ function setNpcHead(d) {
   const h = String(d.color || '#5a3a22').replace('#', ''); e.hairRGB = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255 || 0);
   if (!e.look.acc || e.look.acc.eyewear == null) e.look = Object.assign({}, e.look, randomPieces(e.kind, true));
 }
+// the round head on a Minecraft body: the R6 head (1.2 across, its base 4 up) at 80% of the Minecraft head's 8 pixels
+// (the owner's call: 20% smaller than a full-size match), its base on the shoulders (24 pixels up)
+const RH_K = 8 / 1.2 * 0.8;
 // your Minecraft character wears the studio's round head (grug-mchead: the converter's Round head / Minecraft head switch)
 const mcRound = () => ME.kind === 'mc' && ME.mcRound && !!ME.headMesh && !!ME.headTex;
 // you, with the studio's head: its mesh, its face picture and its hair in one colour (from the converter's head maker)
@@ -1036,7 +1039,7 @@ const ACC_ORDER = ['eyewear', 'earrings', 'sound', 'necklaces', 'purses', 'back'
 function drawPieces(e, near, light) {
   const f = e._f; if (!f) return;
   if (e.kind === 'mc' && e.headMesh && e.headTex) {   // the round head on a Minecraft body (the R6 head made the head's 8 pixels), and what's worn on it
-    const k = 8 / 1.2, M = mMul(f.M, mScaleT(0, 28 - 4.6 * k, 0, k, k, k));
+    const k = RH_K, M = mMul(f.M, mScaleT(0, 24 - 4 * k, 0, k, k, k));
     MBN.n = 0; emitMesh(MBN, e.headMesh, M, f.L); drawMB(npcMesh, MBN, e.headTex);
     if (e.hairMesh) { MBN.n = 0; emitMesh(MBN, e.hairMesh, M, f.L, e.hairRGB); drawMB(npcMesh, MBN, atlasTex); }
     const acc = e.look && e.look.acc; if (!acc) return;
@@ -1111,6 +1114,36 @@ function meAsChar() {
     yaw: faceCam() || P.byaw == null ? P.yaw : P.byaw, pyaw: faceCam() || P.pbyaw == null ? P.yaw : P.pbyaw });   // shift lock: glued to the camera
 }
 function drawMB(mesh, mb, tex) { if (tex) gl.bindTexture(gl.TEXTURE_2D, tex); uploadDyn(mesh, mb); gl.bindVertexArray(mesh.vao); gl.drawElements(gl.TRIANGLES, (mb.n >> 2) * 6, gl.UNSIGNED_INT, 0); }
+/* A PLAYER'S PORTRAIT (for their invites: the converter asks with grug-portrait-req): drawn once, after the world, into a
+   256 x 256 picture of its own: head, shoulders and chest, the camera a little to one side so they aren't looking
+   straight out, on a clear background; sent back as grug-portrait. */
+const PORTRAIT_Q = []; let pFBO = null;
+function portraitPass() {
+  const id = PORTRAIT_Q.shift(), e = NPCS.find(x => x.id === id); if (!e || !e.ready || !e.tex) return;
+  const S = 256, mp = progMain;
+  if (!pFBO) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); const d = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, S, S);
+    const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d);
+    pFBO = { f, t }; }
+  const keepPV = gl.getUniform(mp.p, mp.u.uPV), keepFog = gl.getUniform(mp.p, mp.u.uFog);
+  // where they look (their model's +z) and a point on their upper chest; the camera in front, turned 28 degrees
+  const fx = -Math.sin(e.yaw), fz = -Math.cos(e.yaw), a = 0.5, cx = fx * Math.cos(a) - fz * Math.sin(a), cz = fx * Math.sin(a) + fz * Math.cos(a);
+  const T = [e.x, e.y + 1.47, e.z], D = 1.95, C = [T[0] + cx * D, T[1] + 0.1, T[2] + cz * D];
+  const dx = T[0] - C[0], dy = T[1] - C[1], dz = T[2] - C[2], yaw = Math.atan2(-dx, -dz), pitch = Math.atan2(dy, Math.hypot(dx, dz));
+  const pv = m4mul(m4persp(30 * PI / 180, 1, 0.05, 50), m4mul(m4rx(-pitch), m4ry(-yaw)));
+  gl.bindFramebuffer(gl.FRAMEBUFFER, pFBO.f); gl.viewport(0, 0, S, S); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(mp.p); gl.uniformMatrix4fv(mp.u.uPV, false, pv); gl.uniform2f(mp.u.uFog, 1000, 2000); gl.uniform3f(mp.u.uOff, 0, 0, 0);
+  const keepYaw = [e.pyaw, e.yaw]; e.pyaw = e.yaw;
+  MBN.n = 0; emitChar(e, 1, C[0], C[1], C[2]); if (MBN.n) { drawMB(npcMesh, MBN, e.tex); drawPieces(e, true, false); }
+  [e.pyaw, e.yaw] = keepYaw;
+  const px = new Uint8Array(S * S * 4); gl.readPixels(0, 0, S, S, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+  gl.uniformMatrix4fv(mp.u.uPV, false, keepPV); if (keepFog) gl.uniform2f(mp.u.uFog, keepFog[0], keepFog[1]); gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+  const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S);
+  for (let r = 0; r < S; r++) im.data.set(px.subarray((S - 1 - r) * S * 4, (S - r) * S * 4), r * S * 4);   // the picture comes out upside down
+  x.putImageData(im, 0, 0);
+  try { parent.postMessage({ type: 'grug-portrait', id: e.id, url: c.toDataURL('image/png') }, '*'); } catch (err) {}
+}
 function draw(partial, ex, ey, ez, pv) {
   if (!npcMesh) npcMesh = makeMesh();
   const mp = progMain; gl.useProgram(mp.p); gl.uniformMatrix4fv(mp.u.uPV, false, pv); gl.uniform3f(mp.u.uOff, 0, 0, 0); gl.uniform1f(mp.u.uCut, 0.5);
@@ -1121,13 +1154,14 @@ function draw(partial, ex, ey, ez, pv) {
     const dx = e.x - ex, dy = e.y - ey, dz = e.z - ez; if (dx * dx + dy * dy + dz * dz > R2) continue;
     MBN.n = 0; emitChar(e, partial, ex, ey, ez); if (MBN.n) { drawMB(npcMesh, MBN, e.tex); drawPieces(e, true, dx * dx + dy * dy + dz * dz > 18 * 18); }
   }
+  if (PORTRAIT_Q.length) try { portraitPass(); } catch (err) { console.warn('portrait', err); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, glCanvas.width, glCanvas.height); gl.uniformMatrix4fv(mp.u.uPV, false, pv); }
   if (ME.kind !== 'mc' && ME.tex && camState.third && (ME.kind === 'r6' || ME.kn)) { MBN.n = 0; emitChar(meAsChar(), partial, ex, ey, ez); if (MBN.n) { drawMB(npcMesh, MBN, ME.tex); drawPieces(ME, true, false); } }
   // the round head (the owner's call, December 13: the default for Minecraft characters): the Character Studio's head, face
   // and hair on your Minecraft body, the R6 head (1.2 across, its middle 4.6 up) made the Minecraft head's 8 pixels
   if (mcRound() && camState.third) {
     const x = lerp(P.px, P.x, partial) - ex, y = lerp(P.py, P.y, partial) - ey, z = lerp(P.pz, P.z, partial) - ez;
     const by = faceCam() || P.byaw == null ? P.yaw : P.pbyaw == null ? P.byaw : P.pbyaw + angDelta(P.pbyaw, P.byaw) * partial;
-    const k = 8 / 1.2, M = mMul(xfMat(x, y, z, by, 1.8 / 32), mScaleT(0, 28 - 4.6 * k, 0, k, k, k)), L = entLight(P.x, P.y + 1.6, P.z);
+    const k = RH_K, M = mMul(xfMat(x, y, z, by, 1.8 / 32), mScaleT(0, 24 - 4 * k, 0, k, k, k)), L = entLight(P.x, P.y + 1.6, P.z);
     MBN.n = 0; emitMesh(MBN, ME.headMesh, M, L); drawMB(npcMesh, MBN, ME.headTex);
     if (ME.hairMesh) { MBN.n = 0; emitMesh(MBN, ME.hairMesh, M, L, ME.hairRGB); drawMB(npcMesh, MBN, atlasTex); }
   }
@@ -1719,6 +1753,7 @@ addEventListener('message', e => {
   else if (d.type === 'grug-banner') { ownBanner = !!d.on; lastHud = ''; }
   else if (d.type === 'grug-mchead') ME.mcRound = !!d.round;
   else if (d.type === 'grug-npchead') setNpcHead(d);
+  else if (d.type === 'grug-portrait-req' && PORTRAIT_Q.length < 4) PORTRAIT_Q.push(d.id);
   else if (d.type === 'grug-mcface') { if (ME.faceTex) try { gl.deleteTexture(ME.faceTex); } catch (e) {} ME.faceTex = d.tex ? glTex(d.tex, true) : null; }
   else if (d.type === 'grug-claimed') claimed = new Set(d.ids || []);
   else if (d.type === 'grug-play') setPanel(false);
