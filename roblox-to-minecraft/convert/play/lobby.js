@@ -818,16 +818,47 @@ let npcMesh = null, FD = 1 / 60;   // FD: this frame's length (seconds), set by 
 const SKN = { F: [0, 0, 1], B: [0, 0, -1], R: [-1, 0, 0], L: [1, 0, 0], U: [0, 1, 0], D: [0, -1, 0] };
 const shadeOf = (nw) => clamp(0.8 + 0.2 * nw[1] - 0.15 * Math.abs(nw[0]), 0.5, 1) * 255 | 0;
 // one box: g its corners, uv its six faces (pixels of a texW x texH picture), turned by rot round piv (on x)
+/* SOFT EDGES ON THE BOXY BODIES (December 13, the owner's call: the blocks' rounded edges on the Minecraft and Blocky
+   characters too). The block shader bends a face's normal near its outside edges; a character's faces turn with it,
+   so here each face is cut into a 4 x 4 grid (a thin rim strip along each edge, about 0.045 blocks) and the rim's
+   vertices get the blocks' formula on the processor: the bent normal's extra sunlight (x 0.55, never darker) plus a
+   little plastic sheen. The amount rides in the vertex's spare edge byte (aE.y with aE.x 0); the vertex shader
+   brightens by it. Positions and picture coordinates are interpolated from the face's four corners, so it costs no
+   extra transforms. */
+let SUN_NOW = [-0.56, 0.77, 0.31];
+const RIM = { width: 0.045, bend: 1.5, light: 0.55, sheen: 0.09 };
+/* one flat face with soft edges: Q its four corners (world, in order round the face), UV their picture coordinates,
+   N its outward normal (world, unit), col its colour (0..255 each) */
+function rimQuad(mb, Q, UV, N, cr, cg, cb, sl, bl) {
+  const L = SUN_NOW, ll = Math.hypot(L[0], L[1], L[2]) || 1, Lx = L[0] / ll, Ly = L[1] / ll, Lz = L[2] / ll;
+  const ax = [Q[1][0] - Q[0][0], Q[1][1] - Q[0][1], Q[1][2] - Q[0][2]], ay = [Q[3][0] - Q[0][0], Q[3][1] - Q[0][1], Q[3][2] - Q[0][2]];
+  const lx = Math.hypot(ax[0], ax[1], ax[2]) || 1, ly = Math.hypot(ay[0], ay[1], ay[2]) || 1;
+  const wx = Math.min(0.3, RIM.width / lx), wy = Math.min(0.3, RIM.width / ly), SX = [0, wx, 1 - wx, 1], SY = [0, wy, 1 - wy, 1];
+  const Nx = N[0], Ny = N[1], Nz = N[2], base = Math.max(Nx * Lx + Ny * Ly + Nz * Lz, 0), B = RIM.bend;
+  const rim = (i, j) => {
+    if (i > 0 && i < 3 && j > 0 && j < 3) return 0;
+    let bx = Nx, by = Ny, bz = Nz;
+    if (i === 0) { bx -= ax[0] / lx * B; by -= ax[1] / lx * B; bz -= ax[2] / lx * B; }
+    if (i === 3) { bx += ax[0] / lx * B; by += ax[1] / lx * B; bz += ax[2] / lx * B; }
+    if (j === 0) { bx -= ay[0] / ly * B; by -= ay[1] / ly * B; bz -= ay[2] / ly * B; }
+    if (j === 3) { bx += ay[0] / ly * B; by += ay[1] / ly * B; bz += ay[2] / ly * B; }
+    const bn = Math.hypot(bx, by, bz) || 1, lit = Math.max((bx * Lx + by * Ly + bz * Lz) / bn, 0);
+    return Math.min(255, Math.round((Math.max(lit - base, 0) * RIM.light + RIM.sheen) / 0.8 * 255)); };
+  const put = (i, j) => { const fx = SX[i], fy = SY[j], a = (1 - fx) * (1 - fy), b = fx * (1 - fy), c = fx * fy, d = (1 - fx) * fy;
+    mb.v(Q[0][0] * a + Q[1][0] * b + Q[2][0] * c + Q[3][0] * d, Q[0][1] * a + Q[1][1] * b + Q[2][1] * c + Q[3][1] * d, Q[0][2] * a + Q[1][2] * b + Q[2][2] * c + Q[3][2] * d,
+      UV[0][0] * a + UV[1][0] * b + UV[2][0] * c + UV[3][0] * d, UV[0][1] * a + UV[1][1] * b + UV[2][1] * c + UV[3][1] * d, cr, cg, cb, 255, sl, bl);
+    const r = rim(i, j); if (r) mb.u[((mb.n - 1) * 7 + 5) * 4 + 7] = r; };
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { put(i, j); put(i + 1, j); put(i + 1, j + 1); put(i, j + 1); }
+}
 function box(mb, g, uv, tw, th, piv, rot, xf, sl, bl) {
+  const C = [[0, 0], [1, 0], [1, 1], [0, 1]];
   for (const f of ['F', 'B', 'R', 'L', 'U', 'D']) {
     const [u0, v0, w, h] = uv[f], e = 0.01;
     let n = SKN[f]; if (piv && rot) n = rotX(n, rot, [0, 0, 0]);
-    const sh = shadeOf(xf(n, 0));
-    for (const [fx, fy] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
-      let p = skPoint(g, f, fx, fy); if (piv && rot) p = rotX(p, rot, piv);
-      const q = xf(p, 1);
-      mb.v(q[0], q[1], q[2], (u0 + e + fx * (w - 2 * e)) / tw, (v0 + e + fy * (h - 2 * e)) / th, sh, sh, sh, 255, sl, bl);
-    }
+    const nw = xf(n, 0), sh = shadeOf(nw), nl = Math.hypot(nw[0], nw[1], nw[2]) || 1, Q = [], UV = [];
+    for (let c = 0; c < 4; c++) { let p = skPoint(g, f, C[c][0], C[c][1]); if (piv && rot) p = rotX(p, rot, piv); Q[c] = xf(p, 1);
+      UV[c] = [(u0 + e + C[c][0] * (w - 2 * e)) / tw, (v0 + e + C[c][1] * (h - 2 * e)) / th]; }
+    rimQuad(mb, Q, UV, [nw[0] / nl, nw[1] / nl, nw[2] / nl], sh, sh, sh, sl, bl);
   }
 }
 const R6_GEO = { head: [[-0.6, 4, -0.6], [0.6, 5.2, 0.6]], body: [[-1, 2, -0.5], [1, 4, 0.5]], rarm: [[-2, 2, -0.5], [-1, 4, 0.5]], larm: [[1, 2, -0.5], [2, 4, 0.5]], rleg: [[-1, 0, -0.5], [0, 2, 0.5]], lleg: [[0, 0, -0.5], [1, 2, 0.5]] };
@@ -861,10 +892,25 @@ const PIECES = { hats: null, acc: null };
 const idxP = {};
 function pieceIndex(which) { return idxP[which] || (idxP[which] = fetch(`${which}/index.json`).then(r => r.json()).then(l => (PIECES[which] = l)).catch(() => [])); }
 const BWD = new Map(), ACD = new Map();
+/* which of a Blockwear piece's faces are fully solid (no see-through pixel in any frame): only those get soft edges
+   (the owner's call: a face with holes, a cut-out brim or a lace, stays as drawn) */
+function bwSolid(h, im) {
+  const F = h.F || 1, out = new Uint8Array(h.q.length);
+  let D; try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); D = x.getImageData(0, 0, c.width, c.height); } catch (e) { return out; }
+  const sx = im.width / h.tw, sy = im.height / (h.th * F);
+  h.q.forEach((a, i) => {
+    const us = [a[12], a[14], a[16], a[18]], vs = [a[13], a[15], a[17], a[19]];
+    const u0 = Math.floor(Math.min(...us) * sx), u1 = Math.ceil(Math.max(...us) * sx), v0 = Math.floor(Math.min(...vs) * sy), v1 = Math.ceil(Math.max(...vs) * sy);
+    let ok = u1 > u0 && v1 > v0;
+    for (let f = 0; f < F && ok; f++) for (let y = v0; y < v1 && ok; y++) for (let x = u0; x < u1; x++) {
+      const yy = y + Math.round(f * h.th * sy); if (x < 0 || yy < 0 || x >= D.width || yy >= D.height || D.data[(yy * D.width + x) * 4 + 3] < 250) { ok = false; break; } }
+    out[i] = ok ? 1 : 0; });
+  return out;
+}
 function bwPiece(id) {
   if (!id || !PIECES.hats) return null; let r = BWD.get(id); if (r) return r.tex ? r : null;
   const h = PIECES.hats.find(x => x.id === id); if (!h) return null;
-  r = { h, tex: null }; BWD.set(id, r); loadImg(`hats/${id}.png`).then(im => { r.tex = glTex(im, false); }).catch(() => {}); return null;
+  r = { h, tex: null }; BWD.set(id, r); loadImg(`hats/${id}.png`).then(im => { r.solid = bwSolid(h, im); r.tex = glTex(im, false); }).catch(() => {}); return null;
 }
 function accPiece(kind, n, body) {
   if (!PIECES.acc || n == null) return null;
@@ -886,6 +932,8 @@ function accPiece(kind, n, body) {
   return null;
 }
 const T0W = () => T(0, 4);   // the white wool tile, for things drawn in one colour (hair)
+// your Minecraft character wears the studio's round head (grug-mchead: the converter's Round head / Minecraft head switch)
+const mcRound = () => ME.kind === 'mc' && ME.mcRound && !!ME.headMesh && !!ME.headTex;
 // you, with the studio's head: its mesh, its face picture and its hair in one colour (from the converter's head maker)
 function setHead(d) {
   const mk = g => g && g.p && g.p.length ? { P: g.p, N: g.n, T: g.t || null, I: g.i, nv: g.p.length / 3, W: new Float32Array(g.p.length / 3 * 4) } : null;
@@ -915,14 +963,21 @@ function emitMesh(mb, r, M, L, rgb) {
 // at -z, 0 at the middle of the head, 1 = the head's 8 pixels) become the Minecraft model's pixels (the head at 24 to 32, the front at +z)
 function emitBW(mb, r, M, L) {
   const h = r.h, F = h.F || 1, fr = F > 1 ? Math.floor(performance.now() / (h.ft * 50)) % F : 0, TH2 = h.th * F;
-  for (const a of h.q) {
-    const cu = (a[12] + a[14] + a[16] + a[18]) / 4, cv = (a[13] + a[15] + a[17] + a[19]) / 4, sh = clamp(a[20], 0, 1) * 255 | 0;
-    for (let c = 0; c < 4; c++) {
-      const x = a[c * 3], y = a[c * 3 + 1], z = a[c * 3 + 2], X = -8 * x, Yy = 28 + 8 * y, Z = -8 * z, u = a[12 + c * 2], v = a[13 + c * 2];
-      mb.v(M[0] * X + M[4] * Yy + M[8] * Z + M[12], M[1] * X + M[5] * Yy + M[9] * Z + M[13], M[2] * X + M[6] * Yy + M[10] * Z + M[14],
-        (u + Math.sign(cu - u) * 0.01) / h.tw, (v + Math.sign(cv - v) * 0.01 + fr * h.th) / TH2, sh, sh, sh, 255, L[0], L[1]);
-    }
-  }
+  const W = (x, y, z) => { const X = -8 * x, Yy = 28 + 8 * y, Z = -8 * z; return [M[0] * X + M[4] * Yy + M[8] * Z + M[12], M[1] * X + M[5] * Yy + M[9] * Z + M[13], M[2] * X + M[6] * Yy + M[10] * Z + M[14]]; };
+  // the piece's middle (world), so each face's normal can be turned outwards
+  let mx = 0, my = 0, mz = 0; for (const a of h.q) { mx += a[0] + a[3] + a[6] + a[9]; my += a[1] + a[4] + a[7] + a[10]; mz += a[2] + a[5] + a[8] + a[11]; }
+  const nq = h.q.length * 4 || 1, MID = W(mx / nq, my / nq, mz / nq);
+  h.q.forEach((a, qi) => {   // soft edges like the blocks (rimQuad), on the fully solid faces
+    const cu = (a[12] + a[14] + a[16] + a[18]) / 4, cv = (a[13] + a[15] + a[17] + a[19]) / 4, sh = clamp(a[20], 0, 1) * 255 | 0, Q = [], UV = [];
+    for (let c = 0; c < 4; c++) { Q[c] = W(a[c * 3], a[c * 3 + 1], a[c * 3 + 2]); const u = a[12 + c * 2], v = a[13 + c * 2];
+      UV[c] = [(u + Math.sign(cu - u) * 0.01) / h.tw, (v + Math.sign(cv - v) * 0.01 + fr * h.th) / TH2]; }
+    const e1 = [Q[1][0] - Q[0][0], Q[1][1] - Q[0][1], Q[1][2] - Q[0][2]], e2 = [Q[3][0] - Q[0][0], Q[3][1] - Q[0][1], Q[3][2] - Q[0][2]];
+    let n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]; const nl = Math.hypot(n[0], n[1], n[2]) || 1; n = n.map(v => v / nl);
+    const ctr = [(Q[0][0] + Q[2][0]) / 2 - MID[0], (Q[0][1] + Q[2][1]) / 2 - MID[1], (Q[0][2] + Q[2][2]) / 2 - MID[2]];
+    if (n[0] * ctr[0] + n[1] * ctr[1] + n[2] * ctr[2] < 0) n = n.map(v => -v);
+    if (r.solid && r.solid[qi]) rimQuad(mb, Q, UV, n, sh, sh, sh, L[0], L[1]);
+    else for (let c = 0; c < 4; c++) mb.v(Q[c][0], Q[c][1], Q[c][2], UV[c][0], UV[c][1], sh, sh, sh, 255, L[0], L[1]);
+  });
 }
 // everything a character wears, after the character (e._f: its frame, set by emitChar)
 const ACC_ORDER = ['eyewear', 'earrings', 'sound', 'necklaces', 'purses', 'back'];
@@ -1005,12 +1060,21 @@ function draw(partial, ex, ey, ez, pv) {
     MBN.n = 0; emitChar(e, partial, ex, ey, ez); if (MBN.n) { drawMB(npcMesh, MBN, e.tex); drawPieces(e, true, dx * dx + dy * dy + dz * dz > 18 * 18); }
   }
   if (ME.kind !== 'mc' && ME.tex && camState.third && (ME.kind === 'r6' || ME.kn)) { MBN.n = 0; emitChar(meAsChar(), partial, ex, ey, ez); if (MBN.n) { drawMB(npcMesh, MBN, ME.tex); drawPieces(ME, true, false); } }
-  if (ME.kind === 'mc' && camState.third && ME.look.bw) {   // the engine draws your Minecraft model; its hat goes on here, in step with it
+  // the round head (the owner's call, December 13: the default for Minecraft characters): the Character Studio's head, face
+  // and hair on your Minecraft body, the R6 head (1.2 across, its middle 4.6 up) made the Minecraft head's 8 pixels
+  if (mcRound() && camState.third) {
+    const x = lerp(P.px, P.x, partial) - ex, y = lerp(P.py, P.y, partial) - ey, z = lerp(P.pz, P.z, partial) - ez;
+    const by = faceCam() || P.byaw == null ? P.yaw : P.pbyaw == null ? P.byaw : P.pbyaw + angDelta(P.pbyaw, P.byaw) * partial;
+    const k = 8 / 1.2, M = mMul(xfMat(x, y, z, by, 1.8 / 32), mScaleT(0, 28 - 4.6 * k, 0, k, k, k)), L = entLight(P.x, P.y + 1.6, P.z);
+    MBN.n = 0; emitMesh(MBN, ME.headMesh, M, L); drawMB(npcMesh, MBN, ME.headTex);
+    if (ME.hairMesh) { MBN.n = 0; emitMesh(MBN, ME.hairMesh, M, L, ME.hairRGB); drawMB(npcMesh, MBN, atlasTex); }
+  }
+  if (ME.kind === 'mc' && camState.third && ME.look.bw && !mcRound()) {   // the engine draws your Minecraft model; its hat goes on here, in step with it
     const x = lerp(P.px, P.x, partial) - ex, y = lerp(P.py, P.y, partial) - ey, z = lerp(P.pz, P.z, partial) - ez;
     const by = faceCam() || P.byaw == null ? P.yaw : P.pbyaw == null ? P.byaw : P.pbyaw + angDelta(P.pbyaw, P.byaw) * partial;
     ME._f = { M: xfMat(x, y, z, by, 1.8 / 32), L: entLight(P.x, P.y + 1.2, P.z) }; drawPieces(ME, true, false);
   }
-  if (ME.kind === 'mc' && camState.third && ME.faceTex) {   // the studio's face on the front of your Minecraft head (the game only)
+  if (ME.kind === 'mc' && camState.third && ME.faceTex && !mcRound()) {   // the studio's face on the front of your Minecraft head (the game only)
     const x = lerp(P.px, P.x, partial) - ex, y = lerp(P.py, P.y, partial) - ey, z = lerp(P.pz, P.z, partial) - ez;
     const by = faceCam() || P.byaw == null ? P.yaw : P.pbyaw == null ? P.byaw : P.pbyaw + angDelta(P.pbyaw, P.byaw) * partial;
     const M = xfMat(x, y, z, by, 1.8 / 32), L = entLight(P.x, P.y + 1.6, P.z), at = (px, py) => [M[0] * px + M[8] * 4.06 + M[12], M[5] * py + M[13], M[2] * px + M[10] * 4.06 + M[14]];
@@ -1342,7 +1406,7 @@ const quiet = () => panel && isTouch;
 function setPanel(on) {
   panel = on; document.documentElement.classList.toggle('dressing', quiet());
   // dressing: you turn to face the camera, a step back, so your whole character is in the middle of the view
-  if (on && started) { P.byaw = P.pbyaw = P.yaw + PI; CAM.target = 3.1; CAM.spin = null; }
+  if (on && started) { P.byaw = P.pbyaw = P.yaw + PI; CAM.target = CAM_FAR; CAM.spin = null; }
 }
 let ownBanner = true, lastHud = '';
 function overlay(ctx, s) {
@@ -1435,7 +1499,10 @@ function respawn() {   // R, as in R6: back to the spawn (out of a round, if you
    jumps (hold it to keep jumping), R respawns. The camera looks at your head, stays above the floor and comes in
    front of any block in the way. Its yaw and pitch are the engine's own P.yaw and P.pitch (so touch and a gamepad turn
    it too); its distance is CAM. In studs: 12.5 out to start (here closer, to show your character), 0.5 to 128. */
-const CAM = { dist: 3.6, target: 3.6, min: 0.5 * STUD, max: 128 * STUD, shift: false, rmb: false, locked: false, first: false, turn: 0, spin: null, last: 0 };
+/* the furthest the camera goes (the owner's call, December 13): 1.9 blocks, where the character fills about 70% of the
+   view's height on every screen (the field of view is vertical, so the share doesn't change with the screen's shape) */
+const CAM_FAR = 1.9;
+const CAM = { dist: CAM_FAR, target: CAM_FAR, min: 0.5 * STUD, max: CAM_FAR, shift: false, rmb: false, locked: false, first: false, turn: 0, spin: null, last: 0 };
 const PITCH = 1.396;   // about 80 degrees, up or down
 // Inside the converter the converter holds the mouse (its virtual cursor, vcursor.js): the lock is always on there, so
 // nothing here locks or frees it. On its own, this page locks the mouse while the camera needs it.
@@ -1524,7 +1591,7 @@ function bindControls() {
   });
   addEventListener('pointermove', e => {
     if (!fingers.has(e.pointerId)) return; fingers.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pinch && fingers.size >= 2) CAM.target = clamp(pinch.t * pinch.d / Math.max(20, spread()), CAM.min, 40 * STUD);
+    if (pinch && fingers.size >= 2) CAM.target = clamp(pinch.t * pinch.d / Math.max(20, spread()), CAM.min, CAM.max);
   });
   ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, e => { fingers.delete(e.pointerId); if (fingers.size < 2) pinch = null; }));
   // Spleef: a click or a tap on the snow (the touch layer covers the canvas, so listen on the window)
@@ -1588,13 +1655,14 @@ addEventListener('message', e => {
   else if (d.type === 'grug-avatar') setAvatar(d.av);
   else if (d.type === 'grug-head') setHead(d);
   else if (d.type === 'grug-banner') { ownBanner = !!d.on; lastHud = ''; }
+  else if (d.type === 'grug-mchead') ME.mcRound = !!d.round;
   else if (d.type === 'grug-mcface') { if (ME.faceTex) try { gl.deleteTexture(ME.faceTex); } catch (e) {} ME.faceTex = d.tex ? glTex(d.tex, true) : null; }
   else if (d.type === 'grug-claimed') claimed = new Set(d.ids || []);
   else if (d.type === 'grug-play') setPanel(false);
   else if (d.type === 'grug-edit') setPanel(true);
   else if (d.type === 'grug-status') setStatus(d.status === 'join' || d.status === 'afk' ? d.status : 'lobby', true);
   else if (d.type === 'grug-orbit-spin') CAM.spin = { from: P.yaw, at: performance.now(), ms: d.ms || 2800 };
-  else if (d.type === 'grug-view') { CAM.target = d.view === 0 ? CAM.min : 12.5 * STUD; if (d.view === 0) lockMouse(); else if (!CAM.shift) freeMouse(); }
+  else if (d.type === 'grug-view') { CAM.target = d.view === 0 ? CAM.min : CAM.max; if (d.view === 0) lockMouse(); else if (!CAM.shift) freeMouse(); }
 });
 
 /* ---------------- the sky: three skyboxes in turn (the owner's pictures, December 2026) ----------------
@@ -1638,7 +1706,7 @@ function sky(ss) {
   ss.star = 0; ss.rise = [0, 0, 0, 0];
   // the sky turns slowly (one turn in SKY_TURN seconds), so its clouds drift; the sun turns with it
   const rot = ((performance.now() - skyT0) / 1000 / SKY_TURN) % 1, az = (0.42 - rot) * TAU;
-  ss.sunDir = [Math.cos(az) * 0.638, 0.77, Math.sin(az) * 0.638]; ss.spec = A.spec.map((v, k) => L(v, Bs.spec[k])); LAMPK = L(A.lamp, Bs.lamp);
+  ss.sunDir = [Math.cos(az) * 0.638, 0.77, Math.sin(az) * 0.638]; SUN_NOW = ss.sunDir; ss.spec = A.spec.map((v, k) => L(v, Bs.spec[k])); LAMPK = L(A.lamp, Bs.lamp);
   return { a: skyTex[a], b: skyTex[b], mix: m, rot };
 }
 
@@ -1689,7 +1757,7 @@ function ready() {
 function tick() {
   if (!started) return;
   lastTick = Date.now();
-  roundTick();
+  roundTick(); npcPulls();
   for (const e of NPCS) npcTick(e);
   playerTick();
 }
@@ -1700,13 +1768,23 @@ function tick() {
    hidden), and nothing is drawn. Each wake does at most a minute of play, and a gap longer than that (a sleeping
    computer) is skipped, so a wake never takes long and nothing piles up. Back on the tab, the last second catches up. */
 let lastTick = 0;
+/* the other players unbox pets now and then (about one every 25 seconds across the lobby), from the same banners and
+   odds as yours, and wear what they get; the converter's chat log shows it (grug-feed). Not while away (quiet). */
+const NPC_BANNERS = [['meadow', 65], ['jungle', 28], ['royal', 7]];
+function npcPulls() {
+  const G0 = GR(); if (!G0 || !G0.roll || Math.random() > 1 / (25 * 20)) return;
+  const e = pick(NPCS); if (!e) return;
+  let r = Math.random() * 100, bn = 'meadow'; for (const [k, pc] of NPC_BANNERS) { if (r < pc) { bn = k; break; } r -= pc; }
+  const got = G0.roll(bn); e.gear = Object.assign({}, e.gear, { pet: got.id });
+  if (!window.GRUG_QUIET && !document.hidden) try { parent.postMessage({ type: 'grug-feed', kind: 'pull', who: e.name, id: got.id, rarity: got.rarity }, '*'); } catch (err) {}
+}
 function catchUp() {
   if (!started || !lastTick) return;
   const gap = Date.now() - lastTick;
   if (gap < 1000) return;
   const n = Math.min(1200, Math.floor(gap / 50));
   window.GRUG_QUIET = true;
-  try { for (let i = 0; i < n; i++) { W.tick++; roundTick(); for (const e of NPCS) npcTick(e); } }
+  try { for (let i = 0; i < n; i++) { W.tick++; roundTick(); npcPulls(); for (const e of NPCS) npcTick(e); } }
   finally { window.GRUG_QUIET = false; }
   for (const e of NPCS) { e.px = e.x; e.py = e.y; e.pz = e.z; e.pyaw = e.yaw; }
   lastTick = Date.now();
@@ -1714,6 +1792,6 @@ function catchUp() {
 setInterval(() => { if (document.hidden) catchUp(); }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
 
-return { RES: 0.6, RBX, Y, FALL_Y, SPAWN, sky, lights, stunned, start, startRound, GAMES, ready, tick, draw, overlay, setStatus, fell, esc, camera, faceCam, kind, pose, setAvatar,
+return { box, mcRound: () => mcRound(), RES: 0.6, RBX, Y, FALL_Y, SPAWN, sky, lights, stunned, start, startRound, GAMES, ready, tick, draw, overlay, setStatus, fell, esc, camera, faceCam, kind, pose, setAvatar,
   status: () => me.status, G, NPCS, COURSE, CAM, ME, roundObby: () => ROUND_OBBY, buildRoundObby, clearRoundObby };
 })();

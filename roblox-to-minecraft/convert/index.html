@@ -661,6 +661,47 @@ body.touch .app.playing .whobar{display:none}
   .botbar .row1 .lockup{justify-self:start}
   .botbar .row1 .undo{justify-self:end}
 }
+/* ===== December 13, the seventh playtest ===== */
+/* the bottom bar's height, where the sheet can read it too */
+.app{--bbx:9.4rem}
+@media (min-width:601px) and (min-height:521px){.app{--bbx:10.2rem}}
+@media (max-width:600px),(max-height:520px){.app{--bbx:4.6rem}}
+/* stacked (portrait): the size handle sits on the line between the world and the username row, which now belongs to the sheet */
+@media (max-width:599px),(max-aspect-ratio:1/1){
+  .sheet{z-index:7}
+  .grip{position:absolute;left:50%;top:calc(-1 * var(--bbx) - 1rem);transform:translateX(-50%);margin:0;z-index:8}
+  .tabs{margin-top:.2rem}
+}
+/* side by side (desktop, landscape): the category tabs scroll sideways with our own scrollbar */
+@media (min-width:600px) and (min-aspect-ratio:1/1){
+  .tabs{scrollbar-width:thin;scrollbar-color:#9be338 rgba(255,255,255,.08);padding-bottom:.7rem}
+  .tabs::-webkit-scrollbar{display:block;height:9px}
+  .tabs::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:999px;margin:0 1rem}
+  .tabs::-webkit-scrollbar-thumb{background:#9be338;border-radius:999px;border:2px solid #1d1e22}
+  .tabs::-webkit-scrollbar-thumb:hover{background:#b6f25a}
+}
+/* the chat log, bottom left of the world: who's online in our Discord (from Discord's public widget, when the server has
+   it on) and pets being unboxed; small and quiet, never in the way */
+.feed{position:absolute;left:calc(var(--lb) + .7rem);bottom:calc(var(--bb) + .7rem);z-index:5;display:flex;flex-direction:column;gap:.12rem;
+  width:min(17rem,46%);padding:.35rem .55rem;border-radius:10px;background:rgba(0,0,0,.5);color:#fff;font:600 .74rem/1.25 var(--font);
+  pointer-events:none;opacity:.78;transition:opacity .4s}
+.feed:empty{opacity:0;padding:0}
+.feed p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:feedIn .35s ease-out;transition:opacity 1s}
+.feed p.old{opacity:0}
+.feed b{font-weight:800}
+@keyframes feedIn{from{opacity:0;transform:translateY(.4rem)}to{opacity:1;transform:none}}
+@media (max-width:600px),(max-height:520px){.feed{font-size:.62rem;width:min(10.5rem,36%);padding:.25rem .45rem}.feed p:nth-last-child(n+4){display:none}}
+body.touch .app.playing .feed{display:none}   /* the thumbstick lives there */
+/* Minecraft characters: the round head (the studio's, the default) or the Minecraft cube head (and its hats) */
+body.rk .mhchips{display:none}
+body:not(.rk).mcround .tabs [data-tab=hats]{display:none}
+body:not(.rk).mcround .tabs [data-for=rk][data-tab=head],body:not(.rk).mcround .tabs [data-for=rk][data-tab=hairs]{display:block;order:1}
+body:not(.rk).mcround .tabs [data-for=mc][data-tab=face]{order:2}
+.mhchips{margin-bottom:.6rem}
+/* the social buttons, each its own colour: YouTube red, Roblox orange, Discord blue, Grug lime */
+.mkt.yt{background:#ff2a2a}.mkt.yt svg{fill:#fff}
+.mkt.rbx{background:#ff8a1f!important}
+.feed .fdc{display:inline-block!important;width:.95em;height:.95em;margin-right:.3em;fill:#8c9bff;vertical-align:-.15em;flex:none}
 </style>
 </head>
 <body>
@@ -672,6 +713,7 @@ body.touch .app.playing .whobar{display:none}
       <div class="ttl"><b>Skin Converter</b></div>
       <div class="seg" id="bodySw" role="group" aria-label="Body"><button type="button" data-body="mc" aria-pressed="true">Minecraft</button><button type="button" data-body="avatar" aria-pressed="false">Blocky</button><button type="button" data-body="kenney" aria-pressed="false">Kenney</button></div>
       <div class="gstat" id="gstat"><b id="gTop"></b><span id="gSub"></span></div>
+      <a class="mkt yt" id="yt" href="https://www.youtube.com/@PolySwitchOfficial" target="_blank" rel="noopener" aria-label="Our YouTube channel" data-tip="Watch us on YouTube"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg></a>
       <a class="mkt rbx" id="rbx" href="https://www.roblox.com/communities/1037127693/Grug-Digital#!/about" target="_blank" rel="noopener" aria-label="Join our Roblox group" data-tip="Join our Roblox group"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5.6 1.6 1.6 17.9l16.3 4.5 4.5-16.3zm4.9 7.2 4.6 1.3-1.3 4.6-4.6-1.3z"/></svg></a>
       <button class="mkt" id="market" type="button" aria-haspopup="dialog" aria-label="Join our Discord" data-tip="Join our Discord"><svg viewBox="0 0 24 24"><path d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.7 15.7 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.4 1.6 17.3A17 17 0 0 0 6.9 20l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.6 0l.4.3-1.7.8L17 20a17 17 0 0 0 5.3-2.7c.4-4.6-.7-8.5-3-12zM8.5 14.9c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg></button>
       <a class="logo" href="/" aria-label="Visit Grug Digital" data-tip="Visit Grug Digital"><img src="/static/grug/logo-tile.svg" alt=""></a>
@@ -695,6 +737,7 @@ body.touch .app.playing .whobar{display:none}
     </div>
     <a class="lockup side" href="/" aria-label="Grug Digital home"></a>
     <a class="dcount" id="dcount" href="https://discord.gg/3ENePvNGJy" target="_blank" rel="noopener" aria-label="Join our Discord community"><svg viewBox="0 0 24 24"><path d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.7 15.7 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.4 1.6 17.3A17 17 0 0 0 6.9 20l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.6 0l.4.3-1.7.8L17 20a17 17 0 0 0 5.3-2.7c.4-4.6-.7-8.5-3-12zM8.5 14.9c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg><span class="dc-t"><b><i class="dot"></i><span id="dcN">Join</span></b><em>Join community</em></span></a>
+    <div class="feed" id="feed" aria-hidden="true"></div>
     <div class="hud hud-l">
       <button class="hb" id="playEdit" type="button"><svg viewBox="0 0 24 24"><path d="M8 3 3 6v5h3v10h12V11h3V6l-5-3a4 4 0 0 1-8 0z"/></svg><span>Customize</span></button>
       <button class="hb" id="playShop" type="button"><svg viewBox="0 0 24 24"><path d="M6 7V6a6 6 0 0 1 12 0v1h3l-1.5 14h-15L3 7zm2 0h8V6a4 4 0 0 0-8 0z"/></svg><span>Pets</span><b class="coinb" id="coinBadge">0</b></button>
@@ -739,6 +782,7 @@ body.touch .app.playing .whobar{display:none}
       <div class="grid" id="tones"></div>
     </div>
     <div class="pane" data-pane="head" role="tabpanel" hidden>
+      <div class="chips mhchips"><button data-mh="round" aria-pressed="true">Round head</button><button data-mh="cube" aria-pressed="false">Minecraft head</button></div>
       <div class="adjs" id="headAdj"></div>
       <div class="grid" id="heads"></div>
     </div>
@@ -761,6 +805,7 @@ body.touch .app.playing .whobar{display:none}
       <div class="grid" id="accs"></div>
     </div>
     <div class="pane" data-pane="hats" role="tabpanel" hidden>
+      <div class="chips mhchips"><button data-mh="round" aria-pressed="true">Round head</button><button data-mh="cube" aria-pressed="false">Minecraft head</button></div>
       <div class="chips" id="hchips"><button data-hk="hat" aria-pressed="true">Hats</button><button data-hk="hair" aria-pressed="false">Hair</button></div>
       <div class="grid" id="bwHats"></div>
     </div>
@@ -1214,6 +1259,7 @@ $('#shopBody').addEventListener('click', async e => {
   sure = null;
   try {
     const r = await G2.pull(id, how), it = G2.petInfo(r.id), R = G2.RARITY[r.rarity];
+    if (window.grugFeedPet) grugFeedPet('You', r.id, r.rarity);
     $('#rvPic').src = petPic(r.id); $('#rvPic').style.filter = it.V.css || ''; $('#rvName').textContent = it.name; $('#rvName').style.color = R.color;
     $('#rvNote').textContent = (it.V.name ? it.V.name + ' finish · ' : '') + (r.dupe ? `${R.name} · you have this one: +${r.back} Coins` : `${R.name} · new!`);
     $('#reveal').style.setProperty('--rc', R.color); $('#reveal').hidden = false;
@@ -1409,10 +1455,19 @@ function drawStudio(){
 // a look for the head maker: what is on, and nothing else
 const headLook = () => { const L = db.look; return { tone: L.tone, head: L.head, headSize: L.headSize, style: L.style, hair: L.hair, eyes: L.eyes, brows: L.brows, mouth: L.mouth, browColor: L.browColor, adj: L.adj }; };
 let headKey = '';
+const mcRoundOn = () => db.look.mcHead !== 'cube';   // Minecraft characters: the round head unless the Minecraft head is picked
+function syncMcHead(){
+  document.body.classList.toggle('mcround', mcRoundOn());
+  document.querySelectorAll('.mhchips button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.mh === 'round') === mcRoundOn())));
+}
+document.addEventListener('click', e => { const b = e.target.closest('.mhchips button'); if (!b) return;
+  db.look.mcHead = b.dataset.mh; persist(); syncMcHead(); if (body === 'mc') showTab(mcRoundOn() ? 'head' : 'hats'); sendHead(true); });
 function sendHead(force){
-  const k = body + JSON.stringify(headLook()); if (!force && k === headKey) return; headKey = k;
-  // Minecraft gets the studio's face alone, laid on the front of its head in the game (never in the skin you download)
-  GrugHeadMaker.make(headLook()).then(r => { if (!r) return; if (body === 'mc') toStage({ type: 'grug-mcface', tex: r.face }); else toStage({ type: 'grug-head', head: r.head, hair: r.hair, color: r.color, tex: r.tex }); }).catch(e => console.warn('head', e));
+  syncMcHead();
+  const round = body === 'mc' && mcRoundOn(), k = body + round + JSON.stringify(headLook()); if (!force && k === headKey) return; headKey = k;
+  // Minecraft with the Minecraft head gets the studio's face alone, laid on the front of its head in the game (never in the
+  // skin you download); with the round head (the default) it gets the studio's whole head, face and hair, as Blocky does
+  GrugHeadMaker.make(headLook()).then(r => { if (!r) return; if (body === 'mc' && !round) { toStage({ type: 'grug-mcface', tex: r.face }); toStage({ type: 'grug-mchead', round: false }); } else { toStage({ type: 'grug-head', head: r.head, hair: r.hair, color: r.color, tex: r.tex }); if (body === 'mc') toStage({ type: 'grug-mchead', round: true }); } }).catch(e => console.warn('head', e));
 }
 const headChanged = () => { persist(); drawStudio(); sendHead(); };
 $('#heads').addEventListener('click', e => { const b = e.target.closest('[data-head]'); if (b) { db.look.head = b.dataset.head; headChanged(); } });
@@ -1564,6 +1619,33 @@ addEventListener('message', e => { if (e.data && e.data.type === 'grug-reward' &
     el.addEventListener('focus', () => show(el)); el.addEventListener('blur', () => hide(el)); el.addEventListener('click', () => hide(el));
     new MutationObserver(() => el.classList.contains('vhov') ? show(el) : hide(el)).observe(el, { attributes: true, attributeFilter: ['class'] });
   }); }
+
+/* ---------- the chat log (#feed) ---------- */
+{ const $ = q => document.querySelector(q), stageWin = () => $('#scenery').contentWindow;
+  const feed = $('#feed'), MAX = 5, LIFE = 24000;
+  const DC_PATH = 'M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.7 15.7 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.4 1.6 17.3A17 17 0 0 0 6.9 20l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.6 0l.4.3-1.7.8L17 20a17 17 0 0 0 5.3-2.7c.4-4.6-.7-8.5-3-12zM8.5 14.9c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z';   // the Discord logo (as in the Join community button)
+  const line = parts => {   // parts: [text, colour|null, bold?] ...
+    const p = document.createElement('p');
+    for (const [t, c, b, icon] of parts) {
+      if (icon === 'dc') { const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('class', 'fdc');
+        const pa = document.createElementNS('http://www.w3.org/2000/svg', 'path'); pa.setAttribute('d', DC_PATH); sv.appendChild(pa); p.appendChild(sv); continue; }
+      const el = document.createElement(b ? 'b' : 'span'); el.textContent = t; if (c) el.style.color = c; p.appendChild(el); }
+    feed.appendChild(p); while (feed.children.length > MAX) feed.firstChild.remove();
+    setTimeout(() => { p.classList.add('old'); setTimeout(() => p.remove(), 1100); }, LIFE); };
+  window.grugFeed = line;
+  const petLine = (who, id, rarity) => { const G2 = window.GrugGear, it = G2 && G2.petInfo(id); if (!it) return;
+    const R = G2.RARITY[rarity] || {}; line([[who, null, true], [' unboxed '], [it.name, R.color || null, true]]); };
+  window.grugFeedPet = petLine;
+  addEventListener('message', e => { const d = e.data || {}; if (d.type === 'grug-feed' && d.kind === 'pull' && e.source === stageWin()) petLine(String(d.who || '').slice(0, 24), d.id, d.rarity); });
+  // who's online in our Discord: Discord's public server widget, asked by this browser (nothing passes through us);
+  // empty until the server's widget is switched on. One name every 9 seconds, each once before any repeats.
+  let names = [], queue = [], fetchedAt = 0;
+  const refresh = () => fetch('https://discord.com/api/guilds/1243977533133820045/widget.json', { credentials: 'omit' }).then(r => r.ok ? r.json() : null)
+    .then(d => { fetchedAt = Date.now(); names = d && Array.isArray(d.members) ? d.members.map(m => String(m.username || '').slice(0, 24)).filter(Boolean) : []; }).catch(() => { fetchedAt = Date.now(); });
+  const next = () => { if (document.hidden) return; if (Date.now() - fetchedAt > 5 * 60 * 1000) refresh();
+    if (!names.length) return; if (!queue.length) queue = names.slice().sort(() => Math.random() - .5);
+    line([['', null, false, 'dc'], [queue.pop(), '#aab4ff', true], [' is online']]); };
+  refresh(); setTimeout(next, 3000); setInterval(next, 9000); }
 </script>
 </body>
 </html>

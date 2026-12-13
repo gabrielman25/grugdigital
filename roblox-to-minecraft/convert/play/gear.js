@@ -84,14 +84,18 @@ async function pull(bannerId, how) {
     if (!PEARL_PULLS || !window.GrugPearls) { const e = new Error('Coins only'); e.code = 'coins'; throw e; }
     await GrugPearls.spend(b.pearls, 'Lobby pet banner: ' + b.name);
   }
-  const list = chances(b); let r = Math.random() * 100, got = list[list.length - 1];
-  for (const c of list) { if (r < c.pc) { got = c; break; } r -= c.pc; }
-  const v = rollVariant(), id = v === 'normal' ? got.id : got.id + '@' + v;
+  const { id, rarity, variant: v } = roll(b.id);
   s = load(); const dupe = s.owned.includes(id), back = dupe ? Math.round(b.coins / 2) : 0;
   if (dupe) s.coins += back; else { s.owned.push(id); s.equip.pet = id; }
-  save(s); return { id, rarity: got.rarity, variant: v, dupe, back };
+  save(s); return { id, rarity, variant: v, dupe, back };
+}
+// one pull's result from a banner, by its odds and the finishes' (nothing paid, nothing saved: pull() and the lobby's other players use it)
+function roll(bannerId) {
+  const b = BANNERS.find(x => x.id === bannerId) || BANNERS[0], list = chances(b); let r = Math.random() * 100, got = list[list.length - 1];
+  for (const c of list) { if (r < c.pc) { got = c; break; } r -= c.pc; }
+  const v = rollVariant(); return { id: v === 'normal' ? got.id : got.id + '@' + v, rarity: got.rarity, variant: v };
 }
 function rollVariant() { let r = Math.random() * 100; for (const [k, V] of Object.entries(VARIANTS)) { if (r < V.pc) return k; r -= V.pc; } return 'normal'; }
 addEventListener('storage', e => { if (e.key === KEY) try { dispatchEvent(new CustomEvent('grug:gear', { detail: load() })); } catch (x) {} });
-window.GrugGear = { KEY, EARN, RARITY, PETS, ITEMS, BANNERS, VARIANTS, PEARL_PULLS, byId, petInfo, rollVariant, chances, load, save, earn, owns, equip, pull };
+window.GrugGear = { KEY, EARN, RARITY, PETS, ITEMS, BANNERS, VARIANTS, PEARL_PULLS, byId, petInfo, rollVariant, roll, chances, load, save, earn, owns, equip, pull };
 })();

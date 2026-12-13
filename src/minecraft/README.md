@@ -250,3 +250,23 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
 - Desktop scale 97.5% (was 130%: everything 25% smaller), and the play side bars 25% smaller too.
 - The Head, Hair and Face thumbnails are 384 px now (were 112): `studio_tiles.py` has the studio's own drawing code
   make them bigger, and smooths the face parts' outlines.
+
+### The seventh playtest (December 13, 2026)
+
+- **Camera**: never further than 1.9 blocks (`CAM_FAR` in `lobby.js`), where the character fills about 70% of the view's
+  height on every screen (the field of view is vertical). The editor and play start there.
+- **Soft edges on every cube but plants**: the Minecraft and Blocky bodies and the Blockwear hats' fully solid faces go
+  through `rimQuad` (each face a 4 x 4 grid, a 0.045-block rim lit with the blocks' bent-normal formula on the processor,
+  the amount in the vertex's spare edge byte, which the vertex shader brightens by); part-size blocks and item cubes get
+  the block shader's own soft edges (`softAll`). Hat faces with see-through pixels (`bwSolid`) and the pets (already
+  bevelled) are left as they are; the engine's own skin model goes through the same `box` (`LOBBY.box`).
+- **Round head** for Minecraft characters (the default): the Character Studio's head, face and hair on the Minecraft body
+  (`mcRound`, the R6 head scaled to the Minecraft head's 8 pixels). The switch (Round head / Minecraft head) is at the top
+  of the Head and Hats tabs; the Minecraft head brings back the cube head and the Blockwear hats. Saved as
+  `db.look.mcHead`. The skin you download is unchanged. Other players keep their own heads.
+- **Chat log** (`#feed`, bottom left of the world): who's online in the Discord (Discord's public server widget, asked by
+  the visitor's browser; empty until the server's widget is switched on), with the Discord logo, and pets being unboxed:
+  yours and the other players' (`npcPulls`: about one every 25 seconds, the same banners and odds through
+  `GrugGear.roll`, and they wear what they get). No dots. Hidden on touch screens while playing (the thumbstick).
+- Portrait: the size handle sits between the world and the username row. Side by side: the tabs scroll with a lime
+  scrollbar. Social buttons: YouTube red, Roblox orange, Discord blue, Grug lime.
