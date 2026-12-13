@@ -236,3 +236,17 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
   (`window.GRUG_QUIET`; `playSound` and `addPart` also skip while hidden), the audio paused, nothing drawn, and at most
   a minute of play per wake (about 3 ms per second away, 40 ms for a minute on a slow machine). The Discord count isn't
   fetched while hidden.
+
+### The sixth playtest (December 13, 2026)
+
+- The round Roblox, Discord and Grug buttons keep their size (`flex:none`, `aspect-ratio:1`); the title and the body
+  switch scale with the bar's width (`container-type` on `.bar`) instead.
+- The editor's bottom bar fits its two rows (`--bb` 10.2rem), and its first row (logo, Back to game and Download,
+  undo / redo) is sized by the game view's width (`container-type` on `.botbar`, `em` sizes), in a three-column grid so
+  the two buttons stay in the middle. Checked at 1920, 1600, 1440, 1366, 1280 and 1024 wide and on phones.
+- Download's skin picture: bigger, no white box, a drop shadow (also on the side bar's Download).
+- Tooltips on the round buttons (`[data-tip]`, also shown for the game's own cursor through `.vhov`).
+- The username box is white with black words and a slowly turning rainbow border (`@property --rb`).
+- Desktop scale 97.5% (was 130%: everything 25% smaller), and the play side bars 25% smaller too.
+- The Head, Hair and Face thumbnails are 384 px now (were 112): `studio_tiles.py` has the studio's own drawing code
+  make them bigger, and smooths the face parts' outlines.
