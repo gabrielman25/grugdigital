@@ -95,14 +95,15 @@ function build() {
       for (let dx = -rr; dx <= rr; dx++) for (let dz = -rr; dz <= rr; dz++) { if ((dx || dz || dy >= h) && !(Math.abs(dx) === rr && Math.abs(dz) === rr && dy !== h - 2)) q(x + dx, Y + dy, z + dz, LEAVES); } }
   };
   tree(-10, 40, 5); tree(10, 39, 6);
-  const FLOWERS = [FLOWER, ROSE, B('cornflower'), B('oxeye_daisy'), B('pink_tulip'), B('allium')];
-  for (let i = 0; i < 40; i++) {
+  const FLOWERS = [FLOWER, ROSE, B('cornflower'), B('oxeye_daisy'), B('pink_tulip'), B('allium'), B('red_tulip'), B('azure_bluet')];
+  for (let i = 0; i < 70; i++) {
     const x = -12 + Math.floor(rnd() * 25), z = 23 + Math.floor(rnd() * 20);
     if (Math.abs(x) < 3 || (z >= 25 && z <= 31 && x >= -6 && x <= 6) || Math.hypot(x, z) < RING_OUT + 1) continue;
     if ((x === -10 && z === 40) || (x === 10 && z === 39)) continue;
     q(x, Y, z, FLOWERS[i % FLOWERS.length]);
   }
   buildCourse(q);
+  buildBonus(q);
 }
 
 // platforms on the block grid, spaced by the gap between their edges (what a jump has to clear), not their centres:
@@ -137,8 +138,7 @@ function buildCourse(q) {
     const r = R + Math.sin(i * 1.7) * 1.2, c = nextPlat(prev, s => [Math.cos(a - s / r) * r, Math.sin(a - s / r) * r], w, d, prev.y + dh, GAP(dh) + (rnd() - .5) * 0.2);
     if (!c) break;
     a -= c.s / r;
-    if (kind === 'cp') c.cp = true;
-    prev = put(c, kind === 'cp' ? B('sea_lantern') : COL[i % COL.length]);
+    prev = put(c, COL[i % COL.length]);
   }
   for (; rectGap(prev, FIN) > 2.2 && i < 120; i++) {   // stepping stones on the level, along a line to the finish
     const dx = FIN.x - prev.x, dz = FIN.z - prev.z, l = Math.hypot(dx, dz);
@@ -182,7 +182,8 @@ const onPlat = (e, p) => e.onGround && Math.abs(e.y - p.y) < 0.2 && Math.abs(e.x
 function rbxMove(e, wx, wz, jump) {
   const l = Math.hypot(wx, wz); if (l > 1) { wx /= l; wz /= l; }
   e.px = e.x; e.py = e.y; e.pz = e.z; e.pwalk = e.walk; e.pbob = e.bob; e.pyaw = e.yaw;
-  e.mx += (wx * RBX.speed - e.mx) * RBX.accel; e.mz += (wz * RBX.speed - e.mz) * RBX.accel;
+  if (e.kbt > 0) { e.kbt--; e.mx = e.kbx; e.mz = e.kbz; e.kbx *= 0.82; e.kbz *= 0.82; }   // bumped: carried off for a moment
+  else { e.mx += (wx * RBX.speed - e.mx) * RBX.accel; e.mz += (wz * RBX.speed - e.mz) * RBX.accel; }
   if (jump && e.onGround) { e.my = RBX.jump; e.onGround = false; }
   const dy = e.my - RBX.grav / 2, oy = e.y;
   moveEntity(e, e.mx, dy, e.mz, RBX.step);
@@ -208,36 +209,58 @@ const groundAhead = (e, dx, dz) => {   // floor under the spot just ahead (a lit
 /* ---------------- the other players ---------------- */
 const NAMES = ['PixelPip', 'BlockyBo', 'NovaNugget', 'TacoTurtle', 'SkyHopper', 'Mintyy', 'CraftyCam', 'JellyJam', 'BuilderBea', 'ZoomZed',
   'CocoaCube', 'RubyRun', 'Sproutling', 'MossyMax', 'LunaLeap', 'DinoDash'];
-const OUTFITS = ['pirate', 'builder', 'camo-hoodie', 'chef', 'cyberpunk', 'festive', 'firefighter', 'football', 'hiker', 'karate', 'mechanic',
-  'breton-stripe', 'aerobics', 'business', 'look-skater', 'look-racer'];
+// the Grug Wardrobe (character/wardrobe/<id>/: shirt.webp and pants.webp templates, top.webp and bottom.webp pictures)
+const OUTFITS = ["aerobics", "breton-stripe", "builder", "business", "camo-hoodie", "chef", "cyberpunk", "festive", "firefighter", "football", "hiker", "karate", "linen-suit", "look-flannel", "look-grug", "look-medic", "look-racer", "look-ranger", "look-scavenger", "look-skater", "look-snow-rider", "mechanic", "mummy", "pirate", "police", "pumpkin", "royal", "scientist", "skeleton", "star-captain", "techwear", "tie-dye", "tuxedo", "vampire", "velvet-blazer", "viking", "witch", "wizard", "zombie"];
 const TONES = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac', '#d4a07a', '#a1665e', '#f5d0b0'];
 const HAIR = ['#2b1d14', '#4a3020', '#8a5a2b', '#d8b26a', '#1b1b1b', '#b5462e', '#e9e0c8', '#5a3b8c'];
 const KINDS = ['mc', 'r6', 'kn', 'mc', 'r6', 'mc', 'kn', 'r6', 'mc', 'r6', 'kn', 'mc', 'r6', 'mc'];
+const ACC = () => window.GRUG_ACC || [];
+const accOf = id => ACC().find(a => a.id === id) || null;
 const NPCS = [];
+function randomLook(e) {
+  const hats = ACC().filter(a => a.slot === 'hat'), faces = ACC().filter(a => a.slot === 'face');
+  return { outfit: pick(OUTFITS), shirt: pick(OUTFITS), pants: pick(OUTFITS), tone: e.look.tone, hair: Math.random() < .3 ? pick(HAIR) : e.look.hair,
+    hat: Math.random() < .7 && hats.length ? pick(hats).id : null, face: Math.random() < .4 && faces.length ? pick(faces).id : null };
+}
 function makeNpc(i) {
-  const kind = KINDS[i % KINDS.length];
-  const e = { id: i, name: NAMES[i % NAMES.length], kind, outfit: OUTFITS[i % OUTFITS.length], tone: TONES[i % TONES.length], hair: HAIR[(i * 3) % HAIR.length],
+  const kind = KINDS[i % KINDS.length], o = OUTFITS[(i * 7) % OUTFITS.length];
+  // roles: customizing (standing still, trying on looks), the obby, or wandering (and playing the rounds)
+  const role = i % 7 === 3 || i === 12 ? 'custom' : i % 4 === 1 ? 'obby' : 'wander';
+  const e = { id: i, name: NAMES[i % NAMES.length], kind,
+    look: { outfit: o, shirt: o, pants: o, tone: TONES[i % TONES.length], hair: HAIR[(i * 3) % HAIR.length], hat: kind !== 'mc' && i % 3 === 0 ? ['cap-red', 'beanie-pink', 'headphones', 'cap-blue', 'tophat'][i % 5] : null, face: kind !== 'mc' && i % 5 === 1 ? 'shades' : null },
     x: 0, y: Y, z: 0, px: 0, py: Y, pz: 0, mx: 0, my: 0, mz: 0, w: 0.6, h: 1.8, onGround: false, fall: 0, yaw: rnd() * TAU, pyaw: 0,
-    walk: 0, pwalk: 0, bob: 0, pbob: 0, tex: null, ready: false, kn: null, t: 0,
-    role: i % 7 === 3 ? 'afk' : i % 4 === 1 ? 'obby' : 'wander', joined: i % 7 !== 3 && i % 4 !== 1, goal: null, wait: rnd() * 60 | 0, cp: 0, at: 0, stuck: 0, frozen: 0, clipT: 0 };
+    walk: 0, pwalk: 0, bob: 0, pbob: 0, tex: null, ready: false, kn: null, t: 0, j: null, cyc: 30 + i * 9,
+    role, joined: role === 'wander', goal: null, wait: rnd() * 60 | 0, cp: 0, at: 0, stuck: 0, frozen: 0, clipT: 0 };
   e.knBody = ['medium', 'feminine', 'large', 'small'][i % 4];
   setPos(e, 0.5, Y, 38);
   return e;
 }
 function placeNpc(e) {
+  const still = e.role === 'custom' || e.role === 'afk';
   for (let k = 0; k < 40; k++) {
-    const x = e.role === 'afk' ? -12 + rnd() * 25 : -20 + rnd() * 40, z = e.role === 'afk' ? 36 + rnd() * 6 : -20 + rnd() * 62;
-    if ((onLobby(x, z) || onRing(x, z)) && clearPath(x, z, x, z)) { setPos(e, x, Y, z); return; }
+    const x = still ? -12 + rnd() * 25 : -20 + rnd() * 40, z = still ? 35 + rnd() * 7 : -20 + rnd() * 62;
+    if ((onLobby(x, z) || onRing(x, z)) && clearPath(x, z, x, z) && !(still && Math.abs(x) < 3)) { setPos(e, x, Y, z); return; }
   }
   setPos(e, 0.5 + (rnd() - .5) * 6, Y, 38);
 }
 function setPos(e, x, y, z) { e.x = e.px = x; e.y = e.py = y; e.z = e.pz = z; e.mx = e.my = e.mz = 0; e.fall = 0; }
+// a customizing player tries on another look: a puff, and the new clothes (and hat) on
+function restyle(e) {
+  const look = randomLook(e);
+  texFor(e.kind, look).then(t => { e.look = look; e.tex = t; smokePuff(e.x, e.y + 1.1, e.z, 5, 0.9); }).catch(() => {});
+}
 
-/* ---------------- the minigames ---------------- */
-const GAMES = ['tag', 'potato', 'obby'];
-const TITLE = { tag: 'Tag', potato: 'Hot Potato', obby: 'Obby' };
-const G = { phase: 'wait', t: 8, game: null, next: 0, list: [], it: null, cd: 0, fuse: 0, fin: [], out: [], banner: '', win: [], seq: 0 };
-const me = { status: 'lobby', cp: -1, padAt: null };   // 'lobby' | 'join' | 'afk'
+/* ---------------- the minigames ----------------
+   A round about every half minute, in turn (December 2026, the owner's call: Spleef and four of our own, none a reskin):
+   Tag (whoever's IT at the end loses), Spleef (break the snow under the others), Hot Potato (it goes off: you're out),
+   Block Party (a colour is called: stand on it before the rest of the floor goes), the Obby (first three over a ring
+   climbing round the arena), Rising Lava (climb a tower before the lava gets you), Musical Blocks (walk; when it's time,
+   get onto one of the gold blocks: there's one too few) and King of the Hill (time on the top of a pyramid; everyone
+   bumps everyone). Each game builds its pieces over the arena with setBlock and takes them away after (PLACED). */
+const GAMES = ['tag', 'spleef', 'potato', 'party', 'obby', 'lava', 'chairs', 'koth'];
+const TITLE = { tag: 'Tag', potato: 'Hot Potato', obby: 'Obby', spleef: 'Spleef', party: 'Block Party', lava: 'Rising Lava', chairs: 'Musical Blocks', koth: 'King of the Hill' };
+const G = { phase: 'wait', t: 8, game: null, next: 0, list: [], it: null, cd: 0, fuse: 0, fin: [], out: [], banner: '', win: [], seq: 0, stun: 0 };
+const me = { status: 'lobby', cp: -1, padAt: null, stun: 0 };   // 'lobby' | 'join' | 'afk'
 const isMe = a => a === P;
 const nameOf2 = a => isMe(a) ? 'You' : a.name;
 function setStatus(st, quiet) {
@@ -253,24 +276,87 @@ function participants() {
   return l;
 }
 function arenaSpot(i, n) { const a = i / n * TAU + rnd(), r = 4 + rnd() * 4; return [Math.cos(a) * r, Y, Math.sin(a) * r]; }
+const moveTo = (a, x, y, z) => { if (isMe(a)) { P.x = P.px = x; P.y = P.py = y; P.z = P.pz = z; P.mx = P.my = P.mz = 0; } else setPos(a, x, y, z); };
+
+// blocks a round puts down (and what was there), put back after
+const PLACED = [];
+function put(x, y, z, id) { const old = getB(x, y, z); if (old === id) return; PLACED.push([x, y, z, old]); setBlock(x, y, z, id, 0); }
+function clearPlaced() { for (let i = PLACED.length - 1; i >= 0; i--) { const [x, y, z, old] = PLACED[i]; setBlock(x, y, z, old, 0); } PLACED.length = 0; }
+const DISK = r => { const o = []; for (let x = -12; x <= 12; x++) for (let z = -12; z <= 12; z++) if (Math.hypot(x + .5, z + .5) < r) o.push([x, z]); return o; };
+const FLOOR_Y = 78, FLOOR = DISK(8.5);   // Spleef and Block Party: a floor over the arena (blocks at y 77); fall through and you're out
+const floorSpot = () => { const c = pick(FLOOR); return [c[0] + .5, FLOOR_Y, c[1] + .5]; };
+function out(a, how) {   // knocked out of the round
+  if (!G.list.includes(a)) return;
+  smokePuff(a.x, a.y + 1, a.z, how === 'lava' ? 24 : 12, 1); playSound(how === 'lava' ? 'fizz' : 'pop', a.x, a.y, a.z, 0.5);
+  G.out.push(a); G.list = G.list.filter(x => x !== a); backToLobby(a);
+}
+
+/* Block Party's colours: wool, a name for the call, and how the call is coloured */
+const PARTY = [['red_wool', 'Red', '#ff5a4a'], ['orange_wool', 'Orange', '#ff9a3a'], ['yellow_wool', 'Yellow', '#ffe14a'], ['lime_wool', 'Lime', '#9be338'],
+  ['light_blue_wool', 'Light blue', '#7ac8ff'], ['blue_wool', 'Blue', '#4a7aff'], ['purple_wool', 'Purple', '#b27aff'], ['pink_wool', 'Pink', '#ff8ad0']];
+function paintParty() {
+  const ids = PARTY.map(c => B(c[0])), want = B(PARTY[G.pc][0]);
+  const patch = {}, key = (x, z) => (x >> 1) + ',' + (z >> 1);
+  for (const [x, z] of FLOOR) { const k = key(x + 20, z + 20); if (patch[k] === undefined) patch[k] = Math.random() < 0.16 ? want : pick(ids); put(x, FLOOR_Y - 1, z, patch[k]); }
+}
+/* Rising Lava's tower: a spiral of platforms, one block up each, round the middle, to a gold top */
+let LAVA_PATH = [];
+function buildLavaTower() {
+  const COL = ['orange_concrete', 'yellow_concrete', 'white_concrete', 'light_gray_concrete'].map(B);
+  const a0 = Math.random() * TAU, dir = Math.random() < .5 ? 1 : -1;
+  const first = { x: Math.floor(Math.cos(a0) * 7.5) + .5, z: Math.floor(Math.sin(a0) * 7.5) + .5, y: Y + 1, w: 3, d: 3 };
+  const plats = [first]; let ang = a0;
+  for (let k = 0; k < 18; k++) {
+    const p = plats[plats.length - 1], r = 7.5 - k * 0.14, a1 = ang;
+    const c = nextPlat(p, s => [Math.cos(a1 + dir * s / r) * r, Math.sin(a1 + dir * s / r) * r], k % 4 === 3 ? 2 : 1, k % 4 === 3 ? 2 : 1, p.y + 1, GAP(1));
+    if (!c) break; ang = Math.atan2(c.z, c.x); while ((ang - a1) * dir < 0) ang += TAU * dir; plats.push(c);
+  }
+  const last = plats[plats.length - 1], ta = Math.atan2(last.z, last.x) + dir * PI / 2;
+  const top = nextPlat(last, s => [last.x + Math.cos(ta) * s, last.z + Math.sin(ta) * s], 3, 3, last.y + 1, GAP(1)); top.fin = true; plats.push(top);
+  plats.forEach((p, i) => { for (let dx = 0; dx < p.w; dx++) for (let dz = 0; dz < p.d; dz++) put(Math.floor(p.x - p.w / 2 + .5) + dx, p.y - 1, Math.floor(p.z - p.d / 2 + .5) + dz, p.fin ? GOLD_B : COL[i % COL.length]); });
+  LAVA_PATH = plats;
+}
+/* King of the Hill: a stepped pyramid with a gold top */
+const HILL_TOP = Y + 4;
+function buildHill() {
+  const L = ['blue_concrete', 'cyan_concrete', 'light_blue_concrete'].map(B);
+  for (let k = 0; k < 4; k++) { const h = 4 - k; for (let x = -h; x <= h; x++) for (let z = -h; z <= h; z++) put(x, Y + k, z, k === 3 ? GOLD_B : L[k]); }
+}
+const onHill = a => a.onGround && a.y >= HILL_TOP - 0.1 && Math.abs(a.x - .5) < 1.8 && Math.abs(a.z - .5) < 1.8;
+function knock(a, nx, nz, k) {   // a bump: pushed away for a few ticks, a little hop
+  if (isMe(a)) { P.kbx = nx * k; P.kbz = nz * k; P.kbt = 7; if (P.onGround) P.my = 0.3; }
+  else { a.kbx = nx * k; a.kbz = nz * k; a.kbt = 7; if (a.onGround) a.my = 0.3; }
+}
+
 function startRound() {
-  G.game = GAMES[G.next++ % GAMES.length]; G.list = participants(); G.fin = []; G.out = []; G.win = []; G.it = null; G.cd = 0; G.seq++;
+  G.game = GAMES[G.next++ % GAMES.length]; G.list = participants(); G.fin = []; G.out = []; G.win = []; G.it = null; G.cd = 0; G.stun = 0; G.seq++;
   if (G.list.length < 3) { G.phase = 'wait'; G.t = 5; return; }
   G.phase = 'round';
-  if (G.game === 'obby') { buildRoundObby(); G.t = 45; }
-  else { G.t = G.game === 'tag' ? 45 : 70; }
+  const gm = G.game;
+  if (gm === 'obby') { buildRoundObby(); G.t = 45; }
+  else if (gm === 'spleef') { for (const [x, z] of FLOOR) put(x, FLOOR_Y - 1, z, SNOW_B); G.t = 60; }
+  else if (gm === 'party') { G.pc = Math.random() * PARTY.length | 0; G.bp = { stage: 'show', t: 4.5, beat: 0 }; paintParty(); G.t = 90; }
+  else if (gm === 'lava') { buildLavaTower(); G.lavaY = Y - 0.2; G.grace = 4; G.t = 80; }
+  else if (gm === 'chairs') { G.mc = { stage: 'walk', t: 3 + Math.random() * 4 }; G.pads = []; G.t = 120; }
+  else if (gm === 'koth') { buildHill(); G.score = new Map(); G.t = 45; }
+  else G.t = gm === 'tag' ? 45 : 70;
   G.list.forEach((a, i) => toRound(a, i));
-  if (G.game === 'tag') { G.it = pick(G.list); G.it.frozen = 40; }
-  if (G.game === 'potato') { G.it = pick(G.list); G.fuse = 9 + Math.random() * 5; }
+  if (gm === 'tag' || gm === 'potato') { G.it = pick(G.list); stun(G.it); }
+  if (gm === 'potato') G.fuse = 9 + Math.random() * 5;
   playSound('click');
 }
 function toRound(a, i) {
-  a.onPath = G.game === 'obby'; a.at = 0; a.cp = 0;
+  a.onPath = G.game === 'obby'; a.at = 0; a.cp = 0; a.goal = null;
+  const n = G.list.length || 1, ang = i / n * TAU;
   let x, z, y;
   if (G.game === 'obby') { const s = ROUND_OBBY[0]; x = s.x + (Math.random() - .5) * 2; z = s.z + (Math.random() - .5) * 2; y = s.y; }
-  else [x, y, z] = arenaSpot(i, G.list.length);
+  else if (G.game === 'spleef' || G.game === 'party') [x, y, z] = floorSpot();
+  else if (G.game === 'chairs') [x, y, z] = [Math.cos(ang) * 6, Y, Math.sin(ang) * 6];
+  else if (G.game === 'koth') [x, y, z] = [Math.cos(ang) * 8.5, Y, Math.sin(ang) * 8.5];
+  else if (G.game === 'lava') [x, y, z] = [Math.cos(ang) * 3, Y, Math.sin(ang) * 3];
+  else [x, y, z] = arenaSpot(i, n);
   if (isMe(a)) { P.x = P.px = x; P.y = P.py = y; P.z = P.pz = z; P.mx = P.my = P.mz = 0; P.yaw = Math.atan2(x, z); P.byaw = P.pbyaw = P.yaw; }
-  else { setPos(a, x, y, z); a.goal = null; a.at = 0; a.stuck = 0; }
+  else { setPos(a, x, y, z); a.at = 0; a.stuck = 0; }
 }
 function backToLobby(a) {
   const x = -6 + Math.random() * 13, z = 24 + Math.random() * 3;
@@ -282,14 +368,25 @@ function leaveRound(a) { G.list = G.list.filter(x => x !== a); if (G.it === a) G
 function endRound(win) {
   G.phase = 'results'; G.t = 5; G.win = win;
   if (G.game === 'obby') clearRoundObby();
+  clearPlaced(); LAVA_PATH = []; G.lavaY = null; G.pads = [];
   const iWon = win.includes(P);
   G.banner = !win.length ? 'Nobody won' : iWon ? 'You win!' : win.length > 2 ? 'Winners!' : (win.map(nameOf2).join(' & ') + (win.length > 1 ? ' win!' : ' wins!'));
   if (iWon) playSound('pop');
-  setTimeout(() => {}, 0);
+}
+/* becoming it stuns you for STUN ticks (2 seconds): you can't move, nobody can be tagged, and the round's clock and the
+   potato's fuse wait (the owner's call) */
+const STUN = 40;
+function stun(a) { G.stun = STUN; if (isMe(a)) me.stun = STUN; else a.frozen = STUN; }
+const stunned = () => me.stun > 0;
+function breakSnow(x, z) {   // Spleef: a block of the snow floor goes
+  if (getB(x, FLOOR_Y - 1, z) !== SNOW_B) return false;
+  setBlock(x, FLOOR_Y - 1, z, AIR, 0); breakParticles(x, FLOOR_Y - 1, z, SNOW_B, 0); playSound('dig:cloth', x, FLOOR_Y, z, 0.6);
+  return true;
 }
 function roundTick() {
   const dt = TICK;
-  G.t -= dt;
+  if (me.stun > 0) me.stun--;
+  if (G.phase === 'round' && G.stun > 0) G.stun--; else G.t -= dt;
   if (G.phase === 'wait' || G.phase === 'intermission') {
     if (G.t <= 0) startRound();
     return;
@@ -298,40 +395,177 @@ function roundTick() {
     if (G.t <= 0) { G.list.forEach(backToLobby); G.list = []; G.it = null; G.phase = 'intermission'; G.t = 14; }
     return;
   }
-  // a round: anyone who fell goes back in
-  for (const a of G.list) {
-    if (a.y > FALL_Y + 10 && !(G.game === 'obby' && a.y < OBBY_Y - 3 && a.onGround)) continue;
-    if (G.game === 'obby') toRound(a, 0); else { const s = arenaSpot(Math.random() * 8 | 0, 8); if (isMe(a)) { P.x = P.px = s[0]; P.y = P.py = s[1]; P.z = P.pz = s[2]; P.mx = P.my = P.mz = 0; } else setPos(a, s[0], s[1], s[2]); }
+  const gm = G.game;
+  // falling: out in Spleef, Block Party and Rising Lava; back in anywhere else
+  for (const a of G.list.slice()) {
+    if (gm === 'spleef' || gm === 'party') { if (a.y < FLOOR_Y - 1.6) out(a); continue; }
+    if (gm === 'lava') { if (G.lavaY != null && a.y < G.lavaY - 0.1) out(a, 'lava'); continue; }
+    if (a.y > FALL_Y + 10 && !(gm === 'obby' && a.y < OBBY_Y - 3 && a.onGround)) continue;
+    if (gm === 'obby') toRound(a, 0); else { const s = arenaSpot(Math.random() * 8 | 0, 8); moveTo(a, s[0], s[1], s[2]); }
   }
   if (G.cd > 0) G.cd -= dt;
-  if ((G.game === 'tag' || G.game === 'potato') && G.it) {
+  if ((gm === 'tag' || gm === 'potato') && G.it) {
     for (const a of G.list) {
-      if (a === G.it || G.cd > 0) continue;
+      if (a === G.it || G.cd > 0 || G.stun > 0) continue;
       if (Math.hypot(a.x - G.it.x, a.z - G.it.z) < 0.95 && Math.abs(a.y - G.it.y) < 1.6) {
-        G.it = a; G.cd = 1; a.frozen = G.game === 'tag' ? 20 : 6; playSound('pop', a.x, a.y, a.z, 0.6);
+        G.it = a; G.cd = 1; stun(a); playSound('pop', a.x, a.y, a.z, 0.6);
         smokePuff(a.x, a.y + 1, a.z, 6, 0.6); break;
       }
     }
   }
-  if (G.game === 'potato' && G.it) {
+  if (gm === 'potato' && G.it && !(G.stun > 0)) {
     G.fuse -= dt;
     if (G.fuse <= 0) {
       const h = G.it; smokePuff(h.x, h.y + 1.2, h.z, 30, 1.4); playSound('explode', h.x, h.y, h.z, 0.5);
       G.out.push(h); G.list = G.list.filter(x => x !== h); backToLobby(h);
       if (G.list.length <= 1) return endRound(G.list.slice());
-      G.it = pick(G.list); G.fuse = 7 + Math.random() * 5; G.cd = 1;
+      G.it = pick(G.list); G.fuse = 7 + Math.random() * 5; G.cd = 1; stun(G.it);
     }
   }
-  if (G.game === 'obby') {
+  if (gm === 'obby') {
     const fin = ROUND_OBBY[ROUND_OBBY.length - 1];
     for (const a of G.list) if (!G.fin.includes(a) && fin && onPlat(a, fin)) { G.fin.push(a); playSound('pop', a.x, a.y, a.z, 0.5); }
     if (G.fin.length >= Math.min(3, G.list.length)) return endRound(G.fin.slice());
   }
-  if (G.t <= 0) {
-    if (G.game === 'tag') endRound(G.list.filter(a => a !== G.it));
-    else if (G.game === 'potato') endRound(G.list.filter(a => a !== G.it));
-    else endRound(G.fin.slice());
+  if (gm === 'spleef') {
+    if (G.t < 35 && W.tick % 6 === 0) { const c = pick(FLOOR); breakSnow(c[0], c[1]); }   // after a while the snow starts to go by itself
+    if (G.list.length <= 1) return endRound(G.list.slice());
   }
+  if (gm === 'party') {
+    const bp = G.bp; bp.t -= dt;
+    if (bp.t <= 0) {
+      if (bp.stage === 'show') {   // everything but the called colour goes
+        const want = B(PARTY[G.pc][0]);
+        for (const [x, z] of FLOOR) if (getB(x, FLOOR_Y - 1, z) !== want) setBlock(x, FLOOR_Y - 1, z, AIR, 0);
+        bp.stage = 'drop'; bp.t = 2.2; playSound('pop');
+      } else {                     // a new floor and a new colour, a little faster each time
+        if (G.list.length <= 1 || bp.beat >= 9) return endRound(G.list.slice());
+        bp.beat++; G.pc = Math.random() * PARTY.length | 0; paintParty(); bp.stage = 'show'; bp.t = Math.max(1.7, 4.5 - bp.beat * 0.35);
+      }
+    }
+    if (G.list.length === 0) return endRound([]);
+  }
+  if (gm === 'lava') {
+    if (G.grace > 0) G.grace -= dt; else G.lavaY += dt / 1.45;   // a block every 1.45 seconds
+    const top = LAVA_PATH[LAVA_PATH.length - 1];
+    if (!G.list.length) return endRound([]);
+    if (top && G.lavaY >= top.y - 1.5) return endRound(G.list.filter(a => a.y >= top.y - 0.2));
+  }
+  if (gm === 'chairs') {
+    const mc = G.mc; mc.t -= dt;
+    if (mc.stage === 'sit') for (const a of G.list) {
+      if (!a.onGround) continue;
+      const pad = G.pads.find(p => p.x === Math.floor(a.x) && p.z === Math.floor(a.z));
+      if (pad && !pad.who && !G.pads.some(p => p.who === a)) { pad.who = a; playSound('click', a.x, a.y, a.z, 0.5); }
+    }
+    if (mc.t <= 0) {
+      if (mc.stage === 'walk') {   // the music stops: one gold block fewer than players
+        const cells = DISK(9).filter(([x, z]) => Math.hypot(x + .5, z + .5) > 2.5).sort(() => Math.random() - .5);
+        G.pads = cells.slice(0, Math.max(1, G.list.length - 1)).map(([x, z]) => ({ x, z, who: null }));
+        for (const p of G.pads) put(p.x, Y - 1, p.z, GOLD_B);
+        mc.stage = 'sit'; mc.t = 3.2; playSound('pop');
+      } else {                     // whoever has no block is out
+        for (const a of G.list.slice()) if (!G.pads.some(p => p.who === a)) out(a);
+        clearPlaced(); G.pads = [];
+        if (G.list.length <= 1) return endRound(G.list.slice());
+        mc.stage = 'walk'; mc.t = 3 + Math.random() * 4;
+      }
+    }
+  }
+  if (gm === 'koth') {
+    for (const a of G.list) if (onHill(a)) G.score.set(a, (G.score.get(a) || 0) + dt);
+    // bumps: two players who run into each other both get knocked back
+    for (let i = 0; i < G.list.length; i++) for (let j = i + 1; j < G.list.length; j++) {
+      const a = G.list[i], b = G.list[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz);
+      if (d < 0.7 && d > 1e-4 && Math.abs(a.y - b.y) < 1.4 && !(a.kbt > 0) && !(b.kbt > 0)) { knock(a, -dx / d, -dz / d, 0.42); knock(b, dx / d, dz / d, 0.42); playSound('pop', a.x, a.y, a.z, 0.4); }
+    }
+  }
+  if (G.t <= 0) {
+    if (gm === 'tag' || gm === 'potato') endRound(G.list.filter(a => a !== G.it));
+    else if (gm === 'koth') { let best = 0; for (const v of G.score.values()) best = Math.max(best, v); endRound(best > 0 ? G.list.filter(a => (G.score.get(a) || 0) >= best - 0.01) : []); }
+    else if (gm === 'obby') endRound(G.fin.slice());
+    else endRound(G.list.slice());
+  }
+}
+// what the other players do in each round: [wx, wz, jump]
+function roundAI(e) {
+  const gm = G.game;
+  if (gm === 'tag' || gm === 'potato') {
+    let wx = 0, wz = 0, jump = false;
+    const it = G.it;
+    if (it === e) {
+      if (!e.tgt || e.tgt === e || !G.list.includes(e.tgt) || --e.tgtT <= 0) { e.tgt = chooseTarget(e); e.tgtT = 50 + (Math.random() * 50 | 0); }
+      const best = e.tgt;
+      if (best) { wx = best.x + best.mx * 6 - e.x; wz = best.z + best.mz * 6 - e.z; } }
+    else if (it) { const dx = e.x - it.x, dz = e.z - it.z, d = Math.hypot(dx, dz) || 1;
+      if (d < 7) { wx = dx / d + Math.sin(e.id + W.tick * 0.05) * 0.6; wz = dz / d + Math.cos(e.id + W.tick * 0.05) * 0.6; } else { wx = Math.sin(e.id * 3 + W.tick * 0.02); wz = Math.cos(e.id * 3 + W.tick * 0.02); } }
+    const r = Math.hypot(e.x, e.z); if (r > ARENA_R - 2.2) { const k = (r - (ARENA_R - 2.2)) * 1.4; wx -= e.x / r * k; wz -= e.z / r * k; }
+    if (e.onGround && Math.random() < 0.02) jump = true;
+    return [wx, wz, jump];
+  }
+  if (gm === 'obby') return followPath(e, ROUND_OBBY, 0.92);
+  if (gm === 'lava') return followPath(e, LAVA_PATH, 0.8 + (e.id % 4) * 0.04);
+  const goTo = (x, z) => [x - e.x, z - e.z, !!(e.collidedH && e.onGround)];
+  if (gm === 'spleef') {
+    // dig under someone nearby now and then; otherwise wander the snow (the edge guard keeps them out of the holes)
+    if (--e.dig <= 0 || !(e.dig > -1)) {
+      e.dig = 22 + (Math.random() * 30 | 0);
+      let near = null, bd = 5; for (const a of G.list) { if (a === e) continue; const d = Math.hypot(a.x - e.x, a.z - e.z); if (d < bd) { bd = d; near = a; } }
+      if (near && (near !== P || Math.random() < 0.5)) breakSnow(Math.floor(near.x + near.mx * 4), Math.floor(near.z + near.mz * 4));
+    }
+    if (!e.goal || Math.hypot(e.goal[0] - e.x, e.goal[1] - e.z) < 0.6 || getB(Math.floor(e.goal[0]), FLOOR_Y - 1, Math.floor(e.goal[1])) !== SNOW_B) {
+      const c = pick(FLOOR); e.goal = getB(c[0], FLOOR_Y - 1, c[1]) === SNOW_B ? [c[0] + .5, c[1] + .5] : null; }
+    return e.goal ? [e.goal[0] - e.x, e.goal[1] - e.z, false] : [0, 0, false];
+  }
+  if (gm === 'party') {
+    if (G.bp.stage !== 'show') return [0, 0, false];
+    if (e.bpSeq !== G.bp.beat) { e.bpSeq = G.bp.beat; e.react = 4 + (Math.random() * 18 | 0); e.goal = null; }
+    if (e.react > 0) { e.react--; return [0, 0, false]; }
+    if (!e.goal) {
+      const want = Math.random() < 0.08 ? B(pick(PARTY)[0]) : B(PARTY[G.pc][0]);   // now and then, the wrong colour
+      let best = null, bd = 1e9;
+      for (const [x, z] of FLOOR) if (getB(x, FLOOR_Y - 1, z) === want) { const d = Math.hypot(x + .5 - e.x, z + .5 - e.z); if (d < bd) { bd = d; best = [x + .5, z + .5]; } }
+      e.goal = best || [e.x, e.z];
+    }
+    const d = Math.hypot(e.goal[0] - e.x, e.goal[1] - e.z);
+    return d < 0.25 ? [0, 0, false] : [e.goal[0] - e.x, e.goal[1] - e.z, false];
+  }
+  if (gm === 'chairs') {
+    if (G.mc.stage === 'walk') { const a = Math.atan2(e.z, e.x) + 0.35; return goTo(Math.cos(a) * 6, Math.sin(a) * 6); }
+    const mine = G.pads.find(p => p.who === e); if (mine) return goTo(mine.x + .5, mine.z + .5).map((v, i) => i < 2 && Math.hypot(mine.x + .5 - e.x, mine.z + .5 - e.z) < 0.2 ? 0 : v);
+    if (e.mcSeq !== G.seq + ':' + G.pads.length + G.out.length) { e.mcSeq = G.seq + ':' + G.pads.length + G.out.length; e.react = 3 + (Math.random() * 14 | 0); }
+    if (e.react > 0) { e.react--; return [0, 0, false]; }
+    let best = null, bd = 1e9; for (const p of G.pads) { if (p.who) continue; const d = Math.hypot(p.x + .5 - e.x, p.z + .5 - e.z); if (d < bd) { bd = d; best = p; } }
+    return best ? goTo(best.x + .5, best.z + .5) : [0, 0, false];
+  }
+  if (gm === 'koth') {
+    // up the hill; on top, go for whoever else is up there
+    let tx = 0.5, tz = 0.5;
+    if (onHill(e)) { let near = null, bd = 3; for (const a of G.list) { if (a === e || !onHill(a)) continue; const d = Math.hypot(a.x - e.x, a.z - e.z); if (d < bd) { bd = d; near = a; } } if (near) { tx = near.x; tz = near.z; } else { tx = 0.5 + Math.sin(W.tick * 0.07 + e.id) * 0.8; tz = 0.5 + Math.cos(W.tick * 0.05 + e.id) * 0.8; } }
+    return [tx - e.x, tz - e.z, !!(e.collidedH && e.onGround) || (Math.random() < 0.01 && e.onGround)];
+  }
+  return [0, 0, false];
+}
+// Spleef for you: click (or tap) the snow to break it, within reach
+function pickAt(cx, cy) {
+  if (!pvRot) return null;
+  const r = glCanvas.getBoundingClientRect(), nx = (cx - r.left) / r.width * 2 - 1, ny = 1 - (cy - r.top) / r.height * 2, m = m4inv(pvRot);
+  const un = (z) => { const x = m[0] * nx + m[4] * ny + m[8] * z + m[12], y = m[1] * nx + m[5] * ny + m[9] * z + m[13], zz = m[2] * nx + m[6] * ny + m[10] * z + m[14], w = m[3] * nx + m[7] * ny + m[11] * z + m[15]; return [x / w, y / w, zz / w]; };
+  const a = un(-1), b = un(1), l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l, (b[2] - a[2]) / l];
+  for (let t = 0; t < 40; t += 0.04) { const x = Math.floor(camPos[0] + a[0] + d[0] * t), y = Math.floor(camPos[1] + a[1] + d[1] * t), z = Math.floor(camPos[2] + a[2] + d[2] * t), id = getB(x, y, z); if (id && SOL[id]) return [x, y, z, id]; }
+  return null;
+}
+function spleefClick(cx, cy) {
+  if (!(G.phase === 'round' && G.game === 'spleef' && G.list.includes(P))) return false;
+  const hit = pickAt(cx, cy); if (!hit || hit[3] !== SNOW_B || hit[1] !== FLOOR_Y - 1) return false;
+  if (Math.hypot(hit[0] + .5 - P.x, hit[2] + .5 - P.z) > 6) return false;
+  return breakSnow(hit[0], hit[2]);
+}
+// Rising Lava: the lava itself, a sheet of the lava texture over the arena at its height, drawn in the light it gives
+function emitLava(ex, ey, ez) {
+  if (!(G.phase === 'round' && G.game === 'lava' && G.lavaY != null)) return;
+  const t = BL[LAVA].tex[3], y = G.lavaY - ey;
+  for (const [x, z] of DISK(12.2)) quad(MBA, x - ex, y, z - ez, x - ex, y, z + 1 - ez, x + 1 - ex, y, z + 1 - ez, x + 1 - ex, y, z - ez, t, 0, 0, 0, 1, 1, 1, 1, 0, 255, 255, 255, 255, 15, 15);
 }
 
 /* ---------------- what each other player does ---------------- */
@@ -340,17 +574,11 @@ function npcTick(e) {
   let wx = 0, wz = 0, jump = false;
   const inRound = G.phase === 'round' && G.list.includes(e);
   if (e.frozen > 0) { e.frozen--; }
-  else if (inRound && G.game !== 'obby') {
-    // tag and hot potato: the one who's it chases the nearest; everyone else keeps away from it, inside the arena
-    const it = G.it;
-    if (it === e) { let best = null, bd = 1e9; for (const a of G.list) { if (a === e) continue; const d = Math.hypot(a.x - e.x, a.z - e.z); if (d < bd) { bd = d; best = a; } }
-      if (best) { wx = best.x + best.mx * 6 - e.x; wz = best.z + best.mz * 6 - e.z; } }
-    else if (it) { const dx = e.x - it.x, dz = e.z - it.z, d = Math.hypot(dx, dz) || 1;
-      if (d < 7) { wx = dx / d + Math.sin(e.id + W.tick * 0.05) * 0.6; wz = dz / d + Math.cos(e.id + W.tick * 0.05) * 0.6; } else { wx = Math.sin(e.id * 3 + W.tick * 0.02); wz = Math.cos(e.id * 3 + W.tick * 0.02); } }
-    const r = Math.hypot(e.x, e.z); if (r > ARENA_R - 2.2) { const k = (r - (ARENA_R - 2.2)) * 1.4; wx -= e.x / r * k; wz -= e.z / r * k; }
-    if (e.onGround && Math.random() < 0.02) jump = true;
-  } else if (inRound) {
-    [wx, wz, jump] = followPath(e, ROUND_OBBY, 0.92);
+  else if (inRound) {
+    [wx, wz, jump] = roundAI(e);
+  } else if (e.role === 'custom') {
+    e.yaw += 0.02;   // turning round slowly, as on an editor's turntable, trying one look after another
+    if (--e.cyc <= 0) { e.cyc = 44 + (Math.random() * 30 | 0); restyle(e); }
   } else if (e.role === 'afk') {
     if (W.tick % 200 === e.id) e.yaw += (Math.random() - .5);
   } else if (e.role === 'obby') {
@@ -375,9 +603,20 @@ function npcTick(e) {
   if (!e.onPath && e.onGround && (wx || wz) && !groundAhead(e, wx, wz)) { wx = wz = 0; e.goal = null; }
   rbxMove(e, wx, wz, jump);
   if (e.y < FALL_Y) {
-    if (e.role === 'obby' && !inRound) { const c = cpBefore(COURSE, e.cp); setPos(e, c.x, c.y, c.z); e.cp = COURSE.indexOf(c); e.at = e.cp; e.onPath = true; }
+    if (e.role === 'obby' && !inRound) { const c = COURSE[0]; setPos(e, c.x, c.y, c.z); e.cp = 0; e.at = 0; e.onPath = true; }
     else if (!inRound) { e.role = 'wander'; e.onPath = false; placeNpc(e); }
   }
+}
+/* the one who's it picks someone to chase and keeps after them a few seconds: the nearest other player, or you about a
+   fifth of the time (the owner's call: not you nearly every time), more the closer you are */
+function chooseTarget(e) {
+  let near = null, bd = 1e9;
+  for (const a of G.list) { if (a === e || a === P) continue; const d = Math.hypot(a.x - e.x, a.z - e.z); if (d < bd) { bd = d; near = a; } }
+  if (G.list.includes(P)) {
+    const dp = Math.hypot(P.x - e.x, P.z - e.z), chance = Math.min(0.85, 0.2 + Math.max(0, 5 - dp) / 5 * 0.65);
+    if (!near || Math.random() < chance) return P;
+  }
+  return near;
 }
 const cpBefore = (path, i) => { for (let k = Math.min(i, path.length - 1); k >= 0; k--) if (path[k].cp || path[k].start) return path[k]; return path[0]; };
 // run a course of platforms: aim at the next one, jump off the edge (or up to a higher one), steer in the air
@@ -413,13 +652,22 @@ function glTex(c, smooth) {
   gl.bindTexture(gl.TEXTURE_2D, atlasTex);
   return t;
 }
+// a Wardrobe piece's Roblox template: the Looks keep theirs in character/looks/<name>/ as PNGs
+const tplUrl = (id, part) => /^look-/.test(id) ? `/character/looks/${id.slice(5)}/${part}.png` : `/character/wardrobe/${id}/${part}.webp`;
+// each look's picture is made once and kept: kind + clothes + skin + hair
+const TEX = new Map();
+function texFor(kind, look) {
+  const key = kind === 'mc' ? `mc|${look.outfit}|${look.tone}|${look.hair}` : `r6|${look.shirt}|${look.pants}|${look.tone}|${look.hair}`;
+  if (!TEX.has(key)) TEX.set(key, kind === 'mc' ? mcTexture(look) : r6Texture(look));
+  return TEX.get(key);
+}
 // Minecraft: skin colour, the Wardrobe outfit converted to the skin layout, a face and hair
-async function mcTexture(e) {
+async function mcTexture(look) {
   const c = cnv(64, 64), x = c.getContext('2d');
-  x.fillStyle = e.tone;
+  x.fillStyle = look.tone;
   for (const p of Object.values(SK_UV)) for (const f of Object.values(p)) x.fillRect(f[0], f[1], f[2], f[3]);
-  try { x.drawImage(await loadImg(`/agents/minecraft/skins/${e.outfit}-64.png`), 0, 0); } catch (err) {}
-  x.fillStyle = e.hair;
+  try { x.drawImage(await loadImg(`/agents/minecraft/skins/${look.outfit}-64.png`), 0, 0); } catch (err) {}
+  x.fillStyle = look.hair;
   x.fillRect(8, 0, 8, 8); x.fillRect(8, 8, 8, 2); x.fillRect(0, 8, 8, 4); x.fillRect(16, 8, 8, 4); x.fillRect(24, 8, 8, 7);
   x.fillStyle = '#fff'; x.fillRect(9, 12, 2, 1); x.fillRect(13, 12, 2, 1);
   x.fillStyle = '#3b2a6b'; x.fillRect(10, 12, 1, 1); x.fillRect(13, 12, 1, 1);
@@ -433,17 +681,17 @@ const RLIMB = { L: [19, 355, 64, 128], B: [85, 355, 64, 128], R: [151, 355, 64, 
 const LLIMB = { F: [308, 355, 64, 128], L: [374, 355, 64, 128], B: [440, 355, 64, 128], R: [506, 355, 64, 128], U: [308, 289, 64, 64], D: [308, 485, 64, 64] };
 const HEAD_UV = Object.fromEntries(['F', 'B', 'L', 'R', 'U', 'D'].map((f, i) => [f, [i * HS, HEADY, HS, HS]]));
 const off = (uv, dy) => Object.fromEntries(Object.entries(uv).map(([k, r]) => [k, [r[0], r[1] + dy, r[2], r[3]]]));
-async function r6Texture(e) {
+async function r6Texture(look) {
   const c = cnv(TW, HEADY + HS), x = c.getContext('2d');
-  let shirt = null, pants = null;
-  try { [shirt, pants] = await Promise.all([loadImg(`/character/wardrobe/${e.outfit}/shirt.webp`), loadImg(`/character/wardrobe/${e.outfit}/pants.webp`)]); } catch (err) {}
-  x.fillStyle = e.tone; x.fillRect(0, 0, TW, HEADY + HS);
+  const get = (id, part) => id ? loadImg(tplUrl(id, part)).catch(() => null) : null;
+  const [shirt, pants] = await Promise.all([get(look.shirt, 'shirt'), get(look.pants, 'pants')]);
+  x.fillStyle = look.tone; x.fillRect(0, 0, TW, HEADY + HS);
   if (pants) { x.drawImage(pants, 0, 0, TW, TH); x.drawImage(pants, 0, TH, TW, TH); }
   if (shirt) x.drawImage(shirt, 0, 0, TW, TH);
   // the head: skin, hair over the top and round the back, a face on the front
   for (const [f, r] of Object.entries(HEAD_UV)) {
-    x.fillStyle = e.tone; x.fillRect(r[0], r[1], r[2], r[3]);
-    x.fillStyle = e.hair;
+    x.fillStyle = look.tone; x.fillRect(r[0], r[1], r[2], r[3]);
+    x.fillStyle = look.hair;
     if (f === 'U') x.fillRect(r[0], r[1], r[2], r[3]);
     else if (f === 'B') x.fillRect(r[0], r[1], r[2], r[3] * 0.62);
     else if (f !== 'D') x.fillRect(r[0], r[1], r[2], r[3] * (f === 'F' ? 0.2 : 0.42));
@@ -505,8 +753,8 @@ function knSkin(R, clip, sec) {
 }
 
 /* ---------------- drawing ---------------- */
-const MBN = new MB(8192);
-let npcMesh = null;
+const MBN = new MB(8192), MBA = new MB(4096);
+let npcMesh = null, FD = 1 / 60;   // FD: this frame's length (seconds), set by the camera
 const SKN = { F: [0, 0, 1], B: [0, 0, -1], R: [-1, 0, 0], L: [1, 0, 0], U: [0, 1, 0], D: [0, -1, 0] };
 const shadeOf = (nw) => clamp(0.8 + 0.2 * nw[1] - 0.15 * Math.abs(nw[0]), 0.5, 1) * 255 | 0;
 // one box: g its corners, uv its six faces (pixels of a texW x texH picture), turned by rot round piv (on x)
@@ -525,27 +773,56 @@ function box(mb, g, uv, tw, th, piv, rot, xf, sl, bl) {
 const R6_GEO = { head: [[-0.6, 4, -0.6], [0.6, 5.2, 0.6]], body: [[-1, 2, -0.5], [1, 4, 0.5]], rarm: [[-2, 2, -0.5], [-1, 4, 0.5]], larm: [[1, 2, -0.5], [2, 4, 0.5]], rleg: [[-1, 0, -0.5], [0, 2, 0.5]], lleg: [[0, 0, -0.5], [1, 2, 0.5]] };
 const R6_PIV = { rarm: [-1.5, 3.5, 0], larm: [1.5, 3.5, 0], rleg: [-0.5, 2, 0], lleg: [0.5, 2, 0] };
 const R6_UV = { head: HEAD_UV, body: TORSO, rarm: RLIMB, larm: LLIMB, rleg: off(RLIMB, TH), lleg: off(LLIMB, TH) };
-// the limbs' swing for a character (the Minecraft walk; arms straight up in the air, the Roblox jump)
-function limbs(e, partial) {
-  const wd = lerp(e.pwalk, e.walk, partial) * PI, amt = clamp(lerp(e.pbob, e.bob, partial) * 9, 0, 1), sw = Math.sin(wd) * 0.9 * amt;
-  if (!e.onGround && e.my !== 0) return { rarm: PI, larm: PI, rleg: 0, lleg: 0 };
-  return { rarm: sw, larm: -sw, rleg: -sw, lleg: sw };
+/* R6's Animate (the owner's R6 baseplate, December 2026): walking swings the arms and legs 1 radian at 9 radians a
+   second, arms against legs; in the air both arms go straight up; standing, everything comes back to rest. Each joint
+   turns toward its pose at a set rate (30 in the air, 12 walking, 9 coming to rest), so poses blend the R6 way. */
+function animate(e, dt) {
+  const j = e.j || (e.j = { rs: 0, ls: 0, rh: 0, lh: 0, wt: 0 });
+  const sp = Math.hypot(e.mx, e.mz) / TICK / STUD;   // studs a second
+  let tg, rate;
+  if (!e.onGround && e.my !== 0) { tg = [PI, PI, 0, 0]; rate = 30; j.wt = 0; }
+  else if (sp > 0.5) { j.wt += dt; const s = Math.sin(j.wt * 9); tg = [s, -s, -s, s]; rate = 12; }
+  else { tg = [0, 0, 0, 0]; rate = 9; j.wt = 0; }
+  ['rs', 'ls', 'rh', 'lh'].forEach((k, i) => { j[k] += clamp(tg[i] - j[k], -rate * dt, rate * dt); });
+  // R6 turns a limb forward with a positive angle, this model backward: the same swing with the other sign
+  return { rarm: -j.rs, larm: -j.ls, rleg: -j.rh, lleg: -j.lh };
 }
 function xfFor(x, y, z, yaw, s) {
   const Rx = Math.cos(yaw), Rz = -Math.sin(yaw), Fx = -Math.sin(yaw), Fz = -Math.cos(yaw);
   return (p, w) => [(-p[0] * Rx + p[2] * Fx) * (w ? s : 1) + (w ? x : 0), p[1] * (w ? s : 1) + (w ? y : 0), (-p[0] * Rz + p[2] * Fz) * (w ? s : 1) + (w ? z : 0)];
 }
-function emitNpc(e, partial, ex, ey, ez) {
+// an accessory's boxes on a head: hp maps head units (see acc.js) to the model, xf the model to the world
+const ACC_TILE = { wool: () => T(0, 4), gold: () => BL[GOLD_B].tex[3], iron: () => BL[IRON_B].tex[3] };
+function emitAcc(look, hp, xf, sl, bl) {
+  for (const slot of ['hat', 'face']) {
+    const a = look && accOf(look[slot]); if (!a) continue;
+    for (const [x0, y0, z0, x1, y1, z1, col, tile] of a.boxes) {
+      const t = (ACC_TILE[tile] || ACC_TILE.wool)(), cr = parseInt(col.slice(1, 3), 16), cg = parseInt(col.slice(3, 5), 16), cb = parseInt(col.slice(5, 7), 16);
+      const C = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]].map(p => xf(hp(p), 1));
+      for (const [a0, a1, a2, a3, n] of [[4, 5, 6, 7, [0, 0, 1]], [1, 0, 3, 2, [0, 0, -1]], [5, 1, 2, 6, [-1, 0, 0]], [0, 4, 7, 3, [1, 0, 0]], [7, 6, 2, 3, [0, 1, 0]], [0, 1, 5, 4, [0, -1, 0]]]) {
+        const sh = shadeOf(xf(n, 0)) / 255;
+        quad(MBA, ...C[a0], ...C[a1], ...C[a2], ...C[a3], t, 0, 1, 1, 1, 1, 0, 0, 0, cr * sh | 0, cg * sh | 0, cb * sh | 0, 255, sl, bl);
+      }
+    }
+  }
+}
+// a character (another player, or you as a blocky or Kenney character): its own picture in MBN, its accessories in MBA
+function emitChar(e, partial, ex, ey, ez) {
   const x = lerp(e.px, e.x, partial) - ex, y = lerp(e.py, e.y, partial) - ey, z = lerp(e.pz, e.z, partial) - ez;
-  const yaw = e.pyaw + angDelta(e.pyaw, e.yaw) * partial, L = entLight(e.x, e.y + 1.2, e.z), rot = limbs(e, partial);
+  const yaw = e.pyaw + angDelta(e.pyaw, e.yaw) * partial, L = entLight(e.x, e.y + 1.2, e.z), rot = animate(e, FD);
   if (e.kind === 'mc') { const xf = xfFor(x, y, z, yaw, 1.8 / 32); for (const p of ['head', 'body', 'rarm', 'larm', 'rleg', 'lleg']) box(MBN, SK_GEO[p], SK_UV[p], 64, 64, SK_PIV[p], rot[p] || 0, xf, L[0], L[1]); return; }
-  if (e.kind === 'r6') { const xf = xfFor(x, y, z, yaw, 1.8 / 5.2); for (const p of ['head', 'body', 'rarm', 'larm', 'rleg', 'lleg']) box(MBN, R6_GEO[p], R6_UV[p], TW, HEADY + HS, R6_PIV[p], rot[p] || 0, xf, L[0], L[1]); return; }
+  if (e.kind === 'r6') {
+    const xf = xfFor(x, y, z, yaw, 1.8 / 5.2);
+    for (const p of ['head', 'body', 'rarm', 'larm', 'rleg', 'lleg']) box(MBN, R6_GEO[p], R6_UV[p], TW, HEADY + HS, R6_PIV[p], rot[p] || 0, xf, L[0], L[1]);
+    emitAcc(e.look, p => [p[0] * 1.2, 4 + p[1] * 1.2, p[2] * 1.2], xf, L[0], L[1]);
+    return;
+  }
   // Kenney: skinned triangles (each as a quad with its last corner twice), and the blocky head on the head joint
   const R = e.kn; if (!R) return;
   const clip = !e.onGround && e.my !== 0 ? 'jump' : Math.hypot(e.mx, e.mz) > 0.05 ? 'run' : 'idle';
   if (clip !== e.clip) { e.clip = clip; e.clipT = performance.now(); }
   const HM = knSkin(R, clip, (performance.now() - e.clipT) / 1000 + (clip === 'jump' ? 0.12 : e.id * 0.37));
-  const s = 1.8 / 5.25, xf = xfFor(x, y, z, yaw, s), sp = R.sp, sn = R.sn, T3 = R.tris, th = HEADY + HS;
+  const s = 1.8 / 5.25, xf = xfFor(x, y, z, yaw, s), sp = R.sp, sn = R.sn, T3 = R.tris;
   for (let i = 0; i < T3.length; i += 9) {
     const ia = T3[i], ib = T3[i + 3], ic = T3[i + 6];
     const nw = xf([(sn[ia * 3] + sn[ib * 3] + sn[ic * 3]), (sn[ia * 3 + 1] + sn[ib * 3 + 1] + sn[ic * 3 + 1]), (sn[ia * 3 + 2] + sn[ib * 3 + 2] + sn[ic * 3 + 2])], 0), l = Math.hypot(nw[0], nw[1], nw[2]) || 1;
@@ -555,66 +832,223 @@ function emitNpc(e, partial, ex, ey, ez) {
   const j = R.j, hw = 0.6, hb = j.neck - 0.22, ht = hb + 1.18, hz = j.headZ;
   const hxf = (p, w) => { if (!w) { const q = [HM[0] * p[0] + HM[4] * p[1] + HM[8] * p[2], HM[1] * p[0] + HM[5] * p[1] + HM[9] * p[2], HM[2] * p[0] + HM[6] * p[1] + HM[10] * p[2]]; return xf(q, 0); }
     return xf([HM[0] * p[0] + HM[4] * p[1] + HM[8] * p[2] + HM[12], HM[1] * p[0] + HM[5] * p[1] + HM[9] * p[2] + HM[13], HM[2] * p[0] + HM[6] * p[1] + HM[10] * p[2] + HM[14]], 1); };
-  box(MBN, [[-hw, hb, hz - hw], [hw, ht, hz + hw]], HEAD_UV, TW, th, null, 0, hxf, L[0], L[1]);
+  box(MBN, [[-hw, hb, hz - hw], [hw, ht, hz + hw]], HEAD_UV, TW, HEADY + HS, null, 0, hxf, L[0], L[1]);
+  emitAcc(e.look, p => [p[0] * hw * 2, hb + p[1] * (ht - hb), hz + p[2] * hw * 2], hxf, L[0], L[1]);
 }
 // the potato over its holder's head: a block of TNT, flashing faster as the fuse runs down
 function emitPotato(partial, ex, ey, ez) {
   const h = G.it; if (!h || G.phase !== 'round' || G.game !== 'potato') return;
   const px = isMe(h) ? lerp(P.px, P.x, partial) : lerp(h.px, h.x, partial), py = isMe(h) ? lerp(P.py, P.y, partial) : lerp(h.py, h.y, partial), pz = isMe(h) ? lerp(P.pz, P.z, partial) : lerp(h.pz, h.z, partial);
   const flash = G.fuse < 3 ? ((performance.now() / 120) | 0) % 2 === 0 : ((performance.now() / 400) | 0) % 2 === 0;
-  itemCube(MBN, TNT, 0, px - ex, py + 2.45 - ey + Math.sin(performance.now() / 150) * 0.05, pz - ez, 0.6, 15, 0, flash);
+  itemCube(MBA, TNT, 0, px - ex, py + 2.45 - ey + Math.sin(performance.now() / 150) * 0.05, pz - ez, 0.6, 15, 0, flash);
 }
+// you, when you're a blocky or Kenney character (a Minecraft skin is drawn by the engine's own player model)
+function meAsChar() {
+  return Object.assign(ME, { x: P.x, y: P.y, z: P.z, px: P.px, py: P.py, pz: P.pz, mx: P.mx, my: P.my, mz: P.mz, onGround: P.onGround,
+    yaw: P.byaw == null ? P.yaw : P.byaw, pyaw: P.pbyaw == null ? P.yaw : P.pbyaw });
+}
+function drawMB(mesh, mb, tex) { if (tex) gl.bindTexture(gl.TEXTURE_2D, tex); uploadDyn(mesh, mb); gl.bindVertexArray(mesh.vao); gl.drawElements(gl.TRIANGLES, (mb.n >> 2) * 6, gl.UNSIGNED_INT, 0); }
 function draw(partial, ex, ey, ez, pv) {
   if (!npcMesh) npcMesh = makeMesh();
   const mp = progMain; gl.useProgram(mp.p); gl.uniformMatrix4fv(mp.u.uPV, false, pv); gl.uniform3f(mp.u.uOff, 0, 0, 0); gl.uniform1f(mp.u.uCut, 0.5);
+  MBA.n = 0;
   const R2 = 64 * 64;
   for (const e of NPCS) {
-    if (!e.ready) continue;
+    if (!e.ready || !e.tex) continue;
     const dx = e.x - ex, dy = e.y - ey, dz = e.z - ez; if (dx * dx + dy * dy + dz * dz > R2) continue;
-    MBN.n = 0; emitNpc(e, partial, ex, ey, ez); if (!MBN.n) continue;
-    gl.bindTexture(gl.TEXTURE_2D, e.tex); uploadDyn(npcMesh, MBN); gl.bindVertexArray(npcMesh.vao); gl.drawElements(gl.TRIANGLES, (MBN.n >> 2) * 6, gl.UNSIGNED_INT, 0);
+    MBN.n = 0; emitChar(e, partial, ex, ey, ez); if (MBN.n) drawMB(npcMesh, MBN, e.tex);
   }
+  if (ME.kind !== 'mc' && ME.tex && camState.third && (ME.kind === 'r6' || ME.kn)) { MBN.n = 0; emitChar(meAsChar(), partial, ex, ey, ez); if (MBN.n) drawMB(npcMesh, MBN, ME.tex); }
   gl.bindTexture(gl.TEXTURE_2D, atlasTex);
-  MBN.n = 0; emitPotato(partial, ex, ey, ez);
-  if (MBN.n) { uploadDyn(npcMesh, MBN); gl.bindVertexArray(npcMesh.vao); gl.drawElements(gl.TRIANGLES, (MBN.n >> 2) * 6, gl.UNSIGNED_INT, 0); }
+  emitPotato(partial, ex, ey, ez); emitLava(ex, ey, ez);
+  if (MBA.n) drawMB(npcMesh, MBA, null);
+  drawAds(ex, ey, ez);
 }
 
-/* ---------------- words on the screen (while playing only: the editor's stage is just the character) ---------------- */
+/* ---------------- billboards, LED boards and the bonus island (December 2026, the owner's call) ----------------
+   Ads for the owner's communities and itch.io packs, one every 8 seconds: two big billboards floating over the arena
+   and one over the bonus island (a picture and big words, sliding from one ad to the next with a light sweeping
+   across), and LED boards round the arena's rim like a football ground's (the words scrolling). The bonus island is
+   up a short parkour climb behind the spawn: three pads (the Roblox group, the Discord, itch.io); stepping on one asks
+   the converter (grug-reward) to offer 50 Pearls for taking a look, once each. */
+const ADS = [
+  { id: 'roblox', bg: '#e8372c', fg: '#ffffff', title: 'Join Grug Digital', sub: 'our Roblox group', img: '/static/grug/logo-tile.svg' },
+  { id: 'chars', bg: '#ffd84a', fg: '#1f1a17', title: 'Grug Characters', sub: 'blocky R6 packs on itch.io', img: '/static/og/grug-characters-general-1-blocky-r6-characters.jpg' },
+  { id: 'discord', bg: '#5865f2', fg: '#ffffff', title: 'Join our Discord', sub: 'new packs and tools first', img: '/static/grug/logo-tile.svg' },
+  { id: 'hats', bg: '#ff8ad0', fg: '#1f1a17', title: 'Blocky Hats', sub: 'hat packs on itch.io', img: '/static/og/hats-headgear-blocky-hats.jpg' },
+  { id: 'g3d', bg: '#9be338', fg: '#1f1a17', title: 'Grug 3D 4', sub: 'make 3D games with blocks', img: '/static/grug/tools/grug-3d-4-block-coding-3d-game-engine.webp' },
+  { id: 'critters', bg: '#7ac8ff', fg: '#1f1a17', title: 'Kawaii Critter Hats', sub: 'on itch.io', img: '/static/og/kawaii-critter-hats-blocky-hats.jpg' },
+  { id: 'chroma', bg: '#26c6da', fg: '#1f1a17', title: 'Grug 3D Chroma', sub: 'tiny 3D games for handhelds', img: '/static/grug/tools/grug-3d-chroma-retro-handheld-game-engine.webp' },
+  { id: 'bows', bg: '#b27aff', fg: '#ffffff', title: 'Bows, Buns & Blooms', sub: 'hair accessories on itch.io', img: '/static/og/bows-buns-blooms-blocky-hair-accessories.jpg' },
+];
+const AD_MS = 8000;
+const REWARDS = [   // the bonus island's pads: x from the island's middle, the colour of the pad, the words over it
+  { id: 'roblox', dx: -5, block: 'red_concrete', label: 'Roblox' },
+  { id: 'discord', dx: 0, block: 'blue_concrete', label: 'Discord' },
+  { id: 'itch', dx: 5, block: 'pink_concrete', label: 'itch.io' },
+];
+const BONUS = { x: 0, z: 56, y: Y + 6 };   // the bonus island's middle and its floor (feet)
+let claimed = new Set();
+// the climb from the back of the spawn island, and the bonus island itself (built with everything else)
+function buildBonus(q) {
+  const COL = ['red_concrete', 'yellow_concrete', 'blue_concrete', 'lime_concrete', 'pink_concrete', 'orange_concrete'].map(B);
+  let prev = { x: 0.5, z: 42.5, w: 3, d: 1, y: Y };
+  for (let i = 0; i < 5; i++) {
+    const side = i % 2 ? 1 : -1, p = prev;
+    const c = nextPlat(p, s => [p.x + side * s * 0.5, p.z + s * 0.87], 1, 1, p.y + 1, GAP(1));
+    for (let dx = 0; dx < c.w; dx++) for (let dz = 0; dz < c.d; dz++) q(Math.floor(c.x - c.w / 2 + .5) + dx, c.y - 1, Math.floor(c.z - c.d / 2 + .5) + dz, COL[i % COL.length]);
+    prev = c;
+  }
+  BONUS.y = prev.y + 1;
+  const z0 = Math.floor(prev.z + 2.4);   // the island's near edge: one up and a short jump from the last step
+  BONUS.z = z0 + 3;
+  for (let x = -8; x <= 8; x++) for (let z = z0; z < z0 + 7; z++) {
+    q(x, BONUS.y - 1, z, B('white_concrete')); q(x, BONUS.y - 2, z, B('stone_bricks'));
+    if (Math.abs(x) < 7 && z > z0 && z < z0 + 6) q(x, BONUS.y - 3, z, B('mossy_stone_bricks'));
+  }
+  for (const r of REWARDS) for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) q(r.dx + dx, BONUS.y - 1, BONUS.z + dz, B(r.block));
+  for (const x of [-8, 8]) { q(x, BONUS.y, z0 + 6, B('stripped_spruce_log')); q(x, BONUS.y + 1, z0 + 6, B('sea_lantern')); }
+}
+function onReward() {   // the pad you're standing on (feet on its floor), if any
+  if (!P.onGround || Math.abs(P.y - BONUS.y) > 0.1) return null;
+  for (const r of REWARDS) if (Math.abs(P.x - (r.dx + .5)) < 1.5 && Math.abs(P.z - (BONUS.z + .5)) < 1.5) return r.id;
+  return null;
+}
+
+// the pictures: one canvas per ad (drawn once its picture is in), and the billboard's canvas, redrawn as it animates
+const AD_W = 1024, AD_H = 512, adPics = {};
+function adCard(ad) {
+  const c = cnv(AD_W, AD_H), x = c.getContext('2d');
+  x.fillStyle = ad.bg; x.fillRect(0, 0, AD_W, AD_H);
+  const im = adPics[ad.id];
+  if (im) {   // the picture on the left, cut to fill, with a rounded frame
+    const pw = 560, ph = AD_H - 64, s = Math.max(pw / im.width, ph / im.height), sw = pw / s, sh = ph / s;
+    x.save(); x.beginPath(); x.roundRect ? x.roundRect(32, 32, pw, ph, 28) : x.rect(32, 32, pw, ph); x.clip();
+    if (/svg$/.test(ad.img)) { x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(32, 32, pw, ph); x.drawImage(im, 32 + pw / 2 - 150, 32 + ph / 2 - 150, 300, 300); }
+    else x.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, 32, 32, pw, ph);
+    x.restore();
+  }
+  x.fillStyle = ad.fg; x.textAlign = 'left'; x.textBaseline = 'top';
+  const tx = im ? 624 : 64, tw = AD_W - tx - 40;
+  let fs = 92; x.font = `${fs}px DigitalDisco`;
+  const words = ad.title.split(' '), lines = []; let line = '';
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (x.measureText(t).width > tw && line) { lines.push(line); line = w; } else line = t; }
+  lines.push(line);
+  lines.forEach((l, i) => x.fillText(l, tx, 70 + i * fs * 1.05));
+  x.font = '46px DigitalDisco'; x.globalAlpha = 0.85;
+  const sy = 70 + lines.length * fs * 1.05 + 24; const sw2 = ad.sub.split(' '); let l2 = '', n = 0;
+  for (const w of sw2) { const t = l2 ? l2 + ' ' + w : w; if (x.measureText(t).width > tw && l2) { x.fillText(l2, tx, sy + n++ * 52); l2 = w; } else l2 = t; }
+  x.fillText(l2, tx, sy + n * 52); x.globalAlpha = 1;
+  return c;
+}
+const BB = { canvas: null, ctx: null, tex: null, led: null, ledTex: null, cards: [], t0: 0, last: 0 };
+function initAds() {
+  BB.canvas = cnv(AD_W, AD_H); BB.ctx = BB.canvas.getContext('2d'); BB.t0 = performance.now();
+  BB.cards = ADS.map(adCard);
+  ADS.forEach((ad, i) => loadImg(ad.img).then(im => { adPics[ad.id] = im; BB.cards[i] = adCard(ad); }).catch(() => {}));
+  // the LED strip: every ad's words in its own colour, end to end, scrolled round the rim
+  BB.led = cnv(2048, 64); const x = BB.led.getContext('2d');
+  x.fillStyle = '#101014'; x.fillRect(0, 0, 2048, 64); x.font = '40px DigitalDisco'; x.textBaseline = 'middle';
+  let px = 20; const msgs = ['JOIN OUR ROBLOX GROUP', 'JOIN THE DISCORD', 'ASSET PACKS ON ITCH.IO', 'GRUG 3D 4', 'BLOCKY HATS', 'GRUG CHARACTERS'];
+  for (let k = 0; px < 2048; k++) { const ad = ADS[k % ADS.length], m = msgs[k % msgs.length] + '  ★  '; x.fillStyle = ad.bg; x.fillText(m, px, 34); px += x.measureText(m).width; }
+  BB.tex = glTex(BB.canvas, true); BB.ledTex = glTexRepeat(BB.led);
+}
+function glTexRepeat(c) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.bindTexture(gl.TEXTURE_2D, atlasTex); return t;
+}
+// the billboard's picture now: this ad, sliding to the next in its last 0.6 s, a band of light sweeping across, an
+// edge that pulses
+function paintBillboard(now) {
+  if (now - BB.last < 66) return; BB.last = now;
+  const t = now - BB.t0, i = Math.floor(t / AD_MS) % ADS.length, k = (t % AD_MS) / AD_MS, x = BB.ctx;
+  const slide = clamp((k - 0.925) / 0.075, 0, 1), e = slide * slide * (3 - 2 * slide);
+  x.drawImage(BB.cards[i], -e * AD_W, 0); if (e > 0) x.drawImage(BB.cards[(i + 1) % ADS.length], (1 - e) * AD_W, 0);
+  const sx = ((t / 2200) % 1.6 - 0.3) * AD_W, g = x.createLinearGradient(sx - 120, 0, sx + 120, 0);
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,.28)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.save(); x.setTransform(1, 0, -0.35, 1, 0, 0); x.fillStyle = g; x.fillRect(sx - 140, 0, 280 + AD_H, AD_H); x.restore();
+  const pulse = 0.55 + 0.45 * Math.sin(t / 260);
+  x.lineWidth = 18; x.strokeStyle = `rgba(255,255,255,${0.35 + 0.4 * pulse})`; x.strokeRect(9, 9, AD_W - 18, AD_H - 18);
+  gl.bindTexture(gl.TEXTURE_2D, BB.tex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, BB.canvas); gl.generateMipmap(gl.TEXTURE_2D);
+}
+// where the boards are: big billboards [centre x, y, z, width, height, facing yaw] and the LED boards round the rim
+const BOARDS = [[0, Y + 9, -27, 12, 6, 0], [-25, Y + 7, -9, 9, 4.5, -1.2], [25, Y + 7, -9, 9, 4.5, 1.2]];
+const LEDS = [];
+for (let k = 0; k < 10; k++) { const a = -PI / 2 + (k - 4.5) * 0.48; if (Math.abs(a - PI / 2) < 0.9) continue; LEDS.push(a); }
+// a flat board: corners from its middle, size and the way it faces (it faces along yaw: 0 is +z)
+function board(mb, cx, cy, cz, w, h, yaw, ex, ey, ez, u0, u1, v0, v1) {
+  const rx = Math.cos(yaw) * w / 2, rz = -Math.sin(yaw) * w / 2, fx = Math.sin(yaw) * 0.04, fz = Math.cos(yaw) * 0.04;
+  const x0 = cx - rx - ex, x1 = cx + rx - ex, z0 = cz - rz - ez, z1 = cz + rz - ez, y0 = cy - h / 2 - ey, y1 = cy + h / 2 - ey;
+  mb.v(x0 + fx, y0, z0 + fz, u0, v1, 255, 255, 255, 255, 15, 15); mb.v(x1 + fx, y0, z1 + fz, u1, v1, 255, 255, 255, 255, 15, 15);
+  mb.v(x1 + fx, y1, z1 + fz, u1, v0, 255, 255, 255, 255, 15, 15); mb.v(x0 + fx, y1, z0 + fz, u0, v0, 255, 255, 255, 255, 15, 15);
+}
+function drawAds(ex, ey, ez) {
+  if (!BB.tex) initAds();
+  const now = performance.now(); paintBillboard(now);
+  // the pictures (both sides show it: the back reads backwards, as a real one lit from behind would)
+  MBN.n = 0;
+  for (const [x, y, z, w, h, yaw] of [...BOARDS, [BONUS.x + .5, BONUS.y + 4.5, BONUS.z + 5.5, 9, 4.5, PI]]) {
+    const fy = Math.atan2(ex - x, ez - z), face = Math.cos(fy - yaw) > 0 ? yaw : yaw + PI;
+    board(MBN, x, y, z, w, h, face, ex, ey, ez, face === yaw ? 0 : 1, face === yaw ? 1 : 0, 0, 1);
+  }
+  drawMB(npcMesh, MBN, BB.tex);
+  // the LED boards: thin, floating just inside the rail, facing the arena, the words scrolling
+  MBN.n = 0; const sc = (now / 1000) * 0.06;
+  LEDS.forEach((a, k) => { const r = RING_IN - 0.35, x = Math.cos(a) * r, z = Math.sin(a) * r; board(MBN, x, Y + 1.55, z, 5.2, 0.62, Math.atan2(-x, -z), ex, ey, ez, sc + k * 0.31, sc + k * 0.31 + 0.42, 0, 1); });
+  drawMB(npcMesh, MBN, BB.ledTex);
+  gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+}
+
+/* ---------------- words on the screen: names, the pads, the round, the shift-lock dot ---------------- */
+const EMBED = window.parent !== window;   // inside the converter, whose own bar covers the top of this view
 function overlay(ctx, s) {
   if (mode !== 'game' || !showHUD) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2), fs = Math.max(11, Math.round(7 * s));
   ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-  const label = (t, x, y, z, col, size, bg) => {
+  const label = (t, x, y, z, col, size) => {
     const p = toScreen(x, y, z); if (!p) return;
     ctx.font = `${size}px DigitalDisco`;
-    const w = ctx.measureText(t).width;
-    if (bg) { ctx.fillStyle = bg; ctx.fillRect(p[0] - w / 2 - size * .35, p[1] - size * 1.15, w + size * .7, size * 1.25); }
     ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillText(t, p[0] + Math.max(1, size / 12), p[1] + Math.max(1, size / 12));
     ctx.fillStyle = col; ctx.fillText(t, p[0], p[1]);
   };
   // the two pads
   label(me.status === 'join' ? 'JOIN ✓' : 'JOIN', (PADS.join.x0 + PADS.join.x1) / 2, Y + 1.6, (PADS.join.z0 + PADS.join.z1) / 2, '#b6f36a', fs * 2.2);
   label(me.status === 'afk' ? 'AFK ✓' : 'AFK', (PADS.afk.x0 + PADS.afk.x1) / 2, Y + 1.6, (PADS.afk.z0 + PADS.afk.z1) / 2, '#e8e8e8', fs * 2.2);
-  // names over the other players' heads (near ones), AFK and IT tags
+  // the bonus island's pads
+  for (const r of REWARDS) { const d = Math.hypot(r.dx + .5 - P.x, BONUS.z + .5 - P.z); if (d > 30) continue;
+    label(r.label, r.dx + .5, BONUS.y + 1.9, BONUS.z + .5, '#fff', fs * 1.2);
+    if (!claimed.has(r.id)) label('+50 Pearls', r.dx + .5, BONUS.y + 1.3, BONUS.z + .5, '#ffe14a', fs); }
+  // names over the other players' heads (near ones); IT, AFK and Customizing under the name
   for (const e of NPCS) {
     if (!e.ready) continue;
     const d = Math.hypot(e.x - P.x, e.y - P.y, e.z - P.z); if (d > 26) continue;
     ctx.globalAlpha = clamp(1.4 - d / 26, 0.3, 1);
-    const tag = G.phase === 'round' && G.it === e ? (G.game === 'tag' ? 'IT' : '') : e.role === 'afk' ? 'AFK' : '';
-    label(e.name, e.x, e.y + 2.25, e.z, '#fff', fs);
-    if (tag) label(tag, e.x, e.y + 2.25 + (tag === 'AFK' ? 0.42 : 0.5), e.z, tag === 'IT' ? '#ff5a4a' : '#cfcfcf', fs * (tag === 'IT' ? 1.4 : 1));
+    const top = e.y + (e.look && accOf(e.look.hat) ? 2.6 : 2.25);
+    const tag = G.phase === 'round' && G.it === e && G.game === 'tag' ? 'IT' : e.role === 'custom' ? 'Customizing' : e.role === 'afk' ? 'AFK' : '';
+    if (G.phase === 'round' && G.it === e && G.stun > 0) label('Stunned', e.x, top + (tag === 'IT' ? 1.0 : 0.45), e.z, '#ffd84a', fs);
+    if (tag === 'IT') label(tag, e.x, top + 0.5, e.z, '#ff5a4a', fs * 1.4);
+    else if (tag) label(tag, e.x, top + 0.38, e.z, tag === 'AFK' ? '#cfcfcf' : '#ffd84a', fs * 0.9);
+    label(e.name, e.x, top, e.z, '#fff', fs);
   }
   ctx.globalAlpha = 1;
-  // the round, top middle
-  const W2 = ctx.canvas.width;
+  const W2 = ctx.canvas.width, H2 = ctx.canvas.height;
+  // shift lock: the little ring in the middle (R6's lock dot)
+  if (CAM.shift && !CAM.first) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.arc(W2 / 2, H2 / 2, 7 * dpr, 0, TAU); ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = dpr; ctx.beginPath(); ctx.arc(W2 / 2, H2 / 2, 8.5 * dpr, 0, TAU); ctx.stroke(); }
+  // the round, top middle (under the converter's bar when it's showing)
   let top = '', col = '#fff';
   const mmss = t => `${Math.floor(Math.max(0, t) / 60)}:${String(Math.ceil(Math.max(0, t)) % 60).padStart(2, '0')}`;
   if (G.phase === 'intermission' || G.phase === 'wait') top = `Next: ${TITLE[GAMES[G.next % GAMES.length]]}  ${Math.max(0, Math.ceil(G.t))}`;
-  else if (G.phase === 'round') { top = `${TITLE[G.game]}  ${mmss(G.t)}`; if (G.it === P) { top = G.game === 'tag' ? "You're IT!" : 'You have the potato!'; col = '#ff6a5a'; } }
+  else if (G.phase === 'round' && G.game === 'party') { const c = PARTY[G.pc]; top = G.bp.stage === 'show' ? `${c[1]}!` : 'Block Party'; col = G.bp.stage === 'show' ? c[2] : '#fff'; }
+  else if (G.phase === 'round' && G.game === 'chairs') { top = G.mc.stage === 'walk' ? 'Musical Blocks: walk!' : 'Get on a gold block!'; col = G.mc.stage === 'walk' ? '#fff' : '#ffe14a'; }
+  else if (G.phase === 'round' && G.game === 'koth') { const mine = G.score.get(P); top = `King of the Hill  ${mmss(G.t)}` + (mine != null ? `  You ${Math.floor(mine)}s` : ''); }
+  else if (G.phase === 'round' && (G.game === 'spleef' || G.game === 'lava')) top = `${TITLE[G.game]}  ${G.list.length} left`;
+  else if (G.phase === 'round') { top = `${TITLE[G.game]}  ${mmss(G.t)}`; if (G.it === P) { top = me.stun > 0 ? 'Stunned!' : G.game === 'tag' ? "You're IT!" : 'You have the potato!'; col = '#ff6a5a'; } }
   else if (G.phase === 'results') { top = G.banner; col = G.win.includes(P) ? '#ffe14a' : '#fff'; }
   if (top) {
     ctx.font = `${fs * 1.6}px DigitalDisco`; ctx.textBaseline = 'top';
-    const w = ctx.measureText(top).width, h = fs * 2.3, y0 = 10 * dpr;
+    const w = ctx.measureText(top).width, h = fs * 2.3, y0 = (EMBED ? 66 : 10) * dpr;
     ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(W2 / 2 - w / 2 - fs, y0, w + fs * 2, h);
     ctx.fillStyle = col; ctx.fillText(top, W2 / 2, y0 + fs * .4);
   }
@@ -623,30 +1057,151 @@ function overlay(ctx, s) {
 
 /* ---------------- the player: pads, checkpoints, falling ---------------- */
 function playerTick() {
-  if (mode !== 'game') { if (G.list.includes(P)) leaveRound(P); return; }
   const fx = Math.floor(P.x), fz = Math.floor(P.z), ground = P.onGround && Math.abs(P.y - Y) < 0.1;
   const inPad = p => fx >= p.x0 && fx < p.x1 && fz >= p.z0 && fz < p.z1;
   const at = ground ? (inPad(PADS.join) ? 'join' : inPad(PADS.afk) ? 'afk' : null) : null;
   if (at && at !== me.padAt) setStatus(at);
   me.padAt = at;
-  for (let i = 0; i < COURSE.length; i++) if (COURSE[i].cp && i > me.cp && onPlat(P, COURSE[i])) { me.cp = i; if (COURSE[i].fin) { playSound('pop'); tip('Obby complete!'); me.cp = -1; } else playSound('click'); }
-  if (me.status === 'afk' && (input.f || input.b || input.l || input.r || input.jump) && !at) {}   // walking about doesn't end AFK; the Join pad does
+  const rw = onReward();
+  if (rw && rw !== me.rewardAt) { playSound('pop'); if (EMBED) try { parent.postMessage({ type: 'grug-reward', id: rw }, '*'); } catch (e) {} }
+  me.rewardAt = rw;
+  const fin = COURSE[COURSE.length - 1];
+  if (fin && onPlat(P, fin) && !me.done) { me.done = true; playSound('pop'); } else if (me.done && !onPlat(P, fin)) me.done = false;
 }
+function toSpot(x, y, z) { P.x = P.px = x; P.y = P.py = y; P.z = P.pz = z; P.mx = P.my = P.mz = 0; P.fall = 0; }
 function fell() {
   if (G.phase === 'round' && G.list.includes(P)) return;   // the round puts you back
-  const c = me.cp >= 0 ? COURSE[me.cp] : null;
-  const [x, y, z] = c ? [c.x, c.y, c.z] : SPAWN;
-  P.x = P.px = x; P.y = P.py = y; P.z = P.pz = z; P.mx = P.my = P.mz = 0; P.fall = 0;
+  toSpot(SPAWN[0], SPAWN[1], SPAWN[2]);   // no checkpoints (the owner's call): always back to the spawn
 }
+function respawn() {   // R, as in R6: back to the spawn (out of a round, if you were in one)
+  if (G.list.includes(P)) leaveRound(P);
+  toSpot(SPAWN[0], SPAWN[1], SPAWN[2]);
+}
+
+/* ---------------- the R6 camera and controls (the owner's R6 baseplate, December 2026) ----------------
+   The cursor stays free: hold the right mouse button and drag to turn the camera round your character (the pointer is
+   held only while the button is down), scroll to zoom (all the way in is first person), ← → turn the camera too.
+   Shift is shift lock: the pointer is held, the camera sits over your right shoulder, your character faces where it
+   looks, and a ring marks the middle; Shift again or Esc lets go. WASD / ↑ ↓ move you the way the camera faces, Space
+   jumps (hold it to keep jumping), R respawns. The camera looks at your head, stays above the floor and comes in
+   front of any block in the way. Its yaw and pitch are the engine's own P.yaw and P.pitch (so touch and a gamepad turn
+   it too); its distance is CAM. In studs: 12.5 out to start (here closer, to show your character), 0.5 to 128. */
+const CAM = { dist: 3.6, target: 3.6, min: 0.5 * STUD, max: 128 * STUD, shift: false, rmb: false, locked: false, first: false, turn: 0, spin: null, last: 0 };
+const PITCH = 1.396;   // about 80 degrees, up or down
+function lockMouse() { try { const r = glCanvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+function freeMouse() { if (document.pointerLockElement) try { document.exitPointerLock(); } catch (e) {} }
+function setShift(on) {
+  CAM.shift = on;
+  if (on) lockMouse(); else if (!CAM.rmb && !CAM.first) freeMouse();
+}
+function camera(ex, ey, ez) {
+  catchUp();
+  const now = performance.now(), dt = CAM.last ? Math.min(0.1, (now - CAM.last) / 1000) : 1 / 60; CAM.last = now; FD = dt;
+  P.yaw += CAM.turn * 2.4 * dt;
+  if (CAM.spin) { const k = Math.min(1, (now - CAM.spin.at) / CAM.spin.ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; P.yaw = CAM.spin.from + e * TAU; if (k >= 1) CAM.spin = null; }
+  P.pitch = clamp(P.pitch, -PITCH, PITCH);
+  CAM.dist += (CAM.target - CAM.dist) * (1 - Math.exp(-14 * dt));
+  CAM.first = CAM.target <= CAM.min + 0.01;
+  // the subject: the head (1.5 studs above the middle of the body), over the right shoulder in shift lock
+  const fx = ex, fy = ey - P.eye() + 4.5 * STUD, fz = ez, c = -P.pitch, cp = Math.cos(c);
+  let ox = 0, oz = 0; if (CAM.shift && !CAM.first) { ox = Math.cos(P.yaw) * 1.75 * STUD; oz = -Math.sin(P.yaw) * 1.75 * STUD; }
+  const dx = Math.sin(P.yaw) * cp, dy = Math.sin(c), dz = Math.cos(P.yaw) * cp, ax = fx + ox, ay = fy, az = fz + oz;
+  let d = CAM.dist;
+  for (let t = 0.15; t < d + 0.12; t += 0.08) { const id = getB(Math.floor(ax + dx * t), Math.floor(ay + dy * t), Math.floor(az + dz * t)); if (id && OPQ[id]) { d = Math.max(CAM.min, t - 0.12); break; } }
+  camState.third = d > 1.2 * STUD;
+  return { x: ax + dx * d, y: ay + dy * d, z: az + dz * d, yaw: P.yaw, pitch: P.pitch };
+}
+const faceCam = () => CAM.shift || CAM.first;   // otherwise your character turns to the way it walks
+function zoom(deltaY) {
+  const f = deltaY > 0 ? 1.18 : 1 / 1.18;
+  let t = CAM.target <= CAM.min + 0.01 && deltaY > 0 ? 1.6 * STUD : CAM.target * f;
+  if (t < 1.3 * STUD) t = CAM.min;
+  CAM.target = clamp(t, CAM.min, CAM.max);
+  if (CAM.target <= CAM.min + 0.01 && !document.pointerLockElement) lockMouse();
+  else if (!CAM.first && !CAM.shift && !CAM.rmb) freeMouse();
+}
+function key(code, down, repeat) {
+  if (code === 'ArrowLeft' || code === 'ArrowRight') { CAM.keys = CAM.keys || {}; CAM.keys[code] = down; CAM.turn = (CAM.keys.ArrowLeft ? 1 : 0) - (CAM.keys.ArrowRight ? 1 : 0); return true; }
+  if (!down || repeat) return code === 'ShiftLeft' || code === 'ShiftRight';
+  if (code === 'ShiftLeft' || code === 'ShiftRight') { setShift(!CAM.shift); return true; }
+  if (code === 'KeyR') { respawn(); return true; }
+  return false;
+}
+function bindControls() {
+  const cv = glCanvas;
+  cv.addEventListener('mousedown', e => {
+    if (e.button === 2) { CAM.rmb = true; lockMouse(); }
+    else if ((CAM.shift || CAM.first) && !document.pointerLockElement) lockMouse();
+  });
+  addEventListener('mouseup', e => { if (e.button === 2) { CAM.rmb = false; if (!CAM.shift && !CAM.first) freeMouse(); } });
+  document.addEventListener('pointerlockchange', () => {
+    const was = CAM.locked; CAM.locked = document.pointerLockElement === glCanvas;
+    if (was && !CAM.locked && !CAM.rmb) { CAM.shift = false; if (CAM.first) CAM.target = 1.6 * STUD; }   // Esc: out of shift lock (and first person)
+  });
+  addEventListener('mousemove', e => {
+    if (!(CAM.rmb || CAM.shift || CAM.first)) return;
+    if (!CAM.rmb && !CAM.locked) return;   // without the lock, the camera turns only while the right button is down
+    if (Math.abs(e.movementX) > 250 || Math.abs(e.movementY) > 250) return;   // the jump some browsers give as the lock takes hold
+    P.yaw -= e.movementX * 0.0055; P.pitch = clamp(P.pitch - e.movementY * 0.0055, -PITCH, PITCH); CAM.spin = null;
+  });
+  cv.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY); }, { passive: false });
+  // Spleef: a click or a tap on the snow (the touch layer covers the canvas, so listen on the window)
+  addEventListener('pointerdown', e => { if (e.button === 0 && !(e.target && e.target.closest && e.target.closest('button'))) spleefClick(e.clientX, e.clientY); });
+  addEventListener('keydown', e => { if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return; if (key(e.code, true, e.repeat)) e.preventDefault(); });
+  addEventListener('keyup', e => key(e.code, false));
+  addEventListener('blur', () => { CAM.rmb = false; CAM.turn = 0; CAM.keys = {}; });
+  // R6 has no arrow-key strafing (← → turn the camera) and no sneaking (Shift is shift lock)
+  delete KEYMAP.ArrowLeft; delete KEYMAP.ArrowRight;
+}
+// Esc with nothing held: back to the editor (the converter shows its panel)
+function esc() { if (EMBED) try { parent.postMessage({ type: 'grug-play-exit' }, '*'); } catch (e) {} }
+
+/* ---------------- you: a Minecraft skin (the engine's own model), or a blocky or Kenney character ---------------- */
+const ME = { id: 99, kind: 'mc', look: { shirt: 'look-grug', pants: 'look-grug', tone: '#eab892', hair: '#4a2c1a', hat: null, face: null }, knBody: 'medium', tex: null, kn: null, j: null, clip: null, clipT: 0 };
+let meSeq = 0;
+async function setAvatar(av) {
+  if (!av) return;
+  const kind = av.kind === 'r6' || av.kind === 'kn' ? av.kind : 'mc', seq = ++meSeq;
+  ME.kind = kind;
+  if (kind === 'mc') return;
+  ME.look = { shirt: av.shirt || null, pants: av.pants || null, tone: av.tone || '#eab892', hair: av.hair || '#4a2c1a', hat: av.hat || null, face: av.face || null };
+  if (av.knBody) ME.knBody = av.knBody;
+  try {
+    const [t, r] = await Promise.all([texFor('r6', ME.look), kind === 'kn' ? knRig(ME.knBody) : null]);
+    if (seq !== meSeq) return;
+    ME.tex = t; if (r) ME.kn = r;
+  } catch (e) { console.warn('avatar', e); }
+}
+const kind = () => ME.kind;
+// the player's limbs for the engine's Minecraft model: R6's Animate, in step with everyone else
+const pose = () => animate(P, FD);
+
+/* ---------------- the converter talks to the world ----------------
+   → grug-key { code, down }: a key pressed while the converter's panel has the focus (so you can walk while you dress)
+   → grug-avatar { av }: what you are (kind 'mc' | 'r6' | 'kn', clothes, accessories, skin, hair, Kenney body)
+   → grug-status { status }: Join / AFK from its buttons; ← grug-status when the pads change it
+   → grug-orbit-spin { ms }: one turn of the camera round you; grug-view { view }: 0 first person, 1 third
+   ← grug-play-exit: Esc, to show the panel again */
+addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.type === 'grug-key') { if (!key(d.code, !!d.down, !!d.repeat) && typeof KEYMAP !== 'undefined') {
+      if (KEYMAP[d.code]) input[KEYMAP[d.code]] = d.down ? 1 : 0; else if (d.code === 'Space') input.jump = !!d.down; } }
+  else if (d.type === 'grug-avatar') setAvatar(d.av);
+  else if (d.type === 'grug-claimed') claimed = new Set(d.ids || []);
+  else if (d.type === 'grug-status') setStatus(d.status === 'join' || d.status === 'afk' ? d.status : 'lobby', true);
+  else if (d.type === 'grug-orbit-spin') CAM.spin = { from: P.yaw, at: performance.now(), ms: d.ms || 2800 };
+  else if (d.type === 'grug-view') { CAM.target = d.view === 0 ? CAM.min : 12.5 * STUD; if (d.view === 0) lockMouse(); else if (!CAM.shift) freeMouse(); }
+});
 
 /* ---------------- the sky: three skyboxes in turn (the owner's pictures, December 2026) ----------------
    Midday, then sunset, night, morning (the sunset sky again) and back, crossfading; the light, the fog and Minecraft's
    flat clouds follow. Everyone starts at midday. ?sky=day | sunset | night holds one, for a look at it. */
 const SKIES = {
-  day:    { file: 'sky-day.webp',    sub: 0,   tint: [1, 1, 1],          fog: [174, 196, 242], br: 1 },
-  sunset: { file: 'sky-sunset.webp', sub: 1,   tint: [1.08, 0.95, 0.87], fog: [249, 223, 196], br: 0.95 },
-  night:  { file: 'sky-night.webp',  sub: 7.4, tint: [0.72, 0.8, 1.1],   fog: [45, 58, 104],   br: 0.3 },
+  day:    { file: 'sky-day.webp',    sub: 0,   tint: [1, 1, 1],          fog: [174, 196, 242], br: 1, spec: [1, 0.97, 0.9, 0.32] },
+  sunset: { file: 'sky-sunset.webp', sub: 1,   tint: [1.08, 0.95, 0.87], fog: [249, 223, 196], br: 0.95, spec: [1, 0.78, 0.55, 0.3] },
+  night:  { file: 'sky-night.webp',  sub: 7.4, tint: [0.72, 0.8, 1.1],   fog: [45, 58, 104],   br: 0.3, spec: [0.65, 0.75, 1, 0.5] },
 };
+const SKY_TURN = 900;   // the sun (and the moon) is at 0.92 across, 0.22 down in all three pictures
 const CYCLE = [['day', 150], ['sunset', 45], ['night', 100], ['sunset', 40]];   // seconds each, the crossfade inside
 const FADE = 10, CYCLE_LEN = CYCLE.reduce((a, c) => a + c[1], 0);
 const HOLD = new URLSearchParams(location.search).get('sky');
@@ -677,7 +1232,10 @@ function sky(ss) {
   ss.skySub = L(A.sub, Bs.sub); ss.br = L(A.br, Bs.br);
   ss.tint = A.tint.map((v, k) => L(v, Bs.tint[k]));
   ss.star = 0; ss.rise = [0, 0, 0, 0];
-  return { a: skyTex[a], b: skyTex[b], mix: m };
+  // the sky turns slowly (one turn in SKY_TURN seconds), so its clouds drift; the sun turns with it
+  const rot = ((performance.now() - skyT0) / 1000 / SKY_TURN) % 1, az = (0.42 - rot) * TAU;
+  ss.sunDir = [Math.cos(az) * 0.638, 0.77, Math.sin(az) * 0.638]; ss.spec = A.spec.map((v, k) => L(v, Bs.spec[k]));
+  return { a: skyTex[a], b: skyTex[b], mix: m, rot };
 }
 
 /* ---------------- start, tick ---------------- */
@@ -687,17 +1245,30 @@ function start() {
   W.time = 6000; W.saveAfterLoad = false;
   build();
   W.spawn = SPAWN.slice();
-  P.x = P.px = SPAWN[0]; P.y = P.py = SPAWN[1] + 0.01; P.z = P.pz = SPAWN[2]; P.yaw = 0; P.pitch = 0; P.byaw = P.pbyaw = 0; P.needsTop = false;
+  // you stand on the spawn facing the camera (south), the arena behind you; the camera looks north over the island
+  P.x = P.px = SPAWN[0]; P.y = P.py = SPAWN[1] + 0.01; P.z = P.pz = SPAWN[2]; P.yaw = 0; P.pitch = -0.18; P.byaw = P.pbyaw = PI; P.needsTop = false; P.view = 1;
   for (let i = 0; i < KINDS.length; i++) NPCS.push(makeNpc(i));
   G.phase = 'intermission'; G.t = 12;
   skyT0 = performance.now(); loadSkies();
+  // the engine's touch buttons the lobby has no use for (sneak, debug, blocks, pause), the F5 chip and the crosshair
+  const st = document.createElement('style');
+  // phones (Roblox's layout): the thumbstick always showing, resting bottom left (it jumps to your thumb when you touch the
+  // left of the screen), and a big Jump button bottom right; drag anywhere else to turn the camera
+  st.textContent = '#tSneak,#tDbg,#tInv,#tPause,#camChip,#clickplay,#xhair{display:none!important}' +
+    'body.touch #joy{display:block!important;left:calc(env(safe-area-inset-left) + 22px);top:calc(100% - 200px);width:120px;height:120px;border:3px solid rgba(255,255,255,.55);background:radial-gradient(rgba(0,0,0,.28),rgba(0,0,0,.12))}' +
+    'body.touch #joyKnob{left:31px;top:31px;width:52px;height:52px;background:rgba(255,255,255,.7)}' +
+    '#tJump{width:86px!important;height:86px!important;right:calc(env(safe-area-inset-right) + 22px)!important;bottom:calc(env(safe-area-inset-bottom) + 84px)!important;border:3px solid rgba(255,255,255,.55)!important;background:rgba(20,20,20,.35)!important;font:700 15px/1 DigitalDisco,sans-serif!important}' +
+    '#tJump i{font-style:normal;font-size:26px}';
+  document.head.appendChild(st);
+  bindControls();
+  document.documentElement.classList.add('playing');
   beginLoading('Joining the lobby');
 }
 async function dress() {   // the other players' pictures (and rigs), a few at a time once the world is up
   for (const e of NPCS) {
     try {
-      if (e.kind === 'mc') e.tex = await mcTexture(e);
-      else { e.tex = await r6Texture(e); if (e.kind === 'kn') e.kn = await knRig(e.knBody); }
+      e.tex = await texFor(e.kind, e.look);
+      if (e.kind === 'kn') e.kn = await knRig(e.knBody);
       e.ready = true;
     } catch (err) { console.warn('npc', e.name, err); }
   }
@@ -709,20 +1280,26 @@ function ready() {
 }
 function tick() {
   if (!started) return;
+  lastTick = Date.now();
   roundTick();
   for (const e of NPCS) npcTick(e);
   playerTick();
 }
-// the stage (the editor) has no game loop of its own: tick here at 20 a second, and say how far into the next tick we are
-let acc = 0, lastF = 0;
-function frame(now) {
-  if (!lastF) lastF = now;
-  acc += Math.min(250, now - lastF); lastF = now;
-  let n = 0;
-  while (acc >= 50 && n < 5) { W.tick++; tickTextures(); tickParticles(); tick(); flushLight(); acc -= 50; n++; }
-  if (n === 5) acc = 0;
-  return acc / 50;
+/* while the tab is hidden the browser stops drawing and the engine stops ticking; the lobby shouldn't (the owner's call:
+   the game goes on with or without you). Back on the tab, the rounds, the other players and their customizing catch up
+   on the missed time at once (up to 3 minutes; any more is skipped). The sky keeps the wall clock by itself. */
+let lastTick = 0;
+function catchUp() {
+  if (!started || !lastTick) return;
+  const gap = Date.now() - lastTick;
+  if (gap < 1500) return;
+  const n = Math.min(3600, Math.floor(gap / 50));
+  for (let i = 0; i < n; i++) { W.tick++; roundTick(); for (const e of NPCS) npcTick(e); }
+  for (const e of NPCS) { e.px = e.x; e.py = e.y; e.pz = e.z; e.pyaw = e.yaw; }
+  lastTick = Date.now();
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
 
-return { RBX, Y, FALL_Y, SPAWN, sky, start, ready, tick, frame, draw, overlay, setStatus, fell, status: () => me.status, G, NPCS, COURSE, roundObby: () => ROUND_OBBY, buildRoundObby, clearRoundObby };
+return { RBX, Y, FALL_Y, SPAWN, sky, stunned, start, startRound, GAMES, ready, tick, draw, overlay, setStatus, fell, esc, camera, faceCam, kind, pose, setAvatar,
+  status: () => me.status, G, NPCS, COURSE, CAM, ME, roundObby: () => ROUND_OBBY, buildRoundObby, clearRoundObby };
 })();

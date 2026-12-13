@@ -1370,7 +1370,7 @@ class MB {
   v(x, y, z, u, v, r, g, b, a, s, l) {
     if (this.n >= this.cap) this.grow();
     const o = this.n * 7, f = this.f; f[o] = x; f[o + 1] = y; f[o + 2] = z; f[o + 3] = u; f[o + 4] = v;
-    const ub = (o + 5) * 4, U = this.u; U[ub] = r; U[ub + 1] = g; U[ub + 2] = b; U[ub + 3] = a; U[ub + 4] = s; U[ub + 5] = l; this.n++;
+    const ub = (o + 5) * 4, U = this.u; U[ub] = r; U[ub + 1] = g; U[ub + 2] = b; U[ub + 3] = a; U[ub + 4] = s; U[ub + 5] = l; U[ub + 6] = 0; U[ub + 7] = 0; this.n++;
   }
 }
 const MBO = new MB(16384), MBT = new MB(4096), MBE = new MB(4096), MBH = new MB(512);
@@ -1398,6 +1398,19 @@ function cubeFace(mb, f, x, y, z, x0, y0, z0, x1, y1, z1, t, cr, cg, cb, s, l, a
     case 4: quad(mb, X1, Y0, Z0, X0, Y0, Z0, X0, Y1, Z0, X1, Y1, Z0, t, 1 - x1, 1 - y0, 1 - x0, 1 - y0, 1 - x0, 1 - y1, 1 - x1, 1 - y1, r, g, b, a, s, l); break;
     case 5: quad(mb, X0, Y0, Z1, X1, Y0, Z1, X1, Y1, Z1, X0, Y1, Z1, t, x0, 1 - y0, x1, 1 - y0, x1, 1 - y1, x0, 1 - y1, r, g, b, a, s, l); break;
   }
+}
+/* SOFT EDGES (December 2026, the owner's call: Minecraft's blocks, felt like plastic bricks): each face of a full cube
+   records which of its four edges is an outside edge of the structure: the block past that edge, in the face's own
+   plane, isn't solid, so the surface turns a corner there. Where two blocks meet flush there is no edge, so the
+   rounding follows whole structures, not single blocks. The block shader (shine) bends the normal near those edges
+   and adds a little plastic sheen; no extra geometry. The edge offsets follow cubeFace's corner order, in the padded
+   copy (x 1, z 18, y 324). */
+const EOFF = [[-324, 18, 324, -18], [-324, -18, 324, 18], [-1, -18, 1, 18], [-1, 18, 1, -18], [-324, -1, 324, 1], [-324, 1, 324, -1]];
+function edgeInfo(mb, f, p, id) {
+  let m = 0; const E = EOFF[f];
+  for (let k = 0; k < 4; k++) if (!OPQ[PB[p + E[k]]]) m |= 1 << k;
+  const U = mb.u, b0 = (f + 1) | (m << 3) | (id === LEAVES || BL[id].cull === 'half' ? 128 : 0);   // 128: leaves, which sway
+  for (let c = 0; c < 4; c++) { const ub = ((mb.n - 4 + c) * 7 + 5) * 4; U[ub + 6] = b0; U[ub + 7] = c; }
 }
 /* ---- padded section copy ---- */
 const PSZ = 18 * 18 * 18;
@@ -1488,6 +1501,8 @@ function crossGeo(mb, x, y, z, t, s, l, r, g, b, y0) {
   const a = 0.05, c = 0.95; y0 = y0 || 0;
   quad(mb, x + a, y + y0 + 1, z + a, x + a, y + y0, z + a, x + c, y + y0, z + c, x + c, y + y0 + 1, z + c, t, 0, 0, 0, 1, 1, 1, 1, 0, r, g, b, 255, s, l);
   quad(mb, x + a, y + y0 + 1, z + c, x + a, y + y0, z + c, x + c, y + y0, z + a, x + c, y + y0 + 1, z + a, t, 0, 0, 0, 1, 1, 1, 1, 0, r, g, b, 255, s, l);
+  // plants sway: 128 marks one, and its top corners (0 and 3 of each quad) are the ones that move
+  const U = mb.u; for (let c2 = 0; c2 < 8; c2++) { const ub = ((mb.n - 8 + c2) * 7 + 5) * 4; U[ub + 6] = 128; U[ub + 7] = (c2 & 3) === 0 || (c2 & 3) === 3 ? 1 : 0; }
 }
 
 function meshSection(c, s) {
@@ -1517,6 +1532,7 @@ function meshSection(c, s) {
           else if (f !== 2) { const ab = PB[p + 324]; if (ab === SNOW || ab === SNOW_B) t = T(4, 4); }
         }
         cubeFace(mb, f, x, y, z, 0, 0, 0, 1, 1, 1, t, rr, gg, bb, PS[q], PL[q], 255);
+        edgeInfo(mb, f, p, id);
       }
       continue;
     }
@@ -1641,11 +1657,20 @@ function meshSection(c, s) {
 let progMain, progSky, progLine, progCloud, atlasTex, cloudTex, quadIdx, dynMesh, lineBuf, lineVao, skyVao, cloudVao;
 const VS_MAIN = `#version 300 es
 precision highp float;
-layout(location=0) in vec3 aPos; layout(location=1) in vec2 aUV; layout(location=2) in vec4 aCol; layout(location=3) in vec2 aL;
-uniform mat4 uPV; uniform vec3 uOff; uniform float uSkySub; uniform vec2 uFog; uniform float uGamma;
-out vec2 vUV; out vec4 vCol; out float vFog;
+layout(location=0) in vec3 aPos; layout(location=1) in vec2 aUV; layout(location=2) in vec4 aCol; layout(location=3) in vec2 aL; layout(location=4) in vec2 aE;
+uniform mat4 uPV; uniform vec3 uOff; uniform float uSkySub; uniform vec2 uFog; uniform float uGamma; uniform vec3 uCam; uniform float uTime;
+out vec2 vUV; out vec4 vCol; out float vFog; flat out int vFace; flat out int vMask; out vec2 vLoc; out vec3 vP; out float vSky; out float vBlk;
 void main(){
-  vec3 p = aPos + uOff; gl_Position = uPV * vec4(p, 1.0);
+  vec3 p = aPos + uOff;
+  int e = int(aE.x + 0.5), c = int(aE.y + 0.5);
+  if (e >= 128) {   // the wind: leaves move with their whole crown (the wave follows the world, so blocks stay joined), plants at the top
+    vec3 w = p + uCam; float amp = e == 128 ? 0.07 * aE.y : 0.035;
+    p.xz += vec2(sin(uTime * 1.7 + w.x * 0.9 + w.z * 0.4 + w.y * 0.3), cos(uTime * 1.3 + w.z * 0.8 + w.x * 0.3)) * amp;
+    e -= 128;
+  }
+  gl_Position = uPV * vec4(p, 1.0);
+  vFace = (e & 7) - 1; vMask = e >> 3; vLoc = vec2(c == 1 || c == 2 ? 1.0 : 0.0, c >= 2 ? 1.0 : 0.0); vP = p;
+  vSky = clamp((aL.x - uSkySub) / 15.0, 0.0, 1.0); vBlk = clamp(mod(aL.y, 64.0) / 15.0, 0.0, 1.0);
   float flash = aL.y >= 64.0 ? 1.0 : 0.0; float bl = aL.y - flash * 64.0;
   float l = clamp(max(aL.x - uSkySub, bl), 0.0, 15.0); float f = 1.0 - l / 15.0; float br = (1.0 - f) / (f * 3.0 + 1.0) * 0.95 + 0.05;
   float bi = 1.0 - br; br = mix(br, 1.0 - bi * bi * bi * bi, uGamma); // gamma lift (Minecraft's brightness slider curve)
@@ -1665,25 +1690,45 @@ const GRADE_GLSL = `vec3 grade(vec3 c){
   c = pow(clamp(c, 0.0, 1.0), vec3(${GRADE.lift.toFixed(3)}));
   c *= vec3(1.0 + ${GRADE.warm.toFixed(3)} * l, 1.0 + ${(GRADE.warm * 0.4).toFixed(3)} * l, 1.0 - ${(GRADE.warm * 0.6).toFixed(3)} * l);
   return clamp(c, 0.0, 1.0); }`;
+const SHINE = { width: 0.13, bend: 1.5, edgeLight: 0.55, edgeShade: 0.3, shininess: 70, fresnel: 0.05, lamp: 0.12 };   // the knobs
+const SHINE_GLSL = `const vec3 FN[6] = vec3[6](vec3(-1,0,0), vec3(1,0,0), vec3(0,-1,0), vec3(0,1,0), vec3(0,0,-1), vec3(0,0,1));
+const vec3 FE[24] = vec3[24](vec3(0,-1,0), vec3(0,0,1), vec3(0,1,0), vec3(0,0,-1),   vec3(0,-1,0), vec3(0,0,-1), vec3(0,1,0), vec3(0,0,1),
+  vec3(-1,0,0), vec3(0,0,-1), vec3(1,0,0), vec3(0,0,1),   vec3(-1,0,0), vec3(0,0,1), vec3(1,0,0), vec3(0,0,-1),
+  vec3(0,-1,0), vec3(-1,0,0), vec3(0,1,0), vec3(1,0,0),   vec3(0,-1,0), vec3(1,0,0), vec3(0,1,0), vec3(-1,0,0));
+vec3 shine(vec3 c){
+  if (vFace < 0) return c;
+  vec3 N = FN[vFace], n = N;
+  float d[4] = float[4](vLoc.y, 1.0 - vLoc.x, 1.0 - vLoc.y, vLoc.x);
+  for (int k = 0; k < 4; k++) if ((vMask & (1 << k)) != 0) { float t = clamp(1.0 - d[k] / ${SHINE.width.toFixed(3)}, 0.0, 1.0); n += FE[vFace * 4 + k] * t * t * ${SHINE.bend.toFixed(3)}; }
+  n = normalize(n);
+  vec3 L = normalize(uSun), V = normalize(-vP), H = normalize(L + V);
+  c *= 1.0 + (max(dot(n, L), 0.0) - max(dot(N, L), 0.0)) * ${SHINE.edgeLight.toFixed(3)} * vSky;   // the rounded edge catches (or turns from) the sun
+  c *= 1.0 - (1.0 - dot(n, N)) * ${SHINE.edgeShade.toFixed(3)};                                     // and is a touch darker where it turns away
+  float spec = pow(max(dot(n, H), 0.0), ${SHINE.shininess.toFixed(1)}) * uSpec.a * vSky;
+  float fres = pow(1.0 - max(dot(n, V), 0.0), 5.0) * ${SHINE.fresnel.toFixed(3)} * vSky;
+  float lamp = pow(max(dot(n, normalize(V + vec3(0.0, 1.0, 0.0))), 0.0), 18.0) * vBlk * ${SHINE.lamp.toFixed(3)};
+  return c + uSpec.rgb * spec + vec3(fres) + vec3(1.0, 0.85, 0.6) * lamp;
+}`;
 const FS_MAIN = `#version 300 es
 precision highp float;
-uniform sampler2D uTex; uniform vec3 uFogC; uniform float uCut; uniform float uAlpha; uniform vec3 uTint;
-in vec2 vUV; in vec4 vCol; in float vFog; out vec4 o;
+uniform sampler2D uTex; uniform vec3 uFogC; uniform float uCut; uniform float uAlpha; uniform vec3 uTint; uniform vec3 uSun; uniform vec4 uSpec;
+in vec2 vUV; in vec4 vCol; in float vFog; flat in int vFace; flat in int vMask; in vec2 vLoc; in vec3 vP; in float vSky; in float vBlk; out vec4 o;
 ${GRADE_GLSL}
-void main(){ vec4 t = texture(uTex, vUV); if (t.a < uCut) discard; o = t * vCol; o.a *= uAlpha; o.rgb = grade(o.rgb * uTint); o.rgb = mix(o.rgb, uFogC, vFog); }`;
+${SHINE_GLSL}
+void main(){ vec4 t = texture(uTex, vUV); if (t.a < uCut) discard; o = t * vCol; o.a *= uAlpha; o.rgb = grade(shine(o.rgb * uTint)); o.rgb = mix(o.rgb, uFogC, vFog); }`;
 const VS_SKY = `#version 300 es
 layout(location=0) in vec2 aP; out vec2 vP; void main(){ vP = aP; gl_Position = vec4(aP, 0.99999, 1.0); }`;
 const FS_SKY = `#version 300 es
 precision highp float;
 uniform mat4 uInv; uniform vec3 uSky, uFogC, uSun; uniform vec4 uRise; uniform float uStar, uVoid;
-uniform sampler2D uSkyA, uSkyB; uniform float uSkyMix, uSkyOn;
+uniform sampler2D uSkyA, uSkyB; uniform float uSkyMix, uSkyOn, uSkyRot;
 in vec2 vP; out vec4 o;
 ${GRADE_GLSL}
 float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 void main(){
   vec4 w = uInv * vec4(vP, 1.0, 1.0); vec3 d = normalize(w.xyz / w.w);
   if (uSkyOn > 0.5) {   // a skybox picture (equirectangular: across is round the horizon, down is from overhead to underfoot)
-    vec2 uv = vec2(atan(d.z, d.x) / 6.2831853 + 0.5, acos(clamp(d.y, -1.0, 1.0)) / 3.14159265);
+    vec2 uv = vec2(atan(d.z, d.x) / 6.2831853 + 0.5 + uSkyRot, acos(clamp(d.y, -1.0, 1.0)) / 3.14159265);
     o = vec4(grade(mix(texture(uSkyA, uv).rgb, texture(uSkyB, uv).rgb, uSkyMix)), 1.0); return;
   }
   float h = d.y;
@@ -1727,6 +1772,7 @@ function setupAttribs() {
   gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 28, 12);
   gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 28, 20);
   gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.UNSIGNED_BYTE, false, 28, 24);
+  gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 2, gl.UNSIGNED_BYTE, false, 28, 26);   // the block-edge data (edgeInfo)
 }
 function makeMesh(usage) { const m = { vao: gl.createVertexArray(), vbo: gl.createBuffer(), n: 0 }; gl.bindVertexArray(m.vao); gl.bindBuffer(gl.ARRAY_BUFFER, m.vbo); setupAttribs(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, quadIdx); gl.bindVertexArray(null); return m; }
 function uploadMesh(old, mb, usage) {
@@ -1742,7 +1788,7 @@ function initGL(canvas) {
   gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: true, powerPreference: 'high-performance' });
   if (!gl) return false;
   progMain = compile(VS_MAIN, FS_MAIN); progSky = compile(VS_SKY, FS_SKY); progLine = compile(VS_LINE, FS_LINE); progCloud = compile(VS_CLOUD, FS_CLOUD);
-  gl.useProgram(progMain.p); gl.uniform3f(progMain.u.uTint, 1, 1, 1);   // no tint until a sky says otherwise
+  gl.useProgram(progMain.p); gl.uniform3f(progMain.u.uTint, 1, 1, 1); gl.uniform3f(progMain.u.uSun, -0.56, 0.77, 0.31); gl.uniform4f(progMain.u.uSpec, 1, 0.97, 0.9, 0.3);   // until a sky says otherwise
   // shared quad index buffer
   const NQ = 120000, idx = new Uint32Array(NQ * 6);
   for (let i = 0; i < NQ; i++) { const o = i * 6, v = i * 4; idx[o] = v; idx[o + 1] = v + 1; idx[o + 2] = v + 2; idx[o + 3] = v; idx[o + 4] = v + 2; idx[o + 5] = v + 3; }
@@ -1954,7 +2000,7 @@ function drawWorld(partial) {
     gl.uniform3fv(progSky.u.uSky, ss.sky); gl.uniform3fv(progSky.u.uFogC, fogC); gl.uniform3fv(progSky.u.uSun, ss.sun); gl.uniform4fv(progSky.u.uRise, ss.rise);
     gl.uniform1f(progSky.u.uStar, ss.star); gl.uniform1f(progSky.u.uVoid, ey < SEA ? 0.0 : 1.0);
     gl.uniform1f(progSky.u.uSkyOn, skyPic ? 1 : 0);
-    if (skyPic) { gl.uniform1f(progSky.u.uSkyMix, skyPic.mix); gl.uniform1i(progSky.u.uSkyA, 1); gl.uniform1i(progSky.u.uSkyB, 2);
+    if (skyPic) { gl.uniform1f(progSky.u.uSkyMix, skyPic.mix); gl.uniform1f(progSky.u.uSkyRot, skyPic.rot || 0); gl.uniform1i(progSky.u.uSkyA, 1); gl.uniform1i(progSky.u.uSkyB, 2);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, skyPic.a); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, skyPic.b); gl.activeTexture(gl.TEXTURE0); }
     gl.bindVertexArray(skyVao); gl.drawArrays(gl.TRIANGLES, 0, 6);
     gl.depthMask(true);
@@ -1963,7 +2009,7 @@ function drawWorld(partial) {
   // terrain
   const mp = progMain; gl.useProgram(mp.p);
   gl.uniformMatrix4fv(mp.u.uPV, false, pv); gl.uniform1f(mp.u.uSkySub, ss.skySub); gl.uniform2f(mp.u.uFog, fogS, fogE); gl.uniform3fv(mp.u.uFogC, fogC);
-  gl.uniform1f(mp.u.uAlpha, 1); gl.uniform1f(mp.u.uCut, 0.5); gl.uniform1f(mp.u.uGamma, opts.gamma); gl.uniform3fv(mp.u.uTint, ss.tint || [1, 1, 1]);
+  gl.uniform1f(mp.u.uAlpha, 1); gl.uniform1f(mp.u.uCut, 0.5); gl.uniform1f(mp.u.uGamma, opts.gamma); gl.uniform3fv(mp.u.uTint, ss.tint || [1, 1, 1]); gl.uniform3fv(mp.u.uSun, ss.sunDir || [-0.56, 0.77, 0.31]); gl.uniform3f(mp.u.uCam, ex, ey, ez); gl.uniform1f(mp.u.uTime, (performance.now() / 1000) % 3600); gl.uniform4fv(mp.u.uSpec, ss.spec || [1, 0.97, 0.9, 0.3]);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlasTex); gl.uniform1i(mp.u.uTex, 0);
   gl.disable(gl.BLEND);
   const planes = frustumPlanes(pv); const trans = [];
@@ -1990,7 +2036,7 @@ function drawWorld(partial) {
     const cp = progCloud; gl.useProgram(cp.p); gl.uniformMatrix4fv(cp.u.uPV, false, pv);
     gl.uniform1f(cp.u.uY, 108.33 - ey); gl.uniform1f(cp.u.uS, far * 2 + 32); gl.uniform2f(cp.u.uCam, ex, ez);
     const cb = clamp(ss.br * 0.9 + 0.1, 0, 1); gl.uniform3f(cp.u.uCol, cb, cb, cb * 0.95 + 0.05); gl.uniform3fv(cp.u.uFogC, fogC); gl.uniform2f(cp.u.uFog, far * 0.6, far * 2);
-    gl.uniform1f(cp.u.uOff, (W.time + partial) * 0.05);
+    gl.uniform1f(cp.u.uOff, typeof LOBBY !== 'undefined' ? performance.now() / 1000 : (W.time + partial) * 0.05);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cloudTex); gl.uniform1i(cp.u.uC, 0);
     gl.depthMask(false); gl.bindVertexArray(cloudVao); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true);
     gl.bindTexture(gl.TEXTURE_2D, atlasTex); gl.useProgram(mp.p);
@@ -2324,14 +2370,16 @@ function playerTick() {
     // jump that always peaks at the same height, plain gravity; no sneaking
     const R = LOBBY.RBX, s = Math.sin(P.yaw), c = Math.cos(P.yaw);
     let wx = -fw * s + st * c, wz = -fw * c - st * s; const l = Math.hypot(wx, wz); if (l > 1) { wx /= l; wz /= l; }
+    const stun = LOBBY.stunned(); if (stun) { wx = wz = 0; }   // just made it: stunned a moment
     P.sneak = false;
-    P.mx += (wx * R.speed - P.mx) * R.accel; P.mz += (wz * R.speed - P.mz) * R.accel;
-    if (jumpK && P.onGround) { P.my = R.jump; P.onGround = false; }
+    if (P.kbt > 0) { P.kbt--; P.mx = P.kbx; P.mz = P.kbz; P.kbx *= 0.82; P.kbz *= 0.82; }   // bumped (King of the Hill): carried off a moment
+    else { P.mx += (wx * R.speed - P.mx) * R.accel; P.mz += (wz * R.speed - P.mz) * R.accel; }
+    if (jumpK && P.onGround && !stun) { P.my = R.jump; P.onGround = false; }
     const dy = P.my - R.grav / 2, oy = P.y;
     moveEntity(P, P.mx, dy, P.mz, R.step);
     if (Math.abs((P.y - oy) - dy) > 1e-7) P.my = 0; else P.my = Math.max(-R.maxFall, P.my - R.grav);
     P.pbyaw = P.byaw == null ? P.yaw : P.byaw;
-    if (!P.view) P.byaw = P.yaw;
+    if (LOBBY.faceCam()) P.byaw = P.yaw;
     else if (l > 0.1) { let d = (Math.atan2(-wx, -wz) - P.byaw) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; P.byaw += d * 0.45; P.pbyaw = P.byaw - d * 0.45; }
   } else {
     if (jumpK && P.onGround) P.my = 0.42;
@@ -2637,6 +2685,7 @@ function cutsceneOn() { return false; }
 function tickMobs() { }
 function tickCutscene() { }
 function cameraView(ex, ey, ez) {
+  if (mode === 'game' && typeof LOBBY !== 'undefined') return LOBBY.camera(ex, ey, ez);
   if (mode === 'backdrop') return stageCam();
   if (!P.view) { camState.third = false; return null; }
   const cp = Math.cos(P.pitch), dx = -Math.sin(P.yaw) * cp, dy = Math.sin(P.pitch), dz = -Math.cos(P.yaw) * cp, s = P.view === 1 ? -1 : 1;
@@ -2718,6 +2767,7 @@ function skPart(mb, part, rot, xf, sl, bl) {
   }
 }
 function drawSkinModel(partial, ex, ey, ez, pv) {
+  if (typeof LOBBY !== 'undefined' && LOBBY.kind() !== 'mc') return;
   MBS.n = 0;
   const px = lerp(P.px, P.x, partial) - ex, py = lerp(P.py, P.y, partial) - ey, pz = lerp(P.pz, P.z, partial) - ez;
   let by = P.byaw == null ? P.yaw : P.byaw; if (P.pbyaw != null && mode === 'game') { let d = (by - P.pbyaw) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; by = P.pbyaw + d * partial; }
@@ -2728,8 +2778,7 @@ function drawSkinModel(partial, ex, ey, ez, pv) {
   const L = entLight(P.x, P.y + 1.2, P.z);
   const wd = lerp(P.pwalk, P.walk, partial) * PI, amt = clamp(lerp(P.pbob, P.bob, partial) * 9, 0, 1), sw = Math.sin(wd) * 0.9 * amt;
   const swing = P.swing > 0 ? Math.sin((P.swingMax - P.swing + partial) / P.swingMax * PI) : 0;
-  const air = mode === 'game' && !P.onGround && P.my !== 0 && !P.flying;
-  const rot = air ? { head: 0, rarm: PI, larm: PI, rleg: 0, lleg: 0, body: 0 } : { head: P.view ? 0 : -P.pitch, rarm: sw - swing * 1.2, larm: -sw, rleg: -sw, lleg: sw, body: 0 };
+  const rot = typeof LOBBY !== 'undefined' ? Object.assign({ head: 0, body: 0 }, LOBBY.pose()) : { head: -P.pitch, rarm: sw - swing * 1.2, larm: -sw, rleg: -sw, lleg: sw, body: 0 };
   for (const part of ['head', 'body', 'rarm', 'larm', 'rleg', 'lleg']) skPart(MBS, part, rot[part], xf, L[0], L[1]);
   const mp = progMain; gl.useProgram(mp.p); gl.uniformMatrix4fv(mp.u.uPV, false, pv); gl.uniform3f(mp.u.uOff, 0, 0, 0); gl.uniform1f(mp.u.uCut, 0.5);
   gl.bindTexture(gl.TEXTURE_2D, skinTex); uploadDyn(skinMesh, MBS); gl.bindVertexArray(skinMesh.vao); gl.drawElements(gl.TRIANGLES, (MBS.n >> 2) * 6, gl.UNSIGNED_INT, 0);
@@ -3186,6 +3235,7 @@ function showControls(back) {
 }
 function showPause() {
   if (mode !== 'game') return;
+  if (typeof LOBBY !== 'undefined') { LOBBY.esc(); return; }
   if (BACKDROP) { exitPlay(true); return; }
   showMenu('pause', `<h2>Paused</h2>${btn('Resume game', 'pBack')}${btn('Back to skin editor', 'pEditor')}`, 'dim');
   $('pBack').onclick = resume;
@@ -3555,7 +3605,7 @@ function loadingStep() {
   const b = $('lbar'); if (b) b.style.width = (ready / need * 100) + '%';
   if (ready === need) {
     if (P.needsTop) { placeOnTop(); if (!W.spawn || W.saveAfterLoad) W.spawn = [P.x, P.y, P.z]; P.needsTop = false; P.px = P.x; P.py = P.y; P.pz = P.z; }
-    if (typeof LOBBY !== 'undefined') LOBBY.ready();
+    if (typeof LOBBY !== 'undefined') { LOBBY.ready(); if (BACKDROP) { mode = 'game'; showHUD = true; hideMenu(); W.saveAfterLoad = false; hudDirty = true; parent.postMessage({ type: 'grug-backdrop-ready' }, '*'); return; } }
     if (BACKDROP) { bdSpot = [P.x, P.y, P.z]; mode = 'backdrop'; stageReset(); hideMenu(); W.saveAfterLoad = false; parent.postMessage({ type: 'grug-backdrop-ready' }, '*'); return; }
     mode = 'game'; hideMenu(); hudDirty = true;
     if (W.startDebug) { W.startDebug = false; setDebug(true); }
@@ -3565,9 +3615,10 @@ function loadingStep() {
     if (!isTouch) showClickToPlay();
   }
 }
-function showClickToPlay() { if (!isTouch && !pad.active && mode === 'game' && !uiOpen() && document.pointerLockElement !== glCanvas) $('clickplay').style.display = 'flex'; }
+function showClickToPlay() { if (typeof LOBBY !== 'undefined') return; if (!isTouch && !pad.active && mode === 'game' && !uiOpen() && document.pointerLockElement !== glCanvas) $('clickplay').style.display = 'flex'; }
 /* ---------------- pointer lock & input ---------------- */
 function lockPointer() { // the mouse stays locked across windows; the virtual cursor takes over while one is open
+  if (typeof LOBBY !== 'undefined') return;
   if (isTouch || pad.active || mode !== 'game' || document.pointerLockElement === glCanvas) return;
   try { const r = glCanvas.requestPointerLock(); if (r && r.catch) r.catch(() => showClickToPlay()); } catch (e) { showClickToPlay(); }
   setTimeout(showClickToPlay, 300);
@@ -3577,6 +3628,7 @@ function unlockPointer() { $('clickplay').style.display = 'none'; }
 document.addEventListener('pointerlockchange', () => {
   if (document.pointerLockElement === glCanvas) { $('clickplay').style.display = 'none'; return; }
   input.lmb = input.rmb = false; input.f = input.b = input.l = input.r = 0; input.jump = input.sneak = false;
+  if (typeof LOBBY !== 'undefined') return;   // the lobby: R6's camera holds and lets go of the pointer itself
   if (mode === 'game' && BACKDROP) { showClickToPlay(); return; }   // the converter: the mouse is free for its buttons; Esc again ends the walk
   if (mode === 'game' && !uiOpen()) showPause();
 });
@@ -3624,18 +3676,18 @@ function mouseLook(dx, dy) {
   P.yaw -= dx * k; P.pitch -= dy * k * (opts.invert ? -1 : 1); P.pitch = clamp(P.pitch, -PI / 2 + 0.001, PI / 2 - 0.001);
 }
 document.addEventListener('mousemove', e => {
-  if (document.pointerLockElement === glCanvas && !uiOpen()) mouseLook(e.movementX, e.movementY);
+  if (document.pointerLockElement === glCanvas && !uiOpen() && !(typeof LOBBY !== 'undefined')) mouseLook(e.movementX, e.movementY);
   const tt = $('tooltip'); tt.style.left = (e.clientX + 14) + 'px'; tt.style.top = (e.clientY - 22) + 'px';
 });
 document.addEventListener('mousedown', e => {
   initAudio();
-  if (document.pointerLockElement !== glCanvas || uiOpen()) return;
+  if (document.pointerLockElement !== glCanvas || uiOpen() || typeof LOBBY !== 'undefined') return;
   if (e.button === 0) { input.lmb = true; input.lmbPressed = true; }
   if (e.button === 2) { input.rmb = true; P.useDelay = 0; }
   if (e.button === 1) { pickBlock(); e.preventDefault(); }
 });
 document.addEventListener('mouseup', e => { if (e.button === 0) input.lmb = false; if (e.button === 2) input.rmb = false; });
-document.addEventListener('contextmenu', e => { if (!(e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT'))) e.preventDefault(); });
+document.addEventListener('contextmenu', e => e.preventDefault());   // never the browser's own menu (the owner's call)
 addEventListener('wheel', e => { if (mode === 'game' && !uiOpen() && canEdit()) { P.sel = (P.sel + (e.deltaY > 0 ? 1 : 8)) % 9; hudDirty = true; } }, { passive: true });
 /* ---------------- touch controls ---------------- */
 const touch = { look: null, joy: null, tapUse: false };
@@ -3796,6 +3848,7 @@ function exitPlay(tell){
 }
 if (BACKDROP) {
   addEventListener('message', e => {
+    if (typeof LOBBY !== 'undefined') return;   // the lobby (lobby.js) takes the converter's messages itself
     const d = e.data || {};
     if (d.type === 'grug-skin') bdWake();
     else if (d.type === 'grug-orbit-spin' && mode === 'backdrop') { const two = Math.PI * 2; ORBIT.spin = { from: BD.yaw + Math.round((ORBIT.yaw - BD.yaw) / two) * two, at: performance.now(), ms: d.ms || 2800 }; ORBIT.pitch = 0.12; }
@@ -3862,7 +3915,7 @@ async function boot() {
   document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'game' && W) saveWorld(); });
   if (BACKDROP) {
     document.documentElement.classList.add('backdrop');
-    if (typeof LOBBY !== 'undefined') { LOBBY.start(); P.yaw = BD.yaw + Math.PI; P.view = 1; }
+    if (typeof LOBBY !== 'undefined') LOBBY.start();   // the lobby places you and its camera itself
     else {
       startNewWorld(-1, 'Backdrop', BD.seed, { type: 'infinite' });
       W.saveAfterLoad = false;
@@ -3871,7 +3924,7 @@ async function boot() {
     }
     addEventListener('resize', () => { updateScale(); });
     addEventListener('resize', () => { if (W) W.dirtyBD = true; });
-  } else { updateScale(); updateModeUI(); loadSkin(); if (typeof LOBBY !== 'undefined') { LOBBY.start(); P.view = 1; } else startNewWorld(-1, 'Skin test', '', { type: 'infinite' }); }
+  } else { updateScale(); updateModeUI(); loadSkin(); if (typeof LOBBY !== 'undefined') LOBBY.start(); else startNewWorld(-1, 'Skin test', '', { type: 'infinite' }); }
   requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 }
 /* =====================================================================
@@ -4088,6 +4141,7 @@ addEventListener('DOMContentLoaded', boot);   // after lobby.js, the next script
 
 
 </script>
+<script src="acc.js"></script>
 <script src="lobby.js"></script>
 </body>
 </html>

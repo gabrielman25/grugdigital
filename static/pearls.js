@@ -14,6 +14,8 @@
    GrugPearls.reward(game, n, cooldownMs, what)   a game pays out n Pearls, at most once per cooldown for that game
                              (Promise of {balance, next}; throws an Error with .code 'cooldown' and .next if it's too soon)
    GrugPearls.rewardStatus(game, cooldownMs)      {ready, last, next} without paying anything
+   GrugPearls.visit(id, n, what) / visited(id)    n Pearls once per wallet for a look at one of the owner's communities
+                             (for everyone, members or not: the owner's exception, December 2026)
    GrugPearls.gold()         Promise of the Grug Gold tier (via /assets/gold.js, the site's Gumroad check) or null
    A 'grug:pearls' event goes out on window whenever the balance changes (also when another tab changes it).
    There is no server: like everywhere on Grug, the wallet lives in this browser on this device. */
@@ -122,11 +124,26 @@
       save(w); return { balance: w.balance, next: Date.now() + (+cooldown || 0) };
     });
   }
+  /* a look at one of the owner's communities (the Roblox to Minecraft lobby's bonus island, December 2026): n Pearls once
+     per wallet per id, for everyone. The owner's own exception to memberOnly: they're paid for taking a look, not for
+     joining. Promise of { balance, fresh } (fresh: false when this wallet already had them). */
+  const visited = id => { const w = raw() || {}; return Array.isArray(w.visits) && w.visits.includes(id); };
+  function visit(id, n, what) {
+    id = String(id || '').slice(0, 40); n = Math.max(0, Math.floor(+n || 0));
+    return locked(() => {
+      const w = wallet(), seen = Array.isArray(w.visits) ? w.visits : [];
+      if (seen.includes(id)) return { balance: w.balance, fresh: false };
+      if (!w.started) w.started = Date.now();
+      w.balance += n; w.visits = seen.concat(id).slice(-40);
+      w.earns = [{ at: Date.now(), n, what: String(what || id).slice(0, 80) }].concat(Array.isArray(w.earns) ? w.earns : []).slice(0, 50);
+      save(w); return { balance: w.balance, fresh: true };
+    });
+  }
   const paid = id => { const w = wallet(); return Array.isArray(w.r6) && w.r6.indexOf(id) >= 0; };
   function markPaid(id) { const w = wallet(); w.r6 = [id].concat((Array.isArray(w.r6) ? w.r6 : []).filter(x => x !== id)).slice(0, 300); save(w); }
   // the next daily Pearls: local midnight
   const nextDaily = () => { const d = new Date(); d.setHours(24, 0, 0, 0); return d; };
 
   addEventListener('storage', e => { if (e.key === WKEY) try { dispatchEvent(new CustomEvent('grug:pearls', { detail: { balance: balance() } })); } catch (x) {} });
-  window.GrugPearls = { CFG, isMember: () => isMember(raw()), start, balance, spend, reward, rewardStatus, paid, markPaid, gold, loadGold, wallet, today, nextDaily, claimedToday: () => (raw() || {}).daily === today() };
+  window.GrugPearls = { CFG, isMember: () => isMember(raw()), start, balance, spend, reward, rewardStatus, visit, visited, paid, markPaid, gold, loadGold, wallet, today, nextDaily, claimedToday: () => (raw() || {}).daily === today() };
 })();

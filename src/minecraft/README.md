@@ -105,34 +105,45 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
 
 - **One editor**: the toolbox's three Character Studio cards go to this converter, as do `/character/?make=minecraft`
   (`functions/_middleware.js`) and `/minecraft/`. The bar switches **Minecraft | Blocky | Kenney**; everyone starts in
-  Minecraft. Blocky and Kenney open the Character Studio (`/character/`) in a frame under the bar, with its own clothes,
-  hats and accessories (the two share them); the Minecraft skin keeps the converter's own. The converter hides the
-  frame's own maker switch (same origin). The Marketplace is the round Discord button beside the logo.
-- **The stage is a minigames lobby**, not the plains: `play/lobby.js` (window `LOBBY`), loaded after the Blockbase engine
-  in `play/index.html` (the engine boots on `DOMContentLoaded`, once `lobby.js` is in). It builds a Minecraft-looking map
-  floating in the void through the engine's own `queueEdit` (ordinary blocks): the spawn island where your character
-  stands in the editor, with a **JOIN** pad and an **AFK** pad ahead of you; the arena in the middle, ringed by a walkway
-  with a glass rail; and an obby round the whole lobby, with checkpoints (sea lanterns) and a gold finish. A round runs
-  about every half minute: **Tag**, **Hot Potato** (a TNT block over the holder; it goes off and they're out) or an
-  **Obby** that climbs round over the arena, built for the round and taken away after. Fourteen other players walk about
-  in all three kinds of avatar the site makes: Minecraft skins (`agents/minecraft/skins/`), blocky R6 Grug characters
-  and Kenney characters (`character/kenney/`, skinned on the processor), dressed in Grug Wardrobe outfits, with invented
-  names. They wander, run the obby, go AFK and play the rounds. Words on screen (names, the pads, the round) show only
-  while playing: the editor's stage is just your character with the lobby behind. Join and AFK are also in the play bar.
-- **Roblox movement in a Minecraft world**: WalkSpeed 16, JumpHeight 7.2 and Gravity 196.2 at a character's height (5
-  studs = 1.8 blocks): instant speed on the ground and in the air, a jump that always peaks at 2.6 blocks, hold Space to
-  keep jumping, the body turning to the way you go in third person, arms straight up in the air. The numbers are `RBX`
-  in `lobby.js`; the player's copy is in the engine's `playerTick`. The obby's gaps are set edge to edge for that jump
-  (`GAP`, `nextPlat`). **Play** starts in third person.
-- **The look**: `GRADE` in the engine (saturation, vibrance, contrast, lift, a warm sun) brightens the Pixel Perfection
-  textures the Roblox way; the side faces are lit brighter than Minecraft's (`SHADE`). **The sky** is the owner's three
-  skyboxes (`play/sky-day.webp`, `sky-sunset.webp`, `sky-night.webp`, equirectangular), in turn: midday, sunset, night,
-  morning (the sunset sky again), crossfading, with the light, the fog and the clouds following (`SKIES`, `CYCLE` in
-  `lobby.js`). `?sky=day|sunset|night` on the play page holds one.
-- **The skin card**: the stage's Download button shows the skin picture; it opens the picture big and sharp (nearest
-  neighbour) with the size switch and **Download skin**. It opens by itself after the first conversion. Before a
-  download of clothes that came from Roblox, one tick: "I bought these shirts and pants on Roblox, or the creator lets
-  me use them." It is asked again when the clothes change (`db.owned`).
+  Minecraft. All three are you in the same world, dressed from this page's own panel: the Minecraft skin from Roblox
+  clothes (Avatars, Clothing, Body), Blocky and Kenney from a look of their own (`db.look`: the Grug Wardrobe's shirts
+  and pants, a hat and a face piece from `play/acc.js`, skin, hair, Kenney's body type), sent to the world as
+  `grug-avatar`. Their Download gives the Roblox shirt and pants templates. The Marketplace is the round Discord button.
+- **The world is always running**: WASD and the arrows work with the panel open (the page passes keys to the world,
+  `grug-key`, unless you're typing), **Play** only puts the panel away and shows big Roblox-style buttons (Customize and
+  the camera on the left, Join and AFK on the right; along the top corners on short screens). The panel's edge drags
+  wider or narrower (`--panel`, kept in `db.panelW`); on phones held upright the handle drags up and down
+  (`db.stageH`). Phones on their side get the panel beside the game. The browser's right-click menu never opens.
+- **R6 controls** (the owner's R6 baseplate): the cursor stays free; hold the right button and drag to turn the camera,
+  scroll to zoom (all the way in is first person), ← → turn it too, Shift is shift lock (camera over the shoulder,
+  character faces it, a ring in the middle), R respawns, Esc goes back to the panel. Movement: WalkSpeed 16, JumpHeight
+  7.2, Gravity 196.2 at a character's height (5 studs = 1.8 blocks), with R6's Animate poses (arms and legs swinging,
+  arms up in the air) on everyone. Phones: the thumbstick rests bottom left, Jump bottom right, drag to look. No
+  "Click to play": the engine's pointer lock, mouse-look and pause screen are off in the lobby (`cameraView`,
+  `showClickToPlay`, `showPause` hand over to `LOBBY`). The numbers are `RBX` and `CAM` in `play/lobby.js`.
+- **The lobby** (`play/lobby.js`, loaded after the Blockbase engine): the spawn island with JOIN and AFK pads; the arena,
+  ringed by a walkway with a glass rail and LED boards; an obby round the whole lobby (no checkpoints: a fall is back
+  to the spawn); and a bonus island up a short climb behind the spawn with three pads (Roblox group, Discord, itch.io)
+  that offer 50 Pearls once each for a look (`grug-reward` → the page's pop-up → `GrugPearls.visit`, the owner's one
+  exception to `memberOnly`). Billboards float over the arena and the bonus island, one ad every 8 seconds (`ADS`: the
+  Roblox group, the Discord, packs and engines on itch.io, with the site's own pictures).
+- **Eight minigames**, one about every half minute (`GAMES`): Tag, Spleef (click or tap the snow), Hot Potato, Block
+  Party, the Obby, Rising Lava, Musical Blocks and King of the Hill (bumps knock players back). Whoever becomes IT is
+  stunned for 2 seconds and the clock waits. A chaser goes after you about a fifth of the time, more when you're close.
+  Each game puts its pieces down with `setBlock` and takes them back after (`PLACED`).
+- **Fourteen other players** in all three kinds of avatar (Minecraft skins from `agents/minecraft/skins/`, blocky R6 and
+  Kenney characters in Wardrobe clothes, some with hats), with invented names: they wander, run the obby, play the
+  rounds, and a few stand **Customizing**, turning round and trying on one look after another.
+- **The game goes on when you're away**: back on the tab, the rounds and the players catch up on the missed time
+  (`catchUp`, up to 3 minutes); the sky keeps the wall clock.
+- **The look**: `GRADE` (saturation, vibrance, contrast, lift, a warm sun) and brighter side faces (`SHADE`) on the
+  Pixel Perfection textures; **soft edges** where a structure meets air (`edgeInfo` in the mesher marks each face's
+  outside edges, `shine` in the block shader rounds them and adds a plastic sheen and a sun highlight: no extra
+  geometry); leaves and flowers sway; the owner's three skyboxes (`play/sky-*.webp`) in turn, midday, sunset, night,
+  morning, turning slowly so the clouds drift (`SKIES`, `CYCLE`, `SKY_TURN`). `?sky=day|sunset|night` holds one.
+- **The skin card**: the Download button shows the skin; it opens it big and sharp (nearest neighbour) with the size
+  switch, after one tick for Roblox clothes ("I bought these shirts and pants on Roblox, or the creator lets me use
+  them", asked again when the clothes change).
 - **What visitors play**: the itch.io forwarder (`src/minecraft/itch/`) asks "What do you play?" (Roblox, Minecraft,
   Both) and opens the converter with `?plays=`; the converter posts the answer once per visit to `/api/hello`
   (`functions/api/hello.js`), which forwards it to the staff's Discord. Nothing else is sent. The webhook is the
