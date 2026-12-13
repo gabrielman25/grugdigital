@@ -218,3 +218,16 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
 - **The shop is pets only, from banners** (`play/gear.js`): Meadow, Jungle and Royal, each listing every pet it can give
   and its chance (shared evenly within a rarity). A pull is Coins or Pearls (`PEARL_PULLS` turns Pearls off); a pet you
   already have gives half the Coins back; a reveal shows what you got. Trails and effects are gone from the shop.
+
+### The fifth playtest, and live on main (December 13, 2026)
+
+- **Pet finishes** (`play/gear.js` `VARIANTS`): normal, frost, candy, toxic, shadow, golden, shiny, diamond, neon, rainbow,
+  galaxy, rolled after the pet with the chances listed in the shop (264 pets in all). In the world a finish is the colour map
+  as it is, grey and tinted, or turned round, some glowing and two shifting colour (`petTextures`, `petTint` in `lobby.js`).
+- **Look**: the Grug Digital lockup in white with no box (the brand kit's SVG, its words recoloured at load); "Skin
+  Converter" in DigitalDisco (the engine's own font, `play/digitaldisco.ttf`), no tile; round Roblox (red), Discord (blue)
+  and Grug (lime) buttons, one size. Playing on a desktop: side bars and buttons 20% smaller, each button its own colour
+  (Customize pink, Pets orange, First person blue, Join lime, AFK purple), and a Download button under AFK with the skin's
+  own picture (its UV layout).
+- **Discord count**: a "Join community" button over the top left of the world shows how many are online, from
+  `/api/discord` (`functions/api/discord.js`: Discord's public invite counts, cached five minutes; nothing about visitors).

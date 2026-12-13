@@ -1092,20 +1092,43 @@ function emitGear(e, wx, wy, wz, ex, ey, ez, dt) {
 /* Kenney's Cube Pets (play/pets/, the owner's pack): loaded the first time someone has one. Legs swing in diagonal pairs
    while it walks, wings flap, a tail wags; the whole pet bobs a little. */
 const PETM = new Map(); let petTex = null, PETQ = [];
+// the colour map three ways, for the finishes (play/gear.js VARIANTS): as it is, grey (to be tinted), every colour turned round
+const PTX = {};
+function petTextures(im) {
+  const c = cnv(im.width, im.height), x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), g = new ImageData(c.width, c.height), h = new ImageData(c.width, c.height);
+  for (let i = 0; i < d.data.length; i += 4) {
+    const r = d.data[i], gg = d.data[i + 1], b = d.data[i + 2], l = Math.min(255, (0.3 * r + 0.59 * gg + 0.11 * b) * 1.15 + 18);
+    g.data[i] = g.data[i + 1] = g.data[i + 2] = l; g.data[i + 3] = d.data[i + 3];
+    const m = (r + gg + b) * 2 / 3; h.data[i] = Math.max(0, Math.min(255, m - r)); h.data[i + 1] = Math.max(0, Math.min(255, m - gg)); h.data[i + 2] = Math.max(0, Math.min(255, m - b)); h.data[i + 3] = d.data[i + 3];
+  }
+  const tx = data => { const k = cnv(c.width, c.height); k.getContext('2d').putImageData(data, 0, 0); return glTex(k, false); };
+  PTX.base = glTex(im, false); PTX.gray = tx(g); PTX.hue = tx(h);
+}
+const hsv = (h, s, v) => { const f = n => { const k = (n + h * 6) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return [f(5), f(3), f(1)]; };
+function petTint(V, t, p) {
+  if (V.anim === 'rainbow') return hsv((t * 0.25 + p.x * 0.05) % 1, 0.75, 1.35);
+  if (V.anim === 'galaxy') { const k = (Math.sin(t * 1.3 + p.z) + 1) / 2; return [0.55 + 0.6 * k, 0.35 + 0.2 * (1 - k), 1.3]; }
+  return V.tint || [1, 1, 1];
+}
 const PET_S = 0.42;   // the pack's units to blocks: a pet about two thirds of a block tall
 function petModel(id) {
-  const name = id.replace(/^pet-/, ''); let m = PETM.get(name); if (m) return m.groups ? m : null;
+  const name = id.replace(/^pet-/, '').split('@')[0]; let m = PETM.get(name); if (m) return m.groups ? m : null;
   m = {}; PETM.set(name, m);
-  if (!petTex) { petTex = 'loading'; loadImg('pets/colormap.png').then(im => { petTex = glTex(im, false); }).catch(() => { petTex = null; }); }
+  if (!petTex) { petTex = 'loading'; loadImg('pets/colormap.png').then(im => { petTextures(im); petTex = PTX.base; }).catch(() => { petTex = null; }); }
   fetch(`pets/${name}.json`).then(r => r.json()).then(d => { m.groups = d.groups; }).catch(() => {});
   return null;
 }
 function drawPets(ex, ey, ez) {
   PETQ.forEach(p => petModel(p.id));   // asks for the models (and the colour map) the first time
   if (!PETQ.length || !petTex || petTex === 'loading') { PETQ = []; return; }
-  MBN.n = 0; const t = performance.now() / 1000;
+  const t = performance.now() / 1000;
+  for (const key of ['base', 'gray', 'hue']) {
+  MBN.n = 0;
   for (const p of PETQ) {
     const m = petModel(p.id); if (!m) continue;
+    const info = GR() && GR().petInfo(p.id), V = info ? info.V : { tex: 'base' }; if ((V.tex || 'base') !== key) continue;
+    const tint = petTint(V, t, p), n0 = MBN.n;
     const cy = Math.cos(p.yaw), sy = Math.sin(p.yaw), L = entLight(p.x, p.y + 0.3, p.z), bob = Math.abs(Math.sin(p.hop)) * 0.06 * p.mv, S = PET_S;
     const swing = Math.sin(p.hop * 0.9) * 0.7 * p.mv, flap = Math.sin(t * 16 + p.x) * 0.55, wag = Math.sin(t * 7 + p.z) * 0.45;
     for (const g of m.groups) {
@@ -1122,13 +1145,15 @@ function drawPets(ex, ey, ez) {
           else { const x2 = x * ca - y * sa, y2 = x * sa + y * ca; x = x2; y = y2; const nx2 = nx * ca - ny * sa, ny2 = nx * sa + ny * ca; nx = nx2; ny = ny2; } }
         x += pv[0]; y += pv[1]; z += pv[2];
         const wx = (x * cy + z * sy) * S, wz = (-x * sy + z * cy) * S, wnx = nx * cy + nz * sy;
-        const sh = clamp(0.8 + 0.2 * ny - 0.15 * Math.abs(wnx), 0.5, 1) * 255 | 0;
-        MBN.v(p.x - ex + wx, p.y - ey + bob + y * S, p.z - ez + wz, T[w], 1 - T[w + 1], sh, sh, sh, 255, L[0], L[1]);
+        const sh = clamp(0.8 + 0.2 * ny - 0.15 * Math.abs(wnx), 0.5, 1) * 255;
+        MBN.v(p.x - ex + wx, p.y - ey + bob + y * S, p.z - ez + wz, T[w], 1 - T[w + 1], Math.min(255, sh * tint[0]) | 0, Math.min(255, sh * tint[1]) | 0, Math.min(255, sh * tint[2]) | 0, 255, L[0], L[1]);
       }
     }
+    if (V.glow) for (let k = n0; k < MBN.n; k++) MBN.u[(k * 7 + 5) * 4 + 6] = 120;   // diamond, neon, rainbow, galaxy: glow in their own colours
+  }
+  if (MBN.n) drawMB(npcMesh, MBN, PTX[key]);
   }
   PETQ = [];
-  if (MBN.n) drawMB(npcMesh, MBN, petTex);
   gl.bindTexture(gl.TEXTURE_2D, atlasTex);
 }
 function drawGear(partial, ex, ey, ez) {
@@ -1628,7 +1653,7 @@ function start() {
   P.x = P.px = SPAWN[0]; P.y = P.py = SPAWN[1] + 0.01; P.z = P.pz = SPAWN[2]; P.yaw = 0; P.pitch = -0.18; P.byaw = P.pbyaw = PI; P.needsTop = false; P.view = 1;
   for (let i = 0; i < KINDS.length; i++) NPCS.push(makeNpc(i));
   readGear();
-  NPCS.forEach(e => { if (GR() && Math.random() < .4) e.gear = { pet: pick(GR().ITEMS).id }; });   // some players have a pet
+  NPCS.forEach(e => { if (GR() && Math.random() < .4) { const v = Math.random() < .5 ? GR().rollVariant() : 'normal'; e.gear = { pet: pick(GR().ITEMS).id + (v === 'normal' ? '' : '@' + v) }; } });   // some players have a pet
   Promise.all([pieceIndex('hats'), pieceIndex('acc')]).then(() => NPCS.forEach(e => { if (Math.random() < .8) Object.assign(e.look, randomPieces(e.kind)); }));   // most players wear something
   G.phase = 'intermission'; G.t = 12;
   skyT0 = performance.now(); loadSkies();
