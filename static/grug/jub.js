@@ -2,7 +2,9 @@
    Jub (the owner, "Jub" on itch.io), with his Discord username to copy. Tapping it opens a short note. For people who
    answered the itch.io survey (/skins/: grug.itch.survey, and what they play in grug.rtm.v1), the note shows their
    answers as they arrive in the staff's Discord channel (functions/api/hello.js: keep SAID and PLAYED in step with its
-   SURVEY and PLAYS), and it opens by itself the first time a page shows after the survey (grug.jub.v1).
+   SURVEY and PLAYS), and it opens by itself the first time a page shows after the survey (grug.jub.v1). Its round
+   button (the owner's call) is a red X while the note is open, which folds it down to the bar, and a blue up arrow
+   while it is folded, which opens it.
    A page needs <link rel="stylesheet" href="/static/grug/jub.css"> and <script src="/static/grug/jub.js" defer></script>. */
 (function () {
   var NAME = 'jubgolf';
@@ -17,7 +19,7 @@
     var plays = (read('grug.rtm.v1') || {}).plays, seen = read('grug.jub.v1') || {};
     var took = why.length > 0, open = took && !seen.shown;
     if (!bar) { bar = document.createElement('aside'); bar.className = 'gj'; bar.setAttribute('aria-label', 'Suggestions'); document.body.appendChild(bar); document.documentElement.classList.add('gj-on'); }
-    bar.innerHTML =
+    bar.innerHTML = '<button class="gj-x" type="button" aria-controls="gjBody"><span></span><span></span><i data-g-icon="arrow_right"></i></button>' +
       '<div class="gj-bar"><button class="gj-toggle" type="button" aria-expanded="' + open + '" aria-controls="gjBody"><span class="gj-av" aria-hidden="true">J</span><b>Suggestions? DM me on Discord</b></button>' +
       '<button class="gj-name" type="button" aria-label="Copy the Discord username ' + NAME + '"><i data-g-icon="speech_bubble"></i>' + NAME + '<span>Copy</span></button></div>' +
       '<div class="gj-body" id="gjBody"' + (open ? '' : ' hidden') + '>' +
@@ -31,9 +33,12 @@
         '<a class="g-btn" data-g-accent="blue" href="https://discord.com/app" target="_blank" rel="noopener"><i data-g-icon="speech_bubble"></i>Open Discord</a></div>' +
       '</div>';
     if (window.GRUG && GRUG.hydrate) GRUG.hydrate(bar);
-    if (open) try { localStorage.setItem('grug.jub.v1', JSON.stringify({ shown: true })); } catch (e) {}
+    if (open) { seen.shown = true; try { localStorage.setItem('grug.jub.v1', JSON.stringify(seen)); } catch (e) {} }
     var body = bar.querySelector('.gj-body'), tg = bar.querySelector('.gj-toggle');
-    tg.onclick = function () { var on = body.hidden; body.hidden = !on; tg.setAttribute('aria-expanded', String(on)); };
+    var x = bar.querySelector('.gj-x');
+    var set = function (on) { body.hidden = !on; tg.setAttribute('aria-expanded', String(on)); x.setAttribute('aria-expanded', String(on)); x.setAttribute('aria-label', on ? 'Close' : 'Open'); bar.classList.toggle('is-open', on); };
+    set(open);
+    tg.onclick = x.onclick = function () { set(body.hidden); };
     bar.querySelectorAll('.gj-name,.gj-copy').forEach(function (b) {
       b.onclick = function () {
         var ok = function () { if (window.GRUG && GRUG.toast) GRUG.toast('Copied ' + NAME); };

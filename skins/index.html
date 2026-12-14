@@ -619,7 +619,13 @@ function rtmReport(how){
    one device has one tag on both) and a flat picture of the last skin made. Sent again, marked as an update, if they come
    back to the tab and do more. Only from grugdigital.com, never from a browser driven by a program (tests).
    See privacy.html#activity. ---------- */
-var VISIT={users:[],pick:'',conv:0,items:0,dl:0,res:0,game:false,follow:{},tabs:{},ads:0,ms:0,pic:'',survey:[]};
+var VISIT={users:[],pick:'',conv:0,items:0,dl:0,res:0,game:false,follow:{},tabs:{},ads:0,ms:0,pic:'',survey:[],
+  path:[],skins:[],adHits:[],servers:[]};
+/* what they looked at, in order (the owner's call, December 2026: to see what this audience is after): the parts of Skins
+   they opened (each skin and cape by name), the itch.io ads they clicked, the servers they reached for, and where on the
+   site they went next. Only what happens on this page; nothing from other sites. */
+function visitServer(el,how){var n=(el.querySelector('.gs-sv-main b')||{}).textContent||'';if(!n)return;var k=n+'|'+how;if(VISIT.servers.some(function(x){return x.n+'|'+x.how===k;})||VISIT.servers.length>=12)return;VISIT.servers.push({n:n.slice(0,40),how:how});}
+function visitStep(t){if(!t||VISIT.path[VISIT.path.length-1]===t)return;if(VISIT.path.length<30)VISIT.path.push(t);}
 function rtmDb(){try{return JSON.parse(localStorage.getItem('grug.rtm.v1')||'null')||{};}catch(e){return {};}}
 function rtmDbSet(k,v){var d=rtmDb();if(!Array.isArray(d.items))d.items=[];d[k]=v;try{localStorage.setItem('grug.rtm.v1',JSON.stringify(d));}catch(e){}}
 // the skin's front, flat (head, body and arms, outer layer on top), as a small JPEG for the note's picture
@@ -636,12 +642,15 @@ function visitMade(how,user){
 }
 (function(){
   document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(!a)return;var h=a.href;
-    if(a.closest('.gs-pack,.gs-gamead')&&/itch\.io/.test(h))VISIT.ads++;
+    var sv=a.closest('.gs-server');if(sv)visitServer(sv,/discord/.test(h)?'discord':'site');
+    var path=a.host===location.host?a.pathname:'';if(path&&path!=='/skins/')visitStep('go:'+path);
+    if(a.closest('.gs-pack,.gs-gamead')&&/itch\.io/.test(h)){VISIT.ads++;var m=/polysw\.itch\.io\/([a-z0-9-]+)/.exec(h);if(m&&VISIT.adHits.indexOf(m[1])<0&&VISIT.adHits.length<12)VISIT.adHits.push(m[1]);}
     else if(/discord\.(gg|com)/.test(h))VISIT.follow.discord=1;
     else if(/itch\.io/.test(h))VISIT.follow.itch=1;
     else if(/roblox\.com\/(groups|communities)/.test(h))VISIT.follow.roblox=1;
     else if(/youtube\.com|youtu\.be/.test(h))VISIT.follow.youtube=1;
     else if(/\/toolbox\//.test(h))VISIT.follow.tools=1;},true);
+  document.addEventListener('click',function(e){var b=e.target.closest('.gs-server [data-copy]');if(b)visitServer(b.closest('.gs-server'),'ip');},true);
   var from=function(){var h='';try{h=new URL(document.referrer).hostname.replace(/^www\./,'');}catch(e){}
     if(!h)return window.matchMedia&&matchMedia('(display-mode: standalone)').matches?'app':'direct';
     var L=[['itch',/(^|\.)itch\.(io|zone)$/],['youtube',/(^|\.)(youtube\.com|youtu\.be)$/],['google',/(^|\.)google\./],['bing',/(^|\.)bing\.com$/],['discord',/(^|\.)discord(app)?\.com$/],['roblox',/(^|\.)roblox\.com$/],['tiktok',/(^|\.)tiktok\.com$/],['reddit',/(^|\.)reddit\.com$/],['grug',/(^|\.)grugdigital\.(com|pages\.dev)$/]];
@@ -656,7 +665,7 @@ function visitMade(how,user){
   var send=function(){
     if(shownAt){VISIT.ms+=performance.now()-shownAt;shownAt=0;}
     var d=rtmDb(),v={page:'skins',part:part+1,tag:tag.id,visits:tag.n,users:VISIT.users.slice(0,5),plays:d.plays||'',why:'',device:window.matchMedia&&matchMedia('(pointer: coarse)').matches?'phone':'desktop',from:came,
-      pick:VISIT.pick,conv:VISIT.conv,items:VISIT.items,dl:VISIT.dl,res:VISIT.res,tpl:0,game:VISIT.game,joins:0,shop:0,bodies:[],follow:Object.keys(VISIT.follow),tabs:Object.keys(VISIT.tabs),ads:VISIT.ads,survey:VISIT.survey,min:Math.round(VISIT.ms/60000)};
+      pick:VISIT.pick,conv:VISIT.conv,items:VISIT.items,dl:VISIT.dl,res:VISIT.res,tpl:0,game:VISIT.game,joins:0,shop:0,bodies:[],follow:Object.keys(VISIT.follow),tabs:Object.keys(VISIT.tabs),ads:VISIT.ads,survey:VISIT.survey,path:VISIT.path,skins:VISIT.skins,adHits:VISIT.adHits,servers:VISIT.servers,min:Math.round(VISIT.ms/60000)};
     var key=JSON.stringify(Object.assign({},v,{part:0,min:0}));
     if(part&&key===last)return;
     if(!/(^|\.)grugdigital\.com$/.test(location.hostname)||navigator.webdriver)return;
@@ -989,6 +998,9 @@ function parse(){var h=location.hash.replace(/^#\/?/,''),qi=h.indexOf('?'),path=
   if(qi>-1)h.slice(qi+1).split('&').forEach(function(kv){var p=kv.split('=');if(p[0])q[p[0]]=decodeURIComponent(p[1]||'');});return{parts:path.split('/'),q:q};}
 function route(){
   clearViewers();var r=parse(),p=r.parts[0]||'';VISIT.tabs[p||'skins']=1;
+  if(p==='skin'){var vs=SKINS.find(function(x){return x.id===+r.parts[1];});if(vs){visitStep('skin:'+vs.id);if(!VISIT.skins.some(function(x){return x.id===vs.id;})&&VISIT.skins.length<20)VISIT.skins.push({id:vs.id,n:vs.first});}}
+  else if(p==='capes'&&r.q.c){var vc=CAPES.find(function(x){return x.id===+r.q.c;});visitStep(vc?'cape:'+vc.name:'capes');}
+  else visitStep(p||'skins');
   if(p===''||p==='skins')pageSkins(r.q);else if(p==='skin')pageSkin(r.parts[1]);else if(p==='editor')pageEditor(r.q);else if(p==='servers')pageServers(r.q);else if(p==='capes')pageCapes(r.q);else if(p==='faq')pageFaq();else pageSkins(r.q);
   document.querySelectorAll('[data-nav]').forEach(function(a){a.classList.toggle('is-on',a.dataset.nav===p||((p===''||p==='skin')&&a.dataset.nav==='skins'));});
   paintIcons(app);if(window.GRUG)GRUG.hydrate(app);

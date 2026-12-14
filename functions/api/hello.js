@@ -13,7 +13,10 @@
      they play, with `pic` (a bust of their character from the editor, a small JPEG) as its picture when it came.
      The Skins page (/skins/, where people land first since December 2026) sends the same note with `page: 'skins'` and
      three more: `tabs` (the parts of Skins they looked at), `items` (catalog pieces they turned into a skin, also
-     `pick: 'item'`) and `ads` (how many itch.io ads they clicked), `survey` (what people from itch.io answered to "Why are you here?"); `follow` can also be 'itch'.
+     `pick: 'item'`) and `ads` (how many itch.io ads they clicked), `survey` (what people from itch.io answered to "Why are you here?"), and what they looked at (the owner's call,
+     December 2026): `path` (the parts of Skins in order, each skin and cape, and where on the site they went next),
+     `skins` (the skins they opened), `adHits` (the itch.io ads they clicked, by page name) and `servers` (servers whose
+     Website, Discord or IP they took). Each is checked against a shape and shown as links where it can be; `follow` can also be 'itch'.
    - { plays: 'roblox' | 'minecraft' | 'both' }: the older message (the itch.io page's answer alone), still accepted.
    - { made: { user, id, res, avatar }, skin }: a skin made on /skins/ from a Roblox username (the owner's call, December 2026:
      so he can check each one and add good ones to the converter's Skins himself). `user` must have a Roblox username's
@@ -37,6 +40,23 @@ const PLAYS = { roblox: 'Roblox player', minecraft: 'Minecraft player', both: 'P
 const WHY = { skin: 'wants a skin', dress: 'wants to dress up', play: 'wants to play', look: 'looking around' };
 const FROM = { itch: 'itch.io', youtube: 'YouTube', google: 'Google', bing: 'Bing', discord: 'Discord', roblox: 'Roblox', tiktok: 'TikTok', reddit: 'Reddit', grug: 'grugdigital.com', app: 'the app', direct: 'direct', other: 'another site' };
 const PICK = { username: 'typed a username', example: 'picked an example', item: 'used catalog pieces' };
+const PATHS = { skins: 'Skins', editor: 'Editor', servers: 'Servers', capes: 'Capes', faq: 'FAQ' };
+const HOW = { site: 'website', discord: 'Discord', ip: 'copied IP' };
+const SITE = 'https://grugdigital.com';
+const NAMEOK = /^[A-Za-z0-9_]{1,16}$/, TEXTOK = /^[\p{L}\p{N} .,'!&:+()#|-]{1,40}$/u;
+// the trail of a visit to Skins: Skins → Skin Dream → Servers → /packs/
+function trail(v) {
+  const skins = new Map((Array.isArray(v.skins) ? v.skins : []).filter(x => x && /^\d{1,6}$/.test(String(x.id)) && NAMEOK.test(x.n || '')).map(x => [String(x.id), x.n]));
+  const steps = (Array.isArray(v.path) ? v.path : []).slice(0, 30).map(t => {
+    if (typeof t !== 'string') return '';
+    if (PATHS[t]) return PATHS[t];
+    let m = /^skin:(\d{1,6})$/.exec(t); if (m) return skins.has(m[1]) ? `[${skins.get(m[1])}](${SITE}/skins/#/skin/${m[1]})` : 'a skin';
+    m = /^cape:(.+)$/.exec(t); if (m && TEXTOK.test(m[1])) return m[1] + ' cape';
+    m = /^go:(\/[a-z0-9\-\/]{0,60})$/.exec(t); if (m) return '\u{1F6AA} ' + m[1];
+    return '';
+  }).filter(Boolean);
+  return { steps, skins: [...skins].map(([id, n]) => `[${n}](${SITE}/skins/#/skin/${id})`) };
+}
 const SURVEY = { convert: 'Convert their Roblox avatar', skin: 'Looking for a Minecraft skin', play: 'Play a game', assets: 'Looking for game assets', curious: 'Just curious' };
 const TABS = { skins: 'Skins', skin: 'a skin\u2019s page', editor: 'Editor', servers: 'Servers', capes: 'Capes', faq: 'FAQ' };
 const BODY = { mc: 'Minecraft', avatar: 'Blocky', kenney: 'Kenney' };
@@ -77,7 +97,16 @@ function visitLine(v) {
   if (joins) g.push(plural(joins, 'join', 'joins')); if (shop) g.push(plural(shop, 'pet shop visit', 'pet shop visits'));
   L.push('\u{1F579}\uFE0F ' + g.join(' \u00b7 '));
   const follow = list(v.follow, FOLLOW); if (follow.length) L.push('\u{1F517} Opened ' + follow.join(', '));
-  const ads = num(v.ads, 99); if (ads) L.push('\u{1F6CD}\uFE0F ' + plural(ads, 'itch.io ad clicked', 'itch.io ads clicked'));
+  const ads = num(v.ads, 99), hits = (Array.isArray(v.adHits) ? v.adHits : []).filter(x => typeof x === 'string' && /^[a-z0-9-]{1,60}$/.test(x)).slice(0, 12);
+  if (hits.length) L.push('\u{1F6CD}\uFE0F itch.io ads clicked: ' + hits.map(x => `[${x}](https://polysw.itch.io/${x})`).join(', '));
+  else if (ads) L.push('\u{1F6CD}\uFE0F ' + plural(ads, 'itch.io ad clicked', 'itch.io ads clicked'));
+  if (skins) {
+    const t = trail(v);
+    if (t.skins.length) L.push('\u{1F440} Skins opened: ' + t.skins.join(', '));
+    const sv = (Array.isArray(v.servers) ? v.servers : []).filter(x => x && TEXTOK.test(x.n || '') && HOW[x.how]).slice(0, 12);
+    if (sv.length) L.push('\u{1F5A5}\uFE0F Servers: ' + sv.map(x => `${x.n} (${HOW[x.how]})`).join(', '));
+    if (t.steps.length > 1) L.push('\u{1F9ED} ' + t.steps.join(' \u2192 '));
+  }
   const min = num(v.min, 600); L.push('\u23F1\uFE0F ' + (min ? `${min} min` : 'Under 1 min'));
   return L.join('\n');
 }
