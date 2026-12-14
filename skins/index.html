@@ -41,9 +41,9 @@ button{font:inherit}
 /* skin cards */
 .gs-skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:1.4rem 1.1rem}
 .gs-skin{display:flex;flex-direction:column;gap:.5rem;text-decoration:none;color:inherit;min-width:0}
-.gs-tile{position:relative;aspect-ratio:4/5;border-radius:var(--g-r-cover);background:var(--g-surface);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft);display:grid;place-items:center;overflow:hidden;transition:transform var(--g-dur-2) var(--g-ease),box-shadow var(--g-dur-2) var(--g-ease)}
+.gs-tile{position:relative;aspect-ratio:4/5;border-radius:var(--g-r-cover);background:var(--g-accent);display:grid;place-items:center;overflow:hidden;transition:transform var(--g-dur-2) var(--g-ease),box-shadow var(--g-dur-2) var(--g-ease)}
 .gs-skin:hover .gs-tile{transform:translate(calc(var(--g-lift) * -1),calc(var(--g-lift) * -1));box-shadow:var(--g-lift) var(--g-lift) 0 var(--g-shadow-hard)}
-.gs-tile img{width:62%;height:auto;image-rendering:auto}
+.gs-tile img{width:100%;height:100%;object-fit:contain;display:block}
 .gs-rank{position:absolute;top:.5rem;left:.5rem}
 .gs-fav{position:absolute;bottom:.5rem;right:.6rem;display:inline-flex;align-items:center;gap:.25rem;font:700 var(--g-fs-xs)/1 var(--g-font);color:var(--g-muted)}
 .gs-age{position:absolute;bottom:.5rem;left:.6rem;font:400 var(--g-fs-xs)/1 var(--g-font);color:var(--g-muted)}
@@ -70,18 +70,18 @@ button{font:inherit}
 
 /* servers */
 .gs-servers{display:flex;flex-direction:column;gap:.6rem}
-.gs-server{display:grid;grid-template-columns:2.4rem 3.2rem 1fr auto auto;align-items:center;gap:1rem;padding:.8rem 1rem;background:var(--g-surface);border-radius:var(--g-r-lg);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft)}
+.gs-server{display:grid;grid-template-columns:2.4rem 3.2rem 1fr auto;align-items:center;gap:1rem;padding:.8rem 1rem;background:var(--g-surface);border-radius:var(--g-r-lg);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft)}
 .gs-server .gs-num{font:700 var(--g-fs-lg)/1 var(--g-font-fun);color:var(--g-muted);text-align:center}
 .gs-server .gs-icon{width:3.2rem;height:3.2rem;border-radius:var(--g-r-md);image-rendering:pixelated}
 .gs-sv-main{min-width:0;display:flex;flex-direction:column;gap:.25rem}
 .gs-sv-main b{font-weight:800;font-size:var(--g-fs-lg)}
 .gs-sv-main span{color:var(--g-text-2);font-size:var(--g-fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gs-sv-tags{display:flex;gap:.35rem;flex-wrap:wrap}
-.gs-sv-stats{display:flex;flex-direction:column;align-items:flex-end;gap:.25rem;font-variant-numeric:tabular-nums;font-size:var(--g-fs-sm);white-space:nowrap}
-.gs-sv-stats b{font-weight:800}
+.gs-sv-acts{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:flex-end}
 
 /* viewer + detail */
 .gs-detail{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:2rem;align-items:start}
+.gs-stage[data-g-accent]{background:var(--g-accent)}
 .gs-stage{position:relative;background:var(--g-bg-2);border-radius:var(--g-r-xl);aspect-ratio:1/1;overflow:hidden}
 .gs-stage canvas{display:block;width:100%;height:100%;cursor:grab}
 .gs-stage .g-seg{position:absolute;left:50%;bottom:.9rem;transform:translateX(-50%)}
@@ -138,8 +138,10 @@ button{font:inherit}
 @media (max-width:760px){
   .gs-server .gs-sv-tags{display:none}
   .gs-detail,.gs-editor,.gs-capehead{grid-template-columns:1fr}
-  .gs-server{grid-template-columns:2.6rem 1fr auto;gap:.75rem}
-  .gs-server .gs-num,.gs-server .gs-sv-stats{display:none}
+  .gs-server{grid-template-columns:2.6rem 1fr;gap:.6rem .75rem}
+  .gs-server .gs-num{display:none}
+  .gs-sv-acts{grid-column:1/-1;justify-content:flex-start}
+  .gs-server .gs-sv-main span{white-space:normal}
   .gs-hero h1{max-width:12ch}
   .gs-search{flex-direction:column}
   .gs-ad{flex-wrap:wrap;gap:.6rem .9rem}
@@ -295,7 +297,7 @@ function faceIcon(tex){var c=document.createElement('canvas');c.width=c.height=8
 
 /* ---------- the catalogue (skins/data.js) ---------- */
 var D=window.GS_DATA||{skins:[],capes:{},servers:[]};
-var SKINS=D.skins.map(function(s){return{id:s.id,nid:s.nid,first:s.first,tags:s.tags,slim:s.model==='slim',model:s.model==='slim'?'Slim':'Classic',kind:s.tags[0]||'Minecraft skin',tex:null};});
+var SKINS=D.skins.map(function(s){return{id:s.id,nid:s.nid,first:s.first,tags:s.tags,accent:s.accent,slim:s.model==='slim',model:s.model==='slim'?'Slim':'Classic',kind:s.tags[0]||'Minecraft skin',tex:null};});
 var imgCache={};
 function thumb(s){return imgCache[s.id]||(imgCache[s.id]=renderIso(s.tex,8,s.slim).toDataURL());}
 var TAGS=(function(){var n={};SKINS.forEach(function(s){s.tags.forEach(function(t){n[t]=(n[t]||0)+1;});});return Object.keys(n).sort(function(a,b){return n[b]-n[a];}).slice(0,20);})();
@@ -336,17 +338,18 @@ function ad(i){var a=ADS[i%ADS.length];return '<aside class="g-card gs-ad" aria-
 
 /* ---------- building blocks ---------- */
 function skinCard(s,rank){
-  return '<a class="gs-skin" href="#/skin/'+s.id+'"><div class="gs-tile">'+(rank?'<span class="g-pill g-pill--solid g-pill--sm gs-rank">#'+rank+'</span>':'')+
-    '<img src="'+thumb(s)+'" alt="Minecraft skin first worn by '+esc(s.first)+'"></div>'+
+  return '<a class="gs-skin" data-g-accent="'+s.accent+'" href="#/skin/'+s.id+'"><div class="gs-tile">'+(rank?'<span class="g-pill g-pill--sm gs-rank">#'+rank+'</span>':'')+
+    '<img src="/skins/renders/'+s.nid+'.webp" alt="Minecraft skin first worn by '+esc(s.first)+'" loading="lazy" width="400" height="500"></div>'+
     '<p class="g-title"><b>'+esc(s.first)+'</b><span class="g-by">'+esc(s.kind)+'</span></p></a>';
 }
 function serverIcon(id){var c=document.createElement('canvas');c.width=c.height=8;var g=c.getContext('2d'),r=rng(id*97),cols=[pick(r,Object.values(PAL.cloth)),pick(r,Object.values(PAL.cloth)),'#ECEBE6'];
   for(var y=0;y<8;y++)for(var x=0;x<4;x++){var col=r()<.55?cols[0]:(r()<.6?cols[1]:cols[2]);g.fillStyle=col;g.fillRect(x,y,1,1);g.fillRect(7-x,y,1,1);}return c.toDataURL();}
 function serverRow(s,n){
   return '<div class="gs-server"><span class="gs-num">'+n+'</span><img class="gs-icon" src="'+(s.icon?'/skins/servers/'+s.icon:serverIcon(s.id))+'" alt="" width="64" height="64">'+
-    '<div class="gs-sv-main"><b>'+esc(s.name)+'</b><span>'+esc(s.motd)+'</span><div class="gs-sv-tags">'+(s.mode?'<span class="g-pill g-pill--sm g-pill--soft">'+esc(s.mode)+'</span>':'')+(s.ver?'<span class="g-pill g-pill--sm g-pill--line">'+esc(s.ver)+'</span>':'')+'</div></div>'+
-    '<div class="gs-sv-stats"><span><b>'+fmt(s.on)+'</b> / '+fmt(s.max)+'</span><span>playing</span></div>'+
-    '<button class="g-btn g-btn--sm g-btn--ink" data-copy="'+esc(s.ip)+'"><i data-g-icon="link"></i>Copy IP</button></div>';
+    '<div class="gs-sv-main"><b>'+esc(s.name)+'</b><span>'+esc(s.motd)+'</span><div class="gs-sv-tags">'+(s.mode?'<span class="g-pill g-pill--sm g-pill--soft">'+esc(s.mode)+'</span>':'')+(s.ver?'<span class="g-pill g-pill--sm g-pill--line">'+esc(s.ver)+'</span>':'')+'<span class="g-pill g-pill--sm g-pill--line">'+esc(s.ip)+'</span></div></div>'+
+    '<div class="gs-sv-acts">'+(s.site?'<a class="g-btn g-btn--sm" href="'+esc(s.site)+'" target="_blank" rel="noopener nofollow"><i data-g-icon="globe"></i>Website</a>':'')+
+    (s.discord?'<a class="g-btn g-btn--sm" data-g-accent="blue" href="'+esc(s.discord)+'" target="_blank" rel="noopener nofollow"><i data-g-icon="speech_bubble"></i>Discord</a>':'')+
+    '<button class="g-btn g-btn--sm g-btn--ink" data-copy="'+esc(s.ip)+'"><i data-g-icon="link"></i>Copy IP</button></div></div>';
 }
 function paintIcons(){}
 
@@ -383,7 +386,7 @@ function pageHome(){
      '<div class="gs-skins">'+trending.map(function(s,i){return skinCard(s,i+1);}).join('')+'</div></section>'+
    ad(0)+
    '<section class="s-sec"><div class="s-head"><h2 class="g-h2">Top servers</h2><a class="g-btn g-btn--sm" href="#/servers">All servers<i data-g-icon="arrow_right"></i></a></div>'+
-     '<div class="gs-servers">'+SERVERS.slice().sort(function(a,b){return b.on-a.on;}).slice(0,5).map(function(s,i){return serverRow(s,i+1);}).join('')+'</div></section>'+
+     '<div class="gs-servers">'+SERVERS.slice(0,5).map(function(s,i){return serverRow(s,i+1);}).join('')+'</div></section>'+
    '<div class="g-grid s-doors s-sec">'+
      '<a class="g-item" data-g-accent="blue" href="#/editor"><div class="g-cover"><div class="g-pattern" data-g-pattern="grid"></div><span class="g-cover-icon"><i data-g-icon="pencil"></i></span><span class="g-cover-word">Editor</span></div><h2 class="g-title"><b>Make a skin</b> <span class="g-by">paint it in 3D</span></h2></a>'+
      '<a class="g-item" data-g-accent="purple" href="#/capes"><div class="g-cover"><div class="g-pattern" data-g-pattern="spiral"></div><span class="g-cover-icon"><i data-g-icon="trophy"></i></span><span class="g-cover-word">Capes</span></div><h2 class="g-title"><b>Every cape</b> <span class="g-by">from 2010 to today</span></h2></a>'+
@@ -423,7 +426,7 @@ function pageSkin(id){
   if(!s){app.innerHTML='<div class="s-col s-top"><p class="gs-empty">Skin not found</p></div>';return;}
   var more=SKINS.filter(function(x){return x.id!==s.id;}).sort(function(a,b){return b.tags.filter(function(t){return s.tags.indexOf(t)>-1;}).length-a.tags.filter(function(t){return s.tags.indexOf(t)>-1;}).length;}).slice(0,5);
   app.innerHTML='<div class="s-col s-top"><div class="gs-detail">'+
-    '<div class="gs-stage" id="stage"></div>'+
+    '<div class="gs-stage" id="stage" data-g-accent="'+s.accent+'"></div>'+
     '<div class="gs-info"><div><span class="g-label" style="color:var(--g-muted)">Skin #'+s.id+'</span><h1>'+esc(s.kind)+'</h1></div>'+
       '<div class="g-card gs-credit"><div class="gs-avatar"><img src="'+faceIcon(s.tex)+'" alt=""></div><div><span>First worn by</span><b>'+esc(s.first)+'</b></div><a class="g-btn g-btn--sm" style="margin-left:auto" href="https://namemc.com/skin/'+s.nid+'" target="_blank" rel="noopener">On NameMC</a></div>'+
       '<dl class="gs-facts"><dt>Model</dt><dd>'+s.model+'</dd><dt>Found</dt><dd>NameMC trending, Dec 13, 2026</dd></dl>'+
@@ -514,13 +517,17 @@ function edKeys(e){if(!document.getElementById('paint'))return document.removeEv
 
 /* ---------- servers ---------- */
 function pageServers(q){
-  var mode=q.mode||'';
-  var list=SERVERS.filter(function(s){return!mode||s.mode===mode;}).sort(function(a,b){return b.on-a.on;});
-  var modes=[];SERVERS.forEach(function(s){if(s.mode&&modes.indexOf(s.mode)<0)modes.push(s.mode);});
-  function link(m){return '#/servers'+(m?'?mode='+encodeURIComponent(m):'');}
-  app.innerHTML='<div class="s-col s-top"><div class="s-head"><h1 class="g-h1">Servers</h1><span class="g-small">Players on '+esc(D.checked||'')+'</span></div>'+
-   '<div class="gs-filters"><a class="g-pill '+(!mode?'g-pill--solid':'g-pill--line')+'" href="'+link('')+'">All</a>'+modes.map(function(m){return '<a class="g-pill '+(mode===m?'g-pill--solid':'g-pill--line')+'" href="'+link(m)+'">'+esc(m)+'</a>';}).join('')+'</div>'+
-   '<div class="gs-servers">'+(list.length?list.map(function(s,i){return serverRow(s,i+1);}).join(''):'<p class="gs-empty">No servers</p>')+'</div>'+ad(1)+'</div>';
+  var mode=q.mode||'',p=Math.max(1,+q.p||1),per=25;
+  var list=SERVERS.filter(function(s){return!mode||s.mode===mode;});
+  var modes={};SERVERS.forEach(function(s){if(s.mode)modes[s.mode]=(modes[s.mode]||0)+1;});
+  var ml=Object.keys(modes).sort(function(a,b){return modes[b]-modes[a];});
+  var pages=Math.max(1,Math.ceil(list.length/per));p=Math.min(p,pages);
+  function link(m,pg){return '#/servers?'+(m?'mode='+encodeURIComponent(m)+'&':'')+(pg>1?'p='+pg:'');}
+  app.innerHTML='<div class="s-col s-top"><div class="s-head"><h1 class="g-h1">Servers</h1><span class="g-small">'+list.length+' servers</span></div>'+
+   '<div class="gs-filters"><a class="g-pill '+(!mode?'g-pill--solid':'g-pill--line')+'" href="'+link('')+'">All</a>'+ml.map(function(m){return '<a class="g-pill '+(mode===m?'g-pill--solid':'g-pill--line')+'" href="'+link(m)+'">'+esc(m)+'</a>';}).join('')+'</div>'+
+   '<div class="gs-servers">'+(list.length?list.slice((p-1)*per,p*per).map(function(s,i){return serverRow(s,(p-1)*per+i+1);}).join(''):'<p class="gs-empty">No servers</p>')+'</div>'+
+   (pages>1?'<div class="gs-pages"><a class="g-btn g-btn--sm g-btn--icon" aria-label="Previous page" href="'+link(mode,p-1)+'"'+(p===1?' aria-disabled="true"':'')+'><i data-g-icon="arrow_left"></i></a><span>Page '+p+' of '+pages+'</span><a class="g-btn g-btn--sm g-btn--icon" aria-label="Next page" href="'+link(mode,p+1)+'"'+(p===pages?' aria-disabled="true"':'')+'><i data-g-icon="arrow_right"></i></a></div>':'')+
+   ad(1)+'</div>';
 }
 
 /* ---------- capes ---------- */
@@ -571,9 +578,15 @@ function route(){
 }
 document.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(!b)return;var ip=b.dataset.copy;
   (navigator.clipboard?navigator.clipboard.writeText(ip):Promise.reject()).then(function(){GRUG.toast('Copied '+ip);},function(){GRUG.toast(ip);});});
-window.addEventListener('hashchange',route);
-Promise.all(SKINS.map(function(s){return loadImg('/skins/tex/'+s.nid+'.png').then(function(im){s.tex=im?toCanvas(im):makeSkin(s.id).canvas;});}).concat(
-  CAPES.map(function(c){return c.file?loadImg('/skins/capes/'+c.file+'.png').then(function(im){c.img=im;}):null;}))).then(route);
+/* textures load only where a page needs them: the 3D page, the editor and the capes */
+function needTex(){var r=parse(),p=r.parts[0],id=p==='skin'?+r.parts[1]:(p==='editor'?+r.q.skin:0),s=SKINS.find(function(x){return x.id===id;});
+  return s&&!s.tex?loadImg('/skins/tex/'+s.nid+'.png').then(function(im){s.tex=im?toCanvas(im):makeSkin(s.id).canvas;}):Promise.resolve();}
+var capesReady=null;
+function go(){var p=parse().parts[0];
+  if(p==='capes'&&!capesReady)capesReady=Promise.all(CAPES.map(function(c){return c.file?loadImg('/skins/capes/'+c.file+'.png').then(function(im){c.img=im;}):null;}));
+  Promise.all([needTex(),p==='capes'?capesReady:null]).then(route);}
+window.addEventListener('hashchange',go);
+go();
 })();
 </script>
 </body>

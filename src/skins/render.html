@@ -1,0 +1,28 @@
+<!doctype html><html><body style="margin:0;background:#888">
+<canvas id="c"></canvas>
+<script src="/static/vendor/skinview3d-3.4.2.bundle.js"></script>
+<script>
+const W=360,H=460;
+const v=new skinview3d.SkinViewer({canvas:document.getElementById('c'),width:W,height:H,preserveDrawingBuffer:true,renderPaused:true,pixelRatio:2,enableControls:false});
+v.background=null; v.fov=32; v.zoom=0.74; v.animation=null; v.autoRotate=false;
+const R=(o,x,y,z)=>{o.rotation.set(x||0,y||0,z||0);};
+const POSES={
+ stand:s=>{R(s.rightArm,0,0,-0.12);R(s.leftArm,0,0,0.12);R(s.head,0.05,-0.15,0);},
+ walk:s=>{R(s.rightArm,0.75,0,-0.05);R(s.leftArm,-0.75,0,0.05);R(s.rightLeg,-0.6);R(s.leftLeg,0.6);R(s.head,0,-0.1,0);},
+ wave:s=>{R(s.rightArm,0,0,-2.55);R(s.leftArm,0,0,0.1);R(s.head,0,-0.15,-0.08);R(s.rightLeg,0,0,-0.05);R(s.leftLeg,0,0,0.05);},
+ cheer:s=>{R(s.rightArm,0,0,-2.75);R(s.leftArm,0,0,2.75);R(s.head,-0.15,0,0);R(s.rightLeg,0,0,-0.12);R(s.leftLeg,0,0,0.12);},
+ run:s=>{R(s.rightArm,1.15,0,-0.1);R(s.leftArm,-1.15,0,0.1);R(s.rightLeg,-1.0);R(s.leftLeg,0.9);R(s.head,0.1,0,0);},
+ point:s=>{R(s.rightArm,-1.5,-0.1,0);R(s.leftArm,0,0,0.15);R(s.head,0,-0.3,0);R(s.leftLeg,0.2);R(s.rightLeg,-0.2);},
+};
+window.renderSkin=async(url,slim,pose,turn)=>{
+  const im=new Image(); await new Promise(ok=>{im.onload=ok;im.src=url;});
+  v.loadSkin(im,{model:slim?'slim':'default'});
+  const s=v.playerObject.skin; ['head','body','rightArm','leftArm','rightLeg','leftLeg'].forEach(p=>R(s[p]));
+  POSES[pose](s);
+  v.playerObject.rotation.set(0,turn,0);
+  v.camera.position.set(0,0,60); v.camera.rotation.set(0,0,0); v.adjustCameraDistance();
+  v.camera.position.y+=(window.CAMY??2); v.camera.lookAt(0,(window.LOOKY??0),0);
+  v.render();
+  return document.getElementById('c').toDataURL('image/png');
+};
+</script></body></html>
