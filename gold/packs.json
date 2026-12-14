@@ -1,0 +1,202 @@
+{
+ "note": "Free with Grug Gold (see gold/packs.js). Put a pack's zip at /static/gold-packs/<slug>.zip and set its file to true: only packs with a file are offered.",
+ "perMonth": 2,
+ "packs": [
+  {
+   "slug": "grug-characters-general-1",
+   "title": "Grug Characters: General 1 - 30 Rigged R6 Characters",
+   "cover": "https://img.itch.zone/aW1nLzMzNTY0NTg4LmdpZg==/315x250%23c/d9Xr8O.gif",
+   "itch": "https://polysw.itch.io/grug-characters-general-1",
+   "file": false
+  },
+  {
+   "slug": "grug-characters-fantasy-1",
+   "title": "Grug Characters: Fantasy 1 - 17 Rigged R6 Characters",
+   "cover": "https://img.itch.zone/aW1nLzMzNjA2MTU2LmdpZg==/315x250%23c/F4UqXP.gif",
+   "itch": "https://polysw.itch.io/grug-characters-fantasy-1",
+   "file": false
+  },
+  {
+   "slug": "summer-festival-avatars",
+   "title": "Summer Festival Avatars",
+   "cover": "https://img.itch.zone/aW1nLzMyNTYxMjcyLnBuZw==/315x250%23c/S1B12Q.png",
+   "itch": "https://polysw.itch.io/summer-festival-avatars",
+   "file": false
+  },
+  {
+   "slug": "brainrot-squad",
+   "title": "Brainrot Squad",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NjgyLnBuZw==/315x250%23c/qzTWZn.png",
+   "itch": "https://polysw.itch.io/brainrot-squad",
+   "file": false
+  },
+  {
+   "slug": "brainrot-mutations",
+   "title": "Brainrot Mutations",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NjkyLnBuZw==/315x250%23c/1Ch0RC.png",
+   "itch": "https://polysw.itch.io/brainrot-mutations",
+   "file": false
+  },
+  {
+   "slug": "blockwear-blocky-hats",
+   "title": "Party Pack - Blocky Hats & Outfits",
+   "cover": "https://img.itch.zone/aW1nLzMzMjAxNjgzLmdpZg==/315x250%23c/7Q%2Fnls.gif",
+   "itch": "https://polysw.itch.io/blockwear-blocky-hats",
+   "file": false
+  },
+  {
+   "slug": "blockwear-cute-blocky-hats",
+   "title": "Blockwear: Cute Blocky Hats",
+   "cover": "https://img.itch.zone/aW1nLzMzMjAzNzczLmdpZg==/315x250%23c/aLlrqz.gif",
+   "itch": "https://polysw.itch.io/blockwear-cute-blocky-hats",
+   "file": false
+  },
+  {
+   "slug": "grug-accessories-haunted-hollow",
+   "title": "Grug Accessories: Haunted Hollow - 30 Roblox R6 R15 Accessories",
+   "cover": "https://img.itch.zone/aW1nLzMzNjA2MzE1LmdpZg==/315x250%23c/iHCRxR.gif",
+   "itch": "https://polysw.itch.io/grug-accessories-haunted-hollow",
+   "file": false
+  },
+  {
+   "slug": "hats-headgear",
+   "title": "Hats & Headgear",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NjM4LnBuZw==/315x250%23c/m6vedb.png",
+   "itch": "https://polysw.itch.io/hats-headgear",
+   "file": false
+  },
+  {
+   "slug": "wings-capes-pet-gear",
+   "title": "Wings, Capes & Pet Gear",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NjY2LnBuZw==/315x250%23c/b0PqVE.png",
+   "itch": "https://polysw.itch.io/wings-capes-pet-gear",
+   "file": false
+  },
+  {
+   "slug": "bows-buns-blooms",
+   "title": "Bows, Buns & Blooms",
+   "cover": "https://img.itch.zone/aW1nLzMyNDEwNjczLnBuZw==/315x250%23c/%2BzXG2g.png",
+   "itch": "https://polysw.itch.io/bows-buns-blooms",
+   "file": false
+  },
+  {
+   "slug": "kawaii-critter-hats",
+   "title": "Kawaii Critter Hats",
+   "cover": "https://img.itch.zone/aW1nLzMyNDA4NTA1LnBuZw==/315x250%23c/fgUEov.png",
+   "itch": "https://polysw.itch.io/kawaii-critter-hats",
+   "file": false
+  },
+  {
+   "slug": "winter-wonderland-hats",
+   "title": "Winter Wonderland Hats",
+   "cover": "https://img.itch.zone/aW1nLzMyNDA4Mjc1LnBuZw==/315x250%23c/PWO%2Fxm.png",
+   "itch": "https://polysw.itch.io/winter-wonderland-hats",
+   "file": false
+  },
+  {
+   "slug": "y2k-pastel-goth-headwear",
+   "title": "Y2K & Pastel Goth Headwear",
+   "cover": "https://img.itch.zone/aW1nLzMyNDA4ODkxLnBuZw==/315x250%23c/I4Ix0%2F.png",
+   "itch": "https://polysw.itch.io/y2k-pastel-goth-headwear",
+   "file": false
+  },
+  {
+   "slug": "cozy-christmas-accessories",
+   "title": "Cozy Christmas Accessories",
+   "cover": "https://img.itch.zone/aW1nLzMyNjAzODYyLnBuZw==/315x250%23c/7MWURM.png",
+   "itch": "https://polysw.itch.io/cozy-christmas-accessories",
+   "file": false
+  },
+  {
+   "slug": "shred-season-goggles",
+   "title": "Shred Season Goggles",
+   "cover": "https://img.itch.zone/aW1nLzMyNjE1OTcyLnBuZw==/315x250%23c/T%2BAF1G.png",
+   "itch": "https://polysw.itch.io/shred-season-goggles",
+   "file": false
+  },
+  {
+   "slug": "blocky-cats",
+   "title": "Blocky Cats: Kittens & Wild Cats",
+   "cover": "https://img.itch.zone/aW1nLzMzMjEzMzc0LmdpZg==/315x250%23c/ZMju1F.gif",
+   "itch": "https://polysw.itch.io/blocky-cats",
+   "file": false
+  },
+  {
+   "slug": "blocky-pets",
+   "title": "Blocky Pets: Animated Pets & Critters",
+   "cover": "https://img.itch.zone/aW1nLzMzMjEyMjg2LmdpZg==/315x250%23c/Mc2LQb.gif",
+   "itch": "https://polysw.itch.io/blocky-pets",
+   "file": false
+  },
+  {
+   "slug": "pond-pals",
+   "title": "Pond Pals: Frogs & Axolotls",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NTg0LnBuZw==/315x250%23c/EcgVNk.png",
+   "itch": "https://polysw.itch.io/pond-pals",
+   "file": false
+  },
+  {
+   "slug": "mythic-pets",
+   "title": "Mythic Pets",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NjUxLnBuZw==/315x250%23c/VtRPb8.png",
+   "itch": "https://polysw.itch.io/mythic-pets",
+   "file": false
+  },
+  {
+   "slug": "pet-pals",
+   "title": "Pet Pals: Dogs, Cats & Critters",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NTExLnBuZw==/315x250%23c/FvPvDH.png",
+   "itch": "https://polysw.itch.io/pet-pals",
+   "file": false
+  },
+  {
+   "slug": "pixel-armory",
+   "title": "Pixel Armory: Weapons & Loot",
+   "cover": "https://img.itch.zone/aW1nLzMyNTA2MzM3LnBuZw==/315x250%23c/xiM0IW.png",
+   "itch": "https://polysw.itch.io/pixel-armory",
+   "file": false
+  },
+  {
+   "slug": "village-nature-props",
+   "title": "Village & Nature Props",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NzAzLnBuZw==/315x250%23c/h3XMnt.png",
+   "itch": "https://polysw.itch.io/village-nature-props",
+   "file": false
+  },
+  {
+   "slug": "loot-and-hatch",
+   "title": "Loot & Hatch",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NTk5LnBuZw==/315x250%23c/z5yHMr.png",
+   "itch": "https://polysw.itch.io/loot-and-hatch",
+   "file": false
+  },
+  {
+   "slug": "tycoon-obby-kit",
+   "title": "Tycoon & Obby Kit",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NjE1LnBuZw==/315x250%23c/EusP%2F8.png",
+   "itch": "https://polysw.itch.io/tycoon-obby-kit",
+   "file": false
+  },
+  {
+   "slug": "horror-materials",
+   "title": "Horror Materials: PBR + PS1/N64",
+   "cover": "https://img.itch.zone/aW1nLzMzNDkzMjgwLnBuZw==/315x250%23c/CkZDWe.png",
+   "itch": "https://polysw.itch.io/horror-materials",
+   "file": false
+  },
+  {
+   "slug": "super-boomer-pack",
+   "title": "Super Boomer Pack",
+   "cover": "https://img.itch.zone/aW1nLzMzNDkzNjcwLmdpZg==/315x250%23c/odUN%2FW.gif",
+   "itch": "https://polysw.itch.io/super-boomer-pack",
+   "file": false
+  },
+  {
+   "slug": "boomer-shooter-blasters",
+   "title": "Boomer Shooter Blasters: FPS Weapon Sprites",
+   "cover": "https://img.itch.zone/aW1nLzMzNTYzMzcwLmdpZg==/315x250%23c/pxdWTG.gif",
+   "itch": "https://polysw.itch.io/boomer-shooter-blasters",
+   "file": false
+  }
+ ]
+}

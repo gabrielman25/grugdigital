@@ -32,6 +32,7 @@
 <script src="/static/pearls.js" defer></script>
 <script src="/assets/gold.js" defer></script>
 <script src="/static/grug/site.js" defer></script>
+<script src="/gold/packs.js" defer></script>
 </head>
 <body class="g-root" data-g-accent="purple">
 <header class="g-band g-has-pattern">
@@ -41,6 +42,11 @@
     <div class="g-nav-links">
       <a href="/packs/"><i data-g-icon="cube"></i>Packs</a>
       <a href="/toolbox/"><i data-g-icon="wrench"></i>Tools</a>
+      <a href="/skins/"><i data-g-icon="person"></i>Skins</a>
+      <a href="/skins/#/editor"><i data-g-icon="pencil"></i>Editor</a>
+      <a href="/skins/#/servers"><i data-g-icon="globe"></i>Servers</a>
+      <a href="/skins/#/capes"><i data-g-icon="trophy"></i>Capes</a>
+      <a href="/skins/#/faq"><i data-g-icon="book"></i>FAQ</a>
       <a class="g-btn g-btn--ink g-btn--sm" href="/gold/" aria-current="page"><i data-g-icon="gem"></i>Gold</a>
     </div>
   </nav>
@@ -71,6 +77,11 @@
       </div>
     </div>
 
+    <section class="s-sec" id="packs" aria-labelledby="h-packs" hidden>
+      <div class="s-head"><h2 class="g-h2" id="h-packs">Free with Grug Gold</h2><span class="g-small" data-left></span></div>
+      <div class="g-grid g-grid--4 s-packs"></div>
+    </section>
+
     <section class="s-sec g-card" aria-label="Free and Gold">
       <table class="s-compare">
         <thead><tr><th></th><th>Free</th><th>Gold</th></tr></thead>
@@ -78,6 +89,7 @@
           <tr><td>Price</td><td>$0</td><td><span data-gold="price">$3</span> a month on Gumroad</td></tr>
           <tr><td>Daily Pearls</td><td>0</td><td data-gold="daily">20</td></tr>
           <tr><td>Monthly Pearls</td><td>0</td><td data-gold="monthly">200</td></tr>
+          <tr id="packsRow" hidden><td>Asset packs</td><td>Buy on itch.io</td><td>2 free every month</td></tr>
           <tr><td>Account</td><td>None</td><td>None. Your Gumroad key is your membership</td></tr>
           <tr><td>Devices</td><td>Any</td><td data-gold="phones">2</td></tr>
           <tr><td>Cancel</td><td></td><td>Any time, on Gumroad</td></tr>
@@ -119,11 +131,15 @@
   <div class="g-footer-cols">
     <ul>
       <li><a href="/packs/">Packs</a></li>
+      <li><a href="/skins/">Minecraft skins</a></li>
+      <li><a href="/skins/#/servers">Minecraft servers</a></li>
+      <li><a href="/skins/#/capes">Minecraft capes</a></li>
       <li><a href="/gold/">Grug Gold</a></li>
       <li><a href="/wallet/">Wallet</a></li>
     </ul>
     <ul>
       <li><a href="/toolbox/">Tools</a></li>
+      <li><a href="/roblox-to-minecraft/">Roblox to Minecraft skin converter</a></li>
       <li><a href="/studio/">Character Studio</a></li>
       <li><a href="/restaurants/">For restaurants</a></li>
     </ul>

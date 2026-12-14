@@ -279,7 +279,15 @@ const NAMES = ['PixelPip', 'BlockyBo', 'NovaNugget', 'TacoTurtle', 'SkyHopper', 
 const OUTFITS = ["aerobics", "breton-stripe", "builder", "business", "camo-hoodie", "chef", "cyberpunk", "festive", "firefighter", "football", "hiker", "karate", "linen-suit", "look-flannel", "look-grug", "look-medic", "look-racer", "look-ranger", "look-scavenger", "look-skater", "look-snow-rider", "mechanic", "mummy", "pirate", "police", "pumpkin", "royal", "scientist", "skeleton", "star-captain", "techwear", "tie-dye", "tuxedo", "vampire", "velvet-blazer", "viking", "witch", "wizard", "zombie"];
 const TONES = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac', '#d4a07a', '#a1665e', '#f5d0b0'];
 const HAIR = ['#2b1d14', '#4a3020', '#8a5a2b', '#d8b26a', '#1b1b1b', '#b5462e', '#e9e0c8', '#5a3b8c'];
-const KINDS = ['mc', 'r6', 'kn', 'mc', 'r6', 'mc', 'kn', 'r6', 'mc', 'r6', 'kn', 'mc', 'r6', 'mc'];
+/* About seven in ten of the other players are Minecraft characters in a real Minecraft skin from grugdigital.com/skins/
+   (the owner's call, December 2026): 10 of the 14 here, 4 of the 6 on phones. MC_SKINS is that list (skins/data.js);
+   each skin is made ready for this engine by /skins/skinfix.js (slim arms widened, the outer layer painted on). */
+const KINDS = ['mc', 'mc', 'r6', 'mc', 'mc', 'kn', 'mc', 'mc', 'r6', 'mc', 'mc', 'kn', 'mc', 'mc'];
+let MC_SKINS = [];
+const MC_SKINS_READY = fetch('/skins/data.js').then(r => r.ok ? r.text() : '').then(t => {
+  const i = t.indexOf('window.GS_DATA='); if (i < 0) return;
+  MC_SKINS = (JSON.parse(t.slice(i + 15).trim().replace(/;\s*$/, '')).skins || []).filter(s => s && s.nid);
+}).catch(() => {});
 const NPCS = [];
 const ACC_N = { eyewear: 15, earrings: 10, sound: 10, necklaces: 10, purses: 8, back: 8 };   // how many of each the bake made (acc/index.json)
 const HEADK = new Set(['eyewear', 'earrings', 'sound']);
@@ -298,6 +306,7 @@ function randomPieces(kind, round) {
   return { acc };
 }
 function randomLook(e) {
+  if (e.kind === 'mc') return Object.assign({}, e.look, { skin: Math.floor(Math.random() * 1e6) });   // another skin from the list
   return Object.assign({ outfit: pick(OUTFITS), shirt: pick(OUTFITS), pants: pick(OUTFITS), tone: e.look.tone, hair: Math.random() < .3 ? pick(HAIR) : e.look.hair }, randomPieces(e.kind, e.round));
 }
 function makeNpc(i) {
@@ -305,12 +314,12 @@ function makeNpc(i) {
   // roles: customizing (standing still, trying on looks), the obby, or wandering (and playing the rounds)
   const role = i % 7 === 3 || i === 12 ? 'custom' : i % 4 === 1 ? 'obby' : 'wander';
   const e = { id: i, name: NAMES[i % NAMES.length], kind,
-    look: { outfit: o, shirt: o, pants: o, tone: TONES[i % TONES.length], hair: HAIR[(i * 3) % HAIR.length] },
+    look: { outfit: o, shirt: o, pants: o, tone: TONES[i % TONES.length], hair: HAIR[(i * 3) % HAIR.length], skin: kind === 'mc' ? i * 5 + (rnd() * 1000 | 0) : null },
     x: 0, y: Y, z: 0, px: 0, py: Y, pz: 0, mx: 0, my: 0, mz: 0, w: 0.6, h: 1.8, onGround: false, fall: 0, yaw: rnd() * TAU, pyaw: 0,
     walk: 0, pwalk: 0, bob: 0, pbob: 0, tex: null, ready: false, kn: null, t: 0, j: null, cyc: 30 + i * 9,
     role, joined: role === 'wander', goal: null, wait: rnd() * 60 | 0, cp: 0, at: 0, stuck: 0, frozen: 0, clipT: 0 };
   e.knBody = ['medium', 'feminine', 'large', 'small'][i % 4];
-  e.round = (kind === 'mc' || kind === 'r6') && i % 4 !== 0;   // about three in four: the studio's round head (asked for once the world starts: askHeads)
+  e.round = kind === 'r6' && i % 4 !== 0;   // the Minecraft players keep their skin's own head   // about three in four: the studio's round head (asked for once the world starts: askHeads)
   setPos(e, 0.5, Y, 38);
   return e;
 }
@@ -745,12 +754,19 @@ const tplUrl = (id, part) => /^look-/.test(id) ? `/character/looks/${id.slice(5)
 // each look's picture is made once and kept: kind + clothes + skin + hair
 const TEX = new Map();
 function texFor(kind, look) {
-  const key = kind === 'mc' ? `mc|${look.outfit}|${look.tone}|${look.hair}` : `r6|${look.shirt}|${look.pants}|${look.tone}|${look.hair}`;
+  const key = kind === 'mc' ? (look.skin != null ? `mcskin|${look.skin}` : `mc|${look.outfit}|${look.tone}|${look.hair}`) : `r6|${look.shirt}|${look.pants}|${look.tone}|${look.hair}`;
   if (!TEX.has(key)) TEX.set(key, kind === 'mc' ? mcTexture(look) : r6Texture(look));
   return TEX.get(key);
 }
 // Minecraft: skin colour, the Wardrobe outfit converted to the skin layout, a face and hair
 async function mcTexture(look) {
+  if (look.skin != null) {   // a real skin from /skins/
+    await MC_SKINS_READY;
+    if (MC_SKINS.length && window.GrugSkinFix) {
+      const s = MC_SKINS[look.skin % MC_SKINS.length];
+      try { return glTex(GrugSkinFix.ready(await loadImg(`/skins/tex/${s.nid}.png`), s.model === 'slim'), false); } catch (err) {}
+    }
+  }
   const c = cnv(64, 64), x = c.getContext('2d');
   x.fillStyle = look.tone;
   for (const p of Object.values(SK_UV)) for (const f of Object.values(p)) x.fillRect(f[0], f[1], f[2], f[3]);
@@ -1834,7 +1850,7 @@ function start() {
   askHeads();
   readGear();
   NPCS.forEach(e => { if (GR() && Math.random() < .4) { const v = Math.random() < .5 ? GR().rollVariant() : 'normal'; e.gear = { pet: pick(GR().ITEMS).id + (v === 'normal' ? '' : '@' + v) }; } });   // some players have a pet
-  Promise.all([pieceIndex('hats'), pieceIndex('acc')]).then(() => NPCS.forEach(e => { if (e.round || Math.random() < .8) Object.assign(e.look, randomPieces(e.kind, e.round)); }));   // most players wear something (the round-headed ones always: glasses)
+  Promise.all([pieceIndex('hats'), pieceIndex('acc')]).then(() => NPCS.forEach(e => { if (e.look.skin == null && (e.round || Math.random() < .8)) Object.assign(e.look, randomPieces(e.kind, e.round)); }));   // the skinned players wear their skin as it is   // most players wear something (the round-headed ones always: glasses)
   G.phase = 'intermission'; G.t = 12;
   skyT0 = performance.now(); loadSkies();
   // the engine's touch buttons the lobby has no use for (sneak, debug, blocks, pause), the F5 chip and the crosshair

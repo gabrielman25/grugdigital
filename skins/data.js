@@ -1,9 +1,11 @@
 /* Grug Skins draft data (Dec 13, 2026).
    Skins: NameMC trending, textures from Mojang (textures.minecraft.net), credited to the first player NameMC shows wearing each;
    renders in skins/renders/ are made by src/skins/ (3D, a pose each, black outline).
-   Capes: Mojang's own textures. Servers: NameMC's list; description, version and icon from mcsrvstat.us;
+   Capes: Mojang's own textures. Ads: Grug Digital's own itch.io games and packs (polysw.itch.io), covers as itch gives them (315 x 250).
+   Servers: NameMC's list; description, version and icon from mcsrvstat.us;
    website and Discord links checked by hand (each invite resolves to a Discord server with the same name). */
 window.GS_DATA={
+ "updated": "2026-12-13",
  "skins": [
   {
    "id": 1,
@@ -1640,6 +1642,274 @@ window.GS_DATA={
    "icon": "spm-spworlds-ru.png",
    "site": "https://spworlds.ru/",
    "discord": null
+  }
+ ],
+ "ads": [
+  {
+   "kind": "acc",
+   "title": "Party Pack - Blocky Hats & Outfits",
+   "url": "https://polysw.itch.io/blockwear-blocky-hats",
+   "cover": "https://img.itch.zone/aW1nLzMzMjAxNjgzLmdpZg==/315x250%23c/7Q%2Fnls.gif",
+   "text": "23 hats, crowns, caps and helmets fitted to a blocky 8x8 head, with outfits to match."
+  },
+  {
+   "kind": "acc",
+   "title": "Blockwear: Cute Blocky Hats",
+   "url": "https://polysw.itch.io/blockwear-cute-blocky-hats",
+   "cover": "https://img.itch.zone/aW1nLzMzMjAzNzczLmdpZg==/315x250%23c/aLlrqz.gif",
+   "text": "10 cute hats, bows, ears and crowns fitted to a blocky 8x8 head."
+  },
+  {
+   "kind": "acc",
+   "title": "Grug Accessories: Haunted Hollow",
+   "url": "https://polysw.itch.io/grug-accessories-haunted-hollow",
+   "cover": "https://img.itch.zone/aW1nLzMzNjA2MzE1LmdpZg==/315x250%23c/iHCRxR.gif",
+   "text": "30 spooky 3D accessories for Roblox R6 characters: goggles, headphones, swords, bags and jewellery"
+  },
+  {
+   "kind": "acc",
+   "title": "Hats & Headgear",
+   "url": "https://polysw.itch.io/hats-headgear",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NjM4LnBuZw==/315x250%23c/m6vedb.png",
+   "text": "67 hats, crowns, helmets, goggles, glasses and masks fitted to a blocky 8x8 head."
+  },
+  {
+   "kind": "acc",
+   "title": "Wings, Capes & Pet Gear",
+   "url": "https://polysw.itch.io/wings-capes-pet-gear",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NjY2LnBuZw==/315x250%23c/b0PqVE.png",
+   "text": "Wings, capes, backpack and jetpack, mini pet hats and emote icons."
+  },
+  {
+   "kind": "acc",
+   "title": "Bows, Buns & Blooms",
+   "url": "https://polysw.itch.io/bows-buns-blooms",
+   "cover": "https://img.itch.zone/aW1nLzMyNDEwNjczLnBuZw==/315x250%23c/%2BzXG2g.png",
+   "text": "43 cute hairstyles, bows, clips, flowers, tiaras and hats fitted to a blocky 8x8 head."
+  },
+  {
+   "kind": "acc",
+   "title": "Kawaii Critter Hats",
+   "url": "https://polysw.itch.io/kawaii-critter-hats",
+   "cover": "https://img.itch.zone/aW1nLzMyNDA4NTA1LnBuZw==/315x250%23c/fgUEov.png",
+   "text": "12 cute critter hats for a blocky 8x8 head: animal hoods, ears, a sleeping cat, koala, kiwi and a goat mask."
+  },
+  {
+   "kind": "acc",
+   "title": "Winter Wonderland Hats",
+   "url": "https://polysw.itch.io/winter-wonderland-hats",
+   "cover": "https://img.itch.zone/aW1nLzMyNDA4Mjc1LnBuZw==/315x250%23c/PWO%2Fxm.png",
+   "text": "12 cozy winter and holiday hats for a blocky 8x8 head: ushanka, earmuffs, fur hood, Christmas tree hat and"
+  },
+  {
+   "kind": "acc",
+   "title": "Y2K & Pastel Goth Headwear",
+   "url": "https://polysw.itch.io/y2k-pastel-goth-headwear",
+   "cover": "https://img.itch.zone/aW1nLzMyNDA4ODkxLnBuZw==/315x250%23c/I4Ix0%2F.png",
+   "text": "12 Y2K and pastel goth headbands, bunny ears, hoods, halos and clips for a blocky 8x8 head."
+  },
+  {
+   "kind": "acc",
+   "title": "Cozy Christmas Accessories",
+   "url": "https://polysw.itch.io/cozy-christmas-accessories",
+   "cover": "https://img.itch.zone/aW1nLzMyNjAzODYyLnBuZw==/315x250%23c/7MWURM.png",
+   "text": "24 cozy Christmas head accessories: earmuffs, shades, earrings, necklaces and hair. GLB, FBX and OBJ."
+  },
+  {
+   "kind": "acc",
+   "title": "Shred Season Goggles",
+   "url": "https://polysw.itch.io/shred-season-goggles",
+   "cover": "https://img.itch.zone/aW1nLzMyNjE1OTcyLnBuZw==/315x250%23c/T%2BAF1G.png",
+   "text": "20 snowboard goggles: mirrored, gradient and retro lenses on striped straps. GLB, FBX and OBJ."
+  },
+  {
+   "kind": "char",
+   "title": "Grug Characters: General 1",
+   "url": "https://polysw.itch.io/grug-characters-general-1",
+   "cover": "https://img.itch.zone/aW1nLzMzNTY0NTg4LmdpZg==/315x250%23c/d9Xr8O.gif",
+   "text": "30 rigged blocky R6 characters, 27 animations each. GLB, Roblox shirt and pants templates. Ben is free."
+  },
+  {
+   "kind": "char",
+   "title": "Grug Characters: Fantasy 1",
+   "url": "https://polysw.itch.io/grug-characters-fantasy-1",
+   "cover": "https://img.itch.zone/aW1nLzMzNjA2MTU2LmdpZg==/315x250%23c/F4UqXP.gif",
+   "text": "17 rigged blocky R6 fantasy characters with painted outfits and 3D accessories"
+  },
+  {
+   "kind": "char",
+   "title": "Summer Festival Avatars",
+   "url": "https://polysw.itch.io/summer-festival-avatars",
+   "cover": "https://img.itch.zone/aW1nLzMyNTYxMjcyLnBuZw==/315x250%23c/S1B12Q.png",
+   "text": "4 faceless rigged summer avatars, plus every outfit piece, 4 base bodies and 16 head accessories to mix."
+  },
+  {
+   "kind": "char",
+   "title": "Brainrot Squad",
+   "url": "https://polysw.itch.io/brainrot-squad",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NjgyLnBuZw==/315x250%23c/qzTWZn.png",
+   "text": "16 original animated brainrot characters: croissant crocodiles, toaster legends, burger gorillas and more."
+  },
+  {
+   "kind": "char",
+   "title": "Brainrot Mutations",
+   "url": "https://polysw.itch.io/brainrot-mutations",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NjkyLnBuZw==/315x250%23c/1Ch0RC.png",
+   "text": "All 16 brainrot characters in Golden, Diamond, Rainbow, Shadow and Neon (80 animated models)."
+  },
+  {
+   "kind": "game",
+   "title": "Drawbridge Simulator",
+   "url": "https://polysw.itch.io/drawbridge-sim-2027",
+   "cover": "https://img.itch.zone/aW1nLzMzNzkxNDI3LmdpZg==/315x250%23c/%2FFQ75%2B.gif",
+   "text": "A drawbridge simulator where you operate a drawbridge: raise it for boats, lower it for cars. Play free in"
+  },
+  {
+   "kind": "game",
+   "title": "Spillway: Dam Simulator",
+   "url": "https://polysw.itch.io/spillway-dam-simulator",
+   "cover": "https://img.itch.zone/aW1nLzMzNzkxMTIzLmdpZg==/315x250%23c/8zAf8U.gif",
+   "text": "A dam simulator where you control the floodgates of a hydroelectric dam. Play free in your browser."
+  },
+  {
+   "kind": "game",
+   "title": "Tides & Tackle",
+   "url": "https://polysw.itch.io/tidesandtackle",
+   "cover": "https://img.itch.zone/aW1nLzMyNDcxNTU0LnBuZw==/315x250%23c/vMyFwm.png",
+   "text": "Build your boat, merge your parts and hold the convoy against pirate waves."
+  },
+  {
+   "kind": "tool",
+   "title": "CHROMA",
+   "url": "https://polysw.itch.io/grug-3d-chroma",
+   "cover": "https://img.itch.zone/aW1nLzMzMzYzNzI5LmdpZg==/315x250%23c/iJC7Mi.gif",
+   "text": "Engine that exports real ROMs for NES, Game Boy Color (ModRetro Chromatic), Sega Game Gear, Playdate console."
+  },
+  {
+   "kind": "tool",
+   "title": "Grug 3D 4",
+   "url": "https://polysw.itch.io/grug-3d-4",
+   "cover": "https://img.itch.zone/aW1nLzMyMzMxMjg1LmdpZg==/315x250%23c/CZ7P8%2B.gif",
+   "text": "Make 3D games with Scratch-style blocks. Export to Roblox, Scratch and Steam."
+  },
+  {
+   "kind": "tool",
+   "title": "Liminal: Backrooms Level Editor",
+   "url": "https://polysw.itch.io/liminal-backrooms-level-editor",
+   "cover": "https://img.itch.zone/aW1nLzMyOTM2NzY3LnBuZw==/315x250%23c/pB0vp2.png",
+   "text": "Walk endless PS1 liminal worlds free & download them as 3D models. Build your own with the full editor."
+  },
+  {
+   "kind": "tool",
+   "title": "Grug Icon Studio",
+   "url": "https://polysw.itch.io/grug-icon-studio",
+   "cover": "https://img.itch.zone/aW1nLzMyNDUxMzcyLmdpZg==/315x250%23c/JbTXm4.gif",
+   "text": "87 animated Roblox UI icons and an editor to make your own. Export Luau, SVG and GIF."
+  },
+  {
+   "kind": "pets",
+   "title": "Blocky Cats: Kittens & Wild Cats",
+   "url": "https://polysw.itch.io/blocky-cats",
+   "cover": "https://img.itch.zone/aW1nLzMzMjEzMzc0LmdpZg==/315x250%23c/ZMju1F.gif",
+   "text": "16 animated house cats and wild cats for a blocky 8x8 head, with walk and idle animations."
+  },
+  {
+   "kind": "pets",
+   "title": "Blocky Pets: Animated Pets & Critters",
+   "url": "https://polysw.itch.io/blocky-pets",
+   "cover": "https://img.itch.zone/aW1nLzMzMjEyMjg2LmdpZg==/315x250%23c/Mc2LQb.gif",
+   "text": "20 animated pets and critters for a blocky 8x8 head, with walk and idle animations."
+  },
+  {
+   "kind": "pets",
+   "title": "Pond Pals: Frogs & Axolotls",
+   "url": "https://polysw.itch.io/pond-pals",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NTg0LnBuZw==/315x250%23c/EcgVNk.png",
+   "text": "Frogs, toads, axolotls, salamanders and a glowing newt (14 animated amphibians)."
+  },
+  {
+   "kind": "pets",
+   "title": "Mythic Pets",
+   "url": "https://polysw.itch.io/mythic-pets",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NjUxLnBuZw==/315x250%23c/VtRPb8.png",
+   "text": "Unicorns, baby dragons, bats, a spirit fox and a void cat (12 animated pets)."
+  },
+  {
+   "kind": "pets",
+   "title": "Pet Pals: Dogs, Cats & Critters",
+   "url": "https://polysw.itch.io/pet-pals",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NTExLnBuZw==/315x250%23c/FvPvDH.png",
+   "text": "35 animated everyday pets plus 10 pet-care props (dog house, beds, bowls, toys)."
+  },
+  {
+   "kind": "kit",
+   "title": "Pixel Armory: Weapons & Loot",
+   "url": "https://polysw.itch.io/pixel-armory",
+   "cover": "https://img.itch.zone/aW1nLzMyNTA2MzM3LnBuZw==/315x250%23c/xiM0IW.png",
+   "text": "35 chunky swords, axes, bows, shields, potions, gems and a treasure chest."
+  },
+  {
+   "kind": "kit",
+   "title": "Village & Nature Props",
+   "url": "https://polysw.itch.io/village-nature-props",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NzAzLnBuZw==/315x250%23c/h3XMnt.png",
+   "text": "Trees, bushes, rocks, camp gear, market stall, furniture, fountain, street props and more."
+  },
+  {
+   "kind": "kit",
+   "title": "Loot & Hatch",
+   "url": "https://polysw.itch.io/loot-and-hatch",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NTk5LnBuZw==/315x250%23c/z5yHMr.png",
+   "text": "7 rarity eggs, 4 lucky blocks and spinning pickups: coins, gems, potions, swords and more."
+  },
+  {
+   "kind": "kit",
+   "title": "Tycoon & Obby Kit",
+   "url": "https://polysw.itch.io/tycoon-obby-kit",
+   "cover": "https://img.itch.zone/aW1nLzMyMjg3NjE1LnBuZw==/315x250%23c/EusP%2F8.png",
+   "text": "Droppers, conveyors, buy buttons, cash, checkpoints, jump/speed pads, kill bricks, podium, VIP door."
+  },
+  {
+   "kind": "kit",
+   "title": "Horror Materials",
+   "url": "https://polysw.itch.io/horror-materials",
+   "cover": "https://img.itch.zone/aW1nLzMzNDkzMjgwLnBuZw==/315x250%23c/CkZDWe.png",
+   "text": "48 seamless horror materials as full PBR sets up to 4K, plus PS1 and N64 retro versions. CC0."
+  },
+  {
+   "kind": "kit",
+   "title": "Super Boomer Pack",
+   "url": "https://polysw.itch.io/super-boomer-pack",
+   "cover": "https://img.itch.zone/aW1nLzMzNDkzNjcwLmdpZg==/315x250%23c/odUN%2FW.gif",
+   "text": "49 seamless retro FPS textures with height maps for parallax occlusion, plus a walkable maze preview."
+  },
+  {
+   "kind": "kit",
+   "title": "Boomer Shooter Blasters",
+   "url": "https://polysw.itch.io/boomer-shooter-blasters",
+   "cover": "https://img.itch.zone/aW1nLzMzNTYzMzcwLmdpZg==/315x250%23c/pxdWTG.gif",
+   "text": "18 retro first-person guns in 8 skins, with shoot, reload and melee animations, in the Doom palette."
+  },
+  {
+   "kind": "kit",
+   "title": "Grug's 8x8 Pixel Fonts & UI Kit",
+   "url": "https://polysw.itch.io/glyphworks-8x8",
+   "cover": "https://img.itch.zone/aW1nLzMzMDUxMjUwLmdpZg==/315x250%23c/Qqo7LZ.gif",
+   "text": "8x8 and 16x16 fonts"
+  },
+  {
+   "kind": "kit",
+   "title": "8x8 castle pack",
+   "url": "https://polysw.itch.io/castle8x8",
+   "cover": "https://img.itch.zone/aW1nLzMzMDUwOTIxLmdpZg==/315x250%23c/uHY%2FmK.gif",
+   "text": "tileset"
+  },
+  {
+   "kind": "kit",
+   "title": "Retro Handheld Console",
+   "url": "https://polysw.itch.io/retro-handheld-3d-model",
+   "cover": "https://img.itch.zone/aW1nLzMzMzI2MjUyLnBuZw==/315x250%23c/dU8OHE.png",
+   "text": "Free CC0 retro handheld + cartridge in GLB, 8 colourways. Press any key to swap palette."
   }
  ]
 };

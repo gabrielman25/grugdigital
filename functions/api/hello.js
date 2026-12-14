@@ -12,6 +12,11 @@
      address. Answers they didn't give say so. The message is a Discord card: one emoji line per thing, coloured by what
      they play, with `pic` (a bust of their character from the editor, a small JPEG) as its picture when it came.
    - { plays: 'roblox' | 'minecraft' | 'both' }: the older message (the itch.io page's answer alone), still accepted.
+   - { made: { user, res, avatar }, skin }: a skin made on /skins/ from a Roblox username (the owner's call, December 2026:
+     so he can check each one and add good ones to the converter's Skins himself). `user` must have a Roblox username's
+     shape, `res` is 64 or 128, `avatar` (the player's Roblox picture) is used only when it is on Roblox's own picture
+     server (*.rbxcdn.com), and `skin` must be a PNG data URL (checked by its first bytes), sent as a file named after the
+     user. SEND_USERNAMES off leaves the name out (the skin and picture still come).
 
    The webhook address is the Cloudflare Pages secret DISCORD_WEBHOOK (Settings → Variables and Secrets) when it is set,
    otherwise WEBHOOK below (in this public repo, the owner's call); it is never on a page. Anyone holding the address
@@ -71,6 +76,12 @@ function picOf(pic) {
   try { const b = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0)); return b[0] === 0xff && b[1] === 0xd8 ? b : null; } catch (e) { return null; }
 }
 const COLOUR = { roblox: 0xe2231a, minecraft: 0x9be338, both: 0x6c00ff };
+// a skin made on /skins/: a PNG, 64 x 64 or 128 x 128 (a few kilobytes)
+function pngOf(pic) {
+  const m = typeof pic === 'string' && /^data:image\/png;base64,([A-Za-z0-9+/=]{100,120000})$/.exec(pic);
+  if (!m) return null;
+  try { const b = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0)); return b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 ? b : null; } catch (e) { return null; }
+}
 
 export async function onRequest({ request, env, waitUntil }) {
   if (request.method !== 'POST') return done(405);
@@ -91,6 +102,18 @@ export async function onRequest({ request, env, waitUntil }) {
       form.append('files[0]', new Blob([pic], { type: 'image/jpeg' }), 'avatar.jpg');
       req = { method: 'POST', body: form };
     } else req = { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) };
+  } else if (d && d.made && typeof d.made === 'object') {
+    const png = pngOf(d.skin); if (!png) return done(400);
+    const user = SEND_USERNAMES && typeof d.made.user === 'string' && /^[A-Za-z0-9_]{3,20}$/.test(d.made.user) ? d.made.user : '';
+    const res = d.made.res === 128 ? 'x16 (128 \u00d7 128)' : 'x8 (64 \u00d7 64)';
+    let av = ''; try { const u = new URL(String(d.made.avatar || '')); if (u.protocol === 'https:' && /(^|\.)rbxcdn\.com$/.test(u.hostname)) av = u.href; } catch (e) {}
+    const file = (user || 'skin') + '-minecraft-skin.png';
+    const embed = { title: '\u{1F9F1} Skin made on Skins', description: (user ? '\u{1F464} `' + user + '`\n' : '') + (d.made.from === 'item' ? '\u{1F5BC}\uFE0F From a catalog picture they dropped in\n' : '') + '\u{1F4CF} ' + res + '\n\u{1F4CE} The skin file is attached', color: 0x2c7d46, image: { url: 'attachment://' + file } };
+    if (av) embed.thumbnail = { url: av };
+    const form = new FormData();
+    form.append('payload_json', JSON.stringify({ username: 'Roblox to Minecraft', embeds: [embed], allowed_mentions: { parse: [] }, attachments: [{ id: 0, filename: file }] }));
+    form.append('files[0]', new Blob([png], { type: 'image/png' }), file);
+    req = { method: 'POST', body: form };
   } else if (d && PLAYS[d.plays]) {
     req = { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'Roblox to Minecraft', content: `New visitor from itch.io \u00b7 **${PLAYS[d.plays]}**`, allowed_mentions: { parse: [] } }) };
   } else return done(400);

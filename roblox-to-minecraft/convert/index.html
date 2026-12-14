@@ -855,6 +855,7 @@ body.touch .app.playing .invite{bottom:auto;top:calc(5.4rem + env(safe-area-inse
     <button class="grip" id="grip" type="button" aria-label="Bigger"><svg viewBox="0 0 24 24"><path d="M6 9l6-6 6 6M6 15l6 6 6-6"/></svg></button>
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="avatars" data-for="mc" aria-selected="true">Avatars</button>
+      <button role="tab" data-tab="skins" data-for="mc" aria-selected="false">Skins</button>
       <button role="tab" data-tab="clothing" data-for="mc" aria-selected="false">Clothing</button>
       <button role="tab" data-tab="body" data-for="mc" aria-selected="false">Body</button>
       <button role="tab" data-tab="hats" data-for="mc" aria-selected="false">Hats</button>
@@ -870,6 +871,9 @@ body.touch .app.playing .invite{bottom:auto;top:calc(5.4rem + env(safe-area-inse
     <div class="pane" data-pane="avatars" role="tabpanel">
       
       <div class="grid" id="players"></div>
+    </div>
+    <div class="pane" data-pane="skins" role="tabpanel" hidden>
+      <div class="grid" id="mcSkins"></div>
     </div>
     <div class="pane" data-pane="clothing" role="tabpanel" hidden>
       <div class="chips" id="chips">
@@ -1002,6 +1006,8 @@ body.touch .app.playing .invite{bottom:auto;top:calc(5.4rem + env(safe-area-inse
 
 <script src="/static/pearls.js"></script>
 <script src="studio.js"></script>
+<script src="/skins/data.js"></script>
+<script src="/skins/skinfix.js"></script>
 <script src="vcursor.js"></script>
 <script src="headmaker.js"></script>
 <script src="play/gear.js"></script>
@@ -1132,6 +1138,7 @@ async function fromRoblox(a){   // one of a player's items: { id, name, type, th
 /* ---------- a player: their classic clothes and body colours ---------- */
 const partsOf = body => body ? Object.fromEntries(Object.entries(PART).map(([k, p]) => [p, body[k]])) : null;
 async function wearPlayer(p){
+  clearFull();
   remember();
   let got = 0, failed = 0;
   for (const kind of KINDS) {
@@ -1240,12 +1247,14 @@ $('#closet').addEventListener('click', async e => {
   const b = e.target.closest('.t'); if (!b) return;
   if (b.dataset.act === 'find') return findPlayer();
   const it = db.items.find(i => i.id === b.dataset.item); if (!it) return;
+  clearFull();
   remember();
   db.worn[it.kind] = db.worn[it.kind] === it.id ? null : it.id;   // tap to put on, tap again to take off
   await changed();
 });
 $('#tones').addEventListener('click', async e => {
   const b = e.target.closest('.t'); if (!b) return;
+  clearFull();
   remember();
   if (b.dataset.tone) { db.tone = b.dataset.tone; db.parts = null; }
   else { const p = db.players.find(x => x.id === +b.dataset.parts); if (p) db.parts = partsOf(p.body); }
@@ -1527,6 +1536,7 @@ $('#skinCard').addEventListener('click', e => { if (e.target === $('#skinCard'))
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#skinCard').hidden) closeSkin(); });
 $('#skinGo').addEventListener('click', () => {
   if (body !== 'mc') return getTemplates();
+  if (fullNow) return getSkin();   // a skin from Skins: nobody's Roblox clothes on
   const k = wornKey();
   if (k === '-,-,-' || (db.owned || []).includes(k)) return getSkin();   // nothing of anyone else's on, or already said
   $('#ownOk').checked = false; $('#ownGo').disabled = true; skinStep('own'); $('#ownOk').focus();
@@ -1797,13 +1807,57 @@ const visitAdd = (k, v) => { if (k in VISIT) { if (typeof VISIT[k] === 'number' 
   window.grugVisitNow = () => ({ ...VISIT, users: [...VISIT.users], bodies: [...VISIT.bodies], follow: [...VISIT.follow] });   // for tests: what would be sent
 }
 
+/* ---------- Skins (December 2026, the owner's call): the Minecraft skins on grugdigital.com/skins/ (skins/data.js), to wear
+   as they are. A picked skin takes the place of the converted one: MC.skinDataURL() gives it to the stage and the pop-up
+   (made ready for the engine by /skins/skinfix.js: slim arms widened, the outer layer painted on), and MC.download() saves
+   the skin's own file (doubled for x16). Picking a player, a piece of clothing or a skin tone takes it off. Not in the
+   itch.io build, which has no /skins/: the tab goes when the list isn't there. ---------- */
+const SKLIST = (window.GS_DATA && GS_DATA.skins) || [];
+if (!SKLIST.length || !window.GrugSkinFix) { const t = document.querySelector('.tabs [data-tab="skins"]'); if (t) t.remove(); }
+const FULL = new Map();
+let fullNow = null;
+function fullOf(nid){
+  if (!FULL.has(nid)) FULL.set(nid, (async () => {
+    const s = SKLIST.find(x => x.nid === nid) || {}, F = window.GrugSkinFix, im = await loadImg('/skins/tex/' + nid + '.png');
+    const orig = cnv(64, 64); orig.getContext('2d').drawImage(im, 0, 0);
+    const game = F.ready(orig, s.model === 'slim');
+    return { name: s.first || 'skin', 64: game.toDataURL('image/png'), 128: F.hd(game).toDataURL('image/png'), file: { 64: orig.toDataURL('image/png'), 128: F.hd(orig).toDataURL('image/png') } };
+  })());
+  return FULL.get(nid);
+}
+const mcSkinURL = MC.skinDataURL, mcDownload = MC.download;
+MC.skinDataURL = () => fullNow ? fullNow[MC.get().res === 64 ? 64 : 128] : mcSkinURL();
+MC.download = async () => {
+  if (!fullNow) return mcDownload();
+  const res = MC.get().res === 64 ? 64 : 128, file = 'minecraft-skin-' + fullNow.name.replace(/[^A-Za-z0-9_]+/g, '') + (res === 128 ? '-hd' : '') + '.png';
+  const a = document.createElement('a'); a.href = fullNow.file[res]; a.download = file; document.body.appendChild(a); a.click(); a.remove();
+  return { file, res };
+};
+function drawSkins(){
+  const g = $('#mcSkins'); if (!g || !SKLIST.length) return;
+  g.innerHTML = SKLIST.map(s => tile(db.full === s.nid ? 'on' : '', `<img alt="" loading="lazy" src="/skins/renders/${esc(s.nid)}.webp">`, s.first, `data-skin="${esc(s.nid)}" title="First worn by ${esc(s.first)}"`)).join('');
+}
+function clearFull(){ if (!db.full) return; db.full = null; fullNow = null; persist(); drawSkins(); }
+$('#mcSkins').addEventListener('click', async e => {
+  const b = e.target.closest('.t[data-skin]'); if (!b) return;
+  if (db.full === b.dataset.skin) { clearFull(); sendSkin(); skinPic(); return; }   // tap again to take it off
+  b.classList.add('busy');
+  try {
+    fullNow = await fullOf(b.dataset.skin); db.full = b.dataset.skin;
+    db.look.mcHead = 'cube'; syncMcHead(); sendHead(true);   // the skin's own head, not the round one
+    persist(); drawSkins(); sendSkin(); skinPic(); toast('Skin on');
+  } catch (err) { console.error(err); toast('Try again'); } finally { b.classList.remove('busy'); }
+});
+
 /* ---------- start (?user=name looks a player up straight away) ---------- */
 (async () => {
   await MC.whenReady;
   if (db.res !== 64 && db.res !== 128) db.res = 128;
   showRes(); await MC.set({ res: db.res });
   KINDS.forEach(k => { if (db.worn[k] && !db.items.some(i => i.id === db.worn[k])) db.worn[k] = null; });
-  draw(); await wear(); showUndo(); skinPic(); drawRK();
+  draw(); await wear();
+  if (db.full && SKLIST.some(s => s.nid === db.full)) { try { fullNow = await fullOf(db.full); sendSkin(); } catch (e) { db.full = null; } } else db.full = null;
+  drawSkins(); showUndo(); skinPic(); drawRK();
   const q = new URLSearchParams(location.search).get('user');
   if (q) lookup(q);
   else { startCard.hidden = false; setTimeout(() => $('#startName').focus(), 50); }   // every visit (December 14, the owner's call): a username or an example first

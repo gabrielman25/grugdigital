@@ -152,6 +152,8 @@ def build_pages(G):
                       graph=[{'@type': 'WebPage', 'url': SITE + u, 'name': t, 'isPartOf': {'@id': SITE + '/#site'}, 'publisher': {'@id': SITE + '/#org'}}], images=[]))
     P.append(roblox_to_minecraft())
     P.append(dict(sitemap_only=True, url=SITE + '/roblox-to-minecraft/convert/', images=[]))
+    # /skins/ (December 2026): skins, the editor, servers, capes and the converter box; its head is written by hand
+    P.append(dict(sitemap_only=True, url=SITE + '/skins/', images=[]))
     for f, u in [('tizzy/index.html', '/tizzy/'), ('itch/index.html', '/itch/')]:   # promo landing pages (noindex): just the share card
         P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=OG['studio'], og_alt='Custom Roblox avatars made in the Grug Avatar Studio', graph=None, images=[], nositemap=True))
     # the site directory (/directory/): every page in a 1998 look; its head is written by hand, so it is in the sitemap only
@@ -209,10 +211,10 @@ def roblox_to_minecraft():
              'duration': 'PT3M34S', 'publisher': {'@id': SITE + '/#org'}}
     howto = {'@type': 'HowTo', 'name': 'How to convert a Roblox shirt to a Minecraft skin', 'totalTime': 'PT1M', 'tool': {'@type': 'HowToTool', 'name': 'Roblox to Minecraft Skin Converter'},
              'image': img(shots[1]), 'step': [{'@type': 'HowToStep', 'position': k + 1, 'name': n, 'text': t, 'url': url + '#how'} for k, (n, t) in enumerate([
-                 ('Type a Roblox username', "Open the converter and type any player's username in Avatars."),
-                 ('Their clothes go on', 'Their classic shirt, T-shirt, pants and body colours go on your Minecraft character in 3D.'),
-                 ('Change what you like', 'Tap pieces in Clothing to take them off or put them back, or pick a skin tone in Body.'),
-                 ('Save the skin', 'Choose 64 × 64 or HD 128 × 128 and press Save.')])]}
+                 ('Type a Roblox username', "Type yours, or any player's, in the box at the top of Skins."),
+                 ('Their outfit becomes a skin', 'Their classic shirt, T-shirt, pants and body colours go on a Minecraft character in 3D.'),
+                 ('Pick a size', 'x8 (64 × 64) for Java and Bedrock, or HD x16 (128 × 128) for Bedrock.'),
+                 ('Download it, or play', 'Save the skin, or wear it in the online minigames.')])]}
     faq = {'@type': 'FAQPage', 'url': url + '#questions', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in RTM_FAQ]}
     page = {'@type': 'WebPage', '@id': url, 'url': url, 'name': 'Roblox to Minecraft Skin Converter', 'description': desc, 'isPartOf': {'@id': SITE + '/#site'},
             'publisher': {'@id': SITE + '/#org'}, 'about': {'@id': url + '#app'}, 'mainEntity': {'@id': url + '#app'}, 'primaryImageOfPage': img(og), 'inLanguage': 'en'}

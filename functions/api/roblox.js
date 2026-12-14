@@ -8,6 +8,10 @@
 
    GET /api/roblox?thumbs=<id>,… gives { thumbs: { id: url } }: full-body pictures for the converter's example tiles.
 
+   GET /api/roblox?item=<catalog link or asset id> gives { item: { id, name, type, thumb } } for one classic Shirt, Pants or
+   T-Shirt (type as in items above, thumb its 420 x 420 catalog picture), for "Export by individual accessory" on /skins/;
+   anything else answers { error: 'notclothes' }, an unknown id { error: 'notfound' }.
+
    Only classic clothing is listed (the owner's call): 3D layered clothing and accessories aren't pictures the converter
    can read. The thumbnails are Roblox's catalog pictures on tr.rbxcdn.com, which do send CORS headers, so the page fetches
    them itself. Errors: { error: 'name' | 'notfound' | 'roblox' } with 400, 200 or 502 (never 404: the middleware would
@@ -99,8 +103,24 @@ async function thumbs(ids) {
   return out;
 }
 
+const ASSET_TYPE = { 2: 'TShirt', 11: 'Shirt', 12: 'Pants' };
+async function oneItem(q){
+  const m = /roblox\.com\/(?:[a-z-]+\/)?(?:catalog|library)\/(\d{1,15})/i.exec(q || '') || /^\s*(\d{1,15})\s*$/.exec(q || '');
+  if (!m) return json({ error: 'name' }, 400);
+  try {
+    const d = await rb(`https://economy.roblox.com/v2/assets/${m[1]}/details`);
+    if (!d || !d.AssetId) return json({ error: 'notfound' });
+    const type = ASSET_TYPE[d.AssetTypeId];
+    if (!type) return json({ error: 'notclothes' });
+    const pics = await thumbs([d.AssetId]);
+    if (!pics[d.AssetId]) return json({ error: 'roblox' }, 502);
+    return json({ item: { id: d.AssetId, name: String(d.Name || '').slice(0, 80), type, thumb: pics[d.AssetId] } });
+  } catch (e) { return json({ error: 'roblox', detail: String(e.message || e).slice(0, 160) }, 502); }
+}
+
 export async function onRequestGet({ request }) {
   const sp = new URL(request.url).searchParams, q = sp.get('user');
+  if (sp.has('item')) return oneItem(sp.get('item'));
   // ?thumbs=<id>,<id>,… : just the full-body pictures (150 x 150) of up to 20 players, for the example tiles
   if (sp.has('thumbs')) {
     const ids = (sp.get('thumbs') || '').split(',').filter(x => /^\d{1,15}$/.test(x)).slice(0, 20);
