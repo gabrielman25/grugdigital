@@ -2,12 +2,14 @@
    December 2026: light analytics, so he can see who comes and what for).
 
    Body (JSON), either
-   - { visit: { part, users, plays, why, device, from, pick, conv, dl, res, tpl, game, joins, shop, bodies, follow, min } }: one
+   - { visit: { part, tag, visits, users, plays, why, device, from, pick, conv, dl, res, tpl, game, joins, shop, bodies, follow, min } }: one
      visit, sent by the converter when the page is put away (part 2, 3… when they came back and did more). Every value is
      checked against a fixed list or clamped to a small number, and the line is built only from this file's own words.
      The one exception is `users` (the owner's call, December 14, 2026, for testing): the Roblox usernames they looked
      up, each kept only if it has a Roblox username's shape (3 to 20 letters, digits or _), at most five, shown in code
-     marks. SEND_USERNAMES turns them off. No name, no address, no id. Answers they didn't give say so.
+     marks. SEND_USERNAMES turns them off. `tag` and `visits`: the device's tag (a word from TAG_WORDS and three digits,
+     made at random and kept in that browser) and how many visits it has made, so repeat visits show. No name, no
+     address. Answers they didn't give say so. The message is one emoji line per thing.
    - { plays: 'roblox' | 'minecraft' | 'both' }: the older message (the itch.io page's answer alone), still accepted.
 
    The webhook address is the Cloudflare Pages secret DISCORD_WEBHOOK (Settings → Variables and Secrets) when it is set,
@@ -33,28 +35,32 @@ const list = (a, map) => (Array.isArray(a) ? a : []).filter(k => Object.hasOwn(m
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const done = (status = 204) => new Response(null, { status, headers: { 'cache-control': 'no-store' } });
 
+// the device tags' words (the converter's TAG_WORDS: keep the two lists the same)
+const TAG_WORDS = new Set(['Otter', 'Panda', 'Fox', 'Koala', 'Tiger', 'Llama', 'Moose', 'Gecko', 'Falcon', 'Badger', 'Walrus', 'Penguin', 'Rabbit', 'Turtle', 'Dolphin', 'Parrot', 'Beaver', 'Hedgehog', 'Lynx', 'Bison', 'Hippo', 'Lemur', 'Puffin', 'Raccoon', 'Salmon', 'Toucan', 'Yak', 'Zebra', 'Camel', 'Ferret', 'Goose', 'Heron']);
+const tagOf = t => { const m = typeof t === 'string' && /^([A-Z][a-z]+)-(\d{3})$/.exec(t); return m && TAG_WORDS.has(m[1]) ? t : ''; };
+
+// one line per thing, each with its emoji (the owner's call, December 14), under a heading with the device's tag
 function visitLine(v) {
-  const bits = [];
-  bits.push(`**${PLAYS[v.plays] || 'Plays: didn’t say'}**`);
-  bits.push(WHY[v.why] || 'reason: didn’t say');
-  bits.push(v.device === 'phone' ? 'phone' : 'desktop');
-  bits.push('from ' + (FROM[v.from] || FROM.other));
-  bits.push(PICK[v.pick] || 'picked nobody');
+  const L = [];
+  const tag = tagOf(v.tag), visits = num(v.visits, 9999), part = num(v.part, 20);
+  L.push((part > 1 ? '\u{1F501} Update \u00b7 ' : '\u{1F195} ') + (tag ? `**${tag}**` : '**no tag**') + (visits ? ` \u00b7 visit ${visits}` : ''));
+  L.push('\u{1F3AE} ' + (PLAYS[v.plays] || 'Plays: didn\u2019t say'));
+  L.push('\u{1F3AF} ' + (WHY[v.why] ? WHY[v.why].replace(/^\w/, c => c.toUpperCase()) : 'Reason: didn\u2019t say'));
+  L.push((v.device === 'phone' ? '\u{1F4F1} Phone' : '\u{1F4BB} Desktop') + ' \u00b7 from ' + (FROM[v.from] || FROM.other));
   const users = SEND_USERNAMES ? (Array.isArray(v.users) ? v.users : []).filter(u => typeof u === 'string' && /^[A-Za-z0-9_]{3,20}$/.test(u)).slice(0, 5) : [];
-  if (users.length) bits.push('looked up ' + users.map(u => '`' + u + '`').join(', '));
-  const conv = num(v.conv, 99); if (conv) bits.push(plural(conv, 'more username', 'more usernames'));
-  const bodies = list(v.bodies, BODY); if (bodies.length) bits.push(bodies.join(' + '));
-  const dl = num(v.dl, 99), tpl = num(v.tpl, 99);
-  if (dl) bits.push(plural(dl, 'skin download', 'skin downloads') + (v.res === 64 ? ' (x8)' : v.res === 128 ? ' (x16)' : ''));
-  if (tpl) bits.push(plural(tpl, 'template download', 'template downloads'));
-  if (!dl && !tpl) bits.push('no download');
-  bits.push(v.game === true ? 'tried the game' : 'no game');
-  const joins = num(v.joins, 99); if (joins) bits.push(plural(joins, 'join', 'joins'));
-  const shop = num(v.shop, 99); if (shop) bits.push(plural(shop, 'pet shop visit', 'pet shop visits'));
-  const follow = list(v.follow, FOLLOW); if (follow.length) bits.push('opened ' + follow.join(', '));
-  const min = num(v.min, 600); bits.push(min ? `${min} min` : 'under 1 min');
-  const part = num(v.part, 20);
-  return (part > 1 ? 'Update · ' : '') + bits.join(' · ');
+  const conv = num(v.conv, 99);
+  L.push('\u{1F50E} ' + (PICK[v.pick] || 'Picked nobody').replace(/^\w/, c => c.toUpperCase()) + (users.length ? ': ' + users.map(u => '`' + u + '`').join(', ') : '') + (conv ? ` (+${plural(conv, 'more lookup', 'more lookups')})` : ''));
+  const bodies = list(v.bodies, BODY); if (bodies.length) L.push('\u{1F455} ' + bodies.join(' + '));
+  const dl = num(v.dl, 99), tpl = num(v.tpl, 99), d = [];
+  if (dl) d.push(plural(dl, 'skin download', 'skin downloads') + (v.res === 64 ? ' (x8)' : v.res === 128 ? ' (x16)' : ''));
+  if (tpl) d.push(plural(tpl, 'template download', 'template downloads'));
+  L.push('\u2B07\uFE0F ' + (d.length ? d.join(', ') : 'No download'));
+  const joins = num(v.joins, 99), shop = num(v.shop, 99), g = [v.game === true ? 'Tried the game' : 'No game'];
+  if (joins) g.push(plural(joins, 'join', 'joins')); if (shop) g.push(plural(shop, 'pet shop visit', 'pet shop visits'));
+  L.push('\u{1F579}\uFE0F ' + g.join(' \u00b7 '));
+  const follow = list(v.follow, FOLLOW); if (follow.length) L.push('\u{1F517} Opened ' + follow.join(', '));
+  const min = num(v.min, 600); L.push('\u23F1\uFE0F ' + (min ? `${min} min` : 'Under 1 min'));
+  return L.join('\n');
 }
 
 export async function onRequest({ request, env, waitUntil }) {

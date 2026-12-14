@@ -370,3 +370,9 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
   `pagehide`): closing the tab, going to another page, switching tabs, minimizing, or on a phone switching apps or
   locking the screen. If they come back and do something new, another "Update" line goes the next time the page is
   hidden. A browser that is killed outright (a crash, a phone shutting the app in the background) can lose the line.
+- **A device tag and emoji lines** (December 14, the owner's call: to see which lines come from the same device). The
+  converter makes a random tag once per browser, an animal from `TAG_WORDS` and three digits (`Otter-482`), and keeps it
+  with a visit count in `grug.rtm.tag`; clearing the site's data makes a new one. Nothing is read from the device
+  itself. `/api/hello` accepts only tags made of its own `TAG_WORDS` (keep the two lists the same). The Discord message
+  is now one emoji line per thing: the tag and visit number, what they play, what they came for, the device and where
+  from, who they looked up, bodies, downloads, the game, follow taps and minutes. `privacy.html` says all of this.

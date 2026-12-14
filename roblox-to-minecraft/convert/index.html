@@ -1739,7 +1739,8 @@ const visitAdd = (k, v) => { if (k in VISIT) { if (typeof VISIT[k] === 'number' 
    One short line per visit, sent through /api/hello (which holds the webhook secret) when the page is put away: what they
    play and what they came for (the start card's two questions), phone or desktop, where they came from (the referring
    site's name only), the Roblox usernames they looked up (the owner's call, December 14, for testing; the examples are
-   left out), and counts of what they did. No name, no address, no id. Sent again, marked as an update, if they come back to the tab and do more. Only from grugdigital.com, and
+   left out), and counts of what they did, under this device's tag (a random word and number kept in this browser, so
+   repeat visits show; see below). No name, no address. Sent again, marked as an update, if they come back to the tab and do more. Only from grugdigital.com, and
    never from a browser driven by a program (tests). */
 { const ask = (id, key) => {   // the start card's two questions: one answer each (tap again to clear), remembered here
     const g = $(id), show = () => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === db[key])));
@@ -1762,10 +1763,19 @@ const visitAdd = (k, v) => { if (k in VISIT) { if (typeof VISIT[k] === 'number' 
     if (!h) return matchMedia('(display-mode: standalone)').matches ? 'app' : 'direct';
     for (const [k, re] of [['itch', /(^|\.)itch\.(io|zone)$/], ['youtube', /(^|\.)(youtube\.com|youtu\.be)$/], ['google', /(^|\.)google\./], ['bing', /(^|\.)bing\.com$/], ['discord', /(^|\.)discord(app)?\.com$/], ['roblox', /(^|\.)roblox\.com$/], ['tiktok', /(^|\.)tiktok\.com$/], ['reddit', /(^|\.)reddit\.com$/], ['grug', /(^|\.)grugdigital\.(com|pages\.dev)$/]]) if (re.test(h)) return k;
     return 'other'; };
+  // this device's tag (the owner's call, December 14: to see which lines come from the same device): a word and a number,
+  // made once at random and kept in this browser (grug.rtm.tag) with how many visits it has made; clearing the site's
+  // data makes a new one. Nothing is worked out from the device itself. The words are TAG_WORDS in /api/hello too.
+  const TAG_WORDS = ['Otter', 'Panda', 'Fox', 'Koala', 'Tiger', 'Llama', 'Moose', 'Gecko', 'Falcon', 'Badger', 'Walrus', 'Penguin', 'Rabbit', 'Turtle', 'Dolphin', 'Parrot', 'Beaver', 'Hedgehog', 'Lynx', 'Bison', 'Hippo', 'Lemur', 'Puffin', 'Raccoon', 'Salmon', 'Toucan', 'Yak', 'Zebra', 'Camel', 'Ferret', 'Goose', 'Heron'];
+  let tag = { id: '', n: 0 };
+  try { tag = JSON.parse(localStorage.getItem('grug.rtm.tag') || 'null') || tag; } catch (e) {}
+  if (!/^[A-Z][a-z]+-\d{3}$/.test(tag.id || '')) tag = { id: TAG_WORDS[Math.floor(Math.random() * TAG_WORDS.length)] + '-' + (100 + Math.floor(Math.random() * 900)), n: 0 };
+  tag.n = Math.min(9999, (tag.n | 0) + 1);
+  try { localStorage.setItem('grug.rtm.tag', JSON.stringify(tag)); } catch (e) {}
   let shownAt = document.hidden ? 0 : performance.now(), part = 0, lastSent = '';
   const send = () => {
     if (shownAt) { VISIT.ms += performance.now() - shownAt; shownAt = 0; }
-    const v = { part: part + 1, users: [...VISIT.users].slice(0, 5), plays: db.plays || '', why: db.why || '', device: matchMedia('(pointer: coarse)').matches ? 'phone' : 'desktop', from: from(),
+    const v = { part: part + 1, tag: tag.id, visits: tag.n, users: [...VISIT.users].slice(0, 5), plays: db.plays || '', why: db.why || '', device: matchMedia('(pointer: coarse)').matches ? 'phone' : 'desktop', from: from(),
       pick: VISIT.pick, conv: VISIT.conv, dl: VISIT.dl, res: VISIT.res, tpl: VISIT.tpl, game: VISIT.game, joins: VISIT.joins, shop: VISIT.shop,
       bodies: [...VISIT.bodies], follow: [...VISIT.follow], min: Math.round(VISIT.ms / 60000) };
     const key = JSON.stringify({ ...v, part: 0, min: 0 });
