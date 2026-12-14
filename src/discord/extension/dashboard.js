@@ -1,0 +1,314 @@
+/* Grug Dashboard · runs on discord.com, and only does anything on the staff's notes channel (CHANNEL below).
+   It reads every note Discord shows (parse.js), keeps them in the extension's own storage (so the history builds up
+   over time and survives reloads), and draws the dashboard over the channel. "Read the whole channel" walks Discord
+   back to the channel's first message so older notes are read too. Nothing leaves this browser. */
+(function () {
+  'use strict';
+  var CHANNEL = '/channels/1425296734963109992/1508495535970189433';
+  var P = window.GrugParse;
+  var KEY = 'grugNotes';
+  var store = (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) ? {
+    get: function (cb) { chrome.storage.local.get(KEY, function (o) { cb((o && o[KEY]) || {}); }); },
+    set: function (v) { var o = {}; o[KEY] = v; chrome.storage.local.set(o); }
+  } : {   // outside the extension (testing in a page): this tab's own storage
+    get: function (cb) { try { cb(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { cb({}); } },
+    set: function (v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  var notes = {}, ready = false, saveT = 0, drawT = 0;
+  var view = { range: '7', page: 'all' };
+  function save() { clearTimeout(saveT); saveT = setTimeout(function () { store.set(notes); }, 800); }
+
+  // ---------- reading the channel ----------
+  function here() { return location.pathname.indexOf(CHANNEL) === 0; }
+  function collect() {
+    if (!ready || !here()) return 0;
+    var added = 0;
+    document.querySelectorAll('li[id^="chat-messages-"]').forEach(function (li) {
+      var r = null; try { r = P.read(li); } catch (e) {}
+      if (!r) return;
+      var old = notes[r.mid];
+      if (r.k === 'skin' && old && old.img && !r.img) r.img = old.img;
+      if (r.k === 'visit' && old && old.pic && !r.pic) r.pic = old.pic;
+      if (!old) added++;
+      if (!old || JSON.stringify(old) !== JSON.stringify(r)) { notes[r.mid] = r; save(); }
+    });
+    if (added) redraw();
+    return added;
+  }
+  new MutationObserver(function () { clearTimeout(collect.t); collect.t = setTimeout(collect, 400); }).observe(document.documentElement, { childList: true, subtree: true });
+
+  // walk back to the channel's first message (Discord only keeps a window of messages in the page)
+  var walking = false;
+  async function walk() {
+    if (walking) { walking = false; return; }
+    walking = true; drawStatus();
+    var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    var jump = [].slice.call(document.querySelectorAll('button')).find(function (b) { return /Jump To Present/i.test(b.textContent); });
+    if (jump) { jump.click(); await wait(2000); }
+    var still = 0, before = Object.keys(notes).length;
+    while (walking && still < 12) {   // twelve quiet looks at the top (about 10 seconds) before it counts as the start
+      var sc = document.querySelector('[class*="messagesWrapper"] [class*="scroller"]');
+      if (!sc) break;
+      var first = document.querySelector('li[id^="chat-messages-"]'), top = sc.scrollTop;
+      sc.scrollTop = Math.max(0, top - 1500);
+      await wait(800);
+      collect();
+      var first2 = document.querySelector('li[id^="chat-messages-"]');
+      var atStart = !!document.querySelector('[class*="emptyChannel"], [class*="channelTextArea"] ~ * h3') || /This is the start of the/.test((document.querySelector('[class*="messagesWrapper"]') || {}).textContent || '');
+      still = (sc.scrollTop === 0 && first2 === first) ? still + 1 : 0;
+      if (atStart && sc.scrollTop === 0) still = 12;
+      drawStatus(Object.keys(notes).length - before);
+    }
+    walking = false; collect(); drawStatus(); redraw();
+  }
+
+  // ---------- the numbers ----------
+  function visible() {
+    var now = Date.now(), from = view.range === 'all' ? 0 : now - (+view.range) * 864e5;
+    var all = Object.keys(notes).map(function (k) { return notes[k]; }).filter(function (r) { return r.ts >= from; });
+    // a visit's updates carry everything so far: keep the last note of each visit
+    var visits = {}, skins = [];
+    all.forEach(function (r) {
+      if (r.k === 'skin') { if (view.page !== 'converter') skins.push(r); return; }
+      if (view.page !== 'all' && r.page !== view.page) return;
+      var key = r.tag && r.n ? r.page + '|' + r.tag + '|' + r.n : r.mid;
+      if (!visits[key] || visits[key].ts < r.ts) visits[key] = r;
+    });
+    var v = Object.keys(visits).map(function (k) { return visits[k]; }).sort(function (a, b) { return b.ts - a.ts; });
+    skins.sort(function (a, b) { return b.ts - a.ts; });
+    return { visits: v, skins: skins, from: from };
+  }
+  var count = function (arr, fn) { var m = {}; arr.forEach(function (x) { [].concat(fn(x) || []).forEach(function (k) { if (k !== '' && k != null) m[k] = (m[k] || 0) + 1; }); }); return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1] || (a[0] < b[0] ? -1 : 1); }); };
+  var median = function (a) { if (!a.length) return 0; var s = a.slice().sort(function (x, y) { return x - y; }), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  var plural = function (n, one) { return n + ' ' + one + (n === 1 ? '' : 's'); };
+  var pct = function (a, b) { return b ? Math.round(a / b * 100) + '%' : '—'; };
+
+  // ---------- drawing ----------
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var host = null, root = null, open = false, firstShow = true;
+
+  var CSS = `
+:host{all:initial}
+*{box-sizing:border-box}
+.wrap{--surface:#191919;--card:#222226;--card2:#2a2a2f;--line:#34343a;--text:#efefef;--text2:#9c9c9c;--s1:#338ced;--s2:#e76624;
+  position:fixed;inset:0;z-index:2147483000;background:var(--surface);color:var(--text);font:14px/1.45 "gg sans","Noto Sans","Segoe UI",system-ui,sans-serif;overflow-y:auto}
+.wrap[hidden]{display:none}
+a{color:#7cb7f7;text-decoration:none}a:hover{text-decoration:underline}
+.top{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;padding:.8rem 1.4rem;background:var(--surface);border-bottom:1px solid var(--line)}
+.top h1{margin:0 auto 0 0;font-size:1.15rem;font-weight:800;display:flex;align-items:center;gap:.55rem}
+.logo{display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:.5rem;background:#9be338;color:#1f1a17;font-weight:900}
+.seg{display:inline-flex;background:var(--card);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:var(--text2);font:inherit;font-weight:700;padding:.35rem .8rem;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card2);color:var(--text)}
+.btn{border:0;border-radius:999px;padding:.5rem .95rem;font:inherit;font-weight:800;cursor:pointer;background:var(--card2);color:var(--text)}
+.btn.go{background:var(--s1);color:#fff}
+.btn.x{width:2.3rem;height:2.3rem;padding:0;font-size:1.1rem;background:#dc3c3d;color:#fff}
+.status{color:var(--text2);font-size:.85rem;min-width:9rem}
+.body{max-width:1240px;margin:0 auto;padding:1.2rem 1.4rem 3rem;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1rem}
+.card{grid-column:span 4;background:var(--card);border-radius:14px;padding:1rem 1.1rem;min-width:0}
+.card.w6{grid-column:span 6}.card.w8{grid-column:span 8}.card.w12{grid-column:span 12}
+.card h2{margin:0 0 .75rem;font-size:.95rem;font-weight:800}
+.card h2 span{color:var(--text2);font-weight:600;margin-left:.35rem}
+.kpis{grid-column:span 12;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1rem}
+.kpi{background:var(--card);border-radius:14px;padding:.9rem 1.05rem}
+.kpi b{display:block;font-size:1.9rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--text2);font-size:.85rem;font-weight:600}
+.bars{display:flex;flex-direction:column;gap:.45rem}
+.bar{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr) auto;align-items:center;gap:.6rem;cursor:default}
+.bar .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.bar .t{height:10px;border-radius:0 4px 4px 0;background:var(--s1);min-width:3px}
+.bar .n{text-align:right;color:var(--text2);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:2rem}
+.bar:hover .t{filter:brightness(1.2)}
+.empty{color:var(--text2);padding:.4rem 0}
+.legend{display:flex;gap:1rem;margin:-.3rem 0 .6rem;color:var(--text2);font-size:.85rem}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+svg text{fill:var(--text2);font:11px "gg sans",system-ui,sans-serif}
+.grid line{stroke:var(--line);stroke-width:1}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.7rem}
+.gal figure{margin:0;background:var(--card2);border-radius:10px;padding:.5rem;text-align:center;min-width:0}
+.gal canvas{width:48px;height:96px;image-rendering:pixelated;display:block;margin:0 auto .35rem}
+.gal figcaption{font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2)}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th{text-align:left;color:var(--text2);font-weight:700;padding:.4rem .5rem;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:.45rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tag{font-weight:700;white-space:nowrap}
+.pill{display:inline-block;padding:.05rem .45rem;border-radius:999px;background:var(--card2);color:var(--text2);font-size:.75rem;font-weight:700;margin:0 .2rem .2rem 0}
+.tip{position:fixed;z-index:3;pointer-events:none;background:#0b0b0c;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:.4rem .6rem;font-size:.8rem;white-space:pre;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.tip[hidden]{display:none}
+.launch{position:fixed;right:18px;bottom:84px;z-index:2147482999;border:0;border-radius:999px;padding:.6rem 1rem;background:#9be338;color:#1f1a17;font:800 14px "gg sans",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.launch[hidden]{display:none}
+@media (max-width:900px){.card,.card.w6,.card.w8{grid-column:span 12}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+`;
+
+  function mount() {
+    if (host) return;
+    host = document.createElement('div'); host.id = 'grug-dashboard';
+    document.documentElement.appendChild(host);
+    root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = '<style>' + CSS + '</style><button class="launch" hidden>\u{1F4CA} Dashboard</button><div class="wrap" hidden></div><div class="tip" hidden></div>';
+    root.querySelector('.launch').onclick = function () { show(true); };
+    var tip = root.querySelector('.tip');
+    root.addEventListener('mousemove', function (e) {
+      var t = e.composedPath().find(function (n) { return n.dataset && n.dataset.tip; });
+      if (!t) { tip.hidden = true; return; }
+      tip.textContent = t.dataset.tip; tip.hidden = false;
+      var x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8);
+      tip.style.left = x + 'px'; tip.style.top = y + 'px';
+    });
+    root.addEventListener('keydown', function (e) { e.stopPropagation(); }, true);   // Discord's shortcuts stay out of the dashboard
+  }
+  function show(on) {
+    open = on; mount();
+    root.querySelector('.wrap').hidden = !on;
+    root.querySelector('.launch').hidden = on || !here();
+    if (on) redraw();
+  }
+  function redraw() { if (!open || !root) return; clearTimeout(drawT); drawT = setTimeout(draw, 60); }
+  function drawStatus(n) {
+    if (!root) return;
+    var s = root.querySelector('.status'), b = root.querySelector('[data-act=walk]');
+    if (s) s.textContent = walking ? 'Reading the channel… ' + (n ? '+' + n + ' notes' : '') : Object.keys(notes).length + ' notes saved';
+    if (b) b.textContent = walking ? 'Stop' : 'Read the whole channel';
+  }
+
+  // a list of bars: [[label, value, link?]] · one series, so no legend; the label is the name, the number is the value
+  function bars(rows, opt) {
+    opt = opt || {};
+    if (!rows.length) return '<div class="empty">Nothing yet</div>';
+    var max = Math.max.apply(null, rows.map(function (r) { return r[1]; })) || 1, total = opt.total || 0;
+    return '<div class="bars' + (opt.cls ? ' ' + opt.cls : '') + '">' + rows.slice(0, opt.max || 10).map(function (r, i) {
+      var label = r[2] ? '<a href="' + esc(r[2]) + '" target="_blank" rel="noopener">' + esc(r[0]) + '</a>' : esc(r[0]);
+      var colour = opt.ramp ? ' data-c="' + opt.ramp[i % opt.ramp.length] + '"' : '';
+      return '<div class="bar" data-tip="' + esc(r[0] + ': ' + r[1] + (total ? ' (' + pct(r[1], total) + ')' : '')) + '"><span class="l">' + label + '</span>' +
+        '<span><span class="t" style="display:block;width:' + Math.max(1, r[1] / max * 100) + '%"' + colour + '></span></span>' +
+        '<span class="n">' + r[1] + (opt.showPct && total ? ' · ' + pct(r[1], total) : '') + '</span></div>';
+    }).join('') + '</div>';
+  }
+  // visits over time: columns stacked by page (Skins, Converter), hover for the numbers
+  function columns(visits, from) {
+    var hours = view.range === '1', step = 36e5;
+    var start = from || (visits.length ? Math.min.apply(null, visits.map(function (v) { return v.ts; })) : Date.now());
+    var d0 = new Date(start); if (hours) d0.setMinutes(0, 0, 0); else d0.setHours(0, 0, 0, 0);
+    var buckets = [], end = Date.now();
+    for (var i = 0; buckets.length < 400; i++) {   // calendar days (or hours), so a change of clocks doesn't shift them
+      var t = hours ? d0.getTime() + i * step : new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i).getTime();
+      if (t > end) break;
+      buckets.push({ t: t, skins: 0, converter: 0 });
+    }
+    visits.forEach(function (v) { for (var i = buckets.length - 1; i >= 0; i--) if (v.ts >= buckets[i].t) { buckets[i][v.page]++; break; } });
+    if (!buckets.length) return '<div class="empty">Nothing yet</div>';
+    var W = 1100, H = 220, padL = 30, padB = 24, n = buckets.length, gw = (W - padL) / n, bw = Math.max(2, Math.min(28, gw - 2));
+    var max = Math.max(1, Math.max.apply(null, buckets.map(function (b) { return b.skins + b.converter; })));
+    var nice = max <= 4 ? max : Math.ceil(max / 4) * 4, y = function (v) { return (H - padB) - v / nice * (H - padB - 8); };
+    var g = '<g class="grid">' + [0, .5, 1].map(function (f) { var v = Math.round(nice * f); return '<line x1="' + padL + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (padL - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '</text>'; }).join('') + '</g>';
+    var fmt = function (ts) { var d = new Date(ts); return hours ? d.toLocaleTimeString([], { hour: 'numeric' }) : d.toLocaleDateString([], { month: 'short', day: 'numeric' }); };
+    var every = Math.ceil(n / 10), cols = buckets.map(function (b, i) {
+      var x = padL + i * gw + (gw - bw) / 2, h1 = (H - padB) - y(b.skins), h2 = (H - padB) - y(b.converter), out = '';
+      var tipText = fmt(b.t) + '\nSkins: ' + b.skins + '\nConverter: ' + b.converter;
+      out += '<rect x="' + (padL + i * gw) + '" y="0" width="' + gw + '" height="' + (H - padB) + '" fill="transparent" data-tip="' + esc(tipText) + '"/>';
+      if (b.skins) out += '<rect x="' + x + '" y="' + y(b.skins) + '" width="' + bw + '" height="' + h1 + '" rx="2" fill="var(--s1)" data-tip="' + esc(tipText) + '"/>';
+      if (b.converter) out += '<rect x="' + x + '" y="' + (y(b.skins) - h2 - (b.skins ? 2 : 0)) + '" width="' + bw + '" height="' + h2 + '" rx="2" fill="var(--s2)" data-tip="' + esc(tipText) + '"/>';
+      if (i % every === 0) out += '<text x="' + (padL + i * gw + gw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(fmt(b.t)) + '</text>';
+      return out;
+    }).join('');
+    return '<div class="legend"><span><i style="background:var(--s1)"></i>Skins</span><span><i style="background:var(--s2)"></i>Converter</span></div>' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Visits over time">' + g + cols + '</svg>';
+  }
+
+  // a skin file drawn from the front: head, body and arms with their outer layer, legs (the classic 64 x 64 layout)
+  function front(c) {
+    var im = new Image();
+    im.onload = function () {
+      var g = c.getContext('2d'), k = im.width / 64; g.imageSmoothingEnabled = false;   // the right arm and leg are the picture's left
+      var put = function (sx, sy, w, h, dx, dy) { g.drawImage(im, sx * k, sy * k, w * k, h * k, dx, dy, w, h); };
+      put(8, 8, 8, 8, 4, 0); put(20, 20, 8, 12, 4, 8); put(44, 20, 4, 12, 0, 8); put(36, 52, 4, 12, 12, 8); put(4, 20, 4, 12, 4, 20); put(20, 52, 4, 12, 8, 20);
+      put(40, 8, 8, 8, 4, 0); put(20, 36, 8, 12, 4, 8); put(44, 36, 4, 12, 0, 8); put(52, 52, 4, 12, 12, 8); put(4, 36, 4, 12, 4, 20); put(4, 52, 4, 12, 8, 20);
+    };
+    im.onerror = function () { c.style.visibility = 'hidden'; };
+    im.src = c.dataset.skin;
+  }
+  var SITE = 'https://grugdigital.com';
+  var profile = function (u, id) { return /^\d+$/.test(id || '') ? 'https://www.roblox.com/users/' + id + '/profile' : 'https://www.roblox.com/users/profile?username=' + encodeURIComponent(u); };
+  var when = function (ts) { var d = new Date(ts); return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+  var PATHW = { skins: 'Skins', editor: 'Editor', servers: 'Servers', capes: 'Capes', faq: 'FAQ', skin: 'a skin' };
+
+  function draw() {
+    var d = visible(), V = d.visits, S = d.skins, n = V.length;
+    var made = V.filter(function (v) { return v.pick; }).length, dl = V.reduce(function (a, v) { return a + v.dl; }, 0);
+    var dlers = V.filter(function (v) { return v.dl > 0; }).length, game = V.filter(function (v) { return v.game; }).length;
+    var tags = {}; V.forEach(function (v) { if (v.tag) tags[v.tag] = 1; });
+    var mins = V.map(function (v) { return v.min; }), med = median(mins);
+    var seg = function (name, opts) { return '<div class="seg" data-seg="' + name + '">' + opts.map(function (o) { return '<button data-v="' + o[0] + '" aria-pressed="' + (view[name] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; };
+    var w = root.querySelector('.wrap'), y = w.scrollTop;
+    var skinNames = {}; V.forEach(function (v) { v.skins.forEach(function (s) { if (s[0]) skinNames[s[1]] = s[0]; }); });
+    var plays = { roblox: 'Roblox', minecraft: 'Minecraft', both: 'Both' }, survey = { convert: 'Convert their Roblox avatar', skin: 'Looking for a Minecraft skin', play: 'Play a game', assets: 'Looking for game assets', curious: 'Just curious' };
+    var fromW = { itch: 'itch.io', youtube: 'YouTube', google: 'Google', bing: 'Bing', discord: 'Discord', roblox: 'Roblox', tiktok: 'TikTok', reddit: 'Reddit', grug: 'grugdigital.com', app: 'The app', direct: 'Direct', other: 'Another site' };
+    var pickW = { username: 'Typed a username', example: 'Picked an example', item: 'Catalog pieces' }, howW = { site: 'website', discord: 'Discord', ip: 'copied IP' };
+    var users = {}; V.forEach(function (v) { v.users.forEach(function (u) { users[u] = (users[u] || 0) + 1; }); }); S.forEach(function (s) { if (s.user) users[s.user] = (users[s.user] || 0) + 0; });
+    var userRows = Object.keys(users).map(function (u) { var s = S.find(function (x) { return x.user === u && x.id; }); return [u, users[u], profile(u, s && s.id)]; }).sort(function (a, b) { return b[1] - a[1]; });
+    var next = count(V, function (v) { return v.path.filter(function (t) { return t.indexOf('go:') === 0; }).map(function (t) { return t.slice(3); }); });
+    var adTotal = V.reduce(function (a, v) { return a + v.ads; }, 0), adRows = count(V, function (v) { return v.adHits; }).map(function (r) { return [r[0], r[1], 'https://polysw.itch.io/' + r[0]]; });
+    var funnel = [['Visited', n], ['Made or tried a skin', made], ['Downloaded', dlers], ['Went to the game', game]].map(function (r) { return [r[0], r[1]]; });
+    w.innerHTML =
+      '<div class="top"><h1><span class="logo">G</span>Grug Dashboard</h1>' +
+        seg('range', [['1', '24 hours'], ['7', '7 days'], ['30', '30 days'], ['all', 'All']]) +
+        seg('page', [['all', 'Both pages'], ['skins', 'Skins'], ['converter', 'Converter']]) +
+        '<span class="status"></span><button class="btn go" data-act="walk">Read the whole channel</button><button class="btn x" data-act="close" aria-label="Back to Discord" data-tip="Back to Discord">✕</button></div>' +
+      '<div class="body">' +
+        '<div class="kpis">' +
+          [['Visits', n], ['Devices', Object.keys(tags).length], ['Skins made', S.length], ['Skin downloads', dl], ['Went to the game', pct(game, n)], ['Median time', med ? med + ' min' : '<1 min']]
+            .map(function (k) { return '<div class="kpi"><b>' + esc(k[1]) + '</b><span>' + k[0] + '</span></div>'; }).join('') + '</div>' +
+        '<div class="card w12"><h2>Visits <span>' + (view.range === '1' ? 'by hour' : 'by day') + '</span></h2>' + columns(V, d.from) + '</div>' +
+        '<div class="card"><h2>Where they came from</h2>' + bars(count(V, function (v) { return v.from; }).map(function (r) { return [fromW[r[0]] || r[0], r[1]]; }), { total: n, showPct: true }) + '</div>' +
+        '<div class="card"><h2>Why they came <span>itch.io survey</span></h2>' + bars(count(V, function (v) { return v.survey; }).map(function (r) { return [survey[r[0]], r[1]]; }), { total: V.filter(function (v) { return v.survey.length; }).length, showPct: true }) + '</div>' +
+        '<div class="card"><h2>What they play</h2>' + bars(count(V, function (v) { return v.plays; }).map(function (r) { return [plays[r[0]], r[1]]; }), { total: V.filter(function (v) { return v.plays; }).length, showPct: true }) +
+          '<h2 style="margin-top:1rem">Device</h2>' + bars(count(V, function (v) { return v.device; }).map(function (r) { return [r[0] === 'phone' ? 'Phone' : 'Desktop', r[1]]; }), { total: n, showPct: true }) + '</div>' +
+        '<div class="card w6"><h2>How far they got</h2>' + bars(funnel, { cls: 'funnel', total: n, showPct: true, ramp: ['#84b9f3', '#519ced', '#2370cd', '#1757ac'] }) +
+          '<h2 style="margin-top:1rem">How they made a skin</h2>' + bars(count(V, function (v) { return v.pick; }).map(function (r) { return [pickW[r[0]], r[1]]; }), { total: made, showPct: true }) + '</div>' +
+        '<div class="card w6"><h2>itch.io ads clicked <span>' + plural(adTotal, 'click') + '</span></h2>' + (adRows.length || !adTotal ? bars(adRows, { max: 12 }) : '<div class="empty">' + plural(adTotal, 'click') + ' from before the notes named the ad</div>') + '</div>' +
+        '<div class="card"><h2>Skins they opened</h2>' + bars(count(V, function (v) { return v.skins.map(function (s) { return s[1]; }); }).map(function (r) { return [r[0], r[1], skinNames[r[0]] ? SITE + '/skins/#/skin/' + skinNames[r[0]] : '']; })) + '</div>' +
+        '<div class="card"><h2>Servers they reached for</h2>' + bars(count(V, function (v) { return v.servers.map(function (s) { return s[0] + ' (' + howW[s[1]] + ')'; }); })) + '</div>' +
+        '<div class="card"><h2>Where they went next</h2>' + bars(next) +
+          '<h2 style="margin-top:1rem">Parts of Skins they used</h2>' + bars(count(V.filter(function (v) { return v.page === 'skins'; }), function (v) { var seen = {}; v.path.forEach(function (t) { var k = t.split(':')[0]; if (PATHW[k]) seen[PATHW[k]] = 1; }); return Object.keys(seen); }), { total: V.filter(function (v) { return v.page === 'skins'; }).length, showPct: true }) + '</div>' +
+        '<div class="card w8"><h2>Skins made <span>' + S.length + '</span></h2>' + (S.filter(function (s) { return s.img; }).length ? '<div class="gal">' + S.filter(function (s) { return s.img; }).slice(0, 36).map(function (s) {
+            return '<figure data-tip="' + esc((s.user || (s.from === 'item' ? 'Catalog pieces' : 'No name')) + '\n' + when(s.ts) + '\n' + (s.res === 128 ? 'x16' : 'x8')) + '"><canvas width="16" height="32" data-skin="' + esc(s.img) + '"></canvas><figcaption>' +
+              (s.user ? '<a href="' + esc(profile(s.user, s.id)) + '" target="_blank" rel="noopener">' + esc(s.user) + '</a>' : (s.from === 'item' ? 'Catalog pieces' : '—')) + '</figcaption></figure>'; }).join('') + '</div>' : '<div class="empty">No skin pictures in view yet: they appear as the channel is read</div>') + '</div>' +
+        '<div class="card"><h2>Roblox usernames <span>' + userRows.length + '</span></h2>' + bars(userRows.map(function (r) { return [r[0], r[1], r[2]]; }), { max: 15 }) + '</div>' +
+        '<div class="card w12"><h2>Recent visits <span>' + n + '</span></h2><div style="overflow-x:auto"><table><thead><tr><th>When</th><th>Device tag</th><th>Page</th><th>From</th><th>Survey</th><th>Plays</th><th>Made</th><th>Downloads</th><th>Game</th><th>Ads</th><th>Minutes</th></tr></thead><tbody>' +
+          V.slice(0, 60).map(function (v) {
+            return '<tr><td>' + esc(when(v.ts)) + '</td><td class="tag">' + esc(v.tag || '—') + (v.n ? ' <span class="pill">#' + v.n + '</span>' : '') + '</td><td>' + (v.page === 'skins' ? 'Skins' : 'Converter') + '</td><td>' + esc(fromW[v.from] || '—') + '</td>' +
+              '<td>' + (v.survey.map(function (k) { return '<span class="pill">' + esc(survey[k]) + '</span>'; }).join('') || '—') + '</td><td>' + esc(plays[v.plays] || '—') + '</td>' +
+              '<td>' + esc(pickW[v.pick] || '—') + (v.users.length ? '<br>' + v.users.map(function (u) { return '<a href="' + esc(profile(u)) + '" target="_blank" rel="noopener">' + esc(u) + '</a>'; }).join(', ') : '') + '</td>' +
+              '<td class="num">' + (v.dl || '') + '</td><td>' + (v.game ? 'Yes' : '') + '</td><td>' + (v.adHits.map(function (a) { return '<a href="https://polysw.itch.io/' + esc(a) + '" target="_blank" rel="noopener">' + esc(a) + '</a>'; }).join(', ') || (v.ads || '')) + '</td><td class="num">' + (v.min || '<1') + '</td></tr>';
+          }).join('') + '</tbody></table></div></div>' +
+      '</div>';
+    w.querySelectorAll('.t[data-c]').forEach(function (t) { t.style.background = t.dataset.c; });
+    w.querySelectorAll('canvas[data-skin]').forEach(front);
+    w.querySelectorAll('[data-seg] button').forEach(function (b) { b.onclick = function () { view[b.parentNode.dataset.seg] = b.dataset.v; draw(); }; });
+    w.querySelector('[data-act=close]').onclick = function () { show(false); };
+    w.querySelector('[data-act=walk]').onclick = walk;
+    w.scrollTop = y;
+    drawStatus();
+  }
+
+  // the saved notes first, then whatever the channel shows
+  store.get(function (o) { notes = o || {}; ready = true; collect(); redraw(); });
+
+  // the channel opens with the dashboard; anywhere else on Discord, nothing shows
+  var was = false;
+  setInterval(function () {
+    var on = here();
+    if (on && !was) {
+      mount(); collect();
+      if (firstShow) {
+        firstShow = false; show(true);
+        if (!Object.keys(notes).length) setTimeout(function () { if (!walking && !Object.keys(notes).length) walk(); }, 2500);   // first time: read the whole channel
+      } else root.querySelector('.launch').hidden = open;
+    }
+    if (!on && was && root) { root.querySelector('.wrap').hidden = true; root.querySelector('.launch').hidden = true; open = false; }
+    was = on;
+  }, 700);
+  window.GrugDashboard = { show: show, walk: walk, notes: function () { return notes; } };
+})();
