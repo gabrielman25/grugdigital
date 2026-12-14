@@ -62,6 +62,15 @@ button{font:inherit}
 @media (max-width:640px){.gs-rtm-ugc{align-self:stretch}}
 .gs-rtm-out{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) minmax(0,1.1fr);gap:1rem;align-items:center}
 .gs-rtm-out[hidden]{display:none}
+.gs-rtm-out{scroll-margin:5rem 0 6rem}
+.gs-rtm-out.is-new{animation:rtmPop .55s cubic-bezier(.2,1.5,.4,1)}
+.gs-rtm-out.is-new #rtmStage::after{content:"Ready!";position:absolute;pointer-events:none;top:.6rem;left:.6rem;padding:.3rem .75rem;border-radius:999px;background:var(--g-ink);color:#fff;font:800 var(--g-fs-md)/1.2 var(--g-font);animation:rtmBadge 4.5s ease forwards}
+@keyframes rtmPop{0%{transform:scale(.94)}60%{transform:scale(1.025)}100%{transform:none}}
+@keyframes rtmBadge{0%{opacity:0;transform:translateY(-.4rem)}8%,85%{opacity:1;transform:none}100%{opacity:0}}
+#rtmGo.is-busy{opacity:1!important}
+#rtmGo.is-busy i{animation:rtmSpin 1s linear infinite}
+@keyframes rtmSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.gs-rtm-out.is-new,#rtmGo.is-busy i{animation:none}.gs-rtm-out.is-new #rtmStage::after{animation:none}}
 .gs-rtm-pic{position:relative;aspect-ratio:1/1;background:var(--g-surface);border-radius:var(--g-r-lg);overflow:hidden;display:grid;place-items:center}
 .gs-rtm-pic img{width:100%;height:100%;object-fit:contain}
 .gs-rtm-pic canvas{display:block;width:100%;height:100%}
@@ -69,6 +78,8 @@ button{font:inherit}
 .gs-rtm-acts{display:flex;flex-direction:column;gap:.6rem;align-items:stretch}
 .gs-rtm-acts b{font:800 var(--g-fs-xl)/1.1 var(--g-font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gs-rtm-acts .g-seg{align-self:flex-start}
+.gs-rtm-more{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.gs-rtm-more .g-btn{padding-left:.6rem;padding-right:.6rem;white-space:normal;line-height:1.15;text-align:center}
 .gs-rtm button[disabled]{opacity:.6;pointer-events:none}
 .gs-survey{position:fixed;inset:0;z-index:120;overflow-y:auto;background:var(--g-bg);display:flex;padding:1.25rem}
 .gs-survey[hidden]{display:none}
@@ -564,14 +575,12 @@ function engine(){
 var engineQ=Promise.resolve();
 function engineDo(fn){var p=engineQ.then(function(){return engine();}).then(fn);engineQ=p.catch(function(){});return p;}
 function rtmBox(){
-  return '<section class="gs-rtm" data-g-accent="lime" aria-labelledby="rtmH"><div class="gs-rtm-in"><div class="gs-rtm-copy"><span class="g-label">Roblox to Minecraft skin converter</span><h2 id="rtmH">Bring your Roblox avatar to Minecraft</h2>'+
-    '<p>Type your Roblox username. Your outfit becomes a Minecraft skin in seconds.</p></div>'+
+  return '<section class="gs-rtm" data-g-accent="lime" aria-labelledby="rtmH"><div class="gs-rtm-in"><div class="gs-rtm-copy"><h2 id="rtmH">Roblox avatar to Minecraft skin</h2></div>'+
     '<div class="gs-rtm-ask"><form class="gs-search" id="rtmForm" action="/skins/"><input class="g-input g-input--pill" name="u" value="'+esc(RTM.example?'':RTM.user)+'" placeholder="Your Roblox username" aria-label="Roblox username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" required>'+
-    '<button class="g-btn g-btn--ink" id="rtmGo"><i data-g-icon="magic_wand"></i>Make my skin</button></form>'+
+    '<button class="g-btn g-btn--ink" id="rtmGo"><i data-g-icon="magic_wand"></i><span>Make my skin</span></button></form>'+
     '<a class="g-btn gs-rtm-ugc" id="rtmUgc" href="/sketch/"><i data-g-icon="pencil"></i>Generate Roblox and Minecraft UGC</a></div>'+
-    '<div class="gs-rtm-facts"><span class="g-pill g-pill--sm">Free</span><span class="g-pill g-pill--sm">No sign-up</span><span class="g-pill g-pill--sm">Java and Bedrock</span><span class="g-pill g-pill--sm">x8 or HD x16</span></div>'+
     '<div class="gs-rtm-try" id="rtmTry"></div>'+
-    '<button type="button" class="gs-rtm-alt" id="rtmAlt" aria-expanded="false" aria-controls="rtmItems"><img src="/agents/minecraft/roblox-examples/blue-jacket.png" alt="">Export by individual accessory</button></div>'+
+    '<button type="button" class="gs-rtm-alt" id="rtmAlt" aria-expanded="false" aria-controls="rtmItems"><img src="/agents/minecraft/roblox-examples/blue-jacket.png" alt="">Use a shirt or pants instead</button></div>'+
     '<div class="gs-rtm-items" id="rtmItems" hidden><div>'+
       '<div class="g-seg" id="rtmKind" role="group" aria-label="What it is" style="margin-bottom:.7rem"><button type="button" data-k="shirt" class="is-on">Shirt</button><button type="button" data-k="tshirt">T-shirt</button><button type="button" data-k="pants">Pants</button></div>'+
       '<form class="gs-search" id="rtmLinkForm" style="width:100%;margin-bottom:.7rem"><input class="g-input g-input--pill" name="l" placeholder="Paste a catalog link" aria-label="Roblox catalog link" autocomplete="off" spellcheck="false" inputmode="url"><button class="g-btn g-btn--ink" id="rtmLinkGo"><i data-g-icon="link"></i>Add</button></form>'+
@@ -582,8 +591,24 @@ function rtmBox(){
     '<div class="gs-rtm-out" id="rtmOut" hidden><div class="gs-rtm-pic"><img id="rtmAv" alt=""></div><span class="gs-rtm-arrow"><i data-g-icon="arrow_right"></i></span><div class="gs-rtm-pic" id="rtmStage"></div>'+
     '<div class="gs-rtm-acts"><b id="rtmName"></b><div class="g-seg" id="rtmRes" role="group" aria-label="Skin size"><button data-r="64">x8</button><button data-r="128">x16</button></div>'+
     '<button class="g-btn g-btn--ink" id="rtmDl"><i data-g-icon="arrow_down_to_bracket"></i>Download</button>'+
+    '<div class="gs-rtm-more"><a class="g-btn" id="rtmEdit" href="#/editor?rtm=1"><i data-g-icon="pencil"></i>Edit this skin</a><a class="g-btn" id="rtmMake" href="/sketch/"><i data-g-icon="magic_wand"></i>Make UGC for this skin</a></div>'+
     '<a class="g-btn" id="rtmPlay" href="/roblox-to-minecraft/convert/"><i data-g-icon="play"></i>Play in minigames</a></div></div></section>';
 }
+/* Make UGC: Grug Sketch (/sketch/) dresses its mannequin in this skin ('grug.sketch.skin', read there) */
+function toSketch(url,name){
+  visitStep('go:/sketch/');
+  try{localStorage.setItem('grug.sketch.skin',JSON.stringify({url:url,name:name||''}));location.href='/sketch/?from=skins';}catch(x){location.href='/sketch/';}
+}
+var ED_IN='';   // the skin "Edit this skin" hands the editor (a 64 x 64 PNG)
+/* a skin the visitor asked for can land below the fold (on a phone always): scroll it into view and mark it Ready */
+function rtmReveal(){
+  var out=document.getElementById('rtmOut');if(!out||out.hidden)return;
+  var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,r=out.getBoundingClientRect();
+  out.classList.remove('is-new');void out.offsetWidth;out.classList.add('is-new');
+  clearTimeout(rtmReveal.t);rtmReveal.t=setTimeout(function(){out.classList.remove('is-new');},4500);
+  if(r.top<70||r.bottom>innerHeight-90)out.scrollIntoView({behavior:calm?'auto':'smooth',block:r.height>innerHeight-160?'start':'center'});
+}
+function rtmBusy(on){var g=document.getElementById('rtmGo');if(!g)return;g.disabled=on;g.classList.toggle('is-busy',on);var t=g.querySelector('span');if(t)t.textContent=on?'Making\u2026':'Make my skin';}
 function rtmShow(){
   var o=RTM.out,out=document.getElementById('rtmOut');if(!o||!out)return;
   out.hidden=false;document.getElementById('rtmAv').src=RTM.avatar||'';document.getElementById('rtmName').textContent=RTM.name;
@@ -606,11 +631,9 @@ function rtmWire(){
   rtmItemsWire();rtmTryWire();
   /* Generate Roblox and Minecraft UGC: a plain link to Grug Sketch (/sketch/), where they start drawing (the owner's call:
      no username asked). If they already made a skin here, it goes along: Sketch's mannequin wears it ('grug.sketch.skin'). */
-  document.getElementById('rtmUgc').onclick=function(e){
-    visitStep('go:/sketch/');
-    if(!RTM.out||RTM.example)return;
-    try{localStorage.setItem('grug.sketch.skin',JSON.stringify({url:RTM.out[64],name:RTM.name||RTM.user}));e.preventDefault();location.href='/sketch/?from=skins';}catch(x){}
-  };
+  document.getElementById('rtmUgc').onclick=function(e){if(RTM.out){e.preventDefault();demoStop();toSketch(RTM.out[64],RTM.example?'':RTM.name||RTM.user);}else visitStep('go:/sketch/');};
+  document.getElementById('rtmMake').onclick=function(e){e.preventDefault();if(!RTM.out)return;demoStop();toSketch(RTM.out[64],RTM.example?'':RTM.name||RTM.user);};
+  document.getElementById('rtmEdit').onclick=function(e){e.preventDefault();if(!RTM.out)return;demoStop();ED_IN=RTM.out[64];visitStep('edit');location.hash='#/editor?rtm=1';};
   document.getElementById('rtmPlay').addEventListener('click',function(){VISIT.game=true;});
   if(RTM.out)rtmShow();
   if(RTM.auto){RTM.auto=false;rtmConvert(RTM.user);}
@@ -767,19 +790,19 @@ function demoNext(){
 document.addEventListener('pointerdown',function(e){if(DEMO.on&&e.target.closest('#rtmStage')){clearTimeout(DEMO.t);DEMO.t=setTimeout(demoNext,6000);}},true);
 function rtmTryWire(){
   var box=document.getElementById('rtmTry');if(!box)return;
-  var draw=function(){box.innerHTML='<span>Or try an example</span>'+RTM_EX.filter(function(id){return rtmExPics[id];}).map(function(id){return '<button type="button" data-exu="'+id+'" aria-label="Example player"><img src="'+esc(rtmExPics[id])+'" alt="" referrerpolicy="no-referrer"></button>';}).join('');
+  var draw=function(){box.innerHTML='<span>Try one:</span>'+RTM_EX.filter(function(id){return rtmExPics[id];}).map(function(id){return '<button type="button" data-exu="'+id+'" aria-label="Example player"><img src="'+esc(rtmExPics[id])+'" alt="" referrerpolicy="no-referrer"></button>';}).join('');
     box.querySelectorAll('[data-exu]').forEach(function(b){b.onclick=function(){demoStop();rtmConvert(b.dataset.exu,true);};});markEx();demoGo();};
   if(rtmExPics)return draw();
   fetch(RTM_API+'?thumbs='+RTM_EX.join(',')).then(function(r){return r.json();}).then(function(d){rtmExPics=d.thumbs||{};if(document.getElementById('rtmTry'))draw();}).catch(function(){});
 }
 function rtmItemFrom(url,kind,label){
-  var go=document.getElementById('rtmGo');if(go)go.disabled=true;
+  rtmBusy(true);
   var fresh=!RTM.items;
   demoStop();
   return engineDo(function(w){return w.grugRtmItem(url,kind,{fresh:fresh});}).then(function(o){
     RTM.items=true;RTM.example=false;RTM.out={64:o[64],128:o[128]};RTM.user='';RTM.name='Your outfit';RTM.avatar=url;rtmItemCount++;
-    rtmShow();visitMade('item');rtmReport('item');GRUG.toast((label||{shirt:'Shirt',tshirt:'T-shirt',pants:'Pants'}[kind])+' on');
-  }).catch(function(e){console.error(e);GRUG.toast('That picture didn\u2019t work');}).then(function(){var g=document.getElementById('rtmGo');if(g)g.disabled=false;});
+    rtmShow();visitMade('item');rtmReport('item');GRUG.toast((label||{shirt:'Shirt',tshirt:'T-shirt',pants:'Pants'}[kind])+' on');rtmReveal();
+  }).catch(function(e){console.error(e);GRUG.toast('That picture didn\u2019t work');}).then(function(){rtmBusy(false);});
 }
 function rtmBlob(b){if(!b||!/^image\//.test(b.type))return GRUG.toast('That isn\u2019t a picture');var r=new FileReader();r.onload=function(){rtmItemFrom(r.result,RTM_KIND);};r.readAsDataURL(b);}
 function rtmUrl(u){   // a picture dragged from another tab (the Roblox catalog): fetched here, as Roblox's picture server allows
@@ -819,8 +842,8 @@ function rtmItemsWire(){
 document.addEventListener('paste',function(e){if(!rtmItemsOpen||!document.getElementById('rtmItems'))return;var it=[].slice.call((e.clipboardData||{}).items||[]).find(function(i){return /^image\//.test(i.type);});if(it)rtmBlob(it.getAsFile());});
 
 function rtmConvert(q,example){
-  if(example&&EX_DONE[q]){exShow(q,EX_DONE[q]);visitMade('example');return Promise.resolve(true);}
-  var go=document.getElementById('rtmGo');go.disabled=true;
+  if(example&&EX_DONE[q]){exShow(q,EX_DONE[q]);visitMade('example');rtmReveal();return Promise.resolve(true);}
+  rtmBusy(true);
   var d;
   return fetch(RTM_API+'?user='+encodeURIComponent(q)).then(function(r){return r.json();}).catch(function(){return{error:'roblox'};}).then(function(j){
     d=j;if(d.error){GRUG.toast(d.error==='notfound'?'Player not found':d.error==='name'?'Check the name':'Roblox is busy');return null;}
@@ -829,8 +852,8 @@ function rtmConvert(q,example){
     if(!o)return;
     if(example)EX_DONE[q]={out:{64:o[64],128:o[128]},avatar:d.user.avatar||d.user.headshot||''};RTM.exId=example?q:'';RTM.items=false;RTM.out={64:o[64],128:o[128]};RTM.example=!!example;RTM.user=example?String(d.user.id):d.user.name;RTM.uid=example?'':String(d.user.id||'');RTM.name=example?'Example':(d.user.displayName||d.user.name);RTM.avatar=d.user.avatar||d.user.headshot||'';
     if(!o.clothes)GRUG.toast('No classic clothes');
-    rtmShow();visitMade(example?'example':'username',d.user.name);if(!example)rtmReport();return true;
-  }).catch(function(e){console.error(e);GRUG.toast('Roblox is busy');}).then(function(ok){var g=document.getElementById('rtmGo');if(g)g.disabled=false;return !!ok;});
+    rtmShow();visitMade(example?'example':'username',d.user.name);if(!example)rtmReport();rtmReveal();return true;
+  }).catch(function(e){console.error(e);GRUG.toast('Roblox is busy');}).then(function(ok){rtmBusy(false);return !!ok;});
 }
 
 function pageSkins(q){
@@ -895,6 +918,7 @@ function pageEditor(q){
        '<div class="gs-switchrow"><span style="flex:1">Model</span><div class="g-seg" id="model"><button data-m="default" class="'+(ED.model==='default'?'is-on':'')+'">Classic</button><button data-m="slim" class="'+(ED.model==='slim'?'is-on':'')+'">Slim</button></div></div>'+
        '<label class="gs-switchrow"><span style="flex:1">Outer layer</span><input type="checkbox" class="g-switch" id="outer" checked></label>'+
        '<div class="gs-acts"><button class="g-btn g-btn--primary" id="save"><i data-g-icon="arrow_down_to_bracket"></i>Download</button><button class="g-btn" id="open"><i data-g-icon="box"></i>Open</button></div>'+
+       '<button class="g-btn" id="edUgc" style="width:100%"><i data-g-icon="magic_wand"></i>Make UGC for this skin</button>'+
        '<input type="file" id="file" accept="image/png" hidden>'+
      '</div></div>'+
      '<div class="gs-paper"><div class="gs-tools"><div class="g-seg" id="tools"><button data-t="draw" class="is-on"><i data-g-icon="pencil"></i>Draw</button><button data-t="erase">Erase</button><button data-t="fill">Fill</button><button data-t="pick">Pick</button></div>'+
@@ -949,7 +973,9 @@ function pageEditor(q){
   document.querySelectorAll('#model button').forEach(function(b){b.onclick=function(){ED.model=b.dataset.m;document.querySelectorAll('#model button').forEach(function(x){x.classList.toggle('is-on',x===b);});refresh();};});
   document.getElementById('outer').onchange=applyOuter;
   document.addEventListener('keydown',edKeys);
+  document.getElementById('edUgc').onclick=function(){toSketch(ED.tex.toDataURL('image/png'),'');};
   setColor(ED.color);draw();
+  if(q.rtm&&ED_IN){var im=new Image();im.onload=function(){var g=ED.tex.getContext('2d');g.clearRect(0,0,64,64);g.drawImage(im,0,0,64,64);ED.model='default';refresh();};im.src=ED_IN;}
 }
 function edKeys(e){if(!document.getElementById('paint'))return document.removeEventListener('keydown',edKeys);if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();document.getElementById('undo').click();}}
 

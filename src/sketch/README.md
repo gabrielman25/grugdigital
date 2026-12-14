@@ -23,9 +23,11 @@ What the build changes:
   maker (`/character/?make=minecraft&wear=<id>`), where Mine lists only those and the other Clothing tabs are put away;
   the blocky avatar and Kenney makers list every other piece. They are kept apart (`mcWorn` in `accessories.js`), drawn
   on the Minecraft mannequin and put in the Minecraft `.glb`.
-- **The way in from Skins**: "Generate Roblox and Minecraft UGC", under the username box on the Skins page, is a plain
-  link to `/sketch/` (no username asked: the owner's call). If the visitor already made a skin there, it goes along in
-  `localStorage 'grug.sketch.skin'` and `/sketch/?from=skins` puts Sketch in Blocky mode with the mannequin wearing it;
-  the chip in the header takes it off.
+- **The way in from Skins**: three buttons send the skin that is showing on the Skins page (a converted one, an
+  example, or the editor's) to Sketch in `localStorage 'grug.sketch.skin'`: "Generate Roblox and Minecraft UGC" under
+  the username box (with no skin showing yet it is a plain link to `/sketch/`: no username asked, the owner's call),
+  "Make UGC for this skin" next to the result, and "Make UGC for this skin" in the skin editor (next to it, "Edit this
+  skin" opens the editor on the converted skin). `/sketch/?from=skins` puts Sketch in Blocky mode with the mannequin
+  wearing it; the chip in the header takes it off.
 
 Everything stays in the visitor's browser: nothing is sent anywhere.
