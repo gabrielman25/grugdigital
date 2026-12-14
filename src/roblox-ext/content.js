@@ -1,6 +1,6 @@
 /* Grug Skins (Chrome extension) · on roblox.com:
    - a "Minecraft skin" button on every classic shirt, T-shirt and pants card (search, the catalog, recommendations):
-     the card's picture address names its type (…/420/420/Shirt/…), so no lookup is needed;
+     the card's picture address names its type (…/420/420/Shirt/…, Tshirt, Pants), so no lookup is needed;
    - a "Make a Minecraft skin" button under Buy / Add to cart on a classic shirt, T-shirt or pants page (checked with
      grugdigital.com's /api/roblox?item=);
    - "Turn my outfit into a Minecraft skin" on the avatar editor, and "…this avatar…" on a profile.
@@ -35,7 +35,7 @@
     document.querySelectorAll('.item-card-container').forEach(function (card) {
       if (card.querySelector('.grugmc-card')) return;
       var img = card.querySelector('img[src*="rbxcdn.com"]'), a = card.querySelector('a[href*="/catalog/"]');
-      var m = img && /\/(Shirt|TShirt|Pants)\//.exec(img.getAttribute('src') || ''), id = a && /\/catalog\/(\d+)/.exec(a.getAttribute('href') || '');
+      var m = img && /\/(Shirt|Tshirt|TShirt|Pants)\//.exec(img.getAttribute('src') || ''), id = a && /\/catalog\/(\d+)/.exec(a.getAttribute('href') || '');
       if (!m || !id) return;
       var where = card.querySelector('.item-card-thumb-container') || card;
       var b = document.createElement('button');
@@ -44,7 +44,7 @@
       b.addEventListener('click', function (e) {
         e.preventDefault(); e.stopPropagation();
         var name = (card.querySelector('.item-card-name') || {}).textContent || '';
-        openItem({ id: id[1], name: name.trim(), kind: KIND[m[1]] });
+        openItem({ id: id[1], name: name.trim(), kind: KIND[m[1] === 'Tshirt' ? 'TShirt' : m[1]] });
       }, true);
       where.appendChild(b);
     });
