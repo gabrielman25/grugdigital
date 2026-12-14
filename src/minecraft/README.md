@@ -337,3 +337,21 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
 - **Top bar**: the "Visit Grug Digital" button (far right) is gone, and the "Skin Converter" title is now a lime
   **See More Tools** pill (`.ttl.more`) that opens `/toolbox/` in a new tab; on phones it is a round button with its
   picture only.
+
+### The visit line: light analytics in Discord (December 14, 2026)
+
+- **Two questions on the start card**, both optional: "I play" (Roblox / Minecraft / Both) and "I want to" (Make a
+  skin / Dress up / Play / Look around). Tap again to clear. Kept in `grug.rtm.v1` (`db.plays`, `db.why`) and shown
+  picked on the next visit. The itch.io page's `?plays=` answer fills "I play".
+- **One line per visit in the staff's Discord**, sent through `/api/hello` (the `DISCORD_WEBHOOK` secret; the address is
+  never on a page) when the page is put away (`visibilitychange` hidden or `pagehide`, `fetch` with `keepalive`). If they
+  come back and do more, an "Update" line follows with the new totals. The tally is `VISIT` in `index.html`: the
+  answers, phone or desktop, where they came from (the referring site's name, `from()`), username typed or example
+  picked, more usernames, bodies used, skin downloads (and the size), template downloads, Try in game, Joins, pet shop
+  visits, follow taps (Discord, Roblox group, YouTube, More Tools) and visible minutes. `window.grugVisitNow()` shows it.
+- **Nothing that identifies anyone**: no username, no IP, no id; `functions/api/hello.js` checks every value against a
+  fixed list or clamps it, builds the line from its own words, and switches mentions off. Sent only from grugdigital.com
+  and never from a browser driven by a program, so tests and branch previews post nothing.
+- The old one-off "New visitor from itch.io" message is folded into the line (the endpoint still accepts it).
+- `privacy.html` describes it ("The Skin Converter's visit note"); keep the two in step.
+- The start card scrolls when it's taller than the screen (phones on their side).
