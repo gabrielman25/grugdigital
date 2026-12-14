@@ -33,6 +33,10 @@ const SPAWN = [0.5, Y, 34.5];
 const ARENA_R = 11, RING_IN = 16.5, RING_OUT = 21.5;
 const OBBY_Y = 79;               // the round's obby, over the arena
 const B = k => { const id = ID_OF[k]; if (id === undefined) throw new Error('no block ' + k); return id; };
+/* ?studio (December 14, the owner's call): the converter's editor before you choose to play. Only you, on a small piece of
+   the spawn island under the day sky: no other players, rounds, billboards or lamps, so the whole frame goes on your
+   character. The converter loads the full lobby (this page without ?studio) when you press Try in game. */
+const STUDIO = new URLSearchParams(location.search).has('studio');
 const rnd = mulberry32(20261213);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const angDelta = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; };
@@ -147,6 +151,24 @@ function build() {
   }
   buildCourse(q);
   buildBonus(q);
+}
+
+// ?studio: the spawn's piece of the island alone (clear of the Join and AFK pads), grass over dirt, rough underneath, a few flowers at the edge
+function buildStudio() {
+  const q = (x, y, z, id) => queueEdit(x, y, z, id, 0);
+  const X0 = -6, X1 = 7, Z0 = 30, Z1 = 40;
+  for (let x = X0; x < X1; x++) for (let z = Z0; z < Z1; z++) {
+    const edge = Math.min(x - X0, X1 - 1 - x, z - Z0, Z1 - 1 - z);
+    q(x, Y - 1, z, GRASS); q(x, Y - 2, z, DIRT);
+    const deep = 2 + Math.floor(Math.min(edge, 4) * 0.8 + hash3(7, x, 0, z) % 3);
+    for (let d = 3; d <= deep; d++) q(x, Y - d, z, d > 4 ? STONE : DIRT);
+  }
+  const FLOWERS = [FLOWER, ROSE, B('cornflower'), B('oxeye_daisy'), B('pink_tulip'), B('allium')];
+  for (let i = 0; i < 18; i++) {
+    const x = X0 + Math.floor(rnd() * (X1 - X0)), z = Z0 + Math.floor(rnd() * (Z1 - Z0));
+    if (Math.abs(x + 0.5 - SPAWN[0]) < 3.5 && Math.abs(z + 0.5 - SPAWN[2]) < 3.5) continue;   // nothing at your feet
+    q(x, Y, z, FLOWERS[i % FLOWERS.length]);
+  }
 }
 
 // platforms on the block grid, spaced by the gap between their edges (what a jump has to clear), not their centres:
@@ -874,7 +896,7 @@ function qaFrame(now) {
   } else QA.good = 0;
 }
 requestAnimationFrame(qaFrame);
-if (TOUCHY) setTimeout(() => { if (QA.pin < 0 && QA.level === 0) qaSet(2); }, 0);   // phones start at 0.8; the clock climbs if there's room
+if (TOUCHY && !STUDIO) setTimeout(() => { if (QA.pin < 0 && QA.level === 0) qaSet(2); }, 0);   // phones start at 0.8 in the lobby (the studio is light enough for the top); the clock climbs if there's room
 let SUN_NOW = [-0.56, 0.77, 0.31];
 const RIM = { width: 0.045, bend: 1.5, light: 0.55, sheen: 0.09 };
 /* one flat face with soft edges: Q its four corners (world, in order round the face), UV their picture coordinates,
@@ -1195,7 +1217,7 @@ function draw(partial, ex, ey, ez, pv) {
   gl.bindTexture(gl.TEXTURE_2D, atlasTex);
   emitPotato(partial, ex, ey, ez); emitLava(ex, ey, ez); emitOrbs(ex, ey, ez); drawGear(partial, ex, ey, ez);
   if (MBA.n) drawMB(npcMesh, MBA, null);
-  drawAds(ex, ey, ez);
+  if (!STUDIO) drawAds(ex, ey, ez);
 }
 
 /* ---------------- gear: trails, effects and pets (December 2026, the owner's call; bought in the converter's shop,
@@ -1523,7 +1545,7 @@ function setPanel(on) {
 }
 let ownBanner = true, lastHud = '';
 function overlay(ctx, s) {
-  if (mode !== 'game' || !showHUD || quiet()) return;
+  if (mode !== 'game' || !showHUD || quiet() || STUDIO) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2), fs = Math.max(11, Math.round(7 * s));
   ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
   const label = (t, x, y, z, col, size) => {
@@ -1792,7 +1814,7 @@ const SKIES = {
 const SKY_TURN = 900;   // the sun (and the moon) is at 0.92 across, 0.22 down in all three pictures
 const CYCLE = [['day', 150], ['sunset', 45], ['night', 100], ['sunset', 40]];   // seconds each, the crossfade inside
 const FADE = 10, CYCLE_LEN = CYCLE.reduce((a, c) => a + c[1], 0);
-const HOLD = new URLSearchParams(location.search).get('sky');
+const HOLD = new URLSearchParams(location.search).get('sky') || (STUDIO ? 'day' : null);   // the studio is always midday
 const skyTex = {};
 let skyT0 = 0;
 function loadSkies() {
@@ -1831,12 +1853,12 @@ let started = false;
 function start() {
   newW(-1, 'Lobby', 20261213, { type: 'void', rules: { daylight: false, randomTicks: false } });
   W.time = 6000; W.saveAfterLoad = false;
-  build();
+  if (STUDIO) buildStudio(); else build();
   W.spawn = SPAWN.slice();
   // you stand on the spawn facing the camera (south), the arena behind you; the camera looks north over the island
   P.x = P.px = SPAWN[0]; P.y = P.py = SPAWN[1] + 0.01; P.z = P.pz = SPAWN[2]; P.yaw = 0; P.pitch = -0.18; P.byaw = P.pbyaw = PI; P.needsTop = false; P.view = 1;
   // fewer other players on phones and tablets (the owner's call: lighter on them), the full lobby elsewhere
-  const NPC_N = TOUCHY ? 6 : KINDS.length;
+  const NPC_N = STUDIO ? 0 : TOUCHY ? 6 : KINDS.length;
   for (let i = 0; i < NPC_N; i++) NPCS.push(makeNpc(i));
   askHeads();
   readGear();
@@ -1876,6 +1898,7 @@ function ready() {
 function tick() {
   if (!started) return;
   lastTick = Date.now();
+  if (STUDIO) { playerTick(); return; }   // the studio: just you
   roundTick(); npcPulls();
   for (const e of NPCS) npcTick(e);
   playerTick();
@@ -1898,7 +1921,7 @@ function npcPulls() {
   if (!window.GRUG_QUIET && !document.hidden) try { parent.postMessage({ type: 'grug-feed', kind: 'pull', who: e.name, id: got.id, rarity: got.rarity }, '*'); } catch (err) {}
 }
 function catchUp() {
-  if (!started || !lastTick) return;
+  if (!started || !lastTick || STUDIO) return;
   const gap = Date.now() - lastTick;
   if (gap < 1000) return;
   const n = Math.min(1200, Math.floor(gap / 50));

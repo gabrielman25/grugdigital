@@ -315,3 +315,16 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
   its detail). The automatic quality's top level is 0.9 of the screen's pixels (was 0.6); its levels are now 0.9, 0.9
   (fewer lamps only), 0.8, 0.7, 0.6, 0.45, 0.3, with the soft edges kept down to 0.6. Phones and tablets start at 0.8
   (was 0.5) and climb if there's room. `QA_LEVELS` in `lobby.js`.
+
+### The studio first, the game when you ask (December 14, 2026)
+
+- **The start card shows on every visit** (the owner's call: a clean launch each time): a Roblox username or one of the
+  examples, then OK. `?user=name` still skips it.
+- **The editor starts in a studio, with no game running**: the stage frame opens as `play/index.html?backdrop&studio`
+  (`STUDIO` in `lobby.js`): only you, on a small piece of the spawn island (`buildStudio`, clear of the Join and AFK pads)
+  under the day sky. No other players, rounds, billboards, lamps or invites (they come from the lobby's players), and on
+  phones the quality starts at the top, so the frame goes on your character's detail. Esc does nothing there.
+- **Try in game** (the bottom bar's play button, and a second button under Download on the skin card, which still opens
+  3 seconds after an import) loads the full lobby (`play/index.html?backdrop`) in the same frame (`startGame` in
+  `index.html`); when it says it's ready the character is sent again and play starts. The button then says Back to game,
+  and from there it all works as before: Customize dresses you in the running lobby, Esc goes between the two.

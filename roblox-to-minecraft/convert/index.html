@@ -223,6 +223,10 @@ svg{display:block}
 .rw-pearl{width:5.2rem;height:5.2rem;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff 0,#f4e9ff 30%,#c9b3f5 100%);
   color:#4b2a8c;font:700 1.6rem/1 var(--display);box-shadow:0 .4rem 1rem rgba(75,42,140,.25)}
 .ghost.wide{width:100%}
+/* Try in game, under Download on the skin card, until the game is on (body.ingame) */
+.skin .tryg{width:100%;display:flex;align-items:center;justify-content:center;gap:.55rem}
+.skin .tryg svg{width:1.1rem;height:1.1rem;fill:currentColor}
+body.ingame #skinPlay{display:none}
 /* Blocky and Kenney: tabs and tiles of their own (the Minecraft ones are hidden, and the other way round) */
 body.rk .tabs [data-for=mc],body:not(.rk) .tabs [data-for=rk]{display:none}
 body.rk .res,body.rk .undo{display:none!important}
@@ -784,7 +788,7 @@ body.touch .app.playing .invite{bottom:auto;top:calc(5.4rem + env(safe-area-inse
 <body>
 <div class="app" id="app">
   <section class="stage">
-    <iframe id="scenery" src="play/index.html?backdrop" title="The Grug lobby: your character and the minigames" allow="fullscreen; gamepad"></iframe>
+    <iframe id="scenery" src="play/index.html?backdrop&amp;studio" title="Your character" allow="fullscreen; gamepad"></iframe>
     <canvas id="view" aria-label="3D preview of the Minecraft skin"></canvas>
     <header class="bar">
       <div class="ttl"><b>Skin Converter</b></div>
@@ -937,6 +941,7 @@ body.touch .app.playing .invite{bottom:auto;top:calc(5.4rem + env(safe-area-inse
         <button type="button" data-res="128" aria-pressed="true"><span class="pic"><img id="skin128" alt="The x16 skin"></span><b>x16</b><small>128 × 128 HD · Bedrock</small></button>
       </div>
       <button class="cta" id="skinGo" type="button"><svg viewBox="0 0 16 16"><path d="M8 1a1 1 0 0 1 1 1v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2a1 1 0 0 1 1-1zM2 13h12v2H2z"/></svg>Download skin</button>
+      <button class="ghost tryg" id="skinPlay" type="button"><svg viewBox="0 0 16 16"><path d="M4 2.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 4 2.5z"/></svg>Try in game</button>
     </div>
     <div class="step" id="skinOwn" hidden>
       <h2>Are these clothes yours?</h2>
@@ -1257,15 +1262,26 @@ document.querySelectorAll('.res, #skinTwo').forEach(g => g.addEventListener('cli
   db.res = +b.dataset.res; persist(); showRes(); await MC.set({ res: db.res });
 }));
 
-/* ---------- the stage: the Grug lobby (play/index.html?backdrop, with play/lobby.js), always running: you can walk about in it
-   while you dress (keys go to it from the panel too), and Play just puts the panel away ---------- */
+/* ---------- the stage: first the studio (play/index.html?backdrop&studio: only your character, on a small piece of the
+   island, so everything goes on its detail); Try in game loads the Grug lobby (play/index.html?backdrop, with play/lobby.js)
+   in its place and starts playing. From then on the lobby keeps running: Customize dresses you in it (keys go to it from
+   the panel too) and Back to game just puts the panel away (December 14, the owner's call) ---------- */
+let inGame = false, wantPlay = false;
+const PLAY_WORD = () => inGame ? 'Back to game' : 'Try in game';
+const showPlayWord = () => { $('#playGo').lastChild.textContent = PLAY_WORD(); $('#play').setAttribute('aria-label', PLAY_WORD()); $('#play').title = PLAY_WORD(); document.body.classList.toggle('ingame', inGame); };
+function startGame(){   // the studio becomes the lobby: the world, the other players, the rounds
+  inGame = true; wantPlay = true; showPlayWord(); closeSkin();
+  $('#scenery').title = 'The Grug lobby: your character and the minigames';
+  $('#scenery').src = 'play/index.html?backdrop';
+}
 const stageWin = () => $('#scenery').contentWindow;
 const live = () => document.querySelector('.stage').classList.contains('live');
 const toStage = msg => { try { stageWin().postMessage(msg, '*'); } catch (e) {} };
 const sendSkin = () => { const png = MC.skinDataURL(); if (png) toStage({ type: 'grug-skin', png }); };
 addEventListener('message', e => {
   if (!e.data || e.source !== stageWin()) return;
-  if (e.data.type === 'grug-backdrop-ready') { document.querySelector('.stage').classList.add('live'); sendSkin(); sendAvatar(); sendHead(true); bannerMode(); toStage({ type: 'grug-claimed', ids: claimedIds() }); }
+  if (e.data.type === 'grug-backdrop-ready') { document.querySelector('.stage').classList.add('live'); sendSkin(); sendAvatar(); sendHead(true); bannerMode(); toStage({ type: 'grug-claimed', ids: claimedIds() });
+    if (wantPlay) { wantPlay = false; play(); } }
   else if (e.data.type === 'grug-play-exit') leavePlay(false);
   else if (e.data.type === 'grug-esc') escNow();
   else if (e.data.type === 'grug-hud') { $('#gTop').textContent = e.data.top || ''; $('#gTop').style.color = e.data.col || '#fff'; $('#gSub').textContent = e.data.sub || ''; }
@@ -1278,6 +1294,8 @@ const spin = () => { if (live()) toStage({ type: 'grug-orbit-spin', ms: 2800 });
 let view = 1;
 function play(){
   if (!live()) { window.open('play/index.html', 'grug-skin-test'); shareSkin(); return; }   // no stage (no WebGL 2 here): the test game in a tab
+  if (!inGame) { startGame(); return; }   // the first time: the lobby loads, then this runs again when it's ready
+  closeSkin();
   $('#app').classList.add('playing'); $('#playViewName').textContent = view ? 'First person' : 'Third person';
   toStage({ type: 'grug-play' }); $('#scenery').focus(); bannerMode();
 }
@@ -1297,11 +1315,13 @@ function leavePlay(tell){
   bannerMode();
 }
 $('#playGo').addEventListener('click', play);
+$('#skinPlay').addEventListener('click', play);
+showPlayWord();
 $('#playEdit').addEventListener('click', () => leavePlay(true));
 $('#playView').addEventListener('click', () => { view = view ? 0 : 1; $('#playViewName').textContent = view ? 'First person' : 'Third person'; toStage({ type: 'grug-view', view }); $('#scenery').focus(); });
 // Esc: the editor and the game in turn (a card that is open closes first, by its own handler). The world sends its own
 // Esc here too (grug-esc), and the cursor (vcursor.js) sends one when the browser lets go of the mouse.
-const escNow = () => { if (modalOpen()) return; if ($('#app').classList.contains('playing')) leavePlay(true); else play(); };
+const escNow = () => { if (modalOpen()) return; if ($('#app').classList.contains('playing')) leavePlay(true); else if (inGame) play(); };   // in the studio Esc does nothing: the game starts only from Try in game
 addEventListener('keydown', e => { if (e.key === 'Escape') escNow(); }, true);
 
 /* ---------- the Shop: pets from banners (play/gear.js), each pet's chance shown; the world is told which pet you have ---------- */
@@ -1377,7 +1397,7 @@ fetch('/static/grug/logo-lockup.svg').then(r => r.text()).then(t => { document.q
   const show = () => document.hidden ? null : fetch('/api/discord').then(r => r.ok ? r.json() : null).then(d => d && d.online ? d.online : direct()).then(put).catch(() => direct().then(put).catch(() => {}));
   show(); setInterval(show, 5 * 60 * 1000); }
 
-/* ---------- the first visit: a username, a look at who that is, then OK and their skin turns round ---------- */
+/* ---------- every visit: a username (or an example), a look at who that is, then OK and their skin turns round ---------- */
 const startCard = $('#start');
 let previewed = null;
 const showStep = which => { $('#startForm').hidden = which !== 'form'; $('#preview').hidden = which !== 'preview'; };
@@ -1702,7 +1722,7 @@ addEventListener('message', e => { if (e.data && e.data.type === 'grug-reward' &
   draw(); await wear(); showUndo(); skinPic(); drawRK();
   const q = new URLSearchParams(location.search).get('user');
   if (q) lookup(q);
-  else if (!db.players.length) { startCard.hidden = false; setTimeout(() => $('#startName').focus(), 50); }
+  else { startCard.hidden = false; setTimeout(() => $('#startName').focus(), 50); }   // every visit (December 14, the owner's call): a username or an example first
   if (startCard.hidden) loadExamples().then(draw); else showTry();
 })();
 })();
