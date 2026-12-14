@@ -189,7 +189,7 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
   from the pack's OBJ files; the pack's previews are the shop's pictures). Legs walk in diagonal pairs, wings flap, tails
   wag. They replace the eight boxy pets. A trail starts again after a teleport.
 - **No dark block edges**: the bevel only adds light now (`SHINE.edgeShade` 0, the edge term clamped above 0); the shine stays.
-- **The world draws at 60%** (`LOBBY.RES`), smoothed up by the browser.
+- **The world draws at 90%** (`LOBBY.RES`, just under native since December 14), smoothed up by the browser.
 - **Blockwear hats sit on the head**: Blockwear's y is from the middle of the head (it was read as from its foot).
   The Minecraft character starts in a random hat (`db.bwPicked`).
 - **A face for the Minecraft character, in the game only**: its own Face tab (the studio's eyes, brows and mouth, through
@@ -279,8 +279,8 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
 - **Wider view** (desktop play, the arrows button in the top bar): the world fills the width behind the side buttons
   (`grug.wide`, this browser).
 - **Automatic quality** (`QA` in `lobby.js`): its own frame clock; two seconds under 54 frames a second takes the next
-  level down (world resolution 0.6, 0.5, 0.42, 0.36, 0.3; coloured lamps 32 to 4; the characters' soft edges off at the
-  two lowest), eight seconds at 58 or more tries the level above, and a level that can't hold isn't tried again for a
+  level down (world resolution 0.9, 0.9, 0.8, 0.7, 0.6, 0.45, 0.3; coloured lamps 32 to 4, the first step only lamps;
+  the characters' soft edges off at the two lowest), eight seconds at 58 or more tries the level above, and a level that can't hold isn't tried again for a
   minute (then two, then four). `LOBBY.quality()` says where it is.
 - **x8 / x16** (the Minecraft skin's size, 64 x 64 or 128 x 128 HD) sits next to Download; the skin pop-up shows both
   sizes side by side, big (`skinTwo`: made at each size, then back to yours), and you pick one before downloading.
@@ -301,10 +301,17 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
 - **Effects setting** (Settings tab, last in the editor's tabs): the blocks' soft edges and shine (`uFlat` in the block
   shader), the characters' soft rims and the coloured lamps, all at once (`fxSet` in `lobby.js`, sent as `grug-fx`).
   Off by default on touch screens (`pointer: coarse`), on elsewhere; the visitor's choice is kept in `grug.fx`.
-- **Phones and tablets** (`TOUCHY` in `lobby.js`): 6 other players instead of 14, and the quality starts a level down
-  (the frame clock climbs back if there's room).
+- **Phones and tablets** (`TOUCHY` in `lobby.js`): 6 other players instead of 14, and the quality starts two levels
+  down, at 0.8 (the frame clock climbs back if there's room).
 - **The app**: the converter installs as its own app (`manifest.webmanifest`, icons in `convert/app/`, `convert/sw.js`
   scoped to `/roblox-to-minecraft/convert/`: network first, a small offline page when there's no connection, nothing
   cached). The root `/sw.js` and the old manifests are the old installed apps' and stay untouched (CLAUDE.md).
   Settings → App: an Install button where the browser offers one (Chrome, Edge, Android), the Share → Add to Home
   Screen steps on iPhone and iPad, a line for other browsers, "Installed" when running as the app.
+
+### Sharper (December 14, 2026)
+
+- **The world draws just under native** (the owner's call: the main draw is dressing your character, so it has to show
+  its detail). The automatic quality's top level is 0.9 of the screen's pixels (was 0.6); its levels are now 0.9, 0.9
+  (fewer lamps only), 0.8, 0.7, 0.6, 0.45, 0.3, with the soft edges kept down to 0.6. Phones and tablets start at 0.8
+  (was 0.5) and climb if there's room. `QA_LEVELS` in `lobby.js`.

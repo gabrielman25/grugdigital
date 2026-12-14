@@ -3934,7 +3934,7 @@ function frame(now) {
 }
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const k = typeof LOBBY !== 'undefined' ? LOBBY.RES : 1;   // the lobby draws the world at 60% and the browser smooths it up (the owner's call)
+  const k = typeof LOBBY !== 'undefined' ? LOBBY.RES : 1;   // the lobby draws the world just under native (0.9, lower only when the frame clock needs it) and the browser smooths it up
   glCanvas.width = Math.max(1, Math.floor(innerWidth * dpr * k)); glCanvas.height = Math.max(1, Math.floor(innerHeight * dpr * k));
 }
 async function boot() {

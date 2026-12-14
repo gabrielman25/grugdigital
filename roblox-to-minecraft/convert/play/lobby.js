@@ -836,8 +836,11 @@ const shadeOf = (nw) => clamp(0.8 + 0.2 * nw[1] - 0.15 * Math.abs(nw[0]), 0.5, 1
    the browser shows. Two seconds under 54 a second and the next level down is taken (each lower: the world drawn at
    fewer pixels, fewer coloured lamps, then the characters' soft edges off); eight seconds steady at 58 or more and the
    level above is tried, and if that one can't hold, it isn't tried again for a while (a minute, then two, then four).
-   Nothing counts while the tab is away, or for a few seconds after it comes back or the page loads. */
-const QA_LEVELS = [{ res: 0.6, lamps: 32, rim: true }, { res: 0.5, lamps: 24, rim: true }, { res: 0.42, lamps: 12, rim: true }, { res: 0.36, lamps: 8, rim: false }, { res: 0.3, lamps: 4, rim: false }];
+   Nothing counts while the tab is away, or for a few seconds after it comes back or the page loads.
+   RESOLUTION (December 14, the owner's call: people come to see their character's detail): the top is 0.9 of the
+   screen's own pixels, just under native. The first step down drops lamps, not pixels, and the world stays at 0.6 or
+   more, with the characters' soft edges, until the last two levels. */
+const QA_LEVELS = [{ res: 0.9, lamps: 32, rim: true }, { res: 0.9, lamps: 12, rim: true }, { res: 0.8, lamps: 8, rim: true }, { res: 0.7, lamps: 4, rim: true }, { res: 0.6, lamps: 4, rim: true }, { res: 0.45, lamps: 4, rim: false }, { res: 0.3, lamps: 4, rim: false }];
 const TOUCHY = matchMedia('(pointer: coarse)').matches;   // a phone or tablet
 const QA = { pin: -1, level: 0, lamps: 32, rim: true, n: 0, t0: 0, good: 0, last: 0, trial: -1, hold: 0, wait: 60000, skip: 0 };
 /* EFFECTS (the owner's call, December 13): the blocks' soft edges and shine, the characters' soft rims and the coloured
@@ -871,7 +874,7 @@ function qaFrame(now) {
   } else QA.good = 0;
 }
 requestAnimationFrame(qaFrame);
-if (TOUCHY) setTimeout(() => { if (QA.pin < 0 && QA.level === 0) qaSet(1); }, 0);   // phones start a level down; the clock climbs if there's room
+if (TOUCHY) setTimeout(() => { if (QA.pin < 0 && QA.level === 0) qaSet(2); }, 0);   // phones start at 0.8; the clock climbs if there's room
 let SUN_NOW = [-0.56, 0.77, 0.31];
 const RIM = { width: 0.045, bend: 1.5, light: 0.55, sheen: 0.09 };
 /* one flat face with soft edges: Q its four corners (world, in order round the face), UV their picture coordinates,
@@ -1908,6 +1911,6 @@ function catchUp() {
 setInterval(() => { if (document.hidden) catchUp(); }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
 
-return { box, zoomBy: (t0, k) => { CAM.target = clamp(t0 * k, CAM.min, CAM.max); }, camTarget: () => CAM.target, mcRound: () => mcRound(), quality: () => ({ level: QA.level, ...QA_LEVELS[QA.level] }), qualityPin: l => { QA.pin = l == null ? -1 : l; if (l != null) qaSet(l); }, RES: 0.6, RBX, Y, FALL_Y, SPAWN, sky, lights, stunned, start, startRound, GAMES, ready, tick, draw, overlay, setStatus, fell, esc, camera, faceCam, kind, pose, setAvatar,
+return { box, zoomBy: (t0, k) => { CAM.target = clamp(t0 * k, CAM.min, CAM.max); }, camTarget: () => CAM.target, mcRound: () => mcRound(), quality: () => ({ level: QA.level, ...QA_LEVELS[QA.level] }), qualityPin: l => { QA.pin = l == null ? -1 : l; if (l != null) qaSet(l); }, RES: 0.9, RBX, Y, FALL_Y, SPAWN, sky, lights, stunned, start, startRound, GAMES, ready, tick, draw, overlay, setStatus, fell, esc, camera, faceCam, kind, pose, setAvatar,
   status: () => me.status, G, NPCS, COURSE, CAM, ME, roundObby: () => ROUND_OBBY, buildRoundObby, clearRoundObby };
 })();
