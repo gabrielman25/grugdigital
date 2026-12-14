@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grug Skins</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:380px;height:620px;background:#EFEFEF;color:#1F1A17;font:14px/1.3 "Segoe UI","Helvetica Neue",Arial,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
+.logo{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#9BE338;font-weight:900}
+.top b{flex:1;font-weight:900;font-size:16px}
+.top a{color:#5F5B55;font-weight:700;font-size:12px}
+form{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:18px}
+form[hidden]{display:none}
+h1{margin:0 0 4px;font-size:24px;line-height:1.1;font-weight:900}
+input{height:46px;border:0;border-radius:999px;padding:0 16px;font-weight:600;font-size:15px;font-family:inherit;background:#fff}
+button{height:46px;border:0;border-radius:999px;background:#1F1A17;color:#fff;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer}
+iframe{flex:1;width:100%;border:0}
+iframe[hidden]{display:none}
+.who{display:flex;align-items:center;gap:6px;padding:0 12px 4px;font-size:12px;font-weight:700;color:#5F5B55}
+.who[hidden]{display:none}
+.who button{height:24px;padding:0 10px;border-radius:999px;background:#fff;color:#1F1A17;font-size:12px}
+</style>
+</head>
+<body>
+<div class="top"><span class="logo">G</span><b>Grug Skins</b><a href="https://grugdigital.com/skins/" target="_blank" rel="noopener">grugdigital.com</a></div>
+<div class="who" id="who" hidden><span id="whoName"></span><button id="other" type="button">Someone else</button></div>
+<form id="ask" hidden><h1>Turn a Roblox outfit into a Minecraft skin</h1><input name="u" placeholder="Roblox username" autocomplete="off" spellcheck="false" required><button>Make the skin</button></form>
+<iframe id="frame" title="Minecraft skin" hidden></iframe>
+<script src="popup.js"></script>
+</body>
+</html>

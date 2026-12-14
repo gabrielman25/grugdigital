@@ -44,13 +44,14 @@ Sent when someone leaves the page or switches away from its tab. `page` is `skin
 
 ## Skin (`"k":"skin"`)
 
-Sent each time the Skins page makes a skin.
+Sent each time the Skins page or the Chrome extension makes a skin.
 
 | Line (card) | Key (footer) | Values |
 | --- | --- | --- |
 | 👤 User | `user`, `id` | the Roblox username and player number, when a username was typed (links to their Roblox profile) |
 | 🖼️ Made from | `from` | `user` (a username) or `item` (catalog pictures) |
 | 📏 Size | `res` | `64` |
+| 🧩 Via | `via` | `skins` (the Skins page) or `ext` (the Grug Skins Chrome extension on roblox.com) |
 | 📎 File | | the skin's file name; the file is attached |
 
 ## Reading it in a page

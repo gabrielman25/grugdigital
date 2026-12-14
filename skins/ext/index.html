@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Minecraft skin · Grug Digital</title>
+<!-- The panel the Grug Skins Chrome extension shows on roblox.com (src/roblox-ext/). It turns a Roblox player's outfit
+     (?u=<username> or ?user=<id>) or catalog clothing (?item=<id>[,<id>], a shirt or T-shirt and pants) into a Minecraft
+     skin with the same engine as /skins/ (the hidden frame /skins/engine/), and shows it turning in 3D with the x8 / x16
+     choice, Download and Play. It lives here, not in the extension, so improving the converter reaches everyone who has
+     the extension without a new download.
+     In the extension's frame, Download asks the extension to save the file (postMessage 'grug-dl' to the parent, which
+     answers 'grug-ext' first); opened on its own, it downloads the usual way.
+     Each skin made goes to the staff's Discord like the ones made on /skins/ (via: 'ext'). -->
+<link rel="stylesheet" href="/static/grug/grug.css">
+<script src="/static/grug/grug.js" defer></script>
+<script src="/static/vendor/skinview3d-3.4.2.bundle.js"></script>
+<style>
+html,body{margin:0;background:var(--g-bg);color:var(--g-text);font-family:var(--g-font)}
+.x{display:flex;flex-direction:column;gap:.7rem;padding:.8rem;min-height:100vh;box-sizing:border-box}
+.who{display:flex;align-items:center;gap:.6rem;min-height:3rem}
+.who img{width:3rem;height:3rem;border-radius:.6rem;background:var(--g-surface);object-fit:contain;flex:none}
+.who b{display:block;font-weight:900;font-size:var(--g-fs-lg);line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who span{color:var(--g-muted);font-size:var(--g-fs-sm);font-weight:700}
+.who>div{min-width:0}
+.stage{position:relative;flex:1 1 auto;min-height:15rem;border-radius:var(--g-r-xl);background:var(--g-lime);overflow:hidden}
+.stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+.wait{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:900;color:var(--g-lime-on,#1F1A17)}
+.wait i{display:block;width:2.4rem;height:2.4rem;margin:0 auto .6rem;border-radius:50%;border:.3rem solid rgba(31,26,23,.25);border-top-color:#1F1A17;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.wait i{animation:none}}
+.wait[hidden]{display:none}
+.row{display:flex;gap:.5rem;align-items:center}
+.row .g-btn{flex:1;justify-content:center}
+.seg{flex:none}
+.err{padding:1rem;border-radius:var(--g-r-lg);background:var(--g-surface);font-weight:800;text-align:center}
+.err[hidden]{display:none}
+.small{font-size:var(--g-fs-sm);color:var(--g-muted);text-align:center;font-weight:700}
+.small a{color:inherit}
+</style>
+</head>
+<body>
+<main class="x">
+  <div class="who" id="who"><img id="pic" alt=""><div><b id="name">Minecraft skin</b><span id="sub">Making it…</span></div></div>
+  <div class="stage" id="stage"><div class="wait" id="wait"><div><i></i>Making your skin…</div></div></div>
+  <p class="err" id="err" hidden></p>
+  <div class="row" id="acts">
+    <div class="g-seg seg" id="res" role="group" aria-label="Skin size"><button data-r="64" class="is-on">x8</button><button data-r="128">x16</button></div>
+    <button class="g-btn g-btn--ink" id="dl" disabled><i data-g-icon="arrow_down_to_bracket"></i>Download</button>
+  </div>
+  <div class="row">
+    <a class="g-btn" id="play" href="/roblox-to-minecraft/convert/" target="_blank" rel="noopener"><i data-g-icon="play"></i>Play in minigames</a>
+  </div>
+  <p class="small">Java and Bedrock · <a href="/skins/" target="_blank" rel="noopener">More on Grug Skins</a></p>
+</main>
+<script>
+(function(){
+'use strict';
+var q=new URLSearchParams(location.search);
+var API=(q.get('api')||'')+'/api/roblox';
+var $=function(id){return document.getElementById(id);};
+var OUT=null,RES=64,NAME='minecraft',inExt=false,parentOrigin='';
+
+// the extension says hello first; then Download goes through it (a frame on another site can't always save files)
+window.addEventListener('message',function(e){
+  if(e.source!==window.parent||!e.data||e.data.type!=='grug-ext')return;
+  inExt=true;parentOrigin=e.origin;
+});
+
+var engineP=null;
+function engine(){
+  if(!engineP)engineP=new Promise(function(ok,no){var f=document.createElement('iframe');f.src='/skins/engine/';f.title='Converter';f.setAttribute('aria-hidden','true');f.tabIndex=-1;
+    f.style.cssText='position:fixed;width:300px;height:300px;left:-10000px;top:0;border:0;visibility:hidden';
+    f.onload=function(){var w=f.contentWindow;if(!w.grugRtm)return no(new Error('engine'));Promise.resolve(w.grugRtmReady).then(function(){ok(w);});};f.onerror=no;document.body.appendChild(f);});
+  return engineP;
+}
+var json=function(u){return fetch(u).then(function(r){return r.json();});};
+var asData=function(u){return fetch(u,{mode:'cors',credentials:'omit'}).then(function(r){if(!r.ok)throw new Error('picture');return r.blob();}).then(function(b){return new Promise(function(ok){var f=new FileReader();f.onload=function(){ok(f.result);};f.readAsDataURL(b);});});};
+function fail(t){$('wait').hidden=true;var e=$('err');e.textContent=t;e.hidden=false;$('sub').textContent='';}
+
+// a player's outfit
+function player(who){
+  return json(API+'?user='+encodeURIComponent(who)).then(function(d){
+    if(d.error)throw new Error(d.error==='notfound'?'Player not found':d.error==='name'?'Check the name':'Roblox is busy');
+    $('pic').src=d.user.avatar||d.user.headshot||'';$('name').textContent=d.user.displayName||d.user.name;$('sub').textContent='@'+d.user.name;
+    NAME=d.user.name;$('play').href='/roblox-to-minecraft/convert/?user='+encodeURIComponent(d.user.name);
+    return engine().then(function(w){return w.grugRtm({items:d.items||[],body:d.body||null});}).then(function(o){
+      if(!o.clothes)$('sub').textContent='@'+d.user.name+' · no classic clothes';
+      report({user:d.user.name,id:d.user.id,avatar:d.user.avatar||'',from:'user'},o[64]);return o;});
+  });
+}
+// catalog clothing: a shirt (or T-shirt) and pants, one after the other on the same mannequin
+var KIND={Shirt:'shirt',TShirt:'tshirt',Pants:'pants'},WORD={Shirt:'Shirt',TShirt:'T-shirt',Pants:'Pants'};
+function items(ids){
+  return Promise.all(ids.map(function(id){return json(API+'?item='+encodeURIComponent(id));})).then(function(list){
+    var ORDER={Shirt:0,Pants:1,TShirt:2};   // the T-shirt's picture goes over the shirt
+    var ok=list.filter(function(d){return d.item&&KIND[d.item.type];}).sort(function(a,b){return ORDER[a.item.type]-ORDER[b.item.type];});
+    if(!ok.length){var e=list[0]&&list[0].error;throw new Error(e==='notclothes'?'Only shirts, T-shirts and pants':e==='notfound'?'Item not found':'Roblox is busy');}
+    $('pic').src=ok[0].item.thumb;$('name').textContent=ok.map(function(d){return d.item.name;}).join(' + ');
+    $('sub').textContent=ok.map(function(d){return WORD[d.item.type];}).join(' + ');
+    NAME=ok[0].item.name.replace(/[^A-Za-z0-9_]+/g,'')||'outfit';
+    var chain=Promise.resolve(),out=null;
+    ok.forEach(function(d,i){chain=chain.then(function(){return asData(d.item.thumb);}).then(function(url){
+      return engine().then(function(w){return w.grugRtmItem(url,KIND[d.item.type],{fresh:i===0});});}).then(function(o){out=o;});});
+    return chain.then(function(){report({user:'',id:'',avatar:'',from:'item'},out[64]);return out;});
+  });
+}
+
+var viewer=null;
+function show(){
+  var src=OUT[RES],im=new Image();
+  im.onload=function(){
+    var c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);
+    if(viewer){viewer.loadSkin(c);return;}
+    if(!window.skinview3d){var p=document.createElement('img');p.src=src;p.style.cssText='position:absolute;inset:20%;width:60%;image-rendering:pixelated';$('stage').appendChild(p);return;}
+    var cv=document.createElement('canvas'),st=$('stage');st.prepend(cv);
+    viewer=new skinview3d.SkinViewer({canvas:cv,width:st.clientWidth,height:st.clientHeight});
+    viewer.loadSkin(c);viewer.fov=40;viewer.zoom=.85;viewer.autoRotate=true;viewer.autoRotateSpeed=.6;
+    viewer.controls.enableZoom=false;viewer.controls.enablePan=false;
+    viewer.animation=new skinview3d.WalkingAnimation();viewer.animation.speed=.7;
+    new ResizeObserver(function(){viewer.width=st.clientWidth;viewer.height=st.clientHeight;}).observe(st);
+  };
+  im.src=src;
+}
+$('res').onclick=function(e){var b=e.target.closest('button[data-r]');if(!b)return;RES=+b.dataset.r;this.querySelectorAll('button').forEach(function(x){x.classList.toggle('is-on',x===b);});if(OUT)show();};
+$('dl').onclick=function(){
+  if(!OUT)return;
+  var name=NAME+'-minecraft-'+(RES===128?'x16':'x8')+'.png';
+  if(inExt){window.parent.postMessage({type:'grug-dl',name:name,url:OUT[RES]},parentOrigin||'*');return;}
+  var a=document.createElement('a');a.href=OUT[RES];a.download=name;document.body.appendChild(a);a.click();a.remove();
+};
+
+/* each skin made goes to the staff's Discord, as on /skins/ (the owner's call), marked as made in the extension.
+   Only from grugdigital.com, never from a browser driven by a program (tests). See privacy.html#activity. */
+function report(made,png){
+  if(!/(^|\.)grugdigital\.com$/.test(location.hostname)||navigator.webdriver||!png)return;
+  made.res=64;made.via='ext';
+  try{fetch('/api/hello',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({made:made,skin:png}),keepalive:true}).catch(function(){});}catch(e){}
+}
+
+var job=q.get('item')?items(q.get('item').split(',').filter(function(x){return /^\d{1,15}$/.test(x);}).slice(0,3)):
+  (q.get('user')||q.get('u'))?player(q.get('user')||q.get('u')):Promise.reject(new Error('Pick a player or an item'));
+job.then(function(o){OUT={64:o[64],128:o[128]};$('wait').hidden=true;$('dl').disabled=false;show();})
+   .catch(function(e){console.error(e);fail(e.message||'That didn’t work');});
+})();
+</script>
+</body>
+</html>

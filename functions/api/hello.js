@@ -170,10 +170,10 @@ export async function onRequest({ request, env, waitUntil }) {
     const res = d.made.res === 128 ? 'x16 (128 \u00d7 128)' : 'x8 (64 \u00d7 64)';
     let av = ''; try { const u = new URL(String(d.made.avatar || '')); if (u.protocol === 'https:' && /(^|\.)rbxcdn\.com$/.test(u.hostname)) av = u.href; } catch (e) {}
     const file = (user || 'skin') + '-minecraft-skin.png', link = user ? profile(user, d.made.id) : '';
-    const from = d.made.from === 'item' ? 'item' : 'user', id = /^\d{1,15}$/.test(String(d.made.id || '')) ? String(d.made.id) : '';
+    const from = d.made.from === 'item' ? 'item' : 'user', id = /^\d{1,15}$/.test(String(d.made.id || '')) ? String(d.made.id) : '', via = d.made.via === 'ext' ? 'ext' : 'skins';
     const embed = { title: '\u{1F9F1} Skin \u00b7 ' + (user || (from === 'item' ? 'catalog pieces' : 'no name')),
-      description: [line('\u{1F464}', 'User', user ? `[${user}](${link})` : ''), line('\u{1F5BC}\uFE0F', 'Made from', from === 'item' ? 'Catalog pictures' : 'Roblox username'), line('\u{1F4CF}', 'Size', res), line('\u{1F4CE}', 'File', file)].join('\n'),
-      color: 0x2c7d46, image: { url: 'attachment://' + file }, footer: { text: footer({ k: 'skin', user, id, from, res: d.made.res === 128 ? 128 : 64 }) }, timestamp: new Date().toISOString() };
+      description: [line('\u{1F464}', 'User', user ? `[${user}](${link})` : ''), line('\u{1F5BC}\uFE0F', 'Made from', from === 'item' ? 'Catalog pictures' : 'Roblox username'), line('\u{1F4CF}', 'Size', res), line('\u{1F9E9}', 'Via', via === 'ext' ? 'Chrome extension' : 'Skins page'), line('\u{1F4CE}', 'File', file)].join('\n'),
+      color: 0x2c7d46, image: { url: 'attachment://' + file }, footer: { text: footer({ k: 'skin', user, id, from, res: d.made.res === 128 ? 128 : 64, via }) }, timestamp: new Date().toISOString() };
     if (link) embed.url = link;
     if (av) embed.thumbnail = { url: av };
     const form = new FormData();
