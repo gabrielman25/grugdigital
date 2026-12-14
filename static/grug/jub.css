@@ -1,0 +1,22 @@
+/* The suggestions bar (static/grug/jub.js), fixed to the bottom of the page */
+.gj{position:fixed;left:50%;bottom:.75rem;z-index:90;width:min(44rem,calc(100% - 1.5rem));transform:translateX(-50%);background:var(--g-surface);color:var(--g-text);border-radius:var(--g-r-xl,1rem);box-shadow:0 10px 30px rgba(0,0,0,.18);max-height:calc(100vh - 6rem);overflow-y:auto}
+.gj-on body{padding-bottom:5.5rem}
+.gj-bar{display:flex;align-items:center;gap:.5rem;padding:.5rem .5rem .5rem .6rem}
+.gj-toggle{flex:1;min-width:0;display:flex;align-items:center;gap:.6rem;border:0;background:none;color:inherit;font:800 var(--g-fs-md)/1.2 var(--g-font);text-align:left;cursor:pointer;padding:.2rem}
+.gj-toggle b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gj-av{flex:none;display:grid;place-items:center;width:2.3rem;height:2.3rem;border-radius:50%;background:var(--g-lime);color:var(--g-lime-on,#1F1A17);font:900 1.1rem/1 var(--g-font)}
+.gj-name{flex:none;display:inline-flex;align-items:center;gap:.4rem;height:2.4rem;padding:0 .5rem 0 .8rem;border:0;border-radius:999px;background:var(--g-ink);color:#fff;font:800 var(--g-fs-md)/1 var(--g-font);cursor:pointer}
+.gj-name span{padding:.3rem .55rem;border-radius:999px;background:rgba(255,255,255,.18);font-size:var(--g-fs-xs)}
+.gj-body{padding:0 1.1rem 1.1rem}
+.gj-body[hidden]{display:none}
+.gj-body h2{margin:.3rem 0 .5rem;font:900 var(--g-fs-xl)/1.1 var(--g-font)}
+.gj-body p{margin:.4rem 0 .7rem;color:var(--g-text-2)}
+.gj-card{display:flex;flex-direction:column;gap:.3rem;padding:.85rem 1rem;border-radius:var(--g-r-lg);background:#2b2d31;color:#dbdee1;font-size:var(--g-fs-sm)}
+.gj-card b{color:#fff}
+.gj-card a{color:#00a8fc;font-size:var(--g-fs-xs);font-weight:700}
+.gj-row{display:flex;flex-wrap:wrap;gap:.5rem}
+@media (max-width:560px){
+  .gj{bottom:.5rem;width:calc(100% - 1rem)}
+  .gj-toggle b{font-size:var(--g-fs-sm);white-space:normal}
+  .gj-name span{display:none}
+}

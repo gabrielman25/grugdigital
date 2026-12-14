@@ -16,6 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/static/grug/grug.css">
 <link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="/static/grug/jub.css">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -295,6 +296,7 @@ button{font:inherit}
 
 <script src="/static/grug/grug.js"></script>
 <script src="/static/grug/menu.js" defer></script>
+<script src="/static/grug/jub.js" defer></script>
 <script src="/static/vendor/skinview3d-3.4.2.bundle.js"></script>
 <script src="/skins/data.js"></script>
 <script>
@@ -709,7 +711,8 @@ var SURVEY_ON=false;
     var one=why.length===1?why[0]:'';
     if(one==='play')return location.assign('/roblox-to-minecraft/convert/');
     if(one==='assets')return location.assign('/packs/');
-    if(one==='skin'){var h=document.querySelector('.s-head');if(h)h.scrollIntoView({behavior:'smooth',block:'start'});return;}
+    if(one==='skin'){if(window.GrugJub)GrugJub.refresh();var h=document.querySelector('.s-head');if(h)h.scrollIntoView({behavior:'smooth',block:'start'});return;}
+    if(window.GrugJub)GrugJub.refresh();   // the note from Jub opens with their answers
     window.scrollTo(0,0);
     if(one==='convert'&&!matchMedia('(pointer: coarse)').matches){var u=document.querySelector('#rtmForm input');if(u)u.focus();}
   };

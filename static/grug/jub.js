@@ -1,0 +1,46 @@
+/* The suggestions bar (the owner's call, December 2026): a slim bar fixed to the bottom of the storefront pages, from
+   Jub (the owner, "Jub" on itch.io), with his Discord username to copy. Tapping it opens a short note. For people who
+   answered the itch.io survey (/skins/: grug.itch.survey, and what they play in grug.rtm.v1), the note shows their
+   answers as they arrive in the staff's Discord channel (functions/api/hello.js: keep SAID and PLAYED in step with its
+   SURVEY and PLAYS), and it opens by itself the first time a page shows after the survey (grug.jub.v1).
+   A page needs <link rel="stylesheet" href="/static/grug/jub.css"> and <script src="/static/grug/jub.js" defer></script>. */
+(function () {
+  var NAME = 'jubgolf';
+  var SAID = { convert: 'Convert their Roblox avatar', skin: 'Looking for a Minecraft skin', play: 'Play a game', assets: 'Looking for game assets', curious: 'Just curious' };
+  var PLAYED = { roblox: 'Roblox player', minecraft: 'Minecraft player', both: 'Plays both' };
+  var read = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var bar = null;
+
+  function draw() {
+    var sv = read('grug.itch.survey'), why = sv && Array.isArray(sv.why) ? sv.why.filter(function (k) { return SAID[k]; }) : [];
+    var plays = (read('grug.rtm.v1') || {}).plays, seen = read('grug.jub.v1') || {};
+    var took = why.length > 0, open = took && !seen.shown;
+    if (!bar) { bar = document.createElement('aside'); bar.className = 'gj'; bar.setAttribute('aria-label', 'Suggestions'); document.body.appendChild(bar); document.documentElement.classList.add('gj-on'); }
+    bar.innerHTML =
+      '<div class="gj-bar"><button class="gj-toggle" type="button" aria-expanded="' + open + '" aria-controls="gjBody"><span class="gj-av" aria-hidden="true">J</span><b>Suggestions? DM me on Discord</b></button>' +
+      '<button class="gj-name" type="button" aria-label="Copy the Discord username ' + NAME + '"><i data-g-icon="speech_bubble"></i>' + NAME + '<span>Copy</span></button></div>' +
+      '<div class="gj-body" id="gjBody"' + (open ? '' : ' hidden') + '>' +
+        '<h2>Hi, it’s Jub from itch.io</h2>' +
+        (took ? '<p>Your answers went straight to my Discord. This is what I got:</p><div class="gj-card"><b>Roblox to Minecraft</b>' +
+          '<span>\u{1F4DD} itch.io survey: ' + esc(why.map(function (k) { return SAID[k]; }).join(', ')) + '</span>' +
+          (PLAYED[plays] ? '<span>\u{1F3AE} ' + esc(PLAYED[plays]) + '</span>' : '') +
+          '<a href="/privacy.html#activity">What else it shows</a></div>' : '') +
+        '<p>I genuinely want to make useful tools for people just like you. My Discord DMs are always open.</p>' +
+        '<div class="gj-row"><button class="g-btn g-btn--ink gj-copy" type="button"><i data-g-icon="link"></i>Copy ' + NAME + '</button>' +
+        '<a class="g-btn" data-g-accent="blue" href="https://discord.com/app" target="_blank" rel="noopener"><i data-g-icon="speech_bubble"></i>Open Discord</a></div>' +
+      '</div>';
+    if (window.GRUG && GRUG.hydrate) GRUG.hydrate(bar);
+    if (open) try { localStorage.setItem('grug.jub.v1', JSON.stringify({ shown: true })); } catch (e) {}
+    var body = bar.querySelector('.gj-body'), tg = bar.querySelector('.gj-toggle');
+    tg.onclick = function () { var on = body.hidden; body.hidden = !on; tg.setAttribute('aria-expanded', String(on)); };
+    bar.querySelectorAll('.gj-name,.gj-copy').forEach(function (b) {
+      b.onclick = function () {
+        var ok = function () { if (window.GRUG && GRUG.toast) GRUG.toast('Copied ' + NAME); };
+        if (navigator.clipboard) navigator.clipboard.writeText(NAME).then(ok, function () { if (window.GRUG && GRUG.toast) GRUG.toast(NAME); }); else ok();
+      };
+    });
+  }
+  window.GrugJub = { refresh: draw };   // the survey calls this when it is done, so the note opens with the answers
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', draw); else draw();
+})();

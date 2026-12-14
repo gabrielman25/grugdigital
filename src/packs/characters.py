@@ -167,9 +167,11 @@ STORE_HEAD = """<!DOCTYPE html>
 <meta name="theme-color" content="#FFC833">
 <link rel="stylesheet" href="/static/grug/grug.css">
 <link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="/static/grug/jub.css">
 <link rel="stylesheet" href="/static/grug/site.css">
 <script src="/static/grug/grug.js" defer></script>
 <script src="/static/grug/menu.js" defer></script>
+<script src="/static/grug/jub.js" defer></script>
 </head>
 """
 
