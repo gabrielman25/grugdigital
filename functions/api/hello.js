@@ -9,7 +9,8 @@
      up, each kept only if it has a Roblox username's shape (3 to 20 letters, digits or _), at most five, shown in code
      marks. SEND_USERNAMES turns them off. `tag` and `visits`: the device's tag (a word from TAG_WORDS and three digits,
      made at random and kept in that browser) and how many visits it has made, so repeat visits show. No name, no
-     address. Answers they didn't give say so. The message is one emoji line per thing.
+     address. Answers they didn't give say so. The message is a Discord card: one emoji line per thing, coloured by what
+     they play, with `pic` (a bust of their character from the editor, a small JPEG) as its picture when it came.
    - { plays: 'roblox' | 'minecraft' | 'both' }: the older message (the itch.io page's answer alone), still accepted.
 
    The webhook address is the Cloudflare Pages secret DISCORD_WEBHOOK (Settings → Variables and Secrets) when it is set,
@@ -63,22 +64,37 @@ function visitLine(v) {
   return L.join('\n');
 }
 
+// the bust that comes with a visit (the converter's game frame takes it): a small JPEG, or nothing
+function picOf(pic) {
+  const m = typeof pic === 'string' && /^data:image\/jpeg;base64,([A-Za-z0-9+/=]{200,80000})$/.exec(pic);
+  if (!m) return null;
+  try { const b = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0)); return b[0] === 0xff && b[1] === 0xd8 ? b : null; } catch (e) { return null; }
+}
+const COLOUR = { roblox: 0xe2231a, minecraft: 0x9be338, both: 0x6c00ff };
+
 export async function onRequest({ request, env, waitUntil }) {
   if (request.method !== 'POST') return done(405);
   let d;
   try { d = await request.json(); } catch (e) { return done(400); }
-  let content;
-  if (d && d.visit && typeof d.visit === 'object') content = visitLine(d.visit);
-  else if (d && PLAYS[d.plays]) content = `New visitor from itch.io · **${PLAYS[d.plays]}**`;
-  else return done(400);
   const hook = (env && env.DISCORD_WEBHOOK) || WEBHOOK;
   if (!hook || !/^https:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\//.test(hook)) return done();
-  const send = fetch(hook, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ username: 'Roblox to Minecraft', content, allowed_mentions: { parse: [] } }),
-  }).catch(() => {});
+  let req;
+  if (d && d.visit && typeof d.visit === 'object') {
+    // a visit: a card (embed) with the heading line as its title, the rest as its text, and the bust as its picture
+    const [title, ...rest] = visitLine(d.visit).split('\n'), pic = picOf(d.pic);
+    const embed = { title: title.replace(/\*\*/g, ''), description: rest.join('\n'), color: COLOUR[d.visit.plays] || 0x8a837d };
+    if (pic) embed.thumbnail = { url: 'attachment://avatar.jpg' };
+    const payload = { username: 'Roblox to Minecraft', embeds: [embed], allowed_mentions: { parse: [] } };
+    if (pic) {
+      const form = new FormData();
+      form.append('payload_json', JSON.stringify({ ...payload, attachments: [{ id: 0, filename: 'avatar.jpg' }] }));
+      form.append('files[0]', new Blob([pic], { type: 'image/jpeg' }), 'avatar.jpg');
+      req = { method: 'POST', body: form };
+    } else req = { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) };
+  } else if (d && PLAYS[d.plays]) {
+    req = { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'Roblox to Minecraft', content: `New visitor from itch.io \u00b7 **${PLAYS[d.plays]}**`, allowed_mentions: { parse: [] } }) };
+  } else return done(400);
+  const send = fetch(hook, req).catch(() => {});
   if (waitUntil) waitUntil(send); else await send;
   return done();
 }
-

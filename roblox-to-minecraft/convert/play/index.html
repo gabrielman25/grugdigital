@@ -3915,6 +3915,20 @@ if (BACKDROP) {
   addEventListener('wheel', e => { if (mode !== 'backdrop') return; ORBIT.dist = clamp(ORBIT.dist * (1 + Math.sign(e.deltaY) * 0.08), 1.6, 6); bdWake(); }, { passive: true });
   addEventListener('dblclick', () => { if (mode !== 'backdrop') return; const two = Math.PI * 2; ORBIT.spin = null; ORBIT.yaw = BD.yaw + Math.round((ORBIT.yaw - BD.yaw) / two) * two; ORBIT.pitch = 0.12; bdWake(); });
 }
+// a bust of your character for the converter's visit line (grug-snap-req → grug-snap { url }): taken just after a frame is
+// drawn (a WebGL picture can only be read then), the head and shoulders from the middle of the view, where the editor's
+// camera puts you, as a 160 px JPEG
+let snapReq = false;
+addEventListener('message', e => { if (e.data && e.data.type === 'grug-snap-req' && e.source === parent) snapReq = true; });
+function snapNow() {
+  snapReq = false;
+  try {
+    const W = glCanvas.width, H = glCanvas.height, s = Math.round(Math.min(W, H * 0.5)), x0 = Math.round(W / 2 - s / 2), y0 = Math.round(H * 0.05);
+    const c = document.createElement('canvas'); c.width = c.height = 160;
+    c.getContext('2d').drawImage(glCanvas, x0, y0, s, s, 0, 0, 160, 160);
+    parent.postMessage({ type: 'grug-snap', url: c.toDataURL('image/jpeg', 0.85) }, '*');
+  } catch (err) {}
+}
 // at most 30 frames a second (December 14, the owner's call): a screen's frame is skipped until 1/30 s has gone by since
 // the last one drawn (2 ms early is close enough, so a 60 Hz screen draws every other frame, not every third)
 const FRAME_MS = 1000 / 30;
@@ -3935,6 +3949,7 @@ function frame(now) {
   if (!paused) { RT.step(dt / 1000); tickMobs(dt / 1000); tickCutscene(dt / 1000); acc += dt; let n = 0; while (acc >= 50 && n < 6) { gameTick(); acc -= 50; n++; } if (n === 6) acc = 0; }
   processChunks(isTouch ? 6 : 8);
   const st = drawWorld(paused ? 1 : acc / 50);
+  if (snapReq) snapNow();
   drawHUD(st);
   if (!paused && now - autosaveT > 90000) { autosaveT = now; saveWorld(); }
 }

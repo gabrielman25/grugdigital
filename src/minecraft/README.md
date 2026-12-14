@@ -376,3 +376,10 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
   itself. `/api/hello` accepts only tags made of its own `TAG_WORDS` (keep the two lists the same). The Discord message
   is now one emoji line per thing: the tag and visit number, what they play, what they came for, the device and where
   from, who they looked up, bodies, downloads, the game, follow taps and minutes. `privacy.html` says all of this.
+- **A bust of their character in each line** (December 14, the owner's call). Discord sets a webhook's profile picture
+  only from a web address, and the site keeps no pictures, so the bust is the message's own picture instead: the line is
+  a Discord card (embed: the heading as its title, the emoji lines as its text, coloured by what they play) with the
+  bust as its thumbnail, uploaded with the message (`attachment://avatar.jpg`). The game frame takes the bust just after
+  drawing a frame (`snapNow` in `play/index.html`, on `grug-snap-req`): the head and shoulders from the middle of the
+  view, 160 px, JPEG. The converter asks every 15 seconds while you dress and the page shows, and 4.5 seconds after a
+  lookup, and sends the latest with the line (`pic`). `/api/hello` takes only a real JPEG under about 60 KB.

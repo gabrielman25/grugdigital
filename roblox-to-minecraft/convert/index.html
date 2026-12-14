@@ -1722,7 +1722,7 @@ addEventListener('message', e => { if (e.data && e.data.type === 'grug-reward' &
 
 // the visit line's tally (see "the visit line" below)
 const VISIT = { users: new Set(), pick: '', conv: 0, dl: 0, res: 0, tpl: 0, game: false, joins: 0, shop: 0, bodies: new Set(['mc']), follow: new Set(), itch: false, ms: 0 };
-const visitUser = p => { if (p && !p.example && p.name) VISIT.users.add(String(p.name)); };   // the Roblox usernames they looked up (the owner's call, December 14: for testing)
+const visitUser = p => { if (p && !p.example && p.name) VISIT.users.add(String(p.name)); if (VISIT.snapSoon) VISIT.snapSoon(); };   // the Roblox usernames they looked up (the owner's call, December 14: for testing)
 const visitAdd = (k, v) => { if (k in VISIT) { if (typeof VISIT[k] === 'number' && v === undefined) VISIT[k]++; else VISIT[k] = v; } };
 /* ---------- what they play: the itch.io page asks and opens this page with ?plays=roblox | minecraft | both; kept as the
    answer to "I play" (the start card), then taken out of the address. The visit line below sends it. ---------- */
@@ -1772,6 +1772,14 @@ const visitAdd = (k, v) => { if (k in VISIT) { if (typeof VISIT[k] === 'number' 
   if (!/^[A-Z][a-z]+-\d{3}$/.test(tag.id || '')) tag = { id: TAG_WORDS[Math.floor(Math.random() * TAG_WORDS.length)] + '-' + (100 + Math.floor(Math.random() * 900)), n: 0 };
   tag.n = Math.min(9999, (tag.n | 0) + 1);
   try { localStorage.setItem('grug.rtm.tag', JSON.stringify(tag)); } catch (e) {}
+  // a bust of the character as it looks in the editor (the owner's call, December 14): the game frame takes one just after
+  // drawing (grug-snap-req → grug-snap), every 15 seconds while you dress and the page shows, a few seconds after a lookup,
+  // and once the game is on, whenever you are back in the editor; the latest one goes with the line, in its Discord card
+  let snap = '';
+  addEventListener('message', e => { if (e.data && e.data.type === 'grug-snap' && e.source === stageWin() && /^data:image\/jpeg;base64,/.test(e.data.url || '') && e.data.url.length < 60000) snap = e.data.url; });
+  const askSnap = () => { if (!document.hidden && live() && !$('#app').classList.contains('playing')) toStage({ type: 'grug-snap-req' }); };
+  setInterval(askSnap, 15000); setTimeout(askSnap, 6000);
+  VISIT.snapSoon = () => setTimeout(askSnap, 4500);   // after a lookup: once the character has turned back round
   let shownAt = document.hidden ? 0 : performance.now(), part = 0, lastSent = '';
   const send = () => {
     if (shownAt) { VISIT.ms += performance.now() - shownAt; shownAt = 0; }
@@ -1782,7 +1790,7 @@ const visitAdd = (k, v) => { if (k in VISIT) { if (typeof VISIT[k] === 'number' 
     if (part && key === lastSent) return;   // nothing new since the last line
     if (!/(^|\.)grugdigital\.com$/.test(location.hostname) || navigator.webdriver) return;
     part++; lastSent = key;
-    try { fetch('/api/hello', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ visit: v }), keepalive: true }).catch(() => {}); } catch (e) {}
+    try { fetch('/api/hello', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ visit: v, pic: snap }), keepalive: true }).catch(() => {}); } catch (e) {}
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden) send(); else shownAt = performance.now(); });
   addEventListener('pagehide', send);
