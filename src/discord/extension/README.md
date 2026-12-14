@@ -11,19 +11,26 @@ https://discord.com/channels/1425296734963109992/1508495535970189433 and does no
 4. Open the channel in Chrome. The dashboard covers it; the red X goes back to Discord, and the green
    **📊 Dashboard** button (bottom right) brings it back.
 
-The first time, it reads the whole channel by itself (it scrolls Discord back to the first message, about a minute
-for a few hundred messages). After that it reads new notes as they arrive whenever the channel is open, and
-**Read the whole channel** fills in anything it missed. What it has read is kept in the extension's own storage in
-this browser; nothing is sent anywhere.
+**Catching up**: every time the channel opens, it reads what came in since last time: it scrolls Discord back from
+the newest message until it meets the newest one it had already read, then stops (the first time, back to the
+channel's first message). It also reads new notes as they arrive while the channel is open. **Catch up** does the same
+by hand; **shift-click** it to read the whole channel again. A catch-up you stop part way is finished next time.
+
+**What it keeps**: every note it has read, in this browser's extension storage, one day per key, so saving touches only
+the days that changed; and each skin made as its own small picture, because Discord's picture links stop working after
+about a day. A year of notes is a few megabytes. Nothing is sent anywhere. Removing the extension deletes them.
 
 ## Files
 
-- `manifest.json`: Manifest V3; runs on discord.com, permission `storage` only.
+- `manifest.json`: Manifest V3; runs on discord.com; `storage` and `unlimitedStorage`, and Discord's picture hosts
+  (for the skin pictures).
+- `background.js`: fetches a skin's picture once so it can be kept (only Discord's picture hosts, only small PNGs).
 - `parse.js`: reads one Discord message into a record. Reads the current format (the `grug/1 {json}` footer,
   described in `src/discord/README.md`) and the older ones still in the channel. Keep it in step with
   `functions/api/hello.js` when the notes change.
-- `dashboard.js`: collects the records, walks the channel's history, draws the dashboard (in a shadow root, so
-  Discord's styles don't reach it). The channel address is `CHANNEL` at the top.
+- `dashboard.js`: collects the records, keeps them (`grugDay:<date>` keys and `grugMeta`, how far back it has read),
+  catches up, and draws the dashboard (in a shadow root, so Discord's styles don't reach it). The channel address is
+  `CHANNEL` at the top.
 
 ## What's on it
 

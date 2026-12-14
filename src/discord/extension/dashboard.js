@@ -1,66 +1,127 @@
 /* Grug Dashboard · runs on discord.com, and only does anything on the staff's notes channel (CHANNEL below).
-   It reads every note Discord shows (parse.js), keeps them in the extension's own storage (so the history builds up
-   over time and survives reloads), and draws the dashboard over the channel. "Read the whole channel" walks Discord
-   back to the channel's first message so older notes are read too. Nothing leaves this browser. */
+   It reads every note Discord shows (parse.js), keeps them in the extension's own storage, and draws the dashboard
+   over the channel. Built to run for years:
+   - notes are kept one day per storage key ("grugDay:2026-12-14"), so a save writes only the days that changed;
+   - it remembers how far back it has read with no gap (grugMeta.upto, a message id), so catching up walks back only
+     to there; the first time, back to the channel's first message;
+   - a message it has already read is skipped, so Discord's constant page changes cost almost nothing;
+   - each skin made is kept as its own small picture (background.js fetches it once), because Discord's picture links
+     stop working after about a day. Nothing leaves this browser. */
 (function () {
   'use strict';
   var CHANNEL = '/channels/1425296734963109992/1508495535970189433';
   var P = window.GrugParse;
-  var KEY = 'grugNotes';
-  var store = (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) ? {
-    get: function (cb) { chrome.storage.local.get(KEY, function (o) { cb((o && o[KEY]) || {}); }); },
-    set: function (v) { var o = {}; o[KEY] = v; chrome.storage.local.set(o); }
+  var ext = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
+  var disk = ext ? {
+    all: function (cb) { chrome.storage.local.get(null, function (o) { cb(o || {}); }); },
+    set: function (o) { chrome.storage.local.set(o); },
+    del: function (keys) { chrome.storage.local.remove(keys); }
   } : {   // outside the extension (testing in a page): this tab's own storage
-    get: function (cb) { try { cb(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { cb({}); } },
-    set: function (v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
+    all: function (cb) { var o = {}; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^grug/.test(k)) o[k] = JSON.parse(localStorage.getItem(k)); } } catch (e) {} cb(o); },
+    set: function (o) { try { Object.keys(o).forEach(function (k) { localStorage.setItem(k, JSON.stringify(o[k])); }); } catch (e) {} },
+    del: function (keys) { try { [].concat(keys).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} }
   };
 
-  var notes = {}, ready = false, saveT = 0, drawT = 0;
+  var notes = {}, days = {}, dirty = {}, meta = {}, ready = false, saveT = 0, drawT = 0;
   var view = { range: '7', page: 'all' };
-  function save() { clearTimeout(saveT); saveT = setTimeout(function () { store.set(notes); }, 800); }
+  var dayOf = function (ts) { return new Date(ts).toISOString().slice(0, 10); };
+  function keep(r) {   // a note into memory, and its day marked for the next save
+    var d = dayOf(r.ts);
+    notes[r.mid] = r; (days[d] = days[d] || {})[r.mid] = r; dirty[d] = 1;
+    clearTimeout(saveT); saveT = setTimeout(save, 1200);
+  }
+  function save() {
+    var o = {};
+    Object.keys(dirty).forEach(function (d) { o['grugDay:' + d] = days[d]; });
+    dirty = {};
+    if (Object.keys(o).length) disk.set(o);
+  }
+  function load(cb) {
+    disk.all(function (all) {
+      Object.keys(all).forEach(function (k) {
+        if (k.indexOf('grugDay:') === 0) { var d = all[k] || {}; days[k.slice(8)] = d; Object.keys(d).forEach(function (m) { notes[m] = d[m]; }); }
+      });
+      meta = all.grugMeta || {};
+      if (all.grugNotes) {   // the first version kept everything under one key: move it into days
+        Object.keys(all.grugNotes).forEach(function (m) { var r = all.grugNotes[m]; if (r && r.ts && !notes[m]) keep(r); });
+        save(); disk.del('grugNotes');
+      }
+      cb();
+    });
+  }
 
   // ---------- reading the channel ----------
   function here() { return location.pathname.indexOf(CHANNEL) === 0; }
+  var msgs = function () { return document.querySelectorAll('li[id^="chat-messages-"]'); };
+  var midOf = function (li) { return (li.id || '').split('-').pop(); };
   function collect() {
     if (!ready || !here()) return 0;
     var added = 0;
-    document.querySelectorAll('li[id^="chat-messages-"]').forEach(function (li) {
+    msgs().forEach(function (li) {
+      var old = notes[midOf(li)];
+      if (old && (old.k !== 'skin' || old.png)) return;   // read before: nothing to do
       var r = null; try { r = P.read(li); } catch (e) {}
       if (!r) return;
-      var old = notes[r.mid];
-      if (r.k === 'skin' && old && old.img && !r.img) r.img = old.img;
-      if (r.k === 'visit' && old && old.pic && !r.pic) r.pic = old.pic;
-      if (!old) added++;
-      if (!old || JSON.stringify(old) !== JSON.stringify(r)) { notes[r.mid] = r; save(); }
+      delete r.pic;
+      if (old) { if (r.img && r.img !== old.img) { old.img = r.img; keep(old); } picture(old); return; }
+      keep(r); picture(r); added++;
     });
     if (added) redraw();
     return added;
   }
-  new MutationObserver(function () { clearTimeout(collect.t); collect.t = setTimeout(collect, 400); }).observe(document.documentElement, { childList: true, subtree: true });
+  var mo = new MutationObserver(function () { if (!here()) return; clearTimeout(collect.t); collect.t = setTimeout(collect, 500); });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
 
-  // walk back to the channel's first message (Discord only keeps a window of messages in the page)
+  // a skin's picture, kept as a small PNG of its own (one at a time, through background.js)
+  var pq = [], pbusy = false;
+  function picture(r) {
+    if (r.k !== 'skin' || r.png || !r.img || !(ext && chrome.runtime && chrome.runtime.sendMessage) || pq.indexOf(r) > -1) return;
+    pq.push(r); pump();
+  }
+  function pump() {
+    if (pbusy || !pq.length) return;
+    var r = pq.shift(); pbusy = true;
+    try {
+      chrome.runtime.sendMessage({ t: 'png', url: r.img }, function (png) {
+        void chrome.runtime.lastError;
+        if (typeof png === 'string' && /^data:image\/png;base64,/.test(png) && png.length < 120000) { r.png = png; keep(r); redraw(); }
+        pbusy = false; pump();
+      });
+    } catch (e) { pbusy = false; }
+  }
+
+  /* catching up: from the newest message back to where it read up to last time (the first time, back to the
+     channel's first message). Discord keeps only a window of messages in the page, so it scrolls up step by step.
+     all = true (shift-click) reads back to the start whatever the mark says. A walk that is stopped part way leaves
+     the mark where it was, so the next one covers the gap. */
   var walking = false;
-  async function walk() {
+  var idOf = function (li) { try { return BigInt(midOf(li)); } catch (e) { return 0n; } };
+  async function walk(all) {
     if (walking) { walking = false; return; }
     walking = true; drawStatus();
     var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
     var jump = [].slice.call(document.querySelectorAll('button')).find(function (b) { return /Jump To Present/i.test(b.textContent); });
     if (jump) { jump.click(); await wait(2000); }
-    var still = 0, before = Object.keys(notes).length;
-    while (walking && still < 12) {   // twelve quiet looks at the top (about 10 seconds) before it counts as the start
+    var m0 = msgs(), newest = m0.length ? idOf(m0[m0.length - 1]) : 0n;
+    var upto = !all && meta.upto ? BigInt(meta.upto) : 0n;
+    var still = 0, before = Object.keys(notes).length, done = false;
+    while (walking) {
       var sc = document.querySelector('[class*="messagesWrapper"] [class*="scroller"]');
       if (!sc) break;
-      var first = document.querySelector('li[id^="chat-messages-"]'), top = sc.scrollTop;
-      sc.scrollTop = Math.max(0, top - 1500);
-      await wait(800);
       collect();
-      var first2 = document.querySelector('li[id^="chat-messages-"]');
-      var atStart = !!document.querySelector('[class*="emptyChannel"], [class*="channelTextArea"] ~ * h3') || /This is the start of the/.test((document.querySelector('[class*="messagesWrapper"]') || {}).textContent || '');
+      var first = msgs()[0];
+      if (upto && first && idOf(first) <= upto) { done = true; break; }   // met what it read last time
+      sc.scrollTop = Math.max(0, sc.scrollTop - 1500);
+      await wait(800);
+      var first2 = msgs()[0];
       still = (sc.scrollTop === 0 && first2 === first) ? still + 1 : 0;
-      if (atStart && sc.scrollTop === 0) still = 12;
+      var atStart = /This is the start of the/.test((document.querySelector('[class*="messagesWrapper"]') || {}).textContent || '');
+      if ((atStart && sc.scrollTop === 0) || still >= 12) { done = true; break; }   // the channel's first message (about 10 quiet seconds at the top)
       drawStatus(Object.keys(notes).length - before);
     }
-    walking = false; collect(); drawStatus(); redraw();
+    collect();
+    if (done && newest && (!meta.upto || newest > BigInt(meta.upto))) { meta.upto = String(newest); meta.at = Date.now(); disk.set({ grugMeta: meta }); }
+    walking = false; drawStatus(); redraw();
   }
 
   // ---------- the numbers ----------
@@ -169,8 +230,8 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   function drawStatus(n) {
     if (!root) return;
     var s = root.querySelector('.status'), b = root.querySelector('[data-act=walk]');
-    if (s) s.textContent = walking ? 'Reading the channel… ' + (n ? '+' + n + ' notes' : '') : Object.keys(notes).length + ' notes saved';
-    if (b) b.textContent = walking ? 'Stop' : 'Read the whole channel';
+    if (s) s.textContent = walking ? 'Catching up\u2026 ' + (n ? '+' + n + ' notes' : '') : Object.keys(notes).length + ' notes' + (meta.at ? ' \u00b7 caught up ' + new Date(meta.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
+    if (b) b.textContent = walking ? 'Stop' : 'Catch up';
   }
 
   // a list of bars: [[label, value, link?]] · one series, so no legend; the label is the name, the number is the value
@@ -255,7 +316,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
       '<div class="top"><h1><span class="logo">G</span>Grug Dashboard</h1>' +
         seg('range', [['1', '24 hours'], ['7', '7 days'], ['30', '30 days'], ['all', 'All']]) +
         seg('page', [['all', 'Both pages'], ['skins', 'Skins'], ['converter', 'Converter']]) +
-        '<span class="status"></span><button class="btn go" data-act="walk">Read the whole channel</button><button class="btn x" data-act="close" aria-label="Back to Discord" data-tip="Back to Discord">✕</button></div>' +
+        '<span class="status"></span><button class="btn go" data-act="walk" data-tip="Reads back to where it left off.\nShift-click to read the whole channel again.">Catch up</button><button class="btn x" data-act="close" aria-label="Back to Discord" data-tip="Back to Discord">✕</button></div>' +
       '<div class="body">' +
         '<div class="kpis">' +
           [['Visits', n], ['Devices', Object.keys(tags).length], ['Skins made', S.length], ['Skin downloads', dl], ['Went to the game', pct(game, n)], ['Median time', med ? med + ' min' : '<1 min']]
@@ -272,8 +333,8 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
         '<div class="card"><h2>Servers they reached for</h2>' + bars(count(V, function (v) { return v.servers.map(function (s) { return s[0] + ' (' + howW[s[1]] + ')'; }); })) + '</div>' +
         '<div class="card"><h2>Where they went next</h2>' + bars(next) +
           '<h2 style="margin-top:1rem">Parts of Skins they used</h2>' + bars(count(V.filter(function (v) { return v.page === 'skins'; }), function (v) { var seen = {}; v.path.forEach(function (t) { var k = t.split(':')[0]; if (PATHW[k]) seen[PATHW[k]] = 1; }); return Object.keys(seen); }), { total: V.filter(function (v) { return v.page === 'skins'; }).length, showPct: true }) + '</div>' +
-        '<div class="card w8"><h2>Skins made <span>' + S.length + '</span></h2>' + (S.filter(function (s) { return s.img; }).length ? '<div class="gal">' + S.filter(function (s) { return s.img; }).slice(0, 36).map(function (s) {
-            return '<figure data-tip="' + esc((s.user || (s.from === 'item' ? 'Catalog pieces' : 'No name')) + '\n' + when(s.ts) + '\n' + (s.res === 128 ? 'x16' : 'x8')) + '"><canvas width="16" height="32" data-skin="' + esc(s.img) + '"></canvas><figcaption>' +
+        '<div class="card w8"><h2>Skins made <span>' + S.length + '</span></h2>' + (S.filter(function (s) { return s.png || s.img; }).length ? '<div class="gal">' + S.filter(function (s) { return s.png || s.img; }).slice(0, 36).map(function (s) {
+            return '<figure data-tip="' + esc((s.user || (s.from === 'item' ? 'Catalog pieces' : 'No name')) + '\n' + when(s.ts) + '\n' + (s.res === 128 ? 'x16' : 'x8')) + '"><canvas width="16" height="32" data-skin="' + esc(s.png || s.img) + '"></canvas><figcaption>' +
               (s.user ? '<a href="' + esc(profile(s.user, s.id)) + '" target="_blank" rel="noopener">' + esc(s.user) + '</a>' : (s.from === 'item' ? 'Catalog pieces' : '—')) + '</figcaption></figure>'; }).join('') + '</div>' : '<div class="empty">No skin pictures in view yet: they appear as the channel is read</div>') + '</div>' +
         '<div class="card"><h2>Roblox usernames <span>' + userRows.length + '</span></h2>' + bars(userRows.map(function (r) { return [r[0], r[1], r[2]]; }), { max: 15 }) + '</div>' +
         '<div class="card w12"><h2>Recent visits <span>' + n + '</span></h2><div style="overflow-x:auto"><table><thead><tr><th>When</th><th>Device tag</th><th>Page</th><th>From</th><th>Survey</th><th>Plays</th><th>Made</th><th>Downloads</th><th>Game</th><th>Ads</th><th>Minutes</th></tr></thead><tbody>' +
@@ -288,13 +349,13 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
     w.querySelectorAll('canvas[data-skin]').forEach(front);
     w.querySelectorAll('[data-seg] button').forEach(function (b) { b.onclick = function () { view[b.parentNode.dataset.seg] = b.dataset.v; draw(); }; });
     w.querySelector('[data-act=close]').onclick = function () { show(false); };
-    w.querySelector('[data-act=walk]').onclick = walk;
+    w.querySelector('[data-act=walk]').onclick = function (e) { walk(e.shiftKey); };
     w.scrollTop = y;
     drawStatus();
   }
 
   // the saved notes first, then whatever the channel shows
-  store.get(function (o) { notes = o || {}; ready = true; collect(); redraw(); });
+  load(function () { ready = true; collect(); redraw(); });
 
   // the channel opens with the dashboard; anywhere else on Discord, nothing shows
   var was = false;
@@ -304,7 +365,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
       mount(); collect();
       if (firstShow) {
         firstShow = false; show(true);
-        if (!Object.keys(notes).length) setTimeout(function () { if (!walking && !Object.keys(notes).length) walk(); }, 2500);   // first time: read the whole channel
+        setTimeout(function () { if (!walking && ready && here()) walk(); }, 2500);   // catch up on what came in since last time (the first time: the whole channel)
       } else root.querySelector('.launch').hidden = open;
     }
     if (!on && was && root) { root.querySelector('.wrap').hidden = true; root.querySelector('.launch').hidden = true; open = false; }

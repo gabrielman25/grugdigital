@@ -1,15 +1,34 @@
 {
   "manifest_version": 3,
   "name": "Grug Dashboard",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Turns the Grug Digital notes in the staff's Discord channel into an analytics dashboard. Reads only that channel; nothing leaves the browser.",
-  "permissions": ["storage"],
+  "permissions": [
+    "storage",
+    "unlimitedStorage"
+  ],
   "content_scripts": [
     {
-      "matches": ["https://discord.com/*"],
-      "js": ["parse.js", "dashboard.js"],
+      "matches": [
+        "https://discord.com/*"
+      ],
+      "js": [
+        "parse.js",
+        "dashboard.js"
+      ],
       "run_at": "document_idle"
     }
   ],
-  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "host_permissions": [
+    "https://cdn.discordapp.com/*",
+    "https://media.discordapp.net/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
 }
