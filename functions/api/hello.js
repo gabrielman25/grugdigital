@@ -9,12 +9,17 @@
      together. Answers they didn't give say so.
    - { plays: 'roblox' | 'minecraft' | 'both' }: the older message (the itch.io page's answer alone), still accepted.
 
-   The webhook address is the Cloudflare Pages secret DISCORD_WEBHOOK (Settings → Variables and Secrets), never in this
-   repo or on any page: anyone holding the address could post to the channel or delete the webhook. Anyone can post to
-   this endpoint, though, and the owner accepts that (spam in the channel does no harm). With no secret set this answers
+   The webhook address is the Cloudflare Pages secret DISCORD_WEBHOOK (Settings → Variables and Secrets) when it is set,
+   otherwise WEBHOOK below (in this public repo, the owner's call); it is never on a page. Anyone holding the address
+   could post to the channel or delete the webhook, and anyone can post to this endpoint; the owner accepts both (spam in
+   the channel does no harm). With no secret set this answers
    204 and sends nothing. Nothing is kept here, and mentions are switched off. Discord's rate limit drops the extra lines
    on a busy minute. */
 
+// The owner's call (December 14, 2026): the webhook is written here, in the public repo, because the Cloudflare secret
+// wasn't set and he accepts the risk (spam in a public channel; someone could also delete the webhook, which would stop
+// the lines: then make a new one and put it here). DISCORD_WEBHOOK, if it is ever set in Cloudflare, comes first.
+const WEBHOOK = 'https://discord.com/api/webhooks/1581713891434700923/0hbQ4mOveECVk_V-d1HDsisd4_9C3SMCTD-2mA0RztGHHVgVxP6k-N9ZyXDj25KaDQSQ';
 const PLAYS = { roblox: 'Roblox player', minecraft: 'Minecraft player', both: 'Plays both' };
 const WHY = { skin: 'wants a skin', dress: 'wants to dress up', play: 'wants to play', look: 'looking around' };
 const FROM = { itch: 'itch.io', youtube: 'YouTube', google: 'Google', bing: 'Bing', discord: 'Discord', roblox: 'Roblox', tiktok: 'TikTok', reddit: 'Reddit', grug: 'grugdigital.com', app: 'the app', direct: 'direct', other: 'another site' };
@@ -56,7 +61,7 @@ export async function onRequest({ request, env, waitUntil }) {
   if (d && d.visit && typeof d.visit === 'object') content = visitLine(d.visit);
   else if (d && PLAYS[d.plays]) content = `New visitor from itch.io · **${PLAYS[d.plays]}**`;
   else return done(400);
-  const hook = env && env.DISCORD_WEBHOOK;
+  const hook = (env && env.DISCORD_WEBHOOK) || WEBHOOK;
   if (!hook || !/^https:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\//.test(hook)) return done();
   const send = fetch(hook, {
     method: 'POST',

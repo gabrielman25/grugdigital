@@ -355,3 +355,9 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
 - The old one-off "New visitor from itch.io" message is folded into the line (the endpoint still accepts it).
 - `privacy.html` describes it ("The Skin Converter's visit note"); keep the two in step.
 - The start card scrolls when it's taller than the screen (phones on their side).
+- **The webhook is in the code** (December 14, the owner's call): the Cloudflare secret was never set, so
+  `functions/api/hello.js` carries the webhook address (`WEBHOOK`, used when `DISCORD_WEBHOOK` isn't set). The repo is
+  public: if the lines stop, someone may have deleted the webhook; make a new one in Discord and put it there.
+- **The Tools page** (`/toolbox/`): the Character Studio's three cards (Blocky avatar, Minecraft skin, Import from
+  Roblox) are one wide card, "Make your character" (they all opened the converter), with a new wide picture of the
+  editor (`static/grug/tools/grug-character-studio-roblox-to-minecraft-editor.webp`, cut from the itch screenshot).
