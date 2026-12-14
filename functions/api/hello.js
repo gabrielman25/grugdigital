@@ -15,7 +15,7 @@
      three more: `tabs` (the parts of Skins they looked at), `items` (catalog pieces they turned into a skin, also
      `pick: 'item'`) and `ads` (how many itch.io ads they clicked); `follow` can also be 'itch'.
    - { plays: 'roblox' | 'minecraft' | 'both' }: the older message (the itch.io page's answer alone), still accepted.
-   - { made: { user, res, avatar }, skin }: a skin made on /skins/ from a Roblox username (the owner's call, December 2026:
+   - { made: { user, id, res, avatar }, skin }: a skin made on /skins/ from a Roblox username (the owner's call, December 2026:
      so he can check each one and add good ones to the converter's Skins himself). `user` must have a Roblox username's
      shape, `res` is 64 or 128, `avatar` (the player's Roblox picture) is used only when it is on Roblox's own picture
      server (*.rbxcdn.com), and `skin` must be a PNG data URL (checked by its first bytes), sent as a file named after the
@@ -47,6 +47,9 @@ const done = (status = 204) => new Response(null, { status, headers: { 'cache-co
 
 // the device tags' words (the converter's TAG_WORDS: keep the two lists the same)
 const TAG_WORDS = new Set(['Otter', 'Panda', 'Fox', 'Koala', 'Tiger', 'Llama', 'Moose', 'Gecko', 'Falcon', 'Badger', 'Walrus', 'Penguin', 'Rabbit', 'Turtle', 'Dolphin', 'Parrot', 'Beaver', 'Hedgehog', 'Lynx', 'Bison', 'Hippo', 'Lemur', 'Puffin', 'Raccoon', 'Salmon', 'Toucan', 'Yak', 'Zebra', 'Camel', 'Ferret', 'Goose', 'Heron']);
+// a Roblox player's profile (the owner's call, December 2026: each username in a note is a link to it). By the player's
+// number when we have it; otherwise by name, which Roblox sends on to the same page.
+const profile = (user, id) => /^\d{1,15}$/.test(String(id || '')) ? `https://www.roblox.com/users/${id}/profile` : `https://www.roblox.com/users/profile?username=${encodeURIComponent(user)}`;
 const tagOf = t => { const m = typeof t === 'string' && /^([A-Z][a-z]+)-(\d{3})$/.exec(t); return m && TAG_WORDS.has(m[1]) ? t : ''; };
 
 // one line per thing, each with its emoji (the owner's call, December 14), under a heading with the device's tag
@@ -61,7 +64,7 @@ function visitLine(v) {
   const users = SEND_USERNAMES ? (Array.isArray(v.users) ? v.users : []).filter(u => typeof u === 'string' && /^[A-Za-z0-9_]{3,20}$/.test(u)).slice(0, 5) : [];
   const conv = num(v.conv, 99);
   const items = num(v.items, 99);
-  L.push('\u{1F50E} ' + (PICK[v.pick] || (skins ? 'Made no skin' : 'Picked nobody')).replace(/^\w/, c => c.toUpperCase()) + (users.length ? ': ' + users.map(u => '`' + u + '`').join(', ') : '') + (conv ? ` (+${plural(conv, 'more lookup', 'more lookups')})` : '') + (items ? ` \u00b7 ${plural(items, 'catalog piece', 'catalog pieces')}` : ''));
+  L.push('\u{1F50E} ' + (PICK[v.pick] || (skins ? 'Made no skin' : 'Picked nobody')).replace(/^\w/, c => c.toUpperCase()) + (users.length ? ': ' + users.map(u => `[${u}](${profile(u)})`).join(', ') : '') + (conv ? ` (+${plural(conv, 'more lookup', 'more lookups')})` : '') + (items ? ` \u00b7 ${plural(items, 'catalog piece', 'catalog pieces')}` : ''));
   const tabs = list(v.tabs, TABS); if (skins && tabs.length) L.push('\u{1F4D1} Looked at ' + tabs.join(', '));
   const bodies = list(v.bodies, BODY); if (bodies.length) L.push('\u{1F455} ' + bodies.join(' + '));
   const dl = num(v.dl, 99), tpl = num(v.tpl, 99), d = [];
@@ -115,8 +118,9 @@ export async function onRequest({ request, env, waitUntil }) {
     const user = SEND_USERNAMES && typeof d.made.user === 'string' && /^[A-Za-z0-9_]{3,20}$/.test(d.made.user) ? d.made.user : '';
     const res = d.made.res === 128 ? 'x16 (128 \u00d7 128)' : 'x8 (64 \u00d7 64)';
     let av = ''; try { const u = new URL(String(d.made.avatar || '')); if (u.protocol === 'https:' && /(^|\.)rbxcdn\.com$/.test(u.hostname)) av = u.href; } catch (e) {}
-    const file = (user || 'skin') + '-minecraft-skin.png';
-    const embed = { title: '\u{1F9F1} Skin made on Skins', description: (user ? '\u{1F464} `' + user + '`\n' : '') + (d.made.from === 'item' ? '\u{1F5BC}\uFE0F From a catalog picture they dropped in\n' : '') + '\u{1F4CF} ' + res + '\n\u{1F4CE} The skin file is attached', color: 0x2c7d46, image: { url: 'attachment://' + file } };
+    const file = (user || 'skin') + '-minecraft-skin.png', link = user ? profile(user, d.made.id) : '';
+    const embed = { title: '\u{1F9F1} Skin made on Skins', description: (user ? '\u{1F464} [' + user + '](' + link + ') \u00b7 Roblox profile\n' : '') + (d.made.from === 'item' ? '\u{1F5BC}\uFE0F From a catalog picture they dropped in\n' : '') + '\u{1F4CF} ' + res + '\n\u{1F4CE} The skin file is attached', color: 0x2c7d46, image: { url: 'attachment://' + file } };
+    if (link) embed.url = link;
     if (av) embed.thumbnail = { url: av };
     const form = new FormData();
     form.append('payload_json', JSON.stringify({ username: 'Roblox to Minecraft', embeds: [embed], allowed_mentions: { parse: [] }, attachments: [{ id: 0, filename: file }] }));

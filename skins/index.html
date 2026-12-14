@@ -587,7 +587,7 @@ function rtmWire(){
    /api/hello. Only from grugdigital.com, never from a browser driven by a program (tests). See privacy.html#activity. */
 function rtmReport(how){
   if(!/(^|\.)grugdigital\.com$/.test(location.hostname)||navigator.webdriver||!RTM.out)return;
-  try{fetch('/api/hello',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({made:{user:RTM.user,res:64,avatar:how==='item'?'':RTM.avatar,from:how==='item'?'item':'user'},skin:RTM.out[64]}),keepalive:true}).catch(function(){});}catch(e){}
+  try{fetch('/api/hello',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({made:{user:RTM.user,id:how==='item'?'':RTM.uid,res:64,avatar:how==='item'?'':RTM.avatar,from:how==='item'?'item':'user'},skin:RTM.out[64]}),keepalive:true}).catch(function(){});}catch(e){}
 }
 /* ---------- the visit line (the owner's call, December 2026): the same note the converter sends (/roblox-to-minecraft/convert/,
    "the visit line"), now that people land here first. One short note per visit through /api/hello when the page is put
@@ -714,7 +714,7 @@ function rtmConvert(q,example){
     return engine().then(function(w){return w.grugRtm({items:d.items||[],body:d.body||null});});
   }).then(function(o){
     if(!o)return;
-    RTM.items=false;RTM.out={64:o[64],128:o[128]};RTM.example=!!example;RTM.user=example?String(d.user.id):d.user.name;RTM.name=example?'Example':(d.user.displayName||d.user.name);RTM.avatar=d.user.avatar||d.user.headshot||'';
+    RTM.items=false;RTM.out={64:o[64],128:o[128]};RTM.example=!!example;RTM.user=example?String(d.user.id):d.user.name;RTM.uid=example?'':String(d.user.id||'');RTM.name=example?'Example':(d.user.displayName||d.user.name);RTM.avatar=d.user.avatar||d.user.headshot||'';
     if(!o.clothes)GRUG.toast('No classic clothes');
     rtmShow();visitMade(example?'example':'username',d.user.name);if(!example)rtmReport();
   }).catch(function(e){console.error(e);GRUG.toast('Roblox is busy');}).then(function(){var g=document.getElementById('rtmGo');if(g)g.disabled=false;});
