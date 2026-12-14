@@ -15,6 +15,7 @@
 <meta property="og:image" content="https://grugdigital.com/static/og/roblox-to-minecraft-skin-converter.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -38,6 +39,7 @@ button{font:inherit}
 /* nav: the logo plus the site's own word */
 .gs-brand{display:inline-flex;align-items:center;gap:.6rem;text-decoration:none;color:inherit}
 .gs-brand .g-pill{font-weight:800}
+.g-nav-links{flex-wrap:nowrap}
 .g-nav-links a.is-on{text-decoration:underline;text-decoration-thickness:.12em;text-underline-offset:.22em}
 
 /* hero */
@@ -64,9 +66,31 @@ button{font:inherit}
 .gs-rtm-acts b{font:800 var(--g-fs-xl)/1.1 var(--g-font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gs-rtm-acts .g-seg{align-self:flex-start}
 .gs-rtm button[disabled]{opacity:.6;pointer-events:none}
+.gs-survey{position:fixed;inset:0;z-index:120;overflow-y:auto;background:var(--g-bg);display:flex;padding:1.25rem}
+.gs-survey[hidden]{display:none}
+.gs-survey>div{margin:auto;width:min(40rem,100%);display:flex;flex-direction:column;gap:1rem;text-align:center}
+.gs-survey .g-logo{height:2rem;margin:0 auto .4rem}
+.gs-survey h1{margin:0;font:900 clamp(2rem,7vw,3rem)/1.05 var(--g-font);letter-spacing:var(--g-track-display)}
+.gs-survey p{margin:-.4rem 0 .3rem;color:var(--g-muted);font-weight:700}
+.gs-sv-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.gs-sv-opts button{display:flex;align-items:center;gap:.75rem;min-height:4.4rem;padding:.8rem 1rem;border:0;border-radius:var(--g-r-xl);background:var(--g-surface);color:var(--g-text);font:800 var(--g-fs-md)/1.2 var(--g-font);text-align:left;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.gs-sv-opts button .g-icon{flex:none;display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:var(--g-r-lg);background:var(--g-accent);color:var(--g-on-accent);font-size:1.3rem}
+.gs-sv-opts button[aria-pressed=true]{background:var(--g-ink);color:#fff}
+.gs-sv-opts button:last-child:nth-child(odd){grid-column:1/-1}
+.gs-sv-3{grid-template-columns:1fr}
+.gs-sv-3 button{justify-content:center;min-height:5rem;font-size:var(--g-fs-lg)}
+.gs-survey .g-btn[disabled]{opacity:.4;pointer-events:none}
+@media (max-width:560px){.gs-sv-opts{grid-template-columns:1fr}}
+.gs-tabs{overflow-x:auto;scrollbar-width:none;padding:.6rem clamp(1rem,4vw,2.5rem) 0}
+.gs-tabs::-webkit-scrollbar{display:none}
+.gs-tabs>div{display:flex;gap:.45rem;width:max-content;margin:0 auto}
+.gs-tabs a{display:inline-flex;align-items:center;gap:.35rem;height:2.4rem;padding:0 1rem;border-radius:999px;background:var(--g-surface);color:var(--g-text);text-decoration:none;font-weight:800;white-space:nowrap}
+.gs-tabs a.is-on{background:var(--g-ink);color:#fff}
 .gs-rtm-try{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;flex:1 1 100%}
 .gs-rtm-try span{font-weight:700;font-size:var(--g-fs-sm)}
 .gs-rtm-try button{width:3rem;height:3rem;border:0;padding:0;border-radius:50%;background:var(--g-surface);cursor:pointer;overflow:hidden}
+.gs-rtm-try button{transition:transform .15s ease,box-shadow .15s ease}
+.gs-rtm-try button.is-on{transform:scale(1.12);box-shadow:0 0 0 .2rem var(--g-ink)}
 .gs-rtm-try button img{width:100%;height:100%;object-fit:cover}
 .gs-rtm-try:empty{display:none}
 .gs-rtm-alt{display:inline-flex;align-items:center;gap:.55rem;border:0;background:none;padding:0;color:inherit;font:700 var(--g-fs-md)/1.2 var(--g-font);cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
@@ -124,11 +148,7 @@ button{font:inherit}
 /* ads that take turns (the owner's call, December 2026): a quick fade and pop as the next one comes in */
 [data-slot]{transition:opacity .22s ease,transform .22s ease}
 [data-slot].is-swap{opacity:0;transform:scale(.95)}
-.gs-rtm-ask{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:.45rem 1.2rem}
-.gs-rtm-ask>div{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
-.gs-rtm-ask span{font-weight:700;font-size:var(--g-fs-sm);margin-right:.15rem}
-.gs-rtm-ask button{height:2rem;padding:0 .8rem;border:0;border-radius:999px;background:var(--g-surface);color:var(--g-ink);font:700 var(--g-fs-sm)/1 var(--g-font);cursor:pointer}
-.gs-rtm-ask button[aria-pressed=true]{background:var(--g-ink);color:#fff}
+
 .gs-cov .g-pill{position:absolute;top:.5rem;right:.5rem}
 .gs-pack .g-title{font-size:var(--g-fs-md);line-height:1.2}
 .gs-pack .g-by{font-size:var(--g-fs-sm)}
@@ -206,9 +226,6 @@ button{font:inherit}
 .gs-empty{text-align:center;color:var(--g-muted);padding:3rem 0}
 
 @media (max-width:760px){
-  .g-nav{flex-wrap:wrap;row-gap:.5rem}
-  .g-nav-links{order:2;width:100%;margin-left:0;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding-bottom:.15rem}
-  .g-nav-links::-webkit-scrollbar{display:none}
   .gs-gamead{grid-template-columns:1fr}
   .gs-packs{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem .8rem}
   .gs-rtm{padding:1.1rem}
@@ -235,16 +252,11 @@ button{font:inherit}
 <nav class="g-nav" aria-label="Grug Digital">
   <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
   <div class="g-nav-links">
-    <a href="/packs/"><i data-g-icon="cube"></i>Packs</a>
-    <a href="/toolbox/"><i data-g-icon="wrench"></i>Tools</a>
-    <a href="/skins/" data-nav="skins"><i data-g-icon="person"></i>Skins</a>
-    <a href="/skins/#/editor" data-nav="editor"><i data-g-icon="pencil"></i>Editor</a>
-    <a href="/skins/#/servers" data-nav="servers"><i data-g-icon="globe"></i>Servers</a>
-    <a href="/skins/#/capes" data-nav="capes"><i data-g-icon="trophy"></i>Capes</a>
-    <a href="/skins/#/faq" data-nav="faq"><i data-g-icon="book"></i>FAQ</a>
     <a class="g-btn g-btn--primary g-btn--sm" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
+    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
   </div>
 </nav>
+<nav class="gs-tabs" aria-label="Minecraft"><div><a href="/skins/" data-nav="skins"><i data-g-icon="person"></i>Skins</a><a href="/skins/#/editor" data-nav="editor"><i data-g-icon="pencil"></i>Editor</a><a href="/skins/#/servers" data-nav="servers"><i data-g-icon="globe"></i>Servers</a><a href="/skins/#/capes" data-nav="capes"><i data-g-icon="trophy"></i>Capes</a><a href="/skins/#/faq" data-nav="faq"><i data-g-icon="book"></i>FAQ</a></div></nav>
 
 <main id="app"></main>
 
@@ -282,6 +294,7 @@ button{font:inherit}
 </footer>
 
 <script src="/static/grug/grug.js"></script>
+<script src="/static/grug/menu.js" defer></script>
 <script src="/static/vendor/skinview3d-3.4.2.bundle.js"></script>
 <script src="/skins/data.js"></script>
 <script>
@@ -543,13 +556,15 @@ function engine(){
     f.onload=function(){var w=f.contentWindow;if(!w.grugRtm)return no(new Error('engine'));Promise.resolve(w.grugRtmReady).then(function(){ok(w);});};f.onerror=no;document.body.appendChild(f);});
   return rtmEngine;
 }
+var engineQ=Promise.resolve();
+function engineDo(fn){var p=engineQ.then(function(){return engine();}).then(fn);engineQ=p.catch(function(){});return p;}
 function rtmBox(){
   return '<section class="gs-rtm" data-g-accent="lime" aria-labelledby="rtmH"><div class="gs-rtm-in"><div class="gs-rtm-copy"><span class="g-label">Roblox to Minecraft skin converter</span><h2 id="rtmH">Bring your Roblox avatar to Minecraft</h2>'+
     '<p>Type your Roblox username. Your outfit becomes a Minecraft skin in seconds.</p></div>'+
     '<form class="gs-search" id="rtmForm" action="/skins/"><input class="g-input g-input--pill" name="u" value="'+esc(RTM.example?'':RTM.user)+'" placeholder="Your Roblox username" aria-label="Roblox username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" required>'+
     '<button class="g-btn g-btn--ink" id="rtmGo"><i data-g-icon="magic_wand"></i>Make my skin</button></form>'+
     '<div class="gs-rtm-facts"><span class="g-pill g-pill--sm">Free</span><span class="g-pill g-pill--sm">No sign-up</span><span class="g-pill g-pill--sm">Java and Bedrock</span><span class="g-pill g-pill--sm">x8 or HD x16</span></div>'+
-    rtmAskHTML()+'<div class="gs-rtm-try" id="rtmTry"></div>'+
+    '<div class="gs-rtm-try" id="rtmTry"></div>'+
     '<button type="button" class="gs-rtm-alt" id="rtmAlt" aria-expanded="false" aria-controls="rtmItems"><img src="/agents/minecraft/roblox-examples/blue-jacket.png" alt="">Export by individual accessory</button></div>'+
     '<div class="gs-rtm-items" id="rtmItems" hidden><div>'+
       '<div class="g-seg" id="rtmKind" role="group" aria-label="What it is" style="margin-bottom:.7rem"><button type="button" data-k="shirt" class="is-on">Shirt</button><button type="button" data-k="tshirt">T-shirt</button><button type="button" data-k="pants">Pants</button></div>'+
@@ -568,16 +583,21 @@ function rtmShow(){
   out.hidden=false;document.getElementById('rtmAv').src=RTM.avatar||'';document.getElementById('rtmName').textContent=RTM.name;
   document.getElementById('rtmPlay').href='/roblox-to-minecraft/convert/'+(RTM.user?'?user='+encodeURIComponent(RTM.user):'');
   document.querySelectorAll('#rtmRes button').forEach(function(b){b.classList.toggle('is-on',+b.dataset.r===RTM.res);});
-  var st=document.getElementById('rtmStage');viewers=viewers.filter(function(x){if(x.rtm){x.ro.disconnect();try{x.v.dispose();}catch(e){}return false;}return true;});
-  st.querySelectorAll('canvas,img').forEach(function(n){n.remove();});
-  loadImg(o[RTM.res]).then(function(im){if(!im||!document.body.contains(st))return;var v=makeViewer(st,toCanvas(im),{zoom:.8});if(v)viewers[viewers.length-1].rtm=1;});
+  var st=document.getElementById('rtmStage'),cur=null;
+  viewers=viewers.filter(function(x){if(!x.rtm)return true;if(!cur&&st.contains(x.v.canvas)){cur=x;return true;}x.ro.disconnect();try{x.v.dispose();}catch(e){}return false;});
+  if(!cur)st.querySelectorAll('canvas,img').forEach(function(n){n.remove();});
+  var src=o[RTM.res];
+  loadImg(src).then(function(im){if(!im||!document.body.contains(st)||RTM.out[RTM.res]!==src)return;
+    if(cur){try{cur.v.loadSkin(toCanvas(im));return;}catch(e){}}
+    st.querySelectorAll('canvas,img').forEach(function(n){n.remove();});var v=makeViewer(st,toCanvas(im),{zoom:.8});if(v)viewers[viewers.length-1].rtm=1;});
+  markEx();
 }
 function rtmWire(){
   var f=document.getElementById('rtmForm');if(!f)return;
-  f.onsubmit=function(e){e.preventDefault();var q=f.u.value.trim();if(!q)return f.u.focus();if(CAT_LINK.test(q)){f.u.value='';return rtmLink(q);}rtmConvert(q);};
-  document.getElementById('rtmRes').onclick=function(e){var b=e.target.closest('button[data-r]');if(!b)return;RTM.res=+b.dataset.r;rtmShow();};
-  document.getElementById('rtmDl').onclick=function(){if(!RTM.out)return;VISIT.dl++;VISIT.res=RTM.res;var a=document.createElement('a');a.href=RTM.out[RTM.res];a.download=(RTM.example?'example':RTM.user||'roblox').replace(/[^A-Za-z0-9_]+/g,'')+'-minecraft-'+(RTM.res===128?'x16':'x8')+'.png';document.body.appendChild(a);a.click();a.remove();};
-  rtmItemsWire();rtmTryWire();rtmAskWire();
+  f.onsubmit=function(e){e.preventDefault();var q=f.u.value.trim();if(!q)return f.u.focus();demoStop();if(CAT_LINK.test(q)){f.u.value='';return rtmLink(q);}rtmConvert(q);};
+  document.getElementById('rtmRes').onclick=function(e){var b=e.target.closest('button[data-r]');if(!b)return;demoStop();RTM.res=+b.dataset.r;rtmShow();};
+  document.getElementById('rtmDl').onclick=function(){if(!RTM.out)return;demoStop();VISIT.dl++;VISIT.res=RTM.res;var a=document.createElement('a');a.href=RTM.out[RTM.res];a.download=(RTM.example?'example':RTM.user||'roblox').replace(/[^A-Za-z0-9_]+/g,'')+'-minecraft-'+(RTM.res===128?'x16':'x8')+'.png';document.body.appendChild(a);a.click();a.remove();};
+  rtmItemsWire();rtmTryWire();
   document.getElementById('rtmPlay').addEventListener('click',function(){VISIT.game=true;});
   if(RTM.out)rtmShow();
   if(RTM.auto){RTM.auto=false;rtmConvert(RTM.user);}
@@ -597,13 +617,9 @@ function rtmReport(how){
    one device has one tag on both) and a flat picture of the last skin made. Sent again, marked as an update, if they come
    back to the tab and do more. Only from grugdigital.com, never from a browser driven by a program (tests).
    See privacy.html#activity. ---------- */
-var VISIT={users:[],pick:'',conv:0,items:0,dl:0,res:0,game:false,follow:{},tabs:{},ads:0,ms:0,pic:''};
+var VISIT={users:[],pick:'',conv:0,items:0,dl:0,res:0,game:false,follow:{},tabs:{},ads:0,ms:0,pic:'',survey:[]};
 function rtmDb(){try{return JSON.parse(localStorage.getItem('grug.rtm.v1')||'null')||{};}catch(e){return {};}}
 function rtmDbSet(k,v){var d=rtmDb();if(!Array.isArray(d.items))d.items=[];d[k]=v;try{localStorage.setItem('grug.rtm.v1',JSON.stringify(d));}catch(e){}}
-var ASK=[['plays','I play',[['roblox','Roblox'],['minecraft','Minecraft'],['both','Both']]],['why','I want to',[['skin','Make a skin'],['dress','Dress up'],['play','Play'],['look','Look around']]]];
-function rtmAskHTML(){var d=rtmDb();return '<div class="gs-rtm-ask">'+ASK.map(function(q){return '<div role="group" aria-label="'+q[1]+'" data-ask="'+q[0]+'"><span>'+q[1]+'</span>'+q[2].map(function(o){return '<button type="button" data-v="'+o[0]+'" aria-pressed="'+(d[q[0]]===o[0])+'">'+o[1]+'</button>';}).join('')+'</div>';}).join('')+'</div>';}
-function rtmAskWire(){document.querySelectorAll('[data-ask]').forEach(function(g){g.onclick=function(e){var b=e.target.closest('button[data-v]');if(!b)return;var k=g.dataset.ask,v=rtmDb()[k]===b.dataset.v?'':b.dataset.v;rtmDbSet(k,v);
-  g.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.v===v));});};});}
 // the skin's front, flat (head, body and arms, outer layer on top), as a small JPEG for the note's picture
 function skinBust(src){return loadImg(src).then(function(im){if(!im)return '';var c=document.createElement('canvas'),S=8;c.width=16*S;c.height=20*S;var g=c.getContext('2d');g.imageSmoothingEnabled=false;
   g.fillStyle='#e8f2fb';g.fillRect(0,0,c.width,c.height);
@@ -637,8 +653,8 @@ function visitMade(how,user){
   var shownAt=document.hidden?0:performance.now(),part=0,last='';
   var send=function(){
     if(shownAt){VISIT.ms+=performance.now()-shownAt;shownAt=0;}
-    var d=rtmDb(),v={page:'skins',part:part+1,tag:tag.id,visits:tag.n,users:VISIT.users.slice(0,5),plays:d.plays||'',why:d.why||'',device:window.matchMedia&&matchMedia('(pointer: coarse)').matches?'phone':'desktop',from:came,
-      pick:VISIT.pick,conv:VISIT.conv,items:VISIT.items,dl:VISIT.dl,res:VISIT.res,tpl:0,game:VISIT.game,joins:0,shop:0,bodies:[],follow:Object.keys(VISIT.follow),tabs:Object.keys(VISIT.tabs),ads:VISIT.ads,min:Math.round(VISIT.ms/60000)};
+    var d=rtmDb(),v={page:'skins',part:part+1,tag:tag.id,visits:tag.n,users:VISIT.users.slice(0,5),plays:d.plays||'',why:'',device:window.matchMedia&&matchMedia('(pointer: coarse)').matches?'phone':'desktop',from:came,
+      pick:VISIT.pick,conv:VISIT.conv,items:VISIT.items,dl:VISIT.dl,res:VISIT.res,tpl:0,game:VISIT.game,joins:0,shop:0,bodies:[],follow:Object.keys(VISIT.follow),tabs:Object.keys(VISIT.tabs),ads:VISIT.ads,survey:VISIT.survey,min:Math.round(VISIT.ms/60000)};
     var key=JSON.stringify(Object.assign({},v,{part:0,min:0}));
     if(part&&key===last)return;
     if(!/(^|\.)grugdigital\.com$/.test(location.hostname)||navigator.webdriver)return;
@@ -647,7 +663,56 @@ function visitMade(how,user){
   };
   document.addEventListener('visibilitychange',function(){if(document.hidden)send();else shownAt=performance.now();});
   window.addEventListener('pagehide',send);
-  window.grugVisitNow=function(){var d=rtmDb();return Object.assign({},VISIT,{plays:d.plays||'',why:d.why||'',tag:tag.id,from:came,pic:VISIT.pic?VISIT.pic.length:0});};   // for tests
+  window.grugVisitNow=function(){var d=rtmDb();return Object.assign({},VISIT,{plays:d.plays||'',why:'',tag:tag.id,from:came,pic:VISIT.pic?VISIT.pic.length:0});};   // for tests
+})();
+
+/* ---------- the itch.io survey (the owner's call, December 2026) ----------
+   People who come from the converter's itch.io page (the button and the Homepage link carry ?from=itch; a referrer from
+   itch.io or itch.zone counts too) are asked once, before anything else, why they came. It can't be skipped; they pick
+   one or more and press Continue. The answer is kept in this browser (grug.itch.survey) and goes in the visit note
+   (survey). One answer takes them to its place: the converter (here), skins, the minigames or the packs; more than
+   one, or Just curious, stays here. A second page then asks what they play (Roblox, Minecraft or Both, one tap, no
+   skipping), kept with the converter's own settings (grug.rtm.v1 → plays), so the converter and the notes know it. */
+var SURVEY=[['convert','Convert my Roblox avatar to a Minecraft skin','magic_wand','lime'],['skin','Looking for a Minecraft skin','person','yellow'],['play','Play a game','controller','blue'],['assets','Looking for game assets','box','teal'],['curious','Just curious','star','purple']];
+var SURVEY_ON=false;
+(function(){
+  var q=new URLSearchParams(location.search),itch=q.get('from')==='itch';
+  if(itch){q.delete('from');try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}catch(e){}}
+  try{if(/(^|\.)itch\.(io|zone)$/.test(new URL(document.referrer).hostname))itch=true;}catch(e){}
+  var done=null;try{done=JSON.parse(localStorage.getItem('grug.itch.survey')||'null');}catch(e){}
+  if(done&&Array.isArray(done.why))VISIT.survey=done.why;
+  if(!itch||(done&&done.why&&done.why.length))return;
+  SURVEY_ON=true;
+  var d=document.createElement('div');d.className='gs-survey';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','svH');
+  d.innerHTML='<div><span data-g-logo="lockup"></span><h1 id="svH">Why are you here?</h1><p>Pick all that fit</p><div class="gs-sv-opts">'+
+    SURVEY.map(function(o){return '<button type="button" data-v="'+o[0]+'" data-g-accent="'+o[3]+'" aria-pressed="false"><i data-g-icon="'+o[2]+'"></i>'+o[1]+'</button>';}).join('')+
+    '</div><button class="g-btn g-btn--ink g-btn--lg" id="svGo" disabled><i data-g-icon="arrow_right"></i>Continue</button></div>';
+  var put=function(){document.body.appendChild(d);document.documentElement.classList.add('gm-lock');if(window.GRUG)GRUG.hydrate(d);paintIcons(d);var f=d.querySelector('button');if(f)f.focus();};
+  if(document.body)put();else document.addEventListener('DOMContentLoaded',put);
+  var picked=function(){return [].slice.call(d.querySelectorAll('[aria-pressed=true]')).map(function(b){return b.dataset.v;});};
+  d.addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b||!d.querySelector('#svGo'))return;b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));d.querySelector('#svGo').disabled=!picked().length;});
+  d.addEventListener('keydown',function(e){if(e.key==='Escape')e.preventDefault();if(e.key==='Tab'){var f=[].slice.call(d.querySelectorAll('button:not([disabled])')),i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}}});
+  d.querySelector('#svGo').onclick=function(){
+    var why=picked();if(!why.length)return;
+    VISIT.survey=why;try{localStorage.setItem('grug.itch.survey',JSON.stringify({why:why,at:Date.now()}));}catch(e){}
+    page2(why);
+  };
+  var page2=function(why){
+    var box=d.firstChild;
+    box.innerHTML='<span data-g-logo="lockup"></span><h1 id="svH">What do you play?</h1><div class="gs-sv-opts gs-sv-3">'+
+      [['roblox','Roblox','brick_wall','orange'],['minecraft','Minecraft','cube','lime'],['both','Both','stars','purple']].map(function(o){return '<button type="button" data-p="'+o[0]+'" data-g-accent="'+o[3]+'"><i data-g-icon="'+o[2]+'"></i>'+o[1]+'</button>';}).join('')+'</div>';
+    if(window.GRUG)GRUG.hydrate(box);paintIcons(box);box.querySelector('button').focus();
+    box.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){rtmDbSet('plays',b.dataset.p);finish(why);};});
+  };
+  var finish=function(why){
+    d.remove();document.documentElement.classList.remove('gm-lock');SURVEY_ON=false;
+    var one=why.length===1?why[0]:'';
+    if(one==='play')return location.assign('/roblox-to-minecraft/convert/');
+    if(one==='assets')return location.assign('/packs/');
+    if(one==='skin'){var h=document.querySelector('.s-head');if(h)h.scrollIntoView({behavior:'smooth',block:'start'});return;}
+    window.scrollTo(0,0);
+    if(one==='convert'&&!matchMedia('(pointer: coarse)').matches){var u=document.querySelector('#rtmForm input');if(u)u.focus();}
+  };
 })();
 
 /* ---------- Export by individual accessory: a Roblox catalog picture, dropped, picked or pasted ---------- */
@@ -655,17 +720,40 @@ var RTM_KIND='shirt',rtmItemsOpen=false,rtmItemCount=0;
 /* example players (the converter's own: members of the Grug Digital Roblox group who opted in, December 2026), shown by
    their avatar picture only and called "Example", never by name; they can be tried and played as before a username */
 var RTM_EX=[189466385,3200999956,1503347827,3597445370,1198723945,1427659174,3178843566,3421592963],rtmExPics=null;
+/* Until someone picks an example, types a name or adds clothes, the box shows the examples in turn (the owner's call,
+   December 2026), a new one every few seconds, held while the box is off screen, the tab is hidden or the 3D picture is
+   being turned by hand. Each example is converted once (EX_DONE) and kept while the page is open. These turns are not visits'
+   picks and are never reported. */
+var EX_DONE={},DEMO={on:true,i:-1,t:0,started:false};
+function markEx(){document.querySelectorAll('#rtmTry [data-exu]').forEach(function(b){b.classList.toggle('is-on',!!RTM.example&&String(RTM.exId)===b.dataset.exu);});}
+function demoStop(){DEMO.on=false;clearTimeout(DEMO.t);}
+function exGet(id){
+  if(EX_DONE[id])return Promise.resolve(EX_DONE[id]);
+  return fetch(RTM_API+'?user='+id).then(function(r){return r.json();}).then(function(d){if(d.error)throw new Error(d.error);
+    return engineDo(function(w){return w.grugRtm({items:d.items||[],body:d.body||null});}).then(function(o){return EX_DONE[id]={out:{64:o[64],128:o[128]},avatar:d.user.avatar||d.user.headshot||''};});});
+}
+function exShow(id,r){RTM.items=false;RTM.example=true;RTM.exId=id;RTM.out=r.out;RTM.user=String(id);RTM.uid='';RTM.name='Example';RTM.avatar=r.avatar;rtmShow();}
+function demoGo(){if(DEMO.started||!DEMO.on||RTM.user||RTM.out)return;DEMO.started=true;demoNext();}
+function demoNext(){
+  if(!DEMO.on)return;
+  var box=document.getElementById('rtmTry'),out=document.getElementById('rtmOut'),b=box&&box.getBoundingClientRect();
+  if(!box||SURVEY_ON||document.hidden||!b.height||b.bottom<0||b.top>innerHeight){DEMO.t=setTimeout(demoNext,1500);return;}
+  DEMO.i=(DEMO.i+1)%RTM_EX.length;var id=RTM_EX[DEMO.i];
+  exGet(id).then(function(r){if(!DEMO.on)return;exShow(id,r);DEMO.t=setTimeout(demoNext,4500);},function(){if(DEMO.on)DEMO.t=setTimeout(demoNext,2500);});
+}
+document.addEventListener('pointerdown',function(e){if(DEMO.on&&e.target.closest('#rtmStage')){clearTimeout(DEMO.t);DEMO.t=setTimeout(demoNext,6000);}},true);
 function rtmTryWire(){
   var box=document.getElementById('rtmTry');if(!box)return;
   var draw=function(){box.innerHTML='<span>Or try an example</span>'+RTM_EX.filter(function(id){return rtmExPics[id];}).map(function(id){return '<button type="button" data-exu="'+id+'" aria-label="Example player"><img src="'+esc(rtmExPics[id])+'" alt="" referrerpolicy="no-referrer"></button>';}).join('');
-    box.querySelectorAll('[data-exu]').forEach(function(b){b.onclick=function(){rtmConvert(b.dataset.exu,true);};});};
+    box.querySelectorAll('[data-exu]').forEach(function(b){b.onclick=function(){demoStop();rtmConvert(b.dataset.exu,true);};});markEx();demoGo();};
   if(rtmExPics)return draw();
   fetch(RTM_API+'?thumbs='+RTM_EX.join(',')).then(function(r){return r.json();}).then(function(d){rtmExPics=d.thumbs||{};if(document.getElementById('rtmTry'))draw();}).catch(function(){});
 }
 function rtmItemFrom(url,kind,label){
   var go=document.getElementById('rtmGo');if(go)go.disabled=true;
   var fresh=!RTM.items;
-  return engine().then(function(w){return w.grugRtmItem(url,kind,{fresh:fresh});}).then(function(o){
+  demoStop();
+  return engineDo(function(w){return w.grugRtmItem(url,kind,{fresh:fresh});}).then(function(o){
     RTM.items=true;RTM.example=false;RTM.out={64:o[64],128:o[128]};RTM.user='';RTM.name='Your outfit';RTM.avatar=url;rtmItemCount++;
     rtmShow();visitMade('item');rtmReport('item');GRUG.toast((label||{shirt:'Shirt',tshirt:'T-shirt',pants:'Pants'}[kind])+' on');
   }).catch(function(e){console.error(e);GRUG.toast('That picture didn\u2019t work');}).then(function(){var g=document.getElementById('rtmGo');if(g)g.disabled=false;});
@@ -677,6 +765,7 @@ function rtmUrl(u){   // a picture dragged from another tab (the Roblox catalog)
 // a catalog link (roblox.com/catalog/<id>/…): what it is and its picture from /api/roblox?item=, then on it goes
 var KIND_OF={Shirt:'shirt',Pants:'pants',TShirt:'tshirt'};
 function rtmLink(link){
+  demoStop();
   var g=document.getElementById('rtmLinkGo');if(g)g.disabled=true;
   fetch(RTM_API+'?item='+encodeURIComponent(link)).then(function(r){return r.json();}).catch(function(){return{error:'roblox'};}).then(function(d){
     if(d.error){GRUG.toast(d.error==='notclothes'?'Only shirts, T-shirts and pants':d.error==='notfound'?'Item not found':d.error==='name'?'Paste a catalog link':'Roblox is busy');return;}
@@ -707,14 +796,15 @@ function rtmItemsWire(){
 document.addEventListener('paste',function(e){if(!rtmItemsOpen||!document.getElementById('rtmItems'))return;var it=[].slice.call((e.clipboardData||{}).items||[]).find(function(i){return /^image\//.test(i.type);});if(it)rtmBlob(it.getAsFile());});
 
 function rtmConvert(q,example){
+  if(example&&EX_DONE[q]){exShow(q,EX_DONE[q]);visitMade('example');return;}
   var go=document.getElementById('rtmGo');go.disabled=true;
   var d;
   fetch(RTM_API+'?user='+encodeURIComponent(q)).then(function(r){return r.json();}).catch(function(){return{error:'roblox'};}).then(function(j){
     d=j;if(d.error){GRUG.toast(d.error==='notfound'?'Player not found':d.error==='name'?'Check the name':'Roblox is busy');return null;}
-    return engine().then(function(w){return w.grugRtm({items:d.items||[],body:d.body||null});});
+    return engineDo(function(w){return w.grugRtm({items:d.items||[],body:d.body||null});});
   }).then(function(o){
     if(!o)return;
-    RTM.items=false;RTM.out={64:o[64],128:o[128]};RTM.example=!!example;RTM.user=example?String(d.user.id):d.user.name;RTM.uid=example?'':String(d.user.id||'');RTM.name=example?'Example':(d.user.displayName||d.user.name);RTM.avatar=d.user.avatar||d.user.headshot||'';
+    if(example)EX_DONE[q]={out:{64:o[64],128:o[128]},avatar:d.user.avatar||d.user.headshot||''};RTM.exId=example?q:'';RTM.items=false;RTM.out={64:o[64],128:o[128]};RTM.example=!!example;RTM.user=example?String(d.user.id):d.user.name;RTM.uid=example?'':String(d.user.id||'');RTM.name=example?'Example':(d.user.displayName||d.user.name);RTM.avatar=d.user.avatar||d.user.headshot||'';
     if(!o.clothes)GRUG.toast('No classic clothes');
     rtmShow();visitMade(example?'example':'username',d.user.name);if(!example)rtmReport();
   }).catch(function(e){console.error(e);GRUG.toast('Roblox is busy');}).then(function(){var g=document.getElementById('rtmGo');if(g)g.disabled=false;});

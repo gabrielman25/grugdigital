@@ -166,8 +166,10 @@ STORE_HEAD = """<!DOCTYPE html>
 <link rel="canonical" href="https://grugdigital.com{url}">
 <meta name="theme-color" content="#FFC833">
 <link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
 <link rel="stylesheet" href="/static/grug/site.css">
 <script src="/static/grug/grug.js" defer></script>
+<script src="/static/grug/menu.js" defer></script>
 </head>
 """
 
@@ -241,9 +243,8 @@ def page(p):
   <nav class="g-nav" aria-label="Grug Digital">
     <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup" data-g-scheme="ink"></span></a>
     <div class="g-nav-links">
-      <a href="/packs/" aria-current="page"><i data-g-icon="cube"></i>Packs</a>
-      <a href="/toolbox/"><i data-g-icon="wrench"></i>Tools</a>
       <a class="g-btn g-btn--ink g-btn--sm" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
+      <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
     </div>
   </nav>
   <div class="s-band-body">

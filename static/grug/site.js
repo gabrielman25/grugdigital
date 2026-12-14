@@ -55,6 +55,9 @@
       });
     }
     $$('[data-cat]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); state.cat = b.dataset.cat; $$('[data-cat]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); draw(); }); });
+    // a category from the address (/packs/#characters: the menu's Asset packs links)
+    var fromHash = function () { var k = location.hash.slice(1), b = k && k !== 'packs' ? document.querySelector('[data-cat="' + k.replace(/[^a-z]/g, '') + '"]') : null; if (b) { b.click(); try { b.scrollIntoView({ block: 'start' }); } catch (e) {} } };
+    window.addEventListener('hashchange', fromHash); setTimeout(fromHash, 0);
     $$('[data-sort]').forEach(function (b) { b.addEventListener('click', function () { state.sort = b.dataset.sort; $$('[data-sort]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); draw(); }); });
     draw();
   }).catch(function () {

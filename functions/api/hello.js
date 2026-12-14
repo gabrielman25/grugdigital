@@ -13,7 +13,7 @@
      they play, with `pic` (a bust of their character from the editor, a small JPEG) as its picture when it came.
      The Skins page (/skins/, where people land first since December 2026) sends the same note with `page: 'skins'` and
      three more: `tabs` (the parts of Skins they looked at), `items` (catalog pieces they turned into a skin, also
-     `pick: 'item'`) and `ads` (how many itch.io ads they clicked); `follow` can also be 'itch'.
+     `pick: 'item'`) and `ads` (how many itch.io ads they clicked), `survey` (what people from itch.io answered to "Why are you here?"); `follow` can also be 'itch'.
    - { plays: 'roblox' | 'minecraft' | 'both' }: the older message (the itch.io page's answer alone), still accepted.
    - { made: { user, id, res, avatar }, skin }: a skin made on /skins/ from a Roblox username (the owner's call, December 2026:
      so he can check each one and add good ones to the converter's Skins himself). `user` must have a Roblox username's
@@ -37,6 +37,7 @@ const PLAYS = { roblox: 'Roblox player', minecraft: 'Minecraft player', both: 'P
 const WHY = { skin: 'wants a skin', dress: 'wants to dress up', play: 'wants to play', look: 'looking around' };
 const FROM = { itch: 'itch.io', youtube: 'YouTube', google: 'Google', bing: 'Bing', discord: 'Discord', roblox: 'Roblox', tiktok: 'TikTok', reddit: 'Reddit', grug: 'grugdigital.com', app: 'the app', direct: 'direct', other: 'another site' };
 const PICK = { username: 'typed a username', example: 'picked an example', item: 'used catalog pieces' };
+const SURVEY = { convert: 'Convert their Roblox avatar', skin: 'Looking for a Minecraft skin', play: 'Play a game', assets: 'Looking for game assets', curious: 'Just curious' };
 const TABS = { skins: 'Skins', skin: 'a skin\u2019s page', editor: 'Editor', servers: 'Servers', capes: 'Capes', faq: 'FAQ' };
 const BODY = { mc: 'Minecraft', avatar: 'Blocky', kenney: 'Kenney' };
 const FOLLOW = { discord: 'Discord', itch: 'itch.io', roblox: 'Roblox group', youtube: 'YouTube', tools: 'More Tools' };
@@ -58,8 +59,9 @@ function visitLine(v) {
   const tag = tagOf(v.tag), visits = num(v.visits, 9999), part = num(v.part, 20);
   const skins = v.page === 'skins';
   L.push((part > 1 ? '\u{1F501} Update \u00b7 ' : '\u{1F195} ') + (tag ? `**${tag}**` : '**no tag**') + (visits ? ` \u00b7 visit ${visits}` : '') + (skins ? ' \u00b7 Skins page' : ''));
+  const survey = list(v.survey, SURVEY); if (survey.length) L.push('\u{1F4DD} itch.io survey: ' + survey.join(', '));
   L.push('\u{1F3AE} ' + (PLAYS[v.plays] || 'Plays: didn\u2019t say'));
-  L.push('\u{1F3AF} ' + (WHY[v.why] ? WHY[v.why].replace(/^\w/, c => c.toUpperCase()) : 'Reason: didn\u2019t say'));
+  if (!skins) L.push('\u{1F3AF} ' + (WHY[v.why] ? WHY[v.why].replace(/^\w/, c => c.toUpperCase()) : 'Reason: didn\u2019t say'));
   L.push((v.device === 'phone' ? '\u{1F4F1} Phone' : '\u{1F4BB} Desktop') + ' \u00b7 from ' + (FROM[v.from] || FROM.other));
   const users = SEND_USERNAMES ? (Array.isArray(v.users) ? v.users : []).filter(u => typeof u === 'string' && /^[A-Za-z0-9_]{3,20}$/.test(u)).slice(0, 5) : [];
   const conv = num(v.conv, 99);

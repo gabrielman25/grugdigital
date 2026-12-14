@@ -96,9 +96,5 @@ img{max-width:100%}
 .g-cover>picture>img.s-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .g-title .g-by.g-mono{font-size:.8em;overflow-wrap:anywhere}
 
-/* the nav on phones (December 2026: more tabs): the logo, then the links in one row that scrolls sideways */
-@media (max-width:760px){
-  .g-nav{flex-wrap:wrap;row-gap:.5rem}
-  .g-nav-links{order:2;width:100%;margin-left:0;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding-bottom:.15rem}
-  .g-nav-links::-webkit-scrollbar{display:none}
-}
+/* the nav (December 2026): the logo, then Gold and the menu button (static/grug/menu.js), one row on phones too */
+.g-nav-links{flex-wrap:nowrap}

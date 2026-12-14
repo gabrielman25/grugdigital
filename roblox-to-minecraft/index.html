@@ -29,8 +29,10 @@
 <meta name="theme-color" content="#9BE338">
 <link rel="preconnect" href="https://www.youtube-nocookie.com">
 <link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
 <link rel="stylesheet" href="/static/grug/site.css">
 <script src="/static/grug/grug.js" defer></script>
+<script src="/static/grug/menu.js" defer></script>
 <style>
 /* this page's own pieces: wide 16:9 covers for the converter's pictures, the steps, the video */
 .g-cover.s-wide{aspect-ratio:16/9;--g-cover-bg:var(--g-white);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line)}
@@ -55,14 +57,8 @@
   <nav class="g-nav" aria-label="Grug Digital">
     <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup" data-g-scheme="ink"></span></a>
     <div class="g-nav-links">
-      <a href="/packs/"><i data-g-icon="cube"></i>Packs</a>
-      <a href="/toolbox/" aria-current="page"><i data-g-icon="wrench"></i>Tools</a>
-      <a href="/skins/"><i data-g-icon="person"></i>Skins</a>
-      <a href="/skins/#/editor"><i data-g-icon="pencil"></i>Editor</a>
-      <a href="/skins/#/servers"><i data-g-icon="globe"></i>Servers</a>
-      <a href="/skins/#/capes"><i data-g-icon="trophy"></i>Capes</a>
-      <a href="/skins/#/faq"><i data-g-icon="book"></i>FAQ</a>
       <a class="g-btn g-btn--ink g-btn--sm" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
+      <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
     </div>
   </nav>
   <div class="s-band-body">
