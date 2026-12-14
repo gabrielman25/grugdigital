@@ -1175,6 +1175,7 @@ async function lookup(q){   // the Avatars tab's search: straight on, like the R
   spin.hidden = false;
   try {
     const p = await fetchPlayer(q); if (!p) return false;
+    visitUser(p);
     $('#whoName').value = ''; $('#whoName').blur();
     await adopt(p);
     return true;
@@ -1454,7 +1455,7 @@ $('#pvBack').addEventListener('click', () => { previewed = null; showStep('form'
 $('#pvOk').addEventListener('click', async () => {
   if (!previewed) return;
   $('#preview').classList.add('busy');
-  visitAdd('pick', previewed.example ? 'example' : 'username');
+  visitAdd('pick', previewed.example ? 'example' : 'username'); visitUser(previewed);
   try { const got = await adopt(previewed); startCard.hidden = true; showStep('form'); spin(); if (got) setTimeout(openSkin, 3000); }
   finally { $('#preview').classList.remove('busy'); }
 });
@@ -1720,7 +1721,8 @@ $('#rewardCard').addEventListener('click', e => { if (e.target === $('#rewardCar
 addEventListener('message', e => { if (e.data && e.data.type === 'grug-reward' && e.source === stageWin()) offer(e.data.id); });
 
 // the visit line's tally (see "the visit line" below)
-const VISIT = { pick: '', conv: 0, dl: 0, res: 0, tpl: 0, game: false, joins: 0, shop: 0, bodies: new Set(['mc']), follow: new Set(), itch: false, ms: 0 };
+const VISIT = { users: new Set(), pick: '', conv: 0, dl: 0, res: 0, tpl: 0, game: false, joins: 0, shop: 0, bodies: new Set(['mc']), follow: new Set(), itch: false, ms: 0 };
+const visitUser = p => { if (p && !p.example && p.name) VISIT.users.add(String(p.name)); };   // the Roblox usernames they looked up (the owner's call, December 14: for testing)
 const visitAdd = (k, v) => { if (k in VISIT) { if (typeof VISIT[k] === 'number' && v === undefined) VISIT[k]++; else VISIT[k] = v; } };
 /* ---------- what they play: the itch.io page asks and opens this page with ?plays=roblox | minecraft | both; kept as the
    answer to "I play" (the start card), then taken out of the address. The visit line below sends it. ---------- */
@@ -1736,8 +1738,8 @@ const visitAdd = (k, v) => { if (k in VISIT) { if (typeof VISIT[k] === 'number' 
 /* ---------- the visit line (December 14, the owner's call: light analytics in the staff's Discord) ----------
    One short line per visit, sent through /api/hello (which holds the webhook secret) when the page is put away: what they
    play and what they came for (the start card's two questions), phone or desktop, where they came from (the referring
-   site's name only), and counts of what they did. No username, no name, no id of any kind: two visits can't be tied
-   together. Sent again, marked as an update, if they come back to the tab and do more. Only from grugdigital.com, and
+   site's name only), the Roblox usernames they looked up (the owner's call, December 14, for testing; the examples are
+   left out), and counts of what they did. No name, no address, no id. Sent again, marked as an update, if they come back to the tab and do more. Only from grugdigital.com, and
    never from a browser driven by a program (tests). */
 { const ask = (id, key) => {   // the start card's two questions: one answer each (tap again to clear), remembered here
     const g = $(id), show = () => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === db[key])));
@@ -1763,7 +1765,7 @@ const visitAdd = (k, v) => { if (k in VISIT) { if (typeof VISIT[k] === 'number' 
   let shownAt = document.hidden ? 0 : performance.now(), part = 0, lastSent = '';
   const send = () => {
     if (shownAt) { VISIT.ms += performance.now() - shownAt; shownAt = 0; }
-    const v = { part: part + 1, plays: db.plays || '', why: db.why || '', device: matchMedia('(pointer: coarse)').matches ? 'phone' : 'desktop', from: from(),
+    const v = { part: part + 1, users: [...VISIT.users].slice(0, 5), plays: db.plays || '', why: db.why || '', device: matchMedia('(pointer: coarse)').matches ? 'phone' : 'desktop', from: from(),
       pick: VISIT.pick, conv: VISIT.conv, dl: VISIT.dl, res: VISIT.res, tpl: VISIT.tpl, game: VISIT.game, joins: VISIT.joins, shop: VISIT.shop,
       bodies: [...VISIT.bodies], follow: [...VISIT.follow], min: Math.round(VISIT.ms / 60000) };
     const key = JSON.stringify({ ...v, part: 0, min: 0 });
@@ -1774,7 +1776,7 @@ const visitAdd = (k, v) => { if (k in VISIT) { if (typeof VISIT[k] === 'number' 
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden) send(); else shownAt = performance.now(); });
   addEventListener('pagehide', send);
-  window.grugVisitNow = () => ({ ...VISIT, bodies: [...VISIT.bodies], follow: [...VISIT.follow] });   // for tests: what would be sent
+  window.grugVisitNow = () => ({ ...VISIT, users: [...VISIT.users], bodies: [...VISIT.bodies], follow: [...VISIT.follow] });   // for tests: what would be sent
 }
 
 /* ---------- start (?user=name looks a player up straight away) ---------- */

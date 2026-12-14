@@ -349,7 +349,7 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
   answers, phone or desktop, where they came from (the referring site's name, `from()`), username typed or example
   picked, more usernames, bodies used, skin downloads (and the size), template downloads, Try in game, Joins, pet shop
   visits, follow taps (Discord, Roblox group, YouTube, More Tools) and visible minutes. `window.grugVisitNow()` shows it.
-- **Nothing that identifies anyone**: no username, no IP, no id; `functions/api/hello.js` checks every value against a
+- **Nothing else that identifies anyone** (but see the usernames below): no IP, no id; `functions/api/hello.js` checks every value against a
   fixed list or clamps it, builds the line from its own words, and switches mentions off. Sent only from grugdigital.com
   and never from a browser driven by a program, so tests and branch previews post nothing.
 - The old one-off "New visitor from itch.io" message is folded into the line (the endpoint still accepts it).
@@ -361,3 +361,12 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
 - **The Tools page** (`/toolbox/`): the Character Studio's three cards (Blocky avatar, Minecraft skin, Import from
   Roblox) are one wide card, "Make your character" (they all opened the converter), with a new wide picture of the
   editor (`static/grug/tools/grug-character-studio-roblox-to-minecraft-editor.webp`, cut from the itch screenshot).
+- **The line names the Roblox usernames they looked up** (December 14, the owner's call, for testing): `VISIT.users` in
+  `index.html` (from the start card's OK and the username bar, the resolved Roblox name; examples left out), at most
+  five a line. `functions/api/hello.js` keeps only names shaped like Roblox usernames (3 to 20 letters, digits or _) and
+  shows them in code marks; `SEND_USERNAMES = false` there turns them off. `privacy.html` says so; the staff channel is
+  public now (the owner's call), so these names are readable by the Discord server's members.
+- **When a line goes**: the moment the converter's page stops being visible (`visibilitychange` to hidden, or
+  `pagehide`): closing the tab, going to another page, switching tabs, minimizing, or on a phone switching apps or
+  locking the screen. If they come back and do something new, another "Update" line goes the next time the page is
+  hidden. A browser that is killed outright (a crash, a phone shutting the app in the background) can lose the line.
