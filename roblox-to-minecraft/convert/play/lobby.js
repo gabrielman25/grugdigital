@@ -854,55 +854,26 @@ const shadeOf = (nw) => clamp(0.8 + 0.2 * nw[1] - 0.15 * Math.abs(nw[0]), 0.5, 1
    little plastic sheen. The amount rides in the vertex's spare edge byte (aE.y with aE.x 0); the vertex shader
    brightens by it. Positions and picture coordinates are interpolated from the face's four corners, so it costs no
    extra transforms. */
-/* AUTOMATIC QUALITY (December 13, the owner's call: hold 60 frames a second): a frame clock of its own counts the frames
-   the browser shows. Two seconds under 54 a second and the next level down is taken (each lower: the world drawn at
-   fewer pixels, fewer coloured lamps, then the characters' soft edges off); eight seconds steady at 58 or more and the
-   level above is tried, and if that one can't hold, it isn't tried again for a while (a minute, then two, then four).
-   Nothing counts while the tab is away, or for a few seconds after it comes back or the page loads.
-   RESOLUTION (December 14, the owner's call: people come to see their character's detail): the top is 0.9 of the
-   screen's own pixels, just under native. The first step down drops lamps, not pixels, and the world stays at 0.6 or
-   more, with the characters' soft edges, until the last two levels. */
-const QA_LEVELS = [{ res: 0.9, lamps: 32, rim: true }, { res: 0.9, lamps: 12, rim: true }, { res: 0.8, lamps: 8, rim: true }, { res: 0.7, lamps: 4, rim: true }, { res: 0.6, lamps: 4, rim: true }, { res: 0.45, lamps: 4, rim: false }, { res: 0.3, lamps: 4, rim: false }];
+/* QUALITY (December 14, the owner's call): one fixed level, no frame clock. The world is drawn at 0.9 of the screen's
+   own pixels (LOBBY.RES), just under native, so the character's detail shows, with all 32 coloured lamps and the
+   characters' soft edges; the engine draws at most 30 frames a second (FRAME_MS in index.html). Nothing lowers it. */
+const QUALITY = { res: 0.9, lamps: 32, rim: true };
 const TOUCHY = matchMedia('(pointer: coarse)').matches;   // a phone or tablet
-const QA = { pin: -1, level: 0, lamps: 32, rim: true, n: 0, t0: 0, good: 0, last: 0, trial: -1, hold: 0, wait: 60000, skip: 0 };
+const QA = { lamps: QUALITY.lamps, rim: QUALITY.rim };   // what the Effects setting leaves on
 /* EFFECTS (the owner's call, December 13): the blocks' soft edges and shine, the characters' soft rims and the coloured
    lamps, all at once. Off on phones and tablets unless the visitor turns them on (the converter's Settings tab sends
    grug-fx); on everywhere else. */
 let FX_ON = true;
 function fxSet(on) {
-  FX_ON = !!on; qaSet(QA.level);
+  FX_ON = !!on; QA.lamps = FX_ON ? QUALITY.lamps : 0; QA.rim = QUALITY.rim && FX_ON;
   try { const mp = progMain; gl.useProgram(mp.p); if (mp.u.uFlat) gl.uniform1f(mp.u.uFlat, FX_ON ? 0 : 1); } catch (e) {}
 }
-function qaSet(l) {
-  QA.level = l; const L = QA_LEVELS[l]; QA.lamps = FX_ON ? L.lamps : 0; QA.rim = L.rim && FX_ON;
-  if (typeof LOBBY !== 'undefined' && LOBBY.RES !== L.res) { LOBBY.RES = L.res; if (typeof resize === 'function' && typeof glCanvas !== 'undefined' && glCanvas) resize(); }
-}
-function qaFrame(now) {
-  requestAnimationFrame(qaFrame);
-  if (QA.pin >= 0) return;   // pinned (for filming: LOBBY.qualityPin)
-  if (document.hidden) { QA.skip = now + 3000; QA.n = 0; QA.t0 = 0; return; }
-  if (now < QA.skip || now < 6000) return;
-  if (!QA.t0) { QA.t0 = now; QA.n = 0; return; }
-  QA.n++; const span = now - QA.t0; if (span < 2000) return;
-  const fps = QA.n * 1000 / span; QA.t0 = now; QA.n = 0;
-  if (fps < 54) {
-    QA.good = 0;
-    if (QA.trial >= 0 && now - QA.trial < 6000) { QA.hold = now + QA.wait; QA.wait = Math.min(QA.wait * 2, 240000); }   // the level tried just now can't hold
-    QA.trial = -1;
-    if (QA.level < QA_LEVELS.length - 1) qaSet(QA.level + 1);
-  } else if (fps >= 58) {
-    QA.good += span;
-    if (QA.good >= 8000 && QA.level > 0 && now > QA.hold) { qaSet(QA.level - 1); QA.trial = now; QA.good = 0; }
-  } else QA.good = 0;
-}
-requestAnimationFrame(qaFrame);
-if (TOUCHY && !STUDIO) setTimeout(() => { if (QA.pin < 0 && QA.level === 0) qaSet(2); }, 0);   // phones start at 0.8 in the lobby (the studio is light enough for the top); the clock climbs if there's room
 let SUN_NOW = [-0.56, 0.77, 0.31];
 const RIM = { width: 0.045, bend: 1.5, light: 0.55, sheen: 0.09 };
 /* one flat face with soft edges: Q its four corners (world, in order round the face), UV their picture coordinates,
    N its outward normal (world, unit), col its colour (0..255 each) */
 function rimQuad(mb, Q, UV, N, cr, cg, cb, sl, bl) {
-  if (!QA.rim) { for (let c = 0; c < 4; c++) mb.v(Q[c][0], Q[c][1], Q[c][2], UV[c][0], UV[c][1], cr, cg, cb, 255, sl, bl); return; }   // the lowest quality levels
+  if (!QA.rim) { for (let c = 0; c < 4; c++) mb.v(Q[c][0], Q[c][1], Q[c][2], UV[c][0], UV[c][1], cr, cg, cb, 255, sl, bl); return; }   // Effects off: plain faces
   const L = SUN_NOW, ll = Math.hypot(L[0], L[1], L[2]) || 1, Lx = L[0] / ll, Ly = L[1] / ll, Lz = L[2] / ll;
   const ax = [Q[1][0] - Q[0][0], Q[1][1] - Q[0][1], Q[1][2] - Q[0][2]], ay = [Q[3][0] - Q[0][0], Q[3][1] - Q[0][1], Q[3][2] - Q[0][2]];
   const lx = Math.hypot(ax[0], ax[1], ax[2]) || 1, ly = Math.hypot(ay[0], ay[1], ay[2]) || 1;
@@ -1934,6 +1905,6 @@ function catchUp() {
 setInterval(() => { if (document.hidden) catchUp(); }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
 
-return { box, zoomBy: (t0, k) => { CAM.target = clamp(t0 * k, CAM.min, CAM.max); }, camTarget: () => CAM.target, mcRound: () => mcRound(), quality: () => ({ level: QA.level, ...QA_LEVELS[QA.level] }), qualityPin: l => { QA.pin = l == null ? -1 : l; if (l != null) qaSet(l); }, RES: 0.9, RBX, Y, FALL_Y, SPAWN, sky, lights, stunned, start, startRound, GAMES, ready, tick, draw, overlay, setStatus, fell, esc, camera, faceCam, kind, pose, setAvatar,
+return { box, zoomBy: (t0, k) => { CAM.target = clamp(t0 * k, CAM.min, CAM.max); }, camTarget: () => CAM.target, mcRound: () => mcRound(), quality: () => ({ level: 0, ...QUALITY }), qualityPin: () => {}, RES: QUALITY.res, RBX, Y, FALL_Y, SPAWN, sky, lights, stunned, start, startRound, GAMES, ready, tick, draw, overlay, setStatus, fell, esc, camera, faceCam, kind, pose, setAvatar,
   status: () => me.status, G, NPCS, COURSE, CAM, ME, roundObby: () => ROUND_OBBY, buildRoundObby, clearRoundObby };
 })();

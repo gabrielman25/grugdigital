@@ -278,10 +278,9 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
   then every 3 to 5 minutes, four at most a visit, never to one you accepted (`grug.invites.v1`, this browser).
 - **Wider view** (desktop play, the arrows button in the top bar): the world fills the width behind the side buttons
   (`grug.wide`, this browser).
-- **Automatic quality** (`QA` in `lobby.js`): its own frame clock; two seconds under 54 frames a second takes the next
-  level down (world resolution 0.9, 0.9, 0.8, 0.7, 0.6, 0.45, 0.3; coloured lamps 32 to 4, the first step only lamps;
-  the characters' soft edges off at the two lowest), eight seconds at 58 or more tries the level above, and a level that can't hold isn't tried again for a
-  minute (then two, then four). `LOBBY.quality()` says where it is.
+- **Quality is fixed** (December 14: the automatic quality and its frame clock are gone): the world at 0.9 of the
+  screen's pixels, all 32 lamps, soft edges (`QUALITY` in `lobby.js`), at most 30 frames a second (`FRAME_MS` in
+  `play/index.html`). `LOBBY.quality()` and `qualityPin()` stay for the tools, and change nothing.
 - **x8 / x16** (the Minecraft skin's size, 64 x 64 or 128 x 128 HD) sits next to Download; the skin pop-up shows both
   sizes side by side, big (`skinTwo`: made at each size, then back to yours), and you pick one before downloading.
 - The round head on a Minecraft body is 80% of the head's 8 pixels (`RH_K`), its base on the shoulders.
@@ -328,3 +327,13 @@ front (`grug-view`), and **Edit**, or Esc twice (the first frees the mouse), bri
   3 seconds after an import) loads the full lobby (`play/index.html?backdrop`) in the same frame (`startGame` in
   `index.html`); when it says it's ready the character is sent again and play starts. The button then says Back to game,
   and from there it all works as before: Customize dresses you in the running lobby, Esc goes between the two.
+
+### Fixed quality, 30 a second, See More Tools (December 14, 2026)
+
+- **No more automatic quality** (the owner's call): nothing lowers the resolution, the lamps or the soft edges when
+  frames are slow. The world is always drawn at 0.9 of the screen's pixels (`QUALITY` in `lobby.js`), on phones too.
+- **At most 30 frames a second** (`FRAME_MS` in `play/index.html`'s `frame`): a screen's frame is skipped until 1/30 s
+  has passed since the last one drawn, in the studio, the editor and play.
+- **Top bar**: the "Visit Grug Digital" button (far right) is gone, and the "Skin Converter" title is now a lime
+  **See More Tools** pill (`.ttl.more`) that opens `/toolbox/` in a new tab; on phones it is a round button with its
+  picture only.

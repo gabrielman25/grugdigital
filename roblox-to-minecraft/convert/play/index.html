@@ -3915,8 +3915,14 @@ if (BACKDROP) {
   addEventListener('wheel', e => { if (mode !== 'backdrop') return; ORBIT.dist = clamp(ORBIT.dist * (1 + Math.sign(e.deltaY) * 0.08), 1.6, 6); bdWake(); }, { passive: true });
   addEventListener('dblclick', () => { if (mode !== 'backdrop') return; const two = Math.PI * 2; ORBIT.spin = null; ORBIT.yaw = BD.yaw + Math.round((ORBIT.yaw - BD.yaw) / two) * two; ORBIT.pitch = 0.12; bdWake(); });
 }
+// at most 30 frames a second (December 14, the owner's call): a screen's frame is skipped until 1/30 s has gone by since
+// the last one drawn (2 ms early is close enough, so a 60 Hz screen draws every other frame, not every third)
+const FRAME_MS = 1000 / 30;
+let lastDrawn = -1e9;
 function frame(now) {
   requestAnimationFrame(frame);
+  if (now - lastDrawn < FRAME_MS - 2) return;
+  lastDrawn = now;
   if (mode === 'backdrop') { backdropFrame(now); return; }
   let dt = now - lastT; lastT = now; if (dt > 250) dt = 250;
   pollPad(dt / 1000);
@@ -3934,7 +3940,7 @@ function frame(now) {
 }
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const k = typeof LOBBY !== 'undefined' ? LOBBY.RES : 1;   // the lobby draws the world just under native (0.9, lower only when the frame clock needs it) and the browser smooths it up
+  const k = typeof LOBBY !== 'undefined' ? LOBBY.RES : 1;   // the lobby draws the world just under native (always 0.9) and the browser smooths it up
   glCanvas.width = Math.max(1, Math.floor(innerWidth * dpr * k)); glCanvas.height = Math.max(1, Math.floor(innerHeight * dpr * k));
 }
 async function boot() {
