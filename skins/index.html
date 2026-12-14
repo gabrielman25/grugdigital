@@ -120,7 +120,15 @@ button{font:inherit}
 .gs-pack{display:flex;flex-direction:column;gap:.5rem;text-decoration:none;color:inherit;min-width:0}
 .gs-pack .gs-cov{position:relative;aspect-ratio:315/250;border-radius:var(--g-r-cover);overflow:hidden;background:var(--g-accent);transition:transform var(--g-dur-2) var(--g-ease),box-shadow var(--g-dur-2) var(--g-ease)}
 .gs-pack:hover .gs-cov{transform:translate(calc(var(--g-lift) * -1),calc(var(--g-lift) * -1));box-shadow:var(--g-lift) var(--g-lift) 0 var(--g-shadow-hard)}
-.gs-cov canvas{display:block;width:100%;height:100%}
+.gs-cov canvas,.gs-cov img{display:block;width:100%;height:100%;object-fit:cover}
+/* ads that take turns (the owner's call, December 2026): a quick fade and pop as the next one comes in */
+[data-slot]{transition:opacity .22s ease,transform .22s ease}
+[data-slot].is-swap{opacity:0;transform:scale(.95)}
+.gs-rtm-ask{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:.45rem 1.2rem}
+.gs-rtm-ask>div{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.gs-rtm-ask span{font-weight:700;font-size:var(--g-fs-sm);margin-right:.15rem}
+.gs-rtm-ask button{height:2rem;padding:0 .8rem;border:0;border-radius:999px;background:var(--g-surface);color:var(--g-ink);font:700 var(--g-fs-sm)/1 var(--g-font);cursor:pointer}
+.gs-rtm-ask button[aria-pressed=true]{background:var(--g-ink);color:#fff}
 .gs-cov .g-pill{position:absolute;top:.5rem;right:.5rem}
 .gs-pack .g-title{font-size:var(--g-fs-md);line-height:1.2}
 .gs-pack .g-by{font-size:var(--g-fs-sm)}
@@ -430,15 +438,57 @@ var SEED=Date.now()&0xffff;
 function adsOf(kinds,n,seed){var l=ADS2.filter(function(a){return kinds.indexOf(a.kind)>-1;});return shuffled(l,SEED+(seed||0)).slice(0,n);}
 function mixOf(n,seed){var by={};shuffled(ADS2,SEED+(seed||0)).forEach(function(a){(by[a.kind]=by[a.kind]||[]).push(a);});var ks=Object.keys(by),out=[];
   for(var i=0;out.length<n&&i<40;i++){var k=ks[i%ks.length];if(by[k].length)out.push(by[k].shift());}return out;}
-function packCard(a){return '<a class="gs-pack" data-g-accent="'+ACC_OF[a.kind]+'" href="'+esc(a.url)+'" target="_blank" rel="noopener sponsored"><div class="gs-cov"><canvas width="315" height="250" data-cover="'+esc(a.cover)+'" aria-label="'+esc(a.title)+'"></canvas><span class="g-pill g-pill--sm">Ad</span></div>'+
+/* The itch.io ads take turns (the owner's call, December 2026): each slot moves on to another game or pack every few
+   seconds, with its cover playing (the covers are animated GIFs). Each place keeps its own kind first (accessories and
+   characters beside skins, games between servers) and mixes the rest in. A slot holds still while it is pointed at or
+   focused, off screen, or the tab is hidden; for people who ask for less motion, nothing turns and covers show their
+   first frame. */
+var STILL=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ADS2.forEach(function(a,i){a.i=i;});
+function cover(a){return STILL?'<canvas width="315" height="250" data-cover="'+esc(a.cover)+'" aria-label="'+esc(a.title)+'"></canvas>':'<img src="'+esc(a.cover)+'" alt="'+esc(a.title)+'" width="315" height="250" loading="lazy" referrerpolicy="no-referrer">';}
+// the order a place goes through: what it starts with, then its own kinds and the rest, `own` of its own to one other
+function adSeq(first,kinds,own,seed){var used={},out=[];first.forEach(function(a){used[a.i]=1;out.push(a);});
+  var r=shuffled(ADS2,SEED+97+(seed||0)).filter(function(a){return !used[a.i];}),mine=r.filter(function(a){return kinds.indexOf(a.kind)>-1;}),rest=r.filter(function(a){return kinds.indexOf(a.kind)<0;});
+  while(mine.length||rest.length){for(var k=0;k<own&&mine.length;k++)out.push(mine.shift());if(rest.length)out.push(rest.shift());}
+  return out.map(function(a){return a.i;}).join(',');}
+function packCard(a,k){return '<a class="gs-pack" data-g-accent="'+ACC_OF[a.kind]+'" href="'+esc(a.url)+'" target="_blank" rel="noopener sponsored"'+(k!=null?' data-slot="'+k+'"':'')+'><div class="gs-cov">'+cover(a)+'<span class="g-pill g-pill--sm">Ad</span></div>'+
   '<p class="g-title"><b>'+esc(a.title)+'</b><span class="g-by">'+WHAT[a.kind]+' on itch.io</span></p></a>';}
+function adSwap(el,a){
+  if(!a||el.getAttribute('href')===a.url)return;
+  var im=new Image();im.referrerPolicy='no-referrer';
+  im.onload=im.onerror=function(){
+    el.classList.add('is-swap');
+    setTimeout(function(){
+      el.href=a.url;el.setAttribute('data-g-accent',ACC_OF[a.kind]);
+      var c=el.querySelector('.gs-cov img');if(c){c.src=a.cover;c.alt=a.title;}
+      if(el.classList.contains('gs-gamead')){el.querySelector('.gs-ga-t').textContent=a.title;el.querySelector('p').textContent=a.text;
+        el.querySelector('.gs-ga-go').innerHTML=a.kind==='game'?'<i data-g-icon="play"></i>Play free on itch.io':'<i data-g-icon="arrow_right"></i>See it on itch.io';
+        paintIcons(el);if(window.GRUG)GRUG.hydrate(el);}
+      else{el.querySelector('.g-title b').textContent=a.title;el.querySelector('.g-by').textContent=WHAT[a.kind]+' on itch.io';}
+      el.classList.remove('is-swap');
+    },230);
+  };
+  im.src=a.cover;
+}
+if(!STILL)setInterval(function(){
+  if(document.hidden)return;
+  document.querySelectorAll('[data-seq]').forEach(function(g){
+    var b=g.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight||!b.height)return;
+    if(g.matches(':hover')||g.contains(document.activeElement))return;
+    var seq=g.getAttribute('data-seq').split(',').map(Number),slots=g.hasAttribute('data-slot')?[g]:[].slice.call(g.querySelectorAll('[data-slot]')),n=slots.length,t=(+g.getAttribute('data-t')||0)+1;
+    if(!n||seq.length<=n)return;g.setAttribute('data-t',t);
+    slots.forEach(function(el,k){setTimeout(function(){adSwap(el,ADS2[seq[(t*n+k)%seq.length]]);},k*380);});
+  });
+},6000);
 // Grug Gold: when /gold/packs.json has packs to download, a Gold card goes first ("2 free every month")
 var GOLD_N=0,goldReady=fetch('/gold/packs.json').then(function(r){return r.json();}).then(function(j){GOLD_N=(j.packs||[]).filter(function(p){return p.file;}).length;}).catch(function(){});
 function goldCard(){return '<a class="gs-pack" data-g-accent="purple" href="/gold/#packs"><div class="gs-cov" style="display:grid;place-items:center;text-align:center;color:var(--g-on-accent)"><div><i data-g-icon="gem" style="font-size:3rem"></i><div style="font:900 var(--g-fs-2xl)/1 var(--g-font);margin-top:.4rem">2 FREE</div><div style="font-weight:700">every month</div></div></div>'+
   '<p class="g-title"><b>Free with Grug Gold</b><span class="g-by">claim any 2 packs a month</span></p></a>';}
-function promo(title,list){if(!list.length)return '';if(GOLD_N)list=list.slice(0,Math.max(1,list.length-1));return '<section class="gs-promo" aria-label="Ad"><div class="s-head"><h2 class="g-h3" style="margin:0">'+title+'</h2><span>Ad · from Grug Digital</span></div><div class="gs-packs">'+(GOLD_N?goldCard():'')+list.map(packCard).join('')+'</div></section>';}
-function gameAd(a){return '<a class="gs-gamead" data-g-accent="'+ACC_OF[a.kind]+'" href="'+esc(a.url)+'" target="_blank" rel="noopener sponsored"><div class="gs-cov"><canvas width="315" height="250" data-cover="'+esc(a.cover)+'" aria-label="'+esc(a.title)+'"></canvas></div>'+
-  '<div><b>'+esc(a.title)+'<span class="g-pill g-pill--sm">Ad</span></b><p>'+esc(a.text)+'</p><span class="g-btn g-btn--ink g-btn--sm"><i data-g-icon="play"></i>Play free on itch.io</span></div></a>';}
+function promo(title,list,seed){if(!list.length)return '';if(GOLD_N)list=list.slice(0,Math.max(1,list.length-1));
+  var kinds=[];list.forEach(function(a){if(kinds.indexOf(a.kind)<0)kinds.push(a.kind);});
+  return '<section class="gs-promo" aria-label="Ad"><div class="s-head"><h2 class="g-h3" style="margin:0">'+title+'</h2><span>Ad · from Grug Digital</span></div><div class="gs-packs" data-seq="'+adSeq(list,kinds,2,seed)+'">'+(GOLD_N?goldCard():'')+list.map(function(a,k){return packCard(a,k);}).join('')+'</div></section>';}
+function gameAd(a,seed){return '<a class="gs-gamead" data-g-accent="'+ACC_OF[a.kind]+'" href="'+esc(a.url)+'" target="_blank" rel="noopener sponsored" data-slot="0" data-seq="'+adSeq([a],['game'],1,seed)+'"><div class="gs-cov">'+cover(a)+'</div>'+
+  '<div><b><span class="gs-ga-t">'+esc(a.title)+'</span><span class="g-pill g-pill--sm">Ad</span></b><p>'+esc(a.text)+'</p><span class="g-btn g-btn--ink g-btn--sm gs-ga-go"><i data-g-icon="play"></i>Play free on itch.io</span></div></a>';}
 // a cover that moves is drawn once: its first frame (the picture isn't read, so no CORS is needed)
 function paintCovers(root){(root||document).querySelectorAll('canvas[data-cover]').forEach(function(c){var u=c.getAttribute('data-cover');c.removeAttribute('data-cover');var im=new Image();im.onload=function(){c.getContext('2d').drawImage(im,0,0,c.width,c.height);};im.src=u;});}
 
@@ -500,7 +550,7 @@ function rtmBox(){
     '<form class="gs-search" id="rtmForm" action="/skins/"><input class="g-input g-input--pill" name="u" value="'+esc(RTM.example?'':RTM.user)+'" placeholder="Your Roblox username" aria-label="Roblox username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" required>'+
     '<button class="g-btn g-btn--ink" id="rtmGo"><i data-g-icon="magic_wand"></i>Make my skin</button></form>'+
     '<div class="gs-rtm-facts"><span class="g-pill g-pill--sm">Free</span><span class="g-pill g-pill--sm">No sign-up</span><span class="g-pill g-pill--sm">Java and Bedrock</span><span class="g-pill g-pill--sm">x8 or HD x16</span></div>'+
-    '<div class="gs-rtm-try" id="rtmTry"></div>'+
+    rtmAskHTML()+'<div class="gs-rtm-try" id="rtmTry"></div>'+
     '<button type="button" class="gs-rtm-alt" id="rtmAlt" aria-expanded="false" aria-controls="rtmItems"><img src="/agents/minecraft/roblox-examples/blue-jacket.png" alt="">Export by individual accessory</button></div>'+
     '<div class="gs-rtm-items" id="rtmItems" hidden><div>'+
       '<div class="g-seg" id="rtmKind" role="group" aria-label="What it is" style="margin-bottom:.7rem"><button type="button" data-k="shirt" class="is-on">Shirt</button><button type="button" data-k="tshirt">T-shirt</button><button type="button" data-k="pants">Pants</button></div>'+
@@ -527,8 +577,9 @@ function rtmWire(){
   var f=document.getElementById('rtmForm');if(!f)return;
   f.onsubmit=function(e){e.preventDefault();var q=f.u.value.trim();if(!q)return f.u.focus();if(CAT_LINK.test(q)){f.u.value='';return rtmLink(q);}rtmConvert(q);};
   document.getElementById('rtmRes').onclick=function(e){var b=e.target.closest('button[data-r]');if(!b)return;RTM.res=+b.dataset.r;rtmShow();};
-  document.getElementById('rtmDl').onclick=function(){if(!RTM.out)return;var a=document.createElement('a');a.href=RTM.out[RTM.res];a.download=(RTM.example?'example':RTM.user||'roblox').replace(/[^A-Za-z0-9_]+/g,'')+'-minecraft-'+(RTM.res===128?'x16':'x8')+'.png';document.body.appendChild(a);a.click();a.remove();};
-  rtmItemsWire();rtmTryWire();
+  document.getElementById('rtmDl').onclick=function(){if(!RTM.out)return;VISIT.dl++;VISIT.res=RTM.res;var a=document.createElement('a');a.href=RTM.out[RTM.res];a.download=(RTM.example?'example':RTM.user||'roblox').replace(/[^A-Za-z0-9_]+/g,'')+'-minecraft-'+(RTM.res===128?'x16':'x8')+'.png';document.body.appendChild(a);a.click();a.remove();};
+  rtmItemsWire();rtmTryWire();rtmAskWire();
+  document.getElementById('rtmPlay').addEventListener('click',function(){VISIT.game=true;});
   if(RTM.out)rtmShow();
   if(RTM.auto){RTM.auto=false;rtmConvert(RTM.user);}
 }
@@ -539,6 +590,67 @@ function rtmReport(how){
   if(!/(^|\.)grugdigital\.com$/.test(location.hostname)||navigator.webdriver||!RTM.out)return;
   try{fetch('/api/hello',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({made:{user:RTM.user,res:64,avatar:how==='item'?'':RTM.avatar,from:how==='item'?'item':'user'},skin:RTM.out[64]}),keepalive:true}).catch(function(){});}catch(e){}
 }
+/* ---------- the visit line (the owner's call, December 2026): the same note the converter sends (/roblox-to-minecraft/convert/,
+   "the visit line"), now that people land here first. One short note per visit through /api/hello when the page is put
+   away: the two questions (shared with the converter: its saved settings, grug.rtm.v1), phone or desktop, the site that
+   sent them, the Roblox usernames they turned into skins (not the examples), what they made, downloaded and opened, the
+   parts of Skins they looked at, ad clicks, minutes on the page, the device's tag (grug.rtm.tag, the converter's own, so
+   one device has one tag on both) and a flat picture of the last skin made. Sent again, marked as an update, if they come
+   back to the tab and do more. Only from grugdigital.com, never from a browser driven by a program (tests).
+   See privacy.html#activity. ---------- */
+var VISIT={users:[],pick:'',conv:0,items:0,dl:0,res:0,game:false,follow:{},tabs:{},ads:0,ms:0,pic:''};
+function rtmDb(){try{return JSON.parse(localStorage.getItem('grug.rtm.v1')||'null')||{};}catch(e){return {};}}
+function rtmDbSet(k,v){var d=rtmDb();if(!Array.isArray(d.items))d.items=[];d[k]=v;try{localStorage.setItem('grug.rtm.v1',JSON.stringify(d));}catch(e){}}
+var ASK=[['plays','I play',[['roblox','Roblox'],['minecraft','Minecraft'],['both','Both']]],['why','I want to',[['skin','Make a skin'],['dress','Dress up'],['play','Play'],['look','Look around']]]];
+function rtmAskHTML(){var d=rtmDb();return '<div class="gs-rtm-ask">'+ASK.map(function(q){return '<div role="group" aria-label="'+q[1]+'" data-ask="'+q[0]+'"><span>'+q[1]+'</span>'+q[2].map(function(o){return '<button type="button" data-v="'+o[0]+'" aria-pressed="'+(d[q[0]]===o[0])+'">'+o[1]+'</button>';}).join('')+'</div>';}).join('')+'</div>';}
+function rtmAskWire(){document.querySelectorAll('[data-ask]').forEach(function(g){g.onclick=function(e){var b=e.target.closest('button[data-v]');if(!b)return;var k=g.dataset.ask,v=rtmDb()[k]===b.dataset.v?'':b.dataset.v;rtmDbSet(k,v);
+  g.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.v===v));});};});}
+// the skin's front, flat (head, body and arms, outer layer on top), as a small JPEG for the note's picture
+function skinBust(src){return loadImg(src).then(function(im){if(!im)return '';var c=document.createElement('canvas'),S=8;c.width=16*S;c.height=20*S;var g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  g.fillStyle='#e8f2fb';g.fillRect(0,0,c.width,c.height);
+  var put=function(sx,sy,w,h,dx,dy){g.drawImage(im,sx,sy,w,h,dx*S,dy*S,w*S,h*S);};
+  put(8,8,8,8,4,0);put(40,8,8,8,4,0);put(20,20,8,12,4,8);put(20,36,8,12,4,8);put(44,20,4,12,0,8);put(44,36,4,12,0,8);put(36,52,4,12,12,8);put(52,52,4,12,12,8);
+  return c.toDataURL('image/jpeg',.85);});}
+function visitMade(how,user){
+  if(!VISIT.pick)VISIT.pick=how;else VISIT.conv++;
+  if(how==='item')VISIT.items++;
+  if(how==='username'&&user&&VISIT.users.indexOf(user)<0)VISIT.users.push(String(user));
+  if(RTM.out)skinBust(RTM.out[64]).then(function(u){if(u&&u.length<60000)VISIT.pic=u;});
+}
+(function(){
+  document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(!a)return;var h=a.href;
+    if(a.closest('.gs-pack,.gs-gamead')&&/itch\.io/.test(h))VISIT.ads++;
+    else if(/discord\.(gg|com)/.test(h))VISIT.follow.discord=1;
+    else if(/itch\.io/.test(h))VISIT.follow.itch=1;
+    else if(/roblox\.com\/(groups|communities)/.test(h))VISIT.follow.roblox=1;
+    else if(/youtube\.com|youtu\.be/.test(h))VISIT.follow.youtube=1;
+    else if(/\/toolbox\//.test(h))VISIT.follow.tools=1;},true);
+  var from=function(){var h='';try{h=new URL(document.referrer).hostname.replace(/^www\./,'');}catch(e){}
+    if(!h)return window.matchMedia&&matchMedia('(display-mode: standalone)').matches?'app':'direct';
+    var L=[['itch',/(^|\.)itch\.(io|zone)$/],['youtube',/(^|\.)(youtube\.com|youtu\.be)$/],['google',/(^|\.)google\./],['bing',/(^|\.)bing\.com$/],['discord',/(^|\.)discord(app)?\.com$/],['roblox',/(^|\.)roblox\.com$/],['tiktok',/(^|\.)tiktok\.com$/],['reddit',/(^|\.)reddit\.com$/],['grug',/(^|\.)grugdigital\.(com|pages\.dev)$/]];
+    for(var i=0;i<L.length;i++)if(L[i][1].test(h))return L[i][0];return 'other';};
+  var came=from();
+  // the device's tag: the converter's (grug.rtm.tag); its words are TAG_WORDS there and in /api/hello
+  var W=['Otter','Panda','Fox','Koala','Tiger','Llama','Moose','Gecko','Falcon','Badger','Walrus','Penguin','Rabbit','Turtle','Dolphin','Parrot','Beaver','Hedgehog','Lynx','Bison','Hippo','Lemur','Puffin','Raccoon','Salmon','Toucan','Yak','Zebra','Camel','Ferret','Goose','Heron'];
+  var tag={id:'',n:0};try{tag=JSON.parse(localStorage.getItem('grug.rtm.tag')||'null')||tag;}catch(e){}
+  if(!/^[A-Z][a-z]+-\d{3}$/.test(tag.id||''))tag={id:W[Math.floor(Math.random()*W.length)]+'-'+(100+Math.floor(Math.random()*900)),n:0};
+  tag.n=Math.min(9999,(tag.n|0)+1);try{localStorage.setItem('grug.rtm.tag',JSON.stringify(tag));}catch(e){}
+  var shownAt=document.hidden?0:performance.now(),part=0,last='';
+  var send=function(){
+    if(shownAt){VISIT.ms+=performance.now()-shownAt;shownAt=0;}
+    var d=rtmDb(),v={page:'skins',part:part+1,tag:tag.id,visits:tag.n,users:VISIT.users.slice(0,5),plays:d.plays||'',why:d.why||'',device:window.matchMedia&&matchMedia('(pointer: coarse)').matches?'phone':'desktop',from:came,
+      pick:VISIT.pick,conv:VISIT.conv,items:VISIT.items,dl:VISIT.dl,res:VISIT.res,tpl:0,game:VISIT.game,joins:0,shop:0,bodies:[],follow:Object.keys(VISIT.follow),tabs:Object.keys(VISIT.tabs),ads:VISIT.ads,min:Math.round(VISIT.ms/60000)};
+    var key=JSON.stringify(Object.assign({},v,{part:0,min:0}));
+    if(part&&key===last)return;
+    if(!/(^|\.)grugdigital\.com$/.test(location.hostname)||navigator.webdriver)return;
+    part++;last=key;
+    try{fetch('/api/hello',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({visit:v,pic:VISIT.pic}),keepalive:true}).catch(function(){});}catch(e){}
+  };
+  document.addEventListener('visibilitychange',function(){if(document.hidden)send();else shownAt=performance.now();});
+  window.addEventListener('pagehide',send);
+  window.grugVisitNow=function(){var d=rtmDb();return Object.assign({},VISIT,{plays:d.plays||'',why:d.why||'',tag:tag.id,from:came,pic:VISIT.pic?VISIT.pic.length:0});};   // for tests
+})();
+
 /* ---------- Export by individual accessory: a Roblox catalog picture, dropped, picked or pasted ---------- */
 var RTM_KIND='shirt',rtmItemsOpen=false,rtmItemCount=0;
 /* example players (the converter's own: members of the Grug Digital Roblox group who opted in, December 2026), shown by
@@ -556,7 +668,7 @@ function rtmItemFrom(url,kind,label){
   var fresh=!RTM.items;
   return engine().then(function(w){return w.grugRtmItem(url,kind,{fresh:fresh});}).then(function(o){
     RTM.items=true;RTM.example=false;RTM.out={64:o[64],128:o[128]};RTM.user='';RTM.name='Your outfit';RTM.avatar=url;rtmItemCount++;
-    rtmShow();rtmReport('item');GRUG.toast((label||{shirt:'Shirt',tshirt:'T-shirt',pants:'Pants'}[kind])+' on');
+    rtmShow();visitMade('item');rtmReport('item');GRUG.toast((label||{shirt:'Shirt',tshirt:'T-shirt',pants:'Pants'}[kind])+' on');
   }).catch(function(e){console.error(e);GRUG.toast('That picture didn\u2019t work');}).then(function(){var g=document.getElementById('rtmGo');if(g)g.disabled=false;});
 }
 function rtmBlob(b){if(!b||!/^image\//.test(b.type))return GRUG.toast('That isn\u2019t a picture');var r=new FileReader();r.onload=function(){rtmItemFrom(r.result,RTM_KIND);};r.readAsDataURL(b);}
@@ -605,7 +717,7 @@ function rtmConvert(q,example){
     if(!o)return;
     RTM.items=false;RTM.out={64:o[64],128:o[128]};RTM.example=!!example;RTM.user=example?String(d.user.id):d.user.name;RTM.name=example?'Example':(d.user.displayName||d.user.name);RTM.avatar=d.user.avatar||d.user.headshot||'';
     if(!o.clothes)GRUG.toast('No classic clothes');
-    rtmShow();if(!example)rtmReport();
+    rtmShow();visitMade(example?'example':'username',d.user.name);if(!example)rtmReport();
   }).catch(function(e){console.error(e);GRUG.toast('Roblox is busy');}).then(function(){var g=document.getElementById('rtmGo');if(g)g.disabled=false;});
 }
 
@@ -621,7 +733,7 @@ function pageSkins(q){
   var segs=[['trending','Trending'],['tagged','Tagged'],['random','Random']].map(function(x){return '<button data-go="'+link({tab:x[0],p:''})+'" class="'+(tab===x[0]?'is-on':'')+'">'+x[1]+'</button>';}).join('');
   var filters=tab==='tagged'?TAGS.map(function(x){return '<a class="g-pill'+(tag===x?' g-pill--solid':' g-pill--line')+'" href="'+link({tag:tag===x?'':x,p:''})+'"><i data-g-icon="tag"></i>'+esc(x)+'</a>';}).join(''):'';
   var cards=shown.map(function(s,i){return skinCard(s,tab==='trending'&&!term?(p-1)*per+i+1:0);});
-  var packs=promo('Hats, accessories and characters',adsOf(['acc','char'],4,p));
+  var packs=promo('Hats, accessories and characters',adsOf(['acc','char'],4,p),p);
   var grid=cards.length?'<div class="gs-skins">'+cards.slice(0,15).join('')+'</div>'+(cards.length>15?packs+'<div class="gs-skins">'+cards.slice(15).join('')+'</div>':''):'<p class="gs-empty">No skins found</p>';
   app.innerHTML='<div class="s-col s-top">'+rtmBox()+'<div class="s-head"><h1 class="g-h1">Skins</h1><form class="gs-search" id="skinSearch" style="width:min(24rem,100%)"><input class="g-input g-input--pill" name="q" value="'+esc(q.q||'')+'" placeholder="Search skins" aria-label="Search skins"><button class="g-btn g-btn--icon" aria-label="Search"><i data-g-icon="magnifying_glass"></i></button></form></div>'+
     '<div class="gs-bar"><div class="g-seg" role="tablist">'+segs+'</div><span class="g-small">'+(UPDATED?'Trending on NameMC, updated '+UPDATED+' · ':'')+fmt(list.length)+' skins</span></div>'+
@@ -647,7 +759,7 @@ function pageSkin(id){
       (s.tags.length?'<div class="gs-filters" style="margin:0">'+s.tags.map(function(t){return '<a class="g-pill g-pill--soft" href="#/skins?tab=tagged&tag='+encodeURIComponent(t)+'"><i data-g-icon="tag"></i>'+esc(t)+'</a>';}).join('')+'</div>':'')+
       '<div class="gs-acts"><button class="g-btn g-btn--primary g-btn--lg" id="dl"><i data-g-icon="arrow_down_to_bracket"></i>Download</button><a class="g-btn g-btn--lg" href="#/editor?skin='+s.id+'"><i data-g-icon="pencil"></i>Edit</a></div>'+
       '<div class="gs-tex"><canvas width="64" height="64" id="texView" aria-label="Skin file"></canvas><a class="g-link" href="https://www.minecraft.net/msaprofile/mygames/editskin" target="_blank" rel="noopener">Wear it in Java Edition</a></div>'+
-    '</div></div>'+promo('Dress up your Roblox avatar',adsOf(['acc','char'],4,s.id))+
+    '</div></div>'+promo('Dress up your Roblox avatar',adsOf(['acc','char'],4,s.id),s.id)+
     '<section class="s-sec" style="margin-top:2rem"><div class="s-head"><h2 class="g-h2">More skins</h2></div><div class="gs-skins">'+more.map(function(x){return skinCard(x);}).join('')+'</div></section></div>';
   var stage=document.getElementById('stage');
   var v=makeViewer(stage,s.tex,{model:s.slim?'slim':'default'});
@@ -677,7 +789,7 @@ function pageEditor(q){
        '<button class="g-btn g-btn--sm" id="undo" style="margin-left:auto">Undo</button><button class="g-btn g-btn--sm" id="clear">New</button></div>'+
        '<canvas class="gs-tex-big" id="paint" width="512" height="512" aria-label="Skin painting area"></canvas>'+
        '<div class="gs-swatches"><input type="color" class="gs-color" id="color" value="'+ED.color+'" aria-label="Colour">'+SWATCHES.map(function(c){return '<button class="gs-sw" data-c="'+c+'" style="background:'+c+'" aria-label="'+c+'"></button>';}).join('')+'</div>'+
-     '</div></div>'+promo('Characters and accessories',adsOf(['char','acc'],4,7))+'</div>';
+     '</div></div>'+promo('Characters and accessories',adsOf(['char','acc'],4,7),7)+'</div>';
   var stage=document.getElementById('stage');
   ED.viewer=makeViewer(stage,ED.tex,{rotate:false,anim:'idle',zoom:.85,model:ED.model});
   if(ED.viewer){ED.viewer.playerObject.rotation.y=-.5;}
@@ -739,7 +851,7 @@ function pageServers(q){
   function link(m,pg){return '#/servers?'+(m?'mode='+encodeURIComponent(m)+'&':'')+(pg>1?'p='+pg:'');}
   app.innerHTML='<div class="s-col s-top"><div class="s-head"><h1 class="g-h1">Servers</h1><span class="g-small">'+list.length+' servers'+(UPDATED?' · updated '+UPDATED:'')+'</span></div>'+
    '<div class="gs-filters"><a class="g-pill '+(!mode?'g-pill--solid':'g-pill--line')+'" href="'+link('')+'">All</a>'+ml.map(function(m){return '<a class="g-pill '+(mode===m?'g-pill--solid':'g-pill--line')+'" href="'+link(m)+'">'+esc(m)+'</a>';}).join('')+'</div>'+
-   '<div class="gs-servers">'+(list.length?(function(){var games=adsOf(['game'],9,p),out='';list.slice((p-1)*per,p*per).forEach(function(s,i){out+=serverRow(s,(p-1)*per+i+1);if((i+1)%9===0&&games.length)out+=gameAd(games[(i/9|0)%games.length]);});return out;})():'<p class="gs-empty">No servers</p>')+'</div>'+
+   '<div class="gs-servers">'+(list.length?(function(){var games=adsOf(['game'],9,p),out='';list.slice((p-1)*per,p*per).forEach(function(s,i){out+=serverRow(s,(p-1)*per+i+1);if((i+1)%9===0&&games.length)out+=gameAd(games[(i/9|0)%games.length],p*10+(i/9|0));});return out;})():'<p class="gs-empty">No servers</p>')+'</div>'+
    (pages>1?'<div class="gs-pages"><a class="g-btn g-btn--sm g-btn--icon" aria-label="Previous page" href="'+link(mode,p-1)+'"'+(p===1?' aria-disabled="true"':'')+'><i data-g-icon="arrow_left"></i></a><span>Page '+p+' of '+pages+'</span><a class="g-btn g-btn--sm g-btn--icon" aria-label="Next page" href="'+link(mode,p+1)+'"'+(p===pages?' aria-disabled="true"':'')+'><i data-g-icon="arrow_right"></i></a></div>':'')+
    '</div>';
 }
@@ -752,8 +864,8 @@ function pageCapes(q){
   function when(c){if(c.date&&c.date.length===4)return c.date;return c.date?new Date(c.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',year:'numeric'}):'Date unknown';}
   app.innerHTML='<div class="s-col s-top"><div class="s-head"><h1 class="g-h1">Capes</h1><span class="g-small">'+CAPES.length+' capes since 2010</span></div>'+
     '<div class="gs-capehead"><div class="gs-stage" id="stage" style="aspect-ratio:5/4"></div><div class="gs-info"><span class="g-label" style="color:var(--g-muted)" id="capeWhen">'+when(sel)+'</span><h1 id="capeName">'+esc(sel.name)+'</h1><p class="g-lede" style="margin:0" id="capeHow">'+esc(sel.how)+'</p></div></div>'+
-    promo('From Grug Digital',mixOf(4,11))+years.map(function(y){return '<h2 class="gs-year">'+y+'</h2><div class="gs-capes">'+byYear[y].map(function(c){return '<button class="gs-cape'+(c.id===sel.id?' is-on':'')+'" data-c="'+c.id+'"><div class="gs-cape-tile"><img src="'+capeFace(c)+'" alt="'+esc(c.name)+' cape"></div><b>'+esc(c.name)+'</b><span>'+when(c)+'</span></button>';}).join('')+'</div>';}).join('')+
-    promo('More from Grug Digital',mixOf(4,23))+'</div>';
+    promo('From Grug Digital',mixOf(4,11),11)+years.map(function(y){return '<h2 class="gs-year">'+y+'</h2><div class="gs-capes">'+byYear[y].map(function(c){return '<button class="gs-cape'+(c.id===sel.id?' is-on':'')+'" data-c="'+c.id+'"><div class="gs-cape-tile"><img src="'+capeFace(c)+'" alt="'+esc(c.name)+' cape"></div><b>'+esc(c.name)+'</b><span>'+when(c)+'</span></button>';}).join('')+'</div>';}).join('')+
+    promo('More from Grug Digital',mixOf(4,23),23)+'</div>';
   var mannequin=makeSkin(5,{tone:PAL.skin[2],hair:'Black',style:'short',outfit:'hoodie',top:'Grey',bottom:'Black',acc:'none'}).canvas;
   var v=makeViewer(document.getElementById('stage'),mannequin,{cape:capeTex(sel),back:true,rotate:false,anim:'idle',zoom:.8});
   app.querySelectorAll('.gs-cape').forEach(function(b){b.onclick=function(){var c=CAPES.find(function(x){return x.id===+b.dataset.c;});
@@ -777,14 +889,14 @@ var FAQ=[
 ];
 function pageFaq(){
   app.innerHTML='<div class="s-col s-top"><div class="s-head"><h1 class="g-h1">FAQ</h1></div><div class="gs-faq">'+
-    FAQ.map(function(f,i){return '<details'+(i===0?' open':'')+'><summary>'+esc(f[0])+'</summary><p>'+esc(f[1])+'</p></details>';}).join('')+'</div>'+promo('From Grug Digital',mixOf(6,31))+joinCard()+'</div>';
+    FAQ.map(function(f,i){return '<details'+(i===0?' open':'')+'><summary>'+esc(f[0])+'</summary><p>'+esc(f[1])+'</p></details>';}).join('')+'</div>'+promo('From Grug Digital',mixOf(6,31),31)+joinCard()+'</div>';
 }
 
 /* ---------- router ---------- */
 function parse(){var h=location.hash.replace(/^#\/?/,''),qi=h.indexOf('?'),path=qi>-1?h.slice(0,qi):h,q={};
   if(qi>-1)h.slice(qi+1).split('&').forEach(function(kv){var p=kv.split('=');if(p[0])q[p[0]]=decodeURIComponent(p[1]||'');});return{parts:path.split('/'),q:q};}
 function route(){
-  clearViewers();var r=parse(),p=r.parts[0]||'';
+  clearViewers();var r=parse(),p=r.parts[0]||'';VISIT.tabs[p||'skins']=1;
   if(p===''||p==='skins')pageSkins(r.q);else if(p==='skin')pageSkin(r.parts[1]);else if(p==='editor')pageEditor(r.q);else if(p==='servers')pageServers(r.q);else if(p==='capes')pageCapes(r.q);else if(p==='faq')pageFaq();else pageSkins(r.q);
   document.querySelectorAll('[data-nav]').forEach(function(a){a.classList.toggle('is-on',a.dataset.nav===p||((p===''||p==='skin')&&a.dataset.nav==='skins'));});
   paintIcons(app);if(window.GRUG)GRUG.hydrate(app);

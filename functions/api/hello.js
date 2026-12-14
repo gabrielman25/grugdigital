@@ -11,6 +11,9 @@
      made at random and kept in that browser) and how many visits it has made, so repeat visits show. No name, no
      address. Answers they didn't give say so. The message is a Discord card: one emoji line per thing, coloured by what
      they play, with `pic` (a bust of their character from the editor, a small JPEG) as its picture when it came.
+     The Skins page (/skins/, where people land first since December 2026) sends the same note with `page: 'skins'` and
+     three more: `tabs` (the parts of Skins they looked at), `items` (catalog pieces they turned into a skin, also
+     `pick: 'item'`) and `ads` (how many itch.io ads they clicked); `follow` can also be 'itch'.
    - { plays: 'roblox' | 'minecraft' | 'both' }: the older message (the itch.io page's answer alone), still accepted.
    - { made: { user, res, avatar }, skin }: a skin made on /skins/ from a Roblox username (the owner's call, December 2026:
      so he can check each one and add good ones to the converter's Skins himself). `user` must have a Roblox username's
@@ -33,9 +36,10 @@ const SEND_USERNAMES = true;   // false: the line leaves the usernames out
 const PLAYS = { roblox: 'Roblox player', minecraft: 'Minecraft player', both: 'Plays both' };
 const WHY = { skin: 'wants a skin', dress: 'wants to dress up', play: 'wants to play', look: 'looking around' };
 const FROM = { itch: 'itch.io', youtube: 'YouTube', google: 'Google', bing: 'Bing', discord: 'Discord', roblox: 'Roblox', tiktok: 'TikTok', reddit: 'Reddit', grug: 'grugdigital.com', app: 'the app', direct: 'direct', other: 'another site' };
-const PICK = { username: 'typed a username', example: 'picked an example' };
+const PICK = { username: 'typed a username', example: 'picked an example', item: 'used catalog pieces' };
+const TABS = { skins: 'Skins', skin: 'a skin\u2019s page', editor: 'Editor', servers: 'Servers', capes: 'Capes', faq: 'FAQ' };
 const BODY = { mc: 'Minecraft', avatar: 'Blocky', kenney: 'Kenney' };
-const FOLLOW = { discord: 'Discord', roblox: 'Roblox group', youtube: 'YouTube', tools: 'More Tools' };
+const FOLLOW = { discord: 'Discord', itch: 'itch.io', roblox: 'Roblox group', youtube: 'YouTube', tools: 'More Tools' };
 const num = (v, max) => Math.max(0, Math.min(max, Math.floor(+v || 0)));
 const list = (a, map) => (Array.isArray(a) ? a : []).filter(k => Object.hasOwn(map, k)).slice(0, 6).map(k => map[k]);
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -49,22 +53,26 @@ const tagOf = t => { const m = typeof t === 'string' && /^([A-Z][a-z]+)-(\d{3})$
 function visitLine(v) {
   const L = [];
   const tag = tagOf(v.tag), visits = num(v.visits, 9999), part = num(v.part, 20);
-  L.push((part > 1 ? '\u{1F501} Update \u00b7 ' : '\u{1F195} ') + (tag ? `**${tag}**` : '**no tag**') + (visits ? ` \u00b7 visit ${visits}` : ''));
+  const skins = v.page === 'skins';
+  L.push((part > 1 ? '\u{1F501} Update \u00b7 ' : '\u{1F195} ') + (tag ? `**${tag}**` : '**no tag**') + (visits ? ` \u00b7 visit ${visits}` : '') + (skins ? ' \u00b7 Skins page' : ''));
   L.push('\u{1F3AE} ' + (PLAYS[v.plays] || 'Plays: didn\u2019t say'));
   L.push('\u{1F3AF} ' + (WHY[v.why] ? WHY[v.why].replace(/^\w/, c => c.toUpperCase()) : 'Reason: didn\u2019t say'));
   L.push((v.device === 'phone' ? '\u{1F4F1} Phone' : '\u{1F4BB} Desktop') + ' \u00b7 from ' + (FROM[v.from] || FROM.other));
   const users = SEND_USERNAMES ? (Array.isArray(v.users) ? v.users : []).filter(u => typeof u === 'string' && /^[A-Za-z0-9_]{3,20}$/.test(u)).slice(0, 5) : [];
   const conv = num(v.conv, 99);
-  L.push('\u{1F50E} ' + (PICK[v.pick] || 'Picked nobody').replace(/^\w/, c => c.toUpperCase()) + (users.length ? ': ' + users.map(u => '`' + u + '`').join(', ') : '') + (conv ? ` (+${plural(conv, 'more lookup', 'more lookups')})` : ''));
+  const items = num(v.items, 99);
+  L.push('\u{1F50E} ' + (PICK[v.pick] || (skins ? 'Made no skin' : 'Picked nobody')).replace(/^\w/, c => c.toUpperCase()) + (users.length ? ': ' + users.map(u => '`' + u + '`').join(', ') : '') + (conv ? ` (+${plural(conv, 'more lookup', 'more lookups')})` : '') + (items ? ` \u00b7 ${plural(items, 'catalog piece', 'catalog pieces')}` : ''));
+  const tabs = list(v.tabs, TABS); if (skins && tabs.length) L.push('\u{1F4D1} Looked at ' + tabs.join(', '));
   const bodies = list(v.bodies, BODY); if (bodies.length) L.push('\u{1F455} ' + bodies.join(' + '));
   const dl = num(v.dl, 99), tpl = num(v.tpl, 99), d = [];
   if (dl) d.push(plural(dl, 'skin download', 'skin downloads') + (v.res === 64 ? ' (x8)' : v.res === 128 ? ' (x16)' : ''));
   if (tpl) d.push(plural(tpl, 'template download', 'template downloads'));
   L.push('\u2B07\uFE0F ' + (d.length ? d.join(', ') : 'No download'));
-  const joins = num(v.joins, 99), shop = num(v.shop, 99), g = [v.game === true ? 'Tried the game' : 'No game'];
+  const joins = num(v.joins, 99), shop = num(v.shop, 99), g = [v.game === true ? (skins ? 'Went to the game' : 'Tried the game') : 'No game'];
   if (joins) g.push(plural(joins, 'join', 'joins')); if (shop) g.push(plural(shop, 'pet shop visit', 'pet shop visits'));
   L.push('\u{1F579}\uFE0F ' + g.join(' \u00b7 '));
   const follow = list(v.follow, FOLLOW); if (follow.length) L.push('\u{1F517} Opened ' + follow.join(', '));
+  const ads = num(v.ads, 99); if (ads) L.push('\u{1F6CD}\uFE0F ' + plural(ads, 'itch.io ad clicked', 'itch.io ads clicked'));
   const min = num(v.min, 600); L.push('\u23F1\uFE0F ' + (min ? `${min} min` : 'Under 1 min'));
   return L.join('\n');
 }
