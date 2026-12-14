@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en" data-g-theme="light" data-g-accent="green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grug Skins · Minecraft skins, servers and capes</title>
+<meta name="description" content="Minecraft skins, a skin editor, servers and every cape. Only Minecraft and Roblox ads, never in your way.">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+img{max-width:100%}
+button{font:inherit}
+.s-col{width:100%;max-width:var(--g-col);margin:0 auto;padding:0 1.25rem}
+.s-top{padding-top:2.25rem}
+.s-sec{margin-top:3.5rem}
+.s-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.s-head h1,.s-head h2{margin:0}
+.s-row{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;align-items:center}
+.s-gap{margin-top:var(--g-gap)}
+.s-doors .g-cover{flex-direction:column;gap:.2rem;display:flex;align-items:center;justify-content:center}
+.s-doors .g-cover-icon{font-size:clamp(2.5rem,24cqi,5.5rem)}
+.s-doors .g-cover-word{font-size:clamp(1.4rem,15cqi,3rem)}
+.s-join{text-align:center;padding:2.25rem 1.5rem}
+.s-join h2{margin:0 0 1rem}
+
+/* nav: the logo plus the site's own word */
+.gs-brand{display:inline-flex;align-items:center;gap:.6rem;text-decoration:none;color:inherit}
+.gs-brand .g-pill{font-weight:800}
+.g-nav-links a.is-on{text-decoration:underline;text-decoration-thickness:.12em;text-underline-offset:.22em}
+
+/* hero */
+.gs-hero .g-cover{padding:2.5rem 1.5rem;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;min-height:clamp(17rem,36vw,24rem)}
+.gs-hero h1{margin:0;max-width:16ch;font:900 clamp(2rem,6vw,3.9rem)/var(--g-lh-tight) var(--g-font);letter-spacing:var(--g-track-display)}
+.gs-search{display:flex;gap:.5rem;width:min(34rem,100%)}
+.gs-search .g-input{flex:1}
+
+/* skin cards */
+.gs-skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:1.4rem 1.1rem}
+.gs-skin{display:flex;flex-direction:column;gap:.5rem;text-decoration:none;color:inherit;min-width:0}
+.gs-tile{position:relative;aspect-ratio:4/5;border-radius:var(--g-r-cover);background:var(--g-surface);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft);display:grid;place-items:center;overflow:hidden;transition:transform var(--g-dur-2) var(--g-ease),box-shadow var(--g-dur-2) var(--g-ease)}
+.gs-skin:hover .gs-tile{transform:translate(calc(var(--g-lift) * -1),calc(var(--g-lift) * -1));box-shadow:var(--g-lift) var(--g-lift) 0 var(--g-shadow-hard)}
+.gs-tile img{width:62%;height:auto;image-rendering:auto}
+.gs-rank{position:absolute;top:.5rem;left:.5rem}
+.gs-fav{position:absolute;bottom:.5rem;right:.6rem;display:inline-flex;align-items:center;gap:.25rem;font:700 var(--g-fs-xs)/1 var(--g-font);color:var(--g-muted)}
+.gs-age{position:absolute;bottom:.5rem;left:.6rem;font:400 var(--g-fs-xs)/1 var(--g-font);color:var(--g-muted)}
+.gs-skin .g-title{font-size:var(--g-fs-md);line-height:1.2}
+.gs-skin .g-title b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-skin .g-by{font-size:var(--g-fs-sm)}
+
+/* tabs, filters, pagination */
+.gs-bar{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.gs-filters{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem}
+.gs-filters .g-pill{border:0}
+.gs-pages{display:flex;gap:.6rem;justify-content:center;align-items:center;margin-top:2rem}
+.gs-pages span{font-weight:700}
+
+/* ads: one quiet, still card, always labelled */
+.gs-ad{position:relative;display:flex;align-items:center;gap:1rem;padding:.9rem 1rem;margin:1.75rem 0}
+.gs-ad>.g-pill{position:absolute;top:.55rem;right:.6rem}
+.gs-ad>.g-btn{margin-top:.9rem}
+.gs-ad-art{flex:none;width:3.4rem;height:3.4rem;border-radius:var(--g-r-lg);display:grid;place-items:center;background:var(--g-accent);color:var(--g-on-accent);font-size:1.6rem}
+.gs-ad-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15rem}
+.gs-ad-text b{font-weight:800}
+.gs-ad-text span{color:var(--g-text-2);font-size:var(--g-fs-sm)}
+.gs-ad .g-pill{background:var(--g-bg-2)}
+
+/* servers */
+.gs-servers{display:flex;flex-direction:column;gap:.6rem}
+.gs-server{display:grid;grid-template-columns:2.4rem 3.2rem 1fr auto auto;align-items:center;gap:1rem;padding:.8rem 1rem;background:var(--g-surface);border-radius:var(--g-r-lg);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft)}
+.gs-server .gs-num{font:700 var(--g-fs-lg)/1 var(--g-font-fun);color:var(--g-muted);text-align:center}
+.gs-server .gs-icon{width:3.2rem;height:3.2rem;border-radius:var(--g-r-md);image-rendering:pixelated}
+.gs-sv-main{min-width:0;display:flex;flex-direction:column;gap:.25rem}
+.gs-sv-main b{font-weight:800;font-size:var(--g-fs-lg)}
+.gs-sv-main span{color:var(--g-text-2);font-size:var(--g-fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-sv-tags{display:flex;gap:.35rem;flex-wrap:wrap}
+.gs-sv-stats{display:flex;flex-direction:column;align-items:flex-end;gap:.25rem;font-variant-numeric:tabular-nums;font-size:var(--g-fs-sm);white-space:nowrap}
+.gs-sv-stats b{font-weight:800}
+
+/* viewer + detail */
+.gs-detail{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:2rem;align-items:start}
+.gs-stage{position:relative;background:var(--g-bg-2);border-radius:var(--g-r-xl);aspect-ratio:1/1;overflow:hidden}
+.gs-stage canvas{display:block;width:100%;height:100%;cursor:grab}
+.gs-stage .g-seg{position:absolute;left:50%;bottom:.9rem;transform:translateX(-50%)}
+.gs-info{display:flex;flex-direction:column;gap:1.1rem}
+.gs-info h1{margin:0;font:900 var(--g-fs-4xl)/var(--g-lh-tight) var(--g-font);letter-spacing:var(--g-track-display)}
+.gs-credit{display:flex;align-items:center;gap:.9rem}
+.gs-avatar{flex:none;width:3rem;height:3rem;border-radius:var(--g-r-lg);overflow:hidden;background:var(--g-bg-2)}
+.gs-avatar img{width:100%;height:100%;image-rendering:pixelated;display:block}
+.gs-credit b{display:block;font-size:var(--g-fs-lg)}
+.gs-credit span{color:var(--g-text-2);font-size:var(--g-fs-sm)}
+.gs-facts{display:grid;grid-template-columns:auto 1fr;gap:.45rem 1.2rem;margin:0;font-size:var(--g-fs-md)}
+.gs-facts dt{color:var(--g-muted)}
+.gs-facts dd{margin:0;font-weight:700}
+.gs-acts{display:flex;flex-wrap:wrap;gap:.6rem}
+.gs-tex{display:flex;align-items:center;gap:1rem}
+.gs-tex canvas{width:128px;height:128px;image-rendering:pixelated;background:repeating-conic-gradient(#e7e7e4 0 25%,#fff 0 50%) 0 0/8px 8px;border-radius:var(--g-r-md)}
+
+/* editor */
+.gs-editor{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:1.5rem;align-items:start}
+.gs-paper{background:var(--g-surface);border-radius:var(--g-r-xl);padding:1rem;box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft)}
+.gs-tools{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:.9rem}
+.gs-tex-big{display:block;width:100%;aspect-ratio:1/1;image-rendering:pixelated;touch-action:none;cursor:crosshair;border-radius:var(--g-r-md);background:repeating-conic-gradient(#ececea 0 25%,#fff 0 50%) 0 0/3.125% 3.125%}
+.gs-swatches{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.9rem;align-items:center}
+.gs-sw{width:1.75rem;height:1.75rem;border-radius:.45rem;border:0;cursor:pointer;box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft)}
+.gs-sw.is-on{box-shadow:0 0 0 .16rem var(--g-surface),0 0 0 .32rem var(--g-ink)}
+.gs-color{width:2.6rem;height:2.6rem;border:0;padding:0;border-radius:50%;overflow:hidden;cursor:pointer;background:none}
+.gs-color::-webkit-color-swatch-wrapper{padding:0}.gs-color::-webkit-color-swatch{border:0;border-radius:50%}
+.gs-switchrow{display:flex;align-items:center;gap:.55rem;font-weight:700;font-size:var(--g-fs-sm)}
+.gs-side{display:flex;flex-direction:column;gap:1rem}
+.gs-side .gs-acts .g-btn{flex:1}
+
+/* capes */
+.gs-capes{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:1.3rem 1rem}
+.gs-cape{display:flex;flex-direction:column;gap:.45rem;background:none;border:0;padding:0;cursor:pointer;color:inherit;text-align:center}
+.gs-cape-tile{aspect-ratio:1/1;border-radius:var(--g-r-cover);background:var(--g-surface);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft);display:grid;place-items:center;transition:transform var(--g-dur-2) var(--g-ease),box-shadow var(--g-dur-2) var(--g-ease)}
+.gs-cape:hover .gs-cape-tile,.gs-cape.is-on .gs-cape-tile{transform:translate(calc(var(--g-lift) * -1),calc(var(--g-lift) * -1));box-shadow:var(--g-lift) var(--g-lift) 0 var(--g-shadow-hard)}
+.gs-cape-tile img{width:38%;image-rendering:pixelated;border-radius:.2rem}
+.gs-cape b{font-weight:700;color:var(--g-accent-text)}
+.gs-cape span{font-size:var(--g-fs-sm);color:var(--g-text-2)}
+.gs-year{margin:2.5rem 0 1rem;font:700 var(--g-fs-2xl)/1 var(--g-font-fun)}
+.gs-capehead{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:2rem;align-items:center}
+
+/* faq */
+.gs-faq{display:flex;flex-direction:column;gap:.6rem}
+.gs-faq details{background:var(--g-surface);border-radius:var(--g-r-lg);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft)}
+.gs-faq summary{cursor:pointer;list-style:none;padding:1rem 1.2rem;font-weight:800;font-size:var(--g-fs-lg);display:flex;justify-content:space-between;gap:1rem;align-items:center}
+.gs-faq summary::-webkit-details-marker{display:none}
+.gs-faq summary::after{content:"+";font:700 1.5rem/1 var(--g-font-fun);color:var(--g-muted)}
+.gs-faq details[open] summary::after{content:"−"}
+.gs-faq p{margin:0;padding:0 1.2rem 1.1rem;color:var(--g-text-2);line-height:1.5}
+
+.gs-empty{text-align:center;color:var(--g-muted);padding:3rem 0}
+
+@media (max-width:760px){
+  .gs-server .gs-sv-tags{display:none}
+  .gs-detail,.gs-editor,.gs-capehead{grid-template-columns:1fr}
+  .gs-server{grid-template-columns:2.6rem 1fr auto;gap:.75rem}
+  .gs-server .gs-num,.gs-server .gs-sv-stats{display:none}
+  .gs-hero h1{max-width:12ch}
+  .gs-search{flex-direction:column}
+  .gs-ad{flex-wrap:wrap;gap:.6rem .9rem}
+  .gs-ad-art{width:2.8rem;height:2.8rem;font-size:1.3rem}
+  .gs-ad-text{flex:1 1 9rem;padding-right:2.2rem}
+  .gs-ad>.g-btn{margin-top:0;width:100%}
+  .g-nav{flex-wrap:wrap}
+  .g-nav-links{gap:.85rem;justify-content:flex-start;margin-left:0;width:100%}
+  .gs-skins{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body class="g-root">
+
+<nav class="g-nav" aria-label="Grug Skins">
+  <a class="gs-brand" href="#/" aria-label="Grug Skins home"><span data-g-logo="lockup"></span><span class="g-pill g-pill--solid g-pill--sm">Skins</span></a>
+  <div class="g-nav-links">
+    <a href="#/skins" data-nav="skins"><i data-g-icon="person"></i>Skins</a>
+    <a href="#/editor" data-nav="editor"><i data-g-icon="pencil"></i>Editor</a>
+    <a href="#/servers" data-nav="servers"><i data-g-icon="globe"></i>Servers</a>
+    <a href="#/capes" data-nav="capes"><i data-g-icon="trophy"></i>Capes</a>
+    <a href="#/faq" data-nav="faq"><i data-g-icon="book"></i>FAQ</a>
+    <a href="https://discord.gg/3ENePvNGJy" target="_blank" rel="noopener"><i data-g-icon="speech_bubble"></i>Discord</a>
+    <a class="g-btn g-btn--primary g-btn--sm" data-g-accent="purple" href="/"><i data-g-icon="shopping_bag"></i>Store</a>
+  </div>
+</nav>
+
+<main id="app"></main>
+
+<footer class="g-footer">
+  <span class="g-brandmark" aria-hidden="true"></span>
+  <p class="g-footer-small">© 2026 Grug Digital. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.<br>Not sponsored or endorsed by Roblox Corporation.</p>
+  <div class="g-footer-cols">
+    <ul><li><a href="#/skins">Skins</a></li><li><a href="#/editor">Editor</a></li><li><a href="#/servers">Servers</a></li><li><a href="#/capes">Capes</a></li></ul>
+    <ul><li><a href="#/faq">FAQ</a></li><li><a href="https://discord.gg/3ENePvNGJy" target="_blank" rel="noopener">Discord</a></li><li><a href="https://polysw.itch.io/" target="_blank" rel="noopener">itch.io</a></li></ul>
+    <ul><li><a href="/">Store</a></li><li><a href="/packs/">Packs</a></li><li><a href="/roblox-to-minecraft/">Roblox to Minecraft</a></li></ul>
+    <ul><li><a href="/support.html">Help</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="/terms.html">Terms</a></li><li><a href="/directory/">Site directory</a></li></ul>
+  </div>
+</footer>
+
+<script src="/static/grug/grug.js"></script>
+<script src="/static/vendor/skinview3d-3.4.2.bundle.js"></script>
+<script src="/skins/data.js"></script>
+<script>
+(function(){
+'use strict';
+var DISCORD='https://discord.gg/3ENePvNGJy', RTM='/roblox-to-minecraft/', ITCH='https://polysw.itch.io/';
+var TODAY=new Date(2026,11,13);
+var app=document.getElementById('app');
+var hasViewer=typeof window.skinview3d!=='undefined';
+var viewers=[];
+
+/* ---------- little helpers ---------- */
+function rng(seed){var t=seed>>>0;return function(){t+=0x6D2B79F5;var r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296;};}
+function pick(r,a){return a[Math.floor(r()*a.length)];}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmt(n){return n.toLocaleString('en-US');}
+function hex2rgb(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function shade(h,f){var c=hex2rgb(h).map(function(v){return Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f)));});return'#'+c.map(function(v){return('0'+v.toString(16)).slice(-2);}).join('');}
+function age(d){if(d<1)return Math.max(1,Math.round(d*24))+'h';if(d<30)return d.toFixed(1)+'d';return Math.round(d/30)+'mo';}
+function dateOf(daysAgo){var d=new Date(TODAY.getTime()-daysAgo*864e5);return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+
+/* ---------- the Minecraft skin layout (64 x 64) ---------- */
+function faces(u,v,w,h,d){return{top:[u+d,v,w,d],bottom:[u+d+w,v,w,d],right:[u,v+d,d,h],front:[u+d,v+d,w,h],left:[u+d+w,v+d,d,h],back:[u+2*d+w,v+d,w,h]};}
+var BOX={head:[0,0,8,8,8],hat:[32,0,8,8,8],body:[16,16,8,12,4],jacket:[16,32,8,12,4],rarm:[40,16,4,12,4],rsleeve:[40,32,4,12,4],larm:[32,48,4,12,4],lsleeve:[48,48,4,12,4],rleg:[0,16,4,12,4],rpants:[0,32,4,12,4],lleg:[16,48,4,12,4],lpants:[0,48,4,12,4]};
+var SIDES=['right','front','left','back'];
+
+var PAL={
+  skin:['#F3D2B8','#E7B48F','#CF9668','#B17449','#8A5636','#5C3823'],
+  hair:{Black:'#1E1B1B',Brown:'#5B3A22',Blonde:'#E2BF5F',Red:'#A8401F',White:'#ECE9E2',Pink:'#F08CB8',Blue:'#3D63D6',Purple:'#7B3FD1',Green:'#3F9A4F'},
+  cloth:{Red:'#C8352E',Blue:'#2F4BE0',Green:'#2C7D46',Black:'#26232A',White:'#ECEBE6',Pink:'#FF8FC2',Purple:'#6C00FF',Yellow:'#FFC833',Orange:'#EF5023',Teal:'#4FD8C4',Brown:'#7A4B2A',Grey:'#7D7F86'}
+};
+var ADJ={Red:'Ember',Blue:'Ocean',Green:'Moss',Black:'Shadow',White:'Snow',Pink:'Bubblegum',Purple:'Royal',Yellow:'Sunny',Orange:'Pumpkin',Teal:'Mint',Brown:'Cocoa',Grey:'Stone'};
+var NOUN={tee:['Miner','Builder','Crafter','Wanderer'],hoodie:['Hoodie','Gamer','Skater'],suit:['Agent','Boss','Butler'],overalls:['Farmer','Gardener'],jacket:['Drifter','Rider','Rebel'],armor:['Knight','Guard','Paladin']};
+var MAKERS=['pixelmoss','blockbyte','ember_draws','noodlecraft','cubicfern','skinsbyjo','lunapix','gravelgal','tofutiles','dirtydiamond','mintmallow','oakandink','bitbuddy','creeperkay','sproutpix'];
+
+function makeSkin(seed,opt){
+  opt=opt||{};
+  var r=rng(seed),c=document.createElement('canvas');c.width=c.height=64;
+  var g=c.getContext('2d');
+  var tone=opt.tone||pick(r,PAL.skin);
+  var hairName=opt.hair||pick(r,Object.keys(PAL.hair)),hair=PAL.hair[hairName];
+  var style=opt.style||pick(r,['short','long','bangs','buzz','short']);
+  var outfit=opt.outfit||pick(r,['tee','hoodie','suit','overalls','jacket','armor','tee','hoodie']);
+  var topName=opt.top||pick(r,Object.keys(PAL.cloth));
+  if(outfit==='suit')topName=opt.top||pick(r,['Black','Blue','Grey','Purple','Green']);
+  var top=PAL.cloth[topName];
+  var botName=opt.bottom||pick(r,['Blue','Black','Grey','Brown','White','Green']),bot=PAL.cloth[botName];
+  if(outfit==='armor'){top='#A4A7AE';bot='#8E9198';topName='Grey';}
+  var shoe=pick(r,['#2A2520','#ECEBE6','#5B3A22','#C8352E']);
+  var acc=opt.acc||pick(r,['none','none','none','cap','headphones','mask','glasses']);
+  var accName=pick(r,Object.keys(PAL.cloth)),accCol=PAL.cloth[accName];
+  var eye=pick(r,['#2F4BE0','#2C7D46','#5B3A22','#1E1B1B','#8A5CFF']);
+  function px(x,y,col){var k=(r()-.5)*.09;g.fillStyle=shade(col,k);g.fillRect(x,y,1,1);}
+  function rect(x,y,w,h,col){for(var j=0;j<h;j++)for(var i=0;i<w;i++)px(x+i,y+j,col);}
+  function all(b,col){var F=faces.apply(null,BOX[b]);for(var k in F)rect.apply(null,F[k].concat([col]));}
+  function rows(b,y0,y1,col,which){var F=faces.apply(null,BOX[b]);(which||SIDES).forEach(function(s){var f=F[s];rect(f[0],f[1]+y0,f[2],Math.min(y1,f[3])-y0,col);});}
+  function fr(b,s){return faces.apply(null,BOX[b])[s];}
+  /* head */
+  all('head',tone);
+  rect.apply(null,fr('head','top').concat([hair]));
+  var hl={short:2,long:2,bangs:3,buzz:1}[style]||2;
+  rows('head',0,hl,hair,['right','left','back']);
+  rows('head',0,style==='bangs'?2:1,hair,['front']);
+  if(style==='long'){rows('head',0,8,hair,['back']);rows('head',0,7,hair,['right','left']);var lf=fr('head','left'),rf=fr('head','right');rect(lf[0],lf[1]+2,2,5,tone);rect(rf[0]+6,rf[1]+2,2,5,tone);}
+  if(style==='bangs'){var hf=fr('head','front');px(hf[0]+7,hf[1]+2,hair);px(hf[0],hf[1]+2,hair);}
+  var f0=fr('head','front'),fx=f0[0],fy=f0[1];
+  g.fillStyle='#FFFFFF';g.fillRect(fx+1,fy+4,1,1);g.fillRect(fx+6,fy+4,1,1);
+  g.fillStyle=eye;g.fillRect(fx+2,fy+4,1,1);g.fillRect(fx+5,fy+4,1,1);
+  g.fillStyle=shade(tone,-.28);g.fillRect(fx+3,fy+6,2,1);
+  g.fillStyle=shade(hair,-.1);g.fillRect(fx+1,fy+3,2,1);g.fillRect(fx+5,fy+3,2,1);
+  /* body + arms */
+  ['rarm','larm'].forEach(function(a){all(a,tone);});
+  all('body',top);
+  var bf=fr('body','front');
+  function sleeves(n){['rarm','larm'].forEach(function(a){rows(a,0,n,top);rect.apply(null,fr(a,'top').concat([top]));});}
+  if(outfit==='tee'){sleeves(4);rect(bf[0]+3,bf[1],2,1,tone);rows('body',11,12,bot);}
+  if(outfit==='hoodie'){sleeves(11);rect(bf[0]+2,bf[1]+7,4,3,shade(top,-.15));rect(bf[0]+2,bf[1]+1,1,3,shade(top,.35));rect(bf[0]+5,bf[1]+1,1,3,shade(top,.35));}
+  if(outfit==='suit'){sleeves(11);rect(bf[0]+2,bf[1],4,6,'#ECEBE6');rect(bf[0]+3,bf[1]+1,2,6,pick(r,['#C8352E','#26232A','#2F4BE0']));['rarm','larm'].forEach(function(a){rows(a,10,11,'#ECEBE6');});}
+  if(outfit==='overalls'){sleeves(4);rows('body',4,12,bot);rect(bf[0]+1,bf[1],1,4,bot);rect(bf[0]+6,bf[1],1,4,bot);rect(bf[0]+3,bf[1]+5,2,2,shade(bot,-.2));}
+  if(outfit==='jacket'){sleeves(11);rect(bf[0]+3,bf[1],2,11,pick(r,['#ECEBE6','#26232A','#FFC833']));rows('body',11,12,bot);}
+  if(outfit==='armor'){sleeves(12);rect(bf[0]+1,bf[1]+1,6,5,shade(top,.12));rect(bf[0]+3,bf[1]+7,2,3,shade(top,-.18));['rarm','larm'].forEach(function(a){rows(a,0,4,shade(top,.12));});}
+  /* legs */
+  ['rleg','lleg'].forEach(function(l){all(l,bot);rows(l,10,12,shoe);rect.apply(null,fr(l,'bottom').concat([shoe]));});
+  /* hat layer */
+  g.clearRect(32,0,32,16);
+  if(acc==='cap'){rect.apply(null,fr('hat','top').concat([accCol]));rows('hat',0,2,accCol);var hf2=fr('hat','front');rect(hf2[0],hf2[1]+2,8,1,shade(accCol,-.2));}
+  if(acc==='headphones'){var tf=fr('hat','top');rect(tf[0],tf[1]+3,8,2,'#26232A');['right','left'].forEach(function(s){var q=fr('hat',s);rect(q[0]+2,q[1],4,2,'#26232A');rect(q[0]+2,q[1]+2,4,4,accCol);});}
+  if(acc==='mask'){rows('hat',5,8,accCol,['front']);['right','left'].forEach(function(s){var q=fr('hat',s);rect(s==='right'?q[0]+6:q[0],q[1]+5,2,2,accCol);});}
+  if(acc==='glasses'){var gf=fr('hat','front');g.fillStyle='#1E1B1B';g.fillRect(gf[0],gf[1]+4,8,1);g.fillStyle=shade(accCol,-.35);g.fillRect(gf[0]+1,gf[1]+4,2,1);g.fillRect(gf[0]+5,gf[1]+4,2,1);}
+  var tags=[topName,{tee:'Tee',hoodie:'Hoodie',suit:'Suit',overalls:'Overalls',jacket:'Jacket',armor:'Armor'}[outfit],hairName+' Hair'];
+  if(acc!=='none')tags.push(acc[0].toUpperCase()+acc.slice(1));
+  var name=(ADJ[topName]||'Iron')+' '+pick(r,NOUN[outfit]);
+  return{canvas:c,tags:tags,name:name};
+}
+
+/* a 3/4 view of a skin, drawn from its texture */
+function renderIso(tex,s,slim){
+  s=s||8;var k=s/2,c=document.createElement('canvas');c.width=19*s;c.height=37*s;
+  var g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  var ox=s*.5,oy=4.5*s,B=Object.assign({},BOX);
+  if(slim){B.rarm=[40,16,3,12,4];B.rsleeve=[40,32,3,12,4];B.larm=[32,48,3,12,4];B.lsleeve=[48,48,3,12,4];}
+  function face(f,m,dark){g.setTransform(m[0],m[1],m[2],m[3],m[4],m[5]);g.drawImage(tex,f[0],f[1],f[2],f[3],0,0,f[2],f[3]);if(dark){g.fillStyle=dark;g.fillRect(0,0,f[2],f[3]);}}
+  function box(b,px,py,over){var b0=B[b],F=faces(b0[0],b0[1],b0[2],b0[3],b0[4]),w=b0[2],d=b0[4],X=ox+px*s,Y=oy+py*s;
+    face(F.left,[k,-k,0,s,X+w*s,Y],over?0:'rgba(0,0,0,.22)');
+    face(F.top,[s,0,-k,k,X+d*k,Y-d*k],over?0:'rgba(255,255,255,.08)');
+    face(F.front,[s,0,0,s,X,Y],0);}
+  var ax=slim?1:0;
+  [['rarm',ax,8,'rsleeve'],['rleg',4,20,'rpants'],['lleg',8,20,'lpants'],['body',4,8,'jacket'],['larm',12,8,'lsleeve'],['head',4,0,'hat']].forEach(function(p){box(p[0],p[1],p[2]);box(p[3],p[1],p[2],1);});
+  g.setTransform(1,0,0,1,0,0);return c;
+}
+function faceIcon(tex){var c=document.createElement('canvas');c.width=c.height=8;var g=c.getContext('2d');g.drawImage(tex,8,8,8,8,0,0,8,8);g.drawImage(tex,40,8,8,8,0,0,8,8);return c.toDataURL();}
+
+/* ---------- the catalogue (skins/data.js) ---------- */
+var D=window.GS_DATA||{skins:[],capes:{},servers:[]};
+var SKINS=D.skins.map(function(s){return{id:s.id,nid:s.nid,first:s.first,tags:s.tags,slim:s.model==='slim',model:s.model==='slim'?'Slim':'Classic',kind:s.tags[0]||'Minecraft skin',tex:null};});
+var imgCache={};
+function thumb(s){return imgCache[s.id]||(imgCache[s.id]=renderIso(s.tex,8,s.slim).toDataURL());}
+var TAGS=(function(){var n={};SKINS.forEach(function(s){s.tags.forEach(function(t){n[t]=(n[t]||0)+1;});});return Object.keys(n).sort(function(a,b){return n[b]-n[a];}).slice(0,20);})();
+function loadImg(src){return new Promise(function(ok){var im=new Image();im.onload=function(){ok(im);};im.onerror=function(){ok(null);};im.src=src;});}
+function toCanvas(im){var c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);return c;}
+var SERVERS=D.servers.map(function(s,i){return Object.assign({id:i+1},s);});
+
+/* every cape Mojang has handed out, by date (from the Minecraft Wiki); colours here are stand-ins */
+var CAPES=[
+  ['Mojang (Classic)','2010-12-20','Mojang staff','#B02E26'],['Millionth Customer','2011-01-12','A gift to one player','#3C6DB0'],['dB','2011-04-21','A gift to one player','#2D2D33'],['Snowman','2011-08-19','A gift to one player','#E8EEF2'],
+  ['MineCon 2011','2011-10-10','MineCon attendees','#4A6E2E'],['Translator','2012-05-16','Volunteer translators','#C9A227'],['MineCon 2012','2012-11-24','MineCon attendees','#7A2B2B'],
+  ['MineCon 2013','2013-10-30','MineCon attendees','#2E5F86'],['Scrolls','2014-11-07','Scrolls champions','#8B6B3E'],['Mojira Moderator','2014-12-25','Bug tracker moderators','#E0E0E0'],
+  ['Spade','2015','A gift to one player','#3A3A3A'],['Translator (Chinese)','2015-06-04','Volunteer translators','#C23B2E'],['MineCon 2015','2015-07-09','MineCon attendees','#2A4E8F'],['Mojang','2015-10-07','Mojang staff','#D9442E'],['Realms Mapmaker','2015-12-15','Realms map makers','#3FA3C4'],
+  ['Cobalt','2016-02-01','Cobalt champions','#2F5BB7'],['Prismarine','2016-06-20','A gift to one player','#5FB3A3'],['MineCon 2016','2016-09-26','MineCon attendees','#C8532B'],
+  ['Turtle','2018-02-05','A gift to one player','#5C9C4A'],['Founder’s','2019-10-29','Early Bedrock promo','#7C5AC2'],['Pan','2020-02-12','Free for everyone','#E3A548'],
+  ['Birthday','2021-04-30','A gift to one player','#E96FA3'],['Migrator','2021-07-09','Moved to a Microsoft account','#3B7DC4'],['Mojang Studios','2021-07-25','Mojang staff','#D9442E'],
+  ['Vanilla','2022-08-31','Owning both editions','#E9DFC6'],['Cherry Blossom','2023-10-26','Event server','#F2A7C3'],
+  ['15th Anniversary','2024-05-17','Anniversary promo','#5BB04B'],['Purple Heart','2024-07-01','Promo','#7B3FD1'],['Follower’s','2024-07-01','Promo','#4FA3D9'],['MCC 15th Year','2024-08-05','MC Championship promo','#E8B13A'],['Minecraft Experience','2024-10-23','Minecraft Experience visitors','#3E6BB5'],['Mojang Office','2024-12-13','Promo','#C94B3A'],
+  ['Home','2025-03-18','Promo','#8DB35A'],['Yearn','2025-04-02','A Minecraft Movie event server','#4B8BC9'],['Common','2025-05-06','Owning the game','#9A9A9A'],['Copper','2025-10-15','Promo','#C8743F'],['Zombie Horse','2025-12-18','Promo','#5F7A4A'],
+  ['Moonlight Trail','2026-05-27','In-person event','#2E3A70'],['Crafter','2026-05-30','In-person event','#B8743A'],['Aurora','2026-09-29','Promo','#46C2A8'],['Hero','2026-09-29','Minecraft Dungeons II','#C23B3B'],['Twisted','2026-09-29','Dungeons II preorders','#5B3A8C'],['Snow Golem','2026-12-01','Promo','#F0F2F4'],
+  ['Translator (Japanese)','2013-10-11','A gift to one player','#C23B2E'],['Menace','','Promo','#3A3A44'],['Builder','','Not announced','#D9A441']
+].map(function(a,i){return{id:i+1,name:a[0],date:a[1],how:a[2],col:a[3],file:D.capes[a[0]]||null,img:null};});
+
+/* a cape with no texture yet gets a plain grey stand-in */
+function capeTex(c){
+  if(c.img)return toCanvas(c.img);
+  var t=document.createElement('canvas');t.width=64;t.height=32;var g=t.getContext('2d');g.fillStyle='#BDBDB8';g.fillRect(0,0,22,17);return t;
+}
+function capeFace(c){var t=capeTex(c),k=t.width/64,o=document.createElement('canvas');o.width=10;o.height=16;var g=o.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,1*k,1*k,10*k,16*k,0,0,10,16);return o.toDataURL();}
+
+/* relevant ads only: Minecraft or Roblox things, still, labelled */
+var ADS=[
+  {accent:'teal',icon:'paw_print',title:'Blocky Pets for Roblox',sub:'20 animated pets and critters',btn:'See pack',href:'https://polysw.itch.io/blocky-pets'},
+  {accent:'orange',icon:'arrow_right',title:'Roblox to Minecraft',sub:'Turn any Roblox outfit into a skin',btn:'Try it',href:RTM},
+  {accent:'yellow',icon:'cat',title:'Blocky Cats for Roblox',sub:'16 kittens and wild cats',btn:'See pack',href:'https://polysw.itch.io/blocky-cats'}
+];
+function ad(i){var a=ADS[i%ADS.length];return '<aside class="g-card gs-ad" aria-label="Ad"><div class="gs-ad-art" data-g-accent="'+a.accent+'"><i data-g-icon="'+a.icon+'"></i></div><div class="gs-ad-text"><b>'+a.title+'</b><span>'+a.sub+'</span></div><span class="g-pill g-pill--sm">Ad</span><a class="g-btn g-btn--sm g-btn--primary" data-g-accent="'+a.accent+'" href="'+a.href+'" target="_blank" rel="noopener sponsored">'+a.btn+'</a></aside>';}
+
+/* ---------- building blocks ---------- */
+function skinCard(s,rank){
+  return '<a class="gs-skin" href="#/skin/'+s.id+'"><div class="gs-tile">'+(rank?'<span class="g-pill g-pill--solid g-pill--sm gs-rank">#'+rank+'</span>':'')+
+    '<img src="'+thumb(s)+'" alt="Minecraft skin first worn by '+esc(s.first)+'"></div>'+
+    '<p class="g-title"><b>'+esc(s.first)+'</b><span class="g-by">'+esc(s.kind)+'</span></p></a>';
+}
+function serverIcon(id){var c=document.createElement('canvas');c.width=c.height=8;var g=c.getContext('2d'),r=rng(id*97),cols=[pick(r,Object.values(PAL.cloth)),pick(r,Object.values(PAL.cloth)),'#ECEBE6'];
+  for(var y=0;y<8;y++)for(var x=0;x<4;x++){var col=r()<.55?cols[0]:(r()<.6?cols[1]:cols[2]);g.fillStyle=col;g.fillRect(x,y,1,1);g.fillRect(7-x,y,1,1);}return c.toDataURL();}
+function serverRow(s,n){
+  return '<div class="gs-server"><span class="gs-num">'+n+'</span><img class="gs-icon" src="'+(s.icon?'/skins/servers/'+s.icon:serverIcon(s.id))+'" alt="" width="64" height="64">'+
+    '<div class="gs-sv-main"><b>'+esc(s.name)+'</b><span>'+esc(s.motd)+'</span><div class="gs-sv-tags">'+(s.mode?'<span class="g-pill g-pill--sm g-pill--soft">'+esc(s.mode)+'</span>':'')+(s.ver?'<span class="g-pill g-pill--sm g-pill--line">'+esc(s.ver)+'</span>':'')+'</div></div>'+
+    '<div class="gs-sv-stats"><span><b>'+fmt(s.on)+'</b> / '+fmt(s.max)+'</span><span>playing</span></div>'+
+    '<button class="g-btn g-btn--sm g-btn--ink" data-copy="'+esc(s.ip)+'"><i data-g-icon="link"></i>Copy IP</button></div>';
+}
+function paintIcons(){}
+
+/* ---------- 3D viewer ---------- */
+function makeViewer(stage,tex,opt){
+  opt=opt||{};
+  if(!hasViewer){var im=document.createElement('img');im.src=renderIso(tex,12).toDataURL();im.style.cssText='width:46%;margin:auto;display:block;padding-top:8%';stage.prepend(im);return null;}
+  var cv=document.createElement('canvas');stage.prepend(cv);
+  var v=new skinview3d.SkinViewer({canvas:cv,width:stage.clientWidth,height:stage.clientHeight});
+  v.loadSkin(tex,{model:opt.model||'default'});
+  if(opt.cape)v.loadCape(opt.cape);
+  v.fov=40;v.zoom=opt.zoom||.9;v.autoRotate=opt.rotate!==false;v.autoRotateSpeed=.6;
+  v.controls.enableZoom=false;v.controls.enablePan=false;
+  if(opt.back)v.playerObject.rotation.y=Math.PI-.55;
+  v.animation=opt.anim==='idle'?new skinview3d.IdleAnimation():new skinview3d.WalkingAnimation();
+  if(v.animation)v.animation.speed=.7;
+  var ro=new ResizeObserver(function(){v.width=stage.clientWidth;v.height=stage.clientHeight;});ro.observe(stage);
+  viewers.push({v:v,ro:ro});return v;
+}
+function poseSeg(v){if(!v)return'';return '<div class="g-seg" role="group" aria-label="Pose"><button data-pose="walk" class="is-on">Walk</button><button data-pose="idle">Idle</button><button data-pose="still">Still</button></div>';}
+function wirePose(root,v){root.querySelectorAll('[data-pose]').forEach(function(b){b.onclick=function(){root.querySelectorAll('[data-pose]').forEach(function(x){x.classList.toggle('is-on',x===b);});
+  var p=b.dataset.pose;v.animation=p==='walk'?new skinview3d.WalkingAnimation():p==='idle'?new skinview3d.IdleAnimation():null;if(v.animation)v.animation.speed=.7;v.autoRotate=p!=='still';};});}
+function clearViewers(){viewers.forEach(function(x){x.ro.disconnect();try{x.v.dispose();}catch(e){}});viewers=[];}
+
+/* ---------- pages ---------- */
+function pageHome(){
+  var trending=SKINS.slice(0,10);
+  app.innerHTML='<div class="s-col s-top">'+
+   '<div class="g-grid"><div class="g-item is-billboard gs-hero" data-g-accent="green"><div class="g-cover"><div class="g-pattern" data-g-pattern="mosaic"></div>'+
+     '<h1>Minecraft skins without the junk</h1>'+
+     '<form class="gs-search" id="heroSearch"><input class="g-input g-input--pill" name="q" placeholder="Search skins or players" aria-label="Search skins"><button class="g-btn g-btn--ink"><i data-g-icon="magnifying_glass"></i>Search</button></form>'+
+   '</div><p class="g-title"><b>Skins, servers and capes</b> <span class="g-by">only Minecraft and Roblox ads, never in your way</span></p></div></div>'+
+   '<section class="s-sec"><div class="s-head"><h2 class="g-h2">Trending skins</h2><a class="g-btn g-btn--sm" href="#/skins">All skins<i data-g-icon="arrow_right"></i></a></div>'+
+     '<div class="gs-skins">'+trending.map(function(s,i){return skinCard(s,i+1);}).join('')+'</div></section>'+
+   ad(0)+
+   '<section class="s-sec"><div class="s-head"><h2 class="g-h2">Top servers</h2><a class="g-btn g-btn--sm" href="#/servers">All servers<i data-g-icon="arrow_right"></i></a></div>'+
+     '<div class="gs-servers">'+SERVERS.slice().sort(function(a,b){return b.on-a.on;}).slice(0,5).map(function(s,i){return serverRow(s,i+1);}).join('')+'</div></section>'+
+   '<div class="g-grid s-doors s-sec">'+
+     '<a class="g-item" data-g-accent="blue" href="#/editor"><div class="g-cover"><div class="g-pattern" data-g-pattern="grid"></div><span class="g-cover-icon"><i data-g-icon="pencil"></i></span><span class="g-cover-word">Editor</span></div><h2 class="g-title"><b>Make a skin</b> <span class="g-by">paint it in 3D</span></h2></a>'+
+     '<a class="g-item" data-g-accent="purple" href="#/capes"><div class="g-cover"><div class="g-pattern" data-g-pattern="spiral"></div><span class="g-cover-icon"><i data-g-icon="trophy"></i></span><span class="g-cover-word">Capes</span></div><h2 class="g-title"><b>Every cape</b> <span class="g-by">from 2010 to today</span></h2></a>'+
+   '</div>'+
+   '<div class="g-grid s-gap"><a class="g-item is-wide s-doors" data-g-accent="orange" href="'+RTM+'"><div class="g-cover"><div class="g-pattern" data-g-pattern="spark"></div><span class="g-cover-word">Roblox to Minecraft</span></div><h2 class="g-title"><b>Bring your Roblox look</b> <span class="g-by">turn an outfit into a skin</span></h2></a></div>'+
+   joinCard()+'</div>';
+  document.getElementById('heroSearch').onsubmit=function(e){e.preventDefault();location.hash='#/skins?q='+encodeURIComponent(this.q.value.trim());};
+}
+function joinCard(){return '<section class="s-sec g-card s-join"><h2 class="g-h2">Get new skins first</h2><div class="s-row"><a class="g-btn g-btn--primary" data-g-accent="blue" href="'+DISCORD+'" target="_blank" rel="noopener"><i data-g-icon="speech_bubble"></i>Join the Discord</a><a class="g-btn g-btn--primary" data-g-accent="orange" href="'+ITCH+'" target="_blank" rel="noopener"><i data-g-icon="heart"></i>Follow on itch.io</a></div></section>';}
+
+function pageSkins(q){
+  var tab=q.tab||'trending',tag=q.tag||'',term=(q.q||'').toLowerCase(),p=Math.max(1,+q.p||1);
+  var list=SKINS.slice();
+  if(term)list=list.filter(function(s){return(s.first+' '+s.tags.join(' ')).toLowerCase().indexOf(term)>-1;});
+  if(tab==='tagged'&&tag)list=list.filter(function(s){return s.tags.indexOf(tag)>-1;});
+  if(tab==='random'){var r=rng(Date.now()&0xffff);list.sort(function(){return r()-.5;});}
+  var per=30,pages=Math.max(1,Math.ceil(list.length/per));p=Math.min(p,pages);
+  var shown=list.slice((p-1)*per,p*per);
+  function link(o){var n=Object.assign({tab:tab,tag:tag,q:q.q||''},o);return '#/skins?'+Object.keys(n).filter(function(k){return n[k];}).map(function(k){return k+'='+encodeURIComponent(n[k]);}).join('&');}
+  var segs=[['trending','Trending'],['tagged','Tagged'],['random','Random']].map(function(x){return '<button data-go="'+link({tab:x[0],p:''})+'" class="'+(tab===x[0]?'is-on':'')+'">'+x[1]+'</button>';}).join('');
+  var filters=tab==='tagged'?TAGS.map(function(x){return '<a class="g-pill'+(tag===x?' g-pill--solid':' g-pill--line')+'" href="'+link({tag:tag===x?'':x,p:''})+'"><i data-g-icon="tag"></i>'+esc(x)+'</a>';}).join(''):'';
+  var cards=shown.map(function(s,i){return skinCard(s,tab==='trending'&&!term?(p-1)*per+i+1:0);});
+  var grid=cards.length?'<div class="gs-skins">'+cards.slice(0,15).join('')+'</div>'+(cards.length>15?ad(p)+'<div class="gs-skins">'+cards.slice(15).join('')+'</div>':''):'<p class="gs-empty">No skins found</p>';
+  app.innerHTML='<div class="s-col s-top"><div class="s-head"><h1 class="g-h1">Skins</h1><form class="gs-search" id="skinSearch" style="width:min(24rem,100%)"><input class="g-input g-input--pill" name="q" value="'+esc(q.q||'')+'" placeholder="Search skins" aria-label="Search skins"><button class="g-btn g-btn--icon" aria-label="Search"><i data-g-icon="magnifying_glass"></i></button></form></div>'+
+    '<div class="gs-bar"><div class="g-seg" role="tablist">'+segs+'</div><span class="g-small">'+fmt(list.length)+' skins</span></div>'+
+    (filters?'<div class="gs-filters">'+filters+'</div>':'')+grid+(cards.length<=15&&cards.length?ad(p):'')+
+    (pages>1?'<div class="gs-pages"><a class="g-btn g-btn--sm g-btn--icon" aria-label="Previous page" href="'+link({p:Math.max(1,p-1)})+'"'+(p===1?' aria-disabled="true"':'')+'><i data-g-icon="arrow_left"></i></a><span>Page '+p+' of '+pages+'</span><a class="g-btn g-btn--sm g-btn--icon" aria-label="Next page" href="'+link({p:Math.min(pages,p+1)})+'"'+(p===pages?' aria-disabled="true"':'')+'><i data-g-icon="arrow_right"></i></a></div>':'')+
+    '</div>';
+  app.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){location.hash=b.dataset.go;};});
+  document.getElementById('skinSearch').onsubmit=function(e){e.preventDefault();location.hash=link({q:this.q.value.trim(),p:''});};
+}
+
+function download(c,name){var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download=name;document.body.appendChild(a);a.click();a.remove();}
+
+function pageSkin(id){
+  var s=SKINS.find(function(x){return x.id===+id;});
+  if(!s){app.innerHTML='<div class="s-col s-top"><p class="gs-empty">Skin not found</p></div>';return;}
+  var more=SKINS.filter(function(x){return x.id!==s.id;}).sort(function(a,b){return b.tags.filter(function(t){return s.tags.indexOf(t)>-1;}).length-a.tags.filter(function(t){return s.tags.indexOf(t)>-1;}).length;}).slice(0,5);
+  app.innerHTML='<div class="s-col s-top"><div class="gs-detail">'+
+    '<div class="gs-stage" id="stage"></div>'+
+    '<div class="gs-info"><div><span class="g-label" style="color:var(--g-muted)">Skin #'+s.id+'</span><h1>'+esc(s.kind)+'</h1></div>'+
+      '<div class="g-card gs-credit"><div class="gs-avatar"><img src="'+faceIcon(s.tex)+'" alt=""></div><div><span>First worn by</span><b>'+esc(s.first)+'</b></div><a class="g-btn g-btn--sm" style="margin-left:auto" href="https://namemc.com/skin/'+s.nid+'" target="_blank" rel="noopener">On NameMC</a></div>'+
+      '<dl class="gs-facts"><dt>Model</dt><dd>'+s.model+'</dd><dt>Found</dt><dd>NameMC trending, Dec 13, 2026</dd></dl>'+
+      (s.tags.length?'<div class="gs-filters" style="margin:0">'+s.tags.map(function(t){return '<a class="g-pill g-pill--soft" href="#/skins?tab=tagged&tag='+encodeURIComponent(t)+'"><i data-g-icon="tag"></i>'+esc(t)+'</a>';}).join('')+'</div>':'')+
+      '<div class="gs-acts"><button class="g-btn g-btn--primary g-btn--lg" id="dl"><i data-g-icon="arrow_down_to_bracket"></i>Download</button><a class="g-btn g-btn--lg" href="#/editor?skin='+s.id+'"><i data-g-icon="pencil"></i>Edit</a></div>'+
+      '<div class="gs-tex"><canvas width="64" height="64" id="texView" aria-label="Skin file"></canvas><a class="g-link" href="https://www.minecraft.net/msaprofile/mygames/editskin" target="_blank" rel="noopener">Wear it in Java Edition</a></div>'+
+    '</div></div>'+ad(s.id)+
+    '<section class="s-sec" style="margin-top:2rem"><div class="s-head"><h2 class="g-h2">More skins</h2></div><div class="gs-skins">'+more.map(function(x){return skinCard(x);}).join('')+'</div></section></div>';
+  var stage=document.getElementById('stage');
+  var v=makeViewer(stage,s.tex,{model:s.slim?'slim':'default'});
+  if(v){stage.insertAdjacentHTML('beforeend',poseSeg(v));wirePose(stage,v);}
+  document.getElementById('texView').getContext('2d').drawImage(s.tex,0,0);
+  document.getElementById('dl').onclick=function(){download(s.tex,'skin-'+s.first.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png');};
+}
+
+/* ---------- editor ---------- */
+var ED={tex:null,tool:'draw',color:'#2C7D46',model:'default',undo:[],viewer:null};
+var SWATCHES=['#1F1A17','#FFFFFF','#9BE338','#FFC833','#EF5023','#6C00FF','#2C7D46','#4FD8C4','#FF8FC2','#2F4BE0','#7A4B2A','#7D7F86'].concat(PAL.skin);
+function pageEditor(q){
+  var base=q.skin&&SKINS.find(function(x){return x.id===+q.skin;});
+  ED.tex=document.createElement('canvas');ED.tex.width=ED.tex.height=64;
+  if(base)ED.model=base.slim?'slim':'default';
+  ED.tex.getContext('2d').drawImage(base?base.tex:makeSkin(1,{tone:PAL.skin[1],hair:'Brown',style:'short',outfit:'tee',top:'Teal',bottom:'Blue',acc:'none'}).canvas,0,0);
+  ED.undo=[];if(!base)ED.model='default';
+  app.innerHTML='<div class="s-col s-top"><div class="s-head"><h1 class="g-h1">Editor</h1><div class="s-row"><a class="g-btn g-btn--sm" href="'+RTM+'convert/" data-g-accent="orange"><i data-g-icon="arrow_right"></i>From Roblox</a></div></div>'+
+   '<div class="gs-editor"><div class="gs-side"><div class="gs-stage" id="stage"></div>'+
+     '<div class="gs-paper gs-side">'+
+       '<div class="gs-switchrow"><span style="flex:1">Model</span><div class="g-seg" id="model"><button data-m="default" class="'+(ED.model==='default'?'is-on':'')+'">Classic</button><button data-m="slim" class="'+(ED.model==='slim'?'is-on':'')+'">Slim</button></div></div>'+
+       '<label class="gs-switchrow"><span style="flex:1">Outer layer</span><input type="checkbox" class="g-switch" id="outer" checked></label>'+
+       '<div class="gs-acts"><button class="g-btn g-btn--primary" id="save"><i data-g-icon="arrow_down_to_bracket"></i>Download</button><button class="g-btn" id="open"><i data-g-icon="box"></i>Open</button></div>'+
+       '<input type="file" id="file" accept="image/png" hidden>'+
+     '</div></div>'+
+     '<div class="gs-paper"><div class="gs-tools"><div class="g-seg" id="tools"><button data-t="draw" class="is-on"><i data-g-icon="pencil"></i>Draw</button><button data-t="erase">Erase</button><button data-t="fill">Fill</button><button data-t="pick">Pick</button></div>'+
+       '<button class="g-btn g-btn--sm" id="undo" style="margin-left:auto">Undo</button><button class="g-btn g-btn--sm" id="clear">New</button></div>'+
+       '<canvas class="gs-tex-big" id="paint" width="512" height="512" aria-label="Skin painting area"></canvas>'+
+       '<div class="gs-swatches"><input type="color" class="gs-color" id="color" value="'+ED.color+'" aria-label="Colour">'+SWATCHES.map(function(c){return '<button class="gs-sw" data-c="'+c+'" style="background:'+c+'" aria-label="'+c+'"></button>';}).join('')+'</div>'+
+     '</div></div>'+ad(2)+'</div>';
+  var stage=document.getElementById('stage');
+  ED.viewer=makeViewer(stage,ED.tex,{rotate:false,anim:'idle',zoom:.85,model:ED.model});
+  if(ED.viewer){ED.viewer.playerObject.rotation.y=-.5;}
+  var paint=document.getElementById('paint'),pg=paint.getContext('2d');
+  function draw(){
+    pg.clearRect(0,0,512,512);pg.imageSmoothingEnabled=false;pg.drawImage(ED.tex,0,0,512,512);
+    pg.strokeStyle='rgba(31,26,23,.07)';pg.lineWidth=1;pg.beginPath();for(var i=1;i<64;i++){pg.moveTo(i*8+.5,0);pg.lineTo(i*8+.5,512);pg.moveTo(0,i*8+.5);pg.lineTo(512,i*8+.5);}pg.stroke();
+    pg.strokeStyle='rgba(31,26,23,.35)';pg.lineWidth=1.5;Object.keys(BOX).forEach(function(b){var F=faces.apply(null,BOX[b]);Object.keys(F).forEach(function(k){var f=F[k];pg.strokeRect(f[0]*8+.75,f[1]*8+.75,f[2]*8-1.5,f[3]*8-1.5);});});
+  }
+  var queued=false;
+  function refresh(){draw();if(ED.viewer&&!queued){queued=true;requestAnimationFrame(function(){queued=false;ED.viewer.loadSkin(ED.tex,{model:ED.model});applyOuter();});}}
+  function applyOuter(){if(!ED.viewer)return;var on=document.getElementById('outer').checked;['head','body','rightArm','leftArm','rightLeg','leftLeg'].forEach(function(p){ED.viewer.playerObject.skin[p].outerLayer.visible=on;});}
+  function snap(){ED.undo.push(ED.tex.getContext('2d').getImageData(0,0,64,64));if(ED.undo.length>60)ED.undo.shift();}
+  function at(e){var b=paint.getBoundingClientRect();return[Math.floor((e.clientX-b.left)/b.width*64),Math.floor((e.clientY-b.top)/b.height*64)];}
+  function setColor(c){ED.color=c;document.getElementById('color').value=c;document.querySelectorAll('.gs-sw').forEach(function(s){s.classList.toggle('is-on',s.dataset.c.toLowerCase()===c.toLowerCase());});}
+  function apply(x,y){
+    if(x<0||y<0||x>63||y>63)return;var g=ED.tex.getContext('2d');
+    if(ED.tool==='draw'){g.fillStyle=ED.color;g.fillRect(x,y,1,1);}
+    else if(ED.tool==='erase'){g.clearRect(x,y,1,1);}
+    else if(ED.tool==='pick'){var d=g.getImageData(x,y,1,1).data;if(d[3]){setColor('#'+[d[0],d[1],d[2]].map(function(v){return('0'+v.toString(16)).slice(-2);}).join(''));setTool('draw');}return;}
+    else if(ED.tool==='fill'){flood(g,x,y,hex2rgb(ED.color));}
+    refresh();
+  }
+  function flood(g,x,y,rgb){var im=g.getImageData(0,0,64,64),d=im.data,i0=(y*64+x)*4,t=[d[i0],d[i0+1],d[i0+2],d[i0+3]];
+    if(t[3]===255&&t[0]===rgb[0]&&t[1]===rgb[1]&&t[2]===rgb[2])return;
+    var st=[[x,y]],seen=new Uint8Array(4096);
+    while(st.length){var p=st.pop(),px=p[0],py=p[1];if(px<0||py<0||px>63||py>63)continue;var k=py*64+px;if(seen[k])continue;seen[k]=1;var i=k*4;
+      if(d[i]!==t[0]||d[i+1]!==t[1]||d[i+2]!==t[2]||d[i+3]!==t[3])continue;d[i]=rgb[0];d[i+1]=rgb[1];d[i+2]=rgb[2];d[i+3]=255;st.push([px+1,py],[px-1,py],[px,py+1],[px,py-1]);}
+    g.putImageData(im,0,0);}
+  function setTool(t){ED.tool=t;document.querySelectorAll('#tools button').forEach(function(b){b.classList.toggle('is-on',b.dataset.t===t);});}
+  var down=false;
+  paint.addEventListener('pointerdown',function(e){down=true;paint.setPointerCapture(e.pointerId);if(ED.tool!=='pick')snap();var p=at(e);apply(p[0],p[1]);});
+  paint.addEventListener('pointermove',function(e){if(!down||ED.tool==='fill'||ED.tool==='pick')return;var p=at(e);apply(p[0],p[1]);});
+  paint.addEventListener('pointerup',function(){down=false;});
+  document.querySelectorAll('#tools button').forEach(function(b){b.onclick=function(){setTool(b.dataset.t);};});
+  document.querySelectorAll('.gs-sw').forEach(function(s){s.onclick=function(){setColor(s.dataset.c);if(ED.tool!=='fill')setTool('draw');};});
+  document.getElementById('color').oninput=function(){setColor(this.value);};
+  document.getElementById('undo').onclick=function(){var u=ED.undo.pop();if(u){ED.tex.getContext('2d').putImageData(u,0,0);refresh();}};
+  document.getElementById('clear').onclick=function(){snap();var g=ED.tex.getContext('2d');g.clearRect(0,0,64,64);g.drawImage(makeSkin(1,{tone:PAL.skin[1],hair:'Brown',style:'short',outfit:'tee',top:'Teal',bottom:'Blue',acc:'none'}).canvas,0,0);refresh();};
+  document.getElementById('save').onclick=function(){download(ED.tex,'my-skin.png');};
+  document.getElementById('open').onclick=function(){document.getElementById('file').click();};
+  document.getElementById('file').onchange=function(){var f=this.files[0];if(!f)return;var im=new Image();im.onload=function(){snap();var g=ED.tex.getContext('2d');g.clearRect(0,0,64,64);
+    if(im.height*2===im.width){var s=im.width/64;g.drawImage(im,0,0,im.width,im.height,0,0,64,32);/* old 64x32: copy the right arm and leg to the left */g.drawImage(ED.tex,0,16,16,16,16,48,16,16);g.drawImage(ED.tex,40,16,16,16,32,48,16,16);}
+    else g.drawImage(im,0,0,64,64);refresh();URL.revokeObjectURL(im.src);};im.src=URL.createObjectURL(f);};
+  document.querySelectorAll('#model button').forEach(function(b){b.onclick=function(){ED.model=b.dataset.m;document.querySelectorAll('#model button').forEach(function(x){x.classList.toggle('is-on',x===b);});refresh();};});
+  document.getElementById('outer').onchange=applyOuter;
+  document.addEventListener('keydown',edKeys);
+  setColor(ED.color);draw();
+}
+function edKeys(e){if(!document.getElementById('paint'))return document.removeEventListener('keydown',edKeys);if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();document.getElementById('undo').click();}}
+
+/* ---------- servers ---------- */
+function pageServers(q){
+  var mode=q.mode||'';
+  var list=SERVERS.filter(function(s){return!mode||s.mode===mode;}).sort(function(a,b){return b.on-a.on;});
+  var modes=[];SERVERS.forEach(function(s){if(s.mode&&modes.indexOf(s.mode)<0)modes.push(s.mode);});
+  function link(m){return '#/servers'+(m?'?mode='+encodeURIComponent(m):'');}
+  app.innerHTML='<div class="s-col s-top"><div class="s-head"><h1 class="g-h1">Servers</h1><span class="g-small">Players on '+esc(D.checked||'')+'</span></div>'+
+   '<div class="gs-filters"><a class="g-pill '+(!mode?'g-pill--solid':'g-pill--line')+'" href="'+link('')+'">All</a>'+modes.map(function(m){return '<a class="g-pill '+(mode===m?'g-pill--solid':'g-pill--line')+'" href="'+link(m)+'">'+esc(m)+'</a>';}).join('')+'</div>'+
+   '<div class="gs-servers">'+(list.length?list.map(function(s,i){return serverRow(s,i+1);}).join(''):'<p class="gs-empty">No servers</p>')+'</div>'+ad(1)+'</div>';
+}
+
+/* ---------- capes ---------- */
+function pageCapes(q){
+  var sel=CAPES.find(function(c){return c.id===+q.c;})||CAPES.find(function(c){return c.name==='Migrator';});
+  var byYear={};CAPES.forEach(function(c){var y=c.date?c.date.slice(0,4):'Undated';(byYear[y]=byYear[y]||[]).push(c);});
+  var years=Object.keys(byYear).sort(function(a,b){return a==='Undated'?1:b==='Undated'?-1:b-a;});
+  function when(c){if(c.date&&c.date.length===4)return c.date;return c.date?new Date(c.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',year:'numeric'}):'Date unknown';}
+  app.innerHTML='<div class="s-col s-top"><div class="s-head"><h1 class="g-h1">Capes</h1><span class="g-small">'+CAPES.length+' capes since 2010</span></div>'+
+    '<div class="gs-capehead"><div class="gs-stage" id="stage" style="aspect-ratio:5/4"></div><div class="gs-info"><span class="g-label" style="color:var(--g-muted)" id="capeWhen">'+when(sel)+'</span><h1 id="capeName">'+esc(sel.name)+'</h1><p class="g-lede" style="margin:0" id="capeHow">'+esc(sel.how)+'</p></div></div>'+
+    years.map(function(y){return '<h2 class="gs-year">'+y+'</h2><div class="gs-capes">'+byYear[y].map(function(c){return '<button class="gs-cape'+(c.id===sel.id?' is-on':'')+'" data-c="'+c.id+'"><div class="gs-cape-tile"><img src="'+capeFace(c)+'" alt="'+esc(c.name)+' cape"></div><b>'+esc(c.name)+'</b><span>'+when(c)+'</span></button>';}).join('')+'</div>';}).join('')+
+    '</div>';
+  var mannequin=makeSkin(5,{tone:PAL.skin[2],hair:'Black',style:'short',outfit:'hoodie',top:'Grey',bottom:'Black',acc:'none'}).canvas;
+  var v=makeViewer(document.getElementById('stage'),mannequin,{cape:capeTex(sel),back:true,rotate:false,anim:'idle',zoom:.8});
+  app.querySelectorAll('.gs-cape').forEach(function(b){b.onclick=function(){var c=CAPES.find(function(x){return x.id===+b.dataset.c;});
+    app.querySelectorAll('.gs-cape').forEach(function(x){x.classList.toggle('is-on',x===b);});
+    document.getElementById('capeName').textContent=c.name;document.getElementById('capeHow').textContent=c.how;document.getElementById('capeWhen').textContent=when(c);
+    if(v){v.loadCape(capeTex(c));v.playerObject.rotation.y=Math.PI-.55;}
+    history.replaceState(null,'','#/capes?c='+c.id);window.scrollTo({top:0,behavior:'smooth'});};});
+}
+
+/* ---------- faq ---------- */
+var FAQ=[
+  ['What is Grug Skins?','A place to find Minecraft skins, servers and capes, and to make your own skin.'],
+  ['Why are there so few ads?','We only show ads for Minecraft and Roblox things. They never move, pop up or cover what you are looking at.'],
+  ['Who made these skins?','Each skin shows the first player NameMC saw wearing it. If a skin is yours and you want it credited differently, or taken down, tell us on Discord.'],
+  ['How do I wear a skin in Java Edition?','Download the skin, then upload it on minecraft.net under your profile, or in the launcher’s Skins tab.'],
+  ['How do I wear a skin in Bedrock?','Download the skin. In the game, open Dressing Room, then Classic Skins, then Owned, then Import.'],
+  ['Can I make my own skin?','Yes. Use the Editor, or turn a Roblox outfit into a skin with Roblox to Minecraft.'],
+  ['How do I get my server listed?','Ask us on Discord.'],
+  ['Do I need an account?','No. There are no accounts here, and we keep nothing about you.'],
+  ['Is this an official Minecraft site?','No. Grug Skins is not approved by or associated with Mojang or Microsoft.']
+];
+function pageFaq(){
+  app.innerHTML='<div class="s-col s-top" style="max-width:46rem"><div class="s-head"><h1 class="g-h1">FAQ</h1></div><div class="gs-faq">'+
+    FAQ.map(function(f,i){return '<details'+(i===0?' open':'')+'><summary>'+esc(f[0])+'</summary><p>'+esc(f[1])+'</p></details>';}).join('')+'</div>'+joinCard()+'</div>';
+}
+
+/* ---------- router ---------- */
+function parse(){var h=location.hash.replace(/^#\/?/,''),qi=h.indexOf('?'),path=qi>-1?h.slice(0,qi):h,q={};
+  if(qi>-1)h.slice(qi+1).split('&').forEach(function(kv){var p=kv.split('=');if(p[0])q[p[0]]=decodeURIComponent(p[1]||'');});return{parts:path.split('/'),q:q};}
+function route(){
+  clearViewers();var r=parse(),p=r.parts[0]||'';
+  if(p==='skins')pageSkins(r.q);else if(p==='skin')pageSkin(r.parts[1]);else if(p==='editor')pageEditor(r.q);else if(p==='servers')pageServers(r.q);else if(p==='capes')pageCapes(r.q);else if(p==='faq')pageFaq();else pageHome();
+  document.querySelectorAll('[data-nav]').forEach(function(a){a.classList.toggle('is-on',a.dataset.nav===p||(p==='skin'&&a.dataset.nav==='skins'));});
+  paintIcons(app);if(window.GRUG)GRUG.hydrate(app);
+  if(!(p==='capes'&&r.q.c))window.scrollTo(0,0);
+}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(!b)return;var ip=b.dataset.copy;
+  (navigator.clipboard?navigator.clipboard.writeText(ip):Promise.reject()).then(function(){GRUG.toast('Copied '+ip);},function(){GRUG.toast(ip);});});
+window.addEventListener('hashchange',route);
+Promise.all(SKINS.map(function(s){return loadImg('/skins/tex/'+s.nid+'.png').then(function(im){s.tex=im?toCanvas(im):makeSkin(s.id).canvas;});}).concat(
+  CAPES.map(function(c){return c.file?loadImg('/skins/capes/'+c.file+'.png').then(function(im){c.img=im;}):null;}))).then(route);
+})();
+</script>
+</body>
+</html>
