@@ -1,4 +1,4 @@
-/* POST /api/hello · the Roblox to Minecraft Skin Converter's visit line, in the staff's Discord channel (the owner's call,
+/* POST /api/hello · the Roblox to Minecraft Skin Converter's visit line (every note's format: src/discord/README.md), in the staff's Discord channel (the owner's call,
    December 2026: light analytics, so he can see who comes and what for).
 
    Body (JSON), either
@@ -44,18 +44,16 @@ const PATHS = { skins: 'Skins', editor: 'Editor', servers: 'Servers', capes: 'Ca
 const HOW = { site: 'website', discord: 'Discord', ip: 'copied IP' };
 const SITE = 'https://grugdigital.com';
 const NAMEOK = /^[A-Za-z0-9_]{1,16}$/, TEXTOK = /^[\p{L}\p{N} .,'!&:+()#|-]{1,40}$/u;
-// the trail of a visit to Skins: Skins → Skin Dream → Servers → /packs/
+// the trail of a visit to Skins, checked: raw steps (skins, skin:<id>, cape:<name>, go:/<page>/…) and the skins' names
 function trail(v) {
   const skins = new Map((Array.isArray(v.skins) ? v.skins : []).filter(x => x && /^\d{1,6}$/.test(String(x.id)) && NAMEOK.test(x.n || '')).map(x => [String(x.id), x.n]));
-  const steps = (Array.isArray(v.path) ? v.path : []).slice(0, 30).map(t => {
-    if (typeof t !== 'string') return '';
-    if (PATHS[t]) return PATHS[t];
-    let m = /^skin:(\d{1,6})$/.exec(t); if (m) return skins.has(m[1]) ? `[${skins.get(m[1])}](${SITE}/skins/#/skin/${m[1]})` : 'a skin';
-    m = /^cape:(.+)$/.exec(t); if (m && TEXTOK.test(m[1])) return m[1] + ' cape';
-    m = /^go:(\/[a-z0-9\-\/]{0,60})$/.exec(t); if (m) return '\u{1F6AA} ' + m[1];
-    return '';
-  }).filter(Boolean);
-  return { steps, skins: [...skins].map(([id, n]) => `[${n}](${SITE}/skins/#/skin/${id})`) };
+  const raw = (Array.isArray(v.path) ? v.path : []).slice(0, 30).filter(t => typeof t === 'string' && (PATHS[t] || /^skin:\d{1,6}$/.test(t) || (/^cape:(.+)$/.test(t) && TEXTOK.test(t.slice(5))) || /^go:\/[a-z0-9\-\/]{0,60}$/.test(t)));
+  return { raw, skinList: [...skins].slice(0, 20).map(([id, n]) => [+id, n]) };
+}
+// the path as words: Skins → Dream → Servers → Migrator cape → 🚪 /packs/
+function trailText(o) {
+  const names = new Map(o.skins.map(([id, n]) => [String(id), n]));
+  return o.path.map(t => PATHS[t] || (t.startsWith('skin:') ? (names.has(t.slice(5)) ? `[${names.get(t.slice(5))}](${SITE}/skins/#/skin/${t.slice(5)})` : 'a skin') : t.startsWith('cape:') ? t.slice(5) + ' cape' : '\u{1F6AA} ' + t.slice(3)));
 }
 const SURVEY = { convert: 'Convert their Roblox avatar', skin: 'Looking for a Minecraft skin', play: 'Play a game', assets: 'Looking for game assets', curious: 'Just curious' };
 const TABS = { skins: 'Skins', skin: 'a skin\u2019s page', editor: 'Editor', servers: 'Servers', capes: 'Capes', faq: 'FAQ' };
@@ -74,41 +72,63 @@ const profile = (user, id) => /^\d{1,15}$/.test(String(id || '')) ? `https://www
 const tagOf = t => { const m = typeof t === 'string' && /^([A-Z][a-z]+)-(\d{3})$/.exec(t); return m && TAG_WORDS.has(m[1]) ? t : ''; };
 
 // one line per thing, each with its emoji (the owner's call, December 14), under a heading with the device's tag
-function visitLine(v) {
-  const L = [];
-  const tag = tagOf(v.tag), visits = num(v.visits, 9999), part = num(v.part, 20);
-  const skins = v.page === 'skins';
-  L.push((part > 1 ? '\u{1F501} Update \u00b7 ' : '\u{1F195} ') + (tag ? `**${tag}**` : '**no tag**') + (visits ? ` \u00b7 visit ${visits}` : '') + (skins ? ' \u00b7 Skins page' : ''));
-  const survey = list(v.survey, SURVEY); if (survey.length) L.push('\u{1F4DD} itch.io survey: ' + survey.join(', '));
-  L.push('\u{1F3AE} ' + (PLAYS[v.plays] || 'Plays: didn\u2019t say'));
-  if (!skins) L.push('\u{1F3AF} ' + (WHY[v.why] ? WHY[v.why].replace(/^\w/, c => c.toUpperCase()) : 'Reason: didn\u2019t say'));
-  L.push((v.device === 'phone' ? '\u{1F4F1} Phone' : '\u{1F4BB} Desktop') + ' \u00b7 from ' + (FROM[v.from] || FROM.other));
-  const users = SEND_USERNAMES ? (Array.isArray(v.users) ? v.users : []).filter(u => typeof u === 'string' && /^[A-Za-z0-9_]{3,20}$/.test(u)).slice(0, 5) : [];
-  const conv = num(v.conv, 99);
-  const items = num(v.items, 99);
-  L.push('\u{1F50E} ' + (PICK[v.pick] || (skins ? 'Made no skin' : 'Picked nobody')).replace(/^\w/, c => c.toUpperCase()) + (users.length ? ': ' + users.map(u => `[${u}](${profile(u)})`).join(', ') : '') + (conv ? ` (+${plural(conv, 'more lookup', 'more lookups')})` : '') + (items ? ` \u00b7 ${plural(items, 'catalog piece', 'catalog pieces')}` : ''));
-  const tabs = list(v.tabs, TABS); if (skins && tabs.length) L.push('\u{1F4D1} Looked at ' + tabs.join(', '));
-  const bodies = list(v.bodies, BODY); if (bodies.length) L.push('\u{1F455} ' + bodies.join(' + '));
-  const dl = num(v.dl, 99), tpl = num(v.tpl, 99), d = [];
-  if (dl) d.push(plural(dl, 'skin download', 'skin downloads') + (v.res === 64 ? ' (x8)' : v.res === 128 ? ' (x16)' : ''));
-  if (tpl) d.push(plural(tpl, 'template download', 'template downloads'));
-  L.push('\u2B07\uFE0F ' + (d.length ? d.join(', ') : 'No download'));
-  const joins = num(v.joins, 99), shop = num(v.shop, 99), g = [v.game === true ? (skins ? 'Went to the game' : 'Tried the game') : 'No game'];
-  if (joins) g.push(plural(joins, 'join', 'joins')); if (shop) g.push(plural(shop, 'pet shop visit', 'pet shop visits'));
-  L.push('\u{1F579}\uFE0F ' + g.join(' \u00b7 '));
-  const follow = list(v.follow, FOLLOW); if (follow.length) L.push('\u{1F517} Opened ' + follow.join(', '));
-  const ads = num(v.ads, 99), hits = (Array.isArray(v.adHits) ? v.adHits : []).filter(x => typeof x === 'string' && /^[a-z0-9-]{1,60}$/.test(x)).slice(0, 12);
-  if (hits.length) L.push('\u{1F6CD}\uFE0F itch.io ads clicked: ' + hits.map(x => `[${x}](https://polysw.itch.io/${x})`).join(', '));
-  else if (ads) L.push('\u{1F6CD}\uFE0F ' + plural(ads, 'itch.io ad clicked', 'itch.io ads clicked'));
+/* ---------- the format (the owner's call, December 2026: the notes are read back into a dashboard) ----------
+   Every note has the same shape, described in src/discord/README.md: a title "<emoji> <Kind> · …", then one line per
+   thing, always in the same order, each "<emoji> **<Label>:** <value>" ("—" when there is nothing), and a footer that
+   is the same facts as one line of JSON after "grug/1 " (FMT below), for a program to read. Change the two together,
+   and bump the version in FMT when a key changes meaning. */
+const FMT = 'grug/1 ';
+const line = (emoji, label, value) => `${emoji} **${label}:** ${value === '' || value == null ? '—' : value}`;
+const footer = o => {   // the JSON line, kept under Discord's 2048 characters (the path goes first, then the lists)
+  let t = FMT + JSON.stringify(o);
+  for (const k of ['path', 'servers', 'skins', 'adHits', 'users']) { if (t.length <= 2000) break; o[k] = Array.isArray(o[k]) ? o[k].slice(0, 3) : o[k]; t = FMT + JSON.stringify(o); }
+  return t.slice(0, 2040);
+};
+
+// one visit, checked: only values this file knows, numbers clamped, names in their shapes
+function visitData(v) {
+  const skins = v.page === 'skins', t = skins ? trail(v) : { steps: [], skins: [], raw: [], skinList: [] };
+  return {
+    k: 'visit', page: skins ? 'skins' : 'converter', tag: tagOf(v.tag), n: num(v.visits, 9999), part: Math.max(1, num(v.part, 20)),
+    device: v.device === 'phone' ? 'phone' : 'desktop', from: FROM[v.from] ? v.from : 'other',
+    survey: (Array.isArray(v.survey) ? v.survey : []).filter(k => Object.hasOwn(SURVEY, k)).slice(0, 5),
+    plays: PLAYS[v.plays] ? v.plays : '', why: !skins && WHY[v.why] ? v.why : '',
+    pick: PICK[v.pick] ? v.pick : '', users: SEND_USERNAMES ? (Array.isArray(v.users) ? v.users : []).filter(u => typeof u === 'string' && /^[A-Za-z0-9_]{3,20}$/.test(u)).slice(0, 5) : [],
+    more: num(v.conv, 99), items: num(v.items, 99), dl: num(v.dl, 99), res: v.res === 64 || v.res === 128 ? v.res : 0, tpl: num(v.tpl, 99),
+    game: v.game === true, joins: num(v.joins, 99), shop: num(v.shop, 99),
+    bodies: (Array.isArray(v.bodies) ? v.bodies : []).filter(k => Object.hasOwn(BODY, k)).slice(0, 3),
+    follow: (Array.isArray(v.follow) ? v.follow : []).filter(k => Object.hasOwn(FOLLOW, k)).slice(0, 6),
+    ads: num(v.ads, 99), adHits: (Array.isArray(v.adHits) ? v.adHits : []).filter(x => typeof x === 'string' && /^[a-z0-9-]{1,60}$/.test(x)).slice(0, 12),
+    skins: t.skinList, servers: skins ? (Array.isArray(v.servers) ? v.servers : []).filter(x => x && TEXTOK.test(x.n || '') && HOW[x.how]).slice(0, 12).map(x => [x.n, x.how]) : [],
+    path: t.raw, min: num(v.min, 600)
+  };
+}
+// the card: its title and its lines, in the fixed order
+function visitCard(o) {
+  const skins = o.page === 'skins', L = [], cap = x => x.replace(/^\w/, c => c.toUpperCase());
+  const title = (o.part > 1 ? '\u{1F501} Update' : '\u{1F195} Visit') + ' · ' + (o.tag || 'no tag') + (o.n ? ` · #${o.n}` : '') + ' · ' + (skins ? 'Skins' : 'Converter');
+  L.push(line('\u{1F4F1}', 'Device', cap(o.device)));
+  L.push(line('\u{1F310}', 'From', FROM[o.from]));
+  L.push(line('\u{1F4DD}', 'Survey', o.survey.map(k => SURVEY[k]).join(', ')));
+  L.push(line('\u{1F3AE}', 'Plays', { roblox: 'Roblox', minecraft: 'Minecraft', both: 'Both' }[o.plays] || ''));
+  if (!skins) L.push(line('\u{1F3AF}', 'Wants', WHY[o.why] ? cap(WHY[o.why]) : ''));
+  const made = []; if (o.pick) made.push(cap(PICK[o.pick])); if (o.more) made.push(plural(o.more, 'more lookup', 'more lookups')); if (o.items) made.push(plural(o.items, 'catalog piece', 'catalog pieces'));
+  L.push(line('\u{1F50E}', 'Made', made.join(' · ')));
+  L.push(line('\u{1F464}', 'Usernames', o.users.map(u => `[${u}](${profile(u)})`).join(', ')));
+  const d = []; if (o.dl) d.push(plural(o.dl, 'skin', 'skins') + (o.res === 64 ? ' (x8)' : o.res === 128 ? ' (x16)' : '')); if (o.tpl) d.push(plural(o.tpl, 'template', 'templates'));
+  L.push(line('⬇️', 'Downloads', d.join(' · ')));
+  const g = []; if (o.game) g.push(skins ? 'Went to the game' : 'Tried the game'); if (o.joins) g.push(plural(o.joins, 'join', 'joins')); if (o.shop) g.push(plural(o.shop, 'pet shop visit', 'pet shop visits'));
+  L.push(line('\u{1F579}️', 'Game', g.join(' · ')));
+  if (!skins) L.push(line('\u{1F455}', 'Bodies', o.bodies.map(k => BODY[k]).join(' + ')));
+  L.push(line('\u{1F517}', 'Opened', o.follow.map(k => FOLLOW[k]).join(', ')));
+  L.push(line('\u{1F6CD}️', 'Ads clicked', o.adHits.length ? o.adHits.map(x => `[${x}](https://polysw.itch.io/${x})`).join(', ') : o.ads ? String(o.ads) : ''));
   if (skins) {
-    const t = trail(v);
-    if (t.skins.length) L.push('\u{1F440} Skins opened: ' + t.skins.join(', '));
-    const sv = (Array.isArray(v.servers) ? v.servers : []).filter(x => x && TEXTOK.test(x.n || '') && HOW[x.how]).slice(0, 12);
-    if (sv.length) L.push('\u{1F5A5}\uFE0F Servers: ' + sv.map(x => `${x.n} (${HOW[x.how]})`).join(', '));
-    if (t.steps.length > 1) L.push('\u{1F9ED} ' + t.steps.join(' \u2192 '));
+    L.push(line('\u{1F440}', 'Skins opened', o.skins.map(([id, n]) => `[${n}](${SITE}/skins/#/skin/${id})`).join(', ')));
+    L.push(line('\u{1F5A5}️', 'Servers', o.servers.map(([n, how]) => `${n} (${HOW[how]})`).join(', ')));
+    L.push(line('\u{1F9ED}', 'Path', trailText(o).join(' → ')));
   }
-  const min = num(v.min, 600); L.push('\u23F1\uFE0F ' + (min ? `${min} min` : 'Under 1 min'));
-  return L.join('\n');
+  L.push(line('⏱️', 'Time', o.min ? `${o.min} min` : 'Under 1 min'));
+  return { title, description: L.join('\n') };
 }
 
 // the bust that comes with a visit (the converter's game frame takes it): a small JPEG, or nothing
@@ -134,8 +154,8 @@ export async function onRequest({ request, env, waitUntil }) {
   let req;
   if (d && d.visit && typeof d.visit === 'object') {
     // a visit: a card (embed) with the heading line as its title, the rest as its text, and the bust as its picture
-    const [title, ...rest] = visitLine(d.visit).split('\n'), pic = picOf(d.pic);
-    const embed = { title: title.replace(/\*\*/g, ''), description: rest.join('\n'), color: COLOUR[d.visit.plays] || 0x8a837d };
+    const o = visitData(d.visit), card = visitCard(o), pic = picOf(d.pic);
+    const embed = { ...card, color: COLOUR[o.plays] || 0x8a837d, footer: { text: footer(o) }, timestamp: new Date().toISOString() };
     if (pic) embed.thumbnail = { url: 'attachment://avatar.jpg' };
     const payload = { username: 'Roblox to Minecraft', embeds: [embed], allowed_mentions: { parse: [] } };
     if (pic) {
@@ -150,7 +170,10 @@ export async function onRequest({ request, env, waitUntil }) {
     const res = d.made.res === 128 ? 'x16 (128 \u00d7 128)' : 'x8 (64 \u00d7 64)';
     let av = ''; try { const u = new URL(String(d.made.avatar || '')); if (u.protocol === 'https:' && /(^|\.)rbxcdn\.com$/.test(u.hostname)) av = u.href; } catch (e) {}
     const file = (user || 'skin') + '-minecraft-skin.png', link = user ? profile(user, d.made.id) : '';
-    const embed = { title: '\u{1F9F1} Skin made on Skins', description: (user ? '\u{1F464} [' + user + '](' + link + ') \u00b7 Roblox profile\n' : '') + (d.made.from === 'item' ? '\u{1F5BC}\uFE0F From a catalog picture they dropped in\n' : '') + '\u{1F4CF} ' + res + '\n\u{1F4CE} The skin file is attached', color: 0x2c7d46, image: { url: 'attachment://' + file } };
+    const from = d.made.from === 'item' ? 'item' : 'user', id = /^\d{1,15}$/.test(String(d.made.id || '')) ? String(d.made.id) : '';
+    const embed = { title: '\u{1F9F1} Skin \u00b7 ' + (user || (from === 'item' ? 'catalog pieces' : 'no name')),
+      description: [line('\u{1F464}', 'User', user ? `[${user}](${link})` : ''), line('\u{1F5BC}\uFE0F', 'Made from', from === 'item' ? 'Catalog pictures' : 'Roblox username'), line('\u{1F4CF}', 'Size', res), line('\u{1F4CE}', 'File', file)].join('\n'),
+      color: 0x2c7d46, image: { url: 'attachment://' + file }, footer: { text: footer({ k: 'skin', user, id, from, res: d.made.res === 128 ? 128 : 64 }) }, timestamp: new Date().toISOString() };
     if (link) embed.url = link;
     if (av) embed.thumbnail = { url: av };
     const form = new FormData();

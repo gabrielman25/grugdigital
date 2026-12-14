@@ -2,14 +2,14 @@
    Jub (the owner, "Jub" on itch.io), with his Discord username to copy. Tapping it opens a short note. For people who
    answered the itch.io survey (/skins/: grug.itch.survey, and what they play in grug.rtm.v1), the note shows their
    answers as they arrive in the staff's Discord channel (functions/api/hello.js: keep SAID and PLAYED in step with its
-   SURVEY and PLAYS), and it opens by itself the first time a page shows after the survey (grug.jub.v1). Its round
+   SURVEY and the Plays line), and it opens by itself the first time a page shows after the survey (grug.jub.v1). Its round
    button (the owner's call) is a red X while the note is open, which folds it down to the bar, and a blue up arrow
    while it is folded, which opens it.
    A page needs <link rel="stylesheet" href="/static/grug/jub.css"> and <script src="/static/grug/jub.js" defer></script>. */
 (function () {
   var NAME = 'jubgolf';
   var SAID = { convert: 'Convert their Roblox avatar', skin: 'Looking for a Minecraft skin', play: 'Play a game', assets: 'Looking for game assets', curious: 'Just curious' };
-  var PLAYED = { roblox: 'Roblox player', minecraft: 'Minecraft player', both: 'Plays both' };
+  var PLAYED = { roblox: 'Roblox', minecraft: 'Minecraft', both: 'Both' };
   var read = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var bar = null;
@@ -25,8 +25,8 @@
       '<div class="gj-body" id="gjBody"' + (open ? '' : ' hidden') + '>' +
         '<h2>Hi, it’s Jub from itch.io</h2>' +
         (took ? '<p>Your answers went straight to my Discord. This is what I got:</p><div class="gj-card"><b>Roblox to Minecraft</b>' +
-          '<span>\u{1F4DD} itch.io survey: ' + esc(why.map(function (k) { return SAID[k]; }).join(', ')) + '</span>' +
-          (PLAYED[plays] ? '<span>\u{1F3AE} ' + esc(PLAYED[plays]) + '</span>' : '') +
+          '<span>\u{1F4DD} <b>Survey:</b> ' + esc(why.map(function (k) { return SAID[k]; }).join(', ')) + '</span>' +
+          '<span>\u{1F3AE} <b>Plays:</b> ' + esc(PLAYED[plays] || '\u2014') + '</span>' +
           '<a href="/privacy.html#activity">What else it shows</a></div>' : '') +
         '<p>I genuinely want to make useful tools for people just like you. My Discord DMs are always open.</p>' +
         '<div class="gj-row"><button class="g-btn g-btn--ink gj-copy" type="button"><i data-g-icon="link"></i>Copy ' + NAME + '</button>' +
