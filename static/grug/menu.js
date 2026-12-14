@@ -1,5 +1,5 @@
 /* The storefront's menu (the owner's call, December 2026): the button at the right of the top bar opens a full-screen sheet
-   with the site's sections stacked one under another: Minecraft, Roblox (coming soon, greyed out), Games, Asset packs,
+   with the site's sections stacked one under another: Minecraft, Roblox (coming soon, greyed out), Sketch, Games, Asset packs,
    then More. The sections are MENU below: change them here and every page that loads this file changes with it.
    A page needs, in its top bar, <button class="gm-open" …> (see index.html), and in <head>:
      <link rel="stylesheet" href="/static/grug/menu.css">   <script src="/static/grug/menu.js" defer></script>
@@ -14,6 +14,10 @@
       ['Capes', '/skins/#/capes', 'trophy'],
       ['Questions', '/skins/#/faq', 'book']] },
     { name: 'Roblox', icon: 'brick_wall', soon: true },
+    { name: 'Sketch', icon: 'pencil', accent: 'pink', links: [
+      ['Draw a piece', '/sketch/', 'pencil'],
+      ['My pieces', '/sketch/#catalog', 'box'],
+      ['Wear them', '/character/', 'shirt']] },
     { name: 'Games', icon: 'controller', accent: 'blue', links: [
       ['Play as your skin', '/roblox-to-minecraft/convert/', 'joystick'],
       ['Drawbridge Simulator', 'https://polysw.itch.io/drawbridge-sim-2027', 'https://img.itch.zone/aW1nLzMzNzkxNDI3LmdpZg==/315x250%23c/%2FFQ75%2B.gif'],

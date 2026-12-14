@@ -154,6 +154,8 @@ def build_pages(G):
     P.append(dict(sitemap_only=True, url=SITE + '/roblox-to-minecraft/convert/', images=[]))
     # /skins/ (December 2026): skins, the editor, servers, capes and the converter box; its head is written by hand
     P.append(dict(sitemap_only=True, url=SITE + '/skins/', images=[]))
+    # /sketch/ (December 2026): Grug Sketch, written by src/sketch/build.py with its own head
+    P.append(dict(sitemap_only=True, url=SITE + '/sketch/', images=[]))
     for f, u in [('tizzy/index.html', '/tizzy/'), ('itch/index.html', '/itch/')]:   # promo landing pages (noindex): just the share card
         P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=OG['studio'], og_alt='Custom Roblox avatars made in the Grug Avatar Studio', graph=None, images=[], nositemap=True))
     # the site directory (/directory/): every page in a 1998 look; its head is written by hand, so it is in the sitemap only

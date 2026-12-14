@@ -2,7 +2,7 @@
   #pgAcc{gap:.7rem}
   #pgAcc[hidden]{display:none}
   #pgAcc>*{flex:none}
-  body.mc .cat[data-c="acc"]{display:none!important}
+  #accDepts .subtab[hidden]{display:none}
   .acc-depts{flex-wrap:wrap;border-radius:1.2rem!important}
   .acc-depts .subtab{flex:1 0 30%;padding:.5rem .3rem;white-space:nowrap}
   #pgAcc .tilewrap{flex:1 1 11.5rem;min-height:11.5rem}
@@ -19,3 +19,6 @@
     .acc-depts .subtab{font-size:.8rem;padding:.4rem .2rem}
     body.players .cats{gap:.1rem} body.players .cat{min-width:2rem;width:2rem}   /* one more tab has to fit the bar */
   }
+  /* Mine: Grug Sketch's pieces, and a tile to go and draw one */
+  .acc-new{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;text-decoration:none;color:#1F1A17;font-weight:800;font-size:.85rem}
+  .acc-new b{font-size:1.8rem;line-height:1;font-weight:900}

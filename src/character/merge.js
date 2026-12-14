@@ -81,6 +81,7 @@ function skinTexture(M) {   // the engine's finished skin → a texture with har
     const sp = this.spec, po = this.pose; this.spec = 0; this.pose = null;
     this.draw(manMesh, manTex, mv, P, [1, 1, 1], false);
     this.spec = sp; this.pose = po;
+    if (window.GrugAcc && GrugAcc.drawMc) GrugAcc.drawMc(this, mv, P);   // Grug Sketch's Blocky pieces (accessories.js)
   }; }
 
 /* ---------- the Kenney maker: Kenney's character bodies (CC0, www.kenney.nl) in the same scene, in the same clothes ----------
@@ -333,7 +334,7 @@ if (s3) {
   d.addEventListener('click', async e => {
     const r = e.target.closest('[data-res]');
     if (r) return setRes(+r.dataset.res);
-    if (e.target.closest('#mcGlb')) { try { const M = await mc(); await push(); if (!(await paidModel())) return; saveGLB(await mcGLB(M), fileBase('minecraft-character')); } catch (x) { console.error(x); say("Couldn't save the model"); } return; }
+    if (e.target.closest('#mcGlb')) { try { const M = await mc(); await push(); if (!(await paidModel())) return; let u8 = await mcGLB(M); if (window.GrugAcc && GrugAcc.mcGlb) u8 = await GrugAcc.mcGlb(u8); saveGLB(u8, fileBase('minecraft-character')); } catch (x) { console.error(x); say("Couldn't save the model"); } return; }
     if (e.target.closest('#mcDl')) { try { const M = await mc(); await push(); await M.set({ name: S.get().name || '' }); const out = await M.download(); say('Saved ' + ((out && out.file) || 'your skin')); } catch (x) { console.error(x); say("Couldn't save the skin"); } }
   });
 }

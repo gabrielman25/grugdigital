@@ -48,7 +48,7 @@ words('#pgAnim .pg-head p', 'See how your character moves.');
 
 /* ---------- Back / Next: walks the tabs in order, then on to the games ---------- */
 // the Minecraft maker (body.mc, src/character/merge.js) has a skin colour, clothes and a download: no hair or face
-const ALL = ['head', 'hair', 'brow', 'eye', 'mouth', 'shirt', 'acc', 'finish'], MCORDER = ['head', 'shirt', 'finish'], KNORDER = ['head', 'shirt', 'acc', 'finish'];   // 'acc' is the Clothing tab (accessories.js)
+const ALL = ['head', 'hair', 'brow', 'eye', 'mouth', 'shirt', 'acc', 'finish'], MCORDER = ['head', 'shirt', 'acc', 'finish'], KNORDER = ['head', 'shirt', 'acc', 'finish'];   // 'acc' is the Clothing tab (accessories.js)
 const isMc = () => document.body.classList.contains('lite');   // the Minecraft skin, or a Kenney head
 const hasAcc = () => !!$q('.cat[data-c="acc"]');   // not inside the Grug Studio game (?embed)
 const order = () => (document.body.classList.contains('mc') ? MCORDER : isMc() ? KNORDER : ALL).filter(c => c !== 'acc' || hasAcc());

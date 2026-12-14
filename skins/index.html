@@ -56,7 +56,10 @@ button{font:inherit}
 .gs-rtm h2{margin:0;font:900 var(--g-fs-3xl)/1.02 var(--g-font);letter-spacing:var(--g-track-display)}
 .gs-rtm p{margin:0;font-size:var(--g-fs-lg)}
 .gs-rtm-facts{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:.4rem}
-.gs-rtm .gs-search{flex:1 1 22rem;width:auto}
+.gs-rtm-ask{flex:1 1 22rem;display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.gs-rtm .gs-search{width:auto}
+.gs-rtm-ugc{align-self:flex-start;background:var(--g-surface);color:var(--g-text)}
+@media (max-width:640px){.gs-rtm-ugc{align-self:stretch}}
 .gs-rtm-out{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) minmax(0,1.1fr);gap:1rem;align-items:center}
 .gs-rtm-out[hidden]{display:none}
 .gs-rtm-pic{position:relative;aspect-ratio:1/1;background:var(--g-surface);border-radius:var(--g-r-lg);overflow:hidden;display:grid;place-items:center}
@@ -563,8 +566,9 @@ function engineDo(fn){var p=engineQ.then(function(){return engine();}).then(fn);
 function rtmBox(){
   return '<section class="gs-rtm" data-g-accent="lime" aria-labelledby="rtmH"><div class="gs-rtm-in"><div class="gs-rtm-copy"><span class="g-label">Roblox to Minecraft skin converter</span><h2 id="rtmH">Bring your Roblox avatar to Minecraft</h2>'+
     '<p>Type your Roblox username. Your outfit becomes a Minecraft skin in seconds.</p></div>'+
-    '<form class="gs-search" id="rtmForm" action="/skins/"><input class="g-input g-input--pill" name="u" value="'+esc(RTM.example?'':RTM.user)+'" placeholder="Your Roblox username" aria-label="Roblox username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" required>'+
+    '<div class="gs-rtm-ask"><form class="gs-search" id="rtmForm" action="/skins/"><input class="g-input g-input--pill" name="u" value="'+esc(RTM.example?'':RTM.user)+'" placeholder="Your Roblox username" aria-label="Roblox username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" required>'+
     '<button class="g-btn g-btn--ink" id="rtmGo"><i data-g-icon="magic_wand"></i>Make my skin</button></form>'+
+    '<button type="button" class="g-btn gs-rtm-ugc" id="rtmUgc"><i data-g-icon="pencil"></i>Generate Roblox and Minecraft UGC</button></div>'+
     '<div class="gs-rtm-facts"><span class="g-pill g-pill--sm">Free</span><span class="g-pill g-pill--sm">No sign-up</span><span class="g-pill g-pill--sm">Java and Bedrock</span><span class="g-pill g-pill--sm">x8 or HD x16</span></div>'+
     '<div class="gs-rtm-try" id="rtmTry"></div>'+
     '<button type="button" class="gs-rtm-alt" id="rtmAlt" aria-expanded="false" aria-controls="rtmItems"><img src="/agents/minecraft/roblox-examples/blue-jacket.png" alt="">Export by individual accessory</button></div>'+
@@ -600,6 +604,19 @@ function rtmWire(){
   document.getElementById('rtmRes').onclick=function(e){var b=e.target.closest('button[data-r]');if(!b)return;demoStop();RTM.res=+b.dataset.r;rtmShow();};
   document.getElementById('rtmDl').onclick=function(){if(!RTM.out)return;demoStop();VISIT.dl++;VISIT.res=RTM.res;var a=document.createElement('a');a.href=RTM.out[RTM.res];a.download=(RTM.example?'example':RTM.user||'roblox').replace(/[^A-Za-z0-9_]+/g,'')+'-minecraft-'+(RTM.res===128?'x16':'x8')+'.png';document.body.appendChild(a);a.click();a.remove();};
   rtmItemsWire();rtmTryWire();
+  /* Generate Roblox and Minecraft UGC: the skin goes to Grug Sketch (/sketch/), on its mannequin in Blocky mode, to draw
+     glasses, hair or a bag for it (they are worn in the Character Studio after). Sketch reads 'grug.sketch.skin'. */
+  document.getElementById('rtmUgc').onclick=function(){
+    var b=this,q=f.u.value.trim();if(!q){f.u.focus();GRUG.toast('Type a Roblox username');return;}
+    if(CAT_LINK.test(q)){GRUG.toast('Type a username');return;}
+    demoStop();b.disabled=true;
+    var same=RTM.out&&!RTM.example&&String(RTM.user).toLowerCase()===q.toLowerCase();
+    (same?Promise.resolve(true):rtmConvert(q)).then(function(ok){
+      if(!ok||!RTM.out||RTM.example){b.disabled=false;return;}
+      try{localStorage.setItem('grug.sketch.skin',JSON.stringify({url:RTM.out[64],name:RTM.name||RTM.user}));}catch(e){b.disabled=false;GRUG.toast('Your browser is full');return;}
+      visitStep('go:/sketch/');location.href='/sketch/?from=skins';
+    });
+  };
   document.getElementById('rtmPlay').addEventListener('click',function(){VISIT.game=true;});
   if(RTM.out)rtmShow();
   if(RTM.auto){RTM.auto=false;rtmConvert(RTM.user);}
@@ -808,18 +825,18 @@ function rtmItemsWire(){
 document.addEventListener('paste',function(e){if(!rtmItemsOpen||!document.getElementById('rtmItems'))return;var it=[].slice.call((e.clipboardData||{}).items||[]).find(function(i){return /^image\//.test(i.type);});if(it)rtmBlob(it.getAsFile());});
 
 function rtmConvert(q,example){
-  if(example&&EX_DONE[q]){exShow(q,EX_DONE[q]);visitMade('example');return;}
+  if(example&&EX_DONE[q]){exShow(q,EX_DONE[q]);visitMade('example');return Promise.resolve(true);}
   var go=document.getElementById('rtmGo');go.disabled=true;
   var d;
-  fetch(RTM_API+'?user='+encodeURIComponent(q)).then(function(r){return r.json();}).catch(function(){return{error:'roblox'};}).then(function(j){
+  return fetch(RTM_API+'?user='+encodeURIComponent(q)).then(function(r){return r.json();}).catch(function(){return{error:'roblox'};}).then(function(j){
     d=j;if(d.error){GRUG.toast(d.error==='notfound'?'Player not found':d.error==='name'?'Check the name':'Roblox is busy');return null;}
     return engineDo(function(w){return w.grugRtm({items:d.items||[],body:d.body||null});});
   }).then(function(o){
     if(!o)return;
     if(example)EX_DONE[q]={out:{64:o[64],128:o[128]},avatar:d.user.avatar||d.user.headshot||''};RTM.exId=example?q:'';RTM.items=false;RTM.out={64:o[64],128:o[128]};RTM.example=!!example;RTM.user=example?String(d.user.id):d.user.name;RTM.uid=example?'':String(d.user.id||'');RTM.name=example?'Example':(d.user.displayName||d.user.name);RTM.avatar=d.user.avatar||d.user.headshot||'';
     if(!o.clothes)GRUG.toast('No classic clothes');
-    rtmShow();visitMade(example?'example':'username',d.user.name);if(!example)rtmReport();
-  }).catch(function(e){console.error(e);GRUG.toast('Roblox is busy');}).then(function(){var g=document.getElementById('rtmGo');if(g)g.disabled=false;});
+    rtmShow();visitMade(example?'example':'username',d.user.name);if(!example)rtmReport();return true;
+  }).catch(function(e){console.error(e);GRUG.toast('Roblox is busy');}).then(function(ok){var g=document.getElementById('rtmGo');if(g)g.disabled=false;return !!ok;});
 }
 
 function pageSkins(q){
