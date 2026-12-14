@@ -140,12 +140,12 @@ button{font:inherit}
 
 /* servers */
 .gs-servers{display:flex;flex-direction:column;gap:.6rem}
-.gs-server{display:grid;grid-template-columns:2.4rem 3.2rem 1fr auto;align-items:center;gap:1rem;padding:.8rem 1rem;background:var(--g-surface);border-radius:var(--g-r-lg);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft)}
+.gs-server{display:grid;grid-template-columns:2.4rem 3.2rem 1fr auto;align-items:center;gap:1rem;padding:1rem 1.1rem;background:var(--g-surface);border-radius:var(--g-r-lg);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft)}
 .gs-server .gs-num{font:700 var(--g-fs-lg)/1 var(--g-font-fun);color:var(--g-muted);text-align:center}
 .gs-server .gs-icon{width:3.2rem;height:3.2rem;border-radius:var(--g-r-md);image-rendering:pixelated}
 .gs-sv-main{min-width:0;display:flex;flex-direction:column;gap:.25rem}
 .gs-sv-main b{font-weight:800;font-size:var(--g-fs-lg)}
-.gs-sv-main span{color:var(--g-text-2);font-size:var(--g-fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-motd{color:var(--g-text-2);font-size:var(--g-fs-sm);line-height:1.4;white-space:normal;overflow-wrap:anywhere}
 .gs-sv-tags{display:flex;gap:.35rem;flex-wrap:wrap}
 .gs-sv-acts{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:flex-end}
 
@@ -220,7 +220,6 @@ button{font:inherit}
   .gs-server{grid-template-columns:2.6rem 1fr;gap:.6rem .75rem}
   .gs-server .gs-num{display:none}
   .gs-sv-acts{grid-column:1/-1;justify-content:flex-start}
-  .gs-server .gs-sv-main span{white-space:normal}
   .gs-hero h1{max-width:12ch}
   .gs-search{flex-direction:column}
   .gs-ad{flex-wrap:wrap;gap:.6rem .9rem}
@@ -502,7 +501,7 @@ function serverIcon(id){var c=document.createElement('canvas');c.width=c.height=
   for(var y=0;y<8;y++)for(var x=0;x<4;x++){var col=r()<.55?cols[0]:(r()<.6?cols[1]:cols[2]);g.fillStyle=col;g.fillRect(x,y,1,1);g.fillRect(7-x,y,1,1);}return c.toDataURL();}
 function serverRow(s,n){
   return '<div class="gs-server"><span class="gs-num">'+n+'</span><img class="gs-icon" src="'+(s.icon?'/skins/servers/'+s.icon:serverIcon(s.id))+'" alt="" width="64" height="64">'+
-    '<div class="gs-sv-main"><b>'+esc(s.name)+'</b><span>'+esc(s.motd)+'</span><div class="gs-sv-tags">'+(s.mode?'<span class="g-pill g-pill--sm g-pill--soft">'+esc(s.mode)+'</span>':'')+(s.ver?'<span class="g-pill g-pill--sm g-pill--line">'+esc(s.ver)+'</span>':'')+'<span class="g-pill g-pill--sm g-pill--line">'+esc(s.ip)+'</span></div></div>'+
+    '<div class="gs-sv-main"><b>'+esc(s.name)+'</b><span class="gs-motd">'+esc(s.motd)+'</span><div class="gs-sv-tags">'+(s.mode?'<span class="g-pill g-pill--sm g-pill--soft">'+esc(s.mode)+'</span>':'')+(s.ver?'<span class="g-pill g-pill--sm g-pill--line">'+esc(s.ver)+'</span>':'')+'<span class="g-pill g-pill--sm g-pill--line">'+esc(s.ip)+'</span></div></div>'+
     '<div class="gs-sv-acts">'+(s.site?'<a class="g-btn g-btn--sm" href="'+esc(s.site)+'" target="_blank" rel="noopener nofollow"><i data-g-icon="globe"></i>Website</a>':'')+
     (s.discord?'<a class="g-btn g-btn--sm" data-g-accent="blue" href="'+esc(s.discord)+'" target="_blank" rel="noopener nofollow"><i data-g-icon="speech_bubble"></i>Discord</a>':'')+
     '<button class="g-btn g-btn--sm g-btn--ink" data-copy="'+esc(s.ip)+'"><i data-g-icon="link"></i>Copy IP</button></div></div>';
