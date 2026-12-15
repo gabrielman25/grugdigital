@@ -31,6 +31,8 @@ var GrugConfig = (function () {
     if (k === 'on') return typeof v === 'boolean' ? v : null;
     if (k === 'most') return typeof v === 'number' && v >= 1 && v <= 12 ? Math.round(v) : null;
     if (k === 'tag') return text(v, 28);                       // never empty: a game is always marked
+    if (k === 'about') return text(v, 400) && /Grug Digital/.test(v) && /extension/i.test(v) ? v : null;   // the box always says who, and why it's there
+    if (k === 'contact') return link(v);
     if (k === 'ids') return Array.isArray(v) ? v.map(String).filter(function (x) { return /^\d{1,18}$/.test(x); }).slice(0, 40) : null;
     if (k === 'pages') return list(v, path);
     return list(v, selector);

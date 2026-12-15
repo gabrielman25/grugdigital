@@ -14,7 +14,7 @@ var GrugUI = (function () {
     over: ['action-over-media-background', '#202227'], overOn: ['action-over-media-foreground', '#f7f7f8'],
     hover: ['state-hover', 'rgba(27,37,75,.08)'], press: ['state-press', 'rgba(27,37,75,.12)'],
     page: ['surface-0', '#fff'], panel: ['surface-100', '#f7f7f8'], raised: ['surface-200', '#fff'],
-    text: ['content-emphasis', '#202227'], quiet: ['content-muted', '#6a6f81'], line: ['stroke-default', 'rgba(27,37,75,.12)']
+    text: ['content-emphasis', '#202227'], soft: ['content-default', '#494d5a'], quiet: ['content-muted', '#6a6f81'], line: ['stroke-default', 'rgba(27,37,75,.12)']
   };
   var T = {}; Object.keys(NAMES).forEach(function (k) { T[k] = 'var(--color-' + NAMES[k][0] + ',' + NAMES[k][1] + ')'; });
   var svg = function (d) { return '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + d + '</svg>'; };

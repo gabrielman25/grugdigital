@@ -31,11 +31,13 @@
   "games": {
     "on": false,
     "ids": [],
-    "tag": "Sponsored by Grug",
+    "tag": "Sponsored",
+    "about": "This experience is sponsored by Grug Digital. You are seeing this game in your feed because you have our Chrome extension installed. For more information, please see the contact information on our website.",
+    "contact": "https://grugdigital.com/support.html",
     "most": 4,
     "pages": ["/charts"],
     "row": ["ul.game-tile-list", ".game-grid"],
-    "tile": ["li.game-tile", "li.list-item"],
+    "tile": ["li.game-tile", "li.list-item", ".grid-item-container"],
     "picture": [".game-card-thumb img", "img"],
     "name": [".game-card-name"],
     "stats": [".game-card-info"]
