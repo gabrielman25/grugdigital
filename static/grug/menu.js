@@ -1,9 +1,9 @@
 /* The storefront's menu (the owner's call, December 2026): the button at the right of the top bar opens a full-screen sheet
-   with the site's sections stacked one under another: Minecraft, Roblox (coming soon, greyed out), Sketch, Games, Asset packs,
+   with the site's sections stacked one under another: Minecraft, Roblox (our one game there), Sketch, Games, Asset packs,
    then More. The sections are MENU below: change them here and every page that loads this file changes with it.
    A page needs, in its top bar, <button class="gm-open" …> (see index.html), and in <head>:
      <link rel="stylesheet" href="/static/grug/menu.css">   <script src="/static/grug/menu.js" defer></script>
-   Games link to their itch.io pages; Asset packs open /packs/ on a category (#characters, #accessories…, read there). */
+   A section with soon: true and no links is greyed out as Coming soon. Games link to their itch.io pages; Asset packs open /packs/ on a category (#characters, #accessories…, read there). */
 (function () {
   var MENU = [
     { name: 'Minecraft', icon: 'cube', accent: 'lime', links: [
@@ -13,7 +13,8 @@
       ['Servers', '/mcskins/#/servers', 'globe'],
       ['Capes', '/mcskins/#/capes', 'trophy'],
       ['Questions', '/mcskins/#/faq', 'book']] },
-    { name: 'Roblox', icon: 'brick_wall', soon: true },
+    { name: 'Roblox', icon: 'brick_wall', accent: 'orange', links: [
+      ['Generic RPG 3', 'https://www.roblox.com/games/72698189883174/Generic-RPG-3', '/static/grug/games/generic-rpg-3-roblox-action-rpg.webp']] },
     { name: 'Sketch', icon: 'pencil', accent: 'pink', links: [
       ['Draw a piece', '/sketch/', 'pencil'],
       ['My pieces', '/sketch/#catalog', 'box'],
@@ -39,7 +40,7 @@
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   function tile(l) {
     var here = location.pathname + location.hash;
-    var out = /^https:/.test(l[1]), pic = /^https:/.test(l[2]);
+    var out = /^https:/.test(l[1]), pic = /^(https:|\/)/.test(l[2]);
     var on = !out && here === l[1];
     return '<a class="gm-tile' + (pic ? ' gm-pic' : '') + '" href="' + esc(l[1]) + '"' + (out ? ' target="_blank" rel="noopener"' : '') + (on ? ' aria-current="page"' : '') + '>' +
       (pic ? '<img data-src="' + esc(l[2]) + '" alt="" width="315" height="250" referrerpolicy="no-referrer">' : '<i data-g-icon="' + l[2] + '"></i>') + '<b>' + esc(l[0]) + '</b></a>';
