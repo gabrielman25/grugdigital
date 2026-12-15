@@ -290,7 +290,7 @@
       '.fab{position:fixed;z-index:2147482999;gap:0;height:40px;padding:0 10px;border:1px solid var(--r-line);background-color:var(--r-raised);color:var(--r-text);font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.16)}' +
       '.fab span{max-width:0;overflow:hidden;opacity:0;line-height:1.3;transition:max-width .18s ease,opacity .18s ease,margin .18s ease}' +
       '.fab.wide span,.fab:hover span,.fab:focus-visible span{max-width:200px;opacity:1;margin:0 4px 0 8px}' +
-      '.tip{position:fixed;z-index:2147483001;width:232px;padding:10px;border-radius:8px;background:#121215;color:#f7f7f8;font:500 12px/17px ' + FONT + ';box-shadow:0 4px 16px rgba(0,0,0,.3)}.tip b{display:block;margin-bottom:4px;font-weight:700}.tip p{margin:0}.tip a{color:inherit;text-decoration:underline}' +
+      '.tip{position:fixed;z-index:2147483001;width:232px;padding:10px;border:1px solid rgba(255,255,255,.14);border-radius:8px;background:#121215;color:#f7f7f8;font:500 12px/17px ' + FONT + ';box-shadow:0 4px 16px rgba(0,0,0,.3)}.tip b{display:block;margin-bottom:4px;font-weight:700}.tip p{margin:0}.tip a{color:inherit;text-decoration:underline}' +
       '</style>' +
       '<div class="tip" role="tooltip" hidden><b></b><p></p></div>' +
       '<button class="fab" hidden>' + ICON.skin + '<span></span></button>' +
