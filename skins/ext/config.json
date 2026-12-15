@@ -1,0 +1,36 @@
+{
+  "rev": 1,
+  "extension": { "latest": "0.2.0", "url": "https://grugdigital.com/skins/" },
+  "on": { "quick": true, "cards": true, "item": true, "player": true, "nav": true },
+  "pages": {
+    "list": ["/catalog"],
+    "item": ["/catalog/{id}"],
+    "player": ["/users/{id}/profile"],
+    "mine": ["/my/avatar"]
+  },
+  "cards": {
+    "card": [".item-card-container"],
+    "link": ["a[href*='/catalog/']"],
+    "picture": ["img[src*='rbxcdn.com']"],
+    "spot": [".item-card-thumb-container"],
+    "name": [".item-card-name"]
+  },
+  "item": { "after": [".item-purchase-btns-container"] },
+  "player": { "after": [".button-container"] },
+  "nav": { "menu": ["ul.rbx-navbar"] },
+  "types": { "Shirt": "shirt", "Tshirt": "tshirt", "TShirt": "tshirt", "Pants": "pants" },
+  "sections": {
+    "2a2rf9qyeTd8W5iegK2Prc": "shirt",
+    "43H35nJKHzCQM63q3wPaJG": "tshirt",
+    "49cFNAJWuwiJJVUSADG6DR": "pants"
+  },
+  "words": {
+    "shirt": "Minecraft shirt",
+    "tshirt": "Minecraft T-shirt",
+    "pants": "Minecraft pants",
+    "nav": "Skins",
+    "mine": "Make my skin",
+    "player": "Minecraft skin"
+  },
+  "quick": { "right": 16, "bottom": 64 }
+}

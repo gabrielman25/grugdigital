@@ -12,6 +12,8 @@
      the extension without a new download.
      In the extension's frame, Download asks the extension to save the file (postMessage 'grug-dl' to the parent, which
      answers 'grug-ext' first); opened on its own, it downloads the usual way.
+     On roblox.com the extension also sends Roblox's colours and font as they are on the page (data.look), and this page
+     wears them (body.rbx), so the panel looks like part of Roblox, in light, dark or any theme.
      Each skin made goes to the staff's Discord like the ones made on /skins/ (via: 'ext'). -->
 <link rel="stylesheet" href="/static/grug/grug.css">
 <script src="/static/grug/grug.js" defer></script>
@@ -38,6 +40,20 @@ html,body{margin:0;background:var(--g-bg);color:var(--g-text);font-family:var(--
 .err[hidden]{display:none}
 .small{font-size:var(--g-fs-sm);color:var(--g-muted);text-align:center;font-weight:700}
 .small a{color:inherit}
+/* worn over Roblox: its colours (--r-…, sent by the extension), its font, its 8px corners */
+.rbx{--g-font:"Builder Sans","Helvetica Neue",Arial,sans-serif;--g-bg:var(--r-panel);--g-surface:var(--r-raised);--g-text:var(--r-text);--g-muted:var(--r-quiet);background:var(--r-panel);color:var(--r-text);font-family:var(--g-font);font-weight:500}
+.rbx .x{padding:.25rem 1rem .75rem}
+.rbx .who img,.rbx .stage,.rbx .err{border-radius:8px}
+.rbx .who img,.rbx .stage{background:var(--r-std)}
+.rbx .who b{font-weight:700}.rbx .who span,.rbx .small{font-weight:500}
+.rbx .wait{color:var(--r-text);font-weight:600}
+.rbx .wait i{border-color:var(--r-line);border-top-color:var(--r-text)}
+.rbx .g-btn{height:40px;min-height:0;border:0;border-radius:8px;box-shadow:none;background:var(--r-std);color:var(--r-stdOn);font:600 16px/1 var(--g-font)}
+.rbx .g-btn:hover{transform:none;background-image:linear-gradient(var(--r-hover),var(--r-hover))}
+.rbx .g-btn#dl{background-color:var(--r-main);color:var(--r-mainOn)}
+.rbx .seg{height:40px;box-sizing:border-box;padding:4px;border:0;border-radius:8px;background:var(--r-std)}
+.rbx .seg button{height:32px;min-height:0;padding:0 12px;border-radius:6px;color:var(--r-text);font:600 14px/1 var(--g-font)}
+.rbx .seg button.is-on{background:var(--r-over);color:var(--r-overOn)}
 </style>
 </head>
 <body>
@@ -66,7 +82,19 @@ var OUT=null,RES=64,NAME='minecraft',inExt=false,parentOrigin='';
 window.addEventListener('message',function(e){
   if(e.source!==window.parent||!e.data||e.data.type!=='grug-ext')return;
   inExt=true;parentOrigin=e.origin;
+  if(e.data.look&&typeof e.data.look==='object')wear(e.data.look);
+  window.parent.postMessage({type:'grug-ready'},e.origin);
 });
+function wear(look){   // only plain colours, and fonts from Roblox's own servers
+  var st=document.body.style,n=0;
+  ['std','stdOn','main','mainOn','over','overOn','hover','page','panel','raised','text','quiet','line'].forEach(function(k){
+    var v=String(look[k]||'');if(/^(rgba?|color)\([a-z0-9.,%\/ -]+\)$/i.test(v)){st.setProperty('--r-'+k,v);n++;}});
+  if(n<13)return;
+  Object.keys(look.font||{}).forEach(function(w){
+    try{var u=new URL(look.font[w]);if(!/^[1-9]00$/.test(w)||u.protocol!=='https:'||!/(^|\.)(roblox|rbxcdn)\.com$/.test(u.hostname))return;
+      var f=new FontFace('Builder Sans','url("'+u.href.replace(/["\\]/g,'')+'")',{weight:w});document.fonts.add(f);f.load().catch(function(){});}catch(e){}});
+  document.body.classList.add('rbx');
+}
 
 var engineP=null;
 function engine(){
@@ -91,14 +119,14 @@ function player(who){
   });
 }
 // catalog clothing: a shirt (or T-shirt) and pants, one after the other on the same mannequin
-var KIND={Shirt:'shirt',TShirt:'tshirt',Pants:'pants'},WORD={Shirt:'Shirt',TShirt:'T-shirt',Pants:'Pants'};
+var KIND={Shirt:'shirt',TShirt:'tshirt',Pants:'pants'},WORD={Shirt:'Minecraft shirt',TShirt:'Minecraft T-shirt',Pants:'Minecraft pants'};
 function items(ids){
   return Promise.all(ids.map(function(id){return json(API+'?item='+encodeURIComponent(id));})).then(function(list){
     var ORDER={Shirt:0,Pants:1,TShirt:2};   // the T-shirt's picture goes over the shirt
     var ok=list.filter(function(d){return d.item&&KIND[d.item.type];}).sort(function(a,b){return ORDER[a.item.type]-ORDER[b.item.type];});
     if(!ok.length){var e=list[0]&&list[0].error;throw new Error(e==='notclothes'?'Only shirts, T-shirts and pants':e==='notfound'?'Item not found':'Roblox is busy');}
     $('pic').src=ok[0].item.thumb;$('name').textContent=ok.map(function(d){return d.item.name;}).join(' + ');
-    $('sub').textContent=ok.map(function(d){return WORD[d.item.type];}).join(' + ');
+    $('sub').textContent=ok.map(function(d,i){var w=WORD[d.item.type];return i?w.replace('Minecraft ',''):w;}).join(' + ');
     NAME=ok[0].item.name.replace(/[^A-Za-z0-9_]+/g,'')||'outfit';
     var chain=Promise.resolve(),out=null;
     ok.forEach(function(d,i){chain=chain.then(function(){return asData(d.item.thumb);}).then(function(url){
