@@ -48,10 +48,10 @@ html,body{margin:0;background:var(--g-bg);color:var(--g-text);font-family:var(--
 .rbx .who b{font-weight:700}.rbx .who span,.rbx .small{font-weight:500}
 .rbx .wait{color:var(--r-text);font-weight:600}
 .rbx .wait i{border-color:var(--r-line);border-top-color:var(--r-text)}
-.rbx .g-btn{height:40px;min-height:0;border:0;border-radius:8px;box-shadow:none;background:var(--r-std);color:var(--r-stdOn);font:600 16px/1 var(--g-font)}
+.rbx .g-btn{box-sizing:border-box;height:40px;padding-top:0;padding-bottom:0;min-height:0;border:0;border-radius:8px;box-shadow:none;background:var(--r-std);color:var(--r-stdOn);font:600 16px/1 var(--g-font)}
 .rbx .g-btn:hover{transform:none;background-image:linear-gradient(var(--r-hover),var(--r-hover))}
 .rbx .g-btn#dl{background-color:var(--r-main);color:var(--r-mainOn)}
-.rbx .seg{height:40px;box-sizing:border-box;padding:4px;border:0;border-radius:8px;background:var(--r-std)}
+.rbx .g-seg.seg{height:40px;box-sizing:border-box;padding:4px;border:0;box-shadow:none;border-radius:8px;background:var(--r-std)}
 .rbx .seg button{height:32px;min-height:0;padding:0 12px;border-radius:6px;color:var(--r-text);font:600 14px/1 var(--g-font)}
 .rbx .seg button.is-on{background:var(--r-over);color:var(--r-overOn)}
 </style>
@@ -90,8 +90,10 @@ function wear(look){   // only plain colours, and fonts from Roblox's own server
   ['std','stdOn','main','mainOn','over','overOn','hover','page','panel','raised','text','quiet','line'].forEach(function(k){
     var v=String(look[k]||'');if(/^(rgba?|color)\([a-z0-9.,%\/ -]+\)$/i.test(v)){st.setProperty('--r-'+k,v);n++;}});
   if(n<13)return;
-  Object.keys(look.font||{}).forEach(function(w){
-    try{var u=new URL(look.font[w]);if(!/^[1-9]00$/.test(w)||u.protocol!=='https:'||!/(^|\.)(roblox|rbxcdn)\.com$/.test(u.hostname))return;
+  var F='https://cdn.foundation.roblox.com/current/fonts/builder-sans/BuilderSans-',files=look.font||{};   // where the font is, for a page whose stylesheets didn't say
+  files={500:files[500]||F+'Medium.woff2',600:files[600]||F+'SemiBold.woff2',700:files[700]||F+'Bold.woff2'};
+  Object.keys(files).forEach(function(w){
+    try{var u=new URL(files[w]);if(!/^[1-9]00$/.test(w)||u.protocol!=='https:'||!/(^|\.)(roblox|rbxcdn)\.com$/.test(u.hostname))return;
       var f=new FontFace('Builder Sans','url("'+u.href.replace(/["\\]/g,'')+'")',{weight:w});document.fonts.add(f);f.load().catch(function(){});}catch(e){}});
   document.body.classList.add('rbx');
 }

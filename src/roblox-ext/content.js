@@ -18,7 +18,7 @@
   var PANEL = GRUG_SITE + '/skins/ext/', C = null;
   var WORD = { shirt: 'Shirt', tshirt: 'T-shirt', pants: 'Pants' }, API_KIND = { Shirt: 'shirt', TShirt: 'tshirt', Pants: 'pants' };
   var FONT = '"Builder Sans","Helvetica Neue",Arial,sans-serif';
-  var ICON = '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><rect x="2.75" y="2.75" width="14.5" height="14.5" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path fill="currentColor" d="M6 7h2.5v2.5H6zM11.5 7H14v2.5h-2.5zM6.5 12h7v1.75h-7z"/></svg>';
+  var ICON = '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><rect x="2.75" y="2.75" width="14.5" height="14.5" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path fill="currentColor" d="M6 7h2.5v2.5H6zM11.5 7H14v2.5h-2.5zM6 11h1.5v1.5h5V11H14v1.5h-1.5V14h-5v-1.5H6z"/></svg>';
   // Roblox's colours by name, with today's light value behind each
   var T = {
     std: 'var(--color-action-standard-background,rgba(27,37,75,.12))', stdOn: 'var(--color-action-standard-foreground,#202227)',
@@ -60,7 +60,7 @@
     '@media (prefers-reduced-motion:reduce){.grugmc-card,.grugmc-card span{transition:none}}' +
     '.grugmc-spot{position:relative}' +
     '.grugmc-big,.grugmc-player{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;background-color:' + T.std + ';color:' + T.stdOn + ';white-space:nowrap;cursor:pointer}' +
-    '.grugmc-big{width:100%;height:52px;margin-top:10px;font:500 20px/1 ' + FONT + '}' +
+    '.grugmc-big{width:100%;height:52px;margin-top:5px;font:500 20px/1 ' + FONT + '}' +
     '.grugmc-player{flex:none;height:40px;padding:0 16px;font:600 14px/1 ' + FONT + '}' +
     '.grugmc-big:hover,.grugmc-player:hover{' + layer(T.hover) + '}.grugmc-big:active,.grugmc-player:active{' + layer(T.press) + '}' +
     '.grugmc-card:focus-visible,.grugmc-big:focus-visible,.grugmc-player:focus-visible{outline:2px solid ' + T.text + ';outline-offset:2px}' +
