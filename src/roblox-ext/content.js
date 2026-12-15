@@ -2,10 +2,11 @@
    - a small button on every classic shirt, T-shirt and pants card, styled like Roblox's "3D" switch, which opens out to
      "Minecraft shirt" (or pants) when the card is pointed at; the same button, full width, under Add to cart on an item's
      own page;
-   - "Skins" in Roblox's top menu: your outfit as a skin. On a profile, a button next to Add Friend makes that player's.
+   - "Skins" in Roblox's top menu: the home view (ui.js), with Make my skin, Find shirts, Find pants and My skins. On a
+     profile, a button next to Add Friend makes that player's skin.
      Where Roblox has no place for one, the same thing is a small button at the bottom right.
    Each opens a panel on the right with grugdigital.com/skins/ext/ in it, which does the converting. The last shirt,
-   T-shirt and pants made are remembered, so a shirt can be worn with the pants made before ("Wear with").
+   T-shirt and pants made are remembered, so a shirt can be worn with the pants made before: tap them in "Wear with".
 
    Colours are Roblox's own named ones (--color-action-…), read live from the page, so light, dark and the seasonal themes
    are followed without doing anything; the value after each comma is only for the day a name goes away. The font is the
@@ -17,18 +18,7 @@
   if (window.__grugSkins) return; window.__grugSkins = true;
   var PANEL = GRUG_SITE + '/skins/ext/', C = null;
   var WORD = { shirt: 'Shirt', tshirt: 'T-shirt', pants: 'Pants' }, API_KIND = { Shirt: 'shirt', TShirt: 'tshirt', Pants: 'pants' };
-  var FONT = '"Builder Sans","Helvetica Neue",Arial,sans-serif';
-  var ICON = '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><rect x="2.75" y="2.75" width="14.5" height="14.5" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path fill="currentColor" d="M6 7h2.5v2.5H6zM11.5 7H14v2.5h-2.5zM6 11h1.5v1.5h5V11H14v1.5h-1.5V14h-5v-1.5H6z"/></svg>';
-  // Roblox's colours by name, with today's light value behind each
-  var T = {
-    std: 'var(--color-action-standard-background,rgba(27,37,75,.12))', stdOn: 'var(--color-action-standard-foreground,#202227)',
-    main: 'var(--color-action-emphasis-background,#335fff)', mainOn: 'var(--color-action-emphasis-foreground,#f7f7f8)',
-    over: 'var(--color-action-over-media-background,#202227)', overOn: 'var(--color-action-over-media-foreground,#f7f7f8)',
-    hover: 'var(--color-state-hover,rgba(27,37,75,.08))', press: 'var(--color-state-press,rgba(27,37,75,.12))',
-    page: 'var(--color-surface-0,#fff)', panel: 'var(--color-surface-100,#f7f7f8)', raised: 'var(--color-surface-200,#fff)',
-    text: 'var(--color-content-emphasis,#202227)', quiet: 'var(--color-content-muted,#6a6f81)', line: 'var(--color-stroke-default,rgba(27,37,75,.12))'
-  };
-  var layer = function (c) { return 'background-image:linear-gradient(' + c + ',' + c + ')'; };   // Roblox lays its hover and press shades over a button's colour
+  var FONT = GrugUI.FONT, ICON = GrugUI.ICON, T = GrugUI.T, layer = GrugUI.layer;
 
   var ask = function (m) { return new Promise(function (ok) { try { chrome.runtime.sendMessage(m, function (r) { void chrome.runtime.lastError; ok(r); }); } catch (e) { ok(null); } }); };
   var store = {
@@ -96,7 +86,7 @@
       if (!it) return;
       if (!b) {
         b = document.createElement('button'); b.type = 'button'; b.className = 'grugmc-card';
-        b.innerHTML = ICON + '<span></span>';
+        b.innerHTML = ICON.skin + '<span></span>';
         b.addEventListener('click', function (e) {
           e.preventDefault(); e.stopPropagation();
           var now = readCard(card, sectionKind()) || it;   // Roblox reuses cards, so read it again
@@ -133,7 +123,7 @@
     var buy = one(document, C.item.after);
     if (!buy) return { label: C.words[kind], wide: true, act: go };
     big = document.createElement('button'); big.type = 'button'; big.className = 'grugmc-big'; big.dataset.id = id;
-    big.innerHTML = ICON + '<span></span>'; big.lastChild.textContent = C.words[kind];
+    big.innerHTML = ICON.skin + '<span></span>'; big.lastChild.textContent = C.words[kind];
     big.addEventListener('click', go);
     buy.parentNode.insertBefore(big, buy.nextSibling);
     return null;
@@ -148,12 +138,12 @@
         if (!next) return;
         li = document.createElement('li'); li.className = 'grugmc-nav';
         var a = document.createElement('a'); a.href = GRUG_SITE + '/skins/'; a.className = next.className;
-        a.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openMine(); });
+        a.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openHome(); });
         li.appendChild(a); menu.appendChild(li);
       }
       var link = li.firstChild;
       if (link.textContent !== C.words.nav) link.textContent = C.words.nav;
-      if (link.title !== C.words.mine) link.title = C.words.mine;
+      
       fit(menu, li);
       if (li.offsetWidth) seen = true;
     });
@@ -177,8 +167,8 @@
     var by = all(document, C.player.after).filter(function (e) { return e.offsetWidth && (e.matches('button') || e.querySelector('button')); })[0];
     if (!by) return false;
     b = document.createElement('button'); b.type = 'button'; b.className = 'grugmc-player'; b.dataset.id = id;
-    b.innerHTML = ICON + '<span></span>'; b.lastChild.textContent = C.words.player;
-    b.addEventListener('click', function () { frame({ user: id }, true); });
+    b.innerHTML = ICON.skin + '<span></span>'; b.lastChild.textContent = C.words.player;
+    b.addEventListener('click', function () { frame({ user: id }); });
     by.parentNode.insertBefore(b, by.nextSibling);
     return true;
   }
@@ -190,43 +180,36 @@
     var host = document.createElement('div'); host.id = 'grug-skins';
     document.body.appendChild(host);   // in <body>: Roblox's colours are set there, by theme
     root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = '<style>' +
-      ':host{all:initial}*{box-sizing:border-box}[hidden]{display:none!important}' +
-      'button,input,a{font-family:' + FONT + '}:focus-visible{outline:2px solid ' + T.text + ';outline-offset:2px}' +
-      '.panel{position:fixed;top:56px;right:16px;z-index:2147483000;width:min(380px,calc(100vw - 32px));height:min(640px,calc(100vh - 72px));display:flex;flex-direction:column;background:' + T.panel + ';border:1px solid ' + T.line + ';border-radius:12px;' +
-        'box-shadow:0 8px 32px rgba(0,0,0,.24);overflow:hidden;font:500 14px/1.4 ' + FONT + ';color:' + T.text + ';animation:in .18s ease}' +
+    root.innerHTML = '<style>:host{all:initial;' + Object.keys(T).map(function (k) { return '--r-' + k + ':' + T[k]; }).join(';') + '}' + GrugUI.css +
+      '.panel{position:fixed;top:56px;right:16px;z-index:2147483000;width:min(380px,calc(100vw - 32px));height:min(640px,calc(100vh - 72px));display:flex;flex-direction:column;background:var(--r-panel);border:1px solid var(--r-line);border-radius:12px;' +
+        'box-shadow:0 8px 32px rgba(0,0,0,.24);overflow:hidden;font:500 14px/1.4 ' + FONT + ';color:var(--r-text);animation:in .18s ease}' +
+      '.panel.short{height:auto;max-height:calc(100vh - 72px)}' +
       '@keyframes in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}' +
       '@media (prefers-reduced-motion:reduce){.panel{animation:none}.fab span{transition:none!important}}' +
-      '.top{display:flex;align-items:center;gap:8px;padding:12px 12px 8px 16px}' +
-      '.top b{flex:1;font-weight:700;font-size:20px}' +
-      'button{border:0;cursor:pointer;background-color:' + T.std + ';color:' + T.stdOn + '}button:hover{' + layer(T.hover) + '}button:active{' + layer(T.press) + '}' +
-      '.x{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background-color:transparent}' +
-      '.wear{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 16px 8px}.wear span{font-weight:600;font-size:12px;color:' + T.quiet + '}' +
-      '.chip{max-width:100%;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;font-weight:600;font-size:12px}' +
+      '.top{display:flex;align-items:center;gap:4px;padding:12px 12px 8px 16px}.top b{flex:1;font-weight:700;font-size:20px}.back{margin-left:-8px}' +
+      '.wear{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 16px 8px}.wear span{font-weight:600;font-size:12px;color:var(--r-quiet)}' +
+      '.chip{max-width:100%;gap:6px;height:32px;padding:0 12px;border-radius:999px;font-size:12px}' +
       '.chip em{font-style:normal;opacity:.7}.chip b{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}' +
-      '.chip[aria-pressed=true]{background-color:' + T.over + ';color:' + T.overOn + '}' +
+      '.chip[aria-pressed=true]{background-color:var(--r-over);color:var(--r-overOn)}' +
       'iframe{flex:1;width:100%;border:0}' +
-      '.ask{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:16px}.ask h2{margin:0;font-size:24px;font-weight:700}' +
-      '.ask input{height:40px;border:1px solid ' + T.line + ';border-radius:8px;padding:0 12px;font-weight:500;font-size:16px;background:' + T.page + ';color:' + T.text + '}' +
-      '.ask button{height:40px;border-radius:8px;background-color:' + T.main + ';color:' + T.mainOn + ';font-weight:600;font-size:16px}' +
-      '.slow{margin:0 16px 16px;padding:10px;border-radius:8px;background:' + T.std + ';color:' + T.stdOn + ';font-weight:600;text-align:center;text-decoration:none}' +
-      '.fab{position:fixed;z-index:2147482999;display:inline-flex;align-items:center;height:40px;padding:0 10px;border:1px solid ' + T.line + ';border-radius:8px;background-color:' + T.raised + ';color:' + T.text + ';font-weight:600;font-size:14px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.16)}' +
+      '.slow{margin:0 16px 16px;height:40px;flex:none}' +
+      '.fab{position:fixed;z-index:2147482999;gap:0;height:40px;padding:0 10px;border:1px solid var(--r-line);background-color:var(--r-raised);color:var(--r-text);font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.16)}' +
       '.fab span{max-width:0;overflow:hidden;opacity:0;line-height:1.3;transition:max-width .18s ease,opacity .18s ease,margin .18s ease}' +
       '.fab.wide span,.fab:hover span,.fab:focus-visible span{max-width:200px;opacity:1;margin:0 4px 0 8px}' +
       '</style>' +
-      '<button class="fab" hidden>' + ICON + '<span></span></button>' +
+      '<button class="fab" hidden>' + ICON.skin + '<span></span></button>' +
       '<section class="panel" hidden aria-label="Minecraft skin">' +
-        '<div class="top"><b>Grug Skins</b><button class="chip other" hidden>Someone else</button><button class="x" aria-label="Close"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button></div>' +
+        '<div class="top"><button class="ib back" aria-label="Back" hidden>' + ICON.back + '</button><b>Grug Skins</b><button class="ib x" aria-label="Close">' + ICON.close + '</button></div>' +
         '<div class="wear" hidden></div>' +
-        '<form class="ask" hidden><h2>Whose outfit?</h2><input name="u" aria-label="Roblox username" placeholder="Roblox username" maxlength="20" autocomplete="off" spellcheck="false" required><button>Make the skin</button></form>' +
+        '<div class="home" hidden></div>' +
         '<iframe title="Minecraft skin"></iframe>' +
-        '<a class="slow" target="_blank" rel="noopener" hidden>Open on grugdigital.com</a>' +
+        '<a class="btn slow" target="_blank" rel="noopener" hidden>Open on grugdigital.com</a>' +
       '</section>';
     $('.x').onclick = close;
-    $('.other').onclick = askName;
-    $('.ask').onsubmit = function (e) { e.preventDefault(); var u = this.u.value.trim(); if (u) frame({ u: u }, true); };
-    $('iframe').addEventListener('load', function () { try { this.contentWindow.postMessage({ type: 'grug-ext', v: 2, look: look() }, GRUG_SITE); } catch (e) {} });
+    $('.back').onclick = openHome;
+    $('iframe').addEventListener('load', function () { try { this.contentWindow.postMessage({ type: 'grug-ext', v: 2, look: look(), show: showing }, GRUG_SITE); } catch (e) {} });
     $('.panel').addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') close(); });   // Roblox's shortcuts stay out of the box
+    store.set('look', look());   // for the toolbar button and My skins
   }
   // Roblox's colours and font as they are on this page now, for the page in the panel to wear
   function look() {
@@ -250,17 +233,29 @@
   var slow = 0;
   function close() { if (!root) return; clearTimeout(slow); $('.panel').hidden = true; $('iframe').src = 'about:blank'; quick(); }
   function open() { mount(); $('.panel').hidden = false; quick(); }
-  function frame(params, player) {
-    open();
+  var showing = null;   // a skin from My skins, for the page in the panel to show as it is
+  function frame(params, saved) {
+    open(); showing = saved ? { name: saved.name, sub: GrugUI.sub(saved), user: saved.user, x8: saved.x8, x16: saved.x16 } : null;
     var url = PANEL + '?' + new URLSearchParams(params).toString();
-    $('.ask').hidden = true; $('.other').hidden = !player; $('.slow').hidden = true; if (player) $('.wear').hidden = true;
+    $('.panel').classList.remove('short');
+    $('.home').hidden = true; $('.back').hidden = false; $('.slow').hidden = true; if (!params.item) $('.wear').hidden = true;
     $('iframe').hidden = false; $('iframe').src = url;
-    clearTimeout(slow); slow = setTimeout(function () { $('.slow').href = url; $('.slow').hidden = false; }, 12000);   // the page never said hello: offer it in a tab
+    clearTimeout(slow); slow = setTimeout(function () { if (saved) return; $('.slow').href = url; $('.slow').hidden = false; }, 12000);   // the page never said hello: offer it in a tab
   }
-  function askName() {
+  async function openHome() {
     open(); clearTimeout(slow);
-    $('iframe').hidden = true; $('iframe').src = 'about:blank'; $('.slow').hidden = true; $('.other').hidden = true; $('.wear').hidden = true;
-    $('.ask').hidden = false; $('.ask').u.focus();
+    $('.panel').classList.add('short');
+    $('iframe').hidden = true; $('iframe').src = 'about:blank'; $('.slow').hidden = true; $('.back').hidden = true; $('.wear').hidden = true; $('.home').hidden = false;
+    var draw = function (me) {
+      GrugUI.home($('.home'), { me: me, links: C.links, mine: C.words.mine }, {
+        make: function (p) { frame(p); },
+        show: function (s) { frame({ saved: 1 }, s); },
+        find: function (u) { location.assign(u); },
+        gallery: function () { ask({ t: 'gallery' }); }
+      });
+    };
+    var here = signedIn(); draw(here);
+    if (!here) { here = await ask({ t: 'me' }); if (here && here.id && !$('.home').hidden) draw(here); }
   }
   var want = null, hideQuick = false;   // want: what the quick button does on this page, { label, wide, act }
   function quick() {
@@ -275,31 +270,31 @@
     b.onclick = want.act;
   }
 
-  // a catalog item, worn with the other pieces made before (unless they're switched off in "Wear with")
-  var off = {};
+  // a catalog item by itself; the other pieces made before are in "Wear with", off until tapped
   async function openItem(it) {
     var outfit = (await store.get('outfit')) || {};
     outfit[it.kind] = { id: it.id, name: it.name || WORD[it.kind] };
     store.set('outfit', outfit);
     mount();
-    var wear = $('.wear'), others = Object.keys(WORD).filter(function (k) { return k !== it.kind && outfit[k] && /^\d+$/.test(outfit[k].id); });
-    var go = function () { frame({ item: [it.id].concat(others.filter(function (k) { return !off[k]; }).map(function (k) { return outfit[k].id; })).join(',') }); };
+    var on = {}, wear = $('.wear'), others = Object.keys(WORD).filter(function (k) { return k !== it.kind && outfit[k] && /^\d+$/.test(outfit[k].id); });
+    var go = function () { frame({ item: [it.id].concat(others.filter(function (k) { return on[k]; }).map(function (k) { return outfit[k].id; })).join(',') }); };
     wear.hidden = !others.length;
     wear.innerHTML = '<span>Wear with</span>';
     others.forEach(function (k) {
       var c = document.createElement('button'); c.className = 'chip'; c.innerHTML = '<em></em><b></b>';
-      c.firstChild.textContent = WORD[k]; c.lastChild.textContent = outfit[k].name; c.setAttribute('aria-pressed', String(!off[k]));
-      c.onclick = function () { off[k] = !off[k]; c.setAttribute('aria-pressed', String(!off[k])); go(); };
+      c.firstChild.textContent = WORD[k]; c.lastChild.textContent = outfit[k].name; c.setAttribute('aria-pressed', 'false');
+      c.onclick = function () { on[k] = !on[k]; c.setAttribute('aria-pressed', String(!!on[k])); go(); };
       wear.appendChild(c);
     });
     go();
   }
   function signedIn() { var m = document.querySelector('meta[name="user-data"]'), id = m && m.getAttribute('data-userid'); return /^\d{1,15}$/.test(id || '') ? { id: id, name: m.getAttribute('data-name') || '' } : null; }
-  async function openMine() { var me = signedIn() || await ask({ t: 'me' }); if (me && me.id) frame({ user: me.id }, true); else askName(); }
+  async function openMine() { var me = signedIn() || await ask({ t: 'me' }); if (me && me.id) frame({ user: me.id }); else openHome(); }
 
   window.addEventListener('message', function (e) {   // from the panel's page: it's up, or Download was pressed
     if (e.origin !== GRUG_SITE || !e.data || !root || e.source !== $('iframe').contentWindow) return;
     if (e.data.type === 'grug-ready') { clearTimeout(slow); $('.slow').hidden = true; }
+    if (e.data.type === 'grug-made') GrugUI.keep(e.data.made);
     if (e.data.type === 'grug-dl') ask({ t: 'save', name: e.data.name, url: e.data.url });
   });
 
@@ -315,9 +310,9 @@
     var onProfile = playerButton(m ? m.id : '');
     if (instead) want = instead;
     else if (!show) want = null;
-    else if (m && !onProfile) want = { label: C.words.player, wide: true, act: function () { frame({ user: m.id }, true); } };
+    else if (m && !onProfile) want = { label: C.words.player, wide: true, act: function () { frame({ user: m.id }); } };
     else if (onPage(C.pages.mine, path)) want = { label: C.words.mine, wide: true, act: openMine };
-    else want = inMenu ? null : { label: C.words.mine, wide: false, act: openMine };
+    else want = inMenu ? null : { label: C.words.nav, wide: false, act: openHome };
     quick(); cards();
   }
   addEventListener('resize', function () { soon(); });

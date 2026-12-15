@@ -64,6 +64,7 @@ chrome.runtime.onMessage.addListener(function (m, sender, reply) {
   if (m.t === 'config') { config().then(reply); return true; }
   if (m.t === 'item' && /^\d{1,15}$/.test(String(m.id))) { item(String(m.id)).then(reply); return true; }
   if (m.t === 'me') { me().then(reply); return true; }
+  if (m.t === 'gallery') { chrome.tabs.create({ url: chrome.runtime.getURL('gallery.html') }); return false; }
   if (m.t === 'save') { save(m.name, m.url).then(reply); return true; }
   return false;
 });

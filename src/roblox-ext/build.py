@@ -13,7 +13,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LIVE = HERE.parents[1] / 'skins/ext/config.json'
-FILES = ['manifest.json', 'site.js', 'config.js', 'config.json', 'background.js', 'content.js', 'popup.html', 'popup.js',
+FILES = ['manifest.json', 'site.js', 'config.js', 'config.json', 'background.js', 'ui.js', 'content.js', 'popup.html', 'popup.js',
+         'gallery.html', 'gallery.js',
          'icons/16.png', 'icons/32.png', 'icons/48.png', 'icons/128.png']
 SITE = 'https://grugdigital.com'
 
@@ -38,7 +39,8 @@ if a.site:
     (out / 'site.js').write_text((out / 'site.js').read_text().replace(SITE, site))
     m = json.loads((out / 'manifest.json').read_text())
     m['name'] += ' (test)'
-    m['host_permissions'] = [site.rsplit(':', 1)[0] + '/*' if re.search(r':\d+$', site) else site + '/*' if h.startswith(SITE) else h for h in m['host_permissions']]
+    own = re.sub(r':\d+$', '', site) + '/*'   # a permission has no port
+    m['host_permissions'] = [own if h.startswith(SITE) else h for h in m['host_permissions']]
     (out / 'manifest.json').write_text(json.dumps(m, indent=2))
     print(out)
 else:

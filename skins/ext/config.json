@@ -24,6 +24,10 @@
     "43H35nJKHzCQM63q3wPaJG": "tshirt",
     "49cFNAJWuwiJJVUSADG6DR": "pants"
   },
+  "links": {
+    "shirts": "https://www.roblox.com/catalog?taxonomy=2a2rf9qyeTd8W5iegK2Prc&salesTypeFilter=1",
+    "pants": "https://www.roblox.com/catalog?taxonomy=49cFNAJWuwiJJVUSADG6DR&salesTypeFilter=1"
+  },
   "words": {
     "shirt": "Minecraft shirt",
     "tshirt": "Minecraft T-shirt",

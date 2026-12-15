@@ -23,6 +23,7 @@ var GrugConfig = (function () {
   var link = function (v) {   // where "Update" may go: our site, our itch page or the Chrome Web Store
     try { var u = new URL(v); return u.protocol === 'https:' && /^(grugdigital\.com|polysw\.itch\.io|chromewebstore\.google\.com)$/.test(u.hostname) ? u.href : null; } catch (e) { return null; }
   };
+  var roblox = function (v) { try { var u = new URL(v); return u.protocol === 'https:' && u.hostname === 'www.roblox.com' && v.length < 300 ? u.href : null; } catch (e) { return null; } };   // Find shirts, Find pants
   var px = function (v) { return typeof v === 'number' && v >= 0 && v <= 600 ? Math.round(v) : null; };
 
   function clean(raw, base) {   // raw laid over base, one checked value at a time
@@ -44,6 +45,7 @@ var GrugConfig = (function () {
       nav: group('nav', sel),
       types: kindMap(raw.types) || base.types,
       sections: kindMap(raw.sections) || base.sections,
+      links: group('links', roblox),
       words: group('words', function (v) { return text(v, 40); }),
       quick: group('quick', px)
     };

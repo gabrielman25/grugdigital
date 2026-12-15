@@ -1,43 +1,47 @@
-/* Grug Skins · the toolbar button: one tap makes the signed-in Roblox player's outfit into a Minecraft skin, or anyone's
-   by username, in the same page the extension shows on roblox.com (grugdigital.com/skins/ext/). Nothing is made, or
-   sent, until a button is pressed. */
-(function () {
+/* Grug Skins · the toolbar button: the same home view as "Skins" in Roblox's menu (ui.js), from any tab. A skin is shown
+   by grugdigital.com/skins/ext/ in the frame. Nothing is made, or sent, until a button is pressed. */
+(async function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); }, frame = $('frame');
-  function show(params) {
-    document.body.className = 'skin'; $('home').hidden = true; $('other').hidden = false; frame.hidden = false;
+  var $ = function (id) { return document.getElementById(id); }, frame = $('frame'), showing = null;
+  var ask = function (m) { return new Promise(function (ok) { chrome.runtime.sendMessage(m, function (r) { void chrome.runtime.lastError; ok(r); }); }); };
+  var look = await GrugUI.wear(), kept = await chrome.storage.local.get(['lastName', 'hideQuick']), C = await ask({ t: 'config' }), me = null;
+  if (!C) return;
+
+  function show(params, saved) {
+    showing = saved ? { name: saved.name, sub: GrugUI.sub(saved), user: saved.user, x8: saved.x8, x16: saved.x16 } : null;
+    document.body.className = 'skin'; $('home').hidden = $('set').hidden = true; $('back').hidden = frame.hidden = false;
     frame.src = GRUG_SITE + '/skins/ext/?' + new URLSearchParams(params).toString();
   }
-  $('other').onclick = function () {
-    frame.hidden = true; frame.src = 'about:blank'; this.hidden = true;
-    document.body.className = ''; $('home').hidden = false; $('ask').u.focus(); $('ask').u.select();
-  };
-  $('ask').onsubmit = function (e) {
-    e.preventDefault(); var u = this.u.value.trim(); if (!u) return;
-    chrome.storage.local.set({ lastName: u }); show({ u: u });
-  };
-  function mine(me) {
-    $('name').textContent = me.name ? '@' + me.name : ''; $('mine').hidden = false;
-    $('mine').onclick = function () { show({ user: me.id }); };
-  }
-  frame.addEventListener('load', function () { try { frame.contentWindow.postMessage({ type: 'grug-ext', v: 1 }, GRUG_SITE); } catch (e) {} });
-  window.addEventListener('message', function (e) {   // Download, from the page
-    if (e.origin !== GRUG_SITE || e.source !== frame.contentWindow || !e.data || e.data.type !== 'grug-dl') return;
-    chrome.runtime.sendMessage({ t: 'save', name: e.data.name, url: e.data.url });
-  });
-
-  chrome.storage.local.get(['lastName', 'hideQuick'], function (o) { if (o.lastName) $('ask').u.value = o.lastName; $('quick').checked = !o.hideQuick; });
-  $('quick').onchange = function () { chrome.storage.local.set({ hideQuick: !this.checked }); };
-  chrome.runtime.sendMessage({ t: 'config' }, function (c) {   // a newer version is out (a zip from itch.io never updates itself)
-    void chrome.runtime.lastError;
-    if (c && GrugConfig.newer(c.extension.latest, chrome.runtime.getManifest().version)) { $('update').href = c.extension.url; $('update').hidden = false; }
-  });
-  // who is signed in to Roblox: asked of Roblox, then of an open roblox.com tab
-  chrome.runtime.sendMessage({ t: 'me' }, function (me) {
-    void chrome.runtime.lastError;
-    if (me && me.id) return mine(me);
-    chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-      if (tabs && tabs[0]) chrome.tabs.sendMessage(tabs[0].id, { t: 'me?' }, function (u) { void chrome.runtime.lastError; if (u && u.id) mine(u); });
+  function home() {
+    frame.hidden = $('back').hidden = true; frame.src = 'about:blank'; document.body.className = ''; $('set').hidden = $('home').hidden = false;
+    GrugUI.home($('home'), { me: me, links: C.links, mine: C.words.mine, last: kept.lastName }, {
+      make: function (p) { if (p.u) { kept.lastName = p.u; chrome.storage.local.set({ lastName: p.u }); } show(p); },
+      show: function (s) { show({ saved: 1 }, s); },
+      find: async function (u) {   // in the tab being looked at if that's Roblox, otherwise a new one
+        var t = (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
+        if (t && /^https:\/\/www\.roblox\.com\//.test(t.url || '')) await chrome.tabs.update(t.id, { url: u }); else await chrome.tabs.create({ url: u });
+        window.close();
+      },
+      gallery: function () { ask({ t: 'gallery' }); window.close(); }
     });
+  }
+  $('back').innerHTML = GrugUI.ICON.back; $('back').onclick = home;
+  frame.addEventListener('load', function () { try { frame.contentWindow.postMessage({ type: 'grug-ext', v: 2, look: look, show: showing }, GRUG_SITE); } catch (e) {} });
+  window.addEventListener('message', function (e) {
+    if (e.origin !== GRUG_SITE || e.source !== frame.contentWindow || !e.data) return;
+    if (e.data.type === 'grug-made') GrugUI.keep(e.data.made);
+    if (e.data.type === 'grug-dl') ask({ t: 'save', name: e.data.name, url: e.data.url });
   });
+  $('quick').checked = !kept.hideQuick;
+  $('quick').onchange = function () { chrome.storage.local.set({ hideQuick: !this.checked }); };
+  if (GrugConfig.newer(C.extension.latest, chrome.runtime.getManifest().version)) { $('update').href = C.extension.url; $('update').hidden = false; }   // a zip never updates itself
+  home();
+
+  // who is signed in to Roblox: asked of Roblox, then of the open roblox.com tab
+  me = await ask({ t: 'me' });
+  if (!me || !me.id) {
+    var tab = (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
+    me = tab ? await chrome.tabs.sendMessage(tab.id, { t: 'me?' }).catch(function () { return null; }) : null;
+  }
+  if (me && me.id && !$('home').hidden) home();
 })();

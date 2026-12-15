@@ -14,6 +14,8 @@
      answers 'grug-ext' first); opened on its own, it downloads the usual way.
      On roblox.com the extension also sends Roblox's colours and font as they are on the page (data.look), and this page
      wears them (body.rbx), so the panel looks like part of Roblox, in light, dark or any theme.
+     What it made goes to the extension ('grug-made'), which keeps it in the player's own browser for "My skins"; a saved one
+     comes back with the hello (data.show, at ?saved=1) and is only shown, not made or posted again.
      Each skin made goes to the staff's Discord like the ones made on /skins/ (via: 'ext'). -->
 <link rel="stylesheet" href="/static/grug/grug.css">
 <script src="/static/grug/grug.js" defer></script>
@@ -43,6 +45,7 @@ html,body{margin:0;background:var(--g-bg);color:var(--g-text);font-family:var(--
 /* worn over Roblox: its colours (--r-…, sent by the extension), its font, its 8px corners */
 .rbx{--g-font:"Builder Sans","Helvetica Neue",Arial,sans-serif;--g-bg:var(--r-panel);--g-surface:var(--r-raised);--g-text:var(--r-text);--g-muted:var(--r-quiet);background:var(--r-panel);color:var(--r-text);font-family:var(--g-font);font-weight:500}
 .rbx .x{padding:.25rem 1rem .75rem}
+.who img[hidden]{display:none}
 .rbx .who img,.rbx .stage,.rbx .err{border-radius:8px}
 .rbx .who img,.rbx .stage{background:var(--r-std)}
 .rbx .who b{font-weight:700}.rbx .who span,.rbx .small{font-weight:500}
@@ -84,7 +87,23 @@ window.addEventListener('message',function(e){
   inExt=true;parentOrigin=e.origin;
   if(e.data.look&&typeof e.data.look==='object')wear(e.data.look);
   window.parent.postMessage({type:'grug-ready'},e.origin);
+  if(e.data.show&&gotSaved)gotSaved(e.data.show);
+  tell();
 });
+var MADE=null,gotSaved=null;
+function tell(){   // what was made, once, for My skins
+  if(!inExt||!MADE||!OUT)return;
+  window.parent.postMessage({type:'grug-made',made:{kind:MADE.kind,ids:MADE.ids,name:MADE.name,user:MADE.user||'',x8:OUT[64],x16:OUT[128]}},parentOrigin);MADE=null;
+}
+var PNG=/^data:image\/png;base64,[A-Za-z0-9+\/=]{100,400000}$/;
+function saved(){
+  return new Promise(function(ok,no){gotSaved=function(d){
+    if(!PNG.test(d.x8)||!PNG.test(d.x16))return no(new Error('Nothing to show'));
+    $('name').textContent=String(d.name||'Minecraft skin').slice(0,200);$('sub').textContent=String(d.sub||'').slice(0,80);$('pic').hidden=true;
+    NAME=String(d.name||'').replace(/[^A-Za-z0-9_]+/g,'').slice(0,60)||'minecraft';
+    if(/^[A-Za-z0-9_]{3,20}$/.test(d.user||''))$('play').href='/roblox-to-minecraft/convert/?user='+encodeURIComponent(d.user);
+    ok({64:d.x8,128:d.x16});};});
+}
 function wear(look){   // only plain colours, and fonts from Roblox's own servers
   var st=document.body.style,n=0;
   ['std','stdOn','main','mainOn','over','overOn','hover','page','panel','raised','text','quiet','line'].forEach(function(k){
@@ -117,6 +136,7 @@ function player(who){
     NAME=d.user.name;$('play').href='/roblox-to-minecraft/convert/?user='+encodeURIComponent(d.user.name);
     return engine().then(function(w){return w.grugRtm({items:d.items||[],body:d.body||null});}).then(function(o){
       if(!o.clothes)$('sub').textContent='@'+d.user.name+' · no classic clothes';
+      MADE={kind:'outfit',ids:[String(d.user.id)],name:d.user.displayName||d.user.name,user:d.user.name};
       report({user:d.user.name,id:d.user.id,avatar:d.user.avatar||'',from:'user'},o[64]);return o;});
   });
 }
@@ -133,7 +153,7 @@ function items(ids){
     var chain=Promise.resolve(),out=null;
     ok.forEach(function(d,i){chain=chain.then(function(){return asData(d.item.thumb);}).then(function(url){
       return engine().then(function(w){return w.grugRtmItem(url,KIND[d.item.type],{fresh:i===0});});}).then(function(o){out=o;});});
-    return chain.then(function(){report({user:'',id:'',avatar:'',from:'item'},out[64]);return out;});
+    return chain.then(function(){MADE={kind:ok.length>1?'outfit':KIND[ok[0].item.type],ids:ok.map(function(d){return String(d.item.id);}),name:ok.map(function(d){return d.item.name;}).join(' + ')};report({user:'',id:'',avatar:'',from:'item'},out[64]);return out;});
   });
 }
 
@@ -169,9 +189,9 @@ function report(made,png){
   try{fetch('/api/hello',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({made:made,skin:png}),keepalive:true}).catch(function(){});}catch(e){}
 }
 
-var job=q.get('item')?items(q.get('item').split(',').filter(function(x){return /^\d{1,15}$/.test(x);}).slice(0,3)):
+var job=q.get('saved')?saved():q.get('item')?items(q.get('item').split(',').filter(function(x){return /^\d{1,15}$/.test(x);}).slice(0,3)):
   (q.get('user')||q.get('u'))?player(q.get('user')||q.get('u')):Promise.reject(new Error('Pick a player or an item'));
-job.then(function(o){OUT={64:o[64],128:o[128]};$('wait').hidden=true;$('dl').disabled=false;show();})
+job.then(function(o){OUT={64:o[64],128:o[128]};$('wait').hidden=true;$('dl').disabled=false;show();tell();})
    .catch(function(e){console.error(e);fail(e.message||'That didn’t work');});
 })();
 </script>
