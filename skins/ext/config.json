@@ -29,8 +29,8 @@
     "pants": "https://www.roblox.com/catalog?taxonomy=49cFNAJWuwiJJVUSADG6DR&salesTypeFilter=1"
   },
   "games": {
-    "on": false,
-    "ids": [],
+    "on": true,
+    "ids": ["72698189883174"],
     "tag": "Sponsored",
     "about": "This experience is sponsored by Grug Digital. You are seeing this game in your feed because you have our Chrome extension installed. For more information, please see the contact information on our website.",
     "contact": "https://grugdigital.com/support.html",
