@@ -5,6 +5,8 @@
    SURVEY and the Plays line), and it opens by itself the first time a page shows after the survey (grug.jub.v1). Its round
    button (the owner's call) is a red X while the note is open, which folds it down to the bar, and a blue up arrow
    while it is folded, which opens it.
+   A page that must keep its bottom edge clear (/skins/) has an element with data-gj-host: the folded bar is a small pill
+   in there, and opens as the usual note.
    A page needs <link rel="stylesheet" href="/static/grug/jub.css"> and <script src="/static/grug/jub.js" defer></script>. */
 (function () {
   var NAME = 'jubgolf';
@@ -18,9 +20,9 @@
     var sv = read('grug.itch.survey'), why = sv && Array.isArray(sv.why) ? sv.why.filter(function (k) { return SAID[k]; }) : [];
     var plays = (read('grug.rtm.v1') || {}).plays, seen = read('grug.jub.v1') || {};
     var took = why.length > 0, open = took && !seen.shown;
-    if (!bar) { bar = document.createElement('aside'); bar.className = 'gj'; bar.setAttribute('aria-label', 'Suggestions'); document.body.appendChild(bar); document.documentElement.classList.add('gj-on'); }
+    if (!bar) { bar = document.createElement('aside'); bar.className = 'gj'; bar.setAttribute('aria-label', 'Suggestions'); (document.querySelector('[data-gj-host]') || document.body).appendChild(bar); document.documentElement.classList.add('gj-on'); }
     bar.innerHTML = '<button class="gj-x" type="button" aria-controls="gjBody"><span></span><span></span><i data-g-icon="arrow_right"></i></button>' +
-      '<div class="gj-bar"><button class="gj-toggle" type="button" aria-expanded="' + open + '" aria-controls="gjBody"><span class="gj-av" aria-hidden="true">J</span><b>Suggestions? DM me on Discord</b></button>' +
+      '<div class="gj-bar"><button class="gj-toggle" type="button" aria-expanded="' + open + '" aria-controls="gjBody"><span class="gj-av" aria-hidden="true">J</span><b>Suggestions?<span> DM me on Discord</span></b></button>' +
       '<button class="gj-name" type="button" aria-label="Copy the Discord username ' + NAME + '"><i data-g-icon="speech_bubble"></i>' + NAME + '<span>Copy</span></button></div>' +
       '<div class="gj-body" id="gjBody"' + (open ? '' : ' hidden') + '>' +
         '<h2>Hi, it’s Jub from itch.io</h2>' +

@@ -30,3 +30,9 @@
   .gj-toggle b{font-size:var(--g-fs-sm);white-space:normal}
   .gj-name span{display:none}
 }
+/* folded inside a page's own element (data-gj-host, see jub.js): a small pill in the flow */
+[data-gj-host] .gj:not(.is-open){position:static;width:max-content;max-width:100%;transform:none;border-radius:999px;box-shadow:none;overflow:visible}
+[data-gj-host] .gj:not(.is-open) :is(.gj-name,.gj-x,.gj-toggle b span){display:none}
+[data-gj-host] .gj:not(.is-open) .gj-bar{padding:.15rem .8rem .15rem .2rem}
+[data-gj-host] .gj:not(.is-open) .gj-toggle{padding:0;gap:.45rem;font-size:var(--g-fs-sm)}
+[data-gj-host] .gj:not(.is-open) .gj-av{width:1.75rem;height:1.75rem;font-size:.9rem}
