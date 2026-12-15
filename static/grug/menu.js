@@ -8,11 +8,11 @@
   var MENU = [
     { name: 'Minecraft', icon: 'cube', accent: 'lime', links: [
       ['Roblox to Minecraft', '/skins/', 'magic_wand'],
-      ['Skins', '/skins/#/skins', 'person'],
-      ['Skin editor', '/skins/#/editor', 'pencil'],
-      ['Servers', '/skins/#/servers', 'globe'],
-      ['Capes', '/skins/#/capes', 'trophy'],
-      ['Questions', '/skins/#/faq', 'book']] },
+      ['Skins', '/mcskins/', 'person'],
+      ['Skin editor', '/mcskins/#/editor', 'pencil'],
+      ['Servers', '/mcskins/#/servers', 'globe'],
+      ['Capes', '/mcskins/#/capes', 'trophy'],
+      ['Questions', '/mcskins/#/faq', 'book']] },
     { name: 'Roblox', icon: 'brick_wall', soon: true },
     { name: 'Sketch', icon: 'pencil', accent: 'pink', links: [
       ['Draw a piece', '/sketch/', 'pencil'],

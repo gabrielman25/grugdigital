@@ -1,16 +1,24 @@
 <!doctype html>
-<html lang="en" data-g-theme="light" data-g-accent="green">
+<html lang="en" data-g-theme="light" data-g-accent="lime">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Minecraft skins, servers and capes · Grug Digital</title>
-<meta name="description" content="Minecraft skins, a skin editor, servers and every cape, and your Roblox outfit as a Minecraft skin. Only Minecraft and Roblox ads, never in your way.">
+<title>Roblox to Minecraft skin converter · Grug Digital</title>
+<!-- The Roblox to Minecraft skin converter, and nothing else (the owner's call, December 2026): one screen, no scrollbar.
+     Left is what goes in (a Roblox avatar, or clothes), right is what comes out (the skin, Download, and what to do next).
+     Skins, the editor, servers, capes and the FAQ are on /mcskins/; their old #/ addresses here go there. The files under
+     /skins/ (data.js, tex, renders, capes, servers, engine, ext) stay put: /mcskins/, the converter and the Chrome extension
+     load them from here. -->
+<script>
+(function(){var go=function(){if(/^#\/?(skins?|editor|servers|capes|faq)(?![a-z])/.test(location.hash))location.replace('/mcskins/'+location.hash);};go();addEventListener('hashchange',go);})();
+</script>
+<meta name="description" content="Type your Roblox username and download your avatar as a Minecraft skin. Free, no sign-up, for Java and Bedrock.">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://grugdigital.com/skins/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Grug Digital">
-<meta property="og:title" content="Minecraft skins, servers and capes · Grug Digital">
-<meta property="og:description" content="Turn your Roblox avatar into a Minecraft skin, then browse trending skins, servers and every cape. Free, no sign-up.">
+<meta property="og:title" content="Roblox to Minecraft skin converter · Grug Digital">
+<meta property="og:description" content="Type your Roblox username and download your avatar as a Minecraft skin. Free, no sign-up.">
 <meta property="og:url" content="https://grugdigital.com/skins/">
 <meta property="og:image" content="https://grugdigital.com/static/og/roblox-to-minecraft-skin-converter.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,67 +28,184 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0}
-body{min-height:100vh;display:flex;flex-direction:column}
-main{flex:1}
-img{max-width:100%}
+/* the whole screen is the tool: the bar, the converter (which takes the room that is left) and one line at the bottom */
+body.g-root{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;--g-nav-line:transparent}
+.gj-on body.g-root{padding-bottom:0}
 button{font:inherit}
-.s-col{width:100%;max-width:var(--g-col);margin:0 auto;padding:0 1.25rem}
-.s-top{padding-top:2.25rem}
-.s-sec{margin-top:3.5rem}
-.s-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap}
-.s-head h1,.s-head h2{margin:0}
-.s-row{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;align-items:center}
-.s-gap{margin-top:var(--g-gap)}
-.s-doors .g-cover{flex-direction:column;gap:.2rem;display:flex;align-items:center;justify-content:center}
-.s-doors .g-cover-icon{font-size:clamp(2.5rem,24cqi,5.5rem)}
-.s-doors .g-cover-word{font-size:clamp(1.4rem,15cqi,3rem)}
-.s-join{text-align:center;padding:2.25rem 1.5rem}
-.s-join h2{margin:0 0 1rem}
+[hidden]{display:none!important}
 
-/* nav: the logo plus the site's own word */
-.gs-brand{display:inline-flex;align-items:center;gap:.6rem;text-decoration:none;color:inherit}
-.gs-brand .g-pill{font-weight:800}
-.g-nav-links{flex-wrap:nowrap}
-.g-nav-links a.is-on{text-decoration:underline;text-decoration-thickness:.12em;text-underline-offset:.22em}
+/* three sections, a colour each (the owner's call, December 2026), read left to right: Roblox (orange) goes in, Minecraft
+   (lime) comes out, then what to do with it: Edit (yellow), Make UGC (pink, Sketch's colour), Play (blue, the games') */
+.c-main{flex:1 1 auto;display:flex;flex-direction:column;padding:.1rem clamp(1rem,4vw,2.5rem) .6rem}
+.c-tool{width:min(74rem,100%);flex:1 1 auto;max-height:46rem;margin:auto;display:grid;gap:.9rem 1.5rem;
+  grid-template:"h h h" auto "in out next" minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr) 11rem}
+.c-tool h1{grid-area:h;margin:0;text-align:center;font:900 clamp(1.3rem,3.6vw,2.6rem)/1.05 var(--g-font);letter-spacing:var(--g-track-display)}
+.c-box{position:relative;min-width:0;background:var(--g-accent);color:var(--g-on-accent);border-radius:var(--g-r-xl);padding:.9rem;display:grid;gap:.75rem;
+  grid-template:"top" auto "pic" minmax(7rem,1fr) "go" auto "low" 3rem / minmax(0,1fr)}
+.c-box.is-in{grid-area:in}.c-box.is-out{grid-area:out}
+.c-top{grid-area:top;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.c-top h2{margin:0;font:900 var(--g-fs-2xl)/1 var(--g-font);letter-spacing:var(--g-track-display)}
+.c-top .g-seg{box-shadow:none}
 
-/* hero */
-.gs-hero .g-cover{padding:2.5rem 1.5rem;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;min-height:clamp(17rem,36vw,24rem)}
-.gs-hero h1{margin:0;max-width:16ch;font:900 clamp(2rem,6vw,3.9rem)/var(--g-lh-tight) var(--g-font);letter-spacing:var(--g-track-display)}
-.gs-search{display:flex;gap:.5rem;width:min(34rem,100%)}
-.gs-search .g-input{flex:1}
+/* the two pictures */
+.c-pic{grid-area:pic;position:relative;isolation:isolate;container-type:size;min-width:0;min-height:0;background:var(--g-white);color:var(--g-ink);border-radius:var(--g-r-lg);overflow:hidden}
+.c-pic>img{position:absolute;left:0;top:.6rem;width:100%;height:calc(100% - 3.4rem);object-fit:contain}
+.c-stage{position:absolute;inset:0;transition:opacity .2s}
+.c-stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:grab}
+.c-wait{position:absolute;inset:0;display:grid;place-items:center;font-size:min(50cqh,10rem);color:rgba(31,26,23,.09)}
+.c-tool[data-has] .c-out .c-wait,.c-in:not(.is-empty) .c-wait{display:none}
+.c-tool.is-busy .c-stage,.c-tool.is-busy .c-in>img{opacity:.3}
+.c-who{position:absolute;left:50%;bottom:.6rem;transform:translateX(-50%);max-width:calc(100% - 1rem);overflow:hidden;text-overflow:ellipsis;background:var(--g-ink);color:#fff;display:block;font-size:var(--g-fs-sm)}
+.c-arrow{grid-area:in;place-self:center end;margin-right:-2.35rem;z-index:3;display:grid;place-items:center;width:3.2rem;height:3.2rem;border-radius:50%;background:var(--g-ink);color:#fff;font-size:1.5rem}
+.c-out.is-new{animation:cPop .55s cubic-bezier(.2,1.5,.4,1)}
+.c-out.is-new::after{content:"Ready!";position:absolute;left:50%;bottom:.6rem;padding:.35rem .9rem;border-radius:999px;background:var(--g-ink);color:#fff;font:800 var(--g-fs-md)/1.2 var(--g-font);transform:translateX(-50%);animation:cBadge 3.5s ease forwards;pointer-events:none}
+@keyframes cPop{0%{transform:scale(.94)}60%{transform:scale(1.02)}100%{transform:none}}
+@keyframes cBadge{0%{opacity:0}8%,85%{opacity:1}100%{opacity:0}}
+@keyframes cSpin{to{transform:rotate(360deg)}}
 
-/* Roblox to Minecraft: the box at the top of Skins */
-.gs-rtm{border-radius:var(--g-r-xl);background:var(--g-accent);color:var(--g-on-accent);padding:1.5rem;margin-bottom:2.25rem;display:flex;flex-direction:column;gap:1.25rem}
-.gs-rtm-in{display:flex;align-items:center;gap:1rem 1.5rem;flex-wrap:wrap}
-.gs-rtm-copy{flex:1 1 20rem;display:flex;flex-direction:column;gap:.35rem}
-.gs-rtm h2{margin:0;font:900 var(--g-fs-3xl)/1.02 var(--g-font);letter-spacing:var(--g-track-display)}
-.gs-rtm p{margin:0;font-size:var(--g-fs-lg)}
-.gs-rtm-facts{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:.4rem}
-.gs-rtm-ask{flex:1 1 22rem;display:flex;flex-direction:column;gap:.5rem;min-width:0}
-.gs-rtm .gs-search{width:auto}
-.gs-rtm-ugc{align-self:flex-start;background:var(--g-surface);color:var(--g-text)}
-@media (max-width:640px){.gs-rtm-ugc{align-self:stretch}}
-.gs-rtm-out{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) minmax(0,1.1fr);gap:1rem;align-items:center}
-.gs-rtm-out[hidden]{display:none}
-.gs-rtm-out{scroll-margin:5rem 0 6rem}
-.gs-rtm-out.is-new{animation:rtmPop .55s cubic-bezier(.2,1.5,.4,1)}
-.gs-rtm-out.is-new #rtmStage::after{content:"Ready!";position:absolute;pointer-events:none;top:.6rem;left:.6rem;padding:.3rem .75rem;border-radius:999px;background:var(--g-ink);color:#fff;font:800 var(--g-fs-md)/1.2 var(--g-font);animation:rtmBadge 4.5s ease forwards}
-@keyframes rtmPop{0%{transform:scale(.94)}60%{transform:scale(1.025)}100%{transform:none}}
-@keyframes rtmBadge{0%{opacity:0;transform:translateY(-.4rem)}8%,85%{opacity:1;transform:none}100%{opacity:0}}
-#rtmGo.is-busy{opacity:1!important}
-#rtmGo.is-busy i{animation:rtmSpin 1s linear infinite}
-@keyframes rtmSpin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.gs-rtm-out.is-new,#rtmGo.is-busy i{animation:none}.gs-rtm-out.is-new #rtmStage::after{animation:none}}
-.gs-rtm-pic{position:relative;aspect-ratio:1/1;background:var(--g-surface);border-radius:var(--g-r-lg);overflow:hidden;display:grid;place-items:center}
-.gs-rtm-pic img{width:100%;height:100%;object-fit:contain}
-.gs-rtm-pic canvas{display:block;width:100%;height:100%}
-.gs-rtm-arrow{font-size:2rem}
-.gs-rtm-acts{display:flex;flex-direction:column;gap:.6rem;align-items:stretch}
-.gs-rtm-acts b{font:800 var(--g-fs-xl)/1.1 var(--g-font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gs-rtm-acts .g-seg{align-self:flex-start}
-.gs-rtm-more{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
-.gs-rtm-more .g-btn{padding-left:.6rem;padding-right:.6rem;white-space:normal;line-height:1.15;text-align:center}
-.gs-rtm button[disabled]{opacity:.6;pointer-events:none}
+/* clothes: the left picture is the place to drop one; a picture with no kind is asked about right there */
+.c-drop{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;text-align:center;font-weight:700;cursor:pointer;padding:.5rem;line-height:1.25}
+.c-drop .g-btn{white-space:normal}
+.c-drop>i{font-size:clamp(2.2rem,8vh,3.6rem)}
+.c-drop:focus-within .g-btn{outline:.19rem solid var(--g-ink);outline-offset:.15rem}
+.c-drop input{position:absolute;opacity:0;width:1px;height:1px}
+.c-drop.is-more{inset:auto auto .6rem 50%;transform:translateX(-50%);padding:0;width:max-content;max-width:calc(100% - .8rem)}
+.c-drop.is-more>i,.c-drop.is-more>b{display:none}
+.c-in.is-over{box-shadow:0 0 0 .3rem var(--g-ink)}
+.c-ask{position:absolute;z-index:2;inset:.9rem;border-radius:var(--g-r-lg);background:var(--g-white);color:var(--g-ink);padding:.75rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;font-weight:700}
+.c-ask img{flex:0 1 auto;min-height:0;max-height:45%;max-width:60%;object-fit:contain}
+.c-ask div{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+@container (max-height:13rem){.c-drop>i{display:none}}
+@container (max-width:13rem){.c-drop>b{display:none}}
+@media (pointer:coarse){.c-drop>b{display:none}}   /* nothing to drag on a phone */
+
+/* Roblox: the box to type in, then ones to try */
+.c-form{grid-area:go;display:flex;gap:.5rem;min-width:0}
+.c-form .g-input{flex:1;min-width:0;min-height:3.2rem;font-size:var(--g-fs-lg);padding:.5em .5em .5em 1.05em;box-shadow:none}
+.c-form .g-input:focus{box-shadow:inset 0 0 0 .19rem var(--g-ink)}
+.c-form .g-btn,.c-dl{min-height:3.2rem;font-size:var(--g-fs-lg)}
+.c-form .g-btn{padding-left:1.1em;padding-right:1.1em}
+.c-form .g-btn i{display:none}
+.c-form .g-btn[disabled]{opacity:1}
+.c-pick,.c-fits{grid-area:low;display:flex;align-items:center;gap:.4rem;min-width:0;font-weight:700}
+.c-pick>span,.c-fits>span:first-child{flex:none;margin-right:.2rem}
+.c-pick button{flex:0 1 2.8rem;min-width:0;aspect-ratio:1;border:0;padding:0;border-radius:50%;background:var(--g-white);cursor:pointer;overflow:hidden;transition:box-shadow .15s}
+.c-pick button.is-on{box-shadow:0 0 0 .2rem var(--g-ink)}
+.c-pick button img{display:block;width:100%;height:100%;object-fit:cover}
+.c-pick a{display:inline-flex;align-items:center;gap:.25rem;color:inherit;white-space:nowrap;text-underline-offset:.2em}
+.c-pick a:first-of-type{margin-left:auto}
+.c-pick a+a{margin-left:.3rem}
+.c-tool :is(.c-pick button,.g-btn,.g-seg button,.c-next a):focus-visible{outline:.19rem solid var(--g-ink);outline-offset:.15rem}
+
+/* Minecraft: Download, then the editions the picked size works in */
+.c-dl{grid-area:go}
+.c-fits .g-pill{background:var(--g-white);color:var(--g-ink);font-size:var(--g-fs-sm)}
+.c-fits .g-pill.is-off{opacity:.45;text-decoration:line-through}
+/* the one dark button is the next thing to do: Make my skin first, Download once it is theirs */
+.c-tool .g-btn{--_bd:transparent}
+.c-tool[data-mine] #rtmGo{--_bg:var(--g-white);--_fg:var(--g-ink)}
+.c-tool[data-mine] #rtmDl{--_bg:var(--g-ink);--_fg:var(--g-white)}
+.c-tool:not([data-has]) :is(.c-dl,.c-next a){opacity:.5;pointer-events:none}
+
+/* what next: a card and a colour each */
+.c-next{grid-area:next;display:grid;gap:.9rem;min-height:0}
+.c-next a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;min-width:0;border-radius:var(--g-r-xl);background:var(--g-accent);color:var(--g-on-accent);text-decoration:none;font:800 var(--g-fs-xl)/1.1 var(--g-font);letter-spacing:-.015em;white-space:nowrap}
+.c-next a:hover{filter:brightness(.95)}
+.c-next i{font-size:clamp(1.6rem,6vh,3rem);line-height:1}
+
+/* the line at the bottom; Jub's suggestions bar sits in it as a small pill until it is opened */
+.c-foot{display:flex;align-items:center;gap:.4rem 1.5rem;padding:.4rem clamp(1rem,4vw,2.5rem) .6rem;font-size:.72rem;line-height:1.35;color:var(--g-text-2)}
+.c-foot p{margin:0;flex:1 1 auto}
+.c-foot nav{flex:none;display:flex;flex-wrap:wrap;gap:.2rem .9rem;font-size:var(--g-fs-sm);font-weight:700}
+.c-foot a{color:inherit;text-decoration:none;white-space:nowrap}
+.c-foot a:hover{text-decoration:underline}
+.c-jub{flex:none;min-width:8.6rem;min-height:2.2rem}
+
+@media (max-width:1240px){
+  .c-tool{gap:.9rem 1.1rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 8.5rem}
+  .c-arrow{margin-right:-2.15rem}
+  .c-pick .w{display:none}.c-pick a{text-transform:capitalize}
+  .c-next a{font-size:var(--g-fs-lg)}
+}
+@media (max-width:1120px){.c-form{flex-direction:column}.c-form .g-input{flex:none}}
+/* narrower: what next goes under the two, in a row; the box and its button stack */
+@media (max-width:1000px){
+  .c-tool{max-height:54rem;grid-template:"h h" auto "in out" minmax(0,1fr) "next next" auto / minmax(0,1fr) minmax(0,1fr)}
+  .c-next{grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+  .c-next a{flex-direction:row;min-height:3.6rem}
+  .c-next i{font-size:1.4rem}
+  .c-foot{flex-wrap:wrap;justify-content:space-between;column-gap:.6rem}
+  .c-foot p{order:3;flex-basis:100%;font-size:.65rem}
+  .c-jub{min-width:0}
+}
+/* a phone, either way up: in each section the picture sits beside its controls */
+@media (max-width:640px),(max-height:32rem){
+  .g-nav{padding-top:.4rem;padding-bottom:.4rem;gap:.6rem}
+  .g-nav-links{gap:.7rem}
+  .g-nav-links .c-gold{display:none}
+  .c-main{padding-top:0;padding-bottom:.3rem}
+  .c-box{padding:.6rem;gap:.5rem .6rem;border-radius:var(--g-r-lg)}
+  .c-box.is-in{grid-template:"top top" auto "pic go" minmax(5.7rem,1fr) "low low" 2.3rem / minmax(0,.66fr) minmax(0,1fr)}
+  .c-box.is-out{grid-template:"top top" auto "pic go" minmax(2.75rem,1fr) "pic low" minmax(2.3rem,1fr) / minmax(0,.66fr) minmax(0,1fr)}
+  .c-top h2{font-size:var(--g-fs-xl)}
+  .c-top .g-seg button{padding:.5em .75em;font-size:.8rem}
+  .c-form{flex-direction:column;justify-content:center;gap:.4rem}
+  .c-form .g-input{flex:none;padding-left:.8em;padding-right:.2em}
+  .c-form .g-input,.c-form .g-btn,.c-dl{min-height:2.65rem;font-size:var(--g-fs-md)}
+  .c-dl{align-self:end}
+  .c-fits{align-self:start;justify-content:center;gap:.3rem;font-size:var(--g-fs-sm)}
+  .c-fits>span:first-child{display:none}
+  .c-pick{gap:.35rem;font-size:var(--g-fs-sm)}
+  .c-pick button{flex-basis:2.3rem}
+  .c-pic>img{top:.3rem;height:calc(100% - 2.2rem)}
+  .c-who{bottom:.35rem;font-size:var(--g-fs-xs);padding:.2em .7em}
+  .c-drop .g-btn{font-size:.8rem;padding:.4em .8em;min-height:0}
+  .c-drop.is-more{bottom:.35rem}
+  .c-out.is-new::after{font-size:var(--g-fs-sm);bottom:.35rem}
+  .c-ask{inset:.6rem;gap:.5rem}
+  .c-next a{font-size:var(--g-fs-md);min-height:2.9rem;border-radius:var(--g-r-lg);gap:.4rem}
+  .c-next i{font-size:1.15rem}
+  .c-foot{padding-top:.1rem;padding-bottom:.35rem}
+}
+@media (max-width:640px){
+  .c-tool{gap:.55rem;max-height:44rem;grid-template:"h" auto "in" minmax(0,1.25fr) "out" minmax(0,1fr) "next" auto / minmax(0,1fr)}
+  .c-tool h1{font-size:min(5.2vw,1.8rem)}
+  .c-arrow{grid-area:out;place-self:start center;margin:-1.35rem 0 0;width:2.1rem;height:2.1rem;font-size:1.1rem;transform:rotate(90deg)}
+  .c-foot nav a.x{display:none}
+}
+@media (max-height:32rem) and (min-width:641px){
+  .c-tool{gap:.4rem .9rem;grid-template:"h h h" auto "in out next" minmax(0,1fr) / minmax(0,1.15fr) minmax(0,1fr) 6.2rem}
+  .c-tool h1{font-size:1.15rem}
+  .c-arrow{margin-right:-1.5rem;width:2.1rem;height:2.1rem;font-size:1.1rem}
+  .c-next{grid-template-columns:none;gap:.4rem}
+  .c-next a{min-height:0;font-size:var(--g-fs-sm)}
+  .c-foot{flex-wrap:nowrap}
+  .c-foot p{order:0;flex:1 1 auto;font-size:.6rem}
+  .c-foot nav{font-size:var(--g-fs-xs)}
+}
+/* the smallest phones */
+@media (max-width:640px) and (max-height:38rem){
+  .g-nav{padding-top:.15rem;padding-bottom:.15rem}
+  .gm-open{width:2.4rem;height:2.4rem}
+  .c-tool{gap:.4rem}
+  .c-box{padding:.5rem;gap:.35rem .5rem}
+  .c-box.is-in{grid-template-rows:auto minmax(4.9rem,1fr) 2.1rem}
+  .c-box.is-out{grid-template-rows:auto minmax(2.4rem,1fr) minmax(1.9rem,1fr)}
+  .c-form{gap:.3rem}
+  .c-form .g-input,.c-form .g-btn,.c-dl{min-height:2.3rem;padding-top:.3em;padding-bottom:.3em}
+  .c-next a{min-height:2.5rem;font-size:.95rem}
+  .c-foot{row-gap:.1rem}
+}
+@media (max-width:400px){.c-foot nav{gap:.2rem .65rem}.c-foot{column-gap:.3rem}}
+@media (max-height:32rem) and (min-width:641px) and (max-width:760px){
+  .c-top h2{font-size:var(--g-fs-lg)}.c-top .g-seg button{padding:.5em .5em;font-size:.72rem}
+  .c-fits .g-pill{font-size:.68rem;padding:.25em .55em}
+  .c-next i{display:none}
+  .c-foot nav a.x{display:none}
+}
+@media (prefers-reduced-motion:reduce){.c-out.is-new{animation:none}}
+
+/* the questions for people from itch.io */
 .gs-survey{position:fixed;inset:0;z-index:120;overflow-y:auto;background:var(--g-bg);display:flex;padding:1.25rem}
 .gs-survey[hidden]{display:none}
 .gs-survey>div{margin:auto;width:min(40rem,100%);display:flex;flex-direction:column;gap:1rem;text-align:center}
@@ -96,170 +221,6 @@ button{font:inherit}
 .gs-sv-3 button{justify-content:center;min-height:5rem;font-size:var(--g-fs-lg)}
 .gs-survey .g-btn[disabled]{opacity:.4;pointer-events:none}
 @media (max-width:560px){.gs-sv-opts{grid-template-columns:1fr}}
-.gs-tabs{overflow-x:auto;scrollbar-width:none;padding:.6rem clamp(1rem,4vw,2.5rem) 0}
-.gs-tabs::-webkit-scrollbar{display:none}
-.gs-tabs>div{display:flex;gap:.45rem;width:max-content;margin:0 auto}
-.gs-tabs a{display:inline-flex;align-items:center;gap:.35rem;height:2.4rem;padding:0 1rem;border-radius:999px;background:var(--g-surface);color:var(--g-text);text-decoration:none;font-weight:800;white-space:nowrap}
-.gs-tabs a.is-on{background:var(--g-ink);color:#fff}
-.gs-rtm-try{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;flex:1 1 100%}
-.gs-rtm-try span{font-weight:700;font-size:var(--g-fs-sm)}
-.gs-rtm-try button{width:3rem;height:3rem;border:0;padding:0;border-radius:50%;background:var(--g-surface);cursor:pointer;overflow:hidden}
-.gs-rtm-try button{transition:transform .15s ease,box-shadow .15s ease}
-.gs-rtm-try button.is-on{transform:scale(1.12);box-shadow:0 0 0 .2rem var(--g-ink)}
-.gs-rtm-try button img{width:100%;height:100%;object-fit:cover}
-.gs-rtm-try:empty{display:none}
-.gs-rtm-alt{display:inline-flex;align-items:center;gap:.55rem;border:0;background:none;padding:0;color:inherit;font:700 var(--g-fs-md)/1.2 var(--g-font);cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
-.gs-rtm-alt img{width:2.6rem;height:2.6rem;border-radius:var(--g-r-md);background:var(--g-surface);object-fit:contain}
-.gs-rtm-items{background:var(--g-surface);color:var(--g-text);border-radius:var(--g-r-lg);padding:1.1rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem 1.5rem}
-.gs-rtm-items[hidden]{display:none}
-.gs-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;min-height:9rem;border-radius:var(--g-r-lg);box-shadow:inset 0 0 0 .14rem var(--g-line);background:var(--g-bg-2);cursor:pointer;text-align:center;padding:1rem;font-weight:700}
-.gs-drop.over{background:color-mix(in srgb,var(--g-lime) 35%,var(--g-bg-2))}
-.gs-drop i{font-size:1.8rem}
-.gs-steps{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.45rem;line-height:1.35}
-.gs-steps a{color:inherit;font-weight:700}
-.gs-ex{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
-.gs-ex button{width:3.4rem;height:3.4rem;border:0;padding:0;border-radius:var(--g-r-md);background:var(--g-bg-2);cursor:pointer}
-.gs-ex button img{width:100%;height:100%;object-fit:contain}
-
-/* skin cards */
-.gs-skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:1.4rem 1.1rem}
-.gs-skin{display:flex;flex-direction:column;gap:.5rem;text-decoration:none;color:inherit;min-width:0}
-.gs-tile{position:relative;aspect-ratio:4/5;border-radius:var(--g-r-cover);background:var(--g-accent);display:grid;place-items:center;overflow:hidden;transition:transform var(--g-dur-2) var(--g-ease),box-shadow var(--g-dur-2) var(--g-ease)}
-.gs-skin:hover .gs-tile{transform:translate(calc(var(--g-lift) * -1),calc(var(--g-lift) * -1));box-shadow:var(--g-lift) var(--g-lift) 0 var(--g-shadow-hard)}
-.gs-tile img{width:100%;height:100%;object-fit:contain;display:block}
-.gs-rank{position:absolute;top:.5rem;left:.5rem}
-.gs-fav{position:absolute;bottom:.5rem;right:.6rem;display:inline-flex;align-items:center;gap:.25rem;font:700 var(--g-fs-xs)/1 var(--g-font);color:var(--g-muted)}
-.gs-age{position:absolute;bottom:.5rem;left:.6rem;font:400 var(--g-fs-xs)/1 var(--g-font);color:var(--g-muted)}
-.gs-skin .g-title{font-size:var(--g-fs-md);line-height:1.2}
-.gs-skin .g-title b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gs-skin .g-by{font-size:var(--g-fs-sm)}
-
-/* tabs, filters, pagination */
-.gs-bar{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;margin-bottom:1rem}
-.gs-filters{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem}
-.gs-filters .g-pill{border:0}
-.gs-pages{display:flex;gap:.6rem;justify-content:center;align-items:center;margin-top:2rem}
-.gs-pages span{font-weight:700}
-
-/* (the old banner ad) */
-.gs-ad{position:relative;display:flex;align-items:center;gap:1rem;padding:.9rem 1rem;margin:1.75rem 0}
-.gs-ad>.g-pill{position:absolute;top:.55rem;right:.6rem}
-.gs-ad>.g-btn{margin-top:.9rem}
-.gs-ad-art{flex:none;width:3.4rem;height:3.4rem;border-radius:var(--g-r-lg);display:grid;place-items:center;background:var(--g-accent);color:var(--g-on-accent);font-size:1.6rem}
-.gs-ad-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15rem}
-.gs-ad-text b{font-weight:800}
-.gs-ad-text span{color:var(--g-text-2);font-size:var(--g-fs-sm)}
-.gs-ad .g-pill{background:var(--g-bg-2)}
-
-/* our own itch.io packs and games, as big cards (still pictures: a cover that moves is drawn once, its first frame) */
-.gs-promo{margin:2.5rem 0}
-.gs-promo .s-head{margin-bottom:1rem}
-.gs-promo .s-head span{color:var(--g-muted);font-size:var(--g-fs-sm)}
-.gs-packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:1.4rem 1.1rem}
-.gs-pack{display:flex;flex-direction:column;gap:.5rem;text-decoration:none;color:inherit;min-width:0}
-.gs-pack .gs-cov{position:relative;aspect-ratio:315/250;border-radius:var(--g-r-cover);overflow:hidden;background:var(--g-accent);transition:transform var(--g-dur-2) var(--g-ease),box-shadow var(--g-dur-2) var(--g-ease)}
-.gs-pack:hover .gs-cov{transform:translate(calc(var(--g-lift) * -1),calc(var(--g-lift) * -1));box-shadow:var(--g-lift) var(--g-lift) 0 var(--g-shadow-hard)}
-.gs-cov canvas,.gs-cov img{display:block;width:100%;height:100%;object-fit:cover}
-/* ads that take turns (the owner's call, December 2026): a quick fade and pop as the next one comes in */
-[data-slot]{transition:opacity .22s ease,transform .22s ease}
-[data-slot].is-swap{opacity:0;transform:scale(.95)}
-
-.gs-cov .g-pill{position:absolute;top:.5rem;right:.5rem}
-.gs-pack .g-title{font-size:var(--g-fs-md);line-height:1.2}
-.gs-pack .g-by{font-size:var(--g-fs-sm)}
-.gs-gamead{display:grid;grid-template-columns:minmax(0,15rem) 1fr;gap:1.25rem;align-items:center;padding:.9rem;border-radius:var(--g-r-lg);background:var(--g-accent);color:var(--g-on-accent);text-decoration:none;margin:.4rem 0}
-.gs-gamead .gs-cov{position:relative;aspect-ratio:315/250;border-radius:var(--g-r-md);overflow:hidden;background:rgba(0,0,0,.15)}
-.gs-gamead b{display:block;font:900 var(--g-fs-2xl)/1.05 var(--g-font);letter-spacing:var(--g-track-display);margin-bottom:.35rem}
-.gs-gamead p{margin:0 0 .8rem;font-size:var(--g-fs-md)}
-.gs-gamead .g-pill{margin-left:.5rem;vertical-align:middle}
-
-/* servers */
-.gs-servers{display:flex;flex-direction:column;gap:.6rem}
-.gs-server{display:grid;grid-template-columns:2.4rem 3.2rem 1fr auto;align-items:center;gap:1rem;padding:1rem 1.1rem;background:var(--g-surface);border-radius:var(--g-r-lg);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft)}
-.gs-server .gs-num{font:700 var(--g-fs-lg)/1 var(--g-font-fun);color:var(--g-muted);text-align:center}
-.gs-server .gs-icon{width:3.2rem;height:3.2rem;border-radius:var(--g-r-md);image-rendering:pixelated}
-.gs-sv-main{min-width:0;display:flex;flex-direction:column;gap:.25rem}
-.gs-sv-main b{font-weight:800;font-size:var(--g-fs-lg)}
-.gs-motd{color:var(--g-text-2);font-size:var(--g-fs-sm);line-height:1.4;white-space:normal;overflow-wrap:anywhere}
-.gs-sv-tags{display:flex;gap:.35rem;flex-wrap:wrap}
-.gs-sv-acts{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:flex-end}
-
-/* viewer + detail */
-.gs-detail{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:2rem;align-items:start}
-.gs-stage[data-g-accent]{background:var(--g-accent)}
-.gs-stage{position:relative;background:var(--g-bg-2);border-radius:var(--g-r-xl);aspect-ratio:1/1;overflow:hidden}
-.gs-stage canvas{display:block;width:100%;height:100%;cursor:grab}
-.gs-stage .g-seg{position:absolute;left:50%;bottom:.9rem;transform:translateX(-50%)}
-.gs-info{display:flex;flex-direction:column;gap:1.1rem}
-.gs-info h1{margin:0;font:900 var(--g-fs-4xl)/var(--g-lh-tight) var(--g-font);letter-spacing:var(--g-track-display)}
-.gs-credit{display:flex;align-items:center;gap:.9rem}
-.gs-avatar{flex:none;width:3rem;height:3rem;border-radius:var(--g-r-lg);overflow:hidden;background:var(--g-bg-2)}
-.gs-avatar img{width:100%;height:100%;image-rendering:pixelated;display:block}
-.gs-credit b{display:block;font-size:var(--g-fs-lg)}
-.gs-credit span{color:var(--g-text-2);font-size:var(--g-fs-sm)}
-.gs-facts{display:grid;grid-template-columns:auto 1fr;gap:.45rem 1.2rem;margin:0;font-size:var(--g-fs-md)}
-.gs-facts dt{color:var(--g-muted)}
-.gs-facts dd{margin:0;font-weight:700}
-.gs-acts{display:flex;flex-wrap:wrap;gap:.6rem}
-.gs-tex{display:flex;align-items:center;gap:1rem}
-.gs-tex canvas{width:128px;height:128px;image-rendering:pixelated;background:repeating-conic-gradient(#e7e7e4 0 25%,#fff 0 50%) 0 0/8px 8px;border-radius:var(--g-r-md)}
-
-/* editor */
-.gs-editor{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:1.5rem;align-items:start}
-.gs-paper{background:var(--g-surface);border-radius:var(--g-r-xl);padding:1rem;box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft)}
-.gs-tools{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:.9rem}
-.gs-tex-big{display:block;width:100%;aspect-ratio:1/1;image-rendering:pixelated;touch-action:none;cursor:crosshair;border-radius:var(--g-r-md);background:repeating-conic-gradient(#ececea 0 25%,#fff 0 50%) 0 0/3.125% 3.125%}
-.gs-swatches{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.9rem;align-items:center}
-.gs-sw{width:1.75rem;height:1.75rem;border-radius:.45rem;border:0;cursor:pointer;box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft)}
-.gs-sw.is-on{box-shadow:0 0 0 .16rem var(--g-surface),0 0 0 .32rem var(--g-ink)}
-.gs-color{width:2.6rem;height:2.6rem;border:0;padding:0;border-radius:50%;overflow:hidden;cursor:pointer;background:none}
-.gs-color::-webkit-color-swatch-wrapper{padding:0}.gs-color::-webkit-color-swatch{border:0;border-radius:50%}
-.gs-switchrow{display:flex;align-items:center;gap:.55rem;font-weight:700;font-size:var(--g-fs-sm)}
-.gs-side{display:flex;flex-direction:column;gap:1rem}
-.gs-side .gs-acts .g-btn{flex:1}
-
-/* capes */
-.gs-capes{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:1.3rem 1rem}
-.gs-cape{display:flex;flex-direction:column;gap:.45rem;background:none;border:0;padding:0;cursor:pointer;color:inherit;text-align:center}
-.gs-cape-tile{aspect-ratio:1/1;border-radius:var(--g-r-cover);background:var(--g-surface);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft);display:grid;place-items:center;transition:transform var(--g-dur-2) var(--g-ease),box-shadow var(--g-dur-2) var(--g-ease)}
-.gs-cape:hover .gs-cape-tile,.gs-cape.is-on .gs-cape-tile{transform:translate(calc(var(--g-lift) * -1),calc(var(--g-lift) * -1));box-shadow:var(--g-lift) var(--g-lift) 0 var(--g-shadow-hard)}
-.gs-cape-tile img{width:38%;image-rendering:pixelated;border-radius:.2rem}
-.gs-cape b{font-weight:700;color:var(--g-accent-text)}
-.gs-cape span{font-size:var(--g-fs-sm);color:var(--g-text-2)}
-.gs-year{margin:2.5rem 0 1rem;font:700 var(--g-fs-2xl)/1 var(--g-font-fun)}
-.gs-capehead{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:2rem;align-items:center}
-
-/* faq */
-.gs-faq{display:flex;flex-direction:column;gap:.6rem;max-width:46rem}
-.gs-faq details{background:var(--g-surface);border-radius:var(--g-r-lg);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft)}
-.gs-faq summary{cursor:pointer;list-style:none;padding:1rem 1.2rem;font-weight:800;font-size:var(--g-fs-lg);display:flex;justify-content:space-between;gap:1rem;align-items:center}
-.gs-faq summary::-webkit-details-marker{display:none}
-.gs-faq summary::after{content:"+";font:700 1.5rem/1 var(--g-font-fun);color:var(--g-muted)}
-.gs-faq details[open] summary::after{content:"−"}
-.gs-faq p{margin:0;padding:0 1.2rem 1.1rem;color:var(--g-text-2);line-height:1.5}
-
-.gs-empty{text-align:center;color:var(--g-muted);padding:3rem 0}
-
-@media (max-width:760px){
-  .gs-gamead{grid-template-columns:1fr}
-  .gs-packs{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem .8rem}
-  .gs-rtm{padding:1.1rem}
-  .gs-rtm-out{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
-  .gs-rtm-acts{grid-column:1/-1}
-  .gs-rtm-items{grid-template-columns:1fr}
-  .gs-server .gs-sv-tags{display:none}
-  .gs-detail,.gs-editor,.gs-capehead{grid-template-columns:1fr}
-  .gs-server{grid-template-columns:2.6rem 1fr;gap:.6rem .75rem}
-  .gs-server .gs-num{display:none}
-  .gs-sv-acts{grid-column:1/-1;justify-content:flex-start}
-  .gs-hero h1{max-width:12ch}
-  .gs-search{flex-direction:column}
-  .gs-ad{flex-wrap:wrap;gap:.6rem .9rem}
-  .gs-ad-art{width:2.8rem;height:2.8rem;font-size:1.3rem}
-  .gs-ad-text{flex:1 1 9rem;padding-right:2.2rem}
-  .gs-ad>.g-btn{margin-top:0;width:100%}
-  .gs-skins{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
 </style>
 </head>
 <body class="g-root">
@@ -267,146 +228,60 @@ button{font:inherit}
 <nav class="g-nav" aria-label="Grug Digital">
   <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
   <div class="g-nav-links">
-    <a class="g-btn g-btn--primary g-btn--sm" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
+    <a href="/mcskins/"><i data-g-icon="person"></i>Skins</a>
+    <a class="g-btn g-btn--primary g-btn--sm c-gold" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
     <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
   </div>
 </nav>
-<nav class="gs-tabs" aria-label="Minecraft"><div><a href="/skins/" data-nav="skins"><i data-g-icon="person"></i>Skins</a><a href="/skins/#/editor" data-nav="editor"><i data-g-icon="pencil"></i>Editor</a><a href="/skins/#/servers" data-nav="servers"><i data-g-icon="globe"></i>Servers</a><a href="/skins/#/capes" data-nav="capes"><i data-g-icon="trophy"></i>Capes</a><a href="/skins/#/faq" data-nav="faq"><i data-g-icon="book"></i>FAQ</a></div></nav>
 
-<main id="app"></main>
+<main class="c-main"><div class="c-tool" id="tool">
+  <h1>Roblox to Minecraft skin converter</h1>
 
-<footer class="g-footer">
-  <span class="g-brandmark" aria-hidden="true"></span>
-  <p class="g-footer-small">© 2026 Grug Digital. Not sponsored or endorsed by Roblox Corporation. Not an official Minecraft product: not approved by or associated with Mojang or Microsoft.</p>
-  <div class="g-footer-cols">
-    <ul>
-      <li><a href="/packs/">Packs</a></li>
-      <li><a href="/skins/">Minecraft skins</a></li>
-      <li><a href="/skins/#/servers">Minecraft servers</a></li>
-      <li><a href="/skins/#/capes">Minecraft capes</a></li>
-      <li><a href="/gold/">Grug Gold</a></li>
-      <li><a href="/wallet/">Wallet</a></li>
-    </ul>
-    <ul>
-      <li><a href="/toolbox/">Tools</a></li>
-      <li><a href="/roblox-to-minecraft/">Roblox to Minecraft skin converter</a></li>
-      <li><a href="/studio/">Character Studio</a></li>
-      <li><a href="/restaurants/">For restaurants</a></li>
-    </ul>
-    <ul>
-      <li><a href="https://discord.gg/3ENePvNGJy" rel="noopener">Discord</a></li>
-      <li><a href="https://polysw.itch.io/" rel="noopener">itch.io</a></li>
-      <li><a href="https://www.youtube.com/@PolySwitchOfficial" rel="noopener">YouTube</a></li>
-    </ul>
-    <ul>
-      <li><a href="/directory/">Site directory</a></li>
-      <li><a href="/history/">Site history</a></li>
-      <li><a href="/support.html">Help</a></li>
-      <li><a href="/privacy.html">Privacy</a></li>
-      <li><a href="/terms.html">Terms</a></li>
-    </ul>
-  </div>
+  <section class="c-box is-in" data-g-accent="orange" aria-labelledby="hIn">
+    <div class="c-top"><h2 id="hIn">Roblox</h2><div class="g-seg" id="rtmMode" role="group" aria-label="Start from"><button type="button" data-m="avatar" aria-pressed="true">Avatar</button><button type="button" data-m="clothes" aria-pressed="false">Clothes</button></div></div>
+    <div class="c-pic c-in is-empty" id="rtmIn"><span class="c-wait"><i data-g-icon="person"></i></span><img id="rtmAv" alt="" hidden><span class="g-pill c-who" id="rtmName" hidden></span>
+      <label class="c-drop" id="rtmDrop" hidden><i data-g-icon="shirt"></i><b>Drop a shirt or pants picture</b><span class="g-btn g-btn--ink g-btn--sm">Choose a picture</span><input type="file" accept="image/*" id="rtmFile"></label></div>
+    <form class="c-form" id="rtmForm" action="/skins/"><input class="g-input g-input--pill" name="u" placeholder="Your Roblox username" aria-label="Your Roblox username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" enterkeyhint="go" required><button class="g-btn g-btn--ink" id="rtmGo"><i data-g-icon="magic_wand"></i><span>Make my skin</span></button></form>
+    <div class="c-pick" id="rtmTry"></div>
+    <div class="c-pick" id="rtmTryClothes" hidden><span>Try</span><button type="button" data-ex="blue-jacket" data-k="shirt" aria-label="Blue jacket"><img src="/agents/minecraft/roblox-examples/blue-jacket.png" alt="" loading="lazy"></button><button type="button" data-ex="suit-jacket" data-k="shirt" aria-label="Suit jacket"><img src="/agents/minecraft/roblox-examples/suit-jacket.png" alt="" loading="lazy"></button><button type="button" data-ex="jeans" data-k="pants" aria-label="Jeans"><img src="/agents/minecraft/roblox-examples/jeans.png" alt="" loading="lazy"></button><button type="button" data-ex="cami-and-shorts" data-k="pants" aria-label="Cami and shorts"><img src="/agents/minecraft/roblox-examples/cami-and-shorts.png" alt="" loading="lazy"></button>
+    <a href="https://www.roblox.com/catalog?taxonomy=2a2rf9qyeTd8W5iegK2Prc&amp;salesTypeFilter=1" target="_blank" rel="noopener" aria-label="Find shirts on Roblox"><span class="w">Find </span>shirts<i data-g-icon="arrow_up_right"></i></a><a href="https://www.roblox.com/catalog?taxonomy=49cFNAJWuwiJJVUSADG6DR&amp;salesTypeFilter=1" target="_blank" rel="noopener" aria-label="Find pants on Roblox"><span class="w">Find </span>pants<i data-g-icon="arrow_up_right"></i></a></div>
+    <div class="c-ask" id="rtmAsk" role="group" aria-label="What is it?" hidden><img alt=""><span>What is it?</span><div><button type="button" class="g-btn g-btn--ink g-btn--sm" data-k="shirt">Shirt</button><button type="button" class="g-btn g-btn--ink g-btn--sm" data-k="tshirt">T-shirt</button><button type="button" class="g-btn g-btn--ink g-btn--sm" data-k="pants">Pants</button></div></div>
+  </section>
+  <span class="c-arrow" aria-hidden="true"><i data-g-icon="arrow_right"></i></span>
+
+  <section class="c-box is-out" data-g-accent="lime" aria-labelledby="hOut">
+    <div class="c-top"><h2 id="hOut">Minecraft</h2><div class="g-seg" id="rtmRes" role="group" aria-label="Skin size"><button type="button" data-r="64" aria-pressed="true">Standard</button><button type="button" data-r="128" aria-pressed="false">HD</button></div></div>
+    <div class="c-pic c-out" id="rtmOut"><span class="c-wait"><i data-g-icon="cube"></i></span><div class="c-stage" id="rtmStage"></div></div>
+    <button type="button" class="g-btn c-dl" id="rtmDl"><i data-g-icon="arrow_down_to_bracket"></i>Download</button>
+    <div class="c-fits"><span>Works in</span><span class="g-pill" id="fitJava">Java</span><span class="g-pill">Bedrock</span></div>
+  </section>
+
+  <nav class="c-next" aria-label="Use this skin"><a id="rtmEdit" data-g-accent="yellow" href="/mcskins/#/editor"><i data-g-icon="pencil"></i>Edit</a><a id="rtmMake" data-g-accent="pink" href="/sketch/"><i data-g-icon="shirt"></i>Make UGC</a><a id="rtmPlay" data-g-accent="blue" href="/roblox-to-minecraft/convert/"><i data-g-icon="play"></i>Play</a></nav>
+</div></main>
+
+<footer class="c-foot">
+  <p>© 2026 Grug Digital. Not sponsored or endorsed by Roblox Corporation. Not an official Minecraft product: not approved by or associated with Mojang or Microsoft.</p>
+  <nav aria-label="More"><a class="x" href="https://discord.gg/3ENePvNGJy" rel="noopener">Discord</a><a class="x" href="https://polysw.itch.io/" rel="noopener">itch.io</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/directory/">Directory</a></nav>
+  <div class="c-jub" data-gj-host></div>
 </footer>
 
 <script src="/static/grug/grug.js"></script>
 <script src="/static/grug/menu.js" defer></script>
 <script src="/static/grug/jub.js" defer></script>
 <script src="/static/vendor/skinview3d-3.4.2.bundle.js"></script>
-<script src="/skins/data.js"></script>
+<script src="/skins/visit.js"></script>
 <script>
 (function(){
 'use strict';
-var DISCORD='https://discord.gg/3ENePvNGJy', RTM='/roblox-to-minecraft/', ITCH='https://polysw.itch.io/';
-var TODAY=new Date(2026,11,13);
-var app=document.getElementById('app');
-var hasViewer=typeof window.skinview3d!=='undefined';
-var viewers=[];
+var $=function(id){return document.getElementById(id);},tool=$('tool');
+var VISIT=GrugVisit.v,visitStep=GrugVisit.step,rtmDbSet=GrugVisit.dbSet;   // the visit line: /skins/visit.js
+var CALM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,TOUCH=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
+VISIT.tabs.skins=1;visitStep('skins');
 
 /* ---------- little helpers ---------- */
-function rng(seed){var t=seed>>>0;return function(){t+=0x6D2B79F5;var r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296;};}
-function pick(r,a){return a[Math.floor(r()*a.length)];}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function fmt(n){return n.toLocaleString('en-US');}
-function hex2rgb(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
-function shade(h,f){var c=hex2rgb(h).map(function(v){return Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f)));});return'#'+c.map(function(v){return('0'+v.toString(16)).slice(-2);}).join('');}
-function age(d){if(d<1)return Math.max(1,Math.round(d*24))+'h';if(d<30)return d.toFixed(1)+'d';return Math.round(d/30)+'mo';}
-function dateOf(daysAgo){var d=new Date(TODAY.getTime()-daysAgo*864e5);return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
-
-/* ---------- the Minecraft skin layout (64 x 64) ---------- */
 function faces(u,v,w,h,d){return{top:[u+d,v,w,d],bottom:[u+d+w,v,w,d],right:[u,v+d,d,h],front:[u+d,v+d,w,h],left:[u+d+w,v+d,d,h],back:[u+2*d+w,v+d,w,h]};}
 var BOX={head:[0,0,8,8,8],hat:[32,0,8,8,8],body:[16,16,8,12,4],jacket:[16,32,8,12,4],rarm:[40,16,4,12,4],rsleeve:[40,32,4,12,4],larm:[32,48,4,12,4],lsleeve:[48,48,4,12,4],rleg:[0,16,4,12,4],rpants:[0,32,4,12,4],lleg:[16,48,4,12,4],lpants:[0,48,4,12,4]};
-var SIDES=['right','front','left','back'];
-
-var PAL={
-  skin:['#F3D2B8','#E7B48F','#CF9668','#B17449','#8A5636','#5C3823'],
-  hair:{Black:'#1E1B1B',Brown:'#5B3A22',Blonde:'#E2BF5F',Red:'#A8401F',White:'#ECE9E2',Pink:'#F08CB8',Blue:'#3D63D6',Purple:'#7B3FD1',Green:'#3F9A4F'},
-  cloth:{Red:'#C8352E',Blue:'#2F4BE0',Green:'#2C7D46',Black:'#26232A',White:'#ECEBE6',Pink:'#FF8FC2',Purple:'#6C00FF',Yellow:'#FFC833',Orange:'#EF5023',Teal:'#4FD8C4',Brown:'#7A4B2A',Grey:'#7D7F86'}
-};
-var ADJ={Red:'Ember',Blue:'Ocean',Green:'Moss',Black:'Shadow',White:'Snow',Pink:'Bubblegum',Purple:'Royal',Yellow:'Sunny',Orange:'Pumpkin',Teal:'Mint',Brown:'Cocoa',Grey:'Stone'};
-var NOUN={tee:['Miner','Builder','Crafter','Wanderer'],hoodie:['Hoodie','Gamer','Skater'],suit:['Agent','Boss','Butler'],overalls:['Farmer','Gardener'],jacket:['Drifter','Rider','Rebel'],armor:['Knight','Guard','Paladin']};
-var MAKERS=['pixelmoss','blockbyte','ember_draws','noodlecraft','cubicfern','skinsbyjo','lunapix','gravelgal','tofutiles','dirtydiamond','mintmallow','oakandink','bitbuddy','creeperkay','sproutpix'];
-
-function makeSkin(seed,opt){
-  opt=opt||{};
-  var r=rng(seed),c=document.createElement('canvas');c.width=c.height=64;
-  var g=c.getContext('2d');
-  var tone=opt.tone||pick(r,PAL.skin);
-  var hairName=opt.hair||pick(r,Object.keys(PAL.hair)),hair=PAL.hair[hairName];
-  var style=opt.style||pick(r,['short','long','bangs','buzz','short']);
-  var outfit=opt.outfit||pick(r,['tee','hoodie','suit','overalls','jacket','armor','tee','hoodie']);
-  var topName=opt.top||pick(r,Object.keys(PAL.cloth));
-  if(outfit==='suit')topName=opt.top||pick(r,['Black','Blue','Grey','Purple','Green']);
-  var top=PAL.cloth[topName];
-  var botName=opt.bottom||pick(r,['Blue','Black','Grey','Brown','White','Green']),bot=PAL.cloth[botName];
-  if(outfit==='armor'){top='#A4A7AE';bot='#8E9198';topName='Grey';}
-  var shoe=pick(r,['#2A2520','#ECEBE6','#5B3A22','#C8352E']);
-  var acc=opt.acc||pick(r,['none','none','none','cap','headphones','mask','glasses']);
-  var accName=pick(r,Object.keys(PAL.cloth)),accCol=PAL.cloth[accName];
-  var eye=pick(r,['#2F4BE0','#2C7D46','#5B3A22','#1E1B1B','#8A5CFF']);
-  function px(x,y,col){var k=(r()-.5)*.09;g.fillStyle=shade(col,k);g.fillRect(x,y,1,1);}
-  function rect(x,y,w,h,col){for(var j=0;j<h;j++)for(var i=0;i<w;i++)px(x+i,y+j,col);}
-  function all(b,col){var F=faces.apply(null,BOX[b]);for(var k in F)rect.apply(null,F[k].concat([col]));}
-  function rows(b,y0,y1,col,which){var F=faces.apply(null,BOX[b]);(which||SIDES).forEach(function(s){var f=F[s];rect(f[0],f[1]+y0,f[2],Math.min(y1,f[3])-y0,col);});}
-  function fr(b,s){return faces.apply(null,BOX[b])[s];}
-  /* head */
-  all('head',tone);
-  rect.apply(null,fr('head','top').concat([hair]));
-  var hl={short:2,long:2,bangs:3,buzz:1}[style]||2;
-  rows('head',0,hl,hair,['right','left','back']);
-  rows('head',0,style==='bangs'?2:1,hair,['front']);
-  if(style==='long'){rows('head',0,8,hair,['back']);rows('head',0,7,hair,['right','left']);var lf=fr('head','left'),rf=fr('head','right');rect(lf[0],lf[1]+2,2,5,tone);rect(rf[0]+6,rf[1]+2,2,5,tone);}
-  if(style==='bangs'){var hf=fr('head','front');px(hf[0]+7,hf[1]+2,hair);px(hf[0],hf[1]+2,hair);}
-  var f0=fr('head','front'),fx=f0[0],fy=f0[1];
-  g.fillStyle='#FFFFFF';g.fillRect(fx+1,fy+4,1,1);g.fillRect(fx+6,fy+4,1,1);
-  g.fillStyle=eye;g.fillRect(fx+2,fy+4,1,1);g.fillRect(fx+5,fy+4,1,1);
-  g.fillStyle=shade(tone,-.28);g.fillRect(fx+3,fy+6,2,1);
-  g.fillStyle=shade(hair,-.1);g.fillRect(fx+1,fy+3,2,1);g.fillRect(fx+5,fy+3,2,1);
-  /* body + arms */
-  ['rarm','larm'].forEach(function(a){all(a,tone);});
-  all('body',top);
-  var bf=fr('body','front');
-  function sleeves(n){['rarm','larm'].forEach(function(a){rows(a,0,n,top);rect.apply(null,fr(a,'top').concat([top]));});}
-  if(outfit==='tee'){sleeves(4);rect(bf[0]+3,bf[1],2,1,tone);rows('body',11,12,bot);}
-  if(outfit==='hoodie'){sleeves(11);rect(bf[0]+2,bf[1]+7,4,3,shade(top,-.15));rect(bf[0]+2,bf[1]+1,1,3,shade(top,.35));rect(bf[0]+5,bf[1]+1,1,3,shade(top,.35));}
-  if(outfit==='suit'){sleeves(11);rect(bf[0]+2,bf[1],4,6,'#ECEBE6');rect(bf[0]+3,bf[1]+1,2,6,pick(r,['#C8352E','#26232A','#2F4BE0']));['rarm','larm'].forEach(function(a){rows(a,10,11,'#ECEBE6');});}
-  if(outfit==='overalls'){sleeves(4);rows('body',4,12,bot);rect(bf[0]+1,bf[1],1,4,bot);rect(bf[0]+6,bf[1],1,4,bot);rect(bf[0]+3,bf[1]+5,2,2,shade(bot,-.2));}
-  if(outfit==='jacket'){sleeves(11);rect(bf[0]+3,bf[1],2,11,pick(r,['#ECEBE6','#26232A','#FFC833']));rows('body',11,12,bot);}
-  if(outfit==='armor'){sleeves(12);rect(bf[0]+1,bf[1]+1,6,5,shade(top,.12));rect(bf[0]+3,bf[1]+7,2,3,shade(top,-.18));['rarm','larm'].forEach(function(a){rows(a,0,4,shade(top,.12));});}
-  /* legs */
-  ['rleg','lleg'].forEach(function(l){all(l,bot);rows(l,10,12,shoe);rect.apply(null,fr(l,'bottom').concat([shoe]));});
-  /* hat layer */
-  g.clearRect(32,0,32,16);
-  if(acc==='cap'){rect.apply(null,fr('hat','top').concat([accCol]));rows('hat',0,2,accCol);var hf2=fr('hat','front');rect(hf2[0],hf2[1]+2,8,1,shade(accCol,-.2));}
-  if(acc==='headphones'){var tf=fr('hat','top');rect(tf[0],tf[1]+3,8,2,'#26232A');['right','left'].forEach(function(s){var q=fr('hat',s);rect(q[0]+2,q[1],4,2,'#26232A');rect(q[0]+2,q[1]+2,4,4,accCol);});}
-  if(acc==='mask'){rows('hat',5,8,accCol,['front']);['right','left'].forEach(function(s){var q=fr('hat',s);rect(s==='right'?q[0]+6:q[0],q[1]+5,2,2,accCol);});}
-  if(acc==='glasses'){var gf=fr('hat','front');g.fillStyle='#1E1B1B';g.fillRect(gf[0],gf[1]+4,8,1);g.fillStyle=shade(accCol,-.35);g.fillRect(gf[0]+1,gf[1]+4,2,1);g.fillRect(gf[0]+5,gf[1]+4,2,1);}
-  var tags=[topName,{tee:'Tee',hoodie:'Hoodie',suit:'Suit',overalls:'Overalls',jacket:'Jacket',armor:'Armor'}[outfit],hairName+' Hair'];
-  if(acc!=='none')tags.push(acc[0].toUpperCase()+acc.slice(1));
-  var name=(ADJ[topName]||'Iron')+' '+pick(r,NOUN[outfit]);
-  return{canvas:c,tags:tags,name:name};
-}
-
-/* a 3/4 view of a skin, drawn from its texture */
 function renderIso(tex,s,slim){
   s=s||8;var k=s/2,c=document.createElement('canvas');c.width=19*s;c.height=37*s;
   var g=c.getContext('2d');g.imageSmoothingEnabled=false;
@@ -421,151 +296,15 @@ function renderIso(tex,s,slim){
   [['rarm',ax,8,'rsleeve'],['rleg',4,20,'rpants'],['lleg',8,20,'lpants'],['body',4,8,'jacket'],['larm',12,8,'lsleeve'],['head',4,0,'hat']].forEach(function(p){box(p[0],p[1],p[2]);box(p[3],p[1],p[2],1);});
   g.setTransform(1,0,0,1,0,0);return c;
 }
-function faceIcon(tex){var c=document.createElement('canvas');c.width=c.height=8;var g=c.getContext('2d');g.drawImage(tex,8,8,8,8,0,0,8,8);g.drawImage(tex,40,8,8,8,0,0,8,8);return c.toDataURL();}
-
-/* ---------- the catalogue (skins/data.js) ---------- */
-var D=window.GS_DATA||{skins:[],capes:{},servers:[]};
-var UPDATED=D.updated?new Date(D.updated+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
-var SKINS=D.skins.map(function(s){return{id:s.id,nid:s.nid,first:s.first,tags:s.tags,accent:s.accent,slim:s.model==='slim',model:s.model==='slim'?'Slim':'Classic',kind:s.tags[0]||'Minecraft skin',tex:null};});
-var imgCache={};
-function thumb(s){return imgCache[s.id]||(imgCache[s.id]=renderIso(s.tex,8,s.slim).toDataURL());}
-var TAGS=(function(){var n={};SKINS.forEach(function(s){s.tags.forEach(function(t){n[t]=(n[t]||0)+1;});});return Object.keys(n).sort(function(a,b){return n[b]-n[a];}).slice(0,20);})();
 function loadImg(src){return new Promise(function(ok){var im=new Image();im.onload=function(){ok(im);};im.onerror=function(){ok(null);};im.src=src;});}
 function toCanvas(im){var c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);return c;}
-var SERVERS=D.servers.map(function(s,i){return Object.assign({id:i+1},s);});
 
-/* every cape Mojang has handed out, by date (from the Minecraft Wiki); colours here are stand-ins */
-var CAPES=[
-  ['Mojang (Classic)','2010-12-20','Mojang staff','#B02E26'],['Millionth Customer','2011-01-12','A gift to one player','#3C6DB0'],['dB','2011-04-21','A gift to one player','#2D2D33'],['Snowman','2011-08-19','A gift to one player','#E8EEF2'],
-  ['MineCon 2011','2011-10-10','MineCon attendees','#4A6E2E'],['Translator','2012-05-16','Volunteer translators','#C9A227'],['MineCon 2012','2012-11-24','MineCon attendees','#7A2B2B'],
-  ['MineCon 2013','2013-10-30','MineCon attendees','#2E5F86'],['Scrolls','2014-11-07','Scrolls champions','#8B6B3E'],['Mojira Moderator','2014-12-25','Bug tracker moderators','#E0E0E0'],
-  ['Spade','2015','A gift to one player','#3A3A3A'],['Translator (Chinese)','2015-06-04','Volunteer translators','#C23B2E'],['MineCon 2015','2015-07-09','MineCon attendees','#2A4E8F'],['Mojang','2015-10-07','Mojang staff','#D9442E'],['Realms Mapmaker','2015-12-15','Realms map makers','#3FA3C4'],
-  ['Cobalt','2016-02-01','Cobalt champions','#2F5BB7'],['Prismarine','2016-06-20','A gift to one player','#5FB3A3'],['MineCon 2016','2016-09-26','MineCon attendees','#C8532B'],
-  ['Turtle','2018-02-05','A gift to one player','#5C9C4A'],['Founder’s','2019-10-29','Early Bedrock promo','#7C5AC2'],['Pan','2020-02-12','Free for everyone','#E3A548'],
-  ['Birthday','2021-04-30','A gift to one player','#E96FA3'],['Migrator','2021-07-09','Moved to a Microsoft account','#3B7DC4'],['Mojang Studios','2021-07-25','Mojang staff','#D9442E'],
-  ['Vanilla','2022-08-31','Owning both editions','#E9DFC6'],['Cherry Blossom','2023-10-26','Event server','#F2A7C3'],
-  ['15th Anniversary','2024-05-17','Anniversary promo','#5BB04B'],['Purple Heart','2024-07-01','Promo','#7B3FD1'],['Follower’s','2024-07-01','Promo','#4FA3D9'],['MCC 15th Year','2024-08-05','MC Championship promo','#E8B13A'],['Minecraft Experience','2024-10-23','Minecraft Experience visitors','#3E6BB5'],['Mojang Office','2024-12-13','Promo','#C94B3A'],
-  ['Home','2025-03-18','Promo','#8DB35A'],['Yearn','2025-04-02','A Minecraft Movie event server','#4B8BC9'],['Common','2025-05-06','Owning the game','#9A9A9A'],['Copper','2025-10-15','Promo','#C8743F'],['Zombie Horse','2025-12-18','Promo','#5F7A4A'],
-  ['Moonlight Trail','2026-05-27','In-person event','#2E3A70'],['Crafter','2026-05-30','In-person event','#B8743A'],['Aurora','2026-09-29','Promo','#46C2A8'],['Hero','2026-09-29','Minecraft Dungeons II','#C23B3B'],['Twisted','2026-09-29','Dungeons II preorders','#5B3A8C'],['Snow Golem','2026-12-01','Promo','#F0F2F4'],
-  ['Translator (Japanese)','2013-10-11','A gift to one player','#C23B2E'],['Menace','','Promo','#3A3A44'],['Builder','','Not announced','#D9A441']
-].map(function(a,i){return{id:i+1,name:a[0],date:a[1],how:a[2],col:a[3],file:D.capes[a[0]]||null,img:null};});
-
-/* a cape with no texture yet gets a plain grey stand-in */
-function capeTex(c){
-  if(c.img)return toCanvas(c.img);
-  var t=document.createElement('canvas');t.width=64;t.height=32;var g=t.getContext('2d');g.fillStyle='#BDBDB8';g.fillRect(0,0,22,17);return t;
-}
-function capeFace(c){var t=capeTex(c),k=t.width/64,o=document.createElement('canvas');o.width=10;o.height=16;var g=o.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(t,1*k,1*k,10*k,16*k,0,0,10,16);return o.toDataURL();}
-
-/* ---------- our own itch.io packs and games (D.ads, from polysw.itch.io) ----------
-   Shown where they fit what you're looking at (the owner's call, December 2026): hats, accessories and characters next to
-   skins, games between servers, a broad mix on Capes and FAQ. Always marked Ad, always still. */
-var ADS2=D.ads||[],ACC_OF={acc:'pink',char:'yellow',game:'blue',tool:'purple',pets:'teal',kit:'orange'},WHAT={acc:'avatar accessories',char:'characters',game:'free game',tool:'free tool',pets:'pets',kit:'game kit'};
-function shuffled(a,seed){var r=rng(seed),b=a.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=b[i];b[i]=b[j];b[j]=t;}return b;}
-var SEED=Date.now()&0xffff;
-function adsOf(kinds,n,seed){var l=ADS2.filter(function(a){return kinds.indexOf(a.kind)>-1;});return shuffled(l,SEED+(seed||0)).slice(0,n);}
-function mixOf(n,seed){var by={};shuffled(ADS2,SEED+(seed||0)).forEach(function(a){(by[a.kind]=by[a.kind]||[]).push(a);});var ks=Object.keys(by),out=[];
-  for(var i=0;out.length<n&&i<40;i++){var k=ks[i%ks.length];if(by[k].length)out.push(by[k].shift());}return out;}
-/* The itch.io ads take turns (the owner's call, December 2026): each slot moves on to another game or pack every few
-   seconds, with its cover playing (the covers are animated GIFs). Each place keeps its own kind first (accessories and
-   characters beside skins, games between servers) and mixes the rest in. A slot holds still while it is pointed at or
-   focused, off screen, or the tab is hidden; for people who ask for less motion, nothing turns and covers show their
-   first frame. */
-var STILL=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-ADS2.forEach(function(a,i){a.i=i;});
-function cover(a){return STILL?'<canvas width="315" height="250" data-cover="'+esc(a.cover)+'" aria-label="'+esc(a.title)+'"></canvas>':'<img src="'+esc(a.cover)+'" alt="'+esc(a.title)+'" width="315" height="250" loading="lazy" referrerpolicy="no-referrer">';}
-// the order a place goes through: what it starts with, then its own kinds and the rest, `own` of its own to one other
-function adSeq(first,kinds,own,seed){var used={},out=[];first.forEach(function(a){used[a.i]=1;out.push(a);});
-  var r=shuffled(ADS2,SEED+97+(seed||0)).filter(function(a){return !used[a.i];}),mine=r.filter(function(a){return kinds.indexOf(a.kind)>-1;}),rest=r.filter(function(a){return kinds.indexOf(a.kind)<0;});
-  while(mine.length||rest.length){for(var k=0;k<own&&mine.length;k++)out.push(mine.shift());if(rest.length)out.push(rest.shift());}
-  return out.map(function(a){return a.i;}).join(',');}
-function packCard(a,k){return '<a class="gs-pack" data-g-accent="'+ACC_OF[a.kind]+'" href="'+esc(a.url)+'" target="_blank" rel="noopener sponsored"'+(k!=null?' data-slot="'+k+'"':'')+'><div class="gs-cov">'+cover(a)+'<span class="g-pill g-pill--sm">Ad</span></div>'+
-  '<p class="g-title"><b>'+esc(a.title)+'</b><span class="g-by">'+WHAT[a.kind]+' on itch.io</span></p></a>';}
-function adSwap(el,a){
-  if(!a||el.getAttribute('href')===a.url)return;
-  var im=new Image();im.referrerPolicy='no-referrer';
-  im.onload=im.onerror=function(){
-    el.classList.add('is-swap');
-    setTimeout(function(){
-      el.href=a.url;el.setAttribute('data-g-accent',ACC_OF[a.kind]);
-      var c=el.querySelector('.gs-cov img');if(c){c.src=a.cover;c.alt=a.title;}
-      if(el.classList.contains('gs-gamead')){el.querySelector('.gs-ga-t').textContent=a.title;el.querySelector('p').textContent=a.text;
-        el.querySelector('.gs-ga-go').innerHTML=a.kind==='game'?'<i data-g-icon="play"></i>Play free on itch.io':'<i data-g-icon="arrow_right"></i>See it on itch.io';
-        paintIcons(el);if(window.GRUG)GRUG.hydrate(el);}
-      else{el.querySelector('.g-title b').textContent=a.title;el.querySelector('.g-by').textContent=WHAT[a.kind]+' on itch.io';}
-      el.classList.remove('is-swap');
-    },230);
-  };
-  im.src=a.cover;
-}
-if(!STILL)setInterval(function(){
-  if(document.hidden)return;
-  document.querySelectorAll('[data-seq]').forEach(function(g){
-    var b=g.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight||!b.height)return;
-    if(g.matches(':hover')||g.contains(document.activeElement))return;
-    var seq=g.getAttribute('data-seq').split(',').map(Number),slots=g.hasAttribute('data-slot')?[g]:[].slice.call(g.querySelectorAll('[data-slot]')),n=slots.length,t=(+g.getAttribute('data-t')||0)+1;
-    if(!n||seq.length<=n)return;g.setAttribute('data-t',t);
-    slots.forEach(function(el,k){setTimeout(function(){adSwap(el,ADS2[seq[(t*n+k)%seq.length]]);},k*380);});
-  });
-},6000);
-// Grug Gold: when /gold/packs.json has packs to download, a Gold card goes first ("2 free every month")
-var GOLD_N=0,goldReady=fetch('/gold/packs.json').then(function(r){return r.json();}).then(function(j){GOLD_N=(j.packs||[]).filter(function(p){return p.file;}).length;}).catch(function(){});
-function goldCard(){return '<a class="gs-pack" data-g-accent="purple" href="/gold/#packs"><div class="gs-cov" style="display:grid;place-items:center;text-align:center;color:var(--g-on-accent)"><div><i data-g-icon="gem" style="font-size:3rem"></i><div style="font:900 var(--g-fs-2xl)/1 var(--g-font);margin-top:.4rem">2 FREE</div><div style="font-weight:700">every month</div></div></div>'+
-  '<p class="g-title"><b>Free with Grug Gold</b><span class="g-by">claim any 2 packs a month</span></p></a>';}
-function promo(title,list,seed){if(!list.length)return '';if(GOLD_N)list=list.slice(0,Math.max(1,list.length-1));
-  var kinds=[];list.forEach(function(a){if(kinds.indexOf(a.kind)<0)kinds.push(a.kind);});
-  return '<section class="gs-promo" aria-label="Ad"><div class="s-head"><h2 class="g-h3" style="margin:0">'+title+'</h2><span>Ad · from Grug Digital</span></div><div class="gs-packs" data-seq="'+adSeq(list,kinds,2,seed)+'">'+(GOLD_N?goldCard():'')+list.map(function(a,k){return packCard(a,k);}).join('')+'</div></section>';}
-function gameAd(a,seed){return '<a class="gs-gamead" data-g-accent="'+ACC_OF[a.kind]+'" href="'+esc(a.url)+'" target="_blank" rel="noopener sponsored" data-slot="0" data-seq="'+adSeq([a],['game'],1,seed)+'"><div class="gs-cov">'+cover(a)+'</div>'+
-  '<div><b><span class="gs-ga-t">'+esc(a.title)+'</span><span class="g-pill g-pill--sm">Ad</span></b><p>'+esc(a.text)+'</p><span class="g-btn g-btn--ink g-btn--sm gs-ga-go"><i data-g-icon="play"></i>Play free on itch.io</span></div></a>';}
-// a cover that moves is drawn once: its first frame (the picture isn't read, so no CORS is needed)
-function paintCovers(root){(root||document).querySelectorAll('canvas[data-cover]').forEach(function(c){var u=c.getAttribute('data-cover');c.removeAttribute('data-cover');var im=new Image();im.onload=function(){c.getContext('2d').drawImage(im,0,0,c.width,c.height);};im.src=u;});}
-
-/* ---------- building blocks ---------- */
-function skinCard(s,rank){
-  return '<a class="gs-skin" data-g-accent="'+s.accent+'" href="#/skin/'+s.id+'"><div class="gs-tile">'+(rank?'<span class="g-pill g-pill--sm gs-rank">#'+rank+'</span>':'')+
-    '<img src="/skins/renders/'+s.nid+'.webp" alt="Minecraft skin first worn by '+esc(s.first)+'" loading="lazy" width="400" height="500"></div>'+
-    '<p class="g-title"><b>'+esc(s.first)+'</b><span class="g-by">'+esc(s.kind)+'</span></p></a>';
-}
-function serverIcon(id){var c=document.createElement('canvas');c.width=c.height=8;var g=c.getContext('2d'),r=rng(id*97),cols=[pick(r,Object.values(PAL.cloth)),pick(r,Object.values(PAL.cloth)),'#ECEBE6'];
-  for(var y=0;y<8;y++)for(var x=0;x<4;x++){var col=r()<.55?cols[0]:(r()<.6?cols[1]:cols[2]);g.fillStyle=col;g.fillRect(x,y,1,1);g.fillRect(7-x,y,1,1);}return c.toDataURL();}
-function serverRow(s,n){
-  return '<div class="gs-server"><span class="gs-num">'+n+'</span><img class="gs-icon" src="'+(s.icon?'/skins/servers/'+s.icon:serverIcon(s.id))+'" alt="" width="64" height="64">'+
-    '<div class="gs-sv-main"><b>'+esc(s.name)+'</b><span class="gs-motd">'+esc(s.motd)+'</span><div class="gs-sv-tags">'+(s.mode?'<span class="g-pill g-pill--sm g-pill--soft">'+esc(s.mode)+'</span>':'')+(s.ver?'<span class="g-pill g-pill--sm g-pill--line">'+esc(s.ver)+'</span>':'')+'<span class="g-pill g-pill--sm g-pill--line">'+esc(s.ip)+'</span></div></div>'+
-    '<div class="gs-sv-acts">'+(s.site?'<a class="g-btn g-btn--sm" href="'+esc(s.site)+'" target="_blank" rel="noopener nofollow"><i data-g-icon="globe"></i>Website</a>':'')+
-    (s.discord?'<a class="g-btn g-btn--sm" data-g-accent="blue" href="'+esc(s.discord)+'" target="_blank" rel="noopener nofollow"><i data-g-icon="speech_bubble"></i>Discord</a>':'')+
-    '<button class="g-btn g-btn--sm g-btn--ink" data-copy="'+esc(s.ip)+'"><i data-g-icon="link"></i>Copy IP</button></div></div>';
-}
-function paintIcons(r){paintCovers(r);}
-
-/* ---------- 3D viewer ---------- */
-function makeViewer(stage,tex,opt){
-  opt=opt||{};
-  if(!hasViewer){var im=document.createElement('img');im.src=renderIso(tex,12).toDataURL();im.style.cssText='width:46%;margin:auto;display:block;padding-top:8%';stage.prepend(im);return null;}
-  var cv=document.createElement('canvas');stage.prepend(cv);
-  var v=new skinview3d.SkinViewer({canvas:cv,width:stage.clientWidth,height:stage.clientHeight});
-  v.loadSkin(tex,{model:opt.model||'default'});
-  if(opt.cape)v.loadCape(opt.cape);
-  v.fov=40;v.zoom=opt.zoom||.9;v.autoRotate=opt.rotate!==false;v.autoRotateSpeed=.6;
-  v.controls.enableZoom=false;v.controls.enablePan=false;
-  if(opt.back)v.playerObject.rotation.y=Math.PI-.55;
-  v.animation=opt.anim==='idle'?new skinview3d.IdleAnimation():new skinview3d.WalkingAnimation();
-  if(v.animation)v.animation.speed=.7;
-  var ro=new ResizeObserver(function(){v.width=stage.clientWidth;v.height=stage.clientHeight;});ro.observe(stage);
-  viewers.push({v:v,ro:ro});return v;
-}
-function poseSeg(v){if(!v)return'';return '<div class="g-seg" role="group" aria-label="Pose"><button data-pose="walk" class="is-on">Walk</button><button data-pose="idle">Idle</button><button data-pose="still">Still</button></div>';}
-function wirePose(root,v){root.querySelectorAll('[data-pose]').forEach(function(b){b.onclick=function(){root.querySelectorAll('[data-pose]').forEach(function(x){x.classList.toggle('is-on',x===b);});
-  var p=b.dataset.pose;v.animation=p==='walk'?new skinview3d.WalkingAnimation():p==='idle'?new skinview3d.IdleAnimation():null;if(v.animation)v.animation.speed=.7;v.autoRotate=p!=='still';};});}
-function clearViewers(){viewers.forEach(function(x){x.ro.disconnect();try{x.v.dispose();}catch(e){}});viewers=[];}
-
-/* ---------- pages ---------- */
-function joinCard(){return '<section class="s-sec g-card s-join"><h2 class="g-h2">Get new skins first</h2><div class="s-row"><a class="g-btn g-btn--primary" data-g-accent="blue" href="'+DISCORD+'" target="_blank" rel="noopener"><i data-g-icon="speech_bubble"></i>Join the Discord</a><a class="g-btn g-btn--primary" data-g-accent="orange" href="'+ITCH+'" target="_blank" rel="noopener"><i data-g-icon="heart"></i>Follow on itch.io</a></div></section>';}
-
-/* ---------- Roblox to Minecraft (the box at the top of Skins) ----------
+/* ---------- the converter ----------
    A username → /api/roblox (what they wear) → the converter's own engine in a hidden frame (/skins/engine/) → the skin
-   at x8 (64 x 64) and x16 (128 x 128). Nothing is kept: the last result stays only while the page is open. */
+   at x8 (64 x 64, "Standard") and x16 (128 x 128, "HD"). Nothing is kept but the last result, for this tab, so coming back
+   from the editor finds it ('grug.rtm.last'). */
 var RTM_API=(new URLSearchParams(location.search).get('api')||(/(^|\.)grugdigital\.com$|\.pages\.dev$/.test(location.hostname)?'':'https://grugdigital.com'))+'/api/roblox';
-var RTM={res:64,out:null,name:'',user:'',avatar:''},rtmEngine=null;
+var RTM={res:64,out:null,name:'',user:'',avatar:'',items:false,example:false},rtmEngine=null;
 function engine(){
   if(!rtmEngine)rtmEngine=new Promise(function(ok,no){var f=document.createElement('iframe');f.src='/skins/engine/';f.title='Converter';f.setAttribute('aria-hidden','true');f.tabIndex=-1;
     f.style.cssText='position:fixed;width:300px;height:300px;left:-10000px;top:0;border:0;visibility:hidden';
@@ -574,70 +313,66 @@ function engine(){
 }
 var engineQ=Promise.resolve();
 function engineDo(fn){var p=engineQ.then(function(){return engine();}).then(fn);engineQ=p.catch(function(){});return p;}
-function rtmBox(){
-  return '<section class="gs-rtm" data-g-accent="lime" aria-labelledby="rtmH"><div class="gs-rtm-in"><div class="gs-rtm-copy"><h2 id="rtmH">Roblox avatar to Minecraft skin</h2></div>'+
-    '<div class="gs-rtm-ask"><form class="gs-search" id="rtmForm" action="/skins/"><input class="g-input g-input--pill" name="u" value="'+esc(RTM.example?'':RTM.user)+'" placeholder="Your Roblox username" aria-label="Roblox username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" required>'+
-    '<button class="g-btn g-btn--ink" id="rtmGo"><i data-g-icon="magic_wand"></i><span>Make my skin</span></button></form>'+
-    '<a class="g-btn gs-rtm-ugc" id="rtmUgc" href="/sketch/"><i data-g-icon="pencil"></i>Generate Roblox and Minecraft UGC</a></div>'+
-    '<div class="gs-rtm-try" id="rtmTry"></div>'+
-    '<button type="button" class="gs-rtm-alt" id="rtmAlt" aria-expanded="false" aria-controls="rtmItems"><img src="/agents/minecraft/roblox-examples/blue-jacket.png" alt="">Use a shirt or pants instead</button></div>'+
-    '<div class="gs-rtm-items" id="rtmItems" hidden><div>'+
-      '<div class="g-seg" id="rtmKind" role="group" aria-label="What it is" style="margin-bottom:.7rem"><button type="button" data-k="shirt" class="is-on">Shirt</button><button type="button" data-k="tshirt">T-shirt</button><button type="button" data-k="pants">Pants</button></div>'+
-      '<form class="gs-search" id="rtmLinkForm" style="width:100%;margin-bottom:.7rem"><input class="g-input g-input--pill" name="l" placeholder="Paste a catalog link" aria-label="Roblox catalog link" autocomplete="off" spellcheck="false" inputmode="url"><button class="g-btn g-btn--ink" id="rtmLinkGo"><i data-g-icon="link"></i>Add</button></form>'+
-      '<label class="gs-drop" id="rtmDrop"><i data-g-icon="shirt"></i><span>Or drop a catalog picture here</span><span class="g-small">or tap to pick one</span><input type="file" accept="image/*" id="rtmFile" hidden></label></div>'+
-      '<div><ol class="gs-steps"><li>Open the Roblox catalog: <a href="https://www.roblox.com/catalog?taxonomy=2a2rf9qyeTd8W5iegK2Prc&amp;salesTypeFilter=1" target="_blank" rel="noopener">Shirts</a> or <a href="https://www.roblox.com/catalog?taxonomy=49cFNAJWuwiJJVUSADG6DR&amp;salesTypeFilter=1" target="_blank" rel="noopener">Pants</a>.</li>'+
-      '<li>Copy the item\u2019s link and paste it in the box. Or drag its picture onto the box below it.</li><li>Add a shirt and pants for a whole outfit. With a picture, pick Shirt, T-shirt or Pants first.</li><li>Download your skin, x8 or HD x16.</li></ol>'+
-      '<div class="gs-ex" style="margin-top:.8rem"><span class="g-small">Try one:</span>'+[['blue-jacket','shirt'],['suit-jacket','shirt'],['jeans','pants'],['cami-and-shorts','pants']].map(function(e){return '<button type="button" data-ex="'+e[0]+'" data-k="'+e[1]+'" aria-label="'+e[0].replace(/-/g,' ')+'"><img src="/agents/minecraft/roblox-examples/'+e[0]+'.png" alt=""></button>';}).join('')+'</div></div></div>'+
-    '<div class="gs-rtm-out" id="rtmOut" hidden><div class="gs-rtm-pic"><img id="rtmAv" alt=""></div><span class="gs-rtm-arrow"><i data-g-icon="arrow_right"></i></span><div class="gs-rtm-pic" id="rtmStage"></div>'+
-    '<div class="gs-rtm-acts"><b id="rtmName"></b><div class="g-seg" id="rtmRes" role="group" aria-label="Skin size"><button data-r="64">x8</button><button data-r="128">x16</button></div>'+
-    '<button class="g-btn g-btn--ink" id="rtmDl"><i data-g-icon="arrow_down_to_bracket"></i>Download</button>'+
-    '<div class="gs-rtm-more"><a class="g-btn" id="rtmEdit" href="#/editor?rtm=1"><i data-g-icon="pencil"></i>Edit this skin</a><a class="g-btn" id="rtmMake" href="/sketch/"><i data-g-icon="magic_wand"></i>Make UGC for this skin</a></div>'+
-    '<a class="g-btn" id="rtmPlay" href="/roblox-to-minecraft/convert/"><i data-g-icon="play"></i>Play in minigames</a></div></div></section>';
+
+/* the 3D skin: one viewer, reused */
+var view=null;
+function show3d(tex,face){   // face: a new skin starts from the front
+  var st=$('rtmStage');
+  if(view){try{view.loadSkin(tex,{model:'default'});if(face)view.playerWrapper.rotation.y=-.35;return;}catch(e){}}
+  st.textContent='';
+  try{
+    var cv=document.createElement('canvas');st.appendChild(cv);
+    view=new skinview3d.SkinViewer({canvas:cv,width:st.clientWidth,height:st.clientHeight});
+    view.loadSkin(tex,{model:'default'});view.fov=40;view.zoom=.84;view.autoRotate=!CALM;view.autoRotateSpeed=.5;view.playerWrapper.rotation.y=-.35;
+    view.controls.enableZoom=false;view.controls.enablePan=false;
+    if(!CALM){view.animation=new skinview3d.WalkingAnimation();view.animation.speed=.7;}
+    new ResizeObserver(function(){view.width=st.clientWidth;view.height=st.clientHeight;}).observe(st);
+  }catch(e){   // no WebGL: a flat picture
+    view=null;st.textContent='';var im=document.createElement('img');im.alt='';im.src=renderIso(tex,12).toDataURL();im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:1rem';st.appendChild(im);
+  }
 }
-/* Make UGC: Grug Sketch (/sketch/) dresses its mannequin in this skin ('grug.sketch.skin', read there) */
-function toSketch(url,name){
-  visitStep('go:/sketch/');
-  try{localStorage.setItem('grug.sketch.skin',JSON.stringify({url:url,name:name||''}));location.href='/sketch/?from=skins';}catch(x){location.href='/sketch/';}
+
+/* ---------- what is on screen ---------- */
+var STALE=false,MODE='avatar';   // avatar: a username; clothes: a catalog link or picture
+function setMode(m){
+  if(m!==MODE){MODE=m;$('rtmForm').u.value='';}
+  var c=m==='clothes',u=$('rtmForm').u,ph=c?'Paste a catalog link':'Your Roblox username';
+  document.querySelectorAll('#rtmMode button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.m===m));});
+  u.placeholder=ph;u.setAttribute('aria-label',ph);
+  $('rtmTry').hidden=c;$('rtmTryClothes').hidden=!c;$('rtmAsk').hidden=true;
+  if(c)demoStop();
+  goWord();paintIn();
 }
-var ED_IN='';   // the skin "Edit this skin" hands the editor (a 64 x 64 PNG)
-/* a skin the visitor asked for can land below the fold (on a phone always): scroll it into view and mark it Ready */
-function rtmReveal(){
-  var out=document.getElementById('rtmOut');if(!out||out.hidden)return;
-  var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,r=out.getBoundingClientRect();
-  out.classList.remove('is-new');void out.offsetWidth;out.classList.add('is-new');
-  clearTimeout(rtmReveal.t);rtmReveal.t=setTimeout(function(){out.classList.remove('is-new');},4500);
-  if(r.top<70||r.bottom>innerHeight-90)out.scrollIntoView({behavior:calm?'auto':'smooth',block:r.height>innerHeight-160?'start':'center'});
+var BUSY=false;
+function goWord(){$('rtmGo').querySelector('span').textContent=BUSY?'Making…':MODE==='clothes'?'Add':'Make my skin';}
+function rtmBusy(on){BUSY=on;$('rtmGo').disabled=on;tool.classList.toggle('is-busy',on);tool.setAttribute('aria-busy',String(on));goWord();}
+function paintIn(){
+  var c=MODE==='clothes',has=!!RTM.out&&(!c||RTM.items)&&!!RTM.avatar,av=$('rtmAv'),n=$('rtmName');
+  av.hidden=!has;if(has&&av.getAttribute('src')!==RTM.avatar)av.src=RTM.avatar;
+  $('rtmIn').classList.toggle('is-empty',!has&&!c);
+  $('rtmDrop').hidden=!c;$('rtmDrop').classList.toggle('is-more',c&&has);$('rtmDrop').querySelector('.g-btn').textContent=c&&has?'Add a picture':'Choose a picture';
+  n.hidden=!has||c||RTM.items;n.textContent=RTM.name;
 }
-function rtmBusy(on){var g=document.getElementById('rtmGo');if(!g)return;g.disabled=on;g.classList.toggle('is-busy',on);var t=g.querySelector('span');if(t)t.textContent=on?'Making\u2026':'Make my skin';}
+var SHOWN=null;
 function rtmShow(){
-  var o=RTM.out,out=document.getElementById('rtmOut');if(!o||!out)return;
-  out.hidden=false;document.getElementById('rtmAv').src=RTM.avatar||'';document.getElementById('rtmName').textContent=RTM.name;
-  document.getElementById('rtmPlay').href='/roblox-to-minecraft/convert/'+(RTM.user?'?user='+encodeURIComponent(RTM.user):'');
-  document.querySelectorAll('#rtmRes button').forEach(function(b){b.classList.toggle('is-on',+b.dataset.r===RTM.res);});
-  var st=document.getElementById('rtmStage'),cur=null;
-  viewers=viewers.filter(function(x){if(!x.rtm)return true;if(!cur&&st.contains(x.v.canvas)){cur=x;return true;}x.ro.disconnect();try{x.v.dispose();}catch(e){}return false;});
-  if(!cur)st.querySelectorAll('canvas,img').forEach(function(n){n.remove();});
+  var o=RTM.out;if(!o)return;
+  tool.setAttribute('data-has','');tool.toggleAttribute('data-mine',!RTM.example);
+  $('rtmPlay').href='/roblox-to-minecraft/convert/'+(RTM.user?'?user='+encodeURIComponent(RTM.user):'');
+  document.querySelectorAll('#rtmRes button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.r===RTM.res));});
+  $('fitJava').classList.toggle('is-off',RTM.res===128);$('fitJava').setAttribute('aria-hidden',String(RTM.res===128));
+  paintIn();markEx();
   var src=o[RTM.res];
-  loadImg(src).then(function(im){if(!im||!document.body.contains(st)||RTM.out[RTM.res]!==src)return;
-    if(cur){try{cur.v.loadSkin(toCanvas(im));return;}catch(e){}}
-    st.querySelectorAll('canvas,img').forEach(function(n){n.remove();});var v=makeViewer(st,toCanvas(im),{zoom:.8});if(v)viewers[viewers.length-1].rtm=1;});
-  markEx();
+  loadImg(src).then(function(im){if(im&&RTM.out[RTM.res]===src){show3d(toCanvas(im),o!==SHOWN);SHOWN=o;}});
 }
-function rtmWire(){
-  var f=document.getElementById('rtmForm');if(!f)return;
-  f.onsubmit=function(e){e.preventDefault();var q=f.u.value.trim();if(!q)return f.u.focus();demoStop();if(CAT_LINK.test(q)){f.u.value='';return rtmLink(q);}rtmConvert(q);};
-  document.getElementById('rtmRes').onclick=function(e){var b=e.target.closest('button[data-r]');if(!b)return;demoStop();RTM.res=+b.dataset.r;rtmShow();};
-  document.getElementById('rtmDl').onclick=function(){if(!RTM.out)return;demoStop();VISIT.dl++;VISIT.res=RTM.res;var a=document.createElement('a');a.href=RTM.out[RTM.res];a.download=(RTM.example?'example':RTM.user||'roblox').replace(/[^A-Za-z0-9_]+/g,'')+'-minecraft-'+(RTM.res===128?'x16':'x8')+'.png';document.body.appendChild(a);a.click();a.remove();};
-  rtmItemsWire();rtmTryWire();
-  /* Generate Roblox and Minecraft UGC: a plain link to Grug Sketch (/sketch/), where they start drawing (the owner's call:
-     no username asked). If they already made a skin here, it goes along: Sketch's mannequin wears it ('grug.sketch.skin'). */
-  document.getElementById('rtmUgc').onclick=function(e){if(RTM.out){e.preventDefault();demoStop();toSketch(RTM.out[64],RTM.example?'':RTM.name||RTM.user);}else visitStep('go:/sketch/');};
-  document.getElementById('rtmMake').onclick=function(e){e.preventDefault();if(!RTM.out)return;demoStop();toSketch(RTM.out[64],RTM.example?'':RTM.name||RTM.user);};
-  document.getElementById('rtmEdit').onclick=function(e){e.preventDefault();if(!RTM.out)return;demoStop();ED_IN=RTM.out[64];visitStep('edit');location.hash='#/editor?rtm=1';};
-  document.getElementById('rtmPlay').addEventListener('click',function(){VISIT.game=true;});
-  if(RTM.out)rtmShow();
-  if(RTM.auto){RTM.auto=false;rtmConvert(RTM.user);}
+/* a skin the visitor asked for pops and says Ready (and comes into view, on a screen too short for the whole page) */
+function rtmReveal(){
+  var out=$('rtmOut'),r=out.getBoundingClientRect();
+  out.classList.remove('is-new');void out.offsetWidth;out.classList.add('is-new');
+  clearTimeout(rtmReveal.t);rtmReveal.t=setTimeout(function(){out.classList.remove('is-new');},3600);
+  if(r.top<0||r.bottom>innerHeight)out.scrollIntoView({behavior:CALM?'auto':'smooth',block:'center'});
 }
+function toast(t){GRUG.toast(t,2600);}
+
 /* each skin made here goes to the staff's Discord channel (the owner's call, December 2026: he checks every one and may add
    good ones to the converter's Skins): the Roblox username, the skin file and the player's Roblox picture, through
    /api/hello. Only from grugdigital.com, never from a browser driven by a program (tests). See privacy.html#activity. */
@@ -645,23 +380,6 @@ function rtmReport(how){
   if(!/(^|\.)grugdigital\.com$/.test(location.hostname)||navigator.webdriver||!RTM.out)return;
   try{fetch('/api/hello',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({made:{user:RTM.user,id:how==='item'?'':RTM.uid,res:64,avatar:how==='item'?'':RTM.avatar,from:how==='item'?'item':'user'},skin:RTM.out[64]}),keepalive:true}).catch(function(){});}catch(e){}
 }
-/* ---------- the visit line (the owner's call, December 2026): the same note the converter sends (/roblox-to-minecraft/convert/,
-   "the visit line"), now that people land here first. One short note per visit through /api/hello when the page is put
-   away: the two questions (shared with the converter: its saved settings, grug.rtm.v1), phone or desktop, the site that
-   sent them, the Roblox usernames they turned into skins (not the examples), what they made, downloaded and opened, the
-   parts of Skins they looked at, ad clicks, minutes on the page, the device's tag (grug.rtm.tag, the converter's own, so
-   one device has one tag on both) and a flat picture of the last skin made. Sent again, marked as an update, if they come
-   back to the tab and do more. Only from grugdigital.com, never from a browser driven by a program (tests).
-   See privacy.html#activity. ---------- */
-var VISIT={users:[],pick:'',conv:0,items:0,dl:0,res:0,game:false,follow:{},tabs:{},ads:0,ms:0,pic:'',survey:[],
-  path:[],skins:[],adHits:[],servers:[]};
-/* what they looked at, in order (the owner's call, December 2026: to see what this audience is after): the parts of Skins
-   they opened (each skin and cape by name), the itch.io ads they clicked, the servers they reached for, and where on the
-   site they went next. Only what happens on this page; nothing from other sites. */
-function visitServer(el,how){var n=(el.querySelector('.gs-sv-main b')||{}).textContent||'';if(!n)return;var k=n+'|'+how;if(VISIT.servers.some(function(x){return x.n+'|'+x.how===k;})||VISIT.servers.length>=12)return;VISIT.servers.push({n:n.slice(0,40),how:how});}
-function visitStep(t){if(!t||VISIT.path[VISIT.path.length-1]===t)return;if(VISIT.path.length<30)VISIT.path.push(t);}
-function rtmDb(){try{return JSON.parse(localStorage.getItem('grug.rtm.v1')||'null')||{};}catch(e){return {};}}
-function rtmDbSet(k,v){var d=rtmDb();if(!Array.isArray(d.items))d.items=[];d[k]=v;try{localStorage.setItem('grug.rtm.v1',JSON.stringify(d));}catch(e){}}
 // the skin's front, flat (head, body and arms, outer layer on top), as a small JPEG for the note's picture
 function skinBust(src){return loadImg(src).then(function(im){if(!im)return '';var c=document.createElement('canvas'),S=8;c.width=16*S;c.height=20*S;var g=c.getContext('2d');g.imageSmoothingEnabled=false;
   g.fillStyle='#e8f2fb';g.fillRect(0,0,c.width,c.height);
@@ -674,42 +392,6 @@ function visitMade(how,user){
   if(how==='username'&&user&&VISIT.users.indexOf(user)<0)VISIT.users.push(String(user));
   if(RTM.out)skinBust(RTM.out[64]).then(function(u){if(u&&u.length<60000)VISIT.pic=u;});
 }
-(function(){
-  document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(!a)return;var h=a.href;
-    var sv=a.closest('.gs-server');if(sv)visitServer(sv,/discord/.test(h)?'discord':'site');
-    var path=a.host===location.host?a.pathname:'';if(path&&path!=='/skins/')visitStep('go:'+path);
-    if(a.closest('.gs-pack,.gs-gamead')&&/itch\.io/.test(h)){VISIT.ads++;var m=/polysw\.itch\.io\/([a-z0-9-]+)/.exec(h);if(m&&VISIT.adHits.indexOf(m[1])<0&&VISIT.adHits.length<12)VISIT.adHits.push(m[1]);}
-    else if(/discord\.(gg|com)/.test(h))VISIT.follow.discord=1;
-    else if(/itch\.io/.test(h))VISIT.follow.itch=1;
-    else if(/roblox\.com\/(groups|communities)/.test(h))VISIT.follow.roblox=1;
-    else if(/youtube\.com|youtu\.be/.test(h))VISIT.follow.youtube=1;
-    else if(/\/toolbox\//.test(h))VISIT.follow.tools=1;},true);
-  document.addEventListener('click',function(e){var b=e.target.closest('.gs-server [data-copy]');if(b)visitServer(b.closest('.gs-server'),'ip');},true);
-  var from=function(){var h='';try{h=new URL(document.referrer).hostname.replace(/^www\./,'');}catch(e){}
-    if(!h)return window.matchMedia&&matchMedia('(display-mode: standalone)').matches?'app':'direct';
-    var L=[['itch',/(^|\.)itch\.(io|zone)$/],['youtube',/(^|\.)(youtube\.com|youtu\.be)$/],['google',/(^|\.)google\./],['bing',/(^|\.)bing\.com$/],['discord',/(^|\.)discord(app)?\.com$/],['roblox',/(^|\.)roblox\.com$/],['tiktok',/(^|\.)tiktok\.com$/],['reddit',/(^|\.)reddit\.com$/],['grug',/(^|\.)grugdigital\.(com|pages\.dev)$/]];
-    for(var i=0;i<L.length;i++)if(L[i][1].test(h))return L[i][0];return 'other';};
-  var came=from();
-  // the device's tag: the converter's (grug.rtm.tag); its words are TAG_WORDS there and in /api/hello
-  var W=['Otter','Panda','Fox','Koala','Tiger','Llama','Moose','Gecko','Falcon','Badger','Walrus','Penguin','Rabbit','Turtle','Dolphin','Parrot','Beaver','Hedgehog','Lynx','Bison','Hippo','Lemur','Puffin','Raccoon','Salmon','Toucan','Yak','Zebra','Camel','Ferret','Goose','Heron'];
-  var tag={id:'',n:0};try{tag=JSON.parse(localStorage.getItem('grug.rtm.tag')||'null')||tag;}catch(e){}
-  if(!/^[A-Z][a-z]+-\d{3}$/.test(tag.id||''))tag={id:W[Math.floor(Math.random()*W.length)]+'-'+(100+Math.floor(Math.random()*900)),n:0};
-  tag.n=Math.min(9999,(tag.n|0)+1);try{localStorage.setItem('grug.rtm.tag',JSON.stringify(tag));}catch(e){}
-  var shownAt=document.hidden?0:performance.now(),part=0,last='';
-  var send=function(){
-    if(shownAt){VISIT.ms+=performance.now()-shownAt;shownAt=0;}
-    var d=rtmDb(),v={page:'skins',part:part+1,tag:tag.id,visits:tag.n,users:VISIT.users.slice(0,5),plays:d.plays||'',why:'',device:window.matchMedia&&matchMedia('(pointer: coarse)').matches?'phone':'desktop',from:came,
-      pick:VISIT.pick,conv:VISIT.conv,items:VISIT.items,dl:VISIT.dl,res:VISIT.res,tpl:0,game:VISIT.game,joins:0,shop:0,bodies:[],follow:Object.keys(VISIT.follow),tabs:Object.keys(VISIT.tabs),ads:VISIT.ads,survey:VISIT.survey,path:VISIT.path,skins:VISIT.skins,adHits:VISIT.adHits,servers:VISIT.servers,min:Math.round(VISIT.ms/60000)};
-    var key=JSON.stringify(Object.assign({},v,{part:0,min:0}));
-    if(part&&key===last)return;
-    if(!/(^|\.)grugdigital\.com$/.test(location.hostname)||navigator.webdriver)return;
-    part++;last=key;
-    try{fetch('/api/hello',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({visit:v,pic:VISIT.pic}),keepalive:true}).catch(function(){});}catch(e){}
-  };
-  document.addEventListener('visibilitychange',function(){if(document.hidden)send();else shownAt=performance.now();});
-  window.addEventListener('pagehide',send);
-  window.grugVisitNow=function(){var d=rtmDb();return Object.assign({},VISIT,{plays:d.plays||'',why:'',tag:tag.id,from:came,pic:VISIT.pic?VISIT.pic.length:0});};   // for tests
-})();
 
 /* ---------- the itch.io survey (the owner's call, December 2026) ----------
    People who come from the converter's itch.io page (the button and the Homepage link carry ?from=itch; a referrer from
@@ -732,7 +414,7 @@ var SURVEY_ON=false;
   d.innerHTML='<div><span data-g-logo="lockup"></span><h1 id="svH">Why are you here?</h1><p>Pick all that fit</p><div class="gs-sv-opts">'+
     SURVEY.map(function(o){return '<button type="button" data-v="'+o[0]+'" data-g-accent="'+o[3]+'" aria-pressed="false"><i data-g-icon="'+o[2]+'"></i>'+o[1]+'</button>';}).join('')+
     '</div><button class="g-btn g-btn--ink g-btn--lg" id="svGo" disabled><i data-g-icon="arrow_right"></i>Continue</button></div>';
-  var put=function(){document.body.appendChild(d);document.documentElement.classList.add('gm-lock');if(window.GRUG)GRUG.hydrate(d);paintIcons(d);var f=d.querySelector('button');if(f)f.focus();};
+  var put=function(){document.body.appendChild(d);document.documentElement.classList.add('gm-lock');if(window.GRUG)GRUG.hydrate(d);var f=d.querySelector('button');if(f)f.focus();};
   if(document.body)put();else document.addEventListener('DOMContentLoaded',put);
   var picked=function(){return [].slice.call(d.querySelectorAll('[aria-pressed=true]')).map(function(b){return b.dataset.v;});};
   d.addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b||!d.querySelector('#svGo'))return;b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));d.querySelector('#svGo').disabled=!picked().length;});
@@ -746,7 +428,7 @@ var SURVEY_ON=false;
     var box=d.firstChild;
     box.innerHTML='<span data-g-logo="lockup"></span><h1 id="svH">What do you play?</h1><div class="gs-sv-opts gs-sv-3">'+
       [['roblox','Roblox','brick_wall','orange'],['minecraft','Minecraft','cube','lime'],['both','Both','stars','purple']].map(function(o){return '<button type="button" data-p="'+o[0]+'" data-g-accent="'+o[3]+'"><i data-g-icon="'+o[2]+'"></i>'+o[1]+'</button>';}).join('')+'</div>';
-    if(window.GRUG)GRUG.hydrate(box);paintIcons(box);box.querySelector('button').focus();
+    if(window.GRUG)GRUG.hydrate(box);box.querySelector('button').focus();
     box.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){rtmDbSet('plays',b.dataset.p);finish(why);};});
   };
   var finish=function(why){
@@ -754,15 +436,14 @@ var SURVEY_ON=false;
     var one=why.length===1?why[0]:'';
     if(one==='play')return location.assign('/roblox-to-minecraft/convert/');
     if(one==='assets')return location.assign('/packs/');
-    if(one==='skin'){if(window.GrugJub)GrugJub.refresh();var h=document.querySelector('.s-head');if(h)h.scrollIntoView({behavior:'smooth',block:'start'});return;}
+    if(one==='skin')return location.assign('/mcskins/');
     if(window.GrugJub)GrugJub.refresh();   // the note from Jub opens with their answers
-    window.scrollTo(0,0);
     if(one==='convert'&&!matchMedia('(pointer: coarse)').matches){var u=document.querySelector('#rtmForm input');if(u)u.focus();}
   };
 })();
 
-/* ---------- Export by individual accessory: a Roblox catalog picture, dropped, picked or pasted ---------- */
-var RTM_KIND='shirt',rtmItemsOpen=false,rtmItemCount=0;
+/* ---------- the examples ---------- */
+var rtmExPics=null;
 /* example players (the converter's own: members of the Grug Digital Roblox group who opted in, December 2026), shown by
    their avatar picture only and called "Example", never by name; they can be tried and played as before a username */
 var RTM_EX=[189466385,3200999956,1503347827,3597445370,1198723945,1427659174,3178843566,3421592963],rtmExPics=null;
@@ -788,274 +469,99 @@ function demoNext(){
   exGet(id).then(function(r){if(!DEMO.on)return;exShow(id,r);DEMO.t=setTimeout(demoNext,4500);},function(){if(DEMO.on)DEMO.t=setTimeout(demoNext,2500);});
 }
 document.addEventListener('pointerdown',function(e){if(DEMO.on&&e.target.closest('#rtmStage')){clearTimeout(DEMO.t);DEMO.t=setTimeout(demoNext,6000);}},true);
-function rtmTryWire(){
-  var box=document.getElementById('rtmTry');if(!box)return;
-  var draw=function(){box.innerHTML='<span>Try one:</span>'+RTM_EX.filter(function(id){return rtmExPics[id];}).map(function(id){return '<button type="button" data-exu="'+id+'" aria-label="Example player"><img src="'+esc(rtmExPics[id])+'" alt="" referrerpolicy="no-referrer"></button>';}).join('');
-    box.querySelectorAll('[data-exu]').forEach(function(b){b.onclick=function(){demoStop();rtmConvert(b.dataset.exu,true);};});markEx();demoGo();};
-  if(rtmExPics)return draw();
-  fetch(RTM_API+'?thumbs='+RTM_EX.join(',')).then(function(r){return r.json();}).then(function(d){rtmExPics=d.thumbs||{};if(document.getElementById('rtmTry'))draw();}).catch(function(){});
-}
-function rtmItemFrom(url,kind,label){
-  rtmBusy(true);
-  var fresh=!RTM.items;
-  demoStop();
-  return engineDo(function(w){return w.grugRtmItem(url,kind,{fresh:fresh});}).then(function(o){
-    RTM.items=true;RTM.example=false;RTM.out={64:o[64],128:o[128]};RTM.user='';RTM.name='Your outfit';RTM.avatar=url;rtmItemCount++;
-    rtmShow();visitMade('item');rtmReport('item');GRUG.toast((label||{shirt:'Shirt',tshirt:'T-shirt',pants:'Pants'}[kind])+' on');rtmReveal();
-  }).catch(function(e){console.error(e);GRUG.toast('That picture didn\u2019t work');}).then(function(){rtmBusy(false);});
-}
-function rtmBlob(b){if(!b||!/^image\//.test(b.type))return GRUG.toast('That isn\u2019t a picture');var r=new FileReader();r.onload=function(){rtmItemFrom(r.result,RTM_KIND);};r.readAsDataURL(b);}
-function rtmUrl(u){   // a picture dragged from another tab (the Roblox catalog): fetched here, as Roblox's picture server allows
-  fetch(u,{mode:'cors',credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(rtmBlob).catch(function(){GRUG.toast('Save the picture, then drop the file');});
-}
-// a catalog link (roblox.com/catalog/<id>/…): what it is and its picture from /api/roblox?item=, then on it goes
-var KIND_OF={Shirt:'shirt',Pants:'pants',TShirt:'tshirt'};
-function rtmLink(link){
-  demoStop();
-  var g=document.getElementById('rtmLinkGo');if(g)g.disabled=true;
-  fetch(RTM_API+'?item='+encodeURIComponent(link)).then(function(r){return r.json();}).catch(function(){return{error:'roblox'};}).then(function(d){
-    if(d.error){GRUG.toast(d.error==='notclothes'?'Only shirts, T-shirts and pants':d.error==='notfound'?'Item not found':d.error==='name'?'Paste a catalog link':'Roblox is busy');return;}
-    var k=KIND_OF[d.item.type];RTM_KIND=k;document.querySelectorAll('#rtmKind button').forEach(function(x){x.classList.toggle('is-on',x.dataset.k===k);});
-    return fetch(d.item.thumb,{mode:'cors',credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
-      return new Promise(function(ok){var fr=new FileReader();fr.onload=function(){ok(rtmItemFrom(fr.result,k,d.item.name));};fr.readAsDataURL(b);});});
-  }).catch(function(){GRUG.toast('Roblox is busy');}).then(function(){var g=document.getElementById('rtmLinkGo');if(g)g.disabled=false;});
-}
-var CAT_LINK=/roblox\.com\/(?:[a-z-]+\/)?(?:catalog|library)\/\d+/i;
-function rtmItemsWire(){
-  var alt=document.getElementById('rtmAlt'),box=document.getElementById('rtmItems'),drop=document.getElementById('rtmDrop');if(!alt)return;
-  var show=function(on){rtmItemsOpen=on;box.hidden=!on;alt.setAttribute('aria-expanded',String(on));};show(rtmItemsOpen);
-  alt.onclick=function(){show(!rtmItemsOpen);};
-  document.getElementById('rtmKind').onclick=function(e){var b=e.target.closest('button[data-k]');if(!b)return;RTM_KIND=b.dataset.k;this.querySelectorAll('button').forEach(function(x){x.classList.toggle('is-on',x===b);});};
-  document.querySelectorAll('#rtmKind button').forEach(function(x){x.classList.toggle('is-on',x.dataset.k===RTM_KIND);});
-  document.getElementById('rtmLinkForm').onsubmit=function(e){e.preventDefault();var v=this.l.value.trim();if(!v)return this.l.focus();rtmLink(v);this.l.value='';};
-  document.getElementById('rtmFile').onchange=function(){if(this.files[0])rtmBlob(this.files[0]);this.value='';};
-  drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over');});
-  drop.addEventListener('dragleave',function(){drop.classList.remove('over');});
-  drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');var dt=e.dataTransfer;
-    if(dt.files&&dt.files[0])return rtmBlob(dt.files[0]);
-    var u=(dt.getData('text/uri-list')||'').split('\n').filter(function(x){return x&&x[0]!=='#';})[0]||'',h=dt.getData('text/html')||'',m=/<img[^>]+src="([^"]+)"/i.exec(h);
-    if(m)u=m[1].replace(/&amp;/g,'&');
-    if(CAT_LINK.test(u))return rtmLink(u);
-    if(/^https:\/\//.test(u))rtmUrl(u);else GRUG.toast('Drop the picture itself');});
-  box.querySelectorAll('[data-ex]').forEach(function(b){b.onclick=function(){RTM_KIND=b.dataset.k;document.querySelectorAll('#rtmKind button').forEach(function(x){x.classList.toggle('is-on',x.dataset.k===RTM_KIND);});rtmItemFrom('/agents/minecraft/roblox-examples/'+b.dataset.ex+'.png',b.dataset.k);};});
-}
-document.addEventListener('paste',function(e){if(!rtmItemsOpen||!document.getElementById('rtmItems'))return;var it=[].slice.call((e.clipboardData||{}).items||[]).find(function(i){return /^image\//.test(i.type);});if(it)rtmBlob(it.getAsFile());});
+(function(){
+  fetch(RTM_API+'?thumbs='+RTM_EX.join(',')).then(function(r){return r.json();}).then(function(d){
+    rtmExPics=d.thumbs||{};var box=$('rtmTry');
+    box.innerHTML='<span>Try</span>'+RTM_EX.filter(function(id){return rtmExPics[id];}).map(function(id){return '<button type="button" data-exu="'+id+'" aria-label="Example player"><img src="'+esc(rtmExPics[id])+'" alt="" referrerpolicy="no-referrer"></button>';}).join('');
+    box.onclick=function(e){var b=e.target.closest('[data-exu]');if(!b||BUSY)return;demoStop();rtmConvert(b.dataset.exu,true);};
+    markEx();demoGo();
+  }).catch(function(){});
+})();
 
+/* ---------- a Roblox player ---------- */
 function rtmConvert(q,example){
-  if(example&&EX_DONE[q]){exShow(q,EX_DONE[q]);visitMade('example');rtmReveal();return Promise.resolve(true);}
+  if(example&&EX_DONE[q]){exShow(q,EX_DONE[q]);visitMade('example');rtmReveal();return;}
   rtmBusy(true);
   var d;
   return fetch(RTM_API+'?user='+encodeURIComponent(q)).then(function(r){return r.json();}).catch(function(){return{error:'roblox'};}).then(function(j){
-    d=j;if(d.error){GRUG.toast(d.error==='notfound'?'Player not found':d.error==='name'?'Check the name':'Roblox is busy');return null;}
+    d=j;if(d.error){toast(d.error==='notfound'?'Player not found':d.error==='name'?'Check the name':'Roblox is busy');return null;}
     return engineDo(function(w){return w.grugRtm({items:d.items||[],body:d.body||null});});
   }).then(function(o){
     if(!o)return;
-    if(example)EX_DONE[q]={out:{64:o[64],128:o[128]},avatar:d.user.avatar||d.user.headshot||''};RTM.exId=example?q:'';RTM.items=false;RTM.out={64:o[64],128:o[128]};RTM.example=!!example;RTM.user=example?String(d.user.id):d.user.name;RTM.uid=example?'':String(d.user.id||'');RTM.name=example?'Example':(d.user.displayName||d.user.name);RTM.avatar=d.user.avatar||d.user.headshot||'';
-    if(!o.clothes)GRUG.toast('No classic clothes');
-    rtmShow();visitMade(example?'example':'username',d.user.name);if(!example)rtmReport();rtmReveal();return true;
-  }).catch(function(e){console.error(e);GRUG.toast('Roblox is busy');}).then(function(ok){rtmBusy(false);return !!ok;});
+    if(example)EX_DONE[q]={out:{64:o[64],128:o[128]},avatar:d.user.avatar||d.user.headshot||''};
+    RTM.exId=example?q:'';RTM.items=false;RTM.out={64:o[64],128:o[128]};RTM.example=!!example;RTM.user=example?String(d.user.id):d.user.name;RTM.uid=example?'':String(d.user.id||'');RTM.name=example?'Example':(d.user.displayName||d.user.name);RTM.avatar=d.user.avatar||d.user.headshot||'';
+    if(!o.clothes)toast('No classic clothes');
+    rtmShow();visitMade(example?'example':'username',d.user.name);if(!example)rtmReport();rtmReveal();
+  }).catch(function(e){console.error(e);toast('Roblox is busy');}).then(function(){rtmBusy(false);});
 }
 
-function pageSkins(q){
-  var tab=q.tab||'trending',tag=q.tag||'',term=(q.q||'').toLowerCase(),p=Math.max(1,+q.p||1);
-  var list=SKINS.slice();
-  if(term)list=list.filter(function(s){return(s.first+' '+s.tags.join(' ')).toLowerCase().indexOf(term)>-1;});
-  if(tab==='tagged'&&tag)list=list.filter(function(s){return s.tags.indexOf(tag)>-1;});
-  if(tab==='random'){var r=rng(Date.now()&0xffff);list.sort(function(){return r()-.5;});}
-  var per=30,pages=Math.max(1,Math.ceil(list.length/per));p=Math.min(p,pages);
-  var shown=list.slice((p-1)*per,p*per);
-  function link(o){var n=Object.assign({tab:tab,tag:tag,q:q.q||''},o);return '#/skins?'+Object.keys(n).filter(function(k){return n[k];}).map(function(k){return k+'='+encodeURIComponent(n[k]);}).join('&');}
-  var segs=[['trending','Trending'],['tagged','Tagged'],['random','Random']].map(function(x){return '<button data-go="'+link({tab:x[0],p:''})+'" class="'+(tab===x[0]?'is-on':'')+'">'+x[1]+'</button>';}).join('');
-  var filters=tab==='tagged'?TAGS.map(function(x){return '<a class="g-pill'+(tag===x?' g-pill--solid':' g-pill--line')+'" href="'+link({tag:tag===x?'':x,p:''})+'"><i data-g-icon="tag"></i>'+esc(x)+'</a>';}).join(''):'';
-  var cards=shown.map(function(s,i){return skinCard(s,tab==='trending'&&!term?(p-1)*per+i+1:0);});
-  var packs=promo('Hats, accessories and characters',adsOf(['acc','char'],4,p),p);
-  var grid=cards.length?'<div class="gs-skins">'+cards.slice(0,15).join('')+'</div>'+(cards.length>15?packs+'<div class="gs-skins">'+cards.slice(15).join('')+'</div>':''):'<p class="gs-empty">No skins found</p>';
-  app.innerHTML='<div class="s-col s-top">'+rtmBox()+'<div class="s-head"><h1 class="g-h1">Skins</h1><form class="gs-search" id="skinSearch" style="width:min(24rem,100%)"><input class="g-input g-input--pill" name="q" value="'+esc(q.q||'')+'" placeholder="Search skins" aria-label="Search skins"><button class="g-btn g-btn--icon" aria-label="Search"><i data-g-icon="magnifying_glass"></i></button></form></div>'+
-    '<div class="gs-bar"><div class="g-seg" role="tablist">'+segs+'</div><span class="g-small">'+(UPDATED?'Trending on NameMC, updated '+UPDATED+' · ':'')+fmt(list.length)+' skins</span></div>'+
-    (filters?'<div class="gs-filters">'+filters+'</div>':'')+grid+(cards.length<=15?packs:'')+
-    (pages>1?'<div class="gs-pages"><a class="g-btn g-btn--sm g-btn--icon" aria-label="Previous page" href="'+link({p:Math.max(1,p-1)})+'"'+(p===1?' aria-disabled="true"':'')+'><i data-g-icon="arrow_left"></i></a><span>Page '+p+' of '+pages+'</span><a class="g-btn g-btn--sm g-btn--icon" aria-label="Next page" href="'+link({p:Math.min(pages,p+1)})+'"'+(p===pages?' aria-disabled="true"':'')+'><i data-g-icon="arrow_right"></i></a></div>':'')+
-    '</div>';
-  app.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){location.hash=b.dataset.go;};});
-  document.getElementById('skinSearch').onsubmit=function(e){e.preventDefault();location.hash=link({q:this.q.value.trim(),p:''});};
-  rtmWire();
+/* ---------- clothes: a catalog link, or a picture dropped, picked or pasted ---------- */
+function rtmItemFrom(url,kind,label){
+  rtmBusy(true);demoStop();
+  var fresh=!RTM.items||STALE;STALE=false;   // STALE: those clothes came back with the page, and the engine no longer has them
+  return engineDo(function(w){return w.grugRtmItem(url,kind,{fresh:fresh});}).then(function(o){
+    RTM.items=true;RTM.example=false;RTM.exId='';RTM.out={64:o[64],128:o[128]};RTM.user='';RTM.uid='';RTM.name='';RTM.avatar=url;
+    rtmShow();visitMade('item');rtmReport('item');toast((label||{shirt:'Shirt',tshirt:'T-shirt',pants:'Pants'}[kind])+' on');rtmReveal();
+  }).catch(function(e){console.error(e);toast('That picture didn’t work');}).then(function(){rtmBusy(false);});
 }
-
-function download(c,name){var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download=name;document.body.appendChild(a);a.click();a.remove();}
-
-function pageSkin(id){
-  var s=SKINS.find(function(x){return x.id===+id;});
-  if(!s){app.innerHTML='<div class="s-col s-top"><p class="gs-empty">Skin not found</p></div>';return;}
-  var more=SKINS.filter(function(x){return x.id!==s.id;}).sort(function(a,b){return b.tags.filter(function(t){return s.tags.indexOf(t)>-1;}).length-a.tags.filter(function(t){return s.tags.indexOf(t)>-1;}).length;}).slice(0,5);
-  app.innerHTML='<div class="s-col s-top"><div class="gs-detail">'+
-    '<div class="gs-stage" id="stage" data-g-accent="'+s.accent+'"></div>'+
-    '<div class="gs-info"><div><span class="g-label" style="color:var(--g-muted)">Skin #'+s.id+'</span><h1>'+esc(s.kind)+'</h1></div>'+
-      '<div class="g-card gs-credit"><div class="gs-avatar"><img src="'+faceIcon(s.tex)+'" alt=""></div><div><span>First worn by</span><b>'+esc(s.first)+'</b></div><a class="g-btn g-btn--sm" style="margin-left:auto" href="https://namemc.com/skin/'+s.nid+'" target="_blank" rel="noopener">On NameMC</a></div>'+
-      '<dl class="gs-facts"><dt>Model</dt><dd>'+s.model+'</dd><dt>Found</dt><dd>NameMC trending'+(UPDATED?', '+UPDATED:'')+'</dd></dl>'+
-      (s.tags.length?'<div class="gs-filters" style="margin:0">'+s.tags.map(function(t){return '<a class="g-pill g-pill--soft" href="#/skins?tab=tagged&tag='+encodeURIComponent(t)+'"><i data-g-icon="tag"></i>'+esc(t)+'</a>';}).join('')+'</div>':'')+
-      '<div class="gs-acts"><button class="g-btn g-btn--primary g-btn--lg" id="dl"><i data-g-icon="arrow_down_to_bracket"></i>Download</button><a class="g-btn g-btn--lg" href="#/editor?skin='+s.id+'"><i data-g-icon="pencil"></i>Edit</a></div>'+
-      '<div class="gs-tex"><canvas width="64" height="64" id="texView" aria-label="Skin file"></canvas><a class="g-link" href="https://www.minecraft.net/msaprofile/mygames/editskin" target="_blank" rel="noopener">Wear it in Java Edition</a></div>'+
-    '</div></div>'+promo('Dress up your Roblox avatar',adsOf(['acc','char'],4,s.id),s.id)+
-    '<section class="s-sec" style="margin-top:2rem"><div class="s-head"><h2 class="g-h2">More skins</h2></div><div class="gs-skins">'+more.map(function(x){return skinCard(x);}).join('')+'</div></section></div>';
-  var stage=document.getElementById('stage');
-  var v=makeViewer(stage,s.tex,{model:s.slim?'slim':'default'});
-  if(v){stage.insertAdjacentHTML('beforeend',poseSeg(v));wirePose(stage,v);}
-  document.getElementById('texView').getContext('2d').drawImage(s.tex,0,0);
-  document.getElementById('dl').onclick=function(){download(s.tex,'skin-'+s.first.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png');};
+function readBlob(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result);};r.onerror=no;r.readAsDataURL(b);});}
+function rtmBlob(b){   // a picture of nobody knows what: ask
+  if(!b||!/^image\//.test(b.type))return toast('That isn’t a picture');
+  setMode('clothes');
+  readBlob(b).then(function(url){var a=$('rtmAsk');a.querySelector('img').src=url;a.hidden=false;a.querySelector('button').focus({preventScroll:true});});
 }
-
-/* ---------- editor ---------- */
-var ED={tex:null,tool:'draw',color:'#2C7D46',model:'default',undo:[],viewer:null};
-var SWATCHES=['#1F1A17','#FFFFFF','#9BE338','#FFC833','#EF5023','#6C00FF','#2C7D46','#4FD8C4','#FF8FC2','#2F4BE0','#7A4B2A','#7D7F86'].concat(PAL.skin);
-function pageEditor(q){
-  var base=q.skin&&SKINS.find(function(x){return x.id===+q.skin;});
-  ED.tex=document.createElement('canvas');ED.tex.width=ED.tex.height=64;
-  if(base)ED.model=base.slim?'slim':'default';
-  ED.tex.getContext('2d').drawImage(base?base.tex:makeSkin(1,{tone:PAL.skin[1],hair:'Brown',style:'short',outfit:'tee',top:'Teal',bottom:'Blue',acc:'none'}).canvas,0,0);
-  ED.undo=[];if(!base)ED.model='default';
-  app.innerHTML='<div class="s-col s-top"><div class="s-head"><h1 class="g-h1">Editor</h1><div class="s-row"><a class="g-btn g-btn--sm" href="'+RTM+'convert/" data-g-accent="orange"><i data-g-icon="arrow_right"></i>From Roblox</a></div></div>'+
-   '<div class="gs-editor"><div class="gs-side"><div class="gs-stage" id="stage"></div>'+
-     '<div class="gs-paper gs-side">'+
-       '<div class="gs-switchrow"><span style="flex:1">Model</span><div class="g-seg" id="model"><button data-m="default" class="'+(ED.model==='default'?'is-on':'')+'">Classic</button><button data-m="slim" class="'+(ED.model==='slim'?'is-on':'')+'">Slim</button></div></div>'+
-       '<label class="gs-switchrow"><span style="flex:1">Outer layer</span><input type="checkbox" class="g-switch" id="outer" checked></label>'+
-       '<div class="gs-acts"><button class="g-btn g-btn--primary" id="save"><i data-g-icon="arrow_down_to_bracket"></i>Download</button><button class="g-btn" id="open"><i data-g-icon="box"></i>Open</button></div>'+
-       '<button class="g-btn" id="edUgc" style="width:100%"><i data-g-icon="magic_wand"></i>Make UGC for this skin</button>'+
-       '<input type="file" id="file" accept="image/png" hidden>'+
-     '</div></div>'+
-     '<div class="gs-paper"><div class="gs-tools"><div class="g-seg" id="tools"><button data-t="draw" class="is-on"><i data-g-icon="pencil"></i>Draw</button><button data-t="erase">Erase</button><button data-t="fill">Fill</button><button data-t="pick">Pick</button></div>'+
-       '<button class="g-btn g-btn--sm" id="undo" style="margin-left:auto">Undo</button><button class="g-btn g-btn--sm" id="clear">New</button></div>'+
-       '<canvas class="gs-tex-big" id="paint" width="512" height="512" aria-label="Skin painting area"></canvas>'+
-       '<div class="gs-swatches"><input type="color" class="gs-color" id="color" value="'+ED.color+'" aria-label="Colour">'+SWATCHES.map(function(c){return '<button class="gs-sw" data-c="'+c+'" style="background:'+c+'" aria-label="'+c+'"></button>';}).join('')+'</div>'+
-     '</div></div>'+promo('Characters and accessories',adsOf(['char','acc'],4,7),7)+'</div>';
-  var stage=document.getElementById('stage');
-  ED.viewer=makeViewer(stage,ED.tex,{rotate:false,anim:'idle',zoom:.85,model:ED.model});
-  if(ED.viewer){ED.viewer.playerObject.rotation.y=-.5;}
-  var paint=document.getElementById('paint'),pg=paint.getContext('2d');
-  function draw(){
-    pg.clearRect(0,0,512,512);pg.imageSmoothingEnabled=false;pg.drawImage(ED.tex,0,0,512,512);
-    pg.strokeStyle='rgba(31,26,23,.07)';pg.lineWidth=1;pg.beginPath();for(var i=1;i<64;i++){pg.moveTo(i*8+.5,0);pg.lineTo(i*8+.5,512);pg.moveTo(0,i*8+.5);pg.lineTo(512,i*8+.5);}pg.stroke();
-    pg.strokeStyle='rgba(31,26,23,.35)';pg.lineWidth=1.5;Object.keys(BOX).forEach(function(b){var F=faces.apply(null,BOX[b]);Object.keys(F).forEach(function(k){var f=F[k];pg.strokeRect(f[0]*8+.75,f[1]*8+.75,f[2]*8-1.5,f[3]*8-1.5);});});
-  }
-  var queued=false;
-  function refresh(){draw();if(ED.viewer&&!queued){queued=true;requestAnimationFrame(function(){queued=false;ED.viewer.loadSkin(ED.tex,{model:ED.model});applyOuter();});}}
-  function applyOuter(){if(!ED.viewer)return;var on=document.getElementById('outer').checked;['head','body','rightArm','leftArm','rightLeg','leftLeg'].forEach(function(p){ED.viewer.playerObject.skin[p].outerLayer.visible=on;});}
-  function snap(){ED.undo.push(ED.tex.getContext('2d').getImageData(0,0,64,64));if(ED.undo.length>60)ED.undo.shift();}
-  function at(e){var b=paint.getBoundingClientRect();return[Math.floor((e.clientX-b.left)/b.width*64),Math.floor((e.clientY-b.top)/b.height*64)];}
-  function setColor(c){ED.color=c;document.getElementById('color').value=c;document.querySelectorAll('.gs-sw').forEach(function(s){s.classList.toggle('is-on',s.dataset.c.toLowerCase()===c.toLowerCase());});}
-  function apply(x,y){
-    if(x<0||y<0||x>63||y>63)return;var g=ED.tex.getContext('2d');
-    if(ED.tool==='draw'){g.fillStyle=ED.color;g.fillRect(x,y,1,1);}
-    else if(ED.tool==='erase'){g.clearRect(x,y,1,1);}
-    else if(ED.tool==='pick'){var d=g.getImageData(x,y,1,1).data;if(d[3]){setColor('#'+[d[0],d[1],d[2]].map(function(v){return('0'+v.toString(16)).slice(-2);}).join(''));setTool('draw');}return;}
-    else if(ED.tool==='fill'){flood(g,x,y,hex2rgb(ED.color));}
-    refresh();
-  }
-  function flood(g,x,y,rgb){var im=g.getImageData(0,0,64,64),d=im.data,i0=(y*64+x)*4,t=[d[i0],d[i0+1],d[i0+2],d[i0+3]];
-    if(t[3]===255&&t[0]===rgb[0]&&t[1]===rgb[1]&&t[2]===rgb[2])return;
-    var st=[[x,y]],seen=new Uint8Array(4096);
-    while(st.length){var p=st.pop(),px=p[0],py=p[1];if(px<0||py<0||px>63||py>63)continue;var k=py*64+px;if(seen[k])continue;seen[k]=1;var i=k*4;
-      if(d[i]!==t[0]||d[i+1]!==t[1]||d[i+2]!==t[2]||d[i+3]!==t[3])continue;d[i]=rgb[0];d[i+1]=rgb[1];d[i+2]=rgb[2];d[i+3]=255;st.push([px+1,py],[px-1,py],[px,py+1],[px,py-1]);}
-    g.putImageData(im,0,0);}
-  function setTool(t){ED.tool=t;document.querySelectorAll('#tools button').forEach(function(b){b.classList.toggle('is-on',b.dataset.t===t);});}
-  var down=false;
-  paint.addEventListener('pointerdown',function(e){down=true;paint.setPointerCapture(e.pointerId);if(ED.tool!=='pick')snap();var p=at(e);apply(p[0],p[1]);});
-  paint.addEventListener('pointermove',function(e){if(!down||ED.tool==='fill'||ED.tool==='pick')return;var p=at(e);apply(p[0],p[1]);});
-  paint.addEventListener('pointerup',function(){down=false;});
-  document.querySelectorAll('#tools button').forEach(function(b){b.onclick=function(){setTool(b.dataset.t);};});
-  document.querySelectorAll('.gs-sw').forEach(function(s){s.onclick=function(){setColor(s.dataset.c);if(ED.tool!=='fill')setTool('draw');};});
-  document.getElementById('color').oninput=function(){setColor(this.value);};
-  document.getElementById('undo').onclick=function(){var u=ED.undo.pop();if(u){ED.tex.getContext('2d').putImageData(u,0,0);refresh();}};
-  document.getElementById('clear').onclick=function(){snap();var g=ED.tex.getContext('2d');g.clearRect(0,0,64,64);g.drawImage(makeSkin(1,{tone:PAL.skin[1],hair:'Brown',style:'short',outfit:'tee',top:'Teal',bottom:'Blue',acc:'none'}).canvas,0,0);refresh();};
-  document.getElementById('save').onclick=function(){download(ED.tex,'my-skin.png');};
-  document.getElementById('open').onclick=function(){document.getElementById('file').click();};
-  document.getElementById('file').onchange=function(){var f=this.files[0];if(!f)return;var im=new Image();im.onload=function(){snap();var g=ED.tex.getContext('2d');g.clearRect(0,0,64,64);
-    if(im.height*2===im.width){var s=im.width/64;g.drawImage(im,0,0,im.width,im.height,0,0,64,32);/* old 64x32: copy the right arm and leg to the left */g.drawImage(ED.tex,0,16,16,16,16,48,16,16);g.drawImage(ED.tex,40,16,16,16,32,48,16,16);}
-    else g.drawImage(im,0,0,64,64);refresh();URL.revokeObjectURL(im.src);};im.src=URL.createObjectURL(f);};
-  document.querySelectorAll('#model button').forEach(function(b){b.onclick=function(){ED.model=b.dataset.m;document.querySelectorAll('#model button').forEach(function(x){x.classList.toggle('is-on',x===b);});refresh();};});
-  document.getElementById('outer').onchange=applyOuter;
-  document.addEventListener('keydown',edKeys);
-  document.getElementById('edUgc').onclick=function(){toSketch(ED.tex.toDataURL('image/png'),'');};
-  setColor(ED.color);draw();
-  if(q.rtm&&ED_IN){var im=new Image();im.onload=function(){var g=ED.tex.getContext('2d');g.clearRect(0,0,64,64);g.drawImage(im,0,0,64,64);ED.model='default';refresh();};im.src=ED_IN;}
+$('rtmAsk').onclick=function(e){var b=e.target.closest('[data-k]');if(!b)return;this.hidden=true;rtmItemFrom(this.querySelector('img').src,b.dataset.k);};
+function rtmUrl(u){   // a picture dragged from another tab (the Roblox catalog): fetched here, as Roblox's picture server allows
+  fetch(u,{mode:'cors',credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(rtmBlob).catch(function(){toast('Save the picture, then drop the file');});
 }
-function edKeys(e){if(!document.getElementById('paint'))return document.removeEventListener('keydown',edKeys);if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();document.getElementById('undo').click();}}
-
-/* ---------- servers ---------- */
-function pageServers(q){
-  var mode=q.mode||'',p=Math.max(1,+q.p||1),per=25;
-  var list=SERVERS.filter(function(s){return!mode||s.mode===mode;});
-  var modes={};SERVERS.forEach(function(s){if(s.mode)modes[s.mode]=(modes[s.mode]||0)+1;});
-  var ml=Object.keys(modes).sort(function(a,b){return modes[b]-modes[a];});
-  var pages=Math.max(1,Math.ceil(list.length/per));p=Math.min(p,pages);
-  function link(m,pg){return '#/servers?'+(m?'mode='+encodeURIComponent(m)+'&':'')+(pg>1?'p='+pg:'');}
-  app.innerHTML='<div class="s-col s-top"><div class="s-head"><h1 class="g-h1">Servers</h1><span class="g-small">'+list.length+' servers'+(UPDATED?' · updated '+UPDATED:'')+'</span></div>'+
-   '<div class="gs-filters"><a class="g-pill '+(!mode?'g-pill--solid':'g-pill--line')+'" href="'+link('')+'">All</a>'+ml.map(function(m){return '<a class="g-pill '+(mode===m?'g-pill--solid':'g-pill--line')+'" href="'+link(m)+'">'+esc(m)+'</a>';}).join('')+'</div>'+
-   '<div class="gs-servers">'+(list.length?(function(){var games=adsOf(['game'],9,p),out='';list.slice((p-1)*per,p*per).forEach(function(s,i){out+=serverRow(s,(p-1)*per+i+1);if((i+1)%9===0&&games.length)out+=gameAd(games[(i/9|0)%games.length],p*10+(i/9|0));});return out;})():'<p class="gs-empty">No servers</p>')+'</div>'+
-   (pages>1?'<div class="gs-pages"><a class="g-btn g-btn--sm g-btn--icon" aria-label="Previous page" href="'+link(mode,p-1)+'"'+(p===1?' aria-disabled="true"':'')+'><i data-g-icon="arrow_left"></i></a><span>Page '+p+' of '+pages+'</span><a class="g-btn g-btn--sm g-btn--icon" aria-label="Next page" href="'+link(mode,p+1)+'"'+(p===pages?' aria-disabled="true"':'')+'><i data-g-icon="arrow_right"></i></a></div>':'')+
-   '</div>';
+var KIND_OF={Shirt:'shirt',Pants:'pants',TShirt:'tshirt'},CAT_LINK=/roblox\.com\/(?:[a-z-]+\/)?(?:catalog|library)\/\d+/i;
+function rtmLink(link){   // what it is and its picture come from /api/roblox?item=
+  setMode('clothes');rtmBusy(true);
+  return fetch(RTM_API+'?item='+encodeURIComponent(link)).then(function(r){return r.json();}).catch(function(){return{error:'roblox'};}).then(function(d){
+    if(d.error){toast(d.error==='notclothes'?'Only shirts, T-shirts and pants':d.error==='notfound'?'Item not found':d.error==='name'?'Paste a catalog link':'Roblox is busy');return;}
+    return fetch(d.item.thumb,{mode:'cors',credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(readBlob).then(function(url){return rtmItemFrom(url,KIND_OF[d.item.type],d.item.name);});
+  }).catch(function(){toast('Roblox is busy');}).then(function(){rtmBusy(false);});
 }
+$('rtmTryClothes').onclick=function(e){var b=e.target.closest('[data-ex]');if(b&&!BUSY)rtmItemFrom('/agents/minecraft/roblox-examples/'+b.dataset.ex+'.png',b.dataset.k);};
+$('rtmFile').onchange=function(){if(this.files[0])rtmBlob(this.files[0]);this.value='';};
+/* a picture can be dropped anywhere on the page */
+(function(){
+  var box=$('rtmIn'),t=0,ours=function(e){var y=[].slice.call((e.dataTransfer||{}).types||[]);return y.indexOf('Files')>-1||y.indexOf('text/uri-list')>-1;};
+  document.addEventListener('dragover',function(e){if(!ours(e))return;e.preventDefault();box.classList.add('is-over');clearTimeout(t);t=setTimeout(function(){box.classList.remove('is-over');},200);});
+  document.addEventListener('drop',function(e){if(!ours(e))return;e.preventDefault();box.classList.remove('is-over');var dt=e.dataTransfer;
+    if(BUSY)return;
+    if(dt.files&&dt.files[0])return rtmBlob(dt.files[0]);
+    var u=(dt.getData('text/uri-list')||'').split('\n').filter(function(x){return x&&x[0]!=='#';})[0]||'',m=/<img[^>]+src="([^"]+)"/i.exec(dt.getData('text/html')||'');
+    if(m)u=m[1].replace(/&amp;/g,'&');
+    if(CAT_LINK.test(u))return rtmLink(u);
+    if(/^https:\/\//.test(u))rtmUrl(u);else toast('Drop the picture itself');});
+  document.addEventListener('paste',function(e){if(BUSY)return;var it=[].slice.call((e.clipboardData||{}).items||[]).find(function(i){return /^image\//.test(i.type);});if(it)rtmBlob(it.getAsFile());});
+})();
 
-/* ---------- capes ---------- */
-function pageCapes(q){
-  var sel=CAPES.find(function(c){return c.id===+q.c;})||CAPES.find(function(c){return c.name==='Migrator';});
-  var byYear={};CAPES.forEach(function(c){var y=c.date?c.date.slice(0,4):'Undated';(byYear[y]=byYear[y]||[]).push(c);});
-  var years=Object.keys(byYear).sort(function(a,b){return a==='Undated'?1:b==='Undated'?-1:b-a;});
-  function when(c){if(c.date&&c.date.length===4)return c.date;return c.date?new Date(c.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',year:'numeric'}):'Date unknown';}
-  app.innerHTML='<div class="s-col s-top"><div class="s-head"><h1 class="g-h1">Capes</h1><span class="g-small">'+CAPES.length+' capes since 2010</span></div>'+
-    '<div class="gs-capehead"><div class="gs-stage" id="stage" style="aspect-ratio:5/4"></div><div class="gs-info"><span class="g-label" style="color:var(--g-muted)" id="capeWhen">'+when(sel)+'</span><h1 id="capeName">'+esc(sel.name)+'</h1><p class="g-lede" style="margin:0" id="capeHow">'+esc(sel.how)+'</p></div></div>'+
-    promo('From Grug Digital',mixOf(4,11),11)+years.map(function(y){return '<h2 class="gs-year">'+y+'</h2><div class="gs-capes">'+byYear[y].map(function(c){return '<button class="gs-cape'+(c.id===sel.id?' is-on':'')+'" data-c="'+c.id+'"><div class="gs-cape-tile"><img src="'+capeFace(c)+'" alt="'+esc(c.name)+' cape"></div><b>'+esc(c.name)+'</b><span>'+when(c)+'</span></button>';}).join('')+'</div>';}).join('')+
-    promo('More from Grug Digital',mixOf(4,23),23)+'</div>';
-  var mannequin=makeSkin(5,{tone:PAL.skin[2],hair:'Black',style:'short',outfit:'hoodie',top:'Grey',bottom:'Black',acc:'none'}).canvas;
-  var v=makeViewer(document.getElementById('stage'),mannequin,{cape:capeTex(sel),back:true,rotate:false,anim:'idle',zoom:.8});
-  app.querySelectorAll('.gs-cape').forEach(function(b){b.onclick=function(){var c=CAPES.find(function(x){return x.id===+b.dataset.c;});
-    app.querySelectorAll('.gs-cape').forEach(function(x){x.classList.toggle('is-on',x===b);});
-    document.getElementById('capeName').textContent=c.name;document.getElementById('capeHow').textContent=c.how;document.getElementById('capeWhen').textContent=when(c);
-    if(v){v.loadCape(capeTex(c));v.playerObject.rotation.y=Math.PI-.55;}
-    history.replaceState(null,'','#/capes?c='+c.id);window.scrollTo({top:0,behavior:'smooth'});};});
-}
+/* ---------- the buttons ---------- */
+$('rtmMode').onclick=function(e){var b=e.target.closest('[data-m]');if(b&&!BUSY)setMode(b.dataset.m);};
+$('rtmForm').u.addEventListener('input',demoStop);
+$('rtmForm').onsubmit=function(e){e.preventDefault();var q=this.u.value.trim();if(!q)return this.u.focus();demoStop();if(TOUCH)this.u.blur();
+  if(CAT_LINK.test(q)){rtmLink(q);this.u.value='';}else if(MODE==='clothes'){toast('Paste a catalog link');}else rtmConvert(q);};
+$('rtmRes').onclick=function(e){var b=e.target.closest('[data-r]');if(!b)return;demoStop();RTM.res=+b.dataset.r;if(RTM.out)rtmShow();else document.querySelectorAll('#rtmRes button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});};
+$('rtmDl').onclick=function(){if(!RTM.out)return;demoStop();VISIT.dl++;VISIT.res=RTM.res;var a=document.createElement('a');a.href=RTM.out[RTM.res];a.download=(RTM.example?'example':RTM.user||'roblox').replace(/[^A-Za-z0-9_]+/g,'')+'-minecraft-'+(RTM.res===128?'x16':'x8')+'.png';document.body.appendChild(a);a.click();a.remove();};
+/* Edit: the editor (/mcskins/#/editor?rtm=1) reads the 64 x 64 skin from this tab */
+$('rtmEdit').onclick=function(e){if(!RTM.out)return e.preventDefault();demoStop();
+  try{sessionStorage.setItem('grug.skin.edit',RTM.out[64]);sessionStorage.setItem('grug.rtm.last',JSON.stringify(RTM));this.href='/mcskins/#/editor?rtm=1';}catch(x){}};
+/* Make UGC: Grug Sketch (/sketch/) dresses its mannequin in this skin ('grug.sketch.skin', read there) */
+$('rtmMake').onclick=function(){if(!RTM.out)return;demoStop();
+  try{localStorage.setItem('grug.sketch.skin',JSON.stringify({url:RTM.out[64],name:RTM.example?'':RTM.name||RTM.user||''}));this.href='/sketch/?from=skins';}catch(x){}};
+$('rtmPlay').addEventListener('click',function(){VISIT.game=true;});
 
-/* ---------- faq ---------- */
-var FAQ=[
-  ['What is here?','Minecraft skins, servers and capes, a skin editor, and your Roblox outfit as a Minecraft skin.'],
-  ['Why are there so few ads?','We only show ads for Minecraft and Roblox things. They never move, pop up or cover what you are looking at.'],
-  ['Who made these skins?','Each skin shows the first player NameMC saw wearing it. If a skin is yours and you want it credited differently, or taken down, tell us on Discord.'],
-  ['How do I wear a skin in Java Edition?','Download the skin, then upload it on minecraft.net under your profile, or in the launcher’s Skins tab.'],
-  ['How do I wear a skin in Bedrock?','Download the skin. In the game, open Dressing Room, then Classic Skins, then Owned, then Import.'],
-  ['Can I make my own skin?','Yes. Use the Editor, or type your Roblox username at the top of Skins.'],
-  ['How do I get my server listed?','Ask us on Discord.'],
-  ['Do I need an account?','No. There are no accounts here, and we keep nothing about you.'],
-  ['Is this an official Minecraft site?','No. Grug Digital is not approved by or associated with Mojang or Microsoft.']
-];
-function pageFaq(){
-  app.innerHTML='<div class="s-col s-top"><div class="s-head"><h1 class="g-h1">FAQ</h1></div><div class="gs-faq">'+
-    FAQ.map(function(f,i){return '<details'+(i===0?' open':'')+'><summary>'+esc(f[0])+'</summary><p>'+esc(f[1])+'</p></details>';}).join('')+'</div>'+promo('From Grug Digital',mixOf(6,31),31)+joinCard()+'</div>';
-}
-
-/* ---------- router ---------- */
-function parse(){var h=location.hash.replace(/^#\/?/,''),qi=h.indexOf('?'),path=qi>-1?h.slice(0,qi):h,q={};
-  if(qi>-1)h.slice(qi+1).split('&').forEach(function(kv){var p=kv.split('=');if(p[0])q[p[0]]=decodeURIComponent(p[1]||'');});return{parts:path.split('/'),q:q};}
-function route(){
-  clearViewers();var r=parse(),p=r.parts[0]||'';VISIT.tabs[p||'skins']=1;
-  if(p==='skin'){var vs=SKINS.find(function(x){return x.id===+r.parts[1];});if(vs){visitStep('skin:'+vs.id);if(!VISIT.skins.some(function(x){return x.id===vs.id;})&&VISIT.skins.length<20)VISIT.skins.push({id:vs.id,n:vs.first});}}
-  else if(p==='capes'&&r.q.c){var vc=CAPES.find(function(x){return x.id===+r.q.c;});visitStep(vc?'cape:'+vc.name:'capes');}
-  else visitStep(p||'skins');
-  if(p===''||p==='skins')pageSkins(r.q);else if(p==='skin')pageSkin(r.parts[1]);else if(p==='editor')pageEditor(r.q);else if(p==='servers')pageServers(r.q);else if(p==='capes')pageCapes(r.q);else if(p==='faq')pageFaq();else pageSkins(r.q);
-  document.querySelectorAll('[data-nav]').forEach(function(a){a.classList.toggle('is-on',a.dataset.nav===p||((p===''||p==='skin')&&a.dataset.nav==='skins'));});
-  paintIcons(app);if(window.GRUG)GRUG.hydrate(app);
-  if(!(p==='capes'&&r.q.c))window.scrollTo(0,0);
-}
-document.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(!b)return;var ip=b.dataset.copy;
-  (navigator.clipboard?navigator.clipboard.writeText(ip):Promise.reject()).then(function(){GRUG.toast('Copied '+ip);},function(){GRUG.toast(ip);});});
-/* textures load only where a page needs them: the 3D page, the editor and the capes */
-function needTex(){var r=parse(),p=r.parts[0],id=p==='skin'?+r.parts[1]:(p==='editor'?+r.q.skin:0),s=SKINS.find(function(x){return x.id===id;});
-  return s&&!s.tex?loadImg('/skins/tex/'+s.nid+'.png').then(function(im){s.tex=im?toCanvas(im):makeSkin(s.id).canvas;}):Promise.resolve();}
-var capesReady=null;
-function go(){var p=parse().parts[0];
-  if(p==='capes'&&!capesReady)capesReady=Promise.all(CAPES.map(function(c){return c.file?loadImg('/skins/capes/'+c.file+'.png').then(function(im){c.img=im;}):null;}));
-  Promise.all([needTex(),p==='capes'?capesReady:null,goldReady]).then(route);}
-window.addEventListener('hashchange',go);
-(function(){var u=new URLSearchParams(location.search).get('u');if(u){RTM.user=u.slice(0,60);try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}}})();
-go();
-if(RTM.user&&!RTM.out)RTM.auto=true;
+/* ---------- start: ?u=<username> (the box on /roblox-to-minecraft/), or the skin they left to edit ---------- */
+(function(){
+  var u=(new URLSearchParams(location.search).get('u')||'').trim().slice(0,200);
+  if(u){demoStop();try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}
+    if(CAT_LINK.test(u))rtmLink(u);else{$('rtmForm').u.value=u;rtmConvert(u);}return;}
+  try{var last=JSON.parse(sessionStorage.getItem('grug.rtm.last')||'null');sessionStorage.removeItem('grug.rtm.last');
+    if(last&&last.out&&last.out[64]&&last.out[128]){demoStop();Object.assign(RTM,last);if(RTM.items)setMode('clothes');rtmShow();STALE=RTM.items;}}catch(e){}
+  if(!TOUCH&&!SURVEY_ON)$('rtmForm').u.focus({preventScroll:true});
+})();
 })();
 </script>
 </body>

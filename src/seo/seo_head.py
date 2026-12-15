@@ -153,7 +153,8 @@ def build_pages(G):
     P.append(roblox_to_minecraft())
     P.append(dict(sitemap_only=True, url=SITE + '/roblox-to-minecraft/convert/', images=[]))
     # /skins/ (December 2026): skins, the editor, servers, capes and the converter box; its head is written by hand
-    P.append(dict(sitemap_only=True, url=SITE + '/skins/', images=[]))
+    P.append(dict(sitemap_only=True, url=SITE + '/skins/', images=[]))     # the one-screen converter
+    P.append(dict(sitemap_only=True, url=SITE + '/mcskins/', images=[]))   # skins, the editor, servers, capes
     # /sketch/ (December 2026): Grug Sketch, written by src/sketch/build.py with its own head
     P.append(dict(sitemap_only=True, url=SITE + '/sketch/', images=[]))
     for f, u in [('tizzy/index.html', '/tizzy/'), ('itch/index.html', '/itch/')]:   # promo landing pages (noindex): just the share card
@@ -213,7 +214,7 @@ def roblox_to_minecraft():
              'duration': 'PT3M34S', 'publisher': {'@id': SITE + '/#org'}}
     howto = {'@type': 'HowTo', 'name': 'How to convert a Roblox shirt to a Minecraft skin', 'totalTime': 'PT1M', 'tool': {'@type': 'HowToTool', 'name': 'Roblox to Minecraft Skin Converter'},
              'image': img(shots[1]), 'step': [{'@type': 'HowToStep', 'position': k + 1, 'name': n, 'text': t, 'url': url + '#how'} for k, (n, t) in enumerate([
-                 ('Type a Roblox username', "Type yours, or any player's, in the box at the top of Skins."),
+                 ('Type a Roblox username', "Type yours, or any player's, in the box on the converter page."),
                  ('Their outfit becomes a skin', 'Their classic shirt, T-shirt, pants and body colours go on a Minecraft character in 3D.'),
                  ('Pick a size', 'x8 (64 × 64) for Java and Bedrock, or HD x16 (128 × 128) for Bedrock.'),
                  ('Download it, or play', 'Save the skin, or wear it in the online minigames.')])]}
