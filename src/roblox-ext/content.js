@@ -5,6 +5,10 @@
    - "Skins" in Roblox's top menu: the home view (ui.js), with Make my skin, Find shirts, Find pants and My skins. On a
      profile, a button next to Add Friend makes that player's skin.
      Where Roblox has no place for one, the same thing is a small button at the bottom right.
+   - in Charts, a few of Grug Digital's own games, each marked "Sponsored by Grug" (C.games: which ones and how many are
+     on the site). The switch for them is in the toolbar button.
+   - whatever else the site asks for: buttons on any page that open a page of ours in the panel (C.buttons), and style
+     rules (C.css). Never on the sign-in, settings and payment pages (PRIVATE).
    Each opens a panel on the right with grugdigital.com/skins/ext/ in it, which does the converting. The last shirt,
    T-shirt and pants made are remembered, so a shirt can be worn with the pants made before: tap them in "Wear with".
 
@@ -54,6 +58,8 @@
     '.grugmc-player{flex:none;height:40px;padding:0 16px;font:600 14px/1 ' + FONT + '}' +
     '.grugmc-big:hover,.grugmc-player:hover{' + layer(T.hover) + '}.grugmc-big:active,.grugmc-player:active{' + layer(T.press) + '}' +
     '.grugmc-card:focus-visible,.grugmc-big:focus-visible,.grugmc-player:focus-visible{outline:2px solid ' + T.text + ';outline-offset:2px}' +
+    '.grugmc-main{background-color:' + T.main + ';color:' + T.mainOn + '}' +
+    '.grugmc-tag{display:inline!important;float:none!important;width:auto!important;max-width:100%!important;padding:0 2px!important;margin:0!important;white-space:nowrap}' +
     '.grugmc-tight>li a{padding-left:10px!important;padding-right:10px!important}';
   (document.head || document.documentElement).appendChild(css);
 
@@ -115,7 +121,7 @@
   }
   function itemPage(id) {   // → what the floating button should be when there's no Buy box to sit under
     if (page.id !== id) { page = { id: id, info: null }; if (id) lookUp(id, true); }
-    var big = document.querySelector('.grugmc-big'), kind = page.info && API_KIND[page.info.type];
+    var big = document.querySelector('.grugmc-big:not(.grugmc-site)'), kind = page.info && API_KIND[page.info.type];
     if (big && (!kind || big.dataset.id !== id || !C.on.item)) { big.remove(); big = null; }
     if (!kind || !C.on.item) return null;
     var go = function () { openItem({ id: id, name: page.info.name, kind: kind }); };
@@ -161,7 +167,7 @@
   }
   // a profile: next to Add Friend. → is there one?
   function playerButton(id) {
-    var b = document.querySelector('.grugmc-player'), on = id && C.on.player;
+    var b = document.querySelector('.grugmc-player:not(.grugmc-site)'), on = id && C.on.player;
     if (b && (!on || b.dataset.id !== id)) { b.remove(); b = null; }
     if (b || !on) return !!b;
     var by = all(document, C.player.after).filter(function (e) { return e.offsetWidth && (e.matches('button') || e.querySelector('button')); })[0];
@@ -171,6 +177,67 @@
     b.addEventListener('click', function () { frame({ user: id }); });
     by.parentNode.insertBefore(b, by.nextSibling);
     return true;
+  }
+
+  // ---------- what the site can add without a new version ----------
+  var PRIVATE = /^(?:\/[a-z]{2}(?:-[a-z]{2,4})?)?\/(?:login|newlogin|createaccount|signup|reset-?password|forgot|account|my\/account|transactions|upgrades|giftcards|redeem|premium|trades|crossdevicelogin)/i;
+  var sheet = document.createElement('style');
+  function siteLook(away) {
+    var want = away ? '' : C.css;
+    if (sheet.textContent !== want) sheet.textContent = want;
+    if (want && !sheet.isConnected) (document.head || document.documentElement).appendChild(sheet);
+  }
+  function siteButtons(away) {
+    var keep = new Set();
+    (away ? [] : C.buttons).forEach(function (b) {
+      var here = b.on && onPage(b.pages, location.pathname), at = here && all(document, b.at).filter(function (e) { return e.offsetWidth; })[0];
+      if (!at) return;
+      var el = Array.from(document.querySelectorAll('.grugmc-site')).filter(function (e) { return e.dataset.b === b.id && e.dataset.id === here.id; })[0];
+      if (!el) {
+        el = document.createElement('button'); el.type = 'button';
+        el.dataset.b = b.id; el.dataset.id = here.id;
+        el.addEventListener('click', function () { $open(b, here.id); });
+        if (b.where === 'inside') at.appendChild(el); else at.parentNode.insertBefore(el, b.where === 'before' ? at : at.nextSibling);
+      }
+      if (el.textContent !== b.label) el.textContent = b.label;
+      el.className = 'grugmc-site ' + (b.look === 'big' ? 'grugmc-big' : 'grugmc-player') + (b.look === 'main' ? ' grugmc-main' : '');
+      keep.add(el);
+    });
+    document.querySelectorAll('.grugmc-site').forEach(function (e) { if (!keep.has(e)) e.remove(); });
+  }
+  function $open(b, id) { frame({ on: location.pathname, id: id }, null, b.panel, b.label); }
+
+  // Grug's games in Charts. Where each one goes is drawn once a visit, so nothing jumps about while the page is open
+  var spread = null, gamesFor = '', gameList = [], hideGames = false;
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  function gameTiles(away) {
+    var G = C.games, on = !away && G.on && !hideGames && G.ids.length && onPage(G.pages, location.pathname);
+    if (!on) { document.querySelectorAll('.grugmc-game').forEach(function (e) { e.remove(); }); spread = null; return; }
+    var key = G.ids.join(',');
+    if (gamesFor !== key) { gamesFor = key; gameList = []; spread = null; ask({ t: 'games', ids: G.ids }).then(function (l) { if (gamesFor === key) { gameList = l || []; route(); } }); return; }
+    if (!gameList.length) return;
+    var rows = all(document, G.row).filter(function (r) { return r.offsetWidth && r.children.length > 3; });
+    if (!rows.length) return;
+    if (!spread) spread = shuffle(gameList.slice()).slice(0, G.most).map(function (g) { return { game: g, at: 2 + Math.floor(Math.random() * 4) }; });   // among the ones in view, never first
+    // one a row; a page that is a single long grid gets them further and further down it
+    spread.forEach(function (s, i) {
+      var row = rows[rows.length > 1 ? i : 0], at = rows.length > 1 ? s.at : s.at + i * 9;
+      if (!row || row.querySelector('.grugmc-game[data-g="' + s.game.id + '"]')) return;
+      var kids = Array.from(row.children).filter(function (k) { return !k.classList.contains('grugmc-game'); }), next = kids[at];
+      var like = all(row, G.tile).filter(function (t) { return !t.classList.contains('grugmc-game'); })[0], tile = next && like && gameTile(like, s.game);
+      if (tile) row.insertBefore(tile, next);
+    });
+  }
+  function gameTile(like, g) {   // one of the row's own tiles, copied, so it is whatever Roblox's tiles are today
+    var t = like.cloneNode(true), a = t.querySelector('a[href]'), img = one(t, C.games.picture), name = one(t, C.games.name), stats = one(t, C.games.stats);
+    if (!a || !img || !name || !stats) return null;
+    [t].concat(Array.from(t.querySelectorAll('*'))).forEach(function (e) { Array.from(e.attributes).forEach(function (x) { if (x.name === 'id' || /^data-/.test(x.name)) e.removeAttribute(x.name); }); });
+    t.classList.add('grugmc-game'); t.dataset.g = g.id;
+    a.href = 'https://www.roblox.com/games/' + g.id + '/'; a.removeAttribute('aria-hidden'); a.tabIndex = 0;
+    img.removeAttribute('srcset'); img.src = g.icon; img.alt = g.name;
+    name.textContent = g.name; name.title = g.name;
+    stats.textContent = ''; var tag = document.createElement('span'); tag.className = 'info-label grugmc-tag'; tag.textContent = C.games.tag; tag.title = 'Added by the Grug Skins extension'; stats.appendChild(tag);
+    return t;
   }
 
   // ---------- the panel and the quick button, in a shadow root so Roblox's styles stay out ----------
@@ -234,16 +301,16 @@
   function close() { if (!root) return; clearTimeout(slow); $('.panel').hidden = true; $('iframe').src = 'about:blank'; quick(); }
   function open() { mount(); $('.panel').hidden = false; quick(); }
   var showing = null;   // a skin from My skins, for the page in the panel to show as it is
-  function frame(params, saved) {
-    open(); showing = saved ? { name: saved.name, sub: GrugUI.sub(saved), user: saved.user, x8: saved.x8, x16: saved.x16 } : null;
-    var url = PANEL + '?' + new URLSearchParams(params).toString();
+  function frame(params, saved, page, title) {   // page: another page of ours than the skin maker, for C.buttons
+    open(); $('.top b').textContent = title || 'Grug Skins'; showing = saved ? { name: saved.name, sub: GrugUI.sub(saved), user: saved.user, x8: saved.x8, x16: saved.x16 } : null;
+    var url = (page ? GRUG_SITE + page : PANEL) + '?' + new URLSearchParams(params).toString();
     $('.panel').classList.remove('short');
     $('.home').hidden = true; $('.back').hidden = false; $('.slow').hidden = true; if (!params.item) $('.wear').hidden = true;
     $('iframe').hidden = false; $('iframe').src = url;
     clearTimeout(slow); slow = setTimeout(function () { if (saved) return; $('.slow').href = url; $('.slow').hidden = false; }, 12000);   // the page never said hello: offer it in a tab
   }
   async function openHome() {
-    open(); clearTimeout(slow);
+    open(); clearTimeout(slow); $('.top b').textContent = 'Grug Skins';
     $('.panel').classList.add('short');
     $('iframe').hidden = true; $('iframe').src = 'about:blank'; $('.slow').hidden = true; $('.back').hidden = true; $('.wear').hidden = true; $('.home').hidden = false;
     var draw = function (me) {
@@ -314,19 +381,21 @@
     else if (onPage(C.pages.mine, path)) want = { label: C.words.mine, wide: true, act: openMine };
     else want = inMenu ? null : { label: C.words.nav, wide: false, act: openHome };
     quick(); cards();
+    var away = PRIVATE.test(path); siteLook(away); siteButtons(away); gameTiles(away);
   }
   addEventListener('resize', function () { soon(); });
   var t = 0;
   function soon() { if (!t) t = setTimeout(function () { t = 0; route(); }, 300); }
-  Promise.all([ask({ t: 'config' }), store.get('hideQuick')]).then(function (a) {
+  Promise.all([ask({ t: 'config' }), store.get('hideQuick'), store.get('hideGames')]).then(function (a) {
     if (!a[0]) return;
-    C = a[0]; hideQuick = !!a[1]; route();
+    C = a[0]; hideQuick = !!a[1]; hideGames = !!a[2]; route();
     new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'href'] });
   });
   chrome.storage.onChanged.addListener(function (ch) {   // new settings from the site, or the popup's switch: no reload needed
     if (ch.config && ch.config.newValue) C = ch.config.newValue;
     if (ch.hideQuick) hideQuick = !!ch.hideQuick.newValue;
-    if (C && (ch.config || ch.hideQuick)) route();
+    if (ch.hideGames) hideGames = !!ch.hideGames.newValue;
+    if (C && (ch.config || ch.hideQuick || ch.hideGames)) route();
   });
   chrome.runtime.onMessage.addListener(function (m, s, reply) { if (m && m.t === 'me?') reply(signedIn()); });   // the toolbar button asks who is signed in here
 })();

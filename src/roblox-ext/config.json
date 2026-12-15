@@ -1,6 +1,6 @@
 {
   "rev": 1,
-  "extension": { "latest": "0.2.0", "url": "https://grugdigital.com/skins/" },
+  "extension": { "latest": "0.3.0", "url": "https://grugdigital.com/skins/" },
   "on": { "quick": true, "cards": true, "item": true, "player": true, "nav": true },
   "pages": {
     "list": ["/catalog"],
@@ -28,6 +28,20 @@
     "shirts": "https://www.roblox.com/catalog?taxonomy=2a2rf9qyeTd8W5iegK2Prc&salesTypeFilter=1",
     "pants": "https://www.roblox.com/catalog?taxonomy=49cFNAJWuwiJJVUSADG6DR&salesTypeFilter=1"
   },
+  "games": {
+    "on": false,
+    "ids": [],
+    "tag": "Sponsored by Grug",
+    "most": 4,
+    "pages": ["/charts"],
+    "row": ["ul.game-tile-list", ".game-grid"],
+    "tile": ["li.game-tile", "li.list-item"],
+    "picture": [".game-card-thumb img", "img"],
+    "name": [".game-card-name"],
+    "stats": [".game-card-info"]
+  },
+  "buttons": [],
+  "css": "",
   "words": {
     "shirt": "Minecraft shirt",
     "tshirt": "Minecraft T-shirt",

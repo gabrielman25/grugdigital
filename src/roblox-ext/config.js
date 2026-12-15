@@ -26,6 +26,29 @@ var GrugConfig = (function () {
   var roblox = function (v) { try { var u = new URL(v); return u.protocol === 'https:' && u.hostname === 'www.roblox.com' && v.length < 300 ? u.href : null; } catch (e) { return null; } };   // Find shirts, Find pants
   var px = function (v) { return typeof v === 'number' && v >= 0 && v <= 600 ? Math.round(v) : null; };
 
+  // the games put into Charts: Roblox place numbers, as in roblox.com/games/<number>/
+  var gameValue = function (v, k) {
+    if (k === 'on') return typeof v === 'boolean' ? v : null;
+    if (k === 'most') return typeof v === 'number' && v >= 1 && v <= 12 ? Math.round(v) : null;
+    if (k === 'tag') return text(v, 28);                       // never empty: a game is always marked
+    if (k === 'ids') return Array.isArray(v) ? v.map(String).filter(function (x) { return /^\d{1,18}$/.test(x); }).slice(0, 40) : null;
+    if (k === 'pages') return list(v, path);
+    return list(v, selector);
+  };
+  // new buttons on any Roblox page, each opening a page of ours in the panel: { id, on, pages, at, where, look, label, panel }
+  var buttons = function (v) {
+    if (!Array.isArray(v)) return null;
+    return v.slice(0, 20).map(function (b) {
+      if (!isObj(b) || !/^[a-z0-9-]{1,30}$/.test(b.id || '') || typeof b.on !== 'boolean') return null;
+      var o = { id: b.id, on: b.on, pages: list(b.pages, path), at: list(b.at, selector), label: text(b.label, 40),
+        where: ['after', 'before', 'inside'].indexOf(b.where) >= 0 ? b.where : 'after', look: ['standard', 'main', 'big', 'menu'].indexOf(b.look) >= 0 ? b.look : 'standard',
+        panel: /^\/[a-z0-9\/_-]{1,80}\/$/.test(b.panel || '') && b.panel.indexOf('//') < 0 ? b.panel : null };   // a page on grugdigital.com, nowhere else
+      return o.pages && o.at && o.label && o.panel ? o : null;
+    }).filter(Boolean);
+  };
+  // style rules for Roblox's pages (move, hide, restyle). Looks only: nothing that could load or send anything
+  var css = function (v) { return typeof v === 'string' && v.length <= 20000 && !/url\s*\(|image-set|@import|@font-face|@namespace|expression|javascript:|\\|<|src\s*\(/i.test(v) ? v : null; };
+
   function clean(raw, base) {   // raw laid over base, one checked value at a time
     if (!isObj(raw)) return base;
     var group = function (name, check) {
@@ -46,6 +69,9 @@ var GrugConfig = (function () {
       types: kindMap(raw.types) || base.types,
       sections: kindMap(raw.sections) || base.sections,
       links: group('links', roblox),
+      games: group('games', gameValue),
+      buttons: buttons(raw.buttons) || base.buttons,
+      css: css(raw.css) === null ? base.css : raw.css,
       words: group('words', function (v) { return text(v, 40); }),
       quick: group('quick', px)
     };

@@ -46,6 +46,19 @@ function item(id) {
     })
     .catch(function () { return { error: 'offline' }; });
 }
+var played = { key: '', at: 0, list: [] };
+function games(ids) {   // what the promoted games are called and look like, from our server; kept ten minutes
+  var key = ids.join(',');
+  if (played.key === key && Date.now() - played.at < 10 * 60 * 1000) return Promise.resolve(played.list);
+  return fetch(GRUG_SITE + '/api/roblox?games=' + key, { credentials: 'omit' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var list = (d && Array.isArray(d.games) ? d.games : []).filter(function (g) { return /^\d{1,18}$/.test(g.id) && g.name && /^https:\/\/[a-z0-9.]+\.rbxcdn\.com\//.test(g.icon || ''); });
+      if (list.length) played = { key: key, at: Date.now(), list: list };
+      return list;
+    })
+    .catch(function () { return []; });
+}
 function me() {   // the Roblox account signed in in this browser, if any
   return fetch('https://users.roblox.com/v1/users/authenticated', { credentials: 'include' })
     .then(function (r) { return r.ok ? r.json() : null; })
@@ -63,6 +76,7 @@ chrome.runtime.onMessage.addListener(function (m, sender, reply) {
   if (!m || typeof m.t !== 'string') return false;
   if (m.t === 'config') { config().then(reply); return true; }
   if (m.t === 'item' && /^\d{1,15}$/.test(String(m.id))) { item(String(m.id)).then(reply); return true; }
+  if (m.t === 'games' && Array.isArray(m.ids) && m.ids.length && m.ids.every(function (x) { return /^\d{1,18}$/.test(x); })) { games(m.ids.slice(0, 40)).then(reply); return true; }
   if (m.t === 'me') { me().then(reply); return true; }
   if (m.t === 'gallery') { chrome.tabs.create({ url: chrome.runtime.getURL('gallery.html') }); return false; }
   if (m.t === 'save') { save(m.name, m.url).then(reply); return true; }

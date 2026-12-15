@@ -4,7 +4,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); }, frame = $('frame'), showing = null;
   var ask = function (m) { return new Promise(function (ok) { chrome.runtime.sendMessage(m, function (r) { void chrome.runtime.lastError; ok(r); }); }); };
-  var look = await GrugUI.wear(), kept = await chrome.storage.local.get(['lastName', 'hideQuick']), C = await ask({ t: 'config' }), me = null;
+  var look = await GrugUI.wear(), kept = await chrome.storage.local.get(['lastName', 'hideQuick', 'hideGames']), C = await ask({ t: 'config' }), me = null;
   if (!C) return;
 
   function show(params, saved) {
@@ -34,6 +34,8 @@
   });
   $('quick').checked = !kept.hideQuick;
   $('quick').onchange = function () { chrome.storage.local.set({ hideQuick: !this.checked }); };
+  $('games').checked = !kept.hideGames;
+  $('games').onchange = function () { chrome.storage.local.set({ hideGames: !this.checked }); };
   if (GrugConfig.newer(C.extension.latest, chrome.runtime.getManifest().version)) { $('update').href = C.extension.url; $('update').hidden = false; }   // a zip never updates itself
   home();
 

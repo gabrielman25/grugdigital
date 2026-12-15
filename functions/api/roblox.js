@@ -12,6 +12,10 @@
    T-Shirt (type as in items above, thumb its 420 x 420 catalog picture), for "Export by individual accessory" on /skins/;
    anything else answers { error: 'notclothes' }, an unknown id { error: 'notfound' }.
 
+   GET /api/roblox?games=<place id>,… gives { games: [{ id, name, icon, playing }] } for up to 40 public games (the number in
+   roblox.com/games/<number>/), in the order asked: Grug's own games, shown in Charts by the Grug Skins extension. Games that
+   are private or gone are left out. Kept ten minutes at Cloudflare's edge.
+
    Only classic clothing is listed (the owner's call): 3D layered clothing and accessories aren't pictures the converter
    can read. The thumbnails are Roblox's catalog pictures on tr.rbxcdn.com, which do send CORS headers, so the page fetches
    them itself. Errors: { error: 'name' | 'notfound' | 'roblox' } with 400, 200 or 502 (never 404: the middleware would
@@ -118,9 +122,36 @@ async function oneItem(q){
   } catch (e) { return json({ error: 'roblox', detail: String(e.message || e).slice(0, 160) }, 502); }
 }
 
-export async function onRequestGet({ request }) {
+async function gamesOf(q, waitUntil) {
+  const ids = [...new Set(String(q || '').split(',').filter(x => /^\d{1,18}$/.test(x)))].slice(0, 40);
+  if (!ids.length) return json({ error: 'name' }, 400);
+  const cache = typeof caches !== 'undefined' ? caches.default : null, K = 'https://grugdigital.com/__cache/roblox-games/' + ids.join('-');
+  if (cache) { try { const hit = await cache.match(K); if (hit) return hit; } catch (e) {} }
+  try {
+    const uni = {};   // place → universe, a few at a time
+    for (let i = 0; i < ids.length; i += 8) await Promise.all(ids.slice(i, i + 8).map(async id => {
+      const d = await rb(`https://apis.roblox.com/universes/v1/places/${id}/universe`).catch(() => null);
+      if (d && d.universeId) uni[id] = d.universeId;
+    }));
+    const us = [...new Set(Object.values(uni))];
+    if (!us.length) return json({ games: [] });
+    const [info, pics] = await Promise.all([
+      rb('https://games.roblox.com/v1/games?universeIds=' + us.join(',')),
+      rb('https://thumbnails.roblox.com/v1/games/icons?universeIds=' + us.join(',') + '&returnPolicy=PlaceHolder&size=256x256&format=Png&isCircular=false'),
+    ]);
+    const byId = Object.fromEntries(((info && info.data) || []).map(g => [g.id, g]));
+    const pic = Object.fromEntries(((pics && pics.data) || []).filter(t => t.state === 'Completed' && t.imageUrl).map(t => [t.targetId, t.imageUrl]));
+    const games = ids.filter(id => byId[uni[id]] && pic[uni[id]]).map(id => ({ id, name: String(byId[uni[id]].name || '').slice(0, 100), icon: pic[uni[id]], playing: byId[uni[id]].playing || 0 }));
+    const res = new Response(JSON.stringify({ games }), { headers: { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=600' } });
+    if (cache && games.length) { const put = cache.put(K, res.clone()).catch(() => {}); if (waitUntil) waitUntil(put); }
+    return res;
+  } catch (e) { return json({ error: 'roblox', detail: String(e.message || e).slice(0, 160) }, 502); }
+}
+
+export async function onRequestGet({ request, waitUntil }) {
   const sp = new URL(request.url).searchParams, q = sp.get('user');
   if (sp.has('item')) return oneItem(sp.get('item'));
+  if (sp.has('games')) return gamesOf(sp.get('games'), waitUntil);
   // ?thumbs=<id>,<id>,… : just the full-body pictures (150 x 150) of up to 20 players, for the example tiles
   if (sp.has('thumbs')) {
     const ids = (sp.get('thumbs') || '').split(',').filter(x => /^\d{1,15}$/.test(x)).slice(0, 20);
