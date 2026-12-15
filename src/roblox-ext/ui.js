@@ -110,7 +110,7 @@ var GrugUI = (function () {
           var u = (look.font && look.font[w]) || 'https://cdn.foundation.roblox.com/current/fonts/builder-sans/BuilderSans-' + file + '.woff2';
           if (/^https:\/\/[a-z.]+\.(roblox|rbxcdn)\.com\/[^"\\]+$/.test(u)) { var f = new FontFace('Builder Sans', 'url("' + u + '")', { weight: w }); document.fonts.add(f); }
         });
-        var s = document.createElement('style'); s.textContent = css + 'html{font:500 14px/1.4 ' + FONT + ';background:var(--r-panel);color:var(--r-text)}'; document.head.prepend(s);
+        var s = document.createElement('style'); s.textContent = css + 'html,body{font:500 14px/1.4 ' + FONT + '}html{background:var(--r-panel);color:var(--r-text)}'; document.head.prepend(s);
         // plain rgb() for the page in the frame, which takes nothing else
         var probe = document.createElement('i'), out = { font: look.font || {} }; document.body.appendChild(probe);
         Object.keys(NAMES).forEach(function (k) { probe.style.color = look[k] || NAMES[k][1]; out[k] = getComputedStyle(probe).color; }); probe.remove();
