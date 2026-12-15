@@ -38,6 +38,7 @@ var GrugUI = (function () {
     '.home input{flex:1;min-width:0;height:40px;border:1px solid var(--r-line);border-radius:8px;padding:0 12px;font-weight:500;font-size:14px;background:var(--r-page);color:var(--r-text)}' +
     '.home form button{height:40px;padding:0 16px;font-size:14px}.home.first form button{background-color:var(--r-main);color:var(--r-mainOn)}' +
     '.find{display:flex;gap:8px}.find .btn{flex:1;height:48px;font-size:14px}' +
+    '.home .site{align-self:center;height:28px;flex:none;padding:0 12px;font-size:12px;background-color:transparent;color:var(--r-quiet)}' +
     '.mineTop{display:flex;align-items:center;margin-top:4px}.mineTop b{flex:1;font-size:16px;font-weight:700}.mineTop button{height:32px;padding:0 12px;font-size:12px}' +
     '.few{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.few button{padding:8px 0;height:92px}.few canvas{height:76px;image-rendering:pixelated}';
 
@@ -81,7 +82,8 @@ var GrugUI = (function () {
     el.innerHTML = '<button class="mine" type="button" hidden>' + ICON.skin + '<span></span></button>' +
       '<form><input name="u" aria-label="Roblox username" placeholder="Roblox username" maxlength="20" autocomplete="off" spellcheck="false" required><button>Make skin</button></form>' +
       '<div class="find"><a class="btn" data-k="shirts">' + ICON.shirts + 'Find shirts</a><a class="btn" data-k="pants">' + ICON.pants + 'Find pants</a></div>' +
-      '<div class="mineTop" hidden><b>My skins</b><button type="button">See all</button></div><div class="few"></div>';
+      '<div class="mineTop" hidden><b>My skins</b><button type="button">See all</button></div><div class="few"></div>' +
+      '<a class="btn site" href="https://grugdigital.com/" target="_blank" rel="noopener">Grug Digital</a>';
     var mine = el.querySelector('.mine'), f = el.querySelector('form');
     if (state.me) { mine.hidden = false; mine.lastChild.textContent = state.mine; mine.title = state.me.name ? '@' + state.me.name : ''; mine.onclick = function () { on.make({ user: state.me.id }); }; }
     if (state.last) f.u.value = state.last;

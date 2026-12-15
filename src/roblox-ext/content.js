@@ -205,7 +205,7 @@
     });
     document.querySelectorAll('.grugmc-site').forEach(function (e) { if (!keep.has(e)) e.remove(); });
   }
-  function $open(b, id) { frame({ on: location.pathname, id: id }, null, b.panel, b.label); }
+  function $open(b, id) { if (b.panel === 'home') openHome(); else frame({ on: location.pathname, id: id }, null, b.panel, b.label); }
 
   // Grug's games in Charts. Where each one goes is drawn once a visit, so nothing jumps about while the page is open
   var spread = null, gamesFor = '', gameList = [], hideGames = false;

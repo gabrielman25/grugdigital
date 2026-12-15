@@ -42,7 +42,9 @@
     "name": [".game-card-name"],
     "stats": [".game-card-info"]
   },
-  "buttons": [],
+  "buttons": [
+    { "id": "skin-tools", "on": true, "pages": ["/games/{id}"], "at": [".game-details-play-button-container"], "where": "after", "look": "big", "label": "Skin tools", "panel": "home" }
+  ],
   "css": "",
   "words": {
     "shirt": "Minecraft shirt",

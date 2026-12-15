@@ -44,7 +44,7 @@ var GrugConfig = (function () {
       if (!isObj(b) || !/^[a-z0-9-]{1,30}$/.test(b.id || '') || typeof b.on !== 'boolean') return null;
       var o = { id: b.id, on: b.on, pages: list(b.pages, path), at: list(b.at, selector), label: text(b.label, 40),
         where: ['after', 'before', 'inside'].indexOf(b.where) >= 0 ? b.where : 'after', look: ['standard', 'main', 'big', 'menu'].indexOf(b.look) >= 0 ? b.look : 'standard',
-        panel: /^\/[a-z0-9\/_-]{1,80}\/$/.test(b.panel || '') && b.panel.indexOf('//') < 0 ? b.panel : null };   // a page on grugdigital.com, nowhere else
+        panel: b.panel === 'home' || /^\/[a-z0-9\/_-]{1,80}\/$/.test(b.panel || '') && b.panel.indexOf('//') < 0 ? b.panel : null };   // 'home' (the skin tools), or a page on grugdigital.com, nowhere else
       return o.pages && o.at && o.label && o.panel ? o : null;
     }).filter(Boolean);
   };
