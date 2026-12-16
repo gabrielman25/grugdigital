@@ -1,0 +1,246 @@
+# Blank rooms, seen from above. One character is one block; 5 x 5 blocks is one 15 x 15 stud section.
+# Copy one, change the characters, or only change what they are made of with --mat slot=block.
+# W wall, 3 blocks high (low, mid, top)      w low wall, 1 block (low)     G wall with a window (glass in the middle)
+# * wall with a light in the middle          D doorway: open, with the top row of the wall over it
+# . floor     , second floor     ~ liquid (kills or slows, your choice)    _ hole     ^ spikes
+# P pillar, 3 blocks (post)      L lamp: post with a light on top          F fence (rail)
+# 1 2 3 raised that many blocks (step)       a b c the same plus half a block (step + slab on top)
+# T table, half a block (slab)   C counter, 1 block (accent)   R rug (accent2)   B crate (accent2)   space: nothing
+
+=== Small_Room
+WWWWWWDDDWWWWWW
+W.............W
+*.............*
+G.............G
+W.............W
+W.............W
+G.............G
+*.............*
+W.............W
+WWWWWWDDDWWWWWW
+
+=== Big_Hall
+WWWWWWWWWWWDDDWWWWWWWWWWW
+W.......................W
+W..P....P.......P....P..W
+G.......................G
+*.......................*
+W.........,,,,,.........W
+D.........,,,,,.........D
+D.........,,,,,.........D
+D.........,,,,,.........D
+W.........,,,,,.........W
+*.......................*
+G.......................G
+W..P....P.......P....P..W
+W.......................W
+WWWWWWWWWWWDDDWWWWWWWWWWW
+
+=== Shop
+WWWWWWWWWWWWWWW
+WBB.........BBW
+G.............G
+W..CCCCCCCCC..W
+*..C.......C..*
+W.............W
+G....RRRRR....G
+W....RRRRR....W
+WL...........LW
+WWWWWWDDDWWWWWW
+
+=== Arena
+     WWWWWWDDDWWWWWW     
+   WWW.............WWW   
+  WW.................WW  
+ WW...................WW 
+ W..L...............L..W 
+WW.........,,,.........WW
+D........,,...,,........D
+D.......,.......,.......D
+D......,.........,......D
+W......,.........,......W
+*.....,...........,.....*
+W.....,...........,.....W
+W.....,.....1.....,.....W
+W.....,...........,.....W
+*.....,...........,.....*
+W......,.........,......W
+D......,.........,......D
+D.......,.......,.......D
+D........,,...,,........D
+WW.........,,,.........WW
+ W..L...............L..W 
+ WW...................WW 
+  WW.................WW  
+   WWW.............WWW   
+     WWWWWWDDDWWWWWW     
+
+=== L_Room
+WWWWWWWWWW          
+W........W          
+G........G          
+W........W          
+*........*          
+W........W          
+W........W          
+W........W          
+W........WWWWWWWWWWW
+W..................W
+W..................W
+D..................D
+D..................D
+D..................D
+WDDDWWWWWWWWWWWWWWWW
+
+=== Cross_Room
+     WDDDW     
+     W...W     
+     G...G     
+     W...W     
+     W...W     
+WWGWWW...WWWGWW
+D.............D
+D......L......D
+D.............D
+WWGWWW...WWWGWW
+     W...W     
+     W...W     
+     G...G     
+     W...W     
+     WDDDW     
+
+=== Courtyard
+WWWWWWDDDWWWWWW
+W.............W
+W.P....,....P.W
+G......,......G
+W....,,,,,....W
+W...,~~~~~,...W
+D...,~~~~~,...D
+D.,.,~~2~~,.,.D
+D...,~~~~~,...D
+W...,~~~~~,...W
+W....,,,,,....W
+G......,......G
+W.P....,....P.W
+W.............W
+WWWWWWDDDWWWWWW
+
+=== Stage_Room
+WWWWWWWWWWWWWWWWWWWW
+WL................LW
+W.1111111111111111.W
+G.1111111111111111.G
+W.1111111111111111.W
+W.aaaaaaaaaaaaaaaa.W
+W..................W
+*..,,,,,,,,,,,,,,..*
+W..,T,T,T,T,T,T,,..W
+W..,,,,,,,,,,,,,,..W
+G..,T,T,T,T,T,T,,..G
+W..,,,,,,,,,,,,,,..W
+WL................LW
+W..................W
+WWWWWWDDDWWDDDWWWWWW
+
+=== Bridge_Room
+WWWWWWDDDWWWWWW
+W......,......W
+W......,......W
+W~~~~~F.F~~~~~W
+G~~~~~F.F~~~~~G
+W~~~~~F.F~~~~~W
+*~~~~~F.F~~~~~*
+W~~~~~F.F~~~~~W
+*~~~~~F.F~~~~~*
+W~~~~~F.F~~~~~W
+G~~~~~F.F~~~~~G
+W~~~~~F.F~~~~~W
+W......,......W
+W......,......W
+WWWWWWDDDWWWWWW
+
+=== Maze
+WWWWWWWWWWWDDDWWWWWWWWWWW
+W...W........W..........W
+W...W...W...WW...WWWW...W
+W...W...W...W.......W...W
+W.......W...W.......W...W
+W.......W...WWWWW...W...W
+WWWWWWWWW...........W...W
+W...........W.......W...W
+W...........W...WWWWW...W
+W...WWWWWWWWW...........W
+W...W.......W...........W
+W...W...W...WWWWWWWWW...W
+W.......W...............W
+W.......W...............W
+WWWWWWWWWWWDDDWWWWWWWWWWW
+
+=== Stair_Tower
+WWWWWWDDDWWWWWW
+W.............W
+W..3333ccc222.W
+W..3333ccc222.W
+G..33......bb.G
+W..33......bb.W
+*..33......11.*
+W..33......11.W
+*..33......11.*
+W..33......aa.W
+G..33......aa.G
+W..3333.......W
+W..3333.......W
+W.............W
+WWWWWWDDDWWWWWW
+
+=== Parkour_Pit
+WWWWWWDDDWWWWWW
+W....,,,,,....W
+W~~~~~~1~~~~~~W
+W~~~1~~~~~~~~~W
+*~~~~~~2~~2~~~*
+W~2~~~~~~~~~~~W
+W~~~~~3~~~~1~~W
+W~~~3~~~~~~~~~W
+W~~~~~~2~~~~~~W
+W~~2~~~~~~2~~~W
+*~~~~~1~~~~~~~*
+W~~~~~~~~~1~~~W
+W~~~1~~~1~~~~~W
+W....,,,,,....W
+WWWWWWDDDWWWWWW
+
+=== Vault
+WWWWWWWWWWWWWWW
+WBBB.......BBBW
+WB...CCCCC...BW
+*....C,1,C....*
+W....C,,,C....W
+W....CC.CC....W
+*.............*
+WB...........BW
+WBBB.......BBBW
+WWWWWWDDDWWWWWW
+
+=== Spawn_Hub
+WWWWWWWWWWWDDDWWWWWWWWWWW
+W.......................W
+W..L.................L..W
+W.........,,,,,.........W
+W.......,,.....,,.......W
+G......,.........,......G
+W.....,...11111...,.....W
+W.....,..1111111..,.....W
+W....,..111111111..,....W
+W....,..111111111..,....W
+*....,..111111111..,....*
+D....,..111111111..,....D
+D....,..111111111..,....D
+D....,...1111111...,....D
+W.....,...11111...,.....W
+G......,.........,......G
+W.......,,.....,,.......W
+W.........,,,,,.........W
+W..L.................L..W
+WWWWWWWWWWWDDDWWWWWWWWWWW

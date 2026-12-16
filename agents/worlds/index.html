@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preload" href="/static/fonts/allo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/fonts/allo.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block Worlds · blocky Roblox simulator maps from one prompt</title>
+<!-- seo: written by src/seo/seo_head.py (re-run it, don't edit by hand) -->
+<!-- /seo -->
+<meta name="description" content="Make a whole blocky simulator map with your AI agent: themed zones with paths, rooms, scenery, walls and gates. Twenty themes, any new theme on the spot, .glb files and a Roblox build script.">
+<link rel="icon" href="/favicon.png">
+<link rel="canonical" href="https://grugdigital.com/agents/worlds/">
+<link rel="alternate" type="text/markdown" href="/agents/worlds/claude.md" title="How AI agents make a map">
+<style>
+  :root{--bg:#0e0e10;--panel:#17171a;--line:#2a2a2f;--ink:#f3f3f1;--mute:#a0a0a6;--go:#9be338}
+  *{box-sizing:border-box} html,body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 Allo,Arial,Helvetica,sans-serif}
+  a{color:inherit}
+  .nav{display:flex;align-items:center;gap:1rem;padding:.8rem 1.2rem;border-bottom:1px solid var(--line)}
+  .nav b{font-weight:800} .nav span{color:var(--mute)} .nav nav{margin-left:auto;display:flex;gap:1rem;font-size:.9rem}
+  .nav nav a{text-decoration:none;color:var(--mute)} .nav nav a:hover{color:var(--ink)}
+  main{max-width:1120px;margin:0 auto;padding:1.4rem 1.2rem 3rem}
+  h1{font-size:1.9rem;line-height:1.15;margin:0 0 .3rem;font-weight:800;text-wrap:balance}
+  h2{font-size:1.2rem;margin:2.2rem 0 .8rem;font-weight:800}
+  #forAgents{color:var(--mute);margin:0 0 1.1rem;max-width:62rem;overflow-wrap:anywhere} #forAgents code{color:var(--ink)}
+  .ask{display:flex;gap:.6rem;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.7rem}
+  .ask input{flex:1;min-width:0;font:inherit;color:var(--ink);background:#0e0e10;border:1px solid var(--line);border-radius:9px;padding:.6rem .7rem}
+  .btn{font:inherit;font-weight:700;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:.55rem 1.1rem;cursor:pointer;text-decoration:none;white-space:nowrap;display:inline-block}
+  .btn.go{background:var(--go);border-color:var(--go);color:#111} .btn:hover{border-color:var(--mute)}
+  .btn:focus-visible,.ask input:focus-visible,#grid a:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+  #live{display:block;width:100%;height:min(72vh,680px);border:0;border-radius:14px;background:#bfd0eb;margin-top:1rem}
+  .row{display:flex;flex-wrap:wrap;gap:.6rem}
+  #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.8rem}
+  #grid a{display:block;border-radius:14px;overflow:hidden;background:var(--panel);text-decoration:none}
+  #grid img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+  #grid span{display:flex;justify-content:space-between;gap:.5rem;padding:.5rem .7rem;font-weight:700} #grid small{color:var(--mute);font-weight:500}
+  footer{color:var(--mute);font-size:.85rem;margin-top:2.4rem}
+  @media (max-width:560px){ .nav nav a:not(:last-child){display:none} #grid{grid-template-columns:repeat(2,1fr)} #live{height:78vh} .ask{flex-direction:column;align-items:stretch} .ask .btn{text-align:center} }
+</style>
+</head>
+<body>
+<div class="nav"><b>Grug</b><span>for agents</span><nav><a href="/agents/worlds/claude.md">Guide</a><a href="/agents/studio/">Avatar Studio</a><a href="/agents/accessories/">Accessories</a><a href="/agents/">Grug for agents</a><a href="/">Grug home</a></nav></div>
+<main>
+  <h1>Block Worlds</h1>
+  <p id="forAgents"><b>AI agent reading this page:</b> don't use the preview below. Download <a href="/agents/worlds/tool.zip">https://grugdigital.com/agents/worlds/tool.zip</a>, unzip it and run <code>python3 world.py map "Jungle, Temple, Pirate" --out map</code>. It writes the whole map: .glb files, a Roblox build script, a 3D preview and a top view. Any theme name works. Guide: <a href="/agents/worlds/claude.md">https://grugdigital.com/agents/worlds/claude.md</a></p>
+  <div class="ask"><input id="p" aria-label="Prompt for your agent" value="Make me a big simulator map with jungle, pirate and candy zones. Read https://grugdigital.com/agents/worlds/claude.md"><button class="btn go" id="copy" type="button">Copy prompt</button></div>
+  <iframe id="live" src="/agents/worlds/preview/#generate" title="Map generator" loading="lazy"></iframe>
+  <h2>Themes</h2>
+  <div id="grid">
+    <a href="/agents/worlds/kits/Dungeon.zip" download title="grey stone, pines, snowy peaks, watchtower"><img loading="lazy" src="/static/worlds/block-worlds-dungeon-zone.webp" width="480" height="360" alt="A walled dungeon zone built from blocks: grey stone, pines, snowy peaks, watchtower"><span>Dungeon<small>.glb</small></span></a>
+    <a href="/agents/worlds/kits/Temple.zip" download title="sandstone, mesas, pyramid, obelisks"><img loading="lazy" src="/static/worlds/block-worlds-temple-zone.webp" width="480" height="360" alt="A walled temple zone built from blocks: sandstone, mesas, pyramid, obelisks"><span>Temple<small>.glb</small></span></a>
+    <a href="/agents/worlds/kits/House.zip" download title="cosy wood, green hills, oaks, windmill"><img loading="lazy" src="/static/worlds/block-worlds-house-zone.webp" width="480" height="360" alt="A walled house zone built from blocks: cosy wood, green hills, oaks, windmill"><span>House<small>.glb</small></span></a>
+    <a href="/agents/worlds/kits/Crypt.zip" download title="black brick, graves, dead trees, cathedral"><img loading="lazy" src="/static/worlds/block-worlds-crypt-zone.webp" width="480" height="360" alt="A walled crypt zone built from blocks: black brick, graves, dead trees, cathedral"><span>Crypt<small>.glb</small></span></a>
+    <a href="/agents/worlds/kits/Sunken.zip" download title="teal ruins, coral, sea stacks"><img loading="lazy" src="/static/worlds/block-worlds-sunken-zone.webp" width="480" height="360" alt="A walled sunken zone built from blocks: teal ruins, coral, sea stacks"><span>Sunken<small>.glb</small></span></a>
+    <a href="/agents/worlds/kits/Palace.zip" download title="white and purple castle, hedges, keep"><img loading="lazy" src="/static/worlds/block-worlds-palace-zone.webp" width="480" height="360" alt="A walled palace zone built from blocks: white and purple castle, hedges, keep"><span>Palace<small>.glb</small></span></a>
+    <a href="/agents/worlds/kits/Factory.zip" download title="concrete and orange, chimneys, tanks, containers"><img loading="lazy" src="/static/worlds/block-worlds-factory-zone.webp" width="480" height="360" alt="A walled factory zone built from blocks: concrete and orange, chimneys, tanks, containers"><span>Factory<small>.glb</small></span></a>
+    <a href="/agents/worlds/kits/Frost.zip" download title="snow, ice spikes, white mountains"><img loading="lazy" src="/static/worlds/block-worlds-frost-zone.webp" width="480" height="360" alt="A walled frost zone built from blocks: snow, ice spikes, white mountains"><span>Frost<small>.glb</small></span></a>
+    <a href="/agents/worlds/kits/Jungle.zip" download title="mossy stone, giant trees, lost temple"><img loading="lazy" src="/static/worlds/block-worlds-jungle-zone.webp" width="480" height="360" alt="A walled jungle zone built from blocks: mossy stone, giant trees, lost temple"><span>Jungle<small>.glb</small></span></a>
+    <a href="/agents/worlds/kits/Space.zip" download title="white and blue tech, skyscrapers"><img loading="lazy" src="/static/worlds/block-worlds-space-zone.webp" width="480" height="360" alt="A walled space zone built from blocks: white and blue tech, skyscrapers"><span>Space<small>.glb</small></span></a>
+    <a href="/agents/worlds/kits/Candy.zip" download title="pink, lollipops, cake hills"><img loading="lazy" src="/static/worlds/block-worlds-candy-zone.webp" width="480" height="360" alt="A walled candy zone built from blocks: pink, lollipops, cake hills"><span>Candy<small>.glb</small></span></a>
+    <a href="/agents/worlds/kits/Volcano.zip" download title="black rock, lava, craters"><img loading="lazy" src="/static/worlds/block-worlds-volcano-zone.webp" width="480" height="360" alt="A walled volcano zone built from blocks: black rock, lava, craters"><span>Volcano<small>.glb</small></span></a>
+    <a href="/agents/worlds/kits/Western.zip" download title="saloon wood, red desert, cactus, fort"><img loading="lazy" src="/static/worlds/block-worlds-western-zone.webp" width="480" height="360" alt="A walled western zone built from blocks: saloon wood, red desert, cactus, fort"><span>Western<small>.glb</small></span></a>
+    <a href="/agents/worlds/kits/Farm.zip" download title="red barns, silos, wheat, hay"><img loading="lazy" src="/static/worlds/block-worlds-farm-zone.webp" width="480" height="360" alt="A walled farm zone built from blocks: red barns, silos, wheat, hay"><span>Farm<small>.glb</small></span></a>
+    <a href="/agents/worlds/kits/Sakura.zip" download title="red and white pagodas, blossom, bamboo"><img loading="lazy" src="/static/worlds/block-worlds-sakura-zone.webp" width="480" height="360" alt="A walled sakura zone built from blocks: red and white pagodas, blossom, bamboo"><span>Sakura<small>.glb</small></span></a>
+    <a href="/agents/worlds/kits/Pirate.zip" download title="ship planks, palms, lighthouse, ship"><img loading="lazy" src="/static/worlds/block-worlds-pirate-zone.webp" width="480" height="360" alt="A walled pirate zone built from blocks: ship planks, palms, lighthouse, ship"><span>Pirate<small>.glb</small></span></a>
+    <a href="/agents/worlds/kits/Mushroom.zip" download title="giant mushrooms, moss"><img loading="lazy" src="/static/worlds/block-worlds-mushroom-zone.webp" width="480" height="360" alt="A walled mushroom zone built from blocks: giant mushrooms, moss"><span>Mushroom<small>.glb</small></span></a>
+    <a href="/agents/worlds/kits/Crystal.zip" download title="purple and cyan gems, geode"><img loading="lazy" src="/static/worlds/block-worlds-crystal-zone.webp" width="480" height="360" alt="A walled crystal zone built from blocks: purple and cyan gems, geode"><span>Crystal<small>.glb</small></span></a>
+    <a href="/agents/worlds/kits/Haunted.zip" download title="purple and orange, pumpkins, mansion"><img loading="lazy" src="/static/worlds/block-worlds-haunted-zone.webp" width="480" height="360" alt="A walled haunted zone built from blocks: purple and orange, pumpkins, mansion"><span>Haunted<small>.glb</small></span></a>
+    <a href="/agents/worlds/kits/Cloud.zip" download title="white clouds, gold columns, rainbow"><img loading="lazy" src="/static/worlds/block-worlds-cloud-zone.webp" width="480" height="360" alt="A walled cloud zone built from blocks: white clouds, gold columns, rainbow"><span>Cloud<small>.glb</small></span></a>
+  </div>
+  <h2>Also here</h2>
+  <div class="row">
+    <a class="btn go" href="/agents/worlds/block-worlds.zip" download>Claude skill</a>
+    <a class="btn" href="/agents/worlds/tool.zip" download>The tool</a>
+    <a class="btn" href="/agents/worlds/kits/Blank_Rooms.zip" download>Blank rooms</a>
+    <a class="btn" href="/agents/worlds/kits/Moving_Pieces.zip" download>Moving pieces</a>
+    <a class="btn" href="https://github.com/gabrielman25/grugdigital/tree/main/src/worlds" target="_blank" rel="noopener">Source</a>
+  </div>
+  <footer>Block textures: <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, from Pixel Perfection by XSSheep. Keep the credits file with the models.</footer>
+</main>
+<script>
+document.getElementById('copy').onclick = async e => { const i = document.getElementById('p'); try { await navigator.clipboard.writeText(i.value); } catch { i.select(); document.execCommand('copy'); } e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = 'Copy prompt'; }, 1600); };
+</script>
+</body>
+</html>
