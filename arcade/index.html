@@ -1,357 +1,84 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-g-theme="light">
 <head>
 <meta charset="utf-8">
-<link rel="preload" href="/static/fonts/allo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/fonts/allo.css">
-<!-- the classic 920px games page; on phones arcade.css reflows it into one column -->
-<meta name="viewport" content="width=1000">
-<title>Grug Arcade · Free blocky games by Grug Digital</title>
-<!-- seo: written by src/seo/seo_head.py (re-run it, don't edit by hand) -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play · Grug Digital</title>
+<meta name="description" content="Free blocky games you play in your browser as the character you made.">
 <meta property="og:site_name" content="Grug Digital">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Grug Arcade · Free blocky games by Grug Digital">
-<meta property="og:description" content="Free blocky games in your browser from Grug Digital, a Roblox alternative with nothing to download: Zone Royale, Slide 999 KM, Zombie Zones, Grug City RP, Brickbound, Grug Kingdom and Pet Zones. Play as your own custom avatar, with friends on one screen.">
+<meta property="og:title" content="Play · Grug Digital">
+<meta property="og:description" content="Free blocky games you play in your browser as the character you made.">
 <meta property="og:url" content="https://grugdigital.com/arcade/">
-<meta property="og:image" content="https://grugdigital.com/static/og/grug-arcade-free-blocky-games.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Grug Digital characters Medic and Racer over Zone Royale">
+<meta property="og:image" content="https://grugdigital.com/static/og/grug-digital-custom-avatars-and-free-games.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Grug Arcade · Free blocky games by Grug Digital">
-<meta name="twitter:description" content="Free blocky games in your browser from Grug Digital, a Roblox alternative with nothing to download: Zone Royale, Slide 999 KM, Zombie Zones, Grug City RP, Brickbound, Grug Kingdom and Pet Zones. Play as your own custom avatar, with friends on one screen.">
-<meta name="twitter:image" content="https://grugdigital.com/static/og/grug-arcade-free-blocky-games.jpg">
-<meta name="twitter:image:alt" content="Grug Digital characters Medic and Racer over Zone Royale">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://grugdigital.com/#org","name":"Grug Digital","alternateName":"Grug","url":"https://grugdigital.com/","logo":{"@type":"ImageObject","url":"https://grugdigital.com/static/arcade/grug-digital-logo.png"},"sameAs":["https://www.youtube.com/@PolySwitchOfficial","https://www.instagram.com/grugdigital","https://discord.gg/3ENePvNGJy","https://polysw.itch.io/"]},{"@type":"CollectionPage","url":"https://grugdigital.com/arcade/","name":"Grug Arcade · Free blocky games by Grug Digital","publisher":{"@id":"https://grugdigital.com/#org"},"keywords":"Grug Digital, custom avatar, Roblox alternative, Roblox asset creator, free 3D game assets, Roblox avatar maker, R6 avatar, blocky games, browser games, low poly","primaryImageOfPage":{"@type":"ImageObject","contentUrl":"https://grugdigital.com/static/og/grug-arcade-free-blocky-games.jpg","url":"https://grugdigital.com/static/og/grug-arcade-free-blocky-games.jpg","name":"Grug Arcade: free blocky games by Grug Digital","caption":"Medic and Racer from Grug Digital over Zone Royale: free blocky browser games in the Grug Arcade, played as the character you make.","description":"Medic and Racer from Grug Digital over Zone Royale: free blocky browser games in the Grug Arcade, played as the character you make.","creator":{"@id":"https://grugdigital.com/#org"},"creditText":"Grug Digital","copyrightNotice":"© 2026 Grug Digital. All rights reserved.","copyrightHolder":{"@id":"https://grugdigital.com/#org"},"license":"https://grugdigital.com/terms.html","acquireLicensePage":"https://grugdigital.com/terms.html","keywords":"Grug Arcade, browser games, Zone Royale, Grug Digital"},"mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"url":"https://grugdigital.com/arcade/place/?id=sunny-patch","name":"Sunny Patch","image":"https://grugdigital.com/arcade/sunny-patch/sunny-patch-grug-arcade.jpg"},{"@type":"ListItem","position":2,"url":"https://grugdigital.com/arcade/place/?id=grug-studio","name":"Grug Studio","image":"https://grugdigital.com/arcade/grug-studio/grug-studio-grug-arcade.jpg"},{"@type":"ListItem","position":3,"url":"https://grugdigital.com/arcade/place/?id=zone-royale","name":"Zone Royale","image":"https://grugdigital.com/arcade/zone-royale/zone-royale-grug-arcade.jpg"},{"@type":"ListItem","position":4,"url":"https://grugdigital.com/arcade/place/?id=slide-999","name":"Slide 999 KM for FREE ADMIN!!","image":"https://grugdigital.com/arcade/slide-999/slide-999-grug-arcade.jpg"},{"@type":"ListItem","position":5,"url":"https://grugdigital.com/arcade/place/?id=zombie-zones","name":"Zombie Zones","image":"https://grugdigital.com/arcade/zombie-zones/zombie-zones-grug-arcade.jpg"},{"@type":"ListItem","position":6,"url":"https://grugdigital.com/arcade/place/?id=grug-city","name":"Grug City RP","image":"https://grugdigital.com/arcade/grug-city/grug-city-grug-arcade.jpg"},{"@type":"ListItem","position":7,"url":"https://grugdigital.com/arcade/place/?id=brickbound","name":"Brickbound","image":"https://grugdigital.com/arcade/brickbound/brickbound-grug-arcade.jpg"},{"@type":"ListItem","position":8,"url":"https://grugdigital.com/arcade/place/?id=grug-kingdom","name":"Grug Kingdom","image":"https://grugdigital.com/arcade/grug-kingdom/grug-kingdom-grug-arcade.jpg"},{"@type":"ListItem","position":9,"url":"https://grugdigital.com/arcade/place/?id=pet-zones","name":"Pet Zones","image":"https://grugdigital.com/arcade/pet-zones/pet-zones-grug-arcade.jpg"},{"@type":"ListItem","position":10,"url":"https://grugdigital.com/arcade/place/?id=grug-64","name":"Grug Baseplate 64","image":"https://grugdigital.com/arcade/grug-64/grug-64-grug-arcade.jpg"}]},"image":[{"@type":"ImageObject","contentUrl":"https://grugdigital.com/arcade/sunny-patch/sunny-patch-grug-arcade.jpg","url":"https://grugdigital.com/arcade/sunny-patch/sunny-patch-grug-arcade.jpg","name":"Sunny Patch, a cozy farm game in the Grug Arcade that plays in your browser tab","caption":"Sunny Patch by Grug Digital: Poppy the farmer in a sun hat beside rows of voxel crops on a fenced blocky farm, with the farm shown in a browser tab above. A free cozy idle game.","description":"Sunny Patch by Grug Digital: Poppy the farmer in a sun hat beside rows of voxel crops on a fenced blocky farm, with the farm shown in a browser tab above. A free cozy idle game.","creator":{"@id":"https://grugdigital.com/#org"},"creditText":"Grug Digital","copyrightNotice":"© 2026 Grug Digital. All rights reserved.","copyrightHolder":{"@id":"https://grugdigital.com/#org"},"license":"https://grugdigital.com/terms.html","acquireLicensePage":"https://grugdigital.com/terms.html","keywords":"Sunny Patch, farm game, cozy game, idle game, plays in your tab, browser game, Grug Digital, Grug Digital"},{"@type":"ImageObject","contentUrl":"https://grugdigital.com/arcade/grug-studio/grug-studio-grug-arcade.jpg","url":"https://grugdigital.com/arcade/grug-studio/grug-studio-grug-arcade.jpg","name":"Grug Studio, make an avatar and a building on one baseplate","caption":"Grug Studio by Grug Digital: a player beside a two-storey building on a studded baseplate, with the Avatar Studio and Building Studio pads.","description":"Grug Studio by Grug Digital: a player beside a two-storey building on a studded baseplate, with the Avatar Studio and Building Studio pads.","creator":{"@id":"https://grugdigital.com/#org"},"creditText":"Grug Digital","copyrightNotice":"© 2026 Grug Digital. All rights reserved.","copyrightHolder":{"@id":"https://grugdigital.com/#org"},"license":"https://grugdigital.com/terms.html","acquireLicensePage":"https://grugdigital.com/terms.html","keywords":"Grug Studio, baseplate, avatar maker, building maker, Grug Digital"},{"@type":"ImageObject","contentUrl":"https://grugdigital.com/arcade/zone-royale/zone-royale-grug-arcade.jpg","url":"https://grugdigital.com/arcade/zone-royale/zone-royale-grug-arcade.jpg","name":"Zone Royale, a free battle royale in the Grug Arcade","caption":"Zone Royale by Grug Digital: a player glides down into a blocky city on a big island in a free 100-player browser battle royale.","description":"Zone Royale by Grug Digital: a player glides down into a blocky city on a big island in a free 100-player browser battle royale.","creator":{"@id":"https://grugdigital.com/#org"},"creditText":"Grug Digital","copyrightNotice":"© 2026 Grug Digital. All rights reserved.","copyrightHolder":{"@id":"https://grugdigital.com/#org"},"license":"https://grugdigital.com/terms.html","acquireLicensePage":"https://grugdigital.com/terms.html","keywords":"Zone Royale, battle royale, browser game, Grug Digital"},{"@type":"ImageObject","contentUrl":"https://grugdigital.com/arcade/slide-999/slide-999-grug-arcade.jpg","url":"https://grugdigital.com/arcade/slide-999/slide-999-grug-arcade.jpg","name":"Slide 999 KM for FREE ADMIN!!, a free obby slide game in the Grug Arcade","caption":"Slide 999 KM by Grug Digital: carts race down a purple sky slide in a free blocky obby game you play in your browser.","description":"Slide 999 KM by Grug Digital: carts race down a purple sky slide in a free blocky obby game you play in your browser.","creator":{"@id":"https://grugdigital.com/#org"},"creditText":"Grug Digital","copyrightNotice":"© 2026 Grug Digital. All rights reserved.","copyrightHolder":{"@id":"https://grugdigital.com/#org"},"license":"https://grugdigital.com/terms.html","acquireLicensePage":"https://grugdigital.com/terms.html","keywords":"Slide 999 KM, obby, slide game, browser game, Grug Digital"},{"@type":"ImageObject","contentUrl":"https://grugdigital.com/arcade/zombie-zones/zombie-zones-grug-arcade.jpg","url":"https://grugdigital.com/arcade/zombie-zones/zombie-zones-grug-arcade.jpg","name":"Zombie Zones, a free team zombie shooter in the Grug Arcade","caption":"Zombie Zones by Grug Digital: a blocky survivor with a blaster holds off a horde of zombies in a free browser team shooter.","description":"Zombie Zones by Grug Digital: a blocky survivor with a blaster holds off a horde of zombies in a free browser team shooter.","creator":{"@id":"https://grugdigital.com/#org"},"creditText":"Grug Digital","copyrightNotice":"© 2026 Grug Digital. All rights reserved.","copyrightHolder":{"@id":"https://grugdigital.com/#org"},"license":"https://grugdigital.com/terms.html","acquireLicensePage":"https://grugdigital.com/terms.html","keywords":"Zombie Zones, zombie game, shooter, browser game, Grug Digital"},{"@type":"ImageObject","contentUrl":"https://grugdigital.com/arcade/grug-city/grug-city-grug-arcade.jpg","url":"https://grugdigital.com/arcade/grug-city/grug-city-grug-arcade.jpg","name":"Grug City RP, a free blocky town roleplay game in the Grug Arcade","caption":"Grug City RP by Grug Digital: a police cruiser at a crossroads in a blocky city with jobs, shops and cops and robbers.","description":"Grug City RP by Grug Digital: a police cruiser at a crossroads in a blocky city with jobs, shops and cops and robbers.","creator":{"@id":"https://grugdigital.com/#org"},"creditText":"Grug Digital","copyrightNotice":"© 2026 Grug Digital. All rights reserved.","copyrightHolder":{"@id":"https://grugdigital.com/#org"},"license":"https://grugdigital.com/terms.html","acquireLicensePage":"https://grugdigital.com/terms.html","keywords":"Grug City RP, roleplay, town game, browser game, Grug Digital"},{"@type":"ImageObject","contentUrl":"https://grugdigital.com/arcade/brickbound/brickbound-grug-arcade.jpg","url":"https://grugdigital.com/arcade/brickbound/brickbound-grug-arcade.jpg","name":"Brickbound, a free side-scrolling brawler in the Grug Arcade","caption":"Brickbound by Grug Digital: a hero and a friend fight goblins and an ogre in a blocky meadow in a free browser action RPG brawler.","description":"Brickbound by Grug Digital: a hero and a friend fight goblins and an ogre in a blocky meadow in a free browser action RPG brawler.","creator":{"@id":"https://grugdigital.com/#org"},"creditText":"Grug Digital","copyrightNotice":"© 2026 Grug Digital. All rights reserved.","copyrightHolder":{"@id":"https://grugdigital.com/#org"},"license":"https://grugdigital.com/terms.html","acquireLicensePage":"https://grugdigital.com/terms.html","keywords":"Brickbound, brawler, action RPG, browser game, Grug Digital"},{"@type":"ImageObject","contentUrl":"https://grugdigital.com/arcade/grug-kingdom/grug-kingdom-grug-arcade.jpg","url":"https://grugdigital.com/arcade/grug-kingdom/grug-kingdom-grug-arcade.jpg","name":"Grug Kingdom, a free blocky sword adventure in the Grug Arcade","caption":"Grug Kingdom by Grug Digital: a hero with a sword faces the giant Goblin King in a free blocky browser adventure.","description":"Grug Kingdom by Grug Digital: a hero with a sword faces the giant Goblin King in a free blocky browser adventure.","creator":{"@id":"https://grugdigital.com/#org"},"creditText":"Grug Digital","copyrightNotice":"© 2026 Grug Digital. All rights reserved.","copyrightHolder":{"@id":"https://grugdigital.com/#org"},"license":"https://grugdigital.com/terms.html","acquireLicensePage":"https://grugdigital.com/terms.html","keywords":"Grug Kingdom, sword game, adventure, browser game, Grug Digital"},{"@type":"ImageObject","contentUrl":"https://grugdigital.com/arcade/pet-zones/pet-zones-grug-arcade.jpg","url":"https://grugdigital.com/arcade/pet-zones/pet-zones-grug-arcade.jpg","name":"Pet Zones, a free pet collecting game in the Grug Arcade","caption":"Pet Zones by Grug Digital: a player zaps cube pets on a grassy grid with a deck of move cards in a free browser game.","description":"Pet Zones by Grug Digital: a player zaps cube pets on a grassy grid with a deck of move cards in a free browser game.","creator":{"@id":"https://grugdigital.com/#org"},"creditText":"Grug Digital","copyrightNotice":"© 2026 Grug Digital. All rights reserved.","copyrightHolder":{"@id":"https://grugdigital.com/#org"},"license":"https://grugdigital.com/terms.html","acquireLicensePage":"https://grugdigital.com/terms.html","keywords":"Pet Zones, pet game, card game, browser game, Grug Digital"},{"@type":"ImageObject","contentUrl":"https://grugdigital.com/arcade/grug-64/grug-64-grug-arcade.jpg","url":"https://grugdigital.com/arcade/grug-64/grug-64-grug-arcade.jpg","name":"Grug Baseplate 64, a Nintendo 64 game in the Grug Arcade","caption":"Grug Baseplate 64 by Grug Digital: Grug in his lime hoodie jumps on a grey checked baseplate in front of blue jump blocks, drawn in chunky Nintendo 64 pixels. A real N64 ROM that plays free in your browser or on a console.","description":"Grug Baseplate 64 by Grug Digital: Grug in his lime hoodie jumps on a grey checked baseplate in front of blue jump blocks, drawn in chunky Nintendo 64 pixels. A real N64 ROM that plays free in your browser or on a console.","creator":{"@id":"https://grugdigital.com/#org"},"creditText":"Grug Digital","copyrightNotice":"© 2026 Grug Digital. All rights reserved.","copyrightHolder":{"@id":"https://grugdigital.com/#org"},"license":"https://grugdigital.com/terms.html","acquireLicensePage":"https://grugdigital.com/terms.html","keywords":"Grug Baseplate 64, Nintendo 64 homebrew, N64 ROM, platformer, browser game, Grug Digital, Grug Digital"}]}]}</script>
-<!-- /seo -->
-<meta name="description" content="Free blocky games in your browser from Grug Digital, a Roblox alternative with nothing to download: Zone Royale, Slide 999 KM, Zombie Zones, Grug City RP, Brickbound, Grug Kingdom and Pet Zones. Play as your own custom avatar, with friends on one screen.">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://grugdigital.com/arcade/">
-<script src="/static/pearls.js"></script>
-<script src="/static/outfits.js"></script>
-<script src="/static/social.js"></script>
-<link rel="stylesheet" href="/arcade/arcade.css">
-<!-- the 90s look (static/retro*.css, static/retro.js) -->
-<link rel="stylesheet" href="/static/retro.css">
-<link rel="stylesheet" href="/static/retro-classic.css">
-<script src="/static/itch-ads.js"></script>
-<script src="/static/retro.js" defer></script>
-<script src="/static/archive.js" defer></script>
+<meta name="theme-color" content="#EFEFEF">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/flow/flow.css">
+<script src="/static/grug/grug.js" defer></script>
+<script src="/static/outfits.js" defer></script>
+<script src="/arcade/arcade.js" defer></script>
+<script src="/static/flow/lobby.js" defer></script>
 </head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="pearl" viewBox="0 0 16 16"><path fill="#d16be8" d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1m-.343 2.414c-.78-.781-2.364-.464-3.536.707-1.171 1.172-1.488 2.755-.707 3.536s2.365.465 3.536-.707c1.172-1.171 1.488-2.755.707-3.536"/></symbol>
-  <symbol id="claude" viewBox="0 0 100 100"><path fill="#fff" d="M26.2 0.5 23.1 4.7 24.1 10.2 33.0 25.1 39.1 36.1 39.1 36.6 38.4 37.0 15.0 19.2 10.3 18.7 7.6 21.7 8.3 25.9 10.0 27.9 18.1 33.7 38.5 47.3 39.8 48.4 39.6 49.0 37.8 49.1 28.1 48.0 2.3 46.3 0.3 47.6 0.0 49.0 2.2 52.0 4.5 52.5 39.2 53.9 39.6 54.7 39.1 55.6 19.4 66.6 11.8 71.8 10.7 72.8 10.5 75.9 12.5 77.9 17.1 77.3 43.5 60.1 43.8 60.2 43.9 60.8 40.0 65.3 22.4 88.3 22.1 91.0 25.1 92.5 26.7 91.9 34.0 84.1 48.8 64.0 49.6 63.6 47.9 74.3 43.5 94.9 44.8 98.0 47.4 99.9 50.3 98.8 51.7 97.2 54.5 67.0 55.1 66.6 63.4 80.1 71.5 91.8 74.4 92.3 76.9 91.3 77.5 90.1 77.0 85.8 65.3 68.1 65.5 67.3 66.3 67.6 79.0 78.4 86.7 84.2 88.1 84.3 89.4 82.6 88.9 80.1 65.5 58.3 65.5 57.8 66.3 57.8 94.3 64.6 99.6 62.1 99.7 59.8 97.8 57.3 94.6 55.2 83.2 54.4 72.4 54.2 66.2 53.6 65.9 53.3 79.7 49.9 90.0 47.9 98.3 45.6 99.6 42.5 99.2 41.0 95.7 39.2 81.8 41.7 69.0 44.3 68.7 43.9 72.1 37.9 85.3 20.6 86.7 15.8 83.6 11.1 79.3 11.1 77.0 12.9 70.2 20.5 59.6 34.0 58.4 35.2 57.6 35.2 61.4 15.1 62.8 5.4 60.8 2.5 58.5 1.4 55.6 3.3 53.7 7.5 51.0 38.1 50.3 38.1 48.9 33.5 40.3 16.9 33.8 2.1 32.0 0.5 28.4 0.0Z"/></symbol>
-  <symbol id="search" viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4.8" fill="none" stroke="#555" stroke-width="2"/><path d="M10 10l4.5 4.5" stroke="#555" stroke-width="2.4" stroke-linecap="round"/></symbol>
-</svg>
+<body class="g-root" data-g-accent="orange">
+<nav class="f-nav" aria-label="Grug Digital">
+  <a href="/" aria-label="Grug Digital home"><span class="f-lock" data-g-logo="lockup"></span><span class="f-tile" data-g-logo="tile"></span></a>
+  <a class="f-link" href="/studio/">Make</a>
+  <a class="f-link" href="/arcade/" aria-current="page">Play</a>
+  <a class="g-btn g-btn--primary" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
+</nav>
+<main>
+  <div class="f-col">
+    <h1 hidden>Games</h1>
+    <div class="l-top">
+      <section class="l-me" aria-label="Playing as">
+        <div class="l-pic"><img id="pic" src="/character/looks/grug/preview.png" alt=""></div>
+        <div class="l-who"><small>Playing as</small><b id="name">Grug</b><a class="g-btn g-btn--brand" id="change" href="/studio/"><i data-g-icon="scissors"></i>Make yours</a><div class="l-others" id="others" role="group" aria-label="Your characters"></div></div>
+      </section>
+      <a class="l-star" id="star" href="/arcade/zone-royale/"><img src="/arcade/zone-royale/zone-royale-grug-arcade.jpg" alt=""><span><span style="margin:0;padding:0;display:block;background:none"><b>Zone Royale</b><small>100 players, one left standing</small></span><i class="g-btn g-btn--primary g-btn--lg" style="font-style:normal"><i data-g-icon="play"></i>Play</i></span></a>
+    </div>
+    <div class="l-chips" id="chips" role="group" aria-label="Kinds of game"></div>
+    <div class="f-games" id="games"></div>
+  </div>
 
-<div class="bgfx" id="bgfx" aria-hidden="true"></div>
-<div class="sky l" id="skyL" aria-label="Grug on Discord, Instagram and YouTube"></div><div class="sky r" id="skyR" aria-label="Grug on YouTube, Discord and Instagram"></div>
-<div id="Container">
-  <div id="Leaderboard">
-    <a class="lb" href="/character/" aria-label="Make your avatar in the Grug Avatar Studio">
-      <span class="bgk"></span>
-      <img class="fig" src="/static/arcade/ranger.webp" alt="" style="left:14px">
-      <img class="fig" src="/static/arcade/grug.webp" alt="" style="left:78px;z-index:1">
-      <img class="fig" src="/static/arcade/snow-rider.webp" alt="" style="left:160px">
-      <span class="t"><b>Your avatar. Every game.</b><span>Make it free, then play as it in the whole Arcade:</span><span class="exp"><i class="k">Hair</i><i class="k">Faces</i><i class="k">Wardrobe</i><i>Paint your own</i></span></span>
-      <span class="go">Make my avatar ›</span>
+  <section class="f-sec">
+    <div class="f-col">
+      <div class="f-cover l-made" data-g-accent="ink">
+        <div class="f-words"><span class="l-soon">Soon</span><h2>Games by players</h2><p>Make one in CHROMA. The best ones get played here.</p><a class="g-btn g-btn--brand g-btn--lg" href="https://polysw.itch.io/grug-3d-chroma" rel="noopener"><i data-g-icon="controller"></i>Open CHROMA</a></div>
+        <div class="l-slots" aria-hidden="true"><i><i data-g-icon="plus"></i></i><i><i data-g-icon="plus"></i></i><i><i data-g-icon="plus"></i></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-bottom:4.5rem">
+    <div class="f-col">
+    <a class="f-cover f-gold" data-g-accent="purple" href="/gold/">
+      <div><h2><i data-g-icon="gem"></i>Grug Gold</h2><p>Gold outfits, Roblox models and 200 Pearls a month</p></div>
+      <span class="g-btn g-btn--lg">$3 a month</span>
     </a>
-  </div>
-
-  <div id="Header">
-    <div id="Banner">
-      <div id="Options"><a id="pearls" href="/character/pearls/" title="Your Pearls" hidden><svg aria-hidden="true"><use href="#pearl"/></svg><span id="pearlN">0</span> Pearls</a></div>
-      <img class="crowd" src="/static/arcade/medic.webp" alt="" style="left:96px">
-      <img class="crowd" src="/static/arcade/racer.webp" alt="" style="left:170px;height:98px">
-      <a id="Logo" href="/" title="Grug Digital home"><img src="/static/arcade/grug-digital-logo.png" alt="Grug Digital"></a>
-      <img class="crowd" src="/static/arcade/skater.webp" alt="" style="left:640px;height:98px">
-      <img class="crowd" src="/static/arcade/ranger.webp" alt="" style="left:712px">
-    </div>
-    <div class="Navigation">
-      <div class="dropdown" id="dropNav">
-        <div class="col gen" id="dropGenres"></div>
-        <div class="col more">
-          <a href="/arcade/" data-sort="popular"><b>Most Popular</b></a>
-          <a href="/arcade/" data-sort="newest">Newest</a>
-          <a href="/arcade/" data-sort="featured">Featured Games</a>
-          <a href="/arcade/" data-search>Search Games</a>
-        </div>
-      </div>
-      <ul>
-        <li class="sect">Players</li>
-        <li><a href="/arcade/" title="Games"><h1>Games</h1></a><button id="gamesMenuToggle" type="button" aria-label="Show game genres" aria-expanded="false"></button></li>
-        <li><a href="/character/">My Avatar</a></li>
-        <li><a href="/character/?outfits">My Outfits</a></li>
-        <li><a href="/arcade/grug-studio/">Grug Studio</a></li>
-        <li><a href="/minecraft/">Minecraft Skins</a></li>
-        <li><a href="/character/pearls/">Pearls</a></li>
-        <li><a href="/support.html">Help</a></li>
-        <li class="end"><a href="/">Grug home</a></li>
-      </ul>
-    </div>
-  </div>
-
-  <div id="Announcement">
-    <div class="SystemAlertText">Make your own avatar and play as it in every game! <a href="/character/">Make my avatar</a></div>
-    <div class="SystemAlertText">New: make your own <b>Minecraft skin</b>! Pick a shirt and pants and download it. <a href="/minecraft/">Make my skin</a></div>
-    <div class="SystemAlertText">New: <b>Sunny Patch</b>, a cozy farm that keeps going in your browser tab! <a href="/arcade/sunny-patch/">Start farming</a></div>
-    <div class="SystemAlertText">New: local multiplayer! Plug in Xbox Wireless Controllers and play together on one screen. <a href="#CoOp">How it works</a></div>
-  </div>
-
-  <div id="Body">
-    <section id="Spotlight" aria-labelledby="spotTitle">
-      <div class="StandardBoxHeader"><span><h2>Spotlight</h2></span></div>
-      <div class="box">
-        <a class="shot" href="/arcade/place/?id=zone-royale"><img src="/arcade/zone-royale/zone-royale-grug-arcade.jpg" alt="Zone Royale, a free game in the Grug Arcade: a player gliding down into a blocky city on a big island" width="480" height="270"><span class="new">NEW</span></a>
-        <div class="txt">
-          <h2 id="spotTitle"><a href="/arcade/place/?id=zone-royale">Zone Royale</a></h2>
-          <div class="tag">100-player battle royale · one island · one winner</div>
-          <ul>
-            <li>Warm up on the spawn island, then jump from the plane and glide anywhere on a huge brick island.</li>
-            <li>Loot chests for guns from grey to gold, ammo, bandages, medkits and shield potions.</li>
-            <li>No building: break through walls with your pickaxe.</li>
-            <li>The storm closes in every half minute. Be the last one standing for a Victory Royale.</li>
-            <li>Solo, or Squads with three teammates who follow you.</li>
-            <li>You play as your own Grug character, and your other saved outfits drop in with you.</li>
-          </ul>
-          <a class="play" href="/arcade/place/?id=zone-royale">Play</a>
-          <div class="fine">Free, in your browser. Mouse and keyboard recommended.</div>
-        </div>
-      </div>
-    </section>
-    <section id="CoOp" aria-labelledby="coopTitle">
-      <div class="StandardBoxHeader"><span><h2 id="coopTitle">Local Multiplayer</h2></span></div>
-      <div class="box">
-        <img class="pads" src="/static/arcade/xbox-controller.webp" alt="A black Xbox Wireless Controller" width="210" height="193">
-        <div class="txt">
-          <div class="tag">Play together on one screen · works with Xbox Wireless Controllers</div>
-          <ol>
-            <li>Connect an Xbox controller to your computer (USB cable or Bluetooth) and open a game.</li>
-            <li>Press any button on it and pick <b>Player 1</b> (it plays you) or <b>Player 2</b> (a friend joins next to you).</li>
-            <li>Every controller after that joins as the next player, up to 8. Extra players get your moves, aim with their own crosshair and come back to you if they wander off.</li>
-          </ol>
-          <div class="games">Try it in <a href="/arcade/place/?id=zone-royale">Zone Royale</a>, <a href="/arcade/place/?id=zombie-zones">Zombie Zones</a>, <a href="/arcade/place/?id=grug-city">Grug City RP</a>, <a href="/arcade/place/?id=grug-kingdom">Grug Kingdom</a>, <a href="/arcade/place/?id=brickbound">Brickbound</a> and <a href="/arcade/place/?id=slide-999">Slide 999 KM</a>.</div>
-          <div class="tip"><b>Controller not showing up?</b> Steam can hold on to controllers while it's open: quit Steam, or turn off Steam Input for that controller in Steam's controller settings, then press a button again. Other controllers often work too, but Xbox ones are the ones we test with.</div>
-          <div class="fine">Xbox is a trademark of the Microsoft group of companies. Grug Digital is not affiliated with or endorsed by Microsoft. Controller photo: <a href="https://commons.wikimedia.org/wiki/File:Microsoft-Xbox-One-controller.jpg" target="_blank" rel="noopener">Evan-Amos</a>, public domain.</div>
-        </div>
-      </div>
-    </section>
-    <div class="Column1e">
-      <a id="UsersOnline" href="https://discord.gg/3ENePvNGJy" target="_blank" rel="noopener" title="Join them on the Grug Discord" hidden>Users online: <b></b></a>
-      <div class="StandardBoxHeader"><span><h2>Games</h2></span></div>
-      <div class="StandardBox" id="GamesLeftColumn">
-        <div class="GameFilter" id="Cats">
-          <div>Categories:</div>
-          <ul id="catList"></ul>
-        </div>
-        <div class="GameFilter" id="Timespan">
-          <div>Time:</div>
-          <ul>
-            <li><a href="#" data-t="now" class="on">Now</a></li>
-            <li><a href="#" data-t="day">Past Day</a></li>
-            <li><a href="#" data-t="week">Past Week</a></li>
-            <li><a href="#" data-t="all">All Time</a></li>
-          </ul>
-        </div>
-        <div class="GameFilter" id="Genres">
-          <div>Genres:</div>
-          <ul id="genreList"></ul>
-        </div>
-      </div>
-
-      <div class="StandardBoxHeader"><span><h2>Playing as</h2></span></div>
-      <div class="StandardBox me">
-        <div class="pic" id="mePic"></div>
-        <b id="meT">Grug</b>
-        <select id="meSel" aria-label="Play as" hidden></select>
-        <p id="meP">Make a character and save it for the games to play as yourself.</p>
-        <a href="/character/?outfits">Avatar Studio »</a>
+    <div class="f-follow">
+      <b>New games and packs first</b>
+      <div class="f-row">
+        <a class="g-btn g-btn--primary" data-g-accent="blue" href="https://discord.gg/3ENePvNGJy" rel="noopener"><i data-g-icon="speech_bubble"></i>Join the Discord</a>
+        <a class="g-btn g-btn--primary" data-g-accent="orange" href="https://polysw.itch.io/" rel="noopener"><i data-g-icon="heart"></i>Follow on itch.io</a>
       </div>
     </div>
-
-    <div class="Column2e">
-      <div id="PlayTabs" role="tablist">
-        <div class="Tab on" role="tab" data-sort="popular"><span><h2>Popular</h2></span></div><div class="Tab" role="tab" data-sort="newest"><span><h2>Newest</h2></span></div><div class="Tab" role="tab" data-sort="featured"><span><h2>Featured</h2></span></div>
-      </div>
-      <div class="Search"><input id="searchbox" type="text" placeholder="Search" aria-label="Search games"><button class="SearchIconButton" type="button" aria-label="Search"><svg width="16" height="16"><use href="#search"/></svg></button></div>
-      <div class="StandardBoxGray">
-        <div id="Games">
-          <div id="GamePageAdDiv">
-            <a class="rect" href="/character/" aria-label="Make your avatar in the Grug Avatar Studio">
-              <span class="t">Play as your own character<span class="s">Make an avatar, then wear it in</span><span class="exp"><i class="k">Zone Royale</i><i class="k">Slide 999</i><i>Pet Zones</i><i>Grug City</i></span></span>
-              <span class="figs">
-                <img src="/static/arcade/medic.webp" alt="" style="left:30px">
-                <img src="/static/arcade/grug.webp" alt="" style="left:92px;height:106px;z-index:1">
-                <img src="/static/arcade/skater.webp" alt="" style="left:184px">
-              </span>
-              <span class="bar"><span class="go">Make my avatar ›</span></span>
-            </a>
-            <span class="rect-note">Free, and saved in your browser · <a href="/character/?outfits">My outfits</a></span>
-          </div>
-          <div id="GamesContent"></div>
-          <div class="Paging">
-            <button class="Arrow prev" id="prevPage" type="button" aria-label="Previous page" disabled></button>
-            <span style="margin:0 5px"><span id="pageNum">1</span> of <span id="pageCount">1</span></span>
-            <button class="Arrow next" id="nextPage" type="button" aria-label="Next page" disabled></button>
-          </div>
-        </div>
-        <div id="GenreDescriptionPanel"><span id="genreText"></span></div>
-      </div>
     </div>
-  </div>
-
-  <div id="Footer">
-    <div class="FooterNav">
-      <a href="/privacy.html"><b>Privacy Policy</b></a>
-      &nbsp;|&nbsp;
-      <a href="/support.html">Advertise with Us</a>
-      &nbsp;|&nbsp;
-      <a href="/support.html">Press</a>
-      &nbsp;|&nbsp;
-      <a href="/support.html">Contact Us</a>
-      &nbsp;|&nbsp;
-      <a href="/">Grug home</a>
-      &nbsp;|&nbsp;
-      <a href="/arcade/">Free Games</a>
-      &nbsp;|&nbsp;
-      <a href="/agents/">Game developers</a>
-      &nbsp;|&nbsp;
-      <a href="/restaurants/">Restaurants</a>
-      &nbsp;|&nbsp;
-      <a href="/support.html">Jobs</a>
+  </section>
+</main>
+<footer class="f-foot g-footer-x">
+  <div class="f-col">
+    <div class="f-cols">
+      <div><h2>Make</h2><ul><li><a href="/studio/">Your character</a></li><li><a href="/studio/#hair">Hair</a></li><li><a href="/studio/#clothes">Clothes</a></li><li><a href="/sketch/">Draw an accessory</a></li></ul></div>
+      <div><h2>Play</h2><ul><li><a href="/arcade/">All games</a></li><li><a href="/arcade/zone-royale/">Zone Royale</a></li><li><a href="/arcade/slide-999/">Slide 999 KM</a></li><li><a href="/gold/">Grug Gold</a></li><li><a href="/wallet/">Wallet</a></li></ul></div>
+      <div><h2>Build</h2><ul><li><a href="https://polysw.itch.io/grug-3d-chroma" rel="noopener">CHROMA</a></li><li><a href="/packs/">Asset packs</a></li><li><a href="/toolbox/">Tools</a></li><li><a href="/agents/">For AI agents</a></li></ul></div>
+      <div><h2>Minecraft</h2><ul><li><a href="/skins/">Roblox to Minecraft</a></li><li><a href="/mcskins/">Skins</a></li><li><a href="/mcskins/#/servers">Servers</a></li><li><a href="/mcskins/#/capes">Capes</a></li></ul></div>
+      <div><h2>Grug Digital</h2><ul><li><a href="/support.html">Help</a></li><li><a href="https://www.youtube.com/@PolySwitchOfficial" rel="noopener">YouTube</a></li><li><a href="/restaurants/">Restaurants</a></li><li><a href="/directory/">Site directory</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="/terms.html">Terms</a></li></ul></div>
     </div>
-    <div class="FooterNav">Follow Grug: <a href="https://discord.gg/3ENePvNGJy" target="_blank" rel="noopener"><b>Discord</b></a>&nbsp;|&nbsp;<a href="https://www.instagram.com/grugdigital" target="_blank" rel="noopener"><b>Instagram</b></a>&nbsp;|&nbsp;<a href="https://www.youtube.com/@PolySwitchOfficial" target="_blank" rel="noopener"><b>YouTube</b></a></div>
-    <div class="FooterNav" id="seoGenres"></div>
-    <p class="Legalese">
-      Grug, Grug Digital, Pearls, characters, logos, names, and all related indicia are trademarks of <a href="/">Grug Digital</a>, ©2026.
-      <br>
-      Grug is not sponsored, authorized or endorsed by Roblox Corporation, Anthropic or Google. Roblox is a trademark of Roblox Corporation,<br>
-      Claude of Anthropic and Gemini of Google, and no affiliation with these companies is intended.<br>Use of this site signifies your acceptance of the <a href="/terms.html">Terms and Conditions</a>.
-      <br>
-    </p>
+    <p>© 2026 Grug Digital. Not sponsored or endorsed by Roblox Corporation, Mojang or Microsoft.</p>
   </div>
-</div>
-
-<script src="/arcade/arcade.js"></script>
-<script>
-(() => {
-  const $ = id => document.getElementById(id), A = window.GrugArcade, { GENRES, GAMES, CATS, inCat, gname, esc, tile } = A;
-
-  const state = { cat: 'all', genre: 'all', time: 'now', sort: 'popular', q: '', page: 1 };
-  const PAGE = 16;
-  const catName = id => (CATS.find(c => c.id === id) || { name: 'All' }).name;
-  const fromHash = () => {
-    const h = decodeURIComponent(location.hash.slice(1)), c = CATS.find(c => c.hash === h);
-    if (c) { state.cat = c.id; state.genre = 'all'; return true; }
-    if (GENRES.some(g => g[0] === h)) { state.genre = h; return true; }
-    return false;
-  };
-  fromHash();
-
-  function list() {
-    let L = GAMES.slice();
-    if (state.cat !== 'all') L = L.filter(g => inCat(g, state.cat));
-    if (state.genre !== 'all') L = L.filter(g => g.genres.includes(state.genre));
-    const win = { day: 864e5, week: 6048e5 }[state.time];
-    if (win) L = L.filter(g => Date.now() - new Date(g.updated) <= win);
-    if (state.q) { const q = state.q.toLowerCase(); L = L.filter(g => g.name.toLowerCase().includes(q) || g.genres.some(x => gname(x).toLowerCase().includes(q))); }
-    if (state.sort === 'newest') L.sort((a, b) => new Date(b.added) - new Date(a.added));
-    if (state.sort === 'featured') L = L.filter(g => g.featured);
-    return L;
-  }
-
-  function draw() {
-    drawSpot(); drawCats();
-    if (state.cat === 'ds') {
-      $('GamesContent').innerHTML = `<div class="UnderCon"><div class="tape"></div><h3>Under construction</h3>
-        <p>We're getting Nintendo DS games ready to play right here in your browser. They're not quite ready yet, so check back soon!</p>
-        <p>In the meantime, <a href="#plays-in-your-tab" data-catpick="tab">try a game that plays in your tab</a> or <a href="#3d-games" data-catpick="3d">a 3D game</a>.</p>
-        <p class="fine">Nintendo DS is a trademark of Nintendo. Grug Digital is not affiliated with or endorsed by Nintendo.</p></div>`;
-      $('pageNum').textContent = 1; $('pageCount').textContent = 1; $('prevPage').disabled = $('nextPage').disabled = true;
-      return;
-    }
-    const L = list(), pages = Math.max(1, Math.ceil(L.length / PAGE));
-    state.page = Math.min(state.page, pages);
-    const show = L.slice((state.page - 1) * PAGE, state.page * PAGE);
-    $('GamesContent').innerHTML = show.length ? show.map(tile).join('') :
-      `<div class="Empty">No ${state.cat === 'all' ? '' : esc(catName(state.cat)) + ' '}${state.genre === 'all' ? '' : esc(gname(state.genre)) + ' '}games ${state.q ? 'match "' + esc(state.q) + '"' : state.time === 'day' || state.time === 'week' ? 'were updated in that time' : 'yet'}.
-        More are on the way. <a href="#all" data-genre="all">See all games</a>, or <a href="/character/">make a character</a> to play as.</div>`;
-    const curCat = CATS.find(c => c.id === state.cat);
-    if (curCat && curCat.experimental) $('GamesContent').insertAdjacentHTML('afterbegin', `<div class="ExpNote"><b>⚠ Experimental section.</b> ${esc(GrugArcade.EXPERIMENTAL_NOTE.replace(/^Experimental: /, ''))}</div>`);
-    if (state.cat === 'n64' && show.length) $('GamesContent').insertAdjacentHTML('beforeend', `<div class="CatNote"><b>Real Nintendo 64 games, made by Grug.</b> Each one plays here in an emulator, and its page has a <b>Download ROM</b> button so you can play it on a real console from a flash cartridge.
-      <span class="fine">Nintendo 64 is a trademark of Nintendo. Grug Digital is not affiliated with or endorsed by Nintendo.</span></div>`);
-    $('pageNum').textContent = state.page; $('pageCount').textContent = pages;
-    $('prevPage').disabled = state.page <= 1; $('nextPage').disabled = state.page >= pages;
-    document.querySelectorAll('#genreList a').forEach(a => a.classList.toggle('on', a.dataset.genre === state.genre));
-    document.querySelectorAll('#Timespan a').forEach(a => a.classList.toggle('on', a.dataset.t === state.time));
-    document.querySelectorAll('#PlayTabs .Tab').forEach(t => t.classList.toggle('on', t.dataset.sort === state.sort));
-    const n = state.genre === 'all' ? '' : gname(state.genre) + ' ';
-    $('genreText').textContent = `Grug Arcade is proud to offer free ${n.toLowerCase()}games that play right in your browser, with nothing to install. ` +
-      `Every game dresses you in the character you made in the Grug Avatar Studio, and your other saved outfits show up as the other players. ` +
-      `Whether you like Town and City games, Fantasy games, Adventure games, Scary games or War games, there is a blocky game here for you. ` +
-      `Grug Gold members earn Pearls as they play. Check back often: new Grug games are on the way.`;
-  }
-
-  // the Spotlight: Sunny Patch (the first game that plays in your tab), Zone Royale for the rest of the 3D games
-  const SPOT3D = $('Spotlight').querySelector('.box').innerHTML, farm = GAMES.find(g => g.slug === 'sunny-patch');
-  const SPOTTAB = `<a class="shot" href="/arcade/sunny-patch/" data-play="sunny-patch"><img src="/arcade/sunny-patch/sunny-patch-grug-arcade.jpg" alt="Sunny Patch, a free game in the Grug Arcade: ${esc(farm.alt)}" width="480" height="270"><span class="new">NEW</span></a>
-        <div class="txt">
-          <h2 id="spotTitle"><a href="/arcade/place/?id=sunny-patch">Sunny Patch</a></h2>
-          <div class="tag">A cozy farm that keeps going in your browser tab</div>
-          <ul>
-            <li>Walk around a blocky farm as your own character while Poppy plants and picks everything on her own.</li>
-            <li>Switch tabs and she keeps farming: the little picture on your tab is Poppy, and the title shows her garden.</li>
-            <li>Tell her what to grow and what to buy. Unlock 47 vegetables, fruits, flowers and trees, on up to 8 plots.</li>
-            <li>Dress her up: sun hats, flower crowns, dresses, overalls, rain boots and more.</li>
-            <li>Nothing to lose and nothing to rush. Close the tab and she keeps farming for up to a day.</li>
-          </ul>
-          <a class="play" href="/arcade/sunny-patch/" data-play="sunny-patch">Play</a>
-          <div class="fine">Free, in your browser. Click a plot to help: no hard controls.</div>
-        </div>`;
-  let spotNow = '';
-  function drawSpot() {
-    const want = state.cat === '3d' ? '3d' : 'tab';   // (3D Games: Zone Royale; everything else: Sunny Patch) if (want === spotNow) return; spotNow = want;
-    $('Spotlight').querySelector('.box').innerHTML = want === '3d' ? SPOT3D : SPOTTAB;
-  }
-  // Categories in the left column
-  function drawCats() {
-    $('catList').innerHTML = [{ id: 'all', name: 'All', hash: '' }].concat(CATS).map(c =>
-      `<li><a href="#${c.hash}" data-catpick="${c.id}" class="${state.cat === c.id ? 'on' : ''}">${esc(c.name)}${c.experimental ? ' <span class="Exp">Experimental</span>' : ''}</a></li>`).join('');
-  }
-  function pickCat(id) {
-    state.cat = id; state.genre = 'all'; state.page = 1;
-    const c = CATS.find(c => c.id === id);
-    history.replaceState(null, '', c ? '#' + c.hash : location.pathname);
-    draw();
-  }
-
-  // the genre list in the left column (the dropdown and the footer are A.chrome's)
-  $('genreList').innerHTML = GENRES.map(([id, t]) => `<li><a href="#${id}" data-genre="${id}" title="${esc(t)} Games"><h3>${esc(t)}</h3></a></li>`).join('');
-
-  document.addEventListener('click', e => {
-    const cp = e.target.closest('[data-catpick]');
-    if (cp) { e.preventDefault(); pickCat(cp.dataset.catpick); return; }
-    const pl = e.target.closest('[data-play]');
-    if (pl) { const r = A.rec(), k = pl.dataset.play; r.plays[k] = (r.plays[k] || 0) + 1; r.last[k] = new Date().toISOString(); A.saveRec(r); }
-    const g = e.target.closest('[data-genre]');
-    if (g) { e.preventDefault(); state.genre = g.dataset.genre; state.page = 1; history.replaceState(null, '', g.dataset.genre === 'all' ? location.pathname : '#' + g.dataset.genre); draw();
-      if (g.closest('#Footer,.dropdown')) document.getElementById('Body').scrollIntoView(); return; }
-    const t = e.target.closest('#Timespan [data-t]');
-    if (t) { e.preventDefault(); state.time = t.dataset.t; state.page = 1; draw(); return; }
-    const s = e.target.closest('[data-sort]');
-    if (s) { e.preventDefault(); state.sort = s.dataset.sort; state.page = 1; draw(); return; }
-    if (e.target.closest('[data-search]')) { e.preventDefault(); $('searchbox').focus(); }
-  });
-  $('searchbox').addEventListener('input', e => { state.q = e.target.value.trim(); state.page = 1; draw(); });
-  document.querySelector('.SearchIconButton').addEventListener('click', () => { state.q = $('searchbox').value.trim(); draw(); $('searchbox').focus(); });
-  $('prevPage').addEventListener('click', () => { state.page--; draw(); });
-  $('nextPage').addEventListener('click', () => { state.page++; draw(); });
-  addEventListener('hashchange', () => { fromHash(); if (!location.hash) { state.genre = 'all'; state.cat = 'all'; } draw(); });
-  draw();
-
-  A.chrome();
-})();
-</script>
+</footer>
 </body>
 </html>

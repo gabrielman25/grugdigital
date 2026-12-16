@@ -3,28 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grug Digital · Blocky characters, pets and hats for your game</title>
-<!-- seo: written by src/seo/seo_head.py (re-run it, don't edit by hand) -->
+<title>Make a character. Play as it. · Grug Digital</title>
+<meta name="description" content="Make a blocky character with your own hair, face and clothes, play as it in free games, and download it for Roblox or Minecraft.">
 <meta property="og:site_name" content="Grug Digital">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Grug Digital · Blocky characters, pets and hats for your game">
-<meta property="og:description" content="Blocky characters, pets and hats for Roblox, Godot and Unity. One rig, every piece fits. Asset packs and free tools from Grug Digital.">
+<meta property="og:title" content="Make a character. Play as it. · Grug Digital">
+<meta property="og:description" content="Make a blocky character with your own hair, face and clothes, play as it in free games, and download it for Roblox or Minecraft.">
 <meta property="og:url" content="https://grugdigital.com/">
 <meta property="og:image" content="https://grugdigital.com/static/og/grug-digital-custom-avatars-and-free-games.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Grug Digital characters Ranger, Skater and Grug over Grug City">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Grug Digital · Blocky characters, pets and hats for your game">
-<meta name="twitter:description" content="Blocky characters, pets and hats for Roblox, Godot and Unity. One rig, every piece fits. Asset packs and free tools from Grug Digital.">
-<meta name="twitter:image" content="https://grugdigital.com/static/og/grug-digital-custom-avatars-and-free-games.jpg">
-<meta name="twitter:image:alt" content="Grug Digital characters Ranger, Skater and Grug over Grug City">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://grugdigital.com/#org","name":"Grug Digital","alternateName":"Grug","url":"https://grugdigital.com/","logo":{"@type":"ImageObject","url":"https://grugdigital.com/static/arcade/grug-digital-logo.png"},"sameAs":["https://www.youtube.com/@PolySwitchOfficial","https://www.instagram.com/grugdigital","https://discord.gg/3ENePvNGJy","https://polysw.itch.io/"]},{"@type":"WebSite","@id":"https://grugdigital.com/#site","url":"https://grugdigital.com/","name":"Grug Digital","alternateName":"Grug","publisher":{"@id":"https://grugdigital.com/#org"},"inLanguage":"en"},{"@type":"WebPage","url":"https://grugdigital.com/","name":"Grug Digital · Blocky characters, pets and hats for your game","isPartOf":{"@id":"https://grugdigital.com/#site"},"about":{"@id":"https://grugdigital.com/#org"}}]}</script>
-<!-- /seo -->
-<meta name="description" content="Blocky characters, pets and hats for Roblox, Godot and Unity. One rig, every piece fits. Asset packs and free tools from Grug Digital.">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://grugdigital.com/">
-<meta name="theme-color" content="#EFEFEF">
+<meta name="theme-color" content="#9BE338">
 <script>
 /* Someone browsing the legacy site who taps its Home button or logo lands here (the legacy pages all point at "/").
    Send them back to the legacy home instead, unless they chose "Go to the new site" in the legacy banner.
@@ -40,117 +30,99 @@
 })();
 </script>
 <link rel="stylesheet" href="/static/grug/grug.css">
-<link rel="stylesheet" href="/static/grug/menu.css">
-<link rel="stylesheet" href="/static/grug/jub.css">
-<link rel="stylesheet" href="/static/grug/site.css">
+<link rel="stylesheet" href="/static/flow/flow.css">
 <script src="/static/grug/grug.js" defer></script>
-<script src="/static/grug/menu.js" defer></script>
-<script src="/static/grug/jub.js" defer></script>
-<script src="/static/grug/profile.js" defer></script>
-<script src="/static/grug/site.js" defer></script>
+<script src="/static/outfits.js" defer></script>
+<script src="/static/flow/home.js" defer></script>
 </head>
 <body class="g-root">
-<nav class="g-nav" aria-label="Grug Digital">
-  <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
-  <div class="g-nav-links">
-    <a class="g-btn g-btn--primary g-btn--sm" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
-    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
-  </div>
+<header class="f-hero" style="--nav:var(--g-lime);--nav-on:var(--g-ink)">
+  <nav class="f-nav" aria-label="Grug Digital">
+  <a href="/" aria-label="Grug Digital home"><span class="f-lock" data-g-logo="lockup" data-g-scheme="ink"></span><span class="f-tile" data-g-logo="tile"></span></a>
+  <a class="f-link" href="/studio/">Make</a>
+  <a class="f-link" href="/arcade/">Play</a>
+  <a class="g-btn g-btn--primary" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
 </nav>
+  <div class="f-col">
+    <h1 id="h1">Make a character. Play as it.</h1>
+    <div class="f-row f-cta" id="cta"><a class="g-btn g-btn--ink g-btn--lg" href="/studio/"><i data-g-icon="scissors"></i>Start making</a></div>
+  </div>
+  <div class="f-crowd" id="crowd">
+    <a href="/studio/?start=medic" style="--i:0" aria-label="Start with Medic"><img src="/static/showcase/grug-digital-avatar-medic.webp" alt="" height="900"></a><a href="/studio/?start=skater" style="--i:1" aria-label="Start with Skater"><img src="/static/showcase/grug-digital-avatar-skater.webp" alt="" height="900"></a><a href="/studio/?start=snow-rider" style="--i:2" aria-label="Start with Snow Rider"><img src="/static/showcase/grug-digital-avatar-snow-rider.webp" alt="" height="900"></a><a href="/studio/?start=racer" style="--i:3" aria-label="Start with Racer"><img src="/static/showcase/grug-digital-avatar-racer.webp" alt="" height="900"></a><a href="/studio/?start=ranger" style="--i:4" aria-label="Start with Ranger"><img src="/static/showcase/grug-digital-avatar-ranger.webp" alt="" height="900"></a><a href="/studio/?start=grug" style="--i:5" aria-label="Start with Grug"><img src="/static/showcase/grug-digital-avatar-grug.webp" alt="" height="900"></a>
+  </div>
+</header>
 
 <main>
-  <div class="s-col s-top">
-
-    <div class="g-grid">
-      <div class="g-item is-billboard s-hero" data-g-accent="lime">
-        <div class="g-cover">
-          <div class="g-pattern" data-g-pattern="mosaic"></div>
-          <span data-g-logo="stacked" data-g-scheme="ink"></span>
-          <h1>Blocky stuff for your game</h1>
-          <div class="s-row">
-            <a class="g-btn g-btn--ink g-btn--lg" href="/packs/"><i data-g-icon="cube"></i>Get packs</a>
-            <a class="g-btn g-btn--lg" href="/toolbox/"><i data-g-icon="wrench"></i>Make things</a>
-          </div>
-        </div>
-        <p class="g-title"><b>Characters, pets and hats</b> <span class="g-by">for Roblox, Godot and Unity</span></p>
+  <section class="f-sec">
+    <div class="f-col">
+      <a class="f-cover f-hair" data-g-accent="pink" href="/studio/#hair">
+        <div class="f-words"><h2>Hair</h2><p>22 styles, any colour, and a comb and scissors to shape your own</p><span class="g-btn g-btn--ink g-btn--lg"><i data-g-icon="scissors"></i>Do my hair</span></div>
+        <div class="f-heads"><img src="/static/flow/art/hair-01.webp" alt="" loading="lazy"><img src="/static/flow/art/hair-02.webp" alt="" loading="lazy"><img src="/static/flow/art/hair-03.webp" alt="" loading="lazy"><img src="/static/flow/art/hair-04.webp" alt="" loading="lazy"><img src="/static/flow/art/hair-05.webp" alt="" loading="lazy"><img src="/static/flow/art/hair-06.webp" alt="" loading="lazy"><img src="/static/flow/art/hair-07.webp" alt="" loading="lazy"><img src="/static/flow/art/hair-08.webp" alt="" loading="lazy"><img src="/static/flow/art/hair-09.webp" alt="" loading="lazy"><img src="/static/flow/art/hair-10.webp" alt="" loading="lazy"><img src="/static/flow/art/hair-11.webp" alt="" loading="lazy"><img src="/static/flow/art/hair-12.webp" alt="" loading="lazy"></div>
+      </a>
+      <div class="f-three">
+        <a class="f-cover is-face" data-g-accent="yellow" href="/studio/#face"><div class="f-words"><h3>Face</h3><p>45 eyes, 18 brows, 12 mouths</p></div><div class="f-art"><img src="/static/flow/art/face-1.webp" alt="" loading="lazy"><img src="/static/flow/art/face-2.webp" alt="" loading="lazy"><img src="/static/flow/art/face-3.webp" alt="" loading="lazy"></div></a>
+        <a class="f-cover is-clothes" data-g-accent="blue" href="/studio/#clothes"><div class="f-words"><h3>Clothes</h3><p>39 outfits to mix, or your own from Roblox</p></div><div class="f-art"><img src="/static/flow/art/clothes-1.webp" alt="" loading="lazy"><img src="/static/flow/art/clothes-2.webp" alt="" loading="lazy"><img src="/static/flow/art/clothes-3.webp" alt="" loading="lazy"></div></a>
+        <a class="f-cover is-extras" data-g-accent="teal" href="/studio/#extras"><div class="f-words"><h3>Extras</h3><p>Goggles, headphones, bags and swords</p></div><div class="f-art"><img src="/static/flow/art/extras-1.webp" alt="" loading="lazy"><img src="/static/flow/art/extras-2.webp" alt="" loading="lazy"></div></a>
       </div>
     </div>
+  </section>
 
-    <div class="g-grid s-doors">
-      <a class="g-item" data-g-accent="teal" href="/packs/">
-        <div class="g-cover"><div class="g-pattern" data-g-pattern="voronoi"></div><span class="g-cover-icon"><i data-g-icon="cube"></i></span><span class="g-cover-word">Packs</span></div>
-        <h2 class="g-title"><b>Get packs</b> <span class="g-by">3D models for your game</span></h2>
-      </a>
-      <a class="g-item" data-g-accent="blue" href="/toolbox/">
-        <div class="g-cover"><div class="g-pattern" data-g-pattern="grid"></div><span class="g-cover-icon"><i data-g-icon="wrench"></i></span><span class="g-cover-word">Tools</span></div>
-        <h2 class="g-title"><b>Make things</b> <span class="g-by">free character makers and game engines</span></h2>
-      </a>
+  <section class="f-sec f-play" id="play">
+    <div class="f-col">
+      <div class="f-top"><h2 class="f-h">Then go play</h2><a class="g-btn g-btn--ink" href="/arcade/">All games</a></div>
+      <div class="f-games">
+        <a class="f-game is-big" href="/arcade/zone-royale/"><img src="/arcade/zone-royale/zone-royale-grug-arcade.jpg" alt="" loading="lazy"><span><b>Zone Royale</b><small>100 players, one left standing</small></span></a>
+        <a class="f-game" href="/arcade/slide-999/"><img src="/arcade/slide-999/slide-999-grug-arcade.jpg" alt="" loading="lazy"><span><b>Slide 999 KM</b><small>Don't fall off</small></span></a>
+        <a class="f-game" href="/arcade/grug-city/"><img src="/arcade/grug-city/grug-city-grug-arcade.jpg" alt="" loading="lazy"><span><b>Grug City</b><small>16 jobs, cars and mansions</small></span></a>
+        <a class="f-game" href="/arcade/pet-zones/"><img src="/arcade/pet-zones/pet-zones-grug-arcade.jpg" alt="" loading="lazy"><span><b>Pet Zones</b><small>Catch wild cube pets</small></span></a>
+        <a class="f-game" href="/arcade/sunny-patch/"><img src="/arcade/sunny-patch/sunny-patch-grug-arcade.jpg" alt="" loading="lazy"><span><b>Sunny Patch</b><small>A farm in your tab</small></span></a>
+      </div>
     </div>
+  </section>
 
-    <div class="g-grid s-doors s-gap">
-      <a class="g-item" data-g-accent="purple" href="https://discord.gg/3ENePvNGJy" rel="noopener">
-        <div class="g-cover"><div class="g-pattern" data-g-pattern="wave"></div><span class="g-cover-icon"><i data-g-icon="speech_bubble"></i></span><span class="g-cover-word">Discord</span></div>
-        <h2 class="g-title"><b>Join the Discord</b> <span class="g-by">help and sneak peeks</span></h2>
-      </a>
-      <a class="g-item" data-g-accent="orange" href="https://polysw.itch.io/" rel="noopener">
-        <div class="g-cover"><div class="g-pattern" data-g-pattern="spark"></div><span class="g-cover-icon"><i data-g-icon="heart"></i></span><span class="g-cover-word">Follow</span></div>
-        <h2 class="g-title"><b>Follow on itch.io</b> <span class="g-by">hear about new packs first</span></h2>
-      </a>
+  <section class="f-sec">
+    <div class="f-col">
+      <div class="f-top"><h2 class="f-h">Take it with you</h2></div>
+      <div class="f-two">
+        <a class="f-cover f-take" data-g-accent="yellow" href="/studio/#ready"><div class="f-words"><h3>Roblox</h3><p>A rigged model, a shirt and pants</p></div><div class="f-art"><img src="/static/flow/art/rbx-1.webp" alt="" loading="lazy"><img src="/static/flow/art/rbx-2.webp" alt="" loading="lazy"></div></a>
+        <a class="f-cover f-take is-mc" data-g-accent="green" href="/studio/#ready"><div class="f-words"><h3>Minecraft</h3><p>A free skin with your hair and face on it</p></div><div class="f-art"><img src="/static/flow/art/mc-1.webp" alt="" loading="lazy"><img src="/static/flow/art/mc-2.webp" alt="" loading="lazy"></div></a>
+      </div>
     </div>
+  </section>
 
-    <div class="g-grid s-gap">
-      <a class="g-item is-wide s-gold" data-g-accent="purple" href="/gold/">
-        <div class="g-sticker g-sticker--fun" data-g-accent="lime"><span>$3</span><b>a month</b></div>
-        <div class="g-cover"><div class="g-pattern" data-g-pattern="spiral"></div><span class="g-cover-icon"><i data-g-icon="gem"></i></span><span class="g-cover-word">Grug Gold</span></div>
-        <h2 class="g-title"><b>Join the club</b> <span class="g-by">the only way to get Pearls</span></h2>
-      </a>
+  <section class="f-sec f-build" id="build">
+    <div class="f-col">
+      <div><h2 class="f-h">Make your own game</h2><p>CHROMA is a free game maker with no code. Your game runs on Game Boy Color, NES, Game Gear, Playdate and the web.</p><div class="f-row"><a class="g-btn g-btn--brand g-btn--lg" href="https://polysw.itch.io/grug-3d-chroma" rel="noopener"><i data-g-icon="controller"></i>Open CHROMA</a></div></div>
+      <img src="/static/grug/tools/grug-3d-chroma-retro-handheld-game-engine.webp" alt="One CHROMA game running on six handhelds" width="960" height="576" loading="lazy">
     </div>
+  </section>
 
-    <section class="s-sec" aria-labelledby="h-new">
-      <div class="s-head"><h2 class="g-h2" id="h-new">New packs</h2><a class="g-btn g-btn--sm" href="/packs/">All packs<i data-g-icon="arrow_right"></i></a></div>
-      <div class="g-grid" data-packs="4"><!-- packs: written by src/packs/storefront.py from static/itch-assets.json; site.js replaces them with the live list --><a class="g-item" data-g-accent="blue" href="https://polysw.itch.io/horror-materials" rel="noopener"><div class="g-sticker" data-g-accent="purple"><span>$12.99</span><b>New</b></div><div class="g-cover"><img class="s-art" src="https://img.itch.zone/aW1nLzMzNDkzMjgwLnBuZw==/315x250%23c/CkZDWe.png" alt="Horror Materials: PBR + PS1/N64: 48 seamless horror materials as full PBR sets up to 4K, plus PS1 and N64 retro versions. CC0." loading="lazy"></div><h3 class="g-title"><b>Horror Materials: PBR + PS1/N64</b> <span class="g-by">asset pack</span></h3></a><a class="g-item" data-g-accent="blue" href="https://polysw.itch.io/retro-handheld-3d-model" rel="noopener"><div class="g-sticker g-sticker--fun" data-g-accent="lime"><span>Free</span><b>More</b></div><div class="g-cover"><img class="s-art" src="https://img.itch.zone/aW1nLzMzMzI2MjUyLnBuZw==/315x250%23c/dU8OHE.png" alt="Retro Handheld Console - Free 3D Model: Free CC0 retro handheld + cartridge in GLB, 8 colourways. Press any key to swap palette." loading="lazy"></div><h3 class="g-title"><b>Retro Handheld Console - Free 3D Model</b> <span class="g-by">asset pack</span></h3></a><a class="g-item" data-g-accent="blue" href="https://polysw.itch.io/blocky-cats" rel="noopener"><div class="g-sticker" data-g-accent="purple"><span>$3.99</span><b>New</b></div><div class="g-cover"><img class="s-art" src="https://img.itch.zone/aW1nLzMzMjEzMzc0LmdpZg==/315x250%23c/ZMju1F.gif" alt="Blocky Cats: Kittens &amp; Wild Cats: 16 animated house cats and wild cats for a blocky 8x8 head, with walk and idle animations." loading="lazy"></div><h3 class="g-title"><b>Blocky Cats: Kittens &amp; Wild Cats</b> <span class="g-by">asset pack</span></h3></a><a class="g-item" data-g-accent="blue" href="https://polysw.itch.io/blocky-pets" rel="noopener"><div class="g-sticker" data-g-accent="blue"><span>$4.99</span><b>More</b></div><div class="g-cover"><img class="s-art" src="https://img.itch.zone/aW1nLzMzMjEyMjg2LmdpZg==/315x250%23c/Mc2LQb.gif" alt="Blocky Pets: Animated Pets &amp; Critters: 20 animated pets and critters for a blocky 8x8 head, with walk and idle animations." loading="lazy"></div><h3 class="g-title"><b>Blocky Pets: Animated Pets &amp; Critters</b> <span class="g-by">asset pack</span></h3></a><!-- /packs --></div>
-    </section>
-
-    <section class="s-sec g-card s-join">
-      <h2 class="g-h2">Get new packs and tools first</h2>
-      <div class="s-row">
+  <section class="f-sec">
+    <div class="f-col">
+    <a class="f-cover f-gold" data-g-accent="purple" href="/gold/">
+      <div><h2><i data-g-icon="gem"></i>Grug Gold</h2><p>Gold outfits, Roblox models and 200 Pearls a month</p></div>
+      <span class="g-btn g-btn--lg">$3 a month</span>
+    </a>
+    <div class="f-follow">
+      <b>New games and packs first</b>
+      <div class="f-row">
         <a class="g-btn g-btn--primary" data-g-accent="blue" href="https://discord.gg/3ENePvNGJy" rel="noopener"><i data-g-icon="speech_bubble"></i>Join the Discord</a>
-    <a class="g-btn g-btn--primary" data-g-accent="orange" href="https://polysw.itch.io/" rel="noopener"><i data-g-icon="heart"></i>Follow on itch.io</a>
+        <a class="g-btn g-btn--primary" data-g-accent="orange" href="https://polysw.itch.io/" rel="noopener"><i data-g-icon="heart"></i>Follow on itch.io</a>
       </div>
-    </section>
-
-  </div>
+    </div>
+    </div>
+  </section>
 </main>
-<footer class="g-footer">
-  <span class="g-brandmark" aria-hidden="true"></span>
-  <p class="g-footer-small">© 2026 Grug Digital. Not sponsored or endorsed by Roblox Corporation.</p>
-  <div class="g-footer-cols">
-    <ul>
-      <li><a href="/packs/">Packs</a></li>
-      <li><a href="/mcskins/">Minecraft skins</a></li>
-      <li><a href="/mcskins/#/servers">Minecraft servers</a></li>
-      <li><a href="/mcskins/#/capes">Minecraft capes</a></li>
-      <li><a href="/gold/">Grug Gold</a></li>
-      <li><a href="/wallet/">Wallet</a></li>
-    </ul>
-    <ul>
-      <li><a href="/toolbox/">Tools</a></li>
-      <li><a href="/roblox-to-minecraft/">Roblox to Minecraft skin converter</a></li>
-      <li><a href="/studio/">Character Studio</a></li>
-      <li><a href="/restaurants/">For restaurants</a></li>
-    </ul>
-    <ul>
-      <li><a href="https://discord.gg/3ENePvNGJy" rel="noopener">Discord</a></li>
-      <li><a href="https://polysw.itch.io/" rel="noopener">itch.io</a></li>
-      <li><a href="https://www.youtube.com/@PolySwitchOfficial" rel="noopener">YouTube</a></li>
-    </ul>
-    <ul>
-      <li><a href="/directory/">Site directory</a></li>
-      <li><a href="/history/">Site history</a></li>
-      <li><a href="/support.html">Help</a></li>
-      <li><a href="/privacy.html">Privacy</a></li>
-      <li><a href="/terms.html">Terms</a></li>
-    </ul>
+<footer class="f-foot g-footer-x">
+  <div class="f-col">
+    <div class="f-cols">
+      <div><h2>Make</h2><ul><li><a href="/studio/">Your character</a></li><li><a href="/studio/#hair">Hair</a></li><li><a href="/studio/#clothes">Clothes</a></li><li><a href="/sketch/">Draw an accessory</a></li></ul></div>
+      <div><h2>Play</h2><ul><li><a href="/arcade/">All games</a></li><li><a href="/arcade/zone-royale/">Zone Royale</a></li><li><a href="/arcade/slide-999/">Slide 999 KM</a></li><li><a href="/gold/">Grug Gold</a></li><li><a href="/wallet/">Wallet</a></li></ul></div>
+      <div><h2>Build</h2><ul><li><a href="https://polysw.itch.io/grug-3d-chroma" rel="noopener">CHROMA</a></li><li><a href="/packs/">Asset packs</a></li><li><a href="/toolbox/">Tools</a></li><li><a href="/agents/">For AI agents</a></li></ul></div>
+      <div><h2>Minecraft</h2><ul><li><a href="/skins/">Roblox to Minecraft</a></li><li><a href="/mcskins/">Skins</a></li><li><a href="/mcskins/#/servers">Servers</a></li><li><a href="/mcskins/#/capes">Capes</a></li></ul></div>
+      <div><h2>Grug Digital</h2><ul><li><a href="/support.html">Help</a></li><li><a href="https://www.youtube.com/@PolySwitchOfficial" rel="noopener">YouTube</a></li><li><a href="/restaurants/">Restaurants</a></li><li><a href="/directory/">Site directory</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="/terms.html">Terms</a></li></ul></div>
+    </div>
+    <p>© 2026 Grug Digital. Not sponsored or endorsed by Roblox Corporation, Mojang or Microsoft.</p>
   </div>
 </footer>
 </body>
