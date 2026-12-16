@@ -216,13 +216,15 @@ async function importUser(name, noteEl) {
   try {
     const r = await fetch('/api/roblox?user=' + encodeURIComponent(name)).then(x => x.json());
     if (!r || r.error) return say(r && r.error === 'notfound' ? 'No player with that name' : "Roblox isn't answering. Try again soon.");
-    const get = t => (r.items || []).find(i => i.type === t && i.thumb), shirt = get('Shirt') || get('TShirt'), pants = get('Pants');
+    const get = t => (r.items || []).find(i => i.type === t && i.thumb), shirt = get('Shirt'), pants = get('Pants');
     if (r.body && r.body.head) await S.set({ skin: r.body.head });
     let worn = 0;
-    for (const it of [shirt, pants]) if (it) { await M.importRoblox(it.thumb, it.name); if (!doc.querySelector('#rbxMsg.err')) worn++; }
+    for (const it of [shirt, pants]) if (it) {   // fetched first: a canvas can't read a picture straight from Roblox's server
+      const u = URL.createObjectURL(await fetch(it.thumb, { mode: 'cors', credentials: 'omit' }).then(x => { if (!x.ok) throw new Error('picture ' + x.status); return x.blob(); }));
+      await M.importRoblox(u, it.name); URL.revokeObjectURL(u); if (!doc.querySelector('#rbxMsg.err')) worn++; }
     if (worn) { arms.right = arms.left = null; }
     if (r.user && r.user.name) await S.set({ name: r.user.displayName || r.user.name });
-    say(worn ? 'Wearing your clothes' : 'No classic clothes on that avatar');
+    say(worn ? 'Wearing your clothes' : 'No classic shirt or pants on that avatar');
     if (worn && step === 'start') { C.setCat('finish'); clip('Dance_Loop'); }
     return worn;
   } catch (e) { console.error(e); say("Roblox isn't answering. Try again soon."); }
