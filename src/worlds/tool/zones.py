@@ -91,6 +91,11 @@ def zone(t):
     b=piece(t,'Crate_Pile'); b.kind='prop'; b.centre=(1.5,1.5); b.put(0,0,0,q['k']).put(1,0,0,q['k']).put(0,0,1,q['k']).put(0,1,0,q['k']).put(2,0,2,q['k']).put(1,1,0,q['m'],'slab').put(2,1,2,'gold_block','slab'); o.append(b)
     b=piece(t,'Spawn_Pad'); b.kind='prop'; ring5(b,q['a']); b.fill(1,0,1,3,0,3,q['p'],'slab'); b.rm(2,0,2).put(2,0,2,q['l'],'slab'); o.append(b)
     for b in o: b.simple=True
+    from bake import every_way
+    side=dict(Path='NS',Path_Corner='NE',Path_T='WES',Path_End='S'); n=len(t)+1
+    for b in list(o):
+        m=side.get(b.name[n:]); e=[q in m for q in 'NESW'] if m else b.edges if b.name.endswith('Outer_Gate') else None
+        if e: o+=every_way(b,e)
     return o
 SOLID={k for q in Z.values() for k in (q['w'],q['a'])}-{'x'}
 def ring5(b,m): [b.put(x,0,z,m,'slab') for x in range(5) for z in range(5) if max(abs(x-2),abs(z-2))==2 and not (abs(x-2)==2 and abs(z-2)==2)]

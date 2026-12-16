@@ -64,7 +64,7 @@ async function go(i) {
   document.querySelectorAll('#grid button').forEach((b, k) => b.setAttribute('aria-current', k === i)); try { history.replaceState(null, '', '#' + m.name); } catch (e) { }
   const p = (await theme(m.k)).get(m.name); if (t !== tok) return; const o = new THREE.Mesh(p.geo, p.mats.lit); o.userData.mats = p.mats; o.castShadow = o.receiveShadow = true; show(o); tidy(new Set([m.k]));
 }
-const INT = JSON.parse($('#interior').textContent), SC = THEMES.map(t => { const o = { Low: [], Mid: [], High: [], Mark: [] }; for (const m of LIST) if (m.cat === t && /_Border_/.test(m.name) && m.size[1] <= 60.1) { const n = m.name.slice(t.length + 1); (m.n === 2 ? o.Mark : o[n.split('_')[1]] || []).push(n); } return o; });
+const INT = JSON.parse($('#interior').textContent), SC = THEMES.map(t => { const o = { Low: [], Mid: [], High: [], Mark: [], Turn: [] }; for (const m of LIST) if (m.cat === t && /_Border_/.test(m.name) && m.size[1] <= 60.1) { const n = m.name.slice(t.length + 1); (/_(90|180|270)$/.test(n) ? o.Turn : m.n === 2 ? o.Mark : o[n.split('_')[1]] || []).push(n); } return o; });
 const PLAN = $('#plan') && JSON.parse($('#plan').textContent);
 let want = [-1], sel = 0, lo = 8, hi = 12, scenery = true, inside = false;
 async function generate(step = 0) {
@@ -78,7 +78,7 @@ function label() { const P = plan; $('#name').textContent = !inside && PLAN ? PL
 function enter() {   // stand in the middle of the chosen zone and look across its longer side
   const q = plan.zones[Math.min(sel, plan.zones.length - 1)], next = plan.zones[q.i + 1], at = new Map(plan.cells.map(c => [c.x + ',' + c.z, c])), D = [[0, -1], [1, 0], [0, 1], [-1, 0]]; let best = -1, way = 0;
   const open = c => c && c.k !== 'room'; for (let d = 0; d < 4; d++) { let n = 0; while (n < 9 && open(at.get((q.hub.x + D[d][0] * (n + 1)) + ',' + (q.hub.z + D[d][1] * (n + 1))))) n++; const b = at.get((q.hub.x - D[d][0]) + ',' + (q.hub.z - D[d][1])), v = n + (open(b) ? 4 : 0) + (b && b.p.includes('P') ? 5 : 0) + (next && next.from.d === d ? 3 : 0); if (v > best) { best = v; way = d; } }
-  const [dx, dz] = D[way], front = at.get((q.hub.x + dx) + ',' + (q.hub.z + dz)), on = q.i && front && front.p.includes('P') ? 15 : 0, x = q.hub.x * 15 + dx * on, z = q.hub.z * 15 + dz * on;
+  const [dx, dz] = D[way], on = 0, x = q.hub.x * 15 + dx * on, z = q.hub.z * 15 + dz * on;
   ctl.target.set(x, 8, z); cam.position.set(x - dx * (on ? 10 : 19), 13.5, z - dz * (on ? 10 : 19)); cam.near = .5; cam.fov = 60; cam.updateProjectionMatrix(); ctl.minDistance = 4; ctl.maxPolarAngle = 1.5; ctl.update(); uF.value = 4000;
 }
 function look(v) { inside = v; $('#in').textContent = v ? 'Above' : 'Inside'; if (v) { showPanel(false); enter(); } else { cam.fov = 32; ctl.maxPolarAngle = Math.PI * .97; frame(); } label(); }

@@ -3,7 +3,7 @@ A spec borrows its shapes from built-in themes and changes what they are made of
 import numpy as np, difflib, json, os
 from blocks import B,TILES
 from bake import Build
-from pieces import TH,sections,furnishings
+from pieces import TH,sections,sections_turned,furnishings
 from borders import borders,ground4,P as Square
 from zones import zone,Z,WALL
 from make import room,sect,movers,props
@@ -77,7 +77,7 @@ class Theme:
         if bad: raise SystemExit(f"{s.name}: '{bad[0]}' is not a built-in theme to borrow from. They are: {', '.join(BUILTIN)}")
         return v
     def raw(s,kind,t):
-        if kind=='Sections': return sections(t)
+        if kind=='Sections': return sections(t)+sections_turned(t)
         if kind=='Furnish': return furnishings(t)
         if kind=='Borders': return borders(t)
         if kind=='Zone': return [b for b in zone(t) if b.kind!='wall']

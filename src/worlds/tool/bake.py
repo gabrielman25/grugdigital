@@ -74,3 +74,30 @@ def face_tile(b,f,fr,axis,nbchest=None):
         t=F[f][2]; return d['side'],int(t==a)   # bark runs along the log
     if d.get('front') and f=={'s':'+z','n':'-z','e':'+x','w':'-x'}.get(fr): return d['front'],0
     return d['top' if f=='+y' else 'bottom' if f=='-y' else 'side'],0
+
+_T=dict(n='w',w='s',s='e',e='n')
+def turned(b,r):
+    """the same piece facing another way, r quarter turns counter-clockwise from above. The blocks turn, the textures do not:
+    sand, planks and grass keep running the same way as on the pieces next to it"""
+    import copy
+    n=getattr(b,'n',5) or 5; o=copy.copy(b); o.name=f'{b.name}_{r*90}'
+    def cell(c,v):
+        (x,y,z),(m,sh,f,ax)=c,v
+        for _ in range(r):
+            x,z=z,n-1-x
+            p,g=('in_',f[3:]) if f.startswith('in_') else ('',f)
+            if g in('n','e','s','w','ne','nw','se','sw'): f=p+''.join(sorted((_T[q] for q in g),key='nsew'.index))
+            elif sh=='pane': f={'x':'z','z':'x'}.get(f,f)
+            ax={'x':'z','z':'x'}.get(ax,ax)
+        return (x,y,z),(m,sh,f,ax)
+    o.c=dict(cell(c,v) for c,v in b.c.items()); o.ghost=dict(cell(c,v) for c,v in getattr(b,'ghost',{}).items()); o.edges=None; o.turn=r; return o
+def every_way(b,sides):
+    """the turned copies a piece needs. sides: what its north, east, south and west are; None if it only has a front"""
+    out=[]; seen={tuple(sides)} if sides else set(); e=list(sides or ())
+    for r in (1,2,3):
+        if sides:
+            e=e[1:]+e[:1]
+            if tuple(e) in seen: continue
+            seen.add(tuple(e))
+        out.append(turned(b,r))
+    return out

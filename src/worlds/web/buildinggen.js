@@ -31,7 +31,7 @@ function draft(sd, th) {
   for (let i = ri(0, 2); i > 0 && linked.size > 2; i--) { const a = pick([...linked]), b = pick([...linked]); if (a !== b) join(rooms[a], rooms[b]); }
   for (let i = ri(0, 3); i > 0; i--) { const hs = [...cell.values()].filter(c => !c.room); if (!hs.length) break; const c = pick(hs), d = ri(0, 3), nx = c.x + DIR[d][0], nz = c.z + DIR[d][1]; if (inB(nx, nz) && !cell.has(K(nx, nz))) { hall(nx, nz).e[(d + 2) % 4] = 'O'; c.e[d] = 'O'; } }
   // pieces
-  const out = [], put = (t, n, x, z, r, y = 0) => out.push({ t, n: THEMES[t] + '_' + n, x, z, r, y }), of = t => LIST.filter(m => m.k === t), F = THEMES.map((_, t) => of(t).filter(m => m.f)), floors = THEMES.map((_, t) => of(t).filter(m => m.e === 'OOOO' && /Floor_/.test(m.name)).map(m => m.name.slice(THEMES[t].length + 1))), feat = THEMES.map((_, t) => of(t).filter(m => m.e === 'WOOO' && !/_(Wall|Wall_Light|Hall_T)$/.test(m.name)).map(m => m.name.slice(THEMES[t].length + 1))[0]);
+  const out = [], put = (t, n, x, z, r, y = 0) => out.push(y || !r ? { t, n: THEMES[t] + '_' + n, x, z, r, y } : { t, n: THEMES[t] + '_' + n + '_' + r * 90, x, z, r: 0, y }), of = t => LIST.filter(m => m.k === t), F = THEMES.map((_, t) => of(t).filter(m => m.f)), floors = THEMES.map((_, t) => of(t).filter(m => m.e === 'OOOO' && /Floor_/.test(m.name)).map(m => m.name.slice(THEMES[t].length + 1))), feat = THEMES.map((_, t) => of(t).filter(m => m.e === 'WOOO' && !/_(Wall|Wall_Light|Hall_T)$/.test(m.name)).map(m => m.name.slice(THEMES[t].length + 1))[0]);
   for (const c of cell.values()) {
     const e = c.e.join(''), n = [...e].filter(q => q !== 'O').length;
     if (c.room) {
@@ -39,7 +39,7 @@ function draft(sd, th) {
       if (n === 0) { name = c.room.floor < .3 ? floors[t][0] : R() < .18 ? floors[t][3] : floors[t][c.room.floor < .7 ? 1 : 2]; canon = 'OOOO'; }
       else if (n === 1) { canon = e.includes('D') ? 'DOOO' : 'WOOO'; name = canon === 'DOOO' ? 'Doorway' : R() < .55 ? 'Wall' : R() < .55 ? 'Wall_Light' : feat[t]; }
       else if (!e.includes('D')) { canon = 'WOOW'; name = 'Corner'; } else { canon = turnTo('WOOD', c.e) >= 0 ? 'WOOD' : 'DOOW'; name = canon === 'WOOD' ? 'Corner_Doorway_Left' : 'Corner_Doorway_Right'; }
-      const r = turnTo(canon, c.e); put(t, name, c.x, c.z, n ? r : ri(0, 3));
+      const r = turnTo(canon, c.e); put(t, name, c.x, c.z, n ? r : 0);
       if (!e.includes('D') && !/Pool/.test(name) && R() < (n === 0 ? (c.room.w * c.room.h > 16 ? .45 : .85) : n === 2 ? .7 : .55)) {
         const wall = n > 0 && R() < .85, list = F[t].filter(m => (m.f === 'wall') === wall && !used.has(m.name)); if (!list.length) { used.clear(); list.push(...F[t].filter(m => (m.f === 'wall') === wall)); } if (list.length) { const m = pick(list); used.add(m.name); const w = [0, 1, 2, 3].filter(d => c.e[d] === 'W'), d = wall ? pick(w) : ri(0, 3); put(t, m.name.slice(THEMES[t].length + 1), c.x, c.z, (4 - d) % 4, 3); } }
     } else {

@@ -92,6 +92,9 @@ def sections(t):
             for x in (0,4): b.rm(x,2,2).put(x,2,2,T['light'])
         out.append(b)
     return out
+def sections_turned(t):
+    from bake import every_way
+    return [o for b in sections(t) for o in every_way(b,b.edges)]
 # ------------------------------------------------ furnishings: 3 x 3 blocks, the back towards north, as tall as they like
 FURN={}
 def furn(t,n,kind='centre'):

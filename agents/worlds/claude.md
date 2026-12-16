@@ -24,7 +24,7 @@ Needs Python 3 and Node 18+. The first run installs numpy, opencv, rectpack and 
 | every piece of a theme | `python3 world.py kit "Sakura" --obstacles --out kits` |
 
 Map options: `--zones 8` (how many; the themes repeat in order), `--size 8-12` (side of a zone in squares of 15 studs,
-2 to 40), `--rooms 0..2`, `--props 0..2`, `--islands 0..2` (how full a zone is), `--locked` (a barrier in every gate),
+2 to 40), `--rooms 0..2`, `--props 0..2`, `--islands 0..2` (how full the edges of a zone are), `--locked` (a barrier in every gate),
 `--seed 7` (the same seed and options always give the same map), `--name "Pet Planet"`.
 
 A three-zone map takes about 15 seconds, twenty zones about two minutes.
@@ -68,7 +68,7 @@ Only `name` and `like` are needed. A good theme is `like` + 4 `colors` + 2 to 4 
 - `swap`: exact changes, `{"cobblestone":"bricks"}`. `leaves`: one kind for all trees (`blossom_leaves`, `autumn_leaves`, `jungle_leaves`...).
 - `pieces`: the theme's own things, drawn as **layers from the bottom up**. A layer is rows from back to front split by `/`, one
   character a block, `.` empty. The front faces the last row.
-  - `kind`: `prop` (stands on the ground, up to 5 x 5), `landmark` (10 x 10, up to 16 layers, gets its own ground, best for
+  - `kind`: `prop` (a few stand at the edge of the ground, up to 5 x 5), `landmark` (10 x 10, up to 16 layers, gets its own ground, best for
     the one big thing), `scenery` (5 x 5, up to 16 layers, with `"tier":"Low"`, `Mid` or `High`), `centre` or `wall`
     (3 x 3 furniture for rooms).
   - `legend`: `block`, or `block:shape:facing`. Shapes: `cube slab slab_t stairs stairs_t fence wall carpet pane torch`.
@@ -107,9 +107,13 @@ The textures are CC BY-SA 4.0 (Pixel Perfection by XSSheep): keep `Credits.txt` 
 
 ## How a map is put together
 
-1. Each zone is a square. Open ground and paths come first, then rooms with their doorway on the ground.
+1. Each zone is a square with one big **clear space** that nothing is ever placed on: that ground is for the game (eggs, coins, shops,
+   players). `map.json` gives it as `clear` for every zone. Paths run round it and rooms open onto it or the paths.
+   The only props are a few, at the edge, that say what the theme is. Don't fill the clear space unless asked.
 2. Every square still empty gets scenery: low beside the ground, taller behind, landmarks where 2 x 2 squares are free.
 3. One flat wall, 60 studs high in every theme, goes round the whole square. Zones touch wall to wall, with a gate 9 studs wide.
-4. Every room and every bit of ground can be walked to from the first zone. No text is put in the world.
+4. Sections are never rotated, because sand, planks and grass run one way. A piece that faces another way has its own copy
+   (`Jungle_Wall_90`, `_180`, `_270`), so textures run on from one section to the next. Do the same if you place pieces by hand.
+5. Every room and every bit of ground can be walked to from the first zone. No text is put in the world.
 
 1 block is 3 studs. 1 square is 5 x 5 blocks, 15 x 15 studs. Room walls are 3 blocks high.

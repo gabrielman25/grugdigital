@@ -15,4 +15,4 @@ Maps of themed zones out of whole blocks, for Roblox simulators, made by one com
 - `check.py <folder>` compares the placements in a map's Roblox script with its `map.glb`.
 
 The owner's rules for the look: only whole blocks on the block grid; kit textures used as they are; no text in the world; every zone is a
-filled square with one flat outer wall; hazards are small, red or striped, and leave room to walk.
+square with a big clear space nothing is placed on, scenery in the rest and one flat outer wall; sections never rotated (turned copies are baked in `bake.py: every_way`, so textures run on); props only where they set the theme, never stalls, chests or piles; hazards are small, red or striped, and leave room to walk.

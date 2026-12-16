@@ -51,9 +51,9 @@ def meta(th):
     I=[];S=[];X=[]
     for k,t in enumerate(th):
         for b in t.get('Sections')+t.get('Furnish'): I.append(dict(name=b.name,k=k,cat=t.name,e=getattr(b,'edges',None),f=getattr(b,'kind',None)))
-        o=dict(Low=[],Mid=[],High=[],Mark=[])
+        o=dict(Low=[],Mid=[],High=[],Mark=[],Turn=[])
         for b in t.get('Borders'):
-            q=o['Mark' if b.tier=='Landmark' else b.tier]; n=b.name[len(t.name)+1:]; q.insert(0,n) if b.tier=='Landmark' and getattr(b,'custom',0) else q.extend([n]*(3 if getattr(b,'custom',0) else 1))
+            q=o['Turn' if getattr(b,'turn',0) else 'Mark' if b.tier=='Landmark' else b.tier]; n=b.name[len(t.name)+1:]; q.insert(0,n) if b.tier=='Landmark' and getattr(b,'custom',0) else q.extend([n]*(3 if getattr(b,'custom',0) else 1))
         S.append(o); X.append([b.name[len(t.name)+1:] for b in t.get('Zone') if getattr(b,'custom',0)])
     return I,S,X
 def gen(q): 
@@ -67,7 +67,7 @@ def finish(args,title,th,P,baked,extra=None,moving=None):
     O=args.out or re.sub(r'\W+','_',title).strip('_'); os.makedirs(O+'/kits',exist_ok=True); L=[dict(o,src='b') for o in P['border']]+P['out']
     for t in th: open(f'{O}/kits/{t.name}.glb','wb').write(kitglb(t.name,baked[t.name]))
     open(O+'/map.glb','wb').write(mapglb(title,th,P,L,baked)); s=luau(title,th,P,L,baked,moving); open(O+'/Build in Studio.luau','w').write(s); len(s)>195000 and print('! The build script is longer than a Roblox script may be (200,000 characters). Import map.glb instead, or make two smaller maps.')
-    json.dump(dict(title=title,seed=args.seed,unit='1 square = 15 studs; y in studs; r = quarter turns, counter-clockwise from above',themes=[t.name for t in th],zones=[dict(theme=th[z['t']].name,x=z['x'],z=z['z'],w=z['w'],h=z['h'],middle=z['hub']) for z in P['zones']],gates=[[g['x'],g['z']] for g in P['gates']],pieces=[[th[o['t']].name+'_'+o['n'],o['x'],o['y'] if 'y' in o else 0,o['z'],o['r']] for o in L],moving=moving or []),open(O+'/map.json','w'),separators=(',',':'))
+    json.dump(dict(title=title,seed=args.seed,unit='1 square = 15 studs; y in studs; r = quarter turns, counter-clockwise from above',themes=[t.name for t in th],zones=[dict(theme=th[z['t']].name,x=z['x'],z=z['z'],w=z['w'],h=z['h'],middle=z['hub'],clear=z.get('clear')) for z in P['zones']],gates=[[g['x'],g['z']] for g in P['gates']],pieces=[[th[o['t']].name+'_'+o['n'],o['x'],o['y'] if 'y' in o else 0,o['z'],o['r']] for o in L],moving=moving or []),open(O+'/map.json','w'),separators=(',',':'))
     img=top_view(th,P,L); img.save(O+'/top.png'); preview(title,th,P,L,baked,O+'/Preview.html'); write_notes(O)
     tri=sum(sz[0] for sz in [count(baked,th,o) for o in L]); kinds=len({(o['t'],o['n']) for o in L}); W=[z['w']*15 for z in P['zones']]
     print(f"{title}: {len(P['zones'])} zone{'s'*(len(P['zones'])>1)}, {P['tiles']} squares, {len(L)} pieces ({kinds} different), {tri:,} triangles, {min(W)} to {max(W)} studs a side"); print('in',O+'/:',', '.join(sorted(os.listdir(O)))); print('Look at top.png once to check it.')
@@ -85,7 +85,7 @@ def c_map(args):
     n=args.zones or max(n if args.scale!='medium' or not T else len(T),len(T)); th=list(dict.fromkeys(T)); left=[t for t in BUILTIN if t not in {x.name for x in th}]; random.Random(args.seed).shuffle(left)
     if not T: th=T=[Theme(x) for x in left[:min(n,20)]]
     order=[T[i%len(T)] for i in range(n)]; I,S,X=meta(th)
-    P=gen(dict(cmd='world',seed=args.seed,want=[th.index(t) for t in order],min=lo,max=hi,themes=[t.name for t in th],int=I,sc=S,opt=dict(rooms=args.rooms,props=args.props,islands=args.islands,gates=args.locked,extra=X)))
+    P=gen(dict(cmd='world',seed=args.seed,want=[th.index(t) for t in order],min=lo,max=hi,themes=[t.name for t in th],int=I,sc=S,opt=dict(rooms=args.rooms,props=args.props,islands=args.islands,gates=args.locked,extra=X,like=[t.parts('Furnish') if t.spec else [t.name] for t in th])))
     L=P['border']+P['out']; used=bake_used(th,L); baked={t.name:bake([(k,[b for b in t.get(k) if b.name in used[t.name]]) for k in KINDS]) for t in th}; finish(args,args.name or 'Map of '+' and '.join([t.name.replace('_',' ') for t in th[:3]])+(' and more' if len(th)>3 else ''),th,P,baked)
 def c_building(args):
     T=pick(args)[:1] or [Theme('House')]; a=(args.size or '2-4').split('-'); I,S,X=meta(T); P=gen(dict(cmd='building',seed=args.seed,want=[0],min=int(a[0]),max=int(a[-1]),themes=[T[0].name],int=I,sc=S)); used=bake_used(T,P['border']+P['out'])
@@ -171,7 +171,7 @@ def c_rooms(args): [print(f"{n}: {max(map(len,p))} x {len(p)} blocks") for n,p i
 def c_check(args):
     for n,q in load_specs(args.themes).items():
         t=Theme(n,q); k={x:len(t.get(x)) for x in KINDS}; print(f"{t.name}: ok, {sum(k.values())} pieces, {sum(getattr(b,'custom',0) for x in KINDS for b in t.get(x))} of its own"); m=t.swaps(); m and print('  '+', '.join(f'{a}>{b}' for a,b in sorted(m.items(),key=lambda v:-t.uses.get(v[0],0))[:16]))
-        from out import stills; O=args.out or '.'; os.makedirs(O,exist_ok=True); bs=[b for x in ('Borders','Zone','Walls','Furnish') for b in t.get(x) if x!='Zone' or not b.name.endswith(('Path_T','Path_Cross','Path_Corner','Path_End','Detail_2','Coin_Pile','Crates'))]; stills(sorted(bs,key=lambda b:not getattr(b,'custom',0))[:40]).save(f'{O}/{t.name}.png'); print(f'  {O}/{t.name}.png shows its pieces')
+        from out import stills; O=args.out or '.'; os.makedirs(O,exist_ok=True); bs=[b for x in ('Borders','Zone','Walls','Furnish') for b in t.get(x) if not getattr(b,'turn',0) and (x!='Zone' or not b.name.endswith(('Path_T','Path_Cross','Path_Corner','Path_End','Detail_2','Coin_Pile','Crates')))]; stills(sorted(bs,key=lambda b:not getattr(b,'custom',0))[:40]).save(f'{O}/{t.name}.png'); print(f'  {O}/{t.name}.png shows its pieces')
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('cmd',choices='map level building room kit themes palette blocks rooms check'.split()); p.add_argument('themes',nargs='?',default='')
     a=p.add_argument; a('--scale',choices=list(SCALES),default='medium',help='small 1 zone, medium one zone a theme, big 6, huge 12, massive 20'); a('--zones',type=int); a('--size',help='side of a zone in squares of 15 studs, like 8-12'); a('--seed',type=int,default=None); a('--spec',help='a .json with new themes'); a('--out'); a('--name')

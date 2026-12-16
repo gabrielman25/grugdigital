@@ -675,11 +675,12 @@ def sail(b,x,z,y,h,w,m='white_wool',wide='x'):
 @piece('Pirate','Low_1')
 def _(b): hill(b,4,5,cliff,shore); palm(b,2,2,5)
 @piece('Pirate','Low_2')
-def _(b): ground4(b,'stripped_oak_log','dark_oak_log'); b.at(0,4,0,SPK).at(1,4,0,OKP).at(0,5,0,OKP).at(0,4,1,'stripped_oak_log',axis='z').at(3,4,2,SPK).at(3,5,1,'black_concrete').at(3,5,2,'black_concrete').at(3,5,3,'black_concrete').at(4,4,4,'stripped_spruce_log').at(1,4,4,'gold_block','slab')
+def _(b): ground4(b,'stripped_oak_log','dark_oak_log'); b.at(0,4,0,SPK).at(1,4,0,OKP).at(0,5,0,OKP).at(0,4,1,'stripped_oak_log',axis='z').at(3,4,2,SPK).at(3,5,1,'black_concrete').at(3,5,2,'black_concrete').at(3,5,3,'black_concrete').at(4,4,4,'stripped_spruce_log')
 @piece('Pirate','Low_3')
 def _(b): hill(b,4,7,cliff,shore); palm(b,3,2,4,-1)
 @piece('Pirate','Low_4')
-def _(b): ground4(b,'sand','sandstone'); b.box(1,4,1,3,4,2,SPK).box(1,5,1,3,5,2,'gold_block').at(2,5,2,'emerald_block').at(0,4,3,'gold_block','slab').at(4,4,0,'dead_bush').at(3,4,4,'gold_block','slab')
+def _(b):   # a rowboat pulled up on the sand
+    ground4(b,'sand','sandstone'); b.box(1,4,1,3,4,3,'stripped_oak_log'); b.box(1,4,0,3,4,0,SPK,'stairs','s').box(1,4,4,3,4,4,SPK,'stairs','n'); b.box(0,4,1,0,4,3,SPK,'stairs','e').box(4,4,1,4,4,3,SPK,'stairs','w'); b.box(1,5,2,3,5,2,DOP,'slab'); b.at(0,4,0,'dead_bush').at(4,4,4,'short_grass')
 @piece('Pirate','Mid_1')
 def _(b): hill(b,6,11,cliff,shore); palm(b,2,2,4)
 @piece('Pirate','Mid_2')
@@ -885,6 +886,7 @@ def _(b):
             d=np.hypot(x-4.5,(y-5)*.48); k=int((7.0-d)/.62)
             if 0<=k<6 and d<=7: [b.at(x,y,z,C_[k]) for z in (4,5)]
     for x,y,z,r in ((1,6,4,2.4),(8,6,5,2.4),(2,5,7,1.8),(7,5,2,1.8)): puff(b,x,y,z,r)
+FRONT={'Windmill_Hill','Cathedral','Gatehouse','Power_Station','Lost_Temple','Big_Barn','Grain_Mill','Skull_Rock','Toadstool_House','Open_Geode','Haunted_Mansion','Giant_Pumpkin','Drowned_Temple'}   # landmarks with a face: one for each way it can look
 def borders(t):
     out=[]
     for tier,n,f in PIECES[t]:
@@ -897,4 +899,5 @@ def borders(t):
                     q=(x+dx,y,z+dz)
                     if (dx==0 or not 0<=q[0]<n) and (dz==0 or not 0<=q[2]<n) and not(0<=q[0]<n and 0<=q[2]<n): g[q]=v
         b.ghost=g; b.simple=True; out.append(b)
+        if tier in FRONT: from bake import every_way; out+=every_way(b,None)
     return out
