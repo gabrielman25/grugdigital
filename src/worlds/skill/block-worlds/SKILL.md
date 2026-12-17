@@ -5,7 +5,7 @@ description: Use when asked to make a blocky map, world, zone, obby or themed ro
 
 # Block Worlds
 
-Makes walled, themed zones out of whole blocks with one command: open ground to build a game on, big rooms, obstacle rooms with moving parts, scenery, walls and gates. The result is a 3D preview you can walk around in, and `.glb` models ready for Roblox Studio.
+Makes walled, themed zones out of whole blocks with one command: open ground to build a game on, big rooms, obstacle rooms with moving parts, scenery, and gates that join the zones in a loop. The result is a 3D preview you can walk around in, and `.glb` models ready for Roblox Studio.
 
 Never place pieces by hand, build meshes yourself, or read the tool's source. The commands below are the whole tool.
 
@@ -57,7 +57,8 @@ The tool already does all of this. Keep to it in anything you add, and don't off
 
 - **It should feel like the place, and be ready to build on.** Props stand all along the sides of the open ground. Out in the middle each quarter has 1 or 2, and sometimes one quarter has 4 to 8. The rest stays empty for the person's own game.
 - **Room for a third-person camera.** Rooms are 90 studs across or more, doorways 24 or more, hazards well apart.
-- **An obstacle guards every way between zones.** The gate into each zone after the first opens into a room with a pool that has to be crossed.
+- **No dead ends.** Zones make a loop: each has one way in from the zone before and one way out to the next, and the last leads back to the first. Inside a zone every obstacle run starts and ends on the open ground, and every room has two ways out or more.
+- **An obstacle guards every way between zones.** The gate into each zone opens into a room with a pool that has to be crossed.
 - **Every jump can be made** with Roblox's default jump. Maps are tuned for `WalkSpeed = 24`.
 - **Nothing overlaps**, standing or moving, so nothing flickers or clips.
 - **Whole blocks on the block grid only**: no smaller blocks, no smooth meshes.
@@ -79,6 +80,6 @@ The models are ready for Roblox Studio: `kits/*.glb` has every piece as its own 
 
 The build script hasn't been tried in Studio yet: say so, and ask to hear how it goes. Other engines open `map.glb`.
 
-**Adding features afterwards** (eggs, shops, spawns, portals): `map.json` has each zone's `clear` area, its `rooms` (`gate: true` guards an entrance), the `gates`, and every piece with its place. x and z are in sections of 15 studs; the ground is 3 studs up. Put new things in the open ground, clear of doorways and paths.
+**Adding features afterwards** (eggs, shops, spawns, portals): `map.json` has each zone's `clear` area, its `rooms` with their `doors` (`gate: true` guards an entrance), the `gates` (`way`: in or out), and every piece with its place. x and z are in sections of 15 studs; the ground is 3 studs up. Put new things in the open ground, clear of doorways and paths.
 
 Keep `Credits.txt` with the files: the textures are CC BY-SA 4.0.

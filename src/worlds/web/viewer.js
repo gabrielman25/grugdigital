@@ -84,7 +84,7 @@ async function go(i) {
   const p = (await theme(m.k)).get(m.name); if (t !== tok) return; live = []; const o = new THREE.Mesh(p.geo, p.mats.lit); o.userData.mats = p.mats; o.castShadow = o.receiveShadow = true; show(o); tidy(new Set([m.k]));
 }
 const PLAN = $('#plan') && JSON.parse($('#plan').textContent); if (PLAN) PLAN.cells = PLAN.cells.map(([x, z, k, e, i]) => ({ x, z, k, e: e ? [...e] : undefined, q: { i } }));
-let want = [{ t: -1, kind: 'mixed' }], sel = 0, lo = 8, hi = 10, scenery = true, inside = false;
+let want = [0, 1, 2].map(() => ({ t: -1, kind: 'mixed' })), sel = 0, lo = 8, hi = 10, scenery = true, inside = false;
 async function generate(step = 0) {
   if (!gen && !PLAN) showPanel(true); gen = true; ctl.autoRotate = false; document.body.classList.add('gen'); seed += step; const t = ++tok, P = plan = PLAN || world(seed, want, lo, hi, META, { scenery }); label(); try { history.replaceState(null, '', '#generate'); } catch (e) { }
   const all = [...P.out, ...P.border], key = o => o.full && o.n.startsWith('Props_') ? PROPS : BY.get(THEMES[o.t] + '_' + o.n).k, need = busy(1) || [...new Set(all.map(key))], got = new Map(); if (P.moving.length && !need.includes(PROPS)) need.push(PROPS); for (const k of need) got.set(k, await theme(k)); busy(0); if (t !== tok) return; live = [];

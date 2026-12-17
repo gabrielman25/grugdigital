@@ -9,7 +9,7 @@ Maps of themed zones out of whole blocks, for Roblox simulators, made by one com
   - `templates.txt` the blank rooms. `build.luau` the Roblox build script's template. `viewer.html` the preview's template. `out.py` writes the files.
   - `gen.mjs` the layouts, bundled from `web/` by `build_js.sh`.
 - `web/` has the layout (`worldgen.js`, `course.js` obstacle rooms, `border.js` scenery) and the preview (`viewer.js`, `play.js` the play mode, `crowd.js` the simulated players, `page.html`).
-- `test.py [how many]` makes random maps and checks every one: no two things in one place, standing or moving; every obstacle room can be crossed both ways; every zone's entrance is guarded; every square can be reached. Run it after any change to `web/` or the pieces.
+- `test.py [how many]` makes random maps and checks every one: no two things in one place, standing or moving; every obstacle room can be crossed both ways; every zone has a guarded way in and a way out; closing any one doorway never cuts anything off. Run it after any change to `web/` or the pieces.
 - `pack.py <folder>` bakes every theme and the preview with all of them.
 - `GUIDE.md` is published as `/agents/worlds/claude.md` and goes in the tool's zip. `skill/block-worlds/SKILL.md` is the Claude skill
   (`/agents/worlds/block-worlds.zip`). Keep the two, `world.py -h` and the page in step.
@@ -18,5 +18,5 @@ Maps of themed zones out of whole blocks, for Roblox simulators, made by one com
 
 The owner's rules for the look: only whole blocks on the block grid; kit textures used as they are; no text in the world; every zone is a
 square with one flat outer wall; open ground that feels like the place but is left for the game (props along the sides, one or two in each quarter,
-sometimes four to eight in one); rooms big enough for a third-person camera; an obstacle room at the entrance to every zone; sections never
+sometimes four to eight in one); rooms big enough for a third-person camera; zones joined in a loop with an obstacle room at the entrance to each; no dead ends anywhere (obstacle runs come back to the open ground, rooms have two ways out); sections never
 rotated (turned copies are baked in `bake.py: every_way`); varied floors; nothing overlapping; never stalls, chests or piles; hazards are small, red or striped, and leave room to walk.

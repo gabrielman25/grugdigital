@@ -16,7 +16,7 @@ Needs Python 3 and Node 18+. The first run installs numpy, opencv, rectpack and 
 
 | The person wants | Command |
 | --- | --- |
-| a map of zones | `python3 world.py map "Jungle, Temple, Pirate" --out map` |
+| a loop of zones | `python3 world.py map "Jungle, Temple, Pirate" --out map` |
 | zones for a purpose | `python3 world.py map "Jungle:open, Volcano:obstacles, Crypt:rooms" --out map` |
 | a big map | add `--scale big` (6 zones), `huge` (12) or `massive` (20). No theme names = a random mix |
 | an obby | `python3 world.py level "Volcano" --out obby` |
@@ -120,9 +120,12 @@ there is always room for a player and the camera behind them. The ground is 3 st
    or two, and now and then one quarter has four to eight. `map.json` gives the biggest block of it as `clear`.
 2. **Rooms** are 90 studs across or more, with doorways 24 studs wide or more, lit posts each side, and furniture against the walls.
 3. **Obstacle rooms** are either a pool with one way over it or open floor with a few hazards. Every one can be crossed, both ways, with the
-   default jump. The way into every zone but the first is one of them, so nobody walks straight through.
-4. Everything else in the square is scenery: low beside the ground, taller behind, landmarks where 2 x 2 sections are free.
-5. One flat wall, 60 studs high in every theme, goes round the whole square. Zones touch wall to wall, with a gate 33 studs wide.
-6. Sections are never rotated, because sand, planks and grass run one way. A piece that faces another way has its own copy
+   default jump. A run of them starts on the open ground and comes back to it somewhere else. The way into every zone is one of them, so
+   nobody walks straight through.
+4. **No dead ends.** The zones make a loop: each has one way in from the zone before and one way out to the next, and the last leads back to
+   the first. Every room has two ways out or more. Close any one doorway and everywhere can still be reached. A single zone has no gates.
+5. Everything else in the square is scenery: low beside the ground, taller behind, landmarks where 2 x 2 sections are free.
+6. One flat wall, 60 studs high in every theme, goes round the whole square. Zones touch wall to wall, with a gate 33 studs wide.
+7. Sections are never rotated, because sand, planks and grass run one way. A piece that faces another way has its own copy
    (`Jungle_Wall_90`, `_180`, `_270`). Props on the ground can be turned. Do the same if you place pieces by hand.
-7. No two things share a place, standing or moving. No text is put in the world, and no stalls, chests or piles.
+8. No two things share a place, standing or moving. No text is put in the world, and no stalls, chests or piles.

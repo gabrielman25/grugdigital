@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Block Worlds: maps of themed zones, built from whole blocks, for Roblox and any other engine.
 
-  world.py map  "Jungle, Temple, Pirate" [--scale big] [--spec my.json]    a map of zones; an obstacle room guards every way between them
+  world.py map  "Jungle, Temple, Pirate" [--scale big] [--spec my.json]    a loop of zones; an obstacle room guards every way between them
   world.py map  "Jungle:open, Volcano:obstacles, Crypt:rooms"              say what a zone is mostly for: mixed (default), open, rooms, obstacles
   world.py room Shop --theme Farm [--mat mid=bricks,floor=sand]            one room from a blank plan
   world.py kit "Jungle"                                                    every piece of a theme as one .glb (kit hazards: the shared moving pieces)
@@ -63,7 +63,7 @@ def finish(args,title,th,P,baked):
     O=args.out or re.sub(r'\W+','_',title).strip('_'); os.makedirs(O+'/kits',exist_ok=True); L=P['border']+P['out']
     for k,R in baked.items(): open(f"{O}/kits/{'Hazards_and_Markers' if k=='Props' else k}.glb",'wb').write(kitglb(k,R,gap=60))
     open(O+'/map.glb','wb').write(mapglb(title,th,P,L,baked)); s=luau(title,th,P,L,baked); open(O+'/Build in Studio.luau','w').write(s); len(s)>195000 and print('! The build script is longer than a Roblox script may be (200,000 characters). Import map.glb instead, or make two smaller maps.')
-    json.dump(dict(title=title,seed=args.seed,unit='x, z: sections of 15 studs; y in studs; r = quarter turns, counter-clockwise from above',themes=[t.name for t in th],zones=[dict(theme=th[z['t']].name,kind=z['kind'],x=z['x'],z=z['z'],w=z['w'],h=z['h'],clear=z['clear'],rooms=[{k:r[k] for k in('x','z','w','h','what')}|({'gate':True} if r.get('gate') else {}) for r in z['rooms']]) for z in P['zones']],gates=[[g['x'],g['z']] for g in P['gates']],
+    json.dump(dict(title=title,seed=args.seed,unit='x, z: sections of 15 studs; y in studs; r = quarter turns, counter-clockwise from above',themes=[t.name for t in th],zones=[dict(theme=th[z['t']].name,kind=z['kind'],x=z['x'],z=z['z'],w=z['w'],h=z['h'],clear=z['clear'],rooms=[{k:r[k] for k in('x','z','w','h','what','doors')}|({'gate':True} if r.get('gate') else {}) for r in z['rooms']]) for z in P['zones']],gates=[dict(x=g['x'],z=g['z'],zone=g['zone'],way=g.get('way','out')) for g in P['gates'] if not g.get('mid')],
         pieces=[[full(th,o),round(o['x'],3),o.get('y',0),round(o['z'],3),o['r']] for o in L],moving=P['moving']),open(O+'/map.json','w'),separators=(',',':'))
     top_view(th,P,L).save(O+'/top.png'); preview(title,th,P,L,baked,O+'/Preview.html'); write_notes(O); tri={p['name']:p['m']['tris'] for R in baked.values() for S in R.values() for p in S['pieces']}; N=[full(th,o) for o in L]+[m['name'] for m in P['moving']]; W=[z['w']*15 for z in P['zones']]
     print(f"{title}: {len(P['zones'])} zone{'s'*(len(P['zones'])>1)} of {min(W)} to {max(W)} studs a side, {len(N)} pieces ({len(set(N))} different), {sum(tri[n] for n in N):,} triangles, {sum(r['what']!='room' for z in P['zones'] for r in z['rooms'])} obstacle rooms"); print('in',O+'/:',', '.join(sorted(os.listdir(O)))); print('Look at top.png once to check it.')
