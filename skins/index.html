@@ -586,11 +586,11 @@ $('rtmDl').onclick=function(){if(!RTM.out)return;demoStop();VISIT.dl++;VISIT.res
 /* Edit: the editor (/mcskins/#/editor?rtm=1) reads the 64 x 64 skin from this tab */
 $('rtmEdit').onclick=function(e){if(!RTM.out)return e.preventDefault();demoStop();
   try{sessionStorage.setItem('grug.skin.edit',RTM.out[64]);sessionStorage.setItem('grug.rtm.last',JSON.stringify(RTM));this.href='/mcskins/#/editor?rtm=1';}catch(x){}};
-/* Make UGC and Play happen right here, in the world behind the page (world.js). Both take the skin along: Sketch reads
-   'grug.sketch.skin' (64 x 64, and whose it is), the game 'grug.mcskin.test.v1' when it is opened by itself */
+/* Make UGC and Play happen right here, in the world behind the page (world.js). The game wears the skin: 'grug.mcskin.test.v1' is for
+   when it is opened by itself. The shops' mannequins stay plain grey (the owner's call) */
 var plain=function(e){return !(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey);};
-function bring(){if(!RTM.out)return;demoStop();try{localStorage.setItem('grug.sketch.skin',JSON.stringify({url:RTM.out[64],name:RTM.example?'':RTM.name||RTM.user||''}));localStorage.setItem('grug.mcskin.test.v1',JSON.stringify({png:RTM.out[RTM.res],at:Date.now()}));}catch(x){}}
-$('rtmMake').onclick=function(e){if(!RTM.out)return e.preventDefault();bring();if(!plain(e))return;e.preventDefault();GrugStage.ugc(this,'/ugc/?from=skins');};
+function bring(){if(!RTM.out)return;demoStop();try{localStorage.setItem('grug.mcskin.test.v1',JSON.stringify({png:RTM.out[RTM.res],at:Date.now()}));}catch(x){}}
+$('rtmMake').onclick=function(e){if(!RTM.out)return e.preventDefault();bring();if(!plain(e))return;e.preventDefault();GrugStage.ugc(this,'/ugc/');};
 $('rtmPlay').onclick=function(e){if(!RTM.out)return e.preventDefault();bring();VISIT.game=true;if(!plain(e))return;e.preventDefault();GrugStage.play(this,this.href);};
 /* /skins/#play goes straight into the game (the itch.io survey's "Play a game"), as soon as there is someone to play as */
 if(location.hash==='#play'){history.replaceState(null,'',location.pathname+location.search);var playT=setInterval(function(){if(!RTM.out||SURVEY_ON)return;clearInterval(playT);$('rtmPlay').click();},200);}

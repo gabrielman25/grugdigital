@@ -800,6 +800,11 @@ body.touch .app.playing .invite{bottom:auto;top:calc(5.4rem + env(safe-area-inse
 .app-how b{color:#fff}
 .app-how svg{display:inline-block!important;width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .app-done{margin:0;color:#9be338;font:800 1.05rem/1 var(--display)}
+/* Make your own hair / accessories (the owner's call, December 16): opens the barbershop or the fashion studio (/ugc/) in a new tab. It
+   stays at the top of the Hair and Accessories tabs while the ready-made ones scroll under it */
+.own-top{position:sticky;top:-.85rem;z-index:5;margin:-.85rem -1rem .85rem;padding:.85rem 1rem .6rem;background:var(--sheet)}
+.own-top a{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:3rem;padding:.4rem 1rem;border-radius:999px;background:#ff8fc2;color:#1f1a17;font:700 1.15rem/1.1 var(--display);text-decoration:none;text-align:center}
+.own-top a:hover{filter:brightness(1.06)}.own-top a:focus-visible{outline:3px solid #fff;outline-offset:2px}.own-top svg{width:1.25em;height:1.25em;flex:none}
 </style>
 </head>
 <body>
@@ -891,6 +896,7 @@ body.touch .app.playing .invite{bottom:auto;top:calc(5.4rem + env(safe-area-inse
       <div class="grid" id="heads"></div>
     </div>
     <div class="pane" data-pane="hairs" role="tabpanel" hidden>
+      <div class="own-top"><a href="/ugc/#hair" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.500 4l3.500 3.500L8.500 19z"/></svg>Make your own hair</a></div>
       <div class="swatches" id="hairCols"></div>
       <div class="grid" id="hairStyles"></div>
     </div>
@@ -905,6 +911,7 @@ body.touch .app.playing .invite{bottom:auto;top:calc(5.4rem + env(safe-area-inse
       <div class="grid" id="outfits"></div>
     </div>
     <div class="pane" data-pane="acc" role="tabpanel" hidden>
+      <div class="own-top"><a href="/ugc/#accessories" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.500 4l3.500 3.500L8.500 19z"/></svg>Make your own accessories</a></div>
       <div class="chips" id="achips"><button data-slot="eyewear" aria-pressed="true">Glasses</button><button data-slot="sound" aria-pressed="false">Headphones</button><button data-slot="earrings" aria-pressed="false">Earrings</button><button data-slot="necklaces" aria-pressed="false">Necklace</button><button data-slot="purses" aria-pressed="false">Bag</button><button data-slot="back" aria-pressed="false">Sword</button></div>
       <div class="grid" id="accs"></div>
     </div>

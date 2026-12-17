@@ -1821,9 +1821,9 @@ const World = (() => {
     box(spin, 2.9, 0.42, 2.5, lea, 0, 0.78, 0.35, { round: 0.18 }); box(spin, 2.7, 2.1, 0.4, lea, 0, 1.85, -0.95, { round: 0.18 }); for (const sx of [-1, 1]) { box(spin, 0.34, 0.26, 2, lea, sx*2.3, 1.72, 0.35, { round: 0.12 }); box(spin, 0.16, 1, 0.3, chrome, sx*2.2, 1.2, 0.35); }
     for (const sx of [-1, 1]) box(spin, 0.9, 0.14, 0.16, chrome, sx*1.75, 0.9, 0.35);
     box(spin, 2, 0.14, 1, chrome, 0, -0.1, 2.35);
-    const who = person({ sit: true, body: LIME }); spin.add(who.g); P.who = who; for (const f of [who.round, who.square]) f.receiveShadow = false;
+    const who = person({ sit: true }); spin.add(who.g); P.who = who; for (const f of [who.round, who.square]) f.receiveShadow = false;
     const col = add(spin, memo('collar', () => { const t = new THREE.TorusGeometry(0.5, 0.07, 10, 36); t.rotateX(Math.PI/2); t.scale(1.2, 0.5, 0.86); return t; }), M('#ffffff'), 0, 4.0, 0, { noCast: 1 }); P.collar = col;
-    P.lap = box(spin, 2.5, 1.02, 2.2, M(LIME), 0, 1.62, 1.02, { round: 0.2 });
+    P.lap = box(spin, 2.5, 1.02, 2.2, M('#f2f2f5'), 0, 1.62, 1.02, { round: 0.2 });
     // the desk: it rides along with the camera once you're working, so the tools are always in front of you
     const desk = new THREE.Group(); S.add(desk); P.desk = desk; const top = wood('#a56c3e', '#8c5730', 7);
     box(desk, 16, 0.24, BZ - EDGE, picMat(tiled(top, 1, 1)), 0, DESK - 0.12, (BZ + EDGE)/2, { round: 0.05 }); P.legs = new THREE.Group(); desk.add(P.legs); for (const sx of [-1, 1]) { box(P.legs, 3.4, 3.9, BZ - EDGE - 0.5, M('#6f4426'), sx*5.6, 1.3, (BZ + EDGE)/2 + 0.2); }
@@ -2382,11 +2382,11 @@ const HV = (() => {
 const CAT_KEY = 'grugSketch.catalog';
 const cat = Object.assign({ folders: [], items: [] }, store.get(CAT_KEY, {}));
 let catFolder = 'all';
-const saveCat = () => { if (!store.set(CAT_KEY, cat)) toast('Catalog is full'); $('#catCount').textContent = cat.items.length || ''; if (!$('#catPage').hidden) drawCatalog(); };
+const saveCat = () => { const ok = store.set(CAT_KEY, cat); if (!ok) toast('My stuff is full'); $('#catCount').textContent = cat.items.length || ''; if (!$('#catPage').hidden) drawCatalog(); return ok; };
 const folderName = id => (cat.folders.find(f => f.id === id) || {}).name;
 function addToCatalog(it, tone, thumb) {
   const item = { id: uid(), name: it.name, kind: it.kind, seed: it.seed, d: it.d, tone, thumb, folder: null, at: Date.now() };
-  cat.items.unshift(item); saveCat(); Studio.put(item, it).catch(e => console.error('sketch → studio', e)); return item;
+  cat.items.unshift(item); if (!saveCat()) { cat.items.shift(); saveCat(); return null; } Studio.put(item, it).catch(e => console.error('sketch → studio', e)); return item;
 }
 function newFolder(then) { ask('New folder', '', name => { const f = { id: uid(), name }; cat.folders.push(f); saveCat(); then && then(f); }); }
 function moveMenu(anchor, item, align) {
@@ -2511,7 +2511,7 @@ const WORDS = {   // what everything does: the name, and one short line
   style: ['Style', 'Tap a hairstyle to try it on.'], color: ['Color', 'Tap a color to dye the hair.'],
   cut: ['Cut', 'Change the shape with the brush, scissors and curler.'], tuft: ['Extras', 'Add buns, braids, pigtails and spikes.'],
   undo: ['Undo', 'Go back one step.'], redo: ['Redo', 'Bring it back.'], gear: ['Settings', 'Change sizes, look from the back, or start over.'],
-  done: ['Done', 'See the finished hair and get more ideas.'], export: ['Export model', 'Save it as a real 3D model file.'], make: ['Make it', 'Turn your drawing into 3D.'], watch: ['Show me how', 'Watch how it all works.'],
+  done: ['Done', 'See the finished hair and get more ideas.'], export: ['Export model', 'Save it as a real 3D model file.'], save: ['Save model', 'Keep it in My stuff.'], make: ['Make it', 'Turn your drawing into 3D.'], watch: ['Show me how', 'Watch how it all works.'],
   left: ['Turn', 'Or drag, and let go fast to whirl.'], right: ['Turn', 'Or drag, and let go fast to whirl.'], home: ['Home', 'Go back to the street.'],
   round: ['Roblox', 'Smooth shapes and a round head.'], blocky: ['Blocky', 'Made of little cubes, with a square head.'], wheel: ['Any color', 'Pick exactly the color you want.']
 };
@@ -2733,20 +2733,26 @@ const Formats = (() => {
 
 /* The button itself: always in the same corner, grey until there's a model to take away */
 const Export = (() => {
-  const b = $('#exportBtn'); let busy = false;
+  const b = $('#exportBtn'), sv = $('#saveBtn'); let busy = false, savedT = 0;
   const ready = () => $('#catPage').hidden && !$('#modal .dialog.viewerD') && (App.at === 'hair' && App.step === 'edit' || (App.step === 'done' || App.step === 'takes') && !!Result.item);
-  function refresh() { const on = ready(), was = b.classList.contains('ready'); b.classList.toggle('ready', on); b.setAttribute('aria-disabled', !on); if (on && !was) { b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); } }
+  function refresh() { const on = ready(), was = b.classList.contains('ready'); for (const x of [b, sv]) { x.classList.toggle('ready', on); x.setAttribute('aria-disabled', !on); } if (on && !was) { b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); } }
   // what's being exported: { it, name, done(), add } - the hair exactly as it looks right now, or the finished piece
   async function now() { if (App.step === 'edit') { const it = Design.make('hair', HV.analysis(), 'v' + uid(), 0); return { it, name: it.name, key: JSON.stringify([HV.state().spec, HV.state().color]), tone: toneFor(HV.analysis(), 0), done: () => Engine.drop(it) }; }
     const it = Result.item, t = Result.takes.find(x => x.it === it); return { it, name: it.name, key: it, tone: (t && t.tone) || toneFor(Result.A, 0), done() {} }; }
-  const sent = new Set();
+  const sent = new Map(), stowed = m => !!m.key && cat.items.some(x => x.id === sent.get(m.key));   // what is in My stuff already: the piece → its item
+  function stow(m) { const item = addToCatalog(m.it, m.tone, picOf(m.it)); if (item && m.key) sent.set(m.key, item.id); return item; }
+  function nope() { toast(App.at === 'draw' && App.step === 'edit' ? (ink().length ? 'Tap Make it first' : 'Draw something first') : App.step === 'takes' ? 'Pick one first' : 'Make something first'); }
+  sv.onclick = async () => {
+    if (!ready()) return nope(); if (busy || App.demo) return; busy = true; let m = null;
+    try { await Engine.ready; m = await now(); if (stowed(m)) toast('Already in My stuff'); else if (stow(m)) { toast('Saved to My stuff'); sv.classList.add('saved'); clearTimeout(savedT); savedT = setTimeout(() => sv.classList.remove('saved'), 2200); } }
+    catch (err) { console.error(err); toast('Couldn’t save that'); } finally { busy = false; if (m) m.done(); const P = World.place, w = P && (P.hero || P.who); if (w) w.again(); } };
   function choose(get) {
     const d = modal(`<h3>What kind of file?</h3><div class="fmts">${Formats.LIST.map(f => `<button type="button" class="fmt" data-f="${f.id}"><b>${f.name}${f.tag ? `<i>${f.tag}</i>` : ''}</b><span>${f.use}</span></button>`).join('')}</div>`, 'wide fmtD');
     d.querySelector('.fmts').onclick = async e => { const x = e.target.closest('[data-f]'); if (!x || busy) return; if (App.demo) return closeModal(); busy = true; x.classList.add('busy'); let m = null;
-      try { await Engine.ready; m = await get(); const id = x.dataset.f, blob = await Formats.make(id, m.it, m.name); save(slug(m.name) + '.' + Formats.LIST.find(f => f.id === id).ext, blob); if (m.key && !sent.has(m.key)) { sent.add(m.key); addToCatalog(m.it, m.tone, picOf(m.it)); } closeModal(); toast('Exported! Look in your downloads'); }
+      try { await Engine.ready; m = await get(); const id = x.dataset.f, blob = await Formats.make(id, m.it, m.name); save(slug(m.name) + '.' + Formats.LIST.find(f => f.id === id).ext, blob); if (m.key && !stowed(m)) stow(m); closeModal(); toast('Exported! Look in your downloads'); }
       catch (err) { console.error(err); toast('Couldn’t export that'); } finally { busy = false; x.classList.remove('busy'); if (m) m.done(); const P = World.place, w = P && (P.hero || P.who); if (w) w.again(); } };
   }
-  b.onclick = () => { if (ready()) return choose(now); toast(App.at === 'draw' && App.step === 'edit' ? (ink().length ? 'Tap Make it first' : 'Draw something first') : App.step === 'takes' ? 'Pick one first' : 'Make something first'); };
+  b.onclick = () => { if (ready()) return choose(now); nope(); };
   return { refresh, choose, now, ready };
 })();
 
@@ -2828,7 +2834,7 @@ const Gate = (() => {
     if (matchMedia('(display-mode: fullscreen)').matches && Math.abs(w/sw - h/sh) < 0.07*(w/sw)) return true;   // the same, with the browser zoomed
     return touch && w >= Math.min(sw, sh)*0.9 && h >= Math.max(sw, sh)*0.6 || touch && w >= Math.max(sw, sh)*0.85;   // itch.io's phone player already covers the page
   }
-  function check() { const s = !full(); if (s === shut) return; shut = s; g.hidden = !s; D.body.classList.toggle('gated', s); for (const id of ['ui', 'exportBtn', 'tut', 'tutBar', 'catPage', 'modal']) $('#' + id).inert = s; World.pause(s && App.at !== 'lobby' && App.at !== 'boot'); if (!s) setTimeout(App.layout, 60); }
+  function check() { const s = !full(); if (s === shut) return; shut = s; g.hidden = !s; D.body.classList.toggle('gated', s); for (const id of ['ui', 'saveBtn', 'exportBtn', 'tut', 'tutBar', 'catPage', 'modal']) $('#' + id).inert = s; World.pause(s && App.at !== 'lobby' && App.at !== 'boot'); if (!s) setTimeout(App.layout, 60); }
   const go = async () => { try { await (el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen()); } catch (e) {} check(); };
   g.addEventListener('click', go); g.classList.toggle('own', !inside);
   for (const n of ['fullscreenchange', 'webkitfullscreenchange']) D.addEventListener(n, () => setTimeout(check, 40)); addEventListener('resize', () => { check(); setTimeout(check, 250); }); setInterval(check, 1000);
@@ -2914,32 +2920,15 @@ const Studio = (() => {
   return { put, sync, wear };
 })();
 
-/* ================================================================ grugdigital.com: your Minecraft skin on the mannequin
-   The Skins page's "Generate Roblox and Minecraft UGC" keeps the skin it made in localStorage 'grug.sketch.skin'
-   ({ url: a 64 x 64 PNG, name }) and opens /sketch/?from=skins: the mannequin wears it, in Minecraft mode. The chip on the
-   street takes it off. */
-const SKIN_KEY = 'grug.sketch.skin';
-function wearSkin(s) {
-  const c = $('#skinChip'); c.hidden = !s; if (s) { c.querySelector('img').src = s.url; c.querySelector('span').textContent = (s.name ? s.name + '’s' : 'Your') + ' skin'; }
-  const done = () => { World.sync(); App.paperSig = ''; App.layout(); }; if (!s) { Engine.setSkin(null).then(done); return; }
-  const im = new Image(); im.onload = () => Engine.setSkin(im).then(done); im.src = s.url;
-}
-// the world has a new skin for you
-function reskin() { let s = null; try { s = JSON.parse(localStorage.getItem(SKIN_KEY) || 'null'); } catch (e) {} if (s && typeof s.url === 'string' && /^data:image\/png;base64,/.test(s.url)) { s.name = String(s.name || '').slice(0, 40); wearSkin(s); } }
-$('#skinChip button').onclick = () => { try { localStorage.removeItem(SKIN_KEY); } catch (e) {} wearSkin(null); toast('Skin off'); };
-
 /* ================================================================ start */
 document.documentElement.dataset.theme = 'grug';
 const started = (async () => {
   $('#wipe').className = 'hold'; saveCat(); MODE.blocky = !!store.get('grugSketch.blocky', false);
-  { const q = new URLSearchParams(location.search); let s = null; try { s = JSON.parse(localStorage.getItem(SKIN_KEY) || 'null'); } catch (e) {}
-    try { await World.start(); } catch (e) { console.error(e); $('#wipe').innerHTML = '<p>This browser can’t show 3D. Try Chrome, Edge or Safari.</p>'; return; }
-    if (s && typeof s.url === 'string' && /^data:image\/png;base64,/.test(s.url)) { s.name = String(s.name || '').slice(0, 40); wearSkin(s); }
-    if (q.has('from')) try { window.history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
+  try { await World.start(); } catch (e) { console.error(e); $('#wipe').innerHTML = '<p>This browser can’t show 3D. Try Chrome, Edge or Safari.</p>'; return; }
   World.busy = () => World.flying || Tut.on || Result.busy || !!HV.ui.drag || !!cur || Helper.on;
   if (HOST) { setColor(penColor); $('#wipe').className = ''; World.fill('studio'); World.fill('barber'); setTimeout(() => Studio.sync(), 4000); return; }
   World.show('street'); setColor(penColor); App.go('lobby'); Gate.check(); setTimeout(() => Studio.sync(), 4000); await frame(); await frame(); $('#wipe').className = 'out'; setTimeout(() => { if (!App.wiping) $('#wipe').className = ''; }, 520);
   World.fill('street'); World.fill('barber'); World.fill('studio'); if (/^#catalog/.test(location.hash)) openCat();
 })();
-window.GrugSketch = { MODE, Blocky, Reader, HairReader, HairGen, HV, Helper, World, App, Result, ink, Tut, Gate, Export, Formats, Design, Engine, cat, started, openCat, reskin, Studio, get strokes() { return strokes; }, set strokes(v) { strokes = v; drawPad(); } };
+window.GrugSketch = { MODE, Blocky, Reader, HairReader, HairGen, HV, Helper, World, App, Result, ink, Tut, Gate, Export, Formats, Design, Engine, cat, started, openCat, Studio, get strokes() { return strokes; }, set strokes(v) { strokes = v; drawPad(); } };
 })();

@@ -21,3 +21,6 @@ it is laid out. After a change run `python3 src/wizard-arcade/build.py`, which w
 | `/arcade/wizard-arcade/` | the game |
 | `?stage` | behind `/skins/` (`skins/world.js`, `window.GrugWorld`) |
 | `?ugc` | behind `/ugc/` (`#hair`, `#accessories`, `#stuff`) |
+
+The Discord pill (`discord()` in the "shops" script) stays at the top left in the hub and in every game (the owner's call). It shows
+the same count as the converter's, and a click on it inside `/skins/` is counted in that page's visit note (`W.page.discord` in `skins/world.js`).

@@ -27,11 +27,9 @@ What the build changes (some notes below are from before v4):
   maker (`/character/?make=minecraft&wear=<id>`), where Mine lists only those and the other Clothing tabs are put away;
   the blocky avatar and Kenney makers list every other piece. They are kept apart (`mcWorn` in `accessories.js`), drawn
   on the Minecraft mannequin and put in the Minecraft `.glb`.
-- **The way in from Skins**: three buttons send the skin that is showing on the Skins page (a converted one, an
-  example, or the editor's) to Sketch in `localStorage 'grug.sketch.skin'`: "Generate Roblox and Minecraft UGC" under
-  the username box (with no skin showing yet it is a plain link to `/sketch/`: no username asked, the owner's call),
-  "Make UGC for this skin" next to the result, and "Make UGC for this skin" in the skin editor (next to it, "Edit this
-  skin" opens the editor on the converted skin). `/sketch/?from=skins` puts Sketch in Blocky mode with the mannequin
-  wearing it; the chip in the header takes it off.
+- **Everyone is the plain grey mannequin** (the owner's call, December 16, 2026), in the barber's chair too: no skin comes in from
+  the Skins pages any more.
+- **Save model** sits above Export model in the corner (the owner's call): it puts the piece in My stuff. Exporting still keeps a
+  copy there as well, and neither saves the same piece twice.
 
 Everything stays in the visitor's browser: nothing is sent anywhere.

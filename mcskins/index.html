@@ -493,11 +493,8 @@ function clearViewers(){viewers.forEach(function(x){x.ro.disconnect();try{x.v.di
 /* ---------- pages ---------- */
 function joinCard(){return '<section class="s-sec g-card s-join"><h2 class="g-h2">Get new skins first</h2><div class="s-row"><a class="g-btn g-btn--primary" data-g-accent="blue" href="'+DISCORD+'" target="_blank" rel="noopener"><i data-g-icon="speech_bubble"></i>Join the Discord</a><a class="g-btn g-btn--primary" data-g-accent="orange" href="'+ITCH+'" target="_blank" rel="noopener"><i data-g-icon="heart"></i>Follow on itch.io</a></div></section>';}
 
-/* Make UGC: Grug Sketch (/sketch/) dresses its mannequin in this skin ('grug.sketch.skin', read there) */
-function toSketch(url,name){
-  visitStep('go:/ugc/');
-  try{localStorage.setItem('grug.sketch.skin',JSON.stringify({url:url,name:name||''}));location.href='/ugc/?from=skins';}catch(x){location.href='/ugc/';}
-}
+/* Make UGC: the two shops, on the plain grey mannequin (the owner's call: no skin goes along) */
+function toSketch(){visitStep('go:/ugc/');location.href='/ugc/';}
 /* the skin "Edit" on the converter (/skins/) hands the editor: a 64 x 64 PNG, for this tab only */
 function editIn(){try{return sessionStorage.getItem('grug.skin.edit')||'';}catch(e){return '';}}
 /* the visit line lives in /skins/visit.js */

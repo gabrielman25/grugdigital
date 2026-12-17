@@ -99,10 +99,7 @@ app = rep(app, "  async lobby() { if (App.wiping) return;", """  /* the world op
   async lobby() { if (App.wiping) return; if (HOST && HOST.from === 'game') return App.leave();""")
 app = rep(app, "World.show('street'); setColor(penColor); App.go('lobby'); Gate.check(); await frame(); await frame(); $('#wipe').className = 'out';", "if (HOST) { setColor(penColor); $('#wipe').className = ''; World.fill('studio'); World.fill('barber'); setTimeout(() => Studio.sync(), 4000); return; }\n  World.show('street'); setColor(penColor); App.go('lobby'); Gate.check(); setTimeout(() => Studio.sync(), 4000); await frame(); await frame(); $('#wipe').className = 'out';")
 app = rep(app, "$('#lobbyStuff').onclick = openCat; $('#homeBtn').onclick = () => App.lobby();", "$('#lobbyStuff').onclick = openCat; $('#homeBtn').onclick = () => App.lobby(); if (HOST && HOST.page) { $('#streetBack').hidden = false; $('#street>.logo').hidden = true; } $('#streetBack').onclick = () => App.leave();")
-app = rep(app, "Export, Formats, Design, Engine, cat, started,", "Export, Formats, Design, Engine, cat, started, openCat, reskin, Studio,")
-app = rep(app, "$('#skinChip button').onclick =", """// the world has a new skin for you
-function reskin() { let s = null; try { s = JSON.parse(localStorage.getItem(SKIN_KEY) || 'null'); } catch (e) {} if (s && typeof s.url === 'string' && /^data:image\\/png;base64,/.test(s.url)) { s.name = String(s.name || '').slice(0, 40); wearSkin(s); } }
-$('#skinChip button').onclick =""")
+app = rep(app, "Export, Formats, Design, Engine, cat, started,", "Export, Formats, Design, Engine, cat, started, openCat, Studio,")
 
 # no Minecraft in here (the owner's call, December 2026): the name is "Blocky", and it opens in the smooth Roblox look. The blocky
 # accessories themselves stay: headphones, glasses, bags made of cubes
@@ -110,14 +107,40 @@ app = rep(app, "blocky: ['Minecraft', 'Made of little cubes, with a square head.
 app = rep(app, '<i class="hd"></i>Minecraft</button>', '<i class="hd"></i>Blocky</button>')
 app = rep(app, "const t = sx < 0 ? 'Roblox' : 'Minecraft';", "const t = sx < 0 ? 'Roblox' : 'Blocky';")
 app = rep(app, "h.say('Roblox is smooth. Minecraft is made of cubes');", "h.say('Roblox is smooth. Blocky is made of cubes');")
-app = rep(app, "if (q.get('from') === 'skins') MODE.blocky = true; }", "}")
+
+# everyone is the plain grey mannequin (the owner's call, December 16, 2026): in the chair too (no green cape), and nobody's own
+# skin comes in from the Skins page
+app = rep(app, "const who = person({ sit: true, body: LIME });", "const who = person({ sit: true });")
+app = rep(app, "P.lap = box(spin, 2.5, 1.02, 2.2, M(LIME),", "P.lap = box(spin, 2.5, 1.02, 2.2, M('#f2f2f5'),")
+app = part(app, "/* ================================================================ grugdigital.com: your Minecraft skin on the mannequin", "/* ================================================================ start */", lambda s: '')
+app = part(app, "  { const q = new URLSearchParams(location.search); let s = null;", "  World.busy =", lambda s: """  try { await World.start(); } catch (e) { console.error(e); $('#wipe').innerHTML = '<p>This browser can’t show 3D. Try Chrome, Edge or Safari.</p>'; return; }
+""")
+
+# Save model (the owner's call, December 16, 2026): the same piece Export model would take, into My stuff, with its own button above it
+app = rep(app, "const saveCat = () => { if (!store.set(CAT_KEY, cat)) toast('Catalog is full');", "const saveCat = () => { const ok = store.set(CAT_KEY, cat); if (!ok) toast('My stuff is full');")
+app = rep(app, "if (!$('#catPage').hidden) drawCatalog(); };\nconst folderName", "if (!$('#catPage').hidden) drawCatalog(); return ok; };\nconst folderName")
+app = rep(app, "  cat.items.unshift(item); saveCat(); return item;", "  cat.items.unshift(item); if (!saveCat()) { cat.items.shift(); saveCat(); return null; } return item;")
+app = rep(app, "const b = $('#exportBtn'); let busy = false;", "const b = $('#exportBtn'), sv = $('#saveBtn'); let busy = false, savedT = 0;")
+app = rep(app, "b.classList.toggle('ready', on); b.setAttribute('aria-disabled', !on);", "for (const x of [b, sv]) { x.classList.toggle('ready', on); x.setAttribute('aria-disabled', !on); }")
+app = rep(app, "  const sent = new Set();\n", """  const sent = new Map(), stowed = m => !!m.key && cat.items.some(x => x.id === sent.get(m.key));   // what is in My stuff already: the piece → its item
+  function stow(m) { const item = addToCatalog(m.it, m.tone, picOf(m.it)); if (item && m.key) sent.set(m.key, item.id); return item; }
+  function nope() { toast(App.at === 'draw' && App.step === 'edit' ? (ink().length ? 'Tap Make it first' : 'Draw something first') : App.step === 'takes' ? 'Pick one first' : 'Make something first'); }
+  sv.onclick = async () => {
+    if (!ready()) return nope(); if (busy || App.demo) return; busy = true; let m = null;
+    try { await Engine.ready; m = await now(); if (stowed(m)) toast('Already in My stuff'); else if (stow(m)) { toast('Saved to My stuff'); sv.classList.add('saved'); clearTimeout(savedT); savedT = setTimeout(() => sv.classList.remove('saved'), 2200); } }
+    catch (err) { console.error(err); toast('Couldn’t save that'); } finally { busy = false; if (m) m.done(); const P = World.place, w = P && (P.hero || P.who); if (w) w.again(); } };
+""")
+app = rep(app, "if (m.key && !sent.has(m.key)) { sent.add(m.key); addToCatalog(m.it, m.tone, picOf(m.it)); }", "if (m.key && !stowed(m)) stow(m);")
+app = rep(app, "return choose(now); toast(App.at === 'draw' && App.step === 'edit' ? (ink().length ? 'Tap Make it first' : 'Draw something first') : App.step === 'takes' ? 'Pick one first' : 'Make something first'); };", "return choose(now); nope(); };")
+app = rep(app, "export: ['Export model', 'Save it as a real 3D model file.'],", "export: ['Export model', 'Save it as a real 3D model file.'], save: ['Save model', 'Keep it in My stuff.'],")
+app = rep(app, "for (const id of ['ui', 'exportBtn',", "for (const id of ['ui', 'saveBtn', 'exportBtn',")
 
 # "Wear it", and the bridge to the Character Studio
-app = rep(app, "  cat.items.unshift(item); saveCat(); return item;", "  cat.items.unshift(item); saveCat(); Studio.put(item, it).catch(e => console.error('sketch \u2192 studio', e)); return item;")
+app = rep(app, "saveCat(); return null; } return item;", "saveCat(); return null; } Studio.put(item, it).catch(e => console.error('sketch \u2192 studio', e)); return item;")
 app = rep(app, "{ text: 'Export model', icon: ICON.dl, run: () => exportItem(item) },", "{ text: 'Export model', icon: ICON.dl, run: () => exportItem(item) }, { text: 'Wear it', icon: ICON.check, run: () => Studio.wear(item) },")
 app = rep(app, '<button class="dl" data-dl>${ICON.dl}Export model</button></div></div>`', '<button class="dl" data-wear>Wear it</button><button class="dl" data-dl>${ICON.dl}Export model</button></div></div>`')
 app = rep(app, "  d.querySelector('[data-dl]').onclick = () => exportItem(item);", "  d.querySelector('[data-dl]').onclick = () => exportItem(item); d.querySelector('[data-wear]').onclick = () => Studio.wear(item);")
-app = rep(app, "/* ================================================================ grugdigital.com: your Minecraft skin on the mannequin", r'''/* ================================================================ grugdigital.com: into the Character Studio
+app = rep(app, "/* ================================================================ start */", r'''/* ================================================================ grugdigital.com: into the Character Studio
    Each Catalog item is also kept where the Character Studio (/character/, src/character/accessories.js) can wear it:
    IndexedDB 'grug-sketch', store 'pieces', keyed by the item's id. A record is the piece as built here, in the engines'
    own units (centimetres; a head piece about the head's middle, the rest about the shoulders at 149.4), so the studio
@@ -165,7 +188,7 @@ const Studio = (() => {
   return { put, sync, wear };
 })();
 
-/* ================================================================ grugdigital.com: your Minecraft skin on the mannequin''')
+/* ================================================================ start */''')
 (OUT / 'sketch.js').write_text('/* Generated by src/sketch/build.py from the owner\'s Grug Sketch (src/sketch/Grug-Sketch.html). Don\'t edit: change the build. */\n' + app, encoding='utf-8')
 
 # ---------- the look: the owner's, with nothing of its own behind it in the world ----------
@@ -178,12 +201,29 @@ css += '''
 }
 /* ---------- in the Wizard Arcade: the world is what is behind ---------- */
 html.in,html.in body{background:none}
-[data-at=boot] :is(#exportBtn,#ui){visibility:hidden}
-html.in [data-at=lobby] #exportBtn{display:none}
+[data-at=boot] :is(#saveBtn,#exportBtn,#ui){visibility:hidden}
+html.in [data-at=lobby] :is(#saveBtn,#exportBtn){display:none}
+/* ---------- Save model over Export model, the two in the corner ---------- */
+#exportBtn,#saveBtn{height:3.6rem}
+#saveBtn{position:fixed;left:1.2rem;bottom:5.3rem;z-index:25;display:inline-flex;align-items:center;justify-content:center;gap:.6rem;width:15.2rem;border-radius:999px;background:#e3e2dc;color:#8a867e;font-weight:900;font-size:1.4rem;letter-spacing:-.02em;white-space:nowrap;cursor:default;box-shadow:0 .3rem 1rem rgba(31,26,23,.22);transition:background .2s,color .2s,transform .12s var(--g-ease)}
+#saveBtn svg{width:1.35em;height:1.35em;flex:none}#saveBtn .y{display:none}
+#saveBtn.ready{background:var(--g-lime);color:var(--g-ink);cursor:pointer}#saveBtn.ready:hover{transform:translateY(-2px)}#saveBtn.ready:active{transform:translateY(.15rem)}
+#saveBtn.saved{background:var(--g-ink);color:#fff}#saveBtn.saved .n{display:none}#saveBtn.saved .y{display:contents}#saveBtn .n{display:contents}
+#bl{bottom:9.5rem}#gearBox{bottom:14rem;max-height:calc(100vh - 20.2rem)}.hWear{bottom:14.4rem}#inkBox{max-height:calc(100vh - 20rem)}
+#toast{white-space:nowrap}
+@media (min-width:821px) and (max-width:1180px){#result{width:calc(100vw - 35.5rem)}.take{width:min(10.5rem,calc((100vw - 38.5rem)/4))}}
+@media (min-width:821px) and (max-height:820px){#inkBox{gap:.6rem;padding:.9rem}.lookSw button{flex-direction:row;justify-content:center;gap:.4rem;padding:.5rem .2rem}.hd{width:1.4rem;height:1.4rem;box-shadow:inset 0 0 0 .14rem var(--g-ink)}.hd::before{width:.17rem;height:.26rem;box-shadow:.4rem 0 0 var(--g-ink)}.hd::after{height:.1rem}}
+@media (max-width:820px){
+  #exportBtn,#saveBtn{height:3rem}#saveBtn{left:.5rem;bottom:3.9rem;width:10.6rem;font-size:1.08rem;gap:.4rem}#bl{bottom:.5rem}
+  .hPanel,#inkBox{padding-bottom:7.4rem}.hPanel{height:50vh}#inkBox{max-height:60vh}#gearBox{bottom:7.4rem;max-height:56vh}.hWear{bottom:auto}#result{bottom:7.6rem}
+}
 '''
 (OUT / 'sketch.css').write_text('/* Generated by src/sketch/build.py. Don\'t edit: change the build. */' + css, encoding='utf-8')
 
 # ---------- the page ----------
+body = part(body, '<div class="skinChip"', '</div>', lambda s: '<div hidden>').replace('<div hidden></div>', '')
+_ic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="%s"/></svg>'
+body = rep(body, '<button type="button" id="exportBtn"', '<button type="button" id="saveBtn" data-tip="save" aria-disabled="true"><span class="n">' + _ic % 'M6 4h12v16l-6-4.500L6 20z' + 'Save model</span><span class="y">' + _ic % 'M5 12.500l4.500 4.500L19 7.500' + 'Saved</span></button>\n<button type="button" id="exportBtn"')
 body = rep(body, '<a class="logo" href="https://grugdigital.com/" target="_blank" rel="noopener" aria-label="Grug Digital">', '<button type="button" class="pillBtn" id="streetBack" style="position:absolute;left:1.5rem;top:1.4rem" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back</button><a class="logo" href="/" target="_top" aria-label="Grug Digital">')
 page = '''<!DOCTYPE html>
 <html lang="en" data-theme="grug">

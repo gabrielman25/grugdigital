@@ -32,7 +32,7 @@ function load(){
     frame.onload=function(){var w=frame.contentWindow;if(!w||!w.GrugWorld)return no(new Error('game'));w.GrugWorld.ready.then(function(){clearTimeout(late);ok(w.GrugWorld);},no);};
     D.body.insertBefore(frame,D.body.firstChild);
   });
-  loading.then(function(w){W=w;W.page={name:'Skins',exit:back,ugcExit:back,failed:function(){location.href='/sketch/?alone&from=skins';}};W.rect(box());wear();show();},function(e){console.warn('world:',e.message);if(frame)frame.remove();});
+  loading.then(function(w){W=w;W.page={name:'Skins',discord:function(){if(window.GrugVisit)GrugVisit.v.follow.discord=1;},exit:back,ugcExit:back,failed:function(){location.href='/sketch/?alone';}};W.rect(box());wear();show();},function(e){console.warn('world:',e.message);if(frame)frame.remove();});
   return loading;
 }
 function wear(){if(W&&skin&&skin!==worn){worn=skin;W.skin(skin);}}
@@ -63,7 +63,7 @@ function start(m,btn,href){
 function idle(){if(conn.saveData)return;(window.requestIdleCallback||function(f){setTimeout(f,400);})(function(){load().catch(function(){});},{timeout:2500});}
 if(D.readyState==='complete')setTimeout(idle,300);else addEventListener('load',function(){setTimeout(idle,300);});
 return{
-  skin:function(u){skin=u;wear();show();},play:function(b,h){start('play',b,h);},ugc:function(b,h){if(W){W.sketchSkin=true;W.reskin();}else load().then(function(w){w.sketchSkin=true;},function(){});start('ugc',b,h);},
+  skin:function(u){skin=u;wear();show();},play:function(b,h){start('play',b,h);},ugc:function(b,h){start('ugc',b,h);},
   drag:function(dx){if(W)W.drag(dx);},onlive:function(f){if(live)f();else subs.push(f);},get live(){return live;},get busy(){return!!mode;}
 };
 })();

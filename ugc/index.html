@@ -27,9 +27,8 @@
 <script>
 (function(){
   var ok=false;try{ok=!!document.createElement('canvas').getContext('webgl2');}catch(e){}
-  var q=/[?&]from=skins\b/.test(location.search)?'&from=skins':'';
-  if(!ok){location.replace('/sketch/?alone'+q+(location.hash==='#stuff'?'#catalog':''));return;}
-  var f=document.createElement('iframe');f.title='Make your own UGC';f.allow='fullscreen; gamepad; autoplay; keyboard-lock';f.src='/arcade/wizard-arcade/?ugc'+q+location.hash;document.body.appendChild(f);f.onload=function(){try{f.contentWindow.focus();}catch(e){}};
+  if(!ok){location.replace('/sketch/?alone'+(location.hash==='#stuff'?'#catalog':''));return;}
+  var f=document.createElement('iframe');f.title='Make your own UGC';f.allow='fullscreen; gamepad; autoplay; keyboard-lock';f.src='/arcade/wizard-arcade/?ugc'+location.hash;document.body.appendChild(f);f.onload=function(){try{f.contentWindow.focus();}catch(e){}};
 })();
 </script>
 <noscript>This needs JavaScript.</noscript>
