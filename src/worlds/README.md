@@ -19,6 +19,12 @@ Maps of themed zones out of whole blocks, for Roblox simulators, made by one com
   real rooms, gates, paths and props are inked in, so Build makes exactly what is drawn. `LEGEND` has each theme's colour and icon.
 - `web/drawn.js`: `settle()` makes buildable zones of the squares (slips of the brush join their neighbour, thin patches get one broad place, islands are joined by a
   road), `arrange()` lays out zones of any shape with second ways round. `world(..., { map, kind })` builds them; without `map` the square zones are as before.
+- **Speed** (`web/skin.js`, data from `blocks_data.py` in `p/blocks.txt`). A world is a volume of blocks, one byte each, and only its skin is drawn: one quad for every flat
+  stretch, the shader looks up the block. Four sizes: whole blocks with real models near you (`DM`), whole blocks only, then blocks of 2, 3 and 5. Far tops are
+  coloured from `uRoof` (its alpha is the height under which a spot is in shadow); near shadows are a 1024 map close round you, redrawn only when something moved.
+  A still world draws no frames at all. `pace()` lowers the pixel ratio only if the card is really slow. Pieces whose blocks are unknown fall back to one mesh each.
+  Worst case (the whole sheet painted, 31,700 pieces), Intel UHD 730, December 2026: overview 156 ms a frame before, 3.2 after, with 0.76 the cost of sky and floor alone.
+  Lessons: no `flat` varyings (Direct3D adds a geometry stage), no timer queries in normal running (they stall), no MeshStandardMaterial over big areas.
 - `test.py [how many]` makes random maps and checks every one: no two things in one place, standing or moving; every obstacle room can be crossed both ways; every zone has a guarded way in and a way out; closing any one doorway never cuts anything off. Every other map it makes is a drawing. Run it after any change to `web/` or the pieces.
 - `pack.py <folder>` bakes every theme and the preview with all of them.
 - `GUIDE.md` is published as `/agents/worlds/claude.md` and goes in the tool's zip. `skill/block-worlds/SKILL.md` is the Claude skill
