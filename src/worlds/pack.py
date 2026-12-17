@@ -3,7 +3,7 @@
 import sys,os,json,gzip,base64,re,pickle,shutil,time
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H+'/tool')
 from multiprocessing import Pool
-from world import bake,groups; from themes import Theme,BUILTIN; from glb import themeglb,kitglb; import kit, tags
+from world import bake,groups; from themes import Theme,BUILTIN; from glb import themeglb,kitglb; import kit, tags, blocks_data
 O=os.path.abspath(sys.argv[1]); C=O+'/.baked'; P=O+'/Block_Built_Worlds'
 def one(t):
     t0=time.time(); R=bake([('Props',kit.props())]) if t=='Props' else bake(groups(Theme(t))); pickle.dump(R,open(f'{C}/{t}.pkl','wb')); return f"{t}: {sum(len(S['pieces']) for S in R.values())} pieces, {len(R)} sheets, {time.time()-t0:.0f}s"
@@ -20,7 +20,7 @@ def html(js,font,L,M,packs,title,hosted=None,thumbs=None,edit=False):
     if edit: h=h.replace('<!--EDITCSS-->','<link rel="stylesheet" href="/static/grug/grug.css">\n<link rel="icon" href="/static/grug/logo-tile.svg">\n<style>'+open(H+'/web/edit.css').read()+'</style>').replace('<html lang="en">','<html lang="en" data-g-theme="light" data-g-accent="blue">').replace('<body>','<body class="g-root" data-s="start">').replace('<!--EDIT-->',open(H+'/web/edit.html').read()+J('groups',tags.GROUPS)+J('words',{t:q['words'] for t,q in tags.themes().items()})+J('icons',icons()))
     else: h=h.replace('<!--EDITCSS-->','').replace('<!--EDIT-->\n','')
     css='<style id="sheets">'+''.join(f'.s{k}{{background-image:url({u})}}' for k,u in (thumbs or {}).items())+'</style>\n'
-    return h.replace('<!--DATA-->',css+J('list',[{q:m[q] for q in ('name','cat','k','size','n','s')+(('g','t','f','y','lo','hi') if edit else ()) if q in m} for m in L])+J('meta0',M)+('' if hosted else '\n'.join(f'<script type="text/plain" id="t{k}">{v}</script>' for k,v in packs.items()))).replace('<!--JS-->','<script>'+js.replace('</script','<\\/script')+'</script>')
+    return h.replace('<!--DATA-->','<meta name="blocks" content="1">\n'+css+J('list',[{q:m[q] for q in ('name','cat','k','size','n','s')+(('g','t','f','y','lo','hi') if edit else ()) if q in m} for m in L])+J('meta0',M)+('' if hosted else '\n'.join(f'<script type="text/plain" id="t{k}">{v}</script>' for k,v in packs.items()))).replace('<!--JS-->','<script>'+js.replace('</script','<\\/script')+'</script>')
 def font():
     k=open('/mnt/user-data/uploads/44e68883-grug-lobby-template.html',errors='replace').read(); return re.search(r"@font-face\{font-family:'DigitalDisco';src:url\([^)]*\) format\('truetype'\);font-weight:400 900;font-display:block\}",k).group(0).replace('400 900','100 900')
 if __name__=='__main__':
@@ -30,10 +30,10 @@ if __name__=='__main__':
             for r in pool.imap(one,T): print(r,flush=True)
         shutil.rmtree(P,ignore_errors=True); os.makedirs(P+'/Kits'); A=O+'/art'; shutil.rmtree(A,ignore_errors=True); os.makedirs(A+'/p'); L=[]; packs={}; notes=[]
         for i,(t,z,ps,n) in enumerate(pool.imap(write,BUILTIN+['Props'])): k='x' if t=='Props' else str(i); packs[k]=z; L+=[dict(m,k=k) for m in ps]
-    TH={}; packs['solid']=base64.b64encode(gzip.compress(json.dumps({b.name:kit.solid(b) for L_ in [[b for t in BUILTIN for k in kit.KINDS for b in Theme(t).get(k)],kit.props()] for b in L_},separators=(',',':')).encode(),9,mtime=0)).decode(); print('solid shapes',len(packs['solid'])//1000,'KB')
+    TH={}; packs['blocks']=blocks_data.build(); packs['solid']=base64.b64encode(gzip.compress(json.dumps({b.name:kit.solid(b) for L_ in [[b for t in BUILTIN for k in kit.KINDS for b in Theme(t).get(k)],kit.props()] for b in L_},separators=(',',':')).encode(),9,mtime=0)).decode(); print('solid shapes',len(packs['solid'])//1000,'KB')
     if os.path.isdir(O+'/thumbs'):
         from PIL import Image; import io
-        for k in [k for k in packs if k!='solid']:
+        for k in [k for k in packs if k not in('solid','blocks')]:
             ms=[m for m in L if m['k']==k and not re.search(r'_(90|180|270)$',m['name']) and os.path.exists(f"{O}/thumbs/{m['name']}.png")]; S=Image.new('RGBA',(1152,1152),(0,0,0,0)); assert len(ms)<=81
             for i,m in enumerate(ms): m['s']=i; S.paste(Image.open(f"{O}/thumbs/{m['name']}.png").convert('RGBA').resize((128,128),Image.LANCZOS),(i%9*128,i//9*128))
             f=io.BytesIO(); S.save(f,'WEBP',quality=70,method=6); TH[k]=f.getvalue()
