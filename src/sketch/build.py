@@ -3,15 +3,20 @@
     python3 src/sketch/build.py                      the kept copy, src/sketch/Grug-Sketch.html
     python3 src/sketch/build.py path/to/new.html     a new version from the owner (it is copied over the kept one first)
 
-The owner's Grug Sketch is one self-contained page (three.js and Grug Digital's accessory engines inlined). On the site:
-- the engines come from /character/acc/ (the same files the Character Studio loads; the build checks they still match
-  what the owner's file inlines, and stops if they don't);
-- it wears the brand kit (static/grug/grug.css): one theme mapped onto the kit's tokens, lime for what is picked, the
-  kit's fonts; the theme and accent pickers are gone (the names and pictures stay); the storefront's top bar on top;
-- each piece made also goes to the Character Studio (IndexedDB 'grug-sketch', read by src/character/accessories.js):
-  a "Wear it" button on the piece, in its viewer and in the Catalog's menu opens /character/?wear=<id>;
-- the mannequin can wear the visitor's own Minecraft skin (localStorage 'grug.sketch.skin', written by the Skins
-  page's "Generate Roblox and Minecraft UGC" button, which opens /sketch/?from=skins in Blocky mode).
+The owner's Grug Sketch (v4, December 2026) is one self-contained page: the brand kit, three.js, Grug Digital's accessory
+engines and the app, inlined. On the site:
+- the kit comes from static/grug/ and the engines from character/acc/. They are the same files as the ones inlined; the
+  build checks that and stops if they aren't;
+- it runs INSIDE the Wizard Arcade (the owner's call, December 2026). The arcade opens /sketch/?in in a see-through frame
+  over its picture (SHOPS in src/wizard-arcade/wizard-arcade.html). HOST is the arcade: the street is the arcade's own, the two
+  rooms' walls, floors and shelves are left out because the arcade's shops are behind them, and after each frame the
+  camera is handed over (HOST.view) so both pictures move as one. What is made, the tools, the cutscenes and the files
+  are exactly the owner's;
+- opened by itself /sketch/ goes on to /ugc/, which is this in the world. /sketch/?alone is the owner's version with its
+  own three rooms: what people get where the world can't run;
+- no "go full screen" gate (that was for itch.io's small frame);
+- each piece saved also goes to the Character Studio (IndexedDB 'grug-sketch', read by src/character/accessories.js),
+  with a "Wear it" in the piece's menu and viewer.
 Writes sketch/index.html, sketch/sketch.css and sketch/sketch.js. Never edit those by hand: change this file and run it."""
 import pathlib, re, shutil, sys
 
@@ -25,144 +30,94 @@ OUT = ROOT / 'sketch'
 OUT.mkdir(exist_ok=True)
 
 
-def rep(s, a, b, n=1, what=''):
+def rep(s, a, b, n=1):
     c = s.count(a)
     if c != n:
-        sys.exit(f'build.py: expected {n} of {what or a[:70]!r}, found {c}. The owner\'s file changed: update this patch.')
+        sys.exit(f'build.py: expected {n} of {a[:90]!r}, found {c}. The owner\'s file changed: update this patch.')
     return s.replace(a, b)
 
 
+def part(s, a, b, f):
+    """s with f() applied to what is between a and b"""
+    i = s.index(a); j = s.index(b, i)
+    return s[:i] + f(s[i:j]) + s[j:]
+
+
 # ---------- the parts of the owner's file ----------
-css = re.search(r'<style>(.*?)</style>', src, re.S).group(1)
-body = re.search(r'<body>(.*?)<!-- Grug Digital\'s accessory engines', src, re.S).group(1)
+kit_css, css = re.findall(r'<style>(.*?)</style>', src, re.S)
+body = re.search(r'</head>\s*<body>(.*?)<!-- Grug Digital\'s accessory engines', src, re.S).group(1)
 scripts = re.findall(r'<script>(.*?)</script>', src, re.S)
-if len(scripts) != 6:
-    sys.exit(f'build.py: expected 6 scripts in the owner\'s file, found {len(scripts)}')
-for js, name in zip(scripts[1:5], ['three.min.js', 'patterns.js', 'eyewear.js', 'jewelry.js']):
-    if js.strip() != (ROOT / 'character' / 'acc' / name).read_text(encoding='utf-8').strip():
-        sys.exit(f'build.py: the owner\'s inlined {name} no longer matches character/acc/{name}. Decide which one is right first.')
+if len(scripts) != 7:
+    sys.exit(f'build.py: expected 7 scripts in the owner\'s file, found {len(scripts)}')
+same = [(kit_css, 'static/grug/grug.css'), (scripts[6], 'static/grug/grug.js')] + [(js, 'character/acc/' + n) for js, n in zip(scripts[1:5], ['three.min.js', 'patterns.js', 'eyewear.js', 'jewelry.js'])]
+for text, name in same:
+    if text.strip() != (ROOT / name).read_text(encoding='utf-8').strip():
+        sys.exit(f'build.py: what the owner\'s file inlines is no longer {name}. Decide which one is right first.')
 app = scripts[5]
 
-# ---------- the look: the brand kit ----------
-css = re.sub(r'@font-face\{font-family:"Nunito".*?\}\n', '', css, count=1, flags=re.S)
-css = rep(css, ':root{--accent:#e0528f;--accent2:#c5437a;--accentInk:#fff;', ':root{--accent:var(--g-lime);--accent2:var(--g-lime-500);--accentInk:var(--g-lime-on);')
-css = re.sub(r'--sans:"Nunito"[^;]*;', '--sans:var(--g-font);', css, count=1)
-css = re.sub(r'--serif:"Iowan Old Style"[^}]*\}', '--serif:var(--g-font)}', css, count=1)
-a, b = css.index('[data-theme=dark]{'), css.index('[data-theme=blush] .selbar .lbl{color:#a27d8f}\n')
-css = css[:a] + '''/* Grug Digital's look (static/grug/grug.css): the kit's tokens, lime for what is picked */
-[data-theme=grug]{--bg:var(--g-bg);--side:var(--g-surface-2);--panel:var(--g-surface);--panel2:var(--g-surface-2);--bubble:var(--g-surface-3);--paper:#ffffff;--paperLine:rgba(31,26,23,.1);
-  --ink:var(--g-text);--ink2:var(--g-text-2);--mute:var(--g-muted);--line:var(--g-line-soft);--line2:rgba(31,26,23,.16);--hover:var(--g-hover);--sel:rgba(155,227,56,.32);
-  --shadow:0 6px 22px rgba(0,0,0,.07);--popShadow:0 16px 44px rgba(0,0,0,.16);--scrim:rgba(31,26,23,.32);color-scheme:light}
-[data-theme=grug] #hero h1,[data-theme=grug] .catHead h2{font-weight:900;letter-spacing:-.02em}
-[data-theme=grug] .brand,[data-theme=grug] .dialog h3{font-weight:800}
-[data-theme=grug] .composer{border-radius:var(--g-r-2xl)}
-[data-theme=grug] .padWrap{border-radius:var(--g-r-xl)}
-[data-theme=grug] .send,[data-theme=grug] .btn,[data-theme=grug] .dl,[data-theme=grug] .folder{border-radius:999px}
-[data-theme=grug] .modeSw{background:rgba(31,26,23,.07);border-radius:999px}
-[data-theme=grug] .modeSw button{border-radius:999px}
-[data-theme=grug] .modeSw button.on{background:var(--g-lime);color:var(--g-lime-on);box-shadow:none}
-[data-theme=grug] .selbar button.on{background:var(--g-ink)}
-''' + css[b + len('[data-theme=blush] .selbar .lbl{color:#a27d8f}\n'):]
-css += '''
-/* ---------- on grugdigital.com: the storefront's top bar over the tool ---------- */
-html,body{height:100%}
-body{display:flex;flex-direction:column}
-body>.g-nav{flex:none}
-#app{flex:1;min-height:0;height:auto}
-.g-nav-links{flex-wrap:nowrap}
-.navItem.on,#recents button.on{font-weight:700}
-.dl.wear{background:var(--g-lime);color:var(--g-lime-on);border-color:transparent;font-weight:700}
-.dl.wear:hover{filter:brightness(.96);background:var(--g-lime)}
-.gmk{display:block;width:100%;height:100%;border-radius:30%;background:var(--g-lime);position:relative}
-.gmk::after{content:"";position:absolute;inset:16% 20%;background:var(--g-ink);-webkit-mask:var(--g-mark-url) center/contain no-repeat;mask:var(--g-mark-url) center/contain no-repeat}
-.spin .gmk{animation:bob 1.2s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.spin .gmk,.spin img{animation:none}}
-@media (max-width:820px){#app.closed #side{box-shadow:none}}
-.skinChip{display:inline-flex;align-items:center;gap:.45rem;height:2rem;padding:0 .35rem 0 .3rem;margin-left:auto;border-radius:999px;background:var(--g-surface);box-shadow:inset 0 0 0 1px var(--line2);font-size:.82rem;font-weight:700;color:var(--ink);white-space:nowrap;max-width:60%}
-.skinChip[hidden]{display:none}
-.skinChip img{width:1.5rem;height:1.5rem;border-radius:50%;image-rendering:pixelated;background:var(--g-surface-3);object-fit:cover}
-.skinChip span{overflow:hidden;text-overflow:ellipsis}
-.skinChip button{width:1.5rem;height:1.5rem;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
-.skinChip button:hover{background:var(--hover);color:var(--ink)}
-.skinChip svg{width:14px;height:14px}
-'''
-(OUT / 'sketch.css').write_text(css, encoding='utf-8')
+# ---------- inside the world ----------
+app = rep(app, "(() => {\n'use strict';\n", """(() => {
+'use strict';
+/* grugdigital.com: the Wizard Arcade this page is shown over (window.GrugWorld there), or null when it stands alone */
+const HOST = (() => { try { return /[?&]in\\b/.test(location.search) && parent !== window && parent.GrugWorld ? parent.GrugWorld.host : null; } catch (e) { return null; } })();
+if (HOST) document.documentElement.classList.add('in');
+""")
+app = rep(app, "R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });", "R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: !!HOST, powerPreference: 'high-performance' }); if (HOST) R.setClearColor(0, 0);")
+app = rep(app, "    try { R.render(place.S, cam); } catch (e) { console.error(e); }\n    for (const f of after) f();", """    try { R.render(place.S, cam); } catch (e) { console.error(e); }
+    if (HOST && place.room) HOST.view(place.room, cam.matrixWorld.elements, cam.projectionMatrix.elements);   // the world behind moves with it, in this same frame
+    for (const f of after) f();""")
+app = rep(app, "{ street: buildStreet, barber: buildBarber, studio: buildStudio }[name]()", "{ street: HOST ? theirStreet : buildStreet, barber: buildBarber, studio: buildStudio }[name]()")
+app = rep(app, "place = get(name); if (places.barber) places.barber.T.hand = null;", "place = get(name); if (HOST && place.room) HOST.room(place.room); if (places.barber) places.barber.T.hand = null;")
+app = rep(app, "  /* ================================================================ the street: two shops, and someone asking what you'd like */", """  /* the street, when it is the world's own: nothing to draw here, only where things are */
+  function theirStreet() { const T = HOST.street; return { S: new THREE.Scene(), doors: {}, home: () => T.home(), headAt: () => T.head(), shopRect: k => T.rect(k), lean: k => T.lean(k), enter: k => T.enter(k) }; }
+  // a floor that only shows the shadows on it: the real one is the world's
+  function shadows(S, y) { const m = plane(S, 40, 40, new THREE.ShadowMaterial({ opacity: 0.22 }), 0, y, 0, { r: [-Math.PI/2, 0, 0] }); m.renderOrder = -4; }
+  /* ================================================================ the street: two shops, and someone asking what you'd like */""")
 
-# ---------- the app ----------
-app = rep(app, "if (settings.v !== 2) { settings.theme = 'blush'; settings.accent = '#e0528f'; settings.v = 2; store.set(SET_KEY, settings); }",
-          """if (settings.v !== 2) { settings.theme = 'blush'; settings.accent = '#e0528f'; settings.v = 2; store.set(SET_KEY, settings); }
-// grugdigital.com: one look (the brand kit's), lime for what is picked; the name starts as the wallet's (/wallet/)
-const ACCENT = '#9BE338'; settings.theme = 'grug'; settings.accent = ACCENT;
-if (!settings.userName) try { const p = JSON.parse(localStorage.getItem('grug.profile.v1') || '{}'); if (p && typeof p.name === 'string') settings.userName = p.name.trim().slice(0, 40); } catch (e) {}""")
-app = rep(app, "const t = settings.theme === 'system' ? (sysDark.matches ? 'dark' : 'light') : settings.theme;", "const t = 'grug';")
-app = rep(app, "r.setProperty('--accentInk', lum(a) > 0.68 ? '#1f1e1d' : '#ffffff');", "r.setProperty('--accentInk', '#1F1A17');")
-app = rep(app, "const mark = settings.agentPic ? `<img alt=\"\" src=\"${settings.agentPic}\">` : '';", "const mark = settings.agentPic ? `<img alt=\"\" src=\"${settings.agentPic}\">` : '<i class=\"gmk\"></i>';")
-app = rep(app, "s.innerHTML = settings.agentPic ? `<img alt=\"\" src=\"${settings.agentPic}\">` : ''; return s; };", "s.innerHTML = settings.agentPic ? `<img alt=\"\" src=\"${settings.agentPic}\">` : '<i class=\"gmk\"></i>'; return s; };")
-app = rep(app, "document.title = (settings.agentName || 'Grug') + ' Sketch';", "document.title = (settings.agentName || 'Grug') + ' Sketch \\u00b7 Grug Digital';")
-app = rep(app, "const underTint = () => document.documentElement.dataset.theme === 'blush' ? '#e8c4d2' : '#cfc9bc';", "const underTint = () => '#d2d2d6';")
-# the settings window: no theme or accent (kept in the page, hidden, so its code runs as it was)
-app = rep(app, "    <h4>Appearance</h4>", "    <div hidden><h4>Appearance</h4>")
-app = rep(app, '<label title="Custom"><input type="color" id="accCustom"></label></div>\n', '<label title="Custom"><input type="color" id="accCustom"></label></div></div>\n')
-app = rep(app, "  d.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { settings.theme = b.dataset.m; saveSettings(); draw(); });\n", "")
-app = rep(app, "  d.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { settings.accent = b.dataset.a; saveSettings(); draw(); });\n", "")
-app = rep(app, "  d.querySelector('#accCustom').oninput = e => { settings.accent = e.target.value; saveSettings(); draw(); };\n", "")
+# the barbershop: its shell is the world's; the chair, the mirror's frame and what is in it, the desk and the tools are ours
+app = rep(app, "const S = new THREE.Scene(), P = { S, yaw: 0 }; S.background = lin('#173a22'); S.fog = new THREE.Fog(lin('#1d4a2b'), 13, 44);", "const S = new THREE.Scene(), P = { S, yaw: 0, room: 'hair' }; if (!HOST) { S.background = lin('#173a22'); S.fog = new THREE.Fog(lin('#1d4a2b'), 13, 44); }")
+app = rep(app, "const room = new THREE.Group(); S.add(room); P.room = room;", "const room = new THREE.Group(), shell = HOST ? new THREE.Group() : room; S.add(room); if (HOST) shadows(S, -0.6);   // shell: what the world has instead")
+app = part(app, "    plane(room, 22, 20, picMat(tiled(pic(256, 256", "    // the mirror's wall: a hole in it", lambda s: s.replace('(room,', '(shell,'))
+app = rep(app, "const MW = 8.2, MB = 3.75, MT = 8.7, front = new THREE.Group(); S.add(front); const ow = { noCast: 1 };", "const MW = HOST ? 8.75 : 8.2, MB = HOST ? 3.6 : 3.75, MT = HOST ? 9.8 : 8.7, front = new THREE.Group(); S.add(front); const ow = { noCast: 1 }, wallM = HOST ? new THREE.MeshBasicMaterial({ colorWrite: false }) : green;   // the wall only hides what is behind it: the world draws it")
+app = part(app, "    box(front, (22 - MW)/2, 12, 0.2, green", "    for (const [w, h, x, y] of [[MW + 0.8", lambda s: s.replace('0.2, green,', '0.2, wallM,') + "    if (HOST) for (const m of front.children) m.renderOrder = -5;\n")
+app = rep(app, "P.fill = () => { const names = ['Bowl',", "P.fill = () => { if (HOST) return []; const names = ['Bowl',")
 
-# the mannequin can wear a Minecraft skin
-app = rep(app, "  let headGeo;\n", "  let headGeo; const bodyParts = [];\n")
-app = rep(app, "m.position.set((x0 + x1)/2, (y0 + y1)/2, (z0 + z1)/2); dummy.add(m);", "m.position.set((x0 + x1)/2, (y0 + y1)/2, (z0 + z1)/2); dummy.add(m); bodyParts.push(m);")
-app = rep(app, "    buildDummy(); buildStand();\n  })();", "    buildDummy(); buildStand();\n    const r0 = R.render.bind(R); R.render = (s, c) => { syncSkin(); r0(s, c); };\n  })();")
-app = rep(app, "  function field() {", r'''  /* grugdigital.com: the visitor's own Minecraft skin on the mannequin (the Skins page's "Generate Roblox and Minecraft
-     UGC"). Each box takes its faces from the skin's 64 x 64 layout, the outer layer painted over the base; the cube head
-     (Blocky) wears the skin's head, the round head takes the face's colour. setSkin(null) gives the white mannequin back. */
-  let skinMat = null, headMat = null, keepGeo = null;
-  const MC = { head: [0, 0, 8, 8, 8], body: [16, 16, 8, 12, 4], rarm: [40, 16, 4, 12, 4], larm: [32, 48, 4, 12, 4], rleg: [0, 16, 4, 12, 4], lleg: [16, 48, 4, 12, 4] };
-  const OVER = { head: [32, 0], body: [16, 32], rarm: [40, 32], larm: [48, 48], rleg: [0, 32], lleg: [0, 48] };
-  function skinBox(w, h, d, part) {
-    const g = new THREE.BoxGeometry(w, h, d), P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, [ox, oy, pw, ph, pd] = MC[part];
-    for (let i = 0; i < P.count; i++) {
-      const x = (P.getX(i) + w/2)/w, y = (P.getY(i) + h/2)/h, z = (P.getZ(i) + d/2)/d, nx = N.getX(i), ny = N.getY(i), nz = N.getZ(i);
-      let rx, ry, rw, rh, u, v;   // the face's rectangle in the skin, and where this corner is on it (v from its top)
-      if (nz > .5) { rx = ox + pd; ry = oy + pd; rw = pw; rh = ph; u = x; v = 1 - y; }                  // front
-      else if (nz < -.5) { rx = ox + 2*pd + pw; ry = oy + pd; rw = pw; rh = ph; u = 1 - x; v = 1 - y; } // back
-      else if (nx < -.5) { rx = ox; ry = oy + pd; rw = pd; rh = ph; u = z; v = 1 - y; }                  // her right side
-      else if (nx > .5) { rx = ox + pd + pw; ry = oy + pd; rw = pd; rh = ph; u = 1 - z; v = 1 - y; }     // her left side
-      else if (ny > .5) { rx = ox + pd; ry = oy; rw = pw; rh = pd; u = x; v = z; }                       // top
-      else { rx = ox + pd + pw; ry = oy; rw = pw; rh = pd; u = x; v = 1 - z; }                           // bottom
-      U.setXY(i, (rx + u*rw)/64, 1 - (ry + v*rh)/64);
-    }
-    return g;
-  }
-  function setSkin(img) {
-    if (!keepGeo) keepGeo = { parts: bodyParts.map(m => m.geometry), cube: cubeHead.geometry };
-    if (skinMat) { skinMat.map.dispose(); skinMat.dispose(); } if (headMat) headMat.dispose(); skinMat = headMat = null;
-    if (!img) { bodyParts.forEach((m, k) => { m.geometry = keepGeo.parts[k]; m.material = dummyMat; }); cubeHead.geometry = keepGeo.cube; cubeHead.material = dummyMat; roundHead.material = dummyMat; return; }
-    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), s = img.width/64; x.imageSmoothingEnabled = false;
-    x.drawImage(img, 0, 0, 64, 64);
-    for (const k of Object.keys(MC)) { const [ox, oy, w, h, d] = MC[k], [qx, qy] = OVER[k]; x.drawImage(img, qx*s, qy*s, (2*d + 2*w)*s, (d + h)*s, ox, oy, 2*d + 2*w, d + h); }
-    const tex = new THREE.CanvasTexture(cv); tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
-    skinMat = new THREE.MeshLambertMaterial({ map: tex });
-    const names = ['body', 'larm', 'rarm', 'rleg', 'lleg'];   // PARTS: the torso, her left arm (+x), her right arm, her right leg (-x), her left leg
-    bodyParts.forEach((m, k) => { const [x0, y0, z0, x1, y1, z1] = PARTS[k]; m.geometry = skinBox(x1 - x0 - .02, y1 - y0 - .02, z1 - z0, names[k]); m.material = skinMat; });
-    cubeHead.geometry = skinBox(1.25, 1.25, 1.25, 'head'); cubeHead.material = skinMat;
-    const px = x.getImageData(9, 9, 6, 6).data; let r = 0, gg = 0, b = 0, n = 0; for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 200) { r += px[i]; gg += px[i + 1]; b += px[i + 2]; n++; }
-    headMat = new THREE.MeshLambertMaterial({ color: n ? new THREE.Color(r/n/255, gg/n/255, b/n/255) : 0xf2f2f5 }); roundHead.material = headMat;
-  }
-  function syncSkin() { for (const m of [skinMat, headMat]) if (m) { m.transparent = dummyMat.transparent; m.opacity = dummyMat.opacity; m.colorWrite = dummyMat.colorWrite; } }
-  function field() {''')
-app = rep(app, "  return { ready, roll, make, hairItem, drop, render, renderFree, wornCam, productCam, glb, validate, nameOf, get J() { return J; }, get GE() { return GE; } };",
-          "  return { ready, roll, make, hairItem, drop, render, renderFree, wornCam, productCam, glb, validate, nameOf, setSkin: img => ready.then(() => setSkin(img)), get J() { return J; }, get GE() { return GE; } };")
+# the fashion room: the same
+app = rep(app, "const S = new THREE.Scene(), P = { S, stands: [] }; S.background = lin('#1b2a78'); S.fog = new THREE.Fog(lin('#26389c'), 18, 60);", "const S = new THREE.Scene(), P = { S, stands: [], room: 'draw' }, shell = HOST ? new THREE.Group() : S; if (HOST) shadows(S, 0); else { S.background = lin('#1b2a78'); S.fog = new THREE.Fog(lin('#26389c'), 18, 60); }")
+app = part(app, "    const floor = wood('#c79a6b', '#b58656', 8); plane(S,", "    // the table and what's on it", lambda s: s.replace('plane(S,', 'plane(shell,').replace('box(S,', 'box(shell,'))
 
-# "Wear it": on the piece, in its viewer, in the Catalog's menu
-app = rep(app, "<small>R6 accessory</small></div><button class=\"ib\" data-f", "<small>R6 accessory</small></div><button class=\"dl wear\" data-wear title=\"Wear it in the Character Studio\">Wear it</button><button class=\"ib\" data-f")
-app = rep(app, "  V.el.querySelector('[data-dl]').onclick = () => V.item && downloadItem(V.item, V.it);",
-          "  V.el.querySelector('[data-dl]').onclick = () => V.item && downloadItem(V.item, V.it);\n  V.el.querySelector('[data-wear]').onclick = () => V.item && Studio.wear(V.item, V.it);")
-app = rep(app, "<div class=\"vrow\"><div><b></b><small></small></div><button class=\"ib\" data-f", "<div class=\"vrow\"><div><b></b><small></small></div><button class=\"dl wear\" data-wear>Wear it</button><button class=\"ib\" data-f")
-app = rep(app, "  d.querySelector('[data-dl]').onclick = () => downloadItem(item, it);", "  d.querySelector('[data-dl]').onclick = () => downloadItem(item, it);\n  d.querySelector('[data-wear]').onclick = () => Studio.wear(item, it);")
-app = rep(app, "  menu(anchor, [{ text: 'Open', icon: ICON.open, run: () => openItem(item) }, ", "  menu(anchor, [{ text: 'Open', icon: ICON.open, run: () => openItem(item) }, { text: 'Wear it', icon: ICON.check, run: () => Studio.wear(item) }, ")
-app = rep(app, "  V.item = addToCatalog(it, tk.shot.tone, thumb);", "  V.item = addToCatalog(it, tk.shot.tone, thumb);\n  Studio.put(V.item, it).catch(e => console.error('sketch \\u2192 studio', e));")
+# a skin on the mannequin in its own colours (its picture is sRGB like every other one here; without saying so it came out pale)
+app = rep(app, "tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;\n    skinMat", "tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.colorSpace = THREE.SRGBColorSpace;\n    skinMat")
+app = rep(app, "color: n ? new THREE.Color(r/n/255, gg/n/255, b/n/255) : 0xf2f2f5", "color: n ? new THREE.Color(r/n/255, gg/n/255, b/n/255).convertSRGBToLinear() : 0xf2f2f5")
 
-# the bridge to the Character Studio, the skin, and the start
-app = rep(app, "/* ================================================================ start */", r'''/* ================================================================ grugdigital.com: into the Character Studio
+# no gate, and who opens it
+app = rep(app, "  function full() {\n", "  function full() {\n    return true;   // grugdigital.com: the page is the whole window already\n")
+app = rep(app, "  async lobby() { if (App.wiping) return;", """  /* the world opens this: k is the shop to go straight into, or null for the street. From a shop's keeper, Home goes back to the game */
+  async hosted(k) { $('#wipe').className = ''; App.tok = null; $('#catPage').hidden = true; closeModal(); if (!k) { App.at = 'lobby'; World.show('street'); App.go('lobby'); return; }
+    App.at = 'lobby'; App.step = 'in'; document.body.dataset.step = 'in'; document.body.dataset.at = 'boot'; let start; await App.wipe(async () => { mode = k === 'hair' ? 'hair' : 'body'; document.body.dataset.at = k; App.at = k; start = k === 'hair' ? await App.hairIn() : await App.drawIn(); }); start(); },
+  leave() { if (App.wiping) return; Tut.stop(); Helper.stop(); Dot.hide(); HV.show(false); Result.close(); App.gear(false); $('#offer').hidden = true; App.tok = null; World.skip(); App.at = 'boot'; App.step = ''; document.body.dataset.at = 'boot'; document.body.dataset.step = ''; HOST.leave(); },
+  async lobby() { if (App.wiping) return; if (HOST && HOST.from === 'game') return App.leave();""")
+app = rep(app, "World.show('street'); setColor(penColor); App.go('lobby'); Gate.check(); await frame(); await frame(); $('#wipe').className = 'out';", "if (HOST) { setColor(penColor); $('#wipe').className = ''; World.fill('studio'); World.fill('barber'); setTimeout(() => Studio.sync(), 4000); return; }\n  World.show('street'); setColor(penColor); App.go('lobby'); Gate.check(); setTimeout(() => Studio.sync(), 4000); await frame(); await frame(); $('#wipe').className = 'out';")
+app = rep(app, "$('#lobbyStuff').onclick = openCat; $('#homeBtn').onclick = () => App.lobby();", "$('#lobbyStuff').onclick = openCat; $('#homeBtn').onclick = () => App.lobby(); if (HOST && HOST.page) { $('#streetBack').hidden = false; $('#street>.logo').hidden = true; } $('#streetBack').onclick = () => App.leave();")
+app = rep(app, "Export, Formats, Design, Engine, cat, started,", "Export, Formats, Design, Engine, cat, started, openCat, reskin, Studio,")
+app = rep(app, "$('#skinChip button').onclick =", """// the world has a new skin for you
+function reskin() { let s = null; try { s = JSON.parse(localStorage.getItem(SKIN_KEY) || 'null'); } catch (e) {} if (s && typeof s.url === 'string' && /^data:image\\/png;base64,/.test(s.url)) { s.name = String(s.name || '').slice(0, 40); wearSkin(s); } }
+$('#skinChip button').onclick =""")
+
+# no Minecraft in here (the owner's call, December 2026): the name is "Blocky", and it opens in the smooth Roblox look. The blocky
+# accessories themselves stay: headphones, glasses, bags made of cubes
+app = rep(app, "blocky: ['Minecraft', 'Made of little cubes, with a square head.']", "blocky: ['Blocky', 'Made of little cubes, with a square head.']")
+app = rep(app, '<i class="hd"></i>Minecraft</button>', '<i class="hd"></i>Blocky</button>')
+app = rep(app, "const t = sx < 0 ? 'Roblox' : 'Minecraft';", "const t = sx < 0 ? 'Roblox' : 'Blocky';")
+app = rep(app, "h.say('Roblox is smooth. Minecraft is made of cubes');", "h.say('Roblox is smooth. Blocky is made of cubes');")
+app = rep(app, "if (q.get('from') === 'skins') MODE.blocky = true; }", "}")
+
+# "Wear it", and the bridge to the Character Studio
+app = rep(app, "  cat.items.unshift(item); saveCat(); return item;", "  cat.items.unshift(item); saveCat(); Studio.put(item, it).catch(e => console.error('sketch \u2192 studio', e)); return item;")
+app = rep(app, "{ text: 'Export model', icon: ICON.dl, run: () => exportItem(item) },", "{ text: 'Export model', icon: ICON.dl, run: () => exportItem(item) }, { text: 'Wear it', icon: ICON.check, run: () => Studio.wear(item) },")
+app = rep(app, '<button class="dl" data-dl>${ICON.dl}Export model</button></div></div>`', '<button class="dl" data-wear>Wear it</button><button class="dl" data-dl>${ICON.dl}Export model</button></div></div>`')
+app = rep(app, "  d.querySelector('[data-dl]').onclick = () => exportItem(item);", "  d.querySelector('[data-dl]').onclick = () => exportItem(item); d.querySelector('[data-wear]').onclick = () => Studio.wear(item);")
+app = rep(app, "/* ================================================================ grugdigital.com: your Minecraft skin on the mannequin", r'''/* ================================================================ grugdigital.com: into the Character Studio
    Each Catalog item is also kept where the Character Studio (/character/, src/character/accessories.js) can wear it:
    IndexedDB 'grug-sketch', store 'pieces', keyed by the item's id. A record is the piece as built here, in the engines'
    own units (centimetres; a head piece about the head's middle, the rest about the shoulders at 149.4), so the studio
@@ -210,62 +165,38 @@ const Studio = (() => {
   return { put, sync, wear };
 })();
 
-/* ================================================================ grugdigital.com: your Minecraft skin on the mannequin
-   The Skins page's "Generate Roblox and Minecraft UGC" keeps the skin it made in localStorage 'grug.sketch.skin'
-   ({ url: a 64 x 64 PNG, name }) and opens /sketch/?from=skins: the mannequin wears it, in Blocky mode. The chip in the
-   header takes it off. */
-const SKIN_KEY = 'grug.sketch.skin';
-function skinChip(s) {
-  let c = $('#skinChip');
-  if (!c) { c = document.createElement('div'); c.className = 'skinChip'; c.id = 'skinChip'; c.innerHTML = '<img alt=""><span></span><button type="button" title="Take the skin off" aria-label="Take the skin off">' + ICON.x + '</button>';
-    $('main > header').appendChild(c);
-    c.querySelector('button').onclick = () => { try { localStorage.removeItem(SKIN_KEY); } catch (e) {} wearSkin(null); toast('Back to the plain mannequin'); }; }
-  c.hidden = !s; if (!s) return;
-  c.querySelector('img').src = s.url; c.querySelector('span').textContent = (s.name ? s.name + '’s' : 'Your') + ' skin';
-}
-function wearSkin(s) {
-  skinChip(s);
-  const redraw = () => { try { for (const k in underFull) delete underFull[k]; drawUnder(); drawPad(); } catch (e) {} };
-  if (!s) { Engine.setSkin(null).then(redraw); return; }
-  const im = new Image(); im.onload = () => Engine.setSkin(im).then(redraw); im.src = s.url;
-}
-
-/* ================================================================ start */''')
-app = rep(app, "setBlocky(store.get('grugSketch.blocky', false));", """setBlocky(store.get('grugSketch.blocky', false));
-{ const q = new URLSearchParams(location.search); let s = null; try { s = JSON.parse(localStorage.getItem(SKIN_KEY) || 'null'); } catch (e) {}
-  if (s && typeof s.url === 'string' && /^data:image\\/png;base64,/.test(s.url)) { s.name = String(s.name || '').slice(0, 40); wearSkin(s); if (q.get('from') === 'skins') { setBlocky(true); toast('Wearing your skin'); } }
-  if (q.has('from')) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
-  if (/^#catalog/.test(location.hash)) page('catalog'); }
-setTimeout(() => Studio.sync(), 1500);""")
-if 'setBlocky' not in app:
-    sys.exit('build.py: setBlocky is gone')
+/* ================================================================ grugdigital.com: your Minecraft skin on the mannequin''')
 (OUT / 'sketch.js').write_text('/* Generated by src/sketch/build.py from the owner\'s Grug Sketch (src/sketch/Grug-Sketch.html). Don\'t edit: change the build. */\n' + app, encoding='utf-8')
 
+# ---------- the look: the owner's, with nothing of its own behind it in the world ----------
+css += '''
+/* ---------- in the Wizard Arcade: the world is what is behind ---------- */
+html.in,html.in body{background:none}
+[data-at=boot] :is(#exportBtn,#ui){visibility:hidden}
+html.in [data-at=lobby] #exportBtn{display:none}
+'''
+(OUT / 'sketch.css').write_text('/* Generated by src/sketch/build.py. Don\'t edit: change the build. */' + css, encoding='utf-8')
+
 # ---------- the page ----------
-nav = re.search(r'<nav class="g-nav".*?</nav>', (ROOT / 'toolbox' / 'index.html').read_text(encoding='utf-8'), re.S).group(0)
-body = body.replace('<div class="fine"><span class="agentName">Grug</span> reads doodles and can get them wrong.</div>', '<div class="fine"><span class="agentName">Grug</span> reads doodles and can get them wrong.</div>')
-page = f'''<!DOCTYPE html>
+body = rep(body, '<a class="logo" href="https://grugdigital.com/" target="_blank" rel="noopener" aria-label="Grug Digital">', '<button type="button" class="pillBtn" id="streetBack" style="position:absolute;left:1.5rem;top:1.4rem" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back</button><a class="logo" href="/" target="_top" aria-label="Grug Digital">')
+page = '''<!DOCTYPE html>
 <html lang="en" data-theme="grug">
 <head>
 <!-- Generated by src/sketch/build.py from the owner's Grug Sketch (src/sketch/Grug-Sketch.html). Don't edit: change the build. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Grug Sketch: draw an accessory, get it in 3D · Grug Digital</title>
-<meta name="description" content="Draw glasses, headphones, a bag, a necklace, earrings or hair, pick from four takes, and get a 3D accessory for Roblox-style characters. Wear it in the Character Studio.">
-<link rel="canonical" href="https://grugdigital.com/sketch/">
+<title>Grug Sketch: make hair and accessories in 3D · Grug Digital</title>
+<meta name="description" content="Make hair in a barbershop or draw accessories in a fashion studio, for Roblox-style characters. Save it as a 3D model.">
+<link rel="canonical" href="https://grugdigital.com/ugc/">
 <link rel="icon" href="/favicon.png">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Grug Sketch: draw an accessory, get it in 3D">
-<meta property="og:description" content="Draw it, pick a take, wear it. Free, in your browser.">
-<meta property="og:url" content="https://grugdigital.com/sketch/">
+<script>
+/* by itself this goes on to /ugc/, the same thing inside the Wizard Arcade; ?alone stays here (the world can't run on this device) */
+(function(){var q=location.search;if(window.top===window.self&&!/[?&](alone|in)\\b/.test(q))location.replace('/ugc/'+(/^#catalog/.test(location.hash)?'#stuff':''));})();
+</script>
 <link rel="stylesheet" href="/static/grug/grug.css">
-<link rel="stylesheet" href="/static/grug/menu.css">
 <link rel="stylesheet" href="/sketch/sketch.css">
-<script src="/static/grug/grug.js" defer></script>
-<script src="/static/grug/menu.js" defer></script>
 </head>
 <body>
-{nav}
 {body.strip()}
 
 <!-- Grug Digital's accessory engines, the same files the Character Studio loads (/character/acc/) -->
@@ -274,9 +205,10 @@ page = f'''<!DOCTYPE html>
 <script src="/character/acc/patterns.js"></script>
 <script src="/character/acc/eyewear.js"></script>
 <script src="/character/acc/jewelry.js"></script>
+<script src="/static/grug/grug.js"></script>
 <script src="/sketch/sketch.js"></script>
 </body>
 </html>
-'''
+'''.replace('{body.strip()}', body.strip())
 (OUT / 'index.html').write_text(page, encoding='utf-8')
 print('sketch/: index.html', len(page), 'sketch.css', len(css), 'sketch.js', len(app))

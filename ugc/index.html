@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-g-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Make your own UGC: hair and accessories in 3D · Grug Digital</title>
+<!-- Straight to the two shops (the owner's call, December 2026): the Wizard Arcade with Grug Sketch open in it, and no converter first.
+       /ugc/                the street: pick a shop        /ugc/#hair   the barbershop        /ugc/#accessories   the fashion studio
+       /ugc/#stuff          what you have made
+     The game is /arcade/wizard-arcade/?ugc (SHOPS in src/wizard-arcade/wizard-arcade.html), Sketch is /sketch/ (src/sketch/). Where the
+     game can't run (no WebGL 2) this is /sketch/?alone, the same tools in their own rooms. -->
+<meta name="description" content="Make hair in a barbershop or draw glasses, headphones, bags and jewellery in a fashion studio. Save it as a 3D model for Roblox Studio, Blender or Unity. Free, in your browser.">
+<link rel="canonical" href="https://grugdigital.com/ugc/">
+<link rel="icon" href="/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Grug Digital">
+<meta property="og:title" content="Make your own UGC: hair and accessories in 3D">
+<meta property="og:description" content="A barbershop and a fashion studio in a blocky world. What you make is a real 3D model. Free, in your browser.">
+<meta property="og:url" content="https://grugdigital.com/ugc/">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#9BE338}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style>
+</head>
+<body>
+<script>
+(function(){
+  var ok=false;try{ok=!!document.createElement('canvas').getContext('webgl2');}catch(e){}
+  var q=/[?&]from=skins\b/.test(location.search)?'&from=skins':'';
+  if(!ok){location.replace('/sketch/?alone'+q+(location.hash==='#stuff'?'#catalog':''));return;}
+  var f=document.createElement('iframe');f.title='Make your own UGC';f.allow='fullscreen; gamepad; autoplay; keyboard-lock';f.src='/arcade/wizard-arcade/?ugc'+q+location.hash;document.body.appendChild(f);f.onload=function(){try{f.contentWindow.focus();}catch(e){}};
+})();
+</script>
+<noscript>This needs JavaScript.</noscript>
+</body>
+</html>

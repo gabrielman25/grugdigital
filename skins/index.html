@@ -8,7 +8,8 @@
      Left is what goes in (a Roblox avatar, or clothes), right is what comes out (the skin, Download, and what to do next).
      Skins, the editor, servers, capes and the FAQ are on /mcskins/; their old #/ addresses here go there. The files under
      /skins/ (data.js, tex, renders, capes, servers, engine, ext) stay put: /mcskins/, the converter and the Chrome extension
-     load them from here. -->
+     load them from here.
+     Behind it all is the Wizard Arcade: /skins/world.js. -->
 <script>
 (function(){var go=function(){if(/^#\/?(skins?|editor|servers|capes|faq)(?![a-z])/.test(location.hash))location.replace('/mcskins/'+location.hash);};go();addEventListener('hashchange',go);})();
 </script>
@@ -35,7 +36,7 @@ button{font:inherit}
 [hidden]{display:none!important}
 
 /* three sections, a colour each (the owner's call, December 2026), read left to right: Roblox (orange) goes in, Minecraft
-   (lime) comes out, then what to do with it: Edit (yellow), Make UGC (pink, Sketch's colour), Play (blue, the games') */
+   (lime) comes out, then what to do with it: Edit (yellow), Make UGC (pink, Sketch's colour), Play (white with a rainbow edge) */
 .c-main{flex:1 1 auto;display:flex;flex-direction:column;padding:.1rem clamp(1rem,4vw,2.5rem) .6rem}
 .c-tool{width:min(74rem,100%);flex:1 1 auto;max-height:46rem;margin:auto;display:grid;gap:.9rem 1.5rem;
   grid-template:"h h h" auto "in out next" minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr) 11rem}
@@ -112,6 +113,34 @@ button{font:inherit}
 .c-next a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;min-width:0;border-radius:var(--g-r-xl);background:var(--g-accent);color:var(--g-on-accent);text-decoration:none;font:800 var(--g-fs-xl)/1.1 var(--g-font);letter-spacing:-.015em;white-space:nowrap}
 .c-next a:hover{filter:brightness(.95)}
 .c-next i{font-size:clamp(1.6rem,6vh,3rem);line-height:1}
+/* Play: white, its edge a slow turn of colour (the owner's call, December 2026; the same edge as Sketch's Export model) */
+@property --turn{syntax:"<angle>";inherits:false;initial-value:0deg}
+.c-next .c-play{color:var(--g-ink);border:.34rem solid transparent;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from var(--turn),#EF5023,#FFC833,#9BE338,#4FD8C4,#2F4BE0,#6C00FF,#FF8FC2,#EF5023) border-box;animation:cEdge 6s linear infinite}
+@keyframes cEdge{to{--turn:360deg}}
+.c-next .is-wait i{animation:cPulse .7s ease-in-out infinite alternate}
+@keyframes cPulse{from{opacity:.25}}
+
+/* ---------- the world behind (world.js) ---------- */
+#world{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:-2;opacity:0;pointer-events:none;color-scheme:dark;transition:opacity .6s}
+#frost{position:fixed;inset:0;z-index:-1;opacity:0;pointer-events:none;background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(16px) saturate(1.25);backdrop-filter:blur(16px) saturate(1.25);transition:opacity .4s}
+.world #world,.world #frost{opacity:1}
+.world .g-nav{background:none}
+.world .c-foot{color:var(--g-ink)}
+/* the Minecraft box is a frame: what is in it is the world, seen through a hole in the glass */
+.world .is-out{background:none;overflow:hidden}
+.world .is-out>*{position:relative;z-index:1}
+.world .is-out>.c-out{z-index:0;background:none;overflow:visible;box-shadow:0 0 0 100vmax var(--g-accent)}
+.world .c-stage canvas,.world .c-stage img{visibility:hidden}
+.world .c-stage{cursor:grab;touch-action:pan-y}
+.world .c-stage:active{cursor:grabbing}
+.world .is-busy .c-stage{opacity:1;background:rgba(255,255,255,.55);border-radius:var(--g-r-lg)}
+/* out of the page: the glass and the page go, the game is all there is */
+.g-nav,.c-main,.c-foot{transition:opacity .3s}
+.out .g-nav,.out .c-main,.out .c-foot,.out .gj{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
+.out #frost{opacity:0}
+.out #world{z-index:80;pointer-events:auto}
+.out body{overflow:hidden}
+.curtain #frost{opacity:1;z-index:90;clip-path:none!important;transition:opacity .25s}
 
 /* the line at the bottom; Jub's suggestions bar sits in it as a small pill until it is opened */
 .c-foot{display:flex;align-items:center;gap:.4rem 1.5rem;padding:.4rem clamp(1rem,4vw,2.5rem) .6rem;font-size:.72rem;line-height:1.35;color:var(--g-text-2)}
@@ -203,7 +232,7 @@ button{font:inherit}
   .c-next i{display:none}
   .c-foot nav a.x{display:none}
 }
-@media (prefers-reduced-motion:reduce){.c-out.is-new{animation:none}}
+@media (prefers-reduced-motion:reduce){.c-out.is-new,.c-next .c-play,.c-next .is-wait i{animation:none}}
 
 /* the questions for people from itch.io */
 .gs-survey{position:fixed;inset:0;z-index:120;overflow-y:auto;background:var(--g-bg);display:flex;padding:1.25rem}
@@ -224,6 +253,7 @@ button{font:inherit}
 </style>
 </head>
 <body class="g-root">
+<div id="frost" aria-hidden="true"></div>
 
 <nav class="g-nav" aria-label="Grug Digital">
   <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
@@ -256,7 +286,7 @@ button{font:inherit}
     <div class="c-fits"><span>Works in</span><span class="g-pill" id="fitJava">Java</span><span class="g-pill">Bedrock</span></div>
   </section>
 
-  <nav class="c-next" aria-label="Use this skin"><a id="rtmEdit" data-g-accent="yellow" href="/mcskins/#/editor"><i data-g-icon="pencil"></i>Edit</a><a id="rtmMake" data-g-accent="pink" href="/sketch/"><i data-g-icon="shirt"></i>Make UGC</a><a id="rtmPlay" data-g-accent="blue" href="/roblox-to-minecraft/convert/"><i data-g-icon="play"></i>Play</a></nav>
+  <nav class="c-next" aria-label="Use this skin"><a id="rtmEdit" data-g-accent="yellow" href="/mcskins/#/editor"><i data-g-icon="pencil"></i>Edit</a><a id="rtmMake" data-g-accent="pink" href="/ugc/"><i data-g-icon="shirt"></i>Make UGC</a><a id="rtmPlay" class="c-play" href="/arcade/wizard-arcade/"><i data-g-icon="play"></i>Play</a></nav>
 </div></main>
 
 <footer class="c-foot">
@@ -270,6 +300,7 @@ button{font:inherit}
 <script src="/static/grug/jub.js" defer></script>
 <script src="/static/vendor/skinview3d-3.4.2.bundle.js"></script>
 <script src="/skins/visit.js"></script>
+<script src="/skins/world.js"></script>
 <script>
 (function(){
 'use strict';
@@ -317,6 +348,7 @@ function engineDo(fn){var p=engineQ.then(function(){return engine();}).then(fn);
 /* the 3D skin: one viewer, reused */
 var view=null;
 function show3d(tex,face){   // face: a new skin starts from the front
+  GrugStage.skin(tex.toDataURL());if(GrugStage.live)return;   // the one in the world wears it; until that is up, this preview
   var st=$('rtmStage');
   if(view){try{view.loadSkin(tex,{model:'default'});if(face)view.playerWrapper.rotation.y=-.35;return;}catch(e){}}
   st.textContent='';
@@ -331,6 +363,13 @@ function show3d(tex,face){   // face: a new skin starts from the front
     view=null;st.textContent='';var im=document.createElement('img');im.alt='';im.src=renderIso(tex,12).toDataURL();im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:1rem';st.appendChild(im);
   }
 }
+GrugStage.onlive(function(){if(view){view.renderPaused=true;view.autoRotate=false;}});
+/* turning the one in the world: drag across the box */
+(function(){var st=$('rtmStage'),x=0,on=false;
+  st.addEventListener('pointerdown',function(e){if(!GrugStage.live)return;on=true;x=e.clientX;try{st.setPointerCapture(e.pointerId);}catch(err){}});
+  st.addEventListener('pointermove',function(e){if(on){GrugStage.drag(e.clientX-x);x=e.clientX;}});
+  ['pointerup','pointercancel'].forEach(function(n){st.addEventListener(n,function(){on=false;});});
+})();
 
 /* ---------- what is on screen ---------- */
 var STALE=false,MODE='avatar';   // avatar: a username; clothes: a catalog link or picture
@@ -357,7 +396,6 @@ var SHOWN=null;
 function rtmShow(){
   var o=RTM.out;if(!o)return;
   tool.setAttribute('data-has','');tool.toggleAttribute('data-mine',!RTM.example);
-  $('rtmPlay').href='/roblox-to-minecraft/convert/'+(RTM.user?'?user='+encodeURIComponent(RTM.user):'');
   document.querySelectorAll('#rtmRes button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.r===RTM.res));});
   $('fitJava').classList.toggle('is-off',RTM.res===128);$('fitJava').setAttribute('aria-hidden',String(RTM.res===128));
   paintIn();markEx();
@@ -434,7 +472,7 @@ var SURVEY_ON=false;
   var finish=function(why){
     d.remove();document.documentElement.classList.remove('gm-lock');SURVEY_ON=false;
     var one=why.length===1?why[0]:'';
-    if(one==='play')return location.assign('/roblox-to-minecraft/convert/');
+    if(one==='play'){var pt=setInterval(function(){if(RTM.out){clearInterval(pt);$('rtmPlay').click();}},200);return;}
     if(one==='assets')return location.assign('/packs/');
     if(one==='skin')return location.assign('/mcskins/');
     if(window.GrugJub)GrugJub.refresh();   // the note from Jub opens with their answers
@@ -464,7 +502,7 @@ function demoGo(){if(DEMO.started||!DEMO.on||RTM.user||RTM.out)return;DEMO.start
 function demoNext(){
   if(!DEMO.on)return;
   var box=document.getElementById('rtmTry'),out=document.getElementById('rtmOut'),b=box&&box.getBoundingClientRect();
-  if(!box||SURVEY_ON||document.hidden||!b.height||b.bottom<0||b.top>innerHeight){DEMO.t=setTimeout(demoNext,1500);return;}
+  if(!box||SURVEY_ON||document.hidden||GrugStage.busy||!b.height||b.bottom<0||b.top>innerHeight){DEMO.t=setTimeout(demoNext,1500);return;}
   DEMO.i=(DEMO.i+1)%RTM_EX.length;var id=RTM_EX[DEMO.i];
   exGet(id).then(function(r){if(!DEMO.on)return;exShow(id,r);DEMO.t=setTimeout(demoNext,4500);},function(){if(DEMO.on)DEMO.t=setTimeout(demoNext,2500);});
 }
@@ -548,10 +586,14 @@ $('rtmDl').onclick=function(){if(!RTM.out)return;demoStop();VISIT.dl++;VISIT.res
 /* Edit: the editor (/mcskins/#/editor?rtm=1) reads the 64 x 64 skin from this tab */
 $('rtmEdit').onclick=function(e){if(!RTM.out)return e.preventDefault();demoStop();
   try{sessionStorage.setItem('grug.skin.edit',RTM.out[64]);sessionStorage.setItem('grug.rtm.last',JSON.stringify(RTM));this.href='/mcskins/#/editor?rtm=1';}catch(x){}};
-/* Make UGC: Grug Sketch (/sketch/) dresses its mannequin in this skin ('grug.sketch.skin', read there) */
-$('rtmMake').onclick=function(){if(!RTM.out)return;demoStop();
-  try{localStorage.setItem('grug.sketch.skin',JSON.stringify({url:RTM.out[64],name:RTM.example?'':RTM.name||RTM.user||''}));this.href='/sketch/?from=skins';}catch(x){}};
-$('rtmPlay').addEventListener('click',function(){VISIT.game=true;});
+/* Make UGC and Play happen right here, in the world behind the page (world.js). Both take the skin along: Sketch reads
+   'grug.sketch.skin' (64 x 64, and whose it is), the game 'grug.mcskin.test.v1' when it is opened by itself */
+var plain=function(e){return !(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey);};
+function bring(){if(!RTM.out)return;demoStop();try{localStorage.setItem('grug.sketch.skin',JSON.stringify({url:RTM.out[64],name:RTM.example?'':RTM.name||RTM.user||''}));localStorage.setItem('grug.mcskin.test.v1',JSON.stringify({png:RTM.out[RTM.res],at:Date.now()}));}catch(x){}}
+$('rtmMake').onclick=function(e){if(!RTM.out)return e.preventDefault();bring();if(!plain(e))return;e.preventDefault();GrugStage.ugc(this,'/ugc/?from=skins');};
+$('rtmPlay').onclick=function(e){if(!RTM.out)return e.preventDefault();bring();VISIT.game=true;if(!plain(e))return;e.preventDefault();GrugStage.play(this,this.href);};
+/* /skins/#play goes straight into the game (the itch.io survey's "Play a game"), as soon as there is someone to play as */
+if(location.hash==='#play'){history.replaceState(null,'',location.pathname+location.search);var playT=setInterval(function(){if(!RTM.out||SURVEY_ON)return;clearInterval(playT);$('rtmPlay').click();},200);}
 
 /* ---------- start: ?u=<username> (the box on /roblox-to-minecraft/), or the skin they left to edit ---------- */
 (function(){
