@@ -7,38 +7,62 @@ import * as THREE from 'three';
 const C = 30, SEC = 5, FAR = [2, 3], DIRS = 6, SUN = [-.30, .80, .62], PADX = 4; const ctz = v => 31 - Math.clz32(v & -v);
 export const unpackBlocks = async text => { const b = new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(text), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), n = new DataView(b.buffer).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n))); return { ...h, tex: b.subarray(4 + n, 4 + n + h.tiles * 768), v: b.subarray(4 + n + h.tiles * 768) }; };
 
-const VERT = `precision highp float; precision highp int; in vec4 aV; uniform mat4 projectionMatrix, viewMatrix; uniform vec3 uOrg; uniform mat4 uShM; uniform float uBias;
-centroid out vec3 vP; out vec3 vW; out vec4 vS; flat out int vD; const vec3 N[6] = vec3[6](vec3(1,0,0), vec3(-1,0,0), vec3(0,1,0), vec3(0,-1,0), vec3(0,0,1), vec3(0,0,-1));
-void main() { vD = int(aV.w) & 7; vP = aV.xyz; vec3 w = uOrg + aV.xyz * 3.; vW = w; vS = uShM * vec4(w + N[vD] * uBias, 1.); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }`;
-const FRAG = `precision highp float; precision highp int; precision highp usampler2DArray; precision highp sampler2DArray; precision highp sampler2DShadow;
-centroid in vec3 vP; in vec3 vW; in vec4 vS; flat in int vD; out vec4 O;
-uniform usampler2DArray uVol; uniform sampler2DArray uTile; uniform sampler2D uPal, uRoof; uniform sampler2DShadow uSh; uniform vec3 uDim, cameraPosition, uSunC; uniform vec3 uSH[9]; uniform float uF, uShOn, uShT, uNear, uMode; uniform vec4 uSee[2];
-const vec3 N[6] = vec3[6](vec3(1,0,0), vec3(-1,0,0), vec3(0,1,0), vec3(0,-1,0), vec3(0,0,1), vec3(0,0,-1)); const vec3 T[6] = vec3[6](vec3(0,0,-1), vec3(0,0,1), vec3(1,0,0), vec3(1,0,0), vec3(1,0,0), vec3(-1,0,0)); const vec3 B[6] = vec3[6](vec3(0,1,0), vec3(0,1,0), vec3(0,0,-1), vec3(0,0,1), vec3(0,1,0), vec3(0,1,0));
-const vec3 L = vec3(-.2842676, .7580469, .5874864);
-uint at(ivec3 c) { return any(lessThan(c, ivec3(0))) || any(greaterThanEqual(c, ivec3(uDim.x, uDim.y, uDim.z))) ? 0u : texelFetch(uVol, ivec3(c.x, c.z, c.y), 0).r; }
+// Light that is the same all over a face is worked out once for the face, not again for every pixel
+const HEAD = `precision highp float; precision highp int; precision highp usampler2DArray; precision highp sampler2DArray; precision highp sampler2DShadow;`;
+const LIGHT = `uniform vec3 uSH[9], uSunC; const vec3 L = vec3(-.2842676, .7580469, .5874864);
 vec3 sh(vec3 n, float a, float b) { return uSH[0] + a * (uSH[1] * n.y + uSH[2] * n.z + uSH[3] * n.x) + b * (uSH[4] * n.x * n.y + uSH[5] * n.y * n.z + uSH[6] * (3. * n.z * n.z - 1.) + uSH[7] * n.x * n.z + uSH[8] * (n.x * n.x - n.y * n.y)); }
+void shine(vec3 n, vec3 V, float nl, out vec3 env, out vec3 hot) { vec3 H = normalize(V + L); float nv = max(dot(n, V), .02), nh = max(dot(n, H), 0.), vh = max(dot(V, H), 0.); const float a2 = .09834496; float d = nh * nh * (a2 - 1.) + 1., D = a2 / (3.14159 * d * d), G = .5 / max(nl * sqrt(a2 + (1. - a2) * nv * nv) + nv * sqrt(a2 + (1. - a2) * nl * nl), 1e-4), Fr = .04 + .96 * exp2((-5.55473 * vh - 6.98316) * vh);
+  vec4 f4 = .56 * vec4(-1., -.0275, -.572, .022) + vec4(1., .0425, 1.04, -.04); float a4 = min(f4.x * f4.x, exp2(-9.28 * nv)) * f4.x + f4.y; vec2 ab = vec2(-1.04, 1.04) * a4 + f4.zw; env = max(sh(reflect(-V, n), .85, .5), 0.) * .7 * (.04 * ab.x + ab.y); hot = uSunC * (D * G * Fr * nl); }`;
+const SIDES = `const vec3 N[6] = vec3[6](vec3(1,0,0), vec3(-1,0,0), vec3(0,1,0), vec3(0,-1,0), vec3(0,0,1), vec3(0,0,-1)); const vec3 T[6] = vec3[6](vec3(0,0,-1), vec3(0,0,1), vec3(1,0,0), vec3(1,0,0), vec3(1,0,0), vec3(-1,0,0)); const vec3 B[6] = vec3[6](vec3(0,1,0), vec3(0,1,0), vec3(0,0,-1), vec3(0,0,1), vec3(0,1,0), vec3(0,1,0));`;
+const ENC = `vec3 enc(vec3 c) { c = max(c, vec3(0.)); vec3 a = sqrt(c), b = sqrt(a), d = sqrt(b); return .662002687 * a + .68412206 * b - .323583601 * d - .022541147 * c; }`;   // sRGB without pow
+const VERT = HEAD + LIGHT + SIDES + `in vec4 aV; uniform mat4 projectionMatrix, viewMatrix, uShM; uniform vec3 uOrg, cameraPosition; uniform float uBias; centroid out vec3 vP; out vec3 vW; flat out vec3 vN, vT, vB, vAmb; flat out float vNl; flat out int vD;
+#ifdef NEAR
+out vec3 vS;
+#else
+out vec3 vEnv, vHot;
+#endif
+void main() { vD = int(aV.w) & 7; vN = N[vD]; vT = T[vD]; vB = B[vD]; vP = aV.xyz; vec3 w = uOrg + aV.xyz * 3.; vW = w; vNl = max(dot(vN, L), 0.); vAmb = max(sh(vN, .6667, .25), 0.) * .7;
+#ifdef NEAR
+vec4 s = uShM * vec4(w + vN * uBias, 1.); vS = s.xyz / s.w;
+#else
+shine(vN, normalize(cameraPosition - w), vNl, vEnv, vHot);
+#endif
+gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }`;
+const FRAG = HEAD + LIGHT + ENC + `centroid in vec3 vP; in vec3 vW; flat in vec3 vN, vT, vB, vAmb; flat in float vNl; flat in int vD; out vec4 O; uniform usampler2DArray uVol; uniform sampler2DArray uTile; uniform sampler2D uPal, uRoof; uniform sampler2DShadow uSh; uniform vec3 uDim, cameraPosition; uniform float uF, uShOn, uShT, uMode; uniform vec4 uSee[2];
+#ifdef NEAR
+in vec3 vS;
+#else
+in vec3 vEnv, vHot;
+#endif
+uint at(ivec3 c) { return any(lessThan(c, ivec3(0))) || any(greaterThanEqual(c, ivec3(uDim))) ? 0u : texelFetch(uVol, ivec3(c.x, c.z, c.y), 0).r; }
 // the soft edge of the kit: a face bends over the last 2.5 texels before the structure turns a corner
-float bend(float d) { if (d >= 2.5) return 0.; float x = 1. - d * .4; return x * x / (1. - .5 * x * x * x); }
+float bend(float d) { float x = 1. - d * .4; return x * x / (1. - .5 * x * x * x); }
 float tap(vec2 o, vec3 c) { return texture(uSh, vec3(c.xy + o, c.z)); }
 void main() {
+#ifdef SEE
   for (int i = 0; i < 2; i++) if (uSee[i].w > 0. && vW.y > 4.) { vec3 a = uSee[i].xyz - cameraPosition; float l = length(a), t = dot(vW - cameraPosition, a / l); if (t < l - uSee[i].w && length(vW - cameraPosition - a / l * t) < 9. + uSee[i].w && (mod(floor(gl_FragCoord.x), 4.) > .5 || mod(floor(gl_FragCoord.y), 4.) > .5)) discard; }
-  vec3 n = N[vD], p = vP, dx = dFdx(vP), dy = dFdy(vP); vec3 alb; float emi = 0.; vec4 roof = texture(uRoof, (p.xz + n.xz * .5) / uDim.xz);
-  if (uF < 1.5) {
-    ivec3 c = ivec3(floor(p - n * .5)); uint id = at(c); vec3 t = T[vD], b = B[vD]; float u = dot(p, t), v = dot(p, b); vec4 q = texelFetch(uPal, ivec2(int(id), vD), 0);
-    alb = textureGrad(uTile, vec3(fract(u), 1. - fract(v), floor(q.r * 255. + .5)), vec2(dot(dx, t), -dot(dx, b)), vec2(dot(dy, t), -dot(dy, b))).rgb; emi = q.g * 2.55;
-    if (max(dot(dx, dx), dot(dy, dy)) < .02) { float x = fract(u) * 16., y = fract(v) * 16.; vec2 e = vec2(0.); ivec3 ti = ivec3(t), bi = ivec3(b);
-      if (x < 2.5 && at(c - ti) == 0u) e.x -= bend(x); if (x > 13.5 && at(c + ti) == 0u) e.x += bend(16. - x); if (y < 2.5 && at(c - bi) == 0u) e.y -= bend(y); if (y > 13.5 && at(c + bi) == 0u) e.y += bend(16. - y); n = normalize(n + t * e.x + b * e.y); }
-  } else if (vD == 2) alb = roof.rgb;
-  else { vec3 k = p - n * .5; ivec3 c = ivec3(floor(k.x / uF), k.y < 1. ? 0. : 1. + floor((k.y - 1.) / uF), floor(k.z / uF)); uint id = texelFetch(uVol, ivec3(c.x, c.z, c.y), 0).r; vec4 q = texelFetch(uPal, ivec2(int(id), vD), 0); alb = textureLod(uTile, vec3(.5, .5, floor(q.r * 255. + .5)), 4.).rgb; emi = q.g * 2.55; }
-  if (uMode > .5) { vec3 g = uMode < 1.5 ? alb : uMode < 2.5 ? pow(vec3(.5 + dot(n, T[vD]) * .5, .5 + dot(n, B[vD]) * .5, .5 + dot(n, N[vD]) * .5), vec3(2.2)) : vec3(.78, .89, 1.); if (uMode > 2.5) { vec3 f = abs(fract(p + .5) - .5) / max(abs(dx) + abs(dy), vec3(1e-5)); f += abs(N[vD]) * 9.; g = mix(vec3(.008, .034, .068), g, smoothstep(.4, 1.1, min(f.x, min(f.y, f.z)))); } O = vec4(mix(g * 12.92, 1.055 * pow(g, vec3(1. / 2.4)) - .055, step(.0031308, g)), 1.); return; }
-  float nl = max(dot(n, L), 0.), lit = nl > 0. ? 1. : 0.;
-  if (nl > 0.) { float S = roof.a * 255. / 5.; lit = 1. - smoothstep(-.25, .45, S - p.y - n.y * .04);
-    if (uShOn > .5) { vec3 s = vS.xyz / vS.w; vec2 e = abs(s.xy * 2. - 1.); float w = 1. - smoothstep(.86, .98, max(e.x, e.y)); if (w > 0. && s.z < 1.) { s.z -= .0003; float r = uShT * 1.6, m = (tap(vec2(0.), s) * 2. + tap(vec2(r, r * .4), s) + tap(vec2(-r * .4, r), s) + tap(vec2(-r, -r * .4), s) + tap(vec2(r * .4, -r), s)) / 6.; lit = mix(lit, m, w); } } }
-  vec3 V = normalize(cameraPosition - vW), H = normalize(V + L), R = reflect(-V, n); float nv = max(dot(n, V), .02), nh = max(dot(n, H), 0.), vh = max(dot(V, H), 0.);
-  const float a2 = .09834496; float d = nh * nh * (a2 - 1.) + 1., D = a2 / (3.14159 * d * d), G = .5 / max(nl * sqrt(a2 + (1. - a2) * nv * nv) + nv * sqrt(a2 + (1. - a2) * nl * nl), 1e-4), Fr = .04 + .96 * exp2((-5.55473 * vh - 6.98316) * vh);
-  vec4 f4 = .56 * vec4(-1., -.0275, -.572, .022) + vec4(1., .0425, 1.04, -.04); float a4 = min(f4.x * f4.x, exp2(-9.28 * nv)) * f4.x + f4.y; vec2 ab = vec2(-1.04, 1.04) * a4 + f4.zw;
-  vec3 c = alb * (max(sh(n, .6667, .25), 0.) * .7 + uSunC * nl * lit / 3.14159) + uSunC * (D * G * Fr * nl * lit) + max(sh(R, .85, .5), 0.) * .7 * (.04 * ab.x + ab.y) + alb * pow(emi, 2.2) * .5;
-  O = vec4(mix(c * 12.92, 1.055 * pow(max(c, vec3(0.)), vec3(1. / 2.4)) - .055, step(.0031308, c)), 1.);
+#endif
+  vec3 p = vP, n = vN, alb, amb = vAmb; float nl = vNl, emi = 0.;
+#ifdef NEAR
+  vec3 dx = dFdx(p), dy = dFdy(p), c0 = p - n * .5; ivec3 c = clamp(ivec3(floor(c0)), ivec3(0), ivec3(uDim) - 1); uint id = texelFetch(uVol, ivec3(c.x, c.z, c.y), 0).r; float u = dot(p, vT), v = dot(p, vB), fu = fract(u), fv = fract(v); vec4 q = texelFetch(uPal, ivec2(int(id), vD), 0); vec2 gx = vec2(dot(dx, vT), -dot(dx, vB)), gy = vec2(dot(dy, vT), -dot(dy, vB));
+  alb = textureGrad(uTile, vec3(fu, 1. - fv, floor(q.r * 255. + .5)), gx, gy).rgb; emi = q.g * 2.55;
+  if (max(dot(dx, dx), dot(dy, dy)) < .014) { float x = fu * 16., y = fv * 16.; if (x < 2.5 || x > 13.5 || y < 2.5 || y > 13.5) { vec2 e = vec2(0.); ivec3 ti = ivec3(vT), bi = ivec3(vB);
+      if (x < 2.5) { if (at(c - ti) == 0u) e.x = -bend(x); } else if (x > 13.5 && at(c + ti) == 0u) e.x = bend(16. - x); if (y < 2.5) { if (at(c - bi) == 0u) e.y = -bend(y); } else if (y > 13.5 && at(c + bi) == 0u) e.y = bend(16. - y); if (e != vec2(0.)) { n = normalize(n + vT * e.x + vB * e.y); nl = max(dot(n, L), 0.); amb = max(sh(n, .6667, .25), 0.) * .7; } } }
+#else
+  if (vD == 2) alb = textureLod(uRoof, p.xz / uDim.xz, log2(max(length(dFdx(p.xz)), length(dFdy(p.xz)))) - .35).rgb;
+  else { vec3 k = p - n * .5; ivec3 c = ivec3(floor(k.x / uF), k.y < 1. ? 0. : 1. + floor((k.y - 1.) / uF), floor(k.z / uF)); vec4 q = texelFetch(uPal, ivec2(int(texelFetch(uVol, ivec3(c.x, c.z, c.y), 0).r), vD), 0); alb = texelFetch(uTile, ivec3(0, 0, int(q.r * 255. + .5)), 4).rgb; emi = q.g * 2.55; }
+#endif
+  if (uMode > .5) { vec3 g = uMode < 1.5 ? alb : uMode < 2.5 ? pow(vec3(.5 + dot(n, vT) * .5, .5 + dot(n, vB) * .5, .5 + dot(n, vN) * .5), vec3(2.2)) : vec3(.78, .89, 1.); if (uMode > 2.5) { vec3 f = abs(fract(p + .5) - .5) / max(fwidth(p), vec3(1e-5)) + abs(vN) * 9.; g = mix(vec3(.008, .034, .068), g, smoothstep(.4, 1.1, min(f.x, min(f.y, f.z)))); } O = vec4(enc(g), 1.); return; }
+  float lit = 0.;
+  if (nl > 0.) { float w = 0.;
+#ifdef NEAR
+    if (uShOn > .5) { vec3 s = vS; vec2 e = abs(s.xy * 2. - 1.); w = 1. - smoothstep(.86, .98, max(e.x, e.y)); if (w > 0.) { s.z -= .0003; float r = uShT * 1.6; lit = (tap(vec2(0.), s) * 2. + tap(vec2(r, r * .4), s) + tap(vec2(-r * .4, r), s) + tap(vec2(-r, -r * .4), s) + tap(vec2(r * .4, -r), s)) / 6. * w; } }
+#endif
+    if (w < 1.) lit += (1. - smoothstep(-.25, .45, textureLod(uRoof, (p.xz + vN.xz * .5) / uDim.xz, 0.).a * 51. - p.y - vN.y * .04)) * (1. - w); }
+#ifdef NEAR
+  vec3 vEnv, vHot; shine(n, normalize(cameraPosition - vW), nl, vEnv, vHot);
+#endif
+  O = vec4(enc(alb * (amb + uSunC * (nl * lit / 3.14159) + emi * emi * .5) + vHot * lit + vEnv), 1.);
 }`;
 const DVERT = `precision highp float; in vec4 aV; uniform mat4 projectionMatrix, viewMatrix; uniform vec3 uOrg; void main() { gl_Position = aV.w > 7.5 ? vec4(2., 2., 2., 1.) : projectionMatrix * viewMatrix * vec4(uOrg + aV.xyz * 3., 1.); }`, DFRAG = `precision mediump float; out vec4 o; void main() { o = vec4(1.); }`;
 const SH = [[.40568, .55003, .74347], [-.01674, .12138, .4494], [.09542, .08622, .06992], [-.055, -.0497, -.0403], [-.20088, -.18151, -.14718], [.34852, .31491, .25535], [.04927, .04721, .01978], [-.15837, -.14309, -.11604], [.05607, .05874, -.00789]].map(c => new THREE.Vector3(...c));
@@ -54,10 +78,10 @@ export function skin({ data, r, see, sun, sunColor }) {
   const U = { uOrg: { value: new THREE.Vector3() }, uDim: { value: new THREE.Vector3() }, uTile: { value: tile }, uPal: { value: palT }, uRoof: { value: null }, uSh: { value: null }, uShM: { value: new THREE.Matrix4() }, uShOn: { value: 0 }, uShT: { value: 1 / 2048 }, uBias: { value: .05 }, uSunC: { value: sunColor }, uSH: { value: SH }, uSee: see, uNear: { value: 0 }, uMode: { value: 0 } };
   let walls = null, X = 0, Y = 0, Z = 0, vol = null, ox = 0, oz = 0, cw = 0, ch = 0, order = [], base = [], at = new Map(), chunks = [], roof = null, high = null, roofT = null, items = new Map(), hot = new Set(), index = null, tops = 0;
   const levels = [1, ...FAR].map((f, l) => ({ f, l, vol: null, tex: null, X: 0, Y: 0, Z: 0, n: C / f, mesh: null, attr: null, start: null, count: null, cap: null, tail: 0, end: 0 }));
-  for (const L of levels) { const u = { ...U, uVol: { value: null }, uF: { value: L.f }, uDim: U.uDim }, mt = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG, uniforms: u }), geo = new THREE.BufferGeometry(), m = new THREE.Mesh(geo, mt); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
+  for (const L of levels) { const u = { ...U, uVol: { value: null }, uF: { value: L.f }, uDim: U.uDim }, make = d => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG, uniforms: u, defines: d }), mt = make(L.l ? {} : { NEAR: 1 }), geo = new THREE.BufferGeometry(), m = new THREE.Mesh(geo, mt); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
     Object.assign(m, { isBatchedMesh: true, _multiDrawStarts: new Int32Array(64), _multiDrawCounts: new Int32Array(64), _multiDrawCount: 0, _matricesTexture: null, _indirectTexture: null, _colorsTexture: null, frustumCulled: false, matrixAutoUpdate: false, renderOrder: 1, castShadow: L.l === 0, receiveShadow: true, raycast() { } }); m.boundingSphere = geo.boundingSphere; m.computeBoundingSphere = () => { }; m.userData.skin = true;
-    m.customDepthMaterial = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: DVERT, fragmentShader: DFRAG, uniforms: { uOrg: U.uOrg }, side: THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2 }); mt.shadowSide = THREE.FrontSide;
-    m.onBeforeRender = () => { const s = sun.shadow; U.uShOn.value = E.shadows && s.map && s.map.depthTexture ? 1 : 0; U.uSh.value = s.map ? s.map.depthTexture : null; U.uShM.value.copy(s.matrix); U.uShT.value = 1 / s.mapSize.x; use(m, L.draw); mt.uniformsNeedUpdate = true; }; m.onBeforeShadow = () => use(m, L.cast); L.mesh = m; L.mat = mt; L.draw = []; L.cast = []; group.add(m); }
+    m.customDepthMaterial = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: DVERT, fragmentShader: DFRAG, uniforms: { uOrg: U.uOrg }, side: THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2 }); mt.shadowSide = THREE.FrontSide; if (!L.l) { L.thin = make({ NEAR: 1, SEE: 1 }); L.thin.shadowSide = THREE.FrontSide; }
+    m.onBeforeRender = () => { const s = sun.shadow; U.uShOn.value = E.shadows && s.map && s.map.depthTexture ? 1 : 0; U.uSh.value = s.map ? s.map.depthTexture : null; U.uShM.value.copy(s.matrix); U.uShT.value = 1 / s.mapSize.x; use(m, L.draw); m.material.uniformsNeedUpdate = true; }; m.onBeforeShadow = () => use(m, L.cast); L.mesh = m; L.mat = mt; L.draw = []; L.cast = []; group.add(m); }
   const use = (m, d) => { const n = d.length / 2; if (m._multiDrawStarts.length < n) { m._multiDrawStarts = new Int32Array(n * 2); m._multiDrawCounts = new Int32Array(n * 2); } for (let i = 0; i < n; i++) { m._multiDrawStarts[i] = d[i * 2] * 24; m._multiDrawCounts[i] = d[i * 2 + 1] * 6; } m._multiDrawCount = n; };
   // ---- the volume
   const place = (b, f) => { const p = PC[b[0]]; if (!p) return; const sx = Math.round((b[1] - ox) * SEC - p[3] + 2.5), sz = Math.round((b[2] - oz) * SEC - p[4] + 2.5); for (let i = p[0] * 4, e = i + p[1] * 4; i < e; i += 4) { const x = sx + BV[i], y = BV[i + 1], z = sz + BV[i + 2]; if (y < Y && x >= 0 && z >= 0 && x < X && z < Z) f(x, y, z, BV[i + 3]); } };
@@ -90,7 +114,7 @@ export function skin({ data, r, see, sun, sunColor }) {
   const SX = SUN[0] / SUN[1], SZ = SUN[2] / SUN[1]; const ray = []; { const l = Math.max(Math.abs(SX), Math.abs(SZ)); for (let t = 1; t < 44; t++) ray.push([Math.round(SX / l * t), Math.round(SZ / l * t), t / l]); }
   function shade(x0, z0, w, h) { let m = 0; for (let z = Math.max(0, z0 - 36); z < Math.min(Z, z0 + h + 36); z += 6) for (let x = Math.max(0, x0 - 36); x < Math.min(X, x0 + w + 36); x += 6) { } m = Y; for (let z = Math.max(0, z0); z < Math.min(Z, z0 + h); z++) for (let x = Math.max(0, x0); x < Math.min(X, x0 + w); x++) { let s = 0; for (const [a, b, y] of ray) { if (y >= m - s) break; const u = x + a, v = z + b; if (u < 0 || v < 0 || u >= X || v >= Z) break; const q = high[u + X * v] - y; if (q > s) s = q; } roof[(x + X * z) * 4 + 3] = Math.min(255, Math.round(s * 5)); } }
   function textures() { for (const L of levels) { L.tex && L.tex.dispose(); const t = L.tex = new THREE.DataArrayTexture(L.vol, L.X, L.Z, L.Y); Object.assign(t, { format: THREE.RedIntegerFormat, type: THREE.UnsignedByteType, internalFormat: 'R8UI', magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter, unpackAlignment: 1, needsUpdate: true }); L.mat.uniforms.uVol.value = t; }
-    roofT && roofT.dispose(); roofT = new THREE.DataTexture(roof, X, Z); Object.assign(roofT, { colorSpace: THREE.SRGBColorSpace, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4, needsUpdate: true }); U.uRoof.value = roofT; }
+    roofT && roofT.dispose(); roofT = new THREE.DataTexture(roof, X, Z); Object.assign(roofT, { colorSpace: THREE.SRGBColorSpace, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 1, needsUpdate: true }); U.uRoof.value = roofT; }
   // ---- the skin of one chunk: rows of bits, 30 blocks and one either side, so a whole row is worked out at once
   const out = Array.from({ length: DIRS }, () => ({ a: new Int16Array(4096 * 16), n: 0 })), wx = new Int32Array(34), wz = new Int32Array(34), rx = new Int32Array(34 * 64), rz = new Int32Array(34 * 64), M = new Int32Array(64);
   let dark = 0; const quad = (d, f, u0, v0, u1, v1, w) => { const o = out[d]; if ((o.n + 1) * 16 > o.a.length) { const b = new Int16Array(o.a.length * 2); b.set(o.a); o.a = b; } const a = o.a; let i = o.n++ * 16; const p = (x, y, z) => { a[i++] = x; a[i++] = y; a[i++] = z; a[i++] = d + dark; };
@@ -120,7 +144,7 @@ export function skin({ data, r, see, sun, sunColor }) {
     for (const c of chunks) { const x0 = O.x + c.x * S, z0 = O.z + c.z * S, x1 = x0 + S, z1 = z0 + S, y1 = c.top * 3 + 1; if (!c.top) { c.lod = -1; continue; } let inn = true; for (let i = 0; i < 6; i++) { const q = P[i]; if (q[0] * (q[0] > 0 ? x1 + 8 : x0 - 8) + q[1] * (q[1] > 0 ? y1 : 0) + q[2] * (q[2] > 0 ? z1 + 8 : z0 - 8) + q[3] < 0) { inn = false; break; } }
       const dx = Math.max(x0 - e.x, 0, e.x - x1), dz = Math.max(z0 - e.z, 0, e.z - z1), dy = Math.max(0, e.y - y1), by = you && Math.abs(you.x - (x0 + x1) / 2) < 45 + 150 && Math.abs(you.z - (z0 + z1) / 2) < 45 + 150; c.d = Math.sqrt(dx * dx + dy * dy + dz * dz); c.by = by; c.inn = inn; if (inn || by) TMP.push(c); else c.lod = -1; }
     TMP.sort((a, b) => a.d - b.d); let left = E.budget, tris = 0, real = 0; near.length = 0; const L0 = levels[0]; let sum = 0; for (const c of TMP) { if (c.by && E.shadows) near.push(c); let l = c.d < D0 && left > 0 ? 0 : c.d < D1 ? 1 : 2; if (!c.inn) { c.lod = 0; continue; } if (l === 0) { let t = c.cost || 0; for (const d of [0, 1, 2, 4, 5]) t += L0.count[c.i * DIRS + d]; left -= t; real++; if (!(c.by && E.shadows)) near.push(c); } c.lod = l; const L = levels[l], x0 = O.x + c.x * S, z0 = O.z + c.z * S, k = c.i * DIRS; const add = d => { const n = L.count[k + d]; if (!n) return; const a = L.draw, s = L.start[k + d]; tris += n * 2; if (a.length && a[a.length - 2] + a[a.length - 1] === s) a[a.length - 1] += n; else a.push(s, n); }; if (e.y > 0) add(2); if (e.x > x0) add(0); if (e.x < x0 + S) add(1); if (e.z > z0) add(4); if (e.z < z0 + S) add(5); if (!l && e.y < c.top * 3) add(3); }
-    for (const c of near) if (c.by) for (const d of [1, 2, 4]) { const n = L0.count[c.i * DIRS + d]; if (n) L0.cast.push(L0.start[c.i * DIRS + d], n); } for (const L of levels) L.mesh.visible = L.draw.length > 0 || L.cast.length > 0; E.stats.tris = tris; E.stats.real = real; sum = near.length; for (const c of near) sum = (Math.imul(sum, 31) + c.i) | 0; const same = sum === E.key; E.key = sum; E.near = near; return !same; };
+    for (const c of near) if (c.by) for (const d of [1, 2, 4]) { const n = L0.count[c.i * DIRS + d]; if (n) L0.cast.push(L0.start[c.i * DIRS + d], n); } for (const L of levels) L.mesh.visible = L.draw.length > 0 || L.cast.length > 0; { const t = see.value[0].w > 0 || see.value[1].w > 0 ? L0.thin : L0.mat; if (L0.mesh.material !== t) L0.mesh.material = t; } E.stats.tris = tris; E.stats.real = real; sum = near.length; for (const c of near) sum = (Math.imul(sum, 31) + c.i) | 0; const same = sum === E.key; E.key = sum; E.near = near; return !same; };
   // ---- a ray through the blocks: the first one it meets that skip() does not let it through
   E.cast = (o, d, skip) => { if (!vol) return null; const O = U.uOrg.value, p = [(o.x - O.x) / 3, o.y / 3, (o.z - O.z) / 3], v = [d.x, d.y, d.z], N = [X, Y, Z]; let t0 = 0, t1 = 1e9; for (let i = 0; i < 3; i++) { if (Math.abs(v[i]) < 1e-9) { if (p[i] < 0 || p[i] > N[i]) return null; continue; } let a = -p[i] / v[i], b = (N[i] - p[i]) / v[i]; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); } if (t0 >= t1) return null; t0 += 1e-4; const c = p.map((q, i) => Math.min(N[i] - 1, Math.max(0, Math.floor(q + v[i] * t0)))), s = v.map(Math.sign), dt = v.map(q => Math.abs(1 / q)), nx = c.map((q, i) => s[i] ? ((s[i] > 0 ? q + 1 : q) - p[i]) / v[i] : 1e9); let t = t0, n = 4000; while (n--) { if (vol[c[0] + X * (c[2] + Z * c[1])]) { const w = new THREE.Vector3(o.x + d.x * t * 3, o.y + d.y * t * 3, o.z + d.z * t * 3); if (!skip || !skip(w)) return { at: w, t: t * 3, sx: ox + Math.floor(c[0] / SEC), sz: oz + Math.floor(c[2] / SEC) }; } const i = nx[0] < nx[1] ? nx[0] < nx[2] ? 0 : 2 : nx[1] < nx[2] ? 1 : 2; c[i] += s[i]; if (c[i] < 0 || c[i] >= N[i]) return null; t = nx[i]; nx[i] += dt[i]; } return null; };
   E.solid = (n, i, x, y, z) => { const p = PC[n]; if (!p) return false; if (!p.set) { p.set = new Set(); for (let k = p[0] * 4, e = k + p[1] * 4; k < e; k += 4) p.set.add(BV[k] + BV[k + 1] * 32 + BV[k + 2] * 2048); } return p.set.has(x + y * 32 + z * 2048); }; E.centre = n => PC[n] && [PC[n][3], PC[n][4]]; E.odd = n => PC[n] ? PC[n][2] : 0; E.has = n => !!PC[n];
