@@ -2832,8 +2832,8 @@ function loadSkin() {
   // the editor also sends it straight here (its storage can be kept apart from this tab's when it runs in a frame, as on itch.io)
   try { if (window.opener) window.opener.postMessage({ type: 'grug-skin-hello' }, '*'); } catch (e) { }
 }
-addEventListener('message', e => { const d = e.data; if (d && d.type === 'grug-skin' && typeof d.png === 'string' && d.png.startsWith('data:image/png')) setSkin(d.png); });
-addEventListener('storage', e => { if (e.key === SKIN_KEY) loadSkin(); });
+addEventListener('message', e => { const d = e.data; if (d && d.type === 'grug-skin' && !SHOPS.fromEditor(e.source) && typeof d.png === 'string' && d.png.startsWith('data:image/png')) setSkin(d.png); });
+addEventListener('storage', e => { if (e.key === SKIN_KEY && !SHOPS.edited && !SHOPS.skinned) loadSkin(); });
 const VIEW_NEXT = ['Third person', 'Front view', 'First person'];
 function cycleView() { P.view = ((P.view || 0) + 1) % 3; $('camName').textContent = VIEW_NEXT[P.view]; hudDirty = true; }
 // the Minecraft skin layout (64 x 64 units; HD skins are the same layout at twice the pixels) and the model, in skin
@@ -4253,7 +4253,7 @@ function vcSync() { // show / hide the arrow when the context changes (called ev
 }
 // take the mouse. Right after Esc the browser says no for about a second: then it is asked again, quietly
 function grabPointer() {
-  if (isTouch || pad.active || SHOPS.on || SHOPS.busy || document.pointerLockElement === glCanvas || !document.hasFocus()) return;
+  if (isTouch || pad.active || SHOPS.on || SHOPS.busy || SHOPS.editing || document.pointerLockElement === glCanvas || !document.hasFocus()) return;
   const later = () => { clearTimeout(VC.quiet); VC.quiet = setTimeout(() => { if (navigator.userActivation ? navigator.userActivation.isActive : false) grabPointer(); }, 350); };
   try { const r = glCanvas.requestPointerLock(); if (r && r.catch) r.catch(later); } catch (e) { later(); }
 }
@@ -4283,7 +4283,7 @@ function vcMoveTo(x, y, force) {
     VC.over = t;
   }
   vcFire(t, 'pointermove', -1); vcFire(t, 'mousemove', -1);
-  vcHover(t); VC.hot = t === glCanvas && !uiOpen() && (ARCADE.on ? ARCADE.hot : !!LOBBY.keeperAt(VC.x, VC.y)); vcKind();
+  vcHover(t); VC.hot = t === glCanvas && !uiOpen() && (ARCADE.on ? ARCADE.hot : !!LOBBY.keeperAt(VC.x, VC.y) || !ARCADE.on && !!SHOPS.adAt(VC.x, VC.y)); vcKind();
   if (VC.dragEl) vcDragRange(VC.dragEl);
 }
 function vcDragRange(r) { const b = r.getBoundingClientRect(), k = clamp((VC.x - b.left) / Math.max(1, b.width), 0, 1), min = +r.min || 0, max = r.max === '' ? 100 : +r.max, st = +r.step || 1; const v = Math.round((min + (max - min) * k) / st) * st; if (+r.value !== v) { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); } }
@@ -4352,7 +4352,7 @@ addEventListener('wheel', e => { if (!e.isTrusted || !VC.shown || document.point
 document.addEventListener('pointerlockchange', () => {
   const on = document.pointerLockElement === glCanvas; document.documentElement.classList.toggle('vlock', on); vcSync(); const held = VC.held; VC.held = on; if (on || !held) return; VC.escAt = performance.now(); vcHover(null);   // (some browsers also say "let go" when asked twice in a row, without ever having had it)
   // the browser let go: that was Esc, unless the window lost the focus (another tab or program)
-  setTimeout(() => { if (mode !== 'game' || document.pointerLockElement || SHOPS.on || SHOPS.busy) return; if (document.hasFocus() && document.visibilityState === 'visible') ARCADE.esc(); else if (ARCADE.on && !ARCADE.ui) ARCADE.pause(); }, 60);
+  setTimeout(() => { if (mode !== 'game' || document.pointerLockElement || SHOPS.on || SHOPS.busy || SHOPS.editing) return; if (document.hasFocus() && document.visibilityState === 'visible') ARCADE.esc(); else if (ARCADE.on && !ARCADE.ui) ARCADE.pause(); }, 60);
 });
 addEventListener('resize', () => { VC.x = clamp(VC.x, 0, innerWidth - 1); VC.y = clamp(VC.y, 0, innerHeight - 1); vcPlace(); });
 
@@ -6143,10 +6143,10 @@ function keeperAt(cx, cy) {
   if (ARCADE.on || ARCADE.ui) return null; const k = hud.width / innerWidth; for (const e of KEEPERS) { const p = e.pad; if ((P.x - p.x) ** 2 + (P.z - p.z) ** 2 > 400) continue; const a = toScreen(e.x, e.y + 2.5, e.z), b = toScreen(e.x, e.y, e.z); if (!a || !b) continue; const h = Math.abs(b[1] - a[1]), x = cx * k - (a[0] + b[0]) / 2, y = cy * k; if (Math.abs(x) < h * .32 && y > a[1] && y < b[1]) return p; } return null;
 }
 let onPad = null;
-function padTick() { let hit = null; for (const p of WORLD.PADS) { const d = Math.hypot(P.x - p.x, P.z - p.z); if (P.y < 66 && d < p.r + (p === onPad ? .4 : -.1)) hit = p; } if (hit && hit !== onPad && !ARCADE.ui && !SHOPS.on) { playSound('pop'); openPad(hit); } onPad = hit; }
+function padTick() { let hit = null; for (const p of WORLD.PADS) { const d = Math.hypot(P.x - p.x, P.z - p.z); if (P.y < 66 && d < p.r + (p === onPad ? .4 : -.1)) hit = p; } if (hit && hit !== onPad && !ARCADE.ui && !SHOPS.on && !SHOPS.editing) { playSound('pop'); openPad(hit); } onPad = hit; }
 const openPad = p => p.shop ? SHOPS.gate(p.shop) : ARCADE.store(p.tab);   // the market's shelves, or making something (SHOPS)
 const talk = () => { let b = null, bd = 49; for (const p of WORLD.PADS) { const d = (P.x - p.x) ** 2 + (P.z - p.z) ** 2; if (d < bd && (!p.shop || P.z > 51)) { bd = d; b = p; } } if (b) openPad(b); return !!b; };   // E
-const clickWorld = (x, y) => { const p = keeperAt(x, y); if (p) openPad(p); return !!p; };
+const clickWorld = (x, y) => { const p = keeperAt(x, y); if (p) { openPad(p); return true; } return SHOPS.adClick(x, y); };
 function placeNpc(e) {
   e.raise = null; e.turn = 0; const at = (x, z, yaw) => { setPos(e, x, 64.01, z); e.yaw = e.pyaw = e.face = yaw; };
   if (e.role === 'keep') { setPos(e, e.pad.kx, e.pad.ky || 64.51, e.pad.kz); e.yaw = e.pyaw = e.pad.yaw; return; }
@@ -6609,7 +6609,7 @@ function draw(partial, ex, ey, ez, pv) {   // everyone and everything that moves
     const me = meAsChar(), kind = ME.kind; if (kind === 'mc') ME.j = P.j || (P.j = { rs: 0, ls: 0, rh: 0, lh: 0, wt: 0 });
     const tex = kind === 'mc' ? skinTex : ME.tex; if (tex && (kind !== 'kn' || ME.kn)) { putChar(me, tex, partial, ex, ey, ez, false); inMirror(me, tex, partial, ex, ey, ez); }
   }
-  if (!ARCADE.on) drawGear(partial, ex, ey, ez); else if (camState.third && ARCADE.alive()) { emitGear(ME, lerp(P.px, P.x, partial), lerp(P.py, P.y, partial), lerp(P.pz, P.z, partial), ex, ey, ez, FD); drawPets(ex, ey, ez); } drawThings(ex, ey, ez); if (!ARCADE.on) SHOPS.PROPS.draw(ex, ey, ez, SHOPS.away);
+  if (!ARCADE.on) drawGear(partial, ex, ey, ez); else if (camState.third && ARCADE.alive()) { emitGear(ME, lerp(P.px, P.x, partial), lerp(P.py, P.y, partial), lerp(P.pz, P.z, partial), ex, ey, ez, FD); drawPets(ex, ey, ez); } drawThings(ex, ey, ez); if (!ARCADE.on) { SHOPS.PROPS.draw(ex, ey, ez, SHOPS.away); SHOPS.adsDraw(ex, ey, ez); }
 }
 
 /* ---------------- gear: trails, effects and pets (December 2026, the owner's call; bought in the converter's shop,
@@ -6806,7 +6806,7 @@ function overlay(ctx, s) {
   // a portal says its name over its arch once it has one (WORLD.SITES, name)
   for (const p of WORLD.PORTALS) { if (!p.name || ARCADE.on) continue; const dx = p.x - P.x, dz = p.z - P.z; if (dx * dx + dz * dz < 1600) label(p.name, p.x, p.y + p.h + 2.6, p.z, '#fff', fs * 1.8, p); }
   if (ARCADE.on) for (const q of ARCADE.labels) { if (q.off) continue; const dx = q.x - P.x, dz = q.z - P.z; if (dx * dx + dz * dz < (q.far || 1600)) label(q.t, q.x, q.y, q.z, q.c || '#fff', Math.round(fs * (q.s || 1.4)), q); }
-  for (const e of NPCS) {   // names over the other players' heads (near ones)
+  if (!SHOPS.editing) for (const e of NPCS) {   // names over the other players' heads (near ones)
     if (!e.ready || e.gone || (ARCADE.on && ARCADE.hideName(e))) continue; const ax = e.x - P.x, ay = e.y - P.y, az = e.z - P.z, d2 = ax * ax + ay * ay + az * az; if (d2 > 676) continue; const d = Math.sqrt(d2);
     ctx.globalAlpha = clamp(1.4 - d / 26, 0.3, 1); label(e.name, e.x, e.y + (e.look && e.look.bw && e.look.bw.hat ? 2.6 : 2.25), e.z, ARCADE.on ? e.col || '#fff' : e.tag || '#fff', fs, e);
   }
@@ -6819,7 +6819,7 @@ function overlay(ctx, s) {
    Stepping up to a portal calls onPortal(p) once, which opens its panel (ARCADE.gate); nothing stops you. Play there starts that place's
    game (p.site: 'castle', 'village', ...), and outOf(p) sets you down in front of the arch again when you come back. */
 let inPortal = null;
-function onPortal(p) { if (ARCADE.ui) return; playSound('pop'); ARCADE.gate(p); }   // its panel, at the left: you can walk on, through and away
+function onPortal(p) { if (ARCADE.ui || SHOPS.editing) return; playSound('pop'); ARCADE.gate(p); }   // its panel, at the left: you can walk on, through and away
 // set down in front of a portal, facing away from it
 function outOf(p) { const n = Math.sin(p.yaw), c = Math.cos(p.yaw); let d = 6; while (d > 3 && anyBox(p.x + n * d - .5, p.y + .05, p.z + c * d - .5, p.x + n * d + .5, p.y + 2, p.z + c * d + .5)) d -= .4; toSpot(p.x + n * d, p.y + .05, p.z + c * d); P.yaw = p.yaw + PI; P.pitch = -0.02; P.byaw = P.pbyaw = P.yaw; inPortal = p; }
 function playerTick() {
@@ -6859,7 +6859,7 @@ function camera(ex, ey, ez) {
   if (started && !CAM.edit) { if (CAM.fp) CAM.dist = CAM.min; CAM.first = !!CAM.fp; } else CAM.first = false;
   // the subject: the head (1.5 studs above the middle of the body), over the right shoulder in shift lock
   // while you dress, the camera looks at the middle of your body, so the whole character sits in the middle of the view
-  CAM.mid = (CAM.mid || 0) + ((panel ? 1 : 0) - (CAM.mid || 0)) * (1 - Math.exp(-6 * dt));
+  CAM.mid = (CAM.mid || 0) + ((panel || SHOPS.editing ? 1 : 0) - (CAM.mid || 0)) * (1 - Math.exp(-6 * dt));
   const fx = ex, fy = ey - P.eye() + (4.5 - 1.9 * CAM.mid) * STUD, fz = ez, c = -P.pitch, cp = Math.cos(c);
   CAM.sh = (CAM.sh || 0) + ((CAM.shift && !CAM.first ? 1.75 * STUD : 0) - (CAM.sh || 0)) * (1 - Math.exp(-14 * dt));
   // the shoulder, then straight back from it: each stops in front of the first block in its way, with room round it so no block is cut open
@@ -7062,7 +7062,7 @@ function catchUp() {
 setInterval(() => { if (document.hidden) catchUp(); }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
 
-return { ownSkin, dawn, box, dyn: MBA, relamp, wipe, lampK: () => LAMPK, fxOn: () => FX_ON, LIGHTS, setHead, setNpcHead, setAvatar, kind, camera, faceCam, zoomBy: (t0, k) => { CAM.target = clamp(t0 * k, CAM.edit ? CAM.min : 1.7, CAM.max); }, view, camTarget: () => CAM.target, RES: QUALITY.res, RBX,
+return { ownSkin, dawn, box, dyn: MBA, relamp, wipe, lampK: () => LAMPK, fxOn: () => FX_ON, LIGHTS, setHead, setNpcHead, setAvatar, key, kind, camera, faceCam, zoomBy: (t0, k) => { CAM.target = clamp(t0 * k, CAM.edit ? CAM.min : 1.7, CAM.max); }, view, camTarget: () => CAM.target, RES: QUALITY.res, RBX,
   FALL_Y, SPAWN, sky, stunned: () => ARCADE.on && ARCADE.frozen(), start, ready, tick, draw, overlay, fell, esc, onPortal, outOf, toSpot, setShift, NPCS, CAM, ME,
   // for arcade.js
   keeperAt, clickWorld, talk,
@@ -7645,8 +7645,8 @@ css.textContent += `
 const STYLE_IC = { pets: 'paw_print', trails: 'comet', effects: 'stars', wings: 'wing', blades: 'sword', finish: 'explosion' };
 let tab = 'pets', topB = null, shopBack = null;
 function chip() {   // the hub's two buttons: the shop (your Pearls) and the settings
-  if (!topB) { if (!UI.root) buildUI(); topB = document.createElement('div'); topB.id = 'kTop'; topB.innerHTML = `<button id="pearlBtn" aria-label="Shop" tabindex="-1"></button><button id="gearBtn" aria-label="Settings" tabindex="-1">${ic('cog')}</button>`; document.body.appendChild(topB); for (const t of ['mousedown', 'pointerdown', 'touchstart']) topB.addEventListener(t, e => { e.stopPropagation(); if (t === 'mousedown') e.preventDefault(); }); buttons(topB, { pearlBtn: () => UI.Panel.kind === 'store' ? shut() : store(), gearBtn: () => settings() }); }
-  const h = PEARLS.on() ? `${ic('sphere', '#FF8FC2')}${short(PEARLS.balance())}` : ic('shopping_bag'), b = topB.firstChild; if (b.h !== h) b.innerHTML = b.h = h; topB.classList.toggle('on', !API.on && !API.building && !API.ui && !SHOPS.on); SHOPS.backBtn();
+  if (!topB) { if (!UI.root) buildUI(); topB = document.createElement('div'); topB.id = 'kTop'; topB.innerHTML = `${/^https?:$/.test(location.protocol) ? `<button id="editBtn" aria-label="Customize" tabindex="-1">${ic('clothes_hanger')}<span>Customize</span></button>` : ''}<button id="pearlBtn" aria-label="Shop" tabindex="-1"></button><button id="gearBtn" aria-label="Settings" tabindex="-1">${ic('cog')}</button>`; document.body.appendChild(topB); for (const t of ['mousedown', 'pointerdown', 'touchstart']) topB.addEventListener(t, e => { e.stopPropagation(); if (t === 'mousedown') e.preventDefault(); }); buttons(topB, { editBtn: () => SHOPS.edit(), pearlBtn: () => UI.Panel.kind === 'store' ? shut() : store(), gearBtn: () => settings() }); }
+  const h = PEARLS.on() ? `${ic('sphere', '#FF8FC2')}${short(PEARLS.balance())}` : ic('shopping_bag'), b = topB.querySelector('#pearlBtn'); if (b.h !== h) b.innerHTML = b.h = h; topB.classList.toggle('on', !API.on && !API.building && !API.ui && !SHOPS.on && !SHOPS.editing); SHOPS.backBtn();
 }
 function store(at, then) {
   if (API.building) return; if (!UI.root) buildUI(); shopBack = then || null; if (at) tab = at; else if (API.on) tab = keyNow; if (!PEARLS.on() && !MODES[tab]) tab = 'castle'; shelf(); chip();
@@ -8053,27 +8053,32 @@ const PROPS = (() => {
 })();
 
 /* ---------------- VIEW: cameras that aren't the player's ---------------- */
-const API = { on: false, kind: '', busy: false, away: '' }, TAU2 = Math.PI * 2, lerpA = (a, b, k) => { let d = (b - a) % TAU2; if (d > PI) d -= TAU2; if (d < -PI) d += TAU2; return a + d * k; };
+const API = { on: false, kind: '', busy: false, away: '', editing: false }, TAU2 = Math.PI * 2, lerpA = (a, b, k) => { let d = (b - a) % TAU2; if (d > PI) d -= TAU2; if (d < -PI) d += TAU2; return a + d * k; };
 const S_ = k => k * k * (3 - 2 * k), V0 = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, t: .5, cx: 0, cy: 0 };
 let cur = Object.assign({}, V0), move = null, hold = null;   // cur: what is on the screen; move: where it is going; hold(): the view it stays on (null: the player's own)
-const toPlayer = () => { const c = LOBBY.camera(lerp(P.px, P.x, PT), lerp(P.py, P.y, PT) + P.eye(), lerp(P.pz, P.z, PT)); return { x: c.x, y: c.y, z: c.z, yaw: c.yaw, pitch: c.pitch, t: Math.tan((opts.fov || 70) * PI / 360), cx: 0, cy: 0 }; };
+const toPlayer = () => { if (API.editing || EDV.k) editV(); const c = LOBBY.camera(lerp(P.px, P.x, PT), lerp(P.py, P.y, PT) + P.eye(), lerp(P.pz, P.z, PT)); return { x: c.x, y: c.y, z: c.z, yaw: c.yaw, pitch: c.pitch, t: Math.tan((opts.fov || 70) * PI / 360), cx: EDV.x, cy: EDV.y }; };
+const EDV = { x: 0, y: 0, k: 0 };   // where you stand on the screen while the editor has part of it (0, 0: the middle)
 let PT = 1;
 /* a smooth run through a few places, as Sketch's own: curves that never overshoot, so the camera can't tip over. keys: V, all but the first may be functions */
 function steady(y) { const n = y.length - 1, d = [], m = []; for (let i = 0; i < n; i++) d.push(y[i + 1] - y[i]); m[0] = d[0]; m[n] = d[n - 1]; for (let i = 1; i < n; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 / (1 / d[i - 1] + 1 / d[i]); return e => { const i = Math.min(n - 1, Math.floor(e * n)), t = e * n - i, a = t * t, b = a * t; return y[i] * (2 * b - 3 * a + 1) + m[i] * (b - 2 * a + t) + y[i + 1] * (3 * a - 2 * b) + m[i + 1] * (b - a); }; }
-function fly(keys, ms, then) {
+function fly(keys, ms, then, real) {   // real: on the clock, however few frames there are
   if (move) move.end(true); return new Promise(res => {
     let t = 0, last = 0, over = false; const end = cut => { if (over) return; over = true; if (move === me) move = null; if (!cut && then) then(); res(!cut); };
-    const me = move = { end, step(now) { if (last) t = Math.min(1, t + Math.min(60, now - last) / ms); last = now; const K = keys.map(k => typeof k === 'function' ? k() : k), e = S_(t); let was = K[0].yaw; for (const k of K) { k.yaw = lerpA(was, k.yaw, 1); was = k.yaw; } for (const f in V0) cur[f] = steady(K.map(k => k[f]))(e); if (t >= 1) end(); } };
+    const me = move = { end, step(now) { if (last) t = Math.min(1, t + Math.min(real ? 400 : 60, now - last) / ms); last = now; const K = keys.map(k => typeof k === 'function' ? k() : k), e = S_(t); let was = K[0].yaw; for (const k of K) { k.yaw = lerpA(was, k.yaw, 1); was = k.yaw; } for (const f in V0) cur[f] = steady(K.map(k => k[f]))(e); if (t >= 1) end(); } };
     if (CALM) { t = 1; } });
 }
 const PROJ = new Float32Array(16), ROT = new Float32Array(16), CAMV = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, proj: PROJ, rot: null };
 function proj(px, py, sx, sy, near, far) { PROJ.fill(0); PROJ[0] = px; PROJ[5] = py; PROJ[8] = sx; PROJ[9] = sy; PROJ[10] = (far + near) / (near - far); PROJ[11] = -1; PROJ[14] = 2 * far * near / (near - far); }
 // asked by drawWorld each frame: the camera to use, or null for the player's
 function cam(partial) {
-  if (!API.on) return null; const now = performance.now(); PT = partial;
+  if (!API.on) { if (!API.editing && EDV.k < .002) return null; PT = partial; Object.assign(cur, toPlayer()); return lens(); }
+  const now = performance.now(); PT = partial;
   if (API.kind === 'room') { camState.third = false; return CAMV; }
   if (move) move.step(now); else if (hold) Object.assign(cur, hold()); if (!API.on) return null;
-  CAMV.x = cur.x; CAMV.y = cur.y; CAMV.z = cur.z; CAMV.yaw = cur.yaw; CAMV.pitch = cur.pitch; CAMV.rot = null; camState.third = true; const a = glCanvas.width / glCanvas.height; proj(1 / (cur.t * a), 1 / cur.t, -cur.cx, -cur.cy, .05, 7000); return CAMV;
+  camState.third = true; return lens();
+}
+function lens() {   // cur, as drawWorld wants it
+  CAMV.x = cur.x; CAMV.y = cur.y; CAMV.z = cur.z; CAMV.yaw = cur.yaw; CAMV.pitch = cur.pitch; CAMV.rot = null; const a = glCanvas.width / glCanvas.height; proj(1 / (cur.t * a), 1 / cur.t, -cur.cx, -cur.cy, .05, 7000); return CAMV;
 }
 // where a spot in the world lands on the page for a view V (px)
 function onScreen(v, x, y, z) { const dx = x - v.x, dy = y - v.y, dz = z - v.z, c = Math.cos(v.yaw), s = Math.sin(v.yaw), X = dx * c - dz * s, Z1 = dx * s + dz * c, cp = Math.cos(v.pitch), sp = Math.sin(v.pitch), Y = dy * cp + Z1 * sp, Z = -(Z1 * cp - dy * sp), w = Math.max(.05, Z), a = innerWidth / innerHeight; return [(X / (w * v.t * a) + v.cx + 1) / 2 * innerWidth, (1 - Y / (w * v.t) - v.cy) / 2 * innerHeight]; }
@@ -8097,10 +8102,14 @@ const mark = k => { for (const c of ['staged', 'ugc']) document.documentElement.
 function enterView(kind) { API.on = true; API.kind = kind; showHUD = false; hudDirty = true; if (hctx) hctx.clearRect(0, 0, hud.width, hud.height); HUDS.all = true; if (document.pointerLockElement) document.exitPointerLock(); LOBBY.setShift(false); LOBBY.CAM.fp = false; halt(); mark(kind === 'stage' ? 'staged' : 'ugc'); ARCADE.chip(); }
 function toGame() { API.on = false; API.kind = ''; hold = move = null; showHUD = true; hudDirty = true; HUDS.all = true; mark(''); halt(); LOBBY.dawn(); ARCADE.chip(); }
 function stage(r, quick) {   // → on the stage. From the game it is a cut (the page covers it); from the shops' street, a flight back
-  if (r) rect = r; if (ARCADE.building) return new Promise(ok => setTimeout(ok, 200)).then(() => stage(r, quick)); if (ARCADE.ui || ARCADE.dock) ARCADE.shut(); if (ARCADE.on) ARCADE.leave(); const from = API.on && API.kind === 'street' && !quick; enterView('stage'); API.kind = 'stage'; hold = stageV; spin = !CALM;
+  if (r) rect = r; if (ARCADE.building) return new Promise(ok => setTimeout(ok, 200)).then(() => stage(r, quick)); if (ARCADE.ui || ARCADE.dock) ARCADE.shut(); if (ARCADE.on) ARCADE.leave(); editEnd(true); const from = API.on && API.kind === 'street' && !quick; enterView('stage'); API.kind = 'stage'; hold = stageV; spin = !CALM;
   if (!from) { LOBBY.toSpot(0.5, G0 + .01, HOME_Z); P.yaw = 0; P.pitch = -.02; P.byaw = P.pbyaw = PI - .35; held = performance.now(); move = null; return Promise.resolve(); }
   walkTo(HOME_Z, PI); const a = Object.assign({}, cur), s = streetV(); return fly([a, () => Object.assign(stageV(), { x: -8.5, y: G0 + 5.5, z: (s.z + HOME_Z) / 2 + 2, yaw: -PI / 2, pitch: -.36, t: .52, cx: 0, cy: 0 }), stageV], 1900);
 }
+// the first time the page opens (the owner's call, December 17, 2026): down out of the sky to you, 1.7 seconds, with nothing else on the screen; the
+// page shows itself when this is done. arriveV: where it starts (static/skins-intro.webp, what the page shows until then, is a picture of it)
+const arriveV = () => ({ x: P.x + 15, y: G0 + 30, z: P.z + 34, yaw: .42, pitch: -.5, t: .72, cx: 0, cy: 0 });
+function arrive(r) { stage(r, true); const a = arriveV(); Object.assign(cur, a); held = performance.now() + 1700; return fly([a, () => { const v = stageV(); return Object.assign({}, v, { x: v.x + 3.4, y: v.y + 4.2, z: v.z + 7, yaw: .26, pitch: -.34, t: (v.t + .72) / 2, cx: v.cx * .4, cy: v.cy * .4 }); }, stageV], 1700, null, true); }
 function play() {   // off the stage and into the game, in one move of the camera
   if (!API.on) return; const a = Object.assign({}, cur); P.yaw = 0; P.pitch = -.08; LOBBY.CAM.was = undefined; hold = null; spin = false; mark(''); document.documentElement.classList.add('arriving'); fly([a, toPlayer], 1100, () => { document.documentElement.classList.remove('arriving'); toGame(); });
 }
@@ -8162,7 +8171,7 @@ const loadFrame = () => boot2 || (boot2 = new Promise((ok, no) => {
   const f = frameEl = document.createElement('iframe'); f.id = 'ugcFrame'; f.title = 'Make UGC'; f.allow = 'fullscreen'; f.src = (API.sketch || '/sketch/') + '?in'; f.onload = () => { const w = f.contentWindow; let n = 0; const look = () => { if (w.GrugSketch) { sk = w.GrugSketch; sk.started.then(() => ok(sk), no); } else if (++n > 200) no(new Error('Sketch did not load')); else setTimeout(look, 50); }; look(); }; f.onerror = () => no(new Error('Sketch did not load')); document.body.appendChild(f); }));
 /* open: kind null (the street, to choose) or 'hair' / 'draw'. where: 'page' (the page around this one, or /ugc/) or 'game' (someone playing walked up to it) */
 async function ugc(kind, where) {
-  if (API.busy) return; API.busy = true; from = where || 'page'; const was = API.on ? API.kind : 'game';
+  if (API.busy) return; editEnd(true); API.busy = true; from = where || 'page'; const was = API.on ? API.kind : 'game';
   try {
     if (from === 'game') backTo = [P.x, P.y, P.z, P.yaw]; if (isOpenPanel()) ARCADE.shut(); if (document.pointerLockElement) document.exitPointerLock(); const ready = loadFrame();
     if (from === 'page') { enterView('street'); const v = streetV(), a = Object.assign({}, cur); hold = streetV; street.to = street.face = 0;
@@ -8179,6 +8188,119 @@ function close() {   // out of Sketch: back to whoever sent you
   if (API.page) API.page.ugcExit(); else (window.top || window).location.href = '/skins/';
 }
 
+/* ---------------- EDITOR: the character editor beside you, in the hub (the owner's call, December 17, 2026) ----------------
+   /roblox-to-minecraft/convert/?in (the site's all-in-one character editor, its panel alone) in a frame over the right of the window (the
+   bottom, on a phone held upright). The world beside it is this one, live, wherever you happen to stand: you can walk while you dress. Only
+   in the hub: the button (Customize, chip() in arcade) isn't there in a game, and edit() says no. What the editor would tell its own stage
+   comes here as messages (grug-avatar, grug-head, grug-skin...), the same ones the converter's lobby takes. */
+const ED = { el: null, ready: null, skin: '', face: null, play: 0, seq: 0, drag: null };
+const portraitE = () => !(innerWidth >= 600 && innerWidth >= innerHeight);
+const edSize = () => portraitE() ? { w: innerWidth, h: Math.round(innerHeight * .56) } : { w: Math.round(clamp(innerWidth * .4, 330, 640)), h: innerHeight };
+function editV() {   // each frame: you slide to the middle of what is left of the window
+  const s = edSize(), k = EDV.k += ((API.editing ? 1 : 0) - EDV.k) * Math.min(1, CALM ? 1 : .16); if (!API.editing && EDV.k < .002) EDV.k = 0; EDV.x = portraitE() ? 0 : -s.w / innerWidth * k; EDV.y = portraitE() ? s.h / innerHeight * k : 0;
+}
+function edFit() {   // far enough back that all of you shows in that part
+  const s = edSize(), t = Math.tan((opts.fov || 70) * PI / 360), fw = portraitE() ? 1 : 1 - s.w / innerWidth, fh = portraitE() ? 1 - s.h / innerHeight : 1, a = innerWidth / innerHeight; return clamp(Math.max(1.8 / (2 * t * fh * .62), 1.5 / (2 * t * a * fw * .7)), 1.7, 9);
+}
+const edLay = () => { if (!ED.el) return; const s = edSize(), p = portraitE(), H = document.documentElement; Object.assign(ED.el.style, p ? { left: 0, top: innerHeight - s.h + 'px', width: '100%', height: s.h + 'px', borderRadius: '20px 20px 0 0' } : { left: innerWidth - s.w + 'px', top: 0, width: s.w + 'px', height: '100%', borderRadius: 0 }); H.style.setProperty('--edw', (p ? 0 : s.w) + 'px'); H.style.setProperty('--edh', (p ? s.h : 0) + 'px'); };
+addEventListener('resize', () => { if (API.editing) { edLay(); LOBBY.CAM.target = edFit(); } });
+const edFrame = () => ED.ready || (ED.ready = new Promise((ok, no) => {
+  const f = ED.el = document.createElement('iframe'); f.id = 'edFrame'; f.title = 'Customize'; f.allow = 'fullscreen'; f.src = '/roblox-to-minecraft/convert/?in'; f.onerror = () => no(new Error('editor')); const late = setTimeout(() => no(new Error('editor: slow')), 60000);
+  f.onload = () => { const E = f.contentWindow.GrugEditor; if (!E) return no(new Error('editor')); E.ready.then(() => { clearTimeout(late); ok(E); }, no); }; document.body.appendChild(f); edLay(); }));
+async function edit() {
+  if (!can || API.editing || API.busy || ARCADE.on || ARCADE.building || API.on && API.kind !== 'stage') return false;   // the hub, or on the way into it from the page
+  if (isOpenPanel()) ARCADE.shut(); if (document.pointerLockElement) document.exitPointerLock(); const C = LOBBY.CAM, H = document.documentElement; LOBBY.setShift(false); C.fp = false; if (!API.on) halt();
+  API.editing = true; ED.play = C.target; C.target = edFit(); P.pitch = -.06; if (!API.on) P.byaw = P.pbyaw = P.yaw + PI - .3; const who = !API.edited && API.page && API.page.who ? API.page.who() : null, seq = ++ED.seq;
+  const worn = who || ED.ready ? null : wornNow(), here = edFrame(); H.classList.add('editing', 'edwait'); edLay(); ARCADE.chip();
+  try { const E = await here; if (seq !== ED.seq || !API.editing) return false; if (who || !ED.open || !API.edited) { ED.open = API.edited = true; LOBBY.ME.over = false; await E.open(who, await worn); } H.classList.remove('edwait'); ED.el.contentWindow.focus(); return true; }
+  catch (e) { console.error(e); if (ED.el) ED.el.remove(); ED.el = ED.ready = null; ED.open = false; editEnd(true); return false; }
+}
+function editEnd(quiet) {
+  if (!API.editing) return; API.editing = false; ED.seq++; ED.drag = null; document.documentElement.classList.remove('editing', 'edwait'); LOBBY.CAM.target = ED.play || 4.4; halt(); window.focus(); if (!quiet) ARCADE.chip();
+}
+// what you came in (the game's own page): the editor starts from it when nothing has been made there yet
+async function wornNow() { try { let own = null; try { own = JSON.parse(localStorage.getItem('grug.mcskin.test.v1') || 'null'); } catch (e) {} if (own && own.png) return own.png; const i = await ASSET.img('you-skin.png'), c = LOBBY.cnv(i.naturalWidth || i.width, i.naturalHeight || i.height); c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL('image/png'); } catch (e) { return null; } }
+const fromEditor = src => !!(ED.el && src === ED.el.contentWindow);
+// what the page behind takes back: your Minecraft skin, if you changed it. null: nothing to take
+async function editedSkin() { if (!API.edited || !ED.open) return null; const E = await ED.ready, r = await E.result(); return r.body === 'mc' && r.changed ? r.skin : null; }
+// the skin as the editor has it, with the face it draws on a Minecraft head (only here: never in the skin you download)
+function edSkin() {
+  const n = ++ED.n || (ED.n = 1), i = new Image(); i.onload = () => { if (n !== ED.n || !API.edited) return; let pic = i; if (ED.face && !LOBBY.ME.mcRound) { pic = LOBBY.cnv(512, 512); const x = pic.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(i, 0, 0, 512, 512); x.imageSmoothingEnabled = true; x.drawImage(ED.face, 64, 64, 64, 64); }
+    gl.bindTexture(gl.TEXTURE_2D, skinTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic); gl.bindTexture(gl.TEXTURE_2D, atlasTex); }; if (ED.skin) i.src = ED.skin;
+}
+const asPic = t => { if (!t) return null; if (t instanceof ImageData) { const c = LOBBY.cnv(t.width, t.height); c.getContext('2d').putImageData(t, 0, 0); return c; } return t; };
+addEventListener('message', e => {
+  if (!fromEditor(e.source)) return; const d = e.data || {}, ME = LOBBY.ME; if (d.type === 'grug-done') return editEnd(); if (d.type === 'grug-shop') { editEnd(true); ugc(d.kind === 'hair' ? 'hair' : 'draw', 'game'); return; }
+  if (!API.edited) return;   // the page has put its own skin back on you
+  if (d.type === 'grug-key') editKey(d); else if (d.type === 'grug-avatar') LOBBY.setAvatar(d.av); else if (d.type === 'grug-head') LOBBY.setHead(d);
+  else if (d.type === 'grug-mchead') { ME.mcRound = !!d.round; edSkin(); } else if (d.type === 'grug-mcface') { ED.face = asPic(d.tex); edSkin(); } else if (d.type === 'grug-skin' && /^data:image\/png/.test(d.png || '')) { ED.skin = d.png; edSkin(); }
+  else if (d.type === 'grug-orbit-spin') LOBBY.CAM.spin = { from: P.yaw, at: performance.now(), ms: d.ms || 2800 };
+});
+function editKey(d) { if (!API.editing || API.on) return; if (d.down && d.code === 'KeyR') return; if (/^Shift/.test(d.code)) return; if (!LOBBY.key(d.code, !!d.down, !!d.repeat)) { if (KEYMAP[d.code]) input[KEYMAP[d.code]] = d.down ? 1 : 0; else if (d.code === 'Space') input.jump = !!d.down; } }
+// the mouse is the page's own while you dress: hold either button on the world and drag to turn round
+for (const t of ['mousedown', 'mousemove', 'mouseup', 'contextmenu']) addEventListener(t, e => {
+  if (!API.editing) return; if (t === 'contextmenu') return e.preventDefault();
+  if (t === 'mousedown') { if (e.target !== glCanvas) return; e.preventDefault(); e.stopImmediatePropagation(); window.focus(); ED.drag = [e.clientX, e.clientY]; document.documentElement.classList.add('edgrab'); }
+  else if (t === 'mousemove') { if (!ED.drag) return; e.stopImmediatePropagation(); P.yaw -= (e.clientX - ED.drag[0]) * .0075; P.pitch = clamp(P.pitch - (e.clientY - ED.drag[1]) * .005, -1.2, 1.2); ED.drag = [e.clientX, e.clientY]; }
+  else { ED.drag = null; document.documentElement.classList.remove('edgrab'); }
+}, true);
+addEventListener('keydown', e => { if (API.editing && e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) editEnd(); } }, true);
+
+/* ---------------- ADS: billboards for the itch.io packs, round the hub (the owner's call, December 17, 2026) ----------------
+   Ten boards, the same face both sides. Each shows one pack (its cover, name and price) for AD_MS (8 seconds), then flips to another, and
+   goes through every pack there is in an order of its own, drawn at random. They turn one after another, never together, and no two show the
+   same pack at once. A click (or a tap) opens that pack on itch.io in a new tab. The list, titles and prices are the live ones
+   (/api/itch-assets), the covers our own copies (static/ads/lobby/, src/itch/covers.py).
+   Every pack is drawn once, on one picture (ADS.tex, AD_COLS across), so a turn only moves which part of it a board shows. Nothing shows until
+   the list is here, and never in a game.
+   BOARDS: x, z, which way it faces (yaw: 0 is south), its size. ON THE GRASS OR IN A FLOWERBED, NEVER ON A PATH OR THE PLAZA (the owner's
+   rule), and not between the plaza and the two shops (the street view looks across there). */
+const BOARDS = [[-12, -30, .2, 1], [12, -30, -.2, 1], [-38.5, -25.5, 1, 1.4], [38.5, -25.5, -1, 1.4], [-29, -38, .64, 1.4], [29, -38, -.64, 1.4], [-46.5, -7, .75, 1.3], [46.5, -7, -.75, 1.3], [-38.5, 25.5, 2.15, 1.4], [38.5, 25.5, -2.15, 1.4]];
+const AD_W = 4.4, AD_Y = 1.7, AD_MS = 8000, AD_FLIP = 460, AD_COLS = 8, AD_PX = 384;
+const ADS = { list: [], rows: 1, tex: null, dark: null, face: -1, frame: -1, on: BOARDS.map(([x, z, a, k]) => ({ x, z, k, c: Math.cos(a), s: Math.sin(a), y: G0, pack: -1, next: -1, due: 0, flip: 0, bag: [], seen: 0 })) };
+const mixed = n => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// the board's next pack: the first in its own shuffled pile that no other board has up (or is about to)
+function adNext(b) { if (!b.bag.length) b.bag = mixed(ADS.list.length); let i = b.bag.findIndex(n => n !== b.pack && !ADS.on.some(o => o !== b && (o.pack === n || o.next === n))); if (i < 0) i = 0; return b.bag.splice(i, 1)[0]; }
+async function adsMake() {
+  if (!can) return; const get = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null), [mine, live] = await Promise.all([get('/static/ads/lobby/index.json'), get('/api/itch-assets')]); if (!mine) return;
+  const now = new Map(((live && live.items) || []).map(p => [String(p.url).replace(/\/$/, '').split('/').pop(), p])), all = mine.filter(p => !now.size || now.has(p.slug)).map(p => Object.assign({}, p, now.has(p.slug) ? { title: now.get(p.slug).title, price: now.get(p.slug).price } : null));
+  const pics = (await Promise.all(all.map(async p => { const im = new Image(); im.src = `/static/ads/lobby/${p.slug}.webp`; try { await im.decode(); return [p, im]; } catch (e) { return null; } }))).filter(Boolean).slice(0, 80); if (!pics.length) return;
+  try { await document.fonts.load('900 40px "Schibsted Grotesk"'); } catch (e) {}
+  ADS.rows = Math.ceil(pics.length / AD_COLS); const sheet = LOBBY.cnv(AD_COLS * AD_PX, ADS.rows * AD_PX), x = sheet.getContext('2d'); pics.forEach(([p, im], i) => { x.save(); x.translate(i % AD_COLS * AD_PX, (i / AD_COLS | 0) * AD_PX); x.scale(AD_PX / 512, AD_PX / 512); adPaint(x, p, im); x.restore(); });
+  const q = (P4, N, UV) => { const b = P4.map((p, i) => GFX.oVert(p[0], p[1], p[2], UV[i][0], UV[i][1], N[0], N[1], N[2], 0, 0, 0, 0, 0, 0, -1, 0, 1, 0)); GFX.oIdx(b[0], b[1], b[2]); GFX.oIdx(b[0], b[2], b[3]); }, w = AD_W / 2, y0 = AD_Y, y1 = AD_Y + AD_W, e = .006, FUV = [[e, 1 - e], [1 - e, 1 - e], [1 - e, e], [e, e]];
+  GFX.begin(); q([[-w, y0, .16], [w, y0, .16], [w, y1, .16], [-w, y1, .16]], [0, 0, 1], FUV); q([[w, y0, -.16], [-w, y0, -.16], [-w, y1, -.16], [w, y1, -.16]], [0, 0, -1], FUV); ADS.face = GFX.end();
+  GFX.begin(); const T = k => Array(4).fill([(k + .5) / 2, .5]), box = (a, b, c, d, e, f, k) => { q([[a, b, c], [a, b, f], [a, e, f], [a, e, c]], [-1, 0, 0], T(k)); q([[d, b, f], [d, b, c], [d, e, c], [d, e, f]], [1, 0, 0], T(k)); q([[d, b, c], [a, b, c], [a, e, c], [d, e, c]], [0, 0, -1], T(k)); q([[a, b, f], [d, b, f], [d, e, f], [a, e, f]], [0, 0, 1], T(k)); q([[a, e, c], [a, e, f], [d, e, f], [d, e, c]], [0, 1, 0], T(k)); q([[a, b, f], [a, b, c], [d, b, c], [d, b, f]], [0, -1, 0], T(k)); };
+  box(-w - .14, y0 - .14, -.14, w + .14, y1 + .14, .14, 0); for (const s of [-1.7, 1.7]) box(s - .14, -1, -.12, s + .14, y0 - .1, .12, 1); ADS.frame = GFX.end();
+  const d = LOBBY.cnv(2, 1), dx = d.getContext('2d'); dx.fillStyle = INK; dx.fillRect(0, 0, 1, 1); dx.fillStyle = WOOD; dx.fillRect(1, 0, 1, 1); ADS.dark = LOBBY.glTex(d, false);
+  ADS.list = pics.map(p => p[0]); const t = performance.now(), gap = AD_MS / BOARDS.length; mixed(BOARDS.length).forEach((n, turn) => { const b = ADS.on[n]; b.y = Math.max(G0, adGround(b)); b.pack = adNext(b); b.due = t + AD_MS + turn * gap; const px = 1.7 * b.k; for (const s of [-px, px]) SOLIDS.push(b.x + b.c * s - .2, b.y, b.z - b.s * s - .2, b.x + b.c * s + .2, b.y + AD_Y * b.k, b.z - b.s * s + .2); });
+  ADS.tex = LOBBY.glTex(sheet, true);
+}
+const adGround = b => { const X = Math.floor(b.x), Z = Math.floor(b.z); for (let y = G0 + 4; y > G0 - 3; y--) { const id = getB(X, y - 1, Z); if (id && OPQ[id]) return y; } return G0; };
+function adPaint(x, p, im) {   // a pack's poster, 512 x 512: its cover, its name, its price
+  const F = s => `900 ${s}px "Schibsted Grotesk",sans-serif`; x.drawImage(im, 0, 0, 512, 406); x.fillStyle = '#ffffff'; x.fillRect(0, 400, 512, 112); x.textBaseline = 'middle';
+  const price = !p.price || /free|^\$?0(\.00)?$/i.test(p.price) ? 'Free' : p.price; x.font = F(42); const pw = x.measureText(price).width + 40; x.fillStyle = LIME; x.beginPath(); x.roundRect(512 - 20 - pw, 424, pw, 64, 32); x.fill(); x.fillStyle = INK; x.textAlign = 'center'; x.fillText(price, 512 - 20 - pw / 2, 457);
+  const name = p.title.split(' - ')[0], room = 512 - 20 - pw - 20 - 24, words = name.split(' '); let s = 38, rows; for (;; s -= 2) { x.font = F(s); rows = ['']; for (const w of words) { const t = (rows[rows.length - 1] + ' ' + w).trim(); if (x.measureText(t).width > room && rows[rows.length - 1]) rows.push(w); else rows[rows.length - 1] = t; } if (s <= 20 || rows.length < 3 && rows.every(r => x.measureText(r).width <= room)) break; }
+  x.textAlign = 'left'; rows.slice(0, 2).forEach((r, k, a) => x.fillText(r, 24, 457 + (k - (a.length - 1) / 2) * s * 1.06));
+}
+// a board's turn: how wide its face is now (1: flat on, 0: edge on, when the pack changes)
+function adTurn(b, t) {
+  if (b.flip) { const k = (t - b.flip) / AD_FLIP; if (k >= .5 && b.next >= 0) { b.pack = b.next; b.next = -1; } if (k >= 1) { b.flip = 0; return 1; } return CALM ? 1 : Math.max(.02, Math.abs(Math.cos(k * PI))); }
+  if (t >= b.due && ADS.list.length > 1) { b.next = adNext(b); b.flip = t; while (b.due <= t) b.due += AD_MS; } return 1;   // (its own place in the round is kept, also after a while away)
+}
+function adsDraw(ex, ey, ez) {   // every frame first, then every face: two things for the graphics card, however many boards
+  if (!ADS.tex) return; const t = performance.now(), L = ADS.on; let any = 0; for (const b of L) { b.w = adTurn(b, t); const x = b.x - ex, z = b.z - ez; any += b.seen = x * x + z * z < 14400 && GFX.seen(x, b.y + 4 * b.k - ey, z, 4.4 * b.k) ? 1 : 0; } if (!any) return;
+  for (let f = 0; f < 2; f++) for (const b of L) { if (!b.seen) continue; const o = GFX.add(f ? ADS.face : ADS.frame, f ? ADS.tex : ADS.dark); if (o < 0) return; const D = GFX.I, k = b.k, w = f ? k * b.w : k; D[o] = b.c * w; D[o + 1] = 0; D[o + 2] = b.s * k; D[o + 3] = b.x - ex; D[o + 4] = 0; D[o + 5] = k; D[o + 6] = 0; D[o + 7] = b.y - ey; D[o + 8] = -b.s * w; D[o + 9] = 0; D[o + 10] = b.c * k; D[o + 11] = b.z - ez; GFX.light(o, 15, 12); if (f) { D[o + 20] = 1 / AD_COLS; D[o + 21] = 1 / ADS.rows; D[o + 22] = b.pack % AD_COLS / AD_COLS; D[o + 23] = (b.pack / AD_COLS | 0) / ADS.rows; } }
+}
+// which board's pack is at this spot of the window, if it is near enough to read
+function adAt(cx, cy) {
+  if (!ADS.tex || API.on || API.editing || ARCADE.on || ARCADE.ui) return null; const k = hud.width / innerWidth, X = cx * k, Y = cy * k; let best = null, bd = 60;
+  for (const b of ADS.on) { const d = Math.hypot(b.x - P.x, b.z - P.z); if (!b.seen || d > bd) continue; const w = AD_W / 2 * b.k, q = [[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([m, h]) => toScreen(b.x + b.c * w * m, b.y + (AD_Y + h * AD_W) * b.k, b.z - b.s * w * m)); if (q.some(p => !p)) continue;
+    let plus = 0, minus = 0; q.forEach((p, n) => { const r = q[(n + 1) % 4]; (r[0] - p[0]) * (Y - p[1]) - (r[1] - p[1]) * (X - p[0]) > 0 ? plus++ : minus++; }); if (!plus || !minus) { best = ADS.list[b.pack]; bd = d; } } return best;
+}
+function adClick(cx, cy) {
+  const p = adAt(cx, cy); if (!p) return false; if (document.pointerLockElement) document.exitPointerLock(); window.open(p.url, '_blank', 'noopener'); if (API.page && API.page.ad) API.page.ad(p.slug); return true;
+}
+
 /* ---------------- the keepers: step up to one, click them or press E ---------------- */
 function gate(k) {
   const s = SHOP[k], ac = k === 'hair' ? ['#9BE338', '#1F1A17', 'scissors'] : ['#2F4BE0', '#FFFFFF', 'clothes_hanger']; ARCADE.card(`<div class="arcCard gate" style="--ac:${ac[0]};--on:${ac[1]};--glow:${ac[0]}"><div class="cover">${KIT_IC(ac[2])}</div><button class="arcX" id="aX" aria-label="Close">${KIT_IC('cross')}</button><div class="nm"><h2 class="fun">${s.name}</h2></div><button class="go" id="aGo">${KIT_IC('play')}${k === 'hair' ? 'Make hair' : 'Make accessories'}</button></div>`, 'ugc', () => { if (can) ugc(k, 'game'); else window.open('https://grugdigital.com/ugc/#' + (k === 'hair' ? 'hair' : 'accessories'), '_blank', 'noopener'); });
@@ -8188,26 +8310,32 @@ const can = /^https?:$/.test(location.protocol);   // opened as a file there is 
 /* ---------------- what the page around this one may do ---------------- */
 const READY = new Promise(r => { API.begun = r; });
 async function ready() {   // called once the hub is up
-  PROPS.make().catch(e => console.error(e)); const st = document.createElement('style');
+  PROPS.make().then(adsMake).catch(e => console.error(e)); const st = document.createElement('style');
   st.textContent = `html.staged body>*:not(#gl),html.ugc body>*:not(#gl):not(#ugcFrame),html.arriving #kTop,html.arriving #kDisc,html.arriving #arc,html.arriving #touch,html.arriving #hud{display:none!important}html.staged,html.ugc,html.ugc *{cursor:auto!important}
 #ugcFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:30;color-scheme:light;background:none;opacity:0;pointer-events:none;transition:opacity .25s}#ugcFrame.on{opacity:1;pointer-events:auto}html:not(.ugc):not(.staged) #ugcFrame:not(.on){visibility:hidden}
 html.waiting::after{content:"";position:fixed;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;border:7px solid rgba(255,255,255,.35);border-top-color:#9BE338;z-index:31;animation:ugcSpin .8s linear infinite}@keyframes ugcSpin{to{transform:rotate(1turn)}}
 #sLook{outline:none!important}#arcPanel.side{padding-top:calc(var(--st) + 70px)!important}#kDisc{position:fixed;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 12px);z-index:5;display:none;align-items:center;gap:9px;height:48px;box-sizing:border-box;padding:0 16px 0 7px;border-radius:99px;background:#5865F2;color:#fff;text-decoration:none;cursor:pointer}#kDisc.on{display:flex}html:not(.vlock) #kDisc:hover,#kDisc.vc-hov{background:#6d78f5;outline:none!important}#kDisc svg{width:34px;height:34px;box-sizing:border-box;padding:6px;border-radius:50%;background:rgba(255,255,255,.16);fill:#fff;flex:none}#kDisc span{display:flex;flex-direction:column;gap:3px;white-space:nowrap}#kDisc b{display:flex;align-items:center;gap:6px;font-size:16px;line-height:1;font-weight:800}#kDisc b[hidden]{display:none}#kDisc u{text-decoration:none}#kDisc i{width:9px;height:9px;border-radius:50%;background:#43E26B}#kDisc em{font-size:13px;line-height:1;font-weight:700;font-style:normal}
 #arcFeed{top:calc(var(--st) + 70px)!important}body.touch #arcOut{top:calc(var(--st) + 68px)!important}body.touch #arcFeed{left:calc(var(--sl) + var(--dock) + 14px)!important;top:calc(var(--st) + 124px)!important}
+#edFrame{position:fixed;z-index:20;border:0;background:#1f2023;color-scheme:dark;visibility:hidden;transform:translateX(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s}@media(max-aspect-ratio:1/1),(max-width:599px){#edFrame{transform:translateY(100%)}}html.editing #edFrame{visibility:visible;transform:none;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+html.editing,html.editing *{cursor:auto!important}html.editing #gl{cursor:grab!important}html.edgrab #gl{cursor:grabbing!important}html.editing #vcursor{display:none!important}
+html.edwait.editing::after{content:"";position:fixed;left:calc(100% - var(--edw)/2 - 23px);top:calc(50% - 23px);width:46px;height:46px;border-radius:50%;border:6px solid rgba(255,255,255,.2);border-top-color:#9BE338;z-index:21;animation:ugcSpin .8s linear infinite}
+@media(max-aspect-ratio:1/1),(max-width:599px){html.edwait.editing::after{left:calc(50% - 23px);top:calc(100% - var(--edh)/2 - 23px)}}
+html.editing body.touch #joy{top:calc(100% - var(--edh) - 142px)!important}html.editing #tJump{right:calc(env(safe-area-inset-right) + var(--edw) + 22px)!important;bottom:calc(env(safe-area-inset-bottom) + var(--edh) + 22px)!important}
+#kTop #editBtn span{padding-right:4px}@media(max-width:640px){#kTop #editBtn span{display:none}}
 #kBack{position:fixed;left:calc(env(safe-area-inset-left) + var(--dock,0px) + 12px);top:calc(env(safe-area-inset-top) + 68px);z-index:5;display:none;align-items:center;gap:8px;height:48px;padding:0 18px 0 12px;border:0;border-radius:99px;background:var(--k1,#17171A);color:var(--tx,#ECECEF);font-size:17px;font-weight:800;cursor:pointer}#kBack.on{display:flex}#kBack .ic{width:22px;height:22px}html:not(.vlock) #kBack:hover,#kBack.vc-hov{background:var(--k4,#34343A)}`; document.head.appendChild(st);
   let own = null; try { const o = JSON.parse(localStorage.getItem('grug.mcskin.test.v1') || 'null'); if (o && typeof o.png === 'string') own = o.png; } catch (e) {} if (own && !API.skinned) wear(own);
   if (QS.has('stage')) stage(); else if (QS.has('ugc')) { enterView('street'); hold = streetV; street.home(); const h = /hair|barber/i.test(location.hash) ? 'hair' : /acc|draw|studio/i.test(location.hash) ? 'draw' : null; setTimeout(() => ugc(h, 'page'), 60); }
   API.begun();
 }
-function wear(png) { API.skinned = true; LOBBY.ownSkin(png); if (API.kind === 'stage' && !going) { P.byaw = P.pbyaw = PI - .35; held = performance.now() - 1400; } }   // (a new one starts from the front)  // a 64 or 128 pixel skin, its outer layer too
+function wear(png) { API.skinned = true; API.edited = false; LOBBY.ownSkin(png); if (API.kind === 'stage' && !going) { P.byaw = P.pbyaw = PI - .35; held = performance.now() - 1400; } }   // (a new one starts from the front)  // a 64 or 128 pixel skin, its outer layer too
 function look(dt) {   // each frame on the stage or the street: you turn slowly, as the preview did, and lean towards the shop being pointed at
   if (API.kind === 'stage' && !move && !going) { if (spin && performance.now() - held > 2600) { P.byaw = P.byaw + dt * .5; P.pbyaw = P.byaw; } }
   else if (API.kind === 'street' && !move && !going) { street.face += (street.to - street.face) * Math.min(1, dt * 9); P.byaw = P.pbyaw = street.face; }
 }
 // people who would stand between you and the camera
 const hides = e => { if (!API.on) return false; if (API.kind === 'room') return Math.abs(e.x) < 24 && e.z > 49; if (e.z > 49) return false; if (API.kind === 'stage') return Math.abs(e.x - P.x) < 2.4 && e.z > P.z - 2.2; return Math.abs(e.x - P.x) < 3 && e.z < P.z + 3 && e.z > cur.z - 2; };
-Object.assign(API, { PROPS, backBtn, cam, tick, look, frameStep, hides, gate, ready, ugc, });
-window.GrugWorld = { ready: READY, stage, play, drag, skin: wear, rect(r) { rect = r; }, ugc: k => ugc(k || null, 'page'), host: HOST, set page(p) { API.page = p; }, get state() { return API.on ? API.kind : ARCADE.on ? 'arena' : 'game'; }, _: API };
+Object.assign(API, { ADS, adAt, adClick, adsDraw, edit, editEnd, editKey, fromEditor, PROPS, backBtn, cam, tick, look, frameStep, hides, gate, ready, ugc, });
+window.GrugWorld = { edit: () => edit(), edited: editedSkin, get touched() { return !!API.edited; }, ready: READY, stage, arrive, play, drag, skin: wear, rect(r) { rect = r; }, ugc: k => ugc(k || null, 'page'), host: HOST, set page(p) { API.page = p; }, get state() { return API.on ? API.kind : ARCADE.on ? 'arena' : 'game'; }, _: API };
 return API;
 })();
 </script>

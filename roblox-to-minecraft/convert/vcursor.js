@@ -21,7 +21,7 @@
 (() => {
 'use strict';
 const FINE = matchMedia('(pointer: fine)').matches && !matchMedia('(pointer: coarse)').matches;
-if (!FINE || !document.documentElement.requestPointerLock) { window.GRUG_VC = { on: false }; return; }
+if (window.GRUG_IN || !FINE || !document.documentElement.requestPointerLock) { window.GRUG_VC = { on: false }; return; }
 
 const root = document.documentElement, stage = () => document.getElementById('scenery');
 const world = () => { const f = stage(); try { return f && f.contentWindow && f.contentWindow.GRUG_LOBBY; } catch (e) { return null; } };

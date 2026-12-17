@@ -13,6 +13,15 @@
 <script>
 (function(){var go=function(){if(/^#\/?(skins?|editor|servers|capes|faq)(?![a-z])/.test(location.hash))location.replace('/mcskins/'+location.hash);};go();addEventListener('hashchange',go);})();
 </script>
+<script>
+/* The opening (the owner's call, December 17, 2026): the first time in a visit, nothing on the screen but the world, a zoom from the sky down to
+   your character (under 2 seconds), then the page. It is put away at once by a tap, a key or a scroll, and it never holds the page back for long:
+   world.js shows the page anyway if the game isn't up by INTRO_MS. Not for someone sent straight to something (an address with # or ?), the itch.io
+   survey, data savers, or people who asked for less motion. */
+(function(){try{var c=navigator.connection||{},itch=/(^|\.)itch\.(io|zone)$/.test(document.referrer?new URL(document.referrer).hostname:'')&&!localStorage.getItem('grug.itch.survey');
+  if(location.hash||/[?&](u|from)=/.test(location.search)||itch||c.saveData||!window.WebGL2RenderingContext||matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('grug.intro'))return;
+  sessionStorage.setItem('grug.intro','1');document.documentElement.classList.add('intro');}catch(e){}})();
+</script>
 <meta name="description" content="Type your Roblox username and download your avatar as a Minecraft skin. Free, no sign-up, for Java and Bedrock.">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://grugdigital.com/skins/">
@@ -140,6 +149,14 @@ button{font:inherit}
 .out #frost{opacity:0}
 .out #world{z-index:80;pointer-events:auto}
 .out body{overflow:hidden}
+.intro .g-nav,.intro .c-main,.intro .c-foot,.intro .gj{opacity:0;visibility:hidden;pointer-events:none}
+.intro #frost{opacity:0}
+.intro body{overflow:hidden}
+.intro #world{transition:opacity .3s}
+.intro body::before{content:"";position:fixed;inset:-24px;z-index:-3;background:#9fc6f5 url(/static/skins-intro.webp) center/cover;filter:blur(9px)}
+.intro:not(.world) body::after{content:"";position:fixed;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;border:6px solid rgba(255,255,255,.45);border-top-color:#fff;animation:introTurn .8s linear infinite,introLate .4s 1s backwards}
+@keyframes introTurn{to{transform:rotate(1turn)}}@keyframes introLate{from{opacity:0}}
+.introed .g-nav,.introed .c-main,.introed .c-foot{transition:opacity .45s}.introed #frost{transition:opacity .45s}
 .curtain #frost{opacity:1;z-index:90;clip-path:none!important;transition:opacity .25s}
 
 /* the line at the bottom; Jub's suggestions bar sits in it as a small pill until it is opened */
@@ -286,7 +303,7 @@ button{font:inherit}
     <div class="c-fits"><span>Works in</span><span class="g-pill" id="fitJava">Java</span><span class="g-pill">Bedrock</span></div>
   </section>
 
-  <nav class="c-next" aria-label="Use this skin"><a id="rtmEdit" data-g-accent="yellow" href="/mcskins/#/editor"><i data-g-icon="pencil"></i>Edit</a><a id="rtmMake" data-g-accent="pink" href="/ugc/"><i data-g-icon="shirt"></i>Make UGC</a><a id="rtmPlay" class="c-play" href="/arcade/wizard-arcade/"><i data-g-icon="play"></i>Play</a></nav>
+  <nav class="c-next" aria-label="Use this skin"><a id="rtmEdit" data-g-accent="yellow" href="/roblox-to-minecraft/convert/"><i data-g-icon="pencil"></i>Edit</a><a id="rtmMake" data-g-accent="pink" href="/ugc/"><i data-g-icon="shirt"></i>Make UGC</a><a id="rtmPlay" class="c-play" href="/arcade/wizard-arcade/"><i data-g-icon="play"></i>Play</a></nav>
 </div></main>
 
 <footer class="c-foot">
@@ -300,6 +317,7 @@ button{font:inherit}
 <script src="/static/grug/jub.js" defer></script>
 <script src="/static/vendor/skinview3d-3.4.2.bundle.js"></script>
 <script src="/skins/visit.js"></script>
+<script src="/skins/after.js"></script>
 <script src="/skins/world.js"></script>
 <script>
 (function(){
@@ -582,18 +600,21 @@ $('rtmForm').u.addEventListener('input',demoStop);
 $('rtmForm').onsubmit=function(e){e.preventDefault();var q=this.u.value.trim();if(!q)return this.u.focus();demoStop();if(TOUCH)this.u.blur();
   if(CAT_LINK.test(q)){rtmLink(q);this.u.value='';}else if(MODE==='clothes'){toast('Paste a catalog link');}else rtmConvert(q);};
 $('rtmRes').onclick=function(e){var b=e.target.closest('[data-r]');if(!b)return;demoStop();RTM.res=+b.dataset.r;if(RTM.out)rtmShow();else document.querySelectorAll('#rtmRes button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});};
-$('rtmDl').onclick=function(){if(!RTM.out)return;demoStop();VISIT.dl++;VISIT.res=RTM.res;var a=document.createElement('a');a.href=RTM.out[RTM.res];a.download=(RTM.example?'example':RTM.user||'roblox').replace(/[^A-Za-z0-9_]+/g,'')+'-minecraft-'+(RTM.res===128?'x16':'x8')+'.png';document.body.appendChild(a);a.click();a.remove();};
-/* Edit: the editor (/mcskins/#/editor?rtm=1) reads the 64 x 64 skin from this tab */
-$('rtmEdit').onclick=function(e){if(!RTM.out)return e.preventDefault();demoStop();
-  try{sessionStorage.setItem('grug.skin.edit',RTM.out[64]);sessionStorage.setItem('grug.rtm.last',JSON.stringify(RTM));this.href='/mcskins/#/editor?rtm=1';}catch(x){}};
+$('rtmDl').onclick=function(){if(!RTM.out)return;demoStop();VISIT.dl++;VISIT.res=RTM.res;var a=document.createElement('a');a.href=RTM.out[RTM.res];a.download=(RTM.example?'example':RTM.user||'roblox').replace(/[^A-Za-z0-9_]+/g,'')+'-minecraft-'+(RTM.res===128?'x16':'x8')+'.png';document.body.appendChild(a);a.click();a.remove();
+  if(window.GrugAfterSkin)GrugAfterSkin();};   // /skins/after.js
 /* Make UGC and Play happen right here, in the world behind the page (world.js). The game wears the skin: 'grug.mcskin.test.v1' is for
    when it is opened by itself. The shops' mannequins stay plain grey (the owner's call) */
 var plain=function(e){return !(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey);};
 function bring(){if(!RTM.out)return;demoStop();try{localStorage.setItem('grug.mcskin.test.v1',JSON.stringify({png:RTM.out[RTM.res],at:Date.now()}));}catch(x){}}
+/* Edit: the all-in-one character editor, beside you in the lobby (world.js). It starts from whoever is in the box (their Roblox clothes, so
+   each piece can be changed; a skin made from clothes links goes in as it is), and what you change there comes back to the box */
+GrugStage.editor(function(){return RTM.out&&RTM.edited!==RTM.out?{user:RTM.items?'':RTM.example?RTM.exId||RTM.user:RTM.user,png:RTM.out,name:RTM.example?'':RTM.name||RTM.user||''}:null;},
+  function(s){RTM.out=RTM.edited=s;rtmShow();});
+$('rtmEdit').onclick=function(e){if(!RTM.out)return e.preventDefault();bring();this.href='/roblox-to-minecraft/convert/'+(!RTM.items&&RTM.user?'?user='+encodeURIComponent(RTM.user):'');if(!plain(e))return;e.preventDefault();GrugStage.edit(this,this.href);};
 $('rtmMake').onclick=function(e){if(!RTM.out)return e.preventDefault();bring();if(!plain(e))return;e.preventDefault();GrugStage.ugc(this,'/ugc/');};
 $('rtmPlay').onclick=function(e){if(!RTM.out)return e.preventDefault();bring();VISIT.game=true;if(!plain(e))return;e.preventDefault();GrugStage.play(this,this.href);};
 /* /skins/#play goes straight into the game (the itch.io survey's "Play a game"), as soon as there is someone to play as */
-if(location.hash==='#play'){history.replaceState(null,'',location.pathname+location.search);var playT=setInterval(function(){if(!RTM.out||SURVEY_ON)return;clearInterval(playT);$('rtmPlay').click();},200);}
+if(/^#(play|edit)$/.test(location.hash)){var goB=location.hash==='#edit'?'rtmEdit':'rtmPlay';history.replaceState(null,'',location.pathname+location.search);var playT=setInterval(function(){if(!RTM.out||SURVEY_ON)return;clearInterval(playT);$(goB).click();},200);}
 
 /* ---------- start: ?u=<username> (the box on /roblox-to-minecraft/), or the skin they left to edit ---------- */
 (function(){

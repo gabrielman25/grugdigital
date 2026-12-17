@@ -805,12 +805,37 @@ body.touch .app.playing .invite{bottom:auto;top:calc(5.4rem + env(safe-area-inse
 .own-top{position:sticky;top:-.85rem;z-index:5;margin:-.85rem -1rem .85rem;padding:.85rem 1rem .6rem;background:var(--sheet)}
 .own-top a{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:3rem;padding:.4rem 1rem;border-radius:999px;background:#ff8fc2;color:#1f1a17;font:700 1.15rem/1.1 var(--display);text-decoration:none;text-align:center}
 .own-top a:hover{filter:brightness(1.06)}.own-top a:focus-visible{outline:3px solid #fff;outline-offset:2px}.own-top svg{width:1.25em;height:1.25em;flex:none}
+/* ===== in the Wizard Arcade's lobby (?in): the panel alone; the world beside it is the arcade's ===== */
+html.in,html.in body{background:var(--sheet)}
+html.in .app{display:flex!important;flex-direction:column}
+html.in .stage{display:contents}
+html.in :is(#scenery,#view,.who-pill,.stage>.right-pills,.dcount,.feed,.invite,.hud,.lockup,.resizer,.grip,.legal,.rate,.bar .mkt,.bar .ttl,.gstat,.start,#skinPlay,.tabs [data-tab=settings]){display:none!important}
+html.in .bar{position:static;order:0;flex:none;height:auto;padding:.7rem .8rem .5rem;background:none}
+html.in .bar #bodySw{margin:0;flex:1;width:100%}html.in .bar #bodySw button{flex:1;font-size:1.05rem;padding:.6rem .3rem}
+html.in .sheet{order:1;flex:1;min-height:0;margin:0;border-radius:0}
+html.in .botbar{position:static;order:2;flex:none;height:auto;display:flex;flex-direction:column;align-items:stretch;gap:.6rem;padding:.7rem .8rem .8rem;background:#15161a}
+html.in .botbar .row1{order:2;height:auto;width:100%;font-size:1rem}
+html.in .botbar .actions{width:100%;display:flex;gap:.6rem}
+html.in .botbar .actions :is(.playbtn,.save-pill){flex:1;width:auto;height:3.2rem;padding:0 1rem;gap:.5rem;justify-content:center;border-radius:999px;font-size:1.15rem}
+html.in .botbar .actions .save-pill span{font-size:1.15rem;gap:.45rem}html.in .botbar .actions .save-pill img{display:none}
+html.in .botbar .actions .playbtn{order:3}html.in .botbar .actions .playbtn svg{display:none}
+html.in .botbar .whobar{flex:none;width:100%;height:3.4rem}html.in .whobar .go{height:2.6rem;font-size:1.05rem;padding:0 1.1rem}html.in .whobar input{font-size:1.05rem}
+html.in .botbar .actions .resx{display:flex;font-size:.9rem}
+@media (max-height:520px){html.in .bar{padding:.4rem .6rem .2rem}html.in .botbar{gap:.4rem;padding:.4rem .6rem .5rem}html.in .botbar .actions :is(.playbtn,.save-pill){height:2.6rem}html.in .botbar .whobar{height:2.8rem}html.in .whobar .go{height:2.1rem}}
 </style>
 </head>
 <body>
+<script>
+/* ?in: this editor beside you in the Wizard Arcade's lobby (the owner's call, December 17, 2026: Edit on /skins/, Customize in the
+   lobby). The arcade (src/wizard-arcade/, "shops" script, EDITOR) shows this page in a frame over part of its window, and its lobby is
+   the stage: what this page tells its stage goes to the arcade instead (parent), and no world of its own is loaded. The arcade calls
+   window.GrugEditor: open(who), result(). Everything marked GRUG_IN is for this. */
+window.GRUG_IN = /[?&]in\b/.test(location.search) && parent !== window;
+if (GRUG_IN) document.documentElement.classList.add('in');
+</script>
 <div class="app" id="app">
   <section class="stage">
-    <iframe id="scenery" src="play/index.html?backdrop&amp;studio" title="Your character" allow="fullscreen; gamepad"></iframe>
+    <iframe id="scenery" title="Your character" allow="fullscreen; gamepad"></iframe><script>if (!GRUG_IN) document.getElementById('scenery').src = 'play/index.html?backdrop&studio';</script>
     <canvas id="view" aria-label="3D preview of the Minecraft skin"></canvas>
     <header class="bar">
       <a class="ttl more" href="/toolbox/" target="_blank" rel="noopener" aria-label="See more tools" data-tip="Grug Digital's tools"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><b>See More Tools</b></a>
@@ -1015,6 +1040,7 @@ body.touch .app.playing .invite{bottom:auto;top:calc(5.4rem + env(safe-area-inse
 <script src="studio.js"></script>
 <script src="/skins/data.js"></script>
 <script src="/skins/skinfix.js"></script>
+<script src="/skins/after.js"></script>
 <script src="vcursor.js"></script>
 <script src="headmaker.js"></script>
 <script src="play/gear.js"></script>
@@ -1301,16 +1327,16 @@ document.querySelectorAll('.res, #skinTwo').forEach(g => g.addEventListener('cli
    island, so everything goes on its detail); Try in game loads the Grug lobby (play/index.html?backdrop, with play/lobby.js)
    in its place and starts playing. From then on the lobby keeps running: Customize dresses you in it (keys go to it from
    the panel too) and Back to game just puts the panel away (December 14, the owner's call) ---------- */
-let inGame = false, wantPlay = false;
-const PLAY_WORD = () => inGame ? 'Back to game' : 'Try in game';
+let inGame = !!window.GRUG_IN, wantPlay = false;
+const PLAY_WORD = () => window.GRUG_IN ? 'Done' : inGame ? 'Back to game' : 'Try in game';
 const showPlayWord = () => { $('#playGo').lastChild.textContent = PLAY_WORD(); $('#play').setAttribute('aria-label', PLAY_WORD()); $('#play').title = PLAY_WORD(); document.body.classList.toggle('ingame', inGame); };
 function startGame(){   // the studio becomes the lobby: the world, the other players, the rounds
   inGame = true; wantPlay = true; showPlayWord(); closeSkin(); visitAdd('game', true);
   $('#scenery').title = 'The Grug lobby: your character and the minigames';
   $('#scenery').src = 'play/index.html?backdrop';
 }
-const stageWin = () => $('#scenery').contentWindow;
-const live = () => document.querySelector('.stage').classList.contains('live');
+const stageWin = () => window.GRUG_IN ? parent : $('#scenery').contentWindow;
+const live = () => window.GRUG_IN || document.querySelector('.stage').classList.contains('live');
 const toStage = msg => { try { stageWin().postMessage(msg, '*'); } catch (e) {} };
 const sendSkin = () => { const png = MC.skinDataURL(); if (png) toStage({ type: 'grug-skin', png }); };
 addEventListener('message', e => {
@@ -1328,6 +1354,7 @@ const spin = () => { if (live()) toStage({ type: 'grug-orbit-spin', ms: 2800 });
    the right (Join, AFK), Roblox style ---------- */
 let view = 1;
 function play(){
+  if (window.GRUG_IN) { closeSkin(); toStage({ type: 'grug-done' }); return; }   // the panel goes; you are in the lobby already
   if (!live()) { window.open('play/index.html', 'grug-skin-test'); shareSkin(); return; }   // no stage (no WebGL 2 here): the test game in a tab
   if (!inGame) { startGame(); return; }   // the first time: the lobby loads, then this runs again when it's ready
   closeSkin();
@@ -1423,7 +1450,7 @@ fetch('/static/grug/logo-lockup.svg').then(r => r.text()).then(t => { document.q
   new MutationObserver(sync).observe($('#skinPng'), { attributes: true, attributeFilter: ['src'] }); sync();
   $('#playDl').addEventListener('click', () => $('#save').click()); }
 /* ---------- how many are on our Discord now (/api/discord: the invite's own counts, cached for everyone) ---------- */
-{ const put = n => { if (n) $('#dcN').textContent = n.toLocaleString() + ' online'; };
+if (!window.GRUG_IN) { const put = n => { if (n) $('#dcN').textContent = n.toLocaleString() + ' online'; };
   // our own server first; if Discord turned it away, the browser asks Discord's public invite counts itself (no cookies),
   // at most once every five minutes (the answer is kept in this browser)
   const direct = () => { try { const c = JSON.parse(localStorage.getItem('grug.discord.count') || 'null'); if (c && Date.now() - c.at < 3e5) return Promise.resolve(c.n); } catch (e) {}
@@ -1486,7 +1513,7 @@ $('#marketCard .go').addEventListener('click', () => setTimeout(closeMarket, 300
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('#marketCard').classList.contains('open')) closeMarket(); });
 
 /* ---------- please rate it (once, after the first piece) ---------- */
-function askRate(){ if (!db.rateAsked) { db.rateAsked = true; persist(); setTimeout(() => { $('#rate').hidden = false; }, 1500); } }
+function askRate(){ if (!db.rateAsked && !window.GRUG_IN) { db.rateAsked = true; persist(); setTimeout(() => { $('#rate').hidden = false; }, 1500); } }
 $('#rateX').addEventListener('click', () => { $('#rate').hidden = true; });
 $('#rateGo').addEventListener('click', () => { setTimeout(() => { $('#rate').hidden = true; }, 300); });
 
@@ -1536,7 +1563,7 @@ function openSkin(){
   $('#skinCard').hidden = false; $('#skinGo').focus();
 }
 const closeSkin = () => { $('#skinCard').hidden = true; };
-async function getSkin(){ const r = await MC.download(); closeSkin(); toast('Saved ' + r.file); visitAdd('dl'); visitAdd('res', db.res); }
+async function getSkin(){ const r = await MC.download(); if (window.GrugAfterSkin) GrugAfterSkin(); closeSkin(); toast('Saved ' + r.file); visitAdd('dl'); visitAdd('res', db.res); }
 $('#save').addEventListener('click', openSkin);
 $('#skinX').addEventListener('click', closeSkin);
 $('#skinCard').addEventListener('click', e => { if (e.target === $('#skinCard')) closeSkin(); });
@@ -1856,6 +1883,34 @@ $('#mcSkins').addEventListener('click', async e => {
   } catch (err) { console.error(err); toast('Try again'); } finally { b.classList.remove('busy'); }
 });
 
+/* ---------- in the Wizard Arcade (GRUG_IN): what the arcade calls ----------
+   open(who, worn): worn: the skin you have on in the game, for someone with nothing saved here yet. who: who to start from, or null to carry on as you were. who: { user, png: { 64, 128 }, name }: a Roblox username or id
+   (their clothes come in piece by piece, so each can be changed), else the skin's picture as it is.
+   result(): { body, changed, skin: { 64, 128 } }: your Minecraft skin now, and whether it was changed here since open(). */
+let inReady = null, inWas = '';
+if (window.GRUG_IN) {
+  const up = new Promise(ok => { inReady = ok; }), both = async () => { const cur = db.res, out = {}; for (const r of [cur === 64 ? 128 : 64, cur]) { await MC.set({ res: r }); out[r] = MC.skinDataURL(); } return out; };
+  const asIs = async who => { clearFull(); fullNow = { name: who.name || 'skin', 64: who.png[64], 128: who.png[128], file: who.png }; db.full = 'page'; db.look.mcHead = 'cube'; syncMcHead(); };
+  window.GrugEditor = {
+    ready: up,
+    async open(who, worn) {
+      await up;
+      if (!who && worn && !db.full && !KINDS.some(k => db.worn[k]) && !db.parts) { const im = await loadImg(worn), at = n => { const c = cnv(n, n), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, n, n); return c.toDataURL('image/png'); }, head = db.look.mcHead; await asIs({ png: { 64: at(64), 128: at(128) } }); db.look.mcHead = head; syncMcHead(); }   // a first time here: dressed as you came
+      if (who) {
+        setBody('mc'); let p = null;
+        if (who.user) { try { const d = await (await fetch(API + '?user=' + encodeURIComponent(who.user))).json(); if (!d.error) { p = Object.assign({}, d.user, { items: d.items || [], body: d.body || null }); if (EXAMPLES.includes(p.id)) p.example = true; } } catch (e) {} }
+        let got = 0; if (p) { db.players = [p].concat(db.players.filter(x => x.id !== p.id)).slice(0, 40); got = await wearPlayer(p); }
+        if (!got && who.png && who.png[64]) await asIs(who);
+        showTab('avatars'); inWas = (await both())[64];
+      } else inWas = inWas || (await both())[64];
+      sendSkin(); sendAvatar(); sendHead(true); skinPic();
+    },
+    async result() { await up; const skin = await both(); return { body, changed: skin[64] !== inWas, skin }; }
+  };
+  // the shops are in the same world: straight there, not in a new tab
+  document.addEventListener('click', e => { const a = e.target.closest('.own-top a'); if (!a) return; e.preventDefault(); toStage({ type: 'grug-shop', kind: /#hair/.test(a.href) ? 'hair' : 'draw' }); });
+}
+
 /* ---------- start (?user=name looks a player up straight away) ---------- */
 (async () => {
   await MC.whenReady;
@@ -1865,6 +1920,7 @@ $('#mcSkins').addEventListener('click', async e => {
   draw(); await wear();
   if (db.full && SKLIST.some(s => s.nid === db.full)) { try { fullNow = await fullOf(db.full); sendSkin(); } catch (e) { db.full = null; } } else db.full = null;
   drawSkins(); showUndo(); skinPic(); drawRK();
+  if (window.GRUG_IN) { startCard.hidden = true; loadExamples().then(draw); inReady(); return; }
   const q = new URLSearchParams(location.search).get('user');
   if (q) lookup(q);
   else { startCard.hidden = false; setTimeout(() => $('#startName').focus(), 50); }   // every visit (December 14, the owner's call): a username or an example first
@@ -1886,7 +1942,7 @@ $('#mcSkins').addEventListener('click', async e => {
   }); }
 
 /* ---------- the chat log (#feed) ---------- */
-{ const $ = q => document.querySelector(q), stageWin = () => $('#scenery').contentWindow;
+if (!window.GRUG_IN) { const $ = q => document.querySelector(q), stageWin = () => $('#scenery').contentWindow;
   const feed = $('#feed'), MAX = 5, LIFE = 24000;
   const DC_PATH = 'M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.7 15.7 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.4 1.6 17.3A17 17 0 0 0 6.9 20l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.6 0l.4.3-1.7.8L17 20a17 17 0 0 0 5.3-2.7c.4-4.6-.7-8.5-3-12zM8.5 14.9c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z';   // the Discord logo (as in the Join community button)
   const line = parts => {   // parts: [text, colour|null, bold?] ...
@@ -1913,7 +1969,7 @@ $('#mcSkins').addEventListener('click', async e => {
   refresh(); setTimeout(next, 3000); setInterval(next, 9000); }
 
 /* ---------- the other players' round heads, and their invites ---------- */
-{ const $ = q => document.querySelector(q), stageWin = () => $('#scenery').contentWindow, toStage = m => { try { stageWin().postMessage(m, '*'); } catch (e) {} };
+if (!window.GRUG_IN) { const $ = q => document.querySelector(q), stageWin = () => $('#scenery').contentWindow, toStage = m => { try { stageWin().postMessage(m, '*'); } catch (e) {} };
   const PEOPLE = new Map();   // id -> { name, pic }: the lobby's round-headed players, for their invites
   // a small picture of a player: their skin tone, their hair colour over the top, their face
   const portrait = async (r, tone) => { const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d');
@@ -1973,7 +2029,7 @@ $('#mcSkins').addEventListener('click', async e => {
   send(); document.getElementById('scenery').addEventListener('load', () => setTimeout(send, 300)); setTimeout(send, 3000); }
 
 /* ---------- the app: install it (Chrome, Edge, Android), steps on iPhone and iPad, and the service worker ---------- */
-{ const $ = q => document.querySelector(q);
+if (!window.GRUG_IN) { const $ = q => document.querySelector(q);
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {}));
   let ask = null;
   const installed = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
