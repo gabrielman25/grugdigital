@@ -11,7 +11,7 @@ T=[(os.path.join(d,f),os.path.relpath(os.path.join(d,f),S+'/tool')) for d,_,fs i
 pack(O+'/block-worlds.zip',[(S+'/skill/block-worlds/SKILL.md','block-worlds/SKILL.md')])
 themes=re.search(r"ABOUT=dict\((.*?)\)\n",open(S+'/tool/themes.py').read(),re.S).group(1); themes=re.findall(r"(\w+)='([^']*)'",themes)
 if '--kits' in sys.argv:
-    K=S+'/.kits'; W=[sys.executable,S+'/tool/world.py']; subprocess.run(W+['kit',','.join(t for t,_ in themes),'--obstacles','--out',K],check=True); subprocess.run(W+['kit','moving','--out',K],check=True); subprocess.run(W+['room','all','--out',K],check=True)
+    K=S+'/.kits'; W=[sys.executable,S+'/tool/world.py']; subprocess.run(W+['kit',','.join(t for t,_ in themes),'--out',K],check=True); subprocess.run(W+['kit','hazards','--out',K],check=True); subprocess.run(W+['room','all','--out',K],check=True)
     for f in os.listdir(K):
         if f.endswith('.glb'): pack(f'{O}/kits/{f[:-4]}.zip',[(f'{K}/{f}',f),(S+'/tool/Credits.txt','Credits.txt')])
     shutil.rmtree(K)

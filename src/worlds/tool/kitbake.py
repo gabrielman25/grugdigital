@@ -51,13 +51,14 @@ def collect(M):
             for sg in (1,-1):
                 for q_ in rects(mm[y0:y1,x0:x1]): th.append((key,o+t*x0,t,sg,*q_,np.array((0,1.,0))))
     return dict(M=M,isl=isl,faces=faces,th=th)
-def sheet(cols):
+def sheet(cols,gap=8):
+    """gap: the least space between two faces on the sheet, in texels"""
     isl={}
     for c in cols:
         for k,v in c['isl'].items(): isl.setdefault(k,v)
     ks=list(isl)
     for S in (16,14,12,10,8,7,6,5,4):
-        g=2 if S>4 else 2; pk=rectpack.newPacker(rotation=False,sort_algo=rectpack.SORT_SSIDE); n=TEX//S
+        g=max(2,-(-gap//S)); pk=rectpack.newPacker(rotation=False,sort_algo=rectpack.SORT_SSIDE); n=TEX//S
         for i,k in enumerate(ks): pk.add_rect(isl[k]['w']+g,isl[k]['h']+g,i)
         pk.add_bin(n,n); pk.pack(); Rr=pk.rect_list()
         if len(Rr)==len(ks): break
@@ -65,7 +66,7 @@ def sheet(cols):
     mp=np.zeros((TEX,TEX,9),np.float32); ok=np.zeros((TEX,TEX),np.uint8); up=lambda a: np.repeat(np.repeat(a,S,0),S,1)
     def km(cnt,n): x=3+(np.arange(n*S)+.5)/S; d=x[:,None]-np.arange(cnt)[None]; return CK(d,R)-CK(d-1,R),K(d,R)-K(d-1,R)
     for _,X,Y,_w,_h,i in Rr:
-        q=isl[ks[i]]; w,h=q['w'],q['h']; q['px'],q['py']=X*S+S,Y*S+S; col,m=TILES[q['tl']]
+        q=isl[ks[i]]; w,h=q['w'],q['h']; q['px'],q['py']=X*S+g//2*S,Y*S+g//2*S; col,m=TILES[q['tl']]
         if q['rot']: col=np.rot90(col);m=np.rot90(m)
         cr=lambda a: a[::-1][q['y0']:q['y0']+h,q['x0']:q['x0']+w]
         if q['win'] is None: a=b=np.zeros((h*S,w*S)); mk=up(cr(m))

@@ -90,7 +90,11 @@ def turned(b,r):
             elif sh=='pane': f={'x':'z','z':'x'}.get(f,f)
             ax={'x':'z','z':'x'}.get(ax,ax)
         return (x,y,z),(m,sh,f,ax)
-    o.c=dict(cell(c,v) for c,v in b.c.items()); o.ghost=dict(cell(c,v) for c,v in getattr(b,'ghost',{}).items()); o.edges=None; o.turn=r; return o
+    cx,cz=b.centre
+    for _ in range(r): cx,cz=cz,n-cx
+    o.centre=(cx,cz); o.c=dict(cell(c,v) for c,v in b.c.items()); o.ghost=dict(cell(c,v) for c,v in getattr(b,'ghost',{}).items()); o.edges=None; o.turn=r
+    if r%2 and hasattr(b,'w'): o.w,o.d=b.d,b.w
+    return o
 def every_way(b,sides):
     """the turned copies a piece needs. sides: what its north, east, south and west are; None if it only has a front"""
     out=[]; seen={tuple(sides)} if sides else set(); e=list(sides or ())

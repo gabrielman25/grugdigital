@@ -3,11 +3,9 @@ A spec borrows its shapes from built-in themes and changes what they are made of
 import numpy as np, difflib, json, os
 from blocks import B,TILES
 from bake import Build
-from pieces import TH,sections,sections_turned,furnishings
-from borders import borders,ground4,P as Square
-from zones import zone,Z,WALL
-from make import room,sect,movers,props
-from rooms import ROOMS,SECTIONS
+from pieces import TH
+from borders import ground4,P as Square
+from kit import Z,WALL,MAKE,KINDS,FLOOR
 BUILTIN=list(TH)
 ABOUT=dict(Dungeon='grey stone, pines, snowy peaks, watchtower',Temple='sandstone, mesas, pyramid, obelisks',House='cosy wood, green hills, oaks, windmill',Crypt='black brick, graves, dead trees, cathedral',Sunken='teal ruins, coral, sea stacks',Palace='white and purple castle, hedges, keep',
  Factory='concrete and orange, chimneys, tanks, containers',Frost='snow, ice spikes, white mountains',Jungle='mossy stone, giant trees, lost temple',Space='white and blue tech, skyscrapers',Candy='pink, lollipops, cake hills',Volcano='black rock, lava, craters',
@@ -49,6 +47,10 @@ def recolour(uses,cols):
         pool=[k for k in tone if family(k)=='stained_glass'] if f in('stained_glass','glass') else PAINT; d=lambda k: np.linalg.norm((tone[k]-want)*(.7,1,1))+(0 if family(k)==f else 5 if family(k) in('concrete','terracotta','wool','concrete_powder') else 9)+9*taken.get((i,k),0)
         k=min(pool,key=d); taken[i,k]=taken.get((i,k),0)+1; out[n]=k
     return out
+def close(n):
+    """a block much like this one, but not quite"""
+    if n not in tone: return n
+    return min((k for k in PAINT if k!=n and family(k) not in('planks','log')),key=lambda k:abs(np.linalg.norm(tone[k]-tone[n])-7))
 # ---------------------------------------------------------------- custom pieces, drawn as layers of characters
 def check(n):
     if n in B: return n
@@ -72,51 +74,54 @@ def drawn(name,q,g,g2):
 class Theme:
     def __init__(s,name,spec=None): s.name=name.replace(' ','_'); s.spec=spec or {}; s.built={}; s.map=None
     def parts(s,kind):
-        q=s.spec; like=q.get('like','House'); v=q.get(dict(Sections='rooms',Furnish='furnish',Borders='scenery',Zone='zone',Walls='zone',Obstacles='obstacles')[kind],like); v=v if isinstance(v,list) else [v]
+        q=s.spec; like=q.get('like','House'); v=q.get(dict(Rooms='rooms',Furnish='furnish',Scenery='scenery',Ground='zone',Walls='zone',Pools='rooms')[kind],like); v=v if isinstance(v,list) else [v]
         bad=[t for t in v if t not in TH]
         if bad: raise SystemExit(f"{s.name}: '{bad[0]}' is not a built-in theme to borrow from. They are: {', '.join(BUILTIN)}")
         return v
-    def raw(s,kind,t):
-        if kind=='Sections': return sections(t)+sections_turned(t)
-        if kind=='Furnish': return furnishings(t)
-        if kind=='Borders': return borders(t)
-        if kind=='Zone': return [b for b in zone(t) if b.kind!='wall']
-        if kind=='Walls': return [b for b in zone(t) if b.kind=='wall']
-        return [room(t,x) for x in ROOMS]+[sect(t,x) for x in SECTIONS]+movers(t)
+    def raw(s,kind,t): return MAKE[kind](t)
     def get(s,kind):
         if kind in s.built: return s.built[kind]
         if s.name in TH and not s.spec: out=s.raw(kind,s.name)
         else:
             P_=s.parts(kind); sets=[s.raw(kind,t) for t in P_]; out=[]
-            if len(sets)==1 or kind in('Sections','Zone','Walls','Obstacles'): out=[(b,P_[0]) for b in sets[0]]
-            elif kind=='Borders':
+            if len(sets)==1 or kind not in('Scenery','Furnish'): out=[(b,P_[0]) for b in sets[0]]
+            elif kind=='Scenery':
                 for i,b in enumerate(sets[0]): j=i%len(sets); out.append((sets[j][i],P_[j]))
             else: out=[(sets[i%len(sets)][i],P_[i%len(sets)]) for i in range(len(sets[0]))]
             for b,t in out: b.name=s.name+b.name[len(t):]
-            out=[b for b,_ in out]; m=s.swaps()
+            out=[b for b,_ in out]; m=s.swaps(); calm={}
+            if s.spec.get('colors') and kind in('Ground','Rooms','Pools'):   # the second block of a floor stays close to the first, so patches read as wear and not as a pattern
+                q=FLOOR[P_[0]]; main,two=(s.spec.get('ground',{}).get('g') or m.get(Z[P_[0]]['g'],Z[P_[0]]['g']),q['n']) if kind=='Ground' else (m.get(q['a'],q['a']),q['b']); calm={two:close(main)}
             for b in out:
                 for d in (b.c,getattr(b,'ghost',{})):
                     for c,v in list(d.items()):
-                        n=m.get(v[0]); 
+                        n=calm.get(v[0]) if c[1]==0 else None; n=n or m.get(v[0]); 
                         if n and ('cross' in B[n])==('cross' in B[v[0]]): d[c]=(n,*v[1:])
-            t0=s.parts('Zone')[0]; roles={**{Z[t0][k]:check(v) for k,v in s.spec.get('ground',{}).items() if k in Z[t0]}} if kind=='Zone' else dict(zip(WALL[t0],map(check,s.spec['wall']))) if kind=='Walls' and s.spec.get('wall') else {}
+            t0=s.parts('Ground')[0]; roles={**{Z[t0][k]:check(v) for k,v in s.spec.get('ground',{}).items() if k in Z[t0]}} if kind=='Ground' else dict(zip(WALL[t0],map(check,s.spec['wall']))) if kind=='Walls' and s.spec.get('wall') else {}
             if roles:
                 roles={m.get(a,a):b for a,b in roles.items()}
                 for b in out:
-                    if kind=='Walls' or b.kind=='ground':
+                    if 1:
                         for d in (b.c,b.ghost):
                             for c,v in list(d.items()):
                                 if v[0] in roles: d[c]=(roles[v[0]],*v[1:])
-            g=s.spec.get('ground',{}).get('g') or m.get(Z[s.parts('Zone')[0]]['g'],Z[s.parts('Zone')[0]]['g']); g2={'grass_block':'dirt','snow':'snow'}.get(g,g)
+            g=s.spec.get('ground',{}).get('g') or m.get(Z[s.parts('Ground')[0]]['g'],Z[s.parts('Ground')[0]]['g']); g2={'grass_block':'dirt','snow':'snow'}.get(g,g)
             for q in s.spec.get('pieces',[]):
                 k=q.get('kind','prop')
-                if {'prop':'Zone','scenery':'Borders','landmark':'Borders','wall':'Furnish','centre':'Furnish'}.get(k)!=kind: continue
-                nm=q['name'].replace(' ','_'); b=drawn(f"{s.name}_{'Border_' if kind=='Borders' else ''}{nm}",q,g,g2); b.custom=True; out.append(b)
+                if {'prop':'Furnish','scenery':'Scenery','landmark':'Scenery','wall':'Furnish','centre':'Furnish'}.get(k)!=kind: continue
+                nm=q['name'].replace(' ','_'); b=drawn(f"{s.name}_{'Border_' if kind=='Scenery' else ''}{nm}",q,g,g2); b.custom=True; b.outdoors=k=='prop'; b.w=b.d=b.n; out.append(b)
         s.built[kind]=out; return out
+    def meta(s):
+        """what the layout needs to know about the theme's pieces"""
+        n=len(s.name)+1; o=dict(name=s.name,Low=[],Mid=[],High=[],Mark=[],Turn=[]); 
+        o['feature']=next(b.name[n:] for b in s.get('Rooms') if b.kind=='room' and b.name[n:].startswith('Wall_') and not b.name[n:].startswith('Wall_Light') and not getattr(b,'turn',0))
+        for b in s.get('Scenery'):
+            q=o['Turn' if getattr(b,'turn',0) else 'Mark' if b.tier=='Landmark' else b.tier]; q.insert(0,b.name[n:]) if b.tier=='Landmark' and getattr(b,'custom',0) else q.extend([b.name[n:]]*(3 if getattr(b,'custom',0) else 1))
+        o['furn']=[dict(n=b.name[n:],k=b.kind,o=int(getattr(b,'outdoors',0))) for b in s.get('Furnish') for _ in range(2 if getattr(b,'custom',0) else 1)]; return o
     def swaps(s):
         if s.map is not None: return s.map
         m={}; q=s.spec; uses={}
-        for k in ('Sections','Furnish','Borders','Zone','Walls'):
+        for k in KINDS:
             for t in dict.fromkeys(s.parts(k)):
                 for b in s.raw(k,t):
                     for v in b.c.values(): uses[v[0]]=uses.get(v[0],0)+1
@@ -129,7 +134,7 @@ class Theme:
         s.map=m; return m
 def palette(t):
     u={}
-    for k in ('Sections','Furnish','Borders','Zone','Walls'):
+    for k in KINDS:
         for b in Theme(t).raw(k,t):
             for v in b.c.values(): u.setdefault(v[0],{}).setdefault(k,0); u[v[0]][k]+=1
     return sorted(u.items(),key=lambda q:-sum(q[1].values()))

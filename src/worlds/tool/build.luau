@@ -18,6 +18,14 @@ for _, d in store:GetDescendants() do
 end
 local fix = CFrame.Angles(0, math.rad(TURN), 0)
 local missing = {}
+local HURTS = {Props_Spike_Patch = true, Props_Fire_Jet = true}
+local function deadly(part)
+	if not RunService:IsRunning() then return end
+	part.Touched:Connect(function(hit)
+		local human = hit.Parent and hit.Parent:FindFirstChildOfClass("Humanoid")
+		if human then human.Health = 0 end
+	end)
+end
 local function copy(i, cf, parent)
 	local src = found[NAMES[i]]
 	if not src then missing[NAMES[i]] = true return end
@@ -25,6 +33,7 @@ local function copy(i, cf, parent)
 	p.Anchored = true
 	p.CFrame = cf * CFrame.new(m[1], m[2], m[3]) * fix
 	p.Parent = parent
+	if HURTS[p.Name] then deadly(p) end
 	return p
 end
 
@@ -39,7 +48,21 @@ for _, zone in ZONES do
 	folder.Parent = map
 	for piece in zone.data:gmatch("[^;]+") do
 		local v = piece:split(",") -- piece, x and z in steps of 7.5 studs, quarter turns, height in studs if not 0
-		copy(tonumber(v[1]), base * CFrame.new(tonumber(v[2]) * 7.5, tonumber(v[5]) or 0, tonumber(v[3]) * 7.5) * CFrame.Angles(0, tonumber(v[4]) * math.pi / 2, 0), folder)
+		local i = tonumber(v[1])
+		local at = base * CFrame.new(tonumber(v[2]) * 7.5, tonumber(v[5]) or 0, tonumber(v[3]) * 7.5) * CFrame.Angles(0, tonumber(v[4]) * math.pi / 2, 0)
+		copy(i, at, folder)
+		if NAMES[i]:find("_Pool") or NAMES[i]:find("_Step_") or NAMES[i]:find("_Bridge") then -- falling in is deadly
+			local pool = Instance.new("Part")
+			local side = NAMES[i]:find("_Pool_Large") and 45 or 15
+			pool.Name = "Pool"
+			pool.Size = Vector3.new(side, 0.5, side)
+			pool.CFrame = at * CFrame.new(0, 2.4, 0)
+			pool.Anchored = true
+			pool.CanCollide = false
+			pool.Transparency = 1
+			pool.Parent = folder
+			deadly(pool)
+		end
 	end
 end
 
@@ -55,12 +78,7 @@ if #MOVERS > 0 then
 		if part and m.k then
 			local c = MID[m.n]
 			table.insert(live, {m = m, cf = cf, part = part, mid = CFrame.new(c[1], c[2], c[3]) * fix})
-			if m.hurts and RunService:IsRunning() then
-				part.Touched:Connect(function(hit)
-					local human = hit.Parent and hit.Parent:FindFirstChildOfClass("Humanoid")
-					if human then human.Health = 0 end
-				end)
-			end
+			if m.hurts then deadly(part) end
 		end
 	end
 end
@@ -85,7 +103,9 @@ local function pose(m, t)
 		return CFrame.new(0, h, 0) * CFrame.Angles(0, 0, math.sin(x * 2 * math.pi) * math.rad(m.a)) * CFrame.new(0, -h, 0)
 	elseif k == "roll" then
 		local z = d[3] * ease(x)
-		return CFrame.new(0, h / 2, z) * CFrame.Angles(z / (h / 2), 0, 0) * CFrame.new(0, -h / 2, 0)
+		local a = z / (h / 2)
+		local up = m.sq and math.abs(math.sin(a)) + math.abs(math.cos(a)) or 1 -- a square thing rolls over its corners
+		return CFrame.new(0, h / 2 * up, z) * CFrame.Angles(a, 0, 0) * CFrame.new(0, -h / 2, 0)
 	elseif k == "loop" then
 		local p, total = m.p, 0
 		for i = 1, #p do local q = p[i % #p + 1] total += math.sqrt((q[1] - p[i][1]) ^ 2 + (q[2] - p[i][2]) ^ 2) end

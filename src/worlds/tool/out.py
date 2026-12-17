@@ -11,10 +11,10 @@ def face(b,side,n):
     return _small[k]
 def top_view(th,P,L):
     """straight down, one picture for the whole map, shaded by height"""
-    by={b.name:b for t in th for q in t.built.values() for b in q}; X=[o['x'] for o in L]; Z=[o['z'] for o in L]; x0,z0=min(X)-1.5,min(Z)-1.5; W=int((max(X)+1.5-x0)*5)+1; H=int((max(Z)+1.5-z0)*5)+1; n=4 if max(W,H)*4<=2400 else 3 if max(W,H)*3<=2400 else 2 if max(W,H)*2<=3000 else 1
+    import kit; by={b.name:b for t in th for q in t.built.values() for b in q}|{b.name:b for b in kit.props()}; L=L+[dict(t=0,n=m['name'],full=1,x=m['at'][0]/15,y=m['at'][1],z=m['at'][2]/15,r=m['turn']) for m in P['moving']]; X=[o['x'] for o in L]; Z=[o['z'] for o in L]; x0,z0=min(X)-1.5,min(Z)-1.5; W=int((max(X)+1.5-x0)*5)+1; H=int((max(Z)+1.5-z0)*5)+1; n=4 if max(W,H)*4<=2400 else 3 if max(W,H)*3<=2400 else 2 if max(W,H)*2<=3000 else 1
     img=np.full((H*n,W*n,3),(191,208,235),np.float32); hi=np.zeros((H*n,W*n),np.float32); tile={}
     for o in L:
-        nm=th[o['t']].name+'_'+o['n']
+        nm=o['n'] if o.get('full') else th[o['t']].name+'_'+o['n']
         if nm not in tile:
             b=by[nm]; R=int(np.ceil(max(b.centre)))+1; S=2*R*n; a=np.zeros((S,S,3),np.float32); h=np.zeros((S,S),np.float32); ox,oz=int(round((R-b.centre[0])*n)),int(round((R-b.centre[1])*n))
             for (x,y,z),v in sorted(b.c.items(),key=lambda q:q[0][1]):
@@ -46,14 +46,12 @@ def stills(bs,n=9,cols=8):
         y+=h
     return S
 def preview(title,th,P,L,baked,path):
-    from glb import themeglb
-    used=lambda o:o if o.get('full') else o; T=[t.name for t in th]; src='\n'.join(f'<script type="text/plain" id="tb{k}">'+base64.b64encode(gzip.compress(themeglb(t.name,baked[t.name],True),6,mtime=0)).decode()+'</script>' for k,t in enumerate(th))
-    g=lambda o: {**{k:o[k] for k in ('t','n','x','z','r')},'y':o.get('y',0),'src':'b'}
-    plan=dict(title=title,out=[g(o) for o in P['out']]+[dict(t=0,n=m['name'],full=1,src='b',x=m['at'][0]/15,z=m['at'][2]/15,y=m['at'][1],r=m['turn']) for m in P.get('moving',[])],border=[{k:o[k] for k in ('t','n','x','z','r','b')} for o in P['border']],zones=P['zones'],cells=P['cells'],gates=P['gates'],tiles=P['tiles'])
-    lst=[dict(name=p['name'],cat=t.name,k=f'b{k}',size=p['size'],n=p['n']) for k,t in enumerate(th) for S in baked[t.name].values() for p in S['pieces']]; J=lambda i,v:f'<script type="application/json" id="{i}">'+json.dumps(v,separators=(',',':'))+'</script>\n'
-    open(path,'w').write(open(HERE+'/viewer.html').read().replace('/*TITLE*/',title).replace('<!--DATA-->',J('list',lst)+J('interior',[])+J('plan',plan)+src))
-def luau(title,th,P,L,baked,moving):
-    from rooms import SIZE,RIDE
+    import kit; from glb import themeglb
+    K={t.name:str(i) for i,t in enumerate(th)}|{'Props':'x'}; pack=lambda b:base64.b64encode(gzip.compress(b,6,mtime=0)).decode(); src='\n'.join(f'<script type="text/plain" id="t{K[n]}">{pack(themeglb(n,R,True))}</script>' for n,R in baked.items()); lst=[dict(name=p['name'],cat=n,k=K[n],size=p['size'],n=p['n']) for n,R in baked.items() for S in R.values() for p in S['pieces']]; used={m['name'] for m in lst}
+    solid={b.name:kit.solid(b) for L_ in [[b for t in th for q in t.built.values() for b in q],kit.props()] for b in L_ if b.name in used}; J=lambda i,v:f'<script type="application/json" id="{i}">'+json.dumps(v,separators=(',',':'))+'</script>\n'
+    open(path,'w').write(open(HERE+'/viewer.html').read().replace('/*TITLE*/',title).replace('<!--DATA-->',J('list',lst)+J('plan',dict(P,title=title))+src+f'<script type="text/plain" id="tsolid">{pack(json.dumps(solid,separators=(",",":")).encode())}</script>'))
+def luau(title,th,P,L,baked):
+    from kit import SHARED
     mid={p['name']:p['mid'] for R in baked.values() for S in R.values() for p in S['pieces']}; names=[];ix={}
     def idx(n):
         if n not in ix: ix[n]=len(names)+1; names.append(n)
@@ -64,12 +62,11 @@ def luau(title,th,P,L,baked,moving):
         for i,z in enumerate(zones): d=max(z['x']-1-o['x'],o['x']-z['x']-z['w'],0)+max(z['z']-1-o['z'],o['z']-z['z']-z['h'],0); (bd,best)=min((bd,best),(d,i))
         return best
     G=[[] for _ in zones]
-    for o in L: G[home(o)].append(f"{idx(th[o['t']].name+'_'+o['n'])},{f(o['x']*2)},{f(o['z']*2)},{o['r']%4}"+(f",{f(o['y'])}" if o.get('y') else ''))
+    for o in L: G[home(o)].append(f"{idx(o['n'] if o.get('full') else th[o['t']].name+'_'+o['n'])},{f(o['x']*2)},{f(o['z']*2)},{o['r']%4}"+(f",{f(o['y'])}" if o.get('y') else ''))
     M=[]
-    for m in moving or []:
-        q=m['motion']; s=SIZE.get(m['name'].replace('Props_','Props/') if m['name'].startswith('Props_') else m['name'].split('_',m['name'].count('_')-1)[-1]) or next((v for k,v in SIZE.items() if m['name'].endswith('_'+k)),(1,1,1)); ride=any(m['name'].endswith(k.split('/')[-1]) for k in RIDE)
-        t=f"{{n={idx(m['name'])},at={{{','.join(map(f,m['at']))}}},r={m['turn']%4},h={f(s[2]*3)}"
-        if q: t+=f",k='{q['k']}',T={f(q['T'])},ph={f(q['ph'])}"+(f",d={{{','.join(f(v*3) for v in q['d'])}}}" if 'd' in q else '')+(f",a={q['a']}" if 'a' in q else '')+(f",R={f(q['r']*3)}" if 'r' in q else '')+(f",sp={f(q['sp'])}" if 'sp' in q else '')+(",p={"+','.join(f"{{{f(a*3)},{f(b*3)}}}" for a,b in q['p'])+"}" if 'p' in q else '')+(',ride=true' if ride else ',hurts=true')
+    for m in P['moving']:
+        q=m['motion']; s=SHARED.get(m['name'][6:]) if m['name'].startswith('Props_') else (3,3,.5); ride=not m['name'].startswith('Props_'); t=f"{{n={idx(m['name'])},at={{{','.join(map(f,m['at']))}}},r={m['turn']%4},h={f(s[2]*3)}"
+        if q: t+=f",k='{q['k']}',T={f(q['T'])},ph={f(q['ph'])}"+(f",d={{{','.join(f(v*3) for v in q['d'])}}}" if 'd' in q else '')+(f",a={q['a']}" if 'a' in q else '')+(',sq=true' if q.get('sq') else '')+(f",R={f(q['r']*3)}" if 'r' in q else '')+(f",sp={f(q['sp'])}" if 'sp' in q else '')+(",p={"+','.join(f"{{{f(a*3)},{f(b*3)}}}" for a,b in q['p'])+"}" if 'p' in q else '')+(',ride=true' if ride else ',hurts=true')
         M.append(t+'}')
     s=open(HERE+'/build.luau').read(); J=lambda v:'"'+v+'"'
-    return s.replace('%TITLE%',title).replace('%KITS%',', '.join(t.name for t in th)).replace('%NAMES%','{'+','.join(J(n) for n in names)+'}').replace('%MID%','{'+','.join('{'+','.join(map(f,mid[n]))+'}' for n in names)+'}').replace('%ZONES%','{\n'+''.join(f'\t{{name="{i+1} {th[z["t"]].name}", data="{";".join(g)}"}},\n' for i,(z,g) in enumerate(zip(zones,G)))+'}').replace('%MOVERS%','{'+(',\n\t'.join(M))+'}')
+    return s.replace('%TITLE%',title).replace('%KITS%',', '.join('Hazards_and_Markers' if k=='Props' else k for k in baked)).replace('%NAMES%','{'+','.join(J(n) for n in names)+'}').replace('%MID%','{'+','.join('{'+','.join(map(f,mid[n]))+'}' for n in names)+'}').replace('%ZONES%','{\n'+''.join(f'\t{{name="{i+1} {th[z["t"]].name}", data="{";".join(g)}"}},\n' for i,(z,g) in enumerate(zip(zones,G)))+'}').replace('%MOVERS%','{'+(',\n\t'.join(M))+'}')

@@ -45,7 +45,7 @@ def themeglb(t,R,preview,gap=36,place=None):
 def kitglb(name,R,gap=36): return themeglb(name,R,False,gap)
 def mapglb(title,th,P,L,baked):
     Z=P['zones']; G=[[] for _ in Z]
-    for o in L: i=min(range(len(Z)),key=lambda k:max(Z[k]['x']-1-o['x'],o['x']-Z[k]['x']-Z[k]['w'],0)+max(Z[k]['z']-1-o['z'],o['z']-Z[k]['z']-Z[k]['h'],0)); G[i].append((th[o['t']].name+'_'+o['n'],o['x']*15.,float(o.get('y',0)),o['z']*15.,o['r']))
+    for o in L: i=min(range(len(Z)),key=lambda k:max(Z[k]['x']-1-o['x'],o['x']-Z[k]['x']-Z[k]['w'],0)+max(Z[k]['z']-1-o['z'],o['z']-Z[k]['z']-Z[k]['h'],0)); G[i].append((o['n'] if o.get('full') else th[o['t']].name+'_'+o['n'],o['x']*15.,float(o.get('y',0)),o['z']*15.,o['r']))
     place=[(f"{i+1} {th[z['t']].name}",g) for i,(z,g) in enumerate(zip(Z,G))]
     if P.get('moving'): place.append(('Moving',[(m['name'],*m['at'],m['turn']) for m in P['moving']]))
-    return themeglb(title,{f'{t.name}_{k}':S for t in th for k,S in baked[t.name].items()},False,place=place)
+    return themeglb(title,{f'{t}_{k}':S for t,R in baked.items() for k,S in R.items()},False,place=place)
