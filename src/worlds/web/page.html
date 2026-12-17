@@ -46,7 +46,7 @@ button:focus-visible{outline:3px solid #ffe27a;outline-offset:2px}
 #grid button[aria-current=true]{background:#2f6fd0}
 @media(max-width:520px){#name{font-size:20px}#modes button,#all{padding:0 11px;font-size:15px}.arrow{width:50px;height:76px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
+</style><!--EDITCSS--></head><body>
 <canvas id="gl" aria-label="3D model"></canvas>
 <div id="top" class="ui"><h1 id="name" aria-live="polite"></h1><div id="meta"><span id="num"></span><span id="size"></span></div></div>
 <button id="prev" class="arrow ui" aria-label="Previous model"><svg viewBox="0 0 13 18"><path d="M9 0h4v4h-2v2H9v2H7v2h2v2h2v2h2v4H9v-2H7v-2H5v-2H3v-2H1V8h2V6h2V4h2V2h2z"/></svg></button>
@@ -55,6 +55,7 @@ button:focus-visible{outline:3px solid #ffe27a;outline-offset:2px}
 <div id="make" class="ui"><div id="panel" hidden><div id="zones" class="strip" role="group" aria-label="Zones"></div><div id="themes" class="strip" role="group" aria-label="Theme"></div><div id="kinds" class="strip" role="group" aria-label="Kind of zone"></div><div id="sizes"><label>Smallest zone <b id="lov"></b><input id="lo" type="range" min="7" max="16"></label><label>Largest zone <b id="hiv"></b><input id="hi" type="range" min="7" max="16"></label><div id="show"><button id="bord" aria-pressed="true">Scenery</button><button id="folk" aria-pressed="true">Players</button></div></div></div><div id="go"><button id="set" aria-pressed="false">Setup</button><button id="gen">Generate</button><button id="in">Play</button></div></div>
 <div id="stick" hidden><i></i></div><button id="jump" class="ui" aria-label="Jump"><svg viewBox="0 0 18 13"><path d="M4 9H0v4h2v-2h2V9h2V7h2V5h2v2h2v2h2v2h2v2h2V9h-2V7h-2V5h-2V3h-2V1H8v2H6v2H4v2H2v2h2z"/></svg></button>
 <div id="sheet" class="ui" hidden><div id="grid"></div></div>
+<!--EDIT-->
 <script>/*KEEP*/</script>
 <!--DATA-->
 <!--JS-->

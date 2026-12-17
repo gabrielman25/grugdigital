@@ -34,7 +34,7 @@ def bake(groups):
         done.append((k,b,C,S))
     for k,b,C,S in done:
         n[k]=n.get(k,0)+1; nm=k if sum(d[0]==k for d in done)==1 else f'{k}_{n[k]}'; P=[]
-        for x,c in zip(b,C): m=mesh(c,S,x.centre); V=m['V']; lo,hi=V.min(0),V.max(0); P.append(dict(name=x.name,m=m,size=(hi-lo).round(3).tolist(),mid=((hi+lo)/2).round(3).tolist(),edges=getattr(x,'edges',None),kind=getattr(x,'kind',None),n=(getattr(x,'n',5) or 5)//5))
+        for x,c in zip(b,C): m=mesh(c,S,x.centre); V=m['V']; lo,hi=V.min(0),V.max(0); P.append(dict(name=x.name,m=m,size=(hi-lo).round(3).tolist(),mid=((hi+lo)/2).round(3).tolist(),lo=lo.round(3).tolist(),hi=hi.round(3).tolist(),edges=getattr(x,'edges',None),kind=getattr(x,'kind',None),n=(getattr(x,'n',5) or 5)//5))
         out[nm]=dict(tex=S['tex'],pieces=P)
     return out
 def load_specs(path):

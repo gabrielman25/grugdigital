@@ -1,0 +1,9 @@
+BLOCK WORLDS, by Grug Digital (grugdigital.com)
+
+Block textures: "Pixel Perfection" by XSSheep, CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+Changed: colour graded, holes in leaves and glass painted in, some leaves tinted, edge normals added.
+The textures in these files are shared under the same licence, CC BY-SA 4.0. Keep this credit with them.
+
+Preview font: DigitalDisco by jeti (only in Preview.html).
+Preview renderer: three.js, MIT licence.

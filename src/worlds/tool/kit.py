@@ -183,6 +183,18 @@ def pools(t):
     water(b,5); over(b,5); [b.ghost.__setitem__((x,0,z),b.c[x,0,0]) for x in (1,2,3) for z in (-1,5)]; o.append(b); o+=every_way(b,[1,0,1,0])
     b=piece(t,'Platform',3,3,'mover'); [b.put(x,0,z,q['slab'] if (x,z)==(1,1) else q['plat'],'slab') for x in range(3) for z in range(3)]; o.append(b)
     return o
+def standing(t):
+    """walls without a floor under them, and steps without a pool: to stand anywhere, at any angle"""
+    T=TH[t]; o=[]; f='Wall_'+T['feature'][0]
+    for b in sections(t):
+        k=b.name[len(t)+1:]
+        if k not in('Wall','Wall_Light','Corner',f): continue
+        c=piece(t,'Standing_'+k,5,5 if k=='Corner' else 1,'standing')
+        for (x,y,z),v in b.c.items():
+            if y: c.put(x,y-1,z,v[0],v[1],v[2],v[3])
+        o.append(c)
+    for n,h in (('Low_Step',1),('High_Step',2)): b=piece(t,n,3,3,'standing'); b.fill(0,0,0,2,h-1,2,X[t]['step']); o.append(b)
+    return o
 # ---------------------------------------------------------------- the wall round a zone
 HW=20; GW,GH=11,11     # wall height; the way through a gate: 33 studs wide and 33 high
 def walls(t):
@@ -246,8 +258,8 @@ def scenery(t):
     out=borders(t)
     for b in out: b.w=b.d=b.n
     return out
-MAKE=dict(Ground=grounds,Rooms=rooms,Pools=pools,Walls=walls,Scenery=scenery,Furnish=furnish)
-KINDS=('Ground','Rooms','Pools','Walls','Scenery','Furnish')
+MAKE=dict(Ground=grounds,Rooms=rooms,Pools=pools,Walls=walls,Scenery=scenery,Furnish=furnish,Standing=standing)
+KINDS=('Ground','Rooms','Pools','Walls','Scenery','Furnish','Standing')
 # ---------------------------------------------------------------- what you can stand on, for the play mode
 def solid(b):
     """boxes in sixteenths of a block from the piece's origin: [what stops you], [what hurts you]"""

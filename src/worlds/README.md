@@ -9,6 +9,10 @@ Maps of themed zones out of whole blocks, for Roblox simulators, made by one com
   - `templates.txt` the blank rooms. `build.luau` the Roblox build script's template. `viewer.html` the preview's template. `out.py` writes the files.
   - `gen.mjs` the layouts, bundled from `web/` by `build_js.sh`.
 - `web/` has the layout (`worldgen.js`, `course.js` obstacle rooms, `border.js` scenery) and the preview (`viewer.js`, `play.js` the play mode, `crowd.js` the simulated players, `page.html`).
+- `/worlds/` is the Map Maker, the editor: the preview with `web/edit.js` (selecting, dragging, scaling, turning, undo, keys, sidebar, search, downloads),
+  `web/board.js` (what is on the map: the generated pieces stay in the background until freed by a double-click; everything else is an item `{id,n,x,y,z,a,s}`,
+  floors `{w,h}` in sections), `web/store.js` (maps kept in the browser), `web/edit.html` and `web/edit.css`. `tags.py` has the groups and the search words.
+  Models always rest on the ground and only turn left and right. Build it with `pack.py <folder>` and copy `<folder>/editor` to `/worlds/`. It works like Canva on purpose: keep its habits.
 - `test.py [how many]` makes random maps and checks every one: no two things in one place, standing or moving; every obstacle room can be crossed both ways; every zone has a guarded way in and a way out; closing any one doorway never cuts anything off. Run it after any change to `web/` or the pieces.
 - `pack.py <folder>` bakes every theme and the preview with all of them.
 - `GUIDE.md` is published as `/agents/worlds/claude.md` and goes in the tool's zip. `skill/block-worlds/SKILL.md` is the Claude skill

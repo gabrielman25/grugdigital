@@ -74,7 +74,7 @@ def drawn(name,q,g,g2):
 class Theme:
     def __init__(s,name,spec=None): s.name=name.replace(' ','_'); s.spec=spec or {}; s.built={}; s.map=None
     def parts(s,kind):
-        q=s.spec; like=q.get('like','House'); v=q.get(dict(Rooms='rooms',Furnish='furnish',Scenery='scenery',Ground='zone',Walls='zone',Pools='rooms')[kind],like); v=v if isinstance(v,list) else [v]
+        q=s.spec; like=q.get('like','House'); v=q.get(dict(Rooms='rooms',Furnish='furnish',Scenery='scenery',Ground='zone',Walls='zone',Pools='rooms',Standing='rooms')[kind],like); v=v if isinstance(v,list) else [v]
         bad=[t for t in v if t not in TH]
         if bad: raise SystemExit(f"{s.name}: '{bad[0]}' is not a built-in theme to borrow from. They are: {', '.join(BUILTIN)}")
         return v
