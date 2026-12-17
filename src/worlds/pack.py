@@ -10,10 +10,14 @@ def one(t):
 def write(t):
     R=pickle.load(open(f'{C}/{t}.pkl','rb')); open(f"{P}/Kits/{t if t!='Props' else 'Hazards_and_Markers'}.glb",'wb').write(kitglb(t,R,gap=60)); z=themeglb(t,R,True)
     return t,base64.b64encode(gzip.compress(z,9,mtime=0)).decode(),[dict(name=p['name'],cat=t,size=p['size'],n=p['n'],tris=p['m']['tris'],mid=p['mid'],lo=p['lo'],hi=p['hi']) for S in R.values() for p in S['pieces']],len(R)
+def icons():
+    # only the brand kit's own icons, and only the ones the page names
+    W=H+'/web/'; e,st,b=(open(W+f).read() for f in ('edit.html','start.js','blue.js')); use=set(re.findall(r'data-i="(\w+)"',e+st))|set(re.findall(r"\['#\w+', '(\w+)'\]",b))|set(re.findall(r"'\w+', '\w+', '(\w+)'\]",st))|{'arrow_left','trash_can','cube'}
+    k=open(H+'/../brand/GrugDigital-BrandKit-v3.html').read(); k=k[k.index('window.GRUG_DATA = {"')+19:]; D=json.JSONDecoder().raw_decode(k)[0]['icons']; return {n:D[n][0] for n in sorted(use) if n.islower()}
 def html(js,font,L,M,packs,title,hosted=None,thumbs=None,edit=False):
     J=lambda i,v:f'<script type="application/json" id="{i}">'+json.dumps(v,separators=(',',':'))+'</script>\n'
     h=open(H+'/web/page.html').read().replace('/*FONT*/','/* DigitalDisco font by jeti */'+font).replace('/*TITLE*/',title).replace('<!--META-->','<meta name="claude:search" content="3D previewer and map generator for Block Built Worlds: zones, rooms and obstacle courses in twenty themes for Roblox.">')
-    if edit: h=h.replace('<!--EDITCSS-->','<link rel="stylesheet" href="/static/fonts/allo.css">\n<style>'+open(H+'/web/edit.css').read()+'</style>').replace('<!--EDIT-->',open(H+'/web/edit.html').read()+J('groups',tags.GROUPS)+J('words',{t:q['words'] for t,q in tags.themes().items()}))
+    if edit: h=h.replace('<!--EDITCSS-->','<link rel="stylesheet" href="/static/grug/grug.css">\n<link rel="icon" href="/static/grug/logo-tile.svg">\n<style>'+open(H+'/web/edit.css').read()+'</style>').replace('<html lang="en">','<html lang="en" data-g-theme="light" data-g-accent="blue">').replace('<body>','<body class="g-root" data-s="start">').replace('<!--EDIT-->',open(H+'/web/edit.html').read()+J('groups',tags.GROUPS)+J('words',{t:q['words'] for t,q in tags.themes().items()})+J('icons',icons()))
     else: h=h.replace('<!--EDITCSS-->','').replace('<!--EDIT-->\n','')
     css='<style id="sheets">'+''.join(f'.s{k}{{background-image:url({u})}}' for k,u in (thumbs or {}).items())+'</style>\n'
     return h.replace('<!--DATA-->',css+J('list',[{q:m[q] for q in ('name','cat','k','size','n','s')+(('g','t','f','y','lo','hi') if edit else ()) if q in m} for m in L])+J('meta0',M)+('' if hosted else '\n'.join(f'<script type="text/plain" id="t{k}">{v}</script>' for k,v in packs.items()))).replace('<!--JS-->','<script>'+js.replace('</script','<\\/script')+'</script>')

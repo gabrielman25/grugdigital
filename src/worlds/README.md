@@ -13,7 +13,13 @@ Maps of themed zones out of whole blocks, for Roblox simulators, made by one com
   `web/board.js` (what is on the map: the generated pieces stay in the background until freed by a double-click; everything else is an item `{id,n,x,y,z,a,s}`,
   floors `{w,h}` in sections), `web/store.js` (maps kept in the browser), `web/edit.html` and `web/edit.css`. `tags.py` has the groups and the search words.
   Models always rest on the ground and only turn left and right. Build it with `pack.py <folder>` and copy `<folder>/editor` to `/worlds/`. It works like Canva on purpose: keep its habits.
-- `test.py [how many]` makes random maps and checks every one: no two things in one place, standing or moving; every obstacle room can be crossed both ways; every zone has a guarded way in and a way out; closing any one doorway never cuts anything off. Run it after any change to `web/` or the pieces.
+  It wears the brand kit (`/static/grug/grug.css`, blue accent, purple only for what is selected; `pack.py: icons()` takes the icons from `src/brand/`).
+- `web/start.js` is the way in, one question on the screen at a time: Draw a world, Surprise me (how big, what kind, which themes), Pieces, My maps.
+- `web/blue.js` is the blueprint: free-form paint on a 24 x 18 sheet; a square (3 x 3 tiles, 135 studs) takes the colour that covers most of it; the generator's
+  real rooms, gates, paths and props are inked in, so Build makes exactly what is drawn. `LEGEND` has each theme's colour and icon.
+- `web/drawn.js`: `settle()` makes buildable zones of the squares (slips of the brush join their neighbour, thin patches get one broad place, islands are joined by a
+  road), `arrange()` lays out zones of any shape with second ways round. `world(..., { map, kind })` builds them; without `map` the square zones are as before.
+- `test.py [how many]` makes random maps and checks every one: no two things in one place, standing or moving; every obstacle room can be crossed both ways; every zone has a guarded way in and a way out; closing any one doorway never cuts anything off. Every other map it makes is a drawing. Run it after any change to `web/` or the pieces.
 - `pack.py <folder>` bakes every theme and the preview with all of them.
 - `GUIDE.md` is published as `/agents/worlds/claude.md` and goes in the tool's zip. `skill/block-worlds/SKILL.md` is the Claude skill
   (`/agents/worlds/block-worlds.zip`). Keep the two, `world.py -h` and the page in step.
