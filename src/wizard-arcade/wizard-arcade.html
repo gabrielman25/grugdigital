@@ -45,6 +45,9 @@
      arcade     ARCADE: the games. In order: shared rules (health, hands, bow, drops, on-screen parts), the other players
                 (route, goTo, fight), the store, then GAMES
      you        puts on your avatar once the page has loaded
+     shops      SHOPS: the barbershop and the fashion studio (WORLD.SHOP) and what is in them (PROPS), and everything that shows this
+                world without you playing: behind the skins page (?stage) and behind Grug Sketch (?ugc). window.GrugWorld is what
+                the page around the game may call. See README.md next to this file in the site's repo
      perf       PERF.check(): is it still inside its budget? And the safety net
      pak        all the assets
 
@@ -4453,7 +4456,7 @@ function vcSync() { // show / hide the arrow when the context changes (called ev
 }
 // take the mouse. Right after Esc the browser says no for about a second: then it is asked again, quietly
 function grabPointer() {
-  if (isTouch || pad.active || document.pointerLockElement === glCanvas || !document.hasFocus()) return;
+  if (isTouch || pad.active || SHOPS.on || SHOPS.busy || document.pointerLockElement === glCanvas || !document.hasFocus()) return;
   const later = () => { clearTimeout(VC.quiet); VC.quiet = setTimeout(() => { if (navigator.userActivation ? navigator.userActivation.isActive : false) grabPointer(); }, 350); };
   try { const r = glCanvas.requestPointerLock(); if (r && r.catch) r.catch(later); } catch (e) { later(); }
 }
@@ -4552,7 +4555,7 @@ addEventListener('wheel', e => { if (!e.isTrusted || !VC.shown || document.point
 document.addEventListener('pointerlockchange', () => {
   const on = document.pointerLockElement === glCanvas; document.documentElement.classList.toggle('vlock', on); vcSync(); const held = VC.held; VC.held = on; if (on || !held) return; VC.escAt = performance.now(); vcHover(null);   // (some browsers also say "let go" when asked twice in a row, without ever having had it)
   // the browser let go: that was Esc, unless the window lost the focus (another tab or program)
-  setTimeout(() => { if (mode !== 'game' || document.pointerLockElement) return; if (document.hasFocus() && document.visibilityState === 'visible') ARCADE.esc(); else if (ARCADE.on && !ARCADE.ui) ARCADE.pause(); }, 60);
+  setTimeout(() => { if (mode !== 'game' || document.pointerLockElement || SHOPS.on || SHOPS.busy) return; if (document.hasFocus() && document.visibilityState === 'visible') ARCADE.esc(); else if (ARCADE.on && !ARCADE.ui) ARCADE.pause(); }, 60);
 });
 addEventListener('resize', () => { VC.x = clamp(VC.x, 0, innerWidth - 1); VC.y = clamp(VC.y, 0, innerHeight - 1); vcPlace(); });
 
@@ -7180,7 +7183,7 @@ function loadSkies() {
 }
 function sky(ss) {
   let a, b, m;
-  const hold = ARCADE.sky || HOLD || (SHOPS.on && SHOPS.kind !== 'room' ? 'day' : null);   // behind a page it is always midday
+  const hold = ARCADE.sky || HOLD || (SHOPS.on ? 'day' : null);   // behind a page and in the shops it is always midday
   if (hold && SKIES[hold]) { a = b = hold; m = 0; }
   else {
     let t = ((performance.now() - skyT0) / 1000) % CYCLE_LEN, i = 0;
@@ -8298,7 +8301,7 @@ function enterView(kind) { API.on = true; API.kind = kind; showHUD = false; hudD
 function toGame() { API.on = false; API.kind = ''; hold = move = null; showHUD = true; hudDirty = true; HUDS.all = true; mark(''); halt(); LOBBY.dawn(); ARCADE.chip(); }
 function stage(r, quick) {   // → on the stage. From the game it is a cut (the page covers it); from the shops' street, a flight back
   if (r) rect = r; if (ARCADE.building) return new Promise(ok => setTimeout(ok, 200)).then(() => stage(r, quick)); if (ARCADE.ui || ARCADE.dock) ARCADE.shut(); if (ARCADE.on) ARCADE.leave(); const from = API.on && API.kind === 'street' && !quick; enterView('stage'); API.kind = 'stage'; hold = stageV; spin = !CALM;
-  if (!from) { LOBBY.toSpot(0.5, G0 + .01, HOME_Z); P.yaw = 0; P.pitch = -.02; P.byaw = P.pbyaw = PI; move = null; return Promise.resolve(); }
+  if (!from) { LOBBY.toSpot(0.5, G0 + .01, HOME_Z); P.yaw = 0; P.pitch = -.02; P.byaw = P.pbyaw = PI - .35; held = performance.now(); move = null; return Promise.resolve(); }
   walkTo(HOME_Z, PI); const a = Object.assign({}, cur), s = streetV(); return fly([a, () => Object.assign(stageV(), { x: -8.5, y: G0 + 5.5, z: (s.z + HOME_Z) / 2 + 2, yaw: -PI / 2, pitch: -.36, t: .52, cx: 0, cy: 0 }), stageV], 1900);
 }
 function play() {   // off the stage and into the game, in one move of the camera
@@ -8314,7 +8317,7 @@ const KIT_IC = n => `<svg class="ic" viewBox="0 0 16 16" fill="currentColor" ari
 let frameEl = null, sk = null, from = '', boot2 = null, backTo = null;
 const portrait = () => innerWidth < innerHeight * .95;
 function streetV() {   // the two shops, with you in front: as far back as it takes to see both
-  const a = innerWidth / innerHeight, p = portrait(), t = p ? .8 : .47, half = p ? 15.5 : 24.6, d = clamp(half / (t * a), 22, 41.5), share = p ? .24 : .37, dh = 1.8 / (2 * t * share); return { x: 0.5, y: G0 + dh * t * (p ? .62 : .84), z: 50 - d, yaw: PI, pitch: 0, t, cx: 0, cy: 0, youZ: 50 - d + dh };
+  const a = innerWidth / innerHeight, p = portrait(), t = p ? clamp(22.5 / (41 * a), .62, 1.3) : .47, half = p ? 22.5 : 24.6, d = clamp(half / (t * a), 22, 41.5), share = p ? .24 : .37, dh = 1.8 / (2 * t * share); return { x: 0.5, y: G0 + dh * t * (p ? .62 : .84), z: 50 - d, yaw: PI, pitch: 0, t, cx: 0, cy: 0, youZ: 50 - d + dh };
 }
 const street = {
   rect(k) { const s = SHOP[k], v = streetV(), a = onScreen(v, k === 'hair' ? s.x1 + 1 : s.x1 + 1, G0 + 8.6, 50), b = onScreen(v, s.x0, G0, 50), x = Math.max(8, Math.min(a[0], b[0])), x1 = Math.min(innerWidth - 8, Math.max(a[0], b[0])); return { x, y: a[1], w: x1 - x, h: b[1] - a[1] }; },

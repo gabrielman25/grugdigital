@@ -6465,7 +6465,7 @@ function drawFit() {
 async function drawMine(tiles, run) {
   const mc = isMc(), list = (await skList()).filter(r => !!r.pixel === mc); if (run !== UI.drawn) return;
   tiles.innerHTML = '';
-  const add = document.createElement('a'); add.className = 'tile acc-tile acc-new'; add.href = '/sketch/'; add.title = 'Draw one in Grug Sketch'; add.setAttribute('aria-label', 'Draw one in Grug Sketch');
+  const add = document.createElement('a'); add.className = 'tile acc-tile acc-new'; add.href = '/ugc/#accessories'; add.title = 'Draw one in Grug Sketch'; add.setAttribute('aria-label', 'Draw one in Grug Sketch');
   add.innerHTML = '<b aria-hidden="true">+</b><span>Draw</span>'; tiles.appendChild(add);
   const on = r => { const w = (mc ? mcWorn : worn)[r.kind]; return !!w && w.sketch === r.id; };
   const mark = () => tiles.querySelectorAll('.tile[data-id]').forEach(t => t.classList.toggle('on', on(list.find(r => r.id === t.dataset.id))));

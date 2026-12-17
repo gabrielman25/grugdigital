@@ -495,8 +495,8 @@ function joinCard(){return '<section class="s-sec g-card s-join"><h2 class="g-h2
 
 /* Make UGC: Grug Sketch (/sketch/) dresses its mannequin in this skin ('grug.sketch.skin', read there) */
 function toSketch(url,name){
-  visitStep('go:/sketch/');
-  try{localStorage.setItem('grug.sketch.skin',JSON.stringify({url:url,name:name||''}));location.href='/sketch/?from=skins';}catch(x){location.href='/sketch/';}
+  visitStep('go:/ugc/');
+  try{localStorage.setItem('grug.sketch.skin',JSON.stringify({url:url,name:name||''}));location.href='/ugc/?from=skins';}catch(x){location.href='/ugc/';}
 }
 /* the skin "Edit" on the converter (/skins/) hands the editor: a 64 x 64 PNG, for this tab only */
 function editIn(){try{return sessionStorage.getItem('grug.skin.edit')||'';}catch(e){return '';}}

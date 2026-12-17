@@ -60,7 +60,7 @@ function start(m,btn,href){
   load().then(function(){var n=0,t=setInterval(function(){if(live||++n>60){clearInterval(t);done();if(live)go(m);else location.href=href;}},100);},function(){done();location.href=href;});
 }
 // the game starts coming once the page itself is done (never unasked on a data saver)
-function idle(){if(conn.saveData||navigator.webdriver&&!/[?&]world\b/.test(location.search))return;(window.requestIdleCallback||function(f){setTimeout(f,400);})(function(){load().catch(function(){});},{timeout:2500});}
+function idle(){if(conn.saveData)return;(window.requestIdleCallback||function(f){setTimeout(f,400);})(function(){load().catch(function(){});},{timeout:2500});}
 if(D.readyState==='complete')setTimeout(idle,300);else addEventListener('load',function(){setTimeout(idle,300);});
 return{
   skin:function(u){skin=u;wear();show();},play:function(b,h){start('play',b,h);},ugc:function(b,h){if(W){W.sketchSkin=true;W.reskin();}else load().then(function(w){w.sketchSkin=true;},function(){});start('ugc',b,h);},

@@ -69,7 +69,7 @@ html,body{margin:0;background:var(--g-bg);color:var(--g-text);font-family:var(--
     <button class="g-btn g-btn--ink" id="dl" disabled><i data-g-icon="arrow_down_to_bracket"></i>Download</button>
   </div>
   <div class="row">
-    <a class="g-btn" id="play" href="/roblox-to-minecraft/convert/" target="_blank" rel="noopener"><i data-g-icon="play"></i>Play in minigames</a>
+    <a class="g-btn" id="play" href="/skins/#play" target="_blank" rel="noopener"><i data-g-icon="play"></i>Play</a>
   </div>
   <p class="small">Java and Bedrock · <a href="/skins/" target="_blank" rel="noopener">More on Grug Skins</a></p>
 </main>
@@ -101,7 +101,7 @@ function saved(){
     if(!PNG.test(d.x8)||!PNG.test(d.x16))return no(new Error('Nothing to show'));
     $('name').textContent=String(d.name||'Minecraft skin').slice(0,200);$('sub').textContent=String(d.sub||'').slice(0,80);$('pic').hidden=true;
     NAME=String(d.name||'').replace(/[^A-Za-z0-9_]+/g,'').slice(0,60)||'minecraft';
-    if(/^[A-Za-z0-9_]{3,20}$/.test(d.user||''))$('play').href='/roblox-to-minecraft/convert/?user='+encodeURIComponent(d.user);
+    if(/^[A-Za-z0-9_]{3,20}$/.test(d.user||''))$('play').href='/skins/?u='+encodeURIComponent(d.user)+'#play';
     ok({64:d.x8,128:d.x16});};});
 }
 function wear(look){   // only plain colours, and fonts from Roblox's own servers
@@ -133,7 +133,7 @@ function player(who){
   return json(API+'?user='+encodeURIComponent(who)).then(function(d){
     if(d.error)throw new Error(d.error==='notfound'?'Player not found':d.error==='name'?'Check the name':'Roblox is busy');
     $('pic').src=d.user.avatar||d.user.headshot||'';$('name').textContent=d.user.displayName||d.user.name;$('sub').textContent='@'+d.user.name;
-    NAME=d.user.name;$('play').href='/roblox-to-minecraft/convert/?user='+encodeURIComponent(d.user.name);
+    NAME=d.user.name;$('play').href='/skins/?u='+encodeURIComponent(d.user.name)+'#play';
     return engine().then(function(w){return w.grugRtm({items:d.items||[],body:d.body||null});}).then(function(o){
       if(!o.clothes)$('sub').textContent='@'+d.user.name+' · no classic clothes';
       MADE={kind:'outfit',ids:[String(d.user.id)],name:d.user.displayName||d.user.name,user:d.user.name};

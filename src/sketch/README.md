@@ -9,7 +9,11 @@ and kept in its Catalog. **Never hand-edit `sketch/`**: change `build.py` and ru
 It writes `sketch/index.html`, `sketch.css` and `sketch.js`. It stops with a message if a patch no longer finds its
 target in the owner's file (when he sends a new one, copy it over `Grug-Sketch.html` and fix whichever patch stopped).
 
-What the build changes:
+Since December 2026 Sketch opens inside the Wizard Arcade: `/ugc/` (or `#hair`, `#accessories`, `#stuff`), Make UGC on `/skins/`,
+or a shop in the game. The arcade opens `/sketch/?in` and draws the rooms with Sketch's camera (`HOST` in `build.py`; see
+`src/wizard-arcade/README.md`). `/sketch/` goes on to `/ugc/`; `/sketch/?alone` is the version with its own street and rooms.
+
+What the build changes (some notes below are from before v4):
 
 - **The brand kit**: the storefront nav and menu, Schibsted Grotesk, lime for what is picked, the page's own themes
   replaced by one (`[data-theme=grug]`), and the Appearance and Accent settings hidden. Grug is the brand mark.

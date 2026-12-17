@@ -170,6 +170,12 @@ const Studio = (() => {
 
 # ---------- the look: the owner's, with nothing of its own behind it in the world ----------
 css += '''
+/* a narrow phone, over the map: the two choices under your thumbs, the question between the shops */
+@media (max-width:560px) and (max-aspect-ratio:1/1){
+  .in .shop span{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 18px);width:calc(50vw - 18px);padding:14px 4px 16px;font-size:min(17px,4.5vw);text-align:center;white-space:nowrap}
+  .in #go-hair span{left:12px}.in #go-draw span{right:12px}
+  .in #ask{width:39vw;padding:10px 8px 12px;border-radius:20px;font-size:4.6vw}
+}
 /* ---------- in the Wizard Arcade: the world is what is behind ---------- */
 html.in,html.in body{background:none}
 [data-at=boot] :is(#exportBtn,#ui){visibility:hidden}

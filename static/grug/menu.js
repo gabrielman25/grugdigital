@@ -15,11 +15,11 @@
       ['Questions', '/mcskins/#/faq', 'book']] },
     { name: 'Roblox', icon: 'brick_wall', soon: true },
     { name: 'Sketch', icon: 'pencil', accent: 'pink', links: [
-      ['Draw a piece', '/sketch/', 'pencil'],
-      ['My pieces', '/sketch/#catalog', 'box'],
+      ['Make hair and accessories', '/ugc/', 'pencil'],
+      ['My pieces', '/ugc/#stuff', 'box'],
       ['Wear them', '/character/', 'shirt']] },
     { name: 'Games', icon: 'controller', accent: 'blue', links: [
-      ['Play as your skin', '/roblox-to-minecraft/convert/', 'joystick'],
+      ['Wizard Arcade', '/skins/#play', 'joystick'],
       ['Drawbridge Simulator', 'https://polysw.itch.io/drawbridge-sim-2027', 'https://img.itch.zone/aW1nLzMzNzkxNDI3LmdpZg==/315x250%23c/%2FFQ75%2B.gif'],
       ['Spillway: Dam Simulator', 'https://polysw.itch.io/spillway-dam-simulator', 'https://img.itch.zone/aW1nLzMzNzkxMTIzLmdpZg==/315x250%23c/8zAf8U.gif'],
       ['Tides & Tackle', 'https://polysw.itch.io/tidesandtackle', 'https://img.itch.zone/aW1nLzMyNDcxNTU0LnBuZw==/315x250%23c/vMyFwm.png']] },
