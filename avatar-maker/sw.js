@@ -11,7 +11,12 @@
      "Ready offline" and show a bar meanwhile. shell.js draws that.
    - Listed files are answered from the saved version first (fast, and the same with or without a connection); anything
      else goes to the network and is kept as a spare copy for when there's no connection. */
-const META = 'am-meta', RUNTIME = 'am-runtime', PREFIX = 'am-v-';
+// v2: the first version kept the host's redirect (Cloudflare serves app.html at /app) as the saved page, and Chrome
+// won't open an app page from a saved redirect ("site can't be reached"): every cache name changed so those go.
+const META = 'am-meta-2', RUNTIME = 'am-runtime-2', PREFIX = 'am-v2-';
+// A page the host redirected (app.html -> app) is kept as a plain response: Chrome refuses a redirected response for a
+// page load. Its body and headers are copied; only the "redirected" mark goes.
+const clean = async r => (r && r.redirected) ? new Response(await r.blob(), { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
 const SCOPE = new URL('./', self.location).pathname;   // /avatar-maker/
 const LIST = SCOPE + 'offline.json';
 let current = null;          // { version, files: { path: hash }, at, cache }
@@ -44,7 +49,7 @@ async function check(force) {
       if (await cache.match(key)) { done += f.s; count++; return; }
       if (old && current.files[f.u] === f.h) { const hit = await old.match(key); if (hit) { await cache.put(key, hit); done += f.s; count++; return; } }
       for (let tries = 0; tries < 3; tries++) {
-        try { const r = await fetch(f.u, { cache: 'no-cache' }); if (r.ok) { await cache.put(key, r); done += f.s; count++; return; } }
+        try { const r = await fetch(f.u, { cache: 'no-cache' }); if (r.ok) { await cache.put(key, await clean(r)); done += f.s; count++; return; } }
         catch (e) {}
         await new Promise(r => setTimeout(r, 800 * (tries + 1)));
       }
@@ -69,7 +74,7 @@ async function check(force) {
 self.addEventListener('install', e => e.waitUntil((async () => {
   try {
     const list = await (await fetch(LIST, { cache: 'no-store' })).json(), rt = await caches.open(RUNTIME);
-    await Promise.all(list.files.filter(f => f.u.startsWith(SCOPE) && f.s < 3e6).map(f => fetch(f.u, { cache: 'no-cache' }).then(r => r.ok && rt.put(f.u, r)).catch(() => {})));
+    await Promise.all(list.files.filter(f => f.u.startsWith(SCOPE) && f.s < 3e6).map(f => fetch(f.u, { cache: 'no-cache' }).then(async r => r.ok && rt.put(f.u, await clean(r))).catch(() => {})));
   } catch (e) {}
   await self.skipWaiting();
 })()));
@@ -93,19 +98,21 @@ self.addEventListener('fetch', e => {
   if (url.pathname === LIST) return;   // always the network
   e.respondWith((async () => {
     await ready;
-    const key = url.pathname;
+    // the host serves app.html at /app and index.html at the folder: any of those finds the saved copy
+    const p = url.pathname, F = current ? current.files : {};
+    const key = F[p] ? p : F[p + '.html'] ? p + '.html' : (p.endsWith('/') && F[p + 'index.html']) ? p + 'index.html' : p;
     if (current && current.files[key]) {   // part of the app: the saved version
       const hit = await (await caches.open(current.cache)).match(key);
-      if (hit) return hit;
+      if (hit) return clean(hit);
     }
     try {
       const r = await fetch(req);
-      if (r.ok && r.type === 'basic') (await caches.open(RUNTIME)).put(req, r.clone());
+      if (r.ok && r.type === 'basic') (await caches.open(RUNTIME)).put(req, (await clean(r.clone())));
       return r;
     } catch (err) {
       const spare = await (await caches.open(RUNTIME)).match(req, { ignoreSearch: true });
-      if (spare) return spare;
-      if (req.mode === 'navigate' && current) { const start = await (await caches.open(current.cache)).match(SCOPE + 'app.html'); if (start) return start; }
+      if (spare) return clean(spare);
+      if (req.mode === 'navigate' && current) { const start = await (await caches.open(current.cache)).match(SCOPE + 'app.html'); if (start) return clean(start); }
       throw err;
     }
   })());
