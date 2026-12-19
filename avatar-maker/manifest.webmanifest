@@ -38,6 +38,43 @@
       "url": "https://grugdigital.com/avatar-maker/manifest.webmanifest"
     }
   ],
+  "screenshots": [
+    {
+      "src": "store/card-1.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Make your avatar"
+    },
+    {
+      "src": "store/card-2.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Dress it up"
+    },
+    {
+      "src": "store/card-3.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Add the extras"
+    },
+    {
+      "src": "store/card-4.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "47 characters"
+    },
+    {
+      "src": "store/card-5.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "27 moves each"
+    }
+  ],
   "file_handlers": [
     {
       "action": "./app.html",

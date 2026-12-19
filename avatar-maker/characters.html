@@ -38,11 +38,12 @@ button{cursor:pointer}
 svg{display:block}
 [hidden]{display:none!important}
 
-.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;border-bottom:2px solid var(--ink)}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;border-bottom:2px solid rgba(31,26,23,.12)}
 main{max-width:60rem;margin:0 auto;padding:4px 16px calc(env(safe-area-inset-bottom) + 70px)}
 h2{margin:30px 0 14px;font:850 clamp(22px,4vw,28px)/1.1 var(--g-font);letter-spacing:-.02em}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.row h2{margin-bottom:14px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:30px 0 18px}
+.head h2{margin:0}
+@media (max-width:560px){ .head{flex-direction:column;align-items:stretch;text-align:center;gap:14px} .head .am-act{width:100%} }
 
 /* new packs: a tray (white, 2px line) that scrolls sideways */
 .tray{position:relative;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px}
@@ -51,34 +52,35 @@ h2{margin:30px 0 14px;font:850 clamp(22px,4vw,28px)/1.1 var(--g-font);letter-spa
 .pack img{display:block;width:100%;aspect-ratio:315/250;object-fit:cover;border-radius:10px;background:#ddd}
 .pack b{display:block;margin-top:8px;font-weight:700;font-size:15px;line-height:1.25;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#7A5800}
 .pack small{display:block;text-align:center;color:var(--sub);font-size:13px}
-.pack:hover img{outline:2px solid var(--ink);outline-offset:-2px}
-.sticker{position:absolute;top:-8px;left:-6px;z-index:1;display:flex;align-items:stretch;overflow:hidden;border-radius:6px;background:#fff;border:2px solid var(--ink);transform:rotate(-4deg);font:800 13px/1 var(--g-font)}
-.sticker i{width:7px;background:var(--acc);border-right:2px solid var(--ink)}
+.pack:hover img{outline:3px solid var(--acc);outline-offset:-3px}
+.sticker{position:absolute;top:-8px;left:-6px;z-index:1;display:flex;align-items:stretch;overflow:hidden;border-radius:6px;background:#fff;transform:rotate(-4deg);font:800 13px/1 var(--g-font);box-shadow:0 0 0 2px rgba(31,26,23,.12)}
+.sticker i{width:7px;background:var(--acc)}
 .sticker span{padding:5px 9px}
 
 /* the characters */
-.pills{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
-.pills button{height:40px;padding:0 16px;border:2px solid var(--ink);border-radius:999px;background:#fff;font:750 15px/1 var(--g-font)}
-.pills button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.pills button{height:40px;padding:0 16px;border:2px solid var(--line);border-radius:999px;background:#fff;font:750 15px/1 var(--g-font)}
+.pills button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media (max-width:560px){ .pills{justify-content:center} }
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}
 .ch{display:block;border:0;padding:0;background:none;text-align:center}
 .ch img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#e6e4e0}
-.ch:hover img{outline:2px solid var(--ink);outline-offset:-2px}
+.ch:hover img{outline:3px solid var(--acc);outline-offset:-3px}
 .ch b{display:block;margin-top:7px;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.status{margin:-4px 0 12px;color:var(--sub);font-weight:700;font-size:14px;min-height:1.2em}
+.status{margin:-6px 0 14px;text-align:center;color:var(--sub);font-weight:700;font-size:14px;min-height:1.2em}
 .status:empty{display:none}
 .follow{display:flex;gap:10px;flex-wrap:wrap}
 
 /* one character, in 3D */
 .sheet{position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:auto 1fr auto;background:#E9EBEE}
-.sheet header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:var(--acc);border-bottom:2px solid var(--ink)}
+.sheet header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:var(--acc);border-bottom:2px solid rgba(31,26,23,.12)}
 .sheet header h3{flex:1;min-width:0;margin:0;font:850 20px/1.1 var(--g-font);letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sheet canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;min-height:0}
-.sheet footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;padding:12px 14px calc(env(safe-area-inset-bottom) + 14px);background:#fff;border-top:2px solid var(--ink)}
-.sheet select{height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:#fff;font:750 15px var(--g-font);max-width:100%;color:var(--ink)}
-.icon{width:44px;height:44px;padding:0;border:2px solid var(--ink);border-radius:50%;background:#fff;display:grid;place-items:center;font-size:20px}
+.sheet footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;padding:12px 14px calc(env(safe-area-inset-bottom) + 14px);background:#fff;border-top:2px solid var(--line)}
+.sheet select{height:44px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:#fff;font:750 15px var(--g-font);max-width:100%;color:var(--ink)}
+.icon{width:44px;height:44px;padding:0;border:2px solid rgba(31,26,23,.14);border-radius:50%;background:#fff;display:grid;place-items:center;font-size:20px}
 .sheet .nav{display:flex;gap:8px}
-@media (max-width:560px){ .sheet footer .am-act{flex:1 1 100%;flex-direction:row;height:48px;font-size:15px!important} .sheet select{flex:1 1 100%} .follow .am-act{flex:1 1 auto;flex-direction:row;height:46px;font-size:15px!important} #all{flex-direction:row;height:46px;font-size:15px!important;width:100%} }
+@media (max-width:560px){ .followsec{text-align:center} .follow{justify-content:center} .sheet footer .am-act{flex:1 1 100%;flex-direction:row;height:48px;font-size:15px!important} .sheet select{flex:1 1 100%} .follow .am-act{flex:1 1 auto;flex-direction:row;height:46px;font-size:15px!important} #all{flex-direction:row;height:48px;font-size:15px!important} }
 </style>
 </head>
 <body class="g-root">
@@ -91,7 +93,7 @@ h2{margin:30px 0 14px;font:850 clamp(22px,4vw,28px)/1.1 var(--g-font);letter-spa
   </section>
 
   <section aria-labelledby="hPack">
-    <div class="row">
+    <div class="head">
       <h2 id="hPack">Grug Characters: General 1</h2>
       <button class="am-act main" type="button" id="all"><i data-g-icon="arrow_down_to_line"></i><span>Download all 47</span></button>
     </div>
@@ -100,7 +102,7 @@ h2{margin:30px 0 14px;font:850 clamp(22px,4vw,28px)/1.1 var(--g-font);letter-spa
     <div class="grid" id="grid"></div>
   </section>
 
-  <section aria-labelledby="hFollow">
+  <section aria-labelledby="hFollow" class="followsec">
     <h2 id="hFollow">Get new packs first</h2>
     <div class="follow">
       <a class="am-act main" href="https://discord.gg/3ENePvNGJy" target="_blank" rel="noopener"><i data-g-icon="speech_bubble"></i><span>Join the Discord</span></a>

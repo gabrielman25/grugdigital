@@ -1,5 +1,5 @@
 // Network-first: always try for the latest version, fall back to the saved copy offline.
-const CACHE = 'grug-avatar-maker-f7264bf3c2';
+const CACHE = 'grug-avatar-maker-8fa706e499';
 const CORE = [
   "./",
   "app.html",
@@ -11,6 +11,7 @@ const CORE = [
   "shell.css",
   "shell.js",
   "icons/apple-touch-icon.png",
+  "icons/file-512.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/maskable-512.png",
