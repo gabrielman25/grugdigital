@@ -79,8 +79,8 @@
     "position": "bottom"
   },
   "colors": {
-    "band": "green",
-    "button": "green",
+    "band": "lime",
+    "button": "lime",
     "cards": [
       "purple",
       "orange",

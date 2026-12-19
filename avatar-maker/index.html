@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-g-theme="light" data-g-accent="green">
+<html lang="en" data-g-theme="light" data-g-accent="lime">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -32,7 +32,7 @@
   [hidden] { display: none !important; }
 
   /* top bar: the app's colour (kit band), logo left */
-  .topbar { padding-top: env(safe-area-inset-top); --g-pattern: url(pwa-assets/patterns/wave.png); }
+  .topbar { padding-top: env(safe-area-inset-top); --g-pattern: url(pwa-assets/patterns/mosaic.png); }
   .topbar .g-nav { position: relative; background: transparent; box-shadow: none; padding-top: .7rem; padding-bottom: .7rem; }
   .topbar .g-nav .g-logo { height: 1.5rem; }
 
@@ -108,6 +108,11 @@
   @media (max-aspect-ratio: 10/16) { .viewer { --vw: min(82vw, calc((100dvh - 9rem) * 9 / 16)); --vh: calc(var(--vw) * 16 / 9); } }
   .viewer .shot { --h: var(--vh); height: var(--vh); scroll-snap-align: center; cursor: default; border-radius: 1.1rem; opacity: .45; transform: scale(.94); transition: opacity .2s, transform .2s var(--g-ease); }
   .viewer .shot.on { opacity: 1; transform: none; }
+  .viewer .shot:not(.on) { cursor: pointer; }
+  .viewer .shot:not(.on):hover { opacity: .7; }
+  .viewer .v-row { cursor: grab; user-select: none; -webkit-user-select: none; }
+  .viewer .v-row.dragging { cursor: grabbing; scroll-snap-type: none; }
+  .viewer .v-row img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
   .viewer .shot .phone-wrap { transform: none !important; }
   .viewer .v-bar { display: flex; align-items: center; justify-content: center; gap: .8rem; }
   .viewer .v-close { min-width: 9rem; }
@@ -168,10 +173,10 @@
 </head>
 <body class="g-root">
 
-<header class="topbar g-band g-has-pattern" data-g-accent="green">
+<header class="topbar g-band g-has-pattern" data-g-accent="lime">
   <div class="g-pattern"></div>
   <nav class="g-nav" aria-label="Grug Digital">
-    <img class="g-logo" src="pwa-assets/logos/lockup-white.svg" alt="Grug Digital">
+    <img class="g-logo" src="pwa-assets/logos/lockup-light.svg" alt="Grug Digital">
   </nav>
 </header>
 
@@ -400,7 +405,19 @@
       $('v-prev').addEventListener('click', function () { vGo(vAt() - 1, true); });
       $('v-next').addEventListener('click', function () { vGo(vAt() + 1, true); });
       VR.addEventListener('scroll', vShow, { passive: true });
-      V.addEventListener('click', function (e) { if (e.target === V || e.target === VR) closeViewer(); });
+      V.addEventListener('click', function (e) {
+        if (dragged) { dragged = false; return; }   // the end of a drag isn't a tap
+        var c = e.target.closest && e.target.closest('.v-row .shot');
+        if (c && !c.classList.contains('on')) { vGo(Array.prototype.indexOf.call(VR.children, c), true); return; }   // tap a card at the side: bring it to the middle
+        if (e.target === V || e.target === VR) closeViewer();
+      });
+      // a mouse can swipe too: drag the row, and it settles on the nearest card (fingers swipe natively)
+      var drag = null, dragged = false;
+      VR.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button !== 0) return; drag = { x: e.clientX, left: VR.scrollLeft, k: vAt() }; dragged = false; });
+      addEventListener('pointermove', function (e) { if (!drag) return; var dx = e.clientX - drag.x;
+        if (Math.abs(dx) > 6) { dragged = true; VR.classList.add('dragging'); } if (dragged) VR.scrollLeft = drag.left - dx; });
+      addEventListener('pointerup', function (e) { if (!drag) return; var dx = e.clientX - drag.x, k = drag.k; drag = null; VR.classList.remove('dragging');
+        if (dragged) vGo(Math.abs(dx) > 60 ? k + (dx < 0 ? 1 : -1) : k, true); });
       addEventListener('keydown', function (e) { if (V.hidden) return;
         if (e.key === 'Escape') closeViewer(); else if (e.key === 'ArrowRight') vGo(vAt() + 1, true); else if (e.key === 'ArrowLeft') vGo(vAt() - 1, true); });
     }

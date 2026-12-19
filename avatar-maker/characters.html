@@ -61,19 +61,24 @@ h2{margin:30px 0 14px;font:850 clamp(22px,4vw,28px)/1.1 var(--g-font);letter-spa
 .pills{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
 .pills button{height:40px;padding:0 16px;border:2px solid var(--line);border-radius:999px;background:#fff;font:750 15px/1 var(--g-font)}
 .pills button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pills button[data-g="main"][aria-pressed="true"]{background:#6C00FF;border-color:#6C00FF;color:#fff}
+.pills button[data-g="fantasy"][aria-pressed="true"]{background:#EF5023;border-color:#EF5023;color:#1F1A17}
+.pills button[data-g="bonus"][aria-pressed="true"]{background:#4FD8C4;border-color:#4FD8C4;color:#1F1A17}
+/* each group its colour: the card, its name, and the 3D view's band */
+[data-grp="main"]{--gc:#6C00FF;--gon:#fff}[data-grp="fantasy"]{--gc:#EF5023;--gon:#1F1A17}[data-grp="bonus"]{--gc:#4FD8C4;--gon:#1F1A17}
 @media (max-width:560px){ .pills{justify-content:center} }
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}
-.ch{display:block;border:0;padding:0;background:none;text-align:center}
+.ch{display:block;border:0;padding:6px 6px 0;background:var(--gc,#fff);border-radius:16px;text-align:center;color:var(--gon,#1F1A17)}
 .ch img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#e6e4e0}
-.ch:hover img{outline:3px solid var(--acc);outline-offset:-3px}
-.ch b{display:block;margin-top:7px;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch:hover{transform:translateY(-2px)}
+.ch b{display:block;padding:8px 4px 9px;font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .status{margin:-6px 0 14px;text-align:center;color:var(--sub);font-weight:700;font-size:14px;min-height:1.2em}
 .status:empty{display:none}
 .follow{display:flex;gap:10px;flex-wrap:wrap}
 
 /* one character, in 3D */
 .sheet{position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:auto 1fr auto;background:#E9EBEE}
-.sheet header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:var(--acc);border-bottom:2px solid rgba(31,26,23,.12)}
+.sheet header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:var(--gc,var(--acc));color:var(--gon,#1F1A17);border-bottom:2px solid rgba(31,26,23,.12)}
 .sheet header h3{flex:1;min-width:0;margin:0;font:850 20px/1.1 var(--g-font);letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sheet canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;min-height:0}
 .sheet footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;padding:12px 14px calc(env(safe-area-inset-bottom) + 14px);background:#fff;border-top:2px solid var(--line)}
@@ -155,7 +160,7 @@ async function packs() {
   const list = items.slice(0, 12);
   const fresh = list.filter(p => p.new || (!first && !seen.has(p.id)));
   $('#shelf').innerHTML = list.map(p => `<a class="pack" href="${esc(p.url)}" target="_blank" rel="noopener">
-      ${(p.new || (!first && !seen.has(p.id))) ? '<span class="sticker"><i></i><span>New</span></span>' : ''}
+      ${(p.new || (!first && !seen.has(p.id))) ? `<span class="sticker"><i style="background:${['#6C00FF','#EF5023','#4FD8C4','#FF8FC2','#2F4BE0','#9BE338'][list.indexOf(p) % 6]}"></i><span>New</span></span>` : ''}
       <img src="${esc(p.cover)}" alt="" loading="lazy"><b title="${esc(p.title)}">${esc(p.title)}</b><small>${esc(p.price || 'Free')}</small></a>`).join('')
     || '<p class="status">Couldn\u2019t load the packs. Check your connection.</p>';
   try { localStorage.setItem(SEEN, JSON.stringify(items.map(p => p.id))); } catch (e) {}
@@ -177,7 +182,7 @@ async function load() {
 }
 const shown = () => chars.filter(c => group === 'all' || c.group === group);
 function draw() {
-  $('#grid').innerHTML = shown().map(c => `<button class="ch" type="button" data-slug="${c.slug}"><img src="${BASE + c.group + '/' + c.slug + '/preview.png'}" alt="" loading="lazy"><b>${esc(c.name)}</b></button>`).join('');
+  $('#grid').innerHTML = shown().map(c => `<button class="ch" type="button" data-grp="${c.group}" data-slug="${c.slug}"><img src="${BASE + c.group + '/' + c.slug + '/preview.png'}" alt="" loading="lazy"><b>${esc(c.name)}</b></button>`).join('');
 }
 $('#groups').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; group = b.dataset.g; $('#groups').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
 $('#grid').addEventListener('click', e => { const b = e.target.closest('[data-slug]'); if (b) open(shown().findIndex(c => c.slug === b.dataset.slug)); });
@@ -291,7 +296,7 @@ function open(i) {
   const list = shown(); if (i < 0 || i >= list.length) return;
   at = i; const c = list[i];
   $('#sheet').hidden = false; document.body.style.overflow = 'hidden';
-  $('#sName').textContent = c.name; $('#sGet span').textContent = `Download ${c.name} (.zip)`;
+  $('#sheet').setAttribute('data-grp', c.group); $('#sName').textContent = c.name; $('#sGet span').textContent = `Download ${c.name} (.zip)`;
   three(); frame();
   const seq = ++loadSeq;
   new THREE.GLTFLoader().load(BASE + c.group + '/' + c.slug + '/' + encodeURIComponent(c.glb), g => {

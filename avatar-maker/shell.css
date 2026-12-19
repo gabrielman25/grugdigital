@@ -3,7 +3,7 @@
    characters.html. Brand kit v3 (src/brand/GrugDigital-BrandKit-v3.html): the app owns one accent, yellow, and keeps it
    everywhere (bar, picks, main buttons, icon, install page); flat colour, a 2px line instead of soft shadows; only the
    kit's icons and logo. The bar is a band in the app's colour with the diamond pattern, like a detail page's header. */
-:root { --am-acc: #FFC833; --am-acc-lo: #E9B21F; --am-acc-50: #FFF5D9; --am-ink: #1F1A17; --am-paper: #EFEFEF; --am-line: #DEDBD6; --am-sub: #6B6561; }
+:root { --am-lime: #9BE338; --am-acc: #FFC833; --am-acc-lo: #E9B21F; --am-acc-50: #FFF5D9; --am-ink: #1F1A17; --am-paper: #EFEFEF; --am-line: #DEDBD6; --am-sub: #6B6561; }
 
 .am-band { position: relative; isolation: isolate; background: var(--am-acc) !important; color: var(--am-ink); }
 .am-band > .g-pattern { --g-pattern-color: var(--am-ink); --g-pattern-alpha: .045; --g-pattern-size: 96px; z-index: -1; image-rendering: pixelated; }
@@ -22,7 +22,7 @@
 /* the bar's buttons: white pills with the kit's light 2px line; the main one solid ink */
 .am-act { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 44px; padding: 0 16px; border: 2px solid rgba(31,26,23,.14) !important; border-radius: 999px !important;
   background: #fff !important; color: var(--am-ink) !important; font: 750 15px/1 var(--g-font, 'Schibsted Grotesk', sans-serif) !important; white-space: nowrap; cursor: pointer; box-shadow: none !important; text-decoration: none; }
-.am-act.main { background: var(--am-ink) !important; color: #fff !important; border-color: var(--am-ink) !important; }
+.am-act.main { background: #9BE338 !important; color: var(--am-ink) !important; border-color: #9BE338 !important; }
 .am-act .g-icon { font-size: 18px; }
 .am-act:hover { box-shadow: 0 3px 0 rgba(31,26,23,.22) !important; transform: translateY(-1px); }
 .am-act:active { transform: none; box-shadow: none !important; }

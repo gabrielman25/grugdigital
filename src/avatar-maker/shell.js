@@ -7,7 +7,7 @@ window.AMShell = {
     if (!bar || bar.querySelector('.am-tabs')) return;
     bar.classList.add('am-band', 'g-has-pattern');
     const pat = document.createElement('div'); pat.className = 'g-pattern'; pat.setAttribute('data-g-pattern', 'diamond'); pat.setAttribute('aria-hidden', 'true');
-    let tile = ''; try { tile = window.GRUG && GRUG.logo ? GRUG.logo('tile', 'ink') : ''; } catch (e) {}
+    let tile = ''; try { tile = window.GRUG && GRUG.logo ? GRUG.logo('tile', 'lime') : ''; } catch (e) {}
     const id = document.createElement('a'); id.className = 'am-id'; id.href = 'app.html'; id.setAttribute('aria-label', 'Grug Avatar Maker');
     id.innerHTML = `<span class="am-tile" aria-hidden="true">${tile}</span><b>Avatar Maker</b>`;
     const tabs = document.createElement('nav'); tabs.className = 'am-tabs'; tabs.setAttribute('aria-label', 'App');

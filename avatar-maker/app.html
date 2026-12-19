@@ -1096,7 +1096,7 @@ i[data-g-icon]{display:inline-flex;font-style:normal;line-height:0}
    characters.html. Brand kit v3 (src/brand/GrugDigital-BrandKit-v3.html): the app owns one accent, yellow, and keeps it
    everywhere (bar, picks, main buttons, icon, install page); flat colour, a 2px line instead of soft shadows; only the
    kit's icons and logo. The bar is a band in the app's colour with the diamond pattern, like a detail page's header. */
-:root { --am-acc: #FFC833; --am-acc-lo: #E9B21F; --am-acc-50: #FFF5D9; --am-ink: #1F1A17; --am-paper: #EFEFEF; --am-line: #DEDBD6; --am-sub: #6B6561; }
+:root { --am-lime: #9BE338; --am-acc: #FFC833; --am-acc-lo: #E9B21F; --am-acc-50: #FFF5D9; --am-ink: #1F1A17; --am-paper: #EFEFEF; --am-line: #DEDBD6; --am-sub: #6B6561; }
 
 .am-band { position: relative; isolation: isolate; background: var(--am-acc) !important; color: var(--am-ink); }
 .am-band > .g-pattern { --g-pattern-color: var(--am-ink); --g-pattern-alpha: .045; --g-pattern-size: 96px; z-index: -1; image-rendering: pixelated; }
@@ -1115,7 +1115,7 @@ i[data-g-icon]{display:inline-flex;font-style:normal;line-height:0}
 /* the bar's buttons: white pills with the kit's light 2px line; the main one solid ink */
 .am-act { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 44px; padding: 0 16px; border: 2px solid rgba(31,26,23,.14) !important; border-radius: 999px !important;
   background: #fff !important; color: var(--am-ink) !important; font: 750 15px/1 var(--g-font, 'Schibsted Grotesk', sans-serif) !important; white-space: nowrap; cursor: pointer; box-shadow: none !important; text-decoration: none; }
-.am-act.main { background: var(--am-ink) !important; color: #fff !important; border-color: var(--am-ink) !important; }
+.am-act.main { background: #9BE338 !important; color: var(--am-ink) !important; border-color: #9BE338 !important; }
 .am-act .g-icon { font-size: 18px; }
 .am-act:hover { box-shadow: 0 3px 0 rgba(31,26,23,.22) !important; transform: translateY(-1px); }
 .am-act:active { transform: none; box-shadow: none !important; }
@@ -1175,7 +1175,6 @@ body.app .go-finish, body.app #goBack, body.app .topbar .g-brandmark, body.app .
 body.app { --k-lime: #FFC833; --k-lime-50: #FFF5D9; --k-lime-deep: #7A5800; --lime-hover: #FFC833; --k-shadow: none; }
 body.app .box, body.app #panel, body.app .say { box-shadow: none !important; }
 body.app #panel { border: 2px solid var(--am-line); }
-body.app .tile.on, body.app .tbi.on, body.app .wd-item.on, body.app .go-card.on { background: var(--am-acc-50); box-shadow: inset 0 0 0 3px var(--am-acc-lo); }
 body.app .subtab.on, body.app .wd-tabs button.on { box-shadow: inset 0 0 0 2px var(--am-line) !important; }
 
 /* the top bar is the app's band, docked along the top */
@@ -1183,8 +1182,6 @@ body.app .topbar { position: fixed !important; top: 0 !important; left: 0 !impor
   padding: calc(env(safe-area-inset-top) + 10px) 16px 10px !important; gap: 12px; }
 body.app .topbar .cat { color: var(--am-ink); border-radius: 12px; }
 body.app .topbar .cat:hover { background: rgba(255,255,255,.55); }
-body.app .topbar .cat.on { background: var(--am-ink) !important; color: #fff !important; }
-body.app .topbar .cat.on svg, body.app .topbar .cat.on span { color: #fff; }
 body.app .topbar .sep, body.app .topbar .cats hr { background: rgba(31,26,23,.25); }
 .am-file { display: flex; gap: 8px; flex: none; margin-left: auto; }
 .am-name { font: 700 13px/1 var(--g-font, sans-serif); color: var(--am-ink); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; align-self: center; opacity: .8; }
@@ -1231,6 +1228,32 @@ body.app #toFinish svg { width: 20px; height: 20px; }
   body.app .cat span { font-size: .56rem !important; letter-spacing: -.01em; }
   body.app #cats { padding: 2px !important; gap: 0 !important; }
 }
+
+/* colour: each tab of the editor owns one of the kit's accents, on the tab and on what is picked under it */
+body.app { --tab: #6C00FF; --tab-on: #fff; }
+body.app[data-cat="head"] { --tab: #6C00FF; --tab-on: #fff; }
+body.app[data-cat="hair"] { --tab: #EF5023; --tab-on: #1F1A17; }
+body.app[data-cat="hairShape"] { --tab: #4FD8C4; --tab-on: #1F1A17; }
+body.app[data-cat="hairTuft"] { --tab: #FF8FC2; --tab-on: #1F1A17; }
+body.app[data-cat="brow"] { --tab: #2F4BE0; --tab-on: #fff; }
+body.app[data-cat="eye"] { --tab: #2C7D46; --tab-on: #fff; }
+body.app[data-cat="mouth"] { --tab: #9BE338; --tab-on: #1F1A17; }
+body.app[data-cat="shirt"] { --tab: #2F4BE0; --tab-on: #fff; }
+body.app[data-cat="acc"] { --tab: #FF8FC2; --tab-on: #1F1A17; }
+body.app[data-cat="finish"] { --tab: #9BE338; --tab-on: #1F1A17; }
+body.app .topbar .cat[data-c="head"].on { background: #6C00FF !important; color: #fff !important; }
+body.app .topbar .cat[data-c="hair"].on { background: #EF5023 !important; color: #1F1A17 !important; }
+body.app .topbar .cat[data-c="hairShape"].on { background: #4FD8C4 !important; color: #1F1A17 !important; }
+body.app .topbar .cat[data-c="hairTuft"].on { background: #FF8FC2 !important; color: #1F1A17 !important; }
+body.app .topbar .cat[data-c="brow"].on { background: #2F4BE0 !important; color: #fff !important; }
+body.app .topbar .cat[data-c="eye"].on { background: #2C7D46 !important; color: #fff !important; }
+body.app .topbar .cat[data-c="mouth"].on { background: #9BE338 !important; color: #1F1A17 !important; }
+body.app .topbar .cat[data-c="shirt"].on { background: #2F4BE0 !important; color: #fff !important; }
+body.app .topbar .cat[data-c="acc"].on { background: #FF8FC2 !important; color: #1F1A17 !important; }
+body.app .topbar .cat[data-c="finish"].on { background: #9BE338 !important; color: #1F1A17 !important; }
+body.app .topbar .cat.on svg, body.app .topbar .cat.on span { color: inherit !important; }
+body.app .tile.on, body.app .tbi.on, body.app .wd-item.on, body.app .go-card.on { background: color-mix(in srgb, var(--tab) 14%, #fff) !important; box-shadow: inset 0 0 0 3px var(--tab) !important; }
+body.app #panel .pg-head h2, body.app #panel h2.ttl { color: color-mix(in srgb, var(--tab) 70%, #1F1A17); }
 </style>
 </head>
 <body class="g-root flat app" data-cat="head">
@@ -7547,7 +7570,7 @@ window.AMShell = {
     if (!bar || bar.querySelector('.am-tabs')) return;
     bar.classList.add('am-band', 'g-has-pattern');
     const pat = document.createElement('div'); pat.className = 'g-pattern'; pat.setAttribute('data-g-pattern', 'diamond'); pat.setAttribute('aria-hidden', 'true');
-    let tile = ''; try { tile = window.GRUG && GRUG.logo ? GRUG.logo('tile', 'ink') : ''; } catch (e) {}
+    let tile = ''; try { tile = window.GRUG && GRUG.logo ? GRUG.logo('tile', 'lime') : ''; } catch (e) {}
     const id = document.createElement('a'); id.className = 'am-id'; id.href = 'app.html'; id.setAttribute('aria-label', 'Grug Avatar Maker');
     id.innerHTML = `<span class="am-tile" aria-hidden="true">${tile}</span><b>Avatar Maker</b>`;
     const tabs = document.createElement('nav'); tabs.className = 'am-tabs'; tabs.setAttribute('aria-label', 'App');
