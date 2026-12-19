@@ -1051,24 +1051,45 @@ i[data-g-icon]{display:inline-flex;font-style:normal;line-height:0}
     .rbx-demo .d-drop,.rbx-demo .d-out{right:.8rem;width:6.5rem;height:6.5rem;top:1.5rem}
   }
   /* ---------- Clothing: the old catalog's accessories (src/character/accessories.js) ---------- */
+  /* the page is the one scroller: the search, kinds and colours scroll away, and the tiles go on as long as you scroll */
   #pgAcc{gap:.7rem}
   #pgAcc[hidden]{display:none}
   #pgAcc>*{flex:none}
+  #pgAcc .tilewrap{flex:none;min-height:0;overflow:visible;display:block;margin:0;padding:0 0 .4rem}
+  #accTiles{grid-template-columns:repeat(3,1fr);gap:.6rem}
   #accDepts .subtab[hidden]{display:none}
   .acc-depts{flex-wrap:wrap;border-radius:1.2rem!important}
-  .acc-depts .subtab{flex:1 0 30%;padding:.5rem .3rem;white-space:nowrap}
-  #pgAcc .tilewrap{flex:1 1 11.5rem;min-height:11.5rem}
+  .acc-depts .subtab{flex:1 0 22%;padding:.55rem .3rem;white-space:nowrap}
   .acc-tile img{display:block;width:100%;height:100%;object-fit:contain}
   .acc-wait{grid-column:1/-1;margin:.6rem 0;color:#5d5852;font-size:.9rem}
-  .acc-fit{display:flex;flex-direction:column;gap:.5rem;padding:.8rem 1rem!important}
+  .acc-wait:empty{display:none}
+  .acc-sentinel{display:block;height:1px}
+  /* search: one line */
+  .acc-filters[hidden],.acc-cols[hidden]{display:none}
+  .acc-find{display:flex;align-items:center;gap:.55rem;height:2.75rem;padding:0 1rem;border-radius:999px;background:var(--off,#f4f2ee);border:1px solid var(--edge,#e2ded7);color:#5d5852;cursor:text}
+  .acc-find:focus-within{border-color:#1F1A17}
+  .acc-find svg{width:1.15rem;height:1.15rem;flex:none}
+  .acc-find input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:1rem;color:#1F1A17;padding:0}
+  .acc-find input::-webkit-search-cancel-button{cursor:pointer}
+  /* colours: one row of round swatches; tap one again to see every colour */
+  .acc-cols{display:grid;grid-template-columns:repeat(10,minmax(0,2.5rem));justify-content:space-between;gap:.3rem}
+  .acc-col{aspect-ratio:1;width:100%;padding:0;border-radius:50%;border:1px solid rgba(31,26,23,.22);cursor:pointer;display:flex;align-items:center;justify-content:center;font:900 1rem/1 inherit;color:#fff}
+  .acc-col[aria-pressed="true"]{box-shadow:0 0 0 2px #fff,0 0 0 4px #1F1A17}
+  .acc-col[aria-pressed="true"]::after{content:'✓'}
+  .acc-col.light{color:#1F1A17}
+  /* Make it fit: shut until it is wanted, so it doesn't push the tiles down */
+  .acc-fit{display:block;padding:.7rem 1rem!important}
   .acc-fit[hidden]{display:none}
-  .acc-fit .ttl{margin:0}
-  .acc-fit .adjust{margin:0;padding:0;background:none;border:0;gap:.4rem .9rem}
+  .acc-fit summary{margin:0;cursor:pointer;font-weight:800;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+  .acc-fit summary::-webkit-details-marker{display:none}
+  .acc-fit summary svg{width:1.1rem;height:1.1rem;flex:none}
+  .acc-fit[open] summary svg{transform:rotate(90deg)}
+  .acc-fit .adjust{margin:.3rem 0 0;padding:0;background:none;border:0;gap:.4rem .9rem}
   .acc-fit .sl:last-child{grid-column:1/-1}
-  #accReset{align-self:flex-start}
+  #accReset{margin-top:.6rem}
   @media (max-width:760px){
-    #pgAcc .tilewrap{flex-basis:8.5rem;min-height:8.5rem}
-    .acc-depts .subtab{font-size:.8rem;padding:.4rem .2rem}
+    .acc-depts .subtab{font-size:.8rem;padding:.45rem .15rem}
+    .acc-cols{gap:.2rem}
     body.players .cats{gap:.1rem} body.players .cat{min-width:2rem;width:2rem}   /* one more tab has to fit the bar */
   }
   /* Mine: Grug Sketch's pieces, and a tile to go and draw one */
@@ -6012,6 +6033,8 @@ if (first && !seen && !embed) {
    The agents' studio (body.agent) has the same pieces with no tab: agents use GrugStudio.accessories and the
    `accessories` key of GrugStudio.get() / set() (see "for agents" below, and the guide, claude.md.tmpl).
    Not inside the Grug Studio game (?embed).
+   The tab is one endless catalogue (December 2026, the owner's call): All or one kind, a colour, a search; tiles are added
+   as the list is scrolled and pictured only near the screen (see "the catalogue" below). Tile n of a kind is browse()'s n.
    Pieces made in Grug Sketch (/sketch/, src/sketch/build.py) are here too, on the first tab, Mine: Sketch keeps each one
    in IndexedDB ('grug-sketch', store 'pieces'), as built there in the engines' own units, so it is placed like any other
    piece (wearSketch, skBake). Glasses, earrings, necklaces, headphones and bags that aren't Blocky come with their design
@@ -6046,6 +6069,9 @@ const DEPTS = [
 ];
 const DEPT = Object.fromEntries(DEPTS.map(d => [d[0], { id: d[0], word: d[1], frame: d[2], nudge: d[3], cam: d[4] }]));
 DEPT.hair = { id: 'hair', word: 'Hair', frame: 'head', nudge: {}, cam: { dist: 10.5, lookY: 4.6, yaw: -.5, pitch: .08 } };   // a Sketch hairstyle (no tab of its own)
+// the words a kind answers to (GrugStudio.accessories takes any of them; the Clothing tab's search narrows by them)
+const ALIAS = { eyewear: 'eyewear', glasses: 'eyewear', goggles: 'eyewear', shades: 'eyewear', sunglasses: 'eyewear', earrings: 'earrings', earring: 'earrings', necklaces: 'necklaces', necklace: 'necklaces',
+  sound: 'sound', headphones: 'sound', earbuds: 'sound', earmuffs: 'sound', purses: 'purses', purse: 'purses', bag: 'purses', bags: 'purses', back: 'back', sword: 'back', swords: 'back' };
 // the old catalog's starter glasses, shades and goggles
 const STARTERS = [
   ['Classic glasses', { shape: 'rect', build: 0.3, bridgeH: 0.48, frame: '#16161a', finish: 'gloss', tint: '#e8f2ff', dark: 0.06, lensW: 7.0, lensH: 5.4, round: 0.45 }],
@@ -6367,30 +6393,177 @@ async function wear(dept, seed, d0, name, custom) {
 function mcOff(dept) { delete mcWorn[dept]; freePiece(mcBuilt[dept]); delete mcBuilt[dept]; save(); }
 function takeOff(dept) { const hair = dept === 'hair' && worn.hair; delete worn[dept]; freePiece(built[dept]); delete built[dept]; save(); if (hair) studioHair(true); }
 
-/* ---------- little pictures for the tiles: each piece on its own, by the engines' three.js ---------- */
-const thumbs = new Map(); let thumbR = null, thumbQ = Promise.resolve();
-function thumb(E, dept, seed, d) {
-  const key = dept + '|' + seed; if (thumbs.has(key)) return thumbs.get(key);
-  const p = (thumbQ = thumbQ.then(async () => {
-    await new Promise(r => setTimeout(r, 0));
-    const st = standIn(E.GE); if (!st) return null;
-    let b; if (dept === 'eyewear') b = E.GE.build(d, st.hm, { seed }); else { E.J.init({ sandy: dept === 'sound' ? st.over : st.sandy, hm: st.hm, env: null }); b = E.J.build(dept, d); }
-    const grp = E.GE.bakeSingle(b.root, 512), mesh = grp.children.find(o => o.isMesh); if (!mesh) return null;
-    if (!thumbR) { thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); thumbR.setSize(168, 168, false); thumbR.setClearColor(0, 0); }
-    const sc = new THREE.Scene(), src = mesh.material, mat = new THREE.MeshLambertMaterial({ map: src.map, side: THREE.DoubleSide, transparent: !!src.transparent, alphaTest: src.alphaTest || 0 });
-    const m = new THREE.Mesh(mesh.geometry, mat); sc.add(m); sc.add(new THREE.AmbientLight(0xffffff, 2.1)); const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-.4, .8, 1); sc.add(sun);
-    const box = new THREE.Box3().setFromObject(m), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
-    const yaw = dept === 'back' ? Math.PI - .5 : dept === 'earrings' ? -1.1 : dept === 'sound' ? -.7 : -.45, dir = new THREE.Vector3(Math.sin(-yaw), .22, Math.cos(yaw)).normalize();
-    const r = Math.max(sz.x, sz.y, sz.z)*.62 || 1, cam = new THREE.OrthographicCamera(-r, r, r, -r, .01, r*20); cam.position.copy(c).addScaledVector(dir, r*8); cam.lookAt(c);
-    thumbR.render(sc, cam); const url = thumbR.domElement.toDataURL('image/png');
-    try { b.dispose && b.dispose(); mesh.geometry.dispose(); src.map.dispose(); src.dispose(); mat.dispose(); } catch (e) {}
-    return url;
-  }).catch(e => { console.error('clothing picture', dept, e); return null; }));
-  thumbs.set(key, p); return p;
+/* ---------- little pictures for the tiles: each piece on its own, by the engines' three.js ----------
+   Only for tiles on or near the screen (thumbIO), one at a time with a pause between, so scrolling never stalls.
+   A tile that leaves the screen before its turn is dropped from the queue; the newest pictures are kept (THUMB_KEEP). */
+const thumbs = new Map(), THUMB_KEEP = 500, want = new Set(); let thumbR = null, thumbBusy = false, thumbIO = null, scrolledAt = 0;
+// in two steps, a frame apart, so neither is long: the piece built and baked, then its picture taken
+function thumbBake(E, dept, seed, d) {
+  const st = standIn(E.GE); if (!st) return null;
+  let b; if (dept === 'eyewear') b = E.GE.build(d, st.hm, { seed }); else { E.J.init({ sandy: dept === 'sound' ? st.over : st.sandy, hm: st.hm, env: null }); b = E.J.build(dept, d); }
+  const grp = E.GE.bakeSingle(b.root, 256), mesh = grp.children.find(o => o.isMesh); if (!mesh) { try { b.dispose && b.dispose(); } catch (e) {} return null; }
+  return { b, mesh };
+}
+function thumbShot(dept, { b, mesh }) {
+  if (!thumbR) { thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); thumbR.setSize(192, 192, false); thumbR.setClearColor(0, 0); }
+  const sc = new THREE.Scene(), src = mesh.material, mat = new THREE.MeshLambertMaterial({ map: src.map, side: THREE.DoubleSide, transparent: !!src.transparent, alphaTest: src.alphaTest || 0 });
+  const m = new THREE.Mesh(mesh.geometry, mat); sc.add(m); sc.add(new THREE.AmbientLight(0xffffff, 2.1)); const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-.4, .8, 1); sc.add(sun);
+  const box = new THREE.Box3().setFromObject(m);
+  if (dept === 'earrings') {   // a pair is far apart: frame the near one, big
+    const P = mesh.geometry.attributes.position, mx = (box.min.x + box.max.x)/2, one = new THREE.Box3(), v = new THREE.Vector3();
+    for (let i = 0; i < P.count; i++) if (P.getX(i) > mx) one.expandByPoint(v.fromBufferAttribute(P, i));
+    if (!one.isEmpty()) box.copy(one);
+  }
+  const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+  const yaw = dept === 'back' ? Math.PI - .5 : dept === 'earrings' ? -1.1 : dept === 'sound' ? -.7 : -.45, dir = new THREE.Vector3(Math.sin(-yaw), .22, Math.cos(yaw)).normalize();
+  const r = Math.max(sz.x, sz.y, sz.z)*.62 || 1, cam = new THREE.OrthographicCamera(-r, r, r, -r, .01, r*20); cam.position.copy(c).addScaledVector(dir, r*8); cam.lookAt(c);
+  thumbR.render(sc, cam); const url = thumbR.domElement.toDataURL('image/png');
+  try { b.dispose && b.dispose(); mesh.geometry.dispose(); src.map.dispose(); src.dispose(); mat.dispose(); } catch (e) {}
+  return url;
+}
+const tkey = t => t.dataset.dept + '|' + t.dataset.seed;
+function picture(t, url) { if (!url || t.querySelector('img')) return; const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = url; t.appendChild(im); }
+function thumbFor(t) {
+  const url = thumbs.get(tkey(t)); if (url) { picture(t, url); return; }
+  if (!t.dataset.nopic) { want.add(t); pumpThumbs(); }
+}
+const later = ms => new Promise(r => setTimeout(r, ms));
+function pumpThumbs() {
+  if (thumbBusy) return;
+  if (performance.now() - scrolledAt < 160) { thumbBusy = true; setTimeout(() => { thumbBusy = false; pumpThumbs(); }, 180); return; }   // not while the list is moving
+  let t = null;
+  for (const x of want) { want.delete(x); if (x.isConnected && x._it && !x.querySelector('img')) { t = x; break; } }
+  if (!t) return; thumbBusy = true;
+  setTimeout(async () => {
+    const key = tkey(t), it = t._it; let url = thumbs.get(key) || null;
+    if (!url) try { const E = await engine(), baked = thumbBake(E, it.dept, it.seed, it.d); if (baked) { await later(0); url = thumbShot(it.dept, baked); } if (url) { thumbs.set(key, url); if (thumbs.size > THUMB_KEEP) thumbs.delete(thumbs.keys().next().value); } } catch (e) { console.error('clothing picture', it.dept, e); }
+    if (url) picture(t, url); else t.dataset.nopic = '1';
+    thumbBusy = false; pumpThumbs();
+  }, 12);
+}
+
+/* ---------- the catalogue: every piece of every kind, endless, narrowed by kind, colour and words ----------
+   Tile n of a kind is always the same piece (seedAt), so a tile, browse() and a saved look agree. "All" takes the kinds
+   in turn (glasses 0, earrings 0, … glasses 1, …). A piece's main colours are worked out from its design (partsOf: the
+   frame, lenses and strap of glasses; the metal, beads and charms of jewellery; the body of a bag…, each weighed by how
+   much of the piece it covers), so a filter keeps only the pieces that look that colour. A filtered list is found ahead
+   in idle moments (pump), a few milliseconds at a time. */
+const KINDS = DEPTS.map(d => d[0]);
+const SWATCH = [['red', 'Red', '#e0413a'], ['orange', 'Orange', '#f2801f'], ['yellow', 'Yellow', '#f5d21f'], ['green', 'Green', '#3aa856'], ['blue', 'Blue', '#2b62d9'],
+  ['purple', 'Purple', '#7d3fc4'], ['pink', 'Pink', '#ff6fb0'], ['black', 'Black', '#16161a'], ['white', 'White', '#ffffff'], ['metal', 'Gold and silver', 'linear-gradient(135deg,#e2bd48 0 50%,#c8ccd2 50% 100%)']];
+const CATW = { eyewear: 'eyewear glasses eyeglasses specs', earrings: 'earrings earring jewelry jewellery', necklaces: 'necklace necklaces jewelry jewellery',
+  sound: 'headphones sound', purses: 'bag bags purse purses handbag', back: 'sword swords blade weapon' };
+// words only one kind's pieces have: a search with one of them looks through that kind alone
+const ONLY = { eyewear: 'goggles shades sunglasses aviators', earrings: 'studs drops danglers hoops', necklaces: 'choker chokers pendant',
+  sound: 'earmuffs muffs earbuds headset cans', purses: 'tote satchel clutch pouch', back: '' };
+const STOP = new Set(['a', 'an', 'and', 'the', 'with', 'of', 'in', 'on', 'some', 'for', 'to', 'me', 'i', 'want']);
+const hsl = hex => { let s = String(hex || '').replace('#', ''); if (s.length === 3) s = s.replace(/./g, '$&$&'); const v = parseInt(s.slice(0, 6), 16); if (!(v >= 0) || s.length < 6) return null;
+  const r = (v >> 16 & 255)/255, g = (v >> 8 & 255)/255, b = (v & 255)/255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn)/2, dd = mx - mn; let h = 0, sat = 0;
+  if (dd) { sat = dd/(1 - Math.abs(2*l - 1)); h = mx === r ? ((g - b)/dd) % 6 : mx === g ? (b - r)/dd + 2 : (r - g)/dd + 4; h = (h*60 + 360) % 360; } return [h, sat, l]; };
+function famOf(hex) {   // a colour → its family: the swatches' nine, and brown, grey and teal for words
+  const c = hsl(hex); if (!c) return null; const [h, s, l] = c;
+  if (l < .16) return 'black'; if (s < .16) return l > .82 ? 'white' : l < .3 ? 'black' : 'grey'; if (l > .92) return 'white';
+  if (h < 12 || h >= 340) return l > .7 ? 'pink' : 'red'; if (h < 40) return l < .4 || s < .4 ? 'brown' : 'orange'; if (h < 66) return l < .36 ? 'brown' : 'yellow';
+  if (h < 165) return 'green'; if (h < 196) return 'teal'; if (h < 255) return 'blue'; if (h < 292) return 'purple'; return 'pink';
+}
+function metalOf(hex) { const c = hsl(hex); if (!c) return null; const [h, s, l] = c; if (l < .2) return null; if (s < .2) return 'silver'; if (h >= 10 && h < 66 && l < .8) return 'gold'; return null; }
+// what a piece is made of: [colour, how much of it, is it metal, or a charm's own families]
+function partsOf(E, dept, d) {
+  const P = [], add = (hex, w, metal) => { if (hex && w > 0) P.push([hex, w, !!metal]); }, fam = (f, w) => P.push([null, w, false, f]);
+  const els = (list, k) => (list || []).forEach(e => { const w = k*(e.size || 1); if (e.k === 'shape') add(e.col, w, e.finish === 'metal');
+    else if (e.tint) add(e.tint === 'pastel' ? '#ffc4dc' : e.tint, w); else { const c = E.J.CHARM_BY && E.J.CHARM_BY[e.id], f = (c && c.fam) || []; f.forEach(x => fam(x, w/f.length)); } });
+  if (dept === 'eyewear') {
+    if (d.pattern === 'tortoise') fam('brown', 3); else { add(d.frame, 3, d.finish === 'metal'); if (d.pattern === 'fade' || d.pattern === 'two') add(d.frame2, 1.5); }
+    if (d.mirror < .5 && d.dark >= .15) { const w = (1 + d.dark)*(d.tintB ? .6 : 1); add(d.tint, w); if (d.tintB) add(d.tintB, w); }
+    if (d.build >= .66) { add(d.strap, 2); if (d.strapPattern === 'stripes') add(d.strap2, 1); }
+  } else if (dept === 'earrings') { els(d.seq || d.items, 2); add(d.metal, d.link !== 'none' || d.mount === 'hook' ? 1.5 : .5, true); }
+  else if (dept === 'necklaces') { els(d.items || d.seq, .7); add(d.cordCol, 3.5, d.cord === 'chain'); if (d.alt) add(d.cord2, 1.5, d.cord === 'chain'); }
+  else if (dept === 'sound') { const buds = d.kind === 'buds'; add(d.cupCol, 3); if (!buds) { add(d.padCol, 1); add(d.bandCol, 2); } if (d.top && d.top !== 'none') add(d.topCol, 1); add(d.hw, .6, true); if (d.wired) add(d.cordCol, 1); if (d.glow) add(d.glowCol, 1); els(d.charms, .8); }
+  else if (dept === 'purses') { add(d.body, 4); if (d.pattern !== 'solid') add(d.body2, 2); add(d.strapCol, 1.5, d.strap === 'chain'); add(d.hw, .6, true); els(d.charms, .8); }
+  else if (dept === 'back') { const m = d.finish === 'metal'; if (d.sheath) add(d.sheathCol, 3); else add(d.bladeCol, 3, m); add(d.hiltCol, 1.5, m); add(d.gripCol, 1); if (d.strap) add(d.strapCol, 1); add(d.gemCol, .3); els(d.charms, .8); }
+  return P;
+}
+// → { main: the swatches it matches, words: the colour words it answers to }
+function coloursOf(E, it) {
+  if (it.cols) return it.cols;
+  const w = {}; let tot = 0;
+  try { for (const [hex, wt, metal, f0] of partsOf(E, it.dept, it.d)) { const m = metal ? metalOf(hex) : null, f = m ? 'metal' : f0 || famOf(hex); if (!f || f === 'multi') continue; tot += wt; w[f] = (w[f] || 0) + wt; if (m) w[m] = (w[m] || 0) + wt; } } catch (e) {}
+  // a colour that covers about a quarter of it or more (and always the biggest) is one of its main colours
+  const main = new Set(), words = new Set(), fams = Object.keys(w).filter(f => f !== 'gold' && f !== 'silver').sort((a, b) => w[b] - w[a]);
+  fams.forEach((f, i) => { if (i === 0 || w[f]/(tot || 1) >= .28) { main.add(f === 'teal' ? 'blue' : f); words.add(f); } });
+  if (main.has('metal')) for (const m of ['gold', 'silver']) if (w[m] && w[m] >= w.metal*.3) words.add(m);
+  if (words.has('teal')) words.add('blue'); if (words.has('grey')) words.add('gray'); if (words.has('gold')) words.add('golden');
+  return it.cols = { main, words };
+}
+const stem = w => w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w;
+const split = s => String(s || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+function wordsOf(E, it) {
+  if (it.words) return it.words; const s = new Set(), put = t => split(t).forEach(x => s.add(x));
+  put(it.name); put(CATW[it.dept]);
+  try { put((it.dept === 'eyewear' ? E.GE.tagsFor(it.d) : E.J.tagsFor(it.dept, it.d)).join(' ')); } catch (e) {}
+  coloursOf(E, it).words.forEach(put);
+  return it.words = [...s];
+}
+const wordHit = (w, t) => w.startsWith(t) || stem(w) === stem(t) || w.startsWith(stem(t));
+// the kinds a search word names ("headphones", "bag", "goggles", "jewelry"): with All picked, only those are looked through
+const kindsNamed = t => KINDS.filter(k => ALIAS[t] === k || ALIAS[stem(t)] === k || split(CATW[k] + ' ' + ONLY[k]).some(w => w === t || stem(w) === stem(t)));
+const items = new Map();
+function itemAt(E, dept, n) {
+  const key = dept + '|' + n; let it = items.get(key); if (it) return it;
+  const o = seedAt(dept, n); try { const d = design(E, dept, o.seed, o.d0); it = { dept, n, seed: o.seed, d, name: o.name || nameOf(E, dept, o.seed, d) }; } catch (e) { it = { dept, n, bad: true }; }
+  items.set(key, it); if (items.size > 8000) items.delete(items.keys().next().value); return it;
+}
+const fits = (E, f, it) => (!f.col || coloursOf(E, it).main.has(f.col)) && (!f.q.length || (W0 => f.q.every(t => W0.some(w => wordHit(w, t))))(wordsOf(E, it)));
+const BATCH = 12, AHEAD = 36, GIVE_UP = 2500;
+let feed = null, E0 = null, pumpOn = false;
+const feedKey = () => [UI.dept, UI.col, UI.q.trim().toLowerCase()].join('|');
+function makeFeed() {
+  const q = split(UI.q).filter(t => !STOP.has(t)); let depts = UI.dept === 'all' ? KINDS.slice() : [UI.dept];
+  if (UI.dept === 'all') { const named = new Set(); q.forEach(t => kindsNamed(t).forEach(k => named.add(k))); if (named.size) depts = KINDS.filter(k => named.has(k)); }
+  return { key: feedKey(), depts, col: UI.col, q, i: 0, found: [], shown: 0, miss: 0, done: false };
+}
+function scan(E, f, ms, ahead) {
+  const t0 = performance.now(), L = f.depts.length;
+  while (!f.done && f.found.length - f.shown < ahead && performance.now() - t0 < ms) {
+    const i = f.i++, it = itemAt(E, L === 1 ? f.depts[0] : f.depts[i % L], L === 1 ? i : Math.floor(i/L));
+    if (!it.bad && fits(E, f, it)) { f.found.push(it); f.miss = 0; } else if (++f.miss > GIVE_UP) f.done = true;
+  }
+}
+// in idle moments: find the next pieces of the list ahead of the scroll
+function pump() {
+  if (pumpOn) return; pumpOn = true;
+  const go = () => { pumpOn = false; const f = feed, pg = $q('#pgAcc'); if (!f || !E0 || !pg || pg.hidden || f.done || f.found.length - f.shown >= AHEAD) return;
+    scan(E0, f, wait ? 12 : 6, AHEAD); maybeFill(); if (f.done) ended(); pump(); };
+  // someone is looking at the end of the list: keep looking, a slice a frame; otherwise only in idle moments
+  const wait = nearEnd();
+  if (wait || !window.requestIdleCallback) setTimeout(go, wait ? 0 : 30); else requestIdleCallback(go, { timeout: 150 });
+}
+function tileOf(it) {
+  const t = document.createElement('button'); t.className = 'tile acc-tile'; t.type = 'button'; t.dataset.dept = it.dept; t.dataset.seed = it.seed; t.title = it.name; t.setAttribute('aria-label', it.name); t._it = it;
+  const url = thumbs.get(it.dept + '|' + it.seed); if (url) picture(t, url); else if (thumbIO) thumbIO.observe(t); else thumbFor(t);
+  return t;
+}
+// add the next tiles while the end of the list is less than a screen or so below what is shown
+function nearEnd() { const pg = $q('#pgAcc'), s = $q('#accTiles'); if (!pg || pg.hidden || !s) return false; const a = pg.getBoundingClientRect(), b = s.getBoundingClientRect(); return a.height > 0 && b.bottom - a.bottom < Math.max(500, a.height); }
+let fillRaf = 0;
+function maybeFill() { if (fillRaf) return; fillRaf = requestAnimationFrame(() => { fillRaf = 0; if (nearEnd() && fill()) maybeFill(); }); }
+function fill() {
+  const f = feed, tiles = $q('#accTiles'); if (!f || !E0 || !tiles) return false;
+  if (f.found.length - f.shown < BATCH) scan(E0, f, 14, BATCH);
+  const end = Math.min(f.found.length, f.shown + BATCH); if (end <= f.shown) { if (f.done) ended(); else pump(); return false; }
+  const frag = document.createDocumentFragment(); for (; f.shown < end; f.shown++) frag.appendChild(tileOf(f.found[f.shown]));
+  tiles.appendChild(frag); mark(); if (f.done) ended(); pump(); return true;
+}
+function ended() { const f = feed, s = $q('#accEnd'); if (s) s.textContent = f && f.done && !f.found.length ? 'Nothing found' : ''; }
+function mark() {
+  const tiles = $q('#accTiles'); if (!tiles) return;
+  tiles.querySelectorAll('.acc-tile[data-seed]').forEach(t => { const w = worn[t.dataset.dept]; t.classList.toggle('on', !!w && w.seed === t.dataset.seed); });
+  const none = tiles.querySelector('.tile.none'); if (none) none.classList.toggle('on', !worn[UI.dept]);
 }
 
 /* ---------- the tab and its page ---------- */
-const UI = { dept: 'eyewear', page: {}, drawn: 0, mineDept: '' };
+const UI = { dept: 'all', col: '', q: '', drawn: 0, mineDept: '', pick: '' };
+const ALLCAM = { dist: 13, lookY: 3.8, yaw: -.45, pitch: .1 };
 const cats = $q('#cats'), panel = $q('#panel');
 if (!AGENT && cats && panel && !$q('#pgAcc')) {
   const b = document.createElement('button'); b.className = 'cat'; b.dataset.c = 'acc'; b.title = 'Clothing'; b.setAttribute('aria-label', 'Clothing'); b.innerHTML = ICON + '<span>Clothing</span>';
@@ -6398,21 +6571,37 @@ if (!AGENT && cats && panel && !$q('#pgAcc')) {
   const shirt = cats.querySelector('.cat[data-c="shirt"]'); if (shirt) shirt.after(b); else cats.appendChild(b);
   const pg = document.createElement('section'); pg.className = 'page'; pg.id = 'pgAcc'; pg.hidden = true;
   pg.innerHTML = '<div class="pg-head"><h2>Clothing</h2><p>Glasses, goggles and more. Tap one to wear it.</p></div>'
+    + '<div class="acc-filters" id="accFilters"><label class="acc-find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>'
+    + '<input id="accFind" type="search" placeholder="Search" aria-label="Search clothing" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label></div>'
     + '<div class="subtabs acc-depts" id="accDepts" role="tablist"></div>'
-    + '<div class="tilewrap"><div class="tiles" id="accTiles"></div></div>'
-    + '<button id="accMore" class="g-btn full" type="button">More</button>'
-    + '<div class="g-card card acc-fit" id="accFit" hidden><h2 class="ttl">Make it fit</h2><div class="adjust" id="accSliders"></div><button id="accReset" class="g-btn g-btn--sm" type="button">Start over</button></div>';
+    + '<div class="acc-cols" id="accCols" role="group" aria-label="Colour"></div>'
+    + '<details class="g-card card acc-fit" id="accFit" hidden><summary class="ttl">Make it fit<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="adjust" id="accSliders"></div><button id="accReset" class="g-btn g-btn--sm" type="button">Start over</button></details>'
+    + '<div class="tilewrap"><div class="tiles" id="accTiles"></div><p class="acc-wait" id="accEnd" aria-live="polite"></p></div>';
   const steps = panel.querySelector('.kid-steps'); if (steps) panel.insertBefore(pg, steps); else panel.appendChild(pg);
-  const depts = $q('#accDepts');
-  { const t = document.createElement('button'); t.className = 'subtab'; t.type = 'button'; t.dataset.d = 'mine'; t.setAttribute('role', 'tab'); t.textContent = 'Mine'; t.onclick = () => { UI.dept = 'mine'; drawPage(); aim(); }; depts.appendChild(t); }
-  DEPTS.forEach(([id, word]) => { const t = document.createElement('button'); t.className = 'subtab'; t.type = 'button'; t.dataset.d = id; t.setAttribute('role', 'tab'); t.textContent = word; t.onclick = () => { UI.dept = id; drawPage(); aim(); }; depts.appendChild(t); });
-  $q('#accMore').onclick = () => { UI.page[UI.dept] = (UI.page[UI.dept] || 0) + 1; drawPage(); };
+  const depts = $q('#accDepts'), chip = (id, word) => { const t = document.createElement('button'); t.className = 'subtab'; t.type = 'button'; t.dataset.d = id; t.setAttribute('role', 'tab'); t.textContent = word; t.onclick = () => { UI.dept = id; drawPage(); aim(); }; depts.appendChild(t); };
+  chip('mine', 'Mine'); chip('all', 'All'); DEPTS.forEach(([id, word]) => chip(id, word));
+  const cols = $q('#accCols');
+  SWATCH.forEach(([id, word, paint]) => { const s = document.createElement('button'); s.type = 'button'; s.className = 'acc-col' + (id === 'white' || id === 'yellow' || id === 'metal' ? ' light' : ''); s.dataset.col = id; s.title = word; s.setAttribute('aria-label', word); s.setAttribute('aria-pressed', 'false'); s.style.background = paint;
+    s.onclick = () => { UI.col = UI.col === id ? '' : id; drawPage(); }; cols.appendChild(s); });
+  const find = $q('#accFind'); let findT = 0;
+  find.addEventListener('input', () => { clearTimeout(findT); findT = setTimeout(() => { UI.q = find.value; drawPage(); }, 220); });
+  find.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(findT); UI.q = find.value; drawPage(); find.blur(); } });
+  const tiles = $q('#accTiles');
+  tiles.addEventListener('click', async e => {
+    const t = e.target.closest && e.target.closest('.acc-tile[data-seed]'); if (!t || !t._it) return; const it = t._it; UI.pick = it.dept;
+    if (worn[it.dept] && worn[it.dept].seed === it.seed) { takeOff(it.dept); mark(); drawFit(); return; }   // tap it again to take it off
+    t.classList.add('on'); aim();
+    try { await wear(it.dept, it.seed, it.d, it.name); } catch (er) { console.error(er); toast("That one didn't work"); } mark(); drawFit();
+  });
+  thumbIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) thumbFor(e.target); else want.delete(e.target); }), { root: pg, rootMargin: '240px 0px' }) : null;
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) maybeFill(); }, { root: pg, rootMargin: '0px 0px 600px 0px' }).observe($q('#accEnd').parentNode.appendChild(Object.assign(document.createElement('i'), { className: 'acc-sentinel', ariaHidden: 'true' })));
+  pg.addEventListener('scroll', () => { scrolledAt = performance.now(); maybeFill(); }, { passive: true });
   $q('#accReset').onclick = () => { const w = W()[fitDept()]; if (!w) return; w.fit = FIT0(); save(); drawFit(); };
   new MutationObserver(show).observe(document.body, { attributes: true, attributeFilter: ['data-cat', 'class'] });
   show();
 }
-const fitDept = () => UI.dept === 'mine' ? UI.mineDept : UI.dept;
-function aim() { try { C.SCN.t = Object.assign({}, DEPT[fitDept() || 'eyewear'].cam); C.SCN.ease = true; } catch (e) {} }
+const fitDept = () => UI.dept === 'mine' ? UI.mineDept : UI.dept === 'all' ? UI.pick : UI.dept;
+function aim() { try { const d = DEPT[fitDept()]; C.SCN.t = Object.assign({}, d ? d.cam : ALLCAM); C.SCN.ease = true; } catch (e) {} }
 function show() {
   const pg = $q('#pgAcc'); if (!pg) return;
   const mc = document.body.classList.contains('mc'), on = document.body.dataset.cat === 'acc';
@@ -6420,35 +6609,23 @@ function show() {
   if (pg.hidden === !on) return; pg.hidden = !on;
   if (on) { drawPage(); aim(); }
 }
-function items(E, dept, page) {
-  const list = [];
-  for (let i = 0; i < PER_PAGE; i++) {
-    const n = page*PER_PAGE + i;
-    if (dept === 'eyewear' && n < STARTERS.length) list.push({ seed: 'starter-' + n, d0: STARTERS[n][1], name: STARTERS[n][0] });
-    else list.push({ seed: dept + '-' + n });
-  }
-  return list.map(o => { try { const d = design(E, dept, o.seed, o.d0); return { seed: o.seed, d, name: o.name || nameOf(E, dept, o.seed, d) }; } catch (e) { return null; } }).filter(Boolean);
-}
-async function drawPage() {
+async function drawPage(force) {
   const tiles = $q('#accTiles'); if (!tiles) return; const mc = isMc(); if (mc) UI.dept = 'mine';
   const run = ++UI.drawn, dept = UI.dept;
   document.querySelectorAll('#accDepts .subtab').forEach(t => { t.hidden = mc && t.dataset.d !== 'mine'; });   // the Minecraft maker: Blocky pieces only
   document.querySelectorAll('#accDepts .subtab').forEach(t => { const on = t.dataset.d === dept; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
-  drawFit(); $q('#accMore').hidden = dept === 'mine';
-  if (dept === 'mine') return drawMine(tiles, run);
+  document.querySelectorAll('#accCols .acc-col').forEach(s => s.setAttribute('aria-pressed', s.dataset.col === UI.col));
+  $q('#accFilters').hidden = $q('#accCols').hidden = dept === 'mine';
+  drawFit();
+  if (dept === 'mine') { feed = null; want.clear(); ended(); return drawMine(tiles, run); }
+  if (!force && feed && feed.key === feedKey() && tiles.querySelector('.acc-tile[data-seed]')) { mark(); maybeFill(); return; }   // the same list: keep it, and where it is scrolled to
+  feed = null; want.clear(); ended();
   if (!tiles.children.length) tiles.innerHTML = '<p class="acc-wait">One moment…</p>';
   let E; try { E = await engine(); } catch (e) { console.error(e); tiles.innerHTML = '<p class="acc-wait">Couldn\'t load. Try again in a moment.</p>'; return; }
   if (run !== UI.drawn) return;
-  tiles.innerHTML = '';
-  const mark = () => tiles.querySelectorAll('.tile').forEach(t => t.classList.toggle('on', worn[dept] ? t.dataset.seed === worn[dept].seed : t.classList.contains('none')));
-  const none = document.createElement('button'); none.className = 'tile none'; none.type = 'button'; none.title = 'None'; none.setAttribute('aria-label', 'None: take it off'); none.onclick = () => { takeOff(dept); mark(); drawFit(); }; tiles.appendChild(none);
-  for (const it of items(E, dept, UI.page[dept] || 0)) {
-    const t = document.createElement('button'); t.className = 'tile acc-tile'; t.type = 'button'; t.dataset.seed = it.seed; t.title = it.name; t.setAttribute('aria-label', it.name);
-    t.onclick = async () => { tiles.querySelectorAll('.tile').forEach(o => o.classList.toggle('on', o === t)); try { await wear(dept, it.seed, it.d, it.name); } catch (e) { console.error(e); toast("That one didn't work"); } mark(); drawFit(); };
-    tiles.appendChild(t);
-    thumb(E, dept, it.seed, it.d).then(url => { if (url && t.isConnected) { const im = new Image(); im.alt = ''; im.src = url; t.appendChild(im); } });
-  }
-  mark();
+  E0 = E; if (thumbIO) thumbIO.disconnect(); tiles.innerHTML = '';
+  if (dept !== 'all') { const none = document.createElement('button'); none.className = 'tile none'; none.type = 'button'; none.title = 'None'; none.setAttribute('aria-label', 'None: take it off'); none.onclick = () => { UI.pick = dept; takeOff(dept); mark(); drawFit(); }; tiles.appendChild(none); }
+  feed = makeFeed(); fill(); maybeFill();
 }
 function drawFit() {
   const card = $q('#accFit'), host = $q('#accSliders'); if (!card || !host) return; const w = W()[fitDept()];
@@ -6464,7 +6641,7 @@ function drawFit() {
 // Mine: what was made in Grug Sketch, and a tile to go and draw one. Tap one to wear it, tap it again to take it off.
 async function drawMine(tiles, run) {
   const mc = isMc(), list = (await skList()).filter(r => !!r.pixel === mc); if (run !== UI.drawn) return;
-  tiles.innerHTML = '';
+  if (thumbIO) thumbIO.disconnect(); tiles.innerHTML = '';
   const add = document.createElement('a'); add.className = 'tile acc-tile acc-new'; add.href = '/ugc/#accessories'; add.title = 'Draw one in Grug Sketch'; add.setAttribute('aria-label', 'Draw one in Grug Sketch');
   add.innerHTML = '<b aria-hidden="true">+</b><span>Draw</span>'; tiles.appendChild(add);
   const on = r => { const w = (mc ? mcWorn : worn)[r.kind]; return !!w && w.sketch === r.id; };
@@ -6539,8 +6716,6 @@ async function kenneyGlb(u8) {
    The same on both studios. A piece is named by its kind and by which one: a number (its place in the list browse()
    gives), a name from that list, or for glasses a design of the agent's own. Every piece is fitted to the head, hair
    and body by itself; fit() is for the rest (the seven sliders), and check() says how much of a piece the hair hides. */
-const ALIAS = { eyewear: 'eyewear', glasses: 'eyewear', goggles: 'eyewear', shades: 'eyewear', sunglasses: 'eyewear', earrings: 'earrings', earring: 'earrings', necklaces: 'necklaces', necklace: 'necklaces',
-  sound: 'sound', headphones: 'sound', earbuds: 'sound', earmuffs: 'sound', purses: 'purses', purse: 'purses', bag: 'purses', bags: 'purses', back: 'back', sword: 'back', swords: 'back' };
 const slugA = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const kindOf = k => { const d = ALIAS[slugA(k)]; if (!d) throw new Error(`Unknown accessory kind "${k}". Kinds: ${DEPTS.map(x => x[0]).join(', ')} (also: glasses, goggles, necklace, headphones, bag, sword).`); return d; };
 const LIMIT = Object.fromEntries(SLIDERS.map(x => [x[0], [x[2], x[3]]]));
@@ -6565,7 +6740,7 @@ async function wearApi(kind, what, fit) {
   if (fit) Object.assign(worn[dept].fit, FIT0(), fitOf(fit)); save(); ping();
   return check(dept);
 }
-const ping = () => { try { dispatchEvent(new CustomEvent('grug:studio', { detail: { what: 'accessories' } })); } catch (e) {} };
+const ping = () => { try { dispatchEvent(new CustomEvent('grug:studio', { detail: { what: 'accessories' } })); } catch (e) {} if ($q('#pgAcc') && !$q('#pgAcc').hidden) mark(); };
 // what is worn, as get() gives it and set() takes it back
 function summary() {
   const o = {}; for (const k of Object.keys(worn)) { const w = worn[k], m = /-(\d+)$/.exec(w.seed);
