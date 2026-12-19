@@ -1,0 +1,1578 @@
+{
+ "_about": "Grug Characters: General 1, unpacked from the full pack zip by the avatar maker build. The app (/avatar-maker/) zips a character or the whole pack from these files in the browser.",
+ "title": "Grug Characters: General 1",
+ "root": "Grug-Characters-General-1",
+ "itch": "https://polysw.itch.io/grug-characters-general-1",
+ "groups": {
+  "main": "Characters",
+  "fantasy": "Fantasy characters",
+  "bonus": "Bonus characters"
+ },
+ "extra": [
+  {
+   "path": "LICENSE.txt",
+   "size": 480
+  },
+  {
+   "path": "README.txt",
+   "size": 4212
+  },
+  {
+   "path": "licenses/three-LICENSE.txt",
+   "size": 1081
+  }
+ ],
+ "characters": [
+  {
+   "slug": "01-ben",
+   "group": "main",
+   "folder": "Characters",
+   "files": [
+    {
+     "name": "Ben.glb",
+     "size": 818760
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 10806
+    },
+    {
+     "name": "pants.png",
+     "size": 45826
+    },
+    {
+     "name": "preview.png",
+     "size": 216071
+    },
+    {
+     "name": "shirt.png",
+     "size": 93746
+    }
+   ],
+   "name": "Ben",
+   "glb": "Ben.glb"
+  },
+  {
+   "slug": "02-cass",
+   "group": "main",
+   "folder": "Characters",
+   "files": [
+    {
+     "name": "Cass.glb",
+     "size": 770860
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 12329
+    },
+    {
+     "name": "pants.png",
+     "size": 46320
+    },
+    {
+     "name": "preview.png",
+     "size": 200494
+    },
+    {
+     "name": "shirt.png",
+     "size": 92674
+    }
+   ],
+   "name": "Cass",
+   "glb": "Cass.glb"
+  },
+  {
+   "slug": "03-tilly",
+   "group": "main",
+   "folder": "Characters",
+   "files": [
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "Tilly.glb",
+     "size": 710256
+    },
+    {
+     "name": "head.png",
+     "size": 15068
+    },
+    {
+     "name": "pants.png",
+     "size": 27062
+    },
+    {
+     "name": "preview.png",
+     "size": 121474
+    },
+    {
+     "name": "shirt.png",
+     "size": 43553
+    }
+   ],
+   "name": "Tilly",
+   "glb": "Tilly.glb"
+  },
+  {
+   "slug": "04-sam",
+   "group": "main",
+   "folder": "Characters",
+   "files": [
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "Sam.glb",
+     "size": 807772
+    },
+    {
+     "name": "head.png",
+     "size": 10725
+    },
+    {
+     "name": "pants.png",
+     "size": 43034
+    },
+    {
+     "name": "preview.png",
+     "size": 189142
+    },
+    {
+     "name": "shirt.png",
+     "size": 83906
+    }
+   ],
+   "name": "Sam",
+   "glb": "Sam.glb"
+  },
+  {
+   "slug": "05-kai",
+   "group": "main",
+   "folder": "Characters",
+   "files": [
+    {
+     "name": "Kai.glb",
+     "size": 815548
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 11717
+    },
+    {
+     "name": "pants.png",
+     "size": 41767
+    },
+    {
+     "name": "preview.png",
+     "size": 170544
+    },
+    {
+     "name": "shirt.png",
+     "size": 80822
+    }
+   ],
+   "name": "Kai",
+   "glb": "Kai.glb"
+  },
+  {
+   "slug": "06-cleo",
+   "group": "main",
+   "folder": "Characters",
+   "files": [
+    {
+     "name": "Cleo.glb",
+     "size": 797716
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 13631
+    },
+    {
+     "name": "pants.png",
+     "size": 31239
+    },
+    {
+     "name": "preview.png",
+     "size": 168969
+    },
+    {
+     "name": "shirt.png",
+     "size": 84125
+    }
+   ],
+   "name": "Cleo",
+   "glb": "Cleo.glb"
+  },
+  {
+   "slug": "07-zed",
+   "group": "main",
+   "folder": "Characters",
+   "files": [
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "Zed.glb",
+     "size": 812056
+    },
+    {
+     "name": "head.png",
+     "size": 14110
+    },
+    {
+     "name": "pants.png",
+     "size": 36076
+    },
+    {
+     "name": "preview.png",
+     "size": 194331
+    },
+    {
+     "name": "shirt.png",
+     "size": 91066
+    }
+   ],
+   "name": "Zed",
+   "glb": "Zed.glb"
+  },
+  {
+   "slug": "08-tess",
+   "group": "main",
+   "folder": "Characters",
+   "files": [
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "Tess.glb",
+     "size": 823728
+    },
+    {
+     "name": "head.png",
+     "size": 15340
+    },
+    {
+     "name": "pants.png",
+     "size": 49726
+    },
+    {
+     "name": "preview.png",
+     "size": 195285
+    },
+    {
+     "name": "shirt.png",
+     "size": 90652
+    }
+   ],
+   "name": "Tess",
+   "glb": "Tess.glb"
+  },
+  {
+   "slug": "09-yara",
+   "group": "main",
+   "folder": "Characters",
+   "files": [
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "Yara.glb",
+     "size": 783320
+    },
+    {
+     "name": "head.png",
+     "size": 10642
+    },
+    {
+     "name": "pants.png",
+     "size": 41693
+    },
+    {
+     "name": "preview.png",
+     "size": 172333
+    },
+    {
+     "name": "shirt.png",
+     "size": 82654
+    }
+   ],
+   "name": "Yara",
+   "glb": "Yara.glb"
+  },
+  {
+   "slug": "10-elio",
+   "group": "main",
+   "folder": "Characters",
+   "files": [
+    {
+     "name": "Elio.glb",
+     "size": 883724
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 12627
+    },
+    {
+     "name": "pants.png",
+     "size": 40634
+    },
+    {
+     "name": "preview.png",
+     "size": 176158
+    },
+    {
+     "name": "shirt.png",
+     "size": 96647
+    }
+   ],
+   "name": "Elio",
+   "glb": "Elio.glb"
+  },
+  {
+   "slug": "fantasy-01-sir-rowan",
+   "group": "fantasy",
+   "folder": "Fantasy characters",
+   "files": [
+    {
+     "name": "R6-setup.lua",
+     "size": 3413
+    },
+    {
+     "name": "Sir Rowan.glb",
+     "size": 919200
+    },
+    {
+     "name": "head.png",
+     "size": 10960
+    },
+    {
+     "name": "pants.png",
+     "size": 17315
+    },
+    {
+     "name": "preview.png",
+     "size": 81297
+    },
+    {
+     "name": "shirt.png",
+     "size": 42772
+    }
+   ],
+   "name": "Sir Rowan",
+   "glb": "Sir Rowan.glb"
+  },
+  {
+   "slug": "fantasy-02-elara-the-mage",
+   "group": "fantasy",
+   "folder": "Fantasy characters",
+   "files": [
+    {
+     "name": "Elara the Mage.glb",
+     "size": 1111400
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 3413
+    },
+    {
+     "name": "head.png",
+     "size": 13163
+    },
+    {
+     "name": "pants.png",
+     "size": 18648
+    },
+    {
+     "name": "preview.png",
+     "size": 81421
+    },
+    {
+     "name": "shirt.png",
+     "size": 36042
+    }
+   ],
+   "name": "Elara the Mage",
+   "glb": "Elara the Mage.glb"
+  },
+  {
+   "slug": "fantasy-03-bram-the-blacksmith",
+   "group": "fantasy",
+   "folder": "Fantasy characters",
+   "files": [
+    {
+     "name": "Bram the Blacksmith.glb",
+     "size": 769868
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 3413
+    },
+    {
+     "name": "head.png",
+     "size": 12160
+    },
+    {
+     "name": "pants.png",
+     "size": 15745
+    },
+    {
+     "name": "preview.png",
+     "size": 75728
+    },
+    {
+     "name": "shirt.png",
+     "size": 35538
+    }
+   ],
+   "name": "Bram the Blacksmith",
+   "glb": "Bram the Blacksmith.glb"
+  },
+  {
+   "slug": "fantasy-04-mira-the-innkeeper",
+   "group": "fantasy",
+   "folder": "Fantasy characters",
+   "files": [
+    {
+     "name": "Mira the Innkeeper.glb",
+     "size": 797144
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 3413
+    },
+    {
+     "name": "head.png",
+     "size": 12108
+    },
+    {
+     "name": "pants.png",
+     "size": 16936
+    },
+    {
+     "name": "preview.png",
+     "size": 71884
+    },
+    {
+     "name": "shirt.png",
+     "size": 35527
+    }
+   ],
+   "name": "Mira the Innkeeper",
+   "glb": "Mira the Innkeeper.glb"
+  },
+  {
+   "slug": "fantasy-05-fenn-the-ranger",
+   "group": "fantasy",
+   "folder": "Fantasy characters",
+   "files": [
+    {
+     "name": "Fenn the Ranger.glb",
+     "size": 992752
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 3413
+    },
+    {
+     "name": "head.png",
+     "size": 10227
+    },
+    {
+     "name": "pants.png",
+     "size": 16606
+    },
+    {
+     "name": "preview.png",
+     "size": 78332
+    },
+    {
+     "name": "shirt.png",
+     "size": 34236
+    }
+   ],
+   "name": "Fenn the Ranger",
+   "glb": "Fenn the Ranger.glb"
+  },
+  {
+   "slug": "fantasy-06-king-aldric",
+   "group": "fantasy",
+   "folder": "Fantasy characters",
+   "files": [
+    {
+     "name": "King Aldric.glb",
+     "size": 1216904
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 3413
+    },
+    {
+     "name": "head.png",
+     "size": 13352
+    },
+    {
+     "name": "pants.png",
+     "size": 14846
+    },
+    {
+     "name": "preview.png",
+     "size": 72639
+    },
+    {
+     "name": "shirt.png",
+     "size": 33253
+    }
+   ],
+   "name": "King Aldric",
+   "glb": "King Aldric.glb"
+  },
+  {
+   "slug": "fantasy-07-princess-isolde",
+   "group": "fantasy",
+   "folder": "Fantasy characters",
+   "files": [
+    {
+     "name": "Princess Isolde.glb",
+     "size": 1270908
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 3413
+    },
+    {
+     "name": "head.png",
+     "size": 13404
+    },
+    {
+     "name": "pants.png",
+     "size": 18106
+    },
+    {
+     "name": "preview.png",
+     "size": 84720
+    },
+    {
+     "name": "shirt.png",
+     "size": 35723
+    }
+   ],
+   "name": "Princess Isolde",
+   "glb": "Princess Isolde.glb"
+  },
+  {
+   "slug": "fantasy-08-tobin-the-jester",
+   "group": "fantasy",
+   "folder": "Fantasy characters",
+   "files": [
+    {
+     "name": "R6-setup.lua",
+     "size": 3413
+    },
+    {
+     "name": "Tobin the Jester.glb",
+     "size": 1227824
+    },
+    {
+     "name": "head.png",
+     "size": 15642
+    },
+    {
+     "name": "pants.png",
+     "size": 18083
+    },
+    {
+     "name": "preview.png",
+     "size": 80968
+    },
+    {
+     "name": "shirt.png",
+     "size": 40137
+    }
+   ],
+   "name": "Tobin the Jester",
+   "glb": "Tobin the Jester.glb"
+  },
+  {
+   "slug": "fantasy-09-brother-osric",
+   "group": "fantasy",
+   "folder": "Fantasy characters",
+   "files": [
+    {
+     "name": "Brother Osric.glb",
+     "size": 1116132
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 3413
+    },
+    {
+     "name": "head.png",
+     "size": 10981
+    },
+    {
+     "name": "pants.png",
+     "size": 17183
+    },
+    {
+     "name": "preview.png",
+     "size": 76162
+    },
+    {
+     "name": "shirt.png",
+     "size": 32848
+    }
+   ],
+   "name": "Brother Osric",
+   "glb": "Brother Osric.glb"
+  },
+  {
+   "slug": "fantasy-10-nyx-the-thief",
+   "group": "fantasy",
+   "folder": "Fantasy characters",
+   "files": [
+    {
+     "name": "Nyx the Thief.glb",
+     "size": 1360056
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 3413
+    },
+    {
+     "name": "head.png",
+     "size": 13086
+    },
+    {
+     "name": "pants.png",
+     "size": 13632
+    },
+    {
+     "name": "preview.png",
+     "size": 68099
+    },
+    {
+     "name": "shirt.png",
+     "size": 29439
+    }
+   ],
+   "name": "Nyx the Thief",
+   "glb": "Nyx the Thief.glb"
+  },
+  {
+   "slug": "fantasy-11-greta-the-farmer",
+   "group": "fantasy",
+   "folder": "Fantasy characters",
+   "files": [
+    {
+     "name": "Greta the Farmer.glb",
+     "size": 1073008
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 3413
+    },
+    {
+     "name": "head.png",
+     "size": 12316
+    },
+    {
+     "name": "pants.png",
+     "size": 17387
+    },
+    {
+     "name": "preview.png",
+     "size": 83514
+    },
+    {
+     "name": "shirt.png",
+     "size": 40011
+    }
+   ],
+   "name": "Greta the Farmer",
+   "glb": "Greta the Farmer.glb"
+  },
+  {
+   "slug": "fantasy-12-thorgar-the-viking",
+   "group": "fantasy",
+   "folder": "Fantasy characters",
+   "files": [
+    {
+     "name": "R6-setup.lua",
+     "size": 3413
+    },
+    {
+     "name": "Thorgar the Viking.glb",
+     "size": 1040020
+    },
+    {
+     "name": "head.png",
+     "size": 12278
+    },
+    {
+     "name": "pants.png",
+     "size": 17002
+    },
+    {
+     "name": "preview.png",
+     "size": 80868
+    },
+    {
+     "name": "shirt.png",
+     "size": 34005
+    }
+   ],
+   "name": "Thorgar the Viking",
+   "glb": "Thorgar the Viking.glb"
+  },
+  {
+   "slug": "fantasy-13-sister-wren",
+   "group": "fantasy",
+   "folder": "Fantasy characters",
+   "files": [
+    {
+     "name": "R6-setup.lua",
+     "size": 3413
+    },
+    {
+     "name": "Sister Wren.glb",
+     "size": 1228560
+    },
+    {
+     "name": "head.png",
+     "size": 13328
+    },
+    {
+     "name": "pants.png",
+     "size": 17686
+    },
+    {
+     "name": "preview.png",
+     "size": 76999
+    },
+    {
+     "name": "shirt.png",
+     "size": 32520
+    }
+   ],
+   "name": "Sister Wren",
+   "glb": "Sister Wren.glb"
+  },
+  {
+   "slug": "fantasy-14-captain-dain",
+   "group": "fantasy",
+   "folder": "Fantasy characters",
+   "files": [
+    {
+     "name": "Captain Dain.glb",
+     "size": 935232
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 3413
+    },
+    {
+     "name": "head.png",
+     "size": 11486
+    },
+    {
+     "name": "pants.png",
+     "size": 13796
+    },
+    {
+     "name": "preview.png",
+     "size": 76658
+    },
+    {
+     "name": "shirt.png",
+     "size": 39362
+    }
+   ],
+   "name": "Captain Dain",
+   "glb": "Captain Dain.glb"
+  },
+  {
+   "slug": "fantasy-15-pip-the-squire",
+   "group": "fantasy",
+   "folder": "Fantasy characters",
+   "files": [
+    {
+     "name": "Pip the Squire.glb",
+     "size": 1285088
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 3413
+    },
+    {
+     "name": "head.png",
+     "size": 11501
+    },
+    {
+     "name": "pants.png",
+     "size": 16680
+    },
+    {
+     "name": "preview.png",
+     "size": 70975
+    },
+    {
+     "name": "shirt.png",
+     "size": 33007
+    }
+   ],
+   "name": "Pip the Squire",
+   "glb": "Pip the Squire.glb"
+  },
+  {
+   "slug": "fantasy-16-morwen-the-witch",
+   "group": "fantasy",
+   "folder": "Fantasy characters",
+   "files": [
+    {
+     "name": "Morwen the Witch.glb",
+     "size": 1091476
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 3413
+    },
+    {
+     "name": "head.png",
+     "size": 15597
+    },
+    {
+     "name": "pants.png",
+     "size": 15468
+    },
+    {
+     "name": "preview.png",
+     "size": 65728
+    },
+    {
+     "name": "shirt.png",
+     "size": 27694
+    }
+   ],
+   "name": "Morwen the Witch",
+   "glb": "Morwen the Witch.glb"
+  },
+  {
+   "slug": "fantasy-17-odo-the-merchant",
+   "group": "fantasy",
+   "folder": "Fantasy characters",
+   "files": [
+    {
+     "name": "Odo the Merchant.glb",
+     "size": 1472584
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 3413
+    },
+    {
+     "name": "head.png",
+     "size": 11774
+    },
+    {
+     "name": "pants.png",
+     "size": 15950
+    },
+    {
+     "name": "preview.png",
+     "size": 79775
+    },
+    {
+     "name": "shirt.png",
+     "size": 34527
+    }
+   ],
+   "name": "Odo the Merchant",
+   "glb": "Odo the Merchant.glb"
+  },
+  {
+   "slug": "bonus-01-dot",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "Dot.glb",
+     "size": 934096
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 13064
+    },
+    {
+     "name": "pants.png",
+     "size": 45826
+    },
+    {
+     "name": "preview.png",
+     "size": 219097
+    },
+    {
+     "name": "shirt.png",
+     "size": 93746
+    }
+   ],
+   "name": "Dot",
+   "glb": "Dot.glb"
+  },
+  {
+   "slug": "bonus-02-hollis",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "Hollis.glb",
+     "size": 806496
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 9368
+    },
+    {
+     "name": "pants.png",
+     "size": 31239
+    },
+    {
+     "name": "preview.png",
+     "size": 169119
+    },
+    {
+     "name": "shirt.png",
+     "size": 84125
+    }
+   ],
+   "name": "Hollis",
+   "glb": "Hollis.glb"
+  },
+  {
+   "slug": "bonus-03-kit",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "Kit.glb",
+     "size": 769172
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 10921
+    },
+    {
+     "name": "pants.png",
+     "size": 28165
+    },
+    {
+     "name": "preview.png",
+     "size": 147312
+    },
+    {
+     "name": "shirt.png",
+     "size": 80667
+    }
+   ],
+   "name": "Kit",
+   "glb": "Kit.glb"
+  },
+  {
+   "slug": "bonus-04-bea",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "Bea.glb",
+     "size": 789128
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 14674
+    },
+    {
+     "name": "pants.png",
+     "size": 41738
+    },
+    {
+     "name": "preview.png",
+     "size": 178965
+    },
+    {
+     "name": "shirt.png",
+     "size": 88353
+    }
+   ],
+   "name": "Bea",
+   "glb": "Bea.glb"
+  },
+  {
+   "slug": "bonus-05-eli",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "Eli.glb",
+     "size": 820284
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 11865
+    },
+    {
+     "name": "pants.png",
+     "size": 49452
+    },
+    {
+     "name": "preview.png",
+     "size": 190046
+    },
+    {
+     "name": "shirt.png",
+     "size": 90556
+    }
+   ],
+   "name": "Eli",
+   "glb": "Eli.glb"
+  },
+  {
+   "slug": "bonus-06-ines",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "Ines.glb",
+     "size": 928320
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 12797
+    },
+    {
+     "name": "pants.png",
+     "size": 45709
+    },
+    {
+     "name": "preview.png",
+     "size": 191988
+    },
+    {
+     "name": "shirt.png",
+     "size": 89705
+    }
+   ],
+   "name": "Ines",
+   "glb": "Ines.glb"
+  },
+  {
+   "slug": "bonus-07-hugo",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "Hugo.glb",
+     "size": 811852
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 11125
+    },
+    {
+     "name": "pants.png",
+     "size": 47547
+    },
+    {
+     "name": "preview.png",
+     "size": 175045
+    },
+    {
+     "name": "shirt.png",
+     "size": 85689
+    }
+   ],
+   "name": "Hugo",
+   "glb": "Hugo.glb"
+  },
+  {
+   "slug": "bonus-08-mae",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "Mae.glb",
+     "size": 786748
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 11771
+    },
+    {
+     "name": "pants.png",
+     "size": 43034
+    },
+    {
+     "name": "preview.png",
+     "size": 183141
+    },
+    {
+     "name": "shirt.png",
+     "size": 83906
+    }
+   ],
+   "name": "Mae",
+   "glb": "Mae.glb"
+  },
+  {
+   "slug": "bonus-09-milo",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "Milo.glb",
+     "size": 883024
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 14973
+    },
+    {
+     "name": "pants.png",
+     "size": 47089
+    },
+    {
+     "name": "preview.png",
+     "size": 184938
+    },
+    {
+     "name": "shirt.png",
+     "size": 87427
+    }
+   ],
+   "name": "Milo",
+   "glb": "Milo.glb"
+  },
+  {
+   "slug": "bonus-10-lola",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "Lola.glb",
+     "size": 799176
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 15261
+    },
+    {
+     "name": "pants.png",
+     "size": 46444
+    },
+    {
+     "name": "preview.png",
+     "size": 188942
+    },
+    {
+     "name": "shirt.png",
+     "size": 88513
+    }
+   ],
+   "name": "Lola",
+   "glb": "Lola.glb"
+  },
+  {
+   "slug": "bonus-11-cruz",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "Cruz.glb",
+     "size": 727112
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 9745
+    },
+    {
+     "name": "pants.png",
+     "size": 27062
+    },
+    {
+     "name": "preview.png",
+     "size": 121805
+    },
+    {
+     "name": "shirt.png",
+     "size": 43553
+    }
+   ],
+   "name": "Cruz",
+   "glb": "Cruz.glb"
+  },
+  {
+   "slug": "bonus-12-finn",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "Finn.glb",
+     "size": 780856
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 11733
+    },
+    {
+     "name": "pants.png",
+     "size": 41767
+    },
+    {
+     "name": "preview.png",
+     "size": 173379
+    },
+    {
+     "name": "shirt.png",
+     "size": 80822
+    }
+   ],
+   "name": "Finn",
+   "glb": "Finn.glb"
+  },
+  {
+   "slug": "bonus-13-pax",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "Pax.glb",
+     "size": 779344
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 12979
+    },
+    {
+     "name": "pants.png",
+     "size": 47605
+    },
+    {
+     "name": "preview.png",
+     "size": 199062
+    },
+    {
+     "name": "shirt.png",
+     "size": 91640
+    }
+   ],
+   "name": "Pax",
+   "glb": "Pax.glb"
+  },
+  {
+   "slug": "bonus-14-ola",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "Ola.glb",
+     "size": 756628
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 11768
+    },
+    {
+     "name": "pants.png",
+     "size": 45383
+    },
+    {
+     "name": "preview.png",
+     "size": 176394
+    },
+    {
+     "name": "shirt.png",
+     "size": 86804
+    }
+   ],
+   "name": "Ola",
+   "glb": "Ola.glb"
+  },
+  {
+   "slug": "bonus-15-zoe",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "Zoe.glb",
+     "size": 803244
+    },
+    {
+     "name": "head.png",
+     "size": 11867
+    },
+    {
+     "name": "pants.png",
+     "size": 41693
+    },
+    {
+     "name": "preview.png",
+     "size": 172023
+    },
+    {
+     "name": "shirt.png",
+     "size": 82654
+    }
+   ],
+   "name": "Zoe",
+   "glb": "Zoe.glb"
+  },
+  {
+   "slug": "bonus-16-gus",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "Gus.glb",
+     "size": 755828
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 11409
+    },
+    {
+     "name": "pants.png",
+     "size": 44640
+    },
+    {
+     "name": "preview.png",
+     "size": 171425
+    },
+    {
+     "name": "shirt.png",
+     "size": 80066
+    }
+   ],
+   "name": "Gus",
+   "glb": "Gus.glb"
+  },
+  {
+   "slug": "bonus-17-dina",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "Dina.glb",
+     "size": 788768
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 10810
+    },
+    {
+     "name": "pants.png",
+     "size": 41738
+    },
+    {
+     "name": "preview.png",
+     "size": 177037
+    },
+    {
+     "name": "shirt.png",
+     "size": 88353
+    }
+   ],
+   "name": "Dina",
+   "glb": "Dina.glb"
+  },
+  {
+   "slug": "bonus-18-juno",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "Juno.glb",
+     "size": 792956
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 10256
+    },
+    {
+     "name": "pants.png",
+     "size": 47547
+    },
+    {
+     "name": "preview.png",
+     "size": 178834
+    },
+    {
+     "name": "shirt.png",
+     "size": 85689
+    }
+   ],
+   "name": "Juno",
+   "glb": "Juno.glb"
+  },
+  {
+   "slug": "bonus-19-fern",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "Fern.glb",
+     "size": 796280
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 15700
+    },
+    {
+     "name": "pants.png",
+     "size": 45709
+    },
+    {
+     "name": "preview.png",
+     "size": 185252
+    },
+    {
+     "name": "shirt.png",
+     "size": 89705
+    }
+   ],
+   "name": "Fern",
+   "glb": "Fern.glb"
+  },
+  {
+   "slug": "bonus-20-jax",
+   "group": "bonus",
+   "folder": "Bonus characters",
+   "files": [
+    {
+     "name": "Jax.glb",
+     "size": 792996
+    },
+    {
+     "name": "R6-setup.lua",
+     "size": 2788
+    },
+    {
+     "name": "head.png",
+     "size": 12816
+    },
+    {
+     "name": "pants.png",
+     "size": 47605
+    },
+    {
+     "name": "preview.png",
+     "size": 197968
+    },
+    {
+     "name": "shirt.png",
+     "size": 91640
+    }
+   ],
+   "name": "Jax",
+   "glb": "Jax.glb"
+  }
+ ]
+}

@@ -467,7 +467,7 @@ With noticeable lashes (a common pick for a female character): 2, 4, 5, 10, 11, 
 | `hairFlip` | `true` mirrors the hair |
 | `body` | `classic`, `smooth`, `brick`, `slender` |
 | `outfit` | free text for the Gemini prompt |
-| `look` | ready-made outfit, only if the person turns down a painted one: `Flannel & jeans`, `Grug`, `Skater`, `Ranger`, `Scavenger`, `Medic`, `Racer`, `Snow Rider`, `Breton Stripe`, `Techwear`, `Orange Camo`, `Tie-Dye Summer`, `Gridiron`, `Karate Gi`, `Chef`, `Firefighter`, `Police Officer`, `Scientist`, `Construction`, `Mechanic`, `Tuxedo`, `Business Suit`, `Velvet Blazer`, `Summer Linen`, `Wizard`, `Pirate Captain`, `Viking`, `Royal`, `Cyberpunk`, `Star Captain`, `Vampire`, `Skeleton`, `Zombie`, `Witch`, `Pumpkin Patch`, `Mummy`, `Hiker`, `Festive Sweater`, `80s Aerobics` |
+| `look` | ready-made outfit, only if the person turns down a painted one: `Flannel & jeans`, `Breton Stripe`, `Techwear`, `Orange Camo`, `Tie-Dye Summer`, `Gridiron`, `Karate Gi`, `Chef`, `Firefighter`, `Police Officer`, `Scientist`, `Construction`, `Mechanic`, `Tuxedo`, `Business Suit`, `Velvet Blazer`, `Summer Linen`, `Wizard`, `Pirate Captain`, `Viking`, `Royal`, `Cyberpunk`, `Star Captain`, `Vampire`, `Skeleton`, `Zombie`, `Witch`, `Pumpkin Patch`, `Mummy`, `Hiker`, `Festive Sweater`, `80s Aerobics`, `Grug`, `Skater`, `Ranger`, `Scavenger`, `Medic`, `Racer`, `Snow Rider` |
 | `tee` | a plain tee in any colour (hex), with jeans and sneakers (same: only if they turn down a painted outfit) |
 | `view` | where the camera looks (and, in the players' studio, which page is open): `head`, `hair`, `hairShape`, `hairTuft`, `brow`, `eye`, `mouth`, `shirt`, `paint`, `anim`, `finish` |
 | `random` | `true` for a random character (then adjust) |

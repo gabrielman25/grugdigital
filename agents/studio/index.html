@@ -4,23 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grug Avatar Studio for agents · Roblox R6 characters from one prompt</title>
-<!-- seo: written by src/seo/seo_head.py (re-run it, don't edit by hand) -->
-<meta property="og:site_name" content="Grug Digital">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Grug Avatar Studio for agents · Roblox R6 characters from one prompt">
-<meta property="og:description" content="The Grug Avatar Studio with the hand controls taken away, for AI agents: set a look with window.GrugStudio, paint a shirt and pants in Gemini, and export a rigged Roblox R6 .glb.">
-<meta property="og:url" content="https://grugdigital.com/agents/studio/">
-<meta property="og:image" content="https://grugdigital.com/static/og/grug-avatar-studio-custom-roblox-avatars.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Custom Roblox avatars made in the Grug Avatar Studio">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Grug Avatar Studio for agents · Roblox R6 characters from one prompt">
-<meta name="twitter:description" content="The Grug Avatar Studio with the hand controls taken away, for AI agents: set a look with window.GrugStudio, paint a shirt and pants in Gemini, and export a rigged Roblox R6 .glb.">
-<meta name="twitter:image" content="https://grugdigital.com/static/og/grug-avatar-studio-custom-roblox-avatars.jpg">
-<meta name="twitter:image:alt" content="Custom Roblox avatars made in the Grug Avatar Studio">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://grugdigital.com/#org","name":"Grug Digital","alternateName":"Grug","url":"https://grugdigital.com/","logo":{"@type":"ImageObject","url":"https://grugdigital.com/static/arcade/grug-digital-logo.png"},"sameAs":["https://www.youtube.com/@PolySwitchOfficial","https://www.instagram.com/grugdigital","https://discord.gg/3ENePvNGJy","https://polysw.itch.io/"]},{"@type":"WebApplication","name":"Grug Avatar Studio for agents","url":"https://grugdigital.com/agents/studio/","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","description":"The Grug Avatar Studio for AI agents: no pickers or sliders, a JavaScript API (window.GrugStudio) and the steps on the page. Makes rigged Roblox R6 characters with painted outfits.","offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"publisher":{"@id":"https://grugdigital.com/#org"},"keywords":"Grug Digital, custom avatar, Roblox alternative, Roblox asset creator, free 3D game assets, Roblox avatar maker, R6 avatar, blocky games, browser games, low poly","image":[{"@type":"ImageObject","contentUrl":"https://grugdigital.com/static/og/grug-avatar-studio-custom-roblox-avatars.jpg","url":"https://grugdigital.com/static/og/grug-avatar-studio-custom-roblox-avatars.jpg","name":"Grug Avatar Studio: make a custom Roblox avatar","caption":"Snow Rider, Grug and Skater on the Slide 999 KM sky slide: custom Roblox R6 avatars made in the free Grug Digital Avatar Studio.","description":"Snow Rider, Grug and Skater on the Slide 999 KM sky slide: custom Roblox R6 avatars made in the free Grug Digital Avatar Studio.","creator":{"@id":"https://grugdigital.com/#org"},"creditText":"Grug Digital","copyrightNotice":"© 2026 Grug Digital. All rights reserved.","copyrightHolder":{"@id":"https://grugdigital.com/#org"},"license":"https://grugdigital.com/terms.html","acquireLicensePage":"https://grugdigital.com/terms.html","keywords":"Grug Avatar Studio, Roblox avatar maker, R6 avatar, Grug Digital"}]}]}</script>
-<!-- /seo -->
 <meta name="description" content="The Grug Avatar Studio with the hand controls taken away, for AI agents: set a look with window.GrugStudio, paint a shirt and pants in Gemini, and export a rigged Roblox R6 .glb. No pickers or sliders, and the steps are on the page.">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://grugdigital.com/agents/studio/">
@@ -6228,7 +6211,7 @@ async function skList() {
 const skGet = id => skReq(s => s.get(String(id))).catch(() => null);
 // a Sketch piece → one mesh and one picture in the studio's units, the same way bake() places an engine's piece
 async function skBake(dept, w, st) {
-  const r = await skGet(w.sketch); if (!r || !skCatalog().has(r.id) || !!r.pixel !== !!st.mc) return null;
+  const r = await skGet(w.sketch); if (!r || !(skCatalog().has(r.id) || r.imported) || !!r.pixel !== !!st.mc) return null;   // imported: came in a .grugavatar file (GrugAcc.putSketch)
   const to = st[r.frame === 'head' ? 'head' : 'body'], n = r.p.length/3, p = new Float32Array(n*3), t = new Float32Array(n*2), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   for (let i = 0; i < n; i++) { const q = to(r.p[i*3], r.p[i*3 + 1], r.p[i*3 + 2]); p[i*3] = q[0]; p[i*3 + 1] = q[1]; p[i*3 + 2] = q[2]; t[i*2] = r.t[i*2]; t[i*2 + 1] = 1 - r.t[i*2 + 1];
     for (let c = 0; c < 3; c++) { if (q[c] < lo[c]) lo[c] = q[c]; if (q[c] > hi[c]) hi[c] = q[c]; } }
@@ -6603,6 +6586,15 @@ S.accessories = {
 
 /* ---------- for other layers and for looking around from the console ---------- */
 window.GrugAcc = { DEPTS: DEPTS.map(d => d[0]), worn: () => JSON.parse(JSON.stringify(worn)), wear, takeOff: d => { takeOff(d); if ($q('#pgAcc') && !$q('#pgAcc').hidden) drawPage(); },
+  // the Avatar Maker app (/avatar-maker/, src/avatar-maker/): wear a piece just made in Sketch without leaving the page,
+  // and what a .grugavatar file carries: the worn list as it is, and the Sketch pieces in it (kept here as imported,
+  // so they are worn but not listed in Mine, which shows only Sketch's own Catalog)
+  wearSketchId: async id => { const r = await skGet(id); if (!r) return null; UI.dept = 'mine'; C.setCat('acc'); await wearSketch(r); drawPage(); aim(); return r.name; },
+  sketchRecord: skGet,
+  putSketch: async r => { if (!r || !r.id || await skGet(r.id)) return; const d = await skDb();
+    await new Promise((ok, no) => { const t = d.transaction('pieces', 'readwrite'); t.objectStore('pieces').put(Object.assign({}, r, { imported: true })); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); }); },
+  restore: async w => { Object.keys(worn).forEach(takeOff); for (const k of Object.keys(w || {})) if (DEPT[k] && w[k] && w[k].seed) worn[k] = JSON.parse(JSON.stringify(w[k]));
+    if (worn.hair) studioHair(false); save(); await rebuild(); lastKey = standKey(); if ($q('#pgAcc') && !$q('#pgAcc').hidden) drawPage(); return summary(); },
   fit: (dept, f) => { const w = worn[dept]; if (!w) return null; Object.assign(w.fit, f || {}); save(); if (UI.dept === dept) drawFit(); return Object.assign({}, w.fit); },
   shoot: fn => { shots++; try { return fn(); } finally { shots--; } },   // draw the pieces on another renderer's picture (itchpack.js)
   open: dept => { if (DEPT[dept]) UI.dept = dept; C.setCat('acc'); if (DEPT[dept]) { drawPage(); aim(); } }, drawBody, kenneyGlb, drawMc, mcGlb, mcWorn: () => JSON.parse(JSON.stringify(mcWorn)), rebuild, engine, built: () => built, ready: () => rebuild() };

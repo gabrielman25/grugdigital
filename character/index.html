@@ -6239,7 +6239,7 @@ async function skList() {
 const skGet = id => skReq(s => s.get(String(id))).catch(() => null);
 // a Sketch piece → one mesh and one picture in the studio's units, the same way bake() places an engine's piece
 async function skBake(dept, w, st) {
-  const r = await skGet(w.sketch); if (!r || !skCatalog().has(r.id) || !!r.pixel !== !!st.mc) return null;
+  const r = await skGet(w.sketch); if (!r || !(skCatalog().has(r.id) || r.imported) || !!r.pixel !== !!st.mc) return null;   // imported: came in a .grugavatar file (GrugAcc.putSketch)
   const to = st[r.frame === 'head' ? 'head' : 'body'], n = r.p.length/3, p = new Float32Array(n*3), t = new Float32Array(n*2), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   for (let i = 0; i < n; i++) { const q = to(r.p[i*3], r.p[i*3 + 1], r.p[i*3 + 2]); p[i*3] = q[0]; p[i*3 + 1] = q[1]; p[i*3 + 2] = q[2]; t[i*2] = r.t[i*2]; t[i*2 + 1] = 1 - r.t[i*2 + 1];
     for (let c = 0; c < 3; c++) { if (q[c] < lo[c]) lo[c] = q[c]; if (q[c] > hi[c]) hi[c] = q[c]; } }
@@ -6614,6 +6614,15 @@ S.accessories = {
 
 /* ---------- for other layers and for looking around from the console ---------- */
 window.GrugAcc = { DEPTS: DEPTS.map(d => d[0]), worn: () => JSON.parse(JSON.stringify(worn)), wear, takeOff: d => { takeOff(d); if ($q('#pgAcc') && !$q('#pgAcc').hidden) drawPage(); },
+  // the Avatar Maker app (/avatar-maker/, src/avatar-maker/): wear a piece just made in Sketch without leaving the page,
+  // and what a .grugavatar file carries: the worn list as it is, and the Sketch pieces in it (kept here as imported,
+  // so they are worn but not listed in Mine, which shows only Sketch's own Catalog)
+  wearSketchId: async id => { const r = await skGet(id); if (!r) return null; UI.dept = 'mine'; C.setCat('acc'); await wearSketch(r); drawPage(); aim(); return r.name; },
+  sketchRecord: skGet,
+  putSketch: async r => { if (!r || !r.id || await skGet(r.id)) return; const d = await skDb();
+    await new Promise((ok, no) => { const t = d.transaction('pieces', 'readwrite'); t.objectStore('pieces').put(Object.assign({}, r, { imported: true })); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); }); },
+  restore: async w => { Object.keys(worn).forEach(takeOff); for (const k of Object.keys(w || {})) if (DEPT[k] && w[k] && w[k].seed) worn[k] = JSON.parse(JSON.stringify(w[k]));
+    if (worn.hair) studioHair(false); save(); await rebuild(); lastKey = standKey(); if ($q('#pgAcc') && !$q('#pgAcc').hidden) drawPage(); return summary(); },
   fit: (dept, f) => { const w = worn[dept]; if (!w) return null; Object.assign(w.fit, f || {}); save(); if (UI.dept === dept) drawFit(); return Object.assign({}, w.fit); },
   shoot: fn => { shots++; try { return fn(); } finally { shots--; } },   // draw the pieces on another renderer's picture (itchpack.js)
   open: dept => { if (DEPT[dept]) UI.dept = dept; C.setCat('acc'); if (DEPT[dept]) { drawPage(); aim(); } }, drawBody, kenneyGlb, drawMc, mcGlb, mcWorn: () => JSON.parse(JSON.stringify(mcWorn)), rebuild, engine, built: () => built, ready: () => rebuild() };
