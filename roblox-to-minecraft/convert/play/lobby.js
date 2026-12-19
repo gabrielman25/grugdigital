@@ -276,7 +276,11 @@ const groundAhead = (e, dx, dz) => {   // floor under the spot just ahead (a lit
 const NAMES = ['PixelPip', 'BlockyBo', 'NovaNugget', 'TacoTurtle', 'SkyHopper', 'Mintyy', 'CraftyCam', 'JellyJam', 'BuilderBea', 'ZoomZed',
   'CocoaCube', 'RubyRun', 'Sproutling', 'MossyMax', 'LunaLeap', 'DinoDash'];
 // the Grug Wardrobe (character/wardrobe/<id>/: shirt.webp and pants.webp templates, top.webp and bottom.webp pictures)
-const OUTFITS = ["aerobics", "breton-stripe", "builder", "business", "camo-hoodie", "chef", "cyberpunk", "festive", "firefighter", "football", "hiker", "karate", "linen-suit", "look-flannel", "look-grug", "look-medic", "look-racer", "look-ranger", "look-scavenger", "look-skater", "look-snow-rider", "mechanic", "mummy", "pirate", "police", "pumpkin", "royal", "scientist", "skeleton", "star-captain", "techwear", "tie-dye", "tuxedo", "vampire", "velvet-blazer", "viking", "witch", "wizard", "zombie"];
+// read from the site's ONE list, character/wardrobe/wardrobe.json (its outfits and the looks as look-<id>), in id order,
+// so a new outfit reaches the lobby with no change here; the other players are dressed once it is in (dress())
+let OUTFITS = [];
+const OUTFITS_READY = fetch('/character/wardrobe/wardrobe.json').then(r => r.json()).then(w => {
+  OUTFITS = (w.items || []).map(it => it.id).sort(); }).catch(() => {});
 const TONES = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac', '#d4a07a', '#a1665e', '#f5d0b0'];
 const HAIR = ['#2b1d14', '#4a3020', '#8a5a2b', '#d8b26a', '#1b1b1b', '#b5462e', '#e9e0c8', '#5a3b8c'];
 /* About seven in ten of the other players are Minecraft characters in a real Minecraft skin from grugdigital.com/skins/
@@ -307,10 +311,12 @@ function randomPieces(kind, round) {
 }
 function randomLook(e) {
   if (e.kind === 'mc') return Object.assign({}, e.look, { skin: Math.floor(Math.random() * 1e6) });   // another skin from the list
+  if (!OUTFITS.length) return Object.assign({}, e.look);
   return Object.assign({ outfit: pick(OUTFITS), shirt: pick(OUTFITS), pants: pick(OUTFITS), tone: e.look.tone, hair: Math.random() < .3 ? pick(HAIR) : e.look.hair }, randomPieces(e.kind, e.round));
 }
+const outfitOf = i => OUTFITS.length ? OUTFITS[(i * 7) % OUTFITS.length] : null;   // the same one each time for player i
 function makeNpc(i) {
-  const kind = KINDS[i % KINDS.length], o = OUTFITS[(i * 7) % OUTFITS.length];
+  const kind = KINDS[i % KINDS.length], o = outfitOf(i);
   // roles: customizing (standing still, trying on looks), the obby, or wandering (and playing the rounds)
   const role = i % 7 === 3 || i === 12 ? 'custom' : i % 4 === 1 ? 'obby' : 'wander';
   const e = { id: i, name: NAMES[i % NAMES.length], kind,
@@ -977,7 +983,8 @@ function accPiece(kind, n, body) {
   const id = kind + '-' + n + (HEADK.has(kind) ? '' : '-' + (body || 'blocky')); let r = ACD.get(id); if (r) return r.ready ? r : null;
   const meta = PIECES.acc.find(x => x.id === id); if (!meta) return null;
   r = { meta, ready: false }; ACD.set(id, r);
-  Promise.all([fetch(`acc/${id}.bin`).then(x => x.arrayBuffer()), loadImg(`acc/${id}.webp`)]).then(([buf, im]) => {
+  // one picture per piece, the same on every body (acc/<kind>-<n>.webp); a piece baked with a picture of its own names it (tex)
+  Promise.all([fetch(`acc/${id}.bin`).then(x => x.arrayBuffer()), loadImg(`acc/${meta.tex || kind + '-' + n}.webp`)]).then(([buf, im]) => {
     const dv = new DataView(buf), nv = dv.getUint32(0, true), nt = dv.getUint32(4, true), lo = [], hi = []; let o = 8;
     for (let k = 0; k < 3; k++, o += 4) lo.push(dv.getFloat32(o, true)); for (let k = 0; k < 3; k++, o += 4) hi.push(dv.getFloat32(o, true));
     const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), T = new Float32Array(nv * 2), I = new Uint16Array(nt * 3);
@@ -1868,7 +1875,9 @@ function start() {
   beginLoading('Joining the lobby');
 }
 async function dress() {   // the other players' pictures (and rigs), a few at a time once the world is up
+  await OUTFITS_READY;
   for (const e of NPCS) {
+    if (e.look.outfit == null && OUTFITS.length) { const o = outfitOf(e.id); Object.assign(e.look, { outfit: o, shirt: o, pants: o }); }
     try {
       e.tex = await texFor(e.kind, e.look);
       if (e.kind === 'kn') e.kn = await knRig(e.knBody);
