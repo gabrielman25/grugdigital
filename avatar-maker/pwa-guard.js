@@ -29,9 +29,13 @@
       !/Edg|OPR|SamsungBrowser|YaBrowser|Vivaldi|Brave|UCBrowser|Whale|DuckDuckGo/.test(ua);
   }
 
-  var standalone = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay']
-    .some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; }) ||
+  // The app's display modes. "fullscreen" only when the manifest asks for it: a normal browser window in full screen
+  // (F11) reports display-mode: fullscreen too, and must not count as the app. Once a window has been the app, it
+  // stays the app for its session (so F11 inside the installed app doesn't lock it out).
+  var MODES = ['standalone', 'minimal-ui', 'window-controls-overlay'].concat('standalone' === 'fullscreen' ? ['fullscreen'] : []);
+  var standalone = MODES.some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; }) ||
     navigator.standalone === true;
+  try { if (standalone) sessionStorage.setItem('pwa-app', '1'); else if (sessionStorage.getItem('pwa-app') === '1' && !matchMedia('(display-mode: browser)').matches) standalone = true; } catch (e) {}
 
   // On iPhone the installed app runs outside Chrome, so standalone on iOS is trusted.
   var inApp = standalone && (isChrome || isIOS);
@@ -67,14 +71,14 @@
     // Installing from this page, desktop Chrome moves this very tab into the new app window: the page is already
     // loaded, so watch for it turning into the app (display-mode changes) and go to the start page then.
     var toApp = function () { if (isChrome || isIOS) location.replace(base + START); };
-    ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].forEach(function (m) {
+    MODES.forEach(function (m) {
       var mq = matchMedia('(display-mode: ' + m + ')');
       var on = function (e) { if (e.matches) toApp(); };
       if (mq.addEventListener) mq.addEventListener('change', on); else if (mq.addListener) mq.addListener(on);
     });
     window.addEventListener('appinstalled', function () {
       setTimeout(function () {
-        if (['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; })) toApp();
+        if (MODES.some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; })) toApp();
       }, 400);
     });
   }
