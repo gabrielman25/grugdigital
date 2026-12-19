@@ -1,0 +1,59 @@
+{
+  "id": "./",
+  "name": "Grug Avatar Maker",
+  "short_name": "Avatar Maker",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#efefef",
+  "theme_color": "#ffc833",
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "description": "Make a blocky avatar: face, hair, outfit and accessories. Save it as your own file, keep working on it, and download every character from Grug Characters: General 1.",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://grugdigital.com/avatar-maker/manifest.webmanifest"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./app.html",
+      "accept": {
+        "application/vnd.grugdigital.avatar+json": [
+          ".grugavatar"
+        ]
+      },
+      "icons": [
+        {
+          "src": "icons/file-512.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ],
+      "launch_type": "single-client"
+    }
+  ]
+}

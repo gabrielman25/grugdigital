@@ -17,14 +17,7 @@ if (!S || !C || !document.body.classList.contains('app')) return;
 const ENV = window.PWA_ENV || {}, DEMO = !!ENV.demo;
 const TYPE = 'application/vnd.grugdigital.avatar+json', EXT = '.grugavatar', FORMAT = 'grugavatar';
 const PICK = [{ description: 'Grug avatar', accept: { [TYPE]: [EXT] } }];
-const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const I = {
-  open: svg('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1"/><path d="M3 7v11a1 1 0 0 0 1 1h14.5a1 1 0 0 0 1-.8L21.5 11a1 1 0 0 0-1-1.2H7a1 1 0 0 0-1 .8L3.5 19"/>'),
-  save: svg('<path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/>'),
-  saveAs: svg('<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M7 21v-7h8M17 3v6M14 6h6"/>'),
-  export: svg('<path d="M12 4v11M7 10l5 5 5-5M4 20h16"/>'),
-  close: svg('<path d="M6 6l12 12M18 6L6 18"/>')
-};
+const icon = n => `<i data-g-icon="${n}"></i>`, hydrate = el => { try { if (window.GRUG && GRUG.hydrate) GRUG.hydrate(el); } catch (e) {} };
 
 /* ---------- a short message ---------- */
 const toastEl = document.createElement('div'); toastEl.className = 'am-toast'; toastEl.hidden = true; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl);
@@ -46,20 +39,19 @@ function still() {
 /* ---------- Blocky only ---------- */
 function blocky() { try { if (window.GrugMerge && GrugMerge.make() !== 'avatar') GrugMerge.setMake('avatar'); } catch (e) {} }
 
-/* ---------- the top bar ---------- */
+/* ---------- the top bar: the app's band (shell.js), Open, Save, Export ---------- */
 const bar = $q('.topbar');
 if (bar) {
-  const tabs = document.createElement('nav'); tabs.className = 'am-tabs'; tabs.setAttribute('aria-label', 'App');
-  tabs.innerHTML = '<a class="on" aria-current="page" href="app.html">Avatar</a><a href="characters.html">Characters</a>';
-  bar.prepend(tabs);
+  if (window.AMShell) AMShell.fill(bar, 'app');
   const file = document.createElement('div'); file.className = 'am-file';
   file.innerHTML = `<span class="am-name" id="amName"></span>
-    <button class="g-btn" type="button" id="amOpen" title="Open a .grugavatar file (Ctrl+O)">${I.open}<span>Open</span></button>
-    <button class="g-btn" type="button" id="amSave" title="Save this avatar as a .grugavatar file (Ctrl+S)">${I.save}<span>Save</span></button>
-    <button class="g-btn" type="button" id="amSaveAs" title="Save a copy as a new file (Ctrl+Shift+S)" hidden>${I.saveAs}<span>Save as</span></button>`;
+    <button class="am-act" type="button" id="amOpen" title="Open a .grugavatar file (Ctrl+O)">${icon('folder_open')}<span>Open</span></button>
+    <button class="am-act" type="button" id="amSave" title="Save this avatar as a .grugavatar file (Ctrl+S)">${icon('floppy_disk')}<span>Save</span></button>
+    <button class="am-act" type="button" id="amSaveAs" title="Save a copy as a new file (Ctrl+Shift+S)" hidden>${icon('file_plus')}<span>Save as</span></button>`;
   const fin = $q('#toFinish');
-  if (fin) { fin.before(file); fin.innerHTML = `${I.export}<span class="am-t">Export</span>`; fin.title = 'Download for Roblox: .glb, shirt, pants, face'; fin.classList.add('am-export'); }
-  else bar.appendChild(file);
+  if (fin) { file.appendChild(fin); fin.className = 'am-act main'; fin.innerHTML = `${icon('arrow_down_to_line')}<span class="am-t">Export</span>`; fin.title = 'Download for Roblox: .glb, shirt, pants, face'; }
+  const cats = $q('#cats'); if (cats) cats.after(file); else bar.appendChild(file);
+  hydrate(bar);
 }
 
 /* ---------- .grugavatar: write ---------- */
@@ -189,8 +181,8 @@ let sk = null;
 function sketch() {
   if (!sk) {
     sk = document.createElement('div'); sk.className = 'am-sketch'; sk.setAttribute('role', 'dialog'); sk.setAttribute('aria-label', 'Make your own accessory');
-    sk.innerHTML = `<iframe title="Grug Sketch" allow="fullscreen; clipboard-write" src="/sketch/?alone"></iframe><button class="am-close" type="button">${I.close}Back to my avatar</button>`;
-    document.body.appendChild(sk);
+    sk.innerHTML = `<iframe title="Grug Sketch" allow="fullscreen; clipboard-write" src="/sketch/?alone"></iframe><button class="am-close" type="button">${icon('cross')}Back to my avatar</button>`;
+    document.body.appendChild(sk); hydrate(sk);
     sk.querySelector('.am-close').addEventListener('click', closeSketch);
     const f = sk.querySelector('iframe');
     f.addEventListener('load', () => { try { patchSketch(f.contentWindow); } catch (e) { console.warn('sketch', e); } });
@@ -230,6 +222,9 @@ document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a.acc-new, a[href^="/ugc/"], a[href^="/sketch/"]');
   if (!a) return; e.preventDefault(); e.stopImmediatePropagation(); sketch();
 }, true);
+
+/* ---------- words that belong to the website, said for the app ---------- */
+{ const p = $q('#s3 .pg-head p'); if (p) p.textContent = 'Take it to Roblox Studio, Blender, Godot or Unity.'; }
 
 /* ---------- start ---------- */
 Promise.resolve(S.whenReady).then(() => { blocky(); still(); });

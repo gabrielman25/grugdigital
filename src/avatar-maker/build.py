@@ -10,12 +10,14 @@ Sketch opened over the editor instead of on another page. Read README.md here.
 
 The installed-app lock (the <!-- pwa-app-lock --> block that make_pwa.py puts in the head) is kept across rebuilds:
 re-run make_pwa.py afterwards anyway, so the service worker's cache name changes and installed apps update."""
-import json, pathlib, re
+import json, pathlib, re, shutil
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 OUT = ROOT / 'avatar-maker' / 'app.html'
 LOCK = re.compile(r'<!-- pwa-app-lock -->.*?<!-- /pwa-app-lock -->', re.S)
+KIT = ROOT / 'src' / 'brand' / 'GrugDigital-BrandKit-v3.html'
+ICONS = ['person', 'people', 'folder_open', 'floppy_disk', 'file_plus', 'arrow_down_to_line', 'cross', 'magic_wand', 'pencil']   # the studio page carries a trimmed icon set
 # the .grugavatar file type: the manifest's file_handlers (make_pwa.py writes the manifest; this puts them back)
 FILE_HANDLERS = [{'action': './app.html', 'accept': {'application/vnd.grugdigital.avatar+json': ['.grugavatar']},
                   'icons': [{'src': 'icons/file-512.png', 'sizes': '512x512', 'type': 'image/png'}], 'launch_type': 'single-client'}]
@@ -37,9 +39,18 @@ def build():
                    '<meta name="description" content="Make a blocky avatar: face, hair, outfit and accessories. Save it as a .grugavatar file and keep working on it.">'
                    '\n<meta name="robots" content="noindex">', s, count=1); assert n == 1
     s = re.sub(r'<link rel="canonical" href="[^"]*">', '<link rel="canonical" href="https://grugdigital.com/avatar-maker/">', s, count=1)
-    sub('</head>', '<style id="avatar-maker">\n' + (HERE / 'app.css').read_text(encoding='utf-8') + '</style>\n</head>')
+    sub('</head>', '<style id="avatar-maker">\n' + (HERE / 'shell.css').read_text(encoding='utf-8') + (HERE / 'app.css').read_text(encoding='utf-8') + '</style>\n</head>')
+    # the app owns one accent: yellow (brand kit: one accent per thing, kept everywhere)
+    s, n = re.subn(r'(<html[^>]*data-g-accent=")lime(")', r'\1yellow\2', s, count=1); assert n == 1
+    # the kit's icons the app's bar uses, added to the studio's trimmed set
+    kit = KIT.read_text(encoding='utf-8'); kit = kit[kit.index('-->') + 3:]
+    data = json.loads(re.search(r'<script id="grug-data">\s*window\.GRUG_DATA\s*=\s*(\{.*?\})\s*;?\s*</script>', kit, re.S).group(1))
+    extra = {k: data['icons'][k] for k in ICONS}
+    s, n = re.subn(r'(<script id="grug-data">.*?</script>)', lambda m: m.group(1) + '\n<script id="am-icons">Object.assign(GRUG_DATA.icons, ' + json.dumps(extra) + ');</script>', s, count=1, flags=re.S); assert n == 1
     s, n = re.subn(r'<body class="g-root flat"', '<body class="g-root flat app"', s, count=1); assert n == 1
-    sub('<!--/go:js--></body>', '<!--/go:js--><script id="avatar-maker-js">\n' + (HERE / 'app.js').read_text(encoding='utf-8') + '</script>\n</body>')
+    sub('<!--/go:js--></body>', '<!--/go:js--><script id="avatar-maker-js">\n' + (HERE / 'shell.js').read_text(encoding='utf-8') + (HERE / 'app.js').read_text(encoding='utf-8') + '</script>\n</body>')
+    for f in ('shell.css', 'shell.js'):   # the same shell for characters.html
+        shutil.copy(HERE / f, ROOT / 'avatar-maker' / f)
 
     old = OUT.read_text(encoding='utf-8') if OUT.exists() else ''
     m = LOCK.search(old)

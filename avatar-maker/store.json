@@ -1,0 +1,44 @@
+{
+  "_help": "Words on the install page. Edit freely; make_pwa.py never overwrites this file. stats: up to 4, true facts only (no invented ratings or download counts). screenshots: cards in order; title is the big uppercase line, sub the smaller one, image or video (a short muted loop) is what the phone shows, focus (top, center, bottom, or a CSS position like \"center 70%\") picks which part of it, sticker is optional: {\"text\": \"Free\", \"strip\": \"No ads\", \"accent\": \"purple\", \"side\": \"right|left\"}. demo: the \"Try the demo\" button and the notice stuck on screen during the demo; enabled and block_downloads only take effect after re-running make_pwa.py, the words apply at once.",
+  "developer": "Grug Digital",
+  "meta": "",
+  "stats": [
+    {
+      "value": "Free",
+      "label": "Price"
+    },
+    {
+      "value": "Offline",
+      "label": "Works anywhere"
+    },
+    {
+      "value": "2.3 MB",
+      "label": "Size"
+    },
+    {
+      "value": "Chrome",
+      "label": "Runs in"
+    }
+  ],
+  "screenshots": [],
+  "about": {
+    "heading": "About this app",
+    "text": "Make a blocky avatar: face, hair, outfit and accessories. Save it as your own file, keep working on it, and download every character from Grug Characters: General 1.",
+    "tags": [
+      "Avatar maker",
+      "Blocky characters",
+      "Roblox R6",
+      "Accessories"
+    ],
+    "updated": "Dec 19, 2026"
+  },
+  "demo": {
+    "enabled": true,
+    "block_downloads": true,
+    "button": "Try the demo",
+    "banner": "Install the app for unlimited downloads",
+    "banner_button": "Install",
+    "blocked": "Downloads are in the app",
+    "position": "bottom"
+  }
+}

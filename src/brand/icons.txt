@@ -50,3 +50,9 @@ calendar
 face
 sticker
 brick_wall
+people
+folder_open
+floppy_disk
+file_plus
+arrow_down_to_line
+cross

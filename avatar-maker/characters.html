@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- pwa-app-lock -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffc833">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Avatar Maker">
+<style id="pwa-lock">html{visibility:hidden!important;background:#efefef}</style>
+<script src="pwa-guard.js" data-role="content"></script>
+<!-- /pwa-app-lock -->
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Characters · Grug Avatar Maker</title>
+<meta name="description" content="All 47 characters from Grug Characters: General 1, in 3D, to download, and the newest Grug Digital packs.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="shell.css">
+<!-- The Grug Avatar Maker's second page (the first is app.html, the editor). Hand-written; see src/avatar-maker/README.md.
+     New packs: /api/itch-assets (falling back to /static/itch-assets.json), newest first, with "New" on the ones this
+     app hasn't shown before (localStorage 'grug.am.seen.v1'), and that count on the app's icon (Badging API).
+     Characters: /packs/grug-characters-general-1/files/files.json. A character's .zip and the whole pack's .zip are made
+     here, in the browser, from those files (no compression: .glb and .png are compressed already). In the browser demo
+     the guard (pwa-guard.js) stops both downloads; inside the installed app they work. -->
+<style>
+/* brand kit v3 (catalog): paper page, one centred column, flat white cards with a 2px line, titles under the covers,
+   stickers tilted -4 degrees. The bar and the buttons come from shell.css, the same as the editor's. */
+:root{--ink:#1F1A17;--paper:#EFEFEF;--card:#fff;--line:#DEDBD6;--sub:#6B6561;--acc:#FFC833}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+svg{display:block}
+[hidden]{display:none!important}
+
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;border-bottom:2px solid var(--ink)}
+main{max-width:60rem;margin:0 auto;padding:4px 16px calc(env(safe-area-inset-bottom) + 70px)}
+h2{margin:30px 0 14px;font:850 clamp(22px,4vw,28px)/1.1 var(--g-font);letter-spacing:-.02em}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.row h2{margin-bottom:14px}
+
+/* new packs: a tray (white, 2px line) that scrolls sideways */
+.tray{position:relative;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px}
+.shelf{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,236px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:10px 4px 4px}
+.pack{position:relative;scroll-snap-align:start;display:block;text-decoration:none;color:inherit}
+.pack img{display:block;width:100%;aspect-ratio:315/250;object-fit:cover;border-radius:10px;background:#ddd}
+.pack b{display:block;margin-top:8px;font-weight:700;font-size:15px;line-height:1.25;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#7A5800}
+.pack small{display:block;text-align:center;color:var(--sub);font-size:13px}
+.pack:hover img{outline:2px solid var(--ink);outline-offset:-2px}
+.sticker{position:absolute;top:-8px;left:-6px;z-index:1;display:flex;align-items:stretch;overflow:hidden;border-radius:6px;background:#fff;border:2px solid var(--ink);transform:rotate(-4deg);font:800 13px/1 var(--g-font)}
+.sticker i{width:7px;background:var(--acc);border-right:2px solid var(--ink)}
+.sticker span{padding:5px 9px}
+
+/* the characters */
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.pills button{height:40px;padding:0 16px;border:2px solid var(--ink);border-radius:999px;background:#fff;font:750 15px/1 var(--g-font)}
+.pills button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}
+.ch{display:block;border:0;padding:0;background:none;text-align:center}
+.ch img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#e6e4e0}
+.ch:hover img{outline:2px solid var(--ink);outline-offset:-2px}
+.ch b{display:block;margin-top:7px;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status{margin:-4px 0 12px;color:var(--sub);font-weight:700;font-size:14px;min-height:1.2em}
+.status:empty{display:none}
+.follow{display:flex;gap:10px;flex-wrap:wrap}
+
+/* one character, in 3D */
+.sheet{position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:auto 1fr auto;background:#E9EBEE}
+.sheet header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:var(--acc);border-bottom:2px solid var(--ink)}
+.sheet header h3{flex:1;min-width:0;margin:0;font:850 20px/1.1 var(--g-font);letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;min-height:0}
+.sheet footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;padding:12px 14px calc(env(safe-area-inset-bottom) + 14px);background:#fff;border-top:2px solid var(--ink)}
+.sheet select{height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:#fff;font:750 15px var(--g-font);max-width:100%;color:var(--ink)}
+.icon{width:44px;height:44px;padding:0;border:2px solid var(--ink);border-radius:50%;background:#fff;display:grid;place-items:center;font-size:20px}
+.sheet .nav{display:flex;gap:8px}
+@media (max-width:560px){ .sheet footer .am-act{flex:1 1 100%;flex-direction:row;height:48px;font-size:15px!important} .sheet select{flex:1 1 100%} .follow .am-act{flex:1 1 auto;flex-direction:row;height:46px;font-size:15px!important} #all{flex-direction:row;height:46px;font-size:15px!important;width:100%} }
+</style>
+</head>
+<body class="g-root">
+<header class="topbar" id="bar"></header>
+
+<main>
+  <section aria-labelledby="hNew">
+    <h2 id="hNew">New packs</h2>
+    <div class="tray"><div class="shelf" id="shelf" aria-live="polite"></div></div>
+  </section>
+
+  <section aria-labelledby="hPack">
+    <div class="row">
+      <h2 id="hPack">Grug Characters: General 1</h2>
+      <button class="am-act main" type="button" id="all"><i data-g-icon="arrow_down_to_line"></i><span>Download all 47</span></button>
+    </div>
+    <p class="status" id="status"></p>
+    <div class="pills" id="groups" role="group" aria-label="Show"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section aria-labelledby="hFollow">
+    <h2 id="hFollow">Get new packs first</h2>
+    <div class="follow">
+      <a class="am-act main" href="https://discord.gg/3ENePvNGJy" target="_blank" rel="noopener"><i data-g-icon="speech_bubble"></i><span>Join the Discord</span></a>
+      <a class="am-act" href="https://polysw.itch.io/" target="_blank" rel="noopener"><i data-g-icon="heart"></i><span>Follow on itch.io</span></a>
+    </div>
+  </section>
+</main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sName" hidden>
+  <header>
+    <button class="icon" type="button" id="sClose" aria-label="Close"><i data-g-icon="arrow_left"></i></button>
+    <h3 id="sName"></h3>
+    <div class="nav">
+      <button class="icon" type="button" id="sPrev" aria-label="Previous character"><i data-g-icon="arrow_left"></i></button>
+      <button class="icon" type="button" id="sNext" aria-label="Next character"><i data-g-icon="arrow_right"></i></button>
+    </div>
+  </header>
+  <canvas id="view" aria-label="The character in 3D. Drag to turn it."></canvas>
+  <footer>
+    <select id="sClip" aria-label="Animation"></select>
+    <button class="am-act main" type="button" id="sGet"><i data-g-icon="arrow_down_to_line"></i><span>Download</span></button>
+  </footer>
+</div>
+
+<script src="/static/grug/grug.js"></script>
+<script src="shell.js"></script>
+<script>AMShell.fill(document.getElementById("bar"), "characters"); GRUG.hydrate(document.body);</script>
+<script src="/static/vendor/three-r128.min.js"></script>
+<script src="/static/vendor/three-r128-GLTFLoader.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const ENV = window.PWA_ENV || {}, DEMO = !!ENV.demo;
+const BASE = '/packs/grug-characters-general-1/files/';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const mb = n => (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + ' MB';
+const say = m => { $('#status').textContent = m || ''; };
+
+/* ---------- new packs ---------- */
+const SEEN = 'grug.am.seen.v1';
+async function packs() {
+  let d = null;
+  for (const u of ['/api/itch-assets', '/static/itch-assets.json']) { try { const r = await fetch(u); if (r.ok) { d = await r.json(); break; } } catch (e) {} }
+  const items = (d && d.items) || [];
+  let seen = null; try { seen = JSON.parse(localStorage.getItem(SEEN) || 'null'); } catch (e) {}
+  const first = !Array.isArray(seen); seen = new Set(seen || []);
+  // newest first: itch lists the profile newest first, and "new" marks this week's uploads
+  const list = items.slice(0, 12);
+  const fresh = list.filter(p => p.new || (!first && !seen.has(p.id)));
+  $('#shelf').innerHTML = list.map(p => `<a class="pack" href="${esc(p.url)}" target="_blank" rel="noopener">
+      ${(p.new || (!first && !seen.has(p.id))) ? '<span class="sticker"><i></i><span>New</span></span>' : ''}
+      <img src="${esc(p.cover)}" alt="" loading="lazy"><b title="${esc(p.title)}">${esc(p.title)}</b><small>${esc(p.price || 'Free')}</small></a>`).join('')
+    || '<p class="status">Couldn\u2019t load the packs. Check your connection.</p>';
+  try { localStorage.setItem(SEEN, JSON.stringify(items.map(p => p.id))); } catch (e) {}
+  try { if (navigator.setAppBadge) { if (fresh.length) navigator.setAppBadge(fresh.length); else navigator.clearAppBadge(); } } catch (e) {}
+}
+packs();
+
+/* ---------- the characters ---------- */
+let PACK = null, chars = [], group = 'all', at = -1;
+async function load() {
+  try { PACK = await (await fetch(BASE + 'files.json')).json(); }
+  catch (e) { say('Couldn\u2019t load the characters. Check your connection.'); return; }
+  chars = PACK.characters;
+  const total = chars.reduce((n, c) => n + c.files.reduce((m, f) => m + f.size, 0), 0) + PACK.extra.reduce((n, f) => n + f.size, 0);
+  $('#all span').textContent = `Download all ${chars.length} (${mb(total)})`;
+  const G = [['all', 'All ' + chars.length]].concat(Object.entries(PACK.groups).map(([k, v]) => [k, v.replace(/ characters$/, '') + ' ' + chars.filter(c => c.group === k).length]));
+  $('#groups').innerHTML = G.map(([k, v]) => `<button type="button" data-g="${k}" aria-pressed="${k === group}">${esc(v)}</button>`).join('');
+  draw();
+}
+const shown = () => chars.filter(c => group === 'all' || c.group === group);
+function draw() {
+  $('#grid').innerHTML = shown().map(c => `<button class="ch" type="button" data-slug="${c.slug}"><img src="${BASE + c.group + '/' + c.slug + '/preview.png'}" alt="" loading="lazy"><b>${esc(c.name)}</b></button>`).join('');
+}
+$('#groups').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; group = b.dataset.g; $('#groups').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
+$('#grid').addEventListener('click', e => { const b = e.target.closest('[data-slug]'); if (b) open(chars.findIndex(c => c.slug === b.dataset.slug)); });
+load();
+
+/* ---------- zips, made here (stored: the files are compressed already) ---------- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zip(files) {   // [{ name, data: Uint8Array }] → Blob
+  const enc = new TextEncoder(), parts = [], dir = []; let off = 0;
+  const now = new Date(), dt = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF, dd = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data), h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true);
+    h.setUint32(14, crc, true); h.setUint32(18, f.data.length, true); h.setUint32(22, f.data.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    parts.push(h.buffer, name, f.data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, dt, true); c.setUint16(14, dd, true);
+    c.setUint32(16, crc, true); c.setUint32(20, f.data.length, true); c.setUint32(24, f.data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    dir.push(c.buffer, name);
+    off += 30 + name.length + f.data.length;
+  }
+  const size = dir.reduce((n, p) => n + (p.byteLength || p.length), 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob(parts.concat(dir, [e.buffer]), { type: 'application/zip' });
+}
+const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error('missing ' + u); return new Uint8Array(await r.arrayBuffer()); };
+function save(blob, name) {
+  const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 15000);
+}
+function demoBlock() { const a = document.createElement('a'); a.download = 'x.zip'; a.href = 'blob:demo'; a.click(); }   // the guard shows "Downloads are in the app"
+let readme = null;
+const charReadme = async c => { if (!readme) readme = new TextDecoder().decode(await get(BASE + 'character-README.txt')); return new TextEncoder().encode(readme.split('{name}').join(c.name).split('{file}').join(c.glb)); };
+async function charFiles(c, prefix) {
+  const out = [];
+  for (const f of c.files) out.push({ name: prefix + f.name, data: await get(BASE + c.group + '/' + c.slug + '/' + encodeURIComponent(f.name)) });
+  return out;
+}
+let busy = false;
+async function getOne(c) {
+  if (DEMO) return demoBlock();
+  if (busy) return; busy = true; const b = $('#sGet'); b.disabled = true; const t = b.querySelector('span').textContent; b.querySelector('span').textContent = 'Getting ' + c.name + '\u2026';
+  try { const files = await charFiles(c, c.name + '/'); files.push({ name: c.name + '/README.txt', data: await charReadme(c) }); save(zip(files), c.name.replace(/[^\p{L}\p{N} _.-]+/gu, '') + '.zip'); }
+  catch (e) { console.error(e); alertish('Couldn\u2019t get ' + c.name + '. Check your connection.'); }
+  finally { busy = false; b.disabled = false; b.querySelector('span').textContent = t; }
+}
+async function getAll() {
+  if (DEMO) return demoBlock();
+  if (busy || !PACK) return; busy = true; const b = $('#all'); b.disabled = true;
+  try {
+    const root = PACK.root + '/', files = [];
+    for (let i = 0; i < chars.length; i++) { const c = chars[i]; say(`Getting ${c.name} (${i + 1} of ${chars.length})\u2026`); files.push(...await charFiles(c, root + c.folder + '/' + c.slug + '/')); }
+    for (const x of PACK.extra) files.push({ name: root + x.path, data: await get(BASE + x.path) });
+    say('Packing the zip\u2026'); await new Promise(r => setTimeout(r, 30));
+    save(zip(files), 'Grug-Characters-General-1.zip'); say('Saved Grug-Characters-General-1.zip to your downloads.');
+  } catch (e) { console.error(e); say('Couldn\u2019t get every file. Check your connection and try again.'); }
+  finally { busy = false; b.disabled = false; }
+}
+const alertish = m => say(m);
+$('#all').addEventListener('click', getAll);
+$('#sGet').addEventListener('click', () => { if (at >= 0) getOne(shown()[at]); });
+
+/* ---------- one character in 3D: still until an animation is picked ---------- */
+let R = null, scene, cam, model = null, mixer = null, clips = [], yaw = 0.35, pitch = 0.12, dist = 13, fit = { y: 0, h: 6, w: 4 }, raf = 0, last = 0, loadSeq = 0;
+const NICE = n => n.replace(/_Loop$/, '').replace(/_/g, ' ');
+function three() {
+  if (R) return;
+  const cv = $('#view');
+  R = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.outputEncoding = THREE.sRGBEncoding; R.setClearColor(0xe9ebee, 1);
+  scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b4ad, 0.95));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(-7, 24, 9); scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.35); fill.position.set(10, 6, -10); scene.add(fill);
+  cam = new THREE.PerspectiveCamera(28, 1, 0.1, 200);
+  let drag = null;
+  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (!drag) return; yaw -= (e.clientX - drag.x) * 0.01; pitch = Math.max(-0.4, Math.min(0.8, pitch + (e.clientY - drag.y) * 0.006)); drag = { x: e.clientX, y: e.clientY }; frame(); });
+  cv.addEventListener('pointerup', () => { drag = null; });
+  cv.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(5, Math.min(60, dist * (e.deltaY > 0 ? 1.08 : 0.92))); frame(); }, { passive: false });
+  addEventListener('resize', () => { fit.set = false; frame(); });
+}
+function frame() {
+  if (!R) return;
+  const cv = $('#view'), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  if (cv.width !== Math.round(w * R.getPixelRatio()) || cv.height !== Math.round(h * R.getPixelRatio())) R.setSize(w, h, false);
+  cam.aspect = w / h; cam.updateProjectionMatrix();
+  // stand back far enough for the whole character, whichever way the screen is turned
+  const t = Math.tan(cam.fov * Math.PI / 360), need = Math.max(fit.h * 0.62 / t, fit.w * 0.75 / (t * cam.aspect));
+  if (!fit.set) { dist = need; fit.set = true; }
+  const ty = fit.y; cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, ty + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, ty, 0);
+  R.render(scene, cam);
+}
+function tick(t) {   // only while an animation plays
+  const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+  if (mixer) mixer.update(dt);
+  frame(); raf = requestAnimationFrame(tick);
+}
+function play(name) {
+  cancelAnimationFrame(raf); raf = 0;
+  if (!model) return;
+  mixer = new THREE.AnimationMixer(model);
+  const clip = clips.find(c => c.name === name) || clips.find(c => c.name === 'Idle_Loop');
+  if (!clip) return frame();
+  mixer.clipAction(clip).play();
+  if (name === '') { mixer.setTime(0.4); mixer = null; frame(); return; }   // "Standing still": one frame of Idle
+  last = performance.now(); raf = requestAnimationFrame(tick);
+}
+function open(i) {
+  const list = shown(); if (i < 0 || i >= list.length) return;
+  at = i; const c = list[i];
+  $('#sheet').hidden = false; document.body.style.overflow = 'hidden';
+  $('#sName').textContent = c.name; $('#sGet span').textContent = `Download ${c.name} (.zip)`;
+  three(); frame();
+  const seq = ++loadSeq;
+  new THREE.GLTFLoader().load(BASE + c.group + '/' + c.slug + '/' + encodeURIComponent(c.glb), g => {
+    if (seq !== loadSeq) return;
+    if (model) scene.remove(model);
+    model = g.scene; model.rotation.y = Math.PI; scene.add(model);   // the rig faces -Z
+    clips = g.animations || [];
+    model.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
+    fit = { y: (box.min.y + box.max.y) / 2, h: size.y, w: Math.max(size.x, size.z) }; yaw = 0.35; pitch = 0.12;
+    $('#sClip').innerHTML = '<option value="">Standing still</option>' + clips.map(a => `<option value="${esc(a.name)}">${esc(NICE(a.name))}</option>`).join('');
+    play('');
+  }, undefined, () => { if (seq === loadSeq) say('Couldn\u2019t load ' + c.name + '.'); });
+}
+function close() { $('#sheet').hidden = true; document.body.style.overflow = ''; cancelAnimationFrame(raf); raf = 0; loadSeq++; }
+$('#sClip').addEventListener('change', e => play(e.target.value));
+$('#sClose').addEventListener('click', close);
+$('#sPrev').addEventListener('click', () => open((at - 1 + shown().length) % shown().length));
+$('#sNext').addEventListener('click', () => open((at + 1) % shown().length));
+addEventListener('keydown', e => { if ($('#sheet').hidden) return; if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') $('#sPrev').click(); else if (e.key === 'ArrowRight') $('#sNext').click(); });
+})();
+</script>
+</body>
+</html>

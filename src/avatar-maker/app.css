@@ -11,14 +11,23 @@ body.app #makeSwitch, body.app #mcRes, body.app #agentDoor, body.app #toOutfits,
 body.app .cat[data-c="anim"], body.app #toArcade, body.app .go-arc, body.app .kid-hi, body.app .kid-steps, body.app .kid-dev,
 body.app .go-finish, body.app #goBack, body.app .topbar .g-brandmark, body.app .topbar > h1 { display: none !important; }
 
-/* the app's own pieces in the top bar: Avatar | Characters on the left, Open and Save before Export */
-.am-tabs { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: #ecebe8; flex: none; }
-.am-tabs a { display: flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 999px; color: #1f1a17; font: 700 15px/1 var(--g-font, sans-serif); text-decoration: none; white-space: nowrap; }
-.am-tabs a.on { background: #1f1a17; color: #fff; }
-.am-file { display: flex; gap: 6px; flex: none; }
-.am-file .g-btn { white-space: nowrap; }
-.am-file svg, #toFinish svg.am-i { width: 18px; height: 18px; flex: none; }
-.am-name { font-size: 12px; color: #6b6561; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; align-self: center; }
+/* the app's look (brand kit v3): its own accent, yellow, for every pick; flat white cards with a 2px line, no soft shadows */
+body.app { --k-lime: #FFC833; --k-lime-50: #FFF5D9; --k-lime-deep: #7A5800; --lime-hover: #FFC833; --k-shadow: none; }
+body.app .box, body.app #panel, body.app .say { box-shadow: none !important; }
+body.app #panel { border: 2px solid var(--am-ink); }
+body.app .tile.on, body.app .tbi.on, body.app .wd-item.on, body.app .go-card.on { background: var(--am-acc-50); box-shadow: inset 0 0 0 3px var(--am-ink); }
+body.app .subtab.on, body.app .wd-tabs button.on { box-shadow: inset 0 0 0 2px var(--am-ink) !important; }
+
+/* the top bar is the app's band, docked along the top */
+body.app .topbar { position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; border-radius: 0 !important; border: 0 !important; border-bottom: 2px solid var(--am-ink) !important;
+  padding: calc(env(safe-area-inset-top) + 10px) 16px 10px !important; gap: 12px; }
+body.app .topbar .cat { color: var(--am-ink); border-radius: 12px; }
+body.app .topbar .cat:hover { background: rgba(255,255,255,.55); }
+body.app .topbar .cat.on { background: var(--am-ink) !important; color: #fff !important; }
+body.app .topbar .cat.on svg, body.app .topbar .cat.on span { color: #fff; }
+body.app .topbar .sep, body.app .topbar .cats hr { background: rgba(31,26,23,.25); }
+.am-file { display: flex; gap: 8px; flex: none; margin-left: auto; }
+.am-name { font: 700 13px/1 var(--g-font, sans-serif); color: var(--am-ink); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; align-self: center; opacity: .8; }
 .am-name:empty { display: none; }
 
 /* drop a .grugavatar on the page */
@@ -30,11 +39,11 @@ body.app .go-finish, body.app #goBack, body.app .topbar .g-brandmark, body.app .
 .am-sketch.on { display: block; }
 .am-sketch iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .am-sketch .am-close { position: absolute; top: calc(env(safe-area-inset-top) + 12px); right: 12px; z-index: 2; display: flex; align-items: center; gap: 6px;
-  height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #fff; color: #1f1a17; font: 800 15px/1 var(--g-font, sans-serif); box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; }
+  height: 44px; padding: 0 18px; border: 2px solid #1f1a17; border-radius: 999px; background: #fff; color: #1f1a17; font: 800 15px/1 var(--g-font, sans-serif); cursor: pointer; }
 
 /* a short message (opened, saved, couldn't read) */
 .am-toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 84px); transform: translateX(-50%); z-index: 9500; max-width: calc(100vw - 24px);
-  padding: 12px 18px; border-radius: 12px; background: #1f1a17; color: #fff; font: 700 15px/1.3 var(--g-font, sans-serif); box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+  padding: 12px 18px; border-radius: 12px; background: #1f1a17; color: #fff; font: 700 15px/1.3 var(--g-font, sans-serif); }
 .am-toast[hidden] { display: none; }
 
 /* the "Make your own" tile in Clothing → Mine: say what it does */
@@ -44,15 +53,21 @@ body.app .acc-new::after { content: 'Make your own'; display: block; margin-top:
 @media (max-width:1180px) { body.app .cat span { display: block !important; font-size: .62rem; } body.app .cat { height: auto !important; min-height: 2.75rem; padding: 4px 2px !important; flex-direction: column; gap: 2px; } }
 body.app #toFinish svg { width: 20px; height: 20px; }
 
-/* phones: two rows in the top bar, buttons with a word under the icon, nothing off the edge */
+/* phones: the band in two rows: the app's tabs and buttons, then the tabs of the editor; nothing off the edge */
 @media (max-width: 820px) {
-  body.app .topbar { flex-wrap: wrap; row-gap: 6px; }
-  body.app .am-tabs a { height: 36px; padding: 0 12px; font-size: 14px; }
-  body.app .am-file { gap: 4px; margin-left: auto; }
-  body.app .am-file .g-btn, body.app #toFinish { flex-direction: column; gap: 1px; height: 44px !important; min-width: 48px; padding: 0 6px !important; font-size: 0 !important; }
-  body.app .am-file .g-btn span, body.app #toFinish span.am-t { display: block; font: 700 10px/1 var(--g-font, sans-serif); }
+  body.app .topbar { flex-wrap: wrap; row-gap: 8px; column-gap: 4px; padding: calc(env(safe-area-inset-top) + 8px) 8px 8px !important; }
+  body.app .am-file .am-act { min-width: 44px; }
+  body.app .am-file { gap: 5px; margin-left: auto; }
+  body.app .am-tabs { flex: 0 1 auto; }
   body.app .am-name { display: none; }
-  body.app #cats { order: 9; width: 100%; overflow-x: auto; scrollbar-width: none; justify-content: space-between; }
+  body.app #toFinish span.am-t { display: block; }
+  body.app #cats { order: 9; width: 100%; overflow-x: auto; scrollbar-width: none; justify-content: space-between; background: #fff !important; border: 2px solid var(--am-ink); border-radius: 14px !important; padding: 3px !important; }
   body.app #cats::-webkit-scrollbar { display: none; }
   body.app .cat { min-width: 38px !important; flex: 1 1 0; }
+  body.app #panel { border-width: 2px; }
+}
+@media (max-width: 400px) {
+  body.app .cat { min-width: 0 !important; padding: 4px 0 !important; }
+  body.app .cat span { font-size: .56rem !important; letter-spacing: -.01em; }
+  body.app #cats { padding: 2px !important; gap: 0 !important; }
 }
