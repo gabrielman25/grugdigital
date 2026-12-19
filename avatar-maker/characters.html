@@ -180,7 +180,7 @@ function draw() {
   $('#grid').innerHTML = shown().map(c => `<button class="ch" type="button" data-slug="${c.slug}"><img src="${BASE + c.group + '/' + c.slug + '/preview.png'}" alt="" loading="lazy"><b>${esc(c.name)}</b></button>`).join('');
 }
 $('#groups').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; group = b.dataset.g; $('#groups').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
-$('#grid').addEventListener('click', e => { const b = e.target.closest('[data-slug]'); if (b) open(chars.findIndex(c => c.slug === b.dataset.slug)); });
+$('#grid').addEventListener('click', e => { const b = e.target.closest('[data-slug]'); if (b) open(shown().findIndex(c => c.slug === b.dataset.slug)); });
 load();
 
 /* ---------- zips, made here (stored: the files are compressed already) ---------- */
@@ -214,7 +214,8 @@ let readme = null;
 const charReadme = async c => { if (!readme) readme = new TextDecoder().decode(await get(BASE + 'character-README.txt')); return new TextEncoder().encode(readme.split('{name}').join(c.name).split('{file}').join(c.glb)); };
 async function charFiles(c, prefix) {
   const out = [];
-  for (const f of c.files) out.push({ name: prefix + f.name, data: await get(BASE + c.group + '/' + c.slug + '/' + encodeURIComponent(f.name)) });
+  // a file several characters share (the same shirt, pants or setup script) is kept once: f.src says where
+  for (const f of c.files) out.push({ name: prefix + f.name, data: await get(BASE + (f.src ? f.src.split('/').map(encodeURIComponent).join('/') : c.group + '/' + c.slug + '/' + encodeURIComponent(f.name))) });
   return out;
 }
 let busy = false;
