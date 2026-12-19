@@ -63,6 +63,20 @@
   } else if (role === 'install' && inApp) {
     location.replace(base + START);
     return;
+  } else if (role === 'install') {
+    // Installing from this page, desktop Chrome moves this very tab into the new app window: the page is already
+    // loaded, so watch for it turning into the app (display-mode changes) and go to the start page then.
+    var toApp = function () { if (isChrome || isIOS) location.replace(base + START); };
+    ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].forEach(function (m) {
+      var mq = matchMedia('(display-mode: ' + m + ')');
+      var on = function (e) { if (e.matches) toApp(); };
+      if (mq.addEventListener) mq.addEventListener('change', on); else if (mq.addListener) mq.addListener(on);
+    });
+    window.addEventListener('appinstalled', function () {
+      setTimeout(function () {
+        if (['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; })) toApp();
+      }, 400);
+    });
   }
 
   if ('serviceWorker' in navigator) {
