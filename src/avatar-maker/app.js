@@ -42,7 +42,7 @@ function blocky() { try { if (window.GrugMerge && GrugMerge.make() !== 'avatar')
 /* ---------- the top bar: the app's band (shell.js), Open, Save, Export ---------- */
 const bar = $q('.topbar');
 if (bar) {
-  if (window.AMShell) AMShell.fill(bar, 'app');
+  if (window.AMShell) { AMShell.fill(bar, 'app'); AMShell.offline(bar); }
   const file = document.createElement('div'); file.className = 'am-file';
   file.innerHTML = `<span class="am-name" id="amName"></span>
     <button class="am-act" type="button" id="amOpen" title="Open a .grugavatar file (Ctrl+O)">${icon('folder_open')}<span>Open</span></button>
@@ -140,7 +140,7 @@ async function openFile(f, h) {
     toast('Opened ' + (d.name || f.name));
   } catch (e) { console.error(e); toast(e.message || "Couldn't open that file"); }
 }
-const input = document.createElement('input'); input.type = 'file'; input.hidden = true;
+const input = document.createElement('input'); input.type = 'file'; input.id = 'amFile'; input.hidden = true;
 // phones grey out files whose type they don't know, so the filter is only for computers
 if (!ENV.isAndroid && !ENV.isIOS) input.accept = EXT + ',' + TYPE + ',application/json';
 input.addEventListener('change', () => { const f = input.files && input.files[0]; input.value = ''; if (f) openFile(f, null); });
@@ -181,7 +181,7 @@ let sk = null;
 function sketch() {
   if (!sk) {
     sk = document.createElement('div'); sk.className = 'am-sketch'; sk.setAttribute('role', 'dialog'); sk.setAttribute('aria-label', 'Make your own accessory');
-    sk.innerHTML = `<iframe title="Grug Sketch" allow="fullscreen; clipboard-write" src="/sketch/?alone"></iframe><button class="am-close" type="button">${icon('cross')}Back to my avatar</button>`;
+    sk.innerHTML = `<iframe title="Grug Sketch" allow="fullscreen; clipboard-write" src="sketch.html?alone"></iframe><button class="am-close" type="button">${icon('cross')}Back to my avatar</button>`;
     document.body.appendChild(sk); hydrate(sk);
     sk.querySelector('.am-close').addEventListener('click', closeSketch);
     const f = sk.querySelector('iframe');

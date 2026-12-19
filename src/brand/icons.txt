@@ -56,3 +56,6 @@ floppy_disk
 file_plus
 arrow_down_to_line
 cross
+cloud_arrow_down
+signal
+rotate

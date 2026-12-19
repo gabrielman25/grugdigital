@@ -87,6 +87,7 @@ h2{margin:30px 0 14px;font:850 clamp(22px,4vw,28px)/1.1 var(--g-font);letter-spa
 <header class="topbar" id="bar"></header>
 
 <main>
+  <div id="offSlot"></div>
   <section aria-labelledby="hNew">
     <h2 id="hNew">New packs</h2>
     <div class="tray"><div class="shelf" id="shelf" aria-live="polite"></div></div>
@@ -129,7 +130,7 @@ h2{margin:30px 0 14px;font:850 clamp(22px,4vw,28px)/1.1 var(--g-font);letter-spa
 
 <script src="/static/grug/grug.js"></script>
 <script src="shell.js"></script>
-<script>AMShell.fill(document.getElementById("bar"), "characters"); GRUG.hydrate(document.body);</script>
+<script>AMShell.fill(document.getElementById("bar"), "characters"); AMShell.offline(document.getElementById("bar"), document.getElementById("offSlot")); GRUG.hydrate(document.body);</script>
 <script src="/static/vendor/three-r128.min.js"></script>
 <script src="/static/vendor/three-r128-GLTFLoader.js"></script>
 <script>

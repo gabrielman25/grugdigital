@@ -1,0 +1,105 @@
+/* Grug Avatar Maker: the service worker (written to avatar-maker/sw.js by src/avatar-maker/build.py; don't edit there).
+
+   The whole app works offline, and keeps itself up to date while there is a connection:
+   - offline.json (src/avatar-maker/offline.py) lists every file the app uses, the editor's engines, the Sketch overlay
+     and all 47 characters of General 1 included, each with its size and a hash, and a version made of those hashes.
+   - Whenever the installed app is opened (and every 30 minutes while it is open) it asks this to check offline.json
+     (a demo in a browser tab never asks, so it never downloads the lot). A new version is
+     downloaded in the background into a cache of its own, reusing files whose hash hasn't changed, and only when every
+     file is in does it become the app's version. Until then the old one keeps working, so the app is never half new.
+   - Pages hear about it (postMessage 'am-offline'): progress while downloading, then ready, so the app can say
+     "Ready offline" and show a bar meanwhile. shell.js draws that.
+   - Listed files are answered from the saved version first (fast, and the same with or without a connection); anything
+     else goes to the network and is kept as a spare copy for when there's no connection. */
+const META = 'am-meta', RUNTIME = 'am-runtime', PREFIX = 'am-v-';
+const SCOPE = new URL('./', self.location).pathname;   // /avatar-maker/
+const LIST = SCOPE + 'offline.json';
+let current = null;          // { version, files: { path: hash }, at, cache }
+let job = null;              // the download under way
+let state = { type: 'idle' };
+
+const metaGet = async () => { try { const r = await (await caches.open(META)).match('/__am_current'); return r ? r.json() : null; } catch (e) { return null; } };
+const metaPut = async v => (await caches.open(META)).put('/__am_current', new Response(JSON.stringify(v), { headers: { 'content-type': 'application/json' } }));
+const ready = (async () => { current = await metaGet(); })();
+
+async function tell(msg) {
+  state = msg;
+  for (const c of await self.clients.matchAll({ includeUncontrolled: true, type: 'window' })) c.postMessage(Object.assign({ kind: 'am-offline' }, msg));
+}
+const status = () => current ? { type: job ? 'progress' : 'ready', version: current.version, at: current.at, bytes: current.bytes } : (job ? state : { type: 'none' });
+
+async function check(force) {
+  await ready;
+  if (job) return job;
+  job = (async () => {
+    let list;
+    try { const r = await fetch(LIST, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); list = await r.json(); }
+    catch (e) { await tell(Object.assign(status(), { offline: true })); return; }   // no connection: stay as we are
+    if (current && current.version === list.version && !force) { current.checked = Date.now(); await metaPut(current); await tell(Object.assign(status(), { checked: current.checked })); return; }
+    const name = PREFIX + list.version, cache = await caches.open(name), old = current ? await caches.open(current.cache) : null;
+    const files = list.files, total = files.reduce((n, f) => n + f.s, 0);
+    let done = 0, count = 0, failed = 0, lastTell = 0;
+    const step = async f => {
+      const key = new Request(f.u);
+      if (await cache.match(key)) { done += f.s; count++; return; }
+      if (old && current.files[f.u] === f.h) { const hit = await old.match(key); if (hit) { await cache.put(key, hit); done += f.s; count++; return; } }
+      for (let tries = 0; tries < 3; tries++) {
+        try { const r = await fetch(f.u, { cache: 'no-cache' }); if (r.ok) { await cache.put(key, r); done += f.s; count++; return; } }
+        catch (e) {}
+        await new Promise(r => setTimeout(r, 800 * (tries + 1)));
+      }
+      failed++;
+    };
+    await tell({ type: 'progress', done, total, count, files: files.length, version: list.version, updating: !!current });
+    let i = 0;
+    const worker = async () => { while (i < files.length) { const f = files[i++]; await step(f);
+      const now = Date.now(); if (now - lastTell > 250) { lastTell = now; await tell({ type: 'progress', done, total, count, files: files.length, version: list.version, updating: !!current }); } } };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    if (failed) { await tell(Object.assign(status(), { type: current ? 'ready' : 'none', incomplete: true, done, total })); return; }   // try again next time: the old version stays
+    const prev = current;
+    current = { version: list.version, cache: name, at: Date.now(), checked: Date.now(), bytes: total, files: Object.fromEntries(files.map(f => [f.u, f.h])) };
+    await metaPut(current);
+    for (const k of await caches.keys()) if (k.startsWith(PREFIX) && k !== name) await caches.delete(k);
+    await tell({ type: 'ready', version: current.version, at: current.at, bytes: total, updated: !!prev });
+  })().finally(() => { job = null; });
+  return job;
+}
+
+self.addEventListener('install', e => { self.skipWaiting(); });
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  // the caches of the plain worker this one replaces (make_pwa.py's): not ours, so cleared
+  for (const k of await caches.keys()) if (!k.startsWith(PREFIX) && k !== META && k !== RUNTIME) await caches.delete(k);
+  await self.clients.claim();   // the download starts when the installed app asks (shell.js), not for a demo in a browser tab
+})()));
+self.addEventListener('message', e => {
+  const m = e.data || {};
+  if (m.kind !== 'am-offline') return;
+  if (m.ask === 'status') e.waitUntil(ready.then(() => e.source && e.source.postMessage(Object.assign({ kind: 'am-offline' }, job ? state : status(), { checked: current && current.checked }))));
+  if (m.ask === 'check') e.waitUntil(check(!!m.force));
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+  if (url.pathname === LIST) return;   // always the network
+  e.respondWith((async () => {
+    await ready;
+    const key = url.pathname;
+    if (current && current.files[key]) {   // part of the app: the saved version
+      const hit = await (await caches.open(current.cache)).match(key);
+      if (hit) return hit;
+    }
+    try {
+      const r = await fetch(req);
+      if (r.ok && r.type === 'basic') (await caches.open(RUNTIME)).put(req, r.clone());
+      return r;
+    } catch (err) {
+      const spare = await (await caches.open(RUNTIME)).match(req, { ignoreSearch: true });
+      if (spare) return spare;
+      if (req.mode === 'navigate' && current) { const start = await (await caches.open(current.cache)).match(SCOPE + 'app.html'); if (start) return start; }
+      throw err;
+    }
+  })());
+});

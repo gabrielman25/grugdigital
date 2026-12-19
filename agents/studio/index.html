@@ -6594,7 +6594,10 @@ window.GrugAcc = { DEPTS: DEPTS.map(d => d[0]), worn: () => JSON.parse(JSON.stri
   putSketch: async r => { if (!r || !r.id || await skGet(r.id)) return; const d = await skDb();
     await new Promise((ok, no) => { const t = d.transaction('pieces', 'readwrite'); t.objectStore('pieces').put(Object.assign({}, r, { imported: true })); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); }); },
   restore: async w => { Object.keys(worn).forEach(takeOff); for (const k of Object.keys(w || {})) if (DEPT[k] && w[k] && w[k].seed) worn[k] = JSON.parse(JSON.stringify(w[k]));
-    if (worn.hair) studioHair(false); save(); await rebuild(); lastKey = standKey(); if ($q('#pgAcc') && !$q('#pgAcc').hidden) drawPage(); return summary(); },
+    if (worn.hair) studioHair(false); save();
+    // a rebuild started by the new head or hair can overtake this one (the newest wins): try again until every piece is built
+    for (let i = 0; i < 6; i++) { await rebuild(); if (Object.keys(worn).every(k => built[k])) break; await new Promise(r => setTimeout(r, 350)); }
+    lastKey = standKey(); if ($q('#pgAcc') && !$q('#pgAcc').hidden) drawPage(); return summary(); },
   fit: (dept, f) => { const w = worn[dept]; if (!w) return null; Object.assign(w.fit, f || {}); save(); if (UI.dept === dept) drawFit(); return Object.assign({}, w.fit); },
   shoot: fn => { shots++; try { return fn(); } finally { shots--; } },   // draw the pieces on another renderer's picture (itchpack.js)
   open: dept => { if (DEPT[dept]) UI.dept = dept; C.setCat('acc'); if (DEPT[dept]) { drawPage(); aim(); } }, drawBody, kenneyGlb, drawMc, mcGlb, mcWorn: () => JSON.parse(JSON.stringify(mcWorn)), rebuild, engine, built: () => built, ready: () => rebuild() };

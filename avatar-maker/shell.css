@@ -28,6 +28,12 @@
 .am-act:active { transform: none; box-shadow: none !important; }
 .am-act:disabled { opacity: .5; cursor: default; }
 
+/* a laptop: the bar keeps every tab, so the app's name gives way first */
+@media (max-width: 1440px) { .am-id b { display: none; } }
+@media (max-width: 1180px) and (min-width: 821px) { .am-tabs a .g-icon { display: none; } .am-act { flex-direction: column; gap: 2px; height: 46px; min-width: 52px; padding: 0 8px; font-size: 11px !important; } .am-act .g-icon { font-size: 19px; } }
+
+@media (max-width: 1000px) and (min-width: 821px) { .am-id { display: none; } .am-tabs a { padding: 0 12px; } }
+
 /* phones held upright: one row, each button an icon with its word under it */
 @media (max-width: 820px) {
   .am-id b { display: none; }
@@ -43,3 +49,19 @@
   .am-tabs a { padding: 0 9px; font-size: 13.5px; }
   .am-act { min-width: 42px !important; padding: 0 4px !important; }
 }
+
+/* offline: a bar along the bottom of the band while files come down, and the pill under the band */
+.am-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(31,26,23,.12); z-index: 2; }
+.am-prog i { display: block; height: 100%; width: 0; background: var(--am-ink); }
+.am-off { position: fixed; left: 12px; top: 84px; z-index: 7; display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px 0 11px; border: 2px solid rgba(31,26,23,.12);
+  border-radius: 999px; background: #fff; color: var(--am-ink); font: 750 13.5px/1 var(--g-font, 'Schibsted Grotesk', sans-serif); cursor: pointer; white-space: nowrap; }
+.am-off.in { position: static; margin: 14px 0 0; }
+.am-off .g-icon { font-size: 16px; }
+.am-off[data-state="ready"] .g-icon { color: #2C7D46; }
+.am-off[data-state="progress"] { font-variant-numeric: tabular-nums; }
+.am-offpop { position: fixed; left: 12px; top: 132px; z-index: 8; width: min(340px, calc(100vw - 24px)); padding: 16px; border-radius: 16px; background: #fff; border: 2px solid rgba(31,26,23,.12); color: var(--am-ink); font: 400 14.5px/1.4 var(--g-font, sans-serif); }
+.am-offpop b { display: block; font: 850 17px/1.2 var(--g-font, sans-serif); margin-bottom: 4px; }
+.am-offpop p { margin: 0 0 10px; }
+.am-offpop small { display: block; color: var(--am-sub); margin: -4px 0 12px; }
+.am-offpop .am-act { height: 40px; font-size: 14px !important; flex-direction: row !important; margin: 0 8px 0 0; }
+.am-offpop .am-upd { font-weight: 700; }

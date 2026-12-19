@@ -17,7 +17,7 @@ ROOT = HERE.parent.parent
 OUT = ROOT / 'avatar-maker' / 'app.html'
 LOCK = re.compile(r'<!-- pwa-app-lock -->.*?<!-- /pwa-app-lock -->', re.S)
 KIT = ROOT / 'src' / 'brand' / 'GrugDigital-BrandKit-v3.html'
-ICONS = ['person', 'people', 'folder_open', 'floppy_disk', 'file_plus', 'arrow_down_to_line', 'cross', 'magic_wand', 'pencil']   # the studio page carries a trimmed icon set
+ICONS = ['person', 'people', 'folder_open', 'floppy_disk', 'file_plus', 'arrow_down_to_line', 'cross', 'magic_wand', 'pencil', 'cloud_arrow_down', 'checkmark', 'signal', 'rotate']   # the studio page carries a trimmed icon set
 # the .grugavatar file type: the manifest's file_handlers (make_pwa.py writes the manifest; this puts them back)
 FILE_HANDLERS = [{'action': './app.html', 'accept': {'application/vnd.grugdigital.avatar+json': ['.grugavatar']},
                   'icons': [{'src': 'icons/file-512.png', 'sizes': '512x512', 'type': 'image/png'}], 'launch_type': 'single-client'}]
@@ -51,6 +51,13 @@ def build():
     sub('<!--/go:js--></body>', '<!--/go:js--><script id="avatar-maker-js">\n' + (HERE / 'shell.js').read_text(encoding='utf-8') + (HERE / 'app.js').read_text(encoding='utf-8') + '</script>\n</body>')
     for f in ('shell.css', 'shell.js'):   # the same shell for characters.html
         shutil.copy(HERE / f, ROOT / 'avatar-maker' / f)
+    # Grug Sketch inside the app's folder, so the service worker can keep it for offline use; it is opened only in the
+    # editor's overlay, so it carries no installed-app lock (make_pwa.py adds one to every page: taken out again here)
+    sk = (ROOT / 'sketch' / 'index.html').read_text(encoding='utf-8')
+    sk = sk.replace('<head>', '<head>\n<!-- A copy of /sketch/ (src/sketch/build.py) made by src/avatar-maker/build.py for the app\'s offline use. Do not edit. -->', 1)
+    (ROOT / 'avatar-maker' / 'sketch.html').write_text(sk, encoding='utf-8')
+    # the service worker: offline use and updates (make_pwa.py writes a plainer one; this replaces it)
+    (ROOT / 'avatar-maker' / 'sw.js').write_text((HERE / 'sw.js').read_text(encoding='utf-8'), encoding='utf-8')
 
     old = OUT.read_text(encoding='utf-8') if OUT.exists() else ''
     m = LOCK.search(old)
