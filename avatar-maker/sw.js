@@ -26,7 +26,7 @@ async function tell(msg) {
   state = msg;
   for (const c of await self.clients.matchAll({ includeUncontrolled: true, type: 'window' })) c.postMessage(Object.assign({ kind: 'am-offline' }, msg));
 }
-const status = () => current ? { type: job ? 'progress' : 'ready', version: current.version, at: current.at, bytes: current.bytes } : (job ? state : { type: 'none' });
+const status = () => current ? { type: 'ready', version: current.version, at: current.at, bytes: current.bytes, checked: current.checked } : { type: 'none' };
 
 async function check(force) {
   await ready;
@@ -65,7 +65,14 @@ async function check(force) {
   return job;
 }
 
-self.addEventListener('install', e => { self.skipWaiting(); });
+// the app's own pages and shell, kept at once, so the app opens with no connection even before the full download
+self.addEventListener('install', e => e.waitUntil((async () => {
+  try {
+    const list = await (await fetch(LIST, { cache: 'no-store' })).json(), rt = await caches.open(RUNTIME);
+    await Promise.all(list.files.filter(f => f.u.startsWith(SCOPE) && f.s < 3e6).map(f => fetch(f.u, { cache: 'no-cache' }).then(r => r.ok && rt.put(f.u, r)).catch(() => {})));
+  } catch (e) {}
+  await self.skipWaiting();
+})()));
 self.addEventListener('activate', e => e.waitUntil((async () => {
   // the caches of the plain worker this one replaces (make_pwa.py's): not ours, so cleared
   for (const k of await caches.keys()) if (!k.startsWith(PREFIX) && k !== META && k !== RUNTIME) await caches.delete(k);
@@ -74,7 +81,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 self.addEventListener('message', e => {
   const m = e.data || {};
   if (m.kind !== 'am-offline') return;
-  if (m.ask === 'status') e.waitUntil(ready.then(() => e.source && e.source.postMessage(Object.assign({ kind: 'am-offline' }, job ? state : status(), { checked: current && current.checked }))));
+  if (m.ask === 'status') e.waitUntil(ready.then(() => e.source && e.source.postMessage(Object.assign({ kind: 'am-offline' }, job && state.type === 'progress' ? state : status()))));
   if (m.ask === 'check') e.waitUntil(check(!!m.force));
 });
 
