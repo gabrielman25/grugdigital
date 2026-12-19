@@ -983,7 +983,8 @@ function accPiece(kind, n, body) {
   const id = kind + '-' + n + (HEADK.has(kind) ? '' : '-' + (body || 'blocky')); let r = ACD.get(id); if (r) return r.ready ? r : null;
   const meta = PIECES.acc.find(x => x.id === id); if (!meta) return null;
   r = { meta, ready: false }; ACD.set(id, r);
-  Promise.all([fetch(`acc/${id}.bin`).then(x => x.arrayBuffer()), loadImg(`acc/${id}.webp`)]).then(([buf, im]) => {
+  // one picture per piece, the same on every body (acc/<kind>-<n>.webp); a piece baked with a picture of its own names it (tex)
+  Promise.all([fetch(`acc/${id}.bin`).then(x => x.arrayBuffer()), loadImg(`acc/${meta.tex || kind + '-' + n}.webp`)]).then(([buf, im]) => {
     const dv = new DataView(buf), nv = dv.getUint32(0, true), nt = dv.getUint32(4, true), lo = [], hi = []; let o = 8;
     for (let k = 0; k < 3; k++, o += 4) lo.push(dv.getFloat32(o, true)); for (let k = 0; k < 3; k++, o += 4) hi.push(dv.getFloat32(o, true));
     const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), T = new Float32Array(nv * 2), I = new Uint16Array(nt * 3);

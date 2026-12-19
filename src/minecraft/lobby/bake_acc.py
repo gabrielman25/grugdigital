@@ -7,7 +7,9 @@ there, and saves the piece exactly as the studio fitted it: its mesh and its pic
   python3 -m http.server 8765        # from the repo root
   python3 src/minecraft/lobby/bake_acc.py
 
-writes roblox-to-minecraft/convert/play/acc/: index.json and, per piece, <id>.bin + <id>.webp.
+writes roblox-to-minecraft/convert/play/acc/: index.json and, per piece, <id>.bin (its mesh, per body for body pieces)
+and one picture, <kind>-<n>.webp, shared by every body (the engines paint a piece the same whatever it sits on). Should a
+body's picture ever come out different, it is kept as <id>.webp and its index entry names it ("tex"); the lobby reads that.
 - Head pieces (glasses, earrings, headphones) are fitted to the bald blocky head (headSize 1), in the studio's units
   about the head; the lobby puts them on its blocky head and on the Kenney bodies' blocky head.
 - Body pieces (necklaces, bags, swords) are fitted once per body: the blocky torso, and each Kenney body at its default
@@ -81,10 +83,13 @@ async def main():
         def save(rec, kind, n, body):
             pid = f'{kind}-{n}' + (f'-{body}' if body else '')
             open(os.path.join(OUT, pid + '.bin'), 'wb').write(base64.b64decode(rec['bin']))
-            open(os.path.join(OUT, pid + '.webp'), 'wb').write(base64.b64decode(rec['tex'].split(',', 1)[1]))
+            pic, tex = os.path.join(OUT, f'{kind}-{n}.webp'), base64.b64decode(rec['tex'].split(',', 1)[1])
+            own = None
+            if body in (None, 'blocky'): open(pic, 'wb').write(tex)   # the picture every body shares
+            elif open(pic, 'rb').read() != tex: own = pid; open(os.path.join(OUT, pid + '.webp'), 'wb').write(tex)
             if rec.get('thumb') and body in (None, 'blocky'): open(os.path.join(OUT, f'{kind}-{n}-t.webp'), 'wb').write(base64.b64decode(rec['thumb'].split(',', 1)[1]))
             index.append({'id': pid, 'kind': kind, 'n': n, 'name': rec['name'], 'frame': rec['frame'], 'body': body or ('head' if kind in HEAD else 'blocky'),
-                          'mask': rec['mask'], 'verts': rec['nv'], 'tris': rec['nt']})
+                          'mask': rec['mask'], 'verts': rec['nv'], 'tris': rec['nt']} | ({'tex': own} if own else {}))
             print(pid, rec['name'], rec['nv'], rec['nt'], flush=True)
         pg = await page('avatar')
         for kind in HEAD + BODY:
