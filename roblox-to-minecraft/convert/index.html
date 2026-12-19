@@ -1588,7 +1588,11 @@ $('#ownGo').addEventListener('click', () => {
    type, in db.look; the Minecraft character wears Blockwear's hats and hair (play/hats/), in db.bw. The world gets both as
    grug-avatar. ---------- */
 const tplUrl = (id, part) => /^look-/.test(id) ? `/character/looks/${id.slice(5)}/${part}.png` : `/character/wardrobe/${id}/${part}.webp`;   // the Looks keep theirs as PNGs
-const WARDROBE = [["aerobics", "80s Aerobics"], ["breton-stripe", "Breton Stripe"], ["builder", "Construction"], ["business", "Business Suit"], ["camo-hoodie", "Orange Camo"], ["chef", "Chef"], ["cyberpunk", "Cyberpunk"], ["festive", "Festive Sweater"], ["firefighter", "Firefighter"], ["football", "Gridiron"], ["hiker", "Hiker"], ["karate", "Karate Gi"], ["linen-suit", "Summer Linen"], ["look-flannel", "Lumberjack"], ["look-grug", "Grug"], ["look-medic", "Medic"], ["look-racer", "Racer"], ["look-ranger", "Ranger"], ["look-scavenger", "Scavenger"], ["look-skater", "Skater"], ["look-snow-rider", "Snow Rider"], ["mechanic", "Mechanic"], ["mummy", "Mummy"], ["pirate", "Pirate Captain"], ["police", "Police Officer"], ["pumpkin", "Pumpkin Patch"], ["royal", "Royal"], ["scientist", "Scientist"], ["skeleton", "Skeleton"], ["star-captain", "Star Captain"], ["techwear", "Techwear"], ["tie-dye", "Tie-Dye Summer"], ["tuxedo", "Tuxedo"], ["vampire", "Vampire"], ["velvet-blazer", "Velvet Blazer"], ["viking", "Viking"], ["witch", "Witch"], ["wizard", "Wizard"], ["zombie", "Zombie"]];   // [id, name]: character/wardrobe/<id>/ (shirt.webp, pants.webp; top.webp, bottom.webp pictures)
+// the Wardrobe's shirts and pants: ONE list for the whole site, character/wardrobe/wardrobe.json (its 31 outfits and the
+// 8 looks as look-<id>), read here so a new outfit shows up with no change to this page; shown in id order
+let WARDROBE = [];   // [id, name]
+fetch('/character/wardrobe/wardrobe.json').then(r => r.json()).then(w => {
+  WARDROBE = (w.items || []).map(it => [it.id, it.name]).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0); drawRK(); }).catch(() => {});
 const HAIRS = ['#2b1d14', '#4a2c1a', '#8a5a2b', '#d8b26a', '#1b1b1b', '#b5462e', '#e9e0c8', '#5a3b8c', '#2f6fd8', '#f27fb2'];
 const KBODIES = [['feminine', 'Feminine'], ['large', 'Masculine'], ['medium', 'Medium'], ['small', 'Small']];
 db.look = Object.assign({ shirt: 'look-grug', pants: 'look-grug', tone: '#eab892', hair: '#7a4b2a', acc: {}, knBody: 'medium',
