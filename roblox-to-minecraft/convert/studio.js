@@ -646,7 +646,8 @@ const rbxProject = P => { const d = sub(P, RBX.E), z = -dot(d, RBX.Z); return [R
 let mannequin = null;
 async function loadMannequin(){
   if (mannequin) return mannequin;
-  const c = await canvasFrom(HOME + 'roblox-mannequin.png'), N = RBX.size, d = ctx2(c).getImageData(0, 0, N, N).data, mask = new Uint8Array(N * N);
+  // one copy on the site, shared with the agents' engine (agents/minecraft/studio.js) and src/minecraft/daily/find.py
+  const c = await canvasFrom('/agents/minecraft/roblox-mannequin.png'), N = RBX.size, d = ctx2(c).getImageData(0, 0, N, N).data, mask = new Uint8Array(N * N);
   let x0 = N, y0 = N, x1 = 0, y1 = 0;
   for (let i = 0; i < N * N; i++) if (d[i * 4 + 3] > 128) { mask[i] = 1; const x = i % N, y = (i / N) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   return (mannequin = { d, mask, bbox: [x0, y0, x1, y1] });
