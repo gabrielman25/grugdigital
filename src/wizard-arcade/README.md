@@ -4,6 +4,17 @@
 it is laid out. After a change run `python3 src/wizard-arcade/build.py`, which writes `arcade/wizard-arcade/index.html` and
 `pak-<hash>.bin` (its pictures and models).
 
+**The pak is made from the site's own files** (one source, December 2026). The kept file carries no pak: `pak.json`
+lists the 487 names the game asks for, and the build reads each from where the site keeps it (`/character/wardrobe/`,
+`/character/looks/` packed as lossless WebP, `/character/kenney/`, `/agents/minecraft/skins/`, `/skins/tex/` and a short
+list made from `skins/data.js`, and the lobby template's `roblox-to-minecraft/convert/play/` skies, pets, hats and baked
+accessories with a short list made from `play/acc/index.json`). Only your avatar is the game's own:
+`arcade/wizard-arcade/assets/` (`you.json`, `you.bin`, `you-skin.png`, `you-face.png`, `npc-face.png`). So an asset is
+changed once, on the site, and the next build carries it. `--single OUT.html` writes the one file that plays by
+double-clicking (the same file the owner sent). A new version from the owner that still has its pak is taken in by the
+build: entries that match the site are dropped, its avatar files go to `assets/`, and anything that differs from the
+site stops the build with its name (put it on the site first).
+
 ## The shops
 
 - `WORLD.SHOP` (the "world" script) says where they are: the barbershop (x 8 to 22, z 50 to 62, with a mirrored room behind
