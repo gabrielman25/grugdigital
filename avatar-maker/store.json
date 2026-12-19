@@ -77,5 +77,19 @@
     "banner_button": "Install",
     "blocked": "Downloads are in the app",
     "position": "bottom"
+  },
+  "colors": {
+    "band": "green",
+    "button": "green",
+    "cards": [
+      "purple",
+      "orange",
+      "teal",
+      "pink",
+      "blue",
+      "green",
+      "yellow",
+      "lime"
+    ]
   }
 }

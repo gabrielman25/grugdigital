@@ -6,7 +6,7 @@
   var START = 'app.html';                    // page the installed app opens to
   var DEMO = true;                        // "Try the demo" allowed (from store.json demo.enabled)
   var DEMO_BLOCK = true;            // demo can't download files (store.json demo.block_downloads)
-  var ACCENT = '#FFC833', ON_ACCENT = '#1F1A17';
+  var ACCENT = '#2C7D46', ON_ACCENT = '#FFFFFF';
 
   var me = document.currentScript;
   var role = (me && me.getAttribute('data-role')) || 'content';

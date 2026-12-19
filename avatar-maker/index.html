@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-g-theme="light" data-g-accent="yellow">
+<html lang="en" data-g-theme="light" data-g-accent="green">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -32,7 +32,7 @@
   [hidden] { display: none !important; }
 
   /* top bar: the app's colour (kit band), logo left */
-  .topbar { padding-top: env(safe-area-inset-top); --g-pattern: url(pwa-assets/patterns/diamond.png); }
+  .topbar { padding-top: env(safe-area-inset-top); --g-pattern: url(pwa-assets/patterns/wave.png); }
   .topbar .g-nav { position: relative; background: transparent; box-shadow: none; padding-top: .7rem; padding-bottom: .7rem; }
   .topbar .g-nav .g-logo { height: 1.5rem; }
 
@@ -67,11 +67,16 @@
 
   /* screenshot cards: swipe sideways */
   .shots-wrap { position: relative; margin: 2rem -1.25rem 0; }
-  .shots { display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: .2rem 1.25rem .6rem; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .shots { display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1.25rem; padding: .2rem 1.25rem .6rem; scrollbar-width: none; overscroll-behavior-x: contain; }
   .shots::-webkit-scrollbar { display: none; }
-  .shot { --h: clamp(19rem, 62vw, 24rem); position: relative; flex: none; height: var(--h); aspect-ratio: 9 / 16; margin: 0; scroll-snap-align: start;
+  @media (max-width: 640px) { .shots > .shot { --h: calc((100vw - 2.5rem) / 1.22 * 16 / 9); } }
+  /* big enough to read: on a computer two cards and a sliver of the third fill the column, on a phone one card and a
+     peek of the next (the headline and sub scale with the card) */
+  .shots { --col: min(46rem, 100vw); }
+  .shot { --h: calc((var(--col) - 2.5rem - .75rem) / 2.18 * 16 / 9); position: relative; flex: none; height: var(--h); aspect-ratio: 9 / 16; margin: 0; scroll-snap-align: start;
     border-radius: var(--g-r-cover); overflow: hidden; background: var(--g-accent); color: var(--g-on-accent);
-    --g-pattern: url(pwa-assets/patterns/diamond.png); --g-pattern-color: var(--g-on-accent); --g-pattern-alpha: .05; }
+    --g-pattern: url(pwa-assets/patterns/diamond.png); --g-pattern-color: var(--g-on-accent); --g-pattern-alpha: .05; cursor: zoom-in; }
+  .shot:focus-visible { outline: .2rem solid var(--g-ink); outline-offset: .2rem; }
   .shot { display: flex; flex-direction: column; }
   .shot .cap { position: relative; z-index: 1; padding: 1.1rem .95rem 0; text-align: center; }
   .shot h3 { margin: 0; font: 900 calc(var(--h) * .068)/.95 var(--g-font); letter-spacing: -.01em; text-transform: uppercase; }
@@ -86,9 +91,39 @@
   /* cheap motion: the phone rises a little the first time a card scrolls into view */
   .shot:not(.is-in) .phone-wrap { transform: translateY(1.2rem); }
   @media (prefers-reduced-motion: reduce) { .shot .phone-wrap { transition: none; transform: none !important; } }
-  .shots-btn { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; }
+  .shots-btn { position: absolute; top: calc(50% - 1.3rem); z-index: 3; transform: none; transition: transform .12s var(--g-ease), opacity .15s; }
+  .shots-btn:active { transform: scale(.94); }
+  .shots-btn[disabled] { opacity: 0; pointer-events: none; }
   .shots-btn.prev { left: .25rem; } .shots-btn.next { right: .25rem; }
   @media (hover: none), (max-width: 640px) { .shots-btn { display: none; } }
+
+  /* a card, enlarged: the page dims and blurs behind it, swipe or use the arrows for the others, Close at the bottom */
+  .viewer { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 1rem;
+    padding: calc(env(safe-area-inset-top) + 1rem) 0 calc(env(safe-area-inset-bottom) + 1.1rem); background: rgba(16,14,13,.62);
+    -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1); }
+  .viewer[hidden] { display: none !important; }
+  .viewer .v-row { display: flex; gap: 1.2rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 calc(50vw - var(--vw) / 2); align-items: center; flex: none; }
+  .viewer .v-row::-webkit-scrollbar { display: none; }
+  .viewer { --vh: min(86vh, calc(100dvh - 8.5rem)); --vw: calc(var(--vh) * 9 / 16); }
+  @media (max-aspect-ratio: 10/16) { .viewer { --vw: min(82vw, calc((100dvh - 9rem) * 9 / 16)); --vh: calc(var(--vw) * 16 / 9); } }
+  .viewer .shot { --h: var(--vh); height: var(--vh); scroll-snap-align: center; cursor: default; border-radius: 1.1rem; opacity: .45; transform: scale(.94); transition: opacity .2s, transform .2s var(--g-ease); }
+  .viewer .shot.on { opacity: 1; transform: none; }
+  .viewer .shot .phone-wrap { transform: none !important; }
+  .viewer .v-bar { display: flex; align-items: center; justify-content: center; gap: .8rem; }
+  .viewer .v-close { min-width: 9rem; }
+  .viewer .v-arrow { background: var(--g-white); }
+  .viewer .v-arrow:active { transform: scale(.94); }
+  .viewer .v-arrow[disabled] { opacity: .35; pointer-events: none; }
+  .viewer .v-dots { display: flex; gap: .4rem; }
+  .viewer .v-dots i { width: .5rem; height: .5rem; border-radius: 50%; background: rgba(255,255,255,.4); }
+  .viewer .v-dots i.on { background: var(--g-white); }
+  @media (hover: none), (max-width: 640px) { .viewer .v-arrow { display: none; } }
+  @keyframes v-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes v-pop { from { transform: scale(.92); opacity: .4; } to { transform: none; opacity: 1; } }
+  .viewer:not([hidden]) { animation: v-in .18s var(--g-ease); }
+  .viewer:not([hidden]) .v-row { animation: v-pop .24s var(--g-ease); }
+  @media (prefers-reduced-motion: reduce) { .viewer, .viewer .v-row { animation: none !important; } }
+  html.v-open, html.v-open body { overflow: hidden; }
 
   /* about */
   .about { margin-top: 1.8rem; }
@@ -133,10 +168,10 @@
 </head>
 <body class="g-root">
 
-<header class="topbar g-band g-has-pattern">
+<header class="topbar g-band g-has-pattern" data-g-accent="green">
   <div class="g-pattern"></div>
   <nav class="g-nav" aria-label="Grug Digital">
-    <img class="g-logo" src="pwa-assets/logos/lockup-ink.svg" alt="Grug Digital">
+    <img class="g-logo" src="pwa-assets/logos/lockup-white.svg" alt="Grug Digital">
   </nav>
 </header>
 
@@ -211,6 +246,16 @@
   <p class="g-footer-small">© Grug Digital</p>
 </footer>
 
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Screenshots" hidden>
+  <div class="v-row" id="v-row"></div>
+  <div class="v-bar">
+    <button class="g-tray-btn v-arrow" id="v-prev" type="button" aria-label="Previous screenshot"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M7.293 1.293a1 1 0 1 1 1.414 1.414L4.414 7H14a1 1 0 0 1 0 2H4.414l4.293 4.293a1 1 0 0 1-1.414 1.414l-6-6a1 1 0 0 1 0-1.414z"></path></svg></button>
+    <button class="g-btn g-btn--lg v-close" id="v-close" type="button">Close</button>
+    <button class="g-tray-btn v-arrow" id="v-next" type="button" aria-label="Next screenshot"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M7.293 1.293a1 1 0 0 1 1.414 0l6 6a1 1 0 0 1 0 1.414l-6 6a1 1 0 0 1-1.414-1.414L11.586 9H2a1 1 0 0 1 0-2h9.586L7.293 2.707a1 1 0 0 1 0-1.414"></path></svg></button>
+  </div>
+  <div class="v-dots" id="v-dots" aria-hidden="true" style="justify-content:center"></div>
+</div>
+
 <div class="callout" aria-hidden="true">
   <span class="g-pill"><span class="down"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M8 1a1 1 0 0 1 1 1v9.586l4.293-4.293a1 1 0 0 1 1.414 1.414l-6 6a1 1 0 0 1-1.414 0l-6-6a1 1 0 1 1 1.414-1.414L7 11.586V2a1 1 0 0 1 1-1"></path></svg></span>Tap Share<span class="up"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="g-icon" aria-hidden="true" fill="currentColor"><path fill="currentColor" d="M8 1a1 1 0 0 1 .707.293l6 6a1 1 0 1 1-1.414 1.414L9 4.414V14a1 1 0 0 1-2 0V4.414L2.707 8.707a1 1 0 1 1-1.414-1.414l6-6 .073-.066A1 1 0 0 1 8 1"></path></svg></span></span>
 </div>
@@ -227,7 +272,7 @@
 <script>
 /* ---------- listing content from store.json ---------- */
 (function () {
-  var $ = function (id) { return document.getElementById(id); };
+  var $ = function (id) { return document.getElementById(id); }, html = document.documentElement;
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -236,8 +281,12 @@
   }
   var solo = /[?&]shot=(\d+)/.exec(location.search);
 
-  function card(s) {
+  var CARDS = ["purple", "orange", "teal", "pink", "blue", "green", "yellow", "lime"], PATTERNS = {"lime": "mosaic", "yellow": "diamond", "orange": "flame", "purple": "spiral", "green": "wave", "teal": "hexagone", "pink": "star", "blue": "grid", "ink": "dust"};
+  function card(s, i) {
     var f = el('figure', 'shot g-has-pattern');
+    var acc = s.accent || CARDS[(i || 0) % CARDS.length];
+    f.setAttribute('data-g-accent', acc);
+    if (PATTERNS[acc]) f.style.setProperty('--g-pattern', 'url(pwa-assets/patterns/' + PATTERNS[acc] + '.png)');
     f.appendChild(el('div', 'g-pattern'));
     var cap = el('figcaption', 'cap');
     if (s.title) cap.appendChild(el('h3', '', s.title));
@@ -280,7 +329,7 @@
       if (!shots[n]) return;
       document.documentElement.classList.add('solo');
       var stage = el('div', 'solo-stage');
-      var c = card(shots[n]); c.classList.add('is-in');
+      var c = card(shots[n], n); c.classList.add('is-in');
       c.querySelectorAll('img').forEach(function (i) { i.loading = 'eager'; });
       stage.appendChild(c); document.body.appendChild(stage);
       return;
@@ -302,7 +351,13 @@
 
     if (shots.length) {
       var row = $('shots');
-      shots.forEach(function (s) { row.appendChild(card(s)); });
+      shots.forEach(function (s, i) {
+        var c = card(s, i);
+        c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', 'Enlarge: ' + (s.title || 'screenshot ' + (i + 1)));
+        c.addEventListener('click', function () { openViewer(i); });
+        c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openViewer(i); } });
+        row.appendChild(c);
+      });
       $('shots-wrap').hidden = false;
       if ('IntersectionObserver' in window) {
         var io = new IntersectionObserver(function (es) {
@@ -312,12 +367,42 @@
       } else {
         Array.prototype.forEach.call(row.children, function (c) { c.classList.add('is-in'); });
       }
+      // the arrows step one card at a time from where the row is now (snapped), and hide at the ends
+      var cards = Array.prototype.slice.call(row.children);
+      var atCard = function () { var x = row.scrollLeft, best = 0; cards.forEach(function (c, k) { if (Math.abs(c.offsetLeft - row.offsetLeft - x) < Math.abs(cards[best].offsetLeft - row.offsetLeft - x)) best = k; }); return best; };
+      var ends = function () {
+        document.querySelector('.shots-btn.prev').disabled = row.scrollLeft < 4;
+        document.querySelector('.shots-btn.next').disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 4;
+      };
       document.querySelectorAll('.shots-btn').forEach(function (b) {
         b.addEventListener('click', function () {
-          var w = row.firstElementChild ? row.firstElementChild.offsetWidth + 12 : 200;
-          row.scrollBy({ left: (b.classList.contains('next') ? 1 : -1) * w * 2, behavior: 'smooth' });
+          var k = Math.max(0, Math.min(cards.length - 1, atCard() + (b.classList.contains('next') ? 1 : -1)));
+          row.scrollTo({ left: cards[k].offsetLeft - row.offsetLeft - parseFloat(getComputedStyle(row).paddingLeft), behavior: 'smooth' });
         });
       });
+      row.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); setTimeout(ends, 50);
+
+      // the enlarged view
+      var V = $('viewer'), VR = $('v-row'), VD = $('v-dots'), back = null;
+      shots.forEach(function (s, i) { var c = card(s, i); c.classList.add('is-in'); VR.appendChild(c); VD.appendChild(el('i')); });
+      var vAt = function () { var mid = VR.scrollLeft + VR.clientWidth / 2, best = 0, bd = 1e9;
+        Array.prototype.forEach.call(VR.children, function (c, k) { var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = k; } }); return best; };
+      var vShow = function () { var k = vAt(); Array.prototype.forEach.call(VD.children, function (d, j) { d.classList.toggle('on', j === k); });
+        Array.prototype.forEach.call(VR.children, function (c, j) { c.classList.toggle('on', j === k); });
+        $('v-prev').disabled = k === 0; $('v-next').disabled = k === shots.length - 1; };
+      var vGo = function (k, smooth) { var c = VR.children[k]; if (!c) return; VR.scrollTo({ left: c.offsetLeft - (VR.clientWidth - c.offsetWidth) / 2, behavior: smooth ? 'smooth' : 'auto' }); };
+      window.openViewer = function (i) {
+        back = document.activeElement; V.hidden = false; html.classList.add('v-open');
+        requestAnimationFrame(function () { vGo(i, false); vShow(); $('v-close').focus(); });
+      };
+      var closeViewer = function () { V.hidden = true; html.classList.remove('v-open'); if (back && back.focus) back.focus(); };
+      $('v-close').addEventListener('click', closeViewer);
+      $('v-prev').addEventListener('click', function () { vGo(vAt() - 1, true); });
+      $('v-next').addEventListener('click', function () { vGo(vAt() + 1, true); });
+      VR.addEventListener('scroll', vShow, { passive: true });
+      V.addEventListener('click', function (e) { if (e.target === V || e.target === VR) closeViewer(); });
+      addEventListener('keydown', function (e) { if (V.hidden) return;
+        if (e.key === 'Escape') closeViewer(); else if (e.key === 'ArrowRight') vGo(vAt() + 1, true); else if (e.key === 'ArrowLeft') vGo(vAt() - 1, true); });
     }
 
     var a = d.about || {};
