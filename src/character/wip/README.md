@@ -50,7 +50,7 @@ wardrobe pieces and uploads work as they are.
 
 ## Animations
 
-`CLIPS` in `wip.js`: idle, walk, run and wave loop; jump, slap and kick play once (or loop); death falls back and holds.
+`CLIPS` in `wip.js`: idle, walk, jog, run (the jog with its legs 1.4x as fast) and wave loop; jump, slap and kick play once (or loop); death falls back and holds.
 Each is a function of how far through it is (0..1) that turns the joints in the character's own axes (`arm`, `leg`, `R`).
 The elbow is a real hinge (`ELB`, in each forearm's own frame): it only bends the natural way and never past straight;
 `roll` spins an upper arm about its own length (a wave is that, with the forearm up). An animation can turn her

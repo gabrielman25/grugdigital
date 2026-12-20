@@ -503,6 +503,18 @@ function leg(side, thigh, knee = 0, foot = 0, out = 0) {
   R('upper_leg.' + side, mul(qx(thigh), qz((side === 'L' ? 1 : -1) * out))); R('lower_leg.' + side, qx(knee)); R('foot.' + side, qx(foot + heelTh()));
   if (heelTh()) R('toes.' + side, qx(-heelTh()));
 }
+// the jog and the run share one pose: pa = the phase of everything above the torso, pl = the legs' phase
+function jogPose(pa, pl, D, P) {
+  const a = pa * TAU, s = Math.sin(a), b = pl * TAU, sl = Math.sin(b), cl = Math.cos(b);
+  P.bob = 0.045 * Math.abs(cl) - 0.02; P.sq = 1 + 0.05 * (Math.abs(cl) - 0.6);      // the bounce follows the footfalls
+  R('hips', mul(qy(0.12 * sl), qz(0.12 * sl))); R('spine', mul(qx(0.1), qy(-0.12 * s), qz(-0.08 * s))); R('head', mul(qx(-0.08), qz(0.1 * s)));
+  for (const [side, sg] of [['L', 1], ['R', -1]]) {
+    const th = -0.55 * sl * sg - 0.14, kn = 0.4 + 1.5 * Math.max(0, cl * sg);      // -0.14: feet land a little more in front
+    leg(side, th, kn, -(th + kn) * 0.5 + 0.25, -0.1);
+    R('lower_leg.' + side, mul(qz(sg * 0.45 * Math.max(0, cl * sg)), qx(kn)));      // heel flicks out to the side
+  }
+  arm('L', D - 0.55, -0.15 * s, 1.0, 0.9, 0, 0.5 + 0.45 * s); arm('R', D - 0.55, 0.15 * s, 1.0, 0.9, 0, 0.5 - 0.45 * s);
+}
 const CLIPS = {
   idle: { dur: 3.4, loop: true, fn(p, D, P) {
     const s = Math.sin(p * TAU), s2 = Math.sin(p * TAU * 2);
@@ -525,18 +537,12 @@ const CLIPS = {
     }
     arm('L', D + 0.05, -0.3 * s, 0.35 - 0.15 * s, 0.55, 0, 0.2); arm('R', D + 0.05, 0.3 * s, 0.35 + 0.15 * s, 0.55, 0, 0.2);
   } },
-  // girly run: knees together and heels flicking out, elbows out, forearms flapping to the sides, a bouncy head
-  run: { dur: 0.56, loop: true, fn(p, D, P) {
-    const a = p * TAU, s = Math.sin(a), c = Math.cos(a), b2 = Math.cos(2 * a);
-    P.bob = 0.045 * Math.abs(c) - 0.02; P.sq = 1 + 0.05 * (Math.abs(c) - 0.6);
-    R('hips', mul(qy(0.12 * s), qz(0.12 * s))); R('spine', mul(qx(0.1), qy(-0.12 * s), qz(-0.08 * s))); R('head', mul(qx(-0.08), qz(0.1 * s)));
-    for (const [side, sg] of [['L', 1], ['R', -1]]) {
-      const th = -0.55 * s * sg, kn = 0.4 + 1.5 * Math.max(0, c * sg);
-      leg(side, th, kn, -(th + kn) * 0.5 + 0.25, -0.1);
-      R('lower_leg.' + side, mul(qz(sg * 0.45 * Math.max(0, c * sg)), qx(kn)));    // heel flicks out to the side
-    }
-    arm('L', D - 0.55, -0.15 * s, 1.0, 0.9, 0, 0.5 + 0.45 * s); arm('R', D - 0.55, 0.15 * s, 1.0, 0.9, 0, 0.5 - 0.45 * s);
-  } },
+  // girly jog (the old run at 0.8x, now its 1x): knees together and heels flicking out, feet landing a little in front,
+  // elbows out, forearms flapping to the sides, a bouncy head
+  jog: { dur: 0.7, loop: true, fn(p, D, P) { jogPose(p, p, D, P); } },
+  // run: the jog's upper body and timing above the torso, with the legs turning over 1.4x as fast (5 arm swings to 7
+  // strides make one loop, so both rhythms come round together)
+  run: { dur: 3.5, loop: true, fn(p, D, P) { jogPose((p * 5) % 1, (p * 7) % 1, D, P); } },
   jump: { dur: 1.2, loop: false, fn(p, D, P) {
     const crouch = seg(p, 0, 0.2) * (1 - seg(p, 0.2, 0.3)), land = seg(p, 0.76, 0.82) * (1 - seg(p, 0.82, 0.95));
     const air = seg(p, 0.26, 0.38) * (1 - seg(p, 0.64, 0.78));
@@ -857,7 +863,7 @@ const viewBtns = pills($('#viewToggles'), [['arms', 'Arms down'], ['spin', 'Turn
 viewBtns[0].classList.add('is-on'); viewBtns[2].classList.add('is-on');
 // the animation panel: pick one, play / pause, loop, speed, and a position slider that stops on any frame
 const animUI = (() => {
-  const host = $('#animUI'), NAMES = [['none', 'Still'], ['idle', 'Idle'], ['walk', 'Walk'], ['run', 'Run'], ['jump', 'Jump'], ['wave', 'Wave'], ['slap', 'Slap'], ['kick', 'Kick'], ['death', 'Death']];
+  const host = $('#animUI'), NAMES = [['none', 'Still'], ['idle', 'Idle'], ['walk', 'Walk'], ['jog', 'Jog'], ['run', 'Run'], ['jump', 'Jump'], ['wave', 'Wave'], ['slap', 'Slap'], ['kick', 'Kick'], ['death', 'Death']];
   const row = el('div', { class: 'wb-pills' }); host.append(row);
   const btns = pills(row, NAMES, pose.clip, v => pick(v));
   const ctl = el('div', { class: 'wb-anim' }); host.append(ctl);
