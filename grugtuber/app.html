@@ -385,10 +385,21 @@ body.idle .bar{opacity:0;pointer-events:none}
 #micBtn{--_bg:var(--g-orange);--_fg:var(--g-orange-on)}
 
 /* settings drawer */
-.panel{position:fixed;top:0;left:0;bottom:0;z-index:20;width:min(22rem,100vw);overflow-y:auto;padding:1rem 1rem 1.2rem;display:flex;flex-direction:column;
+.panel{position:fixed;top:0;left:0;bottom:0;z-index:20;overflow-y:auto;padding:1rem 1rem 1.2rem;display:flex;flex-direction:column;
   background:var(--g-bg);color:var(--g-text);box-shadow:var(--g-sh-2);transform:translateX(-105%);transition:transform var(--g-dur-3) var(--g-ease)}
 .panel>*{flex:none}
 .panel.on{transform:none}
+.panel{width:min(var(--pw,22rem),100vw)}
+.ptab{position:fixed;top:50%;left:min(var(--pw,22rem),100vw);z-index:23;width:1.5rem;height:4.2rem;margin-top:-2.1rem;display:grid;align-content:center;justify-items:center;gap:.35rem;
+  border-radius:0 var(--g-r-lg) var(--g-r-lg) 0;background:var(--g-bg);color:var(--g-text-2);box-shadow:var(--g-sh-1);cursor:ew-resize;touch-action:none;
+  opacity:0;pointer-events:none;transform:translateX(calc(-100% - min(var(--pw,22rem),100vw)));transition:transform var(--g-dur-3) var(--g-ease),opacity var(--g-dur-2)}
+.panel.on+.ptab{opacity:1;pointer-events:auto;transform:none}
+.ptab.drag{transition:opacity var(--g-dur-2)}
+.ptab:hover,.ptab.drag{color:var(--g-text)}
+.ptab i{display:block;width:0;height:0;border-block:.32rem solid transparent;cursor:pointer}
+.ptab .out{border-left:.42rem solid currentColor}
+.ptab .in{border-right:.42rem solid currentColor}
+@media (max-width:599px){.ptab{display:none}}
 .phead{display:flex;align-items:center;gap:.65rem;padding:.1rem .1rem .35rem}
 .phead .g-logo{height:2rem}
 .phead b{font:800 var(--g-fs-lg)/1 var(--g-font);letter-spacing:-.02em;flex:1}
@@ -457,10 +468,14 @@ body.m3d .go3d .tryWrap{grid-template-rows:0fr;margin-top:-.65rem;opacity:0;poin
 
 /* the 3D characters, in the character's menu */
 .pop.wide{width:19.5rem}
-.pop.dragging{cursor:grabbing;animation:none}
+.pop>*{flex:none}
+.pop.shown,.pop.dragging,.pop.sizing{animation:none}
+.pop.dragging{cursor:grabbing}
+html.rz,html.rz *{cursor:var(--rz)!important}
+.pop.sized .chars{flex:1 1 0;max-height:none;min-height:5rem}
 .pop input,.pop button,.pop .chars,.pop .pool{cursor:pointer}
 .pop .chars{touch-action:pan-y}
-.chars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;max-height:15.5rem;overflow-y:auto;padding:.5rem;margin:0 -.2rem;border-radius:var(--g-r-lg);background:var(--g-bg-2);overscroll-behavior:contain}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));align-content:start;gap:.45rem;max-height:15.5rem;overflow-y:auto;padding:.5rem;margin:0 -.2rem;border-radius:var(--g-r-lg);background:var(--g-bg-2);overscroll-behavior:contain}
 .chars[hidden]{display:none}
 .ch{position:relative;display:grid;gap:.2rem;justify-items:center;align-content:start;border:0;padding:.3rem .2rem .35rem;border-radius:var(--g-r-md);background:var(--g-surface);color:var(--g-text-2);font:700 .68rem/1.1 var(--g-font);cursor:pointer;
   transition:box-shadow var(--g-dur-1),transform var(--g-dur-1) var(--g-ease)}
@@ -480,7 +495,7 @@ body.m3d .go3d .tryWrap{grid-template-rows:0fr;margin-top:-.65rem;opacity:0;poin
 .webnote .g-sticker>span{font-size:var(--g-fs-md);padding:.5em .8em .45em}
 
 /* selected-part popover */
-.pop{position:fixed;left:0;top:0;z-index:22;cursor:grab;touch-action:none;width:16.5rem;display:grid;gap:.75rem;padding:.75rem .9rem .9rem;border-radius:var(--g-r-xl);
+.pop{position:fixed;left:0;top:0;z-index:22;cursor:grab;touch-action:none;width:16.5rem;display:flex;flex-direction:column;gap:.75rem;transition:none;will-change:left,top;padding:.75rem .9rem .9rem;border-radius:var(--g-r-xl);
   background:var(--g-surface);color:var(--g-text);box-shadow:var(--g-sh-2),inset 0 0 0 var(--g-bw) var(--g-line-soft);animation:g-pop var(--g-dur-2) var(--g-ease-bounce) both}
 .pop .row{display:flex;align-items:center;gap:.5rem}
 .pop .row b{flex:1;font:800 var(--g-fs-md)/1.2 var(--g-font)}
@@ -612,6 +627,7 @@ body.m3d .only2d{display:none!important}
     <h4 class="g-title"><b id="shopT"></b> <span class="g-by">by Grug Digital</span></h4>
   </a>
 </aside>
+<div class="ptab" id="ptab" role="separator" aria-orientation="vertical" aria-label="Drawer width"><i class="out" data-d="1" aria-label="Wider"></i><i class="in" data-d="-1" aria-label="Narrower"></i></div>
 
 <input type="file" id="imgPick" accept="image/*" hidden>
 <input type="file" id="tuberPick" accept=".tuber" hidden>
@@ -926,7 +942,7 @@ const PRIM = {body:'body.main', eyes:'eyes.neutral', mouth:'mouth.closed'};
 const DEF = {
   v:2,
   parts:{body:{x:0,y:40,by:0,r:0,s:1}, eyes:{x:0,y:-40,r:0,s:1,fit:1}, mouth:{x:0,y:62,r:0,s:1,fit:1}, model:{x:0,y:0,r:0,s:1}},
-  set:{mic:true, micId:'', gate:.35, hold:.4, bounce:.5, blinkMin:2, blinkMax:6, cam:false, camId:'', bust:false, follow:.6, brows:.5, bg:'#FFFFFF', bgImg:false, mode:'2d', src:0, tuber:'', accent:'pink', light:false}
+  set:{mic:true, micId:'', gate:.35, hold:.4, bounce:.5, blinkMin:2, blinkMax:6, cam:false, camId:'', bust:false, follow:.6, brows:.5, bg:'#FFFFFF', bgImg:false, mode:'2d', src:0, tuber:'', accent:'pink', light:false, panelW:352, popSz:{model:{w:0, h:0}, part:{w:0, h:0}}}
 };
 const clone = o => JSON.parse(JSON.stringify(o));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -1250,7 +1266,7 @@ function hit(x, y){
 }
 cv.addEventListener('pointerdown', ev => {
   const p = hit(ev.clientX, ev.clientY);
-  if (!p){ select(null); return; }
+  if (!p) return;                                       // the part's menu closes only with its X (or Close all menus)
   select(p);
   drag = {p, x:ev.clientX, y:ev.clientY, id:ev.pointerId};
   cv.setPointerCapture(ev.pointerId);
@@ -1285,11 +1301,13 @@ cv.addEventListener('wheel', ev => {
 /* ---------- popover ---------- */
 const popEl = $('pop'), rotEl = $('rot'), sclEl = $('scl');
 let pickKey = null;
+let popMoved = false;   // dragged or sized by hand: it stays there until it is closed
+popEl.addEventListener('animationend', () => popEl.classList.add('shown'));
 function select(p){
   if (p && p === sel && !popEl.hidden) return;          // clicking the same part again keeps the menu where it is
   sel = p; popState = null; popIdx = 0;
-  if (!p){ popEl.hidden = true; menusUI(); return; }
-  openPop(p); placePop(); menusUI();
+  if (!p){ popEl.hidden = true; popEl.classList.remove('shown'); popMoved = false; menusUI(); return; }
+  openPop(p); if (!popMoved) placePop(); else keepOnScreen(); menusUI();
 }
 /* the menu opens beside the part once, then stays put */
 function placePop(){
@@ -1298,7 +1316,8 @@ function placePop(){
   const pw = popEl.offsetWidth, ph = popEl.offsetHeight, L = panelOpen && W - panel.offsetWidth >= pw + 16 ? panel.offsetWidth : 0;   // no room beside the drawer (a phone): over it
   let x = Math.max(...xs) + 16;
   if (x + pw > W - 8) x = Math.min(...xs) - 16 - pw;
-  x = clamp(x, L + 8, Math.max(L + 8, W - pw - 8));
+  const L8 = L ? L + 34 : 8;   // clear of the drawer and its tab
+  x = clamp(x, L8, Math.max(L8, W - pw - 8));
   const y = clamp((Math.min(...ys) + Math.max(...ys)) / 2 - ph / 2, 8, Math.max(8, H - ph - 8));
   popEl.style.left = x + 'px'; popEl.style.top = y + 'px';
 }
@@ -1357,7 +1376,7 @@ function openPop(p){
     pool.append(add);
     dropTarget(pool, key);
   }
-  charGrid(p === 'model');
+  charGrid(p === 'model'); popSize();
   popSync();
   if (popEl.hidden) popEl.hidden = false;
   keepOnScreen();
@@ -1624,22 +1643,94 @@ $('styleBtn').onclick = () => { const on = !panel.classList.contains('styling');
   m.addEventListener('pointerup', end); m.addEventListener('pointercancel', end);
 })();
 
-/* the part's menu: drag it by anything that isn't a control */
+/* the part's menu: drag it by anything that isn't a control; its edges and corners size it */
+const POPSZ = {};   // its size by hand, per kind of menu (the character's and a part's)
+const popKind = () => sel === 'model' ? 'model' : 'part';
+function popSize(){
+  const z = POPSZ[popKind()];
+  popEl.style.width = z && z.w ? z.w + 'px' : '';
+  popEl.style.height = z && z.h && sel === 'model' ? z.h + 'px' : '';
+  popEl.classList.toggle('sized', !!(z && z.h && sel === 'model'));
+}
 (() => {
   let d = null;
-  popEl.addEventListener('pointerdown', e => {
-    if (e.button || e.target.closest('input,button,select,a,.chars,.pool,[role=button]')) return;
+  const IN = 8, OUT = 8, CORNER = 22;   // the edge band: a little inside and outside the menu; corners are wider
+  const zone = e => {   // which edges the pointer is on: 'l', 'r', 't', 'b' or a corner
+    if (popEl.hidden) return '';
+    const r = popEl.getBoundingClientRect(), x = e.clientX, y = e.clientY;
+    if (x < r.left - OUT || x > r.right + OUT || y < r.top - OUT || y > r.bottom + OUT) return '';
+    const tall = sel === 'model';
+    const nt = tall && y < r.top + IN, nb = tall && y > r.bottom - IN, nl = x < r.left + IN, nr = x > r.right - IN;
+    const ct = tall && y < r.top + CORNER, cb = tall && y > r.bottom - CORNER, cl = x < r.left + CORNER, cr = x > r.right - CORNER;
+    let z = '';
+    if (nt || ((nl || nr) && ct)) z += 't'; else if (nb || ((nl || nr) && cb)) z += 'b';
+    if (nl || ((nt || nb) && cl)) z += 'l'; else if (nr || ((nt || nb) && cr)) z += 'r';
+    return z;
+  };
+  const CUR = {l:'ew-resize', r:'ew-resize', t:'ns-resize', b:'ns-resize', tl:'nwse-resize', br:'nwse-resize', tr:'nesw-resize', bl:'nesw-resize'};
+  const root = document.documentElement;
+  addEventListener('pointerdown', e => {
+    if (e.button) return;
+    const z = zone(e);
+    if (!z && (!popEl.contains(e.target) || e.target.closest('input,button,select,a,.chars,.pool,[role=button]'))) return;
+    e.stopPropagation();
     e.preventDefault();
-    d = {id:e.pointerId, x:e.clientX - popEl.offsetLeft, y:e.clientY - popEl.offsetTop};
-    popEl.setPointerCapture(e.pointerId); popEl.classList.add('dragging');
+    const r = popEl.getBoundingClientRect();
+    d = {id:e.pointerId, z, x0:e.clientX, y0:e.clientY, l:r.left, t:r.top, w:r.width, h:r.height};
+    popEl.setPointerCapture(e.pointerId); popEl.classList.add(z ? 'sizing' : 'dragging', 'shown'); popMoved = true;
+  }, true);
+  addEventListener('pointermove', e => {
+    if (!d){ const z = zone(e); root.classList.toggle('rz', !!z); if (z) root.style.setProperty('--rz', CUR[z]); return; }
+    if (e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+    if (!d.z){
+      popEl.style.left = clamp(d.l + dx, 4 - d.w * .6, W - d.w * .4) + 'px';
+      popEl.style.top = clamp(d.t + dy, 4, H - 48) + 'px';
+      return;
+    }
+    const minW = 240, maxW = Math.min(720, W - 8), minH = 320, maxH = H - 8;
+    let { l, t, w, h } = d;
+    if (d.z.includes('r')) w = clamp(d.w + dx, minW, maxW);
+    if (d.z.includes('l')){ w = clamp(d.w - dx, minW, maxW); l = d.l + d.w - w; }
+    if (d.z.includes('b')) h = clamp(d.h + dy, minH, maxH);
+    if (d.z.includes('t')){ h = clamp(d.h - dy, minH, maxH); t = d.t + d.h - h; }
+    const k = popKind(), z0 = POPSZ[k] || (POPSZ[k] = {});
+    z0.w = Math.round(w); if (d.z.includes('t') || d.z.includes('b')) z0.h = Math.round(h);
+    popEl.style.left = l + 'px'; popEl.style.top = t + 'px'; popSize();
   });
-  popEl.addEventListener('pointermove', e => {
+  const end = e => {
     if (!d || e.pointerId !== d.id) return;
-    popEl.style.left = clamp(e.clientX - d.x, 4 - popEl.offsetWidth * .6, W - popEl.offsetWidth * .4) + 'px';
-    popEl.style.top = clamp(e.clientY - d.y, 4, H - 48) + 'px';
-  });
-  const end = e => { if (d && e.pointerId === d.id){ d = null; popEl.classList.remove('dragging'); } };
+    d = null; popEl.classList.remove('dragging', 'sizing');
+    S.set.popSz = POPSZ; save();
+  };
   popEl.addEventListener('pointerup', end); popEl.addEventListener('pointercancel', end);
+  addEventListener('pointerup', end, true);
+})();
+
+/* the drawer's width: drag its tab, or click a triangle (out: wider, in: narrower) */
+function panelWidth(px){
+  S.set.panelW = clamp(Math.round(px), 300, Math.max(300, Math.min(720, W - 260)));
+  document.documentElement.style.setProperty('--pw', S.set.panelW + 'px');
+  if (sel && !popMoved) placePop(); menusUI();
+}
+(() => {
+  const t = $('ptab'); let d = null;
+  t.addEventListener('pointerdown', e => {
+    if (e.button) return; e.preventDefault();
+    d = {id:e.pointerId, x:e.clientX, w:S.set.panelW, moved:false, tri:e.target.dataset.d};
+    t.setPointerCapture(e.pointerId); t.classList.add('drag'); panel.style.transition = 'none';
+  });
+  t.addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return;
+    if (Math.abs(e.clientX - d.x) > 3) d.moved = true;
+    if (d.moved) panelWidth(d.w + e.clientX - d.x);
+  });
+  const end = e => {
+    if (!d || e.pointerId !== d.id) return;
+    if (!d.moved && d.tri) panelWidth(S.set.panelW + 64 * d.tri);
+    d = null; t.classList.remove('drag'); panel.style.transition = ''; save();
+  };
+  t.addEventListener('pointerup', end); t.addEventListener('pointercancel', end);
 })();
 
 function meterUI(){
@@ -1713,7 +1804,7 @@ function merge(a, b){
 
 /* ---------- keys, idle hiding ---------- */
 addEventListener('keydown', e => {
-  if (e.key === 'Escape'){ if (sel) select(null); else if (panelOpen) setPanel(false); if (e.target.blur) e.target.blur(); return; }
+  if (e.key === 'Escape'){ if (panelOpen) setPanel(false); if (e.target.blur) e.target.blur(); return; }
   if (e.target.closest && e.target.closest('input,select')) return;
   if (sel && e.key.startsWith('Arrow')){
     e.preventDefault();
@@ -2141,6 +2232,7 @@ if (window.GRUGTUBER_WEB){   // the itch.io copy: everything works, nothing is k
   } catch (e) {}
   if (S.set.bgImg && !BG) S.set.bgImg = false;
   await loadMine();
+  Object.assign(POPSZ, S.set.popSz || {}); panelWidth(S.set.panelW || 352);
   GRUG.favicon('light');
   syncUI(); modeUI(); art3();
   requestAnimationFrame(loop);
