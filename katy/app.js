@@ -19,11 +19,13 @@
   const now = new Date();
   const today = q && /^\d{4}-\d{2}-\d{2}$/.test(q) ? day(q) : new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
+  // window.KATY_FALLBACK (the itch.io build, src/katy/itch.py) holds a copy of the files for when grugdigital.com can't be reached.
   async function load(name, empty) {
+    const spare = (window.KATY_FALLBACK || {})[name] || empty;
     try {
       const r = await fetch(BASE + name, { cache: 'no-cache' });
-      return r.ok ? await r.json() : empty;
-    } catch (e) { return empty; }
+      return r.ok ? await r.json() : spare;
+    } catch (e) { return spare; }
   }
 
   function stretches(cal) {
