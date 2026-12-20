@@ -52,42 +52,8 @@ body.bare .arrow,body.bare #dice,body.bare #dock,body.bare #name{display:none}
 @media (max-width:420px){:root{--dock:340px}.pitch p{font-size:13px}#name{font-size:20px}.pitch li{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.btn,.arrow{transition:none}#dice.roll svg{animation:none}}
 </style>
-<style>
-#nochrome{display:none}
-html.nochrome body>*:not(#nochrome){display:none!important}
-html.nochrome body{background:#EFEFEF}
-html.nochrome #nochrome{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px}
-#nochrome .card{width:min(440px,100%);padding:30px 26px 26px;border-radius:24px;background:#FFC833;color:#1F1A17;text-align:center;font-family:'Schibsted Grotesk',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-#nochrome img{width:76px;height:76px;border-radius:22px;display:block;margin:0 auto 16px}
-#nochrome h2{margin:0 0 8px;font:850 26px/1.1 'Schibsted Grotesk',system-ui,sans-serif;letter-spacing:-.02em}
-#nochrome p{margin:0 0 20px;font:500 15px/1.35 'Schibsted Grotesk',system-ui,sans-serif}
-#nochrome .btn{width:100%}
-</style>
-<script>
-/* Chrome only (the owner's call): the 3D preview and the app it sells run in Google Chrome, so any other browser gets
-   "Please install Chrome" and a link to download it. Same test as the app's pwa-guard.js. */
-(function () {
-  var ua = navigator.userAgent, brands = ((navigator.userAgentData && navigator.userAgentData.brands) || []).map(function (b) { return b.brand; });
-  var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), chrome;
-  if (ios) chrome = /CriOS/.test(ua);
-  else if (brands.length) chrome = brands.indexOf('Google Chrome') !== -1;
-  else chrome = /Chrome\/\d/.test(ua) && !/Edg|OPR|SamsungBrowser|YaBrowser|Vivaldi|Brave|UCBrowser|Whale|DuckDuckGo/.test(ua);
-  if (!chrome) { window.NOCHROME = true; document.documentElement.classList.add('nochrome'); }
-})();
-</script>
 </head>
 <body>
-<div id="nochrome" role="dialog" aria-label="Please install Chrome"><div class="card">
-<img src="https://grugdigital.com/avatar-maker/icons/icon-192.png" alt="" width="76" height="76">
-<h2>Please install Chrome</h2>
-<p>This preview and the free Grug Avatar Maker run in Google Chrome.</p>
-<a class="btn" id="getChrome" href="https://www.google.com/chrome/" target="_blank" rel="noopener"><span>Download Chrome</span></a>
-</div></div>
-<script>
-if (window.NOCHROME) { var ua = navigator.userAgent, a = document.getElementById('getChrome');
-  if (/Android/.test(ua)) a.href = 'https://play.google.com/store/apps/details?id=com.android.chrome';
-  else if (/iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) a.href = 'https://apps.apple.com/app/google-chrome/id535886823'; }
-</script>
 <canvas id="view" tabindex="0" aria-label="3D character. Drag to turn it."></canvas>
 <button class="arrow" id="prev" aria-label="Previous character"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
 <button class="arrow" id="next" aria-label="Next character"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -112,7 +78,7 @@ if (window.NOCHROME) { var ua = navigator.userAgent, a = document.getElementById
 
 // the button keeps one size whatever the name: its words shrink to fit instead
 function fitButton(b){ const s = b && b.querySelector('span'); if (!s) return; s.style.fontSize = ''; let f = parseFloat(getComputedStyle(s).fontSize); while (s.scrollWidth > s.clientWidth + 1 && f > 11) { f -= .5; s.style.fontSize = f + 'px'; } }
-(()=>{if(window.NOCHROME)return;const $=s=>document.querySelector(s),word=$("#get span");
+(()=>{const $=s=>document.querySelector(s),word=$("#get span");
 // the button names the character on screen: they are all in the app, with every download
 addEventListener("character",e=>{const c=e.detail;$("#name").textContent=c.name;word.textContent="Get "+c.name+" in the free app";fitButton($("#get"));});
 addEventListener("resize",()=>fitButton($("#get")));
