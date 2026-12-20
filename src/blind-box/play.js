@@ -202,6 +202,13 @@ function drawParts(dt) {
   }
 }
 
+/* ---------------- coins that fly from the till to you ---------------- */
+const FLY = [];
+function flyCoins(x, y, z, n) { for (let i = 0; i < n; i++) FLY.push({ x, y, z, d: i * 0.05, t: 0, a: Math.random() * TAU, h: 0.8 + Math.random() * 0.6 }); }
+function drawFly(dt) { for (let i = FLY.length - 1; i >= 0; i--) { const f = FLY[i]; f.t += dt; const k = (f.t - f.d) / 0.55; if (k < 0) continue; if (k >= 1) { FLY.splice(i, 1); if (!(i % 3)) SFX.tap(); continue; }
+  const e = ease(k), sx = Math.cos(f.a) * 0.4 * Math.sin(k * PI), x = lerp(f.x, P.x, e) + sx, z = lerp(f.z, P.z, e) + Math.sin(f.a) * 0.4 * Math.sin(k * PI), y = lerp(f.y, P.y + 1.2, e) + Math.sin(k * PI) * f.h;
+  put(G.coin, G.white, x, y, z, f.t * 12, 1.2 * (1 - k * 0.5), PI / 2, 0, [1, 0.78, 0.2], true, 'fly'); } }
+
 /* ---------------- words over the world: the zones' names from afar, and floating +coins (drawn on the HUD canvas) ---------------- */
 const FLOATS = [];   // { x, y, z, text, col, t }
 const floatAt = (x, y, z, text, col) => { FLOATS.push({ x, y, z, text, col: col || '#FFC833', t: 0 }); if (FLOATS.length > 24) FLOATS.shift(); };
@@ -268,7 +275,7 @@ function act(s) {
     case 'gift': S.daily = today(); save(); startOpen(Math.floor(Math.random() * SER.length), true, [L.gift.x + 0.5, YY + 1, L.gift.z + 0.5], [-1, 0]); break;
     case 'table': addCoins(-o.price); if (!sh.open[s.s]) { sh.open[s.s] = 1; emit(s.at[0], YY + 1.2, s.at[2], 26, CONF, { kind: 1, speed: 2, up: 3 }); }
       else { sh.stock[s.s] = PR.crateN; SFX.thump(); emit(s.at[0], YY + 1.3, s.at[2], 14, [SER[s.s].rgb, [1, 1, 1]], { speed: 1.5 }); } save(); break;
-    case 'till': { const n = sh.till; sh.till = 0; addCoins(n); SFX.coin(1.4); for (let i = 0; i < 3; i++) setTimeout(() => SFX.coin(0.8), 120 + i * 90); emit(s.at[0], YY + 1.3, s.at[2], 30, [[1, 0.78, 0.2], [1, 0.95, 0.6]], { speed: 1.4, up: 3.5 }); floatAt(s.at[0], YY + 2.4, s.at[2], '+' + n); save(); break; }
+    case 'till': { const n = sh.till; sh.till = 0; addCoins(n); flyCoins(s.at[0], YY + 1.1, s.at[2], Math.min(14, 4 + (n / 40 | 0))); SFX.coin(1.4); for (let i = 0; i < 3; i++) setTimeout(() => SFX.coin(0.8), 120 + i * 90); emit(s.at[0], YY + 1.3, s.at[2], 30, [[1, 0.78, 0.2], [1, 0.95, 0.6]], { speed: 1.4, up: 3.5 }); floatAt(s.at[0], YY + 2.4, s.at[2], '+' + n); save(); break; }
     case 'board': addCoins(-o.price); sh.sign++; SFX.win(); emit(s.at[0], s.at[1] - 1, s.at[2] + 0.5, 30, CONF, { kind: 1, speed: 2, up: 2 }); save(); break;
     case 'rain': startRain(); break;
   }
@@ -545,7 +552,7 @@ return {
     if (OPEN.on) drawOpen();
     if (piecesReady) drawShelves();
     drawShop(); if (RAIN.on) drawRain();
-    drawParts(dt);
+    drawFly(dt); drawParts(dt);
   },
   hud(ctx, s) {
     placePrompt();

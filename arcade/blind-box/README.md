@@ -1,4 +1,4 @@
-# Grug Blind Box: handoff for the next Claude session
+# Blind Box Simulator (was Grug Blind Box): handoff for the next Claude session
 
 This file is the starting point for a Claude session that works **only on the blind box game**. Read it all, then read
 the repo's `CLAUDE.md` (its rules still apply here). The owner will also hand you 3D assets and environments to use.
@@ -7,10 +7,10 @@ the repo's `CLAUDE.md` (its rules still apply here). The owner will also hand yo
 
 | What | Where |
 | --- | --- |
-| The game (one file) | `arcade/blind-box/index.html` |
+| The game (one file, **generated**) | `arcade/blind-box/index.html`, built by `python3 src/blind-box/build.py` from `src/blind-box/` (read its README) |
 | Its branch | `blind-box` in `gabrielman25/grugdigital` (not merged into `main`; nothing is live on grugdigital.com yet) |
 | Preview | https://blind-box.grugdigital.pages.dev/arcade/blind-box/ (Cloudflare Pages builds every pushed branch) |
-| Prize engine | `agents/accessories/gen.js` → `window.GrugAccessories` (guide: `agents/accessories/claude.md`) |
+| Prize engine | `agents/accessories/gen.js` → `window.GrugAccessories` (guide: `agents/accessories/claude.md`); v1 bakes its pieces into the page (`src/blind-box/pieces/`) |
 | The engines under it | `character/acc/` (three.js, `eyewear.js`, `jewelry.js`, swords; read its README) |
 | Site directory entry | `directory/index.html`, games list: "Grug Blind Box … (first draft)" |
 
@@ -35,41 +35,54 @@ Secret Shelf (coming to Steam, co-op, the shake-and-listen reveal), Blind Box Em
 experience "UnBox BlindBoxes!", and "Mystery Box Simulator" on itch.io (mieczyslaw-rakowski), which already ranks on
 Google page 1 for the game searches below.
 
-## What the first draft does (December 20, 2026)
+## What v1 does (December 20, 2026): a walk-around island on the owner's Grug Game Template
 
-- **Three series** of 12, each rolled by the Accessory Generator from a built-in theme: Deep Sea (`ocean`), Sweet Shop
-  (`sweet`), Night Owl (`night`). Pieces 0-8 common, 9-10 rare, 11 the **secret**: a gold piece rolled from its own
-  gold theme. Seeds are fixed (`grug-blindbox-<id>-s1`, `-secret`), so a series is always the same pieces and the save
-  only stores which ones you have.
-- **Opening:** a box costs 100 coins; tap 3 times (shake, a rarity hint line, open), a burst in the rarity's colour,
-  the piece turning (8 frames), its name, rarity, and "New" or "Duplicate +30".
-- **Odds on every box:** Common 80%, Rare 17%, Secret 3%. Pity: a rare or better at least every 10 boxes; the secret
-  by box 40 of a series.
-- **Shelf:** a 12-slot checklist per series; unfound pieces show as grey silhouettes of their real shape. Finishing a
-  series pays 500 coins once.
-- **Earn coins:** Charm Catch, 30 seconds, tap the falling charms (+1), avoid the red spikes (-3); 5 coins a charm.
-- **Start:** 300 coins (3 boxes). Save: `localStorage 'grug.blindbox.v1'` (`coins, own{sid:{i:count}}, done, pity,
-  sinceSecret, best`).
-- **Test handle:** `window.GrugBlindBox` (`state()`, `game()`, `series(id)`, `SERIES`).
-- **Look:** brand kit (`/static/grug/grug.css`): paper grey, flat colour cards, Fredoka for big words and numbers,
-  Schibsted Grotesk for text, pill buttons. Ends with the follow card (Discord, itch.io), as every page must.
-- **Generator change:** `GrugAccessories.mannequin(false)` renders a piece without the white mannequin (the game turns
-  it off while rolling a series, then back on). The generator page itself is unchanged.
+The owner sent his **Grug Game Template** (a block world: WebGL 2, one file, no libraries; KimiLAND's engine) and asked
+for the game to be built on it, with a tycoon side so it isn't shallow, each part in its own zone, minimal UI, satisfying
+animations and sounds, and the brand kit for every bit of interface. So v1 is not on the Arcade Starter (three.js): the
+template is kept as he sent it in `src/blind-box/template.html`, and `build.py` puts the game into it.
 
-How the game gets prizes (see `series()` in the script):
+- **The island** (`map.js`, layout in `data.js` `BB.L`): spawn on a plaza facing north. Zone names float over each
+  building from afar (white pills), and a prompt card shows over whatever you stand next to (E, a click or a tap).
+  - **Box Bar** (north): a lime-roofed pavilion, a poster and a tower of 6 boxes per series, a counter. **Open** (100
+    coins): the camera comes in close, the box drops on the counter, **tap** to shake (it rattles, and light leaking out
+    of it takes the rarity's colour: white, purple, gold; the secret rattles heavy), tap again, tap to tear: the lid
+    flies, confetti, the piece rises and turns, a card with a rarity sticker, the name, New or Duplicate +30, n / 12,
+    **Open another** / Done. Odds on every box's prompt (Common 80 · Rare 17 · Secret 3%); pity as before (a rare or
+    better by the 10th box of a series, the secret by the 40th).
+  - **Collection Hall** (west): a shelf unit of 12 cubbies per series; owned pieces stand in them as real 3D models,
+    turning; missing ones are dark silhouettes of their real shape; a star over a finished series turns gold. Finishing
+    a series pays 500 once.
+  - **My Shop** (east): four tables, one per series (the first open; 300 / 700 / 1500 to unlock). **Stock up**: 6 boxes
+    for 120. Customers (the template's NPCs, `PLAY.npc`) walk in, take a box from a stocked table, pay 40 at the till;
+    coins pile up there and fly to you when you **Collect**. The board on the north wall: **Bigger sign** (250 / 700 /
+    1800) brings customers sooner (`BB.CUSTOMER_GAP`).
+  - **Charm Rain** (south-west, hedged lawn): step on the lime pad, **Play**: 30 seconds of charms falling (their shadows
+    show where), +1 each, orange spikes -3; 5 coins a charm; best score kept.
+  - **Free box** on the plaza's east plinth: one a day (`S.daily`), a random series, in a lime gift box.
+- **Prizes**: 4 series of 12 (Deep Sea, Sweet Shop, Night Owl, Snow Day; teal, pink, purple, blue), 9 common, 2 rare,
+  1 golden secret. Picked from pools rolled with the Accessory Generator (glasses, goggles, over-ear headphones, bags,
+  swords: the thin earrings and chains read badly as collectibles), renamed to suit each series, baked as simplified
+  meshes + 256 px pictures (`src/blind-box/pieces/`, about 790 KB in the page). The game no longer loads `gen.js`.
+- **Interface**: brand kit v3, dark theme (links `/static/grug/grug.css` and `grug.js`), kit icons only, Fredoka for
+  numbers, names and stickers. The template's loading screen and touch buttons wear the kit too (Jump and the menu only).
+  **Menu** (cog, or Esc): Back to game, Sound, two **placeholder CTAs** (Make your own character, Get these as 3D packs:
+  no link yet, see below), the odds, "Coins come from playing. No real money.", Discord and itch.io follow buttons.
+- **Sounds**: soft synth sounds on the engine's AudioContext (`SFX` in `play.js`): tap, thump, rattle by rarity, rip,
+  reveal chimes, coin, charm pitches rising with a streak, spike thud.
+- **Save**: `localStorage 'grug.blindbox.v2'` (coins, own, done, pity, since, opened, best, daily, shop {open, stock,
+  till, sign, sold}); a v1 save's coins carry over. Start: 300 coins.
+- **Test handle**: `GrugBlindBox` (`state()`, `give(n)`, `open(series, piece)`, `tap()`, `rain()`, `go(x, z, yaw)`,
+  `reset()`). Tested headless (Playwright, Chrome with swiftshader, the repo served on localhost): walking after about
+  1.2 s, every zone played through, phone layout at 412 px, no page errors; `PERF.check()` ok (0.2 ms of JavaScript a frame).
 
-```js
-await GrugAccessories.whenReady; GrugAccessories.mannequin(false);
-const set = await GrugAccessories.makeSet({ name, theme: 'ocean', count: 11, seed: 'grug-blindbox-ocean-s1' });
-GrugAccessories.shot(i, frame)   // a data: URL of one frame of piece i turning (16 frames, 256 px)
-// makeSet clears the previous set, so copy the frames out before rolling the next one.
-```
-
-Kinds: `eyewear` (glasses, goggles), `earrings`, `necklaces`, `sound` (headphones), `purses` (bags), `back` (swords).
-Themes: valentines, christmas, halloween, sweet, classic, ocean, forest, night, or your own `{ cols, metal, charm }`.
-
-Tested headless (Playwright with `/usr/bin/google-chrome`, flags `--use-angle=swiftshader --enable-unsafe-swiftshader`,
-the repo served on `localhost`): boxes, open, reveal, shelf and Charm Catch all ran with no page errors.
+### Open items from v1
+- **The two CTAs in the menu are placeholders** (`#bbCtaChar`, `#bbCtaPacks`, `data-todo` says which itch.io page
+  each needs). The owner asked to leave them without a function until he is back on his own PC: then look up the
+  right itch.io pages (a character generator and the accessory packs the pieces come from) and link them.
+- **No itch.io work until the owner says he's back on his own PC** (his message, December 20).
+- Not done yet: the Arcade's player voices (`static/voice.js`), the world bake for phones (`LOBBY.BAKE.make()`: redo it
+  after every change to the code in "bloom", "sea" or "lobby"), a cat series, trading duplicates.
 
 ## Rules that matter here (from CLAUDE.md and the owner)
 
@@ -142,23 +155,19 @@ a **daily** free box or daily guess, maybe multiplayer later, and a "free and sa
   5. Keywords worked in naturally, once each: blind box game online, mystery box opening, gacha, unboxing, collect.
 - **Theme:** its own colours and fonts like the Katy calendar page had (Fredoka headings, Schibsted Grotesk text),
   screenshots in the sidebar.
-- **The itch.io build needs work first:** `gen.js` loads its engines from `/character/acc/` (relative) and
-  `jewelry.js` fetches `swords.bin` and cloth `.bin` files. On itch.io those must come from
-  `https://grugdigital.com/character/acc/` with `Access-Control-Allow-Origin: *` for the fetched files (add an entry
-  in `_headers`, as `katy/` and `packs/…/files/` have), or be bundled into the zip. `src/katy/itch.py` is an example
-  of a small build script that writes an itch zip.
+- **The itch.io build** (v1 note): the pieces are baked into the page now, so `gen.js` and `/character/acc/` are no
+  longer needed. Only `/static/grug/grug.css` and `grug.js` are linked: inline them (or the kit's blocks) for the zip.
+  `src/katy/itch.py` is an example of a small build script that writes an itch zip.
 
 ## Backlog, roughly in order
 
-1. Rename to Blind Box Simulator; present the pieces as **charms** (earrings, necklaces and headphones fit the rising
-   charm / bag charm / keychain searches).
-2. A **cat** series (and a squishy-cute one), each with a named character on the box.
-3. A **daily free box** (date in the save; no server).
-4. Use the owner's 3D assets and environments: a real shelf / room to display the collection, nicer box models.
-5. "Try it on": show a piece on a character (the generator can render with the mannequin; the Character Studio's
-   Clothing tab uses the same engines).
-6. More mini games for coins; a shop / tycoon layer if the owner wants it.
-7. The itch.io build and its Draft page (above).
+1. Link the two menu CTAs (see Open items) once the owner is back.
+2. A **cat** series (and a squishy-cute one), each with a named character on the box and its poster.
+3. Show off: a "Try it on" mirror in the Collection Hall (the template has bare bodies to dress, `man()`), a photo spot.
+4. Duplicates: a trade table (swap 3 duplicates for a box of your choice) instead of only +30.
+5. More shop: customers who ask for a series, a display window, a helper who restocks.
+6. Bake the world for phones; voices; the owner's own 3D assets and environments when he sends them.
+7. The itch.io build (one file: inline grug.css and grug.js, everything else is in the page already) and its Draft page.
 8. Ask the owner before listing it in the Arcade (`arcade/arcade.js` `GAMES`): the storefront has no Games section
    for now.
 
