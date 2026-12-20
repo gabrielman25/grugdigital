@@ -92,7 +92,8 @@ const atlas = el('canvas', { width: AW, height: AH }), actx = atlas.getContext('
 const atlasTex = new THREE.CanvasTexture(atlas);
 Object.assign(atlasTex, { flipY: false, colorSpace: THREE.SRGBColorSpace, channel: 1, anisotropy: 4 });
 const state = { tone: '#ffaa60', nail: '#ff0000', sandals: false, shirt: null, pants: null, top: null, bottom: null, toes: 'As drawn', strap: '#2F4BE0', soleColor: '#f1ece0', shirtData: null, pantsData: null, footwear: 'none', bootTop: 0.35, shoeColor: {}, texLook: 'psx', shortTop: false };
-const neckSkin = { value: new THREE.Color(state.tone) };   // the skin inside the neck hole (see the body's shader)
+const neckSkin = { value: new THREE.Color(state.tone) };
+const hemU = { y: { value: 0.875 }, on: { value: 0 } };   // where the top ends (0.875 m, or 1.10 with the short top), and whether one is worn   // the skin inside the neck hole (see the body's shader)
 let bareShade = null, bareShadeShort = null;   // the naked texture's painted shading, baked into the strips (white = none), per layout
 // copy one template's sides into a strip row (any template size: scaled from 585 x 559), the rows' edges stretched into the gaps
 // Texture looks for shirts and pants (state.texLook):
@@ -195,6 +196,7 @@ function paintAtlas() {
   if (atlasTex.magFilter !== mag || atlasTex.minFilter !== min) { atlasTex.magFilter = mag; atlasTex.minFilter = min; atlasTex.dispose(); }
   actx.fillStyle = state.tone; actx.fillRect(SKIN_X, 0, CLEAR_X - SKIN_X, AH);
   neckSkin.value.set(state.tone);
+  hemU.y.value = state.shortTop ? 1.10 : 0.875; hemU.on.value = state.shirt && state.pants ? 1 : 0;
   atlasTex.needsUpdate = true;
   if (typeof showPanel === 'function') showPanel();
 }
@@ -249,16 +251,23 @@ body.material = new THREE.MeshToonMaterial({ map: atlasTex, gradientMap: ramp, a
 // The neck hole is cut here, as a smooth scoop, not along the mesh's edges (which made square corners): over the torso,
 // anything inside an ellipse around the neck (deep at the front, shallow at the back) is drawn as lit skin.
 body.material.onBeforeCompile = sh => {
-  sh.uniforms.neckSkin = neckSkin;
+  sh.uniforms.neckSkin = neckSkin; sh.uniforms.hemY = hemU.y; sh.uniforms.hemOn = hemU.on;
   sh.vertexShader = 'varying vec3 vRest;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
-  sh.fragmentShader = 'varying vec3 vRest;\nuniform vec3 neckSkin;\n' + sh.fragmentShader
+  sh.fragmentShader = 'varying vec3 vRest;\nuniform vec3 neckSkin;\nuniform float hemY, hemOn;\n' + sh.fragmentShader
     .replace('#include <map_fragment>', `#include <map_fragment>
     bool cloth = vMapUv.x < ${(SKIN_X / AW).toFixed(5)};
     float rz = mix(0.08, 0.175, smoothstep(-0.03, 0.06, vRest.z));         // glTF +z is the front: deep there, shallow at the back
     vec2 e = vec2(vRest.x / 0.145, (1.62 - vRest.y) / rz);
     float er = length(e), ew = fwidth(er) * 1.8;                           // the neckline's outline: about 2 px on screen
     if (cloth && vRest.y > 1.40 && er < 1.0) { diffuseColor.rgb = neckSkin; cloth = false; }
-    else if (cloth && vRest.y > 1.40 && er < 1.0 + ew) { diffuseColor.rgb = vec3(0.012, 0.010, 0.009); }`)
+    else if (cloth && vRest.y > 1.40 && er < 1.0 + ew) { diffuseColor.rgb = vec3(0.012, 0.010, 0.009); }
+    // the top's hem over the pants: a thin outline like the others, and a soft shadow just under it, so the top reads
+    // as a layer lapping over the pants
+    if (cloth && hemOn > 0.5 && abs(vRest.x) < 0.42) {
+      float dy = vRest.y - hemY, hw = fwidth(vRest.y) * 1.5;
+      if (dy > -hw && dy < hw * 0.35) diffuseColor.rgb = vec3(0.012, 0.010, 0.009);
+      else if (dy < 0.0 && dy > -0.025) diffuseColor.rgb *= mix(0.72, 1.0, smoothstep(0.0, 0.025, -dy));
+    }`)
     .replace('#include <opaque_fragment>', 'if (cloth) outgoingLight = diffuseColor.rgb;\n#include <opaque_fragment>');
 };
 try { [bareShade, bareShadeShort] = await Promise.all([loadImg('./bare-shading.png'), loadImg('./bare-shading-short.png')]); } catch (e) { console.warn('bare shading', e); }
@@ -364,9 +373,9 @@ function rot(b, qChar) {
   const pq = new THREE.Quaternion(); b.parent.getWorldQuaternion(pq);
   b.quaternion.copy(pq.clone().invert().multiply(wr).multiply(pq).multiply(rest[b.name]));
 }
-const ANIM = ['hips', 'spine', 'upper_leg.L', 'upper_leg.R', 'lower_leg.L', 'lower_leg.R', 'foot.L', 'foot.R', 'toes.L', 'toes.R', 'upper_arm.L', 'upper_arm.R', 'lower_arm.L', 'lower_arm.R'];
+const ANIM = ['hips', 'spine', 'chest', 'neck', 'head', 'upper_leg.L', 'upper_leg.R', 'lower_leg.L', 'lower_leg.R', 'foot.L', 'foot.R', 'toes.L', 'toes.R', 'upper_arm.L', 'upper_arm.R', 'lower_arm.L', 'lower_arm.R', 'hand.L', 'hand.R'].filter(n => B(n));
 const ARM_K = { bustOut: 0.10, hipsOut: 0.16, bellyOut: 0.06, hipsIn: 0.07, bustIn: 0.03, bellyIn: 0.10, handOut: 0.22 };
-const pose = { relaxed: true, walking: false, phase: 0, hands: 1, custom: false };
+const pose = { relaxed: true, clip: 'idle', t: 0, speed: 1, playing: true, loop: true, hands: 1, custom: false, get walking() { return this.clip === 'walk'; } };
 function armsDownAngle() {
   const hi = mi('Hips') - 1.25 * mi('HipsSlim'), bu = mi('Bust') - mi('BustFlat'), be = mi('Belly');
   return 1.22 - ARM_K.bustOut * Math.max(0, bu) - ARM_K.hipsOut * Math.max(0, hi) - ARM_K.bellyOut * Math.max(0, be)
@@ -414,8 +423,106 @@ function standSole() {
   }
   pin.needsUpdate = true;
 }
+// ---------- animations ----------
+// Each one is a function of how far through it is (p, 0..1) that turns the joints (in the character's own axes:
+// X across her, Y up, Z forward; a negative X turn swings a limb forward). Game-ready set: loops for idle, walk, run and
+// wave; one-shots for jump, slap and kick; death falls back and holds. Girly on purpose: hip sway, soft wrists, a heel kick.
+const TAU = Math.PI * 2;
+const sm = t => t * t * (3 - 2 * t);
+const seg = (p, a, b) => sm(Math.min(1, Math.max(0, (p - a) / (b - a))));        // eases 0 -> 1 over [a, b]
+const R = (n, q) => { const b = B(n); if (b) rot(b, q); };
+const qx = a => qa(X, a), qy = a => qa(Y, a), qz = a => qa(Z, a);
+const mul = (...qs) => qs.reduce((m, q) => m.multiply(q), new THREE.Quaternion());
+// an arm: down = how far below horizontal (the rest pose is the T), fwd = swing forward, out = away from the body (+),
+// elbow = forearm bend forward, wrist = hand bend
+function arm(side, down, fwd = 0, elbow = 0, wrist = 0, twist = 0) {
+  const sg = side === 'L' ? -1 : 1;
+  R('upper_arm.' + side, mul(qx(-fwd), qz(sg * down), qy(-sg * twist)));
+  if (elbow) R('lower_arm.' + side, qx(-elbow));
+  if (wrist) R('hand.' + side, qx(-wrist));
+}
+function leg(side, thigh, knee = 0, foot = 0, out = 0) {
+  R('upper_leg.' + side, mul(qx(thigh), qz((side === 'L' ? 1 : -1) * out))); R('lower_leg.' + side, qx(knee)); R('foot.' + side, qx(foot));
+}
+const CLIPS = {
+  idle: { dur: 3.4, loop: true, fn(p, D, P) {
+    const s = Math.sin(p * TAU), s2 = Math.sin(p * TAU * 2);
+    R('hips', mul(qz(0.07 * s), qy(0.05 * s)));                  // weight shifts from hip to hip
+    R('spine', qz(-0.05 * s)); R('chest', qz(-0.03 * s)); R('head', mul(qz(0.06 * s + 0.04), qx(0.03 * s2)));
+    leg('L', -0.03 + 0.05 * Math.max(0, -s), 0.10 * Math.max(0, -s), -0.05 * Math.max(0, -s));
+    leg('R', -0.03 + 0.05 * Math.max(0, s), 0.10 * Math.max(0, s), -0.05 * Math.max(0, s));
+    arm('L', D + 0.03 * s2, 0.06, 0.18, 0.15); arm('R', D - 0.03 * s2, 0.06, 0.18, 0.15);
+    P.bob = -0.006 * Math.abs(s);
+  } },
+  walk: { dur: 1.05, loop: true, fn(p, D, P) {
+    const a = p * TAU, s = Math.sin(a), c = Math.cos(a);
+    P.bob = 0.022 * Math.cos(2 * a) - 0.012;
+    R('hips', mul(qy(0.12 * s), qz(0.09 * s))); R('spine', mul(qy(-0.16 * s), qz(-0.06 * s))); R('head', qz(-0.03 * s));
+    for (const [side, sg] of [['L', 1], ['R', -1]]) {
+      const th = -0.42 * s * sg, kn = 0.08 + 0.75 * Math.max(0, c * sg);
+      leg(side, th, kn, -(th + kn) * 0.85, -0.04);                 // a little crossover: a catwalk line
+    }
+    arm('L', D - 0.05, -0.36 * s, 0.30, 0.25); arm('R', D - 0.05, 0.36 * s, 0.30, 0.25);
+  } },
+  run: { dur: 0.62, loop: true, fn(p, D, P) {
+    const a = p * TAU, s = Math.sin(a), c = Math.cos(a);
+    P.bob = 0.05 * Math.abs(Math.cos(a)) - 0.02;
+    R('hips', mul(qy(0.16 * s), qz(0.07 * s))); R('spine', mul(qx(0.16), qy(-0.2 * s))); R('head', qx(-0.12));
+    for (const [side, sg] of [['L', 1], ['R', -1]]) {
+      const th = -0.75 * s * sg, kn = 0.25 + 1.35 * Math.max(0, c * sg);
+      leg(side, th, kn, -(th + kn) * 0.6 + 0.2);
+    }
+    // girly run: elbows bent, forearms swinging out to the sides, loose wrists
+    arm('L', D - 0.25, -0.5 * s, 1.25, 0.5, 0.35 + 0.25 * s); arm('R', D - 0.25, 0.5 * s, 1.25, 0.5, 0.35 - 0.25 * s);
+  } },
+  jump: { dur: 1.15, loop: false, fn(p, D, P) {
+    const crouch = seg(p, 0, 0.22) * (1 - seg(p, 0.22, 0.34)) + seg(p, 0.78, 0.86) * (1 - seg(p, 0.86, 1));
+    const air = seg(p, 0.28, 0.4) * (1 - seg(p, 0.66, 0.8));
+    const h = p > 0.3 && p < 0.8 ? Math.sin(Math.PI * (p - 0.3) / 0.5) : 0;
+    P.lift = 0.42 * h - 0.09 * crouch;
+    R('spine', qx(0.35 * crouch - 0.1 * air)); R('head', qx(-0.1 * air));
+    for (const side of ['L', 'R']) leg(side, -0.6 * crouch + 0.1 * air, 1.1 * crouch + 1.5 * air, -0.5 * crouch + 0.3 * air);   // heels kick up behind
+    const up = air * 2.6;                                         // arms up in a V
+    arm('L', D - up - 0.3 * crouch, 0.5 * crouch, 0.3, 0.3); arm('R', D - up - 0.3 * crouch, 0.5 * crouch, 0.3, 0.3);
+  } },
+  wave: { dur: 1.6, loop: true, fn(p, D, P) {
+    const s = Math.sin(p * TAU * 2);
+    R('hips', qz(0.08)); R('spine', qz(-0.06)); R('head', mul(qz(0.12), qy(-0.1)));
+    leg('L', 0.02, 0.15, -0.1); leg('R', -0.03, 0, 0);
+    arm('L', D, 0.05, 0.2, 0.15);
+    arm('R', -0.55, 0.95, 0, 0);                                   // up and forward, beside the face ...
+    R('lower_arm.R', mul(qx(-0.5), qz(-0.6 + 0.5 * s))); R('hand.R', qz(-0.3 * s));   // ... waving from the elbow
+  } },
+  slap: { dur: 0.95, loop: false, fn(p, D, P) {
+    const wind = seg(p, 0, 0.3) * (1 - seg(p, 0.3, 0.45)), hit = seg(p, 0.3, 0.45) * (1 - seg(p, 0.65, 1));
+    R('hips', qy(0.25 * wind - 0.35 * hit)); R('spine', qy(0.3 * wind - 0.45 * hit)); R('head', mul(qy(-0.1 * hit), qz(0.08 * wind)));
+    leg('L', -0.05 * hit, 0.1, 0); leg('R', 0.05 * wind, 0.12 * wind, 0);
+    arm('L', D - 0.1, 0.15, 0.6 * (wind + hit), 0.2);
+    // right hand: up and back, then a flat swing across
+    arm('R', D - 1.1 * wind - 0.95 * hit, 0.1 * wind + 1.2 * hit, 0.9 * wind + 0.15 * hit, 0, -0.9 * wind + 0.9 * hit);
+  } },
+  kick: { dur: 1.1, loop: false, fn(p, D, P) {
+    const up = seg(p, 0.12, 0.4) * (1 - seg(p, 0.62, 0.9)), snap = seg(p, 0.32, 0.45) * (1 - seg(p, 0.55, 0.75));
+    R('hips', qz(-0.08 * up)); R('spine', mul(qx(-0.25 * up), qz(0.1 * up))); R('head', qx(0.1 * up));
+    leg('R', -1.45 * up, 1.3 * up * (1 - snap), 0.4 * up);          // knee up, then the leg snaps straight
+    leg('L', 0.05 * up, 0.12 * up, -0.05 * up);
+    arm('L', D - 0.9 * up, -0.2 * up, 0.3, 0.3); arm('R', D - 0.7 * up, 0.4 * up, 0.4, 0.3);   // out for balance
+  } },
+  death: { dur: 1.9, loop: false, hold: true,
+    pitch: p => -1.52 * seg(p, 0.28, 0.75) + 0.05 * seg(p, 0.75, 0.82) * (1 - seg(p, 0.82, 0.95)),   // she falls on her back
+    fn(p, D, P) {
+      const hit = seg(p, 0, 0.12) * (1 - seg(p, 0.12, 0.4)), fall = seg(p, 0.28, 0.75), flop = seg(p, 0.7, 0.85);
+      P.lift = 0.17 * fall;
+      R('spine', qx(-0.4 * hit - 0.06 * fall)); R('head', qx(-0.5 * hit + 0.12 * fall - 0.15 * flop));
+      leg('L', -0.12 * fall, 0.38 * fall - 0.2 * flop, 0.25 * fall); leg('R', 0.02 * fall, 0.1 * fall, 0.35 * fall, 0.1 * fall);
+      arm('L', D - 0.8 * hit - 1.1 * fall + 0.3 * flop, -0.4 * hit, 0.3 + 0.4 * flop, 0.3); arm('R', D - 0.6 * hit - 1.3 * fall + 0.3 * flop, -0.5 * hit, 0.2, 0.3);
+    } },
+};
 function ground(bob) { root.position.y = (state.sandals && sole ? standLift : FLOOR_LIFT) + bob; }
 function animate() {
+  root.rotation.order = 'YXZ';
+  { const c = CLIPS[pose.clip]; root.rotation.x = c && c.pitch ? c.pitch(c.loop || pose.t < c.dur ? (pose.t % c.dur) / c.dur : 1) : 0; }
+  root.updateMatrixWorld(true);
   root.getWorldQuaternion(rq);
   for (const n of ['hand.L', 'hand.R']) B(n).scale.setScalar(pose.hands);
   setMorph('SandalPlatform', state.sandals ? sandal.platform : 0);
@@ -430,24 +537,13 @@ function animate() {
       for (const n of ANIM) B(n).quaternion.copy(rest[B(n).name]);
     }
   }
-  let bob = 0, swing = 0;
-  if (pose.walking) {
-    const p = pose.phase, s = Math.sin(p), c = Math.cos(p);
-    bob = 0.022 * Math.cos(2 * p) - 0.012;
-    rot(B('hips'), qa(Y, 0.10 * s)); rot(B('spine'), qa(Y, -0.14 * s));
-    for (const [side, sg] of [['L', 1], ['R', -1]]) {
-      const thigh = -0.42 * s * sg, knee = 0.08 + 0.75 * Math.max(0, c * sg);
-      rot(B('upper_leg.' + side), qa(X, thigh)); rot(B('lower_leg.' + side), qa(X, knee)); rot(B('foot.' + side), qa(X, -(thigh + knee) * 0.85));
-    }
-    swing = 0.38 * s;
-  }
+  const D = armsDownAngle();
+  const c = CLIPS[pose.clip], p = c ? (pose.t % c.dur) / c.dur : 0;
+  const P = { bob: 0, lift: 0, pitch: 0 };
+  if (c) c.fn(c.loop || pose.t < c.dur ? p : 1, D, P);
+  else if (pose.relaxed) { arm('L', D); arm('R', D); }
   if (state.sandals && sandal.heel > 0) { const th = HEEL_MAX * sandal.heel; for (const side of ['L', 'R']) { rot(B('foot.' + side), qa(X, th)); rot(B('toes.' + side), qa(X, -th)); } }
-  ground(bob);
-  if (pose.relaxed || pose.walking) {
-    const D = armsDownAngle();
-    rot(B('upper_arm.L'), qa(X, swing).multiply(qa(Z, -D))); rot(B('upper_arm.R'), qa(X, -swing).multiply(qa(Z, D)));
-    if (pose.walking) { rot(B('lower_arm.L'), qa(X, -0.25)); rot(B('lower_arm.R'), qa(X, -0.25)); }
-  }
+  ground(P.bob + P.lift);
 }
 
 // ---------- UI pieces in the brand kit ----------
@@ -599,15 +695,36 @@ renderer.domElement.addEventListener('pointerdown', e => {
   ray.setFromCamera(ptr, camera); const hit = ray.intersectObjects(dots)[0];
   if (hit) { dots.forEach(d => d.material.color.set('#9BE338')); hit.object.material.color.set('#1F1A17'); tc.attach(hit.object.userData.bone); }
 });
-const viewBtns = pills($('#viewToggles'), [['walk', 'Walk'], ['arms', 'Arms down'], ['spin', 'Turntable'], ['outline', 'Outline']], null, (v, on) => {
-  if (v === 'walk') { pose.walking = on; if (on) { pose.custom = false; tc.detach(); } }
+const viewBtns = pills($('#viewToggles'), [['arms', 'Arms down'], ['spin', 'Turntable'], ['outline', 'Outline']], null, (v, on) => {
   if (v === 'arms') pose.relaxed = on;
   if (v === 'spin') spin = on;
   if (v === 'outline') { outlineOn = on; root.traverse(o => { if (o.userData.outline) o.userData.outline.visible = on && o.visible; }); scene.traverse(o => { if (o.userData.isOutline) o.visible = on; }); }
 }, true);
-viewBtns[1].classList.add('is-on'); viewBtns[3].classList.add('is-on');
+viewBtns[0].classList.add('is-on'); viewBtns[2].classList.add('is-on');
+// the animation panel: pick one, play / pause, loop, speed, and a position slider that stops on any frame
+const animUI = (() => {
+  const host = $('#animUI'), NAMES = [['none', 'Still'], ['idle', 'Idle'], ['walk', 'Walk'], ['run', 'Run'], ['jump', 'Jump'], ['wave', 'Wave'], ['slap', 'Slap'], ['kick', 'Kick'], ['death', 'Death']];
+  const row = el('div', { class: 'wb-pills' }); host.append(row);
+  const btns = pills(row, NAMES, pose.clip, v => pick(v));
+  const ctl = el('div', { class: 'wb-anim' }); host.append(ctl);
+  const play = el('button', { class: 'g-btn g-btn--primary g-btn--sm', id: 'animPlay' });
+  const loopB = el('button', { class: 'g-pill g-pill--line is-on', textContent: 'Loop' });
+  ctl.append(play, loopB);
+  const speed = slider(host, 'Speed', 10, 200, 100, v => (v / 100).toFixed(1) + '×', v => { pose.speed = v / 100; }, 'animSpeed');
+  const pos = slider(host, 'Position', 0, 1000, 0, v => Math.round(v / 10) + '%', v => { const c = CLIPS[pose.clip]; if (!c) return; pose.playing = false; pose.t = c.dur * v / 1000; sync(); });
+  pos.addEventListener('pointerdown', () => { pose.playing = false; sync(); });
+  function sync() { play.innerHTML = pose.playing ? 'Pause' : '<i data-g-icon="play"></i>Play'; if (window.GRUG && GRUG.hydrate) GRUG.hydrate(ctl); }
+  function pick(v) { pose.clip = v; pose.t = 0; pose.playing = v !== 'none'; if (v !== 'none') { pose.custom = false; tc.detach(); }
+    btns.forEach((b, i) => b.classList.toggle('is-on', NAMES[i][0] === v)); tick(); sync(); }
+  function tick() { const c = CLIPS[pose.clip]; if (!c) return; const f = c.loop ? (pose.t % c.dur) / c.dur : Math.min(1, pose.t / c.dur);
+    pos.value = Math.round(f * 1000); pos.nextSibling.textContent = Math.round(f * 100) + '%'; }
+  play.onclick = () => { const c = CLIPS[pose.clip]; if (!c) return; if (!pose.playing && !c.loop && pose.t >= c.dur) pose.t = 0; pose.playing = !pose.playing; sync(); };
+  loopB.onclick = () => { pose.loop = !pose.loop; loopB.classList.toggle('is-on', pose.loop); };
+  sync();
+  return { pick, tick, sync };
+})();
 pills($('#poseTools'), [['pose', 'Pose mode'], ['reset', 'Reset pose']], null, (v, on) => {
-  if (v === 'pose') { poseMode = on; dots.forEach(d => d.visible = on); if (on) { pose.custom = true; pose.walking = false; viewBtns[0].classList.remove('is-on'); } else tc.detach(); }
+  if (v === 'pose') { poseMode = on; dots.forEach(d => d.visible = on); if (on) { pose.custom = true; animUI.pick('none'); } else tc.detach(); }
   if (v === 'reset') { pose.custom = false; animate(); pose.custom = poseMode; tc.detach(); document.querySelectorAll('#poseTools .g-pill')[1].classList.remove('is-on'); }
 }, true);
 
@@ -777,7 +894,12 @@ window.__wip = { drape, atlasTex, pose, camera, controls, renderer, setMorph, sa
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
   if (spin) root.rotation.y += dt * 0.6;
-  if (pose.walking) pose.phase += dt * Math.PI * 2 * 0.95;
+  const c = CLIPS[pose.clip];
+  if (c && pose.playing && !pose.custom) {
+    pose.t += dt * pose.speed;
+    if (!c.loop && pose.t >= c.dur) { if (pose.loop && !c.hold) pose.t = 0; else { pose.t = c.dur; pose.playing = false; animUI.sync(); } }
+    animUI.tick();
+  }
   animate();
   if (poseMode) for (const d of dots) { d.userData.bone.getWorldPosition(_wp); d.position.copy(_wp); }
   controls.update(); renderer.render(scene, camera);

@@ -42,6 +42,18 @@ wardrobe pieces and uploads work as they are.
 - **Texture looks** (`state.texLook`): PSX (half size, 16 levels a channel, 4 x 4 ordered dither, square texels), N64
   (a third of the size, 32 levels, soft and blurred, trilinear) or Clean.
 
+- **Hem:** where a top ends over the pants (0.875 m, or 1.10 with the short top) the shader draws a thin outline and a soft
+  shadow just below it, so the top reads as a layer over the pants.
+- **Experimental short top** (Clothes → Experimental): a third UV set (`RobloxShort`, `TEXCOORD_2`, written by
+  `uv_step.py` with `HEM` = 1.10) where everything below the hem belongs to the legs, so the pants run on from just above
+  the butt. The page only switches the atlas to that UV set and its own bare shading (`bare-shading-short.png`).
+
+## Animations
+
+`CLIPS` in `wip.js`: idle, walk, run and wave loop; jump, slap and kick play once (or loop); death falls back and holds.
+Each is a function of how far through it is (0..1) that turns the joints in the character's own axes (`arm`, `leg`, `R`).
+The Move tab picks one, plays or pauses it, sets the speed, and its Position slider stops on any frame.
+
 ## Footwear
 
 Sandals use the footbed (`SandalSole`) and the strap. Boots, sneakers and slippers use the same footbed under one shell,
