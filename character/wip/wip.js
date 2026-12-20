@@ -151,6 +151,29 @@ function drawStrip(x, img, set, sides, y) {
     x.drawImage(img, rx * k, (ry + rh - 1) * kh, rw * k, 1, dx, y + ROW, rw + 2, 4);
     dx += rw + 2; }
 }
+// Panels of a template often don't match at their edges (a light front, a dark side): blur a short band across every
+// join in every strip, so a change of colour fades instead of showing as a hard seam.
+const SEAM_W = 10, SEAM_BLUR = 4;
+const seamTmp = el('canvas', { width: 2 * SEAM_W + 4 * SEAM_BLUR, height: ROW + 8 }), seamCtx = seamTmp.getContext('2d');
+const seamOut = el('canvas', { width: 2 * SEAM_W, height: ROW + 8 }), seamOutCtx = seamOut.getContext('2d');
+const seamMask = (() => { const g = seamOutCtx.createLinearGradient(0, 0, 2 * SEAM_W, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); return g; })();
+function featherSeams() {
+  const pad = 2 * SEAM_BLUR, w = 2 * SEAM_W;
+  for (const [, y, , set, sides] of STRIPS) {
+    let dx = 0;
+    for (let i = 0; i < sides.length - 1; i++) {
+      dx += TPL[set][sides[i]][2];
+      const x0 = dx - SEAM_W;
+      seamCtx.clearRect(0, 0, seamTmp.width, seamTmp.height);
+      seamCtx.drawImage(atlas, x0 - pad, y - 4, w + 2 * pad, ROW + 8, 0, 0, w + 2 * pad, ROW + 8);
+      seamOutCtx.clearRect(0, 0, w, ROW + 8);
+      seamOutCtx.filter = `blur(${SEAM_BLUR}px)`; seamOutCtx.drawImage(seamTmp, -pad, 0); seamOutCtx.filter = 'none';
+      seamOutCtx.globalCompositeOperation = 'destination-in'; seamOutCtx.fillStyle = seamMask; seamOutCtx.fillRect(0, 0, w, ROW + 8);
+      seamOutCtx.globalCompositeOperation = 'source-over';
+      actx.drawImage(seamOut, x0, y - 4);
+    }
+  }
+}
 function paintAtlas() {
   actx.clearRect(0, 0, AW, AH);
   actx.fillStyle = state.tone; actx.fillRect(0, 0, CLEAR_X, AH);              // bare skin under everything
@@ -159,6 +182,7 @@ function paintAtlas() {
   if (state.pants) drawStrip(actx, look(state.pants), 'torso', 'BRFLB', 4);       // the pants' torso, under the shirt
   for (const [, y, from, set, sides] of STRIPS) if (state[from]) drawStrip(actx, look(state[from]), set, sides, y);
   actx.imageSmoothingEnabled = true;
+  if (state.shirt || state.pants) featherSeams();
   const mag = state.texLook === 'psx' ? THREE.NearestFilter : THREE.LinearFilter;
   const min = state.texLook === 'psx' ? THREE.NearestMipmapNearestFilter : THREE.LinearMipmapLinearFilter;   // N64 and clean: trilinear
   if (atlasTex.magFilter !== mag || atlasTex.minFilter !== min) { atlasTex.magFilter = mag; atlasTex.minFilter = min; atlasTex.dispose(); }
@@ -347,6 +371,7 @@ const sandal = { platform: 0, heel: 0 };
 // point of the footbed sits on it, and give every bottom vertex the offset (solePin) that lays it flat there. Done again
 // only when something that shapes the standing pose changes; a walk then carries the finished sandal with the foot.
 const FLOOR = FLOOR_LIFT;
+const drape = { k: 0.4 };   // how strongly a top hangs from the bust (ShirtDrape): softens the crease; full strength flattened the breasts
 let standLift = FLOOR_LIFT, standKey = '';
 const _m4 = new THREE.Matrix4(), _sk = new THREE.Matrix4(), _v4 = new THREE.Vector3();
 function skinMatrix(mesh, i, out) {     // object space (after morphs) -> world, for vertex i
@@ -387,7 +412,7 @@ function animate() {
   root.getWorldQuaternion(rq);
   for (const n of ['hand.L', 'hand.R']) B(n).scale.setScalar(pose.hands);
   setMorph('SandalPlatform', state.sandals ? sandal.platform : 0);
-  setMorph('ShirtDrape', state.shirt ? Math.max(0, 1 - mi('BustFlat')) : 0);
+  setMorph('ShirtDrape', state.shirt ? drape.k * Math.max(0, 1 - mi('BustFlat')) : 0);
   if (pose.custom) { ground(0); return; }
   for (const n of ANIM) B(n).quaternion.copy(rest[B(n).name]);
   if (state.sandals && sole) {     // the standing pose decides the footbed: only when its shape could have changed
@@ -738,7 +763,7 @@ const _wp = new THREE.Vector3();
 $('#stats').textContent = `${bodyParts.reduce((t, m) => t + m.geometry.index.count / 3, 0).toLocaleString()} triangles`;
 status('');
 const clock = new THREE.Clock();
-window.__wip = { atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
+window.__wip = { drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
   render: () => { animate(); controls.update(); renderer.render(scene, camera); } };
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);

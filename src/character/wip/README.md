@@ -33,9 +33,12 @@ wardrobe pieces and uploads work as they are.
 - **Arms and legs:** much thinner than Roblox limbs, so each shows `LIMB_K` of its strip, centred on its outer side,
   with a seam down the inner side (under the arm, between the legs).
 - **Neck hole:** cut in the body's shader as a smooth scoop with a thin outline (`neckSkin`), not along mesh edges.
-- **The shirt at the bust:** the `ShirtDrape` shape key (on with a top, faded by BustFlat) pulls the cleavage, the crease
-  under the bust and the hollow above it forward to the front envelope, so the shirt hangs straight. The old outfit
+- **The shirt at the bust:** the `ShirtDrape` shape key (on with a top at `drape.k` = 0.4, faded by BustFlat) pulls the
+  cleavage, the crease under the bust and the hollow above it toward the front envelope. At full strength it flattened
+  the breasts into slabs, so the page uses it at 0.4: the crease softens and the breasts stay round. The old outfit
   panel (`ShirtPanel`) stays hidden. Outlines are pushed out along the shaped (morph) normals, so the drape leaves no line.
+- **Panel joins:** `featherSeams()` blurs a short band across every join between a template's panels in the strips, so a
+  light front next to a dark side fades instead of showing a hard seam.
 - **Texture looks** (`state.texLook`): PSX (half size, 16 levels a channel, 4 x 4 ordered dither, square texels), N64
   (a third of the size, 32 levels, soft and blurred, trilinear) or Clean.
 

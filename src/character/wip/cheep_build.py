@@ -474,7 +474,7 @@ def _drape():
         key_ = round(c.x, 3); h = cache.get(key_) or cache.setdefault(key_, envelope(key_))
         ye = at(h, c.z)
         if ye is None or c.y <= ye: continue
-        w = sstep(1.12, 1.19, c.z) * (1 - sstep(1.42, 1.47, c.z)) * (1 - sstep(0.15, 0.23, abs(c.x))) * sstep(-0.02, -0.10, c.y)
+        w = sstep(1.12, 1.19, c.z) * (1 - sstep(1.42, 1.47, c.z)) * (1 - sstep(0.07, 0.22, abs(c.x))) * sstep(-0.02, -0.10, c.y)
         disp[i] = (ye - c.y) * w; full[i] = ye - c.y
     nb = collections.defaultdict(set)
     for e in me.edges:
