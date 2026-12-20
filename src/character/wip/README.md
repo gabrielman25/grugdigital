@@ -166,3 +166,22 @@ Keychain (with Next charm).
   and is skinned to the hips and both thighs (front and back follow both, the sides the nearer); the sleeves are cones
   on the forearm bones; the belt rides the hips bone (`rigid`: the bone's inverse bind matrix), its keychain a damped
   pendulum that leans out over the hip. Rebuilt 150 ms after a slider, the layout or the texture look changes (`sync`).
+
+- **Skirt and dress sliders**: Length (mini to floor), Fit (tight to loose: ease over the hips) and Poof (the flare).
+- **Underwear**: a bra when the top is None, briefs (from 0.97 m to 0.80 m) under a skirt, a dress or no bottom, in the
+  Underwear colour (white, black, pink, the theme's colours or any colour). With only a bra the bust panel, drape and
+  top's hem line stay off (`state.braOnly`).
+- **Bell sleeves** stop 1.5 cm short of the hand, so the hand never comes through the hem.
+- **The bust panel** (the ShirtPanel part of body.glb) is shown again with any top, made or from the wardrobe: the
+  shirt spans from the bust down instead of being painted onto it, with the drape at 0.4 softening the crease.
+
+## Backdrops and soft edges (Move tab)
+
+**Backdrop**: Plain, Photo studio, City centre, Park trail (modules in `character/wip/scenes/<id>.js`, loaded when
+picked: `build(THREE, { renderer })` returns the group, background, fog, the light to set the page's sun and sky to, an
+optional `update(dt, t)` and `dispose()`; `scenes/view.html?scene=<id>` is a test bench with a stand-in figure), and
+**Chroma key** (no floor, one flat colour: green, blue, magenta, white, black or any). Saved in the JSON as
+`view.backdrop` and `view.chroma`.
+
+**Soft edges** (the game kit's look): a rim that catches the sun and a little sheen (`soft()`, one shader patch) on the
+sandals, shoes, belt, head, hair and extras. Saved as `view.softEdges`.

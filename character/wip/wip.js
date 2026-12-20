@@ -37,7 +37,7 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color('#EFEFEF');
 const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 60); camera.position.set(0.9, 1.35, 4.6);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 1.0, 0); controls.enableDamping = true; controls.minDistance = 0.6; controls.maxDistance = 9;
-scene.add(new THREE.HemisphereLight('#ffffff', '#8a8a92', 1.7));
+const hemi = new THREE.HemisphereLight('#ffffff', '#8a8a92', 1.7); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffffff', 2.0);
 sun.position.set(2.5, 4, 3); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, { left: -1.5, right: 1.5, top: 2.5, bottom: -0.5 }); sun.shadow.bias = -0.0005;
@@ -50,6 +50,18 @@ new ResizeObserver(resize).observe(view); resize();
 // toon ramp and the outline every piece gets
 const ramp = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 215, 215, 215, 255, 255, 255, 255, 255]), 3, 1);
 ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
+// Soft edges (the game kit's look, a toggle): a rim where the surface turns away catches the sun, plus a little sheen
+const softU = { on: { value: 0 }, sun: { value: new THREE.Vector3(0.5, 0.7, 0.5) } };
+function soft(mat) {
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => { if (prev) prev.call(mat, sh, r); sh.uniforms.softOn = softU.on; sh.uniforms.softSun = softU.sun;
+    sh.fragmentShader = 'uniform float softOn;\nuniform vec3 softSun;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `if (softOn > 0.5) {
+    vec3 Vd = normalize(vViewPosition); float rim = pow(1.0 - clamp(dot(normal, Vd), 0.0, 1.0), 2.5), lit = max(dot(normal, softSun), 0.0);
+    outgoingLight += diffuseColor.rgb * rim * (0.2 + 0.6 * lit) + vec3(pow(max(dot(normal, normalize(softSun + Vd)), 0.0), 40.0) * 0.12); }
+#include <opaque_fragment>`); };
+  const key = (prev ? prev.toString() : '') + '|soft'; mat.customProgramCacheKey = () => key;   // one program per wrapped shader
+  return mat;
+}
 const OUTLINE = 0.006;                                // outline thickness in metres
 function outlineMat(width, map) {
   const m = new THREE.MeshBasicMaterial({ color: '#1F1A17', side: THREE.BackSide, map: map || null, alphaTest: map ? 0.5 : 0 });
@@ -69,7 +81,7 @@ function styleTree(root) {
     const src = Array.isArray(o.material) ? o.material[0] : o.material;
     const map = src.map || null;
     if (map) map.colorSpace = THREE.SRGBColorSpace;
-    o.material = new THREE.MeshToonMaterial({ map, color: map ? 0xffffff : (src.color || 0xffffff), gradientMap: ramp, alphaTest: src.alphaTest || (src.transparent ? 0.5 : 0), side: src.side });
+    o.material = soft(new THREE.MeshToonMaterial({ map, color: map ? 0xffffff : (src.color || 0xffffff), gradientMap: ramp, alphaTest: src.alphaTest || (src.transparent ? 0.5 : 0), side: src.side }));
     o.castShadow = true;
     const s = new THREE.Vector3(); o.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), s);
     const ol = new THREE.Mesh(o.geometry, outlineMat(OUTLINE / Math.max(1e-4, (s.x + s.y + s.z) / 3), (src.alphaTest || src.transparent) ? map : null));
@@ -104,7 +116,7 @@ const flareCv = el('canvas', { width: AW, height: AH }), fctx = flareCv.getConte
 const maskCv = el('canvas', { width: AW, height: AH }), mctx = maskCv.getContext('2d');
 for (const t of [bareTex, flareTex]) Object.assign(t, { flipY: false, colorSpace: THREE.SRGBColorSpace, channel: 1, anisotropy: 4 });
 const flareU = { flareOn: { value: 0 }, flareTop: { value: FLARE_TOP }, flareLow: { value: 0.05 }, flareHem: { value: -1 }, flareLoose: { value: 0 }, flareK: { value: 0.05 }, flareC: { value: new THREE.Vector4(0.148, 0, -0.148, 0) }, bareMap: { value: bareTex } };
-const state = { tone: '#ffaa60', nail: '#ff0000', sandals: false, shirt: null, pants: null, top: null, bottom: null, toes: 'As drawn', strap: '#2F4BE0', soleColor: '#f1ece0', shirtData: null, pantsData: null, footwear: 'none', bootTop: 0.35, shoeColor: {}, texLook: 'psx', shortTop: true, tightCalves: false, flare: 0.05, flareTop: FLARE_TOP, flareLen: 1, flareLoose: 0 };
+const state = { tone: '#ffaa60', nail: '#ff0000', sandals: false, shirt: null, pants: null, top: null, bottom: null, toes: 'As drawn', strap: '#2F4BE0', soleColor: '#f1ece0', shirtData: null, pantsData: null, footwear: 'none', bootTop: 0.35, shoeColor: {}, texLook: 'psx', shortTop: true, backdrop: 'plain', chroma: '#00b140', softEdges: false, tightCalves: false, flare: 0.05, flareTop: FLARE_TOP, flareLen: 1, flareLoose: 0 };
 const neckSkin = { value: new THREE.Color(state.tone) };
 const hemU = { y: { value: 0.875 }, on: { value: 0 }, top: { value: 0 } };   // where the top ends (0.875 m, or 1.10 with the short top), and whether one is worn   // the skin inside the neck hole (see the body's shader)
 let bareShade = null, bareShadeShort = null;   // the naked texture's painted shading, baked into the strips (white = none), per layout
@@ -218,7 +230,8 @@ function paintAtlas() {
   showFlare();
   if (clothes) clothes.sync();
   neckSkin.value.set(state.tone);
-  hemU.y.value = state.shortTop ? 1.10 : 0.875; hemU.on.value = state.shirt && state.pants ? 1 : 0; hemU.top.value = state.shirt ? 1 : 0;
+  const topOn = state.shirt && !state.braOnly;
+  hemU.y.value = state.shortTop ? 1.10 : 0.875; hemU.on.value = topOn && state.pants ? 1 : 0; hemU.top.value = topOn ? 1 : 0;
   atlasTex.needsUpdate = true;
   if (typeof showPanel === 'function') showPanel();
 }
@@ -369,6 +382,7 @@ function showFlare() {
 }
 if (sole) { sole.geometry.setAttribute('soleFlag', sole.geometry.attributes.uv.clone()); sole.geometry.setAttribute('solePin', new THREE.BufferAttribute(new Float32Array(sole.geometry.attributes.position.count * 3), 3)); soleMat.onBeforeCompile = pinSole; sole.material = soleMat; }
 if (strap) strap.material = strapMat;
+soft(soleMat); soft(strapMat); soft(shoeMat);
 for (const m of bodyParts) {
   const map = (m === body || m === panel) ? atlasTex : m === flareM ? flareTex : null;
   const mat = outlineMat(OUTLINE, map);
@@ -384,8 +398,9 @@ for (const m of bodyParts) {
 }
 // skinned and reshaped by the sliders, the parts can leave the box three.js would cull them by: never cull them
 root.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
-// the old bust panel stays hidden: with a top on, the ShirtDrape shape makes the body itself hang like a shirt
-function showPanel() { if (!panel || !panel.userData.outline) return; panel.visible = false; panel.userData.outline.visible = false; }
+// the bust's shirt panel: with a top on, the shirt spans from the bust down instead of being painted onto it (with the
+// ShirtDrape shape softening the crease); hidden with no top, or with only a bra (made clothes)
+function showPanel() { if (!panel || !panel.userData.outline) return; const on = !!state.shirt && !state.braOnly; panel.visible = on; panel.userData.outline.visible = on && outlineOn; }
 // footwear: 'none', 'sandals' (footbed + strap), or a shoe from SHOES (footbed + the shell)
 const SHOES = {   // cut: the shell's top (m, rest pose); puff: how far out; colours: upper, sole, cuff
   boots: { cut: null, puff: 0.005, upper: '#3b2418', sole: '#1F1A17', band: 0.03 },
@@ -782,7 +797,7 @@ function animate() {
   root.getWorldQuaternion(rq);
   for (const n of ['hand.L', 'hand.R']) B(n).scale.setScalar(pose.hands);
   setMorph('SandalPlatform', state.sandals ? sandal.platform : 0);
-  setMorph('ShirtDrape', state.shirt ? drape.k * Math.max(0, 1 - mi('BustFlat')) : 0);
+  setMorph('ShirtDrape', state.shirt && !state.braOnly ? drape.k * Math.max(0, 1 - mi('BustFlat')) : 0);
   if (pose.custom) { if (pose.held && pose.held.y !== undefined) root.position.y = pose.held.y; else ground(0); return; }
   for (const n of ANIM) B(n).quaternion.copy(rest[B(n).name]);
   if (state.sandals && sole) {     // the standing pose decides the footbed: only when its shape could have changed
@@ -913,7 +928,7 @@ slider(flareRow, 'Thigh fit', 0, 100, Math.round(state.flareLoose / 0.03 * 100),
 slider(flareRow, 'Hem width', 0, 100, Math.round(state.flare / 0.08 * 100), v => v === 0 ? 'Straight' : v, v => { state.flare = v / 100 * 0.08; showFlare(); }, 'flare');
 slider(flareRow, 'Length', 0, 100, Math.round(state.flareLen * 100), v => v === 100 ? 'Ankle' : v === 0 ? 'Knee' : v, v => { state.flareLen = v / 100; showFlare(); }, 'flareLen');
 // made clothes (clothes.js): what it needs from the page
-clothes = makeClothes({ THREE, state, el, $, pills, slider, toast, body, B, root, morphed, ramp, outlineMat, OUTLINE, TPL, AW, CLEAR_X, paintAtlas,
+clothes = makeClothes({ THREE, soft, state, el, $, pills, slider, toast, body, B, root, morphed, ramp, outlineMat, OUTLINE, TPL, AW, CLEAR_X, paintAtlas,
   getFrame: () => { try { return W; } catch (e) { return null; } }, outlineOn: () => outlineOn, wardClear: () => WARD.clear && WARD.clear(),
   setLegs: o => { state.tightCalves = !!o.tight; tightBtn.classList.toggle('is-on', state.tightCalves); flareRow.hidden = state.tightCalves;
     if (!o.tight) { if (o.width != null) setSlider('flare', Math.round(o.width * 100)); if (o.from != null) setSlider('flareTop', Math.round(o.from * 100)); if (o.loose != null) setSlider('flareLoose', Math.round(o.loose * 100)); setSlider('flareLen', 100); }
@@ -980,9 +995,54 @@ renderer.domElement.addEventListener('pointerdown', e => {
 const viewBtns = pills($('#viewToggles'), [['arms', 'Arms down'], ['spin', 'Turntable'], ['outline', 'Outline']], null, (v, on) => {
   if (v === 'arms') pose.relaxed = on;
   if (v === 'spin') spin = on;
-  if (v === 'outline') { outlineOn = on; root.traverse(o => { if (o.userData.outline) o.userData.outline.visible = on && o.visible; }); scene.traverse(o => { if (o.userData.isOutline) o.visible = on; }); if (clothes) clothes.vis(); }
+  if (v === 'outline') { outlineOn = on; root.traverse(o => { if (o.userData.outline) o.userData.outline.visible = on && o.visible; }); showPanel(); scene.traverse(o => { if (o.userData.isOutline) o.visible = on; }); if (clothes) clothes.vis(); }
 }, true);
 viewBtns[0].classList.add('is-on'); viewBtns[2].classList.add('is-on');
+// Soft edges (the game kit's look, off by default): the rounded edge catches the sun and a little plastic sheen, on the
+// sandals, shoes, belt, head, hair and extras. One shader patch (soft) on their materials, switched by softU.
+const softBtn = pills($('#viewToggles'), [['soft', 'Soft edges']], null, (v, on) => { softU.on.value = on ? 1 : 0; state.softEdges = on; }, true)[0];
+
+// ---------- backdrops: plain, the three scenes (scenes/<id>.js) and a chroma key in any colour ----------
+const BACKDROPS = [['plain', 'Plain'], ['studio', 'Photo studio'], ['city', 'City centre'], ['park', 'Park trail'], ['chroma', 'Chroma key']];
+const DEF_LIGHT = { hemi: [hemi.color.clone(), hemi.groundColor.clone(), hemi.intensity], sun: [sun.color.clone(), sun.intensity, sun.position.clone()], sh: Object.assign({}, sun.shadow.camera) };
+let backdrop = null, bdToken = 0;
+async function setBackdrop(id, quiet) {
+  const tk = ++bdToken; state.backdrop = id;
+  backdropBtns.forEach(b => b.classList.toggle('is-on', b.dataset.id === id));
+  $('#chromaRow').hidden = id !== 'chroma';
+  if (backdrop) { scene.remove(backdrop.group); try { backdrop.dispose && backdrop.dispose(); } catch (e) {} backdrop = null; }
+  // back to the plain room first
+  scene.background = new THREE.Color('#EFEFEF'); scene.fog = null; floor.visible = true; sun.castShadow = true;
+  hemi.color.copy(DEF_LIGHT.hemi[0]); hemi.groundColor.copy(DEF_LIGHT.hemi[1]); hemi.intensity = DEF_LIGHT.hemi[2];
+  sun.color.copy(DEF_LIGHT.sun[0]); sun.intensity = DEF_LIGHT.sun[1]; sun.position.copy(DEF_LIGHT.sun[2]);
+  Object.assign(sun.shadow.camera, { left: -1.5, right: 1.5, top: 2.5, bottom: -0.5, far: 500 }); sun.shadow.camera.updateProjectionMatrix();
+  camera.far = 60; camera.updateProjectionMatrix();
+  if (id === 'plain') return;
+  if (id === 'chroma') { scene.background = new THREE.Color(state.chroma); floor.visible = false; return; }
+  status('Loading the backdrop…');
+  try {
+    const mod = await import(`./scenes/${id}.js`);
+    if (tk !== bdToken) return;
+    const b = mod.build(THREE, { renderer });
+    if (tk !== bdToken) { try { b.dispose && b.dispose(); } catch (e) {} return; }
+    backdrop = b; scene.add(b.group); floor.visible = false;
+    if (b.background !== undefined) scene.background = b.background;
+    if (b.fog !== undefined) scene.fog = b.fog;
+    const L = b.light || {};
+    if (L.sun) { if (L.sun.color) sun.color.set(L.sun.color); if (L.sun.intensity != null) sun.intensity = L.sun.intensity; if (L.sun.dir) sun.position.set(...L.sun.dir).normalize().multiplyScalar(6); }
+    if (L.hemi) { if (L.hemi.sky) hemi.color.set(L.hemi.sky); if (L.hemi.ground) hemi.groundColor.set(L.hemi.ground); if (L.hemi.intensity != null) hemi.intensity = L.hemi.intensity; }
+    if (L.shadow) { const h = L.shadow; Object.assign(sun.shadow.camera, { left: -h, right: h, top: h, bottom: -h, near: 0.1, far: 40 }); sun.shadow.camera.updateProjectionMatrix(); }
+    camera.far = 400; camera.updateProjectionMatrix();
+  } catch (e) { console.error(e); if (!quiet) toast('That backdrop did not load'); }
+  status('');
+}
+const backdropBtns = pills($('#backdrops'), BACKDROPS, 'plain', v => setBackdrop(v));
+backdropBtns.forEach((b, i) => b.dataset.id = BACKDROPS[i][0]);
+{ const host = $('#chromaRow');
+  swatches(host, [['#00b140', 'Green'], ['#0047bb', 'Blue'], ['#ff00ff', 'Magenta'], ['#ffffff', 'White'], ['#000000', 'Black']], '#00b140', c => { state.chroma = c; pick.value = c; if (state.backdrop === 'chroma') scene.background = new THREE.Color(c); });
+  const pick = el('input', { type: 'color', value: state.chroma, title: 'Any colour', class: 'wb-color' });
+  pick.oninput = () => { state.chroma = pick.value; host.querySelectorAll('button').forEach(b => b.classList.remove('is-on')); if (state.backdrop === 'chroma') scene.background = new THREE.Color(pick.value); };
+  host.append(pick); }
 // the animation panel: pick one, play / pause, loop, speed, and a position slider that stops on any frame
 const animUI = (() => {
   const host = $('#animUI'), NAMES = [['none', 'Still'], ['idle', 'Idle'], ['walk', 'Walk'], ['jog', 'Jog'], ['run', 'Run'], ['jump', 'Jump'], ['wave', 'Wave'], ['slap', 'Slap'], ['kick', 'Kick'], ['death', 'Death']];
@@ -1179,6 +1239,7 @@ function exportLook() {
     sandals: { on: state.footwear === 'sandals', strap: state.strap, sole: state.soleColor },
     footwear: { kind: state.footwear, colors: state.shoeColor, sole: state.solePicked ? state.soleColor : null, bootTop: state.bootTop }, textures: state.texLook, shortTop: state.shortTop, pantsLegs: { tightCalves: state.tightCalves } };
   const made = clothes && clothes.exportDesign(); if (made) look.made = made;
+  look.view = { backdrop: state.backdrop, chroma: state.chroma, softEdges: state.softEdges };
   if (S) { const g = S.get(); look.studio = Object.fromEntries(STUDIO_KEYS.filter(k => g[k] != null).map(k => [k, g[k]])); if (g.accessories) look.studio.accessories = g.accessories; }
   return look;
 }
@@ -1199,6 +1260,8 @@ async function importLook(o, quiet) {
   if (o.clothes) { await wardrobeReady; const c = o.clothes;
     if (c.shirtImage) await WARD.own('shirt', c.shirtImage); else WARD.pick('shirt', c.top || null);
     if (c.pantsImage) await WARD.own('pants', c.pantsImage); else WARD.pick('pants', c.bottom || null); }
+  if (o.view) { if (o.view.chroma) state.chroma = o.view.chroma; if (typeof o.view.softEdges === 'boolean') { softU.on.value = o.view.softEdges ? 1 : 0; state.softEdges = o.view.softEdges; softBtn.classList.toggle('is-on', o.view.softEdges); }
+    if (o.view.backdrop && BACKDROPS.some(b => b[0] === o.view.backdrop)) setBackdrop(o.view.backdrop, true); }
   if (o.made && clothes) { try { await clothes.importDesign(o.made); } catch (e) { console.warn('made clothes', e); } }
   paintAtlas(); paintFoot();
   if (S) { const st = Object.assign({}, o.studio || {}, { skin: state.tone });
@@ -1225,11 +1288,13 @@ const _wp = new THREE.Vector3();
 $('#stats').textContent = `${bodyParts.reduce((t, m) => t + m.geometry.index.count / 3, 0).toLocaleString()} triangles`;
 status('');
 const clock = new THREE.Clock();
-window.__wip = { clothes: () => clothes, poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
+window.__wip = { panel: () => panel, body: () => body, clothes: () => clothes, poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
   render: () => { animate(); controls.update(); renderer.render(scene, camera); } };
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
   if (clothes) clothes.tick(dt);
+  if (backdrop && backdrop.update) { try { backdrop.update(dt, clock.elapsedTime); } catch (e) {} }
+  if (softU.on.value) softU.sun.value.copy(sun.position).normalize().transformDirection(camera.matrixWorldInverse);
   if (spin) pose.yaw0 += dt * 0.6;
   const c = CLIPS[pose.clip];
   if (c && pose.playing && !pose.custom) {

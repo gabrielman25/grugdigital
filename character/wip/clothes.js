@@ -29,7 +29,7 @@ const BOTTOM_DETAILS = ['plain', 'sidestripe', 'cuffs', 'pockets', 'patches', 'b
 const SKIRT_SHAPES = [['aline', 'A-line'], ['pleated', 'Pleated'], ['tiered', 'Tiered'], ['pencil', 'Pencil']];
 
 export function makeClothes(ctx) {
-  const { THREE, state, el, $, pills, slider, toast, body, B, root, morphed, ramp, outlineMat, OUTLINE, getFrame, setLegs, wardClear, paintAtlas, AW, CLEAR_X, onDesign } = ctx;
+  const { THREE, soft, state, el, $, pills, slider, toast, body, B, root, morphed, ramp, outlineMat, OUTLINE, getFrame, setLegs, wardClear, paintAtlas, AW, CLEAR_X, onDesign } = ctx;
   let J = null, PAT = null, ready = null; const CHARM_IMG = {};
   let design = null;                  // the current design (null: none made yet)
   let myShirt = null, myPants = null; // the canvases handed to the page: when state.shirt / state.pants is something else, that part is off
@@ -87,7 +87,7 @@ export function makeClothes(ctx) {
     } else {
       d.kind = wpick(r, { pants: 3, shorts: 1.6, skirt: 2, dress: 1.4 });
       d.detail = pick(r, BOTTOM_DETAILS); d.waist = r() < 0.7;
-      d.shape = pick(r, SKIRT_SHAPES)[0]; d.len = d.kind === 'dress' ? 0.3 + r() * 0.55 : 0.15 + r() * 0.6; d.flare = d.shape === 'pencil' ? 0.05 : 0.25 + r() * 0.6;
+      d.shape = pick(r, SKIRT_SHAPES)[0]; d.len = d.kind === 'dress' ? 0.3 + r() * 0.55 : 0.15 + r() * 0.6; d.flare = d.shape === 'pencil' ? 0.05 : 0.25 + r() * 0.6; d.fit = d.shape === 'pencil' ? 0.05 : 0.15 + r() * 0.5;
       d.legs = wpick(r, { bell: 2, straight: 1.5, tight: 1 }); d.legWidth = 0.3 + r() * 0.7; d.legFrom = 0.3 + r() * 0.6; d.legLoose = r() * 0.5;
     }
     return d;
@@ -118,9 +118,22 @@ export function makeClothes(ctx) {
   function band(x, R, v, px, col) { const [rx, ry, rw, rh] = R, y = ry + Math.round(rh * v); x.fillStyle = col; x.fillRect(rx, Math.max(ry, y - px / 2), rw, px); }
   const SIDES4 = ['F', 'B', 'L', 'R'];
 
-  function paintShirt(t, skirtFrom) {
+  // underwear: a bra when there's no top, briefs under a skirt, a dress or nothing, in the underwear colour
+  function paintBra(col) {
+    const c = el('canvas', { width: 585, height: 559 }), x = c.getContext('2d'), u = { main: col, pat: -1 };
+    for (const s of SIDES4) cloth(x, TPL.torso[s], torsoV(1.43), torsoV(1.24), u);
+    for (const s of ['F', 'B']) { const [rx, ry, rw, rh] = TPL.torso[s]; x.fillStyle = col; for (const sx of [0.28, 0.72]) x.fillRect(rx + rw * sx - 4, ry, 8, rh * torsoV(1.43)); }
+    x.fillStyle = shade(col, -0.25); for (const s of SIDES4) band(x, TPL.torso[s], torsoV(1.24), 4, shade(col, -0.25));
+    return c;
+  }
+  function paintBriefs(x, col) {
+    const u = { main: col, pat: -1 }, v0 = Math.max(0, legV(0.97)), v1 = legV(0.80);
+    for (const set of ['right', 'left']) { for (const s of SIDES4) cloth(x, TPL[set][s], v0, v1, u); for (const s of SIDES4) band(x, TPL[set][s], v0 + 0.01, 4, shade(col, -0.25)); }
+    if (!state.shortTop) for (const s of SIDES4) cloth(x, TPL.torso[s], torsoV(0.97), 1, u);
+  }
+  function paintShirt(t) {
     const c = el('canvas', { width: 585, height: 559 }), x = c.getContext('2d');
-    if (!t || t.kind === 'none') return null;
+    if (!t || t.kind === 'none') return paintBra(design.under || '#f4f4f2');
     const vEnd = t.kind === 'crop' ? torsoV(1.27) : 1;
     // the torso
     for (const s of SIDES4) cloth(x, TPL.torso[s], 0, vEnd, t, t.detail === 'sides' && (s === 'L' || s === 'R') ? t.acc : null);
@@ -147,9 +160,9 @@ export function makeClothes(ctx) {
   }
   function paintPants(b, top) {
     const c = el('canvas', { width: 585, height: 559 }), x = c.getContext('2d');
-    if (!b || b.kind === 'none') return null;
-    const under = b.kind === 'skirt' || b.kind === 'dress', d = b.kind === 'dress' ? top || b : b;
-    const vEnd = under ? legV(0.79) : b.kind === 'shorts' ? legV(0.62) : 1;
+    if (!b || b.kind === 'none' || b.kind === 'skirt' || b.kind === 'dress') { paintBriefs(x, design.under || '#f4f4f2'); return c; }
+    const under = false, d = b;
+    const vEnd = b.kind === 'shorts' ? legV(0.62) : 1;
     for (const s of SIDES4) cloth(x, TPL.torso[s], 0, 1, d); cloth(x, TPL.torso.D, 0, 1, d);
     for (const set of ['right', 'left']) {
       const outer = set === 'right' ? 'R' : 'L';
@@ -220,14 +233,14 @@ export function makeClothes(ctx) {
     drop(skirt); skirt = null;
     const NA = 56, NR = 22, top = hemZ() - 0.004, len = 0.22 + b.len * (top - 0.18), bot = Math.max(0.08, top - len);
     const cz = centreZ(top - 0.06, top + 0.04);
-    const shape = b.shape || 'aline', flare = (shape === 'pencil' ? 0.02 : 0.05 + b.flare * 0.26) * (len / 0.6);
+    const shape = b.shape || 'aline', flare = (shape === 'pencil' ? 0.02 : 0.05 + b.flare * 0.26) * (len / 0.6), ease = 0.004 + (b.fit ?? 0.3) * 0.05;
     const pos = [], uv = [], idx = [], si = [], sw = [], ih = boneIx('hips'), iL = boneIx('upper_leg.L'), iR = boneIx('upper_leg.R');
     let prev = null;
     for (let j = 0; j <= NR; j++) {
       const t = j / NR, y = top - (top - bot) * t;
       const env = envelope(y - 0.03, y + 0.03, 0, cz, NA, notArm);
       const r = new Float32Array(NA);
-      for (let i = 0; i < NA; i++) r[i] = Math.max(env[i] + 0.012 + 0.01 * t, prev ? prev[i] : 0);
+      for (let i = 0; i < NA; i++) r[i] = Math.max(env[i] + 0.008 + ease * sstep(0, 0.25, t) + 0.01 * t, prev ? prev[i] : 0);
       prev = r.slice();
       for (let i = 0; i <= NA; i++) {
         const a = i / NA * TAU, ii = i % NA;
@@ -267,7 +280,8 @@ export function makeClothes(ctx) {
       if (!pts.length) continue;
       const xs = pts.map(p => p[0] * sg), x0 = Math.min(...xs), x1 = Math.max(...xs);
       const cy = pts.reduce((a, p) => a + p[1], 0) / pts.length, cz = pts.reduce((a, p) => a + p[2], 0) / pts.length;
-      const NA = 28, NR = 10, a0 = x0 + (x1 - x0) * 0.18, a1 = x1 + 0.035, pos = [], uv = [], idx = [], si = [], sw = [], ie = boneIx(e.name);
+      // the hand starts where the forearm's points end: the hem stops 1.5 cm short of it, so the hand never comes through it
+      const NA = 28, NR = 10, a0 = x0 + (x1 - x0) * 0.18, a1 = x1 - 0.015, pos = [], uv = [], idx = [], si = [], sw = [], ie = boneIx(e.name);
       let prev = null;
       for (let j = 0; j <= NR; j++) {
         const f = j / NR, xx = a0 + (a1 - a0) * f, r = new Float32Array(NA);
@@ -306,10 +320,10 @@ export function makeClothes(ctx) {
     const quad = (p, q) => { for (let i = 0; i < NA; i++) idx.push(p + i, q + i, p + i + 1, p + i + 1, q + i, q + i + 1); };
     quad(A, Bo); quad(Bo, C); quad(C, D);
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-    const g = new THREE.Group(), mat = new THREE.MeshToonMaterial({ color: dz.belt.col, gradientMap: ramp, side: THREE.DoubleSide });
+    const g = new THREE.Group(), mat = soft(new THREE.MeshToonMaterial({ color: dz.belt.col, gradientMap: ramp, side: THREE.DoubleSide }));
     const band = new THREE.Mesh(geo, mat); band.castShadow = true; g.add(band);
     const ol = new THREE.Mesh(geo, outlineMat(OUTLINE * 0.7, null)); g.add(ol);
-    const metal = new THREE.MeshToonMaterial({ color: dz.belt.metal || '#d4af37', gradientMap: ramp });
+    const metal = soft(new THREE.MeshToonMaterial({ color: dz.belt.metal || '#d4af37', gradientMap: ramp }));
     const rf = env[0] + 0.012, buckle = new THREE.Mesh(new THREE.BoxGeometry(0.056, w + 0.014, 0.010), metal); buckle.position.set(0, y, cz + rf + 0.003); g.add(buckle);
     const hole = new THREE.Mesh(new THREE.BoxGeometry(0.034, w - 0.008, 0.012), mat); hole.position.copy(buckle.position); hole.position.z += 0.001; g.add(hole);
     const bol = new THREE.Mesh(buckle.geometry, outlineMat(OUTLINE * 0.6, null)); bol.position.copy(buckle.position); g.add(bol);
@@ -364,6 +378,7 @@ export function makeClothes(ctx) {
   // called by the page after every atlas paint: notices the sliders, the layout and the wardrobe taking a part back
   let layoutKey = '';
   function sync() {
+    if (state.braOnly && state.shirt !== myShirt) state.braOnly = false;   // the wardrobe took the top back
     if (!design) return;
     const lk = String(state.shortTop);
     if (lk !== layoutKey && (state.shirt === myShirt || state.pants === myPants)) { layoutKey = lk; apply(design, true); return; }
@@ -373,9 +388,10 @@ export function makeClothes(ctx) {
   }
   function apply(d, quiet) {
     design = d; onDesign && onDesign(d);
+    if (!d.under) d.under = J.THEMES[d.theme] ? pick(rngOf(d.seed || 1), ['#f4f4f2', '#f4f4f2', '#16161a', shade(d.top.trim || '#f4f4f2', 0.3)]) : '#f4f4f2';
     const t = d.top, b = d.bottom;
     myShirt = paintShirt(t); myPants = paintPants(b, t);
-    state.shirt = myShirt; state.pants = myPants; state.shirtData = state.pantsData = null; state.top = state.bottom = null; wardClear();
+    state.shirt = myShirt; state.pants = myPants; state.braOnly = !t || t.kind === 'none'; state.shirtData = state.pantsData = null; state.top = state.bottom = null; wardClear();
     if (b.kind === 'pants' && setLegs) setLegs(b.legs === 'tight' ? { tight: true } : { tight: false, width: b.legs === 'straight' ? 0.05 : b.legWidth, from: b.legFrom, loose: b.legLoose });
     if ((b.kind === 'skirt' || b.kind === 'dress' || b.kind === 'shorts') && setLegs) setLegs({ tight: true });
     shapeKey = ''; layoutKey = String(state.shortTop);
@@ -401,9 +417,10 @@ export function makeClothes(ctx) {
     const more = el('div'); host.append(more);
     const sub = (label) => { const g = el('div', { class: 'wb-sub' }, el('span', { class: 'g-field-label', textContent: label })); more.append(g); return g; };
     const themeRow = el('div', { class: 'wb-pills' }), topRow = el('div', { class: 'wb-pills' }), botRow = el('div', { class: 'wb-pills' }), shapeRow = el('div', { class: 'wb-pills' }), skirtSl = el('div'), extraRow = el('div', { class: 'wb-pills' }), sleeveSl = el('div');
-    sub('Colours').append(themeRow); sub('Top').append(topRow, sleeveSl); sub('Bottom').append(botRow, shapeRow, skirtSl); sub('Extras').append(extraRow);
+    const underRow = el('div', { class: 'wb-sw' });
+    sub('Colours').append(themeRow); sub('Top').append(topRow, sleeveSl); sub('Bottom').append(botRow, shapeRow, skirtSl); sub('Underwear').append(underRow); sub('Extras').append(extraRow);
     more.hidden = true;
-    ui = { wait, more, themeRow, topRow, botRow, shapeRow, skirtSl, extraRow, sleeveSl, built: false };
+    ui = { wait, more, themeRow, topRow, botRow, shapeRow, skirtSl, extraRow, sleeveSl, underRow, built: false };
     load().then(() => { wait.hidden = true; }).catch(() => { wait.textContent = 'The colours did not load: reload the page to try again.'; });   // waits for the hidden studio
   }
   function drawUI() {
@@ -417,10 +434,17 @@ export function makeClothes(ctx) {
     ui.shapeRow.style.display = ui.skirtSl.style.display = sk ? '' : 'none';
     if (sk) { re(ui.shapeRow, SKIRT_SHAPES, design.bottom.shape, v => { design.bottom.shape = v; shapes(); });
       ui.skirtSl.textContent = '';
-      slider(ui.skirtSl, 'Skirt length', 0, 100, Math.round(design.bottom.len * 100), v => v, v => { design.bottom.len = v / 100; dirty = performance.now() + 120; });
-      slider(ui.skirtSl, 'Skirt flare', 0, 100, Math.round(design.bottom.flare * 100), v => v, v => { design.bottom.flare = v / 100; dirty = performance.now() + 120; }); }
+      const again = () => { dirty = performance.now() + 120; };
+      slider(ui.skirtSl, 'Length', 0, 100, Math.round(design.bottom.len * 100), v => v === 0 ? 'Mini' : v === 100 ? 'Floor' : v, v => { design.bottom.len = v / 100; again(); });
+      slider(ui.skirtSl, 'Fit', 0, 100, Math.round((design.bottom.fit ?? 0.3) * 100), v => v === 0 ? 'Tight' : v === 100 ? 'Loose' : v, v => { design.bottom.fit = v / 100; again(); });
+      slider(ui.skirtSl, 'Poof', 0, 100, Math.round(design.bottom.flare * 100), v => v === 0 ? 'Straight' : v, v => { design.bottom.flare = v / 100; again(); }); }
     ui.sleeveSl.textContent = ''; ui.sleeveSl.hidden = design.top.kind !== 'bell';
     if (design.top.kind === 'bell') slider(ui.sleeveSl, 'Sleeve bell', 0, 100, Math.round((design.top.bell ?? 0.5) * 100), v => v, v => { design.top.bell = v / 100; dirty = performance.now() + 120; });
+    const uw = !design.top || design.top.kind === 'none' || ['skirt', 'dress', 'none'].includes(design.bottom.kind);
+    ui.underRow.parentElement.style.display = uw ? '' : 'none'; ui.underRow.textContent = '';
+    if (uw) { const T = J.THEMES[design.theme], cols = [...new Set(['#f4f4f2', '#16161a', '#ff8fc2', ...(T ? T.cols : [])])];
+      for (const c of cols) { const b = el('button', { title: c, class: c === design.under ? 'is-on' : '' }); b.style.background = c; b.onclick = () => { design.under = c; apply(design, true); }; ui.underRow.append(b); }
+      const pk = el('input', { type: 'color', value: design.under, title: 'Any colour', class: 'wb-color' }); pk.onchange = () => { design.under = pk.value; apply(design, true); }; ui.underRow.append(pk); }
     ui.extraRow.textContent = '';
     pills(ui.extraRow, [['belt', 'Belt'], ['charm', 'Keychain']], null, (v, on) => {
       if (v === 'belt') { design.belt.on = on; if (!on) design.charm.on = false; }
