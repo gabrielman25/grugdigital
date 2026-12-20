@@ -52,6 +52,11 @@ wardrobe pieces and uploads work as they are.
 
 `CLIPS` in `wip.js`: idle, walk, run and wave loop; jump, slap and kick play once (or loop); death falls back and holds.
 Each is a function of how far through it is (0..1) that turns the joints in the character's own axes (`arm`, `leg`, `R`).
+The elbow is a real hinge (`ELB`, in each forearm's own frame): it only bends the natural way and never past straight;
+`roll` spins an upper arm about its own length (a wave is that, with the forearm up). An animation can turn her
+(`yaw`, the spin kick's twirl) or tip her (`pitch`) on top of the turntable. Floor solves start from the last frame's
+answer and are smoothed, so contacts don't jitter. The heel tilt of platform sandals is part of every pose before
+anything is measured.
 The Move tab picks one, plays or pauses it, sets the speed, and its Position slider stops on any frame.
 Squash and stretch (`P.sq`) scales the whole figure from the floor. After every frame the page measures her legs on the
 skinned mesh (`lowest`) and lifts her if anything is under the floor. Death is measured all the way: she stumbles back

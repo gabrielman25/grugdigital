@@ -21,8 +21,10 @@
     "Thigh": -35,
     "handSize": 160,
     "footEdges": 63,
-    "platform": 0,
-    "heel": 0,
+    "bootTop": 35,
+    "platform": 100,
+    "heel": 100,
+    "animSpeed": 113,
     "studioHeadSize": 110,
     "headScale": 112,
     "headUp": -4,
@@ -38,10 +40,18 @@
     "pantsImage": null
   },
   "sandals": {
-    "on": false,
-    "strap": "#2F4BE0",
-    "sole": "#f1ece0"
+    "on": true,
+    "strap": "#6C00FF",
+    "sole": "#1F1A17"
   },
+  "footwear": {
+    "kind": "sandals",
+    "colors": {},
+    "sole": "#1F1A17",
+    "bootTop": 0.35
+  },
+  "textures": "psx",
+  "shortTop": true,
   "studio": {
     "head": "Chin",
     "headSize": 1.1,
@@ -55,6 +65,19 @@
       "eyewear": {
         "n": 1,
         "name": "Aviator goggles",
+        "fit": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "rx": 0,
+          "ry": 0,
+          "rz": 0,
+          "s": 1
+        }
+      },
+      "sound": {
+        "n": 0,
+        "name": "Strawberry Milk Cans",
         "fit": {
           "x": 0,
           "y": 0,

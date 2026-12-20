@@ -373,9 +373,9 @@ function rot(b, qChar) {
   const pq = new THREE.Quaternion(); b.parent.getWorldQuaternion(pq);
   b.quaternion.copy(pq.clone().invert().multiply(wr).multiply(pq).multiply(rest[b.name]));
 }
-const ANIM = ['hips', 'spine', 'chest', 'neck', 'head', 'upper_leg.L', 'upper_leg.R', 'lower_leg.L', 'lower_leg.R', 'foot.L', 'foot.R', 'toes.L', 'toes.R', 'upper_arm.L', 'upper_arm.R', 'lower_arm.L', 'lower_arm.R', 'hand.L', 'hand.R'].filter(n => B(n));
+const ANIM = ['hips', 'spine', 'chest', 'neck', 'head', 'shoulder.L', 'shoulder.R', 'upper_leg.L', 'upper_leg.R', 'lower_leg.L', 'lower_leg.R', 'foot.L', 'foot.R', 'toes.L', 'toes.R', 'upper_arm.L', 'upper_arm.R', 'lower_arm.L', 'lower_arm.R', 'hand.L', 'hand.R'].filter(n => B(n));
 const ARM_K = { bustOut: 0.10, hipsOut: 0.16, bellyOut: 0.06, hipsIn: 0.07, bustIn: 0.03, bellyIn: 0.10, handOut: 0.22 };
-const pose = { relaxed: true, clip: 'idle', t: 0, speed: 1, playing: true, loop: true, hands: 1, custom: false, get walking() { return this.clip === 'walk'; } };
+const pose = { yaw0: 0, relaxed: true, clip: 'idle', t: 0, speed: 1, playing: true, loop: true, hands: 1, custom: false, get walking() { return this.clip === 'walk'; } };
 function armsDownAngle() {
   const hi = mi('Hips') - 1.25 * mi('HipsSlim'), bu = mi('Bust') - mi('BustFlat'), be = mi('Belly');
   return 1.22 - ARM_K.bustOut * Math.max(0, bu) - ARM_K.hipsOut * Math.max(0, hi) - ARM_K.bellyOut * Math.max(0, be)
@@ -435,10 +435,25 @@ const qx = a => qa(X, a), qy = a => qa(Y, a), qz = a => qa(Z, a);
 const mul = (...qs) => qs.reduce((m, q) => m.multiply(q), new THREE.Quaternion());
 // an arm: down = how far below horizontal (the rest pose is the T), fwd = swing forward, out = away from the body (+),
 // elbow = forearm bend forward, wrist = hand bend
-function arm(side, down, fwd = 0, elbow = 0, wrist = 0, twist = 0, flare = 0) {
+// The elbow is a hinge in the arm's own frame: it only bends the natural way (forearm toward the front when the arm hangs)
+// and never past straight, whatever the upper arm is doing. ELB: the hinge axis in each forearm's own frame (from the
+// rest pose, where the arms are straight out to the sides and a bend swings the forearm forward).
+const ELB = {}, ULEN = {};
+{ root.updateMatrixWorld(true);
+  for (const [side, sg] of [['L', -1], ['R', 1]]) {
+    const la = B('lower_arm.' + side), ua = B('upper_arm.' + side), wq = new THREE.Quaternion(); la.getWorldQuaternion(wq);
+    ELB[side] = new THREE.Vector3(0, sg, 0).applyQuaternion(wq.invert()).normalize();
+    const uq = new THREE.Quaternion(); ua.getWorldQuaternion(uq);
+    ULEN[side] = new THREE.Vector3(-sg, 0, 0).applyQuaternion(uq.invert()).normalize();     // the upper arm's own length axis
+  } }
+// an arm: down = how far below horizontal (the rest pose is the T), fwd = swing forward, elbow = bend (0 .. 2.6, natural
+// way only), wrist = hand bend, twist = turn the whole arm about the vertical, roll = spin the upper arm about its own
+// length (with the elbow bent this swings the forearm: + up / out, - down / in)
+function arm(side, down, fwd = 0, elbow = 0, wrist = 0, twist = 0, roll = 0) {
   const sg = side === 'L' ? -1 : 1;
   R('upper_arm.' + side, mul(qx(-fwd), qz(sg * down), qy(-sg * twist)));
-  if (elbow || flare) R('lower_arm.' + side, mul(qy(-sg * flare), qx(-elbow)));      // flare: a bent forearm swung out to the side
+  if (roll) B('upper_arm.' + side).quaternion.multiply(qa(ULEN[side], roll));
+  const la = B('lower_arm.' + side); la.quaternion.copy(rest[la.name]).multiply(qa(ELB[side], Math.min(2.6, Math.max(0, elbow))));
   if (wrist) R('hand.' + side, qx(-wrist));
 }
 const bounce = (x, k = 3) => Math.exp(-k * x) * Math.cos(2.5 * Math.PI * x);   // a damped wobble from 1 down to 0, for settling
@@ -467,19 +482,26 @@ function lowest(g) {
   return lo;
 }
 // turn one bone (rotation = q(d)) until the lowest point of a group sits at y: a few Newton steps
+const solveMem = {};
 function solveDown(bone, q, g, y, lim = 1.2) {
   const f = d => { R(bone, q(d)); root.updateMatrixWorld(true); return lowest(g) - y; };
-  let d = 0;
+  const key = bone + g; let d = solveMem[key] ?? 0;          // start from last frame's answer
   for (let it = 0; it < 4; it++) {
     const f0 = f(d), f1 = f(d + 0.02), slope = (f1 - f0) / 0.02;
     if (Math.abs(f0) < 0.002 || Math.abs(slope) < 1e-4) break;
     d = Math.max(-lim, Math.min(lim, d - f0 / slope));
   }
+  const prev = solveMem[key]; if (prev !== undefined) d = prev + (d - prev) * 0.45;   // smoothed: no frame-to-frame jitter
+  solveMem[key] = d;
   R(bone, q(d)); root.updateMatrixWorld(true);
   return d;
 }
+const smooth = {};       // other measured corrections, smoothed the same way
+const sm1 = (k, v, a = 0.45) => (smooth[k] = smooth[k] === undefined ? v : smooth[k] + (v - smooth[k]) * a);
+const heelTh = () => (state.sandals && sandal.heel > 0 ? HEEL_MAX * sandal.heel : 0);
 function leg(side, thigh, knee = 0, foot = 0, out = 0) {
-  R('upper_leg.' + side, mul(qx(thigh), qz((side === 'L' ? 1 : -1) * out))); R('lower_leg.' + side, qx(knee)); R('foot.' + side, qx(foot));
+  R('upper_leg.' + side, mul(qx(thigh), qz((side === 'L' ? 1 : -1) * out))); R('lower_leg.' + side, qx(knee)); R('foot.' + side, qx(foot + heelTh()));
+  if (heelTh()) R('toes.' + side, qx(-heelTh()));
 }
 const CLIPS = {
   idle: { dur: 3.4, loop: true, fn(p, D, P) {
@@ -528,15 +550,18 @@ const CLIPS = {
     arm('L', D - up - 0.3 * crouch, 0.5 * (crouch + land), 0.35, 0.6 * air); arm('R', D - up - 0.3 * crouch, 0.5 * (crouch + land), 0.35, 0.6 * air);
   } },
   // a bubbly wave: on her toes in a little bounce, hip popped out, head tilting, the other hand at her chest
+  // a bubbly wave: on her toes in a little bounce, hip popped out, head tilting, the other hand at her chest. The wave is
+  // the shoulder: the upper arm out and up, forearm up, the whole arm rolling side to side (the elbow only ever bends
+  // the natural way), the shoulder lifting with it.
   wave: { dur: 1.4, loop: true, fn(p, D, P) {
     const s = Math.sin(p * TAU * 2), b = Math.abs(Math.sin(p * TAU * 2)), s1 = Math.sin(p * TAU);
     P.bob = 0.018 * b - 0.006; P.sq = 1 + 0.03 * (b - 0.5);
     R('hips', mul(qz(0.12 + 0.03 * s1), qy(-0.1))); R('spine', mul(qz(-0.1 - 0.02 * s1), qy(0.06))); R('chest', qz(-0.03 * s));
     R('head', mul(qz(0.16 + 0.08 * s1), qy(-0.12), qx(0.04 * s)));
     leg('L', 0.03, 0.22 + 0.08 * b, -0.18); leg('R', -0.05, 0.04 * b, -0.04 * b);
-    arm('L', D - 0.35, 0.75, 1.5, 0.3);                            // left hand up at her chest
-    arm('R', -0.6 - 0.08 * b, 0.95, 0, 0);                         // right arm up beside the face ...
-    R('lower_arm.R', mul(qx(-0.5), qz(-0.65 + 0.6 * s))); R('hand.R', qz(-0.45 * s));   // ... waving from the elbow, wrist flapping
+    arm('L', D - 0.35, 0.75, 1.9, 0.3);                            // left hand up at her chest
+    R('shoulder.R', qz(-0.12 - 0.05 * b));                         // the shoulder lifts with the wave
+    arm('R', -0.15 - 0.05 * b, 0.35, 1.45, -0.2 * s, 0, 1.35 + 0.42 * s);
   } },
   // slap: a big wind-up with the waist turned away, then the whole body swings through and wobbles back
   slap: { dur: 1.05, loop: false, fn(p, D, P) {
@@ -551,15 +576,27 @@ const CLIPS = {
     // right hand: up and well back, then a flat swing all the way across
     arm('R', D - 1.25 * wind - 1.0 * hit, -0.25 * wind + 1.35 * hit, 1.0 * wind + 0.1 * hit, 0.5 * wind - 0.3 * hit, -1.3 * wind + 1.2 * hit);
   } },
-  kick: { dur: 1.15, loop: false, fn(p, D, P) {
-    const up = seg(p, 0.12, 0.38) * (1 - seg(p, 0.6, 0.88)), snap = seg(p, 0.3, 0.42) * (1 - seg(p, 0.52, 0.72));
-    const wob = p > 0.84 ? 0.04 * bounce((p - 0.84) / 0.16) : 0;
-    P.sq = 1 - 0.06 * seg(p, 0, 0.12) * (1 - seg(p, 0.12, 0.25)) + 0.04 * snap + wob;
-    R('hips', qz(-0.1 * up)); R('spine', mul(qx(-0.28 * up), qz(0.12 * up))); R('head', mul(qx(0.12 * up), qz(-0.08 * up)));
-    leg('R', -1.5 * up, 1.35 * up * (1 - snap), 0.45 * up);          // knee up, then the leg snaps straight
-    leg('L', 0.05 * up, 0.15 * up, -0.05 * up);
-    arm('L', D - 1.0 * up, -0.2 * up, 0.35, 0.5 * up); arm('R', D - 0.8 * up, 0.45 * up, 0.45, 0.5 * up);   // out for balance
-  } },
+  // a girly spin kick: wind up, then twirl a full turn on the standing foot (up on her toes) with the kicking leg up at
+  // head height and above, arms out like a dancer, a squash-and-stretch pop at the top, then a cute finish (hand on hip)
+  kick: { dur: 1.7, loop: false,
+    yaw: p => TAU * (sm(Math.min(1, Math.max(0, (p - 0.2) / 0.45)))),
+    fn(p, D, P) {
+      const wind = seg(p, 0, 0.18) * (1 - seg(p, 0.18, 0.26)), up = seg(p, 0.22, 0.34) * (1 - seg(p, 0.56, 0.68));
+      const pop = seg(p, 0.33, 0.38) * (1 - seg(p, 0.38, 0.48)), finish = seg(p, 0.66, 0.74) * (1 - seg(p, 0.88, 1));
+      const wob = p > 0.68 ? bounce((p - 0.68) / 0.32, 4) : 0;
+      P.sq = 1 - 0.1 * wind + 0.1 * pop - 0.06 * seg(p, 0.66, 0.7) * (1 - seg(p, 0.7, 0.78)) + 0.04 * wob;
+      P.bob = -0.05 * wind + 0.03 * up;                              // up on her toes while she spins
+      R('hips', mul(qz(-0.1 * up + 0.12 * finish), qy(0.2 * wind)));
+      R('spine', mul(qx(-0.2 * wind - 0.38 * up + 0.12 * pop), qz(0.18 * up - 0.08 * finish)));     // leans back to get the leg up
+      R('head', mul(qx(0.2 * wind + 0.15 * up), qz(-0.15 * up + 0.18 * finish)));
+      // kicking leg: chambered in the wind-up, then straight up past her head, then down to a pointed-toe finish
+      const thigh = 0.4 * wind - 2.55 * up - 0.15 * finish, knee = 1.5 * wind * (1 - up) + 0.25 * up * (1 - pop) + 0.2 * finish;
+      leg('R', thigh, knee, 0.6 * up - 0.2 * wind + 0.3 * finish, 0.08 * up);
+      leg('L', 0.03, 0.2 * wind + 0.05 * up + 0.12 * finish, -0.45 * up - 0.05 * wind);   // standing foot: up on the toes
+      // arms: tucked in the wind-up, out and up like a dancer in the spin, then a hand on the hip and a little wave up
+      arm('L', D - 0.4 * wind - 1.25 * up + 0.3 * finish, 0.5 * wind - 0.2 * up + 0.2 * finish, 1.6 * wind + 0.35 * up + 1.7 * finish, 0.4, 0, -0.6 * finish);
+      arm('R', D - 0.4 * wind - 1.0 * up - 1.6 * finish, 0.5 * wind + 0.3 * up + 0.3 * finish, 1.6 * wind + 0.35 * up + 0.4 * finish, 0.4 + 0.3 * finish);
+    } },
   // death, cartoon style: hit, stumble back windmilling her arms, sit down hard, two little butt bounces that scoot her
   // back, then tip over onto her back. Every frame from the sit on is measured against the floor.
   death: { dur: 3.6, loop: false, hold: true, fn(p, D, P) {
@@ -597,7 +634,7 @@ const CLIPS = {
     // on the floor from the sit on: lower her until her butt (then her back) rests on it, plus the bounce
     if (sit > 0) {
       root.position.y = base; root.updateMatrixWorld(true);
-      P.lift = sit * (FLOOR - lowest('torso') + bh);
+      P.lift = sit * (sm1('sit', FLOOR - lowest('torso')) + bh);
       root.position.y = base + P.lift; root.updateMatrixWorld(true);
       if (rest <= 0) for (const [side, sg] of [['L', 1], ['R', -1]]) {      // legs out in front: resting on the floor, never in it
         if (lowest('leg' + side) >= FLOOR) continue;
@@ -612,8 +649,7 @@ const CLIPS = {
     for (const [side, sg] of [['L', -1], ['R', 1]]) {
       const th0 = -0.1, out = side === 'L' ? 0 : 0.08;
       const d = solveDown('upper_leg.' + side, x => mul(qx(th0 + x), qz(-sg * out)), 'leg' + side, FLOOR);
-      R('upper_leg.' + side, mul(qx(th0 + d * rest), qz(-sg * out)));
-      R('lower_leg.' + side, qx(0.15)); R('foot.' + side, qx(0.3));
+      R('upper_leg.' + side, mul(qx(th0 + d * rest), qz(-sg * out)));      // (the knee and foot keep the pose above, heel tilt included)
       const down = D - 0.9;
       const e = solveDown('upper_arm.' + side, x => mul(qz(sg * down), qy(sg * x)), 'arm' + side, FLOOR);
       R('upper_arm.' + side, mul(qz(sg * down), qy(sg * e * rest)));
@@ -626,7 +662,9 @@ const CLIPS = {
 function ground(bob) { root.position.y = (state.sandals && sole ? standLift : FLOOR_LIFT) + bob; }
 function animate() {
   root.rotation.order = 'YXZ'; root.scale.set(1, 1, 1);
-  { const c = CLIPS[pose.clip]; root.rotation.x = c && c.pitch ? c.pitch(c.loop || pose.t < c.dur ? (pose.t % c.dur) / c.dur : 1) : 0; }
+  { const c = CLIPS[pose.clip], pp = c ? (c.loop || pose.t < c.dur ? (pose.t % c.dur) / c.dur : 1) : 0;
+    root.rotation.x = c && c.pitch ? c.pitch(pp) : 0;
+    root.rotation.y = (pose.yaw0 || 0) + (c && c.yaw ? c.yaw(pp) : 0); }     // the turntable, plus an animation's own turn
   root.updateMatrixWorld(true);
   root.getWorldQuaternion(rq);
   for (const n of ['hand.L', 'hand.R']) B(n).scale.setScalar(pose.hands);
@@ -645,15 +683,16 @@ function animate() {
   const D = armsDownAngle();
   const c = CLIPS[pose.clip], p = c ? (pose.t % c.dur) / c.dur : 0;
   const P = { bob: 0, lift: 0, pitch: 0, sq: 1, back: 0 };
+  if (heelTh()) for (const side of ['L', 'R']) { rot(B('foot.' + side), qa(X, heelTh())); rot(B('toes.' + side), qa(X, -heelTh())); }   // the heel tilt, under any pose
   if (c) c.fn(c.loop || pose.t < c.dur ? p : 1, D, P);
   else if (pose.relaxed) { arm('L', D); arm('R', D); }
-  if (state.sandals && sandal.heel > 0) { const th = HEEL_MAX * sandal.heel; for (const side of ['L', 'R']) { rot(B('foot.' + side), qa(X, th)); rot(B('toes.' + side), qa(X, -th)); } }
   ground(P.bob + P.lift);
   root.position.x = -Math.sin(root.rotation.y) * P.back; root.position.z = -Math.cos(root.rotation.y) * P.back;
   if (c) {      // whatever the animation does, her feet and legs stay out of the floor
     root.updateMatrixWorld(true);
-    const lo = Math.min(lowest('legL'), lowest('legR'));
-    if (lo < FLOOR) root.position.y += FLOOR - lo;
+    const need = Math.max(0, FLOOR - Math.min(lowest('legL'), lowest('legR')));
+    smooth.guard = Math.max(need, (smooth.guard || 0) * 0.85);      // up at once, back down gently: no flicker
+    root.position.y += smooth.guard;
   }
   if (P.sq !== 1) {      // squash and stretch, keeping her volume, scaled from the floor so it never pushes her into it
     root.scale.set(1 / Math.sqrt(P.sq), P.sq, 1 / Math.sqrt(P.sq));
@@ -1008,7 +1047,7 @@ window.__wip = { clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer
   render: () => { animate(); controls.update(); renderer.render(scene, camera); } };
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
-  if (spin) root.rotation.y += dt * 0.6;
+  if (spin) pose.yaw0 += dt * 0.6;
   const c = CLIPS[pose.clip];
   if (c && pose.playing && !pose.custom) {
     pose.t += dt * pose.speed;
