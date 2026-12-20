@@ -1,0 +1,71 @@
+/* The new body (work in progress): the editor's layout on top of the brand kit (grug.css). Paper page, a white pill
+   bar like the studio's, the 3D view on the left and one white panel on the right with the kit's pills, sliders and
+   segmented tabs. Lime marks what is picked. */
+html,body{height:100%}
+body{margin:0;background:var(--g-paper);color:var(--g-text);overflow:hidden}
+.wb-bar{position:fixed;top:.6rem;left:.6rem;right:.6rem;z-index:20;display:flex;align-items:center;gap:.6rem;padding:.45rem .7rem .45rem .55rem;border-radius:22px;background:var(--g-surface);box-shadow:0 8px 22px rgba(0,0,0,.16)}
+.wb-logo{display:block;height:1.8rem}
+.wb-logo svg{height:100%;width:auto;display:block}
+.wb-back{flex:none;display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:999px;border:1.5px solid var(--g-line);color:var(--g-text);text-decoration:none}
+.wb-back:hover{background:var(--g-surface-2)}
+.wb-title{font:800 var(--g-fs-lg)/1 var(--g-font);letter-spacing:-.02em;margin-left:.3rem}
+.wb-wip{margin-left:.2rem}
+.wb-io{margin-left:auto;display:flex;gap:.4rem}
+.wb-io label{cursor:pointer}
+
+.wb-app{position:fixed;inset:4.4rem 0 0 0;display:flex}
+.wb-view{position:relative;flex:1;min-width:0}
+.wb-view canvas{display:block;width:100%;height:100%}
+.wb-status{position:absolute;left:1rem;top:1rem;font:700 var(--g-fs-sm)/1.2 var(--g-font);color:var(--g-text-2)}
+.wb-stats{position:absolute;left:1rem;bottom:.8rem;font:400 var(--g-fs-xs)/1.2 var(--g-font);color:var(--g-faint)}
+
+.wb-panel{width:23rem;flex:none;margin:.6rem .6rem .6rem 0;background:var(--g-surface);border-radius:var(--g-r-xl);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line);display:flex;flex-direction:column;overflow:hidden}
+.wb-tabs{margin:.8rem .8rem .2rem;display:flex;flex-wrap:wrap;justify-content:flex-start}
+.wb-tabs button{padding:.5em .7em}
+.wb-pane{display:none;overflow-y:auto;padding:.6rem 1rem 1.4rem}
+.wb-pane.is-on{display:block}
+.wb-group{margin:1rem 0 0}
+.wb-group:first-child{margin-top:.4rem}
+.wb-wait{padding:1rem 0;color:var(--g-text-2);font-weight:700}
+
+.wb-pills{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0}
+.wb-pills .g-pill{border:0;font-family:var(--g-font)}
+.wb-pills .g-pill.is-on{background:var(--g-accent);color:var(--g-on-accent);font-weight:700;box-shadow:none}
+
+/* a slider row: name, the kit's range, the value */
+.wb-row{display:grid;grid-template-columns:6.4rem 1fr 2.6rem;align-items:center;gap:.6rem;margin:.35rem 0}
+.wb-row label{font:400 var(--g-fs-sm)/1.2 var(--g-font)}
+.wb-row output{font:700 var(--g-fs-xs)/1 var(--g-font);color:var(--g-text-2);text-align:right;font-variant-numeric:tabular-nums}
+
+/* a long list (eyes, brows, mouth, hair): previous, a picker, next */
+.wb-step{display:grid;grid-template-columns:4.6rem 2.3rem 1fr 2.3rem;align-items:center;gap:.4rem;margin:.35rem 0}
+.wb-step label{font:400 var(--g-fs-sm)/1.2 var(--g-font)}
+.wb-step select{min-width:0;font:400 var(--g-fs-sm)/1.2 var(--g-font);padding:.5rem .7rem}
+.wb-step button{width:2.3rem;height:2.3rem;padding:0;justify-content:center}
+
+/* colour swatches */
+.wb-sw{display:grid;grid-template-columns:repeat(8,1fr);gap:.4rem;margin:.3rem 0}
+.wb-sw button{aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 var(--g-bw) var(--g-line);padding:0}
+.wb-sw button.is-on{box-shadow:0 0 0 .18rem var(--g-surface),0 0 0 .34rem var(--g-accent)}
+.wb-custom{display:flex;align-items:center;gap:.5rem;margin-top:.4rem;font:400 var(--g-fs-sm)/1 var(--g-font);color:var(--g-text-2)}
+.wb-custom input{width:2.2rem;height:1.6rem;border:0;padding:0;background:none;cursor:pointer}
+
+/* picture tiles (the wardrobe) and name tiles (the extras) */
+.wb-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin:.3rem 0 .5rem}
+.wb-tiles button{position:relative;aspect-ratio:1;border:0;border-radius:var(--g-r-md,.75rem);background:var(--g-surface-2);cursor:pointer;padding:0;overflow:hidden;box-shadow:inset 0 0 0 var(--g-bw) var(--g-line)}
+.wb-tiles button img{width:100%;height:100%;object-fit:contain;display:block}
+.wb-tiles button.is-on{box-shadow:inset 0 0 0 .22rem var(--g-accent)}
+.wb-tiles button .wb-none{display:grid;place-items:center;height:100%;font:700 var(--g-fs-sm)/1 var(--g-font);color:var(--g-text-2)}
+.wb-names{grid-template-columns:repeat(2,1fr)}
+.wb-names button{aspect-ratio:auto;padding:.6rem .7rem;text-align:left;font:400 var(--g-fs-sm)/1.2 var(--g-font);color:var(--g-text)}
+.wb-file{cursor:pointer}
+
+@media (max-width:760px){
+  body{overflow:auto}
+  .wb-app{position:static;flex-direction:column;padding-top:4.4rem}
+  .wb-view{height:58vh;flex:none}
+  .wb-panel{width:auto;margin:.6rem}
+  .wb-title{display:none}
+  .wb-logo{display:none}
+  .wb-wip{display:none}
+}

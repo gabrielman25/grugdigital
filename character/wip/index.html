@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>New body (work in progress) · Grug Character Studio</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/static/grug/fonts.css">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="./wip.css">
+</head>
+<body class="g-root" data-g-theme="light" data-g-accent="lime">
+<!--
+  The new body (work in progress, December 2026): a stylised human body with toon shading and a black outline, dressed
+  from the same sources as the Character Studio. Read src/character/wip/README.md.
+    - shirts and pants: character/wardrobe/wardrobe.json (585 x 559 Roblox templates), or a template of your own
+    - head, hair and face: the studio's own blocky head, made by the agents' studio in a hidden frame
+      (/agents/studio/, GrugStudio.set + buildCharacterGLB) and redrawn here in this body's style
+    - accessories: the studio's Clothing pieces (GrugStudio.accessories), carried over from the same file
+  Nothing here is saved to the studio: the hidden studio's storage writes are blocked and restored.
+-->
+<header class="wb-bar">
+  <a class="wb-back" href="/studio/" title="Character Studio" aria-label="Back to the Character Studio"><i data-g-icon="arrow_left"></i></a>
+  <a href="/" aria-label="Grug Digital home"><span class="wb-logo" data-g-logo="lockup"></span></a>
+  <span class="wb-title">New body</span>
+  <span class="g-sticker wb-wip">Work in progress</span>
+  <span class="wb-io">
+    <label class="g-btn g-btn--outline g-btn--sm" title="Load a character from a .json file"><i data-g-icon="folder_open"></i>Import<input type="file" accept=".json,application/json" id="importFile" hidden></label>
+    <button class="g-btn g-btn--primary g-btn--sm" id="exportBtn" title="Save this character as .json (also copied)"><i data-g-icon="floppy_disk"></i>Export</button>
+  </span>
+</header>
+
+<main class="wb-app">
+  <section class="wb-view" id="view">
+    <div class="wb-status" id="status">Loading…</div>
+    <div class="wb-stats" id="stats"></div>
+  </section>
+
+  <aside class="wb-panel" id="panel">
+    <div class="g-seg wb-tabs" id="tabs" role="tablist">
+      <button class="is-on" data-tab="head"><i data-g-icon="face"></i>Head</button>
+      <button data-tab="clothes"><i data-g-icon="shirt"></i>Clothes</button>
+      <button data-tab="extras"><i data-g-icon="gem"></i>Extras</button>
+      <button data-tab="body"><i data-g-icon="person"></i>Body</button>
+      <button data-tab="feet"><i data-g-icon="paw_print"></i>Feet</button>
+      <button data-tab="view"><i data-g-icon="play"></i>Move</button>
+    </div>
+
+    <div class="wb-pane is-on" data-pane="head">
+      <div class="wb-wait" id="headWait">Getting the head ready…</div>
+      <div id="headUI" hidden>
+        <div class="wb-group"><span class="g-field-label">Head</span><div class="wb-pills" id="headShapes"></div></div>
+        <div class="wb-group" id="faceRows"></div>
+        <div class="wb-group"><span class="g-field-label">Hair</span><div id="hairRow"></div><div class="wb-sw" id="hairColors"></div></div>
+        <div class="wb-group"><span class="g-field-label">Fit</span><div id="headFit"></div></div>
+        <button class="g-btn g-btn--outline g-btn--sm" id="randomHead"><i data-g-icon="rotate"></i>Surprise me</button>
+      </div>
+    </div>
+
+    <div class="wb-pane" data-pane="clothes">
+      <div class="wb-group"><span class="g-field-label">Top</span><div class="wb-tiles" id="tops"></div>
+        <label class="g-btn g-btn--outline g-btn--sm wb-file"><i data-g-icon="file_plus"></i>My shirt template<input type="file" accept="image/*" id="ownShirt" hidden></label></div>
+      <div class="wb-group"><span class="g-field-label">Bottom</span><div class="wb-tiles" id="bottoms"></div>
+        <label class="g-btn g-btn--outline g-btn--sm wb-file"><i data-g-icon="file_plus"></i>My pants template<input type="file" accept="image/*" id="ownPants" hidden></label></div>
+      <div class="wb-group"><span class="g-field-label">Sandals</span><div class="wb-pills" id="sandalToggle"></div><div id="sandalPanel" hidden></div></div>
+    </div>
+
+    <div class="wb-pane" data-pane="extras">
+      <div class="wb-wait" id="accWait">Getting the extras ready…</div>
+      <div id="accUI" hidden>
+        <div class="wb-pills" id="accKinds"></div>
+        <div class="wb-tiles wb-names" id="accList"></div>
+        <div class="wb-pills"><button class="g-pill g-pill--line" id="accMore">More</button><button class="g-pill g-pill--line" id="accOff">Take it off</button></div>
+        <div class="wb-group"><span class="g-field-label">Fit on the body</span><div id="torsoFit"></div></div>
+      </div>
+    </div>
+
+    <div class="wb-pane" data-pane="body">
+      <div class="wb-group"><span class="g-field-label">Skin</span><div class="wb-sw" id="swatches"></div>
+        <label class="wb-custom"><input type="color" id="customTone" value="#ffaa60"> Any colour</label></div>
+      <div class="wb-group"><span class="g-field-label">Shape</span><div id="bodySliders"></div></div>
+    </div>
+
+    <div class="wb-pane" data-pane="feet">
+      <div class="wb-group"><span class="g-field-label">Nails</span><div class="wb-sw" id="nailSwatches"></div>
+        <label class="wb-custom"><input type="color" id="customNail" value="#ff0000"> Any colour</label></div>
+      <div class="wb-group"><span class="g-field-label">Legs and feet</span><div id="legSliders"></div></div>
+      <div class="wb-group"><span class="g-field-label">Toes</span><div class="wb-pills" id="toeShapes"></div></div>
+    </div>
+
+    <div class="wb-pane" data-pane="view">
+      <div class="wb-pills" id="viewToggles"></div>
+      <div class="wb-pills" id="poseTools"></div>
+    </div>
+  </aside>
+</main>
+
+<script src="/static/grug/grug.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="./wip.js"></script>
+</body>
+</html>
