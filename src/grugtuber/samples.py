@@ -193,7 +193,7 @@ def make(slug):
 
 def tuber_info(name, j):
     clips = [a.get('name') for a in j.get('animations', [])]
-    return {'version': 1, 'app': 'GrugTuber', 'name': name, 'faces': FACES, 'head': 'Head',
+    return {'version': 1, 'kind': 'r6', 'app': 'Grug Avatar Maker', 'name': name, 'faces': FACES, 'head': 'Head',
             'idle': 'Idle_Loop' if 'Idle_Loop' in clips else None, 'talk': 'Idle_Talking_Loop' if 'Idle_Talking_Loop' in clips else None,
             'about': 'A Grug character for GrugTuber (grugdigital.com/grugtuber/). Faces are KHR_materials_variants on the Head.'}
 

@@ -8360,9 +8360,11 @@ return API;
      and a blink timer; with the camera on, your own blinks blink it.
    - The VTuber button (top right, in the hub): "Talk with my mic" for ANY avatar: your mouth opens when you speak (a mouth
      drawn on the front of the blocky head, Minecraft or R6), the mic's level and gate, the camera, and the .tuber.
-   Drawn through GFX like everyone else (see the gfx script's rules): one small mesh made once, one record a frame.
-   LOBBY's draw() calls TUBER.draw(me, partial, ex, ey, ez) right after it draws you. 3D .tubers (the Avatar Maker's R6
-   ones) play in GrugTuber; here they are turned away kindly for now. */
+   - A 3D .tuber (the Avatar Maker's R6 characters, and any made to src/grugtuber/TUBER.md) is drawn from its own meshes:
+     each one rides the R6 part it hangs from (Torso, Head, the arms and legs), the limbs swing as you walk, and its
+     face materials (Face_neutral, Face_blink, Face_talk, Face_talk_blink) follow your mic and blinks.
+   Drawn through GFX like everyone else (see the gfx script's rules): meshes made once, one record a frame each.
+   LOBBY's draw() calls TUBER.draw(me, partial, ex, ey, ez) right after it draws you. */
 const TUBER = (() => {
 'use strict';
 const LINK = new URLSearchParams(location.search).has('tuber');
@@ -8387,7 +8389,7 @@ async function read(buf) {
   if (dv.getUint32(0, true) !== 0x46546C67) throw new Error('not a .tuber');
   const n = dv.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(u8.subarray(20, 20 + n))), bin = u8.subarray(28 + n);
   const info = j.extensions && j.extensions.GRUG_tuber; if (!info) throw new Error('not a .tuber');
-  if (info.kind !== 'billboard') { const e = new Error('3d'); e.name3d = info.name; throw e; }
+  if (info.kind !== 'billboard') return read3(j, bin, info);
   const faces = {};
   for (const name of info.faces || ['neutral']) {
     const m = (j.materials || []).find(x => x.name === 'Face_' + name); if (!m) continue;
@@ -8400,8 +8402,65 @@ async function read(buf) {
     gl.bindTexture(gl.TEXTURE_2D, atlasTex); faces[name] = t;
   }
   if (!faces.neutral) throw new Error('not a .tuber');
-  return { faces, w: (info.width || 4) * BLOCK, h: (info.height || 5) * BLOCK, name: info.name || 'GrugTuber' };
+  return { kind: '2d', faces, w: (info.width || 4) * BLOCK, h: (info.height || 5) * BLOCK, name: info.name || 'GrugTuber' };
 }
+/* a 3D .tuber: every mesh, moved into the frame of the R6 part it hangs from, facing +z like the game's characters */
+const R6PART = { 'Torso': 'torso', 'Head': 'head', 'Right Arm': 'rarm', 'Left Arm': 'larm', 'Right Leg': 'rleg', 'Left Leg': 'lleg' };
+async function read3(j, bin, info) {
+  const N = j.nodes || [], parent = [], W = [], acc = i => {
+    const a = j.accessors[i], v = j.bufferViews[a.bufferView], n = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type] * a.count;
+    const off = (v.byteOffset || 0) + (a.byteOffset || 0), C = { 5126: Float32Array, 5125: Uint32Array, 5123: Uint16Array, 5121: Uint8Array }[a.componentType];
+    return new C(bin.buffer.slice(bin.byteOffset + off, bin.byteOffset + off + n * C.BYTES_PER_ELEMENT));
+  };
+  N.forEach((n, i) => (n.children || []).forEach(c => parent[c] = i));
+  const local = n => { if (n.matrix) return Float32Array.from(n.matrix);
+    const [x, y, z, w] = n.rotation || [0, 0, 0, 1], [sx, sy, sz] = n.scale || [1, 1, 1], [tx, ty, tz] = n.translation || [0, 0, 0];
+    return new Float32Array([(1 - 2 * (y * y + z * z)) * sx, 2 * (x * y + z * w) * sx, 2 * (x * z - y * w) * sx, 0, 2 * (x * y - z * w) * sy, (1 - 2 * (x * x + z * z)) * sy, 2 * (y * z + x * w) * sy, 0,
+      2 * (x * z + y * w) * sz, 2 * (y * z - x * w) * sz, (1 - 2 * (x * x + y * y)) * sz, 0, tx, ty, tz, 1]); };
+  const world = i => W[i] || (W[i] = parent[i] == null ? local(N[i]) : mul(new Float32Array(16), world(parent[i]), local(N[i])));
+  const partOf = i => { for (let k = i; k != null; k = parent[k]) if (R6PART[N[k].name]) return k; return -1; };
+  // textures: one per picture; a plain colour becomes a 1 x 1 picture
+  const texOf = {}, colourTex = rgba => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(rgba.map(v => Math.round(v * 255)))); gl.bindTexture(gl.TEXTURE_2D, atlasTex); return t; };
+  async function matTex(mi) {
+    if (texOf[mi]) return texOf[mi];
+    const pbr = (j.materials[mi] || {}).pbrMetallicRoughness || {}, ti = pbr.baseColorTexture;
+    if (!ti) return (texOf[mi] = colourTex(pbr.baseColorFactor || [1, 1, 1, 1]));
+    const img = j.images[j.textures[ti.index].source], v = j.bufferViews[img.bufferView];
+    const bmp = await createImageBitmap(new Blob([bin.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength)], { type: img.mimeType || 'image/png' }));
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
+    gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.bindTexture(gl.TEXTURE_2D, atlasTex); return (texOf[mi] = t);
+  }
+  const items = [], faces = {}; let minY = 1e9;
+  for (let i = 0; i < N.length; i++) {
+    const n = N[i]; if (n.mesh == null) continue;
+    const pk = partOf(i); if (pk < 0) continue;   // the root part (HumanoidRootPart) is only there to hold the rig
+    const Mw = world(i), Pw = world(pk);
+    for (const pr of j.meshes[n.mesh].primitives) {
+      const mat = j.materials[pr.material] || {}; if (mat.name === 'HumanoidRootPart') continue;
+      const P = acc(pr.attributes.POSITION), Nn = pr.attributes.NORMAL != null ? acc(pr.attributes.NORMAL) : null, T = pr.attributes.TEXCOORD_0 != null ? acc(pr.attributes.TEXCOORD_0) : null;
+      const I = pr.indices != null ? Uint32Array.from(acc(pr.indices)) : Uint32Array.from({ length: P.length / 3 }, (_, k) => k);
+      const nv = P.length / 3, P2 = new Float32Array(nv * 3), N2 = new Float32Array(nv * 3);
+      for (let k = 0; k < nv; k++) {
+        const x = P[k * 3], y = P[k * 3 + 1], z = P[k * 3 + 2];
+        const wx = Mw[0] * x + Mw[4] * y + Mw[8] * z + Mw[12], wy = Mw[1] * x + Mw[5] * y + Mw[9] * z + Mw[13], wz = Mw[2] * x + Mw[6] * y + Mw[10] * z + Mw[14];
+        minY = Math.min(minY, wy);
+        P2[k * 3] = -(wx - Pw[12]); P2[k * 3 + 1] = wy - Pw[13]; P2[k * 3 + 2] = -(wz - Pw[14]);   // about the part's joint, turned to face +z
+        if (Nn) { const a = Nn[k * 3], b = Nn[k * 3 + 1], c = Nn[k * 3 + 2]; let nx = Mw[0] * a + Mw[4] * b + Mw[8] * c, ny = Mw[1] * a + Mw[5] * b + Mw[9] * c, nz = Mw[2] * a + Mw[6] * b + Mw[10] * c; const l = Math.hypot(nx, ny, nz) || 1; N2[k * 3] = -nx / l; N2[k * 3 + 1] = ny / l; N2[k * 3 + 2] = -nz / l; }
+        else N2[k * 3 + 1] = 1;
+      }
+      const it = { part: R6PART[N[pk].name], piv: [-Pw[12], Pw[13], -Pw[14]], mesh: GFX.mesh({ P: P2, N: N2, T: T || new Float32Array(nv * 2), I }), tex: await matTex(pr.material) };
+      if (/^Face_/.test(mat.name || '')) it.face = true;
+      items.push(it);
+    }
+  }
+  // the faces the mic and blinks switch between
+  for (let mi = 0; mi < (j.materials || []).length; mi++) { const m = /^Face_(.+)$/.exec(j.materials[mi].name || ''); if (m) faces[m[1]] = await matTex(mi); }
+  if (!items.length) throw new Error('not a .tuber');
+  items.forEach(it => it.piv[1] -= minY);   // feet on the ground
+  return { kind: '3d', items, faces, name: info.name || 'GrugTuber' };
+}
+function mul(o, a, b) { for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; }
 function quad(w, h) {   // standing on y = 0, facing +z like the characters; the picture's left on -x as the camera sees it
   return GFX.mesh({ P: new Float32Array([-w / 2, 0, 0, w / 2, 0, 0, w / 2, h, 0, -w / 2, h, 0]), N: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]),
     T: new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]), I: new Uint32Array([0, 1, 2, 0, 2, 3]) });
@@ -8409,7 +8468,8 @@ function quad(w, h) {   // standing on y = 0, facing +z like the characters; the
 async function use(buf, save) {
   const t = await read(buf);
   Object.values(T.faces).forEach(x => gl.deleteTexture(x));
-  Object.assign(T, t, { mesh: quad(t.w, t.h) });
+  T.items = null; T.mesh = -1;
+  Object.assign(T, t, t.kind === '2d' ? { mesh: quad(t.w, t.h) } : {});
   const ME = LOBBY.ME;
   if (!T.on) { T.prevKind = ME.kind; T.prevTex = ME.tex; }
   T.on = true; ME.kind = 'tuber'; ME.tex = null;
@@ -8483,11 +8543,32 @@ function mouthArt() {   // an open mouth, ink with a tongue, for the front of a 
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.bindTexture(gl.TEXTURE_2D, atlasTex);
   return t;
 }
+/* a 3D .tuber: the frame of a character (as the hub's own: facing +z, turned to yaw, R6 studs to blocks), each part on
+   its joint, the arms and legs swinging with your speed, the head nodding while you talk */
+const F3 = new Float32Array(16), L3 = new Float32Array(16), O3 = new Float32Array(16), W3 = { ph: 0, amp: 0, x: 0, z: 0 };
+function draw3(me, partial, x, y, z, now, dt, sky, blk) {
+  const yaw = me.pyaw + angDelta(me.pyaw, me.yaw) * partial, s = BLOCK, c = Math.cos(yaw) * s, n = Math.sin(yaw) * s;
+  F3.fill(0); F3[0] = -c; F3[2] = n; F3[5] = s; F3[8] = -n; F3[10] = -c; F3[12] = x; F3[13] = y; F3[14] = z; F3[15] = 1;
+  const sp = Math.hypot(P.x - W3.x, P.z - W3.z) / Math.max(dt, 1e-3); W3.x = P.x; W3.z = P.z;
+  W3.amp += (Math.min(1, sp / 4.3) - W3.amp) * Math.min(1, dt * 10); W3.ph += dt * 9 * (W3.amp > .02 ? 1 : 0);
+  const sw = Math.sin(W3.ph) * .55 * W3.amp, nod = V.lift * .06 * Math.max(0, Math.sin(now / 1000 * 9));
+  const ang = { rarm: sw, larm: -sw, rleg: -sw, lleg: sw, head: -nod, torso: 0 };
+  const blink = now < V.blinkEnd || V.camBlink, fk = (V.talk ? 'talk' : 'neutral') + (blink ? '_blink' : '');
+  const ftex = T.faces[fk] || T.faces[V.talk ? 'talk' : blink ? 'blink' : 'neutral'] || T.faces.neutral;
+  GFX.lampsFor(T, P.x, P.y + 1, P.z, 1.1);
+  for (const it of T.items) {
+    const a = ang[it.part] || 0, ca = Math.cos(a), sa = Math.sin(a);   // a turn about x, at the part's joint
+    L3.fill(0); L3[0] = 1; L3[5] = ca; L3[6] = sa; L3[9] = -sa; L3[10] = ca; L3[12] = it.piv[0]; L3[13] = it.piv[1]; L3[14] = it.piv[2]; L3[15] = 1;
+    const o = GFX.add(it.mesh, it.face && ftex ? ftex : it.tex); if (o < 0) continue;
+    GFX.matrix(o, mul(O3, F3, L3)); GFX.light(o, sky, blk);
+  }
+}
 function draw(me, partial, ex, ey, ez) {
   const now = performance.now(), dt = Math.min(.1, (now - lastNow) / 1000) || .016; lastNow = now;
   listen(now, dt); watch(now);
   const x = lerp(P.px, P.x, partial) - ex, y = lerp(P.py, P.y, partial) - ey, z = lerp(P.pz, P.z, partial) - ez;
   const sky = getSky(Math.floor(P.x), Math.floor(P.y + 1.2), Math.floor(P.z)), blk = getBlk(Math.floor(P.x), Math.floor(P.y + 1.2), Math.floor(P.z));
+  if (T.on && T.kind === '3d' && T.items) { draw3(me, partial, x, y, z, now, dt, sky, blk); return; }
   if (T.on && T.mesh >= 0) {
     const blink = now < V.blinkEnd || V.camBlink, key = (V.talk ? 'talk' : 'neutral') + (blink ? '_blink' : '');
     const tex = T.faces[key] || T.faces[V.talk ? 'talk' : blink ? 'blink' : 'neutral'] || T.faces.neutral;
@@ -8537,7 +8618,7 @@ function note(m) { if (!noteEl) { noteEl = document.createElement('div'); noteEl
 async function open(f) {
   if (!f) return;
   try { await use(await f.arrayBuffer()); join.classList.remove('on'); card.classList.remove('on'); note('Playing as ' + T.name); }
-  catch (e) { note(e.message === '3d' ? '3D .tubers play in GrugTuber. Use a 2D one here' : "That isn't a .tuber"); }
+  catch (e) { console.warn(e); note("That isn't a .tuber"); }
 }
 pickIn.onchange = () => { open(pickIn.files[0]); pickIn.value = ''; };
 card.querySelector('.x').onclick = () => card.classList.remove('on');

@@ -229,7 +229,7 @@ document.addEventListener('click', e => {
    redrawn into window.HEAD_FACE on the next frame after C.ANIM is marked dirty: the picked eyes, brows and mouth and
    the studio's own blink), with a talking mouth picked for the chosen mouth. The file also
    carries the GRUG_tuber extension and lists it in extensionsRequired, so other glTF readers refuse it and only
-   GrugTuber opens it. A head painted in Gemini (state.head) or a picked face picture keeps its one face. */
+   Grug apps open it (src/grugtuber/TUBER.md). A head painted in Gemini (state.head) or a picked face picture keeps its one face. */
 const TUBER_FACES = ['neutral', 'blink', 'talk', 'talk_blink'];
 const TALK_FOR = { 1: 2, 2: 4, 4: 2, 8: 4 };   // mouth index → the mouth it talks with; any other → 2, "big open laugh"
 const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -273,7 +273,7 @@ async function tuberBlob() {
   }
   const u8 = out instanceof Blob ? new Uint8Array(await out.arrayBuffer()) : new Uint8Array(out.buffer || out);
   const { j, bin } = glbSplit(u8), clips = (j.animations || []).map(a => a.name), name = (look => look.name || 'My avatar')(S.get());
-  j.extensions = Object.assign({}, j.extensions, { GRUG_tuber: { version: 1, app: 'GrugTuber', name, faces, head: 'Head',
+  j.extensions = Object.assign({}, j.extensions, { GRUG_tuber: { version: 1, kind: 'r6', app: 'Grug Avatar Maker', name, faces, head: 'Head',
     idle: clips.includes('Idle_Loop') ? 'Idle_Loop' : null, talk: clips.includes('Idle_Talking_Loop') ? 'Idle_Talking_Loop' : null,
     made: 'Grug Avatar Maker', about: 'A Grug character for GrugTuber (grugdigital.com/grugtuber/). Faces are KHR_materials_variants on the Head.' } });
   j.extensionsUsed = [...new Set([...(j.extensionsUsed || []), 'GRUG_tuber'])];

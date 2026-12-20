@@ -293,7 +293,6 @@ body.m3d .only2d{display:none!important}
     <button class="g-btn g-btn--sm" id="saveBtn"><i data-g-icon="floppy_disk"></i>Save</button>
     <button class="g-btn g-btn--sm" id="loadBtn"><i data-g-icon="folder_open"></i>Load</button>
     <button class="g-btn g-btn--sm g-btn--ghost" id="resetBtn"><i data-g-icon="arrow_counterclockwise"></i>Reset</button>
-    <button class="g-btn g-btn--sm g-btn--primary only2d" id="gameBtn" data-g-accent="yellow"><i data-g-icon="controller"></i>Game .tuber</button>
     <a class="g-btn g-btn--sm g-btn--primary only2d" id="playBtn" data-g-accent="lime" href="https://grugdigital.com/arcade/wizard-arcade/?tuber" target="_blank" rel="noopener"><i data-g-icon="play"></i>Play it</a>
   </div>
 
@@ -306,7 +305,7 @@ body.m3d .only2d{display:none!important}
 
 <input type="file" id="imgPick" accept="image/*" hidden>
 <input type="file" id="tuberPick" accept=".tuber" hidden>
-<input type="file" id="cfgPick" accept=".json,.tuber,application/json" hidden>
+<input type="file" id="cfgPick" accept=".tuber,.json,application/json" hidden>
 
 <div class="choose" id="choose" hidden>
   <button class="g-item" type="button" data-m="2d" data-g-accent="pink"><div class="g-cover"><canvas id="c2d" width="400" height="500"></canvas><span class="g-cover-word">2D</span></div><span class="g-title"><b>2D</b> <span class="g-by">Draw your own</span></span></button>
@@ -1232,33 +1231,46 @@ $('bgClr').onclick = () => { S.set.bgImg = false; BG = null; DB.del('img:bg'); s
 const KEYS = ['body.main', 'eyes.neutral', 'eyes.blink', 'eyes.angry', 'eyes.shocked', 'mouth.closed', 'mouth.open', 'mouth.open2', 'mouth.hold'];
 const toURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
 const asList = v => v ? (Array.isArray(v) ? v : [v]) : [];
+/* Save writes the character as a .tuber, the one file for every Grug app (src/grugtuber/TUBER.md):
+   in 2D the game picture with the whole editable setup inside, in 3D the character's own .tuber. */
+const tuberName = () => (String(S.set.mode === '3d' ? (M3.name || 'My GrugTuber') : 'My GrugTuber').replace(/[^\p{L}\p{N} ._-]+/gu, '').trim() || 'My GrugTuber') + '.tuber';
 $('saveBtn').onclick = async () => {
-  const images = {};
-  for (const k of KEYS) if (isCustom(k)) images[k] = await Promise.all(IMG[k].map(e => toURL(e.blob)));
-  if (BG) images.bg = await toURL(BG.blob);
-  GRUG.download('grugtuber-setup.json', JSON.stringify({app:'grugtuber', v:2, state:S, images}), 'application/json');
+  const b = $('saveBtn'); b.disabled = true;
+  try {
+    if (S.set.mode === '3d'){
+      const id = curId(), mine = id && MINE.find(t => t.id === id);
+      const buf = mine ? mine.buf : await fetchFirst((await samples())[sampleAt].file);
+      GRUG.download(tuberName(), new Blob([buf], {type:'application/vnd.grugdigital.tuber'}), 'application/vnd.grugdigital.tuber');
+    } else GRUG.download(tuberName(), await billboardTuber(), 'application/vnd.grugdigital.tuber');
+  } catch (e) { console.warn(e); GRUG.toast("Couldn't save"); }
+  finally { b.disabled = false; }
 };
 $('loadBtn').onclick = () => { $('cfgPick').value = ''; $('cfgPick').click(); };
 const fromURLs = list => Promise.all(list.map(u => fetch(u).then(r => r.blob())));
+/* put a saved 2D setup back: its settings and every layer's pictures (a list of blobs per key) */
+async function applySetup(state, blobs){
+  const keep = {mic:S.set.mic, cam:S.set.cam, micId:S.set.micId, camId:S.set.camId};
+  S = merge(clone(DEF), state); Object.assign(S.set, keep); S.set.mode = '2d';
+  for (const k of KEYS){
+    const list = await decodeAll(blobs[k] || []);
+    if (list.length) IMG[k] = list; else setDefault(k);
+    storePool(k);
+  }
+  const bg = await decodeAll((blobs.bg || []).slice(0, 1));
+  BG = bg[0] || null; BG ? DB.set('img:bg', BG.blob) : DB.del('img:bg');
+  if (!BG) S.set.bgImg = false;
+  shown.eyes.k = shown.mouth.k = null;
+  save(); select(null); modeUI(); syncUI();
+}
 $('cfgPick').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   if (/\.tuber$/i.test(f.name)) return openTuber(f);
-  try {
+  try {   // an older GrugTuber setup (.json, pictures as data URLs)
     const o = JSON.parse(await f.text());
     if (o.app !== 'grugtuber' || !o.state) throw 0;
-    const keep = {mic:S.set.mic, cam:S.set.cam, micId:S.set.micId, camId:S.set.camId};
-    S = merge(clone(DEF), o.state); Object.assign(S.set, keep);
-    const im = o.images || {};
-    for (const k of KEYS){
-      const list = await decodeAll(await fromURLs(asList(im[k])));
-      if (list.length) IMG[k] = list; else setDefault(k);
-      storePool(k);
-    }
-    const bg = await decodeAll(await fromURLs(asList(im.bg).slice(0, 1)));
-    BG = bg[0] || null; BG ? DB.set('img:bg', BG.blob) : DB.del('img:bg');
-    if (!BG) S.set.bgImg = false;
-    shown.eyes.k = shown.mouth.k = null;
-    save(); syncUI(); if (sel) openPop(sel);
+    const im = o.images || {}, blobs = {};
+    for (const k of [...KEYS, 'bg']) blobs[k] = await fromURLs(asList(im[k]));
+    await applySetup(o.state, blobs);
     GRUG.toast('Loaded');
   } catch (err) { GRUG.toast("Couldn't load that file"); }
 };
@@ -1357,8 +1369,17 @@ $('tryBtn').onclick = async () => {
 /* a .tuber from the Avatar Maker: the + tile, Load, or dropped anywhere on the app. It joins your characters */
 async function openTuber(file){
   let buf;
-  try { buf = await file.arrayBuffer(); await use3(buf); }
-  catch (e) { GRUG.toast(e && e.message === '2d' ? "That's a 2D game character" : "Couldn't open that .tuber"); return; }
+  try {
+    buf = await file.arrayBuffer();
+    const t = readTuber(buf);
+    if (t.info.kind === 'billboard'){
+      if (!t.info.setup){ GRUG.toast('This 2D .tuber has no layers to edit'); return; }
+      await applySetup(t.info.setup.state || {}, t.setupBlobs());
+      GRUG.toast(t.info.name || 'Loaded', 1500); return;
+    }
+    await use3(buf);
+  }
+  catch (e) { console.warn(e); GRUG.toast("Couldn't open that .tuber"); return; }
   const t = {id:Date.now().toString(36), name:M3.name, buf, pic:await snap3()};
   t.url = t.pic ? URL.createObjectURL(t.pic) : '';
   MINE.unshift(t); keepMine();
@@ -1438,6 +1459,17 @@ function avatarFrame(eyesK, mouthK, H0){
   items.forEach(([img, M, f]) => { x.setTransform(new DOMMatrix().scale(k).translate(-x0, -y0).multiply(M)); x.drawImage(img.src, -img.w * f / 2, -img.h * f / 2, img.w * f, img.h * f); });
   return cvs;
 }
+/* read a .tuber: its JSON, its GRUG_tuber block, and (2D) the pictures of its setup */
+function readTuber(buf){
+  const u8 = new Uint8Array(buf), dv = new DataView(buf);
+  if (dv.getUint32(0, true) !== 0x46546C67) throw new Error('not a .tuber');
+  const n = dv.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(u8.subarray(20, 20 + n)));
+  const info = j.extensions && j.extensions.GRUG_tuber; if (!info) throw new Error('not a .tuber');
+  const bin = u8.subarray(28 + n);
+  const blobOf = r => { const v = j.bufferViews[r.bufferView]; return new Blob([bin.slice(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength)], {type:r.mimeType || 'image/png'}); };
+  const setupBlobs = () => { const out = {}, im = (info.setup && info.setup.images) || {}; for (const k in im) out[k] = im[k].map(blobOf); return out; };
+  return {j, info, setupBlobs};
+}
 async function billboardTuber(){
   const faces = {neutral:['neutral', 'closed'], blink:['blink', 'closed'], talk:['neutral', 'open'], talk_blink:['blink', 'open']};
   const fr = {}; for (const k in faces) fr[k] = avatarFrame(faces[k][0], faces[k][1], 1024);
@@ -1453,20 +1485,26 @@ async function billboardTuber(){
   const nor = new Float32Array([0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1]);
   const uv = new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]), idx = new Uint16Array([0, 2, 1, 0, 3, 2]);
   const parts = [], views = [], acc = []; let len = 0;
+  // the editable setup: every custom layer picture (and the background picture), by key, then the settings
+  const setupImages = {}, srcBytes = async blob => new Uint8Array(await blob.arrayBuffer());
   const view = (u8, target) => { const pad = (4 - len % 4) % 4; if (pad){ parts.push(new Uint8Array(pad)); len += pad; } parts.push(u8); views.push(Object.assign({buffer:0, byteOffset:len, byteLength:u8.byteLength}, target ? {target} : {})); len += u8.byteLength; return views.length - 1; };
   const bytes = a => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
   acc.push({bufferView:view(bytes(pos), 34962), componentType:5126, count:4, type:'VEC3', min:[-ws / 2, 0, 0], max:[ws / 2, hs, 0]});
   acc.push({bufferView:view(bytes(nor), 34962), componentType:5126, count:4, type:'VEC3'});
   acc.push({bufferView:view(bytes(uv), 34962), componentType:5126, count:4, type:'VEC2'});
   acc.push({bufferView:view(bytes(idx), 34963), componentType:5123, count:6, type:'SCALAR'});
+  for (const k of KEYS) if (isCustom(k)) setupImages[k] = await Promise.all(IMG[k].map(async e => ({bufferView:view(await srcBytes(e.blob)), mimeType:e.blob.type || 'image/png'})));
+  if (BG) setupImages.bg = [{bufferView:view(await srcBytes(BG.blob)), mimeType:BG.blob.type || 'image/png'}];
+  const state = clone(S); delete state.set.micId; delete state.set.camId;
   const names = Object.keys(faces), images = [], textures = [], materials = [];
   names.forEach((n, i) => { images.push({bufferView:view(pngs[i]), mimeType:'image/png', name:'Face_' + n}); textures.push({source:i, sampler:0});
     materials.push({name:'Face_' + n, pbrMetallicRoughness:{baseColorTexture:{index:i}, metallicFactor:0, roughnessFactor:1}, alphaMode:'MASK', alphaCutoff:.5, doubleSided:true, extensions:{KHR_materials_unlit:{}}}); });
   const j = {asset:{version:'2.0', generator:'GrugTuber', extras:{units:'1 unit = 1 stud; 5 studs tall, feet at y = 0, facing -Z'}},
     extensionsUsed:['KHR_materials_variants', 'KHR_materials_unlit', 'GRUG_tuber'], extensionsRequired:['GRUG_tuber'],
     extensions:{KHR_materials_variants:{variants:names.map(name => ({name}))},
-      GRUG_tuber:{version:1, kind:'billboard', app:'GrugTuber', name:'My GrugTuber', faces:names, height:hs, width:ws, billboard:'yaw', base:'bottom',
-        about:'A 2D GrugTuber character for games (grugdigital.com/grugtuber/): turn it about +Y to face the camera; swap faces with KHR_materials_variants.'}},
+      GRUG_tuber:{version:2, kind:'billboard', app:'GrugTuber', name:'My GrugTuber', faces:names, height:hs, width:ws, billboard:'yaw', base:'bottom',
+        setup:{v:1, state, images:setupImages},
+        about:'A 2D GrugTuber character (grugdigital.com/grugtuber/). Games: turn it about +Y to face the camera and swap faces with KHR_materials_variants. GrugTuber: setup holds every layer picture, to edit it again.'}},
     scene:0, scenes:[{name:'GrugTuber', nodes:[0]}], nodes:[{name:'Billboard', mesh:0}],
     meshes:[{name:'Billboard', primitives:[{attributes:{POSITION:0, NORMAL:1, TEXCOORD_0:2}, indices:3, material:0,
       extensions:{KHR_materials_variants:{mappings:names.map((n, i) => ({material:i, variants:[i]}))}}}]}],
@@ -1482,12 +1520,6 @@ async function billboardTuber(){
   return new Blob([out], {type:'application/vnd.grugdigital.tuber'});
 }
 window.GrugTuberBillboard = billboardTuber;   // for tests
-$('gameBtn').onclick = async () => {
-  const b = $('gameBtn'); b.disabled = true;
-  try { GRUG.download('My GrugTuber.tuber', await billboardTuber(), 'application/vnd.grugdigital.tuber'); }
-  catch (e) { console.warn(e); GRUG.toast("Couldn't make the .tuber"); }
-  finally { b.disabled = false; }
-};
 if (window.GRUGTUBER_WEB){   // the itch.io copy: everything works, nothing is kept
   const n = document.createElement('div'); n.className = 'webnote';
   n.innerHTML = '<a class="g-sticker" data-g-accent="lime" href="https://grugdigital.com/grugtuber/" target="_blank" rel="noopener"><span>Want to save your character?</span><b>Get the desktop &amp; mobile app</b></a>';

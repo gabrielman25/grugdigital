@@ -4,27 +4,27 @@
   "name": "Morwen the Witch",
   "file": "samples/fantasy-16-morwen-the-witch.tuber",
   "preview": "samples/fantasy-16-morwen-the-witch.webp",
-  "bytes": 1125196
+  "bytes": 1125216
  },
  {
   "slug": "fantasy-02-elara-the-mage",
   "name": "Elara the Mage",
   "file": "samples/fantasy-02-elara-the-mage.tuber",
   "preview": "samples/fantasy-02-elara-the-mage.webp",
-  "bytes": 1141532
+  "bytes": 1141552
  },
  {
   "slug": "fantasy-12-thorgar-the-viking",
   "name": "Thorgar the Viking",
   "file": "samples/fantasy-12-thorgar-the-viking.tuber",
   "preview": "samples/fantasy-12-thorgar-the-viking.webp",
-  "bytes": 1068248
+  "bytes": 1068268
  },
  {
   "slug": "fantasy-01-sir-rowan",
   "name": "Sir Rowan",
   "file": "samples/fantasy-01-sir-rowan.tuber",
   "preview": "samples/fantasy-01-sir-rowan.webp",
-  "bytes": 944484
+  "bytes": 944504
  }
 ]
