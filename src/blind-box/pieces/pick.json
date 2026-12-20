@@ -1,0 +1,218 @@
+[
+ {
+  "id": "ocean",
+  "pieces": [
+   {
+    "src": "ocean-00",
+    "name": "Kitty Wave Specs"
+   },
+   {
+    "src": "ocean-05",
+    "name": "Splash Shades"
+   },
+   {
+    "src": "ocean-06",
+    "name": "Navy Diver Cans"
+   },
+   {
+    "src": "ocean-11",
+    "name": "Sea Glass Headphones"
+   },
+   {
+    "src": "ocean-15",
+    "name": "Bubble Shades"
+   },
+   {
+    "src": "ocean-17",
+    "name": "Lagoon Crossbody"
+   },
+   {
+    "src": "ocean-12",
+    "name": "Anchor Satchel"
+   },
+   {
+    "src": "ocean-04",
+    "name": "Coral Twin Blades"
+   },
+   {
+    "src": "ocean-14",
+    "name": "Tide Greatsword"
+   },
+   {
+    "src": "ocean-10",
+    "name": "Deep Dive Goggles"
+   },
+   {
+    "src": "ocean-16",
+    "name": "Kraken Earmuffs"
+   },
+   {
+    "src": "gold-05",
+    "name": "Golden Sea Bear Cans",
+    "gold": true
+   }
+  ]
+ },
+ {
+  "id": "sweet",
+  "pieces": [
+   {
+    "src": "sweet-00",
+    "name": "Blueberry Specs"
+   },
+   {
+    "src": "sweet-01",
+    "name": "Lemon Drop Headphones"
+   },
+   {
+    "src": "sweet-05",
+    "name": "Gumball Shades"
+   },
+   {
+    "src": "sweet-06",
+    "name": "Lilac Taffy Cans"
+   },
+   {
+    "src": "sweet-07",
+    "name": "Bubblegum Bag"
+   },
+   {
+    "src": "sweet-10",
+    "name": "Candy Lens Glasses"
+   },
+   {
+    "src": "sweet-15",
+    "name": "Mint Chip Shades"
+   },
+   {
+    "src": "sweet-16",
+    "name": "Mint Cookie Cans"
+   },
+   {
+    "src": "sweet-17",
+    "name": "Grape Gummy Tote"
+   },
+   {
+    "src": "sweet-11",
+    "name": "Cocoa Teddy Cans"
+   },
+   {
+    "src": "sweet-04",
+    "name": "Strawberry Twin Blades"
+   },
+   {
+    "src": "gold-09",
+    "name": "Golden Caramel Headset",
+    "gold": true
+   }
+  ]
+ },
+ {
+  "id": "night",
+  "pieces": [
+   {
+    "src": "night-00",
+    "name": "Midnight Goggle Shades"
+   },
+   {
+    "src": "night-01",
+    "name": "Moonbeam Over-Ears"
+   },
+   {
+    "src": "night-04",
+    "name": "Starfall Swords"
+   },
+   {
+    "src": "night-05",
+    "name": "Dusk Duo Shades"
+   },
+   {
+    "src": "night-06",
+    "name": "Owl Print Headphones"
+   },
+   {
+    "src": "night-15",
+    "name": "Night Visor Shades"
+   },
+   {
+    "src": "night-16",
+    "name": "Silver Moon Cans"
+   },
+   {
+    "src": "night-17",
+    "name": "Plum Shopper"
+   },
+   {
+    "src": "night-19",
+    "name": "Shadow Greatsword"
+   },
+   {
+    "src": "night-11",
+    "name": "Froggy Night Headset"
+   },
+   {
+    "src": "night-10",
+    "name": "Owl Eye Goggles"
+   },
+   {
+    "src": "gold-07",
+    "name": "Golden Moon Blade",
+    "gold": true
+   }
+  ]
+ },
+ {
+  "id": "snow",
+  "pieces": [
+   {
+    "src": "snow-00",
+    "name": "Pine Frame Glasses"
+   },
+   {
+    "src": "snow-01",
+    "name": "Candy Cane Cans"
+   },
+   {
+    "src": "snow-05",
+    "name": "Sunny Snow Shades"
+   },
+   {
+    "src": "snow-06",
+    "name": "Evergreen Ear Warmers"
+   },
+   {
+    "src": "snow-10",
+    "name": "Frosty Aviators"
+   },
+   {
+    "src": "snow-12",
+    "name": "Gingerbread Satchel"
+   },
+   {
+    "src": "snow-15",
+    "name": "Icicle Shades"
+   },
+   {
+    "src": "snow-17",
+    "name": "Cranberry Tote"
+   },
+   {
+    "src": "snow-14",
+    "name": "Snowflake Swords"
+   },
+   {
+    "src": "snow-16",
+    "name": "Snow Bunny Cans"
+   },
+   {
+    "src": "snow-11",
+    "name": "Holly Jolly Cans"
+   },
+   {
+    "src": "gold-10",
+    "name": "Golden Gift Bag",
+    "gold": true
+   }
+  ]
+ }
+]

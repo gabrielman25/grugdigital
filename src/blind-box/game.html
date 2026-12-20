@@ -1,0 +1,56 @@
+<!-- Blind Box Simulator: the game's interface (src/blind-box/game.html). Brand kit v3, dark theme (in-game UI), Schibsted Grotesk and Fredoka.
+     Icons (data-i) come from the kit's own set (src/blind-box/icons.json), filled in by PLAY. -->
+<div id="bb" class="g-root" data-g-theme="dark">
+  <div id="bbTop">
+    <div id="bbCoins" class="bb-coins" aria-live="polite"><i class="bb-ic" data-i="coin"></i><b id="bbCoinN">300</b></div>
+    <button id="bbMenuBtn" class="bb-round" type="button" aria-label="Menu"><i class="bb-ic" data-i="cog"></i></button>
+  </div>
+
+  <div id="bbPrompt" class="bb-prompt" hidden>
+    <div class="bb-pt"><b id="bbPName">Deep Sea</b><span id="bbPInfo"></span><span id="bbPDone" class="bb-mini" hidden><i class="bb-ic" data-i="star"></i></span></div>
+    <button id="bbPAct" class="bb-act" type="button"><span id="bbPLabel">Open</span><span id="bbPPrice" class="bb-price"><i class="bb-ic" data-i="coin"></i><b id="bbPPriceN">100</b></span><kbd class="bb-key">E</kbd></button>
+    <div id="bbPOdds" class="bb-odds" hidden><span id="bbPOddsC"></span><span id="bbPOddsR" class="r"></span><span id="bbPOddsS" class="s"></span></div>
+  </div>
+
+  <div id="bbTap" class="bb-tap" hidden><i class="bb-ic" data-i="hand"></i></div>
+
+  <div id="bbCard" class="bb-card bb-reveal" hidden>
+    <span id="bbRar" class="bb-sticker"><span id="bbRarW">Rare</span><b id="bbRarS">Deep Sea</b></span>
+    <h2 id="bbName" class="bb-name">Kraken Earmuffs</h2>
+    <p class="bb-note"><span id="bbNew" class="bb-new">New</span><span id="bbDupe" class="bb-dupe" hidden><i class="bb-ic" data-i="coin"></i><b id="bbDupeN">+30</b></span><span id="bbHave" class="bb-have">1 / 12</span><span id="bbDoneSeries" class="bb-new bb-gold" hidden>Complete <i class="bb-ic" data-i="coin"></i>+500</span></p>
+    <div class="bb-row">
+      <button id="bbAgain" class="bb-btn bb-primary" type="button">Open another<span class="bb-price"><i class="bb-ic" data-i="coin"></i><b id="bbAgainP">100</b></span></button>
+      <button id="bbDone" class="bb-btn" type="button">Done</button>
+    </div>
+  </div>
+
+  <div id="bbRain" class="bb-rain" hidden><span class="bb-rn"><i class="bb-ic" data-i="gem"></i><b id="bbRainN">0</b></span><span class="bb-rt"><i class="bb-ic" data-i="clock"></i><b id="bbRainT">30</b></span></div>
+
+  <div id="bbResult" class="bb-card bb-result" data-g-accent="lime" hidden>
+    <span class="bb-label">Charm Rain</span>
+    <b id="bbResN" class="bb-big">0</b>
+    <p class="bb-note"><span class="bb-dupe"><i class="bb-ic" data-i="coin"></i><b id="bbResC">+0</b></span><span id="bbResBest" class="bb-new bb-gold" hidden>Best</span></p>
+    <div class="bb-row"><button id="bbAgainRain" class="bb-btn bb-primary" type="button">Play again</button><button id="bbResDone" class="bb-btn" type="button">Done</button></div>
+  </div>
+
+  <div id="bbMenu" class="bb-menu" hidden>
+    <div class="bb-panel">
+      <div class="bb-menu-head"><span class="bb-logo" data-g-logo="lockup" data-g-scheme="dark"></span></div>
+      <h1 class="bb-title">Blind Box Simulator</h1>
+      <button id="bbResume" class="bb-btn bb-primary bb-wide" type="button" data-g-accent="lime"><i class="bb-ic" data-i="play"></i>Back to game</button>
+      <button id="bbSound" class="bb-btn bb-wide" type="button"><i id="bbSoundI" class="bb-ic" data-i="speaker"></i><span id="bbSoundW">Sound on</span></button>
+      <div class="bb-ctas">
+        <button id="bbCtaChar" class="bb-cta" type="button" data-g-accent="yellow" data-todo="character-generator-itch-page"><i class="bb-ic" data-i="shirt"></i><b>Make your own character</b></button>
+        <button id="bbCtaPacks" class="bb-cta" type="button" data-g-accent="teal" data-todo="accessory-packs-itch-page"><i class="bb-ic" data-i="box"></i><b>Get these as 3D packs</b></button>
+      </div>
+      <p id="bbOdds" class="bb-fine"></p>
+      <p class="bb-fine">Coins come from playing. No real money.</p>
+      <div class="bb-follow">
+        <a class="bb-btn bb-blue" href="https://discord.gg/3ENePvNGJy" target="_blank" rel="noopener">Join the Discord</a>
+        <a class="bb-btn bb-orange" href="https://polysw.itch.io/" target="_blank" rel="noopener">Follow on itch.io</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="bbToast" class="bb-toast"></div>
+</div>
