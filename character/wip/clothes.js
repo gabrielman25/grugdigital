@@ -66,24 +66,85 @@ export function makeClothes(ctx) {
   // ---------- a random design ----------
   function pick(r, a) { return a[Math.floor(r() * a.length)]; }
   function wpick(r, o) { let s = 0; for (const k in o) s += o[k]; let t = r() * s; for (const k in o) { t -= o[k]; if (t <= 0) return k; } return Object.keys(o)[0]; }
-  function palette(r, themeId) {
-    const T = J.THEMES[themeId], cols = T.cols.slice(), metal = T.metal && T.metal.length ? pick(r, T.metal) : '#c8ccd2';
-    const main = pick(r, cols); let acc = pick(r, cols.filter(c => c !== main)) || shade(main, -0.4);
-    if (Math.abs(lum(acc) - lum(main)) < 0.15) acc = lum(main) > 0.5 ? shade(acc, -0.45) : shade(acc, 0.55);
-    let trim = pick(r, cols.filter(c => c !== main && c !== acc)) || '#f4f4f2';
-    const patCol = r() < 0.5 ? (lum(main) > 0.55 ? shade(main, -0.45) : shade(main, 0.6)) : acc;
-    return { main, acc, trim, patCol, metal };
+  // ---------- colours: harmonies (OKLCH) and the accessory themes ----------
+  // An outfit gets one palette of 2 to 5 colours in roles: dom (about 60%: the biggest piece), sec (30%: the other
+  // piece), acc (10%: details, belt, shoes, extras), and a light and a dark for trims, soles and underwear. Harmonies
+  // are made in OKLCH, where lightness and chroma look the same at every hue, so the colours sit together evenly:
+  // monochrome (one hue, light to dark), mono + pop (one hue and a splash of another), analogous (neighbours on the
+  // wheel), complementary (opposites, one muted), split-complementary, triadic (muted), neutrals + one pop, pastel.
+  const SCHEMES = [['mono', 'Monochrome'], ['monopop', 'Mono + pop'], ['analog', 'Analogous'], ['comp', 'Complementary'], ['split', 'Split'], ['triad', 'Triadic'], ['neutral', 'Neutral + pop'], ['pastel', 'Pastel']];
+  const SCHEME_W = { mono: 1.2, monopop: 2.2, analog: 2, comp: 1.6, split: 1.2, triad: 0.8, neutral: 1.6, pastel: 1.2 };
+  function oklch(L, C, h) {     // OKLCH → '#rrggbb', chroma lowered until it fits sRGB
+    for (let c = C; c >= 0; c -= 0.005) {
+      const a = c * Math.cos(h * Math.PI / 180), b = c * Math.sin(h * Math.PI / 180);
+      const l_ = L + 0.3963377774 * a + 0.2158037573 * b, m_ = L - 0.1055613458 * a - 0.0638541728 * b, s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+      const l = l_ ** 3, m = m_ ** 3, q = s_ ** 3;
+      const lin = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * q, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * q, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * q];
+      if (lin.every(v => v >= -0.001 && v <= 1.001)) return rgbHex(lin.map(v => 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(Math.max(0, v), 1 / 2.4) - 0.055)));
+    }
+    return rgbHex([L * 255, L * 255, L * 255]);
   }
-  function charmFor(r, themeId) {
-    const all = J.CHARMS.filter(c => c && c.id), mine = all.filter(c => c.theme === themeId);
-    return (mine.length && r() < 0.7 ? pick(r, mine) : pick(r, all)).id;
+  function oklab(hex) {
+    const [R, G, Bc] = hexRgb(hex).map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * Bc), m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * Bc), q = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * Bc);
+    return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * q, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * q, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * q];
   }
-  function randomPart(r, themeId, which) {
-    const p = palette(r, themeId), d = Object.assign({}, p, { pat: r() < 0.45 ? Math.floor(r() * PAT.n) : -1, patPx: Math.round(18 + r() * 26) });
+  const cdist = (a, b) => { const A = oklab(a), Bb = oklab(b); return Math.hypot(A[0] - Bb[0], A[1] - Bb[1], A[2] - Bb[2]); };
+  const hueOf = hex => { const [, a, b] = oklab(hex); return (Math.atan2(b, a) * 180 / Math.PI + 360) % 360; };
+  const chromaOf = hex => { const [, a, b] = oklab(hex); return Math.hypot(a, b); };
+  function harmony(r, scheme) {
+    const h = r() * 360, j = () => (r() - 0.5) * 16, NL = [0.95 + r() * 0.03, 0.22 + r() * 0.08], warm = r() < 0.5;
+    const neutralL = oklch(NL[0], 0.012, warm ? 80 : 250), neutralD = oklch(NL[1], 0.02, warm ? 50 : 260);
+    let dom, sec, acc, light = neutralL, dark = neutralD;
+    if (scheme === 'mono') { const c = 0.09 + r() * 0.07; dom = oklch(0.5 + r() * 0.15, c, h); sec = oklch(0.8 + r() * 0.08, c * 0.6, h + j()); acc = oklch(0.32 + r() * 0.08, c, h + j()); dark = oklch(0.25, c * 0.5, h); }
+    else if (scheme === 'monopop') { const c = 0.08 + r() * 0.07; dom = oklch(0.45 + r() * 0.2, c, h); sec = oklch(0.78 + r() * 0.1, c * 0.55, h + j()); acc = oklch(0.68 + r() * 0.1, 0.17, h + (r() < 0.5 ? 1 : -1) * (40 + r() * 60)); dark = oklch(0.26, c * 0.6, h); }
+    else if (scheme === 'analog') { const c = 0.1 + r() * 0.06, s = r() < 0.5 ? 1 : -1; dom = oklch(0.55 + r() * 0.15, c, h); sec = oklch(0.72 + r() * 0.12, c * 0.8, h + s * 30); acc = oklch(0.6 + r() * 0.15, c * 1.2, h + s * 58); }
+    else if (scheme === 'comp') { dom = oklch(0.4 + r() * 0.25, 0.05 + r() * 0.05, h); sec = oklch(0.85 + r() * 0.08, 0.03, h + 20); acc = oklch(0.65 + r() * 0.12, 0.16, h + 180 + j()); }
+    else if (scheme === 'split') { dom = oklch(0.5 + r() * 0.15, 0.1, h); sec = oklch(0.75 + r() * 0.1, 0.08, h + 150); acc = oklch(0.65 + r() * 0.1, 0.15, h + 210); }
+    else if (scheme === 'triad') { dom = oklch(0.55 + r() * 0.15, 0.08, h); sec = oklch(0.75 + r() * 0.1, 0.06, h + 120); acc = oklch(0.65 + r() * 0.1, 0.15, h + 240); }
+    else if (scheme === 'neutral') { dom = r() < 0.5 ? oklch(0.88 + r() * 0.06, 0.02 + r() * 0.02, 70 + r() * 20) : oklch(0.3 + r() * 0.12, 0.02 + r() * 0.03, 240 + r() * 40); sec = r() < 0.5 ? oklch(0.6 + r() * 0.15, 0.03, 60 + r() * 30) : oklch(0.94, 0.01, 90); acc = oklch(0.62 + r() * 0.12, 0.17 + r() * 0.04, h); }
+    else { const c = 0.06 + r() * 0.03; dom = oklch(0.86 + r() * 0.05, c, h); sec = oklch(0.88 + r() * 0.05, c, h + (r() < 0.5 ? 60 : 120)); acc = oklch(0.8, c * 1.5, h + 200 + j()); dark = oklch(0.4, 0.06, h); }
+    return { scheme, dom, sec, acc, light, dark, metal: warm || hueOf(dom) < 100 ? '#d4af37' : '#c8ccd2' };
+  }
+  function fromTheme(r, id) {       // the accessory engines' own themes, put in the same roles
+    const T = J.THEMES[id], cols = T.cols.slice().sort(() => r() - 0.5), byL = cols.slice().sort((a, b) => lum(a) - lum(b));
+    let acc = cols[2]; if (Math.abs(lum(acc) - lum(cols[0])) < 0.12) acc = cols[3] || shade(acc, lum(acc) > 0.5 ? -0.4 : 0.5);
+    return { scheme: id, dom: cols[0], sec: cols[1], acc, light: lum(byL[byL.length - 1]) > 0.8 ? byL[byL.length - 1] : '#f4f4f2', dark: lum(byL[0]) < 0.3 ? byL[0] : '#1f1a17', metal: T.metal && T.metal.length ? pick(r, T.metal) : '#c8ccd2' };
+  }
+  function makePalette(r, scheme) { return J.THEMES[scheme] ? fromTheme(r, scheme) : harmony(r, scheme); }
+  const schemeLabel = k => (SCHEMES.find(x => x[0] === k) || [])[1] || (J.THEMES[k] && J.THEMES[k].label) || k;
+  // the colours each piece gets from the palette (60 / 30 / 10)
+  function dress(d, P, r) {
+    const topBig = d.bottom.kind === 'dress' || r() < 0.45, T = d.top, Bt = d.bottom;
+    const tone = (c, k) => lum(c) > 0.55 ? shade(c, -k) : shade(c, k + 0.1);
+    T.main = topBig ? P.dom : P.sec; Bt.main = d.bottom.kind === 'dress' ? P.dom : topBig ? P.sec : P.dom;
+    if (d.bottom.kind === 'dress') T.main = Bt.main = P.dom;
+    for (const g of [T, Bt]) {
+      g.acc = cdist(P.acc, g.main) > 0.12 ? P.acc : (g.main === P.dom ? P.sec : P.dom);
+      g.trim = r() < 0.5 ? (lum(g.main) > 0.7 ? P.dark : P.light) : g.acc;
+      g.patCol = r() < 0.6 ? tone(g.main, 0.3) : g.acc; g.metal = P.metal;
+    }
+    d.palette = P; d.belt = Object.assign(d.belt || {}, { col: r() < 0.6 ? P.dark : P.acc, metal: P.metal });
+    d.under = r() < 0.6 ? P.light : r() < 0.5 ? P.acc : P.dark;
+    return d;
+  }
+  function charmFor(r, d) {
+    const all = J.CHARMS.filter(c => c && c.id), mine = all.filter(c => c.theme === d.theme);
+    if (mine.length && r() < 0.7) return pick(r, mine).id;
+    const fam = famOf(d.palette ? d.palette.acc : '#ff6fa8'), match = all.filter(c => (c.fam || []).includes(fam));
+    return (match.length ? pick(r, match) : pick(r, all)).id;
+  }
+  function famOf(hex) {          // a colour word, as the charms list their colours
+    const L = lum(hex), C = chromaOf(hex), h = hueOf(hex);
+    if (C < 0.03) return L > 0.75 ? 'white' : L < 0.25 ? 'black' : 'grey';
+    if (h < 20 || h >= 345) return L > 0.7 ? 'pink' : 'red'; if (h < 70) return L < 0.45 ? 'brown' : 'orange'; if (h < 115) return 'yellow';
+    if (h < 165) return 'green'; if (h < 215) return 'teal'; if (h < 285) return 'blue'; if (h < 320) return 'purple'; return 'pink';
+  }
+  function randomPart(r, which) {
+    const d = { pat: r() < 0.45 ? Math.floor(r() * PAT.n) : -1, patPx: Math.round(18 + r() * 26) };
     if (which === 'top') {
       d.kind = wpick(r, { tee: 3, long: 2, bell: 1.6, tank: 1.2, crop: 1.6 });
       d.detail = pick(r, TOP_DETAILS); d.hem = r() < 0.6; d.cuffs = r() < 0.6; d.bell = 0.35 + r() * 0.5;
-      if (d.detail === 'emblem') d.charm = charmFor(r, themeId);
     } else {
       d.kind = wpick(r, { pants: 3, shorts: 1.6, skirt: 2, dress: 1.4 });
       d.detail = pick(r, BOTTOM_DETAILS); d.waist = r() < 0.7;
@@ -92,14 +153,59 @@ export function makeClothes(ctx) {
     }
     return d;
   }
-  function randomDesign(seed, keep) {
-    const r = rngOf(seed), theme = pick(r, THEME_IDS());
-    const d = { kind: 'grug-made-clothes', version: 1, seed, theme, top: randomPart(r, theme, 'top'), bottom: randomPart(r, theme, 'bottom') };
-    d.belt = { on: r() < 0.45, col: r() < 0.5 ? '#2a1d16' : shade(d.bottom.acc, -0.3), metal: d.top.metal };
-    d.charm = { on: d.belt.on && r() < 0.75, id: charmFor(r, theme) };
+  function randomDesign(seed, scheme) {
+    const r = rngOf(seed); scheme = scheme || (r() < 0.2 ? pick(r, THEME_IDS()) : wpick(r, SCHEME_W));
+    const d = { kind: 'grug-made-clothes', version: 2, seed, theme: scheme, top: randomPart(r, 'top'), bottom: randomPart(r, 'bottom'), belt: { on: r() < 0.45 } };
     if (d.bottom.kind === 'dress') { d.top.kind = d.top.kind === 'crop' ? 'tee' : d.top.kind; d.belt.on = r() < 0.5; }
-    if (keep) for (const k of keep) d[k] = JSON.parse(JSON.stringify(design[k]));
+    dress(d, makePalette(r, scheme), r);
+    if (d.top.detail === 'emblem') d.top.charm = charmFor(r, d);
+    d.charm = { on: d.belt.on && r() < 0.75, id: charmFor(r, d) };
     return d;
+  }
+  function recolour(seed) { const r = rngOf(seed); dress(design, makePalette(r, design.theme), r); }
+
+  // ---------- the rest of the look: shoes and extras, matched to the palette ----------
+  const SHOE_W = { sandals: 3, sneakers: 2, boots: 1.4, slippers: 0.6, none: 0.4 };
+  function randomShoes(r, P) {
+    const kind = wpick(r, SHOE_W), upper = pick(r, [P.acc, P.acc, P.dark, P.sec, P.dom]);
+    return { kind, upper, sole: lum(upper) > 0.6 ? P.dark : r() < 0.6 ? P.light : P.dark, platform: r() < 0.6 ? r() : 0, heel: r() < 0.5 ? r() : 0, bootTop: r() };
+  }
+  const EXTRA_P = { eyewear: 0.5, sound: 0.35, earrings: 0.55, necklaces: 0.45, purses: 0.2 };
+  function mainColOf(kind, d) {   // the colour a piece mostly shows
+    if (!d) return null;
+    if (kind === 'eyewear') return d.build >= 0.66 && d.strap ? d.strap : d.frame;
+    if (kind === 'sound') return d.cupCol; if (kind === 'necklaces') return d.cordCol; if (kind === 'purses') return d.body;
+    if (kind === 'earrings') { const it = (d.items || d.seq || []).find(e => e && e.col); return it ? it.col : d.metal; }
+    return null;
+  }
+  async function randomExtras(r, P) {
+    const W = getFrame(), A = W.GrugStudio.accessories, E = await W.GrugAcc.engine(), out = {}, targets = [P.acc, P.sec, P.dom, P.light, P.dark];
+    const nStart = (A.glasses || []).length;
+    for (const [kind, p] of Object.entries(EXTRA_P)) {
+      if (r() > p) { out[kind] = null; continue; }
+      let best = null, bs = 1e9; const base = Math.floor(r() * 150);
+      for (let i = 0; i < 36; i++) {
+        const n = (kind === 'eyewear' ? nStart : 0) + base + i, seed = kind + '-' + n; let d = null;
+        // the piece's design, made the same way the studio's Clothing layer makes it (accessories.js design())
+        try { if (kind === 'eyewear') { const g = E.GE.random(seed); d = E.GE.validate(g.d || g).d; } else { const g = E.J.random(kind, seed), v = E.J.validate(kind, g.d || g, (g.d || g).brand); d = v.d || v; } } catch (e) { continue; }
+        const c = mainColOf(kind, d); if (!c || c[0] !== '#') continue;
+        const sc = Math.min(...targets.map((t, k) => cdist(c, t) + k * 0.015)) + r() * 0.02;
+        if (sc < bs) { bs = sc; best = n; }
+      }
+      out[kind] = best;
+    }
+    return out;
+  }
+  async function wearExtras(x) {
+    const A = getFrame().GrugStudio.accessories;
+    for (const [kind, n] of Object.entries(x)) { try { if (n == null) await A.remove(kind); else await A.wear(kind, n); } catch (e) { console.warn('extra', kind, e); } }
+    ctx.rebuildHead && ctx.rebuildHead();
+  }
+  async function surprise(seed) {
+    const d = randomDesign(seed), r = rngOf(seed + 7);
+    apply(d, true); toast(describe(d));
+    if (ctx.setShoes) ctx.setShoes(randomShoes(r, d.palette));
+    try { await wearExtras(await randomExtras(r, d.palette)); } catch (e) { console.warn('extras', e); }
   }
 
   // ---------- painting the templates ----------
@@ -388,7 +494,7 @@ export function makeClothes(ctx) {
   }
   function apply(d, quiet) {
     design = d; onDesign && onDesign(d);
-    if (!d.under) d.under = J.THEMES[d.theme] ? pick(rngOf(d.seed || 1), ['#f4f4f2', '#f4f4f2', '#16161a', shade(d.top.trim || '#f4f4f2', 0.3)]) : '#f4f4f2';
+    if (!d.under) d.under = '#f4f4f2';
     const t = d.top, b = d.bottom;
     myShirt = paintShirt(t); myPants = paintPants(b, t);
     state.shirt = myShirt; state.pants = myPants; state.braOnly = !t || t.kind === 'none'; state.shirtData = state.pantsData = null; state.top = state.bottom = null; wardClear();
@@ -399,7 +505,7 @@ export function makeClothes(ctx) {
     if (!quiet) toast(describe(d));
   }
   function describe(d) {
-    const tl = Object.fromEntries(TOPS), bl = Object.fromEntries(BOTTOMS), th = J.THEMES[d.theme] && J.THEMES[d.theme].label || d.theme;
+    const tl = Object.fromEntries(TOPS), bl = Object.fromEntries(BOTTOMS), th = schemeLabel(d.theme);
     return `${th}: ${d.bottom.kind === 'dress' ? 'dress' : tl[d.top.kind].toLowerCase() + ', ' + bl[d.bottom.kind].toLowerCase()}`;
   }
 
@@ -411,23 +517,26 @@ export function makeClothes(ctx) {
     const btn = (label, f, primary) => { const b = el('button', { class: 'g-btn g-btn--sm ' + (primary ? 'g-btn--primary' : 'g-btn--outline'), textContent: label }); b.onclick = f; row.append(b); return b; };
     const go = async f => { try { await load(); wait.hidden = true; f(); } catch (e) { console.error(e); toast('The colours did not load yet: try again in a moment'); } };
     const seed = () => (Math.random() * 2 ** 31) | 0;
-    btn('Surprise me', () => go(() => apply(randomDesign(seed()))), true);
-    btn('New colours', () => go(() => { if (!design) return apply(randomDesign(seed())); const r = rngOf(seed()), th = design.theme; for (const k of ['top', 'bottom']) Object.assign(design[k], palette(r, th)); apply(design); }));
+    btn('Surprise me', () => go(() => surprise(seed())), true);
+    btn('New colours', () => go(() => { if (!design) return surprise(seed()); recolour(seed()); apply(design); }));
     btn('New pattern', () => go(() => { if (!design) return apply(randomDesign(seed())); const r = rngOf(seed()); for (const k of ['top', 'bottom']) { design[k].pat = r() < 0.15 ? -1 : Math.floor(r() * PAT.n); design[k].patPx = Math.round(18 + r() * 26); } apply(design); }));
     const more = el('div'); host.append(more);
     const sub = (label) => { const g = el('div', { class: 'wb-sub' }, el('span', { class: 'g-field-label', textContent: label })); more.append(g); return g; };
     const themeRow = el('div', { class: 'wb-pills' }), topRow = el('div', { class: 'wb-pills' }), botRow = el('div', { class: 'wb-pills' }), shapeRow = el('div', { class: 'wb-pills' }), skirtSl = el('div'), extraRow = el('div', { class: 'wb-pills' }), sleeveSl = el('div');
     const underRow = el('div', { class: 'wb-sw' });
-    sub('Colours').append(themeRow); sub('Top').append(topRow, sleeveSl); sub('Bottom').append(botRow, shapeRow, skirtSl); sub('Underwear').append(underRow); sub('Extras').append(extraRow);
+    const palRow = el('div', { class: 'wb-palette' });
+    sub('Colours').append(palRow, themeRow); sub('Top').append(topRow, sleeveSl); sub('Bottom').append(botRow, shapeRow, skirtSl); sub('Underwear').append(underRow); sub('Extras').append(extraRow);
     more.hidden = true;
-    ui = { wait, more, themeRow, topRow, botRow, shapeRow, skirtSl, extraRow, sleeveSl, underRow, built: false };
+    ui = { wait, more, palRow, themeRow, topRow, botRow, shapeRow, skirtSl, extraRow, sleeveSl, underRow, built: false };
     load().then(() => { wait.hidden = true; }).catch(() => { wait.textContent = 'The colours did not load: reload the page to try again.'; });   // waits for the hidden studio
   }
   function drawUI() {
     if (!ui || !design) return;
     ui.more.hidden = false;
     const re = (host, items, cur, f) => { host.textContent = ''; return pills(host, items, cur, f); };
-    re(ui.themeRow, THEME_IDS().map(k => [k, J.THEMES[k].label]), design.theme, v => { design.theme = v; const r = rngOf((Math.random() * 2 ** 31) | 0); for (const k of ['top', 'bottom']) Object.assign(design[k], palette(r, v)); design.belt.metal = design.top.metal; apply(design); });
+    re(ui.themeRow, SCHEMES.concat(THEME_IDS().map(k => [k, J.THEMES[k].label])), design.theme, v => { design.theme = v; recolour((Math.random() * 2 ** 31) | 0); apply(design); });
+    // the palette itself, as swatches
+    ui.palRow.textContent = ''; if (design.palette) for (const k of ['dom', 'sec', 'acc', 'light', 'dark']) { const sw = el('span', { class: 'wb-swatch', title: k }); sw.style.background = design.palette[k]; ui.palRow.append(sw); }
     re(ui.topRow, TOPS, design.top.kind, v => { design.top.kind = v; apply(design, true); });
     re(ui.botRow, BOTTOMS, design.bottom.kind, v => { design.bottom.kind = v; apply(design, true); });
     const sk = design.bottom.kind === 'skirt' || design.bottom.kind === 'dress';
@@ -442,7 +551,7 @@ export function makeClothes(ctx) {
     if (design.top.kind === 'bell') slider(ui.sleeveSl, 'Sleeve bell', 0, 100, Math.round((design.top.bell ?? 0.5) * 100), v => v, v => { design.top.bell = v / 100; dirty = performance.now() + 120; });
     const uw = !design.top || design.top.kind === 'none' || ['skirt', 'dress', 'none'].includes(design.bottom.kind);
     ui.underRow.parentElement.style.display = uw ? '' : 'none'; ui.underRow.textContent = '';
-    if (uw) { const T = J.THEMES[design.theme], cols = [...new Set(['#f4f4f2', '#16161a', '#ff8fc2', ...(T ? T.cols : [])])];
+    if (uw) { const P = design.palette, cols = [...new Set(['#f4f4f2', '#16161a', '#ff8fc2', ...(P ? [P.dom, P.sec, P.acc, P.light, P.dark] : [])])];
       for (const c of cols) { const b = el('button', { title: c, class: c === design.under ? 'is-on' : '' }); b.style.background = c; b.onclick = () => { design.under = c; apply(design, true); }; ui.underRow.append(b); }
       const pk = el('input', { type: 'color', value: design.under, title: 'Any colour', class: 'wb-color' }); pk.onchange = () => { design.under = pk.value; apply(design, true); }; ui.underRow.append(pk); }
     ui.extraRow.textContent = '';
@@ -459,7 +568,8 @@ export function makeClothes(ctx) {
     buildUI, sync, tick, vis,
     exportDesign: () => design && (state.shirt === myShirt || state.pants === myPants) ? JSON.parse(JSON.stringify(design)) : null,
     async importDesign(d) { if (!d || d.kind !== 'grug-made-clothes') return; await load(); apply(JSON.parse(JSON.stringify(d)), true); },
-    random: async seed => { await load(); apply(randomDesign(seed ?? ((Math.random() * 2 ** 31) | 0)), true); return design; },
+    random: async (seed, scheme) => { await load(); apply(randomDesign(seed ?? ((Math.random() * 2 ** 31) | 0), scheme), true); return design; },
+    surprise: async seed => { await load(); await surprise(seed ?? ((Math.random() * 2 ** 31) | 0)); return design; },
     get design() { return design; }
   };
 }

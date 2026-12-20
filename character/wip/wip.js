@@ -929,6 +929,11 @@ slider(flareRow, 'Hem width', 0, 100, Math.round(state.flare / 0.08 * 100), v =>
 slider(flareRow, 'Length', 0, 100, Math.round(state.flareLen * 100), v => v === 100 ? 'Ankle' : v === 0 ? 'Knee' : v, v => { state.flareLen = v / 100; showFlare(); }, 'flareLen');
 // made clothes (clothes.js): what it needs from the page
 clothes = makeClothes({ THREE, soft, state, el, $, pills, slider, toast, body, B, root, morphed, ramp, outlineMat, OUTLINE, TPL, AW, CLEAR_X, paintAtlas,
+  rebuildHead: () => rebuild(),
+  setShoes: o => { showFootwear(o.kind);
+    if (o.kind === 'sandals') { state.strap = o.upper; strapMat.color.set(o.upper); } else if (o.kind !== 'none') { state.shoeColor[o.kind] = o.upper; applyShoe(); }
+    state.soleColor = o.sole; state.solePicked = true; soleMat.color.set(o.sole);
+    setSlider('platform', Math.round(o.platform * 100)); setSlider('heel', Math.round(o.heel * 100)); setSlider('bootTop', Math.round(o.bootTop * 100)); },
   getFrame: () => { try { return W; } catch (e) { return null; } }, outlineOn: () => outlineOn, wardClear: () => WARD.clear && WARD.clear(),
   setLegs: o => { state.tightCalves = !!o.tight; tightBtn.classList.toggle('is-on', state.tightCalves); flareRow.hidden = state.tightCalves;
     if (!o.tight) { if (o.width != null) setSlider('flare', Math.round(o.width * 100)); if (o.from != null) setSlider('flareTop', Math.round(o.from * 100)); if (o.loose != null) setSlider('flareLoose', Math.round(o.loose * 100)); setSlider('flareLen', 100); }

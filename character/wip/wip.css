@@ -81,3 +81,6 @@ body{margin:0;background:var(--g-paper);color:var(--g-text);overflow:hidden}
 #madeClothes .wb-sub{margin-top:.55rem}
 #madeClothes .wb-sub .g-field-label{font-size:.78rem;opacity:.7}
 #madeClothes .wb-note{margin:.2rem 0 .4rem;font-size:.85rem;opacity:.7}
+
+#madeClothes .wb-palette{display:flex;gap:.3rem;margin:.25rem 0 .45rem}
+#madeClothes .wb-swatch{width:1.6rem;height:1.6rem;border-radius:50%;border:2px solid var(--g-ink,#1f1a17)}
