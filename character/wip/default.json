@@ -1,5 +1,70 @@
 {
   "kind": "grug-new-body",
   "version": 1,
-  "note": "The character the page starts as. Replace this file with one saved from Export (the owner's pick)."
+  "skin": "#ffaa60",
+  "nails": "#ff0000",
+  "toes": "As drawn",
+  "sliders": {
+    "Hips": -52,
+    "Waist": 47,
+    "Bust": 7,
+    "Belly": -26,
+    "BIGARMS": 0,
+    "Neck": 0,
+    "FootSize": 100,
+    "FootLength": 145,
+    "FootWidth": 14,
+    "FootHeight": -46,
+    "ToeLength": 100,
+    "Ankle": 59,
+    "Calf": -39,
+    "Thigh": -35,
+    "handSize": 160,
+    "footEdges": 63,
+    "platform": 0,
+    "heel": 0,
+    "studioHeadSize": 110,
+    "headScale": 112,
+    "headUp": -4,
+    "headForward": 0,
+    "extrasSize": 100,
+    "extrasUp": 0,
+    "extrasForward": 0
+  },
+  "clothes": {
+    "top": "look-snow-rider",
+    "bottom": "firefighter",
+    "shirtImage": null,
+    "pantsImage": null
+  },
+  "sandals": {
+    "on": false,
+    "strap": "#2F4BE0",
+    "sole": "#f1ece0"
+  },
+  "studio": {
+    "head": "Chin",
+    "headSize": 1.1,
+    "hair": "Long & straight",
+    "hairColor": "#1b1b1f",
+    "eyes": 31,
+    "brows": 8,
+    "mouth": 3,
+    "browColor": "#1b1b1f",
+    "accessories": {
+      "eyewear": {
+        "n": 1,
+        "name": "Aviator goggles",
+        "fit": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "rx": 0,
+          "ry": 0,
+          "rz": 0,
+          "s": 1
+        }
+      }
+    }
+  }
 }

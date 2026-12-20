@@ -460,9 +460,9 @@ for o in bpy.data.objects:
 #    and the hands: skin. Outfit-only overlay pieces (transparent in the base texture): the clear pixel, so they stay hidden.
 from PIL import Image as _Img
 import numpy as _np
-AW, AH = 1190, 559
+AW, AH = 540, 688   # strip layout (see STRIPS)
 SHOULDER_TOP = 1.56
-SKIN_PX, CLEAR_PX = (1175, 280), (1185, 280)
+SKIN_PX, CLEAR_PX = (525, 340), (535, 340)
 TORSO_R = dict(F=(231,74,128,128), B=(427,74,128,128), R=(165,74,64,128), L=(361,74,64,128), U=(231,8,128,64))
 RLIMB = dict(L=(19,355,64,128), B=(85,355,64,128), R=(151,355,64,128), F=(217,355,64,128), U=(217,289,64,64), D=(217,485,64,64))
 LLIMB = dict(F=(308,355,64,128), L=(374,355,64,128), B=(440,355,64,128), R=(506,355,64,128), U=(308,289,64,64), D=(308,485,64,64))
@@ -481,6 +481,17 @@ def part_of(p_):
     if best.startswith(('upper_arm','lower_arm')): return 'rarm' if best.endswith('.R') else 'larm'
     return 'torso'
 import collections
+# the outfit layer that spans the bust (painted by the jeans, lifeguard, party and sports outfits): a shirt panel
+_outfits = [_np.array(_Img.open(f'/home/claude/work/tex/cheep{n}.png').convert('RGBA')) for n in ('JEANS', 'SPORTS', 'PARTY', 'LIFEGUARD')]
+_pm = bpy.data.materials.get('ShirtPanel') or bpy.data.materials.new('ShirtPanel'); me.materials.append(_pm); PANEL_MI = len(me.materials) - 1
+for p_ in me.polygons:
+    if p_.material_index != 0: continue
+    c_ = p_.center
+    uvc = sum((uv0[li].uv for li in p_.loop_indices), Vector((0, 0))) / p_.loop_total
+    _px = (min(511, max(0, int((1 - uvc.y) * 512))), min(511, max(0, int(uvc.x * 512))))
+    if nek[_px][3] < 128 and sum(t[_px][3] >= 128 for t in _outfits) >= 2 and abs(c_.x) < 0.06 and 1.2 < c_.z < 1.44:
+        p_.material_index = PANEL_MI
+print('shirt panel faces', sum(1 for p_ in me.polygons if p_.material_index == PANEL_MI))
 parts={}; cen={}
 for p_ in me.polygons:
     if p_.material_index!=0: continue
@@ -491,54 +502,104 @@ for p_ in me.polygons:
     if nek[py_,px_,3]<128: pt='clear'                      # outfit-only overlay (hidden in the base texture)
     elif pt in ('torso','neck'):
         # bare skin: the neck itself above the collar; the shoulder tops stay shirt (as on R6)
-        if c_.z>COLLAR_Z and (pt=='neck' or abs(c_.x)<0.11): pt='skin'
+        if c_.z>COLLAR_Z and pt=='neck': pt='skin'
         elif c_.z<HIP_Z: pt='rleg' if c_.x<0 else 'lleg'
         else: pt='torso'
     parts[p_.index]=pt
-def vbox(sel):
-    pts=[me.vertices[vi].co for i_,pt in parts.items() if pt in sel for vi in me.polygons[i_].vertices]
-    return Vector([min(q[k] for q in pts) for k in range(3)]), Vector([max(q[k] for q in pts) for k in range(3)])
-BOX={k:vbox({k}) for k in ('torso','rarm','larm','rleg','lleg')}
-unit=lambda a_,lo,hi: min(0.97,max(0.03,(a_-lo)/max(hi-lo,1e-6)))
-def put(li, rect, u, v, off=0):
-    ruv[li].uv=((off+rect[0]+u*rect[2])/AW, 1-(rect[1]+v*rect[3])/AH)
-counts=collections.Counter()
-for i_,pt in parts.items():
-    p_=me.polygons[i_]; n_=p_.normal; counts[pt]+=1
-    if pt in ('skin','clear'):
-        q=SKIN_PX if pt=='skin' else CLEAR_PX
-        for li in p_.loop_indices: ruv[li].uv=((q[0]+0.5)/AW, 1-(q[1]+0.5)/AH)
+import sys as _sys; _sys.path.insert(0, '/home/claude/scripts'); from ring_uv import side_of, u_on
+RECTS = {'torso': TORSO_R, 'rleg': RLIMB, 'lleg': LLIMB, 'rarm': RLIMB, 'larm': LLIMB}
+# The atlas is NOT the template: each part's sides are copied from the template into one gapless strip (the page does
+# the copying, character/wip/wip.js STRIPS: keep the two in step), with the first side repeated at the end, so a face
+# across the wrap-around seam just runs on into the copy. Rows 128 tall, 8 apart, all starting at x 0.
+STRIPS = {'torso': (4, 'BRFLB'), 'rarm': (140, 'LBRFL'), 'larm': (276, 'FLBRF'), 'rleg': (412, 'LBRFL'), 'lleg': (548, 'FLBRF')}
+# each part is wrapped like a sleeve: cut into slices along its length, and every slice goes once around the
+# template's strip (side, front, side, back), so neighbouring faces always take neighbouring pixels
+AX = {'torso': (2, 0, 1), 'rleg': (2, 0, 1), 'lleg': (2, 0, 1), 'rarm': (0, 1, 2), 'larm': (0, 1, 2)}   # (along, a, b)
+NB = 28
+def slices(pt, extra=()):
+    al, ia, ib = AX[pt]
+    vs = {vi for i_, q in parts.items() if q == pt for vi in me.polygons[i_].vertices} | set(extra)
+    P = [me.vertices[vi].co for vi in vs]
+    lo, hi = min(q[al] for q in P), max(q[al] for q in P)
+    bins = [[] for _ in range(NB)]
+    for q in P: bins[min(NB - 1, int((q[al] - lo) / (hi - lo + 1e-9) * NB))].append(q)
+    S = []
+    for b in bins:
+        if b: S.append([(min(q[ia] for q in b) + max(q[ia] for q in b)) / 2, (max(q[ia] for q in b) - min(q[ia] for q in b)) / 2,
+                        (min(q[ib] for q in b) + max(q[ib] for q in b)) / 2, (max(q[ib] for q in b) - min(q[ib] for q in b)) / 2])
+        else: S.append(None)
+    for k in range(NB):          # fill empty bins from the nearest filled one
+        if S[k] is None: S[k] = next(S[j] for d in range(1, NB) for j in (k - d, k + d) if 0 <= j < NB and S[j] is not None)
+    for _ in range(3):           # soften slice-to-slice jumps
+        S = [[(S[max(0, k - 1)][c] + 2 * S[k][c] + S[min(NB - 1, k + 1)][c]) / 4 for c in range(4)] for k in range(NB)]
+    return lo, hi, S
+SL = {pt: slices(pt) for pt in RECTS}
+def ring(pt, co):
+    al, ia, ib = AX[pt]; lo, hi, S = SL[pt]
+    t = min(NB - 1.0, max(0.0, (co[al] - lo) / (hi - lo + 1e-9) * NB - 0.5)); k = int(t); f = t - k; k2 = min(NB - 1, k + 1)
+    ca, ha, cb, hb = [S[k][c] * (1 - f) + S[k2][c] * f for c in range(4)]
+    return (co[ia] - ca) / max(ha, 1e-4), (co[ib] - cb) / max(hb, 1e-4), (co[al] - lo) / (hi - lo + 1e-9)
+def length_v(pt, co, along):
+    if pt == 'torso': return 1 - unit(co.z, HIP_Z, SHOULDER_TOP)
+    if pt in ('rleg', 'lleg'): return 1 - unit(co.z, SL[pt][0], HIP_Z)
+    return along if pt == 'larm' else 1 - along            # arms: the shoulder end is the top of the sleeve
+unit = lambda a_, lo, hi: min(0.985, max(0.015, (a_ - lo) / max(hi - lo, 1e-6)))
+def strip_x(pt, side, u):
+    R_ = RECTS[pt]; seq = STRIPS[pt][1]; x = 0
+    for c in seq[:4]:
+        if c == side: return x + u * R_[c][2]
+        x += R_[c][2]
+# The torso keeps the template's proportions instead of squeezing it into the waist: each slice takes a share of the
+# strip by its own girth (the widest slices between the hips and the bust get all of it), centred on the front, and the
+# difference becomes a seam down the middle of the back, like a real garment's. TORSO_KEEP: how much of the squeeze goes.
+TORSO_KEEP = 0.75
+def _girth(S_): return 2 * _m.pi * _m.sqrt((S_[1] ** 2 + S_[3] ** 2) / 2)
+_lo, _hi, _S = SL['torso']
+_G = [_girth(q) for q in _S]
+_zc = [_lo + (k + 0.5) / NB * (_hi - _lo) for k in range(NB)]
+G_MAX = max(g for g, z in zip(_G, _zc) if HIP_Z <= z <= 1.40)
+def torso_k(co):
+    t = min(NB - 1.0, max(0.0, (co.z - _lo) / (_hi - _lo + 1e-9) * NB - 0.5)); k = int(t); f = t - k; k2 = min(NB - 1, k + 1)
+    g = _G[k] * (1 - f) + _G[k2] * f
+    return 1 - TORSO_KEEP * (1 - min(1.0, g / G_MAX))
+def wrap(pt, poly):
+    R_ = RECTS[pt]; y0 = STRIPS[pt][0]; Ls = sum(R_[c][2] for c in STRIPS[pt][1][:4]); L_ = []
+    for li in poly.loop_indices:
+        co = me.vertices[me.loops[li].vertex_index].co; a, b, along = ring(pt, co)
+        sd, u = side_of(pt, a, b); L_.append([li, strip_x(pt, sd, u), length_v(pt, co, along), co])
+    if pt == 'torso':
+        # front and back each keep their centre and are scaled by the slice's girth; the difference is taken out at the
+        # two sides (side seams, under the arms). One face stays on one side of a seam (the side its centre is on).
+        tf = strip_x(pt, 'F', 0.5); H = Ls / 2
+        dist = lambda x_: (x_ - tf + H) % Ls - H                       # -H..H from the front centre
+        ac, bc, _ = ring(pt, poly.center); sc, uc = side_of(pt, ac, bc); dc = dist(strip_x(pt, sc, uc))
+        back = abs(dc) > H / 2; sg = 1 if dc >= 0 else -1
+        for q in L_:
+            d = dist(q[1])
+            if back:
+                if d * sg < 0: d += sg * Ls                              # the other half of the back: unwrap past the back centre
+                d = sg * H + (d - sg * H) * torso_k(q[3])
+            else:
+                d = d * torso_k(q[3])
+            q[1] = tf + d
+    elif max(q[1] for q in L_) - min(q[1] for q in L_) > Ls / 2:      # across the seam: run on into the repeated side
+        for q in L_:
+            if q[1] < Ls / 2: q[1] += Ls
+    for li, x, v, _ in L_: ruv[li].uv = (x / AW, 1 - (y0 + v * 128) / AH)
+counts = collections.Counter()
+for i_, pt in parts.items():
+    p_ = me.polygons[i_]; counts[pt] += 1
+    if pt in ('skin', 'clear'):
+        q = SKIN_PX if pt == 'skin' else CLEAR_PX
+        for li in p_.loop_indices: ruv[li].uv = ((q[0] + 0.5) / AW, 1 - (q[1] + 0.5) / AH)
         continue
-    ax_,ay_,az_=abs(n_.x),abs(n_.y),abs(n_.z); lo,hi=BOX[pt]
-    for li in p_.loop_indices:
-        co=me.vertices[me.loops[li].vertex_index].co
-        if pt=='torso':
-            if n_.z>0.8: face='U'
-            else: face=('F' if n_.y<0 else 'B') if ay_>=ax_ else ('L' if n_.x>0 else 'R')
-            x,y,z=unit(co.x,lo.x,hi.x),unit(co.y,lo.y,hi.y),unit(co.z,HIP_Z,SHOULDER_TOP)
-            u,v={'F':(x,1-z),'B':(1-x,1-z),'R':(1-y,1-z),'L':(y,1-z),'U':(x,1-y)}[face]
-            put(li,TORSO_R[face],u,v,0)
-        elif pt in ('rleg','lleg'):
-            R_=RLIMB if pt=='rleg' else LLIMB
-            face=('F' if n_.y<0 else 'B') if ay_>=ax_ else ('L' if n_.x>0 else 'R')
-            x,y,z=unit(co.x,lo.x,hi.x),unit(co.y,lo.y,hi.y),unit(co.z,lo.z,HIP_Z)
-            u,v={'F':(x,1-z),'B':(1-x,1-z),'R':(1-y,1-z),'L':(y,1-z)}[face]
-            put(li,R_[face],u,v,585)
-        else:   # T-pose arms along x: shoulder = top of the sleeve; the arm's top is its outer side when it hangs down
-            sd='r' if pt=='rarm' else 'l'; R_=RLIMB if sd=='r' else LLIMB
-            down=unit(co.x,lo.x,hi.x); down=down if sd=='l' else 1-down
-            y,z=unit(co.y,lo.y,hi.y),unit(co.z,lo.z,hi.z)
-            if ay_>=ax_ and ay_>=az_: face='F' if n_.y<0 else 'B'
-            elif az_>=ax_: face=('R' if sd=='r' else 'L') if n_.z>0 else ('L' if sd=='r' else 'R')
-            else: face='D'
-            if face in 'FB': u,v={('r','F'):1-z,('r','B'):z,('l','F'):z,('l','B'):1-z}[(sd,face)],down
-            elif face=='R': u,v=1-y,down
-            elif face=='L': u,v=y,down
-            else: u,v=1-y,z
-            put(li,R_[face],u,v,0)
+    wrap(pt, p_)
+# the shirt panel across the bust (its own material, shown only with a top on): the torso's front
+for p_ in me.polygons:
+    if p_.material_index == PANEL_MI: wrap('torso', p_); counts['panel'] += 1
 # feet / sandals: any pixel (their materials don't use this map)
 for p_ in me.polygons:
-    if p_.material_index!=0:
+    if p_.material_index not in (0, PANEL_MI):
         for li in p_.loop_indices: ruv[li].uv=(0.0,0.0)
 print("Roblox UV parts:",dict(counts))
 bpy.ops.wm.save_as_mainfile(filepath='/home/claude/out/cheep_clean.blend')

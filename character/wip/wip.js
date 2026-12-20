@@ -2,10 +2,11 @@
 
    One rigged body (body.glb: built from src/character/wip/) drawn with toon shading and an inverted-hull outline, and
    everything it wears drawn the same way:
-   - Clothes: the body's second UV map lays it out like a Roblox R6 character on a 1190 x 559 atlas: the shirt template
-     (0..585, the torso and sleeves), the pants template (585..1170, the legs), a column of skin and a clear column (the
-     old outfit-only pieces). The torso shows the shirt over the pants' torso, as R6 does. Shirts and pants come from the
-     one wardrobe (character/wardrobe/wardrobe.json) or a template of your own.
+   - Clothes: Roblox shirt and pants templates. The body's second UV map wraps each part (torso, arms, legs) like a
+     sleeve around one gapless strip of the template's sides (STRIPS below), plus a column of skin and a clear column
+     (the old outfit-only pieces). The torso shows the shirt over the pants' torso, as R6 does, and the bust's shirt
+     panel (its own mesh) shows with a top on. The shirt and pants areas are drawn flat over the naked texture's baked
+     shading. Shirts and pants come from the one wardrobe (character/wardrobe/wardrobe.json) or a template of your own.
    - Head, hair and face: the studio's own blocky head. The agents' studio runs in a hidden frame (/agents/studio/); its
      GrugStudio.set() takes the choices and its buildCharacterGLB() gives the R6 file, whose Head node (head, face and
      hair, one mesh) is carried by this body's head bone. Every choice is read from GrugStudio.options(): nothing listed here.
@@ -70,35 +71,54 @@ function styleTree(root) {
   }
 }
 
-// ---------- clothes: the R6 atlas ----------
-const AW = 1190, AH = 559, SKIN_X = 1170, CLEAR_X = 1180;
-const TORSO_BOX = [165, 8, 390, 194];             // the five torso faces of a template (union of their rectangles)
+// ---------- clothes: the body's atlas ----------
+// The body's second UV map is NOT the Roblox template: each part's sides are copied out of the template into one
+// gapless strip (side, front, side, back, then the first side again so faces across the seam run on), one row per part.
+// Same layout as STRIPS in src/character/wip/cheep_build.py: keep the two in step.
+const AW = 540, AH = 688, SKIN_X = 520, CLEAR_X = 530, ROW = 128;
+const TPL = {   // the Roblox template's rectangles (585 x 559): [x, y, w, h]
+  torso: { F: [231, 74, 128, 128], B: [427, 74, 128, 128], R: [165, 74, 64, 128], L: [361, 74, 64, 128], U: [231, 8, 128, 64], D: [231, 204, 128, 64] },
+  right: { L: [19, 355, 64, 128], B: [85, 355, 64, 128], R: [151, 355, 64, 128], F: [217, 355, 64, 128], U: [217, 289, 64, 64], D: [217, 485, 64, 64] },
+  left: { F: [308, 355, 64, 128], L: [374, 355, 64, 128], B: [440, 355, 64, 128], R: [506, 355, 64, 128], U: [308, 289, 64, 64], D: [308, 485, 64, 64] } };
+const STRIPS = [   // [part, row y, template, rect set, sides along the strip]
+  ['torso', 4, 'shirt', 'torso', 'BRFLB'], ['rarm', 140, 'shirt', 'right', 'LBRFL'], ['larm', 276, 'shirt', 'left', 'FLBRF'],
+  ['rleg', 412, 'pants', 'right', 'LBRFL'], ['lleg', 548, 'pants', 'left', 'FLBRF']];
 const atlas = el('canvas', { width: AW, height: AH }), actx = atlas.getContext('2d');
 const atlasTex = new THREE.CanvasTexture(atlas);
 Object.assign(atlasTex, { flipY: false, colorSpace: THREE.SRGBColorSpace, channel: 1, anisotropy: 4 });
 const state = { tone: '#ffaa60', nail: '#ff0000', sandals: false, shirt: null, pants: null, top: null, bottom: null, toes: 'As drawn', strap: '#2F4BE0', soleColor: '#f1ece0', shirtData: null, pantsData: null };
-let bareShade = null;   // the naked texture's painted shading, baked into the shirt / pants layout (white = none)
+const neckSkin = { value: new THREE.Color(state.tone) };   // the skin inside the neck hole (see the body's shader)
+let bareShade = null;   // the naked texture's painted shading, baked into the strips (white = none)
+// copy one template's sides into a strip row (any template size: scaled from 585 x 559), the rows' edges stretched into the gaps
+function drawStrip(x, img, set, sides, y) {
+  const k = img.width / 585, kh = img.height / 559; let dx = 0;
+  for (const c of sides) { const [rx, ry, rw, rh] = TPL[set][c];
+    x.drawImage(img, rx * k, ry * kh, rw * k, rh * kh, dx, y, rw, ROW);
+    x.drawImage(img, rx * k, ry * kh, rw * k, 1, dx, y - 4, rw, 4);                    // pad above and below with the edge rows
+    x.drawImage(img, rx * k, (ry + rh - 1) * kh, rw * k, 1, dx, y + ROW, rw, 4);
+    dx += rw; }
+}
 function paintAtlas() {
   actx.clearRect(0, 0, AW, AH);
   actx.fillStyle = state.tone; actx.fillRect(0, 0, CLEAR_X, AH);              // bare skin under everything
   if (bareShade) { actx.globalCompositeOperation = 'multiply'; actx.drawImage(bareShade, 0, 0); actx.globalCompositeOperation = 'source-over'; }
-  if (state.pants) { actx.drawImage(state.pants, 585, 0, 585, 559);                // the legs
-    const [x, y, w, h] = TORSO_BOX; actx.drawImage(state.pants, x, y, w, h, x, y, w, h); }   // the pants' torso, under the shirt
-  if (state.shirt) actx.drawImage(state.shirt, 0, 0, 585, 559);
-  actx.fillStyle = state.tone; actx.fillRect(SKIN_X, 0, 10, AH);
+  if (state.pants) drawStrip(actx, state.pants, 'torso', 'BRFLB', 4);       // the pants' torso, under the shirt
+  for (const [, y, from, set, sides] of STRIPS) if (state[from]) drawStrip(actx, state[from], set, sides, y);
+  actx.fillStyle = state.tone; actx.fillRect(SKIN_X, 0, CLEAR_X - SKIN_X, AH);
+  neckSkin.value.set(state.tone);
   atlasTex.needsUpdate = true;
+  if (typeof showPanel === 'function') showPanel();
 }
-// the Roblox template's rectangles (585 x 559): what a downloaded bare template keeps
-const T_TORSO = [[231, 74, 128, 128], [427, 74, 128, 128], [165, 74, 64, 128], [361, 74, 64, 128], [231, 8, 128, 64], [231, 204, 128, 64]];
-const T_LIMBS = [[19, 355, 262, 128], [217, 289, 64, 64], [217, 485, 64, 64], [308, 355, 262, 128], [308, 289, 64, 64], [308, 485, 64, 64]];
-function bareTemplate(kind) {     // the skin colour with the body's shading, cut to the template's rectangles
+// a bare template: the skin colour with the body's shading, put back into the Roblox layout
+function bareTemplate(kind) {
+  const full = el('canvas', { width: AW, height: AH }), f = full.getContext('2d');
+  f.fillStyle = state.tone; f.fillRect(0, 0, AW, AH);
+  if (bareShade) { f.globalCompositeOperation = 'multiply'; f.drawImage(bareShade, 0, 0); f.globalCompositeOperation = 'source-over'; }
   const c = el('canvas', { width: 585, height: 559 }), x = c.getContext('2d');
-  const full = el('canvas', { width: 1170, height: 559 }), f = full.getContext('2d');
-  f.fillStyle = state.tone; f.fillRect(0, 0, 1170, 559);
-  if (bareShade) { f.globalCompositeOperation = 'multiply'; f.drawImage(bareShade, 0, 0); }
-  const off = kind === 'pants' ? 585 : 0;
-  for (const [rx, ry, rw, rh] of T_TORSO) x.drawImage(full, rx, ry, rw, rh, rx, ry, rw, rh);          // the torso is drawn from the shirt half
-  for (const [rx, ry, rw, rh] of T_LIMBS) x.drawImage(full, rx + off, ry, rw, rh, rx, ry, rw, rh);
+  const back = (set, sides, y) => { let dx = 0; for (const ch of sides.slice(0, 4)) { const [rx, ry, rw, rh] = TPL[set][ch]; x.drawImage(full, dx, y, rw, ROW, rx, ry, rw, rh); dx += rw; } };
+  x.fillStyle = state.tone; for (const set of ['torso', 'right', 'left']) for (const ch of 'UD') { const [rx, ry, rw, rh] = TPL[set][ch]; x.fillRect(rx, ry, rw, rh); }
+  back('torso', 'BRFL', 4);
+  for (const [, y, from, set, sides] of STRIPS) if (from === (kind === 'pants' ? 'pants' : 'shirt') && set !== 'torso') back(set, sides, y);
   return c;
 }
 const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
@@ -124,11 +144,11 @@ function paintSkin() { paintAtlas(); paintFoot(); studioSet({ skin: state.tone }
 status('Loading the body…');
 const gltf = await new Promise((res, rej) => new GLTFLoader().load('./body.glb', res, undefined, rej));
 const root = gltf.scene; scene.add(root);
-let body = null, foot = null, sole = null, strap = null; const bones = {};
+let body = null, foot = null, sole = null, strap = null, panel = null; const bones = {};
 root.traverse(o => { if (o.isBone) bones[o.name] = o;
-  if (o.isSkinnedMesh) { const n = o.material.name; if (n === 'Foot') foot = o; else if (n === 'SandalSole') sole = o; else if (n === 'SandalStrap') strap = o; else body = o; } });
+  if (o.isSkinnedMesh) { const n = o.material.name; if (n === 'Foot') foot = o; else if (n === 'SandalSole') sole = o; else if (n === 'SandalStrap') strap = o; else if (n === 'ShirtPanel') panel = o; else body = o; } });
 const B = n => bones[n.replace(/[.\[\]:\/]/g, '')];       // GLTFLoader strips '.' from names
-const bodyParts = [body, foot, sole, strap].filter(Boolean), sandalParts = [sole, strap].filter(Boolean);
+const bodyParts = [body, foot, sole, strap, panel].filter(Boolean), sandalParts = [sole, strap].filter(Boolean);
 { const img = await loadImg('./foot.png');   // the owner's drawing itself (the copy inside the .glb was converted to linear colour on export)
   const c = el('canvas', { width: img.width, height: img.height });
   footCtx = c.getContext('2d', { willReadFrequently: true }); footCtx.drawImage(img, 0, 0); footSrc = footCtx.getImageData(0, 0, c.width, c.height);
@@ -136,9 +156,21 @@ const bodyParts = [body, foot, sole, strap].filter(Boolean), sandalParts = [sole
   foot.material = new THREE.MeshToonMaterial({ map: footTex, gradientMap: ramp }); }
 body.material = new THREE.MeshToonMaterial({ map: atlasTex, gradientMap: ramp, alphaTest: 0.5 });   // clothes on the second UV map
 // the shirt and pants areas are drawn flat (no cel steps: they darkened whole faces); hands and neck keep the toon light
-body.material.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>',
-  `if (vMapUv.x < ${(SKIN_X / AW).toFixed(5)}) outgoingLight = diffuseColor.rgb;\n#include <opaque_fragment>`); };
+// The neck hole is cut here, as a smooth scoop, not along the mesh's edges (which made square corners): over the torso,
+// anything inside an ellipse around the neck (deep at the front, shallow at the back) is drawn as lit skin.
+body.material.onBeforeCompile = sh => {
+  sh.uniforms.neckSkin = neckSkin;
+  sh.vertexShader = 'varying vec3 vRest;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
+  sh.fragmentShader = 'varying vec3 vRest;\nuniform vec3 neckSkin;\n' + sh.fragmentShader
+    .replace('#include <map_fragment>', `#include <map_fragment>
+    bool cloth = vMapUv.x < ${(SKIN_X / AW).toFixed(5)};
+    float rz = mix(0.08, 0.175, smoothstep(-0.03, 0.06, vRest.z));         // glTF +z is the front: deep there, shallow at the back
+    vec2 e = vec2(vRest.x / 0.145, (1.62 - vRest.y) / rz);
+    if (cloth && vRest.y > 1.40 && dot(e, e) < 1.0) { diffuseColor.rgb = neckSkin; cloth = false; }`)
+    .replace('#include <opaque_fragment>', 'if (cloth) outgoingLight = diffuseColor.rgb;\n#include <opaque_fragment>');
+};
 try { bareShade = await loadImg('./bare-shading.png'); } catch (e) { console.warn('bare shading', e); }
+if (panel) panel.material = body.material;   // the bust's shirt layer: same atlas, shown only with a top on
 paintAtlas();
 const soleMat = new THREE.MeshToonMaterial({ color: '#f1ece0', gradientMap: ramp });
 const strapMat = new THREE.MeshToonMaterial({ color: '#2F4BE0', gradientMap: ramp });
@@ -157,7 +189,7 @@ if (sole) { sole.geometry.setAttribute('soleFlag', sole.geometry.attributes.uv.c
 if (strap) strap.material = strapMat;
 let outlineOn = true;
 for (const m of bodyParts) {
-  const map = m === body ? atlasTex : null;
+  const map = (m === body || m === panel) ? atlasTex : null;
   const mat = outlineMat(OUTLINE, map);
   if (m === sole) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { prev(s); pinSole(s); }; }
   const ol = new THREE.SkinnedMesh(m.geometry, mat);
@@ -165,6 +197,9 @@ for (const m of bodyParts) {
   m.parent.add(ol); ol.position.copy(m.position); ol.quaternion.copy(m.quaternion);
   m.castShadow = true; m.userData.outline = ol;
 }
+// skinned and reshaped by the sliders, the parts can leave the box three.js would cull them by: never cull them
+root.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+function showPanel() { if (!panel || !panel.userData.outline) return; panel.visible = !!state.shirt; panel.userData.outline.visible = panel.visible && outlineOn; }
 function setSandals(on) { state.sandals = on; for (const m of sandalParts) { m.visible = on; m.userData.outline.visible = on && outlineOn; } }
 function setMorph(name, val) { for (const m of bodyParts) { const i = m.morphTargetDictionary[name]; if (i !== undefined) m.morphTargetInfluences[i] = val; } }
 const mi = n => body.morphTargetInfluences[body.morphTargetDictionary[n]] || 0;
@@ -400,11 +435,28 @@ function restoreStorage() {   // put back anything the hidden studio wrote while
 let W = null, S = null, opts = null;
 const pending = {}; let busy = false, again = false;
 function studioSet(o) { if (!S) return; Object.assign(pending, o); rebuild(); }
+// The studio animates its face (parts spring into place, the eyes blink while they swap, random blinks) and the head
+// is a snapshot of it, so wait until the face it draws (D) is the one chosen (FACE) and every little animation is over.
+async function waitFace() {
+  const C = W.__creator; if (!C || !C.ANIM || !C.D) return;
+  const keys = ['size', 'x', 'y', 'rot', 'sx', 'sy'], parts = ['brow', 'eye', 'mouth'], t0 = performance.now();
+  while (performance.now() - t0 < 4000) {
+    const A = C.ANIM, F = C.FACE, D = C.D; A.nextBlink = 1e9;          // no random blinks in the hidden studio
+    if (!A.swap && A.blinkT >= A.blinkDur + 0.02 && A.browUp >= 0.7 && A.nod >= 0.7 &&
+        parts.every(p => D[p].i === F[p].i && keys.every(k => D[p][k] === F[p][k]) && A.pop[p] >= 0.7)) break;
+    await new Promise(r => setTimeout(r, 50));
+  }
+  await Promise.race([new Promise(r => W.requestAnimationFrame(() => W.requestAnimationFrame(r))), new Promise(r => setTimeout(r, 250))]);
+}
 async function rebuild() {
   if (!S) return; if (busy) { again = true; return; } busy = true; status('Updating the head…');
   try {
     const p = Object.assign({}, pending); for (const k in pending) delete pending[k];
     if (Object.keys(p).length) await S.set(p);
+    // the studio builds accessory pieces in the background: wait until every worn piece is built, or the file comes without it
+    const GA = W.GrugAcc;
+    if (GA && GA.built) for (let i = 0; i < 6; i++) { const w = GA.worn(), bu = GA.built(); if (Object.keys(w).every(k => bu[k])) break; await GA.ready(); await new Promise(r => setTimeout(r, 200)); }
+    await waitFace();
     const blob = await W.buildCharacterGLB();
     const raw = blob.arrayBuffer ? await blob.arrayBuffer() : blob;     // made in the frame: copy into this page's own buffer
     const src8 = new Uint8Array(raw.buffer || raw, raw.byteOffset || 0, raw.byteLength), mine = new Uint8Array(src8.length); mine.set(src8);

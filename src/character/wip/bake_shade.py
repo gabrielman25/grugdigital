@@ -1,5 +1,5 @@
 # Bake the naked texture (its painted shading) into the Roblox shirt/pants layout of body.glb's second UV set.
-# Writes shade.png: 1170 x 559 grey (white = no shade), shirt half at x 0, pants half at x 585.
+# Writes a 520 x 688 grey picture (white = no shade) in the body's strip layout.
 import json, struct, numpy as np, sys
 from PIL import Image
 import cv2
@@ -14,7 +14,7 @@ def acc(i):
 prim = next(p for p in j['meshes'][0]['primitives'] if j['materials'][p['material']]['name'] == 'Nekkid')
 uv0, uv1, idx = acc(prim['attributes']['TEXCOORD_0']), acc(prim['attributes']['TEXCOORD_1']), acc(prim['indices']).reshape(-1, 3)
 src = np.array(Image.open(TEX).convert('RGBA')).astype(np.float32); SH, SW = src.shape[:2]
-AW, AH, W = 1190, 559, 1170
+AW, AH, W = 540, 688, 520      # the strip layout (cheep_build.py STRIPS)
 lum = src[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)
 base = np.percentile(lum[src[..., 3] > 128], 90)            # the plain body colour (the light yellow)
 shade = np.where(src[..., 3] > 128, np.clip(lum / base, 0, 1), 1.0)
