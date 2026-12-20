@@ -18,6 +18,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
+import { makeClothes } from './clothes.js';
 
 const $ = s => document.querySelector(s);
 const el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) { if (n === 'class') e.className = v; else if (n === 'style') e.style.cssText = v; else e[n] = v; } k.forEach(x => x != null && e.append(x)); return e; };
@@ -97,6 +98,7 @@ Object.assign(atlasTex, { flipY: false, colorSpace: THREE.SRGBColorSpace, channe
 // see-through parts stay see-through, so shorts leave no tube).
 const FLARE_TOP = 0.65;
 let outlineOn = true;
+let clothes = null;        // made clothes (clothes.js), set up once the body is in
 const bareCv = el('canvas', { width: AW, height: AH }), bctx = bareCv.getContext('2d'), bareTex = new THREE.CanvasTexture(bareCv);
 const flareCv = el('canvas', { width: AW, height: AH }), fctx = flareCv.getContext('2d'), flareTex = new THREE.CanvasTexture(flareCv);
 const maskCv = el('canvas', { width: AW, height: AH }), mctx = maskCv.getContext('2d');
@@ -214,6 +216,7 @@ function paintAtlas() {
     fctx.drawImage(atlas, 0, 0); fctx.globalCompositeOperation = 'destination-in'; fctx.drawImage(maskCv, 0, 0); fctx.globalCompositeOperation = 'source-over'; }
   bareTex.needsUpdate = flareTex.needsUpdate = true;
   showFlare();
+  if (clothes) clothes.sync();
   neckSkin.value.set(state.tone);
   hemU.y.value = state.shortTop ? 1.10 : 0.875; hemU.on.value = state.shirt && state.pants ? 1 : 0; hemU.top.value = state.shirt ? 1 : 0;
   atlasTex.needsUpdate = true;
@@ -909,6 +912,13 @@ slider(flareRow, 'Loose from', 0, 100, Math.round((state.flareTop - 0.42) / 0.30
 slider(flareRow, 'Thigh fit', 0, 100, Math.round(state.flareLoose / 0.03 * 100), v => v === 0 ? 'Snug' : v, v => { state.flareLoose = v / 100 * 0.03; showFlare(); }, 'flareLoose');
 slider(flareRow, 'Hem width', 0, 100, Math.round(state.flare / 0.08 * 100), v => v === 0 ? 'Straight' : v, v => { state.flare = v / 100 * 0.08; showFlare(); }, 'flare');
 slider(flareRow, 'Length', 0, 100, Math.round(state.flareLen * 100), v => v === 100 ? 'Ankle' : v === 0 ? 'Knee' : v, v => { state.flareLen = v / 100; showFlare(); }, 'flareLen');
+// made clothes (clothes.js): what it needs from the page
+clothes = makeClothes({ THREE, state, el, $, pills, slider, toast, body, B, root, morphed, ramp, outlineMat, OUTLINE, TPL, AW, CLEAR_X, paintAtlas,
+  getFrame: () => { try { return W; } catch (e) { return null; } }, outlineOn: () => outlineOn, wardClear: () => WARD.clear && WARD.clear(),
+  setLegs: o => { state.tightCalves = !!o.tight; tightBtn.classList.toggle('is-on', state.tightCalves); flareRow.hidden = state.tightCalves;
+    if (!o.tight) { if (o.width != null) setSlider('flare', Math.round(o.width * 100)); if (o.from != null) setSlider('flareTop', Math.round(o.from * 100)); if (o.loose != null) setSlider('flareLoose', Math.round(o.loose * 100)); setSlider('flareLen', 100); }
+    showFlare(); } });
+clothes.buildUI($('#madeClothes'));
 const shortBtn = pills($('#shortToggle'), [['on', 'Short top, high pants']], state.shortTop ? 'on' : null, (v, on) => { state.shortTop = on; paintAtlas(); }, true)[0];
 const lookBtns = pills($('#psxToggle'), [['psx', 'PSX'], ['n64', 'N64'], ['clean', 'Clean']], state.texLook, v => { state.texLook = v; paintAtlas(); });
 
@@ -936,6 +946,7 @@ async function wardrobe() {
       await WARD.own(kind, data); } catch (e) { toast('That picture did not load'); } };
   WARD.own = async (kind, data) => { state[kind] = await loadImg(data); state[kind + 'Data'] = data; state[kind === 'shirt' ? 'top' : 'bottom'] = null;
     (kind === 'shirt' ? tops : bottoms).clear(); paintAtlas(); };
+  WARD.clear = () => { tops.clear(); bottoms.clear(); };
   WARD.pick = (kind, id) => { state[kind + 'Data'] = null; const g = kind === 'shirt' ? tops : bottoms; if (id) g.pick(id); else g.none(); };
   own($('#ownShirt'), 'shirt', tops); own($('#ownPants'), 'pants', bottoms);
   tops.none(); bottoms.none();      // the bare body is the default: the naked texture's shading in the skin colour
@@ -969,7 +980,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
 const viewBtns = pills($('#viewToggles'), [['arms', 'Arms down'], ['spin', 'Turntable'], ['outline', 'Outline']], null, (v, on) => {
   if (v === 'arms') pose.relaxed = on;
   if (v === 'spin') spin = on;
-  if (v === 'outline') { outlineOn = on; root.traverse(o => { if (o.userData.outline) o.userData.outline.visible = on && o.visible; }); scene.traverse(o => { if (o.userData.isOutline) o.visible = on; }); }
+  if (v === 'outline') { outlineOn = on; root.traverse(o => { if (o.userData.outline) o.userData.outline.visible = on && o.visible; }); scene.traverse(o => { if (o.userData.isOutline) o.visible = on; }); if (clothes) clothes.vis(); }
 }, true);
 viewBtns[0].classList.add('is-on'); viewBtns[2].classList.add('is-on');
 // the animation panel: pick one, play / pause, loop, speed, and a position slider that stops on any frame
@@ -1167,6 +1178,7 @@ function exportLook() {
     clothes: { top: state.top, bottom: state.bottom, shirtImage: state.shirtData, pantsImage: state.pantsData },
     sandals: { on: state.footwear === 'sandals', strap: state.strap, sole: state.soleColor },
     footwear: { kind: state.footwear, colors: state.shoeColor, sole: state.solePicked ? state.soleColor : null, bootTop: state.bootTop }, textures: state.texLook, shortTop: state.shortTop, pantsLegs: { tightCalves: state.tightCalves } };
+  const made = clothes && clothes.exportDesign(); if (made) look.made = made;
   if (S) { const g = S.get(); look.studio = Object.fromEntries(STUDIO_KEYS.filter(k => g[k] != null).map(k => [k, g[k]])); if (g.accessories) look.studio.accessories = g.accessories; }
   return look;
 }
@@ -1187,6 +1199,7 @@ async function importLook(o, quiet) {
   if (o.clothes) { await wardrobeReady; const c = o.clothes;
     if (c.shirtImage) await WARD.own('shirt', c.shirtImage); else WARD.pick('shirt', c.top || null);
     if (c.pantsImage) await WARD.own('pants', c.pantsImage); else WARD.pick('pants', c.bottom || null); }
+  if (o.made && clothes) { try { await clothes.importDesign(o.made); } catch (e) { console.warn('made clothes', e); } }
   paintAtlas(); paintFoot();
   if (S) { const st = Object.assign({}, o.studio || {}, { skin: state.tone });
     studioSet(st);            // through the same queue as the sliders, so nothing older lands on top
@@ -1212,10 +1225,11 @@ const _wp = new THREE.Vector3();
 $('#stats').textContent = `${bodyParts.reduce((t, m) => t + m.geometry.index.count / 3, 0).toLocaleString()} triangles`;
 status('');
 const clock = new THREE.Clock();
-window.__wip = { poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
+window.__wip = { clothes: () => clothes, poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
   render: () => { animate(); controls.update(); renderer.render(scene, camera); } };
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
+  if (clothes) clothes.tick(dt);
   if (spin) pose.yaw0 += dt * 0.6;
   const c = CLIPS[pose.clip];
   if (c && pose.playing && !pose.custom) {

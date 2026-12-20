@@ -141,3 +141,28 @@ Inside it the leg is drawn bare (`bareTex`, from 11 cm under the start; higher u
 as the tube, so a touch never shows) and 8 mm slimmer (`legShrink`), so no slider or pose pushes skin through.
 **Skin-tight calves** turns it off: the pants are painted on the whole leg as before. Saved in the JSON as
 `pantsLegs.tightCalves` and the four sliders.
+
+## Made clothes (Clothes tab, "Make clothes": `character/wip/clothes.js`)
+
+Procedural outfits. **Surprise me** rolls a whole one; **New colours** and **New pattern** reroll just those; then the
+colour theme, the top (Tee, Long sleeves, Bell sleeves, Tank, Crop, None), the bottom (Pants, Shorts, Skirt, Dress,
+None), the skirt's shape (A-line, Pleated, Tiered, Pencil), length and flare, the sleeves' bell, and a Belt and a
+Keychain (with Next charm).
+
+- **One source**: colours are the accessory engines' themes (`GrugJewelry.THEMES`), patterns their pattern sheet
+  (`GRUG_PATTERNS`, Kenney's CC0 tiles), charms their charm set (`GrugJewelry.CHARMS`, the pictures from each charm's
+  `outline`/`src`), all read at runtime through the hidden studio (`GrugAcc.engine()`). Nothing is copied here.
+- **A design is data** (`kind: 'grug-made-clothes'`): theme, top and bottom (kind, main / accent / trim / pattern colour,
+  pattern index and size, detail, skirt shape, length, flare, pants legs), belt and charm. It is saved in the character
+  JSON as `made` and drawn again from it.
+- **Shirt and pants** are painted as Roblox templates (585 x 559) and handed to the page like an upload, so the atlas,
+  PSX / N64 / Clean, the bell-bottom legs and the template downloads all work on them. Heights are put on the template
+  from the body's layout (`torsoV`, `legV`: they follow the Short top switch). Details: stripes, chest band, placket with
+  buttons, chevron, colour blocks, raglan sleeves, side panels, a charm emblem; side stripes, cuffs, pockets, knee
+  patches, cargo pockets, waistband. A skirt or dress puts short briefs in its colour under it (no censor bar).
+- **Skirt, bell sleeves, belt, keychain** are built in the page, fitted to her as the sliders have her: `measure()`
+  takes every skin vertex (not the hidden outfit pieces: atlas u under the clear column) with the shape keys applied,
+  `envelope()` how far she reaches round a centre line by angle. The skirt hangs ring by ring from the widest one above
+  and is skinned to the hips and both thighs (front and back follow both, the sides the nearer); the sleeves are cones
+  on the forearm bones; the belt rides the hips bone (`rigid`: the bone's inverse bind matrix), its keychain a damped
+  pendulum that leans out over the hip. Rebuilt 150 ms after a slider, the layout or the texture look changes (`sync`).

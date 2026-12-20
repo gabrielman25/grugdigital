@@ -77,3 +77,7 @@ body{margin:0;background:var(--g-paper);color:var(--g-text);overflow:hidden}
 .wb-bank ol{list-style:none;margin:.3rem 0 0;padding:0;max-height:14rem;overflow:auto;display:flex;flex-direction:column;gap:.3rem}
 .wb-bank li{display:flex;gap:.3rem;align-items:center}
 .wb-bank li input{flex:1;min-width:0}
+
+#madeClothes .wb-sub{margin-top:.55rem}
+#madeClothes .wb-sub .g-field-label{font-size:.78rem;opacity:.7}
+#madeClothes .wb-note{margin:.2rem 0 .4rem;font-size:.85rem;opacity:.7}
