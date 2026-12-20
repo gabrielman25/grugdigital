@@ -44,11 +44,3 @@ function drawParts(dt) {
   }
 }
 
-/* ---------------- coins that fly from the till to you ---------------- */
-const FLY = [];
-function flyCoins(x, y, z, n) { for (let i = 0; i < n; i++) FLY.push({ x, y, z, d: i * 0.05, t: 0, a: Math.random() * TAU, h: 0.8 + Math.random() * 0.6 }); }
-function drawFly(dt) { for (let i = FLY.length - 1; i >= 0; i--) { const f = FLY[i]; f.t += dt; const k = (f.t - f.d) / 0.55; if (k < 0) continue; if (k >= 1) { FLY.splice(i, 1); if (!(i % 3)) SFX.tap(); continue; }
-  const e = ease(k), sx = Math.cos(f.a) * 0.4 * Math.sin(k * PI), x = lerp(f.x, P.x, e) + sx, z = lerp(f.z, P.z, e) + Math.sin(f.a) * 0.4 * Math.sin(k * PI), y = lerp(f.y, P.y + 1.2, e) + Math.sin(k * PI) * f.h;
-  put(G.coin, G.white, x, y, z, f.t * 12, 1.2 * (1 - k * 0.5), PI / 2, 0, [1, 0.78, 0.2], true, 'fly'); } }
-
-

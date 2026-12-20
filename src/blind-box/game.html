@@ -1,66 +1,83 @@
 <!-- Blind Box Simulator: the game's interface (src/blind-box/game.html). Brand kit v3, dark theme (in-game UI), Schibsted Grotesk and Fredoka.
-     Icons (data-i) come from the kit's own set (src/blind-box/icons.json), filled in by PLAY. -->
+     Big, obvious buttons (a phone held upright or a desktop). Icons (data-i) come from the kit's own set (src/blind-box/icons.json), filled in by PLAY. -->
 <div id="bb" class="g-root" data-g-theme="dark">
+  <div id="bbFlash" class="bb-flash"></div>
+
   <div id="bbTop">
-    <div id="bbCoins" class="bb-coins" aria-live="polite"><i class="bb-ic" data-i="coin"></i><b id="bbCoinN">400</b></div>
-    <nav id="bbZones" class="bb-zones" aria-label="Go to"></nav>
-    <div class="bb-topr">
-      <button id="bbBagBtn" class="bb-round bb-bagbtn" type="button" aria-label="Collection"><i class="bb-ic" data-i="shopping_bag"></i></button>
-      <button id="bbMenuBtn" class="bb-round" type="button" aria-label="Menu"><i class="bb-ic" data-i="cog"></i></button>
+    <div class="bb-topl">
+      <div id="bbCoins" class="bb-coins" aria-live="polite"><i class="bb-ic" data-i="coin"></i><b id="bbCoinN">0</b></div>
+      <div id="bbQueue" class="bb-queue" hidden><i class="bb-ic" data-i="delivery_box"></i><b id="bbQueueN">0</b><span>waiting for a shelf</span></div>
     </div>
+    <button id="bbMenuBtn" class="bb-round" type="button" aria-label="Menu"><i class="bb-ic" data-i="cog"></i></button>
   </div>
+
+  <nav id="bbSide" class="bb-side" aria-label="Screens">
+    <button id="bbInvBtn" class="bb-big-btn" type="button" data-g-accent="lime"><i class="bb-ic" data-i="shopping_bag"></i><b>Items</b></button>
+    <button id="bbUpBtn" class="bb-big-btn" type="button" data-g-accent="purple"><i class="bb-ic" data-i="stars"></i><b>Upgrade</b></button>
+    <button id="bbMeBtn" class="bb-big-btn" type="button" data-g-accent="teal"><i class="bb-ic" data-i="shirt"></i><b>Me</b></button>
+    <button id="bbTownBtn" class="bb-big-btn" type="button" data-g-accent="orange"><i class="bb-ic" data-i="house"></i><b>Towns</b></button>
+  </nav>
+
+  <button id="bbRoll" class="bb-roll" type="button" data-m="roll"><i class="bb-ic" data-i="box"></i><b id="bbRollW">Roll</b><kbd class="bb-key">E</kbd></button>
+
+  <div id="bbBoxCard" class="bb-boxcard" hidden>
+    <span class="bb-boxtier" id="bbBoxTier">Wooden Box</span>
+    <b id="bbBoxName" class="bb-boxname">Starry Box</b>
+    <span id="bbBoxFeat" class="bb-boxfeat"></span>
+    <div id="bbBoxOdds" class="bb-odds"></div>
+  </div>
+
+  <div id="bbBanner" class="bb-banner" hidden><b id="bbBannerBig">Legendary!</b><span id="bbBannerSmall"></span></div>
 
   <div id="bbPrompt" class="bb-prompt" hidden>
-    <div class="bb-pt"><b id="bbPName">Till</b><span id="bbPInfo"></span></div>
-    <button id="bbPAct" class="bb-act" type="button"><span id="bbPLabel">Open</span><span id="bbPPrice" class="bb-price"><i class="bb-ic" data-i="coin"></i><b id="bbPPriceN">100</b></span><kbd class="bb-key">E</kbd></button>
+    <b class="bb-pt">More shelves</b>
+    <button id="bbPAct" class="bb-act" type="button"><i class="bb-ic" data-i="lock"></i><span>Unlock</span><span class="bb-price"><i class="bb-ic" data-i="coin"></i><b id="bbPPriceN">100</b></span></button>
   </div>
 
-  <div id="bbTap" class="bb-tap" hidden><i class="bb-ic" data-i="hand"></i></div>
-
-  <div id="bbCard" class="bb-card bb-reveal" hidden>
-    <span id="bbRar" class="bb-sticker"><span id="bbRarW">Rare</span><b id="bbRarS">1 in 40</b></span>
+  <div id="bbCard" class="bb-card" hidden>
+    <span class="bb-sticker"><span id="bbRarW">Rare</span><b id="bbRarS">Top 5%</b></span>
     <h2 id="bbName" class="bb-name">Cat-ear headphones</h2>
     <p id="bbWhy" class="bb-why"></p>
-    <div class="bb-row">
-      <button id="bbAgain" class="bb-btn bb-primary" type="button">Again<span class="bb-price"><i class="bb-ic" data-i="coin"></i><b id="bbAgainP">100</b></span></button>
-      <button id="bbWhyBtn" class="bb-btn" type="button"><i class="bb-ic" data-i="star"></i>Traits</button>
-      <button id="bbDone" class="bb-btn" type="button">Done</button>
+    <div class="bb-choose">
+      <button id="bbKeep" class="bb-huge bb-keep" type="button"><i class="bb-ic" data-i="shopping_bag"></i><b>Keep</b><kbd class="bb-key">E</kbd></button>
+      <button id="bbSell" class="bb-huge bb-sell" type="button"><i class="bb-ic" data-i="shop"></i><b>Sell</b><span class="bb-price"><i class="bb-ic" data-i="coin"></i><b id="bbSellP">10</b></span></button>
     </div>
   </div>
 
-  <div id="bbShop" class="bb-sheet bb-shop" hidden>
-    <div class="bb-sheet-head"><b class="bb-sheet-title"><i class="bb-ic" data-i="shop"></i>Box Shop</b><button id="bbShopX" class="bb-round" type="button" aria-label="Close"><i class="bb-ic" data-i="cross"></i></button></div>
-    <div class="bb-carousel">
-      <button id="bbPrev" class="bb-round bb-nav bb-prev" type="button" aria-label="Previous box"><i class="bb-ic" data-i="arrow_right"></i></button>
-      <div id="bbShopList" class="bb-list"></div>
-      <button id="bbNext" class="bb-round bb-nav" type="button" aria-label="Next box"><i class="bb-ic" data-i="arrow_right"></i></button>
-    </div>
-    <div id="bbDots" class="bb-dots"></div>
-  </div>
-
-  <div id="bbBag" class="bb-sheet bb-bag" hidden>
-    <div class="bb-sheet-head"><b class="bb-sheet-title"><i class="bb-ic" data-i="shopping_bag"></i>Collection<span id="bbBagN" class="bb-count"></span></b><button id="bbBagX" class="bb-round" type="button" aria-label="Close"><i class="bb-ic" data-i="cross"></i></button></div>
-    <div class="bb-bagbar"><div class="bb-seg"><button type="button" data-sort="new" aria-pressed="true">Newest</button><button type="button" data-sort="rare" aria-pressed="false">Rarest</button></div><div id="bbBagTiers" class="bb-tiers"></div></div>
+  <div id="bbInv" class="bb-sheet bb-inv" hidden>
+    <div class="bb-sheet-head"><b class="bb-sheet-title"><i class="bb-ic" data-i="shopping_bag"></i>Items<span id="bbInvN" class="bb-count"></span></b><button id="bbInvX" class="bb-round" type="button" aria-label="Close"><i class="bb-ic" data-i="cross"></i></button></div>
+    <div class="bb-bagbar"><div class="bb-seg"><button type="button" data-sort="new" aria-pressed="true">Newest</button><button type="button" data-sort="rare" aria-pressed="false">Rarest</button></div><div id="bbInvTiers" class="bb-tiers"></div></div>
     <div id="bbGrid" class="bb-grid"></div>
-    <p id="bbBagEmpty" class="bb-empty" hidden><i class="bb-ic" data-i="box"></i>Open a box at the Box Shop</p>
+    <p id="bbInvEmpty" class="bb-empty" hidden><i class="bb-ic" data-i="box"></i>Roll a box and keep what you like</p>
   </div>
 
   <div id="bbDetail" class="bb-sheet bb-detail" hidden>
     <div class="bb-sheet-head"><button id="bbDBack" class="bb-round" type="button" aria-label="Back"><i class="bb-ic bb-flip" data-i="arrow_right"></i></button><span></span></div>
     <div class="bb-dtop"><div id="bbDPic" class="bb-dpic"></div>
-      <div class="bb-dinfo"><span id="bbDTier" class="bb-sticker bb-sticker-in"><span>Rare</span><b>1 in 40</b></span><h2 id="bbDName" class="bb-name">Name</h2><p id="bbDFrom" class="bb-muted"></p></div></div>
+      <div class="bb-dinfo"><span id="bbDTier" class="bb-sticker bb-sticker-in"><span>Rare</span><b>Top 5%</b></span><h2 id="bbDName" class="bb-name">Name</h2></div></div>
     <p class="bb-label">Why it's rare</p>
     <ul id="bbDTraits" class="bb-traits"></ul>
-    <div class="bb-row"><button id="bbDPin" class="bb-btn" type="button"><i class="bb-ic" data-i="star"></i><span id="bbDPinW">Show in the Gallery</span></button><button id="bbDSell" class="bb-btn" type="button">Sell<span id="bbDSellP"></span></button></div>
+    <div class="bb-choose bb-dbtns">
+      <button id="bbDWear" class="bb-huge bb-keep" type="button"><i class="bb-ic" data-i="shirt"></i><b id="bbDWearW">Wear</b></button>
+      <button id="bbDSell" class="bb-huge bb-sell" type="button"><i class="bb-ic" data-i="shop"></i><b>Sell</b><span class="bb-price"><i class="bb-ic" data-i="coin"></i><b id="bbDSellP">10</b></span></button>
+    </div>
   </div>
 
-  <div id="bbRain" class="bb-rain" hidden><span class="bb-rn"><i class="bb-ic" data-i="gem"></i><b id="bbRainN">0</b></span><span class="bb-rt"><i class="bb-ic" data-i="clock"></i><b id="bbRainT">30</b></span></div>
+  <div id="bbUp" class="bb-sheet bb-ups" hidden>
+    <div class="bb-sheet-head"><b class="bb-sheet-title"><i class="bb-ic" data-i="stars"></i>Upgrades</b><button id="bbUpX" class="bb-round" type="button" aria-label="Close"><i class="bb-ic" data-i="cross"></i></button></div>
+    <div class="bb-upbox"><span class="bb-label">Your next box</span><div id="bbUpBox" class="bb-odds"></div></div>
+    <div id="bbUpList" class="bb-uplist"></div>
+  </div>
 
-  <div id="bbResult" class="bb-card bb-result" data-g-accent="lime" hidden>
-    <span class="bb-label">Charm Rain</span>
-    <b id="bbResN" class="bb-big">0</b>
-    <p class="bb-note"><span class="bb-dupe"><i class="bb-ic" data-i="coin"></i><b id="bbResC">+0</b></span><span id="bbResBest" class="bb-new bb-gold" hidden>Best</span></p>
-    <div class="bb-row"><button id="bbAgainRain" class="bb-btn bb-primary" type="button">Play again</button><button id="bbResDone" class="bb-btn" type="button">Done</button></div>
+  <div id="bbTowns" class="bb-sheet bb-towns" hidden>
+    <div class="bb-sheet-head"><b class="bb-sheet-title"><i class="bb-ic" data-i="house"></i>Towns</b><button id="bbTownsX" class="bb-round" type="button" aria-label="Close"><i class="bb-ic" data-i="cross"></i></button></div>
+    <div id="bbTownList" class="bb-townlist"></div>
+  </div>
+
+  <div id="bbWho" class="bb-sheet bb-who" hidden>
+    <div class="bb-sheet-head"><b class="bb-sheet-title"><i class="bb-ic" data-i="shirt"></i><span id="bbWhoName">You</span></b><button id="bbWhoX" class="bb-round" type="button" aria-label="Close"><i class="bb-ic" data-i="cross"></i></button></div>
+    <p id="bbWhoSub" class="bb-whosub"></p>
+    <div id="bbWhoList" class="bb-wholist"></div>
   </div>
 
   <div id="bbMenu" class="bb-menu" hidden>
@@ -82,4 +99,5 @@
   </div>
 
   <div id="bbToast" class="bb-toast"></div>
+  <div id="bbTravel" class="bb-travel"></div>
 </div>

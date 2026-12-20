@@ -1,5 +1,5 @@
 /* =====================================================================
-   BLIND BOX SIMULATOR: the game's data (src/blind-box/data.js; build.py puts it in the page). December 2026, v2.
+   BLIND BOX SIMULATOR: the game's data (src/blind-box/data.js; build.py puts it in the page). December 2026, v3.
    Every piece is rolled live by the Grug Accessory Generator (/agents/accessories/gen.js, GrugAccessories.piece) from its
    own seed, so no two are the same. On top of the seed, a piece has TRAITS, each rolled from a weighted list:
      kind, shape, colour (a named palette), pattern, finish, size
@@ -62,42 +62,69 @@ const PALETTES = [
 const FINISHES = [['plain', 'Plain', 60], ['pastel', 'Pastel', 10], ['frost', 'Frost', 7], ['chrome', 'Chrome', 6], ['neon', 'Neon', 5], ['glitter', 'Glitter', 3.5], ['holo', 'Holo', 2.5], ['gold', 'Gold', 1], ['prism', 'Prismatic', 0.25]];
 const SIZES = [['normal', 'Regular', 90, 1], ['giant', 'Giant', 6, 1.45], ['mini', 'Mini', 4, 0.72]];
 
-/* ---- boxes: made from a seed (a name, colours, what they favour). Plain ones change every day, deluxe every six hours,
-   limited every two (with a countdown). Each shows the six pieces its next open can give: you get one of the six,
-   each 1 in 6, and the six are rolled again. boost: how much more the rare end of every trait list weighs. ---- */
-const BOXES = { plain: { n: 4, price: 100, every: 24 * 3600e3, boost: 1 }, deluxe: { n: 2, price: 260, every: 6 * 3600e3, boost: 2.5 }, limited: { n: 2, price: 600, every: 2 * 3600e3, boost: 6 } };
+/* ---- boxes: ROLL is free. A roll gives a box of a tier (its own odds, better with Box Luck), with a seeded name and
+   colours; the tier's boost leans every trait list towards its rare end. ---- */
+const BOX_TIERS = [['wood', 'Wooden Box', 60, 1, '#B07A45'], ['silver', 'Silver Box', 25, 1.7, '#C8CCD2'], ['gold', 'Golden Box', 10, 2.6, '#FFC833'], ['royal', 'Royal Box', 4, 3.8, '#6C00FF'], ['dragon', 'Dragon Box', 1, 5.5, '#EF5023']];
 const BOX_ADJ = ['Moonlit', 'Gilded', 'Enchanted', 'Whispering', 'Starlit', 'Crystal', 'Royal', 'Mossy', 'Ember', 'Frosted', 'Velvet', 'Twilight', 'Sunlit', 'Dragon', 'Fairy', 'Wizard’s', 'Ancient', 'Hidden', 'Silver', 'Golden', 'Misty', 'Thistle', 'Lantern', 'Clockwork'];
 const BOX_NOUN = ['Grove', 'Vault', 'Hoard', 'Market', 'Garden', 'Tower', 'Chest', 'Bazaar', 'Cellar', 'Library', 'Meadow', 'Harbor', 'Attic', 'Orchard', 'Keep', 'Atelier', 'Bloom', 'Hollow', 'Spire', 'Parlor'];
 const BOX_ICON = ['star', 'gem', 'cat', 'magic_wand', 'trophy', 'gift', 'box', 'stars'];
 
-// coins: what things cost and pay. Coins come only from play: never real money.
-const PRICE = {
-  start: 400,
-  sell: [12, 25, 60, 150, 400, 1200],   // selling a piece, by tier
-  crate: 120, crateN: 6, sellBox: 40,     // My Stall: stocking a table (6 boxes), what a customer pays for one
-  tables: [0, 300, 700, 1500], sign: [250, 700, 1800],
-  charm: 5,
-};
-const CUSTOMER_GAP = [14, 10, 7, 5];
-const RAIN_SECONDS = 30;
-
-/* THE TOWN (x runs east, z south; feet at y = 16). Top-down: the camera looks north, so every back wall is a north wall.
-   Walls are three blocks high at most and nothing has a roof, so everything reads from above. */
-const L = {
-  spawn: [0.5, 12.5],
-  fountain: [0, 0],
-  gift: { x: 6, z: 8 },
-  shop: { x0: -18, x1: 18, z0: -46, z1: -24, stands: [[-12, -32], [-6, -35], [0, -36], [6, -35], [12, -32]] },   // the Box Shop square; stands: podiums
-  gallery: { x0: -54, x1: -26, z0: -16, z1: 12, podiums: [[-48, 4], [-43, 4], [-38, 4], [-33, 4], [-48, -3], [-43, -3], [-38, -3], [-33, -3]], desk: [-40, 9] },
-  stall: { x0: 26, x1: 54, z0: -16, z1: 12, tables: [[33, -6, 's'], [44, -6, 's'], [33, 4, 'n'], [44, 4, 'n']], till: [50, 0], board: [30, -15] },
-  rain: { x0: -44, x1: -26, z0: 20, z1: 38, pad: [-28, 29] },
-};
-const ZONES = [   // the buttons that take you there
-  { id: 'shop', label: 'Boxes', icon: 'shop', to: [0.5, -33.4, 0] },   // in front of the middle stand: the shop opens
-  { id: 'gallery', label: 'Gallery', icon: 'star', to: [-39.5, 15.5, 0] },
-  { id: 'stall', label: 'My Stall', icon: 'coins', to: [40.5, 13.5, 0] },
-  { id: 'rain', label: 'Charm Rain', icon: 'gem', to: [-23.5, 29.5, Math.PI / 2] },
-  { id: 'gift', label: 'Gift', icon: 'gift', to: [3.5, 8.5, -Math.PI / 2] },
+/* ---- upgrades: what coins are for. Each has 10 levels; cost: base × grow^level ---- */
+const UPGRADES = [
+  { id: 'boxluck', label: 'Box Luck', icon: 'box', base: 60, grow: 1.75, what: 'Better boxes' },
+  { id: 'luck', label: 'Lucky Rolls', icon: 'stars', base: 90, grow: 1.8, what: 'Rarer everything' },
+  { id: 'fin', label: 'Shiny Finishes', icon: 'magic_wand', base: 70, grow: 1.7, what: 'Holo, gold, prismatic' },
+  { id: 'pal', label: 'Rare Colours', icon: 'gem', base: 70, grow: 1.7, what: 'Aurora, pearl, starlight' },
+  { id: 'pat', label: 'Fancy Patterns', icon: 'star', base: 50, grow: 1.65, what: 'Prints and engravings' },
+  { id: 'shape', label: 'Odd Shapes', icon: 'cat', base: 50, grow: 1.65, what: 'Hearts, stars, kitties' },
+  { id: 'size', label: 'Giants & Minis', icon: 'trophy', base: 40, grow: 1.6, what: 'Bigger and smaller' },
+  { id: 'shelves', label: 'More Shelves', icon: 'shop', base: 80, grow: 1.55, what: 'Room to sell more' },
+  { id: 'crowd', label: 'More Customers', icon: 'coins', base: 100, grow: 1.7, what: 'They come sooner' },
 ];
-return { TIERS, TIER_Q, KINDS, SHAPES, PATTERNS, PALETTES, FINISHES, SIZES, BOXES, BOX_ADJ, BOX_NOUN, BOX_ICON, PRICE, CUSTOMER_GAP, RAIN_SECONDS, L, ZONES };
+const MAX_LEVEL = 10;
+
+// coins: only from selling. Never real money.
+const PRICE = {
+  sell: [10, 25, 60, 150, 400, 1200],   // what a customer pays for a piece, by tier
+  shelves0: 3, shelvesMax: 12,          // shelves open at the start; all of them
+};
+const CUSTOMER_GAP = l => 7 * Math.pow(0.8, l);   // seconds between customers, by the More Customers level
+// the townsfolk (the template's strollers): their names over their heads
+const TOWNSFOLK = ['Old Brom', 'Squire Tilly', 'Mira', 'Sir Pippin', 'Gwen', 'Tobias', 'Nell', 'Bart', 'Rosie', 'Fennick', 'Odo', 'Willa', 'Hugo', 'Ivy', 'Barnaby', 'Maud'];
+
+/* THE TOWN (x runs east, z south; feet at y = 16), seen from above, the camera looking north. Your shop is the middle of the
+   market square: a row of shelves along a timber wall. North: the castle. West: the tavern. East: the forge and stalls.
+   South: the well and the cottages. Walls round the square's places are three blocks high, nothing has a roof. */
+const L = {
+  spawn: [0.5, 1.5],
+  shelves: { z: -7, x0: -11, step: 2, n: 12 },   // pedestals at x = x0 + i * step, z; customers stand south of them
+  square: { x0: -17, x1: 17, z0: -12, z1: 13 },
+};
+
+/* THE TOWNS: your shop moves on as you grow. Each is its own small world round the same market square (zones/NN-id.js
+   builds it; the shelves, the counter and the routes are the same everywhere). Unlocked with coins, in order; you can go
+   back to any you've opened. mult: what pieces sell for there; crowd: customers come that much sooner.
+   shelf: the open and the locked pedestal's blocks. posters: [word, colour, icon, x, y, z, yaw] signs on the town's
+   buildings. sky: 'day', 'sunset' or 'night' (the engine's three). */
+const TOWNS = [
+  { id: 'market', name: 'Market Town', price: 0, sky: 'sunset', shelf: ['spruce_planks', 'cobblestone'], tag: 'Where it all starts',
+    posters: [['Tavern', '#FFC833', 'star', -20.97, 3.7, 3.5, -Math.PI / 2], ['Forge', '#EF5023', 'magic_wand', 21.97, 3.7, -4.5, Math.PI / 2]] },
+  { id: 'forum', name: 'Roman Forum', price: 1500, sky: 'day', shelf: ['white_marble', 'light_stone'], tag: 'Marble, columns, a crowd with coin' },
+  { id: 'grove', name: 'Mushroom Grove', price: 5000, sky: 'night', shelf: ['moss', 'mossy_cobblestone'], tag: 'Glowing caps under the stars' },
+  { id: 'bazaar', name: 'Desert Bazaar', price: 12000, sky: 'sunset', shelf: ['cut_sandstone', 'sandstone'], tag: 'Tents, palms and spice' },
+  { id: 'harbor', name: 'Frost Harbor', price: 25000, sky: 'day', shelf: ['spruce_planks', 'snow_block'], tag: 'Snow, ships and warm lamps' },
+  { id: 'spire', name: "Wizard's Spire", price: 50000, sky: 'night', shelf: ['bb_purple', 'stone_bricks'], tag: 'Magic in every stone' },
+  { id: 'cove', name: 'Pirate Cove', price: 90000, sky: 'sunset', shelf: ['dark_oak_planks', 'sand'], tag: 'Treasure on the tide' },
+  { id: 'shrine', name: 'Blossom Shrine', price: 150000, sky: 'day', shelf: ['rose_marble', 'polished_andesite'], tag: 'Petals on the wind' },
+  { id: 'caverns', name: 'Crystal Caverns', price: 250000, sky: 'night', shelf: ['sea_lantern', 'cliff'], tag: 'Gems that light the dark' },
+  { id: 'clouds', name: 'Cloud Kingdom', price: 400000, sky: 'day', shelf: ['gold_block', 'quartz_pillar'], tag: 'A golden town above the sky' },
+].map((t, i) => Object.assign({ i, mult: 1 + i * 0.5, crowd: Math.pow(0.9, i), posters: [] }, t));
+// the town you're in: ?town=<id or number> in the address (for testing), else the one saved in this browser
+function townNow() {
+  let k = new URLSearchParams(location.search).get('town');
+  if (k == null) try { const s = JSON.parse(localStorage.getItem('grug.blindbox.v4')); k = s && s.town; } catch (e) {}
+  const t = TOWNS.find(t => t.id === k) || TOWNS[+k] || TOWNS[0]; return t;
+}
+const TOWN = townNow();
+return { TOWNS, TOWN, TIERS, TIER_Q, KINDS, SHAPES, PATTERNS, PALETTES, FINISHES, SIZES, BOX_TIERS, BOX_ADJ, BOX_NOUN, BOX_ICON, UPGRADES, MAX_LEVEL, PRICE, CUSTOMER_GAP, TOWNSFOLK, L };
 })();

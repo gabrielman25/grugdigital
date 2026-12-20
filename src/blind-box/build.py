@@ -15,7 +15,7 @@ plus a few small hooks in the engine (customers, the close-up camera, the menu, 
 import base64, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
-OUT = os.path.join(ROOT, 'arcade', 'blind-box', 'index.html')
+OUT = os.environ.get('BB_OUT') or os.path.join(ROOT, 'arcade', 'blind-box', 'index.html')   # BB_OUT: build somewhere else (a test copy)
 rd = lambda n: open(os.path.join(HERE, n), encoding='utf-8').read()
 
 src = rd('template.html')
@@ -43,7 +43,8 @@ sub('<div id="vcursor">', rd('game.html') + '<div id="vcursor">')
 
 # ---- settings
 sub("title: 'My Game',", "title: 'Blind Box Simulator · Grug Digital',")
-sub("players: 0,", "players: 6,")
+sub("players: 0,", "players: 12,")
+sub("const HOLD = new URLSearchParams(location.search).get('sky') || SETTINGS.sky;", "const HOLD = new URLSearchParams(location.search).get('sky') || BB.TOWN.sky || SETTINGS.sky;   // each town has its own light (data.js)")
 sub('const LAND = 50;', 'const LAND = 76;   // Blind Box Simulator: the land reaches past the mountains round the town (map.js)')
 
 # ---- the game's data, ahead of the lobby
@@ -56,11 +57,18 @@ if not m: sys.exit('build.py: no PLAY block')
 src = src[:m.start()] + ''.join(rd(os.path.join('play', n)) + '\n' for n in sorted(os.listdir(os.path.join(HERE, 'play')))) + src[m.end():]
 
 # ---- MAP: the island
-sub('/* ---------------- put it all together ---------------- */', rd('map.js') + '\n/* ---------------- put it all together ---------------- */')
+ZD = os.path.join(HERE, 'zones')
+only = os.environ.get('BB_ZONES')   # e.g. BB_ZONES=00,03 builds with those towns only (each fork of the work tests its own)
+zones = [n for n in sorted(os.listdir(ZD)) if n.endswith('.js') and (not only or n[:2] in only.split(','))]
+sub('/* ---------------- put it all together ---------------- */', rd('map.js') + '\n' + ''.join(rd(os.path.join('zones', n)) + '\n' for n in zones) + '\n/* ---------------- put it all together ---------------- */')
 sub("if (new URLSearchParams(location.search).has('example')) example();", "if (new URLSearchParams(location.search).has('example')) example(); else bbWorld();")
 sub('const SPAWN = [0.5, Y, 0.5];', 'const SPAWN = [BB.L.spawn[0], Y, BB.L.spawn[1]];')
 sub('const ROUTES = [[[17, 17], [-17, 17], [-17, -17], [17, -17], [17, 17]], [[0.5, 36], [0.5, 12], [0.5, 0], [-18, 0.5]], [[0.5, 0], [24, 0.5]], [[0.5, 0], [0.5, -13]]];',
-    'const ROUTES = [[[-5.5, 14.5], [5.5, 14.5], [5.5, 25.5], [-5.5, 25.5], [-5.5, 14.5]], [[0.5, 12.5], [0.5, -1.5]], [[-6, 18.5], [-14, 18.5], [-14, 2]], [[6, 18.5], [14, 18.5], [14, 2]], [[-6, 26.5], [-14, 26.5]]];   // the plaza and the ways out (Blind Box Simulator)')
+    'const ROUTES = [[[-13, -3], [13, -3], [13, 11], [-13, 11], [-13, -3]], [[-13, 0.5], [-21, 0.5]], [[13, 0.5], [21, 0.5]], [[0.5, 11], [0.5, 17]]];   // the market square and the ways out (Blind Box Simulator)')
+sub("const NAMES = ['PixelPip',", "const NAMES = BB.TOWNSFOLK || ['PixelPip',")   # townsfolk, not usernames
+sub("function randomPieces(kind, round) {", "function randomPieces(kind, round) {\n  return { acc: {} };   // Blind Box Simulator: the townsfolk wear what they roll, nothing else")
+# ---- no shift lock (the owner's call): Shift does nothing
+sub("  if (code === 'ShiftLeft' || code === 'ShiftRight') { setShift(!CAM.shift); return true; }", "  if (code === 'ShiftLeft' || code === 'ShiftRight') return true;   // Blind Box Simulator: no shift lock")
 
 # ---- hooks in the engine
 sub("function npcTick(e) {\n  if (!e.ready || e.sit || !chunkReady(Math.floor(e.x), Math.floor(e.z))) return;   // too far off to have any ground yet: it waits\n",

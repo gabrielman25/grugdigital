@@ -35,41 +35,44 @@ Secret Shelf (coming to Steam, co-op, the shake-and-listen reveal), Blind Box Em
 experience "UnBox BlindBoxes!", and "Mystery Box Simulator" on itch.io (mieczyslaw-rakowski), which already ranks on
 Google page 1 for the game searches below.
 
-## What v2 does (December 20, 2026): a fantasy town from above, infinite pieces
+## What v3 does (December 20, 2026): an RNG game in ten towns
 
-The owner's notes on v1 (it was hard to find your way, the Collection felt empty): **top-down camera** (about 55°, follows
-you; arrows or a right-drag turn it, the wheel zooms), **walls three blocks high at most and no roofs**, shelves only on
-north (back) walls, more space, a **fantasy town** (fountain square, formal gardens, statues, lamps, mountains and woods
-all round instead of the sea), **buttons that take you to each zone**, the **Box Shop as one screen** you swipe through,
-and **procedural pieces** so a player never sees a duplicate, with **rarity per trait** and the reasons shown.
+The owner's notes on v2 (playing it): make it an RNG game, no shift lock, bigger and more obvious buttons (like a Roblox
+game, good in portrait and on desktop), a high-fantasy town with dense detail and dramatic light instead of a sparse
+modern garden, players and townsfolk wearing their pieces with their rolls over their heads, an explosion for anything
+rare or a new rarity, a clear difference between open and locked shelves, no gallery, and later: **the shop moves to new
+towns as you grow** (ten of them, the first being the market town).
 
-- **Zone buttons** (top; keys 1 to 5): Boxes, Gallery, My Stall, Charm Rain, Gift. The bag button (or B) opens the
-  Collection anywhere; the cog (or Esc) the menu.
-- **Box Shop** (north square, five podium stands): walking up to any stand opens the shop screen (it stays shut once
-  closed until you walk away and back). Swipe, the arrows, A / D or the wheel go through the boxes. **Boxes are made from
-  seeds that change with the clock** (`boxesNow()` in `play/a-head.js`): 4 plain every day (100), 2 deluxe every six
-  hours (260), 2 limited every two hours with a countdown (600). Each has a generated name, colours, an icon, a kind it
-  leans to and featured palettes (one of them rare), and better odds the dearer it is (`boost`). Every card shows the
-  tier odds and **the six pieces its next open can give**: you get one of the six (1 in 6 each), then six new ones are
-  rolled (saved per box in `S.pools`, so a reload doesn't re-roll them). Tap one of the six to see its rarest traits.
-- **Pieces** are rolled live by the Accessory Generator: `GrugAccessories.piece({ kind, seed, theme, design })` was added
-  to `agents/accessories/gen.js` for this (a single piece, not added to the page's set; its mesh, texture and one
-  picture). The game loads `gen.js` and its engines in the background after you can walk (about 1.6 MB). **Traits**
-  (`data.js`): kind, shape (per kind: the generator's own shapes and headphone toppers), colour (20 named palettes, given
-  to the generator as the theme), pattern (per kind), finish (done by the game on the picture: Pastel, Frost, Chrome,
-  Neon, Glitter, Holo, Gold, Prismatic) and size (Giant, Mini). Each trait's rarity is its weight in its list; a piece's
-  **tier** (Common … Mythic) is how rare the whole mix is, against a sample of plain pieces. The Collection's detail
-  shows every trait with its own "1 in N", rarest first, and the piece's "Top N%".
-- **Collection** (`S.inv`, records only; the pictures are cached in IndexedDB `grug-blindbox` and can always be made
-  again from the seeds): newest or rarest, counts by tier, a detail page with **Show in the Gallery** (pin) and **Sell**.
-- **Gallery** (west): 12 pieces on the back wall's ledge and 8 on plinths, each on a pad of its tier's colour; pinned
-  pieces first, then the rarest. The desk at the entrance opens the Collection.
-- **My Stall** (east), **Charm Rain** (south-west), **Free gift** (by the start): as in v1, laid out for the view from
-  above. Customers walk the roads (south road, square, east road) rather than through the gardens.
-- **Save**: `localStorage 'grug.blindbox.v3'`; a v2 save's coins and stall carry over. Start: 400 coins.
-- **Test handle**: `GrugBlindBox` (`state()`, `give(n)`, `boxes()`, `shop()`, `bag()`, `buy(i)`, `tap()`, `go(zone)`,
-  `at(x, z)`, `grant(n, boost)`, `roll(n, boost)`, `rain()`, `cuts()`, `reset()`).
-- The v1 baked pieces (`src/blind-box/pieces/`) are gone: nothing is baked any more.
+- **ROLL** (the giant button, E or Enter): free. A box drops in front of you; its tier is rolled too (Wooden 60%, Silver
+  25%, Golden 10%, Royal 4%, Dragon 1%; Box Luck moves these) and its card shows the odds of each rarity inside.
+  **OPEN** (same button, a click on the box, E): it shakes, bursts, the piece rises. Rare or better, or a rarity you have
+  never had: a flash of its colour, rings of sparks, the camera shakes, a banner ("New rarity!" / "Legendary!").
+- **KEEP** (E) puts it in your items and you wear it if it beats what you wear in that slot. **SELL** (X) puts it on the
+  next free shelf of your shop; with every open shelf full it waits in the **queue** (the pill under the coins) and fills
+  the next shelf that empties. Customers walk up, buy (the price floats up, a burst of gold, coins fly into the counter),
+  and walk off wearing it. Coins only come from selling.
+- **Shelves**: 12 pedestals along the shop wall; 3 open at the start (lit lime pads, the tier's colour with a piece on
+  it). Locked ones are bare stone with a dark lock card; the next one shows its price and has an Unlock prompt when you
+  stand in front of it (or buy More Shelves in Upgrades).
+- **Upgrades** (9, ten levels each, `UPGRADES` in `data.js`): Box Luck, Lucky Rolls, Shiny Finishes, Rare Colours, Fancy
+  Patterns, Odd Shapes, Giants & Minis, More Shelves, More Customers. The sheet shows your next box's tier odds.
+- **Towns** (`TOWNS` in `data.js`, one file each in `src/blind-box/zones/`): Market Town (start), Roman Forum (1,500),
+  Mushroom Grove (5,000), Desert Bazaar (12,000), Frost Harbor (25,000), Wizard's Spire (50,000), Pirate Cove (90,000),
+  Blossom Shrine (150,000), Crystal Caverns (250,000), Cloud Kingdom (400,000). Opened in order; **Move here** takes
+  your shop (shelves and queue come along) to any you've opened, by reloading the page in that town. Each later town
+  pays ×0.5 more per step and brings customers sooner. The Towns sheet shows every town's picture
+  (`arcade/blind-box/towns/<id>.webp`, shot by `python3 src/blind-box/postcards.py`: retake a town's when it changes), locked ones greyed with their price, so players always see the next one coming.
+- **People**: the townsfolk (12, `TOWNSFOLK`) roll their own boxes every 10 to 30 seconds and wear their best; their
+  last roll shows over their heads for a few seconds (a big one near you goes off too). Click anyone, or yourself (or
+  **Me**), to see what they wear, each piece's tier and its rarest trait.
+- **Items** (the old Collection): newest or rarest, counts by tier, a detail page (every trait's "1 in N", Wear / Take
+  off, Sell to a shelf).
+- **Camera**: from above, following you; it moves in on your box while you open it and shakes for the big ones.
+  **Shift lock is off** (Shift does nothing). Jump is hidden on phones.
+- **Save**: `localStorage 'grug.blindbox.v4'` (a fresh start: v3 saves aren't read). `?town=<id>` in the address shows a
+  town without opening it (for testing).
+- **Test handle**: `GrugBlindBox` (`state()`, `give(n)`, `roll(force)`, `open()`, `keep()`, `sell()`, `inv()`, `up()`,
+  `who(npc|null)`, `towns()`, `travel(id)`, `grant(n, boost)`, `shelve(n, boost)`, `buyUp(id)`, `at(x, z)`, `reset()`).
 
 ### Open items
 - **The two CTAs in the menu are placeholders** (`#bbCtaChar`, `#bbCtaPacks`, `data-todo` says which itch.io page
@@ -77,7 +80,7 @@ and **procedural pieces** so a player never sees a duplicate, with **rarity per 
   right itch.io pages (a character generator and the accessory packs the pieces come from) and link them.
 - **No itch.io work until the owner says he's back on his own PC** (his message, December 20).
 - For an itch.io build, `gen.js` and `/character/acc/` (engines, `swords.bin`) have to be bundled or served with CORS.
-- Not done yet: voices, the world bake for phones (`LOBBY.BAKE.make()`), trading, a cat series.
+- Not done yet: voices, the world bake for phones (`LOBBY.BAKE.make()`), trading, hats.
 
 ## Rules that matter here (from CLAUDE.md and the owner)
 
