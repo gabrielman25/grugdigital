@@ -12,6 +12,21 @@ body.g-root{background:#000}
 [hidden]{display:none!important}
 #stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:default}
 body.idle #stage{cursor:none}
+/* nothing in the app is text to select or a picture to drag out */
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select{-webkit-user-select:auto;user-select:auto}
+img,svg,canvas,a{-webkit-user-drag:none}
+
+/* Style: the drawer's second page */
+.stylePage{display:none}
+.panel.styling>.sec,.panel.styling>.acts,.panel.styling>.shop{display:none}
+.panel.styling>.stylePage{display:grid}
+.stylePage{gap:0}
+.accs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+.acc{display:grid;gap:.3rem;justify-items:center;border:0;padding:.45rem .2rem .4rem;border-radius:var(--g-r-lg);background:var(--g-surface-2,var(--g-bg-2));color:var(--g-text-2);font:700 var(--g-fs-xs,.72rem)/1.1 var(--g-font);cursor:pointer}
+.acc i{width:1.9rem;height:1.9rem;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft)}
+.acc.on{color:var(--g-text);box-shadow:inset 0 0 0 .16rem var(--g-text)}
+#styleBtn.is-on{background:var(--g-accent);color:var(--g-on-accent)}
 
 /* corner buttons */
 .bar{position:fixed;top:1rem;right:1rem;z-index:10;display:flex;gap:.5rem;transition:opacity var(--g-dur-2) var(--g-ease)}
@@ -36,10 +51,12 @@ body.idle .bar{opacity:0;pointer-events:none}
 .sl output{text-align:right;color:var(--g-text);font-variant-numeric:tabular-nums}
 .g-range{margin:0;height:1.4rem;cursor:pointer}
 select.g-input{min-height:2.4rem;padding:.4em .8em;font-size:var(--g-fs-sm);cursor:pointer}
-.meter{position:relative;height:.7rem;border-radius:var(--g-r-pill);background:var(--g-surface-3)}
-.meter i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:var(--g-accent)}
-.meter i.hot{background:var(--g-lime)}
-.meter b{position:absolute;top:-.25rem;bottom:-.25rem;width:.2rem;margin-left:-.1rem;border-radius:2px;background:var(--g-text)}
+.meter{position:relative;height:.7rem;border-radius:var(--g-r-pill);background:var(--g-surface-3);cursor:ew-resize;touch-action:none}
+.meter::before{content:"";position:absolute;inset:-.6rem 0}   /* a taller place to grab the gate */
+.meter i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:var(--g-muted);pointer-events:none}
+.meter i.hot{background:var(--g-accent)}
+.meter b{position:absolute;top:-.3rem;bottom:-.3rem;width:.3rem;margin-left:-.15rem;border-radius:2px;background:var(--g-text);box-shadow:0 0 0 .15rem var(--g-surface);pointer-events:none;transition:transform var(--g-dur-1) var(--g-ease)}
+.meter:hover b,.meter.drag b{transform:scaleX(1.35) scaleY(1.15)}
 #cam{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--g-r-lg);background:var(--g-bg-2);transform:scaleX(-1);display:block}
 #ex{justify-content:flex-start}
 #ex .g-pill{background:var(--g-surface-3);color:var(--g-text-2)}
@@ -91,6 +108,9 @@ body.m3d .go3d .tryWrap{grid-template-rows:0fr;margin-top:-.65rem;opacity:0;poin
 
 /* the 3D characters, in the character's menu */
 .pop.wide{width:19.5rem}
+.pop.dragging{cursor:grabbing;animation:none}
+.pop input,.pop button,.pop .chars,.pop .pool{cursor:pointer}
+.pop .chars{touch-action:pan-y}
 .chars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;max-height:15.5rem;overflow-y:auto;padding:.5rem;margin:0 -.2rem;border-radius:var(--g-r-lg);background:var(--g-bg-2);overscroll-behavior:contain}
 .chars[hidden]{display:none}
 .ch{position:relative;display:grid;gap:.2rem;justify-items:center;align-content:start;border:0;padding:.3rem .2rem .35rem;border-radius:var(--g-r-md);background:var(--g-surface);color:var(--g-text-2);font:700 .68rem/1.1 var(--g-font);cursor:pointer;
@@ -111,7 +131,7 @@ body.m3d .go3d .tryWrap{grid-template-rows:0fr;margin-top:-.65rem;opacity:0;poin
 .webnote .g-sticker>span{font-size:var(--g-fs-md);padding:.5em .8em .45em}
 
 /* selected-part popover */
-.pop{position:fixed;left:0;top:0;z-index:22;width:16.5rem;display:grid;gap:.75rem;padding:.75rem .9rem .9rem;border-radius:var(--g-r-xl);
+.pop{position:fixed;left:0;top:0;z-index:22;cursor:grab;touch-action:none;width:16.5rem;display:grid;gap:.75rem;padding:.75rem .9rem .9rem;border-radius:var(--g-r-xl);
   background:var(--g-surface);color:var(--g-text);box-shadow:var(--g-sh-2),inset 0 0 0 var(--g-bw) var(--g-line-soft);animation:g-pop var(--g-dur-2) var(--g-ease-bounce) both}
 .pop .row{display:flex;align-items:center;gap:.5rem}
 .pop .row b{flex:1;font:800 var(--g-fs-md)/1.2 var(--g-font)}
@@ -172,7 +192,7 @@ body.m3d .only2d{display:none!important}
 </div>
 
 <aside class="panel" id="panel" aria-label="Settings">
-  <div class="phead"><span data-g-logo="tile" data-g-scheme="light"></span><b>GrugTuber</b><div class="g-seg" id="modeSeg" role="group" aria-label="2D or 3D"><button type="button" data-m="2d">2D</button><button type="button" data-m="3d">3D</button></div></div>
+  <div class="phead"><span data-g-logo="tile" data-g-scheme="light"></span><b>GrugTuber</b><div class="g-seg" id="modeSeg" role="group" aria-label="2D or 3D"><button type="button" data-m="2d">2D</button><button type="button" data-m="3d">3D</button></div><button class="g-btn g-btn--icon g-btn--sm" id="styleBtn" type="button" aria-label="Style" aria-pressed="false"><i data-g-icon="palette"></i></button></div>
 
   <section class="sec">
     <h3><i data-g-icon="microphone"></i>Mic<input type="checkbox" class="g-switch" id="micSw" aria-label="Mic"></h3>
@@ -204,6 +224,16 @@ body.m3d .only2d{display:none!important}
   <section class="sec only2d">
     <h3><i data-g-icon="person_body"></i>Bust<input type="checkbox" class="g-switch" id="bustSw" aria-label="Bust: pin to the bottom of the screen"></h3>
   </section>
+
+  <div class="stylePage" id="stylePage">
+    <section class="sec">
+      <h3><i data-g-icon="palette"></i>Colour</h3>
+      <div class="accs" id="accs"></div>
+    </section>
+    <section class="sec">
+      <h3><i data-g-icon="sun"></i>Light mode<input type="checkbox" class="g-switch" id="lightSw" aria-label="Light mode"></h3>
+    </section>
+  </div>
 
   <section class="sec">
     <h3><i data-g-icon="image"></i>Background</h3>
@@ -260,7 +290,7 @@ const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/f
 const BODY_H = 620;                       // default body height in stage units (stage height = 1000)
 const BUST_H = 860;                       // a bust stands taller, cut off by the bottom of the screen
 const C = window.GRUG_COLORS;
-const ACC = C.pink;
+let ACC = C.pink;   // the selection box on the stage: the app's colour (Style)
 const PARTS = {
   body:  {name:'Body',  slots:[['main','Body']]},
   eyes:  {name:'Eyes',  slots:[['neutral','Neutral'],['blink','Blink'],['angry','Angry'],['shocked','Shocked']]},
@@ -271,7 +301,7 @@ const PRIM = {body:'body.main', eyes:'eyes.neutral', mouth:'mouth.closed'};
 const DEF = {
   v:2,
   parts:{body:{x:0,y:40,by:0,r:0,s:1}, eyes:{x:0,y:-40,r:0,s:1,fit:1}, mouth:{x:0,y:62,r:0,s:1,fit:1}, model:{x:0,y:0,r:0,s:1}},
-  set:{mic:true, micId:'', gate:.35, hold:.4, bounce:.5, blinkMin:2, blinkMax:6, cam:false, camId:'', bust:false, follow:.6, brows:.5, bg:'#FFFFFF', bgImg:false, mode:'2d', src:0, tuber:''}
+  set:{mic:true, micId:'', gate:.35, hold:.4, bounce:.5, blinkMin:2, blinkMax:6, cam:false, camId:'', bust:false, follow:.6, brows:.5, bg:'#FFFFFF', bgImg:false, mode:'2d', src:0, tuber:'', accent:'pink', light:false}
 };
 const clone = o => JSON.parse(JSON.stringify(o));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -913,7 +943,9 @@ const RANGES = [
   ['brows',  () => S.set.brows * 100,  v => S.set.brows = v / 100,  () => pct(S.set.brows)]
 ];
 RANGES.forEach(([id, , set]) => { $(id).oninput = e => { set(+e.target.value); syncUI(); save(); }; });
+var styleKey = '';
 function syncUI(){
+  const sk = S.set.accent + '|' + S.set.light; if (sk !== styleKey){ styleKey = sk; applyStyle(); }
   RANGES.forEach(([id, get, , show]) => { const el = $(id); if (document.activeElement !== el) el.value = get(); $(id + 'V').textContent = show(); });
   $('micSw').checked = S.set.mic; $('micSel').disabled = !S.set.mic;
   $('camSw').checked = S.set.cam; $('camBox').hidden = !S.set.cam;
@@ -924,6 +956,67 @@ function syncUI(){
   $('bgClr').hidden = !(S.set.bgImg && BG);
   micUI();
 }
+/* ---------- Style: the app's colour and light mode, with the colour kept readable on either ----------
+   Each colour has its kit shades (base, lo, deep, glow). The first that stands out from the drawer's background and
+   cards (3:1, what a slider fill or a switch needs) is used, and the words on it are ink or white, whichever reads best. */
+const ACCENTS = [['pink','Pink'],['lime','Lime'],['yellow','Yellow'],['orange','Orange'],['purple','Purple'],['blue','Blue'],['teal','Teal'],['green','Green']];
+const hex2rgb = h => { h = h.trim(); if (h.startsWith('rgb')) return h.match(/[\d.]+/g).slice(0, 3).map(Number); h = h.replace('#', ''); if (h.length === 3) h = [...h].map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+const lum = c => { const [r, g, b] = hex2rgb(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+function applyStyle(){
+  const h = document.documentElement, a = ACCENTS.some(x => x[0] === S.set.accent) ? S.set.accent : 'pink';
+  h.dataset.gTheme = S.set.light ? 'light' : 'dark'; h.dataset.gAccent = a;
+  ['--g-accent', '--g-on-accent', '--g-accent-text'].forEach(k => h.style.removeProperty(k));
+  const cs = getComputedStyle(h), bgs = ['--g-bg', '--g-surface'].map(k => cs.getPropertyValue(k)).filter(Boolean);
+  const shade = n => C[a + n] || cs.getPropertyValue('--g-' + a + n).trim();
+  const tries = [shade(''), S.set.light ? shade('-deep') : shade('-glow'), shade('-lo'), S.set.light ? shade('-glow') : shade('-deep')].filter(Boolean);
+  const score = c => Math.min(...bgs.map(b => contrast(c, b)));
+  const pickC = tries.find(c => score(c) >= 3) || tries.reduce((m, c) => score(c) > score(m) ? c : m);
+  const on = contrast(pickC, C.ink) >= contrast(pickC, '#FFFFFF') ? C.ink : '#FFFFFF';
+  const txt = [S.set.light ? shade('-deep') : shade('-glow'), pickC].find(c => c && score(c) >= 4.5) || (S.set.light ? C.ink : '#FFFFFF');
+  h.style.setProperty('--g-accent', pickC); h.style.setProperty('--g-on-accent', on); h.style.setProperty('--g-accent-text', txt);
+  ACC = pickC;
+  document.querySelectorAll('.acc').forEach(b => { b.classList.toggle('on', b.dataset.a === a); b.setAttribute('aria-pressed', b.dataset.a === a); });
+  $('lightSw').checked = !!S.set.light;
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = cs.getPropertyValue('--g-bg').trim() || m.content;
+}
+ACCENTS.forEach(([a, name]) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'acc'; b.dataset.a = a;
+  b.innerHTML = `<i style="--c:var(--g-${a})"></i><span>${name}</span>`;
+  b.onclick = () => { S.set.accent = a; save(); applyStyle(); };
+  $('accs').append(b);
+});
+$('lightSw').onchange = e => { S.set.light = e.target.checked; save(); applyStyle(); };
+$('styleBtn').onclick = () => { const on = !panel.classList.contains('styling'); panel.classList.toggle('styling', on); $('styleBtn').classList.toggle('is-on', on); $('styleBtn').setAttribute('aria-pressed', on); panel.scrollTop = 0; };
+
+/* the gate: drag the marker on the level bar, or use the slider */
+(() => {
+  const m = $('meter');
+  const set = e => { const r = m.getBoundingClientRect(); S.set.gate = clamp((e.clientX - r.left) / r.width, .02, .95); syncUI(); };
+  m.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); m.setPointerCapture(e.pointerId); m.classList.add('drag'); set(e); });
+  m.addEventListener('pointermove', e => { if (m.hasPointerCapture(e.pointerId)) set(e); });
+  const end = e => { if (m.hasPointerCapture(e.pointerId)){ m.releasePointerCapture(e.pointerId); m.classList.remove('drag'); save(); } };
+  m.addEventListener('pointerup', end); m.addEventListener('pointercancel', end);
+})();
+
+/* the part's menu: drag it by anything that isn't a control */
+(() => {
+  let d = null;
+  popEl.addEventListener('pointerdown', e => {
+    if (e.button || e.target.closest('input,button,select,a,.chars,.pool,[role=button]')) return;
+    e.preventDefault();
+    d = {id:e.pointerId, x:e.clientX - popEl.offsetLeft, y:e.clientY - popEl.offsetTop};
+    popEl.setPointerCapture(e.pointerId); popEl.classList.add('dragging');
+  });
+  popEl.addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return;
+    popEl.style.left = clamp(e.clientX - d.x, 4 - popEl.offsetWidth * .6, W - popEl.offsetWidth * .4) + 'px';
+    popEl.style.top = clamp(e.clientY - d.y, 4, H - 48) + 'px';
+  });
+  const end = e => { if (d && e.pointerId === d.id){ d = null; popEl.classList.remove('dragging'); } };
+  popEl.addEventListener('pointerup', end); popEl.addEventListener('pointercancel', end);
+})();
+
 function meterUI(){
   const l = $('lvl'); l.style.width = pct(level); l.classList.toggle('hot', speaking);
 }
