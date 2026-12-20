@@ -91,7 +91,18 @@ const STRIPS = [   // [part, row y, template, rect set, sides along the strip]
 const atlas = el('canvas', { width: AW, height: AH }), actx = atlas.getContext('2d');
 const atlasTex = new THREE.CanvasTexture(atlas);
 Object.assign(atlasTex, { flipY: false, colorSpace: THREE.SRGBColorSpace, channel: 1, anisotropy: 4 });
-const state = { tone: '#ffaa60', nail: '#ff0000', sandals: false, shirt: null, pants: null, top: null, bottom: null, toes: 'As drawn', strap: '#2F4BE0', soleColor: '#f1ece0', shirtData: null, pantsData: null, footwear: 'none', bootTop: 0.35, shoeColor: {}, texLook: 'psx', shortTop: true };
+// Bell bottoms (on by default): the pants hug the leg down to mid-thigh (FLARE_TOP), and below it their legs are a loose
+// tube (the 'Flare' part of body.glb, a copy of the leg's skin wearing the same strips). bareTex is the atlas before any
+// clothes (the leg inside the tube is bare skin); flareTex is the atlas with only the pants legs kept (their own
+// see-through parts stay see-through, so shorts leave no tube).
+const FLARE_TOP = 0.65;
+let outlineOn = true;
+const bareCv = el('canvas', { width: AW, height: AH }), bctx = bareCv.getContext('2d'), bareTex = new THREE.CanvasTexture(bareCv);
+const flareCv = el('canvas', { width: AW, height: AH }), fctx = flareCv.getContext('2d'), flareTex = new THREE.CanvasTexture(flareCv);
+const maskCv = el('canvas', { width: AW, height: AH }), mctx = maskCv.getContext('2d');
+for (const t of [bareTex, flareTex]) Object.assign(t, { flipY: false, colorSpace: THREE.SRGBColorSpace, channel: 1, anisotropy: 4 });
+const flareU = { flareOn: { value: 0 }, flareTop: { value: FLARE_TOP }, flareLow: { value: 0.05 }, flareHem: { value: -1 }, flareLoose: { value: 0 }, flareK: { value: 0.05 }, flareC: { value: new THREE.Vector4(0.148, 0, -0.148, 0) }, bareMap: { value: bareTex } };
+const state = { tone: '#ffaa60', nail: '#ff0000', sandals: false, shirt: null, pants: null, top: null, bottom: null, toes: 'As drawn', strap: '#2F4BE0', soleColor: '#f1ece0', shirtData: null, pantsData: null, footwear: 'none', bootTop: 0.35, shoeColor: {}, texLook: 'psx', shortTop: true, tightCalves: false, flare: 0.05, flareTop: FLARE_TOP, flareLen: 1, flareLoose: 0 };
 const neckSkin = { value: new THREE.Color(state.tone) };
 const hemU = { y: { value: 0.875 }, on: { value: 0 }, top: { value: 0 } };   // where the top ends (0.875 m, or 1.10 with the short top), and whether one is worn   // the skin inside the neck hole (see the body's shader)
 let bareShade = null, bareShadeShort = null;   // the naked texture's painted shading, baked into the strips (white = none), per layout
@@ -184,8 +195,9 @@ function paintAtlas() {
   actx.fillStyle = state.tone; actx.fillRect(0, 0, CLEAR_X, AH);              // bare skin under everything
   const shade = state.shortTop ? bareShadeShort : bareShade;
   if (shade) { actx.globalCompositeOperation = 'multiply'; actx.drawImage(shade, 0, 0); actx.globalCompositeOperation = 'source-over'; }
+  bctx.clearRect(0, 0, AW, AH); bctx.drawImage(atlas, 0, 0);                 // the bare body, for the leg inside the bell bottoms
   const ch = state.shortTop ? 2 : 1;
-  if (atlasTex.channel !== ch) { atlasTex.channel = ch; for (const m of [body, panel]) if (m) { m.material.needsUpdate = true; m.userData.outline && (m.userData.outline.material.needsUpdate = true); } }
+  if (atlasTex.channel !== ch) { atlasTex.channel = bareTex.channel = flareTex.channel = ch; for (const m of [body, panel, flareM]) if (m) { m.material.needsUpdate = true; m.userData.outline && (m.userData.outline.material.needsUpdate = true); } }
   actx.imageSmoothingEnabled = state.texLook !== 'psx';
   if (state.pants && !state.shortTop) drawStrip(actx, look(state.pants), 'torso', 'BRFLB', 4);       // the pants' torso, under the shirt
   for (const [, y, from, set, sides] of STRIPS) if (state[from]) drawStrip(actx, look(state[from]), set, sides, y);
@@ -193,8 +205,15 @@ function paintAtlas() {
   if (state.shirt || state.pants) featherSeams();
   const mag = state.texLook === 'psx' ? THREE.NearestFilter : THREE.LinearFilter;
   const min = state.texLook === 'psx' ? THREE.NearestMipmapNearestFilter : THREE.LinearMipmapLinearFilter;   // N64 and clean: trilinear
-  if (atlasTex.magFilter !== mag || atlasTex.minFilter !== min) { atlasTex.magFilter = mag; atlasTex.minFilter = min; atlasTex.dispose(); }
+  for (const t of [atlasTex, bareTex, flareTex]) if (t.magFilter !== mag || t.minFilter !== min) { t.magFilter = mag; t.minFilter = min; t.dispose(); }
   actx.fillStyle = state.tone; actx.fillRect(SKIN_X, 0, CLEAR_X - SKIN_X, AH);
+  // the bell bottoms' tube: the finished atlas, kept only where the pants' legs are drawn
+  mctx.clearRect(0, 0, AW, AH); fctx.clearRect(0, 0, AW, AH);
+  if (state.pants) { mctx.imageSmoothingEnabled = state.texLook !== 'psx';
+    for (const [part, y, from, set, sides] of STRIPS) if (from === 'pants' && part.endsWith('leg')) drawStrip(mctx, look(state.pants), set, sides, y);
+    fctx.drawImage(atlas, 0, 0); fctx.globalCompositeOperation = 'destination-in'; fctx.drawImage(maskCv, 0, 0); fctx.globalCompositeOperation = 'source-over'; }
+  bareTex.needsUpdate = flareTex.needsUpdate = true;
+  showFlare();
   neckSkin.value.set(state.tone);
   hemU.y.value = state.shortTop ? 1.10 : 0.875; hemU.on.value = state.shirt && state.pants ? 1 : 0; hemU.top.value = state.shirt ? 1 : 0;
   atlasTex.needsUpdate = true;
@@ -235,11 +254,11 @@ function paintSkin() { paintAtlas(); paintFoot(); studioSet({ skin: state.tone }
 status('Loading the body…');
 const gltf = await new Promise((res, rej) => new GLTFLoader().load('./body.glb', res, undefined, rej));
 const root = gltf.scene; scene.add(root);
-let body = null, foot = null, sole = null, strap = null, panel = null, shoe = null; const bones = {};
+let body = null, foot = null, sole = null, strap = null, panel = null, shoe = null, flareM = null; const bones = {};
 root.traverse(o => { if (o.isBone) bones[o.name] = o;
-  if (o.isSkinnedMesh) { const n = o.material.name; if (n === 'Foot') foot = o; else if (n === 'SandalSole') sole = o; else if (n === 'SandalStrap') strap = o; else if (n === 'ShirtPanel') panel = o; else if (n === 'Shoe') shoe = o; else body = o; } });
+  if (o.isSkinnedMesh) { const n = o.material.name; if (n === 'Foot') foot = o; else if (n === 'SandalSole') sole = o; else if (n === 'SandalStrap') strap = o; else if (n === 'ShirtPanel') panel = o; else if (n === 'Shoe') shoe = o; else if (n === 'Flare') flareM = o; else body = o; } });
 const B = n => bones[n.replace(/[.\[\]:\/]/g, '')];       // GLTFLoader strips '.' from names
-const bodyParts = [body, foot, sole, strap, panel, shoe].filter(Boolean), sandalParts = [sole, strap].filter(Boolean);
+const bodyParts = [body, foot, sole, strap, panel, shoe, flareM].filter(Boolean), sandalParts = [sole, strap].filter(Boolean);
 { const img = await loadImg('./foot.png');   // the owner's drawing itself (the copy inside the .glb was converted to linear colour on export)
   const c = el('canvas', { width: img.width, height: img.height });
   footCtx = c.getContext('2d', { willReadFrequently: true }); footCtx.drawImage(img, 0, 0); footSrc = footCtx.getImageData(0, 0, c.width, c.height);
@@ -251,11 +270,14 @@ body.material = new THREE.MeshToonMaterial({ map: atlasTex, gradientMap: ramp, a
 // The neck hole is cut here, as a smooth scoop, not along the mesh's edges (which made square corners): over the torso,
 // anything inside an ellipse around the neck (deep at the front, shallow at the back) is drawn as lit skin.
 body.material.onBeforeCompile = sh => {
+  legShrink(sh);
   sh.uniforms.neckSkin = neckSkin; sh.uniforms.hemY = hemU.y; sh.uniforms.hemOn = hemU.on; sh.uniforms.topOn = hemU.top;
+  sh.uniforms.flareOn = flareU.flareOn; sh.uniforms.flareTop = flareU.flareTop; sh.uniforms.bareMap = flareU.bareMap;
   sh.vertexShader = 'varying vec3 vRest;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
-  sh.fragmentShader = 'varying vec3 vRest;\nuniform vec3 neckSkin;\nuniform float hemY, hemOn, topOn;\n' + sh.fragmentShader
+  sh.fragmentShader = 'varying vec3 vRest;\nuniform vec3 neckSkin;\nuniform float hemY, hemOn, topOn, flareOn, flareTop;\nuniform sampler2D bareMap;\n' + sh.fragmentShader
     .replace('#include <map_fragment>', `#include <map_fragment>
     bool cloth = vMapUv.x < ${(SKIN_X / AW).toFixed(5)};
+    if (cloth && flareOn > 0.5 && vRest.y < flareTop - 0.11 && abs(vRest.x) < 0.4) diffuseColor.rgb = texture2D(bareMap, vMapUv).rgb;   // bare leg inside the bell bottoms (from just above the knee: higher up, wherever the thigh touches the tube it shows the same pants)
     float rz = mix(0.08, 0.175, smoothstep(-0.03, 0.06, vRest.z));         // glTF +z is the front: deep there, shallow at the back
     vec2 e = vec2(vRest.x / 0.145, (1.62 - vRest.y) / rz);
     float er = length(e), ew = fwidth(er) * 1.8;                           // the neckline's outline: about 2 px on screen
@@ -301,15 +323,57 @@ function footCutShader(sh) {
 const shoeMat = new THREE.MeshToonMaterial({ color: '#3b2418', gradientMap: ramp, side: THREE.DoubleSide });
 shoeMat.onBeforeCompile = sh => shoeShader(sh, true);
 if (shoe) shoe.material = shoeMat;
+// the bell bottoms' tube: pushed out from the leg's line, more towards the hem (rest pose, after the sliders' shapes, so
+// the flare follows them and bends with the knee); the inside a shade darker; drawn flat like the other clothes
+function flareShader(sh, lit) {
+  Object.assign(sh.uniforms, flareU);
+  // flareTop: where the tube starts (the pants hug the thigh above it); flareHem: where it ends (cut there, so it can be
+  // short); flareLoose: how far off the thigh it sits at the top (eased in over 5 cm); flareK: the extra width at the hem
+  sh.vertexShader = 'uniform float flareTop, flareLow, flareHem, flareK, flareLoose;\nuniform vec4 flareC;\nvarying float vRestFY;\n' + sh.vertexShader
+    .replace('#include <morphtarget_vertex>', `#include <morphtarget_vertex>
+  { vec2 c = position.x > 0.0 ? flareC.xy : flareC.zw; vec2 d = position.xz - c; float L = length(d); d = L > 1e-5 ? d / L : vec2(0.0);
+    float hem = max(flareHem, flareLow), t = clamp((flareTop - position.y) / max(0.05, flareTop - hem), 0.0, 1.0);
+    transformed.xz += d * (flareK * (0.15 * t + 0.85 * t * t) + flareLoose * smoothstep(0.0, 0.05, flareTop - position.y)); }
+  vRestFY = position.y;`);
+  sh.fragmentShader = 'uniform float flareTop, flareHem;\nvarying float vRestFY;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (vRestFY > flareTop || vRestFY < flareHem) discard;');
+  if (lit) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  if (!gl_FrontFacing) diffuseColor.rgb *= 0.55;')
+    .replace('#include <opaque_fragment>', 'outgoingLight = diffuseColor.rgb;\n#include <opaque_fragment>');
+}
+if (flareM) {
+  flareM.material = new THREE.MeshToonMaterial({ map: flareTex, gradientMap: ramp, alphaTest: 0.5, side: THREE.DoubleSide });
+  flareM.material.onBeforeCompile = sh => flareShader(sh, true);
+  // the leg's line for each side, and the hem's height, from the tube itself
+  const P = flareM.geometry.attributes.position, sum = { L: [0, 0, 0], R: [0, 0, 0] }; let low = 1;
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i), k = x > 0 ? 'L' : 'R'; sum[k][0] += x; sum[k][1] += P.getZ(i); sum[k][2]++; low = Math.min(low, P.getY(i)); }
+  flareU.flareC.value.set(sum.L[0] / sum.L[2], sum.L[1] / sum.L[2], sum.R[0] / sum.R[2], sum.R[1] / sum.R[2]); flareU.flareLow.value = low;
+}
+// inside the tube the bare leg is drawn 8 mm slimmer, so no slider or pose pushes the calf out through it (below the hem
+// it eases back to its own size; above, where the thigh shows the same pants as the tube, nothing changes)
+function legShrink(sh) {
+  for (const k of ['flareOn', 'flareTop', 'flareHem', 'flareC']) sh.uniforms[k] = flareU[k];
+  sh.vertexShader = 'uniform float flareOn, flareTop, flareHem;\nuniform vec4 flareC;\n' + sh.vertexShader.replace('#include <morphtarget_vertex>', `#include <morphtarget_vertex>
+  if (flareOn > 0.5 && abs(position.x) > 0.02 && abs(position.x) < 0.4 && position.y < flareTop) {
+    vec2 c = position.x > 0.0 ? flareC.xy : flareC.zw; vec2 d = transformed.xz - c; float L = length(d);
+    float w = smoothstep(0.0, 0.05, flareTop - 0.04 - position.y) * smoothstep(flareHem - 0.04, flareHem + 0.01, position.y);
+    if (L > 0.012) transformed.xz -= d / L * 0.008 * w; }`);
+}
+function showFlare() {
+  const on = !!(flareM && state.pants && !state.tightCalves); flareU.flareOn.value = on ? 1 : 0; flareU.flareK.value = state.flare;
+  flareU.flareTop.value = state.flareTop; flareU.flareLoose.value = state.flareLoose;
+  const full = flareU.flareLow.value - 0.05, knee = 0.44;                 // length: 100 = over the ankle, 0 = just under the knee
+  flareU.flareHem.value = state.flareLen >= 1 ? full : Math.min(state.flareTop - 0.08, knee + (full - knee) * state.flareLen);
+  if (flareM) { flareM.visible = on; if (flareM.userData.outline) flareM.userData.outline.visible = on && outlineOn; }
+}
 if (sole) { sole.geometry.setAttribute('soleFlag', sole.geometry.attributes.uv.clone()); sole.geometry.setAttribute('solePin', new THREE.BufferAttribute(new Float32Array(sole.geometry.attributes.position.count * 3), 3)); soleMat.onBeforeCompile = pinSole; sole.material = soleMat; }
 if (strap) strap.material = strapMat;
-let outlineOn = true;
 for (const m of bodyParts) {
-  const map = (m === body || m === panel) ? atlasTex : null;
+  const map = (m === body || m === panel) ? atlasTex : m === flareM ? flareTex : null;
   const mat = outlineMat(OUTLINE, map);
   if (m === sole) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { prev(s); pinSole(s); }; }
   if (m === shoe) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { prev(s); shoeShader(s, false); }; }
   if (m === foot) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { prev(s); footCutShader(s); }; }
+  if (m === flareM) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { flareShader(s, false); prev(s); }; }
+  if (m === body) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { legShrink(s); prev(s); }; }
   const ol = new THREE.SkinnedMesh(m.geometry, mat);
   ol.bind(m.skeleton, m.bindMatrix); ol.morphTargetInfluences = m.morphTargetInfluences; ol.morphTargetDictionary = m.morphTargetDictionary;
   m.parent.add(ol); ol.position.copy(m.position); ol.quaternion.copy(m.quaternion);
@@ -838,6 +902,13 @@ function showSandals(on) { showFootwear(on ? 'sandals' : 'none'); }
   const s2 = el('div', { class: 'wb-sw' }); panel.append(s2); swatches(s2, COLS.map(c => [c]), '#f1ece0', c => { state.soleColor = c; state.solePicked = true; soleMat.color.set(c); });
   showFootwear('none'); }
 // the PSX look on clothes
+const tightBtn = pills($('#legToggle'), [['tight', 'Skin-tight calves']], state.tightCalves ? 'tight' : null, (v, on) => { state.tightCalves = on; showFlare(); flareRow.hidden = on; }, true)[0];
+const flareRow = el('div'); $('#legToggle').after(flareRow);
+// the loose part of the pants' legs: where it starts, how loose it is there, how wide at the hem, and how long
+slider(flareRow, 'Loose from', 0, 100, Math.round((state.flareTop - 0.42) / 0.30 * 100), v => v === 0 ? 'Knee' : v === 100 ? 'Hip' : v, v => { state.flareTop = 0.42 + v / 100 * 0.30; showFlare(); }, 'flareTop');
+slider(flareRow, 'Thigh fit', 0, 100, Math.round(state.flareLoose / 0.03 * 100), v => v === 0 ? 'Snug' : v, v => { state.flareLoose = v / 100 * 0.03; showFlare(); }, 'flareLoose');
+slider(flareRow, 'Hem width', 0, 100, Math.round(state.flare / 0.08 * 100), v => v === 0 ? 'Straight' : v, v => { state.flare = v / 100 * 0.08; showFlare(); }, 'flare');
+slider(flareRow, 'Length', 0, 100, Math.round(state.flareLen * 100), v => v === 100 ? 'Ankle' : v === 0 ? 'Knee' : v, v => { state.flareLen = v / 100; showFlare(); }, 'flareLen');
 const shortBtn = pills($('#shortToggle'), [['on', 'Short top, high pants']], state.shortTop ? 'on' : null, (v, on) => { state.shortTop = on; paintAtlas(); }, true)[0];
 const lookBtns = pills($('#psxToggle'), [['psx', 'PSX'], ['n64', 'N64'], ['clean', 'Clean']], state.texLook, v => { state.texLook = v; paintAtlas(); });
 
@@ -1095,7 +1166,7 @@ function exportLook() {
     sliders: Object.fromEntries(Object.entries(SLIDERS).map(([k, r]) => [k, +r.value])),
     clothes: { top: state.top, bottom: state.bottom, shirtImage: state.shirtData, pantsImage: state.pantsData },
     sandals: { on: state.footwear === 'sandals', strap: state.strap, sole: state.soleColor },
-    footwear: { kind: state.footwear, colors: state.shoeColor, sole: state.solePicked ? state.soleColor : null, bootTop: state.bootTop }, textures: state.texLook, shortTop: state.shortTop };
+    footwear: { kind: state.footwear, colors: state.shoeColor, sole: state.solePicked ? state.soleColor : null, bootTop: state.bootTop }, textures: state.texLook, shortTop: state.shortTop, pantsLegs: { tightCalves: state.tightCalves } };
   if (S) { const g = S.get(); look.studio = Object.fromEntries(STUDIO_KEYS.filter(k => g[k] != null).map(k => [k, g[k]])); if (g.accessories) look.studio.accessories = g.accessories; }
   return look;
 }
@@ -1108,6 +1179,8 @@ async function importLook(o, quiet) {
   if (o.sandals) { if (o.sandals.strap) { state.strap = o.sandals.strap; strapMat.color.set(o.sandals.strap); } if (o.sandals.sole) { state.soleColor = o.sandals.sole; soleMat.color.set(o.sandals.sole); } }
   if (o.footwear) { Object.assign(state.shoeColor, o.footwear.colors || {}); if (o.footwear.sole) { state.soleColor = o.footwear.sole; state.solePicked = true; } showFootwear(SHOES[o.footwear.kind] || o.footwear.kind === 'sandals' ? o.footwear.kind : 'none'); }
   else if (o.sandals) showSandals(!!o.sandals.on);
+  if (o.pantsLegs) { state.tightCalves = !!o.pantsLegs.tightCalves; tightBtn.classList.toggle('is-on', state.tightCalves); flareRow.hidden = state.tightCalves;
+    showFlare(); }
   if (typeof o.shortTop === 'boolean') { state.shortTop = o.shortTop; shortBtn.classList.toggle('is-on', o.shortTop); paintAtlas(); }
   const tl = o.textures || (o.psx === false ? 'clean' : null);
   if (['psx', 'n64', 'clean'].includes(tl)) { state.texLook = tl; lookBtns.forEach(b => b.classList.toggle('is-on', b.textContent === tl.toUpperCase() || (tl === 'clean' && b.textContent === 'Clean'))); paintAtlas(); }

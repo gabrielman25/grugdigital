@@ -124,3 +124,20 @@ renamed, loaded back (it holds her height and tilt as saved) or deleted. **Save 
 (`q[bone] = [x, y, z, w]`, in the joint's own frame), `root` (height, tilt, turn, distance moved, squash) and `from`
 (the clip and point it was taken at). **Load JSON** adds a file's poses to the bank. These are keyframes for building new
 clips in `CLIPS`.
+
+## Bell-bottom pants legs (on by default)
+
+The pants hug the leg down to mid-thigh, then their legs are a loose tube: the `Flare` part of `body.glb`, a copy of each
+leg's skin from just under the crotch (`FLARE_Z` 0.80) to the ankle, with every UV map, shape key and bone weight, so it
+wears the same pants strips (`flareTex`: the finished atlas kept only where the pants' legs are drawn, so shorts leave
+no tube) and follows every slider and pose. The build smooths it below the thigh so it hangs instead of hugging the calf,
+keeps it at least 4 to 8 mm off the skin below 0.60 m (measured from the skin only: the hidden outfit pieces and the
+butt's curve made spikes), holds its ragged top still, and puts its hem on one level a little over the ankle.
+
+The page (`flareShader`, `showFlare`): **Loose from** (where the tube starts: knee to hip, mid-thigh by default),
+**Thigh fit** (how far off the thigh it sits at the top), **Hem width** (how much it flares) and **Length** (cut short
+down to just under the knee). The tube is cut by height in its shader, so the start and the length can be anywhere.
+Inside it the leg is drawn bare (`bareTex`, from 11 cm under the start; higher up the thigh shows the same pants pixels
+as the tube, so a touch never shows) and 8 mm slimmer (`legShrink`), so no slider or pose pushes skin through.
+**Skin-tight calves** turns it off: the pants are painted on the whole leg as before. Saved in the JSON as
+`pantsLegs.tightCalves` and the four sliders.

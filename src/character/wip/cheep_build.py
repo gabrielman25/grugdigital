@@ -206,9 +206,12 @@ for s_ in (1,-1):
 print("ankle verts smoothed:",nsm)
 # 3f) level cuts for Roblox clothing: the collar (shirt stops, bare neck above) and the hip line (shirt/torso above, pants legs below)
 COLLAR_Z, HIP_Z = 1.47, 0.875
+FLARE_Z = 0.80      # just under the crotch: the bell-bottom tube (Flare) is built from here down; the page chooses where it starts (mid-thigh by default)
 SHORT_Z = 1.10      # the experimental short top's hem (just above the butt): a second clean line for the second layout
-for z_, zr, xr in ((COLLAR_Z, (1.30, 1.62), 0.26), (HIP_Z, (0.70, 1.05), 0.50), (SHORT_Z, (0.98, 1.22), 0.34)):
+for z_, zr, xr in ((COLLAR_Z, (1.30, 1.62), 0.26), (HIP_Z, (0.70, 1.05), 0.50), (SHORT_Z, (0.98, 1.22), 0.34), (FLARE_Z, (0.6, 0.95), 0.36)):
     fs=[f for f in bm.faces if f.material_index==0 and all(zr[0]<v.co.z<zr[1] and abs(v.co.x)<xr for v in f.verts)]
+    if z_ == FLARE_Z:   # where the bell-bottom legs leave the thigh: a clean ring round each leg
+        fs = [f for f in bm.faces if f.material_index==0 and min(v.co.z for v in f.verts) < z_ < max(v.co.z for v in f.verts) and all(abs(v.co.x) < 0.36 for v in f.verts)]
     if z_ == SHORT_Z:   # the short top's hem: cut EVERY torso face that crosses the line (big ones too), so the hem is straight
         fs = [f for f in bm.faces if f.material_index==0 and min(v.co.z for v in f.verts) < z_ < max(v.co.z for v in f.verts) and all(abs(v.co.x) < 0.6 for v in f.verts)]
     es={e for f in fs for e in f.edges}; vs={v for f in fs for v in f.verts}
@@ -638,4 +641,78 @@ print('shirt panel faces', sum(1 for p_ in me.polygons if p_.material_index == P
 for _LAYER, HEM in (('Roblox', HIP_Z), ('RobloxShort', SHORT_Z)):
     uv0 = me.uv_layers['UVMap'].data; ruv = me.uv_layers[_LAYER].data
     exec(open('/home/claude/scripts/uv_step.py').read(), globals())
+# --- Flare: the pants' legs below mid-thigh as a loose tube (bell bottoms). A copy of each leg's skin from FLARE_Z to the
+# ankle, with every UV map, shape key and bone weight, so it wears the same pants strips and follows every slider and pose.
+# The tube is smoothed (it hangs, it doesn't hug the calf) and its hem dropped over the ankle; the page pushes it out from
+# the leg's line by a flare amount (shader) and draws bare skin on the leg inside it.
+import bmesh as _bm2
+_fm = bpy.data.materials.get('Flare') or bpy.data.materials.new('Flare'); me.materials.append(_fm); FLARE_MI = len(me.materials) - 1
+bm = _bm2.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
+dl = bm.verts.layers.deform.active; shp = list(bm.verts.layers.shape.values()); uvl = bm.loops.layers.uv['UVMap']
+_gn = {g.index: g.name for g in cube.vertex_groups}
+def _legw(v): return sum(w for g_, w in v[dl].items() if _gn[g_].startswith(('upper_leg', 'lower_leg')))
+def _opq(f):
+    u_ = sum((l[uvl].uv for l in f.loops), Vector((0, 0))) / len(f.loops)
+    return nek[min(511, max(0, int((1 - u_.y) * 512))), min(511, max(0, int(u_.x * 512))), 3] >= 128
+fl_f = [f for f in bm.faces if f.material_index == 0 and f.calc_center_median().z < FLARE_Z and f.calc_center_median().z > 0.05
+        and abs(f.calc_center_median().x) < 0.36 and _opq(f) and sum(_legw(v) for v in f.verts) / len(f.verts) > 0.5]
+dup = _bm2.ops.duplicate(bm, geom=fl_f + list({e for f in fl_f for e in f.edges}) + list({v for f in fl_f for v in f.verts}))
+fv = [g_ for g_ in dup['geom'] if isinstance(g_, _bm2.types.BMVert)]
+for f in (g_ for g_ in dup['geom'] if isinstance(g_, _bm2.types.BMFace)): f.material_index = FLARE_MI; f.smooth = True
+# the leg is coarse (about 60 faces a leg here): one cut more, so the flare bends smoothly (UVs, keys, weights interpolated)
+_fe = list({e for g_ in dup['geom'] if isinstance(g_, _bm2.types.BMFace) for e in g_.edges})
+_sd = _bm2.ops.subdivide_edges(bm, edges=_fe, cuts=1, use_grid_fill=True)
+fv = list({v for f in bm.faces if f.material_index == FLARE_MI for v in f.verts})
+fvs = set(fv); low = min(v.co.z for v in fv)
+def _mv(v, d):
+    v.co += d
+    for L in shp: v[L] += d
+# hang straight: Taubin-smooth the tube, the top ring kept where it is so it meets the thigh
+nbr = {v: [e.other_vert(v) for e in v.link_edges if e.other_vert(v) in fvs] for v in fv}
+bm.edges.ensure_lookup_table()
+# held still while smoothing: the whole ragged top under the hip (it is only shown when the tube starts that high) and
+# every open edge except the hem, so nothing is dragged down into spikes
+top = {v for v in fv if v.co.z > FLARE_Z - 0.07} | {v for e in bm.edges if e.is_boundary for v in e.verts if v in fvs and v.co.z > low + 0.06}
+for _ in range(6):
+    for k_ in (0.5, -0.53):
+        mv = {v: (sum((u.co for u in nbr[v]), Vector()) / len(nbr[v]) - v.co) * k_ for v in fv if nbr[v] and v not in top}
+        for v, d in mv.items(): _mv(v, d)
+# never inside the leg: out from the leg's line (the middle of its slice) to at least the leg's own widest point at that
+# angle plus a gap, so the smoothing can't sink it into the knee or calf
+_legv = [v for v in bm.verts if v not in fvs and any(f.material_index == 0 and _opq(f) for f in v.link_faces) and v.co.z < FLARE_Z + 0.01 and abs(v.co.x) < 0.36 and _legw(v) > 0.5]
+import math as _m
+def _ctr(sx, z):
+    pts = [v.co for v in _legv if (v.co.x > 0) == (sx > 0) and abs(v.co.z - z) < 0.02] or [Vector((0.148 * (1 if sx > 0 else -1), 0, z))]
+    return sum((Vector((p.x, p.y, 0)) for p in pts), Vector()) / len(pts)
+_cache = {}
+def ctr(sx, z):
+    k_ = (sx > 0, round(z / 0.01)); 
+    if k_ not in _cache: _cache[k_] = _ctr(sx, k_[1] * 0.01)
+    return _cache[k_]
+def _reach(sx, z, ang):          # how far the leg's skin reaches from its line in this direction, near this height
+    c = ctr(sx, z); best = 0.0
+    for v in _legv:
+        if (v.co.x > 0) != (sx > 0) or abs(v.co.z - z) > 0.025 or v.co.z > FLARE_Z: continue
+        d = Vector((v.co.x - c.x, v.co.y - c.y, 0)); a2 = _m.atan2(d.y, d.x)
+        if abs((a2 - ang + _m.pi) % (2 * _m.pi) - _m.pi) < 0.45: best = max(best, d.length)
+    return best
+for v in fv:
+    t = max(0.0, min(1.0, (FLARE_Z - v.co.z) / (FLARE_Z - low)))
+    c = ctr(v.co.x, v.co.z); d = Vector((v.co.x - c.x, v.co.y - c.y, 0)); r = d.length
+    if r < 1e-6: continue
+    if v in top: continue
+    need = _reach(v.co.x, v.co.z, _m.atan2(d.y, d.x)) + 0.004 + 0.004 * t
+    ease = min(1.0, (FLARE_Z - v.co.z) / 0.07); ease = ease * ease * (3 - 2 * ease)   # from the joint at mid-thigh, eased in
+    ease *= max(0.0, min(1.0, (0.60 - v.co.z) / 0.04))   # not up the thigh: the butt's curve there would pull it out into spikes
+    if r < need: _mv(v, d / r * min(0.015, need - r) * ease)
+# a level hem a little over the ankle: the tube's open bottom edge is put on one height
+bm.edges.ensure_lookup_table()
+_rim = {v for e in bm.edges if e.is_boundary for v in e.verts if v in fvs and v.co.z < low + 0.06}   # only the bottom edge (the top's edge is ragged under the hip)
+HEM_Z = low - 0.02
+for v in _rim: _mv(v, Vector((0, 0, HEM_Z - v.co.z)))
+for v in fv:                      # the ring above the rim eased down with it, so the last row isn't stretched
+    if v in _rim: continue
+    if v.co.z < low + 0.05: _mv(v, Vector((0, 0, -0.5 * (1 - (v.co.z - low) / 0.05) * 0.02)))
+print('Flare faces', len(fl_f), 'lowest', round(low, 3))
+bm.to_mesh(me); bm.free(); me.update()
 bpy.ops.wm.save_as_mainfile(filepath='/home/claude/out/cheep_clean.blend')
