@@ -110,12 +110,13 @@ function make(kind, seed, d, name) {
   try { b.dispose && b.dispose(); } catch (e) {}
   it.frames = turn(it); return it;
 }
+let showDummy = true;   // mannequin(false): the turns show the piece alone (the Blind Box game's shelf and silhouettes)
 function turn(it) {   // one turn of the mannequin wearing it, on a clear background
   const [ly, half, yaw0] = CAM[it.kind], cam = new THREE.OrthographicCamera(-half, half, half, -half, .1, 60), out = [];
-  scene.add(it.mesh);
+  dummy.visible = showDummy; scene.add(it.mesh);
   for (let f = 0; f < T; f++) { const a = yaw0 + f/T*Math.PI*2; cam.position.set(Math.sin(-a)*20, ly + 3.2, Math.cos(a)*20); cam.lookAt(0, ly, 0); R.render(scene, cam);
     const c = document.createElement('canvas'); c.width = c.height = SIZE; c.getContext('2d').drawImage(R.domElement, 0, 0); out.push(c); }
-  scene.remove(it.mesh); return out;
+  scene.remove(it.mesh); dummy.visible = true; return out;
 }
 function dropItem(it) { try { it.mesh.geometry.dispose(); it.mesh.material.map.dispose(); it.mesh.material.dispose(); } catch (e) {} }
 
@@ -195,7 +196,7 @@ ready.then(() => {
 }).catch(e => { console.error(e); say("Couldn't load. Try again in a moment."); });
 
 window.GrugAccessories = { whenReady: ready, kinds: KINDS.map(k => ({ kind: k[0], what: k[1], wornOn: k[2] })), themes: () => Object.fromEntries(Object.keys(J.THEMES).map(k => [k, { label: J.THEMES[k].label, cols: J.THEMES[k].cols, metal: J.THEMES[k].metal, charm: J.THEMES[k].charm }])),
-  makeSet, list, add, reroll, update, remove, rename, move, clear: () => { items.splice(0).forEach(dropItem); draw(); return []; },
+  makeSet, list, add, reroll, update, remove, rename, move, mannequin: on => (showDummy = on !== false), clear: () => { items.splice(0).forEach(dropItem); draw(); return []; },
   design: i => JSON.parse(JSON.stringify(items[i].d)), shot: (i, f) => items[i].frames[(f | 0) % T].toDataURL('image/png'), files, kit, lastKit: () => lastKit,
   help: () => 'Grug Accessory Generator. Guide: ' + location.origin + '/agents/accessories/claude.md\n1. await GrugAccessories.makeSet({ name, theme, count, kinds? })   theme: ' + Object.keys(J ? J.THEMES : {}).join(', ') + ', or { cols: [hex × 3+], metal: [hex], charm }\n2. Screenshot the page and look. reroll(i) · remove(i) · add(kind, { design? }) · design(i) / update(i, { … }) · rename(i, name) · move(i, to)\n3. await GrugAccessories.kit({ free: 3, tags, blurb }) downloads <slug>-itch-kit.zip: media/ (cover.gif, cover.png, all.gif, screenshots), upload/ (full and free zips of .glb files), page.md' };
 })();

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grug Blind Box · open mystery boxes, collect accessories · Grug Digital</title>
+<meta name="description" content="A free blind box opener: shake and open mystery boxes, collect every accessory in the series, hunt the secret, and fill your shelf. Earn coins in mini games. No sign-up, no real money.">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<style>
+/* Grug Blind Box (/arcade/blind-box/): MVP, December 2026. Read the comment at the top of the script.
+   Brand kit colours and fonts (grug.css): flat colour, no gradients, no accent lines. */
+:root{--paper:#EFEFEF;--ink:#1F1A17;--lime:#9BE338;--yellow:#FFC833;--teal:#4FD8C4;--pink:#FF8FC2;--purple:#6C00FF;--blue:#2F4BE0;--orange:#EF5023}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 'Schibsted Grotesk',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.fun{font-family:Fredoka,ui-rounded,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* the bar */
+#bar{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;align-items:center;gap:10px;padding:10px 14px;max-width:760px;margin:0 auto}
+#bar a.home{display:flex;align-items:center}
+#coins{margin-left:auto;background:var(--yellow);border-radius:999px;padding:6px 14px 6px 10px;font-weight:800;display:flex;align-items:center;gap:8px}
+#coins i{width:22px;height:22px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:900}
+nav#tabs{display:flex;gap:8px;max-width:760px;margin:0 auto;padding:0 14px 6px}
+nav#tabs button{flex:1;border:0;border-radius:999px;padding:12px 10px;background:#fff;font-weight:800;min-height:48px}
+nav#tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+main{max-width:760px;margin:0 auto;padding:10px 14px 40px}
+section[hidden]{display:none}
+
+/* boxes */
+.series{display:grid;gap:18px}
+.sbox{border-radius:16px;padding:18px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;background:var(--c);color:var(--on)}
+@media(max-width:520px){.sbox{grid-template-columns:110px minmax(0,1fr)}}
+.sbox h2{margin:0;font-family:Fredoka,sans-serif;font-size:28px;line-height:1}
+.sbox p{margin:6px 0 10px;font-weight:700;font-size:15px}
+.odds{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.odds span{background:#fff;color:var(--ink);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800}
+.buy{border:0;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;padding:13px 20px;min-height:48px;font-size:17px}
+.buy:disabled{opacity:.45;cursor:default}
+.boxart{width:100%;aspect-ratio:1;display:block}
+
+/* the opening */
+#open{position:fixed;inset:0;z-index:20;background:var(--c,var(--ink));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;color:var(--on,#fff);text-align:center}
+#open[hidden]{display:none}
+#stage{position:relative;width:min(78vw,340px);aspect-ratio:1;display:grid;place-items:center}
+#stage .boxart{width:78%;transition:transform .18s}
+#stage.shake .boxart{animation:shake .35s}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg) translateY(-4px)}40%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+#burst{position:absolute;inset:0;border-radius:50%;background:var(--glow,#fff);transform:scale(0);opacity:0}
+#stage.open #burst{animation:burst .7s ease-out forwards}
+@keyframes burst{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.15);opacity:.35}}
+#prize{position:absolute;inset:6%;width:88%;height:88%;opacity:0;transform:scale(.4);transition:transform .45s cubic-bezier(.2,1.6,.4,1),opacity .2s}
+#stage.open #prize{opacity:1;transform:scale(1)}
+#stage.open .boxart{transform:scale(1.4);opacity:0;transition:transform .35s,opacity .3s}
+#openHint{font-weight:800;font-size:20px;margin:0}
+#tag{display:none;flex-direction:column;align-items:center;gap:8px}
+#open.done #tag{display:flex}
+#open.done #openHint{display:none}
+.rar{border-radius:999px;padding:5px 14px;font-weight:900;font-size:15px;background:#fff;color:var(--ink)}
+#pname{font-family:Fredoka,sans-serif;font-size:28px;margin:0;line-height:1.05}
+#pnote{margin:0;font-weight:800}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{border:0;border-radius:999px;padding:13px 20px;min-height:48px;font-weight:800;background:#fff;color:var(--ink)}
+.btn.dark{background:var(--ink);color:#fff}
+
+/* shelf */
+.shelf{background:#fff;border-radius:16px;padding:16px;margin-bottom:18px}
+.shelf h2{margin:0 0 4px;font-family:Fredoka,sans-serif;font-size:24px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.shelf h2 small{font-family:'Schibsted Grotesk',sans-serif;font-size:15px;font-weight:800}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+@media(max-width:520px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.slot{background:var(--paper);border-radius:12px;aspect-ratio:1;position:relative;display:grid;place-items:center;overflow:hidden}
+.slot canvas{width:100%;height:100%}
+.slot .n{position:absolute;right:6px;bottom:4px;font-weight:900;font-size:13px}
+.slot .r{position:absolute;left:6px;top:5px;font-weight:900;font-size:11px;border-radius:999px;padding:1px 7px;background:#fff}
+.slot.secret{background:var(--yellow)}
+.slot.rare{background:#e8dcff}
+.done-badge{display:inline-block;background:var(--lime);border-radius:999px;padding:3px 12px;font-weight:900;font-size:14px}
+
+/* play */
+#game{background:#fff;border-radius:16px;padding:14px;text-align:center}
+#game canvas{width:100%;max-width:520px;aspect-ratio:1;display:block;margin:0 auto;border-radius:12px;background:#2F4BE0;touch-action:none}
+#gameTop{display:flex;justify-content:space-between;font-weight:900;font-size:18px;max-width:520px;margin:0 auto 10px}
+#gameMsg{margin:12px 0 0;font-weight:800}
+.follow{margin-top:26px;background:#fff;border-radius:16px;padding:18px;text-align:center}
+.follow h2{margin:0 0 12px;font-size:20px}
+.follow a{display:inline-block;margin:4px;border-radius:999px;padding:12px 18px;font-weight:800;text-decoration:none;color:#fff}
+#loading{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-weight:800;z-index:30}
+#loading[hidden]{display:none}
+</style>
+</head>
+<body class="g-root">
+<header id="bar">
+  <a class="home" href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
+  <div id="coins" aria-live="polite"><i>C</i><span id="coinN">300</span></div>
+</header>
+<nav id="tabs" aria-label="Sections">
+  <button type="button" data-tab="boxes" aria-pressed="true">Boxes</button>
+  <button type="button" data-tab="shelf" aria-pressed="false">Shelf</button>
+  <button type="button" data-tab="play" aria-pressed="false">Earn coins</button>
+</nav>
+<main>
+  <section id="boxes"><div class="series" id="seriesList"></div></section>
+  <section id="shelf" hidden><div id="shelves"></div></section>
+  <section id="play" hidden>
+    <div id="game">
+      <div id="gameTop"><span id="gScore">0</span><span id="gTime">30</span></div>
+      <canvas id="gc" width="520" height="520" aria-label="Charm Catch: tap the falling charms, miss the red spikes"></canvas>
+      <p id="gameMsg">Charm Catch: tap the charms, skip the red spikes.</p>
+      <div class="row" style="margin-top:10px"><button class="btn dark" type="button" id="gStart">Play</button></div>
+    </div>
+  </section>
+  <div class="follow">
+    <h2>Get new packs and games first</h2>
+    <a href="https://discord.gg/3ENePvNGJy" rel="noopener" style="background:var(--blue)">Join the Discord</a>
+    <a href="https://polysw.itch.io/" rel="noopener" style="background:var(--orange);color:var(--ink)">Follow on itch.io</a>
+  </div>
+</main>
+
+<div id="open" hidden role="dialog" aria-modal="true" aria-label="Opening a box">
+  <div id="stage"><div id="burst"></div><svg class="boxart" id="openArt" viewBox="0 0 200 200" aria-hidden="true"></svg><canvas id="prize" width="256" height="256"></canvas></div>
+  <p id="openHint">Tap to shake</p>
+  <div id="tag">
+    <span class="rar" id="prar">Common</span>
+    <p id="pname">Name</p>
+    <p id="pnote">New on your shelf!</p>
+    <div class="row"><button class="btn dark" type="button" id="again">Open another</button><button class="btn" type="button" id="toShelf">My shelf</button></div>
+  </div>
+</div>
+<div id="loading" hidden>Filling the boxes…</div>
+
+<script src="/static/grug/grug.js" defer></script>
+<script src="/agents/accessories/gen.js"></script>
+<script>
+/* ===== Grug Blind Box (MVP) =====
+   A blind box opener. Each SERIES is a themed set of 12 accessories rolled by the Accessory Generator
+   (/agents/accessories/gen.js, window.GrugAccessories): 9 common, 2 rare and 1 secret (the secret is a gold version
+   rolled from its own theme). The same seed always makes the same series, so the shelf only saves which pieces you
+   have. A box costs coins; coins come from the mini game (Charm Catch), duplicates and finishing a series.
+   No real money, no accounts: everything is saved in this browser (localStorage 'grug.blindbox.v1').
+   Odds are shown on every box. Pity: a rare or better at least every 10 boxes, the secret by box 40 of a series. */
+{
+const SERIES = [
+  { id: 'ocean', name: 'Deep Sea', theme: 'ocean', c: '#4FD8C4', on: '#1F1A17' },
+  { id: 'sweet', name: 'Sweet Shop', theme: 'sweet', c: '#FF8FC2', on: '#1F1A17' },
+  { id: 'night', name: 'Night Owl', theme: 'night', c: '#6C00FF', on: '#ffffff' },
+];
+const PRICE = 100, DUPE = 30, FINISH = 500, START = 300, FRAMES = 8;
+const RAR = { common: { label: 'Common', w: 80, glow: '#ffffff' }, rare: { label: 'Rare', w: 17, glow: '#c6a8ff' }, secret: { label: 'Secret', w: 3, glow: '#FFC833' } };
+const rarityOf = i => i === 11 ? 'secret' : i >= 9 ? 'rare' : 'common';
+const $ = id => document.getElementById(id);
+const KEY = 'grug.blindbox.v1';
+let S = { coins: START, own: {}, done: {}, pity: 0, sinceSecret: {}, best: 0 };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s.coins === 'number') S = Object.assign(S, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const owned = (sid, i) => ((S.own[sid] || {})[i] | 0);
+
+/* ---------- the series, rolled by the Accessory Generator ---------- */
+const cache = {};   // sid -> [{ name, kind, rarity, frames: [canvas] }]
+let busy = Promise.resolve();
+const toCanvas = url => new Promise(ok => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 256; c.getContext('2d').drawImage(im, 0, 0); ok(c); }; im.src = url; });
+async function grab(i) { const f = []; for (let k = 0; k < FRAMES; k++) f.push(await toCanvas(GrugAccessories.shot(i, k * 2))); return f; }
+function series(sid) {
+  if (cache[sid]) return Promise.resolve(cache[sid]);
+  busy = busy.then(async () => {
+    if (cache[sid]) return cache[sid];
+    $('loading').hidden = false;
+    const sr = SERIES.find(s => s.id === sid);
+    await GrugAccessories.whenReady; GrugAccessories.mannequin(false);
+    const set = await GrugAccessories.makeSet({ name: 'Grug Blind Box ' + sr.name, theme: sr.theme, count: 11, seed: 'grug-blindbox-' + sid + '-s1' });
+    const out = [];
+    for (const it of set.items) out.push({ name: it.name, kind: it.kind, rarity: rarityOf(out.length), frames: await grab(it.i) });
+    const gold = await GrugAccessories.makeSet({ name: 'Golden ' + sr.name, theme: { label: 'Gold', cols: ['#d4af37', '#fff1a8', '#8a6a12', '#ffffff'], metal: ['#d4af37'], charm: null }, count: 1, kinds: ['eyewear', 'sound', 'necklaces'][SERIES.indexOf(sr) % 3] ? [['eyewear', 'sound', 'necklaces'][SERIES.indexOf(sr) % 3]] : undefined, seed: 'grug-blindbox-' + sid + '-secret' });
+    out.push({ name: 'Golden ' + gold.items[0].name, kind: gold.items[0].kind, rarity: 'secret', frames: await grab(0) });
+    GrugAccessories.mannequin(true); cache[sid] = out; $('loading').hidden = true; return out;
+  });
+  return busy;
+}
+
+/* ---------- box art: a flat drawn box in the series colour ---------- */
+function boxSVG(sr, big) {
+  const dark = shade(sr.c, -0.22), lid = shade(sr.c, 0.12);
+  return `<polygon points="30,70 100,40 170,70 100,100" fill="${lid}"/><polygon points="30,70 100,100 100,185 30,150" fill="${sr.c}"/><polygon points="170,70 100,100 100,185 170,150" fill="${dark}"/>
+  <rect x="54" y="98" width="30" height="34" rx="6" fill="#fff" transform="skewY(23) translate(0,-40)"/><text x="69" y="${big ? 90 : 90}" font-family="Fredoka,sans-serif" font-weight="700" font-size="26" fill="${sr.on === '#ffffff' ? '#1F1A17' : '#1F1A17'}" text-anchor="middle" transform="skewY(23) translate(0,-40)">?</text>`;
+}
+function shade(hex, f) { const n = parseInt(hex.slice(1), 16), ch = s => { const v = (n >> s) & 255; return Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f); }; return '#' + [16, 8, 0].map(s => ch(s).toString(16).padStart(2, '0')).join(''); }
+
+/* ---------- screens ---------- */
+function coins(n) { if (n) { S.coins = Math.max(0, S.coins + n); save(); } $('coinN').textContent = S.coins; document.querySelectorAll('.buy').forEach(b => b.disabled = S.coins < PRICE); }
+function drawBoxes() {
+  $('seriesList').innerHTML = SERIES.map(sr => {
+    const have = Object.keys(S.own[sr.id] || {}).length;
+    return `<div class="sbox" style="--c:${sr.c};--on:${sr.on}"><svg class="boxart" viewBox="0 0 200 200" aria-hidden="true">${boxSVG(sr)}</svg><div><h2>${sr.name}</h2><p>12 accessories to find, one of them secret. You have ${have} of 12.</p><div class="odds"><span>Common 80%</span><span>Rare 17%</span><span>Secret 3%</span></div><button class="buy" type="button" data-sid="${sr.id}">Open · ${PRICE} coins</button></div></div>`;
+  }).join('');
+  document.querySelectorAll('.buy').forEach(b => b.onclick = () => buy(b.dataset.sid));
+  coins(0);
+}
+let spin = 0;
+function drawShelf() {
+  $('shelves').innerHTML = SERIES.map(sr => { const have = Object.keys(S.own[sr.id] || {}).length;
+    return `<div class="shelf" data-sid="${sr.id}"><h2>${sr.name} <small>${have} / 12 ${S.done[sr.id] ? '<span class="done-badge">Complete!</span>' : ''}</small></h2><div class="slots">${Array.from({ length: 12 }, (_, i) => `<div class="slot ${rarityOf(i)}" data-i="${i}"><canvas width="128" height="128"></canvas>${i >= 9 ? `<span class="r">${RAR[rarityOf(i)].label}</span>` : ''}<span class="n">${owned(sr.id, i) > 1 ? '×' + owned(sr.id, i) : ''}</span></div>`).join('')}</div></div>`; }).join('');
+  SERIES.forEach(sr => series(sr.id).then(paintShelf));
+}
+function paintShelf() {
+  document.querySelectorAll('.shelf').forEach(sh => { const list = cache[sh.dataset.sid]; if (!list) return;
+    sh.querySelectorAll('.slot').forEach(sl => { const i = +sl.dataset.i, cv = sl.querySelector('canvas'), x = cv.getContext('2d'), it = list[i], have = owned(sh.dataset.sid, i);
+      x.clearRect(0, 0, 128, 128); x.globalAlpha = 1;
+      if (have) x.drawImage(it.frames[spin % FRAMES], 0, 0, 128, 128);
+      else { x.drawImage(it.frames[0], 0, 0, 128, 128); x.globalCompositeOperation = 'source-in'; x.fillStyle = 'rgba(31,26,23,.18)'; x.fillRect(0, 0, 128, 128); x.globalCompositeOperation = 'source-over'; }
+      sl.title = have ? it.name : 'Not found yet'; }); });
+}
+setInterval(() => { spin++; if (!$('shelf').hidden) paintShelf(); }, 160);
+function tab(t) { document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t)); ['boxes', 'shelf', 'play'].forEach(s => $(s).hidden = s !== t); if (t === 'shelf') drawShelf(); if (t === 'boxes') drawBoxes(); }
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => tab(b.dataset.tab));
+
+/* ---------- opening a box ---------- */
+let cur = null;
+function pick(sid) {
+  const since = (S.sinceSecret[sid] | 0) + 1;
+  let r; const roll = Math.random() * 100;
+  if (since >= 40) r = 'secret'; else if (roll < RAR.secret.w) r = 'secret'; else if (roll < RAR.secret.w + RAR.rare.w || S.pity >= 9) r = 'rare'; else r = 'common';
+  S.pity = r === 'common' ? S.pity + 1 : 0; S.sinceSecret[sid] = r === 'secret' ? 0 : since;
+  const pool = [...Array(12).keys()].filter(i => rarityOf(i) === r);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+async function buy(sid) {
+  if (S.coins < PRICE) return; const sr = SERIES.find(s => s.id === sid);
+  const list = await series(sid); coins(-PRICE);
+  const i = pick(sid), it = list[i], had = owned(sid, i);
+  S.own[sid] = S.own[sid] || {}; S.own[sid][i] = had + 1; save();
+  cur = { sid, sr, i, it, had, taps: 0, open: false };
+  const o = $('open'); o.style.setProperty('--c', sr.c); o.style.setProperty('--on', sr.on); o.classList.remove('done');
+  $('stage').className = ''; $('stage').style.setProperty('--glow', RAR[it.rarity].glow);
+  $('openArt').innerHTML = boxSVG(sr, true); $('openHint').textContent = 'Tap to shake';
+  o.hidden = false; $('stage').focus?.();
+}
+function tapBox() {
+  if (!cur || cur.open) return; cur.taps++;
+  const st = $('stage'); st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
+  if (cur.taps === 1) $('openHint').textContent = cur.it.rarity === 'common' ? 'It rattles…' : cur.it.rarity === 'rare' ? 'It feels heavy…' : 'Something sparkles inside!';
+  if (cur.taps === 2) $('openHint').textContent = 'Tap to open';
+  if (cur.taps >= 3) reveal();
+}
+function reveal() {
+  cur.open = true; const { it, sid, i, had } = cur;
+  $('stage').classList.add('open'); $('prar').textContent = RAR[it.rarity].label; $('pname').textContent = it.name;
+  let note = had ? `Duplicate: +${DUPE} coins` : 'New on your shelf!';
+  if (had) coins(DUPE);
+  const have = Object.keys(S.own[sid]).length;
+  if (have === 12 && !S.done[sid]) { S.done[sid] = 1; save(); coins(FINISH); note = `Series complete! +${FINISH} coins`; }
+  $('pnote').textContent = note;
+  setTimeout(() => $('open').classList.add('done'), 450);
+  let f = 0; clearInterval(reveal.t); reveal.t = setInterval(() => { const x = $('prize').getContext('2d'); x.clearRect(0, 0, 256, 256); x.drawImage(it.frames[f++ % FRAMES], 0, 0); }, 110);
+}
+$('stage').onclick = tapBox;
+document.addEventListener('keydown', e => { if (!$('open').hidden && (e.key === ' ' || e.key === 'Enter') && !cur.open) { e.preventDefault(); tapBox(); } if (e.key === 'Escape' && cur && cur.open) closeOpen(); });
+function closeOpen() { clearInterval(reveal.t); $('open').hidden = true; cur = null; drawBoxes(); }
+$('again').onclick = () => { const sid = cur.sid; closeOpen(); if (S.coins >= PRICE) buy(sid); else tab('play'); };
+$('toShelf').onclick = () => { closeOpen(); tab('shelf'); };
+
+/* ---------- Charm Catch: the coin mini game ---------- */
+const gc = $('gc'), gx = gc.getContext('2d'); let G = null;
+function gStart() {
+  G = { t: 30, score: 0, things: [], last: performance.now(), spawn: 0, on: true };
+  $('gStart').hidden = true; $('gameMsg').textContent = 'Tap the charms!'; requestAnimationFrame(gLoop);
+}
+function gLoop(now) {
+  if (!G || !G.on) return; requestAnimationFrame(gLoop);
+  try {
+    const dt = Math.min(.05, (now - G.last) / 1000); G.last = now; G.t -= dt; G.spawn -= dt;
+    if (G.spawn <= 0) { G.spawn = .42 + Math.random() * .3; const bad = Math.random() < .22; G.things.push({ x: 40 + Math.random() * 440, y: -30, v: 140 + Math.random() * 120 + (30 - G.t) * 4, bad, r: bad ? 24 : 22, c: ['#FFC833', '#4FD8C4', '#FF8FC2', '#9BE338'][Math.random() * 4 | 0], hit: 0 }); }
+    gx.fillStyle = '#2F4BE0'; gx.fillRect(0, 0, 520, 520);
+    for (const o of G.things) { o.y += o.v * dt; if (o.hit) o.hit += dt;
+      gx.save(); gx.translate(o.x, o.y);
+      if (o.bad) { gx.fillStyle = '#EF5023'; gx.beginPath(); for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, rr = k % 2 ? o.r * .55 : o.r; gx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } gx.fill(); }
+      else { gx.fillStyle = o.c; gx.beginPath(); gx.moveTo(0, -o.r); gx.lineTo(o.r, 0); gx.lineTo(0, o.r); gx.lineTo(-o.r, 0); gx.closePath(); gx.fill(); gx.fillStyle = '#fff'; gx.beginPath(); gx.arc(-o.r * .25, -o.r * .25, o.r * .18, 0, 7); gx.fill(); }
+      gx.restore(); }
+    G.things = G.things.filter(o => o.y < 560 && !(o.hit > .01));
+    $('gScore').textContent = G.score + ' charms'; $('gTime').textContent = Math.max(0, Math.ceil(G.t)) + 's';
+    if (G.t <= 0) gEnd();
+  } catch (e) { console.error(e); }
+}
+function gTap(e) {
+  if (!G || !G.on) return; const r = gc.getBoundingClientRect(), px = (e.clientX - r.left) * 520 / r.width, py = (e.clientY - r.top) * 520 / r.height;
+  for (const o of G.things) { if (Math.hypot(o.x - px, o.y - py) < o.r + 14) { o.hit = .02; if (o.bad) { G.score = Math.max(0, G.score - 3); } else G.score++; break; } }
+}
+gc.addEventListener('pointerdown', gTap);
+function gEnd() {
+  G.on = false; const earned = G.score * 5; S.best = Math.max(S.best | 0, G.score); coins(earned);
+  $('gameMsg').textContent = `${G.score} charms: +${earned} coins. Best: ${S.best}.`; $('gStart').hidden = false; $('gStart').textContent = 'Play again';
+}
+$('gStart').onclick = gStart;
+
+window.GrugBlindBox = { state: () => S, game: () => G, series, SERIES };
+drawBoxes();
+// fill the first series in the background so the first box opens quickly
+GrugAccessories.whenReady.then(() => series(SERIES[0].id)).catch(e => { console.error(e); $('loading').textContent = "Couldn't load the accessories. Reload to try again."; $('loading').hidden = false; });
+}
+</script>
+</body>
+</html>
