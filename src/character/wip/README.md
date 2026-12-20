@@ -48,6 +48,13 @@ wardrobe pieces and uploads work as they are.
   `uv_step.py` with `HEM` = 1.10) where everything below the hem belongs to the legs, so the pants run on from just above
   the butt. The page only switches the atlas to that UV set and its own bare shading (`bare-shading-short.png`).
 
+## Censor bars
+
+With no top on, a flat black bar covers the bust; with no pants on, a smaller one covers the front of the crotch
+(`censor` in `wip.js`, Sims style). They ride the chest and hip bones, so animations carry them, and they are sized from
+the mesh with the sliders' shapes applied (the breasts by their bones; the crotch from the top of the gap between the
+legs). The collar line is only drawn with a top on.
+
 ## Animations
 
 `CLIPS` in `wip.js`: idle, walk, jog, run (the jog with its legs 1.4x as fast) and wave loop; jump, slap and kick play once (or loop); death falls back and holds.

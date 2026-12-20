@@ -93,7 +93,7 @@ const atlasTex = new THREE.CanvasTexture(atlas);
 Object.assign(atlasTex, { flipY: false, colorSpace: THREE.SRGBColorSpace, channel: 1, anisotropy: 4 });
 const state = { tone: '#ffaa60', nail: '#ff0000', sandals: false, shirt: null, pants: null, top: null, bottom: null, toes: 'As drawn', strap: '#2F4BE0', soleColor: '#f1ece0', shirtData: null, pantsData: null, footwear: 'none', bootTop: 0.35, shoeColor: {}, texLook: 'psx', shortTop: true };
 const neckSkin = { value: new THREE.Color(state.tone) };
-const hemU = { y: { value: 0.875 }, on: { value: 0 } };   // where the top ends (0.875 m, or 1.10 with the short top), and whether one is worn   // the skin inside the neck hole (see the body's shader)
+const hemU = { y: { value: 0.875 }, on: { value: 0 }, top: { value: 0 } };   // where the top ends (0.875 m, or 1.10 with the short top), and whether one is worn   // the skin inside the neck hole (see the body's shader)
 let bareShade = null, bareShadeShort = null;   // the naked texture's painted shading, baked into the strips (white = none), per layout
 // copy one template's sides into a strip row (any template size: scaled from 585 x 559), the rows' edges stretched into the gaps
 // Texture looks for shirts and pants (state.texLook):
@@ -196,7 +196,7 @@ function paintAtlas() {
   if (atlasTex.magFilter !== mag || atlasTex.minFilter !== min) { atlasTex.magFilter = mag; atlasTex.minFilter = min; atlasTex.dispose(); }
   actx.fillStyle = state.tone; actx.fillRect(SKIN_X, 0, CLEAR_X - SKIN_X, AH);
   neckSkin.value.set(state.tone);
-  hemU.y.value = state.shortTop ? 1.10 : 0.875; hemU.on.value = state.shirt && state.pants ? 1 : 0;
+  hemU.y.value = state.shortTop ? 1.10 : 0.875; hemU.on.value = state.shirt && state.pants ? 1 : 0; hemU.top.value = state.shirt ? 1 : 0;
   atlasTex.needsUpdate = true;
   if (typeof showPanel === 'function') showPanel();
 }
@@ -251,16 +251,16 @@ body.material = new THREE.MeshToonMaterial({ map: atlasTex, gradientMap: ramp, a
 // The neck hole is cut here, as a smooth scoop, not along the mesh's edges (which made square corners): over the torso,
 // anything inside an ellipse around the neck (deep at the front, shallow at the back) is drawn as lit skin.
 body.material.onBeforeCompile = sh => {
-  sh.uniforms.neckSkin = neckSkin; sh.uniforms.hemY = hemU.y; sh.uniforms.hemOn = hemU.on;
+  sh.uniforms.neckSkin = neckSkin; sh.uniforms.hemY = hemU.y; sh.uniforms.hemOn = hemU.on; sh.uniforms.topOn = hemU.top;
   sh.vertexShader = 'varying vec3 vRest;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
-  sh.fragmentShader = 'varying vec3 vRest;\nuniform vec3 neckSkin;\nuniform float hemY, hemOn;\n' + sh.fragmentShader
+  sh.fragmentShader = 'varying vec3 vRest;\nuniform vec3 neckSkin;\nuniform float hemY, hemOn, topOn;\n' + sh.fragmentShader
     .replace('#include <map_fragment>', `#include <map_fragment>
     bool cloth = vMapUv.x < ${(SKIN_X / AW).toFixed(5)};
     float rz = mix(0.08, 0.175, smoothstep(-0.03, 0.06, vRest.z));         // glTF +z is the front: deep there, shallow at the back
     vec2 e = vec2(vRest.x / 0.145, (1.62 - vRest.y) / rz);
     float er = length(e), ew = fwidth(er) * 1.8;                           // the neckline's outline: about 2 px on screen
     if (cloth && vRest.y > 1.40 && er < 1.0) { diffuseColor.rgb = neckSkin; cloth = false; }
-    else if (cloth && vRest.y > 1.40 && er < 1.0 + ew) { diffuseColor.rgb = vec3(0.012, 0.010, 0.009); }
+    else if (cloth && topOn > 0.5 && vRest.y > 1.40 && er < 1.0 + ew) { diffuseColor.rgb = vec3(0.012, 0.010, 0.009); }   // the collar line: only with a top on
     // the top's hem over the pants: a thin outline like the others, and a soft shadow just under it, so the top reads
     // as a layer lapping over the pants
     if (cloth && hemOn > 0.5 && abs(vRest.x) < 0.42) {
@@ -433,8 +433,47 @@ const seg = (p, a, b) => sm(Math.min(1, Math.max(0, (p - a) / (b - a))));       
 const R = (n, q) => { const b = B(n); if (b) rot(b, q); };
 const qx = a => qa(X, a), qy = a => qa(Y, a), qz = a => qa(Z, a);
 const mul = (...qs) => qs.reduce((m, q) => m.multiply(q), new THREE.Quaternion());
-// an arm: down = how far below horizontal (the rest pose is the T), fwd = swing forward, out = away from the body (+),
-// elbow = forearm bend forward, wrist = hand bend
+// ---- censor bars (Sims style): a flat black bar across the bust with no top on, and a smaller one at the front of the
+// crotch with no pants on. Each rides a bone (chest, hips), so every animation carries it, and each is sized and placed
+// from the mesh itself (with the sliders' shapes), so the Bust, Hips and Belly sliders keep it covering.
+const censor = (() => {
+  const mat = new THREE.MeshBasicMaterial({ color: '#000000' });
+  const bust = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat), crotch = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat);
+  bust.visible = crotch.visible = false; bust.frustumCulled = crotch.frustumCulled = false;
+  root.updateMatrixWorld(true);
+  const toChest = B('chest').matrixWorld.clone().invert().multiply(root.matrixWorld), toHips = B('hips').matrixWorld.clone().invert().multiply(root.matrixWorld);
+  B('chest').add(bust); B('hips').add(crotch);
+  // which body points to measure: the breasts (moved mostly by the Boob bones), and the front of the crotch
+  const si = body.geometry.attributes.skinIndex, sw = body.geometry.attributes.skinWeight, P0 = body.geometry.attributes.position, bustI = [], crotchI = [];
+  for (let i = 0; i < P0.count; i++) {
+    let best = 0, bj = 0; for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > best) { best = w; bj = si.getComponent(i, k); } }
+    const n = body.skeleton.bones[bj].name, x = P0.getX(i), y = P0.getY(i), z = P0.getZ(i);
+    if (/^Boob/.test(n)) bustI.push(i);
+    else if (Math.abs(x) < 0.09 && y > 0.70 && y < 0.98 && z > -0.02) crotchI.push(i);
+  }
+  const v = new THREE.Vector3(), pos = new THREE.Vector3(), qq = new THREE.Quaternion(), sc = new THREE.Vector3();
+  function put(mesh, to, center, w, h) {
+    to.decompose(pos, qq, sc);
+    mesh.position.copy(center).applyMatrix4(to); mesh.quaternion.copy(qq); mesh.scale.set(w / sc.x, h / sc.y, 0.004 / sc.z);
+  }
+  let key = '';
+  function place() {
+    const k = body.morphTargetInfluences.join(); if (k === key) return; key = k;
+    // bust: across both breasts, at the height of their tips, just in front of the furthest point
+    let x0 = 1, x1 = -1, y0 = 9, y1 = -9, zf = -9, ytip = 0;
+    for (const i of bustI) { morphed(body, i, v); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); if (v.z > zf) { zf = v.z; ytip = v.y; } }
+    put(bust, toChest, new THREE.Vector3(0, ytip, zf + 0.012), (x1 - x0) * 0.98, Math.max(0.07, (y1 - y0) * 0.5));
+    // crotch: anchored at the top of the gap between the legs (the lowest front point on the middle line), covering from
+    // there up, just in front of the most forward point of that stretch
+    let ya = 9;
+    for (const i of crotchI) { morphed(body, i, v); if (Math.abs(v.x) < 0.025 && v.y < ya) ya = v.y; }
+    let cz = -9;
+    for (const i of crotchI) { morphed(body, i, v); if (v.y > ya - 0.01 && v.y < ya + 0.11 && v.z > cz) cz = v.z; }
+    put(crotch, toHips, new THREE.Vector3(0, ya + 0.045, cz + 0.012), 0.16, 0.10);
+  }
+  function show() { bust.visible = !state.shirt; crotch.visible = !state.pants; }
+  return { place, show, bust, crotch };
+})();
 // The elbow is a hinge in the arm's own frame: it only bends the natural way (forearm toward the front when the arm hangs)
 // and never past straight, whatever the upper arm is doing. ELB: the hinge axis in each forearm's own frame (from the
 // rest pose, where the arms are straight out to the sides and a bend swings the forearm forward).
@@ -668,6 +707,7 @@ const CLIPS = {
 function ground(bob) { root.position.y = (state.sandals && sole ? standLift : FLOOR_LIFT) + bob; }
 function animate() {
   root.rotation.order = 'YXZ'; root.scale.set(1, 1, 1);
+  censor.place(); censor.show();
   { const c = CLIPS[pose.clip], pp = c ? (c.loop || pose.t < c.dur ? (pose.t % c.dur) / c.dur : 1) : 0;
     root.rotation.x = c && c.pitch ? c.pitch(pp) : 0;
     root.rotation.y = (pose.yaw0 || 0) + (c && c.yaw ? c.yaw(pp) : 0); }     // the turntable, plus an animation's own turn
