@@ -4,6 +4,7 @@ import json, struct, numpy as np, sys
 from PIL import Image
 import cv2
 GLB, TEX, OUT = sys.argv[1:4]
+UVSET = sys.argv[4] if len(sys.argv) > 4 else 'TEXCOORD_1'     # TEXCOORD_2: the short-top layout
 b = open(GLB, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); bin0 = 20 + n + 8
 def acc(i):
     a = j['accessors'][i]; v = j['bufferViews'][a['bufferView']]
@@ -12,7 +13,7 @@ def acc(i):
     off = bin0 + v.get('byteOffset', 0) + a.get('byteOffset', 0)
     return np.frombuffer(b, comp, a['count'] * k, off).reshape(a['count'], k) if k > 1 else np.frombuffer(b, comp, a['count'], off)
 prim = next(p for p in j['meshes'][0]['primitives'] if j['materials'][p['material']]['name'] == 'Nekkid')
-uv0, uv1, idx = acc(prim['attributes']['TEXCOORD_0']), acc(prim['attributes']['TEXCOORD_1']), acc(prim['indices']).reshape(-1, 3)
+uv0, uv1, idx = acc(prim['attributes']['TEXCOORD_0']), acc(prim['attributes'][UVSET]), acc(prim['indices']).reshape(-1, 3)
 src = np.array(Image.open(TEX).convert('RGBA')).astype(np.float32); SH, SW = src.shape[:2]
 AW, AH, W = 540, 688, 520      # the strip layout (cheep_build.py STRIPS)
 lum = src[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)

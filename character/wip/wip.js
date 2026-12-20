@@ -93,7 +93,7 @@ const atlasTex = new THREE.CanvasTexture(atlas);
 Object.assign(atlasTex, { flipY: false, colorSpace: THREE.SRGBColorSpace, channel: 1, anisotropy: 4 });
 const state = { tone: '#ffaa60', nail: '#ff0000', sandals: false, shirt: null, pants: null, top: null, bottom: null, toes: 'As drawn', strap: '#2F4BE0', soleColor: '#f1ece0', shirtData: null, pantsData: null, footwear: 'none', bootTop: 0.35, shoeColor: {}, texLook: 'psx', shortTop: false };
 const neckSkin = { value: new THREE.Color(state.tone) };   // the skin inside the neck hole (see the body's shader)
-let bareShade = null;   // the naked texture's painted shading, baked into the strips (white = none)
+let bareShade = null, bareShadeShort = null;   // the naked texture's painted shading, baked into the strips (white = none), per layout
 // copy one template's sides into a strip row (any template size: scaled from 585 x 559), the rows' edges stretched into the gaps
 // Texture looks for shirts and pants (state.texLook):
 //   'psx'   half size, colours cut to 16 levels a channel with a 4 x 4 ordered dither, a hard see-through edge, and the
@@ -151,23 +151,10 @@ function drawStrip(x, img, set, sides, y, h = ROW, padTop = true, padBottom = tr
     if (padBottom) x.drawImage(img, rx * k, (ry + rh - 1) * kh, rw * k, 1, dx, y + h, rw + 2, 4);
     dx += rw + 2; }
 }
-// Experimental (state.shortTop): a petite top that ends just above the butt, and pants that start there. The torso strip
-// runs from the shoulders (top) to the hips (bottom); the shirt's whole torso panel is squeezed into the part above
-// SHORT_HEM (1.10 m up the body) and the pants' torso panel fills the rest, down to the legs.
-const SHORT_HEM = Math.round(ROW * (1 - (1.10 - 0.875) / (1.56 - 0.875)));   // rows of the torso strip above the hem
-// Under the pants' own torso panel (often see-through: a shirt always covered it), carry the tops of the leg panels up,
-// as an R6 torso sits on its two legs: torso front = right leg front + left leg front, back = left leg back + right leg
-// back, each side above its leg's side.
-const OVER_LEGS = { B: [['left', 'B'], ['right', 'B']], R: [['right', 'R']], F: [['right', 'F'], ['left', 'F']], L: [['left', 'L']] };
-function legsUp(x, img, y, h) {
-  const k = img.width / 585, kh = img.height / 559; let dx = 0;
-  for (const c of 'BRFLB') {
-    const w = TPL.torso[c][2], parts = OVER_LEGS[c], pw = w / parts.length;
-    parts.forEach(([set, side], i) => { const [rx, ry, rw] = TPL[set][side];
-      x.drawImage(img, (rx + 1) * k, ry * kh, (rw - 2) * k, 20 * kh, dx + i * pw, y, pw, h); });
-    dx += w;
-  }
-}
+// Experimental (state.shortTop): a petite top that ends just above the butt (1.10 m up the body) and pants that start
+// there. The body has a third UV set for it (TEXCOORD_2, 'RobloxShort'): the same strips, but everything below the new hem
+// belongs to the legs, so the pants wrap on down from the hem with no line where the top used to end. The page only
+// switches which UV set the atlas uses (and the bare shading baked for it).
 // Panels of a template often don't match at their edges (a light front, a dark side): blur a short band across every
 // join in every strip, so a change of colour fades instead of showing as a hard seam.
 const SEAM_W = 10, SEAM_BLUR = 4;
@@ -194,14 +181,13 @@ function featherSeams() {
 function paintAtlas() {
   actx.clearRect(0, 0, AW, AH);
   actx.fillStyle = state.tone; actx.fillRect(0, 0, CLEAR_X, AH);              // bare skin under everything
-  if (bareShade) { actx.globalCompositeOperation = 'multiply'; actx.drawImage(bareShade, 0, 0); actx.globalCompositeOperation = 'source-over'; }
+  const shade = state.shortTop ? bareShadeShort : bareShade;
+  if (shade) { actx.globalCompositeOperation = 'multiply'; actx.drawImage(shade, 0, 0); actx.globalCompositeOperation = 'source-over'; }
+  const ch = state.shortTop ? 2 : 1;
+  if (atlasTex.channel !== ch) { atlasTex.channel = ch; for (const m of [body, panel]) if (m) { m.material.needsUpdate = true; m.userData.outline && (m.userData.outline.material.needsUpdate = true); } }
   actx.imageSmoothingEnabled = state.texLook !== 'psx';
-  if (state.shortTop) {           // pants first, then the top overlapping them by a pixel (no gap at the hem)
-    if (state.pants) { legsUp(actx, look(state.pants), 3 + SHORT_HEM, ROW - SHORT_HEM + 1);
-      drawStrip(actx, look(state.pants), 'torso', 'BRFLB', 3 + SHORT_HEM, ROW - SHORT_HEM + 1, !state.shirt, true); }
-    if (state.shirt) drawStrip(actx, look(state.shirt), 'torso', 'BRFLB', 4, SHORT_HEM, true, !state.pants);
-  } else if (state.pants) drawStrip(actx, look(state.pants), 'torso', 'BRFLB', 4);       // the pants' torso, under the shirt
-  for (const [part, y, from, set, sides] of STRIPS) if (state[from] && !(state.shortTop && part === 'torso')) drawStrip(actx, look(state[from]), set, sides, y);
+  if (state.pants && !state.shortTop) drawStrip(actx, look(state.pants), 'torso', 'BRFLB', 4);       // the pants' torso, under the shirt
+  for (const [, y, from, set, sides] of STRIPS) if (state[from]) drawStrip(actx, look(state[from]), set, sides, y);
   actx.imageSmoothingEnabled = true;
   if (state.shirt || state.pants) featherSeams();
   const mag = state.texLook === 'psx' ? THREE.NearestFilter : THREE.LinearFilter;
@@ -275,7 +261,7 @@ body.material.onBeforeCompile = sh => {
     else if (cloth && vRest.y > 1.40 && er < 1.0 + ew) { diffuseColor.rgb = vec3(0.012, 0.010, 0.009); }`)
     .replace('#include <opaque_fragment>', 'if (cloth) outgoingLight = diffuseColor.rgb;\n#include <opaque_fragment>');
 };
-try { bareShade = await loadImg('./bare-shading.png'); } catch (e) { console.warn('bare shading', e); }
+try { [bareShade, bareShadeShort] = await Promise.all([loadImg('./bare-shading.png'), loadImg('./bare-shading-short.png')]); } catch (e) { console.warn('bare shading', e); }
 if (panel) panel.material = body.material;   // the bust's shirt layer: same atlas, shown only with a top on
 paintAtlas();
 const soleMat = new THREE.MeshToonMaterial({ color: '#f1ece0', gradientMap: ramp });
