@@ -120,9 +120,11 @@ function draw3(t, dt){
   M3.talkW = ease(M3.talkW, speaking ? 1 : 0, 1 - Math.exp(-dt * 7));
   if (M3.idle) M3.idle.setEffectiveWeight(M3.talk ? 1 - M3.talkW : 1);
   if (M3.talk) M3.talk.setEffectiveWeight(M3.talkW);
-  if (M3.head) M3.head.quaternion.copy(M3.headQ);
-  if (M3.torso) M3.torso.quaternion.copy(M3.torsoQ);
+  // The clips own the head and body. three.js writes a bone only when the clip's value changes, so the look below
+  // is added on top for this frame's picture and taken off again after it (resetting to the rest pose before the
+  // mixer showed the rest pose, facing forward, whenever a clip held still for a frame).
   M3.mixer.update(dt);
+  const hq = M3.head && M3.head.quaternion.clone(), tq = M3.torso && M3.torso.quaternion.clone();
   look3(t, dt);
   const L = M3.look;
   if (M3.head) M3.head.quaternion.multiply(new T.Quaternion().setFromEuler(new T.Euler(L.p, -L.y, -L.r, 'YXZ')));
@@ -132,6 +134,8 @@ function draw3(t, dt){
   const pickM = M3.mats[name] || M3.mats[blinking ? 'blink' : 'neutral'] || M3.mats.neutral || M3.mats.open;
   if (M3.face && pickM && M3.face.material !== pickM) M3.face.material = pickM;
   r.render(M3.scene, M3.cam);
+  if (hq) M3.head.quaternion.copy(hq);
+  if (tq) M3.torso.quaternion.copy(tq);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(r.domElement, 0, 0);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);

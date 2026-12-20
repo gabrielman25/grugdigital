@@ -81,11 +81,17 @@ select.g-input{min-height:2.4rem;padding:.4em .8em;font-size:var(--g-fs-sm);curs
 .acts .g-btn{flex:1}
 
 /* one thing from the Grug Digital store, at the foot of the drawer */
-.shop{margin-top:auto;padding:1.7rem .15rem .1rem;color:inherit;text-decoration:none}
-.shop>.g-sticker{top:1.15rem;left:-.25rem;font-size:var(--g-fs-md)}
-.shop .g-cover{aspect-ratio:16/9;background:var(--g-surface)}
-.shop .g-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.shop .g-title{font-size:var(--g-fs-md)}
+.shop{position:relative;margin-top:auto;padding:1.6rem .1rem .1rem}
+.shop[hidden]{display:none}
+.shop>.g-sticker{position:absolute;top:.4rem;left:-.25rem;z-index:2;font-size:var(--g-fs-sm,.8rem)}
+.shopGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem .55rem}
+.sh{display:grid;gap:.3rem;align-content:start;color:inherit;text-decoration:none;min-width:0}
+.sh[hidden]{display:none}
+.sh .cv{position:relative;aspect-ratio:315/250;border-radius:var(--g-r-md);overflow:hidden;background:var(--g-surface);box-shadow:var(--g-sh-1);transition:transform var(--g-dur-1) var(--g-ease)}
+.sh .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.sh:hover .cv{transform:translateY(-2px)}
+.sh .pr{position:absolute;right:.3rem;top:.3rem;padding:.12rem .45rem;border-radius:var(--g-r-pill);background:var(--g-lime);color:var(--g-ink);font:800 .66rem/1.2 var(--g-font)}
+.sh b{font:700 .74rem/1.2 var(--g-font);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* 2D or 3D, every time the app opens */
 .choose{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:clamp(1rem,4vw,2.5rem);padding:2rem;flex-wrap:wrap;
@@ -291,11 +297,10 @@ body.m3d .only2d{display:none!important}
     <a class="g-btn g-btn--sm g-btn--primary only2d" id="playBtn" data-g-accent="lime" href="https://grugdigital.com/arcade/wizard-arcade/?tuber" target="_blank" rel="noopener"><i data-g-icon="play"></i>Play it</a>
   </div>
 
-  <a class="g-item shop" id="shop" target="_blank" rel="noopener" hidden>
-    <div class="g-sticker" data-g-accent="lime"><span id="shopPrice"></span><b>itch.io</b></div>
-    <div class="g-cover"><img id="shopImg" alt=""></div>
-    <h4 class="g-title"><b id="shopT"></b> <span class="g-by">by Grug Digital</span></h4>
-  </a>
+  <div class="shop" id="shop" hidden>
+    <div class="g-sticker" data-g-accent="lime"><b>itch.io</b></div>
+    <div class="shopGrid" id="shopGrid"></div>
+  </div>
 </aside>
 <div class="ptab" id="ptab" role="separator" aria-orientation="vertical" aria-label="Drawer width"><i class="out" data-d="1" aria-label="Wider"></i></div>
 
@@ -336,7 +341,7 @@ const PRIM = {body:'body.main', eyes:'eyes.neutral', mouth:'mouth.closed'};
 const DEF = {
   v:2,
   parts:{body:{x:0,y:40,by:0,r:0,s:1}, eyes:{x:0,y:-40,r:0,s:1,fit:1}, mouth:{x:0,y:62,r:0,s:1,fit:1}, model:{x:0,y:0,r:0,s:1}},
-  set:{mic:true, micId:'', gate:.35, hold:.4, bounce:.5, blinkMin:2, blinkMax:6, cam:false, camId:'', bust:false, follow:.6, brows:.5, bg:'#FFFFFF', bgImg:false, mode:'2d', src:0, tuber:'', accent:'pink', light:false, panelW:352, bgT:{x:0, y:0, s:1, r:0}, popSz:{model:{w:0, h:0}, part:{w:0, h:0}}}
+  set:{mic:true, micId:'', gate:.35, hold:.4, bounce:.5, blinkMin:2, blinkMax:6, cam:false, camId:'', bust:false, follow:.6, brows:.5, bg:'#FFFFFF', bgImg:false, mode:'2d', src:0, tuber:'', accent:'pink', light:false, panelW:352, bgT:{x:0, y:0, s:1, r:0, sx:1, sy:1}, popSz:{model:{w:0, h:0}, part:{w:0, h:0}}}
 };
 const clone = o => JSON.parse(JSON.stringify(o));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -479,7 +484,7 @@ async function addImages(key, files){
   if (!files.length) return;
   const list = await decodeAll(key === 'bg' || key === 'body.main' ? files.slice(0, 1) : files);
   if (!list.length){ GRUG.toast("Couldn't read image"); return; }
-  if (key === 'bg'){ BG = list[0]; DB.set('img:bg', BG.blob); S.set.bgImg = true; S.set.bgT = {x:0, y:0, s:1, r:0}; save(); syncUI(); bgModify(true); return; }
+  if (key === 'bg'){ BG = list[0]; DB.set('img:bg', BG.blob); S.set.bgImg = true; S.set.bgT = {x:0, y:0, s:1, r:0, sx:1, sy:1}; save(); syncUI(); bgModify(true); return; }
   const before = first(key), replace = key === 'body.main' || !before.custom;
   IMG[key] = replace ? list : IMG[key].concat(list);
   storePool(key);
@@ -587,7 +592,13 @@ function frame(t){
 /* ---------- the background picture: covers the screen at 100%, then moved, sized and turned by hand (Modify) ---------- */
 function bgM(){
   const T = S.set.bgT, u = H / 1000, k = Math.max(W / BG.w, H / BG.h) * T.s;
-  return new DOMMatrix().translate(W / 2 + T.x * u, H / 2 + T.y * u).rotate(T.r).scale(k, k);
+  return new DOMMatrix().translate(W / 2 + T.x * u, H / 2 + T.y * u).rotate(T.r).scale(k * (T.sx || 1), k * (T.sy || 1));
+}
+function bgSides(){ const M = bgM(), w = BG.w / 2, h = BG.h / 2; return [[0, -h, 'y'], [w, 0, 'x'], [0, h, 'y'], [-w, 0, 'x']].map(([x, y, a]) => Object.assign(M.transformPoint(new DOMPoint(x, y)), {a})); }
+function bgGrab(x, y){   // what is under the pointer: a corner (size), a side (squish), or the picture (move)
+  if (bgCorners().some(k => Math.hypot(k.x - x, k.y - y) < 16)) return {kind:'corner'};
+  const all = bgSides(), i = all.findIndex(k => Math.hypot(k.x - x, k.y - y) < 16);
+  return i < 0 ? {kind:'move'} : {kind:'side', a:all[i].a, me:all[i], op:all[(i + 2) % 4]};
 }
 function bgCorners(){ const M = bgM(), w = BG.w / 2, h = BG.h / 2; return [[-w, -h], [w, -h], [w, h], [-w, h]].map(([x, y]) => M.transformPoint(new DOMPoint(x, y))); }
 let bgEdit = false, bgDrag = null, bgWasPanel = false;
@@ -600,6 +611,11 @@ function bgOverlay(){   // everything but the picture dimmed, the picture outlin
   ctx.beginPath(); q.forEach((c, i) => i ? ctx.lineTo(c.x, c.y) : ctx.moveTo(c.x, c.y)); ctx.closePath();
   ctx.lineWidth = 2; ctx.strokeStyle = ACC; ctx.stroke();
   q.forEach(c => { ctx.beginPath(); ctx.arc(c.x, c.y, 8, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = ACC; ctx.stroke(); });
+  const rot = S.set.bgT.r * Math.PI / 180;
+  bgSides().forEach(c => {   // a pill on each side, along its edge
+    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(rot + (c.a === 'x' ? Math.PI / 2 : 0));
+    ctx.beginPath(); ctx.roundRect(-11, -5, 22, 10, 5); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = ACC; ctx.stroke(); ctx.restore();
+  });
 }
 function bgSync(){
   const T = S.set.bgT;
@@ -693,9 +709,9 @@ function hit(x, y){
 }
 cv.addEventListener('pointerdown', ev => {
   if (bgEdit){   // a corner sizes the picture, anywhere else moves it
-    const q = bgCorners(), T = S.set.bgT, c = bgM().transformPoint(new DOMPoint(0, 0));
-    const corner = q.some(k => Math.hypot(k.x - ev.clientX, k.y - ev.clientY) < 16);
-    bgDrag = {id:ev.pointerId, x:ev.clientX, y:ev.clientY, corner, cx:c.x, cy:c.y, d0:Math.hypot(ev.clientX - c.x, ev.clientY - c.y) || 1, s0:T.s};
+    const T = S.set.bgT, c = bgM().transformPoint(new DOMPoint(0, 0)), g = bgGrab(ev.clientX, ev.clientY);
+    bgDrag = {id:ev.pointerId, x:ev.clientX, y:ev.clientY, kind:g.kind, a:g.a, cx:c.x, cy:c.y, d0:Math.hypot(ev.clientX - c.x, ev.clientY - c.y) || 1, s0:T.s};
+    if (g.kind === 'side'){ const L = Math.hypot(g.me.x - g.op.x, g.me.y - g.op.y) || 1; Object.assign(bgDrag, {ox:g.op.x, oy:g.op.y, nx:(g.me.x - g.op.x) / L, ny:(g.me.y - g.op.y) / L}); }
     cv.setPointerCapture(ev.pointerId); return;
   }
   const p = hit(ev.clientX, ev.clientY);
@@ -706,10 +722,17 @@ cv.addEventListener('pointerdown', ev => {
 });
 cv.addEventListener('pointermove', ev => {
   if (bgEdit){
-    if (!bgDrag){ const near = bgCorners().some(k => Math.hypot(k.x - ev.clientX, k.y - ev.clientY) < 16); cv.style.cursor = near ? 'nwse-resize' : 'move'; return; }
+    if (!bgDrag){ const g = bgGrab(ev.clientX, ev.clientY);
+      cv.style.cursor = g.kind === 'corner' ? 'nwse-resize' : g.kind === 'side' ? (g.a === 'x' ? 'ew-resize' : 'ns-resize') : 'move'; return; }
     if (ev.pointerId !== bgDrag.id) return;
     const T = S.set.bgT, u = H / 1000;
-    if (bgDrag.corner) T.s = clamp(bgDrag.s0 * Math.hypot(ev.clientX - bgDrag.cx, ev.clientY - bgDrag.cy) / bgDrag.d0, .1, 8);
+    if (bgDrag.kind === 'corner') T.s = clamp(bgDrag.s0 * Math.hypot(ev.clientX - bgDrag.cx, ev.clientY - bgDrag.cy) / bgDrag.d0, .1, 8);
+    else if (bgDrag.kind === 'side'){   // the opposite side stays put; this side follows the pointer along the picture's own axis
+      const D = bgDrag, k = Math.max(W / BG.w, H / BG.h) * T.s, full = (D.a === 'x' ? BG.w : BG.h) * k;
+      const L = clamp((ev.clientX - D.ox) * D.nx + (ev.clientY - D.oy) * D.ny, full * .05, full * 10);
+      T['s' + D.a] = L / full;
+      T.x = (D.ox + D.nx * L / 2 - W / 2) / u; T.y = (D.oy + D.ny * L / 2 - H / 2) / u;
+    }
     else { T.x += (ev.clientX - bgDrag.x) / u; T.y += (ev.clientY - bgDrag.y) / u; bgDrag.x = ev.clientX; bgDrag.y = ev.clientY; }
     bgSync(); return;
   }
@@ -999,17 +1022,23 @@ function setPanel(on){
 
 /* ---------- from the Grug Digital store: a random pick each time the drawer opens ---------- */
 const SHOP = [["division-worksheets-game", "34290281", "vA8NNm", "png", "", "Division Worksheets + Practice Game: Wizard Tower"], ["dog-needlepoint-patterns", "34296928", "2kFBn3", "gif", "$3", "Dog Needlepoint Patterns"], ["storybook-fantasy-psx-textures", "34288804", "XqW%2Bqu", "gif", "$4.99", "Fantasy PSX Textures – 16x16 Seamless Pixel Art Tileset"], ["roblox-hair-maker", "33943987", "3vYBd6", "gif", "$0.14", "Roblox Hair Maker & Accessory Maker"], ["roblox-to-minecraft-extension", "33936828", "azXu5y", "png", "", "Chrome Extension - Roblox to Minecraft Skin Converter"], ["drawbridge-sim-2027", "33791427", "%2FFQ75%2B", "gif", "", "Game where you operate a drawbridge online"], ["spillway-dam-simulator", "34240938", "SM9RxY", "gif", "", "Spillway: Dam Simulator"], ["super-boomer-pack", "33493670", "odUN%2FW", "gif", "$0.69", "Super Boomer Pack"], ["boomer-shooter-blasters", "33563370", "pxdWTG", "gif", "$1.11", "Boomer Shooter Blasters: FPS Weapon Sprites"], ["grug-accessories-haunted-hollow", "33606315", "iHCRxR", "gif", "$0.69", "Grug Accessories: Haunted Hollow"], ["horror-materials", "33493280", "CkZDWe", "png", "$1.81", "Horror Materials: PBR + PS1/N64"], ["roblox-to-minecraft", "33720640", "eAVSQW", "png", "", "Roblox to Minecraft Skin Converter"], ["grug-3d-chroma", "34074971", "mnrNih", "gif", "", "CHROMA - Make Game Boy Color, NES & Game Gear Games"], ["retro-handheld-3d-model", "33326252", "dU8OHE", "png", "", "Retro Handheld Console - Free 3D Model"], ["blocky-cats", "33213374", "ZMju1F", "gif", "$0.55", "Blocky Cats: Kittens & Wild Cats"], ["blockwear-cute-blocky-hats", "33203773", "aLlrqz", "gif", "$0.41", "Blockwear: Cute Blocky Hats"], ["blocky-pets", "33212286", "Mc2LQb", "gif", "$0.69", "Blocky Pets: Animated Pets & Critters"], ["blockwear-blocky-hats", "33201683", "7Q%2Fnls", "gif", "$0.69", "Party Pack - Blocky Hats & Outfits"], ["castle8x8", "33050921", "uHY%2FmK", "gif", "$0.69", "8x8 Castle Pack"], ["glyphworks-8x8", "33051250", "Qqo7LZ", "gif", "$0.55", "Grug's 8x8 Pixel Fonts & UI Kit"], ["grug-characters-general-1", "33564588", "d9Xr8O", "gif", "", "Grug Characters: General 1 - 30 Rigged R6 Characters"], ["liminal-backrooms-level-editor", "32936767", "pB0vp2", "png", "$0.69", "Liminal: Backrooms Level Editor"], ["shred-season-goggles", "32615972", "T%2BAF1G", "png", "$0.55", "Shred Season Goggles"], ["cozy-christmas-accessories", "32603862", "7MWURM", "png", "$0.55", "Cozy Christmas Accessories"], ["summer-festival-avatars", "32561272", "S1B12Q", "png", "$0.83", "Summer Festival Avatars"], ["pixel-armory", "32506337", "xiM0IW", "png", "$0.69", "Pixel Armory: Weapons & Loot"], ["tidesandtackle", "32471554", "vMyFwm", "png", "", "Tides & Tackle"], ["grug-icon-studio", "32451372", "JbTXm4", "gif", "$0.27", "Grug Icon Studio"], ["bows-buns-blooms", "32410673", "%2BzXG2g", "png", "$0.83", "Bows, Buns & Blooms"], ["kawaii-critter-hats", "32408505", "fgUEov", "png", "$0.55", "Kawaii Critter Hats"], ["y2k-pastel-goth-headwear", "32408891", "I4Ix0%2F", "png", "$0.55", "Y2K & Pastel Goth Headwear"], ["winter-wonderland-hats", "32408275", "PWO%2Fxm", "png", "$0.55", "Winter Wonderland Hats"], ["grug-3d-4", "32331285", "CZ7P8%2B", "gif", "", "Grug 3D 4"], ["build-a-game", "31562217", "4JUG1s", "png", "", "Build a Game"], ["soluna-sunrise-to-sunset", "31520786", "XLc9rh", "png", "", "Soluna: Sunrise to Sunset"], ["pond-pals", "32287584", "EcgVNk", "png", "$0.83", "Pond Pals: Frogs & Axolotls"], ["loot-and-hatch", "32287599", "z5yHMr", "png", "$0.69", "Loot & Hatch"], ["tycoon-obby-kit", "32287615", "EusP%2F8", "png", "$0.55", "Tycoon & Obby Kit"], ["hats-headgear", "32287638", "m6vedb", "png", "$1.11", "Hats & Headgear"], ["mythic-pets", "32287651", "VtRPb8", "png", "$0.97", "Mythic Pets"], ["wings-capes-pet-gear", "32287666", "b0PqVE", "png", "$0.69", "Wings, Capes & Pet Gear"], ["pet-pals", "32287511", "FvPvDH", "png", "$1.39", "Pet Pals: Dogs, Cats & Critters"], ["brainrot-squad", "32287682", "qzTWZn", "png", "$1.39", "Brainrot Squad"], ["village-nature-props", "32287703", "h3XMnt", "png", "$0.97", "Village & Nature Props"], ["brainrot-mutations", "32287692", "1Ch0RC", "png", "$0.97", "Brainrot Mutations"], ["swords-of-time-2600-demo", "29603084", "%2BH2UX4", "png", "", "Swords of Time 2600 Demo"], ["roblox-voxel-terrain-generator", "19920206", "6HtRLv", "png", "$0.56", "Roblox Voxel Terrain Generator"], ["roblox-voxel-system", "19920055", "dmpKBD", "png", "$0.56", "Roblox Voxel Destruction System"]];   // [slug, cover id, cover hash, cover type, price, title]
-let shopLast = -1;
-function showShop(){
-  const a = $('shop'), img = $('shopImg');
-  let i; do i = Math.random() * SHOP.length | 0; while (SHOP.length > 1 && i === shopLast);
-  shopLast = i;
-  const [slug, id, hash, ext, price, title] = SHOP[i];
-  a.href = 'https://polysw.itch.io/' + slug;
-  $('shopT').textContent = title; $('shopPrice').textContent = price || 'Free'; img.alt = title;
-  img.onload = () => { a.hidden = false; };
-  img.onerror = () => { a.hidden = true; };          // offline: no card at all
-  img.src = 'https://img.itch.zone/' + btoa('img/' + id + '.' + ext) + '/315x250%23c/' + hash + '.' + ext;
+let shopLast = [];
+function showShop(){   // four different picks, none of the last four
+  const box = $('shop'), grid = $('shopGrid'), pool = SHOP.map((_, i) => i).filter(i => !shopLast.includes(i) || SHOP.length < 8), picks = [];
+  while (picks.length < 4 && pool.length) picks.push(pool.splice(Math.random() * pool.length | 0, 1)[0]);
+  shopLast = picks; grid.innerHTML = ''; box.hidden = true;
+  picks.forEach(i => {
+    const [slug, id, hash, ext, price, title] = SHOP[i];
+    const a = document.createElement('a'); a.className = 'sh'; a.hidden = true; a.target = '_blank'; a.rel = 'noopener';
+    a.href = 'https://polysw.itch.io/' + slug; a.title = title;
+    const cv = document.createElement('div'); cv.className = 'cv';
+    const img = new Image(); img.alt = title; img.draggable = false;
+    const pr = document.createElement('span'); pr.className = 'pr'; pr.textContent = price || 'Free';
+    const b = document.createElement('b'); b.textContent = title;
+    cv.append(img, pr); a.append(cv, b); grid.append(a);
+    img.onload = () => { a.hidden = false; box.hidden = false; };   // offline: those that don't load stay out, and with none, no card
+    img.src = 'https://img.itch.zone/' + btoa('img/' + id + '.' + ext) + '/315x250%23c/' + hash + '.' + ext;
+  });
 }
 $('gearBtn').onclick = () => setPanel(!panelOpen);
 /* "Close all menus": shown while any menu is open, in the scene beside the drawer */
@@ -1194,7 +1223,7 @@ $('bgCol').oninput = e => { S.set.bg = e.target.value.toUpperCase(); S.set.bgImg
 $('bgImgBtn').onclick = () => pick('bg');
 $('bgMod').onclick = () => bgModify(true);
 $('bgDone').onclick = () => bgModify(false);
-$('bgFit').onclick = () => { S.set.bgT = {x:0, y:0, s:1, r:0}; bgSync(); save(); };
+$('bgFit').onclick = () => { S.set.bgT = {x:0, y:0, s:1, r:0, sx:1, sy:1}; bgSync(); save(); };
 $('bgRot').oninput = e => { S.set.bgT.r = +e.target.value; bgSync(); save(); };
 $('bgScl').oninput = e => { S.set.bgT.s = e.target.value / 100; bgSync(); save(); };
 $('bgClr').onclick = () => { S.set.bgImg = false; BG = null; DB.del('img:bg'); save(); syncUI(); };
