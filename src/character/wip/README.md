@@ -44,7 +44,7 @@ wardrobe pieces and uploads work as they are.
 
 - **Hem:** where a top ends over the pants (0.875 m, or 1.10 with the short top) the shader draws a thin outline and a soft
   shadow just below it, so the top reads as a layer over the pants.
-- **Experimental short top** (Clothes → Experimental): a third UV set (`RobloxShort`, `TEXCOORD_2`, written by
+- **Short top, high pants** (on by default; Clothes → Experimental): a third UV set (`RobloxShort`, `TEXCOORD_2`, written by
   `uv_step.py` with `HEM` = 1.10) where everything below the hem belongs to the legs, so the pants run on from just above
   the butt. The page only switches the atlas to that UV set and its own bare shading (`bare-shading-short.png`).
 
@@ -53,6 +53,10 @@ wardrobe pieces and uploads work as they are.
 `CLIPS` in `wip.js`: idle, walk, run and wave loop; jump, slap and kick play once (or loop); death falls back and holds.
 Each is a function of how far through it is (0..1) that turns the joints in the character's own axes (`arm`, `leg`, `R`).
 The Move tab picks one, plays or pauses it, sets the speed, and its Position slider stops on any frame.
+Squash and stretch (`P.sq`) scales the whole figure from the floor. After every frame the page measures her legs on the
+skinned mesh (`lowest`) and lifts her if anything is under the floor. Death is measured all the way: she stumbles back
+windmilling, sits down hard, does two little butt bounces, tips over onto her back about her butt, and settles with her
+back, heels and hands on the floor (`solveDown` turns a limb until its lowest point touches).
 
 ## Footwear
 

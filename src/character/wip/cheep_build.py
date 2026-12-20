@@ -209,6 +209,8 @@ COLLAR_Z, HIP_Z = 1.47, 0.875
 SHORT_Z = 1.10      # the experimental short top's hem (just above the butt): a second clean line for the second layout
 for z_, zr, xr in ((COLLAR_Z, (1.30, 1.62), 0.26), (HIP_Z, (0.70, 1.05), 0.50), (SHORT_Z, (0.98, 1.22), 0.34)):
     fs=[f for f in bm.faces if f.material_index==0 and all(zr[0]<v.co.z<zr[1] and abs(v.co.x)<xr for v in f.verts)]
+    if z_ == SHORT_Z:   # the short top's hem: cut EVERY torso face that crosses the line (big ones too), so the hem is straight
+        fs = [f for f in bm.faces if f.material_index==0 and min(v.co.z for v in f.verts) < z_ < max(v.co.z for v in f.verts) and all(abs(v.co.x) < 0.6 for v in f.verts)]
     es={e for f in fs for e in f.edges}; vs={v for f in fs for v in f.verts}
     bmesh.ops.bisect_plane(bm, geom=list(vs)+list(es)+fs, plane_co=(0,0,z_), plane_no=(0,0,1))
 print("level cuts done")
