@@ -16,7 +16,7 @@ async function three(){
   return T3;
 }
 const M3 = window.GrugTuber3D = {ready:false, r:null, scene:null, cam:null, root:null, turn:null, model:null, mixer:null, idle:null, talk:null,
-  head:null, headQ:null, torso:null, torsoQ:null, face:null, mats:{}, hit:[], name:'', w:0, look:{y:0, p:0, r:0}, talkW:0, box:null};
+  head:null, headQ:null, torso:null, torsoQ:null, face:null, mats:{}, hit:[], name:'', w:0, look:{y:0, p:0, r:0}, k:{y:0, p:0, r:0}, trk:0, talkW:0, box:null};
 
 function glbJSON(u8){
   const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
@@ -82,17 +82,25 @@ function unload3(){
 const ease = (v, to, k) => v + (to - v) * k;
 /* the head's look: slow wandering turns that stay near the camera, or your own head when tracking */
 function look3(t, dt){
-  const s = t / 1000, a = 1 - Math.exp(-dt * 6), L = M3.look;
+  const s = t / 1000, L = M3.look;
+  // wandering: slow turns and tilts that stay near the camera
   let y = .09 * Math.sin(s * .31) + .05 * Math.sin(s * .83 + 1.3);
   let p = -.02 + .045 * Math.sin(s * .47 + 2.1);
   let r = .05 * Math.sin(s * .23 + .7) + .02 * Math.sin(s * .71);
-  p += .05 * lift * Math.max(0, Math.sin(s * 9));        // a small nod on the beat while talking
-  if (face && base && t - faceT < 700){
-    const f = .4 + S.set.follow;
-    y = clamp((face.yaw - base.yaw) * 1.8 * f, -.7, .7);
-    p = clamp((face.pitch - base.pitch) * 2.4 * f, -.45, .45);
-    r = clamp(-(face.roll - base.roll) * f, -.5, .5);
+  // your own head, when the camera sees you. A frame or two without a face keeps the last look (track() holds it),
+  // and losing you for good fades back to wandering over a second or so, so the head never snaps
+  const live = !!(face && base && t - faceT < 1500);
+  if (face && base){
+    const f = .4 + S.set.follow, K = M3.k;
+    K.y = clamp((face.yaw - base.yaw) * 1.8 * f, -.7, .7);
+    K.p = clamp((face.pitch - base.pitch) * 2.4 * f, -.45, .45);
+    K.r = clamp(-(face.roll - base.roll) * f, -.5, .5);
   }
+  M3.trk = ease(M3.trk, live ? 1 : 0, 1 - Math.exp(-dt * (live ? 4 : 1.2)));
+  const w = M3.trk, K = M3.k;
+  y = y * (1 - w) + K.y * w; p = p * (1 - w) + K.p * w; r = r * (1 - w) + K.r * w;
+  p += .1 * S.set.bounce * lift * Math.max(0, Math.sin(s * 9));   // a nod on the beat while talking, as big as Bounce
+  const a = 1 - Math.exp(-dt * 8);
   L.y = ease(L.y, y, a); L.p = ease(L.p, p, a); L.r = ease(L.r, r, a);
 }
 function draw3(t, dt){
@@ -103,8 +111,10 @@ function draw3(t, dt){
   const D = (H / 2) / Math.tan(T.MathUtils.degToRad(M3.cam.fov / 2));
   M3.cam.aspect = W / H; M3.cam.near = D / 20; M3.cam.far = D * 6; M3.cam.position.set(0, 0, D); M3.cam.lookAt(0, 0, 0); M3.cam.updateProjectionMatrix();
   const m = S.parts.model, u = H / 1000, k = m.s * u * 200 * tr.s;   // 200 units a stud: head, shoulders and arms, cut at the hips, at 100%
-  M3.root.position.set((m.x + tr.x * .5) * u, -.2 * H - (m.y + tr.y * .5) * u, 0);
-  M3.root.scale.setScalar(k);
+  // Bounce, as in 2D: a hop and a little stretch while you talk (0 keeps the character still but for the clips)
+  const hop = lift * S.set.bounce * 26 * u, st = lift * S.set.bounce * .05;
+  M3.root.position.set((m.x + tr.x * .5) * u, -.2 * H - (m.y + tr.y * .5) * u + hop, 0);
+  M3.root.scale.set(k * (1 - st * .5), k * (1 + st), k * (1 - st * .5));
   M3.turn.rotation.set(0, T.MathUtils.degToRad(m.r), 0);
   // clips: idle, blended into the talking clip while the mic hears you
   M3.talkW = ease(M3.talkW, speaking ? 1 : 0, 1 - Math.exp(-dt * 7));
@@ -166,11 +176,29 @@ async function tryModel(){
     await use3(buf, false);
   } catch (e) { console.warn(e); GRUG.toast("Couldn't load a model"); }
 }
-/* use a .tuber: show it, keep it for next time (not in the browser demo) */
-async function use3(buf, keep){
+/* use a .tuber: show it (the caller keeps it) */
+async function use3(buf){
   const name = await load3(buf);
   if (S.set.mode !== '3d'){ S.set.mode = '3d'; modeUI(); }
-  if (keep !== false && !DEMO) DB.set('tuber', buf);
-  S.set.tuber = name; save(); select(null);
+  S.set.tuber = name; save();
+  if (sel !== 'model') select(null);
   GRUG.toast(name, 1500);
+}
+/* a picture of the character as it stands now, for its tile (the same framing as the samples' pictures) */
+async function snap3(){
+  if (!M3.ready) return null;
+  const T = T3, r = M3.r, W0 = 240, H0 = 300;
+  const keep = {p:M3.root.position.clone(), s:M3.root.scale.clone(), y:M3.turn.rotation.y};
+  try {
+    r.setSize(W0, H0, false);
+    const cam = new T.PerspectiveCamera(22, W0 / H0, .1, 100);
+    M3.root.position.set(0, 0, 0); M3.root.scale.setScalar(1); M3.turn.rotation.set(0, -.45, 0); M3.root.updateMatrixWorld(true);
+    const box = new T.Box3(); M3.hit.forEach(o => box.expandByObject(o));
+    const c = box.getCenter(new T.Vector3()), size = box.getSize(new T.Vector3());
+    const d = (size.y * 1.12 / 2) / Math.tan(T.MathUtils.degToRad(11));
+    cam.position.set(c.x, c.y + size.y * .04, c.z + d); cam.lookAt(c);
+    r.render(M3.scene, cam);
+    return await new Promise(ok => r.domElement.toBlob(ok, 'image/webp', .9));
+  } catch (e) { return null; }
+  finally { M3.root.position.copy(keep.p); M3.root.scale.copy(keep.s); M3.turn.rotation.y = keep.y; r.setSize(1, 1, false); M3.box = null; }
 }

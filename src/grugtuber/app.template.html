@@ -78,7 +78,32 @@ select.g-input{min-height:2.4rem;padding:.4em .8em;font-size:var(--g-fs-sm);curs
 .go3d .g-cover{aspect-ratio:16/9;display:flex;align-items:flex-end;justify-content:center;gap:0;padding:0 .4rem}
 .go3d .g-cover img{height:92%;width:auto;flex:0 1 auto;min-width:0;object-fit:contain;margin:0 -.9rem;position:relative}
 .go3d .g-title{font-size:var(--g-fs-lg)}
-.go3d .g-btn{width:100%}
+.go3d>*{min-width:0}
+.go3d .g-btn{width:100%;max-width:100%;box-sizing:border-box;min-width:0;padding-inline:.8rem;white-space:normal;text-align:center;line-height:1.15}
+.go3d .tryWrap{display:grid;grid-template-rows:1fr;margin-top:0;opacity:1;transition:grid-template-rows var(--g-dur-3) var(--g-ease),margin-top var(--g-dur-3) var(--g-ease),opacity var(--g-dur-2) var(--g-ease)}
+.go3d .tryWrap>div{min-height:0;overflow:hidden;padding:.1rem}
+body.m3d .go3d .tryWrap{grid-template-rows:0fr;margin-top:-.65rem;opacity:0;pointer-events:none}
+
+/* "Close all menus": in the scene, opposite the settings button */
+.closeAll{position:fixed;top:1rem;left:1rem;z-index:21;box-shadow:var(--g-sh-1);transition:left var(--g-dur-3) var(--g-ease),opacity var(--g-dur-2) var(--g-ease),transform var(--g-dur-2) var(--g-ease)}
+.closeAll.low{top:auto;bottom:1rem;left:50%!important;right:auto!important;translate:-50% 0}
+.closeAll.off{opacity:0;transform:scale(.85);pointer-events:none}
+
+/* the 3D characters, in the character's menu */
+.pop.wide{width:19.5rem}
+.chars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;max-height:15.5rem;overflow-y:auto;padding:.5rem;margin:0 -.2rem;border-radius:var(--g-r-lg);background:var(--g-bg-2);overscroll-behavior:contain}
+.chars[hidden]{display:none}
+.ch{position:relative;display:grid;gap:.2rem;justify-items:center;align-content:start;border:0;padding:.3rem .2rem .35rem;border-radius:var(--g-r-md);background:var(--g-surface);color:var(--g-text-2);font:700 .68rem/1.1 var(--g-font);cursor:pointer;
+  transition:box-shadow var(--g-dur-1),transform var(--g-dur-1) var(--g-ease)}
+.ch img,.ch .ph{width:100%;aspect-ratio:4/5;object-fit:contain;display:block}
+.ch .ph{display:grid;place-items:center;font-size:1.6rem;color:var(--g-muted)}
+.ch span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch:hover{box-shadow:inset 0 0 0 var(--g-bw) var(--g-accent)}
+.ch.on{box-shadow:inset 0 0 0 .19rem var(--g-accent);color:var(--g-text)}
+.ch.imp{color:var(--g-text)}
+.ch .x{position:absolute;top:.15rem;right:.15rem;width:1.4rem;height:1.4rem;display:grid;place-items:center;border:0;border-radius:99px;background:var(--g-surface-3);color:var(--g-text);font-size:.75rem;cursor:pointer;opacity:0;transition:opacity var(--g-dur-1)}
+.ch:hover .x,.ch .x:focus-visible{opacity:1}
+.chars.busy{pointer-events:none;opacity:.6}
 @media (max-width:899px){.go3d{display:none}}
 .webnote{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%) rotate(-1.5deg);z-index:30}
 .webnote .g-sticker{transform:none}
@@ -86,7 +111,7 @@ select.g-input{min-height:2.4rem;padding:.4em .8em;font-size:var(--g-fs-sm);curs
 .webnote .g-sticker>span{font-size:var(--g-fs-md);padding:.5em .8em .45em}
 
 /* selected-part popover */
-.pop{position:fixed;left:0;top:0;z-index:15;width:16.5rem;display:grid;gap:.75rem;padding:.75rem .9rem .9rem;border-radius:var(--g-r-xl);
+.pop{position:fixed;left:0;top:0;z-index:22;width:16.5rem;display:grid;gap:.75rem;padding:.75rem .9rem .9rem;border-radius:var(--g-r-xl);
   background:var(--g-surface);color:var(--g-text);box-shadow:var(--g-sh-2),inset 0 0 0 var(--g-bw) var(--g-line-soft);animation:g-pop var(--g-dur-2) var(--g-ease-bounce) both}
 .pop .row{display:flex;align-items:center;gap:.5rem}
 .pop .row b{flex:1;font:800 var(--g-fs-md)/1.2 var(--g-font)}
@@ -135,16 +160,19 @@ body.m3d .only2d{display:none!important}
   <button class="g-btn g-btn--icon g-btn--primary" id="gearBtn" data-g-tip="Settings" aria-label="Settings"><i data-g-icon="cog"></i></button>
 </div>
 
+<button class="g-btn g-btn--sm g-btn--primary closeAll off" data-g-accent="red" id="closeAll" type="button"><i data-g-icon="cross"></i>Close all menus</button>
+
 <div class="pop" id="pop" hidden role="dialog" aria-labelledby="popT">
   <div class="row"><b id="popT">Body</b><button class="g-btn g-btn--ghost g-btn--icon g-btn--sm" id="popX" aria-label="Close"><i data-g-icon="cross"></i></button></div>
   <div class="slots" id="slots"></div>
   <div class="pool" id="pool" hidden></div>
+  <div class="chars" id="chars" hidden></div>
   <label class="sl"><i data-g-icon="rotate" aria-label="Rotation"></i><input class="g-range" id="rot" type="range" min="-180" max="180" step="1"><output id="rotV"></output></label>
   <label class="sl"><i data-g-icon="resize" aria-label="Scale"></i><input class="g-range" id="scl" type="range" min="10" max="400" step="1"><output id="sclV"></output></label>
 </div>
 
 <aside class="panel" id="panel" aria-label="Settings">
-  <div class="phead"><span data-g-logo="tile" data-g-scheme="light"></span><b>GrugTuber</b><div class="g-seg" id="modeSeg" role="group" aria-label="2D or 3D"><button type="button" data-m="2d">2D</button><button type="button" data-m="3d">3D</button></div><button class="g-btn g-btn--ghost g-btn--icon g-btn--sm" id="panelX" aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <div class="phead"><span data-g-logo="tile" data-g-scheme="light"></span><b>GrugTuber</b><div class="g-seg" id="modeSeg" role="group" aria-label="2D or 3D"><button type="button" data-m="2d">2D</button><button type="button" data-m="3d">3D</button></div></div>
 
   <section class="sec">
     <h3><i data-g-icon="microphone"></i>Mic<input type="checkbox" class="g-switch" id="micSw" aria-label="Mic"></h3>
@@ -207,6 +235,7 @@ body.m3d .only2d{display:none!important}
 </aside>
 
 <input type="file" id="imgPick" accept="image/*" hidden>
+<input type="file" id="tuberPick" accept=".tuber" hidden>
 <input type="file" id="cfgPick" accept=".json,.tuber,application/json" hidden>
 
 <div class="choose" id="choose" hidden>
@@ -218,7 +247,7 @@ body.m3d .only2d{display:none!important}
   <div class="g-cover" data-g-accent="yellow" id="go3dArt"></div>
   <h4 class="g-title"><b>Need to go 3D?</b> <span class="g-by">Works with Grug avatars</span></h4>
   <a class="g-btn g-btn--primary" data-g-accent="yellow" href="https://polysw.itch.io/grug-characters-general-1" target="_blank" rel="noopener"><i data-g-icon="person"></i>Get Grug Character Creator</a>
-  <button class="g-btn" type="button" id="tryBtn"><i data-g-icon="play"></i>Try a model</button>
+  <div class="tryWrap"><div><button class="g-btn" type="button" id="tryBtn"><i data-g-icon="play"></i>Try a model</button></div></div>
 </aside>
 
 <!--@KIT_SCRIPTS@-->
@@ -426,7 +455,7 @@ function relayout(key, before){
 const cv = $('stage'), ctx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
 function resize(){ DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
-addEventListener('resize', () => { resize(); if (sel) placePop(); }); resize();
+addEventListener('resize', () => { resize(); if (sel) placePop(); menusUI(); }); resize();
 
 /* live state */
 const tr = {x:0, y:0, r:0, s:1};          // smoothed head-follow offset
@@ -604,14 +633,14 @@ let pickKey = null;
 function select(p){
   if (p && p === sel && !popEl.hidden) return;          // clicking the same part again keeps the menu where it is
   sel = p; popState = null; popIdx = 0;
-  if (!p){ popEl.hidden = true; return; }
-  openPop(p); placePop();
+  if (!p){ popEl.hidden = true; menusUI(); return; }
+  openPop(p); placePop(); menusUI();
 }
 /* the menu opens beside the part once, then stays put */
 function placePop(){
   if (!sel || (sel !== 'model' && !PM[sel])) return;
   const q = corners(sel), xs = q.map(c => c.x), ys = q.map(c => c.y);
-  const pw = popEl.offsetWidth, ph = popEl.offsetHeight, L = panelOpen ? panel.offsetWidth : 0;
+  const pw = popEl.offsetWidth, ph = popEl.offsetHeight, L = panelOpen && W - panel.offsetWidth >= pw + 16 ? panel.offsetWidth : 0;   // no room beside the drawer (a phone): over it
   let x = Math.max(...xs) + 16;
   if (x + pw > W - 8) x = Math.min(...xs) - 16 - pw;
   x = clamp(x, L + 8, Math.max(L + 8, W - pw - 8));
@@ -673,6 +702,7 @@ function openPop(p){
     pool.append(add);
     dropTarget(pool, key);
   }
+  charGrid(p === 'model');
   popSync();
   if (popEl.hidden) popEl.hidden = false;
   keepOnScreen();
@@ -767,7 +797,7 @@ function track(t){
   lastVT = vid.currentTime;
   let r; try { r = fl.detectForVideo(vid, t); } catch (e) { return; }
   const L = r.faceLandmarks && r.faceLandmarks[0];
-  if (!L){ face = null; return; }
+  if (!L) return;                         // a missed frame: keep the last face, which ages (faceT)
   const bs = {}; ((r.faceBlendshapes && r.faceBlendshapes[0] && r.faceBlendshapes[0].categories) || []).forEach(c => bs[c.categoryName] = c.score);
   const a = P(L, 33), b = P(L, 263), l = a.x < b.x ? a : b, rr = a.x < b.x ? b : a;
   const n = P(L, 1), e1 = P(L, 234), e2 = P(L, 454);
@@ -792,7 +822,7 @@ function track(t){
 }
 function follow(t, dt){
   let tx = 0, ty = 0, trr = 0, ts = 1;
-  const live = face && base && t - faceT < 700;
+  const live = face && base && t - faceT < 1500;
   if (live){
     const f = S.set.follow;
     tx = ((face.x - base.x) * 1300 + (face.yaw - base.yaw) * 260) * f;
@@ -808,8 +838,8 @@ function follow(t, dt){
     else if (expr === 'angry' && zd > .6) c = 'angry';
     if (c !== exprCand){ exprCand = c; exprSince = t; }
     if (c !== expr && t - exprSince > 90) setExpr(c);
-  } else if (expr !== 'neutral' && (!face || t - faceT > 700)) setExpr('neutral');
-  const a = 1 - Math.exp(-dt * 14);
+  } else if (expr !== 'neutral' && (!face || t - faceT > 1500)) setExpr('neutral');
+  const a = 1 - Math.exp(-dt * (live ? 14 : 2));   // lost you: drift back slowly, never snap
   tr.x += (tx - tr.x) * a; tr.y += (ty - tr.y) * a; tr.r += (trr - tr.r) * a; tr.s += (ts - tr.s) * a;
 }
 function setExpr(x){
@@ -841,7 +871,7 @@ let panelOpen = false;
 const panel = $('panel');
 function setPanel(on){
   if (on && !panelOpen) showShop();
-  panelOpen = on; panel.classList.toggle('on', on); go3dUI();
+  panelOpen = on; panel.classList.toggle('on', on); go3dUI(); menusUI();
   if (on){ syncUI(); devices(); }
   wake();
 }
@@ -861,7 +891,15 @@ function showShop(){
   img.src = 'https://img.itch.zone/' + btoa('img/' + id + '.' + ext) + '/315x250%23c/' + hash + '.' + ext;
 }
 $('gearBtn').onclick = () => setPanel(!panelOpen);
-$('panelX').onclick = () => setPanel(false);
+/* "Close all menus": shown while any menu is open, in the scene beside the drawer */
+function menusUI(){
+  const b = $('closeAll'), open = panelOpen || !popEl.hidden;
+  b.classList.toggle('off', !open);
+  const pw = panelOpen ? panel.offsetWidth : 0;
+  b.classList.toggle('low', W < 600);   // a phone: at the bottom, over everything
+  b.style.left = `calc(${pw}px + 1rem)`;
+}
+$('closeAll').onclick = () => { select(null); setPanel(false); };
 $('fsBtn').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); };
 
 const pct = v => Math.round(v * 100) + '%', sec = v => (+v).toFixed(1) + ' s';
@@ -997,13 +1035,24 @@ async function setMode(m){
   if (m !== '2d' && m !== '3d') return;
   S.set.mode = m; save(); select(null); modeUI();
   if (m === '3d' && !M3.ready) await start3();
+  if (m === '3d' && M3.ready){ await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); if (S.set.mode === '3d') select('model'); }
 }
-/* 3D opens your own .tuber if you have one here, otherwise a sample */
+/* 3D opens the character picked last: one of yours (kept in this browser) or a sample */
+let MINE = [];      // [{id, name, buf, pic (Blob), url}], your imported .tubers
+const curId = () => String(S.set.src).startsWith('mine:') ? String(S.set.src).slice(5) : null;
+async function loadMine(){
+  try {
+    let list = await DB.get('tubers');
+    if (!list){ const old = await DB.get('tuber'); list = old ? [{id:'a', name:S.set.tuber || 'My character', buf:old, pic:null}] : []; if (old && S.set.src === 'mine') S.set.src = 'mine:a'; }
+    MINE = list.map(t => Object.assign(t, {url:t.pic ? URL.createObjectURL(t.pic) : ''}));
+  } catch (e) { MINE = []; }
+}
+const keepMine = () => { if (!DEMO) DB.set('tubers', MINE.map(({id, name, buf, pic}) => ({id, name, buf, pic}))); };
 async function start3(){
   try {
-    const mine = S.set.src === 'mine' ? await DB.get('tuber') : null;
-    if (mine){ await load3(mine); return; }
-    const list = await samples(); sampleAt = (Number(S.set.src) || 0) % list.length;
+    const id = curId(), mine = id && MINE.find(t => t.id === id);
+    if (mine){ await load3(mine.buf); return; }
+    const list = await samples(); sampleAt = (Number(S.set.src) || 0) % list.length; S.set.src = sampleAt;
     await load3(await fetchFirst(list[sampleAt].file));
   } catch (e) { console.warn(e); GRUG.toast("Couldn't load the 3D character"); }
 }
@@ -1011,14 +1060,58 @@ document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => setM
 function go3dUI(){ $('go3d').classList.toggle('off', !panelOpen); }
 $('tryBtn').onclick = async () => {
   if (S.set.mode !== '3d'){ S.set.mode = '3d'; modeUI(); }
-  await tryModel(); S.set.src = sampleAt; save();
+  await tryModel(); S.set.src = sampleAt; save(); select('model');
 };
-/* a .tuber from the Avatar Maker: Load, or dropped anywhere on the app */
+/* a .tuber from the Avatar Maker: the + tile, Load, or dropped anywhere on the app. It joins your characters */
 async function openTuber(file){
-  try { await use3(await file.arrayBuffer()); S.set.src = 'mine'; save(); }
-  catch (e) { GRUG.toast(e && e.message === '2d' ? "That's a 2D game character" : "Couldn't open that .tuber"); }
+  let buf;
+  try { buf = await file.arrayBuffer(); await use3(buf); }
+  catch (e) { GRUG.toast(e && e.message === '2d' ? "That's a 2D game character" : "Couldn't open that .tuber"); return; }
+  const t = {id:Date.now().toString(36), name:M3.name, buf, pic:await snap3()};
+  t.url = t.pic ? URL.createObjectURL(t.pic) : '';
+  MINE.unshift(t); keepMine();
+  S.set.src = 'mine:' + t.id; save();
+  if (sel === 'model') charGrid(true);
 }
-addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f && /\.tuber$/i.test(f.name)){ e.preventDefault(); openTuber(f); } });
+$('tuberPick').onchange = e => { const f = e.target.files[0]; if (f) openTuber(f); };
+async function pickChar(src){
+  if (String(src) === String(S.set.src) && M3.ready) return;
+  const grid = $('chars'); grid.classList.add('busy');
+  try {
+    if (String(src).startsWith('mine:')){ const t = MINE.find(x => 'mine:' + x.id === src); if (t) await use3(t.buf); }
+    else { const list = await samples(); sampleAt = +src; await use3(await fetchFirst(list[sampleAt].file)); }
+    S.set.src = src; save();
+  } catch (e) { console.warn(e); GRUG.toast("Couldn't load that character"); }
+  grid.classList.remove('busy'); charGrid(true);
+}
+function removeMine(id){
+  const i = MINE.findIndex(t => t.id === id); if (i < 0) return;
+  const [t] = MINE.splice(i, 1); if (t.url) URL.revokeObjectURL(t.url); keepMine();
+  if (S.set.src === 'mine:' + id) pickChar(0); else charGrid(true);
+}
+/* the grid in the character's menu: +, yours, then the free ones */
+function charGrid(on){
+  const g = $('chars'); g.hidden = !on; popEl.classList.toggle('wide', on); if (!on) return;
+  const top = g.scrollTop; g.innerHTML = '';
+  const tile = (label, src, pic, onX) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ch' + (String(src) === String(S.set.src) ? ' on' : '');
+    const im = pic ? Object.assign(document.createElement('img'), {src:pic, alt:''}) : Object.assign(document.createElement('div'), {className:'ph', innerHTML:GRUG.icon('person')});
+    const sp = document.createElement('span'); sp.textContent = label; b.append(im, sp); b.title = label;
+    b.onclick = () => pickChar(src);
+    if (onX){ const x = document.createElement('span'); x.className = 'x'; x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Remove ' + label); x.innerHTML = GRUG.icon('cross');
+      x.onclick = e => { e.stopPropagation(); onX(); }; b.append(x); }
+    g.append(b);
+  };
+  const add = document.createElement('button'); add.type = 'button'; add.className = 'ch imp'; add.setAttribute('aria-label', 'Import a .tuber');
+  add.innerHTML = '<div class="ph">' + GRUG.icon('plus') + '</div><span>Import</span>';
+  add.onclick = () => { $('tuberPick').value = ''; $('tuberPick').click(); };
+  g.append(add);
+  MINE.forEach(t => tile(t.name.split(' the ')[0], 'mine:' + t.id, t.url, () => removeMine(t.id)));
+  const base = SAMPLE_BASES[location.protocol === 'file:' ? 1 : 0];
+  (SAMPLES || []).forEach((it, i) => tile(it.name.split(' the ')[0], i, new URL(it.preview, base).href));
+  if (!SAMPLES) samples().then(() => { if (sel === 'model') charGrid(true); }).catch(() => {});
+  g.scrollTop = top;
+}
 function art3(){   // the samples' pictures on the 3D cover and the card
   samples().then(list => {
     $('c3d').src = new URL(list[0].preview, SAMPLE_BASES[location.protocol === 'file:' ? 1 : 0]).href;
@@ -1125,12 +1218,13 @@ if (window.GRUGTUBER_WEB){   // the itch.io copy: everything works, nothing is k
     BG = (await decodeAll(asList(await DB.get('img:bg')).slice(0, 1)))[0] || null;
   } catch (e) {}
   if (S.set.bgImg && !BG) S.set.bgImg = false;
+  await loadMine();
   GRUG.favicon('light');
   syncUI(); modeUI(); art3();
   requestAnimationFrame(loop);
   const m = await askMode();
-  await setMode(m);
   setPanel(true);
+  await setMode(m);
   if (S.set.mic) startMic();
   if (S.set.cam) startCam();
 })();
