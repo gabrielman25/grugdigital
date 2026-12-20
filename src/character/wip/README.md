@@ -9,6 +9,7 @@ A cel-shaded, black-outlined body with shape sliders, built from a bought avatar
 | `wip.js` | the scene, the sliders, the clothes, the head and accessories, posing, Export / Import |
 | `body.glb` | the body: written by the scripts here (Blender), 26 shape keys, two UV sets |
 | `foot.png` | the owner's foot drawing, padded (loaded straight from here: Blender's exporter darkens it) |
+| `bare-shading.png` | the naked texture's painted shading baked into the shirt / pants layout (grey, white = none): `bake_shade.py` |
 | `default.json` | the character the page starts as: a file saved with **Export** (see below) |
 
 ## Building `body.glb`
@@ -25,6 +26,18 @@ the pants template at x 585, a skin column at 1170 and a clear one at 1180. `wip
 Wardrobe (`character/wardrobe/wardrobe.json`, `character/looks/`), so new shirts and pants show up with no work.
 
 Every shape key in the file is stored at full strength; `wip.js` sets all of them to 0 on load and then applies the sliders.
+
+## Shading
+
+The shirt and pants areas (the atlas left of x 1170) are drawn flat: no cel steps, which darkened whole faces. Their
+shading is the naked texture's own painted shading, multiplied over the skin colour, so the default **Bare** body shows
+it and a shirt or pants picture with see-through parts lets it through, the way Roblox clothing works. Hands, neck,
+feet, head and extras keep the toon light. After a new `body.glb`, re-bake:
+
+    python3 bake_shade.py ../../../character/wip/body.glb cheepNEKKID.png ../../../character/wip/bare-shading.png
+
+The Clothes tab's **Bare shirt and pants templates** button saves the two 585 x 559 templates in the current skin
+colour with that shading: paint over them and load them back with My shirt / My pants template.
 
 ## The head and accessories
 

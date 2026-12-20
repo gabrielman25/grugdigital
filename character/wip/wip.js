@@ -77,14 +77,29 @@ const atlas = el('canvas', { width: AW, height: AH }), actx = atlas.getContext('
 const atlasTex = new THREE.CanvasTexture(atlas);
 Object.assign(atlasTex, { flipY: false, colorSpace: THREE.SRGBColorSpace, channel: 1, anisotropy: 4 });
 const state = { tone: '#ffaa60', nail: '#ff0000', sandals: false, shirt: null, pants: null, top: null, bottom: null, toes: 'As drawn', strap: '#2F4BE0', soleColor: '#f1ece0', shirtData: null, pantsData: null };
+let bareShade = null;   // the naked texture's painted shading, baked into the shirt / pants layout (white = none)
 function paintAtlas() {
   actx.clearRect(0, 0, AW, AH);
   actx.fillStyle = state.tone; actx.fillRect(0, 0, CLEAR_X, AH);              // bare skin under everything
+  if (bareShade) { actx.globalCompositeOperation = 'multiply'; actx.drawImage(bareShade, 0, 0); actx.globalCompositeOperation = 'source-over'; }
   if (state.pants) { actx.drawImage(state.pants, 585, 0, 585, 559);                // the legs
     const [x, y, w, h] = TORSO_BOX; actx.drawImage(state.pants, x, y, w, h, x, y, w, h); }   // the pants' torso, under the shirt
   if (state.shirt) actx.drawImage(state.shirt, 0, 0, 585, 559);
   actx.fillStyle = state.tone; actx.fillRect(SKIN_X, 0, 10, AH);
   atlasTex.needsUpdate = true;
+}
+// the Roblox template's rectangles (585 x 559): what a downloaded bare template keeps
+const T_TORSO = [[231, 74, 128, 128], [427, 74, 128, 128], [165, 74, 64, 128], [361, 74, 64, 128], [231, 8, 128, 64], [231, 204, 128, 64]];
+const T_LIMBS = [[19, 355, 262, 128], [217, 289, 64, 64], [217, 485, 64, 64], [308, 355, 262, 128], [308, 289, 64, 64], [308, 485, 64, 64]];
+function bareTemplate(kind) {     // the skin colour with the body's shading, cut to the template's rectangles
+  const c = el('canvas', { width: 585, height: 559 }), x = c.getContext('2d');
+  const full = el('canvas', { width: 1170, height: 559 }), f = full.getContext('2d');
+  f.fillStyle = state.tone; f.fillRect(0, 0, 1170, 559);
+  if (bareShade) { f.globalCompositeOperation = 'multiply'; f.drawImage(bareShade, 0, 0); }
+  const off = kind === 'pants' ? 585 : 0;
+  for (const [rx, ry, rw, rh] of T_TORSO) x.drawImage(full, rx, ry, rw, rh, rx, ry, rw, rh);          // the torso is drawn from the shirt half
+  for (const [rx, ry, rw, rh] of T_LIMBS) x.drawImage(full, rx + off, ry, rw, rh, rx, ry, rw, rh);
+  return c;
 }
 const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
@@ -120,6 +135,11 @@ const bodyParts = [body, foot, sole, strap].filter(Boolean), sandalParts = [sole
   footTex = new THREE.CanvasTexture(c); Object.assign(footTex, { flipY: false, colorSpace: THREE.SRGBColorSpace, anisotropy: 4 });
   foot.material = new THREE.MeshToonMaterial({ map: footTex, gradientMap: ramp }); }
 body.material = new THREE.MeshToonMaterial({ map: atlasTex, gradientMap: ramp, alphaTest: 0.5 });   // clothes on the second UV map
+// the shirt and pants areas are drawn flat (no cel steps: they darkened whole faces); hands and neck keep the toon light
+body.material.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>',
+  `if (vMapUv.x < ${(SKIN_X / AW).toFixed(5)}) outgoingLight = diffuseColor.rgb;\n#include <opaque_fragment>`); };
+try { bareShade = await loadImg('./bare-shading.png'); } catch (e) { console.warn('bare shading', e); }
+paintAtlas();
 const soleMat = new THREE.MeshToonMaterial({ color: '#f1ece0', gradientMap: ramp });
 const strapMat = new THREE.MeshToonMaterial({ color: '#2F4BE0', gradientMap: ramp });
 // the sandal's bottom is pinned flat to one plane per foot (soleFlag.x: 0.25 left / 0.75 right; .y: 0.05 bottom, 0.5 side, 0.95 top)
@@ -314,7 +334,7 @@ async function wardrobe() {
     const pick = async (b, id) => { btns.forEach(x => x.classList.toggle('is-on', x === b)); state[kind === 'shirt' ? 'top' : 'bottom'] = id;
       const it = items.find(x => x.id === id);
       try { state[kind] = it ? await loadImg(tpl(it, file)) : null; paintAtlas(); } catch (e) { toast('That one did not load'); } };
-    const none = el('button', { title: 'None', innerHTML: '<span class="wb-none">None</span>' }); none.onclick = () => pick(none, null); host.append(none); btns.push(none);
+    const none = el('button', { title: 'Bare', innerHTML: '<span class="wb-none">Bare</span>' }); none.onclick = () => pick(none, null); host.append(none); btns.push(none);
     for (const it of items) {
       const b = el('button', { title: it.name }, el('img', { src: `/character/wardrobe/${it.id}/${pictureOf}`, alt: it.name, loading: 'lazy' }));
       b.onclick = () => pick(b, it.id); host.append(b); btns.push(b);
@@ -329,9 +349,14 @@ async function wardrobe() {
     (kind === 'shirt' ? tops : bottoms).clear(); paintAtlas(); };
   WARD.pick = (kind, id) => { state[kind + 'Data'] = null; const g = kind === 'shirt' ? tops : bottoms; if (id) g.pick(id); else g.none(); };
   own($('#ownShirt'), 'shirt', tops); own($('#ownPants'), 'pants', bottoms);
-  const first = items.find(x => x.id === 'look-grug') || items[0];
-  if (first) { tops.pick(first.id); bottoms.pick(first.id); }
+  tops.none(); bottoms.none();      // the bare body is the default: the naked texture's shading in the skin colour
 }
+$('#getTemplates').onclick = () => {
+  for (const kind of ['shirt', 'pants']) {
+    const a = el('a', { href: bareTemplate(kind).toDataURL('image/png'), download: `bare-${kind}-template.png` }); document.body.append(a); a.click(); a.remove();
+  }
+  toast('Saved bare-shirt-template.png and bare-pants-template.png');
+};
 const WARD = {};
 const wardrobeReady = wardrobe();
 
@@ -502,7 +527,7 @@ const _wp = new THREE.Vector3();
 $('#stats').textContent = `${bodyParts.reduce((t, m) => t + m.geometry.index.count / 3, 0).toLocaleString()} triangles`;
 status('');
 const clock = new THREE.Clock();
-window.__wip = { pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook,
+window.__wip = { pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
   render: () => { animate(); controls.update(); renderer.render(scene, camera); } };
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
