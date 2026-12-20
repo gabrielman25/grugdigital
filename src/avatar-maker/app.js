@@ -223,6 +223,83 @@ document.addEventListener('click', e => {
   if (!a) return; e.preventDefault(); e.stopImmediatePropagation(); sketch();
 }, true);
 
+/* ---------- .tuber: this avatar as a 3D VTuber for GrugTuber (grugdigital.com/grugtuber/) ----------
+   The R6 .glb from the Downloads card (same model, clothes, hair, pieces and clips), with four faces on the Head as
+   KHR_materials_variants: neutral, blink, talk, talk_blink. They are drawn by the studio's own face (its face is
+   redrawn into window.HEAD_FACE on the next frame after C.ANIM is marked dirty: the picked eyes, brows and mouth and
+   the studio's own blink), with a talking mouth picked for the chosen mouth. The file also
+   carries the GRUG_tuber extension and lists it in extensionsRequired, so other glTF readers refuse it and only
+   GrugTuber opens it. A head painted in Gemini (state.head) or a picked face picture keeps its one face. */
+const TUBER_FACES = ['neutral', 'blink', 'talk', 'talk_blink'];
+const TALK_FOR = { 1: 2, 2: 4, 4: 2, 8: 4 };   // mouth index → the mouth it talks with; any other → 2, "big open laugh"
+const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+async function faceShot(blink, mouth) {   // the studio draws the face; this copies it
+  const A = C.ANIM; A.blinkDur = 1; A.blinkT = blink ? .5 : 9; C.D.mouth.i = mouth; A.browUp = 9; A.dirty = true;
+  await frame();
+  const f = window.HEAD_FACE, c = cnv(f.width, f.height); c.getContext('2d').drawImage(f, 0, 0); c.faceW = f.faceW; return c;
+}
+function glbJoin(j, bin) {
+  const pad = n => (4 - n % 4) % 4; j.buffers = [{ byteLength: bin.byteLength }];
+  const js = new TextEncoder().encode(JSON.stringify(j)), jl = js.length + pad(js.length), bl = bin.byteLength + pad(bin.byteLength);
+  const out = new Uint8Array(28 + jl + bl), dv = new DataView(out.buffer);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, out.length, true);
+  dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true); out.set(js, 20); out.fill(32, 20 + js.length, 20 + jl);
+  dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004E4942, true); out.set(bin, 28 + jl); return out;
+}
+function glbSplit(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), n = dv.getUint32(12, true);
+  return { j: JSON.parse(new TextDecoder().decode(u8.subarray(20, 20 + n))), bin: u8.slice(28 + n, 28 + n + dv.getUint32(20 + n, true)) };
+}
+async function tuberBlob() {
+  if (!state.shirt) { try { build(); } catch (e) {} }
+  const rgb = hexRgb(($q('#skin') || {}).value || '#f2c39a');
+  const parts = !state.head && window.HEAD_FACE instanceof HTMLCanvasElement && C.ANIM && C.D && C.FACE;
+  const E0 = EMOTIONS, H0 = state.head, F0 = window.HEAD_FACE, A = C.ANIM || {};
+  const keep = { t: A.blinkT, d: A.blinkDur, m: C.D && C.D.mouth.i };
+  let faces = ['open'], out;
+  try {
+    if (parts) {
+      const m = C.FACE.mouth.i, talk = TALK_FOR[m] != null ? TALK_FOR[m] : (m === 2 ? 4 : 2), heads = {}, shots = {};
+      shots.neutral = await faceShot(0, m); shots.blink = await faceShot(1, m); shots.talk = await faceShot(0, talk); shots.talk_blink = await faceShot(1, talk);
+      A.blinkT = keep.t; A.blinkDur = keep.d; C.D.mouth.i = keep.m; A.dirty = true;
+      for (const k of TUBER_FACES) { window.HEAD_FACE = shots[k]; heads[k] = headTex(rgb); }
+      window.HEAD_FACE = F0;
+      state.head = Object.assign({ open: heads.neutral }, heads); EMOTIONS = TUBER_FACES.slice(); faces = TUBER_FACES;
+    }
+    out = await window.buildCharacterGLB();
+  } finally {
+    EMOTIONS = E0; state.head = H0; window.HEAD_FACE = F0;
+    if (C.D) { A.blinkT = keep.t; A.blinkDur = keep.d; C.D.mouth.i = keep.m; A.dirty = true; }
+  }
+  const u8 = out instanceof Blob ? new Uint8Array(await out.arrayBuffer()) : new Uint8Array(out.buffer || out);
+  const { j, bin } = glbSplit(u8), clips = (j.animations || []).map(a => a.name), name = (look => look.name || 'My avatar')(S.get());
+  j.extensions = Object.assign({}, j.extensions, { GRUG_tuber: { version: 1, app: 'GrugTuber', name, faces, head: 'Head',
+    idle: clips.includes('Idle_Loop') ? 'Idle_Loop' : null, talk: clips.includes('Idle_Talking_Loop') ? 'Idle_Talking_Loop' : null,
+    made: 'Grug Avatar Maker', about: 'A Grug character for GrugTuber (grugdigital.com/grugtuber/). Faces are KHR_materials_variants on the Head.' } });
+  j.extensionsUsed = [...new Set([...(j.extensionsUsed || []), 'GRUG_tuber'])];
+  j.extensionsRequired = [...new Set([...(j.extensionsRequired || []), 'GRUG_tuber'])];
+  return new Blob([glbJoin(j, bin)], { type: 'application/vnd.grugdigital.tuber' });
+}
+{ const g = $q('#dlGLB');
+  if (g) {
+    const b = document.createElement('button'); b.id = 'dlTuber'; b.type = 'button'; b.className = 'g-btn full'; b.style.marginTop = '.6rem';
+    b.innerHTML = `${icon('video_camera')}GrugTuber VTuber (.tuber)`; b.title = 'Your avatar as a 3D VTuber for GrugTuber';
+    g.after(b); hydrate(b);
+    b.addEventListener('click', async () => {
+      if (DEMO) return demoBlock();
+      b.disabled = true;
+      try {
+        const blob = await tuberBlob(), n = safeName().replace(/\.grugavatar$/, '.tuber');
+        const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = n;
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 8000);
+        toast('Saved ' + n + ': open it in GrugTuber');
+      } catch (e) { console.error(e); toast("Couldn't make the .tuber"); }
+      finally { b.disabled = false; }
+    });
+  }
+}
+window.GrugTuberExport = tuberBlob;   // for tests and agents: resolves to the .tuber Blob
+
 /* ---------- words that belong to the website, said for the app ---------- */
 { const p = $q('#s3 .pg-head p'); if (p) p.textContent = 'Take it to Roblox Studio, Blender, Godot or Unity.'; }
 
