@@ -86,6 +86,8 @@ h2{margin:30px 0 14px;font:850 clamp(22px,4vw,28px)/1.1 var(--g-font);letter-spa
 .sheet .side{position:absolute;top:calc(50% - 28px);width:56px;height:56px;font-size:24px;z-index:1}
 .sheet .side.prev{left:16px}.sheet .side.next{right:16px}
 .sheet .side:active{transform:scale(.94)}
+#sGet{width:300px}
+#sGet span{display:block;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-align:center}
 .sheet footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;padding:12px 14px calc(env(safe-area-inset-bottom) + 14px);background:#fff;border-top:2px solid var(--line)}
 .sheet select{height:44px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:#fff;font:750 15px var(--g-font);max-width:100%;color:var(--ink)}
 .icon{width:44px;height:44px;padding:0;border:2px solid rgba(31,26,23,.14);border-radius:50%;background:#fff;color:#1F1A17;display:grid;place-items:center;font-size:20px}
@@ -254,6 +256,9 @@ $('#all').addEventListener('click', getAll);
 $('#sGet').addEventListener('click', () => { if (at >= 0) getOne(shown()[at]); });
 
 /* ---------- one character in 3D: still until an animation is picked ---------- */
+// the button keeps one size whatever the name: its words shrink to fit instead
+function fitButton(b){ const s = b && b.querySelector('span'); if (!s) return; s.style.fontSize = ''; let f = parseFloat(getComputedStyle(s).fontSize); while (s.scrollWidth > s.clientWidth + 1 && f > 11) { f -= .5; s.style.fontSize = f + 'px'; } }
+addEventListener('resize', () => { if (!$('#sheet').hidden) fitButton($('#sGet')); });
 let R = null, scene, cam, model = null, mixer = null, clips = [], yaw = 0.35, pitch = 0.12, dist = 13, fit = { y: 0, h: 6, w: 4 }, raf = 0, last = 0, loadSeq = 0;
 const NICE = n => n.replace(/_Loop$/, '').replace(/_/g, ' ');
 function three() {
@@ -302,7 +307,7 @@ function open(i) {
   const list = shown(); if (i < 0 || i >= list.length) return;
   at = i; const c = list[i];
   $('#sheet').hidden = false; document.body.style.overflow = 'hidden';
-  $('#sheet').setAttribute('data-grp', c.group); $('#sName').textContent = c.name; $('#sGet span').textContent = `Download ${c.name} (.zip)`;
+  $('#sheet').setAttribute('data-grp', c.group); $('#sName').textContent = c.name; $('#sGet span').textContent = `Download ${c.name} (.zip)`; fitButton($('#sGet'));
   three(); frame();
   const seq = ++loadSeq;
   new THREE.GLTFLoader().load(BASE + c.group + '/' + c.slug + '/' + encodeURIComponent(c.glb), g => {
