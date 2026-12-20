@@ -390,15 +390,14 @@ body.idle .bar{opacity:0;pointer-events:none}
 .panel>*{flex:none}
 .panel.on{transform:none}
 .panel{width:min(var(--pw,22rem),100vw)}
-.ptab{position:fixed;top:50%;left:min(var(--pw,22rem),100vw);z-index:23;width:1.5rem;height:4.2rem;margin-top:-2.1rem;display:grid;align-content:center;justify-items:center;gap:.35rem;
+.ptab{position:fixed;top:50%;left:min(var(--pw,22rem),100vw);z-index:23;width:1.5rem;height:6rem;margin-top:-3rem;display:grid;place-items:center;
   border-radius:0 var(--g-r-lg) var(--g-r-lg) 0;background:var(--g-bg);color:var(--g-text-2);box-shadow:var(--g-sh-1);cursor:ew-resize;touch-action:none;
   opacity:0;pointer-events:none;transform:translateX(calc(-100% - min(var(--pw,22rem),100vw)));transition:transform var(--g-dur-3) var(--g-ease),opacity var(--g-dur-2)}
 .panel.on+.ptab{opacity:1;pointer-events:auto;transform:none}
 .ptab.drag{transition:opacity var(--g-dur-2)}
 .ptab:hover,.ptab.drag{color:var(--g-text)}
-.ptab i{display:block;width:0;height:0;border-block:.32rem solid transparent;cursor:pointer}
-.ptab .out{border-left:.42rem solid currentColor}
-.ptab .in{border-right:.42rem solid currentColor}
+.ptab i{display:block;width:0;height:0;border-block:.42rem solid transparent;cursor:pointer}
+.ptab .out{border-left:.55rem solid currentColor;margin-left:.1rem}
 @media (max-width:599px){.ptab{display:none}}
 .phead{display:flex;align-items:center;gap:.65rem;padding:.1rem .1rem .35rem}
 .phead .g-logo{height:2rem}
@@ -627,7 +626,7 @@ body.m3d .only2d{display:none!important}
     <h4 class="g-title"><b id="shopT"></b> <span class="g-by">by Grug Digital</span></h4>
   </a>
 </aside>
-<div class="ptab" id="ptab" role="separator" aria-orientation="vertical" aria-label="Drawer width"><i class="out" data-d="1" aria-label="Wider"></i><i class="in" data-d="-1" aria-label="Narrower"></i></div>
+<div class="ptab" id="ptab" role="separator" aria-orientation="vertical" aria-label="Drawer width"><i class="out" data-d="1" aria-label="Wider"></i></div>
 
 <input type="file" id="imgPick" accept="image/*" hidden>
 <input type="file" id="tuberPick" accept=".tuber" hidden>
@@ -1707,7 +1706,7 @@ function popSize(){
   addEventListener('pointerup', end, true);
 })();
 
-/* the drawer's width: drag its tab, or click a triangle (out: wider, in: narrower) */
+/* the drawer's width: drag its tab, or click its arrow to widen it a step */
 function panelWidth(px){
   S.set.panelW = clamp(Math.round(px), 300, Math.max(300, Math.min(720, W - 260)));
   document.documentElement.style.setProperty('--pw', S.set.panelW + 'px');
