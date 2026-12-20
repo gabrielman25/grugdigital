@@ -22,3 +22,8 @@
 /packs/grug-characters-general-1/files/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=3600
+
+# Katy Break Countdown (katy/README.md): the itch.io build reads the same dates and events; an edit shows within a minute.
+/katy/*.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=60

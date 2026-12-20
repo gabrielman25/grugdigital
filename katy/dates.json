@@ -1,0 +1,27 @@
+{
+  "year": "2026-27",
+  "district": "Katy ISD",
+  "source": "https://www.katyisd.org/cms/lib/TX50010808/Centricity/domain/4/documents/Instructional_Calendar_2026-27.pdf",
+  "approved": "2026-01-20",
+  "checked": "2026-12-20",
+  "first": "2026-08-12",
+  "last": "2027-05-26",
+  "days": [
+    { "start": "2026-09-07", "name": "Labor Day", "kind": "off" },
+    { "start": "2026-09-18", "name": "Teacher day", "kind": "off" },
+    { "start": "2026-10-09", "end": "2026-10-13", "name": "Fall break", "kind": "off" },
+    { "start": "2026-10-23", "name": "Teacher day", "kind": "off" },
+    { "start": "2026-11-02", "name": "Teacher day", "kind": "off" },
+    { "start": "2026-11-23", "end": "2026-11-27", "name": "Thanksgiving break", "kind": "off" },
+    { "start": "2026-12-18", "name": "Early release", "kind": "early" },
+    { "start": "2026-12-21", "end": "2027-01-01", "name": "Winter break", "kind": "off" },
+    { "start": "2027-01-04", "name": "Teacher day", "kind": "off" },
+    { "start": "2027-01-18", "name": "MLK Day", "kind": "off" },
+    { "start": "2027-02-12", "name": "Teacher day", "kind": "off" },
+    { "start": "2027-02-15", "name": "Holiday", "kind": "off" },
+    { "start": "2027-03-08", "end": "2027-03-12", "name": "Spring break", "kind": "off" },
+    { "start": "2027-03-26", "end": "2027-03-29", "name": "Holiday", "kind": "off" },
+    { "start": "2027-04-09", "name": "Teacher day", "kind": "off" },
+    { "start": "2027-05-26", "name": "Last day, early release", "kind": "early" }
+  ]
+}
