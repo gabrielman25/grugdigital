@@ -112,7 +112,7 @@ self.addEventListener('fetch', e => {
     } catch (err) {
       const spare = await (await caches.open(RUNTIME)).match(req, { ignoreSearch: true });
       if (spare) return clean(spare);
-      if (req.mode === 'navigate' && current) { const start = await (await caches.open(current.cache)).match(SCOPE + 'app.html'); if (start) return clean(start); }
+      if (req.mode === 'navigate' && current) { const start = await (await caches.open(current.cache)).match(SCOPE + 'characters.html'); if (start) return clean(start); }
       throw err;
     }
   })());

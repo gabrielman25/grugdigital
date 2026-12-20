@@ -80,12 +80,17 @@ h2{margin:30px 0 14px;font:850 clamp(22px,4vw,28px)/1.1 var(--g-font);letter-spa
 .sheet{position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:auto 1fr auto;background:#E9EBEE}
 .sheet header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:var(--gc,var(--acc));color:var(--gon,#1F1A17);border-bottom:2px solid rgba(31,26,23,.12)}
 .sheet header h3{flex:1;min-width:0;margin:0;font:850 20px/1.1 var(--g-font);letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sheet canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;min-height:0}
+.sheet .stage{position:relative;min-height:0}
+.sheet canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+/* the arrows sit beside the character, in the picture */
+.sheet .side{position:absolute;top:calc(50% - 28px);width:56px;height:56px;font-size:24px;z-index:1}
+.sheet .side.prev{left:16px}.sheet .side.next{right:16px}
+.sheet .side:active{transform:scale(.94)}
 .sheet footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;padding:12px 14px calc(env(safe-area-inset-bottom) + 14px);background:#fff;border-top:2px solid var(--line)}
 .sheet select{height:44px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:#fff;font:750 15px var(--g-font);max-width:100%;color:var(--ink)}
-.icon{width:44px;height:44px;padding:0;border:2px solid rgba(31,26,23,.14);border-radius:50%;background:#fff;display:grid;place-items:center;font-size:20px}
+.icon{width:44px;height:44px;padding:0;border:2px solid rgba(31,26,23,.14);border-radius:50%;background:#fff;color:#1F1A17;display:grid;place-items:center;font-size:20px}
 .sheet .nav{display:flex;gap:8px}
-@media (max-width:560px){ .followsec{text-align:center} .follow{justify-content:center} .sheet footer .am-act{flex:1 1 100%;flex-direction:row;height:48px;font-size:15px!important} .sheet select{flex:1 1 100%} .follow .am-act{flex:1 1 auto;flex-direction:row;height:46px;font-size:15px!important} #all{flex-direction:row;height:48px;font-size:15px!important} }
+@media (max-width:560px){ .sheet .side{width:48px;height:48px;top:calc(50% - 24px)} .sheet .side.prev{left:10px}.sheet .side.next{right:10px} .followsec{text-align:center} .follow{justify-content:center} .sheet footer .am-act{flex:1 1 100%;flex-direction:row;height:48px;font-size:15px!important} .sheet select{flex:1 1 100%} .follow .am-act{flex:1 1 auto;flex-direction:row;height:46px;font-size:15px!important} #all{flex-direction:row;height:48px;font-size:15px!important} }
 </style>
 </head>
 <body class="g-root">
@@ -121,15 +126,16 @@ h2{margin:30px 0 14px;font:850 clamp(22px,4vw,28px)/1.1 var(--g-font);letter-spa
   <header>
     <button class="icon" type="button" id="sClose" aria-label="Close"><i data-g-icon="arrow_left"></i></button>
     <h3 id="sName"></h3>
-    <div class="nav">
-      <button class="icon" type="button" id="sPrev" aria-label="Previous character"><i data-g-icon="arrow_left"></i></button>
-      <button class="icon" type="button" id="sNext" aria-label="Next character"><i data-g-icon="arrow_right"></i></button>
-    </div>
   </header>
-  <canvas id="view" aria-label="The character in 3D. Drag to turn it."></canvas>
+  <div class="stage">
+    <canvas id="view" aria-label="The character in 3D. Drag to turn it."></canvas>
+    <button class="icon side prev" type="button" id="sPrev" aria-label="Previous character"><i data-g-icon="arrow_left"></i></button>
+    <button class="icon side next" type="button" id="sNext" aria-label="Next character"><i data-g-icon="arrow_right"></i></button>
+  </div>
   <footer>
     <select id="sClip" aria-label="Animation"></select>
     <button class="am-act main" type="button" id="sGet"><i data-g-icon="arrow_down_to_line"></i><span>Download</span></button>
+    <a class="am-act" href="app.html" id="sMake"><i data-g-icon="pencil"></i><span>Make your own</span></a>
   </footer>
 </div>
 

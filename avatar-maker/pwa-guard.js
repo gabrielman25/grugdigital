@@ -3,7 +3,7 @@
 // Loaded in <head> of every page. data-role="install" on the install page,
 // data-role="content" (default) everywhere else.
 (function () {
-  var START = 'app.html';                    // page the installed app opens to
+  var START = 'characters.html';                    // page the installed app opens to
   var DEMO = true;                        // "Try the demo" allowed (from store.json demo.enabled)
   var DEMO_BLOCK = true;            // demo can't download files (store.json demo.block_downloads)
   var ACCENT = '#9BE338', ON_ACCENT = '#1F1A17';

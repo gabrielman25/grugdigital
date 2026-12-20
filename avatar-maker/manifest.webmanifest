@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Grug Avatar Maker",
   "short_name": "Avatar Maker",
-  "start_url": "./app.html",
+  "start_url": "./characters.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
