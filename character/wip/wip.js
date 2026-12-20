@@ -91,7 +91,7 @@ const STRIPS = [   // [part, row y, template, rect set, sides along the strip]
 const atlas = el('canvas', { width: AW, height: AH }), actx = atlas.getContext('2d');
 const atlasTex = new THREE.CanvasTexture(atlas);
 Object.assign(atlasTex, { flipY: false, colorSpace: THREE.SRGBColorSpace, channel: 1, anisotropy: 4 });
-const state = { tone: '#ffaa60', nail: '#ff0000', sandals: false, shirt: null, pants: null, top: null, bottom: null, toes: 'As drawn', strap: '#2F4BE0', soleColor: '#f1ece0', shirtData: null, pantsData: null, footwear: 'none', bootTop: 0.35, shoeColor: {}, texLook: 'psx' };
+const state = { tone: '#ffaa60', nail: '#ff0000', sandals: false, shirt: null, pants: null, top: null, bottom: null, toes: 'As drawn', strap: '#2F4BE0', soleColor: '#f1ece0', shirtData: null, pantsData: null, footwear: 'none', bootTop: 0.35, shoeColor: {}, texLook: 'psx', shortTop: false };
 const neckSkin = { value: new THREE.Color(state.tone) };   // the skin inside the neck hole (see the body's shader)
 let bareShade = null;   // the naked texture's painted shading, baked into the strips (white = none)
 // copy one template's sides into a strip row (any template size: scaled from 585 x 559), the rows' edges stretched into the gaps
@@ -142,14 +142,31 @@ function psxOf(img) {
   x.putImageData(d, 0, 0); psxCache.set(img, c); return c;
 }
 const look = img => { const f = fixEdges(img); return state.texLook === 'psx' ? psxOf(f) : state.texLook === 'n64' ? n64Of(f) : f; };
-function drawStrip(x, img, set, sides, y) {
+function drawStrip(x, img, set, sides, y, h = ROW, padTop = true, padBottom = true) {
   const k = img.width / 585, kh = img.height / 559; let dx = 0;
   for (const c of sides) { let [rx, ry, rw, rh] = TPL[set][c];
     rx += 1; rw -= 2;       // leave out each panel's edge pixel: templates often keep a border line or a see-through edge there
-    x.drawImage(img, rx * k, ry * kh, rw * k, rh * kh, dx, y, rw + 2, ROW);
-    x.drawImage(img, rx * k, ry * kh, rw * k, 1, dx, y - 4, rw + 2, 4);                  // pad above and below with the edge rows
-    x.drawImage(img, rx * k, (ry + rh - 1) * kh, rw * k, 1, dx, y + ROW, rw + 2, 4);
+    x.drawImage(img, rx * k, ry * kh, rw * k, rh * kh, dx, y, rw + 2, h);
+    if (padTop) x.drawImage(img, rx * k, ry * kh, rw * k, 1, dx, y - 4, rw + 2, 4);              // pad above and below with the edge rows
+    if (padBottom) x.drawImage(img, rx * k, (ry + rh - 1) * kh, rw * k, 1, dx, y + h, rw + 2, 4);
     dx += rw + 2; }
+}
+// Experimental (state.shortTop): a petite top that ends just above the butt, and pants that start there. The torso strip
+// runs from the shoulders (top) to the hips (bottom); the shirt's whole torso panel is squeezed into the part above
+// SHORT_HEM (1.10 m up the body) and the pants' torso panel fills the rest, down to the legs.
+const SHORT_HEM = Math.round(ROW * (1 - (1.10 - 0.875) / (1.56 - 0.875)));   // rows of the torso strip above the hem
+// Under the pants' own torso panel (often see-through: a shirt always covered it), carry the tops of the leg panels up,
+// as an R6 torso sits on its two legs: torso front = right leg front + left leg front, back = left leg back + right leg
+// back, each side above its leg's side.
+const OVER_LEGS = { B: [['left', 'B'], ['right', 'B']], R: [['right', 'R']], F: [['right', 'F'], ['left', 'F']], L: [['left', 'L']] };
+function legsUp(x, img, y, h) {
+  const k = img.width / 585, kh = img.height / 559; let dx = 0;
+  for (const c of 'BRFLB') {
+    const w = TPL.torso[c][2], parts = OVER_LEGS[c], pw = w / parts.length;
+    parts.forEach(([set, side], i) => { const [rx, ry, rw] = TPL[set][side];
+      x.drawImage(img, (rx + 1) * k, ry * kh, (rw - 2) * k, 20 * kh, dx + i * pw, y, pw, h); });
+    dx += w;
+  }
 }
 // Panels of a template often don't match at their edges (a light front, a dark side): blur a short band across every
 // join in every strip, so a change of colour fades instead of showing as a hard seam.
@@ -179,8 +196,12 @@ function paintAtlas() {
   actx.fillStyle = state.tone; actx.fillRect(0, 0, CLEAR_X, AH);              // bare skin under everything
   if (bareShade) { actx.globalCompositeOperation = 'multiply'; actx.drawImage(bareShade, 0, 0); actx.globalCompositeOperation = 'source-over'; }
   actx.imageSmoothingEnabled = state.texLook !== 'psx';
-  if (state.pants) drawStrip(actx, look(state.pants), 'torso', 'BRFLB', 4);       // the pants' torso, under the shirt
-  for (const [, y, from, set, sides] of STRIPS) if (state[from]) drawStrip(actx, look(state[from]), set, sides, y);
+  if (state.shortTop) {           // pants first, then the top overlapping them by a pixel (no gap at the hem)
+    if (state.pants) { legsUp(actx, look(state.pants), 3 + SHORT_HEM, ROW - SHORT_HEM + 1);
+      drawStrip(actx, look(state.pants), 'torso', 'BRFLB', 3 + SHORT_HEM, ROW - SHORT_HEM + 1, !state.shirt, true); }
+    if (state.shirt) drawStrip(actx, look(state.shirt), 'torso', 'BRFLB', 4, SHORT_HEM, true, !state.pants);
+  } else if (state.pants) drawStrip(actx, look(state.pants), 'torso', 'BRFLB', 4);       // the pants' torso, under the shirt
+  for (const [part, y, from, set, sides] of STRIPS) if (state[from] && !(state.shortTop && part === 'torso')) drawStrip(actx, look(state[from]), set, sides, y);
   actx.imageSmoothingEnabled = true;
   if (state.shirt || state.pants) featherSeams();
   const mag = state.texLook === 'psx' ? THREE.NearestFilter : THREE.LinearFilter;
@@ -535,6 +556,7 @@ function showSandals(on) { showFootwear(on ? 'sandals' : 'none'); }
   const s2 = el('div', { class: 'wb-sw' }); panel.append(s2); swatches(s2, COLS.map(c => [c]), '#f1ece0', c => { state.soleColor = c; state.solePicked = true; soleMat.color.set(c); });
   showFootwear('none'); }
 // the PSX look on clothes
+const shortBtn = pills($('#shortToggle'), [['on', 'Short top, high pants']], null, (v, on) => { state.shortTop = on; paintAtlas(); }, true)[0];
 const lookBtns = pills($('#psxToggle'), [['psx', 'PSX'], ['n64', 'N64'], ['clean', 'Clean']], state.texLook, v => { state.texLook = v; paintAtlas(); });
 
 // ---------- Clothes tab: the one wardrobe ----------
@@ -720,7 +742,7 @@ function exportLook() {
     sliders: Object.fromEntries(Object.entries(SLIDERS).map(([k, r]) => [k, +r.value])),
     clothes: { top: state.top, bottom: state.bottom, shirtImage: state.shirtData, pantsImage: state.pantsData },
     sandals: { on: state.footwear === 'sandals', strap: state.strap, sole: state.soleColor },
-    footwear: { kind: state.footwear, colors: state.shoeColor, sole: state.solePicked ? state.soleColor : null, bootTop: state.bootTop }, textures: state.texLook };
+    footwear: { kind: state.footwear, colors: state.shoeColor, sole: state.solePicked ? state.soleColor : null, bootTop: state.bootTop }, textures: state.texLook, shortTop: state.shortTop };
   if (S) { const g = S.get(); look.studio = Object.fromEntries(STUDIO_KEYS.filter(k => g[k] != null).map(k => [k, g[k]])); if (g.accessories) look.studio.accessories = g.accessories; }
   return look;
 }
@@ -733,6 +755,7 @@ async function importLook(o, quiet) {
   if (o.sandals) { if (o.sandals.strap) { state.strap = o.sandals.strap; strapMat.color.set(o.sandals.strap); } if (o.sandals.sole) { state.soleColor = o.sandals.sole; soleMat.color.set(o.sandals.sole); } }
   if (o.footwear) { Object.assign(state.shoeColor, o.footwear.colors || {}); if (o.footwear.sole) { state.soleColor = o.footwear.sole; state.solePicked = true; } showFootwear(SHOES[o.footwear.kind] || o.footwear.kind === 'sandals' ? o.footwear.kind : 'none'); }
   else if (o.sandals) showSandals(!!o.sandals.on);
+  if (typeof o.shortTop === 'boolean') { state.shortTop = o.shortTop; shortBtn.classList.toggle('is-on', o.shortTop); paintAtlas(); }
   const tl = o.textures || (o.psx === false ? 'clean' : null);
   if (['psx', 'n64', 'clean'].includes(tl)) { state.texLook = tl; lookBtns.forEach(b => b.classList.toggle('is-on', b.textContent === tl.toUpperCase() || (tl === 'clean' && b.textContent === 'Clean'))); paintAtlas(); }
   if (o.clothes) { await wardrobeReady; const c = o.clothes;
