@@ -460,9 +460,20 @@ select.g-input{min-height:2.4rem;padding:.4em .8em;font-size:var(--g-fs-sm);curs
 .go3d .tryWrap>div{min-height:0;overflow:hidden;padding:.1rem}
 body.m3d .go3d .tryWrap{grid-template-rows:0fr;margin-top:-.65rem;opacity:0;pointer-events:none}
 
+/* modifying the background picture: only the picture, its handles and this bar */
+.bgBar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:1.25rem;z-index:30;display:flex;align-items:center;gap:1rem;padding:.6rem .7rem .6rem 1rem;border-radius:var(--g-r-pill);
+  background:var(--g-surface);color:var(--g-text);box-shadow:var(--g-sh-2);max-width:calc(100vw - 1.5rem);flex-wrap:wrap;justify-content:center}
+.bgBar[hidden]{display:none}
+.bgBar>b{display:flex;align-items:center;gap:.45rem;font:800 var(--g-fs-md)/1 var(--g-font)}
+.bgBar>b .g-icon{color:var(--g-accent-text)}
+.bgBar .sl{grid-template-columns:1.2rem 9rem 3rem}
+.bgBar .sl .g-icon{color:var(--g-muted)}
+body.bgEditing .panel,body.bgEditing .ptab,body.bgEditing .pop,body.bgEditing .go3d,body.bgEditing .closeAll,body.bgEditing .bar,body.bgEditing .webnote{visibility:hidden;pointer-events:none}
+
 /* "Close all menus": in the scene, opposite the settings button */
 .closeAll{position:fixed;top:1rem;left:1rem;z-index:21;box-shadow:var(--g-sh-1);transition:left var(--g-dur-3) var(--g-ease),opacity var(--g-dur-2) var(--g-ease),transform var(--g-dur-2) var(--g-ease)}
 .closeAll.low{top:auto;bottom:1rem;left:50%!important;right:auto!important;translate:-50% 0}
+html.pwdrag .closeAll{transition:opacity var(--g-dur-2) var(--g-ease),transform var(--g-dur-2) var(--g-ease)}
 .closeAll.off{opacity:0;transform:scale(.85);pointer-events:none}
 
 /* the 3D characters, in the character's menu */
@@ -545,6 +556,14 @@ body.m3d .only2d{display:none!important}
 
 <button class="g-btn g-btn--sm g-btn--primary closeAll off" data-g-accent="red" id="closeAll" type="button"><i data-g-icon="cross"></i>Close all menus</button>
 
+<div class="bgBar" id="bgBar" hidden role="dialog" aria-label="Background picture">
+  <b><i data-g-icon="image"></i>Background</b>
+  <label class="sl"><i data-g-icon="rotate" aria-label="Turn"></i><input class="g-range" id="bgRot" type="range" min="-180" max="180" step="1"><output id="bgRotV"></output></label>
+  <label class="sl"><i data-g-icon="resize" aria-label="Size"></i><input class="g-range" id="bgScl" type="range" min="10" max="800" step="1"><output id="bgSclV"></output></label>
+  <button class="g-btn g-btn--sm" id="bgFit" type="button">Fit</button>
+  <button class="g-btn g-btn--sm g-btn--primary" id="bgDone" type="button">Done</button>
+</div>
+
 <div class="pop" id="pop" hidden role="dialog" aria-labelledby="popT">
   <div class="row"><b id="popT">Body</b><button class="g-btn g-btn--ghost g-btn--icon g-btn--sm" id="popX" aria-label="Close"><i data-g-icon="cross"></i></button></div>
   <div class="slots" id="slots"></div>
@@ -608,6 +627,7 @@ body.m3d .only2d{display:none!important}
       <button class="sw" style="--c:#000000" data-c="#000000" aria-label="Black"></button>
       <label class="sw pick" data-g-tip="Custom"><input type="color" id="bgCol" aria-label="Custom colour"></label>
       <button class="g-btn g-btn--sm" id="bgImgBtn"><i data-g-icon="image"></i>Image</button>
+      <button class="g-btn g-btn--sm" id="bgMod" hidden><i data-g-icon="resize"></i>Modify</button>
       <button class="g-btn g-btn--ghost g-btn--icon g-btn--sm" id="bgClr" aria-label="Remove image" hidden><i data-g-icon="cross"></i></button>
     </div>
   </section>
@@ -941,7 +961,7 @@ const PRIM = {body:'body.main', eyes:'eyes.neutral', mouth:'mouth.closed'};
 const DEF = {
   v:2,
   parts:{body:{x:0,y:40,by:0,r:0,s:1}, eyes:{x:0,y:-40,r:0,s:1,fit:1}, mouth:{x:0,y:62,r:0,s:1,fit:1}, model:{x:0,y:0,r:0,s:1}},
-  set:{mic:true, micId:'', gate:.35, hold:.4, bounce:.5, blinkMin:2, blinkMax:6, cam:false, camId:'', bust:false, follow:.6, brows:.5, bg:'#FFFFFF', bgImg:false, mode:'2d', src:0, tuber:'', accent:'pink', light:false, panelW:352, popSz:{model:{w:0, h:0}, part:{w:0, h:0}}}
+  set:{mic:true, micId:'', gate:.35, hold:.4, bounce:.5, blinkMin:2, blinkMax:6, cam:false, camId:'', bust:false, follow:.6, brows:.5, bg:'#FFFFFF', bgImg:false, mode:'2d', src:0, tuber:'', accent:'pink', light:false, panelW:352, bgT:{x:0, y:0, s:1, r:0}, popSz:{model:{w:0, h:0}, part:{w:0, h:0}}}
 };
 const clone = o => JSON.parse(JSON.stringify(o));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -1084,7 +1104,7 @@ async function addImages(key, files){
   if (!files.length) return;
   const list = await decodeAll(key === 'bg' || key === 'body.main' ? files.slice(0, 1) : files);
   if (!list.length){ GRUG.toast("Couldn't read image"); return; }
-  if (key === 'bg'){ BG = list[0]; DB.set('img:bg', BG.blob); S.set.bgImg = true; save(); syncUI(); return; }
+  if (key === 'bg'){ BG = list[0]; DB.set('img:bg', BG.blob); S.set.bgImg = true; S.set.bgT = {x:0, y:0, s:1, r:0}; save(); syncUI(); bgModify(true); return; }
   const before = first(key), replace = key === 'body.main' || !before.custom;
   IMG[key] = replace ? list : IMG[key].concat(list);
   storePool(key);
@@ -1125,7 +1145,7 @@ function relayout(key, before){
 const cv = $('stage'), ctx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
 function resize(){ DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
-addEventListener('resize', () => { resize(); if (sel) placePop(); menusUI(); }); resize();
+addEventListener('resize', () => { resize(); menusUI(); }); resize();
 
 /* live state */
 const tr = {x:0, y:0, r:0, s:1};          // smoothed head-follow offset
@@ -1185,18 +1205,51 @@ function frame(t){
   follow(t, dt);
   pop = Math.max(0, pop - dt * 5);
   draw(t, dt);
+  if (bgEdit && BG) bgOverlay();
   if (panelOpen) meterUI();
+}
+
+/* ---------- the background picture: covers the screen at 100%, then moved, sized and turned by hand (Modify) ---------- */
+function bgM(){
+  const T = S.set.bgT, u = H / 1000, k = Math.max(W / BG.w, H / BG.h) * T.s;
+  return new DOMMatrix().translate(W / 2 + T.x * u, H / 2 + T.y * u).rotate(T.r).scale(k, k);
+}
+function bgCorners(){ const M = bgM(), w = BG.w / 2, h = BG.h / 2; return [[-w, -h], [w, -h], [w, h], [-w, h]].map(([x, y]) => M.transformPoint(new DOMPoint(x, y))); }
+let bgEdit = false, bgDrag = null, bgWasPanel = false;
+function bgOverlay(){   // everything but the picture dimmed, the picture outlined, a handle on each corner
+  const q = bgCorners();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.beginPath(); ctx.rect(0, 0, W, H);
+  ctx.moveTo(q[0].x, q[0].y); for (let i = 3; i >= 0; i--) ctx.lineTo(q[i].x, q[i].y); ctx.closePath();
+  ctx.fillStyle = 'rgba(14,14,16,.62)'; ctx.fill('evenodd');
+  ctx.beginPath(); q.forEach((c, i) => i ? ctx.lineTo(c.x, c.y) : ctx.moveTo(c.x, c.y)); ctx.closePath();
+  ctx.lineWidth = 2; ctx.strokeStyle = ACC; ctx.stroke();
+  q.forEach(c => { ctx.beginPath(); ctx.arc(c.x, c.y, 8, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = ACC; ctx.stroke(); });
+}
+function bgSync(){
+  const T = S.set.bgT;
+  $('bgRot').value = Math.round(T.r); $('bgRotV').textContent = Math.round(T.r) + '°';
+  $('bgScl').value = Math.round(T.s * 100); $('bgSclV').textContent = Math.round(T.s * 100) + '%';
+}
+function bgModify(on){
+  if (on && !(S.set.bgImg && BG)) return;
+  if (on === bgEdit) return;
+  bgEdit = on; document.body.classList.toggle('bgEditing', on);
+  if (on){ bgWasPanel = panelOpen; bgSync(); }
+  else { bgDrag = null; cv.style.cursor = ''; save(); }
+  $('bgBar').hidden = !on; wake();
 }
 
 function draw(t, dt){
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const bg = BG;
   if (S.set.bgImg && bg){
-    const k = Math.max(W / bg.w, H / bg.h);
-    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-    ctx.drawImage(bg.src, (W - bg.w * k) / 2, (H - bg.h * k) / 2, bg.w * k, bg.h * k);
+    ctx.fillStyle = S.set.bg; ctx.fillRect(0, 0, W, H);   // the colour shows wherever the picture doesn't reach
+    ctx.setTransform(new DOMMatrix([DPR, 0, 0, DPR, 0, 0]).multiply(bgM()));
+    ctx.drawImage(bg.src, -bg.w / 2, -bg.h / 2, bg.w, bg.h);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   } else { ctx.fillStyle = S.set.bg; ctx.fillRect(0, 0, W, H); }
-  if (S.set.mode === '3d'){ draw3(t, dt || .016); if (sel === 'model' && M3.ready) outline('model'); return; }
+  if (S.set.mode === '3d'){ draw3(t, dt || .016); if (sel === 'model' && M3.ready && !bgEdit) outline('model'); return; }
 
   const u = H / 1000, b = S.parts.body, bi = first('body.main');
   const breathe = Math.sin(t / 1000 * 1.7) * .01;
@@ -1230,7 +1283,7 @@ function draw(t, dt){
   PM.mouth = M.translate(m.x, m.y).rotate(m.r).scale(m.s * m.fit);
   paint(mv, PM.mouth, mp.h / mv.h, speaking && (mk === 'open' || mk === 'open2') ? openAmt : 1);
 
-  if (sel) outline(sel);
+  if (sel && !bgEdit) outline(sel);
 }
 function paint(img, M, f, sy){
   ctx.setTransform(new DOMMatrix([DPR, 0, 0, DPR, 0, 0]).multiply(M));
@@ -1264,6 +1317,12 @@ function hit(x, y){
   return null;
 }
 cv.addEventListener('pointerdown', ev => {
+  if (bgEdit){   // a corner sizes the picture, anywhere else moves it
+    const q = bgCorners(), T = S.set.bgT, c = bgM().transformPoint(new DOMPoint(0, 0));
+    const corner = q.some(k => Math.hypot(k.x - ev.clientX, k.y - ev.clientY) < 16);
+    bgDrag = {id:ev.pointerId, x:ev.clientX, y:ev.clientY, corner, cx:c.x, cy:c.y, d0:Math.hypot(ev.clientX - c.x, ev.clientY - c.y) || 1, s0:T.s};
+    cv.setPointerCapture(ev.pointerId); return;
+  }
   const p = hit(ev.clientX, ev.clientY);
   if (!p) return;                                       // the part's menu closes only with its X (or Close all menus)
   select(p);
@@ -1271,6 +1330,14 @@ cv.addEventListener('pointerdown', ev => {
   cv.setPointerCapture(ev.pointerId);
 });
 cv.addEventListener('pointermove', ev => {
+  if (bgEdit){
+    if (!bgDrag){ const near = bgCorners().some(k => Math.hypot(k.x - ev.clientX, k.y - ev.clientY) < 16); cv.style.cursor = near ? 'nwse-resize' : 'move'; return; }
+    if (ev.pointerId !== bgDrag.id) return;
+    const T = S.set.bgT, u = H / 1000;
+    if (bgDrag.corner) T.s = clamp(bgDrag.s0 * Math.hypot(ev.clientX - bgDrag.cx, ev.clientY - bgDrag.cy) / bgDrag.d0, .1, 8);
+    else { T.x += (ev.clientX - bgDrag.x) / u; T.y += (ev.clientY - bgDrag.y) / u; bgDrag.x = ev.clientX; bgDrag.y = ev.clientY; }
+    bgSync(); return;
+  }
   if (!drag || ev.pointerId !== drag.id) return;
   const c = S.parts[drag.p];
   if (drag.p === 'model'){ const u = H / 1000; c.x += (ev.clientX - drag.x) / u; c.y += (ev.clientY - drag.y) / u; }
@@ -1286,9 +1353,15 @@ cv.addEventListener('pointermove', ev => {
   drag.x = ev.clientX; drag.y = ev.clientY;
   save();
 });
-const endDrag = () => { drag = null; };
+const endDrag = () => { drag = null; if (bgDrag){ bgDrag = null; save(); } };
 cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
 cv.addEventListener('wheel', ev => {
+  if (bgEdit){
+    ev.preventDefault(); const T = S.set.bgT;
+    if (ev.shiftKey) T.r = clamp(T.r + Math.sign(ev.deltaY || ev.deltaX) * 3, -180, 180);
+    else T.s = clamp(T.s * Math.exp(-ev.deltaY * .0012), .1, 8);
+    bgSync(); save(); return;
+  }
   if (!sel) return;
   ev.preventDefault();
   const c = S.parts[sel];
@@ -1306,7 +1379,8 @@ function select(p){
   if (p && p === sel && !popEl.hidden) return;          // clicking the same part again keeps the menu where it is
   sel = p; popState = null; popIdx = 0;
   if (!p){ popEl.hidden = true; popEl.classList.remove('shown'); popMoved = false; menusUI(); return; }
-  openPop(p); if (!popMoved) placePop(); else keepOnScreen(); menusUI();
+  const wasOpen = !popEl.hidden;
+  openPop(p); if (!wasOpen) placePop(); menusUI();   // placed once when it opens; after that only you move it
 }
 /* the menu opens beside the part once, then stays put */
 function placePop(){
@@ -1378,7 +1452,6 @@ function openPop(p){
   charGrid(p === 'model'); popSize();
   popSync();
   if (popEl.hidden) popEl.hidden = false;
-  keepOnScreen();
 }
 function popSync(){
   if (!sel) return;
@@ -1596,7 +1669,8 @@ function syncUI(){
   $('gateMark').style.left = pct(S.set.gate);
   document.querySelectorAll('.sw[data-c]').forEach(b => b.classList.toggle('on', !S.set.bgImg && b.dataset.c.toLowerCase() === S.set.bg.toLowerCase()));
   $('bgCol').value = S.set.bg.length === 7 ? S.set.bg.toLowerCase() : '#ffffff';
-  $('bgClr').hidden = !(S.set.bgImg && BG);
+  $('bgClr').hidden = !(S.set.bgImg && BG); $('bgMod').hidden = !(S.set.bgImg && BG);
+  if (bgEdit && !(S.set.bgImg && BG)) bgModify(false);
   micUI();
 }
 /* ---------- Style: the app's colour and light mode, with the colour kept readable on either ----------
@@ -1710,14 +1784,14 @@ function popSize(){
 function panelWidth(px){
   S.set.panelW = clamp(Math.round(px), 300, Math.max(300, Math.min(720, W - 260)));
   document.documentElement.style.setProperty('--pw', S.set.panelW + 'px');
-  if (sel && !popMoved) placePop(); menusUI();
+  menusUI();
 }
 (() => {
   const t = $('ptab'); let d = null;
   t.addEventListener('pointerdown', e => {
     if (e.button) return; e.preventDefault();
     d = {id:e.pointerId, x:e.clientX, w:S.set.panelW, moved:false, tri:e.target.dataset.d};
-    t.setPointerCapture(e.pointerId); t.classList.add('drag'); panel.style.transition = 'none';
+    t.setPointerCapture(e.pointerId); t.classList.add('drag'); panel.style.transition = 'none'; document.documentElement.classList.add('pwdrag');
   });
   t.addEventListener('pointermove', e => {
     if (!d || e.pointerId !== d.id) return;
@@ -1727,7 +1801,7 @@ function panelWidth(px){
   const end = e => {
     if (!d || e.pointerId !== d.id) return;
     if (!d.moved && d.tri) panelWidth(S.set.panelW + 64 * d.tri);
-    d = null; t.classList.remove('drag'); panel.style.transition = ''; save();
+    d = null; t.classList.remove('drag'); panel.style.transition = ''; document.documentElement.classList.remove('pwdrag'); save();
   };
   t.addEventListener('pointerup', end); t.addEventListener('pointercancel', end);
 })();
@@ -1743,6 +1817,11 @@ $('recenter').onclick = () => { if (camOn) recenter(); };
 document.querySelectorAll('.sw[data-c]').forEach(b => b.onclick = () => { S.set.bg = b.dataset.c; S.set.bgImg = false; save(); syncUI(); });
 $('bgCol').oninput = e => { S.set.bg = e.target.value.toUpperCase(); S.set.bgImg = false; save(); syncUI(); };
 $('bgImgBtn').onclick = () => pick('bg');
+$('bgMod').onclick = () => bgModify(true);
+$('bgDone').onclick = () => bgModify(false);
+$('bgFit').onclick = () => { S.set.bgT = {x:0, y:0, s:1, r:0}; bgSync(); save(); };
+$('bgRot').oninput = e => { S.set.bgT.r = +e.target.value; bgSync(); save(); };
+$('bgScl').oninput = e => { S.set.bgT.s = e.target.value / 100; bgSync(); save(); };
 $('bgClr').onclick = () => { S.set.bgImg = false; BG = null; DB.del('img:bg'); save(); syncUI(); };
 
 /* save / load a setup file, reset */
@@ -1803,6 +1882,7 @@ function merge(a, b){
 
 /* ---------- keys, idle hiding ---------- */
 addEventListener('keydown', e => {
+  if (bgEdit && (e.key === 'Escape' || e.key === 'Enter')){ bgModify(false); return; }
   if (e.key === 'Escape'){ if (panelOpen) setPanel(false); if (e.target.blur) e.target.blur(); return; }
   if (e.target.closest && e.target.closest('input,select')) return;
   if (sel && e.key.startsWith('Arrow')){
