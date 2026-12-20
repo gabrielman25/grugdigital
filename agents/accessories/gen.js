@@ -96,7 +96,7 @@ const nameOf = (kind, d, seed) => { try { return kind === 'eyewear' ? GE.nameFor
 
 /* ---------- one piece: built, baked to one mesh and one picture, put on the mannequin ---------- */
 const items = []; let setInfo = { name: 'Accessory set', theme: null, seed: 'set' };
-function make(kind, seed, d, name) {
+function make(kind, seed, d, name, nFrames) {
   let b; if (kind === 'eyewear') b = GE.build(d, stand.hm, { seed }); else { J.init({ sandy: stand.sandy, hm: stand.hm, env: null }); b = J.build(kind, d); }
   const frame = kind === 'eyewear' || b.frame === 'head' ? 'head' : 'body', grp = GE.bakeSingle(b.root, 1024), src = grp.children.find(o => o.isMesh); if (!src) throw new Error('nothing to show for that design');
   const g = src.geometry, P = g.attributes.position;
@@ -108,13 +108,13 @@ function make(kind, seed, d, name) {
   const m = src.material, mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: m.map, side: THREE.DoubleSide, transparent: !!m.transparent, alphaTest: m.alphaTest || 0 }));
   const it = { kind, seed, d, name: name || nameOf(kind, d, seed), frame, mesh, canvas: m.map.userData.canvas, blend: !!m.transparent, mask: m.alphaTest > 0, tris: g.index.count/3, frames: null };
   try { b.dispose && b.dispose(); } catch (e) {}
-  it.frames = turn(it); return it;
+  it.frames = turn(it, nFrames); return it;
 }
 let showDummy = true;   // mannequin(false): the turns show the piece alone (the Blind Box game's shelf and silhouettes)
-function turn(it) {   // one turn of the mannequin wearing it, on a clear background
+function turn(it, n) {   // one turn of the mannequin wearing it, on a clear background (n: how many of the T pictures, from the first)
   const [ly, half, yaw0] = CAM[it.kind], cam = new THREE.OrthographicCamera(-half, half, half, -half, .1, 60), out = [];
   dummy.visible = showDummy; scene.add(it.mesh);
-  for (let f = 0; f < T; f++) { const a = yaw0 + f/T*Math.PI*2; cam.position.set(Math.sin(-a)*20, ly + 3.2, Math.cos(a)*20); cam.lookAt(0, ly, 0); R.render(scene, cam);
+  for (let f = 0; f < (n || T); f++) { const a = yaw0 + f/T*Math.PI*2; cam.position.set(Math.sin(-a)*20, ly + 3.2, Math.cos(a)*20); cam.lookAt(0, ly, 0); R.render(scene, cam);
     const c = document.createElement('canvas'); c.width = c.height = SIZE; c.getContext('2d').drawImage(R.domElement, 0, 0); out.push(c); }
   scene.remove(it.mesh); dummy.visible = true; return out;
 }
@@ -137,6 +137,25 @@ async function glb(it) {
   const js = new TextEncoder().encode(JSON.stringify(j)), jp = (4 - js.length % 4) % 4, bp = (4 - len % 4) % 4, total = 28 + js.length + jp + len + bp, out = new Uint8Array(total), dv = new DataView(out.buffer);
   dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, total, true); dv.setUint32(12, js.length + jp, true); dv.setUint32(16, 0x4E4F534A, true); out.set(js, 20); out.fill(32, 20 + js.length, 20 + js.length + jp);
   let o = 20 + js.length + jp; dv.setUint32(o, len + bp, true); dv.setUint32(o + 4, 0x004E4942, true); o += 8; for (const c of chunks) { out.set(c, o); o += c.byteLength; } return out;
+}
+
+/* ---------- one piece on its own, for games (the Blind Box Simulator, /arcade/blind-box/): rolled from a seed and a
+   theme, never added to the set on the page. Gives its mesh (in studs, as the .glb has it: facing -Z, its uv's v from the
+   top of the picture), its picture (the baked texture), and one picture of it turned three quarters, without the mannequin.
+     await GrugAccessories.piece({ kind: 'sound', theme: { cols, metal, charm }, seed: 'abc', design: { top: 'cat' } })
+     → { kind, name, seed, design, P, N, T, I, texture: canvas, thumb: canvas, blend } */
+async function piece(o) {
+  await ready; o = o || {}; const Tm = themeOf(o.theme), kind = kindOf(o.kind || 'eyewear'), seed = String(o.seed == null ? Math.random() : o.seed), keep = showDummy;
+  showDummy = false; let it;
+  let d = roll(kind, seed, Tm);
+  if (o.design) { const m = Object.assign(d, o.design); d = kind === 'eyewear' ? GE.validate(m).d : J.validate(kind, m, 'grug').d; }   // o.design: keys to set after the roll (a shape, a pattern…)
+  try { it = make(kind, seed, d, o.name, 1); } finally { showDummy = keep; }
+  const g = it.mesh.geometry, P0 = g.attributes.position.array, N0 = g.attributes.normal.array, U0 = g.attributes.uv.array, n = P0.length / 3;
+  const P = new Float32Array(n * 3), N = new Float32Array(n * 3), T2 = new Float32Array(n * 2);
+  for (let i = 0; i < n; i++) { P[i*3] = -P0[i*3]; P[i*3 + 1] = P0[i*3 + 1] - 3; P[i*3 + 2] = -P0[i*3 + 2]; N[i*3] = -N0[i*3]; N[i*3 + 1] = N0[i*3 + 1]; N[i*3 + 2] = -N0[i*3 + 2]; T2[i*2] = U0[i*2]; T2[i*2 + 1] = 1 - U0[i*2 + 1]; }
+  const out = { kind, name: it.name, seed, design: it.d, P, N, T: T2, I: Uint32Array.from(g.index.array), texture: it.canvas, thumb: it.frames[0], blend: it.blend };
+  try { it.mesh.geometry.dispose(); it.mesh.material.dispose(); } catch (e) {}
+  return out;
 }
 
 /* ---------- the set ---------- */
@@ -196,7 +215,7 @@ ready.then(() => {
 }).catch(e => { console.error(e); say("Couldn't load. Try again in a moment."); });
 
 window.GrugAccessories = { whenReady: ready, kinds: KINDS.map(k => ({ kind: k[0], what: k[1], wornOn: k[2] })), themes: () => Object.fromEntries(Object.keys(J.THEMES).map(k => [k, { label: J.THEMES[k].label, cols: J.THEMES[k].cols, metal: J.THEMES[k].metal, charm: J.THEMES[k].charm }])),
-  makeSet, list, add, reroll, update, remove, rename, move, mannequin: on => (showDummy = on !== false), clear: () => { items.splice(0).forEach(dropItem); draw(); return []; },
+  makeSet, list, add, reroll, update, remove, rename, move, piece, mannequin: on => (showDummy = on !== false), clear: () => { items.splice(0).forEach(dropItem); draw(); return []; },
   design: i => JSON.parse(JSON.stringify(items[i].d)), shot: (i, f) => items[i].frames[(f | 0) % T].toDataURL('image/png'), files, kit, lastKit: () => lastKit,
   help: () => 'Grug Accessory Generator. Guide: ' + location.origin + '/agents/accessories/claude.md\n1. await GrugAccessories.makeSet({ name, theme, count, kinds? })   theme: ' + Object.keys(J ? J.THEMES : {}).join(', ') + ', or { cols: [hex × 3+], metal: [hex], charm }\n2. Screenshot the page and look. reroll(i) · remove(i) · add(kind, { design? }) · design(i) / update(i, { … }) · rename(i, name) · move(i, to)\n3. await GrugAccessories.kit({ free: 3, tags, blurb }) downloads <slug>-itch-kit.zip: media/ (cover.gif, cover.png, all.gif, screenshots), upload/ (full and free zips of .glb files), page.md' };
 })();

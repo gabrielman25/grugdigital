@@ -6,10 +6,10 @@ What goes in, and where (each change is a plain text replacement at a spot the t
 missing, so a new template can't be half patched):
   game.css, game.html   the interface (brand kit, dark theme), into <head> and <body>
   data.js, icons.json   the series, prices and island layout; the kit's icons the game uses
-  play.js               PLAY, the game (replaces the template's empty PLAY)
+  play/*.js             PLAY, the game, in parts joined in name order (replaces the template's empty PLAY)
   map.js                the island, inside MAP (build() calls bbWorld())
   bloom.js              brand-colour blocks, inside the block list
-  pieces/out/           the prizes: pieces.bin.gz and one .webp per piece (pieces/bake.py makes them), as a new asset part
+  the prizes are not in the page: every piece is rolled live by /agents/accessories/gen.js (GrugAccessories.piece)
 plus a few small hooks in the engine (customers, the close-up camera, the menu, no name tags).
 """
 import base64, json, os, re, sys
@@ -44,6 +44,7 @@ sub('<div id="vcursor">', rd('game.html') + '<div id="vcursor">')
 # ---- settings
 sub("title: 'My Game',", "title: 'Blind Box Simulator · Grug Digital',")
 sub("players: 0,", "players: 6,")
+sub('const LAND = 50;', 'const LAND = 76;   // Blind Box Simulator: the land reaches past the mountains round the town (map.js)')
 
 # ---- the game's data, ahead of the lobby
 icons = json.load(open(os.path.join(HERE, 'icons.json')))
@@ -52,7 +53,7 @@ sub('<script id="lobby">', '<script id="bb-data">\n' + rd('data.js') + '\nconst 
 # ---- PLAY: the template's empty one goes, the game's comes in
 m = re.search(r'/\* =+\n   PLAY: YOUR GAME GOES HERE\..*?\n\}\)\(\);\n', src, re.S)
 if not m: sys.exit('build.py: no PLAY block')
-src = src[:m.start()] + rd('play.js') + src[m.end():]
+src = src[:m.start()] + ''.join(rd(os.path.join('play', n)) + '\n' for n in sorted(os.listdir(os.path.join(HERE, 'play')))) + src[m.end():]
 
 # ---- MAP: the island
 sub('/* ---------------- put it all together ---------------- */', rd('map.js') + '\n/* ---------------- put it all together ---------------- */')
@@ -65,7 +66,7 @@ sub('const ROUTES = [[[17, 17], [-17, 17], [-17, -17], [17, -17], [17, 17]], [[0
 sub("function npcTick(e) {\n  if (!e.ready || e.sit || !chunkReady(Math.floor(e.x), Math.floor(e.z))) return;   // too far off to have any ground yet: it waits\n",
     "function npcTick(e) {\n  if (!e.ready || e.sit || !chunkReady(Math.floor(e.x), Math.floor(e.z))) return;   // too far off to have any ground yet: it waits\n  if (PLAY.npc && PLAY.npc(e)) return;   // a customer on its way through the shop (PLAY)\n")
 sub("  return CAM.pose = { x: ax + dx * d, y: ay + dy * d, z: az + dz * d, yaw: P.yaw, pitch: P.pitch };",
-    "  const pose = { x: ax + dx * d, y: ay + dy * d, z: az + dz * d, yaw: P.yaw, pitch: P.pitch }, o = PLAY.cam ? PLAY.cam(pose, dt) : null;   // PLAY.cam: the close-up at the counter\n  if (o) { if (o.hide) camState.third = false; return CAM.pose = o; }\n  return CAM.pose = pose;")
+    "  const pose = { x: ax + dx * d, y: ay + dy * d, z: az + dz * d, yaw: P.yaw, pitch: P.pitch }, o = PLAY.cam ? PLAY.cam(pose, dt, fx, fy, fz) : null;   // PLAY.cam: the camera from above, and the close-up when a box opens\n  if (o) { camState.third = !o.hide; return CAM.pose = o; }\n  return CAM.pose = pose;")
 sub("  const fs = Math.max(11, Math.round(7 * s));\n  for (let i = 0; i < NPCS.length; i++) {",
     "  const fs = Math.max(11, Math.round(7 * s));\n  for (let i = 0; i < (PLAY.hideNames ? 0 : NPCS.length); i++) {   // the game's customers carry no names")
 sub("esc: () => {},", "esc: () => { if (PLAY.menu) PLAY.menu(); }, move: rbxMove, spot: (x, y, z) => spot(x, y, z) ? SP : null, ink, glowQuad, SPOTS: MAP.SPOTS,")
@@ -77,24 +78,9 @@ src = src[:j] + rd('bloom.js') + src[j:]
 # ---- no Pearls anywhere near the boxes (the owner's rule: Pearls only with Grug Gold, boxes never for money)
 sub('const PEARL_PULLS = true;', 'const PEARL_PULLS = false;')
 
-# ---- the prizes: a new asset part
-pdir = os.path.join(HERE, 'pieces', 'out')
-files = [('bb/pieces.bin', open(os.path.join(pdir, 'pieces.bin.gz'), 'rb').read(), 1)]
-for n in sorted(os.listdir(pdir)):
-    if n.endswith('.webp'): files.append(('bb/' + n, open(os.path.join(pdir, n), 'rb').read(), 0))
-m = re.search(r'<script type="application/json" id="assets-index">(.*?)</script>', src, re.S)
-idx = json.loads(m.group(1))
-k = 1 + max(v[0] for v in idx['names'].values())
-blob = bytearray()
-for name, data, gz in files:
-    idx['names'][name] = [k, len(blob), len(data)] + ([1] if gz else []); blob += data
-src = src[:m.start(1)] + json.dumps(idx, separators=(',', ':')) + src[m.end(1):]
-pak = f'<script type="text/plain" id="pak{k}">{base64.b64encode(bytes(blob)).decode()}</script><script>ASSET.here({k})</script>\n'
-sub('</body>', pak + '</body>')
-
 # ---- a note at the very top for whoever opens the file next
 src = src.replace('<!doctype html>\n<!--', '<!doctype html>\n<!-- BLIND BOX SIMULATOR (Grug Digital, December 2026). Built by src/blind-box/build.py from the owner\'s Grug Game Template\n     (src/blind-box/template.html) and the game in src/blind-box/: change those and rebuild, never this file. -->\n<!--', 1)
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 open(OUT, 'w', encoding='utf-8').write(src)
-print('wrote', OUT, round(len(src) / 1e6, 2), 'MB; pieces part', k, round(len(blob) / 1e3), 'KB')
+print('wrote', OUT, round(len(src) / 1e6, 2), 'MB')

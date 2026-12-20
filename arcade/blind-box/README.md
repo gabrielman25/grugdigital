@@ -35,54 +35,49 @@ Secret Shelf (coming to Steam, co-op, the shake-and-listen reveal), Blind Box Em
 experience "UnBox BlindBoxes!", and "Mystery Box Simulator" on itch.io (mieczyslaw-rakowski), which already ranks on
 Google page 1 for the game searches below.
 
-## What v1 does (December 20, 2026): a walk-around island on the owner's Grug Game Template
+## What v2 does (December 20, 2026): a fantasy town from above, infinite pieces
 
-The owner sent his **Grug Game Template** (a block world: WebGL 2, one file, no libraries; KimiLAND's engine) and asked
-for the game to be built on it, with a tycoon side so it isn't shallow, each part in its own zone, minimal UI, satisfying
-animations and sounds, and the brand kit for every bit of interface. So v1 is not on the Arcade Starter (three.js): the
-template is kept as he sent it in `src/blind-box/template.html`, and `build.py` puts the game into it.
+The owner's notes on v1 (it was hard to find your way, the Collection felt empty): **top-down camera** (about 55°, follows
+you; arrows or a right-drag turn it, the wheel zooms), **walls three blocks high at most and no roofs**, shelves only on
+north (back) walls, more space, a **fantasy town** (fountain square, formal gardens, statues, lamps, mountains and woods
+all round instead of the sea), **buttons that take you to each zone**, the **Box Shop as one screen** you swipe through,
+and **procedural pieces** so a player never sees a duplicate, with **rarity per trait** and the reasons shown.
 
-- **The island** (`map.js`, layout in `data.js` `BB.L`): spawn on a plaza facing north. Zone names float over each
-  building from afar (white pills), and a prompt card shows over whatever you stand next to (E, a click or a tap).
-  - **Box Bar** (north): a lime-roofed pavilion, a poster and a tower of 6 boxes per series, a counter. **Open** (100
-    coins): the camera comes in close, the box drops on the counter, **tap** to shake (it rattles, and light leaking out
-    of it takes the rarity's colour: white, purple, gold; the secret rattles heavy), tap again, tap to tear: the lid
-    flies, confetti, the piece rises and turns, a card with a rarity sticker, the name, New or Duplicate +30, n / 12,
-    **Open another** / Done. Odds on every box's prompt (Common 80 · Rare 17 · Secret 3%); pity as before (a rare or
-    better by the 10th box of a series, the secret by the 40th).
-  - **Collection Hall** (west): a shelf unit of 12 cubbies per series; owned pieces stand in them as real 3D models,
-    turning; missing ones are dark silhouettes of their real shape; a star over a finished series turns gold. Finishing
-    a series pays 500 once.
-  - **My Shop** (east): four tables, one per series (the first open; 300 / 700 / 1500 to unlock). **Stock up**: 6 boxes
-    for 120. Customers (the template's NPCs, `PLAY.npc`) walk in, take a box from a stocked table, pay 40 at the till;
-    coins pile up there and fly to you when you **Collect**. The board on the north wall: **Bigger sign** (250 / 700 /
-    1800) brings customers sooner (`BB.CUSTOMER_GAP`).
-  - **Charm Rain** (south-west, hedged lawn): step on the lime pad, **Play**: 30 seconds of charms falling (their shadows
-    show where), +1 each, orange spikes -3; 5 coins a charm; best score kept.
-  - **Free box** on the plaza's east plinth: one a day (`S.daily`), a random series, in a lime gift box.
-- **Prizes**: 4 series of 12 (Deep Sea, Sweet Shop, Night Owl, Snow Day; teal, pink, purple, blue), 9 common, 2 rare,
-  1 golden secret. Picked from pools rolled with the Accessory Generator (glasses, goggles, over-ear headphones, bags,
-  swords: the thin earrings and chains read badly as collectibles), renamed to suit each series, baked as simplified
-  meshes + 256 px pictures (`src/blind-box/pieces/`, about 790 KB in the page). The game no longer loads `gen.js`.
-- **Interface**: brand kit v3, dark theme (links `/static/grug/grug.css` and `grug.js`), kit icons only, Fredoka for
-  numbers, names and stickers. The template's loading screen and touch buttons wear the kit too (Jump and the menu only).
-  **Menu** (cog, or Esc): Back to game, Sound, two **placeholder CTAs** (Make your own character, Get these as 3D packs:
-  no link yet, see below), the odds, "Coins come from playing. No real money.", Discord and itch.io follow buttons.
-- **Sounds**: soft synth sounds on the engine's AudioContext (`SFX` in `play.js`): tap, thump, rattle by rarity, rip,
-  reveal chimes, coin, charm pitches rising with a streak, spike thud.
-- **Save**: `localStorage 'grug.blindbox.v2'` (coins, own, done, pity, since, opened, best, daily, shop {open, stock,
-  till, sign, sold}); a v1 save's coins carry over. Start: 300 coins.
-- **Test handle**: `GrugBlindBox` (`state()`, `give(n)`, `open(series, piece)`, `tap()`, `rain()`, `go(x, z, yaw)`,
-  `reset()`). Tested headless (Playwright, Chrome with swiftshader, the repo served on localhost): walking after about
-  1.2 s, every zone played through, phone layout at 412 px, no page errors; `PERF.check()` ok (0.2 ms of JavaScript a frame).
+- **Zone buttons** (top; keys 1 to 5): Boxes, Gallery, My Stall, Charm Rain, Gift. The bag button (or B) opens the
+  Collection anywhere; the cog (or Esc) the menu.
+- **Box Shop** (north square, five podium stands): walking up to any stand opens the shop screen (it stays shut once
+  closed until you walk away and back). Swipe, the arrows, A / D or the wheel go through the boxes. **Boxes are made from
+  seeds that change with the clock** (`boxesNow()` in `play/a-head.js`): 4 plain every day (100), 2 deluxe every six
+  hours (260), 2 limited every two hours with a countdown (600). Each has a generated name, colours, an icon, a kind it
+  leans to and featured palettes (one of them rare), and better odds the dearer it is (`boost`). Every card shows the
+  tier odds and **the six pieces its next open can give**: you get one of the six (1 in 6 each), then six new ones are
+  rolled (saved per box in `S.pools`, so a reload doesn't re-roll them). Tap one of the six to see its rarest traits.
+- **Pieces** are rolled live by the Accessory Generator: `GrugAccessories.piece({ kind, seed, theme, design })` was added
+  to `agents/accessories/gen.js` for this (a single piece, not added to the page's set; its mesh, texture and one
+  picture). The game loads `gen.js` and its engines in the background after you can walk (about 1.6 MB). **Traits**
+  (`data.js`): kind, shape (per kind: the generator's own shapes and headphone toppers), colour (20 named palettes, given
+  to the generator as the theme), pattern (per kind), finish (done by the game on the picture: Pastel, Frost, Chrome,
+  Neon, Glitter, Holo, Gold, Prismatic) and size (Giant, Mini). Each trait's rarity is its weight in its list; a piece's
+  **tier** (Common … Mythic) is how rare the whole mix is, against a sample of plain pieces. The Collection's detail
+  shows every trait with its own "1 in N", rarest first, and the piece's "Top N%".
+- **Collection** (`S.inv`, records only; the pictures are cached in IndexedDB `grug-blindbox` and can always be made
+  again from the seeds): newest or rarest, counts by tier, a detail page with **Show in the Gallery** (pin) and **Sell**.
+- **Gallery** (west): 12 pieces on the back wall's ledge and 8 on plinths, each on a pad of its tier's colour; pinned
+  pieces first, then the rarest. The desk at the entrance opens the Collection.
+- **My Stall** (east), **Charm Rain** (south-west), **Free gift** (by the start): as in v1, laid out for the view from
+  above. Customers walk the roads (south road, square, east road) rather than through the gardens.
+- **Save**: `localStorage 'grug.blindbox.v3'`; a v2 save's coins and stall carry over. Start: 400 coins.
+- **Test handle**: `GrugBlindBox` (`state()`, `give(n)`, `boxes()`, `shop()`, `bag()`, `buy(i)`, `tap()`, `go(zone)`,
+  `at(x, z)`, `grant(n, boost)`, `roll(n, boost)`, `rain()`, `cuts()`, `reset()`).
+- The v1 baked pieces (`src/blind-box/pieces/`) are gone: nothing is baked any more.
 
-### Open items from v1
+### Open items
 - **The two CTAs in the menu are placeholders** (`#bbCtaChar`, `#bbCtaPacks`, `data-todo` says which itch.io page
   each needs). The owner asked to leave them without a function until he is back on his own PC: then look up the
   right itch.io pages (a character generator and the accessory packs the pieces come from) and link them.
 - **No itch.io work until the owner says he's back on his own PC** (his message, December 20).
-- Not done yet: the Arcade's player voices (`static/voice.js`), the world bake for phones (`LOBBY.BAKE.make()`: redo it
-  after every change to the code in "bloom", "sea" or "lobby"), a cat series, trading duplicates.
+- For an itch.io build, `gen.js` and `/character/acc/` (engines, `swords.bin`) have to be bundled or served with CORS.
+- Not done yet: voices, the world bake for phones (`LOBBY.BAKE.make()`), trading, a cat series.
 
 ## Rules that matter here (from CLAUDE.md and the owner)
 
