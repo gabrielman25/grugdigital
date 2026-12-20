@@ -709,14 +709,14 @@ function animate() {
   root.rotation.order = 'YXZ'; root.scale.set(1, 1, 1);
   censor.place(); censor.show();
   { const c = CLIPS[pose.clip], pp = c ? (c.loop || pose.t < c.dur ? (pose.t % c.dur) / c.dur : 1) : 0;
-    root.rotation.x = c && c.pitch ? c.pitch(pp) : 0;
+    root.rotation.x = pose.custom && pose.held ? pose.held.pitch || 0 : c && c.pitch ? c.pitch(pp) : 0;
     root.rotation.y = (pose.yaw0 || 0) + (c && c.yaw ? c.yaw(pp) : 0); }     // the turntable, plus an animation's own turn
   root.updateMatrixWorld(true);
   root.getWorldQuaternion(rq);
   for (const n of ['hand.L', 'hand.R']) B(n).scale.setScalar(pose.hands);
   setMorph('SandalPlatform', state.sandals ? sandal.platform : 0);
   setMorph('ShirtDrape', state.shirt ? drape.k * Math.max(0, 1 - mi('BustFlat')) : 0);
-  if (pose.custom) { ground(0); return; }
+  if (pose.custom) { if (pose.held && pose.held.y !== undefined) root.position.y = pose.held.y; else ground(0); return; }
   for (const n of ANIM) B(n).quaternion.copy(rest[B(n).name]);
   if (state.sandals && sole) {     // the standing pose decides the footbed: only when its shape could have changed
     const key = body.morphTargetInfluences.join() + '|' + sandal.heel + '|' + state.footwear;
@@ -914,7 +914,7 @@ const animUI = (() => {
   const pos = slider(host, 'Position', 0, 1000, 0, v => Math.round(v / 10) + '%', v => { const c = CLIPS[pose.clip]; if (!c) return; pose.playing = false; pose.t = c.dur * v / 1000; sync(); });
   pos.addEventListener('pointerdown', () => { pose.playing = false; sync(); });
   function sync() { play.innerHTML = pose.playing ? 'Pause' : '<i data-g-icon="play"></i>Play'; if (window.GRUG && GRUG.hydrate) GRUG.hydrate(ctl); }
-  function pick(v) { pose.clip = v; pose.t = 0; pose.playing = v !== 'none'; if (v !== 'none') { pose.custom = false; tc.detach(); }
+  function pick(v) { pose.held = null; pose.clip = v; pose.t = 0; pose.playing = v !== 'none'; if (v !== 'none') { pose.custom = false; tc.detach(); }
     btns.forEach((b, i) => b.classList.toggle('is-on', NAMES[i][0] === v)); tick(); sync(); }
   function tick() { const c = CLIPS[pose.clip]; if (!c) return; const f = c.loop ? (pose.t % c.dur) / c.dur : Math.min(1, pose.t / c.dur);
     pos.value = Math.round(f * 1000); pos.nextSibling.textContent = Math.round(f * 100) + '%'; }
@@ -922,6 +922,56 @@ const animUI = (() => {
   loopB.onclick = () => { pose.loop = !pose.loop; loopB.classList.toggle('is-on', pose.loop); };
   sync();
   return { pick, tick, sync };
+})();
+// ---------- Pose bank: save the pose on screen (a paused frame, a scrubbed frame or a hand-made pose) into a bank, kept in
+// this browser; load one back to look at it; Save all to JSON for building new animations from them. Each joint is
+// stored as its turn away from the rest pose (x, y, z, w, in the joint's own frame), with her height, tilt and turn.
+const POSE_BONES = [...new Set([...ANIM, ...JOINTS])].filter(n => B(n));
+const BANK_KEY = 'grug.newbody.poses.v1';
+const poseBank = (() => {
+  let list = []; try { list = JSON.parse(localStorage.getItem(BANK_KEY) || '[]'); } catch (e) {}
+  const host = $('#poseBank'), row = el('div', { class: 'wb-pills' }); host.append(row);
+  const saveB = el('button', { class: 'g-btn g-btn--primary g-btn--sm', textContent: 'Save pose' });
+  const allB = el('button', { class: 'g-btn g-btn--outline g-btn--sm', textContent: 'Save all to JSON' });
+  const loadL = el('label', { class: 'g-btn g-btn--outline g-btn--sm', textContent: 'Load JSON' }), loadI = el('input', { type: 'file', accept: '.json,application/json', hidden: true });
+  loadL.append(loadI); row.append(saveB, allB, loadL);
+  const det = el('details', { class: 'wb-bank' }), sum = el('summary'), ol = el('ol'); det.append(sum, ol); host.append(det);
+  const store = () => { try { localStorage.setItem(BANK_KEY, JSON.stringify(list)); } catch (e) {} };
+  const r4 = x => Math.round(x * 10000) / 10000;
+  function capture() {
+    const q = {}, inv = new THREE.Quaternion(), d = new THREE.Quaternion();
+    for (const n of POSE_BONES) { const b = B(n); inv.copy(rest[b.name]).invert(); d.copy(inv).multiply(b.quaternion); q[n] = [r4(d.x), r4(d.y), r4(d.z), r4(d.w)]; }
+    const c = CLIPS[pose.clip];
+    return { name: 'Pose ' + (list.length + 1), q,
+      root: { y: r4(root.position.y), pitch: r4(root.rotation.x), yaw: r4(root.rotation.y - (pose.yaw0 || 0)), back: r4(Math.hypot(root.position.x, root.position.z)), squash: r4(root.scale.y) },
+      from: pose.custom ? 'pose mode' : c ? { clip: pose.clip, at: r4(c.loop ? (pose.t % c.dur) / c.dur : Math.min(1, pose.t / c.dur)) } : 'still' };
+  }
+  function apply(p) {        // show a saved pose: stop the animation and hold the joints there
+    animUI.pick('none'); pose.custom = true; animate();
+    const d = new THREE.Quaternion();
+    for (const n of POSE_BONES) { const v = p.q[n]; if (!v) continue; const b = B(n); d.set(v[0], v[1], v[2], v[3]); b.quaternion.copy(rest[b.name]).multiply(d); }
+    pose.held = p.root || null;      // her height and tilt stay as saved
+  }
+  function draw() {
+    sum.textContent = `Saved poses (${list.length})`; ol.textContent = '';
+    list.forEach((p, i) => {
+      const name = el('input', { class: 'g-input g-input--pill', value: p.name }); name.onchange = () => { p.name = name.value; store(); };
+      const look = el('button', { class: 'g-btn g-btn--outline g-btn--sm', textContent: 'Load' }); look.onclick = () => apply(p);
+      const del = el('button', { class: 'g-btn g-btn--outline g-btn--sm', textContent: '✕', title: 'Delete' }); del.onclick = () => { list.splice(i, 1); store(); draw(); };
+      ol.append(el('li', {}, name, look, del));
+    });
+  }
+  saveB.onclick = () => { list.push(capture()); store(); draw(); toast(`Saved ${list[list.length - 1].name}`); };
+  allB.onclick = () => {
+    const txt = JSON.stringify({ kind: 'grug-new-body-poses', version: 1, bones: POSE_BONES, note: 'q: each joint as its turn away from the rest pose (T-pose), [x, y, z, w] in the joint frame; root: height (m), tilt and turn (rad)', poses: list }, null, 1);
+    const a = el('a', { href: URL.createObjectURL(new Blob([txt], { type: 'application/json' })), download: 'new-body-poses.json' }); document.body.append(a); a.click(); a.remove();
+    toast(`Saved new-body-poses.json (${list.length} poses)`);
+  };
+  loadI.onchange = async () => { const f = loadI.files[0]; if (!f) return;
+    try { const o = JSON.parse(await f.text()); if (!Array.isArray(o.poses)) throw new Error('no poses'); list = list.concat(o.poses); store(); draw(); det.open = true; toast(`Loaded ${o.poses.length} poses`); }
+    catch (e) { toast('That file has no poses'); } loadI.value = ''; };
+  draw();
+  return { list: () => list, capture, apply };
 })();
 pills($('#poseTools'), [['pose', 'Pose mode'], ['reset', 'Reset pose']], null, (v, on) => {
   if (v === 'pose') { poseMode = on; dots.forEach(d => d.visible = on); if (on) { pose.custom = true; animUI.pick('none'); } else tc.detach(); }
@@ -1089,7 +1139,7 @@ const _wp = new THREE.Vector3();
 $('#stats').textContent = `${bodyParts.reduce((t, m) => t + m.geometry.index.count / 3, 0).toLocaleString()} triangles`;
 status('');
 const clock = new THREE.Clock();
-window.__wip = { clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
+window.__wip = { poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
   render: () => { animate(); controls.update(); renderer.render(scene, camera); } };
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);

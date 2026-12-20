@@ -114,3 +114,13 @@ never changes a visitor's studio characters or accessories.
 shirt and pants (Wardrobe ids, or the uploaded pictures as data), sandals, and the studio head look (shape, size, hair,
 hair colour, face, accessories). **Import** loads one back. To change what everyone starts as, put an exported file at
 `character/wip/default.json`.
+
+## Pose bank (Move tab)
+
+**Save pose** puts the pose on screen (a paused or scrubbed frame of any clip, or a pose made in Pose mode) into a bank
+kept in this browser (`localStorage 'grug.newbody.poses.v1'`). The list folds away under "Saved poses"; each pose can be
+renamed, loaded back (it holds her height and tilt as saved) or deleted. **Save all to JSON** downloads
+`new-body-poses.json` (`kind: 'grug-new-body-poses'`): for each pose, every joint's turn away from the rest pose
+(`q[bone] = [x, y, z, w]`, in the joint's own frame), `root` (height, tilt, turn, distance moved, squash) and `from`
+(the clip and point it was taken at). **Load JSON** adds a file's poses to the bank. These are keyframes for building new
+clips in `CLIPS`.
