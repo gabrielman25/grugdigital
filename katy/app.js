@@ -50,6 +50,21 @@
     return out;
   }
 
+  function facts(cal) {
+    const first = day(cal.first), last = day(cal.last);
+    const off = new Set();
+    for (const it of cal.days) if (it.kind === 'off') for (let d = day(it.start); d <= day(it.end || it.start); d = add(d, 1)) off.add(key(d));
+    const school = [];
+    for (let d = first; d <= last; d = add(d, 1)) if (d.getDay() % 6 !== 0 && !off.has(key(d))) school.push(d);
+    const left = school.filter((d) => d >= today).length;
+    const hundred = school[99];
+    const cards = [];
+    if (left && today >= first) cards.push(['blue', `${left}`, plural(left, 'school day').replace(/^\d+ /, '') + ' left', `Last day ${fmt(last)}`]);
+    if (hundred && hundred >= today) cards.push(['purple', '100th day', diff(today, hundred) === 0 ? 'Today!' : `in ${plural(diff(today, hundred), 'day')}`, fmt(hundred)]);
+    $('kFacts').hidden = !cards.length;
+    $('kFacts').innerHTML = cards.map(([c, big, small, by]) => `<div class="g-item" data-g-accent="${c}"><div class="g-cover"><span class="k-days">${big}</span><span class="k-when">${small}</span></div><h3 class="g-title"><b>${big === '100th day' ? '100th day of school' : 'School days left'}</b> <span class="g-by">${by}</span></h3></div>`).join('');
+  }
+
   function hero(cal, list) {
     const first = day(cal.first);
     let label = 'Next break', num = '', unit = '', what = '';
@@ -70,7 +85,7 @@
     $('kNum').textContent = num;
     $('kUnit').textContent = unit;
     $('kWhat').textContent = what;
-    document.title = typeof num === 'number' ? `${num} ${unit}: ${label.toLowerCase()} · Katy Break Countdown` : document.title;
+    document.title = typeof num === 'number' ? `${num} ${unit}: ${label.toLowerCase()} · Katy ISD Calendar 26-27 Countdown` : document.title;
   }
 
   function cards(cal, list) {
@@ -125,6 +140,7 @@
     if (!cal) { $('kLabel').textContent = 'Could not load the dates'; $('kNum').textContent = ''; $('kUnit').textContent = ''; return; }
     const list = stretches(cal);
     hero(cal, list);
+    facts(cal);
     cards(cal, list);
     const evs = events(ev);
     $('kIcs').addEventListener('click', () => ics(cal, evs));
