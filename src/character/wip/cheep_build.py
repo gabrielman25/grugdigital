@@ -449,6 +449,146 @@ Y_BALL=-0.085
 def depth_frac(c): return min(1.0,max(0.0,-c.z/foot_builder.SOLE_T))
 add_key('SandalPlatform', lambda i,c: (c-Vector((0,0,0.04*depth_frac(c)))) if i in SOLE_BOTTOM_IDX else c)
 # (heel wedge is now exact: the viewer pins the sole bottom to a flat plane)
+# --- ShirtDrape: with a top on, the shirt hangs straight from the bust: the cleavage, the crease under the bust and the
+# hollow above it are pulled forward to the body's front envelope (the convex outline seen from the side, taken over a
+# window across x so it spans the gap between the breasts). The page turns it on with a top and fades it with BustFlat.
+def _drape():
+    body_v = sorted(set(i for p_ in me.polygons if p_.material_index == 0 for i in p_.vertices))
+    P = {i: B0[i] for i in body_v}
+    win = [i for i in body_v if 1.12 <= P[i].z <= 1.48 and P[i].y < 0]     # above the base mesh's low belly bulge
+    def envelope(x):
+        pts = sorted((P[i].z, P[i].y) for i in win if abs(P[i].x - x) < 0.11)
+        hull = []          # front chain = lower hull of (z, y): y smallest is furthest forward
+        for q in pts:
+            while len(hull) >= 2 and (hull[-1][0] - hull[-2][0]) * (q[1] - hull[-2][1]) - (hull[-1][1] - hull[-2][1]) * (q[0] - hull[-2][0]) <= 0: hull.pop()
+            hull.append(q)
+        return hull
+    def at(h, z):
+        for a_, b_ in zip(h, h[1:]):
+            if a_[0] <= z <= b_[0]: t = (z - a_[0]) / max(b_[0] - a_[0], 1e-9); return a_[1] + t * (b_[1] - a_[1])
+        return None
+    cache = {}; disp = {}; full = {}
+    for i in body_v:
+        c = P[i]
+        if not (1.12 < c.z < 1.47 and c.y < -0.02 and abs(c.x) < 0.24): continue
+        key_ = round(c.x, 3); h = cache.get(key_) or cache.setdefault(key_, envelope(key_))
+        ye = at(h, c.z)
+        if ye is None or c.y <= ye: continue
+        w = sstep(1.12, 1.19, c.z) * (1 - sstep(1.42, 1.47, c.z)) * (1 - sstep(0.15, 0.23, abs(c.x))) * sstep(-0.02, -0.10, c.y)
+        disp[i] = (ye - c.y) * w; full[i] = ye - c.y
+    nb = collections.defaultdict(set)
+    for e in me.edges:
+        a_, b_ = e.vertices; nb[a_].add(b_); nb[b_].add(a_)
+    region = set(disp) | {j for i in disp for j in nb[i] if j in P}
+    raw = dict(disp)
+    # smooth the pull so the drape has no steps, but keep each point between its own pull (at least) and the
+    # envelope (never past it: a point pushed in front of the bust's tip makes a bulge and a line)
+    for _ in range(8):
+        disp = {i: 0.5 * disp.get(i, 0) + 0.5 * sum(disp.get(j, 0) for j in nb[i]) / max(1, len(nb[i])) for i in region}
+        disp = {i: max(min(v, raw.get(i, 0.0)), full.get(i, 0.0)) for i, v in disp.items()}
+    print('ShirtDrape verts', sum(1 for v in disp.values() if abs(v) > 1e-4), 'max pull', round(-min(disp.values()), 3))
+    return disp
+import collections
+_DR = _drape()
+add_key('ShirtDrape', lambda i, c: c + Vector((0, _DR.get(i, 0.0), 0)))
+# --- Shoe shell (boots, sneakers, slippers): one material, 'Shoe'. Per foot, the convex hull of the foot (a closed toe
+# box: no separate toes), and a copy of the leg's skin from the ankle to the top of the thigh, 3 mm out. Copies keep the
+# shape keys and the bone weights, so every slider and pose moves them. The page cuts the shell at the cuff height and
+# puffs it out along its normals per kind of shoe (shader), and puts the sandal's footbed under it.
+import bmesh as _bm, numpy as _np
+from PIL import Image as _Img
+_nek = _np.array(_Img.open('/home/claude/work/tex/cheepNEKKID.png').convert('RGBA'))
+_sm = bpy.data.materials.get('Shoe') or bpy.data.materials.new('Shoe'); me.materials.append(_sm); SHOE_MI = len(me.materials) - 1
+bm = _bm.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
+uvl = bm.loops.layers.uv['UVMap']; dl = bm.verts.layers.deform.active; shp = list(bm.verts.layers.shape.values())
+def _wsum(v, prefix): return sum(w for g_, w in v[dl].items() if gl[g_].startswith(prefix))
+def _opaque(f):
+    u_ = sum((l[uvl].uv for l in f.loops), Vector((0, 0))) / len(f.loops)
+    return _nek[min(511, max(0, int((1 - u_.y) * 512))), min(511, max(0, int(u_.x * 512))), 3] >= 128
+leg_f = [f for f in bm.faces if f.material_index == 0 and 0.06 < f.calc_center_median().z < 0.87 and _opaque(f)
+         and _wsum(f.verts[0], 'lower_leg') + _wsum(f.verts[0], 'upper_leg') > 0.5]
+dup = _bm.ops.duplicate(bm, geom=leg_f + list({e for f in leg_f for e in f.edges}) + list({v for f in leg_f for v in f.verts}))
+nv = [g_ for g_ in dup['geom'] if isinstance(g_, _bm.types.BMVert)]
+for f in (g_ for g_ in dup['geom'] if isinstance(g_, _bm.types.BMFace)): f.material_index = SHOE_MI; f.smooth = True
+bm.normal_update()
+for v in nv:
+    n_ = v.normal.copy() * 0.003
+    v.co += n_
+    for L in shp: v[L] += n_
+hulls = 0
+def _taubin(vs, iters, lam=0.5, mu=-0.53):
+    """smooth the shell's rest shape; every shape key gets the same move, so the keys' deltas are kept"""
+    nbr = {v: [e.other_vert(v) for e in v.link_edges if e.other_vert(v) in vs] for v in vs}
+    for _ in range(iters):
+        for f_ in (lam, mu):
+            mv = {v: (sum((u.co for u in nbr[v]), Vector()) / len(nbr[v]) - v.co) * f_ for v in vs if nbr[v]}
+            for v, d in mv.items():
+                v.co += d
+                for L in shp: v[L] += d
+for sgn in (1, -1):
+    # a thinned-out set of the foot's points (one per 2.6 cm cell) gives a hull without slivers
+    cells = {}
+    for f in bm.faces:
+        if f.material_index != 1: continue
+        for v in f.verts:
+            if v.co.x * sgn <= 0: continue
+            k_ = (round(v.co.x / 0.026), round(v.co.y / 0.026), round(v.co.z / 0.026))
+            if k_ not in cells or v.co.z < cells[k_].co.z: cells[k_] = v
+    d2 = _bm.ops.duplicate(bm, geom=list(cells.values()))
+    hv = [g_ for g_ in d2['geom'] if isinstance(g_, _bm.types.BMVert)]
+    h = _bm.ops.convex_hull(bm, input=hv, use_existing_faces=False)
+    _bm.ops.delete(bm, geom=list({g_ for g_ in h['geom_interior'] + h['geom_unused'] if isinstance(g_, _bm.types.BMVert)}), context='VERTS')
+    hf = [g_ for g_ in h['geom'] if isinstance(g_, _bm.types.BMFace) and g_.is_valid]
+    # The hull's long thin triangles shaded as jagged slivers, so the toe box is a regular grid wrapped round it: rays from
+    # the foot's middle in evenly spread directions (stretched to the foot's shape), each grid point put where its ray
+    # meets the hull, taking that hull triangle's shape keys and bone weights in proportion (barycentric).
+    import mathutils as _mu
+    from mathutils.bvhtree import BVHTree as _BVH
+    tris = [[v for v in f.verts] for f in hf]
+    hverts = list({v for t in tris for v in t}); vidx = {v: i for i, v in enumerate(hverts)}
+    tree = _BVH.FromPolygons([v.co.copy() for v in hverts], [[vidx[v] for v in t] for t in tris])
+    lo_ = _mu.Vector((min(v.co.x for v in hverts), min(v.co.y for v in hverts), min(v.co.z for v in hverts)))
+    hi_ = _mu.Vector((max(v.co.x for v in hverts), max(v.co.y for v in hverts), max(v.co.z for v in hverts)))
+    ctr = (lo_ + hi_) / 2; ext = (hi_ - lo_) / 2
+    NT, NP = 14, 24          # rings from heel to toe, points round each ring
+    def place(dirv):
+        hit, nrm, fi, dist = tree.ray_cast(ctr, dirv.normalized(), 1.0)
+        t = tris[fi]; P = [v.co for v in t]
+        w = _mu.geometry.barycentric_coords(hit, P[0], P[1], P[2]) if hasattr(_mu.geometry, 'barycentric_coords') else None
+        if w is None:
+            a__, b__, c__ = P; v0, v1, v2 = b__ - a__, c__ - a__, hit - a__
+            d00, d01, d11, d20, d21 = v0.dot(v0), v0.dot(v1), v1.dot(v1), v2.dot(v0), v2.dot(v1)
+            den = d00 * d11 - d01 * d01 or 1e-12; wb = (d11 * d20 - d01 * d21) / den; wc = (d00 * d21 - d01 * d20) / den; w = (1 - wb - wc, wb, wc)
+        nv_ = bm.verts.new(hit)
+        for L in shp: nv_[L] = sum((t[k][L] * w[k] for k in range(3)), _mu.Vector())
+        grp = {}
+        for k in range(3):
+            for g_, ww in t[k][dl].items(): grp[g_] = grp.get(g_, 0) + ww * w[k]
+        for g_, ww in grp.items(): nv_[dl][g_] = ww
+        return nv_
+    rings = []
+    for i in range(1, NT):
+        th = _m.pi * i / NT; row = []
+        for j in range(NP):
+            ph = 2 * _m.pi * j / NP
+            row.append(place(_mu.Vector((_m.sin(th) * _m.cos(ph) * ext.x, -_m.cos(th) * ext.y, _m.sin(th) * _m.sin(ph) * ext.z))))
+        rings.append(row)
+    toe = place(_mu.Vector((0, -ext.y, 0))); heel = place(_mu.Vector((0, ext.y, 0)))
+    gf = []
+    for i in range(len(rings) - 1):
+        for j in range(NP):
+            gf.append(bm.faces.new((rings[i][j], rings[i][(j + 1) % NP], rings[i + 1][(j + 1) % NP], rings[i + 1][j])))
+    for j in range(NP):
+        gf.append(bm.faces.new((toe, rings[0][(j + 1) % NP], rings[0][j])))
+        gf.append(bm.faces.new((heel, rings[-1][j], rings[-1][(j + 1) % NP])))
+    _bm.ops.delete(bm, geom=hverts, context='VERTS')          # the hull itself goes
+    hf = gf
+    hvs = {v for f in hf for v in f.verts}
+    _taubin(hvs, 4)
+    for f in hf: f.material_index = SHOE_MI; f.smooth = True     # shared, smooth normals: flat faces split apart when the page puffs the shoe out
+    _bm.ops.recalc_face_normals(bm, faces=hf); hulls += len(hf)
+bm.to_mesh(me); bm.free(); me.update()
+print('shoe shell: leg faces', len(leg_f), 'hull faces', hulls)
 bpy.context.view_layer.objects.active=arm; bpy.ops.object.mode_set(mode='POSE')
 for pb in arm.pose.bones: pb.location=(0,0,0); pb.scale=(1,1,1)
 bpy.ops.object.mode_set(mode='OBJECT')
@@ -549,42 +689,100 @@ def strip_x(pt, side, u):
     for c in seq[:4]:
         if c == side: return x + u * R_[c][2]
         x += R_[c][2]
-# The torso keeps the template's proportions instead of squeezing it into the waist: each slice takes a share of the
-# strip by its own girth (the widest slices between the hips and the bust get all of it), centred on the front, and the
-# difference becomes a seam down the middle of the back, like a real garment's. TORSO_KEEP: how much of the squeeze goes.
-TORSO_KEEP = 0.75
-def _girth(S_): return 2 * _m.pi * _m.sqrt((S_[1] ** 2 + S_[3] ** 2) / 2)
-_lo, _hi, _S = SL['torso']
-_G = [_girth(q) for q in _S]
-_zc = [_lo + (k + 0.5) / NB * (_hi - _lo) for k in range(NB)]
-G_MAX = max(g for g, z in zip(_G, _zc) if HIP_Z <= z <= 1.40)
-def torso_k(co):
-    t = min(NB - 1.0, max(0.0, (co.z - _lo) / (_hi - _lo + 1e-9) * NB - 0.5)); k = int(t); f = t - k; k2 = min(NB - 1, k + 1)
-    g = _G[k] * (1 - f) + _G[k2] * f
-    return 1 - TORSO_KEEP * (1 - min(1.0, g / G_MAX))
+# The torso is mapped by distance around the body, not by angle: in every slice, a point's place along the strip comes
+# from how far it is around the surface from the front centre, at one density (TORSO_D, template px per metre) for the
+# front and back of every slice, so a pattern keeps its size from the hips to the bust. The sides take up the rest
+# smoothly (SIDE_SHARE of each half-ring), so the ring still closes with no seam.
+NA = 96
+def _outline():
+    lo, hi, S_ = SL['torso']; al, ia, ib = AX['torso']
+    vs = {vi for i_, q in parts.items() if q == 'torso' for vi in me.polygons[i_].vertices}
+    R = [[0.0] * NA for _ in range(NB)]
+    for vi in vs:
+        co = me.vertices[vi].co; t = min(NB - 1, max(0, int((co[al] - lo) / (hi - lo + 1e-9) * NB)))
+        ca, cb = S_[t][0], S_[t][2]; a_, b_ = co[ia] - ca, co[ib] - cb
+        th = _m.atan2(a_, -b_); j = int((th + _m.pi) / (2 * _m.pi) * NA) % NA
+        R[t][j] = max(R[t][j], _m.hypot(a_, b_))
+    for t in range(NB):                       # fill empty angle bins, then smooth the outline
+        row = R[t]; known = [j for j in range(NA) if row[j] > 0]
+        for j in range(NA):
+            if row[j] == 0 and known:
+                l = max([k for k in known if k < j] or [known[-1] - NA]); r_ = min([k for k in known if k > j] or [known[0] + NA])
+                f = (j - l) / (r_ - l); row[j] = row[l % NA] * (1 - f) + row[r_ % NA] * f
+        for _ in range(2): row[:] = [(row[j - 1] + 2 * row[j] + row[(j + 1) % NA]) / 4 for j in range(NA)]
+    for _ in range(2):                        # and across slices
+        R = [[(R[max(0, t - 1)][j] + 2 * R[t][j] + R[min(NB - 1, t + 1)][j]) / 4 for j in range(NA)] for t in range(NB)]
+    # cumulative arc length from the front centre (theta = 0 at bin NA/2), signed: + toward +x
+    ARC = []
+    for t in range(NB):
+        pts = [(R[t][j] * _m.sin(-_m.pi + (j + .5) * 2 * _m.pi / NA), -R[t][j] * _m.cos(-_m.pi + (j + .5) * 2 * _m.pi / NA)) for j in range(NA)]
+        seg = [_m.dist(pts[j], pts[(j + 1) % NA]) for j in range(NA)]
+        c0 = NA // 2; arc = [0.0] * NA
+        for j in range(c0 + 1, NA): arc[j] = arc[j - 1] + seg[j - 1]
+        for j in range(c0 - 1, -1, -1): arc[j] = arc[j + 1] - seg[j]
+        ARC.append((arc, sum(seg)))
+    return ARC
+ARC = _outline()
+TORSO_D = 210.0          # template px per metre around the body (up and down it is 128 px over the torso's 0.69 m)
+SIDE_SHARE = 0.40        # of each half-ring: the stretch over the side that takes up the difference
+SIDE_CAP = 2.6           # the side is squeezed at most this much; past that, a soft seam at the side's middle skips the rest
+print('torso girth by slice (m):', [round(p_, 2) for _, p_ in ARC][::3])
+def torso_arc(co):
+    """signed distance around the body from the front centre (m), and half the ring (m)"""
+    lo, hi, S_ = SL['torso']; al, ia, ib = AX['torso']
+    tt = min(NB - 1.0, max(0.0, (co[al] - lo) / (hi - lo + 1e-9) * NB - 0.5)); k = int(tt); f = tt - k; k2 = min(NB - 1, k + 1)
+    ca = S_[k][0] * (1 - f) + S_[k2][0] * f; cb = S_[k][2] * (1 - f) + S_[k2][2] * f
+    th = _m.atan2(co[ia] - ca, -(co[ib] - cb)); jf = (th + _m.pi) / (2 * _m.pi) * NA - 0.5
+    j0 = int(_m.floor(jf)); g = jf - j0
+    def arc_at(kk):
+        arc, P = ARC[kk]
+        a0_ = arc[NA - 1] - P if j0 < 0 else arc[j0]
+        a1_ = arc[0] + P if j0 + 1 >= NA else arc[j0 + 1]
+        return a0_ * (1 - g) + a1_ * g, P
+    s0, P0 = arc_at(k); s1_, P1 = arc_at(k2)
+    return s0 * (1 - f) + s1_ * f, (P0 * (1 - f) + P1 * f) / 2
+SEAM_BACK = 0.95         # where across the side the seam runs (0 front edge of the side, 1 back edge): toward the back
+def seam_at(Hp): return Hp * (0.5 - SIDE_SHARE / 2) + Hp * SIDE_SHARE * SEAM_BACK
+def torso_t(co, back_branch=None):
+    """template px from the front centre (signed). back_branch: for a face across a side seam, the side its centre is on"""
+    s_, Hp = torso_arc(co); Ht = 192.0
+    s_ = max(-Hp, min(Hp, s_)); sg = 1 if s_ >= 0 else -1; a_ = abs(s_)
+    side0, side1 = Hp * (0.5 - SIDE_SHARE / 2), Hp * (0.5 + SIDE_SHARE / 2)
+    t0, t1, L = side0 * TORSO_D, Ht - (Hp - side1) * TORSO_D, side1 - side0
+    if a_ <= side0: return sg * a_ * TORSO_D
+    if a_ >= side1: return sg * (Ht - (Hp - a_) * TORSO_D)
+    if (t1 - t0) <= SIDE_CAP * TORSO_D * L:          # fits: straight across, no seam
+        return sg * (t0 + (t1 - t0) * (a_ - side0) / L)
+    cap = SIDE_CAP * TORSO_D
+    back = (a_ >= seam_at(Hp)) if back_branch is None else back_branch
+    return sg * (t1 - (side1 - a_) * cap if back else t0 + (a_ - side0) * cap)
+H_STRIP = 192.0
+LIMB_OUTER = {'rarm': 'R', 'larm': 'L', 'rleg': 'R', 'lleg': 'L'}
+LIMB_K = {'rarm': 0.5, 'larm': 0.5, 'rleg': 0.6, 'lleg': 0.6}
 def wrap(pt, poly):
     R_ = RECTS[pt]; y0 = STRIPS[pt][0]; Ls = sum(R_[c][2] for c in STRIPS[pt][1][:4]); L_ = []
     for li in poly.loop_indices:
         co = me.vertices[me.loops[li].vertex_index].co; a, b, along = ring(pt, co)
         sd, u = side_of(pt, a, b); L_.append([li, strip_x(pt, sd, u), length_v(pt, co, along), co])
     if pt == 'torso':
-        # front and back each keep their centre and are scaled by the slice's girth; the difference is taken out at the
-        # two sides (side seams, under the arms). One face stays on one side of a seam (the side its centre is on).
-        tf = strip_x(pt, 'F', 0.5); H = Ls / 2
-        dist = lambda x_: (x_ - tf + H) % Ls - H                       # -H..H from the front centre
+        tf = strip_x(pt, 'F', 0.5); d0 = None
+        sc_, Hc_ = torso_arc(poly.center); bb = abs(sc_) >= seam_at(Hc_)     # which side of a side seam the face is on
+        for q in L_:
+            d = torso_t(q[3], bb)
+            if d0 is not None and abs(d - d0) > H_STRIP: d += Ls if d < d0 else -Ls     # a face across the back centre
+            if d0 is None: d0 = d
+            q[1] = tf + d
+    else:
+        # Limbs are long and thin next to Roblox's: wrapping the whole strip round them squeezed a sleeve about 4 times.
+        # So a limb shows LIMB_K of the strip, centred on its outer side, at one scale; the rest is skipped at a seam
+        # down the inner side (under the arm, between the legs), where real sleeves and trouser legs have theirs.
+        H2 = Ls / 2; to = strip_x(pt, LIMB_OUTER[pt], 0.5)
+        dist = lambda x_: (x_ - to + H2) % Ls - H2
         ac, bc, _ = ring(pt, poly.center); sc, uc = side_of(pt, ac, bc); dc = dist(strip_x(pt, sc, uc))
-        back = abs(dc) > H / 2; sg = 1 if dc >= 0 else -1
         for q in L_:
             d = dist(q[1])
-            if back:
-                if d * sg < 0: d += sg * Ls                              # the other half of the back: unwrap past the back centre
-                d = sg * H + (d - sg * H) * torso_k(q[3])
-            else:
-                d = d * torso_k(q[3])
-            q[1] = tf + d
-    elif max(q[1] for q in L_) - min(q[1] for q in L_) > Ls / 2:      # across the seam: run on into the repeated side
-        for q in L_:
-            if q[1] < Ls / 2: q[1] += Ls
+            if abs(d - dc) > H2: d += Ls if d < dc else -Ls          # a face across the inner seam stays on its centre's side
+            q[1] = to + d * LIMB_K[pt]
     for li, x, v, _ in L_: ruv[li].uv = (x / AW, 1 - (y0 + v * 128) / AH)
 counts = collections.Counter()
 for i_, pt in parts.items():

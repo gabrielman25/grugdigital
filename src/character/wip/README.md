@@ -22,16 +22,35 @@ and `/home/claude/foot/`:
     python3 cheep_export.py                        # writes out/cheep.glb: copy it to character/wip/body.glb
 
 The second UV set ("Roblox", `TEXCOORD_1`) is **not** the Roblox template. Each part (torso, arms, legs) is cut into
-slices along its length and wrapped like a sleeve around one gapless strip of the template's four sides, with one side
-repeated at the end so faces across the wrap just run on (`STRIPS` in `cheep_build.py` and in `wip.js`: keep them in
-step; `ring_uv.py` says which side a point is on). The page copies the sides out of the shirt and pants templates into
-those strips (`drawStrip`), so wardrobe pieces and uploads work as they are. The torso's slices are scaled by their
-girth (`TORSO_KEEP`), so the waist isn't squeezed: front and back stay centred and whole, and the difference is taken
-out at the sides, under the arms, like a garment's side seams. The neck hole is cut in the body's shader as a smooth
-scoop (`neckSkin`), not along mesh edges.
+slices along its length and wrapped like a sleeve around one gapless strip of the template's four sides (`STRIPS` in
+`cheep_build.py` and in `wip.js`: keep them in step; `ring_uv.py` says which side a point is on). The page copies the
+sides out of the shirt and pants templates into those strips (`drawStrip`, leaving out each panel's edge pixel), so
+wardrobe pieces and uploads work as they are.
 
-The outfit layer that spans the bust (painted by the jeans, lifeguard, party and sports outfits) is its own material,
-`ShirtPanel`: the page shows it, with the torso's front, only when a top is worn.
+- **Torso:** mapped by distance around the body (`torso_t`): the front and back of every slice have one density
+  (`TORSO_D`), so a pattern keeps its size from the hips to the bust. The sides take up the rest, squeezed at most
+  `SIDE_CAP`; only where that isn't enough (the waist) a seam near the back edge of the side skips the remainder.
+- **Arms and legs:** much thinner than Roblox limbs, so each shows `LIMB_K` of its strip, centred on its outer side,
+  with a seam down the inner side (under the arm, between the legs).
+- **Neck hole:** cut in the body's shader as a smooth scoop with a thin outline (`neckSkin`), not along mesh edges.
+- **The shirt at the bust:** the `ShirtDrape` shape key (on with a top, faded by BustFlat) pulls the cleavage, the crease
+  under the bust and the hollow above it forward to the front envelope, so the shirt hangs straight. The old outfit
+  panel (`ShirtPanel`) stays hidden. Outlines are pushed out along the shaped (morph) normals, so the drape leaves no line.
+- **Texture looks** (`state.texLook`): PSX (half size, 16 levels a channel, 4 x 4 ordered dither, square texels), N64
+  (a third of the size, 32 levels, soft and blurred, trilinear) or Clean.
+
+## Footwear
+
+Sandals use the footbed (`SandalSole`) and the strap. Boots, sneakers and slippers use the same footbed under one shell,
+`Shoe`: a regular grid wrapped round each foot's convex hull (a closed toe box) plus a copy of the leg's skin up to the
+thigh, both carrying the shape keys and bone weights. The page cuts the shell at the cuff height (boots: the Boot top
+slider, ankle to thigh), puffs it out along its normals per kind (`SHOES` in `wip.js`), draws a cuff band and a lining,
+and hides the foot inside it. Shoe faces must stay smooth-shaded: flat faces split apart when they are puffed.
+
+The footbed's flat bottom is worked out once, in the standing pose (`standSole`): the body is lifted so the lowest point
+sits on the floor and every bottom vertex gets an offset (`solePin`) that lays it flat there, added before skinning. It is
+redone only when a slider, the heel, the platform or the footwear changes, so in a walk the sole keeps its shape and
+moves with the foot.
 
 Every shape key in the file is stored at full strength; `wip.js` sets all of them to 0 on load and then applies the sliders.
 

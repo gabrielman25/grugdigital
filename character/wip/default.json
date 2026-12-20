@@ -2,7 +2,7 @@
   "kind": "grug-new-body",
   "version": 1,
   "skin": "#ffaa60",
-  "nails": "#ff0000",
+  "nails": "#b05cd6",
   "toes": "As drawn",
   "sliders": {
     "Hips": -52,
@@ -47,9 +47,9 @@
     "headSize": 1.1,
     "hair": "Long & straight",
     "hairColor": "#1b1b1f",
-    "eyes": 31,
-    "brows": 8,
-    "mouth": 3,
+    "eyes": 30,
+    "brows": 5,
+    "mouth": 0,
     "browColor": "#1b1b1f",
     "accessories": {
       "eyewear": {

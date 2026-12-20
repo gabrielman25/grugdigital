@@ -52,7 +52,12 @@ ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
 const OUTLINE = 0.006;                                // outline thickness in metres
 function outlineMat(width, map) {
   const m = new THREE.MeshBasicMaterial({ color: '#1F1A17', side: THREE.BackSide, map: map || null, alphaTest: map ? 0.5 : 0 });
-  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed = vec3(position) + normal * ${width.toFixed(5)};`); };
+  // pushed out along the normal AFTER the sliders' shapes (morph normals), so a reshaped surface (the shirt's drape)
+  // doesn't leave the shell sticking out in front of it as a stray line
+  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader
+    .replace('void main() {', 'void main() {\n  vec3 olN = normal;')
+    .replace('#include <morphnormal_vertex>', '#include <morphnormal_vertex>\n  olN = objectNormal;')
+    .replace('#include <morphtarget_vertex>', `#include <morphtarget_vertex>\n  transformed += normalize(olN) * ${width.toFixed(5)};`); };
   return m;
 }
 // give an imported piece (the head, hair, an extra) this body's look: toon shading and the outline
@@ -86,24 +91,77 @@ const STRIPS = [   // [part, row y, template, rect set, sides along the strip]
 const atlas = el('canvas', { width: AW, height: AH }), actx = atlas.getContext('2d');
 const atlasTex = new THREE.CanvasTexture(atlas);
 Object.assign(atlasTex, { flipY: false, colorSpace: THREE.SRGBColorSpace, channel: 1, anisotropy: 4 });
-const state = { tone: '#ffaa60', nail: '#ff0000', sandals: false, shirt: null, pants: null, top: null, bottom: null, toes: 'As drawn', strap: '#2F4BE0', soleColor: '#f1ece0', shirtData: null, pantsData: null };
+const state = { tone: '#ffaa60', nail: '#ff0000', sandals: false, shirt: null, pants: null, top: null, bottom: null, toes: 'As drawn', strap: '#2F4BE0', soleColor: '#f1ece0', shirtData: null, pantsData: null, footwear: 'none', bootTop: 0.35, shoeColor: {}, texLook: 'psx' };
 const neckSkin = { value: new THREE.Color(state.tone) };   // the skin inside the neck hole (see the body's shader)
 let bareShade = null;   // the naked texture's painted shading, baked into the strips (white = none)
 // copy one template's sides into a strip row (any template size: scaled from 585 x 559), the rows' edges stretched into the gaps
+// Texture looks for shirts and pants (state.texLook):
+//   'psx'   half size, colours cut to 16 levels a channel with a 4 x 4 ordered dither, a hard see-through edge, and the
+//           atlas shows its texels as square pixels;
+//   'n64'   about a third of the size, 32 levels a channel, no dither, then drawn soft (bilinear) with trilinear mipmaps
+//           and a slight blur, like the Nintendo 64's filtering;
+//   'clean' the picture as it is.
+// Every template first gets its panels' edge pixels filled from their neighbours: many templates leave the outermost
+// pixel of a panel see-through, which showed the skin as thin lines along the panel edges.
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const edgeCache = new WeakMap(), psxCache = new WeakMap(), n64Cache = new WeakMap();
+function fixEdges(img) {
+  if (edgeCache.has(img)) return edgeCache.get(img);
+  const c = el('canvas', { width: 585, height: 559 }), x = c.getContext('2d');
+  x.drawImage(img, 0, 0, 585, 559);
+  x.globalCompositeOperation = 'destination-over';        // only fills pixels that are see-through
+  for (const set of Object.values(TPL)) for (const [rx, ry, rw, rh] of Object.values(set)) {
+    x.save(); x.beginPath(); x.rect(rx, ry, rw, rh); x.clip();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]])
+      x.drawImage(img, rx, ry, rw, rh, rx + dx, ry + dy, rw, rh);
+    x.restore();
+  }
+  edgeCache.set(img, c); return c;
+}
+function n64Of(img) {
+  if (n64Cache.has(img)) return n64Cache.get(img);
+  const w = Math.round(585 / 3), h = Math.round(559 / 3), c = el('canvas', { width: w, height: h }), x = c.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h), a = d.data, STEP = 255 / 31;
+  for (let i = 0; i < a.length; i += 4) { for (let k = 0; k < 3; k++) a[i + k] = Math.round(a[i + k] / STEP) * STEP; a[i + 3] = a[i + 3] < 128 ? 0 : 255; }
+  x.putImageData(d, 0, 0);
+  const big = el('canvas', { width: 585, height: 559 }), bx = big.getContext('2d');      // drawn back up soft, with a little blur
+  bx.imageSmoothingEnabled = true; bx.filter = 'blur(1.2px)'; bx.drawImage(c, 0, 0, 585, 559);
+  n64Cache.set(img, big); return big;
+}
+function psxOf(img) {
+  if (psxCache.has(img)) return psxCache.get(img);
+  const w = Math.round(585 / 2), h = Math.round(559 / 2), c = el('canvas', { width: w, height: h }), x = c.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h), a = d.data, STEP = 255 / 15;
+  for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+    const i = 4 * (yy * w + xx), t = (BAYER[(yy & 3) * 4 + (xx & 3)] + 0.5) / 16 - 0.5;
+    for (let k = 0; k < 3; k++) a[i + k] = Math.max(0, Math.min(255, Math.round(a[i + k] / STEP + t) * STEP));
+    a[i + 3] = a[i + 3] < 128 ? 0 : 255;
+  }
+  x.putImageData(d, 0, 0); psxCache.set(img, c); return c;
+}
+const look = img => { const f = fixEdges(img); return state.texLook === 'psx' ? psxOf(f) : state.texLook === 'n64' ? n64Of(f) : f; };
 function drawStrip(x, img, set, sides, y) {
   const k = img.width / 585, kh = img.height / 559; let dx = 0;
-  for (const c of sides) { const [rx, ry, rw, rh] = TPL[set][c];
-    x.drawImage(img, rx * k, ry * kh, rw * k, rh * kh, dx, y, rw, ROW);
-    x.drawImage(img, rx * k, ry * kh, rw * k, 1, dx, y - 4, rw, 4);                    // pad above and below with the edge rows
-    x.drawImage(img, rx * k, (ry + rh - 1) * kh, rw * k, 1, dx, y + ROW, rw, 4);
-    dx += rw; }
+  for (const c of sides) { let [rx, ry, rw, rh] = TPL[set][c];
+    rx += 1; rw -= 2;       // leave out each panel's edge pixel: templates often keep a border line or a see-through edge there
+    x.drawImage(img, rx * k, ry * kh, rw * k, rh * kh, dx, y, rw + 2, ROW);
+    x.drawImage(img, rx * k, ry * kh, rw * k, 1, dx, y - 4, rw + 2, 4);                  // pad above and below with the edge rows
+    x.drawImage(img, rx * k, (ry + rh - 1) * kh, rw * k, 1, dx, y + ROW, rw + 2, 4);
+    dx += rw + 2; }
 }
 function paintAtlas() {
   actx.clearRect(0, 0, AW, AH);
   actx.fillStyle = state.tone; actx.fillRect(0, 0, CLEAR_X, AH);              // bare skin under everything
   if (bareShade) { actx.globalCompositeOperation = 'multiply'; actx.drawImage(bareShade, 0, 0); actx.globalCompositeOperation = 'source-over'; }
-  if (state.pants) drawStrip(actx, state.pants, 'torso', 'BRFLB', 4);       // the pants' torso, under the shirt
-  for (const [, y, from, set, sides] of STRIPS) if (state[from]) drawStrip(actx, state[from], set, sides, y);
+  actx.imageSmoothingEnabled = state.texLook !== 'psx';
+  if (state.pants) drawStrip(actx, look(state.pants), 'torso', 'BRFLB', 4);       // the pants' torso, under the shirt
+  for (const [, y, from, set, sides] of STRIPS) if (state[from]) drawStrip(actx, look(state[from]), set, sides, y);
+  actx.imageSmoothingEnabled = true;
+  const mag = state.texLook === 'psx' ? THREE.NearestFilter : THREE.LinearFilter;
+  const min = state.texLook === 'psx' ? THREE.NearestMipmapNearestFilter : THREE.LinearMipmapLinearFilter;   // N64 and clean: trilinear
+  if (atlasTex.magFilter !== mag || atlasTex.minFilter !== min) { atlasTex.magFilter = mag; atlasTex.minFilter = min; atlasTex.dispose(); }
   actx.fillStyle = state.tone; actx.fillRect(SKIN_X, 0, CLEAR_X - SKIN_X, AH);
   neckSkin.value.set(state.tone);
   atlasTex.needsUpdate = true;
@@ -144,16 +202,17 @@ function paintSkin() { paintAtlas(); paintFoot(); studioSet({ skin: state.tone }
 status('Loading the body…');
 const gltf = await new Promise((res, rej) => new GLTFLoader().load('./body.glb', res, undefined, rej));
 const root = gltf.scene; scene.add(root);
-let body = null, foot = null, sole = null, strap = null, panel = null; const bones = {};
+let body = null, foot = null, sole = null, strap = null, panel = null, shoe = null; const bones = {};
 root.traverse(o => { if (o.isBone) bones[o.name] = o;
-  if (o.isSkinnedMesh) { const n = o.material.name; if (n === 'Foot') foot = o; else if (n === 'SandalSole') sole = o; else if (n === 'SandalStrap') strap = o; else if (n === 'ShirtPanel') panel = o; else body = o; } });
+  if (o.isSkinnedMesh) { const n = o.material.name; if (n === 'Foot') foot = o; else if (n === 'SandalSole') sole = o; else if (n === 'SandalStrap') strap = o; else if (n === 'ShirtPanel') panel = o; else if (n === 'Shoe') shoe = o; else body = o; } });
 const B = n => bones[n.replace(/[.\[\]:\/]/g, '')];       // GLTFLoader strips '.' from names
-const bodyParts = [body, foot, sole, strap, panel].filter(Boolean), sandalParts = [sole, strap].filter(Boolean);
+const bodyParts = [body, foot, sole, strap, panel, shoe].filter(Boolean), sandalParts = [sole, strap].filter(Boolean);
 { const img = await loadImg('./foot.png');   // the owner's drawing itself (the copy inside the .glb was converted to linear colour on export)
   const c = el('canvas', { width: img.width, height: img.height });
   footCtx = c.getContext('2d', { willReadFrequently: true }); footCtx.drawImage(img, 0, 0); footSrc = footCtx.getImageData(0, 0, c.width, c.height);
   footTex = new THREE.CanvasTexture(c); Object.assign(footTex, { flipY: false, colorSpace: THREE.SRGBColorSpace, anisotropy: 4 });
-  foot.material = new THREE.MeshToonMaterial({ map: footTex, gradientMap: ramp }); }
+  foot.material = new THREE.MeshToonMaterial({ map: footTex, gradientMap: ramp });
+  foot.material.onBeforeCompile = footCutShader; }
 body.material = new THREE.MeshToonMaterial({ map: atlasTex, gradientMap: ramp, alphaTest: 0.5 });   // clothes on the second UV map
 // the shirt and pants areas are drawn flat (no cel steps: they darkened whole faces); hands and neck keep the toon light
 // The neck hole is cut here, as a smooth scoop, not along the mesh's edges (which made square corners): over the torso,
@@ -166,7 +225,9 @@ body.material.onBeforeCompile = sh => {
     bool cloth = vMapUv.x < ${(SKIN_X / AW).toFixed(5)};
     float rz = mix(0.08, 0.175, smoothstep(-0.03, 0.06, vRest.z));         // glTF +z is the front: deep there, shallow at the back
     vec2 e = vec2(vRest.x / 0.145, (1.62 - vRest.y) / rz);
-    if (cloth && vRest.y > 1.40 && dot(e, e) < 1.0) { diffuseColor.rgb = neckSkin; cloth = false; }`)
+    float er = length(e), ew = fwidth(er) * 1.8;                           // the neckline's outline: about 2 px on screen
+    if (cloth && vRest.y > 1.40 && er < 1.0) { diffuseColor.rgb = neckSkin; cloth = false; }
+    else if (cloth && vRest.y > 1.40 && er < 1.0 + ew) { diffuseColor.rgb = vec3(0.012, 0.010, 0.009); }`)
     .replace('#include <opaque_fragment>', 'if (cloth) outgoingLight = diffuseColor.rgb;\n#include <opaque_fragment>');
 };
 try { bareShade = await loadImg('./bare-shading.png'); } catch (e) { console.warn('bare shading', e); }
@@ -174,24 +235,41 @@ if (panel) panel.material = body.material;   // the bust's shirt layer: same atl
 paintAtlas();
 const soleMat = new THREE.MeshToonMaterial({ color: '#f1ece0', gradientMap: ramp });
 const strapMat = new THREE.MeshToonMaterial({ color: '#2F4BE0', gradientMap: ramp });
-// the sandal's bottom is pinned flat to one plane per foot (soleFlag.x: 0.25 left / 0.75 right; .y: 0.05 bottom, 0.5 side, 0.95 top)
-const soleU = { planeL: { value: 0 }, planeR: { value: 0 }, teff: { value: 0.018 } };
+// The footbed's bottom is made flat once, in the standing pose (standSole below): each bottom vertex gets an offset
+// (solePin) that puts it on the floor there, added before skinning, so in a walk the sandal keeps that shape and moves
+// with the foot. soleFlag.x: 0.25 left / 0.75 right; .y: 0.05 bottom, 0.5 side, 0.95 top (the build writes it in the uv).
 function pinSole(shader) {
-  Object.assign(shader.uniforms, soleU);
-  shader.vertexShader = 'attribute vec2 soleFlag;\nuniform float planeL, planeR, teff;\n' + shader.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>
-  { vec4 wp = modelMatrix * vec4(transformed, 1.0);
-    float plane = soleFlag.x < 0.5 ? planeL : planeR;
-    if (soleFlag.y < 0.25) wp.y = plane;
-    else if (soleFlag.y < 0.75) wp.y = 0.5 * (wp.y + 0.5 * teff + plane);
-    transformed = (inverse(modelMatrix) * wp).xyz; }`);
+  shader.vertexShader = 'attribute vec3 solePin;\n' + shader.vertexShader.replace('#include <morphtarget_vertex>', '#include <morphtarget_vertex>\ntransformed += solePin;');
 }
-if (sole) { sole.geometry.setAttribute('soleFlag', sole.geometry.attributes.uv.clone()); soleMat.onBeforeCompile = pinSole; sole.material = soleMat; }
+// The shoe shell (boots, sneakers, slippers): cut at the cuff height (in the rest pose, so it follows the sliders), puffed
+// out along its normals by the kind of shoe, a band of cuff colour at the top and a darker lining inside.
+const footCut = { value: -1 };
+const shoeU = { cut: { value: 0.12 }, puff: { value: 0.004 }, cuffCol: { value: new THREE.Color('#000') }, lining: { value: new THREE.Color('#000') }, band: { value: 0.02 } };
+function shoeShader(sh, lit) {
+  Object.assign(sh.uniforms, shoeU);
+  sh.vertexShader = 'uniform float puff;\nvarying vec3 vRestS;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRestS = position;\ntransformed += normalize(objectNormal) * puff;');
+  sh.fragmentShader = 'uniform float cut, band;\nuniform vec3 cuffCol, lining;\nvarying vec3 vRestS;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (vRestS.y > cut) discard;')
+    .replace(lit ? '#include <color_fragment>' : '#include <map_fragment>', (lit ? '#include <color_fragment>' : '#include <map_fragment>') +
+      (lit ? '\n  if (!gl_FrontFacing) diffuseColor.rgb = lining; else if (vRestS.y > cut - band) diffuseColor.rgb = cuffCol;' : ''));
+}
+// inside a shoe the foot isn't drawn (the sliders can make it bulge through the shell): everything below the shoe's top
+function footCutShader(sh) {
+  sh.uniforms.footCut = footCut;
+  sh.vertexShader = 'varying float vRestY;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRestY = position.y;');
+  sh.fragmentShader = 'uniform float footCut;\nvarying float vRestY;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (vRestY < footCut) discard;');
+}
+const shoeMat = new THREE.MeshToonMaterial({ color: '#3b2418', gradientMap: ramp, side: THREE.DoubleSide });
+shoeMat.onBeforeCompile = sh => shoeShader(sh, true);
+if (shoe) shoe.material = shoeMat;
+if (sole) { sole.geometry.setAttribute('soleFlag', sole.geometry.attributes.uv.clone()); sole.geometry.setAttribute('solePin', new THREE.BufferAttribute(new Float32Array(sole.geometry.attributes.position.count * 3), 3)); soleMat.onBeforeCompile = pinSole; sole.material = soleMat; }
 if (strap) strap.material = strapMat;
 let outlineOn = true;
 for (const m of bodyParts) {
   const map = (m === body || m === panel) ? atlasTex : null;
   const mat = outlineMat(OUTLINE, map);
   if (m === sole) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { prev(s); pinSole(s); }; }
+  if (m === shoe) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { prev(s); shoeShader(s, false); }; }
+  if (m === foot) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { prev(s); footCutShader(s); }; }
   const ol = new THREE.SkinnedMesh(m.geometry, mat);
   ol.bind(m.skeleton, m.bindMatrix); ol.morphTargetInfluences = m.morphTargetInfluences; ol.morphTargetDictionary = m.morphTargetDictionary;
   m.parent.add(ol); ol.position.copy(m.position); ol.quaternion.copy(m.quaternion);
@@ -199,11 +277,34 @@ for (const m of bodyParts) {
 }
 // skinned and reshaped by the sliders, the parts can leave the box three.js would cull them by: never cull them
 root.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
-function showPanel() { if (!panel || !panel.userData.outline) return; panel.visible = !!state.shirt; panel.userData.outline.visible = panel.visible && outlineOn; }
-function setSandals(on) { state.sandals = on; for (const m of sandalParts) { m.visible = on; m.userData.outline.visible = on && outlineOn; } }
+// the old bust panel stays hidden: with a top on, the ShirtDrape shape makes the body itself hang like a shirt
+function showPanel() { if (!panel || !panel.userData.outline) return; panel.visible = false; panel.userData.outline.visible = false; }
+// footwear: 'none', 'sandals' (footbed + strap), or a shoe from SHOES (footbed + the shell)
+const SHOES = {   // cut: the shell's top (m, rest pose); puff: how far out; colours: upper, sole, cuff
+  boots: { cut: null, puff: 0.005, upper: '#3b2418', sole: '#1F1A17', band: 0.03 },
+  sneakers: { cut: 0.118, puff: 0.006, upper: '#f4f4f4', sole: '#f4f4f4', band: 0.012 },
+  slippers: { cut: 0.072, puff: 0.010, upper: '#FF8FC2', sole: '#f1ece0', band: 0.016 } };
+const BOOT_MIN = 0.12, BOOT_MAX = 0.84;
+function setSandals(on) { setFootwear(on ? (state.footwear && state.footwear !== 'none' ? state.footwear : 'sandals') : 'none'); }
+function setFootwear(kind) {
+  state.footwear = kind; state.sandals = kind !== 'none';
+  const vis = (m, on) => { if (!m) return; m.visible = on; m.userData.outline && (m.userData.outline.visible = on && outlineOn); };
+  vis(sole, kind !== 'none'); vis(strap, kind === 'sandals'); vis(shoe, !!SHOES[kind]);
+  if (SHOES[kind] && !state.solePicked) soleMat.color.set(SHOES[kind].sole); else soleMat.color.set(state.soleColor);
+  applyShoe(); standDirty = true;
+}
+function applyShoe() {
+  const k = SHOES[state.footwear]; footCut.value = -1; if (!k) return;
+  shoeU.cut.value = k.cut ?? (BOOT_MIN + (BOOT_MAX - BOOT_MIN) * state.bootTop); shoeU.puff.value = k.puff; shoeU.band.value = k.band;
+  footCut.value = shoeU.cut.value - 0.004;
+  const up = new THREE.Color(state.shoeColor[state.footwear] || k.upper);
+  shoeMat.color.copy(up); shoeU.lining.value.copy(up).multiplyScalar(0.45);
+  shoeU.cuffCol.value.copy(up).lerp(new THREE.Color('#ffffff'), state.footwear === 'sneakers' ? 0 : 0.18);
+}
 function setMorph(name, val) { for (const m of bodyParts) { const i = m.morphTargetDictionary[name]; if (i !== undefined) m.morphTargetInfluences[i] = val; } }
 const mi = n => body.morphTargetInfluences[body.morphTargetDictionary[n]] || 0;
-setSandals(false); paintAtlas(); paintFoot();
+let standDirty = true;
+setFootwear('none'); paintAtlas(); paintFoot();
 
 // where the studio's pieces sit: anchors made in the rest pose and carried by the head and chest bones
 root.updateMatrixWorld(true);
@@ -242,22 +343,61 @@ function armsDownAngle() {
 }
 const FLOOR_LIFT = 0.007, SOLE_T = 0.018, PLATFORM_MAX = 0.04, HEEL_MAX = 25 * Math.PI / 180;
 const sandal = { platform: 0, heel: 0 };
-const soleSamples = { L: [], R: [] };
-if (sole) { const f = sole.geometry.attributes.soleFlag; for (let i = 0; i < f.count; i += 2) if (f.getY(i) < 0.25) soleSamples[f.getX(i) < 0.5 ? 'L' : 'R'].push(i); }
-const _v = new THREE.Vector3();
-function lowestSole(side) { let m = Infinity; for (const i of soleSamples[side]) { sole.getVertexPosition(i, _v); sole.localToWorld(_v); if (_v.y < m) m = _v.y; } return m; }
-function ground(bob) {
-  if (!state.sandals || !sole) { root.position.y = FLOOR_LIFT + bob; return; }
-  root.position.y = 0; root.updateMatrixWorld(true);
-  const L = lowestSole('L'), R = lowestSole('R'), lift = FLOOR_LIFT - Math.min(L, R);
-  root.position.y = lift; soleU.planeL.value = L + lift; soleU.planeR.value = R + lift; soleU.teff.value = SOLE_T + PLATFORM_MAX * sandal.platform;
+// In the standing pose (no walk, the heel slider's tip applied), work out where the floor is: lift the body so the lowest
+// point of the footbed sits on it, and give every bottom vertex the offset (solePin) that lays it flat there. Done again
+// only when something that shapes the standing pose changes; a walk then carries the finished sandal with the foot.
+const FLOOR = FLOOR_LIFT;
+let standLift = FLOOR_LIFT, standKey = '';
+const _m4 = new THREE.Matrix4(), _sk = new THREE.Matrix4(), _v4 = new THREE.Vector3();
+function skinMatrix(mesh, i, out) {     // object space (after morphs) -> world, for vertex i
+  const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, sk = mesh.skeleton;
+  out.set(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+  for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (!w) continue;
+    const j = si.getComponent(i, k); _m4.multiplyMatrices(sk.bones[j].matrixWorld, sk.boneInverses[j]);
+    for (let e = 0; e < 16; e++) out.elements[e] += w * _m4.elements[e]; }
+  return out.premultiply(mesh.bindMatrixInverse).multiply(mesh.bindMatrix).premultiply(mesh.matrixWorld);
 }
+function morphed(mesh, i, out) {
+  const g = mesh.geometry, P = g.attributes.position, inf = mesh.morphTargetInfluences, M = g.morphAttributes.position;
+  out.fromBufferAttribute(P, i);
+  for (let k = 0; k < inf.length; k++) if (inf[k]) { out.x += inf[k] * M[k].getX(i); out.y += inf[k] * M[k].getY(i); out.z += inf[k] * M[k].getZ(i); }
+  return out;
+}
+function standSole() {
+  if (!sole) return;
+  const F = sole.geometry.attributes.soleFlag, pin = sole.geometry.attributes.solePin, n = F.count, teff = SOLE_T + PLATFORM_MAX * sandal.platform;
+  root.position.y = 0; root.updateMatrixWorld(true);
+  const W = new Float32Array(n * 3), lowest = { L: Infinity, R: Infinity }, mats = [];
+  for (let i = 0; i < n; i++) { const M = skinMatrix(sole, i, new THREE.Matrix4()); mats.push(M);
+    morphed(sole, i, _v4).applyMatrix4(M); W[3 * i] = _v4.x; W[3 * i + 1] = _v4.y; W[3 * i + 2] = _v4.z;
+    if (F.getY(i) < 0.25) { const sd = F.getX(i) < 0.5 ? 'L' : 'R'; if (_v4.y < lowest[sd]) lowest[sd] = _v4.y; } }
+  standLift = FLOOR - Math.min(lowest.L, lowest.R);
+  const inv = new THREE.Matrix4(), base = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    const fy = F.getY(i); if (fy >= 0.75) { pin.setXYZ(i, 0, 0, 0); continue; }
+    const plane = lowest[F.getX(i) < 0.5 ? 'L' : 'R'], y = W[3 * i + 1];
+    const ty = fy < 0.25 ? plane : 0.5 * (y + 0.5 * teff + plane);
+    _v4.set(W[3 * i], ty, W[3 * i + 2]).applyMatrix4(inv.copy(mats[i]).invert());
+    morphed(sole, i, base); pin.setXYZ(i, _v4.x - base.x, _v4.y - base.y, _v4.z - base.z);
+  }
+  pin.needsUpdate = true;
+}
+function ground(bob) { root.position.y = (state.sandals && sole ? standLift : FLOOR_LIFT) + bob; }
 function animate() {
   root.getWorldQuaternion(rq);
   for (const n of ['hand.L', 'hand.R']) B(n).scale.setScalar(pose.hands);
   setMorph('SandalPlatform', state.sandals ? sandal.platform : 0);
+  setMorph('ShirtDrape', state.shirt ? Math.max(0, 1 - mi('BustFlat')) : 0);
   if (pose.custom) { ground(0); return; }
   for (const n of ANIM) B(n).quaternion.copy(rest[B(n).name]);
+  if (state.sandals && sole) {     // the standing pose decides the footbed: only when its shape could have changed
+    const key = body.morphTargetInfluences.join() + '|' + sandal.heel + '|' + state.footwear;
+    if (standDirty || key !== standKey) {
+      if (sandal.heel > 0) { const th = HEEL_MAX * sandal.heel; for (const side of ['L', 'R']) { rot(B('foot.' + side), qa(X, th)); rot(B('toes.' + side), qa(X, -th)); } }
+      standSole(); standKey = key; standDirty = false;
+      for (const n of ANIM) B(n).quaternion.copy(rest[B(n).name]);
+    }
+  }
   let bob = 0, swing = 0;
   if (pose.walking) {
     const p = pose.phase, s = Math.sin(p), c = Math.cos(p);
@@ -346,17 +486,31 @@ const nailSw = swatches($('#nailSwatches'), NAILS.map(c => [c, c === 'skin' ? 'N
 $('#customNail').oninput = e => { nailSw.clear(); state.nail = e.target.value; paintFoot(); };
 
 // sandals (Clothes tab)
-let sandalBtn = null;
-function showSandals(on) { setSandals(on); $('#sandalPanel').hidden = !on; if (sandalBtn) sandalBtn.classList.toggle('is-on', on); }
+let shoeBtns = null; const SHOE_KINDS = [['none', 'Barefoot'], ['sandals', 'Sandals'], ['boots', 'Boots'], ['sneakers', 'Sneakers'], ['slippers', 'Slippers']];
+const shoeUI = {};
+function showFootwear(kind) {
+  setFootwear(kind);
+  if (shoeBtns) shoeBtns.forEach((b, i) => b.classList.toggle('is-on', SHOE_KINDS[i][0] === kind));
+  $('#sandalPanel').hidden = kind === 'none';
+  shoeUI.bootRow.hidden = kind !== 'boots';
+  shoeUI.upLabel.textContent = kind === 'sandals' ? 'Strap' : 'Shoe';
+}
+function showSandals(on) { showFootwear(on ? 'sandals' : 'none'); }
 { const panel = $('#sandalPanel');
-  sandalBtn = pills($('#sandalToggle'), [['on', 'Sandals']], null, (v, on) => showSandals(on), true)[0];
-  slider(panel, 'Platform', 0, 100, 0, v => v, v => { sandal.platform = v / 100; }, 'platform');
-  slider(panel, 'Heel', 0, 100, 0, v => v, v => { sandal.heel = v / 100; }, 'heel');
-  const COLS = ['#2F4BE0', '#EF5023', '#FFC833', '#9BE338', '#2C7D46', '#6C00FF', '#FF8FC2', '#1F1A17', '#f1ece0', '#8a5a44'];
-  panel.append(el('span', { class: 'g-field-label', textContent: 'Strap', style: 'margin-top:.6rem' }));
-  const s1 = el('div', { class: 'wb-sw' }); panel.append(s1); swatches(s1, COLS.map(c => [c]), '#2F4BE0', c => { state.strap = c; strapMat.color.set(c); });
+  shoeBtns = pills($('#sandalToggle'), SHOE_KINDS, 'none', v => showFootwear(v));
+  const boot = el('div'); panel.append(boot); shoeUI.bootRow = boot;
+  slider(boot, 'Boot top', 0, 100, Math.round(state.bootTop * 100), v => v === 0 ? 'Ankle' : v === 100 ? 'Thigh' : v, v => { state.bootTop = v / 100; applyShoe(); }, 'bootTop');
+  slider(panel, 'Platform', 0, 100, 0, v => v, v => { sandal.platform = v / 100; standDirty = true; }, 'platform');
+  slider(panel, 'Heel', 0, 100, 0, v => v, v => { sandal.heel = v / 100; standDirty = true; }, 'heel');
+  const COLS = ['#2F4BE0', '#EF5023', '#FFC833', '#9BE338', '#2C7D46', '#6C00FF', '#FF8FC2', '#1F1A17', '#f4f4f4', '#f1ece0', '#8a5a44', '#3b2418'];
+  shoeUI.upLabel = el('span', { class: 'g-field-label', textContent: 'Strap', style: 'margin-top:.6rem' }); panel.append(shoeUI.upLabel);
+  const s1 = el('div', { class: 'wb-sw' }); panel.append(s1);
+  swatches(s1, COLS.map(c => [c]), '#2F4BE0', c => { if (state.footwear === 'sandals') { state.strap = c; strapMat.color.set(c); } else { state.shoeColor[state.footwear] = c; applyShoe(); } });
   panel.append(el('span', { class: 'g-field-label', textContent: 'Sole', style: 'margin-top:.6rem' }));
-  const s2 = el('div', { class: 'wb-sw' }); panel.append(s2); swatches(s2, COLS.map(c => [c]), '#f1ece0', c => { state.soleColor = c; soleMat.color.set(c); }); }
+  const s2 = el('div', { class: 'wb-sw' }); panel.append(s2); swatches(s2, COLS.map(c => [c]), '#f1ece0', c => { state.soleColor = c; state.solePicked = true; soleMat.color.set(c); });
+  showFootwear('none'); }
+// the PSX look on clothes
+const lookBtns = pills($('#psxToggle'), [['psx', 'PSX'], ['n64', 'N64'], ['clean', 'Clean']], state.texLook, v => { state.texLook = v; paintAtlas(); });
 
 // ---------- Clothes tab: the one wardrobe ----------
 async function wardrobe() {
@@ -540,7 +694,8 @@ function exportLook() {
   const look = { kind: 'grug-new-body', version: 1, skin: state.tone, nails: state.nail, toes: state.toes,
     sliders: Object.fromEntries(Object.entries(SLIDERS).map(([k, r]) => [k, +r.value])),
     clothes: { top: state.top, bottom: state.bottom, shirtImage: state.shirtData, pantsImage: state.pantsData },
-    sandals: { on: state.sandals, strap: state.strap, sole: state.soleColor } };
+    sandals: { on: state.footwear === 'sandals', strap: state.strap, sole: state.soleColor },
+    footwear: { kind: state.footwear, colors: state.shoeColor, sole: state.solePicked ? state.soleColor : null, bootTop: state.bootTop }, textures: state.texLook };
   if (S) { const g = S.get(); look.studio = Object.fromEntries(STUDIO_KEYS.filter(k => g[k] != null).map(k => [k, g[k]])); if (g.accessories) look.studio.accessories = g.accessories; }
   return look;
 }
@@ -550,7 +705,11 @@ async function importLook(o, quiet) {
   if (o.nails) { state.nail = o.nails; $('#customNail').value = o.nails; nailSw.clear(); }
   if (o.toes) setToes(o.toes);
   if (o.sliders) for (const [k, v] of Object.entries(o.sliders)) setSlider(k, v);
-  if (o.sandals) { if (o.sandals.strap) { state.strap = o.sandals.strap; strapMat.color.set(o.sandals.strap); } if (o.sandals.sole) { state.soleColor = o.sandals.sole; soleMat.color.set(o.sandals.sole); } showSandals(!!o.sandals.on); }
+  if (o.sandals) { if (o.sandals.strap) { state.strap = o.sandals.strap; strapMat.color.set(o.sandals.strap); } if (o.sandals.sole) { state.soleColor = o.sandals.sole; soleMat.color.set(o.sandals.sole); } }
+  if (o.footwear) { Object.assign(state.shoeColor, o.footwear.colors || {}); if (o.footwear.sole) { state.soleColor = o.footwear.sole; state.solePicked = true; } showFootwear(SHOES[o.footwear.kind] || o.footwear.kind === 'sandals' ? o.footwear.kind : 'none'); }
+  else if (o.sandals) showSandals(!!o.sandals.on);
+  const tl = o.textures || (o.psx === false ? 'clean' : null);
+  if (['psx', 'n64', 'clean'].includes(tl)) { state.texLook = tl; lookBtns.forEach(b => b.classList.toggle('is-on', b.textContent === tl.toUpperCase() || (tl === 'clean' && b.textContent === 'Clean'))); paintAtlas(); }
   if (o.clothes) { await wardrobeReady; const c = o.clothes;
     if (c.shirtImage) await WARD.own('shirt', c.shirtImage); else WARD.pick('shirt', c.top || null);
     if (c.pantsImage) await WARD.own('pants', c.pantsImage); else WARD.pick('pants', c.bottom || null); }
@@ -579,7 +738,7 @@ const _wp = new THREE.Vector3();
 $('#stats').textContent = `${bodyParts.reduce((t, m) => t + m.geometry.index.count / 3, 0).toLocaleString()} triangles`;
 status('');
 const clock = new THREE.Clock();
-window.__wip = { pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
+window.__wip = { atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
   render: () => { animate(); controls.update(); renderer.render(scene, camera); } };
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
