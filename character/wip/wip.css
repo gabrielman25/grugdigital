@@ -205,7 +205,7 @@ body[data-tab=extras] .wb-tabs button.is-on,body[data-tab=anim] .wb-tabs button.
 .wb-subtabs button.is-on{background:var(--g-surface);border-radius:999px;padding:.4rem .75rem;margin:.3rem 0;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .wb-card .wb-pic{background:var(--cat-soft)}
 .wb-card:hover .wb-pic{box-shadow:inset 0 0 0 2px var(--cat)}
-.wb-card.is-on .wb-pic{box-shadow:inset 0 0 0 3px var(--g-ink,#1F1A17)}
+.wb-card.is-on .wb-pic{box-shadow:inset 0 0 0 3px var(--g-text)}
 .wb-pic img.wb-skel{animation:wb-pulse 1.6s ease-in-out infinite}
 @keyframes wb-pulse{50%{opacity:.45}}
 .wb-chip.is-on,.wb-pills .g-pill.is-on{background:var(--cat);color:#1F1A17}
@@ -224,25 +224,25 @@ body[data-tab=extras] .wb-tabs button.is-on,body[data-tab=anim] .wb-tabs button.
 .wb-quick{display:flex;flex-wrap:wrap;gap:.5rem}
 .wb-qbtn{border:0;border-radius:999px;padding:.75rem 1.1rem;background:var(--g-surface-2);font:800 var(--g-fs-sm)/1 var(--g-font);cursor:pointer;box-shadow:inset 0 0 0 var(--g-bw) var(--g-line)}
 .wb-qbtn.is-main{background:var(--g-lime);box-shadow:none;font-size:var(--g-fs-md,1.05rem);padding:.85rem 1.3rem}
-.wb-card-sec{background:color-mix(in srgb,var(--sec) 16%,white);border-radius:1rem;padding:.8rem .9rem .9rem;display:grid;gap:.6rem}
-.wb-card-sec h3{margin:0;font:800 var(--g-fs-md,1.05rem)/1 var(--g-font);color:var(--g-ink,#1F1A17)}
+.wb-card-sec{background:color-mix(in srgb,var(--sec) 16%,var(--g-surface));border-radius:1rem;padding:.8rem .9rem .9rem;display:grid;gap:.6rem}
+.wb-card-sec h3{margin:0;font:800 var(--g-fs-md,1.05rem)/1 var(--g-font);color:var(--g-text)}
 .wb-choices{display:flex;flex-wrap:wrap;gap:.45rem}
 .wb-choices.wide{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.3rem}
 .wb-choice{display:flex;flex-direction:column;align-items:center;gap:.35rem;border:0;border-radius:.8rem;padding:.6rem .85rem;background:var(--g-surface);font:700 var(--g-fs-sm)/1 var(--g-font);color:var(--g-text);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.wb-choice.is-on{box-shadow:inset 0 0 0 3px var(--g-ink,#1F1A17)}
+.wb-choice.is-on{box-shadow:inset 0 0 0 3px var(--g-text)}
 .wb-choices.wide .wb-choice{flex:none}
 .wb-strip{display:flex;width:4.4rem;height:1.5rem;border-radius:.45rem;overflow:hidden}
 .wb-strip b{flex:1}
 .wb-dots{display:flex;flex-wrap:wrap;gap:.45rem}
 .wb-dot{width:2.3rem;height:2.3rem;border-radius:50%;border:3px solid var(--g-surface);box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;padding:0;position:relative;overflow:hidden}
-.wb-dot.is-on{box-shadow:0 0 0 3px var(--g-ink,#1F1A17)}
+.wb-dot.is-on{box-shadow:0 0 0 3px var(--g-text)}
 .wb-dot.any{background:conic-gradient(#e0413a,#f5d21f,#3aa856,#2b62d9,#7d3fc4,#ff6fb0,#e0413a)}
 .wb-dot.any input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .wb-pats{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.35rem}
 .wb-pat{flex:none;width:2.9rem;height:2.9rem;border:0;border-radius:.6rem;padding:0;overflow:hidden;cursor:pointer;background:var(--g-surface);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .wb-pat canvas{width:100%;height:100%;display:block}
 .wb-pat.none{font:700 var(--g-fs-xs)/1 var(--g-font)}
-.wb-pat.is-on{box-shadow:inset 0 0 0 3px var(--g-ink,#1F1A17)}
+.wb-pat.is-on{box-shadow:inset 0 0 0 3px var(--g-text)}
 .wb-adv{margin-top:1rem;background:var(--g-surface-2);border-radius:1rem;padding:.6rem .9rem}
 .wb-adv summary{cursor:pointer;font:700 var(--g-fs-sm)/1.8 var(--g-font);color:var(--g-text-2)}
 .wb-row{grid-template-columns:7rem 1fr 3rem}
@@ -306,3 +306,47 @@ body[data-tab=extras] .wb-tabs button.is-on,body[data-tab=anim] .wb-tabs button.
   .wb-pane.wb-enter,.wb-card.wb-in,.wb-card.is-on .wb-pic,.wb-pic img.wb-fadein,.wb-choice.is-on,.wb-dot.is-on,.wb-pat.is-on,.wb-adv[open]>*{animation:none}
   .wb-card:hover,.wb-tabs button:hover,.wb-choice:hover,.wb-qbtn:hover,.wb-rand:hover{transform:none}
 }
+
+/* the three sections, above everything: big and clear */
+.wb-sections{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:.7rem .7rem .1rem;padding:.3rem;border-radius:1.1rem;background:var(--g-surface-2)}
+.wb-sections button{display:flex;align-items:center;justify-content:center;gap:.45rem;border:0;border-radius:.85rem;padding:.7rem .5rem;background:transparent;
+  font:800 var(--g-fs-md,1.05rem)/1 var(--g-font);color:var(--g-text-2);cursor:pointer;transition:background-color .2s ease,color .2s ease,transform .14s ease,box-shadow .2s ease}
+.wb-sections button i{width:1.2rem;height:1.2rem;display:block}.wb-sections button svg{width:1.2rem;height:1.2rem}
+.wb-sections button:hover{color:var(--g-text);transform:translateY(-1px)}
+.wb-sections button.is-on{background:var(--g-surface);color:var(--g-text);box-shadow:0 2px 10px rgba(0,0,0,.1)}
+.wb-sections button:active{transform:scale(.96)}
+#tabs button[hidden]{display:none}
+
+/* ===== dark mode (the kit's dark tokens) and her own accent colour ===== */
+body[data-g-theme=dark],body[data-g-theme=dark][data-tab]{--cat-soft:color-mix(in srgb,var(--cat) 20%,var(--g-surface))}
+[data-g-theme=dark] .wb-tabs button:not(.is-on){background:color-mix(in srgb,var(--tabc,#888) 22%,var(--g-surface));color:var(--g-text)}
+.wb-tabs button[data-tab=all]{--tabc:var(--g-green-glow)}.wb-tabs button[data-tab=clothes]{--tabc:var(--g-pink)}.wb-tabs button[data-tab=extras]{--tabc:var(--g-purple-glow)}
+.wb-tabs button[data-tab=head]{--tabc:var(--g-yellow)}.wb-tabs button[data-tab=body]{--tabc:var(--g-orange-glow)}.wb-tabs button[data-tab=anim]{--tabc:var(--g-blue-glow)}
+.wb-tabs button[data-tab=view]{--tabc:var(--g-teal)}.wb-tabs button[data-tab=random]{--tabc:var(--g-lime)}
+[data-g-theme=dark] .wb-subbar{background:var(--cat-soft)}
+[data-g-theme=dark] .wb-subtabs button.is-on{background:var(--g-surface-3);color:var(--g-text)}
+[data-g-theme=dark] .wb-card .wb-pic{background:var(--cat-soft)}
+[data-g-theme=dark] .wb-card-sec{background:color-mix(in srgb,var(--sec) 18%,var(--g-surface))}
+[data-g-theme=dark] .wb-choice,[data-g-theme=dark] .wb-pat{background:var(--g-surface-2);color:var(--g-text)}
+[data-g-theme=dark] .wb-dot{border-color:var(--g-surface)}
+[data-g-theme=dark] .wb-badge{background:var(--g-surface-3)}
+[data-g-theme=dark] .wb-loader-card{background:var(--g-surface)}
+[data-g-theme=dark] .wb-bar,[data-g-theme=dark] .wb-panel{background:var(--g-surface);color:var(--g-text)}
+body.g-root{transition:background-color .35s ease,color .35s ease}
+.wb-panel,.wb-bar,.wb-card .wb-pic,.wb-card-sec,.wb-subbar{transition:background-color .35s ease,color .35s ease,box-shadow .18s ease,transform .18s ease}
+.wb-looks{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.wb-acc{width:2.2rem;height:2.2rem;border-radius:50%;border:3px solid var(--g-surface);box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer;padding:0;position:relative;overflow:hidden;transition:transform .16s ease}
+.wb-acc:hover{transform:scale(1.12)}.wb-acc.is-on{box-shadow:0 0 0 3px var(--g-text)}
+.wb-acc.any{background:conic-gradient(#e0413a,#f5d21f,#3aa856,#2b62d9,#7d3fc4,#ff6fb0,#e0413a)}.wb-acc.any input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* ===== sliders: a filled track in the accent, a big round thumb that grows under the finger ===== */
+input.g-range{-webkit-appearance:none;appearance:none;height:.62rem;border-radius:999px;cursor:pointer;
+  background:linear-gradient(to right,var(--g-accent) 0 var(--p,50%),var(--g-surface-3,#e3e3e8) var(--p,50%) 100%);transition:height .15s ease,box-shadow .2s ease}
+input.g-range:hover{height:.78rem;box-shadow:0 0 0 4px color-mix(in srgb,var(--g-accent) 18%,transparent)}
+input.g-range::-webkit-slider-thumb{-webkit-appearance:none;width:1.35rem;height:1.35rem;border-radius:50%;background:var(--g-surface);border:3px solid var(--g-accent-deep,var(--g-accent));box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .15s cubic-bezier(.2,1.6,.4,1)}
+input.g-range::-moz-range-thumb{width:1.1rem;height:1.1rem;border-radius:50%;background:var(--g-surface);border:3px solid var(--g-accent-deep,var(--g-accent));box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .15s cubic-bezier(.2,1.6,.4,1)}
+input.g-range:hover::-webkit-slider-thumb{transform:scale(1.15)}input.g-range:active::-webkit-slider-thumb{transform:scale(1.3)}
+input.g-range:hover::-moz-range-thumb{transform:scale(1.15)}input.g-range:active::-moz-range-thumb{transform:scale(1.3)}
+.wb-row output{display:inline-block;min-width:2.6rem;text-align:right;font-variant-numeric:tabular-nums;transition:transform .15s cubic-bezier(.2,1.6,.4,1),color .2s ease}
+.wb-row output.bump{transform:scale(1.22);color:var(--g-accent-text,var(--g-text))}
+.wb-row:has(input:active) label{color:var(--g-text);font-weight:700}

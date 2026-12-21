@@ -960,7 +960,17 @@ document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
   document.body.dataset.tab = b.dataset.tab;
   if (catalog) catalog.onTab(b.dataset.tab);
 });
-document.body.dataset.tab = 'all';
+document.body.dataset.tab = 'all'; document.body.dataset.sec = 'outfit';
+// the three sections: Outfit (clothes and accessories), Character (hair, face, body), Scene (moves, backdrops, random).
+// Each remembers the tab it was on.
+{ const lastTab = { outfit: 'all', character: 'head', scene: 'anim' };
+  document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { lastTab[b.dataset.sec] = b.dataset.tab; }));
+  document.querySelectorAll('#sectionSeg button').forEach(sb => sb.onclick = () => {
+    const sec = sb.dataset.sec; if (document.body.dataset.sec === sec) return;
+    document.querySelectorAll('#sectionSeg button').forEach(x => x.classList.toggle('is-on', x === sb)); document.body.dataset.sec = sec;
+    document.querySelectorAll('#tabs button').forEach(t => { t.hidden = t.dataset.sec !== sec; });
+    document.querySelector(`#tabs button[data-tab="${lastTab[sec]}"]`).click();
+  }); }
 // the handle on the catalogue's edge: drag to share the screen differently (kept in this browser)
 { const panel = $('#panel'), h = $('#resizer'), KEY = 'grug.newbody.panel', phone = () => matchMedia('(max-width:760px)').matches;
   const put = v => { if (phone()) { const vh = Math.max(22, Math.min(70, v)); $('#view').style.height = vh + 'vh'; } else { const w = Math.max(320, Math.min(innerWidth - 280, v)); panel.style.width = w + 'px'; } resize(); };
@@ -1150,6 +1160,15 @@ viewBtns[0].classList.add('is-on'); viewBtns[2].classList.add('is-on');
 // Soft edges (the game kit's look, on by default): the rounded edge catches the sun and a little plastic sheen, on the
 // sandals, shoes, belt, head, hair and extras. One shader patch (soft) on their materials, switched by softU.
 const softBtn = pills($('#viewToggles'), [['soft', 'Soft edges']], 'soft', (v, on) => { softU.on.value = on ? 1 : 0; state.softEdges = on; }, true)[0];
+{ const { look, ACCENTS } = await import('./feel.js');   // the editor's own look: light or dark, and its accent colour
+  const host = el('div', { class: 'wb-group' }, el('span', { class: 'g-field-label', textContent: 'Editor colours' })), row = el('div', { class: 'wb-pills' }), acc = el('div', { class: 'wb-looks' });
+  host.append(row, acc); $('#playRow').parentNode.append(host);
+  const cur = look();
+  pills(row, [['light', 'Light'], ['dark', 'Dark']], cur.theme, v => look({ theme: v }));
+  const mark = () => { const c = look(); acc.querySelectorAll('.wb-acc').forEach(b => b.classList.toggle('is-on', c.custom ? b.classList.contains('any') : b.dataset.acc === c.accent)); };
+  for (const a of ACCENTS) { const b = el('button', { class: 'wb-acc', title: a }); b.dataset.acc = a; b.style.background = `var(--g-${a})`; b.onclick = () => { look({ accent: a, custom: null }); mark(); }; acc.append(b); }
+  const any = el('label', { class: 'wb-acc any', title: 'Any colour' }, el('input', { type: 'color', value: cur.custom || '#c2ff3d' }));
+  any.firstChild.oninput = e => { look({ custom: e.target.value }); mark(); }; acc.append(any); mark(); }
 { const { sounds } = await import('./feel.js');   // the editor's soft UI sounds (feel.js): on unless turned off here
   const host = el('div', { class: 'wb-group' }, el('span', { class: 'g-field-label', textContent: 'Sounds' })), row = el('div', { class: 'wb-pills' }); host.append(row); $('#playRow').parentNode.append(host);
   pills(row, [['on', 'On'], ['off', 'Off']], sounds.on ? 'on' : 'off', v => sounds.set(v === 'on')); }

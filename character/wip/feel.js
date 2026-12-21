@@ -45,6 +45,13 @@ addEventListener('pointerover', e => {
   const t = e.target.closest && e.target.closest(CLICKABLE); if (t === hoverEl) return; hoverEl = t;
   if (t && !t.disabled) sound('hover');
 }, true);
+// sliders: the filled part of the track follows the value (--p), the number gives a little bump
+export function paintRange(r) { const p = (+r.value - +r.min) / Math.max(1e-9, +r.max - +r.min) * 100; r.style.setProperty('--p', p.toFixed(1) + '%'); }
+export function paintRanges(root = document) { root.querySelectorAll('input[type=range]').forEach(paintRange); }
+addEventListener('input', e => { const r = e.target; if (r.matches && r.matches('input[type=range]')) { paintRange(r); const o = r.parentNode && r.parentNode.querySelector('output');
+  if (o) { o.classList.remove('bump'); void o.offsetWidth; o.classList.add('bump'); clearTimeout(o._t); o._t = setTimeout(() => o.classList.remove('bump'), 160); } } }, true);
+addEventListener('wip:ready', () => paintRanges());
+addEventListener('click', () => setTimeout(paintRanges, 30), true);
 // a slider being dragged: a soft tick every few steps
 addEventListener('input', e => { const r = e.target; if (!r.matches || !r.matches('input[type=range]')) return;
   const step = Math.round(+r.value / Math.max(1, (+r.max - +r.min) / 16)); if (step !== r._feelStep) { r._feelStep = step; sound('hover', { pitch: (+r.value - +r.min) / (+r.max - +r.min) * 8 - 4 }); } }, true);
@@ -63,3 +70,23 @@ if (document.readyState !== 'loading') mo.observe(document.querySelector('#panel
 // a picture arriving in a card fades in (the grey stand-in fades out under it)
 new MutationObserver(list => { for (const m of list) for (const n of m.addedNodes) if (n.tagName === 'IMG' && !n.classList.contains('wb-skel') && n.closest && n.closest('.wb-pic')) n.classList.add('wb-fadein'); })
   .observe(document.body, { subtree: true, childList: true });
+
+// the editor's look: light or dark, and the accent colour (a kit colour, or any colour) - kept in this browser
+const LOOK = 'grug.newbody.look';
+export const ACCENTS = ['lime', 'yellow', 'orange', 'pink', 'purple', 'blue', 'teal', 'green'];
+export function look(o) {
+  let cur = { theme: 'light', accent: 'lime', custom: null };
+  try { Object.assign(cur, JSON.parse(localStorage.getItem(LOOK) || '{}')); } catch (e) {}
+  if (o) { Object.assign(cur, o); try { localStorage.setItem(LOOK, JSON.stringify(cur)); } catch (e) {} }
+  const b = document.body; b.dataset.gTheme = cur.theme;
+  for (const k of ['--g-accent', '--g-accent-lo', '--g-accent-deep', '--g-accent-glow', '--g-accent-text', '--g-on-accent']) b.style.removeProperty(k);
+  if (cur.custom) {   // her own colour: the accent and its lighter, deeper and readable sides worked out from it
+    const c = cur.custom, lum = (() => { const n = parseInt(c.slice(1), 16), r = n >> 16, g = n >> 8 & 255, bl = n & 255; return (0.299 * r + 0.587 * g + 0.114 * bl) / 255; })();
+    b.dataset.gAccent = 'custom'; b.style.setProperty('--g-accent', c); b.style.setProperty('--g-accent-glow', `color-mix(in srgb, ${c} 60%, white)`);
+    b.style.setProperty('--g-accent-lo', `color-mix(in srgb, ${c} 80%, black)`); b.style.setProperty('--g-accent-deep', `color-mix(in srgb, ${c} 70%, black)`);
+    b.style.setProperty('--g-accent-text', cur.theme === 'dark' ? `color-mix(in srgb, ${c} 70%, white)` : `color-mix(in srgb, ${c} 75%, black)`);
+    b.style.setProperty('--g-on-accent', lum > 0.6 ? '#1F1A17' : '#FFFFFF');
+  } else b.dataset.gAccent = cur.accent;
+  return cur;
+}
+look();

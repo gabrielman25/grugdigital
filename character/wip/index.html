@@ -45,16 +45,21 @@
   <aside class="wb-panel" id="panel">
     <div class="wb-resize" id="resizer" title="Drag to make the catalogue bigger or smaller" aria-label="Resize"></div>
     <div class="wb-grip" aria-hidden="true"></div>
+    <div class="wb-sections" id="sectionSeg" role="tablist">
+      <button class="is-on" data-sec="outfit"><i data-g-icon="shirt"></i><span>Outfit</span></button>
+      <button data-sec="character"><i data-g-icon="person"></i><span>Character</span></button>
+      <button data-sec="scene"><i data-g-icon="stars"></i><span>Scene</span></button>
+    </div>
     <div class="wb-mode" id="modeSeg" role="tablist"><button class="is-on" data-mode="shop">Catalog</button><button data-mode="custom">Customize</button></div>
     <nav class="wb-tabs" id="tabs" role="tablist">
-      <button class="is-on" data-tab="all">All</button>
-      <button data-tab="clothes">Clothing</button>
-      <button data-tab="extras">Accessories</button>
-      <button data-tab="head">Head</button>
-      <button data-tab="body">Body</button>
-      <button data-tab="anim">Animations</button>
-      <button data-tab="view">Backgrounds</button>
-      <button data-tab="random">Randomize</button>
+      <button class="is-on" data-tab="all" data-sec="outfit">All</button>
+      <button data-tab="clothes" data-sec="outfit">Clothing</button>
+      <button data-tab="extras" data-sec="outfit">Accessories</button>
+      <button data-tab="head" data-sec="character" hidden>Hair and face</button>
+      <button data-tab="body" data-sec="character" hidden>Body</button>
+      <button data-tab="anim" data-sec="scene" hidden>Animations</button>
+      <button data-tab="view" data-sec="scene" hidden>Backgrounds</button>
+      <button data-tab="random" data-sec="scene" hidden>Randomize</button>
     </nav>
     <div class="wb-subbar"><div class="wb-subtabs" id="subtabs"></div><button class="wb-filterbtn" id="filterBtn" hidden><i data-g-icon="magnifying_glass"></i>Filter</button></div>
     <div class="wb-filters" id="filters" hidden><div class="wb-chips" id="kindRow"></div><div class="wb-colours" id="colourRow"></div></div>

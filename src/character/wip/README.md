@@ -304,3 +304,8 @@ are her wearing each piece, shot off screen (`shoot()` in wip.js, `shootBatch` i
 - **Feel** (`feel.js`): soft UI sounds from the site's synth (`GrugSfx.tap`: hover, select, open, close, count; a tick
   as a slider moves), with a Sounds On / Off in Backgrounds (`localStorage 'grug.newbody.sounds'`); panes slide in,
   cards arrive one after another, lift and zoom under the pointer, pictures fade in.
+- **Three sections** (`#sectionSeg`): Outfit (All, Clothing, Accessories), Character (Hair and face, Body) and Scene
+  (Animations, Backgrounds, Randomize); each remembers its tab.
+- **Editor colours** (Scene, Backgrounds; `look()` in feel.js, `localStorage 'grug.newbody.look'`): Light or Dark (the
+  kit's own dark tokens) and the accent: one of the kit's colours, or any colour (its lighter, deeper and readable
+  sides worked out with `color-mix`). Sliders have a filled track in the accent and a thumb that grows as you drag.
