@@ -400,7 +400,9 @@ function legShrink(sh) {
   if (flareOn > 0.5 && abs(position.x) > 0.02 && abs(position.x) < 0.4 && position.y < flareTop) {
     vec2 c = position.x > 0.0 ? flareC.xy : flareC.zw; vec2 d = transformed.xz - c; float L = length(d);
     float w = smoothstep(0.0, 0.05, flareTop - 0.04 - position.y) * smoothstep(flareHem - 0.04, flareHem + 0.01, position.y);
-    if (L > 0.012) transformed.xz -= d / L * (0.008 + 0.006 * max(0.0, -d.y / L)) * w; }`);
+    if (L > 0.012) transformed.xz -= d / L * (0.008 + 0.006 * max(0.0, -d.y / L)) * w; }
+  // the leg's bottom rim reaches a little down into the foot, so no gap shows where leg and foot meet at the ankle
+  if (abs(position.x) > 0.03 && position.y < ${(ANKLE.leg + 0.03).toFixed(4)}) transformed.y -= 0.022 * (1.0 - smoothstep(${ANKLE.leg.toFixed(4)}, ${(ANKLE.leg + 0.03).toFixed(4)}, position.y));`);
 }
 function showFlare() {
   const on = !!(flareM && state.pants && !state.tightCalves); flareU.flareOn.value = on ? 1 : 0; flareU.flareK.value = state.flare;
@@ -412,6 +414,17 @@ function showFlare() {
 if (sole) { sole.geometry.setAttribute('soleFlag', sole.geometry.attributes.uv.clone()); sole.geometry.setAttribute('solePin', new THREE.BufferAttribute(new Float32Array(sole.geometry.attributes.position.count * 3), 3)); soleMat.onBeforeCompile = pinSole; sole.material = soleMat; }
 if (strap) strap.material = strapMat;
 soft(soleMat); soft(strapMat); soft(shoeMat);
+// where the leg ends and the foot begins the two meshes meet edge to edge: their outlines fade out over the last 3 cm
+// (the bottom of the leg, the top of the foot), so no black line runs round her ankle
+const ANKLE = (() => {
+  const P = body.geometry.attributes.position; let lo = Infinity; for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i)) > 0.03) lo = Math.min(lo, P.getY(i));
+  let hi = -Infinity; if (foot) { const F = foot.geometry.attributes.position; for (let i = 0; i < F.count; i++) hi = Math.max(hi, F.getY(i)); }
+  return { leg: lo, foot: hi };
+})();
+function rimFade(s, y, dir) {   // dir 1: fade towards the lowest y (the leg's rim); -1: towards the highest (the foot's)
+  s.vertexShader = s.vertexShader.replace(/transformed \+= normalize\(olN\) \* ([0-9.]+);/, (m, w) =>
+    `transformed += normalize(olN) * ${w} * ${dir > 0 ? `smoothstep(${y.toFixed(4)}, ${(y + 0.03).toFixed(4)}, position.y)` : `(1.0 - smoothstep(${(y - 0.03).toFixed(4)}, ${y.toFixed(4)}, position.y))`};`);
+}
 for (const m of bodyParts) {
   const map = (m === body || m === panel) ? atlasTex : m === flareM ? flareTex : null;
   const mat = outlineMat(OUTLINE, map);
@@ -419,7 +432,8 @@ for (const m of bodyParts) {
   if (m === shoe) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { prev(s); shoeShader(s, false); }; }
   if (m === foot) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { prev(s); footCutShader(s); }; }
   if (m === flareM) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { flareShader(s, false); prev(s); }; }
-  if (m === body) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { legShrink(s); prev(s); }; }
+  if (m === body) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { legShrink(s); prev(s); rimFade(s, ANKLE.leg, 1); }; }
+  if (m === foot) { const prev2 = mat.onBeforeCompile; mat.onBeforeCompile = s => { prev2(s); rimFade(s, ANKLE.foot, -1); }; }
   const ol = new THREE.SkinnedMesh(m.geometry, mat);
   ol.bind(m.skeleton, m.bindMatrix); ol.morphTargetInfluences = m.morphTargetInfluences; ol.morphTargetDictionary = m.morphTargetDictionary;
   m.parent.add(ol); ol.position.copy(m.position); ol.quaternion.copy(m.quaternion);
