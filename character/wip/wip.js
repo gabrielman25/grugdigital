@@ -135,7 +135,7 @@ const maskCv = el('canvas', { width: AW, height: AH }), mctx = maskCv.getContext
 const covCv = el('canvas', { width: AW, height: AH }), cctx = covCv.getContext('2d'), covTex = new THREE.CanvasTexture(covCv);
 for (const t of [bareTex, flareTex, covTex]) Object.assign(t, { flipY: false, colorSpace: THREE.SRGBColorSpace, channel: 1, anisotropy: 4 });
 const flareU = { flareOn: { value: 0 }, flareTop: { value: FLARE_TOP }, flareLow: { value: 0.05 }, flareHem: { value: -1 }, flareLoose: { value: 0 }, flareK: { value: 0.05 }, flareC: { value: new THREE.Vector4(0.148, 0, -0.148, 0) }, bareMap: { value: bareTex } };
-const state = { tone: '#ffaa60', nail: '#ff0000', sandals: false, shirt: null, pants: null, top: null, bottom: null, toes: 'As drawn', strap: '#2F4BE0', soleColor: '#f1ece0', shirtData: null, pantsData: null, footwear: 'none', bootTop: 0.35, shoeColor: {}, texLook: 'psx', shortTop: true, backdrop: 'city', chroma: '#00b140', softEdges: true, tightCalves: false, flare: 0.05, flareTop: FLARE_TOP, flareLen: 1, flareLoose: 0 };
+const state = { tone: '#ffaa60', nail: '#ff0000', sandals: false, shirt: null, pants: null, top: null, bottom: null, toes: 'As drawn', strap: '#2F4BE0', soleColor: '#f1ece0', shirtData: null, pantsData: null, footwear: 'none', bootTop: 0.35, shoeColor: {}, texLook: 'psx', shortTop: true, backdrop: 'dream', chroma: '#00b140', softEdges: true, tightCalves: false, flare: 0.05, flareTop: FLARE_TOP, flareLen: 1, flareLoose: 0 };
 const neckSkin = { value: new THREE.Color(state.tone) };
 const hemU = { y: { value: 0.875 }, on: { value: 0 }, top: { value: 0 } };   // where the top ends (0.875 m, or 1.10 with the short top), and whether one is worn   // the skin inside the neck hole (see the body's shader)
 let bareShade = null, bareShadeShort = null;   // the naked texture's painted shading, baked into the strips (white = none), per layout
@@ -1213,7 +1213,7 @@ async function setBackdrop(id, quiet) {
   } catch (e) { console.error(e); if (!quiet) toast('That backdrop did not load'); }
   status('');
 }
-const backdropBtns = pills($('#backdrops'), BACKDROPS, 'city', v => setBackdrop(v));
+const backdropBtns = pills($('#backdrops'), BACKDROPS, 'dream', v => setBackdrop(v));
 
 // ---------- pictures of her wearing a piece (the catalogue's tiles) ----------
 // Drawn into a render target, never on screen: the backdrop is hidden behind a soft card colour, she stands in the idle's

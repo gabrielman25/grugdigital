@@ -299,9 +299,8 @@ are her wearing each piece, shot off screen (`shoot()` in wip.js, `shootBatch` i
   change (about 0.2 s). The last frame has her heels and hands on the floor.
 - **Dream backdrop** (`scenes/dream.js`): a place to walk round. The sky is the psychedelic part (in the spirit of old
   console-RPG battle backgrounds, all original: two layers of a simple pattern slid by sines per scanline, colours
-  cycling through a palette of the kit's hues); she stands on a floating island with a glowing rim, and more islands
-  drift and bob all round at every height, with crystals, glowing orbs, rings and arches, and stepping stones leading
-  away. Soft motes rise everywhere. Picking it again rolls a new dream.
+  cycling through a palette of the kit's hues); she stands on one floating cube (6 m, the owner's call: few polygons).
+  It is the default backdrop. Picking it again rolls a new dream.
 - **Feel** (`feel.js`): soft UI sounds from the site's synth (`GrugSfx.tap`: hover, select, open, close, count; a tick
   as a slider moves), with a Sounds On / Off in Backgrounds (`localStorage 'grug.newbody.sounds'`); panes slide in,
   cards arrive one after another, lift and zoom under the pointer, pictures fade in.

@@ -350,3 +350,7 @@ input.g-range:hover::-moz-range-thumb{transform:scale(1.15)}input.g-range:active
 .wb-row output{display:inline-block;min-width:2.6rem;text-align:right;font-variant-numeric:tabular-nums;transition:transform .15s cubic-bezier(.2,1.6,.4,1),color .2s ease}
 .wb-row output.bump{transform:scale(1.22);color:var(--g-accent-text,var(--g-text))}
 .wb-row:has(input:active) label{color:var(--g-text);font-weight:700}
+/* every slider row takes the whole width: label, the slider, the number at the right end */
+.wb-anim{flex-wrap:wrap}
+.wb-anim .wb-row,.wb-row{flex:1 1 100%;width:100%}
+.wb-row input.g-range{width:100%;min-width:0}
