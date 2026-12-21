@@ -6815,6 +6815,7 @@ function draw(partial, ex, ey, ez, pv) {   // everyone and everything that moves
   if (camState.third && (!ARCADE.on || ARCADE.alive())) {
     const me = meAsChar(), kind = ME.kind; if (kind === 'mc') ME.j = P.j || (P.j = { rs: 0, ls: 0, rh: 0, lh: 0, wt: 0 });
     const tex = kind === 'mc' ? skinTex : ME.tex; if (tex && (kind !== 'kn' || ME.kn)) { putChar(me, tex, partial, ex, ey, ez, false); inMirror(me, tex, partial, ex, ey, ez); }
+    if (typeof TUBER !== 'undefined') TUBER.draw(me, partial, ex, ey, ez);   // a .tuber, or your mouth while you talk (the tuber script)
   }
   if (!ARCADE.on) drawGear(partial, ex, ey, ez); else if (camState.third && ARCADE.alive()) { emitGear(ME, lerp(P.px, P.x, partial), lerp(P.py, P.y, partial), lerp(P.pz, P.z, partial), ex, ey, ez, FD); drawPets(ex, ey, ez); } drawThings(ex, ey, ez); if (!ARCADE.on) { SHOPS.PROPS.draw(ex, ey, ez, SHOPS.away); SHOPS.adsDraw(ex, ey, ez); }
 }
@@ -8555,6 +8556,321 @@ return API;
   while (!(gl && skinTex && W)) await new Promise(r => setTimeout(r, 4));
   if (!LOBBY.ME.over) { gl.bindTexture(gl.TEXTURE_2D, skinTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, skin); gl.bindTexture(gl.TEXTURE_2D, atlasTex); LOBBY.setAvatar(m.avatar); LOBBY.ME.mcRound = m.round; }
   LOBBY.setHead(a); LOBBY.setNpcHead(Object.assign({ id: m.npcId }, b));
+})();
+</script>
+<script id="tuber">
+/* ---------------- GrugTuber in the Wizard Arcade (December 2026, the owner's call) ----------------
+   The join link, /arcade/wizard-arcade/?tuber (GrugTuber's "Play it" button): no editor and no skins page, just a card
+   that asks for your .tuber (kept in this browser, so next time it is one tap), then you play as it.
+   - A 2D .tuber (GRUG_tuber kind "billboard", made by GrugTuber's "Game .tuber") stands as a picture that turns about the
+     up axis to face the camera, its feet on the ground. Its four faces (neutral, blink, talk, talk_blink) follow your mic
+     and a blink timer; with the camera on, your own blinks blink it.
+   - The VTuber button (top right, in the hub): "Talk with my mic" for ANY avatar: your mouth opens when you speak (a mouth
+     drawn on the front of the blocky head, Minecraft or R6), the mic's level and gate, the camera, and the .tuber.
+   - A 3D .tuber (the Avatar Maker's R6 characters, and any made to src/grugtuber/TUBER.md) is drawn from its own meshes:
+     each one rides the R6 part it hangs from (Torso, Head, the arms and legs), the limbs swing as you walk, and its
+     face materials (Face_neutral, Face_blink, Face_talk, Face_talk_blink) follow your mic and blinks.
+   Drawn through GFX like everyone else (see the gfx script's rules): meshes made once, one record a frame each.
+   LOBBY's draw() calls TUBER.draw(me, partial, ex, ey, ez) right after it draws you. */
+const TUBER = (() => {
+'use strict';
+const LINK = new URLSearchParams(location.search).has('tuber');
+const ICON = {"microphone": "<path fill=\"currentColor\" d=\"M13 5a1 1 0 0 1 1 1 6 6 0 0 1-5.005 5.915Q9 11.957 9 12v1h1a1 1 0 1 1 0 2H6a1 1 0 1 1 0-2h1v-1q0-.043.004-.085A6 6 0 0 1 2 6a1 1 0 0 1 2 0 4 4 0 1 0 8 0 1 1 0 0 1 1-1\"></path> <path fill=\"currentColor\" d=\"M8 1a3 3 0 0 1 3 3v2a3 3 0 0 1-6 0V4a3 3 0 0 1 3-3\"></path>", "microphone_mute": "<path fill=\"currentColor\" d=\"M4.113 6.945a4 4 0 0 0 2.94 2.94L9.069 11.9l-.073.015Q9 11.957 9 12v1h1a1 1 0 1 1 0 2H6a1 1 0 1 1 0-2h1v-1q0-.043.004-.085A6 6 0 0 1 2 6c0-.319.15-.603.382-.786zM8 1a3 3 0 0 1 3 3v2c0 .978-.47 1.843-1.195 2.39l.712.713A3.99 3.99 0 0 0 12 6a1 1 0 0 1 2 0 5.97 5.97 0 0 1-2.065 4.52l2.772 2.773a1 1 0 1 1-1.414 1.414l-12-12a1 1 0 1 1 1.414-1.414l2.318 2.318A3 3 0 0 1 8 1\"></path>", "video_camera": "<path fill=\"currentColor\" d=\"M9 3a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14.223 4.519a.5.5 0 0 1 .777.416v6.13a.5.5 0 0 1-.777.416L12 10V6z\"></path>", "folder_open": "<path fill=\"currentColor\" d=\"M14.081 7a1 1 0 0 1 .942 1.336l-1.55 4.337A2 2 0 0 1 11.592 14H3a2 2 0 0 1-.923-.227l1.51-5.66A1.5 1.5 0 0 1 5.037 7z\"></path> <path fill=\"currentColor\" d=\"M4.586 2a1 1 0 0 1 .707.293L7 4h4a2 2 0 0 1 2 2H5.036a2.5 2.5 0 0 0-2.415 1.855l-1.366 5.12A2 2 0 0 1 1 12V4a2 2 0 0 1 2-2z\"></path>", "person": "<path fill=\"currentColor\" d=\"M10 10a4 4 0 0 1 4 4v1H2v-1a4 4 0 0 1 4-4zM9 1a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3z\"></path>", "cross": "<path fill=\"currentColor\" d=\"M12.293 2.293a1 1 0 0 1 1.414 1.414L9.414 8l4.293 4.293a1 1 0 1 1-1.414 1.414L8 9.414l-4.293 4.293a1 1 0 1 1-1.414-1.414L6.586 8 2.293 3.707a1 1 0 1 1 1.414-1.414L8 6.586z\"></path>"};
+const svg = n => `<svg class="tbIc" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">${ICON[n] || ''}</svg>`;
+const SET_KEY = 'grug.tuber.v1', BLOCK = 1.8 / 5.2;
+const angDelta = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };   // a stud in blocks (an R6 character, 5.2 studs, is 1.8 blocks)
+let set = { mouth: false, gate: .35, cam: false };
+try { Object.assign(set, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch (e) {}
+const keep = () => { try { localStorage.setItem(SET_KEY, JSON.stringify(set)); } catch (e) {} };
+const T = { on: false, faces: {}, mesh: -1, w: 0, h: 0, name: '', prevKind: null, prevTex: null };
+const V = { level: 0, talk: false, last: 0, lift: 0, blinkEnd: 0, nextBlink: 0, camBlink: false };
+
+/* ---- the saved .tuber (IndexedDB, this browser only) ---- */
+const db = () => new Promise((ok, no) => { const r = indexedDB.open('grug-tuber', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const dbGet = k => db().then(d => new Promise(ok => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); })).catch(() => null);
+const dbSet = (k, v) => db().then(d => new Promise(ok => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = ok; t.onerror = ok; })).catch(() => {});
+
+/* ---- reading a .tuber: a .glb with the GRUG_tuber extension ---- */
+async function read(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf);
+  if (dv.getUint32(0, true) !== 0x46546C67) throw new Error('not a .tuber');
+  const n = dv.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(u8.subarray(20, 20 + n))), bin = u8.subarray(28 + n);
+  const info = j.extensions && j.extensions.GRUG_tuber; if (!info) throw new Error('not a .tuber');
+  if (info.kind !== 'billboard') return read3(j, bin, info);
+  const faces = {};
+  for (const name of info.faces || ['neutral']) {
+    const m = (j.materials || []).find(x => x.name === 'Face_' + name); if (!m) continue;
+    const img = j.images[j.textures[m.pbrMetallicRoughness.baseColorTexture.index].source], v = j.bufferViews[img.bufferView];
+    const bmp = await createImageBitmap(new Blob([bin.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength)], { type: img.mimeType || 'image/png' }));
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.bindTexture(gl.TEXTURE_2D, atlasTex); faces[name] = t;
+  }
+  if (!faces.neutral) throw new Error('not a .tuber');
+  return { kind: '2d', faces, w: (info.width || 4) * BLOCK, h: (info.height || 5) * BLOCK, name: info.name || 'GrugTuber' };
+}
+/* a 3D .tuber: every mesh, moved into the frame of the R6 part it hangs from, facing +z like the game's characters */
+const R6PART = { 'Torso': 'torso', 'Head': 'head', 'Right Arm': 'rarm', 'Left Arm': 'larm', 'Right Leg': 'rleg', 'Left Leg': 'lleg' };
+async function read3(j, bin, info) {
+  const N = j.nodes || [], parent = [], W = [], acc = i => {
+    const a = j.accessors[i], v = j.bufferViews[a.bufferView], n = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type] * a.count;
+    const off = (v.byteOffset || 0) + (a.byteOffset || 0), C = { 5126: Float32Array, 5125: Uint32Array, 5123: Uint16Array, 5121: Uint8Array }[a.componentType];
+    return new C(bin.buffer.slice(bin.byteOffset + off, bin.byteOffset + off + n * C.BYTES_PER_ELEMENT));
+  };
+  N.forEach((n, i) => (n.children || []).forEach(c => parent[c] = i));
+  const local = n => { if (n.matrix) return Float32Array.from(n.matrix);
+    const [x, y, z, w] = n.rotation || [0, 0, 0, 1], [sx, sy, sz] = n.scale || [1, 1, 1], [tx, ty, tz] = n.translation || [0, 0, 0];
+    return new Float32Array([(1 - 2 * (y * y + z * z)) * sx, 2 * (x * y + z * w) * sx, 2 * (x * z - y * w) * sx, 0, 2 * (x * y - z * w) * sy, (1 - 2 * (x * x + z * z)) * sy, 2 * (y * z + x * w) * sy, 0,
+      2 * (x * z + y * w) * sz, 2 * (y * z - x * w) * sz, (1 - 2 * (x * x + y * y)) * sz, 0, tx, ty, tz, 1]); };
+  const world = i => W[i] || (W[i] = parent[i] == null ? local(N[i]) : mul(new Float32Array(16), world(parent[i]), local(N[i])));
+  const partOf = i => { for (let k = i; k != null; k = parent[k]) if (R6PART[N[k].name]) return k; return -1; };
+  // textures: one per picture; a plain colour becomes a 1 x 1 picture
+  const texOf = {}, colourTex = rgba => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(rgba.map(v => Math.round(v * 255)))); gl.bindTexture(gl.TEXTURE_2D, atlasTex); return t; };
+  async function matTex(mi) {
+    if (texOf[mi]) return texOf[mi];
+    const pbr = (j.materials[mi] || {}).pbrMetallicRoughness || {}, ti = pbr.baseColorTexture;
+    if (!ti) return (texOf[mi] = colourTex(pbr.baseColorFactor || [1, 1, 1, 1]));
+    const img = j.images[j.textures[ti.index].source], v = j.bufferViews[img.bufferView];
+    const bmp = await createImageBitmap(new Blob([bin.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength)], { type: img.mimeType || 'image/png' }));
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
+    gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.bindTexture(gl.TEXTURE_2D, atlasTex); return (texOf[mi] = t);
+  }
+  const items = [], faces = {}; let minY = 1e9;
+  for (let i = 0; i < N.length; i++) {
+    const n = N[i]; if (n.mesh == null) continue;
+    const pk = partOf(i); if (pk < 0) continue;   // the root part (HumanoidRootPart) is only there to hold the rig
+    const Mw = world(i), Pw = world(pk);
+    for (const pr of j.meshes[n.mesh].primitives) {
+      const mat = j.materials[pr.material] || {}; if (mat.name === 'HumanoidRootPart') continue;
+      const P = acc(pr.attributes.POSITION), Nn = pr.attributes.NORMAL != null ? acc(pr.attributes.NORMAL) : null, T = pr.attributes.TEXCOORD_0 != null ? acc(pr.attributes.TEXCOORD_0) : null;
+      const I = pr.indices != null ? Uint32Array.from(acc(pr.indices)) : Uint32Array.from({ length: P.length / 3 }, (_, k) => k);
+      const nv = P.length / 3, P2 = new Float32Array(nv * 3), N2 = new Float32Array(nv * 3);
+      for (let k = 0; k < nv; k++) {
+        const x = P[k * 3], y = P[k * 3 + 1], z = P[k * 3 + 2];
+        const wx = Mw[0] * x + Mw[4] * y + Mw[8] * z + Mw[12], wy = Mw[1] * x + Mw[5] * y + Mw[9] * z + Mw[13], wz = Mw[2] * x + Mw[6] * y + Mw[10] * z + Mw[14];
+        minY = Math.min(minY, wy);
+        P2[k * 3] = -(wx - Pw[12]); P2[k * 3 + 1] = wy - Pw[13]; P2[k * 3 + 2] = -(wz - Pw[14]);   // about the part's joint, turned to face +z
+        if (Nn) { const a = Nn[k * 3], b = Nn[k * 3 + 1], c = Nn[k * 3 + 2]; let nx = Mw[0] * a + Mw[4] * b + Mw[8] * c, ny = Mw[1] * a + Mw[5] * b + Mw[9] * c, nz = Mw[2] * a + Mw[6] * b + Mw[10] * c; const l = Math.hypot(nx, ny, nz) || 1; N2[k * 3] = -nx / l; N2[k * 3 + 1] = ny / l; N2[k * 3 + 2] = -nz / l; }
+        else N2[k * 3 + 1] = 1;
+      }
+      const it = { part: R6PART[N[pk].name], piv: [-Pw[12], Pw[13], -Pw[14]], mesh: GFX.mesh({ P: P2, N: N2, T: T || new Float32Array(nv * 2), I }), tex: await matTex(pr.material) };
+      if (/^Face_/.test(mat.name || '')) it.face = true;
+      items.push(it);
+    }
+  }
+  // the faces the mic and blinks switch between
+  for (let mi = 0; mi < (j.materials || []).length; mi++) { const m = /^Face_(.+)$/.exec(j.materials[mi].name || ''); if (m) faces[m[1]] = await matTex(mi); }
+  if (!items.length) throw new Error('not a .tuber');
+  items.forEach(it => it.piv[1] -= minY);   // feet on the ground
+  return { kind: '3d', items, faces, name: info.name || 'GrugTuber' };
+}
+function mul(o, a, b) { for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; }
+function quad(w, h) {   // standing on y = 0, facing +z like the characters; the picture's left on -x as the camera sees it
+  return GFX.mesh({ P: new Float32Array([-w / 2, 0, 0, w / 2, 0, 0, w / 2, h, 0, -w / 2, h, 0]), N: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]),
+    T: new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]), I: new Uint32Array([0, 1, 2, 0, 2, 3]) });
+}
+async function use(buf, save) {
+  const t = await read(buf);
+  Object.values(T.faces).forEach(x => gl.deleteTexture(x));
+  T.items = null; T.mesh = -1;
+  Object.assign(T, t, t.kind === '2d' ? { mesh: quad(t.w, t.h) } : {});
+  const ME = LOBBY.ME;
+  if (!T.on) { T.prevKind = ME.kind; T.prevTex = ME.tex; }
+  T.on = true; ME.kind = 'tuber'; ME.tex = null;
+  if (save !== false) dbSet('mine', buf);
+  set.mouth = true; keep(); mic(true); ui();
+}
+function back() {   // your own avatar again
+  if (!T.on) return; const ME = LOBBY.ME; T.on = false; ME.kind = T.prevKind || 'mc'; ME.tex = T.prevTex; ui();
+}
+
+/* ---- the mic: a level, a gate, and talking (with a short hold, so words don't flicker) ---- */
+let ac = null, an = null, buf = null, stream = null;
+async function mic(on) {
+  if (!on) { if (stream) stream.getTracks().forEach(t => t.stop()); stream = an = null; V.talk = false; ui(); return; }
+  if (an) return;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false } });
+    ac = ac || new AudioContext(); an = ac.createAnalyser(); an.fftSize = 1024; buf = new Float32Array(an.fftSize);
+    ac.createMediaStreamSource(stream).connect(an); if (ac.state !== 'running') ac.resume().catch(() => {});
+  } catch (e) { console.warn('mic', e); set.mouth = false; keep(); note('Mic blocked'); }
+  ui();
+}
+function listen(now, dt) {
+  if (an) { an.getFloatTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+    const lv = Math.min(1, Math.max(0, (20 * Math.log10(Math.sqrt(s / buf.length) + 1e-9) + 60) / 50)); V.level = lv > V.level ? lv : V.level + (lv - V.level) * Math.min(1, dt * 9); }
+  else V.level = 0;
+  if (V.level > set.gate) { V.talk = true; V.last = now; } else if (now - V.last > 150) V.talk = false;
+  V.lift += ((V.talk ? 1 : 0) - V.lift) * Math.min(1, dt * 16);
+  if (!V.nextBlink) V.nextBlink = now + 2000 + Math.random() * 4000;
+  if (now >= V.nextBlink) { V.blinkEnd = now + 120; V.nextBlink = now + (Math.random() < .12 ? 280 : 2000 + Math.random() * 4000); }
+}
+
+/* ---- the camera (optional): your blinks blink the .tuber. GrugTuber's own copy of the face tracker ---- */
+let fl = null, vid = null, lastVT = -1;
+async function cam(on) {
+  if (!on) { if (vid && vid.srcObject) vid.srcObject.getTracks().forEach(t => t.stop()); if (vid) vid.srcObject = null; ui(); return; }
+  try {
+    const base = '/grugtuber/vendor/mediapipe';
+    const Vm = await import(base + '/vision_bundle.mjs'), fs = await Vm.FilesetResolver.forVisionTasks(base + '/wasm');
+    fl = fl || await Vm.FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: base + '/face_landmarker.task', delegate: 'GPU' }, runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true });
+    vid = vid || Object.assign(document.createElement('video'), { muted: true, playsInline: true });
+    vid.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 } } }); await vid.play();
+  } catch (e) { console.warn('camera', e); set.cam = false; keep(); note('Camera off'); }
+  ui();
+}
+function watch(now) {
+  if (!set.cam || !fl || !vid || vid.readyState < 2 || vid.currentTime === lastVT) return; lastVT = vid.currentTime;
+  try { const r = fl.detectForVideo(vid, now), c = r.faceBlendshapes && r.faceBlendshapes[0];
+    if (c) { const b = {}; c.categories.forEach(x => b[x.categoryName] = x.score); V.camBlink = ((b.eyeBlinkLeft || 0) + (b.eyeBlinkRight || 0)) / 2 > .5; } } catch (e) {}
+}
+
+/* ---- drawing: you as the picture, or your mouth on your own head ---- */
+let mouthTex = null, lastNow = 0; const MOUTHS = new Map();
+function mouthFor(head) {   // a mouth on the front of the head being worn (studs, R6 head space), just in front of its face
+  if (MOUTHS.has(head)) return MOUTHS.get(head);
+  let y0 = 4, y1 = 5.2, f = .6;   // the box head
+  const P = head && head.P;
+  if (P) { y0 = 1e9; y1 = -1e9; for (let i = 1; i < P.length; i += 3) { y0 = Math.min(y0, P[i]); y1 = Math.max(y1, P[i]); } }
+  const w = .2 * (y1 - y0) / 1.2, cy = y1 - .74 * (y1 - y0), h = .11 * (y1 - y0) / 1.2;   // the studio faces' mouth line
+  if (P) { f = 0; for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i]) < w * 1.2 && Math.abs(P[i + 1] - cy) < h * 1.4) f = Math.max(f, P[i + 2]); if (!f) f = .6; }
+  f += .012;
+  const m = GFX.mesh({ P: new Float32Array([-w, cy - h, f, w, cy - h, f, w, cy + h, f, -w, cy + h, f]), N: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), T: new Float32Array([1, 1, 0, 1, 0, 0, 1, 0]), I: new Uint32Array([0, 1, 2, 0, 2, 3]) });
+  MOUTHS.set(head, m); return m;
+}
+function mouthArt() {   // an open mouth, ink with a tongue, for the front of a blocky head
+  const c = document.createElement('canvas'); c.width = 64; c.height = 40; const x = c.getContext('2d');
+  x.fillStyle = '#1b1b1f'; x.beginPath(); x.moveTo(6, 6); x.quadraticCurveTo(32, 2, 58, 6); x.quadraticCurveTo(56, 38, 32, 38); x.quadraticCurveTo(8, 38, 6, 6); x.fill();
+  x.save(); x.clip(); x.fillStyle = '#EF5023'; x.beginPath(); x.ellipse(32, 38, 18, 10, 0, 0, 7); x.fill(); x.restore();
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+  return t;
+}
+/* a 3D .tuber: the frame of a character (as the hub's own: facing +z, turned to yaw, R6 studs to blocks), each part on
+   its joint, the arms and legs swinging with your speed, the head nodding while you talk */
+const F3 = new Float32Array(16), L3 = new Float32Array(16), O3 = new Float32Array(16), W3 = { ph: 0, amp: 0, x: 0, z: 0 };
+function draw3(me, partial, x, y, z, now, dt, sky, blk) {
+  const yaw = me.pyaw + angDelta(me.pyaw, me.yaw) * partial, s = BLOCK, c = Math.cos(yaw) * s, n = Math.sin(yaw) * s;
+  F3.fill(0); F3[0] = -c; F3[2] = n; F3[5] = s; F3[8] = -n; F3[10] = -c; F3[12] = x; F3[13] = y; F3[14] = z; F3[15] = 1;
+  const sp = Math.hypot(P.x - W3.x, P.z - W3.z) / Math.max(dt, 1e-3); W3.x = P.x; W3.z = P.z;
+  W3.amp += (Math.min(1, sp / 4.3) - W3.amp) * Math.min(1, dt * 10); W3.ph += dt * 9 * (W3.amp > .02 ? 1 : 0);
+  const sw = Math.sin(W3.ph) * .55 * W3.amp, nod = V.lift * .06 * Math.max(0, Math.sin(now / 1000 * 9));
+  const ang = { rarm: sw, larm: -sw, rleg: -sw, lleg: sw, head: -nod, torso: 0 };
+  const blink = now < V.blinkEnd || V.camBlink, fk = (V.talk ? 'talk' : 'neutral') + (blink ? '_blink' : '');
+  const ftex = T.faces[fk] || T.faces[V.talk ? 'talk' : blink ? 'blink' : 'neutral'] || T.faces.neutral;
+  GFX.lampsFor(T, P.x, P.y + 1, P.z, 1.1);
+  for (const it of T.items) {
+    const a = ang[it.part] || 0, ca = Math.cos(a), sa = Math.sin(a);   // a turn about x, at the part's joint
+    L3.fill(0); L3[0] = 1; L3[5] = ca; L3[6] = sa; L3[9] = -sa; L3[10] = ca; L3[12] = it.piv[0]; L3[13] = it.piv[1]; L3[14] = it.piv[2]; L3[15] = 1;
+    const o = GFX.add(it.mesh, it.face && ftex ? ftex : it.tex); if (o < 0) continue;
+    GFX.matrix(o, mul(O3, F3, L3)); GFX.light(o, sky, blk);
+  }
+}
+function draw(me, partial, ex, ey, ez) {
+  const now = performance.now(), dt = Math.min(.1, (now - lastNow) / 1000) || .016; lastNow = now;
+  listen(now, dt); watch(now);
+  const x = lerp(P.px, P.x, partial) - ex, y = lerp(P.py, P.y, partial) - ey, z = lerp(P.pz, P.z, partial) - ez;
+  const sky = getSky(Math.floor(P.x), Math.floor(P.y + 1.2), Math.floor(P.z)), blk = getBlk(Math.floor(P.x), Math.floor(P.y + 1.2), Math.floor(P.z));
+  if (T.on && T.kind === '3d' && T.items) { draw3(me, partial, x, y, z, now, dt, sky, blk); return; }
+  if (T.on && T.mesh >= 0) {
+    const blink = now < V.blinkEnd || V.camBlink, key = (V.talk ? 'talk' : 'neutral') + (blink ? '_blink' : '');
+    const tex = T.faces[key] || T.faces[V.talk ? 'talk' : blink ? 'blink' : 'neutral'] || T.faces.neutral;
+    const o = GFX.add(T.mesh, tex); if (o < 0) return;
+    GFX.place(o, x, y + V.lift * .05, z, Math.atan2(-x, -z), 1);   // turned about the up axis to the camera; a small hop while talking
+    GFX.lampsFor(T, P.x, P.y + 1, P.z, 1); GFX.light(o, sky, blk);
+    return;
+  }
+  // Talk with my mic: an open mouth on the front of your blocky head while you speak (Minecraft and R6 heads)
+  if (!set.mouth || !V.talk) return; const kind = LOBBY.ME.kind; if (kind !== 'mc' && kind !== 'r6') return;
+  const ME = LOBBY.ME, round = !!(ME.headMesh && ME.headTex && (kind === 'r6' || ME.mcRound)), mesh = mouthFor(round ? ME.headMesh : null);
+  if (!mouthTex) mouthTex = mouthArt();
+  const yaw = me.pyaw + angDelta(me.pyaw, me.yaw) * partial, o = GFX.add(mesh, mouthTex); if (o < 0) return;
+  if (kind === 'r6') GFX.place(o, x, y, z, yaw, BLOCK);
+  else { const s = 1.8 / 32, k = 8 / 1.2 * (LOBBY.ME.mcRound ? .8 : 1); GFX.place(o, x, y + s * (24 - 4 * k), z, yaw, s * k); }   // the R6 head made the Minecraft head's 8 pixels
+  GFX.lampsFor(V, P.x, P.y + 1.6, P.z, 1); GFX.light(o, sky, blk);
+}
+
+/* ---- the panel: the VTuber button in the hub's top bar ---- */
+const css = document.createElement('style');
+css.textContent = `#tbBtn .tbIc,.tbCard .tbIc{width:24px;height:24px;flex:none}.tbCard [hidden],.tbJoin [hidden]{display:none!important}#tbBtn.live{background:var(--ac);color:var(--on)}
+.tbCard{position:fixed;right:calc(var(--sr) + 12px);top:calc(var(--st) + 70px);z-index:6;width:min(320px,calc(100vw - 24px));display:none;flex-direction:column;gap:12px;padding:16px;border-radius:20px;background:var(--k1);color:var(--tx);box-shadow:0 12px 32px rgba(0,0,0,.45);font-size:16px}
+.tbCard.on{display:flex}.tbCard h3{margin:0;font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}.tbCard h3 .x{margin-left:auto}
+.tbRow{display:flex;align-items:center;gap:10px;font-weight:700}.tbRow span{flex:1}
+.tbSw{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:99px;background:var(--k4);position:relative;cursor:pointer;flex:none;margin:0;transition:background .2s}
+.tbSw::after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}.tbSw:checked{background:var(--ac)}.tbSw:checked::after{transform:translateX(18px)}
+.tbMeter{position:relative;height:10px;border-radius:99px;background:var(--k3)}.tbMeter i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:var(--mut)}.tbMeter i.hot{background:var(--ac)}.tbMeter b{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--tx)}
+.tbCard input[type=range]{width:100%;accent-color:var(--ac);margin:0}
+.tbBtnRow{display:flex;gap:8px;flex-wrap:wrap}.tbBtnRow button,.tbBtnRow a,.tbJoin button,.tbJoin a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--k3);color:var(--tx);font:inherit;font-weight:800;cursor:pointer;text-decoration:none;flex:1}
+.tbBtnRow .go,.tbJoin .go{background:var(--ac);color:var(--on)}
+.tbJoin{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(14,14,16,.62)}.tbJoin.on{display:flex}
+.tbJoin .tbCard{position:static;display:flex;width:min(380px,100%)}.tbDrop{display:grid;place-items:center;gap:6px;min-height:150px;border-radius:16px;background:var(--k2);text-align:center;font-weight:800;color:var(--tx2);cursor:pointer;padding:12px}.tbDrop.drag{background:var(--k3);color:var(--tx)}.tbDrop .tbIc{width:40px;height:40px;color:var(--ac)}
+.tbNote{position:fixed;left:50%;bottom:calc(var(--sb) + 24px);transform:translateX(-50%);z-index:31;padding:10px 18px;border-radius:99px;background:var(--k1);color:var(--tx);font-weight:800;pointer-events:none;opacity:0;transition:opacity .2s}.tbNote.on{opacity:1}`;
+document.head.appendChild(css);
+const card = document.createElement('div'); card.className = 'tbCard'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'VTuber');
+card.innerHTML = `<h3>${svg('microphone')}VTuber<button class="x" type="button" aria-label="Close" style="all:unset;cursor:pointer;display:flex">${svg('cross')}</button></h3>
+  <label class="tbRow"><span>Talk with my mic</span><input class="tbSw" type="checkbox" id="tbMouth"></label>
+  <div class="tbMeter"><i id="tbLvl"></i><b id="tbGateM"></b></div>
+  <label class="tbRow" style="font-weight:600;color:var(--tx2)"><span style="flex:none;width:44px">Gate</span><input type="range" id="tbGate" min="2" max="95"></label>
+  <label class="tbRow"><span>Camera</span><input class="tbSw" type="checkbox" id="tbCam"></label>
+  <div class="tbBtnRow"><button type="button" class="go" id="tbPick">${svg('folder_open')}.tuber</button><button type="button" id="tbBack" hidden>${svg('person')}My avatar</button></div>`;
+document.body.appendChild(card);
+const pickIn = Object.assign(document.createElement('input'), { type: 'file', accept: '.tuber', hidden: true }); document.body.appendChild(pickIn);
+const $ = id => document.getElementById(id);
+let noteEl = null, noteT = 0;
+function note(m) { if (!noteEl) { noteEl = document.createElement('div'); noteEl.className = 'tbNote'; document.body.appendChild(noteEl); } noteEl.textContent = m; noteEl.classList.add('on'); clearTimeout(noteT); noteT = setTimeout(() => noteEl.classList.remove('on'), 2200); }
+async function open(f) {
+  if (!f) return;
+  try { await use(await f.arrayBuffer()); join.classList.remove('on'); card.classList.remove('on'); note('Playing as ' + T.name); }
+  catch (e) { console.warn(e); note("That isn't a .tuber"); }
+}
+pickIn.onchange = () => { open(pickIn.files[0]); pickIn.value = ''; };
+card.querySelector('.x').onclick = () => card.classList.remove('on');
+$('tbMouth').onchange = e => { set.mouth = e.target.checked; keep(); mic(set.mouth); };
+$('tbGate').oninput = e => { set.gate = e.target.value / 100; keep(); ui(); };
+$('tbCam').onchange = e => { set.cam = e.target.checked; keep(); cam(set.cam); };
+$('tbPick').onclick = () => pickIn.click();
+$('tbBack').onclick = () => back();
+for (const t of ['mousedown', 'pointerdown', 'touchstart', 'keydown']) card.addEventListener(t, e => e.stopPropagation());
+function ui() {
+  $('tbMouth').checked = set.mouth; $('tbCam').checked = set.cam; $('tbGate').value = Math.round(set.gate * 100); $('tbGateM').style.left = Math.round(set.gate * 100) + '%';
+  $('tbBack').hidden = !T.on; const b = $('tbBtn'); if (b) b.classList.toggle('live', !!an);
+}
+(function meter() { requestAnimationFrame(meter); if (card.classList.contains('on')) { const l = $('tbLvl'); l.style.width = Math.round(V.level * 100) + '%'; l.classList.toggle('hot', V.talk); } })();
+// the button goes in the hub's top bar once the game has made it
+(function addBtn() {
+  const top = document.getElementById('kTop'); if (!top) return setTimeout(addBtn, 300);
+  if (document.getElementById('tbBtn')) return;
+  const b = document.createElement('button'); b.id = 'tbBtn'; b.type = 'button'; b.tabIndex = -1; b.setAttribute('aria-label', 'VTuber'); b.innerHTML = svg('microphone');
+  top.insertBefore(b, top.firstChild);
+  for (const t of ['mousedown', 'pointerdown', 'touchstart']) b.addEventListener(t, e => { e.stopPropagation(); if (t === 'mousedown') e.preventDefault(); });
+  b.onclick = () => { card.classList.toggle('on'); ui(); };
+  ui();
+})();
+
+/* ---- ?tuber: the join card ---- */
+const join = document.createElement('div'); join.className = 'tbJoin';
+join.innerHTML = `<div class="tbCard" role="dialog" aria-label="Play as your GrugTuber"><h3>${svg('microphone')}Play as your GrugTuber</h3>
+  <div class="tbBtnRow" id="tbSaved" hidden><button type="button" class="go" id="tbAgain"></button></div>
+  <div class="tbDrop" id="tbDrop" tabindex="0">${svg('folder_open')}<span>Drop your .tuber</span></div>
+  <div class="tbBtnRow"><a href="/grugtuber/" target="_blank" rel="noopener">Make one</a></div></div>`;
+document.body.appendChild(join);
+for (const t of ['mousedown', 'pointerdown', 'touchstart', 'keydown']) join.addEventListener(t, e => e.stopPropagation());
+const drop = join.querySelector('#tbDrop');
+drop.onclick = () => pickIn.click();
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('drag'); }; drop.ondragleave = () => drop.classList.remove('drag');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('drag'); open(e.dataTransfer.files[0]); };
+if (LINK) {
+  join.classList.add('on');
+  dbGet('mine').then(async b => { if (!b) return; try { const n = (JSON.parse(new TextDecoder().decode(new Uint8Array(b, 20, new DataView(b).getUint32(12, true)))).extensions.GRUG_tuber || {}).name || 'my GrugTuber';
+    $('tbSaved').hidden = false; $('tbAgain').textContent = 'Play as ' + n; $('tbAgain').onclick = async () => { try { await use(b, false); join.classList.remove('on'); } catch (e) { note("Couldn't open it"); } }; } catch (e) {} });
+}
+if (set.mouth) addEventListener('pointerdown', function first() { removeEventListener('pointerdown', first, true); mic(true); }, true);
+if (set.cam) addEventListener('pointerdown', function first() { removeEventListener('pointerdown', first, true); cam(true); }, true);
+return { draw, use, back, get on() { return T.on; }, get talking() { return V.talk; }, get level() { return V.level; }, mic, cam, set };
 })();
 </script>
 <script id="perf">

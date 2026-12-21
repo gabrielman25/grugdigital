@@ -17,7 +17,7 @@ ROOT = HERE.parent.parent
 OUT = ROOT / 'avatar-maker' / 'app.html'
 LOCK = re.compile(r'<!-- pwa-app-lock -->.*?<!-- /pwa-app-lock -->', re.S)
 KIT = ROOT / 'src' / 'brand' / 'GrugDigital-BrandKit-v3.html'
-ICONS = ['person', 'people', 'folder_open', 'floppy_disk', 'file_plus', 'arrow_down_to_line', 'cross', 'magic_wand', 'pencil', 'cloud_arrow_down', 'checkmark', 'signal', 'rotate']   # the studio page carries a trimmed icon set
+ICONS = ['person', 'people', 'video_camera', 'folder_open', 'floppy_disk', 'file_plus', 'arrow_down_to_line', 'cross', 'magic_wand', 'pencil', 'cloud_arrow_down', 'checkmark', 'signal', 'rotate']   # the studio page carries a trimmed icon set
 # the .grugavatar file type: the manifest's file_handlers (make_pwa.py writes the manifest; this puts them back)
 FILE_HANDLERS = [{'action': './app.html', 'accept': {'application/vnd.grugdigital.avatar+json': ['.grugavatar']},
                   'icons': [{'src': 'icons/file-512.png', 'sizes': '512x512', 'type': 'image/png'}], 'launch_type': 'single-client'}]

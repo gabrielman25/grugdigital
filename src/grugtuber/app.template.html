@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en" data-g-theme="dark" data-g-accent="pink">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GrugTuber</title>
+<!--@KIT_STYLES@-->
+<style id="app-css">
+html,body{margin:0;height:100%;overflow:hidden}
+body.g-root{background:#000}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:default}
+body.idle #stage{cursor:none}
+/* nothing in the app is text to select or a picture to drag out */
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select{-webkit-user-select:auto;user-select:auto}
+img,svg,canvas,a{-webkit-user-drag:none}
+
+/* Style: the drawer's second page */
+.stylePage{display:none}
+.panel.styling>.sec,.panel.styling>.acts,.panel.styling>.shop{display:none}
+.panel.styling>.stylePage{display:grid}
+.stylePage{gap:0}
+.accs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+.acc{display:grid;gap:.3rem;justify-items:center;border:0;padding:.45rem .2rem .4rem;border-radius:var(--g-r-lg);background:var(--g-surface-2,var(--g-bg-2));color:var(--g-text-2);font:700 var(--g-fs-xs,.72rem)/1.1 var(--g-font);cursor:pointer}
+.acc i{width:1.9rem;height:1.9rem;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft)}
+.acc.on{color:var(--g-text);box-shadow:inset 0 0 0 .16rem var(--g-text)}
+#styleBtn.is-on{background:var(--g-accent);color:var(--g-on-accent)}
+
+/* corner buttons */
+.bar{position:fixed;top:1rem;right:1rem;z-index:10;display:flex;gap:.5rem;transition:opacity var(--g-dur-2) var(--g-ease)}
+body.idle .bar{opacity:0;pointer-events:none}
+.bar .g-btn{box-shadow:var(--g-sh-1)}
+.bar [data-g-tip]:hover::after,.bar [data-g-tip]:focus-visible::after{bottom:auto;top:calc(100% + .5rem)}
+#micBtn{--_bg:var(--g-orange);--_fg:var(--g-orange-on)}
+
+/* settings drawer */
+.panel{position:fixed;top:0;left:0;bottom:0;z-index:20;overflow-y:auto;padding:1rem 1rem 1.2rem;display:flex;flex-direction:column;
+  background:var(--g-bg);color:var(--g-text);box-shadow:var(--g-sh-2);transform:translateX(-105%);transition:transform var(--g-dur-3) var(--g-ease)}
+.panel>*{flex:none}
+.panel.on{transform:none}
+.panel{width:min(var(--pw,22rem),100vw)}
+.ptab{position:fixed;top:50%;left:min(var(--pw,22rem),100vw);z-index:23;width:1.5rem;height:6rem;margin-top:-3rem;display:grid;place-items:center;
+  border-radius:0 var(--g-r-lg) var(--g-r-lg) 0;background:var(--g-bg);color:var(--g-text-2);box-shadow:var(--g-sh-1);cursor:ew-resize;touch-action:none;
+  opacity:0;pointer-events:none;transform:translateX(calc(-100% - min(var(--pw,22rem),100vw)));transition:transform var(--g-dur-3) var(--g-ease),opacity var(--g-dur-2)}
+.panel.on+.ptab{opacity:1;pointer-events:auto;transform:none}
+.ptab.drag{transition:opacity var(--g-dur-2)}
+.ptab:hover,.ptab.drag{color:var(--g-text)}
+.ptab i{display:block;width:0;height:0;border-block:.42rem solid transparent;cursor:pointer}
+.ptab .out{border-left:.55rem solid currentColor;margin-left:.1rem}
+@media (max-width:599px){.ptab{display:none}}
+.phead{display:flex;align-items:center;gap:.65rem;padding:.1rem .1rem .35rem}
+.phead .g-logo{height:2rem}
+.phead b{font:800 var(--g-fs-lg)/1 var(--g-font);letter-spacing:-.02em;flex:1}
+.sec{background:var(--g-surface);border-radius:var(--g-r-xl);padding:.85rem 1rem 1rem;margin-top:.7rem;display:grid;gap:.75rem}
+.sec h3{margin:0;display:flex;align-items:center;gap:.5rem;font:800 var(--g-fs-md)/1.2 var(--g-font);letter-spacing:-.01em}
+.sec h3 .g-icon{color:var(--g-accent-text);font-size:1.1rem}
+.sec h3 .g-switch{margin-left:auto}
+.sl{display:grid;grid-template-columns:4.2rem minmax(0,1fr) 3.2rem;align-items:center;gap:.6rem;font:700 var(--g-fs-sm)/1.2 var(--g-font);color:var(--g-text-2)}
+.sl output{text-align:right;color:var(--g-text);font-variant-numeric:tabular-nums}
+.g-range{margin:0;height:1.4rem;cursor:pointer}
+select.g-input{min-height:2.4rem;padding:.4em .8em;font-size:var(--g-fs-sm);cursor:pointer}
+.meter{position:relative;height:.7rem;border-radius:var(--g-r-pill);background:var(--g-surface-3);cursor:ew-resize;touch-action:none}
+.meter::before{content:"";position:absolute;inset:-.6rem 0}   /* a taller place to grab the gate */
+.meter i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:var(--g-muted);pointer-events:none}
+.meter i.hot{background:var(--g-accent)}
+.meter b{position:absolute;top:-.3rem;bottom:-.3rem;width:.3rem;margin-left:-.15rem;border-radius:2px;background:var(--g-text);box-shadow:0 0 0 .15rem var(--g-surface);pointer-events:none;transition:transform var(--g-dur-1) var(--g-ease)}
+.meter:hover b,.meter.drag b{transform:scaleX(1.35) scaleY(1.15)}
+#cam{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--g-r-lg);background:var(--g-bg-2);transform:scaleX(-1);display:block}
+#ex{justify-content:flex-start}
+#ex .g-pill{background:var(--g-surface-3);color:var(--g-text-2)}
+#ex .g-pill.g-pill--solid{background:var(--g-accent);color:var(--g-on-accent)}
+.sws{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.sw{width:2.2rem;height:2.2rem;border:0;border-radius:50%;cursor:pointer;background:var(--c);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line);transition:transform var(--g-dur-1) var(--g-ease)}
+.sw:active{transform:scale(.92)}
+.sw.on{box-shadow:0 0 0 var(--g-bw) var(--g-surface),0 0 0 calc(var(--g-bw)*2) var(--g-text)}
+.pick{position:relative;overflow:hidden;display:grid;place-items:center;background:conic-gradient(#ff5f5f,#ffd35f,#7dff5f,#5fffe6,#5f7dff,#e65fff,#ff5f5f)}
+.pick input{position:absolute;inset:-.5rem;width:3rem;height:3rem;opacity:0;cursor:pointer}
+.acts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
+.acts .g-btn{flex:1}
+
+/* one thing from the Grug Digital store, at the foot of the drawer */
+.shop{position:relative;margin-top:auto;padding:1.6rem .1rem .1rem}
+.shop[hidden]{display:none}
+.shop>.g-sticker{position:absolute;top:.4rem;left:-.25rem;z-index:2;font-size:var(--g-fs-sm,.8rem)}
+.shopGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem .55rem}
+.sh{display:grid;gap:.3rem;align-content:start;color:inherit;text-decoration:none;min-width:0}
+.sh[hidden]{display:none}
+.sh .cv{position:relative;aspect-ratio:315/250;border-radius:var(--g-r-md);overflow:hidden;background:var(--g-surface);box-shadow:var(--g-sh-1);transition:transform var(--g-dur-1) var(--g-ease)}
+.sh .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.sh:hover .cv{transform:translateY(-2px)}
+.sh .pr{position:absolute;right:.3rem;top:.3rem;padding:.12rem .45rem;border-radius:var(--g-r-pill);background:var(--g-lime);color:var(--g-ink);font:800 .66rem/1.2 var(--g-font)}
+.sh b{font:700 .74rem/1.2 var(--g-font);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* 2D or 3D, every time the app opens */
+.choose{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:clamp(1rem,4vw,2.5rem);padding:2rem;flex-wrap:wrap;
+  background:rgba(23,23,26,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.choose .g-item{width:min(20rem,38vw);border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit}
+.choose .g-cover{aspect-ratio:4/5}
+.choose .g-cover canvas,.choose .g-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.choose .g-cover-word{position:absolute;left:.9rem;top:.6rem;font-size:clamp(2.4rem,7vw,4rem);z-index:2}
+.choose .g-title{font-size:var(--g-fs-xl);color:var(--g-text-2)}
+.choose .g-item.last>.g-cover{box-shadow:0 0 0 .25rem var(--g-text)}
+@media (max-width:640px){.choose .g-item{width:min(15rem,70vw)}.choose .g-cover{aspect-ratio:5/4}}
+
+/* "Need to go 3D?": beside the open settings */
+.go3d{position:fixed;right:1.25rem;bottom:1.25rem;z-index:12;width:17.5rem;display:grid;gap:.65rem;padding:.85rem;border-radius:var(--g-r-xl);
+  background:var(--g-surface);color:var(--g-text);box-shadow:var(--g-sh-2);transition:opacity var(--g-dur-2),transform var(--g-dur-3) var(--g-ease)}
+.go3d.off{opacity:0;transform:translateY(1rem);pointer-events:none}
+.go3d .g-cover{aspect-ratio:16/9;display:flex;align-items:flex-end;justify-content:center;gap:0;padding:0 .4rem}
+.go3d .g-cover img{height:92%;width:auto;flex:0 1 auto;min-width:0;object-fit:contain;margin:0 -.9rem;position:relative}
+.go3d .g-title{font-size:var(--g-fs-lg)}
+.go3d>*{min-width:0}
+.go3d .g-btn{width:100%;max-width:100%;box-sizing:border-box;min-width:0;padding-inline:.8rem;white-space:normal;text-align:center;line-height:1.15}
+.go3d .tryWrap{display:grid;grid-template-rows:1fr;margin-top:0;opacity:1;transition:grid-template-rows var(--g-dur-3) var(--g-ease),margin-top var(--g-dur-3) var(--g-ease),opacity var(--g-dur-2) var(--g-ease)}
+.go3d .tryWrap>div{min-height:0;overflow:hidden;padding:.1rem}
+body.m3d .go3d .tryWrap{grid-template-rows:0fr;margin-top:-.65rem;opacity:0;pointer-events:none}
+
+/* modifying the background picture: only the picture, its handles and this bar */
+.bgBar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:1.25rem;z-index:30;display:flex;align-items:center;gap:1rem;padding:.6rem .7rem .6rem 1rem;border-radius:var(--g-r-pill);
+  background:var(--g-surface);color:var(--g-text);box-shadow:var(--g-sh-2);max-width:calc(100vw - 1.5rem);flex-wrap:wrap;justify-content:center}
+.bgBar[hidden]{display:none}
+.bgBar>b{display:flex;align-items:center;gap:.45rem;font:800 var(--g-fs-md)/1 var(--g-font)}
+.bgBar>b .g-icon{color:var(--g-accent-text)}
+.bgBar .sl{grid-template-columns:1.2rem 9rem 3rem}
+.bgBar .sl .g-icon{color:var(--g-muted)}
+body.bgEditing .panel,body.bgEditing .ptab,body.bgEditing .pop,body.bgEditing .go3d,body.bgEditing .closeAll,body.bgEditing .bar,body.bgEditing .webnote{visibility:hidden;pointer-events:none}
+
+/* "Close all menus": in the scene, opposite the settings button */
+.closeAll{position:fixed;top:1rem;left:1rem;z-index:21;box-shadow:var(--g-sh-1);transition:left var(--g-dur-3) var(--g-ease),opacity var(--g-dur-2) var(--g-ease),transform var(--g-dur-2) var(--g-ease)}
+.closeAll.low{top:auto;bottom:1rem;left:50%!important;right:auto!important;translate:-50% 0}
+html.pwdrag .closeAll{transition:opacity var(--g-dur-2) var(--g-ease),transform var(--g-dur-2) var(--g-ease)}
+.closeAll.off{opacity:0;transform:scale(.85);pointer-events:none}
+
+/* the 3D characters, in the character's menu */
+.pop.wide{width:19.5rem}
+.pop>*{flex:none}
+.pop.shown,.pop.dragging,.pop.sizing{animation:none}
+.pop.dragging{cursor:grabbing}
+html.rz,html.rz *{cursor:var(--rz)!important}
+.pop.sized .chars{flex:1 1 0;max-height:none;min-height:5rem}
+.pop input,.pop button,.pop .chars,.pop .pool{cursor:pointer}
+.pop .chars{touch-action:pan-y}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,5.35rem);justify-content:start;align-content:start;gap:.45rem;max-height:15.5rem;overflow-y:auto;padding:.5rem;margin:0 -.2rem;border-radius:var(--g-r-lg);background:var(--g-bg-2);overscroll-behavior:contain}
+.chars[hidden]{display:none}
+.ch{position:relative;display:grid;gap:.2rem;justify-items:center;align-content:start;border:0;padding:.3rem .2rem .35rem;border-radius:var(--g-r-md);background:var(--g-surface);color:var(--g-text-2);font:700 .68rem/1.1 var(--g-font);cursor:pointer;
+  transition:box-shadow var(--g-dur-1),transform var(--g-dur-1) var(--g-ease)}
+.ch img,.ch .ph{width:100%;aspect-ratio:4/5;object-fit:contain;display:block}
+.ch .ph{display:grid;place-items:center;font-size:1.6rem;color:var(--g-muted)}
+.ch span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch:hover{box-shadow:inset 0 0 0 var(--g-bw) var(--g-accent)}
+.ch.on{box-shadow:inset 0 0 0 .19rem var(--g-accent);color:var(--g-text)}
+.ch.imp{color:var(--g-text)}
+.ch .x{position:absolute;top:.15rem;right:.15rem;width:1.4rem;height:1.4rem;display:grid;place-items:center;border:0;border-radius:99px;background:var(--g-surface-3);color:var(--g-text);font-size:.75rem;cursor:pointer;opacity:0;transition:opacity var(--g-dur-1)}
+.ch:hover .x,.ch .x:focus-visible{opacity:1}
+.chars.busy{pointer-events:none;opacity:.6}
+@media (max-width:899px){.go3d{display:none}}
+.webnote{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%) rotate(-1.5deg);z-index:30}
+.webnote .g-sticker{transform:none}
+.webnote a{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:inherit}
+.webnote .g-sticker>span{font-size:var(--g-fs-md);padding:.5em .8em .45em}
+
+/* selected-part popover */
+.pop{position:fixed;left:0;top:0;z-index:22;cursor:grab;touch-action:none;width:16.5rem;display:flex;flex-direction:column;gap:.75rem;transition:none;will-change:left,top;padding:.75rem .9rem .9rem;border-radius:var(--g-r-xl);
+  background:var(--g-surface);color:var(--g-text);box-shadow:var(--g-sh-2),inset 0 0 0 var(--g-bw) var(--g-line-soft);animation:g-pop var(--g-dur-2) var(--g-ease-bounce) both}
+.pop .row{display:flex;align-items:center;gap:.5rem}
+.pop .row b{flex:1;font:800 var(--g-fs-md)/1.2 var(--g-font)}
+.slots:empty{display:none}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem}
+.slot{display:grid;gap:.3rem;justify-items:center;border:0;padding:0;background:none;color:var(--g-text-2);font:700 .7rem/1.1 var(--g-font);cursor:pointer}
+.slot canvas{width:100%;aspect-ratio:1;border-radius:var(--g-r-md);background:var(--g-surface-3);transition:transform var(--g-dur-1) var(--g-ease),box-shadow var(--g-dur-1)}
+.slot:hover canvas,.slot.drop canvas{box-shadow:inset 0 0 0 var(--g-bw) var(--g-accent)}
+.slot.on canvas{box-shadow:inset 0 0 0 .19rem var(--g-accent)}
+.slot.on span{color:var(--g-text)}
+.pool{display:flex;flex-wrap:wrap;gap:.45rem;padding:.5rem;border-radius:var(--g-r-lg);background:var(--g-bg-2)}
+.pool.drop{box-shadow:inset 0 0 0 var(--g-bw) var(--g-accent)}
+.pi{position:relative;width:3rem;height:3rem}
+.pi>button:first-child{width:100%;height:100%;border:0;padding:0;border-radius:var(--g-r-md);background:var(--g-surface-3);cursor:pointer;display:block;overflow:hidden}
+.pi canvas{width:100%;height:100%;display:block}
+.pi.on>button:first-child{box-shadow:inset 0 0 0 .19rem var(--g-accent)}
+.pi .x{position:absolute;top:-.4rem;right:-.4rem;width:1.3rem;height:1.3rem;border:0;padding:0;border-radius:50%;display:grid;place-items:center;
+  background:var(--g-white);color:var(--g-ink);font-size:.7rem;cursor:pointer;opacity:0;transition:opacity var(--g-dur-1)}
+.pi:hover .x,.pi .x:focus-visible{opacity:1}
+.add{width:3rem;height:3rem;border:0;padding:0;border-radius:var(--g-r-md);display:grid;place-items:center;cursor:pointer;font-size:1.1rem;
+  background:transparent;color:var(--g-text-2);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line)}
+.add:hover{background:var(--g-hover);color:var(--g-text)}
+.slot:active canvas{transform:scale(.94)}
+.pop .sl{grid-template-columns:1.2rem minmax(0,1fr) 3.2rem}
+.pop .sl .g-icon{font-size:1.05rem;color:var(--g-muted)}
+/* scrollbars in the kit's look: a slim rounded pill that floats inside its track (Chrome); thin themed bars elsewhere */
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--g-surface-3);border-radius:var(--g-r-pill);border:3px solid transparent;background-clip:padding-box;min-height:40px}
+::-webkit-scrollbar-thumb:hover{background-color:var(--g-muted)}
+::-webkit-scrollbar-thumb:active{background-color:var(--g-accent)}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--g-surface-3) transparent}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body.m3d .only2d{display:none!important}
+.phead .g-seg{margin-left:auto}
+.phead b{flex:none}
+</style>
+</head>
+<body class="g-root">
+<canvas id="stage"></canvas>
+
+<div class="bar" id="bar">
+  <button class="g-btn g-btn--icon" id="micBtn" data-g-tip="Mic off" aria-label="Turn mic on" hidden><i data-g-icon="microphone_mute"></i></button>
+  <button class="g-btn g-btn--icon" id="fsBtn" data-g-tip="Fullscreen" aria-label="Fullscreen"><i data-g-icon="expand"></i></button>
+  <button class="g-btn g-btn--icon g-btn--primary" id="gearBtn" data-g-tip="Settings" aria-label="Settings"><i data-g-icon="cog"></i></button>
+</div>
+
+<button class="g-btn g-btn--sm g-btn--primary closeAll off" data-g-accent="red" id="closeAll" type="button"><i data-g-icon="cross"></i>Close all menus</button>
+
+<div class="bgBar" id="bgBar" hidden role="dialog" aria-label="Background picture">
+  <b><i data-g-icon="image"></i>Background</b>
+  <label class="sl"><i data-g-icon="rotate" aria-label="Turn"></i><input class="g-range" id="bgRot" type="range" min="-180" max="180" step="1"><output id="bgRotV"></output></label>
+  <label class="sl"><i data-g-icon="resize" aria-label="Size"></i><input class="g-range" id="bgScl" type="range" min="10" max="800" step="1"><output id="bgSclV"></output></label>
+  <button class="g-btn g-btn--sm" id="bgFit" type="button">Fit</button>
+  <button class="g-btn g-btn--sm g-btn--primary" id="bgDone" type="button">Done</button>
+</div>
+
+<div class="pop" id="pop" hidden role="dialog" aria-labelledby="popT">
+  <div class="row"><b id="popT">Body</b><button class="g-btn g-btn--ghost g-btn--icon g-btn--sm" id="popX" aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <div class="slots" id="slots"></div>
+  <div class="pool" id="pool" hidden></div>
+  <div class="chars" id="chars" hidden></div>
+  <label class="sl"><i data-g-icon="rotate" aria-label="Rotation"></i><input class="g-range" id="rot" type="range" min="-180" max="180" step="1"><output id="rotV"></output></label>
+  <label class="sl"><i data-g-icon="resize" aria-label="Scale"></i><input class="g-range" id="scl" type="range" min="10" max="400" step="1"><output id="sclV"></output></label>
+</div>
+
+<aside class="panel" id="panel" aria-label="Settings">
+  <div class="phead"><span data-g-logo="tile" data-g-scheme="light"></span><b>GrugTuber</b><div class="g-seg" id="modeSeg" role="group" aria-label="2D or 3D"><button type="button" data-m="2d">2D</button><button type="button" data-m="3d">3D</button></div><button class="g-btn g-btn--icon g-btn--sm" id="styleBtn" type="button" aria-label="Style" aria-pressed="false"><i data-g-icon="palette"></i></button></div>
+
+  <section class="sec">
+    <h3><i data-g-icon="microphone"></i>Mic<input type="checkbox" class="g-switch" id="micSw" aria-label="Mic"></h3>
+    <select class="g-input" id="micSel" aria-label="Microphone"></select>
+    <div class="meter" id="meter"><i id="lvl"></i><b id="gateMark"></b></div>
+    <label class="sl">Gate<input class="g-range" id="gate" type="range" min="2" max="95"><output id="gateV"></output></label>
+    <label class="sl only2d">Hold<input class="g-range" id="hold" type="range" min="2" max="15"><output id="holdV"></output></label>
+    <label class="sl">Bounce<input class="g-range" id="bounce" type="range" min="0" max="100"><output id="bounceV"></output></label>
+  </section>
+
+  <section class="sec">
+    <h3><i data-g-icon="eye"></i>Blink</h3>
+    <label class="sl">Min<input class="g-range" id="bMin" type="range" min="5" max="150"><output id="bMinV"></output></label>
+    <label class="sl">Max<input class="g-range" id="bMax" type="range" min="5" max="150"><output id="bMaxV"></output></label>
+  </section>
+
+  <section class="sec">
+    <h3><i data-g-icon="video_camera"></i>Camera<input type="checkbox" class="g-switch" id="camSw" aria-label="Camera"></h3>
+    <div id="camBox" hidden style="display:grid;gap:.75rem">
+      <select class="g-input" id="camSel" aria-label="Camera device"></select>
+      <video id="cam" playsinline muted></video>
+      <div class="g-pills only2d" id="ex"><span class="g-pill g-pill--sm g-pill--solid" data-x="neutral">Neutral</span><span class="g-pill g-pill--sm" data-x="angry">Angry</span><span class="g-pill g-pill--sm" data-x="shocked">Shocked</span></div>
+      <label class="sl">Follow<input class="g-range" id="follow" type="range" min="0" max="100"><output id="followV"></output></label>
+      <label class="sl only2d">Brows<input class="g-range" id="brows" type="range" min="0" max="100"><output id="browsV"></output></label>
+      <button class="g-btn g-btn--sm" id="recenter"><i data-g-icon="locate"></i>Recenter</button>
+    </div>
+  </section>
+
+  <section class="sec only2d">
+    <h3><i data-g-icon="person_body"></i>Bust<input type="checkbox" class="g-switch" id="bustSw" aria-label="Bust: pin to the bottom of the screen"></h3>
+  </section>
+
+  <div class="stylePage" id="stylePage">
+    <section class="sec">
+      <h3><i data-g-icon="palette"></i>Colour</h3>
+      <div class="accs" id="accs"></div>
+    </section>
+    <section class="sec">
+      <h3><i data-g-icon="sun"></i>Light mode<input type="checkbox" class="g-switch" id="lightSw" aria-label="Light mode"></h3>
+    </section>
+  </div>
+
+  <section class="sec">
+    <h3><i data-g-icon="image"></i>Background</h3>
+    <div class="sws" id="sws">
+      <button class="sw" style="--c:#FFFFFF" data-c="#FFFFFF" aria-label="White"></button>
+      <button class="sw" style="--c:#00FF00" data-c="#00FF00" aria-label="Green"></button>
+      <button class="sw" style="--c:#0000FF" data-c="#0000FF" aria-label="Blue"></button>
+      <button class="sw" style="--c:#FF00FF" data-c="#FF00FF" aria-label="Magenta"></button>
+      <button class="sw" style="--c:#000000" data-c="#000000" aria-label="Black"></button>
+      <label class="sw pick" data-g-tip="Custom"><input type="color" id="bgCol" aria-label="Custom colour"></label>
+      <button class="g-btn g-btn--sm" id="bgImgBtn"><i data-g-icon="image"></i>Image</button>
+      <button class="g-btn g-btn--sm" id="bgMod" hidden><i data-g-icon="resize"></i>Modify</button>
+      <button class="g-btn g-btn--ghost g-btn--icon g-btn--sm" id="bgClr" aria-label="Remove image" hidden><i data-g-icon="cross"></i></button>
+    </div>
+  </section>
+
+  <div class="acts">
+    <button class="g-btn g-btn--sm" id="saveBtn"><i data-g-icon="floppy_disk"></i>Save</button>
+    <button class="g-btn g-btn--sm" id="loadBtn"><i data-g-icon="folder_open"></i>Load</button>
+    <button class="g-btn g-btn--sm g-btn--ghost" id="resetBtn"><i data-g-icon="arrow_counterclockwise"></i>Reset</button>
+    <a class="g-btn g-btn--sm g-btn--primary only2d" id="playBtn" data-g-accent="lime" href="https://grugdigital.com/arcade/wizard-arcade/?tuber" target="_blank" rel="noopener"><i data-g-icon="play"></i>Play it</a>
+  </div>
+
+  <div class="shop" id="shop" hidden>
+    <div class="g-sticker" data-g-accent="lime"><b>itch.io</b></div>
+    <div class="shopGrid" id="shopGrid"></div>
+  </div>
+</aside>
+<div class="ptab" id="ptab" role="separator" aria-orientation="vertical" aria-label="Drawer width"><i class="out" data-d="1" aria-label="Wider"></i></div>
+
+<input type="file" id="imgPick" accept="image/*" hidden>
+<input type="file" id="tuberPick" accept=".tuber" hidden>
+<input type="file" id="cfgPick" accept=".tuber,.json,application/json" hidden>
+
+<div class="choose" id="choose" hidden>
+  <button class="g-item" type="button" data-m="2d" data-g-accent="pink"><div class="g-cover"><canvas id="c2d" width="400" height="500"></canvas><span class="g-cover-word">2D</span></div><span class="g-title"><b>2D</b> <span class="g-by">Draw your own</span></span></button>
+  <button class="g-item" type="button" data-m="3d" data-g-accent="yellow"><div class="g-cover"><img id="c3d" alt=""><span class="g-cover-word">3D</span></div><span class="g-title"><b>3D</b> <span class="g-by">Grug characters</span></span></button>
+</div>
+
+<aside class="go3d off" id="go3d" aria-label="Grug Character Creator">
+  <div class="g-cover" data-g-accent="yellow" id="go3dArt"></div>
+  <h4 class="g-title"><b>Need to go 3D?</b> <span class="g-by">Works with Grug avatars</span></h4>
+  <a class="g-btn g-btn--primary" data-g-accent="yellow" href="https://polysw.itch.io/grug-characters-general-1" target="_blank" rel="noopener"><i data-g-icon="person"></i>Get Grug Character Creator</a>
+  <div class="tryWrap"><div><button class="g-btn" type="button" id="tryBtn"><i data-g-icon="play"></i>Try a model</button></div></div>
+</aside>
+
+<!--@KIT_SCRIPTS@-->
+<script id="app-js">
+{
+'use strict';
+/* ---------- constants ---------- */
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const BODY_H = 620;                       // default body height in stage units (stage height = 1000)
+const BUST_H = 860;                       // a bust stands taller, cut off by the bottom of the screen
+const C = window.GRUG_COLORS;
+let ACC = C.pink;   // the selection box on the stage: the app's colour (Style)
+const PARTS = {
+  body:  {name:'Body',  slots:[['main','Body']]},
+  eyes:  {name:'Eyes',  slots:[['neutral','Neutral'],['blink','Blink'],['angry','Angry'],['shocked','Shocked']]},
+  mouth: {name:'Mouth', slots:[['closed','Closed'],['open','Talk 1'],['open2','Talk 2'],['hold','Hold']]},
+  model: {name:'3D character', slots:[]}
+};
+const PRIM = {body:'body.main', eyes:'eyes.neutral', mouth:'mouth.closed'};
+const DEF = {
+  v:2,
+  parts:{body:{x:0,y:40,by:0,r:0,s:1}, eyes:{x:0,y:-40,r:0,s:1,fit:1}, mouth:{x:0,y:62,r:0,s:1,fit:1}, model:{x:0,y:0,r:0,s:1}},
+  set:{mic:true, micId:'', gate:.35, hold:.4, bounce:.5, blinkMin:2, blinkMax:6, cam:false, camId:'', bust:false, follow:.6, brows:.5, bg:'#FFFFFF', bgImg:false, mode:'2d', src:0, tuber:'', accent:'pink', light:false, panelW:352, bgT:{x:0, y:0, s:1, r:0, sx:1, sy:1}, popSz:{model:{w:0, h:0}, part:{w:0, h:0}}}
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const $ = id => document.getElementById(id);
+let S = clone(DEF);
+/* the browser demo (install page, itch.io) runs everything but keeps nothing: saving is what the app is for */
+const DEMO = !!((window.PWA_ENV && window.PWA_ENV.demo) || window.GRUGTUBER_WEB);
+
+/* ---------- storage (IndexedDB, best effort) ---------- */
+const DB = (() => {
+  let p;
+  const open = () => p || (p = new Promise((res, rej) => {
+    const r = indexedDB.open('grugtuber', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const run = (mode, fn) => open().then(db => new Promise((res, rej) => {
+    const t = db.transaction('kv', mode), q = fn(t.objectStore('kv'));
+    t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error);
+  }));
+  return {
+    get: k => DEMO ? Promise.resolve(undefined) : run('readonly', s => s.get(k)).catch(() => undefined),
+    set: (k, v) => DEMO ? Promise.resolve() : run('readwrite', s => s.put(v, k)).catch(() => {}),
+    del: k => DEMO ? Promise.resolve() : run('readwrite', s => s.delete(k)).catch(() => {})
+  };
+})();
+let saveT;
+const save = () => { clearTimeout(saveT); saveT = setTimeout(() => DB.set('state', S), 300); };
+
+/* ---------- images ---------- */
+const IMG = {};                           // 'eyes.neutral' -> {src,w,h,al,custom,blob}
+function alphaMap(src, w, h){
+  const k = Math.min(1, 256 / Math.max(w, h)), aw = Math.max(1, Math.round(w * k)), ah = Math.max(1, Math.round(h * k));
+  const c = document.createElement('canvas'); c.width = aw; c.height = ah;
+  const x = c.getContext('2d', {willReadFrequently:true}); x.drawImage(src, 0, 0, aw, ah);
+  const d = x.getImageData(0, 0, aw, ah).data, a = new Uint8Array(aw * ah);
+  for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3];
+  return {k, aw, ah, a};
+}
+function entry(src, w, h, custom, blob){ const al = alphaMap(src, w, h); return {src, w, h, al, bb:box(al, w, h), custom, blob}; }
+function box(m, w, h){                     // bounds of the drawn pixels, in image pixels
+  let x0 = m.aw, y0 = m.ah, x1 = -1, y1 = -1;
+  for (let y = 0; y < m.ah; y++) for (let x = 0; x < m.aw; x++) if (m.a[y * m.aw + x] > 24){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return {x0:0, y0:0, x1:w, y1:h};
+  return {x0:x0 / m.k, y0:y0 / m.k, x1:Math.min(w, (x1 + 1) / m.k), y1:Math.min(h, (y1 + 1) / m.k)};
+}
+function solid(e, lx, ly){
+  const m = e.al, ix = Math.floor(lx * m.k), iy = Math.floor(ly * m.k);
+  return ix >= 0 && iy >= 0 && ix < m.aw && iy < m.ah && m.a[iy * m.aw + ix] > 24;
+}
+
+/* default art: an original pink blob, drawn with Path2D so it never taints */
+function art(w, h, draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.lineJoin = x.lineCap = 'round'; draw(x); return c; }
+const INK = C.ink, PINK = C.pink;
+function ell(x, cx, cy, rx, ry, rot){ x.beginPath(); x.ellipse(cx, cy, rx, ry, rot || 0, 0, Math.PI * 2); }
+const DEFAULT_ART = {
+  'body.main': () => art(470, 560, x => {
+    x.lineWidth = 11; x.strokeStyle = INK;
+    [[165, 512], [305, 512]].forEach(([cx, cy]) => { ell(x, cx, cy, 58, 30); x.fillStyle = C['pink-lo']; x.fill(); x.stroke(); });
+    [[52, 330, .5], [418, 330, -.5]].forEach(([cx, cy, r]) => { ell(x, cx, cy, 30, 52, r); x.fillStyle = PINK; x.fill(); x.stroke(); });
+    const b = new Path2D('M235 58C338 58 400 140 410 262C419 372 434 440 424 478C414 512 362 516 302 512L168 512C108 516 56 512 46 478C36 440 51 372 60 262C70 140 132 58 235 58Z');
+    x.fillStyle = PINK; x.fill(b); x.stroke(b);
+    ell(x, 235, 392, 112, 92); x.fillStyle = '#FFC4DE'; x.fill();
+    x.lineWidth = 12;
+    ['M220 62C214 38 196 24 176 22', 'M238 58C240 30 254 14 276 10', 'M252 62C266 44 288 40 304 44'].forEach(d => x.stroke(new Path2D(d)));
+  }),
+  'eyes.neutral': () => art(280, 150, x => {
+    [68, 212].forEach(cx => { ell(x, cx, 80, 24, 32); x.fillStyle = INK; x.fill(); ell(x, cx - 8, 66, 8, 8); x.fillStyle = '#fff'; x.fill(); });
+  }),
+  'eyes.blink': () => art(280, 150, x => {
+    x.strokeStyle = INK; x.lineWidth = 10;
+    [68, 212].forEach(cx => { x.beginPath(); x.moveTo(cx - 26, 82); x.quadraticCurveTo(cx, 104, cx + 26, 82); x.stroke(); });
+  }),
+  'eyes.angry': () => art(280, 150, x => {
+    [[68, 1], [212, -1]].forEach(([cx, s]) => {
+      x.save(); x.beginPath(); x.moveTo(cx - 40 * s, 40); x.lineTo(cx + 40 * s, 70); x.lineTo(cx + 40 * s, 140); x.lineTo(cx - 40 * s, 140); x.closePath(); x.clip();
+      ell(x, cx, 84, 25, 30); x.fillStyle = INK; x.fill(); x.restore();
+      x.strokeStyle = INK; x.lineWidth = 11; x.beginPath(); x.moveTo(cx - 34 * s, 30); x.lineTo(cx + 30 * s, 56); x.stroke();
+    });
+  }),
+  'eyes.shocked': () => art(280, 150, x => {
+    [68, 212].forEach(cx => {
+      ell(x, cx, 84, 31, 33); x.fillStyle = '#fff'; x.fill(); x.strokeStyle = INK; x.lineWidth = 7; x.stroke();
+      ell(x, cx, 86, 9, 10); x.fillStyle = INK; x.fill();
+      x.lineWidth = 9; x.beginPath(); x.moveTo(cx - 24, 30); x.quadraticCurveTo(cx, 10, cx + 24, 30); x.stroke();
+    });
+  }),
+  'mouth.closed': () => art(160, 110, x => {
+    x.strokeStyle = INK; x.lineWidth = 9; x.beginPath(); x.moveTo(52, 46); x.quadraticCurveTo(80, 70, 108, 46); x.stroke();
+  }),
+  'mouth.open': () => art(160, 110, x => {
+    const p = new Path2D('M46 38Q80 32 114 38Q118 94 80 96Q42 94 46 38Z');
+    x.fillStyle = INK; x.fill(p);
+    x.save(); x.clip(p); ell(x, 80, 94, 28, 18); x.fillStyle = C.orange; x.fill(); x.restore();
+    x.strokeStyle = INK; x.lineWidth = 6; x.stroke(p);
+  }),
+  'mouth.open2': () => art(160, 110, x => {
+    const p = new Path2D('M30 42Q80 34 130 42Q120 86 80 88Q40 86 30 42Z');
+    x.fillStyle = INK; x.fill(p);
+    x.save(); x.clip(p);
+    x.fillStyle = '#fff'; x.fillRect(20, 30, 120, 20);
+    ell(x, 80, 90, 30, 14); x.fillStyle = C.orange; x.fill();
+    x.restore();
+    x.strokeStyle = INK; x.lineWidth = 6; x.stroke(p);
+  }),
+  'mouth.hold': () => art(160, 110, x => {
+    ell(x, 80, 60, 22, 28); x.fillStyle = INK; x.fill();
+    x.save(); x.clip(); ell(x, 80, 86, 16, 12); x.fillStyle = C.orange; x.fill(); x.restore();
+    ell(x, 80, 60, 22, 28); x.strokeStyle = INK; x.lineWidth = 6; x.stroke();
+  })
+};
+/* every state holds a set of images; one is picked at random each time the state comes up */
+let BG = null;
+const first = k => IMG[k][0];
+const isCustom = k => IMG[k][0].custom;
+function setDefault(key){ const c = DEFAULT_ART[key](); IMG[key] = [entry(c, c.width, c.height, false)]; }
+/* talk 2 and hold use your own talk 1 images until you give them some */
+function poolFor(part, k){
+  if (part === 'mouth' && (k === 'open2' || k === 'hold') && !isCustom('mouth.' + k) && isCustom('mouth.open')) return IMG['mouth.open'];
+  return IMG[part + '.' + k];
+}
+
+async function decode(blob){
+  const bmp = await createImageBitmap(blob);
+  let w = bmp.width, h = bmp.height, src = bmp, out = blob;
+  const m = Math.max(w, h);
+  if (m > 2048){
+    const k = 2048 / m; w = Math.round(w * k); h = Math.round(h * k);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+    src = c; out = await new Promise(r => c.toBlob(r, 'image/png'));
+  }
+  return entry(src, w, h, true, out);
+}
+async function decodeAll(blobs){ const out = []; for (const b of blobs){ try { out.push(await decode(b)); } catch (e) {} } return out; }
+const storePool = k => isCustom(k) ? DB.set('img:' + k, IMG[k].map(e => e.blob)) : DB.del('img:' + k);
+const sameSize = (a, b) => a && b && a.w === b.w && a.h === b.h;
+
+async function addImages(key, files){
+  files = [...(files || [])].filter(f => f && /^image\//.test(f.type));
+  if (!files.length) return;
+  const list = await decodeAll(key === 'bg' || key === 'body.main' ? files.slice(0, 1) : files);
+  if (!list.length){ GRUG.toast("Couldn't read image"); return; }
+  if (key === 'bg'){ BG = list[0]; DB.set('img:bg', BG.blob); S.set.bgImg = true; S.set.bgT = {x:0, y:0, s:1, r:0, sx:1, sy:1}; save(); syncUI(); bgModify(true); return; }
+  const before = first(key), replace = key === 'body.main' || !before.custom;
+  IMG[key] = replace ? list : IMG[key].concat(list);
+  storePool(key);
+  if (replace) relayout(key, before);
+  if (popState && key.endsWith('.' + popState)) popIdx = IMG[key].length - 1;
+  shown.eyes.k = shown.mouth.k = null;
+  save(); if (sel) openPop(sel);
+}
+function removeImage(key, i){
+  const before = first(key);
+  IMG[key].splice(i, 1);
+  if (!IMG[key].length) setDefault(key);
+  storePool(key);
+  if (first(key) !== before) relayout(key, before);
+  popIdx = Math.min(popIdx, IMG[key].length - 1);
+  shown.eyes.k = shown.mouth.k = null;
+  save(); if (sel) openPop(sel);
+}
+/* a new first image keeps the part the same size on screen; full-canvas layer exports line up by themselves */
+function relayout(key, before){
+  const [part] = key.split('.'), now = first(key);
+  if (key === 'body.main'){
+    const ratio = now.h / before.h;
+    ['eyes', 'mouth'].forEach(p => {
+      const c = S.parts[p], pi = first(PRIM[p]);
+      if (pi.custom && sameSize(pi, now)) Object.assign(c, {x:0, y:0, r:0, s:1, fit:1});
+      else { c.fit *= ratio; c.x *= ratio; c.y *= ratio; }
+    });
+    S.parts.body.s = 1;
+  } else if (key === PRIM[part]){
+    const c = S.parts[part], b = first('body.main');
+    if (now.custom && b.custom && sameSize(now, b)) Object.assign(c, {x:0, y:0, r:0, s:1, fit:1});
+    else c.fit = before.h * c.fit / now.h;
+  }
+}
+
+/* ---------- stage ---------- */
+const cv = $('stage'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize(){ DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
+addEventListener('resize', () => { resize(); menusUI(); }); resize();
+
+/* live state */
+const tr = {x:0, y:0, r:0, s:1};          // smoothed head-follow offset
+let level = 0, speaking = false, lastLoud = 0, lift = 0, openAmt = 1;
+let fast = 0, env = {up:true, ext:0}, lastOnset = -1e9, talkB = false, mouthKey = 'closed';
+const DIP = .09;                          // how far the level must dip and rise again to count as a new syllable
+let nextBlink = 0, blinkEnd = 0;
+let expr = 'neutral', exprCand = 'neutral', exprSince = 0, pop = 0;
+let lastT = 0;
+const PM = {};                            // part matrices this frame (no mouth stretch, no pop)
+let sel = null, drag = null;
+let popState = null, popIdx = 0;          // the state picked in the popover is previewed on stage
+const shown = {eyes:{k:null, i:0}, mouth:{k:null, i:0}}, lastPick = {};
+function choose(part, k){
+  const n = poolFor(part, k).length, key = part + '.' + k;
+  let i = 0;
+  if (n > 1){ do i = Math.random() * n | 0; while (i === lastPick[key]); }
+  lastPick[key] = i; return i;
+}
+function shownImg(part, live){
+  if (sel === part && popState){ const a = poolFor(part, popState); return [popState, a[Math.min(popIdx, a.length - 1)]]; }
+  const s = shown[part];
+  if (s.k !== live){ s.k = live; s.i = choose(part, live); }
+  const a = poolFor(part, live); return [live, a[Math.min(s.i, a.length - 1)]];
+}
+
+function onset(t){ if (t - lastOnset < 70) return; talkB = !talkB; lastOnset = t; }
+function blinkGap(){ const a = S.set.blinkMin, b = Math.max(a, S.set.blinkMax); return (a + Math.random() * (b - a)) * 1000; }
+
+function frame(t){
+  if (t - lastT < 4) return;
+  const dt = Math.min(.1, (t - lastT) / 1000) || .016; lastT = t;
+
+  // mic level -> mouth
+  let lv = 0;
+  if (an && ac && ac.state === 'running'){
+    an.getFloatTimeDomainData(abuf);
+    let s = 0; for (let i = 0; i < abuf.length; i++) s += abuf[i] * abuf[i];
+    lv = clamp((20 * Math.log10(Math.sqrt(s / abuf.length) + 1e-9) + 60) / 50, 0, 1);
+    level = lv > level ? lv : level + (lv - level) * Math.min(1, dt * 9);
+  } else level = 0;
+  if (level > S.set.gate){ if (!speaking){ speaking = true; onset(t); } lastLoud = t; } else if (t - lastLoud > 150) speaking = false;
+  // choppy speech: every dip-then-rise is a syllable that flips Talk 1 / Talk 2.
+  // a steady sound (an "ooooh", a long shout) has no dips, so after Hold seconds it settles on the Hold frame.
+  fast = lv > fast ? lv : fast + (lv - fast) * Math.min(1, dt * 25);
+  if (env.up){ if (fast > env.ext) env.ext = fast; else if (env.ext - fast > DIP){ env.up = false; env.ext = fast; } }
+  else { if (fast < env.ext) env.ext = fast; else if (fast - env.ext > DIP){ env.up = true; env.ext = fast; if (speaking) onset(t); } }
+  mouthKey = !speaking ? 'closed' : t - lastOnset > S.set.hold * 1000 ? 'hold' : talkB ? 'open2' : 'open';
+  openAmt = .9 + .3 * clamp((level - S.set.gate) / (1 - S.set.gate), 0, 1);
+  lift += ((speaking ? 1 : 0) - lift) * Math.min(1, dt * 16);
+
+  // blink on a random timer, now and then a double blink
+  if (!nextBlink) nextBlink = t + blinkGap();
+  if (t >= nextBlink){ blinkEnd = t + 120; nextBlink = t + (Math.random() < .12 ? 280 : 120 + blinkGap()); }
+
+  track(t);
+  follow(t, dt);
+  pop = Math.max(0, pop - dt * 5);
+  draw(t, dt);
+  if (bgEdit && BG) bgOverlay();
+  if (panelOpen) meterUI();
+}
+
+/* ---------- the background picture: covers the screen at 100%, then moved, sized and turned by hand (Modify) ---------- */
+function bgM(){
+  const T = S.set.bgT, u = H / 1000, k = Math.max(W / BG.w, H / BG.h) * T.s;
+  return new DOMMatrix().translate(W / 2 + T.x * u, H / 2 + T.y * u).rotate(T.r).scale(k * (T.sx || 1), k * (T.sy || 1));
+}
+function bgSides(){ const M = bgM(), w = BG.w / 2, h = BG.h / 2; return [[0, -h, 'y'], [w, 0, 'x'], [0, h, 'y'], [-w, 0, 'x']].map(([x, y, a]) => Object.assign(M.transformPoint(new DOMPoint(x, y)), {a})); }
+function bgGrab(x, y){   // what is under the pointer: a corner (size), a side (squish), or the picture (move)
+  if (bgCorners().some(k => Math.hypot(k.x - x, k.y - y) < 16)) return {kind:'corner'};
+  const all = bgSides(), i = all.findIndex(k => Math.hypot(k.x - x, k.y - y) < 16);
+  return i < 0 ? {kind:'move'} : {kind:'side', a:all[i].a, me:all[i], op:all[(i + 2) % 4]};
+}
+function bgCorners(){ const M = bgM(), w = BG.w / 2, h = BG.h / 2; return [[-w, -h], [w, -h], [w, h], [-w, h]].map(([x, y]) => M.transformPoint(new DOMPoint(x, y))); }
+let bgEdit = false, bgDrag = null, bgWasPanel = false;
+function bgOverlay(){   // everything but the picture dimmed, the picture outlined, a handle on each corner
+  const q = bgCorners();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.beginPath(); ctx.rect(0, 0, W, H);
+  ctx.moveTo(q[0].x, q[0].y); for (let i = 3; i >= 0; i--) ctx.lineTo(q[i].x, q[i].y); ctx.closePath();
+  ctx.fillStyle = 'rgba(14,14,16,.62)'; ctx.fill('evenodd');
+  ctx.beginPath(); q.forEach((c, i) => i ? ctx.lineTo(c.x, c.y) : ctx.moveTo(c.x, c.y)); ctx.closePath();
+  ctx.lineWidth = 2; ctx.strokeStyle = ACC; ctx.stroke();
+  q.forEach(c => { ctx.beginPath(); ctx.arc(c.x, c.y, 8, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = ACC; ctx.stroke(); });
+  const rot = S.set.bgT.r * Math.PI / 180;
+  bgSides().forEach(c => {   // a pill on each side, along its edge
+    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(rot + (c.a === 'x' ? Math.PI / 2 : 0));
+    ctx.beginPath(); ctx.roundRect(-11, -5, 22, 10, 5); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = ACC; ctx.stroke(); ctx.restore();
+  });
+}
+function bgSync(){
+  const T = S.set.bgT;
+  $('bgRot').value = Math.round(T.r); $('bgRotV').textContent = Math.round(T.r) + '°';
+  $('bgScl').value = Math.round(T.s * 100); $('bgSclV').textContent = Math.round(T.s * 100) + '%';
+}
+function bgModify(on){
+  if (on && !(S.set.bgImg && BG)) return;
+  if (on === bgEdit) return;
+  bgEdit = on; document.body.classList.toggle('bgEditing', on);
+  if (on){ bgWasPanel = panelOpen; bgSync(); }
+  else { bgDrag = null; cv.style.cursor = ''; save(); }
+  $('bgBar').hidden = !on; wake();
+}
+
+function draw(t, dt){
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const bg = BG;
+  if (S.set.bgImg && bg){
+    ctx.fillStyle = S.set.bg; ctx.fillRect(0, 0, W, H);   // the colour shows wherever the picture doesn't reach
+    ctx.setTransform(new DOMMatrix([DPR, 0, 0, DPR, 0, 0]).multiply(bgM()));
+    ctx.drawImage(bg.src, -bg.w / 2, -bg.h / 2, bg.w, bg.h);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  } else { ctx.fillStyle = S.set.bg; ctx.fillRect(0, 0, W, H); }
+  if (S.set.mode === '3d'){ draw3(t, dt || .016); if (sel === 'model' && M3.ready && !bgEdit) outline('model'); return; }
+
+  const u = H / 1000, b = S.parts.body, bi = first('body.main');
+  const breathe = Math.sin(t / 1000 * 1.7) * .01;
+  const k = b.s * ((S.set.bust ? BUST_H : BODY_H) / bi.h) * u * tr.s;
+  let M;
+  if (S.set.bust){
+    // bust: pinned at its bottom edge to the bottom of the screen. It never hops up; talking stretches it instead,
+    // and if a tilt or lean would lift the cut-off edge into view, the whole avatar is pushed back down.
+    const bb = bi.bb, px = (bb.x0 + bb.x1) / 2 - bi.w / 2, py = bb.y1 - bi.h / 2, st = lift * S.set.bounce * .05;
+    M = new DOMMatrix()
+      .translate(W / 2 + (b.x + tr.x) * u, H + (b.by + Math.max(0, tr.y)) * u + 2)
+      .rotate(b.r + tr.r * .6).scale(k, k)
+      .scale(1 - breathe * .5 - st * .4, 1 + breathe + st).translate(-px, -py);
+    const top = Math.min(...[bb.x0, bb.x1].map(x => M.transformPoint(new DOMPoint(x - bi.w / 2, py)).y));
+    if (top < H + 2) M = new DOMMatrix().translate(0, H + 2 - top).multiply(M);
+  } else {
+    const hop = lift * S.set.bounce * 26;
+    M = new DOMMatrix()
+      .translate(W / 2 + (b.x + tr.x) * u, H / 2 + (b.y + tr.y - hop) * u)
+      .rotate(b.r + tr.r).scale(k, k)
+      .translate(0, bi.h / 2).scale(1 - breathe * .5, 1 + breathe).translate(0, -bi.h / 2);
+  }
+  PM.body = M;
+  paint(bi, M, 1, 1);
+
+  const e = S.parts.eyes, ep = first('eyes.neutral'), [, ev] = shownImg('eyes', t < blinkEnd ? 'blink' : expr);
+  PM.eyes = M.translate(e.x, e.y).rotate(e.r).scale(e.s * e.fit);
+  paint(ev, PM.eyes.scale(1 + pop * .08), ep.h / ev.h, 1);
+
+  const m = S.parts.mouth, mp = first('mouth.closed'), [mk, mv] = shownImg('mouth', mouthKey);
+  PM.mouth = M.translate(m.x, m.y).rotate(m.r).scale(m.s * m.fit);
+  paint(mv, PM.mouth, mp.h / mv.h, speaking && (mk === 'open' || mk === 'open2') ? openAmt : 1);
+
+  if (sel && !bgEdit) outline(sel);
+}
+function paint(img, M, f, sy){
+  ctx.setTransform(new DOMMatrix([DPR, 0, 0, DPR, 0, 0]).multiply(M));
+  const w = img.w * f, h = img.h * f;
+  ctx.drawImage(img.src, -w / 2, -h / 2, w, h * sy);
+}
+function corners(p){
+  if (p === 'model') return corners3();
+  const M = PM[p], e = first(PRIM[p]);
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => M.transformPoint(new DOMPoint(a * e.w / 2, b * e.h / 2)));
+}
+function outline(p){
+  const q = corners(p);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.beginPath(); q.forEach((c, i) => i ? ctx.lineTo(c.x, c.y) : ctx.moveTo(c.x, c.y)); ctx.closePath();
+  ctx.lineWidth = 2; ctx.strokeStyle = ACC; ctx.stroke();
+}
+
+/* ---------- picking and dragging ---------- */
+function hit(x, y){
+  if (S.set.mode === '3d') return hit3(x, y);
+  const r = 7;
+  for (const p of ['mouth', 'eyes', 'body']){
+    const M = PM[p]; if (!M) continue;
+    const inv = M.inverse(), e = first(PRIM[p]);
+    for (const [ox, oy] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]){
+      const q = inv.transformPoint(new DOMPoint(x + ox, y + oy));
+      if (solid(e, q.x + e.w / 2, q.y + e.h / 2)) return p;
+    }
+  }
+  return null;
+}
+cv.addEventListener('pointerdown', ev => {
+  if (bgEdit){   // a corner sizes the picture, anywhere else moves it
+    const T = S.set.bgT, c = bgM().transformPoint(new DOMPoint(0, 0)), g = bgGrab(ev.clientX, ev.clientY);
+    bgDrag = {id:ev.pointerId, x:ev.clientX, y:ev.clientY, kind:g.kind, a:g.a, cx:c.x, cy:c.y, d0:Math.hypot(ev.clientX - c.x, ev.clientY - c.y) || 1, s0:T.s};
+    if (g.kind === 'side'){ const L = Math.hypot(g.me.x - g.op.x, g.me.y - g.op.y) || 1; Object.assign(bgDrag, {ox:g.op.x, oy:g.op.y, nx:(g.me.x - g.op.x) / L, ny:(g.me.y - g.op.y) / L}); }
+    cv.setPointerCapture(ev.pointerId); return;
+  }
+  const p = hit(ev.clientX, ev.clientY);
+  if (!p) return;                                       // the part's menu closes only with its X (or Close all menus)
+  select(p);
+  drag = {p, x:ev.clientX, y:ev.clientY, id:ev.pointerId};
+  cv.setPointerCapture(ev.pointerId);
+});
+cv.addEventListener('pointermove', ev => {
+  if (bgEdit){
+    if (!bgDrag){ const g = bgGrab(ev.clientX, ev.clientY);
+      cv.style.cursor = g.kind === 'corner' ? 'nwse-resize' : g.kind === 'side' ? (g.a === 'x' ? 'ew-resize' : 'ns-resize') : 'move'; return; }
+    if (ev.pointerId !== bgDrag.id) return;
+    const T = S.set.bgT, u = H / 1000;
+    if (bgDrag.kind === 'corner') T.s = clamp(bgDrag.s0 * Math.hypot(ev.clientX - bgDrag.cx, ev.clientY - bgDrag.cy) / bgDrag.d0, .1, 8);
+    else if (bgDrag.kind === 'side'){   // the opposite side stays put; this side follows the pointer along the picture's own axis
+      const D = bgDrag, k = Math.max(W / BG.w, H / BG.h) * T.s, full = (D.a === 'x' ? BG.w : BG.h) * k;
+      const L = clamp((ev.clientX - D.ox) * D.nx + (ev.clientY - D.oy) * D.ny, full * .05, full * 10);
+      T['s' + D.a] = L / full;
+      T.x = (D.ox + D.nx * L / 2 - W / 2) / u; T.y = (D.oy + D.ny * L / 2 - H / 2) / u;
+    }
+    else { T.x += (ev.clientX - bgDrag.x) / u; T.y += (ev.clientY - bgDrag.y) / u; bgDrag.x = ev.clientX; bgDrag.y = ev.clientY; }
+    bgSync(); return;
+  }
+  if (!drag || ev.pointerId !== drag.id) return;
+  const c = S.parts[drag.p];
+  if (drag.p === 'model'){ const u = H / 1000; c.x += (ev.clientX - drag.x) / u; c.y += (ev.clientY - drag.y) / u; }
+  else if (drag.p === 'body'){
+    const u = H / 1000; c.x += (ev.clientX - drag.x) / u;
+    if (S.set.bust) c.by = Math.max(0, c.by + (ev.clientY - drag.y) / u);   // a bust can sink lower, never lift off the edge
+    else c.y += (ev.clientY - drag.y) / u;
+  }
+  else {
+    const inv = PM.body.inverse(), a = inv.transformPoint(new DOMPoint(drag.x, drag.y)), b = inv.transformPoint(new DOMPoint(ev.clientX, ev.clientY));
+    c.x += b.x - a.x; c.y += b.y - a.y;
+  }
+  drag.x = ev.clientX; drag.y = ev.clientY;
+  save();
+});
+const endDrag = () => { drag = null; if (bgDrag){ bgDrag = null; save(); } };
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('wheel', ev => {
+  if (bgEdit){
+    ev.preventDefault(); const T = S.set.bgT;
+    if (ev.shiftKey) T.r = clamp(T.r + Math.sign(ev.deltaY || ev.deltaX) * 3, -180, 180);
+    else T.s = clamp(T.s * Math.exp(-ev.deltaY * .0012), .1, 8);
+    bgSync(); save(); return;
+  }
+  if (!sel) return;
+  ev.preventDefault();
+  const c = S.parts[sel];
+  if (ev.shiftKey) c.r = clamp(c.r + Math.sign(ev.deltaY || ev.deltaX) * 3, -180, 180);
+  else c.s = clamp(c.s * Math.exp(-ev.deltaY * .0012), .1, 4);
+  popSync(); save();
+}, {passive:false});
+
+/* ---------- popover ---------- */
+const popEl = $('pop'), rotEl = $('rot'), sclEl = $('scl');
+let pickKey = null;
+let popMoved = false;   // dragged or sized by hand: it stays there until it is closed
+popEl.addEventListener('animationend', () => popEl.classList.add('shown'));
+function select(p){
+  if (p && p === sel && !popEl.hidden) return;          // clicking the same part again keeps the menu where it is
+  sel = p; popState = null; popIdx = 0;
+  if (!p){ popEl.hidden = true; popEl.classList.remove('shown'); popMoved = false; menusUI(); return; }
+  const wasOpen = !popEl.hidden;
+  openPop(p); if (!wasOpen) placePop(); menusUI();   // placed once when it opens; after that only you move it
+}
+/* the menu opens beside the part once, then stays put */
+function placePop(){
+  if (!sel || (sel !== 'model' && !PM[sel])) return;
+  const q = corners(sel), xs = q.map(c => c.x), ys = q.map(c => c.y);
+  const pw = popEl.offsetWidth, ph = popEl.offsetHeight, L = panelOpen && W - panel.offsetWidth >= pw + 16 ? panel.offsetWidth : 0;   // no room beside the drawer (a phone): over it
+  let x = Math.max(...xs) + 16;
+  if (x + pw > W - 8) x = Math.min(...xs) - 16 - pw;
+  const L8 = L ? L + 34 : 8;   // clear of the drawer and its tab
+  x = clamp(x, L8, Math.max(L8, W - pw - 8));
+  const y = clamp((Math.min(...ys) + Math.max(...ys)) / 2 - ph / 2, 8, Math.max(8, H - ph - 8));
+  popEl.style.left = x + 'px'; popEl.style.top = y + 'px';
+}
+function keepOnScreen(){
+  const top = parseFloat(popEl.style.top) || 0, ph = popEl.offsetHeight;
+  if (top + ph > H - 8) popEl.style.top = Math.max(8, H - ph - 8) + 'px';
+}
+function thumb(cnv, img, s){
+  s = s || 96; cnv.width = cnv.height = s;
+  const x = cnv.getContext('2d'), k = Math.min((s - 12) / img.w, (s - 12) / img.h);
+  x.drawImage(img.src, (s - img.w * k) / 2, (s - img.h * k) / 2, img.w * k, img.h * k);
+}
+function pick(key, multi){ pickKey = key; const i = $('imgPick'); i.multiple = !!multi; i.value = ''; i.click(); }
+function dropTarget(el, key){
+  el.ondragover = e => { e.preventDefault(); el.classList.add('drop'); };
+  el.ondragleave = () => el.classList.remove('drop');
+  el.ondrop = e => { e.preventDefault(); el.classList.remove('drop'); addImages(key, e.dataTransfer.files); };
+}
+function openPop(p){
+  $('popT').textContent = PARTS[p].name;
+  const slots = PARTS[p].slots, single = slots.length === 1;
+  $('rot').previousElementSibling.setAttribute('aria-label', p === 'model' ? 'Turn' : 'Rotation');
+  const box = $('slots'); box.innerHTML = '';
+  box.style.gridTemplateColumns = single ? 'minmax(0,5rem)' : `repeat(${slots.length},minmax(0,1fr))`;
+  slots.forEach(([k, label]) => {
+    const key = p + '.' + k, b = document.createElement('button');
+    b.className = 'slot' + (popState === k ? ' on' : ''); b.type = 'button';
+    b.setAttribute('aria-label', single ? 'Replace ' + label : label);
+    if (!single) b.setAttribute('aria-pressed', popState === k);
+    const c = document.createElement('canvas'); thumb(c, poolFor(p, k)[0]);
+    const s = document.createElement('span'); s.textContent = label;
+    b.append(c, s);
+    b.onclick = () => { if (single) return pick(key); popState = popState === k ? null : k; popIdx = 0; openPop(p); };
+    dropTarget(b, key);
+    box.append(b);
+  });
+  // the images behind the picked state
+  const pool = $('pool'); pool.innerHTML = ''; pool.hidden = !popState;
+  if (popState){
+    const key = p + '.' + popState, arr = poolFor(p, popState), own = arr === IMG[key] && isCustom(key);
+    arr.forEach((e, i) => {
+      const d = document.createElement('div'); d.className = 'pi' + (i === popIdx ? ' on' : '');
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Show image ' + (i + 1));
+      const c = document.createElement('canvas'); thumb(c, e, 72); b.append(c);
+      b.onclick = () => { popIdx = i; openPop(p); };
+      d.append(b);
+      if (own){
+        const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.setAttribute('aria-label', 'Remove image ' + (i + 1));
+        x.innerHTML = GRUG.icon('cross'); x.onclick = () => removeImage(key, i);
+        d.append(x);
+      }
+      pool.append(d);
+    });
+    const add = document.createElement('button'); add.type = 'button'; add.className = 'add'; add.setAttribute('aria-label', 'Add images');
+    add.setAttribute('data-g-tip', 'Add'); add.innerHTML = GRUG.icon('plus'); add.onclick = () => pick(key, true);
+    pool.append(add);
+    dropTarget(pool, key);
+  }
+  charGrid(p === 'model'); popSize();
+  popSync();
+  if (popEl.hidden) popEl.hidden = false;
+}
+function popSync(){
+  if (!sel) return;
+  const c = S.parts[sel];
+  rotEl.value = Math.round(c.r); $('rotV').textContent = Math.round(c.r) + '°';
+  sclEl.value = Math.round(c.s * 100); $('sclV').textContent = Math.round(c.s * 100) + '%';
+}
+rotEl.oninput = () => { if (sel){ S.parts[sel].r = +rotEl.value; popSync(); save(); } };
+sclEl.oninput = () => { if (sel){ S.parts[sel].s = sclEl.value / 100; popSync(); save(); } };
+$('popX').onclick = () => select(null);
+$('imgPick').onchange = e => { if (pickKey) addImages(pickKey, e.target.files); };
+
+/* ---------- microphone ---------- */
+let ac = null, an = null, abuf = null, micStream = null, micSrc = null;
+async function startMic(){
+  stopMic();
+  const want = S.set.micId;
+  const get = id => navigator.mediaDevices.getUserMedia({audio:{deviceId:id ? {exact:id} : undefined, echoCancellation:false, noiseSuppression:true, autoGainControl:false}});
+  try {
+    try { micStream = await get(want); } catch (e) { if (!want) throw e; micStream = await get(''); }
+    if (!S.set.mic){ stopMic(); return; }
+    ac = ac || new AudioContext();
+    micSrc = ac.createMediaStreamSource(micStream);
+    an = ac.createAnalyser(); an.fftSize = 1024; abuf = new Float32Array(an.fftSize);
+    micSrc.connect(an);
+    if (ac.state !== 'running') await ac.resume().catch(() => {});
+    devices();
+  } catch (e) { console.warn(e); GRUG.toast('Mic blocked'); }
+  micUI();
+}
+function stopMic(){
+  if (micSrc) micSrc.disconnect();
+  if (micStream) micStream.getTracks().forEach(t => t.stop());
+  micStream = micSrc = an = null; level = 0; speaking = false;
+}
+function micUI(){
+  const live = !!(an && ac && ac.state === 'running');
+  $('micBtn').hidden = !S.set.mic || live;
+}
+$('micBtn').onclick = () => { if (an && ac) ac.resume().then(micUI); else startMic(); };
+['pointerdown', 'keydown'].forEach(n => addEventListener(n, () => { if (ac && ac.state === 'suspended') ac.resume().then(micUI).catch(() => {}); }, true));
+
+/* ---------- camera + face tracking ---------- */
+let fl = null, flLoad = null, camStream = null, camOn = false, lastVT = -1, face = null, faceT = 0, base = null, calib = null;
+const vid = $('cam');
+const VENDOR = new URL('vendor/', location.href).href;   // the app's own copies (offline); the CDN when opened from a disk
+function loadTracker(){
+  return flLoad || (flLoad = (async () => {
+    let last;
+    for (const [mp, model] of [[VENDOR + 'mediapipe', VENDOR + 'mediapipe/face_landmarker.task'], [MP, MODEL]]){
+      try {
+        const V = await import(mp + '/vision_bundle.mjs');
+        const fs = await V.FilesetResolver.forVisionTasks(mp + '/wasm');
+        const o = d => ({baseOptions:{modelAssetPath:model, delegate:d}, runningMode:'VIDEO', numFaces:1, outputFaceBlendshapes:true});
+        try { return await V.FaceLandmarker.createFromOptions(fs, o('GPU')); }
+        catch (e) { return await V.FaceLandmarker.createFromOptions(fs, o('CPU')); }
+      } catch (e) { last = e; }
+    }
+    throw last;
+  })().catch(e => { flLoad = null; throw e; }));
+}
+async function startCam(){
+  stopCam();
+  const want = S.set.camId;
+  const get = id => navigator.mediaDevices.getUserMedia({video:{deviceId:id ? {exact:id} : undefined, width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:30}}});
+  try {
+    if (!fl) GRUG.toast('Loading tracker', 4000);
+    const [stream, lm] = await Promise.all([get(want).catch(e => want ? get('') : Promise.reject(e)), loadTracker()]);
+    if (!S.set.cam){ stream.getTracks().forEach(t => t.stop()); return; }
+    fl = lm; camStream = stream; vid.srcObject = stream;
+    await vid.play().catch(() => {});
+    camOn = true; recenter(); devices();
+  } catch (e) {
+    console.warn(e);
+    GRUG.toast(e && e.name === 'NotAllowedError' ? 'Camera blocked' : "Tracker didn't load");
+    S.set.cam = false; save(); camUI();
+  }
+}
+function stopCam(){
+  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  camStream = null; vid.srcObject = null; camOn = false; face = null; base = null; calib = null;
+  setExpr('neutral');
+}
+function recenter(){ base = null; calib = {n:0, t0:0, sum:{}}; GRUG.toast('Hold still'); }
+
+const P = (L, i) => ({x:1 - L[i].x, y:L[i].y});     // mirrored, so you move like a reflection
+function track(t){
+  if (!camOn || !fl || vid.readyState < 2 || vid.currentTime === lastVT) return;
+  lastVT = vid.currentTime;
+  let r; try { r = fl.detectForVideo(vid, t); } catch (e) { return; }
+  const L = r.faceLandmarks && r.faceLandmarks[0];
+  if (!L) return;                         // a missed frame: keep the last face, which ages (faceT)
+  const bs = {}; ((r.faceBlendshapes && r.faceBlendshapes[0] && r.faceBlendshapes[0].categories) || []).forEach(c => bs[c.categoryName] = c.score);
+  const a = P(L, 33), b = P(L, 263), l = a.x < b.x ? a : b, rr = a.x < b.x ? b : a;
+  const n = P(L, 1), e1 = P(L, 234), e2 = P(L, 454);
+  face = {
+    x:(a.x + b.x) / 2, y:(a.y + b.y) / 2,
+    d:Math.hypot(b.x - a.x, b.y - a.y),
+    roll:Math.atan2(rr.y - l.y, rr.x - l.x),
+    yaw:(n.x - (e1.x + e2.x) / 2) / (Math.abs(e2.x - e1.x) || 1),
+    pitch:(n.y - (a.y + b.y) / 2) / (Math.abs(e2.x - e1.x) || 1),
+    up:.5 * (bs.browInnerUp || 0) + .25 * ((bs.browOuterUpLeft || 0) + (bs.browOuterUpRight || 0)),
+    dn:.5 * ((bs.browDownLeft || 0) + (bs.browDownRight || 0))
+  };
+  faceT = t;
+  if (calib){                              // a short hold-still to learn your neutral face and spot
+    if (!calib.t0) calib.t0 = t;
+    calib.n++; for (const k in face) calib.sum[k] = (calib.sum[k] || 0) + face[k];
+    if (t - calib.t0 > 1100 && calib.n >= 8){
+      base = {}; for (const k in calib.sum) base[k] = calib.sum[k] / calib.n;
+      calib = null; GRUG.toast('Ready', 1200);
+    }
+  }
+}
+function follow(t, dt){
+  let tx = 0, ty = 0, trr = 0, ts = 1;
+  const live = face && base && t - faceT < 1500;
+  if (live){
+    const f = S.set.follow;
+    tx = ((face.x - base.x) * 1300 + (face.yaw - base.yaw) * 260) * f;
+    ty = (face.y - base.y) * 1300 * f;
+    trr = clamp((face.roll - base.roll) * 180 / Math.PI, -40, 40) * f;
+    ts = clamp(1 + (face.d / base.d - 1) * .7 * f, .8, 1.25);
+    // brows: raised = shocked, furrowed = angry, measured against your calibrated neutral
+    const s = S.set.brows, tu = .3 - .24 * s, td = .26 - .2 * s;
+    const zu = (face.up - base.up) / tu, zd = (face.dn - base.dn) / td;
+    let c = 'neutral';
+    if (zu > 1 || zd > 1) c = zu >= zd ? 'shocked' : 'angry';
+    else if (expr === 'shocked' && zu > .6) c = 'shocked';
+    else if (expr === 'angry' && zd > .6) c = 'angry';
+    if (c !== exprCand){ exprCand = c; exprSince = t; }
+    if (c !== expr && t - exprSince > 90) setExpr(c);
+  } else if (expr !== 'neutral' && (!face || t - faceT > 1500)) setExpr('neutral');
+  const a = 1 - Math.exp(-dt * (live ? 14 : 2));   // lost you: drift back slowly, never snap
+  tr.x += (tx - tr.x) * a; tr.y += (ty - tr.y) * a; tr.r += (trr - tr.r) * a; tr.s += (ts - tr.s) * a;
+}
+function setExpr(x){
+  if (x === expr) return;
+  expr = x; exprCand = x; pop = 1;
+  document.querySelectorAll('#ex .g-pill').forEach(p => p.classList.toggle('g-pill--solid', p.dataset.x === x));
+}
+
+/* ---------- devices ---------- */
+async function devices(){
+  try {
+    const list = await navigator.mediaDevices.enumerateDevices();
+    fill($('micSel'), list.filter(d => d.kind === 'audioinput'), micStream, 'Mic');
+    fill($('camSel'), list.filter(d => d.kind === 'videoinput'), camStream, 'Camera');
+  } catch (e) {}
+}
+function fill(selEl, list, stream, word){
+  const cur = stream && stream.getTracks()[0] && stream.getTracks()[0].getSettings().deviceId;
+  selEl.innerHTML = '';
+  list.forEach((d, i) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || word + ' ' + (i + 1); selEl.append(o); });
+  if (cur) selEl.value = cur;
+}
+if (navigator.mediaDevices) navigator.mediaDevices.addEventListener('devicechange', devices);
+$('micSel').onchange = e => { S.set.micId = e.target.value; save(); if (S.set.mic) startMic(); };
+$('camSel').onchange = e => { S.set.camId = e.target.value; save(); if (S.set.cam) startCam(); };
+
+/* ---------- settings panel ---------- */
+let panelOpen = false;
+const panel = $('panel');
+function setPanel(on){
+  if (on && !panelOpen) showShop();
+  panelOpen = on; panel.classList.toggle('on', on); go3dUI(); menusUI();
+  if (on){ syncUI(); devices(); }
+  wake();
+}
+
+/* ---------- from the Grug Digital store: a random pick each time the drawer opens ---------- */
+const SHOP = [["division-worksheets-game", "34290281", "vA8NNm", "png", "", "Division Worksheets + Practice Game: Wizard Tower"], ["dog-needlepoint-patterns", "34296928", "2kFBn3", "gif", "$3", "Dog Needlepoint Patterns"], ["storybook-fantasy-psx-textures", "34288804", "XqW%2Bqu", "gif", "$4.99", "Fantasy PSX Textures – 16x16 Seamless Pixel Art Tileset"], ["roblox-hair-maker", "33943987", "3vYBd6", "gif", "$0.14", "Roblox Hair Maker & Accessory Maker"], ["roblox-to-minecraft-extension", "33936828", "azXu5y", "png", "", "Chrome Extension - Roblox to Minecraft Skin Converter"], ["drawbridge-sim-2027", "33791427", "%2FFQ75%2B", "gif", "", "Game where you operate a drawbridge online"], ["spillway-dam-simulator", "34240938", "SM9RxY", "gif", "", "Spillway: Dam Simulator"], ["super-boomer-pack", "33493670", "odUN%2FW", "gif", "$0.69", "Super Boomer Pack"], ["boomer-shooter-blasters", "33563370", "pxdWTG", "gif", "$1.11", "Boomer Shooter Blasters: FPS Weapon Sprites"], ["grug-accessories-haunted-hollow", "33606315", "iHCRxR", "gif", "$0.69", "Grug Accessories: Haunted Hollow"], ["horror-materials", "33493280", "CkZDWe", "png", "$1.81", "Horror Materials: PBR + PS1/N64"], ["roblox-to-minecraft", "33720640", "eAVSQW", "png", "", "Roblox to Minecraft Skin Converter"], ["grug-3d-chroma", "34074971", "mnrNih", "gif", "", "CHROMA - Make Game Boy Color, NES & Game Gear Games"], ["retro-handheld-3d-model", "33326252", "dU8OHE", "png", "", "Retro Handheld Console - Free 3D Model"], ["blocky-cats", "33213374", "ZMju1F", "gif", "$0.55", "Blocky Cats: Kittens & Wild Cats"], ["blockwear-cute-blocky-hats", "33203773", "aLlrqz", "gif", "$0.41", "Blockwear: Cute Blocky Hats"], ["blocky-pets", "33212286", "Mc2LQb", "gif", "$0.69", "Blocky Pets: Animated Pets & Critters"], ["blockwear-blocky-hats", "33201683", "7Q%2Fnls", "gif", "$0.69", "Party Pack - Blocky Hats & Outfits"], ["castle8x8", "33050921", "uHY%2FmK", "gif", "$0.69", "8x8 Castle Pack"], ["glyphworks-8x8", "33051250", "Qqo7LZ", "gif", "$0.55", "Grug's 8x8 Pixel Fonts & UI Kit"], ["grug-characters-general-1", "33564588", "d9Xr8O", "gif", "", "Grug Characters: General 1 - 30 Rigged R6 Characters"], ["liminal-backrooms-level-editor", "32936767", "pB0vp2", "png", "$0.69", "Liminal: Backrooms Level Editor"], ["shred-season-goggles", "32615972", "T%2BAF1G", "png", "$0.55", "Shred Season Goggles"], ["cozy-christmas-accessories", "32603862", "7MWURM", "png", "$0.55", "Cozy Christmas Accessories"], ["summer-festival-avatars", "32561272", "S1B12Q", "png", "$0.83", "Summer Festival Avatars"], ["pixel-armory", "32506337", "xiM0IW", "png", "$0.69", "Pixel Armory: Weapons & Loot"], ["tidesandtackle", "32471554", "vMyFwm", "png", "", "Tides & Tackle"], ["grug-icon-studio", "32451372", "JbTXm4", "gif", "$0.27", "Grug Icon Studio"], ["bows-buns-blooms", "32410673", "%2BzXG2g", "png", "$0.83", "Bows, Buns & Blooms"], ["kawaii-critter-hats", "32408505", "fgUEov", "png", "$0.55", "Kawaii Critter Hats"], ["y2k-pastel-goth-headwear", "32408891", "I4Ix0%2F", "png", "$0.55", "Y2K & Pastel Goth Headwear"], ["winter-wonderland-hats", "32408275", "PWO%2Fxm", "png", "$0.55", "Winter Wonderland Hats"], ["grug-3d-4", "32331285", "CZ7P8%2B", "gif", "", "Grug 3D 4"], ["build-a-game", "31562217", "4JUG1s", "png", "", "Build a Game"], ["soluna-sunrise-to-sunset", "31520786", "XLc9rh", "png", "", "Soluna: Sunrise to Sunset"], ["pond-pals", "32287584", "EcgVNk", "png", "$0.83", "Pond Pals: Frogs & Axolotls"], ["loot-and-hatch", "32287599", "z5yHMr", "png", "$0.69", "Loot & Hatch"], ["tycoon-obby-kit", "32287615", "EusP%2F8", "png", "$0.55", "Tycoon & Obby Kit"], ["hats-headgear", "32287638", "m6vedb", "png", "$1.11", "Hats & Headgear"], ["mythic-pets", "32287651", "VtRPb8", "png", "$0.97", "Mythic Pets"], ["wings-capes-pet-gear", "32287666", "b0PqVE", "png", "$0.69", "Wings, Capes & Pet Gear"], ["pet-pals", "32287511", "FvPvDH", "png", "$1.39", "Pet Pals: Dogs, Cats & Critters"], ["brainrot-squad", "32287682", "qzTWZn", "png", "$1.39", "Brainrot Squad"], ["village-nature-props", "32287703", "h3XMnt", "png", "$0.97", "Village & Nature Props"], ["brainrot-mutations", "32287692", "1Ch0RC", "png", "$0.97", "Brainrot Mutations"], ["swords-of-time-2600-demo", "29603084", "%2BH2UX4", "png", "", "Swords of Time 2600 Demo"], ["roblox-voxel-terrain-generator", "19920206", "6HtRLv", "png", "$0.56", "Roblox Voxel Terrain Generator"], ["roblox-voxel-system", "19920055", "dmpKBD", "png", "$0.56", "Roblox Voxel Destruction System"]];   // [slug, cover id, cover hash, cover type, price, title]
+let shopLast = [];
+function showShop(){   // four different picks, none of the last four
+  const box = $('shop'), grid = $('shopGrid'), pool = SHOP.map((_, i) => i).filter(i => !shopLast.includes(i) || SHOP.length < 8), picks = [];
+  while (picks.length < 4 && pool.length) picks.push(pool.splice(Math.random() * pool.length | 0, 1)[0]);
+  shopLast = picks; grid.innerHTML = ''; box.hidden = true;
+  picks.forEach(i => {
+    const [slug, id, hash, ext, price, title] = SHOP[i];
+    const a = document.createElement('a'); a.className = 'sh'; a.hidden = true; a.target = '_blank'; a.rel = 'noopener';
+    a.href = 'https://polysw.itch.io/' + slug; a.title = title;
+    const cv = document.createElement('div'); cv.className = 'cv';
+    const img = new Image(); img.alt = title; img.draggable = false;
+    const pr = document.createElement('span'); pr.className = 'pr'; pr.textContent = price || 'Free';
+    const b = document.createElement('b'); b.textContent = title;
+    cv.append(img, pr); a.append(cv, b); grid.append(a);
+    img.onload = () => { a.hidden = false; box.hidden = false; };   // offline: those that don't load stay out, and with none, no card
+    img.src = 'https://img.itch.zone/' + btoa('img/' + id + '.' + ext) + '/315x250%23c/' + hash + '.' + ext;
+  });
+}
+$('gearBtn').onclick = () => setPanel(!panelOpen);
+/* "Close all menus": shown while any menu is open, in the scene beside the drawer */
+function menusUI(){
+  const b = $('closeAll'), open = panelOpen || !popEl.hidden;
+  b.classList.toggle('off', !open);
+  const pw = panelOpen ? panel.offsetWidth : 0;
+  b.classList.toggle('low', W < 600);   // a phone: at the bottom, over everything
+  b.style.left = `calc(${pw}px + 1rem)`;
+}
+$('closeAll').onclick = () => { select(null); setPanel(false); };
+$('fsBtn').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); };
+
+const pct = v => Math.round(v * 100) + '%', sec = v => (+v).toFixed(1) + ' s';
+const RANGES = [
+  ['gate',   () => S.set.gate * 100,   v => S.set.gate = v / 100,   () => pct(S.set.gate)],
+  ['hold',   () => S.set.hold * 10,    v => S.set.hold = v / 10,    () => sec(S.set.hold)],
+  ['bounce', () => S.set.bounce * 100, v => S.set.bounce = v / 100, () => pct(S.set.bounce)],
+  ['bMin',   () => S.set.blinkMin * 10, v => { S.set.blinkMin = v / 10; if (S.set.blinkMax < S.set.blinkMin) S.set.blinkMax = S.set.blinkMin; nextBlink = 0; }, () => sec(S.set.blinkMin)],
+  ['bMax',   () => S.set.blinkMax * 10, v => { S.set.blinkMax = v / 10; if (S.set.blinkMin > S.set.blinkMax) S.set.blinkMin = S.set.blinkMax; nextBlink = 0; }, () => sec(S.set.blinkMax)],
+  ['follow', () => S.set.follow * 100, v => S.set.follow = v / 100, () => pct(S.set.follow)],
+  ['brows',  () => S.set.brows * 100,  v => S.set.brows = v / 100,  () => pct(S.set.brows)]
+];
+RANGES.forEach(([id, , set]) => { $(id).oninput = e => { set(+e.target.value); syncUI(); save(); }; });
+var styleKey = '';
+function syncUI(){
+  const sk = S.set.accent + '|' + S.set.light; if (sk !== styleKey){ styleKey = sk; applyStyle(); }
+  RANGES.forEach(([id, get, , show]) => { const el = $(id); if (document.activeElement !== el) el.value = get(); $(id + 'V').textContent = show(); });
+  $('micSw').checked = S.set.mic; $('micSel').disabled = !S.set.mic;
+  $('camSw').checked = S.set.cam; $('camBox').hidden = !S.set.cam;
+  $('bustSw').checked = S.set.bust;
+  $('gateMark').style.left = pct(S.set.gate);
+  document.querySelectorAll('.sw[data-c]').forEach(b => b.classList.toggle('on', !S.set.bgImg && b.dataset.c.toLowerCase() === S.set.bg.toLowerCase()));
+  $('bgCol').value = S.set.bg.length === 7 ? S.set.bg.toLowerCase() : '#ffffff';
+  $('bgClr').hidden = !(S.set.bgImg && BG); $('bgMod').hidden = !(S.set.bgImg && BG);
+  if (bgEdit && !(S.set.bgImg && BG)) bgModify(false);
+  micUI();
+}
+/* ---------- Style: the app's colour and light mode, with the colour kept readable on either ----------
+   Each colour has its kit shades (base, lo, deep, glow). The first that stands out from the drawer's background and
+   cards (3:1, what a slider fill or a switch needs) is used, and the words on it are ink or white, whichever reads best. */
+const ACCENTS = [['pink','Pink'],['lime','Lime'],['yellow','Yellow'],['orange','Orange'],['purple','Purple'],['blue','Blue'],['teal','Teal'],['green','Green']];
+const hex2rgb = h => { h = h.trim(); if (h.startsWith('rgb')) return h.match(/[\d.]+/g).slice(0, 3).map(Number); h = h.replace('#', ''); if (h.length === 3) h = [...h].map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+const lum = c => { const [r, g, b] = hex2rgb(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+function applyStyle(){
+  const h = document.documentElement, a = ACCENTS.some(x => x[0] === S.set.accent) ? S.set.accent : 'pink';
+  h.dataset.gTheme = S.set.light ? 'light' : 'dark'; h.dataset.gAccent = a;
+  ['--g-accent', '--g-on-accent', '--g-accent-text'].forEach(k => h.style.removeProperty(k));
+  const cs = getComputedStyle(h), bgs = ['--g-bg', '--g-surface'].map(k => cs.getPropertyValue(k)).filter(Boolean);
+  const shade = n => C[a + n] || cs.getPropertyValue('--g-' + a + n).trim();
+  const tries = [shade(''), S.set.light ? shade('-deep') : shade('-glow'), shade('-lo'), S.set.light ? shade('-glow') : shade('-deep')].filter(Boolean);
+  const score = c => Math.min(...bgs.map(b => contrast(c, b)));
+  const pickC = tries.find(c => score(c) >= 3) || tries.reduce((m, c) => score(c) > score(m) ? c : m);
+  const on = contrast(pickC, C.ink) >= contrast(pickC, '#FFFFFF') ? C.ink : '#FFFFFF';
+  const txt = [S.set.light ? shade('-deep') : shade('-glow'), pickC].find(c => c && score(c) >= 4.5) || (S.set.light ? C.ink : '#FFFFFF');
+  h.style.setProperty('--g-accent', pickC); h.style.setProperty('--g-on-accent', on); h.style.setProperty('--g-accent-text', txt);
+  ACC = pickC;
+  document.querySelectorAll('.acc').forEach(b => { b.classList.toggle('on', b.dataset.a === a); b.setAttribute('aria-pressed', b.dataset.a === a); });
+  $('lightSw').checked = !!S.set.light;
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = cs.getPropertyValue('--g-bg').trim() || m.content;
+}
+ACCENTS.forEach(([a, name]) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'acc'; b.dataset.a = a;
+  b.innerHTML = `<i style="--c:var(--g-${a})"></i><span>${name}</span>`;
+  b.onclick = () => { S.set.accent = a; save(); applyStyle(); };
+  $('accs').append(b);
+});
+$('lightSw').onchange = e => { S.set.light = e.target.checked; save(); applyStyle(); };
+$('styleBtn').onclick = () => { const on = !panel.classList.contains('styling'); panel.classList.toggle('styling', on); $('styleBtn').classList.toggle('is-on', on); $('styleBtn').setAttribute('aria-pressed', on); panel.scrollTop = 0; };
+
+/* the gate: drag the marker on the level bar, or use the slider */
+(() => {
+  const m = $('meter');
+  const set = e => { const r = m.getBoundingClientRect(); S.set.gate = clamp((e.clientX - r.left) / r.width, .02, .95); syncUI(); };
+  m.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); m.setPointerCapture(e.pointerId); m.classList.add('drag'); set(e); });
+  m.addEventListener('pointermove', e => { if (m.hasPointerCapture(e.pointerId)) set(e); });
+  const end = e => { if (m.hasPointerCapture(e.pointerId)){ m.releasePointerCapture(e.pointerId); m.classList.remove('drag'); save(); } };
+  m.addEventListener('pointerup', end); m.addEventListener('pointercancel', end);
+})();
+
+/* the part's menu: drag it by anything that isn't a control; its edges and corners size it */
+const POPSZ = {};   // its size by hand, per kind of menu (the character's and a part's)
+const popKind = () => sel === 'model' ? 'model' : 'part';
+function popSize(){
+  const z = POPSZ[popKind()];
+  popEl.style.width = z && z.w ? z.w + 'px' : '';
+  popEl.style.height = z && z.h && sel === 'model' ? z.h + 'px' : '';
+  popEl.classList.toggle('sized', !!(z && z.h && sel === 'model'));
+}
+(() => {
+  let d = null;
+  const IN = 8, OUT = 8, CORNER = 22;   // the edge band: a little inside and outside the menu; corners are wider
+  const zone = e => {   // which edges the pointer is on: 'l', 'r', 't', 'b' or a corner
+    if (popEl.hidden) return '';
+    const r = popEl.getBoundingClientRect(), x = e.clientX, y = e.clientY;
+    if (x < r.left - OUT || x > r.right + OUT || y < r.top - OUT || y > r.bottom + OUT) return '';
+    const tall = sel === 'model';
+    const nt = tall && y < r.top + IN, nb = tall && y > r.bottom - IN, nl = x < r.left + IN, nr = x > r.right - IN;
+    const ct = tall && y < r.top + CORNER, cb = tall && y > r.bottom - CORNER, cl = x < r.left + CORNER, cr = x > r.right - CORNER;
+    let z = '';
+    if (nt || ((nl || nr) && ct)) z += 't'; else if (nb || ((nl || nr) && cb)) z += 'b';
+    if (nl || ((nt || nb) && cl)) z += 'l'; else if (nr || ((nt || nb) && cr)) z += 'r';
+    return z;
+  };
+  const CUR = {l:'ew-resize', r:'ew-resize', t:'ns-resize', b:'ns-resize', tl:'nwse-resize', br:'nwse-resize', tr:'nesw-resize', bl:'nesw-resize'};
+  const root = document.documentElement;
+  addEventListener('pointerdown', e => {
+    if (e.button) return;
+    const z = zone(e);
+    if (!z && (!popEl.contains(e.target) || e.target.closest('input,button,select,a,.chars,.pool,[role=button]'))) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const r = popEl.getBoundingClientRect();
+    d = {id:e.pointerId, z, x0:e.clientX, y0:e.clientY, l:r.left, t:r.top, w:r.width, h:r.height};
+    popEl.setPointerCapture(e.pointerId); popEl.classList.add(z ? 'sizing' : 'dragging', 'shown'); popMoved = true;
+  }, true);
+  addEventListener('pointermove', e => {
+    if (!d){ const z = zone(e); root.classList.toggle('rz', !!z); if (z) root.style.setProperty('--rz', CUR[z]); return; }
+    if (e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+    if (!d.z){
+      popEl.style.left = clamp(d.l + dx, 4 - d.w * .6, W - d.w * .4) + 'px';
+      popEl.style.top = clamp(d.t + dy, 4, H - 48) + 'px';
+      return;
+    }
+    const minW = 240, maxW = Math.min(720, W - 8), minH = 320, maxH = H - 8;
+    let { l, t, w, h } = d;
+    if (d.z.includes('r')) w = clamp(d.w + dx, minW, maxW);
+    if (d.z.includes('l')){ w = clamp(d.w - dx, minW, maxW); l = d.l + d.w - w; }
+    if (d.z.includes('b')) h = clamp(d.h + dy, minH, maxH);
+    if (d.z.includes('t')){ h = clamp(d.h - dy, minH, maxH); t = d.t + d.h - h; }
+    const k = popKind(), z0 = POPSZ[k] || (POPSZ[k] = {});
+    z0.w = Math.round(w); if (d.z.includes('t') || d.z.includes('b')) z0.h = Math.round(h);
+    popEl.style.left = l + 'px'; popEl.style.top = t + 'px'; popSize();
+  });
+  const end = e => {
+    if (!d || e.pointerId !== d.id) return;
+    d = null; popEl.classList.remove('dragging', 'sizing');
+    S.set.popSz = POPSZ; save();
+  };
+  popEl.addEventListener('pointerup', end); popEl.addEventListener('pointercancel', end);
+  addEventListener('pointerup', end, true);
+})();
+
+/* the drawer's width: drag its tab, or click its arrow to widen it a step */
+function panelWidth(px){
+  S.set.panelW = clamp(Math.round(px), 300, Math.max(300, Math.min(720, W - 260)));
+  document.documentElement.style.setProperty('--pw', S.set.panelW + 'px');
+  menusUI();
+}
+(() => {
+  const t = $('ptab'); let d = null;
+  t.addEventListener('pointerdown', e => {
+    if (e.button) return; e.preventDefault();
+    d = {id:e.pointerId, x:e.clientX, w:S.set.panelW, moved:false, tri:e.target.dataset.d};
+    t.setPointerCapture(e.pointerId); t.classList.add('drag'); panel.style.transition = 'none'; document.documentElement.classList.add('pwdrag');
+  });
+  t.addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return;
+    if (Math.abs(e.clientX - d.x) > 3) d.moved = true;
+    if (d.moved) panelWidth(d.w + e.clientX - d.x);
+  });
+  const end = e => {
+    if (!d || e.pointerId !== d.id) return;
+    if (!d.moved && d.tri) panelWidth(S.set.panelW + 64 * d.tri);
+    d = null; t.classList.remove('drag'); panel.style.transition = ''; document.documentElement.classList.remove('pwdrag'); save();
+  };
+  t.addEventListener('pointerup', end); t.addEventListener('pointercancel', end);
+})();
+
+function meterUI(){
+  const l = $('lvl'); l.style.width = pct(level); l.classList.toggle('hot', speaking);
+}
+function camUI(){ syncUI(); }
+$('micSw').onchange = e => { S.set.mic = e.target.checked; save(); S.set.mic ? startMic() : (stopMic(), micUI()); syncUI(); };
+$('bustSw').onchange = e => { S.set.bust = e.target.checked; save(); };
+$('camSw').onchange = e => { S.set.cam = e.target.checked; save(); syncUI(); S.set.cam ? startCam() : stopCam(); };
+$('recenter').onclick = () => { if (camOn) recenter(); };
+document.querySelectorAll('.sw[data-c]').forEach(b => b.onclick = () => { S.set.bg = b.dataset.c; S.set.bgImg = false; save(); syncUI(); });
+$('bgCol').oninput = e => { S.set.bg = e.target.value.toUpperCase(); S.set.bgImg = false; save(); syncUI(); };
+$('bgImgBtn').onclick = () => pick('bg');
+$('bgMod').onclick = () => bgModify(true);
+$('bgDone').onclick = () => bgModify(false);
+$('bgFit').onclick = () => { S.set.bgT = {x:0, y:0, s:1, r:0, sx:1, sy:1}; bgSync(); save(); };
+$('bgRot').oninput = e => { S.set.bgT.r = +e.target.value; bgSync(); save(); };
+$('bgScl').oninput = e => { S.set.bgT.s = e.target.value / 100; bgSync(); save(); };
+$('bgClr').onclick = () => { S.set.bgImg = false; BG = null; DB.del('img:bg'); save(); syncUI(); };
+
+/* save / load a setup file, reset */
+const KEYS = ['body.main', 'eyes.neutral', 'eyes.blink', 'eyes.angry', 'eyes.shocked', 'mouth.closed', 'mouth.open', 'mouth.open2', 'mouth.hold'];
+const toURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+const asList = v => v ? (Array.isArray(v) ? v : [v]) : [];
+/* Save writes the character as a .tuber, the one file for every Grug app (src/grugtuber/TUBER.md):
+   in 2D the game picture with the whole editable setup inside, in 3D the character's own .tuber. */
+const tuberName = () => (String(S.set.mode === '3d' ? (M3.name || 'My GrugTuber') : 'My GrugTuber').replace(/[^\p{L}\p{N} ._-]+/gu, '').trim() || 'My GrugTuber') + '.tuber';
+$('saveBtn').onclick = async () => {
+  const b = $('saveBtn'); b.disabled = true;
+  try {
+    if (S.set.mode === '3d'){
+      const id = curId(), mine = id && MINE.find(t => t.id === id);
+      const buf = mine ? mine.buf : await fetchFirst((await samples())[sampleAt].file);
+      GRUG.download(tuberName(), new Blob([buf], {type:'application/vnd.grugdigital.tuber'}), 'application/vnd.grugdigital.tuber');
+    } else GRUG.download(tuberName(), await billboardTuber(), 'application/vnd.grugdigital.tuber');
+  } catch (e) { console.warn(e); GRUG.toast("Couldn't save"); }
+  finally { b.disabled = false; }
+};
+$('loadBtn').onclick = () => { $('cfgPick').value = ''; $('cfgPick').click(); };
+const fromURLs = list => Promise.all(list.map(u => fetch(u).then(r => r.blob())));
+/* put a saved 2D setup back: its settings and every layer's pictures (a list of blobs per key) */
+async function applySetup(state, blobs){
+  const keep = {mic:S.set.mic, cam:S.set.cam, micId:S.set.micId, camId:S.set.camId};
+  S = merge(clone(DEF), state); Object.assign(S.set, keep); S.set.mode = '2d';
+  for (const k of KEYS){
+    const list = await decodeAll(blobs[k] || []);
+    if (list.length) IMG[k] = list; else setDefault(k);
+    storePool(k);
+  }
+  const bg = await decodeAll((blobs.bg || []).slice(0, 1));
+  BG = bg[0] || null; BG ? DB.set('img:bg', BG.blob) : DB.del('img:bg');
+  if (!BG) S.set.bgImg = false;
+  shown.eyes.k = shown.mouth.k = null;
+  save(); select(null); modeUI(); syncUI();
+}
+$('cfgPick').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (/\.tuber$/i.test(f.name)) return openTuber(f);
+  try {   // an older GrugTuber setup (.json, pictures as data URLs)
+    const o = JSON.parse(await f.text());
+    if (o.app !== 'grugtuber' || !o.state) throw 0;
+    const im = o.images || {}, blobs = {};
+    for (const k of [...KEYS, 'bg']) blobs[k] = await fromURLs(asList(im[k]));
+    await applySetup(o.state, blobs);
+    GRUG.toast('Loaded');
+  } catch (err) { GRUG.toast("Couldn't load that file"); }
+};
+let resetArm = 0;
+$('resetBtn').onclick = () => {
+  const b = $('resetBtn');
+  if (Date.now() - resetArm > 3000){ resetArm = Date.now(); b.lastChild.textContent = 'Sure?'; setTimeout(() => { b.lastChild.textContent = 'Reset'; }, 3000); return; }
+  resetArm = 0; b.lastChild.textContent = 'Reset';
+  const keep = {mic:S.set.mic, cam:S.set.cam, micId:S.set.micId, camId:S.set.camId};
+  S = clone(DEF); Object.assign(S.set, keep);
+  KEYS.forEach(k => { setDefault(k); DB.del('img:' + k); });
+  BG = null; DB.del('img:bg');
+  shown.eyes.k = shown.mouth.k = null;
+  select(null); save(); syncUI();
+};
+function merge(a, b){
+  for (const k in a){
+    if (b && k in b){
+      if (a[k] && typeof a[k] === 'object') merge(a[k], b[k]);
+      else if (typeof b[k] === typeof a[k]) a[k] = b[k];
+    }
+  }
+  return a;
+}
+
+/* ---------- keys, idle hiding ---------- */
+addEventListener('keydown', e => {
+  if (bgEdit && (e.key === 'Escape' || e.key === 'Enter')){ bgModify(false); return; }
+  if (e.key === 'Escape'){ if (panelOpen) setPanel(false); if (e.target.blur) e.target.blur(); return; }
+  if (e.target.closest && e.target.closest('input,select')) return;
+  if (sel && e.key.startsWith('Arrow')){
+    e.preventDefault();
+    const c = S.parts[sel], d = e.shiftKey ? 10 : 1, v = {ArrowLeft:[-d, 0], ArrowRight:[d, 0], ArrowUp:[0, -d], ArrowDown:[0, d]}[e.key];
+    c.x += v[0];
+    if (sel === 'body' && S.set.bust) c.by = Math.max(0, c.by + v[1]); else c.y += v[1];
+    save();
+  }
+});
+let idleT;
+function wake(){
+  document.body.classList.remove('idle'); clearTimeout(idleT);
+  idleT = setTimeout(() => { if (!panelOpen) document.body.classList.add('idle'); }, 2500);
+}
+['pointermove', 'pointerdown', 'keydown'].forEach(n => addEventListener(n, wake, true));
+addEventListener('contextmenu', e => e.preventDefault());   // no browser right-click menu anywhere in the app
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => e.preventDefault());
+
+/* ---------- loop: rAF when visible, a worker tick when the window is hidden or covered ---------- */
+function loop(t){ if (!document.hidden) frame(t); requestAnimationFrame(loop); }
+try {
+  const tick = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'], {type:'text/javascript'})));
+  tick.onmessage = () => { if (document.hidden) frame(performance.now()); };
+} catch (e) {}
+
+/*@THREE_MODE@*/
+
+/* ---------- 2D or 3D ---------- */
+function modeUI(){
+  const m3 = S.set.mode === '3d';
+  document.body.classList.toggle('m3d', m3);
+  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('is-on', b.dataset.m === S.set.mode));
+  go3dUI();
+}
+async function setMode(m){
+  if (m !== '2d' && m !== '3d') return;
+  S.set.mode = m; save(); select(null); modeUI();
+  if (m === '3d' && !M3.ready) await start3();
+  if (m === '3d' && M3.ready){ await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); if (S.set.mode === '3d') select('model'); }
+}
+/* 3D opens the character picked last: one of yours (kept in this browser) or a sample */
+let MINE = [];      // [{id, name, buf, pic (Blob), url}], your imported .tubers
+const curId = () => String(S.set.src).startsWith('mine:') ? String(S.set.src).slice(5) : null;
+async function loadMine(){
+  try {
+    let list = await DB.get('tubers');
+    if (!list){ const old = await DB.get('tuber'); list = old ? [{id:'a', name:S.set.tuber || 'My character', buf:old, pic:null}] : []; if (old && S.set.src === 'mine') S.set.src = 'mine:a'; }
+    MINE = list.map(t => Object.assign(t, {url:t.pic ? URL.createObjectURL(t.pic) : ''}));
+  } catch (e) { MINE = []; }
+}
+const keepMine = () => { if (!DEMO) DB.set('tubers', MINE.map(({id, name, buf, pic}) => ({id, name, buf, pic}))); };
+async function start3(){
+  try {
+    const id = curId(), mine = id && MINE.find(t => t.id === id);
+    if (mine){ await load3(mine.buf); return; }
+    const list = await samples(); sampleAt = (Number(S.set.src) || 0) % list.length; S.set.src = sampleAt;
+    await load3(await fetchFirst(list[sampleAt].file));
+  } catch (e) { console.warn(e); GRUG.toast("Couldn't load the 3D character"); }
+}
+document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+function go3dUI(){ $('go3d').classList.toggle('off', !panelOpen); }
+$('tryBtn').onclick = async () => {
+  if (S.set.mode !== '3d'){ S.set.mode = '3d'; modeUI(); }
+  await tryModel(); S.set.src = sampleAt; save(); select('model');
+};
+/* a .tuber from the Avatar Maker: the + tile, Load, or dropped anywhere on the app. It joins your characters */
+async function openTuber(file){
+  let buf;
+  try {
+    buf = await file.arrayBuffer();
+    const t = readTuber(buf);
+    if (t.info.kind === 'billboard'){
+      if (!t.info.setup){ GRUG.toast('This 2D .tuber has no layers to edit'); return; }
+      await applySetup(t.info.setup.state || {}, t.setupBlobs());
+      GRUG.toast(t.info.name || 'Loaded', 1500); return;
+    }
+    await use3(buf);
+  }
+  catch (e) { console.warn(e); GRUG.toast("Couldn't open that .tuber"); return; }
+  const t = {id:Date.now().toString(36), name:M3.name, buf, pic:await snap3()};
+  t.url = t.pic ? URL.createObjectURL(t.pic) : '';
+  MINE.unshift(t); keepMine();
+  S.set.src = 'mine:' + t.id; save();
+  if (sel === 'model') charGrid(true);
+}
+$('tuberPick').onchange = e => { const f = e.target.files[0]; if (f) openTuber(f); };
+async function pickChar(src){
+  if (String(src) === String(S.set.src) && M3.ready) return;
+  const grid = $('chars'); grid.classList.add('busy');
+  try {
+    if (String(src).startsWith('mine:')){ const t = MINE.find(x => 'mine:' + x.id === src); if (t) await use3(t.buf); }
+    else { const list = await samples(); sampleAt = +src; await use3(await fetchFirst(list[sampleAt].file)); }
+    S.set.src = src; save();
+  } catch (e) { console.warn(e); GRUG.toast("Couldn't load that character"); }
+  grid.classList.remove('busy'); charGrid(true);
+}
+function removeMine(id){
+  const i = MINE.findIndex(t => t.id === id); if (i < 0) return;
+  const [t] = MINE.splice(i, 1); if (t.url) URL.revokeObjectURL(t.url); keepMine();
+  if (S.set.src === 'mine:' + id) pickChar(0); else charGrid(true);
+}
+/* the grid in the character's menu: +, yours, then the free ones */
+function charGrid(on){
+  const g = $('chars'); g.hidden = !on; popEl.classList.toggle('wide', on); if (!on) return;
+  const top = g.scrollTop; g.innerHTML = '';
+  const tile = (label, src, pic, onX) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ch' + (String(src) === String(S.set.src) ? ' on' : '');
+    const im = pic ? Object.assign(document.createElement('img'), {src:pic, alt:''}) : Object.assign(document.createElement('div'), {className:'ph', innerHTML:GRUG.icon('person')});
+    const sp = document.createElement('span'); sp.textContent = label; b.append(im, sp); b.title = label;
+    b.onclick = () => pickChar(src);
+    if (onX){ const x = document.createElement('span'); x.className = 'x'; x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Remove ' + label); x.innerHTML = GRUG.icon('cross');
+      x.onclick = e => { e.stopPropagation(); onX(); }; b.append(x); }
+    g.append(b);
+  };
+  const add = document.createElement('button'); add.type = 'button'; add.className = 'ch imp'; add.setAttribute('aria-label', 'Import a .tuber');
+  add.innerHTML = '<div class="ph">' + GRUG.icon('plus') + '</div><span>Import</span>';
+  add.onclick = () => { $('tuberPick').value = ''; $('tuberPick').click(); };
+  g.append(add);
+  MINE.forEach(t => tile(t.name.split(' the ')[0], 'mine:' + t.id, t.url, () => removeMine(t.id)));
+  const base = SAMPLE_BASES[location.protocol === 'file:' ? 1 : 0];
+  (SAMPLES || []).forEach((it, i) => tile(it.name.split(' the ')[0], i, new URL(it.preview, base).href));
+  if (!SAMPLES) samples().then(() => { if (sel === 'model') charGrid(true); }).catch(() => {});
+  g.scrollTop = top;
+}
+function art3(){   // the samples' pictures on the 3D cover and the card
+  samples().then(list => {
+    $('c3d').src = new URL(list[0].preview, SAMPLE_BASES[location.protocol === 'file:' ? 1 : 0]).href;
+    $('go3dArt').innerHTML = '';
+    list.forEach(it => { const i = document.createElement('img'); i.alt = ''; i.src = new URL(it.preview, SAMPLE_BASES[location.protocol === 'file:' ? 1 : 0]).href; $('go3dArt').append(i); });
+  }).catch(() => {});
+}
+function askMode(){
+  const c = $('choose');
+  c.querySelectorAll('.g-item').forEach(b => b.classList.toggle('last', b.dataset.m === S.set.mode));
+  const cv2 = $('c2d'), fr = avatarFrame('neutral', 'closed', 500);
+  if (fr){ const x = cv2.getContext('2d'), k = Math.min(cv2.width / fr.width, cv2.height / fr.height) * .9;
+    x.clearRect(0, 0, cv2.width, cv2.height); x.drawImage(fr, (cv2.width - fr.width * k) / 2, cv2.height - fr.height * k - 10, fr.width * k, fr.height * k); }
+  c.hidden = false;
+  return new Promise(res => c.querySelectorAll('.g-item').forEach(b => b.onclick = () => { c.hidden = true; res(b.dataset.m); }));
+}
+
+/* ---------- a game character: the 2D avatar as a standing billboard .tuber ----------
+   The avatar as it stands (no tracking, no hop), drawn once per face (neutral, blink, talk, talk_blink), on a quad
+   5 studs tall with its feet at y = 0, facing -Z like the R6 characters. GRUG_tuber says kind "billboard": a game turns
+   it about the up axis to face the camera, so its bottom stays on the ground. */
+function avatarFrame(eyesK, mouthK, H0){
+  const b = S.parts.body, bi = first('body.main'), e = S.parts.eyes, m = S.parts.mouth;
+  const ev = poolFor('eyes', eyesK)[0], mv = poolFor('mouth', mouthK)[0], ep = first('eyes.neutral'), mp = first('mouth.closed');
+  const B = new DOMMatrix().rotate(b.r);
+  const items = [[bi, B, 1], [ev, B.translate(e.x, e.y).rotate(e.r).scale(e.s * e.fit), ep.h / ev.h], [mv, B.translate(m.x, m.y).rotate(m.r).scale(m.s * m.fit), mp.h / mv.h]];
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  items.forEach(([img, M, f]) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, c]) => { const q = M.transformPoint(new DOMPoint(a * img.w * f / 2, c * img.h * f / 2)); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }));
+  const k = H0 / Math.max(x1 - x0, y1 - y0), cvs = document.createElement('canvas');
+  cvs.width = Math.ceil((x1 - x0) * k); cvs.height = Math.ceil((y1 - y0) * k);
+  const x = cvs.getContext('2d');
+  items.forEach(([img, M, f]) => { x.setTransform(new DOMMatrix().scale(k).translate(-x0, -y0).multiply(M)); x.drawImage(img.src, -img.w * f / 2, -img.h * f / 2, img.w * f, img.h * f); });
+  return cvs;
+}
+/* read a .tuber: its JSON, its GRUG_tuber block, and (2D) the pictures of its setup */
+function readTuber(buf){
+  const u8 = new Uint8Array(buf), dv = new DataView(buf);
+  if (dv.getUint32(0, true) !== 0x46546C67) throw new Error('not a .tuber');
+  const n = dv.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(u8.subarray(20, 20 + n)));
+  const info = j.extensions && j.extensions.GRUG_tuber; if (!info) throw new Error('not a .tuber');
+  const bin = u8.subarray(28 + n);
+  const blobOf = r => { const v = j.bufferViews[r.bufferView]; return new Blob([bin.slice(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength)], {type:r.mimeType || 'image/png'}); };
+  const setupBlobs = () => { const out = {}, im = (info.setup && info.setup.images) || {}; for (const k in im) out[k] = im[k].map(blobOf); return out; };
+  return {j, info, setupBlobs};
+}
+async function billboardTuber(){
+  const faces = {neutral:['neutral', 'closed'], blink:['blink', 'closed'], talk:['neutral', 'open'], talk_blink:['blink', 'open']};
+  const fr = {}; for (const k in faces) fr[k] = avatarFrame(faces[k][0], faces[k][1], 1024);
+  // one crop for all four: the drawn pixels of any of them
+  const w = fr.neutral.width, h = fr.neutral.height; let x0 = w, y0 = h, x1 = 0, y1 = 0;
+  for (const k in fr){ const d = fr[k].getContext('2d').getImageData(0, 0, w, h).data;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 8){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+  const cw = x1 - x0 + 1, ch = y1 - y0 + 1, hs = 5, ws = hs * cw / ch;
+  const pngs = [];
+  for (const k of Object.keys(faces)){ const c = document.createElement('canvas'); c.width = cw; c.height = ch; c.getContext('2d').drawImage(fr[k], -x0, -y0);
+    pngs.push(new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer())); }
+  const pos = new Float32Array([ws / 2, 0, 0, -ws / 2, 0, 0, -ws / 2, hs, 0, ws / 2, hs, 0]);   // picture's left on +X: the character's right hand, as R6
+  const nor = new Float32Array([0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1]);
+  const uv = new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]), idx = new Uint16Array([0, 2, 1, 0, 3, 2]);
+  const parts = [], views = [], acc = []; let len = 0;
+  // the editable setup: every custom layer picture (and the background picture), by key, then the settings
+  const setupImages = {}, srcBytes = async blob => new Uint8Array(await blob.arrayBuffer());
+  const view = (u8, target) => { const pad = (4 - len % 4) % 4; if (pad){ parts.push(new Uint8Array(pad)); len += pad; } parts.push(u8); views.push(Object.assign({buffer:0, byteOffset:len, byteLength:u8.byteLength}, target ? {target} : {})); len += u8.byteLength; return views.length - 1; };
+  const bytes = a => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
+  acc.push({bufferView:view(bytes(pos), 34962), componentType:5126, count:4, type:'VEC3', min:[-ws / 2, 0, 0], max:[ws / 2, hs, 0]});
+  acc.push({bufferView:view(bytes(nor), 34962), componentType:5126, count:4, type:'VEC3'});
+  acc.push({bufferView:view(bytes(uv), 34962), componentType:5126, count:4, type:'VEC2'});
+  acc.push({bufferView:view(bytes(idx), 34963), componentType:5123, count:6, type:'SCALAR'});
+  for (const k of KEYS) if (isCustom(k)) setupImages[k] = await Promise.all(IMG[k].map(async e => ({bufferView:view(await srcBytes(e.blob)), mimeType:e.blob.type || 'image/png'})));
+  if (BG) setupImages.bg = [{bufferView:view(await srcBytes(BG.blob)), mimeType:BG.blob.type || 'image/png'}];
+  const state = clone(S); delete state.set.micId; delete state.set.camId;
+  const names = Object.keys(faces), images = [], textures = [], materials = [];
+  names.forEach((n, i) => { images.push({bufferView:view(pngs[i]), mimeType:'image/png', name:'Face_' + n}); textures.push({source:i, sampler:0});
+    materials.push({name:'Face_' + n, pbrMetallicRoughness:{baseColorTexture:{index:i}, metallicFactor:0, roughnessFactor:1}, alphaMode:'MASK', alphaCutoff:.5, doubleSided:true, extensions:{KHR_materials_unlit:{}}}); });
+  const j = {asset:{version:'2.0', generator:'GrugTuber', extras:{units:'1 unit = 1 stud; 5 studs tall, feet at y = 0, facing -Z'}},
+    extensionsUsed:['KHR_materials_variants', 'KHR_materials_unlit', 'GRUG_tuber'], extensionsRequired:['GRUG_tuber'],
+    extensions:{KHR_materials_variants:{variants:names.map(name => ({name}))},
+      GRUG_tuber:{version:2, kind:'billboard', app:'GrugTuber', name:'My GrugTuber', faces:names, height:hs, width:ws, billboard:'yaw', base:'bottom',
+        setup:{v:1, state, images:setupImages},
+        about:'A 2D GrugTuber character (grugdigital.com/grugtuber/). Games: turn it about +Y to face the camera and swap faces with KHR_materials_variants. GrugTuber: setup holds every layer picture, to edit it again.'}},
+    scene:0, scenes:[{name:'GrugTuber', nodes:[0]}], nodes:[{name:'Billboard', mesh:0}],
+    meshes:[{name:'Billboard', primitives:[{attributes:{POSITION:0, NORMAL:1, TEXCOORD_0:2}, indices:3, material:0,
+      extensions:{KHR_materials_variants:{mappings:names.map((n, i) => ({material:i, variants:[i]}))}}}]}],
+    materials, textures, images, samplers:[{magFilter:9729, minFilter:9987, wrapS:33071, wrapT:33071}],
+    accessors:acc, bufferViews:views, buffers:[{byteLength:0}]};
+  while (len % 4){ parts.push(new Uint8Array(1)); len++; }
+  j.buffers[0].byteLength = len;
+  let js = new TextEncoder().encode(JSON.stringify(j)); const jl = js.length + (4 - js.length % 4) % 4;
+  const out = new Uint8Array(28 + jl + len), dv = new DataView(out.buffer);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, out.length, true); dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true);
+  out.set(js, 20); out.fill(32, 20 + js.length, 20 + jl); dv.setUint32(20 + jl, len, true); dv.setUint32(24 + jl, 0x004E4942, true);
+  let o = 28 + jl; parts.forEach(p => { out.set(p, o); o += p.byteLength; });
+  return new Blob([out], {type:'application/vnd.grugdigital.tuber'});
+}
+window.GrugTuberBillboard = billboardTuber;   // for tests
+if (window.GRUGTUBER_WEB){   // the itch.io copy: everything works, nothing is kept
+  const n = document.createElement('div'); n.className = 'webnote';
+  n.innerHTML = '<a class="g-sticker" data-g-accent="lime" href="https://grugdigital.com/grugtuber/" target="_blank" rel="noopener"><span>Want to save your character?</span><b>Get the desktop &amp; mobile app</b></a>';
+  document.body.append(n);
+}
+
+/* ---------- boot ---------- */
+(async () => {
+  Object.keys(DEFAULT_ART).forEach(setDefault);
+  try {
+    const st = await DB.get('state');
+    if (st){
+      if ((st.v || 1) < 2 && st.set && st.set.bg === '#00FF00') st.set.bg = '#FFFFFF';   // the old green default becomes white
+      S = merge(clone(DEF), st); S.v = 2;
+    }
+    for (const k of KEYS){
+      const list = await decodeAll(asList(await DB.get('img:' + k)));
+      if (list.length) IMG[k] = list;
+    }
+    BG = (await decodeAll(asList(await DB.get('img:bg')).slice(0, 1)))[0] || null;
+  } catch (e) {}
+  if (S.set.bgImg && !BG) S.set.bgImg = false;
+  await loadMine();
+  Object.assign(POPSZ, S.set.popSz || {}); panelWidth(S.set.panelW || 352);
+  GRUG.favicon('light');
+  syncUI(); modeUI(); art3();
+  requestAnimationFrame(loop);
+  const m = await askMode();
+  setPanel(true);
+  await setMode(m);
+  if (S.set.mic) startMic();
+  if (S.set.cam) startCam();
+})();
+}
+</script>
+</body>
+</html>
