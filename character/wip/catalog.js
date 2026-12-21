@@ -368,6 +368,7 @@ export function makeCatalog(ctx) {
     else if (t === 'extras') drawAccessories();
     else if (t === 'body') drawBody();
     else if (t === 'anim') drawAnims();
+    else if (t === 'random') drawRandom();
     document.querySelector('.wb-subbar').hidden = !$('#subtabs').childElementCount && $('#filterBtn').hidden;
     refreshAll();
   }
