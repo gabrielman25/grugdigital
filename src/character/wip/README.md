@@ -206,10 +206,12 @@ lime; the top of Accessories lists it with a cross to take it off.
 - **Randomize**: Outfit (clothes, shoes, accessories in one palette), Character (skin, body, head, face, hair), Everything,
   and one part at a time.
 
-## Play mode (Scene tab, "Play here")
+## Play mode ("Play here")
 
-Walk her round the chosen backdrop: W A S D or the arrows (relative to the camera), Shift to run, Space to jump, K to
-fall (the death; any move gets her up), Esc or Stop to leave. On a touch screen: a stick bottom left, Jump, Fall and Stop
-bottom right. She stays on the floor inside the backdrop's walls (`PLAY_AREA`: a circle or a box per backdrop; the plain
-floor grows while playing), the camera keeps its angle and follows her, and the sun's shadow follows too. The clips are
-the editor's own (idle, walk, run, jump, death), with `play.x`/`play.z` added to her place in `animate()`.
+Walk her round the chosen backdrop with the game kit's R6 controls: W A S D (or up / down) walk the way the camera faces
+and she turns to where she walks; Space jumps (hold to keep jumping); right mouse button and drag turns the camera round
+her, the wheel zooms, left / right arrows turn the camera; Shift is shift lock (the mouse held, the camera over her right
+shoulder, she faces where it looks); R respawns. Also Ctrl (held) runs, K falls over (any move gets her up), Esc or Stop
+leaves. Touch: a stick, a drag on the view turns the camera, Jump / Fall / Stop. She stays inside the backdrop's clear
+floor (its `play`, or `PLAY_AREA`); the sun's shadow follows her. The clips are the editor's own, with `play.x`/`play.z`
+added to her place in `animate()`.
