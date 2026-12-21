@@ -185,3 +185,23 @@ optional `update(dt, t)` and `dispose()`; `scenes/view.html?scene=<id>` is a tes
 
 **Soft edges** (the game kit's look): a rim that catches the sun and a little sheen (`soft()`, one shader patch) on the
 sandals, shoes, belt, head, hair and extras. Saved as `view.softEdges`.
+
+## The catalogue (Clothing and Accessories tabs) and Randomize (`catalog.js`)
+
+Laid out like a game's avatar shop: categories, the kinds in a category, a row of colours, then an endless grid of
+pictured tiles (more load as the grid's end nears: an IntersectionObserver on a sentinel). What she wears is marked in
+lime; the top of Accessories lists it with a cross to take it off.
+
+- **Clothing**: All, Tops, Bottoms, Dresses, Shoes (made pieces, `clothes.catalog`: tile n of a category is always the
+  same piece, from its own seed; pictured as flat drawings in its colours and pattern), and **Templates** (the Roblox
+  shirt and pants wardrobe and your own templates: the fallback). "Customize what she's wearing" holds the made-clothes
+  controls, pants legs, shoes, the texture look and the short-top switch.
+- **Accessories**: All, Head (Glasses, Headphones, Earrings), Neck, Waist (Belts, Keychains), Bags, Ankles, Back. The
+  studio's pieces come from its Clothing layer (`GrugAcc.catalog` in src/character/accessories.js: `find`, `item`,
+  `thumb`, `swatches`: the same pieces, names, colour swatches and pictures); belts, keychains and anklets are made here.
+- **Anklets** (`clothes.anklets`): chain, beads, pearls, cord, charm or bells, fitted round her ankle as the sliders have
+  it and riding the lower-leg bone; Left, Both or Right; up to three a side (a fourth replaces the oldest); shown only
+  barefoot or in sandals.
+- **Body**: Skin, Shape, Legs and feet, Nails and toes.
+- **Randomize**: Outfit (clothes, shoes, accessories in one palette), Character (skin, body, head, face, hair), Everything,
+  and one part at a time.

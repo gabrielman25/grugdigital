@@ -20,6 +20,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { makeClothes } from './clothes.js';
 import { makeFitPieces } from './fitpieces.js';
+import { makeCatalog } from './catalog.js';
 
 const $ = s => document.querySelector(s);
 const el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) { if (n === 'class') e.className = v; else if (n === 'style') e.style.cssText = v; else e[n] = v; } k.forEach(x => x != null && e.append(x)); return e; };
@@ -113,6 +114,7 @@ const FLARE_TOP = 0.65;
 let outlineOn = true;
 let clothes = null;        // made clothes (clothes.js), set up once the body is in
 let fitPieces = null;      // necklaces and bags fitted to her (fitpieces.js)
+let catalog = null;        // the Clothing and Accessories catalogue and the Randomize tab (catalog.js)
 const bareCv = el('canvas', { width: AW, height: AH }), bctx = bareCv.getContext('2d'), bareTex = new THREE.CanvasTexture(bareCv);
 const flareCv = el('canvas', { width: AW, height: AH }), fctx = flareCv.getContext('2d'), flareTex = new THREE.CanvasTexture(flareCv);
 const maskCv = el('canvas', { width: AW, height: AH }), mctx = maskCv.getContext('2d');
@@ -846,6 +848,7 @@ function animate() {
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('is-on', x === b));
   document.querySelectorAll('.wb-pane').forEach(p => p.classList.toggle('is-on', p.dataset.pane === b.dataset.tab));
+  if (catalog) catalog.onTab(b.dataset.tab);
 });
 const SLIDERS = {};      // key -> the range input: what Export reads and Import sets
 function slider(host, label, min, max, val, fmt, on, key) {
@@ -953,6 +956,8 @@ clothes = makeClothes({ THREE, soft, state, el, $, pills, slider, toast, body, B
     if (!o.tight) { if (o.width != null) setSlider('flare', Math.round(o.width * 100)); if (o.from != null) setSlider('flareTop', Math.round(o.from * 100)); if (o.loose != null) setSlider('flareLoose', Math.round(o.loose * 100)); setSlider('flareLen', 100); }
     showFlare(); } });
 clothes.buildUI($('#madeClothes'));
+catalog = makeCatalog({ el, $, clothes, toast, setSlider, sliders: () => SLIDERS, rebuild: () => rebuild(), getFrame: () => { try { return W; } catch (e) { return null; } } });
+catalog.onTab('clothes');
 fitPieces = makeFitPieces({ THREE, state, body, B, root, morphed, ramp, outlineMat, OUTLINE, soft, styleTree, AW, CLEAR_X,
   getFrame: () => { try { return W; } catch (e) { return null; } }, torsoFit: () => torsoA.fit, outlineOn: () => outlineOn, rebuild: () => rebuild() });
 const shortBtn = pills($('#shortToggle'), [['on', 'Short top, high pants']], state.shortTop ? 'on' : null, (v, on) => { state.shortTop = on; paintAtlas(); }, true)[0];

@@ -775,6 +775,9 @@ export function makeClothes(ctx) {
     async importDesign(d) { if (!d || d.kind !== 'grug-made-clothes') return; await load(); apply(JSON.parse(JSON.stringify(d)), true); },
     random: async (seed, scheme) => { await load(); apply(randomDesign(seed ?? ((Math.random() * 2 ** 31) | 0), scheme), true); return design; },
     surprise: async seed => { await load(); await surprise(seed ?? ((Math.random() * 2 ** 31) | 0)); return design; },
+    reapply: () => { if (design) apply(design, true); },
+    // new accessories in the outfit's palette (or a fresh palette when there's no made outfit)
+    async surpriseExtras(seed) { await load(); const r = rngOf(seed || 1), P = design && design.palette || makePalette(r, wpick(r, SCHEME_W)); await wearExtras(await randomExtras(r, P)); },
     get design() { return design; }
   };
 }
