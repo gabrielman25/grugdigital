@@ -58,7 +58,7 @@ export function makeCatalog(ctx) {
     for (let i = thumbQ.length - 1; i >= 0; i--) if (!thumbQ[i][1].isConnected) thumbQ.splice(i, 1);
     const k = thumbQ.findIndex(q => onScreen(q[1], pr)); if (k < 0) { thumbBusy = false; return; }   // only what is on screen; the rest when it scrolls in
     const [fn, box] = thumbQ.splice(k, 1)[0];
-    Promise.resolve(fn()).then(fill).then(url => { if (url && box.isConnected) show(box, url); })
+    (ctx.schedule || (f => Promise.resolve(f())))(fn).then(fill).then(url => { if (url && box.isConnected) show(box, url); })
       .catch(() => {}).finally(() => { thumbBusy = false; setTimeout(pumpThumbs, 110); });
   }
   // made pieces are pictured on her: a few at a time, put on and shot off screen (shootBatch), tiles on screen first
@@ -72,12 +72,12 @@ export function makeCatalog(ctx) {
     const pane = document.querySelector('.wb-pane.is-on'), pr = pane && pane.getBoundingClientRect();
     shotQ.sort((a, b) => onScreen(b[1], pr) - onScreen(a[1], pr));
     if (!onScreen(shotQ[0][1], pr)) return;                     // nothing on screen waits: the rest come when they scroll into view
-    const batch = shotQ.splice(0, 2).filter(b => onScreen(b[1], pr)); shotBusy = true;
-    setTimeout(() => {
-      let urls = []; try { urls = shootBatch(batch.map(b => b[0])); } catch (e) { console.warn('pictures', e); }
+    const batch = shotQ.splice(0, 1).filter(b => onScreen(b[1], pr)); shotBusy = true;
+    (ctx.schedule || (f => Promise.resolve(f())))(() => shootBatch(batch.map(b => b[0]))).then(got => {
+      const urls = got || [];
       batch.forEach(([it, box], i) => { const u = urls[i]; if (u) { shotCache.set(keyOf(it), u); if (shotCache.size > 600) shotCache.delete(shotCache.keys().next().value); show(box, u); } else box.append(cc.thumb(it)); });
-      shotBusy = false; setTimeout(pumpShots, 140);
-    }, 30);
+      shotBusy = false; setTimeout(pumpShots, 40);
+    });
   }
   const onScreen = (box, pr) => { if (!pr) return 0; const r = box.getBoundingClientRect(); return r.bottom > pr.top - 200 && r.top < pr.bottom + 200 ? 1 : 0; };
   const show = (box, url) => { if (box.querySelector('img:not(.wb-skel)')) return; box.textContent = ''; const im = new Image(); im.alt = ''; im.src = url; box.append(im); };
@@ -314,7 +314,7 @@ export function makeCatalog(ctx) {
       const row = el('div', { class: 'wb-worn-list' }); host.append(row);
       for (const it of list) {
         const pic = el('div', { class: 'wb-worn-pic' }), x = el('button', { class: 'wb-worn-x', title: 'Take it off', 'aria-label': 'Take off ' + it.label, innerHTML: '<i data-g-icon="cross"></i>' });
-        const u = host.offsetParent ? wornPic(it) : null; if (u) { const im = new Image(); im.alt = ''; im.src = u; pic.append(im); } else pic.append(skeleton(it.kind));
+        const u = wornPic(it); if (u) { const im = new Image(); im.alt = ''; im.src = u; pic.append(im); } else pic.append(skeleton(it.kind));
         x.onclick = async e => { e.stopPropagation(); if (!(await ask(`Do you really want to take off the ${it.label.toLowerCase()}?`))) return;
           try { await it.off(); } catch (er) { console.warn(er); } setTimeout(refreshAll, 300); };
         row.append(el('div', { class: 'wb-worn-card', title: it.label }, pic, x, el('span', { textContent: it.label })));
@@ -377,8 +377,8 @@ export function makeCatalog(ctx) {
     if (animBusy || !animQ.length) return; animBusy = true;
     if ($('#status').textContent && (pumpAnims.n = (pumpAnims.n || 0) + 1) < 20) { setTimeout(() => { animBusy = false; pumpAnims(); }, 400); return; }   // wait a little while her head is being rebuilt
     setTimeout(() => { const [id, p, box] = animQ.shift(); let u = animCache.get(id);
-      if (!u && box.isConnected) { try { u = ctx.shootPose(id === 'none' ? 'idle' : id, p); if (u) animCache.set(id, u); } catch (e) { console.warn(e); } }
-      if (u) show(box, u); animBusy = false; pumpAnims(); }, 140);
+      const done = v => { if (v) { animCache.set(id, v); show(box, v); } animBusy = false; pumpAnims(); };
+      if (u) done(u); else if (!box.isConnected) done(null); else (ctx.schedule || (f => Promise.resolve(f())))(() => ctx.shootPose(id === 'none' ? 'idle' : id, p)).then(done); }, 60);
   }
 
   // ---------- Randomize ----------
@@ -429,7 +429,7 @@ export function makeCatalog(ctx) {
   }
   document.body.dataset.mode = 'shop';
   document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => {
-    document.querySelectorAll('#modeSeg button').forEach(x => x.classList.toggle('is-on', x === b)); document.body.dataset.mode = b.dataset.mode;
+    document.querySelectorAll('#modeSeg button').forEach(x => x.classList.toggle('is-on', x === b)); document.body.dataset.mode = b.dataset.mode; drawWearing();
     const sub = document.body.dataset.mode === 'shop'; $('#subtabs').style.visibility = sub || tab === 'body' ? '' : 'hidden'; $('#filterBtn').style.visibility = sub ? '' : 'hidden'; if (!sub) $('#filters').hidden = true;
   });
   $('#filterBtn').onclick = () => { const f = $('#filters'); f.hidden = !f.hidden; $('#filterBtn').classList.toggle('is-on', !f.hidden); };

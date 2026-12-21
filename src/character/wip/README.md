@@ -326,3 +326,9 @@ are her wearing each piece, shot off screen (`shoot()` in wip.js, `shootBatch` i
   screen.
 - **Earrings** (`lowerEarrings`): moved down below her hair at the sides, never lower than the lower part of the head.
 - "Customize" is called **Fine-tune selection**.
+- **Her frame rate first** (`schedule`, `runJobs` in wip.js): the catalogue's pictures are drawn by the same renderer
+  as her, so they wait in a queue and run one at a time, only on a frame with time to spare, never two frames running
+  (a job never waits past 1.5 s). The catalogue fills in slower; she stays smooth.
+- **Stop motion** (`STOP`, on by default at 12 fps; Scene, Backgrounds, "Animation frame rate", 5 to 60, kept in
+  `localStorage 'grug.newbody.fps'`): her animations step at that rate and her pose is reused between steps. Only the
+  animation steps: where she is, her turn and the camera stay smooth. Pictures, baking and posing are exact.

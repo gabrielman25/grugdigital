@@ -51,7 +51,7 @@ export function build(THREE, opts = {}) {
         return mix(a, b, f); }
       void main(){
         vec3 d = normalize(vDir); float u = atan(d.x, d.z) / 6.2831853 + 0.5, v = d.y * 0.5 + 0.5;
-        vec2 uv = vec2(u * 3.0, v);
+        vec2 uv = vec2(u * 12.0, v * 4.0);   // about as many repeats across the view as a flat screen-sized pattern
         float line = floor(gl_FragCoord.y / 2.0);
         float shA = wA.x * sin(uv.y * wA.y + t * wA.z) * (interlace > 0.5 && mod(line, 2.0) < 1.0 ? -1.0 : 1.0);
         float shB = wB.x * sin(uv.y * wB.y - t * wB.z);

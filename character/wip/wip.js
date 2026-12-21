@@ -910,7 +910,24 @@ function reactLayer(D) {
   ANIM.forEach((n, i) => { const q = B(n).quaternion; q.copy(was[i].slerp(q.clone(), w)); });
 }
 function ground(bob) { root.position.y = (state.sandals && sole ? standLift : FLOOR_LIFT) + bob; }
+// ---- stop motion (the owner's call, on by default): her animations step at a low frame rate (STOP.fps, 5 to 60, in
+// Scene, Backgrounds), so between steps her pose is reused and nothing is worked out again. Only the animation steps:
+// where she is, her turn and the camera stay smooth every frame. Pictures, baking and posing are always exact.
+const STOP = { fps: 12 }; try { const v = +localStorage.getItem('grug.newbody.fps'); if (v >= 5 && v <= 60) STOP.fps = v; } catch (e) {}
+let stopLast = null;
 function animate() {
+  if (baking || react.shooting || pose.custom || STOP.fps >= 60) { stopLast = null; return animateFull(); }
+  const q = x => Math.floor((x || 0) * STOP.fps + 1e-6) / STOP.fps, py = play.on ? play.y : 0;
+  const key = [pose.clip, q(pose.t), react.kind, q(react.t), body.morphTargetInfluences.join(), state.footwear, sandal ? sandal.heel : 0, pose.hands, clothes ? clothes.armsOut() : 0, play.dead].join('|');
+  if (stopLast && stopLast.key === key) {     // the same step: only her place and turn follow
+    root.rotation.y = (pose.yaw0 || 0) + stopLast.yaw; root.position.x = play.x + stopLast.dx; root.position.z = play.z + stopLast.dz;
+    root.position.y = stopLast.y + (py - stopLast.py); root.updateMatrixWorld(true); return;
+  }
+  const t = pose.t, rt = react.t; pose.t = q(t); react.t = q(rt);
+  try { animateFull(); } finally { pose.t = t; react.t = rt; }
+  stopLast = { key, yaw: root.rotation.y - (pose.yaw0 || 0), dx: root.position.x - play.x, dz: root.position.z - play.z, y: root.position.y, py };
+}
+function animateFull() {
   root.rotation.order = 'YXZ'; root.scale.set(1, 1, 1);
   censor.place(); censor.show();
   { const c = CLIPS[pose.clip], pp = c ? (c.loop || pose.t < c.dur ? (pose.t % c.dur) / c.dur : 1) : 0;
@@ -1100,7 +1117,7 @@ clothes = makeClothes({ THREE, soft, state, el, $, pills, slider, toast, body, B
     if (!o.tight) { if (o.width != null) setSlider('flare', Math.round(o.width * 100)); if (o.from != null) setSlider('flareTop', Math.round(o.from * 100)); if (o.loose != null) setSlider('flareLoose', Math.round(o.loose * 100)); setSlider('flareLen', 100); }
     showFlare(); } });
 clothes.buildUI($('#madeClothes'));
-catalog = makeCatalog({ state: () => state, shootNow: k => shootNow(k), swordHeld: () => sword.held(), studioSet: o => studioSet(o), studioGet: () => S && S.get(), studioOpts: () => opts, el, $, clothes, toast, shootBatch: items => shootBatch(items), shootPose: (c, p) => shootPose(c, p), shootBlanks: k => shootBlanks(k), clips: () => CLIPS, pickClip: id => animUI.pick(id), currentClip: () => pose.clip, setSlider, sliders: () => SLIDERS, rebuild: () => rebuild(), getFrame: () => { try { return W; } catch (e) { return null; } } });
+catalog = makeCatalog({ schedule, state: () => state, shootNow: k => shootNow(k), swordHeld: () => sword.held(), studioSet: o => studioSet(o), studioGet: () => S && S.get(), studioOpts: () => opts, el, $, clothes, toast, shootBatch: items => shootBatch(items), shootPose: (c, p) => shootPose(c, p), shootBlanks: k => shootBlanks(k), clips: () => CLIPS, pickClip: id => animUI.pick(id), currentClip: () => pose.clip, setSlider, sliders: () => SLIDERS, rebuild: () => rebuild(), getFrame: () => { try { return W; } catch (e) { return null; } } });
 catalog.onTab('all');
 sword = makeSword({ THREE, body, B, pose });
 { const host = $('#swordRow'); if (host) pills(host, [['hand', 'In her hand'], ['back', 'On her back']], sword.inHand() ? 'hand' : 'back', v => sword.setHand(v === 'hand')); }
@@ -1185,6 +1202,8 @@ const softBtn = pills($('#viewToggles'), [['soft', 'Soft edges']], 'soft', (v, o
 { const { sounds } = await import('./feel.js');   // the editor's soft UI sounds (feel.js): on unless turned off here
   const host = el('div', { class: 'wb-group' }, el('span', { class: 'g-field-label', textContent: 'Sounds' })), row = el('div', { class: 'wb-pills' }); host.append(row); $('#playRow').parentNode.append(host);
   pills(row, [['on', 'On'], ['off', 'Off']], sounds.on ? 'on' : 'off', v => sounds.set(v === 'on')); }
+{ const host = el('div', { class: 'wb-group' }, el('span', { class: 'g-field-label', textContent: 'Animation frame rate' })); $('#playRow').parentNode.append(host);
+  slider(host, 'Stop motion', 5, 60, STOP.fps, v => v >= 60 ? 'Smooth' : v + ' fps', v => { STOP.fps = v; stopLast = null; try { localStorage.setItem('grug.newbody.fps', v); } catch (e) {} }, 'animFps'); }
 
 // ---------- backdrops: plain, the three scenes (scenes/<id>.js) and a chroma key in any colour ----------
 const BACKDROPS = [['plain', 'Plain'], ['studio', 'Photo studio'], ['city', 'City centre'], ['park', 'Park trail'], ['beach', 'Beach'], ['dream', 'Dream'], ['chroma', 'Chroma key']];
@@ -1699,8 +1718,23 @@ $('#stats').textContent = `${bodyParts.reduce((t, m) => t + m.geometry.index.cou
 status('');
 const clock = new THREE.Clock();
 window.__wip = { panel: () => panel, body: () => body, clothes: () => clothes, poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
-  render: () => { animate(); controls.update(); renderer.render(scene, camera); }, react, reactTo, setSlider };
+  render: () => { animate(); controls.update(); renderer.render(scene, camera); }, react, reactTo, setSlider, shootNow: k => shootNow(k) };
+// ---- her frame rate comes first: the catalogue's heavy work (its pictures are drawn by this same renderer) waits in a
+// queue and runs one job at a time, only on a frame that had time to spare, and never two frames running. The catalogue
+// may fill in slower; she keeps moving smoothly.
+const jobs = []; let jobGap = 0, lastFrame = 0;
+function schedule(fn) { return new Promise(res => jobs.push([fn, res, performance.now()])); }
+function runJobs(t0) {
+  const now = performance.now(), frameGap = now - lastFrame; lastFrame = now;
+  if (jobGap > 0) { jobGap--; return; }
+  if (!jobs.length || play.on) return;
+  if ((frameGap > 26 || now - t0 > 7) && now - jobs[0][2] < 1500) { jobGap = 2; return; }   // she's already behind: wait (but a job never waits past 1.5 s)
+  const [fn, res] = jobs.shift(); let out = null;
+  try { out = fn(); } catch (e) { console.warn('job', e); }
+  res(out); jobGap = 2;                                     // then at least two frames just for her
+}
 renderer.setAnimationLoop(() => {
+  const t0 = performance.now();
   const dt = Math.min(clock.getDelta(), 0.1);
   if (clothes) clothes.tick(dt);
   if (fitPieces) try { fitPieces.tick(dt); } catch (e) {}
@@ -1724,4 +1758,5 @@ renderer.setAnimationLoop(() => {
   animate();
   if (poseMode) for (const d of dots) { d.userData.bone.getWorldPosition(_wp); d.position.copy(_wp); }
   controls.update(); renderer.render(scene, camera);
+  runJobs(t0);
 });
