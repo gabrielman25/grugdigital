@@ -1547,9 +1547,17 @@ if (window.GRUGTUBER_WEB){   // the itch.io copy: everything works, nothing is k
   GRUG.favicon('light');
   syncUI(); modeUI(); art3();
   requestAnimationFrame(loop);
-  const m = await askMode();
-  setPanel(true);
-  await setMode(m);
+  // a model handed over by the VTuber & 3D Character Maker on this site (/character/vtuber/, Go live): it opens in 3D
+  // and joins your characters, with no question first
+  const inbox = await DB.get('inbox');
+  if (inbox && inbox.buf){
+    DB.del('inbox'); setPanel(true);
+    await openTuber(new File([inbox.buf], (inbox.name || 'My character') + '.tuber'));
+  } else {
+    const m = await askMode();
+    setPanel(true);
+    await setMode(m);
+  }
   if (S.set.mic) startMic();
   if (S.set.cam) startCam();
 })();

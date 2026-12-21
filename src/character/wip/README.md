@@ -341,3 +341,19 @@ are her wearing each piece, shot off screen (`shoot()` in wip.js, `shootBatch` i
   fan of triangles to its middle (the opening's edge found on the foot mesh, the middle vertex averaging the edge's
   shape keys so it follows the sliders, and carried by the same bones), so even where the leg's edge misses the foot
   there is nothing to look into. The owner's stopgap for now; a proper joint of leg and foot is still to do.
+
+## Layers made on top of this page (December 2026: `/character/vtuber/`)
+
+The VTuber & 3D Character Maker (`character/vtuber/`, read its README) loads this page's scripts through a `<base>` tag:
+one engine, two pages. What it needs from here, all invisible on this page:
+
+- `window.__wip` also gives `THREE`, `scene`, `root`, `headAnchor()` / `torsoAnchor()` (where the studio's head and torso
+  pieces sit), `styleTree`, `soft`, `ramp`, `outlineMat`, `OUTLINE`, `morphed`, `outlineOn()`, `studioFrame()`,
+  `rest()`, `setShoes(o)` / `getShoes()` (shoes as plain data), `shoot(frame)` (a catalogue picture; a frame can name a
+  bone to centre on with `at`, `dx`/`dy`/`dz`, `size`, `yaw`, `pitch`), `schedule(fn)` (the catalogue's job queue),
+  `sampleClip(id, n, extra)` (a clip frame by frame at full precision, with an optional pose on top: the files' clips)
+  and `shoeInfo()` (what the shoe and foot shaders do, for files that can't carry shaders).
+- `clothes.skirtMesh()`: the skirt as built now (the apron is a skin over it).
+- **`window.__wipLayers`** (`{ key: { save, load } }`): Export writes each layer's `save()` under its key, Import calls
+  every layer's `load(value or null, file)`.
+- **Start fresh** sends a `wip:fresh` event, so layers take theirs off too.

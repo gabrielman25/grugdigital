@@ -10,7 +10,8 @@ One file for a Grug character, 2D or 3D, that every Grug app reads:
 In both apps the face follows the mic (talk) and blinks. Character packs are folders of `.tuber` files.
 
 Who writes them: GrugTuber's **Save** (2D, or the 3D one in use), the Avatar Maker's **GrugTuber VTuber (.tuber)**
-download (3D, `src/avatar-maker/app.js`), and `src/grugtuber/samples.py` (the free 3D samples).
+download (3D, `src/avatar-maker/app.js`), `src/grugtuber/samples.py` (the free 3D samples), and the VTuber & 3D
+Character Maker's **.tuber** and **Go live** (3D, kind `rig`: `character/vtuber/tuber.js`).
 Who reads them: GrugTuber (`readTuber` in `app.template.html`, `load3` in `three-mode.js`) and the Wizard Arcade
 (the `tuber` script in `src/wizard-arcade/wizard-arcade.html`). Change this page with any of them.
 
@@ -83,6 +84,26 @@ An R6 rig in nodes named `HumanoidRootPart` > `Torso` > `Head`, `Right Arm`, `Le
 part's node origin is its joint (shoulders, hips, neck). Anything else (hair, hats, accessories) is a mesh under the
 part it moves with. The `HumanoidRootPart` material is hidden. Animation clips: `head` names the head node, `idle` and
 `talk` name the clips GrugTuber blends between (`Idle_Loop`, `Idle_Talking_Loop`); games may use their own walk.
+
+### 3D: `kind: "rig"`
+
+A skinned character (the VTuber & 3D Character Maker's, `/character/vtuber/`): meshes skinned to a skeleton, 1 unit = 1
+stud, facing -Z, the origin in the chest so it frames like an R6 (hips to the top of the hair is 3.8 studs).
+
+| key | |
+| --- | --- |
+| `head` | the head bone's name (`head`): GrugTuber turns it to look at the audience |
+| `torso` | the torso bone's name (`chest`): it leans a little with the head |
+| `idle`, `talk` | the two clips (`Idle_Loop`, `Idle_Talking_Loop`) |
+| `look` | `"model"`: a bone's own axes point anywhere, so readers turn the look into the model's axes first (GrugTuber: the bone's turn at rest, `B⁻¹ q B`) |
+
+The faces are the same four materials and variants as an R6's, on the head's face. Readers never cull the skinned
+meshes. **The Wizard Arcade does not read kind `rig` yet**: its reader draws R6 parts, finds none and says the file
+is not a .tuber.
+
+GrugTuber also opens a model handed over on the same site: a page puts `{ buf, name }` in GrugTuber's IndexedDB
+(`grugtuber`, store `kv`, key `inbox`) and opens `/grugtuber/app`; at start GrugTuber opens it in 3D, adds it to your
+characters and deletes the key.
 
 ## Making a pack
 

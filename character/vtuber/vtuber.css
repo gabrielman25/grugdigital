@@ -1,0 +1,29 @@
+/* The VTuber / OC Maker's own pieces over the new body's editor (character/wip/wip.css) */
+body[data-tab=styles]{--cat:var(--g-purple-glow);--cat-soft:#f3e8ff}
+.wb-tabs button[data-tab=styles]{background:#f3e8ff;--tabc:var(--g-purple-glow)}
+body[data-tab=styles] .wb-tabs button.is-on{color:#1F1A17}
+#ocStyles{display:flex;flex-direction:column;gap:.7rem;padding-bottom:1rem}
+.oc-styles{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}
+.oc-style{display:flex;flex-direction:column;align-items:stretch;gap:.35rem;border:0;padding:0;background:none;cursor:pointer;font-family:var(--g-font);text-align:center}
+.oc-style .oc-pic{aspect-ratio:1;border-radius:.9rem;overflow:hidden;display:grid;place-items:center;background:var(--g-surface-2);transition:transform .15s}
+.oc-style .oc-pic canvas{width:100%;height:100%;display:block}
+.oc-style b{font:700 var(--g-fs-sm)/1.1 var(--g-font);color:var(--g-text)}
+.oc-style.is-on .oc-pic{box-shadow:inset 0 0 0 4px var(--g-accent),0 0 0 2px var(--g-accent)}
+.oc-style:hover .oc-pic{transform:translateY(-2px)}
+.oc-h{margin-top:.4rem}
+.oc-busy{z-index:60}
+.oc-busy .wb-loader-bar i{transition:width .3s}
+.wb-io{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:760px){.oc-styles{gap:.4rem}.wb-io{flex-wrap:nowrap;gap:.3rem}
+.wb-io .g-btn:not(#tuberLive){font-size:0;gap:0;padding-inline:.55rem}.wb-io .g-btn:not(#tuberLive) svg,.wb-io .g-btn:not(#tuberLive) i{width:1.05rem;height:1.05rem;font-size:1rem}}
+#ocStyles .wb-card .wb-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.oc-style .oc-pic{padding:.3rem}.oc-style .oc-pic img{width:100%;height:100%;object-fit:cover;display:block;border-radius:.65rem}
+.oc-grid{margin-top:.2rem}
+.oc-more{height:1px}
+#ocTune{display:flex;flex-direction:column;gap:1rem;padding-bottom:1.2rem}
+.oc-tune{border-radius:1rem;background:var(--cat-soft,#f3e8ff);padding:.8rem .9rem;display:flex;flex-direction:column;gap:.55rem}
+.oc-thead{display:flex;align-items:center;gap:.5rem}.oc-thead b{font:700 var(--g-fs-md,1rem)/1.2 var(--g-font)}.oc-thead .wb-sub{flex:1}
+.oc-tiles{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.45rem}
+.oc-tile{width:2.6rem;height:2.6rem;border:0;padding:0;border-radius:.5rem;overflow:hidden;cursor:pointer;box-shadow:inset 0 0 0 1px var(--g-line)}
+.oc-tile canvas{width:100%;height:100%;display:block}.oc-tile.is-on{box-shadow:0 0 0 3px var(--g-accent)}
+.oc-tune .wb-sw{display:flex;flex-wrap:wrap;gap:.3rem}.oc-tune .wb-sw button{width:1.7rem;height:1.7rem;min-width:0}

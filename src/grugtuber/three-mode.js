@@ -6,7 +6,10 @@
    - the mic: talking swaps the face to "talk" and blends the idle clip into the talking one;
    - blinks: the same random timer as 2D;
    - the head looks out at the audience: small, slow turns and tilts, a nod now and then while talking, or your own head
-     when the camera is on (Follow sets how much). The body leans a little with it. */
+     when the camera is on (Follow sets how much). The body leans a little with it.
+   - kind "rig" (a skinned character, the VTuber & 3D Character Maker's: /character/vtuber/): its head and torso are
+     bones named by info.head and info.torso, whose own axes point anywhere, so the look is turned into the model's axes
+     first (the bone's rest turn, taken when it loads); skinned meshes are never culled. */
 const T3SRC = { local: VENDOR + 'three-gltf.js', cdn: 'https://cdn.jsdelivr.net/npm/three@0.187.0/+esm', gltf: 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/GLTFLoader.js/+esm' };
 let T3 = null;
 async function three(){
@@ -16,7 +19,7 @@ async function three(){
   return T3;
 }
 const M3 = window.GrugTuber3D = {ready:false, r:null, scene:null, cam:null, root:null, turn:null, model:null, mixer:null, idle:null, talk:null,
-  head:null, headQ:null, torso:null, torsoQ:null, face:null, mats:{}, hit:[], name:'', w:0, look:{y:0, p:0, r:0}, k:{y:0, p:0, r:0}, trk:0, talkW:0, box:null};
+  head:null, headQ:null, torso:null, torsoQ:null, headB:null, torsoB:null, face:null, mats:{}, hit:[], name:'', w:0, look:{y:0, p:0, r:0}, k:{y:0, p:0, r:0}, trk:0, talkW:0, box:null};
 
 function glbJSON(u8){
   const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
@@ -62,7 +65,14 @@ async function load3(buf){
   });
   Object.values(mats).forEach(x => { x.metalness = 0; });
   M3.head = m.getObjectByName(info.head || 'Head'); M3.headQ = M3.head ? M3.head.quaternion.clone() : null;
-  M3.torso = m.getObjectByName('Torso'); M3.torsoQ = M3.torso ? M3.torso.quaternion.clone() : null;
+  M3.torso = m.getObjectByName(info.torso || 'Torso'); M3.torsoQ = M3.torso ? M3.torso.quaternion.clone() : null;
+  M3.headB = M3.torsoB = null;
+  if (info.kind === 'rig'){   // a skinned character: the look in the model's axes, from each bone's turn at rest
+    m.traverse(o => { if (o.isSkinnedMesh) o.frustumCulled = false; });
+    m.updateMatrixWorld(true);
+    const inv = m.getWorldQuaternion(new T.Quaternion()).invert(), rel = o => o ? inv.clone().multiply(o.getWorldQuaternion(new T.Quaternion())) : null;
+    M3.headB = rel(M3.head); M3.torsoB = rel(M3.torso);
+  }
   M3.mixer = new T.AnimationMixer(m);
   const clip = n => n && g.animations.find(a => a.name === n);
   const idle = clip(info.idle) || clip('Idle_Loop'), talk = clip(info.talk) || clip('Idle_Talking_Loop');
@@ -77,7 +87,7 @@ function unload3(){
   M3.turn.remove(M3.model);
   M3.model.traverse(o => { if (o.isMesh){ o.geometry.dispose(); [].concat(o.material).forEach(x => { for (const k in x) if (x[k] && x[k].isTexture) x[k].dispose(); x.dispose(); }); } });
   Object.values(M3.mats).forEach(x => x.dispose());
-  M3.model = M3.mixer = M3.idle = M3.talk = M3.head = M3.face = null; M3.mats = {}; M3.hit = []; M3.ready = false;
+  M3.model = M3.mixer = M3.idle = M3.talk = M3.head = M3.face = M3.torso = M3.headB = M3.torsoB = null; M3.mats = {}; M3.hit = []; M3.ready = false;
 }
 const ease = (v, to, k) => v + (to - v) * k;
 /* the head's look: slow wandering turns that stay near the camera, or your own head when tracking */
@@ -127,8 +137,10 @@ function draw3(t, dt){
   const hq = M3.head && M3.head.quaternion.clone(), tq = M3.torso && M3.torso.quaternion.clone();
   look3(t, dt);
   const L = M3.look;
-  if (M3.head) M3.head.quaternion.multiply(new T.Quaternion().setFromEuler(new T.Euler(L.p, -L.y, -L.r, 'YXZ')));
-  if (M3.torso) M3.torso.quaternion.multiply(new T.Quaternion().setFromEuler(new T.Euler(L.p * .15, -L.y * .25, -L.r * .2, 'YXZ')));
+  // a turn in the model's axes, as a turn of this node about its own (R6 parts: the same thing; rig bones: B⁻¹ q B)
+  const turnBy = (n, B, e) => { let q = new T.Quaternion().setFromEuler(e); if (B) q = B.clone().invert().multiply(q).multiply(B); n.quaternion.multiply(q); };
+  if (M3.head) turnBy(M3.head, M3.headB, new T.Euler(L.p, -L.y, -L.r, 'YXZ'));
+  if (M3.torso) turnBy(M3.torso, M3.torsoB, new T.Euler(L.p * .15, -L.y * .25, -L.r * .2, 'YXZ'));
   // the face: talking, blinking, both, or neither
   const blinking = t < blinkEnd, name = (speaking ? 'talk' : 'neutral') + (blinking ? '_blink' : '');
   const pickM = M3.mats[name] || M3.mats[blinking ? 'blink' : 'neutral'] || M3.mats.neutral || M3.mats.open;

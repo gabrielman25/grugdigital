@@ -338,6 +338,7 @@ export function makeCatalog(ctx) {
       if (!(await ask('Take off all her clothes and accessories and start fresh?', 'Yes, start fresh', 'No'))) return;
       for (const k of ['anklets', 'belt', 'shoes', 'bottom', 'top']) try { clothes.takeOff(k); } catch (e) {}
       try { const A = studioAcc(); if (A && A.clear) { await A.clear(); rebuild(); } } catch (e) {}
+      window.dispatchEvent(new CustomEvent('wip:fresh'));   // layers on top of the page (character/vtuber/) take theirs off too
       setTimeout(refreshAll, 400); }; }
 
   // ---------- Body: one tab, a few groups ----------

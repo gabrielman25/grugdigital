@@ -47,6 +47,14 @@ of code that has since changed.
 | `agents/accessories/gen.js` stand-in body | a copy of the studio's stand-in body, changed to the Roblox cylinder head | **fork**, on purpose (CLAUDE.md: "change them together") | | the Accessory Generator |
 | piece counts `{ eyewear: 15, earrings: 10, sound: 10, necklaces: 10, purses: 8, back: 8 }` | how many of each piece exist | **typed list** in `bake_acc.py` (`HOW_MANY`), `lobby.js` and `wizard-arcade.html` (`ACC_N`) | | |
 
+### Style pieces (ears, tails, horns, wings, headbands, hair bows, hair clips, chokers, aprons)
+
+| Where | What | Kind | Read by |
+| --- | --- | --- | --- |
+| `character/styles/styles.json` | the four styles (Goth, Catgirl, Demon, Maid): colours, catalogue recipes (kinds, shape weights, colours), named pieces, full looks | **source** (December 2026) | `character/vtuber/styles.js` |
+| `character/styles/pieces.js` | the engine that makes every piece from a design (shapes, three colours, pattern, sliders, fit); patterns from `character/acc/patterns.js` through the studio | **source** | `character/vtuber/styles.js`, `character/vtuber/tuber.js` (the .glb and .tuber) |
+| the endless catalogue | piece n of a style is `random(kind, seed)` from the recipe: nothing is stored | **generated** at runtime | the Styles tab |
+
 ### Hats
 
 | Where | What | Kind | Read by |

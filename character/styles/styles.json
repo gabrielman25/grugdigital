@@ -1,0 +1,983 @@
+{
+  "about": "The one source for the character styles (goth, catgirl, demon, maid). Each style has its colours, its catalogue (which kinds of piece it offers, how often each shape comes up and the colours they are made in: character/styles/pieces.js random() turns tile n into a piece, so the catalogue is endless), its named pieces (designs, used by the looks) and its full looks (made-clothes designs from character/wip/clothes.js, shoes and named pieces; anything a look leaves out is filled from the defaults in character/vtuber/styles.js). Patterns are tile numbers in the accessory engines' pattern sheet (character/acc/patterns.js). Read character/styles/README.md. Add a style, a shape weight or a piece here, never inside an app.",
+  "version": 1,
+  "styles": [
+    {
+      "id": "goth",
+      "name": "Goth",
+      "colors": {
+        "dom": "#16161a",
+        "sec": "#3a2a55",
+        "acc": "#8a1c2b",
+        "light": "#f4f4f2",
+        "dark": "#0e0e11",
+        "metal": "#c8ccd2"
+      },
+      "card": [
+        "#2a2236",
+        "#16161a"
+      ],
+      "sign": "goth-bow",
+      "pieces": [
+        {
+          "id": "goth-choker-spikes",
+          "name": "Spiked choker",
+          "kind": "choker",
+          "col": "#16161a",
+          "col2": "#c8ccd2",
+          "shape": "spikes"
+        },
+        {
+          "id": "goth-choker-ring",
+          "name": "O-ring choker",
+          "kind": "choker",
+          "col": "#16161a",
+          "col2": "#c8ccd2",
+          "shape": "ring"
+        },
+        {
+          "id": "goth-choker-lace",
+          "name": "Lace choker",
+          "kind": "choker",
+          "col": "#16161a",
+          "col2": "#16161a",
+          "shape": "lace"
+        },
+        {
+          "id": "goth-bow",
+          "name": "Big black bow",
+          "kind": "bow",
+          "col": "#16161a",
+          "col2": "#8a1c2b",
+          "shape": "top",
+          "size": 1.1,
+          "pat": "pattern",
+          "patIdx": 99,
+          "col3": "#3a2a55"
+        },
+        {
+          "id": "goth-bow-red",
+          "name": "Crimson bow",
+          "kind": "bow",
+          "col": "#8a1c2b",
+          "col2": "#16161a",
+          "shape": "top",
+          "size": 1.1
+        },
+        {
+          "id": "goth-bats",
+          "name": "Bat hair clips",
+          "kind": "clips",
+          "col": "#16161a",
+          "col2": "#c8ccd2",
+          "shape": "bat"
+        },
+        {
+          "id": "goth-wings",
+          "name": "Little bat wings",
+          "kind": "wings",
+          "col": "#16161a",
+          "col2": "#3a2a55",
+          "shape": "bat",
+          "size": 0.65
+        }
+      ],
+      "looks": [
+        {
+          "id": "goth-lace-dress",
+          "name": "Lace dress",
+          "top": {
+            "kind": "long",
+            "main": "#16161a",
+            "acc": "#3a2a55",
+            "trim": "#f4f4f2",
+            "detail": "placket",
+            "hem": true,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "dress",
+            "main": "#16161a",
+            "acc": "#3a2a55",
+            "trim": "#f4f4f2",
+            "shape": "tiered",
+            "len": 0.5,
+            "flare": 0.3,
+            "fit": 0.2
+          },
+          "under": "#16161a",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#16161a",
+            "sole": "#0e0e11",
+            "platform": 0.8,
+            "heel": 0,
+            "bootTop": 0.55
+          },
+          "pieces": [
+            "goth-choker-spikes",
+            "goth-bow"
+          ]
+        },
+        {
+          "id": "goth-moon-skirt",
+          "name": "Moon skirt",
+          "top": {
+            "kind": "crop",
+            "main": "#16161a",
+            "acc": "#8a1c2b",
+            "trim": "#8a1c2b",
+            "hem": true,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#3a2a55",
+            "acc": "#16161a",
+            "trim": "#16161a",
+            "shape": "pleated",
+            "len": 0.32,
+            "flare": 0.5,
+            "pat": 87,
+            "patCol": "#16161a",
+            "patPx": 30
+          },
+          "under": "#16161a",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#16161a",
+            "sole": "#16161a",
+            "platform": 1,
+            "heel": 0,
+            "bootTop": 0.9
+          },
+          "pieces": [
+            "goth-choker-ring",
+            "goth-bats"
+          ]
+        },
+        {
+          "id": "goth-skull-tee",
+          "name": "Skull tee",
+          "top": {
+            "kind": "tee",
+            "main": "#16161a",
+            "acc": "#c8ccd2",
+            "trim": "#16161a",
+            "pat": 99,
+            "patCol": "#5b5466",
+            "patPx": 34
+          },
+          "bottom": {
+            "kind": "pants",
+            "main": "#3a2a55",
+            "acc": "#16161a",
+            "trim": "#16161a",
+            "detail": "sidestripe",
+            "legs": "tight"
+          },
+          "under": "#16161a",
+          "shoes": {
+            "kind": "sneakers",
+            "upper": "#16161a",
+            "sole": "#f4f4f2",
+            "platform": 0.6,
+            "heel": 0,
+            "bootTop": 0.3
+          },
+          "pieces": [
+            "goth-choker-lace",
+            "goth-wings"
+          ]
+        }
+      ],
+      "catalog": {
+        "kinds": [
+          "choker",
+          "bow",
+          "clips",
+          "wings",
+          "horns",
+          "ears"
+        ],
+        "colors": [
+          "#16161a",
+          "#3a2a55",
+          "#8a1c2b",
+          "#c4a8f5",
+          "#c8ccd2",
+          "#f4f4f2",
+          "#5b5466"
+        ],
+        "shapes": {
+          "choker": {
+            "plain": 1,
+            "spikes": 3,
+            "studs": 2,
+            "ring": 2,
+            "lace": 2,
+            "heart": 1,
+            "bow": 0.5
+          },
+          "bow": {
+            "top": 2,
+            "side": 1,
+            "back": 1.5,
+            "twin": 1
+          },
+          "clips": {
+            "bat": 3,
+            "skull": 2,
+            "moon": 2,
+            "cross": 2,
+            "star": 1
+          },
+          "wings": {
+            "bat": 3,
+            "feather": 2,
+            "butterfly": 0.7
+          },
+          "horns": {
+            "small": 1.5,
+            "ram": 1,
+            "devil": 0.6,
+            "swept": 0.6
+          },
+          "ears": {
+            "cat": 2,
+            "wolf": 1,
+            "bunny": 0.7
+          }
+        }
+      }
+    },
+    {
+      "id": "catgirl",
+      "name": "Catgirl",
+      "colors": {
+        "dom": "#ff8fc2",
+        "sec": "#fff6f2",
+        "acc": "#c4a8f5",
+        "light": "#fff6f2",
+        "dark": "#16161a",
+        "metal": "#d4af37"
+      },
+      "card": [
+        "#ffc2d6",
+        "#ff8fc2"
+      ],
+      "sign": "cat-ears-pink",
+      "pieces": [
+        {
+          "id": "cat-ears-pink",
+          "name": "Pink cat ears",
+          "kind": "ears",
+          "col": "#ff8fc2",
+          "col2": "#fff0f4",
+          "shape": "cat"
+        },
+        {
+          "id": "cat-ears-black",
+          "name": "Black cat ears",
+          "kind": "ears",
+          "col": "#16161a",
+          "col2": "#ff8fc2",
+          "shape": "cat"
+        },
+        {
+          "id": "cat-ears-white",
+          "name": "White cat ears",
+          "kind": "ears",
+          "col": "#fff6f2",
+          "col2": "#ffc2d6",
+          "shape": "cat"
+        },
+        {
+          "id": "cat-tail-pink",
+          "name": "Pink cat tail",
+          "kind": "tail",
+          "col": "#ff8fc2",
+          "col2": "#fff0f4",
+          "shape": "cat",
+          "pat": "tip",
+          "col3": "#fff6f2"
+        },
+        {
+          "id": "cat-tail-black",
+          "name": "Black cat tail",
+          "kind": "tail",
+          "col": "#16161a",
+          "col2": "#16161a",
+          "shape": "cat"
+        },
+        {
+          "id": "cat-tail-white",
+          "name": "White cat tail",
+          "kind": "tail",
+          "col": "#fff6f2",
+          "col2": "#ffc2d6",
+          "shape": "cat"
+        },
+        {
+          "id": "cat-bell-pink",
+          "name": "Bell collar",
+          "kind": "choker",
+          "col": "#ff8fc2",
+          "col2": "#d4af37",
+          "shape": "bell"
+        },
+        {
+          "id": "cat-bell-red",
+          "name": "Red bell collar",
+          "kind": "choker",
+          "col": "#c8232c",
+          "col2": "#d4af37",
+          "shape": "bell"
+        },
+        {
+          "id": "cat-bow-collar",
+          "name": "Bow collar",
+          "kind": "choker",
+          "col": "#c4a8f5",
+          "col2": "#c4a8f5",
+          "shape": "bow"
+        }
+      ],
+      "looks": [
+        {
+          "id": "cat-paw-dress",
+          "name": "Paw dress",
+          "top": {
+            "kind": "tee",
+            "main": "#fff6f2",
+            "acc": "#ff8fc2",
+            "trim": "#ff8fc2",
+            "hem": false,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#ff8fc2",
+            "acc": "#fff6f2",
+            "trim": "#fff6f2",
+            "shape": "aline",
+            "len": 0.38,
+            "flare": 0.6,
+            "pat": 139,
+            "patCol": "#ffd1e6",
+            "patPx": 34
+          },
+          "under": "#fff6f2",
+          "shoes": {
+            "kind": "sneakers",
+            "upper": "#ff8fc2",
+            "sole": "#fff6f2",
+            "platform": 0.5,
+            "heel": 0,
+            "bootTop": 0.3
+          },
+          "pieces": [
+            "cat-ears-pink",
+            "cat-tail-pink",
+            "cat-bell-pink"
+          ]
+        },
+        {
+          "id": "cat-black-cat",
+          "name": "Black cat",
+          "top": {
+            "kind": "long",
+            "main": "#16161a",
+            "acc": "#ff8fc2",
+            "trim": "#ff8fc2",
+            "hem": true,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#16161a",
+            "acc": "#ff8fc2",
+            "trim": "#ff8fc2",
+            "shape": "pleated",
+            "len": 0.3,
+            "flare": 0.45
+          },
+          "under": "#16161a",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#16161a",
+            "sole": "#ff8fc2",
+            "platform": 0.7,
+            "heel": 0,
+            "bootTop": 0.75
+          },
+          "pieces": [
+            "cat-ears-black",
+            "cat-tail-black",
+            "cat-bell-red"
+          ]
+        },
+        {
+          "id": "cat-heart-crop",
+          "name": "Heart crop",
+          "top": {
+            "kind": "crop",
+            "main": "#c4a8f5",
+            "acc": "#fff6f2",
+            "trim": "#fff6f2",
+            "pat": 143,
+            "patCol": "#e3d6ff",
+            "patPx": 30,
+            "hem": true,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "shorts",
+            "main": "#fff6f2",
+            "acc": "#c4a8f5",
+            "trim": "#c4a8f5",
+            "detail": "cuffs"
+          },
+          "under": "#fff6f2",
+          "shoes": {
+            "kind": "sneakers",
+            "upper": "#fff6f2",
+            "sole": "#c4a8f5",
+            "platform": 0.4,
+            "heel": 0,
+            "bootTop": 0.3
+          },
+          "pieces": [
+            "cat-ears-white",
+            "cat-tail-white",
+            "cat-bow-collar"
+          ]
+        }
+      ],
+      "catalog": {
+        "kinds": [
+          "ears",
+          "tail",
+          "choker",
+          "bow",
+          "clips"
+        ],
+        "colors": [
+          "#ff8fc2",
+          "#ffc2d6",
+          "#fff6f2",
+          "#c4a8f5",
+          "#16161a",
+          "#f2801f",
+          "#c98a2b",
+          "#8a8a92",
+          "#7cc4ff"
+        ],
+        "shapes": {
+          "ears": {
+            "cat": 4,
+            "fox": 1.5,
+            "wolf": 0.8,
+            "bunny": 0.8,
+            "floppy": 0.6,
+            "bear": 0.6,
+            "mouse": 0.5
+          },
+          "tail": {
+            "cat": 4,
+            "fox": 1.6,
+            "wolf": 0.6,
+            "lion": 0.7,
+            "curly": 0.6,
+            "bunny": 0.6
+          },
+          "choker": {
+            "bell": 4,
+            "bow": 2,
+            "heart": 1.5,
+            "plain": 1
+          },
+          "bow": {
+            "top": 1,
+            "side": 1,
+            "twin": 2
+          },
+          "clips": {
+            "heart": 2,
+            "star": 2,
+            "flower": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "demon",
+      "name": "Demon",
+      "colors": {
+        "dom": "#c8232c",
+        "sec": "#16161a",
+        "acc": "#5a0f1a",
+        "light": "#f4f4f2",
+        "dark": "#16161a",
+        "metal": "#d4af37"
+      },
+      "card": [
+        "#e8344f",
+        "#5a0f1a"
+      ],
+      "sign": "demon-horns-red",
+      "pieces": [
+        {
+          "id": "demon-horns-red",
+          "name": "Devil horns",
+          "kind": "horns",
+          "col": "#c8232c",
+          "col2": "#5a0f1a",
+          "shape": "devil",
+          "pat": "tip",
+          "col3": "#16161a"
+        },
+        {
+          "id": "demon-horns-curl",
+          "name": "Curled horns",
+          "kind": "horns",
+          "col": "#16161a",
+          "col2": "#3a2a55",
+          "shape": "ram"
+        },
+        {
+          "id": "demon-horns-small",
+          "name": "Little horns",
+          "kind": "horns",
+          "col": "#c8232c",
+          "col2": "#5a0f1a",
+          "shape": "small"
+        },
+        {
+          "id": "demon-tail-red",
+          "name": "Devil tail",
+          "kind": "tail",
+          "col": "#c8232c",
+          "col2": "#5a0f1a",
+          "shape": "demon"
+        },
+        {
+          "id": "demon-tail-black",
+          "name": "Black devil tail",
+          "kind": "tail",
+          "col": "#16161a",
+          "col2": "#16161a",
+          "shape": "demon"
+        },
+        {
+          "id": "demon-wings",
+          "name": "Bat wings",
+          "kind": "wings",
+          "col": "#16161a",
+          "col2": "#5a0f1a",
+          "shape": "bat",
+          "size": 1.05
+        },
+        {
+          "id": "demon-wings-red",
+          "name": "Red wings",
+          "kind": "wings",
+          "col": "#8a1c2b",
+          "col2": "#16161a",
+          "shape": "bat",
+          "size": 1.05
+        }
+      ],
+      "looks": [
+        {
+          "id": "demon-little-devil",
+          "name": "Little devil",
+          "top": {
+            "kind": "crop",
+            "main": "#c8232c",
+            "acc": "#16161a",
+            "trim": "#16161a",
+            "hem": true,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#16161a",
+            "acc": "#c8232c",
+            "trim": "#c8232c",
+            "shape": "pleated",
+            "len": 0.3,
+            "flare": 0.5
+          },
+          "under": "#16161a",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#16161a",
+            "sole": "#c8232c",
+            "platform": 0.8,
+            "heel": 0,
+            "bootTop": 0.8
+          },
+          "pieces": [
+            "demon-horns-red",
+            "demon-tail-red",
+            "demon-wings"
+          ]
+        },
+        {
+          "id": "demon-night-queen",
+          "name": "Night queen",
+          "top": {
+            "kind": "long",
+            "main": "#5a0f1a",
+            "acc": "#16161a",
+            "trim": "#c8232c",
+            "detail": "chevron",
+            "hem": true,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "dress",
+            "main": "#5a0f1a",
+            "acc": "#16161a",
+            "trim": "#16161a",
+            "shape": "pencil",
+            "len": 0.78,
+            "flare": 0.1,
+            "fit": 0.1
+          },
+          "under": "#16161a",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#16161a",
+            "sole": "#16161a",
+            "platform": 0.2,
+            "heel": 0.8,
+            "bootTop": 0.5
+          },
+          "pieces": [
+            "demon-horns-curl",
+            "demon-tail-black",
+            "demon-wings-red"
+          ]
+        },
+        {
+          "id": "demon-imp",
+          "name": "Imp",
+          "top": {
+            "kind": "tank",
+            "main": "#5a0f1a",
+            "acc": "#c8232c",
+            "trim": "#c8232c",
+            "hem": true
+          },
+          "bottom": {
+            "kind": "shorts",
+            "main": "#16161a",
+            "acc": "#c8232c",
+            "trim": "#c8232c",
+            "detail": "cuffs"
+          },
+          "under": "#16161a",
+          "shoes": {
+            "kind": "sneakers",
+            "upper": "#c8232c",
+            "sole": "#16161a",
+            "platform": 0.5,
+            "heel": 0,
+            "bootTop": 0.3
+          },
+          "pieces": [
+            "demon-horns-small",
+            "demon-tail-red"
+          ]
+        }
+      ],
+      "catalog": {
+        "kinds": [
+          "horns",
+          "tail",
+          "wings",
+          "choker",
+          "ears"
+        ],
+        "colors": [
+          "#c8232c",
+          "#16161a",
+          "#5a0f1a",
+          "#7d3fc4",
+          "#d4af37",
+          "#3a2a55",
+          "#f4f4f2"
+        ],
+        "shapes": {
+          "horns": {
+            "devil": 3,
+            "ram": 2,
+            "oni": 1.5,
+            "swept": 1.5,
+            "small": 1.5,
+            "antler": 0.6,
+            "unicorn": 0.3
+          },
+          "tail": {
+            "demon": 4,
+            "dragon": 2,
+            "lion": 0.5
+          },
+          "wings": {
+            "bat": 4,
+            "feather": 1,
+            "butterfly": 0.5
+          },
+          "choker": {
+            "spikes": 2,
+            "ring": 2,
+            "studs": 1,
+            "plain": 1
+          },
+          "ears": {
+            "wolf": 1,
+            "cat": 0.6,
+            "fox": 0.6
+          }
+        }
+      }
+    },
+    {
+      "id": "maid",
+      "name": "Maid",
+      "colors": {
+        "dom": "#16161a",
+        "sec": "#ffffff",
+        "acc": "#ff8fc2",
+        "light": "#ffffff",
+        "dark": "#16161a",
+        "metal": "#d4af37"
+      },
+      "card": [
+        "#f4f4f2",
+        "#2b2b33"
+      ],
+      "sign": "maid-headband",
+      "pieces": [
+        {
+          "id": "maid-headband",
+          "name": "Frilly headband",
+          "kind": "headband",
+          "col": "#16161a",
+          "col2": "#ffffff",
+          "shape": "frill"
+        },
+        {
+          "id": "maid-headband-pink",
+          "name": "Pink headband",
+          "kind": "headband",
+          "col": "#ff8fc2",
+          "col2": "#ffffff",
+          "shape": "frill"
+        },
+        {
+          "id": "maid-apron",
+          "name": "Apron",
+          "kind": "apron",
+          "col": "#ffffff",
+          "col2": "#ffffff",
+          "shape": "frill"
+        },
+        {
+          "id": "maid-apron-pink",
+          "name": "Pink-edged apron",
+          "kind": "apron",
+          "col": "#ffffff",
+          "col2": "#ff8fc2",
+          "shape": "heart",
+          "col3": "#ff8fc2"
+        },
+        {
+          "id": "maid-bow-collar",
+          "name": "White bow collar",
+          "kind": "choker",
+          "col": "#ffffff",
+          "col2": "#ffffff",
+          "shape": "bow"
+        },
+        {
+          "id": "maid-bow-collar-pink",
+          "name": "Pink bow collar",
+          "kind": "choker",
+          "col": "#ff8fc2",
+          "col2": "#ff8fc2",
+          "shape": "bow"
+        },
+        {
+          "id": "maid-head-bow",
+          "name": "White hair bow",
+          "kind": "bow",
+          "col": "#ffffff",
+          "col2": "#16161a",
+          "shape": "top",
+          "size": 1.1
+        }
+      ],
+      "looks": [
+        {
+          "id": "maid-classic",
+          "name": "Classic maid",
+          "top": {
+            "kind": "long",
+            "main": "#16161a",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "hem": false,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "dress",
+            "main": "#16161a",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "shape": "aline",
+            "len": 0.45,
+            "flare": 0.65,
+            "fit": 0.3
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "slippers",
+            "upper": "#16161a",
+            "sole": "#16161a",
+            "platform": 0.3,
+            "heel": 0.2,
+            "bootTop": 0.3
+          },
+          "pieces": [
+            "maid-headband",
+            "maid-apron",
+            "maid-bow-collar"
+          ]
+        },
+        {
+          "id": "maid-cafe",
+          "name": "Café maid",
+          "top": {
+            "kind": "tee",
+            "main": "#ff8fc2",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "hem": false,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "dress",
+            "main": "#ff8fc2",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "shape": "tiered",
+            "len": 0.4,
+            "flare": 0.7,
+            "fit": 0.3
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "sneakers",
+            "upper": "#ffffff",
+            "sole": "#ff8fc2",
+            "platform": 0.4,
+            "heel": 0,
+            "bootTop": 0.3
+          },
+          "pieces": [
+            "maid-headband-pink",
+            "maid-apron-pink",
+            "maid-bow-collar-pink"
+          ]
+        },
+        {
+          "id": "maid-navy",
+          "name": "Navy maid",
+          "top": {
+            "kind": "long",
+            "main": "#1b2a55",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "detail": "placket",
+            "hem": false,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "dress",
+            "main": "#1b2a55",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "shape": "pleated",
+            "len": 0.6,
+            "flare": 0.5,
+            "fit": 0.3
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#16161a",
+            "sole": "#16161a",
+            "platform": 0.3,
+            "heel": 0.3,
+            "bootTop": 0.35
+          },
+          "pieces": [
+            "maid-headband",
+            "maid-apron",
+            "maid-head-bow"
+          ]
+        }
+      ],
+      "catalog": {
+        "kinds": [
+          "headband",
+          "apron",
+          "bow",
+          "choker",
+          "ears"
+        ],
+        "colors": [
+          "#16161a",
+          "#ffffff",
+          "#ff8fc2",
+          "#1b2a55",
+          "#c4a8f5",
+          "#7cc4ff",
+          "#f4f4f2"
+        ],
+        "shapes": {
+          "headband": {
+            "frill": 3,
+            "lace": 2,
+            "ribbon": 1
+          },
+          "apron": {
+            "frill": 3,
+            "plain": 1,
+            "heart": 1.5
+          },
+          "bow": {
+            "back": 2,
+            "top": 1,
+            "twin": 1,
+            "side": 1
+          },
+          "choker": {
+            "bow": 3,
+            "lace": 2,
+            "plain": 1,
+            "heart": 1
+          },
+          "ears": {
+            "cat": 1,
+            "bunny": 1.5,
+            "floppy": 0.8
+          }
+        }
+      }
+    }
+  ]
+}

@@ -752,6 +752,24 @@ function bakeClip(id) {
   } finally { baking = false; for (const k in solveMem) delete solveMem[k]; for (const k in smooth) delete smooth[k]; Object.assign(pose, keep); }
   return frames;
 }
+// a clip sampled frame by frame at full precision, for files that carry their own animation (character/vtuber/: the
+// .tuber's idle and talking clips). extra(p, H) may pose more on top of each frame (H: the posing helpers). Nothing she
+// is doing on screen changes: the pose, the turntable and any reaction are put back after.
+function sampleClip(id, n, extra) {
+  const c = CLIPS[id]; if (!c) throw new Error('no clip ' + id);
+  const keep = { t: pose.t, clip: pose.clip, playing: pose.playing, yaw0: pose.yaw0, custom: pose.custom }, rk = react.kind, frames = [];
+  baking = true; react.kind = null; for (const k in solveMem) delete solveMem[k]; for (const k in smooth) delete smooth[k];
+  const H = { R, arm, leg, mul, qx, qy, qz, D: 0, bones: ANIM.map(nm => B(nm)) };
+  try {
+    for (let i = 0; i <= n; i++) {
+      pose.clip = id; pose.custom = false; pose.yaw0 = 0; pose.t = i / n * c.dur * (i === n ? 0.9999 : 1);
+      animateFull(); H.D = armsDownAngle();
+      if (extra) { extra(i / n, H); root.updateMatrixWorld(true); }
+      frames.push({ q: ANIM.map(nm => B(nm).quaternion.clone()), p: root.position.clone(), r: root.quaternion.clone(), s: root.scale.clone() });
+    }
+  } finally { baking = false; react.kind = rk; for (const k in solveMem) delete solveMem[k]; for (const k in smooth) delete smooth[k]; Object.assign(pose, keep); stopLast = null; }
+  return { dur: c.dur, bones: ANIM.map(nm => B(nm)), root, frames };
+}
 function playBaked(id, p) {
   const key = bakeKey(); let b = bakes[id];
   if (!b || b.key !== key) { b = bakes[id] = { key, frames: bakeClip(id) }; }
@@ -1188,12 +1206,14 @@ slider(flareRow, 'Thigh fit', 0, 100, Math.round(state.flareLoose / 0.03 * 100),
 slider(flareRow, 'Hem width', 0, 100, Math.round(state.flare / 0.08 * 100), v => v === 0 ? 'Straight' : v, v => { state.flare = v / 100 * 0.08; showFlare(); }, 'flare');
 slider(flareRow, 'Length', 0, 100, Math.round(state.flareLen * 100), v => v === 100 ? 'Ankle' : v === 0 ? 'Knee' : v, v => { state.flareLen = v / 100; showFlare(); }, 'flareLen');
 // made clothes (clothes.js): what it needs from the page
+function setShoes(o) {   // shoes as plain data ({ kind, upper, sole, platform, heel, bootTop }): made outfits, Randomize, character/vtuber/'s looks
+  showFootwear(o.kind);
+  if (o.kind === 'sandals') { state.strap = o.upper; strapMat.color.set(o.upper); } else if (o.kind !== 'none') { state.shoeColor[o.kind] = o.upper; applyShoe(); }
+  state.soleColor = o.sole; state.solePicked = true; soleMat.color.set(o.sole);
+  setSlider('platform', Math.round(o.platform * 100)); setSlider('heel', Math.round(o.heel * 100)); setSlider('bootTop', Math.round(o.bootTop * 100)); }
 clothes = makeClothes({ THREE, soft, state, el, $, pills, slider, toast, body, B, root, morphed, ramp, outlineMat, OUTLINE, TPL, AW, CLEAR_X, paintAtlas,
   rebuildHead: () => rebuild(),
-  setShoes: o => { showFootwear(o.kind);
-    if (o.kind === 'sandals') { state.strap = o.upper; strapMat.color.set(o.upper); } else if (o.kind !== 'none') { state.shoeColor[o.kind] = o.upper; applyShoe(); }
-    state.soleColor = o.sole; state.solePicked = true; soleMat.color.set(o.sole);
-    setSlider('platform', Math.round(o.platform * 100)); setSlider('heel', Math.round(o.heel * 100)); setSlider('bootTop', Math.round(o.bootTop * 100)); },
+  setShoes: o => setShoes(o),
   getShoes: () => ({ kind: state.footwear, upper: state.footwear === 'sandals' ? state.strap : state.shoeColor[state.footwear] || (SHOES[state.footwear] || {}).upper || '#3b2418',
     sole: state.soleColor, platform: sandal.platform, heel: sandal.heel, bootTop: state.bootTop }),
   showFlare: () => showFlare(),
@@ -1362,6 +1382,9 @@ function shootIn(fr) {
     const b = new THREE.Box3(); for (const n of ['head', 'hand.L', 'hand.R', 'foot.L', 'foot.R', 'hips', 'toes.L', 'toes.R']) b.expandByPoint(wpos(n));
     b.expandByScalar(0.18); b.max.y += 0.15; c = b.getCenter(new THREE.Vector3()); const sz = b.getSize(new THREE.Vector3()); size = Math.max(sz.x, sz.y, sz.z) * 1.05; yaw = 0.6; pitch = 0.12; }
   else { c = new THREE.Vector3(0, (state.shortTop ? 1.10 : 0.875) - 0.06, 0.05); size = 0.62; yaw = 0.7; }
+  // framing given by the caller (character/vtuber/'s piece pictures): a bone to centre on, an offset, a size and a view
+  if (fr.at) { c = wpos(fr.at).add(new THREE.Vector3(fr.dx || 0, fr.dy || 0, fr.dz || 0)); size = fr.size || 0.5; }
+  if (fr.yaw != null) yaw = fr.yaw; if (fr.pitch != null) pitch = fr.pitch;
   const d = size / 2 / Math.tan(THREE.MathUtils.degToRad(thumbCam.fov / 2)) * 1.08;
   thumbCam.position.set(c.x + Math.sin(yaw) * Math.cos(pitch) * d, c.y + Math.sin(pitch) * d, c.z + Math.cos(yaw) * Math.cos(pitch) * d); thumbCam.lookAt(c);
   const sunWas = sun.position.clone(); sun.position.set(2.5, 4, 3);
@@ -1753,6 +1776,8 @@ function exportLook() {
   const made = clothes && clothes.exportDesign(); if (made) look.made = made;
   look.view = { backdrop: state.backdrop, chroma: state.chroma, softEdges: state.softEdges };
   if (S) { const g = S.get(); look.studio = Object.fromEntries(STUDIO_KEYS.filter(k => g[k] != null).map(k => [k, g[k]])); if (g.accessories) look.studio.accessories = g.accessories; }
+  // layers made on top of this page (window.__wipLayers: { key: { save, load } }) keep their part under their own key
+  for (const [k, L] of Object.entries(window.__wipLayers || {})) try { const v = L.save(); if (v != null) look[k] = v; } catch (e) { console.warn('layer', k, e); }
   return look;
 }
 async function importLook(o, quiet) {
@@ -1777,6 +1802,7 @@ async function importLook(o, quiet) {
       if (loading.done) setBackdrop(o.view.backdrop, true);
       else { loading.backdrop = o.view.backdrop; backdropBtns.forEach(b => b.classList.toggle('is-on', b.dataset.id === o.view.backdrop)); } } }   // while loading: a plain room, the scene after
   if (o.made && clothes) { try { await clothes.importDesign(o.made); } catch (e) { console.warn('made clothes', e); } }
+  for (const [k, L] of Object.entries(window.__wipLayers || {})) try { await L.load(o[k] ?? null, o); } catch (e) { console.warn('layer', k, e); }
   paintAtlas(); paintFoot();
   if (S) { const st = Object.assign({}, o.studio || {}, { skin: state.tone });
     studioSet(st);            // through the same queue as the sliders, so nothing older lands on top
@@ -1803,7 +1829,14 @@ $('#stats').textContent = `${bodyParts.reduce((t, m) => t + m.geometry.index.cou
 status('');
 const clock = new THREE.Clock();
 window.__wip = { panel: () => panel, body: () => body, clothes: () => clothes, poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
-  render: () => { animate(); controls.update(); renderer.render(scene, camera); }, react, reactTo, setSlider, shootNow: k => shootNow(k), meshes: () => ({ body, foot, ANKLE, B }) };
+  render: () => { animate(); controls.update(); renderer.render(scene, camera); }, react, reactTo, setSlider, shootNow: k => shootNow(k), meshes: () => ({ body, foot, ANKLE, B }),
+  // for layers made on top of this page (character/vtuber/): this body's look and its rest-space helpers
+  THREE, scene, root, headAnchor: () => headA.fit, torsoAnchor: () => torsoA.fit, styleTree, soft, ramp, outlineMat, OUTLINE, morphed, outlineOn: () => outlineOn, sampleClip, studioFrame: () => W, rest: () => rest, setShoes,
+  getShoes: () => ({ kind: state.footwear, upper: state.footwear === 'sandals' ? state.strap : state.shoeColor[state.footwear] || (SHOES[state.footwear] || {}).upper || '#3b2418', sole: state.soleColor, platform: sandal.platform, heel: sandal.heel, bootTop: state.bootTop }),
+  shoot: fr => { if (play.on) return null; const u = shoot(fr); animate(); return u; }, schedule: fn => schedule(fn),
+  // what the shoe and foot shaders do, for files that can't carry shaders (character/vtuber/'s .glb and .tuber bake it in)
+  shoeInfo: () => ({ on: !!SHOES[state.footwear], shoeMat, footMat: foot && foot.material, cut: shoeU.cut.value, puff: shoeU.puff.value, band: shoeU.band.value,
+    upper: shoeMat.color.clone(), cuffCol: shoeU.cuffCol.value.clone(), footCut: footCut.value }) };
 // ---- her frame rate comes first: the catalogue's heavy work (its pictures are drawn by this same renderer) waits in a
 // queue and runs one job at a time, only on a frame that had time to spare, and never two frames running. The catalogue
 // may fill in slower; she keeps moving smoothly.

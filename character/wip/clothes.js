@@ -919,6 +919,7 @@ export function makeClothes(ctx) {
     reapply: () => { if (design) apply(design, true); },
     // new accessories in the outfit's palette (or a fresh palette when there's no made outfit)
     async surpriseExtras(seed) { await load(); const r = rngOf(seed || 1), P = design && design.palette || makePalette(r, wpick(r, SCHEME_W)); await wearExtras(await randomExtras(r, P)); },
-    get design() { return design; }
+    get design() { return design; },
+    skirtMesh: () => skirt   // the skirt (or a dress's bottom) as built now, for pieces worn over it (character/vtuber/: the apron)
   };
 }
