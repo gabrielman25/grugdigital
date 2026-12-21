@@ -1104,7 +1104,7 @@ function playStep(dt) {
     const want = Math.atan2(dx, dz); let d = want - play.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); play.yaw += d * Math.min(1, dt * 12);
   }
   // the walls
-  const A = PLAY_AREA[state.backdrop] || PLAY_AREA.plain;
+  const A = (backdrop && backdrop.play) || PLAY_AREA[state.backdrop] || PLAY_AREA.plain;   // a backdrop says how big its clear floor is
   if (A.r) { const r = Math.hypot(play.x, play.z); if (r > A.r) { play.x *= A.r / r; play.z *= A.r / r; } }
   if (A.box) { play.x = Math.max(A.box[0], Math.min(A.box[1], play.x)); play.z = Math.max(A.box[2], Math.min(A.box[3], play.z)); }
   pose.yaw0 = play.yaw;
