@@ -113,7 +113,22 @@ export function makeClothes(ctx) {
     let acc = cols[2]; if (Math.abs(lum(acc) - lum(cols[0])) < 0.12) acc = cols[3] || shade(acc, lum(acc) > 0.5 ? -0.4 : 0.5);
     return { scheme: id, dom: cols[0], sec: cols[1], acc, light: lum(byL[byL.length - 1]) > 0.8 ? byL[byL.length - 1] : '#f4f4f2', dark: lum(byL[0]) < 0.3 ? byL[0] : '#1f1a17', metal: T.metal && T.metal.length ? pick(r, T.metal) : '#c8ccd2' };
   }
-  function makePalette(r, scheme) { return J.THEMES[scheme] ? fromTheme(r, scheme) : harmony(r, scheme); }
+  // Muddy yellows and olives (mustard, khaki, "puke" green: OKLCH hue 75-130, not light) read badly on clothes: a
+  // yellow is lifted to a clean butter, an olive turned to a fresh green
+  const lch = hex => { const [L] = oklab(hex); return [L, chromaOf(hex), hueOf(hex)]; };
+  function clean(hex) {
+    const [L, C, h] = lch(hex);
+    if (C > 0.035 && h >= 72 && h <= 132 && L < 0.84) return h < 102 ? oklch(Math.max(L, 0.88), Math.min(0.14, C + 0.02), 95) : oklch(Math.max(0.55, L), Math.max(0.1, C), 150);
+    return hex;
+  }
+  // a colour close to another, for the parts of one piece (its trim, its pattern, its details): the same hue lighter or
+  // darker, or a neighbouring hue (purple with pink, blue with teal), never a clash
+  function near(hex, r) {
+    const [L, C, h] = lch(hex), up = L < 0.55;
+    if (C < 0.03 || r() < 0.5) return clean(oklch(Math.min(0.95, Math.max(0.2, L + (up ? 1 : -1) * (0.16 + r() * 0.12))), C * 0.95, h));
+    return clean(oklch(Math.min(0.92, Math.max(0.3, L + (r() - 0.5) * 0.16)), Math.max(0.06, C), h + (r() < 0.5 ? 1 : -1) * (24 + r() * 22)));
+  }
+  function makePalette(r, scheme) { const P = J.THEMES[scheme] ? fromTheme(r, scheme) : harmony(r, scheme); for (const k of ['dom', 'sec', 'acc', 'light', 'dark']) P[k] = clean(P[k]); return P; }
   const schemeLabel = k => (SCHEMES.find(x => x[0] === k) || [])[1] || (J.THEMES[k] && J.THEMES[k].label) || k;
   // the colours each piece gets from the palette (60 / 30 / 10)
   function dress(d, P, r) {
@@ -121,10 +136,11 @@ export function makeClothes(ctx) {
     const tone = (c, k) => lum(c) > 0.55 ? shade(c, -k) : shade(c, k + 0.1);
     T.main = topBig ? P.dom : P.sec; Bt.main = d.bottom.kind === 'dress' ? P.dom : topBig ? P.sec : P.dom;
     if (d.bottom.kind === 'dress') T.main = Bt.main = P.dom;
+    // inside one piece the colours stay close (near): the palette's contrast is between the pieces and in the small
+    // things (belt, shoes, extras)
     for (const g of [T, Bt]) {
-      g.acc = cdist(P.acc, g.main) > 0.12 ? P.acc : (g.main === P.dom ? P.sec : P.dom);
-      g.trim = r() < 0.5 ? (lum(g.main) > 0.7 ? P.dark : P.light) : g.acc;
-      g.patCol = r() < 0.6 ? tone(g.main, 0.3) : g.acc; g.metal = P.metal;
+      g.acc = near(g.main, r); g.patCol = near(g.main, r);
+      g.trim = r() < 0.6 ? near(g.main, r) : (lum(g.main) > 0.7 ? P.dark : P.light); g.metal = P.metal;
     }
     d.palette = P; d.belt = Object.assign(d.belt || {}, { col: r() < 0.6 ? P.dark : P.acc, metal: P.metal });
     d.under = r() < 0.6 ? P.light : r() < 0.5 ? P.acc : P.dark;
@@ -250,7 +266,7 @@ export function makeClothes(ctx) {
     const sl = { tee: 0.4, long: 1, bell: 1, tank: 0, crop: t.cuffs ? 0.32 : 0 }[t.kind] ?? 0.4;
     for (const set of ['right', 'left']) {
       if (sl > 0) { for (const s of SIDES4) cloth(x, TPL[set][s], 0, sl, t, t.detail === 'raglan' ? t.acc : null); cloth(x, TPL[set].U, 0, 1, t, t.detail === 'raglan' ? t.acc : null); if (sl >= 1) cloth(x, TPL[set].D, 0, 1, t); }
-      if (sl > 0 && t.cuffs) for (const s of SIDES4) band(x, TPL[set][s], sl - 0.03, 7, t.trim);
+      if (sl > 0 && t.cuffs && t.kind !== 'bell') for (const s of SIDES4) band(x, TPL[set][s], sl - 0.03, 7, t.trim);
       if (sl > 0 && t.detail === 'stripes') for (const s of SIDES4) for (const v of [0.18, 0.3]) if (v < sl - 0.06) band(x, TPL[set][s], v, 5, t.acc);
     }
     // details on the front (and round the body)
@@ -463,6 +479,8 @@ export function makeClothes(ctx) {
   // the charm hangs from its ring: a damped pendulum in the world, pushed by how the hips move
   const _w = new THREE.Vector3(), _q = new THREE.Quaternion(), _down = new THREE.Vector3(0, -1, 0);
   function tick(dt) {
+    { const k = body.morphTargetInfluences.join(); if ((ank.L.length || ank.R.length) && k !== ankKey) { ankKey = k; buildAnklets(); } }
+    if (state.footwear !== tick.fw) { tick.fw = state.footwear; ankVis(); }
     if (!design) return;
     if (dirty && performance.now() > dirty) { dirty = 0; shapes(); }
     if (!charm) return;
@@ -490,11 +508,13 @@ export function makeClothes(ctx) {
     shapeKey = body.morphTargetInfluences.join() + state.shortTop + state.texLook;
     vis();
   }
+  let ankKey = '';
   function vis() { const ol = ctx.outlineOn(); for (const m of [skirt, ...sleeves]) if (m && m.userData.outline) m.userData.outline.visible = ol; if (belt) belt.traverse(o => { if (o.material && o.material.side === THREE.BackSide) o.visible = ol; }); }
   // called by the page after every atlas paint: notices the sliders, the layout and the wardrobe taking a part back
   let layoutKey = '';
   function sync() {
     if (state.braOnly && state.shirt !== myShirt) state.braOnly = false;   // the wardrobe took the top back
+    ankVis();
     if (!design) return;
     const lk = String(state.shortTop);
     if (lk !== layoutKey && (state.shirt === myShirt || state.pants === myPants)) { layoutKey = lk; apply(design, true); return; }
@@ -505,9 +525,11 @@ export function makeClothes(ctx) {
   function apply(d, quiet) {
     design = d; onDesign && onDesign(d);
     if (!d.under) d.under = '#f4f4f2';
-    const t = d.top, b = d.bottom;
-    myShirt = paintShirt(t); myPants = paintPants(b, t);
-    state.shirt = myShirt; state.pants = myPants; state.braOnly = !t || t.kind === 'none'; state.shirtData = state.pantsData = null; state.top = state.bottom = null; wardClear();
+    const t = d.top, b = d.bottom, keepT = t.kind === 'keep', keepB = b.kind === 'keep';   // 'keep': leave that part as it is (a template)
+    myShirt = keepT ? state.shirt : paintShirt(t); myPants = keepB ? state.pants : paintPants(b, t);
+    if (!keepT) { state.shirt = myShirt; state.shirtData = null; state.top = null; state.braOnly = !t || t.kind === 'none'; }
+    if (!keepB) { state.pants = myPants; state.pantsData = null; state.bottom = null; }
+    if (!keepT && !keepB) wardClear();
     if (b.kind === 'pants' && setLegs) setLegs(b.legs === 'tight' ? { tight: true } : { tight: false, width: b.legs === 'straight' ? 0.05 : b.legWidth, from: b.legFrom, loose: b.legLoose });
     if ((b.kind === 'skirt' || b.kind === 'dress' || b.kind === 'shorts') && setLegs) setLegs({ tight: true });
     shapeKey = ''; layoutKey = String(state.shortTop);
@@ -516,7 +538,7 @@ export function makeClothes(ctx) {
   }
   function describe(d) {
     const tl = Object.fromEntries(TOPS), bl = Object.fromEntries(BOTTOMS), th = schemeLabel(d.theme);
-    return `${th}: ${d.bottom.kind === 'dress' ? 'dress' : tl[d.top.kind].toLowerCase() + ', ' + bl[d.bottom.kind].toLowerCase()}`;
+    return `${th}: ${d.bottom.kind === 'dress' ? 'dress' : (tl[d.top.kind] || 'top').toLowerCase() + ', ' + (bl[d.bottom.kind] || 'bottom').toLowerCase()}`;
   }
 
   // ---------- the controls (Clothes tab, "Make clothes") ----------
@@ -574,7 +596,178 @@ export function makeClothes(ctx) {
       ui.extraRow.append(nb); }
   }
 
+  // ---------- the catalogue: endless made pieces, each from its own seed (tile n of a category is always the same) ----------
+  const CAT_KINDS = { tops: TOPS.filter(x => x[0] !== 'none'), bottoms: [['pants', 'Pants'], ['shorts', 'Shorts'], ['skirt', 'Skirt']], dresses: SKIRT_SHAPES, shoes: [['sandals', 'Sandals'], ['sneakers', 'Sneakers'], ['boots', 'Boots'], ['slippers', 'Slippers']],
+    belts: [['belt', 'Belt']], keychains: [['charm', 'Keychain']], anklets: [['chain', 'Chain'], ['beads', 'Beads'], ['pearls', 'Pearls'], ['cord', 'Cord'], ['charm', 'Charm'], ['bells', 'Bells']] };
+  const SW_OF = f => ({ teal: 'blue', grey: null, brown: 'orange' })[f] !== undefined ? ({ teal: 'blue', grey: null, brown: 'orange' })[f] : f;
+  const colourWord = hex => { try { return J.colourName(hex, false); } catch (e) { return famOf(hex); } };
+  const cap = w => w ? w[0].toUpperCase() + w.slice(1) : w;
+  const catCache = new Map();
+  function catItem(cat, n) {
+    const key = cat + n; if (catCache.has(key)) return catCache.get(key);
+    const r = rngOf((cat.length * 7919 + cat.charCodeAt(0) * 131 + n * 104729 + 17) >>> 0), P = makePalette(r, r() < 0.15 ? pick(r, THEME_IDS()) : wpick(r, SCHEME_W));
+    const main = clean(pick(r, [P.dom, P.dom, P.sec, P.acc])), it = { cat, n, main, P };
+    const colour = (g, m) => { g.main = m; g.acc = near(m, r); g.patCol = near(m, r); g.trim = r() < 0.6 ? near(m, r) : (lum(m) > 0.7 ? P.dark : P.light); g.metal = P.metal; return g; };
+    if (cat === 'tops') { it.part = colour(randomPart(r, 'top'), main); it.kind = it.part.kind; }
+    else if (cat === 'bottoms') { const b = randomPart(r, 'bottom'); if (b.kind === 'dress') b.kind = 'skirt'; it.part = colour(b, main); it.kind = b.kind; }
+    else if (cat === 'dresses') { const b = randomPart(r, 'bottom'); b.kind = 'dress'; const t = randomPart(r, 'top'); if (t.kind === 'crop') t.kind = 'tee'; colour(t, main); colour(b, main); t.pat = b.pat; t.patPx = b.patPx; t.patCol = b.patCol; it.top = t; it.part = b; it.kind = b.shape; }
+    else if (cat === 'shoes') { it.shoes = randomShoes(r, Object.assign({}, P, { acc: main })); if (it.shoes.kind === 'none') it.shoes.kind = 'sandals'; it.kind = it.shoes.kind; it.main = it.shoes.upper; }
+    else if (cat === 'belts') { it.belt = { on: true, col: main, metal: P.metal }; it.kind = 'belt'; }
+    else if (cat === 'keychains') { const L = J.CHARMS.filter(c => c && c.id); const c = L[n % L.length]; it.charm = c.id; it.kind = 'charm'; it.name = (c.label || 'Charm') + ' keychain'; it.fam = (c.fam || [])[0]; }
+    else if (cat === 'anklets') { it.ank = randomAnklet(r, P, main); it.kind = it.ank.style; }
+    const kl = (CAT_KINDS[cat].find(x => x[0] === it.kind) || [, it.kind])[1];
+    if (!it.name) it.name = cap(colourWord(it.main)) + ' ' + (cat === 'dresses' ? kl.toLowerCase() + ' dress' : kl.toLowerCase());
+    it.fam = SW_OF(it.fam || famOf(it.main));
+    catCache.set(key, it); if (catCache.size > 4000) catCache.delete(catCache.keys().next().value);
+    return it;
+  }
+  // the next count pieces from tile `from` that match { kind, col } (a kind id, a colour swatch id): { items, next }
+  async function catFind(cat, from, count, f = {}) {
+    await load(); const out = []; let n = from;
+    for (let tries = 0; out.length < count && tries < count * 30; tries++, n++) { const it = catItem(cat, n); if ((!f.kind || it.kind === f.kind) && (!f.col || it.fam === f.col)) out.push(it); }
+    return { items: out, next: n };
+  }
+  function catWear(it) {
+    if (it.cat === 'shoes') { ctx.setShoes && ctx.setShoes(it.shoes); return; }
+    if (it.cat === 'anklets') { wearAnklet(it.ank); return; }
+    if (!design) design = { kind: 'grug-made-clothes', version: 2, seed: it.n, theme: 'monopop', top: { kind: 'keep' }, bottom: { kind: 'keep' }, belt: { on: false }, charm: { on: false }, under: '#f4f4f2', palette: it.P };
+    const cp = o => JSON.parse(JSON.stringify(o));
+    if (it.cat === 'tops') design.top = cp(it.part);
+    if (it.cat === 'bottoms') design.bottom = cp(it.part);
+    if (it.cat === 'dresses') { design.top = cp(it.top); design.bottom = cp(it.part); }
+    if (it.cat === 'belts') { design.belt = cp(it.belt); }
+    if (it.cat === 'keychains') { design.charm = { on: true, id: it.charm }; design.belt.on = true; if (!design.belt.col) design.belt.col = '#2a1d16'; }
+    apply(design, true);
+  }
+  function catIsOn(it) {
+    if (!design) return false;
+    if (it.cat === 'tops') return state.shirt === myShirt && JSON.stringify(design.top) === JSON.stringify(it.part);
+    if (it.cat === 'bottoms' || it.cat === 'dresses') return state.pants === myPants && JSON.stringify(design.bottom) === JSON.stringify(it.part);
+    if (it.cat === 'keychains') return design.charm.on && design.charm.id === it.charm;
+    return false;
+  }
+  // a flat picture of a piece, like a catalogue's: its shape in its colours and pattern on a soft card
+  function catThumb(it, S = 128) {
+    const c = el('canvas', { width: S, height: S }), x = c.getContext('2d'); x.scale(S / 100, S / 100); x.lineJoin = 'round'; x.lineCap = 'round';
+    const ink = '#1f1a17', fillP = (g, path) => { x.save(); x.fillStyle = g.main; x.fill(path); if (g.pat >= 0) { x.clip(path); x.fillStyle = patFill(x, g.pat, g.patCol, g.patPx * 0.32); x.fillRect(0, 0, 100, 100); } x.restore(); x.lineWidth = 2.2; x.strokeStyle = ink; x.stroke(path); };
+    const band = (path, y, h, col) => { x.save(); x.clip(path); x.fillStyle = col; x.fillRect(0, y, 100, h); x.restore(); };
+    const P2 = pts => { const p = new Path2D(); pts.forEach(([a, b], i) => i ? p.lineTo(a, b) : p.moveTo(a, b)); p.closePath(); return p; };
+    function top(g, bodyEnd) {
+      const k = g.kind, end = bodyEnd || (k === 'crop' ? 58 : 86), p = new Path2D();
+      const sl = { tee: [[30, 22], [13, 38], [21, 47], [31, 38]], long: [[30, 22], [12, 78], [21, 81], [32, 40]], bell: [[30, 22], [14, 66], [6, 84], [24, 84], [33, 40]], crop: [[30, 22], [15, 36], [22, 44], [31, 37]], tank: [[36, 20], [33, 30]] }[k] || [[30, 22], [13, 38], [21, 47], [31, 38]];
+      p.moveTo(42, 16); p.quadraticCurveTo(50, 24, 58, 16); sl.slice().map(([a, b]) => [100 - a, b]).forEach(q => p.lineTo(...q)); p.lineTo(k === 'tank' ? 66 : 69, 44); p.lineTo(70, end); p.lineTo(30, end); p.lineTo(k === 'tank' ? 34 : 31, 44);
+      sl.slice().reverse().forEach(q => p.lineTo(...q)); p.closePath();
+      fillP(g, p);
+      if (g.detail === 'stripes') for (const y of [46, 56, 66]) if (y < end - 4) band(p, y, 4, g.acc);
+      if (g.detail === 'band') band(p, 40, 8, g.acc);
+      if (g.detail === 'blocks') band(p, (end + 40) / 2, 60, g.acc);
+      if (g.detail === 'placket') { x.fillStyle = g.acc; x.fillRect(48, 22, 4, end - 24); }
+      if (g.hem) band(p, end - 3, 3, g.trim);
+      x.lineWidth = 2.2; x.strokeStyle = ink; x.stroke(p);
+    }
+    function skirt(g, y0, y1) {
+      const fl = g.shape === 'pencil' ? 2 : 10 + 16 * (g.flare ?? 0.5), p = P2([[33, y0], [67, y0], [67 + fl, y1], [33 - fl, y1]]);
+      fillP(g, p);
+      if (g.shape === 'pleated') { x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 1.2; for (let i = 1; i < 7; i++) { const t = i / 7; x.beginPath(); x.moveTo(33 + 34 * t, y0 + 3); x.lineTo(33 - fl + (34 + 2 * fl) * t, y1 - 1); x.stroke(); } }
+      if (g.shape === 'tiered') for (const t of [0.36, 0.69]) band(p, y0 + (y1 - y0) * t, 3, g.acc);
+      band(p, y1 - 3, 3, g.trim); x.lineWidth = 2.2; x.strokeStyle = ink; x.stroke(p);
+    }
+    x.fillStyle = '#f3f1ec'; x.fillRect(0, 0, 100, 100);
+    if (it.cat === 'tops') top(it.part);
+    else if (it.cat === 'dresses') { skirt(it.part, 50, 92); top(it.top, 54); }
+    else if (it.cat === 'bottoms') {
+      const g = it.part;
+      if (g.kind === 'skirt') skirt(g, 18, 18 + 30 + 40 * (g.len ?? 0.5));
+      else { const end = g.kind === 'shorts' ? 52 : 92, fl = g.kind === 'pants' && g.legs === 'bell' ? 7 : 0, p = P2([[30, 14], [70, 14], [72, end], [52 + fl * 0, end], [50, 34], [48, end], [28, end]]);
+        const q = new Path2D(); q.moveTo(30, 14); q.lineTo(70, 14); q.lineTo(72 + fl, end); q.lineTo(53 - fl * 0.3, end); q.lineTo(50, 36); q.lineTo(47 + fl * 0.3, end); q.lineTo(28 - fl, end); q.closePath();
+        fillP(g, fl ? q : p); band(fl ? q : p, 14, 5, g.trim);
+        if (g.detail === 'sidestripe') { x.fillStyle = g.acc; x.fillRect(29, 20, 3, end - 22); x.fillRect(68, 20, 3, end - 22); }
+        if (g.detail === 'cuffs' || g.kind === 'shorts') band(fl ? q : p, end - 4, 4, g.trim);
+        x.lineWidth = 2.2; x.strokeStyle = ink; x.stroke(fl ? q : p); }
+    }
+    else if (it.cat === 'shoes') {
+      const s = it.shoes, k = s.kind, plat = 4 + 10 * (s.platform || 0), y = 74;
+      x.lineWidth = 2.2; x.strokeStyle = ink;
+      const sole = P2([[14, y], [88, y], [88, y + plat], [14, y + plat]]); x.fillStyle = s.sole; x.fill(sole); x.stroke(sole);
+      const up = new Path2D();
+      if (k === 'sandals') { up.moveTo(30, y); up.quadraticCurveTo(48, y - 22, 66, y); up.lineTo(60, y); up.quadraticCurveTo(48, y - 12, 36, y); up.closePath(); x.fillStyle = '#ffcf9e'; x.fillRect(18, y - 7, 66, 7); }
+      else if (k === 'boots') { up.moveTo(18, y); up.lineTo(22, y - 52 - 10 * (s.bootTop || 0)); up.lineTo(46, y - 52 - 10 * (s.bootTop || 0)); up.lineTo(48, y - 18); up.quadraticCurveTo(86, y - 16, 88, y); up.closePath(); }
+      else if (k === 'slippers') { up.moveTo(16, y); up.quadraticCurveTo(20, y - 16, 50, y - 16); up.quadraticCurveTo(84, y - 18, 88, y); up.closePath(); }
+      else { up.moveTo(16, y); up.lineTo(20, y - 26); up.lineTo(46, y - 28); up.quadraticCurveTo(84, y - 20, 88, y); up.closePath(); }
+      x.fillStyle = s.upper; x.fill(up); x.stroke(up);
+      if (k === 'sneakers') { x.strokeStyle = lum(s.upper) > 0.6 ? ink : '#fff'; x.lineWidth = 1.6; for (const a of [32, 40, 48]) { x.beginPath(); x.moveTo(a, y - 25); x.lineTo(a + 6, y - 18); x.stroke(); } }
+    }
+    else if (it.cat === 'belts') { const p = P2([[8, 44], [92, 44], [92, 58], [8, 58]]); x.fillStyle = it.belt.col; x.fill(p); x.lineWidth = 2.2; x.strokeStyle = ink; x.stroke(p); x.fillStyle = it.belt.metal; x.fillRect(40, 39, 20, 24); x.fillStyle = it.belt.col; x.fillRect(45, 44, 10, 14); x.strokeRect(40, 39, 20, 24); }
+    else if (it.cat === 'keychains') { x.strokeStyle = '#c8a640'; x.lineWidth = 2; for (let k = 0; k < 4; k++) { x.beginPath(); x.ellipse(50, 12 + k * 7, 3, 4, 0, 0, TAU); x.stroke(); } const im = CHARM_IMG[it.charm]; if (im) x.drawImage(im, 22, 36, 56, 56); }
+    else if (it.cat === 'anklets') drawAnkletThumb(x, it.ank);
+    return c;
+  }
+
+  // ---------- anklets: rings round the ankles (chain, beads, pearls, cord, charm, bells), any number on either ----------
+  const ank = { L: [], R: [] }, ankMeshes = { L: [], R: [] };
+  let ankSide = 'both';
+  function randomAnklet(r, P, main) {
+    const style = pick(r, CAT_KINDS.anklets)[0], metal = P.metal, cols = [main, near(main, r), P.acc, P.light].map(clean);
+    return { style, metal, cols, charm: style === 'charm' ? pick(r, J.CHARMS.filter(c => c && c.id)).id : null, bead: 0.0045 + r() * 0.003 };
+  }
+  function drawAnkletThumb(x, a) {
+    x.save(); x.translate(50, 50);
+    const N = a.style === 'chain' || a.style === 'bells' ? 22 : a.style === 'cord' ? 0 : 16;
+    if (a.style === 'cord' || a.style === 'charm') { x.strokeStyle = a.style === 'cord' ? a.cols[0] : a.metal; x.lineWidth = a.style === 'cord' ? 4 : 2.5; x.beginPath(); x.ellipse(0, 0, 34, 18, 0, 0, TAU); x.stroke(); }
+    for (let i = 0; i < N; i++) { const t = i / N * TAU, px = Math.cos(t) * 34, py = Math.sin(t) * 18;
+      if (a.style === 'chain' || a.style === 'bells') { x.strokeStyle = a.metal; x.lineWidth = 1.8; x.beginPath(); x.ellipse(px, py, 3.2, 2.2, t, 0, TAU); x.stroke(); }
+      else { x.fillStyle = a.style === 'pearls' ? '#f6f1e7' : a.cols[i % 2]; x.strokeStyle = '#1f1a17'; x.lineWidth = 1; x.beginPath(); x.arc(px, py, a.style === 'pearls' ? 4 : 4.6, 0, TAU); x.fill(); x.stroke(); } }
+    if (a.style === 'bells') { x.fillStyle = '#d4af37'; for (const t of [0.35, 0.5, 0.65]) { x.beginPath(); x.arc(Math.cos(t * TAU + 1.2) * 30, 22, 4.5, 0, TAU); x.fill(); } }
+    if (a.style === 'charm' && CHARM_IMG[a.charm]) x.drawImage(CHARM_IMG[a.charm], -14, 10, 28, 28);
+    x.restore();
+  }
+  function wearAnklet(a) {
+    const sides = ankSide === 'both' ? ['L', 'R'] : [ankSide];
+    for (const s of sides) { if (ank[s].length >= 3) ank[s].shift(); ank[s].push(JSON.parse(JSON.stringify(a))); }
+    buildAnklets();
+  }
+  function buildAnklets() {
+    for (const s of ['L', 'R']) { ankMeshes[s].forEach(g => { g.parent && g.parent.remove(g); g.traverse(o => { o.geometry && o.geometry.dispose(); o.material && o.material.dispose(); }); }); ankMeshes[s] = []; }
+    for (const s of ['L', 'R']) ank[s].forEach((a, k) => { const g = ankletMesh(s, a, k); if (g) ankMeshes[s].push(g); });
+    ankVis();
+  }
+  function ankVis() { const on = state.footwear === 'none' || state.footwear === 'sandals'; for (const s of ['L', 'R']) ankMeshes[s].forEach(g => { g.visible = on; }); }
+  function ankletMesh(side, a, k) {
+    const bone = 'lower_leg.' + side; if (!B(bone)) return null;
+    const P = measure(), y = 0.1 + 0.02 * k, pts = []; let cx = 0, cz = 0;
+    skinV.forEach((i, n) => { if ((boneOf[i] === B(bone).name || boneOf[i] === (B('foot.' + side) || {}).name) && Math.abs(P[n * 3 + 1] - y) < 0.02) { pts.push(n); cx += P[n * 3]; cz += P[n * 3 + 2]; } });
+    if (!pts.length) return null; cx /= pts.length; cz /= pts.length;
+    const NA = 40, env = new Float32Array(NA);
+    for (const n of pts) { const dx = P[n * 3] - cx, dz = P[n * 3 + 2] - cz, an = (Math.atan2(dx, dz) + TAU) % TAU, j = Math.floor(an / TAU * NA) % NA, d = Math.hypot(dx, dz); for (const jj of [j - 1, j, j + 1]) { const q = (jj + NA) % NA; if (d > env[q]) env[q] = d; } }
+    for (let i = 0; i < NA; i++) if (!env[i]) env[i] = Math.max(env[(i + 1) % NA], env[(i + NA - 1) % NA], 0.04);
+    const c2 = env.slice(); for (let i = 0; i < NA; i++) env[i] = (c2[(i + NA - 1) % NA] + 2 * c2[i] + c2[(i + 1) % NA]) / 4;
+    const at = (t, out = 0) => { const an = t * TAU, j = Math.floor(t * NA) % NA, rr = env[j] + 0.006 + out; return new THREE.Vector3(cx + Math.sin(an) * rr, y - 0.006 * Math.max(0, Math.cos(an)), cz + Math.cos(an) * rr); };   // dips a little at the front
+    const g = new THREE.Group(), metal = soft(new THREE.MeshToonMaterial({ color: a.metal, gradientMap: ramp }));
+    if (a.style === 'chain' || a.style === 'bells' || a.style === 'charm') {
+      const N = 30, geo = new THREE.TorusGeometry(0.0042, 0.0011, 5, 10), m = new THREE.InstancedMesh(geo, metal, N), M = new THREE.Matrix4(), q = new THREE.Quaternion();
+      for (let i = 0; i < N; i++) { const p = at(i / N), p2 = at((i + 0.5) / N), dir = p2.clone().sub(p).normalize(); q.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir); if (i % 2) q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)); M.compose(p, q, new THREE.Vector3(1, 1, 1)); m.setMatrixAt(i, M); }
+      g.add(m);
+    }
+    if (a.style === 'beads' || a.style === 'pearls') {
+      const N = 26, geo = new THREE.SphereGeometry(a.style === 'pearls' ? 0.0045 : a.bead, 8, 6);
+      for (let ci = 0; ci < 2; ci++) { const mat = soft(new THREE.MeshToonMaterial({ color: a.style === 'pearls' ? '#f6f1e7' : a.cols[ci], gradientMap: ramp })), m = new THREE.InstancedMesh(geo, mat, N / 2), M = new THREE.Matrix4();
+        for (let i = 0; i < N / 2; i++) { M.makeTranslation(at((i * 2 + ci) / N)); m.setMatrixAt(i, M); } g.add(m); }
+    }
+    if (a.style === 'cord') { const curve = new THREE.CatmullRomCurve3(Array.from({ length: 24 }, (_, i) => at(i / 24)), true); g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.0022, 6, true), soft(new THREE.MeshToonMaterial({ color: a.cols[0], gradientMap: ramp })))); }
+    // a dangle at the outer front: bells, a charm, or a bead on the cord
+    const out = (side === 'L' ? 1 : -1) * 0.55, pf = at(((out / TAU) + 1) % 1);
+    if (a.style === 'bells') for (const d of [-0.05, 0, 0.05]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.0048, 8, 6), metal); b.position.copy(at(((out / TAU) + d + 1) % 1, 0.003)).add(new THREE.Vector3(0, -0.007, 0)); g.add(b); }
+    if (a.style === 'charm' && CHARM_IMG[a.charm]) { const t = new THREE.Texture(CHARM_IMG[a.charm]); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.028, 0.028), new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.4, side: THREE.DoubleSide })); pl.position.copy(pf).add(new THREE.Vector3(Math.sin(out) * 0.006, -0.016, Math.cos(out) * 0.006)); pl.rotation.y = out; g.add(pl); }
+    if (a.style === 'cord') { const b = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 8, 6), soft(new THREE.MeshToonMaterial({ color: a.cols[2], gradientMap: ramp }))); b.position.copy(pf); g.add(b); }
+    g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    return rigid(g, bone);
+  }
+
   return {
+    catalog: { kinds: CAT_KINDS, item: catItem, find: catFind, wear: catWear, isOn: catIsOn, thumb: catThumb, swatchOf: SW_OF },
+    anklets: { get: () => JSON.parse(JSON.stringify(ank)), set: o => { ank.L = (o && o.L || []).slice(0, 3); ank.R = (o && o.R || []).slice(0, 3); buildAnklets(); },
+      side: v => { if (v) ankSide = v; return ankSide; }, clear: s => { if (s === 'both' || !s) { ank.L = []; ank.R = []; } else ank[s] = []; buildAnklets(); }, vis: ankVis, rebuild: buildAnklets },
     buildUI, sync, tick, vis,
     // how much further out the arms hang over a skirt or dress (radians), so the hands clear it
     armsOut: () => skirt && design ? 0.05 + 0.14 * (design.bottom.flare || 0) + 0.06 * (design.bottom.fit || 0) : 0,

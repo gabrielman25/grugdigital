@@ -112,7 +112,7 @@
   "view": {
     "backdrop": "plain",
     "chroma": "#00b140",
-    "softEdges": false
+    "softEdges": true
   },
   "studio": {
     "head": "Chin",

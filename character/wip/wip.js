@@ -51,7 +51,7 @@ new ResizeObserver(resize).observe(view); resize();
 const ramp = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 215, 215, 215, 255, 255, 255, 255, 255]), 3, 1);
 ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
 // Soft edges (the game kit's look, a toggle): a rim where the surface turns away catches the sun, plus a little sheen
-const softU = { on: { value: 0 }, sun: { value: new THREE.Vector3(0.5, 0.7, 0.5) } };
+const softU = { on: { value: 1 }, sun: { value: new THREE.Vector3(0.5, 0.7, 0.5) } };
 function soft(mat) {
   const prev = mat.onBeforeCompile;
   mat.onBeforeCompile = (sh, r) => { if (prev) prev.call(mat, sh, r); sh.uniforms.softOn = softU.on; sh.uniforms.softSun = softU.sun;
@@ -116,7 +116,7 @@ const flareCv = el('canvas', { width: AW, height: AH }), fctx = flareCv.getConte
 const maskCv = el('canvas', { width: AW, height: AH }), mctx = maskCv.getContext('2d');
 for (const t of [bareTex, flareTex]) Object.assign(t, { flipY: false, colorSpace: THREE.SRGBColorSpace, channel: 1, anisotropy: 4 });
 const flareU = { flareOn: { value: 0 }, flareTop: { value: FLARE_TOP }, flareLow: { value: 0.05 }, flareHem: { value: -1 }, flareLoose: { value: 0 }, flareK: { value: 0.05 }, flareC: { value: new THREE.Vector4(0.148, 0, -0.148, 0) }, bareMap: { value: bareTex } };
-const state = { tone: '#ffaa60', nail: '#ff0000', sandals: false, shirt: null, pants: null, top: null, bottom: null, toes: 'As drawn', strap: '#2F4BE0', soleColor: '#f1ece0', shirtData: null, pantsData: null, footwear: 'none', bootTop: 0.35, shoeColor: {}, texLook: 'psx', shortTop: true, backdrop: 'plain', chroma: '#00b140', softEdges: false, tightCalves: false, flare: 0.05, flareTop: FLARE_TOP, flareLen: 1, flareLoose: 0 };
+const state = { tone: '#ffaa60', nail: '#ff0000', sandals: false, shirt: null, pants: null, top: null, bottom: null, toes: 'As drawn', strap: '#2F4BE0', soleColor: '#f1ece0', shirtData: null, pantsData: null, footwear: 'none', bootTop: 0.35, shoeColor: {}, texLook: 'psx', shortTop: true, backdrop: 'plain', chroma: '#00b140', softEdges: true, tightCalves: false, flare: 0.05, flareTop: FLARE_TOP, flareLen: 1, flareLoose: 0 };
 const neckSkin = { value: new THREE.Color(state.tone) };
 const hemU = { y: { value: 0.875 }, on: { value: 0 }, top: { value: 0 } };   // where the top ends (0.875 m, or 1.10 with the short top), and whether one is worn   // the skin inside the neck hole (see the body's shader)
 let bareShade = null, bareShadeShort = null;   // the naked texture's painted shading, baked into the strips (white = none), per layout
@@ -640,7 +640,7 @@ function jogPose(pa, pl, D, P) {
   arm('L', D - 0.55, -0.15 * s, 1.0, 0.9, 0, 0.5 + 0.45 * s); arm('R', D - 0.55, 0.15 * s, 1.0, 0.9, 0, 0.5 - 0.45 * s);
 }
 const CLIPS = {
-  idle: { dur: 3.4, loop: true, fn(p, D, P) {
+  idle: { dur: 3.4, loop: true, plant: true, fn(p, D, P) {
     const s = Math.sin(p * TAU), s2 = Math.sin(p * TAU * 2);
     R('hips', mul(qz(0.08 * s), qy(0.06 * s)));                  // weight shifts from hip to hip
     R('spine', qz(-0.06 * s)); R('chest', qz(-0.03 * s)); R('head', mul(qz(0.07 * s + 0.05), qx(0.03 * s2)));
@@ -824,6 +824,10 @@ function animate() {
   else if (pose.relaxed) { arm('L', D); arm('R', D); }
   ground(P.bob + P.lift);
   root.position.x = -Math.sin(root.rotation.y) * P.back; root.position.z = -Math.cos(root.rotation.y) * P.back;
+  if (c && c.plant) {   // standing clips: the lower foot (heel, sole, whatever she wears) rests on the floor, never above it
+    root.updateMatrixWorld(true);
+    root.position.y += sm1('plant', FLOOR - Math.min(lowest('legL'), lowest('legR')), 0.5);
+  }
   if (c) {      // whatever the animation does, her feet and legs stay out of the floor
     root.updateMatrixWorld(true);
     const need = Math.max(0, FLOOR - Math.min(lowest('legL'), lowest('legR')));
@@ -1011,9 +1015,9 @@ const viewBtns = pills($('#viewToggles'), [['arms', 'Arms down'], ['spin', 'Turn
   if (v === 'outline') { outlineOn = on; root.traverse(o => { if (o.userData.outline) o.userData.outline.visible = on && o.visible; }); showPanel(); scene.traverse(o => { if (o.userData.isOutline) o.visible = on; }); if (clothes) clothes.vis(); }
 }, true);
 viewBtns[0].classList.add('is-on'); viewBtns[2].classList.add('is-on');
-// Soft edges (the game kit's look, off by default): the rounded edge catches the sun and a little plastic sheen, on the
+// Soft edges (the game kit's look, on by default): the rounded edge catches the sun and a little plastic sheen, on the
 // sandals, shoes, belt, head, hair and extras. One shader patch (soft) on their materials, switched by softU.
-const softBtn = pills($('#viewToggles'), [['soft', 'Soft edges']], null, (v, on) => { softU.on.value = on ? 1 : 0; state.softEdges = on; }, true)[0];
+const softBtn = pills($('#viewToggles'), [['soft', 'Soft edges']], 'soft', (v, on) => { softU.on.value = on ? 1 : 0; state.softEdges = on; }, true)[0];
 
 // ---------- backdrops: plain, the three scenes (scenes/<id>.js) and a chroma key in any colour ----------
 const BACKDROPS = [['plain', 'Plain'], ['studio', 'Photo studio'], ['city', 'City centre'], ['park', 'Park trail'], ['chroma', 'Chroma key']];
