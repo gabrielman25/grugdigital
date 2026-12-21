@@ -285,3 +285,8 @@ are her wearing each piece, shot off screen (`shoot()` in wip.js, `shootBatch` i
 - **Reactions** (`REACT`, `reactLayer`): when her top, bottom, shoes, hair or face change she looks at it (a leg shake
   for pants, a toe tap for shoes, a tug at a top, a hand to her hair), blended over the standing clips; never in
   pictures or play mode.
+- **Head tab catalogue**: Hair (the studio's styles, pictured with the studio's own hair tiles, borrowed by opening its
+  Hair styles tab in the hidden frame) and Faces (endless mixes of its eyes, brows and mouths, face n always the same,
+  drawn from its part sheets the way its `compose()` lays them out). Customize keeps the head steppers and sliders.
+- **Keychain** (`keepOut` in clothes.js): each frame the chain and charm are pushed out of her hip and thigh (3.5 cm
+  outside the skin near it, measured on the skinned body), and the swing loses its speed into her.

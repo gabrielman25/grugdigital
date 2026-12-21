@@ -476,7 +476,11 @@ export function makeClothes(ctx) {
       let tex = null; const im = CHARM_IMG[dz.charm.id]; if (im) { tex = new THREE.Texture(im); tex.colorSpace = THREE.SRGBColorSpace; tex.needsUpdate = true; }
       const cm = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.075), new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.4, side: THREE.DoubleSide, color: tex ? 0xffffff : dz.top.acc }));
       cm.position.y = -0.05 - 0.04; cm.rotation.y = a; swing.add(cm);
-      charm = { pivot, swing, rest, face: cm, yaw: a };
+      // the body points near where it hangs (hip and thigh on that side), to keep it out of her as she moves
+      const P0 = body.geometry.attributes.position, near = [], cx = pivot.position.x, cy = pivot.position.y - 0.1, czz = pivot.position.z;
+      for (let i = 0; i < P0.count; i++) { const dx = P0.getX(i) - cx, dy = P0.getY(i) - cy, dz2 = P0.getZ(i) - czz; if (dx * dx + dy * dy + dz2 * dz2 < 0.22 * 0.22) near.push(i); }
+      const step = Math.max(1, Math.ceil(near.length / 220));
+      charm = { pivot, swing, rest, face: cm, yaw: a, near: near.filter((_, j) => j % step === 0) };
     }
     belt = rigid(g, 'hips');
   }
@@ -496,8 +500,31 @@ export function makeClothes(ctx) {
     const lean = charm.rest.clone().applyQuaternion(_q); lean.y = 0;          // the hip pushes it out sideways, whatever her pose
     const target = new THREE.Vector3(0, -9.8, 0).addScaledVector(lean, 9.8 / Math.max(0.2, -charm.rest.y)).sub(a2.clampLength(0, 30).multiplyScalar(0.6)).normalize();
     pend.v.addScaledVector(target.sub(pend.d), 60 * dt).multiplyScalar(Math.exp(-5 * dt)); pend.d.addScaledVector(pend.v, dt).normalize();
+    keepOut(_w);
     const local = pend.d.clone().applyQuaternion(_q.clone().invert());
     charm.swing.quaternion.setFromUnitVectors(_down, local);
+  }
+
+  // the charm never goes into her: points down the chain and the charm are pushed out of her hip and thigh (3.5 cm,
+  // about half the charm's width), and the swing loses its speed into her
+  const _bp = new THREE.Vector3(), _pt = new THREE.Vector3(), _n = new THREE.Vector3();
+  function keepOut(pivotW) {
+    if (!charm.near || !charm.near.length) return;
+    const pts = charm.near.map(i => { body.getVertexPosition(i, _bp); return body.localToWorld(_bp.clone()); });
+    // her thigh on the charm's side, as a line from hip to knee: "out" is away from it
+    const sides = ['L', 'R'].map(sd => [B('upper_leg.' + sd).getWorldPosition(new THREE.Vector3()), B('lower_leg.' + sd).getWorldPosition(new THREE.Vector3())]);
+    const [h0, h1] = sides[0][0].distanceToSquared(pivotW) < sides[1][0].distanceToSquared(pivotW) ? sides[0] : sides[1], seg = h1.clone().sub(h0), sl = seg.lengthSq();
+    const M = 0.035;
+    for (let it = 0; it < 2; it++) for (const L of [0.07, 0.1, 0.13]) {
+      _pt.copy(pivotW).addScaledVector(pend.d, L);
+      const t = Math.max(0, Math.min(1, _pt.clone().sub(h0).dot(seg) / sl)), axis = h0.clone().addScaledVector(seg, t);
+      _n.copy(_pt).sub(axis); _n.addScaledVector(seg, -_n.dot(seg) / sl); if (_n.lengthSq() < 1e-8) continue; _n.normalize();
+      let best = 1e9, bi = -1; for (let k = 0; k < pts.length; k++) { const d = pts[k].distanceToSquared(_pt); if (d < best) { best = d; bi = k; } }
+      const out = _pt.clone().sub(pts[bi]).dot(_n);       // how far outside her skin, along "out" (below zero: inside)
+      if (out >= M) continue;
+      _pt.addScaledVector(_n, M - out); pend.d.copy(_pt.sub(pivotW)).normalize();
+      const into = pend.v.dot(_n); if (into < 0) pend.v.addScaledVector(_n, -into);
+    }
   }
 
   // ---------- putting a design on ----------

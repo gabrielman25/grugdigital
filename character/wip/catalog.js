@@ -80,7 +80,7 @@ export function makeCatalog(ctx) {
   // until a card's own picture comes, it shows her body in plain grey, framed the way the picture will be
   // (feet for shoes and anklets, the torso for tops…): rendered once, a little after the editor starts
   // the small picture in the corner of each card: what kind of thing it is (the brand kit's icons)
-  const ICON_OF = { tops: 'shirt', bottoms: 'pants', dresses: 'shirt', shoes: 'boots', anklets: 'ring', belts: 'key', keychains: 'key', eyewear: 'glasses', sound: 'headphones', earrings: 'ring_with_gem', necklaces: 'gem', purses: 'shopping_bag', back: 'sword' };
+  const ICON_OF = { hair: 'face', face: 'face', tops: 'shirt', bottoms: 'pants', dresses: 'shirt', shoes: 'boots', anklets: 'ring', belts: 'key', keychains: 'key', eyewear: 'glasses', sound: 'headphones', earrings: 'ring_with_gem', necklaces: 'gem', purses: 'shopping_bag', back: 'sword' };
   const KIND_OF = { tops: 'top', bottoms: 'legs', dresses: 'dress', shoes: 'feet', anklets: 'ankles', belts: 'waist', keychains: 'waist', eyewear: 'head', sound: 'head', earrings: 'head', necklaces: 'top', purses: 'full', back: 'full', anim: 'full' };
   const BLANK = {}, BLANK_KINDS = ['top', 'legs', 'dress', 'feet', 'ankles', 'waist', 'head', 'full'];
   function makeBlanks() {
@@ -192,6 +192,58 @@ export function makeCatalog(ctx) {
     const g = $('#allGrid'); grids.add(g); const f = { col: al.col };
     const clothesL = ['tops', 'bottoms', 'dresses', 'shoes'].map(c => madeSource(c, f)), accL = ['eyewear', 'necklaces', 'purses', 'sound', 'earrings', 'belts', 'keychains', 'anklets'].map(id => srcOf(id, f));
     grid(g, mixed(al.cat === 'clothing' ? clothesL : al.cat === 'accessories' ? accL : [clothesL[0], accL[0], clothesL[1], accL[1], clothesL[2], accL[2], clothesL[3], accL[3], accL[4], accL[5], accL[6], accL[7]]));
+  }
+
+  // ---------- Head: hair styles and faces, from the hidden studio (its own lists, its own pictures) ----------
+  const hd = { cat: 'hair' }; let hairPics = null;
+  const HEAD_CATS = [['hair', 'Hair'], ['faces', 'Faces']];
+  function drawHead() {
+    chips($('#subtabs'), HEAD_CATS, hd.cat, v => { hd.cat = v; drawHead(); }, '');
+    $('#filterBtn').hidden = true;
+    hairPics = null;   // pictured again each time: her hair colour may have changed
+    const g = $('#headGrid'); grids.add(g); grid(g, hd.cat === 'hair' ? hairSource() : faceSource());
+  }
+  // hair: the studio's styles, pictured by the studio itself (glThumbs: its head with each style, in her hair colour)
+  function hairSource() {
+    let n = 0;
+    return { async next(k) { const o = ctx.studioOpts(); if (!o) throw new Error('The head is still loading'); const L = o.hair.slice(n, n + k).map((name, i) => ({ name, n: n + i, cat: 'hair' })); n += L.length; return L; },
+      pic(it, box) { box.append(skeleton('head'));
+        const W = frame(), C = W && W.__creator;
+        if (!hairPics && C && C.setCat) { hairPics = {};   // the studio draws its own hair tiles when its Hair styles tab opens: borrow those pictures
+          try { const prev = C.UI.tab; C.setCat('hair'); if (C.drawPanel) C.drawPanel();
+            W.document.querySelectorAll('.tile').forEach(t => { const cv = t.querySelector('canvas'), n = t.getAttribute('aria-label') || t.title; if (cv && n && !(n in hairPics)) hairPics[n] = cv.toDataURL(); });
+            C.setCat(prev); } catch (e) { console.warn('hair pictures', e); } }
+        if (hairPics && hairPics[it.name]) fill(hairPics[it.name]).then(u => box.isConnected && show(box, u)); },
+      pick: it => { const cur = ctx.studioGet(), b = before.hair; if (cur && cur.hair === it.name && b) { delete before.hair; ctx.studioSet({ hair: b }); } else { before.hair = cur && cur.hair; ctx.studioSet({ hair: it.name }); } },
+      on: it => { const g = ctx.studioGet(); return g && g.hair === it.name; }, sub: () => 'Hair' };
+  }
+  // faces: endless mixes of the studio's eyes, brows and mouths (face n is always the same mix), drawn the way the
+  // studio composes them (compose() in the studio: brows, eyes in pairs, the mouth) on her skin colour
+  function faceOf(n) { let s = (n * 2654435761 + 7) >>> 0; const r = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; const o = ctx.studioOpts(); return { eyes: Math.floor(r() * o.eyes.length), brows: Math.floor(r() * o.brows.length), mouth: Math.floor(r() * o.mouths.length) }; }
+  function faceSource() {
+    let n = 0;
+    return { async next(k) { if (!ctx.studioOpts()) throw new Error('The face is still loading'); const L = []; for (let i = 0; i < k; i++, n++) L.push(Object.assign({ name: 'Face ' + (n + 1), n, cat: 'face' }, faceOf(n))); return L; },
+      pic(it, box) { const u = drawFace(it); if (u) show(box, u); else box.append(skeleton('head')); },
+      pick: it => { const g = ctx.studioGet(), on = g && g.eyes === it.eyes && g.brows === it.brows && g.mouth === it.mouth, b = before.face;
+        if (on && b) { delete before.face; ctx.studioSet(b); } else { if (g) before.face = { eyes: g.eyes, brows: g.brows, mouth: g.mouth }; ctx.studioSet({ eyes: it.eyes, brows: it.brows, mouth: it.mouth }); } },
+      on: it => { const g = ctx.studioGet(); return g && g.eyes === it.eyes && g.brows === it.brows && g.mouth === it.mouth; }, sub: () => 'Face' };
+  }
+  function drawFace(it) {
+    const W = frame(), C = W && W.__creator, PT = C && C.PT; if (!PT || !PT.eye || !PT.eye.length) return null;
+    const c = el('canvas', { width: 176, height: 176 }), x = c.getContext('2d'), g = ctx.studioGet() || {};
+    x.fillStyle = '#ecebe7'; x.fillRect(0, 0, 176, 176);
+    x.fillStyle = (W.document.querySelector('#skin') || {}).value || '#ffaa60';
+    x.beginPath(); x.roundRect(14, 14, 148, 148, 34); x.fill();
+    x.save(); x.translate(88, 92); x.scale(0.42, 0.42); x.translate(-300, -250);   // the studio's face canvas is 600 wide, the face at its middle
+    const FB = { brow: { y: 58, gap: 80, d: 176, pair: 1 }, eye: { y: 106, gap: 78, d: 184, pair: 1 }, mouth: { y: 192, d: 200 } };   // compose()'s layout
+    const tint = el('canvas', { width: 160, height: 160 }), tx = tint.getContext('2d');
+    for (const [part, idx] of [['mouth', it.mouth], ['eye', it.eyes], ['brow', it.brows]]) {
+      const T = PT[part][idx], B = FB[part]; if (!T) continue; let src = T.c, sx = T.sx, sy = T.sy;
+      if (part === 'brow') { tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, 160, 160); tx.drawImage(T.c, T.sx, T.sy, 160, 160, 0, 0, 160, 160); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = (C.FACE.brow && C.FACE.brow.color) || '#2a1d18'; tx.fillRect(0, 0, 160, 160); src = tint; sx = sy = 0; }
+      const one = (cx, flip) => { x.save(); x.translate(cx, B.y + 122); x.scale(flip ? -1 : 1, 1); x.drawImage(src, sx, sy, 160, 160, -B.d / 2, -B.d / 2, B.d, B.d); x.restore(); };
+      if (!B.pair) one(300, false); else { one(300 + B.gap, false); one(300 - B.gap, true); }
+    }
+    x.restore(); return c.toDataURL('image/webp', 0.85);
   }
 
   // ---------- Accessories ----------
@@ -311,6 +363,7 @@ export function makeCatalog(ctx) {
     $('#modeSeg').style.visibility = both ? 'hidden' : '';
     const shop = document.body.dataset.mode === 'shop'; $('#subtabs').style.visibility = shop || both ? '' : 'hidden'; $('#filterBtn').style.visibility = shop ? '' : 'hidden';
     if (t === 'all') drawAll();
+    else if (t === 'head') drawHead();
     else if (t === 'clothes') drawClothing();
     else if (t === 'extras') drawAccessories();
     else if (t === 'body') drawBody();
