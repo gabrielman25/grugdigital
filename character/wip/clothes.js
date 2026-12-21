@@ -522,18 +522,20 @@ export function makeClothes(ctx) {
     const k = body.morphTargetInfluences.join() + state.shortTop + state.texLook + (state.shirt === myShirt) + (state.pants === myPants) + !!state.pants;
     if (k !== shapeKey) dirty = performance.now() + 150;
   }
-  function apply(d, quiet) {
-    design = d; onDesign && onDesign(d);
+  function apply(d, quiet, thumb) {
+    design = d; if (!thumb && onDesign) onDesign(d);
     if (!d.under) d.under = '#f4f4f2';
     const t = d.top, b = d.bottom, keepT = t.kind === 'keep', keepB = b.kind === 'keep';   // 'keep': leave that part as it is (a template)
     myShirt = keepT ? state.shirt : paintShirt(t); myPants = keepB ? state.pants : paintPants(b, t);
     if (!keepT) { state.shirt = myShirt; state.shirtData = null; state.top = null; state.braOnly = !t || t.kind === 'none'; }
     if (!keepB) { state.pants = myPants; state.pantsData = null; state.bottom = null; }
-    if (!keepT && !keepB) wardClear();
-    if (b.kind === 'pants' && setLegs) setLegs(b.legs === 'tight' ? { tight: true } : { tight: false, width: b.legs === 'straight' ? 0.05 : b.legWidth, from: b.legFrom, loose: b.legLoose });
-    if ((b.kind === 'skirt' || b.kind === 'dress' || b.kind === 'shorts') && setLegs) setLegs({ tight: true });
+    if (!keepT && !keepB && !thumb) wardClear();
+    const legs = b.kind === 'pants' ? (b.legs === 'tight' ? { tight: true } : { tight: false, width: b.legs === 'straight' ? 0.05 : b.legWidth, from: b.legFrom, loose: b.legLoose })
+      : (b.kind === 'skirt' || b.kind === 'dress' || b.kind === 'shorts') ? { tight: true } : null;
+    if (legs && thumb) { state.tightCalves = legs.tight; if (!legs.tight) { state.flare = legs.width * 0.08; state.flareTop = 0.42 + legs.from * 0.30; state.flareLoose = legs.loose * 0.03; state.flareLen = 1; } }
+    else if (legs && setLegs) setLegs(legs);
     shapeKey = ''; layoutKey = String(state.shortTop);
-    paintAtlas(); shapes(); drawUI();
+    paintAtlas(); shapes(); if (!thumb) drawUI();
     if (!quiet) toast(describe(d));
   }
   function describe(d) {
@@ -627,9 +629,9 @@ export function makeClothes(ctx) {
     for (let tries = 0; out.length < count && tries < count * 30; tries++, n++) { const it = catItem(cat, n); if ((!f.kind || it.kind === f.kind) && (!f.col || it.fam === f.col)) out.push(it); }
     return { items: out, next: n };
   }
-  function catWear(it) {
-    if (it.cat === 'shoes') { ctx.setShoes && ctx.setShoes(it.shoes); return; }
-    if (it.cat === 'anklets') { wearAnklet(it.ank); return; }
+  function catWear(it, thumb) {
+    if (it.cat === 'shoes') { ctx.setShoes && ctx.setShoes(it.shoes, thumb); return; }
+    if (it.cat === 'anklets') { if (thumb) { ank.L = [it.ank]; ank.R = [it.ank]; buildAnklets(); } else wearAnklet(it.ank); return; }
     if (!design) design = { kind: 'grug-made-clothes', version: 2, seed: it.n, theme: 'monopop', top: { kind: 'keep' }, bottom: { kind: 'keep' }, belt: { on: false }, charm: { on: false }, under: '#f4f4f2', palette: it.P };
     const cp = o => JSON.parse(JSON.stringify(o));
     if (it.cat === 'tops') design.top = cp(it.part);
@@ -637,7 +639,33 @@ export function makeClothes(ctx) {
     if (it.cat === 'dresses') { design.top = cp(it.top); design.bottom = cp(it.part); }
     if (it.cat === 'belts') { design.belt = cp(it.belt); }
     if (it.cat === 'keychains') { design.charm = { on: true, id: it.charm }; design.belt.on = true; if (!design.belt.col) design.belt.col = '#2a1d16'; }
-    apply(design, true);
+    apply(design, true, thumb);
+  }
+  // Pictures of her wearing pieces: each piece put on, shot(framing) takes the picture, and everything she had on is put
+  // back once at the end, all in one go (no frame is drawn in between, so the page never shows the swaps)
+  function framingOf(it) {
+    if (it.cat === 'tops') return { kind: 'top' };
+    if (it.cat === 'dresses') return { kind: 'dress', len: it.part.len };
+    if (it.cat === 'bottoms') return { kind: it.kind === 'shorts' ? 'thighs' : it.kind === 'skirt' ? 'skirt' : 'legs', len: it.part.len };
+    if (it.cat === 'shoes') return { kind: 'feet' };
+    if (it.cat === 'anklets') return { kind: 'ankles' };
+    return { kind: 'waist' };
+  }
+  function shootBatch(items, shot) {
+    const S = { design: design && JSON.parse(JSON.stringify(design)), myShirt, myPants, shirt: state.shirt, pants: state.pants, braOnly: state.braOnly, top: state.top, bottom: state.bottom,
+      shirtData: state.shirtData, pantsData: state.pantsData, ank: JSON.parse(JSON.stringify(ank)), legs: [state.tightCalves, state.flare, state.flareTop, state.flareLoose, state.flareLen], shoes: ctx.getShoes && ctx.getShoes(), charmPend: JSON.stringify(pend) };
+    const out = [];
+    try { for (const it of items) { try { catWear(it, true); out.push(shot(framingOf(it))); } catch (e) { console.warn('picture', e); out.push(null); } } }
+    finally {
+      design = S.design; myShirt = S.myShirt; myPants = S.myPants;
+      Object.assign(state, { shirt: S.shirt, pants: S.pants, braOnly: S.braOnly, top: S.top, bottom: S.bottom, shirtData: S.shirtData, pantsData: S.pantsData });
+      [state.tightCalves, state.flare, state.flareTop, state.flareLoose, state.flareLen] = S.legs;
+      ank.L = S.ank.L; ank.R = S.ank.R; buildAnklets();
+      if (items.some(it => it.cat === 'shoes') && S.shoes) ctx.setShoes(S.shoes, true);
+      shapeKey = ''; paintAtlas(); if (design) shapes(); else { drop(skirt); skirt = null; sleeves.forEach(drop); sleeves = []; buildBelt({ belt: { on: false } }); }
+      ctx.showFlare && ctx.showFlare();
+    }
+    return out;
   }
   function catIsOn(it) {
     if (!design) return false;
@@ -765,7 +793,7 @@ export function makeClothes(ctx) {
   }
 
   return {
-    catalog: { kinds: CAT_KINDS, item: catItem, find: catFind, wear: catWear, isOn: catIsOn, thumb: catThumb, swatchOf: SW_OF },
+    catalog: { kinds: CAT_KINDS, item: catItem, find: catFind, wear: it => catWear(it), isOn: catIsOn, thumb: catThumb, swatchOf: SW_OF, shootBatch },
     anklets: { get: () => JSON.parse(JSON.stringify(ank)), set: o => { ank.L = (o && o.L || []).slice(0, 3); ank.R = (o && o.R || []).slice(0, 3); buildAnklets(); },
       side: v => { if (v) ankSide = v; return ankSide; }, clear: s => { if (s === 'both' || !s) { ank.L = []; ank.R = []; } else ank[s] = []; buildAnklets(); }, vis: ankVis, rebuild: buildAnklets },
     buildUI, sync, tick, vis,

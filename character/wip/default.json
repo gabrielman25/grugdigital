@@ -110,7 +110,7 @@
     "under": "#f4f4f2"
   },
   "view": {
-    "backdrop": "plain",
+    "backdrop": "city",
     "chroma": "#00b140",
     "softEdges": true
   },

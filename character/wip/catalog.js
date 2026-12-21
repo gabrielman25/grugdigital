@@ -8,7 +8,7 @@
    its pieces, names, colour swatches and pictures). The Roblox shirt and pants templates are the Templates category. */
 
 export function makeCatalog(ctx) {
-  const { el, $, clothes, toast, getFrame, rebuild, setSlider, sliders } = ctx;
+  const { el, $, clothes, toast, getFrame, rebuild, setSlider, sliders, shootBatch } = ctx;
   const PAGE = 18;
   const cc = clothes.catalog;
   const frame = () => getFrame();
@@ -41,6 +41,24 @@ export function makeCatalog(ctx) {
     Promise.resolve(fn()).then(url => { if (url && box.isConnected && !box.firstChild) { const im = new Image(); im.alt = ''; im.src = url; box.append(im); } })
       .catch(() => {}).finally(() => { thumbBusy = false; setTimeout(pumpThumbs, 8); });
   }
+  // made pieces are pictured on her: a few at a time, put on and shot off screen (shootBatch), tiles on screen first
+  const shotQ = [], shotCache = new Map(); let shotBusy = false;
+  const keyOf = it => it.cat + '|' + it.n;
+  function pumpShots() {
+    if (shotBusy) return;
+    for (let i = shotQ.length - 1; i >= 0; i--) { const [it, box] = shotQ[i], u = shotCache.get(keyOf(it)); if (!box.isConnected) shotQ.splice(i, 1); else if (u) { shotQ.splice(i, 1); show(box, u); } }
+    if (!shotQ.length) return;
+    const pane = document.querySelector('.wb-pane.is-on'), pr = pane && pane.getBoundingClientRect();
+    shotQ.sort((a, b) => onScreen(b[1], pr) - onScreen(a[1], pr));
+    const batch = shotQ.splice(0, 4); shotBusy = true;
+    setTimeout(() => {
+      let urls = []; try { urls = shootBatch(batch.map(b => b[0])); } catch (e) { console.warn('pictures', e); }
+      batch.forEach(([it, box], i) => { const u = urls[i]; if (u) { shotCache.set(keyOf(it), u); if (shotCache.size > 600) shotCache.delete(shotCache.keys().next().value); show(box, u); } else box.append(cc.thumb(it)); });
+      shotBusy = false; setTimeout(pumpShots, 30);
+    }, 16);
+  }
+  const onScreen = (box, pr) => { if (!pr) return 0; const r = box.getBoundingClientRect(); return r.bottom > pr.top - 200 && r.top < pr.bottom + 200 ? 1 : 0; };
+  const show = (box, url) => { if (box.querySelector('img')) return; box.textContent = ''; const im = new Image(); im.alt = ''; im.src = url; box.append(im); };
   function grid(host, src) {
     host.textContent = ''; const token = {}; host._token = token;
     const sentinel = el('div', { class: 'wb-sentinel' }); host.append(sentinel);
@@ -72,7 +90,7 @@ export function makeCatalog(ctx) {
   function madeSource(cat, f) {
     let n = 0;
     return { async next(k) { const r = await cc.find(cat, n, k, f); n = r.next; return r.items; },
-      pic(it, box) { const c = cc.thumb(it); box.append(c); }, pick: it => cc.wear(it), on: it => cc.isOn(it) };
+      pic(it, box) { shotQ.push([it, box]); pumpShots(); }, pick: it => cc.wear(it), on: it => cc.isOn(it) };
   }
   // the studio's accessories
   function accSource(dept, f) {
