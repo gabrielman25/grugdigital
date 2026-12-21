@@ -566,6 +566,8 @@ export function makeClothes(ctx) {
 
   return {
     buildUI, sync, tick, vis,
+    // how much further out the arms hang over a skirt or dress (radians), so the hands clear it
+    armsOut: () => skirt && design ? 0.05 + 0.14 * (design.bottom.flare || 0) + 0.06 * (design.bottom.fit || 0) : 0,
     exportDesign: () => design && (state.shirt === myShirt || state.pants === myPants) ? JSON.parse(JSON.stringify(design)) : null,
     async importDesign(d) { if (!d || d.kind !== 'grug-made-clothes') return; await load(); apply(JSON.parse(JSON.stringify(d)), true); },
     random: async (seed, scheme) => { await load(); apply(randomDesign(seed ?? ((Math.random() * 2 ** 31) | 0), scheme), true); return design; },

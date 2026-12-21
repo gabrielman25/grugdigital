@@ -293,7 +293,7 @@ body.material.onBeforeCompile = sh => {
   sh.fragmentShader = 'varying vec3 vRest;\nuniform vec3 neckSkin;\nuniform float hemY, hemOn, topOn, flareOn, flareTop;\nuniform sampler2D bareMap;\n' + sh.fragmentShader
     .replace('#include <map_fragment>', `#include <map_fragment>
     bool cloth = vMapUv.x < ${(SKIN_X / AW).toFixed(5)};
-    if (cloth && flareOn > 0.5 && vRest.y < flareTop - 0.11 && abs(vRest.x) < 0.4) diffuseColor.rgb = texture2D(bareMap, vMapUv).rgb;   // bare leg inside the bell bottoms (from just above the knee: higher up, wherever the thigh touches the tube it shows the same pants)
+    if (cloth && flareOn > 0.5 && vRest.y < min(flareTop - 0.11, 0.40) && abs(vRest.x) < 0.4) diffuseColor.rgb = texture2D(bareMap, vMapUv).rgb;   // bare leg inside the bell bottoms (from just above the knee: higher up, wherever the thigh touches the tube it shows the same pants)
     float rz = mix(0.08, 0.175, smoothstep(-0.03, 0.06, vRest.z));         // glTF +z is the front: deep there, shallow at the back
     vec2 e = vec2(vRest.x / 0.145, (1.62 - vRest.y) / rz);
     float er = length(e), ew = fwidth(er) * 1.8;                           // the neckline's outline: about 2 px on screen
@@ -349,9 +349,12 @@ function flareShader(sh, lit) {
     .replace('#include <morphtarget_vertex>', `#include <morphtarget_vertex>
   { vec2 c = position.x > 0.0 ? flareC.xy : flareC.zw; vec2 d = position.xz - c; float L = length(d); d = L > 1e-5 ? d / L : vec2(0.0);
     float hem = max(flareHem, flareLow), t = clamp((flareTop - position.y) / max(0.05, flareTop - hem), 0.0, 1.0);
-    transformed.xz += d * (flareK * (0.15 * t + 0.85 * t * t) + flareLoose * smoothstep(0.0, 0.05, flareTop - position.y)); }
+    // the back of the knee: a little extra room behind it, so a bent knee's crease stays inside when she walks
+    float knee = smoothstep(0.25, 0.42, position.y) * (1.0 - smoothstep(0.55, 0.68, position.y)) * smoothstep(0.0, 0.05, flareTop - position.y);
+    transformed.xz += d * (flareK * (0.15 * t + 0.85 * t * t) + flareLoose * smoothstep(0.0, 0.05, flareTop - position.y) + 0.016 * knee * max(0.0, -d.y)); }
   vRestFY = position.y;`);
-  sh.fragmentShader = 'uniform float flareTop, flareHem;\nvarying float vRestFY;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (vRestFY > flareTop || vRestFY < flareHem) discard;');
+  // the outline leaves the top 4 cm out: where the tube starts on the thigh it would draw a stray line across the pants
+  sh.fragmentShader = 'uniform float flareTop, flareHem;\nvarying float vRestFY;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (vRestFY > flareTop' + (lit ? '' : ' - 0.04') + ' || vRestFY < flareHem) discard;');
   if (lit) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  if (!gl_FrontFacing) diffuseColor.rgb *= 0.55;')
     .replace('#include <opaque_fragment>', 'outgoingLight = diffuseColor.rgb;\n#include <opaque_fragment>');
 }
@@ -371,7 +374,7 @@ function legShrink(sh) {
   if (flareOn > 0.5 && abs(position.x) > 0.02 && abs(position.x) < 0.4 && position.y < flareTop) {
     vec2 c = position.x > 0.0 ? flareC.xy : flareC.zw; vec2 d = transformed.xz - c; float L = length(d);
     float w = smoothstep(0.0, 0.05, flareTop - 0.04 - position.y) * smoothstep(flareHem - 0.04, flareHem + 0.01, position.y);
-    if (L > 0.012) transformed.xz -= d / L * 0.008 * w; }`);
+    if (L > 0.012) transformed.xz -= d / L * (0.008 + 0.006 * max(0.0, -d.y / L)) * w; }`);
 }
 function showFlare() {
   const on = !!(flareM && state.pants && !state.tightCalves); flareU.flareOn.value = on ? 1 : 0; flareU.flareK.value = state.flare;
@@ -460,7 +463,7 @@ const ARM_K = { bustOut: 0.10, hipsOut: 0.16, bellyOut: 0.06, hipsIn: 0.07, bust
 const pose = { yaw0: 0, relaxed: true, clip: 'idle', t: 0, speed: 1, playing: true, loop: true, hands: 1, custom: false, get walking() { return this.clip === 'walk'; } };
 function armsDownAngle() {
   const hi = mi('Hips') - 1.25 * mi('HipsSlim'), bu = mi('Bust') - mi('BustFlat'), be = mi('Belly');
-  return 1.22 - ARM_K.bustOut * Math.max(0, bu) - ARM_K.hipsOut * Math.max(0, hi) - ARM_K.bellyOut * Math.max(0, be)
+  return 1.05 - (clothes ? clothes.armsOut() : 0) - ARM_K.bustOut * Math.max(0, bu) - ARM_K.hipsOut * Math.max(0, hi) - ARM_K.bellyOut * Math.max(0, be)
     + ARM_K.hipsIn * Math.max(0, -hi) + ARM_K.bustIn * Math.max(0, -bu) + ARM_K.bellyIn * Math.max(0, -be) - ARM_K.handOut * Math.max(0, pose.hands - 1);
 }
 const FLOOR_LIFT = 0.007, SOLE_T = 0.018, PLATFORM_MAX = 0.04, HEEL_MAX = 25 * Math.PI / 180;
@@ -786,6 +789,11 @@ const CLIPS = {
     if (hb.min.y < FLOOR) R('head', qx(0.1 + Math.min(0.8, (FLOOR - hb.min.y) * 6) * rest));
   } },
 };
+// more clips (dances…) from dances.js: each { dur, loop, label, fn(p, D, P) } in the same form, with the same helpers
+const EXTRA_NAMES = [];
+try { const m = await import('./dances.js');
+  const more = m.makeDances({ THREE, B, R, arm, leg, qx, qy, qz, qa, mul, seg, sm, bounce, TAU, jogPose, rest, X, Y, Z, lowest, solveDown, FLOOR, root });
+  for (const [k, c] of Object.entries(more)) { CLIPS[k] = c; EXTRA_NAMES.push([k, c.label || k]); } } catch (e) { console.warn('dances', e); }
 function ground(bob) { root.position.y = (state.sandals && sole ? standLift : FLOOR_LIFT) + bob; }
 function animate() {
   root.rotation.order = 'YXZ'; root.scale.set(1, 1, 1);
@@ -1050,7 +1058,7 @@ backdropBtns.forEach((b, i) => b.dataset.id = BACKDROPS[i][0]);
   host.append(pick); }
 // the animation panel: pick one, play / pause, loop, speed, and a position slider that stops on any frame
 const animUI = (() => {
-  const host = $('#animUI'), NAMES = [['none', 'Still'], ['idle', 'Idle'], ['walk', 'Walk'], ['jog', 'Jog'], ['run', 'Run'], ['jump', 'Jump'], ['wave', 'Wave'], ['slap', 'Slap'], ['kick', 'Kick'], ['death', 'Death']];
+  const host = $('#animUI'), NAMES = [['none', 'Still'], ['idle', 'Idle'], ['walk', 'Walk'], ['jog', 'Jog'], ['run', 'Run'], ['jump', 'Jump'], ['wave', 'Wave'], ['slap', 'Slap'], ['kick', 'Kick'], ['death', 'Death'], ...EXTRA_NAMES];
   const row = el('div', { class: 'wb-pills' }); host.append(row);
   const btns = pills(row, NAMES, pose.clip, v => pick(v));
   const ctl = el('div', { class: 'wb-anim' }); host.append(ctl);

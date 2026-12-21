@@ -51,6 +51,7 @@ export function build(THREE, { renderer } = {}) {
 
   /* ---------------- the geometry builder: boxes and polygons into one buffer ---------------- */
   const P = [], N = [], TA = [], CO = [], E = [], A = [], I = [];
+  const DEBUG = typeof location !== 'undefined' && /[?&]studiotags/.test(location.search), TG = [];   // debug only: which source line made each vertex
   let M = new THREE.Matrix4(); const stack = [];
   const _q = new THREE.Quaternion(), _e = new THREE.Euler(), ONE = new V(1, 1, 1);
   function push(x, y, z, ry = 0, rx = 0, rz = 0) { stack.push(M); _e.set(rx, ry, rz, 'YXZ'); M = M.clone().multiply(new THREE.Matrix4().compose(new V(x, y, z), _q.setFromEuler(_e), ONE)); }
@@ -64,6 +65,7 @@ export function build(THREE, { renderer } = {}) {
     _t.copy(_a).normalize(); _bb.crossVectors(_n, _t);
     const uv = pts.map(p => { _w.subVectors(p, pts[0]); return [_w.dot(_t), _w.dot(_bb)]; });
     let u0 = Infinity, v0 = Infinity, u1 = -Infinity, v1 = -Infinity; for (const [u, v] of uv) { u0 = Math.min(u0, u); v0 = Math.min(v0, v); u1 = Math.max(u1, u); v1 = Math.max(v1, v); }
+    if (DEBUG) { const L = new Error().stack.split('\n').slice(2).find(l => !/at (poly|box|boxB|prism|prismZ|frustum|rod|text) /.test(l)) || ''; const m = L.match(/:(\d+):\d+\)?$/); const ln = m ? +m[1] : 0; for (let k = 0; k < pts.length; k++) TG.push(ln); }
     const base = P.length / 3, nW = _n.clone().transformDirection(M), tW = _t.clone().transformDirection(M);
     pts.forEach((p, i) => {
       _w.copy(p).applyMatrix4(M); P.push(_w.x, _w.y, _w.z);
@@ -112,6 +114,15 @@ export function build(THREE, { renderer } = {}) {
     const a = new V(...p0), b = new V(...p1), mid = a.clone().add(b).multiplyScalar(0.5), dir = b.clone().sub(a), len = dir.length();
     const yaw = Math.atan2(dir.x, dir.z), pitch = Math.atan2(-dir.y, Math.hypot(dir.x, dir.z));
     push(mid.x, mid.y, mid.z, yaw, pitch); box(0, 0, 0, w, d, len, st); pop();
+  }
+  /* a flat ring (annulus) from radius r0 to r1, facing +z, from z0 back to z1: one closed solid, so no faces lie on each other */
+  function annulus(r0, r1, z0, z1, n, st, back = st) {
+    const p = (r, a, z) => new V(r * Math.cos(a), r * Math.sin(a), z);
+    for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2;
+      poly([p(r0, a0, z0), p(r1, a0, z0), p(r1, a1, z0), p(r0, a1, z0)], st);
+      poly([p(r0, a1, z1), p(r1, a1, z1), p(r1, a0, z1), p(r0, a0, z1)], back);
+      poly([p(r1, a0, z0), p(r1, a0, z1), p(r1, a1, z1), p(r1, a1, z0)], back);
+      poly([p(r0, a1, z0), p(r0, a1, z1), p(r0, a0, z1), p(r0, a0, z0)], back); }
   }
   /* blocky letters (5 x 7), each lit pixel a small soft box, facing +z, left end at x = 0, bottom at y = 0 */
   const FONT = { S: '01111100001000001110000010000111110', T: '11111001000010000100001000010000100', A: '01110100011000111111100011000110001', G: '01110100011000010111100011000101111',
@@ -182,18 +193,20 @@ export function build(THREE, { renderer } = {}) {
     let z = RZ0; for (const zc of WIN.zs) { boxB(wx0, WIN.y0, z, wx1, WIN.y1, zc - WIN.w / 2, face, NX ^ 63); z = zc + WIN.w / 2; } boxB(wx0, WIN.y0, z, wx1, WIN.y1, RZ1, face, NX ^ 63);
     for (const zc of WIN.zs) {
       const z0 = zc - WIN.w / 2, z1 = zc + WIN.w / 2;
-      boxB(wx0, WIN.y0 - 0.02, z0, wx1, WIN.y0, z1, reveal, 0); boxB(wx0 - 0.25, WIN.y0 - 0.12, z0 - 0.05, wx0 + 0.1, WIN.y0, z1 + 0.05, reveal);   // sill
-      boxB(wx0, WIN.y1, z0, wx1, WIN.y1 + 0.02, z1, reveal, 0);
-      boxB(wx0, WIN.y0, z0 - 0.02, wx1, WIN.y1, z0, reveal, 0); boxB(wx0, WIN.y0, z1, wx1, WIN.y1, z1 + 0.02, reveal, 0);
+      boxB(wx0 + 0.1, WIN.y0 - 0.02, z0, wx1, WIN.y0, z1, reveal, NX); boxB(wx0 - 0.25, WIN.y0 - 0.12, z0 - 0.05, wx0 + 0.1, WIN.y0, z1 + 0.05, reveal, PX);   // sill
+      boxB(wx0, WIN.y1, z0, wx1, WIN.y1 + 0.02, z1, reveal, NX);
+      boxB(wx0, WIN.y0, z0 - 0.02, wx1, WIN.y1, z0, reveal, NX); boxB(wx0, WIN.y0, z1, wx1, WIN.y1, z1 + 0.02, reveal, NX);
       // black steel frame: 3 x 4 panes
       const fr = S('steel', '#2c2f35', { mpt: 0.3, spec: 2 }), fx = wx0 + 0.3;
-      for (let k = 0; k <= 3; k++) boxB(fx - 0.03, WIN.y0, z0 + k * (WIN.w / 3) - 0.035, fx + 0.03, WIN.y1, z0 + k * (WIN.w / 3) + 0.035, fr);
-      for (let k = 0; k <= 4; k++) boxB(fx - 0.03, WIN.y0 + k * (WIN.y1 - WIN.y0) / 4 - 0.035, z0, fx + 0.03, WIN.y0 + k * (WIN.y1 - WIN.y0) / 4 + 0.035, z1, fr);
+      for (let k = 0; k <= 3; k++) { const zm = Math.min(Math.max(z0 + k * (WIN.w / 3), z0 + 0.035), z1 - 0.035); boxB(fx - 0.03, WIN.y0, zm - 0.035, fx + 0.03, WIN.y1, zm + 0.035, fr); }   // uprights: full depth
+      for (let k = 0; k <= 4; k++) { const ym = Math.min(Math.max(WIN.y0 + k * (WIN.y1 - WIN.y0) / 4, WIN.y0 + 0.04), WIN.y1 - 0.04); boxB(fx - 0.02, ym - 0.03, z0 + 0.01, fx + 0.02, ym + 0.03, z1 - 0.01, fr); }   // bars: 1 cm thinner each side
     }
   }
   // skirting all round
   boxB(-RX, 0, RZ0, -RX + 0.06, 0.22, RZ1, skirting, BOT); boxB(RX - 0.06, 0, RZ0, RX, 0.22, RZ1, skirting, BOT);
-  boxB(-RX, 0, RZ1 - 0.06, RX, 0.22, RZ1, skirting, BOT); boxB(-RX, 0, RZ0, -CYX, 0.22, RZ0 + 0.06, skirting, BOT); boxB(CYX, 0, RZ0, RX, 0.22, RZ0 + 0.06, skirting, BOT);
+  // (the front wall's runs stop at the roll-up door's posts and at the side door's frame: see DOOR below)
+  for (const [a, b] of [[-RX + 0.06, -7.62], [-1.78, 5.3], [6.7, RX - 0.06]]) boxB(a, 0, RZ1 - 0.06, b, 0.22, RZ1, skirting, BOT);
+  boxB(-RX + 0.06, 0, RZ0, -CYX, 0.22, RZ0 + 0.06, skirting, BOT); boxB(CYX, 0, RZ0, RX - 0.06, 0.22, RZ0 + 0.06, skirting, BOT);
   // a soft lilac band high on the walls, under the ceiling
   boxB(-RX, 9.4, RZ0, -RX + 0.05, RH, RZ1, wallHi, BOT); boxB(-RX, 9.4, RZ1 - 0.05, RX, RH, RZ1, wallHi, BOT); boxB(-RX, 9.4, RZ0, RX, RH, RZ0 + 0.05, wallHi, BOT);
   boxB(RX - 0.05, 9.4, RZ0, RX, RH, RZ1, wallHi, BOT);
@@ -216,7 +229,7 @@ export function build(THREE, { renderer } = {}) {
   /* ---------------- the lights ---------------- */
   const aim = (x, y, z, tx = 0, ty = 1.0, tz = 0) => { const dx = tx - x, dy = ty - y, dz = tz - z; return [Math.atan2(dx, dz), Math.atan2(-dy, Math.hypot(dx, dz))]; };
   function legs(x, z, spread, h, st = black, turn = 0) {   // a tripod base: three legs out from a collar at height h
-    for (let i = 0; i < 3; i++) { const a = turn + i * 2 * Math.PI / 3; rod([x, h, z], [x + Math.cos(a) * spread, 0.02, z + Math.sin(a) * spread], 0.035, st); box(x + Math.cos(a) * spread, 0.02, z + Math.sin(a) * spread, 0.07, 0.04, 0.07, dark); }
+    for (let i = 0; i < 3; i++) { const a = turn + i * 2 * Math.PI / 3; rod([x, h, z], [x + Math.cos(a) * spread, 0.02, z + Math.sin(a) * spread], 0.035, st); box(x + Math.cos(a) * spread, 0.025, z + Math.sin(a) * spread, 0.07, 0.05, 0.07, dark); }
     prism(x, h - 0.06, z, 0.045, 0.12, 6, graphite);
   }
   function sandbag(x, z, a, col = '#c94f4f') { push(x, 0, z, a); box(0, 0.07, 0, 0.42, 0.14, 0.24, wool(col)); box(0, 0.15, 0, 0.06, 0.04, 0.26, black); pop(); }
@@ -226,7 +239,7 @@ export function build(THREE, { renderer } = {}) {
     const [ry, rx] = aim(x, h, z); push(x, h, z, ry, rx);
     frustum(w, hh, 0.22, 0.22, 0.62, black, S('lampW', '#ffffff', { mpt: 0.5, glow, spec: 0, mask: 0 }));
     boxB(-w / 2 - 0.03, -hh / 2 - 0.03, -0.04, w / 2 + 0.03, -hh / 2 + 0.02, 0.03, black); boxB(-w / 2 - 0.03, hh / 2 - 0.02, -0.04, w / 2 + 0.03, hh / 2 + 0.03, 0.03, black);
-    boxB(-w / 2 - 0.03, -hh / 2, -0.04, -w / 2 + 0.02, hh / 2, 0.03, black); boxB(w / 2 - 0.02, -hh / 2, -0.04, w / 2 + 0.03, hh / 2, 0.03, black);
+    boxB(-w / 2 - 0.02, -hh / 2 + 0.02, -0.03, -w / 2 + 0.02, hh / 2 - 0.02, 0.02, black); boxB(w / 2 - 0.02, -hh / 2 + 0.02, -0.03, w / 2 + 0.02, hh / 2 - 0.02, 0.02, black);
     box(0, 0, -0.75, 0.24, 0.24, 0.26, graphite); prismZ(0, 0, -0.9, 0.08, 0.06, 8, dark);
     box(0, -0.18, -0.68, 0.06, 0.2, 0.06, chrome);
     pop();
@@ -240,13 +253,13 @@ export function build(THREE, { renderer } = {}) {
     const apex = new V(0, 0, -depth);
     for (let i = 0; i < n; i++) { const p = ring[i], q = ring[(i + 1) % n]; poly([apex, p, q], inner); poly([apex.clone().add(new V(0, 0, -0.012)), q.clone().add(new V(0, 0, -0.012)), p.clone().add(new V(0, 0, -0.012))], outer); }
     rod([0, 0, -depth - 0.05], [0, 0, -0.75], 0.018, chrome);
-    for (let i = 0; i < n; i++) rod([0, 0, -depth + 0.02], ring[i].toArray(), 0.008, dark);
+    for (let i = 0; i < n; i++) rod(new V(0, 0, -depth + 0.02).lerp(ring[i], 0.12).toArray(), ring[i].toArray(), 0.008, dark);   // from just off the middle, so the spokes don't overlap there
     pop();
   }
   function stripbox(x, z) { softbox(x, z, 1.35, 0.42, 1.55, 0.9); }
   function fresnel(x, y, z, tx = 0, ty = 1.0, tz = 0, col = '#ffffff') {   // a hanging lamp under the truss: yoke, body, lens, barn doors
     const [ry, rx] = aim(x, y - 0.35, z, tx, ty, tz);
-    push(x, y, z, ry); box(0, -0.05, 0, 0.06, 0.1, 0.06, graphite); box(0, -0.12, 0, 0.44, 0.04, 0.05, graphite); box(-0.21, -0.27, 0, 0.04, 0.3, 0.05, graphite); box(0.21, -0.27, 0, 0.04, 0.3, 0.05, graphite);
+    push(x, y, z, ry); box(0, -0.05, 0, 0.06, 0.1, 0.06, graphite); box(0, -0.12, 0, 0.44, 0.04, 0.05, graphite); box(-0.21, -0.27, 0, 0.04, 0.3, 0.065, graphite); box(0.21, -0.27, 0, 0.04, 0.3, 0.065, graphite);
     push(0, -0.38, 0, 0, rx);
     prismZ(0, 0, -0.26, 0.17, 0.42, 8, black, { noTop: true }); prismZ(0, 0, 0.13, 0.15, 0.04, 8, S('bulb', col, { mpt: 0.2, glow: 1.1, spec: 0, mask: 0 }), { noTop: false });
     box(0, 0, -0.3, 0.12, 0.12, 0.08, dark);
@@ -255,8 +268,8 @@ export function build(THREE, { renderer } = {}) {
   }
   function cstand(x, z, h, armYaw, flagCol = '#202126') {   // a C-stand with a flag on its arm
     for (let i = 0; i < 3; i++) { const a = i * 2.1 + 0.3, hh = 0.05 + i * 0.1; rod([x, 0.45 - i * 0.08, z], [x + Math.cos(a) * 0.55, hh * 0.2 + 0.02, z + Math.sin(a) * 0.55], 0.03, chrome); }
-    prism(x, 0, z, 0.03, h, 6, chrome); prism(x, h - 0.4, z, 0.024, 0.5, 6, chrome); box(x, h + 0.08, z, 0.1, 0.1, 0.1, graphite);
-    push(x, h + 0.08, z, armYaw); rod([0, 0, 0], [0, -0.1, 1.1], 0.03, chrome); box(0, -0.1, 1.3, 0.03, 0.6, 0.45, S('wool', flagCol, { mpt: 0.4, spec: 0 })); box(0, -0.1, 1.3, 0.045, 0.63, 0.035, graphite); pop();
+    prism(x, 0, z, 0.03, h, 6, chrome); prism(x, h - 0.4, z, 0.019, 0.5, 6, chrome); box(x, h + 0.08, z, 0.1, 0.1, 0.1, graphite);
+    push(x, h + 0.08, z, armYaw); rod([0, 0, 0], [0, -0.1, 1.1], 0.03, chrome); box(0, -0.1, 1.3, 0.016, 0.6, 0.45, S('wool', flagCol, { mpt: 0.4, spec: 0 })); box(0, -0.1, 1.3, 0.045, 0.63, 0.035, graphite); pop();
     sandbag(x + 0.2, z - 0.4, 1.1, '#e0a23a');
   }
   function reflector(x, z, h) {   // a round five-in-one disc, gold side out
@@ -275,32 +288,32 @@ export function build(THREE, { renderer } = {}) {
   // a ring light on the cyc, behind her to the right
   { const x = 2.5, z = -5.3, h = 1.75; stand(x, z, h - 0.45, 0.9); sandbag(x - 0.3, z - 0.35, 0.4, '#e25a7a');
     const [ry] = aim(x, h, z); push(x, h, z, ry); const n = 20, R = 0.42;
-    for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2, P0 = [R * Math.cos(a0), R * Math.sin(a0), 0], P1 = [R * Math.cos(a1), R * Math.sin(a1), 0];
-      rod(P0, P1, 0.075, S('lampW', '#ffffff', { mpt: 0.3, glow: 1.0, spec: 0, mask: 0 }), 0.05); rod([P0[0], P0[1], -0.035], [P1[0], P1[1], -0.035], 0.095, black, 0.03); }
-    box(0, -R - 0.05, -0.04, 0.08, 0.1, 0.06, graphite); box(0, 0, -0.05, 0.03, 2 * R - 0.08, 0.02, dark); box(0, 0.02, 0.0, 0.1, 0.18, 0.02, black); pop(); }
+    annulus(R - 0.0375, R + 0.0375, 0.025, -0.02, n, S('lampW', '#ffffff', { mpt: 0.3, glow: 1.0, spec: 0, mask: 0 }), S('lampW', '#ffffff', { mpt: 0.3, glow: 0.7, spec: 0, mask: 0 }));   // the diffuser
+    annulus(R - 0.05, R + 0.05, -0.02, -0.055, n, black);   // its black housing, a little wider
+    box(0, -R - 0.05, -0.04, 0.08, 0.1, 0.06, graphite); box(0, 0, -0.075, 0.03, 2 * R - 0.08, 0.02, dark); box(0, 0.02, 0.0, 0.1, 0.18, 0.02, black); pop(); }
   // framed prints on the front wall, between the doors
   { const z = RZ1 - 0.03, pics = [['#9fd0f0', '#7fca5c', '#ffd36b'], ['#ffd9e4', '#f28fb0', '#ffffff'], ['#c7b3ef', '#3d63b8', '#ffd08a'], ['#ffdcc2', '#e2805a', '#fff3c4'], ['#cdf0dd', '#4f9a63', '#f7a3bf']];
     pics.forEach(([sky, hill, sun], i) => { const cx = -0.7 + i * 1.25, cy = 2.5, w = 0.9, h = 1.1, f = 0.05;
       boxB(cx - w / 2, cy - h / 2, z - 0.05, cx + w / 2, cy + h / 2, z, S('wood', '#ffffff', { mpt: 0.3 }), PZ);
-      boxB(cx - w / 2 + f, cy - h / 2 + f, z - 0.055, cx + w / 2 - f, cy + h / 2 - f, z - 0.05, S('flat', '#fbf8f3', { spec: 0, mask: 0 }), PZ);
-      boxB(cx - w / 2 + 0.12, cy - h / 2 + 0.14, z - 0.06, cx + w / 2 - 0.12, cy + h / 2 - 0.14, z - 0.055, S('flat', sky, { spec: 0, mask: 0 }), PZ);
-      boxB(cx - w / 2 + 0.12, cy - h / 2 + 0.14, z - 0.065, cx + w / 2 - 0.12, cy - 0.12, z - 0.06, S('flat', hill, { spec: 0, mask: 0 }), PZ);
-      boxB(cx - 0.17 + (i % 2) * 0.22, cy + 0.08, z - 0.065, cx - 0.05 + (i % 2) * 0.22, cy + 0.2, z - 0.06, S('flat', sun, { spec: 0, mask: 0 }), PZ); }); }
+      boxB(cx - w / 2 + f, cy - h / 2 + f, z - 0.06, cx + w / 2 - f, cy + h / 2 - f, z - 0.05, S('flat', '#fbf8f3', { spec: 0, mask: 0 }), PZ);
+      boxB(cx - w / 2 + 0.12, cy - h / 2 + 0.14, z - 0.07, cx + w / 2 - 0.12, cy + h / 2 - 0.14, z - 0.06, S('flat', sky, { spec: 0, mask: 0 }), PZ);
+      boxB(cx - w / 2 + 0.12, cy - h / 2 + 0.14, z - 0.08, cx + w / 2 - 0.12, cy - 0.12, z - 0.07, S('flat', hill, { spec: 0, mask: 0 }), PZ);
+      boxB(cx - 0.17 + (i % 2) * 0.22, cy + 0.08, z - 0.08, cx - 0.05 + (i % 2) * 0.22, cy + 0.2, z - 0.07, S('flat', sun, { spec: 0, mask: 0 }), PZ); }); }
 
   /* ---------------- the truss square overhead, its lamps, the ceiling pipes and two silk lanterns ---------------- */
   const TY = 7.4, TS = 4.6, TW = 0.34;
   {
     const tc = S('chrome', '#d9dde3', { mpt: 0.25, spec: 3 });
-    const side = (x0, z0, x1, z1) => {   // a box truss: four chords and zig-zag webs on its four sides
+    const side = (x0, z0, x1, z1, k) => {   // a box truss: four chords and zig-zag webs on its four sides
       const len = Math.hypot(x1 - x0, z1 - z0), yaw = Math.atan2(x1 - x0, z1 - z0);
       push(x0, TY, z0, yaw);
-      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(a * TW / 2, b * TW / 2, len / 2, 0.045, 0.045, len + TW, tc);
+      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(a * TW / 2, b * TW / 2, len / 2, 0.045 + 0.008 * k, 0.045 + 0.008 * k, len - 0.2, tc);   // ends at the corner block
       const n = Math.round(len / 0.5);
       for (let i = 0; i < n; i++) { const z0_ = i * len / n, z1_ = (i + 1) * len / n, h = TW / 2;
-        for (const [p, q] of [[[-h, -h], [-h, h]], [[h, -h], [h, h]], [[-h, -h], [h, -h]], [[-h, h], [h, h]]]) rod([p[0], p[1], i % 2 ? z0_ : z1_], [q[0], q[1], i % 2 ? z1_ : z0_], 0.022, tc); }
+        for (const [p, q] of [[[-h, -h], [-h, h]], [[h, -h], [h, h]], [[-h, -h], [h, -h]], [[-h, h], [h, h]]]) rod([p[0], p[1], i % 2 ? z0_ : z1_], [q[0], q[1], i % 2 ? z1_ : z0_], i % 2 ? 0.03 : 0.018, tc); }   // neighbours differ in width, so where two meet their faces don't lie on each other
       pop();
     };
-    side(-TS, -TS, TS, -TS); side(TS, -TS, TS, TS); side(TS, TS, -TS, TS); side(-TS, TS, -TS, -TS);
+    side(-TS, -TS, TS, -TS, 0); side(TS, -TS, TS, TS, 1); side(TS, TS, -TS, TS, 0); side(-TS, TS, -TS, -TS, 1);
     for (const [x, z] of [[-TS, -TS], [TS, -TS], [TS, TS], [-TS, TS]]) { box(x, TY, z, TW + 0.08, TW + 0.08, TW + 0.08, graphite); rod([x, TY + 0.2, z], [x, RH - 0.5, z], 0.03, dark); box(x, RH - 0.5, z, 0.12, 0.08, 0.12, dark); }
     // lamps hanging from it, all aimed at her (and two at the cyc wall)
     const L = (x, z, tx, ty, tz, c) => fresnel(x, TY - TW / 2, z, tx, ty, tz, c);
@@ -333,8 +346,8 @@ export function build(THREE, { renderer } = {}) {
     box(0.11, 0.13, 0.02, 0.01, 0.12, 0.2, S('flat', '#1d2a3a', { glow: 0.35, spec: 0 }));   // side screen
     prismZ(0, 0.13, 0.19, 0.085, 0.24, 10, black); prismZ(0, 0.13, 0.43, 0.095, 0.06, 10, graphite);   // lens
     push(0, 0.13, 0.64); frustum(0.3, 0.2, 0.17, 0.15, 0.16, black, null, { noBack: true }); pop();   // matte box
-    box(0, 0.29, 0.0, 0.05, 0.05, 0.3, graphite); box(0, 0.29, -0.14, 0.05, 0.08, 0.05, graphite); box(0, 0.29, 0.14, 0.05, 0.08, 0.05, graphite);   // handle
-    box(-0.15, 0.2, 0.08, 0.1, 0.13, 0.02, S('steel', '#2b2e35', { mpt: 0.2 })); box(-0.15, 0.2, 0.091, 0.085, 0.11, 0.004, S('flat', '#7fb0ff', { glow: 0.5, spec: 0 }));   // small monitor
+    box(0, 0.29, 0.0, 0.05, 0.05, 0.3, graphite); box(0, 0.27, -0.14, 0.036, 0.06, 0.036, graphite); box(0, 0.27, 0.14, 0.036, 0.06, 0.036, graphite);   // handle
+    box(-0.15, 0.2, 0.08, 0.1, 0.13, 0.02, S('steel', '#2b2e35', { mpt: 0.2 })); box(-0.15, 0.2, 0.095, 0.085, 0.11, 0.006, S('flat', '#7fb0ff', { glow: 0.5, spec: 0 }));   // small monitor
     box(0.06, 0.1, -0.3, 0.12, 0.12, 0.2, graphite);   // battery
     box(-0.06, 0.2, -0.28, 0.06, 0.06, 0.18, black); prismZ(-0.06, 0.2, -0.4, 0.04, 0.06, 8, dark);   // viewfinder
     const recAt = new V(0.07, 0.27, 0.2).applyMatrix4(M);
@@ -347,17 +360,17 @@ export function build(THREE, { renderer } = {}) {
     box(0, 0.96, 0, 0.1, 0.08, 0.1, graphite); box(0, 1.22, 0.02, 0.06, 0.44, 0.04, graphite);
     box(0, 1.33, 0.05, 0.72, 0.46, 0.06, S('steel', '#24262b', { mpt: 0.2 }));
     const scr = new THREE.Color();   // the screen: her on the white cyc, as the camera sees it
-    { const p = (x, y) => new V(x, 1.33 + y, 0.081), w = 0.33, h = 0.2;
+    { const p = (x, y) => new V(x, 1.33 + y, 0.088), w = 0.33, h = 0.2;   // 8 mm in front of the monitor, and what is on it 6 mm in front of that
       poly([p(-w, -h), p(w, -h), p(w, h), p(-w, h)], S('flat', '#ffffff', { glow: 0.55, spec: 0, mask: 0 }), { cols: [lin('#e9e4ec'), lin('#e5e0f2'), lin('#f8f2f7'), lin('#fbf3ef')] });
-      box(0, 1.315, 0.083, 0.05, 0.13, 0.002, S('flat', '#7b4fd6', { glow: 0.5, spec: 0 })); box(0, 1.405, 0.083, 0.045, 0.045, 0.002, S('flat', '#ffaa60', { glow: 0.5, spec: 0 }));
-      for (const [a, b, c, d] of [[-w + 0.02, h - 0.03, 0.05, 0.006], [-w + 0.02, h - 0.045, 0.006, 0.03], [w - 0.02, -h + 0.03, 0.05, 0.006], [w - 0.02, -h + 0.045, 0.006, 0.03]]) box(a + (a < 0 ? c / 2 : -c / 2), 1.33 + b, 0.084, c, d, 0.002, S('flat', '#ffffff', { glow: 0.9, spec: 0 }));
+      box(0, 1.315, 0.094, 0.05, 0.13, 0.004, S('flat', '#7b4fd6', { glow: 0.5, spec: 0 })); box(0, 1.405, 0.094, 0.045, 0.045, 0.004, S('flat', '#ffaa60', { glow: 0.5, spec: 0 }));
+      for (const [a, b, c, d] of [[-w + 0.02, h - 0.03, 0.05, 0.006], [-w + 0.02, h - 0.048, 0.006, 0.03], [w - 0.02, -h + 0.03, 0.05, 0.006], [w - 0.02, -h + 0.048, 0.006, 0.03]]) box(a + (a < 0 ? c / 2 : -c / 2), 1.33 + b, 0.094, c, d, 0.004, S('flat', '#ffffff', { glow: 0.9, spec: 0 }));
     }
     pop();
     function chair(x, z, a, col, label) {
       push(x, 0, z, a); const fr = wood;
-      for (const s of [-1, 1]) { rod([s * 0.26, 0.02, -0.24], [s * 0.26, 0.82, 0.22], 0.035, fr); rod([s * 0.26, 0.02, 0.22], [s * 0.26, 0.82, -0.24], 0.035, fr); box(s * 0.27, 1.02, -0.26, 0.04, 0.95, 0.04, fr); box(s * 0.27, 0.72, 0.0, 0.05, 0.04, 0.56, fr); }
-      box(0, 0.82, 0, 0.5, 0.03, 0.46, wool(col)); box(0, 1.22, -0.27, 0.56, 0.24, 0.03, wool(col)); box(0, 0.83, 0.22, 0.56, 0.04, 0.04, fr);
-      if (label) { push(textWidth(label, 0.02) / 2, 1.16, -0.29, Math.PI); text(label, 0.02, 0.006, S('flat', '#ffffff', { spec: 0, mask: 0 })); pop(); }
+      for (const s of [-1, 1]) { rod([s * 0.236, 0.02, -0.24], [s * 0.236, 0.82, 0.22], 0.024, fr); rod([s * 0.272, 0.02, 0.22], [s * 0.272, 0.82, -0.24], 0.024, fr); box(s * 0.27, 1.02, -0.26, 0.04, 0.95, 0.04, fr); box(s * 0.27, 0.72, 0.015, 0.06, 0.04, 0.54, fr); }
+      box(0, 0.82, 0, 0.51, 0.03, 0.46, wool(col)); box(0, 1.22, -0.27, 0.5, 0.24, 0.03, wool(col)); box(0, 0.83, 0.22, 0.56, 0.04, 0.04, fr);
+      if (label) { push(textWidth(label, 0.02) / 2, 1.16, -0.295, Math.PI); text(label, 0.02, 0.006, S('flat', '#ffffff', { spec: 0, mask: 0 })); pop(); }
       pop();
     }
     chair(3.8, 8.6, Math.PI + 0.55, '#3d63b8', 'GRUG'); chair(1.9, 8.9, Math.PI + 0.1, '#e25a7a');
@@ -366,7 +379,7 @@ export function build(THREE, { renderer } = {}) {
 
   /* ---------------- apple boxes, a posing stool, cases, cables ---------------- */
   function appleBox(x, y, z, a, sx = 0.5, sy = 0.2, sz = 0.3) {
-    push(x, y, z, a); box(0, sy / 2, 0, sx, sy, sz, S('oak', '#ffffff', { mpt: 0.3 })); for (const s of [-1, 1]) box(s * (sx / 2 - 0.002), sy * 0.6, 0, 0.006, 0.05, 0.12, black); pop();
+    push(x, y, z, a); box(0, sy / 2, 0, sx, sy, sz, S('oak', '#ffffff', { mpt: 0.3 })); for (const s of [-1, 1]) box(s * (sx / 2 + 0.003), sy * 0.6, 0, 0.01, 0.05, 0.12, black); pop();
   }
   appleBox(2.0, 0, -1.5, 0.3); appleBox(2.05, 0.2, -1.45, 0.15, 0.5, 0.1, 0.3); appleBox(-2.3, 0, 0.9, -0.5); appleBox(-2.1, 0, 1.4, -0.8, 0.5, 0.05, 0.3);
   appleBox(6.6, 0, 3.5, 1.2); appleBox(6.6, 0.2, 3.5, 1.0); appleBox(6.7, 0.4, 3.5, 1.3, 0.5, 0.1, 0.3);
@@ -374,28 +387,31 @@ export function build(THREE, { renderer } = {}) {
   { const x = -1.7, z = -2.3; prism(x, 0.7, z, 0.2, 0.06, 12, S('wool', '#f28fb0', { mpt: 0.4 })); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4; rod([x + Math.cos(a) * 0.13, 0.7, z + Math.sin(a) * 0.13], [x + Math.cos(a) * 0.22, 0.01, z + Math.sin(a) * 0.22], 0.025, chrome); }
     prism(x, 0.28, z, 0.17, 0.025, 12, chrome, { bottom: true }); }
   // road cases with chrome corners
-  function roadCase(x, z, a, sx, sy, sz, col = '#2a2c31') {
-    push(x, 0, z, a); box(0, 0.06 + sy / 2, 0, sx, sy, sz, S('concrete', col, { mpt: 0.3 }));
+  function roadCase(x, z, a, sx, sy, sz, col = '#2a2c31', base = 0) {   // base: stood on something else (no castors)
+    push(x, base, z, a); box(0, 0.06 + sy / 2, 0, sx, sy, sz, S('concrete', col, { mpt: 0.3 }));
     for (const i of [-1, 1]) for (const j of [-1, 1]) for (const k of [0, 1]) box(i * (sx / 2 - 0.03), 0.06 + k * sy + (k ? -0.03 : 0.03), j * (sz / 2 - 0.03), 0.075, 0.075, 0.075, chrome);
     box(0, 0.06 + sy / 2, sz / 2 + 0.005, sx - 0.08, 0.025, 0.012, chrome); box(0, 0.06 + sy * 0.62, sz / 2 + 0.02, 0.16, 0.04, 0.03, chrome);
-    for (const i of [-1, 1]) for (const j of [-1, 1]) prism(i * (sx / 2 - 0.08), 0, j * (sz / 2 - 0.08), 0.045, 0.06, 8, dark);
+    if (!base) for (const i of [-1, 1]) for (const j of [-1, 1]) prism(i * (sx / 2 - 0.08), 0, j * (sz / 2 - 0.08), 0.045, 0.06, 8, dark);
     pop();
   }
-  roadCase(9.6, 7.8, -1.57, 1.1, 0.7, 0.62); roadCase(9.6, 7.8, -1.57, 0.9, 0.5, 0.55); roadCase(9.5, 9.6, -1.4, 0.8, 0.9, 0.6, '#3b4a6b');
+  roadCase(9.6, 7.8, -1.57, 1.1, 0.7, 0.62); roadCase(9.6, 7.8, -1.62, 0.9, 0.5, 0.55, '#2a2c31', 0.7075); roadCase(9.5, 9.6, -1.4, 0.8, 0.9, 0.6, '#3b4a6b');
   roadCase(-9.8, -7.6, 1.57, 1.2, 0.8, 0.7); roadCase(-8.6, -8.9, 0.2, 0.7, 0.55, 0.55, '#6b3b4a');
   // a power box by the back wall and cables to the lights, taped down
   boxB(-9.4, 0, -10.9, -8.6, 0.55, -10.5, S('concrete', '#f0c94c', { mpt: 0.3 }));
   const cable = S('concrete', '#1d1e22', { mpt: 0.2, spec: 2 }), tape = S('wool', '#55575e', { mpt: 0.2, spec: 0 });
+  let wires = 0;
   function wire(pts) {
+    const w0 = wires++;
     for (let i = 0; i < pts.length - 1; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], len = Math.hypot(x1 - x0, z1 - z0), yaw = Math.atan2(x1 - x0, z1 - z0);
-      push((x0 + x1) / 2, 0, (z0 + z1) / 2, yaw); box(0, 0.012, 0, 0.03, 0.024, len + 0.03, cable, BOT);
-      for (let s = -len / 2 + 0.6; s < len / 2 - 0.3; s += 1.6) box(0, 0.026, s, 0.16, 0.004, 0.06, tape, BOT);
+      const odd = (i + w0) % 2, ch = odd ? 0.018 : 0.012, cw = odd ? 0.03 : 0.024;   // neighbouring runs differ, so their overlapping ends don't share faces
+      push((x0 + x1) / 2, 0, (z0 + z1) / 2, yaw); box(0, ch / 2, 0, cw, ch, len + 0.03, cable, BOT);
+      for (let s = -len / 2 + 0.6 + 0.45 * odd; s < len / 2 - 0.3; s += 1.6) box(0, (ch + 0.014) / 2, s, 0.16, ch + 0.014, 0.06, tape, BOT);   // a strip of tape over it: 1.4 cm above the cable's top
       pop(); }
   }
   wire([[-9.0, -10.5], [-8.2, -6.5], [-6.0, -4.6], [-3.45, -4.0]]);
   wire([[-8.9, -10.5], [-9.6, -2], [-8.0, 1.2], [-5.1, 1.9]]);
   wire([[8.0, -9.0], [6.8, -5.4], [3.6, -4.1]]);
-  wire([[8.0, -9.0], [9.0, 1.5], [6.0, 3.0], [4.45, 3.95]]);
+  wire([[8.0, -9.0], [10.3, -6.8], [10.3, -1.9], [9.0, 1.5], [6.0, 3.0], [4.45, 3.95]]);   // round the paper sweep
   wire([[-1.3, 6.0], [-0.2, 7.4], [2.5, 7.4]]);
 
   /* ---------------- right wall: the paper backdrop stand with its rolls, a ladder ---------------- */
@@ -407,19 +423,19 @@ export function build(THREE, { renderer } = {}) {
     for (const [c, i] of rolls) { const y = h - 0.15 - i * 0.09, xx = x - 0.12 - i * 0.18; push(xx, y, z0 + 0.05, 0, Math.PI / 2); prism(0, 0, 0, 0.075, z1 - z0 - 0.1, 10, S('wool', c, { mpt: 0.4, spec: 0 }), { bottom: true }); pop(); }
     // the pink one is pulled down into a sweep with a little stool on it
     const pk = S('wool', '#ff8fb4', { mpt: 0.8, spec: 0, mask: 2 | 8 });
-    boxB(x - 0.2, 0.25, z0 + 0.08, x - 0.17, h - 0.15, z1 - 0.08, pk, PX);
-    { const zz0 = z0 + 0.08, zz1 = z1 - 0.08, prof = []; for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI / 2; prof.push([x - 0.2 - 0.25 * (1 - Math.cos(a)), 0.25 - 0.25 * Math.sin(a) + 0.004, Math.cos(a), Math.sin(a)]); }
-      prof.push([x - 2.4, 0.004, 0, 1]);
+    boxB(x - 0.2, 0.262, z0 + 0.08, x - 0.17, h - 0.15, z1 - 0.08, pk, PX);
+    { const zz0 = z0 + 0.08, zz1 = z1 - 0.08, prof = []; for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI / 2; prof.push([x - 0.2 - 0.25 * (1 - Math.cos(a)), 0.25 - 0.25 * Math.sin(a) + 0.012, Math.cos(a), Math.sin(a)]); }
+      prof.push([CYX + 0.02, 0.012, 0, 1]);
       for (let j = 0; j < prof.length - 1; j++) { const a = prof[j], b = prof[j + 1];
         poly([new V(a[0], a[1], zz1), new V(a[0], a[1], zz0), new V(b[0], b[1], zz0), new V(b[0], b[1], zz1)], pk, { nrm: [new V(-a[2], a[3], 0), new V(-a[2], a[3], 0), new V(-b[2], b[3], 0), new V(-b[2], b[3], 0)] }); } }
     { const sx = x - 1.3, sz = (z0 + z1) / 2; box(sx, 0.43, sz, 0.42, 0.06, 0.42, S('wood', '#ffffff', { mpt: 0.4 })); for (const [a, b] of [[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]]) box(sx + a, 0.2, sz + b, 0.04, 0.4, 0.04, S('wood', '#ffffff', { mpt: 0.4 })); }
     // V-flats leaning by the wall: two big boards each, white on the side that faces the room
     for (const [vz, ang] of [[0.4, 0.0], [-0.9, 0.12]]) { push(10.75, 0, vz, -Math.PI / 2 + ang);
-      for (const s of [-1, 1]) { push(s * 0.02, 0, 0, s * Math.PI / 4); box(s * 0.6, 1.2, 0.05, 1.2, 2.4, 0.04, S('plaster', '#fbfaf7', { mpt: 0.8 })); box(s * 0.6, 1.2, 0.01, 1.2, 2.4, 0.04, black); pop(); }
+      for (const s of [-1, 1]) { push(s * 0.02, 0, 0, s * Math.PI / 4); const hh = s < 0 ? 2.4 : 2.37; box(s * 0.6, hh / 2, 0.05, 1.2, hh, 0.04, S('plaster', '#fbfaf7', { mpt: 0.8 })); box(s * 0.6, hh / 2, 0.01, 1.2, hh, 0.04, black); pop(); }   // the two leaves differ in height, so their tops don't overlap at the hinge
       pop(); }
     // a gear shelf: chrome uprights, boards, gel rolls and cases
     { const x0 = 10.6, zc = 5.9; for (const [a, b] of [[-0.25, -0.9], [0.25, -0.9], [-0.25, 0.9], [0.25, 0.9]]) box(x0 + a, 1.0, zc + b, 0.04, 2.0, 0.04, chrome);
-      for (let k = 0; k < 4; k++) box(x0, 0.12 + k * 0.6, zc, 0.54, 0.03, 1.84, steel);
+      for (let k = 0; k < 4; k++) box(x0, 0.12 + k * 0.6, zc, 0.5, 0.03, 1.8, steel);
       const gels = ['#ff6f91', '#ffd36b', '#6fd0c3', '#8fb3e0', '#c7b3ef', '#ff9a5a', '#a9d8b5'];
       gels.forEach((c, i) => { push(x0 + 0.05, 0.135 + 0.6 * 2, zc - 0.75 + i * 0.25, 0, 0, 0); prism(0, 0, 0, 0.07, 0.36, 8, S('wool', c, { mpt: 0.3, spec: 0 })); pop(); });
       box(x0, 0.135 + 0.16, zc - 0.4, 0.45, 0.3, 0.8, S('concrete', '#2a2c31', { mpt: 0.3 })); box(x0, 0.135 + 0.12, zc + 0.5, 0.4, 0.22, 0.5, S('concrete', '#d94f5f', { mpt: 0.3 })); box(x0, 0.135 + 0.6 + 0.14, zc + 0.4, 0.4, 0.28, 0.7, S('concrete', '#e8b04a', { mpt: 0.3 }));
@@ -438,7 +454,7 @@ export function build(THREE, { renderer } = {}) {
       boxB(x, 0.78, zc - 0.8, x + 0.6, 0.82, zc + 0.8, pale);
       boxB(x + 0.555, 0.12, zc - 0.7, x + 0.56, 0.7, zc - 0.03, S('plaster', '#e8ded6', { mpt: 0.6 })); boxB(x + 0.555, 0.12, zc + 0.03, x + 0.56, 0.7, zc + 0.7, S('plaster', '#e8ded6', { mpt: 0.6 }));
       boxB(x + 0.01, 1.05, zc - 0.62, x + 0.05, 2.0, zc + 0.62, S('steel', '#30333a'));   // mirror frame
-      poly([new V(x + 0.052, 1.1, zc + 0.57), new V(x + 0.052, 1.1, zc - 0.57), new V(x + 0.052, 1.95, zc - 0.57), new V(x + 0.052, 1.95, zc + 0.57)],
+      poly([new V(x + 0.062, 1.1, zc + 0.57), new V(x + 0.062, 1.1, zc - 0.57), new V(x + 0.062, 1.95, zc - 0.57), new V(x + 0.062, 1.95, zc + 0.57)],
         S('flat', '#ffffff', { spec: 3, mask: 0, glow: 0.25 }), { cols: [lin('#bcd3ea'), lin('#dce9f5'), lin('#eef4fb'), lin('#a9c3df')] });
       for (let i = 0; i < 6; i++) { box(x + 0.08, 2.08, zc - 0.55 + i * 0.22, 0.07, 0.07, 0.07, warmGlow); }
       for (let i = 0; i < 4; i++) { box(x + 0.08, 1.22 + i * 0.24, zc - 0.7, 0.07, 0.07, 0.07, warmGlow); box(x + 0.08, 1.22 + i * 0.24, zc + 0.7, 0.07, 0.07, 0.07, warmGlow); }
@@ -447,12 +463,12 @@ export function build(THREE, { renderer } = {}) {
       bits.forEach(([c, r, h], i) => prism(x + 0.25 + (i % 2) * 0.12, 0.82, zc - 0.45 + i * 0.13, r, h, 8, S('flat', c, { spec: 3 }), { phase: 0.3 }));
       box(x + 0.32, 0.84, zc + 0.35, 0.22, 0.04, 0.3, S('wool', '#f5c0cf', { mpt: 0.3 }));
       // a stool
-      prism(x + 1.15, 0.62, zc, 0.19, 0.08, 10, S('wool', k ? '#9fd0f0' : '#f7b2c7', { mpt: 0.3 })); prism(x + 1.15, 0.02, zc, 0.03, 0.6, 6, chrome); prism(x + 1.15, 0.0, zc, 0.22, 0.03, 10, chrome);
+      prism(x + 1.15, 0.62, zc, 0.19, 0.08, 10, S('wool', k ? '#9fd0f0' : '#f7b2c7', { mpt: 0.3 })); prism(x + 1.15, 0.02, zc, 0.03, 0.6, 6, chrome); prism(x + 1.15, 0.0, zc, 0.22, 0.02, 10, chrome);
     }
     // rolling clothes rack, garments in pastels
     const rx = -8.6, rz0 = -1.6, rz1 = 0.6, rh = 1.7;
-    for (const z of [rz0, rz1]) { box(rx, rh / 2 + 0.06, z, 0.04, rh, 0.04, chrome); box(rx, 0.08, z, 0.5, 0.04, 0.05, chrome); for (const s of [-1, 1]) prism(rx + s * 0.23, 0.0, z, 0.035, 0.06, 8, dark); }
-    boxB(rx - 0.02, rh + 0.04, rz0, rx + 0.02, rh + 0.08, rz1, chrome);
+    for (const z of [rz0, rz1]) { box(rx, rh / 2 + 0.07, z, 0.04, rh - 0.02, 0.04, chrome); box(rx, 0.08, z, 0.5, 0.04, 0.06, chrome); for (const s of [-1, 1]) prism(rx + s * 0.23, 0.0, z, 0.035, 0.06, 8, dark); }
+    boxB(rx - 0.014, rh + 0.04, rz0, rx + 0.014, rh + 0.08, rz1, chrome);
     const garm = ['#f7a3bf', '#ffffff', '#8fb3e0', '#ffd36b', '#2c3542', '#a9d8b5', '#c7b3ef', '#ff8a6b', '#f0e6d8'];
     for (let i = 0; i < 9; i++) { const z = rz0 + 0.18 + i * 0.235, c = garm[i], len = 0.75 + ((i * 37) % 5) * 0.08;
       push(rx, rh + 0.02, z, 0.08 * Math.sin(i * 2.3)); box(0, -0.06, 0, 0.012, 0.08, 0.012, chrome); box(0, -0.12, 0, 0.42, 0.03, 0.02, chrome);
@@ -462,7 +478,7 @@ export function build(THREE, { renderer } = {}) {
     boxB(lx - 2.2, 0.001, lz - 1.6, lx + 1.6, 0.012, lz + 1.6, S('wool', '#f2c9b8', { mpt: 0.5, spec: 0, mask: 15 }), BOT);
     push(-RX + 0.55, 0, lz, Math.PI / 2);
     const sofa = S('wool', '#7fa3d6', { mpt: 0.4, spec: 0 });
-    box(0, 0.22, 0, 2.2, 0.3, 0.9, sofa); box(0, 0.62, -0.36, 2.2, 0.55, 0.22, sofa); for (const s of [-1, 1]) box(s * 1.0, 0.5, 0, 0.22, 0.32, 0.9, sofa);
+    box(0, 0.22, 0, 2.18, 0.3, 0.9, sofa); box(0, 0.62, -0.36, 2.16, 0.55, 0.22, sofa); for (const s of [-1, 1]) box(s * 1.0, 0.5, 0.005, 0.24, 0.32, 0.92, sofa);
     for (const s of [-0.45, 0.45]) box(s, 0.43, 0.05, 0.86, 0.14, 0.72, S('wool', '#9dbbe4', { mpt: 0.4, spec: 0 }));
     box(-0.5, 0.62, -0.18, 0.36, 0.3, 0.12, S('wool', '#ffd36b', { mpt: 0.3, spec: 0 })); box(0.55, 0.62, -0.18, 0.36, 0.3, 0.12, S('wool', '#f7a3bf', { mpt: 0.3, spec: 0 }));
     for (const [a, b] of [[-1, -0.38], [1, -0.38], [-1, 0.38], [1, 0.38]]) box(a, 0.035, b, 0.06, 0.07, 0.06, walnut);
@@ -475,7 +491,7 @@ export function build(THREE, { renderer } = {}) {
     for (let i = 0; i < 14; i++) { const a = i * 2.4, r = 0.12 + (i % 4) * 0.07, y = 0.6 + (i % 5) * 0.28 + i * 0.03;
       box(px_ + Math.cos(a) * r, y, pz + Math.sin(a) * r, 0.24, 0.24, 0.24, leaf(['#5aa84e', '#79c45a', '#4f9a63', '#98d45f'][i % 4])); }
     // a floor lamp
-    const fx = -7.6, fz = 10.4; prism(fx, 0, fz, 0.2, 0.03, 10, dark); prism(fx, 0.03, fz, 0.02, 1.5, 6, chrome); prism(fx, 1.5, fz, 0.24, 0.32, 10, S('lampW', '#fff4e0', { glow: 0.8, spec: 0, mask: 0, mpt: 0.4 }), { r1: 0.17 });
+    const fx = -7.6, fz = 10.4; prism(fx, 0, fz, 0.2, 0.02, 10, dark); prism(fx, 0.02, fz, 0.02, 1.51, 6, chrome); prism(fx, 1.5, fz, 0.24, 0.32, 10, S('lampW', '#fff4e0', { glow: 0.8, spec: 0, mask: 0, mpt: 0.4 }), { r1: 0.17 });
   }
 
   /* ---------------- front wall: the roll-up door, a door with an ON AIR lamp, STAGE 3 in big blocks ---------------- */
@@ -487,9 +503,9 @@ export function build(THREE, { renderer } = {}) {
     boxB(dx0 - 0.3, dh + 0.1, z - 0.7, dx1 + 0.3, dh + 0.8, z, S('steel', '#6c727d', { mpt: 0.4 }), PZ);   // the drum's housing
     boxB(dx0, 0.75, z - 0.11, dx0 + 1, 0.85, z - 0.06, black); boxB(dx1 - 1, 0.75, z - 0.11, dx1, 0.85, z - 0.06, black);   // handles
     // hazard posts
-    for (const x of [dx0 - 0.6, dx1 + 0.6]) { prism(x, 0, z - 0.9, 0.09, 1.0, 8, yellow); for (let k = 0; k < 3; k++) prism(x, 0.15 + k * 0.3, z - 0.9, 0.095, 0.12, 8, black, { noTop: true }); }
+    for (const x of [dx0 - 0.6, dx1 + 0.6]) { prism(x, 0, z - 0.9, 0.09, 1.0, 8, yellow); for (let k = 0; k < 3; k++) prism(x, 0.15 + k * 0.3, z - 0.9, 0.105, 0.12, 8, black, { bottom: true }); }
     // floor marks: a yellow line in front of the door
-    boxB(dx0 - 0.2, 0, z - 2.6, dx1 + 0.2, 0.006, z - 2.5, yellow, BOT);
+    boxB(dx0 - 0.2, 0, z - 2.6, dx1 + 0.2, 0.012, z - 2.5, yellow, BOT);
     // STAGE 3 above it
     const px = 0.16, w = textWidth('STAGE 3', px); push((dx0 + dx1) / 2 + w / 2, 6.4, z - 0.02, Math.PI); text('STAGE 3', px, 0.08, S('concrete', '#3d4a73', { mpt: 0.3 })); pop();
     // an ordinary door with an ON AIR lamp over it
@@ -507,7 +523,7 @@ export function build(THREE, { renderer } = {}) {
   geo.setAttribute('color', new THREE.Float32BufferAttribute(CO, 3)); geo.setAttribute('aTan', new THREE.Float32BufferAttribute(TA, 3));
   geo.setAttribute('aEdge', new THREE.Float32BufferAttribute(E, 4)); geo.setAttribute('aTile', new THREE.Float32BufferAttribute(A, 4));
   geo.setIndex(P.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(I, 1) : new THREE.Uint16BufferAttribute(I, 1));
-  geo.computeBoundingSphere(); trash.push(geo);
+  geo.computeBoundingSphere(); trash.push(geo); if (DEBUG) geo.userData.tags = TG;
 
   const sunW = new V(...SUN).normalize();
   const U = { uTiles: { value: tiles }, uSun: { value: new V() }, uDir: { value: 0.75 }, uInd: { value: 1.6 }, uGlow: { value: 1.0 } };
@@ -563,12 +579,12 @@ vec3 gradeK(vec3 c){   // the kit's colour grade (saturation that spares bright 
     const dp = [], dc = [], du = [], di = [];
     const quad = (pts, col, k, rect) => { const b = dp.length / 3, c = lin(col).multiplyScalar(k), u0 = rect ? 0.5 : 0, u1 = rect ? 1 : 0.5;
       pts.forEach(p => { dp.push(p[0], p[1], p[2]); dc.push(c.r, c.g, c.b); }); du.push(u0, 0, u1, 0, u1, 1, u0, 1); di.push(b, b + 1, b + 2, b, b + 2, b + 3); };
-    const pool = (x, z, r, col, k, y = 0.008) => quad([[x - r, y, z + r], [x + r, y, z + r], [x + r, y, z - r], [x - r, y, z - r]], col, k);
+    const pool = (x, z, r, col, k, y = 0.043) => quad([[x - r, y, z + r], [x + r, y, z + r], [x + r, y, z - r], [x - r, y, z - r]], col, k);
     pool(0, 0, 2.6, '#fff3e6', 0.05);
     pool(-3.3, -3.6, 1.0, '#ffffff', 0.08); pool(3.4, -3.7, 1.0, '#ffffff', 0.08);
     pool(-9.9, 2.85, 1.5, '#ffc98a', 0.14); pool(-7.6, 10.2, 1.2, '#ffd9a0', 0.12);
     // sun through each window: the window's four corners carried down along the sun onto the floor
-    const sd = new V(...SUN).normalize(); const onFloor = (y, z) => { const k = y / sd.y; return [RX - sd.x * k, 0.01, z - sd.z * k]; };
+    const sd = new V(...SUN).normalize(); const onFloor = (y, z) => { const k = y / sd.y; return [RX - sd.x * k, 0.043, z - sd.z * k]; };
     for (const zc of WIN.zs) { const z0 = zc - WIN.w / 2, z1 = zc + WIN.w / 2;
       const pts = [onFloor(WIN.y0, z1), onFloor(WIN.y0, z0), onFloor(WIN.y1, z0), onFloor(WIN.y1, z1)];
       quad(pts, '#ffe9c4', 0.3, true); }
