@@ -1150,9 +1150,12 @@ viewBtns[0].classList.add('is-on'); viewBtns[2].classList.add('is-on');
 // Soft edges (the game kit's look, on by default): the rounded edge catches the sun and a little plastic sheen, on the
 // sandals, shoes, belt, head, hair and extras. One shader patch (soft) on their materials, switched by softU.
 const softBtn = pills($('#viewToggles'), [['soft', 'Soft edges']], 'soft', (v, on) => { softU.on.value = on ? 1 : 0; state.softEdges = on; }, true)[0];
+{ const { sounds } = await import('./feel.js');   // the editor's soft UI sounds (feel.js): on unless turned off here
+  const host = el('div', { class: 'wb-group' }, el('span', { class: 'g-field-label', textContent: 'Sounds' })), row = el('div', { class: 'wb-pills' }); host.append(row); $('#playRow').parentNode.append(host);
+  pills(row, [['on', 'On'], ['off', 'Off']], sounds.on ? 'on' : 'off', v => sounds.set(v === 'on')); }
 
 // ---------- backdrops: plain, the three scenes (scenes/<id>.js) and a chroma key in any colour ----------
-const BACKDROPS = [['plain', 'Plain'], ['studio', 'Photo studio'], ['city', 'City centre'], ['park', 'Park trail'], ['beach', 'Beach'], ['chroma', 'Chroma key']];
+const BACKDROPS = [['plain', 'Plain'], ['studio', 'Photo studio'], ['city', 'City centre'], ['park', 'Park trail'], ['beach', 'Beach'], ['dream', 'Dream'], ['chroma', 'Chroma key']];
 const DEF_LIGHT = { hemi: [hemi.color.clone(), hemi.groundColor.clone(), hemi.intensity], sun: [sun.color.clone(), sun.intensity, sun.position.clone()], sh: Object.assign({}, sun.shadow.camera) };
 let backdrop = null, bdToken = 0;
 async function setBackdrop(id, quiet) {

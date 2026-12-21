@@ -267,3 +267,42 @@ body[data-tab=extras] .wb-tabs button.is-on,body[data-tab=anim] .wb-tabs button.
 @media (prefers-reduced-motion:reduce){.wb-loader-logo{animation:none}}
 /* the triangle count: white, a little up from the bottom edge (a soft shadow keeps it readable on light backdrops) */
 .wb-stats{bottom:1.6rem;color:#fff;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+
+/* ===== motion (feel.js adds the classes): panes slide in, cards arrive one after another and lift under the pointer ===== */
+.wb-pane.wb-enter{animation:wb-pane-in .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes wb-pane-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wb-card.wb-in{animation:wb-card-in .34s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:var(--d,0ms)}
+@keyframes wb-card-in{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+.wb-card{transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.wb-card .wb-pic{transition:box-shadow .18s ease,transform .18s ease,background-color .2s ease}
+.wb-card .wb-pic img{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.wb-card:hover{transform:translateY(-4px)}
+.wb-card:hover .wb-pic{box-shadow:inset 0 0 0 3px var(--cat),0 8px 18px rgba(0,0,0,.12)}
+.wb-card:hover .wb-pic img:not(.wb-skel){transform:scale(1.07)}
+.wb-card:active{transform:translateY(-1px) scale(.97);transition-duration:.06s}
+.wb-card:hover .wb-badge{transform:scale(1.12) rotate(-6deg)}
+.wb-badge{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.wb-card.is-on .wb-pic{animation:wb-pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes wb-pop{40%{transform:scale(1.05)}}
+.wb-pic img.wb-fadein{animation:wb-fade .35s ease backwards}
+@keyframes wb-fade{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}
+.wb-tabs button{transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s ease,background-color .2s ease}
+.wb-tabs button:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.1)}
+.wb-tabs button:active,.wb-subtabs button:active{transform:scale(.95)}
+.wb-subtabs button{transition:background-color .2s ease,box-shadow .2s ease,transform .12s ease}
+.wb-subtabs button:hover:not(.is-on){background:rgba(255,255,255,.6);border-radius:999px}
+.wb-choice,.wb-qbtn,.wb-dot,.wb-pat,.wb-rand,.g-pill,.g-btn{transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s ease,background-color .2s ease}
+.wb-choice:hover,.wb-qbtn:hover,.wb-rand:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.12)}
+.wb-dot:hover,.wb-pat:hover{transform:scale(1.12)}
+.wb-choice:active,.wb-qbtn:active,.wb-dot:active,.wb-pat:active,.wb-rand:active,.g-pill:active,.g-btn:active{transform:scale(.94);transition-duration:.06s}
+.wb-choice.is-on,.wb-dot.is-on,.wb-pat.is-on{animation:wb-pop .35s cubic-bezier(.2,1.6,.4,1)}
+.g-pill:hover{transform:translateY(-1px)}
+.wb-resize{transition:transform .16s ease,box-shadow .16s ease}
+.wb-resize:hover{transform:scale(1.15);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.wb-adv summary{transition:color .15s ease}.wb-adv summary:hover{color:var(--g-text)}
+.wb-adv[open]>*:not(summary){animation:wb-pane-in .25s ease}
+#modeSeg button{transition:background-color .2s ease,color .2s ease,transform .12s ease}
+@media (prefers-reduced-motion:reduce){
+  .wb-pane.wb-enter,.wb-card.wb-in,.wb-card.is-on .wb-pic,.wb-pic img.wb-fadein,.wb-choice.is-on,.wb-dot.is-on,.wb-pat.is-on,.wb-adv[open]>*{animation:none}
+  .wb-card:hover,.wb-tabs button:hover,.wb-choice:hover,.wb-qbtn:hover,.wb-rand:hover{transform:none}
+}

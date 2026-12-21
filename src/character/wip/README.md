@@ -297,3 +297,10 @@ are her wearing each piece, shot off screen (`shoot()` in wip.js, `shootBatch` i
   jittered frame to frame (the leg search swapping between heel and toe). It is now worked out once, 90 frames at full
   precision, for her shape, shoes, heels and hand size, and played back from that table; baked again when any of those
   change (about 0.2 s). The last frame has her heels and hands on the floor.
+- **Dream backdrop** (`scenes/dream.js`): a shader background in the spirit of old console-RPG battle backgrounds,
+  all original: two layers of a simple pattern slid by sines per scanline, colours cycling through a palette of the
+  kit's hues, soft rising motes, a breathing glow behind her and a glowing disc under her. Picking it again rolls a
+  new dream.
+- **Feel** (`feel.js`): soft UI sounds from the site's synth (`GrugSfx.tap`: hover, select, open, close, count; a tick
+  as a slider moves), with a Sounds On / Off in Backgrounds (`localStorage 'grug.newbody.sounds'`); panes slide in,
+  cards arrive one after another, lift and zoom under the pointer, pictures fade in.
