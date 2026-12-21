@@ -19,6 +19,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { makeClothes } from './clothes.js';
+import { makeFitPieces } from './fitpieces.js';
 
 const $ = s => document.querySelector(s);
 const el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) { if (n === 'class') e.className = v; else if (n === 'style') e.style.cssText = v; else e[n] = v; } k.forEach(x => x != null && e.append(x)); return e; };
@@ -111,6 +112,7 @@ Object.assign(atlasTex, { flipY: false, colorSpace: THREE.SRGBColorSpace, channe
 const FLARE_TOP = 0.65;
 let outlineOn = true;
 let clothes = null;        // made clothes (clothes.js), set up once the body is in
+let fitPieces = null;      // necklaces and bags fitted to her (fitpieces.js)
 const bareCv = el('canvas', { width: AW, height: AH }), bctx = bareCv.getContext('2d'), bareTex = new THREE.CanvasTexture(bareCv);
 const flareCv = el('canvas', { width: AW, height: AH }), fctx = flareCv.getContext('2d'), flareTex = new THREE.CanvasTexture(flareCv);
 const maskCv = el('canvas', { width: AW, height: AH }), mctx = maskCv.getContext('2d');
@@ -951,6 +953,8 @@ clothes = makeClothes({ THREE, soft, state, el, $, pills, slider, toast, body, B
     if (!o.tight) { if (o.width != null) setSlider('flare', Math.round(o.width * 100)); if (o.from != null) setSlider('flareTop', Math.round(o.from * 100)); if (o.loose != null) setSlider('flareLoose', Math.round(o.loose * 100)); setSlider('flareLen', 100); }
     showFlare(); } });
 clothes.buildUI($('#madeClothes'));
+fitPieces = makeFitPieces({ THREE, state, body, B, root, morphed, ramp, outlineMat, OUTLINE, soft, styleTree, AW, CLEAR_X,
+  getFrame: () => { try { return W; } catch (e) { return null; } }, torsoFit: () => torsoA.fit, outlineOn: () => outlineOn, rebuild: () => rebuild() });
 const shortBtn = pills($('#shortToggle'), [['on', 'Short top, high pants']], state.shortTop ? 'on' : null, (v, on) => { state.shortTop = on; paintAtlas(); }, true)[0];
 const lookBtns = pills($('#psxToggle'), [['psx', 'PSX'], ['n64', 'N64'], ['clean', 'Clean']], state.texLook, v => { state.texLook = v; paintAtlas(); });
 
@@ -1187,6 +1191,7 @@ function swapPieces(sc) {
   if (torso) { torso.updateMatrixWorld(true);
     for (const c of [...torso.children]) { if (R6.has(c.name) || c.isMesh && c === torso) continue; torsoA.fit.add(c); }
     torsoA.fit.children.forEach(c => styleTree(c)); }
+  if (fitPieces) try { fitPieces.attach(torsoA.fit); } catch (e) { console.warn('fit pieces', e); }
 }
 async function bootStudio() {
   document.body.append(frame);
@@ -1310,6 +1315,7 @@ window.__wip = { panel: () => panel, body: () => body, clothes: () => clothes, p
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
   if (clothes) clothes.tick(dt);
+  if (fitPieces) try { fitPieces.tick(dt); } catch (e) {}
   if (backdrop && backdrop.update) { try { backdrop.update(dt, clock.elapsedTime); } catch (e) {} }
   if (softU.on.value) softU.sun.value.copy(sun.position).normalize().transformDirection(camera.matrixWorldInverse);
   if (spin) pose.yaw0 += dt * 0.6;
