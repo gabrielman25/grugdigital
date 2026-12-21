@@ -59,9 +59,11 @@ export function makeClothes(ctx) {
     for (let y = 0; y < T; y++) for (let xx = 0; xx < T; xx++) { const L = D[((oy + y) * PAT.w + ox + xx) * 4] / 255, p = (y * T + xx) * 4; im.data[p] = r; im.data[p + 1] = g; im.data[p + 2] = b; im.data[p + 3] = Math.round((1 - L) * K * 255); }
     x.putImageData(im, 0, 0); PAT.cache.set(key, c); return c;
   }
-  function patFill(x, idx, col, px) {   // a CanvasPattern scaled so one tile is px wide
-    const p = x.createPattern(patTile(idx, col), 'repeat'); p.setTransform(new DOMMatrix().scale(px / PAT.T)); return p;
+  function patFill(x, idx, col, px, py) {   // a CanvasPattern scaled so one tile is px wide (and py tall)
+    const p = x.createPattern(patTile(idx, col), 'repeat'); p.setTransform(new DOMMatrix().scale(px / PAT.T, (py || px) / PAT.T)); return p;
   }
+  // a pattern going round a tube: a whole number of tiles across W, so the join where the picture wraps doesn't show
+  const wrapPx = (W, px) => W / Math.max(1, Math.round(W / px));
 
   // ---------- a random design ----------
   function pick(r, a) { return a[Math.floor(r() * a.length)]; }
@@ -349,7 +351,7 @@ export function makeClothes(ctx) {
       for (let i = 0; i < NA; i++) r[i] = Math.max(env[i] + 0.008 + ease * sstep(0, 0.25, t) + 0.01 * t, prev ? prev[i] : 0);
       prev = r.slice();
       for (let i = 0; i <= NA; i++) {
-        const a = i / NA * TAU, ii = i % NA;
+        const a = Math.PI + i / NA * TAU, ii = (i + NA / 2) % NA;   // the picture's join runs down the back
         let rr = r[ii] + flare * Math.pow(t, 1.4);
         if (shape === 'pleated') rr += (0.010 + 0.02 * t) * (0.5 + 0.5 * Math.cos(a * 14)) * sstep(0.05, 0.3, t);
         if (shape === 'tiered') rr += 0.035 * (sstep(0.30, 0.36, t) + sstep(0.63, 0.69, t));
@@ -367,7 +369,10 @@ export function makeClothes(ctx) {
     // its picture: the colour and pattern going round, a hem band, the tier lines or pleat shadows
     const c = el('canvas', { width: 512, height: 256 }), x = c.getContext('2d');
     x.fillStyle = look.main; x.fillRect(0, 0, 512, 256);
-    if (look.pat >= 0) { x.fillStyle = patFill(x, look.pat, look.patCol, look.patPx * 1.3); x.fillRect(0, 0, 512, 256); }
+    if (look.pat >= 0) {   // tiles the size they are on the top (a template's 256 px go round her torso), square on her
+      let circ = 0; for (let j = 0; j <= NR; j += NR / 2) { let s2 = 0; for (let i = 0; i < NA; i++) s2 += pos[(j * (NA + 1) + i) * 3] ** 2 + (pos[(j * (NA + 1) + i) * 3 + 2] - cz) ** 2; circ += TAU * Math.sqrt(s2 / NA) / 3; }
+      const tileM = look.patPx / 256 * 0.95, px = wrapPx(512, 512 * tileM / circ), py = 256 * tileM / (top - bot);
+      x.fillStyle = patFill(x, look.pat, look.patCol, px, py); x.fillRect(0, 0, 512, 256); }
     if (shape === 'pleated') for (let i = 0; i < 14; i++) { const g = x.createLinearGradient(i * 512 / 14, 0, (i + 1) * 512 / 14, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, 'rgba(0,0,0,0.16)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(i * 512 / 14, 20, 512 / 14, 236); }
     if (shape === 'tiered') { x.fillStyle = look.acc; for (const v of [0.33, 0.66]) x.fillRect(0, v * 256 - 5, 512, 8); }
     x.fillStyle = look.trim; x.fillRect(0, 244, 512, 12);
@@ -394,7 +399,7 @@ export function makeClothes(ctx) {
         for (const p of pts) { if (Math.abs(p[0] * sg - Math.min(xx, x1 - 0.01)) > 0.025) continue; const dy = p[1] - cy, dz = p[2] - cz, a = (Math.atan2(dy, dz) + TAU) % TAU, k = Math.floor(a / TAU * NA) % NA, d = Math.hypot(dy, dz); for (const kk of [k - 1, k, k + 1]) { const q = (kk + NA) % NA; if (d > r[q]) r[q] = d; } }
         for (let i = 0; i < NA; i++) { if (!r[i]) r[i] = 0.035; r[i] = Math.max(r[i] + 0.008, prev ? prev[i] * 0.98 : 0); }
         prev = r.slice();
-        for (let i = 0; i <= NA; i++) { const a = i / NA * TAU, rr = r[i % NA] + (0.015 + 0.11 * (t.bell ?? 0.5)) * Math.pow(f, 1.8);
+        for (let i = 0; i <= NA; i++) { const a = -Math.PI / 2 + i / NA * TAU, ia = Math.floor(((a + TAU) % TAU) / TAU * NA) % NA, rr = r[ia] + (0.015 + 0.11 * (t.bell ?? 0.5)) * Math.pow(f, 1.8);   // the join runs underneath
           pos.push(sg * xx, cy + Math.sin(a) * rr, cz + Math.cos(a) * rr); uv.push(i / NA, f); si.push(ie, 0, 0, 0); sw.push(1, 0, 0, 0); }
       }
       for (let j = 0; j < NR; j++) for (let i = 0; i < NA; i++) { const a = j * (NA + 1) + i, b2 = a + NA + 1; idx.push(a, b2, a + 1, a + 1, b2, b2 + 1); }
@@ -404,7 +409,12 @@ export function makeClothes(ctx) {
       geo.setIndex(idx); geo.computeVertexNormals();
       const c = el('canvas', { width: 256, height: 128 }), x = c.getContext('2d');
       x.fillStyle = t.main; x.fillRect(0, 0, 256, 128);
-      if (t.pat >= 0) { x.fillStyle = patFill(x, t.pat, t.patCol, t.patPx); x.fillRect(0, 0, 256, 128); }
+      if (t.pat >= 0) {   // the same size as on the arm: there a template's 4 x 64 px go round it and 128 px run shoulder to wrist
+        const ua = []; skinV.forEach((i, n) => { if (/^upper_arm/.test(boneOf[i]) && P[n * 3] * sg > 0) ua.push(P[n * 3] * sg); });
+        const armLen = x1 - (ua.length ? Math.min(...ua) : x1 - 0.6), armCirc = TAU * pts.reduce((m, q) => m + Math.hypot(q[1] - cy, q[2] - cz), 0) / pts.length;
+        let coneCirc = 0; for (let i = 0; i < NA; i++) coneCirc += Math.hypot(pos[i * 3 + 1] - cy, pos[i * 3 + 2] - cz) + Math.hypot(pos[(NR * (NA + 1) + i) * 3 + 1] - cy, pos[(NR * (NA + 1) + i) * 3 + 2] - cz); coneCirc = TAU * coneCirc / (2 * NA);
+        const tw = t.patPx / 256 * armCirc, th = t.patPx / 128 * armLen;
+        x.fillStyle = patFill(x, t.pat, t.patCol, wrapPx(256, tw / coneCirc * 256), th / (a1 - a0) * 128); x.fillRect(0, 0, 256, 128); }
       x.fillStyle = t.trim; x.fillRect(0, 116, 256, 12);
       sleeves.push(skinned(geo, flatCloth(pieceTex(c))));
     }
