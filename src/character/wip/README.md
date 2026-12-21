@@ -215,3 +215,14 @@ shoulder, she faces where it looks); R respawns. Also Ctrl (held) runs, K falls 
 leaves. Touch: a stick, a drag on the view turns the camera, Jump / Fall / Stop. She stays inside the backdrop's clear
 floor (its `play`, or `PLAY_AREA`); the sun's shadow follows her. The clips are the editor's own, with `play.x`/`play.z`
 added to her place in `animate()`.
+
+## Layout (December 2026, after the owner's Roblox avatar-editor references)
+
+The catalogue on the left (a bottom sheet with a grip on phones, the view above it), she is on the right. At the top a
+**Catalog / Customize** switch; then text tabs with a line under the picked one: Clothing, Accessories, Head, Body,
+Animations, Backgrounds, Randomize; then a grey band with the tab's sub tabs (Clothing: All, Tops, Bottoms, Dresses,
+Shoes, Templates; Accessories: All, Head, Face, Neck, Front, Back, Waist, Ankles; Body: Skin, Shape, Legs and feet, Nails
+and toes) and a **Filter** button that opens the kinds and the colours. Big grey tiles, the name in bold and the kind
+under it. Customize holds each tab's controls (the made-clothes settings, pants legs, shoe sliders, texture look; what
+she has on and the fit; the animation toggles and pose bank). A **Play** pill sits on the view. The catalogue's pictures
+are her wearing each piece, shot off screen (`shoot()` in wip.js, `shootBatch` in clothes.js): the part framed whole.

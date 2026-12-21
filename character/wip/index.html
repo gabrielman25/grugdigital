@@ -35,52 +35,51 @@
   <section class="wb-view" id="view">
     <div class="wb-status" id="status">Loading…</div>
     <div class="wb-stats" id="stats"></div>
+    <button class="wb-playpill" id="playPill"><i data-g-icon="play"></i>Play</button>
   </section>
 
   <aside class="wb-panel" id="panel">
-    <div class="g-seg wb-tabs" id="tabs" role="tablist">
-      <button class="is-on" data-tab="clothes"><i data-g-icon="shirt"></i>Clothing</button>
-      <button data-tab="extras"><i data-g-icon="gem"></i>Accessories</button>
-      <button data-tab="head"><i data-g-icon="face"></i>Head</button>
-      <button data-tab="body"><i data-g-icon="person"></i>Body</button>
-      <button data-tab="random"><i data-g-icon="magic_wand"></i>Randomize</button>
-      <button data-tab="view"><i data-g-icon="play"></i>Scene</button>
-    </div>
+    <div class="wb-grip" aria-hidden="true"></div>
+    <div class="wb-mode" id="modeSeg" role="tablist"><button class="is-on" data-mode="shop">Catalog</button><button data-mode="custom">Customize</button></div>
+    <nav class="wb-tabs" id="tabs" role="tablist">
+      <button class="is-on" data-tab="clothes">Clothing</button>
+      <button data-tab="extras">Accessories</button>
+      <button data-tab="head">Head</button>
+      <button data-tab="body">Body</button>
+      <button data-tab="anim">Animations</button>
+      <button data-tab="view">Backgrounds</button>
+      <button data-tab="random">Randomize</button>
+    </nav>
+    <div class="wb-subbar"><div class="wb-subtabs" id="subtabs"></div><button class="wb-filterbtn" id="filterBtn" hidden><i data-g-icon="magnifying_glass"></i>Filter</button></div>
+    <div class="wb-filters" id="filters" hidden><div class="wb-chips" id="kindRow"></div><div class="wb-colours" id="colourRow"></div></div>
 
     <div class="wb-pane is-on" data-pane="clothes">
-      <div class="wb-chips" id="clothCats"></div>
-      <div class="wb-chips wb-sub" id="clothKinds" hidden></div>
-      <div class="wb-colours" id="clothCols"></div>
-      <div class="wb-grid" id="clothGrid"></div>
-      <div id="tplPane" hidden>
-        <p class="wb-note">Roblox shirt and pants templates (585 × 559): pick one, or use your own.</p>
-        <div class="wb-group"><span class="g-field-label">Shirts</span><div class="wb-tiles" id="tops"></div>
-          <label class="g-btn g-btn--outline g-btn--sm wb-file"><i data-g-icon="file_plus"></i>My shirt template<input type="file" accept="image/*" id="ownShirt" hidden></label></div>
-        <div class="wb-group"><span class="g-field-label">Pants</span><div class="wb-tiles" id="bottoms"></div>
-          <label class="g-btn g-btn--outline g-btn--sm wb-file"><i data-g-icon="file_plus"></i>My pants template<input type="file" accept="image/*" id="ownPants" hidden></label></div>
-        <div class="wb-group"><button class="g-btn g-btn--outline g-btn--sm wb-file" id="getTemplates"><i data-g-icon="arrow_down_to_line"></i>Bare shirt and pants templates</button></div>
-      </div>
-      <details class="wb-more" id="clothMore"><summary>Customize what she's wearing</summary>
+      <div class="wb-shop"><div class="wb-grid" id="clothGrid"></div>
+        <div id="tplPane" hidden>
+          <p class="wb-note">Roblox shirt and pants templates (585 × 559): pick one, or use your own.</p>
+          <div class="wb-group"><span class="g-field-label">Shirts</span><div class="wb-tiles" id="tops"></div>
+            <label class="g-btn g-btn--outline g-btn--sm wb-file"><i data-g-icon="file_plus"></i>My shirt template<input type="file" accept="image/*" id="ownShirt" hidden></label></div>
+          <div class="wb-group"><span class="g-field-label">Pants</span><div class="wb-tiles" id="bottoms"></div>
+            <label class="g-btn g-btn--outline g-btn--sm wb-file"><i data-g-icon="file_plus"></i>My pants template<input type="file" accept="image/*" id="ownPants" hidden></label></div>
+          <div class="wb-group"><button class="g-btn g-btn--outline g-btn--sm wb-file" id="getTemplates"><i data-g-icon="arrow_down_to_line"></i>Bare shirt and pants templates</button></div>
+        </div></div>
+      <div class="wb-custom">
         <div class="wb-group"><span class="g-field-label">Made clothes</span><div id="madeClothes"></div></div>
         <div class="wb-group"><span class="g-field-label">Pants legs</span><div class="wb-pills" id="legToggle"></div></div>
         <div class="wb-group"><span class="g-field-label">Shoes</span><div class="wb-pills" id="sandalToggle"></div><div id="sandalPanel" hidden></div></div>
         <div class="wb-group"><span class="g-field-label">Texture look</span><div class="wb-pills" id="psxToggle"></div></div>
         <div class="wb-group"><span class="g-field-label">Experimental</span><div class="wb-pills" id="shortToggle"></div></div>
-      </details>
+      </div>
     </div>
 
     <div class="wb-pane" data-pane="extras">
-      <div class="wb-wearing" id="accWearing"></div>
-      <div class="wb-chips" id="accCats"></div>
-      <div class="wb-chips wb-sub" id="accSub" hidden></div>
-      <div id="ankSideRow" hidden></div>
-      <div class="wb-colours" id="accCols"></div>
-      <div class="wb-grid" id="accGrid"></div>
-      <details class="wb-more"><summary>Fit on the body</summary><div id="torsoFit"></div></details>
+      <div class="wb-shop"><div class="wb-wearing" id="accWearing"></div><div id="ankSideRow" hidden></div><div class="wb-grid" id="accGrid"></div></div>
+      <div class="wb-custom"><div class="wb-group"><span class="g-field-label">What she has on</span><div class="wb-wearing" id="accWearing2"></div></div>
+        <div class="wb-group"><span class="g-field-label">Fit on the body</span><div id="torsoFit"></div></div></div>
       <div hidden><div id="accWait"></div><div id="accUI"><div id="accKinds"></div><div id="accList"></div><button id="accMore"></button><button id="accOff"></button></div></div>
     </div>
 
-    <div class="wb-pane" data-pane="head">
+    <div class="wb-pane wb-both" data-pane="head">
       <div class="wb-wait" id="headWait">Getting the head ready…</div>
       <div id="headUI" hidden>
         <div class="wb-group"><span class="g-field-label">Head</span><div class="wb-pills" id="headShapes"></div></div>
@@ -91,29 +90,30 @@
       </div>
     </div>
 
-    <div class="wb-pane" data-pane="body">
-      <div class="wb-chips" id="bodyCats"></div>
+    <div class="wb-pane wb-both" data-pane="body">
       <div class="wb-group" data-body="skin"><span class="g-field-label">Skin tone</span><div class="wb-sw" id="swatches"></div>
-        <label class="wb-custom"><input type="color" id="customTone" value="#ffaa60"> Any colour</label></div>
+        <label class="wb-custom-col"><input type="color" id="customTone" value="#ffaa60"> Any colour</label></div>
       <div class="wb-group" data-body="shape" hidden><span class="g-field-label">Body</span><div id="bodySliders"></div></div>
       <div class="wb-group" data-body="legs" hidden><span class="g-field-label">Legs and feet</span><div id="legSliders"></div></div>
       <div class="wb-group" data-body="nails" hidden><span class="g-field-label">Nails</span><div class="wb-sw" id="nailSwatches"></div>
-        <label class="wb-custom"><input type="color" id="customNail" value="#ff0000"> Any colour</label>
+        <label class="wb-custom-col"><input type="color" id="customNail" value="#ff0000"> Any colour</label>
         <span class="g-field-label" style="margin-top:.8rem">Toes</span><div class="wb-pills" id="toeShapes"></div></div>
     </div>
 
-    <div class="wb-pane" data-pane="random">
-      <div class="wb-randbig" id="randBig"></div>
-      <div class="wb-group"><span class="g-field-label">Just one part</span><div class="wb-chips" id="randParts"></div></div>
+    <div class="wb-pane" data-pane="anim">
+      <div class="wb-shop"><div id="animUI"></div></div>
+      <div class="wb-custom"><div class="wb-pills" id="viewToggles"></div><div class="wb-pills" id="poseTools"></div>
+        <div class="wb-group"><span class="g-field-label">Pose bank</span><div id="poseBank"></div></div></div>
     </div>
 
-    <div class="wb-pane" data-pane="view">
+    <div class="wb-pane wb-both" data-pane="view">
       <div class="wb-group"><span class="g-field-label">Backdrop</span><div class="wb-pills" id="backdrops"></div><div id="chromaRow" class="wb-sw" hidden></div></div>
       <div class="wb-group" id="playRow"></div>
-      <div class="wb-group"><span class="g-field-label">Animation</span><div id="animUI"></div></div>
-      <div class="wb-pills" id="viewToggles"></div>
-      <div class="wb-pills" id="poseTools"></div>
-      <div class="wb-group"><span class="g-field-label">Pose bank</span><div id="poseBank"></div></div>
+    </div>
+
+    <div class="wb-pane wb-both" data-pane="random">
+      <div class="wb-randbig" id="randBig"></div>
+      <div class="wb-group"><span class="g-field-label">Just one part</span><div class="wb-chips" id="randParts"></div></div>
     </div>
   </aside>
 </main>

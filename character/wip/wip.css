@@ -134,3 +134,52 @@ body.is-playing .wb-view canvas{cursor:grab}
 .wb-card .wb-pic:empty{background:linear-gradient(100deg,var(--g-surface-2) 30%,var(--g-paper) 50%,var(--g-surface-2) 70%);background-size:200% 100%;animation:wb-wait 1.2s linear infinite}
 @keyframes wb-wait{to{background-position:-200% 0}}
 .wb-card .wb-pic img{object-fit:cover}
+
+/* ===== the avatar-shop layout (December 2026, after the owner's Roblox references): the catalogue on the left, she is
+   on the right; Catalog / Customize; text tabs with a line under the picked one; a grey band of sub tabs; big grey tiles */
+.wb-app{flex-direction:row}
+.wb-panel{order:-1;width:clamp(26rem,56vw,64rem);margin:.6rem 0 .6rem .6rem}
+.wb-view{order:1}
+.wb-mode{align-self:center;display:flex;gap:.2rem;margin:.8rem auto .4rem;padding:.25rem;border-radius:999px;background:var(--g-surface-2);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line)}
+.wb-mode button{border:0;background:none;border-radius:999px;padding:.45rem 1rem;font:700 var(--g-fs-sm)/1 var(--g-font);color:var(--g-text-2);cursor:pointer}
+.wb-mode button.is-on{background:var(--g-surface);color:var(--g-text);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.wb-tabs{margin:.2rem .9rem 0;display:flex;flex-wrap:nowrap;gap:1.2rem;overflow-x:auto;scrollbar-width:none;border:0;background:none;padding:0;box-shadow:none;border-radius:0}
+.wb-tabs::-webkit-scrollbar{display:none}
+.wb-tabs button{flex:none;border:0;background:none;padding:.55rem 0 .6rem;font:600 var(--g-fs-md,1.02rem)/1 var(--g-font);color:var(--g-text-2);cursor:pointer;border-bottom:3px solid transparent;border-radius:0}
+.wb-tabs button.is-on{color:var(--g-text);font-weight:800;border-bottom-color:var(--g-text)}
+.wb-subbar{display:flex;align-items:center;gap:.6rem;background:#f1f1f3;padding:0 .9rem;margin-top:.1rem}
+.wb-subtabs{flex:1;display:flex;gap:1.3rem;overflow-x:auto;scrollbar-width:none;min-height:2.6rem;align-items:center}
+.wb-subtabs::-webkit-scrollbar{display:none}
+.wb-subtabs button{flex:none;border:0;background:none;padding:.7rem 0;font:600 var(--g-fs-sm)/1 var(--g-font);color:var(--g-text-2);cursor:pointer}
+.wb-subtabs button.is-on{color:var(--g-text);font-weight:800}
+.wb-filterbtn{flex:none;display:flex;align-items:center;gap:.35rem;border:0;background:none;font:700 var(--g-fs-xs)/1 var(--g-font);color:var(--g-text);cursor:pointer}
+.wb-filterbtn.is-on{color:var(--g-on-accent);background:var(--g-accent);border-radius:999px;padding:.35rem .6rem}
+.wb-filters{padding:.6rem .9rem .2rem;border-bottom:var(--g-bw) solid var(--g-line)}
+.wb-pane{padding:.8rem .9rem 1.6rem}
+.wb-shop,.wb-custom{display:none}
+body[data-mode=shop] .wb-shop,body[data-mode=custom] .wb-custom{display:block}
+.wb-grid{grid-template-columns:repeat(auto-fill,minmax(8.4rem,1fr));gap:.9rem .75rem}
+.wb-card .wb-pic{background:#e6e6ea;box-shadow:none;border-radius:.6rem}
+.wb-card.is-on .wb-pic{box-shadow:inset 0 0 0 3px var(--g-accent)}
+.wb-card .wb-name{font:700 var(--g-fs-sm)/1.25 var(--g-font);margin:.45rem 0 0;-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}
+.wb-card .wb-sub{font:400 var(--g-fs-xs)/1.3 var(--g-font);color:var(--g-text-2);margin:.1rem 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-custom-col{display:flex;align-items:center;gap:.5rem;margin-top:.4rem;font:400 var(--g-fs-sm)/1 var(--g-font);color:var(--g-text-2)}
+.wb-custom-col input{width:2.2rem;height:1.6rem;border:0;padding:0;background:none;cursor:pointer}
+.wb-playpill{position:absolute;right:1rem;top:1rem;z-index:4;display:flex;align-items:center;gap:.4rem;border:0;border-radius:999px;padding:.6rem 1rem;background:var(--g-surface);font:800 var(--g-fs-sm)/1 var(--g-font);box-shadow:0 6px 18px rgba(0,0,0,.16);cursor:pointer}
+body.is-playing .wb-playpill{display:none}
+.wb-grip{display:none}
+@media (max-width:760px){
+  body{overflow:hidden}
+  .wb-app{position:fixed;inset:4.4rem 0 0 0;flex-direction:column;padding-top:0}
+  .wb-view{order:0;height:44vh;flex:none}
+  .wb-panel{order:1;width:auto;flex:1;min-height:0;margin:-.9rem 0 0;border-radius:1.2rem 1.2rem 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.12);z-index:3}
+  .wb-grip{display:block;width:2.6rem;height:.3rem;border-radius:9px;background:var(--g-line);margin:.5rem auto 0}
+  .wb-mode{margin:.4rem auto .2rem}
+  .wb-tabs{gap:1rem}
+  .wb-grid{grid-template-columns:repeat(3,1fr);gap:.7rem .55rem}
+}
+.wb-grip,.wb-mode,.wb-tabs,.wb-subbar,.wb-filters{flex:none}
+.wb-pane{flex:1;min-height:0}
+body[data-mode=custom] .wb-subbar:has(.wb-subtabs[style*="hidden"]){display:none}
+.wb-card{min-width:0}
+@media (max-width:760px){ .wb-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }

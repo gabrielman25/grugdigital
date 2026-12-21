@@ -1202,6 +1202,7 @@ addEventListener('blur', () => keys.clear());
 const playBtn = el('button', { class: 'g-btn g-btn--primary g-btn--sm', textContent: 'Play here' });
 playBtn.onclick = () => play.on ? playStop() : playStart();
 $('#playRow').append(playBtn);
+$('#playPill').onclick = () => { if (!play.on) playStart(); };
 // touch: a stick on the left of the view, and Jump / Run buttons on the right
 { const pad = el('div', { class: 'wb-stick' }, el('i')), knob = pad.firstChild, btns = el('div', { class: 'wb-playbtns' });
   const jb = el('button', { textContent: 'Jump' }), db = el('button', { textContent: 'Fall' }), xb = el('button', { textContent: 'Stop' });

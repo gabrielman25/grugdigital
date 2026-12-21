@@ -18,9 +18,9 @@ export function makeCatalog(ctx) {
   const refreshSwatches = () => { const A = accApi(); if (A && A.swatches) SWATCH = A.swatches(); };   // the studio's own list, when it's there
 
   // ---------- chips: one row of choices, one picked ----------
-  function chips(host, items, cur, onPick) {
+  function chips(host, items, cur, onPick, cls = 'wb-chip') {
     host.textContent = '';
-    const bs = items.map(([v, l]) => { const b = el('button', { class: 'wb-chip' + (v === cur ? ' is-on' : ''), textContent: l }); b.onclick = () => { bs.forEach(x => x.classList.toggle('is-on', x === b)); onPick(v); }; host.append(b); return b; });
+    const bs = items.map(([v, l]) => { const b = el('button', { class: cls + (v === cur ? ' is-on' : ''), textContent: l }); b.onclick = () => { bs.forEach(x => x.classList.toggle('is-on', x === b)); onPick(v); }; host.append(b); return b; });
     return bs;
   }
   function colourRow(host, cur, onPick) {
@@ -70,15 +70,15 @@ export function makeCatalog(ctx) {
       if (host._token !== token) return;
       if (!items.length) { done = true; sentinel.textContent = cards.length ? '' : 'Nothing here yet'; }
       for (const it of items) {
-        const pic = el('div', { class: 'wb-pic' }), b = el('button', { class: 'wb-card', title: it.name }, pic, el('span', { class: 'wb-name', textContent: it.name }));
+        const pic = el('div', { class: 'wb-pic' }), b = el('button', { class: 'wb-card', title: it.name }, pic, el('span', { class: 'wb-name', textContent: it.name }), el('span', { class: 'wb-sub', textContent: src.sub ? src.sub(it) : '' }));
         b.onclick = async () => { b.classList.add('is-busy'); try { await src.pick(it); } catch (e) { toast(String(e.message || e).slice(0, 100)); } b.classList.remove('is-busy'); refreshAll(); };
         host.insertBefore(b, sentinel); cards.push([b, it]); src.pic(it, pic);
       }
       mark(); busy = false;
       const pane = host.closest('.wb-pane'), r = sentinel.getBoundingClientRect(), pr = pane.getBoundingClientRect();
-      if (!done && r.top < pr.bottom + 400) more();
+      if (!done && host.offsetParent && r.height !== undefined && r.top < pr.bottom + 400 && cards.length < 400) more();   // only while the grid shows
     }
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) more(); }, { root: host.closest('.wb-pane'), rootMargin: '400px 0px' });
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && host.offsetParent) more(); }, { root: host.closest('.wb-pane'), rootMargin: '400px 0px' });
     io.observe(sentinel); host._mark = mark; host._io && host._io.disconnect(); host._io = io;
     more();
   }
@@ -90,35 +90,37 @@ export function makeCatalog(ctx) {
   function madeSource(cat, f) {
     let n = 0;
     return { async next(k) { const r = await cc.find(cat, n, k, f); n = r.next; return r.items; },
-      pic(it, box) { shotQ.push([it, box]); pumpShots(); }, pick: it => cc.wear(it), on: it => cc.isOn(it) };
+      pic(it, box) { shotQ.push([it, box]); pumpShots(); }, pick: it => cc.wear(it), on: it => cc.isOn(it), sub: it => SUB_OF[it.cat] || '' };
   }
+  const SUB_OF = { tops: 'Top', bottoms: 'Bottom', dresses: 'Dress', shoes: 'Shoes', belts: 'Belt', keychains: 'Keychain', anklets: 'Anklet', eyewear: 'Glasses', sound: 'Headphones', earrings: 'Earrings', necklaces: 'Necklace', purses: 'Bag', back: 'Sword' };
   // the studio's accessories
   function accSource(dept, f) {
     let n = 0;
     return { async next(k) { const A = accApi(); if (!A) throw new Error('The accessories are still loading'); const r = await A.find(dept, n, k, f); n = r.next; return r.items; },
       pic(it, box) { thumbQ.push([() => accApi().thumb(it.dept, it.n), box]); pumpThumbs(); },
       async pick(it) { const S = studioAcc(); const w = frame().GrugAcc.worn(); if (w[it.dept] && w[it.dept].name === it.name) await S.remove(it.dept); else await S.wear(it.dept, it.n); rebuild(); },
-      on(it) { const W = frame(); const w = W && W.GrugAcc ? W.GrugAcc.worn() : {}; return w[it.dept] && w[it.dept].name === it.name; } };
+      on(it) { const W = frame(); const w = W && W.GrugAcc ? W.GrugAcc.worn() : {}; return w[it.dept] && w[it.dept].name === it.name; }, sub: it => SUB_OF[it.dept] || '' };
   }
   // several sources taking turns
   function mixed(list) {
     return { async next(k) { const per = Math.max(2, Math.ceil(k / list.length)), got = await Promise.all(list.map(s => s.next(per))), out = [];
         for (let i = 0; i < per; i++) for (const g of got) if (g[i]) out.push(Object.assign(g[i], { _src: list[got.indexOf(g)] }));
         return out; },
-      pic: (it, box) => it._src.pic(it, box), pick: it => it._src.pick(it), on: it => it._src.on(it) };
+      pic: (it, box) => it._src.pic(it, box), pick: it => it._src.pick(it), on: it => it._src.on(it), sub: it => it._src.sub ? it._src.sub(it) : '' };
   }
 
   // ---------- Clothing ----------
   const CLOTH_CATS = [['all', 'All'], ['tops', 'Tops'], ['bottoms', 'Bottoms'], ['dresses', 'Dresses'], ['shoes', 'Shoes'], ['templates', 'Templates']];
   const cl = { cat: 'all', kind: null, col: null };
   function drawClothing() {
-    chips($('#clothCats'), CLOTH_CATS, cl.cat, v => { cl.cat = v; cl.kind = null; drawClothing(); });
+    chips($('#subtabs'), CLOTH_CATS, cl.cat, v => { cl.cat = v; cl.kind = null; drawClothing(); }, '');
     const tpl = cl.cat === 'templates';
-    $('#tplPane').hidden = !tpl; $('#clothGrid').hidden = tpl; $('#clothCols').hidden = tpl;
+    $('#tplPane').hidden = !tpl; $('#clothGrid').hidden = tpl; $('#filterBtn').hidden = tpl;
     const kinds = cc.kinds[cl.cat];
-    $('#clothKinds').hidden = !kinds || tpl;
-    if (kinds) chips($('#clothKinds'), [[null, 'All'], ...kinds], cl.kind, v => { cl.kind = v; drawClothGrid(); });
-    if (!tpl) { colourRow($('#clothCols'), cl.col, v => { cl.col = v; drawClothGrid(); }); drawClothGrid(); }
+    $('#kindRow').hidden = !kinds;
+    if (kinds) chips($('#kindRow'), [[null, 'All'], ...kinds], cl.kind, v => { cl.kind = v; drawClothGrid(); });
+    colourRow($('#colourRow'), cl.col, v => { cl.col = v; drawClothGrid(); });
+    if (!tpl) drawClothGrid();
   }
   function drawClothGrid() {
     const f = { kind: cl.kind, col: cl.col }, g = $('#clothGrid'); grids.add(g);
@@ -126,23 +128,23 @@ export function makeCatalog(ctx) {
   }
 
   // ---------- Accessories ----------
-  const ACC_CATS = [['all', 'All'], ['head', 'Head'], ['neck', 'Neck'], ['waist', 'Waist'], ['bags', 'Bags'], ['ankles', 'Ankles'], ['back', 'Back']];
-  const ACC_SUB = { head: [['eyewear', 'Glasses'], ['sound', 'Headphones'], ['earrings', 'Earrings']], neck: [['necklaces', 'Necklaces']], waist: [['belts', 'Belts'], ['keychains', 'Keychains']], bags: [['purses', 'Bags']], ankles: [['anklets', 'Anklets']], back: [['back', 'Swords']] };
+  const ACC_CATS = [['all', 'All'], ['head', 'Head'], ['face', 'Face'], ['neck', 'Neck'], ['front', 'Front'], ['back', 'Back'], ['waist', 'Waist'], ['ankles', 'Ankles']];
+  const ACC_SUB = { head: [['sound', 'Headphones'], ['earrings', 'Earrings']], face: [['eyewear', 'Glasses']], neck: [['necklaces', 'Necklaces']], front: [['purses', 'Bags']], waist: [['belts', 'Belts'], ['keychains', 'Keychains']], ankles: [['anklets', 'Anklets']], back: [['back', 'Swords']] };
   const MADE = new Set(['belts', 'keychains', 'anklets']);
   const ac = { cat: 'all', sub: null, col: null };
   const srcOf = (id, f) => MADE.has(id) ? madeSource(id, f) : accSource(id, f);
   function drawAccessories() {
     refreshSwatches();
-    chips($('#accCats'), ACC_CATS, ac.cat, v => { ac.cat = v; ac.sub = null; drawAccessories(); });
+    chips($('#subtabs'), ACC_CATS, ac.cat, v => { ac.cat = v; ac.sub = null; drawAccessories(); }, '');
+    $('#filterBtn').hidden = false;
     const subs = ACC_SUB[ac.cat];
-    $('#accSub').hidden = !subs || subs.length < 2;
-    if (subs && subs.length > 1) chips($('#accSub'), [[null, 'All ' + ACC_CATS.find(c => c[0] === ac.cat)[1].toLowerCase()], ...subs], ac.sub, v => { ac.sub = v; drawAccGrid(); });
+    $('#kindRow').hidden = !subs || subs.length < 2;
+    if (subs && subs.length > 1) chips($('#kindRow'), [[null, 'All'], ...subs], ac.sub, v => { ac.sub = v; drawAccGrid(); });
     $('#ankSideRow').hidden = ac.cat !== 'ankles';
     if (ac.cat === 'ankles') { const host = $('#ankSideRow'); host.textContent = '';
-      host.append(el('span', { class: 'g-field-label', textContent: 'Put on' }));
       const row = el('div', { class: 'wb-chips' }); host.append(row);
-      chips(row, [['L', 'Left ankle'], ['both', 'Both'], ['R', 'Right ankle']], clothes.anklets.side(), v => clothes.anklets.side(v)); }
-    colourRow($('#accCols'), ac.col, v => { ac.col = v; drawAccGrid(); });
+      chips(row, [['L', 'Left ankle'], ['both', 'Both ankles'], ['R', 'Right ankle']], clothes.anklets.side(), v => clothes.anklets.side(v)); }
+    colourRow($('#colourRow'), ac.col, v => { ac.col = v; drawAccGrid(); });
     drawAccGrid(); drawWearing();
   }
   function drawAccGrid() {
@@ -153,21 +155,22 @@ export function makeCatalog(ctx) {
   }
   // what she has on: one chip each, with a cross to take it off
   function drawWearing() {
-    const host = $('#accWearing'); if (!host) return; host.textContent = '';
+    for (const host of [$('#accWearing'), $('#accWearing2')]) { if (!host) continue; host.textContent = '';
     const W = frame(), worn = W && W.GrugAcc ? W.GrugAcc.worn() : {}, d = clothes.design, ank = clothes.anklets.get(), list = [];
     for (const [k, v] of Object.entries(worn)) if (v && v.name && k !== 'hair') list.push([v.name, async () => { await studioAcc().remove(k); rebuild(); }]);
     if (d && d.belt && d.belt.on) list.push(['Belt', () => { d.belt.on = false; d.charm.on = false; clothes.reapply(); }]);
     if (d && d.charm && d.charm.on) list.push(['Keychain', () => { d.charm.on = false; clothes.reapply(); }]);
     for (const s of ['L', 'R']) if (ank[s].length) list.push([`${ank[s].length} anklet${ank[s].length > 1 ? 's' : ''} (${s === 'L' ? 'left' : 'right'})`, () => clothes.anklets.clear(s)]);
-    if (!list.length) { host.append(el('span', { class: 'wb-none-worn', textContent: 'Nothing on yet: pick from below' })); return; }
+    if (!list.length) { host.append(el('span', { class: 'wb-none-worn', textContent: 'Nothing on yet' })); continue; }
     for (const [name, off] of list) { const b = el('button', { class: 'wb-worn', title: 'Take it off' }, el('span', { textContent: name }), el('b', { textContent: '✕' }));
-      b.onclick = async () => { try { await off(); } catch (e) {} setTimeout(refreshAll, 300); }; host.append(b); }
+      b.onclick = async () => { try { await off(); } catch (e) {} setTimeout(refreshAll, 300); }; host.append(b); } }
   }
 
   // ---------- Body: one tab, a few groups ----------
   const BODY = [['skin', 'Skin'], ['shape', 'Shape'], ['legs', 'Legs and feet'], ['nails', 'Nails and toes']];
-  function drawBody(cur = 'skin') {
-    chips($('#bodyCats'), BODY, cur, v => drawBody(v));
+  let bodyCur = 'skin';
+  function drawBody(cur = bodyCur) {
+    bodyCur = cur; chips($('#subtabs'), BODY, cur, v => drawBody(v), '');
     document.querySelectorAll('[data-body]').forEach(g => { g.hidden = g.dataset.body !== cur; });
   }
 
@@ -200,13 +203,22 @@ export function makeCatalog(ctx) {
       const b = el('button', { class: 'wb-chip', textContent: label }); b.onclick = go(k, b); parts.append(b); }
   }
 
-  // tabs open their grids the first time they are shown, and refresh what's marked each time
-  let shown = new Set();
+  // the tab decides what the grey bar holds; Catalog / Customize decides which half of a tab shows
+  let tab = 'clothes';
   function onTab(t) {
-    if (t === 'clothes' && !shown.has(t)) { shown.add(t); drawClothing(); }
-    else if (t === 'extras' && !shown.has(t)) { shown.add(t); drawAccessories(); }
+    tab = t; $('#filterBtn').hidden = true; $('#filters').hidden = true; $('#filterBtn').classList.remove('is-on'); $('#subtabs').textContent = '';
+    const both = !!document.querySelector(`.wb-pane[data-pane="${t}"].wb-both`);
+    $('#modeSeg').style.visibility = both ? 'hidden' : '';
+    if (t === 'clothes') drawClothing();
+    else if (t === 'extras') drawAccessories();
+    else if (t === 'body') drawBody();
     refreshAll();
   }
-  drawBody(); drawRandom();
+  document.body.dataset.mode = 'shop';
+  document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#modeSeg button').forEach(x => x.classList.toggle('is-on', x === b)); document.body.dataset.mode = b.dataset.mode;
+    const sub = document.body.dataset.mode === 'shop'; $('#subtabs').style.visibility = sub || tab === 'body' ? '' : 'hidden'; $('#filterBtn').style.visibility = sub ? '' : 'hidden'; if (!sub) $('#filters').hidden = true;
+  });
+  $('#filterBtn').onclick = () => { const f = $('#filters'); f.hidden = !f.hidden; $('#filterBtn').classList.toggle('is-on', !f.hidden); };
   return { onTab, refreshAll, drawAccessories, drawClothing };
 }
