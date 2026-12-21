@@ -451,6 +451,47 @@ function updateLegDrop() {
   }
   A.needsUpdate = true;
 }
+// The top of each foot is closed: a lid over the opening the leg goes into (the owner's call, for now: with the leg's
+// edge not quite meeting the foot, you could look in). The opening's edge is found on the foot mesh itself (edges used
+// by one triangle, with the vertices split at texture seams joined by position), and a fan of triangles to its middle
+// closes it. The new middle vertex takes the averages of the edge (shape keys too, so the lid follows the sliders) and
+// the edge's bone weights, so it moves with the foot.
+if (foot) (() => {
+  const g = foot.geometry, P = g.attributes.position, idx = Array.from(g.index.array), n0 = P.count;
+  const key = i => `${P.getX(i).toFixed(5)},${P.getY(i).toFixed(5)},${P.getZ(i).toFixed(5)}`, canon = new Map(), cid = new Int32Array(n0);
+  for (let i = 0; i < n0; i++) { const k = key(i); if (!canon.has(k)) canon.set(k, i); cid[i] = canon.get(k); }
+  const edges = new Map();
+  for (let t = 0; t < idx.length; t += 3) for (let e = 0; e < 3; e++) { const a = idx[t + e], b = idx[t + (e + 1) % 3], ca = cid[a], cb = cid[b], k = ca < cb ? ca + ',' + cb : cb + ',' + ca;
+    const r = edges.get(k); if (r) r.n++; else edges.set(k, { n: 1, a, b }); }
+  const top = ANKLE.foot - 0.06, open = { L: [], R: [] };
+  for (const r of edges.values()) if (r.n === 1 && P.getY(r.a) > top && P.getY(r.b) > top) open[P.getX(r.a) > 0 ? 'L' : 'R'].push([r.a, r.b]);
+  if (!open.L.length && !open.R.length) return;
+  const attrs = Object.keys(g.attributes), add = {}; for (const k of attrs) add[k] = [];
+  const morphs = g.morphAttributes.position || [], mAdd = morphs.map(() => []), nAdd = (g.morphAttributes.normal || []).map(() => []);
+  const newTris = []; let next = n0;
+  for (const side of ['L', 'R']) {
+    const E = open[side]; if (!E.length) continue;
+    const vs = [...new Set(E.flat())];
+    // the middle: averages of the edge's vertices, for every attribute
+    for (const k of attrs) { const A = g.attributes[k], sz = A.itemSize, sum = new Array(sz).fill(0); for (const v of vs) for (let c = 0; c < sz; c++) sum[c] += A.getComponent(v, c); add[k].push(...sum.map(x => x / vs.length)); }
+    morphs.forEach((M, j) => { const sum = [0, 0, 0]; for (const v of vs) for (let c = 0; c < 3; c++) sum[c] += M.getComponent(v, c); mAdd[j].push(...sum.map(x => x / vs.length)); });
+    (g.morphAttributes.normal || []).forEach((M, j) => nAdd[j].push(0, 0, 0));
+    const c = next++;
+    for (const [a, b] of E) newTris.push([a, b, c]);
+  }
+  // write the grown attributes back on the same geometry (its outline shares it)
+  for (const k of attrs) { const A = g.attributes[k], sz = A.itemSize, arr = new A.array.constructor((n0 + add[k].length / sz) * sz); arr.set(A.array); arr.set(add[k], A.array.length);
+    if (k === 'skinIndex' || k === 'skinWeight') {   // bone weights: those of the edge vertex nearest the middle, not averages of indices
+      for (let m = 0; m < add[k].length / sz; m++) { const side = m === 0 && open.L.length ? 'L' : 'R', vs = [...new Set(open[side].flat())]; const src = vs[0]; for (let c2 = 0; c2 < sz; c2++) arr[(n0 + m) * sz + c2] = A.getComponent(src, c2); } }
+    g.setAttribute(k, new THREE.BufferAttribute(arr, sz, A.normalized)); }
+  if (g.attributes.normal) for (let m = n0; m < next; m++) g.attributes.normal.setXYZ(m, 0, 1, 0);
+  morphs.forEach((M, j) => { const arr = new Float32Array((n0 + mAdd[j].length / 3) * 3); arr.set(M.array); arr.set(mAdd[j], M.array.length); g.morphAttributes.position[j] = new THREE.BufferAttribute(arr, 3); });
+  (g.morphAttributes.normal || []).forEach((M, j) => { const arr = new Float32Array((n0 + nAdd[j].length / 3) * 3); arr.set(M.array); arr.set(nAdd[j], M.array.length); g.morphAttributes.normal[j] = new THREE.BufferAttribute(arr, 3); });
+  // the fan, each triangle facing up
+  const Pn = g.attributes.position, v = i => new THREE.Vector3(Pn.getX(i), Pn.getY(i), Pn.getZ(i));
+  for (const [a, b, c] of newTris) { const nrm = new THREE.Vector3().crossVectors(v(b).sub(v(a)), v(c).sub(v(a))); if (nrm.y >= 0) idx.push(a, b, c); else idx.push(b, a, c); }
+  g.setIndex(idx);
+})();
 function rimFade(s, y, dir) {   // dir 1: fade towards the lowest y (the leg's rim); -1: towards the highest (the foot's)
   s.vertexShader = s.vertexShader.replace(/transformed \+= normalize\(olN\) \* ([0-9.]+);/, (m, w) =>
     `transformed += normalize(olN) * ${w} * ${dir > 0 ? `smoothstep(${y.toFixed(4)}, ${(y + 0.03).toFixed(4)}, position.y)` : `(1.0 - smoothstep(${(y - 0.03).toFixed(4)}, ${y.toFixed(4)}, position.y))`};`);

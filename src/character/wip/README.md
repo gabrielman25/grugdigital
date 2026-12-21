@@ -337,3 +337,7 @@ are her wearing each piece, shot off screen (`shoot()` in wip.js, `shootBatch` i
   which opened a gap you could see through, worst at the front where the instep slopes away. So each vertex of the
   edge is moved 2 cm below the top of the foot right under it (`aLegDrop`, worked out on the shapes with her sliders
   applied whenever they change), and both outlines fade out over the last 3 cm there.
+- **A lid on each foot** (the block after `updateLegDrop` in wip.js): the opening at the top of the foot is closed with a
+  fan of triangles to its middle (the opening's edge found on the foot mesh, the middle vertex averaging the edge's
+  shape keys so it follows the sliders, and carried by the same bones), so even where the leg's edge misses the foot
+  there is nothing to look into. The owner's stopgap for now; a proper joint of leg and foot is still to do.
