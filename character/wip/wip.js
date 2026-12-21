@@ -401,8 +401,9 @@ function legShrink(sh) {
     vec2 c = position.x > 0.0 ? flareC.xy : flareC.zw; vec2 d = transformed.xz - c; float L = length(d);
     float w = smoothstep(0.0, 0.05, flareTop - 0.04 - position.y) * smoothstep(flareHem - 0.04, flareHem + 0.01, position.y);
     if (L > 0.012) transformed.xz -= d / L * (0.008 + 0.006 * max(0.0, -d.y / L)) * w; }
-  // the leg's bottom rim reaches a little down into the foot, so no gap shows where leg and foot meet at the ankle
-  if (abs(position.x) > 0.03 && position.y < ${(ANKLE.leg + 0.03).toFixed(4)}) transformed.y -= 0.022 * (1.0 - smoothstep(${ANKLE.leg.toFixed(4)}, ${(ANKLE.leg + 0.03).toFixed(4)}, position.y));`);
+  // the leg's open bottom edge reaches down into the foot, each vertex as far as the foot under it needs (aLegDrop)
+  transformed.y -= aLegDrop;`);
+  sh.vertexShader = 'attribute float aLegDrop;\n' + sh.vertexShader;
 }
 function showFlare() {
   const on = !!(flareM && state.pants && !state.tightCalves); flareU.flareOn.value = on ? 1 : 0; flareU.flareK.value = state.flare;
@@ -421,6 +422,35 @@ const ANKLE = (() => {
   let hi = -Infinity; if (foot) { const F = foot.geometry.attributes.position; for (let i = 0; i < F.count; i++) hi = Math.max(hi, F.getY(i)); }
   return { leg: lo, foot: hi };
 })();
+// How far the leg must reach down. The leg ends in an open edge that rests in the top of the foot; the sliders (Ankle,
+// Foot height…) lift parts of that edge above the foot (at the front the instep slopes away under it), which opened a
+// gap you could see through. So for every vertex of that edge, the top of the foot right under it is found (on the
+// shapes with her sliders applied) and the vertex goes 2 cm below it. Worked out again whenever the sliders change.
+const legEdge = (() => {   // the leg's open bottom edge: edges used by one triangle only, low on the legs
+  const idx = body.geometry.index.array, P = body.geometry.attributes.position, cnt = new Map();
+  for (let t = 0; t < idx.length; t += 3) for (let e = 0; e < 3; e++) { const a = idx[t + e], b = idx[t + (e + 1) % 3], k = a < b ? a + ',' + b : b + ',' + a; cnt.set(k, (cnt.get(k) || 0) + 1); }
+  const out = new Set(); for (const [k, n] of cnt) if (n === 1) for (const v of k.split(',').map(Number)) if (Math.abs(P.getX(v)) > 0.03 && P.getY(v) < ANKLE.leg + 0.06) out.add(v);
+  // the same corner can be split into several vertices (seams): take every vertex at the same place
+  const pos = [...out].map(i => [P.getX(i), P.getY(i), P.getZ(i)]);
+  for (let i = 0; i < P.count; i++) if (!out.has(i) && P.getY(i) < ANKLE.leg + 0.06 && pos.some(q => Math.abs(q[0] - P.getX(i)) + Math.abs(q[1] - P.getY(i)) + Math.abs(q[2] - P.getZ(i)) < 1e-5)) out.add(i);
+  return [...out];
+})();
+body.geometry.setAttribute('aLegDrop', new THREE.BufferAttribute(new Float32Array(body.geometry.attributes.position.count), 1));
+const footTopI = foot ? (() => { const F = foot.geometry.attributes.position, o = []; for (let i = 0; i < F.count; i++) if (F.getY(i) > ANKLE.foot - 0.07) o.push(i); return o; })() : [];
+let legDropKey = '';
+function updateLegDrop() {
+  if (!foot || !legEdge.length) return; const key = body.morphTargetInfluences.join(); if (key === legDropKey) return; legDropKey = key;
+  const at = (m, i, o) => { const P = m.geometry.attributes.position, MA = m.geometry.morphAttributes.position || [], inf = m.morphTargetInfluences, rel = m.geometry.morphTargetsRelative;
+    o[0] = P.getX(i); o[1] = P.getY(i); o[2] = P.getZ(i);
+    for (let k = 0; k < MA.length; k++) if (inf[k]) for (let a = 0; a < 3; a++) o[a] += (rel ? MA[k].getComponent(i, a) : MA[k].getComponent(i, a) - P.getComponent(i, a)) * inf[k]; return o; };
+  const fp = footTopI.map(i => at(foot, i, [0, 0, 0])), A = body.geometry.attributes.aLegDrop, q = [0, 0, 0];
+  for (const i of legEdge) {
+    at(body, i, q); let best = -Infinity;
+    for (const f of fp) { const d = Math.hypot(f[0] - q[0], f[2] - q[2]); if (d < 0.025 && f[1] > best) best = f[1]; }
+    A.setX(i, best === -Infinity ? 0 : Math.max(0, Math.min(0.06, q[1] - (best - 0.02))));
+  }
+  A.needsUpdate = true;
+}
 function rimFade(s, y, dir) {   // dir 1: fade towards the lowest y (the leg's rim); -1: towards the highest (the foot's)
   s.vertexShader = s.vertexShader.replace(/transformed \+= normalize\(olN\) \* ([0-9.]+);/, (m, w) =>
     `transformed += normalize(olN) * ${w} * ${dir > 0 ? `smoothstep(${y.toFixed(4)}, ${(y + 0.03).toFixed(4)}, position.y)` : `(1.0 - smoothstep(${(y - 0.03).toFixed(4)}, ${y.toFixed(4)}, position.y))`};`);
@@ -1732,7 +1762,7 @@ $('#stats').textContent = `${bodyParts.reduce((t, m) => t + m.geometry.index.cou
 status('');
 const clock = new THREE.Clock();
 window.__wip = { panel: () => panel, body: () => body, clothes: () => clothes, poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
-  render: () => { animate(); controls.update(); renderer.render(scene, camera); }, react, reactTo, setSlider, shootNow: k => shootNow(k) };
+  render: () => { animate(); controls.update(); renderer.render(scene, camera); }, react, reactTo, setSlider, shootNow: k => shootNow(k), meshes: () => ({ body, foot, ANKLE, B }) };
 // ---- her frame rate comes first: the catalogue's heavy work (its pictures are drawn by this same renderer) waits in a
 // queue and runs one job at a time, only on a frame that had time to spare, and never two frames running. The catalogue
 // may fill in slower; she keeps moving smoothly.
@@ -1751,6 +1781,7 @@ renderer.setAnimationLoop(() => {
   const t0 = performance.now();
   const dt = Math.min(clock.getDelta(), 0.1);
   if (clothes) clothes.tick(dt);
+  updateLegDrop();
   if (fitPieces) try { fitPieces.tick(dt); } catch (e) {}
   sword.tick();
   if (backdrop && backdrop.update) { try { backdrop.update(dt, clock.elapsedTime); } catch (e) {} }

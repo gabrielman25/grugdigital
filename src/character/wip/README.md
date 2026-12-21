@@ -332,6 +332,8 @@ are her wearing each piece, shot off screen (`shoot()` in wip.js, `shootBatch` i
 - **Stop motion** (`STOP`, on by default at 12 fps; Scene, Backgrounds, "Animation frame rate", 5 to 60, kept in
   `localStorage 'grug.newbody.fps'`): her animations step at that rate and her pose is reused between steps. Only the
   animation steps: where she is, her turn and the camera stay smooth. Pictures, baking and posing are exact.
-- **Ankles** (`ANKLE`, `rimFade`, the end of `legShrink`): the leg and the foot are two meshes that meet edge to edge.
-  The leg's bottom rim reaches 2 cm down into the foot, so no gap opens at the front of the ankle, and both outlines
-  fade out over the last 3 cm there, so no black line runs round it.
+- **Ankles** (`ANKLE`, `legEdge`, `updateLegDrop`, `rimFade`): the leg and the foot are two meshes; the leg ends in an
+  open edge resting in the top of the foot. The sliders (Ankle, Foot height…) lift parts of that edge above the foot,
+  which opened a gap you could see through, worst at the front where the instep slopes away. So each vertex of the
+  edge is moved 2 cm below the top of the foot right under it (`aLegDrop`, worked out on the shapes with her sliders
+  applied whenever they change), and both outlines fade out over the last 3 cm there.
