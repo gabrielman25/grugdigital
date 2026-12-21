@@ -199,27 +199,26 @@ body{transition:--g1 1.2s,--g2 1.2s}
 <script>
 /* ---------- the background: our own shader, three looks (?bg=) ----------
    One slow field of light, warped by noise, brightest behind the character. blocks: it lifts a floor of cubes. aurora: as it is.
-   dither: in chunky pixels. It flares when a skin is made (GrugBack.flare). Drawn small and stretched, paused with the tab, and
+   dither: in chunky pixels. The pointer pushes it like real fog (the fluid, below). It flares when a skin is made (GrugBack.flare). Drawn small and stretched, paused with the tab, and
    smaller still on a slow device. No WebGL: the plain dark page. */
 window.GrugBack=(function(){
 'use strict';
 var c=document.getElementById('bg'),LOOKS=['blocks','aurora','dither'],want=new URLSearchParams(location.search).get('bg'),look=LOOKS.indexOf(want)<0?1:LOOKS.indexOf(want),none={flare:function(){},colours:function(){}};
-var g=c.getContext('webgl',{alpha:false,antialias:false,depth:false,powerPreference:'low-power'});if(!g)return none;
+var opt={alpha:false,antialias:false,depth:false,powerPreference:'low-power'},g=c.getContext('webgl2',opt),two=!!g;if(!g)g=c.getContext('webgl',opt);if(!g)return none;
 var FS=`precision highp float;
-uniform vec2 R;uniform float T,F,S,K;uniform vec2 M,V;uniform vec3 W,C0,C1,C2,C3;uniform float A;
+uniform vec2 R;uniform float T,F,S,K;uniform vec3 C0,C1,C2,C3;uniform sampler2D D;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
 vec4 field(vec2 u){                       // colour, height
   float t=T*.05;
-  vec2 d=u-M;float near=exp(-dot(d,d)*9.)*A;                                   // round the pointer: pushed along and stirred
-  float l=length(u-W.xy),ring=exp(-pow((l-W.z*.95)*7.,2.))*exp(-W.z*2.2)*step(.001,W.z);   // a tap: a ring going out
-  float sw=near*.9;vec2 q=M+mat2(cos(sw),-sin(sw),sin(sw),cos(sw))*d-V*near*.5+(u-W.xy)/(l+.05)*ring*.16;
+  vec4 m=texture2D(D,(u/.62*min(R.x,R.y)+R)/(2.*R));                 // how far the fog here has been pushed, and how much was wiped away
+  vec2 q=u-m.xy*1.24*R.y/min(R.x,R.y);
   vec2 w=vec2(fb(q*1.3+t),fb(q*1.3+vec2(5.2,1.3)-t));
   float a=fb(q*1.5+w*1.9+vec2(-t*1.3,t)),b=fb(q*1.1-w*1.5+vec2(t,3.7));
   float core=exp(-dot(u-vec2(0,.06),u-vec2(0,.06))*(2.6-F)),floorL=smoothstep(.25,-.75,u.y);
-  float v=smoothstep(.36,.86,a)*(.35+.65*floorL)+core*(.3+.75*F)+near*(.16+min(length(V),.8)*.35)+ring*.5;
-  vec3 col=mix(C2,C3,smoothstep(.3,.7,b));col=mix(col,C1,smoothstep(.42,.72,w.x+core*.25));col=mix(col,C0,smoothstep(.5,.85,a*.75+core*.35+F*.2+near*.25));
+  float v=smoothstep(.36,.86,a)*(.35+.65*floorL)+core*(.3+.75*F);v*=1.-clamp(m.z,0.,.8);
+  vec3 col=mix(C2,C3,smoothstep(.3,.7,b));col=mix(col,C1,smoothstep(.42,.72,w.x+core*.25));col=mix(col,C0,smoothstep(.5,.85,a*.75+core*.35+F*.2));
   return vec4(col*v,v);
 }
 float bay(vec2 p){float s=0.,k=.5;for(int i=0;i<3;i++){vec2 m=mod(p,2.);s+=k*k*(m.x==m.y?(m.x>0.?1.:0.):(m.x>0.?2.:3.));p=floor(p*.5);k*=.5;}return s;}
@@ -240,27 +239,73 @@ void main(){
 }`;
 function sh(t,s){var o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));return o;}
 var pr=g.createProgram();
-try{g.attachShader(pr,sh(g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'));g.attachShader(pr,sh(g.FRAGMENT_SHADER,FS));g.linkProgram(pr);}catch(e){console.warn('background:',e.message);c.remove();return none;}
-g.useProgram(pr);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.bindAttribLocation(pr,0,'p');g.vertexAttribPointer(g.getAttribLocation(pr,'p'),2,g.FLOAT,false,0,0);
-var U={};['R','T','F','S','K','M','V','W','A','C0','C1','C2','C3'].forEach(function(k){U[k]=g.getUniformLocation(pr,k);});
-var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,scale=look===1?.5:1,flare=0,goal=0,mx=0,my=0,tx=0,ty=0,vx=0,vy=0,on=0,onTo=0,rx=0,ry=0,age=0,last=0,slow=0,t=20,asked=0;
+try{g.attachShader(pr,sh(g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'));g.attachShader(pr,sh(g.FRAGMENT_SHADER,FS));g.bindAttribLocation(pr,0,'p');g.linkProgram(pr);}catch(e){console.warn('background:',e.message);c.remove();return none;}
+g.useProgram(pr);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
+var U={};['R','T','F','S','K','D','C0','C1','C2','C3'].forEach(function(k){U[k]=g.getUniformLocation(pr,k);});
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,scale=look===1?.5:1,flare=0,goal=0,last=0,slow=0,t=20,asked=0;
 if(look!==1)c.style.imageRendering='auto';
+/* the fluid: a small grid of air (stable fluids: carried along, kept from piling up, curls kept alive). The pointer gives the air its own
+   speed where it passes; every point of the fog remembers how far the air has carried it (moved) and drifts back over a few seconds.
+   Lengths are in screen heights. Needs WebGL 2 with half-float drawing; without it the fog just isn't pushed. */
+var still=g.createTexture();g.bindTexture(g.TEXTURE_2D,still);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,1,1,0,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);
+var fluid=(function(){
+  if(calm||!two||!(g.getExtension('EXT_color_buffer_float')||g.getExtension('EXT_color_buffer_half_float')))return null;
+  var N=112,w=0,h=N,asp=1,HEAD='precision highp float;varying vec2 v;uniform vec2 px;uniform sampler2D a,b;uniform float dt,asp;uniform vec4 q,f;\n';
+  function prog(src){var o=g.createProgram();g.attachShader(o,sh(g.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}'));g.attachShader(o,sh(g.FRAGMENT_SHADER,HEAD+src));g.bindAttribLocation(o,0,'p');g.linkProgram(o);
+    var l={};['px','a','b','dt','asp','q','f'].forEach(function(k){l[k]=g.getUniformLocation(o,k);});return{o:o,l:l};}
+  var P;
+  try{P={
+    // a stroke from q.xy to q.zw at speed f.xy, f.z wide: the air there takes the hand's speed
+    push:prog('void main(){vec2 s=vec2(asp,1),p=v*s,A=q.xy*s,B=q.zw*s,d=B-A;float t=clamp(dot(p-A,d)/max(dot(d,d),1e-6),0.,1.);vec2 e=p-A-d*t;float k=exp(-dot(e,e)/(f.z*f.z));vec4 c=texture2D(a,v);gl_FragColor=vec4(mix(c.xy,f.xy,k*f.w),0,1);}'),
+    // a tap: uneven puffs going out, which roll up into curls
+    puff:prog('void main(){vec2 e=(v-q.xy)*vec2(asp,1);float l=length(e),n=atan(e.y,e.x);vec2 o=e/(l+.001);float k=exp(-pow((l-.07)/.06,2.));gl_FragColor=vec4(texture2D(a,v).xy+o*k*(.55+.6*sin(n*3.+q.z)+.35*sin(n*5.-q.z*2.))*f.x,0,1);}'),
+    carry:prog('void main(){vec2 u=texture2D(a,v).xy;gl_FragColor=vec4(texture2D(a,v-u*dt/vec2(asp,1)).xy*exp(-dt*.75),0,1);}'),
+    curl:prog('float w(vec2 o){vec2 c=v+o*px;return texture2D(a,c+vec2(px.x,0)).y-texture2D(a,c-vec2(px.x,0)).y-texture2D(a,c+vec2(0,px.y)).x+texture2D(a,c-vec2(0,px.y)).x;}void main(){float c=w(vec2(0));vec2 n=vec2(abs(w(vec2(1,0)))-abs(w(vec2(-1,0))),abs(w(vec2(0,1)))-abs(w(vec2(0,-1))));n/=length(n)+1e-4;vec2 u=texture2D(a,v).xy+vec2(n.y,-n.x)*c*dt*4.;gl_FragColor=vec4(clamp(u,-3.,3.),0,1);}'),
+    div:prog('void main(){float d=texture2D(a,v+vec2(px.x,0)).x-texture2D(a,v-vec2(px.x,0)).x+texture2D(a,v+vec2(0,px.y)).y-texture2D(a,v-vec2(0,px.y)).y;gl_FragColor=vec4(d*.5,0,0,1);}'),
+    press:prog('void main(){float s=texture2D(a,v+vec2(px.x,0)).x+texture2D(a,v-vec2(px.x,0)).x+texture2D(a,v+vec2(0,px.y)).x+texture2D(a,v-vec2(0,px.y)).x;gl_FragColor=vec4((s-texture2D(b,v).x)*.25,0,0,1);}'),
+    free:prog('void main(){vec2 n=vec2(texture2D(b,v+vec2(px.x,0)).x-texture2D(b,v-vec2(px.x,0)).x,texture2D(b,v+vec2(0,px.y)).x-texture2D(b,v-vec2(0,px.y)).x);gl_FragColor=vec4(texture2D(a,v).xy-n*.5,0,1);}'),
+    // the fog itself: moved with the air, thinned where it is rushing, healing slowly
+    drag:prog('void main(){vec2 u=texture2D(b,v).xy;vec2 o=v-u*dt/vec2(asp,1);vec4 m=mix(texture2D(a,o),(texture2D(a,o+vec2(px.x,0)*1.5)+texture2D(a,o-vec2(px.x,0)*1.5)+texture2D(a,o+vec2(0,px.y)*1.5)+texture2D(a,o-vec2(0,px.y)*1.5))*.25,min(1.,dt*26.));m.xy=(m.xy+u*dt)*exp(-dt*.38);float l=length(m.xy);m.xy*=min(1.,.5/max(l,1e-4));m.z=min(.42,m.z*exp(-dt*.8)+max(0.,length(u)-.1)*dt*1.1);gl_FragColor=vec4(m.xyz,1);}')
+  };}catch(e){console.warn('fluid:',e.message);return null;}
+  var fb=g.createFramebuffer(),air,fog,prs,dv;
+  function tex(){var t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA16F,w,h,0,g.RGBA,g.HALF_FLOAT,null);[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]].forEach(function(x){g.texParameteri(g.TEXTURE_2D,x[0],x[1]);});return t;}
+  function fit(){var nw=Math.max(24,Math.round(N*innerWidth/innerHeight));asp=innerWidth/innerHeight;if(nw===w)return;[air,fog,prs].forEach(function(x){if(x)x.forEach(function(t){g.deleteTexture(t);});});if(dv)g.deleteTexture(dv);w=nw;air=[tex(),tex()];fog=[tex(),tex()];prs=[tex(),tex()];dv=tex();}
+  function run(p,out,a,b,q,f,dt){g.useProgram(p.o);g.bindFramebuffer(g.FRAMEBUFFER,fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,out,0);g.viewport(0,0,w,h);
+    g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,b||still);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,a);g.uniform1i(p.l.a,0);g.uniform1i(p.l.b,1);g.uniform2f(p.l.px,1/w,1/h);g.uniform1f(p.l.asp,asp);g.uniform1f(p.l.dt,dt||0);
+    if(q)g.uniform4f(p.l.q,q[0],q[1],q[2],q[3]);if(f)g.uniform4f(p.l.f,f[0],f[1],f[2],f[3]);g.drawArrays(g.TRIANGLES,0,3);}
+  function flip(x){x.reverse();}
+  fit();g.bindFramebuffer(g.FRAMEBUFFER,fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,air[0],0);if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)return null;
+  var at={},puffs=[],busy=0;   // busy: seconds of settling left, so an untouched page costs nothing extra
+  return{
+    fit:fit,moved:function(){return fog[0];},
+    move:function(x,y,id){x/=innerWidth;y=1-y/innerHeight;var o=at[id];if(!o)at[id]={x:x,y:y,px:x,py:y};else{o.x=x;o.y=y;}busy=9;},
+    tap:function(x,y,id){x/=innerWidth;y=1-y/innerHeight;at[id]={x:x,y:y,px:x,py:y};puffs.push([x,y,Math.random()*6.3,0]);busy=9;},
+    lift:function(){at={};},
+    step:function(dt){
+      if(busy<=0||!dt)return;busy-=dt;
+      Object.keys(at).forEach(function(k){var o=at[k],vx=(o.x-o.px)*asp/dt,vy=(o.y-o.py)/dt,l=Math.hypot(vx,vy);if(l<.01)return;var m=Math.min(1,1.9/l);
+        run(P.push,air[1],air[0],null,[o.px,o.py,o.x,o.y],[vx*m*.62,vy*m*.62,.12,.6]);flip(air);o.px=o.x;o.py=o.y;});
+      puffs.forEach(function(q){run(P.puff,air[1],air[0],null,q,[3.2,0,0,0]);flip(air);});puffs=[];
+      run(P.carry,air[1],air[0],null,null,null,dt);flip(air);run(P.curl,air[1],air[0],null,null,null,dt);flip(air);
+      run(P.div,dv,air[0]);for(var i=0;i<14;i++){run(P.press,prs[1],prs[0],dv);flip(prs);}
+      run(P.free,air[1],air[0],prs[0]);flip(air);run(P.drag,fog[1],fog[0],air[0],null,null,dt);flip(fog);
+    }
+  };
+})();
 var now=[.61,.89,.22,.13,.72,.68,.14,.24,.92,.42,.08,.95],then=now.slice();   // four colours, and the four they are turning into
-function size(){c.width=Math.max(2,innerWidth*scale|0);c.height=Math.max(2,innerHeight*scale|0);g.viewport(0,0,c.width,c.height);if(calm)draw(0);}
-function draw(d){t+=d;flare+=(goal-flare)*Math.min(1,d*4);var ox=mx,oy=my,k=Math.min(1,d*7),i;mx+=(tx-mx)*k;my+=(ty-my)*k;if(d){k=Math.min(1,d*6);vx+=((mx-ox)/d-vx)*k;vy+=((my-oy)/d-vy)*k;}on+=(onTo-on)*Math.min(1,d*3);if(age){age+=d;if(age>3)age=0;}
+function size(){c.width=Math.max(2,innerWidth*scale|0);c.height=Math.max(2,innerHeight*scale|0);if(fluid)fluid.fit();if(calm)draw(0);}
+function draw(d){t+=d;flare+=(goal-flare)*Math.min(1,d*4);var i;if(fluid)fluid.step(Math.min(d,1/30));
+  g.useProgram(pr);g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,c.width,c.height);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,fluid?fluid.moved():still);g.uniform1i(U.D,0);
   for(i=0;i<12;i++)now[i]+=(then[i]-now[i])*(d?Math.min(1,d*2.2):1);
   for(i=0;i<4;i++)g.uniform3f(U['C'+i],now[i*3],now[i*3+1],now[i*3+2]);
-  var vl=Math.max(1,Math.hypot(vx,vy)/.9);g.uniform2f(U.V,vx/vl,vy/vl);g.uniform3f(U.W,rx,ry,age);g.uniform1f(U.A,on);
-  g.uniform2f(U.R,c.width,c.height);g.uniform1f(U.T,t);g.uniform1f(U.F,flare);g.uniform1f(U.S,scale);g.uniform1f(U.K,look);g.uniform2f(U.M,mx,my);g.drawArrays(g.TRIANGLES,0,3);}
+  g.uniform2f(U.R,c.width,c.height);g.uniform1f(U.T,t);g.uniform1f(U.F,flare);g.uniform1f(U.S,scale);g.uniform1f(U.K,look);g.drawArrays(g.TRIANGLES,0,3);}
 function frame(n){asked=0;if(document.hidden)return;var d=Math.min(.1,(n-last)/1000);last=n;draw(d);
   slow=d>.03?slow+1:Math.max(0,slow-1);if(slow>40&&scale>.3){scale*=.7;slow=0;size();}go();}
 function go(){if(!asked&&!calm)asked=requestAnimationFrame(frame);}
 addEventListener('resize',size);document.addEventListener('visibilitychange',go);
-function at(e){var m=Math.min(innerWidth,innerHeight);tx=(e.clientX*2-innerWidth)/m*.62;ty=(innerHeight-e.clientY*2)/m*.62;}
-addEventListener('pointermove',function(e){if(!onTo&&on<.05){at(e);mx=tx;my=ty;}at(e);onTo=1;},{passive:true,capture:true});
-addEventListener('pointerdown',function(e){at(e);if(e.pointerType!=='mouse'){mx=tx;my=ty;}rx=tx;ry=ty;age=.02;onTo=1;},{passive:true,capture:true});
-['pointerup','pointercancel'].forEach(function(n){addEventListener(n,function(e){if(e.pointerType!=='mouse')onTo=0;},{passive:true,capture:true});});
-document.documentElement.addEventListener('pointerleave',function(){onTo=0;});
+addEventListener('pointermove',function(e){if(fluid)fluid.move(e.clientX,e.clientY,e.pointerId);},{passive:true,capture:true});
+addEventListener('pointerdown',function(e){if(fluid)fluid.tap(e.clientX,e.clientY,e.pointerId);},{passive:true,capture:true});
+document.documentElement.addEventListener('pointerleave',function(){if(fluid)fluid.lift();});
 size();go();
 return{flare:function(y){goal=y?1:0;},colours:function(c){then=[].concat.apply([],c);if(calm)draw(0);}};
 })();
