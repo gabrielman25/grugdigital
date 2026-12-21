@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en" data-g-theme="light" data-g-accent="lime">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skin unlock experiment · Grug Digital</title>
+<meta name="robots" content="noindex,nofollow">
+<!-- EXPERIMENT (branch experimental-skin-unlock, the owner's request, December 21, 2026): /skins/ as a paid download. A username, the skin on
+     the 3D character, and a locked download. Not linked from anywhere, noindex, no visit notes. Copied from /skins/index.html with
+     the clothes mode, Edit, Make UGC, Play, the survey and the free download taken out; the engine, the world and the look are shared.
+     THE LOCK IS ONLY A PICTURE OF ONE: the skin is still made in the browser (/skins/engine/). Before this is sold, the
+     PNG has to be made and handed over by a server that has checked the purchase. unlock() is where that goes. -->
+<meta name="description" content="See your Roblox avatar as a Minecraft skin. For Java and Bedrock.">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="/static/grug/jub.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+/* the whole screen is the tool: the bar, the converter (which takes the room that is left) and one line at the bottom */
+body.g-root{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;--g-nav-line:transparent}
+.gj-on body.g-root{padding-bottom:0}
+button{font:inherit}
+[hidden]{display:none!important}
+
+/* three sections, a colour each (the owner's call, December 2026), read left to right: Roblox (orange) goes in, Minecraft
+   (lime) comes out, then what to do with it: Edit (yellow), Make UGC (pink, Sketch's colour), Play (white with a rainbow edge) */
+.c-main{flex:1 1 auto;display:flex;flex-direction:column;padding:.1rem clamp(1rem,4vw,2.5rem) .6rem}
+.c-tool{width:min(64rem,100%);flex:1 1 auto;max-height:46rem;margin:auto;display:grid;gap:.9rem 1.5rem;
+  grid-template:"h h" auto "in out" minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr)}
+.c-tool h1{grid-area:h;margin:0;text-align:center;font:900 clamp(1.3rem,3.6vw,2.6rem)/1.05 var(--g-font);letter-spacing:var(--g-track-display)}
+.c-box{position:relative;min-width:0;background:var(--g-accent);color:var(--g-on-accent);border-radius:var(--g-r-xl);padding:.9rem;display:grid;gap:.75rem;
+  grid-template:"top" auto "pic" minmax(7rem,1fr) "go" auto "low" 3rem / minmax(0,1fr)}
+.c-box.is-in{grid-area:in}.c-box.is-out{grid-area:out}
+.c-top{grid-area:top;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.c-top h2{margin:0;font:900 var(--g-fs-2xl)/1 var(--g-font);letter-spacing:var(--g-track-display)}
+.c-top .g-seg{box-shadow:none}
+
+/* the two pictures */
+.c-pic{grid-area:pic;position:relative;isolation:isolate;container-type:size;min-width:0;min-height:0;background:var(--g-white);color:var(--g-ink);border-radius:var(--g-r-lg);overflow:hidden}
+.c-pic>img{position:absolute;left:0;top:.6rem;width:100%;height:calc(100% - 3.4rem);object-fit:contain}
+.c-stage{position:absolute;inset:0;transition:opacity .2s}
+.c-stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:grab}
+.c-wait{position:absolute;inset:0;display:grid;place-items:center;font-size:min(50cqh,10rem);color:rgba(31,26,23,.09)}
+.c-tool[data-has] .c-out .c-wait,.c-in:not(.is-empty) .c-wait{display:none}
+.c-tool.is-busy .c-stage,.c-tool.is-busy .c-in>img{opacity:.3}
+.c-who{position:absolute;left:50%;bottom:.6rem;transform:translateX(-50%);max-width:calc(100% - 1rem);overflow:hidden;text-overflow:ellipsis;background:var(--g-ink);color:#fff;display:block;font-size:var(--g-fs-sm)}
+.c-arrow{grid-area:in;place-self:center end;margin-right:-2.35rem;z-index:3;display:grid;place-items:center;width:3.2rem;height:3.2rem;border-radius:50%;background:var(--g-ink);color:#fff;font-size:1.5rem}
+.c-out.is-new{animation:cPop .55s cubic-bezier(.2,1.5,.4,1)}
+.c-out.is-new::after{content:"Ready!";position:absolute;left:50%;bottom:.6rem;padding:.35rem .9rem;border-radius:999px;background:var(--g-ink);color:#fff;font:800 var(--g-fs-md)/1.2 var(--g-font);transform:translateX(-50%);animation:cBadge 3.5s ease forwards;pointer-events:none}
+@keyframes cPop{0%{transform:scale(.94)}60%{transform:scale(1.02)}100%{transform:none}}
+@keyframes cBadge{0%{opacity:0}8%,85%{opacity:1}100%{opacity:0}}
+@keyframes cSpin{to{transform:rotate(360deg)}}
+
+/* Roblox: the box to type in, then ones to try */
+.c-form{grid-area:go;display:flex;gap:.5rem;min-width:0}
+.c-form .g-input{flex:1;min-width:0;min-height:3.2rem;font-size:var(--g-fs-lg);padding:.5em .5em .5em 1.05em;box-shadow:none}
+.c-form .g-input:focus{box-shadow:inset 0 0 0 .19rem var(--g-ink)}
+.c-form .g-btn,.c-dl{min-height:3.2rem;font-size:var(--g-fs-lg)}
+.c-form .g-btn{padding-left:1.1em;padding-right:1.1em}
+.c-form .g-btn i{display:none}
+.c-form .g-btn[disabled]{opacity:1}
+.c-pick,.c-fits{grid-area:low;display:flex;align-items:center;gap:.4rem;min-width:0;font-weight:700}
+.c-pick>span,.c-fits>span:first-child{flex:none;margin-right:.2rem}
+.c-pick button{flex:0 1 2.8rem;min-width:0;aspect-ratio:1;border:0;padding:0;border-radius:50%;background:var(--g-white);cursor:pointer;overflow:hidden;transition:box-shadow .15s}
+.c-pick button.is-on{box-shadow:0 0 0 .2rem var(--g-ink)}
+.c-pick button img{display:block;width:100%;height:100%;object-fit:cover}
+.c-pick a{display:inline-flex;align-items:center;gap:.25rem;color:inherit;white-space:nowrap;text-underline-offset:.2em}
+.c-pick a:first-of-type{margin-left:auto}
+.c-pick a+a{margin-left:.3rem}
+.c-tool :is(.c-pick button,.g-btn,.g-seg button):focus-visible{outline:.19rem solid var(--g-ink);outline-offset:.15rem}
+
+/* Minecraft: Download, then the editions the picked size works in */
+.c-dl{grid-area:go}
+.c-fits .g-pill{background:var(--g-white);color:var(--g-ink);font-size:var(--g-fs-sm)}
+.c-fits .g-pill.is-off{opacity:.45;text-decoration:line-through}
+/* the one dark button is the next thing to do: Make my skin first, Download once it is theirs */
+.c-tool .g-btn{--_bd:transparent}
+.c-tool[data-mine] #rtmGo{--_bg:var(--g-white);--_fg:var(--g-ink)}
+.c-tool[data-mine] #rtmDl{--_bg:var(--g-ink);--_fg:var(--g-white)}
+.c-tool:not([data-has]) .c-dl{opacity:.5;pointer-events:none}
+
+/* ---------- the world behind (world.js) ---------- */
+#world{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:-2;opacity:0;pointer-events:none;color-scheme:dark;transition:opacity .6s}
+#frost{position:fixed;inset:0;z-index:-1;opacity:0;pointer-events:none;background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(16px) saturate(1.25);backdrop-filter:blur(16px) saturate(1.25);transition:opacity .4s}
+.world #world,.world #frost{opacity:1}
+.world .g-nav{background:none}
+.world .c-foot{color:var(--g-ink)}
+/* the Minecraft box is a frame: what is in it is the world, seen through a hole in the glass */
+.world .is-out{background:none;overflow:hidden}
+.world .is-out>*{position:relative;z-index:1}
+.world .is-out>.c-out{z-index:0;background:none;overflow:visible;box-shadow:0 0 0 100vmax var(--g-accent)}
+.world .c-stage canvas,.world .c-stage img{visibility:hidden}
+.world .c-stage{cursor:grab;touch-action:pan-y}
+.world .c-stage:active{cursor:grabbing}
+.world .is-busy .c-stage{opacity:1;background:rgba(255,255,255,.55);border-radius:var(--g-r-lg)}
+/* out of the page: the glass and the page go, the game is all there is */
+.g-nav,.c-main,.c-foot{transition:opacity .3s}
+.out .g-nav,.out .c-main,.out .c-foot,.out .gj{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
+.out #frost{opacity:0}
+.out #world{z-index:80;pointer-events:auto}
+.out body{overflow:hidden}
+.curtain #frost{opacity:1;z-index:90;clip-path:none!important;transition:opacity .25s}
+
+/* the line at the bottom; Jub's suggestions bar sits in it as a small pill until it is opened */
+.c-foot{display:flex;align-items:center;gap:.4rem 1.5rem;padding:.4rem clamp(1rem,4vw,2.5rem) .6rem;font-size:.72rem;line-height:1.35;color:var(--g-text-2)}
+.c-foot p{margin:0;flex:1 1 auto}
+.c-foot nav{flex:none;display:flex;flex-wrap:wrap;gap:.2rem .9rem;font-size:var(--g-fs-sm);font-weight:700}
+.c-foot a{color:inherit;text-decoration:none;white-space:nowrap}
+.c-foot a:hover{text-decoration:underline}
+.c-jub{flex:none;min-width:8.6rem;min-height:2.2rem}
+
+@media (max-width:1240px){
+  .c-tool{gap:.9rem 1.1rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .c-arrow{margin-right:-2.15rem}
+  .c-pick .w{display:none}.c-pick a{text-transform:capitalize}
+}
+@media (max-width:1120px){.c-form{flex-direction:column}.c-form .g-input{flex:none}}
+/* narrower: what next goes under the two, in a row; the box and its button stack */
+@media (max-width:1000px){
+  .c-tool{max-height:54rem;grid-template:"h h" auto "in out" minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr)}
+  .c-foot{flex-wrap:wrap;justify-content:space-between;column-gap:.6rem}
+  .c-foot p{order:3;flex-basis:100%;font-size:.65rem}
+  .c-jub{min-width:0}
+}
+/* a phone, either way up: in each section the picture sits beside its controls */
+@media (max-width:640px),(max-height:32rem){
+  .g-nav{padding-top:.4rem;padding-bottom:.4rem;gap:.6rem}
+  .g-nav-links{gap:.7rem}
+  .g-nav-links .c-gold{display:none}
+  .c-main{padding-top:0;padding-bottom:.3rem}
+  .c-box{padding:.6rem;gap:.5rem .6rem;border-radius:var(--g-r-lg)}
+  .c-box.is-in{grid-template:"top top" auto "pic go" minmax(5.7rem,1fr) "low low" 2.3rem / minmax(0,.66fr) minmax(0,1fr)}
+  .c-box.is-out{grid-template:"top top" auto "pic go" minmax(2.75rem,1fr) "pic low" minmax(2.3rem,1fr) / minmax(0,.66fr) minmax(0,1fr)}
+  .c-top h2{font-size:var(--g-fs-xl)}
+  .c-top .g-seg button{padding:.5em .75em;font-size:.8rem}
+  .c-form{flex-direction:column;justify-content:center;gap:.4rem}
+  .c-form .g-input{flex:none;padding-left:.8em;padding-right:.2em}
+  .c-form .g-input,.c-form .g-btn,.c-dl{min-height:2.65rem;font-size:var(--g-fs-md)}
+  .c-dl{align-self:end}
+  .c-fits{align-self:start;justify-content:center;gap:.3rem;font-size:var(--g-fs-sm)}
+  .c-fits>span:first-child{display:none}
+  .c-pick{gap:.35rem;font-size:var(--g-fs-sm)}
+  .c-pick button{flex-basis:2.3rem}
+  .c-pic>img{top:.3rem;height:calc(100% - 2.2rem)}
+  .c-who{bottom:.35rem;font-size:var(--g-fs-xs);padding:.2em .7em}
+  .c-out.is-new::after{font-size:var(--g-fs-sm);bottom:.35rem}
+  .c-foot{padding-top:.1rem;padding-bottom:.35rem}
+}
+@media (max-width:640px){
+  .c-tool{gap:.55rem;max-height:44rem;grid-template:"h" auto "in" minmax(0,1.25fr) "out" minmax(0,1.25fr) / minmax(0,1fr)}
+  .c-tool h1{font-size:min(5.2vw,1.8rem)}
+  .c-arrow{grid-area:out;place-self:start center;margin:-1.35rem 0 0;width:2.1rem;height:2.1rem;font-size:1.1rem;transform:rotate(90deg)}
+  .c-foot nav a.x{display:none}
+}
+@media (max-height:32rem) and (min-width:641px){
+  .c-tool{gap:.4rem .9rem;grid-template:"h h" auto "in out" minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr)}
+  .c-tool h1{font-size:1.15rem}
+  .c-arrow{margin-right:-1.5rem;width:2.1rem;height:2.1rem;font-size:1.1rem}
+  .c-foot{flex-wrap:nowrap}
+  .c-foot p{order:0;flex:1 1 auto;font-size:.6rem}
+  .c-foot nav{font-size:var(--g-fs-xs)}
+}
+/* the smallest phones */
+@media (max-width:640px) and (max-height:38rem){
+  .g-nav{padding-top:.15rem;padding-bottom:.15rem}
+  .gm-open{width:2.4rem;height:2.4rem}
+  .c-tool{gap:.4rem}
+  .c-box{padding:.5rem;gap:.35rem .5rem}
+  .c-box.is-in{grid-template-rows:auto minmax(4.9rem,1fr) 2.1rem}
+  .c-box.is-out{grid-template-rows:auto minmax(2.4rem,1fr) minmax(1.9rem,1fr)}
+  .c-form{gap:.3rem}
+  .c-form .g-input,.c-form .g-btn,.c-dl{min-height:2.3rem;padding-top:.3em;padding-bottom:.3em}
+  .c-foot{row-gap:.1rem}
+}
+@media (max-width:400px){.c-foot nav{gap:.2rem .65rem}.c-foot{column-gap:.3rem}}
+@media (max-height:32rem) and (min-width:641px) and (max-width:760px){
+  .c-top h2{font-size:var(--g-fs-lg)}.c-top .g-seg button{padding:.5em .5em;font-size:.72rem}
+  .c-fits .g-pill{font-size:.68rem;padding:.25em .55em}
+  .c-foot nav a.x{display:none}
+}
+@media (prefers-reduced-motion:reduce){.c-out.is-new{animation:none}}
+
+</style>
+</head>
+<body class="g-root">
+<div id="frost" aria-hidden="true"></div>
+
+<nav class="g-nav" aria-label="Grug Digital">
+  <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
+  <div class="g-nav-links">
+    <a href="/mcskins/"><i data-g-icon="person"></i>Skins</a>
+    <a class="g-btn g-btn--primary g-btn--sm c-gold" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
+    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<main class="c-main"><div class="c-tool" id="tool">
+  <h1>Roblox to Minecraft skin converter</h1>
+
+  <section class="c-box is-in" data-g-accent="orange" aria-labelledby="hIn">
+    <div class="c-top"><h2 id="hIn">Roblox</h2></div>
+    <div class="c-pic c-in is-empty" id="rtmIn"><span class="c-wait"><i data-g-icon="person"></i></span><img id="rtmAv" alt="" hidden><span class="g-pill c-who" id="rtmName" hidden></span></div>
+    <form class="c-form" id="rtmForm" action="/skins/unlock/"><input class="g-input g-input--pill" name="u" placeholder="Your Roblox username" aria-label="Your Roblox username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" enterkeyhint="go" required><button class="g-btn g-btn--ink" id="rtmGo"><i data-g-icon="magic_wand"></i><span>Make my skin</span></button></form>
+    <div class="c-pick" id="rtmTry"></div>
+  </section>
+  <span class="c-arrow" aria-hidden="true"><i data-g-icon="arrow_right"></i></span>
+
+  <section class="c-box is-out" data-g-accent="lime" aria-labelledby="hOut">
+    <div class="c-top"><h2 id="hOut">Minecraft</h2><div class="g-seg" id="rtmRes" role="group" aria-label="Skin size"><button type="button" data-r="64" aria-pressed="true">Standard</button><button type="button" data-r="128" aria-pressed="false">HD</button></div></div>
+    <div class="c-pic c-out" id="rtmOut"><span class="c-wait"><i data-g-icon="cube"></i></span><div class="c-stage" id="rtmStage"></div></div>
+    <button type="button" class="g-btn c-dl" id="rtmDl"><i data-g-icon="lock"></i>Unlock skin</button>
+    <div class="c-fits"><span>Works in</span><span class="g-pill" id="fitJava">Java</span><span class="g-pill">Bedrock</span></div>
+  </section>
+
+</div></main>
+
+<footer class="c-foot">
+  <p>© 2026 Grug Digital. Not sponsored or endorsed by Roblox Corporation. Not an official Minecraft product: not approved by or associated with Mojang or Microsoft.</p>
+  <nav aria-label="More"><a class="x" href="https://discord.gg/3ENePvNGJy" rel="noopener">Discord</a><a class="x" href="https://polysw.itch.io/" rel="noopener">itch.io</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/directory/">Directory</a></nav>
+  <div class="c-jub" data-gj-host></div>
+</footer>
+
+<script src="/static/grug/grug.js"></script>
+<script src="/static/grug/menu.js" defer></script>
+<script src="/static/grug/jub.js" defer></script>
+<script src="/static/vendor/skinview3d-3.4.2.bundle.js"></script>
+<script src="/skins/world.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);},tool=$('tool');
+var CALM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,TOUCH=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
+
+/* ---------- little helpers ---------- */
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function faces(u,v,w,h,d){return{top:[u+d,v,w,d],bottom:[u+d+w,v,w,d],right:[u,v+d,d,h],front:[u+d,v+d,w,h],left:[u+d+w,v+d,d,h],back:[u+2*d+w,v+d,w,h]};}
+var BOX={head:[0,0,8,8,8],hat:[32,0,8,8,8],body:[16,16,8,12,4],jacket:[16,32,8,12,4],rarm:[40,16,4,12,4],rsleeve:[40,32,4,12,4],larm:[32,48,4,12,4],lsleeve:[48,48,4,12,4],rleg:[0,16,4,12,4],rpants:[0,32,4,12,4],lleg:[16,48,4,12,4],lpants:[0,48,4,12,4]};
+function renderIso(tex,s,slim){
+  s=s||8;var k=s/2,c=document.createElement('canvas');c.width=19*s;c.height=37*s;
+  var g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  var ox=s*.5,oy=4.5*s,B=Object.assign({},BOX);
+  if(slim){B.rarm=[40,16,3,12,4];B.rsleeve=[40,32,3,12,4];B.larm=[32,48,3,12,4];B.lsleeve=[48,48,3,12,4];}
+  function face(f,m,dark){g.setTransform(m[0],m[1],m[2],m[3],m[4],m[5]);g.drawImage(tex,f[0],f[1],f[2],f[3],0,0,f[2],f[3]);if(dark){g.fillStyle=dark;g.fillRect(0,0,f[2],f[3]);}}
+  function box(b,px,py,over){var b0=B[b],F=faces(b0[0],b0[1],b0[2],b0[3],b0[4]),w=b0[2],d=b0[4],X=ox+px*s,Y=oy+py*s;
+    face(F.left,[k,-k,0,s,X+w*s,Y],over?0:'rgba(0,0,0,.22)');
+    face(F.top,[s,0,-k,k,X+d*k,Y-d*k],over?0:'rgba(255,255,255,.08)');
+    face(F.front,[s,0,0,s,X,Y],0);}
+  var ax=slim?1:0;
+  [['rarm',ax,8,'rsleeve'],['rleg',4,20,'rpants'],['lleg',8,20,'lpants'],['body',4,8,'jacket'],['larm',12,8,'lsleeve'],['head',4,0,'hat']].forEach(function(p){box(p[0],p[1],p[2]);box(p[3],p[1],p[2],1);});
+  g.setTransform(1,0,0,1,0,0);return c;
+}
+function loadImg(src){return new Promise(function(ok){var im=new Image();im.onload=function(){ok(im);};im.onerror=function(){ok(null);};im.src=src;});}
+function toCanvas(im){var c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);return c;}
+
+/* ---------- the converter ----------
+   A username → /api/roblox (what they wear) → the converter's own engine in a hidden frame (/skins/engine/) → the skin
+   at x8 (64 x 64, "Standard") and x16 (128 x 128, "HD"). Nothing is kept but the last result, for this tab, so coming back
+   from the editor finds it ('grug.rtm.last'). */
+var RTM_API=(new URLSearchParams(location.search).get('api')||(/(^|\.)grugdigital\.com$|\.pages\.dev$/.test(location.hostname)?'':'https://grugdigital.com'))+'/api/roblox';
+var RTM={res:64,out:null,name:'',user:'',avatar:'',example:false},rtmEngine=null;
+function engine(){
+  if(!rtmEngine)rtmEngine=new Promise(function(ok,no){var f=document.createElement('iframe');f.src='/skins/engine/';f.title='Converter';f.setAttribute('aria-hidden','true');f.tabIndex=-1;
+    f.style.cssText='position:fixed;width:300px;height:300px;left:-10000px;top:0;border:0;visibility:hidden';
+    f.onload=function(){var w=f.contentWindow;if(!w.grugRtm)return no(new Error('engine'));Promise.resolve(w.grugRtmReady).then(function(){ok(w);});};f.onerror=no;document.body.appendChild(f);});
+  return rtmEngine;
+}
+var engineQ=Promise.resolve();
+function engineDo(fn){var p=engineQ.then(function(){return engine();}).then(fn);engineQ=p.catch(function(){});return p;}
+
+/* the 3D skin: one viewer, reused */
+var view=null;
+function show3d(tex,face){   // face: a new skin starts from the front
+  GrugStage.skin(tex.toDataURL());if(GrugStage.live)return;   // the one in the world wears it; until that is up, this preview
+  var st=$('rtmStage');
+  if(view){try{view.loadSkin(tex,{model:'default'});if(face)view.playerWrapper.rotation.y=-.35;return;}catch(e){}}
+  st.textContent='';
+  try{
+    var cv=document.createElement('canvas');st.appendChild(cv);
+    view=new skinview3d.SkinViewer({canvas:cv,width:st.clientWidth,height:st.clientHeight});
+    view.loadSkin(tex,{model:'default'});view.fov=40;view.zoom=.84;view.autoRotate=!CALM;view.autoRotateSpeed=.5;view.playerWrapper.rotation.y=-.35;
+    view.controls.enableZoom=false;view.controls.enablePan=false;
+    if(!CALM){view.animation=new skinview3d.WalkingAnimation();view.animation.speed=.7;}
+    new ResizeObserver(function(){view.width=st.clientWidth;view.height=st.clientHeight;}).observe(st);
+  }catch(e){   // no WebGL: a flat picture
+    view=null;st.textContent='';var im=document.createElement('img');im.alt='';im.src=renderIso(tex,12).toDataURL();im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:1rem';st.appendChild(im);
+  }
+}
+GrugStage.onlive(function(){if(view){view.renderPaused=true;view.autoRotate=false;}});
+/* turning the one in the world: drag across the box */
+(function(){var st=$('rtmStage'),x=0,on=false;
+  st.addEventListener('pointerdown',function(e){if(!GrugStage.live)return;on=true;x=e.clientX;try{st.setPointerCapture(e.pointerId);}catch(err){}});
+  st.addEventListener('pointermove',function(e){if(on){GrugStage.drag(e.clientX-x);x=e.clientX;}});
+  ['pointerup','pointercancel'].forEach(function(n){st.addEventListener(n,function(){on=false;});});
+})();
+
+/* ---------- what is on screen ---------- */
+var BUSY=false;
+function goWord(){$('rtmGo').querySelector('span').textContent=BUSY?'Making…':'Make my skin';}
+function rtmBusy(on){BUSY=on;$('rtmGo').disabled=on;tool.classList.toggle('is-busy',on);tool.setAttribute('aria-busy',String(on));goWord();}
+function paintIn(){
+  var has=!!RTM.out&&!!RTM.avatar,av=$('rtmAv'),n=$('rtmName');
+  av.hidden=!has;if(has&&av.getAttribute('src')!==RTM.avatar)av.src=RTM.avatar;
+  $('rtmIn').classList.toggle('is-empty',!has);n.hidden=!has;n.textContent=RTM.name;
+}
+var SHOWN=null;
+function rtmShow(){
+  var o=RTM.out;if(!o)return;
+  tool.setAttribute('data-has','');tool.toggleAttribute('data-mine',!RTM.example);
+  document.querySelectorAll('#rtmRes button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.r===RTM.res));});
+  $('fitJava').classList.toggle('is-off',RTM.res===128);$('fitJava').setAttribute('aria-hidden',String(RTM.res===128));
+  paintIn();markEx();
+  var src=o[RTM.res];
+  loadImg(src).then(function(im){if(im&&RTM.out[RTM.res]===src){show3d(toCanvas(im),o!==SHOWN);SHOWN=o;}});
+}
+/* a skin the visitor asked for pops and says Ready (and comes into view, on a screen too short for the whole page) */
+function rtmReveal(){
+  var out=$('rtmOut'),r=out.getBoundingClientRect();
+  out.classList.remove('is-new');void out.offsetWidth;out.classList.add('is-new');
+  clearTimeout(rtmReveal.t);rtmReveal.t=setTimeout(function(){out.classList.remove('is-new');},3600);
+  if(r.top<0||r.bottom>innerHeight)out.scrollIntoView({behavior:CALM?'auto':'smooth',block:'center'});
+}
+function toast(t){GRUG.toast(t,2600);}
+
+/* ---------- the examples ---------- */
+var rtmExPics=null;
+/* example players (the converter's own: members of the Grug Digital Roblox group who opted in, December 2026), shown by
+   their avatar picture only and called "Example", never by name; they can be tried and played as before a username */
+var RTM_EX=[189466385,3200999956,1503347827,3597445370,1198723945,1427659174,3178843566,3421592963],rtmExPics=null;
+/* Until someone picks an example, types a name or adds clothes, the box shows the examples in turn (the owner's call,
+   December 2026), a new one every few seconds, held while the box is off screen, the tab is hidden or the 3D picture is
+   being turned by hand. Each example is converted once (EX_DONE) and kept while the page is open. These turns are not visits'
+   picks and are never reported. */
+var EX_DONE={},DEMO={on:true,i:-1,t:0,started:false};
+function markEx(){document.querySelectorAll('#rtmTry [data-exu]').forEach(function(b){b.classList.toggle('is-on',!!RTM.example&&String(RTM.exId)===b.dataset.exu);});}
+function demoStop(){DEMO.on=false;clearTimeout(DEMO.t);}
+function exGet(id){
+  if(EX_DONE[id])return Promise.resolve(EX_DONE[id]);
+  return fetch(RTM_API+'?user='+id).then(function(r){return r.json();}).then(function(d){if(d.error)throw new Error(d.error);
+    return engineDo(function(w){return w.grugRtm({items:d.items||[],body:d.body||null});}).then(function(o){return EX_DONE[id]={out:{64:o[64],128:o[128]},avatar:d.user.avatar||d.user.headshot||''};});});
+}
+function exShow(id,r){RTM.example=true;RTM.exId=id;RTM.out=r.out;RTM.user=String(id);RTM.uid='';RTM.name='Example';RTM.avatar=r.avatar;rtmShow();}
+function demoGo(){if(DEMO.started||!DEMO.on||RTM.user||RTM.out)return;DEMO.started=true;demoNext();}
+function demoNext(){
+  if(!DEMO.on)return;
+  var box=document.getElementById('rtmTry'),out=document.getElementById('rtmOut'),b=box&&box.getBoundingClientRect();
+  if(!box||document.hidden||GrugStage.busy||!b.height||b.bottom<0||b.top>innerHeight){DEMO.t=setTimeout(demoNext,1500);return;}
+  DEMO.i=(DEMO.i+1)%RTM_EX.length;var id=RTM_EX[DEMO.i];
+  exGet(id).then(function(r){if(!DEMO.on)return;exShow(id,r);DEMO.t=setTimeout(demoNext,4500);},function(){if(DEMO.on)DEMO.t=setTimeout(demoNext,2500);});
+}
+document.addEventListener('pointerdown',function(e){if(DEMO.on&&e.target.closest('#rtmStage')){clearTimeout(DEMO.t);DEMO.t=setTimeout(demoNext,6000);}},true);
+(function(){
+  fetch(RTM_API+'?thumbs='+RTM_EX.join(',')).then(function(r){return r.json();}).then(function(d){
+    rtmExPics=d.thumbs||{};var box=$('rtmTry');
+    box.innerHTML='<span>Try</span>'+RTM_EX.filter(function(id){return rtmExPics[id];}).map(function(id){return '<button type="button" data-exu="'+id+'" aria-label="Example player"><img src="'+esc(rtmExPics[id])+'" alt="" referrerpolicy="no-referrer"></button>';}).join('');
+    box.onclick=function(e){var b=e.target.closest('[data-exu]');if(!b||BUSY)return;demoStop();rtmConvert(b.dataset.exu,true);};
+    markEx();demoGo();
+  }).catch(function(){});
+})();
+
+/* ---------- a Roblox player ---------- */
+function rtmConvert(q,example){
+  if(example&&EX_DONE[q]){exShow(q,EX_DONE[q]);rtmReveal();return;}
+  rtmBusy(true);
+  var d;
+  return fetch(RTM_API+'?user='+encodeURIComponent(q)).then(function(r){return r.json();}).catch(function(){return{error:'roblox'};}).then(function(j){
+    d=j;if(d.error){toast(d.error==='notfound'?'Player not found':d.error==='name'?'Check the name':'Roblox is busy');return null;}
+    return engineDo(function(w){return w.grugRtm({items:d.items||[],body:d.body||null});});
+  }).then(function(o){
+    if(!o)return;
+    if(example)EX_DONE[q]={out:{64:o[64],128:o[128]},avatar:d.user.avatar||d.user.headshot||''};
+    RTM.exId=example?q:'';RTM.out={64:o[64],128:o[128]};RTM.example=!!example;RTM.user=example?String(d.user.id):d.user.name;RTM.uid=example?'':String(d.user.id||'');RTM.name=example?'Example':(d.user.displayName||d.user.name);RTM.avatar=d.user.avatar||d.user.headshot||'';
+    if(!o.clothes)toast('No classic clothes');
+    rtmShow();rtmReveal();
+  }).catch(function(e){console.error(e);toast('Roblox is busy');}).then(function(){rtmBusy(false);});
+}
+
+/* ---------- the buttons ---------- */
+$('rtmForm').u.addEventListener('input',demoStop);
+$('rtmForm').onsubmit=function(e){e.preventDefault();var q=this.u.value.trim();if(!q)return this.u.focus();demoStop();if(TOUCH)this.u.blur();
+  if(!BUSY)rtmConvert(q);};
+$('rtmRes').onclick=function(e){var b=e.target.closest('[data-r]');if(!b)return;demoStop();RTM.res=+b.dataset.r;if(RTM.out)rtmShow();else document.querySelectorAll('#rtmRes button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});};
+/* the way to the file is not decided yet: nothing here gives it out */
+function unlock(){if(!RTM.out)return;demoStop();toast('Unlocking is coming soon');}
+$('rtmDl').onclick=unlock;
+
+/* ---------- start: ?u=<username> ---------- */
+(function(){
+  var u=(new URLSearchParams(location.search).get('u')||'').trim().slice(0,200);
+  if(u){demoStop();$('rtmForm').u.value=u;rtmConvert(u);return;}
+  if(!TOUCH)$('rtmForm').u.focus({preventScroll:true});
+})();
+})();
+</script>
+</body>
+</html>
