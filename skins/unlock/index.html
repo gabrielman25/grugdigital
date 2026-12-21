@@ -223,7 +223,7 @@ var view=null,W=0,H=0,FACE=-.4;
 try{
   var vc=document.createElement('canvas');$('skin').appendChild(vc);
   view=new skinview3d.SkinViewer({canvas:vc,width:400,height:500});view.fov=32;view.zoom=.86;
-  view.controls.enablePan=false;view.controls.minDistance=24;view.controls.maxDistance=110;view.controls.enabled=false;view.autoRotateSpeed=.6;
+  view.controls.enablePan=false;view.controls.zoomSpeed=2.4;view.controls.minDistance=24;view.controls.maxDistance=110;view.controls.enabled=false;view.autoRotateSpeed=.6;
 }catch(e){view=null;}
 function wear(){if(!now||!now.skins)return;var c=now.skins[res][arms];
   if(view)view.loadSkin(c,{model:arms});
