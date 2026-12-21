@@ -18,7 +18,7 @@
      "Join game for code" is still a stand-in that gives the PNG. Linking it to a game that sells the code waits for
      Roblox's written approval.
 
-     Behind it all is a shader (#bg, LOOKS): ?bg=blocks, aurora or dither.
+     Behind it all is a shader (#bg, LOOKS): aurora, the thick fog (the owner's pick). ?bg=blocks and ?bg=dither show the other two.
 
      One stage (#hero) holds the avatar, the 3D skin and the pixels between them. Each screen has an empty .slot; place() moves
      and scales the stage onto the slot of the screen that is showing. -->
@@ -196,7 +196,7 @@ body[data-step=look]:not(.busy) #hero,body[data-step=get] #hero{pointer-events:a
    smaller still on a slow device. No WebGL: the plain dark page. */
 window.GrugBack=(function(){
 'use strict';
-var c=document.getElementById('bg'),LOOKS=['blocks','aurora','dither'],want=new URLSearchParams(location.search).get('bg'),look=Math.max(0,LOOKS.indexOf(want)),none={flare:function(){}};
+var c=document.getElementById('bg'),LOOKS=['blocks','aurora','dither'],want=new URLSearchParams(location.search).get('bg'),look=LOOKS.indexOf(want)<0?1:LOOKS.indexOf(want),none={flare:function(){}};
 var g=c.getContext('webgl',{alpha:false,antialias:false,depth:false,powerPreference:'low-power'});if(!g)return none;
 var FS=`precision highp float;
 uniform vec2 R;uniform float T,F,S,K;uniform vec2 M;
