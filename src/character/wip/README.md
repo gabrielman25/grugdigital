@@ -299,7 +299,7 @@ are her wearing each piece, shot off screen (`shoot()` in wip.js, `shootBatch` i
   change (about 0.2 s). The last frame has her heels and hands on the floor.
 - **Dream backdrop** (`scenes/dream.js`): a place to walk round. The sky is the psychedelic part (in the spirit of old
   console-RPG battle backgrounds, all original: two layers of a simple pattern slid by sines per scanline, colours
-  cycling through a palette of the kit's hues); she stands on one floating cube (6 m, the owner's call: few polygons).
+  cycling through a palette of the kit's hues, kept dark); she stands on one floating off-black cube (6 m, the owner's call: few polygons; light enough to show her shadow).
   It is the default backdrop. Picking it again rolls a new dream.
 - **Feel** (`feel.js`): soft UI sounds from the site's synth (`GrugSfx.tap`: hover, select, open, close, count; a tick
   as a slider moves), with a Sounds On / Off in Backgrounds (`localStorage 'grug.newbody.sounds'`); panes slide in,
@@ -314,3 +314,15 @@ are her wearing each piece, shot off screen (`shoot()` in wip.js, `shootBatch` i
   it is widest). Accessories, Customize: In her hand / On her back (`localStorage 'grug.newbody.sword'`). While she holds
   one the Animations show Ready, Slash, Spin slash and Thrust (`sword: true`), and in play mode F or a click swings it
   (Shift + F spins).
+- **What she has on** (`wornList`, `drawWearingNow` in catalog.js): at the top of All, Clothing and Accessories, a small
+  picture of each thing she wears (`shootNow`: her as she is, framed on it) with a cross at its corner: the only way to
+  take it off, and it asks first (`ask()`: Yes / No). Underwear is one of them. **Start fresh** (Character, Body) takes
+  off every piece of clothing and every accessory.
+- **Underwear**: its colour, a pattern, or Off (Fine-tune selection, Clothing). Off shows the censor bars
+  (`state.underOff`, `state.briefsOnly`).
+- **Smooth changes**: a new head and its pieces are styled and compiled off screen (`renderer.compileAsync`) before
+  they swap in, and a new skin colour waits for the head (`afterHead`), so body and head change together. Cards arrive
+  six a frame, and nothing is pictured for a moment after a tab opens (`settle`); accessory pictures only for cards on
+  screen.
+- **Earrings** (`lowerEarrings`): moved down below her hair at the sides, never lower than the lower part of the head.
+- "Customize" is called **Fine-tune selection**.

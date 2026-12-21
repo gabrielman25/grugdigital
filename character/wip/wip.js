@@ -583,7 +583,7 @@ const censor = (() => {
     for (const i of crotchI) { morphed(body, i, v); if (v.y > ya - 0.01 && v.y < ya + 0.11 && v.z > cz) cz = v.z; }
     put(crotch, toHips, new THREE.Vector3(0, ya + 0.045, cz + 0.012), 0.16, 0.10);
   }
-  function show() { bust.visible = !state.shirt; crotch.visible = !state.pants; }
+  function show() { bust.visible = !state.shirt || !!(state.braOnly && state.underOff); crotch.visible = !state.pants || !!(state.briefsOnly && state.underOff && state.pants); }
   return { place, show, bust, crotch };
 })();
 // The elbow is a hinge in the arm's own frame: it only bends the natural way (forearm toward the front when the arm hangs)
@@ -1018,8 +1018,15 @@ function stepper(host, label, names, idx, onPick) {
 // ---------- Body tab ----------
 const TONES = ['#ffaa60', '#fae870', '#fce3d3', '#f6d2b5', '#edbe98', '#d9a273', '#c1864f', '#9c6339', '#7a4a2a', '#563320', '#3b2418', '#8ec9f0', '#9fe0b5', '#f5a9c8', '#c3a6f0', '#b8b8b8'];
 let skinTimer = 0;
-const skinSw = swatches($('#swatches'), TONES.map(c => [c]), state.tone, c => { state.tone = c; $('#customTone').value = c; paintAtlas(); paintFoot(); clearTimeout(skinTimer); skinTimer = setTimeout(() => studioSet({ skin: c }), 120); });
-$('#customTone').oninput = e => { skinSw.clear(); state.tone = e.target.value; paintAtlas(); paintFoot(); clearTimeout(skinTimer); skinTimer = setTimeout(() => studioSet({ skin: state.tone }), 200); };
+// a new skin colour: the body waits for the head (made in the studio), so the two change at the same moment
+function setTone(c, wait) {
+  state.tone = c; clearTimeout(skinTimer);
+  const paint = () => { if (state.tone === c) { paintAtlas(); paintFoot(); } };
+  if (!S) return paint();
+  skinTimer = setTimeout(() => { afterHead.push(paint); studioSet({ skin: c }); }, wait);
+}
+const skinSw = swatches($('#swatches'), TONES.map(c => [c]), state.tone, c => { $('#customTone').value = c; setTone(c, 60); });
+$('#customTone').oninput = e => { skinSw.clear(); setTone(e.target.value, 200); };
 // [morph, label, min, max, default]: max is capped inside the model; negative hips / bust use their own shapes
 const BODY = [['Hips', 'Hips', -125], ['Waist', 'Waist', -35], ['Bust', 'Bust', -38], ['Belly', 'Belly', -26], ['BIGARMS', 'Arm muscle', 0], ['Neck', 'Neck', 0]];
 const LEGS = [['FootSize', 'Foot size', -100], ['FootLength', 'Foot length', -100, 250], ['FootWidth', 'Foot width', -100], ['FootHeight', 'Foot height', -100],
@@ -1093,7 +1100,7 @@ clothes = makeClothes({ THREE, soft, state, el, $, pills, slider, toast, body, B
     if (!o.tight) { if (o.width != null) setSlider('flare', Math.round(o.width * 100)); if (o.from != null) setSlider('flareTop', Math.round(o.from * 100)); if (o.loose != null) setSlider('flareLoose', Math.round(o.loose * 100)); setSlider('flareLen', 100); }
     showFlare(); } });
 clothes.buildUI($('#madeClothes'));
-catalog = makeCatalog({ swordHeld: () => sword.held(), studioSet: o => studioSet(o), studioGet: () => S && S.get(), studioOpts: () => opts, el, $, clothes, toast, shootBatch: items => shootBatch(items), shootPose: (c, p) => shootPose(c, p), shootBlanks: k => shootBlanks(k), clips: () => CLIPS, pickClip: id => animUI.pick(id), currentClip: () => pose.clip, setSlider, sliders: () => SLIDERS, rebuild: () => rebuild(), getFrame: () => { try { return W; } catch (e) { return null; } } });
+catalog = makeCatalog({ state: () => state, shootNow: k => shootNow(k), swordHeld: () => sword.held(), studioSet: o => studioSet(o), studioGet: () => S && S.get(), studioOpts: () => opts, el, $, clothes, toast, shootBatch: items => shootBatch(items), shootPose: (c, p) => shootPose(c, p), shootBlanks: k => shootBlanks(k), clips: () => CLIPS, pickClip: id => animUI.pick(id), currentClip: () => pose.clip, setSlider, sliders: () => SLIDERS, rebuild: () => rebuild(), getFrame: () => { try { return W; } catch (e) { return null; } } });
 catalog.onTab('all');
 sword = makeSword({ THREE, body, B, pose });
 { const host = $('#swordRow'); if (host) pills(host, [['hand', 'In her hand'], ['back', 'On her back']], sword.inHand() ? 'hand' : 'back', v => sword.setHand(v === 'hand')); }
@@ -1243,7 +1250,7 @@ function shootIn(fr) {
   else if (fr.kind === 'feet') { c = new THREE.Vector3((fL.x + fR.x) / 2, 0.09, (fL.z + fR.z) / 2 + 0.05); size = Math.abs(fL.x - fR.x) + 0.42; pitch = 0.32; yaw = 0.55; }
   else if (fr.kind === 'ankles') { c = new THREE.Vector3((fL.x + fR.x) / 2, 0.11, (fL.z + fR.z) / 2 + 0.03); size = Math.abs(fL.x - fR.x) + 0.3; pitch = 0.25; }
   else if (fr.kind === 'charm' && fr.obj) {   // square on to the charm, whichever way it hangs
-    root.updateMatrixWorld(true); c = fr.obj.getWorldPosition(new THREE.Vector3()); size = 0.095; pitch = 0.05;
+    root.updateMatrixWorld(true); if (fr.prep) fr.prep(); c = fr.obj.getWorldPosition(new THREE.Vector3()); size = 0.095; pitch = 0.05;
     const n = new THREE.Vector3(0, 0, 1).applyQuaternion(fr.obj.getWorldQuaternion(new THREE.Quaternion()));
     if (n.x * c.x + n.z * c.z < 0) n.negate(); yaw = Math.atan2(n.x, n.z); pitch = Math.asin(Math.max(-0.6, Math.min(0.6, n.y))); }
   else if (fr.kind === 'head') { const h = wpos('head'); c = new THREE.Vector3(h.x, h.y + 0.1, h.z + 0.03); size = 0.62; yaw = 0.45; }
@@ -1283,6 +1290,8 @@ function shootBlanks(kinds) {
   try { return clothes.catalog.shootBatch(kinds.map(k => ({ cat: 'blank', kind: k })), fr => shoot(fr)); }
   finally { for (const k in was) setSlider(k, was[k]); animate(); }
 }
+// a picture of her as she is now, framed on one part (the catalogue's "What she has on")
+function shootNow(kind) { if (play.on) return null; const u = shoot({ kind }); animate(); return u; }
 function shootPose(clip, p) { if (play.on) return null; const u = shoot({ kind: 'full', clip, p }); animate(); return u; }
 
 // ---------- play mode: walk her round the chosen backdrop with the game kit's R6 controls ----------
@@ -1523,20 +1532,48 @@ async function rebuild() {
     const src8 = new Uint8Array(raw.buffer || raw, raw.byteOffset || 0, raw.byteLength), mine = new Uint8Array(src8.length); mine.set(src8);
     const buf = mine.buffer;
     const g = await new Promise((res, rej) => new GLTFLoader().parse(buf, '', res, rej));
-    swapPieces(g.scene); status('');
+    await swapPieces(g.scene); status('');
   } catch (e) { console.error(e); status(''); toast(String(e.message || e).slice(0, 120)); }
   busy = false; if (again) { again = false; rebuild(); }
 }
 const R6 = new Set(['Head', 'Right Arm', 'Left Arm', 'Right Leg', 'Left Leg', 'Right_Arm', 'Left_Arm', 'Right_Leg', 'Left_Leg', 'RightArm', 'LeftArm', 'RightLeg', 'LeftLeg']);
-function swapPieces(sc) {
-  const head = sc.getObjectByName('Head'), torso = sc.getObjectByName('Torso');
+// the new head and pieces are styled and their shaders compiled off screen first, then swapped in all at once: she never
+// shows a half-made look (a white head, a piece popping into place)
+const afterHead = [];   // things that wait for the new head (her skin colour on the body, so body and head change together)
+async function swapPieces(sc) {
+  const head = sc.getObjectByName('Head'), torso = sc.getObjectByName('Torso'), stage = new THREE.Group();
+  if (head) { head.parent.remove(head); head.position.set(0, 0, 0); head.quaternion.identity(); head.scale.set(1, 1, 1); styleTree(head); stage.add(head); lowerEarrings(head); }
+  const kids = [];
+  if (torso) { torso.updateMatrixWorld(true); for (const c of [...torso.children]) { if (R6.has(c.name) || c.isMesh && c === torso) continue; kids.push(c); } }
+  kids.forEach(c => { styleTree(c); stage.add(c); });
+  try { if (renderer.compileAsync) await renderer.compileAsync(stage, camera, scene); } catch (e) {}
   headA.fit.clear(); torsoA.fit.clear();
-  if (head) { head.parent.remove(head); head.position.set(0, 0, 0); head.quaternion.identity(); head.scale.set(1, 1, 1); headA.fit.add(head); styleTree(head); }
-  if (torso) { torso.updateMatrixWorld(true);
-    for (const c of [...torso.children]) { if (R6.has(c.name) || c.isMesh && c === torso) continue; torsoA.fit.add(c); }
-    torsoA.fit.children.forEach(c => styleTree(c)); }
+  if (head) headA.fit.add(head);
+  kids.forEach(c => torsoA.fit.add(c));
   if (fitPieces) try { fitPieces.attach(torsoA.fit); } catch (e) { console.warn('fit pieces', e); }
   try { sword.attach(torsoA.fit); } catch (e) { console.warn('sword', e); }
+  for (const f of afterHead.splice(0)) try { f(); } catch (e) {}
+  if (catalog) try { catalog.refreshAll(); } catch (e) {}   // What she has on follows the new pieces
+}
+// earrings hang below her hair: moved down until their top clears the hair at the sides of her head, but never lower
+// than the lower part of the head (long hair: they sit there)
+function lowerEarrings(head) {
+  const ear = head.getObjectByName('Earrings'); if (!ear) return;
+  head.updateMatrixWorld(true);
+  const pts = (o, keep) => { const out = []; o.traverse(m => { if (!m.isMesh || !m.geometry.attributes.position) return; const P = m.geometry.attributes.position, st = Math.max(1, Math.floor(P.count / 3000));
+    for (let i = 0; i < P.count; i += st) { const v = new THREE.Vector3().fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); if (keep(v)) out.push(v); } }); return out; };
+  // the head block: the studio puts earrings at ear height, the middle of the block, which is 1.2 studs tall at size 1
+  // (the head's mesh also holds the hair, so its own box can't tell)
+  const eb = new THREE.Box3().setFromObject(ear), hs = (S && S.get && S.get().headSize) || 1.1, half = 0.6 * hs, mid = (eb.min.y + eb.max.y) / 2;
+  const eCx = 0, sideX = half * 0.8;
+  let hairLow = Infinity;   // the lowest hair at the sides of her head, near the ears
+  head.traverse(m => { if (!m.isMesh || /Earrings|Glasses|Headphones/i.test(m.name) || (m.parent && /Earrings|Glasses|Headphones/i.test(m.parent.name))) return;
+    for (const v of pts(m, v => Math.abs(v.x - eCx) > sideX && Math.abs(v.x - eCx) < half * 1.6 && Math.abs(v.z) < half * 0.7 && v.y < mid + half)) hairLow = Math.min(hairLow, v.y); });
+  const lowest = mid - half * 0.45;                         // the earring's top never below the lower part of the head
+  let top = eb.max.y;
+  if (hairLow < Infinity && hairLow < top) top = hairLow - half * 0.05;
+  top = Math.max(top, lowest);
+  const dy = top - eb.max.y; if (dy < 0) ear.position.y += dy / (ear.parent ? ear.parent.getWorldScale(new THREE.Vector3()).y : 1);
 }
 async function bootStudio() {
   loadStep('Loading her head and hair…', 0.5);

@@ -243,15 +243,19 @@ export function makeClothes(ctx) {
   const SIDES4 = ['F', 'B', 'L', 'R'];
 
   // underwear: a bra when there's no top, briefs under a skirt, a dress or nothing, in the underwear colour
+  // her underwear's look: its colour, and a pattern if she picked one (design.underPat); off: nothing, the censor bars show
+  const underOf = col => ({ main: col, pat: design && design.underPat >= 0 ? design.underPat : -1, patCol: (design && design.underPatCol) || shade(col, -0.22), patPx: 20 });
   function paintBra(col) {
-    const c = el('canvas', { width: 585, height: 559 }), x = c.getContext('2d'), u = { main: col, pat: -1 };
+    const c = el('canvas', { width: 585, height: 559 }), x = c.getContext('2d'), u = underOf(col);
+    if (design && design.underOff) return c;
     for (const s of SIDES4) cloth(x, TPL.torso[s], torsoV(1.43), torsoV(1.24), u);
     for (const s of ['F', 'B']) { const [rx, ry, rw, rh] = TPL.torso[s]; x.fillStyle = col; for (const sx of [0.28, 0.72]) x.fillRect(rx + rw * sx - 4, ry, 8, rh * torsoV(1.43)); }
     x.fillStyle = shade(col, -0.25); for (const s of SIDES4) band(x, TPL.torso[s], torsoV(1.24), 4, shade(col, -0.25));
     return c;
   }
   function paintBriefs(x, col) {
-    const u = { main: col, pat: -1 }, v0 = Math.max(0, legV(0.97)), v1 = legV(0.80);
+    if (design && design.underOff) return;
+    const u = underOf(col), v0 = Math.max(0, legV(0.97)), v1 = legV(0.80);
     for (const set of ['right', 'left']) { for (const s of SIDES4) cloth(x, TPL[set][s], v0, v1, u); for (const s of SIDES4) band(x, TPL[set][s], v0 + 0.01, 4, shade(col, -0.25)); }
     if (!state.shortTop) for (const s of SIDES4) cloth(x, TPL.torso[s], torsoV(0.97), 1, u);
   }
@@ -511,6 +515,16 @@ export function makeClothes(ctx) {
   // the charm never goes into her: points down the chain and the charm are pushed out of her hip and thigh (3.5 cm,
   // about half the charm's width), and the swing loses its speed into her
   const _bp = new THREE.Vector3(), _pt = new THREE.Vector3(), _n = new THREE.Vector3();
+  // for a picture: the charm hung at rest, clear of her (no swinging, a few rounds of keepOut), so it shows whole
+  function settleCharm() {
+    if (!charm) return;
+    charm.pivot.getWorldPosition(_w); charm.pivot.parent.getWorldQuaternion(_q);
+    const lean = charm.rest.clone().applyQuaternion(_q); lean.y = 0;
+    pend.d.set(0, -9.8, 0).addScaledVector(lean, 9.8 / Math.max(0.2, -charm.rest.y)).normalize(); pend.v.set(0, 0, 0);
+    for (let i = 0; i < 4; i++) keepOut(_w);
+    charm.swing.quaternion.setFromUnitVectors(_down, pend.d.clone().applyQuaternion(_q.clone().invert()));
+    charm.pivot.updateMatrixWorld(true);
+  }
   function keepOut(pivotW) {
     if (!charm.near || !charm.near.length) return;
     const pts = charm.near.map(i => { body.getVertexPosition(i, _bp); return body.localToWorld(_bp.clone()); });
@@ -548,6 +562,7 @@ export function makeClothes(ctx) {
   let layoutKey = '';
   function sync() {
     if (state.braOnly && state.shirt !== myShirt) state.braOnly = false;   // the wardrobe took the top back
+    if (state.briefsOnly && state.pants !== myPants) state.briefsOnly = false;   // and the bottom
     ankVis();
     if (!design) return;
     const lk = String(state.shortTop);
@@ -563,6 +578,7 @@ export function makeClothes(ctx) {
     myShirt = keepT ? state.shirt : paintShirt(t); myPants = keepB ? state.pants : paintPants(b, t);
     if (!keepT) { state.shirt = myShirt; state.shirtData = null; state.top = null; state.braOnly = !t || t.kind === 'none'; }
     if (!keepB) { state.pants = myPants; state.pantsData = null; state.bottom = null; }
+    state.underOff = !!d.underOff; state.briefsOnly = !keepB && (!b || ['none', 'skirt', 'dress'].includes(b.kind));   // the censor bars read these
     if (!keepT && !keepB && !thumb) wardClear();
     const legs = b.kind === 'pants' ? (b.legs === 'tight' ? { tight: true } : { tight: false, width: b.legs === 'straight' ? 0.05 : b.legWidth, from: b.legFrom, loose: b.legLoose })
       : (b.kind === 'skirt' || b.kind === 'dress' || b.kind === 'shorts') ? { tight: true } : null;
@@ -645,7 +661,11 @@ export function makeClothes(ctx) {
       }
     }
     const uw = t.kind === 'none' || ['skirt', 'dress', 'none'].includes(b.kind);
-    if (uw) { const c = card('Underwear', 'teal'); dots(c, ['#f4f4f2', '#16161a', '#ff8fc2', ...palCols], design.under, col => { design.under = col; redo(); }); }
+    { const c = card('Underwear', 'teal');
+      choices(c, [['on', 'On'], ['off', 'Off']], design.underOff ? 'off' : 'on', v => { design.underOff = v === 'off'; redo(); });
+      if (!design.underOff) { dots(c, ['#f4f4f2', '#16161a', '#ff8fc2', ...palCols], design.under, col => { design.under = col; design.underPatCol = near(col, rngOf(seedNow())); redo(); });
+        const u = { main: design.under || '#f4f4f2', pat: design.underPat >= 0 ? design.underPat : -1, patCol: design.underPatCol || shade(design.under || '#f4f4f2', -0.22) };
+        patterns(c, u, i => { design.underPat = i; if (!design.underPatCol) design.underPatCol = shade(design.under || '#f4f4f2', -0.22); redo(); }); } }
     { const c = card('Extras', 'yellow');
       choices(c, [['belt', 'Belt'], ['charm', 'Keychain']], null, v => {
         if (v === 'belt') { design.belt.on = !design.belt.on; if (!design.belt.on) design.charm.on = false; if (!design.belt.col) design.belt.col = P.dark || '#2a1d16'; }
@@ -706,8 +726,20 @@ export function makeClothes(ctx) {
     if (it.cat === 'bottoms') return { kind: it.kind === 'shorts' ? 'thighs' : it.kind === 'skirt' ? 'skirt' : 'legs', len: it.part.len };
     if (it.cat === 'shoes') return { kind: 'feet' };
     if (it.cat === 'anklets') return { kind: 'ankles' };
-    if (it.cat === 'keychains' && charm) return { kind: 'charm', obj: charm.face, yaw: charm.yaw };   // close on the charm itself
+    if (it.cat === 'keychains' && charm) return { kind: 'charm', obj: charm.face, yaw: charm.yaw, prep: settleCharm };   // close on the charm itself
     return { kind: 'waist' };
+  }
+  // taking one thing off ('top', 'bottom', 'shoes', 'belt', 'charm', 'anklets'): back to bare there (her underwear shows)
+  function takeOff(slot) {
+    const made = k => design && (k === 'top' ? state.shirt === myShirt : state.pants === myPants);
+    if (slot === 'top') { if (made('top')) { design.top.kind = 'none'; apply(design); } else { state.shirt = null; state.shirtData = null; state.top = null; paintAtlas(); } }
+    if (slot === 'bottom') { if (made('bottom')) { design.bottom.kind = 'none'; apply(design); } else { state.pants = null; state.pantsData = null; state.bottom = null; paintAtlas(); } }
+    if (slot === 'shoes' && ctx.setShoes && ctx.getShoes) ctx.setShoes(Object.assign(ctx.getShoes(), { kind: 'none' }));
+    if (slot === 'belt' && design) { design.belt.on = false; design.charm.on = false; apply(design); }
+    if (slot === 'charm' && design) { design.charm.on = false; apply(design); }
+    if (slot === 'anklets') { ank.L = []; ank.R = []; buildAnklets(); }
+    if (slot === 'under' && design) { design.underOff = true; apply(design); }
+    drawUI();
   }
   // what she has on, to put back later (catalogue: tap a piece again to go back to what she wore before it)
   function snapshot() {
@@ -874,7 +906,7 @@ export function makeClothes(ctx) {
 
   return {
     catalog: { kinds: CAT_KINDS, item: catItem, find: catFind, wear: it => catWear(it), isOn: catIsOn, thumb: catThumb, swatchOf: SW_OF, shootBatch },
-    snapshot, restore,
+    snapshot, restore, takeOff, isMine: k => k === 'top' ? state.shirt === myShirt : state.pants === myPants,
     anklets: { get: () => JSON.parse(JSON.stringify(ank)), set: o => { ank.L = (o && o.L || []).slice(0, 3); ank.R = (o && o.R || []).slice(0, 3); buildAnklets(); },
       side: v => { if (v) ankSide = v; return ankSide; }, clear: s => { if (s === 'both' || !s) { ank.L = []; ank.R = []; } else ank[s] = []; buildAnklets(); }, vis: ankVis, rebuild: buildAnklets },
     buildUI, sync, tick, vis,

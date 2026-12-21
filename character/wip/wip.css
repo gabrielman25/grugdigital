@@ -354,3 +354,27 @@ input.g-range:hover::-moz-range-thumb{transform:scale(1.15)}input.g-range:active
 .wb-anim{flex-wrap:wrap}
 .wb-anim .wb-row,.wb-row{flex:1 1 100%;width:100%}
 .wb-row input.g-range{width:100%;min-width:0}
+
+/* What she has on: small pictures with a cross at the corner */
+.wb-worn-row{display:grid;gap:.4rem;margin:0 0 .9rem}
+.wb-worn-title{font:800 var(--g-fs-sm)/1 var(--g-font);color:var(--g-text)}
+.wb-worn-list{display:flex;gap:.6rem;overflow-x:auto;padding:.4rem .2rem .3rem;scrollbar-width:thin;scrollbar-color:var(--cat) transparent}
+.wb-worn-card{position:relative;flex:none;width:5.2rem;display:grid;gap:.25rem;justify-items:center;font:700 var(--g-fs-xs)/1.15 var(--g-font);color:var(--g-text);text-align:center}
+.wb-worn-card>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wb-worn-pic{width:5.2rem;height:5.2rem;border-radius:.8rem;overflow:hidden;background:var(--cat-soft);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--cat) 60%,transparent)}
+.wb-worn-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.wb-worn-x{position:absolute;top:-.35rem;right:-.35rem;width:1.7rem;height:1.7rem;border-radius:50%;border:0;background:var(--g-text);color:var(--g-surface);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .15s cubic-bezier(.2,1.6,.4,1)}
+.wb-worn-x:hover{transform:scale(1.15)}.wb-worn-x:active{transform:scale(.9)}
+.wb-worn-x i,.wb-worn-x svg{width:.85rem;height:.85rem;display:block}
+.wb-none-worn{font:400 var(--g-fs-xs)/1.3 var(--g-font);color:var(--g-text-2)}
+/* the question box */
+.wb-ask{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(10,10,14,.0);transition:background-color .2s ease}
+.wb-ask.is-on{background:rgba(10,10,14,.35)}
+.wb-ask-card{background:var(--g-surface);color:var(--g-text);border-radius:1.2rem;padding:1.4rem 1.5rem 1.2rem;max-width:22rem;box-shadow:0 18px 50px rgba(0,0,0,.3);transform:scale(.92);opacity:0;transition:transform .22s cubic-bezier(.2,1.4,.4,1),opacity .18s ease}
+.wb-ask.is-on .wb-ask-card{transform:none;opacity:1}
+.wb-ask-card p{margin:0 0 1.1rem;font:700 var(--g-fs-md,1.05rem)/1.35 var(--g-font)}
+.wb-ask-btns{display:flex;justify-content:flex-end;gap:.6rem}
+/* Start fresh */
+.wb-fresh{display:grid;gap:.2rem;width:100%;text-align:left;border:0;border-radius:1rem;padding:.8rem 1rem;margin:0 0 1rem;cursor:pointer;background:var(--cat-soft);color:var(--g-text);transition:transform .16s ease,box-shadow .16s ease}
+.wb-fresh b{font:800 var(--g-fs-md,1.05rem)/1 var(--g-font)}.wb-fresh span{font:400 var(--g-fs-xs)/1.2 var(--g-font);color:var(--g-text-2)}
+.wb-fresh:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.1)}

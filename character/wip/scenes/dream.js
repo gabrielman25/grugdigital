@@ -58,7 +58,7 @@ export function build(THREE, opts = {}) {
         vec2 pa = (uv + vec2(shA, vA.x * sin(uv.y * 9.0 + t * vA.y)) + drift.xy * t) * scA;
         vec2 pb = (uv + vec2(shB, 0.0) + drift.zw * t) * scB;
         vec3 col = mix(ramp(pat(patA, pa) * 0.5 + t * cyc), ramp(pat(patB, pb) * 0.5 - t * cyc * 0.7 + 0.5), mixB);
-        col = mix(col, mix(pal[0], pal[1], 0.35), 0.3 + 0.25 * smoothstep(0.2, -0.6, d.y));   // softer, and darker below the islands
+        col = mix(col, pal[0] * 0.55, 0.5 + 0.25 * smoothstep(0.2, -0.6, d.y));   // dark and soft, darker still below her
         gl_FragColor = vec4(col, 1.0);
       }`,
   });
@@ -67,7 +67,7 @@ export function build(THREE, opts = {}) {
   // ---- her platform: one cube floating in it, its top the floor (the owner's call: the sky does the work, and it stays light
   // enough to be the default backdrop) ----
   const steps = (() => { const d = new Uint8Array([90, 170, 255]); const t = new THREE.DataTexture(d, 3, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
-  const SIZE = 6, cube = new THREE.Mesh(new THREE.BoxGeometry(SIZE, SIZE, SIZE), new THREE.MeshToonMaterial({ color: pal[2].clone().lerp(pal[1], 0.3), gradientMap: steps }));
+  const SIZE = 6, cube = new THREE.Mesh(new THREE.BoxGeometry(SIZE, SIZE, SIZE), new THREE.MeshToonMaterial({ color: '#2b2a31', gradientMap: steps }));
   cube.position.y = -SIZE / 2; cube.receiveShadow = true; group.add(cube);
   const fog = null;
   return {

@@ -48,14 +48,18 @@ export function makeCatalog(ctx) {
         ox.drawImage(im, cx - side / 2, cy - side / 2, side, side, 0, 0, 176, 176); res(o.toDataURL('image/webp', 0.85));
       } catch (e) { res(url); } }; im.onerror = () => res(url); im.src = url; });
   }
-  const ready = () => document.body.classList.contains('wb-ready');   // nothing is pictured until the loading screen has gone
-  window.addEventListener('wip:ready', () => { setTimeout(pumpShots, 600); setTimeout(pumpThumbs, 900); setTimeout(pumpAnims, 900); });
+  let quietUntil = 0;   // just after a tab or section opens nothing is pictured, so the cards can arrive smoothly first
+  const ready = () => document.body.classList.contains('wb-ready') && performance.now() > quietUntil;
+  const settle = ms => { quietUntil = performance.now() + ms; setTimeout(() => { pumpShots(); pumpThumbs(); pumpAnims(); }, ms + 20); };   // nothing is pictured until the loading screen has gone
+  window.addEventListener('wip:ready', () => { setTimeout(drawWearing, 900); setTimeout(pumpShots, 600); setTimeout(pumpThumbs, 900); setTimeout(pumpAnims, 900); });
   function pumpThumbs() {
     if (!ready() || thumbBusy || !thumbQ.length) return; thumbBusy = true;
-    const [fn, box] = thumbQ.shift();
-    if (!box.isConnected) { thumbBusy = false; return pumpThumbs(); }
+    const pane = document.querySelector('.wb-pane.is-on'), pr = pane && pane.getBoundingClientRect();
+    for (let i = thumbQ.length - 1; i >= 0; i--) if (!thumbQ[i][1].isConnected) thumbQ.splice(i, 1);
+    const k = thumbQ.findIndex(q => onScreen(q[1], pr)); if (k < 0) { thumbBusy = false; return; }   // only what is on screen; the rest when it scrolls in
+    const [fn, box] = thumbQ.splice(k, 1)[0];
     Promise.resolve(fn()).then(fill).then(url => { if (url && box.isConnected) show(box, url); })
-      .catch(() => {}).finally(() => { thumbBusy = false; setTimeout(pumpThumbs, 60); });
+      .catch(() => {}).finally(() => { thumbBusy = false; setTimeout(pumpThumbs, 110); });
   }
   // made pieces are pictured on her: a few at a time, put on and shot off screen (shootBatch), tiles on screen first
   const shotQ = [], shotCache = new Map(); let shotBusy = false;
@@ -95,8 +99,9 @@ export function makeCatalog(ctx) {
     const im = new Image(); im.className = 'wb-skel'; im.alt = ''; im.dataset.kind = kind;
     im.src = BLANK[kind] || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; return im;
   }
-  document.addEventListener('scroll', () => { clearTimeout(pumpShots._t); pumpShots._t = setTimeout(pumpShots, 120); }, true);
+  document.addEventListener('scroll', () => { clearTimeout(pumpShots._t); pumpShots._t = setTimeout(() => { pumpShots(); pumpThumbs(); }, 160); }, true);
   function grid(host, src) {
+    settle(300);
     host.textContent = ''; const token = {}; host._token = token;
     const sentinel = el('div', { class: 'wb-sentinel' }); host.append(sentinel);
     let busy = false, done = false; const cards = [];
@@ -106,8 +111,9 @@ export function makeCatalog(ctx) {
       let items = []; try { items = await src.next(PAGE); } catch (e) { console.warn('catalogue', e); }
       if (host._token !== token) return;
       if (!items.length) { done = true; sentinel.textContent = cards.length ? '' : 'Nothing here yet'; }
-      for (const it of items) {
-        const pic = el('div', { class: 'wb-pic' }), ic = ICON_OF[it.cat || it.dept], wrap = el('div', { class: 'wb-picwrap' }, pic);
+      for (let n = 0; n < items.length; n++) {
+        if (n && n % 6 === 0) { await new Promise(r => requestAnimationFrame(r)); if (host._token !== token) return; }   // six cards a frame: no stutter
+        const it = items[n], pic = el('div', { class: 'wb-pic' }), ic = ICON_OF[it.cat || it.dept], wrap = el('div', { class: 'wb-picwrap' }, pic);
         if (ic) wrap.append(el('span', { class: 'wb-badge', innerHTML: `<i data-g-icon="${ic}"></i>` }));
         const b = el('button', { class: 'wb-card', title: it.name }, wrap, el('span', { class: 'wb-name', textContent: it.name }), el('span', { class: 'wb-sub', textContent: src.sub ? src.sub(it) : '' }));
         b.onclick = async () => { b.classList.add('is-busy'); try { await src.pick(it); } catch (e) { toast(String(e.message || e).slice(0, 100)); } b.classList.remove('is-busy'); refreshAll(); };
@@ -273,17 +279,66 @@ export function makeCatalog(ctx) {
     grid(g, ids.length === 1 ? srcOf(ids[0], f) : mixed(ids.map(id => srcOf(id, f))));
   }
   // what she has on: one chip each, with a cross to take it off
-  function drawWearing() {
-    for (const host of [$('#accWearing'), $('#accWearing2')]) { if (!host) continue; host.textContent = '';
-    const W = frame(), worn = W && W.GrugAcc ? W.GrugAcc.worn() : {}, d = clothes.design, ank = clothes.anklets.get(), list = [];
-    for (const [k, v] of Object.entries(worn)) if (v && v.name && k !== 'hair') list.push([v.name, async () => { await studioAcc().remove(k); rebuild(); }]);
-    if (d && d.belt && d.belt.on) list.push(['Belt', () => { d.belt.on = false; d.charm.on = false; clothes.reapply(); }]);
-    if (d && d.charm && d.charm.on) list.push(['Keychain', () => { d.charm.on = false; clothes.reapply(); }]);
-    for (const s of ['L', 'R']) if (ank[s].length) list.push([`${ank[s].length} anklet${ank[s].length > 1 ? 's' : ''} (${s === 'L' ? 'left' : 'right'})`, () => clothes.anklets.clear(s)]);
-    if (!list.length) { host.append(el('span', { class: 'wb-none-worn', textContent: 'Nothing on yet' })); continue; }
-    for (const [name, off] of list) { const b = el('button', { class: 'wb-worn', title: 'Take it off' }, el('span', { textContent: name }), el('b', { textContent: '✕' }));
-      b.onclick = async () => { try { await off(); } catch (e) {} setTimeout(refreshAll, 300); }; host.append(b); } }
+  // ---------- What she has on: a small picture of each thing, with a cross at its corner (the only way to take it off,
+  // and it asks first). Clothing rows show her clothes, accessory rows her accessories, All both ----------
+  const ACC_FRAME = { eyewear: 'head', earrings: 'head', sound: 'head', necklaces: 'top', purses: 'full', back: 'full' };
+  function wornList() {
+    const W = frame(), worn = W && W.GrugAcc ? W.GrugAcc.worn() : {}, d = clothes.design, ank = clothes.anklets.get(), st = ctx.state ? ctx.state() : {}, out = [];
+    const madeTop = d && st.shirt && clothes.isMine && clothes.isMine('top');
+    if (st.shirt && !st.braOnly) out.push({ grp: 'cloth', label: d && madeTop ? (d.top.kind === 'none' ? 'Top' : SUB_OF.tops + '') : 'Top', name: 'top', kind: 'top', off: () => clothes.takeOff('top'), key: 'top' });
+    if (st.pants) { const dress = d && d.bottom && d.bottom.kind === 'dress'; out.push({ grp: 'cloth', label: dress ? 'Dress' : d && d.bottom && d.bottom.kind === 'skirt' ? 'Skirt' : d && d.bottom && d.bottom.kind === 'shorts' ? 'Shorts' : 'Pants', name: 'bottom', kind: dress ? 'dress' : 'legs', off: () => clothes.takeOff('bottom'), key: 'bottom' }); }
+    const underShows = d && !d.underOff && clothes.isMine && ((st.braOnly && clothes.isMine('top')) || (st.briefsOnly && clothes.isMine('bottom')));
+    if (underShows) out.push({ grp: 'cloth', label: 'Underwear', name: 'underwear', kind: st.braOnly ? 'top' : 'legs', off: () => clothes.takeOff('under'), key: 'under' });
+    if (st.footwear && st.footwear !== 'none') out.push({ grp: 'cloth', label: st.footwear[0].toUpperCase() + st.footwear.slice(1), name: 'shoes', kind: 'feet', off: () => clothes.takeOff('shoes'), key: 'shoes' });
+    for (const [k, v] of Object.entries(worn)) if (v && v.name && k !== 'hair') out.push({ grp: 'acc', label: v.name, name: v.name, kind: ACC_FRAME[k] || 'full', off: async () => { await studioAcc().remove(k); rebuild(); }, key: 'acc:' + k + ':' + v.name });
+    if (d && d.belt && d.belt.on && st.pants) out.push({ grp: 'acc', label: 'Belt', name: 'belt', kind: 'waist', off: () => clothes.takeOff('belt'), key: 'belt' });
+    if (d && d.charm && d.charm.on && st.pants) out.push({ grp: 'acc', label: 'Keychain', name: 'keychain', kind: 'waist', off: () => clothes.takeOff('charm'), key: 'charm' });
+    if (ank.L.length || ank.R.length) out.push({ grp: 'acc', label: 'Anklets', name: 'anklets', kind: 'ankles', off: () => clothes.takeOff('anklets'), key: 'anklets' });
+    return out;
   }
+  const wornPics = new Map();
+  function wornPic(it) {   // her as she is now, framed on that part; made again when what she wears changes
+    const sig = it.key + '|' + JSON.stringify(clothes.design || null).length + '|' + (ctx.state ? ctx.state().footwear : '') + '|' + JSON.stringify(clothes.anklets.get());
+    if (!wornPics.has(sig)) { let u = null; try { u = ctx.shootNow && ctx.shootNow(it.kind); } catch (e) {} if (u) wornPics.set(sig, u); if (wornPics.size > 60) wornPics.delete(wornPics.keys().next().value); }
+    return wornPics.get(sig);
+  }
+  let wornTimer = 0;
+  function drawWearing() { clearTimeout(wornTimer); wornTimer = setTimeout(drawWearingNow, 350); }   // after things settle
+  function drawWearingNow() {
+    const all = wornList();
+    for (const [id, grp] of [['wornAll', null], ['wornCloth', 'cloth'], ['accWearing', 'acc'], ['accWearing2', 'acc']]) {
+      const host = $('#' + id); if (!host) continue; host.textContent = '';
+      const list = grp ? all.filter(x => x.grp === grp) : all;
+      host.append(el('span', { class: 'wb-worn-title', textContent: 'What she has on' }));
+      if (!list.length) { host.append(el('span', { class: 'wb-none-worn', textContent: 'Nothing yet: tap something below to try it on' })); continue; }
+      const row = el('div', { class: 'wb-worn-list' }); host.append(row);
+      for (const it of list) {
+        const pic = el('div', { class: 'wb-worn-pic' }), x = el('button', { class: 'wb-worn-x', title: 'Take it off', 'aria-label': 'Take off ' + it.label, innerHTML: '<i data-g-icon="cross"></i>' });
+        const u = host.offsetParent ? wornPic(it) : null; if (u) { const im = new Image(); im.alt = ''; im.src = u; pic.append(im); } else pic.append(skeleton(it.kind));
+        x.onclick = async e => { e.stopPropagation(); if (!(await ask(`Do you really want to take off the ${it.label.toLowerCase()}?`))) return;
+          try { await it.off(); } catch (er) { console.warn(er); } setTimeout(refreshAll, 300); };
+        row.append(el('div', { class: 'wb-worn-card', title: it.label }, pic, x, el('span', { textContent: it.label })));
+      }
+    }
+    if (window.GRUG && GRUG.hydrate) document.querySelectorAll('.wb-worn-row').forEach(h => GRUG.hydrate(h));
+  }
+  // a small question in the middle of the screen: Yes / No (Escape or a tap outside is No)
+  function ask(text, yes = 'Yes', no = 'No') {
+    return new Promise(res => {
+      const box = el('div', { class: 'wb-ask', role: 'dialog', 'aria-modal': 'true' }), card = el('div', { class: 'wb-ask-card' }, el('p', { textContent: text }));
+      const y = el('button', { class: 'g-btn g-btn--primary', textContent: yes }), n = el('button', { class: 'g-btn g-btn--outline', textContent: no });
+      card.append(el('div', { class: 'wb-ask-btns' }, n, y)); box.append(card); document.body.append(box); requestAnimationFrame(() => box.classList.add('is-on')); y.focus();
+      const done = v => { box.classList.remove('is-on'); setTimeout(() => box.remove(), 200); removeEventListener('keydown', key, true); res(v); };
+      const key = e => { if (e.key === 'Escape') { e.preventDefault(); done(false); } };
+      addEventListener('keydown', key, true); y.onclick = () => done(true); n.onclick = () => done(false); box.onclick = e => { if (e.target === box) done(false); };
+    });
+  }
+  // Start fresh (Character, Body): everything off, back to her underwear
+  { const b = $('#startFresh'); if (b) b.onclick = async () => {
+      if (!(await ask('Take off all her clothes and accessories and start fresh?', 'Yes, start fresh', 'No'))) return;
+      for (const k of ['anklets', 'belt', 'shoes', 'bottom', 'top']) try { clothes.takeOff(k); } catch (e) {}
+      try { const A = studioAcc(); if (A && A.clear) { await A.clear(); rebuild(); } } catch (e) {}
+      setTimeout(refreshAll, 400); }; }
 
   // ---------- Body: one tab, a few groups ----------
   const BODY = [['skin', 'Skin'], ['shape', 'Shape'], ['legs', 'Legs and feet'], ['nails', 'Nails and toes']];
@@ -358,7 +413,7 @@ export function makeCatalog(ctx) {
   // the tab decides what the grey bar holds; Catalog / Customize decides which half of a tab shows
   let tab = 'all';
   function onTab(t) {
-    tab = t; $('#filterBtn').hidden = true; $('#filters').hidden = true; $('#filterBtn').classList.remove('is-on'); $('#subtabs').textContent = '';
+    tab = t; settle(380); $('#filterBtn').hidden = true; $('#filters').hidden = true; $('#filterBtn').classList.remove('is-on'); $('#subtabs').textContent = '';
     const both = !!document.querySelector(`.wb-pane[data-pane="${t}"].wb-both`);
     $('#modeSeg').style.visibility = both ? 'hidden' : '';
     const shop = document.body.dataset.mode === 'shop'; $('#subtabs').style.visibility = shop || both ? '' : 'hidden'; $('#filterBtn').style.visibility = shop ? '' : 'hidden';
