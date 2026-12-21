@@ -1,6 +1,7 @@
 """Draw the samples' pictures (grugtuber/samples/<slug>.webp) with GrugTuber's own 3D renderer, on a clear background.
 
     python3 src/grugtuber/previews.py        (after samples.py and build.py; needs Playwright and Chrome)
+    python3 src/grugtuber/previews.py maker- (only the samples whose slug starts with that)
 
 Serves the repo on a local port, opens grugtuber/app.html headless, loads each sample .tuber and renders the whole
 character facing three-quarters to the camera, standing in its idle pose."""
@@ -40,7 +41,9 @@ SHOT = """async (file) => {
 
 async def main():
     srv = serve(); port = srv.server_address[1]
-    rows = json.loads((APP / 'samples.json').read_text())
+    import sys
+    only = sys.argv[1] if len(sys.argv) > 1 else ''
+    rows = [r for r in json.loads((APP / 'samples.json').read_text()) if r['slug'].startswith(only)]
     async with async_playwright() as p:
         b = await p.chromium.launch(channel='chrome', args=['--enable-unsafe-swiftshader', '--use-angle=swiftshader'])
         pg = await (await b.new_context(viewport={'width': 900, 'height': 900})).new_page()

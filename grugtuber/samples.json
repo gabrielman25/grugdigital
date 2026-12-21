@@ -26,5 +26,33 @@
   "file": "samples/fantasy-01-sir-rowan.tuber",
   "preview": "samples/fantasy-01-sir-rowan.webp",
   "bytes": 944504
+ },
+ {
+  "slug": "maker-catgirl-mochi",
+  "name": "Mochi the Catgirl",
+  "file": "samples/maker-catgirl-mochi.tuber",
+  "preview": "samples/maker-catgirl-mochi.webp",
+  "bytes": 1262192
+ },
+ {
+  "slug": "maker-demon-vexa",
+  "name": "Vexa the Demon",
+  "file": "samples/maker-demon-vexa.tuber",
+  "preview": "samples/maker-demon-vexa.webp",
+  "bytes": 1314132
+ },
+ {
+  "slug": "maker-goth-raven",
+  "name": "Raven the Goth",
+  "file": "samples/maker-goth-raven.tuber",
+  "preview": "samples/maker-goth-raven.webp",
+  "bytes": 1068220
+ },
+ {
+  "slug": "maker-maid-clover",
+  "name": "Clover the Maid",
+  "file": "samples/maker-maid-clover.tuber",
+  "preview": "samples/maker-maid-clover.webp",
+  "bytes": 1296052
  }
 ]

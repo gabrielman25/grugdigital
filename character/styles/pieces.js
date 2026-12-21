@@ -26,12 +26,12 @@ export const KINDS = { ears: 'Ears', tail: 'Tail', horns: 'Horns', wings: 'Wings
 const NOUN = { ears: 'ears', tail: 'tail', horns: 'horns', wings: 'wings', headband: 'headband', bow: 'bow', clips: 'clips', choker: 'choker', apron: 'apron' };
 export const SHAPES = {
   ears: [['cat', 'Cat'], ['fox', 'Fox'], ['wolf', 'Wolf'], ['bunny', 'Bunny'], ['floppy', 'Floppy'], ['bear', 'Bear'], ['mouse', 'Mouse']],
-  tail: [['cat', 'Cat'], ['fox', 'Fox'], ['wolf', 'Wolf'], ['demon', 'Devil'], ['dragon', 'Dragon'], ['lion', 'Lion'], ['curly', 'Curly'], ['bunny', 'Bunny']],
+  tail: [['cat', 'Cat'], ['fox', 'Fox'], ['wolf', 'Wolf'], ['demon', 'Devil'], ['dragon', 'Dragon'], ['lion', 'Lion'], ['curly', 'Curly'], ['bunny', 'Bunny'], ['mermaid', 'Mermaid']],
   horns: [['devil', 'Devil'], ['ram', 'Ram'], ['oni', 'Oni'], ['swept', 'Swept'], ['small', 'Little'], ['unicorn', 'Unicorn'], ['antler', 'Antler']],
   wings: [['bat', 'Bat'], ['feather', 'Feather'], ['butterfly', 'Butterfly']],
   headband: [['frill', 'Frill'], ['lace', 'Lace'], ['ribbon', 'Ribbon']],
   bow: [['top', 'Top'], ['side', 'Side'], ['back', 'Back'], ['twin', 'Twin']],
-  clips: [['bat', 'Bat'], ['star', 'Star'], ['heart', 'Heart'], ['skull', 'Skull'], ['moon', 'Moon'], ['cross', 'Cross'], ['flower', 'Flower']],
+  clips: [['bat', 'Bat'], ['star', 'Star'], ['heart', 'Heart'], ['skull', 'Skull'], ['moon', 'Moon'], ['cross', 'Cross'], ['flower', 'Flower'], ['shell', 'Shell']],
   choker: [['plain', 'Plain'], ['spikes', 'Spiked'], ['studs', 'Studded'], ['ring', 'O-ring'], ['bell', 'Bell'], ['bow', 'Bow'], ['lace', 'Lace'], ['heart', 'Heart']],
   apron: [['frill', 'Frilly'], ['plain', 'Plain'], ['heart', 'Heart pocket']]
 };
@@ -346,6 +346,7 @@ export function makePieces(H) {
     moon: () => { const s = new T.Shape(); s.absarc(0, 0, 0.75, 0.5, TAU - 0.5, false); s.absarc(0.32, 0, 0.6, TAU - 0.95, 0.95, true); return s; },
     cross: () => poly([[-0.16, 0.8], [0.16, 0.8], [0.16, 0.35], [0.5, 0.35], [0.5, 0.05], [0.16, 0.05], [0.16, -0.8], [-0.16, -0.8], [-0.16, 0.05], [-0.5, 0.05], [-0.5, 0.35], [-0.16, 0.35]]),
     flower: () => poly(Array.from({ length: 60 }, (_, i) => { const a = i / 60 * TAU, r = 0.55 + 0.3 * Math.abs(Math.cos(a * 2.5)); return [Math.sin(a) * r, Math.cos(a) * r]; })),
+    shell: () => poly([[0, -0.75]].concat(Array.from({ length: 41 }, (_, i) => { const a = Math.PI * (0.12 + 0.76 * i / 40), r = 0.85 + 0.07 * Math.abs(Math.sin(i / 40 * Math.PI * 7)); return [-Math.cos(a) * r, Math.sin(a) * r - 0.2]; })).concat([[0.25, -0.62], [0, -0.75]])),
     skull: () => { const s = new T.Shape(); s.absarc(0, 0.15, 0.6, Math.PI * 1.2, Math.PI * 1.8 + TAU, false); s.lineTo(0.32, -0.6); s.lineTo(-0.32, -0.6); s.closePath();
       for (const [x, y, r] of [[-0.22, 0.12, 0.16], [0.22, 0.12, 0.16]]) { const h = new T.Path(); h.absarc(x, y, r, 0, TAU, true); s.holes.push(h); } return s; }
   };
@@ -414,7 +415,8 @@ export function makePieces(H) {
     cat: { r: u => 1 - 0.15 * u, th0: -0.75, tip: 'round' }, fox: { r: u => 0.55 + 1.7 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 0.98)), 0.7), th0: -0.6, tip: 'none', fluff: 0.5 },
     wolf: { r: u => 0.6 + 1.3 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 0.98)), 0.75), th0: -0.9, tip: 'none', fluff: 0.45 }, demon: { r: u => 0.55 * (1 - 0.6 * u), th0: -0.8, tip: 'spade' },
     dragon: { r: u => 1.5 * (1 - 0.85 * u) + 0.15, th0: -0.85, tip: 'none', spikes: 1 }, lion: { r: () => 0.45, th0: -0.8, tip: 'tuft' },
-    curly: { r: u => 0.55 * (1 - 0.3 * u), th0: -0.5, tip: 'round', curl: 2.4 }, bunny: { pom: 1 }
+    curly: { r: u => 0.55 * (1 - 0.3 * u), th0: -0.5, tip: 'round', curl: 2.4 }, bunny: { pom: 1 },
+    mermaid: { r: u => 1.7 * (1 - 0.72 * u) + 0.12, th0: -1.3, tip: 'fin', curl: 0.35 }
   };
   B.tail = (d) => {
     const S = TAIL[d.shape] || TAIL.cat, g = new T.Group(), o = new T.Vector3(0, fit.tailY, fit.tailZ + 0.01), R0 = 0.022 * d.thick, anim = [];
@@ -443,6 +445,9 @@ export function makePieces(H) {
     // bones[N] sits at the tail's end, so a tip piece is placed about it
     if (S.tip === 'round') at(mesh(new T.SphereGeometry(rad(1, 0) * 1.1, 12, 8), d.pat === 'tip' ? d.col3 : d.col));
     if (S.tip === 'tuft') { const tg = new T.IcosahedronGeometry(0.03 * d.thick, 2); tg.scale(1, 1.4, 1); tg.applyQuaternion(new T.Quaternion().setFromUnitVectors(Y, tan)); at(mesh(tg, d.col2), 0.02); }
+    if (S.tip === 'fin') {   // a mermaid's fluke: two lobes, flat across the tail's swing
+      const fn = new T.Shape(); fn.moveTo(0, -0.01); fn.quadraticCurveTo(0.07, 0.02, 0.11, 0.1); fn.quadraticCurveTo(0.05, 0.06, 0, 0.035); fn.quadraticCurveTo(-0.05, 0.06, -0.11, 0.1); fn.quadraticCurveTo(-0.07, 0.02, 0, -0.01);
+      const fg = flat(fn, 0.008), zA = new T.Vector3().crossVectors(X, tan).normalize(); fg.scale(d.thick, d.thick, 1); fg.applyMatrix4(new T.Matrix4().makeBasis(X, tan, zA)); at(mesh(fg, d.col2, { map: paint(d, d.col2, { tile: 18 }) }), -0.01); }
     if (S.tip === 'spade') {
       const sp = new T.Shape(); sp.moveTo(0, 0.07); sp.quadraticCurveTo(0.05, 0.025, 0.034, -0.004); sp.lineTo(0, 0.014); sp.lineTo(-0.034, -0.004); sp.quadraticCurveTo(-0.05, 0.025, 0, 0.07);
       const sg = flat(sp, 0.008), zA = new T.Vector3().crossVectors(X, tan).normalize(); sg.scale(d.thick, d.thick, 1); sg.applyMatrix4(new T.Matrix4().makeBasis(X, tan, zA)); at(mesh(sg, d.col2), -0.012); }

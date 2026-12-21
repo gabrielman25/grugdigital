@@ -24,7 +24,7 @@ const FRAME = {
   ears: { at: 'head', dy: 0.42, size: 0.6, yaw: 0.5, pitch: 0.18 }, horns: { at: 'head', dy: 0.4, size: 0.62, yaw: 0.5, pitch: 0.18 },
   headband: { at: 'head', dy: 0.36, size: 0.58, yaw: 0.4, pitch: 0.22 }, bow: { at: 'head', dy: 0.34, size: 0.64, yaw: 0.9, pitch: 0.18 },
   clips: { at: 'head', dy: 0.28, size: 0.56, yaw: 1.2, pitch: 0.1 }, choker: { at: 'neck', dy: 0.025, dz: 0.03, size: 0.27, yaw: 0.3, pitch: 0.1 },
-  tail: { at: 'hips', dy: -0.02, dz: -0.34, size: 1.0, yaw: 2.0, pitch: 0.15 }, wings: { at: 'chest', dy: 0.08, dz: -0.2, size: 1.25, yaw: 2.75, pitch: 0.12 },
+  tail: { at: 'hips', dy: -0.16, dz: -0.3, size: 1.25, yaw: 2.0, pitch: 0.15 }, wings: { at: 'chest', dy: 0.08, dz: -0.2, size: 1.25, yaw: 2.75, pitch: 0.12 },
   apron: { at: 'hips', dy: -0.18, size: 0.78, yaw: 0.3, pitch: 0.08 }
 };
 
@@ -39,7 +39,7 @@ export async function startStyles() {
 
   const pieces = makePieces(H);
   await pieces.ready;
-  const oc = window.__oc = { pieces, STYLES, PIECE, lastLook: null };
+  const oc = window.__oc = { pieces, STYLES, PIECE, lastLook: null, wearLook: (L, st, quiet) => wearLook(L, st, quiet) };   // wearLook: for scripts (src/grugtuber/maker_samples.py)
   let last = performance.now();
   const loop = now => { const dt = Math.min(0.1, (now - last) / 1000); last = now; try { pieces.tick(dt); } catch (e) {} requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
@@ -63,7 +63,11 @@ export async function startStyles() {
       await C().importDesign(designOf(L, st));
       if (L.shoes) Wp.setShoes(L.shoes);
       // the studio's glasses and headphones come off: a style's own pieces sit on the head
-      try { const A = Wp.studio().accessories; if (A && A.clear) { await A.clear(); Wp.rebuild(); } } catch (e) {}
+      // the studio's glasses and headphones come off (a style's own pieces sit on the head), and the look's own go on:
+      // "accessories" names them as the studio's catalogue does ({ eyewear: 'Retro Chunky Sunnies', earrings: … })
+      try { const A = Wp.studio().accessories; if (A && A.clear) { await A.clear();
+        for (const [k, name] of Object.entries(L.accessories || {})) { try { await A.wear(k, name); } catch (e) { console.warn('accessory', k, name, e.message); } }
+        Wp.rebuild(); } } catch (e) {}
       pieces.clear(); for (const id of L.pieces || []) if (PIECE[id]) pieces.wear(PIECE[id]);
       oc.lastLook = L.name;
       if (!quiet) toast(L.name);
@@ -117,7 +121,7 @@ export async function startStyles() {
   const styleOf = () => STYLES.find(s => s.id === cur);
   function itemOf(st, kind, n) {   // the style's named pieces of this kind first, then the endless made ones
     const named = st.pieces.filter(p => p.kind === kind).map(p => PIECE[p.id]);
-    return n < named.length ? named[n] : random(kind, hashOf(st.id + '|' + kind + '|' + (n - named.length)), { shapes: st.catalog.shapes[kind], colors: st.catalog.colors });
+    return n < named.length ? named[n] : random(kind, hashOf(st.id + '|' + kind + '|' + (n - named.length)), { shapes: st.catalog.shapes[kind], colors: st.catalog.colors, pats: st.catalog.pats });
   }
   function subtabs() {
     if (document.body.dataset.tab !== 'styles') return;

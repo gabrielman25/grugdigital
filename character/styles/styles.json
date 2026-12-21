@@ -978,6 +978,1405 @@
           }
         }
       }
+    },
+    {
+      "id": "beach",
+      "name": "Beach",
+      "colors": {
+        "dom": "#14a3a0",
+        "sec": "#fff6f2",
+        "acc": "#ff7a6b",
+        "light": "#fff6f2",
+        "dark": "#1b2a55",
+        "metal": "#d4af37"
+      },
+      "card": [
+        "#7fe3e6",
+        "#14a3a0"
+      ],
+      "sign": "beach-flower",
+      "catalog": {
+        "kinds": [
+          "clips",
+          "tail",
+          "choker",
+          "bow",
+          "headband"
+        ],
+        "colors": [
+          "#14a3a0",
+          "#4fd8e0",
+          "#f2d7a6",
+          "#ff7a6b",
+          "#ff4f8b",
+          "#fff36a",
+          "#ffffff",
+          "#2b62d9"
+        ],
+        "shapes": {
+          "clips": {
+            "flower": 4,
+            "shell": 3,
+            "star": 2,
+            "heart": 0.6
+          },
+          "tail": {
+            "mermaid": 4,
+            "cat": 0.5
+          },
+          "choker": {
+            "plain": 1,
+            "studs": 1,
+            "heart": 1,
+            "bow": 1
+          },
+          "bow": {
+            "side": 2,
+            "top": 1,
+            "twin": 1
+          },
+          "headband": {
+            "ribbon": 3,
+            "frill": 0.5
+          }
+        },
+        "pats": {
+          "plain": 4,
+          "tip": 1.5,
+          "rings": 1.5,
+          "spots": 1.2,
+          "pattern": 1.5
+        }
+      },
+      "pieces": [
+        {
+          "id": "beach-flower",
+          "name": "Hibiscus clip",
+          "kind": "clips",
+          "shape": "flower",
+          "col": "#ff4f8b",
+          "col2": "#fff36a",
+          "size": 1.3,
+          "count": 1
+        },
+        {
+          "id": "beach-shells",
+          "name": "Seashell clips",
+          "kind": "clips",
+          "shape": "shell",
+          "col": "#f2d7a6",
+          "col2": "#ffc2d6",
+          "count": 2
+        },
+        {
+          "id": "beach-mermaid",
+          "name": "Mermaid tail",
+          "kind": "tail",
+          "shape": "mermaid",
+          "col": "#14a3a0",
+          "col2": "#4fd8e0",
+          "pat": "pattern",
+          "patIdx": 158,
+          "col3": "#4fd8e0",
+          "length": 1.25,
+          "thick": 1.3,
+          "curl": 0.3,
+          "sway": 1.2
+        },
+        {
+          "id": "beach-starfish",
+          "name": "Starfish clip",
+          "kind": "clips",
+          "shape": "star",
+          "col": "#ff7a6b",
+          "col2": "#fff36a",
+          "size": 1.2
+        },
+        {
+          "id": "beach-shell-choker",
+          "name": "Shell choker",
+          "kind": "choker",
+          "shape": "heart",
+          "col": "#f2d7a6",
+          "col2": "#ffffff"
+        }
+      ],
+      "looks": [
+        {
+          "id": "beach-sunny",
+          "name": "Sunny day",
+          "top": {
+            "kind": "tank",
+            "main": "#fff36a",
+            "acc": "#ff7a6b",
+            "trim": "#ff7a6b",
+            "hem": true
+          },
+          "bottom": {
+            "kind": "shorts",
+            "main": "#4fd8e0",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "detail": "cuffs"
+          },
+          "under": "#ff7a6b",
+          "shoes": {
+            "kind": "sandals",
+            "upper": "#ff7a6b",
+            "sole": "#f2d7a6",
+            "platform": 0.2,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "beach-flower"
+          ],
+          "accessories": {
+            "eyewear": "Retro Chunky Sunnies"
+          }
+        },
+        {
+          "id": "beach-mermaid",
+          "name": "Mermaid",
+          "top": {
+            "kind": "crop",
+            "main": "#14a3a0",
+            "acc": "#4fd8e0",
+            "trim": "#4fd8e0",
+            "hem": true,
+            "pat": 158,
+            "patCol": "#4fd8e0",
+            "patPx": 30
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#14a3a0",
+            "acc": "#4fd8e0",
+            "trim": "#4fd8e0",
+            "shape": "aline",
+            "len": 0.5,
+            "flare": 0.3,
+            "pat": 158,
+            "patCol": "#4fd8e0",
+            "patPx": 34
+          },
+          "under": "#14a3a0",
+          "shoes": {
+            "kind": "none",
+            "upper": "#14a3a0",
+            "sole": "#14a3a0",
+            "platform": 0,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "beach-mermaid",
+            "beach-shells",
+            "beach-shell-choker"
+          ]
+        },
+        {
+          "id": "beach-surf",
+          "name": "Surf",
+          "top": {
+            "kind": "tee",
+            "main": "#2b62d9",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "detail": "stripes"
+          },
+          "bottom": {
+            "kind": "shorts",
+            "main": "#ff7a6b",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "detail": "sidestripe"
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "sneakers",
+            "upper": "#ffffff",
+            "sole": "#2b62d9",
+            "platform": 0.2,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "beach-starfish"
+          ],
+          "accessories": {
+            "eyewear": "Sport visor"
+          }
+        }
+      ]
+    },
+    {
+      "id": "halloween",
+      "name": "Halloween",
+      "colors": {
+        "dom": "#16161a",
+        "sec": "#f2801f",
+        "acc": "#7d3fc4",
+        "light": "#f4f4f2",
+        "dark": "#16161a",
+        "metal": "#c8ccd2"
+      },
+      "card": [
+        "#f2801f",
+        "#3a2a55"
+      ],
+      "sign": "hw-bat-wings",
+      "catalog": {
+        "kinds": [
+          "horns",
+          "wings",
+          "ears",
+          "tail",
+          "clips",
+          "choker"
+        ],
+        "colors": [
+          "#16161a",
+          "#f2801f",
+          "#7d3fc4",
+          "#9be338",
+          "#f4f4f2",
+          "#3a2a55",
+          "#c8232c"
+        ],
+        "shapes": {
+          "horns": {
+            "devil": 2,
+            "small": 2,
+            "ram": 1,
+            "oni": 1
+          },
+          "wings": {
+            "bat": 4,
+            "butterfly": 0.6
+          },
+          "ears": {
+            "cat": 3,
+            "wolf": 2,
+            "bunny": 0.5
+          },
+          "tail": {
+            "cat": 2,
+            "demon": 2,
+            "wolf": 1
+          },
+          "clips": {
+            "bat": 3,
+            "skull": 3,
+            "moon": 2,
+            "star": 1
+          },
+          "choker": {
+            "spikes": 2,
+            "ring": 1,
+            "lace": 1,
+            "studs": 1
+          }
+        }
+      },
+      "pieces": [
+        {
+          "id": "hw-bat-wings",
+          "name": "Bat wings",
+          "kind": "wings",
+          "shape": "bat",
+          "col": "#16161a",
+          "col2": "#7d3fc4",
+          "size": 0.8
+        },
+        {
+          "id": "hw-cat-ears",
+          "name": "Black cat ears",
+          "kind": "ears",
+          "shape": "cat",
+          "col": "#16161a",
+          "col2": "#f2801f"
+        },
+        {
+          "id": "hw-cat-tail",
+          "name": "Black cat tail",
+          "kind": "tail",
+          "shape": "cat",
+          "col": "#16161a",
+          "col2": "#16161a"
+        },
+        {
+          "id": "hw-skulls",
+          "name": "Skull clips",
+          "kind": "clips",
+          "shape": "skull",
+          "col": "#f4f4f2",
+          "col2": "#16161a",
+          "count": 2
+        },
+        {
+          "id": "hw-horns",
+          "name": "Little monster horns",
+          "kind": "horns",
+          "shape": "small",
+          "col": "#9be338",
+          "col2": "#3a2a55",
+          "pat": "tip",
+          "col3": "#7d3fc4",
+          "length": 1.3
+        },
+        {
+          "id": "hw-wolf-ears",
+          "name": "Werewolf ears",
+          "kind": "ears",
+          "shape": "wolf",
+          "col": "#6b4428",
+          "col2": "#c98a6b",
+          "size": 1.1
+        },
+        {
+          "id": "hw-wolf-tail",
+          "name": "Werewolf tail",
+          "kind": "tail",
+          "shape": "wolf",
+          "col": "#6b4428",
+          "col2": "#c98a6b",
+          "fluff": 0.8
+        },
+        {
+          "id": "hw-spike-choker",
+          "name": "Spiked choker",
+          "kind": "choker",
+          "shape": "spikes",
+          "col": "#16161a",
+          "col2": "#c8ccd2"
+        }
+      ],
+      "looks": [
+        {
+          "id": "hw-black-cat",
+          "name": "Black cat",
+          "top": {
+            "kind": "long",
+            "main": "#7d3fc4",
+            "acc": "#f2801f",
+            "trim": "#f2801f",
+            "hem": true,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#16161a",
+            "acc": "#f2801f",
+            "trim": "#f2801f",
+            "shape": "tiered",
+            "len": 0.35,
+            "flare": 0.5
+          },
+          "under": "#16161a",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#16161a",
+            "sole": "#f2801f",
+            "platform": 0.6,
+            "heel": 0,
+            "bootTop": 0.7
+          },
+          "pieces": [
+            "hw-cat-ears",
+            "hw-cat-tail",
+            "hw-skulls"
+          ],
+          "accessories": {
+            "earrings": "Cozy Bat Long Dangles"
+          }
+        },
+        {
+          "id": "hw-vampire",
+          "name": "Vampire",
+          "top": {
+            "kind": "long",
+            "main": "#16161a",
+            "acc": "#c8232c",
+            "trim": "#c8232c",
+            "detail": "chevron",
+            "hem": true,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "dress",
+            "main": "#16161a",
+            "acc": "#c8232c",
+            "trim": "#c8232c",
+            "shape": "pencil",
+            "len": 0.75,
+            "flare": 0.1,
+            "fit": 0.1
+          },
+          "under": "#16161a",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#16161a",
+            "sole": "#16161a",
+            "platform": 0.2,
+            "heel": 0.8,
+            "bootTop": 0.5
+          },
+          "pieces": [
+            "hw-bat-wings",
+            "hw-spike-choker"
+          ],
+          "accessories": {
+            "earrings": "Spooky Pearl Dangles"
+          }
+        },
+        {
+          "id": "hw-werewolf",
+          "name": "Werewolf",
+          "top": {
+            "kind": "tee",
+            "main": "#f2801f",
+            "acc": "#16161a",
+            "trim": "#16161a",
+            "pat": 99,
+            "patCol": "#16161a",
+            "patPx": 30
+          },
+          "bottom": {
+            "kind": "shorts",
+            "main": "#16161a",
+            "acc": "#f2801f",
+            "trim": "#f2801f",
+            "detail": "cuffs"
+          },
+          "under": "#16161a",
+          "shoes": {
+            "kind": "sneakers",
+            "upper": "#16161a",
+            "sole": "#f2801f",
+            "platform": 0.4,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "hw-wolf-ears",
+            "hw-wolf-tail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "july4",
+      "name": "4th of July",
+      "colors": {
+        "dom": "#1b2a55",
+        "sec": "#ffffff",
+        "acc": "#c8232c",
+        "light": "#ffffff",
+        "dark": "#1b2a55",
+        "metal": "#d4af37"
+      },
+      "card": [
+        "#c8232c",
+        "#1b2a55"
+      ],
+      "sign": "j4-stars",
+      "catalog": {
+        "kinds": [
+          "clips",
+          "bow",
+          "choker",
+          "headband",
+          "wings"
+        ],
+        "colors": [
+          "#c8232c",
+          "#ffffff",
+          "#1b2a55",
+          "#2b62d9",
+          "#d4af37"
+        ],
+        "shapes": {
+          "clips": {
+            "star": 5,
+            "heart": 1
+          },
+          "bow": {
+            "twin": 2,
+            "top": 2,
+            "side": 1,
+            "back": 1
+          },
+          "choker": {
+            "bow": 2,
+            "studs": 2,
+            "plain": 1,
+            "heart": 1
+          },
+          "headband": {
+            "ribbon": 3,
+            "frill": 1
+          },
+          "wings": {
+            "feather": 1
+          }
+        },
+        "pats": {
+          "plain": 3,
+          "rings": 2.5,
+          "spots": 1,
+          "pattern": 2.5,
+          "tip": 0.5
+        }
+      },
+      "pieces": [
+        {
+          "id": "j4-stars",
+          "name": "Star clips",
+          "kind": "clips",
+          "shape": "star",
+          "col": "#ffffff",
+          "col2": "#c8232c",
+          "count": 3
+        },
+        {
+          "id": "j4-bow",
+          "name": "Stars and stripes bow",
+          "kind": "bow",
+          "shape": "top",
+          "col": "#c8232c",
+          "col2": "#1b2a55",
+          "pat": "rings",
+          "col3": "#ffffff",
+          "size": 1.15
+        },
+        {
+          "id": "j4-twin",
+          "name": "Twin star bows",
+          "kind": "bow",
+          "shape": "twin",
+          "col": "#1b2a55",
+          "col2": "#ffffff",
+          "pat": "pattern",
+          "patIdx": 85,
+          "col3": "#ffffff"
+        },
+        {
+          "id": "j4-choker",
+          "name": "Star choker",
+          "kind": "choker",
+          "shape": "studs",
+          "col": "#1b2a55",
+          "col2": "#ffffff"
+        },
+        {
+          "id": "j4-headband",
+          "name": "Ribbon headband",
+          "kind": "headband",
+          "shape": "ribbon",
+          "col": "#c8232c",
+          "col2": "#ffffff",
+          "col3": "#1b2a55"
+        }
+      ],
+      "looks": [
+        {
+          "id": "j4-stars-stripes",
+          "name": "Stars and stripes",
+          "top": {
+            "kind": "tee",
+            "main": "#ffffff",
+            "acc": "#c8232c",
+            "trim": "#c8232c",
+            "detail": "stripes",
+            "hem": true
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#1b2a55",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "shape": "pleated",
+            "len": 0.32,
+            "flare": 0.5,
+            "pat": 85,
+            "patCol": "#ffffff",
+            "patPx": 26
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "sneakers",
+            "upper": "#ffffff",
+            "sole": "#c8232c",
+            "platform": 0.4,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "j4-bow",
+            "j4-choker"
+          ],
+          "accessories": {
+            "eyewear": "Bold shades"
+          }
+        },
+        {
+          "id": "j4-fireworks",
+          "name": "Fireworks",
+          "top": {
+            "kind": "crop",
+            "main": "#1b2a55",
+            "acc": "#ffffff",
+            "trim": "#c8232c",
+            "hem": true,
+            "pat": 86,
+            "patCol": "#ffffff",
+            "patPx": 28
+          },
+          "bottom": {
+            "kind": "shorts",
+            "main": "#c8232c",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "detail": "cuffs"
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#ffffff",
+            "sole": "#1b2a55",
+            "platform": 0.5,
+            "heel": 0,
+            "bootTop": 0.6
+          },
+          "pieces": [
+            "j4-stars",
+            "j4-twin"
+          ]
+        },
+        {
+          "id": "j4-picnic",
+          "name": "Picnic",
+          "top": {
+            "kind": "tank",
+            "main": "#c8232c",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "hem": true
+          },
+          "bottom": {
+            "kind": "dress",
+            "main": "#ffffff",
+            "acc": "#c8232c",
+            "trim": "#1b2a55",
+            "shape": "aline",
+            "len": 0.45,
+            "flare": 0.55,
+            "pat": 144,
+            "patCol": "#2b62d9",
+            "patPx": 24
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "sandals",
+            "upper": "#1b2a55",
+            "sole": "#ffffff",
+            "platform": 0.2,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "j4-headband"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "christmas",
+      "name": "Christmas",
+      "colors": {
+        "dom": "#c8232c",
+        "sec": "#ffffff",
+        "acc": "#1f8a4c",
+        "light": "#ffffff",
+        "dark": "#14573a",
+        "metal": "#d4af37"
+      },
+      "card": [
+        "#1f8a4c",
+        "#c8232c"
+      ],
+      "sign": "xm-antlers",
+      "catalog": {
+        "kinds": [
+          "horns",
+          "ears",
+          "choker",
+          "bow",
+          "clips",
+          "wings"
+        ],
+        "colors": [
+          "#c8232c",
+          "#1f8a4c",
+          "#ffffff",
+          "#d4af37",
+          "#14573a",
+          "#6b4428",
+          "#ff8a8a"
+        ],
+        "shapes": {
+          "horns": {
+            "antler": 4,
+            "small": 0.5
+          },
+          "ears": {
+            "floppy": 1.5,
+            "bear": 1,
+            "wolf": 1,
+            "bunny": 0.6
+          },
+          "choker": {
+            "bell": 4,
+            "bow": 2,
+            "plain": 1
+          },
+          "bow": {
+            "top": 2,
+            "back": 2,
+            "twin": 1
+          },
+          "clips": {
+            "star": 3,
+            "flower": 1,
+            "heart": 0.5
+          },
+          "wings": {
+            "feather": 3
+          }
+        }
+      },
+      "pieces": [
+        {
+          "id": "xm-antlers",
+          "name": "Reindeer antlers",
+          "kind": "horns",
+          "shape": "antler",
+          "col": "#6b4428",
+          "col2": "#6b4428",
+          "length": 1.2
+        },
+        {
+          "id": "xm-ears",
+          "name": "Reindeer ears",
+          "kind": "ears",
+          "shape": "wolf",
+          "col": "#6b4428",
+          "col2": "#c98a6b",
+          "size": 0.8,
+          "tilt": 0.9
+        },
+        {
+          "id": "xm-bell",
+          "name": "Jingle bell collar",
+          "kind": "choker",
+          "shape": "bell",
+          "col": "#c8232c",
+          "col2": "#d4af37"
+        },
+        {
+          "id": "xm-bow",
+          "name": "Gift bow",
+          "kind": "bow",
+          "shape": "top",
+          "col": "#c8232c",
+          "col2": "#d4af37",
+          "size": 1.2
+        },
+        {
+          "id": "xm-star",
+          "name": "Gold star clips",
+          "kind": "clips",
+          "shape": "star",
+          "col": "#d4af37",
+          "col2": "#ffffff",
+          "count": 2
+        },
+        {
+          "id": "xm-angel",
+          "name": "Angel wings",
+          "kind": "wings",
+          "shape": "feather",
+          "col": "#ffffff",
+          "col2": "#d4af37",
+          "size": 0.8
+        }
+      ],
+      "looks": [
+        {
+          "id": "xm-helper",
+          "name": "Santa's helper",
+          "top": {
+            "kind": "long",
+            "main": "#c8232c",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "hem": true,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "dress",
+            "main": "#c8232c",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "shape": "aline",
+            "len": 0.4,
+            "flare": 0.6
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#16161a",
+            "sole": "#16161a",
+            "platform": 0.3,
+            "heel": 0,
+            "bootTop": 0.55
+          },
+          "pieces": [
+            "xm-bell",
+            "xm-bow"
+          ],
+          "accessories": {
+            "earrings": "Candy Cane Dangles"
+          }
+        },
+        {
+          "id": "xm-reindeer",
+          "name": "Reindeer",
+          "top": {
+            "kind": "long",
+            "main": "#6b4428",
+            "acc": "#c98a6b",
+            "trim": "#c98a6b",
+            "hem": true,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "pants",
+            "main": "#6b4428",
+            "acc": "#c98a6b",
+            "trim": "#c98a6b",
+            "legs": "straight"
+          },
+          "under": "#c98a6b",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#c98a6b",
+            "sole": "#6b4428",
+            "platform": 0.4,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "xm-antlers",
+            "xm-ears",
+            "xm-bell"
+          ],
+          "accessories": {
+            "sound": "Merry Graphic Fluffy Earmuffs"
+          }
+        },
+        {
+          "id": "xm-angel",
+          "name": "Snow angel",
+          "top": {
+            "kind": "bell",
+            "main": "#ffffff",
+            "acc": "#d4af37",
+            "trim": "#d4af37",
+            "hem": true
+          },
+          "bottom": {
+            "kind": "dress",
+            "main": "#ffffff",
+            "acc": "#d4af37",
+            "trim": "#d4af37",
+            "shape": "tiered",
+            "len": 0.65,
+            "flare": 0.5
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "slippers",
+            "upper": "#ffffff",
+            "sole": "#d4af37",
+            "platform": 0.2,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "xm-angel",
+            "xm-star"
+          ],
+          "accessories": {
+            "necklaces": "Holly Bells Pearl Necklace"
+          }
+        }
+      ]
+    },
+    {
+      "id": "valentines",
+      "name": "Valentine's",
+      "colors": {
+        "dom": "#ff6fa8",
+        "sec": "#ffffff",
+        "acc": "#e8344f",
+        "light": "#fff0f4",
+        "dark": "#8b1e3f",
+        "metal": "#d4af37"
+      },
+      "card": [
+        "#ffc2d6",
+        "#e8344f"
+      ],
+      "sign": "vd-wings",
+      "catalog": {
+        "kinds": [
+          "clips",
+          "wings",
+          "choker",
+          "bow",
+          "ears",
+          "headband"
+        ],
+        "colors": [
+          "#ff6fa8",
+          "#e8344f",
+          "#ffc2d6",
+          "#ffffff",
+          "#8b1e3f",
+          "#d4af37"
+        ],
+        "shapes": {
+          "clips": {
+            "heart": 5,
+            "flower": 1,
+            "star": 0.5
+          },
+          "wings": {
+            "feather": 3,
+            "butterfly": 1
+          },
+          "choker": {
+            "heart": 3,
+            "bow": 2,
+            "lace": 1
+          },
+          "bow": {
+            "top": 2,
+            "twin": 2,
+            "back": 1
+          },
+          "ears": {
+            "bunny": 1,
+            "cat": 1,
+            "bear": 1
+          },
+          "headband": {
+            "frill": 1,
+            "ribbon": 1,
+            "lace": 1
+          }
+        },
+        "pats": {
+          "plain": 3,
+          "pattern": 2.5,
+          "spots": 1,
+          "tip": 1,
+          "rings": 0.6
+        }
+      },
+      "pieces": [
+        {
+          "id": "vd-wings",
+          "name": "Cupid wings",
+          "kind": "wings",
+          "shape": "feather",
+          "col": "#ffffff",
+          "col2": "#ffc2d6",
+          "size": 0.7
+        },
+        {
+          "id": "vd-hearts",
+          "name": "Heart clips",
+          "kind": "clips",
+          "shape": "heart",
+          "col": "#e8344f",
+          "col2": "#ff6fa8",
+          "count": 3
+        },
+        {
+          "id": "vd-choker",
+          "name": "Heart choker",
+          "kind": "choker",
+          "shape": "heart",
+          "col": "#ff6fa8",
+          "col2": "#e8344f"
+        },
+        {
+          "id": "vd-bow",
+          "name": "Heart bow",
+          "kind": "bow",
+          "shape": "top",
+          "col": "#ff6fa8",
+          "col2": "#e8344f",
+          "pat": "pattern",
+          "patIdx": 143,
+          "col3": "#ffffff",
+          "size": 1.15
+        }
+      ],
+      "looks": [
+        {
+          "id": "vd-cupid",
+          "name": "Cupid",
+          "top": {
+            "kind": "bell",
+            "main": "#ffffff",
+            "acc": "#ffc2d6",
+            "trim": "#ffc2d6",
+            "hem": true
+          },
+          "bottom": {
+            "kind": "dress",
+            "main": "#ffffff",
+            "acc": "#ff6fa8",
+            "trim": "#ff6fa8",
+            "shape": "tiered",
+            "len": 0.4,
+            "flare": 0.6
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "sandals",
+            "upper": "#ff6fa8",
+            "sole": "#ffffff",
+            "platform": 0.2,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "vd-wings",
+            "vd-hearts"
+          ],
+          "accessories": {
+            "earrings": "Cupid Heart Drop Earrings"
+          }
+        },
+        {
+          "id": "vd-sweetheart",
+          "name": "Sweetheart",
+          "top": {
+            "kind": "tee",
+            "main": "#ff6fa8",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "pat": 143,
+            "patCol": "#ffc2d6",
+            "patPx": 28,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#e8344f",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "shape": "pleated",
+            "len": 0.32,
+            "flare": 0.5
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "sneakers",
+            "upper": "#ffffff",
+            "sole": "#e8344f",
+            "platform": 0.4,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "vd-bow",
+            "vd-choker"
+          ],
+          "accessories": {
+            "eyewear": "Party hearts"
+          }
+        },
+        {
+          "id": "vd-letter",
+          "name": "Love letter",
+          "top": {
+            "kind": "long",
+            "main": "#e8344f",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "detail": "placket",
+            "hem": true,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#ffc2d6",
+            "acc": "#e8344f",
+            "trim": "#e8344f",
+            "shape": "aline",
+            "len": 0.4,
+            "flare": 0.5
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#8b1e3f",
+            "sole": "#8b1e3f",
+            "platform": 0.3,
+            "heel": 0.4,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "vd-hearts",
+            "vd-choker"
+          ],
+          "accessories": {
+            "necklaces": "Navy Love Letter Necklace"
+          }
+        }
+      ]
+    },
+    {
+      "id": "easter",
+      "name": "Easter",
+      "colors": {
+        "dom": "#c4a8f5",
+        "sec": "#fff6f2",
+        "acc": "#9df2c6",
+        "light": "#fff6f2",
+        "dark": "#6b4428",
+        "metal": "#d4af37"
+      },
+      "card": [
+        "#9df2c6",
+        "#c4a8f5"
+      ],
+      "sign": "ea-ears",
+      "catalog": {
+        "kinds": [
+          "ears",
+          "tail",
+          "clips",
+          "bow",
+          "headband",
+          "choker"
+        ],
+        "colors": [
+          "#c4a8f5",
+          "#9df2c6",
+          "#fff36a",
+          "#ffc2d6",
+          "#7cc4ff",
+          "#fff6f2",
+          "#ffffff"
+        ],
+        "shapes": {
+          "ears": {
+            "bunny": 4,
+            "floppy": 3
+          },
+          "tail": {
+            "bunny": 5
+          },
+          "clips": {
+            "flower": 4,
+            "star": 1,
+            "heart": 1
+          },
+          "bow": {
+            "top": 1,
+            "twin": 2,
+            "side": 1
+          },
+          "headband": {
+            "frill": 1,
+            "ribbon": 2
+          },
+          "choker": {
+            "bow": 2,
+            "plain": 1,
+            "heart": 1
+          }
+        },
+        "pats": {
+          "plain": 3,
+          "tip": 2,
+          "spots": 2,
+          "pattern": 1.5,
+          "rings": 1
+        }
+      },
+      "pieces": [
+        {
+          "id": "ea-ears",
+          "name": "Bunny ears",
+          "kind": "ears",
+          "shape": "bunny",
+          "col": "#ffffff",
+          "col2": "#ffc2d6",
+          "size": 1.1,
+          "spread": 0.35
+        },
+        {
+          "id": "ea-floppy",
+          "name": "Floppy bunny ears",
+          "kind": "ears",
+          "shape": "floppy",
+          "col": "#c98a6b",
+          "col2": "#ffc2d6",
+          "droop": 0.8
+        },
+        {
+          "id": "ea-tail",
+          "name": "Bunny tail",
+          "kind": "tail",
+          "shape": "bunny",
+          "col": "#ffffff",
+          "col2": "#ffffff"
+        },
+        {
+          "id": "ea-flowers",
+          "name": "Daisy clips",
+          "kind": "clips",
+          "shape": "flower",
+          "col": "#ffffff",
+          "col2": "#fff36a",
+          "count": 2
+        },
+        {
+          "id": "ea-bow",
+          "name": "Pastel bow",
+          "kind": "bow",
+          "shape": "twin",
+          "col": "#9df2c6",
+          "col2": "#c4a8f5"
+        }
+      ],
+      "looks": [
+        {
+          "id": "ea-bunny",
+          "name": "Bunny",
+          "top": {
+            "kind": "tee",
+            "main": "#ffc2d6",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#ffffff",
+            "acc": "#ffc2d6",
+            "trim": "#ffc2d6",
+            "shape": "tiered",
+            "len": 0.36,
+            "flare": 0.6,
+            "pat": 144,
+            "patCol": "#ffc2d6",
+            "patPx": 22
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "sneakers",
+            "upper": "#ffc2d6",
+            "sole": "#ffffff",
+            "platform": 0.4,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "ea-ears",
+            "ea-tail"
+          ]
+        },
+        {
+          "id": "ea-garden",
+          "name": "Spring garden",
+          "top": {
+            "kind": "bell",
+            "main": "#9df2c6",
+            "acc": "#fff36a",
+            "trim": "#ffffff",
+            "hem": true
+          },
+          "bottom": {
+            "kind": "dress",
+            "main": "#9df2c6",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "shape": "aline",
+            "len": 0.45,
+            "flare": 0.5,
+            "pat": 138,
+            "patCol": "#ffffff",
+            "patPx": 30
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "sandals",
+            "upper": "#fff36a",
+            "sole": "#ffffff",
+            "platform": 0.2,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "ea-flowers",
+            "ea-bow"
+          ],
+          "accessories": {
+            "earrings": "Flower Dangles"
+          }
+        },
+        {
+          "id": "ea-chocolate",
+          "name": "Chocolate bunny",
+          "top": {
+            "kind": "long",
+            "main": "#6b4428",
+            "acc": "#c98a6b",
+            "trim": "#fff36a",
+            "hem": true,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "shorts",
+            "main": "#c98a6b",
+            "acc": "#6b4428",
+            "trim": "#6b4428",
+            "detail": "cuffs"
+          },
+          "under": "#c98a6b",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#6b4428",
+            "sole": "#c98a6b",
+            "platform": 0.4,
+            "heel": 0,
+            "bootTop": 0.5
+          },
+          "pieces": [
+            "ea-floppy",
+            "ea-tail"
+          ]
+        }
+      ]
     }
   ]
 }

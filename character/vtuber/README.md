@@ -17,7 +17,8 @@ the style picked last (`?keep` keeps the new body's default character instead).
 
 ## The Styles tab
 
-- **Catalog**: the four style cards, then a chip for **Looks** and one per kind the style offers. Looks are whole
+- **Catalog**: the style cards (ten in December 2026: Goth, Catgirl, Demon, Maid, Beach, Halloween, 4th of July,
+  Christmas, Valentine's, Easter), then a chip for **Looks** and one per kind the style offers. Looks are whole
   outfits (made clothes, shoes, pieces); a kind's grid is endless (the style's named pieces, then made ones).
   **Every picture is her wearing it**, shot by the editor's own camera off screen (`__wip.shoot`, framed per kind by
   `FRAME`) through the editor's job queue (`__wip.schedule`), so she stays smooth while the grid fills in. A look's
@@ -25,7 +26,8 @@ the style picked last (`?keep` keeps the new body's default character instead).
   `pieces.preview`).
 - **Fine-tune selection**: each piece she wears with its shape, three colours (the style's and neutrals, or any colour),
   pattern and pattern tile, its sliders and Fit. Changes are drawn as you go.
-- A look takes off the studio's glasses and headphones (the style's own pieces sit on the head).
+- A look takes off the studio's glasses and headphones (the style's own pieces sit on the head) and puts on the ones it
+  names (`accessories` in `styles.json`: sunglasses for the beach, bat earrings for Halloween, earmuffs for the reindeer).
 
 ## The files
 
@@ -49,3 +51,9 @@ Both pass the Khronos glTF validator with no errors (December 2026: about 1.3 MB
 
 Test after a change: every style's looks and a few pieces of each kind on her (front and back), the Fine-tune sliders,
 Export / Import with pieces on, both downloads (validate them), Go live, and the page at 390 px wide.
+
+## GrugTuber's samples
+
+Four of GrugTuber's free 3D characters come from here (Mochi the Catgirl, Vexa the Demon, Raven the Goth, Clover the
+Maid): `python3 src/grugtuber/maker_samples.py` makes them in this page headless with the same `.tuber` writer, and
+`python3 src/grugtuber/previews.py maker-` draws their pictures. Change the characters there.

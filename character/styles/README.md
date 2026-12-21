@@ -1,12 +1,13 @@
 # Style pieces (`character/styles/`)
 
-The one source for the character styles and their pieces, worn by the new body on the VTuber & 3D Character Maker
+The one source for the character styles (Goth, Catgirl, Demon, Maid, Beach, Halloween, 4th of July, Christmas,
+Valentine's, Easter) and their pieces, worn by the new body on the VTuber & 3D Character Maker
 (`/character/vtuber/`). Nothing here is copied into an app: the page reads `styles.json` and makes every piece with
 `pieces.js`.
 
 | File | What it is |
 | --- | --- |
-| `styles.json` | the four styles (Goth, Catgirl, Demon, Maid): `colors` (the looks' palette), `card` (the style card's colours), `catalog` (the kinds of piece it offers, how often each shape comes up, the colours they are made in), `pieces` (named designs, used by the looks) and `looks` (made-clothes designs, shoes and named pieces) |
+| `styles.json` | the styles: `colors` (the looks' palette), `card` (the style card's colours), `catalog` (the kinds of piece it offers, how often each shape comes up, the colours they are made in), `pieces` (named designs, used by the looks) and `looks` (made-clothes designs, shoes, named pieces, and `accessories`: the studio's own glasses, earrings, necklaces, headphones or bags by their catalogue names, e.g. `{ "eyewear": "Retro Chunky Sunnies" }`) |
 | `pieces.js` | the engine: `random(kind, seed, recipe)` makes a design, `makePieces(page)` wears designs on her (`wear`, `remove`, `clear`, `preview`, `refit`, `tick`, `poseAt`, `animated`) |
 
 ## A design
@@ -18,12 +19,12 @@ Plain data, saved in the character's file under `oc.pieces` and drawn again the 
 | kind | shapes | sliders (`PARAMS`) |
 | --- | --- | --- |
 | ears | cat, fox, wolf, bunny, floppy, bear, mouse | size, width, tilt out, lean back, floppy, apart |
-| tail | cat, fox, wolf, devil, dragon, lion, curly, bunny (a pom-pom) | length, thickness, curl, wave, fluff, lean, sway |
+| tail | cat, fox, wolf, devil, dragon, lion, curly, bunny (a pom-pom), mermaid (with a fluke) | length, thickness, curl, wave, fluff, lean, sway |
 | horns | devil, ram, oni, swept, little, unicorn, antler | length, thickness, curl, out, back, ridges |
 | wings | bat, feather, butterfly | size, open, droop, flap |
 | headband | frill, lace, ribbon (with a bow) | frill, scallops |
 | bow | top, side, back, twin | size, round, tails |
-| clips | bat, star, heart, skull, moon, cross, flower | size, how many |
+| clips | bat, star, heart, skull, moon, cross, flower, shell | size, how many |
 | choker | plain, spiked, studded, O-ring, bell, bow, lace, heart | width, charm |
 | apron | frilly, plain, heart pocket | length, width |
 
@@ -48,5 +49,5 @@ studio as the clothes do). Each piece paints its own picture from these.
 
 Piece n of a kind in a style is the style's named pieces of that kind, then `random(kind, hash(style|kind|n), recipe)`:
 the same card always shows the same piece, and the list never ends. To add a style, a shape weight or a colour, change
-`styles.json`; to add a shape or a kind, add it to `SHAPES`, `PARAMS` and `DEF` in `pieces.js` and to the builder for
+`styles.json` (a recipe can also weight the patterns: `catalog.pats`); to add a shape or a kind, add it to `SHAPES`, `PARAMS` and `DEF` in `pieces.js` and to the builder for
 its kind (`B.<kind>`), then to a recipe.

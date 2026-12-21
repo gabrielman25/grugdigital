@@ -3,7 +3,7 @@ body[data-tab=styles]{--cat:var(--g-purple-glow);--cat-soft:#f3e8ff}
 .wb-tabs button[data-tab=styles]{background:#f3e8ff;--tabc:var(--g-purple-glow)}
 body[data-tab=styles] .wb-tabs button.is-on{color:#1F1A17}
 #ocStyles{display:flex;flex-direction:column;gap:.7rem;padding-bottom:1rem}
-.oc-styles{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}
+.oc-styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.4rem,1fr));gap:.6rem}
 .oc-style{display:flex;flex-direction:column;align-items:stretch;gap:.35rem;border:0;padding:0;background:none;cursor:pointer;font-family:var(--g-font);text-align:center}
 .oc-style .oc-pic{aspect-ratio:1;border-radius:.9rem;overflow:hidden;display:grid;place-items:center;background:var(--g-surface-2);transition:transform .15s}
 .oc-style .oc-pic canvas{width:100%;height:100%;display:block}
@@ -14,7 +14,7 @@ body[data-tab=styles] .wb-tabs button.is-on{color:#1F1A17}
 .oc-busy{z-index:60}
 .oc-busy .wb-loader-bar i{transition:width .3s}
 .wb-io{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end}
-@media (max-width:760px){.oc-styles{gap:.4rem}.wb-io{flex-wrap:nowrap;gap:.3rem}
+@media (max-width:760px){.oc-styles{gap:.4rem;grid-template-columns:repeat(5,1fr)}.oc-style b{font-size:.72rem}.wb-io{flex-wrap:nowrap;gap:.3rem}
 .wb-io .g-btn:not(#tuberLive){font-size:0;gap:0;padding-inline:.55rem}.wb-io .g-btn:not(#tuberLive) svg,.wb-io .g-btn:not(#tuberLive) i{width:1.05rem;height:1.05rem;font-size:1rem}}
 #ocStyles .wb-card .wb-pic img{width:100%;height:100%;object-fit:cover;display:block}
 .oc-style .oc-pic{padding:.3rem}.oc-style .oc-pic img{width:100%;height:100%;object-fit:cover;display:block;border-radius:.65rem}

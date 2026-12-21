@@ -207,4 +207,7 @@ if __name__ == '__main__':
             strip = Image.new('RGBA', (512 * 4, FACE_H), 'white')
             for i, k in enumerate(FACES): strip.alpha_composite(f[k].crop((0, 0, 512, FACE_H)), (512 * i, 0))
             strip.save(f'/tmp/faces-{slug}.png')
+    # keep the samples other scripts wrote (maker_samples.py: the VTuber & 3D Character Maker's), after these
+    old = json.loads((OUT.parent / 'samples.json').read_text()) if (OUT.parent / 'samples.json').exists() else []
+    rows += [r for r in old if r['slug'] not in PICKS and not any(r['slug'] == x['slug'] for x in rows)]
     (OUT.parent / 'samples.json').write_text(json.dumps(rows, indent=1) + '\n')

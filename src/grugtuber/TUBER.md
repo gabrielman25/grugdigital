@@ -11,7 +11,8 @@ In both apps the face follows the mic (talk) and blinks. Character packs are fol
 
 Who writes them: GrugTuber's **Save** (2D, or the 3D one in use), the Avatar Maker's **GrugTuber VTuber (.tuber)**
 download (3D, `src/avatar-maker/app.js`), `src/grugtuber/samples.py` (the free 3D samples), and the VTuber & 3D
-Character Maker's **.tuber** and **Go live** (3D, kind `rig`: `character/vtuber/tuber.js`).
+Character Maker's **.tuber** and **Go live** (3D, kind `rig`: `character/vtuber/tuber.js`; four of the samples come from
+it through `src/grugtuber/maker_samples.py`).
 Who reads them: GrugTuber (`readTuber` in `app.template.html`, `load3` in `three-mode.js`) and the Wizard Arcade
 (the `tuber` script in `src/wizard-arcade/wizard-arcade.html`). Change this page with any of them.
 
