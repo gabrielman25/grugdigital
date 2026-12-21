@@ -34,17 +34,34 @@ export function makeCatalog(ctx) {
   // ---------- the endless grid ----------
   // src: { next(count) → Promise<items>, pic(item, box), pick(item), on(item) }
   const thumbQ = []; let thumbBusy = false;
+  // an accessory's picture cropped to the piece, so a small thing (earrings, headphones) fills the card
+  function fill(url) {
+    return new Promise(res => { const im = new Image(); im.onload = () => {
+      try { const w = im.width, h = im.height, c = el('canvas', { width: w, height: h }), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+        const d = x.getImageData(0, 0, w, h).data, bg = [d[0], d[1], d[2], d[3]]; let x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const k = (y * w + i) * 4;
+          const diff = bg[3] < 20 ? d[k + 3] > 20 : Math.abs(d[k] - bg[0]) + Math.abs(d[k + 1] - bg[1]) + Math.abs(d[k + 2] - bg[2]) > 30;
+          if (diff) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+        if (x1 < 0) return res(url);
+        const side = Math.max(x1 - x0, y1 - y0) * 1.18 + 4, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, o = el('canvas', { width: 176, height: 176 }), ox = o.getContext('2d');
+        ox.fillStyle = bg[3] < 20 ? '#ecebe7' : `rgb(${bg[0]},${bg[1]},${bg[2]})`; ox.fillRect(0, 0, 176, 176);
+        ox.drawImage(im, cx - side / 2, cy - side / 2, side, side, 0, 0, 176, 176); res(o.toDataURL('image/webp', 0.85));
+      } catch (e) { res(url); } }; im.onerror = () => res(url); im.src = url; });
+  }
+  const ready = () => document.body.classList.contains('wb-ready');   // nothing is pictured until the loading screen has gone
+  window.addEventListener('wip:ready', () => { setTimeout(pumpShots, 600); setTimeout(pumpThumbs, 900); setTimeout(pumpAnims, 900); });
   function pumpThumbs() {
-    if (thumbBusy || !thumbQ.length) return; thumbBusy = true;
+    if (!ready() || thumbBusy || !thumbQ.length) return; thumbBusy = true;
     const [fn, box] = thumbQ.shift();
     if (!box.isConnected) { thumbBusy = false; return pumpThumbs(); }
-    Promise.resolve(fn()).then(url => { if (url && box.isConnected) show(box, url); })
-      .catch(() => {}).finally(() => { thumbBusy = false; setTimeout(pumpThumbs, 8); });
+    Promise.resolve(fn()).then(fill).then(url => { if (url && box.isConnected) show(box, url); })
+      .catch(() => {}).finally(() => { thumbBusy = false; setTimeout(pumpThumbs, 60); });
   }
   // made pieces are pictured on her: a few at a time, put on and shot off screen (shootBatch), tiles on screen first
   const shotQ = [], shotCache = new Map(); let shotBusy = false;
   const keyOf = it => it.cat + '|' + it.n;
   function pumpShots() {
+    if (!ready()) return;
     if (shotBusy) return;
     for (let i = shotQ.length - 1; i >= 0; i--) { const [it, box] = shotQ[i], u = shotCache.get(keyOf(it)); if (!box.isConnected) shotQ.splice(i, 1); else if (u) { shotQ.splice(i, 1); show(box, u); } }
     if (!shotQ.length) return;
@@ -62,10 +79,12 @@ export function makeCatalog(ctx) {
   const show = (box, url) => { if (box.querySelector('img:not(.wb-skel)')) return; box.textContent = ''; const im = new Image(); im.alt = ''; im.src = url; box.append(im); };
   // until a card's own picture comes, it shows her body in plain grey, framed the way the picture will be
   // (feet for shoes and anklets, the torso for tops…): rendered once, a little after the editor starts
+  // the small picture in the corner of each card: what kind of thing it is (the brand kit's icons)
+  const ICON_OF = { tops: 'shirt', bottoms: 'pants', dresses: 'shirt', shoes: 'boots', anklets: 'ring', belts: 'key', keychains: 'key', eyewear: 'glasses', sound: 'headphones', earrings: 'ring_with_gem', necklaces: 'gem', purses: 'shopping_bag', back: 'sword' };
   const KIND_OF = { tops: 'top', bottoms: 'legs', dresses: 'dress', shoes: 'feet', anklets: 'ankles', belts: 'waist', keychains: 'waist', eyewear: 'head', sound: 'head', earrings: 'head', necklaces: 'top', purses: 'full', back: 'full', anim: 'full' };
   const BLANK = {}, BLANK_KINDS = ['top', 'legs', 'dress', 'feet', 'ankles', 'waist', 'head', 'full'];
   function makeBlanks() {
-    if (!ctx.shootBlanks || $('#status').textContent) return setTimeout(makeBlanks, 500);   // waits for her head
+    if (!ctx.shootBlanks || !ready() || $('#status').textContent) return setTimeout(makeBlanks, 500);   // after the loading screen, with her head on
     let urls = null; try { urls = ctx.shootBlanks(BLANK_KINDS); } catch (e) { console.warn(e); }
     if (!urls || urls.some(u => !u)) { if ((makeBlanks.tries = (makeBlanks.tries || 0) + 1) < 12) return setTimeout(makeBlanks, 1500); if (!urls) return; }   // the clothes' colours may not have loaded yet
     BLANK_KINDS.forEach((k, i) => { if (urls[i]) BLANK[k] = urls[i]; });
@@ -88,11 +107,13 @@ export function makeCatalog(ctx) {
       if (host._token !== token) return;
       if (!items.length) { done = true; sentinel.textContent = cards.length ? '' : 'Nothing here yet'; }
       for (const it of items) {
-        const pic = el('div', { class: 'wb-pic' }), b = el('button', { class: 'wb-card', title: it.name }, pic, el('span', { class: 'wb-name', textContent: it.name }), el('span', { class: 'wb-sub', textContent: src.sub ? src.sub(it) : '' }));
+        const pic = el('div', { class: 'wb-pic' }), ic = ICON_OF[it.cat || it.dept], wrap = el('div', { class: 'wb-picwrap' }, pic);
+        if (ic) wrap.append(el('span', { class: 'wb-badge', innerHTML: `<i data-g-icon="${ic}"></i>` }));
+        const b = el('button', { class: 'wb-card', title: it.name }, wrap, el('span', { class: 'wb-name', textContent: it.name }), el('span', { class: 'wb-sub', textContent: src.sub ? src.sub(it) : '' }));
         b.onclick = async () => { b.classList.add('is-busy'); try { await src.pick(it); } catch (e) { toast(String(e.message || e).slice(0, 100)); } b.classList.remove('is-busy'); refreshAll(); };
         host.insertBefore(b, sentinel); cards.push([b, it]); src.pic(it, pic);
       }
-      mark(); busy = false;
+      mark(); busy = false; if (window.GRUG && GRUG.hydrate) GRUG.hydrate(host);
       const pane = host.closest('.wb-pane'), r = sentinel.getBoundingClientRect(), pr = pane.getBoundingClientRect();
       if (!done && host.offsetParent && r.height !== undefined && r.top < pr.bottom + 400 && cards.length < 400) more();   // only while the grid shows
     }
@@ -104,11 +125,21 @@ export function makeCatalog(ctx) {
   function refreshAll() { for (const g of grids) g._mark && g._mark(); drawWearing(); }
 
   // ---------- sources ----------
+  // tapping a piece she has on puts back what she had on before it (pink headphones -> white -> tap white again -> pink)
+  const SLOT_OF = { tops: 'top', bottoms: 'bottom', dresses: 'bottom', shoes: 'shoes', anklets: 'anklets', belts: 'belt', keychains: 'belt' };
+  const before = {};
+  async function madePick(it) {
+    const slot = SLOT_OF[it.cat] || it.cat, key = it.cat + ':' + it.n, b = before[slot];
+    if (cc.isOn(it) && b && b.key === key) { delete before[slot]; clothes.restore(b.snap, slot); return; }
+    before[slot] = { key, snap: clothes.snapshot() };
+    if (it.cat === 'dresses') before.top = before[slot];
+    return cc.wear(it);
+  }
   // made pieces from clothes.js
   function madeSource(cat, f) {
     let n = 0;
     return { async next(k) { const r = await cc.find(cat, n, k, f); n = r.next; return r.items; },
-      pic(it, box) { box.append(skeleton(KIND_OF[it.cat])); shotQ.push([it, box]); pumpShots(); }, pick: it => cc.wear(it), on: it => cc.isOn(it), sub: it => SUB_OF[it.cat] || '' };
+      pic(it, box) { box.append(skeleton(KIND_OF[it.cat])); shotQ.push([it, box]); pumpShots(); }, pick: madePick, on: it => cc.isOn(it), sub: it => SUB_OF[it.cat] || '' };
   }
   const SUB_OF = { tops: 'Top', bottoms: 'Bottom', dresses: 'Dress', shoes: 'Shoes', belts: 'Belt', keychains: 'Keychain', anklets: 'Anklet', eyewear: 'Glasses', sound: 'Headphones', earrings: 'Earrings', necklaces: 'Necklace', purses: 'Bag', back: 'Sword' };
   // the studio's accessories
@@ -116,12 +147,15 @@ export function makeCatalog(ctx) {
     let n = 0;
     return { async next(k) { const A = accApi(); if (!A) throw new Error('The accessories are still loading'); const r = await A.find(dept, n, k, f); n = r.next; return r.items; },
       pic(it, box) { box.append(skeleton(KIND_OF[it.dept])); thumbQ.push([() => accApi().thumb(it.dept, it.n), box]); pumpThumbs(); },
-      async pick(it) { const S = studioAcc(); const w = frame().GrugAcc.worn(); if (w[it.dept] && w[it.dept].name === it.name) await S.remove(it.dept); else await S.wear(it.dept, it.n); rebuild(); },
+      async pick(it) { const S = studioAcc(), w = frame().GrugAcc.worn(), cur = w[it.dept] && w[it.dept].name, b = before['acc:' + it.dept];
+        if (cur === it.name) { delete before['acc:' + it.dept]; if (b && b.name) await S.wear(it.dept, b.name); else await S.remove(it.dept); }
+        else { before['acc:' + it.dept] = { name: cur || null }; await S.wear(it.dept, it.n); }
+        rebuild(); },
       on(it) { const W = frame(); const w = W && W.GrugAcc ? W.GrugAcc.worn() : {}; return w[it.dept] && w[it.dept].name === it.name; }, sub: it => SUB_OF[it.dept] || '' };
   }
   // several sources taking turns
   function mixed(list) {
-    return { async next(k) { const per = Math.max(2, Math.ceil(k / list.length)), got = await Promise.all(list.map(s => s.next(per))), out = [];
+    return { async next(k) { const per = Math.max(2, Math.ceil(k / list.length)), got = await Promise.all(list.map(s => s.next(per).catch(() => []))), out = [];   // a source still loading just sits a turn out
         for (let i = 0; i < per; i++) for (const g of got) if (g[i]) out.push(Object.assign(g[i], { _src: list[got.indexOf(g)] }));
         return out; },
       pic: (it, box) => it._src.pic(it, box), pick: it => it._src.pick(it), on: it => it._src.on(it), sub: it => it._src.sub ? it._src.sub(it) : '' };
@@ -143,6 +177,21 @@ export function makeCatalog(ctx) {
   function drawClothGrid() {
     const f = { kind: cl.kind, col: cl.col }, g = $('#clothGrid'); grids.add(g);
     grid(g, cl.cat === 'all' ? mixed(['tops', 'bottoms', 'dresses', 'shoes'].map(c => madeSource(c, { col: cl.col }))) : madeSource(cl.cat, f));
+  }
+
+  // ---------- All: clothes and accessories in one endless grid ----------
+  const al = { cat: 'all', col: null };
+  const ALL_CATS = [['all', 'Everything'], ['clothing', 'Clothing'], ['accessories', 'Accessories']];
+  function drawAll() {
+    chips($('#subtabs'), ALL_CATS, al.cat, v => { al.cat = v; drawAll(); }, '');
+    $('#filterBtn').hidden = false; $('#kindRow').hidden = true;
+    colourRow($('#colourRow'), al.col, v => { al.col = v; drawAllGrid(); });
+    drawAllGrid();
+  }
+  function drawAllGrid() {
+    const g = $('#allGrid'); grids.add(g); const f = { col: al.col };
+    const clothesL = ['tops', 'bottoms', 'dresses', 'shoes'].map(c => madeSource(c, f)), accL = ['eyewear', 'necklaces', 'purses', 'sound', 'earrings', 'belts', 'keychains', 'anklets'].map(id => srcOf(id, f));
+    grid(g, mixed(al.cat === 'clothing' ? clothesL : al.cat === 'accessories' ? accL : [clothesL[0], accL[0], clothesL[1], accL[1], clothesL[2], accL[2], clothesL[3], accL[3], accL[4], accL[5], accL[6], accL[7]]));
   }
 
   // ---------- Accessories ----------
@@ -205,7 +254,7 @@ export function makeCatalog(ctx) {
   function drawAnims() {
     const host = $('#animGrid'); if (!host) return; host.textContent = ''; grids.add(host);
     const C = ctx.clips(), cards = [];
-    for (const [id, c] of [['none', null], ...Object.entries(C)]) {
+    for (const [id, c] of [['none', null], ...Object.entries(C).filter(([, c]) => !c.hidden)]) {
       const pic = el('div', { class: 'wb-pic' }), label = id === 'none' ? 'Still' : (c.label || id[0].toUpperCase() + id.slice(1));
       const b = el('button', { class: 'wb-card' }, pic, el('span', { class: 'wb-name', textContent: label }), el('span', { class: 'wb-sub', textContent: !c ? 'Stand still' : c.loop ? 'Loops' : 'Once' }));
       pic.append(skeleton('full'));
@@ -217,6 +266,7 @@ export function makeCatalog(ctx) {
   }
   const animQ = [], animCache = new Map(); let animBusy = false;
   function pumpAnims() {
+    if (!ready()) return;
     if (animBusy || !animQ.length) return; animBusy = true;
     if ($('#status').textContent && (pumpAnims.n = (pumpAnims.n || 0) + 1) < 20) { setTimeout(() => { animBusy = false; pumpAnims(); }, 400); return; }   // wait a little while her head is being rebuilt
     setTimeout(() => { const [id, p, box] = animQ.shift(); let u = animCache.get(id);
@@ -254,13 +304,14 @@ export function makeCatalog(ctx) {
   }
 
   // the tab decides what the grey bar holds; Catalog / Customize decides which half of a tab shows
-  let tab = 'clothes';
+  let tab = 'all';
   function onTab(t) {
     tab = t; $('#filterBtn').hidden = true; $('#filters').hidden = true; $('#filterBtn').classList.remove('is-on'); $('#subtabs').textContent = '';
     const both = !!document.querySelector(`.wb-pane[data-pane="${t}"].wb-both`);
     $('#modeSeg').style.visibility = both ? 'hidden' : '';
     const shop = document.body.dataset.mode === 'shop'; $('#subtabs').style.visibility = shop || both ? '' : 'hidden'; $('#filterBtn').style.visibility = shop ? '' : 'hidden';
-    if (t === 'clothes') drawClothing();
+    if (t === 'all') drawAll();
+    else if (t === 'clothes') drawClothing();
     else if (t === 'extras') drawAccessories();
     else if (t === 'body') drawBody();
     else if (t === 'anim') drawAnims();

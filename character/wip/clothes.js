@@ -476,7 +476,7 @@ export function makeClothes(ctx) {
       let tex = null; const im = CHARM_IMG[dz.charm.id]; if (im) { tex = new THREE.Texture(im); tex.colorSpace = THREE.SRGBColorSpace; tex.needsUpdate = true; }
       const cm = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.075), new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.4, side: THREE.DoubleSide, color: tex ? 0xffffff : dz.top.acc }));
       cm.position.y = -0.05 - 0.04; cm.rotation.y = a; swing.add(cm);
-      charm = { pivot, swing, rest };
+      charm = { pivot, swing, rest, face: cm, yaw: a };
     }
     belt = rigid(g, 'hips');
   }
@@ -676,7 +676,22 @@ export function makeClothes(ctx) {
     if (it.cat === 'bottoms') return { kind: it.kind === 'shorts' ? 'thighs' : it.kind === 'skirt' ? 'skirt' : 'legs', len: it.part.len };
     if (it.cat === 'shoes') return { kind: 'feet' };
     if (it.cat === 'anklets') return { kind: 'ankles' };
+    if (it.cat === 'keychains' && charm) return { kind: 'charm', obj: charm.face, yaw: charm.yaw };   // close on the charm itself
     return { kind: 'waist' };
+  }
+  // what she has on, to put back later (catalogue: tap a piece again to go back to what she wore before it)
+  function snapshot() {
+    return { design: design && JSON.parse(JSON.stringify(design)), myShirt, myPants, shirt: state.shirt, pants: state.pants, braOnly: state.braOnly, top: state.top, bottom: state.bottom,
+      shirtData: state.shirtData, pantsData: state.pantsData, ank: JSON.parse(JSON.stringify(ank)), legs: [state.tightCalves, state.flare, state.flareTop, state.flareLoose, state.flareLen], shoes: ctx.getShoes && ctx.getShoes() };
+  }
+  function restore(S, slot) {
+    if (slot === 'shoes') { if (S.shoes) ctx.setShoes(S.shoes); return; }
+    if (slot === 'anklets') { ank.L = S.ank.L; ank.R = S.ank.R; buildAnklets(); return; }
+    design = S.design; myShirt = S.myShirt; myPants = S.myPants;
+    Object.assign(state, { shirt: S.shirt, pants: S.pants, braOnly: S.braOnly, top: S.top, bottom: S.bottom, shirtData: S.shirtData, pantsData: S.pantsData });
+    [state.tightCalves, state.flare, state.flareTop, state.flareLoose, state.flareLen] = S.legs;
+    shapeKey = ''; paintAtlas(); if (design) shapes(); else { drop(skirt); skirt = null; sleeves.forEach(drop); sleeves = []; buildBelt({ belt: { on: false } }); }
+    ctx.showFlare && ctx.showFlare(); if (design && onDesign) onDesign(design); drawUI();
   }
   function shootBatch(items, shot) {
     const S = { design: design && JSON.parse(JSON.stringify(design)), myShirt, myPants, shirt: state.shirt, pants: state.pants, braOnly: state.braOnly, top: state.top, bottom: state.bottom,
@@ -829,6 +844,7 @@ export function makeClothes(ctx) {
 
   return {
     catalog: { kinds: CAT_KINDS, item: catItem, find: catFind, wear: it => catWear(it), isOn: catIsOn, thumb: catThumb, swatchOf: SW_OF, shootBatch },
+    snapshot, restore,
     anklets: { get: () => JSON.parse(JSON.stringify(ank)), set: o => { ank.L = (o && o.L || []).slice(0, 3); ank.R = (o && o.R || []).slice(0, 3); buildAnklets(); },
       side: v => { if (v) ankSide = v; return ankSide; }, clear: s => { if (s === 'both' || !s) { ank.L = []; ank.R = []; } else ank[s] = []; buildAnklets(); }, vis: ankVis, rebuild: buildAnklets },
     buildUI, sync, tick, vis,

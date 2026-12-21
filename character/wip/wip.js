@@ -25,6 +25,17 @@ import { makeCatalog } from './catalog.js';
 const $ = s => document.querySelector(s);
 const el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) { if (n === 'class') e.className = v; else if (n === 'style') e.style.cssText = v; else e[n] = v; } k.forEach(x => x != null && e.append(x)); return e; };
 const status = t => { $('#status').textContent = t || ''; };
+// the loading screen: steps along a bar; it goes once her body and head are on (or after 40 s, whatever happens)
+const loading = { done: false };
+function loadStep(text, frac) { if (loading.done) return; $('#loadStep').textContent = text; $('#loadBar').style.width = Math.round(frac * 100) + '%'; }
+function loadDone() {
+  if (loading.done) return; loading.done = true; loadStep('Ready', 1);
+  $('#loader').classList.add('is-done'); setTimeout(() => $('#loader').remove(), 600);
+  // then, one at a time: the catalogue's pictures start (slowly), and the backdrop last
+  document.body.classList.add('wb-ready'); window.dispatchEvent(new Event('wip:ready'));
+  setTimeout(() => { if (loading.backdrop) { const id = loading.backdrop; loading.backdrop = null; setBackdrop(id, true); } }, 2500);
+}
+setTimeout(loadDone, 40000);
 const toast = t => (window.GRUG && GRUG.toast) ? GRUG.toast(t) : console.warn(t);
 if (window.GRUG && GRUG.hydrate) GRUG.hydrate(document);
 
@@ -278,7 +289,9 @@ function paintSkin() { paintAtlas(); paintFoot(); studioSet({ skin: state.tone }
 
 // ---------- the body ----------
 status('Loading the body…');
+loadStep('Loading her body…', 0.12);
 const gltf = await new Promise((res, rej) => new GLTFLoader().load('./body.glb', res, undefined, rej));
+loadStep('Putting her together…', 0.35);
 const root = gltf.scene; scene.add(root);
 let body = null, foot = null, sole = null, strap = null, panel = null, shoe = null, flareM = null; const bones = {};
 root.traverse(o => { if (o.isBone) bones[o.name] = o;
@@ -471,7 +484,7 @@ function rot(b, qChar) {
 }
 const ANIM = ['hips', 'spine', 'chest', 'neck', 'head', 'shoulder.L', 'shoulder.R', 'upper_leg.L', 'upper_leg.R', 'lower_leg.L', 'lower_leg.R', 'foot.L', 'foot.R', 'toes.L', 'toes.R', 'upper_arm.L', 'upper_arm.R', 'lower_arm.L', 'lower_arm.R', 'hand.L', 'hand.R'].filter(n => B(n));
 const ARM_K = { bustOut: 0.10, hipsOut: 0.16, bellyOut: 0.06, hipsIn: 0.07, bustIn: 0.03, bellyIn: 0.10, handOut: 0.22 };
-const play = { on: false, x: 0, z: 0 };   // play mode (walk her round the backdrop): where she is on the floor
+const play = { on: false, x: 0, z: 0, y: 0, vy: 0 };   // play mode (walk her round the backdrop): where she is on the floor
 const pose = { yaw0: 0, relaxed: true, clip: 'idle', t: 0, speed: 1, playing: true, loop: true, hands: 1, custom: false, get walking() { return this.clip === 'walk'; } };
 function armsDownAngle() {
   const hi = mi('Hips') - 1.25 * mi('HipsSlim'), bu = mi('Bust') - mi('BustFlat'), be = mi('Belly');
@@ -804,11 +817,67 @@ const CLIPS = {
     if (hb.min.y < FLOOR) R('head', qx(0.1 + Math.min(0.8, (FLOOR - hb.min.y) * 6) * rest));
   } },
 };
+// the game's jump (play mode): straight up off the floor, no wind-up. Knees tuck on the way up, arms fling up, the legs
+// reach down again for the landing; play mode lifts her itself, with the kit's gravity
+CLIPS.air = { dur: 0.54, loop: false, hidden: true, fn(p, D, P) {
+  const up = sm(Math.min(1, p / 0.18)), tuck = Math.sin(Math.min(1, p) * Math.PI), land = seg(p, 0.75, 1);
+  P.sq = 1 + 0.06 * up * (1 - seg(p, 0.2, 0.5));
+  R('spine', qx(-0.1 * up + 0.12 * land)); R('head', mul(qx(-0.12 * tuck), qz(0.08 * tuck)));
+  leg('L', -0.35 * tuck - 0.1 * land, 0.35 + 0.95 * tuck, 0.3 * tuck); leg('R', -0.15 * tuck, 0.2 + 0.7 * tuck, 0.25 * tuck);
+  arm('L', D - 2.2 * up * (1 - 0.5 * land), 0.25, 0.3, 0.5 * tuck); arm('R', D - 2.2 * up * (1 - 0.5 * land), 0.25, 0.3, 0.5 * tuck);
+} };
 // more clips (dances…) from dances.js: each { dur, loop, label, fn(p, D, P) } in the same form, with the same helpers
 const EXTRA_NAMES = [];
 try { const m = await import('./dances.js');
   const more = m.makeDances({ THREE, B, R, arm, leg, qx, qy, qz, qa, mul, seg, sm, bounce, TAU, jogPose, rest, X, Y, Z, lowest, solveDown, FLOOR, root });
   for (const [k, c] of Object.entries(more)) { CLIPS[k] = c; EXTRA_NAMES.push([k, c.label || k]); } } catch (e) { console.warn('dances', e); }
+// ---- reactions: a short, soft movement over whatever she's doing when a piece changes (looks down at new pants and
+// gives one leg a little shake, looks at a new top and tugs it, touches her new hair). Laid over the standing clips only.
+const REACT = {
+  pants: { dur: 1.9, fn(p, D) {
+    const sh = seg(p, 0.35, 0.45) * (1 - seg(p, 0.75, 0.85)), w = Math.sin(p * TAU * 6) * sh;
+    R('spine', qx(0.12)); R('chest', qx(0.06)); R('head', mul(qx(0.5), qz(0.06)));
+    leg('R', -0.2 + 0.08 * w, 0.4 + 0.25 * w, -0.1 + 0.4 * w, -0.06 + 0.1 * w); leg('L', 0.02, 0.06, -0.04);
+    arm('L', D - 0.15, 0.1, 0.35, 0.3); arm('R', D - 0.25, 0.15, 0.3, 0.3);
+  } },
+  shoes: { dur: 1.9, fn(p, D) {
+    const tap = Math.max(0, Math.sin(p * TAU * 3)) * seg(p, 0.25, 0.35) * (1 - seg(p, 0.8, 0.9));
+    R('spine', qx(0.16)); R('chest', qx(0.06)); R('head', mul(qx(0.55), qy(-0.12)));
+    leg('L', -0.12, 0.2 + 0.1 * tap, 0.35 - 0.5 * tap, 0.08); leg('R', 0.03, 0.05, -0.03);   // toe pointed, tapping
+    arm('L', D - 0.2, 0.1, 0.3, 0.3); arm('R', D - 0.2, 0.1, 0.3, 0.3);
+  } },
+  top: { dur: 2.0, fn(p, D) {
+    const tug = seg(p, 0.3, 0.45) * (1 - seg(p, 0.6, 0.75));
+    R('hips', qy(0.1)); R('spine', mul(qx(0.1), qy(-0.12))); R('chest', qy(-0.08)); R('head', mul(qx(0.42), qy(0.22), qz(-0.08)));
+    arm('L', D - 0.3, 0.7, 1.75 - 0.35 * tug, 0.3 + 0.3 * tug);   // both hands come in to the front of her top and tug it
+    arm('R', D - 0.3, 0.7, 1.75 - 0.35 * tug, 0.3 + 0.3 * tug);
+  } },
+  hair: { dur: 2.1, fn(p, D) {
+    const fl = Math.sin(seg(p, 0.35, 0.75) * Math.PI);    // a little flick through it
+    R('hips', qz(-0.06)); R('spine', qz(0.06)); R('head', mul(qz(0.2 + 0.06 * fl), qy(0.12), qx(-0.04)));
+    arm('R', -0.55 - 0.12 * fl, 0.32, 2.3, 0.5 + 0.2 * fl, 0, 1.05);
+    arm('L', D - 0.05, 0.15, 0.35, 0.3);
+  } },
+  face: { dur: 1.6, fn(p, D) {
+    const b = Math.sin(seg(p, 0.1, 0.9) * Math.PI);
+    R('head', mul(qz(0.16 * b), qy(0.1 * b), qx(-0.05 * b))); R('spine', qz(-0.04 * b));
+    arm('L', D - 0.4, 0.6, 2.0, 0.4); arm('R', D - 0.4, 0.6, 2.0, 0.4);   // hands together under her chin
+  } },
+};
+const react = { kind: null, t: 0, on: false, shooting: false };
+function reactTo(kind) {
+  if (!react.on || play.on || pose.custom || !REACT[kind]) return;
+  const c = CLIPS[pose.clip]; if (c && !c.plant && pose.clip !== 'idle') return;   // only while she's standing about
+  react.kind = kind; react.t = 0;
+}
+function reactLayer(D) {
+  if (!react.kind || react.shooting) return;
+  const r = REACT[react.kind], p = Math.min(1, react.t / r.dur), w = sm(seg(p, 0, 0.22)) * (1 - sm(seg(p, 0.72, 1)));
+  if (p >= 1) { react.kind = null; return; }
+  const was = ANIM.map(n => B(n).quaternion.clone());
+  r.fn(p, D);
+  ANIM.forEach((n, i) => { const q = B(n).quaternion; q.copy(was[i].slerp(q.clone(), w)); });
+}
 function ground(bob) { root.position.y = (state.sandals && sole ? standLift : FLOOR_LIFT) + bob; }
 function animate() {
   root.rotation.order = 'YXZ'; root.scale.set(1, 1, 1);
@@ -837,7 +906,8 @@ function animate() {
   if (heelTh()) for (const side of ['L', 'R']) { rot(B('foot.' + side), qa(X, heelTh())); rot(B('toes.' + side), qa(X, -heelTh())); }   // the heel tilt, under any pose
   if (c) c.fn(c.loop || pose.t < c.dur ? p : 1, D, P);
   else if (pose.relaxed) { arm('L', D); arm('R', D); }
-  ground(P.bob + P.lift);
+  reactLayer(D);
+  ground(P.bob + P.lift + (play.on ? play.y : 0));
   root.position.x = play.x - Math.sin(root.rotation.y) * P.back; root.position.z = play.z - Math.cos(root.rotation.y) * P.back;
   if (c && c.plant) {   // standing clips: the lower foot (heel, sole, whatever she wears) rests on the floor, never above it
     root.updateMatrixWorld(true);
@@ -862,7 +932,7 @@ document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
   document.body.dataset.tab = b.dataset.tab;
   if (catalog) catalog.onTab(b.dataset.tab);
 });
-document.body.dataset.tab = 'clothes';
+document.body.dataset.tab = 'all';
 // the handle on the catalogue's edge: drag to share the screen differently (kept in this browser)
 { const panel = $('#panel'), h = $('#resizer'), KEY = 'grug.newbody.panel', phone = () => matchMedia('(max-width:760px)').matches;
   const put = v => { if (phone()) { const vh = Math.max(22, Math.min(70, v)); $('#view').style.height = vh + 'vh'; } else { const w = Math.max(320, Math.min(innerWidth - 280, v)); panel.style.width = w + 'px'; } resize(); };
@@ -881,7 +951,7 @@ function slider(host, label, min, max, val, fmt, on, key) {
 }
 function setSlider(key, v) { const r = SLIDERS[key]; if (!r || v == null) return; r.value = v; r.dispatchEvent(new Event('input')); }
 function pills(host, items, current, onPick, multi) {
-  const btns = items.map(([v, l]) => { const b = el('button', { class: 'g-pill g-pill--line' + (v === current ? ' is-on' : ''), textContent: l });
+  const btns = items.map(([v, l]) => { const b = el('button', { class: 'g-pill g-pill--line' + (v === current ? ' is-on' : ''), textContent: l }); b.dataset.id = v;
     b.onclick = () => { if (multi) { b.classList.toggle('is-on'); onPick(v, b.classList.contains('is-on')); return; } btns.forEach(x => x.classList.remove('is-on')); b.classList.add('is-on'); onPick(v); };
     host.append(b); return b; });
   return btns;
@@ -982,7 +1052,7 @@ clothes = makeClothes({ THREE, soft, state, el, $, pills, slider, toast, body, B
     showFlare(); } });
 clothes.buildUI($('#madeClothes'));
 catalog = makeCatalog({ el, $, clothes, toast, shootBatch: items => shootBatch(items), shootPose: (c, p) => shootPose(c, p), shootBlanks: k => shootBlanks(k), clips: () => CLIPS, pickClip: id => animUI.pick(id), currentClip: () => pose.clip, setSlider, sliders: () => SLIDERS, rebuild: () => rebuild(), getFrame: () => { try { return W; } catch (e) { return null; } } });
-catalog.onTab('clothes');
+catalog.onTab('all');
 fitPieces = makeFitPieces({ THREE, state, body, B, root, morphed, ramp, outlineMat, OUTLINE, soft, styleTree, AW, CLEAR_X,
   getFrame: () => { try { return W; } catch (e) { return null; } }, torsoFit: () => torsoA.fit, outlineOn: () => outlineOn, rebuild: () => rebuild() });
 const shortBtn = pills($('#shortToggle'), [['on', 'Short top, high pants']], state.shortTop ? 'on' : null, (v, on) => { state.shortTop = on; paintAtlas(); }, true)[0];
@@ -1096,6 +1166,9 @@ const TS = 176; const thumbRT = new THREE.WebGLRenderTarget(TS, TS, { samples: 4
 const thumbCam = new THREE.PerspectiveCamera(26, 1, 0.02, 60), thumbBg = new THREE.Color('#ecebe7'), blankMat = new THREE.MeshLambertMaterial({ color: '#c9c8cf' });
 const _tv = new THREE.Vector3(), wpos = n => B(n).getWorldPosition(new THREE.Vector3());
 function shoot(fr) {
+  react.shooting = true; try { return shootIn(fr); } finally { react.shooting = false; }
+}
+function shootIn(fr) {
   const keep = { clip: pose.clip, t: pose.t, custom: pose.custom, playing: pose.playing, yaw0: pose.yaw0, held: pose.held, px: play.x, pz: play.z, bg: scene.background, fog: scene.fog, fl: floor.visible, bd: backdrop && backdrop.group.visible };
   const clip = fr.clip && CLIPS[fr.clip] ? fr.clip : 'idle';
   pose.clip = clip; pose.t = (fr.p || 0) * CLIPS[clip].dur * (fr.p >= 1 ? 0.999 : 1); pose.custom = false; pose.held = null; pose.yaw0 = 0; play.x = play.z = 0;
@@ -1113,6 +1186,10 @@ function shoot(fr) {
   else if (fr.kind === 'legs') { c = new THREE.Vector3(0, (hips.y + 0.2) / 2, 0.02); size = (hips.y + 0.2) * 1.12; }
   else if (fr.kind === 'feet') { c = new THREE.Vector3((fL.x + fR.x) / 2, 0.09, (fL.z + fR.z) / 2 + 0.05); size = Math.abs(fL.x - fR.x) + 0.42; pitch = 0.32; yaw = 0.55; }
   else if (fr.kind === 'ankles') { c = new THREE.Vector3((fL.x + fR.x) / 2, 0.11, (fL.z + fR.z) / 2 + 0.03); size = Math.abs(fL.x - fR.x) + 0.3; pitch = 0.25; }
+  else if (fr.kind === 'charm' && fr.obj) {   // square on to the charm, whichever way it hangs
+    root.updateMatrixWorld(true); c = fr.obj.getWorldPosition(new THREE.Vector3()); size = 0.095; pitch = 0.05;
+    const n = new THREE.Vector3(0, 0, 1).applyQuaternion(fr.obj.getWorldQuaternion(new THREE.Quaternion()));
+    if (n.x * c.x + n.z * c.z < 0) n.negate(); yaw = Math.atan2(n.x, n.z); pitch = Math.asin(Math.max(-0.6, Math.min(0.6, n.y))); }
   else if (fr.kind === 'head') { const h = wpos('head'); c = new THREE.Vector3(h.x, h.y + 0.1, h.z + 0.03); size = 0.62; yaw = 0.45; }
   else if (fr.kind === 'full') {   // the whole of her, wherever the pose put her (a jump, lying down)
     const b = new THREE.Box3(); for (const n of ['head', 'hand.L', 'hand.R', 'foot.L', 'foot.R', 'hips', 'toes.L', 'toes.R']) b.expandByPoint(wpos(n));
@@ -1158,6 +1235,7 @@ function shootPose(clip, p) { if (play.on) return null; const u = shoot({ kind: 
 // left / right arrows turn the camera; Shift is shift lock (the mouse is held, the camera sits over her right shoulder and
 // she faces where it looks; Shift again lets go); R respawns. Here also: Ctrl (held) runs, K falls over (any move gets
 // her up), Esc or Stop leaves. She stays on the floor inside the backdrop's clear area (PLAY_AREA or the backdrop's play).
+const HEIGHT = 1.65;   // her height in play mode's sums (3 blocks of the scenes)
 const PLAY_AREA = { plain: { r: 6 }, chroma: { r: 6 }, studio: { r: 4.2 }, city: { box: [-7, 7, -7, 7] }, park: { r: 5.5 } };
 const keys = new Set(), stick = { x: 0, y: 0 };
 const PCAM = { yaw: 0, pitch: 0.25, dist: 4.2, target: 4.2, rmb: false, shift: false, turn: 0 };
@@ -1165,7 +1243,8 @@ let playSaved = null;
 const canvasEl = renderer.domElement;
 function playStart() {
   play.on = true; play.x = 0; play.z = 0; play.dead = false; play.yaw = pose.yaw0 || 0;
-  playSaved = { clip: pose.clip, loop: pose.loop, spin, target: controls.target.clone(), cam: camera.position.clone() };
+  play.y = play.vy = 0;
+  playSaved = { speed: pose.speed, clip: pose.clip, loop: pose.loop, spin, target: controls.target.clone(), cam: camera.position.clone() };
   spin = false; pose.loop = false; pose.custom = false; tc.detach();   // one-shots (jump, death) end instead of looping
   controls.enabled = false;
   PCAM.yaw = play.yaw + Math.PI; PCAM.pitch = 0.25; PCAM.dist = PCAM.target = 4.2; PCAM.shift = false;
@@ -1176,7 +1255,8 @@ function playStart() {
 function playStop() {
   play.on = false; keys.clear(); stick.x = stick.y = 0; PCAM.rmb = false; setShiftLock(false);
   play.x = play.z = 0; floor.scale.setScalar(1); sun.target.position.set(0, 0, 0); controls.enabled = true;
-  if (playSaved) { spin = playSaved.spin; pose.loop = playSaved.loop; controls.target.copy(playSaved.target); camera.position.copy(playSaved.cam); animUI.pick(playSaved.clip); }
+  play.y = play.vy = 0;
+  if (playSaved) { pose.speed = playSaved.speed; spin = playSaved.spin; pose.loop = playSaved.loop; controls.target.copy(playSaved.target); camera.position.copy(playSaved.cam); animUI.pick(playSaved.clip); }
   document.body.classList.remove('is-playing'); playBtn.textContent = 'Play here';
 }
 function setShiftLock(on) {
@@ -1193,12 +1273,15 @@ function playStep(dt) {
   let ix = r, iy = f; const len = Math.hypot(ix, iy); if (len > 1) { ix /= len; iy /= len; }
   const moving = len > 0.15, running = keys.has('ControlLeft') || keys.has('ControlRight') || Math.hypot(stick.x, stick.y) > 0.92;
   if (play.dead) { if (moving || keys.has('Space')) { play.dead = false; playClip('idle'); } else { followCam(dt); return; } }
-  if (keys.has('Space') && !(pose.clip === 'jump' && pose.playing)) animUI.pick('jump');      // hold Space to keep jumping
-  const jumping = pose.clip === 'jump' && pose.playing;
+  // the kit's numbers, in her size (an R6 is 5 studs tall, she is HEIGHT m): walk 16 studs/s, jump 7.2 studs high, gravity 196.2
+  const ST = HEIGHT / 5, G = 196.2 * ST, VJ = Math.sqrt(2 * 196.2 * 7.2) * ST;
+  if (keys.has('Space') && play.y <= 0 && play.vy <= 0) { play.vy = VJ; pose.clip = 'air'; pose.t = 0; pose.playing = true; }   // hold Space to keep jumping
+  if (play.y > 0 || play.vy > 0) { play.vy -= G * dt; play.y += play.vy * dt; if (play.y <= 0) { play.y = 0; play.vy = 0; } }
+  const jumping = play.y > 0 || play.vy > 0;
   // the camera's forward on the floor: it looks from (yaw) towards her
   const fx = -Math.sin(PCAM.yaw), fz = -Math.cos(PCAM.yaw), rx = -fz, rz = fx;
   if (moving) {
-    const dx = fx * iy + rx * ix, dz = fz * iy + rz * ix, speed = (running ? 3.4 : 1.35) * Math.min(1, len) * (jumping ? 0.85 : 1);
+    const dx = fx * iy + rx * ix, dz = fz * iy + rz * ix, speed = 16 * ST * (running ? 1.35 : 1) * Math.min(1, len);
     play.x += dx * speed * dt; play.z += dz * speed * dt;
     if (!PCAM.shift) { const want = Math.atan2(dx, dz); let d = want - play.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); play.yaw += d * Math.min(1, dt * 12); }
   }
@@ -1207,7 +1290,8 @@ function playStep(dt) {
   if (A.r) { const rr = Math.hypot(play.x, play.z); if (rr > A.r) { play.x *= A.r / rr; play.z *= A.r / rr; } }
   if (A.box) { play.x = Math.max(A.box[0], Math.min(A.box[1], play.x)); play.z = Math.max(A.box[2], Math.min(A.box[3], play.z)); }
   pose.yaw0 = play.yaw;
-  if (!jumping) playClip(moving ? (running ? 'run' : 'walk') : 'idle');
+  if (!jumping) playClip(moving ? (running ? 'run' : 'jog') : 'idle');
+  pose.speed = !jumping && moving ? (running ? 1.25 : 1.6) * Math.max(0.5, Math.min(1, len)) : 1;   // her steps keep up with the ground
   followCam(dt);
 }
 function followCam(dt) {
@@ -1246,7 +1330,7 @@ $('#playPill').onclick = () => { if (!play.on) playStart(); };
 // touch: a stick on the left of the view, and Jump / Run buttons on the right
 { const pad = el('div', { class: 'wb-stick' }, el('i')), knob = pad.firstChild, btns = el('div', { class: 'wb-playbtns' });
   const jb = el('button', { textContent: 'Jump' }), db = el('button', { textContent: 'Fall' }), xb = el('button', { textContent: 'Stop' });
-  jb.onclick = () => { if (!play.dead) animUI.pick('jump'); }; db.onclick = () => { play.dead = true; animUI.pick('death'); }; xb.onclick = playStop;
+  jb.onclick = () => { if (!play.dead) { keys.add('Space'); setTimeout(() => keys.delete('Space'), 120); } }; db.onclick = () => { play.dead = true; animUI.pick('death'); }; xb.onclick = playStop;
   // touch: a drag on the view (not on the stick or buttons) turns the camera, as the kit does
   let tid = null, tx = 0, ty = 0;
   canvasEl.addEventListener('pointerdown', e => { if (!play.on || e.pointerType === 'mouse') return; tid = e.pointerId; tx = e.clientX; ty = e.clientY; });
@@ -1352,7 +1436,8 @@ function restoreStorage() {   // put back anything the hidden studio wrote while
 }
 let W = null, S = null, opts = null;
 const pending = {}; let busy = false, again = false;
-function studioSet(o) { if (!S) return; Object.assign(pending, o); rebuild(); }
+function studioSet(o) { if (!S) return; Object.assign(pending, o); rebuild();
+  if ('hair' in o || 'hairColor' in o || 'head' in o) reactTo('hair'); else if ('eyes' in o || 'brows' in o || 'mouth' in o) reactTo('face'); }
 // The studio animates its face (parts spring into place, the eyes blink while they swap, random blinks) and the head
 // is a snapshot of it, so wait until the face it draws (D) is the one chosen (FACE) and every little animation is over.
 async function waitFace() {
@@ -1395,6 +1480,7 @@ function swapPieces(sc) {
   if (fitPieces) try { fitPieces.attach(torsoA.fit); } catch (e) { console.warn('fit pieces', e); }
 }
 async function bootStudio() {
+  loadStep('Loading her head and hair…', 0.5);
   document.body.append(frame);
   await new Promise(r => frame.addEventListener('load', r, { once: true }));
   W = frame.contentWindow;
@@ -1403,7 +1489,10 @@ async function bootStudio() {
   try { if (S.accessories && S.accessories.clear) await S.accessories.clear(); } catch (e) {}
   buildHeadUI(); buildAccUI();
   studioSet({ skin: state.tone });
+  loadStep('Dressing her…', 0.7);
   try { const r = await fetch('./default.json', { cache: 'no-cache' }); if (r.ok) await importLook(await r.json(), true); } catch (e) { console.warn('default.json', e); }
+  loadDone();
+  setTimeout(() => { react.last = null; react.on = true; }, 2500);   // no reactions to the starting outfit
 }
 const HUI = {};
 function syncHeadUI() {   // after Import: show what the studio now has
@@ -1484,7 +1573,9 @@ async function importLook(o, quiet) {
     if (c.shirtImage) await WARD.own('shirt', c.shirtImage); else WARD.pick('shirt', c.top || null);
     if (c.pantsImage) await WARD.own('pants', c.pantsImage); else WARD.pick('pants', c.bottom || null); }
   if (o.view) { if (o.view.chroma) state.chroma = o.view.chroma; if (typeof o.view.softEdges === 'boolean') { softU.on.value = o.view.softEdges ? 1 : 0; state.softEdges = o.view.softEdges; softBtn.classList.toggle('is-on', o.view.softEdges); }
-    if (o.view.backdrop && BACKDROPS.some(b => b[0] === o.view.backdrop)) setBackdrop(o.view.backdrop, true); }
+    if (o.view.backdrop && BACKDROPS.some(b => b[0] === o.view.backdrop)) {
+      if (loading.done) setBackdrop(o.view.backdrop, true);
+      else { loading.backdrop = o.view.backdrop; backdropBtns.forEach(b => b.classList.toggle('is-on', b.dataset.id === o.view.backdrop)); } } }   // while loading: a plain room, the scene after
   if (o.made && clothes) { try { await clothes.importDesign(o.made); } catch (e) { console.warn('made clothes', e); } }
   paintAtlas(); paintFoot();
   if (S) { const st = Object.assign({}, o.studio || {}, { skin: state.tone });
@@ -1504,7 +1595,7 @@ $('#exportBtn').onclick = () => {
 $('#importFile').onchange = async e => { const f = e.target.files[0]; if (!f) return;
   try { await importLook(JSON.parse(await f.text())); } catch (er) { toast('That file is not a character: ' + String(er.message || er).slice(0, 80)); } e.target.value = ''; };
 
-bootStudio().then(() => { if (pendingImport) { const o = pendingImport; pendingImport = null; importLook(o, true); } }).catch(e => { console.error(e); $('#headWait').textContent = 'The head did not load. Try again later.'; });
+bootStudio().then(() => { if (pendingImport) { const o = pendingImport; pendingImport = null; importLook(o, true); } }).catch(e => { console.error(e); $('#headWait').textContent = 'The head did not load. Try again later.'; }).finally(loadDone);
 
 // ---------- loop ----------
 const _wp = new THREE.Vector3();
@@ -1512,7 +1603,7 @@ $('#stats').textContent = `${bodyParts.reduce((t, m) => t + m.geometry.index.cou
 status('');
 const clock = new THREE.Clock();
 window.__wip = { panel: () => panel, body: () => body, clothes: () => clothes, poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
-  render: () => { animate(); controls.update(); renderer.render(scene, camera); } };
+  render: () => { animate(); controls.update(); renderer.render(scene, camera); }, react, reactTo };
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
   if (clothes) clothes.tick(dt);
@@ -1521,6 +1612,12 @@ renderer.setAnimationLoop(() => {
   if (softU.on.value) softU.sun.value.copy(sun.position).normalize().transformDirection(camera.matrixWorldInverse);
   if (spin && !play.on) pose.yaw0 += dt * 0.6;
   if (play.on) playStep(dt);
+  if (react.kind) react.t += dt;
+  if (react.on) {   // what she has on, compared with last frame: a change gets a reaction
+    const now = [state.shirt, state.pants, state.footwear + (sandal ? sandal.heel + ',' + sandal.platform : '')];
+    if (react.last) { if (now[0] !== react.last[0]) reactTo('top'); else if (now[1] !== react.last[1]) reactTo('pants'); else if (now[2] !== react.last[2]) reactTo('shoes'); }
+    react.last = now;
+  }
   const c = CLIPS[pose.clip];
   if (c && pose.playing && !pose.custom) {
     pose.t += dt * pose.speed;

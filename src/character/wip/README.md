@@ -108,6 +108,41 @@ They come from the agents' Avatar Studio (`/agents/studio/`) in a hidden same-or
 draws them with the same toon ramp and outline. The frame's saved data is snapshotted and restored, so using this page
 never changes a visitor's studio characters or accessories.
 
+## Necklaces and bags fitted to her (`character/wip/fitpieces.js`)
+
+The studio's necklace and bag were shaped by the accessory engines for its own stand-in body, so on her a necklace
+floated round her neck and a crossbody strap went through her bust, waist and hips. `makeFitPieces(ctx)` fixes the two:
+wip.js calls its `attach(torsoFit)` after every new set of studio pieces and its `tick(dt)` every frame.
+
+- **Which piece is which**: the studio's file names its torso pieces `Necklace`, `Bag`, `Sword` (children of torsoFit).
+  When `GrugAcc.worn()` in the hidden studio has a design (`d`) for `necklaces` or `purses`, the studio's copy is hidden
+  and one fitted to her is drawn instead. Swords, and Sketch pieces (no design), stay as they come. If a fit fails, the
+  studio's copy is shown again.
+- **One source**: the design is read from the studio and built by the engines (`GrugJewelry.build`, then
+  `GrugEyewear.bakeSingle` for one mesh and one picture, the way the studio bakes its pieces). The jewelry engine
+  measures a body only through its "body field" (front and back of the neck and chest, in its centimetres), so the module
+  makes that field from her skin triangles with the sliders' shapes on (and the bust panel when a top is on) and hands
+  the engine a stand-in carrying it (`__jfield`). The engine then lays the cord round her neck and hangs the pendants on her.
+- **Necklace**: the field is draped: across her (each row's upper hull, so a cord bridges the cleavage) and down her
+  (below the bust a cord recedes at most `HANG` per unit it drops, so it hangs in front instead of tucking under). The
+  ring sits at the lowest height of her neck it still clears. Pendants and threaded pieces ride as one; the cord takes
+  the bone weights of the skin under it (no arm bones).
+- **Bag**: the engine's bag (body, flap, closure, handle, keychains and its two rings) is kept; its strap is not. The bag
+  hangs at her right hip (`BAG_ANGLE`, 50 degrees round from the front), its top between her waist and hips by the
+  design's strap length, pushed out until its back clears every bit of her behind it. The strap is the sash in the plane
+  through her left shoulder and the two rings, round the convex hull of her cross-section there (cut exactly from her
+  triangles at the strap's middle and both edges), smoothed and kept off it by its thickness: over the shoulder, round
+  the bust, across the waist and onto the hip, never into her. It is made in the engine's kind and size (chain or cord: a
+  tube, the chain with the engine's link picture; strap or wide strap: a flat band; beads or pearls: beads), read off the
+  engine's own strap. Every engine bag is a crossbody one, so every bag is worn this way.
+- **Moving**: the bag rides the hips bone and hangs from its rings, so it swings about the line between them; each frame
+  (`swingBag`) it turns just enough that her right thigh, a capsule from hip to knee, doesn't come further into it than in
+  the rest pose (a kick lifts it on the thigh, a run pushes it forward). The strap's ends blend into the hips' weights.
+- **Sliders**: rebuilt once the shape keys (or the bust panel) have been still for 150 ms; never per frame. A rebuild takes
+  about 30 to 80 ms (the pearl and bead necklaces are the slow ones: the engine's own build). `window.__wipFit.info()`
+  gives the timings and what was fitted.
+- The Extras Size / Up / Forward sliders still move the studio's other torso pieces (swords), not these two.
+
 ## Export / Import, and the default character
 
 **Export** (top bar) saves `new-body-character.json` and copies it: skin, nails, toe shape, every slider by key, the
@@ -208,8 +243,9 @@ lime; the top of Accessories lists it with a cross to take it off.
 
 ## Play mode ("Play here")
 
-Walk her round the chosen backdrop with the game kit's R6 controls: W A S D (or up / down) walk the way the camera faces
-and she turns to where she walks; Space jumps (hold to keep jumping); right mouse button and drag turns the camera round
+Walk her round the chosen backdrop with the game kit's R6 controls: W A S D (or up / down) jog the way the camera faces
+and she turns to where she goes, at the kit's walk speed (16 studs/s, an R6 being 5 studs to her `HEIGHT`); Space jumps
+at once (the kit's 7.2-stud jump and gravity 196.2, with the quick `air` pose: no wind-up; hold to keep jumping); right mouse button and drag turns the camera round
 her, the wheel zooms, left / right arrows turn the camera; Shift is shift lock (the mouse held, the camera over her right
 shoulder, she faces where it looks); R respawns. Also Ctrl (held) runs, K falls over (any move gets her up), Esc or Stop
 leaves. Touch: a stick, a drag on the view turns the camera, Jump / Fall / Stop. She stays inside the backdrop's clear
@@ -226,3 +262,26 @@ and toes) and a **Filter** button that opens the kinds and the colours. Big grey
 under it. Customize holds each tab's controls (the made-clothes settings, pants legs, shoe sliders, texture look; what
 she has on and the fit; the animation toggles and pose bank). A **Play** pill sits on the view. The catalogue's pictures
 are her wearing each piece, shot off screen (`shoot()` in wip.js, `shootBatch` in clothes.js): the part framed whole.
+
+## Friendlier editor (December 20, 2026)
+
+- **Loading screen** (`#loader`, `loadStep` / `loadDone` in wip.js): a bar while her body, head and outfit load. Only
+  after it goes do the catalogue's pictures start (`wb-ready` on `<body>`, the `wip:ready` event), and the backdrop
+  loads last (a plain room until then: `loading.backdrop`).
+- **Tabs** each own a kit colour (`body[data-tab]` in wip.css): All green, Clothing pink, Accessories purple, Head
+  yellow, Body orange, Animations blue, Backgrounds teal, Randomize lime. **All** is clothes and accessories mixed.
+  Custom scroll bars, and a handle on the catalogue's edge (`#resizer`) that drags its width (height on phones), kept in
+  `localStorage 'grug.newbody.panel'`.
+- **Customize** is pictures to tap (clothes.js `drawUI`): a coloured card per piece with its kinds, colour dots, pattern
+  tiles, Mini / Knee / Long and Slim / Twirly / Puffy; the sliders are under "More settings" / "Fine tune". Body has
+  body types and foot sizes (`BODY_TYPES`, `LEG_TYPES` in catalog.js) that set the sliders.
+- **Cards**: until its picture comes a card shows a grey stand-in rendered once at start (`shootBlanks`: her on a
+  plainer figure, `MODEST`, in a grey tee and pants, a grey dress or shorts and bare feet, by the card's kind). Pictures
+  are 176 px, two at a time, only for cards on screen. Accessory pictures are cropped to the piece (`fill`); keychains
+  are shot square on to the charm. Each card has the kind's kit icon at the bottom left (`ICON_OF`). Tapping a piece
+  she has on puts back what she wore before it (`before`, `clothes.snapshot` / `restore`; the studio's accessories by
+  name).
+- **Animations** are cards of her in each clip's key pose (`KEY_P`, `shootPose`).
+- **Reactions** (`REACT`, `reactLayer`): when her top, bottom, shoes, hair or face change she looks at it (a leg shake
+  for pants, a toe tap for shoes, a tug at a top, a hand to her hair), blended over the standing clips; never in
+  pictures or play mode.

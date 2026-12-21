@@ -20,6 +20,10 @@
     - accessories: the studio's Clothing pieces (GrugStudio.accessories), carried over from the same file
   Nothing here is saved to the studio: the hidden studio's storage writes are blocked and restored.
 -->
+<div class="wb-loader" id="loader" role="status" aria-live="polite">
+  <div class="wb-loader-card"><span class="wb-loader-logo" data-g-logo="tile"></span><b>Getting her ready</b>
+    <div class="wb-loader-bar"><i id="loadBar"></i></div><span id="loadStep">Loading her body…</span></div>
+</div>
 <header class="wb-bar">
   <a class="wb-back" href="/studio/" title="Character Studio" aria-label="Back to the Character Studio"><i data-g-icon="arrow_left"></i></a>
   <a href="/" aria-label="Grug Digital home"><span class="wb-logo" data-g-logo="lockup"></span></a>
@@ -43,7 +47,8 @@
     <div class="wb-grip" aria-hidden="true"></div>
     <div class="wb-mode" id="modeSeg" role="tablist"><button class="is-on" data-mode="shop">Catalog</button><button data-mode="custom">Customize</button></div>
     <nav class="wb-tabs" id="tabs" role="tablist">
-      <button class="is-on" data-tab="clothes">Clothing</button>
+      <button class="is-on" data-tab="all">All</button>
+      <button data-tab="clothes">Clothing</button>
       <button data-tab="extras">Accessories</button>
       <button data-tab="head">Head</button>
       <button data-tab="body">Body</button>
@@ -54,7 +59,8 @@
     <div class="wb-subbar"><div class="wb-subtabs" id="subtabs"></div><button class="wb-filterbtn" id="filterBtn" hidden><i data-g-icon="magnifying_glass"></i>Filter</button></div>
     <div class="wb-filters" id="filters" hidden><div class="wb-chips" id="kindRow"></div><div class="wb-colours" id="colourRow"></div></div>
 
-    <div class="wb-pane is-on" data-pane="clothes">
+    <div class="wb-pane wb-both is-on" data-pane="all"><div class="wb-grid" id="allGrid"></div></div>
+    <div class="wb-pane" data-pane="clothes">
       <div class="wb-shop"><div class="wb-grid" id="clothGrid"></div>
         <div id="tplPane" hidden>
           <p class="wb-note">Roblox shirt and pants templates (585 × 559): pick one, or use your own.</p>
