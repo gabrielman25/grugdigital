@@ -265,3 +265,5 @@ body[data-tab=extras] .wb-tabs button.is-on,body[data-tab=anim] .wb-tabs button.
 .wb-loader-bar i{display:block;height:100%;width:8%;border-radius:999px;background:var(--g-lime);transition:width .5s ease}
 #loadStep{font:600 var(--g-fs-sm)/1.2 var(--g-font);color:var(--g-text-2)}
 @media (prefers-reduced-motion:reduce){.wb-loader-logo{animation:none}}
+/* the triangle count: white, a little up from the bottom edge (a soft shadow keeps it readable on light backdrops) */
+.wb-stats{bottom:1.6rem;color:#fff;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.55)}

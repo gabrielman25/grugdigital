@@ -635,18 +635,45 @@ const solveMem = {};
 function solveDown(bone, q, g, y, lim = 1.2) {
   const f = d => { R(bone, q(d)); root.updateMatrixWorld(true); return lowest(g) - y; };
   const key = bone + g; let d = solveMem[key] ?? 0;          // start from last frame's answer
-  for (let it = 0; it < 4; it++) {
+  for (let it = 0; it < (baking ? 10 : 4); it++) {
     const f0 = f(d), f1 = f(d + 0.02), slope = (f1 - f0) / 0.02;
     if (Math.abs(f0) < 0.002 || Math.abs(slope) < 1e-4) break;
     d = Math.max(-lim, Math.min(lim, d - f0 / slope));
   }
-  const prev = solveMem[key]; if (prev !== undefined) d = prev + (d - prev) * 0.45;   // smoothed: no frame-to-frame jitter
+  const prev = solveMem[key]; if (prev !== undefined && !baking) d = prev + (d - prev) * 0.45;   // smoothed: no frame-to-frame jitter
   solveMem[key] = d;
   R(bone, q(d)); root.updateMatrixWorld(true);
   return d;
 }
 const smooth = {};       // other measured corrections, smoothed the same way
-const sm1 = (k, v, a = 0.45) => (smooth[k] = smooth[k] === undefined ? v : smooth[k] + (v - smooth[k]) * a);
+const sm1 = (k, v, a = 0.45) => (smooth[k] = smooth[k] === undefined || baking ? v : smooth[k] + (v - smooth[k]) * a);
+// ---- baked clips: a clip that measures her against the floor every frame (death) is worked out once for what she has
+// on, frame by frame to full precision, and then played back from that table: no frame-to-frame searching, so no jitter.
+// Baked again when her shape, shoes, heels or hand size change.
+let baking = false;
+const BAKE = { death: { n: 90 } }, bakes = {};
+function bakeKey() { return body.morphTargetInfluences.map(v => v.toFixed(3)).join() + '|' + state.footwear + '|' + state.sandals + '|' + (sandal ? sandal.heel + ',' + sandal.platform : '') + '|' + pose.hands + '|' + armsDownAngle().toFixed(3); }
+function bakeClip(id) {
+  const c = CLIPS[id], N = BAKE[id].n, keep = { t: pose.t, clip: pose.clip, playing: pose.playing }, frames = [];
+  baking = true; for (const k in solveMem) delete solveMem[k]; for (const k in smooth) delete smooth[k];
+  try {
+    for (let i = 0; i <= N; i++) {
+      pose.clip = id; pose.t = i / N * c.dur * (i === N ? 0.9999 : 1); animate();
+      frames.push({ q: ANIM.map(n => B(n).quaternion.clone()), y: root.position.y, bx: root.position.x - play.x, bz: root.position.z - play.z,
+        rx: root.rotation.x, rz: root.rotation.z, s: root.scale.clone() });
+    }
+  } finally { baking = false; for (const k in solveMem) delete solveMem[k]; for (const k in smooth) delete smooth[k]; Object.assign(pose, keep); }
+  return frames;
+}
+function playBaked(id, p) {
+  const key = bakeKey(); let b = bakes[id];
+  if (!b || b.key !== key) { b = bakes[id] = { key, frames: bakeClip(id) }; }
+  const F = b.frames, N = F.length - 1, x = Math.max(0, Math.min(1, p)) * N, i = Math.min(N - 1, Math.floor(x)), t = x - i, A = F[i], Bf = F[i + 1];
+  ANIM.forEach((n, k) => B(n).quaternion.copy(A.q[k]).slerp(Bf.q[k], t));
+  root.rotation.x = A.rx + (Bf.rx - A.rx) * t; root.rotation.z = A.rz + (Bf.rz - A.rz) * t;
+  root.scale.lerpVectors(A.s, Bf.s, t);
+  root.position.set(play.x + A.bx + (Bf.bx - A.bx) * t, A.y + (Bf.y - A.y) * t, play.z + A.bz + (Bf.bz - A.bz) * t);
+}
 const heelTh = () => (state.sandals && sandal.heel > 0 ? HEEL_MAX * sandal.heel : 0);
 function leg(side, thigh, knee = 0, foot = 0, out = 0) {
   R('upper_leg.' + side, mul(qx(thigh), qz((side === 'L' ? 1 : -1) * out))); R('lower_leg.' + side, qx(knee)); R('foot.' + side, qx(foot + heelTh()));
@@ -891,6 +918,7 @@ function animate() {
   setMorph('SandalPlatform', state.sandals ? sandal.platform : 0);
   setMorph('ShirtDrape', state.shirt && !state.braOnly ? drape.k * Math.max(0, 1 - mi('BustFlat')) : 0);
   if (pose.custom) { if (pose.held && pose.held.y !== undefined) root.position.y = pose.held.y; else ground(0); return; }
+  if (BAKE[pose.clip] && !baking) { const c = CLIPS[pose.clip]; playBaked(pose.clip, pose.t < c.dur ? (pose.t % c.dur) / c.dur : 1); return; }
   for (const n of ANIM) B(n).quaternion.copy(rest[B(n).name]);
   if (state.sandals && sole) {     // the standing pose decides the footbed: only when its shape could have changed
     const key = body.morphTargetInfluences.join() + '|' + sandal.heel + '|' + state.footwear;

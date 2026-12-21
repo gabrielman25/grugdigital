@@ -290,3 +290,10 @@ are her wearing each piece, shot off screen (`shoot()` in wip.js, `shootBatch` i
   drawn from its part sheets the way its `compose()` lays them out). Customize keeps the head steppers and sliders.
 - **Keychain** (`keepOut` in clothes.js): each frame the chain and charm are pushed out of her hip and thigh (3.5 cm
   outside the skin near it, measured on the skinned body), and the swing loses its speed into her.
+- **Dances** (`dances.js`): Groove, Disco, Bounce, Twirl and Shimmy, original moves in the same form as the clips in
+  wip.js (each loop a whole number of beats; `key` is the moment its card shows). They are in the Move list and the
+  Animations cards.
+- **Baked death** (`BAKE`, `bakeClip`, `playBaked` in wip.js): the death clip measures her against the floor, which
+  jittered frame to frame (the leg search swapping between heel and toe). It is now worked out once, 90 frames at full
+  precision, for her shape, shoes, heels and hand size, and played back from that table; baked again when any of those
+  change (about 0.2 s). The last frame has her heels and hands on the floor.
