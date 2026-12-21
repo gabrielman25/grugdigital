@@ -413,16 +413,18 @@ export function makeClothes(ctx) {
       for (let j = 0; j <= NR; j++) {
         const f = j / NR, xx = a0 + (a1 - a0) * f, r = new Float32Array(NA);
         for (const p of pts) { if (Math.abs(p[0] * sg - Math.min(xx, x1 - 0.01)) > 0.025) continue; const dy = p[1] - cy, dz = p[2] - cz, a = (Math.atan2(dy, dz) + TAU) % TAU, k = Math.floor(a / TAU * NA) % NA, d = Math.hypot(dy, dz); for (const kk of [k - 1, k, k + 1]) { const q = (kk + NA) % NA; if (d > r[q]) r[q] = d; } }
-        for (let i = 0; i < NA; i++) { if (!r[i]) r[i] = 0.035; r[i] = Math.max(r[i] + 0.008, prev ? prev[i] * 0.98 : 0); }
+        for (let i = 0; i < NA; i++) { if (!r[i]) r[i] = 0.035; r[i] = Math.max(r[i] + 0.003 + 0.005 * f, prev ? prev[i] * 0.98 : 0); }   // hugs the arm at the top, so the bell grows out of the sleeve
         prev = r.slice();
         for (let i = 0; i <= NA; i++) { const a = -Math.PI / 2 + i / NA * TAU, ia = Math.floor(((a + TAU) % TAU) / TAU * NA) % NA, rr = r[ia] + (0.015 + 0.11 * (t.bell ?? 0.5)) * Math.pow(f, 1.8);   // the join runs underneath
           pos.push(sg * xx, cy + Math.sin(a) * rr, cz + Math.cos(a) * rr); uv.push(i / NA, f); si.push(ie, 0, 0, 0); sw.push(1, 0, 0, 0); }
       }
       for (let j = 0; j < NR; j++) for (let i = 0; i < NA; i++) { const a = j * (NA + 1) + i, b2 = a + NA + 1; idx.push(a, b2, a + 1, a + 1, b2, b2 + 1); }
+      const olIdx = idx.slice(Math.ceil(NR * 0.4) * NA * 6);   // no outline where it hugs the arm: only once it has flared out
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
       geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
       geo.setIndex(idx); geo.computeVertexNormals();
+      { const N = geo.attributes.normal; for (let j = 0; j <= NR; j++) { const a = j * (NA + 1), b2 = a + NA, v = new THREE.Vector3().fromBufferAttribute(N, a).add(new THREE.Vector3().fromBufferAttribute(N, b2)).normalize(); N.setXYZ(a, v.x, v.y, v.z); N.setXYZ(b2, v.x, v.y, v.z); } }   // one normal on the join, so its outline doesn't split
       const c = el('canvas', { width: 256, height: 128 }), x = c.getContext('2d');
       x.fillStyle = t.main; x.fillRect(0, 0, 256, 128);
       if (t.pat >= 0) {   // the same size as on the arm: there a template's 4 x 64 px go round it and 128 px run shoulder to wrist
@@ -431,8 +433,10 @@ export function makeClothes(ctx) {
         let coneCirc = 0; for (let i = 0; i < NA; i++) coneCirc += Math.hypot(pos[i * 3 + 1] - cy, pos[i * 3 + 2] - cz) + Math.hypot(pos[(NR * (NA + 1) + i) * 3 + 1] - cy, pos[(NR * (NA + 1) + i) * 3 + 2] - cz); coneCirc = TAU * coneCirc / (2 * NA);
         const tw = t.patPx / 256 * armCirc, th = t.patPx / 128 * armLen;
         x.fillStyle = patFill(x, t.pat, t.patCol, wrapPx(256, tw / coneCirc * 256), th / (a1 - a0) * 128); x.fillRect(0, 0, 256, 128); }
-      x.fillStyle = t.trim; x.fillRect(0, 116, 256, 12);
-      sleeves.push(skinned(geo, flatCloth(pieceTex(c))));
+      if (t.hem) { x.fillStyle = t.trim; x.fillRect(0, 0, 256, 10); }   // the hem band, when the top has one (the texture's rows run bottom up: the top of the canvas is the open end)
+      const m = skinned(geo, flatCloth(pieceTex(c)), false), og = geo.clone(); og.setIndex(olIdx);
+      const o = new THREE.SkinnedMesh(og, outlineMat(OUTLINE, null)); o.bind(body.skeleton, body.bindMatrix); o.frustumCulled = false; body.parent.add(o); o.position.copy(body.position); o.quaternion.copy(body.quaternion); m.userData.outline = o;
+      sleeves.push(m);
     }
   }
 
@@ -543,59 +547,82 @@ export function makeClothes(ctx) {
     return `${th}: ${d.bottom.kind === 'dress' ? 'dress' : (tl[d.top.kind] || 'top').toLowerCase() + ', ' + (bl[d.bottom.kind] || 'bottom').toLowerCase()}`;
   }
 
-  // ---------- the controls (Clothes tab, "Make clothes") ----------
+  // ---------- the controls (Clothing tab, Customize): big, plain choices ----------
+  // One section per thing she has on, each a coloured card: pictures and colour dots to tap, no sliders. The fine
+  // settings (pants legs, shoe sliders, texture look) are in "More settings" below it (index.html).
   let ui = null;
+  const BASICS = ['#f4f4f2', '#16161a', '#e0413a', '#f2801f', '#f5d21f', '#3aa856', '#2b62d9', '#7d3fc4', '#ff6fb0', '#8a5a44'];
   function buildUI(host) {
-    const row = el('div', { class: 'wb-pills' }), wait = el('p', { class: 'wb-note', textContent: 'Loading the colours and patterns…' });
-    host.append(wait, row);
-    const btn = (label, f, primary) => { const b = el('button', { class: 'g-btn g-btn--sm ' + (primary ? 'g-btn--primary' : 'g-btn--outline'), textContent: label }); b.onclick = f; row.append(b); return b; };
-    const go = async f => { try { await load(); wait.hidden = true; f(); } catch (e) { console.error(e); toast('The colours did not load yet: try again in a moment'); } };
-    const seed = () => (Math.random() * 2 ** 31) | 0;
-    btn('Surprise me', () => go(() => surprise(seed())), true);
-    btn('New colours', () => go(() => { if (!design) return surprise(seed()); recolour(seed()); apply(design); }));
-    btn('New pattern', () => go(() => { if (!design) return apply(randomDesign(seed())); const r = rngOf(seed()); for (const k of ['top', 'bottom']) { design[k].pat = r() < 0.15 ? -1 : Math.floor(r() * PAT.n); design[k].patPx = Math.round(18 + r() * 26); } apply(design); }));
-    const more = el('div'); host.append(more);
-    const sub = (label) => { const g = el('div', { class: 'wb-sub' }, el('span', { class: 'g-field-label', textContent: label })); more.append(g); return g; };
-    const themeRow = el('div', { class: 'wb-pills' }), topRow = el('div', { class: 'wb-pills' }), botRow = el('div', { class: 'wb-pills' }), shapeRow = el('div', { class: 'wb-pills' }), skirtSl = el('div'), extraRow = el('div', { class: 'wb-pills' }), sleeveSl = el('div');
-    const underRow = el('div', { class: 'wb-sw' });
-    const palRow = el('div', { class: 'wb-palette' });
-    sub('Colours').append(palRow, themeRow); sub('Top').append(topRow, sleeveSl); sub('Bottom').append(botRow, shapeRow, skirtSl); sub('Underwear').append(underRow); sub('Extras').append(extraRow);
-    more.hidden = true;
-    ui = { wait, more, palRow, themeRow, topRow, botRow, shapeRow, skirtSl, extraRow, sleeveSl, underRow, built: false };
-    load().then(() => { wait.hidden = true; }).catch(() => { wait.textContent = 'The colours did not load: reload the page to try again.'; });   // waits for the hidden studio
+    const wait = el('p', { class: 'wb-note', textContent: 'Getting the colours ready…' }), box = el('div', { class: 'wb-easy' });
+    host.append(wait, box);
+    ui = { wait, box };
+    load().then(() => { wait.hidden = true; drawUI(); }).catch(() => { wait.textContent = 'The colours did not load: reload the page to try again.'; });
   }
+  const seedNow = () => (Math.random() * 2 ** 31) | 0;
+  function card(title, colour) { const c = el('section', { class: 'wb-card-sec', style: `--sec:var(--g-${colour})` }, el('h3', { textContent: title })); ui.box.append(c); return c; }
+  function choices(host, items, cur, onPick, cls = '') {
+    const row = el('div', { class: 'wb-choices ' + cls }); host.append(row);
+    items.forEach(([v, label, paint]) => { const b = el('button', { class: 'wb-choice' + (v === cur ? ' is-on' : '') }, paint ? paint() : '', el('span', { textContent: label }));
+      b.onclick = () => onPick(v); row.append(b); });
+    return row;
+  }
+  function dots(host, cols, cur, onPick) {
+    const row = el('div', { class: 'wb-dots' }); host.append(row);
+    [...new Set(cols)].forEach(c => { const b = el('button', { class: 'wb-dot' + (c === cur ? ' is-on' : ''), title: c }); b.style.background = c; b.onclick = () => onPick(c); row.append(b); });
+    const any = el('label', { class: 'wb-dot any', title: 'Any colour' }, el('input', { type: 'color', value: cur || '#ffffff' })); any.firstChild.onchange = e => onPick(e.target.value); row.append(any);
+  }
+  function patterns(host, g, onPick) {
+    const row = el('div', { class: 'wb-pats' }); host.append(row);
+    const none = el('button', { class: 'wb-pat none' + (g.pat < 0 ? ' is-on' : ''), textContent: 'Plain' }); none.onclick = () => onPick(-1); row.append(none);
+    for (let i = 0; i < PAT.n; i++) { const b = el('button', { class: 'wb-pat' + (g.pat === i ? ' is-on' : '') }); const c = el('canvas', { width: 44, height: 44 }), x = c.getContext('2d');
+      x.fillStyle = g.main; x.fillRect(0, 0, 44, 44); x.fillStyle = patFill(x, i, g.patCol, 22); x.fillRect(0, 0, 44, 44); b.append(c); b.onclick = () => onPick(i); row.append(b); }
+    const on = row.querySelector('.is-on'); if (on) requestAnimationFrame(() => { row.scrollLeft = on.offsetLeft - 60; });
+  }
+  const strip = cols => () => { const d = el('i', { class: 'wb-strip' }); cols.forEach(c => { const b = el('b'); b.style.background = c; d.append(b); }); return d; };
+  function paintPiece(g, c) { g.main = c; const r = rngOf(seedNow()); g.acc = near(c, r); g.patCol = near(c, r); g.trim = near(c, r); }
   function drawUI() {
-    if (!ui || !design) return;
-    ui.more.hidden = false;
-    const re = (host, items, cur, f) => { host.textContent = ''; return pills(host, items, cur, f); };
-    re(ui.themeRow, SCHEMES.concat(THEME_IDS().map(k => [k, J.THEMES[k].label])), design.theme, v => { design.theme = v; recolour((Math.random() * 2 ** 31) | 0); apply(design); });
-    // the palette itself, as swatches
-    ui.palRow.textContent = ''; if (design.palette) for (const k of ['dom', 'sec', 'acc', 'light', 'dark']) { const sw = el('span', { class: 'wb-swatch', title: k }); sw.style.background = design.palette[k]; ui.palRow.append(sw); }
-    re(ui.topRow, TOPS, design.top.kind, v => { design.top.kind = v; apply(design, true); });
-    re(ui.botRow, BOTTOMS, design.bottom.kind, v => { design.bottom.kind = v; apply(design, true); });
-    const sk = design.bottom.kind === 'skirt' || design.bottom.kind === 'dress';
-    ui.shapeRow.style.display = ui.skirtSl.style.display = sk ? '' : 'none';
-    if (sk) { re(ui.shapeRow, SKIRT_SHAPES, design.bottom.shape, v => { design.bottom.shape = v; shapes(); });
-      ui.skirtSl.textContent = '';
-      const again = () => { dirty = performance.now() + 120; };
-      slider(ui.skirtSl, 'Length', 0, 100, Math.round(design.bottom.len * 100), v => v === 0 ? 'Mini' : v === 100 ? 'Floor' : v, v => { design.bottom.len = v / 100; again(); });
-      slider(ui.skirtSl, 'Fit', 0, 100, Math.round((design.bottom.fit ?? 0.3) * 100), v => v === 0 ? 'Tight' : v === 100 ? 'Loose' : v, v => { design.bottom.fit = v / 100; again(); });
-      slider(ui.skirtSl, 'Poof', 0, 100, Math.round(design.bottom.flare * 100), v => v === 0 ? 'Straight' : v, v => { design.bottom.flare = v / 100; again(); }); }
-    ui.sleeveSl.textContent = ''; ui.sleeveSl.hidden = design.top.kind !== 'bell';
-    if (design.top.kind === 'bell') slider(ui.sleeveSl, 'Sleeve bell', 0, 100, Math.round((design.top.bell ?? 0.5) * 100), v => v, v => { design.top.bell = v / 100; dirty = performance.now() + 120; });
-    const uw = !design.top || design.top.kind === 'none' || ['skirt', 'dress', 'none'].includes(design.bottom.kind);
-    ui.underRow.parentElement.style.display = uw ? '' : 'none'; ui.underRow.textContent = '';
-    if (uw) { const P = design.palette, cols = [...new Set(['#f4f4f2', '#16161a', '#ff8fc2', ...(P ? [P.dom, P.sec, P.acc, P.light, P.dark] : [])])];
-      for (const c of cols) { const b = el('button', { title: c, class: c === design.under ? 'is-on' : '' }); b.style.background = c; b.onclick = () => { design.under = c; apply(design, true); }; ui.underRow.append(b); }
-      const pk = el('input', { type: 'color', value: design.under, title: 'Any colour', class: 'wb-color' }); pk.onchange = () => { design.under = pk.value; apply(design, true); }; ui.underRow.append(pk); }
-    ui.extraRow.textContent = '';
-    pills(ui.extraRow, [['belt', 'Belt'], ['charm', 'Keychain']], null, (v, on) => {
-      if (v === 'belt') { design.belt.on = on; if (!on) design.charm.on = false; }
-      if (v === 'charm') { design.charm.on = on; if (on) design.belt.on = true; if (on && !design.charm.id) design.charm.id = J.CHARMS[0].id; }
-      drawUI(); shapes(); }, true).forEach(b => b.classList.toggle('is-on', b.textContent === 'Belt' ? design.belt.on : design.charm.on));
-    if (design.charm.on) { const nb = el('button', { class: 'g-btn g-btn--outline g-btn--sm', textContent: 'Next charm' });
-      nb.onclick = () => { const L = J.CHARMS.filter(c => c && c.id), i = L.findIndex(c => c.id === design.charm.id); design.charm.id = L[(i + 1) % L.length].id; shapes(); toast(L[(i + 1) % L.length].label || 'Charm'); };
-      ui.extraRow.append(nb); }
+    if (!ui || !PAT) return;
+    ui.box.textContent = '';
+    const quick = el('div', { class: 'wb-quick' }); ui.box.append(quick);
+    const qb = (label, f, main) => { const b = el('button', { class: 'wb-qbtn' + (main ? ' is-main' : ''), textContent: label }); b.onclick = f; quick.append(b); };
+    qb('🎲 Surprise me', () => surprise(seedNow()), true);
+    if (!design) { ui.box.append(el('p', { class: 'wb-note', textContent: 'Pick something from the Catalog, or press Surprise me.' })); return; }
+    qb('New colours', () => { recolour(seedNow()); apply(design); });
+    qb('New pattern', () => { const r = rngOf(seedNow()); for (const k of ['top', 'bottom']) { if (design[k].kind === 'keep') continue; design[k].pat = Math.floor(r() * PAT.n); design[k].patPx = Math.round(18 + r() * 26); } apply(design); });
+    const redo = () => apply(design, true), t = design.top, b = design.bottom, dress = b.kind === 'dress';
+    // colours: whole palettes, as strips
+    { const c = card('Colours', 'purple'), r = rngOf(design.seed || 1);
+      choices(c, SCHEMES.concat(THEME_IDS().map(k => [k, J.THEMES[k].label])).map(([k, l]) => { const P = makePalette(rngOf((k.length * 97 + (design.seed || 1)) >>> 0), k); return [k, l, strip([P.dom, P.sec, P.acc, P.light, P.dark])]; }),
+        design.theme, v => { design.theme = v; recolour(seedNow()); apply(design); }, 'wide'); }
+    const P = design.palette || {}, palCols = [P.dom, P.sec, P.acc, P.light, P.dark].filter(Boolean);
+    if (t.kind !== 'keep') {
+      const c = card(dress ? 'Dress top' : 'Top', 'pink');
+      choices(c, TOPS.map(([k, l]) => [k, l]), t.kind, v => { t.kind = v; redo(); });
+      if (t.kind !== 'none') { dots(c, palCols.concat(BASICS), t.main, col => { paintPiece(t, col); if (dress) { b.main = t.main; b.acc = t.acc; b.patCol = t.patCol; } redo(); });
+        patterns(c, t, i => { t.pat = i; if (dress) { b.pat = i; b.patPx = t.patPx; } redo(); });
+        if (t.kind === 'bell') choices(c, [[0.25, 'Small bell'], [0.55, 'Medium bell'], [0.9, 'Big bell']], [0.25, 0.55, 0.9].reduce((a, x) => Math.abs(x - (t.bell ?? 0.5)) < Math.abs(a - (t.bell ?? 0.5)) ? x : a), v => { t.bell = v; dirty = performance.now() + 60; drawUI(); }); }
+    }
+    if (b.kind !== 'keep') {
+      const c = card(dress ? 'Dress' : 'Bottom', 'blue');
+      choices(c, BOTTOMS.map(([k, l]) => [k, l]), b.kind, v => { b.kind = v; if (v === 'dress' && t.kind === 'crop') t.kind = 'tee'; redo(); });
+      if (b.kind !== 'none') { if (!dress) { dots(c, palCols.concat(BASICS), b.main, col => { paintPiece(b, col); redo(); }); patterns(c, b, i => { b.pat = i; redo(); }); }
+        if (b.kind === 'skirt' || dress) {
+          const near3 = (v, xs) => xs.reduce((a, x) => Math.abs(x - v) < Math.abs(a - v) ? x : a);
+          choices(c, [[0.1, 'Mini'], [0.45, 'Knee'], [0.85, 'Long']], near3(b.len ?? 0.5, [0.1, 0.45, 0.85]), v => { b.len = v; dirty = performance.now() + 60; drawUI(); });
+          choices(c, [['slim', 'Slim'], ['twirly', 'Twirly'], ['puffy', 'Puffy']], (b.flare ?? 0.5) < 0.25 ? 'slim' : (b.flare ?? 0.5) < 0.7 ? 'twirly' : 'puffy',
+            v => { Object.assign(b, { slim: { flare: 0.1, fit: 0.1, shape: 'pencil' }, twirly: { flare: 0.5, fit: 0.3, shape: b.shape === 'pencil' ? 'aline' : b.shape }, puffy: { flare: 0.95, fit: 0.6, shape: b.shape === 'pencil' ? 'aline' : b.shape } }[v]); dirty = performance.now() + 60; drawUI(); });
+          choices(c, SKIRT_SHAPES.filter(x => x[0] !== 'pencil'), b.shape, v => { b.shape = v; dirty = performance.now() + 60; drawUI(); }); }
+      }
+    }
+    const uw = t.kind === 'none' || ['skirt', 'dress', 'none'].includes(b.kind);
+    if (uw) { const c = card('Underwear', 'teal'); dots(c, ['#f4f4f2', '#16161a', '#ff8fc2', ...palCols], design.under, col => { design.under = col; redo(); }); }
+    { const c = card('Extras', 'yellow');
+      choices(c, [['belt', 'Belt'], ['charm', 'Keychain']], null, v => {
+        if (v === 'belt') { design.belt.on = !design.belt.on; if (!design.belt.on) design.charm.on = false; if (!design.belt.col) design.belt.col = P.dark || '#2a1d16'; }
+        if (v === 'charm') { design.charm.on = !design.charm.on; if (design.charm.on) { design.belt.on = true; if (!design.charm.id) design.charm.id = J.CHARMS[0].id; if (!design.belt.col) design.belt.col = P.dark || '#2a1d16'; } }
+        shapes(); drawUI(); }).querySelectorAll('.wb-choice').forEach((x, i) => x.classList.toggle('is-on', i ? design.charm.on : design.belt.on));
+      if (design.charm.on) choices(c, [['next', 'Next charm']], null, () => { const L = J.CHARMS.filter(x => x && x.id), i = L.findIndex(x => x.id === design.charm.id); design.charm.id = L[(i + 1) % L.length].id; shapes(); });
+      if (design.belt.on) dots(c, palCols.concat(['#2a1d16', '#16161a', '#f4f4f2']), design.belt.col, col => { design.belt.col = col; shapes(); drawUI(); }); }
   }
 
   // ---------- the catalogue: endless made pieces, each from its own seed (tile n of a category is always the same) ----------
@@ -655,13 +682,21 @@ export function makeClothes(ctx) {
     const S = { design: design && JSON.parse(JSON.stringify(design)), myShirt, myPants, shirt: state.shirt, pants: state.pants, braOnly: state.braOnly, top: state.top, bottom: state.bottom,
       shirtData: state.shirtData, pantsData: state.pantsData, ank: JSON.parse(JSON.stringify(ank)), legs: [state.tightCalves, state.flare, state.flareTop, state.flareLoose, state.flareLen], shoes: ctx.getShoes && ctx.getShoes(), charmPend: JSON.stringify(pend) };
     const out = [];
-    try { for (const it of items) { try { catWear(it, true); out.push(shot(framingOf(it))); } catch (e) { console.warn('picture', e); out.push(null); } } }
+    try { for (const it of items) { try {
+        if (it.cat === 'blank') {   // a plain grey outfit for the kind of card: a tee and pants, a dress, or shorts and bare feet
+          const g = '#9a9aa2', part = kind => ({ kind, main: g, acc: g, patCol: g, trim: g, pat: -1, patPx: 24, len: 0.5, flare: 0.35, fit: 0.3, shape: 'aline', detail: 'plain', hem: false, cuffs: false });
+          const d = { kind: 'grug-made-clothes', version: 2, seed: 1, theme: 'mono', top: part('tee'), bottom: part(it.kind === 'dress' ? 'dress' : it.kind === 'ankles' ? 'shorts' : 'pants'), belt: { on: false }, charm: { on: false }, under: g, palette: { dom: g, sec: g, acc: g, light: g, dark: g } };
+          ank.L = []; ank.R = []; buildAnklets(); state.tightCalves = true;
+          ctx.setShoes && ctx.setShoes({ kind: it.kind === 'ankles' ? 'none' : 'sneakers', upper: g, sole: g, platform: 0, heel: 0, bootTop: 0 }, true);
+          apply(d, true, true); out.push(shot({ kind: it.kind, blank: true })); continue; }
+        if (it.cat === 'anklets') { state.pants = null; state.tightCalves = true; ctx.setShoes && ctx.setShoes({ kind: 'none', upper: '#000', sole: S.shoes ? S.shoes.sole : '#1F1A17', platform: 0, heel: 0, bootTop: 0 }, true); paintAtlas(); }   // bare legs and feet show them
+        catWear(it, true); out.push(shot(framingOf(it))); } catch (e) { console.warn('picture', e); out.push(null); } } }
     finally {
       design = S.design; myShirt = S.myShirt; myPants = S.myPants;
       Object.assign(state, { shirt: S.shirt, pants: S.pants, braOnly: S.braOnly, top: S.top, bottom: S.bottom, shirtData: S.shirtData, pantsData: S.pantsData });
       [state.tightCalves, state.flare, state.flareTop, state.flareLoose, state.flareLen] = S.legs;
       ank.L = S.ank.L; ank.R = S.ank.R; buildAnklets();
-      if (items.some(it => it.cat === 'shoes') && S.shoes) ctx.setShoes(S.shoes, true);
+      if (items.some(it => it.cat === 'shoes' || it.cat === 'anklets' || it.cat === 'blank') && S.shoes) ctx.setShoes(S.shoes, true);
       shapeKey = ''; paintAtlas(); if (design) shapes(); else { drop(skirt); skirt = null; sleeves.forEach(drop); sleeves = []; buildBelt({ belt: { on: false } }); }
       ctx.showFlare && ctx.showFlare();
     }

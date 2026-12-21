@@ -18,8 +18,9 @@ export const info = { id: 'city', label: 'City centre', camera: { target: [0, 0.
 
 const SUN = [0.5, 0.66, 0.56];            // toward the sun (world); the sky picture is turned so its sun sits here
 const GRADE = { sat: 1.22, vib: 0.65, con: 1.1, lift: 0.84, warm: 0.04 };   // the kit's colour grade
-const FOG = '#f4cdb8';
-const VIEW = { c: [0, 0.95, 0], r: 9.5 };   // where the editor's camera can be: faces that only face away from it are never made
+const FOG = '#f9dfc4';                    // the kit's sunset fog
+const BS = 0.55;                          // one block, in metres: she (1.65 m) is three blocks tall, and every block is this size
+const VIEW = { c: [0, 0.95 / BS, 0], r: 9.5 / BS };   // in blocks:   // where the editor's camera can be: faces that only face away from it are never made
 
 export function build(THREE, { renderer } = {}) {
   const group = new THREE.Group(); group.name = 'city';
@@ -86,7 +87,7 @@ export function build(THREE, { renderer } = {}) {
   ARR.magFilter = THREE.NearestFilter; ARR.minFilter = THREE.LinearMipmapLinearFilter; ARR.generateMipmaps = true; ARR.needsUpdate = true;
 
   /* ================= the voxel world ================= */
-  const X0 = -96, NX = 192, Z0 = -96, NZ = 192, Y0 = -1, NY = 74, SX = 1, SZ = NX, SY = NX * NZ;
+  const X0 = -100, NX = 200, Z0 = -100, NZ = 200, Y0 = -1, NY = 72, SX = 1, SZ = NX, SY = NX * NZ;
   const G_ID = new Uint8Array(NX * NY * NZ), G_COL = new Uint8Array(NX * NY * NZ);
   const idx = (x, y, z) => ((y - Y0) * NZ + (z - Z0)) * NX + (x - X0);
   const inGrid = (x, y, z) => x >= X0 && x < X0 + NX && y >= Y0 && y < Y0 + NY && z >= Z0 && z < Z0 + NZ;
@@ -136,29 +137,29 @@ export function build(THREE, { renderer } = {}) {
   const AWN = [C.skyWool, C.butterWool, C.logo[2], C.logo[3], C.logo[6], '#c9b6f2'];
   const LAMPS = ['lampPink', 'lampSky', 'lampLilac', 'lampButter', 'lampMint', 'lampNeon'];
 
-  /* ---------- the ground: one layer of blocks under y = 0; the floor round her is flat and empty ---------- */
-  const RD = 8, ARM = 59, BLN = 12;            // road half width, where the roads end, the building line
+  /* ---------- the ground: one layer of blocks under y = 0 (all sizes from here on are in blocks: 1 block = BS m, she is 3 blocks tall) ---------- */
+  const RD = 12, ARM = 82, BLN = 17;           // road half width, where the roads end, the building line (a sidewalk of four blocks and a kerb)
   const roadAt = (x, z) => { const ax = Math.abs(x + 0.5), az = Math.abs(z + 0.5); return (ax < RD && az < ARM) || (az < RD && ax < ARM); };
   for (let z = Z0; z < Z0 + NZ; z++) for (let x = X0; x < X0 + NX; x++) {
     const ax = Math.abs(x + 0.5), az = Math.abs(z + 0.5), xc = x + 0.5, zc = z + 0.5;
-    if (Math.min(ax, az) > 31 || Math.max(ax, az) > 78) continue;   // only where it can be seen (the streets) and under the buildings
+    if (Math.min(ax, az) > BLN + 27 || Math.max(ax, az) > ARM + 17) continue;   // only where it can be seen (the streets) and under the buildings
     if (!roadAt(x, z)) {
       const kerb = roadAt(x + 1, z) || roadAt(x - 1, z) || roadAt(x, z + 1) || roadAt(x, z - 1);
-      if (kerb) set(x, -1, z, 'plaster', C.lightStone); else if ((x + z) & 1) set(x, -1, z, 'paving', C.creamPaving); else set(x, -1, z, 'marble', C.whiteMarble);
+      if (kerb) set(x, -1, z, 'plaster', C.lightStone); else if (((x >> 1) + (z >> 1)) & 1) set(x, -1, z, 'paving', C.creamPaving); else set(x, -1, z, 'marble', C.whiteMarble);
       continue;
     }
     let white = false, yellow = false;
-    if (ax < RD && az < RD) {                  // the scramble: two diagonal bands of white blocks, checked
+    if (ax < RD && az < RD) {                  // the scramble: two diagonal bands, checked white
       const dA = Math.abs(xc - zc) / Math.SQRT2, dB = Math.abs(xc + zc) / Math.SQRT2;
-      if ((dA < 1.3 || dB < 1.3) && ((x + z) & 1) === 0) white = true;
-    } else if (ax < RD && az > 9 && az < 12) white = (x & 1) === 0;        // a zebra across each street: stripes of white blocks
-    else if (az < RD && ax > 9 && ax < 12) white = (z & 1) === 0;
-    else if (ax < RD) { if ((z === 13 && x < 0) || (z === -14 && x >= 0)) white = true; else if (az > 14 && x === 0) yellow = true; }   // stop line where they keep left; centre line
-    else { if ((x === 13 && z >= 0) || (x === -14 && z < 0)) white = true; else if (ax > 14 && z === 0) yellow = true; }
+      if ((dA < 2.2 || dB < 2.2) && ((x + z) & 1) === 0) white = true;
+    } else if (ax < RD && az > RD + 1 && az < RD + 6) white = (x & 1) === 0;    // a zebra across each street: stripes one block wide
+    else if (az < RD && ax > RD + 1 && ax < RD + 6) white = (z & 1) === 0;
+    else if (ax < RD) { if ((z === RD + 7 && x < -1) || (z === -RD - 8 && x > 0)) white = true; else if (az > RD + 7 && (x === -1 || x === 0)) yellow = true; }   // stop line where they keep left; centre line
+    else { if ((x === RD + 7 && z > 0) || (x === -RD - 8 && z < -1)) white = true; else if (ax > RD + 7 && (z === -1 || z === 0)) yellow = true; }
     if (white) set(x, -1, z, 'plaster', C.white); else if (yellow) set(x, -1, z, 'marble', C.butterMarble); else set(x, -1, z, 'concrete', ROAD);
   }
 
-  /* ---------- buildings ---------- */
+  /* ---------- buildings: a ground floor of shops (doors four blocks high), then storeys six blocks high ---------- */
   function facade(x0, z0, x1, z1, side) {      // the wall of a box [x0, x1) x [z0, z1) looking out along `side`; u runs left to right seen from outside
     if (side === '-x') return { o: [x0, 0, z0], r: [0, 0, 1], n: [-1, 0, 0], W: z1 - z0 };
     if (side === '+x') return { o: [x1 - 1, 0, z1 - 1], r: [0, 0, -1], n: [1, 0, 0], W: z1 - z0 };
@@ -170,69 +171,76 @@ export function build(THREE, { renderer } = {}) {
   const uOf = (F, x, z) => (x - F.o[0]) * F.r[0] + (z - F.o[2]) * F.r[2];
   // mosaics of the kit's glowing logo wool (its way of making a logo out of blocks)
   const heart = (X, Y) => { const x = X * 1.25, y = Y * 1.3 + 0.2; return Math.pow(x * x + y * y - 1, 3) - x * x * y * y * y <= 0; };
-  const star = (X, Y) => Math.abs(X) + Math.abs(Y) < 0.86;   // a diamond: it reads at six blocks across
+  const star = (X, Y) => { const a = Math.atan2(Y, X) - PI / 2, r = Math.hypot(X, Y), k = Math.abs((((a / (2 * PI / 5)) % 1) + 1) % 1 - 0.5) * 2; return r < 0.42 + 0.53 * Math.pow(k, 2.2); };
   function mosaic(F, u, y, w, h, kind, fg, bg, fg2) {
     for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) {
       const X = ((i + 0.5) / w) * 2 - 1, Y = ((j + 0.5) / h) * 2 - 1;
-      let on = false, c = bg;
-      if (kind === 'heart') on = heart(X, Y);
-      else if (kind === 'star') on = star(X * 1.05, Y * 1.05);
-      else if (kind === 'stripes') { on = ((i + j) >> 1) % 2 === 0; }
-      else if (kind === 'tower') { const top = j >= h / 2, YY = top ? ((j - h / 2 + 0.5) / (h / 2)) * 2 - 1 : ((j + 0.5) / (h / 2)) * 2 - 1; on = top ? heart(X, YY) : star(X * 1.05, YY * 1.05); if (on && !top) c = fg2; }
-      else if (kind === 'hearts') { const cell = Math.floor(i / 7), ii = i - cell * 7; on = heart(((ii + 0.5) / 7) * 2 - 1, Y * 1.1); if (on && cell % 2) c = fg2; }
-      fset(F, u + i, y + j, 0, 'sign', on ? (c === bg ? fg : c) : bg);
+      let c = bg;
+      if (kind === 'heart') { if (heart(X * 1.05, Y * 1.05)) c = fg; }
+      else if (kind === 'star') { if (star(X * 1.05, Y * 1.05)) c = fg; }
+      else if (kind === 'stripes') { if (((i + j) >> 1) % 2 === 0) c = fg; }
+      else if (kind === 'tower') { const top = j >= h / 2, YY = top ? ((j - h / 2 + 0.5) / (h / 2)) * 2 - 1 : ((j + 0.5) / (h / 2)) * 2 - 1; if (top ? heart(X * 1.05, YY * 1.05) : star(X * 1.05, YY * 1.05)) c = top ? fg : fg2; }
+      else if (kind === 'hearts') { const cw = Math.floor(w / 3), cell = Math.min(2, Math.floor(i / cw)), ii = i - cell * cw; if (heart((((ii + 0.5) / cw) * 2 - 1) * 1.08, Y * 1.08)) c = cell === 1 ? fg2 : fg; }
+      fset(F, u + i, y + j, 0, 'sign', c);
     }
     for (let uu = u - 1; uu <= u + w; uu++) for (let yy = y - 1; yy <= y + h; yy++) if (uu < u || uu >= u + w || yy < y || yy >= y + h) fset(F, uu, yy, 0, 'concrete', C.charcoal);   // a flat dark rim round it, in the wall
   }
-  function blade(F, u, y, lamp) {               // a lit sign standing out of the wall: a dark post with the kit's lamp blocks on its end
-    for (let yy = y; yy < y + 5; yy++) { fset(F, u, yy, 1, 'concrete', C.charcoal); fset(F, u, yy, 2, lamp); }
+  function blade(F, u, y, lamp) {               // a lit sign standing out of the wall: a dark arm and the kit's lamp blocks on its end, eight high
+    for (let yy = y; yy < y + 8; yy++) { fset(F, u, yy, 1, 'concrete', C.charcoal); fset(F, u, yy, 2, lamp); }
   }
   function windowAt(F, u, y, lit, inside) { fset(F, u, y, 0, 'glass'); fset(F, u, y, -1, lit ? inside : 'wool', lit ? '#ffffff' : inside); }
+  const SHOP = 10;                              // a shop is a column and nine blocks: a door two wide and four high, a window six wide
   function decorate(F, h, b) {
-    const W = F.W, n = Math.max(1, Math.floor((W - 1) / 7)), u0 = Math.floor((W - 7 * n - 1) / 2);
-    for (let k = 0; k <= n; k++) for (let y = 0; y <= 4; y++) fset(F, u0 + 7 * k, y, 0, 'marble', C.whiteMarble);   // columns
+    const W = F.W, n = Math.max(1, Math.floor((W - 1) / SHOP)), u0 = Math.floor((W - SHOP * n - 1) / 2);
+    for (let k = 0; k <= n; k++) for (let y = 0; y < 7; y++) fset(F, u0 + SHOP * k, y, 0, 'marble', C.whiteMarble);   // columns
     for (let k = 0; k < n; k++) {
-      const c = u0 + 7 * k + 1, ac = pick(AWN), inside = pick(['bulb', 'bulb', 'lampPink', 'lampButter']), counter = pick(AWN), sign = pick([...C.logo.slice(0, 4), C.logo[5], C.logo[9], ...C.signs.slice(0, 3)]);
-      for (let i = 0; i < 6; i++) {
-        for (let y = 0; y < 3; y++) fset(F, c + i, y, 0, 'glass');                        // the shop window: the kit's glass, the shop lit up behind it
-        fset(F, c + i, 0, -1, 'wool', counter); fset(F, c + i, 1, -1, inside); fset(F, c + i, 2, -1, inside);
-        fset(F, c + i, 3, 0, 'marble', b.trim);
-        if (b.awn) fset(F, c + i, 3, 1, 'slabWool', i & 1 ? '#ffffff' : ac);              // a striped awning of half blocks
-        fset(F, c + i, 4, 0, 'sign', sign);                                               // the shop's sign: the kit's glowing wool
+      const c = u0 + SHOP * k + 1, ac = pick(AWN), inside = pick(['bulb', 'bulb', 'lampPink', 'lampButter']), counter = pick(AWN), sign = pick([...C.logo.slice(0, 4), C.logo[5], C.logo[9], ...C.signs.slice(0, 3)]);
+      const door = k % 2 ? 1 : 6;
+      for (let i = 0; i < 9; i++) {
+        const isDoor = i === door || i === door + 1;
+        for (let y = 0; y < 4; y++) {
+          if (isDoor) { fset(F, c + i, y, 0, 'glass'); fset(F, c + i, y, -1, y < 3 ? 'wool' : inside, y < 3 ? C.greyWool : '#ffffff'); }
+          else if (i === door - 1 || i === door + 2) fset(F, c + i, y, 0, 'marble', b.trim);   // the door's frame
+          else { fset(F, c + i, y, 0, 'glass'); fset(F, c + i, y, -1, y === 0 ? 'wool' : inside, y === 0 ? counter : '#ffffff'); }
+        }
+        fset(F, c + i, 4, 0, 'marble', b.trim);
+        if (b.awn) { fset(F, c + i, 4, 1, 'slabWool', i & 1 ? '#ffffff' : ac); fset(F, c + i, 4, 2, 'slabWool', i & 1 ? '#ffffff' : ac); }   // a striped awning of half blocks
+        for (const y of [5, 6]) fset(F, c + i, y, 0, i === 0 || i === 8 ? 'marble' : 'sign', i === 0 || i === 8 ? b.trim : sign);   // the shop's sign: the kit's glowing wool
       }
     }
-    for (let u = 0; u < W; u++) { fset(F, u, 5, 0, 'marble', b.trim); fset(F, u, 5, 1, 'marble', C.whiteMarble); }   // cornice
-    for (let y = 6; y < h - 1; y++) for (let u = 0; u < W; u++) {
-      const fl = (y - 6) % 3, edge = u === 0 || u === W - 1;
+    for (let u = 0; u < W; u++) { fset(F, u, 7, 0, 'marble', b.trim); fset(F, u, 7, 1, 'marble', C.whiteMarble); }   // cornice
+    for (let y = 8; y < h - 1; y++) for (let u = 0; u < W; u++) {
+      const fl = (y - 8) % 6, edge = u <= 1 || u >= W - 2;
       let win = false;
-      if (!edge && fl < 2) { if (b.style === 'grid') win = u % 3 !== 0; else if (b.style === 'curtain') win = u % 4 !== 0; else win = u >= 2 && u <= W - 3; }
-      if (win) { const g = ((u >> 1) * 7 + ((y - 6) / 3 | 0) * 13 + b.seed) % 10; windowAt(F, u, y, g < 4, g < 4 ? pick(['bulb', 'bulb', 'lampButter', 'lampPink']) : (g < 8 ? C.skyWool : '#b7a6dc')); }
-      else fset(F, u, y, 0, edge || fl === 2 ? 'marble' : b.mat, edge || fl === 2 ? b.trim : b.mat === 'brick' ? '#ffffff' : b.wall);
+      if (!edge && fl >= 2 && fl <= 4) { if (b.style === 'grid') win = u % 4 === 2 || u % 4 === 3; else if (b.style === 'curtain') win = u % 5 !== 0; else win = u >= 3 && u <= W - 4; }
+      if (win) { const g = (((u >> 1) * 7 + ((y - 8) / 6 | 0) * 13 + b.seed) % 10 + 10) % 10; windowAt(F, u, y, g < 4, g < 4 ? pick(['bulb', 'bulb', 'lampButter', 'lampPink']) : (g < 8 ? C.skyWool : '#b7a6dc')); }
+      else { const trim = edge || fl === 0; fset(F, u, y, 0, trim ? 'marble' : b.mat, trim ? b.trim : b.mat === 'brick' ? '#ffffff' : b.wall); }
     }
-    for (let u = 0; u < W; u++) fset(F, u, h - 1, 0, b.neon && u > 0 && u < W - 1 ? b.neon : 'marble', b.neon && u > 0 && u < W - 1 ? '#ffffff' : b.trim);
+    for (let u = 0; u < W; u++) fset(F, u, h - 1, 0, b.neon && u > 1 && u < W - 2 ? b.neon : 'marble', b.neon && u > 1 && u < W - 2 ? '#ffffff' : b.trim);
     for (const m of b.boards || []) mosaic(F, m.u, m.y, m.w, m.h, m.kind, m.fg, m.bg, m.fg2);
     for (const bl of b.blades || []) blade(F, bl.u, bl.y, bl.lamp);
   }
   const span = (q, a, b) => q > 0 ? [a, b] : [-b, -a];
   let bseed = 0;
+  const CW = 26, TW = 14;                       // a corner building's side, its tower's side
   // the four corner buildings, each with a taller tower on the corner carrying the biggest mosaics
-  const corners = [[1, 1, 34, C.lilac, C.lilacMarble, 'grid', 'lampLilac'], [-1, 1, 30, C.blush, C.roseMarble, 'strips', 'lampPink'], [-1, -1, 36, C.sky, C.skyMarble, 'curtain', 'lampSky'], [1, -1, 30, C.butter, C.butterMarble, 'strips', 'lampButter']];
+  const corners = [[1, 1, 50, C.lilac, C.lilacMarble, 'grid', 'lampLilac'], [-1, 1, 44, C.blush, C.roseMarble, 'strips', 'lampPink'], [-1, -1, 56, C.sky, C.skyMarble, 'curtain', 'lampSky'], [1, -1, 44, C.butter, C.butterMarble, 'strips', 'lampButter']];
   corners.forEach(([qx, qz, h, wall, trim, style, neon], k) => {
-    const [x0, x1] = span(qx, BLN, 30), [z0, z1] = span(qz, BLN, 30), [tx0, tx1] = span(qx, BLN, 22), [tz0, tz1] = span(qz, BLN, 22), th = h + 8;
+    const [x0, x1] = span(qx, BLN, BLN + CW), [z0, z1] = span(qz, BLN, BLN + CW), [tx0, tx1] = span(qx, BLN, BLN + TW), [tz0, tz1] = span(qz, BLN, BLN + TW), th = h + 12;
     fill(x0, 0, z0, x1, h, z1, 'plaster', wall); fill(tx0, h, tz0, tx1, th, tz1, 'plaster', C.white);
     const Fx = facade(x0, z0, x1, z1, qx > 0 ? '-x' : '+x'), Fz = facade(x0, z0, x1, z1, qz > 0 ? '-z' : '+z');
-    const tu = F => Math.min(uOf(F, tx0, tz0), uOf(F, tx1 - 1, tz1 - 1)), rest = F => tu(F) === 0 ? 11 : 1;
+    const tu = F => Math.min(uOf(F, tx0, tz0), uOf(F, tx1 - 1, tz1 - 1)), rest = F => tu(F) === 0 ? TW + 1 : 2;
     const tallX = k % 2 === 0, pal = [[C.logo[3], C.logo[0], C.logo[9]], [C.logo[7], C.logo[4], C.logo[2]], [C.logo[2], C.logo[5], C.logo[9]], [C.logo[8], C.logo[1], C.logo[3]]][k];
     for (const F of [Fx, Fz]) {
       const tall = (F === Fx) === tallX;
       decorate(F, h, { wall, trim, style, neon, mat: 'plaster', awn: true, seed: bseed++, boards: tall
-        ? [{ u: tu(F) + 1, y: 8, w: 8, h: 16, kind: 'tower', fg: pal[0], bg: pal[1], fg2: pal[2] }, { u: rest(F), y: 9, w: 6, h: 6, kind: 'star', fg: pal[2], bg: pal[1] }]
-        : [{ u: tu(F) + 1, y: 8, w: 8, h: 4, kind: 'stripes', fg: pal[0], bg: pal[1] }, { u: rest(F), y: 12, w: 6, h: 6, kind: 'heart', fg: pal[0], bg: pal[1] }] });
+        ? [{ u: tu(F) + 2, y: 11, w: 10, h: 22, kind: 'tower', fg: pal[0], bg: pal[1], fg2: pal[2] }, { u: rest(F), y: 13, w: 9, h: 9, kind: 'star', fg: pal[2], bg: pal[1] }]
+        : [{ u: tu(F) + 2, y: 12, w: 10, h: 6, kind: 'stripes', fg: pal[0], bg: pal[1] }, { u: rest(F), y: 14, w: 9, h: 9, kind: 'heart', fg: pal[0], bg: pal[1] }] });
       const t = tu(F);                         // the tower above the roof: windows and a lamp band at its top
-      for (let y = h; y < th; y++) for (let u = t; u < t + 10; u++) {
-        const edge = u === t || u === t + 9, fl = (y - h) % 3;
+      for (let y = h; y < th; y++) for (let u = t; u < t + TW; u++) {
+        const edge = u <= t + 1 || u >= t + TW - 2, fl = (y - h) % 6;
         if (y === th - 1) { fset(F, u, y, 0, edge ? 'marble' : neon, edge ? trim : '#ffffff'); continue; }
-        if (!edge && fl < 2 && (u - t) % 3 !== 0) windowAt(F, u, y, (u + y) % 3 === 0, (u + y) % 3 === 0 ? 'bulb' : C.skyWool);
+        if (!edge && fl >= 2 && fl <= 4 && (u - t) % 4 !== 0) windowAt(F, u, y, (u + y) % 3 === 0, (u + y) % 3 === 0 ? 'bulb' : C.skyWool);
         else fset(F, u, y, 0, 'marble', trim);
       }
     }
@@ -243,89 +251,87 @@ export function build(THREE, { renderer } = {}) {
   for (const [ax, az] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
     const s = ax !== 0 ? ax : az;
     for (const side of [-1, 1]) {
-      [[30, 45], [45, 61]].forEach(([a, b], i) => {
-        const dw = 14 + Math.floor(rnd() * 4), [c0, c1] = span(side, BLN, BLN + dw), [l0, l1] = span(s, a, b);
+      [[BLN + CW, 62], [62, ARM]].forEach(([a, b], i) => {
+        const dw = 20 + Math.floor(rnd() * 6), [c0, c1] = span(side, BLN, BLN + dw), [l0, l1] = span(s, a, b);
         const [x0, x1, z0, z1] = az !== 0 ? [c0, c1, l0, l1] : [l0, l1, c0, c1];
         const fside = az !== 0 ? (side > 0 ? '-x' : '+x') : (side > 0 ? '-z' : '+z');
-        const h = i === 0 ? 30 + Math.floor(rnd() * 10) : 22 + Math.floor(rnd() * 12), wall = pick(WALLS), trim = pick(TRIMS), mat = rnd() < 0.2 ? 'brick' : 'plaster';
+        const h = i === 0 ? 44 + 6 * Math.floor(rnd() * 3) : 32 + 6 * Math.floor(rnd() * 3), wall = pick(WALLS), trim = pick(TRIMS), mat = rnd() < 0.2 ? 'brick' : 'plaster';
         fill(x0, 0, z0, x1, h, z1, mat, mat === 'brick' ? '#ffffff' : wall);
-        const F = facade(x0, z0, x1, z1, fside), W = F.W, kind = pick(KINDS), bw = kind === 'stripes' ? 8 : 6, bh = kind === 'stripes' ? 4 : 6, bu = Math.floor((W - bw) / 2);
+        const F = facade(x0, z0, x1, z1, fside), W = F.W, kind = pick(KINDS), bw = kind === 'stripes' ? 12 : 9, bh = kind === 'stripes' ? 6 : 9, bu = Math.floor((W - bw) / 2);
         const fg = pick(C.logo.slice(1, 9)), bg = pick([C.logo[0], C.logo[4], C.logo[9], C.logo[10]]);
-        const lo = bu - 1, hi = bu + bw, blu = lo > 2 ? 1 : hi < W - 3 ? W - 2 : -1;
         decorate(F, h, { wall, trim, style: pick(STY), neon: rnd() < 0.6 ? pick(LAMPS) : null, mat, awn: rnd() < 0.85, seed: bseed++,
-          boards: [{ u: bu, y: 10 + Math.floor(rnd() * 3), w: bw, h: bh, kind, fg, bg }], blades: blu >= 0 ? [{ u: blu, y: 7 + Math.floor(rnd() * 2), lamp: pick(LAMPS) }] : [] });
+          boards: [{ u: bu, y: 14 + 6 * Math.floor(rnd() * 2), w: bw, h: bh, kind, fg, bg }], blades: [{ u: rnd() < 0.5 ? 1 : W - 2, y: 9, lamp: pick(LAMPS) }] });
       });
     }
-    const h = 26, [l0, l1] = span(s, 61, 77);
-    const [x0, x1, z0, z1] = az !== 0 ? [-25, 25, l0, l1] : [l0, l1, -25, 25];
+    const h = 38, [l0, l1] = span(s, ARM, ARM + 14);
+    const [x0, x1, z0, z1] = az !== 0 ? [-36, 36, l0, l1] : [l0, l1, -36, 36];
     const wall = pick(WALLS); fill(x0, 0, z0, x1, h, z1, 'plaster', wall);
     const F = facade(x0, z0, x1, z1, az !== 0 ? (s > 0 ? '-z' : '+z') : (s > 0 ? '-x' : '+x'));
     decorate(F, h, { wall, trim: pick(TRIMS), style: 'strips', neon: pick(LAMPS), mat: 'plaster', awn: true, seed: bseed++,
-      boards: [{ u: 15, y: 8, w: 21, h: 10, kind: 'hearts', fg: pick([C.logo[3], C.logo[7]]), fg2: pick([C.logo[2], C.logo[8]]), bg: pick([C.logo[9], C.logo[4], C.logo[10]]) }],
-      blades: [{ u: 5, y: 7, lamp: pick(LAMPS) }, { u: 44, y: 7, lamp: pick(LAMPS) }] });
-  }
-  // a faint skyline behind (the evening haze takes most of it): towers with bands of the kit's sky marble
-  for (const [x, z, w, h] of [[78, 78, 12, 58], [-90, 70, 10, 46], [66, -90, 12, 64], [-84, -84, 12, 70], [34, 84, 10, 50], [-40, 84, 12, 62], [84, 30, 10, 54], [84, -40, 10, 44], [-88, 30, 10, 60], [-86, -34, 10, 52], [30, -88, 10, 48], [-30, -88, 12, 56]]) {
-    const c = pick(WALLS);
-    fill(x, -1, z, x + w, 0, z + w, 'paving', C.concrete);   // its own footing
-    for (let y = 0; y < h; y++) fill(x, y, z, x + w, y + 1, z + w, y > 3 && y % 3 !== 2 ? 'marble' : 'plaster', y > 3 && y % 3 !== 2 ? C.skyMarble : c);
+      boards: [{ u: 18, y: 11, w: 36, h: 14, kind: 'hearts', fg: pick([C.logo[3], C.logo[7]]), fg2: pick([C.logo[2], C.logo[8]]), bg: pick([C.logo[9], C.logo[4], C.logo[10]]) }],
+      blades: [{ u: 8, y: 9, lamp: pick(LAMPS) }, { u: 63, y: 9, lamp: pick(LAMPS) }] });
   }
 
-  /* ---------- street things, each a few blocks, all well outside her play area ---------- */
+  /* ---------- street things, sized against her (3 blocks), all well outside her play area ---------- */
   for (const [ax, az] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
     const s = ax !== 0 ? ax : az;
     for (const side of [-1, 1]) {
       const P = (along, across) => { const a = s > 0 ? along : -along - 1, c = side > 0 ? across : -across - 1; return az !== 0 ? [c, a] : [a, c]; };
-      for (const d of [18, 30, 46, 58]) { const [x, z] = P(d, 8); set(x, 0, z, 'marble', C.whiteMarble); set(x, 1, z, 'bulb'); }       // lantern posts by the kerb
-      for (const d of [24, 38, 52]) {                                                                                                // cherry trees
-        const [x, z] = P(d, 9); for (let y = 0; y < 3; y++) set(x, y, z, 'log');
+      for (const d of [26, 44, 62, 78]) { const [x, z] = P(d, RD + 1); for (let y = 0; y < 5; y++) set(x, y, z, 'marble', C.whiteMarble); set(x, 5, z, 'bulb'); }   // lamps, six blocks high
+      for (const d of [35, 53, 71]) {                                                                                                 // cherry trees
+        const [x, z] = P(d, RD + 2); for (let y = 0; y < 5; y++) set(x, y, z, 'log');
         const leaf = rnd() < 0.7 ? 'cherry' : 'peony';
-        for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (let y = 3; y < 5; y++) if (!(y === 4 && i && k)) set(x + i, y, z + k, leaf);
-        set(x, 5, z, leaf);
+        for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) for (let y = 5; y < 9; y++) {
+          const r = Math.hypot(i, k, (y - 6.5) * 1.1); if (r < 2.75 && !(Math.abs(i) === 2 && Math.abs(k) === 2)) set(x + i, y, z + k, leaf);
+        }
+        set(x, 9, z, leaf);
       }
     }
   }
-  // traffic lights where each zebra meets the kerb: the cars' red light over the road, the walkers' green on the post
+  // traffic lights where each zebra meets the kerb: a post eight high with the walkers' green on it and an arm over the road with the cars' red
   for (const qx of [-1, 1]) for (const qz of [-1, 1]) {
-    const x = qx > 0 ? RD : -RD - 1, z = qz > 0 ? 13 : -14;
-    for (let y = 0; y < 5; y++) set(x, y, z, y === 2 ? 'lampMint' : 'chrome');
-    set(x - qx, 4, z, 'nero'); set(x - 2 * qx, 4, z, 'nero'); set(x - 3 * qx, 4, z, 'sign', C.signs[0]);
+    const x = qx > 0 ? RD : -RD - 1, z = qz > 0 ? RD + 7 : -RD - 8;
+    for (let y = 0; y < 8; y++) set(x, y, z, y === 4 ? 'lampMint' : 'chrome');
+    for (let k = 1; k <= 5; k++) set(x - qx * k, 7, z, k === 5 ? 'sign' : 'concrete', k === 5 ? C.signs[0] : C.charcoal);
   }
   // a bus stop on the east street: two posts, a roof of half blocks, a glass back, a bench
-  { for (const x of [28, 31]) for (let y = 0; y < 2; y++) set(x, y, 10, 'chrome');
-    for (const x of [29, 30]) for (let y = 0; y < 2; y++) set(x, y, 11, 'glass');
-    for (let x = 28; x <= 31; x++) for (const z of [9, 10, 11]) set(x, 2, z, 'slabPlaster', C.skyMarble);
-    for (const x of [29, 30]) set(x, 0, 10, 'slabWood'); }
-  // a cafe with umbrellas on the north street (wool half blocks on a post), and its seats
-  for (const z of [27, 31]) {
-    for (let y = 0; y < 2; y++) set(-11, y, z, 'chrome');
-    const ac = pick(AWN); for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) set(-11 + i, 2, z + k, 'slabWool', (i + k) & 1 ? '#ffffff' : ac);
-    set(-12, 0, z, 'slabWood'); set(-10, 0, z, 'slabWood');
+  { const z0 = RD + 1;
+    for (const x of [64, 70]) for (let y = 0; y < 4; y++) set(x, y, z0 + 1, 'chrome');
+    for (let x = 65; x <= 69; x++) for (let y = 0; y < 4; y++) set(x, y, z0 + 2, 'glass');
+    for (let x = 64; x <= 70; x++) for (let z = z0; z <= z0 + 2; z++) set(x, 4, z, 'slabPlaster', C.skyMarble);
+    for (let x = 66; x <= 68; x++) set(x, 0, z0 + 1, 'slabWood'); }
+  // a cafe with umbrellas on the north street: a pole four high, a canopy of wool half blocks, seats
+  for (const z of [40, 50]) {
+    const x = -RD - 3;
+    for (let y = 0; y < 4; y++) set(x, y, z, 'chrome');
+    const ac = pick(AWN); for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) if (Math.abs(i) + Math.abs(k) < 4) set(x + i, 4, z + k, 'slabWool', (i + k) & 1 ? '#ffffff' : ac);
+    set(x, 0, z, 'slabWood', '#ffffff'); for (const [i, k] of [[-2, 0], [2, 0]]) set(x + i, 0, z + k, 'slabWood');
   }
-  // drink machines on the south street (a block and one of the kit's lamps on it), benches
-  [0, 1, 2].forEach(i => { set(-12, 0, -20 + i, 'plaster', i % 2 ? C.sky : C.blush); set(-12, 1, -20 + i, i % 2 ? 'lampSky' : 'lampPink'); });
-  for (const [x, z] of [[10, -24], [10, -25], [-10, 44], [-10, 45]]) set(x, 0, z, 'slabWood');
+  // drink machines on the south street (two wide, four high, a lamp face), benches
+  for (const i of [0, 2]) { const x = -RD - 3, z = -47 + i; for (let k = 0; k < 2; k++) { for (let y = 0; y < 4; y++) set(x, y, z + k, y === 2 ? (i ? 'lampSky' : 'lampPink') : 'plaster', i ? C.sky : C.blush); } }
+  for (const [x, z] of [[RD + 3, -40], [RD + 3, -41], [RD + 3, -42], [-RD - 4, 60], [-RD - 4, 61], [-RD - 4, 62]]) set(x, 0, z, 'slabWood');
   // planters on the corners
-  for (const qx of [-1, 1]) for (const qz of [-1, 1]) for (const [a, b] of [[10, 10], [11, 9], [9, 11]]) {
-    const x = qx > 0 ? a : -a - 1, z = qz > 0 ? b : -b - 1;
-    set(x, 0, z, 'stone'); set(x, 1, z, pick(['lime', 'cherry', 'peony']));
+  for (const qx of [-1, 1]) for (const qz of [-1, 1]) for (const [a, b] of [[RD + 3, RD + 3], [RD + 1, RD + 8], [RD + 8, RD + 1]]) {
+    const x = qx > 0 ? a : -a - 2, z = qz > 0 ? b : -b - 2;
+    for (let i = 0; i < 2; i++) for (let k = 0; k < 2; k++) { set(x + i, 0, z + k, 'stone'); set(x + i, 1, z + k, pick(['lime', 'cherry', 'peony'])); }
   }
-  // a few cars waiting at the red lights (they let everyone cross): wheels of the kit's nero, a cab of its sky wool
-  function car(x0, z0, fwd, body) {             // x0, z0: the block at its back corner; fwd: the way it faces
+  // cars waiting at the red lights (they let everyone cross), four wide, eight long, three high: dark wheels, a glass cab, lamps front and back
+  function car(x0, z0, fwd, body) {            // x0, z0: the block at its back left corner (seen from behind); fwd: the way it faces
     const across = [-fwd[2], 0, fwd[0]], B = (i, j) => [x0 + across[0] * i + fwd[0] * j, z0 + across[2] * i + fwd[2] * j];
-    for (let j = 0; j < 4; j++) for (let i = 0; i < 2; i++) {
-      const [x, z] = B(i, j);
-      set(x, 0, z, j === 1 || j === 2 ? 'nero' : 'plaster', body);
-      if (j === 1 || j === 2) set(x, 1, z, 'wool', C.skyWool); else set(x, 1, z, 'slabPlaster', body);
+    for (let j = 0; j < 8; j++) for (let i = 0; i < 4; i++) {
+      const [x, z] = B(i, j), wheel = (j === 1 || j === 2 || j === 5 || j === 6) && (i === 0 || i === 3);
+      set(x, 0, z, wheel ? 'concrete' : 'plaster', wheel ? C.charcoal : body);
+      set(x, 1, z, j === 7 && (i === 0 || i === 3) ? 'bulb' : j === 0 && (i === 0 || i === 3) ? 'lampPink' : 'plaster', body);
+      if (j >= 2 && j <= 5) set(x, 2, z, i === 0 || i === 3 || j === 2 || j === 5 ? 'glass' : 'wool', body);
     }
   }
-  car(-4, 19, [0, 0, -1], C.rose); car(-4, 25, [0, 0, -1], C.mint);
-  car(1, -21, [0, 0, 1], C.butter); car(18, 5, [-1, 0, 0], C.sky); car(-19, -6, [1, 0, 0], C.lilac);
+  car(-5, RD + 16, [0, 0, -1], C.rose); car(-10, RD + 20, [0, 0, -1], C.mint);
+  car(4, -RD - 17, [0, 0, 1], C.butter); car(RD + 16, 4, [-1, 0, 0], C.sky); car(-RD - 17, -5, [1, 0, 0], C.lilac);
 
-  // her play area: the floor within PLAY metres of the middle is flat and empty (measured, so it stays true)
+  // her play area: the floor round the middle is flat and empty (measured, so it stays true)
   let near = 99;
-  for (let z = -30; z < 30; z++) for (let x = -30; x < 30; x++) for (let y = 0; y < 4; y++) if (get(x, y, z)) near = Math.min(near, Math.hypot(Math.max(Math.abs(x + 0.5) - 0.5, 0), Math.max(Math.abs(z + 0.5) - 0.5, 0)));
-  const PLAY = Math.floor(near - 1);
+  for (let z = -40; z < 40; z++) for (let x = -40; x < 40; x++) for (let y = 0; y < 6; y++) if (get(x, y, z)) near = Math.min(near, Math.hypot(Math.max(Math.abs(x + 0.5) - 0.5, 0), Math.max(Math.abs(z + 0.5) - 0.5, 0)));
+  const PLAY = Math.floor(near - 1);           // in blocks
 
   /* ================= the mesher: only faces between a block and air (or a see-through block), merged greedily ================= */
   const NT = TYPES.length, FULL = new Uint8Array(NT), SEE = new Uint8Array(NT), SLAB = new Uint8Array(NT), MATI = new Uint8Array(NT), LAYF = new Uint8Array(NT * 6);
@@ -348,7 +354,7 @@ export function build(THREE, { renderer } = {}) {
     const w1 = Math.min(EW, (a1hi - a1lo) * 0.3), w2 = Math.min(EW, (a2hi - a2lo) * 0.3);
     const corners = F.rev ? [[a1lo, a2lo], [a1lo, a2hi], [a1hi, a2hi], [a1hi, a2lo]] : [[a1lo, a2lo], [a1hi, a2lo], [a1hi, a2hi], [a1lo, a2hi]];
     for (const [q1, q2] of corners) {
-      const pos = [0, 0, 0]; pos[F.A] = p; pos[F.a1] = q1; pos[F.a2] = q2;
+      const pos = [0, 0, 0]; pos[F.A] = p * BS; pos[F.a1] = q1 * BS; pos[F.a2] = q2 * BS;
       const u = q1 * F.su, v = q2 * F.sv;
       const e = [bits & 4 ? (q2 - a2lo) / w2 : 99, bits & 2 ? (a1hi - q1) / w1 : 99, bits & 8 ? (a2hi - q2) / w2 : 99, bits & 1 ? (q1 - a1lo) / w1 : 99];
       g.v(pos, n, c, u, v, layer, e, AXV[F.a1], AXV[F.a2], NOANIM);
@@ -480,22 +486,16 @@ export function build(THREE, { renderer } = {}) {
   });
 
   /* ================= the sky: the kit's sunset picture, turned so its sun is where the light comes from ================= */
-  const skc = document.createElement('canvas'); skc.width = 1024; skc.height = 512; const sg = skc.getContext('2d');
+  // the picture exactly as the kit has it, only turned (its columns moved round) so its sun is where the light comes from
+  const skc = document.createElement('canvas'); skc.width = 2048; skc.height = 1024; const sg = skc.getContext('2d');
   const sunU = Math.atan2(SUNV.z, SUNV.x) / (2 * PI) + 0.5, rot = ((0.915 - sunU) % 1 + 1) % 1;
-  function drawSky(img) {
-    const W = skc.width, H = skc.height;
-    if (img) { const off = rot * W; sg.drawImage(img, -off, 0, W, H); sg.drawImage(img, W - off, 0, W, H); }
-    else { const lg = sg.createLinearGradient(0, 0, 0, H / 2); lg.addColorStop(0, '#f6d9c4'); lg.addColorStop(1, '#f2c2ae'); sg.fillStyle = lg; sg.fillRect(0, 0, W, H); }
-    const top = sg.createLinearGradient(0, 0, 0, H * 0.5); top.addColorStop(0, 'rgba(176,160,236,0.85)'); top.addColorStop(0.75, 'rgba(196,178,236,0.25)'); top.addColorStop(1, 'rgba(196,178,236,0)');
-    sg.fillStyle = top; sg.fillRect(0, 0, W, H * 0.5);
-    const hz = sg.createLinearGradient(0, H * 0.42, 0, H * 0.52); hz.addColorStop(0, 'rgba(244,205,184,0)'); hz.addColorStop(1, FOG); sg.fillStyle = hz; sg.fillRect(0, H * 0.42, W, H * 0.1); sg.fillStyle = FOG; sg.fillRect(0, H * 0.52, W, H * 0.48);
-  }
-  drawSky(null);
+  sg.fillStyle = FOG; sg.fillRect(0, 0, skc.width, skc.height);
   const sky = own(new THREE.CanvasTexture(skc)); sky.mapping = THREE.EquirectangularReflectionMapping; sky.colorSpace = THREE.SRGBColorSpace;
   const img = new Image(); let gone = false;
-  img.onload = () => { if (gone) return; drawSky(img); sky.dispose(); sky.needsUpdate = true; };   // dispose drops the cube three made from the first picture, so it makes a new one
+  img.onload = () => { if (gone) return; const W = skc.width, off = Math.round(rot * W); sg.drawImage(img, -off, 0); sg.drawImage(img, W - off, 0); sky.dispose(); sky.needsUpdate = true; };   // dispose drops the cube three made from the first picture
   img.src = new URL('./city/sky-sunset.webp', import.meta.url).href;
 
+  const PLAY_M = Math.floor(PLAY * BS * 10) / 10;   // her play area, in metres
   /* ================= checks (for tests): nothing floats, her circle is clear ================= */
   function check() {
     const seen = new Uint8Array(G_ID.length), q = new Int32Array(G_ID.length); let qh = 0, qt = 0, total = 0;
@@ -510,12 +510,12 @@ export function build(THREE, { renderer } = {}) {
     const loose = [];
     for (let i = 0; i < G_ID.length; i++) if (G_ID[i]) { total++; if (!seen[i] && loose.length < 20) { const x = i % NX, r = (i - x) / NX, z = r % NZ, y = (r - z) / NZ; loose.push([x + X0, y + Y0, z + Z0]); } }
     let inPlay = 0, floorOk = true;
-    for (let z = -20; z < 20; z++) for (let x = -20; x < 20; x++) {
+    for (let z = -30; z < 30; z++) for (let x = -30; x < 30; x++) {
       const d = Math.hypot(Math.max(Math.abs(x + 0.5) - 0.5, 0), Math.max(Math.abs(z + 0.5) - 0.5, 0)); if (d >= PLAY) continue;
       if (!G_ID[idx(x, -1, z)] || !FULL[G_ID[idx(x, -1, z)]]) floorOk = false;
       for (let y = 0; y < NY + Y0; y++) if (G_ID[idx(x, y, z)]) inPlay++;
     }
-    return { blocks: total, reached: qt, unsupported: total - qt, loose, playRadius: PLAY, blocksAboveFloorInPlayArea: inPlay, floorFlatAndWhole: floorOk };
+    return { blocks: total, reached: qt, unsupported: total - qt, loose, playRadiusBlocks: PLAY, playRadiusMetres: PLAY_M, blocksAboveFloorInPlayArea: inPlay, floorFlatAndWhole: floorOk };
   }
 
   return {
@@ -525,7 +525,7 @@ export function build(THREE, { renderer } = {}) {
     light: { sun: { color: '#ffe1c2', intensity: 2.2, dir: SUN }, hemi: { sky: '#f2e4ff', ground: '#cbb8d4', intensity: 1.5 }, shadow: 3 },
     update() {},
     dispose() { gone = true; for (const o of owned) if (o && o.dispose) o.dispose(); },
-    play: { r: PLAY },
+    play: { r: PLAY_M },
     stats: { quads: QUADS, triangles: TRIS, check },
   };
 }

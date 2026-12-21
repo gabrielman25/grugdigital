@@ -194,7 +194,8 @@ export function build(THREE, { renderer } = {}) {
   const FULL = 0, BOT = 1, TOPS = 2, NEARF = 128, OUTV = 127;   // a cell: id | shape << 5 | near << 7
 
   /* ---------- the world: NX x NX columns of half-metre blocks, NY high; layer KG - 1 is the ground whose top is y 0 ---------- */
-  const B = 0.5, NX = 384, NY = 64, KG = 8, HALF = NX * B / 2, Y0 = -KG * B, NXX = NX * NX;
+  // one block is 0.55 m: she (1.65 m) is three blocks tall, and every face shows one whole 16 x 16 tile at that size
+  const B = 0.55, NX = 352, NY = 64, KG = 8, HALF = NX * B / 2, Y0 = -KG * B, NXX = NX * NX;
   const V = new Uint8Array(NXX * NY), I3 = (i, j, k) => (k * NX + j) * NX + i;
   const CX = i => -HALF + (i + 0.5) * B, ci = x => Math.floor((x + HALF) / B), COL = (i, j) => j * NX + i;
   const inb = (i, j, k) => i >= 0 && j >= 0 && k >= 0 && i < NX && j < NX && k < NY;
@@ -276,7 +277,7 @@ export function build(THREE, { renderer } = {}) {
     if (outside(cells) && cells.every(([a, b]) => grassAt(a, b) && groundK(a, b) === k)) for (let j = j0; j <= j0 + 4; j++) { const end = j === j0 || j === j0 + 4;
       if (end) { set(i, j, k, PLD); set(i + 1, j, k, PLD); set(i + 1, j, k + 1, PLD); } else { set(i, j, k, PLL, TOPS); set(i + 1, j, k + 1, PLL, TOPS); } } }
   function lamp(x, z) { const i = ci(x), j = ci(z), k = groundK(i, j); if (!grassAt(i, j) || !outside([[i, j]])) return;
-    for (let q = 0; q < 3; q++) set(i, j, k + q, IRON); set(i, j, k + 3, LAMP); set(i, j, k + 4, IRON, BOT); }
+    for (let q = 0; q < 4; q++) set(i, j, k + q, IRON); set(i, j, k + 4, LAMP); set(i, j, k + 5, IRON, BOT); }   // five and a half blocks
   lamp(-2.7, -11.4); lamp(2.6, 7.9); lamp(0.9, -16.2);
   { const i = ci(-2.9), j = ci(8.6), k = groundK(i, j); if (grassAt(i, j) && grassAt(i, j + 1) && outside([[i, j], [i - 1, j]])) { for (let q = 0; q < 3; q++) set(i, j, k + q, LOG); set(i, j + 1, k + 2, OAKP); set(i, j + 2, k + 2, OAKP); set(i - 1, j, k + 1, OAKP); } }
 
@@ -305,14 +306,14 @@ export function build(THREE, { renderer } = {}) {
   function trunk(i, j, k, h, id) { for (let q = 0; q < h; q++) set(i, j, k + q, id); }
   function tree(kind, x, z, s) {
     const i = ci(x), j = ci(z); if (!grassAt(i, j)) return false; const k = groundK(i, j), big = s > 1.2;
-    for (let q = 0; q < 12; q++) if (get(i, j, k + q)) return false;
+    for (let q = 0; q < 14; q++) if (get(i, j, k + q)) return false;
     if (kind === 'oak') { const th = 4 + Math.floor(R() * 2) + (big ? 1 : 0), w = big ? 3 : 2; trunk(i, j, k, th + 1, LOG);
       layer(i, j, k + th - 1, w, LOAK, 1); layer(i, j, k + th, w, LOAK, 1); layer(i, j, k + th + 1, w - 1, LOAK, 1); layer(i, j, k + th + 2, 1, LOAK, 2); }
     else if (kind === 'birch') { const th = 5 + Math.floor(R() * 2); trunk(i, j, k, th + 1, BIRCH);
       layer(i, j, k + th - 2, 1, LBIRCH, 0); layer(i, j, k + th - 1, 2, LBIRCH, 1); layer(i, j, k + th, 2, LBIRCH, 1); layer(i, j, k + th + 1, 1, LBIRCH, 0); layer(i, j, k + th + 2, 1, LBIRCH, 2); }
-    else if (kind === 'pine') { const radii = big ? [3, 3, 2, 2, 1, 1, 0, 0] : [2, 2, 1, 1, 1, 0, 0], k0 = k + 2; trunk(i, j, k, 2 + radii.length - 1, LOG);
+    else if (kind === 'pine') { const radii = big ? [3, 3, 2, 2, 2, 1, 1, 1, 0, 0] : [2, 2, 2, 1, 1, 1, 0, 0], k0 = k + 2; trunk(i, j, k, 2 + radii.length - 1, LOG);
       radii.forEach((r, q) => layer(i, j, k0 + q, r, LPINE, r > 1 ? 1 : 0)); }
-    else { const th = 3; trunk(i, j, k, th + 1, LOG); const d = R() < 0.5 ? [1, 0] : [0, 1];
+    else { const th = 4; trunk(i, j, k, th + 1, LOG); const d = R() < 0.5 ? [1, 0] : [0, 1];
       set(i + d[0], j + d[1], k + th, LOG); set(i - d[0], j - d[1], k + th, LOG); set(i + 2 * d[0], j + 2 * d[1], k + th, LOG);
       layer(i, j, k + th + 1, 3, LBLOS, 2); layer(i, j, k + th + 2, 3, LBLOS, 2); layer(i, j, k + th + 3, 2, LBLOS, 1); layer(i, j, k + th + 4, 1, LBLOS, 2); }
     TREES.push([x, z, (kind === 'oak' ? (big ? 2.2 : 1.7) : kind === 'blossom' ? 2.2 : 1.6)]); return true;
@@ -401,7 +402,7 @@ export function build(THREE, { renderer } = {}) {
       if (d === 2) { N = [0, 1, 0]; T = [1, 0, 0]; O = [x0, y, z0 + hm]; } else { N = [0, -1, 0]; T = [1, 0, 0]; O = [x0, y, z0]; } }
     else { const z = -HALF + pc, x0 = -HALF + u0 * B, x1 = x0 + w * B, y0 = Y0 + (v0 + r0 / 16) * B, y1 = Y0 + (v0 + h - 1 + r1 / 16) * B; wm = x1 - x0; hm = y1 - y0;
       if (d === 4) { N = [0, 0, 1]; T = [1, 0, 0]; O = [x0, y0, z]; } else { N = [0, 0, -1]; T = [-1, 0, 0]; O = [x1, y0, z]; } }
-    face(gb(MATN[m], near), O, N, T, wm, hm, { mask, W: 0.065, col: TINT[MATN[m]] });
+    face(gb(MATN[m], near), O, N, T, wm, hm, { mask, W: 0.07, col: TINT[MATN[m]], scale: B });
   }
   /* merged rectangles: same face kind only; an edge of a rectangle is soft where every block along it has a soft edge there */
   const EDGE_SIDE = [['v0', 'u0', 'v1', 'u1'], ['v0', 'u1', 'v1', 'u0'], ['v1', 'u1', 'v0', 'u0'], ['v0', 'u1', 'v1', 'u0'], ['v0', 'u1', 'v1', 'u0'], ['v0', 'u0', 'v1', 'u1']];   // bottom, right, top, left per direction

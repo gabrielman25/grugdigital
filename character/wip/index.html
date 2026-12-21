@@ -39,6 +39,7 @@
   </section>
 
   <aside class="wb-panel" id="panel">
+    <div class="wb-resize" id="resizer" title="Drag to make the catalogue bigger or smaller" aria-label="Resize"></div>
     <div class="wb-grip" aria-hidden="true"></div>
     <div class="wb-mode" id="modeSeg" role="tablist"><button class="is-on" data-mode="shop">Catalog</button><button data-mode="custom">Customize</button></div>
     <nav class="wb-tabs" id="tabs" role="tablist">
@@ -64,11 +65,13 @@
           <div class="wb-group"><button class="g-btn g-btn--outline g-btn--sm wb-file" id="getTemplates"><i data-g-icon="arrow_down_to_line"></i>Bare shirt and pants templates</button></div>
         </div></div>
       <div class="wb-custom">
-        <div class="wb-group"><span class="g-field-label">Made clothes</span><div id="madeClothes"></div></div>
-        <div class="wb-group"><span class="g-field-label">Pants legs</span><div class="wb-pills" id="legToggle"></div></div>
-        <div class="wb-group"><span class="g-field-label">Shoes</span><div class="wb-pills" id="sandalToggle"></div><div id="sandalPanel" hidden></div></div>
-        <div class="wb-group"><span class="g-field-label">Texture look</span><div class="wb-pills" id="psxToggle"></div></div>
-        <div class="wb-group"><span class="g-field-label">Experimental</span><div class="wb-pills" id="shortToggle"></div></div>
+        <div id="madeClothes"></div>
+        <details class="wb-adv"><summary>More settings</summary>
+          <div class="wb-group"><span class="g-field-label">Shoes</span><div class="wb-pills" id="sandalToggle"></div><div id="sandalPanel" hidden></div></div>
+          <div class="wb-group"><span class="g-field-label">Pants legs</span><div class="wb-pills" id="legToggle"></div></div>
+          <div class="wb-group"><span class="g-field-label">Texture look</span><div class="wb-pills" id="psxToggle"></div></div>
+          <div class="wb-group"><span class="g-field-label">Experimental</span><div class="wb-pills" id="shortToggle"></div></div>
+        </details>
       </div>
     </div>
 
@@ -93,16 +96,18 @@
     <div class="wb-pane wb-both" data-pane="body">
       <div class="wb-group" data-body="skin"><span class="g-field-label">Skin tone</span><div class="wb-sw" id="swatches"></div>
         <label class="wb-custom-col"><input type="color" id="customTone" value="#ffaa60"> Any colour</label></div>
-      <div class="wb-group" data-body="shape" hidden><span class="g-field-label">Body</span><div id="bodySliders"></div></div>
-      <div class="wb-group" data-body="legs" hidden><span class="g-field-label">Legs and feet</span><div id="legSliders"></div></div>
+      <div class="wb-group" data-body="shape" hidden><span class="g-field-label">Body type</span><div id="bodyPresets"></div>
+        <details class="wb-adv"><summary>Fine tune</summary><div id="bodySliders"></div></details></div>
+      <div class="wb-group" data-body="legs" hidden><span class="g-field-label">Legs and feet</span><div id="legPresets"></div>
+        <details class="wb-adv"><summary>Fine tune</summary><div id="legSliders"></div></details></div>
       <div class="wb-group" data-body="nails" hidden><span class="g-field-label">Nails</span><div class="wb-sw" id="nailSwatches"></div>
         <label class="wb-custom-col"><input type="color" id="customNail" value="#ff0000"> Any colour</label>
         <span class="g-field-label" style="margin-top:.8rem">Toes</span><div class="wb-pills" id="toeShapes"></div></div>
     </div>
 
     <div class="wb-pane" data-pane="anim">
-      <div class="wb-shop"><div id="animUI"></div></div>
-      <div class="wb-custom"><div class="wb-pills" id="viewToggles"></div><div class="wb-pills" id="poseTools"></div>
+      <div class="wb-shop"><div class="wb-grid" id="animGrid"></div></div>
+      <div class="wb-custom"><div class="wb-group"><span class="g-field-label">Playing</span><div id="animUI"></div></div><div class="wb-pills" id="viewToggles"></div><div class="wb-pills" id="poseTools"></div>
         <div class="wb-group"><span class="g-field-label">Pose bank</span><div id="poseBank"></div></div></div>
     </div>
 

@@ -118,7 +118,9 @@ let catalog = null;        // the Clothing and Accessories catalogue and the Ran
 const bareCv = el('canvas', { width: AW, height: AH }), bctx = bareCv.getContext('2d'), bareTex = new THREE.CanvasTexture(bareCv);
 const flareCv = el('canvas', { width: AW, height: AH }), fctx = flareCv.getContext('2d'), flareTex = new THREE.CanvasTexture(flareCv);
 const maskCv = el('canvas', { width: AW, height: AH }), mctx = maskCv.getContext('2d');
-for (const t of [bareTex, flareTex]) Object.assign(t, { flipY: false, colorSpace: THREE.SRGBColorSpace, channel: 1, anisotropy: 4 });
+// where clothes are drawn on the atlas (alpha): everywhere else on the body is skin, lit like her feet, hands and head
+const covCv = el('canvas', { width: AW, height: AH }), cctx = covCv.getContext('2d'), covTex = new THREE.CanvasTexture(covCv);
+for (const t of [bareTex, flareTex, covTex]) Object.assign(t, { flipY: false, colorSpace: THREE.SRGBColorSpace, channel: 1, anisotropy: 4 });
 const flareU = { flareOn: { value: 0 }, flareTop: { value: FLARE_TOP }, flareLow: { value: 0.05 }, flareHem: { value: -1 }, flareLoose: { value: 0 }, flareK: { value: 0.05 }, flareC: { value: new THREE.Vector4(0.148, 0, -0.148, 0) }, bareMap: { value: bareTex } };
 const state = { tone: '#ffaa60', nail: '#ff0000', sandals: false, shirt: null, pants: null, top: null, bottom: null, toes: 'As drawn', strap: '#2F4BE0', soleColor: '#f1ece0', shirtData: null, pantsData: null, footwear: 'none', bootTop: 0.35, shoeColor: {}, texLook: 'psx', shortTop: true, backdrop: 'city', chroma: '#00b140', softEdges: true, tightCalves: false, flare: 0.05, flareTop: FLARE_TOP, flareLen: 1, flareLoose: 0 };
 const neckSkin = { value: new THREE.Color(state.tone) };
@@ -219,6 +221,10 @@ function paintAtlas() {
   actx.imageSmoothingEnabled = state.texLook !== 'psx';
   if (state.pants && !state.shortTop) drawStrip(actx, look(state.pants), 'torso', 'BRFLB', 4);       // the pants' torso, under the shirt
   for (const [, y, from, set, sides] of STRIPS) if (state[from]) drawStrip(actx, look(state[from]), set, sides, y);
+  cctx.clearRect(0, 0, AW, AH); cctx.imageSmoothingEnabled = actx.imageSmoothingEnabled;
+  if (state.pants && !state.shortTop) drawStrip(cctx, look(state.pants), 'torso', 'BRFLB', 4);
+  for (const [, y, from, set, sides] of STRIPS) if (state[from]) drawStrip(cctx, look(state[from]), set, sides, y);
+  covTex.channel = atlasTex.channel; covTex.needsUpdate = true;
   actx.imageSmoothingEnabled = true;
   if (state.shirt || state.pants) featherSeams();
   const mag = state.texLook === 'psx' ? THREE.NearestFilter : THREE.LinearFilter;
@@ -292,12 +298,13 @@ body.material = new THREE.MeshToonMaterial({ map: atlasTex, gradientMap: ramp, a
 body.material.onBeforeCompile = sh => {
   legShrink(sh);
   sh.uniforms.neckSkin = neckSkin; sh.uniforms.hemY = hemU.y; sh.uniforms.hemOn = hemU.on; sh.uniforms.topOn = hemU.top;
-  sh.uniforms.flareOn = flareU.flareOn; sh.uniforms.flareTop = flareU.flareTop; sh.uniforms.bareMap = flareU.bareMap;
+  sh.uniforms.flareOn = flareU.flareOn; sh.uniforms.flareTop = flareU.flareTop; sh.uniforms.bareMap = flareU.bareMap; sh.uniforms.covMap = { value: covTex };
   sh.vertexShader = 'varying vec3 vRest;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
-  sh.fragmentShader = 'varying vec3 vRest;\nuniform vec3 neckSkin;\nuniform float hemY, hemOn, topOn, flareOn, flareTop;\nuniform sampler2D bareMap;\n' + sh.fragmentShader
+  sh.fragmentShader = 'varying vec3 vRest;\nuniform vec3 neckSkin;\nuniform float hemY, hemOn, topOn, flareOn, flareTop;\nuniform sampler2D bareMap, covMap;\n' + sh.fragmentShader
     .replace('#include <map_fragment>', `#include <map_fragment>
-    bool cloth = vMapUv.x < ${(SKIN_X / AW).toFixed(5)};
-    if (cloth && flareOn > 0.5 && vRest.y < min(flareTop - 0.11, 0.40) && abs(vRest.x) < 0.4) diffuseColor.rgb = texture2D(bareMap, vMapUv).rgb;   // bare leg inside the bell bottoms (from just above the knee: higher up, wherever the thigh touches the tube it shows the same pants)
+    // clothes are drawn flat; bare skin (no clothes drawn there) is lit like her feet, hands and head, so it all matches
+    bool cloth = vMapUv.x < ${(SKIN_X / AW).toFixed(5)} && texture2D(covMap, vMapUv).a > 0.5;
+    if (cloth && flareOn > 0.5 && vRest.y < min(flareTop - 0.11, 0.40) && abs(vRest.x) < 0.4) { diffuseColor.rgb = texture2D(bareMap, vMapUv).rgb; cloth = false; }   // bare leg inside the bell bottoms (from just above the knee: higher up, wherever the thigh touches the tube it shows the same pants)
     float rz = mix(0.08, 0.175, smoothstep(-0.03, 0.06, vRest.z));         // glTF +z is the front: deep there, shallow at the back
     vec2 e = vec2(vRest.x / 0.145, (1.62 - vRest.y) / rz);
     float er = length(e), ew = fwidth(er) * 1.8;                           // the neckline's outline: about 2 px on screen
@@ -852,8 +859,19 @@ function animate() {
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('is-on', x === b));
   document.querySelectorAll('.wb-pane').forEach(p => p.classList.toggle('is-on', p.dataset.pane === b.dataset.tab));
+  document.body.dataset.tab = b.dataset.tab;
   if (catalog) catalog.onTab(b.dataset.tab);
 });
+document.body.dataset.tab = 'clothes';
+// the handle on the catalogue's edge: drag to share the screen differently (kept in this browser)
+{ const panel = $('#panel'), h = $('#resizer'), KEY = 'grug.newbody.panel', phone = () => matchMedia('(max-width:760px)').matches;
+  const put = v => { if (phone()) { const vh = Math.max(22, Math.min(70, v)); $('#view').style.height = vh + 'vh'; } else { const w = Math.max(320, Math.min(innerWidth - 280, v)); panel.style.width = w + 'px'; } resize(); };
+  try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) put(phone() ? o.vh : o.w); } catch (e) {}
+  let drag = null;
+  h.addEventListener('pointerdown', e => { drag = e.pointerId; h.setPointerCapture(drag); e.preventDefault(); });
+  h.addEventListener('pointermove', e => { if (e.pointerId !== drag) return; if (phone()) put((e.clientY - 70) / innerHeight * 100); else put(e.clientX - panel.getBoundingClientRect().left); });
+  h.addEventListener('pointerup', e => { if (e.pointerId !== drag) return; drag = null;
+    try { localStorage.setItem(KEY, JSON.stringify({ w: parseFloat(panel.style.width) || null, vh: parseFloat($('#view').style.height) || null })); } catch (err) {} }); }
 const SLIDERS = {};      // key -> the range input: what Export reads and Import sets
 function slider(host, label, min, max, val, fmt, on, key) {
   const r = el('input', { type: 'range', min, max, step: 1, value: val, class: 'g-range' }), out = el('output', { textContent: fmt(val) });
@@ -963,7 +981,7 @@ clothes = makeClothes({ THREE, soft, state, el, $, pills, slider, toast, body, B
     if (!o.tight) { if (o.width != null) setSlider('flare', Math.round(o.width * 100)); if (o.from != null) setSlider('flareTop', Math.round(o.from * 100)); if (o.loose != null) setSlider('flareLoose', Math.round(o.loose * 100)); setSlider('flareLen', 100); }
     showFlare(); } });
 clothes.buildUI($('#madeClothes'));
-catalog = makeCatalog({ el, $, clothes, toast, shootBatch: items => shootBatch(items), setSlider, sliders: () => SLIDERS, rebuild: () => rebuild(), getFrame: () => { try { return W; } catch (e) { return null; } } });
+catalog = makeCatalog({ el, $, clothes, toast, shootBatch: items => shootBatch(items), shootPose: (c, p) => shootPose(c, p), shootBlanks: k => shootBlanks(k), clips: () => CLIPS, pickClip: id => animUI.pick(id), currentClip: () => pose.clip, setSlider, sliders: () => SLIDERS, rebuild: () => rebuild(), getFrame: () => { try { return W; } catch (e) { return null; } } });
 catalog.onTab('clothes');
 fitPieces = makeFitPieces({ THREE, state, body, B, root, morphed, ramp, outlineMat, OUTLINE, soft, styleTree, AW, CLEAR_X,
   getFrame: () => { try { return W; } catch (e) { return null; } }, torsoFit: () => torsoA.fit, outlineOn: () => outlineOn, rebuild: () => rebuild() });
@@ -1036,7 +1054,7 @@ viewBtns[0].classList.add('is-on'); viewBtns[2].classList.add('is-on');
 const softBtn = pills($('#viewToggles'), [['soft', 'Soft edges']], 'soft', (v, on) => { softU.on.value = on ? 1 : 0; state.softEdges = on; }, true)[0];
 
 // ---------- backdrops: plain, the three scenes (scenes/<id>.js) and a chroma key in any colour ----------
-const BACKDROPS = [['plain', 'Plain'], ['studio', 'Photo studio'], ['city', 'City centre'], ['park', 'Park trail'], ['chroma', 'Chroma key']];
+const BACKDROPS = [['plain', 'Plain'], ['studio', 'Photo studio'], ['city', 'City centre'], ['park', 'Park trail'], ['beach', 'Beach'], ['chroma', 'Chroma key']];
 const DEF_LIGHT = { hemi: [hemi.color.clone(), hemi.groundColor.clone(), hemi.intensity], sun: [sun.color.clone(), sun.intensity, sun.position.clone()], sh: Object.assign({}, sun.shadow.camera) };
 let backdrop = null, bdToken = 0;
 async function setBackdrop(id, quiet) {
@@ -1074,12 +1092,13 @@ const backdropBtns = pills($('#backdrops'), BACKDROPS, 'city', v => setBackdrop(
 // ---------- pictures of her wearing a piece (the catalogue's tiles) ----------
 // Drawn into a render target, never on screen: the backdrop is hidden behind a soft card colour, she stands in the idle's
 // first frame facing the camera, and the camera frames just the part the piece is on (all of a sandal, all of a skirt).
-const thumbRT = new THREE.WebGLRenderTarget(320, 320, { samples: 4 }); thumbRT.texture.colorSpace = THREE.SRGBColorSpace;
-const thumbCam = new THREE.PerspectiveCamera(26, 1, 0.02, 60), thumbBg = new THREE.Color('#ecebe7');
+const TS = 176; const thumbRT = new THREE.WebGLRenderTarget(TS, TS, { samples: 4 }); thumbRT.texture.colorSpace = THREE.SRGBColorSpace;
+const thumbCam = new THREE.PerspectiveCamera(26, 1, 0.02, 60), thumbBg = new THREE.Color('#ecebe7'), blankMat = new THREE.MeshLambertMaterial({ color: '#c9c8cf' });
 const _tv = new THREE.Vector3(), wpos = n => B(n).getWorldPosition(new THREE.Vector3());
 function shoot(fr) {
   const keep = { clip: pose.clip, t: pose.t, custom: pose.custom, playing: pose.playing, yaw0: pose.yaw0, held: pose.held, px: play.x, pz: play.z, bg: scene.background, fog: scene.fog, fl: floor.visible, bd: backdrop && backdrop.group.visible };
-  pose.clip = 'idle'; pose.t = 0; pose.custom = false; pose.held = null; pose.yaw0 = 0; play.x = play.z = 0;
+  const clip = fr.clip && CLIPS[fr.clip] ? fr.clip : 'idle';
+  pose.clip = clip; pose.t = (fr.p || 0) * CLIPS[clip].dur * (fr.p >= 1 ? 0.999 : 1); pose.custom = false; pose.held = null; pose.yaw0 = 0; play.x = play.z = 0;
   for (let i = 0; i < 3; i++) animate();               // the floor and plant solves settle
   root.updateMatrixWorld(true);
   scene.background = thumbBg; scene.fog = null; floor.visible = true; if (backdrop) backdrop.group.visible = false;
@@ -1094,23 +1113,44 @@ function shoot(fr) {
   else if (fr.kind === 'legs') { c = new THREE.Vector3(0, (hips.y + 0.2) / 2, 0.02); size = (hips.y + 0.2) * 1.12; }
   else if (fr.kind === 'feet') { c = new THREE.Vector3((fL.x + fR.x) / 2, 0.09, (fL.z + fR.z) / 2 + 0.05); size = Math.abs(fL.x - fR.x) + 0.42; pitch = 0.32; yaw = 0.55; }
   else if (fr.kind === 'ankles') { c = new THREE.Vector3((fL.x + fR.x) / 2, 0.11, (fL.z + fR.z) / 2 + 0.03); size = Math.abs(fL.x - fR.x) + 0.3; pitch = 0.25; }
+  else if (fr.kind === 'head') { const h = wpos('head'); c = new THREE.Vector3(h.x, h.y + 0.1, h.z + 0.03); size = 0.62; yaw = 0.45; }
+  else if (fr.kind === 'full') {   // the whole of her, wherever the pose put her (a jump, lying down)
+    const b = new THREE.Box3(); for (const n of ['head', 'hand.L', 'hand.R', 'foot.L', 'foot.R', 'hips', 'toes.L', 'toes.R']) b.expandByPoint(wpos(n));
+    b.expandByScalar(0.18); b.max.y += 0.15; c = b.getCenter(new THREE.Vector3()); const sz = b.getSize(new THREE.Vector3()); size = Math.max(sz.x, sz.y, sz.z) * 1.05; yaw = 0.6; pitch = 0.12; }
   else { c = new THREE.Vector3(0, (state.shortTop ? 1.10 : 0.875) - 0.06, 0.05); size = 0.62; yaw = 0.7; }
   const d = size / 2 / Math.tan(THREE.MathUtils.degToRad(thumbCam.fov / 2)) * 1.08;
   thumbCam.position.set(c.x + Math.sin(yaw) * Math.cos(pitch) * d, c.y + Math.sin(pitch) * d, c.z + Math.cos(yaw) * Math.cos(pitch) * d); thumbCam.lookAt(c);
   const sunWas = sun.position.clone(); sun.position.set(2.5, 4, 3);
+  // a blank: her shape in plain grey with her outline, for a card whose picture hasn't come yet
+  const swapped = [], hid = [];
+  if (fr.blank) root.traverse(o => { if (!o.isMesh || !o.visible) return; const m = o.material;
+    if (m && m.side === THREE.BackSide && m.isMeshBasicMaterial) return;   // the outline shells stay dark
+    if (m && m.isMeshBasicMaterial && m.color.getHex() === 0) { o.visible = false; hid.push(o); return; }   // a plain mannequin needs no censor bars
+    swapped.push([o, m]); o.material = blankMat; });
   renderer.setRenderTarget(thumbRT); renderer.render(scene, thumbCam);
-  const px = new Uint8Array(320 * 320 * 4); renderer.readRenderTargetPixels(thumbRT, 0, 0, 320, 320, px); renderer.setRenderTarget(null);
+  for (const [o, m] of swapped) o.material = m; for (const o of hid) o.visible = true;
+  const px = new Uint8Array(TS * TS * 4); renderer.readRenderTargetPixels(thumbRT, 0, 0, TS, TS, px); renderer.setRenderTarget(null);
   sun.position.copy(sunWas);
   // put the room back as it was
   Object.assign(pose, { clip: keep.clip, t: keep.t, custom: keep.custom, playing: keep.playing, yaw0: keep.yaw0, held: keep.held }); play.x = keep.px; play.z = keep.pz;
   scene.background = keep.bg; scene.fog = keep.fog; floor.visible = keep.fl; if (backdrop) backdrop.group.visible = keep.bd;
-  const cv = el('canvas', { width: 320, height: 320 }), cx = cv.getContext('2d'), im = cx.createImageData(320, 320);
-  for (let y = 0; y < 320; y++) im.data.set(px.subarray((319 - y) * 1280, (320 - y) * 1280), y * 1280);   // the render target's rows run bottom up
+  const cv = el('canvas', { width: TS, height: TS }), cx = cv.getContext('2d'), im = cx.createImageData(TS, TS), row = TS * 4;
+  for (let y = 0; y < TS; y++) im.data.set(px.subarray((TS - 1 - y) * row, (TS - y) * row), y * row);   // the render target's rows run bottom up
   cx.putImageData(im, 0, 0);
-  const small = el('canvas', { width: 192, height: 192 }), sx = small.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(cv, 0, 0, 192, 192);
-  return small.toDataURL('image/webp', 0.85);
+  return cv.toDataURL('image/webp', 0.8);
 }
 function shootBatch(items) { if (play.on) return items.map(() => null); const out = clothes.catalog.shootBatch(items, shoot); animate(); return out; }
+// an animation's card: her in its key pose (dressed as she is)
+// the grey stand-ins for each kind of card (her body, undressed and plain grey), made once when the editor starts
+const MODEST = { Hips: -125, Waist: 10, Bust: -30, Belly: -26, Thigh: -85, Calf: -80 };   // a plainer figure for the grey stand-ins
+function shootBlanks(kinds) {
+  if (play.on) return null;
+  const was = {}; for (const k in MODEST) if (SLIDERS[k]) { was[k] = +SLIDERS[k].value; setSlider(k, MODEST[k]); }
+  root.updateMatrixWorld(true);
+  try { return clothes.catalog.shootBatch(kinds.map(k => ({ cat: 'blank', kind: k })), fr => shoot(fr)); }
+  finally { for (const k in was) setSlider(k, was[k]); animate(); }
+}
+function shootPose(clip, p) { if (play.on) return null; const u = shoot({ kind: 'full', clip, p }); animate(); return u; }
 
 // ---------- play mode: walk her round the chosen backdrop with the game kit's R6 controls ----------
 // As in the kit's character controller: W A S D (or up / down) walk the way the camera faces and she turns to where she
