@@ -21,6 +21,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { makeClothes } from './clothes.js';
 import { makeFitPieces } from './fitpieces.js';
 import { makeCatalog } from './catalog.js';
+import { makeSword, swordClips } from './sword.js';
 
 const $ = s => document.querySelector(s);
 const el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) { if (n === 'class') e.className = v; else if (n === 'style') e.style.cssText = v; else e[n] = v; } k.forEach(x => x != null && e.append(x)); return e; };
@@ -124,6 +125,7 @@ Object.assign(atlasTex, { flipY: false, colorSpace: THREE.SRGBColorSpace, channe
 const FLARE_TOP = 0.65;
 let outlineOn = true;
 let clothes = null;        // made clothes (clothes.js), set up once the body is in
+let sword = { attach() {}, tick() {}, held: () => false, inHand: () => true, setHand() {} };   // a sword in her hand (sword.js), made below
 let fitPieces = null;      // necklaces and bags fitted to her (fitpieces.js)
 let catalog = null;        // the Clothing and Accessories catalogue and the Randomize tab (catalog.js)
 const bareCv = el('canvas', { width: AW, height: AH }), bctx = bareCv.getContext('2d'), bareTex = new THREE.CanvasTexture(bareCv);
@@ -853,8 +855,10 @@ CLIPS.air = { dur: 0.54, loop: false, hidden: true, fn(p, D, P) {
   leg('L', -0.35 * tuck - 0.1 * land, 0.35 + 0.95 * tuck, 0.3 * tuck); leg('R', -0.15 * tuck, 0.2 + 0.7 * tuck, 0.25 * tuck);
   arm('L', D - 2.2 * up * (1 - 0.5 * land), 0.25, 0.3, 0.5 * tuck); arm('R', D - 2.2 * up * (1 - 0.5 * land), 0.25, 0.3, 0.5 * tuck);
 } };
+// the sword moves (sword.js): offered while she holds a sword
+for (const [k, c] of Object.entries(swordClips({ R, arm, leg, qx, qy, qz, mul, seg, sm, TAU }))) CLIPS[k] = c;
 // more clips (dances…) from dances.js: each { dur, loop, label, fn(p, D, P) } in the same form, with the same helpers
-const EXTRA_NAMES = [];
+const EXTRA_NAMES = Object.entries(CLIPS).filter(([, c]) => c.sword).map(([k, c]) => [k, c.label]);
 try { const m = await import('./dances.js');
   const more = m.makeDances({ THREE, B, R, arm, leg, qx, qy, qz, qa, mul, seg, sm, bounce, TAU, jogPose, rest, X, Y, Z, lowest, solveDown, FLOOR, root });
   for (const [k, c] of Object.entries(more)) { CLIPS[k] = c; EXTRA_NAMES.push([k, c.label || k]); } } catch (e) { console.warn('dances', e); }
@@ -1089,8 +1093,10 @@ clothes = makeClothes({ THREE, soft, state, el, $, pills, slider, toast, body, B
     if (!o.tight) { if (o.width != null) setSlider('flare', Math.round(o.width * 100)); if (o.from != null) setSlider('flareTop', Math.round(o.from * 100)); if (o.loose != null) setSlider('flareLoose', Math.round(o.loose * 100)); setSlider('flareLen', 100); }
     showFlare(); } });
 clothes.buildUI($('#madeClothes'));
-catalog = makeCatalog({ studioSet: o => studioSet(o), studioGet: () => S && S.get(), studioOpts: () => opts, el, $, clothes, toast, shootBatch: items => shootBatch(items), shootPose: (c, p) => shootPose(c, p), shootBlanks: k => shootBlanks(k), clips: () => CLIPS, pickClip: id => animUI.pick(id), currentClip: () => pose.clip, setSlider, sliders: () => SLIDERS, rebuild: () => rebuild(), getFrame: () => { try { return W; } catch (e) { return null; } } });
+catalog = makeCatalog({ swordHeld: () => sword.held(), studioSet: o => studioSet(o), studioGet: () => S && S.get(), studioOpts: () => opts, el, $, clothes, toast, shootBatch: items => shootBatch(items), shootPose: (c, p) => shootPose(c, p), shootBlanks: k => shootBlanks(k), clips: () => CLIPS, pickClip: id => animUI.pick(id), currentClip: () => pose.clip, setSlider, sliders: () => SLIDERS, rebuild: () => rebuild(), getFrame: () => { try { return W; } catch (e) { return null; } } });
 catalog.onTab('all');
+sword = makeSword({ THREE, body, B, pose });
+{ const host = $('#swordRow'); if (host) pills(host, [['hand', 'In her hand'], ['back', 'On her back']], sword.inHand() ? 'hand' : 'back', v => sword.setHand(v === 'hand')); }
 fitPieces = makeFitPieces({ THREE, state, body, B, root, morphed, ramp, outlineMat, OUTLINE, soft, styleTree, AW, CLEAR_X,
   getFrame: () => { try { return W; } catch (e) { return null; } }, torsoFit: () => torsoA.fit, outlineOn: () => outlineOn, rebuild: () => rebuild() });
 const shortBtn = pills($('#shortToggle'), [['on', 'Short top, high pants']], state.shortTop ? 'on' : null, (v, on) => { state.shortTop = on; paintAtlas(); }, true)[0];
@@ -1340,7 +1346,8 @@ function playStep(dt) {
   if (A.r) { const rr = Math.hypot(play.x, play.z); if (rr > A.r) { play.x *= A.r / rr; play.z *= A.r / rr; } }
   if (A.box) { play.x = Math.max(A.box[0], Math.min(A.box[1], play.x)); play.z = Math.max(A.box[2], Math.min(A.box[3], play.z)); }
   pose.yaw0 = play.yaw;
-  if (!jumping) playClip(moving ? (running ? 'run' : 'jog') : 'idle');
+  const swinging = CLIPS[pose.clip] && CLIPS[pose.clip].sword && pose.playing;   // a swing plays out, then she moves on
+  if (!jumping && !swinging) playClip(moving ? (running ? 'run' : 'jog') : 'idle');
   pose.speed = !jumping && moving ? (running ? 1.25 : 1.6) * Math.max(0.5, Math.min(1, len)) : 1;   // her steps keep up with the ground
   followCam(dt);
 }
@@ -1357,7 +1364,7 @@ function followCam(dt) {
 }
 const turnBy = (dx, dy) => { PCAM.yaw -= dx * 0.0055; PCAM.pitch = Math.max(-1.2, Math.min(1.35, PCAM.pitch + dy * 0.0055)); };
 canvasEl.addEventListener('contextmenu', e => { if (play.on) e.preventDefault(); });
-canvasEl.addEventListener('mousedown', e => { if (play.on && e.button === 2) PCAM.rmb = true; });
+canvasEl.addEventListener('mousedown', e => { if (play.on && e.button === 2) PCAM.rmb = true; if (play.on && e.button === 0 && sword.held() && !play.dead) animUI.pick('slash'); });
 addEventListener('mouseup', e => { if (e.button === 2) PCAM.rmb = false; });
 addEventListener('mousemove', e => { if (!play.on) return; if (PCAM.rmb || (PCAM.shift && document.pointerLockElement === canvasEl)) { if (Math.abs(e.movementX) < 250 && Math.abs(e.movementY) < 250) turnBy(e.movementX, e.movementY); } });
 canvasEl.addEventListener('wheel', e => { if (!play.on) return; e.preventDefault(); PCAM.target = Math.max(1.0, Math.min(14, PCAM.target * (e.deltaY > 0 ? 1.18 : 1 / 1.18))); }, { passive: false });
@@ -1369,6 +1376,7 @@ addEventListener('keydown', e => {
   if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat) { setShiftLock(!PCAM.shift); return; }
   if (e.code === 'KeyR' && !e.repeat) { play.x = play.z = 0; play.dead = false; playClip('idle'); return; }
   if (e.code === 'KeyK' && !e.repeat) { play.dead = true; animUI.pick('death'); }
+  if (e.code === 'KeyF' && !e.repeat && sword.held() && !play.dead) animUI.pick(keys.has('ShiftLeft') ? 'spin' : 'slash');   // swing the sword
   keys.add(e.code);
 });
 addEventListener('keyup', e => keys.delete(e.code));
@@ -1528,6 +1536,7 @@ function swapPieces(sc) {
     for (const c of [...torso.children]) { if (R6.has(c.name) || c.isMesh && c === torso) continue; torsoA.fit.add(c); }
     torsoA.fit.children.forEach(c => styleTree(c)); }
   if (fitPieces) try { fitPieces.attach(torsoA.fit); } catch (e) { console.warn('fit pieces', e); }
+  try { sword.attach(torsoA.fit); } catch (e) { console.warn('sword', e); }
 }
 async function bootStudio() {
   loadStep('Loading her head and hair…', 0.5);
@@ -1658,6 +1667,7 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
   if (clothes) clothes.tick(dt);
   if (fitPieces) try { fitPieces.tick(dt); } catch (e) {}
+  sword.tick();
   if (backdrop && backdrop.update) { try { backdrop.update(dt, clock.elapsedTime); } catch (e) {} }
   if (softU.on.value) softU.sun.value.copy(sun.position).normalize().transformDirection(camera.matrixWorldInverse);
   if (spin && !play.on) pose.yaw0 += dt * 0.6;

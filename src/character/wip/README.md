@@ -309,3 +309,8 @@ are her wearing each piece, shot off screen (`shoot()` in wip.js, `shootBatch` i
 - **Editor colours** (Scene, Backgrounds; `look()` in feel.js, `localStorage 'grug.newbody.look'`): Light or Dark (the
   kit's own dark tokens) and the accent: one of the kit's colours, or any colour (its lighter, deeper and readable
   sides worked out with `color-mix`). Sliders have a filled track in the accent and a thumb that grows as you drag.
+- **Sword in her hand** (`sword.js`): the studio's sword (a back piece) is taken off her back and held in her right
+  fist, blade forward and a little up; its grip, blade and flat are measured from the piece (long axis, the guard where
+  it is widest). Accessories, Customize: In her hand / On her back (`localStorage 'grug.newbody.sword'`). While she holds
+  one the Animations show Ready, Slash, Spin slash and Thrust (`sword: true`), and in play mode F or a click swings it
+  (Shift + F spins).

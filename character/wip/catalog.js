@@ -306,7 +306,7 @@ export function makeCatalog(ctx) {
   function drawAnims() {
     const host = $('#animGrid'); if (!host) return; host.textContent = ''; grids.add(host);
     const C = ctx.clips(), cards = [];
-    for (const [id, c] of [['none', null], ...Object.entries(C).filter(([, c]) => !c.hidden)]) {
+    for (const [id, c] of [['none', null], ...Object.entries(C).filter(([, c]) => !c.hidden && (!c.sword || (ctx.swordHeld && ctx.swordHeld())))]) {
       const pic = el('div', { class: 'wb-pic' }), label = id === 'none' ? 'Still' : (c.label || id[0].toUpperCase() + id.slice(1));
       const b = el('button', { class: 'wb-card' }, pic, el('span', { class: 'wb-name', textContent: label }), el('span', { class: 'wb-sub', textContent: !c ? 'Stand still' : c.loop ? 'Loops' : 'Once' }));
       pic.append(skeleton('full'));
