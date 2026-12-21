@@ -490,6 +490,9 @@ export function makeClothes(ctx) {
     { const k = body.morphTargetInfluences.join(); if ((ank.L.length || ank.R.length) && k !== ankKey) { ankKey = k; buildAnklets(); } }
     if (state.footwear !== tick.fw) { tick.fw = state.footwear; ankVis(); }
     if (!design) return;
+    // her shape changed (a slider, a body type, an import): the skirt, sleeves and belt are fitted again once it settles
+    { const k = body.morphTargetInfluences.join() + state.shortTop + state.texLook;
+      if (k !== tick.seen) { tick.seen = k; if (k !== shapeKey) dirty = performance.now() + 150; } }
     if (dirty && performance.now() > dirty) { dirty = 0; shapes(); }
     if (!charm) return;
     dt = Math.min(0.05, dt || 1 / 60); charm.pivot.getWorldPosition(_w);
