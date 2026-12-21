@@ -27,7 +27,8 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body.g-root{height:100dvh;min-height:32rem;overflow-x:hidden;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#0b0c10;--glass:rgba(255,255,255,.085);--rim:rgba(255,255,255,.14)}
+html{overflow-x:clip}
+body.g-root{height:100dvh;min-height:32rem;overflow-x:clip;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#0b0c10;--glass:rgba(255,255,255,.085);--rim:rgba(255,255,255,.14)}
 #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit}
@@ -80,7 +81,7 @@ h1{font-size:clamp(1.7rem,4.6vw,3.1rem)}
 .fits{margin:0;font-size:var(--g-fs-sm);color:var(--g-text-2);font-weight:600}
 
 /* get */
-.pair{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,24rem) minmax(0,30rem);justify-content:center;gap:clamp(1rem,4vw,4rem);align-items:center}
+.pair{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,24rem) minmax(0,32rem);justify-content:center;gap:clamp(1rem,4vw,4rem);align-items:center}
 .pair .slot{height:min(100%,38rem);align-self:center}
 .card{pointer-events:auto;display:flex;flex-direction:column;align-items:flex-start;gap:1.5rem;padding:2.2rem;border-radius:1.25rem;background:rgba(6,7,10,.9)}
 .card h2{font-size:clamp(1.7rem,4vw,2.8rem);text-align:left}
@@ -137,7 +138,8 @@ body{transition:--g1 1.2s,--g2 1.2s}
   .code input{height:3.6rem;font-size:1.4rem}
   .card .row{justify-content:center;max-width:100%}
   .card .row .g-btn{min-height:3rem;font-size:var(--g-fs-md);padding:.5em 1.05em;white-space:nowrap}
-  .card .row .g-btn--icon{width:3rem;padding:0;flex:none}
+  .card{position:relative}
+  .card .row .g-btn--icon{position:absolute;left:.7rem;top:.7rem;width:2.4rem;min-height:2.4rem;padding:0}
   .price{font-size:1.1rem}
   .price small{font-size:.75rem}
   .steps{gap:.6rem}
@@ -277,7 +279,7 @@ var cnv=function(w,h){var c=document.createElement('canvas');c.width=w;c.height=
 function bad(i,words){
   clearTimeout(i.t);i.value=words;i.readOnly=true;i.classList.remove('bad');void i.offsetWidth;i.classList.add('bad');$('say').textContent=words;
   var end=function(){if(!i.readOnly)return;clearTimeout(i.t);i.readOnly=false;i.classList.remove('bad');i.value='';i.removeEventListener('keydown',end);i.removeEventListener('pointerdown',end);$('say').textContent='';};
-  i.t=setTimeout(end,1500);i.addEventListener('keydown',end);i.addEventListener('pointerdown',end);
+  i.t=setTimeout(end,1900);i.addEventListener('keydown',end);i.addEventListener('pointerdown',end);
 }
 $('price').innerHTML='<b>'+PRICE+' Robux</b><small>or play '+MINUTES+' minutes</small>';
 
