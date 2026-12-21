@@ -135,7 +135,7 @@ export async function startStyles() {
     const row = el('div', { class: 'oc-styles' });
     for (const s of STYLES) {
       const b = el('button', { class: 'oc-style' + (s.id === cur ? ' is-on' : ''), title: s.name }, el('span', { class: 'oc-pic' }), el('b', { textContent: s.name }));
-      b.querySelector('.oc-pic').style.background = `linear-gradient(135deg, ${s.card[0]}, ${s.card[1]})`;
+      b.querySelector('.oc-pic').style.background = s.card[0];   // one flat colour (the brand kit has no gradients)
       const L = s.looks[0]; picFor('style:' + s.id, () => lookShot(L, s, null), b.querySelector('.oc-pic'));
       b.onclick = () => { if (cur === s.id) return; cur = s.id; try { localStorage.setItem('grug.vtuber.style', cur); } catch (e) {} if (sec !== 'looks' && !styleOf().catalog.kinds.includes(sec)) sec = 'looks'; draw(); subtabs(); };
       row.append(b);
@@ -177,7 +177,7 @@ export async function startStyles() {
     tuneHost.textContent = '';
     const worn = pieces.worn();
     if (!worn.length) { tuneHost.append(el('p', { class: 'wb-note', textContent: 'Pick a piece in Catalog, then shape it here.' })); return; }
-    const st = styleOf(), palette = [...new Set(st.catalog.colors.concat(NEUTRALS))];
+    const st = styleOf(), palette = [...new Set(['skin'].concat(st.catalog.colors, NEUTRALS))], tone = c => c === 'skin' ? ((Wp.state && Wp.state.tone) || '#ffcfa8') : c;
     for (const d0 of worn) {
       const d = JSON.parse(JSON.stringify(d0)), box = el('div', { class: 'oc-tune', 'data-kind': d.kind });
       const off = el('button', { class: 'g-btn g-btn--outline g-btn--sm', textContent: 'Take off' }); off.onclick = () => { pieces.remove(d.kind); mark(); tune(); };
@@ -186,14 +186,14 @@ export async function startStyles() {
       const pills = (items, curV, on) => { const h = el('div', { class: 'wb-pills' }); const bs = items.map(([v, l]) => { const b = el('button', { class: 'g-pill g-pill--line' + (v === curV ? ' is-on' : ''), textContent: l }); b.onclick = () => { bs.forEach(x => x.classList.toggle('is-on', x === b)); on(v); }; h.append(b); return b; }); return h; };
       group('Shape', pills(SHAPES[d.kind], d.shape, v => { d.shape = v; change(d); }));
       for (const [k, label] of [['col', 'Colour'], ['col2', d.kind === 'ears' ? 'Inside' : 'Second colour'], ['col3', 'Pattern colour']]) {
-        const sw = el('div', { class: 'wb-sw' }), any = el('input', { type: 'color', value: d[k] });
-        const bs = palette.map(c => { const b = el('button', { title: c, class: c === d[k] ? 'is-on' : '' }); b.style.background = c; b.onclick = () => { bs.forEach(x => x.classList.toggle('is-on', x === b)); d[k] = c; any.value = c; change(d); }; sw.append(b); return b; });
+        const sw = el('div', { class: 'wb-sw' }), any = el('input', { type: 'color', value: tone(d[k]) });
+        const bs = palette.map(c => { const b = el('button', { title: c === 'skin' ? 'Her skin' : c, class: c === d[k] ? 'is-on' : '' }); b.style.background = tone(c); b.onclick = () => { bs.forEach(x => x.classList.toggle('is-on', x === b)); d[k] = c; any.value = tone(c); change(d); }; sw.append(b); return b; });
         any.oninput = () => { bs.forEach(x => x.classList.remove('is-on')); d[k] = any.value; change(d); };
         group(label, sw, el('label', { class: 'wb-custom-col' }, any, ' Any colour'));
       }
       const tiles = el('div', { class: 'oc-tiles' });
       const drawTiles = () => { tiles.textContent = ''; tiles.hidden = d.pat !== 'pattern'; if (tiles.hidden) return;
-        for (const i of PAT_TILES) { const c = el('canvas', { width: 48, height: 48 }), x = c.getContext('2d'); x.fillStyle = d.col; x.fillRect(0, 0, 48, 48); const t = pieces.patTile(i, d.col3); if (t) x.drawImage(t, 0, 0, 48, 48);
+        for (const i of PAT_TILES) { const c = el('canvas', { width: 48, height: 48 }), x = c.getContext('2d'); x.fillStyle = tone(d.col); x.fillRect(0, 0, 48, 48); const t = pieces.patTile(i, tone(d.col3)); if (t) x.drawImage(t, 0, 0, 48, 48);
           const b = el('button', { class: 'oc-tile' + (i === d.patIdx ? ' is-on' : ''), title: 'Pattern ' + i }, c); b.onclick = () => { d.patIdx = i; tiles.querySelectorAll('.oc-tile').forEach(x => x.classList.toggle('is-on', x === b)); change(d); }; tiles.append(b); } };
       group('Pattern', pills(PATS, d.pat, v => { d.pat = v; drawTiles(); change(d); }), tiles); drawTiles();
       const sliders = (list, obj) => { const h = el('div'); for (const [k, label, lo, hi, step] of list) {

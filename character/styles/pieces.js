@@ -25,18 +25,18 @@ const TAU = Math.PI * 2, W2 = TAU * 2 / LOOP;
 export const KINDS = { ears: 'Ears', tail: 'Tail', horns: 'Horns', wings: 'Wings', headband: 'Headband', bow: 'Hair bow', clips: 'Hair clips', choker: 'Choker', apron: 'Apron' };
 const NOUN = { ears: 'ears', tail: 'tail', horns: 'horns', wings: 'wings', headband: 'headband', bow: 'bow', clips: 'clips', choker: 'choker', apron: 'apron' };
 export const SHAPES = {
-  ears: [['cat', 'Cat'], ['fox', 'Fox'], ['wolf', 'Wolf'], ['bunny', 'Bunny'], ['floppy', 'Floppy'], ['bear', 'Bear'], ['mouse', 'Mouse']],
+  ears: [['cat', 'Cat'], ['fox', 'Fox'], ['wolf', 'Wolf'], ['bunny', 'Bunny'], ['floppy', 'Floppy'], ['bear', 'Bear'], ['mouse', 'Mouse'], ['elf', 'Elf']],
   tail: [['cat', 'Cat'], ['fox', 'Fox'], ['wolf', 'Wolf'], ['demon', 'Devil'], ['dragon', 'Dragon'], ['lion', 'Lion'], ['curly', 'Curly'], ['bunny', 'Bunny'], ['mermaid', 'Mermaid']],
   horns: [['devil', 'Devil'], ['ram', 'Ram'], ['oni', 'Oni'], ['swept', 'Swept'], ['small', 'Little'], ['unicorn', 'Unicorn'], ['antler', 'Antler']],
   wings: [['bat', 'Bat'], ['feather', 'Feather'], ['butterfly', 'Butterfly']],
   headband: [['frill', 'Frill'], ['lace', 'Lace'], ['ribbon', 'Ribbon']],
   bow: [['top', 'Top'], ['side', 'Side'], ['back', 'Back'], ['twin', 'Twin']],
-  clips: [['bat', 'Bat'], ['star', 'Star'], ['heart', 'Heart'], ['skull', 'Skull'], ['moon', 'Moon'], ['cross', 'Cross'], ['flower', 'Flower'], ['shell', 'Shell']],
+  clips: [['bat', 'Bat'], ['star', 'Star'], ['heart', 'Heart'], ['skull', 'Skull'], ['moon', 'Moon'], ['cross', 'Cross'], ['flower', 'Flower'], ['shell', 'Shell'], ['clover', 'Clover'], ['snowflake', 'Snowflake'], ['bolt', 'Lightning'], ['note', 'Music note']],
   choker: [['plain', 'Plain'], ['spikes', 'Spiked'], ['studs', 'Studded'], ['ring', 'O-ring'], ['bell', 'Bell'], ['bow', 'Bow'], ['lace', 'Lace'], ['heart', 'Heart']],
   apron: [['frill', 'Frilly'], ['plain', 'Plain'], ['heart', 'Heart pocket']]
 };
 export const PATS = [['plain', 'Plain'], ['tip', 'Tips'], ['rings', 'Stripes'], ['spots', 'Spots'], ['pattern', 'Pattern']];
-export const PAT_TILES = [87, 99, 139, 143, 85, 86, 146, 138, 144, 131, 120, 110, 158, 98, 100, 93];
+export const PAT_TILES = [87, 99, 139, 143, 85, 86, 146, 138, 144, 131, 120, 110, 158, 98, 100, 93, 15, 69, 74, 82, 46, 7, 2, 60];
 // the sliders each kind has: [key, label, min, max, step]
 export const PARAMS = {
   ears: [['size', 'Size', 0.6, 1.5], ['width', 'Width', 0.6, 1.5], ['tilt', 'Tilt out', 0, 1], ['lean', 'Lean back', 0, 1], ['droop', 'Floppy', 0, 1], ['spread', 'Apart', 0, 1]],
@@ -79,6 +79,7 @@ export function full(d) {   // a design with every field it can have
   return o;
 }
 export function colourWord(hex) {
+  if (hex === 'skin') return 'Skin';
   const [r, g, b] = hexRgb(hex).map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), L = lum(hex), s = mx - mn;
   if (s < 0.08) return L > 0.85 ? 'White' : L < 0.2 ? 'Black' : L < 0.5 ? 'Charcoal' : 'Grey';
   let h = mx === r ? ((g - b) / s) % 6 : mx === g ? (b - r) / s + 2 : (r - g) / s + 4; h = (h * 60 + 360) % 360;
@@ -111,12 +112,15 @@ export function random(kind, seed, cfg = {}) {
   if (kind === 'ears' && d.shape !== 'floppy' && d.shape !== 'bunny') d.droop = Math.min(d.droop, 0.15);
   if (kind === 'tail' && d.shape === 'wolf') d.curl = Math.min(d.curl, -0.2);
   if (kind === 'clips') d.count = Math.round(1 + r() * 2);
+  if (kind === 'ears' && d.shape === 'elf' && r() < 0.75) { d.col = 'skin'; d.col2 = 'skin'; }
   d.seed = seed; const o = full(d); o.name = nameOf(o);
   return o;
 }
 
 export function makePieces(H) {
   const T = H.THREE, body = H.body(), sk = body.skeleton;
+  // a colour can be 'skin': her skin tone as it is now (elf ears), so the piece follows the Skin swatches
+  const skin = () => (H.state && H.state.tone) || '#ffcfa8', hue = c => c === 'skin' ? skin() : c;
   const X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), Z = new T.Vector3(0, 0, 1);
   const boneIx = n => sk.bones.findIndex(b => b.name === n);
   const bindInv = body.bindMatrix.clone().invert();
@@ -256,13 +260,18 @@ export function makePieces(H) {
     bunny: { h: 1.9, w: 0.42, prof: t => Math.pow(Math.sin(Math.PI * (0.12 + 0.88 * t)), 0.6) },
     floppy: { h: 1.45, w: 0.52, prof: t => Math.pow(Math.sin(Math.PI * (0.15 + 0.85 * t)), 0.55) },
     bear: { h: 0.62, w: 0.78, prof: t => Math.sqrt(Math.max(0, 1 - t * t)) },
-    mouse: { h: 0.85, w: 1.05, prof: t => Math.sqrt(Math.max(0, 1 - t * t)) }
+    mouse: { h: 0.85, w: 1.05, prof: t => Math.sqrt(Math.max(0, 1 - t * t)) },
+    elf: { h: 0.95, w: 0.42, prof: t => Math.pow(1 - t, 0.75) * (0.6 + 0.4 * Math.sin(Math.PI * Math.min(1, t * 2.2 + 0.2))), side: 1 }
   };
   B.ears = (d) => {
     const S = EAR[d.shape] || EAR.cat, g = new T.Group(), base = 0.3 * fit.w * d.size, len = base * S.h, wid = base * S.w * d.width, th = 0.16 * wid;
     const lf = leaf({ len, wid, th, prof: S.prof, bend: t => d.lean * 0.45 * t + d.droop * 2.1 * Math.pow(t, 1.5), inner: 0.6 });
     const outT = paint(d, d.col, { tipFrom: 0.55, tipTo: 0.75, w: 128, h: 128, tile: 24 }), inT = paint(Object.assign({}, d, { pat: d.pat === 'tip' ? 'tip' : 'plain' }), d.col2, { tipFrom: 0.7, tipTo: 0.9, w: 64, h: 64 });
     for (const s of [1, -1]) {
+      if (S.side) {   // elf ears: from the sides of the head at ear height, pointing out, up and back
+        const y = fit.bottom + (0.42 + 0.15 * d.spread) * (fit.top - fit.bottom) * 0.62, z = fit.cz + 0.02 * fit.d, e = new T.Group();
+        e.position.set(fit.cx + s * (sideAt(s, y, z) - 0.01), y, z); e.rotation.set(0, s * (0.35 + 0.4 * d.lean), -s * (1.15 - 0.6 * d.tilt), 'YXZ'); g.add(e);
+        e.add(mesh(lf.front, d.col, { map: outT }), mesh(lf.back, d.col, { map: outT }), mesh(lf.inner, d.col2, { map: inT })); continue; }
       const ex = fit.cx + s * (0.17 + 0.15 * d.spread) * fit.w, ez = fit.cz - 0.03 * fit.d, y0 = topAt(ex, ez, 0.06 * fit.w) - 0.16 * len;
       const e = new T.Group(); e.position.set(ex, y0, ez); e.rotation.set(0, s * 0.18, -s * (0.1 + 0.55 * d.tilt)); g.add(e);
       e.add(mesh(lf.front, d.col, { map: outT }), mesh(lf.back, d.col, { map: outT }), mesh(lf.inner, d.col2, { map: inT }));
@@ -347,6 +356,12 @@ export function makePieces(H) {
     cross: () => poly([[-0.16, 0.8], [0.16, 0.8], [0.16, 0.35], [0.5, 0.35], [0.5, 0.05], [0.16, 0.05], [0.16, -0.8], [-0.16, -0.8], [-0.16, 0.05], [-0.5, 0.05], [-0.5, 0.35], [-0.16, 0.35]]),
     flower: () => poly(Array.from({ length: 60 }, (_, i) => { const a = i / 60 * TAU, r = 0.55 + 0.3 * Math.abs(Math.cos(a * 2.5)); return [Math.sin(a) * r, Math.cos(a) * r]; })),
     shell: () => poly([[0, -0.75]].concat(Array.from({ length: 41 }, (_, i) => { const a = Math.PI * (0.12 + 0.76 * i / 40), r = 0.85 + 0.07 * Math.abs(Math.sin(i / 40 * Math.PI * 7)); return [-Math.cos(a) * r, Math.sin(a) * r - 0.2]; })).concat([[0.25, -0.62], [0, -0.75]])),
+    clover: () => { const s = new T.Shape(); for (const a of [Math.PI / 2, Math.PI / 2 + 2.1, Math.PI / 2 - 2.1]) { const cx = Math.cos(a) * 0.36, cy = Math.sin(a) * 0.36 + 0.1; s.moveTo(cx + 0.36, cy); s.absarc(cx, cy, 0.36, 0, Math.PI * 2, false); }
+      s.moveTo(-0.05, 0.05); s.lineTo(0.05, 0.05); s.lineTo(0.12, -0.85); s.lineTo(0.02, -0.85); s.closePath(); return s; },
+    snowflake: () => poly(Array.from({ length: 24 }, (_, i) => { const a = i / 24 * TAU, k = i % 4, r = k === 0 ? 1 : k === 2 ? 0.42 : 0.2 + 0.25 * (k === 1 ? 1 : 1); return [Math.sin(a) * r * 0.85, Math.cos(a) * r * 0.85]; })),
+    bolt: () => poly([[0.15, 0.95], [-0.45, 0.02], [-0.02, 0.02], [-0.2, -0.95], [0.45, 0.12], [0.02, 0.12], [0.3, 0.95]]),
+    note: () => { const s = new T.Shape(), n = 28; for (let i = 0; i <= n; i++) { const a = i / n * TAU; i ? s.lineTo(-0.2 + Math.cos(a) * 0.32, -0.55 + Math.sin(a) * 0.24) : s.moveTo(0.12, -0.55); }
+      s.lineTo(0.12, 0.85); s.lineTo(0.55, 0.55); s.lineTo(0.55, 0.38); s.lineTo(0.2, 0.6); s.lineTo(0.2, -0.55); s.closePath(); return s; },
     skull: () => { const s = new T.Shape(); s.absarc(0, 0.15, 0.6, Math.PI * 1.2, Math.PI * 1.8 + TAU, false); s.lineTo(0.32, -0.6); s.lineTo(-0.32, -0.6); s.closePath();
       for (const [x, y, r] of [[-0.22, 0.12, 0.16], [0.22, 0.12, 0.16]]) { const h = new T.Path(); h.absarc(x, y, r, 0, TAU, true); s.holes.push(h); } return s; }
   };
@@ -507,7 +522,7 @@ export function makePieces(H) {
     if (out.extra) put(out.extra.g, out.extra.bone, false);
     rec.anim = out.anim || [];
   }
-  function build(rec) { dropMade(rec); if (!fit) measure(); try { place(B[rec.d.kind](rec.d), rec); } catch (e) { console.warn('piece', rec.d.kind, e); } poseAt(t); }
+  function build(rec) { dropMade(rec); if (!fit) measure(); const d = Object.assign({}, rec.d, { col: hue(rec.d.col), col2: hue(rec.d.col2), col3: hue(rec.d.col3) }); try { place(B[rec.d.kind](d), rec); } catch (e) { console.warn('piece', rec.d.kind, e); } poseAt(t); }
   function wear(d) { d = full(d); const old = worn.get(d.kind); if (old) dropMade(old); const rec = { d, made: [], anim: [] }; worn.set(d.kind, rec); build(rec); return d; }
   function remove(kind) { const r = worn.get(kind); if (r) { dropMade(r); worn.delete(kind); } }
   function clear() { for (const k of [...worn.keys()]) remove(k); }
@@ -524,7 +539,7 @@ export function makePieces(H) {
   function watch(dt) {
     wait -= dt; if (wait > 0) return; wait = 0.3;
     const head = H.headAnchor().children.find(o => o.name === 'Head'), skirt = H.skirt && H.skirt();
-    const s = body.morphTargetInfluences.map(v => v.toFixed(3)).join() + '|' + (head ? head.uuid : '') + '|' + (skirt ? skirt.uuid : '');
+    const s = body.morphTargetInfluences.map(v => v.toFixed(3)).join() + '|' + (head ? head.uuid : '') + '|' + (skirt ? skirt.uuid : '') + '|' + skin();
     if (s !== sig) { const first = !sig; sig = s; if (worn.size || first) refit(); }
   }
   function tick(dt) { t = (t + dt) % (LOOP * 100); watch(dt); poseAt(t); for (const rec of worn.values()) for (const g of rec.made) g.traverse(o => { if (o.userData.isOutline) o.visible = H.outlineOn(); }); }

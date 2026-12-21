@@ -27,3 +27,9 @@ body[data-tab=styles] .wb-tabs button.is-on{color:#1F1A17}
 .oc-tile{width:2.6rem;height:2.6rem;border:0;padding:0;border-radius:.5rem;overflow:hidden;cursor:pointer;box-shadow:inset 0 0 0 1px var(--g-line)}
 .oc-tile canvas{width:100%;height:100%;display:block}.oc-tile.is-on{box-shadow:0 0 0 3px var(--g-accent)}
 .oc-tune .wb-sw{display:flex;flex-wrap:wrap;gap:.3rem}.oc-tune .wb-sw button{width:1.7rem;height:1.7rem;min-width:0}
+/* no gradients in this page's UI (the owner's call): cards still loading pulse a flat grey, and the "any colour" dots
+   are a flat dot with a plus instead of a rainbow */
+.wb-card .wb-pic:empty{background:var(--g-surface-2);background-size:auto;animation:oc-wait 1.2s ease-in-out infinite}
+@keyframes oc-wait{50%{opacity:.55}}
+.wb-dot.any,.wb-acc.any{background:var(--g-surface);box-shadow:inset 0 0 0 2px var(--g-line);position:relative}
+.wb-dot.any::after,.wb-acc.any::after{content:'+';position:absolute;inset:0;display:grid;place-items:center;font:700 1rem/1 var(--g-font);color:var(--g-text);pointer-events:none}

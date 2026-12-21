@@ -17,8 +17,9 @@ the style picked last (`?keep` keeps the new body's default character instead).
 
 ## The Styles tab
 
-- **Catalog**: the style cards (ten in December 2026: Goth, Catgirl, Demon, Maid, Beach, Halloween, 4th of July,
-  Christmas, Valentine's, Easter), then a chip for **Looks** and one per kind the style offers. Looks are whole
+- **Catalog**: the style cards (nineteen in December 2026: Goth, Catgirl, Demon, Maid, Beach, Halloween, 4th of July,
+  Christmas, Valentine's, Easter, Fairy, Kawaii, Punk, Idol, School, Galaxy, Cozy winter, St. Patrick's, Cyber; each
+  card is one flat colour: no gradients anywhere in this page's UI, `vtuber.css` flattens the shared ones), then a chip for **Looks** and one per kind the style offers. Looks are whole
   outfits (made clothes, shoes, pieces); a kind's grid is endless (the style's named pieces, then made ones).
   **Every picture is her wearing it**, shot by the editor's own camera off screen (`__wip.shoot`, framed per kind by
   `FRAME`) through the editor's job queue (`__wip.schedule`), so she stays smooth while the grid fills in. A look's

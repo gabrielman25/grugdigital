@@ -1,7 +1,7 @@
 # Style pieces (`character/styles/`)
 
 The one source for the character styles (Goth, Catgirl, Demon, Maid, Beach, Halloween, 4th of July, Christmas,
-Valentine's, Easter) and their pieces, worn by the new body on the VTuber & 3D Character Maker
+Valentine's, Easter, Fairy, Kawaii, Punk, Idol, School, Galaxy, Cozy winter, St. Patrick's, Cyber) and their pieces, worn by the new body on the VTuber & 3D Character Maker
 (`/character/vtuber/`). Nothing here is copied into an app: the page reads `styles.json` and makes every piece with
 `pieces.js`.
 
@@ -18,17 +18,17 @@ Plain data, saved in the character's file under `oc.pieces` and drawn again the 
 
 | kind | shapes | sliders (`PARAMS`) |
 | --- | --- | --- |
-| ears | cat, fox, wolf, bunny, floppy, bear, mouse | size, width, tilt out, lean back, floppy, apart |
+| ears | cat, fox, wolf, bunny, floppy, bear, mouse, elf (pointed, at the side of the head) | size, width, tilt out, lean back, floppy, apart |
 | tail | cat, fox, wolf, devil, dragon, lion, curly, bunny (a pom-pom), mermaid (with a fluke) | length, thickness, curl, wave, fluff, lean, sway |
 | horns | devil, ram, oni, swept, little, unicorn, antler | length, thickness, curl, out, back, ridges |
 | wings | bat, feather, butterfly | size, open, droop, flap |
 | headband | frill, lace, ribbon (with a bow) | frill, scallops |
 | bow | top, side, back, twin | size, round, tails |
-| clips | bat, star, heart, skull, moon, cross, flower, shell | size, how many |
+| clips | bat, star, heart, skull, moon, cross, flower, shell, clover, snowflake, lightning, music note | size, how many |
 | choker | plain, spiked, studded, O-ring, bell, bow, lace, heart | width, charm |
 | apron | frilly, plain, heart pocket | length, width |
 
-`col` is the main colour, `col2` the second part (an ear's inside, a tail's tip piece, a wing's bones, a frill, a knot,
+`col` is the main colour (any colour, or `skin`: her own skin colour, for elf ears), `col2` the second part (an ear's inside, a tail's tip piece, a wing's bones, a frill, a knot,
 a choker's charm), `col3` the pattern's. `pat` is `plain`, `tip` (the end in `col3`), `rings` (stripes), `spots`, or
 `pattern` (tile `patIdx` of the accessory engines' pattern sheet, `character/acc/patterns.js`, read through the hidden
 studio as the clothes do). Each piece paints its own picture from these.

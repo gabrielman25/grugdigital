@@ -2377,6 +2377,1964 @@
           ]
         }
       ]
+    },
+    {
+      "id": "fairy",
+      "name": "Fairy",
+      "colors": {
+        "dom": "#9df2c6",
+        "sec": "#c4a8f5",
+        "acc": "#ffc2d6",
+        "light": "#fff6f2",
+        "dark": "#24452c",
+        "metal": "#d4af37"
+      },
+      "card": [
+        "#9df2c6",
+        "#c4a8f5"
+      ],
+      "sign": "fy-wings",
+      "catalog": {
+        "kinds": [
+          "wings",
+          "ears",
+          "clips",
+          "headband",
+          "choker"
+        ],
+        "colors": [
+          "#9df2c6",
+          "#c4a8f5",
+          "#ffc2d6",
+          "#fff36a",
+          "#7cc4ff",
+          "#2e9b48",
+          "#ffffff",
+          "skin"
+        ],
+        "shapes": {
+          "wings": {
+            "butterfly": 5,
+            "feather": 1
+          },
+          "ears": {
+            "elf": 5
+          },
+          "clips": {
+            "flower": 4,
+            "star": 2,
+            "heart": 1
+          },
+          "headband": {
+            "ribbon": 2,
+            "lace": 1
+          },
+          "choker": {
+            "lace": 1,
+            "plain": 1,
+            "heart": 1
+          }
+        },
+        "pats": {
+          "plain": 3,
+          "spots": 2,
+          "pattern": 2,
+          "tip": 1.5,
+          "rings": 0.5
+        }
+      },
+      "pieces": [
+        {
+          "id": "fy-wings",
+          "name": "Butterfly wings",
+          "kind": "wings",
+          "shape": "butterfly",
+          "col": "#c4a8f5",
+          "col2": "#7cc4ff",
+          "pat": "spots",
+          "col3": "#ffffff",
+          "size": 0.9
+        },
+        {
+          "id": "fy-ears",
+          "name": "Elf ears",
+          "kind": "ears",
+          "shape": "elf",
+          "col": "skin",
+          "col2": "skin"
+        },
+        {
+          "id": "fy-daisies",
+          "name": "Flower clips",
+          "kind": "clips",
+          "shape": "flower",
+          "col": "#fff36a",
+          "col2": "#ffffff",
+          "count": 3
+        },
+        {
+          "id": "fy-leaf-wings",
+          "name": "Leaf wings",
+          "kind": "wings",
+          "shape": "butterfly",
+          "col": "#2e9b48",
+          "col2": "#9df2c6",
+          "pat": "pattern",
+          "patIdx": 138,
+          "col3": "#9df2c6",
+          "size": 0.8
+        }
+      ],
+      "looks": [
+        {
+          "id": "fy-pixie",
+          "name": "Pixie",
+          "top": {
+            "kind": "tank",
+            "main": "#2e9b48",
+            "acc": "#9df2c6",
+            "trim": "#9df2c6",
+            "hem": true
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#9df2c6",
+            "acc": "#2e9b48",
+            "trim": "#2e9b48",
+            "shape": "tiered",
+            "len": 0.3,
+            "flare": 0.6
+          },
+          "under": "#9df2c6",
+          "shoes": {
+            "kind": "slippers",
+            "upper": "#2e9b48",
+            "sole": "#24452c",
+            "platform": 0.1,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "fy-leaf-wings",
+            "fy-ears"
+          ],
+          "accessories": {
+            "earrings": "Flower Dangles"
+          }
+        },
+        {
+          "id": "fy-petal",
+          "name": "Petal",
+          "top": {
+            "kind": "bell",
+            "main": "#ffc2d6",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "hem": true
+          },
+          "bottom": {
+            "kind": "dress",
+            "main": "#ffc2d6",
+            "acc": "#c4a8f5",
+            "trim": "#ffffff",
+            "shape": "tiered",
+            "len": 0.5,
+            "flare": 0.6
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "sandals",
+            "upper": "#c4a8f5",
+            "sole": "#ffffff",
+            "platform": 0.2,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "fy-wings",
+            "fy-ears",
+            "fy-daisies"
+          ]
+        },
+        {
+          "id": "fy-moonlight",
+          "name": "Moonlight",
+          "top": {
+            "kind": "long",
+            "main": "#c4a8f5",
+            "acc": "#7cc4ff",
+            "trim": "#ffffff",
+            "hem": true,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "dress",
+            "main": "#c4a8f5",
+            "acc": "#7cc4ff",
+            "trim": "#ffffff",
+            "shape": "aline",
+            "len": 0.7,
+            "flare": 0.5,
+            "pat": 86,
+            "patCol": "#ffffff",
+            "patPx": 26
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "slippers",
+            "upper": "#ffffff",
+            "sole": "#c4a8f5",
+            "platform": 0.2,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "fy-wings",
+            "fy-ears"
+          ],
+          "accessories": {
+            "earrings": "Cute Moon Dangles"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kawaii",
+      "name": "Kawaii",
+      "colors": {
+        "dom": "#ff8fc2",
+        "sec": "#ffffff",
+        "acc": "#7cc4ff",
+        "light": "#fff6f2",
+        "dark": "#8c3d5c",
+        "metal": "#d4af37"
+      },
+      "card": [
+        "#ffc2d6",
+        "#ff8fc2"
+      ],
+      "sign": "kw-bows",
+      "catalog": {
+        "kinds": [
+          "ears",
+          "bow",
+          "clips",
+          "tail",
+          "choker"
+        ],
+        "colors": [
+          "#ff8fc2",
+          "#ffc2d6",
+          "#ffffff",
+          "#7cc4ff",
+          "#fff36a",
+          "#c4a8f5",
+          "#9df2c6"
+        ],
+        "shapes": {
+          "ears": {
+            "bunny": 2,
+            "cat": 2,
+            "bear": 2,
+            "mouse": 1
+          },
+          "bow": {
+            "twin": 3,
+            "top": 2
+          },
+          "clips": {
+            "heart": 3,
+            "star": 3,
+            "flower": 2
+          },
+          "tail": {
+            "bunny": 2,
+            "cat": 2
+          },
+          "choker": {
+            "bow": 2,
+            "heart": 2,
+            "bell": 1
+          }
+        },
+        "pats": {
+          "plain": 3,
+          "pattern": 2.5,
+          "spots": 2,
+          "tip": 1
+        }
+      },
+      "pieces": [
+        {
+          "id": "kw-bows",
+          "name": "Twin bows",
+          "kind": "bow",
+          "shape": "twin",
+          "col": "#ff8fc2",
+          "col2": "#ffffff",
+          "pat": "pattern",
+          "patIdx": 69,
+          "col3": "#ffffff"
+        },
+        {
+          "id": "kw-bear",
+          "name": "Bear ears",
+          "kind": "ears",
+          "shape": "bear",
+          "col": "#ffc2d6",
+          "col2": "#ffffff",
+          "size": 1.1
+        },
+        {
+          "id": "kw-stars",
+          "name": "Star clips",
+          "kind": "clips",
+          "shape": "star",
+          "col": "#fff36a",
+          "col2": "#7cc4ff",
+          "count": 2
+        },
+        {
+          "id": "kw-hearts",
+          "name": "Heart clips",
+          "kind": "clips",
+          "shape": "heart",
+          "col": "#ff8fc2",
+          "col2": "#ffffff",
+          "count": 2
+        }
+      ],
+      "looks": [
+        {
+          "id": "kw-strawberry",
+          "name": "Strawberry milk",
+          "top": {
+            "kind": "tee",
+            "main": "#ffc2d6",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "cuffs": true,
+            "pat": 74,
+            "patCol": "#ffffff",
+            "patPx": 24
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#ffffff",
+            "acc": "#ff8fc2",
+            "trim": "#ff8fc2",
+            "shape": "tiered",
+            "len": 0.32,
+            "flare": 0.6
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "sneakers",
+            "upper": "#ff8fc2",
+            "sole": "#ffffff",
+            "platform": 0.6,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "kw-bows",
+            "kw-hearts"
+          ],
+          "accessories": {
+            "sound": "Strawberry Milk Cans"
+          }
+        },
+        {
+          "id": "kw-bear",
+          "name": "Teddy",
+          "top": {
+            "kind": "long",
+            "main": "#c98a6b",
+            "acc": "#ffc2d6",
+            "trim": "#ffc2d6",
+            "hem": true,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "shorts",
+            "main": "#ffc2d6",
+            "acc": "#c98a6b",
+            "trim": "#c98a6b",
+            "detail": "cuffs"
+          },
+          "under": "#ffc2d6",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#ffc2d6",
+            "sole": "#ffffff",
+            "platform": 0.6,
+            "heel": 0,
+            "bootTop": 0.35
+          },
+          "pieces": [
+            "kw-bear"
+          ],
+          "accessories": {
+            "earrings": "Dreamy Teddy Bear Drops"
+          }
+        },
+        {
+          "id": "kw-pastel",
+          "name": "Pastel dream",
+          "top": {
+            "kind": "crop",
+            "main": "#7cc4ff",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "hem": true,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#c4a8f5",
+            "acc": "#7cc4ff",
+            "trim": "#ffffff",
+            "shape": "pleated",
+            "len": 0.3,
+            "flare": 0.5,
+            "pat": 15,
+            "patCol": "#e3d6ff",
+            "patPx": 28
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "sneakers",
+            "upper": "#ffffff",
+            "sole": "#c4a8f5",
+            "platform": 0.8,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "kw-stars"
+          ],
+          "accessories": {
+            "eyewear": "Kitty shades"
+          }
+        }
+      ]
+    },
+    {
+      "id": "punk",
+      "name": "Punk",
+      "colors": {
+        "dom": "#16161a",
+        "sec": "#c8232c",
+        "acc": "#9be338",
+        "light": "#f4f4f2",
+        "dark": "#0e0e11",
+        "metal": "#c8ccd2"
+      },
+      "card": [
+        "#c8232c",
+        "#16161a"
+      ],
+      "sign": "pk-choker",
+      "catalog": {
+        "kinds": [
+          "choker",
+          "clips",
+          "horns",
+          "ears",
+          "tail"
+        ],
+        "colors": [
+          "#16161a",
+          "#c8232c",
+          "#9be338",
+          "#ff4f8b",
+          "#c8ccd2",
+          "#f4f4f2",
+          "#7d3fc4"
+        ],
+        "shapes": {
+          "choker": {
+            "spikes": 4,
+            "studs": 3,
+            "ring": 2
+          },
+          "clips": {
+            "bolt": 3,
+            "skull": 3,
+            "star": 1,
+            "cross": 1
+          },
+          "horns": {
+            "small": 2,
+            "oni": 1
+          },
+          "ears": {
+            "cat": 2,
+            "wolf": 1
+          },
+          "tail": {
+            "demon": 1,
+            "cat": 1
+          }
+        },
+        "pats": {
+          "plain": 3,
+          "pattern": 2.5,
+          "rings": 1.5
+        }
+      },
+      "pieces": [
+        {
+          "id": "pk-choker",
+          "name": "Spiked collar",
+          "kind": "choker",
+          "shape": "spikes",
+          "col": "#16161a",
+          "col2": "#c8ccd2",
+          "deco": 1.4,
+          "width": 1.3
+        },
+        {
+          "id": "pk-bolts",
+          "name": "Lightning clips",
+          "kind": "clips",
+          "shape": "bolt",
+          "col": "#9be338",
+          "col2": "#16161a",
+          "count": 2
+        },
+        {
+          "id": "pk-skulls",
+          "name": "Skull clips",
+          "kind": "clips",
+          "shape": "skull",
+          "col": "#f4f4f2",
+          "col2": "#16161a",
+          "count": 1
+        },
+        {
+          "id": "pk-horns",
+          "name": "Little horns",
+          "kind": "horns",
+          "shape": "small",
+          "col": "#c8ccd2",
+          "col2": "#16161a",
+          "length": 1.4,
+          "ridges": 0.6
+        }
+      ],
+      "looks": [
+        {
+          "id": "pk-rocker",
+          "name": "Rocker",
+          "top": {
+            "kind": "tank",
+            "main": "#16161a",
+            "acc": "#c8232c",
+            "trim": "#c8232c",
+            "hem": true,
+            "pat": 99,
+            "patCol": "#3a3b40",
+            "patPx": 30
+          },
+          "bottom": {
+            "kind": "pants",
+            "main": "#16161a",
+            "acc": "#c8232c",
+            "trim": "#c8232c",
+            "detail": "sidestripe",
+            "legs": "tight"
+          },
+          "under": "#16161a",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#16161a",
+            "sole": "#16161a",
+            "platform": 0.8,
+            "heel": 0,
+            "bootTop": 0.6
+          },
+          "pieces": [
+            "pk-choker",
+            "pk-skulls"
+          ],
+          "accessories": {
+            "eyewear": "Bold shades",
+            "earrings": "Spooky Ring Hoops"
+          }
+        },
+        {
+          "id": "pk-tartan",
+          "name": "Tartan",
+          "top": {
+            "kind": "tee",
+            "main": "#16161a",
+            "acc": "#c8232c",
+            "trim": "#c8232c",
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#c8232c",
+            "acc": "#16161a",
+            "trim": "#16161a",
+            "shape": "pleated",
+            "len": 0.3,
+            "flare": 0.45,
+            "pat": 13,
+            "patCol": "#16161a",
+            "patPx": 30
+          },
+          "under": "#16161a",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#16161a",
+            "sole": "#c8232c",
+            "platform": 1,
+            "heel": 0,
+            "bootTop": 0.8
+          },
+          "pieces": [
+            "pk-choker",
+            "pk-bolts"
+          ]
+        },
+        {
+          "id": "pk-neon",
+          "name": "Neon punk",
+          "top": {
+            "kind": "crop",
+            "main": "#9be338",
+            "acc": "#16161a",
+            "trim": "#16161a",
+            "hem": true
+          },
+          "bottom": {
+            "kind": "shorts",
+            "main": "#16161a",
+            "acc": "#9be338",
+            "trim": "#9be338",
+            "detail": "cuffs"
+          },
+          "under": "#16161a",
+          "shoes": {
+            "kind": "sneakers",
+            "upper": "#16161a",
+            "sole": "#9be338",
+            "platform": 0.6,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "pk-horns",
+            "pk-bolts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "idol",
+      "name": "Idol",
+      "colors": {
+        "dom": "#ffffff",
+        "sec": "#ff8fc2",
+        "acc": "#7cc4ff",
+        "light": "#ffffff",
+        "dark": "#8c3d5c",
+        "metal": "#d4af37"
+      },
+      "card": [
+        "#7cc4ff",
+        "#ff8fc2"
+      ],
+      "sign": "id-notes",
+      "catalog": {
+        "kinds": [
+          "clips",
+          "bow",
+          "headband",
+          "choker",
+          "wings"
+        ],
+        "colors": [
+          "#ffffff",
+          "#ff8fc2",
+          "#7cc4ff",
+          "#d4af37",
+          "#c4a8f5",
+          "#fff36a",
+          "#ff4f8b"
+        ],
+        "shapes": {
+          "clips": {
+            "note": 3,
+            "star": 3,
+            "heart": 2
+          },
+          "bow": {
+            "side": 2,
+            "twin": 2,
+            "top": 1
+          },
+          "headband": {
+            "ribbon": 2,
+            "frill": 1
+          },
+          "choker": {
+            "bow": 2,
+            "heart": 2,
+            "studs": 1
+          },
+          "wings": {
+            "feather": 2,
+            "butterfly": 1
+          }
+        },
+        "pats": {
+          "plain": 3,
+          "pattern": 2,
+          "spots": 1.5,
+          "tip": 1
+        }
+      },
+      "pieces": [
+        {
+          "id": "id-notes",
+          "name": "Music note clips",
+          "kind": "clips",
+          "shape": "note",
+          "col": "#ff8fc2",
+          "col2": "#7cc4ff",
+          "count": 2
+        },
+        {
+          "id": "id-bow",
+          "name": "Stage bow",
+          "kind": "bow",
+          "shape": "side",
+          "col": "#ff8fc2",
+          "col2": "#d4af37",
+          "size": 1.2
+        },
+        {
+          "id": "id-stars",
+          "name": "Gold star clips",
+          "kind": "clips",
+          "shape": "star",
+          "col": "#d4af37",
+          "col2": "#ffffff",
+          "count": 3
+        },
+        {
+          "id": "id-choker",
+          "name": "Bow choker",
+          "kind": "choker",
+          "shape": "bow",
+          "col": "#ffffff",
+          "col2": "#ff8fc2"
+        }
+      ],
+      "looks": [
+        {
+          "id": "id-stage",
+          "name": "Stage idol",
+          "top": {
+            "kind": "bell",
+            "main": "#ffffff",
+            "acc": "#ff8fc2",
+            "trim": "#ff8fc2",
+            "hem": true
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#ff8fc2",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "shape": "tiered",
+            "len": 0.3,
+            "flare": 0.7
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#ffffff",
+            "sole": "#ff8fc2",
+            "platform": 0.5,
+            "heel": 0,
+            "bootTop": 0.7
+          },
+          "pieces": [
+            "id-bow",
+            "id-notes",
+            "id-choker"
+          ],
+          "accessories": {
+            "sound": "Tiny Bow Studio Headphones"
+          }
+        },
+        {
+          "id": "id-encore",
+          "name": "Encore",
+          "top": {
+            "kind": "crop",
+            "main": "#7cc4ff",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "hem": true,
+            "cuffs": true,
+            "pat": 85,
+            "patCol": "#ffffff",
+            "patPx": 24
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#7cc4ff",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "shape": "pleated",
+            "len": 0.3,
+            "flare": 0.6
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "sneakers",
+            "upper": "#ffffff",
+            "sole": "#7cc4ff",
+            "platform": 0.6,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "id-stars",
+            "id-choker"
+          ],
+          "accessories": {
+            "earrings": "Gem Stud Earrings"
+          }
+        },
+        {
+          "id": "id-sparkle",
+          "name": "Sparkle",
+          "top": {
+            "kind": "long",
+            "main": "#d4af37",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "hem": true,
+            "cuffs": true,
+            "pat": 86,
+            "patCol": "#fff36a",
+            "patPx": 22
+          },
+          "bottom": {
+            "kind": "dress",
+            "main": "#d4af37",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "shape": "aline",
+            "len": 0.4,
+            "flare": 0.6,
+            "pat": 86,
+            "patCol": "#fff36a",
+            "patPx": 22
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#ffffff",
+            "sole": "#d4af37",
+            "platform": 0.4,
+            "heel": 0.5,
+            "bootTop": 0.5
+          },
+          "pieces": [
+            "id-stars"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "school",
+      "name": "School",
+      "colors": {
+        "dom": "#1b2a55",
+        "sec": "#ffffff",
+        "acc": "#c8232c",
+        "light": "#ffffff",
+        "dark": "#16161a",
+        "metal": "#d4af37"
+      },
+      "card": [
+        "#1b2a55",
+        "#ffffff"
+      ],
+      "sign": "sc-bow",
+      "catalog": {
+        "kinds": [
+          "bow",
+          "headband",
+          "clips",
+          "choker"
+        ],
+        "colors": [
+          "#1b2a55",
+          "#ffffff",
+          "#c8232c",
+          "#8a8a92",
+          "#16161a",
+          "#2b62d9",
+          "#6b4428"
+        ],
+        "shapes": {
+          "bow": {
+            "top": 2,
+            "twin": 2,
+            "back": 1,
+            "side": 1
+          },
+          "headband": {
+            "ribbon": 3,
+            "frill": 0.5
+          },
+          "clips": {
+            "star": 2,
+            "heart": 2,
+            "flower": 1
+          },
+          "choker": {
+            "bow": 3,
+            "plain": 1
+          }
+        },
+        "pats": {
+          "plain": 4,
+          "pattern": 2,
+          "rings": 1
+        }
+      },
+      "pieces": [
+        {
+          "id": "sc-bow",
+          "name": "Sailor bow",
+          "kind": "choker",
+          "shape": "bow",
+          "col": "#c8232c",
+          "col2": "#c8232c",
+          "deco": 1.6
+        },
+        {
+          "id": "sc-ribbon",
+          "name": "Ribbon headband",
+          "kind": "headband",
+          "shape": "ribbon",
+          "col": "#1b2a55",
+          "col2": "#c8232c",
+          "col3": "#ffffff"
+        },
+        {
+          "id": "sc-twin",
+          "name": "Hair ribbons",
+          "kind": "bow",
+          "shape": "twin",
+          "col": "#1b2a55",
+          "col2": "#1b2a55",
+          "size": 0.8
+        },
+        {
+          "id": "sc-clips",
+          "name": "Star clips",
+          "kind": "clips",
+          "shape": "star",
+          "col": "#c8232c",
+          "col2": "#ffffff",
+          "count": 2
+        }
+      ],
+      "looks": [
+        {
+          "id": "sc-sailor",
+          "name": "Sailor",
+          "top": {
+            "kind": "tee",
+            "main": "#ffffff",
+            "acc": "#1b2a55",
+            "trim": "#1b2a55",
+            "detail": "band",
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#1b2a55",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "shape": "pleated",
+            "len": 0.34,
+            "flare": 0.45
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "slippers",
+            "upper": "#16161a",
+            "sole": "#16161a",
+            "platform": 0.2,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "sc-bow",
+            "sc-twin"
+          ]
+        },
+        {
+          "id": "sc-blazer",
+          "name": "Blazer",
+          "top": {
+            "kind": "long",
+            "main": "#1b2a55",
+            "acc": "#ffffff",
+            "trim": "#c8232c",
+            "detail": "placket",
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#8a8a92",
+            "acc": "#1b2a55",
+            "trim": "#1b2a55",
+            "shape": "pleated",
+            "len": 0.34,
+            "flare": 0.45,
+            "pat": 13,
+            "patCol": "#5b5466",
+            "patPx": 32
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "slippers",
+            "upper": "#6b4428",
+            "sole": "#16161a",
+            "platform": 0.2,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "sc-ribbon"
+          ],
+          "accessories": {
+            "eyewear": "Classic glasses"
+          }
+        },
+        {
+          "id": "sc-gym",
+          "name": "Gym class",
+          "top": {
+            "kind": "tee",
+            "main": "#ffffff",
+            "acc": "#2b62d9",
+            "trim": "#2b62d9",
+            "cuffs": true,
+            "hem": true
+          },
+          "bottom": {
+            "kind": "shorts",
+            "main": "#2b62d9",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "detail": "sidestripe"
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "sneakers",
+            "upper": "#ffffff",
+            "sole": "#2b62d9",
+            "platform": 0.2,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "sc-clips"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "galaxy",
+      "name": "Galaxy",
+      "colors": {
+        "dom": "#1b2a55",
+        "sec": "#7d3fc4",
+        "acc": "#4fd8e0",
+        "light": "#f4f4f2",
+        "dark": "#16161a",
+        "metal": "#c8ccd2"
+      },
+      "card": [
+        "#3a2a55",
+        "#1b2a55"
+      ],
+      "sign": "gx-wings",
+      "catalog": {
+        "kinds": [
+          "wings",
+          "horns",
+          "clips",
+          "ears",
+          "choker"
+        ],
+        "colors": [
+          "#1b2a55",
+          "#7d3fc4",
+          "#4fd8e0",
+          "#d4af37",
+          "#c4a8f5",
+          "#16161a",
+          "#ffffff"
+        ],
+        "shapes": {
+          "wings": {
+            "butterfly": 3,
+            "feather": 2,
+            "bat": 1
+          },
+          "horns": {
+            "unicorn": 3,
+            "swept": 1,
+            "small": 1
+          },
+          "clips": {
+            "star": 4,
+            "moon": 4
+          },
+          "ears": {
+            "elf": 2,
+            "cat": 1
+          },
+          "choker": {
+            "ring": 2,
+            "studs": 1,
+            "plain": 1
+          }
+        },
+        "pats": {
+          "plain": 1,
+          "pattern": 5,
+          "tip": 1.5,
+          "spots": 1
+        }
+      },
+      "pieces": [
+        {
+          "id": "gx-wings",
+          "name": "Starry wings",
+          "kind": "wings",
+          "shape": "butterfly",
+          "col": "#1b2a55",
+          "col2": "#4fd8e0",
+          "pat": "pattern",
+          "patIdx": 85,
+          "col3": "#ffffff",
+          "size": 1.0
+        },
+        {
+          "id": "gx-horn",
+          "name": "Star horn",
+          "kind": "horns",
+          "shape": "unicorn",
+          "col": "#c4a8f5",
+          "col2": "#4fd8e0",
+          "pat": "tip",
+          "col3": "#d4af37"
+        },
+        {
+          "id": "gx-moons",
+          "name": "Moon and star clips",
+          "kind": "clips",
+          "shape": "moon",
+          "col": "#d4af37",
+          "col2": "#c8ccd2",
+          "count": 2
+        },
+        {
+          "id": "gx-ears",
+          "name": "Starlight elf ears",
+          "kind": "ears",
+          "shape": "elf",
+          "col": "skin",
+          "col2": "#4fd8e0"
+        }
+      ],
+      "looks": [
+        {
+          "id": "gx-starry",
+          "name": "Starry night",
+          "top": {
+            "kind": "long",
+            "main": "#1b2a55",
+            "acc": "#4fd8e0",
+            "trim": "#4fd8e0",
+            "hem": true,
+            "cuffs": true,
+            "pat": 85,
+            "patCol": "#c4a8f5",
+            "patPx": 26
+          },
+          "bottom": {
+            "kind": "dress",
+            "main": "#1b2a55",
+            "acc": "#4fd8e0",
+            "trim": "#4fd8e0",
+            "shape": "aline",
+            "len": 0.6,
+            "flare": 0.55,
+            "pat": 85,
+            "patCol": "#c4a8f5",
+            "patPx": 26
+          },
+          "under": "#1b2a55",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#1b2a55",
+            "sole": "#4fd8e0",
+            "platform": 0.4,
+            "heel": 0,
+            "bootTop": 0.5
+          },
+          "pieces": [
+            "gx-wings",
+            "gx-moons"
+          ],
+          "accessories": {
+            "earrings": "Cute Moon Dangles"
+          }
+        },
+        {
+          "id": "gx-moon",
+          "name": "Moon princess",
+          "top": {
+            "kind": "bell",
+            "main": "#c4a8f5",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "hem": true
+          },
+          "bottom": {
+            "kind": "dress",
+            "main": "#c4a8f5",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "shape": "tiered",
+            "len": 0.55,
+            "flare": 0.6,
+            "pat": 87,
+            "patCol": "#ffffff",
+            "patPx": 30
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "slippers",
+            "upper": "#ffffff",
+            "sole": "#c4a8f5",
+            "platform": 0.2,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "gx-horn",
+            "gx-ears",
+            "gx-moons"
+          ]
+        },
+        {
+          "id": "gx-nova",
+          "name": "Nova",
+          "top": {
+            "kind": "crop",
+            "main": "#16161a",
+            "acc": "#4fd8e0",
+            "trim": "#4fd8e0",
+            "hem": true,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "pants",
+            "main": "#7d3fc4",
+            "acc": "#4fd8e0",
+            "trim": "#4fd8e0",
+            "detail": "sidestripe",
+            "legs": "bell",
+            "pat": 86,
+            "patCol": "#4fd8e0",
+            "patPx": 26
+          },
+          "under": "#16161a",
+          "shoes": {
+            "kind": "sneakers",
+            "upper": "#16161a",
+            "sole": "#4fd8e0",
+            "platform": 0.6,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "gx-ears"
+          ],
+          "accessories": {
+            "eyewear": "Visor Goggles of Mystery"
+          }
+        }
+      ]
+    },
+    {
+      "id": "winter",
+      "name": "Cozy winter",
+      "colors": {
+        "dom": "#7cc4ff",
+        "sec": "#ffffff",
+        "acc": "#1b2a55",
+        "light": "#ffffff",
+        "dark": "#1b2a55",
+        "metal": "#c8ccd2"
+      },
+      "card": [
+        "#dcefff",
+        "#7cc4ff"
+      ],
+      "sign": "wi-flakes",
+      "catalog": {
+        "kinds": [
+          "clips",
+          "ears",
+          "bow",
+          "choker",
+          "tail"
+        ],
+        "colors": [
+          "#7cc4ff",
+          "#ffffff",
+          "#1b2a55",
+          "#c8232c",
+          "#efe6cf",
+          "#c98a6b",
+          "#c4a8f5"
+        ],
+        "shapes": {
+          "clips": {
+            "snowflake": 5,
+            "star": 1
+          },
+          "ears": {
+            "bear": 3,
+            "bunny": 1,
+            "cat": 1
+          },
+          "bow": {
+            "top": 1,
+            "twin": 1
+          },
+          "choker": {
+            "plain": 1,
+            "bow": 1
+          },
+          "tail": {
+            "bunny": 2,
+            "fox": 1
+          }
+        },
+        "pats": {
+          "plain": 3,
+          "pattern": 2,
+          "tip": 1.5,
+          "rings": 1
+        }
+      },
+      "pieces": [
+        {
+          "id": "wi-flakes",
+          "name": "Snowflake clips",
+          "kind": "clips",
+          "shape": "snowflake",
+          "col": "#ffffff",
+          "col2": "#7cc4ff",
+          "count": 3
+        },
+        {
+          "id": "wi-bear",
+          "name": "Polar bear ears",
+          "kind": "ears",
+          "shape": "bear",
+          "col": "#ffffff",
+          "col2": "#dcefff"
+        },
+        {
+          "id": "wi-fox",
+          "name": "Arctic fox tail",
+          "kind": "tail",
+          "shape": "fox",
+          "col": "#ffffff",
+          "col2": "#ffffff",
+          "fluff": 0.9,
+          "length": 0.9
+        },
+        {
+          "id": "wi-bow",
+          "name": "Scarf bow",
+          "kind": "choker",
+          "shape": "bow",
+          "col": "#c8232c",
+          "col2": "#c8232c",
+          "width": 1.6,
+          "deco": 1.5
+        }
+      ],
+      "looks": [
+        {
+          "id": "wi-snow",
+          "name": "Snow day",
+          "top": {
+            "kind": "long",
+            "main": "#7cc4ff",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "hem": true,
+            "cuffs": true,
+            "pat": 7,
+            "patCol": "#dcefff",
+            "patPx": 30
+          },
+          "bottom": {
+            "kind": "pants",
+            "main": "#1b2a55",
+            "acc": "#7cc4ff",
+            "trim": "#7cc4ff",
+            "legs": "straight"
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#ffffff",
+            "sole": "#1b2a55",
+            "platform": 0.4,
+            "heel": 0,
+            "bootTop": 0.45
+          },
+          "pieces": [
+            "wi-flakes",
+            "wi-bow"
+          ],
+          "accessories": {
+            "sound": "Fancy Silver Ear Warmers"
+          }
+        },
+        {
+          "id": "wi-cocoa",
+          "name": "Hot cocoa",
+          "top": {
+            "kind": "long",
+            "main": "#c98a6b",
+            "acc": "#efe6cf",
+            "trim": "#efe6cf",
+            "hem": true,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#6b4428",
+            "acc": "#efe6cf",
+            "trim": "#efe6cf",
+            "shape": "aline",
+            "len": 0.45,
+            "flare": 0.45
+          },
+          "under": "#efe6cf",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#efe6cf",
+            "sole": "#6b4428",
+            "platform": 0.4,
+            "heel": 0,
+            "bootTop": 0.6
+          },
+          "pieces": [
+            "wi-bear",
+            "wi-bow"
+          ],
+          "accessories": {
+            "earrings": "Snowflake Studs"
+          }
+        },
+        {
+          "id": "wi-skater",
+          "name": "Ice skater",
+          "top": {
+            "kind": "bell",
+            "main": "#ffffff",
+            "acc": "#7cc4ff",
+            "trim": "#7cc4ff",
+            "hem": true
+          },
+          "bottom": {
+            "kind": "dress",
+            "main": "#ffffff",
+            "acc": "#7cc4ff",
+            "trim": "#7cc4ff",
+            "shape": "tiered",
+            "len": 0.3,
+            "flare": 0.7
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#ffffff",
+            "sole": "#c8ccd2",
+            "platform": 0.2,
+            "heel": 0.6,
+            "bootTop": 0.5
+          },
+          "pieces": [
+            "wi-flakes",
+            "wi-fox"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stpatricks",
+      "name": "St. Patrick's",
+      "colors": {
+        "dom": "#2e9b48",
+        "sec": "#ffffff",
+        "acc": "#d4af37",
+        "light": "#ffffff",
+        "dark": "#14573a",
+        "metal": "#d4af37"
+      },
+      "card": [
+        "#2e9b48",
+        "#d4af37"
+      ],
+      "sign": "sp-clovers",
+      "catalog": {
+        "kinds": [
+          "clips",
+          "bow",
+          "headband",
+          "choker",
+          "ears"
+        ],
+        "colors": [
+          "#2e9b48",
+          "#9be338",
+          "#14573a",
+          "#ffffff",
+          "#d4af37",
+          "#f2801f"
+        ],
+        "shapes": {
+          "clips": {
+            "clover": 5,
+            "heart": 1
+          },
+          "bow": {
+            "top": 2,
+            "twin": 1
+          },
+          "headband": {
+            "ribbon": 2,
+            "frill": 1
+          },
+          "choker": {
+            "plain": 1,
+            "heart": 1,
+            "bow": 1
+          },
+          "ears": {
+            "elf": 2
+          }
+        },
+        "pats": {
+          "plain": 3,
+          "pattern": 2,
+          "rings": 1.5
+        }
+      },
+      "pieces": [
+        {
+          "id": "sp-clovers",
+          "name": "Clover clips",
+          "kind": "clips",
+          "shape": "clover",
+          "col": "#2e9b48",
+          "col2": "#9be338",
+          "count": 2
+        },
+        {
+          "id": "sp-bow",
+          "name": "Lucky bow",
+          "kind": "bow",
+          "shape": "top",
+          "col": "#2e9b48",
+          "col2": "#d4af37",
+          "pat": "pattern",
+          "patIdx": 15,
+          "col3": "#14573a",
+          "size": 1.2
+        },
+        {
+          "id": "sp-headband",
+          "name": "Clover headband",
+          "kind": "headband",
+          "shape": "ribbon",
+          "col": "#2e9b48",
+          "col2": "#9be338",
+          "col3": "#d4af37"
+        },
+        {
+          "id": "sp-ears",
+          "name": "Leprechaun ears",
+          "kind": "ears",
+          "shape": "elf",
+          "col": "skin",
+          "col2": "skin",
+          "size": 0.85
+        }
+      ],
+      "looks": [
+        {
+          "id": "sp-lucky",
+          "name": "Lucky",
+          "top": {
+            "kind": "tee",
+            "main": "#2e9b48",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "cuffs": true,
+            "hem": true
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#14573a",
+            "acc": "#d4af37",
+            "trim": "#d4af37",
+            "shape": "pleated",
+            "len": 0.32,
+            "flare": 0.5,
+            "pat": 13,
+            "patCol": "#2e9b48",
+            "patPx": 30
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "sneakers",
+            "upper": "#2e9b48",
+            "sole": "#ffffff",
+            "platform": 0.4,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "sp-clovers",
+            "sp-bow"
+          ],
+          "accessories": {
+            "necklaces": "Pretty Green Pearl Sautoir"
+          }
+        },
+        {
+          "id": "sp-gold",
+          "name": "Pot of gold",
+          "top": {
+            "kind": "long",
+            "main": "#14573a",
+            "acc": "#d4af37",
+            "trim": "#d4af37",
+            "detail": "placket",
+            "hem": true,
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "shorts",
+            "main": "#d4af37",
+            "acc": "#14573a",
+            "trim": "#14573a",
+            "detail": "cuffs"
+          },
+          "under": "#d4af37",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#14573a",
+            "sole": "#d4af37",
+            "platform": 0.4,
+            "heel": 0,
+            "bootTop": 0.5
+          },
+          "pieces": [
+            "sp-headband",
+            "sp-ears"
+          ]
+        },
+        {
+          "id": "sp-field",
+          "name": "Clover field",
+          "top": {
+            "kind": "tank",
+            "main": "#9be338",
+            "acc": "#2e9b48",
+            "trim": "#2e9b48",
+            "hem": true
+          },
+          "bottom": {
+            "kind": "dress",
+            "main": "#9be338",
+            "acc": "#ffffff",
+            "trim": "#ffffff",
+            "shape": "aline",
+            "len": 0.45,
+            "flare": 0.55,
+            "pat": 74,
+            "patCol": "#2e9b48",
+            "patPx": 24
+          },
+          "under": "#ffffff",
+          "shoes": {
+            "kind": "sandals",
+            "upper": "#2e9b48",
+            "sole": "#ffffff",
+            "platform": 0.2,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "sp-clovers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cyber",
+      "name": "Cyber",
+      "colors": {
+        "dom": "#16161a",
+        "sec": "#4fd8e0",
+        "acc": "#ff4f8b",
+        "light": "#c8ccd2",
+        "dark": "#0e0e11",
+        "metal": "#c8ccd2"
+      },
+      "card": [
+        "#16161a",
+        "#4fd8e0"
+      ],
+      "sign": "cy-horns",
+      "catalog": {
+        "kinds": [
+          "horns",
+          "clips",
+          "ears",
+          "wings",
+          "choker",
+          "tail"
+        ],
+        "colors": [
+          "#16161a",
+          "#4fd8e0",
+          "#ff4f8b",
+          "#9be338",
+          "#c8ccd2",
+          "#7d3fc4"
+        ],
+        "shapes": {
+          "horns": {
+            "oni": 3,
+            "swept": 2,
+            "small": 1
+          },
+          "clips": {
+            "bolt": 4,
+            "star": 1,
+            "cross": 1
+          },
+          "ears": {
+            "cat": 2,
+            "fox": 2,
+            "elf": 1
+          },
+          "wings": {
+            "bat": 1,
+            "butterfly": 1
+          },
+          "choker": {
+            "studs": 3,
+            "ring": 2,
+            "plain": 1
+          },
+          "tail": {
+            "dragon": 1,
+            "demon": 1,
+            "cat": 1
+          }
+        },
+        "pats": {
+          "plain": 2,
+          "pattern": 3,
+          "rings": 2,
+          "tip": 2
+        }
+      },
+      "pieces": [
+        {
+          "id": "cy-horns",
+          "name": "Neon horns",
+          "kind": "horns",
+          "shape": "oni",
+          "col": "#c8ccd2",
+          "col2": "#4fd8e0",
+          "pat": "rings",
+          "col3": "#4fd8e0",
+          "length": 1.4,
+          "ridges": 0.4
+        },
+        {
+          "id": "cy-bolts",
+          "name": "Lightning clips",
+          "kind": "clips",
+          "shape": "bolt",
+          "col": "#4fd8e0",
+          "col2": "#ff4f8b",
+          "count": 2
+        },
+        {
+          "id": "cy-ears",
+          "name": "Neon fox ears",
+          "kind": "ears",
+          "shape": "fox",
+          "col": "#16161a",
+          "col2": "#ff4f8b",
+          "pat": "tip",
+          "col3": "#4fd8e0"
+        },
+        {
+          "id": "cy-choker",
+          "name": "Studded collar",
+          "kind": "choker",
+          "shape": "studs",
+          "col": "#16161a",
+          "col2": "#4fd8e0",
+          "deco": 1.3
+        }
+      ],
+      "looks": [
+        {
+          "id": "cy-runner",
+          "name": "Neon runner",
+          "top": {
+            "kind": "crop",
+            "main": "#16161a",
+            "acc": "#4fd8e0",
+            "trim": "#4fd8e0",
+            "hem": true,
+            "cuffs": true,
+            "pat": 46,
+            "patCol": "#3a3b40",
+            "patPx": 26
+          },
+          "bottom": {
+            "kind": "pants",
+            "main": "#16161a",
+            "acc": "#ff4f8b",
+            "trim": "#ff4f8b",
+            "detail": "cargo",
+            "legs": "tight"
+          },
+          "under": "#16161a",
+          "shoes": {
+            "kind": "sneakers",
+            "upper": "#16161a",
+            "sole": "#4fd8e0",
+            "platform": 0.8,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "cy-ears",
+            "cy-choker"
+          ],
+          "accessories": {
+            "eyewear": "Visor Goggles of Mystery"
+          }
+        },
+        {
+          "id": "cy-glitch",
+          "name": "Glitch",
+          "top": {
+            "kind": "tee",
+            "main": "#ff4f8b",
+            "acc": "#4fd8e0",
+            "trim": "#4fd8e0",
+            "detail": "blocks"
+          },
+          "bottom": {
+            "kind": "skirt",
+            "main": "#16161a",
+            "acc": "#4fd8e0",
+            "trim": "#4fd8e0",
+            "shape": "pencil",
+            "len": 0.3,
+            "flare": 0.1,
+            "fit": 0.1,
+            "pat": 2,
+            "patCol": "#3a3b40",
+            "patPx": 26
+          },
+          "under": "#16161a",
+          "shoes": {
+            "kind": "boots",
+            "upper": "#16161a",
+            "sole": "#ff4f8b",
+            "platform": 0.9,
+            "heel": 0,
+            "bootTop": 0.9
+          },
+          "pieces": [
+            "cy-horns",
+            "cy-bolts"
+          ]
+        },
+        {
+          "id": "cy-hacker",
+          "name": "Hacker",
+          "top": {
+            "kind": "long",
+            "main": "#3a3b40",
+            "acc": "#9be338",
+            "trim": "#9be338",
+            "detail": "raglan",
+            "cuffs": true
+          },
+          "bottom": {
+            "kind": "pants",
+            "main": "#16161a",
+            "acc": "#9be338",
+            "trim": "#9be338",
+            "detail": "sidestripe",
+            "legs": "straight"
+          },
+          "under": "#16161a",
+          "shoes": {
+            "kind": "sneakers",
+            "upper": "#16161a",
+            "sole": "#9be338",
+            "platform": 0.4,
+            "heel": 0,
+            "bootTop": 0.4
+          },
+          "pieces": [
+            "cy-bolts"
+          ],
+          "accessories": {
+            "sound": "Green Graphic Gaming Headset"
+          }
+        }
+      ]
     }
   ]
 }
