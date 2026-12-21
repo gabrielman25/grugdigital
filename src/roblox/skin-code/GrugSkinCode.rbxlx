@@ -1,0 +1,410 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" version="4"><Item class="Workspace" referent="RBX10"><Properties><string name="Name">Workspace</string></Properties><Item class="Part" referent="RBX7"><Properties><string name="Name">Baseplate</string><bool name="Anchored">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>-2</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Color3uint8 name="Color3uint8">4284259412</Color3uint8><token name="Material">256</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><Vector3 name="size"><X>160</X><Y>4</Y><Z>160</Z></Vector3></Properties></Item><Item class="Part" referent="RBX8"><Properties><string name="Name">Path</string><bool name="Anchored">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>0.05</Y><Z>2</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Color3uint8 name="Color3uint8">4293056180</Color3uint8><token name="Material">272</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><Vector3 name="size"><X>8</X><Y>0.1</Y><Z>18</Z></Vector3></Properties></Item><Item class="SpawnLocation" referent="RBX9"><Properties><string name="Name">Spawn</string><bool name="Anchored">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>0.5</Y><Z>14</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Color3uint8 name="Color3uint8">4293056180</Color3uint8><token name="Material">272</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><Vector3 name="size"><X>8</X><Y>1</Y><Z>8</Z></Vector3></Properties></Item><Item class="Model" referent="RBX6"><Properties><string name="Name">CodeMachine</string></Properties><Item class="Part" referent="RBX1"><Properties><string name="Name">Body</string><bool name="Anchored">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>6</Y><Z>-10</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Color3uint8 name="Color3uint8">4280427046</Color3uint8><token name="Material">272</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><Vector3 name="size"><X>9</X><Y>12</Y><Z>4</Z></Vector3></Properties></Item><Item class="Part" referent="RBX2"><Properties><string name="Name">Top</string><bool name="Anchored">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>12.5</Y><Z>-10</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Color3uint8 name="Color3uint8">4288406328</Color3uint8><token name="Material">272</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><Vector3 name="size"><X>10</X><Y>1</Y><Z>5</Z></Vector3></Properties></Item><Item class="Part" referent="RBX3"><Properties><string name="Name">Base</string><bool name="Anchored">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>0.5</Y><Z>-10</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Color3uint8 name="Color3uint8">4282795598</Color3uint8><token name="Material">272</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><Vector3 name="size"><X>10</X><Y>1</Y><Z>6</Z></Vector3></Properties></Item><Item class="Part" referent="RBX4"><Properties><string name="Name">Screen</string><bool name="Anchored">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>8</Y><Z>-7.9</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Color3uint8 name="Color3uint8">4288406328</Color3uint8><token name="Material">288</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><Vector3 name="size"><X>7</X><Y>4.5</Y><Z>0.3</Z></Vector3></Properties></Item><Item class="Part" referent="RBX5"><Properties><string name="Name">Tray</string><bool name="Anchored">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>3.2</Y><Z>-7.6</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Color3uint8 name="Color3uint8">4282795598</Color3uint8><token name="Material">272</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><Vector3 name="size"><X>5</X><Y>0.6</Y><Z>1.2</Z></Vector3></Properties></Item></Item></Item><Item class="ReplicatedStorage" referent="RBX12"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="RemoteEvent" referent="RBX11"><Properties><string name="Name">SkinShop</string></Properties></Item></Item><Item class="ServerScriptService" referent="RBX15"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX14"><Properties><string name="Name">Shop</string><ProtectedString name="Source"><![CDATA[-- Sells the code of the hour and shows it to the buyer.
+--
+-- WORKS IN ROBLOX STUDIO ONLY, on purpose (OPEN, below): in a live game nothing is for sale. Selling a code that is used outside
+-- Roblox needs Roblox's written approval first.
+--
+-- PRODUCT_ID 0: a pretend purchase window, so the file can be tried straight away.
+-- PRODUCT_ID set to a developer product of this game: Roblox's own purchase window, which Studio runs as a test purchase.
+local PRODUCT_ID = 0
+local PRICE = 25 -- what the button says; the product's own price is set on Roblox
+local PLAY_MINUTES = 15 -- or play this long for it. Standing still for two minutes stops the clock
+local TEST_SPEED = 30 -- in Studio the clock runs this many times faster: 15 minutes take 30 seconds
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local SkinCode = require(script:WaitForChild("SkinCode"))
+local Remote = ReplicatedStorage:WaitForChild("SkinShop")
+local OPEN = RunService:IsStudio()
+
+local owned = {} -- [UserId] = { at = when it was bought, ids = { receipts already given } }
+local played = {} -- [UserId] = seconds played towards a free code, this visit
+local stood = {} -- [UserId] = { where = position, at = when they last moved }
+local asking = {} -- [UserId] = true while the pretend window is up
+
+-- saved so a code survives leaving and coming back. Studio without API access has no store: memory does for a test
+local store
+pcall(function()
+	store = DataStoreService:GetDataStore("SkinCode1")
+end)
+
+local function load(player)
+	local ok, saved = pcall(function()
+		return store:GetAsync("u" .. player.UserId)
+	end)
+	if ok and type(saved) == "table" and not owned[player.UserId] then
+		owned[player.UserId] = saved
+	end
+end
+
+-- the buyer is told an hour; the site takes the code until the end of the next clock hour, which is never less
+local function show(player, open)
+	local mine = owned[player.UserId]
+	local now = os.time()
+	if mine and now - mine.at < 3600 then
+		Remote:FireClient(player, "code", SkinCode.forHour(SkinCode.hourOf(mine.at)), 3600 - (now - mine.at), open)
+		return true
+	end
+	return false
+end
+
+-- returns true only once the purchase is kept: Roblox asks again later otherwise
+local function give(player, receipt)
+	local mine = owned[player.UserId] or { at = 0, ids = {} }
+	local seen = false
+	for _, id in ipairs(mine.ids) do
+		if id == receipt then
+			seen = true
+		end
+	end
+	if not seen then
+		local new = { at = os.time(), ids = { receipt } }
+		for i = 1, math.min(#mine.ids, 19) do
+			table.insert(new.ids, mine.ids[i])
+		end
+		local saved = pcall(function()
+			store:SetAsync("u" .. player.UserId, new)
+		end)
+		if not saved and not RunService:IsStudio() then
+			return false
+		end
+		owned[player.UserId] = new
+		played[player.UserId] = 0
+	end
+	show(player, true)
+	return true
+end
+
+local function buy(player)
+	if show(player, true) then
+		return
+	end
+	if not OPEN then
+		Remote:FireClient(player, "closed")
+	elseif PRODUCT_ID > 0 then
+		MarketplaceService:PromptProductPurchase(player, PRODUCT_ID)
+	else
+		asking[player.UserId] = true
+		Remote:FireClient(player, "test", PRICE)
+	end
+end
+
+MarketplaceService.ProcessReceipt = function(info)
+	local player = Players:GetPlayerByUserId(info.PlayerId)
+	if not OPEN or not player or PRODUCT_ID == 0 or info.ProductId ~= PRODUCT_ID then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	if give(player, info.PurchaseId) then
+		return Enum.ProductPurchaseDecision.PurchaseGranted
+	end
+	return Enum.ProductPurchaseDecision.NotProcessedYet
+end
+
+Remote.OnServerEvent:Connect(function(player, what)
+	if what == "ready" then
+		Remote:FireClient(player, "shop", PRICE, OPEN)
+		load(player)
+		show(player, false)
+	elseif what == "buy" then
+		buy(player)
+	elseif what == "yes" and OPEN and PRODUCT_ID == 0 and asking[player.UserId] then
+		asking[player.UserId] = nil
+		give(player, "test-" .. os.time())
+	elseif what == "no" then
+		asking[player.UserId] = nil
+	end
+end)
+
+-- once a second: whoever is playing gets closer to a free code, and has it after PLAY_MINUTES
+local function second()
+	for _, player in ipairs(Players:GetPlayers()) do
+		local id = player.UserId
+		local mine = owned[id]
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if root and not (mine and os.time() - mine.at < 3600) then
+			local last = stood[id]
+			if not last or (root.Position - last.where).Magnitude > 1 then
+				last = { where = root.Position, at = os.time() }
+				stood[id] = last
+			end
+			if os.time() - last.at < 120 then
+				played[id] = (played[id] or 0) + (RunService:IsStudio() and TEST_SPEED or 1)
+			end
+			if played[id] and played[id] >= PLAY_MINUTES * 60 then
+				give(player, "play-" .. os.time())
+			end
+		end
+		player:SetAttribute("CodeIn", math.max(0, PLAY_MINUTES * 60 - (played[id] or 0)))
+	end
+end
+if OPEN then
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			second()
+		end
+	end)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	played[player.UserId] = nil
+	stood[player.UserId] = nil
+	owned[player.UserId] = nil
+	asking[player.UserId] = nil
+end)
+
+-- the machine
+local screen = workspace:WaitForChild("CodeMachine"):WaitForChild("Screen")
+local prompt = Instance.new("ProximityPrompt")
+prompt.ActionText = "Get code"
+prompt.ObjectText = ""
+prompt.HoldDuration = 0
+prompt.MaxActivationDistance = 12
+prompt.RequiresLineOfSight = false
+prompt.Parent = screen
+prompt.Triggered:Connect(buy)
+local face = Instance.new("SurfaceGui")
+face.Face = Enum.NormalId.Back
+face.CanvasSize = Vector2.new(600, 400)
+face.LightInfluence = 0
+face.Parent = screen
+local sign = Instance.new("TextLabel")
+sign.Size = UDim2.new(1, 0, 1, 0)
+sign.BackgroundTransparency = 1
+sign.Text = "CODE"
+sign.TextColor3 = Color3.fromRGB(23, 23, 26)
+sign.Font = Enum.Font.GothamBlack
+sign.TextSize = 190
+sign.Parent = face
+
+if RunService:IsStudio() then
+	local hour = SkinCode.hourOf(os.time())
+	print("[Skin code] now " .. SkinCode.forHour(hour) .. ", last hour " .. SkinCode.forHour(hour - 1))
+end
+]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX13"><Properties><string name="Name">SkinCode</string><ProtectedString name="Source"><![CDATA[-- The code of the hour. The website has the same formula (skins/unlock/index.html, codeFor): change both together,
+-- then run `python3 build.py`, which checks them against each other.
+-- It is worked out from the UTC hour and nothing else, so the game and the site agree without talking to each other.
+local SkinCode = {}
+
+local LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" -- no I, O, 0 or 1
+local SALT = "grug-skin-test-1"
+local PRIME = 16777213
+
+function SkinCode.hourOf(unix)
+	return math.floor(unix / 3600)
+end
+
+function SkinCode.forHour(hour)
+	local x = hour % PRIME
+	for i = 1, #SALT do
+		x = (x * x + string.byte(SALT, i) * 7919 + hour % 8191 + i) % PRIME
+	end
+	local code = ""
+	for i = 1, 6 do
+		for _ = 1, 3 do
+			x = (x * x + 48271 * i + hour % 8191 + 1) % PRIME
+		end
+		local n = math.floor(x * 32 / PRIME) + 1
+		code = code .. string.sub(LETTERS, n, n)
+	end
+	return code
+end
+
+return SkinCode
+]]></ProtectedString></Properties></Item></Item></Item><Item class="StarterPlayer" referent="RBX18"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX17"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX16"><Properties><string name="Name">ShopUI</string><ProtectedString name="Source"><![CDATA[-- One button; a pretend purchase window (Studio tests only); the code.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Remote = ReplicatedStorage:WaitForChild("SkinShop")
+local LIME = Color3.fromRGB(155, 227, 56)
+local INK = Color3.fromRGB(23, 23, 26)
+local PANEL = Color3.fromRGB(34, 34, 38)
+local SOFT = Color3.fromRGB(52, 52, 58)
+local WHITE = Color3.fromRGB(255, 255, 255)
+local GREY = Color3.fromRGB(180, 180, 188)
+
+local function make(class, parent, props)
+	local o = Instance.new(class)
+	for k, v in pairs(props) do
+		o[k] = v
+	end
+	o.Parent = parent
+	return o
+end
+
+local function round(o, r)
+	make("UICorner", o, { CornerRadius = UDim.new(0, r) })
+	return o
+end
+
+local function text(parent, words, size, y, height, colour, font)
+	return make("TextLabel", parent, {
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, -40, 0, height),
+		Position = UDim2.new(0, 20, 0, y),
+		Text = words,
+		TextSize = size,
+		TextColor3 = colour or WHITE,
+		Font = font or Enum.Font.GothamBold,
+	})
+end
+
+local function button(parent, words, back, front, props)
+	local b = make("TextButton", parent, {
+		BackgroundColor3 = back,
+		TextColor3 = front,
+		Text = words,
+		TextSize = 24,
+		Font = Enum.Font.GothamBlack,
+		AutoButtonColor = true,
+	})
+	for k, v in pairs(props) do
+		b[k] = v
+	end
+	return round(b, 18)
+end
+
+local gui = make("ScreenGui", Players.LocalPlayer:WaitForChild("PlayerGui"), { Name = "SkinShop", ResetOnSpawn = false })
+
+local main = button(gui, "", LIME, INK, {
+	AnchorPoint = Vector2.new(0.5, 1),
+	Position = UDim2.new(0.5, 0, 1, -24),
+	Size = UDim2.new(0, 300, 0, 78),
+	TextYAlignment = Enum.TextYAlignment.Top,
+})
+make("UIPadding", main, { PaddingTop = UDim.new(0, 14) })
+local free = make("TextLabel", main, {
+	BackgroundTransparency = 1,
+	Size = UDim2.new(1, 0, 0, 20),
+	Position = UDim2.new(0, 0, 0, 30),
+	Text = "",
+	TextSize = 17,
+	TextColor3 = INK,
+	Font = Enum.Font.GothamBold,
+})
+
+local function panel(height)
+	local p = make("Frame", gui, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		Size = UDim2.new(0, 420, 0, height),
+		BackgroundColor3 = PANEL,
+		BorderSizePixel = 0,
+		Visible = false,
+	})
+	round(p, 28)
+	make("UIScale", p, { Name = "Pop" })
+	return p
+end
+
+-- as big as fits: the panels are drawn 420 wide
+local function fit()
+	local view = workspace.CurrentCamera.ViewportSize
+	return math.clamp(math.min(view.X / 480, view.Y / 420), 0.6, 1.2)
+end
+
+local function open(p)
+	local size = fit()
+	p.Pop.Scale = size * 0.8
+	p.Visible = true
+	main.Visible = false
+	TweenService:Create(p.Pop, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = size }):Play()
+end
+
+local function close(p)
+	p.Visible = false
+	main.Visible = true
+end
+
+-- the pretend purchase
+local test = panel(250)
+text(test, "Test purchase", 30, 26, 36, WHITE, Enum.Font.GothamBlack)
+local cost = text(test, "", 44, 74, 50, LIME, Enum.Font.GothamBlack)
+text(test, "Nothing is charged", 18, 126, 24, GREY)
+local no = button(test, "Cancel", SOFT, WHITE, { Position = UDim2.new(0, 24, 1, -84), Size = UDim2.new(0.5, -32, 0, 60) })
+local yes = button(test, "Buy", LIME, INK, { Position = UDim2.new(0.5, 8, 1, -84), Size = UDim2.new(0.5, -32, 0, 60) })
+
+-- the code: a text box that can't be typed in, so it can be selected and copied
+local card = panel(300)
+text(card, "Your code", 30, 26, 36, WHITE, Enum.Font.GothamBlack)
+local box = round(make("TextBox", card, {
+	Position = UDim2.new(0, 24, 0, 80),
+	Size = UDim2.new(1, -48, 0, 92),
+	BackgroundColor3 = INK,
+	TextColor3 = LIME,
+	Text = "",
+	TextSize = 58,
+	Font = Enum.Font.Code,
+	TextEditable = false,
+	ClearTextOnFocus = false,
+}), 18)
+local clock = text(card, "", 18, 180, 24, GREY)
+local done = button(card, "Done", LIME, INK, { Position = UDim2.new(0, 24, 1, -84), Size = UDim2.new(1, -48, 0, 60) })
+
+box.Focused:Connect(function()
+	box.SelectionStart = 1
+	box.CursorPosition = #box.Text + 1
+end)
+
+local label = ""
+local ends = 0
+
+main.Activated:Connect(function()
+	Remote:FireServer("buy")
+end)
+no.Activated:Connect(function()
+	Remote:FireServer("no")
+	close(test)
+end)
+yes.Activated:Connect(function()
+	Remote:FireServer("yes")
+	close(test)
+end)
+done.Activated:Connect(function()
+	close(card)
+end)
+
+Remote.OnClientEvent:Connect(function(what, a, b, c)
+	if what == "shop" then
+		label = b and (a .. " Robux") or "Coming soon"
+		main.Text = label
+	elseif what == "closed" then
+		main.Text = "Coming soon"
+	elseif what == "test" then
+		cost.Text = a .. " Robux"
+		open(test)
+	elseif what == "code" then
+		box.Text = a
+		ends = os.clock() + b
+		main.Text = "My code"
+		if c then
+			test.Visible = false
+			open(card)
+		end
+	end
+end)
+Remote:FireServer("ready")
+
+while true do
+	local left = math.max(0, math.ceil(ends - os.clock()))
+	if ends > 0 and left == 0 then
+		ends = 0
+		main.Text = label
+		if card.Visible then
+			close(card)
+		end
+	end
+	clock.Text = string.format("%d:%02d left", math.floor(left / 60), left % 60)
+	local wait = Players.LocalPlayer:GetAttribute("CodeIn")
+	if ends > 0 then
+		free.Text = clock.Text
+	elseif wait then
+		free.Text = string.format("or play %d:%02d", math.floor(wait / 60), wait % 60)
+	end
+	task.wait(0.25)
+end
+]]></ProtectedString></Properties></Item></Item></Item></roblox>
