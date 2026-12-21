@@ -205,3 +205,11 @@ lime; the top of Accessories lists it with a cross to take it off.
 - **Body**: Skin, Shape, Legs and feet, Nails and toes.
 - **Randomize**: Outfit (clothes, shoes, accessories in one palette), Character (skin, body, head, face, hair), Everything,
   and one part at a time.
+
+## Play mode (Scene tab, "Play here")
+
+Walk her round the chosen backdrop: W A S D or the arrows (relative to the camera), Shift to run, Space to jump, K to
+fall (the death; any move gets her up), Esc or Stop to leave. On a touch screen: a stick bottom left, Jump, Fall and Stop
+bottom right. She stays on the floor inside the backdrop's walls (`PLAY_AREA`: a circle or a box per backdrop; the plain
+floor grows while playing), the camera keeps its angle and follows her, and the sun's shadow follows too. The clips are
+the editor's own (idle, walk, run, jump, death), with `play.x`/`play.z` added to her place in `animate()`.

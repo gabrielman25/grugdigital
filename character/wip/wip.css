@@ -123,3 +123,11 @@ body{margin:0;background:var(--g-paper);color:var(--g-text);overflow:hidden}
 @media (max-width:700px){ .wb-grid{grid-template-columns:repeat(3,1fr)} }
 
 [hidden]{display:none!important}
+
+/* play mode: the stick (touch screens) and Jump / Fall / Stop over the view */
+.wb-stick,.wb-playbtns{display:none}
+body.is-playing .wb-playbtns{display:flex;position:absolute;right:1rem;bottom:1rem;gap:.5rem;z-index:5}
+.wb-playbtns button{border:0;border-radius:999px;padding:.7rem 1rem;background:var(--g-surface);font:800 var(--g-fs-sm)/1 var(--g-font);box-shadow:0 6px 16px rgba(0,0,0,.18);cursor:pointer}
+@media (pointer:coarse){ body.is-playing .wb-stick{display:block;position:absolute;left:1.2rem;bottom:1.2rem;width:7.5rem;height:7.5rem;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 2px var(--g-line);touch-action:none;z-index:5}
+  .wb-stick i{position:absolute;left:50%;top:50%;width:3rem;height:3rem;margin:-1.5rem;border-radius:50%;background:var(--g-surface);box-shadow:0 4px 10px rgba(0,0,0,.2)} }
+body.is-playing .wb-view canvas{cursor:grab}

@@ -464,6 +464,7 @@ function rot(b, qChar) {
 }
 const ANIM = ['hips', 'spine', 'chest', 'neck', 'head', 'shoulder.L', 'shoulder.R', 'upper_leg.L', 'upper_leg.R', 'lower_leg.L', 'lower_leg.R', 'foot.L', 'foot.R', 'toes.L', 'toes.R', 'upper_arm.L', 'upper_arm.R', 'lower_arm.L', 'lower_arm.R', 'hand.L', 'hand.R'].filter(n => B(n));
 const ARM_K = { bustOut: 0.10, hipsOut: 0.16, bellyOut: 0.06, hipsIn: 0.07, bustIn: 0.03, bellyIn: 0.10, handOut: 0.22 };
+const play = { on: false, x: 0, z: 0 };   // play mode (walk her round the backdrop): where she is on the floor
 const pose = { yaw0: 0, relaxed: true, clip: 'idle', t: 0, speed: 1, playing: true, loop: true, hands: 1, custom: false, get walking() { return this.clip === 'walk'; } };
 function armsDownAngle() {
   const hi = mi('Hips') - 1.25 * mi('HipsSlim'), bu = mi('Bust') - mi('BustFlat'), be = mi('Belly');
@@ -827,7 +828,7 @@ function animate() {
   if (c) c.fn(c.loop || pose.t < c.dur ? p : 1, D, P);
   else if (pose.relaxed) { arm('L', D); arm('R', D); }
   ground(P.bob + P.lift);
-  root.position.x = -Math.sin(root.rotation.y) * P.back; root.position.z = -Math.cos(root.rotation.y) * P.back;
+  root.position.x = play.x - Math.sin(root.rotation.y) * P.back; root.position.z = play.z - Math.cos(root.rotation.y) * P.back;
   if (c && c.plant) {   // standing clips: the lower foot (heel, sole, whatever she wears) rests on the floor, never above it
     root.updateMatrixWorld(true);
     root.position.y += sm1('plant', FLOOR - Math.min(lowest('legL'), lowest('legR')), 0.5);
@@ -1033,7 +1034,7 @@ const BACKDROPS = [['plain', 'Plain'], ['studio', 'Photo studio'], ['city', 'Cit
 const DEF_LIGHT = { hemi: [hemi.color.clone(), hemi.groundColor.clone(), hemi.intensity], sun: [sun.color.clone(), sun.intensity, sun.position.clone()], sh: Object.assign({}, sun.shadow.camera) };
 let backdrop = null, bdToken = 0;
 async function setBackdrop(id, quiet) {
-  const tk = ++bdToken; state.backdrop = id;
+  const tk = ++bdToken; state.backdrop = id; if (play.on) { play.x = play.z = 0; floor.scale.setScalar(id === 'plain' || id === 'chroma' ? 5 : 1); }
   backdropBtns.forEach(b => b.classList.toggle('is-on', b.dataset.id === id));
   $('#chromaRow').hidden = id !== 'chroma';
   if (backdrop) { scene.remove(backdrop.group); try { backdrop.dispose && backdrop.dispose(); } catch (e) {} backdrop = null; }
@@ -1063,6 +1064,81 @@ async function setBackdrop(id, quiet) {
   status('');
 }
 const backdropBtns = pills($('#backdrops'), BACKDROPS, 'plain', v => setBackdrop(v));
+
+// ---------- play mode: walk her round the chosen backdrop (keys or the touch stick), the camera following ----------
+// W A S D or the arrows walk (relative to the camera), Shift runs, Space jumps, K plays the death (any move gets her up),
+// Esc or the button leaves. She stays on the floor inside the backdrop's walls (a circle or a box, PLAY_AREA).
+const PLAY_AREA = { plain: { r: 6 }, chroma: { r: 6 }, studio: { r: 4.2 }, city: { box: [-7, 7, -7, 7] }, park: { r: 5.5 } };
+const keys = new Set(), stick = { x: 0, y: 0 };
+let playSaved = null, plainFloorScale = 1;
+function playStart() {
+  play.on = true; play.x = 0; play.z = 0; play.vy = 0; play.dead = false; play.yaw = pose.yaw0 || 0;
+  playSaved = { clip: pose.clip, loop: pose.loop, spin, target: controls.target.clone(), cam: camera.position.clone(), relaxed: pose.relaxed };
+  spin = false; pose.loop = false; pose.custom = false; tc.detach();   // one-shots (jump, death) end instead of looping
+  if (state.backdrop === 'plain' || state.backdrop === 'chroma') { floor.scale.setScalar(5); plainFloorScale = 5; }
+  sun.target.position.set(0, 0, 0); scene.add(sun.target);
+  controls.target.set(0, 1.0, 0); camera.position.set(-Math.sin(play.yaw) * 4.2, 2.1, -Math.cos(play.yaw) * 4.2);   // behind her, a little above
+  playClip('idle'); document.body.classList.add('is-playing'); playBtn.textContent = 'Stop playing';
+  $('#view').focus && $('#view').focus();
+}
+function playStop() {
+  play.on = false; keys.clear(); stick.x = stick.y = 0;
+  play.x = play.z = 0; floor.scale.setScalar(1); plainFloorScale = 1; sun.target.position.set(0, 0, 0);
+  if (playSaved) { spin = playSaved.spin; pose.loop = playSaved.loop; controls.target.copy(playSaved.target); camera.position.copy(playSaved.cam); animUI.pick(playSaved.clip); }
+  document.body.classList.remove('is-playing'); playBtn.textContent = 'Play here';
+}
+function playClip(id) { if (pose.clip === id && pose.playing) return; animUI.pick(id); }
+const _fw = new THREE.Vector3(), _rt = new THREE.Vector3(), _prev = new THREE.Vector3();
+function playStep(dt) {
+  let ix = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + stick.x;
+  let iy = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) + stick.y;
+  const len = Math.hypot(ix, iy); if (len > 1) { ix /= len; iy /= len; }
+  const moving = len > 0.15, running = keys.has('ShiftLeft') || keys.has('ShiftRight') || Math.hypot(stick.x, stick.y) > 0.92;
+  if (play.dead) { if (moving || keys.has('Space')) { play.dead = false; playClip('idle'); } else return; }
+  const jumping = pose.clip === 'jump' && pose.playing;
+  // the camera's forward and right, flat on the floor
+  camera.getWorldDirection(_fw); _fw.y = 0; _fw.normalize(); _rt.set(-_fw.z, 0, _fw.x);
+  if (moving) {
+    const dx = _fw.x * iy + _rt.x * ix, dz = _fw.z * iy + _rt.z * ix, speed = (running ? 3.4 : 1.35) * Math.min(1, len) * (jumping ? 0.8 : 1);
+    play.x += dx * speed * dt; play.z += dz * speed * dt;
+    const want = Math.atan2(dx, dz); let d = want - play.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); play.yaw += d * Math.min(1, dt * 12);
+  }
+  // the walls
+  const A = PLAY_AREA[state.backdrop] || PLAY_AREA.plain;
+  if (A.r) { const r = Math.hypot(play.x, play.z); if (r > A.r) { play.x *= A.r / r; play.z *= A.r / r; } }
+  if (A.box) { play.x = Math.max(A.box[0], Math.min(A.box[1], play.x)); play.z = Math.max(A.box[2], Math.min(A.box[3], play.z)); }
+  pose.yaw0 = play.yaw;
+  if (!jumping) playClip(moving ? (running ? 'run' : 'walk') : 'idle');
+  // the camera keeps its angle and follows her
+  _prev.copy(controls.target); controls.target.lerp(new THREE.Vector3(play.x, 1.0, play.z), Math.min(1, dt * 6));
+  camera.position.add(_prev.sub(controls.target).negate());
+  sun.position.set(play.x, 0, play.z).add(DEF_LIGHT.sun[2].clone().normalize().multiplyScalar(6)); if (backdrop && backdrop.light && backdrop.light.sun && backdrop.light.sun.dir) sun.position.set(...backdrop.light.sun.dir).normalize().multiplyScalar(6).add(new THREE.Vector3(play.x, 0, play.z));
+  sun.target.position.set(play.x, 0, play.z);
+}
+addEventListener('keydown', e => {
+  if (!play.on || e.target.closest && e.target.closest('input, textarea')) return;
+  if (e.code === 'Escape') { playStop(); return; }
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if (e.code === 'Space' && !e.repeat && !play.dead) animUI.pick('jump');
+  if (e.code === 'KeyK' && !e.repeat) { play.dead = true; animUI.pick('death'); }
+  keys.add(e.code);
+});
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+const playBtn = el('button', { class: 'g-btn g-btn--primary g-btn--sm', textContent: 'Play here' });
+playBtn.onclick = () => play.on ? playStop() : playStart();
+$('#playRow').append(playBtn);
+// touch: a stick on the left of the view, and Jump / Run buttons on the right
+{ const pad = el('div', { class: 'wb-stick' }, el('i')), knob = pad.firstChild, btns = el('div', { class: 'wb-playbtns' });
+  const jb = el('button', { textContent: 'Jump' }), db = el('button', { textContent: 'Fall' }), xb = el('button', { textContent: 'Stop' });
+  jb.onclick = () => { if (!play.dead) animUI.pick('jump'); }; db.onclick = () => { play.dead = true; animUI.pick('death'); }; xb.onclick = playStop;
+  btns.append(jb, db, xb); $('#view').append(pad, btns);
+  let id = null, cx = 0, cy = 0;
+  pad.addEventListener('pointerdown', e => { id = e.pointerId; const r = pad.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; pad.setPointerCapture(id); move(e); });
+  const move = e => { if (e.pointerId !== id) return; let x = (e.clientX - cx) / 50, y = (e.clientY - cy) / 50; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } stick.x = x; stick.y = -y; knob.style.transform = `translate(${x * 34}px,${y * 34}px)`; };
+  pad.addEventListener('pointermove', move);
+  const end = e => { if (e.pointerId !== id) return; id = null; stick.x = stick.y = 0; knob.style.transform = ''; };
+  pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end); }
 backdropBtns.forEach((b, i) => b.dataset.id = BACKDROPS[i][0]);
 { const host = $('#chromaRow');
   swatches(host, [['#00b140', 'Green'], ['#0047bb', 'Blue'], ['#ff00ff', 'Magenta'], ['#ffffff', 'White'], ['#000000', 'Black']], '#00b140', c => { state.chroma = c; pick.value = c; if (state.backdrop === 'chroma') scene.background = new THREE.Color(c); });
@@ -1323,7 +1399,8 @@ renderer.setAnimationLoop(() => {
   if (fitPieces) try { fitPieces.tick(dt); } catch (e) {}
   if (backdrop && backdrop.update) { try { backdrop.update(dt, clock.elapsedTime); } catch (e) {} }
   if (softU.on.value) softU.sun.value.copy(sun.position).normalize().transformDirection(camera.matrixWorldInverse);
-  if (spin) pose.yaw0 += dt * 0.6;
+  if (spin && !play.on) pose.yaw0 += dt * 0.6;
+  if (play.on) playStep(dt);
   const c = CLIPS[pose.clip];
   if (c && pose.playing && !pose.custom) {
     pose.t += dt * pose.speed;
