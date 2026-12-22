@@ -153,6 +153,7 @@ def build_pages(G):
     P.append(roblox_to_minecraft())
     P.append(dict(sitemap_only=True, url=SITE + '/roblox-to-minecraft/convert/', images=[]))
     # /skins/ (December 2026): skins, the editor, servers, capes and the converter box; its head is written by hand
+    P.append(dict(sitemap_only=True, url=SITE + '/skins/unlock/', images=[]))     # the same converter in three simple screens
     P.append(dict(sitemap_only=True, url=SITE + '/skins/', images=[]))     # the one-screen converter
     P.append(dict(sitemap_only=True, url=SITE + '/mcskins/', images=[]))   # skins, the editor, servers, capes
     # December 2026: the Wizard Arcade and its two shops (Grug Sketch; /sketch/ itself sends people to /ugc/)
