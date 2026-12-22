@@ -36,7 +36,7 @@ button{font:inherit;color:inherit}
 .top{padding:1rem clamp(1rem,4vw,2rem);position:relative;z-index:3}
 .top a{display:inline-block}
 .app{position:relative;min-height:0}
-.foot{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1rem;padding:.6rem 1rem .8rem;font-size:.7rem;line-height:1.35;color:var(--g-muted);text-align:center;text-shadow:0 0 .6rem #0b0c10}
+.foot{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1rem;padding:.6rem 1rem .8rem;font-size:.7rem;line-height:1.35;color:#fff;text-align:center;text-shadow:0 0 .6rem #0b0c10}
 .foot a{color:inherit;font-weight:700;text-decoration:none}
 .foot a:hover{text-decoration:underline}
 
@@ -46,39 +46,61 @@ body[data-step=start] .s-start,body[data-step=look]:not(.busy) .s-look,body[data
 .scr>:not(.slot):not(.pair){pointer-events:auto}
 .slot{flex:1 1 auto;min-height:7rem;align-self:stretch}
 h1,h2{margin:0;font-family:var(--g-font);font-weight:900;letter-spacing:var(--g-track-display);line-height:1.05;text-align:center;text-wrap:balance}
-h1{font-size:clamp(1.7rem,4.6vw,3.1rem)}
+h1{font-size:clamp(1.7rem,4.6vw,3.1rem);position:relative;color:#fff;text-shadow:0 0 1.1rem rgba(255,255,255,.3),0 0 2.8rem color-mix(in srgb,var(--g1) 45%,transparent)}
+/* the shimmer: the same words again, glowing much brighter, seen only through a band that crosses them now and then */
+h1::after{content:attr(data-t);content:attr(data-t) / "";position:absolute;inset:-2.5rem;padding:2.5rem;pointer-events:none;color:#fff;text-shadow:0 0 .35rem #fff,0 0 1.1rem var(--g1),0 0 2.4rem var(--g1),0 0 3.4rem var(--g2);
+  -webkit-mask:linear-gradient(105deg,transparent 42%,#000 50%,transparent 58%) 130% 0/300% 100% no-repeat;mask:linear-gradient(105deg,transparent 42%,#000 50%,transparent 58%) 130% 0/300% 100% no-repeat;animation:shimmer 5.5s 1s ease-in-out infinite}
+@keyframes shimmer{0%{-webkit-mask-position:100% 0;mask-position:100% 0}38%,100%{-webkit-mask-position:0 0;mask-position:0 0}}
 
 /* start */
 .s-start{justify-content:center;gap:1rem;padding-bottom:clamp(.5rem,5vh,3rem)}
 .s-start .slot{max-height:26rem}
-.arms{display:flex;gap:.5rem}
-.arms button{min-width:8.6rem;border:0;border-radius:var(--g-r-pill);padding:.6rem 1.3rem;background:var(--glass);box-shadow:inset 0 0 0 1px var(--rim);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer;display:grid;gap:.1rem;line-height:1.15;transition:background-color .15s}
+/* one track; the pill in it is thrown across and squashes on the far wall (slide(), in the script) */
+.arms{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:.35rem;border-radius:999px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--rim);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.arms .pill{position:absolute;inset:.35rem;pointer-events:none}
+.arms .pill i{position:absolute;top:0;bottom:0;left:0;right:50%;border-radius:999px;background:#4aa8ff;box-shadow:0 0 1.5rem rgba(74,168,255,.55);transition:background-color .3s,box-shadow .3s}
+.arms[data-a=slim] .pill i{left:50%;right:0;background:#ff7fc0;box-shadow:0 0 1.5rem rgba(255,127,192,.55)}
+.arms button{position:relative;min-width:8.8rem;border:0;border-radius:999px;padding:.55rem 1.3rem;background:none;cursor:pointer;display:grid;gap:.1rem;line-height:1.15;color:#fff;transition:color .2s}
+.arms b,.arms small{display:block;transition:transform .35s cubic-bezier(.3,1.9,.5,1)}
 .arms b{font-weight:800;font-size:var(--g-fs-md)}
-.arms small{font-size:.8rem;color:var(--g-text-2)}
-.arms button[aria-pressed=true]{background:var(--g-lime);color:var(--g-ink)}
-.arms button[aria-pressed=true] small{color:inherit}
+.arms small{font-size:.8rem}
+.arms button[aria-pressed=true]{color:var(--g-ink)}
+.arms button.hop b{animation:hop .55s .1s}
+.arms button.hop small{animation:hop .55s .16s}
+@keyframes hop{0%{transform:none}30%{transform:translateY(-.22rem) scale(1.1,.94)}55%{transform:translateY(.1rem) scale(.95,1.07)}100%{transform:none}}
 .ask{position:relative;width:min(44rem,100%)}
-.ask input{width:100%;height:clamp(4rem,9vh,5rem);border:0;border-radius:999px;background:rgba(20,21,27,.62);box-shadow:inset 0 0 0 1px var(--rim),0 1rem 3rem rgba(0,0,0,.35);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);color:var(--g-white);font:600 clamp(1.15rem,2.6vw,1.6rem)/1 var(--g-font);padding:0 5.4rem 0 1.9rem;outline:0;transition:box-shadow .2s,background-color .2s}
+/* the rim: a purple light and a blue one, opposite each other, resting on the edge, then chasing each other once round. Drawn twice: a thin
+   bright line, and a wide soft one for the glow */
+.rim{position:absolute;inset:0;border-radius:999px;pointer-events:none;z-index:1}
+.rim span{position:absolute;inset:0;border-radius:inherit;padding:var(--w);overflow:hidden;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.rim i{position:absolute;left:0;top:0;width:19rem;height:9rem;offset-path:inset(0 round 999px);offset-rotate:0deg;offset-distance:var(--at);background:radial-gradient(closest-side,#fff,var(--c) 26%,color-mix(in srgb,var(--c) 45%,transparent) 55%,transparent);animation:lap 7s cubic-bezier(.65,0,.3,1) infinite}
+.rim i:first-child{--c:#c65bff;--at:4%;--to:104%}
+.rim i:last-child{--c:#22b8ff;--at:54%;--to:154%}
+@keyframes lap{0%{offset-distance:var(--at)}50%,100%{offset-distance:var(--to)}}
+.rim .line{--w:2px}
+.rim .halo{inset:-.3rem;--w:.55rem}
+.rim.soft{filter:blur(.6rem);opacity:.85;z-index:0;transition:opacity .3s,filter .3s}
+.ask:hover .rim.soft,.ask:focus-within .rim.soft{opacity:1;filter:blur(.75rem) brightness(1.35)}
+.ask input{position:relative;width:100%;height:clamp(4rem,9vh,5rem);border:0;border-radius:999px;background:rgba(20,21,27,.62);box-shadow:inset 0 0 0 1px var(--rim),0 1rem 3rem rgba(0,0,0,.35);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);color:var(--g-white);font:600 clamp(1.15rem,2.6vw,1.6rem)/1 var(--g-font);padding:0 5.4rem 0 1.9rem;outline:0;transition:box-shadow .2s,background-color .2s}
 .ask input::placeholder{color:#a9a9b4;font-weight:500}
-.ask input:focus,.ask input:focus-visible{outline:0;background:rgba(20,21,27,.78);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.42),0 1rem 3.4rem rgba(0,0,0,.45)}
-.ask button{position:absolute;right:.6rem;top:.6rem;bottom:.6rem;aspect-ratio:1;border:0;border-radius:50%;background:var(--g-lime);color:var(--g-ink);font-size:1.4rem;display:grid;place-items:center;cursor:pointer}
-.ask button:active{transform:scale(.94)}
+.ask input:focus,.ask input:focus-visible{outline:0;background:rgba(20,21,27,.78);box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),0 1rem 3.4rem rgba(0,0,0,.45)}
+.ask button{z-index:2;overflow:hidden;transition:transform .35s cubic-bezier(.3,1.9,.5,1),box-shadow .25s;position:absolute;right:.6rem;top:.6rem;bottom:.6rem;aspect-ratio:1;border:0;border-radius:50%;background:var(--g-lime);color:var(--g-ink);font-size:1.4rem;display:grid;place-items:center;cursor:pointer}
 .try{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:3rem;font-weight:700;max-width:100%}
-.try button{flex:0 1 3rem;min-width:0;aspect-ratio:1;border:0;padding:0;border-radius:50%;background:rgba(255,255,255,.16);overflow:hidden;cursor:pointer;transition:transform .15s}
-.try button:hover{transform:scale(1.1)}
+.try button{flex:0 1 3rem;min-width:0;aspect-ratio:1;border:0;padding:0;border-radius:50%;background:rgba(255,255,255,.16);overflow:hidden;cursor:pointer;transition:transform .35s cubic-bezier(.3,1.9,.5,1),background-color .2s,box-shadow .2s}
+.try button:active{transform:scale(.92)}
 .try img{display:block;width:100%;height:100%;object-fit:cover}
 
 /* look */
 .s-look{gap:.7rem;padding-bottom:clamp(.5rem,3vh,2rem)}
 .row{display:flex;align-items:center;justify-content:center;gap:.7rem}
 .row .g-btn{min-height:3.4rem;font-size:var(--g-fs-lg)}
-.row .g-btn--icon{width:3.4rem;--_bd:var(--rim);--_bg:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.row .g-btn--icon{overflow:hidden;width:3.4rem;--_bd:var(--rim);--_bg:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .res{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:.3rem;border-radius:999px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--rim);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);height:3.4rem}
 .res::before{content:"";position:absolute;left:.3rem;top:.3rem;bottom:.3rem;width:calc(50% - .3rem);border-radius:999px;background:var(--g-lime);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
 .res[data-r="128"]::before{transform:translateX(100%)}
 .res button{position:relative;border:0;background:none;padding:0 1.4rem;font-weight:800;font-size:var(--g-fs-lg);cursor:pointer;border-radius:999px;transition:color .2s}
 .res button[aria-pressed=true]{color:var(--g-ink)}
-.fits{margin:0;font-size:var(--g-fs-sm);color:var(--g-text-2);font-weight:600}
+.fits{margin:0;font-size:var(--g-fs-sm);color:#fff;font-weight:600}
 
 /* get */
 .pair{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,24rem) minmax(0,32rem);justify-content:center;gap:clamp(1rem,4vw,4rem);align-items:center}
@@ -126,11 +148,39 @@ html.lit #glow{visibility:hidden}
 @keyframes bob{50%{transform:translateY(-1.6%)}}
 #px{pointer-events:none}
 
+/* ---------- hovering: things lift, light up and lean the way they go ---------- */
+.card .g-btn,.row .g-btn{transition:transform .35s cubic-bezier(.3,1.9,.5,1),box-shadow .25s,background-color .2s}
+.g-btn--primary,.code .g-btn{overflow:hidden}
+.g-btn--primary{position:relative}
+.g-btn--primary::after,.code .g-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-110%);pointer-events:none}
+.top a{transition:transform .35s cubic-bezier(.3,1.9,.5,1)}
+@media (hover:hover){
+  .ask button:hover{transform:scale(1.1);box-shadow:0 0 1.8rem rgba(155,227,56,.75)}
+  .ask button:hover i{animation:through .45s cubic-bezier(.4,0,.2,1)}
+  .try button:hover{transform:translateY(-.3rem) scale(1.22);background:rgba(255,255,255,.34);box-shadow:0 .5rem 1.4rem rgba(0,0,0,.45),0 0 1.2rem color-mix(in srgb,var(--g1) 55%,transparent)}
+  .arms button[aria-pressed=false]:hover :is(b,small){transform:translateY(-.1rem) scale(1.06)}
+  .arms button[aria-pressed=false][data-a=slim]:hover{color:#ffb3da}
+  .arms button[aria-pressed=false][data-a=default]:hover{color:#9ed0ff}
+  .g-btn.g-btn--primary:hover{filter:none;transform:translateY(-.15rem) scale(1.04);box-shadow:0 .5rem 1.8rem rgba(155,227,56,.5)}
+  .g-btn--primary:hover::after,.code .g-btn:hover::after{transform:translateX(110%);transition:transform .6s ease-out}
+  .code .g-btn:hover{filter:none;transform:scale(1.05);box-shadow:0 0 1.4rem rgba(255,255,255,.4)}
+  .row .g-btn--icon:hover{filter:none;--_bg:rgba(255,255,255,.2);transform:scale(1.08)}
+  .row .g-btn--icon:hover i{animation:back .45s cubic-bezier(.4,0,.2,1)}
+  .res button[aria-pressed=false]:hover{color:var(--g-lime)}
+  .code input:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.34)}
+  .top a:hover{transform:scale(1.05) rotate(-1.5deg)}
+}
+.row .g-btn.g-btn:active,.code .g-btn.g-btn:active{transform:scale(.95)}
+.ask button:active{transform:scale(.92)}
+@keyframes through{45%{transform:translateX(2.6rem)}46%{transform:translateX(-2.6rem)}}
+@keyframes back{45%{transform:translateX(-2.6rem)}46%{transform:translateX(2.6rem)}}
+
 @media (max-width:760px){
+  .rim i{width:11rem;height:7rem}
   .top{padding:.7rem 1rem}
   .s-start{gap:.8rem}
   .try{gap:.4rem}
-  .arms button{min-width:8.2rem;padding:.5rem 1rem}
+  .arms button{min-width:8.2rem;padding:.45rem 1rem}
   .ask input{padding-left:1.4rem;padding-right:4.6rem}
   .pair{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:.6rem;justify-items:center;padding-bottom:.6rem}
   .pair .slot{width:100%;height:100%}
@@ -150,7 +200,7 @@ html.lit #glow{visibility:hidden}
   .foot{font-size:.62rem;padding:.3rem 1rem .5rem}
 }
 @media (max-height:40rem){.s-start{gap:.55rem;padding-bottom:.3rem}h1{font-size:1.5rem}.ask input{height:3.5rem}.card{gap:.8rem}}
-@media (prefers-reduced-motion:reduce){#hero.is-av #av,#hero.pop #skin{animation:none}#hero.glide,.scr{transition-duration:.01s!important}}
+@media (prefers-reduced-motion:reduce){#hero.is-av #av,#hero.pop #skin,h1::after,.rim i,.arms button *{animation:none!important}#hero.glide,.scr{transition-duration:.01s!important}}
 </style>
 </head>
 <body class="g-root" data-step="start">
@@ -161,13 +211,13 @@ html.lit #glow{visibility:hidden}
   <div id="hero"><div id="glow"></div><canvas id="av" aria-hidden="true"></canvas><div id="skin"></div><canvas id="px" aria-hidden="true"></canvas></div>
 
   <section class="scr s-start" aria-labelledby="h1">
-    <h1 id="h1">Roblox to Minecraft Skin Converter</h1>
+    <h1 id="h1" data-t="Roblox to Minecraft Skin Converter">Roblox to Minecraft Skin Converter</h1>
     <div class="slot"></div>
-    <div class="arms" id="arms" role="group" aria-label="Avatar">
+    <div class="arms" id="arms" data-a="default" role="group" aria-label="Avatar"><span class="pill" aria-hidden="true"><i></i></span>
       <button type="button" data-a="default" aria-pressed="true"><b>Male</b><small>Standard arms</small></button>
       <button type="button" data-a="slim" aria-pressed="false"><b>Female</b><small>Thin arms</small></button>
     </div>
-    <form class="ask" id="ask"><input name="u" placeholder="Roblox username" aria-label="Roblox username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" enterkeyhint="go" required><button aria-label="Make my skin"><i data-g-icon="arrow_right"></i></button></form>
+    <form class="ask" id="ask"><span class="rim soft" aria-hidden="true"><span class="halo"><i></i><i></i></span></span><input name="u" placeholder="Roblox username" aria-label="Roblox username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" enterkeyhint="go" required><span class="rim" aria-hidden="true"><span class="line"><i></i><i></i></span></span><button aria-label="Make my skin"><i data-g-icon="arrow_right"></i></button></form>
     <div class="try" id="try"></div>
   </section>
 
@@ -520,7 +570,17 @@ function make(p){
 }
 function home(){step('start');demo();if(!TOUCH)$('ask').u.focus({preventScroll:true});}
 $('ask').onsubmit=function(e){e.preventDefault();var q=this.u.value.trim();if(q&&!this.u.readOnly)make(player(q));};
-$('arms').onclick=function(e){var b=e.target.closest('[data-a]');if(!b)return;arms=b.dataset.a;this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});if(hero.classList.contains('is-skin'))wear();};
+// the pill: stretches out thin towards the other side, squashes tall against the wall, wobbles, rests
+function slide(right){
+  var i=document.querySelector('.arms .pill i');if(CALM||!i.animate)return;i.getAnimations().forEach(function(a){if(!a.transitionProperty)a.cancel();});
+  var f=function(near,far,y,o,e){var k={top:y,bottom:y,offset:o,easing:e||'ease-in-out'};k[right?'left':'right']=near;k[right?'right':'left']=far;return k;};
+  i.animate([f('0%','50%','0%',0,'cubic-bezier(.5,0,.8,.5)'),f('9%','14%','13%',.24,'cubic-bezier(.2,.5,.5,1)'),f('63%','-1.5%','-9%',.46),f('45%','1%','6%',.64),f('52%','-.5%','-3%',.82),f('50%','0%','0%',1)],{duration:620});
+}
+$('arms').onclick=function(e){
+  var b=e.target.closest('button');if(!b||b.dataset.a===arms)return;arms=b.dataset.a;this.dataset.a=arms;slide(arms==='slim');
+  this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));x.classList.remove('hop');});void b.offsetWidth;b.classList.add('hop');
+  if(hero.classList.contains('is-skin')){wear();hero.classList.remove('pop');void hero.offsetWidth;hero.classList.add('pop');setTimeout(function(){hero.classList.remove('pop');},650);}
+};
 function setRes(r){res=r;$('res').dataset.r=r;$('res').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(+x.dataset.r===r));});$('fits').textContent=r===128?'Bedrock only':'Java and Bedrock';}
 $('res').onclick=function(e){var b=e.target.closest('button');if(!b)return;setRes(+b.dataset.r);wear();};
 document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){if(b.dataset.go==='start')home();else step(b.dataset.go);};});
