@@ -30,6 +30,11 @@ html,body{margin:0;height:100%}
 html{overflow-x:clip}
 body.g-root{height:100dvh;min-height:32rem;overflow-x:clip;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#0b0c10;--glass:rgba(255,255,255,.085);--rim:rgba(255,255,255,.14)}
 #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+/* it should feel like an app: no highlighting, no dragging pictures off, no browser menu (see the script), except in the two boxes, where
+   people paste a name or a code */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,a{-webkit-user-drag:none}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit}
 :focus-visible{outline:.19rem solid var(--g-white);outline-offset:.15rem}
@@ -82,7 +87,7 @@ h1::after{content:attr(data-t);content:attr(data-t) / "";position:absolute;inset
 .rim.soft{filter:blur(.65rem) brightness(1.25);opacity:1;z-index:0;transition:opacity .3s,filter .3s}
 .ask:hover .rim.soft,.ask:focus-within .rim.soft{filter:blur(.8rem) brightness(1.7)}
 .ask input{position:relative;width:100%;height:clamp(4rem,9vh,5rem);border:0;border-radius:999px;background:rgba(20,21,27,.62);box-shadow:inset 0 0 0 1px var(--rim),0 1rem 3rem rgba(0,0,0,.35);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);color:var(--g-white);font:600 clamp(1.15rem,2.6vw,1.6rem)/1 var(--g-font);padding:0 5.4rem 0 1.9rem;outline:0;transition:box-shadow .2s,background-color .2s}
-.ask input::placeholder{color:#a9a9b4;font-weight:500}
+.ask input::placeholder{color:#a9a9b4;font-weight:500;font-style:italic}
 .ask input:focus,.ask input:focus-visible{outline:0;background:rgba(20,21,27,.78);box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),0 1rem 3.4rem rgba(0,0,0,.45)}
 .ask button{z-index:2;overflow:hidden;transition:transform .35s cubic-bezier(.3,1.9,.5,1),box-shadow .25s;position:absolute;right:.6rem;top:.6rem;bottom:.6rem;aspect-ratio:1;border:0;border-radius:50%;background:var(--g-lime);color:var(--g-ink);font-size:1.4rem;display:grid;place-items:center;cursor:pointer}
 .try{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:3rem;font-weight:700;max-width:100%}
@@ -392,6 +397,7 @@ function bad(i,words){
   var end=function(){if(!i.readOnly)return;clearTimeout(i.t);i.readOnly=false;i.classList.remove('bad');i.value='';i.removeEventListener('keydown',end);i.removeEventListener('pointerdown',end);$('say').textContent='';};
   i.t=setTimeout(end,1900);i.addEventListener('keydown',end);i.addEventListener('pointerdown',end);
 }
+['contextmenu','dragstart'].forEach(function(n){addEventListener(n,function(e){if(!(e.target.closest&&e.target.closest('input')))e.preventDefault();});});
 $('price').innerHTML='<b>'+PRICE+' Robux</b><small>or play '+MINUTES+' minutes</small>';
 
 /* ---------- the converter: the same engine as /skins/, in a hidden frame ---------- */
