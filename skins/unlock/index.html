@@ -78,9 +78,9 @@ h1::after{content:attr(data-t);content:attr(data-t) / "";position:absolute;inset
 .rim i:last-child{--c:#22b8ff;--at:54%;--to:154%}
 @keyframes lap{0%{offset-distance:var(--at)}50%,100%{offset-distance:var(--to)}}
 .rim .line{--w:2px}
-.rim .halo{inset:-.3rem;--w:.55rem}
-.rim.soft{filter:blur(.6rem);opacity:.85;z-index:0;transition:opacity .3s,filter .3s}
-.ask:hover .rim.soft,.ask:focus-within .rim.soft{opacity:1;filter:blur(.75rem) brightness(1.35)}
+.rim .halo{inset:-.55rem;--w:1rem}
+.rim.soft{filter:blur(.65rem) brightness(1.25);opacity:1;z-index:0;transition:opacity .3s,filter .3s}
+.ask:hover .rim.soft,.ask:focus-within .rim.soft{filter:blur(.8rem) brightness(1.7)}
 .ask input{position:relative;width:100%;height:clamp(4rem,9vh,5rem);border:0;border-radius:999px;background:rgba(20,21,27,.62);box-shadow:inset 0 0 0 1px var(--rim),0 1rem 3rem rgba(0,0,0,.35);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);color:var(--g-white);font:600 clamp(1.15rem,2.6vw,1.6rem)/1 var(--g-font);padding:0 5.4rem 0 1.9rem;outline:0;transition:box-shadow .2s,background-color .2s}
 .ask input::placeholder{color:#a9a9b4;font-weight:500}
 .ask input:focus,.ask input:focus-visible{outline:0;background:rgba(20,21,27,.78);box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),0 1rem 3.4rem rgba(0,0,0,.45)}
