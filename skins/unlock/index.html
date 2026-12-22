@@ -38,8 +38,9 @@ img,a{-webkit-user-drag:none}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit}
 :focus-visible{outline:.19rem solid var(--g-white);outline-offset:.15rem}
-.top{padding:1rem clamp(1rem,4vw,2rem);position:relative;z-index:3}
-.top a{display:inline-block}
+.top{padding:.9rem 1rem .5rem;position:relative;z-index:3;display:flex;justify-content:center}
+.top a{display:block;line-height:0}
+.top svg{display:block;height:1.55rem!important;width:auto!important}
 .app{position:relative;min-height:0}
 .foot{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1rem;padding:.6rem 1rem .8rem;font-size:.7rem;line-height:1.35;color:#fff;text-align:center;text-shadow:0 0 .6rem #0b0c10}
 .foot a{color:inherit;font-weight:700;text-decoration:none}
@@ -182,7 +183,8 @@ html.lit #glow{visibility:hidden}
 
 @media (max-width:760px){
   .rim i{width:11rem;height:7rem}
-  .top{padding:.7rem 1rem}
+  .top{padding:.7rem 1rem .4rem}
+  .top svg{height:1.35rem!important}
   .s-start{gap:.8rem}
   .try{gap:.4rem}
   .arms button{min-width:8.2rem;padding:.45rem 1rem}
