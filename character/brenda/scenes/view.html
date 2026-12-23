@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scene test (new body)</title>
+<meta name="robots" content="noindex">
+<style>html,body{margin:0;height:100%;background:#222}#v{position:fixed;inset:0}#info{position:fixed;left:8px;bottom:8px;color:#fff;font:12px monospace;text-shadow:0 1px 2px #000}</style>
+</head><body><div id="v"></div><div id="info"></div>
+<script type="importmap">
+{ "imports": {
+  "three": "/character/brenda/vendor/three/build/three.module.js",
+  "three/addons/": "/character/brenda/vendor/three/examples/jsm/"
+} }
+</script>
+<script type="module">
+/* A test bench for one scene module (scenes/<id>.js): ?scene=<id>. A stand-in figure the size of the new body (1.62 m,
+   feet at y 0, facing +z) is drawn the way the editor draws her (toon shading, black outline), with the editor's two
+   lights, so a scene can be judged as it will look behind her. window.__scene: { THREE, renderer, scene, camera, controls,
+   built, frame(t) } for headless tests: stop the loop with __scene.stop() and call frame() before each picture. */
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const id = new URLSearchParams(location.search).get('scene') || 'studio';
+const v = document.getElementById('v');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.shadowMap.enabled = true;
+v.append(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#EFEFEF');
+const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 400); camera.position.set(0.9, 1.35, 4.6);
+const controls = new OrbitControls(camera, renderer.domElement); controls.target.set(0, 1.0, 0); controls.enableDamping = true; controls.minDistance = 0.6; controls.maxDistance = 9;
+const hemi = new THREE.HemisphereLight('#ffffff', '#8a8a92', 1.7); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffffff', 2.0); sun.position.set(2.5, 4, 3); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -1.5, right: 1.5, top: 2.5, bottom: -0.5 }); sun.shadow.bias = -0.0005; scene.add(sun);
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+// the stand-in figure
+const ramp = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 215, 215, 215, 255, 255, 255, 255, 255]), 3, 1); ramp.needsUpdate = true;
+const fig = new THREE.Group(); scene.add(fig);
+const skin = new THREE.MeshToonMaterial({ color: '#ffaa60', gradientMap: ramp }), cloth = new THREE.MeshToonMaterial({ color: '#7b4fd6', gradientMap: ramp });
+const ol = new THREE.MeshBasicMaterial({ color: '#1F1A17', side: THREE.BackSide });
+function piece(geo, mat, x, y, z) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; fig.add(m);
+  const o = new THREE.Mesh(geo, ol); o.scale.setScalar(1.04); m.add(o); return m; }
+piece(new THREE.CapsuleGeometry(0.075, 0.62, 6, 12), cloth, -0.1, 0.42, 0); piece(new THREE.CapsuleGeometry(0.075, 0.62, 6, 12), cloth, 0.1, 0.42, 0);
+piece(new THREE.CapsuleGeometry(0.16, 0.42, 6, 16), cloth, 0, 1.12, 0);
+piece(new THREE.CapsuleGeometry(0.05, 0.5, 6, 12), skin, -0.27, 1.05, 0); piece(new THREE.CapsuleGeometry(0.05, 0.5, 6, 12), skin, 0.27, 1.05, 0);
+piece(new THREE.BoxGeometry(0.3, 0.3, 0.3), skin, 0, 1.55, 0);
+const mod = await import(`./${id}.js?v=${Date.now()}`);
+const built = mod.build(THREE, { renderer, scene, camera, sun, hemi });
+scene.add(built.group);
+if (built.background !== undefined) scene.background = built.background;
+if (built.fog !== undefined) scene.fog = built.fog;
+if (built.light) { const L = built.light; if (L.sun) { sun.color.set(L.sun.color || '#fff'); sun.intensity = L.sun.intensity ?? 2; if (L.sun.dir) sun.position.set(...L.sun.dir).normalize().multiplyScalar(5); }
+  if (L.hemi) { hemi.color.set(L.hemi.sky || '#fff'); hemi.groundColor.set(L.hemi.ground || '#888'); hemi.intensity = L.hemi.intensity ?? 1.7; }
+  if (L.shadow) Object.assign(sun.shadow.camera, { left: -L.shadow, right: L.shadow, top: L.shadow, bottom: -L.shadow }), sun.shadow.camera.far = 30, sun.shadow.camera.updateProjectionMatrix(); }
+if (mod.info && mod.info.camera) { const c = mod.info.camera; controls.target.set(...c.target); }
+document.getElementById('info').textContent = (mod.info && mod.info.label || id) + ' · triangles ' + (() => { let n = 0; built.group.traverse(o => { if (o.isMesh) { const g = o.geometry; n += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); } }); return Math.round(n); })();
+const clock = new THREE.Clock(); let run = true, T = 0;
+function frame(t) { if (t !== undefined) T = t; if (built.update) built.update(1 / 60, T); controls.update(); renderer.render(scene, camera); }
+function loop() { if (!run) return; T += clock.getDelta(); frame(); requestAnimationFrame(loop); }
+loop();
+window.__scene = { THREE, renderer, scene, camera, controls, built, frame, stop: () => { run = false; }, ready: true };
+</script></body></html>

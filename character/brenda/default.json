@@ -1,0 +1,155 @@
+{
+  "kind": "grug-new-body",
+  "version": 1,
+  "skin": "#ffaa60",
+  "nails": "#b05cd6",
+  "toes": "As drawn",
+  "sliders": {
+    "Hips": -52,
+    "Waist": 47,
+    "Bust": 7,
+    "Belly": -26,
+    "BIGARMS": 0,
+    "Neck": 0,
+    "FootSize": 100,
+    "FootLength": 145,
+    "FootWidth": 14,
+    "FootHeight": -46,
+    "ToeLength": 100,
+    "Ankle": 59,
+    "Calf": -39,
+    "Thigh": -35,
+    "handSize": 160,
+    "footEdges": 63,
+    "bootTop": 35,
+    "platform": 100,
+    "heel": 100,
+    "flareTop": 52,
+    "flareLoose": 22,
+    "flare": 42,
+    "flareLen": 100,
+    "animSpeed": 113,
+    "studioHeadSize": 110,
+    "headScale": 112,
+    "headUp": -4,
+    "headForward": 0,
+    "extrasSize": 100,
+    "extrasUp": 0,
+    "extrasForward": 0
+  },
+  "clothes": {
+    "top": null,
+    "bottom": null,
+    "shirtImage": null,
+    "pantsImage": null
+  },
+  "sandals": {
+    "on": true,
+    "strap": "#6C00FF",
+    "sole": "#1F1A17"
+  },
+  "footwear": {
+    "kind": "sandals",
+    "colors": {},
+    "sole": "#1F1A17",
+    "bootTop": 0.35
+  },
+  "textures": "psx",
+  "shortTop": true,
+  "pantsLegs": {
+    "tightCalves": false
+  },
+  "made": {
+    "kind": "grug-made-clothes",
+    "version": 1,
+    "seed": 1617906686,
+    "theme": "valentines",
+    "top": {
+      "main": "#ff6fa8",
+      "acc": "#8b1e3f",
+      "trim": "#fff0f4",
+      "patCol": "#8c3d5c",
+      "metal": "#d4af37",
+      "pat": 111,
+      "patPx": 30,
+      "kind": "bell",
+      "detail": "blocks",
+      "hem": true,
+      "cuffs": false,
+      "bell": 0.771636160928756
+    },
+    "bottom": {
+      "main": "#ff6fa8",
+      "acc": "#e8344f",
+      "trim": "#ffc2d6",
+      "patCol": "#8c3d5c",
+      "metal": "#c8ccd2",
+      "pat": -1,
+      "patPx": 40,
+      "kind": "pants",
+      "detail": "sidestripe",
+      "waist": false,
+      "shape": "pleated",
+      "len": 0.22620366462506353,
+      "flare": 0.344092687824741,
+      "fit": 0.3496419188799337,
+      "legs": "bell",
+      "legWidth": 0.4212787286844104,
+      "legFrom": 0.5160339322406798,
+      "legLoose": 0.22043333167675883
+    },
+    "belt": {
+      "on": false,
+      "col": "#a22437",
+      "metal": "#d4af37"
+    },
+    "charm": {
+      "on": false,
+      "id": "heart"
+    },
+    "under": "#f4f4f2"
+  },
+  "view": {
+    "backdrop": "dream",
+    "chroma": "#00b140",
+    "softEdges": true
+  },
+  "studio": {
+    "head": "Chin",
+    "headSize": 1.1,
+    "hair": "Long & straight",
+    "hairColor": "#1b1b1f",
+    "eyes": 30,
+    "brows": 5,
+    "mouth": 0,
+    "browColor": "#1b1b1f",
+    "accessories": {
+      "eyewear": {
+        "n": 1,
+        "name": "Aviator goggles",
+        "fit": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "rx": 0,
+          "ry": 0,
+          "rz": 0,
+          "s": 1
+        }
+      },
+      "sound": {
+        "n": 0,
+        "name": "Strawberry Milk Cans",
+        "fit": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "rx": 0,
+          "ry": 0,
+          "rz": 0,
+          "s": 1
+        }
+      }
+    }
+  }
+}
