@@ -22,6 +22,8 @@ import { makeClothes } from './clothes.js';
 import { makeFitPieces } from './fitpieces.js';
 import { makeCatalog } from './catalog.js';
 import { makeSword, swordClips } from './sword.js';
+import { makeRoxy3D, coverShader } from './roxy3d.js';
+import { makeRoxy } from './roxy.js';
 
 const $ = s => document.querySelector(s);
 const el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) { if (n === 'class') e.className = v; else if (n === 'style') e.style.cssText = v; else e[n] = v; } k.forEach(x => x != null && e.append(x)); return e; };
@@ -127,6 +129,8 @@ let outlineOn = true;
 let clothes = null;        // made clothes (clothes.js), set up once the body is in
 let sword = { attach() {}, tick() {}, held: () => false, inHand: () => true, setHand() {} };   // a sword in her hand (sword.js), made below
 let fitPieces = null;      // necklaces and bags fitted to her (fitpieces.js)
+let roxy = null;           // Roxy's 3D clothes (roxy3d.js)
+let rcat = null;           // all her pieces, 3D and painted, for the catalogue (roxy.js)
 let catalog = null;        // the Clothing and Accessories catalogue and the Randomize tab (catalog.js)
 const bareCv = el('canvas', { width: AW, height: AH }), bctx = bareCv.getContext('2d'), bareTex = new THREE.CanvasTexture(bareCv);
 const flareCv = el('canvas', { width: AW, height: AH }), fctx = flareCv.getContext('2d'), flareTex = new THREE.CanvasTexture(flareCv);
@@ -311,7 +315,7 @@ body.material = new THREE.MeshToonMaterial({ map: atlasTex, gradientMap: ramp, a
 // The neck hole is cut here, as a smooth scoop, not along the mesh's edges (which made square corners): over the torso,
 // anything inside an ellipse around the neck (deep at the front, shallow at the back) is drawn as lit skin.
 body.material.onBeforeCompile = sh => {
-  legShrink(sh);
+  legShrink(sh); coverShader(sh);
   sh.uniforms.neckSkin = neckSkin; sh.uniforms.hemY = hemU.y; sh.uniforms.hemOn = hemU.on; sh.uniforms.topOn = hemU.top;
   sh.uniforms.flareOn = flareU.flareOn; sh.uniforms.flareTop = flareU.flareTop; sh.uniforms.bareMap = flareU.bareMap; sh.uniforms.covMap = { value: covTex };
   sh.vertexShader = 'varying vec3 vRest;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
@@ -503,7 +507,8 @@ for (const m of bodyParts) {
   if (m === shoe) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { prev(s); shoeShader(s, false); }; }
   if (m === foot) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { prev(s); footCutShader(s); }; }
   if (m === flareM) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { flareShader(s, false); prev(s); }; }
-  if (m === body) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { legShrink(s); prev(s); rimFade(s, ANKLE.leg, 1); }; }
+  if (m === body) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { legShrink(s); prev(s); rimFade(s, ANKLE.leg, 1); coverShader(s); }; }
+  if (m === panel) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { prev(s); coverShader(s); }; }
   if (m === foot) { const prev2 = mat.onBeforeCompile; mat.onBeforeCompile = s => { prev2(s); rimFade(s, ANKLE.foot, -1); }; }
   const ol = new THREE.SkinnedMesh(m.geometry, mat);
   ol.bind(m.skeleton, m.bindMatrix); ol.morphTargetInfluences = m.morphTargetInfluences; ol.morphTargetDictionary = m.morphTargetDictionary;
@@ -575,7 +580,7 @@ const play = { on: false, x: 0, z: 0, y: 0, vy: 0 };   // play mode (walk her ro
 const pose = { yaw0: 0, relaxed: true, clip: 'idle', t: 0, speed: 1, playing: true, loop: true, hands: 1, custom: false, get walking() { return this.clip === 'walk'; } };
 function armsDownAngle() {
   const hi = mi('Hips') - 1.25 * mi('HipsSlim'), bu = mi('Bust') - mi('BustFlat'), be = mi('Belly');
-  return 1.05 - (clothes ? clothes.armsOut() : 0) - ARM_K.bustOut * Math.max(0, bu) - ARM_K.hipsOut * Math.max(0, hi) - ARM_K.bellyOut * Math.max(0, be)
+  return 1.05 - (clothes ? clothes.armsOut() : 0) - (roxy ? roxy.armsOut() : 0) - ARM_K.bustOut * Math.max(0, bu) - ARM_K.hipsOut * Math.max(0, hi) - ARM_K.bellyOut * Math.max(0, be)
     + ARM_K.hipsIn * Math.max(0, -hi) + ARM_K.bustIn * Math.max(0, -bu) + ARM_K.bellyIn * Math.max(0, -be) - ARM_K.handOut * Math.max(0, pose.hands - 1);
 }
 const FLOOR_LIFT = 0.007, SOLE_T = 0.018, PLATFORM_MAX = 0.04, HEEL_MAX = 25 * Math.PI / 180;
@@ -668,7 +673,7 @@ const censor = (() => {
     for (const i of crotchI) { morphed(body, i, v); if (v.y > ya - 0.01 && v.y < ya + 0.11 && v.z > cz) cz = v.z; }
     put(crotch, toHips, new THREE.Vector3(0, ya + 0.045, cz + 0.012), 0.16, 0.10);
   }
-  function show() { bust.visible = !state.shirt || !!(state.braOnly && state.underOff); crotch.visible = !state.pants || !!(state.briefsOnly && state.underOff && state.pants); }
+  function show() { bust.visible = (!state.shirt || !!(state.braOnly && state.underOff)) && !(roxy && roxy.covers('top')); crotch.visible = (!state.pants || !!(state.briefsOnly && state.underOff && state.pants)) && !(roxy && roxy.covers('bottom')); }
   return { place, show, bust, crotch };
 })();
 // The elbow is a hinge in the arm's own frame: it only bends the natural way (forearm toward the front when the arm hangs)
@@ -1003,7 +1008,7 @@ let stopLast = null;
 function animate() {
   if (baking || react.shooting || pose.custom || STOP.fps >= 60) { stopLast = null; return animateFull(); }
   const q = x => Math.floor((x || 0) * STOP.fps + 1e-6) / STOP.fps, py = play.on ? play.y : 0;
-  const key = [pose.clip, q(pose.t), react.kind, q(react.t), body.morphTargetInfluences.join(), state.footwear, sandal ? sandal.heel : 0, pose.hands, clothes ? clothes.armsOut() : 0, play.dead].join('|');
+  const key = [pose.clip, q(pose.t), react.kind, q(react.t), body.morphTargetInfluences.join(), state.footwear, sandal ? sandal.heel : 0, pose.hands, clothes ? clothes.armsOut() : 0, roxy ? roxy.armsOut() : 0, play.dead].join('|');
   if (stopLast && stopLast.key === key) {     // the same step: only her place and turn follow
     root.rotation.y = (pose.yaw0 || 0) + stopLast.yaw; root.position.x = play.x + stopLast.dx; root.position.z = play.z + stopLast.dz;
     root.position.y = stopLast.y + (py - stopLast.py); root.updateMatrixWorld(true); return;
@@ -1188,7 +1193,7 @@ slider(flareRow, 'Thigh fit', 0, 100, Math.round(state.flareLoose / 0.03 * 100),
 slider(flareRow, 'Hem width', 0, 100, Math.round(state.flare / 0.08 * 100), v => v === 0 ? 'Straight' : v, v => { state.flare = v / 100 * 0.08; showFlare(); }, 'flare');
 slider(flareRow, 'Length', 0, 100, Math.round(state.flareLen * 100), v => v === 100 ? 'Ankle' : v === 0 ? 'Knee' : v, v => { state.flareLen = v / 100; showFlare(); }, 'flareLen');
 // made clothes (clothes.js): what it needs from the page
-clothes = makeClothes({ THREE, soft, state, el, $, pills, slider, toast, body, B, root, morphed, ramp, outlineMat, OUTLINE, TPL, AW, CLEAR_X, paintAtlas,
+const clothesCtx = { armsCovered: () => !!roxy && (roxy.covers('top') || roxy.covers('jacket')), beltOver: () => roxy && roxy.covers('bottom') ? 0.016 : 0, onSurprise: () => rcat && rcat.clear(), THREE, soft, state, el, $, pills, slider, toast, body, B, root, morphed, ramp, outlineMat, OUTLINE, TPL, AW, CLEAR_X, paintAtlas,
   rebuildHead: () => rebuild(),
   setShoes: o => { showFootwear(o.kind);
     if (o.kind === 'sandals') { state.strap = o.upper; strapMat.color.set(o.upper); } else if (o.kind !== 'none') { state.shoeColor[o.kind] = o.upper; applyShoe(); }
@@ -1200,9 +1205,15 @@ clothes = makeClothes({ THREE, soft, state, el, $, pills, slider, toast, body, B
   getFrame: () => { try { return W; } catch (e) { return null; } }, outlineOn: () => outlineOn, wardClear: () => WARD.clear && WARD.clear(),
   setLegs: o => { state.tightCalves = !!o.tight; tightBtn.classList.toggle('is-on', state.tightCalves); flareRow.hidden = state.tightCalves;
     if (!o.tight) { if (o.width != null) setSlider('flare', Math.round(o.width * 100)); if (o.from != null) setSlider('flareTop', Math.round(o.from * 100)); if (o.loose != null) setSlider('flareLoose', Math.round(o.loose * 100)); setSlider('flareLen', 100); }
-    showFlare(); } });
+    showFlare(); } };
+clothes = makeClothes(clothesCtx);
+// Roxy's 3D clothes: over the painted ones, fitted to her as the sliders have her
+const sliderInfluences = sl => { const D = body.morphTargetDictionary, f = new Array(body.morphTargetInfluences.length).fill(0), put = (k, v) => { if (D[k] !== undefined) f[D[k]] = v; };
+  for (const [k, v] of Object.entries(sl)) { if (k === 'Hips') { put('Hips', Math.max(0, v) / 100); put('HipsSlim', Math.max(0, -v) / 125); } else if (k === 'Bust') { put('Bust', Math.max(0, v) / 100); put('BustFlat', Math.max(0, -v) / 100); } else put(k, v / 100); } return f; };
+roxy = makeRoxy3D({ onChange: () => { stopLast = null; clothes.vis(); clothes.reshape(); }, THREE, body, panel, B, ramp, outlineMat, OUTLINE, state, AW, CLEAR_X, outlineOn: () => outlineOn, influencesOf: sliderInfluences });
+rcat = makeRoxy({ state, clothes, r3d: roxy, loadImg, paintAtlas, wardClear: k => WARD.clear && WARD.clear(k), setLegs: o => clothesCtx.setLegs(o), setShoes: o => clothesCtx.setShoes(o), getShoes: () => clothesCtx.getShoes() });
 clothes.buildUI($('#madeClothes'));
-catalog = makeCatalog({ schedule, state: () => state, shootNow: k => shootNow(k), swordHeld: () => sword.held(), studioSet: o => studioSet(o), studioGet: () => S && S.get(), studioOpts: () => opts, el, $, clothes, toast, shootBatch: items => shootBatch(items), shootPose: (c, p) => shootPose(c, p), shootBlanks: k => shootBlanks(k), clips: () => CLIPS, pickClip: id => animUI.pick(id), currentClip: () => pose.clip, setSlider, sliders: () => SLIDERS, rebuild: () => rebuild(), getFrame: () => { try { return W; } catch (e) { return null; } } });
+catalog = makeCatalog({ roxy: rcat, snap: () => ({ c: clothes.snapshot(), rx: Object.assign({}, state.rx), w: roxy.worn() }), unsnap: async (S, slot) => { clothes.restore(S.c, slot); if (['shoes', 'anklets'].includes(slot)) return; Object.assign(state.rx, S.rx); for (const s of ['bottom', 'top', 'jacket']) if (JSON.stringify(roxy.worn()[s]) !== JSON.stringify(S.w[s])) await roxy.wear(s, S.w[s]); }, schedule, state: () => state, shootNow: k => shootNow(k), swordHeld: () => sword.held(), studioSet: o => studioSet(o), studioGet: () => S && S.get(), studioOpts: () => opts, el, $, clothes, toast, shootBatch: items => shootBatch(items), shootPose: (c, p) => shootPose(c, p), shootBlanks: k => shootBlanks(k), clips: () => CLIPS, pickClip: id => animUI.pick(id), currentClip: () => pose.clip, setSlider, sliders: () => SLIDERS, rebuild: () => rebuild(), getFrame: () => { try { return W; } catch (e) { return null; } } });
 catalog.onTab('all');
 sword = makeSword({ THREE, body, B, pose });
 { const host = $('#swordRow'); if (host) pills(host, [['hand', 'In her hand'], ['back', 'On her back']], sword.inHand() ? 'hand' : 'back', v => sword.setHand(v === 'hand')); }
@@ -1235,7 +1246,7 @@ async function wardrobe() {
       await WARD.own(kind, data); } catch (e) { toast('That picture did not load'); } };
   WARD.own = async (kind, data) => { state[kind] = await loadImg(data); state[kind + 'Data'] = data; state[kind === 'shirt' ? 'top' : 'bottom'] = null;
     (kind === 'shirt' ? tops : bottoms).clear(); paintAtlas(); };
-  WARD.clear = () => { tops.clear(); bottoms.clear(); };
+  WARD.clear = k => { if (k !== 'pants') tops.clear(); if (k !== 'shirt') bottoms.clear(); };
   WARD.pick = (kind, id) => { state[kind + 'Data'] = null; const g = kind === 'shirt' ? tops : bottoms; if (id) g.pick(id); else g.none(); };
   own($('#ownShirt'), 'shirt', tops); own($('#ownPants'), 'pants', bottoms);
   tops.none(); bottoms.none();      // the bare body is the default: the naked texture's shading in the skin colour
@@ -1269,7 +1280,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
 const viewBtns = pills($('#viewToggles'), [['arms', 'Arms down'], ['spin', 'Turntable'], ['outline', 'Outline']], null, (v, on) => {
   if (v === 'arms') pose.relaxed = on;
   if (v === 'spin') spin = on;
-  if (v === 'outline') { outlineOn = on; root.traverse(o => { if (o.userData.outline) o.userData.outline.visible = on && o.visible; }); showPanel(); scene.traverse(o => { if (o.userData.isOutline) o.visible = on; }); if (clothes) clothes.vis(); }
+  if (v === 'outline') { outlineOn = on; root.traverse(o => { if (o.userData.outline) o.userData.outline.visible = on && o.visible; }); showPanel(); scene.traverse(o => { if (o.userData.isOutline) o.visible = on; }); if (clothes) clothes.vis(); if (roxy) roxy.show(); }
 }, true);
 viewBtns[0].classList.add('is-on'); viewBtns[2].classList.add('is-on');
 // Soft edges (the game kit's look, on by default): the rounded edge catches the sun and a little plastic sheen, on the
@@ -1383,7 +1394,9 @@ function shootIn(fr) {
   cx.putImageData(im, 0, 0);
   return cv.toDataURL('image/webp', 0.8);
 }
-function shootBatch(items) { if (play.on) return items.map(() => null); const out = clothes.catalog.shootBatch(items, shoot); animate(); return out; }
+function shootBatch(items) { if (play.on) return items.map(() => null);
+  const it = items[0] || {}, away = { tops: ['top', 'jacket'], bottoms: ['bottom'], dresses: ['top', 'jacket', 'bottom'], anklets: ['bottom'], shoes: [] }[it.cat] || [];
+  const out = it.cat === 'roxy' ? items.map(i => rcat.shootOne(i, shoot)) : roxy.without(away, () => clothes.catalog.shootBatch(items, shoot)); animate(); return out; }
 // an animation's card: her in its key pose (dressed as she is)
 // the grey stand-ins for each kind of card (her body, undressed and plain grey), made once when the editor starts
 const MODEST = { Hips: -125, Waist: 10, Bust: -30, Belly: -26, Thigh: -85, Calf: -80 };   // a plainer figure for the grey stand-ins
@@ -1391,7 +1404,7 @@ function shootBlanks(kinds) {
   if (play.on) return null;
   const was = {}; for (const k in MODEST) if (SLIDERS[k]) { was[k] = +SLIDERS[k].value; setSlider(k, MODEST[k]); }
   root.updateMatrixWorld(true);
-  try { return clothes.catalog.shootBatch(kinds.map(k => ({ cat: 'blank', kind: k })), fr => shoot(fr)); }
+  try { return roxy.without(['top', 'jacket', 'bottom'], () => clothes.catalog.shootBatch(kinds.map(k => ({ cat: 'blank', kind: k })), fr => shoot(fr))); }
   finally { for (const k in was) setSlider(k, was[k]); animate(); }
 }
 // a picture of her as she is now, framed on one part (the catalogue's "What she has on")
@@ -1751,6 +1764,7 @@ function exportLook() {
     sandals: { on: state.footwear === 'sandals', strap: state.strap, sole: state.soleColor },
     footwear: { kind: state.footwear, colors: state.shoeColor, sole: state.solePicked ? state.soleColor : null, bootTop: state.bootTop }, textures: state.texLook, shortTop: state.shortTop, pantsLegs: { tightCalves: state.tightCalves } };
   const made = clothes && clothes.exportDesign(); if (made) look.made = made;
+  const rl = rcat && rcat.exportLook(); if (rl) look.roxy = rl;
   look.view = { backdrop: state.backdrop, chroma: state.chroma, softEdges: state.softEdges };
   if (S) { const g = S.get(); look.studio = Object.fromEntries(STUDIO_KEYS.filter(k => g[k] != null).map(k => [k, g[k]])); if (g.accessories) look.studio.accessories = g.accessories; }
   return look;
@@ -1777,6 +1791,7 @@ async function importLook(o, quiet) {
       if (loading.done) setBackdrop(o.view.backdrop, true);
       else { loading.backdrop = o.view.backdrop; backdropBtns.forEach(b => b.classList.toggle('is-on', b.dataset.id === o.view.backdrop)); } } }   // while loading: a plain room, the scene after
   if (o.made && clothes) { try { await clothes.importDesign(o.made); } catch (e) { console.warn('made clothes', e); } }
+  if (rcat) try { await rcat.importLook(o.roxy || null); } catch (e) { console.warn('Roxy', e); }
   paintAtlas(); paintFoot();
   if (S) { const st = Object.assign({}, o.studio || {}, { skin: state.tone });
     studioSet(st);            // through the same queue as the sliders, so nothing older lands on top
@@ -1802,11 +1817,12 @@ const _wp = new THREE.Vector3();
 $('#stats').textContent = `${bodyParts.reduce((t, m) => t + m.geometry.index.count / 3, 0).toLocaleString()} triangles`;
 status('');
 const clock = new THREE.Clock();
-window.__wip = { panel: () => panel, body: () => body, clothes: () => clothes, poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
+window.__wip = { roxy, rcat, catalog, THREE, scene, setBackdrop, showPanel, shoot, panel: () => panel, body: () => body, clothes: () => clothes, poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
   render: () => { animate(); controls.update(); renderer.render(scene, camera); }, react, reactTo, setSlider, shootNow: k => shootNow(k), meshes: () => ({ body, foot, ANKLE, B }) };
 // ---- her frame rate comes first: the catalogue's heavy work (its pictures are drawn by this same renderer) waits in a
 // queue and runs one job at a time, only on a frame that had time to spare, and never two frames running. The catalogue
 // may fill in slower; she keeps moving smoothly.
+const partsSeen = [null, null];
 const jobs = []; let jobGap = 0, lastFrame = 0;
 function schedule(fn) { return new Promise(res => jobs.push([fn, res, performance.now()])); }
 function runJobs(t0) {
@@ -1822,6 +1838,9 @@ renderer.setAnimationLoop(() => {
   const t0 = performance.now();
   const dt = Math.min(clock.getDelta(), 0.1);
   if (clothes) clothes.tick(dt);
+  if (roxy) { roxy.tick();   // a painted top or pair of pants put on by anything else takes the 3D one's place
+    if (state.shirt !== partsSeen[0]) { partsSeen[0] = state.shirt; if (state.shirt && !state.braOnly && roxy.worn().top) roxy.wear('top', null); }
+    if (state.pants !== partsSeen[1]) { partsSeen[1] = state.pants; if (state.pants && !state.briefsOnly && roxy.worn().bottom) roxy.wear('bottom', null); } }
   updateLegDrop();
   if (fitPieces) try { fitPieces.tick(dt); } catch (e) {}
   sword.tick();
@@ -1831,8 +1850,8 @@ renderer.setAnimationLoop(() => {
   if (play.on) playStep(dt);
   if (react.kind) react.t += dt;
   if (react.on) {   // what she has on, compared with last frame: a change gets a reaction
-    const now = [state.shirt, state.pants, state.footwear + (sandal ? sandal.heel + ',' + sandal.platform : '')];
-    if (react.last) { if (now[0] !== react.last[0]) reactTo('top'); else if (now[1] !== react.last[1]) reactTo('pants'); else if (now[2] !== react.last[2]) reactTo('shoes'); }
+    const rw = roxy ? roxy.worn() : {}, now = [state.shirt, state.pants, state.footwear + (sandal ? sandal.heel + ',' + sandal.platform : ''), (rw.top || {}).id + '|' + (rw.jacket || {}).id, (rw.bottom || {}).id];
+    if (react.last) { if (now[0] !== react.last[0] || now[3] !== react.last[3]) reactTo('top'); else if (now[1] !== react.last[1] || now[4] !== react.last[4]) reactTo('pants'); else if (now[2] !== react.last[2]) reactTo('shoes'); }
     react.last = now;
   }
   const c = CLIPS[pose.clip];

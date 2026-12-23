@@ -8,7 +8,7 @@
    its pieces, names, colour swatches and pictures). The Roblox shirt and pants templates are the Templates category. */
 
 export function makeCatalog(ctx) {
-  const { el, $, clothes, toast, getFrame, rebuild, setSlider, sliders, shootBatch } = ctx;
+  const { el, $, clothes, toast, getFrame, rebuild, setSlider, sliders, shootBatch, roxy } = ctx;
   const PAGE = 18;
   const cc = clothes.catalog;
   const frame = () => getFrame();
@@ -50,7 +50,7 @@ export function makeCatalog(ctx) {
   }
   let quietUntil = 0;   // just after a tab or section opens nothing is pictured, so the cards can arrive smoothly first
   const ready = () => document.body.classList.contains('wb-ready') && performance.now() > quietUntil;
-  const settle = ms => { quietUntil = performance.now() + ms; setTimeout(() => { pumpShots(); pumpThumbs(); pumpAnims(); }, ms + 20); };   // nothing is pictured until the loading screen has gone
+  const settle = ms => { quietUntil = performance.now() + ms; setTimeout(() => { pumpRx(); pumpShots(); pumpThumbs(); pumpAnims(); }, ms + 20); };   // nothing is pictured until the loading screen has gone
   window.addEventListener('wip:ready', () => { setTimeout(drawWearing, 900); setTimeout(pumpShots, 600); setTimeout(pumpThumbs, 900); setTimeout(pumpAnims, 900); });
   function pumpThumbs() {
     if (!ready() || thumbBusy || !thumbQ.length) return; thumbBusy = true;
@@ -84,7 +84,7 @@ export function makeCatalog(ctx) {
   // until a card's own picture comes, it shows her body in plain grey, framed the way the picture will be
   // (feet for shoes and anklets, the torso for tops…): rendered once, a little after the editor starts
   // the small picture in the corner of each card: what kind of thing it is (the brand kit's icons)
-  const ICON_OF = { hair: 'face', face: 'face', tops: 'shirt', bottoms: 'pants', dresses: 'shirt', shoes: 'boots', anklets: 'ring', belts: 'key', keychains: 'key', eyewear: 'glasses', sound: 'headphones', earrings: 'ring_with_gem', necklaces: 'gem', purses: 'shopping_bag', back: 'sword' };
+  const ICON_OF = { shirt: 'shirt', top: 'shirt', jacket: 'shirt', pants: 'pants', bottom: 'pants', hair: 'face', face: 'face', tops: 'shirt', bottoms: 'pants', dresses: 'shirt', shoes: 'boots', anklets: 'ring', belts: 'key', keychains: 'key', eyewear: 'glasses', sound: 'headphones', earrings: 'ring_with_gem', necklaces: 'gem', purses: 'shopping_bag', back: 'sword' };
   const KIND_OF = { tops: 'top', bottoms: 'legs', dresses: 'dress', shoes: 'feet', anklets: 'ankles', belts: 'waist', keychains: 'waist', eyewear: 'head', sound: 'head', earrings: 'head', necklaces: 'top', purses: 'full', back: 'full', anim: 'full' };
   const BLANK = {}, BLANK_KINDS = ['top', 'legs', 'dress', 'feet', 'ankles', 'waist', 'head', 'full'];
   function makeBlanks() {
@@ -99,7 +99,7 @@ export function makeCatalog(ctx) {
     const im = new Image(); im.className = 'wb-skel'; im.alt = ''; im.dataset.kind = kind;
     im.src = BLANK[kind] || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; return im;
   }
-  document.addEventListener('scroll', () => { clearTimeout(pumpShots._t); pumpShots._t = setTimeout(() => { pumpShots(); pumpThumbs(); }, 160); }, true);
+  document.addEventListener('scroll', () => { clearTimeout(pumpShots._t); pumpShots._t = setTimeout(() => { pumpShots(); pumpThumbs(); pumpRx(); }, 160); }, true);
   function grid(host, src) {
     settle(300);
     host.textContent = ''; const token = {}; host._token = token;
@@ -113,7 +113,7 @@ export function makeCatalog(ctx) {
       if (!items.length) { done = true; sentinel.textContent = cards.length ? '' : 'Nothing here yet'; }
       for (let n = 0; n < items.length; n++) {
         if (n && n % 6 === 0) { await new Promise(r => requestAnimationFrame(r)); if (host._token !== token) return; }   // six cards a frame: no stutter
-        const it = items[n], pic = el('div', { class: 'wb-pic' }), ic = ICON_OF[it.cat || it.dept], wrap = el('div', { class: 'wb-picwrap' }, pic);
+        const it = items[n], pic = el('div', { class: 'wb-pic' }), ic = ICON_OF[it.cat === 'roxy' ? it.slot : it.cat || it.dept], wrap = el('div', { class: 'wb-picwrap' }, pic);
         if (ic) wrap.append(el('span', { class: 'wb-badge', innerHTML: `<i data-g-icon="${ic}"></i>` }));
         const b = el('button', { class: 'wb-card', title: it.name }, wrap, el('span', { class: 'wb-name', textContent: it.name }), el('span', { class: 'wb-sub', textContent: src.sub ? src.sub(it) : '' }));
         b.onclick = async () => { b.classList.add('is-busy'); try { await src.pick(it); } catch (e) { toast(String(e.message || e).slice(0, 100)); } b.classList.remove('is-busy'); refreshAll(); };
@@ -136,8 +136,8 @@ export function makeCatalog(ctx) {
   const before = {};
   async function madePick(it) {
     const slot = SLOT_OF[it.cat] || it.cat, key = it.cat + ':' + it.n, b = before[slot];
-    if (cc.isOn(it) && b && b.key === key) { delete before[slot]; clothes.restore(b.snap, slot); return; }
-    before[slot] = { key, snap: clothes.snapshot() };
+    if (cc.isOn(it) && b && b.key === key) { delete before[slot]; await ctx.unsnap(b.snap, slot); return; }
+    before[slot] = { key, snap: ctx.snap() };
     if (it.cat === 'dresses') before.top = before[slot];
     return cc.wear(it);
   }
@@ -159,6 +159,27 @@ export function makeCatalog(ctx) {
         rebuild(); },
       on(it) { const W = frame(); const w = W && W.GrugAcc ? W.GrugAcc.worn() : {}; return w[it.dept] && w[it.dept].name === it.name; }, sub: it => SUB_OF[it.dept] || '' };
   }
+  // Roxy's clothes (roxy.js): her library and the 3D garments
+  const RX_LABEL = { shirt: 'Painted top', pants: 'Painted bottom', top: '3D top', jacket: '3D jacket', bottom: '3D bottom' };
+  function roxySource(f = {}) {
+    let n = 0;
+    return { async next(k) { const r = await roxy.find(n, k, f); n = r.next; return r.items; },
+      pic(it, box) { box.append(skeleton(['pants', 'bottom'].includes(it.slot) ? 'legs' : 'top')); if (shotCache.has(keyOf(it))) return show(box, shotCache.get(keyOf(it)));
+        rxWait.push([it, box]); pumpRx(); },
+      async pick(it) { const slot = ['pants', 'bottom'].includes(it.slot) ? 'bottom' : it.slot === 'jacket' ? 'jacket' : 'top', b = before[slot];
+        if (roxy.isOn(it) && b && b.key === it.n) { delete before[slot]; await ctx.unsnap(b.snap); return; }
+        if (!roxy.isOn(it)) before[slot] = { key: it.n, snap: ctx.snap() }; await roxy.wear(it); },
+      on: it => roxy.isOn(it), sub: it => RX_LABEL[it.slot] };
+  }
+  // a piece's file is fetched only when its card is on screen, two at a time; then it is pictured on her like the others
+  const rxWait = []; let rxBusy = 0;
+  function pumpRx() {
+    if (rxBusy >= 2) return; for (let i = rxWait.length - 1; i >= 0; i--) if (!rxWait[i][1].isConnected) rxWait.splice(i, 1);
+    const pane = document.querySelector('.wb-pane.is-on'), pr = pane && pane.getBoundingClientRect(), k = rxWait.findIndex(q => onScreen(q[1], pr)); if (k < 0) return;
+    const [it, box] = rxWait.splice(k, 1)[0]; rxBusy++;
+    roxy.prepare(it).then(() => { shotQ.push([it, box]); pumpShots(); }).catch(e => console.warn('Roxy piece', it.n, e)).finally(() => { rxBusy--; pumpRx(); });
+    pumpRx();
+  }
   // several sources taking turns
   function mixed(list) {
     return { async next(k) { const per = Math.max(2, Math.ceil(k / list.length)), got = await Promise.all(list.map(s => s.next(per).catch(() => []))), out = [];   // a source still loading just sits a turn out
@@ -168,13 +189,13 @@ export function makeCatalog(ctx) {
   }
 
   // ---------- Clothing ----------
-  const CLOTH_CATS = [['all', 'All'], ['tops', 'Tops'], ['bottoms', 'Bottoms'], ['dresses', 'Dresses'], ['shoes', 'Shoes'], ['templates', 'Templates']];
+  const CLOTH_CATS = [['all', 'All'], ['roxy', 'Roxy'], ['tops', 'Tops'], ['bottoms', 'Bottoms'], ['dresses', 'Dresses'], ['shoes', 'Shoes'], ['templates', 'Templates']];
   const cl = { cat: 'all', kind: null, col: null };
   function drawClothing() {
     chips($('#subtabs'), CLOTH_CATS, cl.cat, v => { cl.cat = v; cl.kind = null; drawClothing(); }, '');
     const tpl = cl.cat === 'templates';
     $('#tplPane').hidden = !tpl; $('#clothGrid').hidden = tpl; $('#filterBtn').hidden = tpl;
-    const kinds = cc.kinds[cl.cat];
+    const kinds = cl.cat === 'roxy' ? roxy.kinds() : cc.kinds[cl.cat];
     $('#kindRow').hidden = !kinds;
     if (kinds) chips($('#kindRow'), [[null, 'All'], ...kinds], cl.kind, v => { cl.kind = v; drawClothGrid(); });
     colourRow($('#colourRow'), cl.col, v => { cl.col = v; drawClothGrid(); });
@@ -182,7 +203,9 @@ export function makeCatalog(ctx) {
   }
   function drawClothGrid() {
     const f = { kind: cl.kind, col: cl.col }, g = $('#clothGrid'); grids.add(g);
-    grid(g, cl.cat === 'all' ? mixed(['tops', 'bottoms', 'dresses', 'shoes'].map(c => madeSource(c, { col: cl.col }))) : madeSource(cl.cat, f));
+    const rxPart = { tops: 'tops', bottoms: 'bottoms' }[cl.cat];
+    grid(g, cl.cat === 'roxy' ? roxySource(f) : cl.cat === 'all' ? mixed([roxySource({ col: cl.col, part: 'tops' }), madeSource('tops', { col: cl.col }), roxySource({ col: cl.col, part: 'bottoms' }), ...['bottoms', 'dresses', 'shoes'].map(c => madeSource(c, { col: cl.col }))])
+      : rxPart && !cl.kind ? mixed([roxySource({ col: cl.col, part: rxPart }), madeSource(cl.cat, f)]) : madeSource(cl.cat, f));
   }
 
   // ---------- All: clothes and accessories in one endless grid ----------
@@ -197,7 +220,8 @@ export function makeCatalog(ctx) {
   function drawAllGrid() {
     const g = $('#allGrid'); grids.add(g); const f = { col: al.col };
     const clothesL = ['tops', 'bottoms', 'dresses', 'shoes'].map(c => madeSource(c, f)), accL = ['eyewear', 'necklaces', 'purses', 'sound', 'earrings', 'belts', 'keychains', 'anklets'].map(id => srcOf(id, f));
-    grid(g, mixed(al.cat === 'clothing' ? clothesL : al.cat === 'accessories' ? accL : [clothesL[0], accL[0], clothesL[1], accL[1], clothesL[2], accL[2], clothesL[3], accL[3], accL[4], accL[5], accL[6], accL[7]]));
+    const rxT = roxySource({ col: al.col, part: 'tops' }), rxB = roxySource({ col: al.col, part: 'bottoms' });
+    grid(g, mixed(al.cat === 'clothing' ? [rxT, clothesL[0], rxB, ...clothesL.slice(1)] : al.cat === 'accessories' ? accL : [rxT, clothesL[0], accL[0], rxB, clothesL[1], accL[1], clothesL[2], accL[2], clothesL[3], accL[3], accL[4], accL[5], accL[6], accL[7]]));
   }
 
   // ---------- Head: hair styles and faces, from the hidden studio (its own lists, its own pictures) ----------
@@ -285,9 +309,10 @@ export function makeCatalog(ctx) {
   function wornList() {
     const W = frame(), worn = W && W.GrugAcc ? W.GrugAcc.worn() : {}, d = clothes.design, ank = clothes.anklets.get(), st = ctx.state ? ctx.state() : {}, out = [];
     const madeTop = d && st.shirt && clothes.isMine && clothes.isMine('top');
-    if (st.shirt && !st.braOnly) out.push({ grp: 'cloth', label: d && madeTop ? (d.top.kind === 'none' ? 'Top' : SUB_OF.tops + '') : 'Top', name: 'top', kind: 'top', off: () => clothes.takeOff('top'), key: 'top' });
-    if (st.pants) { const dress = d && d.bottom && d.bottom.kind === 'dress'; out.push({ grp: 'cloth', label: dress ? 'Dress' : d && d.bottom && d.bottom.kind === 'skirt' ? 'Skirt' : d && d.bottom && d.bottom.kind === 'shorts' ? 'Shorts' : 'Pants', name: 'bottom', kind: dress ? 'dress' : 'legs', off: () => clothes.takeOff('bottom'), key: 'bottom' }); }
-    const underShows = d && !d.underOff && clothes.isMine && ((st.braOnly && clothes.isMine('top')) || (st.briefsOnly && clothes.isMine('bottom')));
+    if (st.shirt && !st.braOnly) out.push({ grp: 'cloth', label: roxy.nameOf('shirt') || 'Top', name: 'top', kind: 'top', off: () => roxy.nameOf('shirt') ? clothes.bare('top') : clothes.takeOff('top'), key: 'top' + (roxy.nameOf('shirt') || '') });
+    for (const w of roxy.worn()) out.push({ grp: 'cloth', label: w.name, name: w.name, kind: w.kind, off: async () => { await w.off(); }, key: w.key });
+    if (st.pants && !(st.briefsOnly && d && d.bottom.kind === 'none')) { const dress = d && d.bottom && d.bottom.kind === 'dress'; out.push({ grp: 'cloth', label: roxy.nameOf('pants') || (dress ? 'Dress' : d && d.bottom && d.bottom.kind === 'skirt' ? 'Skirt' : d && d.bottom && d.bottom.kind === 'shorts' ? 'Shorts' : 'Pants'), name: 'bottom', kind: dress ? 'dress' : 'legs', off: () => roxy.nameOf('pants') ? clothes.bare('bottom') : clothes.takeOff('bottom'), key: 'bottom' + (roxy.nameOf('pants') || '') }); }
+    const underShows = d && !d.underOff && clothes.isMine && ((st.braOnly && clothes.isMine('top') && !roxy.worn().some(w => w.slot === 'top')) || (st.briefsOnly && clothes.isMine('bottom') && !roxy.worn().some(w => w.slot === 'bottom')));
     if (underShows) out.push({ grp: 'cloth', label: 'Underwear', name: 'underwear', kind: st.braOnly ? 'top' : 'legs', off: () => clothes.takeOff('under'), key: 'under' });
     if (st.footwear && st.footwear !== 'none') out.push({ grp: 'cloth', label: st.footwear[0].toUpperCase() + st.footwear.slice(1), name: 'shoes', kind: 'feet', off: () => clothes.takeOff('shoes'), key: 'shoes' });
     for (const [k, v] of Object.entries(worn)) if (v && v.name && k !== 'hair') out.push({ grp: 'acc', label: v.name, name: v.name, kind: ACC_FRAME[k] || 'full', off: async () => { await studioAcc().remove(k); rebuild(); }, key: 'acc:' + k + ':' + v.name });
@@ -298,7 +323,7 @@ export function makeCatalog(ctx) {
   }
   const wornPics = new Map();
   function wornPic(it) {   // her as she is now, framed on that part; made again when what she wears changes
-    const sig = it.key + '|' + JSON.stringify(clothes.design || null).length + '|' + (ctx.state ? ctx.state().footwear : '') + '|' + JSON.stringify(clothes.anklets.get());
+    const sig = it.key + '|' + JSON.stringify(clothes.design || null).length + '|' + (ctx.state ? ctx.state().footwear : '') + '|' + JSON.stringify(clothes.anklets.get()) + roxy.worn().map(w => w.key).join();
     if (!wornPics.has(sig)) { let u = null; try { u = ctx.shootNow && ctx.shootNow(it.kind); } catch (e) {} if (u) wornPics.set(sig, u); if (wornPics.size > 60) wornPics.delete(wornPics.keys().next().value); }
     return wornPics.get(sig);
   }
@@ -336,6 +361,7 @@ export function makeCatalog(ctx) {
   // Start fresh (Character, Body): everything off, back to her underwear
   { const b = $('#startFresh'); if (b) b.onclick = async () => {
       if (!(await ask('Take off all her clothes and accessories and start fresh?', 'Yes, start fresh', 'No'))) return;
+      await roxy.clear();
       for (const k of ['anklets', 'belt', 'shoes', 'bottom', 'top']) try { clothes.takeOff(k); } catch (e) {}
       try { const A = studioAcc(); if (A && A.clear) { await A.clear(); rebuild(); } } catch (e) {}
       setTimeout(refreshAll, 400); }; }
@@ -395,10 +421,10 @@ export function makeCatalog(ctx) {
     for (const s of ['L', 'R']) { const k = Math.floor(Math.random() * 3); clothes.anklets.side(s); for (let i = 0; i < k; i++) await pickRandom('anklets'); }
     clothes.anklets.side(keep); }
   const ACTIONS = {
-    outfit: async () => { await clothes.surprise(seed()); },
+    outfit: async () => { await clothes.surprise(seed()); if (Math.random() < 0.6) await roxy.randomOutfit(); },
     character: async () => { randomSkin(); randomBody(); randomHead(); },
     all: async () => { await ACTIONS.character(); await ACTIONS.outfit(); },
-    top: () => pickRandom('tops'), bottom: () => pickRandom('bottoms'), dress: () => pickRandom('dresses'), shoes: () => pickRandom('shoes'),
+    top: () => Math.random() < 0.6 ? roxy.randomPart('tops') : pickRandom('tops'), bottom: () => Math.random() < 0.6 ? roxy.randomPart('bottoms') : pickRandom('bottoms'), dress: () => pickRandom('dresses'), shoes: () => pickRandom('shoes'),
     extras: () => clothes.surpriseExtras(seed()), anklets: randomAnklets, skin: randomSkin, body: randomBody, head: randomHead,
   };
   function drawRandom() {

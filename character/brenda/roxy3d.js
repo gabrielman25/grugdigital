@@ -1,0 +1,297 @@
+/* Roxy's 3D clothes on her: tees, shirts, jackets, pants, shorts and a skirt, each a real garment (not a picture on her
+   skin). Read NOTES.md, "Roxy's 3D clothes".
+
+   The files (roxy/3d/<Name>.bin, roxy/3d/garments.json) hold each garment already fitted to her in one shape (the
+   starting character's sliders) and in one pose, the fitting pose: arms hanging 60 degrees below the T. This module
+   - follows her sliders: every garment vertex knows the spot of skin under it, takes over how far the sliders moved that
+     spot, evened out over the cloth, and is then pushed out of her (and out of the piece worn under it) where it touches;
+   - follows her bones: the fitted vertices are taken back to the rest pose with the weights they wear, so every animation
+     carries them, and in the arms-down poses she stands in they sit exactly as fitted;
+   - hides the skin under the cloth (covering): it sinks in and is not drawn, so it can't come through; near a hem or a
+     cuff it is left alone, so you see skin when you look in.
+   Three slots: top, jacket (over a top, 3D or painted), bottom. */
+
+// cover (the aCover attribute): how much a spot is under cloth, 0 to 1. There the surface sinks in, and where a triangle is
+// all under it isn't drawn
+export function coverShader(sh) {
+  if (sh.vertexShader.includes('aCover')) return;
+  sh.vertexShader = 'attribute float aCover;\nvarying float vCover;\nvec3 cvN;\n' + sh.vertexShader.replace('#include <morphnormal_vertex>', '#include <morphnormal_vertex>\n  cvN = objectNormal;')
+    .replace('#include <skinning_vertex>', 'vCover = aCover;\n  transformed -= normalize(cvN) * aCover * 0.0120;\n#include <skinning_vertex>');
+  sh.fragmentShader = 'varying float vCover;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (vCover > 0.985) discard;');
+}
+export function makeRoxy3D(ctx) {
+  const { THREE, body, B, ramp, outlineMat, OUTLINE, state, base = './roxy/3d/' } = ctx;
+  const SLOTS = ['bottom', 'top', 'jacket'];                 // from the skin outwards
+  const worn = { top: null, jacket: null, bottom: null };    // { g: garment name, look: id or a { url }… }
+  const mesh = { top: null, jacket: null, bottom: null };
+  let META = null, ready = null, hiddenFor = null;
+  const files = new Map(), texCache = new Map();
+
+  // ---------- her body in the fitting pose ----------
+  const G0 = body.geometry, P0 = G0.attributes.position, NV = P0.count, SI = G0.attributes.skinIndex, SW = G0.attributes.skinWeight;
+  const UV1 = G0.attributes.uv1 || G0.attributes.uv2, clear = (ctx.CLEAR_X - 2) / ctx.AW, isSkin = i => !UV1 || UV1.getX(i) < clear;
+  const BN = body.skeleton.bones.map(b => b.name), nameIx = n => body.skeleton.bones.indexOf(B(n));
+  const FM = [];                                             // per bone: rotation (cos, sin about z) and offset, the fitting pose
+  let bodyTri = null, bodyArm = null, vArm = null, weldTo = null;
+  function setupBody() {
+    const D = META.pose;
+    for (const b of body.skeleton.bones) {
+      const m = /^(upper_arm|lower_arm|hand)([LR])$/.exec(b.name);
+      if (!m) { FM.push([1, 0, 0, 0]); continue; }
+      const sg = m[2] === 'L' ? 1 : -1, a = -sg * D, c = Math.cos(a), s = Math.sin(a), o = new THREE.Vector3().setFromMatrixPosition(body.skeleton.boneInverses[nameIx('upper_arm.' + m[2])].clone().invert()), ox = o.x, oy = o.y;
+      FM.push([c, s, ox - (c * ox - s * oy), oy - (s * ox + c * oy)]);
+    }
+    vArm = new Float32Array(NV); const hand = new Float32Array(NV);
+    for (let i = 0; i < NV; i++) for (let k = 0; k < 4; k++) { const n = BN[SI.getComponent(i, k)], w = SW.getComponent(i, k); if (/arm|hand/.test(n)) vArm[i] += w; if (/hand/.test(n)) hand[i] += w; }
+    const idx = G0.index.array, T = [], A = [];
+    for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2]; if (!isSkin(a) || !isSkin(b) || !isSkin(c)) continue; if (hand[a] + hand[b] + hand[c] > 1.2) continue; T.push(a, b, c); A.push((vArm[a] + vArm[b] + vArm[c]) / 3); }
+    bodyTri = new Uint32Array(T); bodyArm = new Float32Array(A);
+    const m = new Map(); weldTo = new Uint32Array(NV);
+    for (let i = 0; i < NV; i++) { const k = `${Math.round(P0.getX(i) * 1e4)},${Math.round(P0.getY(i) * 1e4)},${Math.round(P0.getZ(i) * 1e4)}`; if (!m.has(k)) m.set(k, i); weldTo[i] = m.get(k); }
+  }
+  // a rest-pose point taken to the fitting pose (or back) by up to four bone weights
+  function blend(J, W, i, o) { let c = 0, s = 0, x = 0, y = 0; for (let k = 0; k < 4; k++) { const w = W[i * 4 + k]; if (!w) continue; const f = FM[J[i * 4 + k]]; c += w * f[0]; s += w * f[1]; x += w * f[2]; y += w * f[3]; } o[0] = c; o[1] = s; o[2] = x; o[3] = y; return o; }
+  let bJ = null, bW = null;
+  function shaped(inf) {        // her skin with these shape-key strengths, in the fitting pose
+    if (!bJ) { bJ = new Uint16Array(NV * 4); bW = new Float32Array(NV * 4); for (let i = 0; i < NV; i++) for (let k = 0; k < 4; k++) { bJ[i * 4 + k] = SI.getComponent(i, k); bW[i * 4 + k] = SW.getComponent(i, k); } }
+    const out = new Float32Array(NV * 3), M = G0.morphAttributes.position; for (let i = 0; i < NV; i++) { out[i * 3] = P0.getX(i); out[i * 3 + 1] = P0.getY(i); out[i * 3 + 2] = P0.getZ(i); }
+    for (let k = 0; k < inf.length; k++) { const f = inf[k]; if (!f) continue; const A = M[k]; for (let i = 0; i < NV; i++) { out[i * 3] += f * A.getX(i); out[i * 3 + 1] += f * A.getY(i); out[i * 3 + 2] += f * A.getZ(i); } }
+    const o = [0, 0, 0, 0];
+    for (let i = 0; i < NV; i++) { blend(bJ, bW, i, o); const x = out[i * 3], y = out[i * 3 + 1]; out[i * 3] = o[0] * x - o[1] * y + o[2]; out[i * 3 + 1] = o[1] * x + o[0] * y + o[3]; }
+    return out;
+  }
+  function normalsOf(P, T, weld) {
+    const N = new Float32Array(P.length);
+    for (let t = 0; t < T.length; t += 3) { const a = T[t] * 3, b = T[t + 1] * 3, c = T[t + 2] * 3;
+      const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      for (const q of [T[t], T[t + 1], T[t + 2]]) { const j = (weld ? weld[q] : q) * 3; N[j] += nx; N[j + 1] += ny; N[j + 2] += nz; } }
+    if (weld) for (let i = 0; i < weld.length; i++) if (weld[i] !== i) { N[i * 3] = N[weld[i] * 3]; N[i * 3 + 1] = N[weld[i] * 3 + 1]; N[i * 3 + 2] = N[weld[i] * 3 + 2]; }
+    for (let i = 0; i < N.length; i += 3) { const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; }
+    return N;
+  }
+
+  // ---------- a surface to stay off, or to look through: triangles in a grid ----------
+  const CELL = 0.05;
+  class Surface {
+    constructor(P, T, N, arm, edge) { this.P = P; this.T = T; this.N = N; this.arm = arm; this.edge = edge; this.grid = new Map(); this.seen = new Int32Array(T.length / 3).fill(-1); this.q = 0;
+      const R = 0.03;
+      for (let t = 0; t < T.length / 3; t++) { const a = T[t * 3] * 3, b = T[t * 3 + 1] * 3, c = T[t * 3 + 2] * 3, lo = [], hi = [];
+        for (let k = 0; k < 3; k++) { lo.push(Math.floor((Math.min(P[a + k], P[b + k], P[c + k]) - R) / CELL)); hi.push(Math.floor((Math.max(P[a + k], P[b + k], P[c + k]) + R) / CELL)); }
+        for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) { const k = this.key(x, y, z); let l = this.grid.get(k); if (!l) this.grid.set(k, l = []); l.push(t); } } }
+    key(x, y, z) { return (x + 64) * 16384 + (y + 64) * 128 + (z + 64); }
+    // the nearest spot whose outside faces the same way as (nx, ny, nz); arm: true looks only at arms, false only at the rest, null at all
+    near(x, y, z, nx, ny, nz, arm, o) {
+      const l = this.grid.get(this.key(Math.floor(x / CELL), Math.floor(y / CELL), Math.floor(z / CELL))); if (!l) return false;
+      const P = this.P, T = this.T, N = this.N; let best = 1e9;
+      for (const t of l) {
+        if (arm !== null && this.arm) { const v = this.arm[t]; if (arm ? v < 0.35 : v > 0.65) continue; }
+        const ia = T[t * 3] * 3, ib = T[t * 3 + 1] * 3, ic = T[t * 3 + 2] * 3;
+        // closest point on a triangle (Ericson)
+        const ax = P[ia], ay = P[ia + 1], az = P[ia + 2], abx = P[ib] - ax, aby = P[ib + 1] - ay, abz = P[ib + 2] - az, acx = P[ic] - ax, acy = P[ic + 1] - ay, acz = P[ic + 2] - az, apx = x - ax, apy = y - ay, apz = z - az;
+        const d1 = abx * apx + aby * apy + abz * apz, d2 = acx * apx + acy * apy + acz * apz; let u, v;
+        if (d1 <= 0 && d2 <= 0) { u = 0; v = 0; } else {
+          const bpx = x - P[ib], bpy = y - P[ib + 1], bpz = z - P[ib + 2], d3 = abx * bpx + aby * bpy + abz * bpz, d4 = acx * bpx + acy * bpy + acz * bpz;
+          if (d3 >= 0 && d4 <= d3) { u = 1; v = 0; } else { const vc = d1 * d4 - d3 * d2;
+            if (vc <= 0 && d1 >= 0 && d3 <= 0) { u = d1 / (d1 - d3); v = 0; } else {
+              const cpx = x - P[ic], cpy = y - P[ic + 1], cpz = z - P[ic + 2], d5 = abx * cpx + aby * cpy + abz * cpz, d6 = acx * cpx + acy * cpy + acz * cpz;
+              if (d6 >= 0 && d5 <= d6) { u = 0; v = 1; } else { const vb = d5 * d2 - d1 * d6;
+                if (vb <= 0 && d2 >= 0 && d6 <= 0) { u = 0; v = d2 / (d2 - d6); } else { const va = d3 * d6 - d5 * d4;
+                  if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) { v = (d4 - d3) / ((d4 - d3) + (d5 - d6)); u = 1 - v; } else { const den = 1 / (va + vb + vc); u = vb * den; v = vc * den; } } } } } }
+        const qx = ax + abx * u + acx * v, qy = ay + aby * u + acy * v, qz = az + abz * u + acz * v, d = (x - qx) ** 2 + (y - qy) ** 2 + (z - qz) ** 2;
+        if (d >= best) continue;
+        const w = 1 - u - v; let mx = w * N[ia] + u * N[ib] + v * N[ic], my = w * N[ia + 1] + u * N[ib + 1] + v * N[ic + 1], mz = w * N[ia + 2] + u * N[ib + 2] + v * N[ic + 2]; const ml = Math.hypot(mx, my, mz) || 1; mx /= ml; my /= ml; mz /= ml;
+        if (mx * nx + my * ny + mz * nz < 0.1) continue;
+        best = d; o[0] = mx; o[1] = my; o[2] = mz; o[3] = (x - qx) * mx + (y - qy) * my + (z - qz) * mz; o[4] = Math.sqrt(d);
+      }
+      return best < 1e9;
+    }
+    // how far from an open edge the cloth is where a line from (x, y, z) along n goes through it, between t0 and t1 (the best of the hits; -1: none)
+    through(x, y, z, nx, ny, nz, t0, t1) {
+      const q = ++this.q, P = this.P, T = this.T; let best = -1;
+      for (let s = t0; s <= t1; s += CELL * 0.6) {
+        const l = this.grid.get(this.key(Math.floor((x + nx * s) / CELL), Math.floor((y + ny * s) / CELL), Math.floor((z + nz * s) / CELL))); if (!l) continue;
+        for (const t of l) { if (this.seen[t] === q) continue; this.seen[t] = q;
+          const ia = T[t * 3] * 3, ib = T[t * 3 + 1] * 3, ic = T[t * 3 + 2] * 3, ax = P[ia], ay = P[ia + 1], az = P[ia + 2], e1x = P[ib] - ax, e1y = P[ib + 1] - ay, e1z = P[ib + 2] - az, e2x = P[ic] - ax, e2y = P[ic + 1] - ay, e2z = P[ic + 2] - az;
+          const hx = ny * e2z - nz * e2y, hy = nz * e2x - nx * e2z, hz = nx * e2y - ny * e2x, a = e1x * hx + e1y * hy + e1z * hz; if (a > -1e-12 && a < 1e-12) continue;
+          const f = 1 / a, sx = x - ax, sy = y - ay, sz = z - az, u = f * (sx * hx + sy * hy + sz * hz); if (u < -0.02 || u > 1.02) continue;
+          const kx = sy * e1z - sz * e1y, ky = sz * e1x - sx * e1z, kz = sx * e1y - sy * e1x, v = f * (nx * kx + ny * ky + nz * kz); if (v < -0.02 || u + v > 1.02) continue;
+          const d = f * (e2x * kx + e2y * ky + e2z * kz); if (d < t0 || d > t1) continue;
+          const e = this.edge ? (1 - u - v) * this.edge[T[t * 3]] + u * this.edge[T[t * 3 + 1]] + v * this.edge[T[t * 3 + 2]] : 1; if (e > best) best = e; }
+      }
+      return best;
+    }
+  }
+
+  // ---------- the garment files ----------
+  function load() {
+    if (ready) return ready;
+    ready = fetch(base + 'garments.json').then(r => { if (!r.ok) throw new Error('garments ' + r.status); return r.json(); }).then(j => { META = j; setupBody();
+      const f = ctx.influencesOf(j.sliders); refSkin = shaped(f); });
+    ready.catch(() => { ready = null; });
+    return ready;
+  }
+  let refSkin = null;
+  async function garment(name) {
+    await load(); if (files.has(name)) return files.get(name);
+    const p = (async () => {
+      const m = META.garments[name], buf = await (await fetch(`${base}${name}.bin`)).arrayBuffer(), n = m.n, v = m.v, t = m.t; let o = 0;
+      const u16 = c => { const a = new Uint16Array(buf.slice(o, o + c * 2)); o += c * 2; return a; }, u8 = c => { const a = new Uint8Array(buf.slice(o, o + c)); o += c; return a; };
+      const q = u16(n * 3), bt = u16(n * 3), inv = u16(v), uvq = u16(v * 2), T = u16(t * 3), J = u8(n * 4), wq = u8(n * 4), bq = u8(n * 3), tg = u8(n), ed = u8(n), arm = u8(n);
+      const P = new Float32Array(n * 3), W = new Float32Array(n * 4), bb = new Float32Array(n * 3), uv = new Float32Array(v * 2);
+      for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) P[i * 3 + k] = m.lo[k] + q[i * 3 + k] / 65535 * m.sc[k];
+        let s = 0; for (let k = 0; k < 4; k++) s += wq[i * 4 + k]; for (let k = 0; k < 4; k++) W[i * 4 + k] = wq[i * 4 + k] / s; s = bq[i * 3] + bq[i * 3 + 1] + bq[i * 3 + 2]; for (let k = 0; k < 3; k++) bb[i * 3 + k] = bq[i * 3 + k] / s; }
+      for (let i = 0; i < v * 2; i++) uv[i] = uvq[i] / 65535;
+      const Tw = new Uint16Array(t * 3); for (let i = 0; i < t * 3; i++) Tw[i] = inv[T[i]];
+      // each vertex's neighbours on the cloth
+      const nb = Array.from({ length: n }, () => new Set()); for (let i = 0; i < t * 3; i += 3) { const [a, b, c] = [Tw[i], Tw[i + 1], Tw[i + 2]]; nb[a].add(b).add(c); nb[b].add(a).add(c); nb[c].add(a).add(b); }
+      const st = new Uint32Array(n + 1), list = []; for (let i = 0; i < n; i++) { st[i] = list.length; for (const j of nb[i]) list.push(j); } st[n] = list.length;
+      const tgt = new Float32Array(n), edge = new Float32Array(n); for (let i = 0; i < n; i++) { tgt[i] = tg[i] / 4000; edge[i] = ed[i] / 2000; }
+      return { name, m, n, v, P, bt, bb, inv, uv, T, Tw, J, W, tgt, edge, arm, st, nb: new Uint16Array(list) };
+    })();
+    files.set(name, p); p.then(g => files.set(name, g)).catch(() => files.delete(name));
+    return p;
+  }
+  function even(g, A, rounds, k = 0.5) {     // spread a field of vectors over the cloth
+    let a = A, b = new Float32Array(A.length);
+    for (let r = 0; r < rounds; r++) { for (let i = 0; i < g.n; i++) { const s = g.st[i], e = g.st[i + 1], m = e - s; if (!m) { b[i * 3] = a[i * 3]; b[i * 3 + 1] = a[i * 3 + 1]; b[i * 3 + 2] = a[i * 3 + 2]; continue; } let x = 0, y = 0, z = 0; for (let q = s; q < e; q++) { const j = g.nb[q] * 3; x += a[j]; y += a[j + 1]; z += a[j + 2]; }
+      b[i * 3] = a[i * 3] * (1 - k) + x / m * k; b[i * 3 + 1] = a[i * 3 + 1] * (1 - k) + y / m * k; b[i * 3 + 2] = a[i * 3 + 2] * (1 - k) + z / m * k; } const c = a; a = b; b = c === A ? new Float32Array(A.length) : c; }
+    return a;
+  }
+
+  // ---------- fitting ----------
+  // g on her as she is (skin: her now, in the fitting pose), staying off `surfaces` ([Surface, least distance, use arm flags])
+  function fit(g, skin, surfaces) {
+    const n = g.n, D = new Float32Array(n * 3), P = new Float32Array(n * 3); let moved = false;
+    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { const v = g.bt[i * 3 + k] * 3, w = g.bb[i * 3 + k]; if (!w) continue; for (let a = 0; a < 3; a++) { const d = skin[v + a] - refSkin[v + a]; if (d) moved = true; D[i * 3 + a] += w * d; } }
+    const E = moved ? even(g, D, 10) : D; for (let i = 0; i < n * 3; i++) P[i] = g.P[i] + E[i];
+    const o = [0, 0, 0, 0, 0], ROUNDS = 6;
+    for (let r = 0; r < ROUNDS; r++) {
+      const N = normalsOf(P, g.Tw), V = new Float32Array(n * 3); let any = false;
+      for (let i = 0; i < n; i++) for (const [S, gap, useArm] of surfaces) {
+        const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], need = gap === null ? Math.min(g.tgt[i], g.m.base) * 0.85 : gap;
+        if (!S.near(x, y, z, N[i * 3], N[i * 3 + 1], N[i * 3 + 2], useArm ? (g.arm[i] ? true : null) : null, o)) continue;
+        const e = need - o[3]; if (e <= 0.0003 || o[4] > 0.05) continue; any = true;
+        const c = Math.min(e, 0.04); if (Math.hypot(V[i * 3], V[i * 3 + 1], V[i * 3 + 2]) < c) { V[i * 3] = o[0] * c; V[i * 3 + 1] = o[1] * c; V[i * 3 + 2] = o[2] * c; }
+      }
+      if (!any) break;
+      const U = r < ROUNDS - 2 ? even(g, V, 2, 0.4) : V; for (let i = 0; i < n * 3; i++) P[i] += U[i];
+    }
+    return P;
+  }
+  function toRest(g, P, N) {        // back to the rest pose, with the weights it wears
+    const n = g.n, R = new Float32Array(n * 3), M = new Float32Array(n * 3), o = [0, 0, 0, 0];
+    for (let i = 0; i < n; i++) { blend(g.J, g.W, i, o); const c = o[0], s = o[1], d = c * c + s * s || 1, x = P[i * 3] - o[2], y = P[i * 3 + 1] - o[3]; R[i * 3] = (c * x + s * y) / d; R[i * 3 + 1] = (-s * x + c * y) / d; R[i * 3 + 2] = P[i * 3 + 2];
+      const l = Math.sqrt(d); M[i * 3] = (c * N[i * 3] + s * N[i * 3 + 1]) / l; M[i * 3 + 1] = (-s * N[i * 3] + c * N[i * 3 + 1]) / l; M[i * 3 + 2] = N[i * 3 + 2]; }
+    return [R, M];
+  }
+
+  // ---------- drawing ----------
+  const coverable = [];     // her own meshes (skin, the painted shirt's bust panel) and their outlines
+  function setCoverOn(m) { const g = m.geometry; if (!g.attributes.aCover) g.setAttribute('aCover', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1)); if (!coverable.includes(m)) coverable.push(m); }
+  for (const m of [body, ctx.panel].filter(Boolean)) setCoverOn(m);
+
+  function clothMat(tex) {
+    const m = new THREE.MeshToonMaterial({ map: tex, gradientMap: ramp, side: THREE.DoubleSide });
+    m.onBeforeCompile = sh => { coverShader(sh); sh.uniforms.clothLit = LIT;
+      sh.fragmentShader = 'uniform float clothLit;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  if (!gl_FrontFacing) diffuseColor.rgb *= 0.55;')
+        // the colours stay as vivid as her painted clothes: only part of the toon light's steps shows
+        .replace('#include <opaque_fragment>', 'outgoingLight = mix(diffuseColor.rgb, outgoingLight, clothLit);\n#include <opaque_fragment>'); };
+    return m;
+  }
+  const LIT = { value: 0.35 };
+  function buildMesh(slot, g) {
+    const old = mesh[slot]; if (old && old.userData.g === g) return old; if (old) drop(slot);
+    const geo = new THREE.BufferGeometry(), v = g.v, si = new Uint8Array(v * 4), sw = new Float32Array(v * 4);
+    for (let i = 0; i < v; i++) for (let k = 0; k < 4; k++) { si[i * 4 + k] = g.J[g.inv[i] * 4 + k]; sw[i * 4 + k] = g.W[g.inv[i] * 4 + k]; }
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v * 3), 3)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(v * 3), 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(g.uv, 2)); geo.setAttribute('skinIndex', new THREE.Uint8BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+    geo.setAttribute('aCover', new THREE.BufferAttribute(new Float32Array(v), 1)); geo.setIndex(new THREE.BufferAttribute(g.T, 1));
+    const m = new THREE.SkinnedMesh(geo, clothMat(null)); m.bind(body.skeleton, body.bindMatrix); m.frustumCulled = false; m.castShadow = true; m.name = 'Roxy_' + g.name;
+    body.parent.add(m); m.position.copy(body.position); m.quaternion.copy(body.quaternion);
+    const om = outlineMat(OUTLINE, null), prev = om.onBeforeCompile; om.onBeforeCompile = s => { prev(s); coverShader(s); };
+    const ol = new THREE.SkinnedMesh(geo, om); ol.bind(body.skeleton, body.bindMatrix); ol.frustumCulled = false; body.parent.add(ol); ol.position.copy(body.position); ol.quaternion.copy(body.quaternion);
+    m.userData = { g, outline: ol }; mesh[slot] = m; return m;
+  }
+  function drop(slot) { const m = mesh[slot]; if (!m) return; for (const o of [m, m.userData.outline]) { o.parent && o.parent.remove(o); o.material.dispose(); } m.geometry.dispose(); mesh[slot] = null; }
+
+  // ---------- pictures ----------
+  // the texture looks (PSX, N64, Clean), as on her painted clothes: made from the garment's own picture
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  function styled(img, kind) {
+    const S = kind === 'psx' ? 384 : kind === 'n64' ? 224 : 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, S, S);
+    if (kind !== 'clean') { const d = x.getImageData(0, 0, S, S), a = d.data, ST = 255 / (kind === 'psx' ? 15 : 31); for (let y = 0; y < S; y++) for (let i = 0; i < S; i++) { const p = 4 * (y * S + i), t = kind === 'psx' ? (BAYER[(y & 3) * 4 + (i & 3)] + 0.5) / 16 - 0.5 : 0; for (let k = 0; k < 3; k++) a[p + k] = Math.max(0, Math.min(255, Math.round(a[p + k] / ST + t) * ST)); } x.putImageData(d, 0, 0); }
+    const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    t.magFilter = kind === 'psx' ? THREE.NearestFilter : THREE.LinearFilter; t.minFilter = kind === 'psx' ? THREE.NearestMipmapNearestFilter : THREE.LinearMipmapLinearFilter; return t;
+  }
+  const imgCache = new Map();
+  function image(w) {      // the picture a worn piece uses: its look's own, or the garment's
+    const url = w.pic || (w.look && w.look !== 'base' ? w.look : null) || `${base}${w.g}.webp`;
+    if (!imgCache.has(url)) { const p = new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('picture ' + url)); i.src = url; }); imgCache.set(url, p); p.catch(() => imgCache.delete(url)); if (imgCache.size > 80) imgCache.delete(imgCache.keys().next().value); }
+    return imgCache.get(url);
+  }
+  function texFor(img, kind) {
+    let m = texCache.get(img); if (!m) { texCache.set(img, m = {}); if (texCache.size > 24) { const [k, v] = texCache.entries().next().value; if (!SLOTS.some(s => mesh[s] && Object.values(v).includes(mesh[s].material.map))) { for (const t of Object.values(v)) t.dispose(); } texCache.delete(k); } }
+    return m[kind] || (m[kind] = styled(img, kind));
+  }
+
+  // ---------- putting it together ----------
+  const live = { top: null, jacket: null, bottom: null };   // what is loaded and drawn now: { w, g, img }
+  let fitKey = '', dirtyAt = 0, last = null;
+  const shapeKey = () => body.morphTargetInfluences.join();
+  const shown = s => live[s] && !(hiddenFor && hiddenFor.has(s)) ? live[s] : null;
+  function refit() {
+    if (!META) return;
+    const key = SLOTS.map(s => shown(s) ? shown(s).g.name : '-').join() + '|' + shapeKey(); if (key === fitKey) { show(); return; } fitKey = key;
+    const on = SLOTS.filter(shown), covers = [];
+    if (!on.length) { clearCover(); show(); return; }
+    const t0 = performance.now(), skin = shaped(body.morphTargetInfluences), sN = normalsOf(skin, bodyTri, weldTo), skinS = new Surface(skin, bodyTri, sN, bodyArm, null), done = [];
+    for (const s of on) {
+      const g = live[s].g, m = buildMesh(s, g), P = fit(g, skin, [[skinS, null, true], ...done.map(d => [d.S, s === 'jacket' ? 0.007 : 0.005, false])]), N = normalsOf(P, g.Tw), [R, RN] = toRest(g, P, N);
+      const pa = m.geometry.attributes.position, na = m.geometry.attributes.normal; for (let i = 0; i < g.v; i++) { const j = g.inv[i] * 3; pa.array[i * 3] = R[j]; pa.array[i * 3 + 1] = R[j + 1]; pa.array[i * 3 + 2] = R[j + 2]; na.array[i * 3] = RN[j]; na.array[i * 3 + 1] = RN[j + 1]; na.array[i * 3 + 2] = RN[j + 2]; } pa.needsUpdate = na.needsUpdate = true;
+      done.push({ s, g, P, N, S: new Surface(P, g.Tw, N, null, g.edge), m });
+    }
+    // what is under what
+    const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const under = (S, x, y, z, nx, ny, nz, far) => { const e = S.through(x, y, z, nx, ny, nz, -0.035, far); return e < 0 ? 0 : ss(0.012, 0.034, e); };
+    for (const me of coverable) {
+      const isBody = me === body, geo = me.geometry, C = geo.attributes.aCover, n = C.count; let P, N;
+      if (isBody) { P = skin; N = sN; } else { P = shapedOther(me); N = normalsOf(P, me.geometry.index.array); }
+      for (let i = 0; i < n; i++) { let c = 0; if (!isBody || isSkin(i)) for (const d of done) { c = Math.max(c, under(d.S, P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 3], N[i * 3 + 1], N[i * 3 + 2], d.g.name === 'Skirt' ? 0.16 : 0.11)); if (c > 0.99) break; } C.array[i] = c; }
+      if (isBody) for (let i = 0; i < n; i++) if (weldTo[i] !== i) C.array[i] = C.array[weldTo[i]];
+      C.needsUpdate = true;
+    }
+    done.forEach((d, k) => { const c = new Float32Array(d.g.n); for (let j = k + 1; j < done.length; j++) for (let i = 0; i < d.g.n; i++) if (c[i] < 0.99) c[i] = Math.max(c[i], under(done[j].S, d.P[i * 3], d.P[i * 3 + 1], d.P[i * 3 + 2], d.N[i * 3], d.N[i * 3 + 1], d.N[i * 3 + 2], 0.07));
+      const C = d.m.geometry.attributes.aCover; for (let i = 0; i < d.g.v; i++) C.array[i] = c[d.g.inv[i]]; C.needsUpdate = true; });
+    last = { ms: Math.round(performance.now() - t0), on }; show();
+  }
+  function shapedOther(me) {      // the bust panel: its own vertices with the same shapes (no arm bones there)
+    const g = me.geometry, A = g.attributes.position, M = g.morphAttributes.position, inf = body.morphTargetInfluences, P = new Float32Array(A.count * 3);
+    for (let i = 0; i < A.count; i++) for (let a = 0; a < 3; a++) { let v = A.getComponent(i, a); for (let k = 0; k < inf.length; k++) if (inf[k]) v += inf[k] * M[k].getComponent(i, a); P[i * 3 + a] = v; } return P;
+  }
+  function clearCover() { for (const m of coverable) { const C = m.geometry.attributes.aCover; C.array.fill(0); C.needsUpdate = true; } }
+  function show() { const ol = ctx.outlineOn(); for (const s of SLOTS) { const m = mesh[s], on = !!shown(s); if (!m) continue; m.visible = on; m.userData.outline.visible = on && ol; if (on) { const t = texFor(live[s].img, state.texLook); if (m.material.map !== t) { const first = !m.material.map; m.material.map = t; if (first) m.material.needsUpdate = true; } } } }
+
+  let token = {};
+  // w: { g: name, look: address of a picture (or nothing for the garment's own), id, name } or null to take it off
+  async function wear(slot, w, quiet) {
+    const tk = token[slot] = {}; worn[slot] = w || null;
+    if (!w) { live[slot] = null; drop(slot); fitKey = ''; refit(); if (!quiet) ctx.onChange && ctx.onChange(slot, null); return true; }
+    const [g, img] = await Promise.all([garment(w.g), image(w)]); if (token[slot] !== tk) return false;
+    live[slot] = { w, g, img }; if (mesh[slot] && mesh[slot].userData.g !== g) { drop(slot); fitKey = ''; }
+    refit(); if (!quiet) ctx.onChange && ctx.onChange(slot, w); return true;
+  }
+  // each frame: follow the sliders while they move (cheap enough to do at once: a few hundredths of a second)
+  let seen = '';
+  function tick() { if (!META || !SLOTS.some(s => live[s])) return; const k = shapeKey(); if (k !== seen) { seen = k; if (performance.now() - dirtyAt > (last ? Math.min(250, last.ms * 3) : 50)) { dirtyAt = performance.now(); refit(); } else pendingFit = true; } else if (pendingFit) { pendingFit = false; dirtyAt = performance.now(); refit(); } }
+  let pendingFit = false;
+  // draw something with some slots put away or swapped (the catalogue's pictures), then as before
+  function without(slots, fn) { const was = hiddenFor; hiddenFor = new Set([...(was || []), ...slots]); refit(); try { return fn(); } finally { hiddenFor = was; refit(); } }
+  function trying(slot, w, g, img, fn) {      // g and img already loaded (prepare)
+    const was = live[slot], m = mesh[slot], h = hiddenFor; mesh[slot] = null; live[slot] = { w, g, img }; if (m) { m.visible = false; m.userData.outline.visible = false; } hiddenFor = h ? new Set([...h].filter(x => x !== slot)) : null; fitKey = ''; refit();
+    try { return fn(); } finally { drop(slot); mesh[slot] = m; live[slot] = was; hiddenFor = h; fitKey = ''; refit(); }
+  }
+  const prepare = w => Promise.all([garment(w.g), image(w)]);
+  return { load, wear, worn: () => ({ ...worn }), meta: () => META, tick, refit, show, without, trying, prepare, live: s => live[s], info: () => last, LIT, SLOTS, mesh,
+    covers: s => s === 'top' ? !!shown('top') : s === 'bottom' ? !!shown('bottom') : !!shown('jacket'),
+    armsOut: () => shown('jacket') ? 0.07 : shown('top') ? 0.02 : 0 };
+}

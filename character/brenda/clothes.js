@@ -220,6 +220,7 @@ export function makeClothes(ctx) {
     ctx.rebuildHead && ctx.rebuildHead();
   }
   async function surprise(seed) {
+    if (ctx.onSurprise) await ctx.onSurprise();
     const d = randomDesign(seed), r = rngOf(seed + 7);
     apply(d, true); toast(describe(d));
     if (ctx.setShoes) ctx.setShoes(randomShoes(r, d.palette));
@@ -454,7 +455,7 @@ export function makeClothes(ctx) {
   function buildBelt(dz) {
     if (belt) { belt.parent && belt.parent.remove(belt); belt.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); belt = null; charm = null; }
     if (!dz.belt.on) return;
-    const y = hemZ() - 0.022, w = 0.034, cz = centreZ(y - 0.04, y + 0.04), NA = 48, env = envelope(y - w * 0.7, y + w * 0.7, 0, cz, NA, notArm);
+    const over = ctx.beltOver ? ctx.beltOver() : 0, y = over ? 1.036 : hemZ() - 0.022, w = 0.034, cz = centreZ(y - 0.04, y + 0.04), NA = 48, env = envelope(y - w * 0.7, y + w * 0.7, 0, cz, NA, notArm).map(v => v + over);
     const pos = [], idx = [], ring = (r, yy) => { const s = pos.length / 3; for (let i = 0; i <= NA; i++) { const a = i / NA * TAU, rr = env[i % NA] + r; pos.push(Math.sin(a) * rr, yy, cz + Math.cos(a) * rr); } return s; };
     const A = ring(0.004, y + w / 2), Bo = ring(0.011, y + w / 2), C = ring(0.011, y - w / 2), D = ring(0.004, y - w / 2);
     const quad = (p, q) => { for (let i = 0; i < NA; i++) idx.push(p + i, q + i, p + i + 1, p + i + 1, q + i, q + i + 1); };
@@ -471,7 +472,7 @@ export function makeClothes(ctx) {
     if (dz.charm.on && J) {
       const a = 0.85, k = Math.round(a / TAU * NA) % NA, ra = env[k] + 0.014, pivot = new THREE.Group();
       // it rests on her hip, not in it: tilted out far enough that the charm clears the widest part below the belt
-      const below = envelope(y - 0.2, y - 0.04, 0, cz, NA, notArm)[k], L = 0.1, out = Math.max(0, below + 0.025 - ra);
+      const below = envelope(y - 0.2, y - 0.04, 0, cz, NA, notArm)[k] + over, L = 0.1, out = Math.max(0, below + 0.025 - ra);
       const rest = new THREE.Vector3(Math.sin(a) * out, -L, Math.cos(a) * out).normalize();
       pivot.position.set(Math.sin(a) * ra, y - w / 2, cz + Math.cos(a) * ra); g.add(pivot);
       const swing = new THREE.Group(); pivot.add(swing);
@@ -557,7 +558,7 @@ export function makeClothes(ctx) {
     vis();
   }
   let ankKey = '';
-  function vis() { const ol = ctx.outlineOn(); for (const m of [skirt, ...sleeves]) if (m && m.userData.outline) m.userData.outline.visible = ol; if (belt) belt.traverse(o => { if (o.material && o.material.side === THREE.BackSide) o.visible = ol; }); }
+  function vis() { const ol = ctx.outlineOn(), cov = ctx.armsCovered && ctx.armsCovered(); for (const m of sleeves) { m.visible = !cov; } for (const m of [skirt, ...sleeves]) if (m && m.userData.outline) m.userData.outline.visible = ol && m.visible; if (belt) belt.traverse(o => { if (o.material && o.material.side === THREE.BackSide) o.visible = ol; }); }
   // called by the page after every atlas paint: notices the sliders, the layout and the wardrobe taking a part back
   let layoutKey = '';
   function sync() {
@@ -905,11 +906,17 @@ export function makeClothes(ctx) {
   }
 
   return {
-    catalog: { kinds: CAT_KINDS, item: catItem, find: catFind, wear: it => catWear(it), isOn: catIsOn, thumb: catThumb, swatchOf: SW_OF, shootBatch },
+    // for the pieces that aren't made here (Roxy's): leave a part as it is, or bare (her underwear), or put her 3D bits away for a picture
+    keep(k) { if (!design) return; if (k === 'top' && design.bottom.kind === 'dress') design.bottom.kind = 'skirt'; design[k] = { kind: 'keep' }; shapeKey = ''; shapes(); drawUI(); },
+    bare(k) { if (!design) design = { kind: 'grug-made-clothes', version: 2, seed: 1, theme: 'monopop', top: { kind: 'keep' }, bottom: { kind: 'keep' }, belt: { on: false }, charm: { on: false }, under: '#f4f4f2', palette: null };
+      if (k === 'top' && design.bottom.kind === 'dress') design.bottom.kind = 'skirt'; design[k] = { kind: 'none', main: design.under || '#f4f4f2', pat: -1 }; apply(design, true); },
+    putAway(list) { const M = [...(list.includes('sleeves') ? sleeves : []), ...(list.includes('skirt') && skirt ? [skirt] : []), ...(list.includes('belt') && belt ? [belt] : [])], was = []; for (const m of M) for (const o of [m, m.userData && m.userData.outline].filter(Boolean)) { was.push([o, o.visible]); o.visible = false; }
+      return () => { for (const [o, v] of was) o.visible = v; }; },
+    catalog: { famOf, kinds: CAT_KINDS, item: catItem, find: catFind, wear: it => catWear(it), isOn: catIsOn, thumb: catThumb, swatchOf: SW_OF, shootBatch },
     snapshot, restore, takeOff, isMine: k => k === 'top' ? state.shirt === myShirt : state.pants === myPants,
     anklets: { get: () => JSON.parse(JSON.stringify(ank)), set: o => { ank.L = (o && o.L || []).slice(0, 3); ank.R = (o && o.R || []).slice(0, 3); buildAnklets(); },
       side: v => { if (v) ankSide = v; return ankSide; }, clear: s => { if (s === 'both' || !s) { ank.L = []; ank.R = []; } else ank[s] = []; buildAnklets(); }, vis: ankVis, rebuild: buildAnklets },
-    buildUI, sync, tick, vis,
+    buildUI, sync, tick, vis, reshape: () => { shapeKey = ''; if (design) dirty = performance.now() + 60; },
     // how much further out the arms hang over a skirt or dress (radians), so the hands clear it
     armsOut: () => skirt && design ? 0.05 + 0.14 * (design.bottom.flare || 0) + 0.06 * (design.bottom.fit || 0) : 0,
     exportDesign: () => design && (state.shirt === myShirt || state.pants === myPants) ? JSON.parse(JSON.stringify(design)) : null,
