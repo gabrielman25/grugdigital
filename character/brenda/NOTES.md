@@ -80,5 +80,5 @@ Made in the accessories task and put in with its script (`add-accessories.py`, n
 
 ## New bags and swords (`gear-bags.js`, `gear-blades.js`)
 24 kinds of each, from the accessories task, in the same `gear` object (`purses`, `back`). A sword is in her hand or on her back in its own sheath ("In her hand / On her back" in Fine-tune). In Play, F swings it.
-- Shift+F was meant to be the spin, but on this page (and the original) Shift is the camera lock and never reaches it.
+- In Play, G is the spin. On the original page it was meant to be Shift+F, but Shift is the camera lock there and never reaches it.
 - Weak: under very long hair the sheath's top is behind the hair; a big bag can touch her hand in some poses.

@@ -1535,7 +1535,7 @@ addEventListener('keydown', e => {
   if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat) { setShiftLock(!PCAM.shift); return; }
   if (e.code === 'KeyR' && !e.repeat) { play.x = play.z = 0; play.dead = false; playClip('idle'); return; }
   if (e.code === 'KeyK' && !e.repeat) { play.dead = true; animUI.pick('death'); }
-  if (e.code === 'KeyF' && !e.repeat && sword.held() && !play.dead) animUI.pick(keys.has('ShiftLeft') ? 'spin' : 'slash');   // swing the sword
+  if ((e.code === 'KeyF' || e.code === 'KeyG') && !e.repeat && sword.held() && !play.dead) animUI.pick(e.code === 'KeyG' ? 'spin' : 'slash');   // F swings the sword, G spins with it (Shift is the camera lock)
   keys.add(e.code);
 });
 addEventListener('keyup', e => keys.delete(e.code));
