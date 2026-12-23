@@ -112,6 +112,7 @@ export function makeCatalog(ctx) {
       if (busy || done || host._token !== token) return; busy = true;
       let items = []; try { items = await src.next(PAGE); } catch (e) { console.warn('catalogue', e); }
       if (host._token !== token) return;
+      if (!items.length && src.later && src.later()) { busy = false; setTimeout(() => { if (host._token === token && host.offsetParent && sentinel.getBoundingClientRect().top < innerHeight + 400) more(); }, 3000); return; }      // too slow just now: the list goes on in a moment
       if (!items.length) { done = true; sentinel.textContent = cards.length ? '' : 'Nothing here yet'; }
       for (let n = 0; n < items.length; n++) {
         if (n && n % 6 === 0) { await new Promise(r => requestAnimationFrame(r)); if (host._token !== token) return; }   // six cards a frame: no stutter
@@ -169,11 +170,11 @@ export function makeCatalog(ctx) {
   // Roxy's clothes (roxy.js): her library and the 3D garments
   const RX_LABEL = { shirt: 'Painted top', pants: 'Painted bottom', top: '3D top', jacket: '3D jacket', bottom: '3D bottom' };
   function roxySource(f = {}, endless) {
-    let n = 0;
-    return { fresh: it => roxy.match(it, f),
+    let n = 0, late = 0;
+    return { later: () => late > 0 && late < 4, fresh: it => roxy.match(it, f),
       async next(k) { const r = await roxy.find(n, k, f), out = r.items; n = r.next;
         for (let i = 3; i <= out.length && out.length; i += 5) { const j = waiting.findIndex(it => roxy.match(it, f)); if (j < 0) break; out.splice(i, 0, waiting.splice(j, 1)[0]); }     // new ones in between, as they are ready
-        if (!out.length && endless && maker && !maker.off) { const j = waiting.findIndex(it => roxy.match(it, f)); try { out.push(j >= 0 ? waiting.splice(j, 1)[0] : await maker.make(f)); } catch (e) { console.warn('new clothes', e); } }     // past the end of her library: made while you scroll
+        if (!out.length && endless && maker && !maker.off) { const j = waiting.findIndex(it => roxy.match(it, f)); try { out.push(j >= 0 ? waiting.splice(j, 1)[0] : await maker.make(f)); late = 0; } catch (e) { late++; console.warn('new clothes', e); } }     // past the end of her library: made while you scroll
         return out; },
       pic(it, box) { box.append(skeleton(['pants', 'bottom'].includes(it.slot) ? 'legs' : 'top')); if (shotCache.has(keyOf(it))) return show(box, shotCache.get(keyOf(it)));
         rxWait[newOne(it) ? 'unshift' : 'push']([it, box]); pumpRx(); },
