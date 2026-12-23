@@ -1,33 +1,23 @@
 <!doctype html>
-<html lang="en" data-g-theme="light" data-g-accent="lime">
+<html lang="en" data-g-theme="dark" data-g-accent="lime">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* What only the page before this one does is on /skins/classic/, with everything the address carries: #play and #edit (the game, the editor), a
+   catalog link in ?u=. It goes before anything shows, loads or is counted: <plaintext> turns the rest of this page into words nobody sees. The
+   older #/ addresses go to /mcskins/, as they did. */
+(function(){
+  var go=function(){var h=location.hash,u=new URLSearchParams(location.search).get('u')||'';
+    if(/^#\/?(skins?|editor|servers|capes|faq)(?![a-z])/.test(h))return '/mcskins/'+h;
+    if(/^#(play|edit|ugc|clothes)$/.test(h)||/roblox\.com\/(?:[a-z-]+\/)?(?:catalog|library)\/\d+/i.test(u))return '/skins/classic/'+location.search+h;};
+  var to=go();if(to){location.replace(to);document.write('<plaintext style="display:none">');return;}
+  addEventListener('hashchange',function(){var to=go();if(to)location.replace(to);});
+})();
+</script>
 <title>Roblox to Minecraft skin converter · Grug Digital</title>
-<!-- The Roblox to Minecraft skin converter, and nothing else (the owner's call, December 2026): one screen, no scrollbar.
-     Left is what goes in (a Roblox avatar, or clothes), right is what comes out (the skin, Download, and what to do next).
-     Skins, the editor, servers, capes and the FAQ are on /mcskins/; their old #/ addresses here go there. The files under
-     /skins/ (data.js, tex, renders, capes, servers, engine, ext) stay put: /mcskins/, the converter and the Chrome extension
-     load them from here.
-     Behind it all is the Wizard Arcade: /skins/world.js. -->
-<script>
-(function(){var go=function(){if(/^#\/?(skins?|editor|servers|capes|faq)(?![a-z])/.test(location.hash))location.replace('/mcskins/'+location.hash);};go();addEventListener('hashchange',go);})();
-</script>
-<script>
-/* The opening (the owner's call, December 17, 2026): the first time in a visit, nothing on the screen but the world, a zoom from the sky down to
-   your character (under 2 seconds), then the page. It is put away at once by a tap, a key or a scroll, and it never holds the page back for long:
-   world.js shows the page anyway if the game isn't up by INTRO_MS. Not for someone sent straight to something (an address with # or ?), the itch.io
-   survey, data savers, or people who asked for less motion. */
-(function(){try{var c=navigator.connection||{},itch=/(^|\.)itch\.(io|zone)$/.test(document.referrer?new URL(document.referrer).hostname:'')&&!localStorage.getItem('grug.itch.survey');
-  if(location.hash||/[?&](u|from)=/.test(location.search)||itch||c.saveData||!window.WebGL2RenderingContext||matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('grug.intro'))return;
-  sessionStorage.setItem('grug.intro','1');document.documentElement.classList.add('intro');}catch(e){}})();
-</script>
 <meta name="description" content="Type your Roblox username and download your avatar as a Minecraft skin. Free, no sign-up, for Java and Bedrock.">
-<link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://grugdigital.com/skins/">
-<!-- The share picture (Discord and friends): the Roblox picture of an example player (RTM_EX, 3178843566) and the skin this converter makes of it.
-     Give a changed picture a new file name: Discord keeps the old one by its address. -->
-<meta name="theme-color" content="#9BE338">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Grug Digital">
 <meta property="og:title" content="Roblox to Minecraft Skin Converter">
@@ -42,599 +32,760 @@
 <meta name="twitter:title" content="Roblox to Minecraft Skin Converter">
 <meta name="twitter:description" content="Type your Roblox username and get your avatar as a Minecraft skin. Free, no sign-up, for Java and Bedrock.">
 <meta name="twitter:image" content="https://grugdigital.com/static/og/real-roblox-avatar-to-minecraft-skin.jpg">
+<!-- The Roblox to Minecraft skin converter with heads. It took this address on December 23, 2026 (the owner's page swap); the page before it is
+     /skins/classic/ (clothes, the editor, Make UGC and the game). It is /skins/unlock/ with a head that goes with the shirt and pants, and a panel on
+     the look screen to change it. The head drawing and the panel (heads/) and the engine (engine/) are in /skins/experimental/, shared with the Chrome
+     extension's panel (/skins/ext/): a change there reaches both. samples/ here: made-up avatars, shown when Roblox can't be reached, or with
+     ?samples. Kept from the page before: the visit note (visit.js), the tab after a download (after.js), the itch.io survey (survey.js) and the
+     note to the staff for each skin made (made(), below). See privacy.html#activity.
+
+     start  the title, a character that keeps turning from Roblox to Minecraft, Male / Female (4 or 3 pixel arms), the name, examples
+     look   your own avatar does the same, big; drag, zoom, 8x / 16x, Next. The head: skin tone, hair, color, eyes, mouth, hat, glasses, seven reels with arrows, each with a lock, Random, and the catalog with hats, glasses and necklaces
+     get    the character moves left; the steps and the PNG
+
+     Behind it all is a shader (#bg, LOOKS): aurora, the thick fog (the owner's pick). ?bg=blocks and ?bg=dither show the other two.
+
+     One stage (#hero) holds the avatar, the 3D skin and the pixels between them. Each screen has an empty .slot; place() moves
+     and scales the stage onto the slot of the screen that is showing. -->
+<link rel="icon" href="/favicon.png">
 <link rel="stylesheet" href="/static/grug/grug.css">
-<link rel="stylesheet" href="/static/grug/menu.css">
-<link rel="stylesheet" href="/static/grug/jub.css">
+<link rel="modulepreload" href="/skins/experimental/heads/heads.js">
+<link rel="modulepreload" href="/skins/experimental/heads/render3d.js">
+<link rel="modulepreload" href="/skins/experimental/heads/core.js">
+<link rel="modulepreload" href="/skins/experimental/heads/color.js">
+<link rel="modulepreload" href="/skins/experimental/heads/patterns.js">
+<link rel="modulepreload" href="/skins/experimental/heads/prints.js">
+<link rel="modulepreload" href="/skins/experimental/heads/head/index.js">
+<link rel="modulepreload" href="/skins/experimental/heads/head/face.js">
+<link rel="modulepreload" href="/skins/experimental/heads/head/hair.js">
+<link rel="modulepreload" href="/skins/experimental/heads/head/hats.js">
+<link rel="modulepreload" href="/skins/experimental/heads/head/neck.js">
+<link rel="modulepreload" href="/skins/experimental/heads/head/random.js">
+<link rel="modulepreload" href="/skins/experimental/heads/head/match.js">
+<link rel="modulepreload" href="/skins/experimental/heads/head/skinfile.js">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0}
-/* the whole screen is the tool: the bar, the converter (which takes the room that is left) and one line at the bottom */
-body.g-root{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;--g-nav-line:transparent}
-.gj-on body.g-root{padding-bottom:0}
-button{font:inherit}
+html,body{margin:0;height:100%}
+html{overflow-x:clip}
+body.g-root{height:100dvh;min-height:32rem;overflow-x:clip;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#0b0c10;--glass:rgba(255,255,255,.085);--rim:rgba(255,255,255,.14)}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+/* it should feel like an app: no highlighting, no dragging pictures off, no browser menu (see the script), except in the two boxes, where
+   people paste a name or a code */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,a{-webkit-user-drag:none}
 [hidden]{display:none!important}
+button{font:inherit;color:inherit}
+:focus-visible{outline:.19rem solid var(--g-white);outline-offset:.15rem}
+.top{padding:.9rem 1rem .5rem;position:relative;z-index:3;display:flex;justify-content:center}
+.top a{display:block;line-height:0}
+.top svg{display:block;height:1.55rem!important;width:auto!important}
+.app{position:relative;min-height:0}
+.foot{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1rem;padding:.6rem 1rem .8rem;font-size:.7rem;line-height:1.35;color:#fff;text-align:center;text-shadow:0 0 .6rem #0b0c10}
+.foot a{color:inherit;font-weight:700;text-decoration:none}
+.foot a:hover{text-decoration:underline}
 
-/* three sections, a colour each (the owner's call, December 2026), read left to right: Roblox (orange) goes in, Minecraft
-   (lime) comes out, then what to do with it: Edit (yellow), Make UGC (pink, Sketch's colour), Play (white with a rainbow edge) */
-.c-main{flex:1 1 auto;display:flex;flex-direction:column;padding:.1rem clamp(1rem,4vw,2.5rem) .6rem}
-.c-tool{width:min(74rem,100%);flex:1 1 auto;max-height:46rem;margin:auto;display:grid;gap:.9rem 1.5rem;
-  grid-template:"h h h" auto "in out next" minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr) 11rem}
-.c-tool h1{grid-area:h;margin:0;text-align:center;font:900 clamp(1.3rem,3.6vw,2.6rem)/1.05 var(--g-font);letter-spacing:var(--g-track-display)}
-.c-box{position:relative;min-width:0;background:var(--g-accent);color:var(--g-on-accent);border-radius:var(--g-r-xl);padding:.9rem;display:grid;gap:.75rem;
-  grid-template:"top" auto "pic" minmax(7rem,1fr) "go" auto "low" 3rem / minmax(0,1fr)}
-.c-box.is-in{grid-area:in}.c-box.is-out{grid-area:out}
-.c-top{grid-area:top;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
-.c-top h2{margin:0;font:900 var(--g-fs-2xl)/1 var(--g-font);letter-spacing:var(--g-track-display)}
-.c-top .g-seg{box-shadow:none}
+/* ---------- the screens: all laid out all the time, one showing ---------- */
+.scr{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;padding:0 1rem;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(.8rem);transition:opacity .3s,transform .4s,visibility 0s .3s}
+body[data-step=start] .s-start,body[data-step=look]:not(.busy) .s-look,body[data-step=get] .s-get{opacity:1;visibility:visible;transform:none;transition:opacity .45s .15s,transform .55s .15s cubic-bezier(.2,.8,.3,1)}
+.scr>:not(.slot):not(.pair){pointer-events:auto}
+.slot{flex:1 1 auto;min-height:7rem;align-self:stretch}
+h1,h2{margin:0;font-family:var(--g-font);font-weight:900;letter-spacing:var(--g-track-display);line-height:1.05;text-align:center;text-wrap:balance}
+h1{font-size:clamp(1.7rem,4.6vw,3.1rem);position:relative;color:#fff;text-shadow:0 0 1.1rem rgba(255,255,255,.3),0 0 2.8rem color-mix(in srgb,var(--g1) 45%,transparent)}
+/* the shimmer: the same words again, glowing much brighter, seen only through a band that crosses them now and then */
+h1::after{content:attr(data-t);content:attr(data-t) / "";position:absolute;inset:-2.5rem;padding:2.5rem;pointer-events:none;color:#fff;text-shadow:0 0 .35rem #fff,0 0 1.1rem var(--g1),0 0 2.4rem var(--g1),0 0 3.4rem var(--g2);
+  -webkit-mask:linear-gradient(105deg,transparent 42%,#000 50%,transparent 58%) 130% 0/300% 100% no-repeat;mask:linear-gradient(105deg,transparent 42%,#000 50%,transparent 58%) 130% 0/300% 100% no-repeat;animation:shimmer 5.5s 1s ease-in-out infinite}
+@keyframes shimmer{0%{-webkit-mask-position:100% 0;mask-position:100% 0}38%,100%{-webkit-mask-position:0 0;mask-position:0 0}}
 
-/* the two pictures */
-.c-pic{grid-area:pic;position:relative;isolation:isolate;container-type:size;min-width:0;min-height:0;background:var(--g-white);color:var(--g-ink);border-radius:var(--g-r-lg);overflow:hidden}
-.c-pic>img{position:absolute;left:0;top:.6rem;width:100%;height:calc(100% - 3.4rem);object-fit:contain}
-.c-stage{position:absolute;inset:0;transition:opacity .2s}
-.c-stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:grab}
-.c-wait{position:absolute;inset:0;display:grid;place-items:center;font-size:min(50cqh,10rem);color:rgba(31,26,23,.09)}
-.c-tool[data-has] .c-out .c-wait,.c-in:not(.is-empty) .c-wait{display:none}
-.c-tool.is-busy .c-stage,.c-tool.is-busy .c-in>img{opacity:.3}
-.c-who{position:absolute;left:50%;bottom:.6rem;transform:translateX(-50%);max-width:calc(100% - 1rem);overflow:hidden;text-overflow:ellipsis;background:var(--g-ink);color:#fff;display:block;font-size:var(--g-fs-sm)}
-.c-arrow{grid-area:in;place-self:center end;margin-right:-2.35rem;z-index:3;display:grid;place-items:center;width:3.2rem;height:3.2rem;border-radius:50%;background:var(--g-ink);color:#fff;font-size:1.5rem}
-.c-out.is-new{animation:cPop .55s cubic-bezier(.2,1.5,.4,1)}
-.c-out.is-new::after{content:"Ready!";position:absolute;left:50%;bottom:.6rem;padding:.35rem .9rem;border-radius:999px;background:var(--g-ink);color:#fff;font:800 var(--g-fs-md)/1.2 var(--g-font);transform:translateX(-50%);animation:cBadge 3.5s ease forwards;pointer-events:none}
-@keyframes cPop{0%{transform:scale(.94)}60%{transform:scale(1.02)}100%{transform:none}}
-@keyframes cBadge{0%{opacity:0}8%,85%{opacity:1}100%{opacity:0}}
-@keyframes cSpin{to{transform:rotate(360deg)}}
+/* start */
+.s-start{justify-content:center;gap:1rem;padding-bottom:clamp(.5rem,5vh,3rem)}
+.s-start .slot{max-height:26rem}
+/* one track; the pill in it is thrown across and squashes on the far wall (slide(), in the script) */
+.arms{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:.35rem;border-radius:999px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--rim);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.arms .pill{position:absolute;inset:.35rem;pointer-events:none}
+.arms .pill i{position:absolute;top:0;bottom:0;left:0;right:50%;border-radius:999px;background:#4aa8ff;box-shadow:0 0 1.5rem rgba(74,168,255,.55);transition:background-color .3s,box-shadow .3s}
+.arms[data-a=slim] .pill i{left:50%;right:0;background:#ff7fc0;box-shadow:0 0 1.5rem rgba(255,127,192,.55)}
+.arms button{position:relative;min-width:8.8rem;border:0;border-radius:999px;padding:.55rem 1.3rem;background:none;cursor:pointer;display:grid;gap:.1rem;line-height:1.15;color:#fff;transition:color .2s}
+.arms b,.arms small{display:block;transition:transform .35s cubic-bezier(.3,1.9,.5,1)}
+.arms b{font-weight:800;font-size:var(--g-fs-md)}
+.arms small{font-size:.8rem}
+.arms button[aria-pressed=true]{color:var(--g-ink)}
+.arms button.hop b{animation:hop .55s .1s}
+.arms button.hop small{animation:hop .55s .16s}
+@keyframes hop{0%{transform:none}30%{transform:translateY(-.22rem) scale(1.1,.94)}55%{transform:translateY(.1rem) scale(.95,1.07)}100%{transform:none}}
+.ask{position:relative;width:min(44rem,100%)}
+/* the rim: a purple light and a blue one, opposite each other, resting on the edge, then chasing each other once round. Drawn twice: a thin
+   bright line, and a wide soft one for the glow */
+.rim{position:absolute;inset:0;border-radius:999px;pointer-events:none;z-index:1}
+.rim span{position:absolute;inset:0;border-radius:inherit;padding:var(--w);overflow:hidden;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.rim i{position:absolute;left:0;top:0;width:19rem;height:9rem;offset-path:inset(0 round 999px);offset-rotate:0deg;offset-distance:var(--at);background:radial-gradient(closest-side,#fff,var(--c) 26%,color-mix(in srgb,var(--c) 45%,transparent) 55%,transparent);animation:lap 7s cubic-bezier(.65,0,.3,1) infinite}
+.rim i:first-child{--c:#c65bff;--at:4%;--to:104%}
+.rim i:last-child{--c:#22b8ff;--at:54%;--to:154%}
+@keyframes lap{0%{offset-distance:var(--at)}50%,100%{offset-distance:var(--to)}}
+.rim .line{--w:2px}
+.rim .halo{inset:-.55rem;--w:1rem}
+.rim.soft{filter:blur(.65rem) brightness(1.25);opacity:1;z-index:0;transition:opacity .3s,filter .3s}
+.ask:hover .rim.soft,.ask:focus-within .rim.soft{filter:blur(.8rem) brightness(1.7)}
+.ask input{position:relative;width:100%;height:clamp(4rem,9vh,5rem);border:0;border-radius:999px;background:rgba(20,21,27,.62);box-shadow:inset 0 0 0 1px var(--rim),0 1rem 3rem rgba(0,0,0,.35);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);color:var(--g-white);font:600 clamp(1.15rem,2.6vw,1.6rem)/1 var(--g-font);padding:0 5.4rem 0 1.9rem;outline:0;transition:box-shadow .2s,background-color .2s}
+.ask input::placeholder{color:#a9a9b4;font-weight:500;font-style:italic}
+.ask input:focus,.ask input:focus-visible{outline:0;background:rgba(20,21,27,.78);box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),0 1rem 3.4rem rgba(0,0,0,.45)}
+.ask button{z-index:2;overflow:hidden;transition:transform .35s cubic-bezier(.3,1.9,.5,1),box-shadow .25s;position:absolute;right:.6rem;top:.6rem;bottom:.6rem;aspect-ratio:1;border:0;border-radius:50%;background:var(--g-lime);color:var(--g-ink);font-size:1.4rem;display:grid;place-items:center;cursor:pointer}
+.try{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:3rem;font-weight:700;max-width:100%}
+.try button{flex:0 1 3rem;min-width:0;aspect-ratio:1;border:0;padding:0;border-radius:50%;background:rgba(255,255,255,.16);overflow:hidden;cursor:pointer;transition:transform .35s cubic-bezier(.3,1.9,.5,1),background-color .2s,box-shadow .2s}
+.try button:active{transform:scale(.92)}
+.own{color:#fff;font-size:var(--g-fs-sm);font-weight:600;text-underline-offset:.2em}
+.try img{display:block;width:100%;height:100%;object-fit:cover}
 
-/* clothes: the left picture is the place to drop one; a picture with no kind is asked about right there */
-.c-drop{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;text-align:center;font-weight:700;cursor:pointer;padding:.5rem;line-height:1.25}
-.c-drop .g-btn{white-space:normal}
-.c-drop>i{font-size:clamp(2.2rem,8vh,3.6rem)}
-.c-drop:focus-within .g-btn{outline:.19rem solid var(--g-ink);outline-offset:.15rem}
-.c-drop input{position:absolute;opacity:0;width:1px;height:1px}
-.c-drop.is-more{inset:auto auto .6rem 50%;transform:translateX(-50%);padding:0;width:max-content;max-width:calc(100% - .8rem)}
-.c-drop.is-more>i,.c-drop.is-more>b{display:none}
-.c-in.is-over{box-shadow:0 0 0 .3rem var(--g-ink)}
-.c-ask{position:absolute;z-index:2;inset:.9rem;border-radius:var(--g-r-lg);background:var(--g-white);color:var(--g-ink);padding:.75rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;font-weight:700}
-.c-ask img{flex:0 1 auto;min-height:0;max-height:45%;max-width:60%;object-fit:contain}
-.c-ask div{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
-@container (max-height:13rem){.c-drop>i{display:none}}
-@container (max-width:13rem){.c-drop>b{display:none}}
-@media (pointer:coarse){.c-drop>b{display:none}}   /* nothing to drag on a phone */
+/* look */
+.s-look{gap:.7rem;padding-bottom:clamp(.5rem,3vh,2rem)}
+.row{display:flex;align-items:center;justify-content:center;gap:.7rem}
+.row .g-btn{min-height:3.4rem;font-size:var(--g-fs-lg)}
+.row .g-btn--icon{overflow:hidden;width:3.4rem;--_bd:var(--rim);--_bg:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.res{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:.3rem;border-radius:999px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--rim);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);height:3.4rem}
+.res::before{content:"";position:absolute;left:.3rem;top:.3rem;bottom:.3rem;width:calc(50% - .3rem);border-radius:999px;background:var(--g-lime);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.res[data-r="128"]::before{transform:translateX(100%)}
+.res button{position:relative;border:0;background:none;padding:0 1.4rem;font-weight:800;font-size:var(--g-fs-lg);cursor:pointer;border-radius:999px;transition:color .2s}
+.res button[aria-pressed=true]{color:var(--g-ink)}
+.fits{margin:0;font-size:var(--g-fs-sm);color:#fff;font-weight:600}
 
-/* Roblox: the box to type in, then ones to try */
-.c-form{grid-area:go;display:flex;gap:.5rem;min-width:0}
-.c-form .g-input{flex:1;min-width:0;min-height:3.2rem;font-size:var(--g-fs-lg);padding:.5em .5em .5em 1.05em;box-shadow:none}
-.c-form .g-input:focus{box-shadow:inset 0 0 0 .19rem var(--g-ink)}
-.c-form .g-btn,.c-dl{min-height:3.2rem;font-size:var(--g-fs-lg)}
-.c-form .g-btn{padding-left:1.1em;padding-right:1.1em}
-.c-form .g-btn i{display:none}
-.c-form .g-btn[disabled]{opacity:1}
-.c-pick,.c-fits{grid-area:low;display:flex;align-items:center;gap:.4rem;min-width:0;font-weight:700}
-.c-pick>span,.c-fits>span:first-child{flex:none;margin-right:.2rem}
-.c-pick button{flex:0 1 2.8rem;min-width:0;aspect-ratio:1;border:0;padding:0;border-radius:50%;background:var(--g-white);cursor:pointer;overflow:hidden;transition:box-shadow .15s}
-.c-pick button.is-on{box-shadow:0 0 0 .2rem var(--g-ink)}
-.c-pick button img{display:block;width:100%;height:100%;object-fit:cover}
-.c-pick a{display:inline-flex;align-items:center;gap:.25rem;color:inherit;white-space:nowrap;text-underline-offset:.2em}
-.c-pick a:first-of-type{margin-left:auto}
-.c-pick a+a{margin-left:.3rem}
-.c-tool :is(.c-pick button,.g-btn,.g-seg button,.c-next a):focus-visible{outline:.19rem solid var(--g-ink);outline-offset:.15rem}
-
-/* Minecraft: Download, then the editions the picked size works in */
-.c-dl{grid-area:go}
-.c-fits .g-pill{background:var(--g-white);color:var(--g-ink);font-size:var(--g-fs-sm)}
-.c-fits .g-pill.is-off{opacity:.45;text-decoration:line-through}
-/* the one dark button is the next thing to do: Make my skin first, Download once it is theirs */
-.c-tool .g-btn{--_bd:transparent}
-.c-tool[data-mine] #rtmGo{--_bg:var(--g-white);--_fg:var(--g-ink)}
-.c-tool[data-mine] #rtmDl{--_bg:var(--g-ink);--_fg:var(--g-white)}
-.c-tool:not([data-has]) :is(.c-dl,.c-next a){opacity:.5;pointer-events:none}
-
-/* what next: a card and a colour each */
-.c-next{grid-area:next;display:grid;gap:.9rem;min-height:0}
-.c-next a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;min-width:0;border-radius:var(--g-r-xl);background:var(--g-accent);color:var(--g-on-accent);text-decoration:none;font:800 var(--g-fs-xl)/1.1 var(--g-font);letter-spacing:-.015em;white-space:nowrap}
-.c-next a:hover{filter:brightness(.95)}
-.c-next i{font-size:clamp(1.6rem,6vh,3rem);line-height:1}
-/* Play: white, its edge a slow turn of colour (the owner's call, December 2026; the same edge as Sketch's Export model) */
-@property --turn{syntax:"<angle>";inherits:false;initial-value:0deg}
-.c-next .c-play{color:var(--g-ink);border:.34rem solid transparent;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from var(--turn),#EF5023,#FFC833,#9BE338,#4FD8C4,#2F4BE0,#6C00FF,#FF8FC2,#EF5023) border-box;animation:cEdge 6s linear infinite}
-@keyframes cEdge{to{--turn:360deg}}
-.c-next .is-wait i{animation:cPulse .7s ease-in-out infinite alternate}
-@keyframes cPulse{from{opacity:.25}}
-
-/* ---------- the world behind (world.js) ---------- */
-#world{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:-2;opacity:0;pointer-events:none;color-scheme:dark;transition:opacity .6s}
-#frost{position:fixed;inset:0;z-index:-1;opacity:0;pointer-events:none;background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(16px) saturate(1.25);backdrop-filter:blur(16px) saturate(1.25);transition:opacity .4s}
-.world #world,.world #frost{opacity:1}
-.world .g-nav{background:none}
-.world .c-foot{color:var(--g-ink)}
-/* the Minecraft box is a frame: what is in it is the world, seen through a hole in the glass */
-.world .is-out{background:none;overflow:hidden}
-.world .is-out>*{position:relative;z-index:1}
-.world .is-out>.c-out{z-index:0;background:none;overflow:visible;box-shadow:0 0 0 100vmax var(--g-accent)}
-.world .c-stage canvas,.world .c-stage img{visibility:hidden}
-.world .c-stage{cursor:grab;touch-action:pan-y}
-.world .c-stage:active{cursor:grabbing}
-.world .is-busy .c-stage{opacity:1;background:rgba(255,255,255,.55);border-radius:var(--g-r-lg)}
-/* out of the page: the glass and the page go, the game is all there is */
-.g-nav,.c-main,.c-foot{transition:opacity .3s}
-.out .g-nav,.out .c-main,.out .c-foot,.out .gj{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
-.out #frost{opacity:0}
-.out #world{z-index:80;pointer-events:auto}
-.out body{overflow:hidden}
-.intro .g-nav,.intro .c-main,.intro .c-foot,.intro .gj{opacity:0;visibility:hidden;pointer-events:none}
-.intro #frost{opacity:0}
-.intro body{overflow:hidden}
-.intro #world{transition:opacity .3s}
-.intro body::before{content:"";position:fixed;inset:-24px;z-index:-3;background:#9fc6f5 url(/static/skins-intro.webp) center/cover;filter:blur(9px)}
-.intro:not(.world) body::after{content:"";position:fixed;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;border:6px solid rgba(255,255,255,.45);border-top-color:#fff;animation:introTurn .8s linear infinite,introLate .4s 1s backwards}
-@keyframes introTurn{to{transform:rotate(1turn)}}@keyframes introLate{from{opacity:0}}
-.introed .g-nav,.introed .c-main,.introed .c-foot{transition:opacity .45s}.introed #frost{transition:opacity .45s}
-.curtain #frost{opacity:1;z-index:90;clip-path:none!important;transition:opacity .25s}
-
-/* the line at the bottom; Jub's suggestions bar sits in it as a small pill until it is opened */
-.c-foot{display:flex;align-items:center;gap:.4rem 1.5rem;padding:.4rem clamp(1rem,4vw,2.5rem) .6rem;font-size:.72rem;line-height:1.35;color:var(--g-text-2)}
-.c-foot p{margin:0;flex:1 1 auto}
-.c-foot nav{flex:none;display:flex;flex-wrap:wrap;gap:.2rem .9rem;font-size:var(--g-fs-sm);font-weight:700}
-.c-foot a{color:inherit;text-decoration:none;white-space:nowrap}
-.c-foot a:hover{text-decoration:underline}
-.c-jub{flex:none;min-width:8.6rem;min-height:2.2rem}
-
-@media (max-width:1240px){
-  .c-tool{gap:.9rem 1.1rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 8.5rem}
-  .c-arrow{margin-right:-2.15rem}
-  .c-pick .w{display:none}.c-pick a{text-transform:capitalize}
-  .c-next a{font-size:var(--g-fs-lg)}
+/* ---------- the head ---------- */
+.heads{display:flex;flex-direction:column;gap:.9rem;width:100%;min-height:0;padding:1rem;border-radius:1.25rem;background:rgba(6,7,10,.9)}
+.heads button{touch-action:manipulation}
+.h-bar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem}
+.slot3{display:grid;gap:.3rem;justify-items:stretch;text-align:center;color:#fff}
+.slot3 b{font-weight:700;font-size:.8rem;line-height:1.1}
+.slot3 button{border:0;padding:0;cursor:pointer;border-radius:.8rem;background:var(--glass);color:#fff}
+.slot3 .up,.slot3 .down{height:2.75rem;font-size:1.15rem;display:grid;place-items:center;transition:background-color .2s,transform .15s}
+.slot3 .up svg{transform:rotate(90deg)}
+.slot3 .down svg{transform:rotate(-90deg)}
+.slot3 .up:active{transform:translateY(-.2rem)}
+.slot3 .down:active{transform:translateY(.2rem)}
+/* the window of a reel. Its picture is as wide as the window; the next ones look in from above and below */
+.win{position:relative;height:6.2rem;overflow:hidden}
+.reel{position:absolute;inset:0;-webkit-mask:linear-gradient(transparent,#000 26%,#000 74%,transparent);mask:linear-gradient(transparent,#000 26%,#000 74%,transparent)}
+.reel canvas{position:absolute;left:0;top:50%;width:100%;height:auto;margin-top:-50%;transform:translateY(calc(var(--o)*100%))}
+.win i{position:absolute;left:50%;bottom:.2rem;margin-left:-.65rem;width:1.3rem;height:1.3rem;border-radius:50%;display:grid;place-items:center;font-size:.78rem;color:rgba(255,255,255,.6);transition:opacity .2s}
+@media (hover:hover){.win[aria-pressed=false]:not(:hover):not(:focus-visible) i{opacity:0}}
+.slot3 .win[aria-pressed=true]{box-shadow:inset 0 0 0 .16rem var(--g-lime)}
+.win[aria-pressed=true] i{background:var(--g-lime);color:var(--g-ink)}
+.h-random{flex:none;min-height:3.2rem;font-size:var(--g-fs-lg);gap:.5rem;--_bg:var(--g-white);--_fg:var(--g-ink);--_bd:transparent}
+/* the catalog, in the bar's place */
+.h-do{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:.6rem}
+.h-open{min-height:3.2rem;padding-inline:.6em;font-size:var(--g-fs-lg);gap:.5rem;--_bg:var(--glass);--_fg:#fff;--_bd:var(--rim)}
+.h-cat{display:flex;flex-direction:column;gap:.7rem;min-height:0}
+.h-cat button{border:0;cursor:pointer;color:#fff;font-weight:700}
+.c-top{flex:none;display:flex;gap:.4rem}
+.c-top button,.c-parts button{border-radius:999px;background:var(--glass);min-height:2.75rem;padding:0 1.1rem;font-size:var(--g-fs-md)}
+.c-top [data-shelf]{flex:1 1 0;min-width:0;padding:0 .4rem}
+.c-close{flex:none;width:2.75rem;padding:0!important;display:grid;place-items:center}
+.c-parts{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.3rem}
+.c-parts button{padding:0;min-height:2.4rem;font-size:.9rem}
+.h-cat button[aria-pressed=true]{background:var(--g-lime);color:var(--g-ink)}
+.c-grid{grid-auto-rows:max-content;flex:0 1 auto;min-height:0;height:min(27rem,48vh);overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem;padding:.2rem;align-content:start;align-items:start;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}
+.h-cat .c-grid button{width:100%;aspect-ratio:1;padding:.2rem;border-radius:.8rem;background:var(--glass);display:block;overflow:hidden}
+.h-cat .c-grid button[aria-pressed=true]{background:rgba(255,255,255,.2);box-shadow:0 0 0 .16rem var(--g-lime)}
+.c-grid canvas{display:block;width:100%;height:auto;border-radius:.6rem;transition:transform .25s cubic-bezier(.3,1.9,.5,1)}
+@media (hover:hover){.slot3 button:hover,.h-cat button[aria-pressed=false]:hover,.h-cat .c-close:hover{background:rgba(255,255,255,.2)}.c-grid button:hover canvas{transform:scale(1.08)}}
+@media (min-width:761px){
+  .s-look{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,27rem);grid-template-rows:minmax(0,1fr) auto auto;column-gap:clamp(1rem,3vw,3rem);justify-items:center;padding-inline:max(1.5rem,calc((100% - 72rem)/2))}
+  .s-look .slot{grid-area:1/1;align-self:stretch;justify-self:stretch}
+  .s-look .row{grid-area:2/1}
+  .s-look .fits{grid-area:3/1}
+  .s-look .heads{grid-area:1/2/4/3;align-self:center;max-height:100%}
 }
-@media (max-width:1120px){.c-form{flex-direction:column}.c-form .g-input{flex:none}}
-/* narrower: what next goes under the two, in a row; the box and its button stack */
-@media (max-width:1000px){
-  .c-tool{max-height:54rem;grid-template:"h h" auto "in out" minmax(0,1fr) "next next" auto / minmax(0,1fr) minmax(0,1fr)}
-  .c-next{grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
-  .c-next a{flex-direction:row;min-height:3.6rem}
-  .c-next i{font-size:1.4rem}
-  .c-foot{flex-wrap:wrap;justify-content:space-between;column-gap:.6rem}
-  .c-foot p{order:3;flex-basis:100%;font-size:.65rem}
-  .c-jub{min-width:0}
+@media (max-width:760px){
+  .s-look{gap:.5rem}
+  .heads{flex:none;gap:.45rem;padding:.5rem;width:calc(100% + 1rem)}
+  .h-bar{gap:.15rem}
+  .slot3{gap:.15rem}
+  .slot3 b{font-size:.7rem}
+  .slot3 .up,.slot3 .down{height:2.6rem}
+  .win{height:4.9rem}
+  .win i{bottom:.05rem;font-size:.7rem}
+  .h-random,.h-open{min-height:2.75rem;font-size:var(--g-fs-md)}
+  .h-do{gap:.4rem}
+  .h-cat{gap:.4rem}
+  .c-top button{min-height:2.6rem}
+  .c-grid{grid-template-columns:repeat(5,minmax(0,1fr));height:10.4rem;gap:.35rem}
+  .s-look .row .g-btn,.s-look .res{min-height:2.9rem;height:2.9rem}
+  .s-look .row .g-btn--icon{width:2.9rem}
 }
-/* a phone, either way up: in each section the picture sits beside its controls */
-@media (max-width:640px),(max-height:32rem){
-  .g-nav{padding-top:.4rem;padding-bottom:.4rem;gap:.6rem}
-  .g-nav-links{gap:.7rem}
-  .g-nav-links .c-gold{display:none}
-  .c-main{padding-top:0;padding-bottom:.3rem}
-  .c-box{padding:.6rem;gap:.5rem .6rem;border-radius:var(--g-r-lg)}
-  .c-box.is-in{grid-template:"top top" auto "pic go" minmax(5.7rem,1fr) "low low" 2.3rem / minmax(0,.66fr) minmax(0,1fr)}
-  .c-box.is-out{grid-template:"top top" auto "pic go" minmax(2.75rem,1fr) "pic low" minmax(2.3rem,1fr) / minmax(0,.66fr) minmax(0,1fr)}
-  .c-top h2{font-size:var(--g-fs-xl)}
-  .c-top .g-seg button{padding:.5em .75em;font-size:.8rem}
-  .c-form{flex-direction:column;justify-content:center;gap:.4rem}
-  .c-form .g-input{flex:none;padding-left:.8em;padding-right:.2em}
-  .c-form .g-input,.c-form .g-btn,.c-dl{min-height:2.65rem;font-size:var(--g-fs-md)}
-  .c-dl{align-self:end}
-  .c-fits{align-self:start;justify-content:center;gap:.3rem;font-size:var(--g-fs-sm)}
-  .c-fits>span:first-child{display:none}
-  .c-pick{gap:.35rem;font-size:var(--g-fs-sm)}
-  .c-pick button{flex-basis:2.3rem}
-  .c-pic>img{top:.3rem;height:calc(100% - 2.2rem)}
-  .c-who{bottom:.35rem;font-size:var(--g-fs-xs);padding:.2em .7em}
-  .c-drop .g-btn{font-size:.8rem;padding:.4em .8em;min-height:0}
-  .c-drop.is-more{bottom:.35rem}
-  .c-out.is-new::after{font-size:var(--g-fs-sm);bottom:.35rem}
-  .c-ask{inset:.6rem;gap:.5rem}
-  .c-next a{font-size:var(--g-fs-md);min-height:2.9rem;border-radius:var(--g-r-lg);gap:.4rem}
-  .c-next i{font-size:1.15rem}
-  .c-foot{padding-top:.1rem;padding-bottom:.35rem}
-}
-@media (max-width:640px){
-  .c-tool{gap:.55rem;max-height:44rem;grid-template:"h" auto "in" minmax(0,1.25fr) "out" minmax(0,1fr) "next" auto / minmax(0,1fr)}
-  .c-tool h1{font-size:min(5.2vw,1.8rem)}
-  .c-arrow{grid-area:out;place-self:start center;margin:-1.35rem 0 0;width:2.1rem;height:2.1rem;font-size:1.1rem;transform:rotate(90deg)}
-  .c-foot nav a.x{display:none}
-}
-@media (max-height:32rem) and (min-width:641px){
-  .c-tool{gap:.4rem .9rem;grid-template:"h h h" auto "in out next" minmax(0,1fr) / minmax(0,1.15fr) minmax(0,1fr) 6.2rem}
-  .c-tool h1{font-size:1.15rem}
-  .c-arrow{margin-right:-1.5rem;width:2.1rem;height:2.1rem;font-size:1.1rem}
-  .c-next{grid-template-columns:none;gap:.4rem}
-  .c-next a{min-height:0;font-size:var(--g-fs-sm)}
-  .c-foot{flex-wrap:nowrap}
-  .c-foot p{order:0;flex:1 1 auto;font-size:.6rem}
-  .c-foot nav{font-size:var(--g-fs-xs)}
-}
-/* the smallest phones */
-@media (max-width:640px) and (max-height:38rem){
-  .g-nav{padding-top:.15rem;padding-bottom:.15rem}
-  .gm-open{width:2.4rem;height:2.4rem}
-  .c-tool{gap:.4rem}
-  .c-box{padding:.5rem;gap:.35rem .5rem}
-  .c-box.is-in{grid-template-rows:auto minmax(4.9rem,1fr) 2.1rem}
-  .c-box.is-out{grid-template-rows:auto minmax(2.4rem,1fr) minmax(1.9rem,1fr)}
-  .c-form{gap:.3rem}
-  .c-form .g-input,.c-form .g-btn,.c-dl{min-height:2.3rem;padding-top:.3em;padding-bottom:.3em}
-  .c-next a{min-height:2.5rem;font-size:.95rem}
-  .c-foot{row-gap:.1rem}
-}
-@media (max-width:400px){.c-foot nav{gap:.2rem .65rem}.c-foot{column-gap:.3rem}}
-@media (max-height:32rem) and (min-width:641px) and (max-width:760px){
-  .c-top h2{font-size:var(--g-fs-lg)}.c-top .g-seg button{padding:.5em .5em;font-size:.72rem}
-  .c-fits .g-pill{font-size:.68rem;padding:.25em .55em}
-  .c-next i{display:none}
-  .c-foot nav a.x{display:none}
-}
-@media (prefers-reduced-motion:reduce){.c-out.is-new,.c-next .c-play,.c-next .is-wait i{animation:none}}
+@media (max-width:760px) and (max-height:42rem){.s-look .fits{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.win{height:3.6rem}.c-grid{height:8.6rem}}
+@media (max-height:40rem) and (min-width:761px){.heads{gap:.5rem;padding:.7rem}.win{height:4.4rem}.slot3 .up,.slot3 .down{height:2.3rem}.h-random,.h-open{min-height:2.7rem}.h-cat{gap:.4rem}.c-top button,.c-parts button{min-height:2.2rem}}
 
-/* the questions for people from itch.io */
-.gs-survey{position:fixed;inset:0;z-index:120;overflow-y:auto;background:var(--g-bg);display:flex;padding:1.25rem}
-.gs-survey[hidden]{display:none}
-.gs-survey>div{margin:auto;width:min(40rem,100%);display:flex;flex-direction:column;gap:1rem;text-align:center}
-.gs-survey .g-logo{height:2rem;margin:0 auto .4rem}
-.gs-survey h1{margin:0;font:900 clamp(2rem,7vw,3rem)/1.05 var(--g-font);letter-spacing:var(--g-track-display)}
-.gs-survey p{margin:-.4rem 0 .3rem;color:var(--g-muted);font-weight:700}
-.gs-sv-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
-.gs-sv-opts button{display:flex;align-items:center;gap:.75rem;min-height:4.4rem;padding:.8rem 1rem;border:0;border-radius:var(--g-r-xl);background:var(--g-surface);color:var(--g-text);font:800 var(--g-fs-md)/1.2 var(--g-font);text-align:left;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.06)}
-.gs-sv-opts button .g-icon{flex:none;display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:var(--g-r-lg);background:var(--g-accent);color:var(--g-on-accent);font-size:1.3rem}
-.gs-sv-opts button[aria-pressed=true]{background:var(--g-ink);color:#fff}
-.gs-sv-opts button:last-child:nth-child(odd){grid-column:1/-1}
-.gs-sv-3{grid-template-columns:1fr}
-.gs-sv-3 button{justify-content:center;min-height:5rem;font-size:var(--g-fs-lg)}
-.gs-survey .g-btn[disabled]{opacity:.4;pointer-events:none}
-@media (max-width:560px){.gs-sv-opts{grid-template-columns:1fr}}
+/* get */
+.pair{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,24rem) minmax(0,32rem);justify-content:center;gap:clamp(1rem,4vw,4rem);align-items:center}
+.pair .slot{height:min(100%,38rem);align-self:center}
+.card{pointer-events:auto;display:flex;flex-direction:column;align-items:flex-start;gap:1.5rem;padding:2.2rem;border-radius:1.25rem;background:rgba(6,7,10,.9)}
+.card h2{font-size:clamp(1.7rem,4vw,2.8rem);text-align:left}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:.9rem;counter-reset:n}
+.steps li{counter-increment:n;display:flex;align-items:center;gap:.9rem;font:600 var(--g-fs-lg)/1.25 var(--g-font)}
+.steps li::before{content:counter(n);flex:none;width:2.3rem;height:2.3rem;border-radius:50%;background:var(--glass);box-shadow:inset 0 0 0 1px var(--rim);display:grid;place-items:center;font-weight:800;font-size:1rem}
+.say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.bad{color:#ff5a4f!important;-webkit-text-fill-color:#ff5a4f;letter-spacing:0!important;animation:no .4s}
+@keyframes no{20%,60%{transform:translateX(-.5rem)}40%,80%{transform:translateX(.5rem)}}
+.card .row{justify-content:flex-start}
+
+/* ---------- the stage ---------- */
+#hero{position:absolute;left:0;top:0;z-index:1;transform-origin:50% 50%;will-change:transform;pointer-events:none}
+#hero.glide{transition:transform .75s cubic-bezier(.3,.9,.25,1)}
+body[data-step=look]:not(.busy) #hero,body[data-step=get] #hero{pointer-events:auto}
+#hero>*{position:absolute;inset:0;width:100%;height:100%}
+@property --g1{syntax:'<color>';inherits:true;initial-value:#ecffd6}
+@property --g2{syntax:'<color>';inherits:true;initial-value:#96f0be}
+body{transition:--g1 1.2s,--g2 1.2s}
+#glow{background:radial-gradient(closest-side,color-mix(in srgb,var(--g1) 92%,transparent),color-mix(in srgb,var(--g2) 50%,transparent) 40%,color-mix(in srgb,var(--g2) 14%,transparent) 70%,transparent);left:50%!important;right:auto!important;width:auto!important;aspect-ratio:1;transform:translateX(-50%) scale(.95);opacity:.72;transition:opacity .5s,transform .9s}
+html.lit #glow{visibility:hidden}
+#hero.magic #glow{opacity:1;transform:translateX(-50%) scale(1.12)}
+#skin{opacity:0;-webkit-mask:linear-gradient(transparent,#000 4%,#000 96%,transparent);mask:linear-gradient(transparent,#000 4%,#000 96%,transparent)}
+#skin canvas{display:block;cursor:grab;outline:0}
+#skin canvas:active{cursor:grabbing}
+#hero.is-skin #skin{opacity:1}
+#hero.pop #skin{animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.9)}45%{transform:scale(1.09)}100%{transform:none}}
+#av{opacity:0}
+#hero.is-av #av{opacity:1;animation:come .4s,bob 2.4s .4s ease-in-out infinite}
+#hero.magic.is-av #av{animation:none}
+@keyframes come{from{opacity:0;transform:scale(.92)}}
+@keyframes bob{50%{transform:translateY(-1.6%)}}
+#px{pointer-events:none}
+
+/* ---------- hovering: things lift, light up and lean the way they go ---------- */
+.card .g-btn,.row .g-btn{transition:transform .35s cubic-bezier(.3,1.9,.5,1),box-shadow .25s,background-color .2s}
+.g-btn--primary{overflow:hidden}
+.g-btn--primary{position:relative}
+.g-btn--primary::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-110%);pointer-events:none}
+.top a{transition:transform .35s cubic-bezier(.3,1.9,.5,1)}
+@media (hover:hover){
+  .ask button:hover{transform:scale(1.1);box-shadow:0 0 1.8rem rgba(155,227,56,.75)}
+  .ask button:hover i{animation:through .45s cubic-bezier(.4,0,.2,1)}
+  .try button:hover{transform:translateY(-.3rem) scale(1.22);background:rgba(255,255,255,.34);box-shadow:0 .5rem 1.4rem rgba(0,0,0,.45),0 0 1.2rem color-mix(in srgb,var(--g1) 55%,transparent)}
+  .arms button[aria-pressed=false]:hover :is(b,small){transform:translateY(-.1rem) scale(1.06)}
+  .arms button[aria-pressed=false][data-a=slim]:hover{color:#ffb3da}
+  .arms button[aria-pressed=false][data-a=default]:hover{color:#9ed0ff}
+  .g-btn.g-btn--primary:hover{filter:none;transform:translateY(-.15rem) scale(1.04);box-shadow:0 .5rem 1.8rem rgba(155,227,56,.5)}
+  .g-btn--primary:hover::after{transform:translateX(110%);transition:transform .6s ease-out}
+  .row .g-btn--icon:hover{filter:none;--_bg:rgba(255,255,255,.2);transform:scale(1.08)}
+  .row .g-btn--icon:hover i{animation:back .45s cubic-bezier(.4,0,.2,1)}
+  .res button[aria-pressed=false]:hover{color:var(--g-lime)}
+  .top a:hover{transform:scale(1.05) rotate(-1.5deg)}
+}
+.row .g-btn.g-btn:active{transform:scale(.95)}
+.ask button:active{transform:scale(.92)}
+@keyframes through{45%{transform:translateX(2.6rem)}46%{transform:translateX(-2.6rem)}}
+@keyframes back{45%{transform:translateX(-2.6rem)}46%{transform:translateX(2.6rem)}}
+
+@media (max-width:760px){
+  .rim i{width:11rem;height:7rem}
+  .top{padding:.7rem 1rem .4rem}
+  .top svg{height:1.35rem!important}
+  .s-start{gap:.8rem}
+  .try{gap:.4rem}
+  .arms button{min-width:8.2rem;padding:.45rem 1rem}
+  .ask input{padding-left:1.4rem;padding-right:4.6rem}
+  .pair{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:.6rem;justify-items:center;padding-bottom:.6rem}
+  .pair .slot{width:100%;height:100%}
+  .card{gap:.8rem;align-items:center;width:100%;padding:1.1rem 1rem}
+  .card h2{text-align:center;font-size:1.5rem}
+  .card .row{justify-content:center;max-width:100%}
+  .card .row .g-btn{min-height:3rem;font-size:var(--g-fs-md);padding:.5em 1.05em;white-space:nowrap}
+  .card{position:relative}
+  .card .row .g-btn--icon{position:absolute;left:.7rem;top:.7rem;width:2.4rem;min-height:2.4rem;padding:0}
+  .steps{gap:.6rem}
+  .steps li{font-size:var(--g-fs-md)}
+  .row{gap:.5rem}
+  .res button{padding:0 1.05rem}
+  .foot{font-size:.62rem;padding:.3rem 1rem .5rem}
+}
+@media (max-height:40rem){.s-start{gap:.55rem;padding-bottom:.3rem}h1{font-size:1.5rem}.ask input{height:3.5rem}.card{gap:.8rem}}
+@media (prefers-reduced-motion:reduce){#hero.is-av #av,#hero.pop #skin,h1::after,.rim i,.arms button *{animation:none!important}#hero.glide,.scr{transition-duration:.01s!important}}
 </style>
 </head>
-<body class="g-root">
-<div id="frost" aria-hidden="true"></div>
+<body class="g-root" data-step="start">
+<canvas id="bg" aria-hidden="true"></canvas>
+<header class="top"><a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a></header>
 
-<nav class="g-nav" aria-label="Grug Digital">
-  <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
-  <div class="g-nav-links">
-    <a href="/mcskins/"><i data-g-icon="person"></i>Skins</a>
-    <a class="g-btn g-btn--primary g-btn--sm c-gold" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
-    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
-  </div>
-</nav>
+<main class="app" id="app">
+  <div id="hero"><div id="glow"></div><canvas id="av" aria-hidden="true"></canvas><div id="skin"></div><canvas id="px" aria-hidden="true"></canvas></div>
 
-<main class="c-main"><div class="c-tool" id="tool">
-  <h1>Roblox to Minecraft skin converter</h1>
-
-  <section class="c-box is-in" data-g-accent="orange" aria-labelledby="hIn">
-    <div class="c-top"><h2 id="hIn">Roblox</h2><div class="g-seg" id="rtmMode" role="group" aria-label="Start from"><button type="button" data-m="avatar" aria-pressed="true">Avatar</button><button type="button" data-m="clothes" aria-pressed="false">Clothes</button></div></div>
-    <div class="c-pic c-in is-empty" id="rtmIn"><span class="c-wait"><i data-g-icon="person"></i></span><img id="rtmAv" alt="" hidden><span class="g-pill c-who" id="rtmName" hidden></span>
-      <label class="c-drop" id="rtmDrop" hidden><i data-g-icon="shirt"></i><b>Drop a shirt or pants picture</b><span class="g-btn g-btn--ink g-btn--sm">Choose a picture</span><input type="file" accept="image/*" id="rtmFile"></label></div>
-    <form class="c-form" id="rtmForm" action="/skins/"><input class="g-input g-input--pill" name="u" placeholder="Your Roblox username" aria-label="Your Roblox username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" enterkeyhint="go" required><button class="g-btn g-btn--ink" id="rtmGo"><i data-g-icon="magic_wand"></i><span>Make my skin</span></button></form>
-    <div class="c-pick" id="rtmTry"></div>
-    <div class="c-pick" id="rtmTryClothes" hidden><span>Try</span><button type="button" data-ex="blue-jacket" data-k="shirt" aria-label="Blue jacket"><img src="/agents/minecraft/roblox-examples/blue-jacket.png" alt="" loading="lazy"></button><button type="button" data-ex="suit-jacket" data-k="shirt" aria-label="Suit jacket"><img src="/agents/minecraft/roblox-examples/suit-jacket.png" alt="" loading="lazy"></button><button type="button" data-ex="jeans" data-k="pants" aria-label="Jeans"><img src="/agents/minecraft/roblox-examples/jeans.png" alt="" loading="lazy"></button><button type="button" data-ex="cami-and-shorts" data-k="pants" aria-label="Cami and shorts"><img src="/agents/minecraft/roblox-examples/cami-and-shorts.png" alt="" loading="lazy"></button>
-    <a href="https://www.roblox.com/catalog?taxonomy=2a2rf9qyeTd8W5iegK2Prc&amp;salesTypeFilter=1" target="_blank" rel="noopener" aria-label="Find shirts on Roblox"><span class="w">Find </span>shirts<i data-g-icon="arrow_up_right"></i></a><a href="https://www.roblox.com/catalog?taxonomy=49cFNAJWuwiJJVUSADG6DR&amp;salesTypeFilter=1" target="_blank" rel="noopener" aria-label="Find pants on Roblox"><span class="w">Find </span>pants<i data-g-icon="arrow_up_right"></i></a></div>
-    <div class="c-ask" id="rtmAsk" role="group" aria-label="What is it?" hidden><img alt=""><span>What is it?</span><div><button type="button" class="g-btn g-btn--ink g-btn--sm" data-k="shirt">Shirt</button><button type="button" class="g-btn g-btn--ink g-btn--sm" data-k="tshirt">T-shirt</button><button type="button" class="g-btn g-btn--ink g-btn--sm" data-k="pants">Pants</button></div></div>
-  </section>
-  <span class="c-arrow" aria-hidden="true"><i data-g-icon="arrow_right"></i></span>
-
-  <section class="c-box is-out" data-g-accent="lime" aria-labelledby="hOut">
-    <div class="c-top"><h2 id="hOut">Minecraft</h2><div class="g-seg" id="rtmRes" role="group" aria-label="Skin size"><button type="button" data-r="64" aria-pressed="true">Standard</button><button type="button" data-r="128" aria-pressed="false">HD</button></div></div>
-    <div class="c-pic c-out" id="rtmOut"><span class="c-wait"><i data-g-icon="cube"></i></span><div class="c-stage" id="rtmStage"></div></div>
-    <button type="button" class="g-btn c-dl" id="rtmDl"><i data-g-icon="arrow_down_to_bracket"></i>Download</button>
-    <div class="c-fits"><span>Works in</span><span class="g-pill" id="fitJava">Java</span><span class="g-pill">Bedrock</span></div>
+  <section class="scr s-start" aria-labelledby="h1">
+    <h1 id="h1" data-t="Roblox to Minecraft Skin Converter">Roblox to Minecraft Skin Converter</h1>
+    <div class="slot"></div>
+    <div class="arms" id="arms" data-a="default" role="group" aria-label="Avatar"><span class="pill" aria-hidden="true"><i></i></span>
+      <button type="button" data-a="default" aria-pressed="true"><b>Male</b><small>Standard arms</small></button>
+      <button type="button" data-a="slim" aria-pressed="false"><b>Female</b><small>Thin arms</small></button>
+    </div>
+    <form class="ask" id="ask"><span class="rim soft" aria-hidden="true"><span class="halo"><i></i><i></i></span></span><input name="u" placeholder="Roblox username" aria-label="Roblox username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" enterkeyhint="go" required><span class="rim" aria-hidden="true"><span class="line"><i></i><i></i></span></span><button aria-label="Make my skin"><i data-g-icon="arrow_right"></i></button></form>
+    <div class="try" id="try"></div>
+    <a class="own" href="/skins/classic/#clothes">Use a shirt or pants picture</a>
   </section>
 
-  <nav class="c-next" aria-label="Use this skin"><a id="rtmEdit" data-g-accent="yellow" href="/roblox-to-minecraft/convert/"><i data-g-icon="pencil"></i>Edit</a><a id="rtmMake" data-g-accent="pink" href="/ugc/"><i data-g-icon="shirt"></i>Make UGC</a><a id="rtmPlay" class="c-play" href="/arcade/wizard-arcade/"><i data-g-icon="play"></i>Play</a></nav>
-</div></main>
+  <section class="scr s-look" aria-label="Your skin">
+    <div class="slot"></div>
+    <div class="heads" id="heads" hidden></div>
+    <div class="row">
+      <button type="button" class="g-btn g-btn--icon" data-go="start" aria-label="Back"><i data-g-icon="arrow_left"></i></button>
+      <div class="res" id="res" data-r="128" role="group" aria-label="Skin size"><button type="button" data-r="64" aria-pressed="false">8x</button><button type="button" data-r="128" aria-pressed="true">16x</button></div>
+      <button type="button" class="g-btn g-btn--primary" data-go="get">Next</button>
+    </div>
+    <p class="fits" id="fits" aria-live="polite">Bedrock only</p>
+  </section>
 
-<footer class="c-foot">
-  <p>© 2026 Grug Digital. Not sponsored or endorsed by Roblox Corporation. Not an official Minecraft product: not approved by or associated with Mojang or Microsoft.</p>
-  <nav aria-label="More"><a class="x" href="https://discord.gg/3ENePvNGJy" rel="noopener">Discord</a><a class="x" href="https://polysw.itch.io/" rel="noopener">itch.io</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/directory/">Directory</a></nav>
-  <div class="c-jub" data-gj-host></div>
-</footer>
+  <section class="scr s-get" aria-labelledby="h2">
+    <div class="pair"><div class="slot"></div>
+      <div class="card">
+        <h2 id="h2">Get your skin</h2>
+        <ol class="steps"><li>Download the PNG</li><li>Open your skins in Minecraft</li><li>Pick the PNG</li></ol>
+        <div class="row"><button type="button" class="g-btn g-btn--icon" data-go="look" aria-label="Back"><i data-g-icon="arrow_left"></i></button><button type="button" class="g-btn g-btn--primary" id="join">Download skin</button></div>
+      </div></div>
+  </section>
+</main>
+
+<div class="say" id="say" role="status"></div>
+<footer class="foot"><span>© 2026 Grug Digital. Not sponsored or endorsed by Roblox Corporation. Not an official Minecraft product: not approved by or associated with Mojang or Microsoft.</span><span><a href="https://discord.gg/3ENePvNGJy" rel="noopener">Discord</a> &nbsp; <a href="https://polysw.itch.io/" rel="noopener">itch.io</a> &nbsp; <a href="/privacy.html">Privacy</a> &nbsp; <a href="/terms.html">Terms</a> &nbsp; <a href="/directory/">Directory</a></span></footer>
 
 <script src="/static/grug/grug.js"></script>
-<script src="/static/grug/menu.js" defer></script>
-<script src="/static/grug/jub.js" defer></script>
 <script src="/static/vendor/skinview3d-3.4.2.bundle.js"></script>
 <script src="/skins/visit.js"></script>
 <script src="/skins/after.js"></script>
-<script src="/skins/world.js"></script>
+<script src="/skins/survey.js"></script>
+<script>
+/* ---------- the background: our own shader, three looks (?bg=) ----------
+   One slow field of light, warped by noise, brightest behind the character. blocks: it lifts a floor of cubes. aurora: the fog, drawn as a PlayStation would (the owner's call): chunky pixels, its 4 x 4 dither, and half its colours (U.Q: 15 steps; the real 31 hardly shows on a dark page).
+   dither: in chunky pixels. The pointer pushes it like real fog (the fluid, below). It flares when a skin is made (GrugBack.flare). Drawn small and stretched, paused with the tab, and
+   smaller still on a slow device. No WebGL: the plain dark page. */
+window.GrugBack=(function(){
+'use strict';
+var c=document.getElementById('bg'),LOOKS=['blocks','aurora','dither'],want=new URLSearchParams(location.search).get('bg'),look=LOOKS.indexOf(want)<0?1:LOOKS.indexOf(want),none={flare:function(){},colours:function(){}};
+var opt={alpha:false,antialias:false,depth:false,powerPreference:'low-power'},g=c.getContext('webgl2',opt),two=!!g;if(!g)g=c.getContext('webgl',opt);if(!g)return none;
+var FS=`precision highp float;
+uniform vec2 R;uniform float T,F,S,K,Q;uniform vec3 C0,C1,C2,C3;uniform vec3 C4,C5,H;uniform sampler2D D;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+vec4 field(vec2 u){                       // colour, height
+  float t=T*.05;
+  vec4 m=texture2D(D,(u/.62*min(R.x,R.y)+R)/(2.*R));                 // how far the fog here has been pushed, and how much was wiped away
+  vec2 q=u-m.xy*1.24*R.y/min(R.x,R.y);
+  vec2 w=vec2(fb(q*1.3+t),fb(q*1.3+vec2(5.2,1.3)-t));
+  float a=fb(q*1.5+w*1.9+vec2(-t*1.3,t)),b=fb(q*1.1-w*1.5+vec2(t,3.7));
+  float core=exp(-dot(u-vec2(0,.06),u-vec2(0,.06))*(2.6-F)),floorL=smoothstep(.25,-.75,u.y);
+  float v=smoothstep(.36,.86,a)*(.35+.65*floorL)+core*(.3+.75*F);v*=1.-clamp(m.z,0.,.8);
+  vec3 col=mix(C2,C3,smoothstep(.3,.7,b));col=mix(col,C1,smoothstep(.42,.72,w.x+core*.25));col=mix(col,C0,smoothstep(.5,.85,a*.75+core*.35+F*.2));
+  return vec4(col*v,v);
+}
+float psx(vec2 p){                        // the PlayStation's own dither table, -.5 to .5
+  p=mod(p,4.);float x=p.x;vec4 r=p.y<1.?vec4(-4,0,-3,1):p.y<2.?vec4(2,-2,3,-1):p.y<3.?vec4(-3,1,-4,0):vec4(3,-1,2,-2);
+  return ((x<1.?r.x:x<2.?r.y:x<3.?r.z:r.w)+.5)/8.;
+}
+float bay(vec2 p){float s=0.,k=.5;for(int i=0;i<3;i++){vec2 m=mod(p,2.);s+=k*k*(m.x==m.y?(m.x>0.?1.:0.):(m.x>0.?2.:3.));p=floor(p*.5);k*=.5;}return s;}
+void main(){
+  vec2 px=gl_FragCoord.xy,u=(px*2.-R)/min(R.x,R.y);u*=.62;vec3 base=vec3(.032,.034,.05),c;
+  if(K<.5){
+    float cs=30.*S;vec2 id=floor(px/cs),f=fract(px/cs);
+    vec2 cu=((id+.5)*cs*2.-R)/min(R.x,R.y)*.62;vec4 a=field(cu);
+    float up=field(cu+vec2(0,cs*1.24/min(R.x,R.y))).w,rt=field(cu+vec2(cs*1.24/min(R.x,R.y),0)).w;
+    float e=clamp((a.w-up)*3.,-.3,1.)+clamp((a.w-rt)*2.,-.3,1.);
+    float g=.045,top=step(1.-g*1.6,f.y),side=step(1.-g*1.6,f.x),gap=step(g,f.x)*step(g,f.y);
+    float lit=.42+h(id)*.16+e*.5+top*.32*a.w+side*.14*a.w-(1.-f.y)*.12;
+    c=base+a.rgb*lit*gap*1.12+vec3(.018)*gap*h(id+7.);
+  }else if(K<1.5){
+    vec4 a=field(u);c=base+a.rgb*.95;
+    vec2 z=px/R-.5;c*=1.-dot(z,z)*.9;
+    vec2 o=(px/R-H.xy)*vec2(R.x/R.y,1)-texture2D(D,px/R).xy*.3;float l=length(o)/H.z,k=l<.4?mix(.92,.5,l/.4):l<.7?mix(.5,.14,(l-.4)/.3):max(0.,.14*(1.-(l-.7)/.3));   // the light behind the character
+    c=mix(c,mix(C4,C5,smoothstep(0.,.4,l)),k*(.72+.28*F));
+    c=floor(pow(max(c,0.),vec3(.92))*Q+psx(floor(px))+.5)/Q;
+    gl_FragColor=vec4(c,1);return;
+  }
+  else{float cs=4.*S;vec2 id=floor(px/cs);vec4 a=field(((id+.5)*cs*2.-R)/min(R.x,R.y)*.62);float on=step(bay(id)+.02,a.w*.8);c=base+a.rgb*.1+normalize(a.rgb+.001)*on*.52;}
+  vec2 z=px/R-.5;c*=1.-dot(z,z)*.9;c+=(h(px+fract(T))-.5)/128.;
+  gl_FragColor=vec4(pow(max(c,0.),vec3(.92)),1);
+}`;
+function sh(t,s){var o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));return o;}
+var pr=g.createProgram();
+try{g.attachShader(pr,sh(g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'));g.attachShader(pr,sh(g.FRAGMENT_SHADER,FS));g.bindAttribLocation(pr,0,'p');g.linkProgram(pr);}catch(e){console.warn('background:',e.message);c.remove();return none;}
+g.useProgram(pr);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
+var U={};['R','T','F','S','K','Q','H','D','C0','C1','C2','C3','C4','C5'].forEach(function(k){U[k]=g.getUniformLocation(pr,k);});
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,dot=3,scale=look===1?1/dot:1,lamp=null,flare=0,goal=0,last=0,slow=0,t=20,asked=0;
+if(look===1){c.style.imageRendering='pixelated';document.documentElement.classList.add('lit');}
+/* the fluid: a small grid of air (stable fluids: carried along, kept from piling up, curls kept alive). The pointer gives the air its own
+   speed where it passes; every point of the fog remembers how far the air has carried it (moved) and drifts back over a few seconds.
+   Lengths are in screen heights. Needs WebGL 2 with half-float drawing; without it the fog just isn't pushed. */
+var still=g.createTexture();g.bindTexture(g.TEXTURE_2D,still);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,1,1,0,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);
+var fluid=(function(){
+  if(calm||!two||!(g.getExtension('EXT_color_buffer_float')||g.getExtension('EXT_color_buffer_half_float')))return null;
+  var N=112,w=0,h=N,asp=1,HEAD='precision highp float;varying vec2 v;uniform vec2 px;uniform sampler2D a,b;uniform float dt,asp;uniform vec4 q,f;\n';
+  function prog(src){var o=g.createProgram();g.attachShader(o,sh(g.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}'));g.attachShader(o,sh(g.FRAGMENT_SHADER,HEAD+src));g.bindAttribLocation(o,0,'p');g.linkProgram(o);
+    var l={};['px','a','b','dt','asp','q','f'].forEach(function(k){l[k]=g.getUniformLocation(o,k);});return{o:o,l:l};}
+  var P;
+  try{P={
+    // a stroke from q.xy to q.zw at speed f.xy, f.z wide: the air there takes the hand's speed
+    push:prog('void main(){vec2 s=vec2(asp,1),p=v*s,A=q.xy*s,B=q.zw*s,d=B-A;float t=clamp(dot(p-A,d)/max(dot(d,d),1e-6),0.,1.);vec2 e=p-A-d*t;float k=exp(-dot(e,e)/(f.z*f.z));vec4 c=texture2D(a,v);gl_FragColor=vec4(mix(c.xy,f.xy,k*f.w),0,1);}'),
+    // a tap: uneven puffs going out, which roll up into curls
+    puff:prog('void main(){vec2 e=(v-q.xy)*vec2(asp,1);float l=length(e),n=atan(e.y,e.x);vec2 o=e/(l+.001);float k=exp(-pow((l-.07)/.06,2.));gl_FragColor=vec4(texture2D(a,v).xy+o*k*(.55+.6*sin(n*3.+q.z)+.35*sin(n*5.-q.z*2.))*f.x,0,1);}'),
+    carry:prog('void main(){vec2 u=texture2D(a,v).xy;gl_FragColor=vec4(texture2D(a,v-u*dt/vec2(asp,1)).xy*exp(-dt*.75),0,1);}'),
+    curl:prog('float w(vec2 o){vec2 c=v+o*px;return texture2D(a,c+vec2(px.x,0)).y-texture2D(a,c-vec2(px.x,0)).y-texture2D(a,c+vec2(0,px.y)).x+texture2D(a,c-vec2(0,px.y)).x;}void main(){float c=w(vec2(0));vec2 n=vec2(abs(w(vec2(1,0)))-abs(w(vec2(-1,0))),abs(w(vec2(0,1)))-abs(w(vec2(0,-1))));n/=length(n)+1e-4;vec2 u=texture2D(a,v).xy+vec2(n.y,-n.x)*c*dt*4.;gl_FragColor=vec4(clamp(u,-3.,3.),0,1);}'),
+    div:prog('void main(){float d=texture2D(a,v+vec2(px.x,0)).x-texture2D(a,v-vec2(px.x,0)).x+texture2D(a,v+vec2(0,px.y)).y-texture2D(a,v-vec2(0,px.y)).y;gl_FragColor=vec4(d*.5,0,0,1);}'),
+    press:prog('void main(){float s=texture2D(a,v+vec2(px.x,0)).x+texture2D(a,v-vec2(px.x,0)).x+texture2D(a,v+vec2(0,px.y)).x+texture2D(a,v-vec2(0,px.y)).x;gl_FragColor=vec4((s-texture2D(b,v).x)*.25,0,0,1);}'),
+    free:prog('void main(){vec2 n=vec2(texture2D(b,v+vec2(px.x,0)).x-texture2D(b,v-vec2(px.x,0)).x,texture2D(b,v+vec2(0,px.y)).x-texture2D(b,v-vec2(0,px.y)).x);gl_FragColor=vec4(texture2D(a,v).xy-n*.5,0,1);}'),
+    // the fog itself: moved with the air, thinned where it is rushing, healing slowly
+    drag:prog('void main(){vec2 u=texture2D(b,v).xy;vec2 o=v-u*dt/vec2(asp,1);vec4 m=mix(texture2D(a,o),(texture2D(a,o+vec2(px.x,0)*1.5)+texture2D(a,o-vec2(px.x,0)*1.5)+texture2D(a,o+vec2(0,px.y)*1.5)+texture2D(a,o-vec2(0,px.y)*1.5))*.25,min(1.,dt*26.));m.xy=(m.xy+u*dt)*exp(-dt*.38);float l=length(m.xy);m.xy*=min(1.,.5/max(l,1e-4));m.z=min(.42,m.z*exp(-dt*.8)+max(0.,length(u)-.1)*dt*1.1);gl_FragColor=vec4(m.xyz,1);}')
+  };}catch(e){console.warn('fluid:',e.message);return null;}
+  var fb=g.createFramebuffer(),air,fog,prs,dv;
+  function tex(){var t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA16F,w,h,0,g.RGBA,g.HALF_FLOAT,null);[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]].forEach(function(x){g.texParameteri(g.TEXTURE_2D,x[0],x[1]);});return t;}
+  function fit(){var nw=Math.max(24,Math.round(N*innerWidth/innerHeight));asp=innerWidth/innerHeight;if(nw===w)return;[air,fog,prs].forEach(function(x){if(x)x.forEach(function(t){g.deleteTexture(t);});});if(dv)g.deleteTexture(dv);w=nw;air=[tex(),tex()];fog=[tex(),tex()];prs=[tex(),tex()];dv=tex();}
+  function run(p,out,a,b,q,f,dt){g.useProgram(p.o);g.bindFramebuffer(g.FRAMEBUFFER,fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,out,0);g.viewport(0,0,w,h);
+    g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,b||still);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,a);g.uniform1i(p.l.a,0);g.uniform1i(p.l.b,1);g.uniform2f(p.l.px,1/w,1/h);g.uniform1f(p.l.asp,asp);g.uniform1f(p.l.dt,dt||0);
+    if(q)g.uniform4f(p.l.q,q[0],q[1],q[2],q[3]);if(f)g.uniform4f(p.l.f,f[0],f[1],f[2],f[3]);g.drawArrays(g.TRIANGLES,0,3);}
+  function flip(x){x.reverse();}
+  fit();g.bindFramebuffer(g.FRAMEBUFFER,fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,air[0],0);if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)return null;
+  var at={},puffs=[],busy=0;   // busy: seconds of settling left, so an untouched page costs nothing extra
+  return{
+    fit:fit,moved:function(){return fog[0];},
+    move:function(x,y,id){x/=innerWidth;y=1-y/innerHeight;var o=at[id];if(!o)at[id]={x:x,y:y,px:x,py:y};else{o.x=x;o.y=y;}busy=9;},
+    tap:function(x,y,id){x/=innerWidth;y=1-y/innerHeight;at[id]={x:x,y:y,px:x,py:y};puffs.push([x,y,Math.random()*6.3,0]);busy=9;},
+    lift:function(){at={};},
+    step:function(dt){
+      if(busy<=0||!dt)return;busy-=dt;
+      Object.keys(at).forEach(function(k){var o=at[k],vx=(o.x-o.px)*asp/dt,vy=(o.y-o.py)/dt,l=Math.hypot(vx,vy);if(l<.01)return;var m=Math.min(1,1.9/l);
+        run(P.push,air[1],air[0],null,[o.px,o.py,o.x,o.y],[vx*m*.62,vy*m*.62,.12,.6]);flip(air);o.px=o.x;o.py=o.y;});
+      puffs.forEach(function(q){run(P.puff,air[1],air[0],null,q,[3.2,0,0,0]);flip(air);});puffs=[];
+      run(P.carry,air[1],air[0],null,null,null,dt);flip(air);run(P.curl,air[1],air[0],null,null,null,dt);flip(air);
+      run(P.div,dv,air[0]);for(var i=0;i<14;i++){run(P.press,prs[1],prs[0],dv);flip(prs);}
+      run(P.free,air[1],air[0],prs[0]);flip(air);run(P.drag,fog[1],fog[0],air[0],null,null,dt);flip(fog);
+    }
+  };
+})();
+var now=[.61,.89,.22,.13,.72,.68,.14,.24,.92,.42,.08,.95,.93,1,.84,.59,.94,.75],then=now.slice();   // the fog's four and the light's two, and what they are turning into
+function size(){
+  if(look===1){c.width=Math.ceil(innerWidth/dot);c.height=Math.ceil(innerHeight/dot);c.style.width=c.width*dot+'px';c.style.height=c.height*dot+'px';}
+  else{c.width=Math.max(2,innerWidth*scale|0);c.height=Math.max(2,innerHeight*scale|0);}
+  if(fluid)fluid.fit();if(calm)draw(0);}
+function draw(d){t+=d;flare+=(goal-flare)*Math.min(1,d*4);var i;if(fluid)fluid.step(Math.min(d,1/30));
+  g.useProgram(pr);g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,c.width,c.height);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,fluid?fluid.moved():still);g.uniform1i(U.D,0);
+  for(i=0;i<18;i++)now[i]+=(then[i]-now[i])*(d?Math.min(1,d*2.2):1);
+  var b=(lamp=lamp||document.getElementById('glow')).getBoundingClientRect();g.uniform3f(U.H,(b.left+b.width/2)/innerWidth,1-(b.top+b.height/2)/innerHeight,Math.max(.05,b.height/2/innerHeight));g.uniform1f(U.Q,15);
+  for(i=0;i<6;i++)g.uniform3f(U['C'+i],now[i*3],now[i*3+1],now[i*3+2]);
+  g.uniform2f(U.R,c.width,c.height);g.uniform1f(U.T,t);g.uniform1f(U.F,flare);g.uniform1f(U.S,scale);g.uniform1f(U.K,look);g.drawArrays(g.TRIANGLES,0,3);}
+function frame(n){asked=0;if(document.hidden)return;var d=Math.min(.1,(n-last)/1000);last=n;draw(d);
+  slow=d>.03?slow+1:Math.max(0,slow-1);if(slow>40&&scale>.3){if(look===1)dot++;scale*=.7;slow=0;size();}go();}
+function go(){if(!asked&&!calm)asked=requestAnimationFrame(frame);}
+addEventListener('resize',size);document.addEventListener('visibilitychange',go);
+addEventListener('pointermove',function(e){if(fluid)fluid.move(e.clientX,e.clientY,e.pointerId);},{passive:true,capture:true});
+addEventListener('pointerdown',function(e){if(fluid)fluid.tap(e.clientX,e.clientY,e.pointerId);},{passive:true,capture:true});
+document.documentElement.addEventListener('pointerleave',function(){if(fluid)fluid.lift();});
+size();go();
+return{flare:function(y){goal=y?1:0;},colours:function(c){then=[].concat.apply([],c);if(calm)draw(0);}};
+})();
+</script>
 <script>
 (function(){
 'use strict';
-var $=function(id){return document.getElementById(id);},tool=$('tool');
-var VISIT=GrugVisit.v,visitStep=GrugVisit.step,rtmDbSet=GrugVisit.dbSet;   // the visit line: /skins/visit.js
-var CALM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,TOUCH=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
-VISIT.tabs.skins=1;visitStep('skins');
-
-/* ---------- little helpers ---------- */
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function faces(u,v,w,h,d){return{top:[u+d,v,w,d],bottom:[u+d+w,v,w,d],right:[u,v+d,d,h],front:[u+d,v+d,w,h],left:[u+d+w,v+d,d,h],back:[u+2*d+w,v+d,w,h]};}
-var BOX={head:[0,0,8,8,8],hat:[32,0,8,8,8],body:[16,16,8,12,4],jacket:[16,32,8,12,4],rarm:[40,16,4,12,4],rsleeve:[40,32,4,12,4],larm:[32,48,4,12,4],lsleeve:[48,48,4,12,4],rleg:[0,16,4,12,4],rpants:[0,32,4,12,4],lleg:[16,48,4,12,4],lpants:[0,48,4,12,4]};
-function renderIso(tex,s,slim){
-  s=s||8;var k=s/2,c=document.createElement('canvas');c.width=19*s;c.height=37*s;
-  var g=c.getContext('2d');g.imageSmoothingEnabled=false;
-  var ox=s*.5,oy=4.5*s,B=Object.assign({},BOX);
-  if(slim){B.rarm=[40,16,3,12,4];B.rsleeve=[40,32,3,12,4];B.larm=[32,48,3,12,4];B.lsleeve=[48,48,3,12,4];}
-  function face(f,m,dark){g.setTransform(m[0],m[1],m[2],m[3],m[4],m[5]);g.drawImage(tex,f[0],f[1],f[2],f[3],0,0,f[2],f[3]);if(dark){g.fillStyle=dark;g.fillRect(0,0,f[2],f[3]);}}
-  function box(b,px,py,over){var b0=B[b],F=faces(b0[0],b0[1],b0[2],b0[3],b0[4]),w=b0[2],d=b0[4],X=ox+px*s,Y=oy+py*s;
-    face(F.left,[k,-k,0,s,X+w*s,Y],over?0:'rgba(0,0,0,.22)');
-    face(F.top,[s,0,-k,k,X+d*k,Y-d*k],over?0:'rgba(255,255,255,.08)');
-    face(F.front,[s,0,0,s,X,Y],0);}
-  var ax=slim?1:0;
-  [['rarm',ax,8,'rsleeve'],['rleg',4,20,'rpants'],['lleg',8,20,'lpants'],['body',4,8,'jacket'],['larm',12,8,'lsleeve'],['head',4,0,'hat']].forEach(function(p){box(p[0],p[1],p[2]);box(p[3],p[1],p[2],1);});
-  g.setTransform(1,0,0,1,0,0);return c;
+var $=function(id){return document.getElementById(id);},B=document.body,hero=$('hero'),app=$('app');
+var CALM=matchMedia('(prefers-reduced-motion: reduce)').matches,TOUCH=matchMedia('(pointer: coarse)').matches;
+var API=(new URLSearchParams(location.search).get('api')||(/(^|\.)grugdigital\.com$|\.pages\.dev$/.test(location.hostname)?'':'https://grugdigital.com'))+'/api/roblox';
+var arms='default',res=128,now=null;   // now: the skin on the stage { pic, name, base: the converter's skins, tone(): the same on another skin tone, own, head }
+var VISIT=GrugVisit.v;VISIT.tabs.skins=1;GrugVisit.step('skins');   // the visit line: /skins/visit.js
+var HERE='/skins/experimental/',KIT=null,edit=null;
+var wait=function(ms){return new Promise(function(ok){setTimeout(ok,ms);});};
+var cnv=function(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+// what went wrong, in red in the box itself; then the box is empty again
+function bad(i,words){
+  clearTimeout(i.t);i.value=words;i.readOnly=true;i.classList.remove('bad');void i.offsetWidth;i.classList.add('bad');$('say').textContent=words;
+  var end=function(){if(!i.readOnly)return;clearTimeout(i.t);i.readOnly=false;i.classList.remove('bad');i.value='';i.removeEventListener('keydown',end);i.removeEventListener('pointerdown',end);$('say').textContent='';};
+  i.t=setTimeout(end,1900);i.addEventListener('keydown',end);i.addEventListener('pointerdown',end);
 }
-function loadImg(src){return new Promise(function(ok){var im=new Image();im.onload=function(){ok(im);};im.onerror=function(){ok(null);};im.src=src;});}
-function toCanvas(im){var c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);return c;}
+['contextmenu','dragstart'].forEach(function(n){addEventListener(n,function(e){if(!(e.target.closest&&e.target.closest('input')))e.preventDefault();});});
 
-/* ---------- the converter ----------
-   A username → /api/roblox (what they wear) → the converter's own engine in a hidden frame (/skins/engine/) → the skin
-   at x8 (64 x 64, "Standard") and x16 (128 x 128, "HD"). Nothing is kept but the last result, for this tab, so coming back
-   from the editor finds it ('grug.rtm.last'). */
-var RTM_API=(new URLSearchParams(location.search).get('api')||(/(^|\.)grugdigital\.com$|\.pages\.dev$/.test(location.hostname)?'':'https://grugdigital.com'))+'/api/roblox';
-var RTM={res:64,out:null,name:'',user:'',avatar:'',items:false,example:false},rtmEngine=null;
+/* ---------- the converter: the /skins/ engine with skin tones, in a hidden frame ---------- */
+var eng=null,queue=Promise.resolve();
 function engine(){
-  if(!rtmEngine)rtmEngine=new Promise(function(ok,no){var f=document.createElement('iframe');f.src='/skins/engine/';f.title='Converter';f.setAttribute('aria-hidden','true');f.tabIndex=-1;
+  if(!eng)eng=new Promise(function(ok,no){var f=document.createElement('iframe');f.src=HERE+'engine/';f.title='Converter';f.setAttribute('aria-hidden','true');f.tabIndex=-1;
     f.style.cssText='position:fixed;width:300px;height:300px;left:-10000px;top:0;border:0;visibility:hidden';
-    f.onload=function(){var w=f.contentWindow;if(!w.grugRtm)return no(new Error('engine'));Promise.resolve(w.grugRtmReady).then(function(){ok(w);});};f.onerror=no;document.body.appendChild(f);});
-  return rtmEngine;
+    f.onload=function(){var w=f.contentWindow;if(!w.grugRtm)return no(new Error('engine'));Promise.resolve(w.grugRtmReady).then(function(){ok(w);});};f.onerror=no;B.appendChild(f);});
+  return eng;
 }
-var engineQ=Promise.resolve();
-function engineDo(fn){var p=engineQ.then(function(){return engine();}).then(fn);engineQ=p.catch(function(){});return p;}
+function convert(d){var p=queue.then(engine).then(function(w){return w.grugRtm({items:d.items||[],body:d.body||null});});queue=p.catch(function(){});return p;}
+function loadImg(src){return new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i);};i.onerror=no;i.src=src;});}
+/* a player: the avatar picture first (it shows while the skin is being made), then the skin */
+function ask(q){
+  if(q.shirt)return Promise.resolve(q);
+  var c=new AbortController(),t=setTimeout(function(){c.abort();},20000);   // no answer at all: say so, and don't ask twice
+  return fetch(API+'?user='+encodeURIComponent(q),{signal:c.signal}).then(function(r){return r.json();}).catch(function(){return{error:c.signal.aborted?'slow':'roblox'};}).then(function(d){clearTimeout(t);return d;});
+}
+function player(q){
+  return ask(q).then(function(d){return d.error==='roblox'?wait(1200).then(function(){return ask(q);}):d;}).then(function(d){   // busy: once more
+    if(d.error)throw Object.assign(new Error(d.error),{say:d.error==='notfound'?'Player not found':d.error==='name'?'Check the name':'Roblox is busy'});
+    var pic=fetch(d.user.avatar||d.user.headshot,{mode:'cors',credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){var u=URL.createObjectURL(b);return loadImg(u).then(function(i){return trim(i);});}).catch(function(){return null;});
+    var out=convert(d).then(function(o){return sheets(o).then(function(b){return{base:b,clothes:o.clothes,tone:function(color){var p=queue.then(function(){return o.tone(color);}).then(sheets);queue=p.catch(function(){});return p;}};});});
+    out.catch(function(){});
+    return{name:d.user.name,id:d.user.id,face:d.user.avatar||d.user.headshot||'',pic:pic,out:out};
+  });
+}
+function sheets(o){return Promise.all([64,128].map(function(r){return loadImg(o[r]).then(function(i){var c=cnv(r,r);c.getContext('2d').drawImage(i,0,0);return c;});}))
+  .then(function(c){return{64:{'default':c[0],slim:slim(c[0])},128:{'default':c[1],slim:slim(c[1])}};});}
+// the picture without its empty edges, so the avatar is as tall as the skin it turns into
+function trim(im){
+  var w=im.width,h=im.height,c=cnv(w,h),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
+  var a=g.getImageData(0,0,w,h).data,x0=w,y0=h,x1=0,y1=0;
+  for(var y=0;y<h;y+=2)for(var x=0;x<w;x+=2)if(a[(y*w+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  if(x1<=x0)return c;var o=cnv(x1-x0+2,y1-y0+2);o.getContext('2d').drawImage(c,-x0,-y0);return o;
+}
+/* 4 pixel arms → 3 pixel arms: the same picture with each arm's top, bottom, front and back a quarter narrower, laid out where
+   Minecraft's slim model looks for them */
+function slim(src){
+  var s=src.width/64,c=cnv(src.width,src.height),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(src,0,0);
+  [[40,16],[40,32],[32,48],[48,48]].forEach(function(p){var u=p[0],v=p[1];g.clearRect(u*s,v*s,16*s,16*s);
+    [[4,0,4,4,4,3],[8,0,4,4,7,3],[0,4,4,12,0,4],[4,4,4,12,4,3],[8,4,4,12,7,4],[12,4,4,12,11,3]].forEach(function(f){
+      g.drawImage(src,(u+f[0])*s,(v+f[1])*s,f[2]*s,f[3]*s,(u+f[4])*s,(v+f[1])*s,f[5]*s,f[3]*s);});});
+  return c;
+}
 
-/* the 3D skin: one viewer, reused */
-var view=null;
-function show3d(tex,face){   // face: a new skin starts from the front
-  GrugStage.skin(tex.toDataURL());if(GrugStage.live)return;   // the one in the world wears it; until that is up, this preview
-  var st=$('rtmStage');
-  if(view){try{view.loadSkin(tex,{model:'default'});if(face)view.playerWrapper.rotation.y=-.35;return;}catch(e){}}
-  st.textContent='';
-  try{
-    var cv=document.createElement('canvas');st.appendChild(cv);
-    view=new skinview3d.SkinViewer({canvas:cv,width:st.clientWidth,height:st.clientHeight});
-    view.loadSkin(tex,{model:'default'});view.fov=40;view.zoom=.84;view.autoRotate=!CALM;view.autoRotateSpeed=.5;view.playerWrapper.rotation.y=-.35;
-    view.controls.enableZoom=false;view.controls.enablePan=false;
-    if(!CALM){view.animation=new skinview3d.WalkingAnimation();view.animation.speed=.7;}
-    new ResizeObserver(function(){view.width=st.clientWidth;view.height=st.clientHeight;}).observe(st);
-  }catch(e){   // no WebGL: a flat picture
-    view=null;st.textContent='';var im=document.createElement('img');im.alt='';im.src=renderIso(tex,12).toDataURL();im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:1rem';st.appendChild(im);
-  }
+/* ---------- the head: heads/heads.js ---------- */
+var HEADS=import(HERE+'heads/heads.js').then(function(k){
+  KIT=k;edit=k.panel($('heads'),{icon:function(n){return GRUG.icon(n);},wear:headed});edit.size(res);$('heads').hidden=false;place(false);
+}).catch(function(e){console.error(e);});   // without it the page is the live one: a plain head
+// what is worn: the converter's skin with the head on it. .skin: the exact pixels, for the file
+function skinNow(r){
+  var c=now.base[r||res][arms];if(!KIT||!now.head)return c;
+  var s=KIT.put(c,arms==='slim',now.head),o=cnv(s.size,s.size);o.getContext('2d').putImageData(new ImageData(s.rgba,s.size,s.size),0,0);o.skin=s;return o;
 }
-GrugStage.onlive(function(){if(view){view.renderPaused=true;view.autoRotate=false;}});
-/* turning the one in the world: drag across the box */
-(function(){var st=$('rtmStage'),x=0,on=false;
-  st.addEventListener('pointerdown',function(e){if(!GrugStage.live)return;on=true;x=e.clientX;try{st.setPointerCapture(e.pointerId);}catch(err){}});
-  st.addEventListener('pointermove',function(e){if(on){GrugStage.drag(e.clientX-x);x=e.clientX;}});
-  ['pointerup','pointercancel'].forEach(function(n){st.addEventListener(n,function(){on=false;});});
-})();
+// the panel changed the head. Another skin tone: the hands and all other bare skin follow, the clothes stay
+function headed(h,part){
+  var p=now,to=h.skin;if(!p)return;p.head=h;wear();move(part);
+  if(to===p.on)return;p.on=to;
+  clearTimeout(p.t);p.t=setTimeout(function(){p.tone(to===p.own?null:to).then(function(b){if(now!==p||p.on!==to)return;p.base=b;edit.base(b);wear();}).catch(function(e){console.error(e);});},120);
+}
+function pop(){hero.classList.remove('pop');void hero.offsetWidth;hero.classList.add('pop');setTimeout(function(){hero.classList.remove('pop');},650);}
 
-/* ---------- what is on screen ---------- */
-var STALE=false,MODE='avatar';   // avatar: a username; clothes: a catalog link or picture
-function setMode(m){
-  if(m!==MODE){MODE=m;$('rtmForm').u.value='';}
-  var c=m==='clothes',u=$('rtmForm').u,ph=c?'Paste a catalog link':'Your Roblox username';
-  document.querySelectorAll('#rtmMode button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.m===m));});
-  u.placeholder=ph;u.setAttribute('aria-label',ph);
-  $('rtmTry').hidden=c;$('rtmTryClothes').hidden=!c;$('rtmAsk').hidden=true;
-  if(c)demoStop();
-  goWord();paintIn();
+/* ---------- the 3D skin ---------- */
+var view=null,W=0,H=0,FACE=-.4;
+try{
+  var vc=document.createElement('canvas');$('skin').appendChild(vc);
+  view=new skinview3d.SkinViewer({canvas:vc,width:400,height:500});view.fov=32;view.zoom=.86;
+  view.controls.enablePan=false;view.controls.zoomSpeed=2.4;view.controls.minDistance=24;view.controls.maxDistance=110;view.controls.enabled=false;view.autoRotateSpeed=.6;
+}catch(e){view=null;}
+function wear(){if(!now||!now.base)return;var c=skinNow();
+  if(view)view.loadSkin(c,{model:arms});
+  else if(KIT&&c.skin)solid(c.skin);
+  else{var k=$('skin');k.textContent='';var f=flat(c);f.style.cssText='position:absolute;left:50%;top:8%;height:84%;transform:translateX(-50%);image-rendering:pixelated';k.appendChild(f);}}
+// no WebGL: the same skin in 3D, drawn by heads/render3d.js. A drag turns it
+var turn=FACE,flatCv=null,drag=null;
+function solid(s){
+  if(!flatCv||!flatCv.isConnected){flatCv=document.createElement('canvas');flatCv.style.cssText='position:absolute;left:50%;top:0;height:100%;width:auto;transform:translateX(-50%);cursor:grab;touch-action:none';
+    $('skin').textContent='';$('skin').appendChild(flatCv);
+    flatCv.onpointerdown=function(e){drag=[e.clientX,turn];this.setPointerCapture(e.pointerId);};flatCv.onpointerup=flatCv.onpointercancel=function(){drag=null;};
+    flatCv.onpointermove=function(e){if(!drag)return;turn=drag[1]-(e.clientX-drag[0])*.012;if(!this.t)this.t=requestAnimationFrame(function(){flatCv.t=0;KIT.figure(flatCv,flatCv.s,arms==='slim',turn);});};}
+  flatCv.s=s;KIT.figure(flatCv,s,arms==='slim',turn);
 }
-var BUSY=false;
-function goWord(){$('rtmGo').querySelector('span').textContent=BUSY?'Making…':MODE==='clothes'?'Add':'Make my skin';}
-function rtmBusy(on){BUSY=on;$('rtmGo').disabled=on;tool.classList.toggle('is-busy',on);tool.setAttribute('aria-busy',String(on));goWord();}
-function paintIn(){
-  var c=MODE==='clothes',has=!!RTM.out&&(!c||RTM.items)&&!!RTM.avatar,av=$('rtmAv'),n=$('rtmName');
-  av.hidden=!has;if(has&&av.getAttribute('src')!==RTM.avatar)av.src=RTM.avatar;
-  $('rtmIn').classList.toggle('is-empty',!has&&!c);
-  $('rtmDrop').hidden=!c;$('rtmDrop').classList.toggle('is-more',c&&has);$('rtmDrop').querySelector('.g-btn').textContent=c&&has?'Add a picture':'Choose a picture';
-  n.hidden=!has||c||RTM.items;n.textContent=RTM.name;
+// and before the heads are loaded: its front, flat
+function flat(t){var s=t.width/64,S=t.width/8,k=S/s,a=arms==='slim'?3:4,c=cnv(16*S,32*S),g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  [[8,8,8,8,4,0],[40,8,8,8,4,0],[20,20,8,12,4,8],[44,20,a,12,4-a,8],[36,52,a,12,12,8],[4,20,4,12,4,20],[20,52,4,12,8,20]].forEach(function(p){g.drawImage(t,p[0]*s,p[1]*s,p[2]*s,p[3]*s,p[4]*S,p[5]*S,p[2]*S,p[3]*S);});return c;}
+function still(){if(!view)return;view.animation=null;doing=null;off={};view.playerObject.position.y=0;view.playerObject.rotation.y=0;view.autoRotate=false;view.playerObject.resetJoints&&view.playerObject.resetJoints();view.resetCameraPose();view.playerWrapper.rotation.y=FACE;}
+/* a very slow walk on the spot, and a short move when a part changes (MOVES). The move only adds to the walk, and the joints ease towards it, so
+   a new one can start at any moment and it always comes back to the walk */
+var MOVES=(function(){var P=Math.PI,s=Math.sin;return{   // u: 0 to 1, w: up and down again. h: head, r and l: the arms (x forward and up, z out), y: off the ground, turn: the whole body
+  skin:function(u,w){return{turn:.45*s(4*P*u)*w,rz:.55*w,lz:.55*w};},
+  hair:function(u,w){return{hy:.6*s(4*P*u)*w,hz:.12*s(4*P*u+1)*w};},
+  color:function(u,w){return{hz:.34*s(2*P*u)*w,hx:-.2*w,y:.8*w};},
+  eyes:function(u,w){return{hx:.24*w,hy:.45*s(2*P*u)*w};},
+  mouth:function(u,w){return{hx:.34*s(4*P*u)*w,y:.5*w};},
+  hat:function(u,w){return{y:2.6*w,rx:2.7*w,hx:-.14*w};},
+  glasses:function(u,w){return{rx:2.05*w,rz:-.22*w,hx:-.2*w};},
+  neck:function(u,w){return{hx:-.28*w,rz:.4*w,lz:.4*w,y:1.4*w};},
+  '':function(u,w){return{y:4.4*w,turn:2*P*(u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2),rx:2.6*w,lx:2.6*w};}
+};})(),doing=null,off={};
+function move(part){if(!view||CALM||!MOVES[part])return;if(off.turn)off.turn-=2*Math.PI*Math.round(off.turn/(2*Math.PI));doing={f:MOVES[part],t:0,ms:part?.55:.75};}
+function walk(p,t,dt){
+  var a=t*2.3,k=p.skin,g={};dt=Math.min(dt,.05);
+  if(doing){doing.t+=dt/doing.ms;if(doing.t>=1){doing=null;if(off.turn)off.turn-=2*Math.PI*Math.round(off.turn/(2*Math.PI));}else g=doing.f(doing.t,Math.sin(doing.t*Math.PI));}
+  ['turn','y','hx','hy','hz','rx','lx','rz','lz'].forEach(function(n){off[n]=(off[n]||0)+((g[n]||0)-(off[n]||0))*(1-Math.exp(-dt*24));});
+  k.leftLeg.rotation.x=.42*Math.sin(a);k.rightLeg.rotation.x=-.42*Math.sin(a);
+  k.leftArm.rotation.x=-.34*Math.sin(a)-off.lx;k.rightArm.rotation.x=.34*Math.sin(a)-off.rx;k.leftArm.rotation.z=.05+.02*Math.sin(t*1.7)+off.lz;k.rightArm.rotation.z=-.05-.02*Math.sin(t*1.7)-off.rz;
+  k.head.rotation.x=.03*Math.sin(a*2)+off.hx;k.head.rotation.y=.07*Math.sin(a*.5)+off.hy;k.head.rotation.z=off.hz;
+  p.position.y=.22*Math.abs(Math.cos(a))+off.y;p.rotation.y=off.turn;
 }
-var SHOWN=null;
-function rtmShow(){
-  var o=RTM.out;if(!o)return;
-  tool.setAttribute('data-has','');tool.toggleAttribute('data-mine',!RTM.example);
-  document.querySelectorAll('#rtmRes button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.r===RTM.res));});
-  $('fitJava').classList.toggle('is-off',RTM.res===128);$('fitJava').setAttribute('aria-hidden',String(RTM.res===128));
-  paintIn();markEx();
-  var src=o[RTM.res];
-  loadImg(src).then(function(im){if(im&&RTM.out[RTM.res]===src){show3d(toCanvas(im),o!==SHOWN);SHOWN=o;}});
-}
-/* a skin the visitor asked for pops and says Ready (and comes into view, on a screen too short for the whole page) */
-function rtmReveal(){
-  var out=$('rtmOut'),r=out.getBoundingClientRect();
-  out.classList.remove('is-new');void out.offsetWidth;out.classList.add('is-new');
-  clearTimeout(rtmReveal.t);rtmReveal.t=setTimeout(function(){out.classList.remove('is-new');},3600);
-  if(r.top<0||r.bottom>innerHeight)out.scrollIntoView({behavior:CALM?'auto':'smooth',block:'center'});
-}
-function toast(t){GRUG.toast(t,2600);}
+function alive(spin){if(!view||CALM)return;view.animation=new skinview3d.FunctionAnimation(walk);
+  if(!spin)return;var t0=performance.now(),mine=run;(function turn(t){if(mine!==run)return;var k=Math.min(1,Math.max(0,(t-t0)/1000)),e=1-Math.pow(1-k,3);view.playerWrapper.rotation.y=FACE+e*Math.PI*2;if(k<1)requestAnimationFrame(turn);else{view.playerWrapper.rotation.y=FACE;view.autoRotate=B.dataset.step==='start';}})(t0);}
 
-/* each skin made here goes to the staff's Discord channel (the owner's call, December 2026: he checks every one and may add
-   good ones to the converter's Skins): the Roblox username, the skin file and the player's Roblox picture, through
-   /api/hello. Only from grugdigital.com, never from a browser driven by a program (tests). See privacy.html#activity. */
-function rtmReport(how){
-  if(!/(^|\.)grugdigital\.com$/.test(location.hostname)||navigator.webdriver||!RTM.out)return;
-  try{fetch('/api/hello',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({made:{user:RTM.user,id:how==='item'?'':RTM.uid,res:64,avatar:how==='item'?'':RTM.avatar,from:how==='item'?'item':'user'},skin:RTM.out[64]}),keepalive:true}).catch(function(){});}catch(e){}
+/* ---------- where the stage is ---------- */
+function slot(){return document.querySelector('.s-'+B.dataset.step+' .slot');}
+function rect(el){var r=[0,0,el.offsetWidth,el.offsetHeight];while(el&&el!==app){r[0]+=el.offsetLeft;r[1]+=el.offsetTop;el=el.offsetParent;}return r;}   // offsets, so a screen's own movement doesn't count
+function place(glide){
+  var big=rect(document.querySelector('.s-look .slot')),w=app.offsetWidth,h=Math.max(160,big[3]);
+  if(w!==W||h!==H){W=w;H=h;hero.style.width=W+'px';hero.style.height=H+'px';if(view){view.width=W;view.height=H;}$('px').width=$('av').width=W;$('px').height=$('av').height=H;if(now&&now.pic)drawAv(now.pic);}
+  var r=rect(slot()),k=Math.min(r[3]/H,1.15);
+  hero.classList.toggle('glide',!!glide);
+  hero.style.transform='translate('+(r[0]+r[2]/2-W/2)+'px,'+(r[1]+r[3]/2-H/2)+'px) scale('+k+')';
 }
-// the skin's front, flat (head, body and arms, outer layer on top), as a small JPEG for the note's picture
-function skinBust(src){return loadImg(src).then(function(im){if(!im)return '';var c=document.createElement('canvas'),S=8;c.width=16*S;c.height=20*S;var g=c.getContext('2d');g.imageSmoothingEnabled=false;
-  g.fillStyle='#e8f2fb';g.fillRect(0,0,c.width,c.height);
-  var put=function(sx,sy,w,h,dx,dy){g.drawImage(im,sx,sy,w,h,dx*S,dy*S,w*S,h*S);};
-  put(8,8,8,8,4,0);put(40,8,8,8,4,0);put(20,20,8,12,4,8);put(20,36,8,12,4,8);put(44,20,4,12,0,8);put(44,36,4,12,0,8);put(36,52,4,12,12,8);put(52,52,4,12,12,8);
-  return c.toDataURL('image/jpeg',.85);});}
-function visitMade(how,user){
+new ResizeObserver(function(){place(false);}).observe(app);
+/* each screen is a step in the browser's history, so its Back button (and a phone's back swipe) goes one screen back, and the skin isn't lost */
+var AT=['start','look','get'];
+function step(s){
+  var d=AT.indexOf(s)-((history.state||{}).at||0);if(d>0)history.pushState({at:AT.indexOf(s)},'');else if(d<0)history.go(d);
+  B.dataset.step=s;if(view)view.controls.enabled=s!=='start';place(true);
+}
+addEventListener('popstate',function(e){
+  var s=AT[(e.state||{}).at||0],was=B.dataset.step;if(s===was||was==='start')return;   // Forward from the start: that skin is gone
+  if(s==='start')home();else step(s);
+});
+
+/* ---------- the fog takes the avatar's colours ----------
+   The strongest hues in the picture (skin tones count for less: everyone has one), each made bright enough to glow and never so bright that
+   the words are hard to read. One hue only: its neighbours join it. Nothing but black, white and grey: silver. */
+function hsl(h,s,l){var f=function(n){var k=(n+h*12)%12;return l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1));};return[f(0),f(8),f(4)];}
+function lamp(h,s,l){var c=hsl(((h%1)+1)%1,s,l),y=c[0]*.3+c[1]*.59+c[2]*.11,k=Math.min(1,.56/y);return c.map(function(v){return v*k;});}
+function colours(pic){
+  var c=cnv(48,48),g=c.getContext('2d',{willReadFrequently:true}),bins=[],all=0,i;for(i=0;i<24;i++)bins.push([0,0,0,0]);
+  g.drawImage(pic,0,0,48,48);var a=g.getImageData(0,0,48,48).data;
+  for(i=0;i<a.length;i+=4){if(a[i+3]<128)continue;all++;
+    var R=a[i]/255,G=a[i+1]/255,B2=a[i+2]/255,x=Math.max(R,G,B2),n=Math.min(R,G,B2),d=x-n;if(d<.09||x<.12)continue;
+    var h=(x===R?((G-B2)/d+6)%6:x===G?(B2-R)/d+2:(R-G)/d+4)/6,s=d/x,w=d*(h>.03&&h<.15&&s<.62?.25:1),b=bins[Math.floor(h*24)%24],t=h*6.2832;
+    b[0]+=w;b[1]+=Math.cos(t)*w;b[2]+=Math.sin(t)*w;b[3]+=s*w;}
+  bins=bins.map(function(b){return{w:b[0],h:(Math.atan2(b[2],b[1])/6.2832+1)%1,s:b[0]?b[3]/b[0]:0};}).sort(function(p,q){return q.w-p.w;});
+  var top=[],sum=0;bins.forEach(function(b){sum+=b.w;if(top.length<3&&b.w>all*.004&&top.every(function(o){var e=Math.abs(o.h-b.h);return Math.min(e,1-e)>.07;}))top.push(b);});
+  if(!top.length||sum<all*.012)return[lamp(.58,.18,.72),lamp(.6,.3,.5),lamp(.62,.35,.32),lamp(.68,.3,.36)];
+  var one=top[0],two=top[1]||{h:one.h+.07,s:one.s},three=top[2]||{h:(top[1]||one).h-.08,s:one.s},sat=function(b,k){return Math.max(.5,Math.min(.95,b.s*1.15))*k;};
+  return[lamp(one.h,sat(one,1),.56),lamp(two.h,sat(two,1),.46),lamp(three.h,sat(three,1),.36),lamp(one.h+.05,sat(one,.95),.32)];
+}
+function mood(pic){
+  try{var c=colours(pic),lit=[];['--g1','--g2'].forEach(function(k,i){var v=c[i],m=Math.max(v[0],v[1],v[2]),t=[.62,.3][i];lit.push(v.map(function(q){return q/m*(1-t)+t;}));B.style.setProperty(k,'rgb('+v.map(function(q){return Math.round((q/m*(1-t)+t)*255);}).join(',')+')');});GrugBack.colours(c.concat(lit));}catch(e){}
+}
+
+/* ---------- the magic: the avatar comes apart into pixels that fly together as the skin ---------- */
+var run=0,PAL=['#9BE338','#FFC833','#FF8FC2','#4FD8C4','#6C00FF'];
+function drawAv(p){var c=$('av'),g=c.getContext('2d');g.clearRect(0,0,W,H);if(!p)return;var k=Math.min(H*.8/p.height,W*.8/p.width);g.imageSmoothingQuality='high';g.drawImage(p,(W-p.width*k)/2,(H-p.height*k)/2,p.width*k,p.height*k);}
+function dots(src,cell){   // every filled cell of a W x H picture
+  var c=cnv(Math.ceil(W/cell),Math.ceil(H/cell)),g=c.getContext('2d',{willReadFrequently:true}),o=[];g.drawImage(src,0,0,c.width,c.height);
+  var a=g.getImageData(0,0,c.width,c.height).data;
+  for(var y=0;y<c.height;y++)for(var x=0;x<c.width;x++){var i=(y*c.width+x)*4;if(a[i+3]>110)o.push([x*cell,y*cell,a[i],a[i+1],a[i+2]]);}
+  return o;
+}
+function star(g,x,y,r){g.beginPath();for(var i=0;i<8;i++){var a=i*Math.PI/4,q=i%2?r*.28:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);}g.fill();}
+function magic(mine){
+  still();wear();
+  return wait(30).then(function(){
+    if(mine!==run)return;
+    var cell=Math.max(4,H/(TOUCH?70:95)),from=[],to=[];
+    if(!CALM&&view)try{from=dots($('av'),cell);view.playerWrapper.rotation.y=FACE;view.render();to=dots(view.canvas,cell);}catch(e){from=[];}
+    var done=function(){if(mine===run)B.classList.remove('busy');hero.classList.remove('is-av','magic');hero.classList.add('is-skin','pop');$('av').style.clipPath='';setTimeout(function(){hero.classList.remove('pop');},650);alive(true);};
+    if(!from.length||!to.length){done();return;}
+    var N=Math.max(from.length,to.length),mix=function(l){for(var i=l.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=l[i];l[i]=l[j];l[j]=t;}return l;},P=[],i;
+    var byY=function(a,b){return a[1]-b[1]+(a[0]-b[0])*.15;};
+    from=mix(from);to=mix(to);
+    for(i=from.length;i<N;i++)from.push(from[i%from.length]);for(i=to.length;i<N;i++)to.push(to[i%to.length]);
+    from.sort(byY);to.sort(byY);
+    for(i=0;i<N;i++){var s=Math.random();P.push({a:from[i],b:to[i],d:(1-from[i][1]/H)*.42+Math.random()*.06,r:s,w:(Math.random()-.5)*2,star:s<.05?PAL[i%PAL.length]:''});}
+    var burst=[];for(i=0;i<46;i++){var an=Math.random()*6.283;burst.push([Math.cos(an),Math.sin(an),.5+Math.random(),PAL[i%PAL.length],.5+Math.random()]);}
+    hero.classList.add('magic');GrugBack.flare(true);setTimeout(function(){GrugBack.flare(false);},1900);
+    var g=$('px').getContext('2d'),T=1750,E=700,t0=performance.now(),shown=false;
+    return new Promise(function(ok){
+      (function frame(){
+        if(mine!==run){g.clearRect(0,0,W,H);$('av').style.clipPath='';return ok();}
+        var t=(performance.now()-t0)/T;g.clearRect(0,0,W,H);
+        if(t<1.06){
+          $('av').style.clipPath='inset(0 0 '+Math.min(100,Math.max(0,t/.42*100))+'% 0)';
+          for(var i=0;i<N;i++){var p=P[i],k=(t-p.d)/.52;if(k<=0)continue;if(k>1)k=1;
+            var e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,u=Math.sin(k*Math.PI),ang=u*(1.1+p.r*.9),x=p.a[0]+(p.b[0]-p.a[0])*e,y=p.a[1]+(p.b[1]-p.a[1])*e,cx=x-W/2,cy=(y-H/2)*.35,sp=1+u*(.35+p.r*.9);
+            x=W/2+(cx*Math.cos(ang)-cy*Math.sin(ang))*sp+u*p.w*H*.05;y=y-u*H*(.05+p.r*.12)+u*cx*Math.sin(ang)*.3;
+            if(p.star&&k<1){g.fillStyle=p.star;star(g,x,y,cell*(1+u*2.2));}
+            else{g.fillStyle='rgb('+(p.a[2]+(p.b[2]-p.a[2])*e|0)+','+(p.a[3]+(p.b[3]-p.a[3])*e|0)+','+(p.a[4]+(p.b[4]-p.a[4])*e|0)+')';var z=cell*(1-u*.25)+.6;g.fillRect(x,y,z,z);}
+          }
+        }
+        if(t>=1&&!shown){shown=true;done();}
+        if(t>=1){var b=(performance.now()-t0-T)/E;if(b>=1){g.clearRect(0,0,W,H);return ok();}
+          var o=1-Math.pow(1-b,3);g.globalAlpha=1-b;burst.forEach(function(q){g.fillStyle=q[3];star(g,W/2+q[0]*o*q[2]*H*.42,H/2+q[1]*o*q[2]*H*.42,H*.022*q[4]*(1-b*.6));});g.globalAlpha=1;}
+        requestAnimationFrame(frame);
+      })();
+    });
+  });
+}
+/* one player on the stage: the picture, then the magic. mine: this run (a newer one stops it) */
+function perform(p,mine){
+  return p.pic.then(function(pic){
+    if(mine!==run)return;
+    hero.classList.remove('is-skin','is-av','magic');$('av').style.clipPath='';
+    return wait(hero.dataset.on?220:0).then(function(){
+      if(mine!==run)return;hero.dataset.on=1;now={pic:pic,name:p.name,id:p.id,face:p.face,base:null};drawAv(pic);if(pic)mood(pic);void hero.offsetWidth;hero.classList.add('is-av');
+      return Promise.all([p.out,wait(pic?1000:0),HEADS]);}).then(function(r){
+        if(mine!==run||!r)return;now.base=r[0].base;now.clothes=r[0].clothes;now.tone=r[0].tone;if(!now.pic)mood(now.base[64]['default']);
+        if(KIT)try{now.head=KIT.match(now.base[128]['default']);now.own=now.on=now.head.skin;if(B.dataset.step==='look')edit.start(now.base,now.head);}catch(e){console.error(e);now.head=null;}
+        return magic(mine);});
+  });
+}
+
+/* ---------- start: the examples (members of the Grug Digital Roblox group who opted in; never named) take turns ---------- */
+var EX=[3178843566,189466385,3200999956,1503347827,3597445370,1198723945,1427659174,3421592963],got={},at=-1;
+/* made-up avatars, in place of the examples when Roblox can't be reached (or with ?samples): their shirts and pants are the Clothing Maker's */
+var SAMPLES=[['full-stack','#c68a56'],['varsity','#f0c3a0'],['wizard','#e2ab7c'],['archer','#7b4b2c'],['street','#f4cfb2'],['king','#a8703f']].map(function(s){
+  var f=function(n){return '/skins/samples/'+s[0]+'-'+n+'.webp';},b={};['head','torso','rightArm','leftArm','rightLeg','leftLeg'].forEach(function(k){b[k]=s[1];});
+  return{id:s[0],shirt:1,face:f('face'),user:{name:'example',avatar:f('avatar')},items:[{type:'Shirt',thumb:f('shirt')},{type:'Pants',thumb:f('pants')}],body:b};});
+function example(x){var id=x.id||x;if(!got[id]){got[id]=player(x).then(function(p){p.name='example';return p;});got[id].catch(function(){delete got[id];});}return got[id];}
+function demo(){
+  var mine=++run;res=128;
+  (function next(fails){
+    if(mine!==run||fails>8)return;
+    if(document.hidden)return wait(800).then(function(){next(fails);});
+    at=(at+1)%EX.length;
+    example(EX[at]).then(function(p){return perform(p,mine).then(function(){if(mine===run)example(EX[(at+1)%EX.length]).catch(function(){});return wait(3400);});}).then(function(){next(0);},function(){wait(1500).then(function(){next(fails+1);});});
+  })(0);
+}
+function tiles(d){
+  var box=$('try');box.textContent='';var l=document.createElement('span');l.textContent='Try';box.appendChild(l);
+  EX.forEach(function(x){var u=x.face||d[x];if(!u)return;var b=document.createElement('button'),i=new Image();b.type='button';b.setAttribute('aria-label','Example player');i.alt='';i.crossOrigin='anonymous';i.referrerPolicy='no-referrer';i.src=u;b.appendChild(i);b.onclick=function(){make(example(x));};box.appendChild(b);});
+}
+function samples(){EX=SAMPLES;at=-1;tiles({});}
+if(/[?&]samples\b/.test(location.search))samples();
+else fetch(API+'?thumbs='+EX.join(',')).then(function(r){return r.json();}).then(function(d){if(!d.thumbs||!Object.keys(d.thumbs).length)throw 0;tiles(d.thumbs);}).catch(samples);
+
+/* ---------- a name → the big moment ---------- */
+function make(p){
+  var mine=++run;setRes(128);if(document.activeElement)document.activeElement.blur();
+  hero.classList.remove('is-skin','is-av','magic');B.classList.add('busy');step('look');hero.classList.add('magic');
+  p.then(function(q){return perform(q,mine);}).then(function(){if(mine!==run)return;B.classList.remove('busy');if(!now.clothes)GRUG.toast('No classic clothes',2600);made();},function(e){
+    if(mine!==run)return;console.error(e);B.classList.remove('busy');hero.classList.remove('magic');home();bad($('ask').u,e.say||'Roblox is busy');});
+}
+/* a skin the visitor asked for: counted in the visit note (the turns the examples take by themselves aren't), and, for a username, sent to the
+   staff's Discord channel (the owner's call: he checks every one). Only from grugdigital.com, never from a browser driven by a program */
+function made(){
+  var ex=now.name==='example',how=ex?'example':'username',c=skinNow(64),name=now.name,id=now.id,face=now.face;
   if(!VISIT.pick)VISIT.pick=how;else VISIT.conv++;
-  if(how==='item')VISIT.items++;
-  if(how==='username'&&user&&VISIT.users.indexOf(user)<0)VISIT.users.push(String(user));
-  if(RTM.out)skinBust(RTM.out[64]).then(function(u){if(u&&u.length<60000)VISIT.pic=u;});
+  if(!ex&&VISIT.users.indexOf(name)<0)VISIT.users.push(name);
+  var p=cnv(128,160),g=p.getContext('2d');g.fillStyle='#e8f2fb';g.fillRect(0,0,128,160);g.drawImage(flat(c),0,0);var u=p.toDataURL('image/jpeg',.85);if(u.length<60000)VISIT.pic=u;
+  if(ex||!/(^|\.)grugdigital\.com$/.test(location.hostname)||navigator.webdriver)return;
+  file(c).then(function(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result);};r.onerror=no;r.readAsDataURL(b);});}).then(function(png){
+    return fetch('/api/hello',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({made:{user:name,id:String(id||''),res:64,avatar:face,from:'user'},skin:png}),keepalive:true});}).catch(function(){});
 }
+function home(){B.classList.remove('busy');step('start');demo();if(!TOUCH&&!GrugSurvey.on)$('ask').u.focus({preventScroll:true});}
+var CATALOG=/roblox\.com\/(?:[a-z-]+\/)?(?:catalog|library)\/\d+/i;   // a piece of clothing, not a player: the page before this one does those
+$('ask').onsubmit=function(e){e.preventDefault();var q=this.u.value.trim();if(!q||this.u.readOnly)return;if(CATALOG.test(q))location.assign('/skins/classic/?u='+encodeURIComponent(q));else make(player(q));};
+// the pill: stretches out thin towards the other side, squashes tall against the wall, wobbles, rests
+function slide(right){
+  var i=document.querySelector('.arms .pill i');if(CALM||!i.animate)return;i.getAnimations().forEach(function(a){if(!a.transitionProperty)a.cancel();});
+  var f=function(near,far,y,o,e){var k={top:y,bottom:y,offset:o,easing:e||'ease-in-out'};k[right?'left':'right']=near;k[right?'right':'left']=far;return k;};
+  i.animate([f('0%','50%','0%',0,'cubic-bezier(.5,0,.8,.5)'),f('9%','14%','13%',.24,'cubic-bezier(.2,.5,.5,1)'),f('63%','-1.5%','-9%',.46),f('45%','1%','6%',.64),f('52%','-.5%','-3%',.82),f('50%','0%','0%',1)],{duration:620});
+}
+$('arms').onclick=function(e){
+  var b=e.target.closest('button');if(!b||b.dataset.a===arms)return;arms=b.dataset.a;this.dataset.a=arms;slide(arms==='slim');
+  this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));x.classList.remove('hop');});void b.offsetWidth;b.classList.add('hop');
+  if(hero.classList.contains('is-skin')){wear();pop();}
+};
+function setRes(r){res=r;if(edit)edit.size(r);$('res').dataset.r=r;$('res').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(+x.dataset.r===r));});$('fits').textContent=r===128?'Bedrock only':'Java and Bedrock';}
+$('res').onclick=function(e){var b=e.target.closest('button');if(!b)return;setRes(+b.dataset.r);wear();};
+document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){if(b.dataset.go==='start')home();else step(b.dataset.go);};});
 
-/* ---------- the itch.io survey (the owner's call, December 2026) ----------
-   People who come from the converter's itch.io page (the button and the Homepage link carry ?from=itch; a referrer from
-   itch.io or itch.zone counts too) are asked once, before anything else, why they came. It can't be skipped; they pick
-   one or more and press Continue. The answer is kept in this browser (grug.itch.survey) and goes in the visit note
-   (survey). One answer takes them to its place: the converter (here), skins, the minigames or the packs; more than
-   one, or Just curious, stays here. A second page then asks what they play (Roblox, Minecraft or Both, one tap, no
-   skipping), kept with the converter's own settings (grug.rtm.v1 → plays), so the converter and the notes know it. */
-var SURVEY=[['convert','Convert my Roblox avatar to a Minecraft skin','magic_wand','lime'],['skin','Looking for a Minecraft skin','person','yellow'],['play','Play a game','controller','blue'],['assets','Looking for game assets','box','teal'],['curious','Just curious','star','purple']];
-var SURVEY_ON=false;
-(function(){
-  var q=new URLSearchParams(location.search),itch=q.get('from')==='itch';
-  if(itch){q.delete('from');try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}catch(e){}}
-  try{if(/(^|\.)itch\.(io|zone)$/.test(new URL(document.referrer).hostname))itch=true;}catch(e){}
-  var done=null;try{done=JSON.parse(localStorage.getItem('grug.itch.survey')||'null');}catch(e){}
-  if(done&&Array.isArray(done.why))VISIT.survey=done.why;
-  if(!itch||(done&&done.why&&done.why.length))return;
-  SURVEY_ON=true;
-  var d=document.createElement('div');d.className='gs-survey';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','svH');
-  d.innerHTML='<div><span data-g-logo="lockup"></span><h1 id="svH">Why are you here?</h1><p>Pick all that fit</p><div class="gs-sv-opts">'+
-    SURVEY.map(function(o){return '<button type="button" data-v="'+o[0]+'" data-g-accent="'+o[3]+'" aria-pressed="false"><i data-g-icon="'+o[2]+'"></i>'+o[1]+'</button>';}).join('')+
-    '</div><button class="g-btn g-btn--ink g-btn--lg" id="svGo" disabled><i data-g-icon="arrow_right"></i>Continue</button></div>';
-  var put=function(){document.body.appendChild(d);document.documentElement.classList.add('gm-lock');if(window.GRUG)GRUG.hydrate(d);var f=d.querySelector('button');if(f)f.focus();};
-  if(document.body)put();else document.addEventListener('DOMContentLoaded',put);
-  var picked=function(){return [].slice.call(d.querySelectorAll('[aria-pressed=true]')).map(function(b){return b.dataset.v;});};
-  d.addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b||!d.querySelector('#svGo'))return;b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));d.querySelector('#svGo').disabled=!picked().length;});
-  d.addEventListener('keydown',function(e){if(e.key==='Escape')e.preventDefault();if(e.key==='Tab'){var f=[].slice.call(d.querySelectorAll('button:not([disabled])')),i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}}});
-  d.querySelector('#svGo').onclick=function(){
-    var why=picked();if(!why.length)return;
-    VISIT.survey=why;try{localStorage.setItem('grug.itch.survey',JSON.stringify({why:why,at:Date.now()}));}catch(e){}
-    page2(why);
-  };
-  var page2=function(why){
-    var box=d.firstChild;
-    box.innerHTML='<span data-g-logo="lockup"></span><h1 id="svH">What do you play?</h1><div class="gs-sv-opts gs-sv-3">'+
-      [['roblox','Roblox','brick_wall','orange'],['minecraft','Minecraft','cube','lime'],['both','Both','stars','purple']].map(function(o){return '<button type="button" data-p="'+o[0]+'" data-g-accent="'+o[3]+'"><i data-g-icon="'+o[2]+'"></i>'+o[1]+'</button>';}).join('')+'</div>';
-    if(window.GRUG)GRUG.hydrate(box);box.querySelector('button').focus();
-    box.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){rtmDbSet('plays',b.dataset.p);finish(why);};});
-  };
-  var finish=function(why){
-    d.remove();document.documentElement.classList.remove('gm-lock');SURVEY_ON=false;
-    var one=why.length===1?why[0]:'';
-    if(one==='play'){var pt=setInterval(function(){if(RTM.out){clearInterval(pt);$('rtmPlay').click();}},200);return;}
-    if(one==='assets')return location.assign('/packs/');
-    if(one==='skin')return location.assign('/mcskins/');
-    if(window.GrugJub)GrugJub.refresh();   // the note from Jub opens with their answers
-    if(one==='convert'&&!matchMedia('(pointer: coarse)').matches){var u=document.querySelector('#rtmForm input');if(u)u.focus();}
-  };
-})();
+function file(c){return c.skin?KIT.png(c.skin):new Promise(function(ok){c.toBlob(ok,'image/png');});}
+function png(){
+  if(!now||!now.base)return;var c=skinNow(),name=(now.name||'roblox').replace(/[^A-Za-z0-9_]+/g,'')+'-minecraft-'+(arms==='slim'?'thin':'standard')+'-'+(res===128?'16x':'8x')+'.png';
+  VISIT.dl++;VISIT.res=res;
+  file(c).then(function(b){
+    var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;B.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},9000);GrugAfterSkin();});   // /skins/after.js
+}
+$('join').onclick=png;
 
-/* ---------- the examples ---------- */
-var rtmExPics=null;
-/* example players (the converter's own: members of the Grug Digital Roblox group who opted in, December 2026), shown by
-   their avatar picture only and called "Example", never by name; they can be tried and played as before a username */
-var RTM_EX=[189466385,3200999956,1503347827,3597445370,1198723945,1427659174,3178843566,3421592963],rtmExPics=null;
-/* Until someone picks an example, types a name or adds clothes, the box shows the examples in turn (the owner's call,
-   December 2026), a new one every few seconds, held while the box is off screen, the tab is hidden or the 3D picture is
-   being turned by hand. Each example is converted once (EX_DONE) and kept while the page is open. These turns are not visits'
-   picks and are never reported. */
-var EX_DONE={},DEMO={on:true,i:-1,t:0,started:false};
-function markEx(){document.querySelectorAll('#rtmTry [data-exu]').forEach(function(b){b.classList.toggle('is-on',!!RTM.example&&String(RTM.exId)===b.dataset.exu);});}
-function demoStop(){DEMO.on=false;clearTimeout(DEMO.t);}
-function exGet(id){
-  if(EX_DONE[id])return Promise.resolve(EX_DONE[id]);
-  return fetch(RTM_API+'?user='+id).then(function(r){return r.json();}).then(function(d){if(d.error)throw new Error(d.error);
-    return engineDo(function(w){return w.grugRtm({items:d.items||[],body:d.body||null});}).then(function(o){return EX_DONE[id]={out:{64:o[64],128:o[128]},avatar:d.user.avatar||d.user.headshot||''};});});
-}
-function exShow(id,r){RTM.items=false;RTM.example=true;RTM.exId=id;RTM.out=r.out;RTM.user=String(id);RTM.uid='';RTM.name='Example';RTM.avatar=r.avatar;rtmShow();}
-function demoGo(){if(DEMO.started||!DEMO.on||RTM.user||RTM.out)return;DEMO.started=true;demoNext();}
-function demoNext(){
-  if(!DEMO.on)return;
-  var box=document.getElementById('rtmTry'),out=document.getElementById('rtmOut'),b=box&&box.getBoundingClientRect();
-  if(!box||SURVEY_ON||document.hidden||GrugStage.busy||!b.height||b.bottom<0||b.top>innerHeight){DEMO.t=setTimeout(demoNext,1500);return;}
-  DEMO.i=(DEMO.i+1)%RTM_EX.length;var id=RTM_EX[DEMO.i];
-  exGet(id).then(function(r){if(!DEMO.on)return;exShow(id,r);DEMO.t=setTimeout(demoNext,4500);},function(){if(DEMO.on)DEMO.t=setTimeout(demoNext,2500);});
-}
-document.addEventListener('pointerdown',function(e){if(DEMO.on&&e.target.closest('#rtmStage')){clearTimeout(DEMO.t);DEMO.t=setTimeout(demoNext,6000);}},true);
-(function(){
-  fetch(RTM_API+'?thumbs='+RTM_EX.join(',')).then(function(r){return r.json();}).then(function(d){
-    rtmExPics=d.thumbs||{};var box=$('rtmTry');
-    box.innerHTML='<span>Try</span>'+RTM_EX.filter(function(id){return rtmExPics[id];}).map(function(id){return '<button type="button" data-exu="'+id+'" aria-label="Example player"><img src="'+esc(rtmExPics[id])+'" alt="" referrerpolicy="no-referrer"></button>';}).join('');
-    box.onclick=function(e){var b=e.target.closest('[data-exu]');if(!b||BUSY)return;demoStop();rtmConvert(b.dataset.exu,true);};
-    markEx();demoGo();
-  }).catch(function(){});
-})();
-
-/* ---------- a Roblox player ---------- */
-function rtmConvert(q,example){
-  if(example&&EX_DONE[q]){exShow(q,EX_DONE[q]);visitMade('example');rtmReveal();return;}
-  rtmBusy(true);
-  var d;
-  return fetch(RTM_API+'?user='+encodeURIComponent(q)).then(function(r){return r.json();}).catch(function(){return{error:'roblox'};}).then(function(j){
-    d=j;if(d.error){toast(d.error==='notfound'?'Player not found':d.error==='name'?'Check the name':'Roblox is busy');return null;}
-    return engineDo(function(w){return w.grugRtm({items:d.items||[],body:d.body||null});});
-  }).then(function(o){
-    if(!o)return;
-    if(example)EX_DONE[q]={out:{64:o[64],128:o[128]},avatar:d.user.avatar||d.user.headshot||''};
-    RTM.exId=example?q:'';RTM.items=false;RTM.out={64:o[64],128:o[128]};RTM.example=!!example;RTM.user=example?String(d.user.id):d.user.name;RTM.uid=example?'':String(d.user.id||'');RTM.name=example?'Example':(d.user.displayName||d.user.name);RTM.avatar=d.user.avatar||d.user.headshot||'';
-    if(!o.clothes)toast('No classic clothes');
-    rtmShow();visitMade(example?'example':'username',d.user.name);if(!example)rtmReport();rtmReveal();
-  }).catch(function(e){console.error(e);toast('Roblox is busy');}).then(function(){rtmBusy(false);});
-}
-
-/* ---------- clothes: a catalog link, or a picture dropped, picked or pasted ---------- */
-function rtmItemFrom(url,kind,label){
-  rtmBusy(true);demoStop();
-  var fresh=!RTM.items||STALE;STALE=false;   // STALE: those clothes came back with the page, and the engine no longer has them
-  return engineDo(function(w){return w.grugRtmItem(url,kind,{fresh:fresh});}).then(function(o){
-    RTM.items=true;RTM.example=false;RTM.exId='';RTM.out={64:o[64],128:o[128]};RTM.user='';RTM.uid='';RTM.name='';RTM.avatar=url;
-    rtmShow();visitMade('item');rtmReport('item');toast((label||{shirt:'Shirt',tshirt:'T-shirt',pants:'Pants'}[kind])+' on');rtmReveal();
-  }).catch(function(e){console.error(e);toast('That picture didn’t work');}).then(function(){rtmBusy(false);});
-}
-function readBlob(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result);};r.onerror=no;r.readAsDataURL(b);});}
-function rtmBlob(b){   // a picture of nobody knows what: ask
-  if(!b||!/^image\//.test(b.type))return toast('That isn’t a picture');
-  setMode('clothes');
-  readBlob(b).then(function(url){var a=$('rtmAsk');a.querySelector('img').src=url;a.hidden=false;a.querySelector('button').focus({preventScroll:true});});
-}
-$('rtmAsk').onclick=function(e){var b=e.target.closest('[data-k]');if(!b)return;this.hidden=true;rtmItemFrom(this.querySelector('img').src,b.dataset.k);};
-function rtmUrl(u){   // a picture dragged from another tab (the Roblox catalog): fetched here, as Roblox's picture server allows
-  fetch(u,{mode:'cors',credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(rtmBlob).catch(function(){toast('Save the picture, then drop the file');});
-}
-var KIND_OF={Shirt:'shirt',Pants:'pants',TShirt:'tshirt'},CAT_LINK=/roblox\.com\/(?:[a-z-]+\/)?(?:catalog|library)\/\d+/i;
-function rtmLink(link){   // what it is and its picture come from /api/roblox?item=
-  setMode('clothes');rtmBusy(true);
-  return fetch(RTM_API+'?item='+encodeURIComponent(link)).then(function(r){return r.json();}).catch(function(){return{error:'roblox'};}).then(function(d){
-    if(d.error){toast(d.error==='notclothes'?'Only shirts, T-shirts and pants':d.error==='notfound'?'Item not found':d.error==='name'?'Paste a catalog link':'Roblox is busy');return;}
-    return fetch(d.item.thumb,{mode:'cors',credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(readBlob).then(function(url){return rtmItemFrom(url,KIND_OF[d.item.type],d.item.name);});
-  }).catch(function(){toast('Roblox is busy');}).then(function(){rtmBusy(false);});
-}
-$('rtmTryClothes').onclick=function(e){var b=e.target.closest('[data-ex]');if(b&&!BUSY)rtmItemFrom('/agents/minecraft/roblox-examples/'+b.dataset.ex+'.png',b.dataset.k);};
-$('rtmFile').onchange=function(){if(this.files[0])rtmBlob(this.files[0]);this.value='';};
-/* a picture can be dropped anywhere on the page */
-(function(){
-  var box=$('rtmIn'),t=0,ours=function(e){var y=[].slice.call((e.dataTransfer||{}).types||[]);return y.indexOf('Files')>-1||y.indexOf('text/uri-list')>-1;};
-  document.addEventListener('dragover',function(e){if(!ours(e))return;e.preventDefault();box.classList.add('is-over');clearTimeout(t);t=setTimeout(function(){box.classList.remove('is-over');},200);});
-  document.addEventListener('drop',function(e){if(!ours(e))return;e.preventDefault();box.classList.remove('is-over');var dt=e.dataTransfer;
-    if(BUSY)return;
-    if(dt.files&&dt.files[0])return rtmBlob(dt.files[0]);
-    var u=(dt.getData('text/uri-list')||'').split('\n').filter(function(x){return x&&x[0]!=='#';})[0]||'',m=/<img[^>]+src="([^"]+)"/i.exec(dt.getData('text/html')||'');
-    if(m)u=m[1].replace(/&amp;/g,'&');
-    if(CAT_LINK.test(u))return rtmLink(u);
-    if(/^https:\/\//.test(u))rtmUrl(u);else toast('Drop the picture itself');});
-  document.addEventListener('paste',function(e){if(BUSY)return;var it=[].slice.call((e.clipboardData||{}).items||[]).find(function(i){return /^image\//.test(i.type);});if(it)rtmBlob(it.getAsFile());});
-})();
-
-/* ---------- the buttons ---------- */
-$('rtmMode').onclick=function(e){var b=e.target.closest('[data-m]');if(b&&!BUSY)setMode(b.dataset.m);};
-$('rtmForm').u.addEventListener('input',demoStop);
-$('rtmForm').onsubmit=function(e){e.preventDefault();var q=this.u.value.trim();if(!q)return this.u.focus();demoStop();if(TOUCH)this.u.blur();
-  if(CAT_LINK.test(q)){rtmLink(q);this.u.value='';}else if(MODE==='clothes'){toast('Paste a catalog link');}else rtmConvert(q);};
-$('rtmRes').onclick=function(e){var b=e.target.closest('[data-r]');if(!b)return;demoStop();RTM.res=+b.dataset.r;if(RTM.out)rtmShow();else document.querySelectorAll('#rtmRes button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});};
-$('rtmDl').onclick=function(){if(!RTM.out)return;demoStop();VISIT.dl++;VISIT.res=RTM.res;var a=document.createElement('a');a.href=RTM.out[RTM.res];a.download=(RTM.example?'example':RTM.user||'roblox').replace(/[^A-Za-z0-9_]+/g,'')+'-minecraft-'+(RTM.res===128?'x16':'x8')+'.png';document.body.appendChild(a);a.click();a.remove();
-  if(window.GrugAfterSkin)GrugAfterSkin();};   // /skins/after.js
-/* Make UGC and Play happen right here, in the world behind the page (world.js). The game wears the skin: 'grug.mcskin.test.v1' is for
-   when it is opened by itself. The shops' mannequins stay plain grey (the owner's call) */
-var plain=function(e){return !(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey);};
-function bring(){if(!RTM.out)return;demoStop();try{localStorage.setItem('grug.mcskin.test.v1',JSON.stringify({png:RTM.out[RTM.res],at:Date.now()}));}catch(x){}}
-/* Edit: the all-in-one character editor, beside you in the lobby (world.js). It starts from whoever is in the box (their Roblox clothes, so
-   each piece can be changed; a skin made from clothes links goes in as it is), and what you change there comes back to the box */
-GrugStage.editor(function(){return RTM.out&&RTM.edited!==RTM.out?{user:RTM.items?'':RTM.example?RTM.exId||RTM.user:RTM.user,png:RTM.out,name:RTM.example?'':RTM.name||RTM.user||''}:null;},
-  function(s){RTM.out=RTM.edited=s;rtmShow();});
-$('rtmEdit').onclick=function(e){if(!RTM.out)return e.preventDefault();bring();this.href='/roblox-to-minecraft/convert/'+(!RTM.items&&RTM.user?'?user='+encodeURIComponent(RTM.user):'');if(!plain(e))return;e.preventDefault();GrugStage.edit(this,this.href);};
-$('rtmMake').onclick=function(e){if(!RTM.out)return e.preventDefault();bring();if(!plain(e))return;e.preventDefault();GrugStage.ugc(this,'/ugc/');};
-$('rtmPlay').onclick=function(e){if(!RTM.out)return e.preventDefault();bring();VISIT.game=true;if(!plain(e))return;e.preventDefault();GrugStage.play(this,this.href);};
-/* /skins/#play goes straight into the game (the itch.io survey's "Play a game"), as soon as there is someone to play as */
-if(/^#(play|edit)$/.test(location.hash)){var goB=location.hash==='#edit'?'rtmEdit':'rtmPlay';history.replaceState(null,'',location.pathname+location.search);var playT=setInterval(function(){if(!RTM.out||SURVEY_ON)return;clearInterval(playT);$(goB).click();},200);}
-
-/* ---------- start: ?u=<username> (the box on /roblox-to-minecraft/), or the skin they left to edit ---------- */
-(function(){
-  var u=(new URLSearchParams(location.search).get('u')||'').trim().slice(0,200);
-  if(u){demoStop();try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}
-    if(CAT_LINK.test(u))rtmLink(u);else{$('rtmForm').u.value=u;rtmConvert(u);}return;}
-  try{var last=JSON.parse(sessionStorage.getItem('grug.rtm.last')||'null');sessionStorage.removeItem('grug.rtm.last');
-    if(last&&last.out&&last.out[64]&&last.out[128]){demoStop();Object.assign(RTM,last);if(RTM.items)setMode('clothes');rtmShow();STALE=RTM.items;}}catch(e){}
-  if(!TOUCH&&!SURVEY_ON)$('rtmForm').u.focus({preventScroll:true});
-})();
+place(false);history.replaceState({at:0},'');
+var u=(new URLSearchParams(location.search).get('u')||'').trim().slice(0,200);
+if(u){$('ask').u.value=u;make(player(u));}else home();
 })();
 </script>
 </body>
