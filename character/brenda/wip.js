@@ -1351,7 +1351,7 @@ function shootIn(fr) {
   const clip = fr.clip && CLIPS[fr.clip] ? fr.clip : 'idle';
   pose.clip = clip; pose.t = (fr.p || 0) * CLIPS[clip].dur * (fr.p >= 1 ? 0.999 : 1); pose.custom = false; pose.held = null; pose.yaw0 = 0; play.x = play.z = 0;
   for (let i = 0; i < 3; i++) animate();               // the floor and plant solves settle
-  root.updateMatrixWorld(true);
+  root.updateMatrixWorld(true); if (roxy) roxy.legs();
   scene.background = thumbBg; scene.fog = null; floor.visible = true; if (backdrop) backdrop.group.visible = false;
   // what to frame: a centre and a size (metres), and the view's turn and tilt
   const neck = wpos('neck'), hips = wpos('hips'), kneeY = (wpos('lower_leg.L').y + wpos('lower_leg.R').y) / 2, fL = wpos('foot.L'), fR = wpos('foot.R');
@@ -1818,7 +1818,7 @@ $('#stats').textContent = `${bodyParts.reduce((t, m) => t + m.geometry.index.cou
 status('');
 const clock = new THREE.Clock();
 window.__wip = { roxy, rcat, catalog, THREE, scene, setBackdrop, showPanel, shoot, panel: () => panel, body: () => body, clothes: () => clothes, poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
-  render: () => { animate(); controls.update(); renderer.render(scene, camera); }, react, reactTo, setSlider, shootNow: k => shootNow(k), meshes: () => ({ body, foot, ANKLE, B }) };
+  render: () => { animate(); root.updateMatrixWorld(true); roxy.legs(); controls.update(); renderer.render(scene, camera); }, react, reactTo, setSlider, shootNow: k => shootNow(k), meshes: () => ({ body, foot, ANKLE, B }) };
 // ---- her frame rate comes first: the catalogue's heavy work (its pictures are drawn by this same renderer) waits in a
 // queue and runs one job at a time, only on a frame that had time to spare, and never two frames running. The catalogue
 // may fill in slower; she keeps moving smoothly.
@@ -1860,7 +1860,7 @@ renderer.setAnimationLoop(() => {
     if (!c.loop && pose.t >= c.dur) { if (pose.loop && !c.hold) pose.t = 0; else { pose.t = c.dur; pose.playing = false; animUI.sync(); } }
     animUI.tick();
   }
-  animate();
+  animate(); if (roxy) { root.updateMatrixWorld(true); roxy.legs(); }
   if (poseMode) for (const d of dots) { d.userData.bone.getWorldPosition(_wp); d.position.copy(_wp); }
   controls.update(); renderer.render(scene, camera);
   runJobs(t0);

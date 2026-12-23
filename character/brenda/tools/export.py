@@ -10,7 +10,7 @@ for name in TOPS+JACKETS+BOTTOMS:
     e=np.sort(np.concatenate([Tw[:,[0,1]],Tw[:,[1,2]],Tw[:,[2,0]]]),1); u,c=np.unique(e,axis=0,return_counts=True); b=np.unique(u[c==1]); ed,_=cKDTree(X[b]).query(X)
     base={'top':.007,'jacket':.012,'bottom':.005}['top' if name in TOPS else 'jacket' if name in JACKETS else 'bottom']
     ulo=uv.min(0); parts=[((X-lo)/sc*65535).round().astype('<u2'), z['bt'].astype('<u2'), inv.astype('<u2'), (np.clip(uv,0,1)*65535).round().astype('<u2'), T.astype('<u2'),
-        z['J'].astype('u1'), (z['w']*255).round().astype('u1'), (z['bb']*255).round().astype('u1'), np.clip(z['tgt']*4000,0,255).astype('u1'), np.clip(ed*2000,0,255).astype('u1'), np.array([c[0]=='A' for c in z['cls']]).astype('u1')]
+        z['J'].astype('u1'), (z['w']*255).round().astype('u1'), (z['bb']*255).round().astype('u1'), np.clip(z['tgt']*4000,0,255).astype('u1'), np.clip(ed*2000,0,255).astype('u1'), np.array([1 if c[0]=='A' else 2 if c[0]=='S' else 0 for c in z['cls']]).astype('u1')]
     raw=b''.join(p.tobytes() for p in parts); open(f'{D3}/{name}.bin','wb').write(raw)
     meta[name]=dict(title=TITLE[name],name=NAMES[name][0],col=NAMES[name][1],slot='top' if name in TOPS else 'jacket' if name in JACKETS else 'bottom',n=n,v=len(inv),t=len(T),lo=[round(float(v),5) for v in lo],sc=[round(float(v),5) for v in sc],base=base,y=[round(float(X[:,1].min()),3),round(float(X[:,1].max()),3)])
 json.dump(dict(pose=round(float(D),5),sliders=SL,garments=meta),open(f'{D3}/garments.json','w'),separators=(',',':'))

@@ -168,7 +168,7 @@ export function makeCatalog(ctx) {
         rxWait.push([it, box]); pumpRx(); },
       async pick(it) { const slot = ['pants', 'bottom'].includes(it.slot) ? 'bottom' : it.slot === 'jacket' ? 'jacket' : 'top', b = before[slot];
         if (roxy.isOn(it) && b && b.key === it.n) { delete before[slot]; await ctx.unsnap(b.snap); return; }
-        if (!roxy.isOn(it)) before[slot] = { key: it.n, snap: ctx.snap() }; await roxy.wear(it); },
+        if (!roxy.isOn(it)) before[slot] = { key: it.n, snap: ctx.snap() }; await roxy.wearSet(it); },
       on: it => roxy.isOn(it), sub: it => RX_LABEL[it.slot] };
   }
   // a piece's file is fetched only when its card is on screen, two at a time; then it is pictured on her like the others

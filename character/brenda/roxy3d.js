@@ -19,6 +19,19 @@ export function coverShader(sh) {
     .replace('#include <skinning_vertex>', 'vCover = aCover;\n  transformed -= normalize(cvN) * aCover * 0.0120;\n#include <skinning_vertex>');
   sh.fragmentShader = 'varying float vCover;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (vCover > 0.985) discard;');
 }
+// a skirt gives way to her legs: after skinning, every vertex inside a thigh or a calf (tapered capsules between the
+// joints, legP in the mesh's own space, legR their radii) is moved out of it
+const LEGS = { legP: { value: [] }, legR: { value: [] }, legOn: { value: 1 } };
+function legShader(sh) {
+  Object.assign(sh.uniforms, LEGS);
+  sh.vertexShader = `uniform vec3 legP[6];
+uniform float legR[6];
+uniform float legOn;
+vec3 offLeg(vec3 p, vec3 a, vec3 b, float ra, float rb) { vec3 d = b - a; float t = clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0); vec3 v = p - a - d * t; float L = length(v), r = mix(ra, rb, t); float R = r * 1.3; return L < R && L > 1e-4 ? p + v / L * (r + (R - r) * L / R - L) : p; }
+` + sh.vertexShader.replace('#include <project_vertex>', `if (legOn > 0.5) { vec3 lp = transformed; for (int i = 0; i < 6; i += 3) { lp = offLeg(lp, legP[i], legP[i + 1], legR[i], legR[i + 1]); lp = offLeg(lp, legP[i + 1], legP[i + 2], legR[i + 1], legR[i + 2]); }
+  transformed = mix(lp, transformed, smoothstep(0.66, 0.86, position.y)); }
+#include <project_vertex>`);
+}
 export function makeRoxy3D(ctx) {
   const { THREE, body, B, ramp, outlineMat, OUTLINE, state, base = './roxy/3d/' } = ctx;
   const SLOTS = ['bottom', 'top', 'jacket'];                 // from the skin outwards
@@ -74,7 +87,7 @@ export function makeRoxy3D(ctx) {
   const CELL = 0.05;
   class Surface {
     constructor(P, T, N, arm, edge) { this.P = P; this.T = T; this.N = N; this.arm = arm; this.edge = edge; this.grid = new Map(); this.seen = new Int32Array(T.length / 3).fill(-1); this.q = 0;
-      const R = 0.03;
+      const R = 0.045;
       for (let t = 0; t < T.length / 3; t++) { const a = T[t * 3] * 3, b = T[t * 3 + 1] * 3, c = T[t * 3 + 2] * 3, lo = [], hi = [];
         for (let k = 0; k < 3; k++) { lo.push(Math.floor((Math.min(P[a + k], P[b + k], P[c + k]) - R) / CELL)); hi.push(Math.floor((Math.max(P[a + k], P[b + k], P[c + k]) + R) / CELL)); }
         for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) { const k = this.key(x, y, z); let l = this.grid.get(k); if (!l) this.grid.set(k, l = []); l.push(t); } } }
@@ -84,7 +97,7 @@ export function makeRoxy3D(ctx) {
       const l = this.grid.get(this.key(Math.floor(x / CELL), Math.floor(y / CELL), Math.floor(z / CELL))); if (!l) return false;
       const P = this.P, T = this.T, N = this.N; let best = 1e9;
       for (const t of l) {
-        if (arm !== null && this.arm) { const v = this.arm[t]; if (arm ? v < 0.35 : v > 0.65) continue; }
+        if (arm !== null && this.arm && !this.edge) { const v = this.arm[t]; if (arm ? v < 0.35 : v > 0.65) continue; }
         const ia = T[t * 3] * 3, ib = T[t * 3 + 1] * 3, ic = T[t * 3 + 2] * 3;
         // closest point on a triangle (Ericson)
         const ax = P[ia], ay = P[ia + 1], az = P[ia + 2], abx = P[ib] - ax, aby = P[ib + 1] - ay, abz = P[ib + 2] - az, acx = P[ic] - ax, acy = P[ic + 1] - ay, acz = P[ic + 2] - az, apx = x - ax, apy = y - ay, apz = z - az;
@@ -106,11 +119,12 @@ export function makeRoxy3D(ctx) {
       return best < 1e9;
     }
     // how far from an open edge the cloth is where a line from (x, y, z) along n goes through it, between t0 and t1 (the best of the hits; -1: none)
-    through(x, y, z, nx, ny, nz, t0, t1) {
+    through(x, y, z, nx, ny, nz, t0, t1, part = null) {
       const q = ++this.q, P = this.P, T = this.T; let best = -1;
       for (let s = t0; s <= t1; s += CELL * 0.6) {
         const l = this.grid.get(this.key(Math.floor((x + nx * s) / CELL), Math.floor((y + ny * s) / CELL), Math.floor((z + nz * s) / CELL))); if (!l) continue;
         for (const t of l) { if (this.seen[t] === q) continue; this.seen[t] = q;
+          if (part !== null && this.arm) { const v = this.arm[T[t * 3]]; if (v !== 2 && v !== part) continue; }
           const ia = T[t * 3] * 3, ib = T[t * 3 + 1] * 3, ic = T[t * 3 + 2] * 3, ax = P[ia], ay = P[ia + 1], az = P[ia + 2], e1x = P[ib] - ax, e1y = P[ib + 1] - ay, e1z = P[ib + 2] - az, e2x = P[ic] - ax, e2y = P[ic + 1] - ay, e2z = P[ic + 2] - az;
           const hx = ny * e2z - nz * e2y, hy = nz * e2x - nx * e2z, hz = nx * e2y - ny * e2x, a = e1x * hx + e1y * hy + e1z * hz; if (a > -1e-12 && a < 1e-12) continue;
           const f = 1 / a, sx = x - ax, sy = y - ay, sz = z - az, u = f * (sx * hx + sy * hy + sz * hz); if (u < -0.02 || u > 1.02) continue;
@@ -163,14 +177,14 @@ export function makeRoxy3D(ctx) {
   function fit(g, skin, surfaces) {
     const n = g.n, D = new Float32Array(n * 3), P = new Float32Array(n * 3); let moved = false;
     for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { const v = g.bt[i * 3 + k] * 3, w = g.bb[i * 3 + k]; if (!w) continue; for (let a = 0; a < 3; a++) { const d = skin[v + a] - refSkin[v + a]; if (d) moved = true; D[i * 3 + a] += w * d; } }
-    const E = moved ? even(g, D, 10) : D; for (let i = 0; i < n * 3; i++) P[i] = g.P[i] + E[i];
-    const o = [0, 0, 0, 0, 0], ROUNDS = 6;
+    const E = moved ? even(g, D, 5) : D; for (let i = 0; i < n * 3; i++) P[i] = g.P[i] + E[i];
+    const o = [0, 0, 0, 0, 0], ROUNDS = 9;
     for (let r = 0; r < ROUNDS; r++) {
       const N = normalsOf(P, g.Tw), V = new Float32Array(n * 3); let any = false;
       for (let i = 0; i < n; i++) for (const [S, gap, useArm] of surfaces) {
         const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], need = gap === null ? Math.min(g.tgt[i], g.m.base) * 0.85 : gap;
-        if (!S.near(x, y, z, N[i * 3], N[i * 3 + 1], N[i * 3 + 2], useArm ? (g.arm[i] ? true : null) : null, o)) continue;
-        const e = need - o[3]; if (e <= 0.0003 || o[4] > 0.05) continue; any = true;
+        if (!S.near(x, y, z, N[i * 3], N[i * 3 + 1], N[i * 3 + 2], useArm ? (g.arm[i] === 1 ? true : null) : null, o)) continue;
+        const e = need - o[3]; if (e <= 0.0003 || o[4] > 0.09) continue; any = true;
         const c = Math.min(e, 0.04); if (Math.hypot(V[i * 3], V[i * 3 + 1], V[i * 3 + 2]) < c) { V[i * 3] = o[0] * c; V[i * 3 + 1] = o[1] * c; V[i * 3 + 2] = o[2] * c; }
       }
       if (!any) break;
@@ -190,9 +204,10 @@ export function makeRoxy3D(ctx) {
   function setCoverOn(m) { const g = m.geometry; if (!g.attributes.aCover) g.setAttribute('aCover', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1)); if (!coverable.includes(m)) coverable.push(m); }
   for (const m of [body, ctx.panel].filter(Boolean)) setCoverOn(m);
 
-  function clothMat(tex) {
+  function clothMat(tex, skirt) {
     const m = new THREE.MeshToonMaterial({ map: tex, gradientMap: ramp, side: THREE.DoubleSide });
-    m.onBeforeCompile = sh => { coverShader(sh); sh.uniforms.clothLit = LIT;
+    if (skirt) m.customProgramCacheKey = () => 'roxy-skirt';
+    m.onBeforeCompile = sh => { coverShader(sh); if (skirt) legShader(sh); sh.uniforms.clothLit = LIT;
       sh.fragmentShader = 'uniform float clothLit;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  if (!gl_FrontFacing) diffuseColor.rgb *= 0.55;')
         // the colours stay as vivid as her painted clothes: only part of the toon light's steps shows
         .replace('#include <opaque_fragment>', 'outgoingLight = mix(diffuseColor.rgb, outgoingLight, clothLit);\n#include <opaque_fragment>'); };
@@ -206,9 +221,9 @@ export function makeRoxy3D(ctx) {
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v * 3), 3)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(v * 3), 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(g.uv, 2)); geo.setAttribute('skinIndex', new THREE.Uint8BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
     geo.setAttribute('aCover', new THREE.BufferAttribute(new Float32Array(v), 1)); geo.setIndex(new THREE.BufferAttribute(g.T, 1));
-    const m = new THREE.SkinnedMesh(geo, clothMat(null)); m.bind(body.skeleton, body.bindMatrix); m.frustumCulled = false; m.castShadow = true; m.name = 'Roxy_' + g.name;
+    const m = new THREE.SkinnedMesh(geo, clothMat(null, g.name === 'Skirt')); m.bind(body.skeleton, body.bindMatrix); m.frustumCulled = false; m.castShadow = true; m.name = 'Roxy_' + g.name;
     body.parent.add(m); m.position.copy(body.position); m.quaternion.copy(body.quaternion);
-    const om = outlineMat(OUTLINE, null), prev = om.onBeforeCompile; om.onBeforeCompile = s => { prev(s); coverShader(s); };
+    const om = outlineMat(OUTLINE, null), prev = om.onBeforeCompile; const sk = g.name === 'Skirt'; om.onBeforeCompile = s => { prev(s); coverShader(s); if (sk) legShader(s); }; if (sk) om.customProgramCacheKey = () => 'roxy-skirt-line';
     const ol = new THREE.SkinnedMesh(geo, om); ol.bind(body.skeleton, body.bindMatrix); ol.frustumCulled = false; body.parent.add(ol); ol.position.copy(body.position); ol.quaternion.copy(body.quaternion);
     m.userData = { g, outline: ol }; mesh[slot] = m; return m;
   }
@@ -241,26 +256,27 @@ export function makeRoxy3D(ctx) {
   const shown = s => live[s] && !(hiddenFor && hiddenFor.has(s)) ? live[s] : null;
   function refit() {
     if (!META) return;
-    const key = SLOTS.map(s => shown(s) ? shown(s).g.name : '-').join() + '|' + shapeKey(); if (key === fitKey) { show(); return; } fitKey = key;
-    const on = SLOTS.filter(shown), covers = [];
+    const key = SLOTS.map(s => shown(s) ? shown(s).g.name : '-').join() + '|' + shapeKey() + '|' + (state.shirt && !state.braOnly); if (key === fitKey) { show(); return; } fitKey = key;
+    const on = SLOTS.filter(shown);
     if (!on.length) { clearCover(); show(); return; }
-    const t0 = performance.now(), skin = shaped(body.morphTargetInfluences), sN = normalsOf(skin, bodyTri, weldTo), skinS = new Surface(skin, bodyTri, sN, bodyArm, null), done = [];
+    const t0 = performance.now(), skin = shaped(body.morphTargetInfluences), sN = normalsOf(skin, bodyTri, weldTo), skinS = new Surface(skin, bodyTri, sN, bodyArm, null), done = [], panelOn = ctx.panel && state.shirt && !state.braOnly;
+    let panelS = null; if (panelOn) { const P = shapedOther(ctx.panel), T = ctx.panel.geometry.index.array; panelS = new Surface(P, T, normalsOf(P, T), null, null); }
     for (const s of on) {
-      const g = live[s].g, m = buildMesh(s, g), P = fit(g, skin, [[skinS, null, true], ...done.map(d => [d.S, s === 'jacket' ? 0.007 : 0.005, false])]), N = normalsOf(P, g.Tw), [R, RN] = toRest(g, P, N);
+      const g = live[s].g, m = buildMesh(s, g), P = fit(g, skin, [[skinS, null, true], ...(panelS && s !== 'bottom' ? [[panelS, 0.008, false]] : []), ...done.map(d => [d.S, s === 'jacket' ? 0.007 : 0.005, false])]), N = normalsOf(P, g.Tw), [R, RN] = toRest(g, P, N);
       const pa = m.geometry.attributes.position, na = m.geometry.attributes.normal; for (let i = 0; i < g.v; i++) { const j = g.inv[i] * 3; pa.array[i * 3] = R[j]; pa.array[i * 3 + 1] = R[j + 1]; pa.array[i * 3 + 2] = R[j + 2]; na.array[i * 3] = RN[j]; na.array[i * 3 + 1] = RN[j + 1]; na.array[i * 3 + 2] = RN[j + 2]; } pa.needsUpdate = na.needsUpdate = true;
-      done.push({ s, g, P, N, S: new Surface(P, g.Tw, N, null, g.edge), m });
+      done.push({ s, g, P, N, S: new Surface(P, g.Tw, N, g.arm, g.edge), m });
     }
     // what is under what
     const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-    const under = (S, x, y, z, nx, ny, nz, far) => { const e = S.through(x, y, z, nx, ny, nz, -0.035, far); return e < 0 ? 0 : ss(0.012, 0.034, e); };
+    const under = (S, x, y, z, nx, ny, nz, far, part) => { const e = S.through(x, y, z, nx, ny, nz, -0.045, far, part); return e < 0 ? 0 : ss(0.012, 0.034, e); };
     for (const me of coverable) {
       const isBody = me === body, geo = me.geometry, C = geo.attributes.aCover, n = C.count; let P, N;
       if (isBody) { P = skin; N = sN; } else { P = shapedOther(me); N = normalsOf(P, me.geometry.index.array); }
-      for (let i = 0; i < n; i++) { let c = 0; if (!isBody || isSkin(i)) for (const d of done) { c = Math.max(c, under(d.S, P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 3], N[i * 3 + 1], N[i * 3 + 2], d.g.name === 'Skirt' ? 0.16 : 0.11)); if (c > 0.99) break; } C.array[i] = c; }
+      for (let i = 0; i < n; i++) { let c = 0; if (!isBody || isSkin(i)) for (const d of done) { c = Math.max(c, under(d.S, P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 3], N[i * 3 + 1], N[i * 3 + 2], d.g.name === 'Skirt' ? 0.16 : 0.11, isBody ? (vArm[i] > 0.6 ? 1 : vArm[i] < 0.3 ? 0 : null) : 0)); if (c > 0.99) break; } C.array[i] = c; }
       if (isBody) for (let i = 0; i < n; i++) if (weldTo[i] !== i) C.array[i] = C.array[weldTo[i]];
       C.needsUpdate = true;
     }
-    done.forEach((d, k) => { const c = new Float32Array(d.g.n); for (let j = k + 1; j < done.length; j++) for (let i = 0; i < d.g.n; i++) if (c[i] < 0.99) c[i] = Math.max(c[i], under(done[j].S, d.P[i * 3], d.P[i * 3 + 1], d.P[i * 3 + 2], d.N[i * 3], d.N[i * 3 + 1], d.N[i * 3 + 2], 0.07));
+    done.forEach((d, k) => { const c = new Float32Array(d.g.n); for (let j = k + 1; j < done.length; j++) for (let i = 0; i < d.g.n; i++) if (c[i] < 0.99) c[i] = Math.max(c[i], under(done[j].S, d.P[i * 3], d.P[i * 3 + 1], d.P[i * 3 + 2], d.N[i * 3], d.N[i * 3 + 1], d.N[i * 3 + 2], 0.07, d.g.arm[i] === 2 ? null : d.g.arm[i]));
       const C = d.m.geometry.attributes.aCover; for (let i = 0; i < d.g.v; i++) C.array[i] = c[d.g.inv[i]]; C.needsUpdate = true; });
     last = { ms: Math.round(performance.now() - t0), on }; show();
   }
@@ -280,6 +296,17 @@ export function makeRoxy3D(ctx) {
     live[slot] = { w, g, img }; if (mesh[slot] && mesh[slot].userData.g !== g) { drop(slot); fitKey = ''; }
     refit(); if (!quiet) ctx.onChange && ctx.onChange(slot, w); return true;
   }
+  // how thick her legs are at the hip, the knee and the ankle (her sliders), and where the joints are now
+  const _p = new THREE.Vector3(); let legKey = ''; const JN = ['upper_leg.L', 'lower_leg.L', 'foot.L', 'upper_leg.R', 'lower_leg.R', 'foot.R'];
+  LEGS.legP.value = JN.map(() => new THREE.Vector3()); LEGS.legR.value = [0.1, 0.07, 0.05, 0.1, 0.07, 0.05];
+  function legs() {
+    const m = mesh.bottom; if (!m || !m.visible || m.userData.g.name !== 'Skirt') return;
+    const k = shapeKey(); if (k !== legKey) { legKey = k; const P = shaped(body.morphTargetInfluences), J = JN.map(n => new THREE.Vector3().setFromMatrixPosition(body.skeleton.boneInverses[nameIx(n)].clone().invert()));
+      for (const s of [0, 3]) { const R = [0, 0, 0]; for (let i = 0; i < NV; i++) { const n = BN[SI.getX(i)], y = P[i * 3 + 1]; if (!isSkin(i) || !/leg/.test(n) || (P[i * 3] > 0) !== (s === 0)) continue; const d = Math.hypot(P[i * 3] - J[s].x, P[i * 3 + 2] - J[s].z);
+          const z = y < 0.72 && y > 0.56 ? 0 : y <= 0.52 && y > 0.4 ? 1 : y < 0.2 ? 2 : -1; if (z >= 0 && d > R[z]) R[z] = d; }
+        R.forEach((r, j) => { LEGS.legR.value[s + j] = (r || 0.06) * 0.95 + 0.010; }); } }
+    JN.forEach((n, i) => { B(n).getWorldPosition(_p); m.worldToLocal(_p); LEGS.legP.value[i].copy(_p); });
+  }
   // each frame: follow the sliders while they move (cheap enough to do at once: a few hundredths of a second)
   let seen = '';
   function tick() { if (!META || !SLOTS.some(s => live[s])) return; const k = shapeKey(); if (k !== seen) { seen = k; if (performance.now() - dirtyAt > (last ? Math.min(250, last.ms * 3) : 50)) { dirtyAt = performance.now(); refit(); } else pendingFit = true; } else if (pendingFit) { pendingFit = false; dirtyAt = performance.now(); refit(); } }
@@ -291,7 +318,7 @@ export function makeRoxy3D(ctx) {
     try { return fn(); } finally { drop(slot); mesh[slot] = m; live[slot] = was; hiddenFor = h; fitKey = ''; refit(); }
   }
   const prepare = w => Promise.all([garment(w.g), image(w)]);
-  return { load, wear, worn: () => ({ ...worn }), meta: () => META, tick, refit, show, without, trying, prepare, live: s => live[s], info: () => last, LIT, SLOTS, mesh,
+  return { legs, load, wear, worn: () => ({ ...worn }), meta: () => META, tick, refit, show, without, trying, prepare, live: s => live[s], info: () => last, LIT, SLOTS, mesh,
     covers: s => s === 'top' ? !!shown('top') : s === 'bottom' ? !!shown('bottom') : !!shown('jacket'),
     armsOut: () => shown('jacket') ? 0.07 : shown('top') ? 0.02 : 0 };
 }

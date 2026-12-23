@@ -22,7 +22,7 @@ export function makeRoxy(ctx) {
       const G = r3d.meta().garments, d3 = [], d2 = [];
       for (const [g, m] of Object.entries(G)) d3.push({ n: '3d:' + g, name: m.name, slot: m.slot, line: 'grug', kind: m.title.toLowerCase(), main: m.col, d3: true, w: { g } });
       for (const l of looks) if (G[l.g]) d3.push({ n: '3d:' + l.id, name: l.name, slot: G[l.g].slot, line: l.line || 'street', kind: G[l.g].title.toLowerCase(), main: l.color, d3: true, w: { g: l.g, look: base + '3d/looks/' + l.id + '.webp' } });
-      for (const i of flat) d2.push({ n: '2d:' + i.id, name: i.name, slot: i.part, line: i.line, kind: i.kind, main: i.color, src: base + '2d/' + i.id + '.webp', mate: i.with ? '2d:' + i.with : null, footwear: !!i.footwear });
+      for (const i of flat) d2.push({ n: '2d:' + i.id, name: i.name, slot: i.part, line: i.line, kind: i.kind, main: i.color, src: base + '2d/' + i.id + '.webp', mate: i.with ? '2d:' + i.with : null, footwear: !!i.footwear, together: !!i.together });
       // taking turns: tops, bottoms and jackets, 3D and painted, so a screenful shows some of each
       const deal = [d3.filter(i => i.slot === 'top'), d2.filter(i => i.slot === 'shirt'), d3.filter(i => i.slot === 'bottom'), d2.filter(i => i.slot === 'pants'), d3.filter(i => i.slot === 'jacket')];
       for (let k = 0; deal.some(a => k < a.length); k++) for (const a of deal) if (a[k]) add(a[k]);
@@ -51,6 +51,8 @@ export function makeRoxy(ctx) {
   // painted pants: their legs hang a little loose, unless they are cut close or end above the knee
   const TIGHT = /legging|leather|skirt|short|armor|tunic|jogger|legs/i;
   const legsOf = it => TIGHT.test(it.kind + ' ' + it.name) ? { tight: true } : { tight: false, width: 0.12, from: 0.25, loose: 0.1 };
+  // a robe, a suit of armor: put on with its other half
+  async function wearSet(it) { const m = it.together && it.mate && byId.get(it.mate); await wear(it); if (m && !isOn(m)) await wear(m); }
   async function wear(it) {
     if (it.d3) {
       if (it.slot !== 'jacket') { clothes.bare(it.slot === 'top' ? 'top' : 'bottom'); rx[it.slot === 'top' ? 'shirt' : 'pants'] = null; wardClear(it.slot === 'top' ? 'shirt' : 'pants'); }
@@ -83,17 +85,18 @@ export function makeRoxy(ctx) {
         const go = () => r3d.trying(it.slot, it.w, L[0], L[1], () => shot(frameOf(it)));
         return it.slot === 'top' ? r3d.without(['jacket'], go) : go();
       }
+      const m = it.together && it.mate && byId.get(it.mate); if (m && m.img) { state.shirt = state.pants = null; state[m.slot] = m.img; state.braOnly = state.briefsOnly = false; state.tightCalves = !!legsOf(m.slot === 'pants' ? m : it).tight; }
       state[it.slot] = it.img; if (shirtish) state.braOnly = false; else { state.briefsOnly = false; state.tightCalves = !!legsOf(it).tight; } paintAtlas();
-      return r3d.without(shirtish ? ['top', 'jacket'] : ['bottom'], () => shot(frameOf(it)));
+      return r3d.without(m ? ['top', 'jacket', 'bottom'] : shirtish ? ['top', 'jacket'] : ['bottom'], () => shot(m ? { kind: 'dress', len: 1 } : frameOf(it)));
     } finally {
       Object.assign(state, { shirt: S.shirt, pants: S.pants, braOnly: S.bra, briefsOnly: S.br, tightCalves: S.tight }); g3(); paintAtlas();
     }
   }
-  const ensure = it => prepare(it).then(x => { if (it.d3) it.ready3 = x; return it; });
+  const ensure = async it => { const x = await prepare(it); if (it.d3) it.ready3 = x; else if (it.together && byId.get(it.mate)) await picture(byId.get(it.mate)); return it; };
 
   // ---------- a random outfit from her pieces ----------
   const any = a => a[Math.floor(Math.random() * a.length)];
-  async function randomPart(part) { await load(); const it = any(items.filter(i => PARTS[part].includes(i.slot))); if (it) await wear(it); return it; }
+  async function randomPart(part) { await load(); const it = any(items.filter(i => PARTS[part].includes(i.slot))); if (it) await wearSet(it); return it; }
   async function randomOutfit() {
     await load(); const of = s => items.filter(i => i.slot === s), r = Math.random();
     if (r < 0.35) { const t = any(of('shirt').filter(i => i.mate && byId.has(i.mate))); await r3d.wear('jacket', null); await wear(t); await wear(byId.get(t.mate)); return; }       // a painted set, as Roxy paired it
@@ -108,6 +111,6 @@ export function makeRoxy(ctx) {
   async function importLook(o) { await load(); for (const s of ['jacket', 'top', 'bottom']) if (!o || !o[s]) await r3d.wear(s, null); rx.shirt = rx.pants = null; if (!o) return;
     for (const s of ['shirt', 'pants', 'bottom', 'top', 'jacket']) { if (!o[s]) continue; const it = byId.get(o[s].id) || (api.remake ? await api.remake(o[s]) : null); if (it) await wear(it); } }
 
-  const api = { load, find, kinds, wear, isOn, worn, clear, prepare: ensure, shootOne, frameOf, randomPart, randomOutfit, exportLook, importLook, items, byId, add, nameOf, rx, remake: null };
+  const api = { load, find, kinds, wearSet, wear, isOn, worn, clear, prepare: ensure, shootOne, frameOf, randomPart, randomOutfit, exportLook, importLook, items, byId, add, nameOf, rx, remake: null };
   return api;
 }
