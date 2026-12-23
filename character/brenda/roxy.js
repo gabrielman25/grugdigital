@@ -46,7 +46,7 @@ export function makeRoxy(ctx) {
   const kinds = () => [['3d', '3D'], ['flat', 'Painted'], ['tops', 'Tops'], ['jackets', 'Jackets'], ['bottoms', 'Bottoms'], ...LINES.filter(l => items.some(i => i.line === l[0]))];
 
   // ---------- wearing ----------
-  const picture = it => { if (it.img) return Promise.resolve(it.img); if (!imgs.has(it.n)) { const p = loadImg(it.src); imgs.set(it.n, p); p.then(i => { it.img = i; }).catch(() => imgs.delete(it.n)); } return imgs.get(it.n); };
+  const picture = it => { if (it.img) return Promise.resolve(it.img); if (!imgs.has(it.n)) { const p = loadImg(it.src); imgs.set(it.n, p); p.then(i => { it.img = i; ctx.fine && ctx.fine(i); }).catch(() => imgs.delete(it.n)); } return imgs.get(it.n); };
   const prepare = it => it.d3 ? r3d.prepare(it.w) : picture(it);
   // painted pants: their legs hang a little loose, unless they are cut close or end above the knee
   const TIGHT = /legging|leather|skirt|short|armor|tunic|jogger|legs/i;

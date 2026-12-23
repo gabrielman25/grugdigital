@@ -23,6 +23,7 @@ import { makeFitPieces } from './fitpieces.js';
 import { makeCatalog } from './catalog.js';
 import { makeSword, swordClips } from './sword.js';
 import { makeRoxy3D, coverShader } from './roxy3d.js';
+import { makeFlat2D } from './flat2d.js';
 import { makeRoxy } from './roxy.js';
 
 const $ = s => document.querySelector(s);
@@ -178,9 +179,9 @@ function n64Of(img) {
   bx.imageSmoothingEnabled = true; bx.filter = 'blur(1.2px)'; bx.drawImage(c, 0, 0, 585, 559);
   n64Cache.set(img, big); return big;
 }
-function psxOf(img) {
+function psxOf(img, by = 2) {
   if (psxCache.has(img)) return psxCache.get(img);
-  const w = Math.round(585 / 2), h = Math.round(559 / 2), c = el('canvas', { width: w, height: h }), x = c.getContext('2d', { willReadFrequently: true });
+  const w = Math.round(585 / by), h = Math.round(559 / by), c = el('canvas', { width: w, height: h }), x = c.getContext('2d', { willReadFrequently: true });
   x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, w, h);
   const d = x.getImageData(0, 0, w, h), a = d.data, STEP = 255 / 15;
   for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
@@ -190,7 +191,9 @@ function psxOf(img) {
   }
   x.putImageData(d, 0, 0); psxCache.set(img, c); return c;
 }
-const look = img => { const f = fixEdges(img); return state.texLook === 'psx' ? psxOf(f) : state.texLook === 'n64' ? n64Of(f) : f; };
+const fineImgs = new WeakSet();   // Roxy's painted pieces: PSX at the template's own size (as fine as her 3D pieces), and the prints kept flat
+let flat2d = null;
+const look = img => { const fine = fineImgs.has(img); if (fine && flat2d) { const w = flat2d.flat(img); if (img === state.shirt || img !== state.pants) img = w; } const f = fixEdges(img); return state.texLook === 'psx' ? psxOf(f, fine ? 1 : 2) : state.texLook === 'n64' ? n64Of(f) : f; };
 function drawStrip(x, img, set, sides, y, h = ROW, padTop = true, padBottom = true) {
   const k = img.width / 585, kh = img.height / 559; let dx = 0;
   for (const c of sides) { let [rx, ry, rw, rh] = TPL[set][c];
@@ -1211,7 +1214,8 @@ clothes = makeClothes(clothesCtx);
 const sliderInfluences = sl => { const D = body.morphTargetDictionary, f = new Array(body.morphTargetInfluences.length).fill(0), put = (k, v) => { if (D[k] !== undefined) f[D[k]] = v; };
   for (const [k, v] of Object.entries(sl)) { if (k === 'Hips') { put('Hips', Math.max(0, v) / 100); put('HipsSlim', Math.max(0, -v) / 125); } else if (k === 'Bust') { put('Bust', Math.max(0, v) / 100); put('BustFlat', Math.max(0, -v) / 100); } else put(k, v / 100); } return f; };
 roxy = makeRoxy3D({ onChange: () => { stopLast = null; clothes.vis(); clothes.reshape(); }, THREE, body, panel, B, ramp, outlineMat, OUTLINE, state, AW, CLEAR_X, outlineOn: () => outlineOn, influencesOf: sliderInfluences });
-rcat = makeRoxy({ state, clothes, r3d: roxy, loadImg, paintAtlas, wardClear: k => WARD.clear && WARD.clear(k), setLegs: o => clothesCtx.setLegs(o), setShoes: o => clothesCtx.setShoes(o), getShoes: () => clothesCtx.getShoes() });
+flat2d = makeFlat2D({ THREE, body, panel, state, influencesOf: sliderInfluences, sliders: () => roxy.meta().sliders, SKIN_X, AW, AH });
+rcat = makeRoxy({ fine: i => fineImgs.add(i), state, clothes, r3d: roxy, loadImg, paintAtlas, wardClear: k => WARD.clear && WARD.clear(k), setLegs: o => clothesCtx.setLegs(o), setShoes: o => clothesCtx.setShoes(o), getShoes: () => clothesCtx.getShoes() });
 clothes.buildUI($('#madeClothes'));
 catalog = makeCatalog({ roxy: rcat, snap: () => ({ c: clothes.snapshot(), rx: Object.assign({}, state.rx), w: roxy.worn() }), unsnap: async (S, slot) => { clothes.restore(S.c, slot); if (['shoes', 'anklets'].includes(slot)) return; Object.assign(state.rx, S.rx); for (const s of ['bottom', 'top', 'jacket']) if (JSON.stringify(roxy.worn()[s]) !== JSON.stringify(S.w[s])) await roxy.wear(s, S.w[s]); }, schedule, state: () => state, shootNow: k => shootNow(k), swordHeld: () => sword.held(), studioSet: o => studioSet(o), studioGet: () => S && S.get(), studioOpts: () => opts, el, $, clothes, toast, shootBatch: items => shootBatch(items), shootPose: (c, p) => shootPose(c, p), shootBlanks: k => shootBlanks(k), clips: () => CLIPS, pickClip: id => animUI.pick(id), currentClip: () => pose.clip, setSlider, sliders: () => SLIDERS, rebuild: () => rebuild(), getFrame: () => { try { return W; } catch (e) { return null; } } });
 catalog.onTab('all');
@@ -1817,7 +1821,7 @@ const _wp = new THREE.Vector3();
 $('#stats').textContent = `${bodyParts.reduce((t, m) => t + m.geometry.index.count / 3, 0).toLocaleString()} triangles`;
 status('');
 const clock = new THREE.Clock();
-window.__wip = { roxy, rcat, catalog, THREE, scene, setBackdrop, showPanel, shoot, panel: () => panel, body: () => body, clothes: () => clothes, poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
+window.__wip = { get flat2d() { return flat2d; },  roxy, rcat, catalog, THREE, scene, setBackdrop, showPanel, shoot, panel: () => panel, body: () => body, clothes: () => clothes, poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
   render: () => { animate(); root.updateMatrixWorld(true); roxy.legs(); controls.update(); renderer.render(scene, camera); }, react, reactTo, setSlider, shootNow: k => shootNow(k), meshes: () => ({ body, foot, ANKLE, B }) };
 // ---- her frame rate comes first: the catalogue's heavy work (its pictures are drawn by this same renderer) waits in a
 // queue and runs one job at a time, only on a frame that had time to spare, and never two frames running. The catalogue
