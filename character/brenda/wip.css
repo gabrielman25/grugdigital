@@ -378,3 +378,11 @@ input.g-range:hover::-moz-range-thumb{transform:scale(1.15)}input.g-range:active
 .wb-fresh{display:grid;gap:.2rem;width:100%;text-align:left;border:0;border-radius:1rem;padding:.8rem 1rem;margin:0 0 1rem;cursor:pointer;background:var(--cat-soft);color:var(--g-text);transition:transform .16s ease,box-shadow .16s ease}
 .wb-fresh b{font:800 var(--g-fs-md,1.05rem)/1 var(--g-font)}.wb-fresh span{font:400 var(--g-fs-xs)/1.2 var(--g-font);color:var(--g-text-2)}
 .wb-fresh:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.1)}
+
+/* new clothes (roxymake.js) */
+#freshBtn.is-busy{opacity:.6}
+#freshBtn.is-busy [data-g-icon]{animation:wb-wand .7s ease-in-out infinite alternate}
+@keyframes wb-wand{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.wb-card.is-new{animation:wb-new .35s ease-out}
+@keyframes wb-new{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#freshBtn.is-busy [data-g-icon],.wb-card.is-new{animation:none}}

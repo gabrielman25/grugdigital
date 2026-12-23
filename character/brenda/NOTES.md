@@ -23,3 +23,21 @@ The 22 garments of her kit (the cut nearest a human body), fitted offline by `to
 - **In the page**: every garment vertex knows the spot of skin under it. When a slider moves, it takes over how far that
   spot moved (evened out over the cloth) and is pushed out of her, and out of the piece worn under it, where it touches.
 - **Skin under cloth** sinks in 12 mm and is not drawn (`aCover`), except near hems and cuffs, so it can't come through.
+
+## Added after the first version
+
+- **How the cloth follows her shape** (`roxy3d.js`): the sliders' change is evened out over her skin first (`softened`), and
+  the cloth is fitted to that, so a sharp elbow or hip doesn't come to a point. The skin under a garment takes the evened
+  shape too (the `aEase` attribute) and isn't drawn (`aCover`). What a garment covers is worked out once, on the shape it was
+  made on, and is the same on every shape. Her body itself is untouched wherever it shows.
+- **The skirt** gives way to her legs in the vertex shader (`legShader`): cloth inside a leg moves straight out from her middle.
+- **Prints stay flat** (`flat2d.js`): the front and back of Roxy's painted shirts are redrawn so words and logos look right
+  from straight ahead, at one scale both ways. Only for her pieces (`fineImgs` in `wip.js`), which also use a finer PSX look.
+- **132 extra looks** for the 3D garments: `roxy/3d/looks.json` and `roxy/3d/looks/*.webp` (512 px), made by
+  `tools/looks3d.py <folder with list.json>` from her 1024 px pictures. Each loads only when its card is on screen.
+- **New clothes** (`roxymake.js`, and her maker in `roxy/maker/`, unchanged; keep `FONT-LICENSES.txt` next to it): made in a
+  worker, one at a time, only while a list of clothes is on screen. They turn up at the top of the list when nobody is
+  busy with it, in between the others as you scroll, past the end of the library for as long as you scroll, and four at a
+  time from the New button (which follows the filters). A made piece is saved as its recipe (`look.roxy.<slot>.r`).
+  The hidden studio frame draws about five times a second while clothes are made: without a graphics card it kept the maker waiting.
+- **KimiLAND** has one switch, `KIMILAND` in `roxy.js`: it covers the library and the maker.

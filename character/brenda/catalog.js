@@ -113,16 +113,21 @@ export function makeCatalog(ctx) {
       if (!items.length) { done = true; sentinel.textContent = cards.length ? '' : 'Nothing here yet'; }
       for (let n = 0; n < items.length; n++) {
         if (n && n % 6 === 0) { await new Promise(r => requestAnimationFrame(r)); if (host._token !== token) return; }   // six cards a frame: no stutter
-        const it = items[n], pic = el('div', { class: 'wb-pic' }), ic = ICON_OF[it.cat === 'roxy' ? it.slot : it.cat || it.dept], wrap = el('div', { class: 'wb-picwrap' }, pic);
-        if (ic) wrap.append(el('span', { class: 'wb-badge', innerHTML: `<i data-g-icon="${ic}"></i>` }));
-        const b = el('button', { class: 'wb-card', title: it.name }, wrap, el('span', { class: 'wb-name', textContent: it.name }), el('span', { class: 'wb-sub', textContent: src.sub ? src.sub(it) : '' }));
-        b.onclick = async () => { b.classList.add('is-busy'); try { await src.pick(it); } catch (e) { toast(String(e.message || e).slice(0, 100)); } b.classList.remove('is-busy'); refreshAll(); };
-        host.insertBefore(b, sentinel); cards.push([b, it]); src.pic(it, pic);
+        place(items[n], sentinel);
       }
       mark(); busy = false; if (window.GRUG && GRUG.hydrate) GRUG.hydrate(host);
       const pane = host.closest('.wb-pane'), r = sentinel.getBoundingClientRect(), pr = pane.getBoundingClientRect();
-      if (!done && host.offsetParent && r.height !== undefined && r.top < pr.bottom + 400 && cards.length < 400) more();   // only while the grid shows
+      if (!done && host.offsetParent && r.height !== undefined && r.top < pr.bottom + 400 && cards.length < 600) more();   // only while the grid shows
     }
+    function place(it, before) {
+        const pic = el('div', { class: 'wb-pic' }), ic = ICON_OF[it.cat === 'roxy' ? it.slot : it.cat || it.dept], wrap = el('div', { class: 'wb-picwrap' }, pic);
+        if (ic) wrap.append(el('span', { class: 'wb-badge', innerHTML: `<i data-g-icon="${ic}"></i>` }));
+        const b = el('button', { class: 'wb-card', title: it.name }, wrap, el('span', { class: 'wb-name', textContent: it.name }), el('span', { class: 'wb-sub', textContent: src.sub ? src.sub(it) : '' }));
+        b.onclick = async () => { b.classList.add('is-busy'); try { await src.pick(it); } catch (e) { toast(String(e.message || e).slice(0, 100)); } b.classList.remove('is-busy'); refreshAll(); };
+        host.insertBefore(b, before); cards.push([b, it]); src.pic(it, pic); return b;
+    }
+    // a new piece on top of the list (roxymake.js), if this list takes it
+    host._fresh = it => { if (!src.fresh || !src.fresh(it) || cards.some(c => c[1] === it)) return false; const b = place(it, host.firstChild); b.classList.add('is-new'); mark(); if (window.GRUG && GRUG.hydrate) GRUG.hydrate(host); return true; };
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && host.offsetParent) more(); }, { root: host.closest('.wb-pane'), rootMargin: '400px 0px' });
     io.observe(sentinel); host._mark = mark; host._io && host._io.disconnect(); host._io = io;
     more();
@@ -161,9 +166,13 @@ export function makeCatalog(ctx) {
   }
   // Roxy's clothes (roxy.js): her library and the 3D garments
   const RX_LABEL = { shirt: 'Painted top', pants: 'Painted bottom', top: '3D top', jacket: '3D jacket', bottom: '3D bottom' };
-  function roxySource(f = {}) {
+  function roxySource(f = {}, endless) {
     let n = 0;
-    return { async next(k) { const r = await roxy.find(n, k, f); n = r.next; return r.items; },
+    return { fresh: it => roxy.match(it, f),
+      async next(k) { const r = await roxy.find(n, k, f), out = r.items; n = r.next;
+        for (let i = 3; i <= out.length && out.length; i += 5) { const j = waiting.findIndex(it => roxy.match(it, f)); if (j < 0) break; out.splice(i, 0, waiting.splice(j, 1)[0]); }     // new ones in between, as they are ready
+        if (!out.length && endless && maker && !maker.off) { const j = waiting.findIndex(it => roxy.match(it, f)); try { out.push(j >= 0 ? waiting.splice(j, 1)[0] : await maker.make(f)); } catch (e) { console.warn('new clothes', e); } }     // past the end of her library: made while you scroll
+        return out; },
       pic(it, box) { box.append(skeleton(['pants', 'bottom'].includes(it.slot) ? 'legs' : 'top')); if (shotCache.has(keyOf(it))) return show(box, shotCache.get(keyOf(it)));
         rxWait.push([it, box]); pumpRx(); },
       async pick(it) { const slot = ['pants', 'bottom'].includes(it.slot) ? 'bottom' : it.slot === 'jacket' ? 'jacket' : 'top', b = before[slot];
@@ -171,6 +180,22 @@ export function makeCatalog(ctx) {
         if (!roxy.isOn(it)) before[slot] = { key: it.n, snap: ctx.snap() }; await roxy.wearSet(it); },
       on: it => roxy.isOn(it), sub: it => RX_LABEL[it.slot] };
   }
+  // Roxy's random clothes maker (roxymake.js): pieces it has ready, waiting for a place in a list
+  const maker = ctx.maker, waiting = []; let wanted = 0, touched = 0;
+  for (const e of ['pointermove', 'pointerdown', 'wheel', 'keydown']) document.addEventListener(e, () => { touched = performance.now(); }, { capture: true, passive: true });
+  const openGrid = () => [...grids].find(g => g.offsetParent && g._fresh);
+  const clothesUp = () => { const g = openGrid(); return !!g && ['clothGrid', 'allGrid'].includes(g.id) && !$('#clothGrid').hidden && ready(); };
+  if (maker) maker.watch({ on: () => clothesUp() && !shotBusy, waiting: () => waiting.length,
+    // on top while nobody is busy with the list and it is at its start; otherwise it waits for the next page
+    show(it) { const g = openGrid(), p = g && g.closest('.wb-pane'); if (g && p.scrollTop < 40 && performance.now() - touched > 1500 && g._fresh(it)) return; waiting.push(it); } });
+  async function newClothes() {
+    const b = $('#freshBtn'), g = openGrid(); if (!g || wanted) return; const f = g.id === 'clothGrid' ? { kind: cl.cat === 'roxy' ? cl.kind : null, col: cl.col, part: { tops: 'tops', bottoms: 'bottoms' }[cl.cat] } : { col: al.col }, token = g._token;
+    wanted = 4; b.classList.add('is-busy'); g.closest('.wb-pane').scrollTo({ top: 0, behavior: 'smooth' });
+    try { while (wanted > 0 && g._token === token && g.offsetParent) { const it = await maker.make(f); if (g._token !== token || !g._fresh(it)) waiting.push(it); wanted--; } } catch (e) { toast('No new clothes right now'); console.warn(e); }
+    wanted = 0; b.classList.remove('is-busy');
+  }
+  if ($('#freshBtn')) $('#freshBtn').onclick = newClothes;
+  const freshBtn = on => { const b = $('#freshBtn'); if (b) b.hidden = !on || !maker || maker.off; };
   // a piece's file is fetched only when its card is on screen, two at a time; then it is pictured on her like the others
   const rxWait = []; let rxBusy = 0;
   function pumpRx() {
@@ -185,6 +210,7 @@ export function makeCatalog(ctx) {
     return { async next(k) { const per = Math.max(2, Math.ceil(k / list.length)), got = await Promise.all(list.map(s => s.next(per).catch(() => []))), out = [];   // a source still loading just sits a turn out
         for (let i = 0; i < per; i++) for (const g of got) if (g[i]) out.push(Object.assign(g[i], { _src: list[got.indexOf(g)] }));
         return out; },
+      fresh: it => { const s = list.find(q => q.fresh && q.fresh(it)); if (s) it._src = s; return !!s; },
       pic: (it, box) => it._src.pic(it, box), pick: it => it._src.pick(it), on: it => it._src.on(it), sub: it => it._src.sub ? it._src.sub(it) : '' };
   }
 
@@ -199,12 +225,12 @@ export function makeCatalog(ctx) {
     $('#kindRow').hidden = !kinds;
     if (kinds) chips($('#kindRow'), [[null, 'All'], ...kinds], cl.kind, v => { cl.kind = v; drawClothGrid(); });
     colourRow($('#colourRow'), cl.col, v => { cl.col = v; drawClothGrid(); });
-    if (!tpl) drawClothGrid();
+    freshBtn(['all', 'roxy', 'tops', 'bottoms'].includes(cl.cat)); if (!tpl) drawClothGrid();
   }
   function drawClothGrid() {
     const f = { kind: cl.kind, col: cl.col }, g = $('#clothGrid'); grids.add(g);
     const rxPart = { tops: 'tops', bottoms: 'bottoms' }[cl.cat];
-    grid(g, cl.cat === 'roxy' ? roxySource(f) : cl.cat === 'all' ? mixed([roxySource({ col: cl.col, part: 'tops' }), madeSource('tops', { col: cl.col }), roxySource({ col: cl.col, part: 'bottoms' }), ...['bottoms', 'dresses', 'shoes'].map(c => madeSource(c, { col: cl.col }))])
+    grid(g, cl.cat === 'roxy' ? roxySource(f, true) : cl.cat === 'all' ? mixed([roxySource({ col: cl.col, part: 'tops' }), madeSource('tops', { col: cl.col }), roxySource({ col: cl.col, part: 'bottoms' }), ...['bottoms', 'dresses', 'shoes'].map(c => madeSource(c, { col: cl.col }))])
       : rxPart && !cl.kind ? mixed([roxySource({ col: cl.col, part: rxPart }), madeSource(cl.cat, f)]) : madeSource(cl.cat, f));
   }
 
@@ -215,7 +241,7 @@ export function makeCatalog(ctx) {
     chips($('#subtabs'), ALL_CATS, al.cat, v => { al.cat = v; drawAll(); }, '');
     $('#filterBtn').hidden = false; $('#kindRow').hidden = true;
     colourRow($('#colourRow'), al.col, v => { al.col = v; drawAllGrid(); });
-    drawAllGrid();
+    freshBtn(al.cat !== 'accessories'); drawAllGrid();
   }
   function drawAllGrid() {
     const g = $('#allGrid'); grids.add(g); const f = { col: al.col };
@@ -229,7 +255,7 @@ export function makeCatalog(ctx) {
   const HEAD_CATS = [['hair', 'Hair'], ['faces', 'Faces']];
   function drawHead() {
     chips($('#subtabs'), HEAD_CATS, hd.cat, v => { hd.cat = v; drawHead(); }, '');
-    $('#filterBtn').hidden = true;
+    $('#filterBtn').hidden = true; freshBtn(false);
     hairPics = null;   // pictured again each time: her hair colour may have changed
     const g = $('#headGrid'); grids.add(g); grid(g, hd.cat === 'hair' ? hairSource() : faceSource());
   }
@@ -284,6 +310,7 @@ export function makeCatalog(ctx) {
   const srcOf = (id, f) => MADE.has(id) ? madeSource(id, f) : accSource(id, f);
   function drawAccessories() {
     refreshSwatches();
+    freshBtn(false);
     chips($('#subtabs'), ACC_CATS, ac.cat, v => { ac.cat = v; ac.sub = null; drawAccessories(); }, '');
     $('#filterBtn').hidden = false;
     const subs = ACC_SUB[ac.cat];

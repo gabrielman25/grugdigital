@@ -11,10 +11,10 @@ export const KIMILAND = true;      // the friend's line: false takes every KimiL
 
 export function makeRoxy(ctx) {
   const { state, clothes, r3d, loadImg, paintAtlas, wardClear, setLegs, setShoes, getShoes, base = './roxy/' } = ctx;
-  const items = [], byId = new Map(); let ready = null;
+  const items = [], fresh = [], byId = new Map(); let ready = null;
   const famOf = clothes.catalog.famOf, imgs = new Map();
   const rx = state.rx = { shirt: null, pants: null };      // the id of the painted Roxy piece she wears, if it is one
-  const add = (it, front) => { if (it.line === 'kimiland' && !KIMILAND) return null; it.cat = 'roxy'; it.fam = clothes.catalog.swatchOf(famOf(it.main)); if (byId.has(it.n)) return byId.get(it.n); byId.set(it.n, it); front ? items.unshift(it) : items.push(it); return it; };
+  const add = (it, front) => { if (it.line === 'kimiland' && !KIMILAND) return null; it.cat = 'roxy'; it.fam = clothes.catalog.swatchOf(famOf(it.main)); if (byId.has(it.n)) return byId.get(it.n); byId.set(it.n, it); if (front === 'fresh') { fresh.unshift(it); return it; } front ? items.unshift(it) : items.push(it); return it; };
 
   function load() {
     if (ready) return ready;
@@ -42,11 +42,14 @@ export function makeRoxy(ctx) {
     if (f.kind && PARTS[f.kind]) return PARTS[f.kind].includes(it.slot);
     return true;
   }
-  async function find(from, count, f = {}) { await load(); const out = []; let n = from; for (; n < items.length && out.length < count; n++) if (match(items[n], f)) out.push(items[n]); return { items: out, next: n }; }
+  async function find(from, count, f = {}) { await load(); const out = []; if (!from) for (const i of fresh) if (match(i, f)) out.push(i); count += out.length;     // what was made just now comes first
+    let n = from; for (; n < items.length && out.length < count; n++) if (match(items[n], f)) out.push(items[n]); return { items: out, next: n }; }
   const kinds = () => [['3d', '3D'], ['flat', 'Painted'], ['tops', 'Tops'], ['jackets', 'Jackets'], ['bottoms', 'Bottoms'], ...LINES.filter(l => items.some(i => i.line === l[0]))];
 
   // ---------- wearing ----------
-  const picture = it => { if (it.img) return Promise.resolve(it.img); if (!imgs.has(it.n)) { const p = loadImg(it.src); imgs.set(it.n, p); p.then(i => { it.img = i; ctx.fine && ctx.fine(i); }).catch(() => imgs.delete(it.n)); } return imgs.get(it.n); };
+  const open = [];                                        // painted pictures in memory, the last used at the end
+  function used(it) { const k = open.indexOf(it); if (k >= 0) open.splice(k, 1); open.push(it); for (let i = 0; open.length > 40 && i < open.length - 8;) { const o = open[i]; if (!o.img || o.img === state.shirt || o.img === state.pants) { i++; if (!o.img) open.splice(--i, 1); continue; } o.img = null; imgs.delete(o.n); open.splice(i, 1); } }
+  const picture = it => { if (it.img) { used(it); return Promise.resolve(it.img); } if (!imgs.has(it.n)) { const p = loadImg(it.src); imgs.set(it.n, p); p.then(i => { it.img = i; ctx.fine && ctx.fine(i); used(it); }).catch(() => imgs.delete(it.n)); } return imgs.get(it.n).then(i => { it.img = i; return i; }); };
   const prepare = it => it.d3 ? r3d.prepare(it.w) : picture(it);
   // painted pants: their legs hang a little loose, unless they are cut close or end above the knee
   const TIGHT = /legging|leather|skirt|short|armor|tunic|jogger|legs/i;
@@ -96,9 +99,9 @@ export function makeRoxy(ctx) {
 
   // ---------- a random outfit from her pieces ----------
   const any = a => a[Math.floor(Math.random() * a.length)];
-  async function randomPart(part) { await load(); const it = any(items.filter(i => PARTS[part].includes(i.slot))); if (it) await wearSet(it); return it; }
+  async function randomPart(part) { await load(); const fits = i => PARTS[part].includes(i.slot), F = fresh.filter(fits), it = any(F.length && Math.random() < 0.5 ? F : items.filter(fits)); if (it) await wearSet(it); return it; }
   async function randomOutfit() {
-    await load(); const of = s => items.filter(i => i.slot === s), r = Math.random();
+    await load(); const of = s => { const F = fresh.filter(i => i.slot === s); return F.length > 1 && Math.random() < 0.5 ? F : items.filter(i => i.slot === s); }, r = Math.random();
     if (r < 0.35) { const t = any(of('shirt').filter(i => i.mate && byId.has(i.mate))); await r3d.wear('jacket', null); await wear(t); await wear(byId.get(t.mate)); return; }       // a painted set, as Roxy paired it
     const jacket = r < 0.65; await wear(jacket ? any(of('shirt').filter(i => /tee|sleeve|shirt/i.test(i.kind) && i.line !== 'military' && i.line !== 'medieval')) : any(of('top')));
     await (jacket ? wear(any(of('jacket'))) : r3d.wear('jacket', null)); await wear(any(of('bottom')));
@@ -109,8 +112,8 @@ export function makeRoxy(ctx) {
   function exportLook() { const o = {}, w = r3d.worn(); for (const k of ['shirt', 'pants']) { const it = rx[k] && byId.get(rx[k]); if (it && state[k] === it.img) o[k] = saveOf(it); }
     for (const s of ['top', 'jacket', 'bottom']) if (w[s]) { const it = byId.get(w[s].id); o[s] = it ? saveOf(it) : { id: '3d:' + w[s].g }; } return Object.keys(o).length ? o : null; }
   async function importLook(o) { await load(); for (const s of ['jacket', 'top', 'bottom']) if (!o || !o[s]) await r3d.wear(s, null); rx.shirt = rx.pants = null; if (!o) return;
-    for (const s of ['shirt', 'pants', 'bottom', 'top', 'jacket']) { if (!o[s]) continue; const it = byId.get(o[s].id) || (api.remake ? await api.remake(o[s]) : null); if (it) await wear(it); } }
+    for (const s of ['shirt', 'pants', 'bottom', 'top', 'jacket']) { if (!o[s]) continue; const it = (o[s].id && byId.get(o[s].id)) || (api.remake ? await api.remake(o[s]) : null); if (it) await wear(it); } }
 
-  const api = { load, find, kinds, wearSet, wear, isOn, worn, clear, prepare: ensure, shootOne, frameOf, randomPart, randomOutfit, exportLook, importLook, items, byId, add, nameOf, rx, remake: null };
+  const api = { match, fresh, slotOf: g => r3d.meta().garments[g].slot, titleOf: g => r3d.meta().garments[g].title.toLowerCase(), load, find, kinds, wearSet, wear, isOn, worn, clear, prepare: ensure, shootOne, frameOf, randomPart, randomOutfit, exportLook, importLook, items, byId, add, nameOf, rx, remake: null, KIMILAND };
   return api;
 }
