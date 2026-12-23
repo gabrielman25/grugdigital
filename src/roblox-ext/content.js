@@ -9,7 +9,7 @@
      on the site). The switch for them is in the toolbar button.
    - whatever else the site asks for: buttons on any page that open a page of ours in the panel (C.buttons), and style
      rules (C.css). Never on the sign-in, settings and payment pages (PRIVATE).
-   Each opens a panel on the right with grugdigital.com/skins/ext/ in it, which does the converting. The last shirt,
+   Each opens a panel on the right with the site's own page in it (GRUG_PANEL in site.js), which does the converting. The last shirt,
    T-shirt and pants made are remembered, so a shirt can be worn with the pants made before: tap them in "Wear with".
 
    Colours are Roblox's own named ones (--color-action-…), read live from the page, so light, dark and the seasonal themes
@@ -20,7 +20,7 @@
 (function () {
   'use strict';
   if (window.__grugSkins) return; window.__grugSkins = true;
-  var PANEL = GRUG_SITE + '/skins/ext/', C = null;
+  var PANEL = GRUG_PANEL, C = null;
   var WORD = { shirt: 'Shirt', tshirt: 'T-shirt', pants: 'Pants' }, API_KIND = { Shirt: 'shirt', TShirt: 'tshirt', Pants: 'pants' };
   var FONT = GrugUI.FONT, ICON = GrugUI.ICON, T = GrugUI.T, layer = GrugUI.layer;
 
@@ -275,7 +275,7 @@
     document.body.appendChild(host);   // in <body>: Roblox's colours are set there, by theme
     root = host.attachShadow({ mode: 'open' });
     root.innerHTML = '<style>:host{all:initial;' + Object.keys(T).map(function (k) { return '--r-' + k + ':' + T[k]; }).join(';') + '}' + GrugUI.css +
-      '.panel{position:fixed;top:56px;right:16px;z-index:2147483000;width:min(380px,calc(100vw - 32px));height:min(640px,calc(100vh - 72px));display:flex;flex-direction:column;background:var(--r-panel);border:1px solid var(--r-line);border-radius:12px;' +
+      '.panel{position:fixed;top:56px;right:16px;z-index:2147483000;width:min(380px,calc(100vw - 32px));height:min(720px,calc(100vh - 72px));display:flex;flex-direction:column;background:var(--r-panel);border:1px solid var(--r-line);border-radius:12px;' +
         'box-shadow:0 8px 32px rgba(0,0,0,.24);overflow:hidden;font:500 14px/1.4 ' + FONT + ';color:var(--r-text);animation:in .18s ease}' +
       '.panel.short{height:auto;max-height:calc(100vh - 72px)}' +
       '@keyframes in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}' +
@@ -305,7 +305,7 @@
     addEventListener('scroll', function () { if (root) $('.tip').hidden = true; }, { passive: true, capture: true });
     $('.x').onclick = close;
     $('.back').onclick = openHome;
-    $('iframe').addEventListener('load', function () { try { this.contentWindow.postMessage({ type: 'grug-ext', v: 2, look: look(), show: showing }, GRUG_SITE); } catch (e) {} });
+    $('iframe').addEventListener('load', function () { try { this.contentWindow.postMessage({ type: 'grug-ext', v: 3, look: look(), show: showing }, GRUG_SITE); } catch (e) {} });
     $('.panel').addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') close(); });   // Roblox's shortcuts stay out of the box
     store.set('look', look());   // for the toolbar button and My skins
   }
@@ -331,9 +331,9 @@
   var slow = 0;
   function close() { if (!root) return; clearTimeout(slow); $('.panel').hidden = true; $('iframe').src = 'about:blank'; quick(); }
   function open() { mount(); $('.panel').hidden = false; quick(); }
-  var showing = null;   // a skin from My skins, for the page in the panel to show as it is
+  var showing = null, kept = GrugUI.keeper();   // showing: a skin from My skins, for the page in the panel to show
   function frame(params, saved, page, title) {   // page: another page of ours than the skin maker, for C.buttons
-    open(); $('.top b').textContent = title || 'Grug Skins'; showing = saved ? { name: saved.name, sub: GrugUI.sub(saved), user: saved.user, x8: saved.x8, x16: saved.x16 } : null;
+    open(); $('.top b').textContent = title || 'Grug Skins'; showing = GrugUI.card(saved); kept.start(saved);
     var url = (page ? GRUG_SITE + page : PANEL) + '?' + new URLSearchParams(params).toString();
     $('.panel').classList.remove('short');
     $('.home').hidden = true; $('.back').hidden = false; $('.slow').hidden = true; if (!params.item) $('.wear').hidden = true;
@@ -389,10 +389,10 @@
   function signedIn() { var m = document.querySelector('meta[name="user-data"]'), id = m && m.getAttribute('data-userid'); return /^\d{1,15}$/.test(id || '') ? { id: id, name: m.getAttribute('data-name') || '' } : null; }
   async function openMine() { var me = signedIn() || await ask({ t: 'me' }); if (me && me.id) frame({ user: me.id }); else openHome(); }
 
-  window.addEventListener('message', function (e) {   // from the panel's page: it's up, or Download was pressed
+  window.addEventListener('message', function (e) {   // from the panel's page: it's up, a skin was made or its head changed, or Download was pressed
     if (e.origin !== GRUG_SITE || !e.data || !root || e.source !== $('iframe').contentWindow) return;
     if (e.data.type === 'grug-ready') { clearTimeout(slow); $('.slow').hidden = true; }
-    if (e.data.type === 'grug-made') GrugUI.keep(e.data.made);
+    if (e.data.type === 'grug-made') kept.made(e.data.made);
     if (e.data.type === 'grug-dl') ask({ t: 'save', name: e.data.name, url: e.data.url });
   });
 

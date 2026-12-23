@@ -4,23 +4,38 @@
   python3 src/roblox-ext/build.py                 → src/roblox-ext/dist/grug-skins-extension.zip
   python3 src/roblox-ext/build.py --site URL      → dist/test/ (a folder to Load unpacked) that talks to URL, e.g. a
                                                     branch preview, instead of grugdigital.com
+  python3 src/roblox-ext/build.py --site URL --panel /skins/ext-draft/
+                                                  → the same, opening another panel page than /skins/ext/ (test builds only)
 
 The settings are written once, in skins/ext/config.json (the live file on the site). This copies them into the extension
-as the ones it starts with.
+as the ones it starts with. The 3D pictures of My skins are drawn by the site's skins/experimental/heads/render3d.js: this writes it
+into render3d.js here, as a plain script, so there is one source. Where that file is missing the copy here stays.
 """
 import argparse, json, re, shutil, sys, zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LIVE = HERE.parents[1] / 'skins/ext/config.json'
-FILES = ['manifest.json', 'site.js', 'config.js', 'config.json', 'background.js', 'ui.js', 'content.js', 'popup.html', 'popup.js',
+FILES = ['manifest.json', 'site.js', 'config.js', 'config.json', 'background.js', 'render3d.js', 'ui.js', 'content.js', 'popup.html', 'popup.js',
          'gallery.html', 'gallery.js',
          'icons/16.png', 'icons/32.png', 'icons/48.png', 'icons/128.png']
 SITE = 'https://grugdigital.com'
+PANEL = '/skins/ext/'
+DRAW = HERE.parents[1] / 'skins/experimental/heads/render3d.js'
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--site')
+ap.add_argument('--panel')
 a = ap.parse_args()
+if a.panel and not a.site:
+    sys.exit('--panel is for a test build: give --site too')
+if a.panel and not re.fullmatch(r'/([a-z0-9_-]+/)+', a.panel):
+    sys.exit('--panel wants a page on the site, like /skins/ext-draft/')
+
+if DRAW.exists():
+    code = re.sub(r'^export ', '', DRAW.read_text(), flags=re.M)
+    (HERE / 'render3d.js').write_text('/* Written by build.py from skins/experimental/heads/render3d.js. Change it there. */\n'
+                                      'var Grug3D = (function () {\n\'use strict\';\n' + code + '\nreturn { render, body };\n})();\n')
 
 json.loads(LIVE.read_text())   # stop here if it isn't JSON
 shutil.copyfile(LIVE, HERE / 'config.json')
@@ -36,7 +51,7 @@ if a.site:
     for f in FILES:
         (out / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(HERE / f, out / f)
-    (out / 'site.js').write_text((out / 'site.js').read_text().replace(SITE, site))
+    (out / 'site.js').write_text((out / 'site.js').read_text().replace(SITE, site).replace(f"'{PANEL}'", f"'{a.panel or PANEL}'"))
     m = json.loads((out / 'manifest.json').read_text())
     m['name'] += ' (test)'
     own = re.sub(r':\d+$', '', site) + '/*'   # a permission has no port

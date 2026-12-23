@@ -40,19 +40,27 @@ var GrugUI = (function () {
     '.find{display:flex;gap:8px}.find .btn{flex:1;height:48px;font-size:14px}' +
     '.home .site{align-self:center;height:28px;flex:none;padding:0 12px;font-size:12px;background-color:transparent;color:var(--r-quiet)}' +
     '.mineTop{display:flex;align-items:center;margin-top:4px}.mineTop b{flex:1;font-size:16px;font-weight:700}.mineTop button{height:32px;padding:0 12px;font-size:12px}' +
-    '.few{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.few button{padding:8px 0;height:92px}.few canvas{height:76px;image-rendering:pixelated}';
+    '.few{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.few button{padding:4px 0;height:92px}.few canvas{height:84px}';
 
   // ---------- the skins kept in this browser: one storage key each, 'skin:<what it was made from>' ----------
   var PNG = /^data:image\/png;base64,[A-Za-z0-9+\/=]{100,400000}$/, KINDS = { shirt: 'Shirt', tshirt: 'T-shirt', pants: 'Pants', outfit: 'Outfit' };
   function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
-  function keep(m) {   // m: what skins/ext/ says it made. The same thing made again moves to the front; a player in new clothes is a new outfit
+  function keep(m, was) {   // m: what the panel's page says it made. The same thing made again moves to the front; a player in new clothes is a new outfit. was: the key this one takes the place of. → its key
     if (!m || !Object.prototype.hasOwnProperty.call(KINDS, m.kind) || !PNG.test(m.x8) || !PNG.test(m.x16) || !Array.isArray(m.ids)) return;
     var ids = m.ids.filter(function (x) { return /^\d{1,15}$/.test(x); }).slice(0, 3), user = /^[A-Za-z0-9_]{3,20}$/.test(m.user || '') ? m.user : '';
     if (!ids.length) return;
     var key = 'skin:' + (user ? 'u' + ids[0] + '-' + hash(m.x8) : 'i' + ids.slice().sort().join('-')), o = {};
     o[key] = { key: key, kind: m.kind, name: String(m.name || KINDS[m.kind]).slice(0, 200), user: user, ids: ids, x8: m.x8, x16: m.x16, at: Date.now() };
-    try { chrome.storage.local.set(o); } catch (e) {}
+    try { chrome.storage.local.set(o); if (was && was !== key) chrome.storage.local.remove(was); } catch (e) {}
+    return key;
   }
+  // for a frame with the panel's page in it. start: another skin is being opened (a saved one, or one to make). made: the page made one, or changed its head
+  function keeper() {
+    var last = '';
+    return { start: function (s) { last = (s && s.key) || ''; }, made: function (m) { last = keep(m, m && m.edit ? last : '') || last; } };
+  }
+  // a saved skin, as the panel's page takes it
+  var card = function (s) { return s ? { name: s.name, sub: sub(s), user: s.user, kind: s.kind, ids: s.ids, x8: s.x8, x16: s.x16 } : null; };
   function skins() {   // newest first
     return new Promise(function (ok) {
       try { chrome.storage.local.get(null, function (o) { ok(Object.keys(o || {}).filter(function (k) { return k.indexOf('skin:') === 0; }).map(function (k) { return o[k]; }).sort(function (a, b) { return b.at - a.at; })); }); } catch (e) { ok([]); }
@@ -60,20 +68,26 @@ var GrugUI = (function () {
   }
   var sub = function (s) { return s.user ? '@' + s.user : s.kind === 'outfit' ? 'Minecraft outfit' : 'Minecraft ' + (s.kind === 'pants' ? 'pants' : s.kind === 'tshirt' ? 'T-shirt' : 'shirt'); };
 
-  // the skin standing up, front (and back beside it), drawn flat: [x, y, w, h] on the skin at 64 x 64, and where it goes
-  var FRONT = [[8, 8, 8, 8, 4, 0], [20, 20, 8, 12, 4, 8], [44, 20, 4, 12, 0, 8], [36, 52, 4, 12, 12, 8], [4, 20, 4, 12, 4, 20], [20, 52, 4, 12, 8, 20],
-    [40, 8, 8, 8, 4, 0], [20, 36, 8, 12, 4, 8], [44, 36, 4, 12, 0, 8], [52, 52, 4, 12, 12, 8], [4, 36, 4, 12, 4, 20], [4, 52, 4, 12, 8, 20]];
-  var BACK = [[24, 8, 8, 8, 4, 0], [32, 20, 8, 12, 4, 8], [52, 20, 4, 12, 12, 8], [44, 52, 4, 12, 0, 8], [12, 20, 4, 12, 8, 20], [28, 52, 4, 12, 4, 20],
-    [56, 8, 8, 8, 4, 0], [32, 36, 8, 12, 4, 8], [52, 36, 4, 12, 12, 8], [60, 52, 4, 12, 0, 8], [12, 36, 4, 12, 8, 20], [12, 52, 4, 12, 4, 20]];
-  function paint(url, back) {
-    var c = document.createElement('canvas'), k = 2, b = atob(url.split(',')[1]), bytes = new Uint8Array(b.length);
-    for (var i = 0; i < b.length; i++) bytes[i] = b.charCodeAt(i);
-    c.width = (back ? 38 : 16) * k; c.height = 32 * k;
-    createImageBitmap(new Blob([bytes], { type: 'image/png' })).then(function (im) {
-      var x = c.getContext('2d'), s = im.width / 64; x.imageSmoothingEnabled = false;
-      (back ? [[FRONT, 0], [BACK, 22]] : [[FRONT, 0]]).forEach(function (v) { v[0].forEach(function (p) { x.drawImage(im, p[0] * s, p[1] * s, p[2] * s, p[3] * s, (p[4] + v[1]) * k, p[5] * k, p[2] * k, p[3] * k); }); });
-    }).catch(function () {});
+  /* the skin standing up in 3D, as the panel's page draws it where there is no WebGL (render3d.js, the site's own file). Each picture is drawn
+     when it comes into view, one at a time, and kept: Map 'key, when, size' → canvas */
+  var pictures = new Map(), waiting = [], seen = null;
+  function paint(s, url, size) {
+    var id = s.key + ' ' + s.at + ' ' + size, c = pictures.get(id);
+    if (c) return c;
+    c = document.createElement('canvas'); c.width = c.height = size; pictures.set(id, c);
+    if (!seen) seen = new IntersectionObserver(function (l) { l.forEach(function (e) { if (!e.isIntersecting) return; seen.unobserve(e.target); waiting.push(e.target); if (waiting.length === 1) next(); }); }, { rootMargin: '200px' });
+    c.grugUrl = url; seen.observe(c);
     return c;
+  }
+  function next() {
+    var c = waiting[0], b = atob(c.grugUrl.split(',')[1]), bytes = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) bytes[i] = b.charCodeAt(i);
+    createImageBitmap(new Blob([bytes], { type: 'image/png' })).then(function (im) {
+      var w = im.width, k = w / 64, f = document.createElement('canvas'); f.width = f.height = w;
+      var x = f.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+      var a = x.getImageData(0, 0, w, w).data, empty = function (u, v) { return !a[(v * k * w + u * k) * 4 + 3]; };
+      Grug3D.render(c, Grug3D.body(a, k, empty(50, 16) && empty(54, 24)), { yaw: -0.4, pitch: 0.14, at: [0, -8, 0], zoom: 0.37, dist: 90, size: c.width });   // two places only wide arms have
+    }).catch(function () {}).then(function () { waiting.shift(); if (waiting.length) setTimeout(next, 0); });
   }
 
   /* the home view, into el. on: { make(params), show(skin), find(url), gallery() }; state: { me: { id, name } or null, links, mine (words), last } */
@@ -95,7 +109,7 @@ var GrugUI = (function () {
       var few = el.querySelector('.few'); few.textContent = '';
       list.slice(0, 4).forEach(function (s) {
         var b = document.createElement('button'); b.type = 'button'; b.title = s.name; b.setAttribute('aria-label', s.name);
-        b.appendChild(paint(s.x8)); b.onclick = function () { on.show(s); }; few.appendChild(b);
+        b.appendChild(paint(s, s.x8, 168)); b.onclick = function () { on.show(s); }; few.appendChild(b);
       });
     });
   }
@@ -120,5 +134,5 @@ var GrugUI = (function () {
       });
     });
   }
-  return { T: T, FONT: FONT, ICON: ICON, KINDS: KINDS, css: css, layer: layer, keep: keep, skins: skins, sub: sub, paint: paint, home: home, wear: wear };
+  return { T: T, FONT: FONT, ICON: ICON, KINDS: KINDS, css: css, layer: layer, keep: keep, keeper: keeper, card: card, skins: skins, sub: sub, paint: paint, home: home, wear: wear };
 })();

@@ -1,16 +1,16 @@
 /* Grug Skins · the toolbar button: the same home view as "Skins" in Roblox's menu (ui.js), from any tab. A skin is shown
-   by grugdigital.com/skins/ext/ in the frame. Nothing is made, or sent, until a button is pressed. */
+   by the site's own page (GRUG_PANEL in site.js) in the frame. Nothing is made, or sent, until a button is pressed. */
 (async function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); }, frame = $('frame'), showing = null;
+  var $ = function (id) { return document.getElementById(id); }, frame = $('frame'), showing = null, mine = GrugUI.keeper();
   var ask = function (m) { return new Promise(function (ok) { chrome.runtime.sendMessage(m, function (r) { void chrome.runtime.lastError; ok(r); }); }); };
   var look = await GrugUI.wear(), kept = await chrome.storage.local.get(['lastName', 'hideQuick', 'hideGames']), C = await ask({ t: 'config' }), me = null;
   if (!C) return;
 
   function show(params, saved) {
-    showing = saved ? { name: saved.name, sub: GrugUI.sub(saved), user: saved.user, x8: saved.x8, x16: saved.x16 } : null;
+    showing = GrugUI.card(saved); mine.start(saved);
     document.body.className = 'skin'; $('home').hidden = $('set').hidden = true; $('back').hidden = frame.hidden = false;
-    frame.src = GRUG_SITE + '/skins/ext/?' + new URLSearchParams(params).toString();
+    frame.src = GRUG_PANEL + '?' + new URLSearchParams(params).toString();
   }
   function home() {
     frame.hidden = $('back').hidden = true; frame.src = 'about:blank'; document.body.className = ''; $('set').hidden = $('home').hidden = false;
@@ -26,10 +26,10 @@
     });
   }
   $('back').innerHTML = GrugUI.ICON.back; $('back').onclick = home;
-  frame.addEventListener('load', function () { try { frame.contentWindow.postMessage({ type: 'grug-ext', v: 2, look: look, show: showing }, GRUG_SITE); } catch (e) {} });
+  frame.addEventListener('load', function () { try { frame.contentWindow.postMessage({ type: 'grug-ext', v: 3, look: look, show: showing }, GRUG_SITE); } catch (e) {} });
   window.addEventListener('message', function (e) {
     if (e.origin !== GRUG_SITE || e.source !== frame.contentWindow || !e.data) return;
-    if (e.data.type === 'grug-made') GrugUI.keep(e.data.made);
+    if (e.data.type === 'grug-made') mine.made(e.data.made);
     if (e.data.type === 'grug-dl') ask({ t: 'save', name: e.data.name, url: e.data.url });
   });
   $('quick').checked = !kept.hideQuick;
