@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>New body (work in progress) · Grug Character Studio</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/static/grug/fonts.css">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="./wip.css">
+</head>
+<body class="g-root" data-g-theme="light" data-g-accent="lime">
+<!--
+  The new body (work in progress, December 2026): a stylised human body with toon shading and a black outline, dressed
+  from the same sources as the Character Studio. Read src/character/wip/README.md.
+    - shirts and pants: character/wardrobe/wardrobe.json (585 x 559 Roblox templates), or a template of your own
+    - head, hair and face: the studio's own blocky head, made by the agents' studio in a hidden frame
+      (/agents/studio/, GrugStudio.set + buildCharacterGLB) and redrawn here in this body's style
+    - accessories: the studio's Clothing pieces (GrugStudio.accessories), carried over from the same file
+  Nothing here is saved to the studio: the hidden studio's storage writes are blocked and restored.
+-->
+<div class="wb-loader" id="loader" role="status" aria-live="polite">
+  <div class="wb-loader-card"><span class="wb-loader-logo" data-g-logo="tile"></span><b>Getting her ready</b>
+    <div class="wb-loader-bar"><i id="loadBar"></i></div><span id="loadStep">Loading her body…</span></div>
+</div>
+<header class="wb-bar">
+  <a class="wb-back" href="/studio/" title="Character Studio" aria-label="Back to the Character Studio"><i data-g-icon="arrow_left"></i></a>
+  <a href="/" aria-label="Grug Digital home"><span class="wb-logo" data-g-logo="lockup"></span></a>
+  <span class="wb-title">New body</span>
+  <span class="wb-io">
+    <label class="g-btn g-btn--outline g-btn--sm" title="Load a character from a .json file"><i data-g-icon="folder_open"></i>Import<input type="file" accept=".json,application/json" id="importFile" hidden></label>
+    <button class="g-btn g-btn--primary g-btn--sm" id="exportBtn" title="Save this character as .json (also copied)"><i data-g-icon="floppy_disk"></i>Export</button>
+  </span>
+</header>
+
+<main class="wb-app">
+  <section class="wb-view" id="view">
+    <div class="wb-status" id="status">Loading…</div>
+    <div class="wb-stats" id="stats"></div>
+    <button class="wb-playpill" id="playPill"><i data-g-icon="play"></i>Play</button>
+  </section>
+
+  <aside class="wb-panel" id="panel">
+    <div class="wb-resize" id="resizer" title="Drag to make the catalogue bigger or smaller" aria-label="Resize"></div>
+    <div class="wb-grip" aria-hidden="true"></div>
+    <div class="wb-sections" id="sectionSeg" role="tablist">
+      <button class="is-on" data-sec="outfit"><i data-g-icon="shirt"></i><span>Outfit</span></button>
+      <button data-sec="character"><i data-g-icon="person"></i><span>Character</span></button>
+      <button data-sec="scene"><i data-g-icon="stars"></i><span>Scene</span></button>
+    </div>
+    <div class="wb-mode" id="modeSeg" role="tablist"><button class="is-on" data-mode="shop">Catalog</button><button data-mode="custom">Fine-tune selection</button></div>
+    <nav class="wb-tabs" id="tabs" role="tablist">
+      <button class="is-on" data-tab="all" data-sec="outfit">All</button>
+      <button data-tab="clothes" data-sec="outfit">Clothing</button>
+      <button data-tab="extras" data-sec="outfit">Accessories</button>
+      <button data-tab="head" data-sec="character" hidden>Hair and face</button>
+      <button data-tab="body" data-sec="character" hidden>Body</button>
+      <button data-tab="anim" data-sec="scene" hidden>Animations</button>
+      <button data-tab="view" data-sec="scene" hidden>Backgrounds</button>
+      <button data-tab="random" data-sec="scene" hidden>Randomize</button>
+    </nav>
+    <div class="wb-subbar"><div class="wb-subtabs" id="subtabs"></div><button class="wb-filterbtn" id="filterBtn" hidden><i data-g-icon="magnifying_glass"></i>Filter</button></div>
+    <div class="wb-filters" id="filters" hidden><div class="wb-chips" id="kindRow"></div><div class="wb-colours" id="colourRow"></div></div>
+
+    <div class="wb-pane wb-both is-on" data-pane="all"><div class="wb-worn-row" id="wornAll"></div><div class="wb-grid" id="allGrid"></div></div>
+    <div class="wb-pane" data-pane="clothes">
+      <div class="wb-shop"><div class="wb-worn-row" id="wornCloth"></div><div class="wb-grid" id="clothGrid"></div>
+        <div id="tplPane" hidden>
+          <p class="wb-note">Roblox shirt and pants templates (585 × 559): pick one, or use your own.</p>
+          <div class="wb-group"><span class="g-field-label">Shirts</span><div class="wb-tiles" id="tops"></div>
+            <label class="g-btn g-btn--outline g-btn--sm wb-file"><i data-g-icon="file_plus"></i>My shirt template<input type="file" accept="image/*" id="ownShirt" hidden></label></div>
+          <div class="wb-group"><span class="g-field-label">Pants</span><div class="wb-tiles" id="bottoms"></div>
+            <label class="g-btn g-btn--outline g-btn--sm wb-file"><i data-g-icon="file_plus"></i>My pants template<input type="file" accept="image/*" id="ownPants" hidden></label></div>
+          <div class="wb-group"><button class="g-btn g-btn--outline g-btn--sm wb-file" id="getTemplates"><i data-g-icon="arrow_down_to_line"></i>Bare shirt and pants templates</button></div>
+        </div></div>
+      <div class="wb-custom">
+        <div id="madeClothes"></div>
+        <details class="wb-adv"><summary>More settings</summary>
+          <div class="wb-group"><span class="g-field-label">Shoes</span><div class="wb-pills" id="sandalToggle"></div><div id="sandalPanel" hidden></div></div>
+          <div class="wb-group"><span class="g-field-label">Pants legs</span><div class="wb-pills" id="legToggle"></div></div>
+          <div class="wb-group"><span class="g-field-label">Texture look</span><div class="wb-pills" id="psxToggle"></div></div>
+          <div class="wb-group"><span class="g-field-label">Experimental</span><div class="wb-pills" id="shortToggle"></div></div>
+        </details>
+      </div>
+    </div>
+
+    <div class="wb-pane" data-pane="extras">
+      <div class="wb-shop"><div class="wb-worn-row" id="accWearing"></div><div id="ankSideRow" hidden></div><div class="wb-grid" id="accGrid"></div></div>
+      <div class="wb-custom"><div class="wb-group"><div class="wb-worn-row" id="accWearing2"></div></div>
+        <div class="wb-group"><span class="g-field-label">Sword</span><div class="wb-pills" id="swordRow"></div></div>
+        <div class="wb-group"><span class="g-field-label">Fit on the body</span><div id="torsoFit"></div></div></div>
+      <div hidden><div id="accWait"></div><div id="accUI"><div id="accKinds"></div><div id="accList"></div><button id="accMore"></button><button id="accOff"></button></div></div>
+    </div>
+
+    <div class="wb-pane" data-pane="head">
+      <div class="wb-shop"><div class="wb-grid" id="headGrid"></div></div>
+      <div class="wb-custom">
+      <div class="wb-wait" id="headWait">Getting the head ready…</div>
+      <div id="headUI" hidden>
+        <div class="wb-group"><span class="g-field-label">Head</span><div class="wb-pills" id="headShapes"></div></div>
+        <div class="wb-group" id="faceRows"></div>
+        <div class="wb-group"><span class="g-field-label">Hair</span><div id="hairRow"></div><div class="wb-sw" id="hairColors"></div></div>
+        <div class="wb-group"><span class="g-field-label">Fit</span><div id="headFit"></div></div>
+        <button class="g-btn g-btn--outline g-btn--sm" id="randomHead"><i data-g-icon="rotate"></i>Surprise me</button>
+      </div>
+      </div>
+    </div>
+
+    <div class="wb-pane wb-both" data-pane="body">
+      <button class="wb-fresh" id="startFresh"><b>Start fresh</b><span>Take off all her clothes and accessories</span></button>
+      <div class="wb-group" data-body="skin"><span class="g-field-label">Skin tone</span><div class="wb-sw" id="swatches"></div>
+        <label class="wb-custom-col"><input type="color" id="customTone" value="#ffaa60"> Any colour</label></div>
+      <div class="wb-group" data-body="shape" hidden><span class="g-field-label">Body type</span><div id="bodyPresets"></div>
+        <details class="wb-adv"><summary>Fine tune</summary><div id="bodySliders"></div></details></div>
+      <div class="wb-group" data-body="legs" hidden><span class="g-field-label">Legs and feet</span><div id="legPresets"></div>
+        <details class="wb-adv"><summary>Fine tune</summary><div id="legSliders"></div></details></div>
+      <div class="wb-group" data-body="nails" hidden><span class="g-field-label">Nails</span><div class="wb-sw" id="nailSwatches"></div>
+        <label class="wb-custom-col"><input type="color" id="customNail" value="#ff0000"> Any colour</label>
+        <span class="g-field-label" style="margin-top:.8rem">Toes</span><div class="wb-pills" id="toeShapes"></div></div>
+    </div>
+
+    <div class="wb-pane" data-pane="anim">
+      <div class="wb-shop"><div class="wb-grid" id="animGrid"></div></div>
+      <div class="wb-custom"><div class="wb-group"><span class="g-field-label">Playing</span><div id="animUI"></div></div><div class="wb-pills" id="viewToggles"></div><div class="wb-pills" id="poseTools"></div>
+        <div class="wb-group"><span class="g-field-label">Pose bank</span><div id="poseBank"></div></div></div>
+    </div>
+
+    <div class="wb-pane wb-both" data-pane="view">
+      <div class="wb-group"><span class="g-field-label">Backdrop</span><div class="wb-pills" id="backdrops"></div><div id="chromaRow" class="wb-sw" hidden></div></div>
+      <div class="wb-group" id="playRow"></div>
+    </div>
+
+    <div class="wb-pane wb-both" data-pane="random">
+      <div class="wb-randbig" id="randBig"></div>
+      <div class="wb-group"><span class="g-field-label">Just one part</span><div class="wb-chips" id="randParts"></div></div>
+    </div>
+  </aside>
+</main>
+
+<script src="/static/grug/grug.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script src="/static/sfx.js"></script>
+<script type="module" src="./feel.js"></script>
+<script type="module" src="./wip.js"></script>
+</body>
+</html>

@@ -6788,7 +6788,20 @@ S.accessories = {
     note: 'Glasses, goggles, earrings, necklaces, headphones, bags and swords. await GrugStudio.accessories.browse(kind) lists the pieces of a kind by name; wear one with set({ accessories: { eyewear: "Ski goggles" } }) or accessories.wear(kind, which). Then accessories.check() and a screenshot, and accessories.fit(kind, {…}) if it needs moving.' } }); }; }
 
 /* ---------- for other layers and for looking around from the console ---------- */
-window.GrugAcc = { DEPTS: DEPTS.map(d => d[0]), worn: () => JSON.parse(JSON.stringify(worn)), wear, takeOff: d => { takeOff(d); if ($q('#pgAcc') && !$q('#pgAcc').hidden) drawPage(); },
+// the catalogue for other pages (the new body's editor, character/wip/): tile n of a kind, its colours and its picture,
+// the same pieces, names, colour swatches and pictures as the Clothing tab here
+const catalog = {
+  kinds: () => DEPTS.map(d => ({ id: d[0], word: d[1] })), swatches: () => SWATCH.map(x => x.slice()),
+  async item(dept, n) { const E = await engine(), it = itemAt(E, kindOf(dept), n | 0); if (it.bad) return null; const c = coloursOf(E, it); return { dept: it.dept, n: it.n, name: it.name, colours: [...c.main], words: wordsOf(E, it) }; },
+  // the next count pieces of a kind from tile `from` on that match { col, q } (a swatch id, search words): { items, next }
+  async find(dept, from, count, f) { const E = await engine(), k = kindOf(dept), F = { col: f && f.col || null, q: split(f && f.q || '') }, out = []; let n = from | 0;
+    for (let tries = 0; out.length < count && tries < count * 40; tries++, n++) { const it = itemAt(E, k, n); if (!it.bad && fits(E, F, it)) out.push({ dept: k, n, name: it.name, colours: [...coloursOf(E, it).main] }); }
+    return { items: out, next: n }; },
+  async thumb(dept, n) { const k = kindOf(dept), E = await engine(), it = itemAt(E, k, n | 0); if (it.bad) return null; const key = k + '|' + it.seed;
+    let url = thumbs.get(key); if (url) return url; const baked = thumbBake(E, k, it.seed, it.d); if (!baked) return null; await later(0); url = thumbShot(k, baked);
+    if (url) { thumbs.set(key, url); if (thumbs.size > THUMB_KEEP) thumbs.delete(thumbs.keys().next().value); } return url; },
+};
+window.GrugAcc = { catalog, DEPTS: DEPTS.map(d => d[0]), worn: () => JSON.parse(JSON.stringify(worn)), wear, takeOff: d => { takeOff(d); if ($q('#pgAcc') && !$q('#pgAcc').hidden) drawPage(); },
   // the Avatar Maker app (/avatar-maker/, src/avatar-maker/): wear a piece just made in Sketch without leaving the page,
   // and what a .grugavatar file carries: the worn list as it is, and the Sketch pieces in it (kept here as imported,
   // so they are worn but not listed in Mine, which shows only Sketch's own Catalog)
