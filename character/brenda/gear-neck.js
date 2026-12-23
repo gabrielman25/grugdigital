@@ -3,6 +3,7 @@
    buildNeck(d, S) → { kit, at } where `at` is, for every group of the kit, the spot whose bones carry it. */
 import { TAU, PI, cl, mix, ss, add, sub, mul, dot, cross, len, norm, lerp, circle, superE, rrect, poly, star, heart, flower, ccw, soften, scale2, loft, frames, sweep, tube, plate, slab, box, ball, cyl, ringOf, cone, gem, xf, place, lie, flip, move, mirror, aim, curve, lay, Kit } from './gear-kit.js';
 import { drape, collar } from './gear-body.js';
+import { links } from './gear-links.js';
 import { charm, puff } from './gear-charms.js';
 
 const PEND = ['heart', 'star', 'moon', 'cherry', 'bolt', 'drop', 'gem', 'flower', 'berry', 'mushroom', 'butterfly', 'dice', 'key', 'lock', 'leaf', 'planet', 'potion', 'note', 'cone', 'donut', 'paw', 'coin', 'disco', 'bow', 'cloud', 'candy'];
@@ -38,20 +39,10 @@ export function buildNeck(d, S0) {
   const K = new Kit(), at = [[0, 4.2, 0.4]], M = NECK_MODELS[d.model][2], f = d.fit || {}, kL = 1 + (f.long || 0) / 100, kS = (d.size || 1) * (1 + (f.size || 0) / 100), G = p => (at.push(p), at.length - 1);
   // points along a loop with a way out of her: t along, a out, b across
   const along = (P, n) => { const Q = curve(P, n, true); return Q.map((o, i) => { const t = norm(sub(Q[(i + 1) % n], Q[(i + n - 1) % n])), s = S.sdf(o); let a = [s[1], s[2], s[3]]; a = norm(sub(a, mul(t, dot(a, t)))); return { o, t, a, b: cross(t, a), i, under: S.jacket(o, a, 0.05) }; }); };
-  const even = (L, w) => Math.max(8, Math.round(L / w / 2) * 2);
-  // a shape modelled facing +z with +y along the chain, set on a spot
-  const sit = (s, q, up = 0, turn = 0) => { let x = q.b, z = q.a; if (turn) { const c = Math.cos(turn), n = Math.sin(turn); x = add(mul(q.b, c), q.a, n); z = add(mul(q.a, c), q.b, -n); } return place(s, add(q.o, q.a, up), x, q.t, z); };
+  const { even, sit, cable, curb, oval, skin, strand } = links(K, G, along);
   // hanging free from a spot at the front: leaning out as much as she makes it. w: half its width, h: how far it drops, back: how thick it is behind
   const hang = (o, w, h, back) => { let t = 0; for (; t < 1.3; t += 0.04) { let ok = true; for (let s = 0.12; s <= 1.001 && ok; s += 0.11) for (const x of [-w, -w * 0.5, 0, w * 0.5, w]) if (o[2] + s * h * Math.sin(t) - back * Math.cos(t) < S.outer(o[0] + x, o[1] - s * h * Math.cos(t), -9)) { ok = false; break; } if (ok) break; }
     const y = [0, Math.cos(t), -Math.sin(t)], z = [0, Math.sin(t), Math.cos(t)]; return s => place(s, o, [1, 0, 0], y, z); };
-  // ---- chains ----
-  const cable = (P, w, cell = 'metal', th = 0.22) => { const n = even(P.len, w * 0.72); for (const q of along(P, n)) { if (q.under) continue; const g = G(q.o); K.add(sit(xf(ringOf(w * 0.34, w * th * 0.5, 10, 5), p => [p[0], p[1] * 1.45, p[2]]), q, 0, q.i % 2 ? 1.1 : -0.35), cell, { g: 2, l: 0.75, group: g }); } };
-  const curb = (P, w, c1 = 'metal', c2 = 'metal') => { const n = even(P.len, w * 0.62); for (const q of along(P, n)) { if (q.under) continue; const g = G(q.o); K.add(sit(xf(ringOf(w * 0.36, w * 0.15, 14, 7), p => { const c = 0.5, x = p[0] * 1.12, y = p[1] * 1.18, z = p[2] * 0.95 + p[0] * 0.42; return [x * Math.cos(c) - y * Math.sin(c), x * Math.sin(c) + y * Math.cos(c), z]; }), q), q.i % 2 ? c2 : c1, { g: 2, l: 0.8, group: g }); } };
-  const oval = (P, w, c1, c2) => { const n = even(P.len, w * 1.12); for (const q of along(P, n)) { if (q.under) continue; const g = G(q.o); K.add(sit(tube(superE(w * 0.42, w * 0.78, 2.8, 20).map(p => [p[0], p[1], 0]), w * 0.15, 8, { loop: true, up: [0, 0, 1] }), q, 0, q.i % 2 ? 0.95 : -0.3), q.i % 2 ? c2 : c1, { g: 2, l: 0.85, group: g }); } };
-  // one skin along the spots that show: sec is its section [across, out]…; the picture runs along it and across it
-  const skin = (Q, sec, cell, o) => { const runs = [], whole = !Q.some(q => q.under), k = sec.length + 1, lo = Math.min(...sec.map(q => q[0])), w = Math.max(...sec.map(q => q[0])) - lo; if (whole) runs.push(Q); else { const s0 = Q.findIndex(q => q.under); let cur = null; for (let i = 1; i <= Q.length; i++) { const q = Q[(s0 + i) % Q.length]; if (q.under) { cur = null; continue; } if (!cur) runs.push(cur = []); cur.push(q); } }
-    for (const R of runs) { if (R.length < 2) continue; const g = R.map(q => G(q.o)); K.add(lay(loft(R.map(q => sec.map(([x, y]) => add(add(q.o, q.b, x), q.a, y))), { loop: whole }), (p, uv, i) => [uv[0], (sec[(i % k) % sec.length][0] - lo) / w]), cell, { ...o, group: v => g[Math.floor(v / k) % g.length] }); } };
-  const strand = (P, r, cell = 'dark') => skin(along(P, 64), circle(r, 6), cell, { l: 0.8, c: 80 });
   const chainOf = (kind, P) => kind === 'curb' ? curb(P, 0.11) : kind === 'oval' ? oval(P, 0.115, 'metal', 'metal') : cable(P, 0.1);
   const clasp = P => { const q = along(P, 24)[12]; if (!q.under) K.add(sit(ball(0.04, 0.06, 0.04, 10, 6), q), 'metal', { g: 2, group: G(q.o) }); };
   // the chain, a little longer when a collar holds it up; over her jacket when that is closed where the front would hang

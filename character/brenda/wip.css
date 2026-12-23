@@ -386,3 +386,32 @@ input.g-range:hover::-moz-range-thumb{transform:scale(1.15)}input.g-range:active
 .wb-card.is-new{animation:wb-new .35s ease-out}
 @keyframes wb-new{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#freshBtn.is-busy [data-g-icon],.wb-card.is-new{animation:none}}
+
+/* an accessory made your own (gear-custom.js): its parts in a row, then small pictures of each choice */
+.wb-owns:empty{display:none}
+.wb-own{scroll-margin-top:1rem;min-width:0}.wb-own>*{min-width:0}
+.wb-ohead{display:flex;align-items:center;gap:.5rem}
+.wb-ohead h3{flex:1}
+.wb-ohead .wb-qbtn{padding:.6rem .95rem;font-size:var(--g-fs-sm)}
+.wb-lock{width:2.3rem;height:2.3rem;border:0;border-radius:50%;display:grid;place-items:center;background:var(--g-surface);cursor:pointer;color:var(--g-text-2);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line)}
+.wb-lock i,.wb-lock svg{width:1.05rem;height:1.05rem;display:block}
+.wb-lock.is-on{background:var(--g-text);color:var(--g-surface)}
+.wb-ptabs .wb-chip{display:inline-flex;align-items:center;gap:.3rem;background:var(--g-surface)}
+.wb-ptabs .wb-chip.is-on{background:var(--g-text);color:var(--g-surface)}
+.wb-ptabs i,.wb-ptabs svg,.wb-part i.k,.wb-part i.k svg{width:.75rem;height:.75rem;display:block}
+@media (min-width:761px){.wb-ptabs{flex-wrap:wrap}}
+.wb-pick span{display:inline-block}.wb-pick span::first-letter{text-transform:uppercase}
+.wb-ppanel{display:grid;gap:.55rem;min-height:6.4rem;align-content:start}
+.wb-ppanel>*{min-width:0}
+.wb-picks{display:flex;gap:.4rem;overflow-x:auto;padding:.15rem .15rem .4rem;scrollbar-width:thin}
+.wb-pick{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;min-width:4.6rem;min-height:2.4rem;border:0;border-radius:.8rem;padding:.35rem .5rem;background:var(--g-surface);color:var(--g-text);font:700 var(--g-fs-xs)/1.1 var(--g-font);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.wb-pick.is-on{box-shadow:inset 0 0 0 3px var(--g-text)}
+.wb-mini{width:4rem;height:4rem;display:grid;place-items:center}
+.wb-mini img,.wb-mini canvas{width:100%;height:100%;display:block}
+.wb-mini canvas{width:70%;height:70%}
+.wb-parts{display:flex;flex-wrap:wrap;gap:.35rem}
+.wb-part{display:inline-flex;align-items:center;gap:.4rem;border:0;border-radius:999px;padding:.3rem .7rem .3rem .35rem;background:var(--g-surface);color:var(--g-text);font:700 var(--g-fs-xs)/1 var(--g-font);cursor:pointer;box-shadow:inset 0 0 0 var(--g-bw) var(--g-line)}
+.wb-part>i:first-child{width:1.3rem;height:1.3rem;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.wb-part.is-on{box-shadow:inset 0 0 0 3px var(--g-text)}
+.wb-own .wb-dots{gap:.35rem}.wb-own .wb-dot{width:2rem;height:2rem}
+[data-g-theme=dark] .wb-pick,[data-g-theme=dark] .wb-part,[data-g-theme=dark] .wb-lock{background:var(--g-surface-2)}

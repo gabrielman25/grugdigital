@@ -29,17 +29,17 @@ export function makeBody(ctx) {
     const P = new Float32Array(NV * 3); for (let i = 0; i < NV; i++) { morphed(body, i, v); P[i * 3] = v.x / U; P[i * 3 + 1] = v.y / U; P[i * 3 + 2] = v.z / U; }
     // an arm counts as far as its joint: that is her shoulder
     const jx = Math.abs((rest('upper_arm.L') || [0.6])[0]) + 0.04, isIn = i => keep[i] || (skin[i] && Math.abs(P[i * 3]) < jx), I = G.index.array, idx = []; for (let t = 0; t < I.length; t += 3) if (isIn(I[t]) && isIn(I[t + 1]) && isIn(I[t + 2])) idx.push(I[t], I[t + 1], I[t + 2]);
-    const sets = [{ p: P, idx }], jk = [], jkAll = [];
+    const sets = [{ p: P, idx }], jk = [], jkAll = [], cloth = {}, all = []; for (let t = 0; t < I.length; t += 3) if (skin[I[t]] && skin[I[t + 1]] && skin[I[t + 2]]) all.push(I[t], I[t + 1], I[t + 2]);
     if (panel && panel.visible) { const g = panel.geometry, n = g.attributes.position.count, p = new Float32Array(n * 3), M = new THREE.Matrix4().copy(body.matrixWorld).invert().multiply(panel.matrixWorld); for (let i = 0; i < n; i++) { morphed(panel, i, v).applyMatrix4(M); p[i * 3] = v.x / U; p[i * 3 + 1] = v.y / U; p[i * 3 + 2] = v.z / U; } sets.push({ p, idx: g.index ? Array.from(g.index.array) : Array.from({ length: n }, (_, i) => i) }); }
     const g = garments(); for (const k in g) { const q = g[k].geometry, A = q.attributes.position, n = A.count, p = new Float32Array(n * 3), si = q.attributes.skinIndex, sw = q.attributes.skinWeight, ok = new Uint8Array(n); for (let i = 0; i < n; i++) { p[i * 3] = A.getX(i) / U; p[i * 3 + 1] = A.getY(i) / U; p[i * 3 + 2] = A.getZ(i) / U; ok[i] = ARM.test(names[domOf(si, sw, i)]) && Math.abs(p[i * 3]) > jx ? 0 : 1; }
-      const J = q.index ? q.index.array : Array.from({ length: n }, (_, i) => i), id = []; for (let t = 0; t < J.length; t += 3) if (ok[J[t]] && ok[J[t + 1]] && ok[J[t + 2]]) id.push(J[t], J[t + 1], J[t + 2]); (k === 'jacket' ? jk : sets).push({ p, idx: id }); if (k === 'jacket') jkAll.push({ p, idx: J }); }
-    return { P, sets, jk, jkAll };
+      const J = q.index ? q.index.array : Array.from({ length: n }, (_, i) => i), id = []; for (let t = 0; t < J.length; t += 3) if (ok[J[t]] && ok[J[t + 1]] && ok[J[t + 2]]) id.push(J[t], J[t + 1], J[t + 2]); (k === 'jacket' ? jk : sets).push({ p, idx: id }); if (k === 'jacket') jkAll.push({ p, idx: J }); cloth[k] = { p, idx: J }; }
+    return { P, sets, jk, jkAll, raw: { skin: { p: P, idx: all }, cloth } };
   }
 
   let S = null, was = null;
   function measure() {
-    const k = key(); if (S && was === k) return S; was = k; const { P, sets, jk, jkAll } = gather(), cy = C[1], weights = nearest(P), J = jk.length ? { front: new DepthMap(jkAll, F.front, R, st), top: new DepthMap(jkAll, F.top, 1, st), back: new DepthMap(jkAll, F.back, R, st) } : null;
-    const base = { key: k, P, rest, weights, dom }, once = f => { let v; return () => v || (v = f()); };
+    const k = key(); if (S && was === k) return S; was = k; const { P, sets, jk, jkAll, raw } = gather(), cy = C[1], weights = nearest(P, keep), J = jk.length ? { front: new DepthMap(jkAll, F.front, R, st), top: new DepthMap(jkAll, F.top, 1, st), back: new DepthMap(jkAll, F.back, R, st) } : null;
+    let limbW = null; const base = { key: k, P, rest, weights, dom, raw, limbWeights: p => (limbW || (limbW = nearest(P, skin)))(p, () => true, 5) }, once = f => { let v; return () => v || (v = f()); };
     S = Object.assign(seen(sets), base, { jacket: J ? (p, n, r = 0) => (n[2] > 0.35 && J.front.at(p[0], p[1] - cy) > p[2] - r) || (n[1] > 0.35 && J.top.at(p[0], -p[2]) > p[1] - r) || (n[2] < -0.35 && J.back.at(-p[0], p[1] - cy) > -p[2] - r) : () => false });
     S.outer = J ? (x, y, d) => Math.max(S.front(x, y, d), J.front.at(x, y - cy, d)) : S.front;
     S.over = J ? once(() => { const o = Object.assign(seen(sets.concat(jk)), base, { jacket: () => false }); o.outer = o.front; o.over = () => o; o.skin = S.skin; return o; }) : () => S;
@@ -76,7 +76,7 @@ export function makeBody(ctx) {
     const at = (x, y, z) => { const X = cl((x - ox) / VS, 0, NX - 1.001), Y = cl((y - oy) / VS, 0, NY - 1.001), Z = cl((z - oz) / VS, 0, NZ - 1.001), i = X | 0, j = Y | 0, k = Z | 0, a = X - i, b = Y - j, c = Z - k, h = (k * NY + j) * NX + i, u = NX, w = NX * NY; return ((D[h] * (1 - a) + D[h + 1] * a) * (1 - b) + (D[h + u] * (1 - a) + D[h + u + 1] * a) * b) * (1 - c) + ((D[h + w] * (1 - a) + D[h + w + 1] * a) * (1 - b) + (D[h + w + u] * (1 - a) + D[h + w + u + 1] * a) * b) * c; };
     const e = VS * 0.7; return p => { const [x, y, z] = p, d = at(x, y, z), g = norm([at(x + e, y, z) - at(x - e, y, z), at(x, y + e, z) - at(x, y - e, z), at(x, y, z + e) - at(x, y, z - e)]); return [d, g[0], g[1], g[2]]; };
   }
-  function nearest(P) {
+  function nearest(P, keep) {
     const C = 0.12, cells = new Map(), kk = (a, b, c) => (a + 512) + (b + 512) * 1024 + (c + 512) * 1048576; for (let i = 0; i < NV; i++) { if (!keep[i]) continue; const k = kk(Math.floor(P[i * 3] / C), Math.floor(P[i * 3 + 1] / C), Math.floor(P[i * 3 + 2] / C)); let a = cells.get(k); if (!a) cells.set(k, a = []); a.push(i); }
     return (p, ok = n => !ARM.test(n) && !/leg|foot|toes|head|hips|booty/i.test(n), K = 6) => { const c = p.map(q => Math.floor(q / C)), F = []; for (let r = 1; r <= 6 && F.length < K; r++) { F.length = 0; for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) for (let e = -r; e <= r; e++) { const L = cells.get(kk(c[0] + a, c[1] + b, c[2] + e)); if (L) for (const i of L) F.push([Math.hypot(P[i * 3] - p[0], P[i * 3 + 1] - p[1], P[i * 3 + 2] - p[2]), i]); } } F.sort((a, b) => a[0] - b[0]);
       const acc = new Map(); let n = 0; for (const [d, i] of F) { if (n >= K) break; let used = false; for (let k = 0; k < 4; k++) { const w = SW.getComponent(i, k); if (!w) continue; const j = SI.getComponent(i, k); if (!ok(names[j])) continue; acc.set(j, (acc.get(j) || 0) + w / (d + 0.03) ** 2); used = true; } if (used) n++; }
@@ -128,4 +128,18 @@ export function girdle(S, A, B, top, hw, r) {
   return framed(ease(P, H, r, false), M, n, e1, e2, false);
 }
 // a belt: round her in a plane through c
-export function belt(S, c, n, hw, r) { n = norm(n); const e1 = norm(sub([0, 0, 1], mul(n, n[2]))), e2 = cross(n, e1), H = hull2(cutAt(S, c, n, e1, e2, [-hw, 0, hw])); return framed(ease(H, H, r, true), c, n, e1, e2, true); }
+export function belt(S, c, n, hw, r, ok) { n = norm(n); const e1 = norm(sub([0, 0, 1], mul(n, n[2]))), e2 = cross(n, e1), H = hull2(cutAt(S, c, n, e1, e2, [-hw, 0, hw], ok)); return framed(ease(H, H, r, true), c, n, e1, e2, true); }
+// the loop starts where it looks most along `dir`
+export function startAt(F, dir) { const m = mul(F.reduce((s, q) => add(s, q.o), [0, 0, 0]), 1 / F.length); let k = 0; F.forEach((q, i) => { if (dot(norm(sub(q.o, m)), dir) > dot(norm(sub(F[k].o, m)), dir)) k = i; }); const G = F.map((_, i) => F[(i + k) % F.length]); G.mid = m; return G; }
+// round a limb between two joints, where it is thinnest between k0 and k1; over a sleeve that hugs it, under one that doesn't
+export function limb(S, a, b, k0, k1, hw, r, dir, slots) {
+  const A = S.rest(a), B = S.rest(b), n = norm(sub(B, A)), ref = S.raw.skin, loop = (k, sets, R = 0.75) => { const c = lerp3(A, B, k); return belt({ sets }, c, n, hw, r, w => Math.hypot(w[0], w[1]) < R); }, size = F => { const m = mul(F.reduce((s, q) => add(s, q.o), [0, 0, 0]), 1 / F.length); return F.reduce((s, q) => s + len(sub(q.o, m)), 0) / F.length; };
+  let best = null; for (let i = 0; i <= 5; i++) { const k = k0 + (k1 - k0) * i / 5, F = loop(k, [ref], 0.55); if (F.length < 8) continue; const s = size(F); if (!best || s < best.s - 0.004) best = { s, k, F }; } if (!best) return null;
+  for (const slot of slots) { const c = S.raw.cloth[slot]; if (!c) continue; const F = loop(best.k, [ref, c]); if (F.length > 8 && size(F) < best.s * 1.45) best.F = F; } const F = startAt(best.F, dir); F.n = n; F.size = best.s; return F;
+}
+const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+// round her waist where trousers end, its band leaning the way her hips do
+export function waistline(S, hw, r, k = 0.79) { const y = mix(S.rest('hips')[1], S.rest('spine')[1], k), B = S.belly(), z = B.at(y), c = v => [0, v, (z.z0 + z.z1) / 2], up = [0, 1, 0], ok = w => Math.hypot(w[0], w[1]) < 1.6, F = startAt(belt(S, c(y), up, 0.02, r, ok), [0, 0, 1]), U = belt(S, c(y + hw), up, 0.01, r, ok), D = belt(S, c(y - hw), up, 0.01, r, ok), far = (L, q) => { const a = Math.atan2(q.o[0], q.o[2] - c(0)[2]); let b = L[0], e = 9; for (const v of L) { let d = Math.abs(Math.atan2(v.o[0], v.o[2] - c(0)[2]) - a); if (d > PI) d = TAU - d; if (d < e) { e = d; b = v; } } return b.o; };
+  let R = F.map(q => { const u = far(U, q), d = far(D, q), h = v => Math.hypot(v[0], v[2] - c(0)[2]), o = norm([q.o[0], 0, q.o[2] - c(0)[2]]); return { q, o, m: (h(u) + h(d)) / 2, s: cl((h(u) - h(d)) / (2 * hw), -0.6, 0.6), h: h(q.o) }; }); const N = R.length; for (let p = 0; p < 4; p++) R = R.map((v, i) => { const a = R[(i + 1) % N], b = R[(i + N - 1) % N]; return { ...v, s: (v.s * 2 + a.s + b.s) / 4, m: (v.m * 2 + a.m + b.m) / 4 }; });
+  const O = R.map(v => { const b = norm(add(up, v.o, v.s)), rad = Math.max(v.m, v.h); return { o: [v.o[0] * rad, y, c(0)[2] + v.o[2] * rad], b, i: v.q.i }; }); O.forEach((q, i) => { const t = norm(sub(O[(i + 1) % N].o, O[(i + N - 1) % N].o)); q.t = t; let a = norm(cross(q.b, t)); if (dot(a, [q.o[0], 0, q.o[2] - c(0)[2]]) < 0) a = mul(a, -1); q.a = a; q.b = cross(t, a); }); O.y = y; O.mid = c(y); O.hide = true; return O;
+}

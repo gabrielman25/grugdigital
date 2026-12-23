@@ -82,3 +82,8 @@ Made in the accessories task and put in with its script (`add-accessories.py`, n
 24 kinds of each, from the accessories task, in the same `gear` object (`purses`, `back`). A sword is in her hand or on her back in its own sheath ("In her hand / On her back" in Fine-tune). In Play, F swings it.
 - In Play, G is the spin. On the original page it was meant to be Shift+F, but Shift is the camera lock there and never reaches it.
 - Weak: under very long hair the sheath's top is behind the hair; a big bag can touch her hand in some poses.
+
+## Changing and randomizing a bag (`gear-custom.js`, `gear-links.js`)
+Fine-tune selection, Accessories (or a tap on the bag in "What she has on"): Randomize, a row of the bag's parts with small pictures of each choice, a lock for each part and each color. A kind of accessory gets this card with `custom: { … }` in `DEPTS` (gear.js); bags are the first.
+- Randomize keeps the kind of bag; Kind changes it.
+- Bags saved before this load as the same bag, with small touches changed: the star clasp, the cat's eyes and whiskers, where a charm hangs.

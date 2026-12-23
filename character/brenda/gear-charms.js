@@ -7,7 +7,7 @@ export const puff = (o, d, k = 0.55) => plate(o, [[k * 0.4, -d], [k, -d * 0.92],
 const thick = (o, d, b = 0.05) => move(slab(o, d, b), [0, 0, -d / 2]);
 // shapes that aren't round about their middle: built from flat pieces with a bevel
 const turn = (s, a) => xf(s, p => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a), p[2]]);
-const crescent = (R, r, dx, n = 26) => { const o = [], a = 0.62; for (let i = 0; i <= n; i++) { const t = mix(a, TAU - a, i / n); o.push([R * Math.cos(t), R * Math.sin(t)]); } const e = o[o.length - 1], f = o[0]; for (let i = 1; i < n; i++) { const t = mix(Math.atan2(e[1], e[0] - dx), Math.atan2(f[1], f[0] - dx) - (0), i / n); const q = mix(0, 1, i / n), A = Math.atan2(e[1], e[0] - dx) + TAU, B = Math.atan2(f[1], f[0] - dx), s = mix(A, B, q); void t; o.push([dx + r * Math.cos(s), r * Math.sin(s)]); } return o; };
+const crescent = (R, r, dx, n = 26) => { const x = (R * R - r * r + dx * dx) / (2 * dx), y = Math.sqrt(R * R - x * x), a = Math.atan2(y, x) + 0.1, b = Math.atan2(y, x - dx) + 0.1, o = []; for (let i = 0; i <= n; i++) { const t = mix(a, TAU - a, i / n); o.push([R * Math.cos(t), R * Math.sin(t)]); } for (let i = 0; i <= n; i++) { const t = mix(TAU - b, b, i / n); o.push([dx + r * Math.cos(t), r * Math.sin(t)]); } return o; };
 
 export const CHARMS = {
   heart: P => P(puff(soften(heart(0.52, 40), 2, 0.22).map(([x, y]) => [x, y > 0 ? y + 0.12 * Math.exp(-((x / 0.09) ** 2)) : y]), 0.2), 'a', { g: 1 }),
@@ -46,6 +46,7 @@ export const CHARM_IDS = Object.keys(CHARMS);
 export const NATURAL = { cherry: ['#e8323c'], berry: ['#e8323c', '#ffe27a'], candy: ['#e8323c'], bolt: ['#ffd23a'], leaf: ['#2fb866', '#8fdc4a'], cloud: ['#ffffff'], mushroom: ['#e8323c'], moon: ['#ffd23a'], star: ['#ffd23a'] };
 // one charm, its ring included: `ring` false leaves the ring out
 export function charm(K, id, T, s = 1, { ring = true, l = 1, group = 0, flat = false, mid = false } = {}) {
-  const top = 0.56, k = s / 1.2, D = [0, mid ? 0 : -(ring ? 0.17 : 0) - top, 0], P = (q, cell, o = {}) => K.add(T(xf(q, p => [(p[0] + D[0]) * k, (p[1] + D[1]) * k, p[2] * k * (flat ? 0.6 : 1)])), cell, { ...o, l: (o.l ?? 1) * l, group }); CHARMS[id](P);
+  const top = 0.56, k = s / 1.2, D = [0, mid ? 0 : -(ring ? 0.17 : 0) - top, 0], P = (q, cell, o = {}) => { for (const v of q.p) if (Math.abs(v[0]) < 0.08 && v[1] > hi) hi = v[1]; return K.add(T(xf(q, p => [(p[0] + D[0]) * k, (p[1] + D[1]) * k, p[2] * k * (flat ? 0.6 : 1)])), cell, { ...o, l: (o.l ?? 1) * l, group }); }; let hi = -9; CHARMS[id](P);
+  if (ring && hi > -9 && hi < top - 0.045) { const y0 = hi - 0.05, y1 = top - 0.03; P(move(xf(ringOf(0.05, 0.024, 10, 5), p => [p[0], p[1] * (y1 - y0) / 0.148, p[2]]), [0, (y0 + y1) / 2, 0]), 'metal', { g: 2, l: 0.6 }); }   // a link down to a shape with a dip at its top
   if (ring) P(move(ringOf(0.105, 0.036, 14, 6), [0, top + 0.06, 0]), 'metal', { g: 2, l: 0.7 });
 }
