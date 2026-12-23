@@ -6,13 +6,14 @@
    put(canvas, thin, H)     that head on a converted skin → { size, rgba }. Only the head's own part of the picture is written: every body, arm
                             and leg pixel is the converter's
    png(skin)                the file, written here and not by the canvas, so every pixel is exact
-   panel(el, o)             the tabs, the pictures, Lock and Random
+   panel(el, o)             the bar: a reel for each part with an arrow above and below, a lock on each (press the picture), and Random
 
-   Skin tone starts locked: it is the player's own. Picking something locks it, so Random never takes a pick away. */
+   Skin tone starts locked: it is the player's own. */
 import { drawHead, EYES, MOUTHS, HAIR, HATS, GLASSES, SKINS, ODD_SKINS, HAIRS } from './head/index.js';
 import { matchHead } from './head/match.js';
 import { putHead } from './head/skinfile.js';
-import { Skin, faces } from './core.js';
+import { Skin } from './core.js';
+import { render, body, head as head3d } from './render3d.js';
 import { hex, light, rng } from './color.js';
 
 /* what each lock holds */
@@ -75,91 +76,83 @@ export async function png({ size: n, rgba }) {
   return new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', await zlib(raw)), chunk('IEND', new Uint8Array(0))], { type: 'image/png' });
 }
 
-/* ---------- the little pictures, pixel for pixel ---------- */
-function draw(H, S) {   // the head's faces with the raised layer on them
-  const s = new Skin(S); drawHead(s, H); const p = s.rgba(), W = 64 * S, a = faces('head', 0), b = faces('head', 1), n = 8 * S, o = {};
-  for (const f of 'FLT') { const [ax, ay] = a[f].map(v => v * S), [bx, by] = b[f].map(v => v * S); o[f] = (x, y) => { let i = ((by + y) * W + bx + x) * 4; if (!p[i + 3]) i = ((ay + y) * W + ax + x) * 4; return i; }; }
-  return { p, n, ...o };
-}
-function paint(c, w, h, at, p) {
-  c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), d = im.data;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = at(x, y); if (!q) continue; const [i, k] = q, j = (y * w + x) * 4; d[j] = p[i] * k; d[j + 1] = p[i + 1] * k; d[j + 2] = p[i + 2] * k; d[j + 3] = 255; }
-  g.putImageData(im, 0, 0); return c;
-}
-/* the whole head, a little from its left and from above: 64 x 56, the front 48 of it */
-export function cube(c, H, S) {
-  const q = draw(H, S), n = q.n, z = 48 / n;
-  return paint(c, 64, 56, (x, y) => {
-    if (x < 48 && y >= 8) return [q.F(x / z | 0, (y - 8) / z | 0), 1];
-    if (x >= 48) { const v = y - 8 + ((x - 48) >> 1) + 1; if (v >= 0 && v < 48) return [q.L(Math.min(n - 1, (x - 48) * n / 16 | 0), v / z | 0), .8]; }
-    if (y < 8) { const u = x - (8 - y) * 2; if (u >= 0 && u < 48) return [q.T(u / z | 0, n - 1 - Math.min(n - 1, (7.5 - y) * n / 8 | 0)), 1]; }
-  }, q.p);
-}
-/* a band of the face, rows a to b of 8 */
-function band(c, H, S, a, b) { const q = draw(H, S), z = 64 / q.n, h = (b - a) * 8; return paint(c, 64, h, (x, y) => [q.F(x / z | 0, (y / z | 0) + a * S), 1], q.p); }
-const bare = H => ({ ...H, hat: 'none', glasses: 'none', hair: 'short', length: 0, fx: 'plain' });
-const PIC = {
-  hair: (c, H, S) => cube(c, { ...H, hat: 'none' }, S), hat: (c, H, S) => cube(c, H, S), glasses: (c, H, S) => band(c, { ...H, hat: 'none' }, S, 1, 8),
-  eyes: (c, H, S) => band(c, bare(H), S, 2, 6), mouth: (c, H, S) => band(c, bare(H), S, 5, 8),
+/* ---------- the pictures: 3D renders of the head, each part from its best side ---------- */
+const plain = H => ({ ...H, hat: 'none', glasses: 'none' }), FACE = { hair: 'slick', length: 0, fx: 'plain' };
+const LOOKS = {
+  skin: [H => ({ ...plain(H), ...FACE, mark: 'none' }), { yaw: -.62, pitch: .1, zoom: 1.02 }],
+  hair: [plain, { yaw: -.5, pitch: .24, zoom: 1.02 }],
+  color: [plain, { yaw: -2.5, pitch: .5, zoom: 1.02 }],
+  eyes: [H => ({ ...plain(H), ...FACE }), { yaw: -.2, pitch: .06, zoom: 1.6, at: [0, 3.9, 0] }],
+  mouth: [H => ({ ...plain(H), ...FACE }), { yaw: -.2, pitch: .02, zoom: 2, at: [0, 2.3, 0] }],
+  hat: [H => ({ ...H, glasses: 'none' }), { yaw: -.5, pitch: .34, zoom: 1.02, at: [0, 4.2, 0] }],
+  glasses: [H => ({ ...H, hat: 'none' }), { yaw: -.36, pitch: .1, zoom: 1.3, at: [0, 4, 0] }],
 };
+export function picture(c, H, S, part, size = 100) { const s = new Skin(S), [as, view] = LOOKS[part]; drawHead(s, as(H)); return render(c, [head3d(s.rgba(), S)], { ...view, size }); }
 
-/* ---------- the panel ---------- */
-const TABS = [['skin', 'Skin'], ['hair', 'Hair'], ['color', 'Color'], ['eyes', 'Eyes'], ['mouth', 'Mouth'], ['hat', 'Hat'], ['glasses', 'Glasses']];
+/* a whole skin in 3D, for a browser with no WebGL */
+export function figure(c, { size, rgba }, thin, yaw, px = 460) { return render(c, body(rgba, size / 64, thin), { yaw, pitch: .14, at: [0, -8, 0], zoom: .37, dist: 90, size: px }); }
+
+/* ---------- the panel: seven reels ---------- */
+const SLOTS = [['skin', 'Skin'], ['hair', 'Hair'], ['color', 'Color'], ['eyes', 'Eyes'], ['mouth', 'Mouth'], ['hat', 'Hat'], ['glasses', 'Glasses']];
 const first = o => ['none', ...Object.keys(o).filter(k => k !== 'none')];
-const PICKS = {
-  skin: () => [...SKINS, ...ODD_SKINS], color: () => [...HAIRS.natural, ...HAIRS.bold], hair: () => [...Object.keys(HAIR).filter(k => !HAIR[k].none), 'bald'],
-  eyes: () => Object.keys(EYES), mouth: () => Object.keys(MOUTHS), hat: () => first(HATS), glasses: () => first(GLASSES),
-};
+const LISTS = { skin: [...SKINS, ...ODD_SKINS], color: [...HAIRS.natural, ...HAIRS.bold], hair: Object.keys(HAIR).filter(k => !HAIR[k].none), eyes: Object.keys(EYES), mouth: Object.keys(MOUTHS), hat: first(HATS), glasses: first(GLASSES) };
 const TABLE = { hair: HAIR, eyes: EYES, mouth: MOUTHS, hat: HATS, glasses: GLASSES };
-/* what hides what: a pick you can't see takes the thing in front of it off, unless that is locked */
+/* what hides what: a change you couldn't see takes the thing in front of it off, unless that is locked */
 const HIDES = { hair: ['hat', H => HATS[H.hat]?.full], color: ['hat', H => HATS[H.hat]?.hides], eyes: ['glasses', H => ['shades', 'aviator', 'heart', 'star', 'three', 'visor', 'vr'].includes(H.glasses)], mouth: ['glasses', H => ['mask', 'bandit'].includes(H.glasses)] };
+const valueOf = (H, k) => k === 'skin' ? H.skin : k === 'color' ? H.hairC : H[k];
 
-/* el: where it goes. o.icon(name) gives an icon. o.wear(H, part) is called when the head changes; part: what was picked, or '' for Random */
+/* el: where it goes. o.icon(name) gives an icon. o.wear(H, part) is called when the head changes; part: what was changed, or '' for Random */
 export function panel(el, o) {
-  let base = null, own = '', H = null, S = 2, tab = 'hair', seed = 0, locks = {}, job = 0;
-  el.innerHTML = '<div class="h-tabs" role="tablist" aria-label="Head">' + TABS.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" id="h-${k}" aria-controls="h-picks"><span class="pic"></span><i class="held">${o.icon('lock')}</i><b>${n}</b></button>`).join('') +
-    '</div><div class="h-picks" id="h-picks" role="tabpanel"></div><div class="h-do"><button type="button" class="g-btn h-lock">' + o.icon('lock') + '<span></span></button><button type="button" class="g-btn h-random">' + o.icon('rotate') + '<span>Random</span></button></div>';
-  const $ = s => el.querySelector(s), picks = $('.h-picks'), lock = $('.h-lock');
-  const canvas = () => document.createElement('canvas');
-  const swatch = v => { const s = document.createElement('span'); s.className = 'sw'; s.style.background = v; return s; };
-  const pic = (part, h) => part === 'skin' ? swatch(h.skin) : part === 'color' ? swatch(h.hairC) : PIC[part](canvas(), h, S);
-  function tabs() {
-    for (const b of el.querySelectorAll('[data-tab]')) { const k = b.dataset.tab, on = k === tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; b.classList.toggle('locked', !!locks[k]);
-      b.setAttribute('aria-label', TABS.find(t => t[0] === k)[1] + (locks[k] ? ', locked' : '')); b.querySelector('.pic').replaceChildren(pic(k, H)); }
-    lock.setAttribute('aria-pressed', String(!!locks[tab])); lock.querySelector('span').textContent = locks[tab] ? 'Locked' : 'Lock'; picks.setAttribute('aria-labelledby', 'h-' + tab);
+  let base = null, bid = 0, own = '', H = null, S = 2, seed = 0, locks = {}, jobs = [], busy = 0, spin = 0;
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.innerHTML = '<div class="h-bar" role="group" aria-label="Head">' + SLOTS.map(([k, n]) => `<div class="slot3" data-part="${k}"><b id="h-${k}">${n}</b><button type="button" class="up" data-d="1" aria-label="${n}: up">${o.icon('arrow_left')}</button><button type="button" class="win" aria-pressed="false"><span class="reel"></span><i>${o.icon('lock')}</i></button><button type="button" class="down" data-d="-1" aria-label="${n}: down">${o.icon('arrow_left')}</button></div>`).join('') +
+    '</div><button type="button" class="g-btn h-random">' + o.icon('rotate') + '<span>Random</span></button>';
+  const slots = SLOTS.map(([k, n]) => { const e = el.querySelector(`[data-part=${k}]`); return { k, n, e, win: e.querySelector('.win'), reel: e.querySelector('.reel'), pics: new Map(), list: LISTS[k], at: 0 }; }), by = Object.fromEntries(slots.map(s => [s.k, s]));
+
+  /* drawing: what you see first, then what the next press brings. A few milliseconds a frame; a newer head replaces the jobs that wait */
+  const sig = (s, v) => { const h = LOOKS[s.k][0](H); for (const k of PARTS[s.k]) delete h[k]; return v + '|' + S + '|' + (s.k === 'hat' || s.k === 'glasses' ? bid : '') + '|' + JSON.stringify(h); };
+  function pic(s, v) { let p = s.pics.get(v); if (!p) { p = { c: document.createElement('canvas'), sig: '' }; s.pics.set(v, p); } return p; }
+  function paint(s, v) { const p = pic(s, v), q = sig(s, v); if (p.sig === q) return false; p.sig = q; picture(p.c, v === valueOf(H, s.k) ? H : change(base, H, s.k, v), S, s.k); return true; }
+  function plan() { jobs = []; for (const d of [0, 1, -1, 2, -2]) for (const s of slots) jobs.push([s, d]); if (!busy) { busy = 1; requestAnimationFrame(work); } }
+  function work() { const t = performance.now(); while (jobs.length && performance.now() - t < 7) { const [s, d] = jobs.shift(); paint(s, s.list[wrap(s, s.at + d)]); } if (jobs.length) requestAnimationFrame(work); else busy = 0; }
+  const wrap = (s, i) => (i % s.list.length + s.list.length) % s.list.length;
+
+  function lay(s) {   // the five pictures of a reel: the one you wear, and two each way
+    s.reel.replaceChildren(...[-2, -1, 0, 1, 2].map(d => { const c = pic(s, s.list[wrap(s, s.at + d)]).c; c.style.setProperty('--o', d); return c; }));
+    const v = s.list[s.at], name = TABLE[s.k] ? TABLE[s.k][v].name : v === own && s.k === 'skin' ? 'yours' : (s.at + 1) + ' of ' + s.list.length;
+    s.win.setAttribute('aria-pressed', String(!!locks[s.k])); s.win.setAttribute('aria-label', `${s.n}: ${name}. ${locks[s.k] ? 'Locked' : 'Lock'}`);
   }
-  const value = k => k === 'skin' ? H.skin : k === 'color' ? H.hairC : H[k];
-  function mark() { for (const b of picks.children) b.setAttribute('aria-pressed', String(b.dataset.v === value(tab))); }
-  /* the pictures come a few at a time, the ones in sight first, so a slow phone never stops */
-  function list(keep) {
-    const mine = ++job, part = tab, h = H, sw = part === 'skin' || part === 'color', from = keep ? [picks.scrollLeft, picks.scrollTop] : [0, 0], vs = PICKS[part]();
-    if (part === 'skin' && own && !vs.includes(own)) vs.unshift(own); if (part === 'color' && !vs.includes(H.hairC)) vs.unshift(H.hairC);
-    picks.className = 'h-picks is-' + part;
-    const bs = vs.map(v => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; const n = sw ? (v === own && part === 'skin' ? 'Your skin tone' : (part === 'skin' ? 'Skin tone ' : 'Hair color ') + v) : TABLE[part][v].name; b.setAttribute('aria-label', n); if (!sw) b.title = n; if (sw) b.append(swatch(v)); return b; });
-    picks.replaceChildren(...bs); [picks.scrollLeft, picks.scrollTop] = from; mark();
-    if (sw) return; let i = 0;
-    (function some() { if (mine !== job) return; const t = performance.now(); while (i < bs.length && performance.now() - t < 9) { const v = vs[i], b = bs[i++]; b.append(PIC[part](canvas(), change(base, h, part, v), S)); } if (i < bs.length) requestAnimationFrame(some); })();
+  function find(s) {   // the reel to what is worn. A color that isn't on the reel (the player's own, or one from the clothes) gets a place on it
+    const v = valueOf(H, s.k), l = LISTS[s.k], extra = s.k === 'skin' ? own : v; s.list = extra && !l.includes(extra) ? [extra, ...l] : l; s.at = Math.max(0, s.list.indexOf(v));
   }
-  function show(keep) { tabs(); list(keep); }
-  function open(k, focus) { tab = k; show(); if (focus) $('#h-' + k).focus(); }
-  $('.h-tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b && H && b.dataset.tab !== tab) open(b.dataset.tab); };
-  $('.h-tabs').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d || !H) return; e.preventDefault(); const i = TABS.findIndex(t => t[0] === tab); open(TABS[(i + d + TABS.length) % TABS.length][0], true); };
-  picks.onclick = e => {
-    const b = e.target.closest('button'); if (!b || !H) return; const v = b.dataset.v, hid = HIDES[tab];
-    if (hid && !locks[hid[0]] && hid[1](H)) H = change(base, H, hid[0], 'none');
-    H = change(base, H, tab, v); locks[tab] = true; tabs(); mark(); o.wear(H, tab);
-  };
-  lock.onclick = () => { if (!H) return; if (locks[tab]) delete locks[tab]; else locks[tab] = true; tabs(); };
-  $('.h-random').onclick = function () {
-    if (!H) return; const i = this.querySelector('svg'); if (i.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) i.animate([{ transform: 'none' }, { transform: 'rotate(360deg)' }], { duration: 450, easing: 'cubic-bezier(.3,1.4,.5,1)' });
-    const keep = {}; for (const k in locks) Object.assign(keep, only(H, PARTS[k]));
-    const r = rng('tone-' + ++seed); if (!locks.skin) keep.skin = r.pick(SKINS);
-    H = match(base, seed, keep); show(true); o.wear(H, '');
+  /* the roll: the pictures go the way of the arrow, run a little past and settle. A new press starts from there, nothing waits in line */
+  function roll(s, d, n = 1, ms = 340) {
+    if (calm() || !s.reel.animate) return; const c = s.reel.clientWidth * d, f = (y, o, e) => ({ transform: `translateY(${y * c}px)`, offset: o, easing: e || 'ease-in-out' });
+    s.reel.getAnimations().concat(s.win.getAnimations()).forEach(a => a.cancel());
+    s.reel.animate([f(n, 0, 'cubic-bezier(.25,.6,.4,1)'), f(-.17, .58), f(.06, .8), f(0, 1)], ms);
+    s.win.animate([{ transform: 'none' }, { transform: `translateY(${-d * 7}px)`, offset: .45 }, { transform: `translateY(${d * 2}px)`, offset: .75 }, { transform: 'none' }], { duration: ms, easing: 'ease-out' });
+  }
+  function step(s, d) {
+    if (!H) return; spin++; const hid = HIDES[s.k];
+    if (hid && !locks[hid[0]] && hid[1](H)) { H = change(base, H, hid[0], 'none'); const q = by[hid[0]]; find(q); lay(q); roll(q, 1); }
+    s.at = wrap(s, s.at + d); H = change(base, H, s.k, s.list[s.at]); paint(s, s.list[s.at]); lay(s); roll(s, d); o.wear(H, s.k); plan();
+  }
+  function lock(s) { if (!H) return; if (locks[s.k]) delete locks[s.k]; else locks[s.k] = true; lay(s); }
+  const at = e => { const q = e.target.closest('[data-part]'); return q && by[q.dataset.part]; };
+  el.querySelector('.h-bar').onclick = e => { const b = e.target.closest('button'), s = at(e); if (!b || !s) return; if (b.dataset.d) step(s, +b.dataset.d); else lock(s); };
+  el.querySelector('.h-bar').onkeydown = e => { const d = { ArrowUp: 1, ArrowDown: -1 }[e.key], s = at(e); if (s && d) { e.preventDefault(); step(s, d); } };
+  el.querySelector('.h-random').onclick = function () {
+    if (!H) return; const i = this.querySelector('svg'); if (i.animate && !calm()) i.animate([{ transform: 'none' }, { transform: 'rotate(360deg)' }], { duration: 450, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+    const keep = {}; for (const k in locks) Object.assign(keep, only(H, PARTS[k])); const r = rng('tone-' + ++seed); if (!locks.skin) keep.skin = r.pick(SKINS);
+    const was = H, mine = ++spin; H = match(base, seed, keep); o.wear(H, '');
+    slots.forEach(find); const go = slots.filter(s => !locks[s.k]); slots.filter(s => locks[s.k]).forEach(lay); jobs = [];
+    const one = i => { if (mine !== spin && i < go.length) { go.slice(i).forEach(lay); return; } if (i >= go.length) { plan(); return; } const s = go[i]; paint(s, s.list[s.at]); lay(s); roll(s, -1, 2, 460); setTimeout(() => one(i + 1), calm() ? 0 : 70); };
+    one(0);
   };
   return {
     /* a new skin on the stage: its own head, nothing locked but the skin tone */
-    start(b, h) { base = b; H = h; own = h.skin; seed = 0; locks = { skin: true }; tab = 'hair'; show(); },
-    size(s) { const n = s / 64; if (n === S) return; S = n; if (H) show(true); },
+    start(b, h) { base = b; bid++; H = h; own = h.skin; seed = 0; locks = { skin: true }; spin++; for (const s of slots) { find(s); s.pics.clear(); lay(s); } plan(); },
+    size(s) { const n = s / 64; if (n === S) return; S = n; if (H) plan(); },
     /* the same clothes with another skin tone */
     base(b) { base = b; },
     get head() { return H; },
