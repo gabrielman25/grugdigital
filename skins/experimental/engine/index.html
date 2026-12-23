@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" data-own-input data-plain>
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Roblox to Minecraft engine, experimental · Grug Skins</title>
+<!-- The Roblox to Minecraft converter's engine on its own, for the box at the top of /skins/. /skins/ keeps this page in a
+     hidden frame and calls window.grugRtm(player) with what /api/roblox says the player wears; it answers with the skin at
+     64 x 64 (x8) and 128 x 128 (x16). It is the same engine and the same steps as /roblox-to-minecraft/convert/ (its
+     convert(), teeLayers() and wearPlayer()), with data-own-input so it never reads or writes anyone's saved skin.
+     This is /skins/engine/ as it is, for /skins/experimental/, with one thing added: the answer has tone(colour), the same clothes
+     again on a body of another skin tone. -->
+<style>html,body{margin:0;height:100%;overflow:hidden}canvas{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<script src="/roblox-to-minecraft/convert/studio.js"></script>
+<script>
+(() => {
+'use strict';
+const MC = window.GrugMinecraft;
+const PART = { head: 'head', torso: 'body', rightArm: 'rarm', leftArm: 'larm', rightLeg: 'rleg', leftLeg: 'lleg' };
+const TYPE = { Shirt: 'shirt', TShirt: 'tshirt', Pants: 'pants' };
+const cnv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+const blobUrl = async url => { const r = await fetch(url, { mode: 'cors', credentials: 'omit' }); if (!r.ok) throw new Error('picture ' + r.status); return URL.createObjectURL(await r.blob()); };
+
+/* a catalog T-shirt picture: the decal square (20% to 80%), the white tee round it made see-through, stretched over the
+   torso front (as /roblox-to-minecraft/convert/ does it) */
+function teeLayers(img){
+  const W = img.naturalWidth, H = img.naturalHeight, N = 256, d = cnv(N, N), dx = d.getContext('2d', { willReadFrequently: true });
+  dx.imageSmoothingQuality = 'high';
+  dx.drawImage(img, W * 0.2, H * 0.2, W * 0.6, H * 0.6, 0, 0, N, N);
+  const im = dx.getImageData(0, 0, N, N), a = im.data, seen = new Uint8Array(N * N), q = [];
+  const white = i => a[i * 4 + 3] > 200 && a[i * 4] > 238 && a[i * 4 + 1] > 238 && a[i * 4 + 2] > 238;
+  for (let i = 0; i < N; i++) [i, (N - 1) * N + i, i * N, i * N + N - 1].forEach(j => { if (!seen[j] && white(j)) { seen[j] = 1; q.push(j); } });
+  while (q.length) { const j = q.pop(); a[j * 4 + 3] = 0; const X = j % N, Y = (j / N) | 0;
+    [[X - 1, Y], [X + 1, Y], [X, Y - 1], [X, Y + 1]].forEach(([u, v]) => { if (u < 0 || v < 0 || u >= N || v >= N) return; const k = v * N + u; if (!seen[k] && white(k)) { seen[k] = 1; q.push(k); } }); }
+  dx.putImageData(im, 0, 0);
+  const out = {};
+  for (const r of [64, 128]) {
+    const s = r / 64, w = 8 * s, h = 12 * s;
+    let src = d, sw = N, sh = N;
+    while (sw / 2 >= w * 2 || sh / 2 >= h * 2) { const n = cnv(Math.max(w, sw >> 1), Math.max(h, sh >> 1)), nx = n.getContext('2d'); nx.imageSmoothingQuality = 'high'; nx.drawImage(src, 0, 0, sw, sh, 0, 0, n.width, n.height); src = n; sw = n.width; sh = n.height; }
+    const L = cnv(r, r), lx = L.getContext('2d', { willReadFrequently: true });
+    lx.imageSmoothingQuality = 'high'; lx.drawImage(src, 0, 0, sw, sh, 20 * s, 20 * s, w, h);
+    const id = lx.getImageData(20 * s, 20 * s, w, h), b = id.data;
+    for (let i = 3; i < b.length; i += 4) b[i] = b[i] >= 128 ? 255 : 0;
+    lx.putImageData(id, 20 * s, 20 * s);
+    out[r] = L;
+  }
+  return out;
+}
+const over = (a, b) => {   // the T-shirt's decal over the shirt (or over nothing)
+  if (!b) return a; if (!a) return b;
+  const o = { under: false };
+  for (const r of [64, 128]) { const c = cnv(r, r), x = c.getContext('2d'); x.drawImage(a[r], 0, 0); x.drawImage(b[r], 0, 0); o[r] = c; }
+  return o;
+};
+async function layersOf(item){
+  const kind = TYPE[item.type], url = await blobUrl(item.thumb);
+  try {
+    if (kind === 'tshirt') return teeLayers(await loadImg(url));
+    const r = await MC.convertRoblox(url, { as: kind }); const L = r.layers; L.under = !!r.under; return L;
+  } finally { URL.revokeObjectURL(url); }
+}
+// what is on: the three pieces and the body colours (a player's, or the plain tone)
+let cur = { shirt: null, tshirt: null, pants: null }, curParts = null;
+async function compose(n){
+  await MC.set({ skin: '#eab892', parts: curParts });
+  await MC.wearLayers({ top: over(cur.shirt, cur.tshirt), bottom: cur.pants });
+  const out = { clothes: n };
+  for (const r of [64, 128]) { await MC.set({ res: r }); out[r] = MC.skinDataURL(); }
+  return out;
+}
+/* player: { items: [{ id, name, type, thumb }], body: { head, torso, … } } → { 64, 128 } PNG data URLs, and how many
+   pieces of clothing made it (a fresh start: only that player's clothes) */
+window.grugRtm = async player => {
+  await MC.whenReady;
+  cur = { shirt: null, tshirt: null, pants: null };
+  let n = 0;
+  for (const kind of ['shirt', 'tshirt', 'pants']) {
+    const it = (player.items || []).find(i => TYPE[i.type] === kind);
+    if (!it) continue;
+    try { cur[kind] = await layersOf(it); n++; } catch (e) { console.error(e); }
+  }
+  curParts = player.body ? Object.fromEntries(Object.entries(PART).map(([k, p]) => [p, player.body[k]])) : null;
+  const was = cur, parts = curParts, out = await compose(n);
+  out.tone = color => { cur = was; curParts = color ? Object.fromEntries(Object.values(PART).map(p => [p, color])) : parts; return compose(n); };
+  return out;
+};
+/* one piece at a time ("Export by individual accessory"): a catalog picture (a blob: or data: URL, or a 585 x 559 clothing
+   template) as 'shirt', 'tshirt' or 'pants', put on over what is already on; fresh: true takes everything else off first */
+window.grugRtmItem = async (url, kind, o) => {
+  await MC.whenReady;
+  if (!['shirt', 'tshirt', 'pants'].includes(kind)) throw new Error('kind');
+  if (o && o.fresh) { cur = { shirt: null, tshirt: null, pants: null }; curParts = null; }
+  if (kind === 'tshirt') cur.tshirt = teeLayers(await loadImg(url));
+  else { const r = await MC.convertRoblox(url, { as: kind }); const L = r.layers; L.under = !!r.under; cur[kind] = L; }
+  return compose(['shirt', 'tshirt', 'pants'].filter(k => cur[k]).length);
+};
+window.grugRtmReady = MC.whenReady;
+})();
+</script>
+</body>
+</html>

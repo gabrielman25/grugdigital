@@ -17,7 +17,7 @@ nav button[aria-pressed=true]{background-color:var(--r-over);color:var(--r-overO
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px 16px}
 .card{position:relative;min-width:0}
 .pic{width:100%;aspect-ratio:1;background-color:var(--r-panel);padding:0}
-.pic canvas{height:72%;image-rendering:pixelated}
+.pic canvas{height:92%}
 .card b{display:block;margin-top:8px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card small{display:block;color:var(--r-quiet);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bin{position:absolute;top:8px;right:8px;width:32px;height:32px;opacity:0}
@@ -25,7 +25,7 @@ nav button[aria-pressed=true]{background-color:var(--r-over);color:var(--r-overO
 @media (hover:none){.bin{opacity:1}}
 #none{display:flex;flex-direction:column;align-items:center;gap:16px;padding:96px 0;font-size:20px;font-weight:700}
 #none div{display:flex;gap:8px}#none .btn{height:48px;padding:0 20px;font-size:16px}
-#view{position:fixed;top:16px;right:16px;width:min(380px,calc(100vw - 32px));height:min(640px,calc(100vh - 32px));display:flex;flex-direction:column;background:var(--r-panel);border:1px solid var(--r-line);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.24);overflow:hidden}
+#view{position:fixed;top:16px;right:16px;width:min(380px,calc(100vw - 32px));height:min(720px,calc(100vh - 32px));display:flex;flex-direction:column;background:var(--r-panel);border:1px solid var(--r-line);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.24);overflow:hidden}
 #view .ib{align-self:flex-end;margin:8px 8px 0}
 #view iframe{flex:1;width:100%;border:0}
 #undo{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:8px 8px 8px 16px;border-radius:8px;background:var(--r-over);color:var(--r-overOn);font-weight:600}
@@ -41,6 +41,7 @@ nav button[aria-pressed=true]{background-color:var(--r-over);color:var(--r-overO
 <aside id="view" hidden aria-label="Minecraft skin"><button class="ib" type="button" aria-label="Close"></button><iframe title="Minecraft skin"></iframe></aside>
 <div id="undo" hidden role="status">Removed<button type="button">Undo</button></div>
 <script src="site.js"></script>
+<script src="render3d.js"></script>
 <script src="ui.js"></script>
 <script src="gallery.js"></script>
 </body>

@@ -1,8 +1,8 @@
 /* Grug Skins · My skins: every outfit, shirt and pair of pants made with the extension, kept in this browser (ui.js).
-   A card opens the skin in 3D, with its downloads, in grugdigital.com/skins/ext/?saved=1, which only shows it. */
+   A card opens the skin in 3D, with its downloads and its head, in the panel's page (?saved=1). A head changed there is kept in the card's place. */
 (async function () {
   'use strict';
-  var $ = function (s) { return document.querySelector(s); }, frame = $('#view iframe'), showing = null, tab = 'all', list = [];
+  var $ = function (s) { return document.querySelector(s); }, frame = $('#view iframe'), showing = null, kept = GrugUI.keeper(), tab = 'all', list = [];
   var TABS = { all: 'All', outfit: 'Outfits', shirt: 'Shirts', pants: 'Pants' };
   var inTab = function (s, t) { return t === 'all' || (s.kind === 'tshirt' ? 'shirt' : s.kind) === t; };
   var look = await GrugUI.wear();
@@ -23,15 +23,15 @@
     now.forEach(function (s) {
       var c = document.createElement('div'), pic = document.createElement('button'), bin = document.createElement('button'), b = document.createElement('b'), small = document.createElement('small');
       c.className = 'card'; pic.className = 'pic'; pic.type = bin.type = 'button'; bin.className = 'bin';
-      pic.setAttribute('aria-label', s.name); pic.appendChild(GrugUI.paint(s.x16, true)); pic.onclick = function () { open(s); };
+      pic.setAttribute('aria-label', s.name); pic.appendChild(GrugUI.paint(s, s.x16, 240)); pic.onclick = function () { open(s); };
       bin.innerHTML = GrugUI.ICON.bin; bin.setAttribute('aria-label', 'Remove ' + s.name); bin.onclick = function () { remove(s); };
       b.textContent = b.title = s.name; small.textContent = GrugUI.sub(s);
       c.append(pic, bin, b, small); grid.appendChild(c);
     });
   }
   function open(s) {
-    showing = { name: s.name, sub: GrugUI.sub(s), user: s.user, x8: s.x8, x16: s.x16 };
-    $('#view').hidden = false; frame.src = GRUG_SITE + '/skins/ext/?saved=1&k=' + encodeURIComponent(s.key);
+    showing = GrugUI.card(s); kept.start(s);
+    $('#view').hidden = false; frame.src = GRUG_PANEL + '?saved=1&k=' + encodeURIComponent(s.key);
   }
   function close() { $('#view').hidden = true; frame.src = 'about:blank'; }
   var gone = null, t = 0;
@@ -42,10 +42,11 @@
   $('#undo button').onclick = function () { var o = {}; o[gone.key] = gone; chrome.storage.local.set(o); $('#undo').hidden = true; };
   $('#view .ib').innerHTML = GrugUI.ICON.close; $('#view .ib').onclick = close;
   addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-  frame.addEventListener('load', function () { try { frame.contentWindow.postMessage({ type: 'grug-ext', v: 2, look: look, show: showing }, GRUG_SITE); } catch (e) {} });
+  frame.addEventListener('load', function () { try { frame.contentWindow.postMessage({ type: 'grug-ext', v: 3, look: look, show: showing }, GRUG_SITE); } catch (e) {} });
   window.addEventListener('message', function (e) {
-    if (e.origin !== GRUG_SITE || e.source !== frame.contentWindow || !e.data || e.data.type !== 'grug-dl') return;
-    chrome.runtime.sendMessage({ t: 'save', name: e.data.name, url: e.data.url });
+    if (e.origin !== GRUG_SITE || e.source !== frame.contentWindow || !e.data) return;
+    if (e.data.type === 'grug-made') kept.made(e.data.made);
+    if (e.data.type === 'grug-dl') chrome.runtime.sendMessage({ t: 'save', name: e.data.name, url: e.data.url });
   });
   var load = function () { return GrugUI.skins().then(function (l) { list = l; draw(); }); };
   chrome.storage.onChanged.addListener(function (ch) { if (Object.keys(ch).some(function (k) { return k.indexOf('skin:') === 0; })) load(); });

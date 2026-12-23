@@ -1,16 +1,16 @@
-# Grug Skins: Roblox to Minecraft (Chrome extension, prototype 0.1)
+# Grug Skins: Roblox to Minecraft (Chrome extension 0.4)
 
 Turns Roblox classic clothing and outfits into Minecraft skins right on roblox.com.
 
 - **On any list of items** (the Marketplace, search, recommendations): every classic shirt, T-shirt and pants card gets
-  a small green **MC skin** button. Tap it and the skin opens in a panel on the right, turning in 3D.
-- **On a classic shirt, T-shirt or pants page**: a **Make a Minecraft skin** button under Buy / Add to cart.
-- **Wear with**: the last shirt, T-shirt and pants you made are remembered, so making pants after a shirt gives one skin
-  wearing both (tap the chip to take a piece off).
-- **On the avatar editor** (roblox.com/my/avatar): **Make my outfit a Minecraft skin**. **On a profile**: **Make this
-  avatar a Minecraft skin**.
-- **The toolbar button**: your current outfit as a skin (when you're signed in to Roblox), or anyone's by username.
-- In the panel: x8 (64 × 64, classic) or x16 (128 × 128, HD), **Download** (into Downloads), **Play in minigames**.
+  a small button that opens out to **Minecraft shirt** (or T-shirt, or pants). The skin opens in a panel on the right, in 3D.
+- **On a classic shirt, T-shirt or pants page**: the same button, full width, under Add to cart.
+- **Wear with**: the last shirt, T-shirt and pants you made are remembered, so pants can be worn with the shirt made before.
+- **Skins** in Roblox's top menu, and the toolbar button: your own outfit, anyone's by username, Find shirts, Find pants, My
+  skins. On a profile, **Minecraft skin** next to Add Friend.
+- **In the panel**: a head that goes with the clothes on every skin, seven reels with arrows (a press on a picture
+  locks it), Random, Browse catalog (hats, glasses, necklaces on the armor layer; skin, hair, color, eyes, mouth), Male / Female arms, 8x / 16x, Download, Play.
+- **My skins** keeps every skin made, with its head and accessories, and opens it again to change.
 
 ## Install (for testing, or from the itch.io zip)
 
@@ -27,6 +27,14 @@ The extension is small on purpose: the converting is done by **grugdigital.com/s
 the same engine as grugdigital.com/skins/. So when the converter gets better, everyone who installed the extension gets
 it, with no new version to download (that matters for a zip from itch.io, which never updates itself).
 
+- **The panel's page** is written once, in `site.js` (`GRUG_PANEL`): `skins/ext/`, which every installed copy loads, 0.3.0 too. A change to
+  it, to `skins/ext/config.json`, or to the heads and the engine it reads (`skins/experimental/heads/`, `skins/experimental/engine/`: one source
+  with the draft web converter) reaches everyone at once. Try a new panel at another address first, opened only by a test build:
+
+      python3 src/roblox-ext/build.py --site https://<branch>.grugdigital.pages.dev --panel /skins/<folder>/
+
+  The messages between the two are listed at the top of `skins/ext/index.html`.
+- `render3d.js`: the 3D pictures of My skins. Written by `build.py` from `skins/experimental/heads/render3d.js`: change it there.
 - `manifest.json`: Manifest V3. Permissions: `storage` (the remembered shirt / pants), `downloads` (saving skins);
   hosts: www.roblox.com (the buttons), users.roblox.com (who is signed in, for the toolbar button), grugdigital.com
   (what an item is, and the panel).
@@ -41,14 +49,14 @@ If Roblox changes its pages and a button goes missing, the places to look are in
 
 ## Privacy
 
-The extension keeps only the last shirt, T-shirt and pants you made, in this browser. To make a skin it sends the
+The extension keeps the skins you made (with how their heads are set) and the last shirt, T-shirt and pants, in this browser. To make a skin it sends the
 item's number or the player's username or number to grugdigital.com, which works like grugdigital.com/skins/: each skin
 made is posted, with the Roblox username when there is one, to the Grug Digital staff's Discord so we can check it (see
 grugdigital.com/privacy.html). It doesn't read anything else on Roblox, and it never sees your Roblox password.
 
 Not made by, affiliated with or endorsed by Roblox Corporation or Mojang / Microsoft.
 
-## Tested (December 14, 2026)
+## Tested, version 0.1 (December 14, 2026)
 
 In Chrome for Testing 158 with the extension loaded, on the real roblox.com (signed out): the Classic Shirts list (120
 of 120 cards got the button), a T-shirt search (119 of 119), the Y2k shirt page, the Black Jeans pants page with the
