@@ -4,6 +4,7 @@
    the left, light from the sky, and darker where the hair or a brim hangs over.
 
    block(rgba, S, base, over, w, h, d, pos)  one box of a skin: base and over are [u, v] in the 64 grid, sizes in units, pos where it stands
+   a block with ghost set throws no shadow
    render(canvas, blocks, view)              view: { yaw, pitch, zoom, at: [x, y, z] in units, size } */
 const FACE = { R: 0, L: 1, D: 2, T: 3, B: 4, F: 5 };   // by side: -x +x -y +y -z +z. The head looks along +z; +x is on the right in the picture
 export function block(rgba, S, base, over, w, h, d, pos = [0, 0, 0]) {
@@ -50,7 +51,7 @@ function cast(b, ox, oy, oz, dx, dy, dz, far) {
 const NORMAL = [[-1, 0, 0], [1, 0, 0], [0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1]];
 /* directions over a side for the light of the sky, and points on the lamp (in units from the middle of the head) */
 const SKY = [[.0, .0], [.8, .15], [-.8, -.15], [-.15, .8], [.15, -.8], [.6, .6], [-.6, -.6]], LAMP = [[-9, 18, 20], [-13, 15, 18], [-7, 13, 23], [-4, 18, 20]];
-const blocked = (blocks, x, y, z, dx, dy, dz, far) => { for (const b of blocks) if (cast(b, x - b.pos[0], y - b.pos[1], z - b.pos[2], dx, dy, dz, far) >= 0) return true; return false; };
+const blocked = (blocks, x, y, z, dx, dy, dz, far) => { for (const b of blocks) if (!b.ghost && cast(b, x - b.pos[0], y - b.pos[1], z - b.pos[2], dx, dy, dz, far) >= 0) return true; return false; };
 function light(blocks, b, c, f) {   // one little square: once per picture, then kept
   const { m, lines, S } = b, i = [c % m[0], (c / m[0] | 0) % m[1], c / (m[0] * m[1]) | 0], N = NORMAL[f], p = i.map((v, k) => N[k] ? (N[k] > 0 ? lines[k][v + 1] : lines[k][v]) + N[k] * .02 : (lines[k][v] + lines[k][v + 1]) / 2).map((v, k) => v + b.pos[k]);
   let sky = 0; const u = N[0] ? 1 : 0, w = N[2] ? 1 : 2;
