@@ -16,12 +16,15 @@ export function makeRoxy(ctx) {
   const rx = state.rx = { shirt: null, pants: null };      // the id of the painted Roxy piece she wears, if it is one
   const add = (it, front) => { if (it.line === 'kimiland' && !KIMILAND) return null; it.cat = 'roxy'; it.fam = clothes.catalog.swatchOf(famOf(it.main)); if (byId.has(it.n)) return byId.get(it.n); byId.set(it.n, it); if (front === 'fresh') { fresh.unshift(it); return it; } front ? items.unshift(it) : items.push(it); return it; };
 
+  // "Cognac" is a nice name for a color, but the list has to say what it is: "Cognac leather pants"
+  const lookName = (n, title) => { const t = title.toLowerCase(), w = n.toLowerCase(); return w.includes(t.split(' ').pop().replace(/s$/, '')) ? n : n[0] + w.slice(1) + ' ' + t; };
+
   function load() {
     if (ready) return ready;
     ready = Promise.all([r3d.load(), fetch(base + '2d/list.json').then(r => r.json()), fetch(base + '3d/looks.json').then(r => r.ok ? r.json() : []).catch(() => [])]).then(([, flat, looks]) => {
       const G = r3d.meta().garments, d3 = [], d2 = [];
       for (const [g, m] of Object.entries(G)) d3.push({ n: '3d:' + g, name: m.name, slot: m.slot, line: 'grug', kind: m.title.toLowerCase(), main: m.col, d3: true, w: { g } });
-      for (const l of looks) if (G[l.g]) d3.push({ n: '3d:' + l.id, name: l.name, slot: G[l.g].slot, line: l.line || 'street', kind: G[l.g].title.toLowerCase(), main: l.color, d3: true, w: { g: l.g, look: base + '3d/looks/' + l.id + '.webp' } });
+      for (const l of looks) if (G[l.g]) d3.push({ n: '3d:' + l.id, name: lookName(l.name, G[l.g].title), slot: G[l.g].slot, line: l.line || 'street', kind: G[l.g].title.toLowerCase(), main: l.color, d3: true, w: { g: l.g, look: base + '3d/looks/' + l.id + '.webp' } });
       for (const i of flat) d2.push({ n: '2d:' + i.id, name: i.name, slot: i.part, line: i.line, kind: i.kind, main: i.color, src: base + '2d/' + i.id + '.webp', mate: i.with ? '2d:' + i.with : null, footwear: !!i.footwear, together: !!i.together });
       // taking turns: tops, bottoms and jackets, 3D and painted, so a screenful shows some of each
       const deal = [d3.filter(i => i.slot === 'top'), d2.filter(i => i.slot === 'shirt'), d3.filter(i => i.slot === 'bottom'), d2.filter(i => i.slot === 'pants'), d3.filter(i => i.slot === 'jacket')];
@@ -56,15 +59,22 @@ export function makeRoxy(ctx) {
   const legsOf = it => TIGHT.test(it.kind + ' ' + it.name) ? { tight: true } : { tight: false, width: 0.12, from: 0.25, loose: 0.1 };
   // a robe, a suit of armor: put on with its other half
   async function wearSet(it) { const m = it.together && it.mate && byId.get(it.mate); await wear(it); if (m && !isOn(m)) await wear(m); }
+  // a suit of armour brings its own shoes; the next pants give her back the ones she had
+  let shoesWere = null, shoesOurs = '';
+  function shoes(it) {
+    if (it && it.footwear) { const s = getShoes(); if (s.kind === 'boots' && !shoesWere) return; if (!shoesWere) shoesWere = JSON.parse(JSON.stringify(s)); setShoes({ kind: 'boots', upper: it.main, sole: '#1F1A17', platform: 0, heel: 0, bootTop: 0 }); shoesOurs = JSON.stringify(getShoes()); return; }
+    if (shoesWere) { if (JSON.stringify(getShoes()) === shoesOurs) setShoes(shoesWere); shoesWere = null; }
+  }
   async function wear(it) {
     if (it.d3) {
+      if (it.slot === 'bottom') shoes(null);
       if (it.slot !== 'jacket') { clothes.bare(it.slot === 'top' ? 'top' : 'bottom'); rx[it.slot === 'top' ? 'shirt' : 'pants'] = null; wardClear(it.slot === 'top' ? 'shirt' : 'pants'); }
       await r3d.wear(it.slot, Object.assign({ id: it.n, name: it.name }, it.w)); return;
     }
     const img = await picture(it), k = it.slot, part = k === 'shirt' ? 'top' : 'bottom';
     clothes.keep(part); await r3d.wear(part, null);
     wardClear(k); state[k] = img; state[k + 'Data'] = null; state[part] = null; state[k === 'shirt' ? 'braOnly' : 'briefsOnly'] = false; rx[k] = it.n;
-    if (k === 'pants') { setLegs(legsOf(it)); if (it.footwear && !['boots'].includes(getShoes().kind)) setShoes({ kind: 'boots', upper: it.main, sole: '#1F1A17', platform: 0, heel: 0, bootTop: 0 }); }
+    if (k === 'pants') { setLegs(legsOf(it)); shoes(it); }
     paintAtlas();
   }
   const isOn = it => it.d3 ? (r3d.worn()[it.slot] || {}).id === it.n : rx[it.slot] === it.n && !!it.img && state[it.slot] === it.img;

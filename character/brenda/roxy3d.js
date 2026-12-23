@@ -242,7 +242,7 @@ export function makeRoxy3D(ctx) {
   // the texture looks (PSX, N64, Clean), as on her painted clothes: made from the garment's own picture
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   function styled(img, kind) {
-    const S = kind === 'psx' ? 512 : kind === 'n64' ? 224 : 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, S, S);
+    const S = kind === 'psx' ? 512 : kind === 'n64' ? 288 : 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, S, S);
     if (kind !== 'clean') { const d = x.getImageData(0, 0, S, S), a = d.data, ST = 255 / (kind === 'psx' ? 15 : 31); for (let y = 0; y < S; y++) for (let i = 0; i < S; i++) { const p = 4 * (y * S + i), t = kind === 'psx' ? (BAYER[(y & 3) * 4 + (i & 3)] + 0.5) / 16 - 0.5 : 0; for (let k = 0; k < 3; k++) a[p + k] = Math.max(0, Math.min(255, Math.round(a[p + k] / ST + t) * ST)); } x.putImageData(d, 0, 0); }
     const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     t.magFilter = kind === 'psx' ? THREE.NearestFilter : THREE.LinearFilter; t.minFilter = kind === 'psx' ? THREE.NearestMipmapNearestFilter : THREE.LinearMipmapLinearFilter; return t;

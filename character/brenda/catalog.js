@@ -176,7 +176,7 @@ export function makeCatalog(ctx) {
       pic(it, box) { box.append(skeleton(['pants', 'bottom'].includes(it.slot) ? 'legs' : 'top')); if (shotCache.has(keyOf(it))) return show(box, shotCache.get(keyOf(it)));
         rxWait.push([it, box]); pumpRx(); },
       async pick(it) { const slot = ['pants', 'bottom'].includes(it.slot) ? 'bottom' : it.slot === 'jacket' ? 'jacket' : 'top', b = before[slot];
-        if (roxy.isOn(it) && b && b.key === it.n) { delete before[slot]; await ctx.unsnap(b.snap); return; }
+        if (roxy.isOn(it) && b && b.key === it.n) { delete before[slot]; await ctx.unsnap(b.snap, slot); return; }
         if (!roxy.isOn(it)) before[slot] = { key: it.n, snap: ctx.snap() }; await roxy.wearSet(it); },
       on: it => roxy.isOn(it), sub: it => RX_LABEL[it.slot] };
   }
