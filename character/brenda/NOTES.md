@@ -94,6 +94,6 @@ Glasses, headphones, earrings, necklaces and swords have the same card as the ba
 - Two lines differ from the accessories task's own files, for a character loaded with a card open on Colors: `wear` builds the piece before it draws the cards, and the card waits when there are no colors yet.
 
 ## Her ears (`ears.js`)
-Character, Hair and face, Fine-tune: None / Human / Elf, then Size, Elf, Turn, Open, Stick out, and hair behind or over them. The human ear is a flat half disc that reads as a half circle from the front (Gabe's words). Saved as `ears`; a file without it has none. Put in by `add-ears.py` from the ears task: run it again after every `add-more-accessories.py`.
+Character, Hair and face, Fine-tune: None / Human / Elf, then Size (to 250), Tall (60 to 260: longer without getting wider), Elf, Turn, Open, Stick out (to 200), and hair behind or over them. The human ear is a flat half disc that reads as a half circle from the front (Gabe's words). Saved as `ears`; a file without it has none. Put in by `add-ears.py` from the ears task: run it again after every `add-more-accessories.py`.
 - Earrings go with the lobe at any setting; headphones cover the ears; hoods and helmets hide them.
 - Weak: pigtails hang in front of part of the ear; under Puff only the lower part shows.
