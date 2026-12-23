@@ -16,7 +16,7 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const FRONT = { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 const NONE = -1e6;
 
-class DepthMap {
+export class DepthMap {
   constructor(sets, f, R = 1.6, step = 0.025) {
     const n = this.n = Math.ceil(2 * R / step) + 1; this.R = R; this.step = step; const Z = this.Z = new Float32Array(n * n).fill(NONE);
     for (const s of sets) { if (!s) continue; const { p, idx } = s, q = new Float32Array(p.length);
@@ -29,8 +29,8 @@ class DepthMap {
   }
   // the depth at a spot; `def` where there is nothing
   at(x, y, def = NONE) {
-    const X = cl((x + this.R) / this.step, 0, this.n - 1.001), Y = cl((y + this.R) / this.step, 0, this.n - 1.001), i = Math.floor(X), j = Math.floor(Y), f = X - i, g = Y - j; let s = 0, w = 0;
-    for (const [a, b, k] of [[0, 0, (1 - f) * (1 - g)], [1, 0, f * (1 - g)], [0, 1, (1 - f) * g], [1, 1, f * g]]) { const z = this.Z[(j + b) * this.n + i + a]; if (z > NONE) { s += z * k; w += k; } }
+    const n = this.n, Z = this.Z, m = n - 1.001; let X = (x + this.R) / this.step, Y = (y + this.R) / this.step; X = X < 0 ? 0 : X > m ? m : X; Y = Y < 0 ? 0 : Y > m ? m : Y; const i = X | 0, j = Y | 0, f = X - i, g = Y - j, k = j * n + i; let s = 0, w = 0, z, q;
+    z = Z[k]; if (z > NONE) { q = (1 - f) * (1 - g); s += z * q; w += q; } z = Z[k + 1]; if (z > NONE) { q = f * (1 - g); s += z * q; w += q; } z = Z[k + n]; if (z > NONE) { q = (1 - f) * g; s += z * q; w += q; } z = Z[k + n + 1]; if (z > NONE) { q = f * g; s += z * q; w += q; }
     return w > 1e-6 ? s / w : def;
   }
   has(x, y) { return this.at(x, y) > NONE; }

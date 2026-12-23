@@ -1,18 +1,23 @@
-/* Her accessories, made new for this page (December 2026): glasses, shades, goggles and headphones; earrings, necklaces,
-   bags and swords follow the same way.
+/* Her accessories, made new for this page (December 2026): glasses, shades, goggles, headphones, earrings and necklaces.
 
    - A piece is data ({ kind: 'grug-gear', dept, model, seed, cols… }). item(dept, n) is always the same piece, and what is saved
      in the character's JSON is the piece's data, so an old file never changes.
    - gear-kit.js is the workshop (solids with thickness, creases, outline normals), gear-fit.js measures the head it gets,
-     gear-eyes.js and gear-ears.js hold the models. Nothing here changes the studio's own pieces: a character saved with one of
+     gear-eyes.js, gear-ears.js, gear-lobes.js (earrings) and gear-neck.js hold the models, gear-charms.js the little things that
+     hang from them. gear-body.js measures her neck and chest with her clothes on; a necklace is laid on her again whenever
+     her shape or her clothes change. Nothing here changes the studio's own pieces: a character saved with one of
      those still wears it, and picking a new piece takes the old one of its kind off.
    - The meshes hang on the Head mesh under the names the studio uses ('Glasses', 'Headphones'), so hats.js keeps treating them
      the way it does: glasses slide under a brim, raised goggles and headphones make way for a hat.
    - Hair under a strap, a headband or a cushion is pressed in (a copy of the head's mesh; the studio's is never changed). */
-import { TAU, PI, cl, mix, ss, add, sub, dot, norm } from './gear-kit.js';
+import { TAU, PI, cl, mix, ss, add, sub, dot, norm, mirror, Kit } from './gear-kit.js';
 import { HeadFit, eyesFromPicture } from './gear-fit.js';
 import { EYE_MODELS, buildEyewear } from './gear-eyes.js';
 import { EAR_MODELS, buildSound } from './gear-ears.js';
+import { LOBE_MODELS, buildLobes } from './gear-lobes.js';
+import { NECK_MODELS, buildNeck } from './gear-neck.js';
+import { U, makeBody } from './gear-body.js';
+import { NATURAL } from './gear-charms.js';
 
 // ---------- colours: the clean, full ones the hats come in ----------
 const rgb = h => { const v = parseInt(h.slice(1), 16); return [v >> 16 & 255, v >> 8 & 255, v & 255]; };
@@ -38,18 +43,20 @@ export function makeGear(ctx) {
   const C = () => { const W = getFrame(); return W && W.__creator; };
 
   // ---------- the endless lists ----------
-  const PLACE = { eyewear: 'head', sound: 'head' };
+  const PLACE = { eyewear: 'head', sound: 'head', earrings: 'head', necklaces: 'body' };
   const DEPTS = {
     eyewear: { label: 'Glasses', name: 'Glasses', kinds: [['clear', 'Glasses'], ['shades', 'Shades'], ['goggles', 'Goggles']], models: EYE_MODELS, build: buildEyewear, design: designEyes,
       order: ['thick', 'heart', 'ski', 'round', 'catshade', 'pilot', 'browline', 'shutter', 'moto', 'cat', 'aviator', 'steam', 'big', 'star', 'visor', 'swim', 'hex', 'butterfly', 'shade', 'weld', 'flower', 'pixel', 'oval'] },
     sound: { label: 'Headphones', name: 'Headphones', kinds: null, models: EAR_MODELS, build: buildSound, design: designSound, order: Object.keys(EAR_MODELS) },
+    earrings: { label: 'Earrings', name: 'Earrings', kinds: [['hoops', 'Hoops'], ['drops', 'Drops'], ['studs', 'Studs']], models: LOBE_MODELS, build: buildLobes, design: designLobes, order: Object.keys(LOBE_MODELS) },
+    necklaces: { label: 'Necklace', name: 'Necklace', kinds: [['pendant', 'Pendants'], ['chain', 'Chains'], ['beads', 'Beads'], ['choker', 'Chokers']], models: NECK_MODELS, build: buildNeck, design: designNeck, order: Object.keys(NECK_MODELS) },
   };
   const cache = new Map();
   function design(dept, n) {
     const D = DEPTS[dept], r = rngOf(n * 104729 + 911 + dept.length * 7919), model = D.order[n % D.order.length], M = D.models[model], pick = a => a[Math.floor(r() * a.length)];
     let fam = pick(FAMS); if ((fam === 'black' || fam === 'white') && r() < 0.45) fam = pick(FAMS); const f2 = pick(PAIR[fam]), cols = { main: pick(VIVID[fam]), second: pick(VIVID[f2]), third: pick(VIVID[pick(PAIR[f2].filter(x => x !== fam))]), metal: pick([GOLD, GOLD, SILVER, SILVER, ROSE]) };
     const d = { kind: 'grug-gear', version: 1, dept, model, seed: 1 + Math.floor(r() * 9000), cols }; const most = D.design(d, r, pick, M, fam) || cols.main; fam = FAM_OF[most] || fam;
-    const word = WORD[most] || fam[0].toUpperCase() + fam.slice(1); d.name = word + ' ' + M[0]; return { cat: 'gear', dept, n, design: d, kind: M[1], main: most, fam, name: d.name };
+    const word = WORD[most] || fam[0].toUpperCase() + fam.slice(1); d.name = (d.word || word) + ' ' + (d.what || M[0]); delete d.word; delete d.what; return { cat: 'gear', dept, n, design: d, kind: M[1], main: most, fam, name: d.name };
   }
   function item(dept, n) { const k = dept + n; let it = cache.get(k); if (!it) { it = design(dept, n); cache.set(k, it); if (cache.size > 4000) cache.delete(cache.keys().next().value); } return it; }
   // the next count pieces from number `from` that match { kind, col }: { items, next }
@@ -91,6 +98,39 @@ export function makeGear(ctx) {
     return c.main;
   }
 
+  // jewelry: the metal, the charm's own colours, a row of colours for beads
+  const SAY = { berry: 'strawberry', bolt: 'lightning', drop: 'teardrop', cone: 'ice cream', note: 'music note', lock: 'padlock', disco: 'disco ball', candy: 'candy cane' };
+  function jewel(d, r, pick) {
+    const c = d.cols, near = x => ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink'].filter(f => f !== x); Object.assign(c, { white: WHITE, pearl: '#fff4ea', leaf: '#2fb866', cork: '#e6ac68', dark: '#26242b', cord: pick(['#26242b', '#7c4524', '#a8622c', c.second]) });
+    c.eye = c.main === VIVID.yellow[0] || c.main === VIVID.yellow[1] ? WHITE : VIVID.yellow[0]; c.a = c.main; c.b = c.second; c.gemA = lum(c.main) < 0.14 || c.main === WHITE ? pick([VIVID.red[0], VIVID.blue[1], VIVID.green[0], VIVID.pink[0]]) : c.main; c.gemB = pick([c.second, WHITE, c.third]); if (c.gemB === c.gemA) c.gemB = WHITE; if (c.gemB === WHITE && c.metal === SILVER) c.gemB = [VIVID.pink[0], VIVID.blue[1], VIVID.yellow[0]].find(x => x !== c.gemA);
+    c.metal2 = c.metal === GOLD ? SILVER : GOLD;
+    const f0 = FAM_OF[c.main], pal = near(f0).sort(() => 0); for (let i = 0; i < 5; i++) { const k = Math.floor(r() * pal.length); c['c' + i] = i === 0 && f0 !== 'black' ? c.main : pick(VIVID[pal.splice(k, 1)[0]]); }
+  }
+  const charmed = (d, r, pick, L) => { d.charm = pick(L); const N = NATURAL[d.charm]; if (N && r() < 0.6) { d.cols.a = N[0]; if (N[1]) d.cols.b = N[1]; } if (d.cols.b === d.cols.a) d.cols.b = lum(d.cols.a) > 0.75 ? VIVID.pink[0] : WHITE; if (d.charm === 'dice') { d.cols.b = lum(d.cols.a) > 0.6 ? '#26242b' : WHITE; } if (d.charm === 'bell' || d.charm === 'coin' || d.charm === 'disco') return d.cols.metal; if (d.charm === 'drop' || d.charm === 'gem') return d.cols.gemA; return d.charm === 'pearl' ? WHITE : d.cols.a; };
+  function rowOf(d, r, pick, metalToo) { const k = r(); d.seq = k < 0.3 ? ['main'] : k < 0.6 ? ['main', 'second'] : k < 0.78 ? ['main', 'second', 'third'] : ['c0', 'c1', 'c2', 'c3', 'c4']; if (k >= 0.78) d.word = 'Rainbow'; if (metalToo && r() < 0.4 && k < 0.6) d.seq = ['main', 'metal']; }
+  function designLobes(d, r, pick, M) {
+    jewel(d, r, pick); const c = d.cols, m = d.model, S = M[2]; d.size = +(0.98 + r() * 0.14).toFixed(3); d.two = r() < 0.5 ? 1 : 0; d.enamel = r() < 0.45 ? 1 : 0; rowOf(d, r, pick, m === 'balls');
+    if (!['balls', 'cubes'].includes(m)) delete d.word;
+    if (S.charms) { const x = charmed(d, r, pick, S.charms); d.what = (SAY[d.charm] || d.charm) + (m === 'stud' ? ' studs' : m === 'charm' ? ' earrings' : ' hoops'); if (m === 'charm') d.drop = pick([0, 0, 2, 3]); return x; }
+    if (M[1] === 'hoops') { d.big = pick([0.85, 1, 1.25]); if (m === 'hoop') d.studs = !d.enamel && r() < 0.4 ? 1 : 0; if (m.endsWith('hoop') && !S.R) { d.inner = r() < 0.4 ? 1 : 0; } if (m === 'beadhoop') return c.main; if (d.enamel && ['hoop', 'hearthoop', 'starhoop'].includes(m)) return c.main; return c.metal; }
+    if (m === 'gem') { d.cut = pick(['tear', 'tear', 'square', 'round']); return c.gemA; } if (m === 'gemstud') { d.cut = pick(['round', 'heart', 'square']); d.drop = d.cut !== 'heart' && r() < 0.35 ? 1 : 0; return c.gemA; } if (m === 'chandelier') return c.gemA;
+    if (m === 'links') { d.n = pick([3, 3, 4]); return c.metal; } if (m === 'balls') d.n = pick([2, 3]); if (m === 'cubes') d.n = pick([2, 2, 3]); if (m === 'tassel') d.bead = r() < 0.6 ? 1 : 0; if (m === 'pearl') { d.bow = r() < 0.5 ? 1 : 0; c.a = c.main; c.b = c.main; return d.bow ? c.main : WHITE; } if (m === 'petals') d.n = pick([1, 1, 2]); if (m === 'spiral') return d.enamel ? c.main : c.metal; return c.main;
+  }
+  function designNeck(d, r, pick, M) {
+    jewel(d, r, pick); const c = d.cols, m = d.model, S = M[2]; d.size = +(0.98 + r() * 0.12).toFixed(3); d.two = r() < 0.45 ? 1 : 0; d.shine = r() < 0.35 ? 1 : 0; d.grow = r() < 0.6 ? 1 : 0; rowOf(d, r, pick, m === 'beads' || m === 'cubes');
+    if (!['beads', 'cubes', 'candy', 'hearts', 'stars', 'flowers', 'tassel'].includes(m)) delete d.word;
+    if (m === 'pendant' || m === 'layers' || m === 'lock') { const x = m === 'lock' ? c.main : charmed(d, r, pick, S.charms); if (m === 'pendant') { d.what = (SAY[d.charm] || d.charm) + ' pendant'; if (r() < 0.35) d.chain = pick(['curb', 'oval']); } return x; }
+    if (m === 'cuban' || m === 'oval') { d.fat = pick([0.9, 1, 1.18]); const k = r(); if (k < 0.3) c.metal = c.main; else if (k < 0.4) c.metal = '#3a3944'; d.gems = m === 'cuban' && r() < 0.3 ? 1 : 0; if (m === 'oval' && r() < 0.35) charmed(d, r, pick, ['heart', 'star', 'lock', 'key', 'cherry', 'bolt', 'moon']); return c.metal; }
+    if (m === 'pearls') { d.rings = r() < 0.5 ? 1 : 0; if (r() < 0.4) charmed(d, r, pick, ['heart', 'star', 'drop', 'gem', 'bow', 'cherry', 'butterfly']); if (r() < 0.25) c.pearl = pick([tint(c.main, 0.62), tint(VIVID.pink[0], 0.6), '#3a3944']); return c.pearl === '#fff4ea' ? WHITE : c.main; }
+    if (m === 'candy') { const P = ['#ff9ecb', '#ffe27a', '#8fd8ff', '#b9f0a0', '#ffc08a', '#d4b8ff']; P.forEach((x, i) => { c['p' + i] = x; }); d.seq = r() < 0.7 ? ['p0', 'p1', 'p2', 'p3', 'p4', 'p5'] : ['p0', 'white']; d.word = r() < 0 ? '' : d.seq.length > 2 ? 'Rainbow' : 'Pink'; return d.seq.length > 2 ? c.main : VIVID.pink[0]; }
+    if (m === 'beads' || m === 'tassel') { d.wood = r() < 0.25 ? 1 : 0; d.facet = !d.wood && r() < 0.3 ? 1 : 0; d.spacer = r() < 0.4 ? 1 : 0; if (d.wood) { c.second = '#b9763a'; c.metal = '#8a5226'; d.seq = ['main', 'second']; delete d.word; } if (d.seq.length < 2) d.seq = ['main', 'main']; return c.main; }
+    if (m === 'gems') { d.cut = pick(['oval', 'round', 'square']); return c.gemA; } if (m === 'charms') { const L = ['heart', 'star', 'cherry', 'moon', 'bolt', 'flower', 'berry', 'key', 'mushroom', 'dice', 'butterfly', 'planet', 'donut', 'potion']; d.charms = []; while (d.charms.length < 5) { const q = pick(L); if (!d.charms.includes(q)) d.charms.push(q); } return c.main; }
+    if (m === 'hearts' || m === 'stars') { if (r() < 0.3) { d.seq = ['metal']; d.shine = 1; delete d.word; return c.metal; } d.shine = 0; return c.main; } if (m === 'queen') { if (c.metal === ROSE) c.metal = GOLD; return c.main; } if (m === 'fangs') { d.mix = r() < 0.4 ? 1 : 0; return d.mix ? c.main : WHITE; } if (m === 'tags') return c.metal;
+    if (m === 'medal' || m === 'pass') { d.rim = r() < 0.4 ? 1 : 0; d.sign = pick(['star', 'heart', 'crown']); d.icon = pick(ICONS); d.stripe = pick([0, 1, 2]); return m === 'medal' ? c.second : c.main; }
+    if (m === 'choker') { d.edge = r() < 0.5 ? 1 : 0; if (r() < 0.75) charmed(d, r, pick, S.charms); if (d.charm === 'heart' || d.charm === 'star') c.a = r() < 0.5 ? c.second : c.metal; c.band = c.main; if (r() < 0.3) d.pat = { k: 'tile', i: pick(TILES), col: c.second }; return c.main; }
+    if (m === 'spikes') { d.long = r() < 0.5 ? 1 : 0; d.ring = r() < 0.5 ? 1 : 0; } if (m === 'bell') d.studs = r() < 0.4 ? 1 : 0; if (m === 'bow') { c.a = r() < 0.5 ? c.second : c.main; c.b = c.a === c.main ? c.second : c.main; } return c.main;
+  }
+
   // ---------- pictures: flat cells and a few painted places, one small canvas a piece ----------
   let sheet = null;
   async function load() {
@@ -102,13 +142,15 @@ export function makeGear(ctx) {
   function tiles(x, X, Y, w, h, i, col, px) { x.fillStyle = col; for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) if (tileAt(i, a / px, b / px) > 0.5) x.fillRect(X + a, Y + b, 1, 1); }
   function icon(x, id, cx, cy, s, col) { const I = window.GRUG_DATA && GRUG_DATA.icons[id]; if (!I) return; x.save(); x.translate(cx - s / 2, cy - s / 2); x.scale(s / 16, s / 16); x.fillStyle = col; for (const m of I[0].matchAll(/<path[^>]*?\sd="([^"]+)"[^>]*>/g)) x.fill(new Path2D(m[1]), /evenodd/.test(m[0]) ? 'evenodd' : 'nonzero'); x.restore(); }
   const TW = 512, TH = 256;
-  const RECT = { strap: [0, 0, 512, 56], cap: [0, 60, 144, 144], rim: [150, 60, 40, 100], arm: [196, 60, 60, 40], band: [196, 104, 312, 48], pat: [196, 156, 128, 72] };
+  const RECT = { strap: [0, 0, 512, 56], cap: [0, 60, 144, 144], rim: [150, 60, 40, 100], arm: [196, 60, 60, 40], band: [196, 104, 312, 48], pat: [196, 156, 128, 72], ribbon: [330, 156, 176, 30], badge: [330, 190, 40, 40] };
   const PAINT = {
     strap(x, w, h, d) { const c = d.cols, s = c.strap || c.second; x.fillStyle = s; x.fillRect(0, 0, w, h); if (d.pat && d.pat.k === 'stripes') { x.fillStyle = d.pat.col; x.fillRect(0, h * 0.36, w, h * 0.28); } else if (d.pat) tiles(x, 0, 0, w, h, d.pat.i, d.pat.col, 40);
       x.fillStyle = shade(s, lum(s) < 0.14 ? 0 : 0.28); if (lum(s) < 0.14) x.fillStyle = tint(s, 0.2); x.fillRect(0, 0, w, 5); x.fillRect(0, h - 5, w, 5); x.fillStyle = d.pat ? WHITE : tint(s, 0.55); if (!d.pat || d.pat.k === 'stripes') for (let i = 2; i < w; i += 12) { x.fillRect(i, 9, 7, 3); x.fillRect(i, h - 12, 7, 3); } },
     rim(x, w, h, d) { x.fillStyle = d.cols.main; x.fillRect(0, 0, w, h); x.fillStyle = d.cols.second; x.fillRect(0, h * 0.52, w, h); },
     arm(x, w, h, d) { x.fillStyle = d.cols.arm; x.fillRect(0, 0, w, h); x.fillStyle = d.cols.arm === d.cols.main ? d.cols.second : d.cols.main; for (let i = 0; i < 4; i++) x.fillRect(6 + i * 15, 0, 7, h); },
     band(x, w, h, d) { const c = d.cols; x.fillStyle = c.band; x.fillRect(0, 0, w, h); if (d.pat && d.pat.k === 'stripes') { x.fillStyle = d.pat.col; x.fillRect(0, h * 0.34, w, h * 0.32); } else if (d.pat) tiles(x, 0, 0, w, h, d.pat.i, d.pat.col, 34); else { x.fillStyle = seam(c.band); for (let i = 2; i < w; i += 11) { x.fillRect(i, 6, 6, 2.5); x.fillRect(i, h - 8.5, 6, 2.5); } } },
+    ribbon(x, w, h, d) { const c = d.cols, s = d.stripe || 0; x.fillStyle = c.second; x.fillRect(0, 0, w, h); x.fillStyle = d.model === 'pass' ? c.main : c.third === c.second ? WHITE : c.third; if (s === 0) x.fillRect(0, h * 0.34, w, h * 0.32); else if (s === 1) { x.fillRect(0, 0, w, h * 0.28); x.fillRect(0, h * 0.72, w, h * 0.28); } else x.fillRect(0, 0, w, h * 0.5); },
+    badge(x, w, h, d) { x.fillStyle = WHITE; x.fillRect(0, 0, w, h); icon(x, d.icon || 'star', w / 2, h / 2, w * 0.86, lum(d.cols.second) > 0.7 ? (lum(d.cols.main) > 0.7 ? INK : d.cols.main) : d.cols.second); },
     pat(x, w, h, d) { x.fillStyle = d.cols.main; x.fillRect(0, 0, w, h); if (d.pat && d.pat.k === 'tile') tiles(x, 0, 0, w, h, d.pat.i, d.pat.col, 40); },
     cap(x, w, h, d) { const c = d.cols, k = d.cap || { k: 'plain' }, m = w / 2, disc = (r, col) => { x.fillStyle = col; x.beginPath(); x.arc(m, m, r, 0, TAU); x.fill(); }; x.fillStyle = c.cap || c.second; x.fillRect(0, 0, w, h);
       if (k.k === 'icon') icon(x, k.id, m, m, w * 0.62, c.badge); else if (k.k === 'rings') { disc(w * 0.36, c.badge); disc(w * 0.28, c.cap); disc(w * 0.15, c.badge); } else if (k.k === 'tile') tiles(x, 0, 0, w, h, k.i, c.badge, 48);
@@ -190,20 +232,45 @@ export function makeGear(ctx) {
   // ---------- on and off ----------
   const cur = {}, on = {}, built = new Map();   // cur: what she wears by kind; on: what hangs on her now
   function make(d) {
-    const key = JSON.stringify(d) + state.texLook + (H && H.key || (H && (H.key = Math.random()))), old = built.get(key); if (old) { built.delete(key); built.set(key, old); return old; }
-    const f = d.fit || {}, HH = Object.assign(Object.create(H), { eye: { ...H.eye, y: H.eye.y + (d.dept === 'eyewear' ? (f.up || 0) / 100 : 0) }, fit: f }), o = DEPTS[d.dept].build({ ...d, size: (d.size || 1) * (1 + (f.size || 0) / 100) }, HH), P = picture(d, new Set(o.kit.parts.map(q => q.cell.at).filter(Boolean))), fwd = (f.out || 0) / 100;
-    const m = p => [-p[0] * hs, p[1] * hs, -(p[2] + fwd) * hs], mn = n => [-n[0], n[1], -n[2]], geo = o.kit.bake(P.cells, P.rects, m, mn), out = { key, geo, tex: texture(P.cv), press: o.press, box: o.box, up: o.up };
+    if (PLACE[d.dept] === 'body') return makeOnBody(d);
+    const lobes = d.dept === 'earrings' ? lobesNow(d) : null, key = JSON.stringify(d) + state.texLook + (H && H.key || (H && (H.key = Math.random()))) + JSON.stringify(lobes), old = built.get(key); if (old) { built.delete(key); built.set(key, old); return old; }
+    const f = d.fit || {}, HH = Object.assign(Object.create(H), { eye: { ...H.eye, y: H.eye.y + (d.dept === 'eyewear' ? (f.up || 0) / 100 : 0) }, fit: f, lobes }), o = DEPTS[d.dept].build({ ...d, size: (d.size || 1) * (1 + (f.size || 0) / 100) }, HH), P = picture(d, new Set(o.kit.parts.concat(o.swing ? o.swing.kit.parts : []).map(q => q.cell.at).filter(Boolean))), fwd = (f.out || 0) / 100;
+    const m = p => [-p[0] * hs, p[1] * hs, -(p[2] + fwd) * hs], mn = n => [-n[0], n[1], -n[2]], geo = o.kit.bake(P.cells, P.rects, m, mn), out = { key, geo, tex: texture(P.cv), press: o.press || [], box: o.box, up: o.up, low: o.low };
+    if (o.swing && o.swing.kit.parts.length) { const R = new Kit(), q = p => [-p[0] * hs, p[1] * hs, -p[2] * hs]; R.parts = o.swing.kit.parts.map(e => ({ ...e, s: mirror(e.s) })); out.swing = [[o.swing.kit, o.swing.L], [R, o.swing.R]].map(([k, at]) => ({ geo: k.bake(P.cells, P.rects, q, mn), at: m(at), sg: Math.sign(at[0]) })); }
     if (o.lens && o.lens.parts.length) { out.lens = o.lens.bake({}, { lens: [1 / LW, 1 / LH, 159 / LW, 1 - 1 / LH], lens2: [172 / LW, 1 / LH, 1 - 1 / LW, 1 - 1 / LH] }, m, mn); out.lensTex = texture(paintLens(d), true); }
-    built.set(key, out); if (built.size > 10) for (const [k, b] of built) { if (Object.values(on).some(w => w.b === b)) continue; built.delete(k); b.geo.dispose(); b.tex.dispose(); if (b.lens) { b.lens.dispose(); b.lensTex.dispose(); } break; }
+    return remember(key, out);
+  }
+  function remember(key, out) {
+    built.set(key, out); if (built.size > 14) for (const [k, b] of built) { if (Object.values(on).some(w => w.b === b)) continue; built.delete(k); b.geo.dispose(); b.tex.dispose(); if (b.swing) b.swing.forEach(s => s.geo.dispose()); if (b.lens) { b.lens.dispose(); b.lensTex.dispose(); } break; }
     return out;
   }
-  function strip(dept) { const w = on[dept]; if (!w) return; w.mesh.parent && w.mesh.parent.remove(w.mesh); w.mesh.traverse(o => o.material && o.material.dispose()); delete on[dept]; if (dept === 'sound' || w.b.press.length) loosen(); }
+  // where earrings hang: the lobes, on top of her hair if it covers them, below a headphone's cup
+  function lobesNow(d) {
+    const f = d.fit || {}, S = on.sound, out = {}; for (const [k, sg] of [['L', 1], ['R', -1]]) { const n = H.lobe[k], E = H.ear[k], z = n ? n[2] : E[2] + 0.1; let y = n ? n[1] : H.eye.y - 0.27; if (S && S.b.low !== undefined) y = Math.min(y, S.b.low + 0.03); y += (f.up || 0) / 100;
+      const B = H.side(sg, false), A = H.side(sg, true), q = (M, r) => M.around(-sg * z, y - 0.05, r), b = q(B, 0.05), a = q(A, 0.12), skin = n && !(S && S.b.low !== undefined) ? Math.abs(n[0]) : b.length ? b[b.length >> 1] : H.half * 0.92, hair = a.length ? a[Math.floor(a.length * 0.85)] : skin; out[k] = [sg * +(Math.max(skin, hair) + 0.02 + (f.out || 0) / 100).toFixed(3), +y.toFixed(3), +z.toFixed(3)]; }
+    return out;
+  }
+  // a necklace: laid on her as she is now, carried by the bones under it
+  const BODY = ctx.body && ctx.morphed ? makeBody(ctx) : null;
+  function makeOnBody(d) {
+    const S = BODY.measure(), key = JSON.stringify(d) + state.texLook + S.key, old = built.get(key); if (old) { built.delete(key); built.set(key, old); return old; }
+    const o = DEPTS[d.dept].build(d, S), P = picture(d, new Set(o.kit.parts.map(q => q.cell.at).filter(Boolean))), geo = o.kit.bake(P.cells, P.rects, p => [p[0] * U, p[1] * U, p[2] * U]), G = geo.userData.group, n = G.length, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), W = o.at.map(() => null);
+    for (let i = 0; i < n; i++) { const w = W[G[i]] || (W[G[i]] = S.weights(o.at[G[i]])); for (let k = 0; k < w.length; k++) { si[i * 4 + k] = w[k][0]; sw[i * 4 + k] = w[k][1]; } }
+    geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); return remember(key, { key, body: S.key, geo, tex: texture(P.cv), press: [] });
+  }
+  function putOnBody(dept, d) {
+    strip(dept); if (!d) return; const b = make(d), B = ctx.body, hang = m => { m.bind(B.skeleton, B.bindMatrix); m.frustumCulled = false; m.position.copy(B.position); m.quaternion.copy(B.quaternion); m.scale.copy(B.scale); B.parent.add(m); return m; };
+    const mesh = hang(new THREE.SkinnedMesh(b.geo, mat(b.tex))), ol = hang(new THREE.SkinnedMesh(b.geo, lineMat(OUTLINE))); mesh.name = DEPTS[dept].name; mesh.castShadow = true; mesh.userData.gear = dept; ol.userData.isOutline = true; ol.visible = outlineOn(); on[dept] = { b, mesh, also: [ol], d };
+  }
+  function strip(dept) { const w = on[dept]; if (!w) return; for (const q of [w.mesh, ...(w.also || [])]) { q.parent && q.parent.remove(q); q.traverse(o => o.material && o.material.dispose()); } delete on[dept]; if (dept === 'sound' || w.b.press.length) loosen(); }
   function put(dept, d) {
+    if (PLACE[dept] === 'body') return BODY && putOnBody(dept, d);
     if (PLACE[dept] !== 'head' || !head) return; strip(dept); if (!d) return; const b = make(d), mesh = new THREE.Mesh(b.geo, mat(b.tex)); mesh.name = DEPTS[dept].name; mesh.castShadow = true; mesh.userData.gear = dept;
     head.add(mesh); const s = new THREE.Vector3(); head.updateWorldMatrix(true, true); mesh.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), s);
     const ol = new THREE.Mesh(b.geo, lineMat(OUTLINE / Math.max(1e-4, s.x))); ol.userData.isOutline = true; ol.visible = outlineOn(); mesh.add(ol);
     if (b.lens) { const g = new THREE.Mesh(b.lens, mat(b.lensTex, true)); g.renderOrder = 3; mesh.add(g); }
-    on[dept] = { b, mesh, d };
+    let swing = null; if (b.swing) swing = b.swing.map(q => { const v = new THREE.Group(); v.position.set(...q.at); const e = new THREE.Mesh(q.geo, mesh.material); e.castShadow = true; e.name = 'Earring'; const l = new THREE.Mesh(q.geo, ol.material); l.userData.isOutline = true; l.visible = ol.visible; e.add(l); v.add(e); mesh.add(v); return { v, sg: q.sg, p: null, b: null }; });
+    on[dept] = { b, mesh, d, swing };
   }
   // ---------- her hair pressed under a strap, a headband, a cushion ----------
   let pressed = null; const SOFT = 0.05, give = (r, lim) => lim - SOFT * Math.exp(-(r - lim + SOFT) / SOFT);   // squeezed, never past the limit, its layers still in order
@@ -226,23 +293,25 @@ export function makeGear(ctx) {
   }
 
   // the studio's new head (every time her head, face, hair or accessories change); hats come after this
-  function attach(m) { for (const k of Object.keys(on)) if (PLACE[k] === 'head') { const w = on[k]; w.mesh.traverse(o => o.material && o.material.dispose()); delete on[k]; } if (pressed) { pressed.g.dispose(); pressed = null; } head = m && m.isMesh ? m : null; if (!head) return; orig = head.geometry; rev++; if (head.children.some(k => /^(Hair|EarLeft|EarRight|Fit[A-Z]\w*)$/.test(k.name))) readParts(); else readHead(); for (const k of Object.keys(cur)) try { put(k, cur[k]); } catch (e) { console.warn('gear', k, e); } }
+  function attach(m) { for (const k of Object.keys(on)) if (PLACE[k] === 'head') { const w = on[k]; w.mesh.traverse(o => o.material && o.material.dispose()); delete on[k]; } if (pressed) { pressed.g.dispose(); pressed = null; } head = m && m.isMesh ? m : null; if (!head) return; orig = head.geometry; rev++; if (head.children.some(k => /^(Hair|EarLeft|EarRight|Fit[A-Z]\w*)$/.test(k.name))) readParts(); else readHead(); for (const k of ['sound', 'eyewear', 'earrings']) if (cur[k]) try { put(k, cur[k]); } catch (e) { console.warn('gear', k, e); } }
   const hats = () => ctx.hats && ctx.hats();
-  const redo = dept => { put(dept, cur[dept]); const h = hats(); if (h && h.design) h.refresh(); press(); };
+  const redo = dept => { put(dept, cur[dept]); if (dept === 'sound' && cur.earrings) put('earrings', cur.earrings); const h = hats(); if (h && h.design) h.refresh(); press(); };
   // the studio's own piece of that kind makes way
   async function oldOff(dept) { const W = getFrame(), S = W && W.GrugStudio && W.GrugStudio.accessories, w = W && W.GrugAcc && W.GrugAcc.worn(); if (S && w && w[dept]) { await S.remove(dept); if (ctx.rebuild) ctx.rebuild(); } }
   async function wear(it) { await load(); const d = JSON.parse(JSON.stringify(it.design || it)), h = hats(); if (d.dept === 'sound' && h && h.design) h.takeOff(); if (d.dept === 'eyewear' && d.up && h && h.design) h.takeOff(); cur[d.dept] = d; syncUI(); redo(d.dept); await oldOff(d.dept); }
-  function takeOff(dept) { for (const k of dept ? [dept] : Object.keys(cur)) { delete cur[k]; strip(k); } const h = hats(); if (h && h.design) h.refresh(); press(); syncUI(); }
+  function takeOff(dept) { for (const k of dept ? [dept] : Object.keys(cur)) { delete cur[k]; strip(k); if (k === 'sound' && cur.earrings && dept) put('earrings', cur.earrings); } const h = hats(); if (h && h.design) h.refresh(); press(); syncUI(); }
   const same = (a, b) => !!a && !!b && a.model === b.model && a.seed === b.seed && a.name === b.name, isOn = it => same(cur[it.dept], it.design);
 
   // ---------- pictures: her wearing it, put on and taken off again before a frame is drawn ----------
   function shootBatch(items, shoot) {
-    return items.map(it => { const h = hats(), hat = h && h.design && (it.dept === 'sound' || it.dept === 'eyewear') ? JSON.parse(JSON.stringify(h.design)) : null, both = it.dept === 'sound' && cur.eyewear && cur.eyewear.up;
-      try { if (!sheet || !head) return null; if (hat) h.takeOff(); if (both) strip('eyewear'); put(it.dept, it.design); press(); return shoot(framing(it)); } catch (e) { console.warn('gear picture', it.name, e); return null; }
-      finally { try { put(it.dept, cur[it.dept]); if (both) put('eyewear', cur.eyewear); if (hat) h.wear(hat); press(); } catch (e) { console.warn(e); } } });
+    return items.map(it => { const h = hats(), hat = h && h.design && (it.dept === 'sound' || it.dept === 'eyewear') ? JSON.parse(JSON.stringify(h.design)) : null, both = it.dept === 'sound' && cur.eyewear && cur.eyewear.up, ears = it.dept === 'earrings' && cur.sound;
+      try { if (!sheet || !head) return null; if (hat) h.takeOff(); if (both) strip('eyewear'); if (ears) strip('sound'); put(it.dept, it.design); press(); return shoot(framing(it)); } catch (e) { console.warn('gear picture', it.name, e); return null; }
+      finally { try { if (ears) put('sound', cur.sound); put(it.dept, cur[it.dept]); if (both) put('eyewear', cur.eyewear); if (hat) h.wear(hat); press(); } catch (e) { console.warn(e); } } });
   }
   function framing(it) {
-    head.updateWorldMatrix(true, true); const w = on[it.dept], up = w.b.up, V = (x, y, z) => new THREE.Vector3(-x * hs, y * hs, -z * hs).applyMatrix4(head.matrixWorld), s = new THREE.Vector3(); head.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), s); const k = s.x * hs;
+    if (PLACE[it.dept] === 'body') { const c = ctx.B('chest').getWorldPosition(new THREE.Vector3()), long = ['medal', 'pass', 'tags', 'tassel', 'pendant'].includes(it.design.model); c.y += long ? 0.16 : 0.19; c.z += 0.1; return { kind: 'gear', at: c, size: long ? 0.56 : 0.48, yaw: 0.3, pitch: 0.06 }; }
+    head.updateWorldMatrix(true, true); if (it.dept === 'earrings') { swingAll(0); const a = on.earrings.b.swing ? on.earrings.b.swing[0].at : null, L = lobesNow(it.design).L, p = new THREE.Vector3(a ? a[0] : -L[0] * hs, (L[1] - 0.12) * hs, -(L[2] + 0.1) * hs).applyMatrix4(head.matrixWorld), z = new THREE.Vector3().setFromMatrixScale(head.matrixWorld).x * hs; return { kind: 'gear', at: p, size: 1.05 * z, yaw: 0.85, pitch: 0.03 }; }
+    const w = on[it.dept], up = w.b.up, V = (x, y, z) => new THREE.Vector3(-x * hs, y * hs, -z * hs).applyMatrix4(head.matrixWorld), s = new THREE.Vector3(); head.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), s); const k = s.x * hs;
     if (it.dept === 'eyewear') return { kind: 'gear', at: up ? V(0, H.eye.y + 0.32, 0.4) : V(-0.02, H.eye.y - 0.03, 0.4), size: (up ? 1.7 : 1.5) * k, yaw: 0.42, pitch: up ? 0.14 : 0.05 };
     return { kind: 'gear', at: V(0.05, (H.eye.y + H.crown[1]) / 2 + (w.b.geo.boundingBox.max.y / hs - 1.55) * 0.4, 0.1), size: (2.05 + Math.max(0, w.b.geo.boundingBox.max.y / hs - 1.55) * 0.8) * k, yaw: 0.72, pitch: 0.08 };
   }
@@ -250,22 +319,35 @@ export function makeGear(ctx) {
   // ---------- Fine-tune: a few sliders for what she wears ----------
   let timer = 0, UI = null; const later = dept => { clearTimeout(timer); timer = setTimeout(() => { if (cur[dept]) redo(dept); }, 90); };
   function buildUI(host, slider, pills) {
-    UI = {}; const f = v => v > 0 ? '+' + v : v, S = { eyewear: [['size', 'Size', -20, 25], ['up', 'Up and down', -20, 25], ['out', 'Forward', -4, 12]], sound: [['size', 'Size', -20, 25], ['up', 'Up and down', -20, 25]] };
+    UI = {}; const f = v => v > 0 ? '+' + v : v, S = { eyewear: [['size', 'Size', -20, 25], ['up', 'Up and down', -20, 25], ['out', 'Forward', -4, 12]], sound: [['size', 'Size', -20, 25], ['up', 'Up and down', -20, 25]], earrings: [['size', 'Size', -30, 40], ['up', 'Up and down', -20, 20], ['out', 'Out', -10, 10]], necklaces: [['size', 'Size', -30, 40], ['long', 'Length', -12, 30]] };
     for (const [dept, L] of Object.entries(S)) { const box = el('div', { class: 'wb-group' }, el('span', { class: 'g-field-label', textContent: DEPTS[dept].label })), rows = el('div'); box.append(rows); host.append(box); UI[dept] = { box, r: {} };
       if (dept === 'eyewear' && pills) { const h = el('div'); rows.append(h); UI.up = { host: h, b: pills(h, [['eyes', 'On her eyes'], ['up', 'On her head']], 'eyes', v => { const d = cur.eyewear; if (!d) return; d.up = v === 'up' ? 1 : 0; redo('eyewear'); }) }; }
       for (const [k, label, a, b] of L) UI[dept].r[k] = slider(rows, label, a, b, 0, f, v => { const d = cur[dept]; if (!d || ((d.fit || {})[k] || 0) === v) return; d.fit = Object.assign({}, d.fit, { [k]: v }); later(dept); }); }
     syncUI();
   }
-  function syncUI() { if (!UI) return; for (const dept of ['eyewear', 'sound']) { const u = UI[dept], d = cur[dept]; if (!u) continue; u.box.hidden = !d; if (!d) continue; for (const [k, s] of Object.entries(u.r)) { const i = s && (s.input || s); if (i && 'value' in i) { const v = (d.fit || {})[k] || 0; if (+i.value !== v) { i.value = v; i.dispatchEvent(new Event('input')); } } } } if (UI.up) { UI.up.host.hidden = !(cur.eyewear && EYE_MODELS[cur.eyewear.model][1] === 'goggles'); (UI.up.b || []).forEach && UI.up.b.forEach((b, i) => b.classList.toggle('is-on', i === (cur.eyewear && cur.eyewear.up ? 1 : 0))); } }
+  function syncUI() { if (!UI) return; for (const dept of Object.keys(DEPTS)) { const u = UI[dept], d = cur[dept]; if (!u) continue; u.box.hidden = !d; if (!d) continue; for (const [k, s] of Object.entries(u.r)) { const i = s && (s.input || s); if (i && 'value' in i) { const v = (d.fit || {})[k] || 0; if (+i.value !== v) { i.value = v; i.dispatchEvent(new Event('input')); } } } } if (UI.up) { UI.up.host.hidden = !(cur.eyewear && EYE_MODELS[cur.eyewear.model][1] === 'goggles'); (UI.up.b || []).forEach && UI.up.b.forEach((b, i) => b.classList.toggle('is-on', i === (cur.eyewear && cur.eyewear.up ? 1 : 0))); } }
 
-  let lookWas = null; const tick = () => {
+  // the hanging part of an earring: a weight on a string under its hook, in the world, kept outside her face
+  const g1 = new THREE.Vector3(), g2 = new THREE.Vector3(), gq = new THREE.Quaternion(), gd = new THREE.Vector3(0, -1, 0);
+  function swingAll(dt) {
+    const w = on.earrings; if (!w) return; { const h = hats(), i = h && h.design && h.info; w.mesh.visible = !(i && i.cover && i.cover.hood); } if (!w.swing || !w.mesh.visible) return; const L = 0.16, h = Math.min(0.033, dt || 0);
+    for (const s of w.swing) { s.v.parent.updateWorldMatrix(true, false); g1.copy(s.v.position).applyMatrix4(s.v.parent.matrixWorld); if (!s.b || !h || s.p.distanceTo(g1) > 0.5) { s.p = g1.clone(); s.b = g1.clone(); s.b.y -= L; s.o = s.b.clone(); }
+      if (h) for (let k = 0; k < 2; k++) { const e = h / 2; g2.copy(s.b).sub(s.o).multiplyScalar(0.965); s.o.copy(s.b); s.b.add(g2); s.b.y -= 9.8 * e * e; g2.lerpVectors(s.p, g1, (k + 1) / 2); s.b.sub(g2).setLength(L).add(g2); } s.p.copy(g1);
+      g2.copy(s.b).sub(g1).normalize(); s.v.parent.getWorldQuaternion(gq); g2.applyQuaternion(gq.invert());
+      const out = -s.sg; if (g2.x * out < 0.02) g2.x = 0.02 * out; if (g2.y > -0.55) g2.y = -0.55; g2.normalize(); s.v.quaternion.setFromUnitVectors(gd, g2); }
+  }
+  let bodyWas = '', still = 0;
+  // her shape or her clothes changed: what lies on her is laid again, once they stand still
+  function followBody(dt) { const L = Object.keys(on).filter(k => PLACE[k] === 'body'); if (!L.length) return; const k = BODY.key(); if (k !== bodyWas) { bodyWas = k; still = 0; return; } still += dt || 0.016; if (still < 0.2) return; for (const q of L) if (on[q].b.body !== k) try { put(q, cur[q]); } catch (e) { console.warn('gear', q, e); on[q] && (on[q].b.body = k); } }
+
+  let lookWas = null; const tick = dt => { swingAll(dt); followBody(dt);
     if (state.texLook !== lookWas) { lookWas = state.texLook; for (const k of Object.keys(cur)) if (on[k]) redo(k); }
     { const e = on.eyewear; if (e && e.mesh.position.y < -0.04 * hs && e.b.press.length) e.mesh.position.y = -0.04 * hs; }   // goggles stay on her eyes under a hat: their strap goes in under it
     if (head && head.geometry !== tick.seen) { if (!pressed || head.geometry !== pressed.g) { if (pressed) { pressed.g.dispose(); pressed = null; } press(); } tick.seen = head.geometry; }   // a hat went on or came off
   };
   load().catch(() => {});
   return { depts: Object.keys(DEPTS), has: k => !!DEPTS[k], kinds: k => DEPTS[k].kinds, item, find, wear, takeOff, isOn, attach, press, tick, shootBatch, buildUI, load, on, get rev() { return rev; }, get worn() { return cur; }, get fit() { return H; }, make,
-    sub: it => ({ clear: 'Glasses', shades: 'Shades', goggles: 'Goggles' })[it.kind] || DEPTS[it.dept].label,
+    sub: it => ({ clear: 'Glasses', shades: 'Shades', goggles: 'Goggles', hoops: 'Hoops', drops: 'Drops', studs: 'Studs', pendant: 'Pendant', chain: 'Chain', beads: 'Beads', choker: 'Choker' })[it.kind] || DEPTS[it.dept].label,
     random: async (dept, col) => { const it = find(dept, Math.floor(Math.random() * 20000), 1, { col }).items[0]; await wear(it); return it; },
     exportGear: () => Object.keys(cur).length ? JSON.parse(JSON.stringify(cur)) : null, importGear: async g => { takeOff(); for (const [k, d] of Object.entries(g || {})) if (d && d.kind === 'grug-gear' && DEPTS[k] && DEPTS[k].models[d.model]) await wear(d); } };
 }

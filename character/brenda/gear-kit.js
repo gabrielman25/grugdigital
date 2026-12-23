@@ -73,6 +73,8 @@ export const lay = (s, fn) => ({ ...s, uv: s.p.map((p, i) => fn(p, s.uv[i], i)) 
 export const xf = (s, fn) => ({ ...s, p: s.p.map(fn) });
 export const place = (s, o, x = [1, 0, 0], y = [0, 1, 0], z = cross(x, y)) => { const q = { p: s.p.map(p => add(add(add(o, x, p[0]), y, p[1]), z, p[2])), uv: s.uv, f: s.f }; return dot(cross(x, y), z) < 0 ? flip(q) : q; };
 export const move = (s, o) => xf(s, p => add(p, o));
+// a ring or a disc laid flat: its own z turned up
+export const lie = (s, k = 1) => flip(xf(s, p => [p[0], p[2] * k, p[1]]));
 export const mirror = s => flip(xf(s, p => [-p[0], p[1], p[2]]));
 export const aim = (s, o, z, up = [0, 1, 0]) => { z = norm(z); let x = cross(up, z); x = len(x) < 0.05 ? norm(cross([1, 0, 0], z)) : norm(x); return place(s, o, x, cross(z, x), z); };   // its own z turned to z
 export function curve(pts, n = 24, loop = false) { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), loop, 'centripetal'); return Array.from({ length: loop ? n : n + 1 }, (_, i) => c.getPointAt(i / n).toArray()); }
@@ -92,7 +94,7 @@ export class Kit {
       const seen = new Map(), all = new Map();
       for (const F of faces) { F.v.forEach(v => { const near = id[v]; let n = [0, 0, 0]; for (const E of near) if (dot(E.n, F.n) > cos) n = add(n, E.n, E.w); n = norm(n);
           const k = v + '|' + n.map(q => Math.round(q * 50)).join(); let i = seen.get(k); if (i === undefined) { i = P.length / 3; seen.set(k, i); let o = all.get(near); if (!o) { o = [0, 0, 0]; const dirs = []; for (const E of near) if (!dirs.some(q => dot(q, E.n) > 0.96)) { dirs.push(E.n); o = add(o, E.n); } o = len(o) < 0.05 ? n : norm(o); all.set(near, o); }
-            const q = map(p[v]), nn = mapN(n), oo = mapN(o); P.push(...q); N.push(...nn); L.push(...oo); G.push(g); W.push(l); Q.push(group);
+            const q = map(p[v]), nn = mapN(n), oo = mapN(o); P.push(...q); N.push(...nn); L.push(...oo); G.push(g); W.push(l); Q.push(typeof group === 'function' ? group(v) : group);
             if (typeof cell === 'string') { if (!cells[cell]) throw new Error('no colour ' + cell); U.push(...cells[cell]); } else { const r = rects[cell.at], [a, b] = uv[v]; if (!r) throw new Error('no picture ' + cell.at); U.push(mix(r[0], r[2], cl(a)), mix(r[1], r[3], cl(b))); } }
           I.push(i); }); tris++; }
     }

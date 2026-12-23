@@ -121,6 +121,7 @@ export function buildSound(d, H) {
     K.add(aim(cyl(0.075, 0.07, 16, 0.014), at(f * r * 0.62, -r * 0.5, D * 0.6), c.n), 'second', { g: 1 }); K.add(tube(P2, S.mic === 2 ? 0.013 : 0.02, 7), S.mic === 2 ? 'metal' : 'dark', { g: S.mic === 2 ? 2 : 1, l: 0.7 }); const t = norm(sub(P2[18], P2[16])); K.add(aim(ball(0.055, 0.055, 0.085, 14, 8), add(m, t, 0.05), t), 'pad2', { c: 60 }); K.add(aim(cyl(0.042, 0.035, 12, 0.008), add(m, t, -0.02), t), 'second', { g: 1, l: 0.6 }); }
   d.cols.pad2 = d.cols.pad2 || '#2c2a33'; d.cols.white = '#ffffff';
   out.press.push({ kind: 'loop', c: c0, e2, n, half: bw / 2, R: Array.from(R), from: -Math.max(tEnd, PI / 2 - 0.45), to: Math.max(tEnd, PI / 2 - 0.45) });
+  out.low = cups[0].o[1] - r;   // how low the cups come: earrings hang below
   for (const c of cups) out.press.push({ kind: 'disc', o: c.o, n: c.n, r: r * 0.98 });
   return out;
 }

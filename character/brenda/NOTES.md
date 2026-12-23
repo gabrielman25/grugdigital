@@ -66,3 +66,10 @@ Made in the accessories task and put in with its script (`add-accessories.py`, n
 - A hat and headphones: the last one picked wins; the other is kept in the file and comes back when the hat goes. Glasses stay on with hats.
 - "What she has on" frames these with `kind: 'crown'` (`shoot` in `wip.js`), so goggles pushed up show whole.
 - Weak: a headband goes through the Bowl hairstyle at the sides, and buns and high ponytails stick out through it.
+
+## New earrings and necklaces (`gear-lobes.js`, `gear-neck.js`, `gear-charms.js`, `gear-body.js`)
+24 kinds of each, from the accessories task (its `add-more-accessories.py` copies the `gear*.js` files and is safe to run again). Saved in the same `gear` object.
+- `gear-body.js` measures her with the sliders and her 3D clothes on; a necklace is laid on her again 0.2 s after either stands still.
+- Under an open jacket the necklace is left out where the cloth covers it. Earrings hang below a headphone's cup and go away under a hood.
+- Weak: a long ribbon bends sharply at the medal on the biggest bust; a very long earring can touch the shoulder when the head tilts far.
+- Older, seen again here: with Hips, Waist, Bust, Belly and Thigh all at the end, the varsity jacket has a small torn edge under the arm.

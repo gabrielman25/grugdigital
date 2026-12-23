@@ -327,7 +327,8 @@ export function makeCatalog(ctx) {
 
   // ---------- Accessories ----------
   const ACC_CATS = [['all', 'All'], ['hats', 'Hats'], ['head', 'Head'], ['face', 'Face'], ['neck', 'Neck'], ['front', 'Front'], ['back', 'Back'], ['waist', 'Waist'], ['ankles', 'Ankles']];
-  const ACC_SUB = { hats: ctx.hats().kinds, head: [['sound', 'Headphones'], ['earrings', 'Earrings']], face: ctx.gear().kinds('eyewear').map(([k, l]) => ['eyewear:' + k, l]), neck: [['necklaces', 'Necklaces']], front: [['purses', 'Bags']], waist: [['belts', 'Belts'], ['keychains', 'Keychains']], ankles: [['anklets', 'Anklets']], back: [['back', 'Swords']] };
+  const kindsOf = (id, l) => ctx.gear().has(id) && ctx.gear().kinds(id) ? ctx.gear().kinds(id).map(([k, n]) => [id + ':' + k, n]) : [[id, l]];   // a new accessory's kinds, each with its own button
+  const ACC_SUB = { hats: ctx.hats().kinds, head: [['sound', 'Headphones'], ...kindsOf('earrings', 'Earrings')], face: ctx.gear().kinds('eyewear').map(([k, l]) => ['eyewear:' + k, l]), neck: kindsOf('necklaces', 'Necklaces'), front: kindsOf('purses', 'Bags'), waist: [['belts', 'Belts'], ['keychains', 'Keychains']], ankles: [['anklets', 'Anklets']], back: kindsOf('back', 'Swords') };
   const MADE = new Set(['belts', 'keychains', 'anklets']);
   const ac = { cat: 'all', sub: null, col: null };
   const srcOf = (id, f) => ctx.gear().has(id.split(':')[0]) ? gearSource(id.split(':')[0], { ...f, kind: id.split(':')[1] || null }) : id === 'hats' ? hatSource(f) : MADE.has(id) ? madeSource(id, f) : accSource(id, f);
@@ -367,7 +368,7 @@ export function makeCatalog(ctx) {
     if (underShows) out.push({ grp: 'cloth', label: 'Underwear', name: 'underwear', kind: st.braOnly ? 'top' : 'legs', off: () => clothes.takeOff('under'), key: 'under' });
     if (st.footwear && st.footwear !== 'none') out.push({ grp: 'cloth', label: st.footwear[0].toUpperCase() + st.footwear.slice(1), name: 'shoes', kind: 'feet', off: () => clothes.takeOff('shoes'), key: 'shoes' });
     for (const [k, v] of Object.entries(worn)) if (v && v.name && k !== 'hair' && !ctx.hats().covers(k)) out.push({ grp: 'acc', label: v.name, name: v.name, kind: ACC_FRAME[k] || 'full', off: async () => { await studioAcc().remove(k); rebuild(); }, key: 'acc:' + k + ':' + v.name });
-    for (const [k, d] of Object.entries(ctx.gear().worn)) if (!ctx.hats().covers(k)) out.push({ grp: 'acc', label: d.name, name: d.name, kind: 'crown', off: () => ctx.gear().takeOff(k), key: 'gear:' + k + ':' + d.model + d.seed + ctx.gear().rev });
+    for (const [k, d] of Object.entries(ctx.gear().worn)) if (!ctx.hats().covers(k)) out.push({ grp: 'acc', label: d.name, name: d.name, kind: { necklaces: 'top', purses: 'full', back: 'full' }[k] || 'crown', off: () => ctx.gear().takeOff(k), key: 'gear:' + k + ':' + d.model + d.seed + ctx.gear().rev });
     const hat = ctx.hats().design; if (hat) out.push({ grp: 'acc', label: hat.name || 'Hat', name: 'hat', kind: 'head', off: () => ctx.hats().takeOff(), key: 'hat:' + hat.type + hat.seed });
     if (d && d.belt && d.belt.on && st.pants) out.push({ grp: 'acc', label: 'Belt', name: 'belt', kind: 'waist', off: () => clothes.takeOff('belt'), key: 'belt' });
     if (d && d.charm && d.charm.on && st.pants) out.push({ grp: 'acc', label: 'Keychain', name: 'keychain', kind: 'waist', off: () => clothes.takeOff('charm'), key: 'charm' });
