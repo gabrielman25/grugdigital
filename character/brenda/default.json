@@ -183,5 +183,13 @@
       },
       "name": "Purple cat-ear headphones"
     }
+  },
+  "ears": {
+    "size": 100,
+    "elf": 0,
+    "turn": 0,
+    "open": 0,
+    "out": 0,
+    "hair": "behind"
   }
 }

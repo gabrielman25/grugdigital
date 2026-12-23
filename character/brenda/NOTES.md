@@ -87,3 +87,8 @@ Made in the accessories task and put in with its script (`add-accessories.py`, n
 Fine-tune selection, Accessories (or a tap on the bag in "What she has on"): Randomize, a row of the bag's parts with small pictures of each choice, a lock for each part and each color. A kind of accessory gets this card with `custom: { … }` in `DEPTS` (gear.js); bags are the first.
 - Randomize keeps the kind of bag; Kind changes it.
 - Bags saved before this load as the same bag, with small touches changed: the star clasp, the cat's eyes and whiskers, where a charm hangs.
+
+## Her ears (`ears.js`)
+Character, Hair and face, Fine-tune: None / Human / Elf, then Size, Elf, Turn, Open, Stick out, and hair behind or over them. The human ear is a flat half disc that reads as a half circle from the front (Gabe's words). Saved as `ears`; a file without it has none. Put in by `add-ears.py` from the ears task: run it again after every `add-more-accessories.py`.
+- Earrings go with the lobe at any setting; headphones cover the ears; hoods and helmets hide them.
+- Weak: pigtails hang in front of part of the ear; under Puff only the lower part shows.

@@ -24,6 +24,7 @@ import { makeCatalog } from './catalog.js';
 import { makeSword, swordClips } from './sword.js';
 import { makeHats } from './hats.js';
 import { makeGear } from './gear.js';
+import { makeEars } from './ears.js';
 import { makeRoxy3D, coverShader, easeShader } from './roxy3d.js';
 import { makeRoxyMaker } from './roxymake.js';
 import { makeFlat2D } from './flat2d.js';
@@ -137,6 +138,7 @@ let roxy = null;           // Roxy's 3D clothes (roxy3d.js)
 let rcat = null;           // all her pieces, 3D and painted, for the catalogue (roxy.js)
 let hats = null;           // hats fitted to her head, with her hair pressed under them (hats.js)
 let gear = null;           // her new accessories (gear.js)
+let ears = null;           // her ears (ears.js)
 let catalog = null;        // the Clothing and Accessories catalogue and the Randomize tab (catalog.js)
 const bareCv = el('canvas', { width: AW, height: AH }), bctx = bareCv.getContext('2d'), bareTex = new THREE.CanvasTexture(bareCv);
 const flareCv = el('canvas', { width: AW, height: AH }), fctx = flareCv.getContext('2d'), flareTex = new THREE.CanvasTexture(flareCv);
@@ -1240,7 +1242,8 @@ const onlySlot = (S, slot) => {
   const top = slot === 'top'; for (const k of top ? ['shirt', 'braOnly', 'top', 'shirtData', 'myShirt'] : ['pants', 'bottom', 'pantsData', 'myPants', 'legs', 'shoes']) C[k] = S.c[k];
   if (E) { C.design = JSON.parse(JSON.stringify(E)); C.design[slot] = D[slot]; if (!top) C.design.belt = D.belt; } rx[top ? 'shirt' : 'pants'] = S.rx[top ? 'shirt' : 'pants']; w[slot] = S.w[slot]; return { c: C, rx, w };
 };
-gear = makeGear({ THREE, soft, ramp, outlineMat, OUTLINE, el, state, body, root, B, pose, morphed, getFrame: () => { try { return W; } catch (e) { return null; } }, hats: () => hats, roxy: () => roxy, sword: () => sword, AW, CLEAR_X, renderer: () => renderer, rebuild: () => rebuild(), outlineOn: () => outlineOn });
+ears = makeEars({ THREE, soft, ramp, el, OUTLINE, outlineMat, gear: () => gear, hats: () => hats, outlineOn: () => outlineOn });
+gear = makeGear({ ears: () => ears, THREE, soft, ramp, outlineMat, OUTLINE, el, state, body, root, B, pose, morphed, getFrame: () => { try { return W; } catch (e) { return null; } }, hats: () => hats, roxy: () => roxy, sword: () => sword, AW, CLEAR_X, renderer: () => renderer, rebuild: () => rebuild(), outlineOn: () => outlineOn });
 { const host = el('div'); $('#swordRow').parentNode.before(host); gear.buildUI(host, slider, pills); }
 catalog = makeCatalog({ gear: () => gear, hats: () => hats, maker: rmake, roxy: rcat, snap: () => ({ c: clothes.snapshot(), rx: Object.assign({}, state.rx), w: roxy.worn() }), unsnap: async (S, slot) => { S = onlySlot(S, slot); clothes.restore(S.c, slot); if (['shoes', 'anklets'].includes(slot)) return; Object.assign(state.rx, S.rx); for (const s of ['bottom', 'top', 'jacket']) if (JSON.stringify(roxy.worn()[s]) !== JSON.stringify(S.w[s])) await roxy.wear(s, S.w[s]); }, schedule, state: () => state, shootNow: k => shootNow(k), swordHeld: () => sword.held(), studioSet: o => studioSet(o), studioGet: () => S && S.get(), studioOpts: () => opts, el, $, clothes, toast, shootBatch: items => shootBatch(items), shootPose: (c, p) => shootPose(c, p), shootBlanks: k => shootBlanks(k), clips: () => CLIPS, pickClip: id => animUI.pick(id), currentClip: () => pose.clip, setSlider, sliders: () => SLIDERS, rebuild: () => rebuild(), getFrame: () => { try { return W; } catch (e) { return null; } } });
 catalog.onTab('all');
@@ -1374,7 +1377,7 @@ const TS = 176; const thumbRT = new THREE.WebGLRenderTarget(TS, TS, { samples: 4
 const thumbCam = new THREE.PerspectiveCamera(26, 1, 0.02, 60), thumbBg = new THREE.Color('#ecebe7'), blankMat = new THREE.MeshLambertMaterial({ color: '#c9c8cf' });
 const _tv = new THREE.Vector3(), wpos = n => B(n).getWorldPosition(new THREE.Vector3());
 function shoot(fr) {
-  react.shooting = true; try { return shootIn(fr); } finally { react.shooting = false; }
+  react.shooting = true; try { if (ears) ears.tick(); return shootIn(fr); } finally { react.shooting = false; }
 }
 function shootIn(fr) {
   const keep = { clip: pose.clip, t: pose.t, custom: pose.custom, playing: pose.playing, yaw0: pose.yaw0, held: pose.held, px: play.x, pz: play.z, bg: scene.background, fog: scene.fog, fl: floor.visible, bd: backdrop && backdrop.group.visible };
@@ -1701,7 +1704,7 @@ async function swapPieces(sc) {
   if (head) headA.fit.add(head);
   if (gear) gear.attach(head);
   if (hats) hats.attach(head);
-  if (gear) gear.press();
+  if (ears) ears.settle(); if (gear) gear.press();
   kids.forEach(c => torsoA.fit.add(c));
   if (fitPieces) try { fitPieces.attach(torsoA.fit); } catch (e) { console.warn('fit pieces', e); }
   try { sword.attach(torsoA.fit); } catch (e) { console.warn('sword', e); }
@@ -1764,12 +1767,13 @@ function buildHeadUI() {
   HUI.hair = stepper($('#hairRow'), 'Style', opts.hair, Math.max(0, opts.hair.indexOf(look.hair)), i => studioSet({ hair: opts.hair[i] }));
   const hc = Object.entries(opts.hairColors);
   swatches($('#hairColors'), hc.map(([n, hex]) => [n, n, hex]), null, n => studioSet({ hairColor: n, browColor: n }));
+  ears.buildUI($('#earRow'), slider, pills);
   const fit = $('#headFit'), hs = opts.headSize;
   slider(fit, 'Head size', Math.round(hs.min * 100), Math.round(hs.max * 100), Math.round((look.headSize || hs.default) * 100), v => (v / 100).toFixed(2), v => studioSet({ headSize: v / 100 }), 'studioHeadSize');
   slider(fit, 'Scale', 60, 160, 100, v => (v / 100).toFixed(2) + '×', v => { fitH.size = v / 100; applyFit(); }, 'headScale');
   slider(fit, 'Up and down', -40, 40, 0, v => v, v => { fitH.up = v / 100; applyFit(); }, 'headUp');
   slider(fit, 'Forward', -40, 40, 0, v => v, v => { fitH.fwd = v / 100; applyFit(); }, 'headForward');
-  $('#randomHead').onclick = async () => { studioSet({ random: true, skin: state.tone }); setTimeout(syncHeadUI, 400); };
+  $('#randomHead').onclick = async () => { studioSet({ random: true, skin: state.tone }); ears.random(); setTimeout(syncHeadUI, 400); };
   $('#headWait').hidden = true; $('#headUI').hidden = false;
 }
 async function buildAccUI() {
@@ -1806,6 +1810,7 @@ function exportLook() {
   const made = clothes && clothes.exportDesign(); if (made) look.made = made;
   const hat = hats && hats.exportHat(); if (hat) look.hat = hat;
   const gr = gear && gear.exportGear(); if (gr) look.gear = gr;
+  const er = ears && ears.exportEars(); if (er) look.ears = er;
   const rl = rcat && rcat.exportLook(); if (rl) look.roxy = rl;
   look.view = { backdrop: state.backdrop, chroma: state.chroma, softEdges: state.softEdges };
   if (S) { const g = S.get(); look.studio = Object.fromEntries(STUDIO_KEYS.filter(k => g[k] != null).map(k => [k, g[k]])); if (g.accessories) look.studio.accessories = g.accessories; }
@@ -1834,6 +1839,7 @@ async function importLook(o, quiet) {
       else { loading.backdrop = o.view.backdrop; backdropBtns.forEach(b => b.classList.toggle('is-on', b.dataset.id === o.view.backdrop)); } } }   // while loading: a plain room, the scene after
   if (o.made && clothes) { try { await clothes.importDesign(o.made); } catch (e) { console.warn('made clothes', e); } }
   if (rcat) try { await rcat.importLook(o.roxy || null); } catch (e) { console.warn('Roxy', e); }
+  if (ears) ears.importEars(o.ears);   // a file from before her ears: none
   if (gear) try { await gear.importGear(o.gear); } catch (e) { console.warn('gear', e); }
   if (hats) try { await hats.importHat(o.hat); } catch (e) { console.warn('hat', e); }
   paintAtlas(); paintFoot();
@@ -1861,7 +1867,7 @@ const _wp = new THREE.Vector3();
 $('#stats').textContent = `${bodyParts.reduce((t, m) => t + m.geometry.index.count / 3, 0).toLocaleString()} triangles`;
 status('');
 const clock = new THREE.Clock();
-window.__wip = { gear: () => gear, hats: () => hats, rmake, get flat2d() { return flat2d; },  roxy, rcat, catalog, THREE, scene, setBackdrop, showPanel, shoot, panel: () => panel, body: () => body, clothes: () => clothes, poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
+window.__wip = { gear: () => gear, hats: () => hats, ears: () => ears, rmake, get flat2d() { return flat2d; },  roxy, rcat, catalog, THREE, scene, setBackdrop, showPanel, shoot, panel: () => panel, body: () => body, clothes: () => clothes, poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
   render: () => { animate(); root.updateMatrixWorld(true); roxy.legs(); controls.update(); renderer.render(scene, camera); }, react, reactTo, setSlider, shootNow: k => shootNow(k), meshes: () => ({ body, foot, ANKLE, B }) };
 // ---- her frame rate comes first: the catalogue's heavy work (its pictures are drawn by this same renderer) waits in a
 // queue and runs one job at a time, only on a frame that had time to spare, and never two frames running. The catalogue
@@ -1896,7 +1902,7 @@ renderer.setAnimationLoop(() => {
     if (state.pants !== partsSeen[1]) { partsSeen[1] = state.pants; if (state.pants && !state.briefsOnly && roxy.worn().bottom) roxy.wear('bottom', null); } }
   updateLegDrop();
   if (fitPieces) try { fitPieces.tick(dt); } catch (e) {}
-  sword.tick(); if (hats) hats.tick(); if (gear) gear.tick(dt);
+  sword.tick(); if (hats) hats.tick(); if (ears) ears.tick(); if (gear) gear.tick(dt);
   if (backdrop && backdrop.update) { try { backdrop.update(dt, clock.elapsedTime); } catch (e) {} }
   if (softU.on.value) softU.sun.value.copy(sun.position).normalize().transformDirection(camera.matrixWorldInverse);
   if (spin && !play.on) pose.yaw0 += dt * 0.6;
