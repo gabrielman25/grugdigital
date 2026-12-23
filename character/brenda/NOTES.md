@@ -41,3 +41,8 @@ The 22 garments of her kit (the cut nearest a human body), fitted offline by `to
   time from the New button (which follows the filters). A made piece is saved as its recipe (`look.roxy.<slot>.r`).
   The hidden studio frame draws about five times a second while clothes are made: without a graphics card it kept the maker waiting.
 - **KimiLAND** has one switch, `KIMILAND` in `roxy.js`: it covers the library and the maker.
+
+## Hats (`hats.js`, `hats-shapes.js`)
+
+31 kinds of hat from the Hat Blender, fitted to her head with her hair remade under them; hat n is always the same hat. Added in a commit of their own.
+Catalogue: Accessories, Hats. Saved as `hat` in the character file; a hat and headphones never show together.

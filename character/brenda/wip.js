@@ -22,6 +22,7 @@ import { makeClothes } from './clothes.js';
 import { makeFitPieces } from './fitpieces.js';
 import { makeCatalog } from './catalog.js';
 import { makeSword, swordClips } from './sword.js';
+import { makeHats } from './hats.js';
 import { makeRoxy3D, coverShader } from './roxy3d.js';
 import { makeRoxyMaker } from './roxymake.js';
 import { makeFlat2D } from './flat2d.js';
@@ -133,6 +134,7 @@ let sword = { attach() {}, tick() {}, held: () => false, inHand: () => true, set
 let fitPieces = null;      // necklaces and bags fitted to her (fitpieces.js)
 let roxy = null;           // Roxy's 3D clothes (roxy3d.js)
 let rcat = null;           // all her pieces, 3D and painted, for the catalogue (roxy.js)
+let hats = null;           // hats fitted to her head, with her hair pressed under them (hats.js)
 let catalog = null;        // the Clothing and Accessories catalogue and the Randomize tab (catalog.js)
 const bareCv = el('canvas', { width: AW, height: AH }), bctx = bareCv.getContext('2d'), bareTex = new THREE.CanvasTexture(bareCv);
 const flareCv = el('canvas', { width: AW, height: AH }), fctx = flareCv.getContext('2d'), flareTex = new THREE.CanvasTexture(flareCv);
@@ -1219,7 +1221,9 @@ flat2d = makeFlat2D({ THREE, body, panel, state, influencesOf: sliderInfluences,
 rcat = makeRoxy({ fine: i => fineImgs.add(i), state, clothes, r3d: roxy, loadImg, paintAtlas, wardClear: k => WARD.clear && WARD.clear(k), setLegs: o => clothesCtx.setLegs(o), setShoes: o => clothesCtx.setShoes(o), getShoes: () => clothesCtx.getShoes() });
 clothes.buildUI($('#madeClothes'));
 const rmake = makeRoxyMaker({ rcat, kimiland: rcat.KIMILAND, famOf: h => clothes.catalog.swatchOf(clothes.catalog.famOf(h)) }); rcat.remake = rmake.remake;
-catalog = makeCatalog({ maker: rmake, roxy: rcat, snap: () => ({ c: clothes.snapshot(), rx: Object.assign({}, state.rx), w: roxy.worn() }), unsnap: async (S, slot) => { clothes.restore(S.c, slot); if (['shoes', 'anklets'].includes(slot)) return; Object.assign(state.rx, S.rx); for (const s of ['bottom', 'top', 'jacket']) if (JSON.stringify(roxy.worn()[s]) !== JSON.stringify(S.w[s])) await roxy.wear(s, S.w[s]); }, schedule, state: () => state, shootNow: k => shootNow(k), swordHeld: () => sword.held(), studioSet: o => studioSet(o), studioGet: () => S && S.get(), studioOpts: () => opts, el, $, clothes, toast, shootBatch: items => shootBatch(items), shootPose: (c, p) => shootPose(c, p), shootBlanks: k => shootBlanks(k), clips: () => CLIPS, pickClip: id => animUI.pick(id), currentClip: () => pose.clip, setSlider, sliders: () => SLIDERS, rebuild: () => rebuild(), getFrame: () => { try { return W; } catch (e) { return null; } } });
+hats = makeHats({ THREE, soft, ramp, outlineMat, OUTLINE, el, state, getFrame: () => { try { return W; } catch (e) { return null; } } });
+{ const host = el('div'); $('#swordRow').parentNode.before(el('div', { class: 'wb-group' }, el('span', { class: 'g-field-label', textContent: 'Hat' }), host)); hats.buildUI(host, slider); }
+catalog = makeCatalog({ hats: () => hats, maker: rmake, roxy: rcat, snap: () => ({ c: clothes.snapshot(), rx: Object.assign({}, state.rx), w: roxy.worn() }), unsnap: async (S, slot) => { clothes.restore(S.c, slot); if (['shoes', 'anklets'].includes(slot)) return; Object.assign(state.rx, S.rx); for (const s of ['bottom', 'top', 'jacket']) if (JSON.stringify(roxy.worn()[s]) !== JSON.stringify(S.w[s])) await roxy.wear(s, S.w[s]); }, schedule, state: () => state, shootNow: k => shootNow(k), swordHeld: () => sword.held(), studioSet: o => studioSet(o), studioGet: () => S && S.get(), studioOpts: () => opts, el, $, clothes, toast, shootBatch: items => shootBatch(items), shootPose: (c, p) => shootPose(c, p), shootBlanks: k => shootBlanks(k), clips: () => CLIPS, pickClip: id => animUI.pick(id), currentClip: () => pose.clip, setSlider, sliders: () => SLIDERS, rebuild: () => rebuild(), getFrame: () => { try { return W; } catch (e) { return null; } } });
 catalog.onTab('all');
 sword = makeSword({ THREE, body, B, pose });
 { const host = $('#swordRow'); if (host) pills(host, [['hand', 'In her hand'], ['back', 'On her back']], sword.inHand() ? 'hand' : 'back', v => sword.setHand(v === 'hand')); }
@@ -1374,6 +1378,7 @@ function shootIn(fr) {
     root.updateMatrixWorld(true); if (fr.prep) fr.prep(); c = fr.obj.getWorldPosition(new THREE.Vector3()); size = 0.095; pitch = 0.05;
     const n = new THREE.Vector3(0, 0, 1).applyQuaternion(fr.obj.getWorldQuaternion(new THREE.Quaternion()));
     if (n.x * c.x + n.z * c.z < 0) n.negate(); yaw = Math.atan2(n.x, n.z); pitch = Math.asin(Math.max(-0.6, Math.min(0.6, n.y))); }
+  else if (fr.kind === 'hat') { c = wpos('head'); c.y += fr.up; c.z += 0.02; size = fr.size; yaw = 0.5; pitch = 0.04; }
   else if (fr.kind === 'head') { const h = wpos('head'); c = new THREE.Vector3(h.x, h.y + 0.1, h.z + 0.03); size = 0.62; yaw = 0.45; }
   else if (fr.kind === 'full') {   // the whole of her, wherever the pose put her (a jump, lying down)
     const b = new THREE.Box3(); for (const n of ['head', 'hand.L', 'hand.R', 'foot.L', 'foot.R', 'hips', 'toes.L', 'toes.R']) b.expandByPoint(wpos(n));
@@ -1402,7 +1407,7 @@ function shootIn(fr) {
 }
 function shootBatch(items) { if (play.on) return items.map(() => null);
   const it = items[0] || {}, away = { tops: ['top', 'jacket'], bottoms: ['bottom'], dresses: ['top', 'jacket', 'bottom'], anklets: ['bottom'], shoes: [] }[it.cat] || [];
-  const out = it.cat === 'roxy' ? items.map(i => rcat.shootOne(i, shoot)) : roxy.without(away, () => clothes.catalog.shootBatch(items, shoot)); animate(); return out; }
+  const out = it.cat === 'hats' ? hats.shootBatch(items, shoot) : it.cat === 'roxy' ? items.map(i => rcat.shootOne(i, shoot)) : roxy.without(away, () => clothes.catalog.shootBatch(items, shoot)); animate(); return out; }
 // an animation's card: her in its key pose (dressed as she is)
 // the grey stand-ins for each kind of card (her body, undressed and plain grey), made once when the editor starts
 const MODEST = { Hips: -125, Waist: 10, Bust: -30, Belly: -26, Thigh: -85, Calf: -80 };   // a plainer figure for the grey stand-ins
@@ -1672,6 +1677,7 @@ async function swapPieces(sc) {
   try { if (renderer.compileAsync) await renderer.compileAsync(stage, camera, scene); } catch (e) {}
   headA.fit.clear(); torsoA.fit.clear();
   if (head) headA.fit.add(head);
+  if (hats) hats.attach(head);
   kids.forEach(c => torsoA.fit.add(c));
   if (fitPieces) try { fitPieces.attach(torsoA.fit); } catch (e) { console.warn('fit pieces', e); }
   try { sword.attach(torsoA.fit); } catch (e) { console.warn('sword', e); }
@@ -1771,6 +1777,7 @@ function exportLook() {
     sandals: { on: state.footwear === 'sandals', strap: state.strap, sole: state.soleColor },
     footwear: { kind: state.footwear, colors: state.shoeColor, sole: state.solePicked ? state.soleColor : null, bootTop: state.bootTop }, textures: state.texLook, shortTop: state.shortTop, pantsLegs: { tightCalves: state.tightCalves } };
   const made = clothes && clothes.exportDesign(); if (made) look.made = made;
+  const hat = hats && hats.exportHat(); if (hat) look.hat = hat;
   const rl = rcat && rcat.exportLook(); if (rl) look.roxy = rl;
   look.view = { backdrop: state.backdrop, chroma: state.chroma, softEdges: state.softEdges };
   if (S) { const g = S.get(); look.studio = Object.fromEntries(STUDIO_KEYS.filter(k => g[k] != null).map(k => [k, g[k]])); if (g.accessories) look.studio.accessories = g.accessories; }
@@ -1799,6 +1806,7 @@ async function importLook(o, quiet) {
       else { loading.backdrop = o.view.backdrop; backdropBtns.forEach(b => b.classList.toggle('is-on', b.dataset.id === o.view.backdrop)); } } }   // while loading: a plain room, the scene after
   if (o.made && clothes) { try { await clothes.importDesign(o.made); } catch (e) { console.warn('made clothes', e); } }
   if (rcat) try { await rcat.importLook(o.roxy || null); } catch (e) { console.warn('Roxy', e); }
+  if (hats) try { await hats.importHat(o.hat); } catch (e) { console.warn('hat', e); }
   paintAtlas(); paintFoot();
   if (S) { const st = Object.assign({}, o.studio || {}, { skin: state.tone });
     studioSet(st);            // through the same queue as the sliders, so nothing older lands on top
@@ -1824,7 +1832,7 @@ const _wp = new THREE.Vector3();
 $('#stats').textContent = `${bodyParts.reduce((t, m) => t + m.geometry.index.count / 3, 0).toLocaleString()} triangles`;
 status('');
 const clock = new THREE.Clock();
-window.__wip = { rmake, get flat2d() { return flat2d; },  roxy, rcat, catalog, THREE, scene, setBackdrop, showPanel, shoot, panel: () => panel, body: () => body, clothes: () => clothes, poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
+window.__wip = { hats: () => hats, rmake, get flat2d() { return flat2d; },  roxy, rcat, catalog, THREE, scene, setBackdrop, showPanel, shoot, panel: () => panel, body: () => body, clothes: () => clothes, poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
   render: () => { animate(); root.updateMatrixWorld(true); roxy.legs(); controls.update(); renderer.render(scene, camera); }, react, reactTo, setSlider, shootNow: k => shootNow(k), meshes: () => ({ body, foot, ANKLE, B }) };
 // ---- her frame rate comes first: the catalogue's heavy work (its pictures are drawn by this same renderer) waits in a
 // queue and runs one job at a time, only on a frame that had time to spare, and never two frames running. The catalogue
@@ -1850,7 +1858,7 @@ renderer.setAnimationLoop(() => {
     if (state.pants !== partsSeen[1]) { partsSeen[1] = state.pants; if (state.pants && !state.briefsOnly && roxy.worn().bottom) roxy.wear('bottom', null); } }
   updateLegDrop();
   if (fitPieces) try { fitPieces.tick(dt); } catch (e) {}
-  sword.tick();
+  sword.tick(); if (hats) hats.tick();
   if (backdrop && backdrop.update) { try { backdrop.update(dt, clock.elapsedTime); } catch (e) {} }
   if (softU.on.value) softU.sun.value.copy(sun.position).normalize().transformDirection(camera.matrixWorldInverse);
   if (spin && !play.on) pose.yaw0 += dt * 0.6;
