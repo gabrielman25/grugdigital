@@ -31,10 +31,17 @@ export const EAR_MODELS = {
   puff:   ['teddy earmuffs', 'muffs', { r: 0.33, teddy: 1, band: 'slim', yoke: 'none', design: d => { d.cols.band = d.cols.main; d.cols.inner = d.cols.second; } }],
 };
 void CLOTHY;
+/* What the cups can be on any band. A pair that keeps its own cups is built as its model says; other cups bring their own size,
+   outline and arms, and leave the band, the ears on top and the microphone as they are. */
+const E = m => EAR_MODELS[m][2], cupOf = (m, L) => Object.fromEntries(['r', ...L].filter(k => E(m)[k] !== undefined).map(k => [k, E(m)[k]]));
+export const CUPS = { round: { r: 0.33, face: 1 }, oval: { ...cupOf('gamer', ['o', 'yoke']), face: 1 }, boxy: { ...cupOf('boxy', ['o', 'capR']), face: 1 }, hex: { ...cupOf('robot', ['o', 'bolt']), face: 1 }, heart: cupOf('heart', ['o', 'yoke']), star: cupOf('star', ['o', 'yoke']), flower: cupOf('flower', ['o', 'yoke', 'middle']), donut: cupOf('donut', ['donut', 'yoke']), paw: cupOf('paw', ['paw']), gem: cupOf('gem', ['o', 'cut', 'yoke']), dj: { ...cupOf('dj', ['yoke', 'knurl', 'capR']), face: 1 }, dome: cupOf('pilot', ['o', 'dome']), record: { ...cupOf('vinyl', ['capR']), face: 1 }, foam: cupOf('retro', ['foam', 'yoke']), fluffy: cupOf('muff', ['fluff', 'yoke']), teddy: cupOf('puff', ['teddy', 'yoke']) };
+const OWN = { gamer: 'oval', heart: 'heart', retro: 'foam', vinyl: 'record', muff: 'fluffy', donut: 'donut', dj: 'dj', flower: 'flower', pilot: 'dome', star: 'star', boxy: 'boxy', gem: 'gem', robot: 'hex', paw: 'paw', puff: 'teddy' };
+export const soundNow = d => { const S = E(d.model); return { cup: d.cup || OWN[d.model] || 'round', top: d.top || S.top || 'none', band: d.band || S.band || 'pad', mic: d.mic || ['none', 'boom', 'wire'][S.mic || 0], line: d.line || (S.glow ? 'glow' : 'metal') }; };
+function shapeOf(d) { const S = E(d.model), n = soundNow(d), base = n.cup === (OWN[d.model] || 'round') ? S : { ...CUPS[n.cup] }; return { ...base, top: n.top === 'none' ? 0 : n.top, band: n.band, mic: ['none', 'boom', 'wire'].indexOf(n.mic), glow: n.line === 'glow', line: n.line !== 'none', cup: n.cup, r: base.r * (1 + (d.cs || 0) / 100) }; }
 const chamfer = (w, h, r, x = 0, y = 0) => rrect(w, h, r, 1).map(q => [q[0] + x, q[1] + y]);
 
 export function buildSound(d, H) {
-  const K = new Kit(), S = EAR_MODELS[d.model][2], out = { kit: K, press: [] }, u = cl(H.half / 0.6, 0.85, 1.3), sz = (d.size || 1) * u, r = S.r * sz, up = ((H.fit && H.fit.up) || 0) / 100, plain = { k: 'plain' };
+  const K = new Kit(), S = shapeOf(d), dm = S.cup === 'heart' || S.cup === 'star', out = { kit: K, press: [] }, u = cl(H.half / 0.6, 0.85, 1.3), sz = (d.size || 1) * u, r = S.r * sz, up = ((H.fit && H.fit.up) || 0) / 100, plain = { k: 'plain' };
   const cups = [1, -1].map(sg => {
     const E = sg > 0 ? H.ear.L : H.ear.R, y = E[1] + up, z = E[2], M = H.side(sg, true), B = H.side(sg, false), v = M.around(-sg * z, y, r * 0.86), b = B.around(-sg * z, y, r * 0.6), base = b[Math.floor(b.length * 0.9)] ?? H.half, x0 = Math.min(v[Math.floor(v.length * 0.8)] ?? base, base + 0.19) - 0.012;
     const s = (a, c) => { const q = M.around(-sg * z + a, y + c, r * 0.3); return q.length ? Math.min(q[q.length >> 1], base + 0.19) : x0; }, sy = cl((s(0, r * 0.55) - s(0, -r * 0.55)) / (r * 1.1), -0.22, 0.12), sz2 = cl((s(r * 0.55, 0) - s(-r * 0.55, 0)) / (r * 1.1), -0.2, 0.2);
@@ -61,14 +68,14 @@ export function buildSound(d, H) {
       for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + 0.2, q = r * (0.56 + 0.2 * ((i * 7 % 5) / 5)), t = (i * 2.4) % PI; each(place(box(0.05, 0.018, 0.018, 0.006), [q * Math.cos(a), q * Math.sin(a), 0.18 + r * 0.355 + 0.012 - 0.12 * Math.abs(q / r - 0.66)], [Math.cos(t), Math.sin(t), 0], [-Math.sin(t), Math.cos(t), 0]), ['sA', 'sB', 'sC'][i % 3], { l: 0.4 }); }
     } else {
       each(cushion(), 'pad', { c: 60 });
-      const R = (k, z) => [k, z], shell = S.dome || d.dome ? [R(0.9, 0.085), R(0.985, 0.095), R(1, 0.12), R(0.99, D * 0.62), R(0.9, D * 0.92), R(0.72, D * 1.12), R(0.45, D * 1.24), R(0.15, D * 1.28)] : [R(0.9, 0.085), R(0.99, 0.092), R(1.02, 0.112), R(1.02, D - 0.05), R(0.985, D - 0.018), R(0.9, D), R(0.86, D)];
+      const R = (k, z) => [k, z], shell = S.dome || dm ? [R(0.9, 0.085), R(0.985, 0.095), R(1, 0.12), R(0.99, D * 0.62), R(0.9, D * 0.92), R(0.72, D * 1.12), R(0.45, D * 1.24), R(0.15, D * 1.28)] : [R(0.9, 0.085), R(0.99, 0.092), R(1.02, 0.112), R(1.02, D - 0.05), R(0.985, D - 0.018), R(0.9, D), R(0.86, D)];
       each(plate(oc, shell), 'main', { g: 1 });
       // a bright line round the shell, and the plate on its face
       if (S.glow) each(plate(oc, [[0.98, 0.128], [1.034, 0.132], [1.034, 0.156], [0.98, 0.16]]), 'glow', { l: 0.5 });
-      else if (!d.dome && !S.dome && !S.knurl) each(plate(oc, [[0.98, 0.128], [1.032, 0.132], [1.032, 0.15], [0.98, 0.154]]), 'metal', { g: 2, l: 0.4 });
+      else if (S.line && !dm && !S.dome && !S.knurl) each(plate(oc, [[0.98, 0.128], [1.032, 0.132], [1.032, 0.15], [0.98, 0.154]]), 'metal', { g: 2, l: 0.4 });
       if (S.knurl) for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; each(place(box(0.03, 0.02, 0.075, 0.006), [r * 1.022 * Math.cos(a), r * 1.022 * Math.sin(a), 0.15], [-Math.sin(a), Math.cos(a), 0], [Math.cos(a), Math.sin(a), 0]), 'main', { g: 1, l: 0.4 }); }
-      if (!S.dome && !d.dome && !S.cut && !S.middle && !S.paw) { const k = capR, c2 = S.o ? oc : circle(r, 30); each(plate(c2, [[k + 0.03, D - 0.012], [k + 0.03, D + 0.012], [k - 0.01, D + 0.022], [k - 0.035, D + 0.01]]), 'metal', { g: 2, l: 0.6 }); each(lay(plate(c2, [[k - 0.02, D - 0.01], [k - 0.02, D + 0.008], [k - 0.045, D + 0.02], [k * 0.35, D + 0.034]]), capUV), { at: 'cap' }, { l: 0.5, g: d.cap && d.cap.k === 'vinyl' ? 0 : 1 }); }
-      if (d.dome) { const s2 = plate(oc, [[0.5, D * 1.14], [0.52, D * 1.22], [0.46, D * 1.32], [0.3, D * 1.38]]); each(s2, 'second', { g: 1, l: 0.6 }); }
+      if (!S.dome && !dm && !S.cut && !S.middle && !S.paw) { const k = capR, c2 = S.o ? oc : circle(r, 30); each(plate(c2, [[k + 0.03, D - 0.012], [k + 0.03, D + 0.012], [k - 0.01, D + 0.022], [k - 0.035, D + 0.01]]), 'metal', { g: 2, l: 0.6 }); each(lay(plate(c2, [[k - 0.02, D - 0.01], [k - 0.02, D + 0.008], [k - 0.045, D + 0.02], [k * 0.35, D + 0.034]]), capUV), { at: 'cap' }, { l: 0.5, g: d.cap && d.cap.k === 'vinyl' ? 0 : 1 }); }
+      if (dm) { const s2 = plate(oc, [[0.5, D * 1.14], [0.52, D * 1.22], [0.46, D * 1.32], [0.3, D * 1.38]]); each(s2, 'second', { g: 1, l: 0.6 }); }
       if (S.dome) { each(move(cyl(r * 0.3, 0.05, 16, 0.012), [0, 0, D * 1.27]), 'metal', { g: 2, l: 0.6 }); each(move(cyl(r * 0.16, 0.05, 12, 0.012), [0, 0, D * 1.27 + 0.03]), 'second', { g: 1, l: 0.5 }); }
       if (S.middle) { each(move(ball(r * 0.42, r * 0.42, 0.09, 20, 8), [0, 0, D]), 'second', { g: 1 }); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + PI / 2; each(aim(box(0.022, 0.13, 0.016, 0.006), [r * 0.68 * Math.cos(a), r * 0.68 * Math.sin(a), D + 0.002], [0, 0, 1], [Math.cos(a), Math.sin(a), 0]), 'second', { l: 0.3 }); } }
       if (S.cut) { each(plate(circle(r, 8, r, PI / 8), [[0.86, D - 0.01], [0.86, D + 0.02], [0.78, D + 0.026]]), 'metal', { g: 2, l: 0.6 }); each(move(gem(circle(r * 0.74, 8, r * 0.74, PI / 8), 0.3), [0, 0, D + 0.02]), 'stone', { g: 3, c: 5, l: 0.8 }); }
@@ -79,7 +86,7 @@ export function buildSound(d, H) {
   function cushion() { const oc = S.o && !S.cut ? o : circle(r, 28); return plate(oc, [[0.55, 0.03], [0.6, 0.0], [0.78, -0.012], [0.95, 0.0], [1.02, 0.035], [1.0, 0.075], [0.92, 0.096]]); }
 
   // ---------- the band ----------
-  const style = S.band || 'pad', bw = { pad: 0.17, wide: 0.23, rails: 0.17, wire: 0.05, slim: 0.12 }[style] * mix(1, sz, 0.6), c0 = [0, (cups[0].o[1] + cups[1].o[1]) / 2, (cups[0].o[2] + cups[1].o[2]) / 2], e2 = [0, 1, 0], n = [0, 0, -1];
+  const style = S.band || 'pad', bw = { pad: 0.17, wide: 0.23, rails: 0.17, wire: 0.05, slim: 0.12 }[style] * mix(1, sz, 0.6) * (1 + (d.bw || 0) / 100), c0 = [0, (cups[0].o[1] + cups[1].o[1]) / 2, (cups[0].o[2] + cups[1].o[2]) / 2], e2 = [0, 1, 0], n = [0, 0, -1];
   const all = taut(H.loop(c0, e2, bw / 2 + 0.02, true)), bare = taut(H.loop(c0, e2, bw / 2 + 0.02, false)), R = all.map((q, i) => Math.min(q, bare[i] + 0.17)), padT = style === 'pad' || style === 'wide' ? 0.055 : style === 'rails' ? 0.05 : 0.0, bt = { pad: 0.045, wide: 0.05, rails: 0.03, wire: 0.022, slim: 0.05 }[style];
   const inX = S.fluff || S.teddy ? 0.1 : S.foam ? 0.17 : D * 0.6, X = (cups[0].x0 + cups[1].x0) / 2 + inX, Y = around(R, 0) + padT + bt / 2 - 0.014;
   let e = 2; const arch = (t, k = e) => [X * Math.sign(Math.sin(t)) * Math.abs(Math.sin(t)) ** (2 / k), Y * Math.abs(Math.cos(t)) ** (2 / k)];
@@ -102,7 +109,7 @@ export function buildSound(d, H) {
     // the steel slider with its notches
     const w = 0.085 * sz, F = frames([start, foot], c.X), up2 = norm(sub(foot, start)); K.add(sweep(F, strapSec(0.022, w, 0.007).map(([a, b]) => [b, a])), 'metal', { g: 2, l: 0.8 });
     const L = len(sub(foot, E.o)); for (let k = 0.3; k < 0.95; k += Math.max(0.24, 0.03 / L)) K.add(place(box(w * 0.55, 0.012, 0.03, 0.004), lerp(E.o, foot, k), F[0].a, mul(up2, -1)), 'dark', { l: 0.2 });
-    if (sty === 'fork') { const rr = r + 0.05, Q = Array.from({ length: 19 }, (_, i) => { const t = PI * i / 18; const ox = S.o ? Math.max(...o.map(q => q[0])) + 0.05 : rr, oy = top + 0.055; return at(ox * Math.cos(t), oy * Math.sin(t) ** (S.o && d.model === 'boxy' ? 0.5 : 1), z0); }); K.add(sweep(Q.map((q, i) => { const t = norm(sub(Q[Math.min(18, i + 1)], Q[Math.max(0, i - 1)])); return { o: q, t, a: norm(cross(c.n, t)), b: c.n }; }), (i, t) => strapSec(mix(0.05, 0.085, Math.sin(PI * t)), 0.032, 0.01)), 'second', { g: 1 }); for (const s of [1, -1]) K.add(aim(cyl(0.036, 0.05, 12, 0.008), at(s * (rr - 0.012), 0, z0), mul(c.X, s)), 'metal', { g: 2, l: 0.6 }); K.add(place(box(0.13 * sz, 0.07, 0.055, 0.014), at(0, top + 0.07, z0), c.X, c.Y, c.n), 'second', { g: 1 }); }
+    if (sty === 'fork') { const rr = r + 0.05, Q = Array.from({ length: 19 }, (_, i) => { const t = PI * i / 18; const ox = S.o ? Math.max(...o.map(q => q[0])) + 0.05 : rr, oy = top + 0.055; return at(ox * Math.cos(t), oy * Math.sin(t) ** (S.o && S.cup === 'boxy' ? 0.5 : 1), z0); }); K.add(sweep(Q.map((q, i) => { const t = norm(sub(Q[Math.min(18, i + 1)], Q[Math.max(0, i - 1)])); return { o: q, t, a: norm(cross(c.n, t)), b: c.n }; }), (i, t) => strapSec(mix(0.05, 0.085, Math.sin(PI * t)), 0.032, 0.01)), 'second', { g: 1 }); for (const s of [1, -1]) K.add(aim(cyl(0.036, 0.05, 12, 0.008), at(s * (rr - 0.012), 0, z0), mul(c.X, s)), 'metal', { g: 2, l: 0.6 }); K.add(place(box(0.13 * sz, 0.07, 0.055, 0.014), at(0, top + 0.07, z0), c.X, c.Y, c.n), 'second', { g: 1 }); }
     else { K.add(place(box(0.17 * sz, 0.13, 0.09, 0.022), at(0, top + 0.0, z0), c.X, c.Y, c.n), 'second', { g: 1 }); K.add(aim(cyl(0.03, 0.02, 12, 0.006), at(0, top + 0.02, z0 + 0.05), c.n), 'metal', { g: 2, l: 0.5 }); }
   }
   // ---------- what sits on top ----------

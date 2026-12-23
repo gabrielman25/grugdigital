@@ -224,7 +224,7 @@ export function makeCatalog(ctx) {
   function gearSource(dept, f) {
     let n = 0; const G = ctx.gear();
     return { async next(k) { const r = G.find(dept, n, k, f); n = r.next; return r.items; },
-      pic(it, box) { box.append(skeleton(KIND_OF[it.dept])); shotQ.push([it, box]); pumpShots(); },
+      pic(it, box) { box.append(skeleton(KIND_OF[it.dept] || G.frame(it.dept))); shotQ.push([it, box]); pumpShots(); },
       async pick(it) { const key = 'gear:' + dept, b = before[key]; if (G.isOn(it)) { delete before[key]; if (b) await G.wear(b); else G.takeOff(dept); } else { before[key] = G.worn[dept]; await G.wear(it); } },
       on: it => G.isOn(it), sub: it => G.sub(it) };
   }
@@ -268,9 +268,9 @@ export function makeCatalog(ctx) {
   }
   function drawAllGrid() {
     const g = $('#allGrid'); grids.add(g); const f = { col: al.col };
-    const clothesL = ['tops', 'bottoms', 'dresses', 'shoes'].map(c => madeSource(c, f)), accL = ['hats', 'eyewear', 'necklaces', 'purses', 'sound', 'earrings', 'belts', 'keychains', 'anklets'].map(id => srcOf(id, f));
+    const clothesL = ['tops', 'bottoms', 'dresses', 'shoes'].map(c => madeSource(c, f)), accL = ['hats', 'eyewear', 'necklaces', 'purses', 'sound', 'earrings', 'belts', 'keychains', 'anklets', ...ctx.gear().added().map(x => x[0])].map(id => srcOf(id, f));
     const rxT = roxySource({ col: al.col, part: 'tops' }), rxB = roxySource({ col: al.col, part: 'bottoms' });
-    grid(g, mixed(al.cat === 'clothing' ? [rxT, clothesL[0], rxB, ...clothesL.slice(1)] : al.cat === 'accessories' ? accL : [rxT, clothesL[0], accL[0], rxB, clothesL[1], accL[1], clothesL[2], accL[2], clothesL[3], accL[3], accL[4], accL[5], accL[6], accL[7], accL[8]]));
+    grid(g, mixed(al.cat === 'clothing' ? [rxT, clothesL[0], rxB, ...clothesL.slice(1)] : al.cat === 'accessories' ? accL : [rxT, clothesL[0], accL[0], rxB, clothesL[1], accL[1], clothesL[2], accL[2], clothesL[3], accL[3], accL[4], accL[5], accL[6], accL[7], accL[8], ...accL.slice(9)]));
   }
 
   // ---------- Head: hair styles and faces, from the hidden studio (its own lists, its own pictures) ----------
@@ -329,6 +329,7 @@ export function makeCatalog(ctx) {
   const ACC_CATS = [['all', 'All'], ['hats', 'Hats'], ['head', 'Head'], ['face', 'Face'], ['neck', 'Neck'], ['front', 'Front'], ['back', 'Back'], ['waist', 'Waist'], ['ankles', 'Ankles']];
   const kindsOf = (id, l) => ctx.gear().has(id) && ctx.gear().kinds(id) ? ctx.gear().kinds(id).map(([k, n]) => [id + ':' + k, n]) : [[id, l]];   // a new accessory's kinds, each with its own button
   const ACC_SUB = { hats: ctx.hats().kinds, head: [['sound', 'Headphones'], ...kindsOf('earrings', 'Earrings')], face: ctx.gear().kinds('eyewear').map(([k, l]) => ['eyewear:' + k, l]), neck: kindsOf('necklaces', 'Necklaces'), front: kindsOf('purses', 'Bags'), waist: [['belts', 'Belts'], ['keychains', 'Keychains']], ankles: [['anklets', 'Anklets']], back: kindsOf('back', 'Swords') };
+  for (const c of Object.keys(ACC_SUB)) if (c !== 'hats') ACC_SUB[c].push(...ctx.gear().added(c));
   const MADE = new Set(['belts', 'keychains', 'anklets']);
   const ac = { cat: 'all', sub: null, col: null };
   const srcOf = (id, f) => ctx.gear().has(id.split(':')[0]) ? gearSource(id.split(':')[0], { ...f, kind: id.split(':')[1] || null }) : id === 'hats' ? hatSource(f) : MADE.has(id) ? madeSource(id, f) : accSource(id, f);
@@ -349,7 +350,7 @@ export function makeCatalog(ctx) {
   }
   function drawAccGrid() {
     const g = $('#accGrid'); grids.add(g);
-    const ids = ac.sub ? [ac.sub] : ac.cat === 'all' ? ['hats', 'eyewear', 'sound', 'earrings', 'necklaces', 'purses', 'belts', 'keychains', 'anklets'] : ACC_SUB[ac.cat].map(x => x[0]);
+    const ids = ac.sub ? [ac.sub] : ac.cat === 'all' ? ['hats', 'eyewear', 'sound', 'earrings', 'necklaces', 'purses', 'belts', 'keychains', 'anklets', ...ctx.gear().added().map(x => x[0])] : ACC_SUB[ac.cat].map(x => x[0]);
     const f = { col: ac.col };
     if (ac.cat === 'hats') return grid(g, hatSource({ kind: ac.sub, col: ac.col }));
     grid(g, ids.length === 1 ? srcOf(ids[0], f) : mixed(ids.map(id => srcOf(id, f))));
@@ -368,7 +369,7 @@ export function makeCatalog(ctx) {
     if (underShows) out.push({ grp: 'cloth', label: 'Underwear', name: 'underwear', kind: st.braOnly ? 'top' : 'legs', off: () => clothes.takeOff('under'), key: 'under' });
     if (st.footwear && st.footwear !== 'none') out.push({ grp: 'cloth', label: st.footwear[0].toUpperCase() + st.footwear.slice(1), name: 'shoes', kind: 'feet', off: () => clothes.takeOff('shoes'), key: 'shoes' });
     for (const [k, v] of Object.entries(worn)) if (v && v.name && k !== 'hair' && !ctx.hats().covers(k)) out.push({ grp: 'acc', label: v.name, name: v.name, kind: ACC_FRAME[k] || 'full', off: async () => { await studioAcc().remove(k); rebuild(); }, key: 'acc:' + k + ':' + v.name });
-    for (const [k, d] of Object.entries(ctx.gear().worn)) if (!ctx.hats().covers(k)) out.push({ grp: 'acc', label: d.name, name: d.name, gear: k, kind: { necklaces: 'top', purses: 'full', back: 'full' }[k] || 'crown', off: () => ctx.gear().takeOff(k), key: 'gear:' + k + ':' + d.model + d.seed + ctx.gear().rev });
+    for (const [k, d] of Object.entries(ctx.gear().worn)) if (!ctx.hats().covers(k)) out.push({ grp: 'acc', label: d.name, name: d.name, gear: k, kind: { necklaces: 'top', purses: 'full', back: 'full' }[k] || ctx.gear().frame(k), off: () => ctx.gear().takeOff(k), key: 'gear:' + k + ':' + d.model + d.seed + ctx.gear().rev });
     const hat = ctx.hats().design; if (hat) out.push({ grp: 'acc', label: hat.name || 'Hat', name: 'hat', kind: 'head', off: () => ctx.hats().takeOff(), key: 'hat:' + hat.type + hat.seed });
     if (d && d.belt && d.belt.on && st.pants) out.push({ grp: 'acc', label: 'Belt', name: 'belt', kind: 'waist', off: () => clothes.takeOff('belt'), key: 'belt' });
     if (d && d.charm && d.charm.on && st.pants) out.push({ grp: 'acc', label: 'Keychain', name: 'keychain', kind: 'waist', off: () => clothes.takeOff('charm'), key: 'charm' });

@@ -26,6 +26,8 @@ const LENS = {
   slot: () => superE(0.245, 0.185, 4.5, 32),
   half: () => superE(0.225, 0.165, 2.8, 32).map(([x, y]) => [x * (1 + 0.08 * y / 0.17), y]),
 };
+// the outlines any plain pair of glasses can wear
+export const LENS_NAMES = ['round', 'panto', 'square', 'soft', 'cat', 'hex', 'half', 'oval', 'aviator', 'heart', 'star', 'flower', 'butterfly', 'biground'];
 // name, kind, lens outline, and how the frame is made
 export const EYE_MODELS = {
   thick:    ['chunky glasses', 'clear', { o: 'square', t: 0.058, d: 0.085, bridge: 'saddle', rivet: 1 }],
@@ -77,8 +79,8 @@ export function buildEyewear(d, H) {
   return out;
 
   function pair() {
-    const o = ccw(LENS[S.o]()).map(q => [q[0] * k, q[1] * k]), lo = Math.min(...o.map(q => q[0])), hi = Math.max(...o.map(q => q[0]));
-    const t = S.t * mix(1, u, 0.6), dp = S.d, gapN = d.gap || 0.07, cx = Math.max(E.x + (S.o === 'aviator' ? 0.01 : 0), -lo + t + gapN / 2), O = o.map(q => [q[0] + cx, q[1] + yE]);
+    const so = d.shape || S.o, mt = !!(d.metalFrame || S.brow), kx = k * (1 + (d.lw || 0) / 100), ky = k * (1 + (d.lh || 0) / 100), o = ccw(LENS[so]()).map(q => [q[0] * kx, q[1] * ky]), lo = Math.min(...o.map(q => q[0])), hi = Math.max(...o.map(q => q[0]));
+    const own = !S.metal || S.brow || d.metalFrame, t = (own ? (d.metalFrame && !S.metal ? Math.min(S.t, 0.036) : S.t) : Math.max(S.t, 0.046)) * mix(1, u, 0.6) * (1 + (d.thick || 0) / 100), dp = own ? (d.metalFrame && !S.metal ? 0.05 : S.d) : Math.max(S.d, 0.07), gapN = d.gap || 0.07, cx = Math.max(E.x + (so === 'aviator' ? 0.01 : 0), -lo + t + gapN / 2), O = o.map(q => [q[0] + cx, q[1] + yE]);
     seat([...O, ...offset2(O, t)], 0.045 + dp / 2);
     const f = d.metalFrame ? 'metal' : 'main', gl = d.metalFrame ? 2 : 1;
     // the rim: rounded outside, a step inside that holds the glass
@@ -88,9 +90,9 @@ export function buildEyewear(d, H) {
       const w = path.map((q, i) => { const e = i / (path.length - 1); return 0.016 + 0.05 * ss(0, 0.2, e) * (0.7 + 0.3 * ss(0.4, 1, e)); });
       const s = loft(path.map((q, i) => { const n = nn[idx[i]], h = w[i] * k; return chamfer(-0.012, h, -dp * 0.75, dp * 0.85, 0.02).map(([a, b]) => [q[0] + n[0] * a, q[1] + n[1] * a, b]); }));
       K.both(wrap(s), 'main', { g: 1 });
-    } else K.both(wrap(lay(rim(O, S.wire || d.metalFrame ? chamfer(-0.004, t, -dp / 2, dp / 2, t * 0.42) : chamfer(-0.006, t, -dp / 2, dp / 2, 0.02)), p => [0.5, cl(0.5 - (p[1] - yE) / (0.5 * k))])), d.half && !d.metalFrame ? { at: 'rim' } : f, { g: gl });
+    } else K.both(wrap(lay(rim(O, d.metalFrame ? chamfer(-0.004, t, -dp / 2, dp / 2, t * 0.42) : chamfer(-0.006, t, -dp / 2, dp / 2, 0.02)), p => [0.5, cl(0.5 - (p[1] - yE) / (0.5 * k))])), d.half && !d.metalFrame ? { at: 'rim' } : f, { g: gl });
     // the front edge of a thick frame carries a thin inner ring in a second colour
-    if (d.inlay && !S.wire && !S.brow && !d.metalFrame) K.both(wrap(rim(O, chamfer(-0.018, 0.006, dp * 0.18, dp * 0.56, 0.006))), 'second', { g: 1, l: 0.35 });
+    if (d.inlay && !S.brow && !d.metalFrame) K.both(wrap(rim(O, chamfer(-0.018, 0.006, dp * 0.18, dp * 0.56, 0.006))), 'second', { g: 1, l: 0.35 });
     // slats instead of glass
     const inner = offset2(O, -0.004);
     if (S.slats) { const y0 = Math.min(...inner.map(q => q[1])), y1 = Math.max(...inner.map(q => q[1])); for (let i = 0; i < S.slats; i++) { const y = mix(y0, y1, (i + 1) / (S.slats + 1)), at = inner.map((q, j) => [q, inner[(j + 1) % inner.length]]).filter(([a, b]) => (a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]).map(([a, b]) => mix(a[0], b[0], (y - a[1]) / (b[1] - a[1]))), xa = Math.min(...at) - 0.01, xb = Math.max(...at) + 0.01;
@@ -98,20 +100,20 @@ export function buildEyewear(d, H) {
     else { const L = glass(inner, dp * 0.02, S.flatlens ? 0 : 0.022); for (const s of [L, xf(L, p => [p[0] - 2 * cx, p[1], p[2]])]) {   // both show the glint on the same side
         const r = s === L ? s : { p: mirror({ ...L, f: L.f }).p, uv: L.uv.map(([a, b]) => [1 - a, b]), f: flip(L).f }; G.add(wrap(r), { at: 'lens' }); } }
     // the bridge
-    const xi = Math.min(...O.map(q => q[0])) - t * 0.6, yb = (S.o === 'pixel' ? 0.075 : { cat: 0.035, aviator: 0.06, heart: 0.06, star: 0.05, oval: 0.015 }[S.o] ?? 0.045) * k + yE, seg = (y, h, up, fwd, w, cell, g) => { const X = xAt(y) - t * 0.45, P = Array.from({ length: 9 }, (_, i) => { const e = i / 8 * 2 - 1; return [e * X, y + up * (1 - e * e), fwd * (1 - e * e)]; }); K.add(wrap(sweep(frames(P, [0, 1, 0]), chamfer(-h / 2, h / 2, -w / 2, w / 2, Math.min(h, w) * 0.36))), cell, { g }); };
+    const xi = Math.min(...O.map(q => q[0])) - t * 0.6, yb = (so === 'pixel' ? 0.075 : { cat: 0.035, aviator: 0.06, heart: 0.06, star: 0.05, oval: 0.015 }[so] ?? 0.045) * ky + yE, seg = (y, h, up, fwd, w, cell, g) => { const X = xAt(y) - t * 0.45, P = Array.from({ length: 9 }, (_, i) => { const e = i / 8 * 2 - 1; return [e * X, y + up * (1 - e * e), fwd * (1 - e * e)]; }); K.add(wrap(sweep(frames(P, [0, 1, 0]), chamfer(-h / 2, h / 2, -w / 2, w / 2, Math.min(h, w) * 0.36))), cell, { g }); };
     function xAt(y) { let b = 1e9; O.forEach((q, i) => { const r = O[(i + 1) % O.length]; if ((q[1] - y) * (r[1] - y) <= 0 && q[1] !== r[1]) b = Math.min(b, mix(q[0], r[0], (y - q[1]) / (r[1] - q[1]))); }); return b > 1e8 ? xi + t : b; }
-    const met = S.metal || d.metalFrame ? ['metal', 2] : ['main', 1];
+    const met = mt ? ['metal', 2] : ['main', 1];
     if (S.bridge === 'saddle') seg(yb, t * 1.35, 0.022, 0.012, dp * 0.92, ...met); else if (S.bridge === 'arch') seg(yb, 0.034, 0.045, 0.02, 0.036, 'metal', 2); else if (S.bridge === 'bar') seg(yb, 0.06, 0, 0, dp * 0.9, ...met);
     else { seg(yb + 0.075 * k, 0.03, 0.006, 0.012, 0.034, 'metal', 2); seg(yb - 0.02 * k, 0.026, 0.03, 0.01, 0.03, 'metal', 2); if (d.browpad) K.add(wrap(sweep(frames(Array.from({ length: 7 }, (_, i) => [mix(-0.13, 0.13, i / 6) * k, yb + 0.082 * k, 0.004]), [0, 1, 0]), chamfer(-0.026, 0.026, -0.03, 0.03, 0.02))), 'second', { g: 1, l: 0.8 }); }
     // nose pads on their little arms
-    { const y = yE - 0.045 * k, x = Math.max(0.045, xAt(y) - t * 0.55), zf = ZF(x, y), zs = front.at(x * 0.8, y, zf - 0.06), z = Math.min(zf - dp * 0.55, zs + 0.028); K.both(aim(ball(0.021, 0.036, 0.014, 10, 6), [x * 0.88, y - 0.01, z], [-0.75, 0.1, 0.66]), 'pad', { l: 0.5 }); if (S.metal || d.metalFrame) K.both(tube(curve([[xAt(y) - t * 0.4, y + 0.045, zf - dp * 0.3], [x * 0.95, y + 0.035, (zf + z) / 2 - 0.012], [x * 0.9, y, z + 0.008]], 5), 0.008, 5), 'metal', { g: 2, l: 0.4 }); }
+    { const y = yE - 0.045 * k, x = Math.max(0.045, xAt(y) - t * 0.55), zf = ZF(x, y), zs = front.at(x * 0.8, y, zf - 0.06), z = Math.min(zf - dp * 0.55, zs + 0.028); K.both(aim(ball(0.021, 0.036, 0.014, 10, 6), [x * 0.88, y - 0.01, z], [-0.75, 0.1, 0.66]), 'pad', { l: 0.5 }); if (mt) K.both(tube(curve([[xAt(y) - t * 0.4, y + 0.045, zf - dp * 0.3], [x * 0.95, y + 0.035, (zf + z) / 2 - 0.012], [x * 0.9, y, z + 0.008]], 5), 0.008, 5), 'metal', { g: 2, l: 0.4 }); }
     // ends, hinges and arms
-    const yh = yE + ({ aviator: 0.09, cat: 0.17, catshade: 0.17, heart: 0.09, star: 0.08, oval: 0.03, hex: 0.02, flower: 0.06, pixel: 0.085, butterfly: 0.13, slot: 0.1, half: 0.12, slim: 0.05 }[S.o] ?? 0.085) * k;
+    const yh = yE + ({ aviator: 0.09, cat: 0.17, catshade: 0.17, heart: 0.09, star: 0.08, oval: 0.03, hex: 0.02, flower: 0.06, pixel: 0.085, butterfly: 0.13, slot: 0.1, half: 0.12, slim: 0.05 }[so] ?? 0.085) * ky;
     let xo = -9; O.forEach((q, i) => { const r = O[(i + 1) % O.length]; if ((q[1] - yh) * (r[1] - yh) <= 0 && q[1] !== r[1]) xo = Math.max(xo, mix(q[0], r[0], (yh - q[1]) / (r[1] - q[1]))); }); if (xo < 0) xo = Math.max(...O.map(q => q[0]));
-    arms(xo + t * 0.4, yh, dp, d.metalFrame || S.metal);
+    arms(xo + t * 0.4, yh, dp, mt);
     // trims
     if (S.rivet && d.rivets && !d.metalFrame) for (const y of [0.022, -0.022]) K.both(wrap(move(ball(0.013, 0.013, 0.009, 8, 5), [xo + t * 0.62, yh + y, dp * 0.5])), 'metal', { g: 2, l: 0.35 });
-    if (S.gems && d.gems) { const top = O.map((q, i) => [q, i]).filter(([q]) => q[0] > cx + 0.06 * k && q[1] > yE + 0.02).sort((a, b) => b[0][0] + b[0][1] * 0.3 - a[0][0] - a[0][1] * 0.3).slice(0, 7).filter((_, i) => i % 2 === 0), nn = normals2(O); top.forEach(([q, i], j) => K.both(wrap(move(gem(circle(0.022 - j * 0.002, 8), 0.03), [q[0] + nn[i][0] * t * 0.5, q[1] + nn[i][1] * t * 0.5, dp * 0.5 + 0.004])), j % 2 ? 'gemB' : 'gemA', { g: 3, l: 0.4, c: 10 })); }
+    if (d.gems && (S.gems || d.deco === 'gems')) { const top = O.map((q, i) => [q, i]).filter(([q]) => q[0] > cx + 0.06 * k && q[1] > yE + 0.02).sort((a, b) => b[0][0] + b[0][1] * 0.3 - a[0][0] - a[0][1] * 0.3).slice(0, 7).filter((_, i) => i % 2 === 0), nn = normals2(O); top.forEach(([q, i], j) => K.both(wrap(move(gem(circle(0.022 - j * 0.002, 8), 0.03), [q[0] + nn[i][0] * t * 0.5, q[1] + nn[i][1] * t * 0.5, dp * 0.5 + 0.004])), j % 2 ? 'gemB' : 'gemA', { g: 3, l: 0.4, c: 10 })); }
     out.box = [cx, yE, hi - lo];
   }
 
@@ -162,7 +164,7 @@ function goggles(d, H, S, out) {
   const phi = up ? 0.98 : 0, cy = up ? E.y - 0.02 : 0, F = up ? { o: [0, cy, 0], x: [1, 0, 0], y: [0, Math.cos(phi), -Math.sin(phi)], z: [0, Math.sin(phi), Math.cos(phi)] } : FRONT, yE = up ? 0 : E.y + 0.01;
   const map = up ? { at: (x, y, q) => { const a = H.map(F, true).at(x, y, q), b = H.map(F, false).at(x, y, -9); return b > -5 ? Math.min(a, b + 0.17) : a; } } : H.map(F, false), put = s => up ? place(s, F.o, F.x, F.y, F.z) : s, toHead = p => add(add(add(F.o, F.x, p[0]), F.y, p[1]), F.z, p[2]);
   const surf = (x, y, r = 0.05) => { let z = -9; for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) z = Math.max(z, map.at(x + a, y + b, -9)); return z; };
-  const strapW = (d.strapW || 0.17) * mix(1, u, 0.5); let anchor;   // where the strap starts on her left: [x, y, z] in the frame
+  const strapW = (d.strapW || 0.17) * mix(1, u, 0.5) * (1 + (d.sb || 0) / 100); let anchor;   // where the strap starts on her left: [x, y, z] in the frame
   // pads follow the head, but never deeper than a curve that a face mask could bend to
   const bend = 0.78 / u, zc = map.at(0, yE, 0.6), back = (x, y) => Math.max(surf(x, y) - 0.012, zc - 1.25 * bend * x * x - 0.12);
   if (kind === 'ski' || kind === 'moto') {
