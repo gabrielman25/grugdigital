@@ -297,7 +297,7 @@ export function makeGear(ctx) {
     const p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = -P.getX(i) / hs; p[i * 3 + 1] = P.getY(i) / hs; p[i * 3 + 2] = -P.getZ(i) / hs; }
     const A = [], B = []; for (let t = 0; t < I.length; t += 3) (I[t] < hairFrom ? A : B).push(I[t], I[t + 1], I[t + 2]);
     // the studio lays the face out on a sheet: her eyes sit 78 to the side of its middle, a stud is about 292 of its points
-    let eyes = null; if (CH && c.FACE && c.FACE.eye) { const e = c.FACE.eye; eyes = { x: 0.267 * (e.x || 1), y: 0.665 - (e.y || 0) / 292, w: 0.42, h: 0.26 }; }
+    let eyes = null; if (CH && c.FACE && c.FACE.eye) { const e = c.FACE.eye; eyes = { x: 0.267 * (e.x || 1), y: 0.665 - (e.y || 0) / 292, w: 0.42, h: 0.26 }; const own = ctx.heads && ctx.heads() && ctx.heads().eyes(e); if (own) eyes = own; }
     // ears of her own (ears.js: children EarLeft and EarRight) and fitting points, wherever their sliders have put them
     const part = q => ({ p, idx: q }), kids = {}, v = new THREE.Vector3(), ear = m => { if (!m || !m.geometry || !m.visible) return null; const Q = m.geometry.attributes.position, o = new Float32Array(Q.count * 3); m.updateMatrix(); for (let i = 0; i < Q.count; i++) { v.fromBufferAttribute(Q, i).applyMatrix4(m.matrix); o[i * 3] = -v.x / hs; o[i * 3 + 1] = v.y / hs; o[i * 3 + 2] = -v.z / hs; } return { p: o, idx: m.geometry.index ? Array.from(m.geometry.index.array) : Array.from({ length: Q.count }, (_, i) => i) }; };
     head.children.forEach(k => { if (k.name) kids[k.name] = k; }); const E = [ear(kids.EarLeft), ear(kids.EarRight)].filter(Boolean), ears = E.length ? {} : null; for (const e of E) ears[e.p[0] > 0 ? 'L' : 'R'] = e;
@@ -406,7 +406,7 @@ export function makeGear(ctx) {
   // the studio's new head (every time her head, face, hair or accessories change); hats come after this
   function attach(m) { for (const k of Object.keys(on)) if (PLACE[k] === 'head') { const w = on[k]; w.mesh.traverse(o => o.material && o.material.dispose()); delete on[k]; } if (pressed) { pressed.g.dispose(); pressed = null; } head = m && m.isMesh ? m : null; if (!head) return; orig = head.geometry; rev++; readAny(); for (const k of onHead()) if (cur[k]) try { put(k, cur[k]); } catch (e) { console.warn('gear', k, e); } }
   const hats = () => ctx.hats && ctx.hats();
-  const redo = dept => { put(dept, cur[dept]); if (dept === 'sound' && cur.earrings) put('earrings', cur.earrings); const h = hats(); if (h && h.design) h.refresh(); press(); };
+  const redo = dept => { put(dept, cur[dept]); if (dept === 'sound' && cur.earrings) put('earrings', cur.earrings); const h = hats(); if (h && h.design) h.refresh(); press(); if (ctx.redone) ctx.redone(); };
   // the studio's own piece of that kind makes way
   async function oldOff(dept) { const W = getFrame(), S = W && W.GrugStudio && W.GrugStudio.accessories, w = W && W.GrugAcc && W.GrugAcc.worn(); if (S && w && w[dept]) { await S.remove(dept); if (ctx.rebuild) ctx.rebuild(); } }
   async function wear(it) { await load(); const d = JSON.parse(JSON.stringify(it.design || it)), h = hats(); if (d.dept === 'sound' && h && h.design) h.takeOff(); if (d.dept === 'eyewear' && d.up && h && h.design) h.takeOff(); if (DEPTS[d.dept].hat === 'off' && h && h.design) h.takeOff(); cur[d.dept] = d; redo(d.dept); syncUI(); await oldOff(d.dept); }

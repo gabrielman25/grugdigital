@@ -18,7 +18,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const STUD = 15, TAU = Math.PI * 2, PI = Math.PI;
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 // where a hat sits on this head, 15 to a stud, up from the chin: the line over the brows, the ears, the top
-const MARKS = { brow: 13.3, browZ: 9.75, ear: 11.1, earZ: 0, top: 18.75, chin: 0, eye: [3, 10.2, 9.75], c: [0, 10, 0] };
+const MARKS0 = { brow: 13.3, browZ: 9.75, ear: 11.1, earZ: 0, top: 18.75, chin: 0, eye: [3, 10.2, 9.75], c: [0, 10, 0] }, MARKS = { ...MARKS0 };   // MARKS: of the head she has on (heads.js)
 
 // what each type is called, how it is made (cloth, straw, knit, metal, chain, fur) and what it may wear
 const KIND = {
@@ -123,18 +123,19 @@ export function makeHats(ctx) {
   // ---------- her head and hair, as the studio made them ----------
   let head = null, orig = null, hairFrom = 0, hs = 1, skin = null, hairSpec = null, headKey = '';
   function readHead() {
+    Object.assign(MARKS, MARKS0, ctx.heads && ctx.heads() && ctx.heads().marks());
     const c = C(), P = orig.attributes.position, U = orig.attributes.uv, n = P.count; hs = c.CH.headSize || 1; hairSpec = c.CH.hair && c.CH.hair.on ? c.CH.hair : null;
     hairFrom = n; if (hairSpec) { const u = U.getX(n - 1), v = U.getY(n - 1); while (hairFrom > 0 && U.getX(hairFrom - 1) === u && U.getY(hairFrom - 1) === v) hairFrom--; }
     const p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = -P.getX(i) / hs * STUD; p[i * 3 + 1] = P.getY(i) / hs * STUD; p[i * 3 + 2] = -P.getZ(i) / hs * STUD; }
-    const I = orig.index.array, idx = []; for (let t = 0; t < I.length; t += 3) if (I[t] < hairFrom && Math.max(p[I[t] * 3 + 1], p[I[t + 1] * 3 + 1], p[I[t + 2] * 3 + 1]) < 19.2) idx.push(I[t], I[t + 1], I[t + 2]);   // her skin, without the stud on a bald head
+    const I = orig.index.array, idx = []; for (let t = 0; t < I.length; t += 3) if (I[t] < hairFrom && Math.max(p[I[t] * 3 + 1], p[I[t + 1] * 3 + 1], p[I[t + 2] * 3 + 1]) < MARKS.top + 0.45) idx.push(I[t], I[t + 1], I[t + 2]);   // her skin, without the stud on a bald head
     skin = { p, idx, table: new HeadShape(p, idx, MARKS) };
-    headKey = c.CH.head + '|' + Math.round(skin.table.T.reduce((a, b) => a + b, 0) * 10);
+    headKey = c.CH.head + '|' + JSON.stringify(MARKS) + '|' + Math.round(skin.table.T.reduce((a, b) => a + b, 0) * 10);
   }
   // how thick pressed hair lies under a hat (15 to a stud)
   const pressed = () => hairSpec ? cl(0.35 + 2.6 * Math.max(hairSpec.front.vol, hairSpec.back.vol), 0.35, 1.15) : 0.05;
   function fitHead() {
     const a = pressed(), key = headKey + '|' + a.toFixed(2); if (fitHead.key === key) return fitHead.shape;
-    const q = skin.p.slice(); for (let i = 0; i < q.length; i += 3) { const r = Math.hypot(q[i], q[i + 2]) || 1, k = ss(7, 10, q[i + 1]); q[i] *= 1 + a * k / r * ss(0, 3, r); q[i + 2] *= 1 + a * k / r * ss(0, 3, r); if (q[i + 1] > 14) q[i + 1] += a * ss(14, 18, q[i + 1]); }
+    const q = skin.p.slice(), hi = MARKS.top / MARKS0.top; for (let i = 0; i < q.length; i += 3) { const r = Math.hypot(q[i], q[i + 2]) || 1, k = ss(7 * hi, 10 * hi, q[i + 1]); q[i] *= 1 + a * k / r * ss(0, 3, r); q[i + 2] *= 1 + a * k / r * ss(0, 3, r); if (q[i + 1] > 14 * hi) q[i + 1] += a * ss(14 * hi, 18 * hi, q[i + 1]); }
     fitHead.key = key; return fitHead.shape = new HeadShape(q, skin.idx, MARKS);
   }
 

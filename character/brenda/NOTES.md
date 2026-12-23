@@ -97,3 +97,12 @@ Glasses, headphones, earrings, necklaces and swords have the same card as the ba
 Character, Hair and face, Fine-tune: None / Human / Elf, then Size (to 250), Tall (60 to 260: longer without getting wider), Elf, Turn, Open, Stick out (to 200), and hair behind or over them. The human ear is a flat half disc that reads as a half circle from the front (Gabe's words). Saved as `ears`; a file without it has none. Put in by `add-ears.py` from the ears task: run it again after every `add-more-accessories.py`.
 - Earrings go with the lobe at any setting; headphones cover the ears; hoods and helmets hide them.
 - Weak: pigtails hang in front of part of the ear; under Puff only the lower part shows.
+
+## Her head shapes (`heads.js`)
+16 heads and "Classic" (the studio's own), from the head shapes task: `add-heads.py`, after the accessories and the ears. Character, Hair and face, Fine-tune: small pictures under Head, sliders, Mix with. Also in the Catalog there ("Heads"), and in Surprise me and Randomize. Saved as `headShape`; a file without it, or with an unknown one, gets the classic head.
+- Hats, glasses, headphones, earrings and ears are fitted to the head she has on. Checked with all 16.
+- A test must wait for the new head: `heads().wear({ id })`, then until the mesh called Head is another one (3 to 5 seconds on a slow computer).
+- Weak: a thin headphone or earmuff band sinks into the hair on Flat top, and on Bean with the Puff hair.
+
+## What she has on
+`redone` (wip.js) tells the catalogue when a piece was changed in its card, so its picture and name follow. The line for it in gear.js is at the end of `redo`.

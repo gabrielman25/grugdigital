@@ -275,12 +275,12 @@ export function makeCatalog(ctx) {
 
   // ---------- Head: hair styles and faces, from the hidden studio (its own lists, its own pictures) ----------
   const hd = { cat: 'hair' }; let hairPics = null;
-  const HEAD_CATS = [['hair', 'Hair'], ['faces', 'Faces']];
+  const HEAD_CATS = [['hair', 'Hair'], ['heads', 'Heads'], ['faces', 'Faces']];
   function drawHead() {
     chips($('#subtabs'), HEAD_CATS, hd.cat, v => { hd.cat = v; drawHead(); }, '');
     $('#filterBtn').hidden = true; freshBtn(false);
     hairPics = null;   // pictured again each time: her hair colour may have changed
-    const g = $('#headGrid'); grids.add(g); grid(g, hd.cat === 'hair' ? hairSource() : faceSource());
+    const g = $('#headGrid'); grids.add(g); grid(g, hd.cat === 'hair' ? hairSource() : hd.cat === 'heads' ? headSource() : faceSource());
   }
   // hair: the studio's styles, pictured by the studio itself (glThumbs: its head with each style, in her hair colour)
   function hairSource() {
@@ -295,6 +295,14 @@ export function makeCatalog(ctx) {
         if (hairPics && hairPics[it.name]) fill(hairPics[it.name]).then(u => box.isConnected && show(box, u)); },
       pick: it => { const cur = ctx.studioGet(), b = before.hair; if (cur && cur.hair === it.name && b) { delete before.hair; ctx.studioSet({ hair: b }); } else { before.hair = cur && cur.hair; ctx.studioSet({ hair: it.name }); } },
       on: it => { const g = ctx.studioGet(); return g && g.hair === it.name; }, sub: () => 'Hair' };
+  }
+  // heads: the list, then mixes of two of them, each pictured with the hair, face and skin she has (heads.js)
+  function headSource() {
+    let n = 0; const H = ctx.heads();
+    return { async next(k) { if (!ctx.studioOpts()) throw new Error('The head is still loading'); const L = []; for (let i = 0; i < k; i++, n++) L.push(Object.assign({ n, cat: 'head' }, H.nth(n))); return L; },
+      pic(it, box) { box.append(skeleton('head')); thumbQ.push([async () => { for (let i = 0; i < 40; i++) { const u = H.picture(it.d); if (u) return u; await new Promise(r => setTimeout(r, 150)); } return null; }, box]); pumpThumbs(); },
+      pick: it => { if (H.isOn(it.d) && before.head !== undefined) { const b = before.head; delete before.head; H.wear(b); } else { before.head = H.exportHead(); H.wear(it.d); } },
+      on: it => H.isOn(it.d), sub: () => 'Head' };
   }
   // faces: endless mixes of the studio's eyes, brows and mouths (face n is always the same mix), drawn the way the
   // studio composes them (compose() in the studio: brows, eyes in pairs, the mouth) on her skin colour
@@ -369,7 +377,7 @@ export function makeCatalog(ctx) {
     if (underShows) out.push({ grp: 'cloth', label: 'Underwear', name: 'underwear', kind: st.braOnly ? 'top' : 'legs', off: () => clothes.takeOff('under'), key: 'under' });
     if (st.footwear && st.footwear !== 'none') out.push({ grp: 'cloth', label: st.footwear[0].toUpperCase() + st.footwear.slice(1), name: 'shoes', kind: 'feet', off: () => clothes.takeOff('shoes'), key: 'shoes' });
     for (const [k, v] of Object.entries(worn)) if (v && v.name && k !== 'hair' && !ctx.hats().covers(k)) out.push({ grp: 'acc', label: v.name, name: v.name, kind: ACC_FRAME[k] || 'full', off: async () => { await studioAcc().remove(k); rebuild(); }, key: 'acc:' + k + ':' + v.name });
-    for (const [k, d] of Object.entries(ctx.gear().worn)) if (!ctx.hats().covers(k)) out.push({ grp: 'acc', label: d.name, name: d.name, gear: k, kind: { necklaces: 'top', purses: 'full', back: 'full' }[k] || ctx.gear().frame(k), off: () => ctx.gear().takeOff(k), key: 'gear:' + k + ':' + d.model + d.seed + ctx.gear().rev });
+    for (const [k, d] of Object.entries(ctx.gear().worn)) if (!ctx.hats().covers(k)) out.push({ grp: 'acc', label: d.name, name: d.name, gear: k, kind: { necklaces: 'top', purses: 'full', back: 'full' }[k] || ctx.gear().frame(k), off: () => ctx.gear().takeOff(k), key: 'gear:' + JSON.stringify(d) + ctx.gear().rev });
     const hat = ctx.hats().design; if (hat) out.push({ grp: 'acc', label: hat.name || 'Hat', name: 'hat', kind: 'head', off: () => ctx.hats().takeOff(), key: 'hat:' + hat.type + hat.seed });
     if (d && d.belt && d.belt.on && st.pants) out.push({ grp: 'acc', label: 'Belt', name: 'belt', kind: 'waist', off: () => clothes.takeOff('belt'), key: 'belt' });
     if (d && d.charm && d.charm.on && st.pants) out.push({ grp: 'acc', label: 'Keychain', name: 'keychain', kind: 'waist', off: () => clothes.takeOff('charm'), key: 'charm' });
@@ -515,5 +523,5 @@ export function makeCatalog(ctx) {
     const sub = document.body.dataset.mode === 'shop'; $('#subtabs').style.visibility = sub || tab === 'body' ? '' : 'hidden'; $('#filterBtn').style.visibility = sub ? '' : 'hidden'; if (!sub) $('#filters').hidden = true;
   });
   $('#filterBtn').onclick = () => { const f = $('#filters'); f.hidden = !f.hidden; $('#filterBtn').classList.toggle('is-on', !f.hidden); };
-  return { onTab, refreshAll, drawAccessories, drawClothing };
+  return { onTab, refreshAll, drawWearing, drawAccessories, drawClothing };
 }
