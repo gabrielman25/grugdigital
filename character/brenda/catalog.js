@@ -48,12 +48,13 @@ export function makeCatalog(ctx) {
         ox.drawImage(im, cx - side / 2, cy - side / 2, side, side, 0, 0, 176, 176); res(o.toDataURL('image/webp', 0.85));
       } catch (e) { res(url); } }; im.onerror = () => res(url); im.src = url; });
   }
+  const sewing = () => !!ctx.maker && ctx.maker.working() === 2;
   let quietUntil = 0;   // just after a tab or section opens nothing is pictured, so the cards can arrive smoothly first
   const ready = () => document.body.classList.contains('wb-ready') && performance.now() > quietUntil;
   const settle = ms => { quietUntil = performance.now() + ms; setTimeout(() => { pumpRx(); pumpShots(); pumpThumbs(); pumpAnims(); }, ms + 20); };   // nothing is pictured until the loading screen has gone
   window.addEventListener('wip:ready', () => { setTimeout(drawWearing, 900); setTimeout(pumpShots, 600); setTimeout(pumpThumbs, 900); setTimeout(pumpAnims, 900); });
   function pumpThumbs() {
-    if (!ready() || thumbBusy || !thumbQ.length) return; thumbBusy = true;
+    if (!ready() || sewing() || thumbBusy || !thumbQ.length) return; thumbBusy = true;
     const pane = document.querySelector('.wb-pane.is-on'), pr = pane && pane.getBoundingClientRect();
     for (let i = thumbQ.length - 1; i >= 0; i--) if (!thumbQ[i][1].isConnected) thumbQ.splice(i, 1);
     const k = thumbQ.findIndex(q => onScreen(q[1], pr)); if (k < 0) { thumbBusy = false; return; }   // only what is on screen; the rest when it scrolls in
@@ -63,14 +64,15 @@ export function makeCatalog(ctx) {
   }
   // made pieces are pictured on her: a few at a time, put on and shot off screen (shootBatch), tiles on screen first
   const shotQ = [], shotCache = new Map(); let shotBusy = false;
+  const newOne = it => String(it.n).startsWith('new:');
   const keyOf = it => it.cat + '|' + it.n;
   function pumpShots() {
-    if (!ready()) return;
+    if (!ready() || sewing()) return;      // somebody waits for new clothes: the pictures wait their turn
     if (shotBusy) return;
     for (let i = shotQ.length - 1; i >= 0; i--) { const [it, box] = shotQ[i], u = shotCache.get(keyOf(it)); if (!box.isConnected) shotQ.splice(i, 1); else if (u) { shotQ.splice(i, 1); show(box, u); } }
     if (!shotQ.length) return;
     const pane = document.querySelector('.wb-pane.is-on'), pr = pane && pane.getBoundingClientRect();
-    shotQ.sort((a, b) => onScreen(b[1], pr) - onScreen(a[1], pr));
+    shotQ.sort((a, b) => onScreen(b[1], pr) - onScreen(a[1], pr) || newOne(b[0]) - newOne(a[0]));       // new clothes first
     if (!onScreen(shotQ[0][1], pr)) return;                     // nothing on screen waits: the rest come when they scroll into view
     const batch = shotQ.splice(0, 1).filter(b => onScreen(b[1], pr)); shotBusy = true;
     (ctx.schedule || (f => Promise.resolve(f())))(() => shootBatch(batch.map(b => b[0]))).then(got => {
@@ -174,7 +176,7 @@ export function makeCatalog(ctx) {
         if (!out.length && endless && maker && !maker.off) { const j = waiting.findIndex(it => roxy.match(it, f)); try { out.push(j >= 0 ? waiting.splice(j, 1)[0] : await maker.make(f)); } catch (e) { console.warn('new clothes', e); } }     // past the end of her library: made while you scroll
         return out; },
       pic(it, box) { box.append(skeleton(['pants', 'bottom'].includes(it.slot) ? 'legs' : 'top')); if (shotCache.has(keyOf(it))) return show(box, shotCache.get(keyOf(it)));
-        rxWait.push([it, box]); pumpRx(); },
+        rxWait[newOne(it) ? 'unshift' : 'push']([it, box]); pumpRx(); },
       async pick(it) { const slot = ['pants', 'bottom'].includes(it.slot) ? 'bottom' : it.slot === 'jacket' ? 'jacket' : 'top', b = before[slot];
         if (roxy.isOn(it) && b && b.key === it.n) { delete before[slot]; await ctx.unsnap(b.snap, slot); return; }
         if (!roxy.isOn(it)) before[slot] = { key: it.n, snap: ctx.snap() }; await roxy.wearSet(it); },
@@ -185,14 +187,18 @@ export function makeCatalog(ctx) {
   for (const e of ['pointermove', 'pointerdown', 'wheel', 'keydown']) document.addEventListener(e, () => { touched = performance.now(); }, { capture: true, passive: true });
   const openGrid = () => [...grids].find(g => g.offsetParent && g._fresh);
   const clothesUp = () => { const g = openGrid(); return !!g && ['clothGrid', 'allGrid'].includes(g.id) && !$('#clothGrid').hidden && ready(); };
-  if (maker) maker.watch({ on: () => clothesUp() && !shotBusy, waiting: () => waiting.length,
+  if (maker) maker.watch({ up: clothesUp, on: () => clothesUp() && !shotBusy && !shotQ.length && !wanted, waiting: () => waiting.length,
     // on top while nobody is busy with the list and it is at its start; otherwise it waits for the next page
     show(it) { const g = openGrid(), p = g && g.closest('.wb-pane'); if (g && p.scrollTop < 40 && performance.now() - touched > 1500 && g._fresh(it)) return; waiting.push(it); } });
   async function newClothes() {
     const b = $('#freshBtn'), g = openGrid(); if (!g || wanted) return; const f = g.id === 'clothGrid' ? { kind: cl.cat === 'roxy' ? cl.kind : null, col: cl.col, part: { tops: 'tops', bottoms: 'bottoms' }[cl.cat] } : { col: al.col }, token = g._token;
     wanted = 4; b.classList.add('is-busy'); g.closest('.wb-pane').scrollTo({ top: 0, behavior: 'smooth' });
-    try { while (wanted > 0 && g._token === token && g.offsetParent) { const it = await maker.make(f); if (g._token !== token || !g._fresh(it)) waiting.push(it); wanted--; } } catch (e) { toast('No new clothes right now'); console.warn(e); }
-    wanted = 0; b.classList.remove('is-busy');
+    try { while (wanted > 0 && g._token === token && g.offsetParent) {
+      const j = waiting.findIndex(it => roxy.match(it, f)), it = j >= 0 ? waiting.splice(j, 1)[0] : await maker.make(f); wanted--;      // one that is ready already comes first
+      if (g._token !== token || !g._fresh(it)) { waiting.push(it); continue; }
+      pumpShots(); pumpRx(); for (let i = 0; i < 60 && !shotCache.has(keyOf(it)) && g._token === token && g.offsetParent; i++) await new Promise(r => setTimeout(r, 100));      // its picture, before the next one is made
+    } } catch (e) { toast(e.name === 'TimeoutError' ? 'Too slow right now. Try again' : 'No new clothes right now'); console.warn('new clothes', e); }
+    wanted = 0; b.classList.remove('is-busy'); pumpShots(); pumpThumbs();
   }
   if ($('#freshBtn')) $('#freshBtn').onclick = newClothes;
   const freshBtn = on => { const b = $('#freshBtn'); if (b) b.hidden = !on || !maker || maker.off; };

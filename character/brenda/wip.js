@@ -1717,7 +1717,10 @@ async function bootStudio() {
   document.body.append(frame);
   await new Promise(r => frame.addEventListener('load', r, { once: true }));
   W = frame.contentWindow;
-  { const raf = W.requestAnimationFrame.bind(W); W.requestAnimationFrame = f => rmake.working() ? setTimeout(() => raf(f), 180) : raf(f); }     // see roxymake.js: it draws less while clothes are made
+  { const raf = W.requestAnimationFrame.bind(W); const held = []; let id = 0, last = 0;       // it is out of sight: while somebody waits for new clothes it stands still, in the background it draws once a second (roxymake.js)
+    W.requestAnimationFrame = f => { const w = rmake.working(); if (!w) return raf(f); held.push([++id + 1e8, f]); return id + 1e8; };
+    const cancel = W.cancelAnimationFrame.bind(W); W.cancelAnimationFrame = i => { const k = held.findIndex(h => h[0] === i); if (k >= 0) held.splice(k, 1); else cancel(i); };
+    setInterval(() => { const w = rmake.working(), t = performance.now(); if (!held.length || w === 2 || (w === 1 && t - last < 1000)) return; last = t; for (const [, f] of held.splice(0)) raf(f); }, 120); }
   const block = function () {}; W.Storage.prototype.setItem = block; W.Storage.prototype.removeItem = block; W.Storage.prototype.clear = block;
   await W.GrugStudio.whenReady; restoreStorage(); S = W.GrugStudio; opts = S.options();
   try { if (S.accessories && S.accessories.clear) await S.accessories.clear(); } catch (e) {}
@@ -1857,6 +1860,15 @@ function runJobs(t0) {
   try { out = fn(); } catch (e) { console.warn('job', e); }
   res(out); jobGap = 2;                                     // then at least two frames just for her
 }
+// While Roxy's maker sews, a slow graphics side is shared out: what a frame really costs is measured with a fence, and the
+// view then draws only so often that most of the time is left for the maker. On a fast machine nothing changes.
+const share = { cost: 0, sync: null, at: 0 };
+function mayDraw() {
+  const w = rmake.working(), gl = renderer.getContext(), now = performance.now(); if (!w || play.on) { share.sync = null; return true; }
+  if (share.sync) { const done = gl.getSyncParameter(share.sync, gl.SYNC_STATUS) === gl.SIGNALED; if (!done && now - share.at < 3000) return false; gl.deleteSync(share.sync); share.sync = null; share.cost = now - share.at; }
+  if (share.cost > 34 && now - share.at < share.cost * (w === 2 ? 5 : 2)) return false;
+  share.at = now; queueMicrotask(() => { share.sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); }); return true;
+}
 renderer.setAnimationLoop(() => {
   const t0 = performance.now();
   const dt = Math.min(clock.getDelta(), 0.1);
@@ -1885,6 +1897,6 @@ renderer.setAnimationLoop(() => {
   }
   animate(); if (roxy) { root.updateMatrixWorld(true); roxy.legs(); }
   if (poseMode) for (const d of dots) { d.userData.bone.getWorldPosition(_wp); d.position.copy(_wp); }
-  controls.update(); renderer.render(scene, camera);
+  controls.update(); if (mayDraw()) renderer.render(scene, camera);
   runJobs(t0);
 });
