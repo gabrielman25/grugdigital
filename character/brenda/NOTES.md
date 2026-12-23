@@ -77,3 +77,8 @@ Made in the accessories task and put in with its script (`add-accessories.py`, n
 - `unfold`: on full bodies her sides swell into her sleeves and some cloth triangles turned over. Round the armholes only (`g.pit`), folded spots move evenly with the cloth round them and are pushed off her again.
 - `mend`: a few loose triangles there took their colour from a far corner of the picture; they get their neighbour's.
 - `fillHoles`: the part of an arm that lies inside her shoulder always counts as covered by a top (a painted sleeve showed through a jacket while she ran).
+
+## New bags and swords (`gear-bags.js`, `gear-blades.js`)
+24 kinds of each, from the accessories task, in the same `gear` object (`purses`, `back`). A sword is in her hand or on her back in its own sheath ("In her hand / On her back" in Fine-tune). In Play, F swings it.
+- Shift+F was meant to be the spin, but on this page (and the original) Shift is the camera lock and never reaches it.
+- Weak: under very long hair the sheath's top is behind the hair; a big bag can touch her hand in some poses.

@@ -18,7 +18,7 @@ const BOX = [-0.72, 3.06, -0.6, 0.72, 4.74, 1.02], VS = 0.03;
 export function makeBody(ctx) {
   const { THREE, body, root, morphed } = ctx, G = body.geometry, NV = G.attributes.position.count, UV1 = G.attributes.uv1 || G.attributes.uv2, SI = G.attributes.skinIndex, SW = G.attributes.skinWeight, bones = body.skeleton.bones, names = bones.map(b => b.name), clear = ((ctx.CLEAR_X || 530) - 2) / (ctx.AW || 540), ARM = /arm|hand/i, v = new THREE.Vector3();
   const domOf = (si, sw, i) => { let b = 0, j = 0; for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > b) { b = w; j = si.getComponent(i, k); } } return j; };
-  const keep = new Uint8Array(NV); for (let i = 0; i < NV; i++) keep[i] = (!UV1 || UV1.getX(i) < clear) && !ARM.test(names[domOf(SI, SW, i)]) ? 1 : 0;
+  const dom = i => names[domOf(SI, SW, i)], keep = new Uint8Array(NV), skin = new Uint8Array(NV); for (let i = 0; i < NV; i++) { skin[i] = !UV1 || UV1.getX(i) < clear ? 1 : 0; keep[i] = skin[i] && !ARM.test(names[domOf(SI, SW, i)]) ? 1 : 0; }
   let panel = null; root.traverse(o => { if (!panel && o.isSkinnedMesh && o !== body && o.material === body.material) panel = o; });
   const rest = n => { const b = bones.indexOf(ctx.B(n)); if (b < 0) return null; const m = body.skeleton.boneInverses[b].clone().invert(); return new THREE.Vector3().setFromMatrixPosition(m).toArray().map(q => q / U); };
   const garments = () => { const M = ctx.roxy && ctx.roxy() && ctx.roxy().mesh, out = {}; if (M) for (const k of ['top', 'jacket', 'bottom']) if (M[k] && M[k].visible) out[k] = M[k]; return out; };
@@ -27,10 +27,11 @@ export function makeBody(ctx) {
 
   function gather() {
     const P = new Float32Array(NV * 3); for (let i = 0; i < NV; i++) { morphed(body, i, v); P[i * 3] = v.x / U; P[i * 3 + 1] = v.y / U; P[i * 3 + 2] = v.z / U; }
-    const I = G.index.array, idx = []; for (let t = 0; t < I.length; t += 3) if (keep[I[t]] && keep[I[t + 1]] && keep[I[t + 2]]) idx.push(I[t], I[t + 1], I[t + 2]);
+    // an arm counts as far as its joint: that is her shoulder
+    const jx = Math.abs((rest('upper_arm.L') || [0.6])[0]) + 0.04, isIn = i => keep[i] || (skin[i] && Math.abs(P[i * 3]) < jx), I = G.index.array, idx = []; for (let t = 0; t < I.length; t += 3) if (isIn(I[t]) && isIn(I[t + 1]) && isIn(I[t + 2])) idx.push(I[t], I[t + 1], I[t + 2]);
     const sets = [{ p: P, idx }], jk = [], jkAll = [];
     if (panel && panel.visible) { const g = panel.geometry, n = g.attributes.position.count, p = new Float32Array(n * 3), M = new THREE.Matrix4().copy(body.matrixWorld).invert().multiply(panel.matrixWorld); for (let i = 0; i < n; i++) { morphed(panel, i, v).applyMatrix4(M); p[i * 3] = v.x / U; p[i * 3 + 1] = v.y / U; p[i * 3 + 2] = v.z / U; } sets.push({ p, idx: g.index ? Array.from(g.index.array) : Array.from({ length: n }, (_, i) => i) }); }
-    const g = garments(); for (const k in g) { const q = g[k].geometry, A = q.attributes.position, n = A.count, p = new Float32Array(n * 3), si = q.attributes.skinIndex, sw = q.attributes.skinWeight, ok = new Uint8Array(n); for (let i = 0; i < n; i++) { p[i * 3] = A.getX(i) / U; p[i * 3 + 1] = A.getY(i) / U; p[i * 3 + 2] = A.getZ(i) / U; ok[i] = ARM.test(names[domOf(si, sw, i)]) ? 0 : 1; }
+    const g = garments(); for (const k in g) { const q = g[k].geometry, A = q.attributes.position, n = A.count, p = new Float32Array(n * 3), si = q.attributes.skinIndex, sw = q.attributes.skinWeight, ok = new Uint8Array(n); for (let i = 0; i < n; i++) { p[i * 3] = A.getX(i) / U; p[i * 3 + 1] = A.getY(i) / U; p[i * 3 + 2] = A.getZ(i) / U; ok[i] = ARM.test(names[domOf(si, sw, i)]) && Math.abs(p[i * 3]) > jx ? 0 : 1; }
       const J = q.index ? q.index.array : Array.from({ length: n }, (_, i) => i), id = []; for (let t = 0; t < J.length; t += 3) if (ok[J[t]] && ok[J[t + 1]] && ok[J[t + 2]]) id.push(J[t], J[t + 1], J[t + 2]); (k === 'jacket' ? jk : sets).push({ p, idx: id }); if (k === 'jacket') jkAll.push({ p, idx: J }); }
     return { P, sets, jk, jkAll };
   }
@@ -38,7 +39,7 @@ export function makeBody(ctx) {
   let S = null, was = null;
   function measure() {
     const k = key(); if (S && was === k) return S; was = k; const { P, sets, jk, jkAll } = gather(), cy = C[1], weights = nearest(P), J = jk.length ? { front: new DepthMap(jkAll, F.front, R, st), top: new DepthMap(jkAll, F.top, 1, st), back: new DepthMap(jkAll, F.back, R, st) } : null;
-    const base = { key: k, P, rest, weights }, once = f => { let v; return () => v || (v = f()); };
+    const base = { key: k, P, rest, weights, dom }, once = f => { let v; return () => v || (v = f()); };
     S = Object.assign(seen(sets), base, { jacket: J ? (p, n, r = 0) => (n[2] > 0.35 && J.front.at(p[0], p[1] - cy) > p[2] - r) || (n[1] > 0.35 && J.top.at(p[0], -p[2]) > p[1] - r) || (n[2] < -0.35 && J.back.at(-p[0], p[1] - cy) > -p[2] - r) : () => false });
     S.outer = J ? (x, y, d) => Math.max(S.front(x, y, d), J.front.at(x, y - cy, d)) : S.front;
     S.over = J ? once(() => { const o = Object.assign(seen(sets.concat(jk)), base, { jacket: () => false }); o.outer = o.front; o.over = () => o; o.skin = S.skin; return o; }) : () => S;
@@ -50,8 +51,17 @@ export function makeBody(ctx) {
     const m = {}, cy = C[1]; for (const n in F) m[n] = new DepthMap(sets, F[n], n === 'top' ? 1 : R, st);
     // how deep a point is inside what is seen of her
     const deep = p => { const [x, y, z] = p, a = m.front.at(x, y - cy) - z; if (a < 0) return a; const b = m.back.at(-x, y - cy) + z; if (b < 0) return b; return Math.min(a, b, m.left.at(-z, y - cy) - x, m.right.at(z, y - cy) + x, m.top.at(x, -z) - y); };
-    let field = null; return { front: (x, y, d) => m.front.at(x, y - cy, d), back: (x, y, d) => -m.back.at(-x, y - cy, d === undefined ? d : -d), top: (x, z, d) => m.top.at(x, -z, d), deep, sdf: p => (field || (field = distance(sets, deep)))(p) };
+    let field = null; return { sets, front: (x, y, d) => m.front.at(x, y - cy, d), back: (x, y, d) => -m.back.at(-x, y - cy, d === undefined ? d : -d), top: (x, z, d) => m.top.at(x, -z, d), deep, sdf: p => (field || (field = distance(sets, deep)))(p), points(y0, y1, fn) { points(sets, y0, y1, fn); }, belly() { return belly(this); }, shoulder(sg) { return shoulder(this, sg); } };
   }
+  // points all over her between two heights
+  function points(sets, y0, y1, fn) { for (const { p, idx } of sets) for (let t = 0; t < idx.length; t += 3) { const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3; if (Math.max(p[a + 1], p[b + 1], p[c + 1]) < y0 || Math.min(p[a + 1], p[b + 1], p[c + 1]) > y1) continue; const L = Math.max(Math.hypot(p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]), Math.hypot(p[c] - p[b], p[c + 1] - p[b + 1], p[c + 2] - p[b + 2]), Math.hypot(p[a] - p[c], p[a + 1] - p[c + 1], p[a + 2] - p[c + 2])), m = Math.min(30, Math.max(1, Math.ceil(L / 0.04)));
+    for (let i = 0; i <= m; i++) for (let j = 0; j <= m - i; j++) { const e = i / m, f = j / m, g = 1 - e - f, y = p[a + 1] * e + p[b + 1] * f + p[c + 1] * g; if (y >= y0 && y <= y1) fn([p[a] * e + p[b] * f + p[c] * g, y, p[a + 2] * e + p[b + 2] * f + p[c + 2] * g]); } } }
+  // her hips (widest) and her waist (narrowest above them)
+  function belly(o) { if (o.bel) return o.bel; const h = rest('hips')[1], y0 = h - 0.35, n = 48, st = 0.03, W = new Float32Array(n), z0 = new Float32Array(n).fill(9), z1 = new Float32Array(n).fill(-9); points(o.sets, y0, y0 + n * st, p => { const k = Math.min(n - 1, Math.floor((p[1] - y0) / st)); W[k] = Math.max(W[k], Math.abs(p[0])); z0[k] = Math.min(z0[k], p[2]); z1[k] = Math.max(z1[k], p[2]); });
+    let k = 0; for (let i = 0; i < n * 0.55; i++) if (W[i] > W[k]) k = i; let q = Math.min(n - 1, k + 6); for (let i = k + 6; i < Math.min(n, k + 34); i++) if (W[i] && W[i] < W[q]) q = i; const y = i => y0 + (i + 0.5) * st; return o.bel = { y: y(k), w: W[k], z: (z0[k] + z1[k]) / 2, waist: { y: y(q), w: W[q], z: (z0[q] + z1[q]) / 2 }, at: v => { const i = Math.min(n - 1, Math.max(0, Math.round((v - y0) / st - 0.5))); return { w: W[i], z0: z0[i], z1: z1[i] }; } }; }
+  // the top of a shoulder, between her neck and the joint
+  function shoulder(o, sg) { const u = rest('upper_arm.L'), N = rest('neck'); const Wn = new Float32Array(6); points(o.sets.slice(0, 1), N[1] + 0.08, N[1] + 0.32, p => { const k = Math.min(5, Math.floor((p[1] - N[1] - 0.08) / 0.04)); Wn[k] = Math.max(Wn[k], Math.abs(p[0])); }); const nw = Math.min(...[...Wn].filter(v => v > 0.05), 0.4);   // her neck where it is narrowest
+    const x = mix(nw || 0.25, u ? u[0] : 0.6, 0.45) * sg, y = o.top(x, 0, N[1]); return [x, y, (o.front(x, y - 0.06, 0) + o.back(x, y - 0.06, 0)) / 2]; }
   // a grid of distances: her surface sampled, only what is on the outside kept, one sample a cell, each telling the cells around it
   function distance(sets, deep) {
     const n = [0, 1, 2].map(k => Math.round((BOX[k + 3] - BOX[k]) / VS) + 1), [NX, NY, NZ] = n, N = NX * NY * NZ, ox = BOX[0], oy = BOX[1], oz = BOX[2], near = new Float32Array(N * 3), D = new Float32Array(N).fill(1e9), id = (i, j, k) => (k * NY + j) * NX + i;
@@ -98,3 +108,24 @@ export function collar(S, up, r, { n = 64, lean = 0.2 } = {}) {
   let M = R.map((_, i) => Math.max(R[i], R[(n - i) % n])); for (let p = 0; p < 6; p++) M = M.map((q, i) => Math.max(q, (M[(i + 1) % n] + M[(i + n - 1) % n]) / 2)); for (let p = 0; p < 3; p++) M = M.map((q, i) => (q * 2 + M[(i + 1) % n] + M[(i + n - 1) % n]) / 4);
   return { P: M.map((t, i) => { const a = i / n * TAU; return add(add(c, [1, 0, 0], Math.sin(a) * t), e, Math.cos(a) * t); }), c, n: [0, Math.cos(lean), Math.sin(lean)] };
 }
+
+const hull2 = P => { const s = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), half = L => { const h = []; for (const p of L) { while (h.length > 1 && cr(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); } h.pop(); return h; }; return [...half(s), ...half(s.reverse())]; };
+// where her layers cross a plane (and a little either side of it), as points in it
+function cutAt(S, M, n, e1, e2, offs, ok) { const out = []; const lim = Math.max(...offs.map(Math.abs)), D = [0, 0, 0]; for (const { p, idx } of S.sets) for (let t = 0; t < idx.length; t += 3) { let lo = 1e9, hi = -1e9; for (let k = 0; k < 3; k++) { const i = idx[t + k] * 3, d = (p[i] - M[0]) * n[0] + (p[i + 1] - M[1]) * n[1] + (p[i + 2] - M[2]) * n[2]; D[k] = d; if (d < lo) lo = d; if (d > hi) hi = d; } if (lo > lim || hi < -lim) continue;
+    for (const o of offs) for (let k = 0; k < 3; k++) { const q = (k + 1) % 3, a = D[k] - o, b = D[q] - o; if ((a > 0) === (b > 0)) continue; const f = a / (a - b), i = idx[t + k] * 3, j = idx[t + q] * 3, v = [p[i] + (p[j] - p[i]) * f - M[0], p[i + 1] + (p[j + 1] - p[i + 1]) * f - M[1], p[i + 2] + (p[j + 2] - p[i + 2]) * f - M[2]], w = [dot(v, e1), dot(v, e2)]; if (!ok || ok(w)) out.push(w); } } return out; }
+// a polyline evened out, smoothed and kept r off a hull
+function ease(path, hull, r, closed, step = 0.025) {
+  const m = path.length, L = []; let tot = 0; for (let i = 0; i < (closed ? m : m - 1); i++) { const a = path[i], b = path[(i + 1) % m]; L.push(tot); tot += Math.hypot(b[0] - a[0], b[1] - a[1]); } const N = Math.max(12, Math.round(tot / step)), at = s => { let i = L.length - 1; while (i > 0 && L[i] > s) i--; const a = path[i], b = path[(i + 1) % m], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, t = Math.min(1, (s - L[i]) / l); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+  let P = Array.from({ length: closed ? N : N + 1 }, (_, i) => at(tot * i / N)); const h = hull.length, E = hull.map((a, i) => { const b = hull[(i + 1) % h], x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; return [y / l, -x / l, a]; });   // the hull runs anticlockwise: right of an edge is out
+  const off = p => { let d = -1e9, n = null; for (const e of E) { const q = (p[0] - e[2][0]) * e[0] + (p[1] - e[2][1]) * e[1]; if (q > d) { d = q; n = e; } } return d < r ? [p[0] + n[0] * (r - d), p[1] + n[1] * (r - d)] : p; };
+  for (let k = 0; k < 24; k++) P = P.map((p, i) => { if (!closed && (i === 0 || i === P.length - 1)) return p; const a = P[(i + P.length - 1) % P.length], b = P[(i + 1) % P.length], q = [(a[0] + b[0] + p[0] * 2) / 4, (a[1] + b[1] + p[1] * 2) / 4]; return !closed && Math.min(i, P.length - 1 - i) < 3 ? q : off(q); }); return P;
+}
+const framed = (P, M, n, e1, e2, closed) => { const W = P.map(([x, y]) => add(add(M, e1, x), e2, y)), N = W.length, mid = mul(W.reduce((s, p) => add(s, p), [0, 0, 0]), 1 / N); return W.map((o, i) => { const t = norm(sub(W[closed ? (i + 1) % N : Math.min(N - 1, i + 1)], W[closed ? (i + N - 1) % N : Math.max(0, i - 1)])); let a = norm(cross(t, n)); if (dot(a, sub(o, mid)) < 0) a = mul(a, -1); return { o, t, a, b: cross(t, a), i }; }); };
+// a strap pulled tight from A to B the long way round, in the plane through a spot on her shoulder
+export function girdle(S, A, B, top, hw, r) {
+  const M = mul(add(A, B), 0.5), n = norm(cross(sub(A, B), sub(top, B))), e1 = norm(sub(sub(top, M), mul(n, dot(sub(top, M), n)))), e2 = cross(n, e1), to = p => { const v = sub(p, M); return [dot(v, e1), dot(v, e2)]; }, a = to(A), b = to(B), s = to(top), side = p => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]), sg = Math.sign(side(s)) || 1;
+  const H = hull2([a, b, ...cutAt(S, M, n, e1, e2, [-hw, 0, hw], p => side(p) * sg > 1e-3)]), near = q => H.reduce((k, p, i) => (Math.hypot(p[0] - q[0], p[1] - q[1]) < Math.hypot(H[k][0] - q[0], H[k][1] - q[1]) ? i : k), 0), arc = (i, j, d) => { const o = []; for (let k = i; ; k = (k + d + H.length) % H.length) { o.push(H[k]); if (k === j) break; } return o; }, L = q => q.reduce((t, p, i) => (i ? t + Math.hypot(p[0] - q[i - 1][0], p[1] - q[i - 1][1]) : 0), 0), P = [arc(near(a), near(b), 1), arc(near(a), near(b), -1)].sort((x, y) => L(y) - L(x))[0]; P[0] = a; P[P.length - 1] = b;
+  return framed(ease(P, H, r, false), M, n, e1, e2, false);
+}
+// a belt: round her in a plane through c
+export function belt(S, c, n, hw, r) { n = norm(n); const e1 = norm(sub([0, 0, 1], mul(n, n[2]))), e2 = cross(n, e1), H = hull2(cutAt(S, c, n, e1, e2, [-hw, 0, hw])); return framed(ease(H, H, r, true), c, n, e1, e2, true); }

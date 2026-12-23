@@ -18,6 +18,8 @@ import { LOBE_MODELS, buildLobes } from './gear-lobes.js';
 import { NECK_MODELS, buildNeck } from './gear-neck.js';
 import { U, makeBody } from './gear-body.js';
 import { NATURAL } from './gear-charms.js';
+import { BAG_MODELS, buildBag } from './gear-bags.js';
+import { BLADE_MODELS, buildBlade } from './gear-blades.js';
 
 // ---------- colours: the clean, full ones the hats come in ----------
 const rgb = h => { const v = parseInt(h.slice(1), 16); return [v >> 16 & 255, v >> 8 & 255, v & 255]; };
@@ -43,13 +45,15 @@ export function makeGear(ctx) {
   const C = () => { const W = getFrame(); return W && W.__creator; };
 
   // ---------- the endless lists ----------
-  const PLACE = { eyewear: 'head', sound: 'head', earrings: 'head', necklaces: 'body' };
+  const PLACE = { eyewear: 'head', sound: 'head', earrings: 'head', necklaces: 'body', purses: 'hip', back: 'sword' };
   const DEPTS = {
     eyewear: { label: 'Glasses', name: 'Glasses', kinds: [['clear', 'Glasses'], ['shades', 'Shades'], ['goggles', 'Goggles']], models: EYE_MODELS, build: buildEyewear, design: designEyes,
       order: ['thick', 'heart', 'ski', 'round', 'catshade', 'pilot', 'browline', 'shutter', 'moto', 'cat', 'aviator', 'steam', 'big', 'star', 'visor', 'swim', 'hex', 'butterfly', 'shade', 'weld', 'flower', 'pixel', 'oval'] },
     sound: { label: 'Headphones', name: 'Headphones', kinds: null, models: EAR_MODELS, build: buildSound, design: designSound, order: Object.keys(EAR_MODELS) },
     earrings: { label: 'Earrings', name: 'Earrings', kinds: [['hoops', 'Hoops'], ['drops', 'Drops'], ['studs', 'Studs']], models: LOBE_MODELS, build: buildLobes, design: designLobes, order: Object.keys(LOBE_MODELS) },
     necklaces: { label: 'Necklace', name: 'Necklace', kinds: [['pendant', 'Pendants'], ['chain', 'Chains'], ['beads', 'Beads'], ['choker', 'Chokers']], models: NECK_MODELS, build: buildNeck, design: designNeck, order: Object.keys(NECK_MODELS) },
+    purses: { label: 'Bag', name: 'Bag', kinds: [['flap', 'Handbags'], ['zip', 'Zip bags'], ['box', 'Boxes'], ['fun', 'Fun shapes']], models: BAG_MODELS, build: buildBag, design: designBag, order: Object.keys(BAG_MODELS) },
+    back: { label: 'Sword', name: 'Sword', kinds: [['swords', 'Swords'], ['curved', 'Curved'], ['magic', 'Magic'], ['fun', 'Fun']], models: BLADE_MODELS, build: buildBlade, design: designBlade, order: Object.keys(BLADE_MODELS) },
   };
   const cache = new Map();
   function design(dept, n) {
@@ -131,6 +135,22 @@ export function makeGear(ctx) {
     if (m === 'spikes') { d.long = r() < 0.5 ? 1 : 0; d.ring = r() < 0.5 ? 1 : 0; } if (m === 'bell') d.studs = r() < 0.4 ? 1 : 0; if (m === 'bow') { c.a = r() < 0.5 ? c.second : c.main; c.b = c.a === c.main ? c.second : c.main; } return c.main;
   }
 
+  function designBag(d, r, pick, M, fam) {
+    jewel(d, r, pick); const c = d.cols, m = d.model, S = M[2]; d.size = +(0.96 + r() * 0.12).toFixed(3); c.trim = r() < 0.55 ? c.second : seam(c.main); if (c.trim === c.main) c.trim = seam(c.main); c.flap = r() < 0.4 ? c.second : c.main; c.straw = '#e2ad62'; c.cheek = VIVID.pink[1]; c.glow = '#7dffb0'; c.rind = '#2fb866';
+    c.strap = c.trim; d.strap = S.chain ? 'chain' : r() < 0.14 ? 'chain' : r() < 0.12 ? 'beads' : 'band'; if (d.strap === 'band' && r() < 0.3) d.pat2 = pick(['stripes', 'plain']); d.lock = pick(['turn', 'heart', 'star']); for (const k of ['handle', 'corner', 'long', 'patch', 'tassel', 'inner', 'shiny', 'two']) d[k] = r() < 0.5 ? 1 : 0; d.icon = pick(ICONS);
+    const plain = ['flap', 'messenger', 'satchel', 'camera', 'round', 'duffel', 'bucket', 'moon', 'basket', 'trunk', 'envelope', 'heart', 'star'].includes(m); if (m === 'quilt') d.pat = { k: 'quilt' }; else if (plain && r() < 0.42) d.pat = r() < 0.35 ? { k: 'stripes', col: c.second === c.main ? c.third : c.second } : { k: 'tile', i: pick(TILES), col: c.second };
+    if (['flap', 'satchel', 'messenger', 'trunk', 'envelope'].includes(m) && r() < 0.3) { const L = pick(['#a8622c', '#7c4524', '#c98544', '#5a3420']); c.main = c.flap = L; c.trim = c.strap = shade(L, 0.3); d.pat = null; d.word = 'Leather'; }
+    if (m === 'berry') { if (r() < 0.6) c.main = pick([...VIVID.red, VIVID.pink[0]]); c.second = VIVID.yellow[1]; c.trim = c.strap = c.leaf; } if (m === 'frog') { if (r() < 0.6) c.main = pick(VIVID.green); } if (m === 'melon') { c.main = r() < 0.7 ? '#ff4f5e' : pick([VIVID.yellow[0], VIVID.orange[0]]); c.trim = c.strap = c.rind; } if (m === 'donut') { c.trim = c.strap = c.main; } if (m === 'boombox') { if (lum(c.second) < 0.15) c.second = SILVER; if (c.second === c.main) c.second = c.third; } if (m === 'photo' && c.main === VIVID.black[0]) c.main = SILVER; if (m === 'photo') c.gemA = VIVID.blue[1]; if (m === 'cat') c.second = lum(c.main) > 0.8 || FAM_OF[c.main] !== 'pink' ? VIVID.pink[1] : WHITE; if (m === 'basket') { c.trim = '#b9763a'; c.strap = c.trim; }
+    if ((m === 'cat' || m === 'frog') && lum(c.main) < 0.16) c.dark = '#8a8796'; if (r() < 0.35 && !['berry', 'melon', 'boombox', 'photo'].includes(m)) { d.charm = pick(['heart', 'star', 'cherry', 'flower', 'bolt', 'moon', 'dice', 'key', 'donut', 'paw', 'bell', 'disco']); c.a = pick([c.second, c.third]); c.b = c.a === c.second ? c.third : c.second; } return c.main;
+  }
+  function designBlade(d, r, pick, M) {
+    jewel(d, r, pick); const c = d.cols, m = d.model, S = M[2], sh = S.shape; d.size = +(0.95 + r() * 0.12).toFixed(3); c.grip = pick([c.main, c.main, '#26242b', '#7c4524']); c.trim = c.grip === c.main ? c.second : c.main; c.strap = c.trim; c.edge = WHITE; c.steel = '#b9c6d6'; c.wood = '#d99a55'; c.straw = '#8a5226'; c.bone = '#fff1d6'; c.pinkish = '#ff9ecb'; c.shine = tint(c.main, 0.35); d.lock = pick(['star', 'round']); d.gemSheath = r() < 0.5 ? 1 : 0;
+    const k = r(); if (k < 0.34 && !S.wood) { c.steel = c.main; c.edge = tint(c.main, 0.62); if (c.gemA === c.main) c.gemA = c.gemB; } else if (k < 0.42 && !S.wood) { c.steel = '#3a3944'; c.edge = c.main; }
+    if (S.gem || sh === 'ice') { c.steel = sh === 'ice' ? pick(['#8fe0ff', '#bfe6ff', '#cdb0ff']) : tint(c.main, 0.15); c.edge = tint(c.steel, 0.5); if (sh === 'ice') { c.main = c.steel; return VIVID.blue[1]; } return c.main; } if (m === 'leaf') { c.steel = pick(VIVID.green); c.edge = tint(c.steel, 0.5); c.grip = '#7c4524'; c.trim = c.leaf; return c.steel; } if (S.wood) { c.steel = c.wood; c.edge = tint(c.wood, 0.35); c.grip = c.straw; c.trim = c.wood; return VIVID.orange[0]; }
+    if (sh === 'flame') { const F = pick([['#e8323c', '#ff8a1f', '#ffe27a'], ['#e8323c', '#ff8a1f', '#ffe27a'], ['#2f6bf0', '#38a7f5', '#dff6ff'], ['#8a4be0', '#ff5fa8', '#ffe27a'], ['#17a08a', '#8fdc4a', '#fbffb0']]); [c.main, c.second, c.third] = F; c.gemA = F[1]; return F[0]; } if (sh === 'bolt') { if (r() < 0.6) { c.main = VIVID.yellow[0]; c.second = WHITE; } else c.second = tint(c.main, 0.65); c.gemA = c.main; return c.main; } if (sh === 'bone') return WHITE; if (sh === 'bread') { c.main = '#e0a050'; c.second = '#f7d79a'; return VIVID.orange[0]; } if (sh === 'candy') { if (r() < 0.6) { c.main = VIVID.red[0]; c.second = VIVID.green[0]; c.third = VIVID.red[0]; } if (c.main === WHITE) c.main = VIVID.pink[0]; return c.main; } if (sh === 'pencil' && r() < 0.5) c.main = VIVID.yellow[0]; if (sh === 'pencil') { c.second = tint(c.main, 0.4); return c.main; }
+    if (m === 'knight' && r() < 0.25) d.charm = null; return k < 0.42 && k >= 0.34 ? c.main : c.steel === c.main ? c.main : S.w && !['heart', 'star'].includes(m) ? c.grip === c.main ? c.main : (FAM_OF[c.grip] ? c.grip : c.main) : c.main;
+  }
+
   // ---------- pictures: flat cells and a few painted places, one small canvas a piece ----------
   let sheet = null;
   async function load() {
@@ -142,14 +162,20 @@ export function makeGear(ctx) {
   function tiles(x, X, Y, w, h, i, col, px) { x.fillStyle = col; for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) if (tileAt(i, a / px, b / px) > 0.5) x.fillRect(X + a, Y + b, 1, 1); }
   function icon(x, id, cx, cy, s, col) { const I = window.GRUG_DATA && GRUG_DATA.icons[id]; if (!I) return; x.save(); x.translate(cx - s / 2, cy - s / 2); x.scale(s / 16, s / 16); x.fillStyle = col; for (const m of I[0].matchAll(/<path[^>]*?\sd="([^"]+)"[^>]*>/g)) x.fill(new Path2D(m[1]), /evenodd/.test(m[0]) ? 'evenodd' : 'nonzero'); x.restore(); }
   const TW = 512, TH = 256;
-  const RECT = { strap: [0, 0, 512, 56], cap: [0, 60, 144, 144], rim: [150, 60, 40, 100], arm: [196, 60, 60, 40], band: [196, 104, 312, 48], pat: [196, 156, 128, 72], ribbon: [330, 156, 176, 30], badge: [330, 190, 40, 40] };
+  const RECT = { strap: [0, 0, 512, 56], cap: [0, 60, 144, 144], rim: [150, 60, 40, 100], arm: [196, 60, 60, 40], band: [196, 104, 312, 48], pat: [196, 156, 128, 72], ribbon: [330, 156, 176, 30], badge: [330, 190, 40, 40], cloth: [0, 60, 190, 150], flap: [194, 60, 134, 94], blade: [0, 60, 330, 64], sheath: [0, 126, 330, 64] };
   const PAINT = {
-    strap(x, w, h, d) { const c = d.cols, s = c.strap || c.second; x.fillStyle = s; x.fillRect(0, 0, w, h); if (d.pat && d.pat.k === 'stripes') { x.fillStyle = d.pat.col; x.fillRect(0, h * 0.36, w, h * 0.28); } else if (d.pat) tiles(x, 0, 0, w, h, d.pat.i, d.pat.col, 40);
+    strap(x, w, h, d) { const c = d.cols, s = c.strap || c.second; if (d.pat2 === 'stripes') { x.fillStyle = s; x.fillRect(0, 0, w, h); x.fillStyle = c.main === s ? c.third : c.main; x.fillRect(0, h * 0.32, w, h * 0.36); return; } if (d.dept === 'purses' || d.dept === 'back') d = { cols: c }; x.fillStyle = s; x.fillRect(0, 0, w, h); if (d.pat && d.pat.k === 'stripes') { x.fillStyle = d.pat.col; x.fillRect(0, h * 0.36, w, h * 0.28); } else if (d.pat) tiles(x, 0, 0, w, h, d.pat.i, d.pat.col, 40);
       x.fillStyle = shade(s, lum(s) < 0.14 ? 0 : 0.28); if (lum(s) < 0.14) x.fillStyle = tint(s, 0.2); x.fillRect(0, 0, w, 5); x.fillRect(0, h - 5, w, 5); x.fillStyle = d.pat ? WHITE : tint(s, 0.55); if (!d.pat || d.pat.k === 'stripes') for (let i = 2; i < w; i += 12) { x.fillRect(i, 9, 7, 3); x.fillRect(i, h - 12, 7, 3); } },
     rim(x, w, h, d) { x.fillStyle = d.cols.main; x.fillRect(0, 0, w, h); x.fillStyle = d.cols.second; x.fillRect(0, h * 0.52, w, h); },
     arm(x, w, h, d) { x.fillStyle = d.cols.arm; x.fillRect(0, 0, w, h); x.fillStyle = d.cols.arm === d.cols.main ? d.cols.second : d.cols.main; for (let i = 0; i < 4; i++) x.fillRect(6 + i * 15, 0, 7, h); },
     band(x, w, h, d) { const c = d.cols; x.fillStyle = c.band; x.fillRect(0, 0, w, h); if (d.pat && d.pat.k === 'stripes') { x.fillStyle = d.pat.col; x.fillRect(0, h * 0.34, w, h * 0.32); } else if (d.pat) tiles(x, 0, 0, w, h, d.pat.i, d.pat.col, 34); else { x.fillStyle = seam(c.band); for (let i = 2; i < w; i += 11) { x.fillRect(i, 6, 6, 2.5); x.fillRect(i, h - 8.5, 6, 2.5); } } },
     ribbon(x, w, h, d) { const c = d.cols, s = d.stripe || 0; x.fillStyle = c.second; x.fillRect(0, 0, w, h); x.fillStyle = d.model === 'pass' ? c.main : c.third === c.second ? WHITE : c.third; if (s === 0) x.fillRect(0, h * 0.34, w, h * 0.32); else if (s === 1) { x.fillRect(0, 0, w, h * 0.28); x.fillRect(0, h * 0.72, w, h * 0.28); } else x.fillRect(0, 0, w, h * 0.5); },
+    cloth(x, w, h, d) { const c = d.cols, k = d.pat && d.pat.k; x.fillStyle = c.main; x.fillRect(0, 0, w, h); if (k === 'quilt') { x.strokeStyle = shade(c.main, lum(c.main) < 0.14 ? 0 : 0.3); if (lum(c.main) < 0.14) x.strokeStyle = tint(c.main, 0.22); x.lineWidth = 3.4; const s = 27; for (let i = -10; i < 20; i++) for (const q of [1, -1]) { x.beginPath(); x.moveTo(i * s, 0); x.lineTo(i * s + q * h, h); x.stroke(); } x.fillStyle = tint(c.main, 0.45); for (let i = 0; i < 9; i++) for (let j = 0; j < 14; j++) x.fillRect((i + (j % 2) / 2) * s - 3, j * s / 2 - 5, 6, 3); }
+      else if (k === 'stripes') { x.fillStyle = d.pat.col; for (let i = 0; i < 5; i++) x.fillRect((i * 2 + 0.5) * w / 10, 0, w / 10, h); } else if (k === 'tile') tiles(x, 0, 0, w, h, d.pat.i, d.pat.col, 44); if (k !== 'quilt') { x.strokeStyle = k ? WHITE : seam(c.main); x.lineWidth = 2.6; x.setLineDash([8, 6]); x.beginPath(); x.roundRect(13, 13, w - 26, h - 26, 16); x.stroke(); x.setLineDash([]); } },
+    flap(x, w, h, d) { const c = d.cols, b = c.flap || c.main; x.fillStyle = b; x.fillRect(0, 0, w, h); if (d.pat && d.pat.k === 'quilt') { x.strokeStyle = lum(b) < 0.14 ? tint(b, 0.22) : shade(b, 0.3); x.lineWidth = 2.6; for (let i = -10; i < 20; i++) for (const q of [1, -1]) { x.beginPath(); x.moveTo(i * 19, 0); x.lineTo(i * 19 + q * h, h); x.stroke(); } } else if (d.pat && d.pat.k === 'tile' && b !== c.main) { /* a plain flap over a patterned bag */ } x.strokeStyle = lum(b) > 0.86 ? shade(b, 0.35) : tint(b, 0.6); x.lineWidth = 2; x.setLineDash([7, 5]); x.beginPath(); x.moveTo(7, 0); x.lineTo(7, h - 8); x.lineTo(w - 7, h - 8); x.lineTo(w - 7, 0); x.stroke(); x.setLineDash([]); },
+    blade(x, w, h, d) { const c = d.cols, M = BLADE_MODELS[d.model][2]; x.fillStyle = c.steel; x.fillRect(0, 0, w, h); if (M.wood) { x.fillStyle = shade(c.steel, 0.16); for (let i = 0; i < 5; i++) x.fillRect(10 + i * 7, h * (0.16 + i * 0.16), w - 40 - i * 12, 2.4); return; } x.fillStyle = c.edge; x.fillRect(0, 0, w, h * 0.19); x.fillRect(0, h * 0.81, w, h * 0.19); if (M.hamon) { x.fillStyle = c.steel; x.fillRect(0, 0, w, h * 0.3); x.fillStyle = c.edge; x.beginPath(); x.moveTo(0, h); for (let i = 0; i <= 44; i++) x.lineTo(i / 44 * w, h * (0.66 + 0.06 * Math.sin(i * 1.4))); x.lineTo(w, h); x.fill(); }
+      if (M.fuller) { x.fillStyle = shade(c.steel, lum(c.steel) < 0.2 ? 0 : 0.26); if (lum(c.steel) < 0.2) x.fillStyle = c.edge; x.fillRect(6, h * 0.44, w * 0.74, h * 0.12); } if (M.veins) { x.fillStyle = tint(c.steel, 0.6); x.fillRect(0, h * 0.47, w * 0.94, h * 0.06); x.strokeStyle = tint(c.steel, 0.6); x.lineWidth = 3; for (let i = 0; i < 7; i++) for (const q of [1, -1]) { x.beginPath(); x.moveTo((0.12 + i * 0.11) * w, h / 2); x.lineTo((0.2 + i * 0.11) * w, h * (0.5 + q * 0.32)); x.stroke(); } } },
+    sheath(x, w, h, d) { const c = d.cols, b = c.grip; x.fillStyle = b; x.fillRect(0, 0, w, h); x.fillStyle = lum(b) < 0.14 ? tint(b, 0.24) : shade(b, 0.26); for (const y of [0.24, 0.76]) for (let i = 0; i < w; i += 12) x.fillRect(i, h * y - 1.5, 7, 3); if (d.lock === 'star') { x.fillStyle = c.trim; for (let i = 0; i < 9; i++) { x.beginPath(); const X = (0.14 + i * 0.09) * w, q = h * 0.13; x.moveTo(X - q, h / 2); x.lineTo(X, h / 2 - q); x.lineTo(X + q, h / 2); x.lineTo(X, h / 2 + q); x.fill(); } } },
     badge(x, w, h, d) { x.fillStyle = WHITE; x.fillRect(0, 0, w, h); icon(x, d.icon || 'star', w / 2, h / 2, w * 0.86, lum(d.cols.second) > 0.7 ? (lum(d.cols.main) > 0.7 ? INK : d.cols.main) : d.cols.second); },
     pat(x, w, h, d) { x.fillStyle = d.cols.main; x.fillRect(0, 0, w, h); if (d.pat && d.pat.k === 'tile') tiles(x, 0, 0, w, h, d.pat.i, d.pat.col, 40); },
     cap(x, w, h, d) { const c = d.cols, k = d.cap || { k: 'plain' }, m = w / 2, disc = (r, col) => { x.fillStyle = col; x.beginPath(); x.arc(m, m, r, 0, TAU); x.fill(); }; x.fillStyle = c.cap || c.second; x.fillRect(0, 0, w, h);
@@ -219,6 +245,13 @@ export function makeGear(ctx) {
     const sideOf = E => E && E.p[0] > 0 ? 'L' : 'R', ears = L || R ? {} : null; for (const E of [L, R]) if (E) ears[sideOf(E)] = E;
     H = new HeadFit({ skin: join(join(skin, L), R), hair: part(kids.Hair), ears, eyes, points });
   }
+  // the named points on her head now, her left always the side it is on
+  function fitPoints() { const o = {}; if (head) for (const k of head.children) if (/^Fit[A-Z]/.test(k.name)) { const x = -k.position.x / hs, n = /Left$|Right$/.test(k.name) ? k.name.replace(/Left$|Right$/, x > 0 ? 'Left' : 'Right') : k.name; o[n] = [x, k.position.y / hs, -k.position.z / hs]; } return o; }
+  const pointsKey = () => { let s = ''; if (head) for (const k of head.children) if (/^(Fit[A-Z]|EarLeft|EarRight)/.test(k.name)) s += k.name + k.visible + k.position.toArray().map(v => v.toFixed(4)) + (k.isMesh ? k.geometry.id + '.' + k.geometry.attributes.position.version + k.scale.toArray().map(v => v.toFixed(3)) + k.quaternion.toArray().map(v => v.toFixed(3)) : ''); return s; };
+  // her ears moved: the earrings go along at once, the rest is fitted again when they stand still
+  let earsWas = '', earsStill = -1; function followEars(dt) { if (!head || !H) return; const k = pointsKey(); if (k !== earsWas) { const first = earsWas === null; earsWas = k; if (first) return; earsStill = 0; const P = fitPoints(); if (P.FitLobeLeft) H.lobe.L = P.FitLobeLeft; if (P.FitLobeRight) H.lobe.R = P.FitLobeRight; if (P.FitEarLeft) H.ear.L = P.FitEarLeft; if (P.FitEarRight) H.ear.R = P.FitEarRight; if (cur.earrings) put('earrings', cur.earrings); return; } if (earsStill >= 0 && (earsStill += dt || 0.016) > 0.25) { earsStill = -1; refit(); } }
+  function refit() { if (!head) return; const h = hats(); if (h && h.design) loosen(); readAny(); for (const k of ['sound', 'eyewear', 'earrings']) if (cur[k]) put(k, cur[k]); press(); }
+  const readAny = () => { if (head.children.some(k => k.name === 'Hair') || !(C() && C().CH)) readParts(); else readHead(); earsWas = null; };
   function readHead() {
     const c = C(), G = head.geometry, P = G.attributes.position, U = G.attributes.uv, I = G.index.array, n = P.count, CH = c && c.CH; hs = CH ? CH.headSize || 1 : 1; hairFrom = n;
     if (CH && CH.hair && CH.hair.on) { const u = U.getX(n - 1), v = U.getY(n - 1); while (hairFrom > 0 && U.getX(hairFrom - 1) === u && U.getY(hairFrom - 1) === v) hairFrom--; }
@@ -226,13 +259,17 @@ export function makeGear(ctx) {
     const A = [], B = []; for (let t = 0; t < I.length; t += 3) (I[t] < hairFrom ? A : B).push(I[t], I[t + 1], I[t + 2]);
     // the studio lays the face out on a sheet: her eyes sit 78 to the side of its middle, a stud is about 292 of its points
     let eyes = null; if (CH && c.FACE && c.FACE.eye) { const e = c.FACE.eye; eyes = { x: 0.267 * (e.x || 1), y: 0.665 - (e.y || 0) / 292, w: 0.42, h: 0.26 }; }
-    const part = q => ({ p, idx: q }); H = new HeadFit({ skin: part(A), hair: B.length ? part(B) : null, eyes });
+    // ears of her own (ears.js: children EarLeft and EarRight) and fitting points, wherever their sliders have put them
+    const part = q => ({ p, idx: q }), kids = {}, v = new THREE.Vector3(), ear = m => { if (!m || !m.geometry || !m.visible) return null; const Q = m.geometry.attributes.position, o = new Float32Array(Q.count * 3); m.updateMatrix(); for (let i = 0; i < Q.count; i++) { v.fromBufferAttribute(Q, i).applyMatrix4(m.matrix); o[i * 3] = -v.x / hs; o[i * 3 + 1] = v.y / hs; o[i * 3 + 2] = -v.z / hs; } return { p: o, idx: m.geometry.index ? Array.from(m.geometry.index.array) : Array.from({ length: Q.count }, (_, i) => i) }; };
+    head.children.forEach(k => { if (k.name) kids[k.name] = k; }); const E = [ear(kids.EarLeft), ear(kids.EarRight)].filter(Boolean), ears = E.length ? {} : null; for (const e of E) ears[e.p[0] > 0 ? 'L' : 'R'] = e;
+    const all = [part(A), ...E].reduce((a, b) => { const n = a.p.length / 3, o = new Float32Array(a.p.length + b.p.length); o.set(a.p); o.set(b.p, a.p.length); return { p: o, idx: a.idx.concat(b.idx.map(i => i + n)) }; });
+    H = new HeadFit({ skin: all, hair: B.length ? part(B) : null, ears, eyes, points: fitPoints() });
   }
 
   // ---------- on and off ----------
   const cur = {}, on = {}, built = new Map();   // cur: what she wears by kind; on: what hangs on her now
   function make(d) {
-    if (PLACE[d.dept] === 'body') return makeOnBody(d);
+    if (PLACE[d.dept] !== 'head') return makeOnBody(d);
     const lobes = d.dept === 'earrings' ? lobesNow(d) : null, key = JSON.stringify(d) + state.texLook + (H && H.key || (H && (H.key = Math.random()))) + JSON.stringify(lobes), old = built.get(key); if (old) { built.delete(key); built.set(key, old); return old; }
     const f = d.fit || {}, HH = Object.assign(Object.create(H), { eye: { ...H.eye, y: H.eye.y + (d.dept === 'eyewear' ? (f.up || 0) / 100 : 0) }, fit: f, lobes }), o = DEPTS[d.dept].build({ ...d, size: (d.size || 1) * (1 + (f.size || 0) / 100) }, HH), P = picture(d, new Set(o.kit.parts.concat(o.swing ? o.swing.kit.parts : []).map(q => q.cell.at).filter(Boolean))), fwd = (f.out || 0) / 100;
     const m = p => [-p[0] * hs, p[1] * hs, -(p[2] + fwd) * hs], mn = n => [-n[0], n[1], -n[2]], geo = o.kit.bake(P.cells, P.rects, m, mn), out = { key, geo, tex: texture(P.cv), press: o.press || [], box: o.box, up: o.up, low: o.low };
@@ -241,30 +278,62 @@ export function makeGear(ctx) {
     return remember(key, out);
   }
   function remember(key, out) {
-    built.set(key, out); if (built.size > 14) for (const [k, b] of built) { if (Object.values(on).some(w => w.b === b)) continue; built.delete(k); b.geo.dispose(); b.tex.dispose(); if (b.swing) b.swing.forEach(s => s.geo.dispose()); if (b.lens) { b.lens.dispose(); b.lensTex.dispose(); } break; }
+    built.set(key, out); if (built.size > 14) for (const [k, b] of built) { if (Object.values(on).some(w => w.b === b)) continue; built.delete(k); b.geo.dispose(); b.tex.dispose(); if (b.strap) b.strap.dispose(); if (b.swing) b.swing.forEach(s => s.geo.dispose()); if (b.lens) { b.lens.dispose(); b.lensTex.dispose(); } break; }
     return out;
   }
   // where earrings hang: the lobes, on top of her hair if it covers them, below a headphone's cup
   function lobesNow(d) {
     const f = d.fit || {}, S = on.sound, out = {}; for (const [k, sg] of [['L', 1], ['R', -1]]) { const n = H.lobe[k], E = H.ear[k], z = n ? n[2] : E[2] + 0.1; let y = n ? n[1] : H.eye.y - 0.27; if (S && S.b.low !== undefined) y = Math.min(y, S.b.low + 0.03); y += (f.up || 0) / 100;
-      const B = H.side(sg, false), A = H.side(sg, true), q = (M, r) => M.around(-sg * z, y - 0.05, r), b = q(B, 0.05), a = q(A, 0.12), skin = n && !(S && S.b.low !== undefined) ? Math.abs(n[0]) : b.length ? b[b.length >> 1] : H.half * 0.92, hair = a.length ? a[Math.floor(a.length * 0.85)] : skin; out[k] = [sg * +(Math.max(skin, hair) + 0.02 + (f.out || 0) / 100).toFixed(3), +y.toFixed(3), +z.toFixed(3)]; }
+      const B = H.side(sg, false), A = H.side(sg, true), q = (M, r) => M.around(-sg * z, y - 0.05, r), b = q(B, 0.05), a = q(A, 0.12), skin = n && !(S && S.b.low !== undefined && y < n[1] - 0.04) ? Math.abs(n[0]) : b.length ? b[b.length >> 1] : H.half * 0.92, hair = a.length ? a[Math.floor(a.length * 0.85)] : skin; out[k] = [sg * +(Math.max(skin, hair) + 0.02 + (f.out || 0) / 100).toFixed(3), +y.toFixed(3), +z.toFixed(3)]; }
     return out;
   }
   // a necklace: laid on her as she is now, carried by the bones under it
   const BODY = ctx.body && ctx.morphed ? makeBody(ctx) : null;
+  const met = p => [p[0] * U, p[1] * U, p[2] * U];
+  // each group of a kit is carried by the bones under its spot
+  function rig(geo, at, S, ok, blend) { const G = geo.userData.group, n = G.length, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), W = at.map(() => null); for (let i = 0; i < n; i++) { const w = W[G[i]] || (W[G[i]] = blend ? blend(at[G[i]], S.weights(at[G[i]], ok)) : S.weights(at[G[i]], ok)); for (let k = 0; k < w.length && k < 4; k++) { si[i * 4 + k] = w[k][0]; sw[i * 4 + k] = w[k][1]; } }
+    geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); return geo; }
+  const inHand = () => !(ctx.sword && ctx.sword()) || ctx.sword().inHand(), boneAt = n => ctx.body.skeleton.bones.indexOf(ctx.B(n)), TORSO = n => !/arm|hand|leg|foot|toes|head|booty/i.test(n);
   function makeOnBody(d) {
-    const S = BODY.measure(), key = JSON.stringify(d) + state.texLook + S.key, old = built.get(key); if (old) { built.delete(key); built.set(key, old); return old; }
-    const o = DEPTS[d.dept].build(d, S), P = picture(d, new Set(o.kit.parts.map(q => q.cell.at).filter(Boolean))), geo = o.kit.bake(P.cells, P.rects, p => [p[0] * U, p[1] * U, p[2] * U]), G = geo.userData.group, n = G.length, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), W = o.at.map(() => null);
-    for (let i = 0; i < n; i++) { const w = W[G[i]] || (W[G[i]] = S.weights(o.at[G[i]])); for (let k = 0; k < w.length; k++) { si[i * 4 + k] = w[k][0]; sw[i * 4 + k] = w[k][1]; } }
-    geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); return remember(key, { key, body: S.key, geo, tex: texture(P.cv), press: [] });
+    const where = PLACE[d.dept], held = where === 'sword' && inHand(), S = held ? null : BODY.measure(), key = JSON.stringify(d) + state.texLook + (held ? 'hand' : S.key), old = built.get(key); if (old) { built.delete(key); built.set(key, old); return old; }
+    const o = DEPTS[d.dept].build(d, S, { back: !held }), P = picture(d, new Set(o.kit.parts.concat(o.strap ? o.strap.parts : []).map(q => q.cell.at).filter(Boolean))), geo = o.kit.bake(P.cells, P.rects, met), out = { key, body: held ? null : S.key, geo, tex: texture(P.cv), press: [], held };
+    if (where === 'body') rig(geo, o.at, S);
+    if (o.strap) { const hip = boneAt('hips'), near = p => (o.A ? Math.min(Math.hypot(...sub(p, o.A)), Math.hypot(...sub(p, o.B))) : 9); out.strap = rig(o.strap.bake(P.cells, P.rects, met), o.at, S, TORSO, (p, w) => { const k = 1 - ss(0.05, 0.7, near(p)); if (k <= 0) return w; const m = new Map(w.map(([j, q]) => [j, q * (1 - k)])); m.set(hip, (m.get(hip) || 0) + k); const L = [...m].sort((a, b) => b[1] - a[1]).slice(0, 4), t = L.reduce((a, b) => a + b[1], 0); return L.map(([j, q]) => [j, q / t]); }); }
+    if (o.A) Object.assign(out, { A: met(o.A), B: met(o.B), out: o.out, probes: o.probes.map(met) }); return remember(key, out);
   }
+  const outlined = (geo, m, to) => { const mesh = new THREE.Mesh(geo, m), ol = new THREE.Mesh(geo, lineMat(OUTLINE)); mesh.castShadow = true; ol.userData.isOutline = true; ol.visible = outlineOn(); mesh.add(ol); to.add(mesh); return mesh; };
+  const hang = m => { const B = ctx.body; m.bind(B.skeleton, B.bindMatrix); m.frustumCulled = false; m.position.copy(B.position); m.quaternion.copy(B.quaternion); m.scale.copy(B.scale); B.parent.add(m); return m; };
+  const skinned = (geo, m, dept) => { const mesh = hang(new THREE.SkinnedMesh(geo, m)), ol = hang(new THREE.SkinnedMesh(geo, lineMat(OUTLINE))); mesh.castShadow = true; mesh.userData.gear = dept; ol.userData.isOutline = true; ol.visible = outlineOn(); return [mesh, ol]; };
+  // a group that rides a bone, in her rest space
+  const ride = bone => { const g = new THREE.Group(), i = boneAt(bone); g.applyMatrix4(ctx.body.skeleton.boneInverses[i].clone().multiply(ctx.body.bindMatrix)); ctx.B(bone).add(g); return g; };
   function putOnBody(dept, d) {
-    strip(dept); if (!d) return; const b = make(d), B = ctx.body, hang = m => { m.bind(B.skeleton, B.bindMatrix); m.frustumCulled = false; m.position.copy(B.position); m.quaternion.copy(B.quaternion); m.scale.copy(B.scale); B.parent.add(m); return m; };
-    const mesh = hang(new THREE.SkinnedMesh(b.geo, mat(b.tex))), ol = hang(new THREE.SkinnedMesh(b.geo, lineMat(OUTLINE))); mesh.name = DEPTS[dept].name; mesh.castShadow = true; mesh.userData.gear = dept; ol.userData.isOutline = true; ol.visible = outlineOn(); on[dept] = { b, mesh, also: [ol], d };
+    strip(dept); if (!d) return; const b = make(d), where = PLACE[dept], m = mat(b.tex); let w;
+    if (where === 'body') { const [mesh, ol] = skinned(b.geo, m, dept); w = { b, mesh, also: [ol], d }; }
+    else { const also = b.strap ? skinned(b.strap, m, dept) : [];
+      if (where === 'hip') { const g = ride('hips'), pivot = new THREE.Group(); pivot.position.set(...b.A); g.add(pivot); const mesh = outlined(b.geo, m, pivot); mesh.position.set(...b.A).negate(); w = { b, mesh: g, also, d, bag: thigh(b, g, pivot) }; }
+      else if (b.held) { const g = new THREE.Group(), h = 'hand.R', z = new THREE.Vector3(0, 0.28, 1).normalize(), x = new THREE.Vector3(0, 1, 0).addScaledVector(z, -z.y).normalize(), y = new THREE.Vector3().crossVectors(z, x); g.matrixAutoUpdate = false; const M4 = new THREE.Matrix4().makeBasis(x, y, z).setPosition(fist()); g.userData.base = ctx.body.skeleton.boneInverses[boneAt(h)].clone().multiply(ctx.body.bindMatrix).multiply(M4); g.matrix.copy(g.userData.base); ctx.B(h).add(g); outlined(b.geo, m, g); w = { b, mesh: g, also, d, hand: 0 }; }
+      else { const g = ride('chest'); outlined(b.geo, m, g); w = { b, mesh: g, also, d }; } }
+    w.mesh.name = where === 'sword' ? 'GearSword' : DEPTS[dept].name; w.mesh.userData.gear = dept; on[dept] = w;
   }
+  // the middle of her right fist, in her rest space
+  let fistAt = null; function fist() { if (fistAt) return fistAt; const S = BODY.measure(), c = [0, 0, 0]; let n = 0; const h = ctx.B('hand.R').name; for (let i = 0; i < S.P.length / 3; i++) if (S.dom(i) === h) { for (let k = 0; k < 3; k++) c[k] += S.P[i * 3 + k]; n++; } return fistAt = new THREE.Vector3(...c.map(v => v / n * U)); }
+  // a bag hangs from its two rings: it swings a little by itself, and her thigh pushes it out of the way
+  function thigh(b, g, pivot) {
+    const S = BODY.measure(), V = a => new THREE.Vector3(...a), A = V(b.A), j0 = V(met(S.rest('upper_leg.R'))), j1 = V(met(S.rest('lower_leg.R'))), axis = V(b.B).sub(A).normalize(), probes = b.probes.map(V), sgn = new THREE.Vector3().crossVectors(axis, probes[0].clone().sub(A)).dot(V(b.out)) > 0 ? 1 : -1, seg = new THREE.Line3(j0, j1), q = new THREE.Vector3(), ds = [], leg = ctx.B('upper_leg.R').name;
+    for (let i = 0; i < S.P.length / 3; i++) if (S.dom(i) === leg) { q.set(S.P[i * 3], S.P[i * 3 + 1], S.P[i * 3 + 2]).multiplyScalar(U); ds.push(q.distanceTo(seg.closestPointToPoint(q, true, new THREE.Vector3()))); } ds.sort((a, b) => a - b); const r = ds.length ? ds[Math.floor(ds.length * 0.8)] : 0.1, room = probes.map(p => Math.min(r, p.distanceTo(seg.closestPointToPoint(p, true, new THREE.Vector3())) - 0.004));
+    return { g, pivot, A, axis, sgn, probes, room, ang: 0, v: 0, seg: new THREE.Line3(), a: new THREE.Vector3(), b: new THREE.Vector3(), p: new THREE.Vector3(), c: new THREE.Vector3(), q: new THREE.Quaternion(), y: null, hip: ctx.B('upper_leg.R'), knee: ctx.B('lower_leg.R') };
+  }
+  function swingBag(dt) {
+    const w = on.purses, s = w && w.bag; if (!s || !s.g.parent) return; s.g.updateWorldMatrix(true, false); s.hip.getWorldPosition(s.a); s.knee.getWorldPosition(s.b); s.g.worldToLocal(s.a); s.g.worldToLocal(s.b); s.seg.set(s.a, s.b); let least = 0;
+    for (let k = 0; k <= 18; k++) { const ang = s.sgn * k * 0.09; s.q.setFromAxisAngle(s.axis, ang); least = ang; if (s.probes.every((o, i) => { s.p.copy(o).sub(s.A).applyQuaternion(s.q).add(s.A); s.seg.closestPointToPoint(s.p, true, s.c); return s.p.distanceTo(s.c) >= s.room[i]; })) break; }
+    // a soft spring back to hanging straight, pushed by her steps, never into her
+    const h = Math.min(0.033, dt || 0); s.p.copy(s.A).applyMatrix4(s.g.matrixWorld); if (h && s.y !== null) { const vy = cl((s.p.y - s.y) / h, -3, 3); s.v += ((least - s.ang) * 160 - s.v * 11 + s.sgn * Math.max(0, (s.vy || 0) - vy) * 9) * h; s.vy = vy; s.ang += s.v * h; } s.y = s.p.y; if ((s.ang - least) * s.sgn < 0) { s.ang = least; s.v *= 0.3; } if (!h) s.ang = least; s.pivot.quaternion.setFromAxisAngle(s.axis, s.ang);
+  }
+  // the hand grows with her hand size; a sword keeps its own
+  function holdSword() { const w = on.back; if (!w) return; if (w.b.held !== inHand()) { put('back', cur.back); return; } if (w.hand === undefined) return; const h = (ctx.pose && ctx.pose.hands) || 1; if (w.hand !== h) { w.hand = h; w.mesh.matrix.copy(w.mesh.userData.base).multiply(new THREE.Matrix4().makeScale(1 / h, 1 / h, 1 / h)); w.mesh.matrixWorldNeedsUpdate = true; } }
   function strip(dept) { const w = on[dept]; if (!w) return; for (const q of [w.mesh, ...(w.also || [])]) { q.parent && q.parent.remove(q); q.traverse(o => o.material && o.material.dispose()); } delete on[dept]; if (dept === 'sound' || w.b.press.length) loosen(); }
   function put(dept, d) {
-    if (PLACE[dept] === 'body') return BODY && putOnBody(dept, d);
+    if (PLACE[dept] !== 'head') return BODY && putOnBody(dept, d);
     if (PLACE[dept] !== 'head' || !head) return; strip(dept); if (!d) return; const b = make(d), mesh = new THREE.Mesh(b.geo, mat(b.tex)); mesh.name = DEPTS[dept].name; mesh.castShadow = true; mesh.userData.gear = dept;
     head.add(mesh); const s = new THREE.Vector3(); head.updateWorldMatrix(true, true); mesh.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), s);
     const ol = new THREE.Mesh(b.geo, lineMat(OUTLINE / Math.max(1e-4, s.x))); ol.userData.isOutline = true; ol.visible = outlineOn(); mesh.add(ol);
@@ -293,7 +362,7 @@ export function makeGear(ctx) {
   }
 
   // the studio's new head (every time her head, face, hair or accessories change); hats come after this
-  function attach(m) { for (const k of Object.keys(on)) if (PLACE[k] === 'head') { const w = on[k]; w.mesh.traverse(o => o.material && o.material.dispose()); delete on[k]; } if (pressed) { pressed.g.dispose(); pressed = null; } head = m && m.isMesh ? m : null; if (!head) return; orig = head.geometry; rev++; if (head.children.some(k => /^(Hair|EarLeft|EarRight|Fit[A-Z]\w*)$/.test(k.name))) readParts(); else readHead(); for (const k of ['sound', 'eyewear', 'earrings']) if (cur[k]) try { put(k, cur[k]); } catch (e) { console.warn('gear', k, e); } }
+  function attach(m) { for (const k of Object.keys(on)) if (PLACE[k] === 'head') { const w = on[k]; w.mesh.traverse(o => o.material && o.material.dispose()); delete on[k]; } if (pressed) { pressed.g.dispose(); pressed = null; } head = m && m.isMesh ? m : null; if (!head) return; orig = head.geometry; rev++; readAny(); for (const k of ['sound', 'eyewear', 'earrings']) if (cur[k]) try { put(k, cur[k]); } catch (e) { console.warn('gear', k, e); } }
   const hats = () => ctx.hats && ctx.hats();
   const redo = dept => { put(dept, cur[dept]); if (dept === 'sound' && cur.earrings) put('earrings', cur.earrings); const h = hats(); if (h && h.design) h.refresh(); press(); };
   // the studio's own piece of that kind makes way
@@ -309,6 +378,8 @@ export function makeGear(ctx) {
       finally { try { if (ears) put('sound', cur.sound); put(it.dept, cur[it.dept]); if (both) put('eyewear', cur.eyewear); if (hat) h.wear(hat); press(); } catch (e) { console.warn(e); } } });
   }
   function framing(it) {
+    if (PLACE[it.dept] === 'hip') { const g = on.purses.bag, c = g.pivot.getWorldPosition(new THREE.Vector3()), b = on.purses.b, m = new THREE.Vector3(...b.A).add(new THREE.Vector3(...b.B)).multiplyScalar(0.5), k = b.geo.boundingBox.getCenter(new THREE.Vector3()).sub(new THREE.Vector3(...b.A)); void m; swingBag(0); c.add(k); return { kind: 'gear', at: c, size: 0.52, yaw: -0.72, pitch: 0.08 }; }
+    if (PLACE[it.dept] === 'sword') { const w = on.back, c = new THREE.Vector3(); w.mesh.updateWorldMatrix(true, true); const k = w.b.geo.boundingBox, a = k.getCenter(c).applyMatrix4(w.mesh.matrixWorld); if (w.b.held) return { kind: 'gear', at: a, size: 1.02, yaw: -1.25, pitch: 0.06 }; return { kind: 'gear', at: a, size: 1.15, yaw: 2.75, pitch: 0.06 }; }
     if (PLACE[it.dept] === 'body') { const c = ctx.B('chest').getWorldPosition(new THREE.Vector3()), long = ['medal', 'pass', 'tags', 'tassel', 'pendant'].includes(it.design.model); c.y += long ? 0.16 : 0.19; c.z += 0.1; return { kind: 'gear', at: c, size: long ? 0.56 : 0.48, yaw: 0.3, pitch: 0.06 }; }
     head.updateWorldMatrix(true, true); if (it.dept === 'earrings') { swingAll(0); const a = on.earrings.b.swing ? on.earrings.b.swing[0].at : null, L = lobesNow(it.design).L, p = new THREE.Vector3(a ? a[0] : -L[0] * hs, (L[1] - 0.12) * hs, -(L[2] + 0.1) * hs).applyMatrix4(head.matrixWorld), z = new THREE.Vector3().setFromMatrixScale(head.matrixWorld).x * hs; return { kind: 'gear', at: p, size: 1.05 * z, yaw: 0.85, pitch: 0.03 }; }
     const w = on[it.dept], up = w.b.up, V = (x, y, z) => new THREE.Vector3(-x * hs, y * hs, -z * hs).applyMatrix4(head.matrixWorld), s = new THREE.Vector3(); head.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), s); const k = s.x * hs;
@@ -319,7 +390,7 @@ export function makeGear(ctx) {
   // ---------- Fine-tune: a few sliders for what she wears ----------
   let timer = 0, UI = null; const later = dept => { clearTimeout(timer); timer = setTimeout(() => { if (cur[dept]) redo(dept); }, 90); };
   function buildUI(host, slider, pills) {
-    UI = {}; const f = v => v > 0 ? '+' + v : v, S = { eyewear: [['size', 'Size', -20, 25], ['up', 'Up and down', -20, 25], ['out', 'Forward', -4, 12]], sound: [['size', 'Size', -20, 25], ['up', 'Up and down', -20, 25]], earrings: [['size', 'Size', -30, 40], ['up', 'Up and down', -20, 20], ['out', 'Out', -10, 10]], necklaces: [['size', 'Size', -30, 40], ['long', 'Length', -12, 30]] };
+    UI = {}; const f = v => v > 0 ? '+' + v : v, S = { eyewear: [['size', 'Size', -20, 25], ['up', 'Up and down', -20, 25], ['out', 'Forward', -4, 12]], sound: [['size', 'Size', -20, 25], ['up', 'Up and down', -20, 25]], earrings: [['size', 'Size', -30, 40], ['up', 'Up and down', -20, 20], ['out', 'Out', -10, 10]], necklaces: [['size', 'Size', -30, 40], ['long', 'Length', -12, 30]], purses: [['size', 'Size', -30, 40], ['low', 'Lower', -30, 40]], back: [['size', 'Size', -30, 40]] };
     for (const [dept, L] of Object.entries(S)) { const box = el('div', { class: 'wb-group' }, el('span', { class: 'g-field-label', textContent: DEPTS[dept].label })), rows = el('div'); box.append(rows); host.append(box); UI[dept] = { box, r: {} };
       if (dept === 'eyewear' && pills) { const h = el('div'); rows.append(h); UI.up = { host: h, b: pills(h, [['eyes', 'On her eyes'], ['up', 'On her head']], 'eyes', v => { const d = cur.eyewear; if (!d) return; d.up = v === 'up' ? 1 : 0; redo('eyewear'); }) }; }
       for (const [k, label, a, b] of L) UI[dept].r[k] = slider(rows, label, a, b, 0, f, v => { const d = cur[dept]; if (!d || ((d.fit || {})[k] || 0) === v) return; d.fit = Object.assign({}, d.fit, { [k]: v }); later(dept); }); }
@@ -338,9 +409,9 @@ export function makeGear(ctx) {
   }
   let bodyWas = '', still = 0;
   // her shape or her clothes changed: what lies on her is laid again, once they stand still
-  function followBody(dt) { const L = Object.keys(on).filter(k => PLACE[k] === 'body'); if (!L.length) return; const k = BODY.key(); if (k !== bodyWas) { bodyWas = k; still = 0; return; } still += dt || 0.016; if (still < 0.2) return; for (const q of L) if (on[q].b.body !== k) try { put(q, cur[q]); } catch (e) { console.warn('gear', q, e); on[q] && (on[q].b.body = k); } }
+  function followBody(dt) { const L = Object.keys(on).filter(k => PLACE[k] !== 'head' && on[k].b.body); if (!L.length) return; const k = BODY.key(); if (k !== bodyWas) { bodyWas = k; still = 0; fistAt = null; return; } still += dt || 0.016; if (still < 0.2) return; for (const q of L) if (on[q].b.body !== k) try { put(q, cur[q]); } catch (e) { console.warn('gear', q, e); on[q] && (on[q].b.body = k); } }
 
-  let lookWas = null; const tick = dt => { swingAll(dt); followBody(dt);
+  let lookWas = null; const tick = dt => { followEars(dt); swingAll(dt); swingBag(dt); holdSword(); followBody(dt);
     if (state.texLook !== lookWas) { lookWas = state.texLook; for (const k of Object.keys(cur)) if (on[k]) redo(k); }
     { const e = on.eyewear; if (e && e.mesh.position.y < -0.04 * hs && e.b.press.length) e.mesh.position.y = -0.04 * hs; }   // goggles stay on her eyes under a hat: their strap goes in under it
     if (head && head.geometry !== tick.seen) { if (!pressed || head.geometry !== pressed.g) { if (pressed) { pressed.g.dispose(); pressed = null; } press(); } tick.seen = head.geometry; }   // a hat went on or came off
@@ -349,5 +420,5 @@ export function makeGear(ctx) {
   return { depts: Object.keys(DEPTS), has: k => !!DEPTS[k], kinds: k => DEPTS[k].kinds, item, find, wear, takeOff, isOn, attach, press, tick, shootBatch, buildUI, load, on, get rev() { return rev; }, get worn() { return cur; }, get fit() { return H; }, make,
     sub: it => ({ clear: 'Glasses', shades: 'Shades', goggles: 'Goggles', hoops: 'Hoops', drops: 'Drops', studs: 'Studs', pendant: 'Pendant', chain: 'Chain', beads: 'Beads', choker: 'Choker' })[it.kind] || DEPTS[it.dept].label,
     random: async (dept, col) => { const it = find(dept, Math.floor(Math.random() * 20000), 1, { col }).items[0]; await wear(it); return it; },
-    exportGear: () => Object.keys(cur).length ? JSON.parse(JSON.stringify(cur)) : null, importGear: async g => { takeOff(); for (const [k, d] of Object.entries(g || {})) if (d && d.kind === 'grug-gear' && DEPTS[k] && DEPTS[k].models[d.model]) await wear(d); } };
+    swordInHand: () => !!(on.back && on.back.b.held), exportGear: () => Object.keys(cur).length ? JSON.parse(JSON.stringify(cur)) : null, importGear: async g => { takeOff(); for (const [k, d] of Object.entries(g || {})) if (d && d.kind === 'grug-gear' && DEPTS[k] && DEPTS[k].models[d.model]) await wear(d); } };
 }
