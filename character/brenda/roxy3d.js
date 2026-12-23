@@ -170,10 +170,32 @@ export function makeRoxy3D(ctx) {
         const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z) || 1; let d = 0; for (let q = 0; q < 3; q++) { const j = Tw[i * 3 + q]; for (let k = 0; k < 3; k++) { const s3 = bt[j * 3 + k] * 3, w = bb[j * 3 + k] / 3; d += w * (x * refN[s3] + y * refN[s3 + 1] + z * refN[s3 + 2]) / l; } }
         if (d > -0.35) keep.push(i); }
         if (keep.length < t) { T2 = new Uint16Array(keep.length * 3); Tw2 = new Uint16Array(keep.length * 3); keep.forEach((i, q) => { for (let k = 0; k < 3; k++) { T2[q * 3 + k] = T[i * 3 + k]; Tw2[q * 3 + k] = Tw[i * 3 + k]; } }); } }
-      return { name, m, n, v, dropped: t - T2.length / 3, P, bt, bb, inv, uv, T: T2, Tw: Tw2, J, W, tgt, edge, arm, st, nb: new Uint16Array(list) };
+      const g = { name, m, n, v, dropped: t - T2.length / 3, P, bt, bb, inv, uv, T: T2, Tw: Tw2, J, W, tgt, edge, arm, st, nb: new Uint16Array(list) };
+      g.pit = new Float32Array(n); for (let i = 0; i < n; i++) g.pit[i] = arm[i] === 2 ? 1.6 : 0; for (let r = 0; r < 6; r++) spread(g, g.pit, 0.27);     // round the armholes
+      mend(g); return g;
     })();
     files.set(name, p); p.then(g => files.set(name, g)).catch(() => files.delete(name));
     return p;
+  }
+  const spread = (g, f, by) => { const v = f.slice(); for (let i = 0; i < g.n; i++) for (let q = g.st[i]; q < g.st[i + 1]; q++) v[i] = Math.max(v[i], f[g.nb[q]] - by); f.set(v); };
+  // a few loose triangles under the arms take their colour from some far corner of the picture: they get their neighbour's
+  function mend(g) {
+    const nt = g.T.length / 3, par = Array.from({ length: g.v }, (_, i) => i), f = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; }, seen = new Map();
+    for (let i = 0; i < g.v; i++) { const k = g.inv[i] + '|' + Math.round(g.uv[i * 2] * 2048) + '|' + Math.round(g.uv[i * 2 + 1] * 2048); if (seen.has(k)) par[f(i)] = f(seen.get(k)); else seen.set(k, i); }
+    for (let t = 0; t < nt; t++) { par[f(g.T[t * 3 + 1])] = f(g.T[t * 3]); par[f(g.T[t * 3 + 2])] = f(g.T[t * 3]); }
+    const size = new Map(), isle = t => f(g.T[t * 3]); for (let t = 0; t < nt; t++) size.set(isle(t), (size.get(isle(t)) || 0) + 1);
+    const arms = []; for (let i = 0; i < g.n; i++) if (g.pit[i] > 0.7) arms.push(i * 3); const under = j => arms.some(i => Math.abs(g.P[i] - g.P[j]) + Math.abs(g.P[i + 1] - g.P[j + 1]) + Math.abs(g.P[i + 2] - g.P[j + 2]) < 0.05);
+    const loose = new Set(); for (let t = 0; t < nt; t++) if (size.get(isle(t)) <= 5 && under(g.Tw[t * 3] * 3)) loose.add(t); if (!loose.size) return;
+    const T = Array.from(g.T), inv = Array.from(g.inv), uv = Array.from(g.uv), edge = new Map(), ek = (a, b) => a < b ? a * 65536 + b : b * 65536 + a;
+    const add = t => { for (let k = 0; k < 3; k++) { const a = g.Tw[t * 3 + k], b = g.Tw[t * 3 + (k + 1) % 3]; edge.set(ek(a, b), t); } }; for (let t = 0; t < nt; t++) if (!loose.has(t)) add(t);
+    for (let again = true; again && loose.size;) { again = false; for (const t of [...loose]) for (let k = 0; k < 3; k++) {
+      const a = g.Tw[t * 3 + k], b = g.Tw[t * 3 + (k + 1) % 3], o = edge.get(ek(a, b)); if (o === undefined) continue;
+      const at = w => { for (let q = 0; q < 3; q++) if (g.Tw[o * 3 + q] === w) return [uv[T[o * 3 + q] * 2], uv[T[o * 3 + q] * 2 + 1]]; }, A = at(a), Z = at(b), mid = [(A[0] + Z[0]) / 2, (A[1] + Z[1]) / 2];
+      [A, Z, mid].forEach((u, q) => { T[t * 3 + (k + q) % 3] = inv.length; inv.push(g.Tw[t * 3 + (k + q) % 3]); uv.push(u[0], u[1]); }); loose.delete(t); add(t); again = true; break; } }
+    for (const t of loose) { let best = 9, u = null; const c = [0, 1, 2].map(k => (g.P[g.Tw[t * 3] * 3 + k] + g.P[g.Tw[t * 3 + 1] * 3 + k] + g.P[g.Tw[t * 3 + 2] * 3 + k]) / 3);       // joined to nothing: the colour of the nearest cloth
+      for (let o = 0; o < nt; o++) if (!loose.has(o)) for (let q = 0; q < 3; q++) { const j = g.Tw[o * 3 + q] * 3, d = Math.hypot(g.P[j] - c[0], g.P[j + 1] - c[1], g.P[j + 2] - c[2]); if (d < best) { best = d; u = [uv[T[o * 3 + q] * 2], uv[T[o * 3 + q] * 2 + 1]]; } }
+      if (u) for (let k = 0; k < 3; k++) { T[t * 3 + k] = inv.length; inv.push(g.Tw[t * 3 + k]); uv.push(u[0], u[1]); } }
+    if (inv.length > 65535) return; g.T = new Uint16Array(T); g.inv = new Uint16Array(inv); g.uv = new Float32Array(uv); g.v = inv.length;
   }
   function even(g, A, rounds, k = 0.5) {     // spread a field of vectors over the cloth
     let a = A, b = new Float32Array(A.length);
@@ -191,17 +213,41 @@ export function makeRoxy3D(ctx) {
     const o = [0, 0, 0, 0, 0], ROUNDS = moved ? 14 : 9;
     for (let r = 0; r < ROUNDS; r++) {
       if (moved && (r === 3 || r === 6 || r === 9)) { const Q = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) Q[i] = P[i] - g.P[i]; const F = even(g, Q, 6); for (let i = 0; i < n * 3; i++) P[i] = g.P[i] + F[i]; }     // round off what the pushes left pointed
-      const N = normalsOf(P, g.Tw), V = new Float32Array(n * 3); let any = false;
-      for (let i = 0; i < n; i++) for (const [S, gap, useArm, rim] of surfaces) { if (rim && g.edge[i] > rim) continue;
-        const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], need = gap === null ? Math.min(g.tgt[i], g.m.base) * 0.85 : gap;
-        if (!S.near(x, y, z, N[i * 3], N[i * 3 + 1], N[i * 3 + 2], useArm ? (g.arm[i] === 1 ? true : null) : null, o)) continue;
-        const e = need - o[3]; if (e <= 0.0003 || o[4] > 0.09) continue; any = true;
-        const c = Math.min(e, 0.04); if (Math.hypot(V[i * 3], V[i * 3 + 1], V[i * 3 + 2]) < c) { V[i * 3] = o[0] * c; V[i * 3 + 1] = o[1] * c; V[i * 3 + 2] = o[2] * c; }
-      }
+      const [V, any] = offs(g, P, surfaces, o, null);
       if (!any && (!moved || r > 9)) break;
       const U = r < ROUNDS - 2 ? even(g, V, 2, 0.4) : V; for (let i = 0; i < n * 3; i++) P[i] += U[i];
     }
+    if (moved) unfold(g, P, surfaces, o);
     return P;
+  }
+  // how far each spot of the cloth has to go to be clear of her and of what is under it
+  function offs(g, P, surfaces, o, only) {
+    const n = g.n, N = normalsOf(P, g.Tw), V = new Float32Array(n * 3); let any = false;
+    for (let i = 0; i < n; i++) { if (only && !only[i]) continue; for (const [S, gap, useArm, rim] of surfaces) { if (rim && g.edge[i] > rim) continue;
+      const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], need = gap === null ? Math.min(g.tgt[i], g.m.base) * 0.85 : gap;
+      if (!S.near(x, y, z, N[i * 3], N[i * 3 + 1], N[i * 3 + 2], useArm ? (g.arm[i] === 1 ? true : null) : null, o)) continue;
+      const e = need - o[3]; if (e <= 0.0003 || o[4] > 0.09) continue; any = true;
+      const c = Math.min(e, 0.04); if (Math.hypot(V[i * 3], V[i * 3 + 1], V[i * 3 + 2]) < c) { V[i * 3] = o[0] * c; V[i * 3 + 1] = o[1] * c; V[i * 3 + 2] = o[2] * c; }
+    } }
+    return [V, any];
+  }
+  // where her sides swell into her arms the pushes from both can turn a few triangles over (a torn-looking edge under the arm):
+  // there, and only there, the cloth moves evenly with what is round it
+  function unfold(g, P, surfaces, o) {
+    const n = g.n, T = g.Tw, A = g.P, w = new Float32Array(n);
+    for (let pass = 0; pass < 10; pass++) {
+      let bad = 0; w.fill(0);
+      for (let t = 0; t < T.length; t += 3) {
+        const a = T[t] * 3, b = T[t + 1] * 3, c = T[t + 2] * 3; let d = 0, l = 0, m = 0;
+        for (let k = 0; k < 3; k++) { const p = (k + 1) % 3, q = (k + 2) % 3, x = (A[b + p] - A[a + p]) * (A[c + q] - A[a + q]) - (A[b + q] - A[a + q]) * (A[c + p] - A[a + p]), y = (P[b + p] - P[a + p]) * (P[c + q] - P[a + q]) - (P[b + q] - P[a + q]) * (P[c + p] - P[a + p]); d += x * y; l += x * x; m += y * y; }
+        if (d < 0.35 * Math.sqrt(l * m) && g.pit[T[t]] > 0.5) { bad++; w[T[t]] = w[T[t + 1]] = w[T[t + 2]] = 1; }
+      }
+      if (!bad) break;
+      for (let r = 0; r < 3; r++) spread(g, w, 0.3); for (let i = 0; i < n; i++) w[i] *= Math.min(1, g.pit[i]);     // three rings round, fading
+      const Q = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) Q[i] = P[i] - A[i];
+      const F = even(g, Q, 6, 0.7); for (let i = 0; i < n; i++) if (w[i]) for (let k = 0; k < 3; k++) P[i * 3 + k] += w[i] * (F[i * 3 + k] - Q[i * 3 + k]);
+      const U = even(g, offs(g, P, surfaces, o, w)[0], 3, 0.5); for (let i = 0; i < n * 3; i++) P[i] += U[i];
+    }
   }
   function toRest(g, P, N) {        // back to the rest pose, with the weights it wears
     const n = g.n, R = new Float32Array(n * 3), M = new Float32Array(n * 3), o = [0, 0, 0, 0];
@@ -312,6 +358,7 @@ export function makeRoxy3D(ctx) {
     const n = c.length; neighbours();
     const lo = [9, 9, 9], hi = [-9, -9, -9], seen = new Uint8Array(n); for (let i = 0; i < G.length; i++) { const a = i % 3; if (G[i] < lo[a]) lo[a] = G[i]; if (G[i] > hi[a]) hi[a] = G[i]; }
     if (legs) for (let i = 0; i < n; i++) if (!isSkin(i) && Math.abs(P[i * 3]) < 0.12 && P[i * 3 + 1] > lo[1] + 0.03 && P[i * 3 + 1] < hi[1] - 0.04) c[i] = 1;     // the strip that joins her thighs, which no painted clothes reach
+    if (!legs) for (let i = 0; i < n; i++) { const x = Math.abs(P[i * 3]), y = P[i * 3 + 1]; if (x > 0.14 && x < 0.26 && y > 1.2 && y < 1.46 && Math.abs(P[i * 3 + 2]) < 0.1) c[i] = 1; }     // where an arm goes into her body, inside the shoulder: always under a sleeve
     for (let s = 0; s < n; s++) { if (weldTo[s] !== s || seen[s] || c[s] > 0.99 || !isSkin(s) || (legs && vArm[s] > 0.1)) continue; const L = [s]; seen[s] = 1; let inside = true;
       for (let q = 0; q < L.length; q++) { const i = L[q]; for (let a = 0; a < 2; a++) if (P[i * 3 + a] < lo[a] + 0.015 || P[i * 3 + a] > hi[a] - 0.015) inside = false; for (const j of bodyNb[i]) if (!seen[j] && c[j] <= 0.99 && isSkin(j)) { seen[j] = 1; L.push(j); if (legs && vArm[j] > 0.1) inside = false; } }
       if (inside) for (const i of L) c[i] = 1; }

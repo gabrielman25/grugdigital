@@ -72,4 +72,8 @@ Made in the accessories task and put in with its script (`add-accessories.py`, n
 - `gear-body.js` measures her with the sliders and her 3D clothes on; a necklace is laid on her again 0.2 s after either stands still.
 - Under an open jacket the necklace is left out where the cloth covers it. Earrings hang below a headphone's cup and go away under a hood.
 - Weak: a long ribbon bends sharply at the medal on the biggest bust; a very long earring can touch the shoulder when the head tilts far.
-- Older, seen again here: with Hips, Waist, Bust, Belly and Thigh all at the end, the varsity jacket has a small torn edge under the arm.
+
+### Under the arms (`roxy3d.js`)
+- `unfold`: on full bodies her sides swell into her sleeves and some cloth triangles turned over. Round the armholes only (`g.pit`), folded spots move evenly with the cloth round them and are pushed off her again.
+- `mend`: a few loose triangles there took their colour from a far corner of the picture; they get their neighbour's.
+- `fillHoles`: the part of an arm that lies inside her shoulder always counts as covered by a top (a painted sleeve showed through a jacket while she ran).
