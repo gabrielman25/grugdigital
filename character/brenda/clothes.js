@@ -200,7 +200,9 @@ export function makeClothes(ctx) {
     const W = getFrame(), A = W.GrugStudio.accessories, E = await W.GrugAcc.engine(), out = {}, targets = [P.acc, P.sec, P.dom, P.light, P.dark];
     const nStart = (A.glasses || []).length;
     for (const [kind, p] of Object.entries(EXTRA_P)) {
-      if (r() > p) { out[kind] = null; continue; }
+      if (r() > p || (kind === 'sound' && ctx.hatOn && ctx.hatOn())) { out[kind] = null; continue; }
+      if (ctx.gear && ctx.gear().has(kind)) {   // the new pieces (gear.js): the one nearest the outfit's colours
+        const L = ctx.gear().find(kind, Math.floor(r() * 5000), 40).items, sc = it => Math.min(...targets.map((t, k) => cdist(it.main, t) + k * 0.015)) + r() * 0.03; out[kind] = L.map(it => [sc(it), it]).sort((a, b) => a[0] - b[0])[0][1]; continue; }
       let best = null, bs = 1e9; const base = Math.floor(r() * 150);
       for (let i = 0; i < 36; i++) {
         const n = (kind === 'eyewear' ? nStart : 0) + base + i, seed = kind + '-' + n; let d = null;
@@ -214,9 +216,10 @@ export function makeClothes(ctx) {
     }
     return out;
   }
+  const frameWorn = k => { try { return !!getFrame().GrugAcc.worn()[k]; } catch (e) { return false; } };
   async function wearExtras(x) {
     const A = getFrame().GrugStudio.accessories;
-    for (const [kind, n] of Object.entries(x)) { try { if (n == null) await A.remove(kind); else await A.wear(kind, n); } catch (e) { console.warn('extra', kind, e); } }
+    for (const [kind, n] of Object.entries(x)) { try { if (ctx.gear && ctx.gear().has(kind)) { if (n) await ctx.gear().wear(n); else { ctx.gear().takeOff(kind); if (frameWorn(kind)) await A.remove(kind); } } else if (n == null) await A.remove(kind); else await A.wear(kind, n); } catch (e) { console.warn('extra', kind, e); } }
     ctx.rebuildHead && ctx.rebuildHead();
   }
   async function surprise(seed) {

@@ -65,7 +65,7 @@ export function makeCatalog(ctx) {
   // made pieces are pictured on her: a few at a time, put on and shot off screen (shootBatch), tiles on screen first
   const shotQ = [], shotCache = new Map(); let shotBusy = false;
   const newOne = it => String(it.n).startsWith('new:');
-  const keyOf = it => it.cat + '|' + it.n;
+  const keyOf = it => it.cat + (it.cat === 'gear' ? ':' + it.dept : '') + '|' + it.n;
   function pumpShots() {
     if (!ready() || sewing()) return;      // somebody waits for new clothes: the pictures wait their turn
     if (shotBusy) return;
@@ -123,7 +123,7 @@ export function makeCatalog(ctx) {
       if (!done && host.offsetParent && r.height !== undefined && r.top < pr.bottom + 400 && cards.length < 600) more();   // only while the grid shows
     }
     function place(it, before) {
-        const pic = el('div', { class: 'wb-pic' }), ic = ICON_OF[it.cat === 'roxy' ? it.slot : it.cat || it.dept], wrap = el('div', { class: 'wb-picwrap' }, pic);
+        const pic = el('div', { class: 'wb-pic' }), ic = ICON_OF[it.cat === 'roxy' ? it.slot : it.cat === 'gear' ? it.dept : it.cat || it.dept], wrap = el('div', { class: 'wb-picwrap' }, pic);
         if (ic) wrap.append(el('span', { class: 'wb-badge', innerHTML: `<i data-g-icon="${ic}"></i>` }));
         const b = el('button', { class: 'wb-card', title: it.name }, wrap, el('span', { class: 'wb-name', textContent: it.name }), el('span', { class: 'wb-sub', textContent: src.sub ? src.sub(it) : '' }));
         b.onclick = async () => { b.classList.add('is-busy'); try { await src.pick(it); } catch (e) { toast(String(e.message || e).slice(0, 100)); } b.classList.remove('is-busy'); refreshAll(); };
@@ -219,6 +219,14 @@ export function makeCatalog(ctx) {
       pic(it, box) { box.append(skeleton('head')); shotQ.push([it, box]); pumpShots(); },
       async pick(it) { const b = before.hat; if (H.isOn(it)) { delete before.hat; if (b) await H.wear(b); else H.takeOff(); } else { before.hat = H.design; await H.wear(it); } },
       on: it => H.isOn(it), sub: () => 'Hat' };
+  }
+  // her new accessories (gear.js): piece n of a kind is always the same piece, pictured on her
+  function gearSource(dept, f) {
+    let n = 0; const G = ctx.gear();
+    return { async next(k) { const r = G.find(dept, n, k, f); n = r.next; return r.items; },
+      pic(it, box) { box.append(skeleton(KIND_OF[it.dept])); shotQ.push([it, box]); pumpShots(); },
+      async pick(it) { const key = 'gear:' + dept, b = before[key]; if (G.isOn(it)) { delete before[key]; if (b) await G.wear(b); else G.takeOff(dept); } else { before[key] = G.worn[dept]; await G.wear(it); } },
+      on: it => G.isOn(it), sub: it => G.sub(it) };
   }
   // several sources taking turns
   function mixed(list) {
@@ -319,10 +327,10 @@ export function makeCatalog(ctx) {
 
   // ---------- Accessories ----------
   const ACC_CATS = [['all', 'All'], ['hats', 'Hats'], ['head', 'Head'], ['face', 'Face'], ['neck', 'Neck'], ['front', 'Front'], ['back', 'Back'], ['waist', 'Waist'], ['ankles', 'Ankles']];
-  const ACC_SUB = { hats: ctx.hats().kinds, head: [['sound', 'Headphones'], ['earrings', 'Earrings']], face: [['eyewear', 'Glasses']], neck: [['necklaces', 'Necklaces']], front: [['purses', 'Bags']], waist: [['belts', 'Belts'], ['keychains', 'Keychains']], ankles: [['anklets', 'Anklets']], back: [['back', 'Swords']] };
+  const ACC_SUB = { hats: ctx.hats().kinds, head: [['sound', 'Headphones'], ['earrings', 'Earrings']], face: ctx.gear().kinds('eyewear').map(([k, l]) => ['eyewear:' + k, l]), neck: [['necklaces', 'Necklaces']], front: [['purses', 'Bags']], waist: [['belts', 'Belts'], ['keychains', 'Keychains']], ankles: [['anklets', 'Anklets']], back: [['back', 'Swords']] };
   const MADE = new Set(['belts', 'keychains', 'anklets']);
   const ac = { cat: 'all', sub: null, col: null };
-  const srcOf = (id, f) => id === 'hats' ? hatSource(f) : MADE.has(id) ? madeSource(id, f) : accSource(id, f);
+  const srcOf = (id, f) => ctx.gear().has(id.split(':')[0]) ? gearSource(id.split(':')[0], { ...f, kind: id.split(':')[1] || null }) : id === 'hats' ? hatSource(f) : MADE.has(id) ? madeSource(id, f) : accSource(id, f);
   function drawAccessories() {
     refreshSwatches();
     freshBtn(false);
@@ -359,6 +367,7 @@ export function makeCatalog(ctx) {
     if (underShows) out.push({ grp: 'cloth', label: 'Underwear', name: 'underwear', kind: st.braOnly ? 'top' : 'legs', off: () => clothes.takeOff('under'), key: 'under' });
     if (st.footwear && st.footwear !== 'none') out.push({ grp: 'cloth', label: st.footwear[0].toUpperCase() + st.footwear.slice(1), name: 'shoes', kind: 'feet', off: () => clothes.takeOff('shoes'), key: 'shoes' });
     for (const [k, v] of Object.entries(worn)) if (v && v.name && k !== 'hair' && !ctx.hats().covers(k)) out.push({ grp: 'acc', label: v.name, name: v.name, kind: ACC_FRAME[k] || 'full', off: async () => { await studioAcc().remove(k); rebuild(); }, key: 'acc:' + k + ':' + v.name });
+    for (const [k, d] of Object.entries(ctx.gear().worn)) if (!ctx.hats().covers(k)) out.push({ grp: 'acc', label: d.name, name: d.name, kind: 'crown', off: () => ctx.gear().takeOff(k), key: 'gear:' + k + ':' + d.model + d.seed + ctx.gear().rev });
     const hat = ctx.hats().design; if (hat) out.push({ grp: 'acc', label: hat.name || 'Hat', name: 'hat', kind: 'head', off: () => ctx.hats().takeOff(), key: 'hat:' + hat.type + hat.seed });
     if (d && d.belt && d.belt.on && st.pants) out.push({ grp: 'acc', label: 'Belt', name: 'belt', kind: 'waist', off: () => clothes.takeOff('belt'), key: 'belt' });
     if (d && d.charm && d.charm.on && st.pants) out.push({ grp: 'acc', label: 'Keychain', name: 'keychain', kind: 'waist', off: () => clothes.takeOff('charm'), key: 'charm' });
@@ -407,7 +416,7 @@ export function makeCatalog(ctx) {
       if (!(await ask('Take off all her clothes and accessories and start fresh?', 'Yes, start fresh', 'No'))) return;
       await roxy.clear();
       for (const k of ['anklets', 'belt', 'shoes', 'bottom', 'top']) try { clothes.takeOff(k); } catch (e) {}
-      try { const A = studioAcc(); if (A && A.clear) { await A.clear(); rebuild(); } ctx.hats().takeOff(); } catch (e) {}
+      try { const A = studioAcc(); if (A && A.clear) { await A.clear(); rebuild(); } ctx.hats().takeOff(); ctx.gear().takeOff(); } catch (e) {}
       setTimeout(refreshAll, 400); }; }
 
   // ---------- Body: one tab, a few groups ----------

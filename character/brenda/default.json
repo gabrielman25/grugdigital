@@ -123,33 +123,65 @@
     "brows": 5,
     "mouth": 0,
     "browColor": "#1b1b1f",
-    "accessories": {
-      "eyewear": {
-        "n": 1,
-        "name": "Aviator goggles",
-        "fit": {
-          "x": 0,
-          "y": 0,
-          "z": 0,
-          "rx": 0,
-          "ry": 0,
-          "rz": 0,
-          "s": 1
-        }
+    "accessories": {}
+  },
+  "gear": {
+    "eyewear": {
+      "kind": "grug-gear",
+      "version": 1,
+      "dept": "eyewear",
+      "model": "pilot",
+      "seed": 8661,
+      "cols": {
+        "main": "#ff9ecb",
+        "second": "#b78bff",
+        "third": "#17a08a",
+        "metal": "#cfd8e3",
+        "pad": "#c98544",
+        "tip": "#ff9ecb",
+        "arm": "#ff9ecb",
+        "dark": "#26242b",
+        "strap": "#c98544",
+        "strapC": "#c98544",
+        "cup": "#ffc93c"
       },
-      "sound": {
-        "n": 0,
-        "name": "Strawberry Milk Cans",
-        "fit": {
-          "x": 0,
-          "y": 0,
-          "z": 0,
-          "rx": 0,
-          "ry": 0,
-          "rz": 0,
-          "s": 1
-        }
-      }
+      "gap": 0.09,
+      "size": 0.991,
+      "up": 1,
+      "pat": null,
+      "cupMetal": 1,
+      "lens": {
+        "t": "mirror",
+        "c": "ocean"
+      },
+      "side": 1,
+      "name": "Gold pilot goggles"
+    },
+    "sound": {
+      "kind": "grug-gear",
+      "version": 1,
+      "dept": "sound",
+      "model": "cat",
+      "seed": 4639,
+      "cols": {
+        "main": "#8a4be0",
+        "second": "#ffffff",
+        "third": "#2a2a33",
+        "metal": "#ffc93c",
+        "pad": "#ffffff",
+        "band": "#ffffff",
+        "bandIn": "#ffffff",
+        "cap": "#ffffff",
+        "dark": "#26242b",
+        "glow": "#7ae7ff",
+        "inner": "#ffffff",
+        "badge": "#8a4be0"
+      },
+      "cap": {
+        "k": "icon",
+        "id": "magic_wand"
+      },
+      "name": "Purple cat-ear headphones"
     }
   }
 }

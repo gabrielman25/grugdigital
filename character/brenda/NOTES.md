@@ -58,3 +58,11 @@ changes). New puts up each card with its picture before the next piece is made, 
 
 `painted` in `wip.js` says where Roxy's painted pieces are, and `easeAll` in `roxy3d.js` draws those parts in the evened shape.
 Bare skin, the feet, the hands and the head never move.
+
+## New glasses, goggles and headphones (`gear*.js`)
+Made in the accessories task and put in with its script (`add-accessories.py`, not in the repo: it edits `wip.js`, `catalog.js`, `clothes.js` and `default.json`, once). 23 kinds of eyewear and 23 of headphones; piece n of a kind is always the same piece.
+- `gear-kit.js` solid shapes and outlines, `gear-fit.js` measures the head, `gear-eyes.js` and `gear-ears.js` the models, `gear.js` lists, pictures, wearing, saving, sliders.
+- Saved in the character file as `gear: { eyewear, sound }`. Files without it, with the studio's old pieces, load as before.
+- A hat and headphones: the last one picked wins; the other is kept in the file and comes back when the hat goes. Glasses stay on with hats.
+- "What she has on" frames these with `kind: 'crown'` (`shoot` in `wip.js`), so goggles pushed up show whole.
+- Weak: a headband goes through the Bowl hairstyle at the sides, and buns and high ponytails stick out through it.
