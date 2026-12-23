@@ -23,7 +23,7 @@ import { makeFitPieces } from './fitpieces.js';
 import { makeCatalog } from './catalog.js';
 import { makeSword, swordClips } from './sword.js';
 import { makeHats } from './hats.js';
-import { makeRoxy3D, coverShader } from './roxy3d.js';
+import { makeRoxy3D, coverShader, easeShader } from './roxy3d.js';
 import { makeRoxyMaker } from './roxymake.js';
 import { makeFlat2D } from './flat2d.js';
 import { makeRoxy } from './roxy.js';
@@ -396,7 +396,7 @@ function flareShader(sh, lit) {
 }
 if (flareM) {
   flareM.material = new THREE.MeshToonMaterial({ map: flareTex, gradientMap: ramp, alphaTest: 0.5, side: THREE.DoubleSide });
-  flareM.material.onBeforeCompile = sh => flareShader(sh, true);
+  flareM.material.onBeforeCompile = sh => { flareShader(sh, true); easeShader(sh); };
   // the leg's line for each side, and the hem's height, from the tube itself
   const P = flareM.geometry.attributes.position, sum = { L: [0, 0, 0], R: [0, 0, 0] }; let low = 1;
   for (let i = 0; i < P.count; i++) { const x = P.getX(i), k = x > 0 ? 'L' : 'R'; sum[k][0] += x; sum[k][1] += P.getZ(i); sum[k][2]++; low = Math.min(low, P.getY(i)); }
@@ -512,7 +512,7 @@ for (const m of bodyParts) {
   if (m === sole) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { prev(s); pinSole(s); }; }
   if (m === shoe) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { prev(s); shoeShader(s, false); }; }
   if (m === foot) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { prev(s); footCutShader(s); }; }
-  if (m === flareM) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { flareShader(s, false); prev(s); }; }
+  if (m === flareM) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { flareShader(s, false); prev(s); easeShader(s); }; }
   if (m === body) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { legShrink(s); prev(s); rimFade(s, ANKLE.leg, 1); coverShader(s); }; }
   if (m === panel) { const prev = mat.onBeforeCompile; mat.onBeforeCompile = s => { prev(s); coverShader(s); }; }
   if (m === foot) { const prev2 = mat.onBeforeCompile; mat.onBeforeCompile = s => { prev2(s); rimFade(s, ANKLE.foot, -1); }; }
@@ -1216,7 +1216,14 @@ clothes = makeClothes(clothesCtx);
 // Roxy's 3D clothes: over the painted ones, fitted to her as the sliders have her
 const sliderInfluences = sl => { const D = body.morphTargetDictionary, f = new Array(body.morphTargetInfluences.length).fill(0), put = (k, v) => { if (D[k] !== undefined) f[D[k]] = v; };
   for (const [k, v] of Object.entries(sl)) { if (k === 'Hips') { put('Hips', Math.max(0, v) / 100); put('HipsSlim', Math.max(0, -v) / 125); } else if (k === 'Bust') { put('Bust', Math.max(0, v) / 100); put('BustFlat', Math.max(0, -v) / 100); } else put(k, v / 100); } return f; };
-roxy = makeRoxy3D({ onChange: () => { stopLast = null; clothes.vis(); clothes.reshape(); }, THREE, body, panel, B, ramp, outlineMat, OUTLINE, state, AW, CLEAR_X, outlineOn: () => outlineOn, influencesOf: sliderInfluences });
+// where Roxy's painted clothes are on her (roxy3d.js evens the shape there); null: she wears none
+const paintIds = new WeakMap(); let paintN = 0;
+const painted = () => {
+  const s = state.shirt && !state.braOnly && fineImgs.has(state.shirt) ? state.shirt : null, p = state.pants && !state.briefsOnly && fineImgs.has(state.pants) ? state.pants : null; if (!s && !p) return null;
+  const id = i => { if (!i) return ''; if (!paintIds.has(i)) paintIds.set(i, ++paintN); return paintIds.get(i); };
+  return { key: 's' + id(s) + 'p' + id(p) + state.shortTop, sample() { const d = cctx.getImageData(0, 0, AW, AH).data, U = body.geometry.attributes[state.shortTop ? 'uv2' : 'uv1']; return i => { const x = Math.min(AW - 1, Math.max(0, Math.round(U.getX(i) * AW))), y = Math.min(AH - 1, Math.max(0, Math.round(U.getY(i) * AH))); if (!(y < 408 ? s : p) || x >= SKIN_X) return 0; return d[(y * AW + x) * 4 + 3] > 128 ? 1 : 0; }; } };
+};
+roxy = makeRoxy3D({ painted, flare: flareM, onChange: () => { stopLast = null; clothes.vis(); clothes.reshape(); }, THREE, body, panel, B, ramp, outlineMat, OUTLINE, state, AW, CLEAR_X, outlineOn: () => outlineOn, influencesOf: sliderInfluences });
 flat2d = makeFlat2D({ THREE, body, panel, state, influencesOf: sliderInfluences, sliders: () => roxy.meta().sliders, SKIN_X, AW, AH });
 rcat = makeRoxy({ fine: i => fineImgs.add(i), state, clothes, r3d: roxy, loadImg, paintAtlas, wardClear: k => WARD.clear && WARD.clear(k), setLegs: o => clothesCtx.setLegs(o), setShoes: o => clothesCtx.setShoes(o), getShoes: () => clothesCtx.getShoes() });
 clothes.buildUI($('#madeClothes'));

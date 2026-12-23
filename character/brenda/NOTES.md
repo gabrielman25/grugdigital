@@ -46,3 +46,15 @@ The 22 garments of her kit (the cut nearest a human body), fitted offline by `to
 
 31 kinds of hat from the Hat Blender, fitted to her head with her hair remade under them; hat n is always the same hat. Added in a commit of their own.
 Catalogue: Accessories, Hats. Saved as `hat` in the character file; a hat and headphones never show together.
+
+### When the computer is slow (New clothes)
+
+While somebody waits for a piece (`rmake.working() === 2`) nothing may hold the maker still: background work is called off,
+the card pictures wait, the hidden studio frame stands still, and the main view draws only as often as leaves the maker most
+of the graphics time (`mayDraw` in `wip.js` measures what a frame really costs with a fence; on a fast machine nothing
+changes). New puts up each card with its picture before the next piece is made, and lets go after 30 s with a short word.
+
+### Painted clothes on a sharp shape
+
+`painted` in `wip.js` says where Roxy's painted pieces are, and `easeAll` in `roxy3d.js` draws those parts in the evened shape.
+Bare skin, the feet, the hands and the head never move.

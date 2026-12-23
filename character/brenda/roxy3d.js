@@ -13,6 +13,8 @@
 
 // cover (the aCover attribute): how much a spot is under cloth, 0 to 1. There the surface sinks in, and where a triangle is
 // all under it isn't drawn
+// the loose trouser legs only follow the evened shape
+export function easeShader(sh) { if (!sh.vertexShader.includes('aEase')) sh.vertexShader = 'attribute vec3 aEase;\n' + sh.vertexShader.replace('#include <skinning_vertex>', 'transformed += aEase;\n#include <skinning_vertex>'); }
 export function coverShader(sh) {
   if (sh.vertexShader.includes('aCover')) return;
   sh.vertexShader = 'attribute float aCover;\nattribute vec3 aEase;\nvarying float vCover;\nvec3 cvN;\n' + sh.vertexShader.replace('#include <morphnormal_vertex>', '#include <morphnormal_vertex>\n  cvN = objectNormal;')
@@ -212,6 +214,7 @@ export function makeRoxy3D(ctx) {
   const coverable = [];     // her own meshes (skin, the painted shirt's bust panel) and their outlines
   function setCoverOn(m) { const g = m.geometry; if (!g.attributes.aCover) { g.setAttribute('aCover', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1)); g.setAttribute('aEase', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)); } if (!coverable.includes(m)) coverable.push(m); }
   for (const m of [body, ctx.panel].filter(Boolean)) setCoverOn(m);
+  if (ctx.flare) { const g = ctx.flare.geometry, n = g.attributes.position.count; g.setAttribute('aEase', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('aCover', new THREE.BufferAttribute(new Float32Array(n), 1)); }
 
   function clothMat(tex, skirt) {
     const m = new THREE.MeshToonMaterial({ map: tex, gradientMap: ramp, side: THREE.DoubleSide });
@@ -265,9 +268,9 @@ export function makeRoxy3D(ctx) {
   const shown = s => live[s] && !(hiddenFor && hiddenFor.has(s)) ? live[s] : null;
   function refit() {
     if (!META) return;
-    const key = SLOTS.map(s => shown(s) ? shown(s).g.name : '-').join() + '|' + shapeKey() + '|' + (state.shirt && !state.braOnly); if (key === fitKey) { show(); return; } fitKey = key;
+    const key = SLOTS.map(s => shown(s) ? shown(s).g.name : '-').join() + '|' + shapeKey() + '|' + (state.shirt && !state.braOnly) + '|' + paintKey(); if (key === fitKey) { show(); return; } fitKey = key;
     const on = SLOTS.filter(shown);
-    if (!on.length) { clearCover(); show(); return; }
+    if (!on.length) { clearCover(); if (ctx.painted && ctx.painted()) { const t0 = performance.now(), skin = shaped(body.morphTargetInfluences), soft = softened(skin, SOFT); easeAll(skin, soft); last = { ms: Math.round(performance.now() - t0), on }; } show(); return; }
     const t0 = performance.now(), skin = shaped(body.morphTargetInfluences), sN = normalsOf(skin, bodyTri, weldTo), soft = softened(skin, SOFT), softS = new Surface(soft, bodyTri, normalsOf(soft, bodyTri, weldTo), bodyArm, null), skinS = new Surface(skin, bodyTri, sN, bodyArm, null), done = [], panelOn = ctx.panel && state.shirt && !state.braOnly;
     let panelS = null; if (panelOn) { const P = shapedOther(ctx.panel), T = ctx.panel.geometry.index.array; panelS = new Surface(P, T, normalsOf(P, T), null, null); }
     for (const s of on) {
@@ -290,17 +293,14 @@ export function makeRoxy3D(ctx) {
           if (isBody) { fillHoles(c, P, d.g.P, d.s === 'bottom'); for (let i = 0; i < n; i++) if (weldTo[i] !== i) c[i] = Math.max(c[i], c[weldTo[i]]); } }
         for (let i = 0; i < n; i++) if (c[i] > C.array[i]) C.array[i] = c[i]; }
       C.needsUpdate = true;
-      // under cloth her skin takes the evened shape too, so a sharp elbow or hip can't come through next to a hem
-      const E = me.geometry.attributes.aEase, o = [0, 0, 0, 0]; if (!isBody && !panelNear) { const Q = shapedOther(me, ctx.influencesOf(META.sliders)); panelNear = new Uint32Array(n); for (let i = 0; i < n; i++) { let best = 9; for (let j = 0; j < NV; j++) { if (weldTo[j] !== j || vArm[j] > 0.3 || !isSkin(j)) continue; const d = (refSkin[j * 3] - Q[i * 3]) ** 2 + (refSkin[j * 3 + 1] - Q[i * 3 + 1]) ** 2 + (refSkin[j * 3 + 2] - Q[i * 3 + 2]) ** 2; if (d < best) { best = d; panelNear[i] = j; } } } }
-      for (let i = 0; i < n; i++) { const w = Math.min(1, C.array[i] * 1.6), j = isBody ? i : panelNear[i]; if (!w || !isSkin(j)) { E.array[i * 3] = E.array[i * 3 + 1] = E.array[i * 3 + 2] = 0; continue; } const x = soft[j * 3] - skin[j * 3], y = soft[j * 3 + 1] - skin[j * 3 + 1]; if (isBody) { blend(bJ, bW, i, o); const c = o[0], q = o[1], d = c * c + q * q || 1; E.array[i * 3] = w * (c * x + q * y) / d; E.array[i * 3 + 1] = w * (-q * x + c * y) / d; } else { E.array[i * 3] = w * x; E.array[i * 3 + 1] = w * y; } E.array[i * 3 + 2] = w * (soft[j * 3 + 2] - skin[j * 3 + 2]); }
-      E.needsUpdate = true;
     }
+    easeAll(skin, soft);
     done.forEach((d, k) => { const c = new Float32Array(d.g.n); for (let j = k + 1; j < done.length; j++) for (let i = 0; i < d.g.n; i++) if (c[i] < 0.99) c[i] = Math.max(c[i], under(done[j].S, d.P[i * 3], d.P[i * 3 + 1], d.P[i * 3 + 2], d.N[i * 3], d.N[i * 3 + 1], d.N[i * 3 + 2], 0.07, d.g.arm[i] === 2 ? null : d.g.arm[i]));
       const C = d.m.geometry.attributes.aCover; for (let i = 0; i < d.g.v; i++) C.array[i] = c[d.g.inv[i]]; C.needsUpdate = true; });
     last = { ms: Math.round(performance.now() - t0), on }; show();
   }
   // skin left bare in the middle of a garment (between the thighs, in a deep fold) with cloth all round it counts as covered
-  let bodyNb = null, panelNear = null;
+  let bodyNb = null;
   function neighbours() { if (!bodyNb) { const N = Array.from({ length: NV }, () => new Set()); for (let t = 0; t < bodyTri.length; t += 3) { const v = [0, 1, 2].map(k => weldTo[bodyTri[t + k]]); for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { N[v[a]].add(v[b]); N[v[b]].add(v[a]); } } bodyNb = N.map(x => [...x]); } return bodyNb; }
   // her shape as cloth feels it: how far the sliders moved her skin, evened out, so a sharp elbow or hip doesn't come to a point in the cloth
   function softened(skin, rounds) {
@@ -320,7 +320,31 @@ export function makeRoxy3D(ctx) {
     const g = me.geometry, A = g.attributes.position , M = g.morphAttributes.position, P = new Float32Array(A.count * 3);
     for (let i = 0; i < A.count; i++) for (let a = 0; a < 3; a++) { let v = A.getComponent(i, a); for (let k = 0; k < inf.length; k++) if (inf[k]) v += inf[k] * M[k].getComponent(i, a); P[i * 3 + a] = v; } return P;
   }
-  function clearCover() { for (const m of coverable) { const C = m.geometry.attributes.aCover, E = m.geometry.attributes.aEase; E.array.fill(0); E.needsUpdate = true; C.array.fill(0); C.needsUpdate = true; } }
+  // Under cloth her skin takes the evened shape too, so a sharp elbow or hip can't come through next to a hem. Roxy's painted
+  // clothes are drawn on the skin itself: there the evened shape is the cloth's own (ctx.painted: where they are). Bare skin
+  // never moves. The bust panel and the loose trouser legs go with the nearest spot of her body.
+  const nearOf = new Map(), paintKey = () => { const p = ctx.painted && ctx.painted(); return p ? p.key : ''; };
+  function nearest(me) {
+    if (nearOf.has(me)) return nearOf.get(me); const Q = shapedOther(me, ctx.influencesOf(META.sliders)), nb = neighbours(), n = Q.length / 3, L = new Uint32Array(n);
+    for (let i = 0; i < n; i++) { let best = 9; for (let j = 0; j < NV; j++) { if (weldTo[j] !== j || vArm[j] > 0.3 || !nb[j].length) continue; const d = (refSkin[j * 3] - Q[i * 3]) ** 2 + (refSkin[j * 3 + 1] - Q[i * 3 + 1]) ** 2 + (refSkin[j * 3 + 2] - Q[i * 3 + 2]) ** 2; if (d < best) { best = d; L[i] = j; } } }
+    nearOf.set(me, L); return L;
+  }
+  const step = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  function easeAll(skin, soft) {
+    const C = body.geometry.attributes.aCover.array, W = new Float32Array(NV), nb = neighbours(), P = ctx.painted && ctx.painted(), o = [0, 0, 0, 0];
+    if (P) {        // how much of each spot is painted cloth, evened a little so a hem has no step
+      const at = P.sample(); let w = new Float32Array(NV); for (let i = 0; i < NV; i++) if (isSkin(i)) { const j = weldTo[i]; w[j] = Math.max(w[j], at(i)); }
+      for (let r = 0; r < 2; r++) { const v = w.slice(); for (let i = 0; i < NV; i++) if (weldTo[i] === i && nb[i].length) { let m = 0; for (const j of nb[i]) m += w[j]; v[i] = Math.min(w[i], (w[i] + m / nb[i].length) / 2); } w = v; }
+      for (let i = 0; i < NV; i++) { const j = weldTo[i], y = refSkin[j * 3 + 1]; W[i] = w[j] * step(0.10, 0.24, y) * (vArm[j] > 0.3 ? 1 : 1 - step(1.42, 1.52, y)); }     // the ankles and the neck stay where the feet and the head are
+    }
+    for (let i = 0; i < NV; i++) { W[i] = Math.max(W[i], Math.min(1, C[i] * 1.6)); if (!nb[weldTo[i]].length) W[i] = 0; }
+    for (let i = 0; i < NV; i++) if (weldTo[i] !== i) W[weldTo[i]] = Math.max(W[weldTo[i]], W[i]);
+    const E = body.geometry.attributes.aEase;
+    for (let i = 0; i < NV; i++) { const w = W[weldTo[i]]; if (!w) { E.array[i * 3] = E.array[i * 3 + 1] = E.array[i * 3 + 2] = 0; continue; } const x = soft[i * 3] - skin[i * 3], y = soft[i * 3 + 1] - skin[i * 3 + 1]; blend(bJ, bW, i, o); const c = o[0], q = o[1], d = c * c + q * q || 1; E.array[i * 3] = w * (c * x + q * y) / d; E.array[i * 3 + 1] = w * (-q * x + c * y) / d; E.array[i * 3 + 2] = w * (soft[i * 3 + 2] - skin[i * 3 + 2]); }
+    E.needsUpdate = true;
+    for (const me of [ctx.panel, ctx.flare]) { if (!me) continue; const L = nearest(me), A = me.geometry.attributes.aEase, K = me.geometry.attributes.aCover; for (let i = 0; i < L.length; i++) { const j = L[i], w = Math.max(W[j], Math.min(1, K.array[i] * 1.6)); for (let a = 0; a < 3; a++) A.array[i * 3 + a] = w * (soft[j * 3 + a] - skin[j * 3 + a]); } A.needsUpdate = true; }
+  }
+  function clearCover() { for (const m of [...coverable, ctx.flare].filter(Boolean)) { const C = m.geometry.attributes.aCover, E = m.geometry.attributes.aEase; E.array.fill(0); E.needsUpdate = true; C.array.fill(0); C.needsUpdate = true; } }
   function show() { const ol = ctx.outlineOn(); for (const s of SLOTS) { const m = mesh[s], on = !!shown(s); if (!m) continue; m.visible = on; m.userData.outline.visible = on && ol; if (on) { const t = texFor(live[s].img, state.texLook); if (m.material.map !== t) { const first = !m.material.map; m.material.map = t; if (first) m.material.needsUpdate = true; } } } }
 
   const SOFT = 4;
@@ -346,7 +370,7 @@ export function makeRoxy3D(ctx) {
   }
   // each frame: follow the sliders while they move (cheap enough to do at once: a few hundredths of a second)
   let seen = '';
-  function tick() { if (!META || !SLOTS.some(s => live[s])) return; const k = shapeKey(); if (k !== seen) { seen = k; if (performance.now() - dirtyAt > (last ? Math.min(250, last.ms * 3) : 50)) { dirtyAt = performance.now(); refit(); } else pendingFit = true; } else if (pendingFit) { pendingFit = false; dirtyAt = performance.now(); refit(); } }
+  function tick() { if (!META || !(SLOTS.some(s => live[s]) || paintKey() || fitKey)) return; const k = shapeKey() + paintKey(); if (k !== seen) { seen = k; if (performance.now() - dirtyAt > (last ? Math.min(250, last.ms * 3) : 50)) { dirtyAt = performance.now(); refit(); } else pendingFit = true; } else if (pendingFit) { pendingFit = false; dirtyAt = performance.now(); refit(); } }
   let pendingFit = false;
   // draw something with some slots put away or swapped (the catalogue's pictures), then as before
   function without(slots, fn) { const was = hiddenFor; hiddenFor = new Set([...(was || []), ...slots]); refit(); try { return fn(); } finally { hiddenFor = was; refit(); } }
