@@ -10,7 +10,7 @@ async function open(q) { f.src = 'about:blank'; await wait(80); f.src = P + q; a
 const maker = () => until(() => f.contentDocument.querySelectorAll('[data-fur]').length === 11 && f.contentWindow.PackShack), kept = () => JSON.parse(localStorage.getItem(K));
 const packKeys = () => Object.keys(localStorage).filter(k => /^grug\.packshack/.test(k));
 const clear = () => packKeys().forEach(k => localStorage.removeItem(k));
-const add = async () => { const b = [...f.contentDocument.querySelectorAll('button')].find(b => /Add to my pack|Save changes|^Save/.test(b.textContent.trim()) && b.offsetParent); b.click(); await wait(500); return f.contentWindow.PackShack.item('pets/cats'); };
+const add = async () => { const b = [...f.contentDocument.querySelectorAll('button')].find(b => /Add to my pack|Save changes|^Save/.test(b.textContent.trim()) && b.offsetParent); if (b) b.click(); else if (![...f.contentDocument.querySelectorAll('button')].some(b => /In my pack/.test(b.textContent) && b.offsetParent)) throw new Error('no pack button'); await wait(500); return f.contentWindow.PackShack.item('pets/cats'); };
 const ink = c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let r = 0, g = 0, b = 0, m = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { r += d[i]; g += d[i + 1]; b += d[i + 2]; m++; } return [r / m, g / m, b / m].map(Math.round).join(); };
 (async () => {
   clear(); await open(''); const tiles = await until(() => { const t = [...f.contentDocument.querySelectorAll('[data-coat][data-pick]')]; return t.length && t; });
