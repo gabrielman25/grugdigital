@@ -179,8 +179,8 @@ await GrugStudio.paintOutfit('rust-orange chunky knit sweater, mustard plaid sca
 It returns the numbered steps below. This exact sequence has been tested end to end with Claude in Chrome and Gemini:
 
 1. **Click** the studio's **Copy picture** button (step 2 of the console). Use a real click: copying from code
-   doesn't work, because the browser only lets a click put a picture on the clipboard. Wait for the toast
-   "Picture copied".
+   doesn't work, because the browser only lets a click put a picture on the clipboard. Wait until the
+   button says "Copied".
 2. Open **https://gemini.google.com/app** in a new tab. If Gemini asks the person to sign in, ask them to do it (never
    type a password for them). Click the message box and press **Ctrl+V** (**Cmd+V** on a Mac). A thumbnail of two grey
    blocky avatars appears in the box.

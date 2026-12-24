@@ -224,6 +224,11 @@ CARDS = ['#9BE338', '#FFC833', '#4FD8C4', '#FF8FC2', '#2F4BE0', '#6C00FF', '#EF5
 WHO = dict(zip(CARDS, ['#3FA02A', '#F28A1C', '#1B94A6', '#D8408E', '#8CA0FF', '#B388FF', '#FFB04D', '#86C95B', '#DDA668', '#6D9EE0']))   # the one color of whoever holds the tool, on each of them (the same in catalog.js)
 
 
+# some cards are in a landscape instead of on a plain color (the owner's call, December 24, 2026): list -> id -> [the place, its middle color, shown until the picture is there]
+LAND = json.load(open(os.path.join(ROOT, 'src/minecraft/catalog/land.json'), encoding='utf-8'))
+LAND_WHO = {'forest': '#FFC833', 'valley': '#FF8A3D', 'cliffs': '#1B94A6', 'peaks': '#2F6BE0', 'autumn': '#FFE08A', 'mesas': '#1FA89A', 'lava': '#FF7A2F', 'moonwood': '#9BE338', 'crystals': '#FF8FC2'}   # whoever holds a tool there
+
+
 def hsl(h):
     h, l, s = colorsys.rgb_to_hls(*(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)))
     return h * 360, s * 100, l * 100
@@ -241,6 +246,7 @@ def card_colors(items, k):
     colors (the studio looks back one card: its props are brighter than fur and steel, and vary more by themselves)"""
     last, out = [], []
     for it in items:
+        if it['id'] in LAND.get(k, {}): out.append(''); continue   # it stands in a landscape
         h, s, l = hsl(it['hex'])
         def score(a):
             q = hsl(CARDS[a])
@@ -260,14 +266,17 @@ def featured(l):
 def mark(k):
     """the same, for a list's pictures: they are made together, and a tool and whoever holds it must be of the same making"""
     h = hashlib.sha1()
-    for f in sorted(glob.glob(os.path.join(ROOT, 'static/pack-shack/catalog', k, '**/*.webp'), recursive=True)): h.update(open(f, 'rb').read())
+    for f in sorted(glob.glob(os.path.join(ROOT, 'static/pack-shack/catalog', k, '**/*.webp'), recursive=True)) + [os.path.join(ROOT, 'static/pack-shack/land', k, i + '.webp') for i in sorted(LAND.get(k, {}))]: h.update(open(f, 'rb').read())
     return '?v=' + h.hexdigest()[:8]
 
 
 def pick(it, color, k, lines, lazy):
     more = ''.join(f' data-{a}="{v}"' for a, v in (('g', it.get('g')), ('coat', it.get('coat')), ('tags', ' '.join(it.get('tags', []))), ('colors', ' '.join(it['colors'])), ('hex', it['hex'])) if v)
-    src, who = f'/static/pack-shack/catalog/{k}/', ''
-    if k == 'tools': who = f';--m:{WHO[color]}' + ('' if lazy else f';--f:url({src}figure/{it["id"]}.webp{mark(k)})')   # who holds it is a mask of its own; catalog.js fetches the ones further down
+    src, who, land = f'/static/pack-shack/catalog/{k}/', '', LAND.get(k, {}).get(it['id'])
+    if land: more += ' data-land'; color = land[1]
+    if land and k == 'tools': who = '' if lazy else f';--b:url(/static/pack-shack/land/tools/{it["id"]}.webp{mark(k)})'   # behind the tool. An animal's is the whole picture
+    elif land: src = f'/static/pack-shack/land/{k}/'
+    if k == 'tools': who += f';--m:{LAND_WHO[land[0]] if land else WHO[color]}' + ('' if lazy else f';--f:url({src}figure/{it["id"]}.webp{mark(k)})')   # who holds it is a mask of its own; catalog.js fetches the ones further down
     return f'<a class="ps-pick" href="?start={it["id"]}" data-pick="{it["id"]}"{more}><span class="ps-pic" style="--c:{color}{who}"><img src="{src}{it["id"]}.webp{mark(k)}" width="400" height="320" alt=""{" loading=" + chr(34) + "lazy" + chr(34) if lazy else ""} decoding="async"></span><b>{esc(it["name"])}</b>' + ''.join(f'<small>{x}</small>' for x in lines if x) + '</a>'
 
 

@@ -85,7 +85,7 @@
       '<a class="g-btn g-btn--icon g-btn--sm" href="' + HOME + f.cat.slug + '/' + f.maker.slug + '/#' + f.piece[0] + '" aria-label="Edit ' + esc(f.piece[3]) + '">' + ic('pencil') + '</a>' +
       '<button class="g-btn g-btn--icon g-btn--sm" type="button" data-remove="' + key + '" aria-label="Remove ' + esc(f.piece[3]) + '">' + ic('trash_can') + '</button></li>';
   }
-  function rows() { return keys().length ? '<ul class="ps-rows">' + keys().map(row).join('') + '</ul>' : '<div class="ps-empty">' + ic('backpack') + '<b>Empty</b></div>' + starts(); }
+  function rows() { var l = keys().map(row); if (gone) l.splice(gone.i, 0, goneRow()); return (l.length ? '<ul class="ps-rows">' + l.join('') + '</ul>' : '') + (keys().length ? '' : '<div class="ps-empty">' + ic('backpack') + '<b>Empty</b></div>' + starts()); }
   function starts() {   // an empty pack: straight to the makers, by their pictures
     return '<div class="ps-starts">' + CATS.slice().sort(function (a, b) { return (b.id === 'animals') - (a.id === 'animals'); }).map(function (c) {
       var on = c.makers.filter(usable), one = on.length === 1 ? on[0] : null, pic = (one || c).pic; if (!on.length) return '';
@@ -129,10 +129,10 @@
       maker: M.id, items: mine, item: function (k) { return state.items[full(k)] || null; }, change: null,
       put: function (next, words, undo) {   // { game item: what replaces it, or null to take it out }
         var was = Object.assign({}, state.items);
-        Object.keys(next).forEach(function (k) { if (next[k]) state.items[full(k)] = next[k]; else delete state.items[full(k)]; });
+        gone = null; Object.keys(next).forEach(function (k) { if (next[k]) state.items[full(k)] = next[k]; else delete state.items[full(k)]; });
         refresh(); say(words, undo ? function () { state.items = was; refresh(); } : null);
       },
-      picture: function (k, url) { var it = state.items[full(k)]; if (it) { it.pic = url; save(); if (drawer && !drawer.hidden) drawPack(); } },
+      picture: function (k, url) { var it = state.items[full(k)]; if (it) { it.pic = url; save(); if (drawer && !drawer.hidden) { var d = document.activeElement.dataset || {}; drawPack(); focus('undo' in d ? '[data-undo]' : d.remove ? '[data-remove="' + d.remove + '"]' : '[data-close-pack]', drawer); } } },
       remove: function (k) { remove(full(k)); }, open: function () { openPack($('.tm-go .g-btn,.ps-do .g-btn')); }, close: closePack, say: say
     };
     var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = M.editor + 'maker.css'; document.head.appendChild(css);
@@ -213,7 +213,7 @@
     var words = button.innerHTML, tell = function (i) { button.textContent = list.length > 1 ? 'Making ' + Math.min(i + 1, list.length) + ' of ' + list.length : 'Making it'; }, g = gameFor('java'), more = [], before = 0, w;
     var teams = []; list.forEach(function (k) { var e = find(k).maker.editor, t = teams.filter(function (x) { return x.editor === e; })[0]; if (!t) teams.push(t = { editor: e, list: [] }); t.list.push(k); });
     teams.sort(function (a, b) { return /tools/.test(a.editor) - /tools/.test(b.editor); });
-    var end = function (ok) { making = false; if (w) w.terminate(); button.innerHTML = words; button.removeAttribute('aria-busy'); if (ok) then(); else say('That didn\'t work. Try again.'); };
+    var end = function (ok) { making = false; if (w) w.terminate(); button.innerHTML = words; button.removeAttribute('aria-busy'); if (ok) then(); else say('That didn\'t work. Try again.', null, button); };
     var next = function () {
       var team = teams.shift();
       try { w = new Worker(team.editor + 'worker.js'); } catch (e) { return end(false); }
@@ -337,29 +337,28 @@
   }
   function closePack() {
     if (!drawer || drawer.hidden) return;
+    if (gone) { gone = null; if (PAGE === 'finish') finish(); }
     drawer.hidden = shade.hidden = true; document.documentElement.classList.remove('gm-lock');
     (from && from.isConnected ? from : $('.ps-mine')).focus();
   }
 
-  /* ===== a short message, with Undo when something was taken out ===== */
-  var toastEl = null, toastT = 0;
-  function say(words, undo) {
-    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'g-toast ps-toast'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl); }
-    toastEl.innerHTML = '<span>' + esc(words) + '</span>' + (undo ? '<button type="button">Undo</button>' : '');
-    if (undo) $('button', toastEl).onclick = function () { undo(); hush(); };
-    toastEl.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(hush, undo ? 6000 : 2000);
-  }
-  function hush() { if (toastEl) toastEl.classList.remove('is-on'); }
+  /* ===== what happened, said where it was pressed (GRUG.said in the brand kit), never in a message over the page (the owner's call, December 24, 2026).
+     The button says Added or Saved itself, a problem stands beside the button it is about, and Undo sits where the thing was ===== */
+  function say(words, undo, at) { if (GRUG.said) GRUG.said(words, { undo: undo || null, at: at || null }); else GRUG.toast(words); }
+  function hush(words) { if (GRUG.said) GRUG.said(words, { hush: true }); }   // for screen readers: the page itself shows it
+  var gone = null;   // what was just taken out of the list: { key, i: its place, name, was: the pack before }. Its row says so and has Undo, until the pack changes again or closes
+  function goneRow() { return '<li class="ps-row ps-gone"><span class="ps-row-name"><b>' + esc(gone.name) + '</b><small>Removed</small></span><button class="g-btn g-btn--sm" type="button" data-undo>Undo</button></li>'; }
+  function undo() { var g = gone; if (!g) return; gone = null; state.items = g.was; refresh(); focus('[data-remove="' + g.key + '"]', drawer && !drawer.hidden ? drawer : document); hush('Put back'); }
 
   function refresh() { save(); if (drawer && !drawer.hidden) drawPack(); draw(); }
   function focus(s, r) { var el = $(s, r); if (el) el.focus({ preventScroll: true }); }
-  function remove(key) {
-    var was = Object.assign({}, state.items), m = find(key).maker; delete state.items[key];
+  function remove(key, listed) {   // listed: from the pack's own list, where its row stays for a moment with Undo
+    var was = Object.assign({}, state.items), f = find(key), m = f.maker; gone = listed ? { key: key, i: keys().indexOf(key), name: f.piece[3], was: was } : null; delete state.items[key];
     if (m.first && key === m.id + '/' + m.first) {   // the main animal went: the next one takes its place, so one animal is a pack for 1.20.1 again
       var next = keys().filter(function (k) { return k.indexOf(key + '_') === 0; })[0]; if (next) { state.items[key] = state.items[next]; delete state.items[next]; }
     }
     refresh();
-    if (drawer && !drawer.hidden) focus('[data-close-pack]', drawer);
+    if (gone) { focus('[data-undo]', drawer && !drawer.hidden ? drawer : document); return hush('Removed'); }
     say('Removed', function () { state.items = was; refresh(); });
   }
 
@@ -369,11 +368,12 @@
     var d = t.dataset;
     if ('openPack' in d) return openPack(t);
     if ('closePack' in d) return closePack();
-    if (d.remove) return remove(d.remove);
+    if ('undo' in d) return undo();
+    if (d.remove) return remove(d.remove, !!t.closest('.ps-rows'));
     if ('files' in d) {
       readKey(); if (!opened) return drawLicense();
       if (!files().length) return say('Stand-in. No files were made.');
-      return make('models', files(), fileName().replace(/\.[a-z]+$/, '') + '-game-files.zip', t, function () { say('Saved'); });
+      return make('models', files(), fileName().replace(/\.[a-z]+$/, '') + '-game-files.zip', t, function () { say('Saved', null, t); });
     }
     if ('all' in d) { state.buy = {}; if (d.all) sellable().forEach(function (k) { state.buy[k] = 1; }); save(); drawLicense(); return focus('[data-all]'); }
     if (d.set) {
@@ -382,7 +382,7 @@
       bench(); return focus('[data-set="' + d.set + '"][data-value="' + d.value + '"]');
     }
     if ('add' in d) {
-      var had = !!state.items[draft.key]; state.items[draft.key] = { d: draft.d, c: draft.c, v: draft.v, s: draft.s };
+      var had = !!state.items[draft.key]; gone = null; state.items[draft.key] = { d: draft.d, c: draft.c, v: draft.v, s: draft.s };
       save(); bench(); say(had ? 'Saved' : 'Added'); return focus('.ps-do .g-btn');
     }
     if (d.edition) { state.edition = d.edition; save(); finish(); return focus('[data-edition="' + d.edition + '"]'); }
@@ -390,14 +390,14 @@
       if (!real(state.edition).length) { tab(MADE, 'standin'); location.href = DONE; return; }
       return getPack(t, function () { setTimeout(function () { location.href = DONE; }, 1200); });   // the browser takes the file first
     }
-    if ('again' in d) return getPack(t, function () { say('Saved'); });
+    if ('again' in d) return getPack(t, function () { say('Saved', null, t); });
     if ('new' in d) { state.name = ''; state.items = {}; state.buy = {}; state.lic = false; save(); location.href = HOME; }
   });
   document.addEventListener('submit', function (e) {
     if (!e.target.closest('.ps-key')) return;
     e.preventDefault(); typed = $('#key').value.trim();
     opened = PackCodes.find(typed, codeTable(), LICENSE.first, Date.now()); wrong = !opened; if (opened) { keepKey(typed); typed = ''; }
-    drawLicense(); focus(opened ? '[data-files]' : '#key');
+    drawLicense(); focus(opened ? '[data-files]' : '#key'); if (wrong) $('#key-no').scrollIntoView({ block: 'nearest' });
   });
   document.addEventListener('input', function (e) {
     if (e.target.id === 'key') { typed = e.target.value; return; }
@@ -432,7 +432,9 @@
   var hello = ''; if (PAGE === 'finish') { readKey(); hello = linkKey(); }
   if (PAGE === 'maker' && usable(M)) load(location.hash.slice(1));
   draw();
-  if (hello) { say(hello); if (opened && $('#price')) $('#price').scrollIntoView({ block: 'center' }); }
-  if (PAGE === 'finish') window.addEventListener('hashchange', function () { hello = linkKey(); if (hello) { draw(); say(hello); } });
+  /* the key file's button: the card shows that it is open. A code that is too old is said by the switch that opens the card, or by the code box */
+  function greet() { if (opened) hush(hello); else say(hello, null, $('.ps-key') || $('#add')); }
+  if (hello) { greet(); if (opened && $('#price')) $('#price').scrollIntoView({ block: 'center' }); }
+  if (PAGE === 'finish') window.addEventListener('hashchange', function () { hello = linkKey(); if (hello) { draw(); greet(); } });
   if (PAGE === 'category') adPrice();
 })();

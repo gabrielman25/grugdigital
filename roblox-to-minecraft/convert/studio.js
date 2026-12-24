@@ -22,8 +22,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 const hex = c => '#' + c.map(v => (v | 0).toString(16).padStart(2, '0')).join('');
 const unhex = h => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h).trim()); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
-let toastT = 0;
-const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); };
+const toast = m => { if (window.GRUG_SAID) GRUG_SAID(m, 2600); };   // said in the button that was pressed, or beside it (static/grug/said.js)
 const emit = type => dispatchEvent(new CustomEvent('grug:minecraft', { detail: { type } }));
 
 /* ================================================================
@@ -942,7 +941,7 @@ function status(){
   return { res: state.res, file: fileName(), customOutfit: custom, match: painted ? painted.match : null, aligning: !!(painted && $('#sheet').classList.contains('open')), next };
 }
 const STEPS = [
-  'CLICK the page\'s "Copy picture" button (Paint in Gemini tab). A real click is needed: copying from code is blocked by the browser. Wait for the toast "Picture copied".',
+  'CLICK the page\'s "Copy picture" button (Paint in Gemini tab). A real click is needed: copying from code is blocked by the browser. Wait until the button says "Copied".',
   'Open https://gemini.google.com/app in a new tab. Click the message box and press Ctrl+V (Cmd+V on a Mac). A thumbnail of two grey blocky mannequins appears. If Gemini asks the person to sign in, ask them to.',
   'Back on this page, CLICK "Copy prompt". In Gemini click the message box after the thumbnail and press Ctrl+V. Don\'t type the prompt: it has line breaks and Enter would send it early.',
   'Click Gemini\'s Send button and wait 20 to 60 seconds. If it answers with text only, reply "Please generate the edited image now, keeping the picture exactly the same apart from the clothes."',

@@ -25,6 +25,11 @@ unasked.
 - **`static/grug/grug.css` and `grug.js` are the brand kit**, written by `python3 src/brand/build.py` (fonts, tokens,
   components, the logo, patterns and only the icons named in `src/brand/icons.txt`). Never edit them by hand, never
   retype the logo, never add a colour or an icon set the kit doesn't have.
+- **No message ever floats over a page: no toast, no snackbar, no pill, no dot** (the owner's call, December 24, 2026). `GRUG.said('Saved')` makes the
+  button that was pressed say it for a moment, in its own size; an error stands as plain text right beside the button or field it is about until it is dealt
+  with (`{ at, bad, undo, hush }`: the comment above `said` in the brand kit). Undo goes where the thing was. `GRUG.toast` is the old name for the same.
+  Pages without the kit load `static/grug/said.js` (`GRUG_SAID`), which `src/brand/build.py` writes too. A page can put `data-g-said-here` on the element
+  where messages should go when the pressed button is no longer on show. The Arcade games keep their own in-game text; `/asset-studio/` is built elsewhere.
 - **`static/grug/site.css` and `site.js`** are the storefront's own layout and script (pack cards from
   `/api/itch-assets`, the tray, the wallet page, the Gold page). Pack categories are the itch collections; each owns
   one accent (`CATS` in `site.js`).

@@ -25,7 +25,7 @@ card's background, by the asset studio's rule: `card_colors()` in `pack_shack.py
 
 **Poses** (the owner's calls, December 24, 2026). Every picture is 400 x 320.
 
-- **A tool is in a player's hand, in action**: a hoe tills soil, a pickaxe goes for a rock, a shovel digs. The player is there for the size, so it is a player's real size (32 pixels tall)
+- **A tool is in a player's hand, in action**: swung, drawn back, or coming down. No ground or rock under the tool: in the player's color it looked like a part of the player. The player is there for the size, so it is a player's real size (32 pixels tall)
   and the tool is as big as the game draws it in the hand (`thirdperson_righthand` in the tool's own model).
 - **The tool fills the picture from corner to corner.** The head and body are cut off wherever that takes it.
 - **Arms and legs are one stiff block each**, as in the game: no elbows, no knees. They turn at the shoulder and the hip, so one hand holds the tool and the other swings free.
@@ -34,3 +34,15 @@ card's background, by the asset studio's rule: `card_colors()` in `pack_shack.py
   `catalog/tools/figure/<id>.webp`, a mask that the page fills with that color, under `catalog/tools/<id>.webp`.
 - **Animals only stand as the game's own do**: standing, walking, running, sneaking, sitting. The numbers are the game's. Cats don't lie down here: from the side it looks broken.
 - `POSES` has a few poses for each type of tool, and `make.mjs` deals them out in turn, every other one facing the other way. `HOLD` in `make.mjs` gives one tool a certain pose: `[type, number, mirrored]`.
+
+**Landscapes** (the owner's calls, December 24, 2026). About one card in three has a random landscape instead of a plain color, spread out so two rarely touch.
+
+- `land.json` says which: list, id, `[place, average color]`. Every other card keeps its color. The two color rules skip these cards.
+- The pictures are `static/pack-shack/land/<list>/<id>.webp` (400 x 320), outside `catalog/`, which `make.mjs` writes afresh.
+- The land, trees, rocks and skies are the asset studio's own, each with a new seed, place and time of day.
+- **A tool has the land behind it**, softened a little so the tool stays the star, under the same see-through picture. Whoever holds it wears one color picked for the place (`LAND_WHO`
+  in `pack_shack.py`).
+- **An animal, a cat or a suit of armor stands in the place**, and the picture is the whole card. The owner, when the land was only behind them: "it makes the animals look like giants". So it is
+  one scene at true size (16 pixels are a metre): the camera close and as low as the animal's head, grass around the paws and a few blades in front, its shadow on the ground, trees far taller and soft.
+  Never paste an animal over a landscape.
+- **When a design gets another name or goes, change its line in `land.json` too.** Without its line a card is back on a color. Run `pack_shack.py` after either.

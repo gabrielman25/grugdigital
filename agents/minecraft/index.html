@@ -148,8 +148,6 @@ details.api pre{margin:0;padding:0 14px 12px;white-space:pre-wrap;font:400 .76re
 .nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
 .nudge button{height:32px;border:1px solid var(--line);border-radius:8px;background:var(--raise);color:var(--text);cursor:pointer;font:600 .85rem var(--body)}
 
-.toast{position:fixed;z-index:40;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:#1e2125;border:1px solid var(--line);color:var(--text);font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none}
-.toast.show{opacity:1}
 
 @media (max-width:940px){
   body{overflow:auto}
@@ -284,7 +282,7 @@ details.api pre{margin:0;padding:0 14px 12px;white-space:pre-wrap;font:400 .76re
     </div>
   </div>
 </div>
-<div class="toast" id="toast" role="status"></div>
+<script src="/static/grug/said.js"></script>
 <script src="/agents/minecraft/studio.js"></script>
 </body>
 </html>

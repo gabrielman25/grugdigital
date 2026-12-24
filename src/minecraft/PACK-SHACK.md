@@ -13,6 +13,7 @@ are hidden until their tools are made.
 | `static/pack-shack/shack.css` | The section's own layout, on top of `static/grug/`. |
 | `shack.css`, `shack.js`, `data.js`, `catalog.js` | Run `pack_shack.py` after changing any of them: the pages load them with a mark (`?v=`) made from what is in them, so nobody sees a new page with old styles. |
 | `static/pack-shack/catalog.js`, `catalog/` | Pick one first: the catalog each maker opens on, its pictures and the settings the tools start with. Made by `src/minecraft/catalog/`. |
+| `static/pack-shack/land/` | The landscapes behind about a third of the cards, listed in `src/minecraft/catalog/land.json`. See Landscapes in `src/minecraft/catalog/README.md`. |
 | `static/pack-shack/pics/` | The pictures of real models on the banner and the cards, made by `src/minecraft/pictures/`. |
 | `static/pack-shack/tools/` | The swords and tools maker, built from `src/minecraft/tool-maker/`. Loaded on its own page, and its worker on the finish page. |
 | `static/pack-shack/pets/` | The pets and wolf armor maker, built from `src/minecraft/pet-maker/`. Both pages and the finish page use it. |
@@ -67,6 +68,12 @@ own and makes the zip. The tools go last. Each part says up to which `pack_forma
 **To release a maker:** give it `ready: true` and a `pic` in `data.js`, check its category's `by`, `act` and `pic`, run `python3 src/minecraft/pack_shack.py`, and add
 it to `/directory/`. It comes on show by itself: a second maker in Held items brings that category's page back (give the category an `act` and a `pic` then, and
 its pack ad in `SHOP` shows again). The commercial license has a switch of its own (`GAME_FILES.ready`), for when its itch.io page is public.
+
+## Added, Saved, Removed
+
+Nothing pops up over the page (the owner's call, December 24, 2026). `say()` in `shack.js` (the makers' `PACK.say` and `PACK.put`) has the button that was pressed say
+the word itself, and puts a problem as plain text beside the button it is about (`GRUG.said` in the brand kit). What was taken out of My pack keeps its row, with Undo in
+it, until the pack changes again or the drawer closes (`gone`). After a swap in a maker, Undo stands under the button. Don't add a toast, a pill or a badge.
 
 ## Which Minecraft a pack is for
 

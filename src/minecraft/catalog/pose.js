@@ -18,7 +18,6 @@ export function figure(p) {
     L.push({ ...bone(at(SHOULDER[i]), p.arms[i], side, [[-1.5, -2, -2], [1.5, 10, 2]]), key: 1, arm: 1 });
     const a = p.legs[i] * R; L.push(bone(add([0, hip, 0], X.pt(half, [i ? 2 : -2, 0, 0])), X.pt(half, [0, -Math.cos(a), Math.sin(a)]), side, [[-1.98, i ? -.02 : 0, -2], [1.98, 12, 2]]));
   }
-  for (const [f, t] of p.near || []) L.push({ quads: block(f, t), m: X.id() });
   return L;
 }
 
@@ -45,8 +44,8 @@ export function stage(p, t) {
   let dir = p.dir; if (p.tip != null) { const y = Math.max(-.97, (p.tip - fist[1]) / (t.head - slide)), x = p.across || 0; dir = [x, y, Math.sqrt(Math.max(.01, 1 - y * y - x * x))]; } dir = unit(dir);
   const edge = p.edge || [0, -dir[2], dir[1]], G = held(t, { at: fist, dir, edge, slide }), S = B.at(SHOULDER[1]); let left = p.free, two = false;
   if (p.both) { let best = 1.3; for (let k = -t.foot - slide + 1; k < t.head * .55; k += .25) if (Math.abs(k) > 3.4) { const h = G.on(k), m = Math.abs(len(sub(h, S)) - FIST); if (m < best) { best = m; left = sub(h, S); two = true; } } }
-  const T = held(t, { at: f(fist), dir: f(dir), edge: f(edge), slide }), near = (p.near ? p.near(add(fist, dir, t.head - slide)) : []);
-  const F = figure(p.mirror ? { ...p, arms: [f(left), f(p.arm)], legs: [p.legs[1], p.legs[0]], turn: -(p.turn || 0), tilt: -(p.tilt || 0), head: p.head && [p.head[0], -p.head[1], -(p.head[2] || 0)], near: near.map(([a, b]) => [[-b[0], a[1], a[2]], [-a[0], b[1], b[2]]]) } : { ...p, arms: [p.arm, left], near });
+  const T = held(t, { at: f(fist), dir: f(dir), edge: f(edge), slide });
+  const F = figure(p.mirror ? { ...p, arms: [f(left), f(p.arm)], legs: [p.legs[1], p.legs[0]], turn: -(p.turn || 0), tilt: -(p.tilt || 0), head: p.head && [p.head[0], -p.head[1], -(p.head[2] || 0)] } : { ...p, arms: [p.arm, left] });
   const cam = { az: p.mirror ? -p.cam[0] : p.cam[0], up: p.cam[1] ?? 8, at: [0, 0, 0], tall: 1 };
   /* the frame: the tool from end to end, as big as it gets (the owner's call). The figure is cut off wherever that takes it */
   const V = eye(cam), lo = [1e9, 1e9], hi = [-1e9, -1e9]; for (const v of t.solid) { const c = X.pt(V, X.pt(T.m, v)); for (const k of [0, 1]) { lo[k] = Math.min(lo[k], c[k]); hi[k] = Math.max(hi[k], c[k]); } }
