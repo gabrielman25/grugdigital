@@ -231,7 +231,7 @@ body[data-step=start] .s-start,body[data-step=look]:not(.busy) .s-look,body[data
 /* the door to the swords: your own character next to one */
 .go{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:7.5rem minmax(0,1fr) 7.5rem;align-items:center;height:8.5rem;padding:0 1rem;border-radius:var(--g-r-xl);background:var(--g-accent);color:var(--g-on-accent);text-decoration:none;--g-pattern-color:var(--g-on-accent);--g-pattern-alpha:.09;transition:transform var(--g-dur-1) var(--g-ease)}
 .go .g-pattern{position:absolute;inset:0;z-index:-1}
-.go b{font:900 clamp(1.5rem,2.6vw,2.1rem)/var(--g-lh-shout) var(--g-font);letter-spacing:-.015em;text-transform:uppercase;text-align:center}
+.go b{font:900 clamp(1.4rem,2.1vw,1.75rem)/var(--g-lh-shout) var(--g-font);letter-spacing:-.015em;text-transform:uppercase;text-align:center;white-space:nowrap;justify-self:center}   /* three lines, never more: the box is that high */
 .go b{grid-column:2}
 .go canvas,.go img{position:absolute;display:block}
 .go canvas{width:15rem;height:15rem;left:-2.8rem;top:-.9rem}
