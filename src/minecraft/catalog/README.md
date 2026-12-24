@@ -1,17 +1,20 @@
 # The finished designs people pick from first
 
-Every maker in Pack Shack opens on a catalog: 76 swords and tools, 52 animals, 11 cats, 24 suits of wolf armor (the owner's call, December 24, 2026).
+Every maker in Pack Shack opens on a catalog: 76 swords and tools, 106 shields, 52 animals, 11 cats, 24 suits of wolf armor (the owner's call, December 24, 2026).
 
 ```
 node src/minecraft/catalog/make.mjs && python3 src/minecraft/pack_shack.py      # a minute. Needs Python with Pillow, nothing to install
 ```
 
-Run it after a change to `tool-maker/gen/`, `pet-maker/art/` or the lists in `make.mjs`. It uses the makers' own code, so a picture shows what the maker opens on.
+`make.mjs shields` (or `tools`, `pets`, `cats`, `wolf-armor`) makes only that list: half a minute.
+
+Run it after a change to `tool-maker/gen/`, `shield-maker/gen/`, `pet-maker/art/` or the lists in `make.mjs`. It uses the makers' own code, so a picture shows what the maker opens on.
 
 | File | What it is |
 | --- | --- |
 | `make.mjs` | Which designs there are. Tools: every design of the Design tab. Animals: each animal's first look, and a second one (`SECOND`). Cats: the game's eleven. Armor: three of each design (`SUITS`). |
 | `pose.js`, `poses.js` | The pictures: who holds the tool and how, and how the animals stand. See Poses below. |
+| `shield-pose.js`, `shield-poses.js` | How the same figure holds a shield: six holds, dealt out in turn. |
 | `tags.json` | Written by hand: each design's styles and tags, and the tags to suggest. A new design needs a line here (`make.mjs` says which have none). Armor needs none: its pattern and metal are its tags. |
 | `catalog.json` | Written by it: names, groups, ids, tags and colors. `pack_shack.py` puts them into the pages. |
 | `static/pack-shack/catalog/` | Written by it: the pictures, and `tools.js`, the settings each tool starts with. An animal, a cat and a suit are their own code. |
@@ -34,3 +37,6 @@ card's background, by the asset studio's rule: `card_colors()` in `pack_shack.py
   `catalog/tools/figure/<id>.webp`, a mask that the page fills with that color, under `catalog/tools/<id>.webp`.
 - **Animals only stand as the game's own do**: standing, walking, running, sneaking, sitting. The numbers are the game's. Cats don't lie down here: from the side it looks broken.
 - `POSES` has a few poses for each type of tool, and `make.mjs` deals them out in turn, every other one facing the other way. `HOLD` in `make.mjs` gives one tool a certain pose: `[type, number, mirrored]`.
+- **A shield is held in a defensive pose** (`HOLDS` in `shield-poses.js`): blocking, held out, up against an arrow, running, at the side, down behind it. Its front always faces us and fills the picture. The whole
+  figure is a little see-through (`SOLID`; the owner's call, December 24, 2026). `SHIELD_HOLD` in `make.mjs` gives one shield a certain hold.
+- **About one card in four stands in a landscape** (the owner's call, December 24, 2026): `land.json` says which and where, the pictures are `static/pack-shack/land/<list>/<id>.webp`. Never two next to each other.
