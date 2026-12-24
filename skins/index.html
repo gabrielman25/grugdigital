@@ -50,14 +50,14 @@
      section (#more), which scrolls: the doors to the other Minecraft pages and the footer. more() is the script's side. The section that isn't
      showing is inert. A window too short for the converter: the character shrinks, and only then does #stage scroll inside itself.
 
-     Then the character gets its things, part by part (the owner's call, December 24, 2026): "Give them a sword" slides the converter away to the left and
-     the sword section in from the right, over the same fog, on the same page; after it comes the end, where the skin and the pack are downloaded.
+     Then the character gets its things, part by part (the owner's call, December 24, 2026): "Give them a pet and a sword" slides the converter away to the left and
+     the pet section in from the right, then the sword section, over the same fog, on the same page; after it comes the end, where the skin and the pack are downloaded.
      WAY and go() are here, the sections themselves in kit/ (loaded when the last converter screen shows, so a first visit is as light as before).
-     The address becomes ?step=sword and ?step=finish: Back, Forward, a reload and a shared link all work. A part to come (a pet, a shield) is one more
+     The address becomes ?step=pet, ?step=sword and ?step=finish: Back, Forward, a reload and a shared link all work. A part to come (a shield) is one more
      line in WAY and what kit/kit.js puts in it.
 
      The skin goes along to Pack Shack: keep() saves the finished file in this browser, localStorage 'grug.myskin.v1' =
-     { v: 1, png: 'data:image/png;base64,...' (the file as Download gives it), slim: thin arms or not, at: Date.now() }. Never the Roblox name.
+     { v: 1, png: 'data:image/png;base64,...' (the file as Download gives it), slim: thin arms or not, at: Date.now(), other: the same skin in the other size, for the end }. Never the Roblox name.
      The swords and tools maker reads it at ?skin=1.
 
      Behind it all is a shader (#bg, LOOKS): aurora, the thick fog (the owner's pick). ?bg=blocks and ?bg=dither show the other two.
@@ -412,7 +412,7 @@ html.lit #glow{visibility:hidden}
         <ol class="steps"><li id="got">Download the PNG</li><li>Open your skins in Minecraft</li><li>Pick the PNG</li></ol>
         <div class="row"><button type="button" class="g-btn g-btn--icon g-btn--lg" data-go="look" aria-label="Back"><i data-g-icon="arrow_left"></i></button><button type="button" class="g-btn g-btn--primary g-btn--lg" id="join"><i data-g-icon="arrow_down_to_line"></i>Download skin</button></div>
       </div>
-      <a class="go" id="go" data-g-accent="blue" data-skin href="/pack-shack/held-items/swords-and-tools/?skin=1" aria-label="Make a sword for this skin"><span class="g-pattern" data-g-pattern="weapon"></span><canvas id="me" width="1" height="1" aria-hidden="true"></canvas><b>Give them <br>a sword</b><img data-src="/skins/next/sword.webp" width="290" height="360" alt=""></a></div></div>
+      <a class="go" id="go" data-g-accent="blue" data-skin href="/pack-shack/held-items/swords-and-tools/?skin=1" aria-label="Make a pet and a sword for this skin"><span class="g-pattern" data-g-pattern="weapon"></span><canvas id="me" width="1" height="1" aria-hidden="true"></canvas><b>Give them <br>a pet and <br>a sword</b><img data-src="/skins/next/sword.webp" width="290" height="360" alt=""></a></div></div>
   </section>
 </div></div>
 
@@ -928,8 +928,9 @@ var due=0;
 function keep(){clearTimeout(due);due=setTimeout(save,250);}
 function save(){
   clearTimeout(due);due=0;var c=skinNow(),thin=arms==='slim';
-  return file(c).then(function(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result);};r.onerror=no;r.readAsDataURL(b);});}).then(function(u){
-    localStorage.setItem('grug.myskin.v1',JSON.stringify({v:1,png:u,slim:thin,at:Date.now()}));
+  var url=function(c){return file(c).then(function(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result);};r.onerror=no;r.readAsDataURL(b);});});};
+  return Promise.all([url(c),url(skinNow(res===128?64:128))]).then(function(u){
+    localStorage.setItem('grug.myskin.v1',JSON.stringify({v:1,png:u[0],slim:thin,at:Date.now(),other:u[1]}));
     document.querySelectorAll('a[data-skin]').forEach(function(a){a.href=a.pathname+'?skin=1';});}).catch(function(){});
 }
 document.querySelectorAll('a[data-skin]:not(#go)').forEach(function(a){a.addEventListener('click',function(e){
@@ -962,7 +963,7 @@ $('back').onclick=function(){history.back();setTimeout(function(){if(more.on){hi
 /* ---------- part by part ----------
    go('sword') swipes on, go('skin') back. The screens of a part's own (start, look, get) stay in step(). A step on is a step in the browser's history; a
    step back goes back in it, or, on a page that was opened at a later part, just shows the earlier one. way: the parts that are in the history now. */
-var WAY=[['skin','Skin'],['sword','Sword','sword'],['kit','Finish','finish']],KITS=null;   // each part: its name here, the word on the button, ?step=. What a part holds is in kit/kit.js (PART)
+var WAY=[['skin','Skin'],['pet','Pet','pet'],['sword','Sword','sword'],['kit','Finish','finish']],KITS=null;   // each part: its name here, the word on the button, ?step=. What a part holds is in kit/kit.js (PART)
 var PARTS=WAY.map(function(w){return w[0];}),STEP={};
 WAY.slice(1).forEach(function(w){STEP[w[0]]=w[2];var x=document.createElement('section');x.className='part';x.id='p-'+w[0];x.setAttribute('aria-label',w[1]);x.inert=true;document.querySelector('.deck').appendChild(x);});
 function kit(){   // kit/: the parts after the skin
@@ -970,11 +971,20 @@ function kit(){   // kit/: the parts after the skin
     var s=document.createElement('script');s.src='/skins/kit/kit.js';s.onload=function(){GrugKit.start({go:go,way:WAY,skin:mySkin});ok(GrugKit);};s.onerror=function(){KITS=null;c.remove();s.remove();no(new Error('kit'));};c.onload=function(){B.appendChild(s);};c.onerror=s.onerror;});
 }
 var soon=0;function kitSoon(){if(soon)return;soon=1;var f=function(){kit().then(function(k){return k.load();}).catch(function(){});};setTimeout(function(){window.requestIdleCallback?requestIdleCallback(f,{timeout:2500}):f();},900);}
-// the skin for the end: the one on the stage, in both sizes, or after a reload the one kept in this browser
+// a skin kept before both sizes were: the 8x one made from the 16x one, four pixels to one
+function half(src){
+  var i=new Image();i.src=src;return i.decode().then(function(){
+    var c=document.createElement('canvas'),g=c.getContext('2d');c.width=c.height=128;g.drawImage(i,0,0);var A=g.getImageData(0,0,128,128).data,O=new ImageData(64,64);
+    for(var y=0;y<64;y++)for(var x=0;x<64;x++){var n=0,s=[0,0,0];[0,1,128,129].forEach(function(d){var k=(y*256+x*2+d)*4;if(A[k+3]>127){n++;for(var j=0;j<3;j++)s[j]+=A[k+j];}});if(n>1){var k=(y*64+x)*4;for(var j=0;j<3;j++)O.data[k+j]=s[j]/n;O.data[k+3]=255;}}
+    c.width=c.height=64;g.putImageData(O,0,0);return new Promise(function(ok){c.toBlob(ok,'image/png');});});
+}
+// the skin for the end: the one on the stage, or after a reload the one kept in this browser. In both sizes
 function mySkin(){
   if(now&&now.base&&now.yours)return{sizes:[64,128],download:png};
-  try{var o=JSON.parse(localStorage.getItem('grug.myskin.v1')),m=o&&/^data:image\/png;base64,([A-Za-z0-9+\/=]{60,400000})$/.exec(o.png);if(!m)return null;var b=Uint8Array.from(atob(m[1]),function(c){return c.charCodeAt(0);}),w=b[18]<<8|b[19];if(w!==64&&w!==128)return null;
-    return{sizes:[w],download:function(){VISIT.dl++;VISIT.res=w;var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'image/png'}));a.download='minecraft-skin-'+(o.slim?'thin':'standard')+'-'+(w===128?'16x':'8x')+'.png';B.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},9000);GrugAfterSkin();}};}catch(e){return null;}
+  try{
+    var o=JSON.parse(localStorage.getItem('grug.myskin.v1')),F={};[o.other,o.png].forEach(function(u){var m=/^data:image\/png;base64,([A-Za-z0-9+\/=]{60,400000})$/.exec(u);if(!m)return;var b=Uint8Array.from(atob(m[1]),function(c){return c.charCodeAt(0);}),w=b[18]<<8|b[19];if(w===64||w===128)F[w]=Promise.resolve(new Blob([b],{type:'image/png'}));});
+    if(F[128]&&!F[64])F[64]=half(o.png);var L=[64,128].filter(function(w){return F[w];});if(!L.length)return null;
+    return{sizes:L,download:function(r){var w=F[r]?r:L[0];VISIT.dl++;VISIT.res=w;F[w].then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='minecraft-skin-'+(o.slim?'thin':'standard')+'-'+(w===128?'16x':'8x')+'.png';B.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},9000);GrugAfterSkin();});}};}catch(e){return null;}
 }
 function where(p){var q=new URLSearchParams(location.search);q.delete('step');if(STEP[p])q.set('step',STEP[p]);q=q.toString();return location.pathname+(q?'?'+q:'')+location.hash;}
 function go(p){
@@ -985,19 +995,19 @@ function go(p){
   show(p);
 }
 function show(p,quick){
-  if(p===part)return;var to=PARTS.indexOf(p),side=to>PARTS.indexOf(part)?-1:1,D=document.querySelector('.deck'),S=$('strip');part=p;B.dataset.part=p;clearTimeout(show.t);
+  if(p===part)return;var to=PARTS.indexOf(p),side=to>PARTS.indexOf(part)?-1:1,D=document.querySelector('.deck'),S=$('strip'),was=part;part=p;B.dataset.part=p;clearTimeout(show.t);
   if(more.on)more(false,true);if(quick)D.classList.add('now');S.classList.add('sw');S.inert=p!=='skin';B.classList.toggle('is-off',p!=='skin');
   PARTS.slice(1).forEach(function(n){var x=$('p-'+n);x.inert=n!==p;x.classList.toggle('is-on',n===p);x.classList.toggle('is-past',PARTS.indexOf(n)<to);});
   if(quick){void D.offsetWidth;D.classList.remove('now');}
-  var light=function(){return $(p==='skin'?'glow':'glow-'+p)||$(p==='skin'?'stage':'p-'+p);};GrugBack.light(light,quick?0:side);
+  var light=function(){return $(p==='skin'?'glow':'glow-view')||$(p==='skin'?'stage':'p-'+p);};GrugBack.light(light,quick?0:side);
   if(view&&p==='skin')view.renderPaused=false;
   show.t=setTimeout(function(){S.classList.remove('sw');if(view&&p!=='skin')view.renderPaused=true;},quick||CALM?0:900);
   if(p==='skin'){begin();if(B.dataset.step==='get')$('go').focus({preventScroll:true});}
-  else kit().then(function(k){if(part===p){k.open(p).then(function(){if(CALM&&part===p)GrugBack.light(light);});var b=document.querySelector('#p-'+p+' .way [aria-current]');if(b&&!quick)b.focus({preventScroll:true});}},function(){location.assign(p==='kit'?'/pack-shack/finish/':$('go').href);});
+  else kit().then(function(k){if(part===p){k.open(p,!quick&&was!=='skin').then(function(){if(CALM&&part===p)GrugBack.light(light);});var b=document.querySelector('#p-'+p+' .way [aria-current]');if(b&&!quick)b.focus({preventScroll:true});}},function(){location.assign(p==='kit'?'/pack-shack/finish/':$('go').href);});
 }
 $('go').addEventListener('click',function(e){
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();if(this.off)return;this.off=1;var a=this;
-  Promise.race([due?save():0,wait(1500)]).then(function(){a.off=0;go('sword');});});
+  Promise.race([due?save():0,wait(1500)]).then(function(){a.off=0;go('pet');});});
 
 place(false);
 var u=(new URLSearchParams(location.search).get('u')||'').trim().slice(0,200),O=history.state||{},there=!u&&!!O.more,   // there: back from a page they opened down there

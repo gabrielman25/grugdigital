@@ -18,8 +18,8 @@ function faces([x, y, z, w, h, d], [u, v], off = 0) {
 }
 
 /* ---- how it moves ----  age in ticks (20 a second); hit: how far into a swing, 0 to 1 */
-function pose(slim, age, hit, look = 0) {
-  const sh = slim ? 2.5 : 2, bob = cos(age * .09) * .05 + .05, sway = sin(age * .067) * .05, by = hit ? sin(sqrt(hit) * 2 * PI) * .2 : 0, R = { x: -PI / 10, y: by, z: 0 }, L = { x: by, y: by, z: 0 };   // the arm with an item is held 18 degrees forward
+function pose(slim, age, hit, look = 0, armed = true) {
+  const sh = slim ? 2.5 : 2, bob = cos(age * .09) * .05 + .05, sway = sin(age * .067) * .05, by = hit ? sin(sqrt(hit) * 2 * PI) * .2 : 0, R = { x: armed ? -PI / 10 : 0, y: by, z: 0 }, L = { x: by, y: by, z: 0 };   // the arm with an item is held 18 degrees forward
   if (hit) { const k = 1 - (1 - hit) ** 4; R.x -= sin(k * PI) * 1.2 + sin(hit * PI) * .7 * .75; R.y += by * 2; R.z += sin(hit * PI) * -.4; }
   R.z += bob; R.x += sway; L.z -= bob; L.x -= sway;
   const at = (x, y, z, m) => X.chain(BODY, X.move(x * P, y * P, z * P), m), arm = turn(R.x, R.y, R.z), ax = -cos(by) * 5, az = sin(by) * 5;
@@ -42,5 +42,5 @@ export class Player {
     for (const [, [[, , , w, h, d], [u, v]]] of parts) for (let y = v * s; y < (v + d + h) * s; y++) for (let x = u * s; x < (u + 2 * (w + d)) * s; x++) own[(y * size + x) * 4 + 3] = 255;
     for (const [name, [box, inner, outer, off]] of parts) this.meshes[name] = [[inner, 0], [outer, off]].map(([uv, o], i) => { const m = new THREE.Mesh(shape(faces(box, uv, o)), material([this.tex], true)); m.material.transparent = !!i; if (i) m.material.side = THREE.DoubleSide; m.renderOrder = i + 1; m.matrixAutoUpdate = false; m.frustumCulled = false; this.group.add(m); return m; });
   }
-  hold(age, hit, look) { const p = pose(this.slim, age, hit, look); for (const [k, L] of Object.entries(this.meshes)) { const m = M4(X.mul(p[k], X.scale(P))); for (const q of L) { q.matrix.copy(m); q.matrixWorldNeedsUpdate = true; } } return p.hand; }
+  hold(age, hit, look, armed) { const p = pose(this.slim, age, hit, look, armed); for (const [k, L] of Object.entries(this.meshes)) { const m = M4(X.mul(p[k], X.scale(P))); for (const q of L) { q.matrix.copy(m); q.matrixWorldNeedsUpdate = true; } } return p.hand; }
 }
