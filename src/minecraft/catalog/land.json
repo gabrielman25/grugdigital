@@ -1,120 +1,89 @@
 {
+ "tools": {
+  "sword.rune-sword": ["moonwood", "#2B3B32"],
+  "mace.flanged-mace": ["lava", "#343547"],
+  "pickaxe.miners-pickaxe": ["mesas", "#CA957A"],
+  "hoe.field-hoe": ["valley", "#535C3B"],
+  "shovel.snow-shovel": ["forest", "#55612A"],
+  "pickaxe.ice-axe": ["peaks", "#858F91"],
+  "mace.studded-club": ["forest", "#7B9371"],
+  "axe.stone-axe": ["valley", "#798A73"],
+  "hoe.sun-and-moon-hoe": ["crystals", "#384269"],
+  "shovel.bone-shovel": ["moonwood", "#283C39"],
+  "sword.rapier": ["valley", "#555E3F"],
+  "mace.bone-club": ["moonwood", "#203325"],
+  "pickaxe.horned-skull-pick": ["lava", "#323446"],
+  "hoe.reaper-scythe": ["mesas", "#C18B70"],
+  "shovel.bone-hand": ["moonwood", "#293E34"],
+  "pickaxe.anchor-pick": ["cliffs", "#A9A47F"],
+  "sword.shattered-sword": ["valley", "#827C54"],
+  "shovel.leaf-spear": ["forest", "#666F3D"],
+  "shovel.trident": ["cliffs", "#8BA19D"],
+  "axe.giant-mallet": ["peaks", "#95A19E"],
+  "shovel.glaive": ["valley", "#90895F"],
+  "sword.gladius": ["mesas", "#A37F75"]
+ },
+ "pets": {
+  "tiger.orange.classic.gold.21": ["forest", "#768657"],
+  "zebra.black.classic.dark.21": ["mesas", "#AC7D5F"],
+  "pig.pink.plain.dark.21": ["valley", "#878A64"],
+  "leopard.golden.rosettes.gold.21": ["mesas", "#B7825B"],
+  "crocodile.green.banded.gold.21": ["cliffs", "#7B9275"],
+  "goat.white.plain.hazel.21": ["autumn", "#A16E3B"],
+  "badger.grey.classic.hazel.21": ["moonwood", "#2E433C"],
+  "tiger.white.classic.blue.21": ["valley", "#677356"],
+  "axolotl.blue.plain.dark.21": ["cliffs", "#789084"],
+  "elephant.brown.painted.brown.21": ["mesas", "#A97454"],
+  "panda.black.classic.dark.21": ["forest", "#6A733A"],
+  "cheetah.snow.king.amber.21": ["autumn", "#B08359"],
+  "bear.polar.plain.dark.21": ["peaks", "#8D9690"],
+  "badger.sandy.honey.hazel.21": ["moonwood", "#2F4137"],
+  "koala.brown.white-chest.brown.21": ["valley", "#646E47"]
+ },
+ "cats": {
+  "cat.brown.tabby.gold.7": ["valley", "#69754F"],
+  "cat.chocolate.points.blue.7": ["cliffs", "#657E5D"],
+  "cat.orange.van.blue.7": ["valley", "#788567"],
+  "cat.black.solid.gold.7": ["cliffs", "#949163"]
+ },
+ "wolf-armor": {
+  "plate.iron.trim.7": ["autumn", "#9B683F"],
+  "samurai.crimson.trim.7": ["lava", "#413945"],
+  "plate.gold.emblem.7": ["mesas", "#BB8056"],
+  "leather.leaf.stripe.7": ["valley", "#938751"],
+  "bone.crimson.flames.7": ["lava", "#94735D"],
+  "chain.frost.checks.7": ["crystals", "#4A4F86"],
+  "tech.copper.trim.7": ["mesas", "#A4826D"]
+ },
  "shields": {
-  "oldoak": [
-   "peaks",
-   "#c2b2a0"
-  ],
-  "breacher": [
-   "cliffs",
-   "#cbba9b"
-  ],
-  "steelwall": [
-   "mesas",
-   "#c28e74"
-  ],
-  "lastexit": [
-   "valley",
-   "#928c61"
-  ],
-  "mossruin": [
-   "crystals",
-   "#3d4172"
-  ],
-  "sweetheart": [
-   "moonwood",
-   "#1d2f22"
-  ],
-  "fireline": [
-   "peaks",
-   "#9fabac"
-  ],
-  "exitfour": [
-   "lava",
-   "#33364b"
-  ],
-  "runfaster": [
-   "forest",
-   "#697237"
-  ],
-  "treasuredig": [
-   "cliffs",
-   "#93a7a7"
-  ],
-  "crowdline": [
-   "autumn",
-   "#71542d"
-  ],
-  "raidfour": [
-   "mesas",
-   "#bf8d72"
-  ],
-  "emptyshelves": [
-   "crystals",
-   "#b1979b"
-  ],
-  "losttemple": [
-   "lava",
-   "#343443"
-  ],
-  "sandglass": [
-   "autumn",
-   "#956c42"
-  ],
-  "medic95": [
-   "cliffs",
-   "#8ba29c"
-  ],
-  "fishcrossing": [
-   "forest",
-   "#738b66"
-  ],
-  "sixtysix": [
-   "moonwood",
-   "#2c3b2c"
-  ],
-  "skullcove": [
-   "mesas",
-   "#b98064"
-  ],
-  "plantforce": [
-   "cliffs",
-   "#819791"
-  ],
-  "jungleentry": [
-   "autumn",
-   "#887966"
-  ],
-  "beingwatched": [
-   "peaks",
-   "#928573"
-  ],
-  "royaltower": [
-   "forest",
-   "#758e66"
-  ],
-  "nightshift": [
-   "valley",
-   "#718261"
-  ],
-  "champion": [
-   "lava",
-   "#a5907f"
-  ],
-  "starcutter": [
-   "mesas",
-   "#a78780"
-  ],
-  "lovepotion": [
-   "forest",
-   "#6f8557"
-  ],
-  "therook": [
-   "valley",
-   "#7b8464"
-  ],
-  "deepminer": [
-   "autumn",
-   "#8f7150"
-  ]
+  "oldoak": ["peaks", "#c2b2a0"],
+  "breacher": ["cliffs", "#cbba9b"],
+  "steelwall": ["mesas", "#c28e74"],
+  "lastexit": ["valley", "#928c61"],
+  "mossruin": ["crystals", "#3d4172"],
+  "sweetheart": ["moonwood", "#1d2f22"],
+  "fireline": ["peaks", "#9fabac"],
+  "exitfour": ["lava", "#33364b"],
+  "runfaster": ["forest", "#697237"],
+  "treasuredig": ["cliffs", "#93a7a7"],
+  "crowdline": ["autumn", "#71542d"],
+  "raidfour": ["mesas", "#bf8d72"],
+  "emptyshelves": ["crystals", "#b1979b"],
+  "losttemple": ["lava", "#343443"],
+  "sandglass": ["autumn", "#956c42"],
+  "medic95": ["cliffs", "#8ba29c"],
+  "fishcrossing": ["forest", "#738b66"],
+  "sixtysix": ["moonwood", "#2c3b2c"],
+  "skullcove": ["mesas", "#b98064"],
+  "plantforce": ["cliffs", "#819791"],
+  "jungleentry": ["autumn", "#887966"],
+  "beingwatched": ["peaks", "#928573"],
+  "royaltower": ["forest", "#758e66"],
+  "nightshift": ["valley", "#718261"],
+  "champion": ["lava", "#a5907f"],
+  "starcutter": ["mesas", "#a78780"],
+  "lovepotion": ["forest", "#6f8557"],
+  "therook": ["valley", "#7b8464"],
+  "deepminer": ["autumn", "#8f7150"]
  }
 }
