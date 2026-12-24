@@ -47,7 +47,7 @@
      It wears the brand kit (December 24, 2026, the owner's call): the kit's bar with the menu, solid white controls, flat colors. Only the fog behind
      it glows. The first screen (.app) is one window high; under it, on paper, are the doors to the other Minecraft pages (.after).
 
-     The skin goes along to Pack Shack: keep() saves the finished file in this browser, localStorage 'grug.mcskin.v1' =
+     The skin goes along to Pack Shack: keep() saves the finished file in this browser, localStorage 'grug.myskin.v1' =
      { v: 1, png: 'data:image/png;base64,...' (the file as Download gives it), slim: thin arms or not, at: Date.now() }. Never the Roblox name.
      The swords and tools maker reads it at ?skin=1.
 
@@ -859,7 +859,7 @@ function keep(){clearTimeout(due);due=setTimeout(save,250);}
 function save(){
   clearTimeout(due);due=0;var c=skinNow(),thin=arms==='slim';
   return file(c).then(function(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result);};r.onerror=no;r.readAsDataURL(b);});}).then(function(u){
-    localStorage.setItem('grug.mcskin.v1',JSON.stringify({v:1,png:u,slim:thin,at:Date.now()}));
+    localStorage.setItem('grug.myskin.v1',JSON.stringify({v:1,png:u,slim:thin,at:Date.now()}));
     document.querySelectorAll('a[data-skin]').forEach(function(a){a.href=a.pathname+'?skin=1';});}).catch(function(){});
 }
 document.querySelectorAll('a[data-skin]').forEach(function(a){a.addEventListener('click',function(e){
