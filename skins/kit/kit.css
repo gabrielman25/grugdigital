@@ -1,0 +1,130 @@
+/* The parts after the skin in the converter (/skins/): the sword and the end. On top of the page's own styles and Pack Shack's maker.css. */
+.part{position:absolute;inset:0;z-index:2;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;color:var(--g-text)}
+.part>*{min-width:0;min-height:0}
+/* where they are */
+.top{grid-row:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:.9rem 0 .3rem}
+.way{grid-column:2;display:flex;gap:.15rem;padding:.25rem;border-radius:var(--g-r-pill);background:var(--g-surface)}
+.way button{min-height:2.3rem;padding:0 1.15rem;border:0;border-radius:var(--g-r-pill);background:none;color:var(--g-ink);font:700 var(--g-fs-sm)/1 var(--g-font);cursor:pointer}
+.way button[aria-current=step]{background:var(--g-ink);color:var(--g-white);cursor:default}
+@media (hover:hover){.way button:not([aria-current]):hover{background:var(--g-surface-3)}}
+.k-skip{display:flex;align-items:center;gap:.35rem;min-height:2.4rem;margin:0 1rem;padding:0 .4rem;border:0;background:none;color:var(--g-white);font:700 var(--g-fs-md)/1 var(--g-font);cursor:pointer}
+@media (hover:hover){.k-skip .g-icon{transition:transform var(--g-dur-1) var(--g-ease)}.k-skip:hover .g-icon{transform:translateX(.2rem)}}
+.k-wait{display:grid;place-items:center;height:100%;color:var(--g-white);font-size:4rem}
+.k-wait .g-icon{animation:k-wait 1.6s ease-in-out infinite}
+@keyframes k-wait{50%{transform:translateY(-.5rem);opacity:.6}}
+.k-sorry{align-self:center;text-align:center;color:var(--g-white);font-weight:700}
+.k-glow{position:absolute;left:54%;top:52%;width:0;height:88%;transform:translate(-50%,-50%);visibility:hidden}
+
+/* the sword maker, see-through and one screen high */
+#bench{grid-row:2}
+#p-sword #bench{padding:0 clamp(.5rem,2vw,1.5rem) clamp(.5rem,2vh,1.25rem)}
+.tm.is-flow{grid-template-columns:minmax(0,1fr) 25rem;max-width:76rem;height:100%;margin:0 auto;gap:1rem}
+.is-flow .tm-stage{background:none;border-radius:0}
+.is-flow .tm-stage>canvas{--e:linear-gradient(90deg,transparent,#000 1.5rem calc(100% - 1.5rem),transparent),linear-gradient(transparent,#000 1rem calc(100% - 1.5rem),transparent);-webkit-mask:var(--e);mask:var(--e);-webkit-mask-composite:source-in;mask-composite:intersect}   /* its picture melts into the fog at the edges */
+.is-flow .tm-stage:has(.is-hand)>canvas{--e:linear-gradient(90deg,transparent,#000 7rem),linear-gradient(transparent,#000 1rem calc(100% - 1.5rem),transparent)}   /* looking about in first person, the land may reach the left edge */
+.is-flow .tm-side{border-radius:var(--g-r-xl);background:var(--g-surface);box-shadow:none;border:0}
+.is-flow .tm-go .g-btn:first-child{flex:none;width:3.25rem;padding:0}
+.is-flow .tm-go .g-btn:last-child{flex:1}
+.is-flow .tm-busy{border-radius:var(--g-r-pill)}
+.is-flow .tm-stage :focus-visible{outline-color:var(--g-white)}
+.is-flow .tm-side :focus-visible,.tm-m-box :focus-visible,.tm-c-box :focus-visible,.way :focus-visible,.k-card :focus-visible{outline:.19rem solid var(--g-ink);outline-offset:.12rem}
+
+/* the end */
+.k-pair{height:100%;padding:0 1.25rem 1rem;grid-template-columns:minmax(0,28rem) minmax(0,29rem)}
+.k-fig{position:relative;height:min(100%,42rem);align-self:center;display:grid;place-items:center;min-height:0}
+.k-fig img{animation:k-in .7s .15s cubic-bezier(.2,1.3,.4,1) both,k-bob 3.2s 1s ease-in-out infinite;max-width:100%;height:100%;width:100%;object-fit:contain;min-height:0}
+@keyframes k-bob{50%{transform:translateY(-1.4%)}}
+@keyframes k-in{from{opacity:0;transform:scale(.9)}}
+.k-pair .side{max-height:100%;overflow:hidden auto;scrollbar-width:none;border-radius:var(--g-r-xl)}
+.k-card{align-items:stretch;gap:.9rem}
+#h-kit{margin:0;font:900 clamp(1.5rem,2.6vw,2.1rem)/var(--g-lh-shout) var(--g-font);letter-spacing:-.015em;text-transform:uppercase;text-wrap:balance}
+.k-row{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding-top:.9rem;border-top:var(--g-bw) solid var(--g-line-soft)}
+.k-what{flex:1;min-width:6.5rem;line-height:1.2}
+.k-what b{display:block;font-weight:800;font-size:var(--g-fs-lg)}
+.k-what small,.k-lic small{color:var(--g-muted);font-size:var(--g-fs-sm)}
+.k-res.res{height:2.9rem;background:var(--g-surface-3)}
+.k-res.res button{padding:0 .85rem;font-size:var(--g-fs-md)}
+.k-row .g-btn{min-height:2.9rem;flex:none}
+.k-row .g-btn.is-done{--_bg:var(--g-surface-3);--_fg:var(--g-text)}
+.k-tools{display:flex;flex-wrap:wrap;gap:.4rem;width:100%}
+.k-tool{display:grid;place-items:center;width:3.4rem;height:3.4rem;padding:.2rem;border:0;border-radius:var(--g-r-cover);background:var(--g-surface-3);color:var(--g-text);font-size:1.3rem;cursor:pointer}
+.k-tool img{width:100%;height:100%;image-rendering:pixelated}
+@media (hover:hover){.k-tool:hover{background:var(--g-bg-2)}}
+/* what went wrong, in plain words where it happened: never a pop-up (the owner's call) */
+.k-say{position:absolute;left:0;right:0;top:4.4rem;z-index:4;margin:0;padding:0 1rem;text-align:center;color:var(--g-white);font-weight:700;pointer-events:none}.k-how.is-bad{font-weight:700}
+.k-how{width:100%;margin:0;font-size:var(--g-fs-sm)}
+.k-lics{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.k-lic{display:grid;gap:.1rem;padding:.6rem .85rem;border:0;border-radius:var(--g-r-cover);background:var(--g-surface-3);color:var(--g-text);text-align:left;line-height:1.2;cursor:pointer}
+.k-lic[aria-checked=true]{box-shadow:inset 0 0 0 .19rem var(--g-ink)}
+.k-note{display:flex;gap:.55rem;margin:0;font-size:var(--g-fs-sm);line-height:1.35}
+.k-note .g-icon{flex:none;margin-top:.1rem;font-size:1.1rem}
+.k-note a{color:inherit;font-weight:700}
+
+/* phones, and anything held upright */
+@media (max-width:860px){
+  .top{margin:.5rem 0 .2rem}.way button{min-height:2rem;padding:0 .95rem}.k-skip{margin:0 .5rem;font-size:var(--g-fs-sm)}
+  #p-sword #bench{padding:0 .5rem .5rem}
+  .tm.is-flow{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:.4rem;height:100%;max-width:34rem}
+  .is-flow .tm-stage{position:relative;top:auto;height:auto;min-height:0}
+  .is-flow .tm-side{position:relative;margin:0;padding-top:.5rem;overflow:visible}
+  .tm.is-flow .is-hand .tm-swing{margin-left:auto}
+  .is-flow .tm-kinds{padding:0 .5rem;gap:.25rem}
+  .is-flow .tm-kind{min-height:2.9rem;padding:.3rem 0 .25rem;gap:.1rem;font-size:.6875rem}.is-flow .tm-kind .g-icon{font-size:1.25rem}
+  /* Undo and Random stand over the fog, across from Swing */
+  .is-flow .tm-head{position:absolute;left:0;bottom:calc(100% + 3.7rem);z-index:3;gap:.3rem;padding:0 0 0 .5rem}
+  .is-flow .tm-head .g-btn--icon{width:2.4rem;min-height:2.4rem}
+  .is-flow .tm-random{min-height:2.4rem;padding:0 1rem;font-size:var(--g-fs-sm)}
+  .is-flow .tm-tabs{position:static;padding:.15rem .3rem 0;background:none}.is-flow .tm-tabs button{min-height:2.3rem}
+  .is-flow .tm-body{flex:none;height:10.4rem;min-height:0;overflow:auto hidden;padding-top:.4rem}
+  .is-flow .tm-page{padding:0 .75rem}
+  .is-flow .tm-designs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .is-flow .tm-design{padding:.2rem .15rem .35rem;font-size:.6875rem}.is-flow .tm-design i{max-width:3.4rem}
+  .is-flow .tm-dots{padding:.1rem .75rem;min-height:2.3rem}.is-flow .tm-dots .tm-ic{width:2.1rem;height:2.1rem}
+  /* a choice is one line: its name, the control, shuffle and lock */
+  .is-flow .tm-row:not(:has(.tm-colors,.tm-runes,[type=text],.g-switch)){display:grid;grid-template-columns:5.1rem minmax(0,1fr) auto auto;align-items:center;column-gap:.3rem;min-height:3.1rem;padding:.15rem 0}
+  .is-flow .tm-row:not(:has(.tm-colors,.tm-runes,[type=text],.g-switch)) .tm-name{display:contents}
+  .is-flow .tm-row:not(:has(.tm-colors,.tm-runes,[type=text],.g-switch)) .tm-name>span{grid-area:1/1;align-self:center;line-height:1.1}
+  .is-flow .tm-row:not(:has(.tm-colors,.tm-runes,[type=text],.g-switch)) .tm-name>b{grid-area:2/1;align-self:start;line-height:1.1}.is-flow .tm-name>b:empty{display:none}
+  .is-flow .tm-row:not(:has(.tm-colors,.tm-runes,[type=text],.g-switch)) .tm-name>span:has(+b:empty){grid-row:1/span 2}
+  .is-flow .tm-row:not(:has(.tm-colors,.tm-runes,[type=text],.g-switch))>:last-child{grid-area:1/2/span 2/3}
+  .is-flow .tm-row:not(:has(.tm-colors,.tm-runes,[type=text],.g-switch)) .tm-name>button{grid-row:1/span 2}
+  .is-flow .tm-steps{gap:.2rem}.is-flow .tm-steps .tm-ic{width:2.2rem;height:2.4rem}.is-flow .tm-steps .tm-menu{min-height:2.5rem;padding-inline:.7rem .5rem}
+  .is-flow .tm-mix{min-height:2.7rem}
+  .is-flow .tm-name{min-height:1.9rem}.is-flow .tm-row{padding:.15rem 0 .25rem}.is-flow .tm-colors{grid-template-columns:repeat(auto-fill,1.95rem);gap:.35rem}.is-flow .tm-color{width:1.95rem;height:1.95rem}
+  .is-flow .tm-runes{gap:.25rem}.is-flow .tm-runes button{width:2.15rem;height:2.15rem}.is-flow .tm-runes svg{height:1.15rem}
+  .is-flow .tm-foot{position:static;padding:.5rem .6rem .6rem;box-shadow:none}
+  .is-flow .tm-go{flex:none}.is-flow .tm-go .g-icon{display:block}.is-flow .tm-go .g-btn:first-child{width:3rem}.is-flow .tm-go .g-btn:last-child{padding:0 1.6rem}
+  .is-flow .tm-slot{flex:1 1 0}.is-flow .tm-slot>span{display:none}.is-flow .tm-slot .tm-menu{min-height:3rem}
+  .k-pair{grid-template:minmax(0,1fr) auto/minmax(0,1fr);padding:0 .5rem .5rem;gap:.3rem}
+  .k-fig{height:100%;width:100%}
+  .k-card{gap:.6rem;padding:.85rem .9rem;align-items:stretch}
+  #h-kit{font-size:1.35rem;text-align:center}
+  .k-row{padding-top:.6rem;gap:.45rem}.k-row .g-btn{padding:0 .9rem;font-size:var(--g-fs-sm)}.k-tool{width:2.8rem;height:2.8rem}
+  .k-what{min-width:5.2rem}.k-lic{padding:.45rem .7rem}.k-note{font-size:var(--g-fs-xs)}
+}
+@media (max-width:480px){.k-res.res{height:2.6rem}.k-res.res button{padding:0 .6rem;font-size:var(--g-fs-sm)}.k-what small{font-size:var(--g-fs-xs)}.k-what{min-width:0}}
+@media (max-width:860px) and (min-height:60rem){.is-flow .tm-body{height:17.5rem}.tm.is-flow{max-width:42rem}}
+@media (max-width:380px){.is-flow .tm-row:not(:has(.tm-colors,.tm-runes,[type=text],.g-switch)) .tm-name>.tm-ic:not([aria-pressed]){display:none}}
+/* a short phone: Back and Next show the way */
+@media (max-width:860px) and (max-height:44rem){
+  .top{margin:.35rem 0 .1rem}.part:not(#p-kit) .way{display:none}.is-flow .tm-tr [aria-label=Spin]{display:none}.part:not(#p-kit) .top{display:block;position:absolute;right:0;top:0;z-index:5;margin:.65rem 0 0}.is-flow .tm-stage .tm-tr{right:4.8rem}
+  .is-flow .tm-stage .tm-tl,.is-flow .is-held .tm-tl .tm-pill,.is-flow .tm-stage.is-held .tm-tl .tm-pill,.is-flow .tm-stage .tm-tr{flex-direction:row}
+  .is-flow .tm-kind{min-height:2.5rem;padding:.2rem 0}.is-flow .tm-body{height:7.6rem}.is-flow .tm-foot{padding:.3rem .6rem .5rem}.is-flow .tm-foot .tm-menu,.is-flow .tm-foot .g-btn{min-height:2.6rem}
+}
+@media (max-width:559px) and (max-height:44rem){.k-fig{display:none}.k-pair{grid-template-rows:auto;align-content:center}}
+/* a phone on its side: the character on the left, the choices on the right */
+@media (max-height:34rem) and (min-width:560px){
+  .top{margin:.3rem 0 .1rem}.part:not(#p-kit) .way{display:none}.is-flow .tm-tr [aria-label=Spin]{display:none}.part:not(#p-kit) .top{display:block;position:absolute;right:min(23.9rem,calc(52% + .9rem));top:0;z-index:5;margin:.55rem 0 0}.k-skip{margin:0;min-height:2.1rem;font-size:var(--g-fs-sm)}#p-sword #bench{padding:.4rem .5rem}.is-flow .tm-stage .tm-tr{right:4.4rem}
+  .tm.is-flow{grid-template:minmax(0,1fr)/minmax(0,1fr) min(23rem,52%);gap:.4rem;max-width:none}
+  .is-flow .tm-side{margin:0;padding-top:.4rem}
+  .is-flow .tm-kinds{padding:0 .4rem;gap:.2rem}.is-flow .tm-kind{min-height:2.1rem;padding:.2rem 0}.is-flow .tm-kind span{display:none}
+  .is-flow .tm-head{position:absolute;right:calc(100% + .9rem);bottom:3.4rem;z-index:3;left:auto;padding:0;gap:.3rem;width:auto}.is-flow .tm-head .g-btn--icon{width:2.2rem;min-height:2.2rem}.is-flow .tm-random{flex:none;min-height:2.2rem;padding:0 .9rem;font-size:var(--g-fs-sm)}
+  .is-flow .tm-tabs{padding:.1rem .3rem 0}.is-flow .tm-tabs button{min-height:2rem;font-size:var(--g-fs-xs);padding:0 .4rem}
+  .is-flow .tm-body{flex:1;height:auto;min-height:0;padding-top:.3rem}.is-flow .tm-page{padding:0 .6rem}.is-flow .tm-designs{grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem}.is-flow .tm-design{font-size:.65rem;padding:.2rem .1rem .3rem}
+  .is-flow .tm-dots{min-height:1.9rem;padding:0 .6rem}.is-flow .tm-dots .tm-ic{width:1.8rem;height:1.8rem}
+  .is-flow .tm-foot{position:static;flex-direction:row;align-items:center;gap:.4rem;padding:.3rem .5rem .45rem}.is-flow .tm-slot{flex:1 1 0;min-width:0}.is-flow .tm-slot>span{display:none}.is-flow .tm-foot .tm-menu,.is-flow .tm-foot .g-btn{min-height:2.4rem;font-size:var(--g-fs-sm)}.is-flow .tm-go{flex:none}.is-flow .tm-go .g-btn:first-child{width:2.6rem}.is-flow .tm-go .g-btn:last-child{padding:0 1.2rem}
+  .is-flow .tm-stage{--b:2.1rem}.is-flow .tm-stage .tm-ic{width:var(--b);height:var(--b)}.is-flow .tm-stage.is-held .tm-tl .tm-pill,.is-flow .tm-stage .tm-tr{flex-direction:row}.is-flow .tm-low{left:.25rem;right:.25rem;bottom:.25rem;flex-wrap:nowrap;gap:.3rem}.is-flow .tm-views{order:0;width:auto;flex:1}.is-flow .tm-views button{padding:0 .3rem;font-size:var(--g-fs-xs);min-height:2rem}.is-flow .tm-views .g-icon,.is-flow .tm-swing .g-icon{display:none}.is-flow .tm-stage .tm-swing{flex:none;min-height:2.4rem;padding:0 .9rem;font-size:var(--g-fs-sm)}
+  .k-pair{grid-template:minmax(0,1fr)/minmax(0,2fr) minmax(0,3fr);padding:.4rem .5rem;gap:.5rem;grid-row:1/3}#p-kit .top{display:block;position:absolute;left:.6rem;top:.2rem;z-index:5}.k-fig{height:100%;padding-top:2.9rem}
+  .k-card{gap:.4rem;padding:.5rem .8rem}#h-kit{font-size:1.1rem;text-align:left}.k-row{padding-top:.4rem;gap:.35rem .5rem}.k-row .g-btn{min-height:2.3rem;font-size:var(--g-fs-sm);padding:0 .9rem}.k-res.res{height:2.3rem}.k-res.res button{padding:0 .7rem;font-size:var(--g-fs-sm)}.k-what b{font-size:var(--g-fs-md)}.k-what small{font-size:var(--g-fs-xs)}.k-tools{width:auto;order:-1}.k-tool{width:2.2rem;height:2.2rem}.k-row:has(.k-tools) .k-what{order:-2}.k-lic{padding:.3rem .6rem}.k-lic b{font-size:var(--g-fs-sm)}.k-lic small{font-size:var(--g-fs-xs)}.k-note{font-size:var(--g-fs-xs)}
+}
+@media (prefers-reduced-motion:reduce){.k-wait .g-icon,.k-fig img{animation:none}}
