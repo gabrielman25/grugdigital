@@ -52,8 +52,8 @@ def first_sentences(paras, n=300):
 def build_pages(G):
     P = []
     # the storefront (December 2026): /, /packs/, /gold/ and /toolbox/ in the brand kit's catalog look
-    HOME_T = 'Grug Digital · Blocky characters, pets and hats for your game'
-    HOME_D = 'Blocky characters, pets and hats for Roblox, Godot and Unity. One rig, every piece fits. Asset packs and free tools from Grug Digital.'
+    HOME_T = 'Grug Digital · Characters, pets and hats for your game'
+    HOME_D = 'Characters, pets and hats for Roblox, Godot and Unity. One rig, every piece fits. Asset packs and free tools from Grug Digital.'
     P.append(dict(file='index.html', url=SITE + '/', title=HOME_T, desc=HOME_D, lastmod='2026-12-07',
                   og=OG['home'], og_alt='Grug Digital characters Ranger, Skater and Grug over Grug City',
                   graph=[{'@type': 'WebSite', '@id': SITE + '/#site', 'url': SITE + '/', 'name': 'Grug Digital', 'alternateName': 'Grug', 'publisher': {'@id': SITE + '/#org'}, 'inLanguage': 'en'},
