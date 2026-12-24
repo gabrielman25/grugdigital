@@ -158,6 +158,7 @@
         '<form class="ps-key" novalidate><label class="g-field-label" for="key">Have it already? Paste your code</label><div class="ps-key-row"><input class="g-input" id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="GRUG-XXXX-XXXX-XXXX" value="' + esc(typed) + '"' + (wrong ? ' aria-invalid="true" aria-describedby="key-no"' : '') + '>' +
         '<button class="g-btn g-btn--ink" type="submit">' + ic('unlock') + 'Unlock</button></div>' + (wrong ? '<p class="ps-key-no" id="key-no" role="alert">That code doesn\'t work. Copy a fresh one from your key file.</p>' : '') + '</form>') +
       '<p class="ps-license">' + ic('checkmark') + '<span><b>You made them, so you can sell them</b>In your games, or as models on their own.</span></p>' +
+      '<p class="ps-license">' + ic('person') + '<span><b>Credit required</b>Name Grug Digital in your game\'s credits.</span></p>' +
       '<p class="g-small ps-fine">Optional. Your Minecraft pack is free either way.' + (opened ? '' : ' Under 18? Ask a grown-up first.') + '</p></section>';
   }
   function gameFiles() {
