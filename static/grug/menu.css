@@ -48,3 +48,28 @@
   .gm-top .g-logo{height:1.5rem}
   .gm-top .gm-social{gap:0}
 }
+/* the chatbot's button, next to them; where there is no room for its words, the icon alone */
+.g-nav-links .gm-chat{flex:none;margin-left:-.35rem}
+.g-nav-links .gm-chat{--_bg:var(--g-ink);--_fg:var(--g-white);--_bd:transparent}
+.gm-chat .g-icon{color:var(--g-lime);font-size:1.3em}
+.gm-chat b{font-weight:inherit}
+@media (max-width:820px){
+  .g-nav-links .gm-chat{width:2.1rem;padding:0;justify-content:center}
+  .gm-chat b{display:none}
+}
+@media (max-width:640px){.g-nav-links .gm-chat{margin-left:0}}
+/* small phones: everything closer together, then Gold as its icon alone, so the menu button is never pushed off */
+@media (max-width:420px){
+  .g-nav{gap:.5rem}
+  .g-nav>a>.g-logo{height:1.5rem}
+  .g-nav .g-nav-links{gap:.5rem}
+}
+@media (max-width:374px){
+  .g-nav{padding-left:.75rem;padding-right:.75rem}
+  .g-nav-links>a.g-btn--sm:not(.gm-chat){width:2.1rem;padding:0;gap:0;font-size:0}
+  .g-nav-links>a.g-btn--sm:not(.gm-chat) .g-icon{font-size:1rem}
+}
+/* the bar stays at the top while the page scrolls: a jump to a part of the page stops below it */
+html:has(.gm-open){scroll-padding-top:5.25rem}
+/* on a page with a coloured band the bar stands before the band, so it can stay, and takes the band's colour */
+.g-nav--band{--g-nav-bg:var(--g-accent);--g-nav-fg:var(--g-on-accent);--g-nav-line:transparent}
