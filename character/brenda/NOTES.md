@@ -136,3 +136,9 @@ In the same `heads.js`: 41 in all. No head has a nose shape of its own (Gabe's w
 - 26 hats (`head-hats.js`, `add-hats.py`): the kind `caps`. Never run `add-headwear.py` after it without running it again.
 - 110 belts, bracelets, watches, keychains and anklets (`gear-wear.js`, `gear-belts.js`, `gear-rings.js`, `gear-low.js`, `gear-prints.js`; `add-body-accessories.py`): kinds `belts`, `wrists`, `keychains`, `anklets`; they take the place of the old belts, keychains and anklets.
 - Weak: a wide belt peeks out a little at the hips under his jacket.
+
+## Details as textures (`gear-lite.js`, December 24)
+Gabe: small details are textures, not extra polygons. Bags, swords, glasses and headphones are built from `gear-lite.js`: the names of `gear-kit.js` with few sides, plus `canvas()`: a place on the piece's own picture that lies on a shape. `print()` draws a small shape made the usual way (a stud, a buckle, a gem) on it, with its colours, shading and ink line, so it follows every control.
+- `gear.js` hands the parts to `picture()`; `lite.paint()` finds room for the canvases and paints them. A canvas names the colours that only show in what is drawn (`names`), or the card would leave them out.
+- Same models, choices, sliders and saved files. The outline keeps its shape; chain straps keep real links.
+- A canvas made for `drawImage` needs `willReadFrequently`, or reading it back is slow.

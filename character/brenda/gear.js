@@ -17,7 +17,9 @@ import { EAR_MODELS, buildSound } from './gear-ears.js';
 import { LOBE_MODELS, buildLobes } from './gear-lobes.js';
 import { NECK_MODELS, buildNeck } from './gear-neck.js';
 import { U, makeBody } from './gear-body.js';
-import { NATURAL, charm } from './gear-charms.js';
+import { NATURAL } from './gear-charms.js';
+import * as lite from './gear-lite.js';   // light shapes, and what is drawn instead of built
+const { charm } = lite;
 import { BAG_MODELS, BAG_PARTS, BAG_OPT, BAG_HAS, BAG_CHARMS, FLAPS, bagNow, buildBag } from './gear-bags.js';
 import { makeCustom } from './gear-custom.js';
 import { BLADE_MODELS, buildBlade } from './gear-blades.js';
@@ -245,11 +247,12 @@ export function makeGear(ctx) {
       x.putImageData(im, 0, 0); out = c; }
     const t = new THREE.CanvasTexture(out); t.userData.clear = cv.clear; t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = lk === 'psx' ? THREE.NearestFilter : THREE.LinearFilter; return t;
   }
-  function picture(d0, used) {
+  function picture(d0, used, L = []) {
     const d = inked(d0);
     const cv = el('canvas', { width: TW, height: TH }), x = cv.getContext('2d', { willReadFrequently: true }), cells = {}, rects = {}, names = Object.keys(d.cols);
     names.forEach((k, i) => { x.fillStyle = d.cols[k]; const X = (i % 32) * 16, H = names.length > 32 ? 12 : 24, Y = TH - 24 + (i >> 5) * 12; x.fillRect(X, Y, 16, H); cells[k] = [(X + 8) / TW, (Y + H / 2) / TH]; });
     const own = (DEPTS[d.dept] && DEPTS[d.dept].paint) || {}, R = { ...RECT, ...Object.fromEntries(Object.entries(own).map(([k, v]) => [k, v.at])) }; for (const [k, [X, Y, w, h]] of Object.entries(R)) { if (!used.has(k)) continue; x.save(); x.translate(X, Y); x.beginPath(); x.rect(0, 0, w, h); x.clip(); (own[k] ? own[k].draw : PAINT[k])(x, w, h, d, TOOLS); x.restore(); if (own[k] && own[k].clear) cv.clear = true; rects[k] = [(X + 1) / TW, (Y + 1) / TH, (X + w - 1) / TW, (Y + h - 1) / TH]; }
+    lite.paint(x, L, d, { ...TOOLS, PAINT }, Object.entries(R).filter(([k]) => used.has(k)).map(([, r]) => r), TW, TH); lite.rectsOf(L, rects);
     return { cv, cells, rects };
   }
 
@@ -306,12 +309,12 @@ export function makeGear(ctx) {
   }
 
   // ---------- on and off ----------
-  const cellsOf = L => new Set(L.map(q => typeof q.cell === 'string' ? q.cell : q.cell.at));   // the colours and painted places a piece was made with
+  const cellsOf = L => new Set(L.map(q => typeof q.cell === 'string' ? q.cell : q.cell.at).concat([...lite.inks(L)]));   // the colours and painted places a piece was made with
   const cur = {}, on = {}, built = new Map();   // cur: what she wears by kind; on: what hangs on her now
   function make(d) {
     if (PLACE[d.dept] !== 'head') return makeOnBody(d);
     const lobes = d.dept === 'earrings' ? lobesNow(d) : DEPTS[d.dept].seat ? DEPTS[d.dept].seat(d) : null, key = JSON.stringify(d) + state.texLook + (H && H.key || (H && (H.key = Math.random()))) + JSON.stringify(lobes), old = built.get(key); if (old) { built.delete(key); built.set(key, old); return old; }
-    const f = d.fit || {}, HH = Object.assign(Object.create(H), { eye: { ...H.eye, y: H.eye.y + (d.dept === 'eyewear' ? (f.up || 0) / 100 : 0) }, fit: f, lobes }), o = DEPTS[d.dept].build({ ...d, size: (d.size || 1) * (1 + (f.size || 0) / 100) }, HH), all = o.kit.parts.concat(o.swing ? o.swing.kit.parts : []), P = picture(d, new Set(all.map(q => q.cell.at).filter(Boolean))), fwd = (f.out || 0) / 100;
+    const f = d.fit || {}, HH = Object.assign(Object.create(H), { eye: { ...H.eye, y: H.eye.y + (d.dept === 'eyewear' ? (f.up || 0) / 100 : 0) }, fit: f, lobes }), o = DEPTS[d.dept].build({ ...d, size: (d.size || 1) * (1 + (f.size || 0) / 100) }, HH), all = o.kit.parts.concat(o.swing ? o.swing.kit.parts : []), P = picture(d, new Set(all.map(q => q.cell.at).filter(Boolean)), all), fwd = (f.out || 0) / 100;
     const m = p => [-p[0] * hs, p[1] * hs, -(p[2] + fwd) * hs], mn = n => [-n[0], n[1], -n[2]], geo = o.kit.bake(P.cells, P.rects, m, mn), out = { key, geo, tex: texture(P.cv), used: cellsOf(all), press: o.press || [], box: o.box, up: o.up, low: o.low };
     if (o.swing && o.swing.kit.parts.length) { const R = new Kit(), q = p => [-p[0] * hs, p[1] * hs, -p[2] * hs]; R.parts = o.swing.kit.parts.map(e => ({ ...e, s: mirror(e.s) })); out.swing = [[o.swing.kit, o.swing.L], [R, o.swing.R]].map(([k, at]) => ({ geo: k.bake(P.cells, P.rects, q, mn), at: m(at), sg: Math.sign(at[0]) })); }
     if (o.lens && o.lens.parts.length) { out.lens = o.lens.bake({}, LENSAT, m, mn); out.lensTex = texture(paintLens(d), true); }
@@ -339,7 +342,7 @@ export function makeGear(ctx) {
      boneAt = n => ctx.body.skeleton.bones.indexOf(ctx.B(n)), TORSO = n => !/arm|hand|leg|foot|toes|head|booty/i.test(n), LOWER = n => !/arm|hand|foot|toes|head|neck|chest/i.test(n);
   function makeOnBody(d) {
     const where = PLACE[d.dept], held = where === 'sword' && inHand(), S = held ? null : where === 'sword' && DEPTS.rear ? DEPTS.rear.under(BODY.measure(), on) : BODY.measure(), key = JSON.stringify(d) + state.texLook + (held ? (BODY.key(), 'hand' + U) : S.key), old = built.get(key); if (old) { built.delete(key); built.set(key, old); return old; }
-    const o = DEPTS[d.dept].build(d, S, { back: !held }), all = o.kit.parts.concat(o.strap ? o.strap.parts : [], o.extra || []), P = picture(d, new Set(all.map(q => q.cell.at).filter(Boolean))), geo = o.kit.bake(P.cells, P.rects, met), out = { U, key, body: held ? null : S.bodyKey || S.key, geo, tex: texture(P.cv), used: cellsOf(all), press: [], held };
+    const o = DEPTS[d.dept].build(d, S, { back: !held }), all = o.kit.parts.concat(o.strap ? o.strap.parts : [], o.extra || []), P = picture(d, new Set(all.map(q => q.cell.at).filter(Boolean)), all), geo = o.kit.bake(P.cells, P.rects, met), out = { U, key, body: held ? null : S.bodyKey || S.key, geo, tex: texture(P.cv), used: cellsOf(all), press: [], held };
     if (o.after) o.after(out, { P, met, LENSAT, rig, boneAt, TORSO, head: () => head, hs: () => hs, lensTex: () => texture(paintLens(d), true) });   // back.js
     if (where === 'body') rig(geo, o.at, S); else if (where === 'waist') rig(geo, o.at, S, LOWER); else if (where === 'limb') rig(geo, o.at, { weights: S.limbWeights });
     if (o.strap) { const hip = boneAt('hips'), near = p => (o.A ? Math.min(Math.hypot(...sub(p, o.A)), Math.hypot(...sub(p, o.B))) : 9); out.strap = rig(o.strap.bake(P.cells, P.rects, met), o.at, S, TORSO, (p, w) => { const k = 1 - ss(0.05, 0.7, near(p)); if (k <= 0) return w; const m = new Map(w.map(([j, q]) => [j, q * (1 - k)])); m.set(hip, (m.get(hip) || 0) + k); const L = [...m].sort((a, b) => b[1] - a[1]).slice(0, 4), t = L.reduce((a, b) => a + b[1], 0); return L.map(([j, q]) => [j, q / t]); }); }
@@ -470,7 +473,7 @@ export function makeGear(ctx) {
     if (!ctx.renderer) return null; const S = 120, R = ctx.renderer(); if (!shop) { const sc = new THREE.Scene(), sun = new THREE.DirectionalLight('#ffffff', 2); sun.position.set(-2, 4, 5); sc.add(new THREE.HemisphereLight('#ffffff', '#8a8a92', 1.7), sun); const rt = new THREE.WebGLRenderTarget(S, S, { samples: 4 }); rt.texture.colorSpace = THREE.SRGBColorSpace; shop = { sc, rt, cam: new THREE.PerspectiveCamera(20, 1, 0.05, 40), px: new Uint8Array(S * S * 4) }; }
     const q = d.dept === 'charm' ? { ...d, cols: { white: WHITE, pearl: '#fff4ea', leaf: '#2fb866', cork: '#e6ac68', dark: '#26242b', eye: VIVID.yellow[0], gemA: VIVID.pink[0], gemB: WHITE, metal: GOLD, metal2: SILVER, ...d.cols } } : d; if (d.dept === 'charm') { const N = NATURAL[d.charm]; q.cols.a = (N && N[0]) || q.cols.second || VIVID.pink[0]; q.cols.b = (N && N[1]) || q.cols.third || WHITE; if (q.cols.a === q.cols.b) q.cols.b = WHITE; if (d.charm === 'dice') q.cols.b = '#26242b'; for (let i = 0; i < 5; i++) q.cols['c' + i] = q.cols['c' + i] || VIVID.red[0]; }
     let kit, o = {}, glass = null; if (d.dept === 'charm') { kit = new Kit(); charm(kit, d.charm, v => v, 0.3, {}); } else { const e = dress({ ...q, cols: { ...q.cols } }); o = DEPTS[d.dept].small ? DEPTS[d.dept].small(e, part) : PLACE[d.dept] === 'head' ? { yaw: 0.45, ...DEPTS[d.dept].build(sized(e), headFor(e)) } : DEPTS[d.dept].build(q, null, { part }); kit = o.kit; }
-    const P = picture(q, new Set(kit.parts.map(v => v.cell.at).filter(Boolean))), geo = kit.bake(P.cells, P.rects), tex = texture(P.cv), m = mat(tex), mesh = new THREE.Mesh(geo, m), b = geo.boundingBox, c = o.aim ? new THREE.Vector3(...o.aim) : b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()), ol = lineMat(Math.max(s.x, s.y) * 0.013), line = new THREE.Mesh(geo, ol); mesh.add(line); shop.sc.add(mesh); if (o.lens && o.lens.parts.length) { const t = texture(paintLens(d), true); glass = new THREE.Mesh(o.lens.bake({}, LENSAT), mat(t, true)); glass.renderOrder = 3; mesh.add(glass); }
+    const P = picture(q, new Set(kit.parts.map(v => v.cell.at).filter(Boolean)), kit.parts), geo = kit.bake(P.cells, P.rects), tex = texture(P.cv), m = mat(tex), mesh = new THREE.Mesh(geo, m), b = geo.boundingBox, c = o.aim ? new THREE.Vector3(...o.aim) : b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()), ol = lineMat(Math.max(s.x, s.y) * 0.013), line = new THREE.Mesh(geo, ol); mesh.add(line); shop.sc.add(mesh); if (o.lens && o.lens.parts.length) { const t = texture(paintLens(d), true); glass = new THREE.Mesh(o.lens.bake({}, LENSAT), mat(t, true)); glass.renderOrder = 3; mesh.add(glass); }
     const yaw = d.dept === 'charm' ? 0.15 : o.yaw || 0.4, z = (o.span && o.aim ? o.span : Math.max(s.x * 0.98 + s.z * 0.3, s.y * 1.02)) / 2 / Math.tan(10 * PI / 180) * 1.12 + (o.aim ? 0 : s.z / 2); shop.cam.position.set(c.x + Math.sin(yaw) * z, c.y + z * 0.12, c.z + Math.cos(yaw) * z); shop.cam.lookAt(c); const was = R.getRenderTarget(), cc = R.getClearColor(new THREE.Color()), a = R.getClearAlpha(), au = R.autoClear; R.setRenderTarget(shop.rt); R.setClearColor('#000000', 0); R.autoClear = true; R.render(shop.sc, shop.cam); R.readRenderTargetPixels(shop.rt, 0, 0, S, S, shop.px); R.setRenderTarget(was); R.setClearColor(cc, a); R.autoClear = au;
     shop.sc.remove(mesh); if (glass) { glass.geometry.dispose(); glass.material.map.dispose(); glass.material.dispose(); } geo.dispose(); tex.dispose(); m.dispose(); ol.dispose(); const cv = el('canvas', { width: S, height: S }), x = cv.getContext('2d'), im = x.createImageData(S, S); for (let r = 0; r < S; r++) im.data.set(shop.px.subarray((S - 1 - r) * S * 4, (S - r) * S * 4), r * S * 4); x.putImageData(im, 0, 0); return cv.toDataURL();
   }
