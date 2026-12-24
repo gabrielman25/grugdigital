@@ -414,11 +414,11 @@ def write():
 <link rel="stylesheet" href="/static/grug/jub.css">
 <link rel="stylesheet" href="/static/grug/site.css">
 <link rel="stylesheet" href="{base}{fresh('shack.css')}">
-{MAKING if 'catalog.js' in p['scripts'] else ''}<script src="/static/grug/grug.js" defer></script>
+{f'<link rel="stylesheet" href="{base}{fresh("still.css")}">{chr(10)}' if p['store'] else ''}{MAKING if 'catalog.js' in p['scripts'] else ''}<script src="/static/grug/grug.js" defer></script>
 <script src="/static/grug/menu.js" defer></script>
 <script src="/static/grug/jub.js" defer></script>
 <script src="{base}{fresh('data.js')}" defer></script>
-{''.join(f'<script src="{base}{fresh(x)}" defer></script>{chr(10)}' for x in p['scripts'])}<script src="{base}{fresh('shack.js')}" defer></script>
+{''.join(f'<script src="{base}{fresh(x)}" defer></script>{chr(10)}' for x in p['scripts'])}{f'<script src="{base}{fresh("still.js")}" defer></script>{chr(10)}' if p['store'] else ''}<script src="{base}{fresh('shack.js')}" defer></script>
 </head>
 <body class="g-root{" ps-storefront" if p["store"] else ""}">
 {nav(d, p['store'])}
