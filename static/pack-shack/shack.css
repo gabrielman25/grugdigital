@@ -157,7 +157,7 @@
   .ps-picks{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem .75rem}
   .ps-picks.is-tall{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem .6rem}
   .ps-pick b{font-size:var(--g-fs-sm)}
-  .ps-maker-top{margin-bottom:.9rem}.ps-making .ps-maker-top .ps-maker-h{font-size:var(--g-fs-xl)}
+  .ps-maker-top{margin-bottom:.9rem}.ps-making .ps-maker-top{gap:.5rem}.ps-making .ps-maker-top .ps-maker-h{font-size:calc(var(--g-fs-xl)*.8);white-space:nowrap}
   .ps-cat-say{font-size:var(--g-fs-md)}
   .ps-cat-top{margin:0 0 1rem}
   .ps-cat-groups{flex-wrap:nowrap;overflow-x:auto;margin-left:-1.25rem;margin-right:-1.25rem;padding:0 1.25rem .25rem;scrollbar-width:none}
