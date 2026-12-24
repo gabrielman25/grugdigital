@@ -1,7 +1,7 @@
 // The swords and tools maker inside Pack Shack. static/pack-shack/shack.js loads it into #bench and keeps the pack (window.PackShack);
 // this file holds what is being made, the 3D view and the choices. Heavy work happens in worker.js.
 import * as THREE from 'three';
-import { Viewer } from './viewer.js'; import { readPack } from './pack.js'; import { roll } from './roll.js'; import { KINDS, SUITS, EFFECTS, kind, designs, designKey, designOf, full, usesOf, glyph } from './kinds.js'; import { TIERS, itemOf, LOOK, clean } from './items.js';
+import { Viewer } from './viewer.js'; import { skin } from './skin.js'; import { readPack } from './pack.js'; import { roll } from './roll.js'; import { KINDS, SUITS, EFFECTS, kind, designs, designKey, designOf, full, usesOf, glyph } from './kinds.js'; import { TIERS, itemOf, LOOK, clean } from './items.js';
 const BASE = document.currentScript.src.replace(/[^/]*$/, ''), PACK = window.PackShack, bench = document.querySelector('#bench'), KEY = 'grug.packshack.tools.v1';
 const el = (t, a = {}, ...c) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) k === 'class' ? e.className = v : k.startsWith('on') ? e.addEventListener(k.slice(2), v) : v === true ? e.setAttribute(k, '') : v !== false && v !== undefined && e.setAttribute(k, v); e.append(...c); return e; };
 const icon = n => { const t = document.createElement('template'); t.innerHTML = window.GRUG.icon(n); return t.content.firstChild; }, cap = s => s[0].toUpperCase() + s.slice(1), btn = (cls, act, a, ...c) => el('button', { type: 'button', class: cls, onclick: act, ...a }, ...c);
@@ -11,11 +11,12 @@ const ICONS = { sword: 'sword', pickaxe: 'pickaxe', axe: 'axe', shovel: 'shovel'
 /* ---- what is being made ----
    S.tools[kind]: { seed, made, style, params, effect }. S.look holds for the tool on show. S.at: where it sits in My pack, or null for a new one.
    S.edit: it was opened from the pack, so another design or Random still changes that one */
-const S = { kind: 'sword', tools: {}, look: { ...LOOK }, locks: {}, tab: 'Design', at: null, edit: false, slot: null, night: false }, past = [], first = k => roll(k, kind(k).ready[0].name);
+const VIEWS = [['free', 'Tool', 'cube'], ['body', 'Player', 'person_body'], ['hand', 'First person', 'eye'], ['slot', 'Slot', 'grid_fine']];
+const S = { kind: 'sword', tools: {}, look: { ...LOOK }, locks: {}, tab: 'Design', at: null, edit: false, slot: null, night: false, view: 'free' }, past = [], first = k => roll(k, kind(k).ready[0].name);
 const toTool = it => ({ seed: it.seed, made: it.made, style: it.style, params: it.params, effect: it.effect });
-try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && kind(o.kind)) { S.kind = o.kind; for (const k of KINDS) { const c = clean({ t: k.id, look: o.look, ...o.tools?.[k.id] }); if (o.tools?.[k.id] && c) { S.tools[k.id] = toTool(c); S.look = c.look; } } S.locks = o.locks && typeof o.locks === 'object' ? o.locks : {}; S.night = !!o.night; S.at = typeof o.at === 'string' ? o.at : null; S.edit = !!o.edit; } } catch { }
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && kind(o.kind)) { S.kind = o.kind; for (const k of KINDS) { const c = clean({ t: k.id, look: o.look, ...o.tools?.[k.id] }); if (o.tools?.[k.id] && c) { S.tools[k.id] = toTool(c); S.look = c.look; } } S.locks = o.locks && typeof o.locks === 'object' ? o.locks : {}; S.night = !!o.night; if (VIEWS.some(v => v[0] === o.view)) S.view = o.view; S.at = typeof o.at === 'string' ? o.at : null; S.edit = !!o.edit; } } catch { }
 for (const k of KINDS) S.tools[k.id] ||= first(k.id);
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ kind: S.kind, tools: S.tools, look: S.look, locks: S.locks, night: S.night, at: S.at, edit: S.edit })); } catch { } };
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ kind: S.kind, tools: S.tools, look: S.look, locks: S.locks, night: S.night, view: S.view, at: S.at, edit: S.edit })); } catch { } };
 const now = () => S.tools[S.kind], nameOf = (k, t) => designs(k)[designOf(k, t)]?.name || kind(k).name, item = (k = S.kind, t = now(), look = S.look) => ({ t: k, name: nameOf(k, t), ...toTool(t), look: { ...look } });
 const sig = it => { const c = clean(it); return c && JSON.stringify([c.t, c.made, KINDS.find(k => k.id === c.t).controls.map(q => c.params[q.id]), c.effect, c.look]); };
 const kept = () => { const L = Object.keys(S.locks[S.kind] || {}), t = now(), ids = L.flatMap(id => id === 'design' ? [designKey(S.kind)] : id === 'runes' ? ['runes', 'letters', 'shuffle'] : [id]).filter(id => id && id !== 'effect' && t.params[id] !== undefined); return { ...(L.includes('design') ? { style: designOf(S.kind, t) } : {}), params: Object.fromEntries(ids.map(id => [id, t.params[id]])), ...(L.includes('effect') ? { effect: t.effect } : {}), ...(L.includes('runes') ? { made: t.made } : {}) }; };
@@ -63,21 +64,29 @@ const shows = {}, useful = id => (shows[S.kind] || usesOf(S.kind, designOf(S.kin
 function trim(k, ids) { const same = k === S.kind && ids && kind(k).controls.every(c => ids.includes(c.id) === useful(c.id)); if (ids) shows[k] = ids; if (k === S.kind && !same) sliding ? late = true : panel(); }
 
 /* ---- the page ---- */
-const stage = el('div', { class: 'tm-stage' }, el('canvas', { class: 'tm-gl', role: 'img' }), el('div', { class: 'tm-tl' }), el('div', { class: 'tm-tr' }), el('div', { class: 'tm-br' }), el('div', { class: 'tm-busy' })), $ = s => root.querySelector(s);
+const stage = el('div', { class: 'tm-stage' }, el('canvas', { class: 'tm-gl', role: 'img' }), el('div', { class: 'tm-tl' }), el('div', { class: 'tm-tr' }), el('div', { class: 'tm-low' }), el('div', { class: 'tm-busy' })), $ = s => root.querySelector(s);
 const root = el('div', { class: 'tm' }, stage, el('div', { class: 'tm-side g-card' }, el('div', { class: 'tm-kinds', role: 'group', 'aria-label': 'Tool' }), el('div', { class: 'tm-head' }), el('div', { class: 'tm-tabs', role: 'tablist' }), el('div', { class: 'tm-body' }), el('div', { class: 'tm-foot' })));
 const busy = v => stage.classList.toggle('is-busy', v);
 
 /* ---- the 3D view. Without a graphics card, the worker's own drawing ---- */
-const canvas = root.querySelector('.tm-gl'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let V = null, shown = null, spin = false, last = 0;
+const canvas = root.querySelector('.tm-gl'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let V = null, shown = null, spin = false, last = 0, seen = true, own = false, later = 0;
 try { V = new Viewer(new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })); V.play = !calm; V.night = S.night; } catch { stage.classList.add('is-flat'); }
 function show(d) { canvas.setAttribute('aria-label', nameOf(S.kind, now())); if (!V) { if (!d.draft) ask({ pic: item(), size: 512 }).then(p => { canvas.width = canvas.height = 512; canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.px.buffer), 512, 512), 0, 0); }, () => { }); return; } shown = readPack(d.files)[0]; V.show(shown, d.unit); bar(); }
 const fit = () => { if (!V) return; const b = stage.getBoundingClientRect(); V.resize(Math.max(1, b.width), Math.max(1, b.height), Math.min(3, devicePixelRatio || 1)); };
-const loop = t => { if (!root.isConnected) return; const dt = Math.min(100, t - last); last = t; if (V.play && V.moving) { const k = Math.floor(V.tick); V.tick += dt / 50; if (Math.floor(V.tick) !== k) V.dirty = true; } if (spin && !hold.size) { V.az += dt * .03; V.dirty = true; } if (V.dirty || V.busy(t)) V.render(t); requestAnimationFrame(loop); };
+// nothing is drawn while nothing moves, or while the view is scrolled away. A hidden tab gets no frames at all
+const loop = t => { if (!root.isConnected) return; const dt = Math.min(100, t - last); last = t; if (seen) { V.pass(dt, calm); if (spin && !hold.size && (S.view === 'free' || S.view === 'body')) { V.az += dt * .03; V.dirty = true; } if (V.dirty || V.busy(t)) V.render(t); } requestAnimationFrame(loop); };
+const swing = () => { clearTimeout(later); V.swing(performance.now()); };
+// the player wears the visitor's own skin from the converter, or ours. Looked up when it is first shown
+const dress = () => skin(BASE + 'player.png').then(k => { if (k) { V.wear(k); own = k.mine; bar(); } }, () => { });
+async function view(m, first) {
+  S.view = m; keep(); bar(); if (m === 'body') await dress(); if (S.view !== m) return; V.mode = m; V.home(); clearTimeout(later);
+  if (!calm && (m === 'body' || m === 'hand')) later = setTimeout(() => { if (S.view === m) V.swing(performance.now()); }, first ? 1200 : 450);   // it shows its swing once
+}
 const hold = new Map(); let moved = 0, two = null, tapped = 0; const spread = () => { const [a, b] = [...hold.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
 if (V) {
   canvas.addEventListener('pointerdown', e => { try { canvas.setPointerCapture(e.pointerId); } catch { } hold.set(e.pointerId, { x: e.clientX, y: e.clientY, pan: e.button > 0 || e.shiftKey }); if (hold.size === 1) moved = 0; two = hold.size === 2 ? spread() : null; });
   canvas.addEventListener('pointermove', e => { const p = hold.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy); if (hold.size === 2) { const s = spread(); if (two) { V.near(s.d / two.d); V.slide(s.x - two.x, s.y - two.y); } two = s; } else if (hold.size === 1) p.pan ? V.slide(dx, dy) : V.drag(dx, dy); });
-  const up = e => { const had = hold.delete(e.pointerId); two = null; if (!had || e.type !== 'pointerup' || moved > 6 || hold.size) return; const t = performance.now(); if (V.mode === 'hand') V.swing(t); else if (t - tapped < 320) V.home(); tapped = t; }; for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, up);
+  const up = e => { const had = hold.delete(e.pointerId); two = null; if (!had || e.type !== 'pointerup' || moved > 6 || hold.size) return; const t = performance.now(); if (V.mode === 'hand' || V.mode === 'body') swing(); else if (t - tapped < 320) V.home(); tapped = t; }; for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, up);
   canvas.addEventListener('wheel', e => { e.preventDefault(); V.near(Math.exp(-e.deltaY * (e.deltaMode ? .05 : .0014))); }, { passive: false }); canvas.addEventListener('contextmenu', e => e.preventDefault());
 }
 function particles(v) { S.look = { ...S.look, particles: v }; if (v && now().effect.type === 'none') shuffle(['effect']); else { bar(); panel(); build(); } }
@@ -85,8 +94,11 @@ function bar() {
   keepFocus(stage, () => {
     $('.tm-tl').replaceChildren(el('div', { class: 'tm-pill', role: 'group', 'aria-label': 'Pixels' }, ...[8, 16].map(d => btn('', () => { S.look = { ...S.look, density: d }; bar(); build(); }, { ...on(S.look.density === d), 'data-f': 'x' + d }, 'x' + d))), btn('tm-fx', () => particles(!S.look.particles), { ...on(S.look.particles), 'data-f': 'fx', title: 'Particles', 'aria-label': 'Particles' }, icon('stars'), el('span', {}, 'Particles')));
     if (!V) return;
-    $('.tm-tr').replaceChildren(...[['free', 'Turn', 'cube'], ['hand', 'In my hand', 'hand'], ['body', 'On a player', 'person_body'], ['slot', 'In a slot', 'grid_fine']].map(([m, name, i]) => round(i, name, () => { V.mode = m; V.home(); bar(); }, on(V.mode === m))));
-    $('.tm-br').replaceChildren(...(V.mode === 'free' || V.mode === 'body' ? [round('rotate', 'Spin', () => { spin = !spin; bar(); }, on(spin)), round('expand', 'Reset view', () => V.home())] : []), round('moon', 'Dark background', () => { V.night = S.night = !V.night; V.dirty = true; keep(); bar(); }, on(V.night)), ...(V.moving ? [round(V.play ? 'pause' : 'play', V.play ? 'Pause' : 'Play', () => { V.play = !V.play; V.dirty = true; bar(); }, { 'data-f': 'play' })] : []));
+    const turns = S.view === 'free' || S.view === 'body', held = S.view === 'body' || S.view === 'hand';
+    $('.tm-tr').replaceChildren(...(turns ? [round('rotate', 'Spin', () => { spin = !spin; bar(); }, on(spin))] : []), ...(S.view !== 'slot' ? [round('expand', 'Reset view', () => V.home())] : []), round('moon', held ? 'Night' : 'Dark background', () => { V.night = S.night = !V.night; V.dirty = true; keep(); bar(); }, { ...on(V.night), 'data-f': 'night' }), ...(V.moving ? [round(V.play ? 'pause' : 'play', V.play ? 'Pause' : 'Play', () => { V.play = !V.play; V.dirty = true; bar(); }, { 'data-f': 'play' })] : []));
+    $('.tm-low').replaceChildren(...(S.view === 'body' && !own ? [el('a', { class: 'tm-fx tm-own', href: '/skins/', 'data-f': 'own' }, icon('shirt'), 'Use my skin')] : []), ...(held ? [btn('g-btn g-btn--primary tm-swing', swing, { 'data-f': 'swing' }, icon(ICONS[S.kind] || 'sword'), 'Swing')] : []),
+      el('div', { class: 'tm-pill tm-views', role: 'group', 'aria-label': 'View' }, ...VIEWS.map(([m, name, i]) => btn('', () => view(m), { ...on(S.view === m), 'data-f': 'view' + m }, icon(i), name))));
+    $('.tm-low').classList.toggle('is-hand', S.view === 'hand'); V.pad = $('.tm-views').offsetHeight + 16; V.dirty = true;
   });
 }
 // everything is drawn anew after a change: whoever uses a keyboard stays where they were
@@ -152,7 +164,7 @@ const PANELS = {
 function panel() { keepFocus($('.tm-side'), () => { $('.tm-tabs').replaceChildren(...Object.keys(PANELS).map(t => btn('', () => { S.tab = t; panel(); $('.tm-body').scrollTop = 0; const over = $('.tm-body').getBoundingClientRect().top - $('.tm-tabs').getBoundingClientRect().bottom; if (over < 0) scrollBy(0, over); /* on a phone the page itself scrolls */ }, { role: 'tab', 'aria-selected': String(S.tab === t), 'data-f': 'tab' + t }, t))); const top = $('.tm-body').scrollTop; $('.tm-body').replaceChildren(...PANELS[S.tab]()); $('.tm-body').scrollTop = top; }); }
 // what it replaces in the game, and into the pack
 function foot() {
-  settle(); const key = slot(), P = have(), other = key !== S.at && P[key], clean1 = S.at && key === S.at && sig(P[S.at]) === sig(item());
+  settle(); const key = slot(); const P = have(), other = key !== S.at && P[key], clean1 = S.at && key === S.at && sig(P[S.at]) === sig(item());
   const main = clean1 ? ['checkmark', 'In my pack', () => PACK.open()] : S.at ? ['checkmark', 'Save changes', save] : other ? ['arrows_clockwise', `Swap with ${other.name || 'it'}`, save] : ['backpack', 'Add to my pack', save];
   keepFocus($('.tm-side'), () => $('.tm-foot').replaceChildren(
     el('label', { class: 'tm-slot' }, el('span', {}, 'Replaces'), el('select', { class: 'g-input', 'data-f': 'slot', onchange: e => { S.slot = e.target.value; foot(); } }, ...slots().map(([k, name]) => el('option', { value: k, selected: k === key }, name + (P[k] && k !== S.at ? ` (${P[k].name})` : ''))))),
@@ -162,5 +174,7 @@ function foot() {
 /* ---- start ---- */
 function hash() { const h = location.hash.slice(1); if (!h) return false; history.replaceState(null, '', location.pathname + location.search); if (open(h)) return true; if (!kind(h)) return false; if (S.kind !== h) { step(); S.kind = h; fresh(); } all(); return true; }
 bench.replaceChildren(root); if (V) { new ResizeObserver(fit).observe(stage); fit(); requestAnimationFrame(loop); }
-settle(); if (!hash()) all(); addEventListener('hashchange', () => { if (hash()) PACK.close(); }); PACK.change = () => { settle(); foot(); }; pics();
+const asked1 = new URLSearchParams(location.search).get('skin') === '1'; if (asked1) S.view = 'body';   // from the skin converter
+settle(); if (!hash()) all(); if (V) { new IntersectionObserver(L => { seen = L[L.length - 1].isIntersecting; V.dirty = true; }).observe(stage); view(S.view, true); const again = () => { if (S.view === 'body') dress(); }; addEventListener('storage', again); addEventListener('pageshow', e => { if (e.persisted) again(); }); }
+addEventListener('hashchange', () => { if (hash()) PACK.close(); }); PACK.change = () => { settle(); foot(); }; pics();
 window.PackShackMaker = { S, get V() { return V; }, get idle() { return !want && !side.length && (!job || job === ahead) && !ahead?.go; }, get shown() { return shown; }, get slow() { return slow; }, item, random };   // for tests
