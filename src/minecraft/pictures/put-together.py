@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Puts the models of animals.mjs and tools.cjs together: python3 put-together.py <work folder>. Read README.md first."""
+"""Puts the models of animals.mjs, shields.mjs and tools.cjs together: python3 put-together.py <work folder>. Read README.md first.
+A picture whose models are not in the work folder is left as it is."""
 import glob, os, sys
 from PIL import Image, ImageFilter
 
@@ -18,6 +19,7 @@ def model(name):
 
 def make(name, W, H, *models, quality=82):
     """models: (name, height, middle x, middle y, turn in degrees), back to front"""
+    if not all(glob.glob(os.path.join(SPRITES, m[0] + '.*')) for m in models): return print(name, 'left as it is')
     o = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     for n, h, cx, cy, turn in models:
         im = model(n).convert('RGBa')
@@ -43,3 +45,4 @@ make('tools.webp', 1120, 620, ('shovel-GRUHW', 450, 115, 325, 14), ('mace-GRUVJ'
 make('pets.webp', 800, 460, ('zebra-black', 300, 170, 185, 0), ('redpanda-russet', 300, 640, 185, 0), ('frog-green', 285, 385, 305, 0))
 make('cats.webp', 800, 460, ('cat-calico', 240, 220, 160, 0), ('cat-siamese', 240, 585, 150, 0), ('cat-tabby', 265, 415, 320, 0))
 make('wolf-armor.webp', 800, 460, ('armor-fox', 375, 205, 225, 0), ('armor-tiger', 375, 585, 235, 0))
+make('shields.webp', 1120, 620, ('shield-fullstop', 480, 235, 318, 13), ('shield-breacher', 480, 885, 318, -13), ('shield-frostwall', 570, 560, 306, 0))

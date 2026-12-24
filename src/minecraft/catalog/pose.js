@@ -2,15 +2,15 @@
 import { quads, block, draw, X } from '../tool-maker/gen/view.js'; import { euler } from '../tool-maker/gen/display.js'; import { fitted } from '../tool-maker/page/gen.js'; import { order } from '../tool-maker/page/order.js'; import { readPack, frameAt } from '../tool-maker/page/pack.js';
 export const W = 400, H = 320;
 const R = Math.PI / 180, add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), sub = (a, b) => add(a, b, -1), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(...a), unit = a => a.map(v => v / (len(a) || 1)), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const frame = (o, x, y, z) => [x[0], y[0], z[0], o[0], x[1], y[1], z[1], o[1], x[2], y[2], z[2], o[2]], flip = v => v && [-v[0], ...v.slice(1)];
+export const frame = (o, x, y, z) => [x[0], y[0], z[0], o[0], x[1], y[1], z[1], o[1], x[2], y[2], z[2], o[2]], flip = v => v && [-v[0], ...v.slice(1)];
 
 /* ===== the camera: az 0 looks at the front, -60 has the figure facing right. at: the middle of the picture. tall: how many player pixels fit in its height */
-const eye = c => X.chain(X.rot(c.up ?? 8, 0, 0), X.rot(0, -c.az, 0), X.move(...c.at.map(v => -v)));
+export const eye = c => X.chain(X.rot(c.up ?? 8, 0, 0), X.rot(0, -c.az, 0), X.move(...c.at.map(v => -v)));
 
 /* ===== the figure: a player's own measures and joints (32 pixels tall). Arms and legs are one stiff block each, as in the game: they only turn at the shoulder and the hip (the owner's call).
    One pixel is one, y is up, it faces z, its right is -x. lean, turn, tilt: the body, in degrees. arms: where the right and the left one point. legs: how far each swings forward, in degrees */
 const SHOULDER = [[-5.5, 10, 0], [5.5, 10, 0]], FIST = 8.5;
-const body = p => { const l = p.legs.map(d => d * R), hip = 12 * Math.max(...l.map(Math.cos)), trunk = X.chain(X.move(0, hip, 0), X.rot(0, p.turn || 0, 0), X.rot(p.lean || 0, 0, p.tilt || 0)); return { hip, trunk, at: v => X.pt(trunk, v), side: X.pt(X.rot(0, p.turn || 0, 0), [1, 0, 0]) }; };
+export const body = p => { const l = p.legs.map(d => d * R), hip = 12 * Math.max(...l.map(Math.cos)), trunk = X.chain(X.move(0, hip, 0), X.rot(0, p.turn || 0, 0), X.rot(p.lean || 0, 0, p.tilt || 0)); return { hip, trunk, at: v => X.pt(trunk, v), side: X.pt(X.rot(0, p.turn || 0, 0), [1, 0, 0]) }; };
 const bone = (from, way, side, box) => { const y = unit(way), x = unit(sub(side, y.map(k => k * dot(side, y)))); return { quads: block(...box), m: frame(from, x, y, cross(x, y)) }; };
 export function figure(p) {
   const { hip, trunk, at, side } = body(p), L = [{ quads: block([-4, 0, -2], [4, 12, 2]), m: trunk, key: 1 }, { quads: block([-3.9, 11, -1.9], [3.9, 14, 1.9]), m: trunk }, { quads: block([-4, 0, -4], [4, 8, 4]), m: X.chain(trunk, X.move(0, 12, 0), X.rot(...[0, 1, 2].map(i => p.head?.[i] || 0))), key: 1 }], half = X.rot(0, (p.turn || 0) / 2, 0);
