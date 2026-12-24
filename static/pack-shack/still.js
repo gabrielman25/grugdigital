@@ -1,6 +1,7 @@
 /* ---------- One screen (the owner's call, December 24, 2026) ----------
    "I want it to be like a static page that doesn't have a scroll bar": a maker's page never scrolls. The model, its choices and the pack buttons share the
-   window, on a computer and on a phone. Only the catalogs scroll. The look is the sword step's in the skin converter (/skins/).
+   window, on a computer and on a phone. Only the catalogs scroll. The look is the shield maker's (src/minecraft/shield-maker/page/screen.css):
+   the model, the choices and the bar are three rounded boxes. Change the measures in both.
 
    This lays out a maker that is there already, so the makers' own code knows nothing about it: src/minecraft/tool-maker/ and pet-maker/ are fitted at the end of
    this file. A new maker can write the parts itself and gets the same page:
@@ -35,7 +36,7 @@
     wide = cols.clientWidth;
     /* tiles: as many rows as fit well, then a little lower or higher, so that they fill the page */
     $$('.st-tiles', body).forEach(function (g) {
-      if (!g.firstElementChild || !g.getClientRects().length) return; g.style.removeProperty('--tile'); var r = g.getClientRects()[0], b = cols.getBoundingClientRect(), y = r.top - b.top - top, room = high - (r.left - b.left < wide && y > 0 && y < high - 64 ? y : 0);
+      if (!g.firstElementChild || !g.getClientRects().length) return; g.style.setProperty('--tile', '4.5rem'); var r = g.getClientRects()[0], b = cols.getBoundingClientRect(), y = r.top - b.top - top, room = high - (r.left - b.left < wide && y > 0 && y < high - 80 ? y : 0);
       var n = Math.max(1, Math.round(room / (small ? 84 : 116))); g.style.setProperty('--tile', Math.min(168, Math.floor(room / n) - 8) + 'px');
     });
     pages = Math.max(1, Math.ceil((cols.scrollWidth - 2) / wide)); if (seek) { page = pageOf(seek); seek = null; } go(page, true);
