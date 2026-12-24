@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grug asset studio: PS1 style 3D props</title>
+<meta name="description" content="Search for a prop, like red toothpaste or a golden crown, and get a page of PS1 style 3D models made on the spot. Change any of them with sliders and download it as a GLB file for your game.">
+<meta property="og:title" content="Grug asset studio">
+<meta property="og:description" content="PS1 style 3D props made on the spot. Search, change them with sliders and download GLB files for your game.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#9BE338">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="license" href="LICENSES.txt">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#EFEFEF}@media (prefers-color-scheme:dark){html:not([data-theme=light]),html:not([data-theme=light]) body{background:#17171A}}html[data-theme=dark],html[data-theme=dark] body{background:#17171A}#studio{height:100%}</style>
+</head>
+<body>
+<div id="studio"></div>
+<script src="studio.js"></script>
+<script>GrugStudio.mount(document.getElementById('studio'), { base: document.baseURI, hash: true, license: '/static/pack-shack/' });</script>
+</body>
+</html>

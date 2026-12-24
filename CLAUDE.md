@@ -325,6 +325,19 @@ free. `character/pearls/` sells the same Stripe packs as the legacy `/pearls.htm
 no server: the wallet is per browser, like the rest of Grug. Claude sessions must ask the person before spending Pearls
 (`downloadR6(null, { spendPearls: true })`) and never buy Pearls for them.
 
+## The Asset Studio (`/asset-studio/`, December 2026)
+
+A shop front of PS1 style 3D props that are made in the visitor's browser: search ("red toothpaste"), change an item with
+sliders, add it to the cart, and get everything as one zip of `.glb` files. No server, and it has its own look and script.
+
+- **Its files are built elsewhere and copied in whole: never edit them by hand** (`studio.js`, `catalog.json`,
+  `stock.json`, `gens/`, `pics/`). A change comes as a new build that replaces the folder.
+- **Searching and customizing are free; downloading needs a license code**, which comes from the commercial license's key
+  file on itch.io. The cart checks it with `static/pack-shack/codes.js` and `license-table.js`. Those two are shared
+  with other pages, so keep them byte for byte as they are and at that address. The table holds only fingerprints of the
+  codes, through December 31, 2027: never put the key file or its secret in this repo.
+- The page fills the window (`overflow: hidden`), so the middleware's "Site directory" bar stays off it.
+
 ## Search and Google Images (`src/seo/`)
 
 Promotional images (game covers, character and building renders, game scenes, the logo, the share pictures) have
