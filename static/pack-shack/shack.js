@@ -135,7 +135,7 @@
       else if (k) localStorage.removeItem(KEYBOX);
     } catch (e) {}
   }
-  /* The key file's button opens this page with the code behind a # (Gabe, Dec 24 2026: an easy way back from itch.io). The part after # never
+  /* The key file's button opens this page with the code behind a # (the owner, December 24, 2026: an easy way back from itch.io). The part after # never
      leaves the browser. Unlock, turn the license on, and take the code out of the address. Returns the words to show, or ''. */
   function linkKey() {
     var m = /^#key=([A-Za-z0-9-]+)$/.exec(location.hash); if (!m) return '';
