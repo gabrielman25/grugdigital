@@ -1,7 +1,7 @@
 // The swords and tools maker inside Pack Shack. static/pack-shack/shack.js loads it into #bench and keeps the pack (window.PackShack);
 // this file holds what is being made, the 3D view and the choices. Heavy work happens in worker.js.
 import * as THREE from 'three';
-import { Viewer } from './viewer.js'; import { skin } from './skin.js'; import { menu } from './menu.js'; import { color } from './color.js'; import { readPack } from './pack.js'; import { roll } from './roll.js'; import { KINDS, SUITS, EFFECTS, kind, designs, designKey, designOf, full, usesOf, glyph } from './kinds.js'; import { TIERS, itemOf, LOOK, clean } from './items.js';
+import { Viewer } from './viewer.js'; import { skin } from './skin.js'; import { menu } from './menu.js'; import { color } from './color.js'; import { pager } from './pages.js'; import { readPack } from './pack.js'; import { roll } from './roll.js'; import { KINDS, SUITS, EFFECTS, kind, designs, designKey, designOf, full, usesOf, glyph } from './kinds.js'; import { TIERS, itemOf, LOOK, clean } from './items.js';
 const BASE = document.currentScript.src.replace(/[^/]*$/, ''), PACK = window.PackShack, bench = document.querySelector('#bench'), KEY = 'grug.packshack.tools.v1',
   FLOW = PACK.flow || null;   // inside the skin converter (/skins/, skins/kit/kit.js): see through to its fog, always one screen high, and its own way on
 const el = (t, a = {}, ...c) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) k === 'class' ? e.className = v : k.startsWith('on') ? e.addEventListener(k.slice(2), v) : v === true ? e.setAttribute(k, '') : v !== false && v !== undefined && e.setAttribute(k, v); e.append(...c); return e; };
@@ -73,14 +73,16 @@ const busy = v => stage.classList.toggle('is-busy', v);
 const canvas = root.querySelector('.tm-gl'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let V = null, shown = null, spin = false, last = 0, seen = true, own = false, later = 0;
 try { V = new Viewer(new THREE.WebGLRenderer({ canvas, antialias: true, alpha: !!FLOW, powerPreference: 'high-performance' })); V.play = !calm; V.night = S.night; V.open = !!FLOW; } catch { stage.classList.add('is-flat'); }
 function show(d) { canvas.setAttribute('aria-label', nameOf(S.kind, now())); if (!V) { if (!d.draft) ask({ pic: item(), size: 512 }).then(p => { canvas.width = canvas.height = 512; canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.px.buffer), 512, 512), 0, 0); }, () => { }); return; } shown = readPack(d.files)[0]; V.show(shown); bar(); }
-const fit = () => { if (!V) return; const b = stage.getBoundingClientRect(); V.resize(Math.max(1, b.width), Math.max(1, b.height), Math.min(3, devicePixelRatio || 1)); };
+const sight = FLOW ? FLOW.view : stage;   // where the 3D picture is. In the flow it is one that all its parts share: it stays while they change
+if (FLOW) sight.append(canvas);
+const fit = () => { if (!V) return; const b = sight.getBoundingClientRect(); V.resize(Math.max(1, b.width), Math.max(1, b.height), Math.min(3, devicePixelRatio || 1)); };
 // nothing is drawn while nothing moves, or while the view is scrolled away. A hidden tab gets no frames at all
 const loop = t => { if (!root.isConnected) return; const dt = Math.min(100, t - last); last = t; if (seen) { V.pass(dt, calm); if (spin && !hold.size && (S.view === 'free' || S.view === 'body')) { V.az += dt * .03; V.dirty = true; } if (V.dirty || V.busy(t)) V.render(t); } requestAnimationFrame(loop); };
 const swing = () => { clearTimeout(later); V.swing(performance.now()); };
 // the player wears the visitor's own skin from the converter, or ours. Looked up when it is first shown
 const dress = () => skin(BASE + 'player.png').then(k => { if (k) { V.wear(k); own = k.mine; bar(); } }, () => { });
 async function view(m, first) {
-  S.view = m; keep(); bar(); if (m === 'body') await dress(); if (S.view !== m) return; V.mode = m; V.home(); clearTimeout(later);
+  S.view = m; keep(); bar(); if (m === 'body') await dress(); if (S.view !== m || FLOW && !FLOW.here()) return; V.mode = m; V.home(); clearTimeout(later);
   if (!calm && (m === 'body' || m === 'hand')) later = setTimeout(() => { if (S.view === m) V.swing(performance.now()); }, first ? 1200 : 450);   // it shows its swing once
 }
 const hold = new Map(); let moved = 0, two = null, tapped = 0; const spread = () => { const [a, b] = [...hold.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
@@ -99,7 +101,8 @@ function bar() {
     $('.tm-tr').replaceChildren(...(turns ? [round('rotate', 'Spin', () => { spin = !spin; bar(); }, on(spin))] : []), ...(S.view !== 'slot' ? [round('expand', 'Reset view', () => V.home())] : []), ...(FLOW ? [] : [round('moon', held ? 'Night' : 'Dark background', () => { V.night = S.night = !V.night; V.dirty = true; keep(); bar(); }, { ...on(V.night), 'data-f': 'night' })]), ...(V.moving ? [round(V.play ? 'pause' : 'play', V.play ? 'Pause' : 'Play', () => { V.play = !V.play; V.dirty = true; bar(); }, { 'data-f': 'play' })] : []));
     $('.tm-low').replaceChildren(...(S.view === 'body' && !own && !FLOW ? [el('a', { class: 'tm-fx tm-own', href: '/skins/', 'data-f': 'own' }, icon('shirt'), 'Use my skin')] : []), ...(held ? [btn('g-btn g-btn--primary tm-swing', swing, { 'data-f': 'swing' }, icon(ICONS[S.kind] || 'sword'), 'Swing')] : []),
       el('div', { class: 'tm-pill tm-views', role: 'group', 'aria-label': 'View' }, ...VIEWS.map(([m, name, i]) => btn('', () => view(m), { ...on(S.view === m), 'data-f': 'view' + m }, icon(i), name))));
-    stage.classList.toggle('is-held', held); $('.tm-low').classList.toggle('is-hand', S.view === 'hand'); V.pad = $('.tm-views').offsetHeight + 16; V.dirty = true;
+    stage.classList.toggle('is-held', held); $('.tm-low').classList.toggle('is-hand', S.view === 'hand'); sight.classList.toggle('is-hand', S.view === 'hand' && FLOW?.here()); if (!FLOW || FLOW.here()) V.pad = $('.tm-views').offsetHeight + 16 + (V.pet.on && S.view === 'body' && innerWidth < 860 && $('.tm-swing').offsetTop + $('.tm-swing').offsetHeight <= $('.tm-views').offsetTop + 2 ? $('.tm-swing').offsetHeight * .8 : 0);   // on a phone Swing stands above the views, where a pet would be
+    V.dirty = true;
   });
 }
 // everything is drawn anew after a change: whoever uses a keyboard stays where they were
@@ -163,26 +166,14 @@ const PANELS = {
   Effects() { const f = now().effect, put = (o, live) => { const t = now(); if (!live) step(); S.tools[S.kind] = { ...t, effect: { ...t.effect, ...o } }; build(); }, list = ['none', ...SUITS[S.kind], ...EFFECTS.filter(e => !SUITS[S.kind].includes(e))], off = !S.look.particles || f.type === 'none', a = range('Strength', .4, 2, f.strength, (v, live) => put({ strength: v }, live)), b = range('Speed', 1, 5, 6 - f.time, (v, live) => put({ time: 6 - v }, live), String, 1);
     return [row('Effect', null, steps('Effect', list.map(DEG), off ? 0 : list.indexOf(f.type), i => { if (i) S.look = { ...S.look, particles: true }; put({ type: list[i] }); bar(); panel(); }), 'effect'), ...(off ? [] : [row('Strength', a[0], a[1]), row('Speed', b[0], b[1]), row('Color', null, tint('Color', f.color, v => { put({ color: v }); panel(); }))])]; }
 };
-/* The choices of a tab, side by side in pages, so there is never a scroll bar: arrows, dots, a swipe or the Tab key. On a phone's own Pack Shack page, where the page
-   itself scrolls, they simply stand under each other */
-const pages = {}, paged = () => FLOW || !matchMedia('(max-width:860px)').matches;
+// the choices of a tab, in pages (pages.js). On a phone's own Pack Shack page, where the page itself scrolls, they simply stand under each other
+const paged = () => FLOW || !matchMedia('(max-width:860px)').matches, { pages, deal, turned } = pager({ el, round, root, tab: () => S.tab, on: paged, calm });
 function panel() {
   keepFocus($('.tm-side'), () => {
     $('.tm-tabs').replaceChildren(...Object.keys(PANELS).map(t => btn('', () => { S.tab = t; delete pages[t]; panel(); if (paged()) return; const over = $('.tm-body').getBoundingClientRect().top - $('.tm-tabs').getBoundingClientRect().bottom; if (over < 0) scrollBy(0, over); }, { role: 'tab', 'aria-selected': String(S.tab === t), 'data-f': 'tab' + t }, t)));
     const box = $('.tm-body'), rows = PANELS[S.tab]().filter(Boolean); root.classList.toggle('is-paged', !!paged()); box.replaceChildren(...rows); $('.tm-dots').replaceChildren(); if (paged()) deal(box, rows);
   });
 }
-// the rows dealt out over pages as high as the panel
-function deal(box, rows) {
-  const H = box.clientHeight - parseFloat(getComputedStyle(box).paddingTop) - 2, W = box.clientWidth; if (H < 60) return; const out = []; let now = null, used = 0; const add = (e, h) => { if (!now || used + h > H) { out.push(now = el('div', { class: 'tm-page' })); used = 0; } now.append(e); used += h; };
-  const grid = box.querySelector('.tm-designs'); let per = 0, tall = 0, lines = 1; if (grid) { const B = [...grid.children], top = B[0].offsetTop, cols = B.findIndex(b => b.offsetTop > top); tall = (cols > 0 ? B[cols].offsetTop : top + B[0].offsetHeight + 8) - top; lines = Math.max(1, Math.round((H + 8) / tall)); tall = Math.min(tall * 1.2, (H + 8) / lines); per = lines * (cols > 0 ? cols : B.length); }   // as many rows as fit, a little lower or higher so they fill the page
-  const high = new Map(rows.map(r => [r, r.offsetHeight]));
-  for (const r of rows) if (r === grid) { const B = [...grid.children]; for (let i = 0; i < B.length; i += per) { const g = el('div', { class: 'tm-designs', style: `grid-auto-rows:${tall - 8}px` }, ...B.slice(i, i + per)); now = null; add(g, Math.ceil(Math.min(per, B.length - i) / (per / lines)) * tall); } } else add(r, high.get(r));
-  box.replaceChildren(...out); const n = out.length, on = out.findIndex(p => p.querySelector('.tm-design[aria-pressed=true]')), at = Math.min(n - 1, pages[S.tab] ??= Math.max(0, on)); box.scrollTo({ left: at * W, behavior: 'instant' });
-  const go = i => box.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * W, behavior: calm ? 'instant' : 'smooth' });
-  if (n > 1) $('.tm-dots').replaceChildren(round('arrow_left', 'Previous page', () => go(pages[S.tab] - 1)), el('span', {}, ...out.map((_, i) => btn('', () => go(i), { 'aria-label': `Page ${i + 1} of ${n}`, 'aria-current': String(i === at), tabindex: '-1' }))), round('arrow_right', 'Next page', () => go(pages[S.tab] + 1)));
-}
-function turned() { const box = $('.tm-body'), i = Math.round(box.scrollLeft / Math.max(1, box.clientWidth)); if (!paged() || i === pages[S.tab]) return; pages[S.tab] = i; [...$('.tm-dots').querySelectorAll('span button')].forEach((b, k) => b.setAttribute('aria-current', String(k === i))); }
 // the game item it takes the place of: a plain shape in the color of its material. Not the game's own picture
 const STUFF = { diamond: '#35c9c0', netherite: '#4b4247', iron: '#b9bdc2', golden: '#f0b92c', stone: '#85878a', wooden: '#9a6a3c' }, gameItem = k => { const i = icon(ICONS[k.split('_')[1]] || 'sword'); i.style.color = STUFF[k.split('_')[0]]; return i; };
 // what it replaces in the game, and into the pack
@@ -195,13 +186,11 @@ function foot() {
     el('div', { class: 'tm-go' }, ...go))); if (S.edit !== headed) head();
 }
 
-// the player and the tool as they stand now (empty: the player alone), on nothing: for the flow's last part
-function shot(w, h, empty) { if (!V) return ''; const { w: W, h: H, pad, mode } = V, dpr = V.r.getPixelRatio(); V.mode = 'body'; V.pad = 0; V.resize(w, h, 1); V.bare = true; V.spot.visible = !empty; V.render(1e9); V.spot.visible = true; const url = canvas.toDataURL('image/png'); V.bare = false; V.mode = mode; V.pad = pad; V.resize(W, H, dpr); V.render(performance.now()); return url; }
 
 /* ---- start ---- */
 function hash() { const h = location.hash.slice(1); if (!h || FLOW) return false; history.replaceState(null, '', location.pathname + location.search); if (open(h)) return true; if (!kind(h)) return false; if (S.kind !== h) { step(); S.kind = h; fresh(); } all(); return true; }
-bench.replaceChildren(root); let high = 0; const R = new ResizeObserver(() => { const h = (paged() ? $('.tm-body') : $('.tm-side')).offsetHeight * 1e4 + $('.tm-side').offsetWidth; if (h === high) return; high = h; if (!sliding) panel(); }); R.observe($('.tm-side')); R.observe($('.tm-body')); if (V) { new ResizeObserver(fit).observe(stage); fit(); requestAnimationFrame(loop); }
+bench.replaceChildren(root); let high = 0; const R = new ResizeObserver(() => { const h = (paged() ? $('.tm-body') : $('.tm-side')).offsetHeight * 1e4 + $('.tm-side').offsetWidth; if (h === high) return; high = h; if (!sliding) panel(); }); R.observe($('.tm-side')); R.observe($('.tm-body')); if (V) { new ResizeObserver(fit).observe(sight); fit(); requestAnimationFrame(loop); }
 const asked1 = new URLSearchParams(location.search).get('skin') === '1'; if (asked1 || FLOW) S.view = 'body';   // from the skin converter
-settle(); if (!hash()) all(); if (V) { new IntersectionObserver(L => { seen = L[L.length - 1].isIntersecting; V.dirty = true; }).observe(stage); view(S.view, true); const again = () => { if (S.view === 'body') dress(); }; addEventListener('storage', again); addEventListener('pageshow', e => { if (e.persisted) again(); }); }
+settle(); if (!hash()) all(); if (V) { new IntersectionObserver(L => { seen = L[L.length - 1].isIntersecting; V.dirty = true; }).observe(sight); view(S.view, true); const again = () => { if (S.view === 'body') dress(); }; addEventListener('storage', again); addEventListener('pageshow', e => { if (e.persisted) again(); }); }
 addEventListener('hashchange', () => { if (hash()) PACK.close(); }); PACK.change = () => { settle(); foot(); }; pics();
-window.PackShackMaker = { S, get V() { return V; }, get idle() { return !want && !side.length && (!job || job === ahead) && !ahead?.go; }, get shown() { return shown; }, get slow() { return slow; }, item, random, dress: () => V && dress(), again: () => { fresh(); keep(); foot(); }, open: key => open(key), shot };   // for tests
+window.PackShackMaker = { S, get V() { return V; }, get idle() { return !want && !side.length && (!job || job === ahead) && !ahead?.go; }, get shown() { return shown; }, get slow() { return slow; }, item, random, dress: () => V && dress(), view: (m = S.view) => V && view(m, true), again: () => { fresh(); keep(); foot(); }, open: key => open(key) };   // for tests
