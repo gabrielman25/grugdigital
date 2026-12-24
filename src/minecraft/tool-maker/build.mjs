@@ -2,6 +2,7 @@
 //   worker.js    the pack code (gen/) and the finished downloads, in a worker
 //   maker.js     the editor on /pack-shack/held-items/swords-and-tools/, with three.js for the 3D view
 //   maker.css    how it looks, on top of the brand kit
+//   player.png   the skin of our own player, for who has none yet
 //   designs.webp one small picture of every design (only when the pack code changed; needs Python with Pillow)
 import esbuild from 'esbuild'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { createHash } from 'node:crypto'; import { execFileSync } from 'node:child_process'; import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -22,6 +23,6 @@ if (!isMainThread) { const G = await import(workerData); parentPort.on('message'
     fs.writeFileSync(store, JSON.stringify({ stamp, uses }) + '\n');
   }
   const web = f => esbuild.build({ ...common, entryPoints: [path.join(here, 'page', f)], minify: true, format: 'iife', target: 'es2022', legalComments: 'none', banner: { js: '/* Written by src/minecraft/tool-maker/build.mjs: do not edit by hand.' + (f === 'maker.js' ? ' Holds three.js (MIT, threejs.org).' : '') + ' */' }, outfile: path.join(out, f) });
-  await Promise.all([web('maker.js'), web('worker.js')]); fs.copyFileSync(path.join(here, 'page/maker.css'), path.join(out, 'maker.css')); fs.rmSync(tmp, { recursive: true });
+  await Promise.all([web('maker.js'), web('worker.js')]); for (const f of ['maker.css', 'player.png']) fs.copyFileSync(path.join(here, 'page', f), path.join(out, f)); fs.rmSync(tmp, { recursive: true });
   for (const f of fs.readdirSync(out)) console.log(f.padEnd(14), Math.round(fs.statSync(path.join(out, f)).size / 1024) + ' KB');
 }
