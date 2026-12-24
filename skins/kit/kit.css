@@ -21,6 +21,7 @@
 .tm.is-flow{grid-template-columns:minmax(0,1fr) 25rem;max-width:76rem;height:100%;margin:0 auto;gap:1rem}
 .is-flow .tm-stage{background:none;border-radius:0}
 .is-flow .tm-stage>canvas{--e:linear-gradient(90deg,transparent,#000 1.5rem calc(100% - 1.5rem),transparent),linear-gradient(transparent,#000 1rem calc(100% - 1.5rem),transparent);-webkit-mask:var(--e);mask:var(--e);-webkit-mask-composite:source-in;mask-composite:intersect}   /* its picture melts into the fog at the edges */
+.is-flow .tm-stage:has(.is-hand)>canvas{--e:linear-gradient(90deg,transparent,#000 7rem),linear-gradient(transparent,#000 1rem calc(100% - 1.5rem),transparent)}   /* looking about in first person, the land may reach the left edge */
 .is-flow .tm-side{border-radius:var(--g-r-xl);background:var(--g-surface);box-shadow:none;border:0}
 .is-flow .tm-go .g-btn:first-child{flex:none;width:3.25rem;padding:0}
 .is-flow .tm-go .g-btn:last-child{flex:1}
