@@ -63,11 +63,15 @@
   .g-nav{gap:.5rem}
   .g-nav>a>.g-logo{height:1.5rem}
   .g-nav .g-nav-links{gap:.5rem}
+  .g-nav .g-nav-links .g-btn.gm-chat .g-icon{display:block}
+  /* a bar with one more button (My pack) keeps the logo's mark alone */
+  .g-nav:has(.g-nav-links>button.g-btn--sm:not([hidden]))>a>.g-logo{width:1.5rem;overflow:hidden}
 }
 @media (max-width:374px){
   .g-nav{padding-left:.75rem;padding-right:.75rem}
   .g-nav-links>a.g-btn--sm:not(.gm-chat){width:2.1rem;padding:0;gap:0;font-size:0}
-  .g-nav-links>a.g-btn--sm:not(.gm-chat) .g-icon{font-size:1rem}
+  .g-nav .g-nav-links>a.g-btn--sm:not(.gm-chat) .g-icon{display:block;font-size:1rem}
+  .g-nav-links>button.g-btn--sm{padding:.38em .6em}
 }
 /* the bar stays at the top while the page scrolls: a jump to a part of the page stops below it */
 html:has(.gm-open){scroll-padding-top:5.25rem}
