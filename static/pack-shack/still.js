@@ -41,12 +41,12 @@
     pages = Math.max(1, Math.ceil((cols.scrollWidth - 2) / wide)); if (seek) { page = pageOf(seek); seek = null; } go(page, true);
   }
   function dots() {
-    var mid = $('span', pager), key = pages + (pages > 6 ? 'n' : ''), b;
+    var mid = $('span', pager), max = $('.st-slot') && matchMedia('(max-width:860px) and (max-aspect-ratio:1/1)').matches ? 3 : 6, key = pages + (pages > max ? 'n' : ''), b;   // on a phone it shares its line with what the tool replaces
     if (mid.dataset.n !== key) {
       mid.dataset.n = key; mid.textContent = ''; pager.classList.toggle('is-one', pages < 2);
-      if (pages <= 6) for (var i = 0; i < pages; i++) (function (i) { b = button('', 'Page ' + (i + 1) + ' of ' + pages, '', function () { go(i); }); b.tabIndex = -1; mid.appendChild(b); })(i);
+      if (pages <= max) for (var i = 0; i < pages; i++) (function (i) { b = button('', 'Page ' + (i + 1) + ' of ' + pages, '', function () { go(i); }); b.tabIndex = -1; mid.appendChild(b); })(i);
     }
-    if (pages > 6) mid.textContent = page + 1 + ' / ' + pages; else [].forEach.call(mid.children, function (d, i) { d.setAttribute('aria-current', i === page); });
+    if (pages > max) mid.textContent = page + 1 + ' / ' + pages; else [].forEach.call(mid.children, function (d, i) { d.setAttribute('aria-current', i === page); });
     pager.firstElementChild.disabled = page === 0; pager.lastElementChild.disabled = page === pages - 1;
   }
   function pageOf(e) { var r = e.getClientRects()[0]; return r ? Math.floor((r.left + 2 - cols.getBoundingClientRect().left) / wide) : page; }
