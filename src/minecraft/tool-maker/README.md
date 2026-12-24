@@ -35,12 +35,12 @@ pack stays the one that changes, until the plus button.
 
 ## Inside the skin converter
 
-`/skins/` carries this maker as one part of making a character: skin, pet, sword, finish (`../flow/README.md`). `skins/kit/kit.js` gives it a small
+`/skins/` carries this maker as one part of making a character: skin, pet, sword, shield, finish (`../flow/README.md`). `skins/kit/kit.js` gives it a small
 `window.PackShack` with `flow: { back, next, view, here }`. With `flow` the maker is `.is-flow`: see-through (the page's fog is behind it, the land is a small
 patch that melts into it), one screen high at every size, its choices in pages (`page/pages.js`), Back and Next at its foot, and it doesn't touch the address.
 Its layout there is `skins/kit/kit.css`. Its 3D picture goes into `view`, which lies under all the parts, and `here()` says whether this part is on show.
 `PackShackMaker.dress()` reads the skin again, `again()` starts another tool, `open(key)` opens one from the pack, `view()` puts the picture back to this
-part's own. The viewer also has `V.pet` (`page/pet.js`: a pet beside the player) and `V.armed` (nothing in the hand when it is false); Pack Shack uses neither.
+part's own. The viewer also has `V.pet` (`page/pet.js`: a pet beside the player), `V.shield` (`page/shield.js`: a shield on the left arm) and `V.armed` (nothing in the hand when it is false); Pack Shack uses none of them.
 
 ## The player and the first person view
 
