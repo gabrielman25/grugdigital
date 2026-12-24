@@ -377,7 +377,7 @@ export function makeCatalog(ctx) {
     const underShows = d && !d.underOff && clothes.isMine && ((st.braOnly && clothes.isMine('top') && !roxy.worn().some(w => w.slot === 'top')) || (st.briefsOnly && clothes.isMine('bottom') && !roxy.worn().some(w => w.slot === 'bottom')));
     if (underShows) out.push({ grp: 'cloth', label: 'Underwear', name: 'underwear', kind: st.braOnly ? 'top' : 'legs', off: () => clothes.takeOff('under'), key: 'under' });
     if (st.footwear && st.footwear !== 'none') out.push({ grp: 'cloth', label: st.footwear[0].toUpperCase() + st.footwear.slice(1), name: 'shoes', kind: 'feet', off: () => clothes.takeOff('shoes'), key: 'shoes' });
-    for (const [k, v] of Object.entries(worn)) if (v && v.name && k !== 'hair' && !ctx.hats().covers(k)) out.push({ grp: 'acc', label: v.name, name: v.name, kind: ACC_FRAME[k] || 'full', off: async () => { await studioAcc().remove(k); rebuild(); }, key: 'acc:' + k + ':' + v.name });
+    for (const [k, v] of Object.entries(worn)) if (v && v.name && k !== 'hair' && !ctx.hats().covers(k)) out.push({ grp: 'acc', label: v.name, name: v.name, kind: ACC_FRAME[k] || 'full', off: async () => { await studioAcc().remove(k); rebuild(); }, key: 'acc:' + k + ':' + v.name + ':' + ctx.gear().rev });
     for (const [k, d] of Object.entries(ctx.gear().worn)) if (!ctx.hats().covers(k)) out.push({ grp: 'acc', label: d.name, name: d.name, gear: k, kind: { necklaces: 'top', purses: 'full', back: 'full' }[k] || ctx.gear().frame(k), off: () => ctx.gear().takeOff(k), key: 'gear:' + JSON.stringify(d) + ctx.gear().rev });
     const hat = ctx.hats().design; if (hat) out.push({ grp: 'acc', label: hat.name || 'Hat', name: 'hat', gear: hat.helm ? 'helmet' : null, kind: hat.helm ? 'crown' : 'head', off: () => ctx.hats().takeOff(), key: 'hat:' + hat.type + hat.seed });
     if (d && d.belt && d.belt.on && st.pants) out.push({ grp: 'acc', label: 'Belt', name: 'belt', kind: 'waist', off: () => clothes.takeOff('belt'), key: 'belt' });
@@ -387,7 +387,7 @@ export function makeCatalog(ctx) {
   }
   const wornPics = new Map();
   function wornPic(it) {   // her as she is now, framed on that part; made again when what she wears changes
-    const sig = it.key + '|' + JSON.stringify(clothes.design || null).length + '|' + (ctx.state ? ctx.state().footwear : '') + '|' + JSON.stringify(clothes.anklets.get()) + roxy.worn().map(w => w.key).join();
+    const sig = his() + it.key + '|' + JSON.stringify(clothes.design || null).length + '|' + (ctx.state ? ctx.state().footwear : '') + '|' + JSON.stringify(clothes.anklets.get()) + roxy.worn().map(w => w.key).join();
     if (!wornPics.has(sig)) { let u = null; try { u = ctx.shootNow && ctx.shootNow(it.kind); } catch (e) {} if (u) wornPics.set(sig, u); if (wornPics.size > 60) wornPics.delete(wornPics.keys().next().value); }
     return wornPics.get(sig);
   }

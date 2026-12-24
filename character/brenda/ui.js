@@ -157,5 +157,6 @@ function simple() {
     setOpener(id => { const G = window.__wip.gear(); if (id === 'hair' || id === 'face') { tap('#sectionSeg [data-sec=character]'); tap('#tabs [data-tab=head]'); tap('#modeSeg [data-mode=shop]'); sub(id === 'hair' ? 'Hair' : 'Faces'); return focus('head'); }
       if (id === 'ears') { tap('#sectionSeg [data-sec=character]'); tap('#tabs [data-tab=head]'); tap('#modeSeg [data-mode=custom]'); setTimeout(() => $('#earRow').scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); return focus('head'); }     // her ears have sliders, not a card
       const cloth = ['top', 'bottom', 'shoes', 'jacket'].includes(id); tap('#sectionSeg [data-sec=outfit]'); tap(`#tabs [data-tab=${cloth ? 'clothes' : 'extras'}]`); if (G.has(id)) { tap('#modeSeg [data-mode=custom]'); setTimeout(() => G.open(id), 60); } else { tap('#modeSeg [data-mode=shop]'); sub({ top: 'Tops', bottom: 'Bottoms', shoes: 'Shoes', hat: 'Hats' }[id]); } setTimeout(() => focus(spotOf(id)), 90); });
+    addEventListener('wip:who', () => focus(nowAt === 'full' ? 'full' : S(), { now: 1 }));      // her or him just came in: in the picture, whole or the part that is open
     focus('full', { now: 1 }); });
 }

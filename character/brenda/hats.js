@@ -124,7 +124,7 @@ export function makeHats(ctx) {
   // ---------- her head and hair, as the studio made them ----------
   let head = null, orig = null, hairFrom = 0, hs = 1, skin = null, hairSpec = null, headKey = '';
   function readHead() {
-    Object.assign(MARKS, MARKS0, ctx.heads && ctx.heads() && ctx.heads().marks());
+    Object.assign(MARKS, MARKS0, ctx.heads && ctx.heads() && ctx.heads().marks()); { const F = C().FACE, e = F && F.eye || {}, q = ctx.heads && ctx.heads() && ctx.heads().eyes(e); MARKS.eyeX = +((q ? q.x : 0.267 * (e.x || 1)) * 15).toFixed(2); }   // eyeX: where her eyes really are, for the holes of a mask
     const c = C(), P = orig.attributes.position, U = orig.attributes.uv, n = P.count; hs = c.CH.headSize || 1; hairSpec = c.CH.hair && c.CH.hair.on ? c.CH.hair : null;
     hairFrom = n; if (hairSpec) { const u = U.getX(n - 1), v = U.getY(n - 1); while (hairFrom > 0 && U.getX(hairFrom - 1) === u && U.getY(hairFrom - 1) === v) hairFrom--; }
     const p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = -P.getX(i) / hs * STUD; p[i * 3 + 1] = P.getY(i) / hs * STUD; p[i * 3 + 2] = -P.getZ(i) / hs * STUD; }

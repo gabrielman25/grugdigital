@@ -116,3 +116,18 @@ From the page's own task: `add-ui.py`, always run last, can run again. The camer
 37 models of bows, clips and headbands, from the headwear task's fixed copy (`first-37-for-draft/add-headwear.py`). `head-hats.js` is an empty stand-in: no new hats show.
 - Under a hat a bow moves below the rim, or is put away when there is no room; a headband is put away. They come back when the hat goes.
 - Randomize picks them too: `HAIR_P` in clothes.js, the chance of each. Never a headband with headphones, raised goggles or a hat.
+
+## Him (`man.js`, `man-page.js`, `man-moves.js`, `man.bin`)
+From the male body task: `add-man.py` (stops when he is already in). Her | Him over the view; each keeps their own look for the visit. Saved as `him`; a file without it is her, unchanged.
+- `man.bin` (1.3 MB) is read when the page opens, not when Him is picked: it extends her body's own arrays before anything is fitted to them.
+- `tally` (wip.js) counts the triangles again on a switch. `wip:who` is sent when the other one has come in, by the switch or by a loaded file: ui.js puts them in the picture.
+- Weak: at Maxed, jackets fold a little under the arms.
+
+## Helmets (`helmets.js`, `helm-*.js`)
+Worn, saved and loaded as a hat. A mask's holes sit where the eyes really are (`eyeX` in hats.js).
+
+## Back pieces (`back.js`, `back-kit.js`, `back-packs.js`, `back-plush.js`)
+17 packs, bags and plushies, the kind `rear` in gear.js. Randomize picks them (`HAIR_P` in clothes.js).
+
+## The next 25 heads
+In the same `heads.js`: 41 in all. No head has a nose shape of its own (Gabe's wish); the Nose slider is there, at 0.

@@ -1843,7 +1843,7 @@ function exportLook() {
 }
 async function importLook(o, quiet) {
   if (!o || typeof o !== 'object') throw new Error('Not a character file');
-  himPage.read(o.him);
+  const wasHim = man.on; himPage.read(o.him);
   if (o.skin) { state.tone = o.skin; $('#customTone').value = o.skin; skinSw.clear(); document.querySelectorAll('#swatches button').forEach(b => b.classList.toggle('is-on', b.title === o.skin)); }
   if (o.nails) { state.nail = o.nails; $('#customNail').value = o.nails; nailSw.clear(); }
   if (o.toes) setToes(o.toes);
@@ -1875,6 +1875,7 @@ async function importLook(o, quiet) {
     while (busy || again || Object.keys(pending).length) await new Promise(r => setTimeout(r, 100));
     syncHeadUI(); }
   else if (o.studio) pendingImport = o;
+  if (man.on !== wasHim && !himPage.busy()) { dispatchEvent(new Event('wip:who')); if (catalog) catalog.swapped(); }     // a file with the other body: in the picture, and the catalogue shows them
   if (!quiet) toast('Character loaded');
 }
 let pendingImport = null;
@@ -1891,7 +1892,7 @@ bootStudio().then(() => { if (pendingImport) { const o = pendingImport; pendingI
 
 // ---------- loop ----------
 const _wp = new THREE.Vector3();
-$('#stats').textContent = `${bodyParts.reduce((t, m) => t + m.geometry.index.count / 3, 0).toLocaleString()} triangles`;
+tally();
 status('');
 const headScale0 = headA.a.scale.clone();
 // the view, the floor and the sun's shadow make room for his size
@@ -1905,7 +1906,8 @@ function manSun() { const c = sun.shadow.camera, r = 1.5 * roomS; if (c.right < 
 function manShape() { man.sync(); const c = flareU.flareC.value, x = man.on ? man.legX() : 0; manU.legC.value.copy(man.on ? new THREE.Vector4(x, 0, -x, 0) : c); manRoom(); headA.a.scale.copy(headScale0).multiplyScalar(man.head()); manForms(); stopLast = null;
   if (flat2d && man.on && flat2d.step() !== hisStep) { clearTimeout(stepT); stepT = setTimeout(() => { hisStep = flat2d.step(); paintAtlas(); stopLast = null; }, 200); } }   // his shirt's picture is laid for his size
 let hisStep = -9, stepT = 0;
-function setMan(on) { man.set(on); state.him = man.on; manShape(); manU.lit.value = man.on ? 0.55 : 0; standDirty = true; stopLast = null; if (samples) samples = null; paintAtlas(); showPanel(); if (clothes && clothes.reapply) clothes.reapply(); }
+function tally() { $('#stats').textContent = `${bodyParts.reduce((t, m) => t + m.geometry.index.count / 3, 0).toLocaleString()} triangles`; }
+function setMan(on) { man.set(on); tally(); state.him = man.on; manShape(); manU.lit.value = man.on ? 0.55 : 0; standDirty = true; stopLast = null; if (samples) samples = null; paintAtlas(); showPanel(); if (clothes && clothes.reapply) clothes.reapply(); }
 const clock = new THREE.Clock();
 window.__wipUI = { el, $, schedule, studioSet: o => studioSet(o), studioOpts: () => opts, headBusy: () => busy || again || Object.keys(pending).length > 0, SLIDERS, setSlider, slider, pills, setTone, setToes, showFootwear, setBackdrop, play, spinning: () => spin, snap: () => ({ c: clothes.snapshot(), rx: Object.assign({}, state.rx), w: roxy.worn() }),      // for ui.js
   unsnap: async S => { clothes.restore(S.c); Object.assign(state.rx, S.rx); for (const s of ['bottom', 'top', 'jacket']) if (JSON.stringify(roxy.worn()[s]) !== JSON.stringify(S.w[s])) await roxy.wear(s, S.w[s]); paintAtlas(); }, paintFoot, syncHead: () => syncHeadUI() };

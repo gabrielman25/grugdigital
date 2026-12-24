@@ -16,7 +16,7 @@ export function round(pts) { const A = pts.map(p => p[0] * PI / 180), V = pts.ma
 
 export class Mould {
   constructor(head, m) {
-    this.head = head; this.m = m; const k = 1 / HU; this.brow = m.brow * k; this.top = m.top * k; this.ear = m.ear * k; this.eye = [m.eye[0] * k, m.eye[1] * k, m.eye[2] * k]; this.chin = m.chin * k; this.c = m.c.map(v => v * k);
+    this.head = head; this.m = m; const k = 1 / HU; this.brow = m.brow * k; this.top = m.top * k; this.ear = m.ear * k; this.eye = [m.eye[0] * k, m.eye[1] * k, m.eye[2] * k]; this.eyeX = m.eyeX ? m.eyeX * k : this.eye[0]; this.chin = m.chin * k; this.c = m.c.map(v => v * k);
     // the lowest bit of her chin (some heads have a long one, in front of the axis)
     let low = this.chin; for (let y = this.chin + 0.1; y > this.chin - 0.4; y -= 0.02) { let hit = 0; for (let z = 0; z <= 0.9 && !hit; z += 0.06) for (const x of [0, 0.16, 0.3]) if (this.deep([x, y, z]) > 0) { hit = 1; break; } if (!hit) break; low = y; } this.low = Math.min(low, this.chin);
     const y0 = this.y0 = this.low - 0.1, y1 = this.y1 = this.top + 0.12, T = this.T = [];

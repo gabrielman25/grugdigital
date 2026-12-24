@@ -38,7 +38,7 @@ body.is-playing .wb-who{display:none}
     try { bank[man.on ? 'him' : 'her'] = JSON.parse(JSON.stringify(exportLook())); if (ctx.catalog()) ctx.catalog().hold(true); cover(V);
       const kept = bank[on ? 'him' : 'her'] || await (await fetch(on ? './default-him.json' : './default.json')).json(), o = JSON.parse(JSON.stringify(kept)); delete o.view; delete o.textures; if (o.studio) o.studio = { accessories: {}, ...o.studio };
       ctx.bareShoes(); await importLook(o, true); await new Promise(r => setTimeout(r, 120));
-    } catch (e) { console.warn('switch', e); } finally { uncover(); busy = false; seg.classList.remove('is-busy'); mark(); if (ctx.catalog()) { ctx.catalog().swapped(); ctx.catalog().hold(false); } }
+    } catch (e) { console.warn('switch', e); } finally { dispatchEvent(new Event('wip:who')); uncover(); busy = false; seg.classList.remove('is-busy'); mark(); if (ctx.catalog()) { ctx.catalog().swapped(); ctx.catalog().hold(false); } }
   }
   // ---------- Character, Body, Shape ----------
   let herShape = [];

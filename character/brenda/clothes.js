@@ -197,7 +197,7 @@ export function makeClothes(ctx) {
     if (kind === 'earrings') { const it = (d.items || d.seq || []).find(e => e && e.col); return it ? it.col : d.metal; }
     return null;
   }
-  const HAIR_P = { bands: 0.35, bows: 0.18, clips: 0.2 };   // hair pieces (head-wear.js), once they are in gear.js
+  const HAIR_P = { bands: 0.35, bows: 0.18, clips: 0.2, rear: 0.2 };   // hair pieces (head-wear.js) and back pieces (back.js), once they are in gear.js
   async function randomExtras(r, P) {
     const W = getFrame(), A = W.GrugStudio.accessories, E = await W.GrugAcc.engine(), out = {}, targets = [P.acc, P.sec, P.dom, P.light, P.dark];
     const nStart = (A.glasses || []).length;
