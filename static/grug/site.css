@@ -119,3 +119,17 @@ img{max-width:100%}
 
 /* the nav (December 2026): the logo, then Gold and the menu button (static/grug/menu.js), one row on phones too */
 .g-nav-links{flex-wrap:nowrap}
+
+/* The three cards that stand in one landscape each: the picture fills the cover, the words are white on its calm left side */
+.s-land .g-cover{display:flex;align-items:center;padding:0 3.2cqi;background:#23352c}
+.s-banner.s-land .g-cover{padding:0 5cqi}
+.s-land.is-desert .g-cover{background:#6b2413}
+.s-land.is-lava .g-cover{background:#232842}
+.s-land .g-cover picture{position:absolute;inset:0}
+.s-land .g-cover img{display:block;width:100%;height:100%;object-fit:cover}
+.s-land .g-cover-word{position:relative;flex:none;padding:0;font-size:clamp(1.3rem,6.6cqi,4rem);line-height:.95;max-width:min-content;text-align:left;color:#fff}
+.s-land h1{color:#fff}
+/* optional: the fire and the rock glow slowly, 9 seconds down and 9 back. Still for visitors who ask for less motion */
+.s-land .ember{opacity:0}
+@media (prefers-reduced-motion:no-preference){.s-land .ember{animation:s-land-ember 9s ease-in-out infinite alternate}}
+@keyframes s-land-ember{to{opacity:.8}}

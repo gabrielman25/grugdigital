@@ -1,0 +1,87 @@
+// The finished designs people pick from before a maker opens: their pictures, and the settings the maker starts with. Read README.md first.
+//   node make.mjs        writes catalog.json here, and static/pack-shack/catalog/. Needs Python with Pillow, and nothing to install.
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { registerHooks } from 'node:module'; import { Worker, isMainThread, parentPort } from 'node:worker_threads'; import { fileURLToPath } from 'node:url';
+// the makers' own code, run as it is: their one library here is an unzipper, and Node has one
+registerHooks({ resolve: (s, c, next) => s === 'fflate' ? { shortCircuit: true, url: 'data:text/javascript,import z from "node:zlib"; export const unzlibSync = b => new Uint8Array(z.inflateSync(b)), zlibSync = (b, o) => new Uint8Array(z.deflateSync(b, o))' } : next(s, c), load: (u, c, next) => next(u, u.endsWith('.json') ? { ...c, importAttributes: { type: 'json' } } : c) });
+const N = 320 /* the plain picture a tool's colors come from */, here = path.dirname(fileURLToPath(import.meta.url)), slug = s => s.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-');
+
+// a second look for each animal, next to its first one. [color, pattern]
+const SECOND = { tiger: ['white', 'classic'], lion: ['white', 'full-mane'], hyena: ['rust', 'striped'], bear: ['polar', 'plain'], redpanda: ['honey', 'pale-face'], raccoon: ['blond', 'classic'], snowleopard: ['slate', 'clouds'], cow: ['red', 'belted'], pig: ['black', 'saddle'], goat: ['black', 'two-tone'], panda: ['brown', 'classic'], capybara: ['golden', 'spotted'], fox: ['arctic', 'classic'], zebra: ['golden', 'classic'], skunk: ['cream', 'swirled'], badger: ['sandy', 'honey'], leopard: ['black', 'rosettes'], cheetah: ['snow', 'king'], sheep: ['black', 'dark-face'], deer: ['brown', 'reindeer'], giraffe: ['white', 'patches'], elephant: ['brown', 'painted'], koala: ['brown', 'white-chest'], crocodile: ['white', 'banded'], axolotl: ['blue', 'plain'], frog: ['blue', 'dart'] };
+const SUITS = { plate: ['iron.trim', 'gold.emblem', 'crimson.stripe'], scale: ['jade.trim', 'copper.bands', 'obsidian.trim'], chain: ['steel.trim', 'gold.half', 'frost.checks'], leather: ['copper.trim', 'leaf.stripe', 'bone.bands'], samurai: ['crimson.trim', 'obsidian.emblem', 'jade.half'], barding: ['gold.trim', 'frost.emblem', 'crimson.checks'], tech: ['frost.bands', 'obsidian.stripe', 'copper.trim'], bone: ['bone.trim', 'crimson.flames', 'leaf.trim'] };
+
+/* the colors of a picture, by the names of the color filter: every name that covers a good part of it, the biggest first, and the middle
+   color of that part, which picks the card's background (the asset studio's rule, in pack_shack.py and catalog.js) */
+const hsl = (r, g, b) => { const x = Math.max(r, g, b) / 255, n = Math.min(r, g, b) / 255, l = x - n, a = (x + n) / 2, h = !l ? 0 : x === r / 255 ? ((g - b) / 255 / l + 6) % 6 : x === g / 255 ? (b - r) / 255 / l + 2 : (r - g) / 255 / l + 4; return [h * 60, l ? l / (1 - Math.abs(2 * a - 1)) * 100 : 0, a * 100]; };
+const called = (r, g, b) => {
+  const [h, s, l] = hsl(r, g, b), c = Math.max(r, g, b) - Math.min(r, g, b);   // c: how much color there is, which s overstates in near-black and near-white
+  if (l < 17 || (l < 24 && c < 26)) return 'black'; if (c < 26 || (s < 22 && l < 75) || (h > 190 && h < 260 && s < 22)) return l > 70 ? 'white' : 'gray';
+  if (l > 72 && h > 20 && h < 75 && s < 60) return 'white';
+  if (h < 12 || h >= 345) return l > 66 ? 'pink' : 'red'; if (h < 20) return s > 55 && l > 40 ? 'orange' : 'brown'; if (h < 38) return s > 72 && l > 45 ? 'orange' : 'brown';
+  if (h < 66) return s > 45 && l > 40 ? 'yellow' : l > 34 && s < 45 ? 'brown' : 'green'; return h < 160 ? 'green' : h < 196 ? 'teal' : h < 248 ? 'blue' : h < 292 ? 'purple' : 'pink';
+};
+const colors = px => {
+  const by = {}; let all = 0;   // strong colors count for more than greys, and the lit side for more than the shade, as they do to the eye
+  for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 200) {
+    const q = [px[i], px[i + 1], px[i + 2]], hi = Math.max(...q), w = (1 + (hi - Math.min(...q)) / 100) * (.3 + hi / 255), o = by[called(...q)] ??= [0, 0, 0, 0]; o[0] += w; for (const j of [0, 1, 2]) o[j + 1] += q[j] * w; all += w;
+  }
+  const l = Object.entries(by).sort((a, b) => b[1][0] - a[1][0]), m = l[0][1];
+  return { hex: '#' + [1, 2, 3].map(j => Math.round(m[j] / m[0]).toString(16).padStart(2, '0')).join(''), colors: l.filter(([, o], i) => !i || o[0] / all > .17).map(x => x[0]) };
+};
+/* an animal's coat and a suit go by the names they already have: the filter's names, the main one first */
+const COAT = { orange: 'orange', tawny: 'brown', golden: 'yellow', snow: 'white', brown: 'brown', red: 'red', russet: 'red', grey: 'gray', black: 'black', pink: 'pink', white: 'white', tan: 'brown yellow', sand: 'brown', green: 'green', slate: 'gray', polar: 'white', arctic: 'white', honey: 'orange', blond: 'brown', sandy: 'brown', cream: 'white', rust: 'orange', blue: 'blue', chocolate: 'brown', 'blue-grey': 'gray blue', silver: 'gray' };
+const ALSO = { 'black.patches': 'white', 'black.classic': 'white', 'black.two-stripes': 'white', 'brown.classic': 'white', 'black.tuxedo': 'white', 'black.calico': 'white orange', 'chocolate.points': 'white', 'orange.van': 'white', 'grey.patched': 'white', 'white.classic': 'black', 'orange.classic': 'black' };   // two colors at a glance: pandas, zebras, tuxedos
+const PAINT = { red: '#b8442c', orange: '#d97a35', yellow: '#dcae58', green: '#6b9a45', blue: '#5b86b8', pink: '#e8a0a4', brown: '#8a5f3f', white: '#efece4', gray: '#8f8b86', black: '#2b292b' };   // an animal's color in plain daylight, for the card behind it
+const ARMOR = { iron: 'gray', steel: 'gray', gold: 'yellow', copper: 'orange', obsidian: 'black', jade: 'green', crimson: 'red', frost: 'blue', bone: 'white', leaf: 'green' };   // the armor's colors, by the filter's names
+
+// tools that look best in one pose: [type, number in poses.js, turned the other way]
+const HOLD = {};
+
+if (!isMainThread) {
+  const { picture } = await import('../tool-maker/page/picture.js'), { LOOK, clean } = await import('../tool-maker/page/items.js');
+  const P = await import('./pose.js'), { POSES } = await import('./poses.js');
+  parentPort.on('message', ({ id, t, start, pose: [role, n, mirror] }) => {   // the plain picture is only for its colors, the one on the card is the figure that holds it
+    const it = clean({ t, name: '', ...start, look: { ...LOOK } }), tool = P.tool(it), s = P.stage({ ...POSES[role][n], mirror }, tool), r = P.shoot(s);
+    parentPort.postMessage({ id, px: picture(it, N), ...r });
+  }); parentPort.postMessage(null);
+} else {
+  const out = path.join(here, '../../../static/pack-shack/catalog'), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'catalog-')), COLORS = {}, put = (f, px) => fs.writeFileSync(path.join(tmp, f + '.rgba'), Buffer.from(px.buffer, px.byteOffset, px.byteLength));
+  const LIST = {}, START = {}, TAGS = JSON.parse(fs.readFileSync(path.join(here, 'tags.json'), 'utf8')), P = await import('./pose.js'), { POSES, WOLVES, CATS, ARMORED } = await import('./poses.js');
+
+  // swords and tools: every design, just as the maker's Design tab makes it
+  const { KINDS } = await import('../tool-maker/page/kinds.js'), { designs, full } = await import('../tool-maker/page/designs.js'), { defaults } = await import('../tool-maker/gen/index.js'), jobs = [], turn = {};
+  LIST.tools = { groups: KINDS.map(k => [k.id, k.name + 's']), items: [] };
+  for (const k of KINDS) for (const [style, d] of Object.entries(designs(k.id))) {
+    const id = `${k.id}.${slug(d.name)}`, base = defaults(k.id), all = full(k.id, style), start = { seed: d.name, made: 'A1', style, params: Object.fromEntries(Object.entries(all).filter(([q, v]) => JSON.stringify(v) !== JSON.stringify(base[q]))), effect: { strength: 1, time: 2, color: null, ...d.effect } };
+    LIST.tools.items.push({ id, name: d.name, g: k.id }); START[id] = { t: k.id, ...start }; 
+    // a pose of its type, the next one each time, and turned the other way now and then, so neighbors differ. HOLD: the ones that ask for a certain pose
+    const tags = TAGS.tools.items[id.split('.')[1]] || [], role = ['hammer', 'spear', 'scythe'].find(r => tags.includes(r) && ['axe', 'shovel', 'hoe'].includes(k.id)) || k.id, n = turn[role] = (turn[role] ?? -1) + 1, m = POSES[role].length;
+    jobs.push({ id: 'tools/' + id, t: k.id, start, pose: HOLD[id] || [role, n % m, (n + (n / m | 0)) % 2 === 1] });
+  }
+  const left = jobs.slice(); let n = jobs.length;
+  await new Promise((ok, no) => { for (let i = 0; i < os.cpus().length; i++) { const w = new Worker(fileURLToPath(import.meta.url)); w.on('error', no); w.on('message', m => { if (m) { const f = m.id.replace('/', '__'); COLORS[f] = colors(m.px); put(f, m.tool); put(f + '__figure', m.figure); if (!--n) ok(); } left.length ? w.postMessage(left.shift()) : w.terminate(); }); } });
+
+  // animals, cats and wolf armor
+  const { default: W } = await import('../pet-maker/page/art.js'), { petName, armorName } = await import('../pet-maker/page/items.js'), A = W.animals(), size = 16;
+  const shot = (maker, id, layers, pose) => put(`${maker}__${id}`, P.shootAnimal(P.animal(layers, maker === 'cats', pose)));
+  const pets = [0, 1].flatMap(i => W.groups.flatMap(g => g.animals.map(a => ({ a, g }))).map(({ a, g }, n) => { const q = A.find(x => x.id === a), [color, pattern] = i ? SECOND[a] : [q.colors[0].id, q.patterns[0].id], p = W.resolve({ animal: a, color, pattern, seed: 21, size }); shot('pets', p.code, [W.make(p)], WOLVES[(n + i * 5) % WOLVES.length]); return { id: p.code, name: petName(p.code), g: g.id }; }));
+  LIST.pets = { groups: W.groups.map(g => [g.id, g.name]), items: pets };
+  LIST.cats = { groups: [], items: W.cats().coats.map((c, n) => { shot('cats', c.code, [W.cat(W.resolveCat({ code: c.code, size }))], CATS[n % CATS.length]); return { id: c.code, name: c.name, coat: c.id }; }) };
+  const model = W.make(W.resolve({ animal: 'tiger', color: 'orange', pattern: 'classic', seed: 21, size }));   // the pet the maker shows too
+  LIST['wolf-armor'] = { groups: [], items: [0, 1, 2].flatMap(i => Object.entries(SUITS).map(([design, l], n) => { const [color, pattern] = l[i].split('.'), a = W.resolveArmor({ design, color, pattern, seed: 7 }); shot('wolf-armor', a.code, [model, W.armor({ code: a.code, size }).base], ARMORED[(n + i * 8) % ARMORED.length]); return { id: a.code, name: armorName(a.code) }; })) };
+
+  // what the filters go by: the tags (tags.json, by hand) and the colors. A suit's are its own, not those of the tiger that wears it
+  const SUIT = Object.fromEntries(W.armors().colors.map(c => [c.id, c.swatch[0]]));
+  for (const [k, l] of Object.entries(LIST)) for (const it of l.items) {
+    const p = it.id.split('.'); Object.assign(it, k === 'wolf-armor' ? { g: p[0], hex: SUIT[p[1]].toLowerCase(), tags: [p[2], p[1]] } : COLORS[`${k}__${it.id}`], k === 'tools' ? {} : k === 'wolf-armor' ? { colors: [ARMOR[p[1]]] } : (c => ({ hex: PAINT[c[0]], colors: c }))([COAT[p[1]], ALSO[p[1] + '.' + p[2]]].join(' ').trim().split(' ')));
+    const t = TAGS[k]?.items[k === 'tools' ? p[1] : k === 'pets' ? p[0] + '.' + p[2] : it.coat]; if (t) it.tags = t; else if (!it.tags) console.log('no tags:', k, it.id);
+  }
+  LIST['wolf-armor'].groups = W.armors().designs.map(d => [d.id, d.name]);
+  for (const [k, l] of Object.entries(LIST)) { l.styles = TAGS[k]?.styles ?? W.armors().patterns.map(p => [p.id, p.name]); l.suggest = TAGS[k]?.suggest ?? ['gold', 'iron', 'copper', 'frost', 'jade', 'crimson', 'obsidian']; }
+
+  fs.writeFileSync(path.join(here, 'catalog.json'), JSON.stringify(LIST, null, 1) + '\n');
+  fs.rmSync(out, { recursive: true, force: true }); for (const k of Object.keys(LIST)) fs.mkdirSync(path.join(out, k), { recursive: true });
+  fs.writeFileSync(path.join(out, 'tools.js'), '/* Written by src/minecraft/catalog/make.mjs: do not edit by hand. The settings each finished tool starts with. */\nvar START_TOOLS = ' + JSON.stringify(START) + ';\n');
+  // <id>.webp: the tool, or the animal and its shadow. figure/<id>.webp: the one that holds the tool, as a mask that shack.css fills with one color
+  fs.mkdirSync(path.join(out, 'tools/figure')); execFileSync('python3', ['-c', `import sys,os\nfrom PIL import Image\ns,o=sys.argv[1:]\nfor f in sorted(os.listdir(s)):\n  k,i,*g=f[:-5].split('__');m=Image.frombytes('RGBA',(${P.W},${P.H}),open(os.path.join(s,f),'rb').read())\n  if g: m.save(os.path.join(o,k,'figure',i+'.webp'),lossless=True,method=6,exact=False)\n  else: m.save(os.path.join(o,k,i+'.webp'),quality=80,method=6,alpha_quality=85)`, tmp, out]);
+  fs.rmSync(tmp, { recursive: true }); for (const [k, l] of Object.entries(LIST)) console.log(k, l.items.length, Math.round(fs.readdirSync(path.join(out, k), { recursive: true }).reduce((s, f) => s + fs.statSync(path.join(out, k, f)).size, 0) / 1024) + ' KB');
+}

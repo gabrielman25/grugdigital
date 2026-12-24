@@ -11,6 +11,8 @@ are hidden until their tools are made.
 | `src/minecraft/pack_shack.py` | Writes every page, their titles and descriptions (`WORDS`), the pack ads (`SHOP`) and the sitemap. |
 | `static/pack-shack/shack.js` | What depends on the visitor: My pack, the maker bench, the finish page, the code box. |
 | `static/pack-shack/shack.css` | The section's own layout, on top of `static/grug/`. |
+| `shack.css`, `shack.js`, `data.js`, `catalog.js` | Run `pack_shack.py` after changing any of them: the pages load them with a mark (`?v=`) made from what is in them, so nobody sees a new page with old styles. |
+| `static/pack-shack/catalog.js`, `catalog/` | Pick one first: the catalog each maker opens on, its pictures and the settings the tools start with. Made by `src/minecraft/catalog/`. |
 | `static/pack-shack/pics/` | The pictures of real models on the banner and the cards, made by `src/minecraft/pictures/`. |
 | `static/pack-shack/tools/` | The swords and tools maker, built from `src/minecraft/tool-maker/`. Loaded on its own page, and its worker on the finish page. |
 | `static/pack-shack/pets/` | The pets and wolf armor maker, built from `src/minecraft/pet-maker/`. Both pages and the finish page use it. |
@@ -31,6 +33,16 @@ The owner's call, December 24, 2026: five categories with "Coming soon" on three
 - **Animals has one step more**, with three pictures: Pets, Cats (the same maker, opened on its cats) and Wolf armor. They are `doors` in `data.js`.
 - **Only what works is on show**: `SHOW_SOON = false` in `data.js` keeps the unfinished makers and categories off every Pack Shack page and the sitemap: list none of them in the menu or on
   `/directory/`. Their words and settings all stay in `data.js` and `WORDS`. Their old addresses go to the nearest page that works (`forward()` in `pack_shack.py`).
+- **Every maker opens on a catalog of finished designs** (the owner's call, December 24, 2026: "I always want them to start off with some sort of template"). People pick
+  one, and only then get the maker, on that design, to change or to roll with Random. "Pick another" goes back, "Carry on with my last one" returns to unfinished work.
+  How it works and which address shows what: the comment at the top of `static/pack-shack/catalog.js`. The makers' own code knows nothing about it.
+- **The catalogs look like the asset studio's store** (the owner's call, December 24, 2026: "we just need to have it look identical to how the asset page is going to be working"),
+  which is laid out like itch.io so people can use the site from habit: filters on the left (Types, Styles or Patterns, Colors), "Top [Swords and tools]" with the other catalogs in a
+  menu, sorting, a tag box with suggested tags, three lines under each picture, and the search in the bar. The card colors and the rule that hands them out are the studio's too.
+  Keep the two in step: when the studio's browse page changes, change `.ps-store` in `shack.css` and `catalog()` in `pack_shack.py`. Left out here on purpose: price filters and
+  License labels (packs are free). On phones the filters fold away behind a button.
+- **On the cards, a one-color player uses each tool, close up**, with stiff arms that the tool shows through, and the animals walk, run and sit (the owner's calls, December 24, 2026). See Poses in
+  `src/minecraft/catalog/README.md` before making a picture for a new design.
 - The makers end with small pictures of the other makers, and an empty My pack shows both doors.
 - A new maker needs a picture of its real models (`pic` in `data.js`, `src/minecraft/pictures/README.md`), never an icon.
 
