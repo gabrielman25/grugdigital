@@ -70,7 +70,7 @@ export function makeGear(ctx) {
   function design(dept, n) {
     const D = DEPTS[dept], r = rngOf(n * 104729 + 911 + dept.length * 7919), model = D.order[n % D.order.length], M = D.models[model], pick = a => a[Math.floor(r() * a.length)];
     let fam = pick(FAMS); if ((fam === 'black' || fam === 'white') && r() < 0.45) fam = pick(FAMS); const f2 = pick(PAIR[fam]), cols = { main: pick(VIVID[fam]), second: pick(VIVID[f2]), third: pick(VIVID[pick(PAIR[f2].filter(x => x !== fam))]), metal: pick([GOLD, GOLD, SILVER, SILVER, ROSE]) };
-    const d = { kind: 'grug-gear', version: 1, dept, model, seed: 1 + Math.floor(r() * 9000), cols }; const most = D.design(d, r, pick, M, fam) || cols.main; if (D.custom.vary && n >= D.order.length * 2) { const q = rngOf(d.seed * 7919 + n); D.custom.vary(d, q, a => a[Math.floor(q() * a.length)], 0); }; fam = famOf(most);
+    const d = { kind: 'grug-gear', version: 1, dept, model, seed: 1 + Math.floor(r() * 9000), cols }; const most = D.design(d, r, pick, M, fam) || cols.main; if (D.custom && D.custom.vary && n >= D.order.length * 2) { const q = rngOf(d.seed * 7919 + n); D.custom.vary(d, q, a => a[Math.floor(q() * a.length)], 0); }; fam = famOf(most);
     const word = WORD[most] || fam[0].toUpperCase() + fam.slice(1); d.name = (d.word || word) + ' ' + (d.what || M[0]); delete d.word; delete d.what; return { cat: 'gear', dept, n, design: d, kind: M[1], main: most, fam, name: d.name };
   }
   function item(dept, n) { const k = dept + n; let it = cache.get(k); if (!it) { it = design(dept, n); cache.set(k, it); if (cache.size > 4000) cache.delete(cache.keys().next().value); } return it; }
@@ -243,13 +243,13 @@ export function makeGear(ctx) {
     if (lk === 'psx' || lk === 'n64') { const k = 2, w = cv.width / k, h = cv.height / k, c = el('canvas', { width: w, height: h }), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, w, h);
       const im = x.getImageData(0, 0, w, h), a = im.data, ST = 255 / (lk === 'psx' ? 23 : 31); for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const p = (y * w + i) * 4, t = lk === 'psx' ? (BAYER[(y & 3) * 4 + (i & 3)] + 0.5) / 16 - 0.5 : 0; for (let e = 0; e < 3; e++) a[p + e] = cl(Math.round(a[p + e] / ST + t * 0.8) * ST, 0, 255); }
       x.putImageData(im, 0, 0); out = c; }
-    const t = new THREE.CanvasTexture(out); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = lk === 'psx' ? THREE.NearestFilter : THREE.LinearFilter; return t;
+    const t = new THREE.CanvasTexture(out); t.userData.clear = cv.clear; t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = lk === 'psx' ? THREE.NearestFilter : THREE.LinearFilter; return t;
   }
   function picture(d0, used) {
     const d = inked(d0);
     const cv = el('canvas', { width: TW, height: TH }), x = cv.getContext('2d', { willReadFrequently: true }), cells = {}, rects = {}, names = Object.keys(d.cols);
     names.forEach((k, i) => { x.fillStyle = d.cols[k]; const X = (i % 32) * 16, H = names.length > 32 ? 12 : 24, Y = TH - 24 + (i >> 5) * 12; x.fillRect(X, Y, 16, H); cells[k] = [(X + 8) / TW, (Y + H / 2) / TH]; });
-    const own = (DEPTS[d.dept] && DEPTS[d.dept].paint) || {}, R = { ...RECT, ...Object.fromEntries(Object.entries(own).map(([k, v]) => [k, v.at])) }; for (const [k, [X, Y, w, h]] of Object.entries(R)) { if (!used.has(k)) continue; x.save(); x.translate(X, Y); x.beginPath(); x.rect(0, 0, w, h); x.clip(); (own[k] ? own[k].draw : PAINT[k])(x, w, h, d, TOOLS); x.restore(); rects[k] = [(X + 1) / TW, (Y + 1) / TH, (X + w - 1) / TW, (Y + h - 1) / TH]; }
+    const own = (DEPTS[d.dept] && DEPTS[d.dept].paint) || {}, R = { ...RECT, ...Object.fromEntries(Object.entries(own).map(([k, v]) => [k, v.at])) }; for (const [k, [X, Y, w, h]] of Object.entries(R)) { if (!used.has(k)) continue; x.save(); x.translate(X, Y); x.beginPath(); x.rect(0, 0, w, h); x.clip(); (own[k] ? own[k].draw : PAINT[k])(x, w, h, d, TOOLS); x.restore(); if (own[k] && own[k].clear) cv.clear = true; rects[k] = [(X + 1) / TW, (Y + 1) / TH, (X + w - 1) / TW, (Y + h - 1) / TH]; }
     return { cv, cells, rects };
   }
 
@@ -260,7 +260,7 @@ export function makeGear(ctx) {
     else if (vG > 0.5) { outgoingLight += vec3(0.5) * smoothstep(0.962, 0.97, dot(normal, normalize(softSun + normalize(vViewPosition)))); }
 `;
   function mat(map, lens) {
-    const m = soft(new THREE.MeshToonMaterial({ map, gradientMap: ramp, side: lens ? THREE.DoubleSide : THREE.FrontSide, transparent: !!lens, depthWrite: !lens })), was = m.onBeforeCompile;
+    const m = soft(new THREE.MeshToonMaterial({ map, gradientMap: ramp, side: lens ? THREE.DoubleSide : THREE.FrontSide, transparent: !!lens, depthWrite: !lens, alphaTest: map && map.userData.clear ? 0.5 : 0 })), was = m.onBeforeCompile;
     m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); if (lens) return; sh.vertexShader = HEADV + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vG = aG;');
       sh.fragmentShader = 'varying float vG;\n' + sh.fragmentShader.replace('40.0) * 0.12)', '40.0) * 0.02)').replace('(0.2 + 0.6 * lit)', '(0.08 + 0.34 * lit)').replace('#include <opaque_fragment>', GLOSS + '#include <opaque_fragment>'); };
     m.customProgramCacheKey = () => lens ? 'gear-lens' : 'gear'; return m;
@@ -335,14 +335,15 @@ export function makeGear(ctx) {
   // each group of a kit is carried by the bones under its spot
   function rig(geo, at, S, ok, blend) { const G = geo.userData.group, n = G.length, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), W = at.map(() => null); for (let i = 0; i < n; i++) { const w = W[G[i]] || (W[G[i]] = blend ? blend(at[G[i]], S.weights(at[G[i]], ok)) : S.weights(at[G[i]], ok)); for (let k = 0; k < w.length && k < 4; k++) { si[i * 4 + k] = w[k][0]; sw[i * 4 + k] = w[k][1]; } }
     geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); return geo; }
-  const inHand = () => !(ctx.sword && ctx.sword()) || ctx.sword().inHand(), boneAt = n => ctx.body.skeleton.bones.indexOf(ctx.B(n)), TORSO = n => !/arm|hand|leg|foot|toes|head|booty/i.test(n);
+  const inHand = () => !(ctx.sword && ctx.sword()) || ctx.sword().inHand() || Object.keys(cur).some(k => PLACE[k] === 'back'),   // something else on her back: the sword stays in her hand
+     boneAt = n => ctx.body.skeleton.bones.indexOf(ctx.B(n)), TORSO = n => !/arm|hand|leg|foot|toes|head|booty/i.test(n), LOWER = n => !/arm|hand|foot|toes|head|neck|chest/i.test(n);
   function makeOnBody(d) {
     const where = PLACE[d.dept], held = where === 'sword' && inHand(), S = held ? null : where === 'sword' && DEPTS.rear ? DEPTS.rear.under(BODY.measure(), on) : BODY.measure(), key = JSON.stringify(d) + state.texLook + (held ? (BODY.key(), 'hand' + U) : S.key), old = built.get(key); if (old) { built.delete(key); built.set(key, old); return old; }
     const o = DEPTS[d.dept].build(d, S, { back: !held }), all = o.kit.parts.concat(o.strap ? o.strap.parts : [], o.extra || []), P = picture(d, new Set(all.map(q => q.cell.at).filter(Boolean))), geo = o.kit.bake(P.cells, P.rects, met), out = { U, key, body: held ? null : S.bodyKey || S.key, geo, tex: texture(P.cv), used: cellsOf(all), press: [], held };
     if (o.after) o.after(out, { P, met, LENSAT, rig, boneAt, TORSO, head: () => head, hs: () => hs, lensTex: () => texture(paintLens(d), true) });   // back.js
-    if (where === 'body') rig(geo, o.at, S);
+    if (where === 'body') rig(geo, o.at, S); else if (where === 'waist') rig(geo, o.at, S, LOWER); else if (where === 'limb') rig(geo, o.at, { weights: S.limbWeights });
     if (o.strap) { const hip = boneAt('hips'), near = p => (o.A ? Math.min(Math.hypot(...sub(p, o.A)), Math.hypot(...sub(p, o.B))) : 9); out.strap = rig(o.strap.bake(P.cells, P.rects, met), o.at, S, TORSO, (p, w) => { const k = 1 - ss(0.05, 0.7, near(p)); if (k <= 0) return w; const m = new Map(w.map(([j, q]) => [j, q * (1 - k)])); m.set(hip, (m.get(hip) || 0) + k); const L = [...m].sort((a, b) => b[1] - a[1]).slice(0, 4), t = L.reduce((a, b) => a + b[1], 0); return L.map(([j, q]) => [j, q / t]); }); }
-    if (o.A) Object.assign(out, { A: met(o.A), B: met(o.B), out: o.out, probes: o.probes.map(met) }); return remember(key, out);
+    if (o.A) Object.assign(out, { A: met(o.A), B: met(o.B), out: o.out, probes: o.probes.map(met), side: o.side || 'R' }); return remember(key, out);
   }
   const outlined = (geo, m, to) => { const mesh = new THREE.Mesh(geo, m), ol = new THREE.Mesh(geo, lineMat(OUTLINE)); mesh.castShadow = true; ol.userData.isOutline = true; ol.visible = outlineOn(); mesh.add(ol); to.add(mesh); return mesh; };
   const hang = m => { const B = ctx.body; m.bind(B.skeleton, B.bindMatrix); m.frustumCulled = false; m.position.copy(B.position); m.quaternion.copy(B.quaternion); m.scale.copy(B.scale); B.parent.add(m); return m; };
@@ -351,7 +352,7 @@ export function makeGear(ctx) {
   const ride = bone => { const g = new THREE.Group(), i = boneAt(bone); g.applyMatrix4(ctx.body.skeleton.boneInverses[i].clone().multiply(ctx.body.bindMatrix)); ctx.B(bone).add(g); return g; };
   function putOnBody(dept, d) {
     strip(dept); if (!d) return; const b = make(d), where = PLACE[dept], m = mat(b.tex); let w;
-    if (where === 'body') { const [mesh, ol] = skinned(b.geo, m, dept); w = { b, mesh, also: [ol], d }; }
+    if (where === 'body' || where === 'waist' || where === 'limb') { const [mesh, ol] = skinned(b.geo, m, dept); w = { b, mesh, also: [ol], d }; }
     else { const also = b.strap ? skinned(b.strap, m, dept) : [];
       if (DEPTS[dept].mount) w = DEPTS[dept].mount(b, d, { ride, outlined, also, m, mat, bone: ctx.B });
       else if (where === 'hip') { const g = ride('hips'), pivot = new THREE.Group(); pivot.position.set(...b.A); g.add(pivot); const mesh = outlined(b.geo, m, pivot); mesh.position.set(...b.A).negate(); w = { b, mesh: g, also, d, bag: thigh(b, g, pivot) }; }
@@ -363,12 +364,13 @@ export function makeGear(ctx) {
   let fistAt = null, fistU = 0; function fist() { if (fistAt && fistU === U) return fistAt; const S = BODY.measure(), _u = fistU = U, c = [0, 0, 0]; let n = 0; const h = ctx.B('hand.R').name; for (let i = 0; i < S.P.length / 3; i++) if (S.dom(i) === h) { for (let k = 0; k < 3; k++) c[k] += S.P[i * 3 + k]; n++; } return fistAt = new THREE.Vector3(...c.map(v => v / n * U)); }
   // a bag hangs from its two rings: it swings a little by itself, and her thigh pushes it out of the way
   function thigh(b, g, pivot) {
-    const S = BODY.measure(), V = a => new THREE.Vector3(...a), A = V(b.A), j0 = V(met(S.rest('upper_leg.R'))), j1 = V(met(S.rest('lower_leg.R'))), axis = V(b.B).sub(A).normalize(), probes = b.probes.map(V), sgn = new THREE.Vector3().crossVectors(axis, probes[0].clone().sub(A)).dot(V(b.out)) > 0 ? 1 : -1, seg = new THREE.Line3(j0, j1), q = new THREE.Vector3(), ds = [], leg = ctx.B('upper_leg.R').name;
+    const S = BODY.measure(), V = a => new THREE.Vector3(...a), A = V(b.A), L = b.side, j0 = V(met(S.rest('upper_leg.' + L))), j1 = V(met(S.rest('lower_leg.' + L))), axis = V(b.B).sub(A).normalize(), probes = b.probes.map(V), sgn = new THREE.Vector3().crossVectors(axis, probes[0].clone().sub(A)).dot(V(b.out)) > 0 ? 1 : -1, seg = new THREE.Line3(j0, j1), q = new THREE.Vector3(), ds = [], leg = ctx.B('upper_leg.' + L).name;
     for (let i = 0; i < S.P.length / 3; i++) if (S.dom(i) === leg) { q.set(S.P[i * 3], S.P[i * 3 + 1], S.P[i * 3 + 2]).multiplyScalar(U); ds.push(q.distanceTo(seg.closestPointToPoint(q, true, new THREE.Vector3()))); } ds.sort((a, b) => a - b); const r = ds.length ? ds[Math.floor(ds.length * 0.8)] : 0.1, room = probes.map(p => Math.min(r, p.distanceTo(seg.closestPointToPoint(p, true, new THREE.Vector3())) - 0.004));
-    return { g, pivot, A, axis, sgn, probes, room, ang: 0, v: 0, seg: new THREE.Line3(), a: new THREE.Vector3(), b: new THREE.Vector3(), p: new THREE.Vector3(), c: new THREE.Vector3(), q: new THREE.Quaternion(), y: null, hip: ctx.B('upper_leg.R'), knee: ctx.B('lower_leg.R') };
+    return { g, pivot, A, axis, sgn, probes, room, ang: 0, v: 0, seg: new THREE.Line3(), a: new THREE.Vector3(), b: new THREE.Vector3(), p: new THREE.Vector3(), c: new THREE.Vector3(), q: new THREE.Quaternion(), y: null, hip: ctx.B('upper_leg.' + L), knee: ctx.B('lower_leg.' + L) };
   }
-  function swingBag(dt) {
-    const w = on.purses, s = w && w.bag; if (!s || !s.g.parent) return; s.g.updateWorldMatrix(true, false); s.hip.getWorldPosition(s.a); s.knee.getWorldPosition(s.b); s.g.worldToLocal(s.a); s.g.worldToLocal(s.b); s.seg.set(s.a, s.b); let least = 0;
+  function swingBag(dt) { for (const k of Object.keys(on)) if (on[k].bag) swingOne(on[k].bag, dt); }
+  function swingOne(s, dt) {
+    if (!s.g.parent) return; s.g.updateWorldMatrix(true, false); s.hip.getWorldPosition(s.a); s.knee.getWorldPosition(s.b); s.g.worldToLocal(s.a); s.g.worldToLocal(s.b); s.seg.set(s.a, s.b); let least = 0;
     for (let k = 0; k <= 18; k++) { const ang = s.sgn * k * 0.09; s.q.setFromAxisAngle(s.axis, ang); least = ang; if (s.probes.every((o, i) => { s.p.copy(o).sub(s.A).applyQuaternion(s.q).add(s.A); s.seg.closestPointToPoint(s.p, true, s.c); return s.p.distanceTo(s.c) >= s.room[i]; })) break; }
     // a soft spring back to hanging straight, pushed by her steps, never into her
     const h = Math.min(0.033, dt || 0); s.p.copy(s.A).applyMatrix4(s.g.matrixWorld); if (h && s.y !== null) { const vy = cl((s.p.y - s.y) / h, -3, 3); s.v += ((least - s.ang) * 160 - s.v * 11 + s.sgn * Math.max(0, (s.vy || 0) - vy) * 9) * h; s.vy = vy; s.ang += s.v * h; } s.y = s.p.y; if ((s.ang - least) * s.sgn < 0) { s.ang = least; s.v *= 0.3; } if (!h) s.ang = least; s.pivot.quaternion.setFromAxisAngle(s.axis, s.ang);
@@ -410,7 +412,7 @@ export function makeGear(ctx) {
   const hats = () => ctx.hats && ctx.hats();
   const redo = dept => { put(dept, cur[dept]); if (dept === 'sound' && cur.earrings) put('earrings', cur.earrings); const h = hats(); if (h && h.design) h.refresh(); press(); if (ctx.redone) ctx.redone(); };
   // the studio's own piece of that kind makes way
-  async function oldOff(dept) { const W = getFrame(), S = W && W.GrugStudio && W.GrugStudio.accessories, w = W && W.GrugAcc && W.GrugAcc.worn(); if (S && w && w[dept]) { await S.remove(dept); if (ctx.rebuild) ctx.rebuild(); } }
+  async function oldOff(dept) { const D = DEPTS[dept], cl0 = D.old && ctx.clothes && ctx.clothes(); if (cl0) { const dz = cl0.design, A = D.old === 'anklets' && cl0.anklets.get(); if (A ? !(A.L.length + A.R.length) : !(dz && dz[D.old] && dz[D.old].on)) return; try { cl0.takeOff(D.old); } catch (e) { console.warn('old', dept, e); } return; } const W = getFrame(), S = W && W.GrugStudio && W.GrugStudio.accessories, w = W && W.GrugAcc && W.GrugAcc.worn(); if (S && w && w[dept]) { await S.remove(dept); if (ctx.rebuild) ctx.rebuild(); } }
   async function wear(it) { await load(); const d = JSON.parse(JSON.stringify(it.design || it)), h = hats(); if (d.dept === 'sound' && h && h.design) h.takeOff(); if (d.dept === 'eyewear' && d.up && h && h.design) h.takeOff(); if (DEPTS[d.dept].hat === 'off' && h && h.design) h.takeOff(); delete cur[d.dept]; cur[d.dept] = d; redo(d.dept); syncUI(); await oldOff(d.dept); }
   function takeOff(dept) { for (const k of dept ? [dept] : Object.keys(cur)) { delete cur[k]; strip(k); if (k === 'sound' && cur.earrings && dept) put('earrings', cur.earrings); } const h = hats(); if (h && h.design) h.refresh(); press(); syncUI(); }
   const same = (a, b) => !!a && !!b && a.model === b.model && a.seed === b.seed && a.name === b.name, isOn = it => same(cur[it.dept], it.design);
@@ -459,6 +461,10 @@ export function makeGear(ctx) {
       const out = -s.sg; if (g2.x * out < 0.02) g2.x = 0.02 * out; if (g2.y > -0.55) g2.y = -0.55; g2.normalize(); s.v.quaternion.setFromUnitVectors(gd, g2); }
   }
   // a small picture of a piece by itself, for the choices in its card; part: 'strap' shows a bit of strap, 'charm' one charm
+  // where a piece carried by her bones is now: the middle of what lies on one side of her (1 her left, -1 her right)
+  const midOf = (m, sg) => { m.updateWorldMatrix(true, false); m.updateMatrixWorld(true); m.skeleton.update(); const A = m.geometry.attributes.position, v = new THREE.Vector3(), lo = new THREE.Vector3(9, 9, 9), hi = new THREE.Vector3(-9, -9, -9); for (let i = 0; i < A.count; i += 7) { if (A.getX(i) * sg < 0) continue; m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld); lo.min(v); hi.max(v); } return lo.add(hi).multiplyScalar(0.5); };
+  // the added kinds on her body: seen from the bone they are at
+  const viewOf = it => { const D = DEPTS[it.dept], V = typeof D.view === 'function' ? D.view(it.design) : D.view, c = V.mid ? midOf(on[it.dept].mesh, V.mid) : ctx.B(V.bone).getWorldPosition(new THREE.Vector3()), o = V.off || [0, 0, 0]; if (on[it.dept] && on[it.dept].bag) swingBag(0); c.x += o[0]; c.y += o[1]; c.z += o[2]; return { kind: 'gear', at: c, size: V.size, yaw: V.yaw, pitch: V.pitch || 0.05 }; };
   let shop = null;
   function mini(d, part) {
     if (!ctx.renderer) return null; const S = 120, R = ctx.renderer(); if (!shop) { const sc = new THREE.Scene(), sun = new THREE.DirectionalLight('#ffffff', 2); sun.position.set(-2, 4, 5); sc.add(new THREE.HemisphereLight('#ffffff', '#8a8a92', 1.7), sun); const rt = new THREE.WebGLRenderTarget(S, S, { samples: 4 }); rt.texture.colorSpace = THREE.SRGBColorSpace; shop = { sc, rt, cam: new THREE.PerspectiveCamera(20, 1, 0.05, 40), px: new Uint8Array(S * S * 4) }; }
@@ -481,12 +487,14 @@ export function makeGear(ctx) {
   };
   const TOOLS = { TAU, PI, cl, mix, ss, Kit, charm, NATURAL, VIVID, PAIR, GOLD, SILVER, ROSE, BRONZE, WHITE, INK, TILES, ICONS, shade, tint, lum, seam, famOf, rngOf, tiles, icon, pattern, onBand, jewel, charmed, rowOf, SAY, head: () => H, headFor, sized, body: () => BODY.measure() };
   for (const f of ctx.moreGear || []) for (const [id, D] of Object.entries(f(TOOLS))) addKind(id, D);
+  for (const k in DEPTS) if (DEPTS[k].added && PLACE[k] !== 'head' && DEPTS[k].view && !DEPTS[k].framing) DEPTS[k].framing = w => viewOf({ dept: k, design: (w && w.d) || cur[k] });   // also for a picture of one she hasn't got on
   load().catch(() => {});
   return { again: k => { if (cur[k]) put(k, cur[k]); }, raw: () => ({ geo: pressed ? pressed.base : head && head.geometry, from: hairFrom, hs, mesh: head, cur, put, strip, press }), depts: Object.keys(DEPTS), has: k => !!DEPTS[k], kinds: k => DEPTS[k].kinds, item, find, wear, takeOff, isOn, attach, press, lobes: () => { if (on.earrings) put('earrings', on.earrings.d); }, tick, shootBatch, buildUI, load, on, custom: () => custom, cust: k => DEPTS[k].custom, roll, mini, open: k => { const c = custom && custom.cards[k]; if (c) c.box.scrollIntoView({ block: 'start', behavior: 'smooth' }); return !!c; }, get rev() { return rev; }, get worn() { return cur; }, get fit() { return H; }, make,
-    sub: it => ({ clear: 'Glasses', shades: 'Shades', goggles: 'Goggles', hoops: 'Hoops', drops: 'Drops', studs: 'Studs', pendant: 'Pendant', chain: 'Chain', beads: 'Beads', choker: 'Choker' })[it.kind] || ((DEPTS[it.dept].kinds || []).find(k => k[0] === it.kind) || [])[2] || DEPTS[it.dept].label,
-    frame: k => (DEPTS[k] && DEPTS[k].frame) || 'crown',   // which part of her its small picture in "What she has on" shows: head, crown, top, waist, ankles, full
+    sub: it => (DEPTS[it.dept].added && ((DEPTS[it.dept].kinds || []).find(k => k[0] === it.kind) || [])[2]) || ({ clear: 'Glasses', shades: 'Shades', goggles: 'Goggles', hoops: 'Hoops', drops: 'Drops', studs: 'Studs', pendant: 'Pendant', chain: 'Chain', beads: 'Beads', choker: 'Choker' })[it.kind] || ((DEPTS[it.dept].kinds || []).find(k => k[0] === it.kind) || [])[2] || DEPTS[it.dept].label,
+    framing, frame: k => (DEPTS[k] && DEPTS[k].frame) || 'crown',   // which part of her its small picture in "What she has on" shows: head, crown, top, waist, ankles, full
     // the added kinds for the catalogue: [id or id:kind, its button's word] for one of its groups, or for all
     added: cat => Object.entries(DEPTS).filter(([, D]) => D.added && (!cat || D.cat === cat)).flatMap(([id, D]) => cat && D.kinds ? D.kinds.map(([k, l]) => [id + ':' + k, l]) : [[id, D.label]]),
     random: async (dept, col) => { const it = find(dept, Math.floor(Math.random() * 20000), 1, { col }).items[0]; await wear(it); return it; },
     swordInHand: () => !!(on.back && on.back.b.held), exportGear: () => Object.keys(cur).length ? JSON.parse(JSON.stringify(cur)) : null, importGear: async g => { takeOff(); for (const [k, d] of Object.entries(g || {})) if (d && d.kind === 'grug-gear' && DEPTS[k] && DEPTS[k].models[d.model]) await wear(d); } };
 }
+// body accessories aa539dd7

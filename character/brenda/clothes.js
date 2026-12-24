@@ -189,7 +189,7 @@ export function makeClothes(ctx) {
     const kind = wpick(r, SHOE_W), upper = pick(r, [P.acc, P.acc, P.dark, P.sec, P.dom]);
     return { kind, upper, sole: lum(upper) > 0.6 ? P.dark : r() < 0.6 ? P.light : P.dark, platform: r() < 0.6 ? r() : 0, heel: r() < 0.5 ? r() : 0, bootTop: r() };
   }
-  const EXTRA_P = { eyewear: 0.5, sound: 0.35, earrings: 0.55, necklaces: 0.45, purses: 0.2 };
+  const EXTRA_P = { eyewear: 0.5, sound: 0.35, earrings: 0.55, necklaces: 0.45, purses: 0.2 }, BODY_P = { belts: 0.35, keychains: 0.25, wrists: 0.45, anklets: 0.35 };   // the second list: only as new pieces (gear-wear.js)
   function mainColOf(kind, d) {   // the colour a piece mostly shows
     if (!d) return null;
     if (kind === 'eyewear') return d.build >= 0.66 && d.strap ? d.strap : d.frame;
@@ -201,7 +201,7 @@ export function makeClothes(ctx) {
   async function randomExtras(r, P) {
     const W = getFrame(), A = W.GrugStudio.accessories, E = await W.GrugAcc.engine(), out = {}, targets = [P.acc, P.sec, P.dom, P.light, P.dark];
     const nStart = (A.glasses || []).length;
-    for (const [kind, p] of [...Object.entries(EXTRA_P), ...Object.entries(HAIR_P).filter(([k]) => ctx.gear && ctx.gear().has(k))]) {
+    for (const [kind, p] of [...Object.entries(EXTRA_P), ...Object.entries(HAIR_P).concat(Object.entries(BODY_P)).filter(([k]) => ctx.gear && ctx.gear().has(k))]) {
       if (r() > p || (['sound', 'bands', 'caps'].includes(kind) && ctx.hatOn && ctx.hatOn()) || (['bands', 'caps'].includes(kind) && (out.sound || out.caps || out.eyewear && (out.eyewear.design || out.eyewear).up))) { out[kind] = null; continue; }
       if (ctx.gear && ctx.gear().has(kind)) {   // the new pieces (gear.js): the one nearest the outfit's colours
         const L = ctx.gear().find(kind, Math.floor(r() * 5000), 40).items, sc = it => Math.min(...targets.map((t, k) => cdist(it.main, t) + k * 0.015)) + r() * 0.03; out[kind] = L.map(it => [sc(it), it]).sort((a, b) => a[0] - b[0])[0][1]; continue; }
@@ -226,7 +226,7 @@ export function makeClothes(ctx) {
   }
   async function surprise(seed) {
     if (ctx.onSurprise) await ctx.onSurprise();
-    const d = randomDesign(seed), r = rngOf(seed + 7);
+    const d = randomDesign(seed), r = rngOf(seed + 7); if (ctx.gear && ctx.gear() && ctx.gear().has('belts')) { d.belt.on = d.charm.on = false; ank.L = []; ank.R = []; buildAnklets(); }   // her belt is one of the new ones
     apply(d, true); toast(describe(d));
     if (ctx.setShoes) { const s = randomShoes(r, d.palette); if (state.him) { s.platform = s.heel = 0; if (s.kind === 'none') s.kind = 'sneakers'; } ctx.setShoes(s); }
     try { await wearExtras(await randomExtras(r, d.palette)); } catch (e) { console.warn('extras', e); }
@@ -676,7 +676,7 @@ export function makeClothes(ctx) {
       if (!design.underOff) { dots(c, ['#f4f4f2', '#16161a', '#ff8fc2', ...palCols], design.under, col => { design.under = col; design.underPatCol = near(col, rngOf(seedNow())); redo(); });
         const u = { main: design.under || '#f4f4f2', pat: design.underPat >= 0 ? design.underPat : -1, patCol: design.underPatCol || shade(design.under || '#f4f4f2', -0.22) };
         patterns(c, u, i => { design.underPat = i; if (!design.underPatCol) design.underPatCol = shade(design.under || '#f4f4f2', -0.22); redo(); }); } }
-    { const c = card('Extras', 'yellow');
+    if (!(ctx.gear && ctx.gear() && ctx.gear().has('belts')) || design.belt.on) { const c = card('Extras', 'yellow');
       choices(c, [['belt', 'Belt'], ['charm', 'Keychain']], null, v => {
         if (v === 'belt') { design.belt.on = !design.belt.on; if (!design.belt.on) design.charm.on = false; if (!design.belt.col) design.belt.col = P.dark || '#2a1d16'; }
         if (v === 'charm') { design.charm.on = !design.charm.on; if (design.charm.on) { design.belt.on = true; if (!design.charm.id) design.charm.id = J.CHARMS[0].id; if (!design.belt.col) design.belt.col = P.dark || '#2a1d16'; } }

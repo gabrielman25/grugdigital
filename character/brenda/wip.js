@@ -25,6 +25,7 @@ import { makeSword, swordClips } from './sword.js';
 import { makeHats } from './hats.js';
 import { backwear } from './back.js';
 import { makeGear } from './gear.js';
+import { wear } from './gear-wear.js';   // belts, keychains, bracelets, watches, anklets
 import { makeHeadwear } from './head-wear.js';
 import { makeHeads } from './heads.js';
 import { makeEars } from './ears.js';
@@ -1260,7 +1261,7 @@ const onlySlot = (S, slot) => {
 };
 ears = makeEars({ THREE, soft, ramp, el, OUTLINE, outlineMat, gear: () => gear, hats: () => hats, outlineOn: () => outlineOn });
 const headwear = makeHeadwear({ gear: () => gear, hats: () => hats, frame: () => { try { return W; } catch (e) { return null; } } });   // bows, clips, headbands, scarves
-gear = makeGear({ heads: () => heads, ears: () => ears, THREE, soft, ramp, outlineMat, OUTLINE, el, state, body, root, B, pose, morphed, getFrame: () => { try { return W; } catch (e) { return null; } }, hats: () => hats, roxy: () => roxy, sword: () => sword, AW, CLEAR_X, renderer: () => renderer, moreGear: [backwear(() => ({ camera, controls, pose, play, spin: () => spin })), headwear.kinds, ], rebuild: () => rebuild(), redone: () => catalog && catalog.drawWearing(), outlineOn: () => outlineOn });
+gear = makeGear({ heads: () => heads, ears: () => ears, THREE, soft, ramp, outlineMat, OUTLINE, el, state, body, root, B, pose, morphed, getFrame: () => { try { return W; } catch (e) { return null; } }, hats: () => hats, roxy: () => roxy, sword: () => sword, AW, CLEAR_X, renderer: () => renderer, legs: () => ({ mesh: flareM, u: flareU }), clothes: () => clothes, moreGear: [wear, backwear(() => ({ camera, controls, pose, play, spin: () => spin })), headwear.kinds, ], rebuild: () => rebuild(), redone: () => catalog && catalog.drawWearing(), outlineOn: () => outlineOn });
 headwear.join(gear);
 { const host = el('div'); $('#swordRow').parentNode.before(host); gear.buildUI(host, slider, pills); }
 const himPage = (await import('./man-page.js')).makeManPage({ man, setMan, manShape: () => manShape(), el, $, slider, setSlider, exportLook, importLook, studioSet: o => studioSet(o), studioOpts: () => opts, syncHeadUI: () => syncHeadUI(), catalog: () => catalog, refit: () => { if (roxy && roxy.refit) roxy.refit(); }, bareShoes: () => { state.shoeColor = {}; state.solePicked = false; }, still: () => { renderer.render(scene, camera); return renderer.domElement; },

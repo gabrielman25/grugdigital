@@ -131,3 +131,8 @@ Worn, saved and loaded as a hat. A mask's holes sit where the eyes really are (`
 
 ## The next 25 heads
 In the same `heads.js`: 41 in all. No head has a nose shape of its own (Gabe's wish); the Nose slider is there, at 0.
+
+## New hats, belts and wrist pieces
+- 26 hats (`head-hats.js`, `add-hats.py`): the kind `caps`. Never run `add-headwear.py` after it without running it again.
+- 110 belts, bracelets, watches, keychains and anklets (`gear-wear.js`, `gear-belts.js`, `gear-rings.js`, `gear-low.js`, `gear-prints.js`; `add-body-accessories.py`): kinds `belts`, `wrists`, `keychains`, `anklets`; they take the place of the old belts, keychains and anklets.
+- Weak: a wide belt peeks out a little at the hips under his jacket.

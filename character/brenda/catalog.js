@@ -335,10 +335,10 @@ export function makeCatalog(ctx) {
   }
 
   // ---------- Accessories ----------
-  const ACC_CATS = [['all', 'All'], ['hats', 'Hats'], ['head', 'Head'], ['face', 'Face'], ['neck', 'Neck'], ['front', 'Front'], ['back', 'Back'], ['waist', 'Waist'], ['ankles', 'Ankles']];
+  const ACC_CATS = [['all', 'All'], ['hats', 'Hats'], ['head', 'Head'], ['face', 'Face'], ['neck', 'Neck'], ['front', 'Front'], ['back', 'Back'], ['wrists', 'Wrists'], ['waist', 'Waist'], ['ankles', 'Ankles']];
   const kindsOf = (id, l) => ctx.gear().has(id) && ctx.gear().kinds(id) ? ctx.gear().kinds(id).map(([k, n]) => [id + ':' + k, n]) : [[id, l]];   // a new accessory's kinds, each with its own button
-  const ACC_SUB = { hats: ctx.hats().kinds, head: [['sound', 'Headphones'], ...kindsOf('earrings', 'Earrings')], face: ctx.gear().kinds('eyewear').map(([k, l]) => ['eyewear:' + k, l]), neck: kindsOf('necklaces', 'Necklaces'), front: kindsOf('purses', 'Bags'), waist: [['belts', 'Belts'], ['keychains', 'Keychains']], ankles: [['anklets', 'Anklets']], back: kindsOf('back', 'Swords') };
-  for (const c of Object.keys(ACC_SUB)) if (c !== 'hats') ACC_SUB[c].push(...ctx.gear().added(c)); else ACC_SUB.hats = [...ctx.gear().added('hats'), ...ACC_SUB.hats];
+  const ACC_SUB = { hats: ctx.hats().kinds, head: [['sound', 'Headphones'], ...kindsOf('earrings', 'Earrings')], face: ctx.gear().kinds('eyewear').map(([k, l]) => ['eyewear:' + k, l]), neck: kindsOf('necklaces', 'Necklaces'), front: kindsOf('purses', 'Bags'), waist: [['belts', 'Belts'], ['keychains', 'Keychains']], ankles: [['anklets', 'Anklets']], wrists: [], back: kindsOf('back', 'Swords') };
+  for (const c of Object.keys(ACC_SUB)) if (c !== 'hats') ACC_SUB[c] = ACC_SUB[c].filter(x => !ctx.gear().added(c).some(y => y[0].split(':')[0] === x[0])).concat(ctx.gear().added(c));   /* a new kind takes the old one's place */ else ACC_SUB.hats = [...ctx.gear().added('hats'), ...ACC_SUB.hats];
   const MADE = new Set(['belts', 'keychains', 'anklets']);
   const ac = { cat: 'all', sub: null, col: null };
   const srcOf = (id, f) => ctx.gear().has(id.split(':')[0]) ? gearSource(id.split(':')[0], { ...f, kind: id.split(':')[1] || null }) : id === 'hats' ? hatSource(f) : MADE.has(id) ? madeSource(id, f) : accSource(id, f);
@@ -350,8 +350,8 @@ export function makeCatalog(ctx) {
     const subs = ACC_SUB[ac.cat];
     $('#kindRow').hidden = !subs || subs.length < 2;
     if (subs && subs.length > 1) chips($('#kindRow'), [[null, 'All'], ...subs], ac.sub, v => { ac.sub = v; drawAccGrid(); });
-    $('#ankSideRow').hidden = ac.cat !== 'ankles';
-    if (ac.cat === 'ankles') { const host = $('#ankSideRow'); host.textContent = '';
+    $('#ankSideRow').hidden = ac.cat !== 'ankles' || ctx.gear().has('anklets');   // the new ones have it on their card
+    if (ac.cat === 'ankles' && !ctx.gear().has('anklets')) { const host = $('#ankSideRow'); host.textContent = '';
       const row = el('div', { class: 'wb-chips' }); host.append(row);
       chips(row, [['L', 'Left ankle'], ['both', 'Both ankles'], ['R', 'Right ankle']], clothes.anklets.side(), v => clothes.anklets.side(v)); }
     colourRow($('#colourRow'), ac.col, v => { ac.col = v; drawAccGrid(); });
@@ -359,7 +359,7 @@ export function makeCatalog(ctx) {
   }
   function drawAccGrid() {
     const g = $('#accGrid'); grids.add(g);
-    const ids = ac.sub ? [ac.sub] : ac.cat === 'all' ? ['hats', 'eyewear', 'sound', 'earrings', 'necklaces', 'purses', 'belts', 'keychains', 'anklets', ...ctx.gear().added().map(x => x[0])] : ACC_SUB[ac.cat].map(x => x[0]);
+    const ids = ac.sub ? [ac.sub] : ac.cat === 'all' ? ['hats', 'eyewear', 'sound', 'earrings', 'necklaces', 'purses', ...['belts', 'keychains', 'anklets'].filter(k => !ctx.gear().has(k)), ...ctx.gear().added().map(x => x[0])] : ACC_SUB[ac.cat].map(x => x[0]);
     const f = { col: ac.col };
     if (ac.cat === 'hats') { const more = ctx.gear().added('hats').map(x => x[0]); if (!ac.sub && more.length) return grid(g, mixed([...more.map(id => srcOf(id, f)), hatSource(f)])); if (!more.includes(ac.sub)) return grid(g, hatSource({ kind: ac.sub, col: ac.col })); }
     grid(g, ids.length === 1 ? srcOf(ids[0], f) : mixed(ids.map(id => srcOf(id, f))));
@@ -484,7 +484,8 @@ export function makeCatalog(ctx) {
   function randomSkin() { const bs = [...document.querySelectorAll('#swatches button')].slice(0, 11); if (bs.length) rnd(bs).click(); }
   function randomHead() { if (his()) return ctx.him.randomHead(); const b = $('#randomHead'); if (b) b.click(); }
   const pickRandom = async (cat) => { const L = (await cc.find(cat, Math.floor(Math.random() * 5000), his() ? 8 : 1, {})).items, it = (his() && cat !== 'dresses' && Math.random() < 0.95 && L.find(i => !/skirt|dress|bell|crop/.test(i.kind))) || L[0]; if (it) await cc.wear(it); };
-  async function randomAnklets() { clothes.anklets.clear('both'); const keep = clothes.anklets.side();
+  const oneOf = k => async () => { await ctx.gear().wear(ctx.gear().roll(k, null)); };
+  async function randomAnklets() { clothes.anklets.clear('both'); if (ctx.gear().has('anklets')) return oneOf('anklets')(); const keep = clothes.anklets.side();
     for (const s of ['L', 'R']) { const k = Math.floor(Math.random() * 3); clothes.anklets.side(s); for (let i = 0; i < k; i++) await pickRandom('anklets'); }
     clothes.anklets.side(keep); }
   const ACTIONS = {
@@ -492,14 +493,14 @@ export function makeCatalog(ctx) {
     character: async () => { randomSkin(); randomBody(); randomHead(); },
     all: async () => { await ACTIONS.character(); await ACTIONS.outfit(); },
     top: () => Math.random() < 0.6 ? roxy.randomPart('tops') : pickRandom('tops'), bottom: () => Math.random() < 0.6 ? roxy.randomPart('bottoms') : pickRandom('bottoms'), dress: () => pickRandom('dresses'), shoes: () => pickRandom('shoes'),
-    extras: async () => { ctx.hats().takeOff(); if (Math.random() < 0.5) await ctx.hats().random(); await clothes.surpriseExtras(seed()); }, hat: () => ctx.hats().random(), anklets: randomAnklets, skin: randomSkin, body: randomBody, head: randomHead,
+    extras: async () => { ctx.hats().takeOff(); if (Math.random() < 0.5) await ctx.hats().random(); await clothes.surpriseExtras(seed()); }, hat: () => ctx.hats().random(), anklets: randomAnklets, belts: oneOf('belts'), wrists: oneOf('wrists'), keychains: oneOf('keychains'), skin: randomSkin, body: randomBody, head: randomHead,
   };
   function drawRandom() {
     const big = $('#randBig'), parts = $('#randParts'); big.textContent = ''; parts.textContent = '';
     const go = (k, b) => async () => { b.classList.add('is-busy'); try { await ACTIONS[k](); } catch (e) { console.warn(e); toast('That did not work this time: try again'); } b.classList.remove('is-busy'); setTimeout(refreshAll, 400); };
     for (const [k, label, sub] of [['outfit', 'Outfit', 'Clothes, shoes and accessories'], ['character', 'Character', 'Skin, body, head, face and hair'], ['all', 'Everything', 'All of it at once']]) {
       const b = el('button', { class: 'wb-rand' + (k === 'all' ? ' is-main' : '') }, el('b', { textContent: label }), el('span', { textContent: sub })); b.onclick = go(k, b); big.append(b); }
-    for (const [k, label] of [['top', 'Top'], ['bottom', 'Bottom'], ['dress', 'Dress'], ['shoes', 'Shoes'], ['hat', 'Hat'], ['extras', 'Accessories'], ['anklets', 'Anklets'], ['skin', 'Skin'], ['body', 'Body shape'], ['head', 'Head, face and hair']]) {
+    for (const [k, label] of [['top', 'Top'], ['bottom', 'Bottom'], ['dress', 'Dress'], ['shoes', 'Shoes'], ['hat', 'Hat'], ['extras', 'Accessories'], ...(ctx.gear().has('belts') ? [['belts', 'Belt'], ['keychains', 'Keychain'], ['wrists', 'Bracelet']] : []), ['anklets', 'Anklets'], ['skin', 'Skin'], ['body', 'Body shape'], ['head', 'Head, face and hair']]) {
       const b = el('button', { class: 'wb-chip', textContent: label }); b.onclick = go(k, b); parts.append(b); }
   }
 
