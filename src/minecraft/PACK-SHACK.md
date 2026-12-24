@@ -29,7 +29,7 @@ The owner's call, December 24, 2026: five categories with "Coming soon" on three
   Minecraft, Grug Gold, the follow card) is small and under them. Don't put anything between the banner and the doors.
 - **Swords and tools opens its maker at once.** A category with one maker on show has no page of its own; `/held-items/` goes to the maker.
 - **Animals has one step more**, with three pictures: Pets, Cats (the same maker, opened on its cats) and Wolf armor. They are `doors` in `data.js`.
-- **Only what works is on show**: `SHOW_SOON = false` in `data.js` keeps the unfinished makers and categories off every page, menu, the sitemap and
+- **Only what works is on show**: `SHOW_SOON = false` in `data.js` keeps the unfinished makers and categories off every Pack Shack page and the sitemap: list none of them in the menu or on
   `/directory/`. Their words and settings all stay in `data.js` and `WORDS`. Their old addresses go to the nearest page that works (`forward()` in `pack_shack.py`).
 - The makers end with small pictures of the other makers, and an empty My pack shows both doors.
 - A new maker needs a picture of its real models (`pic` in `data.js`, `src/minecraft/pictures/README.md`), never an icon.
@@ -90,6 +90,7 @@ yet and results may vary. Take `untried()` out of `shack.js` when he says somebo
   product" line stays on the front page and in the footer, and the pages must not look official.
 - Money goes through itch.io and Gumroad only, as everywhere. No selling inside a maker or before the download.
 - The address is `/pack-shack/`, not `/minecraft/` (the owner's call, December 24, 2026: safer under those guidelines).
-  `/minecraft/` redirects to the skin converter, as before. The front page keeps a door to the converter and one to the
-  character editor, under the two doors. `/minecraft/view/` is the skin studio's mannequin frame: never remove it.
+  `/minecraft/` redirects to the skin converter, as before. The front page keeps one quiet door to the skin converter
+  (`/skins/`), under the two doors. The old character editor isn't linked from here: the owner retired it to the menu's Legacy section (December 24, 2026).
+  `/minecraft/view/` is the skin studio's mannequin frame: never remove it.
 - Pictures of real models on the doors and cards. Everywhere else kit icons only, one colour an object, no drawn characters or cars, no stickers on covers, a few words a page.

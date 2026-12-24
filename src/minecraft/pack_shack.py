@@ -153,10 +153,10 @@ def front(d):
     for c in sorted(d['shown'], key=lambda c: (not c['ready'], c['id'] != 'animals')):
         b += '      ' + category_card(d, c, big=True, eager=True)
     b += '    </div>\n    <p class="ps-notice">' + NOTICE + '</p>\n'
-    b += f"""    <!-- the rest of the site, quiet and under the two doors. /minecraft/ used to open the skin converter: keep both ways to it here -->
+    b += f"""    <!-- the rest of the site, quiet and under the two doors. /minecraft/ used to open the skin converter: keep this way to it -->
     <div class="s-sec ps-also">
       <section class="g-card ps-offer ps-offer--quiet" data-g-accent="lime" aria-labelledby="h-skins"><span class="ps-offer-icon">{ic('magic_wand')}</span><div><h2 class="g-h4" id="h-skins">Roblox to Minecraft</h2><p>Your avatar as a skin</p></div>
-        <div class="s-row"><a class="g-btn g-btn--sm" href="/skins/">Make my skin</a><a class="g-btn g-btn--sm" href="/roblox-to-minecraft/convert/">Character editor</a></div></section>
+        <div class="s-row"><a class="g-btn g-btn--sm" href="/skins/">Make my skin</a></div></section>
       <section class="g-card ps-offer ps-offer--quiet" data-g-accent="purple" aria-labelledby="h-gold"><span class="ps-offer-icon">{ic('gem')}</span><div><h2 class="g-h4" id="h-gold">Grug Gold</h2><p>The only way to get Pearls</p></div>
         <div class="s-row"><a class="g-btn g-btn--sm" href="/gold/">Join the club</a></div></section>
     </div>
