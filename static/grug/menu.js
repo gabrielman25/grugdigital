@@ -1,11 +1,12 @@
 /* The storefront's menu (the owner's call, December 2026): the button at the right of the top bar opens a full-screen sheet
-   with the site's sections stacked one under another: Asset studio, Minecraft, Roblox (coming soon, greyed out), Sketch, Games, Asset packs,
-   then More. The sections are MENU below: change them here and every page that loads this file changes with it.
+   with the site's sections stacked one under another: Asset studio, Characters, Minecraft, Roblox (coming soon, greyed out), Sketch, Games,
+   Asset packs, More, then Legacy (pages that were replaced and stay up). The sections are MENU below: change them here and every page that loads this file changes with it.
    A page needs, in its top bar, <button class="gm-open" …> (see index.html), and in <head>:
      <link rel="stylesheet" href="/static/grug/menu.css">   <script src="/static/grug/menu.js" defer></script>
    It also puts the owner's Discord, YouTube and Instagram in the bar, before the rest of .g-nav-links: SOCIAL below.
    A phone's bar has no room for them, so there they are at the top of the opened menu.
-   Games link to their itch.io pages; Asset packs open /packs/ on a category (#characters, #accessories…, read there). */
+   Games is one link, to the itch.io profile (the owner's call); a tile can also carry a picture's address in place of an icon.
+   The people maker's name comes from src/brand/creator_name.py. Asset packs open /packs/ on a category (#characters, #accessories…, read there). */
 (function () {
   var MENU = [
     { name: 'Asset studio', icon: 'chest', accent: 'yellow', links: [
@@ -13,10 +14,11 @@
       ['Treasure', '/asset-studio/#search-treasure', 'coins'],
       ['Gems', '/asset-studio/#search-gems-and-crystals', 'gem'],
       ['Game room', '/asset-studio/#search-game-room', 'joystick']] },
+    { name: 'Characters', icon: 'people', accent: 'green', links: [
+      ['GrugSapiens™', '/asset-studio/characters/', 'person_body']] },
     { name: 'Minecraft', icon: 'cube', accent: 'lime', links: [
       ['Pack Shack', '/pack-shack/', 'shop'],
       ['Roblox to Minecraft', '/skins/', 'magic_wand'],
-      ['Character editor', '/roblox-to-minecraft/convert/', 'shirt'],
       ['Skins', '/mcskins/', 'person'],
       ['Skin editor', '/mcskins/#/editor', 'pencil'],
       ['Servers', '/mcskins/#/servers', 'globe'],
@@ -28,10 +30,7 @@
       ['My pieces', '/ugc/#stuff', 'box'],
       ['Wear them', '/character/', 'shirt']] },
     { name: 'Games', icon: 'controller', accent: 'blue', links: [
-      ['Wizard Arcade', '/skins/#play', 'joystick'],
-      ['Drawbridge Simulator', 'https://polysw.itch.io/drawbridge-sim-2027', 'https://img.itch.zone/aW1nLzMzNzkxNDI3LmdpZg==/315x250%23c/%2FFQ75%2B.gif'],
-      ['Spillway: Dam Simulator', 'https://polysw.itch.io/spillway-dam-simulator', 'https://img.itch.zone/aW1nLzMzNzkxMTIzLmdpZg==/315x250%23c/8zAf8U.gif'],
-      ['Tides & Tackle', 'https://polysw.itch.io/tidesandtackle', 'https://img.itch.zone/aW1nLzMyNDcxNTU0LnBuZw==/315x250%23c/vMyFwm.png']] },
+      ['Grug Digital on itch.io', 'https://polysw.itch.io/', 'joystick']] },
     { name: 'Asset packs', icon: 'box', accent: 'teal', links: [
       ['All packs', '/packs/', 'box'],
       ['Characters', '/packs/#characters', 'people'],
@@ -43,7 +42,9 @@
       ['Tools', '/toolbox/', 'wrench'],
       ['Wallet', '/wallet/', 'coins'],
       ['Discord', 'https://discord.gg/3ENePvNGJy', 'speech_bubble'],
-      ['itch.io', 'https://polysw.itch.io/', 'heart']] }
+      ['itch.io', 'https://polysw.itch.io/', 'heart']] },
+    { name: 'Legacy', icon: 'clock', accent: 'ink', links: [
+      ['Character editor', '/roblox-to-minecraft/convert/', 'shirt']] }
   ];
   // the owner's own pages, as icons in the top bar (one color, the marks from simple-icons, CC0)
   var SOCIAL = [

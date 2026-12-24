@@ -7,7 +7,7 @@ The categories, the makers and the ready switches come from static/pack-shack/da
 engines and shared links show are WORDS below. It then runs the search tags (src/seo/seo_head.py) for these pages and the
 sitemap. A page stays out of search until it works. Read src/minecraft/PACK-SHACK.md first.
 """
-import colorsys, hashlib, html, json, os, re, subprocess, sys
+import colorsys, functools, glob, hashlib, html, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SITE = 'https://grugdigital.com'
@@ -221,6 +221,7 @@ def svg(n):
 
 # The card colors and the rule that hands them out are the asset studio's (asset-studio/studio.js, bold()), so both stores look alike. catalog.js has the same rule for a filtered list
 CARDS = ['#9BE338', '#FFC833', '#4FD8C4', '#FF8FC2', '#2F4BE0', '#6C00FF', '#EF5023', '#2C7D46', '#F4E6C8', '#BFD9F2']
+WHO = dict(zip(CARDS, ['#3FA02A', '#F28A1C', '#1B94A6', '#D8408E', '#8CA0FF', '#B388FF', '#FFB04D', '#86C95B', '#DDA668', '#6D9EE0']))   # the one color of whoever holds the tool, on each of them (the same in catalog.js)
 
 
 def hsl(h):
@@ -255,9 +256,19 @@ def featured(l):
     return [r[i] for i in range(max(map(len, rows))) for r in rows if i < len(r)]
 
 
-def pick(it, color, k, lines, height, lazy):
+@functools.lru_cache(None)
+def mark(k):
+    """the same, for a list's pictures: they are made together, and a tool and whoever holds it must be of the same making"""
+    h = hashlib.sha1()
+    for f in sorted(glob.glob(os.path.join(ROOT, 'static/pack-shack/catalog', k, '**/*.webp'), recursive=True)): h.update(open(f, 'rb').read())
+    return '?v=' + h.hexdigest()[:8]
+
+
+def pick(it, color, k, lines, lazy):
     more = ''.join(f' data-{a}="{v}"' for a, v in (('g', it.get('g')), ('coat', it.get('coat')), ('tags', ' '.join(it.get('tags', []))), ('colors', ' '.join(it['colors'])), ('hex', it['hex'])) if v)
-    return f'<a class="ps-pick" href="?start={it["id"]}" data-pick="{it["id"]}"{more}><span class="ps-pic" style="--c:{color}"><img src="/static/pack-shack/catalog/{k}/{it["id"]}.webp" width="320" height="{height}" alt=""{" loading=" + chr(34) + "lazy" + chr(34) if lazy else ""} decoding="async"></span><b>{esc(it["name"])}</b>' + ''.join(f'<small>{x}</small>' for x in lines if x) + '</a>'
+    src, who = f'/static/pack-shack/catalog/{k}/', ''
+    if k == 'tools': who = f';--m:{WHO[color]}' + ('' if lazy else f';--f:url({src}figure/{it["id"]}.webp{mark(k)})')   # who holds it is a mask of its own; catalog.js fetches the ones further down
+    return f'<a class="ps-pick" href="?start={it["id"]}" data-pick="{it["id"]}"{more}><span class="ps-pic" style="--c:{color}{who}"><img src="{src}{it["id"]}.webp{mark(k)}" width="400" height="320" alt=""{" loading=" + chr(34) + "lazy" + chr(34) if lazy else ""} decoding="async"></span><b>{esc(it["name"])}</b>' + ''.join(f'<small>{x}</small>' for x in lines if x) + '</a>'
 
 
 def filters(k, l):
@@ -296,7 +307,7 @@ def catalog(d, m):
         b += f'          <div class="ps-sortbar"><button type="button" class="ps-fold" data-fold aria-expanded="false" aria-controls="filters-{k}">{svg("filter")}Filter<span data-on></span></button>{svg("list_unordered")}<span class="ps-by">Sort by</span><div class="ps-sorts" role="group" aria-label="Sort by">' + ''.join(f'<button type="button" data-sort="{v}" aria-pressed="{"false" if v else "true"}">{n}</button>' for v, n in SORTS) + f'</div><button type="button" class="ps-mix" data-sort="mix" aria-pressed="false">{svg("dice")}Shuffle</button></div>\n'
         b += f'          <div class="ps-tagbar">{ic("tag")}<div class="ps-tagpick"><input type="text" placeholder="Select a tag..." aria-label="Select a tag, or type one" autocomplete="off" enterkeyhint="done">{svg("arrow_down")}<div class="ps-taglist" role="group" aria-label="All tags" hidden>' + ''.join(map(chip, sorted({t for it in l['items'] for t in it.get('tags', [])}, key=tag))) + '</div></div><div class="ps-tags" role="group" aria-label="Tags">' + ''.join(map(chip, l['suggest'])) + '</div><button type="button" class="ps-all" data-all-tags>View all tags</button></div>\n'
         b += f'          <div class="ps-on" hidden></div>\n          <div class="ps-picks{" is-tools" if k == "tools" else ""}">\n' + ''.join(
-            '            ' + pick(it, col, k, [', '.join([styles[t] for t in it.get('tags', []) if t in styles][:3] or [tag(t) for t in it.get('tags', [])[:2]]), types.get(it.get('g'), 'Cats')], 320 if k == 'tools' else 280, lazy=i or n > 9) + '\n' for n, (it, col) in enumerate(zip(items, card_colors(items, k))))
+            '            ' + pick(it, col, k, [', '.join([styles[t] for t in it.get('tags', []) if t in styles][:3] or [tag(t) for t in it.get('tags', [])[:2]]), types.get(it.get('g'), 'Cats')], lazy=i or n > 9) + '\n' for n, (it, col) in enumerate(zip(items, card_colors(items, k))))
         b += '          </div>\n          <div class="ps-none" hidden><p>Nothing like that yet.</p><button type="button" class="g-btn g-btn--primary" data-clear>Show everything</button></div>\n        </div>\n      </div>\n'
     return b + '    </div>\n'
 

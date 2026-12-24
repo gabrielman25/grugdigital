@@ -41,6 +41,8 @@ The owner's call, December 24, 2026: five categories with "Coming soon" on three
   menu, sorting, a tag box with suggested tags, three lines under each picture, and the search in the bar. The card colors and the rule that hands them out are the studio's too.
   Keep the two in step: when the studio's browse page changes, change `.ps-store` in `shack.css` and `catalog()` in `pack_shack.py`. Left out here on purpose: price filters and
   License labels (packs are free). On phones the filters fold away behind a button.
+- **On the cards, a one-color player uses each tool, close up**, with stiff arms that the tool shows through, and the animals walk, run and sit (the owner's calls, December 24, 2026). See Poses in
+  `src/minecraft/catalog/README.md` before making a picture for a new design.
 - The makers end with small pictures of the other makers, and an empty My pack shows both doors.
 - A new maker needs a picture of its real models (`pic` in `data.js`, `src/minecraft/pictures/README.md`), never an icon.
 

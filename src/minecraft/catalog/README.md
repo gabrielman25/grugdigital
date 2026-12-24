@@ -3,7 +3,7 @@
 Every maker in Pack Shack opens on a catalog: 76 swords and tools, 52 animals, 11 cats, 24 suits of wolf armor (the owner's call, December 24, 2026).
 
 ```
-node src/minecraft/catalog/make.mjs && python3 src/minecraft/pack_shack.py      # half a minute. Needs Python with Pillow, nothing to install
+node src/minecraft/catalog/make.mjs && python3 src/minecraft/pack_shack.py      # a minute. Needs Python with Pillow, nothing to install
 ```
 
 Run it after a change to `tool-maker/gen/`, `pet-maker/art/` or the lists in `make.mjs`. It uses the makers' own code, so a picture shows what the maker opens on.
@@ -11,6 +11,7 @@ Run it after a change to `tool-maker/gen/`, `pet-maker/art/` or the lists in `ma
 | File | What it is |
 | --- | --- |
 | `make.mjs` | Which designs there are. Tools: every design of the Design tab. Animals: each animal's first look, and a second one (`SECOND`). Cats: the game's eleven. Armor: three of each design (`SUITS`). |
+| `pose.js`, `poses.js` | The pictures: who holds the tool and how, and how the animals stand. See Poses below. |
 | `tags.json` | Written by hand: each design's styles and tags, and the tags to suggest. A new design needs a line here (`make.mjs` says which have none). Armor needs none: its pattern and metal are its tags. |
 | `catalog.json` | Written by it: names, groups, ids, tags and colors. `pack_shack.py` puts them into the pages. |
 | `static/pack-shack/catalog/` | Written by it: the pictures, and `tools.js`, the settings each tool starts with. An animal, a cat and a suit are their own code. |
@@ -21,3 +22,15 @@ The pick is handed over in the makers' own saved state (`grug.packshack.tools.v1
 
 **Colors.** A tool's color names come from its picture (`colors()` in `make.mjs`); an animal's, a cat's and a suit's from the names they already have (`COAT`, `ALSO`, `ARMOR`). `hex` picks the
 card's background, by the asset studio's rule: `card_colors()` in `pack_shack.py` for the page as it loads, `paint()` in `catalog.js` after a filter. The two must stay the same.
+
+**Poses** (the owner's calls, December 24, 2026). Every picture is 400 x 320.
+
+- **A tool is in a player's hand, in action**: a hoe tills soil, a pickaxe goes for a rock, a shovel digs. The player is there for the size, so it is a player's real size (32 pixels tall)
+  and the tool is as big as the game draws it in the hand (`thirdperson_righthand` in the tool's own model).
+- **The tool fills the picture from corner to corner.** The head and body are cut off wherever that takes it.
+- **Arms and legs are one stiff block each**, as in the game: no elbows, no knees. They turn at the shoulder and the hip, so one hand holds the tool and the other swings free.
+- **The arm is see-through where it covers the tool** (`THROUGH`), so the grip shows in its own colors.
+- **The player is one color**, no face or clothes, picked to go with the card (`WHO` in `pack_shack.py` and `catalog.js`, one for each of the ten backgrounds). So it is a picture of its own,
+  `catalog/tools/figure/<id>.webp`, a mask that the page fills with that color, under `catalog/tools/<id>.webp`.
+- **Animals only stand as the game's own do**: standing, walking, running, sneaking, sitting. The numbers are the game's. Cats don't lie down here: from the side it looks broken.
+- `POSES` has a few poses for each type of tool, and `make.mjs` deals them out in turn, every other one facing the other way. `HOLD` in `make.mjs` gives one tool a certain pose: `[type, number, mirrored]`.

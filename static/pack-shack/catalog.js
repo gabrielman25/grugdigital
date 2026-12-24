@@ -78,6 +78,7 @@
 
   /* ===== the store: filters, tags, search and sorting. Laid out like the asset studio's ===== */
   var CARDS = ['#9BE338', '#FFC833', '#4FD8C4', '#FF8FC2', '#2F4BE0', '#6C00FF', '#EF5023', '#2C7D46', '#F4E6C8', '#BFD9F2'];
+  var WHO = ['#3FA02A', '#F28A1C', '#1B94A6', '#D8408E', '#8CA0FF', '#B388FF', '#FFB04D', '#86C95B', '#DDA668', '#6D9EE0'];   // whoever holds the tool, on each of them
   var SAME = { grey: 'gray', gold: 'yellow', golden: 'yellow', silver: 'gray', stripe: 'stripes', striped: 'stripes', spotted: 'spots', spot: 'spots', bone: 'bones', skull: 'bones', axes: 'axe', medieval: 'knights', knight: 'knights', magical: 'magic', scary: 'spooky', maul: 'hammer', staff: 'sceptre', wand: 'sceptre', trident: 'spear', two: 'half' };   // what people may type, and what it is here
   var KEEP = ['q', 'tag', 'style', 'color', 'sort'], want = { q: '', tag: [], style: '', color: '', sort: '', type: '' }, list = null;
   function hsl(x) {
@@ -87,6 +88,10 @@
   }
   function scatter(t) { var e = 2166136261; for (var i = 0; i < t.length; i++) e = Math.imul(e ^ t.charCodeAt(i), 16777619); e = Math.imul(e ^ e >>> 16, 2246822507); e = Math.imul(e ^ e >>> 13, 3266489909); return (e ^ e >>> 16) >>> 0; }
   var CARD = CARDS.map(hsl);
+  /* whoever holds a tool is a mask, which the browser can't put off by itself: fetched when the card comes near the screen */
+  var near = window.IntersectionObserver && new IntersectionObserver(function (l) { l.forEach(function (e) { if (e.isIntersecting) { near.unobserve(e.target); hold(e.target); } }); }, { rootMargin: '500px' });
+  function hold(p) { p.style.setProperty('--f', 'url(/static/pack-shack/catalog/tools/figure/' + p.parentNode.dataset.pick + '.webp?' + p.firstElementChild.src.split('?')[1] + ')'); }
+  $$('.is-tools .ps-pic').forEach(function (p) { if (!p.style.getPropertyValue('--f')) near ? near.observe(p) : hold(p); });
   function paint(l) {   // the asset studio's rule: the color that stands out from the item, and none of the last three (card_colors in pack_shack.py is the same)
     var last = [];
     l.forEach(function (a) {
@@ -96,7 +101,7 @@
         var v = Math.min(1, Math.abs((q[0] - i[0] + 540) % 360 - 180) / 90) * Math.min(1, i[1] / 40) + Math.abs(q[2] - i[2]) / 70 + scatter(list.dataset.list + a.dataset.pick + n) % 100 / 95;
         if (v > best) { best = v; at = n; }
       });
-      last = last.concat(at).slice(-3); a.firstElementChild.style.setProperty('--c', CARDS[at]);
+      last = last.concat(at).slice(-3); var s = a.firstElementChild.style; s.setProperty('--c', CARDS[at]); if (s.getPropertyValue('--m')) s.setProperty('--m', WHO[at]);
     });
   }
   function words(t) { return t.toLowerCase().replace(/['\u2019]/g, '').split(/[^a-z0-9]+/).filter(Boolean); }
