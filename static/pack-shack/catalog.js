@@ -8,6 +8,7 @@
      (nothing)          the catalog.   #axe, #forest, #all-cats: the catalog with that group or list
      ?start=<a pick>    the maker, on that design. Becomes ?make at once, so a reload keeps the changes
      ?make              the maker, on what was being made last
+     ?q= &tag= &style= &color= &sort=   what the catalog is narrowed down to. It goes along to the maker, so Back and "Pick another" find it again
      #diamond_sword     My pack's pencil: the maker, on that thing, if it is in the pack
    Anything else in the address (like ?skin=1) goes along from page to page. */
 (function () {
@@ -66,8 +67,7 @@
     if (!on) show(h);
     html.classList.toggle('ps-making', on);
     if (on) { seen(maker, true); return true; }
-    var last = box.querySelector('[data-resume]'); last.hidden = !kept || !seen(maker); last.href = query('make');
-    $$('[data-pick]').forEach(function (a) { a.href = query('start=' + a.dataset.pick); });
+    $$('[data-resume]').forEach(function (a) { a.hidden = !kept || !seen(maker); a.href = query('make'); });
     fetchAhead(maker); return false;
   }
   var ahead = false;
@@ -76,22 +76,117 @@
     window.addEventListener('load', function () { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = '/static/pack-shack/' + (maker === 'tools' ? 'tools' : 'pets') + '/maker.js'; document.head.appendChild(l); });
   }
 
-  /* ===== the lists and their groups ===== */
-  function press(l, b, pill) { l.forEach(function (x) { var is = x === b; x.setAttribute('aria-pressed', is); if (pill) { x.classList.toggle('g-pill--solid', is); x.classList.toggle('g-pill--line', !is); } }); }
+  /* ===== the store: filters, tags, search and sorting. Laid out like the asset studio's ===== */
+  var CARDS = ['#9BE338', '#FFC833', '#4FD8C4', '#FF8FC2', '#2F4BE0', '#6C00FF', '#EF5023', '#2C7D46', '#F4E6C8', '#BFD9F2'];
+  var SAME = { grey: 'gray', gold: 'yellow', golden: 'yellow', silver: 'gray', stripe: 'stripes', striped: 'stripes', spotted: 'spots', spot: 'spots', bone: 'bones', skull: 'bones', axes: 'axe', medieval: 'knights', knight: 'knights', magical: 'magic', scary: 'spooky', maul: 'hammer', staff: 'sceptre', wand: 'sceptre', trident: 'spear', two: 'half' };   // what people may type, and what it is here
+  var KEEP = ['q', 'tag', 'style', 'color', 'sort'], want = { q: '', tag: [], style: '', color: '', sort: '', type: '' }, list = null;
+  function hsl(x) {
+    var n = parseInt(x.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, hi = Math.max(r, g, b), lo = Math.min(r, g, b), l = (hi + lo) / 2, d = hi - lo, h = 0;
+    if (d) h = hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [h * 60, d ? d / (1 - Math.abs(2 * l - 1)) * 100 : 0, l * 100];
+  }
+  function scatter(t) { var e = 2166136261; for (var i = 0; i < t.length; i++) e = Math.imul(e ^ t.charCodeAt(i), 16777619); e = Math.imul(e ^ e >>> 16, 2246822507); e = Math.imul(e ^ e >>> 13, 3266489909); return (e ^ e >>> 16) >>> 0; }
+  var CARD = CARDS.map(hsl);
+  function paint(l) {   // the asset studio's rule: the color that stands out from the item, and none of the last three (card_colors in pack_shack.py is the same)
+    var last = [];
+    l.forEach(function (a) {
+      var i = hsl(a.dataset.hex), best = -9, at = 0;
+      CARD.forEach(function (q, n) {
+        if (last.indexOf(n) >= 0) return;
+        var v = Math.min(1, Math.abs((q[0] - i[0] + 540) % 360 - 180) / 90) * Math.min(1, i[1] / 40) + Math.abs(q[2] - i[2]) / 70 + scatter(list.dataset.list + a.dataset.pick + n) % 100 / 95;
+        if (v > best) { best = v; at = n; }
+      });
+      last = last.concat(at).slice(-3); a.firstElementChild.style.setProperty('--c', CARDS[at]);
+    });
+  }
+  function words(t) { return t.toLowerCase().replace(/['\u2019]/g, '').split(/[^a-z0-9]+/).filter(Boolean); }
+  function says(a) { return a._says || (a._says = words([].map.call(a.children, function (x) { return x.textContent; }).concat([a.dataset.tags || '', a.dataset.colors, a.dataset.pick.split('.')[0]]).join(' '))); }
+  function found(a, q) { return words(q).every(function (w) { var l = [w, SAME[w], w.length > 3 && w.replace(/s$/, '')].filter(Boolean); return says(a).some(function (x) { return l.some(function (y) { return x.indexOf(y) === 0; }); }); }); }
+  function has(a, key, v) { return !v || (' ' + (a.dataset[key] || '') + ' ').indexOf(' ' + v + ' ') >= 0; }
+  function fits(a, w) { return has(a, 'g', w.type) && has(a, 'tags', w.style) && has(a, 'colors', w.color) && w.tag.every(function (t) { return has(a, 'tags', t); }) && (!w.q || found(a, w.q)); }
+  function instead(k, v) { var w = {}; for (var x in want) w[x] = want[x]; w[k] = k === 'tag' ? want.tag.concat(v) : v; return w; }
+  var find = document.querySelector('.ps-search input'), types = function () { return list.querySelector('.ps-types'); }, tagbox = function () { return list.querySelector('.ps-tagpick input'); };
+  function label(b) { return b.getAttribute('aria-label') || b.textContent; }
+
+  function draw(sorted) {
+    var all = $$('[data-pick]', list), box2 = list.querySelector('.ps-picks');
+    all.forEach(function (a, i) { if (a._at === undefined) a._at = i; });
+    if (sorted) {
+      var by = { az: function (a, b) { return a.children[1].textContent < b.children[1].textContent ? -1 : 1; }, color: function (a, b) { return hue(a) - hue(b); }, mix: function (a, b) { return a._mix - b._mix; } }[want.sort] || function (a, b) { return a._at - b._at; };
+      if (want.sort === 'mix') all.forEach(function (a) { a._mix = Math.random(); });
+      all.sort(by).forEach(function (a) { box2.appendChild(a); });
+    }
+    var on = all.filter(function (a) { var is = fits(a, want); a.hidden = !is; return is; }); paint(on);
+    $$('[data-count]', list).forEach(function (x) { x.textContent = on.length; }); list.querySelector('[data-word]').textContent = on.length === 1 ? 'result' : 'results';
+    list.querySelector('.ps-none').hidden = !!on.length;
+    /* what is on, and what would leave nothing */
+    var chosen = [], tags = list.querySelector('.ps-tags');
+    $$('.is-extra', tags).forEach(function (x) { x.remove(); });
+    want.tag.forEach(function (t) { if (tags.querySelector('[data-value="' + t + '"]')) return; var c = list.querySelector('.ps-taglist [data-value="' + t + '"]').cloneNode(true); c.hidden = false; c.className = 'is-extra'; tags.insertBefore(c, tags.firstChild); });
+    $$('[data-filter]', list).forEach(function (b) {
+      var k = b.dataset.filter, v = b.dataset.value, is = k === 'tag' ? want.tag.indexOf(v) >= 0 : want[k] === v;
+      b.setAttribute('aria-pressed', is); b.disabled = !is && !all.some(function (a) { return fits(a, instead(k, v)); }); if (is && k !== 'tag') chosen.push([k, v, label(b)]);
+    });
+    $$('[data-sort]', list).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.sort === want.sort); });
+    var row = list.querySelector('.ps-on'); row.textContent = ''; row.hidden = !chosen.length;
+    chosen.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.dataset.off = c[0]; b.setAttribute('aria-label', 'Remove ' + c[2]); b.textContent = c[2]; row.appendChild(b); });
+    list.querySelector('[data-on]').textContent = chosen.length ? ' (' + chosen.length + ')' : '';
+    if (document.activeElement !== find) find.value = want.q;
+    all.forEach(function (a) { a.href = query('start=' + a.dataset.pick); });
+  }
+  function hue(a) { var h = hsl(a.dataset.hex); return h[1] < 14 ? 1000 - h[2] : h[0]; }
   function view(name) {
-    if (!box.querySelector('[data-view]')) return;
-    $$('[data-list]').forEach(function (l) { l.hidden = l.dataset.list !== name; }); press($$('[data-view]'), box.querySelector('[data-view="' + name + '"]'));
+    $$('[data-list]').forEach(function (l) { l.hidden = l.dataset.list !== name; if (!l.hidden) list = l; });
   }
-  function group(b) { var l = b.closest('[data-list]'), g = b.dataset.group; press($$('[data-group]', l), b, true); $$('[data-pick]', l).forEach(function (a) { a.hidden = !!g && a.dataset.g !== g; }); }
-  function show(h) {   // #axe: that group. #all-cats: that list. #cats, an old address, too
-    if (h === 'all-cats' || h === 'cats' || h === 'cat') return view('cats');
-    var b = h && $$('[data-group]').filter(function (x) { return x.dataset.group === h; })[0]; if (b) { view(b.closest('[data-list]').dataset.list); group(b); }
+  function keep() {   // into the address, so a reload, Back and a shared link show the same things
+    var p = rest().filter(function (x) { return KEEP.indexOf(x.split('=')[0]) < 0; });
+    KEEP.forEach(function (k) { var v = k === 'tag' ? want.tag.join('.') : want[k]; if (v) p.push(k + '=' + encodeURIComponent(v)); });
+    history.replaceState(null, '', location.pathname + (p.length ? '?' + p.join('&') : '') + (want.type ? '#' + (want.type === 'cats' ? 'big-cats' : want.type) : list.dataset.list === 'cats' ? '#all-cats' : ''));
   }
+  function show(h) {   // #axe: that type. #big-cats: that type. #all-cats: that list. #cats, an old address, too
+    var q = new URLSearchParams(location.search), of = function (k, v) { return v && list.querySelector('[data-filter="' + k + '"][data-value="' + v.replace(/[^a-z-]/g, '') + '"]') ? v : ''; };
+    var b = $$('[data-filter=type]').filter(function (x) { return h && x.dataset.value === (h === 'big-cats' ? 'cats' : h); })[0]; if (h === 'cats') b = null;
+    view(h === 'all-cats' || h === 'cat' || h === 'cats' ? 'cats' : b ? b.closest('[data-list]').dataset.list : $$('[data-list]')[0].dataset.list);
+    want = { q: (q.get('q') || '').slice(0, 60), tag: (q.get('tag') || '').split('.').filter(function (t) { return of('tag', t); }), style: of('style', q.get('style')), color: of('color', q.get('color')), sort: /^(az|color|mix)$/.test(q.get('sort')) ? q.get('sort') : '', type: b ? b.dataset.value : '' };
+    draw(true);
+  }
+  function fold(open) { var b = list.querySelector('.ps-fold'); list.classList.toggle('is-filtering', open); b.setAttribute('aria-expanded', open); }
   box.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.view) { view(b.dataset.view); go('', b.dataset.view === 'cats' ? '#all-cats' : ''); }
-    if ('group' in b.dataset) { group(b); go('', b.dataset.group ? '#' + b.dataset.group : ''); }
+    var b = e.target.closest('button'); if (!b) return; var d = b.dataset, order = false;
+    if (d.filter === 'tag') { var i = want.tag.indexOf(d.value); i < 0 ? want.tag.push(d.value) : want.tag.splice(i, 1); tagbox().value = ''; taglist(false); }
+    else if (d.filter) want[d.filter] = want[d.filter] === d.value ? '' : d.value;
+    else if (d.off) want[d.off] = '';
+    else if ('sort' in d) { want.sort = d.sort; order = true; }
+    else if ('clear' in d) want = { q: '', tag: [], style: '', color: '', sort: want.sort, type: '' };
+    else if ('allTags' in d) { if (list.querySelector('.ps-taglist').hidden) { taglist(true); tagbox().focus(); } else taglist(false); return; }
+    else if ('fold' in d) { var open = !list.classList.contains('is-filtering'); fold(open); if (!open) list.querySelector('.ps-results').scrollIntoView({ block: 'start' }); return; }
+    else return;
+    if ('clear' in d) find.value = '';
+    keep(); draw(order);
   });
+  var soon = 0;
+  find.addEventListener('input', function () { want.q = find.value.trim().slice(0, 60); draw(); clearTimeout(soon); soon = setTimeout(function () { if (!on) keep(); }, 400); });
+  find.form.addEventListener('submit', function (e) { e.preventDefault(); find.blur(); window.scrollTo(0, 0); });
+  /* the tag box: type a part of a tag, or anything else to search for */
+  function taglist(open) {
+    var q = words(tagbox().value).join(' '), n = 0; $$('.ps-taglist button', list).forEach(function (b) { b.hidden = !!q && words(b.textContent).join(' ').indexOf(q) < 0; if (!b.hidden) n++; });
+    list.querySelector('.ps-taglist').hidden = !open || !n;
+  }
+  box.addEventListener('focusin', function (e) { if (e.target.closest('.ps-tagpick') && e.target.matches('input')) taglist(true); });
+  box.addEventListener('input', function (e) { if (e.target.closest('.ps-tagpick')) taglist(true); });
+  box.addEventListener('keydown', function (e) {
+    if (!e.target.matches('.ps-tagpick input') || e.key !== 'Enter') return; var v = e.target.value.trim(), b = v && $$('.ps-taglist button', list).filter(function (x) { return !x.hidden && !x.disabled; })[0];
+    if (b) { if (b.getAttribute('aria-pressed') === 'false') b.click(); } else if (v) { want.q = v.slice(0, 60); e.target.value = ''; keep(); draw(); } taglist(false);
+  });
+  /* the title's menu: the other list on this page changes in place, the others are pages */
+  document.addEventListener('click', function (e) {
+    if (!list || on) return;
+    if (types().open && !types().contains(e.target)) types().open = false;
+    if (!e.target.closest('.ps-tagpick,[data-all-tags]')) taglist(false);
+    var a = e.target.closest('.ps-types [data-view]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); types().open = false;
+    view(a.dataset.view); want = { q: '', tag: [], style: '', color: '', sort: '', type: '' }; keep(); draw(true); types().firstElementChild.focus();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key !== 'Escape' || !list || on) return; if (types().open) { types().open = false; types().firstElementChild.focus(); } taglist(false); });
   /* "Pick another", from the maker: back to the list this one came from */
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-again-pick]'); if (!a) return;

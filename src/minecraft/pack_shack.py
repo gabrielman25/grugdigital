@@ -7,7 +7,7 @@ The categories, the makers and the ready switches come from static/pack-shack/da
 engines and shared links show are WORDS below. It then runs the search tags (src/seo/seo_head.py) for these pages and the
 sitemap. A page stays out of search until it works. Read src/minecraft/PACK-SHACK.md first.
 """
-import html, json, os, subprocess, sys
+import colorsys, html, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SITE = 'https://grugdigital.com'
@@ -82,10 +82,14 @@ FOLLOW = """    <section class="s-sec g-card s-join">
 """
 
 
-def nav(d):
+def nav(d, m=None):
+    """m: a maker with a catalog. Its bar has the name and the search, as the asset studio's has"""
+    find = f"""  <a class="ps-here" href="{HOME}">Pack Shack</a>
+  <form class="ps-search" role="search">{ic("magnifying_glass")}<input type="search" placeholder="{SEARCH[m]}" aria-label="{SEARCH[m]}" autocomplete="off" enterkeyhint="search"><button class="g-btn g-btn--brand">Search</button></form>
+""" if m in CATALOG else ''
     return f"""<nav class="g-nav" aria-label="Grug Digital">
   <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
-  <div class="g-nav-links">
+{find}  <div class="g-nav-links">
     <button class="g-btn g-btn--sm ps-mine" type="button" data-open-pack aria-haspopup="dialog"{'' if d['ready'] else ' hidden'}><i data-g-icon="backpack"></i><span class="ps-mine-word">My pack</span><b class="g-num" data-count>0</b></button>
     <a class="g-btn g-btn--primary g-btn--sm" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
     <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
@@ -194,36 +198,108 @@ NOSCRIPT = '<noscript><p class="ps-notice">This page needs JavaScript.</p></nosc
 
 
 CATALOG = json.load(open(os.path.join(ROOT, 'src/minecraft/catalog/catalog.json'), encoding='utf-8'))   # the finished designs, by src/minecraft/catalog/make.mjs
-VIEWS = {'pets': [('pets', 'Wolf pets'), ('cats', 'Cats')]}   # a maker with more than one list: the name on each one's switch
+VIEWS = {'pets': [('pets', 'Wolf pets'), ('cats', 'Cats')]}   # a maker with more than one list: the name of each
 
 
-def pick(it, folder, height, lazy):
-    more = ''.join(f' data-{a}="{it[k]}"' for a, k in (('g', 'g'), ('coat', 'coat')) if k in it)
-    wait = ' loading="lazy"' if lazy else ''
-    return f'<a class="ps-pick" href="?start={it["id"]}" data-pick="{it["id"]}"{more}><img src="{folder}{it["id"]}.webp" width="320" height="{height}" alt=""{wait} decoding="async"><b>{esc(it["name"])}</b></a>'
+DOTS = {'red': '#d3202c', 'orange': '#f07a1c', 'yellow': '#f8cf30', 'green': '#3fa34a', 'teal': '#25b3a6', 'blue': '#2f62e0', 'purple': '#7a35d8', 'pink': '#ff7fbd', 'brown': '#83502b', 'white': '#f8f8f6', 'gray': '#8c8f94', 'black': '#232124'}   # the asset studio's
+STYLES = {'tools': 'Styles'}   # the second filter's name. The others': Patterns
+SORTS = [('', 'Featured'), ('az', 'A to Z'), ('color', 'Color')]
+SEARCH = {'tools': 'Search for tools or tags', 'pets': 'Search for animals or tags', 'wolf-armor': 'Search for armor or tags'}
+KIT = open(os.path.join(ROOT, 'src/brand/GrugDigital-BrandKit-v3.html'), encoding='utf-8').read()
 
 
-def catalog(m):
-    """the finished designs people pick from first (the owner's call): the maker opens on the one they pick. static/pack-shack/catalog.js runs it"""
-    views = VIEWS.get(m['id'], [(m['id'], '')])
-    b = f'    <div class="ps-cat" id="catalog">\n      <div class="ps-cat-top"><p class="ps-cat-say">Pick one to start with. Then make it yours.</p><a class="g-btn g-btn--sm" href="?make" data-resume hidden>Carry on with my last one{ic("arrow_right")}</a></div>\n'
-    if len(views) > 1:
-        b += '      <div class="g-seg ps-cat-views">' + ''.join(f'<button type="button" data-view="{k}" aria-pressed="{"true" if i == 0 else "false"}">{n}</button>' for i, (k, n) in enumerate(views)) + '</div>\n'
-    for i, (k, _) in enumerate(views):
-        l, folder = CATALOG[k], f'/static/pack-shack/catalog/{k}/'
-        b += f'      <div class="ps-cat-list" data-list="{k}"{" hidden" if i else ""}>\n'
-        if l['groups']:
-            b += '        <div class="ps-chips ps-cat-groups" role="group" aria-label="Show">' + ''.join(f'<button type="button" class="g-pill {"g-pill--line" if g else "g-pill--solid"}" data-group="{g}" aria-pressed="{"false" if g else "true"}">{n}</button>' for g, n in [('', 'All')] + l['groups']) + '</div>\n'
-        b += f'        <div class="ps-picks{" is-tall" if k == "tools" else ""}">\n' + ''.join(
-            '          ' + pick(it, folder, 320 if k == 'tools' else 280, lazy=i or n > 5) + '\n' for n, it in enumerate(l['items'])) + '        </div>\n      </div>\n'
+def svg(n):
+    """a brand kit icon that only the catalogs use, drawn straight into the page (grug.js holds the ones the whole site uses)"""
+    return '<svg class="g-icon" viewBox="0 0 16 16" aria-hidden="true">' + json.loads(re.search(r'"' + n + r'":(\["(?:[^"\\]|\\.)*")', KIT).group(1) + ']')[0] + '</svg>'
+
+
+# The card colors and the rule that hands them out are the asset studio's (asset-studio/studio.js, bold()), so both stores look alike. catalog.js has the same rule for a filtered list
+CARDS = ['#9BE338', '#FFC833', '#4FD8C4', '#FF8FC2', '#2F4BE0', '#6C00FF', '#EF5023', '#2C7D46', '#F4E6C8', '#BFD9F2']
+
+
+def hsl(h):
+    h, l, s = colorsys.rgb_to_hls(*(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)))
+    return h * 360, s * 100, l * 100
+
+
+def scatter(t):
+    e = 2166136261
+    for c in t: e = ((e ^ ord(c)) * 16777619) & 0xffffffff
+    for n, k in ((16, 2246822507), (13, 3266489909)): e = ((e ^ e >> n) * k) & 0xffffffff
+    return e ^ e >> 16
+
+
+def card_colors(items, k):
+    """one for each item, in the order they are on the page: the one that stands out from the item, and never one of the three before it, so a row of four has four
+    colors (the studio looks back one card: its props are brighter than fur and steel, and vary more by themselves)"""
+    last, out = [], []
+    for it in items:
+        h, s, l = hsl(it['hex'])
+        def score(a):
+            q = hsl(CARDS[a])
+            return min(1, abs((q[0] - h + 540) % 360 - 180) / 90) * min(1, s / 40) + abs(q[2] - l) / 70 + scatter(f'{k}{it["id"]}{a}') % 100 / 95
+        best = max((a for a in range(len(CARDS)) if a not in last), key=score); last = [*last, best][-3:]; out.append(CARDS[best])
+    return out
+
+
+def featured(l):
+    """one of each type in turn, so the first rows show what there is"""
+    if not l['groups']: return l['items']
+    rows = [[it for it in l['items'] if it['g'] == g] for g, _ in l['groups']]
+    return [r[i] for i in range(max(map(len, rows))) for r in rows if i < len(r)]
+
+
+def pick(it, color, k, lines, height, lazy):
+    more = ''.join(f' data-{a}="{v}"' for a, v in (('g', it.get('g')), ('coat', it.get('coat')), ('tags', ' '.join(it.get('tags', []))), ('colors', ' '.join(it['colors'])), ('hex', it['hex'])) if v)
+    return f'<a class="ps-pick" href="?start={it["id"]}" data-pick="{it["id"]}"{more}><span class="ps-pic" style="--c:{color}"><img src="/static/pack-shack/catalog/{k}/{it["id"]}.webp" width="320" height="{height}" alt=""{" loading=" + chr(34) + "lazy" + chr(34) if lazy else ""} decoding="async"></span><b>{esc(it["name"])}</b>' + ''.join(f'<small>{x}</small>' for x in lines if x) + '</a>'
+
+
+def filters(k, l):
+    """the left side: what a list can be narrowed down by. Only what its items really have"""
+    fold = lambda n, inside: f'<details open><summary>{svg("arrow_down")}{n}</summary>{inside}</details>'
+    row = lambda f, v, n: f'<button type="button" class="ps-row-f" data-filter="{f}" data-value="{v}" aria-pressed="false">{ic("tag")}<span>{n}</span></button>'
+    has = {c for it in l['items'] for c in it['colors']}
+    b = fold('Types', ''.join(row('type', g, n) for g, n in l['groups'])) if l['groups'] else ''
+    b += fold(STYLES.get(k, 'Patterns'), ''.join(row('style', t, n) for t, n in l['styles'] if any(t in it.get('tags', []) for it in l['items'])))
+    return b + fold('Colors', '<div class="ps-dots">' + ''.join(f'<button type="button" data-filter="color" data-value="{c}" aria-pressed="false" aria-label="{c.capitalize()}" title="{c.capitalize()}"><i style="--c:{h}"></i></button>' for c, h in DOTS.items() if c in has) + '</div>')
+
+
+def lists(d):
+    """every catalog there is, for the menu in the title: (list, its name, its address)"""
+    return [(k, n or m['name'], f'{HOME}{c["slug"]}/{m["slug"]}/' + ('' if k == m['id'] else '#all-' + k)) for c in d['shown'] for m in c['makers'] if m['id'] in CATALOG and m['ready'] for k, n in VIEWS.get(m['id'], [(m['id'], '')])]
+
+
+def store_title(d, k, here, first):
+    """"Top [Swords and tools]", with the other catalogs in a menu behind it. The page's heading is the first list's"""
+    h = 'h1' if first else 'p'
+    return f'<details class="ps-types"><summary><{h} class="ps-top-h"{"" if first else " role=" + chr(34) + "heading" + chr(34) + " aria-level=" + chr(34) + "1" + chr(34)}>Top <span>{next(n for x, n, _ in lists(d) if x == k)}{svg("arrow_down")}</span></{h}></summary><nav aria-label="Other catalogs">' + ''.join(
+        f'<a href="{u}"' + (f' data-view="{x}"' if x in here else '') + (' aria-current="true"' if x == k else '') + f'>{n}</a>' for x, n, u in lists(d)) + '</nav></details>'
+
+
+def catalog(d, m):
+    """the finished designs people pick from first (the owner's call), laid out like the asset studio's store, which is laid out like itch.io:
+    filters on the left, the title with a menu, sorting, tags, the grid. The maker opens on the one they pick. static/pack-shack/catalog.js runs it"""
+    views = VIEWS.get(m['id'], [(m['id'], '')]); here = [k for k, _ in views]
+    b = '    <div class="ps-cat" id="catalog">\n'
+    for i, k in enumerate(here):
+        l = CATALOG[k]; items = featured(l); types, styles = dict(l['groups']), dict(l['styles'])
+        tag = lambda t: styles.get(t) or t.replace('-', ' ').capitalize()
+        chip = lambda t: f'<button type="button" data-filter="tag" data-value="{t}" aria-pressed="false">{tag(t)}</button>'
+        b += f'      <div class="ps-store" data-list="{k}"{" hidden" if i else ""}>\n        <aside class="ps-side" id="filters-{k}" aria-label="Filter results"><div><h2>Filter results</h2>{filters(k, l)}<button type="button" class="g-btn g-btn--primary ps-side-done" data-fold>Show <span data-count>{len(items)}</span></button></div></aside>\n        <div class="ps-results">\n'
+        b += f'          <div class="ps-top">{store_title(d, k, here, not i)}<span class="ps-count" aria-live="polite">(<span data-count>{len(items)}</span> <span data-word>results</span>)</span><a class="g-btn g-btn--sm" href="?make" data-resume hidden>Carry on with my last one{ic("arrow_right")}</a></div>\n'
+        b += f'          <div class="ps-sortbar"><button type="button" class="ps-fold" data-fold aria-expanded="false" aria-controls="filters-{k}">{svg("filter")}Filter<span data-on></span></button>{svg("list_unordered")}<span class="ps-by">Sort by</span><div class="ps-sorts" role="group" aria-label="Sort by">' + ''.join(f'<button type="button" data-sort="{v}" aria-pressed="{"false" if v else "true"}">{n}</button>' for v, n in SORTS) + f'</div><button type="button" class="ps-mix" data-sort="mix" aria-pressed="false">{svg("dice")}Shuffle</button></div>\n'
+        b += f'          <div class="ps-tagbar">{ic("tag")}<div class="ps-tagpick"><input type="text" placeholder="Select a tag..." aria-label="Select a tag, or type one" autocomplete="off" enterkeyhint="done">{svg("arrow_down")}<div class="ps-taglist" role="group" aria-label="All tags" hidden>' + ''.join(map(chip, sorted({t for it in l['items'] for t in it.get('tags', [])}, key=tag))) + '</div></div><div class="ps-tags" role="group" aria-label="Tags">' + ''.join(map(chip, l['suggest'])) + '</div><button type="button" class="ps-all" data-all-tags>View all tags</button></div>\n'
+        b += f'          <div class="ps-on" hidden></div>\n          <div class="ps-picks{" is-tools" if k == "tools" else ""}">\n' + ''.join(
+            '            ' + pick(it, col, k, [', '.join([styles[t] for t in it.get('tags', []) if t in styles][:3] or [tag(t) for t in it.get('tags', [])[:2]]), types.get(it.get('g'), 'Cats')], 320 if k == 'tools' else 280, lazy=i or n > 9) + '\n' for n, (it, col) in enumerate(zip(items, card_colors(items, k))))
+        b += '          </div>\n          <div class="ps-none" hidden><p>Nothing like that yet.</p><button type="button" class="g-btn g-btn--primary" data-clear>Show everything</button></div>\n        </div>\n      </div>\n'
     return b + '    </div>\n'
 
 
 def maker(d, c, m):
     first = m['id'] in CATALOG and m['ready']
     b = f'  <div class="s-col s-top{" ps-maker has-editor" if m.get("editor") else ""}" data-g-accent="{c["accent"]}">\n' + crumbs(c)
-    b += (f'    <div class="ps-maker-top"><h1 class="g-h1 ps-maker-h">{m["name"]}</h1><a class="g-btn g-btn--sm ps-again" href="./" data-again-pick>{ic("arrow_left")}Pick another</a></div>\n' if first else f'    <h1 class="g-h1 ps-maker-h">{m["name"]}</h1>\n')
-    if first: b += catalog(m)
+    b += (f'    <div class="ps-maker-top"><p class="g-h1 ps-maker-h">{m["name"]}</p><a class="g-btn g-btn--sm ps-again" href="./" data-again-pick>{ic("arrow_left")}Pick another</a></div>\n' if first else f'    <h1 class="g-h1 ps-maker-h">{m["name"]}</h1>\n')
+    if first: b += catalog(d, m)
     b += f'    <div id="bench">{NOSCRIPT if m["ready"] else soon(c["accent"], c["pattern"], m["icon"], pieces(m) if len(m["pieces"]) > 1 else "")}</div>\n'
     # the other makers of this category, then the other categories
     more = [k for o in c['shown'] if o is not m for k in maker_cards(c, o, 3, True)] + [category_card(d, o, h=3) for o in d['shown'] if o is not c]
@@ -247,7 +323,7 @@ def pages():
     def add(path, kind, body, ready, title, desc, trail=(), scripts=(), attrs='', keep_out=False, to=''):   # to: nothing to see here now, go there
         t = title + ' · Grug Digital' if kind == 'front' else title + ' · Pack Shack'
         P.append(dict(path=path, file='pack-shack/' + path + 'index.html', url=SITE + HOME + path, kind=kind, body=body, index=ready and not keep_out, ready=ready,
-                      title=t if ready or keep_out else t.replace(' · ', ' (coming soon) · ', 1), desc=desc if ready or keep_out else 'Coming soon. ' + desc, trail=trail, scripts=scripts, attrs=attrs, to=to))
+                      title=t if ready or keep_out else t.replace(' · ', ' (coming soon) · ', 1), desc=desc if ready or keep_out else 'Coming soon. ' + desc, trail=trail, scripts=scripts, attrs=attrs, to=to, store=path.count('/') and re.search(r'data-maker="([^"]+)"', attrs).group(1) if 'catalog.js' in scripts else ''))
     top = ('Pack Shack', SITE + HOME)
     add('', 'front', front(d), d['ready'], *WORDS['front'], trail=[top])
     for c in d['cats']:
@@ -327,8 +403,8 @@ def write():
 <script src="{base}data.js" defer></script>
 {''.join(f'<script src="{base}{x}" defer></script>{chr(10)}' for x in p['scripts'])}<script src="{base}shack.js" defer></script>
 </head>
-<body class="g-root">
-{nav(d)}
+<body class="g-root{" ps-storefront" if p["store"] else ""}">
+{nav(d, p['store'])}
 
 <main data-page="{p['kind']}"{p['attrs']}>
 {p['body']}  <div class="ps-jub" data-gj-host></div>
