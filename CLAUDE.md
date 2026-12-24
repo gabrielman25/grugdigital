@@ -144,6 +144,17 @@ unasked.
 - `/history/` shows every earlier home page. The blank "under construction" home (December 4 to 8, 2026) is the last
   commit before this one on `main` if it ever needs a place there.
 
+## Every public page is reachable from the home page (the owner's rule, December 2026)
+
+A page that goes public gets its link in the same push: a tile in the menu (`MENU` in `static/grug/menu.js`, shared by
+every storefront page), a way to it on the home page and a line on `/directory/`. A new page that isn't finished yet goes
+in an **Experimental** section of the menu (add it when the first such page needs it); only the owner moves a page out of
+it. A page that was replaced but stays up goes in **Legacy**, the menu's last section.
+
+**The people maker's name** (`/asset-studio/characters/`) is set in one place: `python3 src/brand/creator_name.py "<Name>"`
+writes it into the menu, the home page card and its picture words, `/directory/` and the page's own title. Run it with no
+name after copying in a new build of that page, to put the name back.
+
 ## The site directory (`/directory/`, December 2026)
 
 **Every page on the site is listed on `/directory/`** (the owner's call): the shop, the pack pages, the Character Studio

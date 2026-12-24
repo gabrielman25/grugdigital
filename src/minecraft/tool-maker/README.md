@@ -17,6 +17,7 @@ node checks.mjs                                                  # every design 
 | `page/maker.js`, `maker.css`, `viewer.js` | The editor in the brand kit look, and the 3D view (three.js). |
 | `page/player.js`, `player.png` | The player who holds the tool: its parts, stance and swing, and the skin of our own player (one of the converter's made-up samples). |
 | `page/skin.js` | Reads the visitor's own skin, as the skin converter leaves it in the browser. |
+| `page/menu.js` | Our own drop-down, for "Replaces" and the long lists. No system controls on this page. |
 | `page/world.js`, `mesh.js` | The bit of blocky land around the player, in plain colors, and what the 3D view draws with. |
 | `page/uses.json`, `designs.webp` | Written by the build when `gen/` changes: which settings each design uses, and its picture. |
 | `shared/README.md` | Goes into every zip of game files unchanged. It is shared with the Asset Studio (`asset-studio/zip-readme.md`): change both together. |
@@ -40,6 +41,9 @@ link, opens on Player.
 - **The skin** is `localStorage 'grug.myskin.v1'`: `{ v: 1, png: 'data:image/png;base64,...', slim, at }`, written by `/skins/`. Square, 64 to 1024 across, both
   layers, thin or standard arms. It is only read, checked first, and never sent anywhere. With none, or a broken one, our own player stands in and a
   "Use my skin" button goes to `/skins/`. (`'grug.mcskin.v1'` is something else: the agents' skin studio keeps its settings there.)
+- **One camera in Player** (the owner's call, December 24, 2026): `CAMERA` in `viewer.js`, the same for every kind, design and size, and it never moves by itself. It stands as near as
+  the normal sizes of all 76 designs allow in a swing; a blade or handle pulled out to its longest may pass the edge or a button. Dragging turns the player on the spot, a pinch or the
+  wheel zooms, and a double tap or the reset button puts it all back.
 - **Player**: the stance, the light sway and the six-tick swing are those of Java 1.20.1, and the tool sits where its own `thirdperson_righthand` puts it.
 - **First person**: 70 degrees, the tool where `firstperson_righthand` puts it, on the right part of a 16:9 screen when the view is narrower. The game draws no arm
   while something is held, so there is none here. The swing is the one of hitting a block. After a hit on a mob or on air the game also drops the tool out of

@@ -3,8 +3,9 @@ import * as THREE from 'three';
 const LAND = { day: { sky: [168, 208, 236], grass: [126, 178, 92], tree: [122, 92, 66], leaf: [84, 140, 74] }, night: { sky: [27, 32, 50], grass: [52, 78, 62], tree: [58, 48, 48], leaf: [38, 62, 54] } };
 const R = 26, noise = (x, z) => { let h = Math.imul(x + 97, 374761393) ^ Math.imul(z + 41, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 // flat where the player stands, low hills further out
-const high = (x, z) => { const d = Math.hypot(x, z), up = Math.max(0, Math.min(1, (d - 7) / 9)); return Math.round(up * (2.1 * Math.sin(x * .27 + 1) + 1.9 * Math.cos(z * .23 - .6) + 1.2)); };
-const TREES = [[-9, -14], [7, -17], [-17, -7], [16, -9], [-13, 13], [10, 16], [18, 6], [-19, 4], [1, 20]];
+// and all the way behind the camera of the Player view, which stands to the front left
+const high = (x, z) => { const d = Math.hypot(x, z), lane = Math.abs(-.848 * x + .53 * z), up = Math.max(0, Math.min(1, (d - 7) / 9)) * (-.53 * x - .848 * z > 0 ? Math.max(0, Math.min(1, (lane - 3) / 5)) : 1); return Math.round(up * (2.1 * Math.sin(x * .27 + 1) + 1.9 * Math.cos(z * .23 - .6) + 1.2)); };
+const TREES = [[-3, -20], [7, -17], [-19, -5], [16, -9], [-13, 13], [10, 16], [18, 6], [-19, 4], [1, 20]];
 export const sky = night => LAND[night ? 'night' : 'day'].sky;
 export function land() {
   const pos = [], tone = [], kind = [], idx = [];
