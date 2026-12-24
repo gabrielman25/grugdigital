@@ -224,6 +224,9 @@ CARDS = ['#9BE338', '#FFC833', '#4FD8C4', '#FF8FC2', '#2F4BE0', '#6C00FF', '#EF5
 WHO = dict(zip(CARDS, ['#3FA02A', '#F28A1C', '#1B94A6', '#D8408E', '#8CA0FF', '#B388FF', '#FFB04D', '#86C95B', '#DDA668', '#6D9EE0']))   # the one color of whoever holds the tool, on each of them (the same in catalog.js)
 
 
+OWN_SCREEN = ('shields',)   # a maker's page never scrolls: still.js and still.css see to that, unless the maker brings a one-screen layout of its own
+
+
 def hsl(h):
     h, l, s = colorsys.rgb_to_hls(*(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)))
     return h * 360, s * 100, l * 100
@@ -397,7 +400,7 @@ def write():
     d, foot = data(), footer()
     P = pages()
     for p in P:
-        base = '/static/pack-shack/'
+        base, one = '/static/pack-shack/', p['store'] and p['store'] not in OWN_SCREEN
         s = f"""<!DOCTYPE html>
 <html lang="en" data-g-theme="light">
 <head>
@@ -414,11 +417,11 @@ def write():
 <link rel="stylesheet" href="/static/grug/jub.css">
 <link rel="stylesheet" href="/static/grug/site.css">
 <link rel="stylesheet" href="{base}{fresh('shack.css')}">
-{f'<link rel="stylesheet" href="{base}{fresh("still.css")}">{chr(10)}' if p['store'] else ''}{MAKING if 'catalog.js' in p['scripts'] else ''}<script src="/static/grug/grug.js" defer></script>
+{f'<link rel="stylesheet" href="{base}{fresh("still.css")}">{chr(10)}' if one else ''}{MAKING if 'catalog.js' in p['scripts'] else ''}<script src="/static/grug/grug.js" defer></script>
 <script src="/static/grug/menu.js" defer></script>
 <script src="/static/grug/jub.js" defer></script>
 <script src="{base}{fresh('data.js')}" defer></script>
-{''.join(f'<script src="{base}{fresh(x)}" defer></script>{chr(10)}' for x in p['scripts'])}{f'<script src="{base}{fresh("still.js")}" defer></script>{chr(10)}' if p['store'] else ''}<script src="{base}{fresh('shack.js')}" defer></script>
+{''.join(f'<script src="{base}{fresh(x)}" defer></script>{chr(10)}' for x in p['scripts'])}{f'<script src="{base}{fresh("still.js")}" defer></script>{chr(10)}' if one else ''}<script src="{base}{fresh('shack.js')}" defer></script>
 </head>
 <body class="g-root{" ps-storefront" if p["store"] else ""}">
 {nav(d, p['store'])}

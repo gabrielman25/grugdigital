@@ -146,7 +146,7 @@ html.ps-making,html.ps-making body{height:100%}
   .st::after{margin:.4rem -.4rem 0}
   .st.st .st-top{padding-top:.5rem}.st.pm .st-top{margin-top:.4rem}
   .st.st .tm-kind{min-height:0;padding:.35rem 0}.st.st .tm-kind .g-icon{font-size:1.1rem}
-  .st.st .st-head{grid-area:stage;align-self:end;justify-self:end;z-index:1;padding:0 .5rem .5rem}.st.st .st-head .g-btn{flex:none;min-height:2.4rem}
+  .st.st .st-head{grid-area:stage;align-self:end;justify-self:start;z-index:1;gap:.35rem;padding:0 .5rem 3.4rem}.st.st .st-head .g-btn{flex:none;min-height:2.4rem;padding:0 1rem}.st.st .st-head .g-btn--icon{width:2.4rem;padding:0}
   .st.st .st-tabs{padding-top:.15rem}.st.st .st-tabs button{min-height:2.1rem}
   .st-pager{min-height:2.5rem;padding:.05rem var(--pad)}.st.st .st-turn{width:2.1rem;height:2.1rem}
   .st.st .st-go{min-height:3.1rem;margin-top:.4rem}.st.st .st-back,.st.st .st-slot{margin-top:.4rem}
