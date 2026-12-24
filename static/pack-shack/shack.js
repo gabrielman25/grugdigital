@@ -38,8 +38,8 @@
       if (!f || !usable(f.maker) || !it) { delete state.items[k]; return; }
       // stored values go back into the page: keep only what the makers write
       if (f.maker.editor) {   // the editor and its worker check the settings themselves (items.js)
-        var name = typeof it.name === 'string' ? it.name.slice(0, 40) : '', slot = f.slot[2];
-        if (!it.params || !f.maker.pieces.some(function (p) { return p[0] === it.t; }) || (it.t === 'mace' ? 'sword' : it.t) !== slot) { delete state.items[k]; return; }
+        var name = typeof it.name === 'string' ? it.name.slice(0, 40) : '';
+        if (!it.params || f.slot.t.indexOf(it.t) < 0) { delete state.items[k]; return; }
         it.name = name; if (!/^data:image\/png;base64,[A-Za-z0-9+/=]{1,60000}$/.test(it.pic || '')) delete it.pic;
         return;
       }
@@ -55,13 +55,13 @@
   function pat(n) { return '<div class="g-pattern" data-g-pattern="' + n + '"></div>'; }
   function put(el, html) { if (el) { el.innerHTML = html; GRUG.hydrate(el); } }
   function keys() { return Object.keys(state.items); }
-  var SLOT = /^(diamond|netherite|iron|golden|stone|wooden)_(sword|pickaxe|axe|shovel|hoe)$/;
   function find(key) {   // 'totem/totem' -> its category, maker and piece. 'tools/diamond_sword' -> the same, with the game item it replaces
-    var p = key.split('/'), hit = null, slot = SLOT.exec(p[1]);
+    var p = key.split('/'), hit = null;
     CATS.forEach(function (c) { c.makers.forEach(function (m) {
-      if (m.id !== p[0] || !m.editor || !slot) return;
-      var it = state.items[key] || {}, kind = m.pieces.filter(function (x) { return x[0] === (it.t || slot[2]); })[0] || m.pieces[0], words = slot[0].replace('_', ' ');
-      hit = { cat: c, maker: m, slot: slot, by: words.charAt(0).toUpperCase() + words.slice(1), piece: [p[1], kind[1], kind[2], it.name || kind[3]] };
+      if (m.id !== p[0] || !m.editor) return;
+      var ids = keys().filter(function (k) { return k.split('/')[0] === m.id; }).map(function (k) { return k.split('/')[1]; }), slot = m.slot(p[1], ids); if (!slot) return;
+      var it = state.items[key] || {}, kind = m.pieces.filter(function (x) { return x[0] === (it.t || slot.t[0]); })[0] || m.pieces[0];
+      hit = { cat: c, maker: m, slot: slot, by: slot.by, piece: [p[1], kind[1], kind[2], it.name || kind[3]] };
     }); });
     if (hit) return hit;
     CATS.forEach(function (c) { c.makers.forEach(function (m) { if (m.id === p[0] && !m.editor) m.pieces.forEach(function (x) { if (x[0] === p[1]) hit = { cat: c, maker: m, piece: x }; }); }); });
@@ -118,15 +118,16 @@
   function editor() {
     if (window.PackShack) { if (window.PackShack.change) window.PackShack.change(); return; }
     var mine = function () { var o = {}; keys().forEach(function (k) { var p = k.split('/'); if (p[0] === M.id) o[p[1]] = state.items[k]; }); return o; };
+    var full = function (k) { return k.indexOf('/') < 0 ? M.id + '/' + k : k; };   // a maker can reach another one's things: pets and wolf armor share an editor
     window.PackShack = {
-      items: mine, change: null,
+      maker: M.id, items: mine, item: function (k) { return state.items[full(k)] || null; }, change: null,
       put: function (next, words, undo) {   // { game item: what replaces it, or null to take it out }
         var was = Object.assign({}, state.items);
-        Object.keys(next).forEach(function (k) { if (next[k]) state.items[M.id + '/' + k] = next[k]; else delete state.items[M.id + '/' + k]; });
+        Object.keys(next).forEach(function (k) { if (next[k]) state.items[full(k)] = next[k]; else delete state.items[full(k)]; });
         refresh(); say(words, undo ? function () { state.items = was; refresh(); } : null);
       },
-      picture: function (k, url) { var it = state.items[M.id + '/' + k]; if (it) { it.pic = url; save(); if (drawer && !drawer.hidden) drawPack(); } },
-      remove: function (k) { remove(M.id + '/' + k); }, open: function () { openPack($('.tm-go .g-btn')); }, close: closePack, say: say
+      picture: function (k, url) { var it = state.items[full(k)]; if (it) { it.pic = url; save(); if (drawer && !drawer.hidden) drawPack(); } },
+      remove: function (k) { remove(full(k)); }, open: function () { openPack($('.tm-go .g-btn,.ps-do .g-btn')); }, close: closePack, say: say
     };
     var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = M.editor + 'maker.css'; document.head.appendChild(css);
     put($('#bench'), '<div class="ps-stage ps-loading" data-g-accent="' + C.accent + '"><span class="ps-stage-icon">' + ic(M.icon[0]) + '</span></div>');
@@ -195,31 +196,40 @@
   /* ===== the real files, made in the maker's worker ===== */
   function real(edition) { return keys().filter(function (k) { var m = find(k).maker; return m.editor && (!edition || m.editions.indexOf(edition) >= 0); }); }
   var making = false;
-  /* job: 'pack' or 'models'. button shows how far it is. then(): the file is saved */
+  /* Each editor's worker makes its own things. When a pack holds the things of several, all but one hand over their part, and the last puts
+     the pack together (src/minecraft/pack-files.js). The tools go last, so theirs does.
+     job: 'pack' or 'models'. button shows how far it is. then(): the file is saved */
   function make(job, list, name, button, then) {
     if (making || !list.length) return; making = true;
-    var words = button.innerHTML, tell = function (i) { button.textContent = list.length > 1 ? 'Making ' + Math.min(i + 1, list.length) + ' of ' + list.length : 'Making it'; }, g = gameFor('java'), w;
+    var words = button.innerHTML, tell = function (i) { button.textContent = list.length > 1 ? 'Making ' + Math.min(i + 1, list.length) + ' of ' + list.length : 'Making it'; }, g = gameFor('java'), more = [], before = 0, w;
+    var teams = []; list.forEach(function (k) { var e = find(k).maker.editor, t = teams.filter(function (x) { return x.editor === e; })[0]; if (!t) teams.push(t = { editor: e, list: [] }); t.list.push(k); });
+    teams.sort(function (a, b) { return /tools/.test(a.editor) - /tools/.test(b.editor); });
     var end = function (ok) { making = false; if (w) w.terminate(); button.innerHTML = words; button.removeAttribute('aria-busy'); if (ok) then(); else say('That didn\'t work. Try again.'); };
-    button.setAttribute('aria-busy', 'true'); tell(0);
-    try { w = new Worker(find(list[0]).maker.editor + 'worker.js'); } catch (e) { return end(false); }
-    w.onerror = function () { end(false); };
-    w.onmessage = function (e) {
-      var d = e.data; if (d.step) return tell(d.step); if (!d.zip) { if (window.console) console.error(d.err); return end(false); }
-      var url = URL.createObjectURL(new Blob([d.zip], { type: 'application/zip' })), a = document.createElement('a');
-      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000); end(true);
+    var next = function () {
+      var team = teams.shift();
+      try { w = new Worker(team.editor + 'worker.js'); } catch (e) { return end(false); }
+      w.onerror = function () { end(false); };
+      w.onmessage = function (e) {
+        var d = e.data; if (d.step) return tell(before + d.step);
+        if (d.part) { more.push(d.part); before += team.list.length; w.terminate(); return next(); }
+        if (!d.zip) { if (window.console) console.error(d.err); return end(false); }
+        var url = URL.createObjectURL(new Blob([d.zip], { type: 'application/zip' })), a = document.createElement('a');
+        a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000); end(true);
+      };
+      w.postMessage({ n: 1, job: teams.length ? 'part' : job, list: team.list.map(function (k) { return { key: k.split('/')[1], item: state.items[k] }; }), name: state.name.trim(), format: g.format, version: g.v, more: more });
     };
-    w.postMessage({ n: 1, job: job, list: list.map(function (k) { return { key: k.split('/')[1], item: state.items[k] }; }), name: state.name.trim(), format: g.format, version: g.v });
+    button.setAttribute('aria-busy', 'true'); tell(0); next();
   }
   var MADE = 'grug.packshack.made';   // for this tab: the pack page was reached by making a file ('file'), or by trying the stand-ins ('standin')
   function getPack(button, then) { make('pack', real(state.edition), fileName(), button, function () { tab(MADE, 'file'); then(); }); }
 
-  /* the Minecraft version the pack is for: { v, format, what: the thing that needs a later one, or '' } */
+  /* the Minecraft version the pack is for: { v, format, what: the things that need a later one } */
   function gameFor(edition) {
-    var g = { v: GAME[edition].v, format: GAME[edition].format, what: '' };
-    keys().forEach(function (k) { var n = NEEDS[k.split('/')[0]]; if (n) g = { v: n[edition].v, format: n[edition].format, what: n.what }; });   // one entry today: with more, keep the latest version
+    var g = { v: GAME[edition].v, format: GAME[edition].format, what: [] };
+    NEEDS.forEach(function (n) { if (n.when(state.items)) g = { v: n[edition].v, format: n[edition].format, what: g.what.concat(n.what) }; });   // they all need the same one today: with more, keep the latest version
     return g;
   }
-  function names(list) { return list.map(function (k) { return find(k).maker.name; }).filter(function (n, i, l) { return l.indexOf(n) === i; }).join(' and '); }
+  function names(list) { return list.map(function (k) { return find(k).maker.name; }).filter(function (n, i, l) { return l.indexOf(n) === i; }).join(', '); }
   /* the owner's call, December 24, 2026: say it at the download until somebody has opened a pack in the game. Then take it out here. */
   function untried() { return PACK_READY && anyUsable ? '<p class="ps-version is-up ps-untried">' + ic('eye') + '<span><b>These packs haven\'t been opened in Minecraft yet</b>Results may vary.</span></p>' : ''; }
   function versionLine() {
@@ -228,15 +238,15 @@
     if (not.length) return '<p class="ps-version is-up" role="status">' + ic('desktop') + '<span><b>Only for Java right now</b>' + names(not) + ' can\'t be made for ' + (state.edition === 'bedrock' ? 'Bedrock' : 'Java') + ' yet.</span></p>';
     var g = gameFor(state.edition), name = state.edition === 'bedrock' ? 'Bedrock ' : 'Java ';
     if (!g.v) return '';
-    return '<p class="ps-version' + (g.what ? ' is-up' : '') + '">' + ic(g.what ? 'shield' : 'checkmark') + '<span><b>For ' + name + g.v + '</b>' + (g.what ? g.what + ' isn\'t in older versions.' : '') + '</span></p>';
+    return '<p class="ps-version' + (g.what.length ? ' is-up' : '') + '">' + ic(g.what.length ? 'shield' : 'checkmark') + '<span><b>For ' + name + g.v + '</b>' + (g.what.length ? g.what.map(function (w, i) { return i ? w.charAt(0).toLowerCase() + w.slice(1) : w; }).join(' and ') + (g.what.length > 1 ? ' don\'t' : ' doesn\'t') + ' work in older versions.' : '') + '</span></p>';
   }
 
   /* no price on the switch (the owner's call, December 24, 2026): turning it on opens the price card, and the list under it */
   function licenseSwitch() {
-    if (!canSell) return '';
     var can = sellable().length;
+    if (!canSell || (!can && keys().length)) return '';   // nothing here has game files, like a pack of pets: don't bring it up
     return '<label class="ps-add' + (can ? '' : ' is-off') + '" data-g-accent="blue"><span><b>Add commercial license for game development</b>' +
-      '<small>' + (can ? 'Models for Unity, Unreal, Godot' : 'For swords, tools, totems and spyglasses') + '</small></span>' +
+      '<small>' + (can ? (can < keys().length ? 'Only for ' + names(sellable()).toLowerCase() + '. ' : '') + 'Models for Unity, Unreal, Godot' : 'For swords, tools, totems and spyglasses') + '</small></span>' +
       '<input class="g-switch" type="checkbox" id="lic"' + (state.lic && can ? ' checked' : '') + (can ? '' : ' disabled') + '></label>';
   }
   function priceCard() {
@@ -335,7 +345,11 @@
   function refresh() { save(); if (drawer && !drawer.hidden) drawPack(); draw(); }
   function focus(s, r) { var el = $(s, r); if (el) el.focus({ preventScroll: true }); }
   function remove(key) {
-    var was = Object.assign({}, state.items); delete state.items[key]; refresh();
+    var was = Object.assign({}, state.items), m = find(key).maker; delete state.items[key];
+    if (m.first && key === m.id + '/' + m.first) {   // the main animal went: the next one takes its place, so one animal is a pack for 1.20.1 again
+      var next = keys().filter(function (k) { return k.indexOf(key + '_') === 0; })[0]; if (next) { state.items[key] = state.items[next]; delete state.items[next]; }
+    }
+    refresh();
     if (drawer && !drawer.hidden) focus('[data-close-pack]', drawer);
     say('Removed', function () { state.items = was; refresh(); });
   }

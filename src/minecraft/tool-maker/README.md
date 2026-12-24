@@ -12,7 +12,7 @@ node checks.mjs                                                  # every design 
 | --- | --- |
 | `gen/` | The pack code: settings in, Minecraft item files out. A straight copy (December 24, 2026) of the tools chat's `minecraft/src/`; built with the same settings it gives the same worker, byte for byte, as the Tool Maker page the owner approved. **How the tools look is the owner's call: don't change it here on your own.** |
 | `page/worker.js` | Runs `gen/` off the page's thread: the tool on show, small pictures, the resource pack, the game files. |
-| `page/packs.js`, `page/glb.js` | The two zips: the resource pack, and `.glb` models for the commercial license. |
+| `page/packs.js`, `page/glb.js` | The two zips: the resource pack, and `.glb` models for the commercial license. `../pack-files.js` finishes the pack, with the parts of other makers in it. |
 | `page/items.js` | What a tool in My pack is made of. `clean()` lets only known settings through: the pack is kept in the browser, where anything can change it. |
 | `page/maker.js`, `maker.css`, `viewer.js` | The editor in the brand kit look, and the 3D view (three.js). |
 | `page/uses.json`, `designs.webp` | Written by the build when `gen/` changes: which settings each design uses, and its picture. |
