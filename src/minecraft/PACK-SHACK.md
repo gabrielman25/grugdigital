@@ -1,0 +1,52 @@
+# Pack Shack (`/minecraft/`)
+
+Where people make a resource pack for Minecraft: they browse, pick, change it, and download one free pack that holds only
+what they changed. The owner approved the look and the flow on December 24, 2026. **The makers and the download are
+stand-ins**: he asked for the site first and the tools later.
+
+| File | What it is |
+| --- | --- |
+| `static/pack-shack/data.js` | The categories, the makers and the **ready switches**. Start here. |
+| `src/minecraft/pack_shack.py` | Writes every page, their titles and descriptions (`WORDS`), the pack ads (`SHOP`) and the sitemap. |
+| `static/pack-shack/shack.js` | What depends on the visitor: My pack, the maker bench, the finish page, the code box. |
+| `static/pack-shack/shack.css` | The section's own layout, on top of `static/grug/`. |
+| `static/pack-shack/codes.js`, `license-table.js` | The commercial license's code check. Loaded on `/minecraft/finish/` only. |
+
+`python3 src/minecraft/pack_shack.py` rewrites the pages, their search tags and the sitemap. Never edit the pages by hand.
+Run it after changing `data.js`, the home page's footer or `static/itch-assets.json`. A new icon goes in
+`src/brand/icons.txt` first (then `python3 src/brand/build.py`).
+
+## Coming soon, and the stand-ins
+
+- On **grugdigital.com** a maker without `ready: true` says "Coming soon". Nothing can be added, downloaded or bought.
+- On **any other address** (a branch preview, a computer) the stand-in makers work, so the whole flow can be tried, down to
+  a "Pack ready" page that says no file was made. `?visitor` shows what grugdigital.com shows; `?standins` goes back.
+- Every page is `noindex` and out of the sitemap until it works. A ready maker opens its own page, its category and the
+  front page to search; the script does it. `/finish/` and `/done/` are a visitor's own pack and stay out.
+
+**When a maker works:** put its real editor in `bench()` in `shack.js` (it draws in `#bench` and saves in
+`state.items['maker/piece']`), build the pack where `data-download` is handled, set `PACK_READY = true` and the maker's
+`ready: true`, run the script, change "(coming soon)" on `/directory/`, and move Pack Shack to the top of the menu.
+
+## The commercial license
+
+$15 once, on itch.io (`GAME_FILES` in `data.js`). It covers every game file the buyer has made and will make with Pack
+Shack: say so wherever the license is offered (the owner's call). The buyer gets a key file that makes a new code every hour; pasting a code
+on the finish page opens the game files. The browser keeps that code for 30 days (`localStorage
+'grug.packshack.license.v1'`) and checks it again on every visit. The site holds a fingerprint of each hour's code, never the
+codes. **The secret and the key file never go in this repo: it is public.** They and the script that writes
+`license-table.js` are kept by the owner's Pack Shack chat.
+
+- **The table ends December 31, 2027.** After that no code works until a longer table is put here.
+- Keep `ready: false` until the game files really download and the itch.io page is public.
+- No price on the switch; the price shows in its own card once it is on. The pack itself stays free.
+
+## Rules
+
+- **Minecraft is never the main name** (Mojang's usage guidelines): "for Minecraft" is fine. The "not an official Minecraft
+  product" line stays on the front page and in the footer, and the pages must not look official.
+- Money goes through itch.io and Gumroad only, as everywhere. No selling inside a maker or before the download.
+- `/minecraft/` opened the skin converter until this section took the address, so the front page keeps a door to the
+  converter and one to the character editor right under the title. Keep it. `/minecraft/view/` is the skin studio's
+  mannequin frame, not part of this: never remove it.
+- Kit icons only, one colour an object, no drawn characters or cars, no stickers on covers, a few words a page.
