@@ -196,11 +196,12 @@ export function makeClothes(ctx) {
     if (kind === 'earrings') { const it = (d.items || d.seq || []).find(e => e && e.col); return it ? it.col : d.metal; }
     return null;
   }
+  const HAIR_P = { bands: 0.35, bows: 0.18, clips: 0.2 };   // hair pieces (head-wear.js), once they are in gear.js
   async function randomExtras(r, P) {
     const W = getFrame(), A = W.GrugStudio.accessories, E = await W.GrugAcc.engine(), out = {}, targets = [P.acc, P.sec, P.dom, P.light, P.dark];
     const nStart = (A.glasses || []).length;
-    for (const [kind, p] of Object.entries(EXTRA_P)) {
-      if (r() > p || (kind === 'sound' && ctx.hatOn && ctx.hatOn())) { out[kind] = null; continue; }
+    for (const [kind, p] of [...Object.entries(EXTRA_P), ...Object.entries(HAIR_P).filter(([k]) => ctx.gear && ctx.gear().has(k))]) {
+      if (r() > p || (['sound', 'bands'].includes(kind) && ctx.hatOn && ctx.hatOn()) || (kind === 'bands' && (out.sound || out.eyewear && (out.eyewear.design || out.eyewear).up))) { out[kind] = null; continue; }
       if (ctx.gear && ctx.gear().has(kind)) {   // the new pieces (gear.js): the one nearest the outfit's colours
         const L = ctx.gear().find(kind, Math.floor(r() * 5000), 40).items, sc = it => Math.min(...targets.map((t, k) => cdist(it.main, t) + k * 0.015)) + r() * 0.03; out[kind] = L.map(it => [sc(it), it]).sort((a, b) => a[0] - b[0])[0][1]; continue; }
       let best = null, bs = 1e9; const base = Math.floor(r() * 150);

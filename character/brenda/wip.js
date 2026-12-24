@@ -24,6 +24,7 @@ import { makeCatalog } from './catalog.js';
 import { makeSword, swordClips } from './sword.js';
 import { makeHats } from './hats.js';
 import { makeGear } from './gear.js';
+import { makeHeadwear } from './head-wear.js';
 import { makeHeads } from './heads.js';
 import { makeEars } from './ears.js';
 import { makeRoxy3D, coverShader, easeShader } from './roxy3d.js';
@@ -1246,7 +1247,9 @@ const onlySlot = (S, slot) => {
   if (E) { C.design = JSON.parse(JSON.stringify(E)); C.design[slot] = D[slot]; if (!top) C.design.belt = D.belt; } rx[top ? 'shirt' : 'pants'] = S.rx[top ? 'shirt' : 'pants']; w[slot] = S.w[slot]; return { c: C, rx, w };
 };
 ears = makeEars({ THREE, soft, ramp, el, OUTLINE, outlineMat, gear: () => gear, hats: () => hats, outlineOn: () => outlineOn });
-gear = makeGear({ heads: () => heads, ears: () => ears, THREE, soft, ramp, outlineMat, OUTLINE, el, state, body, root, B, pose, morphed, getFrame: () => { try { return W; } catch (e) { return null; } }, hats: () => hats, roxy: () => roxy, sword: () => sword, AW, CLEAR_X, renderer: () => renderer, moreGear: [], rebuild: () => rebuild(), redone: () => catalog && catalog.drawWearing(), outlineOn: () => outlineOn });
+const headwear = makeHeadwear({ gear: () => gear, hats: () => hats, frame: () => { try { return W; } catch (e) { return null; } } });   // bows, clips, headbands, scarves
+gear = makeGear({ heads: () => heads, ears: () => ears, THREE, soft, ramp, outlineMat, OUTLINE, el, state, body, root, B, pose, morphed, getFrame: () => { try { return W; } catch (e) { return null; } }, hats: () => hats, roxy: () => roxy, sword: () => sword, AW, CLEAR_X, renderer: () => renderer, moreGear: [headwear.kinds, ], rebuild: () => rebuild(), redone: () => catalog && catalog.drawWearing(), outlineOn: () => outlineOn });
+headwear.join(gear);
 { const host = el('div'); $('#swordRow').parentNode.before(host); gear.buildUI(host, slider, pills); }
 catalog = makeCatalog({ gear: () => gear, hats: () => hats, maker: rmake, roxy: rcat, snap: () => ({ c: clothes.snapshot(), rx: Object.assign({}, state.rx), w: roxy.worn() }), unsnap: async (S, slot) => { S = onlySlot(S, slot); clothes.restore(S.c, slot); if (['shoes', 'anklets'].includes(slot)) return; Object.assign(state.rx, S.rx); for (const s of ['bottom', 'top', 'jacket']) if (JSON.stringify(roxy.worn()[s]) !== JSON.stringify(S.w[s])) await roxy.wear(s, S.w[s]); }, schedule, state: () => state, shootNow: k => shootNow(k), swordHeld: () => sword.held(), studioSet: o => studioSet(o), heads: () => heads, studioGet: () => S && S.get(), studioOpts: () => opts, el, $, clothes, toast, shootBatch: items => shootBatch(items), shootPose: (c, p) => shootPose(c, p), shootBlanks: k => shootBlanks(k), clips: () => CLIPS, pickClip: id => animUI.pick(id), currentClip: () => pose.clip, setSlider, sliders: () => SLIDERS, rebuild: () => rebuild(), getFrame: () => { try { return W; } catch (e) { return null; } } });
 catalog.onTab('all');

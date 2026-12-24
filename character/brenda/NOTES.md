@@ -111,3 +111,8 @@ Character, Hair and face, Fine-tune: None / Human / Elf, then Size (to 250), Tal
 From the page's own task: `add-ui.py`, always run last, can run again. The camera moves to the part being changed (a drag, a finger or the wheel stops it), what is under the pointer gets a lime line and its name, a click or tap opens it, new pieces land with a few flying shapes.
 - Our copy of ui.js also knows her ears: a click opens their sliders in Hair and face, Fine-tune. Keep that when a newer ui.js comes.
 - A new piece kind needs nothing here: its place comes from `frame`.
+
+## Hair pieces (`head-wear.js`, `head-bows.js`, `head-clips.js`, `head-bands.js`, `head-cloth.js`, `head-place.js`)
+37 models of bows, clips and headbands, from the headwear task's fixed copy (`first-37-for-draft/add-headwear.py`). `head-hats.js` is an empty stand-in: no new hats show.
+- Under a hat a bow moves below the rim, or is put away when there is no room; a headband is put away. They come back when the hat goes.
+- Randomize picks them too: `HAIR_P` in clothes.js, the chance of each. Never a headband with headphones, raised goggles or a hat.
