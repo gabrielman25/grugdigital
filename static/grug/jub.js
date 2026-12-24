@@ -44,7 +44,7 @@
     bar.querySelectorAll('.gj-name,.gj-copy').forEach(function (b) {
       b.onclick = function () {
         var ok = function () { if (window.GRUG && GRUG.toast) GRUG.toast('Copied ' + NAME); };
-        if (navigator.clipboard) navigator.clipboard.writeText(NAME).then(ok, function () { if (window.GRUG && GRUG.toast) GRUG.toast(NAME); }); else ok();
+        if (navigator.clipboard) navigator.clipboard.writeText(NAME).then(ok, function () { if (window.GRUG && GRUG.said) GRUG.said(NAME, { bad: true }); }); else ok();
       };
     });
   }

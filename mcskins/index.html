@@ -688,7 +688,7 @@ function route(){
   if(!(p==='capes'&&r.q.c))window.scrollTo(0,0);
 }
 document.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(!b)return;var ip=b.dataset.copy;
-  (navigator.clipboard?navigator.clipboard.writeText(ip):Promise.reject()).then(function(){GRUG.toast('Copied '+ip);},function(){GRUG.toast(ip);});});
+  (navigator.clipboard?navigator.clipboard.writeText(ip):Promise.reject()).then(function(){(GRUG.said||GRUG.toast)('Copied '+ip,{at:b});},function(){(GRUG.said||GRUG.toast)(ip,{at:b,bad:true});});});
 /* textures load only where a page needs them: the 3D page, the editor and the capes */
 function needTex(){var r=parse(),p=r.parts[0],id=p==='skin'?+r.parts[1]:(p==='editor'?+r.q.skin:0),s=SKINS.find(function(x){return x.id===id;});
   return s&&!s.tex?loadImg('/skins/tex/'+s.nid+'.png').then(function(im){s.tex=im?toCanvas(im):makeSkin(s.id).canvas;}):Promise.resolve();}

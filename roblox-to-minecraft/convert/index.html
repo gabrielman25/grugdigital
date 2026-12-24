@@ -272,9 +272,6 @@ body.resizing #scenery{pointer-events:none!important}
 .card .go:hover{filter:brightness(1.08)}
 .card .go svg{width:1.4rem;height:1.4rem;fill:#fff}
 .card .x{position:absolute;right:.7rem;top:.7rem;width:2.2rem;height:2.2rem;border:0;border-radius:50%;background:var(--tile);color:#fff;font-weight:700;font-size:1.1rem}
-.toast{position:fixed;left:50%;top:5.2rem;z-index:30;transform:translate(-50%,-.6rem);opacity:0;pointer-events:none;padding:.65rem 1.1rem;border-radius:999px;
-  background:#fff;color:#111214;font:600 1rem/1.2 var(--display);transition:opacity .2s,transform .2s;white-space:nowrap}
-.toast.on,.toast.show{opacity:1;transform:translate(-50%,0)}
 .rate{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:.7rem;padding:.5rem .5rem .5rem 1rem;border-radius:999px;
   background:#fff;color:#111214;font-weight:700;font-size:.95rem;box-shadow:0 .6rem 1.8rem rgba(0,0,0,.4);white-space:nowrap}
 .rate a{padding:.45rem .9rem;border-radius:999px;background:#111214;color:#fff;text-decoration:none}
@@ -485,6 +482,7 @@ body.touch .app.playing .whobar{display:none}
   .bar{padding:0 .5rem;gap:.4rem}.bar .ttl b{display:none}.bar .ttl img{width:2.3rem;height:2.3rem}
   .botbar{flex-direction:row;align-items:center;padding:.5rem}
   .botbar .row1{order:2;height:auto;gap:.4rem;flex:none}
+  .botbar:has(>.g-said){flex-wrap:wrap;align-content:flex-start;row-gap:.4rem}.botbar:has(>.g-said) .whobar{flex:1 1 0;min-width:0}.botbar>.g-said{order:3;flex:1 0 100%!important;margin:0!important;padding-left:.6rem}  /* Player not found, on a line under the box */
   .botbar .lockup{display:none}
   .botbar .undo{display:none}
   .botbar .actions{gap:.4rem}
@@ -693,6 +691,7 @@ body.touch .app.playing .whobar{display:none}
 .app{--bbx:9.4rem}
 @media (min-width:601px) and (min-height:521px){.app{--bbx:10.2rem}}
 @media (max-width:600px),(max-height:520px){.app{--bbx:4.6rem}}
+@media (max-width:600px),(max-height:520px){.app:has(.botbar>.g-said){--bbx:6.8rem}.app:has(.botbar>.g-said) .stage{--bb:6.8rem}}  /* room for a line of plain text under the username (GRUG_SAID) */
 /* stacked (portrait): the size handle sits on the line between the world and the username row, which now belongs to the sheet */
 @media (max-width:599px),(max-aspect-ratio:1/1){
   .sheet{z-index:7}
@@ -1034,9 +1033,9 @@ if (GRUG_IN) document.documentElement.classList.add('in');
   </div>
 </div>
 <div class="rate" id="rate" hidden><span>Enjoying it?</span><a id="rateGo" href="https://polysw.itch.io/roblox-to-minecraft/rate?source=game" target="_blank" rel="noopener">Rate it ★</a><button class="x" id="rateX" aria-label="Close">×</button></div>
-<div class="toast" id="toast" role="status"></div>
 
 <script src="/static/pearls.js"></script>
+<script src="/static/grug/said.js"></script>
 <script src="studio.js"></script>
 <script src="/skins/data.js"></script>
 <script src="/skins/skinfix.js"></script>
@@ -1072,8 +1071,7 @@ const ICON = {
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cnv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
-let toastT = 0;
-const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800); };
+const toast = (m, at) => { if (window.GRUG_SAID) GRUG_SAID(m, { at }); };   // said in the button that was pressed, or beside it (static/grug/said.js)
 const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 const loadCanvas = async src => { const i = await loadImg(src); const c = cnv(i.naturalWidth, i.naturalHeight); c.getContext('2d').drawImage(i, 0, 0); return c; };
 
@@ -1542,7 +1540,7 @@ async function getTemplates(){   // Blocky and Kenney: the Roblox shirt and pant
     const im = await loadImg(tplUrl(id, part)), c = cnv(im.naturalWidth, im.naturalHeight); c.getContext('2d').drawImage(im, 0, 0);
     const b = await new Promise(r => c.toBlob(r, 'image/png')), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `grug-${id}-${part}.png`; document.body.appendChild(a); a.click(); a.remove();
   }
-  closeSkin(); toast('Saved'); visitAdd('tpl');
+  closeSkin(); toast('Saved', '#save'); visitAdd('tpl');
 }
 addEventListener('grug:minecraft', e => { if (e.detail && e.detail.type === 'skin') skinPic(); });
 const wornKey = () => KINDS.map(k => { const it = db.items.find(i => i.id === db.worn[k]); return it ? (it.rid || it.id) : '-'; }).join(',');
@@ -1563,7 +1561,7 @@ function openSkin(){
   $('#skinCard').hidden = false; $('#skinGo').focus();
 }
 const closeSkin = () => { $('#skinCard').hidden = true; };
-async function getSkin(){ const r = await MC.download(); if (window.GrugAfterSkin) GrugAfterSkin(); closeSkin(); toast('Saved ' + r.file); visitAdd('dl'); visitAdd('res', db.res); }
+async function getSkin(){ const r = await MC.download(); if (window.GrugAfterSkin) GrugAfterSkin(); closeSkin(); toast('Saved ' + r.file, '#save'); visitAdd('dl'); visitAdd('res', db.res); }
 $('#save').addEventListener('click', openSkin);
 $('#skinX').addEventListener('click', closeSkin);
 $('#skinCard').addEventListener('click', e => { if (e.target === $('#skinCard')) closeSkin(); });

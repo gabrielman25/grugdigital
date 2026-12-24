@@ -84,7 +84,6 @@
   body.agent .g-btn,body.agent.flat .g-btn{background:var(--ag-raise);color:var(--ag-text);border:1px solid var(--ag-line);border-radius:10px;box-shadow:none;text-shadow:none;font-weight:600}
   body.agent .g-btn.g-btn--primary,body.agent.flat .g-btn.g-btn--primary{background:var(--ag-green);border-color:var(--ag-green);color:var(--ag-ink)}
   body.agent .g-btn.g-btn--ghost,body.agent.flat .g-btn.g-btn--ghost{background:transparent;border-color:var(--ag-line)}
-  body.agent .g-toast{background:var(--ag-raise);color:var(--ag-text);border:1px solid var(--ag-line);border-radius:10px;font-weight:600}
   body.agent #match{background:var(--ag-bg);color:var(--ag-text);border:1px solid var(--ag-line)}
 
   @media (max-width:820px){
