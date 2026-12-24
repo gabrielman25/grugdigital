@@ -12,11 +12,11 @@ export function pager({ el, round, root, tab, on, calm }) {
       return Array.from({ length: Math.ceil(tops.length / n) }, (_, i) => { const part = r.cloneNode(), s = seg.cloneNode(); s.append(...B.filter((_, k) => Math.floor(tops.indexOf(top[k]) / n) === i)); part.append(name.cloneNode(true), s); return part; }); });
     box.append(...rows);
     const high = new Map(rows.map(r => [r, r.offsetHeight]));
-    for (const r of rows) if (r === grid) { const B = [...grid.children]; for (let i = 0; i < B.length; i += per) { const g = el('div', { class: 'tm-designs', style: `grid-auto-rows:${tall - 8}px` }, ...B.slice(i, i + per)); now = null; add(g, Math.ceil(Math.min(per, B.length - i) / (per / lines)) * tall); } } else add(r, high.get(r));
+    for (const r of rows) if (r === grid) { const B = [...grid.children]; for (let i = 0; i < B.length; i += per) { const g = el('div', { class: grid.className, style: `grid-auto-rows:${tall - 8}px` }, ...B.slice(i, i + per)); now = null; add(g, Math.ceil(Math.min(per, B.length - i) / (per / lines)) * tall); } } else add(r, high.get(r));
     box.replaceChildren(...out); const n = out.length, there = out.findIndex(p => p.querySelector('.tm-design[aria-pressed=true]')), at = Math.min(n - 1, pages[tab()] ??= Math.max(0, there)); box.scrollTo({ left: at * W, behavior: 'instant' });
     const go = i => box.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * W, behavior: calm ? 'instant' : 'smooth' });
-    if (n > 1) $('.tm-dots').replaceChildren(round('arrow_left', 'Previous page', () => go(pages[tab()] - 1)), el('span', {}, ...out.map((_, i) => el('button', { type: 'button', onclick: () => go(i), 'aria-label': `Page ${i + 1} of ${n}`, 'aria-current': String(i === at), tabindex: '-1' }))), round('arrow_right', 'Next page', () => go(pages[tab()] + 1)));
+    if (n > 1) $('.tm-dots').replaceChildren(round('arrow_left', 'Previous page', () => go(pages[tab()] - 1)), n > 9 ? el('b', { class: 'tm-count g-num' }, `${at + 1} / ${n}`) : el('span', {}, ...out.map((_, i) => el('button', { type: 'button', onclick: () => go(i), 'aria-label': `Page ${i + 1} of ${n}`, 'aria-current': String(i === at), tabindex: '-1' }))), round('arrow_right', 'Next page', () => go(pages[tab()] + 1)));
   }
-  function turned() { const box = $('.tm-body'), i = Math.round(box.scrollLeft / Math.max(1, box.clientWidth)); if (!on() || i === pages[tab()]) return; pages[tab()] = i; [...$('.tm-dots').querySelectorAll('span button')].forEach((b, k) => b.setAttribute('aria-current', String(k === i))); }
+  function turned() { const box = $('.tm-body'), i = Math.round(box.scrollLeft / Math.max(1, box.clientWidth)); if (!on() || i === pages[tab()]) return; pages[tab()] = i; const c = $('.tm-count'); if (c) c.textContent = c.textContent.replace(/^\d+/, i + 1); [...$('.tm-dots').querySelectorAll('span button')].forEach((b, k) => b.setAttribute('aria-current', String(k === i))); }
   return { pages, deal, turned };
 }
