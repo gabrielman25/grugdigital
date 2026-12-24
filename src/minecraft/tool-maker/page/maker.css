@@ -5,11 +5,17 @@
 .tm-stage:active{cursor:grabbing}
 .tm-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 .is-flat .tm-gl{object-fit:contain;image-rendering:pixelated}
-.is-flat .tm-tr,.is-flat .tm-br{display:none}
-.tm-tl,.tm-tr,.tm-br{position:absolute;display:flex;gap:.4rem}
+.is-flat .tm-tr,.is-flat .tm-low{display:none}
+.tm-tl,.tm-tr,.tm-low{position:absolute;display:flex;gap:.4rem}
 .tm-tl{left:.75rem;top:.75rem;align-items:flex-start;flex-wrap:wrap;max-width:calc(100% - 4.5rem)}
 .tm-tr{right:.75rem;top:.75rem;flex-direction:column}
-.tm-br{right:.75rem;bottom:.75rem}
+/* along the bottom: how it is looked at, and the swing */
+.tm-low{left:.75rem;right:.75rem;bottom:.75rem;align-items:center;justify-content:center;pointer-events:none}
+.tm-low>*{pointer-events:auto}
+.tm-views button{display:flex;align-items:center;gap:.4rem;padding:0 .9rem;white-space:nowrap}
+.tm-views .g-icon{font-size:1.1rem}
+.tm .tm-swing{order:1;min-height:2.75rem;color:var(--g-on-accent)}
+.tm .tm-own{position:absolute;left:0;bottom:3.4rem;color:var(--g-text);text-decoration:none}
 .tm-pill{display:flex;gap:.15rem;padding:.2rem;border-radius:var(--g-r-pill);background:var(--g-surface)}
 .tm-pill button{min-width:2.6rem;min-height:2.35rem;border:0;border-radius:var(--g-r-pill);background:none;font-weight:700;font-size:var(--g-fs-sm);cursor:pointer}
 .tm-pill button[aria-pressed=true]{background:var(--g-accent);color:var(--g-on-accent)}
@@ -95,9 +101,13 @@
   .tm-stage .tm-ic{width:var(--b);height:var(--b)}
   .tm-tl{flex-direction:column}
   .tm-fx{width:var(--b);min-height:var(--b);height:var(--b);padding:0;justify-content:center}.tm-fx span{display:none}
-  .tm-br{left:.5rem;right:auto;bottom:.5rem;flex-direction:column}
+  .tm-low{left:.5rem;right:.5rem;bottom:.5rem;flex-wrap:wrap;justify-content:space-between}
+  .tm-views{order:2;width:100%}.tm-views button{flex:1 1 auto;justify-content:center;padding:0 .5rem;min-width:0}.tm-views .g-icon{display:none}
+  .tm .tm-own{position:static;width:auto;padding:0 .9rem 0 .75rem;font-size:var(--g-fs-xs)}
+  .tm .tm-swing{margin-left:auto;min-height:2.4rem;padding:0 1rem;font-size:var(--g-fs-sm)}
+  .tm .is-hand .tm-swing{margin-left:0}   /* the held item is on the right */
   .tm-tl{left:.5rem;top:.5rem}.tm-tr{right:.5rem;top:.5rem}
-  .tm-tl,.tm-tr,.tm-br{gap:.2rem}
+  .tm-tl,.tm-tr{gap:.2rem}
 }
 @media (max-width:420px){
   .tm-kinds,.tm-foot,.tm-body{padding-left:.75rem;padding-right:.75rem}
