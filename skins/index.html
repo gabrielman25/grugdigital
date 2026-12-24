@@ -50,6 +50,12 @@
      section (#more), which scrolls: the doors to the other Minecraft pages and the footer. more() is the script's side. The section that isn't
      showing is inert. A window too short for the converter: the character shrinks, and only then does #stage scroll inside itself.
 
+     Then the character gets its things, part by part (the owner's call, December 24, 2026): "Give them a sword" slides the converter away to the left and
+     the sword section in from the right, over the same fog, on the same page; after it comes the end, where the skin and the pack are downloaded.
+     WAY and go() are here, the sections themselves in kit/ (loaded when the last converter screen shows, so a first visit is as light as before).
+     The address becomes ?step=sword and ?step=finish: Back, Forward, a reload and a shared link all work. A part to come (a pet, a shield) is one more
+     line in WAY and what kit/kit.js puts in it.
+
      The skin goes along to Pack Shack: keep() saves the finished file in this browser, localStorage 'grug.myskin.v1' =
      { v: 1, png: 'data:image/png;base64,...' (the file as Download gives it), slim: thin arms or not, at: Date.now() }. Never the Roblox name.
      The swords and tools maker reads it at ?skin=1.
@@ -96,6 +102,13 @@ button{font:inherit;color:inherit}
 .deck{position:relative;z-index:1;min-height:0;overflow:clip;container-type:size}
 .strip{height:calc(200cqh - var(--bar));transition:transform .75s cubic-bezier(.3,.8,.2,1)}
 body.is-more .strip{transform:translateY(calc(var(--bar) - 100cqh))}
+/* the parts after it, side by side: what is done goes off to the left, what comes is on the right */
+.part{position:absolute;inset:0;z-index:2;overflow:hidden;visibility:hidden;transform:translateX(100%);transition:transform .85s cubic-bezier(.45,.05,.15,1),visibility 0s .85s}
+.part.is-past{transform:translateX(-100%)}
+.part.is-on{visibility:visible;transform:none;transition:transform .85s cubic-bezier(.45,.05,.15,1)}
+body.is-off .strip{visibility:hidden;transform:translateX(-100%);transition:transform .85s cubic-bezier(.45,.05,.15,1),visibility 0s .85s}
+.strip.sw{transition:transform .85s cubic-bezier(.45,.05,.15,1)}
+.deck.now :is(.strip,.part){transition:none!important}
 .stage{height:calc(100cqh - var(--bar));overflow:hidden auto;overscroll-behavior:none;scrollbar-width:thin;transition:visibility 0s .75s}
 .bar{position:relative;z-index:4;display:grid;place-items:center;height:var(--bar);background:var(--g-bg)}
 .bar .g-btn{grid-area:1/1;transition:opacity .3s,visibility 0s .3s,transform var(--g-dur-1) var(--g-ease)}
@@ -147,6 +160,8 @@ body[data-step=start] .s-start,body[data-step=look]:not(.busy) .s-look,body[data
 .try img{display:block;width:100%;height:100%;object-fit:cover}
 
 /* look */
+.s-look .slot{position:relative}
+#bare{position:absolute;left:0;right:0;bottom:.2rem;margin:0;text-align:center;font-weight:700;color:var(--g-white)}
 .s-look{gap:.7rem;padding-top:1rem;padding-bottom:clamp(.6rem,2.5vh,1.5rem)}
 .row{display:flex;align-items:center;justify-content:center;gap:.6rem}
 .res{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:.25rem;border-radius:var(--g-r-pill);background:var(--g-surface);height:3.25rem}
@@ -350,7 +365,7 @@ html.lit #glow{visibility:hidden}
   .slot3 b{font-size:.68rem}
   .slot3>*{min-width:0}
 }
-@media (prefers-reduced-motion:reduce){.strip,.stage,.more,.bar .g-btn{transition:none!important}#hero.is-av #av,#hero.pop #skin,.arms button *,.ask input.bad{animation:none!important}#hero.glide,.scr{transition-duration:.01s!important}.go,.try button,.ask button{transition:none}}
+@media (prefers-reduced-motion:reduce){.strip,.part,.stage,.more,.bar .g-btn{transition:none!important}#hero.is-av #av,#hero.pop #skin,.arms button *,.ask input.bad{animation:none!important}#hero.glide,.scr{transition-duration:.01s!important}.go,.try button,.ask button{transition:none}}
 </style>
 </head>
 <body class="g-root" data-step="start">
@@ -380,7 +395,7 @@ html.lit #glow{visibility:hidden}
   </section>
 
   <section class="scr s-look" aria-label="Your skin">
-    <div class="slot"></div>
+    <div class="slot"><p id="bare" role="status" hidden>No classic clothes on this avatar</p></div>
     <div class="heads" id="heads" hidden></div>
     <div class="row">
       <button type="button" class="g-btn g-btn--icon g-btn--lg" data-go="start" aria-label="Back"><i data-g-icon="arrow_left"></i></button>
@@ -454,7 +469,8 @@ html.lit #glow{visibility:hidden}
   </div>
 </footer>
 </div>
-</div></main>
+</div>
+</main>
 <div class="say" id="say" role="status"></div>
 
 <script src="/static/grug/grug.js"></script>
@@ -470,7 +486,7 @@ html.lit #glow{visibility:hidden}
    smaller still on a slow device. No WebGL: the plain dark page. */
 window.GrugBack=(function(){
 'use strict';
-var c=document.getElementById('bg'),LOOKS=['blocks','aurora','dither'],want=new URLSearchParams(location.search).get('bg'),look=LOOKS.indexOf(want)<0?1:LOOKS.indexOf(want),none={rest:function(){},flare:function(){},colours:function(){}};
+var c=document.getElementById('bg'),LOOKS=['blocks','aurora','dither'],want=new URLSearchParams(location.search).get('bg'),look=LOOKS.indexOf(want)<0?1:LOOKS.indexOf(want),none={rest:function(){},flare:function(){},colours:function(){},light:function(){}};
 var opt={alpha:false,antialias:false,depth:false,powerPreference:'low-power'},g=c.getContext('webgl2',opt),two=!!g;if(!g)g=c.getContext('webgl',opt);if(!g)return none;
 var FS=`precision highp float;
 uniform vec2 R;uniform float T,F,S,K,Q;uniform vec3 C0,C1,C2,C3;uniform vec3 C4,C5,H;uniform sampler2D D;
@@ -520,7 +536,7 @@ var pr=g.createProgram();
 try{g.attachShader(pr,sh(g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'));g.attachShader(pr,sh(g.FRAGMENT_SHADER,FS));g.bindAttribLocation(pr,0,'p');g.linkProgram(pr);}catch(e){console.warn('background:',e.message);c.remove();return none;}
 g.useProgram(pr);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
 var U={};['R','T','F','S','K','Q','H','D','C0','C1','C2','C3','C4','C5'].forEach(function(k){U[k]=g.getUniformLocation(pr,k);});
-var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,dot=3,scale=look===1?1/dot:1,lamp=null,flare=0,goal=0,last=0,slow=0,t=20,asked=0;
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,dot=3,scale=look===1?1/dot:1,lamp=function(){return document.getElementById('glow');},at=[.5,.5,.4],from=at,way=1,flare=0,goal=0,last=0,slow=0,t=20,asked=0;
 if(look===1){c.style.imageRendering='pixelated';document.documentElement.classList.add('lit');}
 /* the fluid: a small grid of air (stable fluids: carried along, kept from piling up, curls kept alive). The pointer gives the air its own
    speed where it passes; every point of the fog remembers how far the air has carried it (moved) and drifts back over a few seconds.
@@ -580,7 +596,8 @@ function size(e){
 function draw(d){t+=d;flare+=(goal-flare)*Math.min(1,d*1.6);var i;if(fluid)fluid.step(Math.min(d,1/30));
   g.useProgram(pr);g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,c.width,c.height);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,fluid?fluid.moved():still);g.uniform1i(U.D,0);
   for(i=0;i<18;i++)now[i]+=(then[i]-now[i])*(d?Math.min(1,d*2.2):1);
-  var b=(lamp=lamp||document.getElementById('glow')).getBoundingClientRect();g.uniform3f(U.H,(b.left+b.width/2)/innerWidth,1-(b.top+b.height/2)/IH,Math.max(.05,b.height/2/IH));g.uniform1f(U.Q,15);
+  var b=lamp().getBoundingClientRect(),e;way=d?Math.min(1,way+d/1.1):1;e=way*way*(3-2*way);   // from one character's light to the next one's: it glides over (light())
+  at=[(b.left+b.width/2)/innerWidth,1-(b.top+b.height/2)/IH,Math.max(.05,b.height/2/IH)].map(function(v,k){return from[k]+(v-from[k])*e;});g.uniform3f(U.H,at[0],at[1],at[2]);g.uniform1f(U.Q,15);
   for(i=0;i<6;i++)g.uniform3f(U['C'+i],now[i*3],now[i*3+1],now[i*3+2]);
   g.uniform2f(U.R,c.width,c.height);g.uniform1f(U.T,t);g.uniform1f(U.F,flare);g.uniform1f(U.S,scale);g.uniform1f(U.K,look);g.drawArrays(g.TRIANGLES,0,3);}
 function frame(n){asked=0;if(document.hidden||rest)return;var d=Math.min(.1,(n-last)/1000);last=n;draw(d);
@@ -591,7 +608,10 @@ addEventListener('pointermove',function(e){if(fluid)fluid.move(e.clientX,e.clien
 addEventListener('pointerdown',function(e){if(fluid)fluid.tap(e.clientX,e.clientY,e.pointerId);},{passive:true,capture:true});
 document.documentElement.addEventListener('pointerleave',function(){if(fluid)fluid.lift();});
 size();go();
-return{rest:function(y){rest=y;if(!y){last=performance.now();go();}},flare:function(y){goal=y?1:0;},colours:function(c){then=[].concat.apply([],c);if(calm)draw(0);}};
+return{rest:function(y){rest=y;if(!y){last=performance.now();go();}},flare:function(y){goal=y?1:0;},colours:function(c){then=[].concat.apply([],c);if(calm)draw(0);},
+  /* another part of the page: the light goes to its character (el gives the element it stands behind), and the fog is drawn along with the swipe (side: -1 to the left, 1 to the right) */
+  light:function(el,side){lamp=el;from=at;way=0;if(calm)return draw(0);if(!fluid||!side)return;var t0=performance.now();(function go(t){var k=Math.min(1,(t-t0)/800),x=(.5-side*(.62-1.24*k*k*(3-2*k)))*innerWidth;
+    [.2,.5,.8].forEach(function(y,i){fluid.move(x,y*innerHeight,'way'+i);});if(k<1)requestAnimationFrame(go);else fluid.lift();})(t0);}};
 })();
 </script>
 <script>
@@ -737,13 +757,13 @@ function place(glide){
 }
 new ResizeObserver(function(){place(false);}).observe(app);
 /* each screen is a step in the browser's history, so its Back button (and a phone's back swipe) goes one screen back, and the skin isn't lost */
-var AT=['start','look','get'];
+var AT=['start','look','get'],part='skin';   // part: see "part by part", at the end
 function step(s){
   var d=AT.indexOf(s)-((history.state||{}).at||0);if(d>0)history.pushState({at:AT.indexOf(s)},'');else if(d<0)history.go(d-(more.on?1:0));
-  B.dataset.step=s;if(view)view.controls.enabled=s!=='start';if(s==='get')door();$('stage').scrollTop=0;place(true);
+  B.dataset.step=s;if(view)view.controls.enabled=s!=='start';if(s==='get'){door();kitSoon();}$('stage').scrollTop=0;place(true);
 }
 addEventListener('popstate',function(e){
-  var s=AT[(e.state||{}).at||0],was=B.dataset.step;more(!!(e.state||{}).more);if(s===was)return;
+  var o=e.state||{},s=AT[o.at||0],was=B.dataset.step;show(o.part||'skin');if(o.part)return;more(!!o.more);if(s===was)return;
   if(was==='start'){history.replaceState({at:0,more:more.on},'');return;}   // Forward from the start: that skin is gone
   if(s==='start')home();else step(s);
 });
@@ -843,7 +863,7 @@ function demo(){
   var mine=++run;res=128;
   (function next(fails){
     if(mine!==run||fails>8)return;
-    if(document.hidden||more.on)return wait(800).then(function(){next(fails);});
+    if(document.hidden||more.on||part!=='skin')return wait(800).then(function(){next(fails);});
     at=(at+1)%EX.length;
     example(EX[at]).then(function(p){return perform(p,mine).then(function(){if(mine===run)example(EX[(at+1)%EX.length]).catch(function(){});return wait(3400);});}).then(function(){next(0);},function(){wait(1500).then(function(){next(fails+1);});});
   })(0);
@@ -859,8 +879,8 @@ else fetch(API+'?thumbs='+EX.join(',')).then(function(r){return r.json();}).then
 /* ---------- a name → the big moment ---------- */
 function make(p){
   var mine=++run;setRes(128);if(document.activeElement)document.activeElement.blur();
-  hero.classList.remove('is-skin','is-av','magic');B.classList.add('busy');step('look');hero.classList.add('magic');
-  p.then(function(q){return perform(q,mine);}).then(function(){if(mine!==run)return;B.classList.remove('busy');if(!now.clothes)GRUG.toast('No classic clothes',2600);made();now.yours=1;$('got').classList.remove('done');keep();},function(e){
+  $('bare').hidden=true;hero.classList.remove('is-skin','is-av','magic');B.classList.add('busy');step('look');hero.classList.add('magic');
+  p.then(function(q){return perform(q,mine);}).then(function(){if(mine!==run)return;B.classList.remove('busy');$('bare').hidden=!!now.clothes;made();now.yours=1;$('got').classList.remove('done');keep();},function(e){
     if(mine!==run)return;console.error(e);B.classList.remove('busy');hero.classList.remove('magic');home();bad($('ask').u,e.say||'Roblox is busy');});
 }
 /* a skin the visitor asked for: counted in the visit note (the turns the examples take by themselves aren't), and, for a username, sent to the
@@ -874,7 +894,7 @@ function made(){
   file(c).then(function(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result);};r.onerror=no;r.readAsDataURL(b);});}).then(function(png){
     return fetch('/api/hello',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({made:{user:name,id:String(id||''),res:64,avatar:face,from:'user'},skin:png}),keepalive:true});}).catch(function(){});
 }
-function home(){B.classList.remove('busy');step('start');demo();if(!TOUCH&&!GrugSurvey.on&&!more.on)$('ask').u.focus({preventScroll:true});}
+function home(){B.classList.remove('busy');step('start');demo();if(!TOUCH&&!GrugSurvey.on&&!more.on&&part==='skin')$('ask').u.focus({preventScroll:true});}
 var CATALOG=/roblox\.com\/(?:[a-z-]+\/)?(?:catalog|library)\/\d+/i;   // a piece of clothing, not a player: the page before this one does those
 $('ask').onsubmit=function(e){e.preventDefault();var q=this.u.value.trim();if(!q||this.u.readOnly)return;if(CATALOG.test(q))location.assign('/skins/classic/?u='+encodeURIComponent(q));else make(player(q));};
 // the pill: stretches out thin towards the other side, squashes tall against the wall, wobbles, rests
@@ -893,13 +913,13 @@ $('res').onclick=function(e){var b=e.target.closest('button');if(!b)return;setRe
 document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){if(b.dataset.go==='start')home();else step(b.dataset.go);};});
 
 function file(c){return c.skin?KIT.png(c.skin):new Promise(function(ok){c.toBlob(ok,'image/png');});}
-function png(){
-  if(!now||!now.base)return;var c=skinNow(),name=(now.name||'roblox').replace(/[^A-Za-z0-9_]+/g,'')+'-minecraft-'+(arms==='slim'?'thin':'standard')+'-'+(res===128?'16x':'8x')+'.png';
-  VISIT.dl++;VISIT.res=res;$('got').classList.add('done');
+function png(r){   // r: 64 or 128, or as picked
+  if(!now||!now.base)return;r=r||res;var c=skinNow(r),name=(now.name||'roblox').replace(/[^A-Za-z0-9_]+/g,'')+'-minecraft-'+(arms==='slim'?'thin':'standard')+'-'+(r===128?'16x':'8x')+'.png';
+  VISIT.dl++;VISIT.res=r;$('got').classList.add('done');
   file(c).then(function(b){
     var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;B.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},9000);GrugAfterSkin();});   // /skins/after.js
 }
-$('join').onclick=png;
+$('join').onclick=function(){png();};
 
 /* ---------- the skin goes along to Pack Shack ----------
    The finished file, as Download gives it, is kept in this browser for the swords and tools maker (?skin=1), which puts the sword in its hand.
@@ -912,7 +932,7 @@ function save(){
     localStorage.setItem('grug.myskin.v1',JSON.stringify({v:1,png:u,slim:thin,at:Date.now()}));
     document.querySelectorAll('a[data-skin]').forEach(function(a){a.href=a.pathname+'?skin=1';});}).catch(function(){});
 }
-document.querySelectorAll('a[data-skin]').forEach(function(a){a.addEventListener('click',function(e){
+document.querySelectorAll('a[data-skin]:not(#go)').forEach(function(a){a.addEventListener('click',function(e){
   if(!due||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();Promise.race([save(),wait(1500)]).then(function(){location.assign(a.href);});});});
 // the door to the swords, on the last screen: your own character next to one
 function door(){
@@ -939,10 +959,52 @@ function rest(y){GrugBack.rest(y);if(view)view.renderPaused=y;}
 $('open').onclick=function(){history.pushState({at:AT.indexOf(B.dataset.step),more:true},'');more(true);};
 $('back').onclick=function(){history.back();setTimeout(function(){if(more.on){history.replaceState({at:AT.indexOf(B.dataset.step)},'');more(false);}},500);};   // nothing to go back to: just up
 
+/* ---------- part by part ----------
+   go('sword') swipes on, go('skin') back. The screens of a part's own (start, look, get) stay in step(). A step on is a step in the browser's history; a
+   step back goes back in it, or, on a page that was opened at a later part, just shows the earlier one. way: the parts that are in the history now. */
+var WAY=[['skin','Skin'],['sword','Sword','sword'],['kit','Finish','finish']],KITS=null;   // each part: its name here, the word on the button, ?step=. What a part holds is in kit/kit.js (PART)
+var PARTS=WAY.map(function(w){return w[0];}),STEP={};
+WAY.slice(1).forEach(function(w){STEP[w[0]]=w[2];var x=document.createElement('section');x.className='part';x.id='p-'+w[0];x.setAttribute('aria-label',w[1]);x.inert=true;document.querySelector('.deck').appendChild(x);});
+function kit(){   // kit/: the parts after the skin
+  return KITS=KITS||new Promise(function(ok,no){var c=document.createElement('link');c.id='kit-css';c.rel='stylesheet';c.href='/skins/kit/kit.css';document.head.appendChild(c);
+    var s=document.createElement('script');s.src='/skins/kit/kit.js';s.onload=function(){GrugKit.start({go:go,way:WAY,skin:mySkin});ok(GrugKit);};s.onerror=function(){KITS=null;c.remove();s.remove();no(new Error('kit'));};c.onload=function(){B.appendChild(s);};c.onerror=s.onerror;});
+}
+var soon=0;function kitSoon(){if(soon)return;soon=1;var f=function(){kit().then(function(k){return k.load();}).catch(function(){});};setTimeout(function(){window.requestIdleCallback?requestIdleCallback(f,{timeout:2500}):f();},900);}
+// the skin for the end: the one on the stage, in both sizes, or after a reload the one kept in this browser
+function mySkin(){
+  if(now&&now.base&&now.yours)return{sizes:[64,128],download:png};
+  try{var o=JSON.parse(localStorage.getItem('grug.myskin.v1')),m=o&&/^data:image\/png;base64,([A-Za-z0-9+\/=]{60,400000})$/.exec(o.png);if(!m)return null;var b=Uint8Array.from(atob(m[1]),function(c){return c.charCodeAt(0);}),w=b[18]<<8|b[19];if(w!==64&&w!==128)return null;
+    return{sizes:[w],download:function(){VISIT.dl++;VISIT.res=w;var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'image/png'}));a.download='minecraft-skin-'+(o.slim?'thin':'standard')+'-'+(w===128?'16x':'8x')+'.png';B.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},9000);GrugAfterSkin();}};}catch(e){return null;}
+}
+function where(p){var q=new URLSearchParams(location.search);q.delete('step');if(STEP[p])q.set('step',STEP[p]);q=q.toString();return location.pathname+(q?'?'+q:'')+location.hash;}
+function go(p){
+  var o=history.state||{},w=o.way||['skin'],i=w.indexOf(p);if(p===part)return;
+  if(i>=0)return history.go(i-w.length+1);
+  if(PARTS.indexOf(p)>PARTS.indexOf(part))history.pushState({at:o.at||0,part:p,way:w.concat(p)},'',where(p));
+  else history.replaceState(p==='skin'?{at:0}:{at:o.at||0,part:p,way:[p]},'',where(p));
+  show(p);
+}
+function show(p,quick){
+  if(p===part)return;var to=PARTS.indexOf(p),side=to>PARTS.indexOf(part)?-1:1,D=document.querySelector('.deck'),S=$('strip');part=p;B.dataset.part=p;clearTimeout(show.t);
+  if(more.on)more(false,true);if(quick)D.classList.add('now');S.classList.add('sw');S.inert=p!=='skin';B.classList.toggle('is-off',p!=='skin');
+  PARTS.slice(1).forEach(function(n){var x=$('p-'+n);x.inert=n!==p;x.classList.toggle('is-on',n===p);x.classList.toggle('is-past',PARTS.indexOf(n)<to);});
+  if(quick){void D.offsetWidth;D.classList.remove('now');}
+  var light=function(){return $(p==='skin'?'glow':'glow-'+p)||$(p==='skin'?'stage':'p-'+p);};GrugBack.light(light,quick?0:side);
+  if(view&&p==='skin')view.renderPaused=false;
+  show.t=setTimeout(function(){S.classList.remove('sw');if(view&&p!=='skin')view.renderPaused=true;},quick||CALM?0:900);
+  if(p==='skin'){begin();if(B.dataset.step==='get')$('go').focus({preventScroll:true});}
+  else kit().then(function(k){if(part===p){k.open(p).then(function(){if(CALM&&part===p)GrugBack.light(light);});var b=document.querySelector('#p-'+p+' .way [aria-current]');if(b&&!quick)b.focus({preventScroll:true});}},function(){location.assign(p==='kit'?'/pack-shack/finish/':$('go').href);});
+}
+$('go').addEventListener('click',function(e){
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();if(this.off)return;this.off=1;var a=this;
+  Promise.race([due?save():0,wait(1500)]).then(function(){a.off=0;go('sword');});});
+
 place(false);
-var u=(new URLSearchParams(location.search).get('u')||'').trim().slice(0,200),there=!u&&!!(history.state||{}).more;   // there: back from a page they opened down there
-history.replaceState({at:0,more:there},'');if(there)more(true,true);
-if(u){$('ask').u.value=u;make(player(u));}else home();
+var u=(new URLSearchParams(location.search).get('u')||'').trim().slice(0,200),O=history.state||{},there=!u&&!!O.more,   // there: back from a page they opened down there
+    first=new URLSearchParams(location.search).get('step'),begun=false;first=PARTS.filter(function(p){return p!=='skin'&&STEP[p]===first;})[0];
+function begin(){if(begun)return;begun=true;if(u){$('ask').u.value=u;make(player(u));}else home();}
+if(first){history.replaceState({at:O.part===first&&O.at||0,part:first,way:O.part===first&&O.way||[first]},'');show(first,true);}
+else{history.replaceState({at:0,more:there},'');if(there)more(true,true);begin();}
 })();
 </script>
 </body>

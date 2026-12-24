@@ -1,6 +1,6 @@
 // A small stretch of blocky land under the player: plain colors made here, no picture of the game's. One mesh, drawn once a frame.
 import * as THREE from 'three';
-const LAND = { day: { sky: [168, 208, 236], grass: [126, 178, 92], tree: [122, 92, 66], leaf: [84, 140, 74] }, night: { sky: [27, 32, 50], grass: [52, 78, 62], tree: [58, 48, 48], leaf: [38, 62, 54] } };
+const LAND = { day: { sky: [168, 208, 236], grass: [126, 178, 92], tree: [122, 92, 66], leaf: [84, 140, 74] }, night: { sky: [27, 32, 50], grass: [52, 78, 62], tree: [58, 48, 48], leaf: [38, 62, 54] }, fog: { sky: [0, 0, 0], grass: [92, 138, 84], tree: [92, 74, 66], leaf: [66, 112, 74] } };
 const R = 26, noise = (x, z) => { let h = Math.imul(x + 97, 374761393) ^ Math.imul(z + 41, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 // flat where the player stands, low hills further out
 // and all the way behind the camera of the Player view, which stands to the front left
@@ -17,10 +17,10 @@ export function land() {
   }
   for (const [x, z] of TREES) { const h = high(x, z), a = x - .5, b = z - .5; box(a, h, b, a + 1, h + 4, b + 1, 1); box(a - 1, h + 3, b - 2, a + 2, h + 5, b + 3, 2); box(a - 2, h + 3, b - 1, a + 3, h + 5, b + 2, 2, .985); box(a - 1, h + 5, b, a + 2, h + 6, b + 1, 2); box(a, h + 5, b - 1, a + 1, h + 6, b + 2, 2, .985); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('tone', new THREE.Float32BufferAttribute(tone, 1)); g.setAttribute('kind', new THREE.Float32BufferAttribute(kind, 1)); g.setIndex(idx);
-  const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { sky: { value: new THREE.Vector3() }, c: { value: [0, 1, 2].map(() => new THREE.Vector3()) }, feet: { value: 0 } },
+  const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { sky: { value: new THREE.Vector3() }, c: { value: [0, 1, 2].map(() => new THREE.Vector3()) }, feet: { value: 0 }, fade: { value: new THREE.Vector3() }, open: { value: false } }, transparent: false,
     vertexShader: 'in float tone; in float kind; out vec3 at; out float l; flat out int k; void main() { at = position; l = tone; k = int(kind); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     // it fades into the sky before it ends, and a soft shadow lies under the player
-    fragmentShader: `precision highp float; in vec3 at; in float l; flat in int k; out vec4 o; uniform vec3 sky, c[3]; uniform float feet; void main() { float d = length(at.xz), s = feet * (1. - smoothstep(.18, .62, d)) * step(abs(at.y), .01); o = vec4(mix((k == 0 ? c[0] : k == 1 ? c[1] : c[2]) * l * (1. - .38 * s), sky, smoothstep(9., ${R - 2}., d)), 1.); }` });
+    fragmentShader: `precision highp float; in vec3 at; in float l; flat in int k; out vec4 o; uniform vec3 sky, c[3]; uniform float feet; uniform vec3 fade; uniform bool open; void main() { float d = length(at.xz), s = feet * (1. - smoothstep(.18, .62, d)) * step(abs(at.y), .01); vec3 c1 = (k == 0 ? c[0] : k == 1 ? c[1] : c[2]) * l * (1. - .38 * s); float f = smoothstep(fade.x, fade.y, length(at.xz - vec2(0., fade.z))); if (open && f >= 1.) discard; o = open ? vec4(c1 * (1. - f), 1. - f) : vec4(mix(c1, sky, f), 1.); }` });
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 0;
-  return { mesh, look(night, feet) { const L = LAND[night ? 'night' : 'day'], v = (u, a) => u.set(...a.map(n => n / 255)); v(m.uniforms.sky.value, L.sky); [L.grass, L.tree, L.leaf].forEach((a, i) => v(m.uniforms.c.value[i], a)); m.uniforms.feet.value = feet ? 1 : 0; } };
+  return { mesh, look(night, feet, mist) { m.uniforms.open.value = !!mist; m.uniforms.fade.value.set(...(mist || [9, R - 2]), ...(mist?.[2] == null ? [0] : [])); const L = LAND[mist ? 'fog' : night ? 'night' : 'day'], v = (u, a) => u.set(...a.map(n => n / 255)); v(m.uniforms.sky.value, L.sky); [L.grass, L.tree, L.leaf].forEach((a, i) => v(m.uniforms.c.value[i], a)); m.uniforms.feet.value = feet ? 1 : 0; } };
 }
