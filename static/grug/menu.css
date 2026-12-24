@@ -48,14 +48,16 @@
   .gm-top .g-logo{height:1.5rem}
   .gm-top .gm-social{gap:0}
 }
-/* the chatbot's button, next to them; where there is no room for its words, the icon alone */
+/* the chatbot's button, next to them; where there is no room for its words, her face alone */
 .g-nav-links .gm-chat{flex:none;margin-left:-.35rem}
 .g-nav-links .gm-chat{--_bg:var(--g-ink);--_fg:var(--g-white);--_bd:transparent}
-.gm-chat .g-icon{color:var(--g-lime);font-size:1.3em}
+/* the face is taller than the words but never makes the button taller */
+.gm-chat img{flex:none;width:1.65rem;height:1.65rem;margin:-.4rem 0 -.4rem -.4rem;border-radius:50%}
 .gm-chat b{font-weight:inherit}
 @media (max-width:820px){
   .g-nav-links .gm-chat{width:2.1rem;padding:0;justify-content:center}
   .gm-chat b{display:none}
+  .gm-chat img{margin:0}
 }
 @media (max-width:640px){.g-nav-links .gm-chat{margin-left:0}}
 /* small phones: everything closer together, then Gold as its icon alone, so the menu button is never pushed off */
@@ -63,7 +65,6 @@
   .g-nav{gap:.5rem}
   .g-nav>a>.g-logo{height:1.5rem}
   .g-nav .g-nav-links{gap:.5rem}
-  .g-nav .g-nav-links .g-btn.gm-chat .g-icon{display:block}
   /* a bar with one more button (My pack) keeps the logo's mark alone */
   .g-nav:has(.g-nav-links>button.g-btn--sm:not([hidden]))>a>.g-logo{width:1.5rem;overflow:hidden}
 }
