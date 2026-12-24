@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Packs the Grug Skins Chrome extension.
 
-  python3 src/roblox-ext/build.py                 → src/roblox-ext/dist/grug-skins-extension.zip
+  python3 src/roblox-ext/build.py                 → src/roblox-ext/dist/grug-skins-extension.zip, and the same file in
+                                                    static/roblox-ext/, where grugdigital.com/skins/ offers it
   python3 src/roblox-ext/build.py --site URL      → dist/test/ (a folder to Load unpacked) that talks to URL, e.g. a
                                                     branch preview, instead of grugdigital.com
   python3 src/roblox-ext/build.py --site URL --panel /skins/ext-draft/
@@ -64,4 +65,7 @@ else:
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as f:
         for n in FILES:
             f.writestr(zipfile.ZipInfo(n, (2026, 1, 1, 0, 0, 0)), (HERE / n).read_bytes(), zipfile.ZIP_DEFLATED)
+    served = HERE.parents[1] / 'static/roblox-ext' / z.name
+    served.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(z, served)
     print(z, version, z.stat().st_size, 'bytes')
