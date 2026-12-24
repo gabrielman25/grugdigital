@@ -371,7 +371,8 @@ export function makeHats(ctx) {
   const isOn = it => !!cur && cur.type === it.kind && cur.seed === it.design.seed;
 
   // ---------- pictures: her wearing it, put on and taken off again before a frame is drawn ----------
-  function shootBatch(items, shoot) { return items.map(it => { try { if (!sheet || !head) return null; put(it.design); const u = shoot(framing()); return u; } catch (e) { console.warn('hat picture', e); return null; } finally { try { put(cur); } catch (e) {} } }); }
+  function shootBatch(items, shoot) { return items.map(it => { const was = cur; try { if (!sheet || !head) return null; cur = it.design; put(it.design); const u = shoot(framing()); return u; } catch (e) { console.warn('hat picture', e); return null; } finally { cur = was; try { put(cur); } catch (e) {} } }); }   // while its picture is taken she wears it, so a closed one hides her ears
+
   function framing() {   // the hat and her face, whatever the hat's size
     head.updateWorldMatrix(true, true); const b = new THREE.Box3().setFromObject(worn.mesh), s = b.getSize(new THREE.Vector3()), hb = new THREE.Vector3(0, 0, 0).applyMatrix4(head.matrixWorld), top = b.max.y, low = Math.min(b.min.y, hb.y - 0.02);
     return { kind: 'hat', size: Math.max(0.5, (top - low) * 1.16, Math.max(s.x, s.z) * 1.04), up: (top + low) / 2 - hb.y };
