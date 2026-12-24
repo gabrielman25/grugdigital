@@ -164,7 +164,7 @@ let bareShade = null, bareShadeShort = null;   // the naked texture's painted sh
 // Every template first gets its panels' edge pixels filled from their neighbours: many templates leave the outermost
 // pixel of a panel see-through, which showed the skin as thin lines along the panel edges.
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const edgeCache = new WeakMap(), psxCache = new WeakMap(), n64Cache = new WeakMap();
+const edgeCache = new WeakMap(), psxHers = new WeakMap(), n64Cache = new WeakMap();
 function fixEdges(img) {
   if (edgeCache.has(img)) return edgeCache.get(img);
   const c = el('canvas', { width: 585, height: 559 }), x = c.getContext('2d');
@@ -189,13 +189,15 @@ function n64Of(img) {
   bx.imageSmoothingEnabled = true; bx.filter = 'blur(1.2px)'; bx.drawImage(c, 0, 0, 585, 559);
   n64Cache.set(img, big); return big;
 }
+const psxHis = new WeakMap();     // he is up to 2.5 times as wide: his clothes get the finer grain, and less of it
 function psxOf(img, by = 2) {
+  const psxCache = man.on ? psxHis : psxHers, G = man.on ? 0.6 : 1; if (man.on) by = 1;
   if (psxCache.has(img)) return psxCache.get(img);
   const w = Math.round(585 / by), h = Math.round(559 / by), c = el('canvas', { width: w, height: h }), x = c.getContext('2d', { willReadFrequently: true });
   x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, w, h);
   const d = x.getImageData(0, 0, w, h), a = d.data, STEP = 255 / 15;
   for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
-    const i = 4 * (yy * w + xx), t = (BAYER[(yy & 3) * 4 + (xx & 3)] + 0.5) / 16 - 0.5;
+    const i = 4 * (yy * w + xx), t = ((BAYER[(yy & 3) * 4 + (xx & 3)] + 0.5) / 16 - 0.5) * G;
     for (let k = 0; k < 3; k++) a[i + k] = Math.max(0, Math.min(255, Math.round(a[i + k] / STEP + t) * STEP));
     a[i + 3] = a[i + 3] < 128 ? 0 : 255;
   }
@@ -233,7 +235,8 @@ function featherSeams() {
       seamCtx.clearRect(0, 0, seamTmp.width, seamTmp.height);
       seamCtx.drawImage(atlas, x0 - pad, y - 4, w + 2 * pad, ROW + 8, 0, 0, w + 2 * pad, ROW + 8);
       seamOutCtx.clearRect(0, 0, w, ROW + 8);
-      seamOutCtx.filter = `blur(${SEAM_BLUR}px)`; seamOutCtx.drawImage(seamTmp, -pad, 0); seamOutCtx.filter = 'none';
+      if (man.on) { for (let i = -SEAM_BLUR; i <= SEAM_BLUR; i++) { seamOutCtx.globalAlpha = 1 / (i + SEAM_BLUR + 1); seamOutCtx.drawImage(seamTmp, i - pad, 0); } seamOutCtx.globalAlpha = 1; }
+      else { seamOutCtx.filter = `blur(${SEAM_BLUR}px)`; seamOutCtx.drawImage(seamTmp, -pad, 0); seamOutCtx.filter = 'none'; }
       seamOutCtx.globalCompositeOperation = 'destination-in'; seamOutCtx.fillStyle = seamMask; seamOutCtx.fillRect(0, 0, w, ROW + 8);
       seamOutCtx.globalCompositeOperation = 'source-over';
       actx.drawImage(seamOut, x0, y - 4);
@@ -243,7 +246,7 @@ function featherSeams() {
 function paintAtlas() {
   actx.clearRect(0, 0, AW, AH);
   actx.fillStyle = state.tone; actx.fillRect(0, 0, CLEAR_X, AH);              // bare skin under everything
-  const shade = state.shortTop ? bareShadeShort : bareShade;
+  const shade = man.on ? null : state.shortTop ? bareShadeShort : bareShade;
   if (shade) { actx.globalCompositeOperation = 'multiply'; actx.drawImage(shade, 0, 0); actx.globalCompositeOperation = 'source-over'; }
   bctx.clearRect(0, 0, AW, AH); bctx.drawImage(atlas, 0, 0);                 // the bare body, for the leg inside the bell bottoms
   const ch = state.shortTop ? 2 : 1;
@@ -267,7 +270,7 @@ function paintAtlas() {
     for (const [part, y, from, set, sides] of STRIPS) if (from === 'pants' && part.endsWith('leg')) drawStrip(mctx, look(state.pants), set, sides, y);
     fctx.drawImage(atlas, 0, 0); fctx.globalCompositeOperation = 'destination-in'; fctx.drawImage(maskCv, 0, 0); fctx.globalCompositeOperation = 'source-over'; }
   bareTex.needsUpdate = flareTex.needsUpdate = true;
-  showFlare();
+  showFlare(); manForms();
   if (clothes) clothes.sync();
   neckSkin.value.set(state.tone);
   const topOn = state.shirt && !state.braOnly;
@@ -317,6 +320,10 @@ root.traverse(o => { if (o.isBone) bones[o.name] = o;
   if (o.isSkinnedMesh) { const n = o.material.name; if (n === 'Foot') foot = o; else if (n === 'SandalSole') sole = o; else if (n === 'SandalStrap') strap = o; else if (n === 'ShirtPanel') panel = o; else if (n === 'Shoe') shoe = o; else if (n === 'Flare') flareM = o; else body = o; } });
 const B = n => bones[n.replace(/[.\[\]:\/]/g, '')];       // GLTFLoader strips '.' from names
 const bodyParts = [body, foot, sole, strap, panel, shoe, flareM].filter(Boolean), sandalParts = [sole, strap].filter(Boolean);
+const man = await (await import('./man.js')).makeMan({ THREE, parts: bodyParts, body });   // him (man.js): the same body file, his own skin, shape keys and joints
+const manU = { lit: { value: 0 }, formK: { value: new THREE.Vector2() }, legC: { value: new THREE.Vector4(0.148, 0, -0.148, 0) } };
+const formTex = new THREE.Texture(), formImg = await Promise.all(['./man-forms.png', './man-forms-short.png'].map(loadImg)); Object.assign(formTex, { image: formImg[1], flipY: false, channel: 2, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4, needsUpdate: true });   // the lines of his chest, stomach and back (the strips' two layouts)
+const manForms = () => { const im = formImg[state.shortTop ? 1 : 0]; if (formTex.image !== im) { formTex.image = im; formTex.needsUpdate = true; } manU.formK.value.set(...(man.on ? man.forms() : [0, 0])); };
 { const img = await loadImg('./foot.png');   // the owner's drawing itself (the copy inside the .glb was converted to linear colour on export)
   const c = el('canvas', { width: img.width, height: img.height });
   footCtx = c.getContext('2d', { willReadFrequently: true }); footCtx.drawImage(img, 0, 0); footSrc = footCtx.getImageData(0, 0, c.width, c.height);
@@ -330,9 +337,9 @@ body.material = new THREE.MeshToonMaterial({ map: atlasTex, gradientMap: ramp, a
 body.material.onBeforeCompile = sh => {
   legShrink(sh); coverShader(sh);
   sh.uniforms.neckSkin = neckSkin; sh.uniforms.hemY = hemU.y; sh.uniforms.hemOn = hemU.on; sh.uniforms.topOn = hemU.top;
-  sh.uniforms.flareOn = flareU.flareOn; sh.uniforms.flareTop = flareU.flareTop; sh.uniforms.bareMap = flareU.bareMap; sh.uniforms.covMap = { value: covTex };
+  sh.uniforms.flareOn = flareU.flareOn; sh.uniforms.flareTop = flareU.flareTop; sh.uniforms.bareMap = flareU.bareMap; sh.uniforms.covMap = { value: covTex }; sh.uniforms.manLit = manU.lit; sh.uniforms.formK = manU.formK; sh.uniforms.formMap = { value: formTex };
   sh.vertexShader = 'varying vec3 vRest;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
-  sh.fragmentShader = 'varying vec3 vRest;\nuniform vec3 neckSkin;\nuniform float hemY, hemOn, topOn, flareOn, flareTop;\nuniform sampler2D bareMap, covMap;\n' + sh.fragmentShader
+  sh.fragmentShader = 'varying vec3 vRest;\nuniform vec3 neckSkin;\nuniform float hemY, hemOn, topOn, flareOn, flareTop, manLit;\nuniform vec2 formK;\nuniform sampler2D formMap;\nuniform sampler2D bareMap, covMap;\n' + sh.fragmentShader
     .replace('#include <map_fragment>', `#include <map_fragment>
     // clothes are drawn flat; bare skin (no clothes drawn there) is lit like her feet, hands and head, so it all matches
     bool cloth = vMapUv.x < ${(SKIN_X / AW).toFixed(5)} && texture2D(covMap, vMapUv).a > 0.5;
@@ -348,8 +355,9 @@ body.material.onBeforeCompile = sh => {
       float dy = vRest.y - hemY, hw = fwidth(vRest.y) * 1.5;
       if (dy > -hw && dy < hw * 0.35) diffuseColor.rgb = vec3(0.012, 0.010, 0.009);
       else if (dy < 0.0 && dy > -0.025) diffuseColor.rgb *= mix(0.72, 1.0, smoothstep(0.0, 0.025, -dy));
-    }`)
-    .replace('#include <opaque_fragment>', 'if (cloth) outgoingLight = diffuseColor.rgb;\n#include <opaque_fragment>');
+    }
+    if (formK.y > 0.0 && vMapUv.x < 0.963) { vec2 fm = texture2D(formMap, vMapUv).rg; diffuseColor.rgb *= cloth ? vec3(1.0 - 0.68 * min(1.0, fm.r * formK.x)) : mix(vec3(1.0), vec3(0.62, 0.46, 0.40), min(1.0, fm.g * formK.y)); }   // his chest, stomach and back`)
+    .replace('#include <opaque_fragment>', 'if (cloth) outgoingLight = mix(diffuseColor.rgb, min(outgoingLight, diffuseColor.rgb * 1.04), manLit);\n#include <opaque_fragment>');
 };
 try { [bareShade, bareShadeShort] = await Promise.all([loadImg('./bare-shading.png'), loadImg('./bare-shading-short.png')]); } catch (e) { console.warn('bare shading', e); }
 if (panel) panel.material = body.material;   // the bust's shirt layer: same atlas, shown only with a top on
@@ -407,15 +415,15 @@ if (flareM) {
   // the leg's line for each side, and the hem's height, from the tube itself
   const P = flareM.geometry.attributes.position, sum = { L: [0, 0, 0], R: [0, 0, 0] }; let low = 1;
   for (let i = 0; i < P.count; i++) { const x = P.getX(i), k = x > 0 ? 'L' : 'R'; sum[k][0] += x; sum[k][1] += P.getZ(i); sum[k][2]++; low = Math.min(low, P.getY(i)); }
-  flareU.flareC.value.set(sum.L[0] / sum.L[2], sum.L[1] / sum.L[2], sum.R[0] / sum.R[2], sum.R[1] / sum.R[2]); flareU.flareLow.value = low;
+  flareU.flareC.value.set(sum.L[0] / sum.L[2], sum.L[1] / sum.L[2], sum.R[0] / sum.R[2], sum.R[1] / sum.R[2]); flareU.flareLow.value = low; manU.legC.value.copy(flareU.flareC.value);
 }
 // inside the tube the bare leg is drawn 8 mm slimmer, so no slider or pose pushes the calf out through it (below the hem
 // it eases back to its own size; above, where the thigh shows the same pants as the tube, nothing changes)
 function legShrink(sh) {
-  for (const k of ['flareOn', 'flareTop', 'flareHem', 'flareC']) sh.uniforms[k] = flareU[k];
-  sh.vertexShader = 'uniform float flareOn, flareTop, flareHem;\nuniform vec4 flareC;\n' + sh.vertexShader.replace('#include <morphtarget_vertex>', `#include <morphtarget_vertex>
+  for (const k of ['flareOn', 'flareTop', 'flareHem']) sh.uniforms[k] = flareU[k]; sh.uniforms.legC = manU.legC;
+  sh.vertexShader = 'uniform float flareOn, flareTop, flareHem;\nuniform vec4 legC;\n' + sh.vertexShader.replace('#include <morphtarget_vertex>', `#include <morphtarget_vertex>
   if (flareOn > 0.5 && abs(position.x) > 0.02 && abs(position.x) < 0.4 && position.y < flareTop) {
-    vec2 c = position.x > 0.0 ? flareC.xy : flareC.zw; vec2 d = transformed.xz - c; float L = length(d);
+    vec2 c = position.x > 0.0 ? legC.xy : legC.zw; vec2 d = transformed.xz - c; float L = length(d);
     float w = smoothstep(0.0, 0.05, flareTop - 0.04 - position.y) * smoothstep(flareHem - 0.04, flareHem + 0.01, position.y);
     if (L > 0.012) transformed.xz -= d / L * (0.008 + 0.006 * max(0.0, -d.y / L)) * w; }
   // the leg's open bottom edge reaches down into the foot, each vertex as far as the foot under it needs (aLegDrop)
@@ -532,7 +540,7 @@ for (const m of bodyParts) {
 root.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
 // the bust's shirt panel: with a top on, the shirt spans from the bust down instead of being painted onto it (with the
 // ShirtDrape shape softening the crease); hidden with no top, or with only a bra (made clothes)
-function showPanel() { if (!panel || !panel.userData.outline) return; const on = !!state.shirt && !state.braOnly; panel.visible = on; panel.userData.outline.visible = on && outlineOn; }
+function showPanel() { if (!panel || !panel.userData.outline) return; const on = !!state.shirt && !state.braOnly && !man.on; panel.visible = on; panel.userData.outline.visible = on && outlineOn; }
 // footwear: 'none', 'sandals' (footbed + strap), or a shoe from SHOES (footbed + the shell)
 const SHOES = {   // cut: the shell's top (m, rest pose); puff: how far out; colours: upper, sole, cuff
   boots: { cut: null, puff: 0.005, upper: '#3b2418', sole: '#1F1A17', band: 0.03 },
@@ -592,6 +600,7 @@ const ARM_K = { bustOut: 0.10, hipsOut: 0.16, bellyOut: 0.06, hipsIn: 0.07, bust
 const play = { on: false, x: 0, z: 0, y: 0, vy: 0 };   // play mode (walk her round the backdrop): where she is on the floor
 const pose = { yaw0: 0, relaxed: true, clip: 'idle', t: 0, speed: 1, playing: true, loop: true, hands: 1, custom: false, get walking() { return this.clip === 'walk'; } };
 function armsDownAngle() {
+  if (man.on) return man.hang() - (clothes ? clothes.armsOut() : 0) - (roxy ? roxy.armsOut() : 0) - ARM_K.handOut * Math.max(0, pose.hands - 1);
   const hi = mi('Hips') - 1.25 * mi('HipsSlim'), bu = mi('Bust') - mi('BustFlat'), be = mi('Belly');
   return 1.05 - (clothes ? clothes.armsOut() : 0) - (roxy ? roxy.armsOut() : 0) - ARM_K.bustOut * Math.max(0, bu) - ARM_K.hipsOut * Math.max(0, hi) - ARM_K.bellyOut * Math.max(0, be)
     + ARM_K.hipsIn * Math.max(0, -hi) + ARM_K.bustIn * Math.max(0, -bu) + ARM_K.bellyIn * Math.max(0, -be) - ARM_K.handOut * Math.max(0, pose.hands - 1);
@@ -686,7 +695,7 @@ const censor = (() => {
     for (const i of crotchI) { morphed(body, i, v); if (v.y > ya - 0.01 && v.y < ya + 0.11 && v.z > cz) cz = v.z; }
     put(crotch, toHips, new THREE.Vector3(0, ya + 0.045, cz + 0.012), 0.16, 0.10);
   }
-  function show() { bust.visible = (!state.shirt || !!(state.braOnly && state.underOff)) && !(roxy && roxy.covers('top')); crotch.visible = (!state.pants || !!(state.briefsOnly && state.underOff && state.pants)) && !(roxy && roxy.covers('bottom')); }
+  function show() { bust.visible = !man.on && (!state.shirt || !!(state.braOnly && state.underOff)) && !(roxy && roxy.covers('top')); crotch.visible = (!state.pants || !!(state.briefsOnly && state.underOff && state.pants)) && !(roxy && roxy.covers('bottom')); }
   return { place, show, bust, crotch };
 })();
 // The elbow is a hinge in the arm's own frame: it only bends the natural way (forearm toward the front when the arm hangs)
@@ -998,6 +1007,7 @@ const REACT = {
     arm('L', D - 0.4, 0.6, 2.0, 0.4); arm('R', D - 0.4, 0.6, 2.0, 0.4);   // hands together under her chin
   } },
 };
+(await import('./man-moves.js')).manMoves({ man, CLIPS, B, R, arm, leg, qx, qy, qz, mul, seg, sm, TAU, FLOOR, root });   // his own walk, run, jump…
 const react = { kind: null, t: 0, on: false, shooting: false };
 function reactTo(kind) {
   if (!react.on || play.on || pose.custom || !REACT[kind]) return;
@@ -1032,6 +1042,7 @@ function animate() {
 }
 function animateFull() {
   root.rotation.order = 'YXZ'; root.scale.set(1, 1, 1);
+  man.sync(); if (man.on) manSun();
   censor.place(); censor.show();
   { const c = CLIPS[pose.clip], pp = c ? (c.loop || pose.t < c.dur ? (pose.t % c.dur) / c.dur : 1) : 0;
     root.rotation.x = pose.custom && pose.held ? pose.held.pitch || 0 : c && c.pitch ? c.pitch(pp) : 0;
@@ -1040,7 +1051,7 @@ function animateFull() {
   root.getWorldQuaternion(rq);
   for (const n of ['hand.L', 'hand.R']) B(n).scale.setScalar(pose.hands);
   setMorph('SandalPlatform', state.sandals ? sandal.platform : 0);
-  setMorph('ShirtDrape', state.shirt && !state.braOnly ? drape.k * Math.max(0, 1 - mi('BustFlat')) : 0);
+  setMorph('ShirtDrape', state.shirt && !state.braOnly && !man.on ? drape.k * Math.max(0, 1 - mi('BustFlat')) : 0);
   if (pose.custom) { if (pose.held && pose.held.y !== undefined) root.position.y = pose.held.y; else ground(0); return; }
   if (BAKE[pose.clip] && !baking) { const c = CLIPS[pose.clip]; playBaked(pose.clip, pose.t < c.dur ? (pose.t % c.dur) / c.dur : 1); return; }
   for (const n of ANIM) B(n).quaternion.copy(rest[B(n).name]);
@@ -1230,8 +1241,8 @@ const painted = () => {
   const id = i => { if (!i) return ''; if (!paintIds.has(i)) paintIds.set(i, ++paintN); return paintIds.get(i); };
   return { key: 's' + id(s) + 'p' + id(p) + state.shortTop, sample() { const d = cctx.getImageData(0, 0, AW, AH).data, U = body.geometry.attributes[state.shortTop ? 'uv2' : 'uv1']; return i => { const x = Math.min(AW - 1, Math.max(0, Math.round(U.getX(i) * AW))), y = Math.min(AH - 1, Math.max(0, Math.round(U.getY(i) * AH))); if (!(y < 408 ? s : p) || x >= SKIN_X) return 0; return d[(y * AW + x) * 4 + 3] > 128 ? 1 : 0; }; } };
 };
-roxy = makeRoxy3D({ painted, flare: flareM, onChange: () => { stopLast = null; clothes.vis(); clothes.reshape(); }, THREE, body, panel, B, ramp, outlineMat, OUTLINE, state, AW, CLEAR_X, outlineOn: () => outlineOn, influencesOf: sliderInfluences });
-flat2d = makeFlat2D({ THREE, body, panel, state, influencesOf: sliderInfluences, sliders: () => roxy.meta().sliders, SKIN_X, AW, AH });
+roxy = makeRoxy3D({ man, painted, flare: flareM, onChange: () => { stopLast = null; clothes.vis(); clothes.reshape(); }, THREE, body, panel, B, ramp, outlineMat, OUTLINE, state, AW, CLEAR_X, outlineOn: () => outlineOn, influencesOf: sliderInfluences });
+flat2d = makeFlat2D({ man, THREE, body, panel, state, influencesOf: sliderInfluences, sliders: () => roxy.meta().sliders, SKIN_X, AW, AH });
 rcat = makeRoxy({ fine: i => fineImgs.add(i), state, clothes, r3d: roxy, loadImg, paintAtlas, wardClear: k => WARD.clear && WARD.clear(k), setLegs: o => clothesCtx.setLegs(o), setShoes: o => clothesCtx.setShoes(o), getShoes: () => clothesCtx.getShoes() });
 clothes.buildUI($('#madeClothes'));
 const rmake = makeRoxyMaker({ rcat, kimiland: rcat.KIMILAND, famOf: h => clothes.catalog.swatchOf(clothes.catalog.famOf(h)) }); rcat.remake = rmake.remake;
@@ -1251,11 +1262,13 @@ const headwear = makeHeadwear({ gear: () => gear, hats: () => hats, frame: () =>
 gear = makeGear({ heads: () => heads, ears: () => ears, THREE, soft, ramp, outlineMat, OUTLINE, el, state, body, root, B, pose, morphed, getFrame: () => { try { return W; } catch (e) { return null; } }, hats: () => hats, roxy: () => roxy, sword: () => sword, AW, CLEAR_X, renderer: () => renderer, moreGear: [headwear.kinds, ], rebuild: () => rebuild(), redone: () => catalog && catalog.drawWearing(), outlineOn: () => outlineOn });
 headwear.join(gear);
 { const host = el('div'); $('#swordRow').parentNode.before(host); gear.buildUI(host, slider, pills); }
-catalog = makeCatalog({ gear: () => gear, hats: () => hats, maker: rmake, roxy: rcat, snap: () => ({ c: clothes.snapshot(), rx: Object.assign({}, state.rx), w: roxy.worn() }), unsnap: async (S, slot) => { S = onlySlot(S, slot); clothes.restore(S.c, slot); if (['shoes', 'anklets'].includes(slot)) return; Object.assign(state.rx, S.rx); for (const s of ['bottom', 'top', 'jacket']) if (JSON.stringify(roxy.worn()[s]) !== JSON.stringify(S.w[s])) await roxy.wear(s, S.w[s]); }, schedule, state: () => state, shootNow: k => shootNow(k), swordHeld: () => sword.held(), studioSet: o => studioSet(o), heads: () => heads, studioGet: () => S && S.get(), studioOpts: () => opts, el, $, clothes, toast, shootBatch: items => shootBatch(items), shootPose: (c, p) => shootPose(c, p), shootBlanks: k => shootBlanks(k), clips: () => CLIPS, pickClip: id => animUI.pick(id), currentClip: () => pose.clip, setSlider, sliders: () => SLIDERS, rebuild: () => rebuild(), getFrame: () => { try { return W; } catch (e) { return null; } } });
+const himPage = (await import('./man-page.js')).makeManPage({ man, setMan, manShape: () => manShape(), el, $, slider, setSlider, exportLook, importLook, studioSet: o => studioSet(o), studioOpts: () => opts, syncHeadUI: () => syncHeadUI(), catalog: () => catalog, refit: () => { if (roxy && roxy.refit) roxy.refit(); }, bareShoes: () => { state.shoeColor = {}; state.solePicked = false; }, still: () => { renderer.render(scene, camera); return renderer.domElement; },
+  setMorphRows: (keys, on) => { for (const k of keys) if (SLIDERS[k]) SLIDERS[k].closest('.wb-row').style.display = on ? '' : 'none'; } });      // the Her | Him switch, his sliders, his part of the file
+catalog = makeCatalog({ him: himPage, gear: () => gear, hats: () => hats, maker: rmake, roxy: rcat, snap: () => ({ c: clothes.snapshot(), rx: Object.assign({}, state.rx), w: roxy.worn() }), unsnap: async (S, slot) => { S = onlySlot(S, slot); clothes.restore(S.c, slot); if (['shoes', 'anklets'].includes(slot)) return; Object.assign(state.rx, S.rx); for (const s of ['bottom', 'top', 'jacket']) if (JSON.stringify(roxy.worn()[s]) !== JSON.stringify(S.w[s])) await roxy.wear(s, S.w[s]); }, schedule, state: () => state, shootNow: k => shootNow(k), swordHeld: () => sword.held(), studioSet: o => studioSet(o), heads: () => heads, studioGet: () => S && S.get(), studioOpts: () => opts, el, $, clothes, toast, shootBatch: items => shootBatch(items), shootPose: (c, p) => shootPose(c, p), shootBlanks: k => shootBlanks(k), clips: () => CLIPS, pickClip: id => animUI.pick(id), currentClip: () => pose.clip, setSlider, sliders: () => SLIDERS, rebuild: () => rebuild(), getFrame: () => { try { return W; } catch (e) { return null; } } });
 catalog.onTab('all');
 sword = makeSword({ THREE, body, B, pose });
 { const h = sword.held; sword.held = () => h() || !!(gear && gear.swordInHand()); }   // the sword moves count for the new swords too
-{ const host = $('#swordRow'); if (host) pills(host, [['hand', 'In her hand'], ['back', 'On her back']], sword.inHand() ? 'hand' : 'back', v => sword.setHand(v === 'hand')); }
+{ const host = $('#swordRow'); if (host) pills(host, [['hand', 'In hand'], ['back', 'On the back']], sword.inHand() ? 'hand' : 'back', v => sword.setHand(v === 'hand')); }
 fitPieces = makeFitPieces({ THREE, state, body, B, root, morphed, ramp, outlineMat, OUTLINE, soft, styleTree, AW, CLEAR_X,
   getFrame: () => { try { return W; } catch (e) { return null; } }, torsoFit: () => torsoA.fit, outlineOn: () => outlineOn, rebuild: () => rebuild() });
 const shortBtn = pills($('#shortToggle'), [['on', 'Short top, high pants']], state.shortTop ? 'on' : null, (v, on) => { state.shortTop = on; paintAtlas(); }, true)[0];
@@ -1394,27 +1407,28 @@ function shootIn(fr) {
   scene.background = thumbBg; scene.fog = null; floor.visible = true; if (backdrop) backdrop.group.visible = false;
   // what to frame: a centre and a size (metres), and the view's turn and tilt
   const neck = wpos('neck'), hips = wpos('hips'), kneeY = (wpos('lower_leg.L').y + wpos('lower_leg.R').y) / 2, fL = wpos('foot.L'), fR = wpos('foot.R');
-  const top = neck.y + 0.05, hemOf = len => Math.max(0.12, (state.shortTop ? 1.10 : 0.875) - (0.22 + (len ?? 0.5) * ((state.shortTop ? 1.10 : 0.875) - 0.18)));
+  const waist0 = state.shortTop ? 1.10 : 0.875, wk = man.on ? man.waist(waist0) / waist0 : 1, mz = man.on ? man.size() : 1, wide = man.on ? 1 + 0.45 * man.v.build / 100 : 1;     // his waist, his size, how much wider than tall
+  const top = neck.y + 0.05 * mz, hemOf = len => wk * Math.max(0.12, waist0 - (0.22 + (len ?? 0.5) * (waist0 - 0.18)));
   let c, size, yaw = 0.5, pitch = 0.1;
-  if (fr.kind === 'top') { c = new THREE.Vector3(0, (top + hips.y + 0.1) / 2, 0.02); size = (top - hips.y) * 1.75; }
-  else if (fr.kind === 'dress') { const lo = hemOf(fr.len); c = new THREE.Vector3(0, (top + lo) / 2, 0.02); size = (top - lo) * 1.2 + 0.15; }
+  if (fr.kind === 'top') { c = new THREE.Vector3(0, (top + hips.y + 0.1) / 2, 0.02); size = (top - hips.y) * 1.75 * wide; }
+  else if (fr.kind === 'dress') { const lo = hemOf(fr.len); c = new THREE.Vector3(0, (top + lo) / 2, 0.02); size = (top - lo) * 1.2 * wide + 0.15; }
   else if (fr.kind === 'skirt') { const lo = hemOf(fr.len); c = new THREE.Vector3(0, (hips.y + 0.25 + lo) / 2, 0.02); size = (hips.y + 0.25 - lo) * 1.25 + 0.12; }
   else if (fr.kind === 'thighs') { c = new THREE.Vector3(0, (hips.y + 0.2 + kneeY) / 2, 0.02); size = (hips.y + 0.2 - kneeY) * 1.35; }
   else if (fr.kind === 'legs') { c = new THREE.Vector3(0, (hips.y + 0.2) / 2, 0.02); size = (hips.y + 0.2) * 1.12; }
-  else if (fr.kind === 'feet') { c = new THREE.Vector3((fL.x + fR.x) / 2, 0.09, (fL.z + fR.z) / 2 + 0.05); size = Math.abs(fL.x - fR.x) + 0.42; pitch = 0.32; yaw = 0.55; }
+  else if (fr.kind === 'feet') { c = new THREE.Vector3((fL.x + fR.x) / 2, 0.09, (fL.z + fR.z) / 2 + 0.05); size = Math.abs(fL.x - fR.x) + 0.42 * mz; pitch = 0.32; yaw = 0.55; }
   else if (fr.kind === 'ankles') { c = new THREE.Vector3((fL.x + fR.x) / 2, 0.11, (fL.z + fR.z) / 2 + 0.03); size = Math.abs(fL.x - fR.x) + 0.3; pitch = 0.25; }
   else if (fr.kind === 'charm' && fr.obj) {   // square on to the charm, whichever way it hangs
     root.updateMatrixWorld(true); if (fr.prep) fr.prep(); c = fr.obj.getWorldPosition(new THREE.Vector3()); size = 0.095; pitch = 0.05;
     const n = new THREE.Vector3(0, 0, 1).applyQuaternion(fr.obj.getWorldQuaternion(new THREE.Quaternion()));
     if (n.x * c.x + n.z * c.z < 0) n.negate(); yaw = Math.atan2(n.x, n.z); pitch = Math.asin(Math.max(-0.6, Math.min(0.6, n.y))); }
   else if (fr.kind === 'gear') { c = fr.at.clone(); size = fr.size; yaw = fr.yaw; pitch = fr.pitch; }
-  else if (fr.kind === 'hat') { c = wpos('head'); c.y += fr.up; c.z += 0.02; size = fr.size; yaw = 0.5; pitch = 0.04; }
-  else if (fr.kind === 'crown') { const h = wpos('head'); c = new THREE.Vector3(h.x, h.y + 0.17, h.z + 0.03); size = 0.84; yaw = 0.6; }   // what sits on her head, whole
-  else if (fr.kind === 'head') { const h = wpos('head'); c = new THREE.Vector3(h.x, h.y + 0.1, h.z + 0.03); size = 0.62; yaw = 0.45; }
+  else if (fr.kind === 'hat') { c = wpos('head'); c.y += fr.up * man.head(); c.z += 0.02; size = fr.size * man.head(); yaw = 0.5; pitch = 0.04; }
+  else if (fr.kind === 'crown') { const h = wpos('head'); c = new THREE.Vector3(h.x, h.y + 0.17 * man.head(), h.z + 0.03); size = 0.84 * man.head(); yaw = 0.6; }   // what sits on her head, whole
+  else if (fr.kind === 'head') { const h = wpos('head'); c = new THREE.Vector3(h.x, h.y + 0.1 * man.head(), h.z + 0.03); size = 0.62 * man.head(); yaw = 0.45; }
   else if (fr.kind === 'full') {   // the whole of her, wherever the pose put her (a jump, lying down)
     const b = new THREE.Box3(); for (const n of ['head', 'hand.L', 'hand.R', 'foot.L', 'foot.R', 'hips', 'toes.L', 'toes.R']) b.expandByPoint(wpos(n));
-    b.expandByScalar(0.18); b.max.y += 0.15; c = b.getCenter(new THREE.Vector3()); const sz = b.getSize(new THREE.Vector3()); size = Math.max(sz.x, sz.y, sz.z) * 1.05; yaw = 0.6; pitch = 0.12; }
-  else { c = new THREE.Vector3(0, (state.shortTop ? 1.10 : 0.875) - 0.06, 0.05); size = 0.62; yaw = 0.7; }
+    b.expandByScalar(0.18 * mz * wide); b.max.y += 0.15; c = b.getCenter(new THREE.Vector3()); const sz = b.getSize(new THREE.Vector3()); size = Math.max(sz.x, sz.y, sz.z) * 1.05; yaw = 0.6; pitch = 0.12; }
+  else { c = new THREE.Vector3(0, (waist0 - 0.06) * wk, 0.05 * mz); size = 0.62 * mz; yaw = 0.7; }
   const d = size / 2 / Math.tan(THREE.MathUtils.degToRad(thumbCam.fov / 2)) * 1.08;
   thumbCam.position.set(c.x + Math.sin(yaw) * Math.cos(pitch) * d, c.y + Math.sin(pitch) * d, c.z + Math.cos(yaw) * Math.cos(pitch) * d); thumbCam.lookAt(c);
   const sunWas = sun.position.clone(); sun.position.set(2.5, 4, 3);
@@ -1471,7 +1485,7 @@ function playStart() {
   playSaved = { speed: pose.speed, clip: pose.clip, loop: pose.loop, spin, target: controls.target.clone(), cam: camera.position.clone() };
   spin = false; pose.loop = false; pose.custom = false; tc.detach();   // one-shots (jump, death) end instead of looping
   controls.enabled = false;
-  PCAM.yaw = play.yaw + Math.PI; PCAM.pitch = 0.25; PCAM.dist = PCAM.target = 4.2; PCAM.shift = false;
+  PCAM.yaw = play.yaw + Math.PI; PCAM.pitch = 0.25; PCAM.dist = PCAM.target = 4.2 * roomS; PCAM.shift = false;
   if (state.backdrop === 'plain' || state.backdrop === 'chroma') floor.scale.setScalar(5);
   sun.target.position.set(0, 0, 0); scene.add(sun.target);
   playClip('idle'); document.body.classList.add('is-playing'); playBtn.textContent = 'Stop playing';
@@ -1814,6 +1828,7 @@ function exportLook() {
     clothes: { top: state.top, bottom: state.bottom, shirtImage: state.shirtData, pantsImage: state.pantsData },
     sandals: { on: state.footwear === 'sandals', strap: state.strap, sole: state.soleColor },
     footwear: { kind: state.footwear, colors: state.shoeColor, sole: state.solePicked ? state.soleColor : null, bootTop: state.bootTop }, textures: state.texLook, shortTop: state.shortTop, pantsLegs: { tightCalves: state.tightCalves } };
+  const hm = himPage.write(); if (hm) look.him = hm;
   const made = clothes && clothes.exportDesign(); if (made) look.made = made;
   const hat = hats && hats.exportHat(); if (hat) look.hat = hat;
   const gr = gear && gear.exportGear(); if (gr) look.gear = gr;
@@ -1826,6 +1841,7 @@ function exportLook() {
 }
 async function importLook(o, quiet) {
   if (!o || typeof o !== 'object') throw new Error('Not a character file');
+  himPage.read(o.him);
   if (o.skin) { state.tone = o.skin; $('#customTone').value = o.skin; skinSw.clear(); document.querySelectorAll('#swatches button').forEach(b => b.classList.toggle('is-on', b.title === o.skin)); }
   if (o.nails) { state.nail = o.nails; $('#customNail').value = o.nails; nailSw.clear(); }
   if (o.toes) setToes(o.toes);
@@ -1875,11 +1891,25 @@ bootStudio().then(() => { if (pendingImport) { const o = pendingImport; pendingI
 const _wp = new THREE.Vector3();
 $('#stats').textContent = `${bodyParts.reduce((t, m) => t + m.geometry.index.count / 3, 0).toLocaleString()} triangles`;
 status('');
+const headScale0 = headA.a.scale.clone();
+// the view, the floor and the sun's shadow make room for his size
+let roomS = 1, roomC = 1;     // roomC: the camera's part, so his arms fit a narrow view too
+function manRoom() { const s = man.on ? Math.max(1, man.height() / 1.95) : 1; const b = Math.max(0, Math.min(3, man.v.build / 33.34)), i = Math.min(2, Math.floor(b)), W = [0.6, 0.86, 1.33, 1.95], half = W[i] + (W[i + 1] - W[i]) * (b - i), c = man.on ? Math.max(s, half * 0.83 / Math.max(0.4, camera.aspect)) : 1;
+  if (Math.abs(s - roomS) < 1e-4 && Math.abs(c - roomC) < 1e-4) return; const k = s / roomS, kc = c / roomC; roomS = s; roomC = c;
+  Object.assign(sun.shadow.camera, { left: -1.5 * s, right: 1.5 * s, top: 2.5 * s, bottom: -0.5 * s, far: 500 }); sun.shadow.camera.updateProjectionMatrix(); controls.maxDistance = 9 * c;
+  if (play.on) return; floor.scale.setScalar(s); const off = camera.position.clone().sub(controls.target).multiplyScalar(kc); controls.target.multiplyScalar(k); camera.position.copy(controls.target).add(off); controls.update(); }
+// a backdrop puts the shadow and the floor back to her size: his again
+function manSun() { const c = sun.shadow.camera, r = 1.5 * roomS; if (c.right < r - 1e-3) { Object.assign(c, { left: -r, right: r, top: 2.5 * roomS, bottom: -0.5 * roomS }); c.updateProjectionMatrix(); } if (!play.on && floor.scale.x < roomS - 1e-3) floor.scale.setScalar(roomS); }
+function manShape() { man.sync(); const c = flareU.flareC.value, x = man.on ? man.legX() : 0; manU.legC.value.copy(man.on ? new THREE.Vector4(x, 0, -x, 0) : c); manRoom(); headA.a.scale.copy(headScale0).multiplyScalar(man.head()); manForms(); stopLast = null;
+  if (flat2d && man.on && flat2d.step() !== hisStep) { clearTimeout(stepT); stepT = setTimeout(() => { hisStep = flat2d.step(); paintAtlas(); stopLast = null; }, 200); } }   // his shirt's picture is laid for his size
+let hisStep = -9, stepT = 0;
+function setMan(on) { man.set(on); state.him = man.on; manShape(); manU.lit.value = man.on ? 0.55 : 0; standDirty = true; stopLast = null; if (samples) samples = null; paintAtlas(); showPanel(); if (clothes && clothes.reapply) clothes.reapply(); }
 const clock = new THREE.Clock();
 window.__wipUI = { el, $, schedule, studioSet: o => studioSet(o), studioOpts: () => opts, headBusy: () => busy || again || Object.keys(pending).length > 0, SLIDERS, setSlider, slider, pills, setTone, setToes, showFootwear, setBackdrop, play, spinning: () => spin, snap: () => ({ c: clothes.snapshot(), rx: Object.assign({}, state.rx), w: roxy.worn() }),      // for ui.js
   unsnap: async S => { clothes.restore(S.c); Object.assign(state.rx, S.rx); for (const s of ['bottom', 'top', 'jacket']) if (JSON.stringify(roxy.worn()[s]) !== JSON.stringify(S.w[s])) await roxy.wear(s, S.w[s]); paintAtlas(); }, paintFoot, syncHead: () => syncHeadUI() };
 window.__wip = { gear: () => gear, hats: () => hats, ears: () => ears, heads: () => heads, rmake, get flat2d() { return flat2d; },  roxy, rcat, catalog, THREE, scene, setBackdrop, showPanel, shoot, panel: () => panel, body: () => body, clothes: () => clothes, poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
   render: () => { animate(); root.updateMatrixWorld(true); roxy.legs(); controls.update(); renderer.render(scene, camera); }, react, reactTo, setSlider, shootNow: k => shootNow(k), meshes: () => ({ body, foot, ANKLE, B }) };
+Object.assign(window.__wip, { man, setMan, manShape, setShoes: o => clothesCtx.setShoes(o) });
 // ---- her frame rate comes first: the catalogue's heavy work (its pictures are drawn by this same renderer) waits in a
 // queue and runs one job at a time, only on a frame that had time to spare, and never two frames running. The catalogue
 // may fill in slower; she keeps moving smoothly.

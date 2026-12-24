@@ -174,6 +174,7 @@ export function makeClothes(ctx) {
   function randomDesign(seed, scheme) {
     const r = rngOf(seed); scheme = scheme || (r() < 0.2 ? pick(r, THEME_IDS()) : wpick(r, SCHEME_W));
     const d = { kind: 'grug-made-clothes', version: 2, seed, theme: scheme, top: randomPart(r, 'top'), bottom: randomPart(r, 'bottom'), belt: { on: r() < 0.45 } };
+    if (state.him && r() < 0.95) { if (/skirt|dress/.test(d.bottom.kind)) d.bottom.kind = r() < 0.7 ? 'pants' : 'shorts'; if (/bell|crop/.test(d.top.kind)) d.top.kind = r() < 0.6 ? 'tee' : 'long'; if (d.bottom.legs === 'bell') d.bottom.legs = 'straight'; }     // skirts, bells and crops only now and then on him
     if (d.bottom.kind === 'dress') { d.top.kind = d.top.kind === 'crop' ? 'tee' : d.top.kind; d.belt.on = r() < 0.5; }
     dress(d, makePalette(r, scheme), r);
     if (d.top.detail === 'emblem') d.top.charm = charmFor(r, d);
@@ -227,7 +228,7 @@ export function makeClothes(ctx) {
     if (ctx.onSurprise) await ctx.onSurprise();
     const d = randomDesign(seed), r = rngOf(seed + 7);
     apply(d, true); toast(describe(d));
-    if (ctx.setShoes) ctx.setShoes(randomShoes(r, d.palette));
+    if (ctx.setShoes) { const s = randomShoes(r, d.palette); if (state.him) { s.platform = s.heel = 0; if (s.kind === 'none') s.kind = 'sneakers'; } ctx.setShoes(s); }
     try { await wearExtras(await randomExtras(r, d.palette)); } catch (e) { console.warn('extras', e); }
   }
 
@@ -252,7 +253,7 @@ export function makeClothes(ctx) {
   const underOf = col => ({ main: col, pat: design && design.underPat >= 0 ? design.underPat : -1, patCol: (design && design.underPatCol) || shade(col, -0.22), patPx: 20 });
   function paintBra(col) {
     const c = el('canvas', { width: 585, height: 559 }), x = c.getContext('2d'), u = underOf(col);
-    if (design && design.underOff) return c;
+    if (state.him || (design && design.underOff)) return c;   // he goes without a bra
     for (const s of SIDES4) cloth(x, TPL.torso[s], torsoV(1.43), torsoV(1.24), u);
     for (const s of ['F', 'B']) { const [rx, ry, rw, rh] = TPL.torso[s]; x.fillStyle = col; for (const sx of [0.28, 0.72]) x.fillRect(rx + rw * sx - 4, ry, 8, rh * torsoV(1.43)); }
     x.fillStyle = shade(col, -0.25); for (const s of SIDES4) band(x, TPL.torso[s], torsoV(1.24), 4, shade(col, -0.25));
@@ -318,12 +319,15 @@ export function makeClothes(ctx) {
   const boneOf = new Array(NV);
   { const si = G.attributes.skinIndex, sw = G.attributes.skinWeight;
     for (let i = 0; i < NV; i++) { let best = 0, bj = 0; for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > best) { best = w; bj = si.getComponent(i, k); } } boneOf[i] = body.skeleton.bones[bj].name; } }
-  const skinV = []; for (let i = 0; i < NV; i++) if (!UV1 || UV1.getX(i) < (CLEAR_X - 2) / AW) skinV.push(i);
-  let cloud = null, cloudKey = '';
+  const allSkin = []; for (let i = 0; i < NV; i++) if (!UV1 || UV1.getX(i) < (CLEAR_X - 2) / AW) allSkin.push(i);
+  const man = body.userData.man; let skinV = man ? allSkin.filter(i => i < man.NH) : allSkin; const herSkin = skinV, hisSkin = man && allSkin.filter(i => i >= man.NH);
+  let cloud = null, cloudKey = '', bodyK = 1;
   function measure() {   // every skin vertex where the sliders put it (rest pose)
-    const k = body.morphTargetInfluences.join(); if (k === cloudKey && cloud) return cloud; cloudKey = k;
+    const k = body.morphTargetInfluences.join(); if (k + hemZ() === cloudKey && cloud) return cloud; cloudKey = k + hemZ(); skinV = man && man.on ? hisSkin : herSkin;
     const v = new THREE.Vector3(), P = new Float32Array(skinV.length * 3);
     skinV.forEach((i, n) => { morphed(body, i, v); P[n * 3] = v.x; P[n * 3 + 1] = v.y; P[n * 3 + 2] = v.z; });
+    // on him everything is built at her size and grows with him: his shirt's hem is always where hers is
+    bodyK = 1; if (man && man.on) { let s = 0, m = 0; skinV.forEach((i, n) => { if (Math.abs(G.attributes.position.getY(i) - hemZ()) < 0.002 && notArm(boneOf[i])) { s += P[n * 3 + 1]; m++; } }); if (m) bodyK = s / m / hemZ(); for (let i = 0; i < P.length; i++) P[i] /= bodyK; }
     return (cloud = P);
   }
   // how far her surface reaches from a centre line, by angle (0 = front, +z), in a band of heights
@@ -346,6 +350,7 @@ export function makeClothes(ctx) {
     m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n  if (!gl_FrontFacing) diffuseColor.rgb *= ${back.toFixed(2)};`)
       .replace('#include <opaque_fragment>', 'outgoingLight = diffuseColor.rgb;\n#include <opaque_fragment>'); }; return m; };
   function skinned(geo, mat, outline = true) {
+    if (bodyK !== 1) geo.scale(bodyK, bodyK, bodyK);
     const m = new THREE.SkinnedMesh(geo, mat); m.bind(body.skeleton, body.bindMatrix); m.frustumCulled = false; m.castShadow = true;
     body.parent.add(m); m.position.copy(body.position); m.quaternion.copy(body.quaternion);
     if (outline) { const o = new THREE.SkinnedMesh(geo, outlineMat(OUTLINE, null)); o.bind(body.skeleton, body.bindMatrix); o.frustumCulled = false; body.parent.add(o); o.position.copy(body.position); o.quaternion.copy(body.quaternion); m.userData.outline = o; }
@@ -454,7 +459,7 @@ export function makeClothes(ctx) {
   const pend = { d: new THREE.Vector3(0, -1, 0), v: new THREE.Vector3(), last: null };
   function rigid(group, boneName) {   // put a group built in the body's rest space onto a bone (it rides with it)
     const bone = B(boneName), bi = boneIx(boneName), M = body.skeleton.boneInverses[bi].clone().multiply(body.bindMatrix);
-    group.applyMatrix4(M); bone.add(group); return group;
+    if (bodyK !== 1) group.applyMatrix4(new THREE.Matrix4().makeScale(bodyK, bodyK, bodyK)); group.applyMatrix4(M); bone.add(group); return group;
   }
   function buildBelt(dz) {
     if (belt) { belt.parent && belt.parent.remove(belt); belt.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); belt = null; charm = null; }
@@ -748,20 +753,20 @@ export function makeClothes(ctx) {
   }
   // what she has on, to put back later (catalogue: tap a piece again to go back to what she wore before it)
   function snapshot() {
-    return { design: design && JSON.parse(JSON.stringify(design)), myShirt, myPants, shirt: state.shirt, pants: state.pants, braOnly: state.braOnly, top: state.top, bottom: state.bottom,
+    return { design: design && JSON.parse(JSON.stringify(design)), myShirt, myPants, shirt: state.shirt, pants: state.pants, braOnly: state.braOnly, briefsOnly: state.briefsOnly, top: state.top, bottom: state.bottom,
       shirtData: state.shirtData, pantsData: state.pantsData, ank: JSON.parse(JSON.stringify(ank)), legs: [state.tightCalves, state.flare, state.flareTop, state.flareLoose, state.flareLen], shoes: ctx.getShoes && ctx.getShoes() };
   }
   function restore(S, slot) {
     if (slot === 'shoes') { if (S.shoes) ctx.setShoes(S.shoes); return; }
     if (slot === 'anklets') { ank.L = S.ank.L; ank.R = S.ank.R; buildAnklets(); return; }
     design = S.design; myShirt = S.myShirt; myPants = S.myPants;
-    Object.assign(state, { shirt: S.shirt, pants: S.pants, braOnly: S.braOnly, top: S.top, bottom: S.bottom, shirtData: S.shirtData, pantsData: S.pantsData });
+    Object.assign(state, { shirt: S.shirt, pants: S.pants, braOnly: S.braOnly, briefsOnly: S.briefsOnly, top: S.top, bottom: S.bottom, shirtData: S.shirtData, pantsData: S.pantsData });
     [state.tightCalves, state.flare, state.flareTop, state.flareLoose, state.flareLen] = S.legs;
     shapeKey = ''; paintAtlas(); if (design) shapes(); else { drop(skirt); skirt = null; sleeves.forEach(drop); sleeves = []; buildBelt({ belt: { on: false } }); }
     ctx.showFlare && ctx.showFlare(); if (design && onDesign) onDesign(design); drawUI();
   }
   function shootBatch(items, shot) {
-    const S = { design: design && JSON.parse(JSON.stringify(design)), myShirt, myPants, shirt: state.shirt, pants: state.pants, braOnly: state.braOnly, top: state.top, bottom: state.bottom,
+    const S = { design: design && JSON.parse(JSON.stringify(design)), myShirt, myPants, shirt: state.shirt, pants: state.pants, braOnly: state.braOnly, briefsOnly: state.briefsOnly, top: state.top, bottom: state.bottom,
       shirtData: state.shirtData, pantsData: state.pantsData, ank: JSON.parse(JSON.stringify(ank)), legs: [state.tightCalves, state.flare, state.flareTop, state.flareLoose, state.flareLen], shoes: ctx.getShoes && ctx.getShoes(), charmPend: JSON.stringify(pend) };
     const out = [];
     try { for (const it of items) { try {
@@ -775,7 +780,7 @@ export function makeClothes(ctx) {
         catWear(it, true); out.push(shot(framingOf(it))); } catch (e) { console.warn('picture', e); out.push(null); } } }
     finally {
       design = S.design; myShirt = S.myShirt; myPants = S.myPants;
-      Object.assign(state, { shirt: S.shirt, pants: S.pants, braOnly: S.braOnly, top: S.top, bottom: S.bottom, shirtData: S.shirtData, pantsData: S.pantsData });
+      Object.assign(state, { shirt: S.shirt, pants: S.pants, braOnly: S.braOnly, briefsOnly: S.briefsOnly, top: S.top, bottom: S.bottom, shirtData: S.shirtData, pantsData: S.pantsData });
       [state.tightCalves, state.flare, state.flareTop, state.flareLoose, state.flareLen] = S.legs;
       ank.L = S.ank.L; ank.R = S.ank.R; buildAnklets();
       if (items.some(it => it.cat === 'shoes' || it.cat === 'anklets' || it.cat === 'blank') && S.shoes) ctx.setShoes(S.shoes, true);

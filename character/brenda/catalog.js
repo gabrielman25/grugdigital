@@ -65,7 +65,8 @@ export function makeCatalog(ctx) {
   // made pieces are pictured on her: a few at a time, put on and shot off screen (shootBatch), tiles on screen first
   const shotQ = [], shotCache = new Map(); let shotBusy = false;
   const newOne = it => String(it.n).startsWith('new:');
-  const keyOf = it => it.cat + (it.cat === 'gear' ? ':' + it.dept : '') + '|' + it.n;
+  const his = () => ctx.him && ctx.him.on() ? 'm|' : '';     // each body has its own pictures
+  const keyOf = it => his() + it.cat + (it.cat === 'gear' ? ':' + it.dept : '') + '|' + it.n;
   function pumpShots() {
     if (!ready() || sewing()) return;      // somebody waits for new clothes: the pictures wait their turn
     if (shotBusy) return;
@@ -391,13 +392,13 @@ export function makeCatalog(ctx) {
     return wornPics.get(sig);
   }
   let wornTimer = 0;
-  function drawWearing() { clearTimeout(wornTimer); wornTimer = setTimeout(drawWearingNow, 350); }   // after things settle
+  function drawWearing() { clearTimeout(wornTimer); wornTimer = setTimeout(() => ctx.him && ctx.him.busy() ? drawWearing() : drawWearingNow(), 350); }   // after things settle
   function drawWearingNow() {
     const all = wornList(); if (window.__wipWorn && window.__wipWorn(all)) return;      // ui.js shows them
     for (const [id, grp] of [['wornAll', null], ['wornCloth', 'cloth'], ['accWearing', 'acc'], ['accWearing2', 'acc']]) {
       const host = $('#' + id); if (!host) continue; host.textContent = '';
       const list = grp ? all.filter(x => x.grp === grp) : all;
-      host.append(el('span', { class: 'wb-worn-title', textContent: 'What she has on' }));
+      host.append(el('span', { class: 'wb-worn-title', textContent: his() ? 'What he has on' : 'What she has on' }));
       if (!list.length) { host.append(el('span', { class: 'wb-none-worn', textContent: 'Nothing yet: tap something below to try it on' })); continue; }
       const row = el('div', { class: 'wb-worn-list' }); host.append(row);
       for (const it of list) {
@@ -424,7 +425,7 @@ export function makeCatalog(ctx) {
   }
   // Start fresh (Character, Body): everything off, back to her underwear
   { const b = $('#startFresh'); if (b) b.onclick = async () => {
-      if (!(await ask('Take off all her clothes and accessories and start fresh?', 'Yes, start fresh', 'No'))) return;
+      if (!(await ask('Take off all ' + (his() ? 'his' : 'her') + ' clothes and accessories and start fresh?', 'Yes, start fresh', 'No'))) return;
       await roxy.clear();
       for (const k of ['anklets', 'belt', 'shoes', 'bottom', 'top']) try { clothes.takeOff(k); } catch (e) {}
       try { const A = studioAcc(); if (A && A.clear) { await A.clear(); rebuild(); } ctx.hats().takeOff(); ctx.gear().takeOff(); } catch (e) {}
@@ -443,8 +444,8 @@ export function makeCatalog(ctx) {
     ['curvy', 'Curvy', { Hips: 0, Waist: 55, Bust: 30, Belly: -26, Thigh: -10, Calf: -25 }], ['extra', 'Extra curvy', { Hips: 60, Waist: 40, Bust: 60, Belly: -10, Thigh: 30, Calf: -5 }]];
   const LEG_TYPES = [['small', 'Small feet', { FootSize: 50, FootLength: 90 }], ['medium', 'Medium feet', { FootSize: 100, FootLength: 145 }], ['big', 'Big feet', { FootSize: 150, FootLength: 200 }]];
   function presets(host, list) { host.textContent = ''; const row = el('div', { class: 'wb-choices' }); host.append(row);
-    for (const [, label, vals] of list) { const b = el('button', { class: 'wb-choice', textContent: label }); b.onclick = () => { for (const [k, v] of Object.entries(vals)) setSlider(k, v); row.querySelectorAll('.wb-choice').forEach(x => x.classList.toggle('is-on', x === b)); }; row.append(b); } }
-  presets($('#bodyPresets'), BODY_TYPES); presets($('#legPresets'), LEG_TYPES);
+    for (const [, label, vals] of list) { const b = el('button', { class: 'wb-choice', textContent: label }); b.onclick = () => { if (typeof vals === 'function') vals(); else for (const [k, v] of Object.entries(vals)) setSlider(k, v); row.querySelectorAll('.wb-choice').forEach(x => x.classList.toggle('is-on', x === b)); }; row.append(b); } }
+  presets($('#bodyPresets'), BODY_TYPES); if (ctx.him) ctx.him.shapeUI(presets); presets($('#legPresets'), LEG_TYPES);
 
   // ---------- Animations: a card for each, with her in its key pose ----------
   const KEY_P = { idle: 0.25, walk: 0.25, jog: 0.3, run: 0.04, jump: 0.45, wave: 0.3, slap: 0.42, kick: 0.36, death: 1 };
@@ -466,8 +467,8 @@ export function makeCatalog(ctx) {
     if (!ready()) return;
     if (animBusy || !animQ.length) return; animBusy = true;
     if ($('#status').textContent && (pumpAnims.n = (pumpAnims.n || 0) + 1) < 20) { setTimeout(() => { animBusy = false; pumpAnims(); }, 400); return; }   // wait a little while her head is being rebuilt
-    setTimeout(() => { const [id, p, box] = animQ.shift(); let u = animCache.get(id);
-      const done = v => { if (v) { animCache.set(id, v); show(box, v); } animBusy = false; pumpAnims(); };
+    setTimeout(() => { const [id, p, box] = animQ.shift(); const at = his() + id; let u = animCache.get(at);
+      const done = v => { if (v) { animCache.set(at, v); show(box, v); } animBusy = false; pumpAnims(); };
       if (u) done(u); else if (!box.isConnected) done(null); else (ctx.schedule || (f => Promise.resolve(f())))(() => ctx.shootPose(id === 'none' ? 'idle' : id, p)).then(done); }, 60);
   }
 
@@ -475,12 +476,13 @@ export function makeCatalog(ctx) {
   const seed = () => (Math.random() * 2 ** 31) | 0, rnd = a => a[Math.floor(Math.random() * a.length)];
   const BODY_KEYS = ['Hips', 'Waist', 'Bust', 'Belly', 'Thigh', 'Calf', 'Ankle'];
   function randomBody() {
+    if (his()) return ctx.him.randomBody();
     const S = sliders();
     for (const k of BODY_KEYS) { const r = S[k]; if (!r) continue; const lo = +r.min, hi = +r.max, a = lo + (hi - lo) * 0.2, b = hi - (hi - lo) * 0.2; setSlider(k, Math.round(a + Math.random() * (b - a))); }
   }
   function randomSkin() { const bs = [...document.querySelectorAll('#swatches button')].slice(0, 11); if (bs.length) rnd(bs).click(); }
-  function randomHead() { const b = $('#randomHead'); if (b) b.click(); }
-  const pickRandom = async (cat) => { const it = (await cc.find(cat, Math.floor(Math.random() * 5000), 1, {})).items[0]; if (it) await cc.wear(it); };
+  function randomHead() { if (his()) return ctx.him.randomHead(); const b = $('#randomHead'); if (b) b.click(); }
+  const pickRandom = async (cat) => { const L = (await cc.find(cat, Math.floor(Math.random() * 5000), his() ? 8 : 1, {})).items, it = (his() && cat !== 'dresses' && Math.random() < 0.95 && L.find(i => !/skirt|dress|bell|crop/.test(i.kind))) || L[0]; if (it) await cc.wear(it); };
   async function randomAnklets() { clothes.anklets.clear('both'); const keep = clothes.anklets.side();
     for (const s of ['L', 'R']) { const k = Math.floor(Math.random() * 3); clothes.anklets.side(s); for (let i = 0; i < k; i++) await pickRandom('anklets'); }
     clothes.anklets.side(keep); }
@@ -524,5 +526,9 @@ export function makeCatalog(ctx) {
     const sub = document.body.dataset.mode === 'shop'; $('#subtabs').style.visibility = sub || tab === 'body' ? '' : 'hidden'; $('#filterBtn').style.visibility = sub ? '' : 'hidden'; if (!sub) $('#filters').hidden = true;
   });
   $('#filterBtn').onclick = () => { const f = $('#filters'); f.hidden = !f.hidden; $('#filterBtn').classList.toggle('is-on', !f.hidden); };
-  return { onTab, refreshAll, drawWearing, drawAccessories, drawClothing };
+  // the other body is up: its own grey stand-ins and pictures
+  const blanks = {}; let blankOf = '';
+  function swapped() { blanks[blankOf] = { ...BLANK }; blankOf = his(); if (blanks[blankOf]) { Object.assign(BLANK, blanks[blankOf]); document.querySelectorAll('img.wb-skel[data-kind]').forEach(im => { if (BLANK[im.dataset.kind]) im.src = BLANK[im.dataset.kind]; }); } else setTimeout(makeBlanks, 300);
+    onTab(tab); refreshAll(); drawWearing(); }
+  return { onTab, refreshAll, drawWearing, drawAccessories, drawClothing, swapped, hold: on => settle(on ? 20000 : 150) };
 }

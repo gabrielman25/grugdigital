@@ -13,10 +13,10 @@ export function makeSword(ctx) {
 
   // her right fist in the body's bind space: the middle of the skin the hand bone moves
   function fist() {
-    const P = body.geometry.attributes.position, si = body.geometry.attributes.skinIndex, sw = body.geometry.attributes.skinWeight, hb = body.skeleton.bones.indexOf(B('hand.R'));
+    const P = body.geometry.attributes.position, si = body.geometry.attributes.skinIndex, sw = body.geometry.attributes.skinWeight, hb = body.skeleton.bones.indexOf(B('hand.R')), man = body.userData.man;
     const c = new THREE.Vector3(); let n = 0;
     for (let i = 0; i < P.count; i++) { let best = 0, bj = -1; for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > best) { best = w; bj = si.getComponent(i, k); } }
-      if (bj === hb) { c.x += P.getX(i); c.y += P.getY(i); c.z += P.getZ(i); n++; } }
+      if (bj === hb && (!man || man.mine(i))) { c.x += P.getX(i); c.y += P.getY(i); c.z += P.getZ(i); n++; if (man && man.on) body.geometry.morphAttributes.position.forEach((M, k) => { const f = body.morphTargetInfluences[k]; if (f) { c.x += f * M.getX(i); c.y += f * M.getY(i); c.z += f * M.getZ(i); } }); } }
     return n ? c.divideScalar(n) : B('hand.R').getWorldPosition(new THREE.Vector3());
   }
   // the sword's own frame: grip point, blade direction (grip -> tip) and the flat's normal, from its vertices

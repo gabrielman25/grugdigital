@@ -12,18 +12,20 @@
    drape() and collar() lay a chain and a band on what measure() gives. */
 import { DepthMap } from './gear-fit.js';
 import { TAU, PI, cl, mix, add, sub, mul, dot, cross, len, norm } from './gear-kit.js';
-export const U = 0.333;
+export let U = 0.333;     // on him (man.js) it grows with him: his neck is always as many U from the floor as hers
 const BOX = [-0.72, 3.06, -0.6, 0.72, 4.74, 1.02], VS = 0.03;
 
 export function makeBody(ctx) {
   const { THREE, body, root, morphed } = ctx, G = body.geometry, NV = G.attributes.position.count, UV1 = G.attributes.uv1 || G.attributes.uv2, SI = G.attributes.skinIndex, SW = G.attributes.skinWeight, bones = body.skeleton.bones, names = bones.map(b => b.name), clear = ((ctx.CLEAR_X || 530) - 2) / (ctx.AW || 540), ARM = /arm|hand/i, v = new THREE.Vector3();
   const domOf = (si, sw, i) => { let b = 0, j = 0; for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > b) { b = w; j = si.getComponent(i, k); } } return j; };
-  const dom = i => names[domOf(SI, SW, i)], keep = new Uint8Array(NV), skin = new Uint8Array(NV); for (let i = 0; i < NV; i++) { skin[i] = !UV1 || UV1.getX(i) < clear ? 1 : 0; keep[i] = skin[i] && !ARM.test(names[domOf(SI, SW, i)]) ? 1 : 0; }
+  const man = body.userData.man, mine = i => !man || man.mine(i);
+  const dom = i => mine(i) ? names[domOf(SI, SW, i)] : '', keep = new Uint8Array(NV), skin = new Uint8Array(NV); for (let i = 0; i < NV; i++) { skin[i] = !UV1 || UV1.getX(i) < clear ? 1 : 0; keep[i] = skin[i] && !ARM.test(names[domOf(SI, SW, i)]) ? 1 : 0; }
   let panel = null; root.traverse(o => { if (!panel && o.isSkinnedMesh && o !== body && o.material === body.material) panel = o; });
   const rest = n => { const b = bones.indexOf(ctx.B(n)); if (b < 0) return null; const m = body.skeleton.boneInverses[b].clone().invert(); return new THREE.Vector3().setFromMatrixPosition(m).toArray().map(q => q / U); };
   const garments = () => { const M = ctx.roxy && ctx.roxy() && ctx.roxy().mesh, out = {}; if (M) for (const k of ['top', 'jacket', 'bottom']) if (M[k] && M[k].visible) out[k] = M[k]; return out; };
   // cheap: asked every frame
-  const key = () => { const g = garments(); let k = panel && panel.visible ? 'p' : ''; for (const s in g) k += s + (g[s].userData.g && (g[s].userData.g.name || g[s].userData.g)) + g[s].geometry.id + '.' + g[s].geometry.attributes.position.version; for (const q of body.morphTargetInfluences) k += '|' + (q ? q.toFixed(3) : ''); return k; };
+  const neckY = m => new THREE.Vector3().setFromMatrixPosition(m[bones.indexOf(ctx.B('neck'))].clone().invert()).y;
+  const key = () => { U = 0.333 * (man && man.on ? neckY(body.skeleton.boneInverses) / neckY(man.herInverses) : 1); const g = garments(); let k = panel && panel.visible ? 'p' : ''; for (const s in g) k += s + (g[s].userData.g && (g[s].userData.g.name || g[s].userData.g)) + g[s].geometry.id + '.' + g[s].geometry.attributes.position.version; for (const q of body.morphTargetInfluences) k += '|' + (q ? q.toFixed(3) : ''); return k; };
 
   function gather() {
     const P = new Float32Array(NV * 3); for (let i = 0; i < NV; i++) { morphed(body, i, v); P[i * 3] = v.x / U; P[i * 3 + 1] = v.y / U; P[i * 3 + 2] = v.z / U; }
@@ -36,10 +38,12 @@ export function makeBody(ctx) {
     return { P, sets, jk, jkAll, raw: { skin: { p: P, idx: all }, cloth } };
   }
 
+  // how wide his neck is where a chain lies (hers: 0, the chains are made for it)
+  const neckW = P => { if (!man || !man.on) return 0; const y0 = rest('neck')[1], re = /neck|head/i; let w = 0; for (let i = man.NH; i < NV; i++) if (keep[i] && Math.abs(P[i * 3 + 1] - y0 - 0.14) < 0.12 && re.test(dom(i))) w = Math.max(w, Math.abs(P[i * 3])); return w; };
   let S = null, was = null;
   function measure() {
     const k = key(); if (S && was === k) return S; was = k; const { P, sets, jk, jkAll, raw } = gather(), cy = C[1], weights = nearest(P, keep), J = jk.length ? { front: new DepthMap(jkAll, F.front, R, st), top: new DepthMap(jkAll, F.top, 1, st), back: new DepthMap(jkAll, F.back, R, st) } : null;
-    let limbW = null; const base = { key: k, P, rest, weights, dom, raw, limbWeights: p => (limbW || (limbW = nearest(P, skin)))(p, () => true, 5) }, once = f => { let v; return () => v || (v = f()); };
+    let limbW = null; const base = { key: k, P, rest, weights, dom, neckW: neckW(P), raw, limbWeights: p => (limbW || (limbW = nearest(P, skin)))(p, () => true, 5) }, once = f => { let v; return () => v || (v = f()); };
     S = Object.assign(seen(sets), base, { jacket: J ? (p, n, r = 0) => (n[2] > 0.35 && J.front.at(p[0], p[1] - cy) > p[2] - r) || (n[1] > 0.35 && J.top.at(p[0], -p[2]) > p[1] - r) || (n[2] < -0.35 && J.back.at(-p[0], p[1] - cy) > -p[2] - r) : () => false });
     S.outer = J ? (x, y, d) => Math.max(S.front(x, y, d), J.front.at(x, y - cy, d)) : S.front;
     S.over = J ? once(() => { const o = Object.assign(seen(sets.concat(jk)), base, { jacket: () => false }); o.outer = o.front; o.over = () => o; o.skin = S.skin; return o; }) : () => S;
@@ -77,7 +81,7 @@ export function makeBody(ctx) {
     const e = VS * 0.7; return p => { const [x, y, z] = p, d = at(x, y, z), g = norm([at(x + e, y, z) - at(x - e, y, z), at(x, y + e, z) - at(x, y - e, z), at(x, y, z + e) - at(x, y, z - e)]); return [d, g[0], g[1], g[2]]; };
   }
   function nearest(P, keep) {
-    const C = 0.12, cells = new Map(), kk = (a, b, c) => (a + 512) + (b + 512) * 1024 + (c + 512) * 1048576; for (let i = 0; i < NV; i++) { if (!keep[i]) continue; const k = kk(Math.floor(P[i * 3] / C), Math.floor(P[i * 3 + 1] / C), Math.floor(P[i * 3 + 2] / C)); let a = cells.get(k); if (!a) cells.set(k, a = []); a.push(i); }
+    const C = 0.12, cells = new Map(), kk = (a, b, c) => (a + 512) + (b + 512) * 1024 + (c + 512) * 1048576; for (let i = 0; i < NV; i++) { if (!keep[i] || !mine(i)) continue; const k = kk(Math.floor(P[i * 3] / C), Math.floor(P[i * 3 + 1] / C), Math.floor(P[i * 3 + 2] / C)); let a = cells.get(k); if (!a) cells.set(k, a = []); a.push(i); }
     return (p, ok = n => !ARM.test(n) && !/leg|foot|toes|head|hips|booty/i.test(n), K = 6) => { const c = p.map(q => Math.floor(q / C)), F = []; for (let r = 1; r <= 6 && F.length < K; r++) { F.length = 0; for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) for (let e = -r; e <= r; e++) { const L = cells.get(kk(c[0] + a, c[1] + b, c[2] + e)); if (L) for (const i of L) F.push([Math.hypot(P[i * 3] - p[0], P[i * 3 + 1] - p[1], P[i * 3 + 2] - p[2]), i]); } } F.sort((a, b) => a[0] - b[0]);
       const acc = new Map(); let n = 0; for (const [d, i] of F) { if (n >= K) break; let used = false; for (let k = 0; k < 4; k++) { const w = SW.getComponent(i, k); if (!w) continue; const j = SI.getComponent(i, k); if (!ok(names[j])) continue; acc.set(j, (acc.get(j) || 0) + w / (d + 0.03) ** 2); used = true; } if (used) n++; }
       const L = [...acc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4), s = L.reduce((t, e) => t + e[1], 0) || 1; return L.length ? L.map(([j, w]) => [j, w / s]) : [[bones.indexOf(ctx.B('chest')), 1]]; };
@@ -88,6 +92,7 @@ export function makeBody(ctx) {
 // ---------- a chain let go round her neck: it falls until it lies on her ----------
 // length: all the way round. r: how far its middle stays off her. Even points, the first at the front, round over her left
 export function drape(S, length, r, { n = 72, steps = 420, wide = 0.4 } = {}) {
+  if (S.neckW) wide = Math.max(wide, S.neckW + 0.1);
   const neck = S.rest('neck'), L = length / n, P = [], V = []; const R = length / TAU, cz = 0.02;
   for (let i = 0; i < n; i++) { const a = i / n * TAU; P.push([Math.sin(a) * R, neck[1] + 0.02 + 0.10 * (1 - Math.cos(a)) * 0.5, cz + Math.cos(a) * R + R * 0.45]); V.push([0, 0, 0]); }
   const nape = S.back(0, neck[1] + 0.12, -0.2) - r - 0.03, push = p => { const [d, x, y, z] = S.sdf(p); if (d < r) { const k = Math.min(r - d, 0.06); p[0] += x * k; p[1] += y * k; p[2] += z * k; return true; } return false; };

@@ -108,7 +108,8 @@ export function makeRoxy(ctx) {
   const ensure = async it => { const x = await prepare(it); if (it.d3) it.ready3 = x; else if (it.together && byId.get(it.mate)) await picture(byId.get(it.mate)); return it; };
 
   // ---------- a random outfit from her pieces ----------
-  const any = a => a[Math.floor(Math.random() * a.length)];
+  // for him a skirt or a dress comes up only now and then (they stay in his catalogue)
+  const WOMENS = /^(skirt|gown|gown skirt|dress|dress skirt)$/i, any = a => { if (state.him) { const b = a.filter(i => !WOMENS.test(i.kind) || Math.random() < 0.04); if (b.length) a = b; } return a[Math.floor(Math.random() * a.length)]; };
   async function randomPart(part) { await load(); const fits = i => PARTS[part].includes(i.slot), F = fresh.filter(fits), it = any(F.length && Math.random() < 0.5 ? F : items.filter(fits)); if (it) await wearSet(it); return it; }
   async function randomOutfit() {
     await load(); const of = s => { const F = fresh.filter(i => i.slot === s); return F.length > 1 && Math.random() < 0.5 ? F : items.filter(i => i.slot === s); }, r = Math.random();

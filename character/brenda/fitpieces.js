@@ -36,8 +36,10 @@ export function makeFitPieces(ctx) {
     let best = 0, bj = 0; for (let k = 0; k < 4; k++) { const w = SW.getComponent(i, k); if (w > best) { best = w; bj = SI.getComponent(i, k); } }
     dom[i] = bj; keep[i] = (!UV1 || UV1.getX(i) < (CLEAR_X - 2) / AW) && !ARM.test(bname[bj]) ? 1 : 0;
   }
-  const IX = G.index.array, bodyTris = [];
+  const man = body.userData.man, mine = i => !man || man.mine(i);
+  const trisOf = IX => { const bodyTris = [];
   for (let t = 0; t < IX.length; t += 3) if (keep[IX[t]] && keep[IX[t + 1]] && keep[IX[t + 2]]) bodyTris.push(IX[t], IX[t + 1], IX[t + 2]);
+    return bodyTris; }, herTris = trisOf((man ? man.herIndex : G.index).array), hisTris = man && trisOf(man.hisIndex.array);
   // the bust's shirt panel (shown with a top on): a strap or a cord lies over it
   let panel = null; root.traverse(o => { if (!panel && o.isSkinnedMesh && o !== body && o.material === body.material) panel = o; });
   const restOf = n => { const b = bones.indexOf(ctx.B(n)); if (b < 0) return null; const m = body.skeleton.boneInverses[b].clone().invert(); return new THREE.Vector3().setFromMatrixPosition(m); };
@@ -49,7 +51,7 @@ export function makeFitPieces(ctx) {
     const k = keyNow(); if (k === shapeKey && S0) return S0; shapeKey = k;
     const v = new THREE.Vector3(), P = new Float32Array(NV * 3);
     for (let i = 0; i < NV; i++) { morphed(body, i, v); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z; }
-    const soup = []; for (const i of bodyTris) soup.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]);
+    const soup = []; for (const i of man && man.on ? hisTris : herTris) soup.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]);
     if (panel && panel.visible) {
       const pg = panel.geometry, pI = pg.index ? pg.index.array : null, n = pI ? pI.length : pg.attributes.position.count;
       const M = new THREE.Matrix4().copy(body.matrixWorld).invert().multiply(panel.matrixWorld);
@@ -137,7 +139,7 @@ export function makeFitPieces(ctx) {
   // ---------- bone weights from the nearest skin ----------
   function nnGrid(P) {
     const C = 0.04, cells = new Map(), kk = (a, b, c) => (a + 512) + (b + 512) * 1024 + (c + 512) * 1048576;
-    for (let i = 0; i < NV; i++) { if (!keep[i]) continue; const k = kk(Math.floor(P[i * 3] / C), Math.floor(P[i * 3 + 1] / C), Math.floor(P[i * 3 + 2] / C)); let a = cells.get(k); if (!a) cells.set(k, a = []); a.push(i); }
+    for (let i = 0; i < NV; i++) { if (!keep[i] || !mine(i)) continue; const k = kk(Math.floor(P[i * 3] / C), Math.floor(P[i * 3 + 1] / C), Math.floor(P[i * 3 + 2] / C)); let a = cells.get(k); if (!a) cells.set(k, a = []); a.push(i); }
     // the weights near p (metres): k nearest skin points that pass ok(boneName), inverse-distance mixed, the four biggest kept
     return function weightsAt(p, ok, K = 6) {
       const cx = Math.floor(p.x / C), cy = Math.floor(p.y / C), cz = Math.floor(p.z / C), found = [];
@@ -279,7 +281,7 @@ export function makeFitPieces(ctx) {
       // her right thigh as a capsule from the hip joint to the knee, as thick as most of it is (rest pose)
       const j0 = restOf('upper_leg.R'), j1 = restOf('lower_leg.R'), li = bones.indexOf(ctx.B('upper_leg.R')), ds = [];
       if (j0 && j1) { const seg = new THREE.Line3(j0, j1), q2 = new THREE.Vector3(), cp = new THREE.Vector3();
-        for (let i = 0; i < NV; i++) if (keep[i] && dom[i] === li) { q2.fromArray(S.P, i * 3); seg.closestPointToPoint(q2, true, cp); ds.push(q2.distanceTo(cp)); }
+        for (let i = 0; i < NV; i++) if (keep[i] && mine(i) && dom[i] === li) { q2.fromArray(S.P, i * 3); seg.closestPointToPoint(q2, true, cp); ds.push(q2.distanceTo(cp)); }
         ds.sort((a, b) => a - b); }
       const r = ds.length ? ds[Math.floor(ds.length * 0.8)] : 0.1;
       // each probe keeps the room it has in the rest pose: only a thigh that comes further in pushes the bag
