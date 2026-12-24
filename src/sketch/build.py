@@ -55,6 +55,12 @@ for text, name in same:
         sys.exit(f'build.py: what the owner\'s file inlines is no longer {name}. Decide which one is right first.')
 app = scripts[5]
 
+# no message floats over the page (the owner's call, December 2026): the button that was pressed says it, or plain text beside it
+app = rep(app, "let toastT = 0; function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('in'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('in'), 1800); }", "function toast(t, at) { GRUG.said(t, { at }); }")
+app = rep(app, "closeModal(); toast('Exported! Look in your downloads');", "closeModal(); toast('Exported', '#exportBtn');")
+body = rep(body, '<div id="toast" role="status"></div>', '')
+css = re.sub(r'(?m)^#toast[^\n]*\n', '', css)
+
 # ---------- inside the world ----------
 app = rep(app, "(() => {\n'use strict';\n", """(() => {
 'use strict';
@@ -210,7 +216,6 @@ html.in [data-at=lobby] :is(#saveBtn,#exportBtn){display:none}
 #saveBtn.ready{background:var(--g-lime);color:var(--g-ink);cursor:pointer}#saveBtn.ready:hover{transform:translateY(-2px)}#saveBtn.ready:active{transform:translateY(.15rem)}
 #saveBtn.saved{background:var(--g-ink);color:#fff}#saveBtn.saved .n{display:none}#saveBtn.saved .y{display:contents}#saveBtn .n{display:contents}
 #bl{bottom:9.5rem}#gearBox{bottom:14rem;max-height:calc(100vh - 20.2rem)}.hWear{bottom:14.4rem}#inkBox{max-height:calc(100vh - 20rem)}
-#toast{white-space:nowrap}
 @media (min-width:821px) and (max-width:1180px){#result{width:calc(100vw - 35.5rem)}.take{width:min(10.5rem,calc((100vw - 38.5rem)/4))}}
 @media (min-width:821px) and (max-height:820px){#inkBox{gap:.6rem;padding:.9rem}.lookSw button{flex-direction:row;justify-content:center;gap:.4rem;padding:.5rem .2rem}.hd{width:1.4rem;height:1.4rem;box-shadow:inset 0 0 0 .14rem var(--g-ink)}.hd::before{width:.17rem;height:.26rem;box-shadow:.4rem 0 0 var(--g-ink)}.hd::after{height:.1rem}}
 @media (max-width:820px){

@@ -19,7 +19,7 @@
 (function () {
   'use strict';
   var bench = document.getElementById('bench'); if (!bench) return;
-  var calm = matchMedia('(prefers-reduced-motion: reduce)'), root = null, body = null, cols = null, clip = null, pager = null, more = null, info = null, page = 0, pages = 1, wide = 1, seek = null;   // seek: what the next look at the pages should open on
+  var calm = matchMedia('(prefers-reduced-motion: reduce)'), root = null, body = null, cols = null, clip = null, pager = null, more = null, info = null, page = 0, pages = 1, wide = 1, seek = null, told = null;   // seek: what the next look at the pages should open on
   var $ = function (s, r) { return (r || root).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || root).querySelectorAll(s)); };
   function el(tag, cls, html, attrs) { var e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
   function ic(n) { return GRUG.icon(n); }
@@ -71,7 +71,9 @@
   /* ===== after every change the maker makes: before anything is painted, so nothing jumps ===== */
   function settle() {
     if (root.fit) root.fit();
-    var box = $('.st-go'); if (box && more.parentNode !== box) box.prepend(info, more);
+    var box = $('.st-go'), said = $('.g-said'); if (box && more.parentNode !== box) box.prepend(info, more);
+    /* GRUG.said puts Undo, or what went wrong, after the bar's button: into the bar, then. And beside a choice: turn to its page */
+    if (box && said && said.parentNode === root) box.prepend(said); else if (said && said !== told && body.contains(said)) seek = said; told = said;
   }
   function later() { cancelAnimationFrame(later.n); later.n = requestAnimationFrame(measure); }
 
