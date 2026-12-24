@@ -115,7 +115,7 @@ html.ps-making,html.ps-making body{height:100%}
   .st.st .st-tabs{padding:.3rem calc(var(--pad) - .4rem) 0}
   .st.st .st-tabs button{min-height:2.4rem;padding:0 .3rem}
   .st-cols{padding-top:.4rem}
-  .st.st .st-head{grid-area:stage;align-self:end;justify-self:start;z-index:1;gap:.35rem;padding:0 .5rem .5rem}
+  .st.st .st-head{grid-area:stage;align-self:end;justify-self:start;z-index:1;gap:.35rem;margin:0 .5rem .5rem;padding:0}
   .st.st .st-head .g-btn{flex:none;min-height:2.6rem;padding-left:1.1rem;padding-right:1.1rem}.st.st .st-head .g-btn--icon{width:2.6rem;padding:0}
   .st-pager{grid-column:1/3;justify-content:flex-end;min-height:3rem;padding:.2rem var(--pad)}
   .st.st .st-slot{grid-area:slot;z-index:1;align-self:center;width:auto;max-width:min(13rem,48vw);margin:0 0 0 var(--pad)}.st.st .st-slot .tm-menu{min-height:2.5rem}
@@ -129,8 +129,8 @@ html.ps-making,html.ps-making body{height:100%}
   /* the buttons on the model lie along its edges, so the middle stays free: Undo and Random across from Swing, over the views */
   .st.st .st-stage{--b:2.4rem}
   .st.st :is(.tm-tl,.tm-tr,.tm-stage.is-held .tm-tl .tm-pill){flex-direction:row;flex-wrap:nowrap}
-  .st.st .st-stage:not(.is-flat)~.tm-side .st-head{padding-bottom:3.65rem}
-  .st.st .tm-low .tm-own{position:absolute;left:0;bottom:calc(100% + .3rem)}
+  .st.st .st-stage:not(.is-flat)~.tm-side .st-head{margin-bottom:3.65rem}
+  .st.st .tm-low .tm-own{position:absolute;left:0;bottom:calc(100% + .55rem)}
   .st.st .tm-low.is-hand .tm-swing{margin-left:auto}
   .st.st .pm-stage .g-btn{left:auto;right:.5rem;bottom:.5rem;translate:none}
   /* these two belong to the bar, which has no room for them here */
@@ -146,11 +146,19 @@ html.ps-making,html.ps-making body{height:100%}
   .st::after{margin:.4rem -.4rem 0}
   .st.st .st-top{padding-top:.5rem}.st.pm .st-top{margin-top:.4rem}
   .st.st .tm-kind{min-height:0;padding:.35rem 0}.st.st .tm-kind .g-icon{font-size:1.1rem}
-  .st.st .st-head{grid-area:stage;align-self:end;justify-self:start;z-index:1;gap:.35rem;padding:0 .5rem 3.4rem}.st.st .st-head .g-btn{flex:none;min-height:2.4rem;padding:0 1rem}.st.st .st-head .g-btn--icon{width:2.4rem;padding:0}
+  .st.st .st-head{grid-area:stage;align-self:end;justify-self:start;z-index:1;gap:.35rem;margin:0 .5rem .5rem;padding:0}.st.st .st-head .g-btn{flex:none;min-height:2.4rem;padding:0 1rem}.st.st .st-head .g-btn--icon{width:2.4rem;padding:0}
+  .st.st .st-stage:not(.is-flat)~.tm-side .st-head{margin-bottom:3.65rem}
+  .st.st .tm-low{left:.5rem;right:.5rem;bottom:.5rem;flex-wrap:wrap}.st.st .tm-views{order:2;width:100%}.st.st .tm-views button{flex:1 1 auto;justify-content:center;padding:0 .5rem}.st.st .tm-views .g-icon{display:none}
+  .st.st .tm-low .tm-swing{margin-left:auto;min-height:2.4rem;padding:0 1rem;font-size:var(--g-fs-sm)}
   .st.st .st-tabs{padding-top:.15rem}.st.st .st-tabs button{min-height:2.1rem}
   .st-pager{min-height:2.5rem;padding:.05rem var(--pad)}.st.st .st-turn{width:2.1rem;height:2.1rem}
   .st.st .st-go{min-height:3.1rem;margin-top:.4rem}.st.st .st-back,.st.st .st-slot{margin-top:.4rem}
   .st.st .st-btn,.st.st .st-go .g-btn{min-height:2.6rem}.st.st .st-back,.st.st .st-info{width:2.6rem;padding:0}.st-back span{display:none}
   .st.st .st-slot{margin-left:3.5rem}
+}
+/* no room for a line of its own: Use my skin is its shirt alone, beside Swing */
+@media (max-height:700px) and (max-width:860px) and (max-aspect-ratio:1/1),(max-height:560px) and (min-aspect-ratio:1/1){
+  .st.st .tm-low .tm-own{position:static;width:2.4rem;height:2.4rem;min-height:0;margin-left:auto;padding:0;gap:0;justify-content:center;font-size:0}.st.st .tm-own .g-icon{font-size:1.15rem}
+  .st.st .tm-low .tm-own~.tm-swing{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){.st-cols{transition:none}}
