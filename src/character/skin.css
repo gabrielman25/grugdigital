@@ -68,7 +68,6 @@
   .flat .drop{border-radius:16px;border-color:var(--k-line);background:var(--k-soft)}
 
   /* the little notes */
-  .g-toast{background:var(--k-ink);color:#fff;border:0;border-radius:999px;font-family:var(--g-font);font-weight:700;box-shadow:var(--k-shadow)}
   .go-arc{border-radius:16px;box-shadow:var(--k-shadow)}
   .go-arc .tx i{background:var(--k-lime);color:var(--k-ink)}
   .go-float,.cg-fab{border-radius:999px}

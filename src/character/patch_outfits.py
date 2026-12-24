@@ -141,9 +141,20 @@ def straight_hair(s):
     return s
 
 
+def no_toasts(s):
+    """The owner's call (December 2026): no message floats over the page. GRUG.toast, inside the studio file's own copy of the
+    brand kit, says it in the button that was pressed, or as plain text beside it (static/grug/said.js, written by
+    src/brand/build.py from the kit). Safe to run again: a newer said.js replaces the older one."""
+    said = (HERE.parent.parent / 'static' / 'grug' / 'said.js').read_text(encoding='utf-8')
+    new = '  /* said:start */\n' + said + '  /* said:end */\n  function toast(msg, ms){ window.GRUG_SAID(msg, ms); }\n'
+    s, n = re.subn(r"  var toastEl, toastT;\n  function toast\(msg, ms\)\{.*?\n  \}\n|  /\* said:start \*/\n.*?  /\* said:end \*/\n  function toast\([^\n]*\n", lambda m: new, s, flags=re.S)
+    assert n == 1, f'expected one toast in the studio file, found {n}'
+    return re.sub(r"/\* ---- toast & tooltip \(GRUG\.toast\('Saved'\)\) ---- \*/\n\.g-toast\{.*?\n(?=\[data-g-tip\]\{)", '/* ---- tooltip ---- */\n', s, flags=re.S)
+
+
 def apply(s, agent_js=None, labels=None):
     """Add (or replace) the outfits layer. agent_js/labels: also refresh the agent API block from source."""
-    s = straight_hair(s)
+    s = straight_hair(s); s = no_toasts(s)
     import patch_pose; s = patch_pose.apply(s)   # the standing reference picture (and black soles / leg tops)
     s = strip(s)
     s = strip_agent_panels(s)

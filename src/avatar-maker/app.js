@@ -20,9 +20,7 @@ const PICK = [{ description: 'Grug avatar', accept: { [TYPE]: [EXT] } }];
 const icon = n => `<i data-g-icon="${n}"></i>`, hydrate = el => { try { if (window.GRUG && GRUG.hydrate) GRUG.hydrate(el); } catch (e) {} };
 
 /* ---------- a short message ---------- */
-const toastEl = document.createElement('div'); toastEl.className = 'am-toast'; toastEl.hidden = true; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl);
-let toastT = 0;
-const toast = m => { toastEl.textContent = m; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, 3200); };
+const toast = m => GRUG.toast(m);   // said in the button that was pressed, or beside it
 
 /* ---------- still: nothing moves unless the person moves it ---------- */
 function still() {

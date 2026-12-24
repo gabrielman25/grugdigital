@@ -68,6 +68,12 @@ own and makes the zip. The tools go last. Each part says up to which `pack_forma
 it to `/directory/`. It comes on show by itself: a second maker in Held items brings that category's page back (give the category an `act` and a `pic` then, and
 its pack ad in `SHOP` shows again). The commercial license has a switch of its own (`GAME_FILES.ready`), for when its itch.io page is public.
 
+## Added, Saved, Removed
+
+Nothing pops up over the page (the owner's call, December 24, 2026). `say()` in `shack.js` (the makers' `PACK.say` and `PACK.put`) has the button that was pressed say
+the word itself, and puts a problem as plain text beside the button it is about (`GRUG.said` in the brand kit). What was taken out of My pack keeps its row, with Undo in
+it, until the pack changes again or the drawer closes (`gone`). After a swap in a maker, Undo stands under the button. Don't add a toast, a pill or a badge.
+
 ## Which Minecraft a pack is for
 
 Java packs are made for **1.20.1** (pack_format 15). A pack with **wolf armor**, or with **more than one animal** for the wolves, moves up to **1.20.5**

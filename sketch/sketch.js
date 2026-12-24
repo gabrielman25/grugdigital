@@ -1592,7 +1592,7 @@ function confirmDel(title, sub, ok) {
   const d = modal(`<h3>${esc(title)}</h3>${sub ? `<div style="color:var(--mute);font-size:.92rem">${esc(sub)}</div>` : ''}<div class="row"><button class="btn" data-c>Cancel</button><button class="btn danger" data-ok>Delete</button></div>`);
   d.querySelector('[data-ok]').onclick = () => { closeModal(); ok(); }; d.querySelector('[data-c]').onclick = closeModal;
 }
-let toastT = 0; function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('in'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('in'), 1800); }
+function toast(t, at) { GRUG.said(t, { at }); }
 
 
 /* ================================================================ the 3D places
@@ -2749,7 +2749,7 @@ const Export = (() => {
   function choose(get) {
     const d = modal(`<h3>What kind of file?</h3><div class="fmts">${Formats.LIST.map(f => `<button type="button" class="fmt" data-f="${f.id}"><b>${f.name}${f.tag ? `<i>${f.tag}</i>` : ''}</b><span>${f.use}</span></button>`).join('')}</div>`, 'wide fmtD');
     d.querySelector('.fmts').onclick = async e => { const x = e.target.closest('[data-f]'); if (!x || busy) return; if (App.demo) return closeModal(); busy = true; x.classList.add('busy'); let m = null;
-      try { await Engine.ready; m = await get(); const id = x.dataset.f, blob = await Formats.make(id, m.it, m.name); save(slug(m.name) + '.' + Formats.LIST.find(f => f.id === id).ext, blob); if (m.key && !stowed(m)) stow(m); closeModal(); toast('Exported! Look in your downloads'); }
+      try { await Engine.ready; m = await get(); const id = x.dataset.f, blob = await Formats.make(id, m.it, m.name); save(slug(m.name) + '.' + Formats.LIST.find(f => f.id === id).ext, blob); if (m.key && !stowed(m)) stow(m); closeModal(); toast('Exported', '#exportBtn'); }
       catch (err) { console.error(err); toast('Couldn’t export that'); } finally { busy = false; x.classList.remove('busy'); if (m) m.done(); const P = World.place, w = P && (P.hero || P.who); if (w) w.again(); } };
   }
   b.onclick = () => { if (ready()) return choose(now); nope(); };

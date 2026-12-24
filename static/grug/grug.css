@@ -327,12 +327,10 @@ a.g-item:active>.g-cover{transform:none;box-shadow:none}
 .g-meter{height:.75rem;border-radius:var(--g-r-pill);background:var(--g-surface-3);overflow:hidden;box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft)}
 .g-meter>i{display:block;height:100%;border-radius:inherit;background:var(--g-accent);transition:width var(--g-dur-3) var(--g-ease)}
 
-/* ---- toast & tooltip (GRUG.toast('Saved')) ---- */
-.g-toast{position:fixed;left:50%;bottom:2rem;z-index:2147483000;transform:translate(-50%,1rem);opacity:0;pointer-events:none;display:flex;align-items:center;gap:.6rem;
-  padding:.7rem 1.2rem .7rem 1rem;border-radius:var(--g-r-pill);background:var(--g-ink);color:var(--g-white);font:700 var(--g-fs-sm)/1.2 var(--g-font);
-  box-shadow:0 .5rem 1.4rem rgba(0,0,0,.3);transition:opacity var(--g-dur-2),transform var(--g-dur-2) var(--g-ease)}
-.g-toast::before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:var(--g-lime);flex:none}
-.g-toast.is-on{opacity:1;transform:translate(-50%,0)}
+/* ---- messages: GRUG.said('Saved') says it in the button that was pressed, or beside it. Nothing floats over the page, so .g-toast
+   (only written by an older copy of grug.js that a browser kept) stays out of sight ---- */
+.g-toast{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+/* ---- tooltip ---- */
 [data-g-tip]{position:relative}
 [data-g-tip]:hover::after,[data-g-tip]:focus-visible::after{content:attr(data-g-tip);position:absolute;left:50%;bottom:calc(100% + .5rem);transform:translateX(-50%);white-space:nowrap;z-index:50;
   padding:.4rem .7rem;border-radius:var(--g-r-md);background:var(--g-ink);color:var(--g-white);font:700 var(--g-fs-xs)/1.2 var(--g-font);letter-spacing:0;text-transform:none;pointer-events:none}

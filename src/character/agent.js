@@ -161,7 +161,7 @@ function status(){
 
 const STEPS = [
   'In this studio tab: await GrugStudio.paintOutfit("<garments, colours, materials, shoes>") (already done if you are reading this from it).',
-  'CLICK the studio button "Copy picture" (a real click; copying from code does not work). Wait for the toast "Picture copied".',
+  'CLICK the studio button "Copy picture" (a real click; copying from code does not work). Wait until the button says "Copied".',
   'Open https://gemini.google.com/app in a new tab. Click the message box and press Ctrl+V (Cmd+V on a Mac). A thumbnail of two grey blocky avatars appears. If Gemini asks the person to sign in, ask them to.',
   'Back in the studio, CLICK "Copy prompt". In Gemini, click the message box (after the thumbnail) and press Ctrl+V. Do not type the prompt yourself: it has line breaks and Enter would send it too early.',
   'Click Gemini\'s Send button. Wait 20 to 60 seconds for the painted picture. If Gemini answers with text only, reply "Please generate the edited image now."',

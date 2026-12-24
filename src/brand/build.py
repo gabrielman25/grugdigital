@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes static/grug/grug.css, static/grug/fonts.css and static/grug/grug.js from the brand kit (src/brand/GrugDigital-BrandKit-v3.html).
+"""Writes static/grug/grug.css, static/grug/fonts.css, static/grug/grug.js and static/grug/said.js from the brand kit (src/brand/GrugDigital-BrandKit-v3.html).
 
 grug.css = the kit's font, token, asset and component blocks. grug.js = its data (logo, patterns and only the icons
 listed in src/brand/icons.txt, one name per line), colours and runtime. Run it again after adding an icon name to
@@ -42,6 +42,13 @@ def main():
     open(os.path.join(OUT, 'grug.js'), 'w', encoding='utf-8').write(
         '/* Grug Digital brand kit v3. Written by src/brand/build.py: do not edit by hand. */\n'
         'window.GRUG_DATA=' + json.dumps(r['d'], separators=(',', ':')) + ';\n' + colors + js)
+    # GRUG.said alone (what happened, said in the button that was pressed), for pages without the kit's script
+    m = re.search(r"/\* said:start.*?\*/\n(.*?)  /\* said:end \*/", js, re.S)
+    if not m:
+        sys.exit('brand kit has no said:start ... said:end in its script')
+    open(os.path.join(OUT, 'said.js'), 'w', encoding='utf-8').write(
+        "/* GRUG.said for pages without the kit: window.GRUG_SAID('Saved'). Written by src/brand/build.py: do not edit by hand. */\n"
+        "(function(){\n  'use strict';\n" + m.group(1) + '  window.GRUG_SAID = said;\n})();\n')
     # the fonts alone, for pages that have their own styles but wear the kit's type (the Character Studio pages)
     open(os.path.join(OUT, 'fonts.css'), 'w', encoding='utf-8').write('/* Grug Digital brand kit v3 fonts. Written by src/brand/build.py: do not edit by hand. */\n' + block(src, 'style', 'grug-font'))
     # the logo as files (light scheme), for pages that can't run the kit's script (the Character Studio has its own GRUG)
@@ -56,7 +63,7 @@ def main():
         subprocess.run(['node', t.name], check=True)
     finally:
         os.unlink(t.name)
-    for f in ('grug.css', 'grug.js', 'fonts.css', 'logo-lockup.svg', 'logo-tile.svg'):
+    for f in ('grug.css', 'grug.js', 'said.js', 'fonts.css', 'logo-lockup.svg', 'logo-tile.svg'):
         print(f, os.path.getsize(os.path.join(OUT, f)) // 1024, 'KB')
 
 
