@@ -135,6 +135,17 @@
       else if (k) localStorage.removeItem(KEYBOX);
     } catch (e) {}
   }
+  /* The key file's button opens this page with the code behind a # (Gabe, Dec 24 2026: an easy way back from itch.io). The part after # never
+     leaves the browser. Unlock, turn the license on, and take the code out of the address. Returns the words to show, or ''. */
+  function linkKey() {
+    var m = /^#key=([A-Za-z0-9-]+)$/.exec(location.hash); if (!m) return '';
+    history.replaceState(null, '', location.pathname + location.search);
+    var h = PackCodes.find(m[1], codeTable(), LICENSE.first, Date.now());
+    if (!h) return opened ? '' : 'That code is too old. Open your key file again.';
+    opened = h; keepKey(m[1]);
+    if (!state.lic) { state.lic = true; state.buy = {}; sellable().forEach(function (k) { state.buy[k] = 1; }); save(); }
+    return 'Unlocked until ' + until();
+  }
   function keepKey(code) { try { localStorage.setItem(KEYBOX, JSON.stringify({ code: PackCodes.clean(code), hour: opened })); } catch (e) {} }
   function until() { return new Date((opened + KEEP) * 3600000).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); }
   function fileName() { return (state.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-pack') + (state.edition === 'bedrock' ? '.mcpack' : '.zip'); }
@@ -301,8 +312,10 @@
   window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === KEYBOX) again(); });   // the pack changed in another tab
 
   read();
-  if (PAGE === 'finish') readKey();
+  var hello = ''; if (PAGE === 'finish') { readKey(); hello = linkKey(); }
   if (PAGE === 'maker' && usable(M)) load(location.hash.slice(1));
   draw();
+  if (hello) { say(hello); if (opened && $('#price')) $('#price').scrollIntoView({ block: 'center' }); }
+  if (PAGE === 'finish') window.addEventListener('hashchange', function () { hello = linkKey(); if (hello) { draw(); say(hello); } });
   if (PAGE === 'category') adPrice();
 })();
