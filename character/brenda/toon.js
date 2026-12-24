@@ -1,4 +1,4 @@
-/* toon.js: the cartoony heads (toon/*.glb) beside her own ones (heads.js): Noelle's six and ten more women from the same maker. Each file is loaded when it is picked.
+/* toon.js: the cartoony heads (toon/*.glb) beside her own ones (heads.js): Noelle's six and twenty more women from the same maker. Each file is loaded when it is picked.
    A head brings its own hair, ears, beard, face and skin color; faces, blinking, injuries, band-aids and scars are cartoony-look.js (Noelle's, unchanged).
 
    How the rest of the page takes it: hats.js, gear.js and head-wear.js know one head mesh whose last points are the hair. So what
@@ -8,6 +8,7 @@
 import { faces } from './cartoony-look.js';
 export const TOONS = [['long-fringe', 'Long fringe'], ['braids', 'Braids'], ['afro', 'Afro'],
   ['blonde-ponytail', 'Blonde ponytail'], ['blonde-bob', 'Blonde bob'], ['blonde-waves', 'Blonde waves'], ['blonde-curls', 'Blonde curls'], ['red-bun', 'Red bun'], ['red-bob', 'Red bob'], ['long-red-hair', 'Long red hair'], ['red-afro', 'Red afro'], ['silver-bun', 'Silver bun'], ['black-ponytail', 'Black ponytail'],
+  ['two-buns', 'Two buns'], ['side-braid', 'Side braid'], ['long-blonde', 'Long blonde hair'], ['red-pigtails', 'Red pigtails'], ['red-curls', 'Red curls'], ['brown-half-bun', 'Brown half bun'], ['buzz-cut', 'Buzz cut'], ['brown-bob', 'Brown bob'], ['grey-curls', 'Grey curls'], ['black-bangs', 'Black bangs'],
   ['pompadour', 'Pompadour'], ['full-beard', 'Full beard'], ['orc-mohawk', 'Orc']];
 const STUD = 15, MARK = { PlasterBandAid: 'Band-aid', PlasterFabric: 'Fabric band-aid', PlasterCrossed: 'Crossed band-aids', PlasterSpot: 'Round band-aid', PlasterTape: 'Tape', PlasterButterfly: 'Butterfly strips', PlasterGauze: 'Gauze', ScarSlash: 'Slash', ScarJagged: 'Jagged scar', ScarStitched: 'Stitches', ScarClaws: 'Claw marks', ScarCross: 'Cross scar', ScarBurn: 'Burn', ScarPocks: 'Pock marks' };
 const FACE = { Rage: 'Rage quit', NervousLaugh: 'Nervous laugh', HappyTears: 'Happy tears', FakeSmile: 'Fake smile' }, SKIN = ['Head', 'Beard'], HAIR = ['Hair', 'HairLines'];
