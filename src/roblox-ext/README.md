@@ -21,6 +21,12 @@ Turns Roblox classic clothing and outfits into Minecraft skins right on roblox.c
 
 Works in Chrome, Edge, Brave and Opera (anything built on Chromium).
 
+## Where people get it
+
+grugdigital.com/skins/ has it in the bar on every screen ("Chrome extension"): a card with the download, these steps and a line about the sponsored
+games. The file is `static/roblox-ext/grug-skins-extension.zip`. **After any change to the extension, run `python3 src/roblox-ext/build.py`** and commit
+that zip with it: the build writes it there. The itch.io page has its own copy, uploaded by hand.
+
 ## How it works
 
 The extension is small on purpose: the converting is done by **grugdigital.com/skins/ext/**, shown in the panel, with
