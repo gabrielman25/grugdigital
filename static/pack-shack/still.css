@@ -148,6 +148,7 @@ html.ps-making,html.ps-making body{height:100%}
   .st.st .tm-kind{min-height:0;padding:.35rem 0}.st.st .tm-kind .g-icon{font-size:1.1rem}
   .st.st .st-head{grid-area:stage;align-self:end;justify-self:start;z-index:1;gap:.35rem;margin:0 .5rem .5rem;padding:0}.st.st .st-head .g-btn{flex:none;min-height:2.4rem;padding:0 1rem}.st.st .st-head .g-btn--icon{width:2.4rem;padding:0}
   .st.st .st-stage:not(.is-flat)~.tm-side .st-head{margin-bottom:3.65rem}
+  .st.st :is(.tm-tl,.tm-tr){top:.5rem;gap:.2rem}.st.st .tm-tl{left:.5rem;flex-flow:row nowrap}.st.st .tm-tl .tm-pill{flex-direction:row}.st.st .tm-tr{right:.5rem}.st.st .st-stage .tm-ic{width:2.4rem;height:2.4rem}
   .st.st .tm-low{left:.5rem;right:.5rem;bottom:.5rem;flex-wrap:wrap}.st.st .tm-views{order:2;width:100%}.st.st .tm-views button{flex:1 1 auto;justify-content:center;padding:0 .5rem}.st.st .tm-views .g-icon{display:none}
   .st.st .tm-low .tm-swing{margin-left:auto;min-height:2.4rem;padding:0 1rem;font-size:var(--g-fs-sm)}
   .st.st .st-tabs{padding-top:.15rem}.st.st .st-tabs button{min-height:2.1rem}

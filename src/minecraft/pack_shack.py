@@ -224,9 +224,6 @@ CARDS = ['#9BE338', '#FFC833', '#4FD8C4', '#FF8FC2', '#2F4BE0', '#6C00FF', '#EF5
 WHO = dict(zip(CARDS, ['#3FA02A', '#F28A1C', '#1B94A6', '#D8408E', '#8CA0FF', '#B388FF', '#FFB04D', '#86C95B', '#DDA668', '#6D9EE0']))   # the one color of whoever holds the tool, on each of them (the same in catalog.js)
 
 
-OWN_SCREEN = ('shields',)   # a maker's page never scrolls: still.js and still.css see to that, unless the maker brings a one-screen layout of its own
-
-
 def hsl(h):
     h, l, s = colorsys.rgb_to_hls(*(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)))
     return h * 360, s * 100, l * 100
@@ -394,6 +391,9 @@ def forward(p):
 <body><p><a href="{p['to']}">Pack Shack</a></p></body>
 </html>
 """
+
+
+OWN_SCREEN = ('shields',)   # a maker's page never scrolls: still.js and still.css see to that, unless the maker brings a one-screen layout of its own
 
 
 def write():
