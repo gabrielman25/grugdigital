@@ -133,6 +133,7 @@
         refresh(); say(words, undo ? function () { state.items = was; refresh(); } : null);
       },
       picture: function (k, url) { var it = state.items[full(k)]; if (it) { it.pic = url; save(); if (drawer && !drawer.hidden) { var d = document.activeElement.dataset || {}; drawPack(); focus('undo' in d ? '[data-undo]' : d.remove ? '[data-remove="' + d.remove + '"]' : '[data-close-pack]', drawer); } } },
+      gameFile: function (k) { k = full(k); if (!state.lic) { state.lic = true; state.buy = {}; } state.buy[k] = 1; save(); location.href = FINISH + '#price'; },   // its game file, on the finish page with the license
       remove: function (k) { remove(full(k)); }, open: function () { openPack($('.tm-go .g-btn,.ps-do .g-btn')); }, close: closePack, say: say
     };
     var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = M.editor + 'maker.css'; document.head.appendChild(css);
@@ -212,7 +213,8 @@
     if (making || !list.length) return; making = true;
     var words = button.innerHTML, tell = function (i) { button.textContent = list.length > 1 ? 'Making ' + Math.min(i + 1, list.length) + ' of ' + list.length : 'Making it'; }, g = gameFor('java'), more = [], before = 0, w;
     var teams = []; list.forEach(function (k) { var e = find(k).maker.editor, t = teams.filter(function (x) { return x.editor === e; })[0]; if (!t) teams.push(t = { editor: e, list: [] }); t.list.push(k); });
-    teams.sort(function (a, b) { return /tools/.test(a.editor) - /tools/.test(b.editor); });
+    var last = job === 'models' ? /shields/ : /tools/;   // of the game files, the shields' worker joins its own to the tools' zip
+    teams.sort(function (a, b) { return last.test(a.editor) - last.test(b.editor); });
     var end = function (ok) { making = false; if (w) w.terminate(); button.innerHTML = words; button.removeAttribute('aria-busy'); if (ok) then(); else say('That didn\'t work. Try again.', null, button); };
     var next = function () {
       var team = teams.shift();
@@ -221,11 +223,12 @@
       w.onmessage = function (e) {
         var d = e.data; if (d.step) return tell(before + d.step);
         if (d.part) { more.push(d.part); before += team.list.length; w.terminate(); return next(); }
+        if (d.zip && teams.length) { more.push({ zip: d.zip }); before += team.list.length; w.terminate(); return next(); }
         if (!d.zip) { if (window.console) console.error(d.err); return end(false); }
         var url = URL.createObjectURL(new Blob([d.zip], { type: 'application/zip' })), a = document.createElement('a');
         a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000); end(true);
       };
-      w.postMessage({ n: 1, job: teams.length ? 'part' : job, list: team.list.map(function (k) { return { key: k.split('/')[1], item: state.items[k] }; }), name: state.name.trim(), format: g.format, version: g.v, more: more });
+      w.postMessage({ n: 1, job: teams.length && job === 'pack' ? 'part' : job, list: team.list.map(function (k) { return { key: k.split('/')[1], item: state.items[k] }; }), name: state.name.trim(), format: g.format, version: g.v, more: more });
     };
     button.setAttribute('aria-busy', 'true'); tell(0); next();
   }
@@ -344,7 +347,7 @@
 
   /* ===== what happened, said where it was pressed (GRUG.said in the brand kit), never in a message over the page (the owner's call, December 24, 2026).
      The button says Added or Saved itself, a problem stands beside the button it is about, and Undo sits where the thing was ===== */
-  function say(words, undo, at) { if (GRUG.said) GRUG.said(words, { undo: undo || null, at: at || null }); else GRUG.toast(words); }
+  function say(words, undo, at) { if (!words) return; /* a maker that says it on its own bar */ if (GRUG.said) GRUG.said(words, { undo: undo || null, at: at || null }); else GRUG.toast(words); }
   function hush(words) { if (GRUG.said) GRUG.said(words, { hush: true }); }   // for screen readers: the page itself shows it
   var gone = null;   // what was just taken out of the list: { key, i: its place, name, was: the pack before }. Its row says so and has Undo, until the pack changes again or closes
   function goneRow() { return '<li class="ps-row ps-gone"><span class="ps-row-name"><b>' + esc(gone.name) + '</b><small>Removed</small></span><button class="g-btn g-btn--sm" type="button" data-undo>Undo</button></li>'; }
@@ -435,6 +438,7 @@
   /* the key file's button: the card shows that it is open. A code that is too old is said by the switch that opens the card, or by the code box */
   function greet() { if (opened) hush(hello); else say(hello, null, $('.ps-key') || $('#add')); }
   if (hello) { greet(); if (opened && $('#price')) $('#price').scrollIntoView({ block: 'center' }); }
+  if (PAGE === 'finish' && location.hash === '#price') $('#price').scrollIntoView({ block: 'center' });
   if (PAGE === 'finish') window.addEventListener('hashchange', function () { hello = linkKey(); if (hello) { draw(); greet(); } });
   if (PAGE === 'category') adPrice();
 })();

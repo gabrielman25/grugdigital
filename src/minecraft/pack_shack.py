@@ -17,13 +17,15 @@ NOTICE = 'Not an official Minecraft product: not approved by or associated with 
 
 # id: (title, description). Minecraft's usage rules: its name says what a thing is for, it is never the name itself.
 WORDS = {
-    'front': ('Pack Shack: make your own resource pack for Minecraft', 'Make a resource pack for Minecraft in your browser. Make swords, tools, pets and wolf armor, change them in 3D and download one free pack for Java.'),
+    'front': ('Pack Shack: make your own resource pack for Minecraft', 'Make a resource pack for Minecraft in your browser. Make swords, tools, shields, pets and wolf armor, change them in 3D and download one free pack for Java.'),
     'held': ('Sword and tool makers for Minecraft packs', 'Make your own swords, pickaxes, axes, shovels, maces and hoes for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
+    'shield': ('Shield makers for Minecraft packs', 'Make your own shield for a Minecraft resource pack, then add it to your pack. Free, in your browser.'),
     'worn': ('Armor and carved pumpkin makers for Minecraft packs', 'Make your own armor and carved pumpkin view for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'animals': ('Pet and wolf armor makers for Minecraft packs', 'Turn your pet wolf into a tiger, a red panda or 24 other animals, make cats and wolf armor, and add them to your own Minecraft resource pack. Free, in your browser.'),
     'home': ('Painting, bed and shulker box makers for Minecraft packs', 'Make your own paintings, beds and shulker boxes for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'sound': ('Music disc and game sound makers for Minecraft packs', 'Make your own music discs and game sounds for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'tools': ('Custom sword and tool maker for Minecraft', 'Make a custom sword, pickaxe, axe, shovel, mace or hoe for Minecraft Java 1.20.1. Pick one of 76 designs, change it in 3D and add it to your own free resource pack.'),
+    'shields': ('Custom shield maker for Minecraft', 'Make a custom shield for Minecraft Java: classic, police and SWAT, or road signs and scrap. Pick a finished one, change it in 3D, see it on your own skin and add it to your own free resource pack.'),
     'totem': ('Custom totem maker for Minecraft', 'Make a custom totem for Minecraft and add it to your own resource pack. Free, in your browser.'),
     'spyglass': ('Custom spyglass maker for Minecraft', 'Make a custom spyglass for Minecraft and add it to your own resource pack. Free, in your browser.'),
     'armor': ('Custom armor maker for Minecraft', 'Make custom leather, iron, gold and diamond armor for Minecraft and add it to your own resource pack. Free, in your browser.'),
@@ -158,7 +160,7 @@ def front(d):
     b = '  <div class="s-col s-top">\n'
     b += f'    <div class="g-grid"><div class="g-item is-wide" data-g-accent="orange"><div class="g-cover ps-hero ps-banner">{pat("iso")}{art(BANNER[0], True)}<h1 class="g-cover-word">Pack <br>Shack</h1>{art(BANNER[1], True)}</div>\n'
     b += f'      <p class="g-title"><b>Make your own resource pack</b> <span class="g-by">for Minecraft, free{"" if d["ready"] else ". Coming soon"}</span></p></div></div>\n'
-    b += '    <div class="g-grid ps-doors s-gap">\n'
+    b += f'    <div class="g-grid{" g-grid--3" if len(d["shown"]) % 3 == 0 else ""} ps-doors s-gap">\n'
     # animals first (the owner's order), then the rest as in data.js; what works comes before what doesn't
     for c in sorted(d['shown'], key=lambda c: (not c['ready'], c['id'] != 'animals')):
         b += '      ' + category_card(d, c, big=True, eager=True)
@@ -208,9 +210,9 @@ VIEWS = {'pets': [('pets', 'Wolf pets'), ('cats', 'Cats')]}   # a maker with mor
 
 
 DOTS = {'red': '#d3202c', 'orange': '#f07a1c', 'yellow': '#f8cf30', 'green': '#3fa34a', 'teal': '#25b3a6', 'blue': '#2f62e0', 'purple': '#7a35d8', 'pink': '#ff7fbd', 'brown': '#83502b', 'white': '#f8f8f6', 'gray': '#8c8f94', 'black': '#232124'}   # the asset studio's
-STYLES = {'tools': 'Styles'}   # the second filter's name. The others': Patterns
+STYLES = {'tools': 'Styles', 'shields': 'Styles'}   # the second filter's name. The others': Patterns
 SORTS = [('', 'Featured'), ('az', 'A to Z'), ('color', 'Color')]
-SEARCH = {'tools': 'Search for tools or tags', 'pets': 'Search for animals or tags', 'wolf-armor': 'Search for armor or tags'}
+SEARCH = {'tools': 'Search for tools or tags', 'shields': 'Search for shields or tags', 'pets': 'Search for animals or tags', 'wolf-armor': 'Search for armor or tags'}
 KIT = open(os.path.join(ROOT, 'src/brand/GrugDigital-BrandKit-v3.html'), encoding='utf-8').read()
 
 
@@ -221,12 +223,12 @@ def svg(n):
 
 # The card colors and the rule that hands them out are the asset studio's (asset-studio/studio.js, bold()), so both stores look alike. catalog.js has the same rule for a filtered list
 CARDS = ['#9BE338', '#FFC833', '#4FD8C4', '#FF8FC2', '#2F4BE0', '#6C00FF', '#EF5023', '#2C7D46', '#F4E6C8', '#BFD9F2']
+HELD = ('tools', 'shields')   # the lists whose things somebody holds
 WHO = dict(zip(CARDS, ['#3FA02A', '#F28A1C', '#1B94A6', '#D8408E', '#8CA0FF', '#B388FF', '#FFB04D', '#86C95B', '#DDA668', '#6D9EE0']))   # the one color of whoever holds the tool, on each of them (the same in catalog.js)
 
-
-# some cards are in a landscape instead of on a plain color (the owner's call, December 24, 2026): list -> id -> [the place, its middle color, shown until the picture is there]
-LAND = json.load(open(os.path.join(ROOT, 'src/minecraft/catalog/land.json'), encoding='utf-8'))
-LAND_WHO = {'forest': '#FFC833', 'valley': '#FF8A3D', 'cliffs': '#1B94A6', 'peaks': '#2F6BE0', 'autumn': '#FFE08A', 'mesas': '#1FA89A', 'lava': '#FF7A2F', 'moonwood': '#9BE338', 'crystals': '#FF8FC2'}   # whoever holds a tool there
+# some cards stand in a landscape (the owner's call, December 24, 2026): { list: { id: [place, its average color] } }, the picture is static/pack-shack/land/<list>/<id>.webp. And whoever holds the thing there
+LAND = json.load(open(os.path.join(ROOT, 'src/minecraft/catalog/land.json'), encoding='utf-8')) if os.path.exists(os.path.join(ROOT, 'src/minecraft/catalog/land.json')) else {}
+LAND_WHO = {'forest': '#FFC833', 'valley': '#FF8A3D', 'cliffs': '#1B94A6', 'peaks': '#2F6BE0', 'autumn': '#FFE08A', 'mesas': '#1FA89A', 'lava': '#FF7A2F', 'moonwood': '#9BE338', 'crystals': '#FF8FC2'}
 
 
 def hsl(h):
@@ -246,7 +248,7 @@ def card_colors(items, k):
     colors (the studio looks back one card: its props are brighter than fur and steel, and vary more by themselves)"""
     last, out = [], []
     for it in items:
-        if it['id'] in LAND.get(k, {}): out.append(''); continue   # it stands in a landscape
+        if it['id'] in LAND.get(k, {}): out.append(''); continue   # it has a landscape
         h, s, l = hsl(it['hex'])
         def score(a):
             q = hsl(CARDS[a])
@@ -266,18 +268,23 @@ def featured(l):
 def mark(k):
     """the same, for a list's pictures: they are made together, and a tool and whoever holds it must be of the same making"""
     h = hashlib.sha1()
-    for f in sorted(glob.glob(os.path.join(ROOT, 'static/pack-shack/catalog', k, '**/*.webp'), recursive=True)) + [os.path.join(ROOT, 'static/pack-shack/land', k, i + '.webp') for i in sorted(LAND.get(k, {}))]: h.update(open(f, 'rb').read())
+    for f in sorted(glob.glob(os.path.join(ROOT, 'static/pack-shack/catalog', k, '**/*.webp'), recursive=True)): h.update(open(f, 'rb').read())
     return '?v=' + h.hexdigest()[:8]
+
+
+def land_pic(k, i):
+    f = f'static/pack-shack/land/{k}/{i}.webp'
+    return f'<img class="ps-land" src="/{f}?v={hashlib.sha1(open(os.path.join(ROOT, f), "rb").read()).hexdigest()[:8]}" width="400" height="320" alt="" loading="lazy" decoding="async">'
 
 
 def pick(it, color, k, lines, lazy):
     more = ''.join(f' data-{a}="{v}"' for a, v in (('g', it.get('g')), ('coat', it.get('coat')), ('tags', ' '.join(it.get('tags', []))), ('colors', ' '.join(it['colors'])), ('hex', it['hex'])) if v)
     src, who, land = f'/static/pack-shack/catalog/{k}/', '', LAND.get(k, {}).get(it['id'])
-    if land: more += ' data-land'; color = land[1]
-    if land and k == 'tools': who = '' if lazy else f';--b:url(/static/pack-shack/land/tools/{it["id"]}.webp{mark(k)})'   # behind the tool. An animal's is the whole picture
-    elif land: src = f'/static/pack-shack/land/{k}/'
-    if k == 'tools': who += f';--m:{LAND_WHO[land[0]] if land else WHO[color]}' + ('' if lazy else f';--f:url({src}figure/{it["id"]}.webp{mark(k)})')   # who holds it is a mask of its own; catalog.js fetches the ones further down
-    return f'<a class="ps-pick" href="?start={it["id"]}" data-pick="{it["id"]}"{more}><span class="ps-pic" style="--c:{color}{who}"><img src="{src}{it["id"]}.webp{mark(k)}" width="400" height="320" alt=""{" loading=" + chr(34) + "lazy" + chr(34) if lazy else ""} decoding="async"></span><b>{esc(it["name"])}</b>' + ''.join(f'<small>{x}</small>' for x in lines if x) + '</a>'
+    if land: color = land[1]
+    if k in HELD: who = f';--m:{LAND_WHO[land[0]] if land else WHO[color]}' + ('' if lazy else f';--f:url({src}figure/{it["id"]}.webp{mark(k)})')   # who holds it is a mask of its own; catalog.js fetches the ones further down
+    pic = f'<img src="{src}{it["id"]}.webp{mark(k)}" width="400" height="320" alt=""{" loading=" + chr(34) + "lazy" + chr(34) if lazy else ""} decoding="async">'
+    if land: pic = land_pic(k, it['id']) + (pic if k in HELD else '')   # behind the thing somebody holds. An animal stands in it, so there it is the whole picture
+    return f'<a class="ps-pick" href="?start={it["id"]}" data-pick="{it["id"]}"{more}><span class="ps-pic" style="--c:{color}{who}">{pic}</span><b>{esc(it["name"])}</b>' + ''.join(f'<small>{x}</small>' for x in lines if x) + '</a>'
 
 
 def filters(k, l):
@@ -315,7 +322,7 @@ def catalog(d, m):
         b += f'          <div class="ps-top">{store_title(d, k, here, not i)}<span class="ps-count" aria-live="polite">(<span data-count>{len(items)}</span> <span data-word>results</span>)</span><a class="g-btn g-btn--sm" href="?make" data-resume hidden>Carry on with my last one{ic("arrow_right")}</a></div>\n'
         b += f'          <div class="ps-sortbar"><button type="button" class="ps-fold" data-fold aria-expanded="false" aria-controls="filters-{k}">{svg("filter")}Filter<span data-on></span></button>{svg("list_unordered")}<span class="ps-by">Sort by</span><div class="ps-sorts" role="group" aria-label="Sort by">' + ''.join(f'<button type="button" data-sort="{v}" aria-pressed="{"false" if v else "true"}">{n}</button>' for v, n in SORTS) + f'</div><button type="button" class="ps-mix" data-sort="mix" aria-pressed="false">{svg("dice")}Shuffle</button></div>\n'
         b += f'          <div class="ps-tagbar">{ic("tag")}<div class="ps-tagpick"><input type="text" placeholder="Select a tag..." aria-label="Select a tag, or type one" autocomplete="off" enterkeyhint="done">{svg("arrow_down")}<div class="ps-taglist" role="group" aria-label="All tags" hidden>' + ''.join(map(chip, sorted({t for it in l['items'] for t in it.get('tags', [])}, key=tag))) + '</div></div><div class="ps-tags" role="group" aria-label="Tags">' + ''.join(map(chip, l['suggest'])) + '</div><button type="button" class="ps-all" data-all-tags>View all tags</button></div>\n'
-        b += f'          <div class="ps-on" hidden></div>\n          <div class="ps-picks{" is-tools" if k == "tools" else ""}">\n' + ''.join(
+        b += f'          <div class="ps-on" hidden></div>\n          <div class="ps-picks{" is-tools" if k in HELD else ""}">\n' + ''.join(
             '            ' + pick(it, col, k, [', '.join([styles[t] for t in it.get('tags', []) if t in styles][:3] or [tag(t) for t in it.get('tags', [])[:2]]), types.get(it.get('g'), 'Cats')], lazy=i or n > 9) + '\n' for n, (it, col) in enumerate(zip(items, card_colors(items, k))))
         b += '          </div>\n          <div class="ps-none" hidden><p>Nothing like that yet.</p><button type="button" class="g-btn g-btn--primary" data-clear>Show everything</button></div>\n        </div>\n      </div>\n'
     return b + '    </div>\n'

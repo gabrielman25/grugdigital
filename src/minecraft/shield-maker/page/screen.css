@@ -1,0 +1,71 @@
+/* ---- the shield maker as one still screen (screen.js): the picture and the choices fill what the top bar leaves, the pack's bar is always at the bottom ----
+   Only this page loads it, and only once the maker is open: the catalog before it scrolls as every catalog does */
+html.ps-making,html.ps-making body{height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none}
+.ps-making body{display:flex;flex-direction:column}
+.ps-making .g-nav{position:relative;flex:none}
+.ps-making main{flex:1;min-height:0;padding:0}
+.ps-making :is(.g-footer,.ps-jub,.ps-more,.ps-crumbs,.ps-maker-top){display:none}
+.ps-making .s-top.ps-maker{box-sizing:border-box;height:100%;max-width:88rem;margin:0 auto;padding:.9rem 1.25rem}
+.ps-making #bench{height:100%;margin:0}
+.tm.sh{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) 25rem;gap:.75rem;height:100%}
+.sh .tm-stage{position:relative;top:auto;height:auto}
+.sh .tm-side{margin:0;padding:.85rem 0 0;overflow:hidden}
+.sh .tm-tabs{position:static;padding:0 .6rem;background:none}
+.sh .tm-body{display:flex;flex:1;min-height:0;margin-top:.35rem;padding:0;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.sh .tm-body::-webkit-scrollbar{display:none}
+.sh-page{box-sizing:border-box;flex:0 0 100%;min-width:0;height:100%;padding:0 1rem;overflow:hidden auto;scroll-snap-align:start;scroll-snap-stop:always;scrollbar-width:none}
+.sh-page::-webkit-scrollbar{display:none}
+.sh .tm-row{display:flow-root;padding:0 0 .5rem}.sh .tm-name{min-height:2.4rem}.sh .tm-name .tm-ic{width:2.4rem;height:2.4rem}
+/* under the choices: a whole new tab, and the pages */
+.sh-dots{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex:none;height:3.4rem;padding:0 1rem}
+.sh-dots .tm-mix{width:auto;min-height:2.4rem;padding:0 1rem 0 .8rem;font-size:var(--g-fs-sm)}
+.sh-turn{display:flex;align-items:center;gap:.25rem;margin-left:auto}
+.sh-turn .tm-ic{width:2.4rem;height:2.4rem;background:var(--g-surface-3)}
+.sh-turn span{display:flex}.sh-turn b{min-width:3.6rem;text-align:center;font-size:var(--g-fs-sm)}
+.sh-turn span button{display:grid;place-items:center;width:1.1rem;height:2.4rem;padding:0;border:0;background:none;cursor:pointer}
+.sh-turn span button::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:var(--g-line);transition:transform .2s,background-color .2s}
+.sh-turn span button[aria-current=true]::before{background:var(--g-ink);transform:scale(1.35)}
+/* the bar */
+.sh .tm-foot{position:static;grid-column:1/-1;display:flex;flex-flow:row nowrap;align-items:center;gap:.6rem;padding:.6rem;border-radius:var(--g-r-xl);background:var(--g-surface);box-shadow:none}
+.sh .tm-foot .g-btn{flex:none;min-height:3rem}
+.sh .tm-foot .g-btn--ink{color:var(--g-white)}
+.sh .tm-foot .g-btn--ink span{overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.sh-one{flex:1 1 0;min-width:0;justify-content:flex-end}
+.sh-gap{flex:1}
+.sh .sh-name{flex:0 1 15rem;min-width:0;height:3rem;font-weight:700}
+.sh-two{display:flex;gap:.4rem}.sh-two .sh-name{flex:1;height:2.75rem}
+.sh-more{position:fixed;inset:auto;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:.75rem;width:min(30rem,calc(100vw - 1rem));margin:0;padding:.75rem;border:0;border-radius:var(--g-r-xl);background:var(--g-surface);color:var(--g-text);box-shadow:0 .5rem 2rem rgba(31,26,23,.28)}
+.sh .sh-more .g-title{margin:.5rem 0 0}.sh-more .g-title .g-by{display:none!important}
+.sh-kind-menu{display:none}
+/* low windows, and phones on their side: the kinds become one button */
+@media (max-height:700px),(max-width:860px) and (orientation:portrait){
+  .sh-family{display:none}.sh-kind-menu{display:contents}
+  .sh .tm-side{padding-top:.6rem}.sh .tm-head{gap:.4rem;padding:0 .75rem .35rem}
+  .sh-kind-menu .tm-menu{flex:none;width:6.2rem;padding:.3rem .7rem;gap:.3rem}.sh .tm-random{padding:0 .5rem;min-width:0}
+}
+@media (max-width:860px){.sh .sh-long{display:none}.sh .tm-tabs button{padding:0 .3rem}.ps-making .g-nav{padding-top:.4rem;padding-bottom:.4rem}.sh-turn span button{width:.8rem}.ps-making .s-top.ps-maker{padding:.5rem .6rem .6rem}.tm.sh{gap:.5rem;grid-template-columns:minmax(0,1fr) minmax(19rem,45%)}.sh-one{font-size:var(--g-fs-xs)}}
+@media (max-width:860px) and (orientation:portrait){
+  .tm.sh{grid-template:minmax(0,1fr) auto auto/minmax(0,1fr)}
+  .sh .tm-body{--row:5.35rem;flex:none;height:calc(var(--row)*2)}
+  .sh .tm-tabs button{min-height:2.5rem;padding:0 .3rem}
+  .sh-dots{height:3rem;padding:0 .75rem}.sh-page{padding:0 .75rem}
+  .sh .tm-foot{flex-wrap:wrap;gap:.45rem;padding:.5rem}
+  .sh-one{order:-1;flex:1 0 100%;justify-content:space-between;padding:0 .4rem}
+  .sh-gap{display:none}
+  .sh .tm-row{padding-bottom:.25rem}.sh .tm-name{min-height:2.2rem}.sh .tm-name .tm-ic{height:2.2rem}
+  .sh-turn span button{width:.85rem}
+  .is-drawing.sh .tm-body{height:min(100vw - 3rem,36dvh)}.is-drawing :is(.tm-tl,.tm-tr,.tm-low){display:none}
+  .sh .tm-foot .g-btn{padding:0 1rem}.sh .tm-foot .g-btn--ink{flex:1 1 0;min-width:0;padding:0 .5rem}.sh .tm-foot [data-f=more] .g-icon{display:none}
+}
+/* a phone on its side: every bit of height is for the shield */
+@media (max-height:460px) and (orientation:landscape){.ps-making .g-nav{display:none}.sh .tm-head{padding-bottom:.1rem}.sh .tm-tabs button{min-height:2.3rem}.sh-dots{height:2.8rem}.sh .tm-foot{padding:.35rem}.sh .tm-foot .g-btn{min-height:2.6rem}}
+/* a short phone: one choice at a time, so the shield stays big. More room only while something is picked from many */
+@media (max-height:700px) and (max-width:860px) and (orientation:portrait){.sh .tm-body{height:var(--row)}.sh.is-picking .tm-body{height:calc(var(--row)*2)}}
+@media (min-height:800px) and (max-width:860px) and (orientation:portrait){.sh .tm-body{height:calc(var(--row)*3)}}
+/* the shape: the game's, or one of its own. And the drawing pad */
+.sh-as button{padding:0 .9rem;white-space:nowrap}
+.tm.sh :is(.tm-tl,.tm-tl .tm-pill){flex-flow:row nowrap}.sh .tm-tl .tm-pill{border-radius:var(--g-r-pill)}
+.sh-pad{display:block;height:100%;max-width:100%;aspect-ratio:1;object-fit:contain;margin:0 auto;border-radius:var(--g-r-cover);cursor:crosshair;touch-action:none}
+.is-drawing .sh-page{overflow:hidden}
+@media (max-width:400px){.sh .tm-foot .g-btn--ink .g-icon{display:none}}
+@media (min-width:861px){.sh .tm-tabs button{padding:0 .42rem}}

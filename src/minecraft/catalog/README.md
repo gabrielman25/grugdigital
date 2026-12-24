@@ -1,17 +1,20 @@
 # The finished designs people pick from first
 
-Every maker in Pack Shack opens on a catalog: 76 swords and tools, 52 animals, 11 cats, 24 suits of wolf armor (the owner's call, December 24, 2026).
+Every maker in Pack Shack opens on a catalog: 76 swords and tools, 106 shields, 52 animals, 11 cats, 24 suits of wolf armor (the owner's call, December 24, 2026).
 
 ```
 node src/minecraft/catalog/make.mjs && python3 src/minecraft/pack_shack.py      # a minute. Needs Python with Pillow, nothing to install
 ```
 
-Run it after a change to `tool-maker/gen/`, `pet-maker/art/` or the lists in `make.mjs`. It uses the makers' own code, so a picture shows what the maker opens on.
+`make.mjs shields` (or `tools`, `pets`, `cats`, `wolf-armor`) makes only that list: half a minute.
+
+Run it after a change to `tool-maker/gen/`, `shield-maker/gen/`, `pet-maker/art/` or the lists in `make.mjs`. It uses the makers' own code, so a picture shows what the maker opens on.
 
 | File | What it is |
 | --- | --- |
 | `make.mjs` | Which designs there are. Tools: every design of the Design tab. Animals: each animal's first look, and a second one (`SECOND`). Cats: the game's eleven. Armor: three of each design (`SUITS`). |
 | `pose.js`, `poses.js` | The pictures: who holds the tool and how, and how the animals stand. See Poses below. |
+| `shield-pose.js`, `shield-poses.js` | How the same figure holds a shield: six holds, dealt out in turn. |
 | `tags.json` | Written by hand: each design's styles and tags, and the tags to suggest. A new design needs a line here (`make.mjs` says which have none). Armor needs none: its pattern and metal are its tags. |
 | `catalog.json` | Written by it: names, groups, ids, tags and colors. `pack_shack.py` puts them into the pages. |
 | `static/pack-shack/catalog/` | Written by it: the pictures, and `tools.js`, the settings each tool starts with. An animal, a cat and a suit are their own code. |
@@ -34,13 +37,15 @@ card's background, by the asset studio's rule: `card_colors()` in `pack_shack.py
   `catalog/tools/figure/<id>.webp`, a mask that the page fills with that color, under `catalog/tools/<id>.webp`.
 - **Animals only stand as the game's own do**: standing, walking, running, sneaking, sitting. The numbers are the game's. Cats don't lie down here: from the side it looks broken.
 - `POSES` has a few poses for each type of tool, and `make.mjs` deals them out in turn, every other one facing the other way. `HOLD` in `make.mjs` gives one tool a certain pose: `[type, number, mirrored]`.
+- **A shield is held in a defensive pose** (`HOLDS` in `shield-poses.js`): blocking, held out, up against an arrow, running, at the side, down behind it. Its front always faces us and fills the picture. The whole
+  figure is a little see-through (`SOLID`; the owner's call, December 24, 2026). `SHIELD_HOLD` in `make.mjs` gives one shield a certain hold.
 
 **Landscapes** (the owner's calls, December 24, 2026). About one card in three has a random landscape instead of a plain color, spread out so two rarely touch.
 
 - `land.json` says which: list, id, `[place, average color]`. Every other card keeps its color. The two color rules skip these cards.
 - The pictures are `static/pack-shack/land/<list>/<id>.webp` (400 x 320), outside `catalog/`, which `make.mjs` writes afresh.
 - The land, trees, rocks and skies are the asset studio's own, each with a new seed, place and time of day.
-- **A tool has the land behind it**, softened a little so the tool stays the star, under the same see-through picture. Whoever holds it wears one color picked for the place (`LAND_WHO`
+- **A tool and a shield have the land behind them**, softened a little so they stay the star, under the same see-through picture. Whoever holds it wears one color picked for the place (`LAND_WHO`
   in `pack_shack.py`).
 - **An animal, a cat or a suit of armor stands in the place**, and the picture is the whole card. The owner, when the land was only behind them: "it makes the animals look like giants". So it is
   one scene at true size (16 pixels are a metre): the camera close and as low as the animal's head, grass around the paws and a few blades in front, its shadow on the ground, trees far taller and soft.

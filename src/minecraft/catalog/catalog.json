@@ -1,4 +1,1608 @@
 {
+ "shields": {
+  "groups": [
+   [
+    "classic",
+    "Classic"
+   ],
+   [
+    "modern",
+    "Modern"
+   ],
+   [
+    "scrap",
+    "Scrap"
+   ]
+  ],
+  "items": [
+   {
+    "id": "oldoak",
+    "name": "Old Oak",
+    "g": "classic",
+    "hex": "#986e45",
+    "colors": [
+     "brown",
+     "red"
+    ],
+    "tags": [
+     "knights",
+     "viking",
+     "wood"
+    ]
+   },
+   {
+    "id": "frostwall",
+    "name": "Frostwall",
+    "g": "classic",
+    "hex": "#4985d8",
+    "colors": [
+     "blue",
+     "teal"
+    ],
+    "tags": [
+     "magic",
+     "ice"
+    ]
+   },
+   {
+    "id": "emberforge",
+    "name": "Emberforge",
+    "g": "classic",
+    "hex": "#b96c39",
+    "colors": [
+     "brown",
+     "orange"
+    ],
+    "tags": [
+     "magic",
+     "fire"
+    ]
+   },
+   {
+    "id": "seawarden",
+    "name": "Sea Warden",
+    "g": "classic",
+    "hex": "#c8a84c",
+    "colors": [
+     "yellow",
+     "teal"
+    ],
+    "tags": [
+     "sea",
+     "anchor"
+    ]
+   },
+   {
+    "id": "crownguard",
+    "name": "Crownguard",
+    "g": "classic",
+    "hex": "#bc952f",
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "tags": [
+     "knights",
+     "royal"
+    ]
+   },
+   {
+    "id": "mossruin",
+    "name": "Mossy Ruin",
+    "g": "classic",
+    "hex": "#7ddac8",
+    "colors": [
+     "teal",
+     "green",
+     "gray"
+    ],
+    "tags": [
+     "nature",
+     "runes",
+     "castle"
+    ]
+   },
+   {
+    "id": "sweetheart",
+    "name": "Sweetheart",
+    "g": "classic",
+    "hex": "#a33571",
+    "colors": [
+     "pink",
+     "white"
+    ],
+    "tags": [
+     "cute",
+     "heart"
+    ]
+   },
+   {
+    "id": "nightwatch",
+    "name": "Night Watch",
+    "g": "classic",
+    "hex": "#191037",
+    "colors": [
+     "black",
+     "white"
+    ],
+    "tags": [
+     "magic",
+     "moon"
+    ]
+   },
+   {
+    "id": "riotline",
+    "name": "Riot Line",
+    "g": "modern",
+    "hex": "#59a4ce",
+    "colors": [
+     "blue",
+     "black"
+    ],
+    "tags": [
+     "police",
+     "window"
+    ]
+   },
+   {
+    "id": "breacher",
+    "name": "Breacher",
+    "g": "modern",
+    "hex": "#1a1926",
+    "colors": [
+     "black",
+     "white",
+     "blue"
+    ],
+    "tags": [
+     "police",
+     "skull",
+     "window"
+    ]
+   },
+   {
+    "id": "steelwall",
+    "name": "Steel Wall",
+    "g": "modern",
+    "hex": "#6a7084",
+    "colors": [
+     "gray",
+     "yellow"
+    ],
+    "tags": [
+     "police",
+     "metal"
+    ]
+   },
+   {
+    "id": "fieldpost",
+    "name": "Field Post",
+    "g": "modern",
+    "hex": "#7c583a",
+    "colors": [
+     "brown",
+     "black"
+    ],
+    "tags": [
+     "army",
+     "star",
+     "window"
+    ]
+   },
+   {
+    "id": "houndunit",
+    "name": "Hound Unit",
+    "g": "modern",
+    "hex": "#3575cd",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "police",
+     "dog"
+    ]
+   },
+   {
+    "id": "firstaid",
+    "name": "First Aid",
+    "g": "modern",
+    "hex": "#c01e1c",
+    "colors": [
+     "red",
+     "gray",
+     "blue"
+    ],
+    "tags": [
+     "rescue",
+     "heart"
+    ]
+   },
+   {
+    "id": "fullstop",
+    "name": "Full Stop",
+    "g": "scrap",
+    "hex": "#c21514",
+    "colors": [
+     "red",
+     "teal"
+    ],
+    "tags": [
+     "road-signs",
+     "graffiti"
+    ]
+   },
+   {
+    "id": "deadend",
+    "name": "Dead End",
+    "g": "scrap",
+    "hex": "#d3a214",
+    "colors": [
+     "yellow",
+     "gray",
+     "brown"
+    ],
+    "tags": [
+     "road-signs",
+     "spooky"
+    ]
+   },
+   {
+    "id": "sixmiles",
+    "name": "Slow Down",
+    "g": "scrap",
+    "hex": "#a46e3e",
+    "colors": [
+     "brown",
+     "gray"
+    ],
+    "tags": [
+     "road-signs",
+     "wood"
+    ]
+   },
+   {
+    "id": "lastexit",
+    "name": "Last Exit",
+    "g": "scrap",
+    "hex": "#aa6f33",
+    "colors": [
+     "brown",
+     "black",
+     "green"
+    ],
+    "tags": [
+     "road-signs",
+     "tire"
+    ]
+   },
+   {
+    "id": "bonecrossing",
+    "name": "Bone Crossing",
+    "g": "scrap",
+    "hex": "#d19e0f",
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "tags": [
+     "road-signs",
+     "spooky",
+     "skull"
+    ]
+   },
+   {
+    "id": "wrongway",
+    "name": "Wrong Way",
+    "g": "scrap",
+    "hex": "#8d091d",
+    "colors": [
+     "red"
+    ],
+    "tags": [
+     "road-signs",
+     "arrow"
+    ]
+   },
+   {
+    "id": "lockkeep",
+    "name": "Lockkeep",
+    "g": "classic",
+    "hex": "#380c7c",
+    "colors": [
+     "purple",
+     "yellow",
+     "gray"
+    ],
+    "tags": [
+     "knights",
+     "lock"
+    ]
+   },
+   {
+    "id": "gemguard",
+    "name": "Gemguard",
+    "g": "classic",
+    "hex": "#d1b462",
+    "colors": [
+     "yellow"
+    ],
+    "tags": [
+     "magic",
+     "gem",
+     "royal"
+    ]
+   },
+   {
+    "id": "grayblade",
+    "name": "Gray Blade",
+    "g": "classic",
+    "hex": "#5d6175",
+    "colors": [
+     "gray",
+     "black"
+    ],
+    "tags": [
+     "knights",
+     "sword"
+    ]
+   },
+   {
+    "id": "treasuredig",
+    "name": "Treasure Dig",
+    "g": "classic",
+    "hex": "#ba9329",
+    "colors": [
+     "yellow",
+     "brown",
+     "black"
+    ],
+    "tags": [
+     "nature",
+     "tools"
+    ]
+   },
+   {
+    "id": "goldwing",
+    "name": "Goldwing",
+    "g": "classic",
+    "hex": "#294788",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "nature",
+     "bird"
+    ]
+   },
+   {
+    "id": "archersmark",
+    "name": "Archer's Mark",
+    "g": "classic",
+    "hex": "#aecf5a",
+    "colors": [
+     "green",
+     "black",
+     "brown"
+    ],
+    "tags": [
+     "knights",
+     "target"
+    ]
+   },
+   {
+    "id": "castlegate",
+    "name": "Castle Gate",
+    "g": "classic",
+    "hex": "#32609d",
+    "colors": [
+     "blue",
+     "yellow",
+     "brown"
+    ],
+    "tags": [
+     "knights",
+     "castle"
+    ]
+   },
+   {
+    "id": "alchemist",
+    "name": "Alchemist",
+    "g": "classic",
+    "hex": "#4072c2",
+    "colors": [
+     "blue",
+     "green"
+    ],
+    "tags": [
+     "magic",
+     "potion"
+    ]
+   },
+   {
+    "id": "losttemple",
+    "name": "Lost Temple",
+    "g": "classic",
+    "hex": "#77c084",
+    "colors": [
+     "green",
+     "yellow"
+    ],
+    "tags": [
+     "nature",
+     "runes"
+    ]
+   },
+   {
+    "id": "sandglass",
+    "name": "Sandglass",
+    "g": "classic",
+    "hex": "#254184",
+    "colors": [
+     "blue",
+     "purple"
+    ],
+    "tags": [
+     "magic"
+    ]
+   },
+   {
+    "id": "dragonheart",
+    "name": "Dragonheart",
+    "g": "classic",
+    "hex": "#c97945",
+    "colors": [
+     "brown",
+     "blue"
+    ],
+    "tags": [
+     "knights",
+     "dragon"
+    ]
+   },
+   {
+    "id": "moonsnail",
+    "name": "Moon Snail",
+    "g": "classic",
+    "hex": "#81b7b4",
+    "colors": [
+     "teal",
+     "yellow"
+    ],
+    "tags": [
+     "cute",
+     "snail"
+    ]
+   },
+   {
+    "id": "goldenfrost",
+    "name": "Golden Frost",
+    "g": "classic",
+    "hex": "#bd9732",
+    "colors": [
+     "yellow",
+     "red",
+     "gray"
+    ],
+    "tags": [
+     "magic",
+     "ice"
+    ]
+   },
+   {
+    "id": "watcher",
+    "name": "Watcher",
+    "g": "classic",
+    "hex": "#5c2d9f",
+    "colors": [
+     "purple",
+     "brown"
+    ],
+    "tags": [
+     "magic",
+     "spooky",
+     "eye"
+    ]
+   },
+   {
+    "id": "skullcove",
+    "name": "Skull Cove",
+    "g": "classic",
+    "hex": "#c26e3b",
+    "colors": [
+     "brown",
+     "red"
+    ],
+    "tags": [
+     "spooky",
+     "skull"
+    ]
+   },
+   {
+    "id": "northstar",
+    "name": "North Star",
+    "g": "classic",
+    "hex": "#36649f",
+    "colors": [
+     "blue",
+     "teal"
+    ],
+    "tags": [
+     "magic",
+     "star",
+     "ice"
+    ]
+   },
+   {
+    "id": "seadragon",
+    "name": "Sea Dragon",
+    "g": "classic",
+    "hex": "#2364cf",
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "tags": [
+     "sea",
+     "dragon"
+    ]
+   },
+   {
+    "id": "nightbell",
+    "name": "Night Bell",
+    "g": "classic",
+    "hex": "#223d82",
+    "colors": [
+     "blue",
+     "purple",
+     "yellow"
+    ],
+    "tags": [
+     "knights"
+    ]
+   },
+   {
+    "id": "highfive",
+    "name": "High Five",
+    "g": "classic",
+    "hex": "#f6ce75",
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "tags": [
+     "cute"
+    ]
+   },
+   {
+    "id": "royaltower",
+    "name": "Royal Tower",
+    "g": "classic",
+    "hex": "#591f93",
+    "colors": [
+     "purple"
+    ],
+    "tags": [
+     "knights",
+     "castle",
+     "royal"
+    ]
+   },
+   {
+    "id": "pinepass",
+    "name": "Pine Pass",
+    "g": "classic",
+    "hex": "#2c0892",
+    "colors": [
+     "purple",
+     "blue"
+    ],
+    "tags": [
+     "nature",
+     "tree"
+    ]
+   },
+   {
+    "id": "luckyclover",
+    "name": "Lucky Clover",
+    "g": "classic",
+    "hex": "#ae7a1e",
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "tags": [
+     "nature",
+     "cute"
+    ]
+   },
+   {
+    "id": "heartlock",
+    "name": "Heartlock",
+    "g": "classic",
+    "hex": "#3facc2",
+    "colors": [
+     "teal"
+    ],
+    "tags": [
+     "cute",
+     "heart"
+    ]
+   },
+   {
+    "id": "witchsbrew",
+    "name": "Witch's Brew",
+    "g": "classic",
+    "hex": "#6f389e",
+    "colors": [
+     "purple",
+     "pink"
+    ],
+    "tags": [
+     "magic",
+     "spooky",
+     "potion"
+    ]
+   },
+   {
+    "id": "champion",
+    "name": "Champion",
+    "g": "classic",
+    "hex": "#662e98",
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "tags": [
+     "knights",
+     "royal"
+    ]
+   },
+   {
+    "id": "butterfly",
+    "name": "Butterfly",
+    "g": "classic",
+    "hex": "#c08c63",
+    "colors": [
+     "brown",
+     "yellow"
+    ],
+    "tags": [
+     "nature",
+     "cute"
+    ]
+   },
+   {
+    "id": "oldscroll",
+    "name": "Old Scroll",
+    "g": "classic",
+    "hex": "#c09b36",
+    "colors": [
+     "yellow",
+     "green",
+     "black"
+    ],
+    "tags": [
+     "magic",
+     "runes"
+    ]
+   },
+   {
+    "id": "autumnfire",
+    "name": "Autumn Fire",
+    "g": "classic",
+    "hex": "#915013",
+    "colors": [
+     "brown",
+     "yellow"
+    ],
+    "tags": [
+     "nature",
+     "fire",
+     "tree"
+    ]
+   },
+   {
+    "id": "starcutter",
+    "name": "Star Cutter",
+    "g": "classic",
+    "hex": "#b88b37",
+    "colors": [
+     "yellow",
+     "black"
+    ],
+    "tags": [
+     "magic",
+     "fire"
+    ]
+   },
+   {
+    "id": "timberline",
+    "name": "Timberline",
+    "g": "classic",
+    "hex": "#be9931",
+    "colors": [
+     "yellow",
+     "blue",
+     "brown"
+    ],
+    "tags": [
+     "nature",
+     "tree",
+     "wood"
+    ]
+   },
+   {
+    "id": "emberrain",
+    "name": "Ember Rain",
+    "g": "classic",
+    "hex": "#f2d05c",
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "tags": [
+     "magic",
+     "fire",
+     "potion"
+    ]
+   },
+   {
+    "id": "lovepotion",
+    "name": "Love Potion",
+    "g": "classic",
+    "hex": "#797182",
+    "colors": [
+     "gray",
+     "purple",
+     "black"
+    ],
+    "tags": [
+     "cute",
+     "magic",
+     "heart"
+    ]
+   },
+   {
+    "id": "fisherking",
+    "name": "Fisher King",
+    "g": "classic",
+    "hex": "#2c64c1",
+    "colors": [
+     "blue",
+     "yellow",
+     "purple"
+    ],
+    "tags": [
+     "viking",
+     "knights",
+     "wood"
+    ]
+   },
+   {
+    "id": "greenleaf",
+    "name": "Greenleaf",
+    "g": "classic",
+    "hex": "#81d26b",
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "tags": [
+     "nature",
+     "leaf"
+    ]
+   },
+   {
+    "id": "jellyfish",
+    "name": "Jellyfish",
+    "g": "classic",
+    "hex": "#b75753",
+    "colors": [
+     "red"
+    ],
+    "tags": [
+     "sea",
+     "cute"
+    ]
+   },
+   {
+    "id": "therook",
+    "name": "The Rook",
+    "g": "classic",
+    "hex": "#e8ca6d",
+    "colors": [
+     "yellow",
+     "purple"
+    ],
+    "tags": [
+     "knights",
+     "castle"
+    ]
+   },
+   {
+    "id": "frozenace",
+    "name": "Frozen Ace",
+    "g": "classic",
+    "hex": "#c92b35",
+    "colors": [
+     "red",
+     "pink"
+    ],
+    "tags": [
+     "magic",
+     "ice",
+     "tree"
+    ]
+   },
+   {
+    "id": "dusktower",
+    "name": "Dusk Tower",
+    "g": "classic",
+    "hex": "#b8000f",
+    "colors": [
+     "red",
+     "gray"
+    ],
+    "tags": [
+     "knights",
+     "castle",
+     "ice"
+    ]
+   },
+   {
+    "id": "clockwork",
+    "name": "Clockwork",
+    "g": "classic",
+    "hex": "#a8000a",
+    "colors": [
+     "red",
+     "orange"
+    ],
+    "tags": [
+     "magic",
+     "metal"
+    ]
+   },
+   {
+    "id": "deepminer",
+    "name": "Deep Miner",
+    "g": "classic",
+    "hex": "#18142b",
+    "colors": [
+     "black",
+     "gray"
+    ],
+    "tags": [
+     "nature",
+     "tools"
+    ]
+   },
+   {
+    "id": "bardssong",
+    "name": "Bard's Song",
+    "g": "classic",
+    "hex": "#bb726b",
+    "colors": [
+     "red",
+     "pink"
+    ],
+    "tags": [
+     "cute",
+     "music"
+    ]
+   },
+   {
+    "id": "highpeak",
+    "name": "High Peak",
+    "g": "classic",
+    "hex": "#a87f50",
+    "colors": [
+     "brown",
+     "gray"
+    ],
+    "tags": [
+     "nature"
+    ]
+   },
+   {
+    "id": "precinct",
+    "name": "Precinct",
+    "g": "modern",
+    "hex": "#b5111d",
+    "colors": [
+     "red",
+     "black",
+     "gray"
+    ],
+    "tags": [
+     "police",
+     "star",
+     "window"
+    ]
+   },
+   {
+    "id": "fireline",
+    "name": "Fire Line",
+    "g": "modern",
+    "hex": "#b90a14",
+    "colors": [
+     "red",
+     "gray"
+    ],
+    "tags": [
+     "rescue",
+     "fire",
+     "window"
+    ]
+   },
+   {
+    "id": "ontarget",
+    "name": "On Target",
+    "g": "modern",
+    "hex": "#ebd04f",
+    "colors": [
+     "yellow",
+     "black",
+     "red"
+    ],
+    "tags": [
+     "police",
+     "target",
+     "window"
+    ]
+   },
+   {
+    "id": "citycamo",
+    "name": "City Camo",
+    "g": "modern",
+    "hex": "#6a6f7d",
+    "colors": [
+     "gray",
+     "black"
+    ],
+    "tags": [
+     "army",
+     "camo",
+     "window"
+    ]
+   },
+   {
+    "id": "firstcall",
+    "name": "First Call",
+    "g": "modern",
+    "hex": "#2259c5",
+    "colors": [
+     "blue",
+     "purple"
+    ],
+    "tags": [
+     "rescue",
+     "window"
+    ]
+   },
+   {
+    "id": "alphaskull",
+    "name": "Alpha Skull",
+    "g": "modern",
+    "hex": "#b1181f",
+    "colors": [
+     "red",
+     "white"
+    ],
+    "tags": [
+     "army",
+     "camo",
+     "skull",
+     "window"
+    ]
+   },
+   {
+    "id": "crowdline",
+    "name": "Crowd Line",
+    "g": "modern",
+    "hex": "#295fe2",
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "tags": [
+     "police",
+     "metal",
+     "window"
+    ]
+   },
+   {
+    "id": "raidfour",
+    "name": "Raid Four",
+    "g": "modern",
+    "hex": "#529cdc",
+    "colors": [
+     "blue",
+     "yellow",
+     "black"
+    ],
+    "tags": [
+     "police",
+     "window"
+    ]
+   },
+   {
+    "id": "tangopost",
+    "name": "Tango Post",
+    "g": "modern",
+    "hex": "#928f94",
+    "colors": [
+     "gray"
+    ],
+    "tags": [
+     "army",
+     "camo",
+     "window"
+    ]
+   },
+   {
+    "id": "desertstripe",
+    "name": "Desert Stripe",
+    "g": "modern",
+    "hex": "#b69f78",
+    "colors": [
+     "brown",
+     "red",
+     "gray"
+    ],
+    "tags": [
+     "army",
+     "camo"
+    ]
+   },
+   {
+    "id": "nightpatrol",
+    "name": "Night Patrol",
+    "g": "modern",
+    "hex": "#300692",
+    "colors": [
+     "purple",
+     "blue",
+     "black"
+    ],
+    "tags": [
+     "police",
+     "bird",
+     "window"
+    ]
+   },
+   {
+    "id": "hotzone",
+    "name": "Hot Zone",
+    "g": "modern",
+    "hex": "#cd4700",
+    "colors": [
+     "brown",
+     "red"
+    ],
+    "tags": [
+     "rescue",
+     "metal",
+     "window"
+    ]
+   },
+   {
+    "id": "medic95",
+    "name": "Medic 95",
+    "g": "modern",
+    "hex": "#ba0d16",
+    "colors": [
+     "red"
+    ],
+    "tags": [
+     "rescue"
+    ]
+   },
+   {
+    "id": "bunker",
+    "name": "Bunker",
+    "g": "modern",
+    "hex": "#e5e2d6",
+    "colors": [
+     "white",
+     "black"
+    ],
+    "tags": [
+     "army",
+     "window"
+    ]
+   },
+   {
+    "id": "rescuegreen",
+    "name": "Rescue Green",
+    "g": "modern",
+    "hex": "#8ac516",
+    "colors": [
+     "green",
+     "yellow"
+    ],
+    "tags": [
+     "rescue",
+     "window"
+    ]
+   },
+   {
+    "id": "bluehound",
+    "name": "Blue Hound",
+    "g": "modern",
+    "hex": "#2258c8",
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "tags": [
+     "police",
+     "dog",
+     "window"
+    ]
+   },
+   {
+    "id": "carbonwall",
+    "name": "Carbon Wall",
+    "g": "modern",
+    "hex": "#1d1b24",
+    "colors": [
+     "black",
+     "blue",
+     "white"
+    ],
+    "tags": [
+     "police",
+     "window"
+    ]
+   },
+   {
+    "id": "plantforce",
+    "name": "Plant Force",
+    "g": "modern",
+    "hex": "#b55c00",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "police",
+     "metal",
+     "window"
+    ]
+   },
+   {
+    "id": "jungleentry",
+    "name": "Jungle Entry",
+    "g": "modern",
+    "hex": "#4e5525",
+    "colors": [
+     "green",
+     "yellow"
+    ],
+    "tags": [
+     "police",
+     "army",
+     "camo"
+    ]
+   },
+   {
+    "id": "gatehouse",
+    "name": "Gatehouse",
+    "g": "modern",
+    "hex": "#b30d1c",
+    "colors": [
+     "red",
+     "black"
+    ],
+    "tags": [
+     "police",
+     "window"
+    ]
+   },
+   {
+    "id": "icecrew",
+    "name": "Ice Crew",
+    "g": "modern",
+    "hex": "#4e94d1",
+    "colors": [
+     "blue",
+     "teal"
+    ],
+    "tags": [
+     "rescue",
+     "ice",
+     "window"
+    ]
+   },
+   {
+    "id": "silententry",
+    "name": "Silent Entry",
+    "g": "modern",
+    "hex": "#1a1928",
+    "colors": [
+     "black",
+     "gray",
+     "white"
+    ],
+    "tags": [
+     "police",
+     "window"
+    ]
+   },
+   {
+    "id": "nightshift",
+    "name": "Night Shift",
+    "g": "modern",
+    "hex": "#130f23",
+    "colors": [
+     "black",
+     "white",
+     "gray"
+    ],
+    "tags": [
+     "police",
+     "window"
+    ]
+   },
+   {
+    "id": "wrongturn",
+    "name": "Wrong Turn",
+    "g": "scrap",
+    "hex": "#cc570b",
+    "colors": [
+     "brown",
+     "black",
+     "orange"
+    ],
+    "tags": [
+     "road-signs",
+     "graffiti"
+    ]
+   },
+   {
+    "id": "goaway",
+    "name": "Go Away",
+    "g": "scrap",
+    "hex": "#4a93d9",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "road-signs",
+     "graffiti"
+    ]
+   },
+   {
+    "id": "exitfour",
+    "name": "Exit Four",
+    "g": "scrap",
+    "hex": "#b69e78",
+    "colors": [
+     "brown",
+     "green"
+    ],
+    "tags": [
+     "road-signs",
+     "graffiti",
+     "wood"
+    ]
+   },
+   {
+    "id": "runfaster",
+    "name": "Run Faster",
+    "g": "scrap",
+    "hex": "#838488",
+    "colors": [
+     "gray"
+    ],
+    "tags": [
+     "road-signs",
+     "graffiti",
+     "metal"
+    ]
+   },
+   {
+    "id": "giveway",
+    "name": "Give Way",
+    "g": "scrap",
+    "hex": "#868386",
+    "colors": [
+     "gray",
+     "white",
+     "red"
+    ],
+    "tags": [
+     "road-signs",
+     "tire"
+    ]
+   },
+   {
+    "id": "noexit",
+    "name": "No Exit",
+    "g": "scrap",
+    "hex": "#03351f",
+    "colors": [
+     "black",
+     "brown",
+     "green"
+    ],
+    "tags": [
+     "spooky",
+     "graffiti",
+     "metal"
+    ]
+   },
+   {
+    "id": "sendhelp",
+    "name": "Send Help",
+    "g": "scrap",
+    "hex": "#007375",
+    "colors": [
+     "teal"
+    ],
+    "tags": [
+     "road-signs",
+     "spooky",
+     "graffiti"
+    ]
+   },
+   {
+    "id": "longroad",
+    "name": "Long Road",
+    "g": "scrap",
+    "hex": "#416a2d",
+    "colors": [
+     "green",
+     "gray"
+    ],
+    "tags": [
+     "road-signs",
+     "graffiti"
+    ]
+   },
+   {
+    "id": "emptyshelves",
+    "name": "Empty Shelves",
+    "g": "scrap",
+    "hex": "#b91817",
+    "colors": [
+     "red"
+    ],
+    "tags": [
+     "road-signs",
+     "graffiti"
+    ]
+   },
+   {
+    "id": "straightahead",
+    "name": "Straight Ahead",
+    "g": "scrap",
+    "hex": "#d4a113",
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "tags": [
+     "road-signs",
+     "arrow"
+    ]
+   },
+   {
+    "id": "hideout",
+    "name": "Hide Out",
+    "g": "scrap",
+    "hex": "#d3a114",
+    "colors": [
+     "yellow",
+     "black",
+     "brown"
+    ],
+    "tags": [
+     "road-signs",
+     "spooky",
+     "skull"
+    ]
+   },
+   {
+    "id": "oldplates",
+    "name": "Old Plates",
+    "g": "scrap",
+    "hex": "#8f8884",
+    "colors": [
+     "gray"
+    ],
+    "tags": [
+     "road-signs",
+     "wood"
+    ]
+   },
+   {
+    "id": "parkedforgood",
+    "name": "Parked for Good",
+    "g": "scrap",
+    "hex": "#2367d1",
+    "colors": [
+     "blue",
+     "brown"
+    ],
+    "tags": [
+     "road-signs",
+     "graffiti",
+     "wood"
+    ]
+   },
+   {
+    "id": "fishcrossing",
+    "name": "Fish Crossing",
+    "g": "scrap",
+    "hex": "#cf9b0b",
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "tags": [
+     "road-signs",
+     "fish"
+    ]
+   },
+   {
+    "id": "sixtysix",
+    "name": "Sixty Six",
+    "g": "scrap",
+    "hex": "#7e8294",
+    "colors": [
+     "gray",
+     "white"
+    ],
+    "tags": [
+     "road-signs",
+     "graffiti"
+    ]
+   },
+   {
+    "id": "turnback",
+    "name": "Turn Back",
+    "g": "scrap",
+    "hex": "#9c6333",
+    "colors": [
+     "brown",
+     "red"
+    ],
+    "tags": [
+     "road-signs",
+     "graffiti",
+     "wood"
+    ]
+   },
+   {
+    "id": "rabbitcrossing",
+    "name": "Rabbit Crossing",
+    "g": "scrap",
+    "hex": "#1e59cb",
+    "colors": [
+     "blue",
+     "brown"
+    ],
+    "tags": [
+     "road-signs",
+     "graffiti"
+    ]
+   },
+   {
+    "id": "donotenter",
+    "name": "Do Not Enter",
+    "g": "scrap",
+    "hex": "#bd0e12",
+    "colors": [
+     "red",
+     "gray"
+    ],
+    "tags": [
+     "road-signs",
+     "arrow",
+     "metal"
+    ]
+   },
+   {
+    "id": "yieldandrun",
+    "name": "Yield and Run",
+    "g": "scrap",
+    "hex": "#36476a",
+    "colors": [
+     "blue",
+     "gray",
+     "red"
+    ],
+    "tags": [
+     "road-signs",
+     "graffiti"
+    ]
+   },
+   {
+    "id": "beingwatched",
+    "name": "Being Watched",
+    "g": "scrap",
+    "hex": "#c35e15",
+    "colors": [
+     "brown",
+     "black",
+     "orange"
+    ],
+    "tags": [
+     "road-signs",
+     "spooky",
+     "graffiti"
+    ]
+   },
+   {
+    "id": "birdcrossing",
+    "name": "Bird Crossing",
+    "g": "scrap",
+    "hex": "#9c6423",
+    "colors": [
+     "brown",
+     "yellow"
+    ],
+    "tags": [
+     "road-signs",
+     "bird"
+    ]
+   }
+  ],
+  "styles": [
+   [
+    "knights",
+    "Knights"
+   ],
+   [
+    "magic",
+    "Magic"
+   ],
+   [
+    "nature",
+    "Nature"
+   ],
+   [
+    "sea",
+    "Sea"
+   ],
+   [
+    "cute",
+    "Cute"
+   ],
+   [
+    "police",
+    "Police"
+   ],
+   [
+    "army",
+    "Army"
+   ],
+   [
+    "rescue",
+    "Rescue"
+   ],
+   [
+    "road-signs",
+    "Road signs"
+   ],
+   [
+    "spooky",
+    "Spooky"
+   ]
+  ],
+  "suggest": [
+   "skull",
+   "graffiti",
+   "ice",
+   "fire",
+   "castle",
+   "camo",
+   "dragon",
+   "heart",
+   "window"
+  ]
+ },
  "tools": {
   "groups": [
    [

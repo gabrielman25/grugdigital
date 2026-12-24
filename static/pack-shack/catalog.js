@@ -15,7 +15,7 @@
   'use strict';
   var box = document.getElementById('catalog'); if (!box) return;
   var $$ = function (s, r) { return [].slice.call((r || box).querySelectorAll(s)); }, html = document.documentElement, on = false, SEEN = 'grug.packshack.picked.v1';
-  var KEYS = { tools: 'grug.packshack.tools.v1', pets: 'grug.packshack.pets.v1', 'wolf-armor': 'grug.packshack.pets.v1' };
+  var KEYS = { tools: 'grug.packshack.tools.v1', shields: 'grug.packshack.shields.v1', pets: 'grug.packshack.pets.v1', 'wolf-armor': 'grug.packshack.pets.v1' };
   var COATS = ['ashen', 'black', 'chestnut', 'rusty', 'snowy', 'spotted', 'striped', 'woods'];   // the wolves after the main one, in the maker's order
 
   function rest() { return location.search.slice(1).split('&').filter(function (p) { return p && !/^(start|make)(=|$)/.test(p); }); }   // what goes along
@@ -50,9 +50,10 @@
     return o;
   }
   function armor(id, o) { o.saved = o.saved || {}; o.plate = id; o.saved.armor = false; o.code = o.code || 'tiger.orange.classic.gold.21'; return o; }
+  function shields(id, o) { o.start = id; o.item = null; return o; }   // the maker has the finished designs itself
   function start(maker, id, items) {
     var tile = $$('[data-pick]').filter(function (a) { return a.dataset.pick === id; })[0]; if (!tile) return false;   // only what is on the page
-    var o = (maker === 'tools' ? tools : maker === 'pets' ? pets : armor)(id, saved(maker) || {}, tile, items); if (!o) return false;
+    var o = (maker === 'tools' ? tools : maker === 'shields' ? shields : maker === 'pets' ? pets : armor)(id, saved(maker) || {}, tile, items); if (!o) return false;
     try { localStorage.setItem(KEYS[maker], JSON.stringify(o)); } catch (e) { return false; }
     return true;
   }
@@ -63,6 +64,7 @@
     var q = new URLSearchParams(location.search), h = location.hash.slice(1), kept = !!saved(maker);
     if (q.has('start')) { if (start(maker, q.get('start'), items)) { go('make'); on = true; } else go('', location.hash); }
     else if (h && items[maker + '/' + h]) { go('make', '#' + h); on = true; }   // the maker reads what is after the #
+    else if (maker === 'shields' && (/-(minecraft|shape)$/.test(h) || $$('[data-pick]').some(function (a) { return a.dataset.pick === h; }))) { go('make', '#' + h); on = true; }   // a link to one exact shield (src/minecraft/shield-maker/page/links.js)
     else if (q.has('make')) { if (kept) on = true; else go(''); }
     if (!on) show(h);
     html.classList.toggle('ps-making', on);
@@ -73,7 +75,7 @@
   var ahead = false;
   function fetchAhead(maker) {   // the maker's script comes in while people look around, so a pick opens faster
     if (ahead || (navigator.connection && navigator.connection.saveData)) return; ahead = true;
-    window.addEventListener('load', function () { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = '/static/pack-shack/' + (maker === 'tools' ? 'tools' : 'pets') + '/maker.js'; document.head.appendChild(l); });
+    window.addEventListener('load', function () { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = '/static/pack-shack/' + (/^(tools|shields)$/.test(maker) ? maker : 'pets') + '/maker.js'; document.head.appendChild(l); });
   }
 
   /* ===== the store: filters, tags, search and sorting. Laid out like the asset studio's ===== */
@@ -88,18 +90,14 @@
   }
   function scatter(t) { var e = 2166136261; for (var i = 0; i < t.length; i++) e = Math.imul(e ^ t.charCodeAt(i), 16777619); e = Math.imul(e ^ e >>> 16, 2246822507); e = Math.imul(e ^ e >>> 13, 3266489909); return (e ^ e >>> 16) >>> 0; }
   var CARD = CARDS.map(hsl);
-  /* whoever holds a tool is a mask, and some tools have a landscape behind (data-land; an animal's is in its picture). The browser can't put those off by itself, so they are fetched when the card comes near the screen */
-  var near = window.IntersectionObserver && new IntersectionObserver(function (l) { l.forEach(function (e) { if (e.isIntersecting) { near.unobserve(e.target); fetched(e.target); } }); }, { rootMargin: '500px' });
-  function fetched(p) {
-    var a = p.parentNode, v = a.dataset.pick + '.webp?' + p.firstElementChild.src.split('?')[1] + ')';
-    p.style.setProperty('--f', 'url(/static/pack-shack/catalog/tools/figure/' + v);
-    if ('land' in a.dataset) p.style.setProperty('--b', 'url(/static/pack-shack/land/tools/' + v);
-  }
-  $$('.is-tools .ps-pic').forEach(function (p) { if (!p.style.getPropertyValue('--f')) near ? near.observe(p) : fetched(p); });
+  /* whoever holds a tool is a mask, which the browser can't put off by itself: fetched when the card comes near the screen */
+  var near = window.IntersectionObserver && new IntersectionObserver(function (l) { l.forEach(function (e) { if (e.isIntersecting) { near.unobserve(e.target); hold(e.target); } }); }, { rootMargin: '500px' });
+  function hold(p) { p.style.setProperty('--f', 'url(/static/pack-shack/catalog/' + p.closest('[data-list]').dataset.list + '/figure/' + p.parentNode.dataset.pick + '.webp?' + p.lastElementChild.src.split('?')[1] + ')'); }
+  $$('.is-tools .ps-pic').forEach(function (p) { if (!p.style.getPropertyValue('--f')) near ? near.observe(p) : hold(p); });
   function paint(l) {   // the asset studio's rule: the color that stands out from the item, and none of the last three (card_colors in pack_shack.py is the same)
     var last = [];
     l.forEach(function (a) {
-      if ('land' in a.dataset) return;   // it has a landscape
+      if (a.querySelector('.ps-land')) return;   // it stands in a landscape
       var i = hsl(a.dataset.hex), best = -9, at = 0;
       CARD.forEach(function (q, n) {
         if (last.indexOf(n) >= 0) return;
