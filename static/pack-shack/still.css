@@ -15,10 +15,10 @@ html.ps-making,html.ps-making body{height:100%}
 .st::before{grid-row:1/6;grid-column:2;border-radius:var(--g-r-xl)}
 .st::after{grid-area:bar;margin:.75rem -.75rem 0;box-shadow:0 -2px 0 var(--g-line-soft)}
 .st.st :is(.tm-side,.tm-foot,.ps-bench,.ps-bench>.ps-panel){display:contents}
-.st.st .st-stage{grid-area:stage;position:relative;inset:auto;width:auto;height:auto;min-width:0;min-height:0;aspect-ratio:auto;border-radius:var(--g-r-xl)}
+.st.st .st-stage{grid-area:stage;position:relative;inset:auto;z-index:0;width:auto;height:auto;min-width:0;min-height:0;aspect-ratio:auto;border-radius:var(--g-r-xl)}
 .st.st .st-top{grid-area:top;margin:0;padding:1rem var(--pad) 0}
 .st.st .st-head{grid-area:head;padding:.75rem var(--pad) 0}
-.st.st .st-tabs{grid-area:tabs;position:static;display:flex;margin:0;padding:.5rem calc(var(--pad) - .4rem) 0;background:none;overflow:visible}
+.st.st .st-tabs{grid-area:tabs;position:static;z-index:auto;display:flex;margin:0;padding:.5rem calc(var(--pad) - .4rem) 0;background:none;overflow:visible}
 .st.st .st-tabs button{flex:1 1 auto;min-height:2.6rem;padding:0 .4rem;border:0;border-radius:var(--g-r-pill);background:none;color:var(--g-muted);font:700 var(--g-fs-sm)/1.1 var(--g-font);cursor:pointer}
 .st.st .st-tabs button[aria-selected=true]{background:var(--g-surface-3);color:var(--g-text)}
 
@@ -63,7 +63,7 @@ html.ps-making,html.ps-making body{height:100%}
 /* the bar: back on the left, what it replaces, and on the right Add more to your pack beside Add to my pack */
 .st.st .st-back{grid-area:bar;justify-self:start;align-self:center;margin-top:.75rem;width:9.75rem}
 .st.st .st-slot{grid-area:bar;justify-self:start;align-self:center;display:flex;align-items:center;gap:.6rem;width:19rem;max-width:calc(100% - 45rem);margin:.75rem 0 0 10.75rem;font-weight:700;font-size:var(--g-fs-sm);line-height:1.2}
-.st.st .st-go{grid-area:bar;justify-self:end;align-self:center;position:static;inset:auto;display:flex;flex-flow:row nowrap;align-items:center;gap:.5rem;min-height:4.25rem;margin:.75rem 0 0;padding:0;background:none;box-shadow:none;border-radius:0}
+.st.st .st-go{grid-area:bar;justify-self:end;align-self:center;position:static;inset:auto;z-index:auto;display:flex;flex-flow:row nowrap;align-items:center;gap:.5rem;min-height:4.25rem;margin:.75rem 0 0;padding:0;background:none;box-shadow:none;border-radius:0}
 .st-btn{display:inline-flex;align-items:center;justify-content:center;gap:.45em;flex:none;box-sizing:border-box;min-height:3rem;padding:0 1.2rem;border:0;border-radius:var(--g-r-pill);background:var(--g-surface);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line);color:var(--g-text);font:700 var(--g-fs-md)/1.1 var(--g-font);text-decoration:none;white-space:nowrap;cursor:pointer}
 .st-btn:hover,.st-turn:hover:enabled{filter:brightness(.95)}
 .st-btn .g-icon{font-size:1.15em}
