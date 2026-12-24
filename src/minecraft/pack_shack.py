@@ -7,7 +7,7 @@ The categories, the makers and the ready switches come from static/pack-shack/da
 engines and shared links show are WORDS below. It then runs the search tags (src/seo/seo_head.py) for these pages and the
 sitemap. A page stays out of search until it works. Read src/minecraft/PACK-SHACK.md first.
 """
-import colorsys, html, json, os, re, subprocess, sys
+import colorsys, hashlib, html, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SITE = 'https://grugdigital.com'
@@ -95,6 +95,12 @@ def nav(d, m=None):
     <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
   </div>
 </nav>"""
+
+
+def fresh(f):
+    """a file's address with a mark that changes when the file does, so a browser never puts a new page together with the styles it kept from the
+    last visit. The license's two files keep their plain address: other pages share them"""
+    return f if f in ('codes.js', 'license-table.js') else f + '?v=' + hashlib.sha1(open(os.path.join(ROOT, 'static/pack-shack', f), 'rb').read()).hexdigest()[:8]
 
 
 def footer():
@@ -396,12 +402,12 @@ def write():
 <link rel="stylesheet" href="/static/grug/menu.css">
 <link rel="stylesheet" href="/static/grug/jub.css">
 <link rel="stylesheet" href="/static/grug/site.css">
-<link rel="stylesheet" href="{base}shack.css">
+<link rel="stylesheet" href="{base}{fresh('shack.css')}">
 {MAKING if 'catalog.js' in p['scripts'] else ''}<script src="/static/grug/grug.js" defer></script>
 <script src="/static/grug/menu.js" defer></script>
 <script src="/static/grug/jub.js" defer></script>
-<script src="{base}data.js" defer></script>
-{''.join(f'<script src="{base}{x}" defer></script>{chr(10)}' for x in p['scripts'])}<script src="{base}shack.js" defer></script>
+<script src="{base}{fresh('data.js')}" defer></script>
+{''.join(f'<script src="{base}{fresh(x)}" defer></script>{chr(10)}' for x in p['scripts'])}<script src="{base}{fresh('shack.js')}" defer></script>
 </head>
 <body class="g-root{" ps-storefront" if p["store"] else ""}">
 {nav(d, p['store'])}
