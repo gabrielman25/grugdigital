@@ -11,7 +11,7 @@ node checks.mjs                                                    # every finis
 
 | Part | What it is |
 | --- | --- |
-| `gen/` | The generator: settings and a seed in, the game's two shield pictures out. **An unchanged copy of the shield chat's (Sadie's) `gen/`: never edit it here.** Copied December 24, 2026, from her `shield-maker-2.zip` (sha256 `afec562b...`). |
+| `gen/` | The generator: settings and a seed in, the game's two shield pictures out. **An unchanged copy of the shield chat's (Sadie's) `gen/`: never edit it here.** Copied December 24, 2026, from her `shield-maker-3.zip` (sha256 `273a1829...`; its `gen/` is the same as in version 2). |
 | `page/items.js` | What a shield in My pack is made of. `clean()` lets only known settings through: the pack is kept in the browser, where anything can change it. |
 | `page/packs.js`, `worker.js` | The files a pack gets, made off the page's thread. `../pack-files.js` finishes the pack. |
 | `page/maker.js`, `maker.css`, `viewer.js`, `rules.js` | The editor. It started as the shield chat's own page (`page/` in her zip), which the owner approved, in the sword maker's look. |

@@ -3,6 +3,8 @@
 .sh-family .tm-seg{flex-wrap:nowrap}.sh-family .tm-seg button{flex:1 1 0;min-width:0;padding:0 .3rem;font-weight:700}
 .tm .sh-seed{flex:none;width:6.2rem;height:2.75rem;padding:0 .5rem;text-align:center;font-variant-numeric:tabular-nums}
 /* colors and emblems: the one that is chosen, and all of them once it is opened */
+.sh-tray{display:flex;align-items:center;gap:.4rem}.sh-tray .sh-chosen{flex:1;min-width:0}.sh-tray .sh-chosen span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sh .sh-tray .tm-color,.sh-tray .sh-pic{flex:none;width:2.5rem;height:2.5rem}
 .sh-chosen{display:flex;align-items:center;gap:.65rem;width:100%;min-height:2.75rem;padding:.3rem .9rem .3rem .5rem;border:0;border-radius:var(--g-r-pill);background:var(--g-surface-3);font-weight:700;font-size:var(--g-fs-sm);text-align:left;cursor:pointer}
 .sh-chosen span{flex:1}.sh-chosen .g-icon{font-size:1.6rem}
 .sh-chosen .tm-m-arrow{margin:0;transform:rotate(-45deg)}
@@ -14,9 +16,9 @@
 .sh-dot{width:1.9rem;height:1.9rem;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(31,26,23,.18)}
 .sh-colors,.sh-icons{box-sizing:border-box;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:calc((100% - (var(--lines) - 1)*6px)/var(--lines));gap:6px;height:100%;padding:4px 0}
 .sh .tm-color{justify-self:center;align-self:center;width:auto;height:auto;height:min(100%,2.5rem);aspect-ratio:1}
-.sh-icons button{display:grid;place-items:center;min-height:0;padding:0;border:0;border-radius:var(--g-r-cover);background:none;font-size:1.6rem;cursor:pointer}
-.sh-icons button:hover{background:var(--g-hover)}
-.tm .sh-icons button[aria-pressed=true]{background:var(--g-accent);color:var(--g-on-accent)}
+.sh-pic{display:grid;place-items:center;min-height:0;padding:0;border:0;border-radius:var(--g-r-cover);background:none;font-size:1.6rem;cursor:pointer}
+.sh-pic:hover{background:var(--g-hover)}
+.tm .sh-pic[aria-pressed=true]{background:var(--g-accent);color:var(--g-on-accent)}
 /* a pack holds one shield: said where it matters, in the page itself */
 .sh-one{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin:0;font-size:var(--g-fs-sm);line-height:1.3}
 .sh-one b{overflow-wrap:anywhere}

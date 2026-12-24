@@ -101,7 +101,8 @@ const lock = (id, name) => round(S.locks[id] ? 'lock' : 'unlock', `Lock ${name.t
 const row = (c, val, ctl) => el('div', { class: 'tm-row' }, el('div', { class: 'tm-name' }, el('span', {}, c.name), el('b', { class: 'g-num' }, val ?? ''), round('dice', `Shuffle ${c.name.toLowerCase()}`, () => shuffle([c.id]), { 'data-f': 'mix' + c.id }), lock(c.id, c.name)), ctl);
 const steps = (c, v, pick) => { const at = c.list.indexOf(v), to = d => pick(c.list[(at + d + c.list.length) % c.list.length]); return el('div', { class: 'tm-steps' }, round('arrow_left', `Previous ${c.name.toLowerCase()}`, () => to(-1), { 'data-f': 'prev' + c.id }), menu(el, c.name, c.list.map(k => ({ label: c.names[k] })), at, i => pick(c.list[i]), { cols: c.list.length > 7 ? 2 : 1, key: c.id }), round('arrow_right', `Next ${c.name.toLowerCase()}`, () => to(1), { 'data-f': 'next' + c.id })); };
 // colors and emblems: what is chosen on one button. It opens all of them, in place of the tab
-const tray = (c, face, label) => btn('sh-chosen', () => { S.open = c.id; turn.first('open' + c.id); panel(); $('.sh-pick button').focus({ preventScroll: true }); }, { 'aria-label': `${c.name}: ${label}`, 'data-f': 'tray' + c.id }, face, el('span', {}, label), el('b', { class: 'tm-m-arrow' }));
+const QUICK = { color: ['white', 'charcoal', 'crimson', 'navy', 'gold', 'forest'], emblem: ['star', 'skull', 'heart', 'dragon', 'sword', 'moon'] };   // a few at once, beside it (after the shield chat's own page)
+const tray = (c, face, label) => el('div', { class: 'sh-tray' }, btn('sh-chosen', () => { S.open = c.id; turn.first('open' + c.id); panel(); $('.sh-pick button').focus({ preventScroll: true }); }, { 'aria-label': `${c.name}: ${label}`, 'data-f': 'tray' + c.id }, face, el('span', {}, label), el('b', { class: 'tm-m-arrow' })), ...(QUICK[c.kind] || []).filter(k => k !== look()[c.id] && c.list.includes(k)).slice(0, 3).map(k => cell(c, k)));
 const sorted = ['paint', 'wood', 'metal', 'stone', 'leather', 'gem'].flatMap(k => Object.keys(COLORS).filter(id => COLORS[id].kind === k));
 const fill = i => i.style.setProperty('--at', (i.value - i.min) / (i.max - i.min));
 function control(id) {
@@ -116,9 +117,10 @@ const squares = h => { let d = ''; for (let y = 0; y < 16; y++) { const r = pars
 /* a drawing of one's own, in place of an icon: the last one, or the icon that was there to start from */
 function drawOwn(id) { step(); const p = look(), d = p.drawing !== BLANK ? p.drawing : S.drawn !== BLANK ? S.drawn : ICONS[p[id]] ? trace(p[id]) : BLANK; change({ look: { ...p, drawing: d, [id]: 'own', ...(id === 'emblem' ? { size: Math.max(p.size, 16) } : {}) } }); S.open = 'drawing'; all(); }
 /* all the colors or emblems of one setting */
+const cell = (c, k) => { const one = (cls, a, inside) => btn(cls, () => { set(c.id, k); panel(); }, { title: words(k), 'aria-label': `${c.name}: ${words(k)}`, 'data-f': c.id + k, ...on(look()[c.id] === k), ...a }, ...inside);
+  return c.kind === 'color' ? k === 'none' ? one('tm-color', {}, [icon('cross')]) : one('tm-color', { style: `background:${hex(k)}` }, []) : k === 'own' ? one('sh-pic', { onclick: () => drawOwn(c.id) }, [icon('pencil')]) : one('sh-pic', {}, [emblem(k)]); };
 function choices(c) {
-  const v = look()[c.id], put = k => { set(c.id, k); panel(); }, one = (cls, k, a, ...inside) => btn(cls, () => put(k), { title: words(k), 'aria-label': `${c.name}: ${words(k)}`, 'data-f': c.id + k, ...on(v === k), ...a }, ...inside);
-  return c.kind === 'color' ? { cls: 'sh-colors', size: 40, grid: [...(c.list.includes('none') ? ['none'] : []), ...sorted].map(k => k === 'none' ? one('tm-color', k, {}, icon('cross')) : one('tm-color', k, { style: `background:${hex(k)}` })) } : { cls: 'sh-icons', size: 46, grid: c.list.map(k => k === 'own' ? one('sh-own', k, { onclick: () => drawOwn(c.id) }, icon('pencil')) : one('', k, {}, emblem(k))) };
+  return c.kind === 'color' ? { cls: 'sh-colors', size: 40, grid: [...(c.list.includes('none') ? ['none'] : []), ...sorted].map(k => cell(c, k)) } : { cls: 'sh-icons', size: 46, grid: c.list.map(k => cell(c, k)) };
 }
 const shutTray = () => { const id = S.open; S.open = null; panel(); $(`[data-f="tray${id}"]`)?.focus({ preventScroll: true }); };
 function panel() {
