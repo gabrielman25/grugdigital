@@ -10,7 +10,7 @@ again replaces the block, so it's safe to re-run, and it must be re-run after sr
 studio pages (/character/ and /agents/studio/). The games come from GAMES in arcade/arcade.js (read with node), the image texts from images.json.
 See src/seo/README.md.
 """
-import html, json, os, re, subprocess
+import html, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SITE = 'https://grugdigital.com'
@@ -127,7 +127,10 @@ def build_pages(G):
                           'description': 'Makes Minecraft skins of a featureless blocky mannequin in a shirt and trousers: HD 128x128 (Bedrock) or Standard 64x64. Outfits from a wardrobe, painted in Gemini, or converted from a Roblox catalog picture. A JavaScript API (window.GrugMinecraft) for AI agents.',
                           'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'}, 'publisher': {'@id': SITE + '/#org'}, 'keywords': KEYWORDS}],
                   images=[]))
-    # /minecraft/ is a redirect into the Character Studio (/character/?make=minecraft) since December 2026: not listed
+    # Pack Shack (/minecraft/, December 2026): written by src/minecraft/pack_shack.py; a page is in the sitemap once it works
+    sys.path.insert(0, os.path.join(ROOT, 'src', 'minecraft'))
+    import pack_shack
+    P += pack_shack.seo_pages(dict(og=OG['home'], og_alt='Grug Digital'))
     P.append(dict(file='packs/index.html', url=SITE + '/packs/', title=None, desc=None, og=OG['home'], og_alt='Grug Digital characters Ranger, Skater and Grug over Grug City',
                   og_title='Asset packs · Low-poly 3D models for Roblox, Unity and Godot · Grug Digital',
                   graph=[{'@type': 'CollectionPage', 'url': SITE + '/packs/', 'name': 'Grug Digital asset packs', 'publisher': {'@id': SITE + '/#org'}, 'keywords': KEYWORDS,

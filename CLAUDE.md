@@ -19,6 +19,7 @@ unasked.
 | `/gold/` | Grug Gold: the offer, Join on Gumroad, and the box where a member types their licence key | purple |
 | `/wallet/` | the name, the PIN, the Pearls and Gold status, all in this browser | yellow |
 | `/toolbox/` | the tools, each with a picture, in two sections: **Character Studio** (blocky avatar, Minecraft skin, Import from Roblox: three doors into the one editor) and **Game engines** (Grug 3D 4 and Grug 3D Chroma, on itch.io). The owner left Icon Studio and Liminal out. (`tools/` is a legacy address, so the page is `toolbox/`) | blue |
+| `/minecraft/` | **Pack Shack**: make a resource pack for Minecraft (front, five categories, thirteen makers, the finish page). The makers are **coming soon** stand-ins: read `src/minecraft/PACK-SHACK.md` | orange |
 | `/studio/` | the Character Studio's start page: "What do you want to make?" and the three makers | (none) |
 
 - **`static/grug/grug.css` and `grug.js` are the brand kit**, written by `python3 src/brand/build.py` (fonts, tokens,
@@ -58,7 +59,7 @@ unasked.
   engine by id, anything else is converted face by face between the 585 x 559 shirt / pants templates and
   the Minecraft skin layout. In the Minecraft maker (`body.mc`) the hair, face and Moves tabs are put away, Head becomes
   Skin (the colour swatches), and Done is the skin download (HD or Classic). `/character/?make=minecraft` opens it
-  directly, `&import=roblox` opens the import sheet, and `/minecraft/` redirects there. `/studio/` is still the start
+  directly, `&import=roblox` opens the import sheet (`/minecraft/` redirected there until Pack Shack took that address). `/studio/` is still the start
   page with the three picture cards (its bar and cards: `static/grug/studio.css`). Tool pictures are
   `static/grug/tools/*.webp` (960x576): retake them when the studio's look changes. Test after any change to either
   engine: switch makers with a wardrobe top on, with the starting outfit, and after an import; change the skin colour
@@ -159,8 +160,8 @@ placeholder 18+ game.
   footer, in a small grey bar at the end of the page. It skips frames, the GUEST pages, `/directory/` itself and
   full-screen pages (a page that can't scroll, or one a canvas fills: the games and the studios), so nothing covers a game.
   New pages get it with no work.
-- The storefront's six footers (`/`, `/packs/`, `/gold/`, `/wallet/`, `/toolbox/`, `/studio/`) have the link typed in, in
-  the last column; the script leaves a footer that already links `/directory/` alone. Keep them in step.
+- The storefront's six footers (`/`, `/packs/`, `/gold/`, `/wallet/`, `/toolbox/`, `/studio/`; Pack Shack copies the home
+  page's when it is built) have the link typed in, in the last column; the script leaves a footer that already links `/directory/` alone. Keep them in step.
 
 ## `/history/` keeps every earlier home page (December 2026)
 
@@ -206,7 +207,7 @@ section's nav and from the directory, and don't cross-sell another section's too
 
 | Section | Who | Pages | Look |
 | --- | --- | --- | --- |
-| **Players** | people who want to play and dress an avatar | `/arcade/` (and every game), `/character/` (the players' Avatar Studio), `/minecraft/` (the kids' Minecraft skin maker), `/character/pearls/`, the promo pages | **classic** (the 2011 games site, green nav) |
+| **Players** | people who want to play and dress an avatar | `/arcade/` (and every game), `/character/` (the players' Avatar Studio), `/minecraft/` (Pack Shack, brand kit look), `/character/pearls/`, the promo pages | **classic** (the 2011 games site, green nav) |
 | **Game developers** | people whose AI agent makes characters for their game | `/agents/`, `/agents/studio/` (the agents' Avatar Studio), `/packs/` (the itch.io asset packs) | **modern**, dark (`data-theme="dev"`) |
 | **Restaurants** | owners and managers | `/restaurants/`, and the tools it opens on the legacy deploy | **modern**, white and tomato (`data-theme="rest"`) |
 | the directory | everyone | `/` (home), `support.html` (Help and contact), `privacy.html`, `terms.html`, `404.html`, `build/` | **modern**, light grey and Grug's green |
@@ -290,11 +291,11 @@ sends one; without it the layers are refreshed in place). Read `src/character/RE
   address older prompts and skills fetch). Keep it accurate when the studio, the console or the API changes, and test
   the whole flow headless on both pages (set → wear an image → downloadR6) before pushing.
 
-## Minecraft skins (`/minecraft/` for players, `/agents/minecraft/` for agents)
+## Minecraft skins (the Character Studio for players, `/agents/minecraft/` for agents)
 
 One engine, `agents/minecraft/studio.js` (`window.GrugMinecraft`). `/agents/minecraft/` is the full studio for agents
 (Wardrobe, Gemini, From Roblox, colour sliders, the API), in the agents' dark look. **People make skins in the Character
-Studio** (`/character/?make=minecraft`, above): `/minecraft/` only redirects there, and `/minecraft/view/` is the bare
+Studio** (`/character/?make=minecraft`, above): `/minecraft/` is Pack Shack now, and `/minecraft/view/` is the bare
 3D mannequin that the Character Studio frames and drives (`data-plain` on `<html>` gives the engine plain words; every
 control it doesn't find on a page is a stub). `GrugMinecraft.wearLayer(part, { 64, 128 })` and `layerOf(part)` are how the
 Character Studio hands a clothing layer over and takes an imported one back. Downloads are free. Read
