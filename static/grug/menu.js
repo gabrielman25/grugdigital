@@ -18,6 +18,7 @@
       ['GrugSapiens™', '/asset-studio/characters/', 'person_body']] },
     { name: 'Minecraft', icon: 'cube', accent: 'lime', links: [
       ['Pack Shack', '/pack-shack/', 'shop'],
+      ['Shields', '/pack-shack/shields/shield-maker/', 'shield'],
       ['Roblox to Minecraft', '/skins/', 'magic_wand'],
       ['Skins', '/mcskins/', 'person'],
       ['Skin editor', '/mcskins/#/editor', 'pencil'],
