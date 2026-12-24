@@ -248,6 +248,7 @@ def card_colors(items, k):
     colors (the studio looks back one card: its props are brighter than fur and steel, and vary more by themselves)"""
     last, out = [], []
     for it in items:
+        if it['id'] in LAND.get(k, {}): out.append(''); continue   # it has a landscape
         h, s, l = hsl(it['hex'])
         def score(a):
             q = hsl(CARDS[a])
@@ -281,7 +282,9 @@ def pick(it, color, k, lines, lazy):
     src, who, land = f'/static/pack-shack/catalog/{k}/', '', LAND.get(k, {}).get(it['id'])
     if land: color = land[1]
     if k in HELD: who = f';--m:{LAND_WHO[land[0]] if land else WHO[color]}' + ('' if lazy else f';--f:url({src}figure/{it["id"]}.webp{mark(k)})')   # who holds it is a mask of its own; catalog.js fetches the ones further down
-    return f'<a class="ps-pick" href="?start={it["id"]}" data-pick="{it["id"]}"{more}><span class="ps-pic" style="--c:{color}{who}">{land_pic(k, it["id"]) if land else ""}<img src="{src}{it["id"]}.webp{mark(k)}" width="400" height="320" alt=""{" loading=" + chr(34) + "lazy" + chr(34) if lazy else ""} decoding="async"></span><b>{esc(it["name"])}</b>' + ''.join(f'<small>{x}</small>' for x in lines if x) + '</a>'
+    pic = f'<img src="{src}{it["id"]}.webp{mark(k)}" width="400" height="320" alt=""{" loading=" + chr(34) + "lazy" + chr(34) if lazy else ""} decoding="async">'
+    if land: pic = land_pic(k, it['id']) + (pic if k in HELD else '')   # behind the thing somebody holds. An animal stands in it, so there it is the whole picture
+    return f'<a class="ps-pick" href="?start={it["id"]}" data-pick="{it["id"]}"{more}><span class="ps-pic" style="--c:{color}{who}">{pic}</span><b>{esc(it["name"])}</b>' + ''.join(f'<small>{x}</small>' for x in lines if x) + '</a>'
 
 
 def filters(k, l):
