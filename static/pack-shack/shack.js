@@ -150,6 +150,19 @@
   function until() { return new Date((opened + KEEP) * 3600000).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); }
   function fileName() { return (state.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-pack') + (state.edition === 'bedrock' ? '.mcpack' : '.zip'); }
 
+  /* the Minecraft version the pack is for: { v, format, what: the thing that needs a later one, or '' } */
+  function gameFor(edition) {
+    var g = { v: GAME[edition].v, format: GAME[edition].format, what: '' };
+    keys().forEach(function (k) { var n = NEEDS[k.split('/')[0]]; if (n) g = { v: n[edition].v, format: n[edition].format, what: n.what }; });   // one entry today: with more, keep the latest version
+    return g;
+  }
+  function versionLine() {
+    if (!state.edition) return '';
+    var g = gameFor(state.edition), name = state.edition === 'bedrock' ? 'Bedrock ' : 'Java ';
+    if (!g.v) return '';
+    return '<p class="ps-version' + (g.what ? ' is-up' : '') + '">' + ic(g.what ? 'shield' : 'checkmark') + '<span><b>For ' + name + g.v + '</b>' + (g.what ? g.what + ' isn\'t in older versions.' : '') + '</span></p>';
+  }
+
   /* no price on the switch (the owner's call, December 24, 2026): turning it on opens the price card, and the list under it */
   function licenseSwitch() {
     if (!canSell) return '';
@@ -193,6 +206,7 @@
       rows() + '<a class="g-btn g-btn--sm" href="' + HOME + '">' + ic('plus') + 'Add more</a></section>' +
       '<div class="ps-pay"><section class="g-card ps-get" aria-labelledby="h-game"><h2 class="g-field-label" id="h-game">Which Minecraft do you play?</h2><div class="ps-games">' +
       game('java', 'desktop', 'Java', 'PC, Mac and Linux') + game('bedrock', 'mobile_phone', 'Bedrock', 'phone, tablet, console, Windows') + '</div>' +
+      versionLine() +
       '<div class="ps-total"><span>Minecraft pack</span><b>Free</b></div>' +
       '<button class="g-btn g-btn--ink g-btn--lg" type="button" data-download' + (ok ? '' : ' disabled') + '>' + ic('arrow_down_to_bracket') + 'Download</button>' +
       '<p class="g-small ps-file">' + (ok ? esc(fileName()) : '&nbsp;') + '</p><p class="ps-license">' + ic('controller') + '<span><b>Personal license</b>For playing and videos. Not for selling, or for use in other games.</span></p><div id="add"></div></section><div id="price"></div></div></div>' +
@@ -202,7 +216,7 @@
   function done() {
     var java = state.edition !== 'bedrock';
     put($('#done'), '<div class="g-grid"><div class="g-item is-wide" data-g-accent="lime"><div class="g-cover ps-hero">' + pat('star') + '<span class="g-cover-icon ps-icons">' + ic('backpack') + '</span><h1 class="g-cover-word">Pack ready</h1></div>' +
-      '<p class="g-title"><b>' + esc(fileName()) + '</b> <span class="g-by">for ' + (java ? 'Java' : 'Bedrock') + '</span></p>' + (PACK_READY ? '' : '<p class="ps-notice">Stand-in. No file was made.</p>') + '</div></div>' +
+      '<p class="g-title"><b>' + esc(fileName()) + '</b> <span class="g-by">for ' + (java ? 'Java' : 'Bedrock') + (gameFor(state.edition).v ? ' ' + gameFor(state.edition).v : '') + '</span></p>' + (PACK_READY ? '' : '<p class="ps-notice">Stand-in. No file was made.</p>') + '</div></div>' +
       '<div class="s-row s-gap"><a class="g-btn" href="' + FINISH + '">' + ic('pencil') + 'Change it</a><button class="g-btn" type="button" data-new>' + ic('plus') + 'New pack</button></div>' +
       '<details class="g-card ps-where"><summary>Where does the file go?</summary><p>' + (java ? 'In Minecraft: Options, Resource Packs, Open Pack Folder. Drop it in there.' : 'Open the file. Minecraft adds it by itself.') + '</p></details>');
   }

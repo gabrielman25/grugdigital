@@ -28,6 +28,16 @@ Run it after changing `data.js`, the home page's footer or `static/itch-assets.j
 `state.items['maker/piece']`), build the pack where `data-download` is handled, set `PACK_READY = true` and the maker's
 `ready: true`, run the script, change "(coming soon)" on `/directory/`, and move Pack Shack to the top of the menu.
 
+## Which Minecraft a pack is for
+
+Java packs are made for **1.20.1** (pack_format 15). A pack with **wolf armor** moves up to **1.20.5** (pack_format 32) as a
+whole, because older versions have no wolf armor (Bedrock: 1.20.80). The owner's call, December 24, 2026. `GAME` and `NEEDS`
+in `data.js` hold this, `gameFor()` in `shack.js` works it out, and the finish page and the "Pack ready" page say it. The
+pack builder must write the same `format` into `pack.mcmeta`. From 1.20.5 there are nine kinds of wolf, each with its own
+picture, and the collar picture changed: a wolf in a 1.20.5 pack has to be written for all nine, not only `wolf.png`.
+Newer versions move some pictures (armor worn by animals did in 1.21.2, as far as we know; check before building), so the
+page names the one version the pack was made for and doesn't promise newer ones.
+
 ## The commercial license
 
 $15 once, on itch.io (`GAME_FILES` in `data.js`). It covers every game file the buyer has made and will make with Pack

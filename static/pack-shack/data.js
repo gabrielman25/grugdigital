@@ -13,6 +13,12 @@ var PACK_READY = false;   // the pack builder (the free Minecraft download) work
    ready: the game files really download AND the itch.io page is public. Until then grugdigital.com doesn't offer it. */
 var GAME_FILES = { ready: false, price: 15, url: 'https://polysw.itch.io/pack-shack-license', makers: ['tools', 'totem', 'spyglass'] };
 
+/* Which Minecraft the finished pack is for (the owner's plan, December 24, 2026). Java packs are made for 1.20.1, unless
+   the pack holds something that only exists in a later version: then the whole pack moves up to that one.
+   format: Java's pack_format for pack.mcmeta. NEEDS goes by the maker's id. */
+var GAME = { java: { v: '1.20.1', format: 15 }, bedrock: { v: '' } };
+var NEEDS = { 'wolf-armor': { what: 'Wolf armor', java: { v: '1.20.5', format: 32 }, bedrock: { v: '1.20.80' } } };
+
 /* piece: [id, word on its button, brand kit icon, its name in the pack] */
 var METALS = function (what, icon) {
   return ['Leather', 'Iron', 'Gold', 'Diamond'].map(function (m) { return [m.toLowerCase(), m, icon, m + ' ' + what]; });
