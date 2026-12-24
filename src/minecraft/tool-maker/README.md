@@ -51,7 +51,7 @@ link, opens on Player.
   layers, thin or standard arms. It is only read, checked first, and never sent anywhere. With none, or a broken one, our own player stands in and a
   "Use my skin" button goes to `/skins/`. (`'grug.mcskin.v1'` is something else: the agents' skin studio keeps its settings there.)
 - **No scroll bar in the panel** (the owner's call): the choices of a tab are dealt out over pages (`deal()` in `maker.js`), turned with the arrows, the dots, a swipe or the Tab key.
-  Only on a phone's own Pack Shack page, which scrolls anyway, do they stand under each other.
+  On its own Pack Shack page `static/pack-shack/still.js` deals them out instead, on a phone too, and lays out the whole page (PACK-SHACK.md, One screen).
 - **One size in Tool** (`TOOL` in `viewer.js`): every tool as big as it is in the hand, so a hammer looks small next to a claymore. The longest settings of all 76 designs fit.
 - **One camera in Player** (the owner's call, December 24, 2026): `CAMERA` in `viewer.js`, the same for every kind, design and size, and it never moves by itself. It stands as near as
   the normal sizes of all 76 designs allow in a swing; a blade or handle pulled out to its longest may pass the edge or a button. Dragging turns the player on the spot, a pinch or the

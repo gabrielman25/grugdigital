@@ -11,7 +11,8 @@ are hidden until their tools are made.
 | `src/minecraft/pack_shack.py` | Writes every page, their titles and descriptions (`WORDS`), the pack ads (`SHOP`) and the sitemap. |
 | `static/pack-shack/shack.js` | What depends on the visitor: My pack, the maker bench, the finish page, the code box. |
 | `static/pack-shack/shack.css` | The section's own layout, on top of `static/grug/`. |
-| `shack.css`, `shack.js`, `data.js`, `catalog.js` | Run `pack_shack.py` after changing any of them: the pages load them with a mark (`?v=`) made from what is in them, so nobody sees a new page with old styles. |
+| `shack.css`, `shack.js`, `data.js`, `catalog.js`, `still.*` | Run `pack_shack.py` after changing any of them: the pages load them with a mark (`?v=`) made from what is in them, so nobody sees a new page with old styles. |
+| `static/pack-shack/still.js`, `still.css` | One screen: the layout of every maker page, so that none of them scrolls (below). |
 | `static/pack-shack/catalog.js`, `catalog/` | Pick one first: the catalog each maker opens on, its pictures and the settings the tools start with. Made by `src/minecraft/catalog/`. |
 | `static/pack-shack/land/` | The landscapes behind about a third of the cards, listed in `src/minecraft/catalog/land.json`. See Landscapes in `src/minecraft/catalog/README.md`. |
 | `static/pack-shack/pics/` | The pictures of real models on the banner and the cards, made by `src/minecraft/pictures/`. |
@@ -45,8 +46,21 @@ The owner's call, December 24, 2026: five categories with "Coming soon" on three
   License labels (packs are free). On phones the filters fold away behind a button.
 - **On the cards, a one-color player uses each tool, close up**, with stiff arms that the tool shows through, and the animals walk, run and sit (the owner's calls, December 24, 2026). See Poses in
   `src/minecraft/catalog/README.md` before making a picture for a new design.
-- The makers end with small pictures of the other makers, and an empty My pack shows both doors.
+- "Add more to your pack", beside Add to my pack, opens small pictures of the other makers, and an empty My pack shows both doors.
 - A new maker needs a picture of its real models (`pic` in `data.js`, `src/minecraft/pictures/README.md`), never an icon.
+
+## One screen: a maker never scrolls
+
+The owner's call, December 24, 2026: "I want it to be like a static page that doesn't have a scroll bar", and "add more to your pack ... stickied ... right next to add to my pack". Only
+the catalogs scroll. `still.js` and `still.css` do it for every maker, from outside: the makers' own code (`tool-maker/`, `pet-maker/`) knows nothing about it and needs no new build.
+
+- **The model, the choices and a bar.** Side by side on a computer, the model over the choices on a phone. The bar at the bottom always shows Add to my pack, with "Add more to your
+  pack" beside it.
+- **What doesn't fit goes on a next page of choices**, never in a box that scrolls: arrows, dots, a swipe, the wheel or the Tab key turn them. Nothing is ever cut in two or left out.
+- **What stood under the maker is behind two buttons in the bar**: the other makers behind "Add more to your pack"; the note that no pack was opened in Minecraft yet, the suggestions
+  box and the footer behind the i. The note is written there and in `untried()` in `shack.js`: take both out together.
+- **A new maker** writes the parts named at the top of `still.js` and gets all of it. One with a one-screen layout of its own goes in `OWN_SCREEN` in `pack_shack.py`.
+- Check at 1366x768, 1920x1080, 390x844, 360x640 and 844x390, on every tab: the page is as high as the window, and every choice is on some page.
 
 ## Coming soon, and the stand-ins
 
@@ -74,7 +88,7 @@ its pack ad in `SHOP` shows again). The commercial license has a switch of its o
 
 Nothing pops up over the page (the owner's call, December 24, 2026). `say()` in `shack.js` (the makers' `PACK.say` and `PACK.put`) has the button that was pressed say
 the word itself, and puts a problem as plain text beside the button it is about (`GRUG.said` in the brand kit). What was taken out of My pack keeps its row, with Undo in
-it, until the pack changes again or the drawer closes (`gone`). After a swap in a maker, Undo stands under the button. Don't add a toast, a pill or a badge.
+it, until the pack changes again or the drawer closes (`gone`). After a swap in a maker, Undo stands beside the button. Don't add a toast, a pill or a badge.
 
 ## Which Minecraft a pack is for
 
