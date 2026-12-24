@@ -14,6 +14,7 @@ are hidden until their tools are made.
 | `shack.css`, `shack.js`, `data.js`, `catalog.js`, `still.*` | Run `pack_shack.py` after changing any of them: the pages load them with a mark (`?v=`) made from what is in them, so nobody sees a new page with old styles. |
 | `static/pack-shack/still.js`, `still.css` | One screen: the layout of every maker page, so that none of them scrolls (below). |
 | `static/pack-shack/catalog.js`, `catalog/` | Pick one first: the catalog each maker opens on, its pictures and the settings the tools start with. Made by `src/minecraft/catalog/`. |
+| `static/pack-shack/land/` | The landscapes behind about a third of the cards, listed in `src/minecraft/catalog/land.json`. See Landscapes in `src/minecraft/catalog/README.md`. |
 | `static/pack-shack/pics/` | The pictures of real models on the banner and the cards, made by `src/minecraft/pictures/`. |
 | `static/pack-shack/tools/` | The swords and tools maker, built from `src/minecraft/tool-maker/`. Loaded on its own page, and its worker on the finish page. |
 | `static/pack-shack/shields/` | The shield maker, built from `src/minecraft/shield-maker/`. Its page is one still screen. |
