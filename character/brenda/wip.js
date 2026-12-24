@@ -1843,7 +1843,7 @@ function exportLook() {
 }
 async function importLook(o, quiet) {
   if (!o || typeof o !== 'object') throw new Error('Not a character file');
-  const wasHim = man.on; himPage.read(o.him);
+  const wasHim = man.on; himPage.read(o.him); if (man.on !== wasHim && catalog && !himPage.busy()) catalog.hold(true);     // no pictures while one turns into the other
   if (o.skin) { state.tone = o.skin; $('#customTone').value = o.skin; skinSw.clear(); document.querySelectorAll('#swatches button').forEach(b => b.classList.toggle('is-on', b.title === o.skin)); }
   if (o.nails) { state.nail = o.nails; $('#customNail').value = o.nails; nailSw.clear(); }
   if (o.toes) setToes(o.toes);
@@ -1875,7 +1875,7 @@ async function importLook(o, quiet) {
     while (busy || again || Object.keys(pending).length) await new Promise(r => setTimeout(r, 100));
     syncHeadUI(); }
   else if (o.studio) pendingImport = o;
-  if (man.on !== wasHim && !himPage.busy()) { dispatchEvent(new Event('wip:who')); if (catalog) catalog.swapped(); }     // a file with the other body: in the picture, and the catalogue shows them
+  if (man.on !== wasHim && !himPage.busy()) { dispatchEvent(new Event('wip:who')); if (catalog) { catalog.swapped(); catalog.hold(false); } }     // a file with the other body: in the picture, and the catalogue shows them
   if (!quiet) toast('Character loaded');
 }
 let pendingImport = null;
