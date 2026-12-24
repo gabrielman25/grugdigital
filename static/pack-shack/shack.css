@@ -6,30 +6,38 @@
 .ps-icons{display:flex;gap:.12em;justify-content:center}
 .g-cover.ps-hero{display:flex;flex-direction:row;gap:3cqi;align-items:center;justify-content:center}
 .ps-hero .g-cover-icon{font-size:clamp(2.6rem,11cqi,6.5rem)}
-.ps-hero .g-cover-word,.ps-goldcard .g-cover-word{white-space:nowrap}
+.ps-hero .g-cover-word{white-space:nowrap}
 .ps-hero .g-cover-word{padding:0;font-size:clamp(2rem,10cqi,6rem)}
-.is-wide>.g-cover.ps-hero--low{aspect-ratio:6/1;min-height:7rem}
-.ps-hero--low .g-cover-icon{font-size:clamp(2.2rem,7cqi,4rem)}
-.ps-hero--low .g-cover-word{font-size:clamp(1.8rem,7cqi,4rem)}
-.is-wide>.g-cover.ps-goldcard{aspect-ratio:6/1;min-height:6rem}
-.ps-goldcard .g-cover-icon{font-size:clamp(1.8rem,6cqi,3.4rem)!important}
-.ps-goldcard .g-cover-word{font-size:clamp(1.3rem,5.5cqi,3.2rem)!important}
 
-/* the five categories: three, then two */
-.ps-cats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.75rem var(--g-gap)}
-.ps-cats>*{grid-column:span 2}
-.ps-cats>:nth-child(n+4){grid-column:span 3}
-.ps-cats>:nth-child(n+4) .g-cover{aspect-ratio:5/2}
-.ps-cats .g-cover-word{font-size:clamp(1.15rem,12cqi,2.6rem)}
-.ps-cats>:nth-child(n+4) .g-cover-icon{font-size:clamp(2.5rem,15cqi,5rem)}
-.ps-cats>:nth-child(n+4) .g-cover-word{font-size:clamp(1.15rem,8cqi,2.6rem)}
+/* pictures of real models, on the banner and the cards (static/pack-shack/pics/) */
+.ps-art{display:block;width:100%;height:auto}
+.g-cover.ps-banner{justify-content:space-between;gap:1%;padding:0 2.5%}
+.ps-banner .ps-art{flex:1 1 0;min-width:0;width:auto}
+.ps-banner .g-cover-word{flex:none;font-size:clamp(2rem,8.8cqi,6rem);line-height:.9}
+.g-cover.ps-door{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4%}
+.ps-door .ps-art{flex:1 1 0;min-height:0;object-fit:contain}
+.ps-doors .ps-door{aspect-ratio:4/3;gap:3%;padding:5% 4% 4%}
+.ps-doors .g-cover-word{flex:none;padding:0;font-size:clamp(1.4rem,8.6cqi,2.8rem)}
+.ps-doors .g-title b{font-size:1.1em}
+/* the way to the other makers, smaller */
+.ps-small{display:flex;flex-wrap:wrap;justify-content:center;gap:1.25rem var(--g-gap)}
+.ps-small>.g-item{width:15rem;max-width:calc(50% - var(--g-gap)/2)}
+.ps-small .g-title{font-size:var(--g-fs-md)}
+/* an empty pack: the same pictures, smaller still */
+.ps-starts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:0 0 1rem}
+.ps-starts a{color:inherit;text-decoration:none;text-align:center;line-height:1.25}
+.ps-starts .g-cover{display:flex;align-items:center;justify-content:center;padding:5%;margin-bottom:.4rem}
+.ps-starts .ps-art{height:100%;object-fit:contain}
+/* the rest of the site, under the doors */
+.ps-also{display:grid;gap:var(--g-gap)}
+.ps-also .s-row{flex:none;flex-wrap:nowrap}
 .ps-notice{margin:2rem 0 0;text-align:center;font-weight:700;color:var(--g-text-2)}
 .g-item>.ps-notice{margin:0}
 
 /* a category */
 .ps-crumbs{margin:0 0 1rem}
 .ps-crumbs a{padding:.35rem 0;font-weight:700}
-.ps-makers{margin-top:2.5rem}
+.ps-crumbs a .g-icon{margin-right:.35rem;opacity:1}
 .ps-makers .g-title .g-by{font-size:var(--g-fs-md)}
 .ps-makers .g-cover-icon{font-size:clamp(2.5rem,24cqi,6rem)}
 
@@ -124,15 +132,17 @@
 }
 @media (max-width:640px){
   .s-top{padding-top:1.25rem}
-  .ps-cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem .9rem}
-  .ps-cats>*,.ps-cats>:nth-child(n+4){grid-column:span 1}
-  .ps-cats>:nth-child(5){grid-column:span 2}
-  .ps-cats>:nth-child(4) .g-cover{aspect-ratio:5/3}
-  .ps-cats>:nth-child(4) .g-cover-word{font-size:clamp(1.15rem,12cqi,2.6rem)}
-  .ps-cats .g-title{font-size:var(--g-fs-md)}
-  .ps-makers.g-grid{--g-cols:2;gap:1.25rem .9rem}
-  .ps-makers .g-title{font-size:var(--g-fs-md)}
-  .ps-makers .g-title .g-by{font-size:var(--g-fs-sm)}
+  /* the banner: the name on top, tools and animals side by side under it */
+  .is-wide>.g-cover.ps-banner{aspect-ratio:auto;flex-wrap:wrap;justify-content:center;gap:.5rem 2%;padding:1.1rem 4% 1rem}
+  .ps-banner .g-cover-word{order:-1;flex:1 0 100%;font-size:14cqi}
+  .ps-banner .g-cover-word br{display:none}
+  .ps-doors,.ps-makers{gap:1.25rem}
+  .ps-doors .ps-door{aspect-ratio:16/10}
+  .ps-makers .ps-door{aspect-ratio:2/1}
+  .ps-small{gap:1.25rem .9rem}
+  .ps-small>.g-item{max-width:calc(50% - .45rem)}
+  .ps-also .s-row{width:100%}
+  .ps-also .s-row .g-btn{flex:1 1 auto;min-height:2.75rem}
   .ps-finish{grid-template-columns:minmax(0,1fr)}
   .ps-offer{flex-wrap:wrap}
   .ps-offer>.g-btn{width:100%}
@@ -180,10 +190,6 @@
 .ps-key-no{margin:.5rem 0 0;font-size:var(--g-fs-sm);font-weight:700;color:var(--g-bad-deep)}
 @media (max-width:420px){.ps-key-row{flex-wrap:wrap}.ps-key-row .g-btn{width:100%}}
 
-/* the door to the skin converter, on the front page: people used to land on it from this address */
-.ps-skins{margin-top:var(--g-gap)}
-.ps-skins .s-row{flex:none;flex-wrap:nowrap}
-@media (max-width:640px){.ps-skins .s-row{width:100%;flex-wrap:wrap}.ps-skins .s-row .g-btn{flex:1 1 auto;padding-left:.75rem;padding-right:.75rem}}
 /* the suggestions bar sits in the page here (data-gj-host, see jub.js), so it never covers Add to my pack or Finish */
 .gj-on body.g-root{padding-bottom:0}
 .ps-jub{display:flex;justify-content:center;margin-top:2.5rem}
