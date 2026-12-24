@@ -1,4 +1,4 @@
-/* toon.js: Noelle's six cartoony heads (toon/*.glb) beside her own ones (heads.js). Each file is loaded when it is picked.
+/* toon.js: the cartoony heads (toon/*.glb) beside her own ones (heads.js): Noelle's six and ten more women from the same maker. Each file is loaded when it is picked.
    A head brings its own hair, ears, beard, face and skin color; faces, blinking, injuries, band-aids and scars are cartoony-look.js (Noelle's, unchanged).
 
    How the rest of the page takes it: hats.js, gear.js and head-wear.js know one head mesh whose last points are the hair. So what
@@ -6,7 +6,9 @@
    children. When one of them gives the stand-in a new shape (hair pressed under a hat or a strap), the real parts take it over.
    Saved in the character file as toon: { id, face, health, marks, was }; a file without it has none. was: her skin color before. */
 import { faces } from './cartoony-look.js';
-export const TOONS = [['long-fringe', 'Long fringe'], ['braids', 'Braids'], ['afro', 'Afro'], ['pompadour', 'Pompadour'], ['full-beard', 'Full beard'], ['orc-mohawk', 'Orc']];
+export const TOONS = [['long-fringe', 'Long fringe'], ['braids', 'Braids'], ['afro', 'Afro'],
+  ['blonde-ponytail', 'Blonde ponytail'], ['blonde-bob', 'Blonde bob'], ['blonde-waves', 'Blonde waves'], ['blonde-curls', 'Blonde curls'], ['red-bun', 'Red bun'], ['red-bob', 'Red bob'], ['long-red-hair', 'Long red hair'], ['red-afro', 'Red afro'], ['silver-bun', 'Silver bun'], ['black-ponytail', 'Black ponytail'],
+  ['pompadour', 'Pompadour'], ['full-beard', 'Full beard'], ['orc-mohawk', 'Orc']];
 const STUD = 15, MARK = { PlasterBandAid: 'Band-aid', PlasterFabric: 'Fabric band-aid', PlasterCrossed: 'Crossed band-aids', PlasterSpot: 'Round band-aid', PlasterTape: 'Tape', PlasterButterfly: 'Butterfly strips', PlasterGauze: 'Gauze', ScarSlash: 'Slash', ScarJagged: 'Jagged scar', ScarStitched: 'Stitches', ScarClaws: 'Claw marks', ScarCross: 'Cross scar', ScarBurn: 'Burn', ScarPocks: 'Pock marks' };
 const FACE = { Rage: 'Rage quit', NervousLaugh: 'Nervous laugh', HappyTears: 'Happy tears', FakeSmile: 'Fake smile' }, SKIN = ['Head', 'Beard'], HAIR = ['Hair', 'HairLines'];
 
@@ -117,7 +119,8 @@ export function makeToon(ctx) {
     finally { if (home) home.add(H.mesh); else root.remove(H.mesh); } if (cur && H === up) { await H.face.setFace(H.X.faces[cur.face] ? cur.face : null, true); H.face.step(0); } pics.set(k, u); if (pics.size > 400) pics.delete(pics.keys().next().value); return u;
   }
 
+  const MEN = ['pompadour', 'full-beard', 'orc-mohawk'], pool = () => state.him ? TOONS.filter(t => MEN.includes(t[0])) : TOONS, some = () => { const L = pool(); return L[Math.floor(Math.random() * L.length)][0]; };
   return { facePic, wear, off, ready, hang, tick, tone, buildUI, change, faceNames, as, TOONS, get worn() { return cur; }, get up() { return up; }, load,
-    // Randomize and Surprise me: one of these now and then, as often as any other head
-    random: () => wear({ id: TOONS[Math.floor(Math.random() * TOONS.length)][0] }), roll: () => { if (Math.random() < TOONS.length / 48) wear({ id: TOONS[Math.floor(Math.random() * TOONS.length)][0] }); else off(); }, exportToon: () => cur ? JSON.parse(JSON.stringify(cur)) : null, importToon: d => d ? wear(d, true) : off(true) };
+    // Randomize and Surprise me: one of these now and then, as often as any other head; on him one of the men's
+    random: () => wear({ id: some() }), roll: () => { const n = pool().length; if (Math.random() < n / (42 + n)) wear({ id: some() }); else off(); }, exportToon: () => cur ? JSON.parse(JSON.stringify(cur)) : null, importToon: d => d ? wear(d, true) : off(true) };
 }

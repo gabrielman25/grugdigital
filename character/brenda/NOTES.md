@@ -149,11 +149,12 @@ Gabe: small details are textures, not extra polygons. Bags, swords, glasses and 
 
 ## Six cartoony heads (`toon.js`, `cartoony-look.js`, `toon/`)
 Noelle's heads (Long fringe, Braids, Afro, Pompadour, Full beard, Orc) beside the 41, on her and on him: Character, Hair and face, Heads. Wired in by `wire.py` of their task.
+- Women added on December 24 from the same maker, with the same faces, injuries, band-aids, scars and fit points: Blonde ponytail, Blonde bob, Blonde waves, Blonde curls, Red bun, Red bob, Long red hair, Red afro, Silver bun, Black ponytail. A new one is a line in `TOONS` (toon.js), a `.glb` and a `.webp` in `toon/`. The maker and the list of people (`women.mjs`) are in the channel's files, `cartoony-heads/maker/`.
 - `toon/<id>.glb` (about 5 MB each) loads when the head is picked; the last two stay loaded. The files are hers with only the picture numbers of the look in use kept ("main"); shapes and pictures are untouched. `cartoony-look.js` is hers, unchanged: a newer one belongs with newer files. `toon/<id>.webp` are the small pictures.
 - What hangs on the character is a stand-in mesh called Head (skin and beard, then the hair), drawn by nobody. `hats.js`, `gear.js` and `head-wear.js` press its hair as always and the real parts take the shape over. `headNow()` in wip.js says which file answers for the head that is on.
 - The body takes the head's skin color; her own comes back with her own head. Another skin color picked afterwards recolors the head's skin only.
 - Saved as `toon: { id, face, health, marks, was }`. A file without it is as before.
 - While one is on, the controls that do nothing for it (hair, eyes, ears, head shape) are put away (`body.wb-toon`), and the catalogue's Faces are its own 55. One band-aid and one scar at a place.
-- Randomize picks one about as often as any other head. A skin piece (`neck()`) rounds off the neck where it is wider than the jaw, on his bigger bodies.
+- Randomize picks one about as often as any other head; on him only one of the three men's. A skin piece (`neck()`) rounds off the neck where it is wider than the jaw, on his bigger bodies.
 - Pointed ears lean out from under a brim (`lean()`), a hood hides ears.
 - Weak: a closed helmet (sallet, barbute) leaves only part of the eyes free, most on Braids; the chin strap of a helmet runs under the full beard; a cap flattens the pompadour and the mohawk. Their hair is stiff: long hair and braids go into the shoulders when the head turns far. Never tried on a real phone or graphics card.
