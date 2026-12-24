@@ -19,7 +19,7 @@
 (function () {
   'use strict';
   var bench = document.getElementById('bench'); if (!bench) return;
-  var calm = matchMedia('(prefers-reduced-motion: reduce)'), root = null, body = null, cols = null, clip = null, pager = null, more = null, info = null, page = 0, pages = 1, wide = 1, seek = null, told = null;   // seek: what the next look at the pages should open on
+  var calm = matchMedia('(prefers-reduced-motion: reduce)'), root = null, body = null, cols = null, clip = null, pager = null, more = null, info = null, page = 0, pages = 1, wide = 1, seek = null, told = null, drawn = false;   // seek: what the next look at the pages should open on
   var $ = function (s, r) { return (r || root).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || root).querySelectorAll(s)); };
   function el(tag, cls, html, attrs) { var e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
   function ic(n) { return GRUG.icon(n); }
@@ -31,7 +31,7 @@
     cols.style.transform = page ? 'translateX(' + -page * wide + 'px)' : ''; dots();
   }
   function measure() {
-    if (!cols) return; var s = getComputedStyle(cols), top = parseFloat(s.paddingTop), high = cols.clientHeight - top - parseFloat(s.paddingBottom), small = matchMedia('(max-width:860px),(max-height:560px)').matches; if (high < 40) return;
+    if (!cols) return; drawn = false; var s = getComputedStyle(cols), top = parseFloat(s.paddingTop), high = cols.clientHeight - top - parseFloat(s.paddingBottom), small = matchMedia('(max-width:860px),(max-height:560px)').matches; if (high < 40) return;
     wide = cols.clientWidth;
     /* tiles: as many rows as fit well, then a little lower or higher, so that they fill the page */
     $$('.st-tiles', body).forEach(function (g) {
@@ -64,7 +64,8 @@
     ['pointerup', 'pointercancel'].forEach(function (n) { clip.addEventListener(n, function (e) { if (!at || !at.on) { at = null; return; } var dx = e.clientX - at.x; at = null; skip = true; setTimeout(function () { skip = false; }, 50); go(page + (n === 'pointerup' && Math.abs(dx) > Math.min(70, wide / 5) ? (dx < 0 ? 1 : -1) : 0)); }); });
     clip.addEventListener('click', function (e) { if (skip) { e.preventDefault(); e.stopPropagation(); } }, true);
     clip.addEventListener('wheel', function (e) { if (pages < 2 || e.ctrlKey) return; var t = e.timeStamp; if (t - rest < 380) { if (t - rest > 0) sum = 0; return; } sum += e.deltaY + e.deltaX; if (Math.abs(sum) < 30) return; go(page + (sum > 0 ? 1 : -1)); sum = 0; rest = t; }, { passive: true });
-    clip.addEventListener('focusin', function (e) { clip.scrollLeft = 0; var i = pageOf(e.target); if (i !== page) go(i); });   // the Tab key goes through all of them
+    /* the Tab key goes through all of them. A maker that has just drawn its choices anew puts the focus back before they are dealt out: deal them out first, then look */
+    clip.addEventListener('focusin', function (e) { clip.scrollLeft = 0; Promise.resolve().then(function () { if (!clip.contains(e.target)) return; if (drawn) measure(); var i = pageOf(e.target); if (i !== page) go(i); }); });
     clip.addEventListener('scroll', function () { clip.scrollLeft = clip.scrollTop = 0; });
   }
 
@@ -108,7 +109,7 @@
     if (h) { h.className = 'st-out'; h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '1'); root.prepend(h); }
     if (back) { back.className = 'st-btn st-back'; back.setAttribute('aria-label', 'Pick another'); back.title = 'Pick another'; back.innerHTML = ic('arrow_left') + '<span>Pick another</span>'; root.appendChild(back); }
     under(); swipes(); settle(); measure();
-    new MutationObserver(function () { settle(); later(); }).observe(root, { childList: true, subtree: true });
+    new MutationObserver(function () { drawn = true; settle(); later(); }).observe(root, { childList: true, subtree: true });
     new ResizeObserver(later).observe(clip); if (document.fonts) document.fonts.ready.then(later);
   }
   window.PackStill = { go: function (i) { measure(); go(i, true); } };
