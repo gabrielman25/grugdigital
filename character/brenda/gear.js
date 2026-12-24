@@ -176,7 +176,7 @@ export function makeGear(ctx) {
 
   // colours worked out when it is made, never saved: the ink of a face, its cheeks
   // colours a part needs that this piece never had: the same as what is next to it
-  const dress = d => { const c = d.cols; if (!c || PLACE[d.dept] === undefined || d.dept === 'purses') return d; const F = { pad2: '#2c2a33', second: WHITE, third: c.main, metal: SILVER, dark: '#26242b', white: WHITE, eye: VIVID.yellow[0], strap: c.second, cup: c.main, arm: c.main, tip: c.main, pad: '#2c2a33', band: c.main, cap: c.second, inner: c.second, stone: c.second, dough: '#f0b469', sA: VIVID.yellow[0], sB: VIVID.blue[0], sC: WHITE, rind: c.main, flesh: tint(c.main, 0.45), glow: '#7dffb0', gemA: VIVID.pink[0], gemB: WHITE, a: c.main, b: c.second }; for (const [k, v] of Object.entries(F)) if (!c[k]) c[k] = v || c.main; if (!c.bandIn) c.bandIn = c.pad; if (!c.strapC) c.strapC = c.strap; if (!c.badge) c.badge = Math.abs(lum(c.main) - lum(c.cap)) > 0.22 ? c.main : lum(c.cap) > 0.5 ? INK : WHITE; return d; };
+  const dress = d => { const c = d.cols; if (!c || PLACE[d.dept] === undefined || d.dept === 'purses' || (DEPTS[d.dept] || {}).plain) return d; const F = { pad2: '#2c2a33', second: WHITE, third: c.main, metal: SILVER, dark: '#26242b', white: WHITE, eye: VIVID.yellow[0], strap: c.second, cup: c.main, arm: c.main, tip: c.main, pad: '#2c2a33', band: c.main, cap: c.second, inner: c.second, stone: c.second, dough: '#f0b469', sA: VIVID.yellow[0], sB: VIVID.blue[0], sC: WHITE, rind: c.main, flesh: tint(c.main, 0.45), glow: '#7dffb0', gemA: VIVID.pink[0], gemB: WHITE, a: c.main, b: c.second }; for (const [k, v] of Object.entries(F)) if (!c[k]) c[k] = v || c.main; if (!c.bandIn) c.bandIn = c.pad; if (!c.strapC) c.strapC = c.strap; if (!c.badge) c.badge = Math.abs(lum(c.main) - lum(c.cap)) > 0.22 ? c.main : lum(c.cap) > 0.5 ? INK : WHITE; return d; };
   const inked = d0 => { if (!d0.cols) return d0; const d = dress({ ...d0, cols: { ...d0.cols } }), c = d.cols, on = d.dept === 'purses' && (FLAPS.includes(d.model) || d.model === 'round' || (d.model === 'camera' && d.pocket !== 'none')) ? c.flap || c.main : d.model === 'basket' ? c.straw : c.main; c.ink = lum(on) < 0.2 ? '#f7f1e6' : '#26242b'; if (on === VIVID.pink[1] || on === VIVID.pink[0]) c.cheek = c.cheek === VIVID.pink[1] ? '#ff5a7a' : c.cheek; return { ...d, cols: c }; };
 
   // ---------- pictures: flat cells and a few painted places, one small canvas a piece ----------
@@ -337,8 +337,9 @@ export function makeGear(ctx) {
     geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); return geo; }
   const inHand = () => !(ctx.sword && ctx.sword()) || ctx.sword().inHand(), boneAt = n => ctx.body.skeleton.bones.indexOf(ctx.B(n)), TORSO = n => !/arm|hand|leg|foot|toes|head|booty/i.test(n);
   function makeOnBody(d) {
-    const where = PLACE[d.dept], held = where === 'sword' && inHand(), S = held ? null : BODY.measure(), key = JSON.stringify(d) + state.texLook + (held ? (BODY.key(), 'hand' + U) : S.key), old = built.get(key); if (old) { built.delete(key); built.set(key, old); return old; }
-    const o = DEPTS[d.dept].build(d, S, { back: !held }), all = o.kit.parts.concat(o.strap ? o.strap.parts : []), P = picture(d, new Set(all.map(q => q.cell.at).filter(Boolean))), geo = o.kit.bake(P.cells, P.rects, met), out = { U, key, body: held ? null : S.key, geo, tex: texture(P.cv), used: cellsOf(all), press: [], held };
+    const where = PLACE[d.dept], held = where === 'sword' && inHand(), S = held ? null : where === 'sword' && DEPTS.rear ? DEPTS.rear.under(BODY.measure(), on) : BODY.measure(), key = JSON.stringify(d) + state.texLook + (held ? (BODY.key(), 'hand' + U) : S.key), old = built.get(key); if (old) { built.delete(key); built.set(key, old); return old; }
+    const o = DEPTS[d.dept].build(d, S, { back: !held }), all = o.kit.parts.concat(o.strap ? o.strap.parts : [], o.extra || []), P = picture(d, new Set(all.map(q => q.cell.at).filter(Boolean))), geo = o.kit.bake(P.cells, P.rects, met), out = { U, key, body: held ? null : S.bodyKey || S.key, geo, tex: texture(P.cv), used: cellsOf(all), press: [], held };
+    if (o.after) o.after(out, { P, met, LENSAT, rig, boneAt, TORSO, head: () => head, hs: () => hs, lensTex: () => texture(paintLens(d), true) });   // back.js
     if (where === 'body') rig(geo, o.at, S);
     if (o.strap) { const hip = boneAt('hips'), near = p => (o.A ? Math.min(Math.hypot(...sub(p, o.A)), Math.hypot(...sub(p, o.B))) : 9); out.strap = rig(o.strap.bake(P.cells, P.rects, met), o.at, S, TORSO, (p, w) => { const k = 1 - ss(0.05, 0.7, near(p)); if (k <= 0) return w; const m = new Map(w.map(([j, q]) => [j, q * (1 - k)])); m.set(hip, (m.get(hip) || 0) + k); const L = [...m].sort((a, b) => b[1] - a[1]).slice(0, 4), t = L.reduce((a, b) => a + b[1], 0); return L.map(([j, q]) => [j, q / t]); }); }
     if (o.A) Object.assign(out, { A: met(o.A), B: met(o.B), out: o.out, probes: o.probes.map(met) }); return remember(key, out);
@@ -352,7 +353,8 @@ export function makeGear(ctx) {
     strip(dept); if (!d) return; const b = make(d), where = PLACE[dept], m = mat(b.tex); let w;
     if (where === 'body') { const [mesh, ol] = skinned(b.geo, m, dept); w = { b, mesh, also: [ol], d }; }
     else { const also = b.strap ? skinned(b.strap, m, dept) : [];
-      if (where === 'hip') { const g = ride('hips'), pivot = new THREE.Group(); pivot.position.set(...b.A); g.add(pivot); const mesh = outlined(b.geo, m, pivot); mesh.position.set(...b.A).negate(); w = { b, mesh: g, also, d, bag: thigh(b, g, pivot) }; }
+      if (DEPTS[dept].mount) w = DEPTS[dept].mount(b, d, { ride, outlined, also, m, mat, bone: ctx.B });
+      else if (where === 'hip') { const g = ride('hips'), pivot = new THREE.Group(); pivot.position.set(...b.A); g.add(pivot); const mesh = outlined(b.geo, m, pivot); mesh.position.set(...b.A).negate(); w = { b, mesh: g, also, d, bag: thigh(b, g, pivot) }; }
       else if (b.held) { const g = new THREE.Group(), h = 'hand.R', z = new THREE.Vector3(0, 0.28, 1).normalize(), x = new THREE.Vector3(0, 1, 0).addScaledVector(z, -z.y).normalize(), y = new THREE.Vector3().crossVectors(z, x); g.matrixAutoUpdate = false; const M4 = new THREE.Matrix4().makeBasis(x, y, z).setPosition(fist()); g.userData.base = ctx.body.skeleton.boneInverses[boneAt(h)].clone().multiply(ctx.body.bindMatrix).multiply(M4); g.matrix.copy(g.userData.base); ctx.B(h).add(g); outlined(b.geo, m, g); w = { b, mesh: g, also, d, hand: 0 }; }
       else { const g = ride('chest'); outlined(b.geo, m, g); w = { b, mesh: g, also, d }; } }
     w.mesh.name = where === 'sword' ? 'GearSword' : DEPTS[dept].name; w.mesh.userData.gear = dept; on[dept] = w;
@@ -409,7 +411,7 @@ export function makeGear(ctx) {
   const redo = dept => { put(dept, cur[dept]); if (dept === 'sound' && cur.earrings) put('earrings', cur.earrings); const h = hats(); if (h && h.design) h.refresh(); press(); if (ctx.redone) ctx.redone(); };
   // the studio's own piece of that kind makes way
   async function oldOff(dept) { const W = getFrame(), S = W && W.GrugStudio && W.GrugStudio.accessories, w = W && W.GrugAcc && W.GrugAcc.worn(); if (S && w && w[dept]) { await S.remove(dept); if (ctx.rebuild) ctx.rebuild(); } }
-  async function wear(it) { await load(); const d = JSON.parse(JSON.stringify(it.design || it)), h = hats(); if (d.dept === 'sound' && h && h.design) h.takeOff(); if (d.dept === 'eyewear' && d.up && h && h.design) h.takeOff(); if (DEPTS[d.dept].hat === 'off' && h && h.design) h.takeOff(); cur[d.dept] = d; redo(d.dept); syncUI(); await oldOff(d.dept); }
+  async function wear(it) { await load(); const d = JSON.parse(JSON.stringify(it.design || it)), h = hats(); if (d.dept === 'sound' && h && h.design) h.takeOff(); if (d.dept === 'eyewear' && d.up && h && h.design) h.takeOff(); if (DEPTS[d.dept].hat === 'off' && h && h.design) h.takeOff(); delete cur[d.dept]; cur[d.dept] = d; redo(d.dept); syncUI(); await oldOff(d.dept); }
   function takeOff(dept) { for (const k of dept ? [dept] : Object.keys(cur)) { delete cur[k]; strip(k); if (k === 'sound' && cur.earrings && dept) put('earrings', cur.earrings); } const h = hats(); if (h && h.design) h.refresh(); press(); syncUI(); }
   const same = (a, b) => !!a && !!b && a.model === b.model && a.seed === b.seed && a.name === b.name, isOn = it => same(cur[it.dept], it.design);
 
@@ -420,6 +422,7 @@ export function makeGear(ctx) {
       finally { try { if (ears) put('sound', cur.sound); put(it.dept, cur[it.dept]); if (both) put('eyewear', cur.eyewear); if (hat) h.wear(hat); press(); } catch (e) { console.warn(e); } } });
   }
   function framing(it) {
+    if (DEPTS[it.dept].framing) return DEPTS[it.dept].framing(on[it.dept]);
     if (PLACE[it.dept] === 'hip') { const g = on.purses.bag, c = g.pivot.getWorldPosition(new THREE.Vector3()), b = on.purses.b, m = new THREE.Vector3(...b.A).add(new THREE.Vector3(...b.B)).multiplyScalar(0.5), k = b.geo.boundingBox.getCenter(new THREE.Vector3()).sub(new THREE.Vector3(...b.A)); void m; swingBag(0); c.add(k); return { kind: 'gear', at: c, size: 0.52 * U / 0.333, yaw: -0.72, pitch: 0.08 }; }
     if (PLACE[it.dept] === 'sword') { const w = on.back, c = new THREE.Vector3(); w.mesh.updateWorldMatrix(true, true); const k = w.b.geo.boundingBox, a = k.getCenter(c).applyMatrix4(w.mesh.matrixWorld); if (w.b.held) return { kind: 'gear', at: a, size: 1.02 * U / 0.333, yaw: -1.25, pitch: 0.06 }; return { kind: 'gear', at: a, size: 1.15 * U / 0.333, yaw: 2.75, pitch: 0.06 }; }
     if (PLACE[it.dept] === 'body') { const c = ctx.B('chest').getWorldPosition(new THREE.Vector3()), long = ['medal', 'pass', 'tags', 'tassel', 'pendant'].includes(it.design.model); c.y += (long ? 0.16 : 0.19) * U / 0.333; c.z += 0.1 * U / 0.333; return { kind: 'gear', at: c, size: (long ? 0.56 : 0.48) * U / 0.333 * (1 + (U / 0.333 - 1) * 0.6), yaw: 0.3, pitch: 0.06 }; }
@@ -471,7 +474,7 @@ export function makeGear(ctx) {
 
   // under a hat a piece that has no room there is put away until the hat comes off
   const underHat = () => { const h = hats(), hat = !!(h && h.design); let ch = 0; for (const k of Object.keys(on)) if (DEPTS[k] && DEPTS[k].hat && on[k].mesh.visible === hat) { on[k].mesh.visible = !hat; ch = 1; } if (ch) press(); };
-  let lookWas = null; const tick = dt => { underHat(); followEars(dt); swingAll(dt); swingBag(dt); holdSword(); followBody(dt);
+  let lookWas = null; const tick = dt => { for (const k in DEPTS) { const D = DEPTS[k]; if (D.tick && on[k]) D.tick(on[k], dt); if (D.always) D.always({ on, cur, put, press }); } underHat(); followEars(dt); swingAll(dt); swingBag(dt); holdSword(); followBody(dt);
     if (state.texLook !== lookWas) { lookWas = state.texLook; for (const k of Object.keys(cur)) if (on[k]) redo(k); }
     { const e = on.eyewear; if (e && e.mesh.position.y < -0.04 * hs && e.b.press.length) e.mesh.position.y = -0.04 * hs; }   // goggles stay on her eyes under a hat: their strap goes in under it
     if (head && head.geometry !== tick.seen) { if (!pressed || head.geometry !== pressed.g) { if (pressed) { pressed.g.dispose(); pressed = null; } press(); } tick.seen = head.geometry; }   // a hat went on or came off

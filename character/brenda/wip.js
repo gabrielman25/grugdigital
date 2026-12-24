@@ -23,6 +23,7 @@ import { makeFitPieces } from './fitpieces.js';
 import { makeCatalog } from './catalog.js';
 import { makeSword, swordClips } from './sword.js';
 import { makeHats } from './hats.js';
+import { backwear } from './back.js';
 import { makeGear } from './gear.js';
 import { makeHeadwear } from './head-wear.js';
 import { makeHeads } from './heads.js';
@@ -1259,7 +1260,7 @@ const onlySlot = (S, slot) => {
 };
 ears = makeEars({ THREE, soft, ramp, el, OUTLINE, outlineMat, gear: () => gear, hats: () => hats, outlineOn: () => outlineOn });
 const headwear = makeHeadwear({ gear: () => gear, hats: () => hats, frame: () => { try { return W; } catch (e) { return null; } } });   // bows, clips, headbands, scarves
-gear = makeGear({ heads: () => heads, ears: () => ears, THREE, soft, ramp, outlineMat, OUTLINE, el, state, body, root, B, pose, morphed, getFrame: () => { try { return W; } catch (e) { return null; } }, hats: () => hats, roxy: () => roxy, sword: () => sword, AW, CLEAR_X, renderer: () => renderer, moreGear: [headwear.kinds, ], rebuild: () => rebuild(), redone: () => catalog && catalog.drawWearing(), outlineOn: () => outlineOn });
+gear = makeGear({ heads: () => heads, ears: () => ears, THREE, soft, ramp, outlineMat, OUTLINE, el, state, body, root, B, pose, morphed, getFrame: () => { try { return W; } catch (e) { return null; } }, hats: () => hats, roxy: () => roxy, sword: () => sword, AW, CLEAR_X, renderer: () => renderer, moreGear: [backwear(() => ({ camera, controls, pose, play, spin: () => spin })), headwear.kinds, ], rebuild: () => rebuild(), redone: () => catalog && catalog.drawWearing(), outlineOn: () => outlineOn });
 headwear.join(gear);
 { const host = el('div'); $('#swordRow').parentNode.before(host); gear.buildUI(host, slider, pills); }
 const himPage = (await import('./man-page.js')).makeManPage({ man, setMan, manShape: () => manShape(), el, $, slider, setSlider, exportLook, importLook, studioSet: o => studioSet(o), studioOpts: () => opts, syncHeadUI: () => syncHeadUI(), catalog: () => catalog, refit: () => { if (roxy && roxy.refit) roxy.refit(); }, bareShoes: () => { state.shoeColor = {}; state.solePicked = false; }, still: () => { renderer.render(scene, camera); return renderer.domElement; },
@@ -1425,6 +1426,7 @@ function shootIn(fr) {
   else if (fr.kind === 'hat') { c = wpos('head'); c.y += fr.up * man.head(); c.z += 0.02; size = fr.size * man.head(); yaw = 0.5; pitch = 0.04; }
   else if (fr.kind === 'crown') { const h = wpos('head'); c = new THREE.Vector3(h.x, h.y + 0.17 * man.head(), h.z + 0.03); size = 0.84 * man.head(); yaw = 0.6; }   // what sits on her head, whole
   else if (fr.kind === 'head') { const h = wpos('head'); c = new THREE.Vector3(h.x, h.y + 0.1 * man.head(), h.z + 0.03); size = 0.62 * man.head(); yaw = 0.45; }
+  else if (fr.kind === 'behind') { const h = wpos('head'), lo = wpos('hips'); c = new THREE.Vector3(h.x, h.y * 0.56 + lo.y * 0.44, h.z - 0.05); size = (h.y - lo.y) * 1.55 * Math.max(1, wide * 0.9); yaw = Math.PI - 0.55; pitch = 0.08; }   // back.js
   else if (fr.kind === 'full') {   // the whole of her, wherever the pose put her (a jump, lying down)
     const b = new THREE.Box3(); for (const n of ['head', 'hand.L', 'hand.R', 'foot.L', 'foot.R', 'hips', 'toes.L', 'toes.R']) b.expandByPoint(wpos(n));
     b.expandByScalar(0.18 * mz * wide); b.max.y += 0.15; c = b.getCenter(new THREE.Vector3()); const sz = b.getSize(new THREE.Vector3()); size = Math.max(sz.x, sz.y, sz.z) * 1.05; yaw = 0.6; pitch = 0.12; }

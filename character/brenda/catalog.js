@@ -87,8 +87,8 @@ export function makeCatalog(ctx) {
   // until a card's own picture comes, it shows her body in plain grey, framed the way the picture will be
   // (feet for shoes and anklets, the torso for tops…): rendered once, a little after the editor starts
   // the small picture in the corner of each card: what kind of thing it is (the brand kit's icons)
-  const ICON_OF = { shirt: 'shirt', top: 'shirt', jacket: 'shirt', pants: 'pants', bottom: 'pants', hair: 'face', face: 'face', tops: 'shirt', bottoms: 'pants', dresses: 'shirt', shoes: 'boots', anklets: 'ring', belts: 'key', keychains: 'key', eyewear: 'glasses', sound: 'headphones', earrings: 'ring_with_gem', necklaces: 'gem', purses: 'shopping_bag', back: 'sword', hats: 'star' };
-  const KIND_OF = { tops: 'top', bottoms: 'legs', dresses: 'dress', shoes: 'feet', anklets: 'ankles', belts: 'waist', keychains: 'waist', eyewear: 'head', sound: 'head', earrings: 'head', necklaces: 'top', purses: 'full', back: 'full', anim: 'full' };
+  const ICON_OF = { shirt: 'shirt', top: 'shirt', jacket: 'shirt', pants: 'pants', bottom: 'pants', hair: 'face', face: 'face', tops: 'shirt', bottoms: 'pants', dresses: 'shirt', shoes: 'boots', anklets: 'ring', belts: 'key', keychains: 'key', eyewear: 'glasses', sound: 'headphones', earrings: 'ring_with_gem', necklaces: 'gem', purses: 'shopping_bag', back: 'sword', rear: 'backpack', hats: 'star' };
+  const KIND_OF = { tops: 'top', bottoms: 'legs', dresses: 'dress', shoes: 'feet', anklets: 'ankles', belts: 'waist', keychains: 'waist', eyewear: 'head', sound: 'head', earrings: 'head', necklaces: 'top', purses: 'full', back: 'full', rear: 'full', anim: 'full' };
   const BLANK = {}, BLANK_KINDS = ['top', 'legs', 'dress', 'feet', 'ankles', 'waist', 'head', 'full'];
   function makeBlanks() {
     if (!ctx.shootBlanks || !ready() || $('#status').textContent) return setTimeout(makeBlanks, 500);   // after the loading screen, with her head on
