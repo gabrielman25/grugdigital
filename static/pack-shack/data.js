@@ -60,9 +60,9 @@ var CATS = [
   { id: 'animals', slug: 'animals', name: 'Animals', by: 'pets, wolf armor, horse armor', accent: 'teal', icon: ['paw_print'], pattern: 'voronoi', makers: [
     // pets and wolf armor are one editor (src/minecraft/pet-maker/). They are pictures on the game's own shapes, so there are no game files of them.
     // first: when this one is taken out, the next animal takes its place
-    { id: 'pets', slug: 'pets', name: 'Pets', icon: ['cat', 'dog'], editor: '/static/pack-shack/pets/', editions: ['java'], slot: PET_SLOT, first: 'wolf', pieces: [
+    { id: 'pets', slug: 'pets', name: 'Pets', icon: ['cat', 'dog'], ready: true, editor: '/static/pack-shack/pets/', editions: ['java'], slot: PET_SLOT, first: 'wolf', pieces: [
       ['wolf', 'Wolf pets', 'dog', 'Wolf pet'], ['cat', 'Cats', 'cat', 'Cats'], ['wear', 'Accessories', 'shirt', 'Accessories'], ['cries', 'Cries', 'speaker', 'New cries']] },
-    { id: 'wolf-armor', slug: 'wolf-armor', name: 'Wolf armor', icon: ['dog', 'shield'], editor: '/static/pack-shack/pets/', editions: ['java'], slot: function (id) { return id === 'wolf_armor' ? { t: ['wolf-armor'], by: 'Wolf armor' } : null; }, pieces: [['wolf-armor', 'Wolf armor', 'shield', 'Wolf armor']] },
+    { id: 'wolf-armor', slug: 'wolf-armor', name: 'Wolf armor', icon: ['dog', 'shield'], ready: true, editor: '/static/pack-shack/pets/', editions: ['java'], slot: function (id) { return id === 'wolf_armor' ? { t: ['wolf-armor'], by: 'Wolf armor' } : null; }, pieces: [['wolf-armor', 'Wolf armor', 'shield', 'Wolf armor']] },
     { id: 'horse-armor', slug: 'horse-armor', name: 'Horse armor', icon: ['chess_knight', 'shield'], pieces: METALS('horse armor', 'chess_knight') }] },
 
   { id: 'home', slug: 'home', name: 'Home', by: 'paintings, beds, shulker boxes', accent: 'yellow', icon: ['house'], pattern: 'tile', makers: [
