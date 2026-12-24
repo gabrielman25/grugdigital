@@ -14,6 +14,7 @@
      back when the hat comes off. Glasses on her eyes stay. */
 import { TYPES, HeadShape, blank, typeIndex, makeShape } from './hats-shapes.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { makeHelmets } from './helmets.js';
 
 const STUD = 15, TAU = Math.PI * 2, PI = Math.PI;
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -149,6 +150,7 @@ export function makeHats(ctx) {
   }
   const built = new Map();   // finished hats: the few last made
   function build(d) {
+    if (d.helm) return helms.build(d);   // a helmet (helmets.js)
     const key = JSON.stringify([d, fit, state.texLook]) + fitHead.key; const old = built.get(key); if (old) { built.delete(key); built.set(key, old); return old; }
     const sh = makeShape(settings(d), fitHead()), F = sh.F, geo = assemble(sh), tex = paint(d, sh);
     // hat units → head space → the Head mesh's own space (which faces the other way)
@@ -339,13 +341,13 @@ export function makeHats(ctx) {
   function strip() { if (!worn) return; head.remove(worn.mesh); worn.mesh.material.dispose(); worn.mesh.children[0].material.dispose(); if (head.geometry !== orig) { const g = head.geometry; setHeadGeo(orig); if (g.userData.line) g.userData.line.dispose(); g.dispose(); } worn.away.forEach(o => { o.visible = true; }); if (worn.glasses) worn.glasses.position.y = 0; worn = null; }
   function put(d) {
     if (!head) return; strip(); if (!d) return;
-    fitHead(); const h = build(d), mat = finish(new THREE.MeshToonMaterial({ map: h.tex, gradientMap: ramp, side: THREE.DoubleSide }), KIND[d.type][1]), mesh = new THREE.Mesh(h.geo, mat); mesh.name = 'Hat'; mesh.castShadow = true; mesh.scale.setScalar(hs);
+    fitHead(); const h = build(d), mat = h.mat ? h.mat() : finish(new THREE.MeshToonMaterial({ map: h.tex, gradientMap: ramp, side: THREE.DoubleSide }), KIND[d.type][1]), mesh = new THREE.Mesh(h.geo, mat); mesh.name = 'Hat'; mesh.castShadow = true; mesh.scale.setScalar(hs);
     head.add(mesh); const s = new THREE.Vector3(); head.updateWorldMatrix(true, true); mesh.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), s);
-    const lm = outlineMat(OUTLINE / Math.max(1e-4, s.x), null), lk = 'hat-line' + (OUTLINE / s.x).toFixed(4); lm.customProgramCacheKey = () => lk;   // its own program: the width is written into the shader
-    const ol = new THREE.Mesh(h.line, lm); ol.userData.isOutline = true; mesh.add(ol);
+    const lm = (h.lineMat || (w => outlineMat(w, null)))(OUTLINE / Math.max(1e-4, s.x)), lk = 'hat-line' + (OUTLINE / s.x).toFixed(4); if (!h.lineMat) lm.customProgramCacheKey = () => lk;   // its own program: the width is written into the shader
+    const ol = new THREE.Mesh(h.line, lm); ol.userData.isOutline = true; mesh.add(ol); if (h.extra) h.extra(mesh);
     setHeadGeo(headWith(hatHair(h.cover)));
     // headphones, and goggles pushed up into the hair, are put away under a hat
-    const away = []; let glasses = null; for (const k of head.children) { if (k === mesh || k.userData.isOutline || !k.geometry) continue; if (/Headphones/i.test(k.name) || (/Glasses/i.test(k.name) && raised(k, h.cover))) { if (k.visible) { k.visible = false; away.push(k); } } else if (/Glasses/i.test(k.name)) { glasses = k; k.position.y = -under(k, h.cover) * hs / STUD; } }
+    const away = []; let glasses = null; for (const k of head.children) { if (k === mesh || k.userData.isOutline || !k.geometry) continue; if (/Headphones/i.test(k.name) || (/Glasses/i.test(k.name) && raised(k, h.cover))) { if (k.visible) { k.visible = false; away.push(k); } } else if (/Glasses/i.test(k.name)) { glasses = k; k.position.y = h.cover.face ? 0 : -under(k, h.cover) * hs / STUD; } }
     worn = { h, mesh, d, away, glasses };
   }
   // the page's toon light and soft edges; cloth, straw and knit are matt, so the shine is left to metal
@@ -353,7 +355,7 @@ export function makeHats(ctx) {
     soft(m); if (make === 'metal') return m; const was = m.onBeforeCompile;
     m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('40.0) * 0.12)', '40.0) * 0.015)').replace('(0.2 + 0.6 * lit)', '(0.08 + 0.3 * lit)'); }; m.customProgramCacheKey = () => 'hat-matt'; return m;
   }
-  function raised(m, cv) { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; return cv.hood ? true : (b.min.y + b.max.y) / 2 / hs * STUD > cv.rim[0] - 0.8; }
+  function raised(m, cv) { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; return cv.shut || (cv.hood && !cv.face) ? true : (b.min.y + b.max.y) / 2 / hs * STUD > cv.rim[0] - 0.8; }
   // glasses slide down her nose a little, until their arms are clear of the hat (at most a fifth of a stud)
   function under(m, cv) {
     const P = m.geometry.attributes.position, pts = [], c = MARKS.c; for (let i = 0; i < P.count; i += 3) pts.push([-P.getX(i) / hs * STUD, P.getY(i) / hs * STUD - c[1], -P.getZ(i) / hs * STUD]);
@@ -381,10 +383,13 @@ export function makeHats(ctx) {
     slider(host, 'Size', 0, 25, 0, f, v => { fit.size = v; later(); }, 'hatSize'); slider(host, 'Up and down', -20, 40, 0, f, v => { fit.up = v; later(); }, 'hatUp');
     slider(host, 'Tilt', -25, 30, 0, f, v => { fit.tilt = v; later(); }, 'hatTilt'); slider(host, 'Height', -30, 50, 0, f, v => { fit.tall = v; later(); }, 'hatTall');
   }
-  let lookWas = null; const tick = () => { if (state.texLook !== lookWas) { lookWas = state.texLook; if (cur && head) put(cur); } };
+  let lookWas = null; const tick = () => { helms.sync(); if (state.texLook !== lookWas) { lookWas = state.texLook; if (cur && head) put(cur); } };
+  // helmets, worn as a hat is (helmets.js)
+  const helms = makeHelmets({ ...ctx, H: { fit, spread, marks: () => MARKS, fitHead: () => fitHead(), headKey: () => (fitHead(), fitHead.key), skinT: () => skin.table.T, worn: () => worn && worn.h, ready: () => !!(head && sheet), design: () => cur, put: d => { cur = d; put(d); }, tileAt, icon: (x, id, cx, cy, s, col) => icon(x, { id, col }, cx, cy, s, s) } });
   load().catch(() => {});
   return { kinds, item, find, wear, takeOff, isOn, attach, refresh, tick, shootBatch, buildUI, load,
-    random: async (col) => { const f = find(Math.floor(Math.random() * 20000), 1, { col }).items[0]; await wear(f); return f; },
+    helms, kinds: [...helms.kinds, ...kinds], find: helms.mixed(find),   // helmets among the hats
+    random: async (col) => { const f = helms.mixed(find)(helms.from(), 1, { col }).items[0]; await wear(f); return f; },
     get design() { return cur; }, get info() { return worn && { tris: worn.h.tris, away: worn.away.map(o => o.name), rim: worn.h.cover.rim, cover: worn.h.cover, sh: worn.h.sh }; }, covers: k => !!worn && worn.away.some(o => o.name === ({ eyewear: 'Glasses', sound: 'Headphones' })[k]),
-    exportHat: () => cur ? JSON.parse(JSON.stringify(cur)) : null, importHat: async d => { if (d && d.kind === 'grug-hat' && typeIndex(d.type) >= 0) await wear(d); else takeOff(); } };
+    exportHat: () => cur ? JSON.parse(JSON.stringify(cur)) : null, importHat: async d => { if (d && d.kind === 'grug-hat' && (helms.knows(d) || typeIndex(d.type) >= 0)) await wear(d); else takeOff(); } };
 }

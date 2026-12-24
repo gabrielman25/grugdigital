@@ -1247,8 +1247,8 @@ rcat = makeRoxy({ fine: i => fineImgs.add(i), state, clothes, r3d: roxy, loadImg
 clothes.buildUI($('#madeClothes'));
 const rmake = makeRoxyMaker({ rcat, kimiland: rcat.KIMILAND, famOf: h => clothes.catalog.swatchOf(clothes.catalog.famOf(h)) }); rcat.remake = rmake.remake;
 heads = makeHeads({ THREE, el, state, renderer, ramp, outlineMat, getFrame: () => { try { return W; } catch (e) { return null; } }, body: () => body, scale: () => headA.a.scale.x * fitH.size, rebuild: () => rebuild(), outlineOn: () => outlineOn, busy: () => busy || jobs.length > 2 || play.on });
-hats = makeHats({ heads: () => heads, THREE, soft, ramp, outlineMat, OUTLINE, el, state, getFrame: () => { try { return W; } catch (e) { return null; } } });
-{ const host = el('div'); $('#swordRow').parentNode.before(el('div', { class: 'wb-group' }, el('span', { class: 'g-field-label', textContent: 'Hat' }), host)); hats.buildUI(host, slider); }
+hats = makeHats({ heads: () => heads, THREE, soft, ramp, outlineMat, OUTLINE, el, state, getFrame: () => { try { return W; } catch (e) { return null; } }, renderer: () => renderer });
+{ const host = el('div'); $('#swordRow').parentNode.before(el('div', { class: 'wb-group' }, el('span', { class: 'g-field-label', textContent: 'Hat' }), host)); hats.buildUI(host, slider); hats.helms.buildUI(host.parentNode, slider); }
 // going back to what she wore before a piece: only that place goes back, what was put on elsewhere since stays
 const onlySlot = (S, slot) => {
   if (!['top', 'bottom', 'jacket'].includes(slot)) return S; const N = { c: clothes.snapshot(), rx: Object.assign({}, state.rx), w: roxy.worn() }, C = Object.assign({}, N.c), rx = N.rx, w = N.w, D = S.c.design, E = C.design, dress = d => d && d.bottom && d.bottom.kind === 'dress';

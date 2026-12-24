@@ -379,7 +379,7 @@ export function makeCatalog(ctx) {
     if (st.footwear && st.footwear !== 'none') out.push({ grp: 'cloth', label: st.footwear[0].toUpperCase() + st.footwear.slice(1), name: 'shoes', kind: 'feet', off: () => clothes.takeOff('shoes'), key: 'shoes' });
     for (const [k, v] of Object.entries(worn)) if (v && v.name && k !== 'hair' && !ctx.hats().covers(k)) out.push({ grp: 'acc', label: v.name, name: v.name, kind: ACC_FRAME[k] || 'full', off: async () => { await studioAcc().remove(k); rebuild(); }, key: 'acc:' + k + ':' + v.name });
     for (const [k, d] of Object.entries(ctx.gear().worn)) if (!ctx.hats().covers(k)) out.push({ grp: 'acc', label: d.name, name: d.name, gear: k, kind: { necklaces: 'top', purses: 'full', back: 'full' }[k] || ctx.gear().frame(k), off: () => ctx.gear().takeOff(k), key: 'gear:' + JSON.stringify(d) + ctx.gear().rev });
-    const hat = ctx.hats().design; if (hat) out.push({ grp: 'acc', label: hat.name || 'Hat', name: 'hat', kind: 'head', off: () => ctx.hats().takeOff(), key: 'hat:' + hat.type + hat.seed });
+    const hat = ctx.hats().design; if (hat) out.push({ grp: 'acc', label: hat.name || 'Hat', name: 'hat', gear: hat.helm ? 'helmet' : null, kind: hat.helm ? 'crown' : 'head', off: () => ctx.hats().takeOff(), key: 'hat:' + hat.type + hat.seed });
     if (d && d.belt && d.belt.on && st.pants) out.push({ grp: 'acc', label: 'Belt', name: 'belt', kind: 'waist', off: () => clothes.takeOff('belt'), key: 'belt' });
     if (d && d.charm && d.charm.on && st.pants) out.push({ grp: 'acc', label: 'Keychain', name: 'keychain', kind: 'waist', off: () => clothes.takeOff('charm'), key: 'charm' });
     if (ank.L.length || ank.R.length) out.push({ grp: 'acc', label: 'Anklets', name: 'anklets', kind: 'ankles', off: () => clothes.takeOff('anklets'), key: 'anklets' });
@@ -408,6 +408,7 @@ export function makeCatalog(ctx) {
           try { await it.off(); } catch (er) { console.warn(er); } setTimeout(refreshAll, 300); };
         if (it.gear && ctx.gear().open) { pic.style.cursor = 'pointer'; pic.onclick = () => { const b = document.querySelector('.wb-tabs [data-tab=extras]'), m = document.querySelector('#modeSeg [data-mode=custom]'); if (tab !== 'extras' && b) b.click(); if (document.body.dataset.mode !== 'custom' && m) m.click(); setTimeout(() => ctx.gear().open(it.gear), 60); }; }   // a tap on it opens its card in Fine-tune
         row.append(el('div', { class: 'wb-worn-card', title: it.label }, pic, x, el('span', { textContent: it.label })));
+        if (it.gear === 'helmet' && pic.onclick) { const go = pic.onclick; pic.onclick = () => { go(); setTimeout(() => ctx.hats().helms.open(), 60); }; }   // a helmet's own card
       }
     }
     if (window.GRUG && GRUG.hydrate) document.querySelectorAll('.wb-worn-row').forEach(h => GRUG.hydrate(h));
