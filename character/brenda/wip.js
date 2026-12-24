@@ -1873,6 +1873,8 @@ const _wp = new THREE.Vector3();
 $('#stats').textContent = `${bodyParts.reduce((t, m) => t + m.geometry.index.count / 3, 0).toLocaleString()} triangles`;
 status('');
 const clock = new THREE.Clock();
+window.__wipUI = { el, $, schedule, studioSet: o => studioSet(o), studioOpts: () => opts, headBusy: () => busy || again || Object.keys(pending).length > 0, SLIDERS, setSlider, slider, pills, setTone, setToes, showFootwear, setBackdrop, play, spinning: () => spin, snap: () => ({ c: clothes.snapshot(), rx: Object.assign({}, state.rx), w: roxy.worn() }),      // for ui.js
+  unsnap: async S => { clothes.restore(S.c); Object.assign(state.rx, S.rx); for (const s of ['bottom', 'top', 'jacket']) if (JSON.stringify(roxy.worn()[s]) !== JSON.stringify(S.w[s])) await roxy.wear(s, S.w[s]); paintAtlas(); }, paintFoot, syncHead: () => syncHeadUI() };
 window.__wip = { gear: () => gear, hats: () => hats, ears: () => ears, heads: () => heads, rmake, get flat2d() { return flat2d; },  roxy, rcat, catalog, THREE, scene, setBackdrop, showPanel, shoot, panel: () => panel, body: () => body, clothes: () => clothes, poseBank: () => poseBank, clips: CLIPS, drape, atlasTex, pose, camera, controls, renderer, setMorph, sandal, setSandals, state, studio: () => S, rebuild, B, exportLook, importLook, bareTemplate,
   render: () => { animate(); root.updateMatrixWorld(true); roxy.legs(); controls.update(); renderer.render(scene, camera); }, react, reactTo, setSlider, shootNow: k => shootNow(k), meshes: () => ({ body, foot, ANKLE, B }) };
 // ---- her frame rate comes first: the catalogue's heavy work (its pictures are drawn by this same renderer) waits in a

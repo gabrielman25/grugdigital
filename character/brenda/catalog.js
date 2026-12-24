@@ -393,7 +393,7 @@ export function makeCatalog(ctx) {
   let wornTimer = 0;
   function drawWearing() { clearTimeout(wornTimer); wornTimer = setTimeout(drawWearingNow, 350); }   // after things settle
   function drawWearingNow() {
-    const all = wornList();
+    const all = wornList(); if (window.__wipWorn && window.__wipWorn(all)) return;      // ui.js shows them
     for (const [id, grp] of [['wornAll', null], ['wornCloth', 'cloth'], ['accWearing', 'acc'], ['accWearing2', 'acc']]) {
       const host = $('#' + id); if (!host) continue; host.textContent = '';
       const list = grp ? all.filter(x => x.grp === grp) : all;
@@ -501,6 +501,7 @@ export function makeCatalog(ctx) {
   }
 
   // the tab decides what the grey bar holds; Catalog / Customize decides which half of a tab shows
+  window.__wipKit = { al, cl, ac, hd, grid, grids, mixed, srcOf, madeSource, roxySource, hairSource, faceSource, drawFace, drawAllGrid, drawClothGrid, drawAccGrid, refreshAll, wornList, wornPic, drawWearing, ask, ACTIONS, CLOTH_CATS, ACC_CATS, ACC_SUB, clothKinds: c => c === 'roxy' ? roxy.kinds() : cc.kinds[c], swatches: () => SWATCH, body: c => drawBody(c), tab: () => tab, sewing, ICON_OF };      // for ui.js
   let tab = 'all';
   function onTab(t) {
     tab = t; settle(380); $('#filterBtn').hidden = true; $('#filters').hidden = true; $('#filterBtn').classList.remove('is-on'); $('#subtabs').textContent = '';

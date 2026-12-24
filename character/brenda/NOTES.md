@@ -106,3 +106,8 @@ Character, Hair and face, Fine-tune: None / Human / Elf, then Size (to 250), Tal
 
 ## What she has on
 `redone` (wip.js) tells the catalogue when a piece was changed in its card, so its picture and name follow. The line for it in gear.js is at the end of `redo`.
+
+## How the page answers (`ui.js`, `ui.css`, `ui-icons.js`)
+From the page's own task: `add-ui.py`, always run last, can run again. The camera moves to the part being changed (a drag, a finger or the wheel stops it), what is under the pointer gets a lime line and its name, a click or tap opens it, new pieces land with a few flying shapes.
+- Our copy of ui.js also knows her ears: a click opens their sliders in Hair and face, Fine-tune. Keep that when a newer ui.js comes.
+- A new piece kind needs nothing here: its place comes from `frame`.
