@@ -57,6 +57,11 @@ codes. **The secret and the key file never go in this repo: it is public.** They
 - Keep `ready: false` until the game files really download and the itch.io page is public.
 - No price on the switch; the price shows in its own card once it is on. The pack itself stays free.
 
+## The "not opened in Minecraft yet" note
+
+The owner's call, December 24, 2026: the finish page and the Pack ready page say that packs have not been opened in Minecraft
+yet and results may vary. Take `untried()` out of `shack.js` when he says somebody has tried one.
+
 ## Rules
 
 - **Minecraft is never the main name** (Mojang's usage guidelines): "for Minecraft" is fine. The "not an official Minecraft

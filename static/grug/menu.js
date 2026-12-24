@@ -14,8 +14,8 @@
       ['Gems', '/asset-studio/#search-gems-and-crystals', 'gem'],
       ['Game room', '/asset-studio/#search-game-room', 'joystick']] },
     { name: 'Minecraft', icon: 'cube', accent: 'lime', links: [
-      ['Roblox to Minecraft', '/skins/', 'magic_wand'],
       ['Pack Shack', '/pack-shack/', 'shop'],
+      ['Roblox to Minecraft', '/skins/', 'magic_wand'],
       ['Character editor', '/roblox-to-minecraft/convert/', 'shirt'],
       ['Skins', '/mcskins/', 'person'],
       ['Skin editor', '/mcskins/#/editor', 'pencil'],

@@ -220,6 +220,8 @@
     return g;
   }
   function names(list) { return list.map(function (k) { return find(k).maker.name; }).filter(function (n, i, l) { return l.indexOf(n) === i; }).join(' and '); }
+  /* the owner's call, December 24, 2026: say it at the download until somebody has opened a pack in the game. Then take it out here. */
+  function untried() { return PACK_READY && anyUsable ? '<p class="ps-version is-up ps-untried">' + ic('eye') + '<span><b>These packs haven\'t been opened in Minecraft yet</b>Results may vary.</span></p>' : ''; }
   function versionLine() {
     if (!state.edition) return '';
     var not = real().filter(function (k) { return real(state.edition).indexOf(k) < 0; });
@@ -275,6 +277,7 @@
       game('java', 'desktop', 'Java', 'PC, Mac and Linux') + game('bedrock', 'mobile_phone', 'Bedrock', 'phone, tablet, console, Windows') + '</div>' +
       versionLine() +
       (none ? '' : '<div class="ps-total"><span>Minecraft pack</span><b>Free</b></div>' +
+      untried() +
       '<button class="g-btn g-btn--ink g-btn--lg" type="button" data-download' + (ok ? '' : ' disabled') + '>' + ic('arrow_down_to_bracket') + 'Download</button>' +
       '<p class="g-small ps-file">' + (ok ? esc(fileName()) : '&nbsp;') + '</p>') + '<p class="ps-license">' + ic('controller') + '<span><b>Personal license</b>For playing and videos. Not for selling, or for use in other games.</span></p><div id="add"></div></section><div id="price"></div></div></div>' +
       '<div id="offer"></div>');
@@ -284,6 +287,7 @@
     var java = state.edition !== 'bedrock', file = tab(MADE) === 'file', left = keys().filter(function (k) { return real(state.edition).indexOf(k) < 0; });
     put($('#done'), '<div class="g-grid"><div class="g-item is-wide" data-g-accent="lime"><div class="g-cover ps-hero">' + pat('star') + '<span class="g-cover-icon ps-icons">' + ic('backpack') + '</span><h1 class="g-cover-word">Pack ready</h1></div>' +
       '<p class="g-title"><b>' + esc(fileName()) + '</b> <span class="g-by">for ' + (java ? 'Java' : 'Bedrock') + (gameFor(state.edition).v ? ' ' + gameFor(state.edition).v : '') + '</span></p>' + (!file ? '<p class="ps-notice">Stand-in. No file was made.</p>' : left.length ? '<p class="ps-notice">Not in the file: ' + esc(left.map(function (k) { return find(k).piece[3]; }).join(', ')) + '</p>' : '') + '</div></div>' +
+      (file ? '<div class="ps-done-note">' + untried() + '</div>' : '') +
       '<div class="s-row s-gap">' + (file ? '<button class="g-btn" type="button" data-again>' + ic('arrow_down_to_bracket') + 'Download again</button>' : '') + '<a class="g-btn" href="' + FINISH + '">' + ic('pencil') + 'Change it</a><button class="g-btn" type="button" data-new>' + ic('plus') + 'New pack</button></div>' +
       '<details class="g-card ps-where"><summary>Where does the file go?</summary><p>' + (java ? 'In Minecraft: Options, Resource Packs, Open Pack Folder. Drop it in there.' : 'Open the file. Minecraft adds it by itself.') + '</p></details>');
   }

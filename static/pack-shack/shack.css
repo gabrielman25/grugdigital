@@ -191,3 +191,5 @@
 /* a maker with an editor of its own needs the room */
 .ps-maker.has-editor{max-width:76rem}
 @media (max-width:640px){.has-editor .ps-maker-h{margin-bottom:.9rem;font-size:var(--g-fs-2xl)}.has-editor .ps-crumbs{margin-bottom:.4rem}}
+.ps-done-note{max-width:28rem;margin:1rem auto 0}
+.ps-get .ps-untried{margin-bottom:.9rem}
