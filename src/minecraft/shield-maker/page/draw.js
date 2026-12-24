@@ -1,0 +1,14 @@
+// The drawing pad: 16 x 16 squares in one color, after the shield chat's own page. Draw with a mouse or a finger, or with the arrow keys and space.
+const N = 16, Z = 24;
+/* v: the drawing, 64 hex digits. back, face: its two colors. mirror(): both halves at once? send(v, live): every change. done(): a line is finished */
+export function drawing(el, v, { back, face, mirror, send, done }) {
+  const cv = el('canvas', { class: 'sh-pad', width: N * Z, height: N * Z, tabindex: 0, role: 'application', 'aria-label': 'Draw: arrow keys move, space paints', 'data-f': 'pad' }), g = cv.getContext('2d'), M = Uint8Array.from({ length: N * N }, (_, i) => parseInt(v.slice((i >> 4) * 4, (i >> 4) * 4 + 4), 16) >> 15 - i % 16 & 1), at = [7, 7]; let on = null, was = null, key = false;
+  const paint = () => { g.fillStyle = back; g.fillRect(0, 0, N * Z, N * Z); g.fillStyle = face; M.forEach((m, i) => { if (m) g.fillRect(i % N * Z, (i >> 4) * Z, Z, Z); }); for (let i = 1; i < N; i++) { g.fillStyle = i === 8 ? 'rgba(255,255,255,.45)' : 'rgba(128,128,128,.4)'; g.fillRect(i * Z - 1, 0, 2, N * Z); g.fillRect(0, i * Z - 1, N * Z, 2); } if (key) { g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(at[0] * Z + 2, at[1] * Z + 2, Z - 4, Z - 4); } };
+  const inside = q => q >= 0 && q < N, dot = (x, y, to) => { if (!inside(x) || !inside(y)) return; M[y * N + x] = to; if (mirror()) M[y * N + N - 1 - x] = to; }, go = live => { send(Array.from({ length: N }, (_, y) => M.subarray(y * N, y * N + N).reduce((a, b) => a * 2 + b, 0).toString(16).padStart(4, '0')).join(''), live); paint(); };
+  const cell = e => { const b = cv.getBoundingClientRect(); return [Math.floor((e.clientX - b.left) / b.width * N), Math.floor((e.clientY - b.top) / b.height * N)]; }, edge = q => Math.min(N - 1, Math.max(0, q));
+  cv.addEventListener('pointerdown', e => { if (e.button) return; try { cv.setPointerCapture(e.pointerId); } catch { } key = false; const [x, y] = was = cell(e); on = M[edge(y) * N + edge(x)] ? 0 : 1; dot(x, y, on); go(false); });
+  cv.addEventListener('pointermove', e => { if (on === null) return; const [x, y] = cell(e), n = Math.max(1, Math.abs(x - was[0]), Math.abs(y - was[1])); if (x === was[0] && y === was[1]) return; for (let i = 1; i <= n; i++) dot(Math.round(was[0] + (x - was[0]) * i / n), Math.round(was[1] + (y - was[1]) * i / n), on); was = [x, y]; go(true); });
+  for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, () => { if (on === null) return; on = null; done(); });
+  cv.addEventListener('keydown', e => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (d) { e.preventDefault(); key = true; at[0] = edge(at[0] + d[0]); at[1] = edge(at[1] + d[1]); paint(); } else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); key = true; dot(at[0], at[1], M[at[1] * N + at[0]] ? 0 : 1); go(false); done(); } });
+  paint(); return cv;
+}

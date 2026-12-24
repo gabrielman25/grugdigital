@@ -1,0 +1,120 @@
+{
+ "shields": {
+  "oldoak": [
+   "peaks",
+   "#c2b2a0"
+  ],
+  "breacher": [
+   "cliffs",
+   "#cbba9b"
+  ],
+  "steelwall": [
+   "mesas",
+   "#c28e74"
+  ],
+  "lastexit": [
+   "valley",
+   "#928c61"
+  ],
+  "mossruin": [
+   "crystals",
+   "#3d4172"
+  ],
+  "sweetheart": [
+   "moonwood",
+   "#1d2f22"
+  ],
+  "fireline": [
+   "peaks",
+   "#9fabac"
+  ],
+  "exitfour": [
+   "lava",
+   "#33364b"
+  ],
+  "runfaster": [
+   "forest",
+   "#697237"
+  ],
+  "treasuredig": [
+   "cliffs",
+   "#93a7a7"
+  ],
+  "crowdline": [
+   "autumn",
+   "#71542d"
+  ],
+  "raidfour": [
+   "mesas",
+   "#bf8d72"
+  ],
+  "emptyshelves": [
+   "crystals",
+   "#b1979b"
+  ],
+  "losttemple": [
+   "lava",
+   "#343443"
+  ],
+  "sandglass": [
+   "autumn",
+   "#956c42"
+  ],
+  "medic95": [
+   "cliffs",
+   "#8ba29c"
+  ],
+  "fishcrossing": [
+   "forest",
+   "#738b66"
+  ],
+  "sixtysix": [
+   "moonwood",
+   "#2c3b2c"
+  ],
+  "skullcove": [
+   "mesas",
+   "#b98064"
+  ],
+  "plantforce": [
+   "cliffs",
+   "#819791"
+  ],
+  "jungleentry": [
+   "autumn",
+   "#887966"
+  ],
+  "beingwatched": [
+   "peaks",
+   "#928573"
+  ],
+  "royaltower": [
+   "forest",
+   "#758e66"
+  ],
+  "nightshift": [
+   "valley",
+   "#718261"
+  ],
+  "champion": [
+   "lava",
+   "#a5907f"
+  ],
+  "starcutter": [
+   "mesas",
+   "#a78780"
+  ],
+  "lovepotion": [
+   "forest",
+   "#6f8557"
+  ],
+  "therook": [
+   "valley",
+   "#7b8464"
+  ],
+  "deepminer": [
+   "autumn",
+   "#8f7150"
+  ]
+ }
+}

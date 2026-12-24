@@ -1,0 +1,26 @@
+// Goes through the shields and their packs: node checks.mjs [how many random ones]. Read README.md first.
+import assert from 'node:assert/strict'; import { unzipSync, unzlibSync } from 'fflate';
+import { registerHooks } from 'node:module'; import { readFileSync } from 'node:fs'; import { STYLES, SPEC, random, Rng, PLACES } from './gen/index.js'; import { clean, ready, sig } from './page/items.js'; import { read as follow, link } from './page/links.js'; import { useful, title, TABS } from './page/rules.js';
+registerHooks({ load: (u, c, next) => u.endsWith('.md') ? { shortCircuit: true, format: 'module', source: 'export default ' + JSON.stringify(readFileSync(new URL(u), 'utf8')) } : next(u, c) });
+const { models, pack, part, picture, zip } = await import('./page/packs.js');
+const N = +process.argv[2] || 200, read = b => { const v = new DataView(b.buffer, b.byteOffset); assert.equal(v.getUint32(0), 0x89504e47); return [v.getUint32(16), v.getUint32(20)]; }, text = b => new TextDecoder().decode(b), all = { key: 'shield' };
+const names = PLACES.flatMap(p => [p + 'shield_base.png', p + 'shield_base_nopattern.png']).sort(), files = z => Object.keys(z).filter(k => !k.endsWith('/')).sort();
+const look = it => { const c = clean(JSON.parse(JSON.stringify(it))); assert.equal(sig(c), sig(it)); const p = part({ list: [{ ...all, item: c }] }); assert.deepEqual(Object.keys(p.files).sort(), names); for (const k of names) assert.deepEqual(read(p.files[k]), Array(2).fill(it.params.density * 16)); assert.ok(title(c.params.look).length > 2); return p; };
+let n = 0; for (const id of Object.keys(STYLES)) for (const density of [8, 16]) { const it = ready(id); it.params.density = density; look(it); n++; }
+for (let i = 0; i < N; i++) { const seed = 'C' + i; look({ t: 'shield', name: '', params: { seed, density: i % 4 ? 8 : 16, look: random(new Rng('shield|' + seed), {}) } }); n++; }
+// every setting has a tab, but the kind
+for (const c of SPEC) if (c.group !== 'kind') assert.ok(Object.values(TABS).flat().includes(c.group), 'no tab for ' + c.group);
+// what the browser kept may be anything
+for (const bad of [null, {}, { t: 'sword' }, { t: 'shield' }, { t: 'shield', params: 5 }, { t: 'shield', params: { look: null } }]) assert.equal(clean(bad), null);
+const odd = clean({ t: 'shield', name: '<b>'.repeat(40), params: { seed: 9, density: 4000, look: { width: 1e9, color: '"><script>', emblem: '__proto__' } } }); assert.equal(odd.name.length, 40); assert.equal(odd.params.density, 8); look(odd);
+// a pack with nothing but a shield, and one that goes along with other things
+const list = [{ ...all, item: ready('oldoak') }], z = unzipSync(zip(pack({ list, name: 'Test', format: 15, version: '1.20.1' }))); assert.deepEqual(files(z), ['README.txt', ...names, 'pack.mcmeta', 'pack.png'].sort()); const m = JSON.parse(text(z['pack.mcmeta'])).pack; assert.equal(m.pack_format, 15); assert.ok(m.supported_formats[1] >= 34); assert.match(text(z['README.txt']), /Shield: Old Oak/);
+const two = unzipSync(zip(pack({ list, name: 'Two', format: 32, version: '1.20.5', more: [{ files: { 'pack.png': z['pack.png'], 'assets/x.txt': new Uint8Array(1) }, names: ['Tame wolves: Tiger'], max: 34, heading: '' }] }))); const m2 = JSON.parse(text(two['pack.mcmeta'])).pack; assert.deepEqual([m2.pack_format, ...m2.supported_formats], [32, 32, 34]); assert.ok(two['assets/x.txt']);
+assert.throws(() => part({ list: [...list, ...list] })); assert.equal(picture(list[0].item, 96).length, 96 * 96 * 4);
+// a link gives the same shield again, and its custom shape is a sound game file
+const back = (it, as) => { const l = follow(link(it, as).slice(1)); assert.equal(l.as, as); assert.equal(l.item.params.density, it.params.density); const p = JSON.parse(JSON.stringify(it)); if (p.params.look.emblem !== 'own' && p.params.look.emblem2 !== 'own') p.params.look.drawing = l.item.params.look.drawing; assert.deepEqual(l.item.params.look, p.params.look); };
+const glb = b => { const v = new DataView(b.buffer, b.byteOffset, b.byteLength); assert.equal(v.getUint32(0, true), 0x46546c67); assert.equal(v.getUint32(8, true), b.byteLength); const J = JSON.parse(text(b.subarray(20, 20 + v.getUint32(12, true)))); assert.ok(J.accessors[0].count > 100); return J; };
+for (const id of Object.keys(STYLES)) { const it = ready(id); back(it, 'game'); it.params.density = 16; back(it, 'shape'); it.params.look.color = 'pink'; back(it, 'game'); const F = models({ list: [{ ...all, item: ready(id) }] }), f = Object.keys(F).filter(k => k.endsWith('.glb')); assert.equal(f.length, 1); glb(F[f[0]]); assert.match(text(F['README.md']), /Grug Digital/); }
+assert.equal(link(ready('seawarden')), '#seawarden-minecraft'); for (const bad of ['', '~', '~x.%%%-minecraft', '__proto__-minecraft', 'a b']) assert.equal(follow(bad), null);
+const joined = models({ list: [{ ...all, item: ready('oldoak') }], more: [{ zip: zip({ 'README.md': new Uint8Array(1), 'ABOUT-THE-MODELS.txt': new TextEncoder().encode('models/a.glb: 1\r\n'), 'models/old-oak.glb': new Uint8Array(4) }) }] }); assert.ok(joined['models/old-oak-2.glb'] && joined['models/old-oak.glb'].length === 4); assert.match(text(joined['ABOUT-THE-MODELS.txt']), /models\/a\.glb[^]*old-oak-2/);
+console.log(n, 'shields and their packs: fine');
