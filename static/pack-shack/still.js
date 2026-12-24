@@ -75,6 +75,8 @@
     /* GRUG.said puts Undo, or what went wrong, after the bar's button: into the bar, then. And beside a choice: turn to its page */
     if (box && said && said.parentNode === root) box.prepend(said); else if (said && said !== told && body.contains(said)) seek = said; told = said;
   }
+  /* "Added" is said by the button that was pressed (GRUG.said), which finds it by its place: the maker has just drawn the bar anew, so put that right first */
+  var says = GRUG.said; if (says) GRUG.said = Object.assign(function () { if (root && body) settle(); return says.apply(this, arguments); }, says);
   function later() { cancelAnimationFrame(later.n); later.n = requestAnimationFrame(measure); }
 
   /* ===== what used to be under the maker: Add more to your pack, and everything else behind the i ===== */
