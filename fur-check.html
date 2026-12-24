@@ -9,29 +9,29 @@ async function until(fn, ms = 15000) { const t = Date.now(); while (Date.now() -
 async function open(q) { f.src = 'about:blank'; await wait(80); f.src = P + q; await until(() => f.contentWindow.location.pathname === P && f.contentDocument.readyState === 'complete'); }
 const maker = () => until(() => f.contentDocument.querySelectorAll('[data-fur]').length === 11 && f.contentWindow.PackShack), kept = () => JSON.parse(localStorage.getItem(K));
 const packKeys = () => Object.keys(localStorage).filter(k => /^grug\.packshack/.test(k));
-const clear = () => packKeys().forEach(k => localStorage.removeItem(k));
+const clear = async () => { f.src = 'about:blank'; await until(() => f.contentWindow.location.href === 'about:blank'); await wait(150); packKeys().forEach(k => localStorage.removeItem(k)); };
 const add = async () => { const b = [...f.contentDocument.querySelectorAll('button')].find(b => /Add to my pack|Save changes|^Save/.test(b.textContent.trim()) && b.offsetParent); if (b) b.click(); else if (![...f.contentDocument.querySelectorAll('button')].some(b => /In my pack/.test(b.textContent) && b.offsetParent)) throw new Error('no pack button'); await wait(500); return f.contentWindow.PackShack.item('pets/cats'); };
 const ink = c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let r = 0, g = 0, b = 0, m = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { r += d[i]; g += d[i + 1]; b += d[i + 2]; m++; } return [r / m, g / m, b / m].map(Math.round).join(); };
 (async () => {
-  clear(); await open(''); const tiles = await until(() => { const t = [...f.contentDocument.querySelectorAll('[data-coat][data-pick]')]; return t.length && t; });
+  await clear(); await open(''); const tiles = await until(() => { const t = [...f.contentDocument.querySelectorAll('[data-coat][data-pick]')]; return t.length && t; });
   const def = {}; tiles.forEach(a => def[a.dataset.coat] = a.dataset.pick); const all = Object.keys(def); out(all.length + ' cat cards'); need(all.length === 11, 'eleven cards');
   let plain = null;
   // 1. each of the eleven, first visit: every coat as on its card, on screen and in the pack
-  for (const c of all) { clear(); await open('?start=' + encodeURIComponent(def[c])); await maker(); await wait(150);
+  for (const c of all) { await clear(); await open('?start=' + encodeURIComponent(def[c])); await maker(); await wait(150);
     const D = f.contentDocument, on = D.querySelector('[data-fur][aria-pressed=true]'); need(on && on.dataset.fur === c, c + ': is the one chosen');
     const pics = [...D.querySelectorAll('[data-fur]')].map(b => ink(b.querySelector('canvas'))); plain = plain || pics.join(' '); need(pics.join(' ') === plain, c + ': the eleven pictures as in the first round'); need(new Set(pics).size >= 9, c + ': different pictures ' + pics.join(' '));
     const it = await add(), co = it && it.params.coats; need(co && all.every(k => co[k] === def[k]), c + ': pack ' + JSON.stringify(co)); }
   out('each cat on a first visit: ' + n + ' checks, ' + bad + ' bad');
   // 2. my own cat stays when another one is picked
-  clear(); await open('?start=' + def.red); await maker(); f.contentDocument.querySelector('[data-random]').click(); await wait(300); const mine = (await add()).params.coats.red; need(mine !== def.red, 'Random made a new red cat');
+  await clear(); await open('?start=' + def.red); await maker(); f.contentDocument.querySelector('[data-random]').click(); await wait(300); const mine = (await add()).params.coats.red; need(mine !== def.red, 'Random made a new red cat');
   await open('?start=' + def.black); await maker(); await wait(150); let co = (await add()).params.coats; need(co.red === mine, 'the red cat of my own stays'); need(all.filter(k => k !== 'red').every(k => co[k] === def[k]), 'the others are the cards'); out('own cat kept: ' + mine);
   // 3. a browser that already kept the white ones, in the page and in the pack
-  clear(); const hurt = {}; all.forEach(k => hurt[k] = NONE); hurt.red = 'cat.orange.swirl.gold.99'; localStorage.setItem(K, JSON.stringify({ kind: 'cat', coat: 'red', fur: hurt, saved: {} }));
+  await clear(); const hurt = {}; all.forEach(k => hurt[k] = NONE); hurt.red = 'cat.orange.swirl.gold.99'; localStorage.setItem(K, JSON.stringify({ kind: 'cat', coat: 'red', fur: hurt, saved: {} }));
   await open('?start=' + def.calico); await maker(); await wait(150); co = (await add()).params.coats; need(co.red === hurt.red, 'own red stays'); need(all.filter(k => k !== 'red').every(k => co[k] === def[k]), 'white ones mended ' + JSON.stringify(co));
   // 4. one such cat, chosen on purpose, stays
-  clear(); const one = Object.assign({}, def, { jellie: NONE }); localStorage.setItem(K, JSON.stringify({ kind: 'cat', coat: 'jellie', fur: one, saved: {} })); await open('?start=' + def.tabby); await maker(); await wait(150); co = (await add()).params.coats; need(co.jellie === NONE, 'one white patched cat stays');
+  await clear(); const one = Object.assign({}, def, { jellie: NONE }); localStorage.setItem(K, JSON.stringify({ kind: 'cat', coat: 'jellie', fur: one, saved: {} })); await open('?start=' + def.tabby); await maker(); await wait(150); co = (await add()).params.coats; need(co.jellie === NONE, 'one white patched cat stays');
   // 5. a wolf pet from the catalog, then the cats tab: untouched
-  clear(); await open(''); const w = (await until(() => f.contentDocument.querySelector('[data-pick]:not([data-coat])'))).dataset.pick; await open('?start=' + encodeURIComponent(w)); await until(() => f.contentWindow.PackShack && f.contentDocument.querySelector('[data-kind=cat]')); f.contentDocument.querySelector('[data-kind=cat]').click(); await maker(); await wait(200); co = (await add()).params.coats; need(all.every(k => co[k] === def[k]), 'cats after a wolf');
-  clear(); out(n + ' checks, ' + bad + ' bad'); document.title = 'ready';
+  await clear(); await open(''); const w = (await until(() => f.contentDocument.querySelector('[data-pick]:not([data-coat])'))).dataset.pick; await open('?start=' + encodeURIComponent(w)); await until(() => f.contentWindow.PackShack && f.contentDocument.querySelector('[data-kind=cat]')); f.contentDocument.querySelector('[data-kind=cat]').click(); await maker(); await wait(200); co = (await add()).params.coats; need(all.every(k => co[k] === def[k]), 'cats after a wolf');
+  await clear(); out(n + ' checks, ' + bad + ' bad'); document.title = 'ready';
 })().catch(e => { out('STOPPED ' + e.message); document.title = 'ready'; });
 </script>
