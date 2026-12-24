@@ -17,15 +17,17 @@ function faces([x, y, z, w, h, d], [u, v], off = 0) {
     side([[a, b, Z1], [a, Y1, Z1], [a, Y1, c], [a, b, c]], u, v + d, d, h), side([[a, b, c], [a, Y1, c], [X1, Y1, c], [X1, b, c]], u + d, v + d, w, h), side([[X1, b, c], [X1, Y1, c], [X1, Y1, Z1], [X1, b, Z1]], u + d + w, v + d, d, h), side([[X1, b, Z1], [X1, Y1, Z1], [a, Y1, Z1], [a, b, Z1]], u + 2 * d + w, v + d, w, h)];
 }
 
-/* ---- how it moves ----  age in ticks (20 a second); hit: how far into a swing, 0 to 1 */
-function pose(slim, age, hit, look = 0, armed = true) {
+/* ---- how it moves ----  age in ticks (20 a second); hit: how far into a swing, 0 to 1; guard: a shield on the left arm, from 0 at rest to 1 blocking, or null */
+function pose(slim, age, hit, look = 0, armed = true, guard = null) {
   const sh = slim ? 2.5 : 2, bob = cos(age * .09) * .05 + .05, sway = sin(age * .067) * .05, by = hit ? sin(sqrt(hit) * 2 * PI) * .2 : 0, R = { x: armed ? -PI / 10 : 0, y: by, z: 0 }, L = { x: by, y: by, z: 0 };   // the arm with an item is held 18 degrees forward
   if (hit) { const k = 1 - (1 - hit) ** 4; R.x -= sin(k * PI) * 1.2 + sin(hit * PI) * .7 * .75; R.y += by * 2; R.z += sin(hit * PI) * -.4; }
+  if (guard != null) { L.x -= (18 + 36 * guard) / DEG; L.y += 30 * guard / DEG; }
   R.z += bob; R.x += sway; L.z -= bob; L.x -= sway;
-  const at = (x, y, z, m) => X.chain(BODY, X.move(x * P, y * P, z * P), m), arm = turn(R.x, R.y, R.z), ax = -cos(by) * 5, az = sin(by) * 5;
-  return { head: at(0, 0, 0, turn(0, look, 0)), body: at(0, 0, 0, turn(0, by, 0)), armR: at(ax, sh, az, arm), armL: at(-ax, sh, -az, turn(L.x, L.y, L.z)), legR: at(-1.9, 12, 0, X.id()), legL: at(1.9, 12, 0, X.id()),
+  const at = (x, y, z, m) => X.chain(BODY, X.move(x * P, y * P, z * P), m), arm = turn(R.x, R.y, R.z), left = turn(L.x, L.y, L.z), ax = -cos(by) * 5, az = sin(by) * 5;
+  return { head: at(0, 0, 0, turn(0, look, 0)), body: at(0, 0, 0, turn(0, by, 0)), armR: at(ax, sh, az, arm), armL: at(-ax, sh, -az, left), legR: at(-1.9, 12, 0, X.id()), legL: at(1.9, 12, 0, X.id()),
     // where the held item goes, before its own thirdperson_righthand. Thin arms hold it half a pixel further in
-    hand: X.chain(at(ax + (slim ? .5 : 0), sh, az, arm), X.rot(-90, 0, 0), X.rot(0, 180, 0), X.move(P, .125, -.625)) };
+    hand: X.chain(at(ax + (slim ? .5 : 0), sh, az, arm), X.rot(-90, 0, 0), X.rot(0, 180, 0), X.move(P, .125, -.625)),
+    off: X.chain(at(-ax - (slim ? .5 : 0), sh, -az, left), X.rot(-90, 0, 0), X.rot(0, 180, 0), X.move(-P, .125, -.625)) };
 }
 export const SWING = 300;   // milliseconds: six ticks
 /* the held item in first person, before its own firstperson_righthand. f: how far into the swing. This is the swing of someone who hits a block. After a
@@ -42,5 +44,5 @@ export class Player {
     for (const [, [[, , , w, h, d], [u, v]]] of parts) for (let y = v * s; y < (v + d + h) * s; y++) for (let x = u * s; x < (u + 2 * (w + d)) * s; x++) own[(y * size + x) * 4 + 3] = 255;
     for (const [name, [box, inner, outer, off]] of parts) this.meshes[name] = [[inner, 0], [outer, off]].map(([uv, o], i) => { const m = new THREE.Mesh(shape(faces(box, uv, o)), material([this.tex], true)); m.material.transparent = !!i; if (i) m.material.side = THREE.DoubleSide; m.renderOrder = i + 1; m.matrixAutoUpdate = false; m.frustumCulled = false; this.group.add(m); return m; });
   }
-  hold(age, hit, look, armed) { const p = pose(this.slim, age, hit, look, armed); for (const [k, L] of Object.entries(this.meshes)) { const m = M4(X.mul(p[k], X.scale(P))); for (const q of L) { q.matrix.copy(m); q.matrixWorldNeedsUpdate = true; } } return p.hand; }
+  hold(age, hit, look, armed, guard) { const p = pose(this.slim, age, hit, look, armed, guard); this.off = p.off; for (const [k, L] of Object.entries(this.meshes)) { const m = M4(X.mul(p[k], X.scale(P))); for (const q of L) { q.matrix.copy(m); q.matrixWorldNeedsUpdate = true; } } return p.hand; }
 }

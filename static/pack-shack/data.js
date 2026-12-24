@@ -65,7 +65,7 @@ var CATS = [
   // one maker, and a door of its own on the front page (the owner's call, December 24, 2026). The game has one shield, so a pack holds one: shields/shield.
   // Its files are right from 1.20 on, so it needs no later version. In the pack it is a picture on the game's own shape, as a game file it has a custom shape of our own
   { id: 'shield', slug: 'shields', name: 'Shields', by: 'your own shield', accent: 'yellow', icon: ['shield'], pattern: 'metal', makers: [
-    { id: 'shields', slug: 'shield-maker', name: 'Shields', act: ['Make a shield', 'classic, police or road signs'], icon: ['shield'], ready: true, pic: ['shields.webp', 1120, 620, 'A stop sign shield, a blue ice shield and a SWAT shield'], editor: '/static/pack-shack/shields/', editions: ['java'], slot: function (id) { return id === 'shield' ? { t: ['shield'], by: 'The shield' } : null; }, pieces: [['shield', 'Shield', 'shield', 'Shield']] }] },
+    { id: 'shields', slug: 'shield-maker', name: 'Shields', by: 'classic, police or road signs', act: ['Make a shield', 'classic, police or road signs'], icon: ['shield'], ready: true, pic: ['shields.webp', 1120, 620, 'A stop sign shield, a blue ice shield and a SWAT shield'], editor: '/static/pack-shack/shields/', editions: ['java'], slot: function (id) { return id === 'shield' ? { t: ['shield'], by: 'The shield' } : null; }, pieces: [['shield', 'Shield', 'shield', 'Shield']] }] },
 
   { id: 'worn', slug: 'worn', name: 'Worn', by: 'armor and the pumpkin view', accent: 'lime', icon: ['armor_chestplate'], pattern: 'metal', makers: [
     { id: 'armor', slug: 'armor', name: 'Armor', icon: ['armor_helmet', 'armor_boots'], pieces: METALS('armor', 'armor_chestplate') },

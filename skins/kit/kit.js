@@ -1,4 +1,4 @@
-/* The parts after the skin, inside the converter (/skins/): the pet, the sword, and the end where everything is picked up. The owner's idea, December 24, 2026:
+/* The parts after the skin, inside the converter (/skins/): the pet, the sword, the shield, and the end where everything is picked up. The owner's idea, December 24, 2026:
    one character made part by part, on one page, with the same fog behind it. Loaded when the skin is ready, never before.
 
    The sword maker is Pack Shack's own (src/minecraft/tool-maker/, built into static/pack-shack/tools/). It talks to a pack through window.PackShack; on Pack
@@ -6,11 +6,11 @@
    here is in My pack over there too. PackShack.flow tells the maker that it is here: see-through, one screen high, Back and Next at its foot.
 
    One 3D picture (#k-view, the sword maker's own canvas) lies under all the parts. So the character stands still while a part slides away and the next one
-   comes, and it has everything on that was made: the pet beside it, the tool in its hand. A part keeps an empty .tm-stage where the picture should be (seat()),
+   comes, and it has everything on that was made: the pet beside it, the tool and the shield in its hands. A part keeps an empty .tm-stage where the picture should be (seat()),
    and set() says what is in it.
 
-   The pet part is src/minecraft/flow/pet.js, built into pet.js here. The order is the owner's: skin, pet, sword, and any part after the skin can be
-   skipped, so nothing here may need a part before it. Another part (the shield): a line in WAY in index.html, and in PART here load() (put it in
+   The pet and shield parts are src/minecraft/flow/pet.js and shield.js, built into this folder. The order is the owner's: skin, pet, sword, shield, and any
+   part after the skin can be skipped, so nothing here may need a part before it. Another part: a line in WAY in index.html, and in PART here load() (put it in
    $('#p-NAME') once, ahead of time) and open() (it is about to show). */
 window.GrugKit = (function () {
   'use strict';
@@ -26,7 +26,7 @@ window.GrugKit = (function () {
   function some(like) { var all = state().items, o = {}; Object.keys(all).forEach(function (k) { if (like.test(k) && all[k] && all[k].params) o[k] = all[k]; }); return o; }
   function tools() { var all = some(/^tools\/[a-z]+_[a-z]+$/), o = {}; Object.keys(all).forEach(function (k) { o[k.slice(6)] = all[k]; }); return o; }
   // who makes the files, and of what. The tools go last: they put the pack together (static/pack-shack/shack.js does the same)
-  var TEAMS = [[/^(pets|wolf-armor)\/[a-z_]+$/, '/static/pack-shack/pets/worker.js'], [/^tools\/[a-z]+_[a-z]+$/, TOOLS + 'worker.js']];
+  var TEAMS = [[/^(pets|wolf-armor)\/[a-z_]+$/, '/static/pack-shack/pets/worker.js'], [/^shields\/shield$/, '/static/pack-shack/shields/worker.js'], [/^tools\/[a-z]+_[a-z]+$/, TOOLS + 'worker.js']];
   function mine() { return TEAMS.reduce(function (n, t) { return n.concat(Object.keys(some(t[0]))); }, []); }
   function put(next) { change(function (all) { Object.keys(next).forEach(function (k) { if (next[k]) all[k] = next[k]; else delete all[k]; }); }); }
   function change(f) { var o = state(); f(o.items); keep(o); if (window.PackShack && PackShack.change) PackShack.change(); if (document.body.dataset.part === 'kit') end(); }
@@ -57,8 +57,13 @@ window.GrugKit = (function () {
     view.classList.toggle('glide', !!glide); view.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + s.offsetWidth + 'px;height:' + s.offsetHeight + 'px';
   }
   var seats = new ResizeObserver(function () { if (now() !== 'skin') seat(); });
-  function set(o) {   // what the picture shows in a part: { pet: what flow/pet.js gives or null, armed: a tool in the hand, pad: buttons along the bottom }
-    var v = V(); if (!v) return; if (o.pet !== undefined) { if (o.pet) { v.pet.wear(o.pet); v.pose = o.pet.pose; } else v.pet.on = false; } if (o.armed != null) v.armed = o.armed; if (o.pad != null) { v.pad = o.pad; v.mode = 'body'; } v.dirty = true;
+  function set(o) {   // what the picture shows in a part: { pet: what flow/pet.js gives or null, shield: what flow/shield.js gives or null, raised, armed: a tool in the hand, left: first person looks at the shield, pad: buttons along the bottom }
+    var v = V(); if (!v) return flat(); if (o.pet !== undefined) { if (o.pet) { v.pet.wear(o.pet); v.pose = o.pet.pose; } else v.pet.on = false; } if (o.shield !== undefined) { if (o.shield) v.shield.wear(o.shield); else v.shield.on = false; } if (o.raised != null) v.shield.raised = o.raised; v.left = !!o.left; if (o.armed != null) v.armed = o.armed; if (o.pad != null) { v.pad = o.pad; v.mode = 'body'; } v.dirty = true;
+  }
+  // without a graphics card: the maker's own picture of the tool, and here one of the pet or the shield
+  function flat() {
+    var p = now(), me = p === 'pet' ? pet && pet.flat() : p === 'shield' ? shield && shield.flat() : p === 'kit' ? (pet && pet.flatSaved()) || (!armed() && shield && shield.flatSaved()) : null;
+    Promise.resolve(me || null).then(function (c) { if (now() !== p) return; var old = $('#k-flat'); if (old) old.remove(); view.classList.toggle('is-flat', !!c || (p === 'kit' && !armed())); if (c) { c.id = 'k-flat'; view.append(c); } });
   }
   var armed = function () { return Object.keys(tools()).length > 0; };
 
@@ -82,6 +87,17 @@ window.GrugKit = (function () {
     room.replaceChildren(pet.root); pet.draw();
   }); }); }); };
 
+  /* ---- the shield ---- */
+  var shield = null;
+  var shieldpart = function () { return maker().then(function () { return fetched('shield', 'shield', function (room) { return script('/skins/kit/shield.js').then(function () {
+    shield = GrugFlowShield.shields({ items: function () { return state().items; }, put: put, back: function () { beside(-1); }, next: function () { beside(1); }, home: function () { if (V()) V().home(); },
+      show: function (L) { if (now() === 'shield') set({ shield: L, left: true }); },
+      hold: function (o) { var v = V(); if (now() !== 'shield') return; if (!v) return flat(); v.shield.raised = o.raised; if (v.mode !== o.view) { v.mode = o.view; v.home(); } view.classList.remove('is-hand'); v.pad = shield.pad; v.dirty = true; } });
+    room.replaceChildren(shield.root); shield.draw();
+  }); }); }); };
+  // the one in the pack, on the character in another part. It is drawn in a worker, so it comes a moment later
+  function guard(p, o) { if (!shield) return; shield.saved().then(function (L) { if (now() === p) { o.shield = L; set(o); } }); }
+
   /* ---- the end: the skin, the pack, and what it may be used for ---- */
   var HOW = 'In Minecraft: Options, Resource Packs, Open Pack Folder. Drop it in there.', paid = false, size = 64, busy = false, got = {};
   function dl(name, blob) { var a = el('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000); }
@@ -101,11 +117,15 @@ window.GrugKit = (function () {
     var T = tools(), items = state().items, box = $('#k-tools'); if (!box) return; box.textContent = '';
     var tile = function (it, name, ic, go) { var pic = /^data:image\/png;base64,[A-Za-z0-9+/=]{1,60000}$/.test(it.pic || '') ? it.pic : '', w = 'Change ' + String(it.name || name).slice(0, 40); box.append(el('button', { type: 'button', class: 'k-tool', title: w, 'aria-label': w, onclick: go }, pic ? el('img', { src: pic, alt: '', width: 96, height: 96 }) : icon(ic))); };
     if (items['pets/wolf']) tile(items['pets/wolf'], 'pet', 'dog', function () { host.go('pet'); });
+    if (items['pets/wolf']) {   // the wolves' new voice comes with the pet: one press takes it out, another puts it back
+      var loud = !!items['pets/cries']; box.append(el('button', { type: 'button', class: 'k-tool k-loud', title: loud ? 'New wolf sounds' : 'No new wolf sounds', 'aria-label': 'New wolf sounds', 'aria-pressed': String(loud), 'data-k': 'loud', onclick: function () { petpart().then(function () { pet.speak(!loud); }); } }, icon('speaker')));
+    }
     Object.keys(T).slice(0, 6).forEach(function (k) { tile(T[k], k, 'sword', function () { if (window.PackShackMaker) PackShackMaker.open(k); host.go('sword'); }); });
+    if (items['shields/shield']) tile(items['shields/shield'], 'shield', 'shield', function () { host.go('shield'); });
     box.append(el('button', { type: 'button', class: 'k-tool k-more', title: 'Make another', 'aria-label': 'Make another tool', onclick: function () { if (window.PackShackMaker) PackShackMaker.again(); host.go('sword'); } }, icon('plus')));
   }
   function end() {
-    var box = $('#p-kit'), skin = host.skin(), T = Object.keys(tools()), all = mine().length, others = Object.keys(state().items).length - all, ver = gameFor().v, focus = document.activeElement && document.activeElement.dataset.k; if (skin && skin.sizes.indexOf(size) < 0) size = skin.sizes[0];
+    var box = $('#p-kit'), skin = host.skin(), T = Object.keys(tools()).concat(Object.keys(some(/^shields\/shield$/))), all = mine().length, others = Object.keys(state().items).length - all, ver = gameFor().v, focus = document.activeElement && document.activeElement.dataset.k; if (skin && skin.sizes.indexOf(size) < 0) size = skin.sizes[0];
     var res = skin && skin.sizes.length > 1 ? el('div', { class: 'res k-res', 'data-r': size, role: 'group', 'aria-label': 'Skin size' }, sz(64, '8x'), sz(128, '16x')) : null;
     function sz(n, w) { return el('button', { type: 'button', 'aria-pressed': String(size === n), 'data-k': 'r' + n, onclick: function () { size = n; end(); } }, w); }
     var lic = function (p, name, by) { return el('button', { type: 'button', class: 'k-lic', role: 'radio', 'aria-checked': String(paid === p), 'data-k': 'l' + p, onclick: function () { paid = p; end(); } }, el('b', {}, name), el('small', {}, by)); };
@@ -114,7 +134,7 @@ window.GrugKit = (function () {
       el('div', { class: 'k-row' }, el('div', { class: 'k-what' }, el('b', {}, 'Resource pack'), el('small', {}, 'Java ' + ver)), all ? el('button', { type: 'button', class: 'g-btn g-btn--primary' + (got.pack ? ' is-done' : ''), 'data-k': 'pack', 'aria-label': 'Download pack', onclick: function () { fetchPack(this); } }, icon('arrow_down_to_line'), el('span', {}, 'Download')) : el('button', { type: 'button', class: 'g-btn g-btn--primary', onclick: function () { host.go('sword'); } }, 'Make a sword'), all ? el('div', { id: 'k-tools', class: 'k-tools' }) : null,
         el('p', { id: 'k-how', class: 'k-how', role: 'status', hidden: !got.pack }, HOW)),
       T.length ? el('div', { class: 'k-lics', role: 'radiogroup', 'aria-label': 'License' }, lic(false, 'Personal', 'Free. For playing and videos.'), lic(true, 'Commercial', 'For games you make.')) : null,
-      T.length && paid ? el('p', { class: 'k-note' }, icon('cube'), el('span', {}, 'Game files for Unity, Unreal and Godot. ' + (game ? '$' + GAME_FILES.price + ' once, everything you make later included. ' : '') + 'Credit required. ', el('a', { href: '/pack-shack/finish/', target: '_blank', rel: 'noopener', 'data-k': 'buy', onclick: function () { var o = state(); o.lic = true; Object.keys(o.items).forEach(function (k) { if (/^tools\//.test(k)) o.buy[k] = 1; }); if (!o.edition) o.edition = 'java'; keep(o); } }, 'Get the license'))) : null,
+      T.length && paid ? el('p', { class: 'k-note' }, icon('cube'), el('span', {}, 'Game files for Unity, Unreal and Godot. ' + (game ? '$' + GAME_FILES.price + ' once, everything you make later included. ' : '') + 'Credit required. ', el('a', { href: '/pack-shack/finish/', target: '_blank', rel: 'noopener', 'data-k': 'buy', onclick: function () { var o = state(); o.lic = true; Object.keys(o.items).forEach(function (k) { if (/^(tools|shields)\//.test(k)) o.buy[k] = 1; }); if (!o.edition) o.edition = 'java'; keep(o); } }, 'Get the license'))) : null,
       all ? el('p', { class: 'k-note' }, icon('eye'), el('span', {}, 'These packs haven\'t been opened in Minecraft yet. Results may vary.')) : null,
       others > 0 ? el('p', { class: 'k-note' }, icon('backpack'), el('span', {}, 'There\'s more in your pack. ', el('a', { href: '/pack-shack/finish/' }, 'Get all of it'))) : null);
     if (!$('.side', box)) { box.textContent = ''; box.append(way('kit'), el('div', { class: 'k-room' }, el('div', { class: 'tm is-flow is-end' }, el('div', { class: 'tm-stage' }), el('div', { class: 'side' })))); seats.observe($('.tm-stage', box)); }
@@ -126,8 +146,9 @@ window.GrugKit = (function () {
   function dressed(p, o) { seat(o.glide); return Promise.resolve(window.PackShackMaker && PackShackMaker.dress()).then(function () { if (now() === p) { set(o); if (V()) V().home(); } }); }
   var PART = {
     pet: { load: petpart, open: function (g) { return petpart().then(function () { if (now() !== 'pet') return; seat(g); pet.open(); return dressed('pet', { armed: armed(), pad: pet.pad, glide: g }); }, function () {}); } },
-    sword: { load: maker, open: function (g) { return maker().then(function () { if (now() !== 'sword') return; seat(g); set({ pet: pet && pet.saved(), armed: true }); if (window.PackShackMaker) return PackShackMaker.view(); }, function () {}); } },
-    kit: { load: data, open: function (g) { got.skin = 0; size = 64; end(); seat(g); return Promise.all([data(), petpart().catch(function () {})]).then(function () { if (now() !== 'kit') return; end(); return dressed('kit', { pet: pet && pet.saved(), armed: armed(), pad: 30, glide: g }); }); } }
+    sword: { load: maker, open: function (g) { return maker().then(function () { if (now() !== 'sword') return; seat(g); set({ pet: pet && pet.saved(), armed: true }); guard('sword', { raised: false }); if (window.PackShackMaker) return PackShackMaker.view(); }, function () {}); } },
+    shield: { load: shieldpart, open: function (g) { return shieldpart().then(function () { if (now() !== 'shield') return; seat(g); shield.open(); return dressed('shield', { pet: pet && pet.saved(), armed: armed(), left: true, pad: shield.pad, glide: g }); }, function () {}); } },
+    kit: { load: data, open: function (g) { got.skin = 0; size = 64; end(); seat(g); return Promise.all([data(), petpart().catch(function () {}).then(shieldpart).catch(function () {})]).then(function () { if (now() !== 'kit') return; end(); guard('kit', { raised: false }); return dressed('kit', { pet: pet && pet.saved(), armed: armed(), pad: 30, glide: g }); }); } }
   };
   return {
     /* h: { go(part), way: [[part, word]], skin() }  skin(): null, or { sizes: [64, 128], download(size) } */
