@@ -15,9 +15,29 @@ var GAME_FILES = { ready: true, price: 15, url: 'https://polysw.itch.io/pack-sha
 
 /* Which Minecraft the finished pack is for (the owner's plan, December 24, 2026). Java packs are made for 1.20.1, unless
    the pack holds something that only exists in a later version: then the whole pack moves up to that one.
-   format: Java's pack_format for pack.mcmeta. NEEDS goes by the maker's id. */
+   format: Java's pack_format for pack.mcmeta. NEEDS: when() gets the pack's things and says whether they need that version. */
 var GAME = { java: { v: '1.20.1', format: 15 }, bedrock: { v: '' } };
-var NEEDS = { 'wolf-armor': { what: 'Wolf armor', java: { v: '1.20.5', format: 32 }, bedrock: { v: '1.20.80' } } };
+var NEEDS = [
+  { what: 'Wolf armor', when: function (items) { return Object.keys(items).some(function (k) { return k.split('/')[0] === 'wolf-armor'; }); }, java: { v: '1.20.5', format: 32 }, bedrock: { v: '1.20.80' } },
+  // 1.20.1 has one kind of wolf, 1.20.5 has nine: a second animal needs one of the new ones (the owner's call)
+  { what: 'More than one wolf animal', when: function (items) {
+    var code = function (k) { return items[k] && items[k].params ? items[k].params.code : ''; };
+    return Object.keys(items).some(function (k) { return /^pets\/wolf_/.test(k) && code(k) !== code('pets/wolf'); });
+  }, java: { v: '1.20.5', format: 32 }, bedrock: { v: '1.20.80' } }
+];
+
+/* What a finished maker's things are kept under, and what they change in the game: slot(id, ids in the pack) gives the kinds of thing that
+   may sit there (t) and the words under its name (by), or null when there is no such place. */
+var TOOL_SLOT = function (id) {
+  var m = /^(diamond|netherite|iron|golden|stone|wooden)_(sword|pickaxe|axe|shovel|hoe)$/.exec(id), w = id.replace('_', ' ');
+  return m && { t: m[2] === 'sword' ? ['sword', 'mace'] : [m[2]], by: w.charAt(0).toUpperCase() + w.slice(1) };   // 1.20.1 has no mace: it takes a sword's place
+};
+var PET_SLOT = function (id, ids) {
+  var coat = /^wolf_(ashen|black|chestnut|rusty|snowy|spotted|striped|woods)$/.exec(id);
+  if (coat) return { t: ['wolf'], by: coat[1].charAt(0).toUpperCase() + coat[1].slice(1) + ' wolf' };
+  return { wolf: { t: ['wolf'], by: ids.some(function (k) { return /^wolf_/.test(k); }) ? 'Every other wolf' : 'Every wolf' }, collar: { t: ['wear'], by: 'On every wolf' },
+    cats: { t: ['cat'], by: 'All eleven coats' }, cries: { t: ['cries'], by: 'Wolf sounds' }, cries_cat: { t: ['cries'], by: 'Cat sounds' } }[id] || null;
+};
 
 /* piece: [id, word on its button, brand kit icon, its name in the pack] */
 var METALS = function (what, icon) {
@@ -27,8 +47,8 @@ var METALS = function (what, icon) {
 var CATS = [
   { id: 'held', slug: 'held-items', name: 'Held items', by: 'swords, tools, totem, spyglass', accent: 'blue', icon: ['sword'], pattern: 'weapon', makers: [
     // a finished maker. editor: where its built files are (src/minecraft/tool-maker/). editions: what it can make a pack for.
-    // Its things are kept by the game item they replace ('tools/diamond_sword'), so a pack can hold several swords
-    { id: 'tools', slug: 'swords-and-tools', name: 'Swords and tools', icon: ['sword', 'pickaxe'], ready: true, editor: '/static/pack-shack/tools/', editions: ['java'], pieces: [
+    // Its things are kept by the game item they replace ('tools/diamond_sword'), so a pack can hold several swords: slot, above
+    { id: 'tools', slug: 'swords-and-tools', name: 'Swords and tools', icon: ['sword', 'pickaxe'], ready: true, editor: '/static/pack-shack/tools/', editions: ['java'], slot: TOOL_SLOT, pieces: [
       ['sword', 'Sword', 'sword', 'Sword'], ['pickaxe', 'Pickaxe', 'pickaxe', 'Pickaxe'], ['axe', 'Axe', 'axe', 'Axe'], ['shovel', 'Shovel', 'shovel', 'Shovel'], ['mace', 'Mace', 'sledgehammer', 'Mace'], ['hoe', 'Hoe', 'sprout', 'Hoe']] },
     { id: 'totem', slug: 'totem', name: 'Totem', icon: ['heart', 'recover'], pieces: [['totem', 'Totem', 'heart', 'Totem']] },
     { id: 'spyglass', slug: 'spyglass', name: 'Spyglass', icon: ['telescope'], pieces: [['spyglass', 'Spyglass', 'telescope', 'Spyglass']] }] },
@@ -38,9 +58,11 @@ var CATS = [
     { id: 'pumpkin', slug: 'pumpkin-view', name: 'Carved pumpkin view', icon: ['sprout', 'eye'], pieces: [['view', 'View', 'eye', 'Pumpkin view']] }] },
 
   { id: 'animals', slug: 'animals', name: 'Animals', by: 'pets, wolf armor, horse armor', accent: 'teal', icon: ['paw_print'], pattern: 'voronoi', makers: [
-    { id: 'pets', slug: 'pets', name: 'Pets', icon: ['cat', 'dog'], voice: true, pieces: [
-      ['cat', 'Cat', 'cat', 'Cat'], ['wolf', 'Wolf', 'dog', 'Wolf'], ['parrot', 'Parrot', 'bird', 'Parrot'], ['rabbit', 'Rabbit', 'rabbit', 'Rabbit']] },
-    { id: 'wolf-armor', slug: 'wolf-armor', name: 'Wolf armor', icon: ['dog', 'shield'], pieces: [['wolf-armor', 'Wolf armor', 'shield', 'Wolf armor']] },
+    // pets and wolf armor are one editor (src/minecraft/pet-maker/). They are pictures on the game's own shapes, so there are no game files of them.
+    // first: when this one is taken out, the next animal takes its place
+    { id: 'pets', slug: 'pets', name: 'Pets', icon: ['cat', 'dog'], ready: true, editor: '/static/pack-shack/pets/', editions: ['java'], slot: PET_SLOT, first: 'wolf', pieces: [
+      ['wolf', 'Wolf pets', 'dog', 'Wolf pet'], ['cat', 'Cats', 'cat', 'Cats'], ['wear', 'Accessories', 'shirt', 'Accessories'], ['cries', 'Cries', 'speaker', 'New cries']] },
+    { id: 'wolf-armor', slug: 'wolf-armor', name: 'Wolf armor', icon: ['dog', 'shield'], ready: true, editor: '/static/pack-shack/pets/', editions: ['java'], slot: function (id) { return id === 'wolf_armor' ? { t: ['wolf-armor'], by: 'Wolf armor' } : null; }, pieces: [['wolf-armor', 'Wolf armor', 'shield', 'Wolf armor']] },
     { id: 'horse-armor', slug: 'horse-armor', name: 'Horse armor', icon: ['chess_knight', 'shield'], pieces: METALS('horse armor', 'chess_knight') }] },
 
   { id: 'home', slug: 'home', name: 'Home', by: 'paintings, beds, shulker boxes', accent: 'yellow', icon: ['house'], pattern: 'tile', makers: [

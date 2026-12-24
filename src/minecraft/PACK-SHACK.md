@@ -1,8 +1,9 @@
 # Pack Shack (`/pack-shack/`)
 
 Where people make a resource pack for Minecraft: they browse, pick, change it, and download one free pack that holds only
-what they changed. The owner approved the look and the flow on December 24, 2026. **Swords and tools is a real maker with real
-downloads** (`src/minecraft/tool-maker/README.md`). The other twelve are stand-ins until their tools are made.
+what they changed. The owner approved the look and the flow on December 24, 2026. **Swords and tools
+(`src/minecraft/tool-maker/README.md`), pets and wolf armor (`src/minecraft/pet-maker/README.md`) are real makers with real downloads.** The other ten
+are stand-ins until their tools are made.
 
 | File | What it is |
 | --- | --- |
@@ -11,6 +12,8 @@ downloads** (`src/minecraft/tool-maker/README.md`). The other twelve are stand-i
 | `static/pack-shack/shack.js` | What depends on the visitor: My pack, the maker bench, the finish page, the code box. |
 | `static/pack-shack/shack.css` | The section's own layout, on top of `static/grug/`. |
 | `static/pack-shack/tools/` | The swords and tools maker, built from `src/minecraft/tool-maker/`. Loaded on its own page, and its worker on the finish page. |
+| `static/pack-shack/pets/` | The pets and wolf armor maker, built from `src/minecraft/pet-maker/`. Both pages and the finish page use it. |
+| `src/minecraft/pack-files.js` | `pack.mcmeta`, `README.txt` and the zip: what every maker's worker finishes a pack with. |
 | `static/pack-shack/codes.js`, `license-table.js` | The commercial license's code check. Loaded on `/pack-shack/finish/` only. |
 
 `python3 src/minecraft/pack_shack.py` rewrites the pages, their search tags and the sitemap. Never edit the pages by hand.
@@ -27,22 +30,22 @@ Run it after changing `data.js`, the home page's footer or `static/itch-assets.j
 
 - A stand-in never ends up in a real download: the "Pack ready" page names what was left out.
 
-**When a maker works:** give it `editor` (the folder of its built files) and `editions` in `data.js`. `shack.js` then loads its
-`maker.js` into `#bench` and starts its `worker.js` for the downloads: do as `tool-maker/` does (`window.PackShack`, and the worker's
-`pack` and `models` jobs). A second one needs `make()` in `shack.js` to merge the files of two workers into one zip: today there is one.
+**When a maker works:** give it `editor` (the folder of its built files), `editions` and `slot` (where its things are kept: see `TOOL_SLOT`) in `data.js`. `shack.js`
+then loads its `maker.js` into `#bench` and starts its `worker.js` for the downloads: do as `tool-maker/` and `pet-maker/` do (`window.PackShack`, and the worker's
+`pack` and `part` jobs). **One download holds the things of every maker**: `make()` in `shack.js` asks each worker but the last for its part, and the last one adds its
+own and makes the zip. The tools go last. Each part says up to which `pack_format` its files are right, and the pack takes the lowest.
 
 **To release a maker:** `PACK_READY = true` and `ready: true` on the maker in `data.js`, run `python3 src/minecraft/pack_shack.py`, and change
 "(coming soon)" on `/directory/`. The commercial license has a switch of its own (`GAME_FILES.ready`), for when its itch.io page is public.
 
 ## Which Minecraft a pack is for
 
-Java packs are made for **1.20.1** (pack_format 15). A pack with **wolf armor** moves up to **1.20.5** (pack_format 32) as a
-whole, because older versions have no wolf armor (Bedrock: 1.20.80). The owner's call, December 24, 2026. `GAME` and `NEEDS`
-in `data.js` hold this, `gameFor()` in `shack.js` works it out, and the finish page and the "Pack ready" page say it. The
-pack builder must write the same `format` into `pack.mcmeta`. From 1.20.5 there are nine kinds of wolf, each with its own
-picture, and the collar picture changed: a wolf in a 1.20.5 pack has to be written for all nine, not only `wolf.png`.
-Newer versions move some pictures (armor worn by animals did in 1.21.2, as far as we know; check before building), so the
-page names the one version the pack was made for and doesn't promise newer ones.
+Java packs are made for **1.20.1** (pack_format 15). A pack with **wolf armor**, or with **more than one animal** for the wolves, moves up to **1.20.5**
+(pack_format 32) as a whole: older versions have no wolf armor and only one kind of wolf (Bedrock: 1.20.80). The owner's calls, December 24, 2026. `GAME` and
+`NEEDS` in `data.js` hold this, `gameFor()` in `shack.js` works it out, and the finish page and the "Pack ready" page say it. The worker writes the same `format`
+into `pack.mcmeta`. From 1.20.5 there are nine kinds of wolf, each with its own picture: a pack with one animal writes it to all nine.
+Newer versions move some pictures (armor worn by animals did in 1.21.2, as far as we know; check before building), so the page names the one version the pack was
+made for and doesn't promise newer ones.
 
 ## The commercial license
 
@@ -55,6 +58,7 @@ codes. **The secret and the key file never go in this repo: it is public.** They
 
 - **The table ends December 31, 2027.** After that no code works until a longer table is put here.
 - Keep `ready: false` until the game files really download and the itch.io page is public.
+- **Only things with game files count** (`GAME_FILES.makers`): a pack of pets doesn't show the switch, and a mixed pack's switch says which things it is for.
 - No price on the switch; the price shows in its own card once it is on. The pack itself stays free.
 
 ## The "not opened in Minecraft yet" note
