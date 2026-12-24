@@ -20,7 +20,7 @@ import { makeHelmets } from './helmets.js';
 const STUD = 15, TAU = Math.PI * 2, PI = Math.PI;
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 // where a hat sits on this head, 15 to a stud, up from the chin: the line over the brows, the ears, the top
-const MARKS0 = { brow: 13.3, browZ: 9.75, ear: 11.1, earZ: 0, top: 18.75, chin: 0, eye: [3, 10.2, 9.75], c: [0, 10, 0] }, MARKS = { ...MARKS0 };   // MARKS: of the head she has on (heads.js)
+const MARKS0 = { brow: 13.3, browZ: 9.75, ear: 11.1, earZ: 0, top: 18.75, chin: 0, eye: [3, 10.2, 9.75], c: [0, 10, 0], tall: 0 }, MARKS = { ...MARKS0 };   // MARKS: of the head she has on (heads.js)
 
 // what each type is called, how it is made (cloth, straw, knit, metal, chain, fur) and what it may wear
 const KIND = {
@@ -126,8 +126,9 @@ export function makeHats(ctx) {
   let head = null, orig = null, hairFrom = 0, hs = 1, skin = null, hairSpec = null, headKey = '';
   function readHead() {
     Object.assign(MARKS, MARKS0, ctx.heads && ctx.heads() && ctx.heads().marks()); { const F = C().FACE, e = F && F.eye || {}, q = ctx.heads && ctx.heads() && ctx.heads().eyes(e); MARKS.eyeX = +((q ? q.x : 0.267 * (e.x || 1)) * 15).toFixed(2); }   // eyeX: where her eyes really are, for the holes of a mask
-    const c = C(), P = orig.attributes.position, U = orig.attributes.uv, n = P.count; hs = c.CH.headSize || 1; hairSpec = c.CH.hair && c.CH.hair.on ? c.CH.hair : null;
+    const c = C(), P = orig.attributes.position, U = orig.attributes.uv, n = P.count; const own = head.userData.toon; hs = own ? 1 : c.CH.headSize || 1; hairSpec = own ? null : c.CH.hair && c.CH.hair.on ? c.CH.hair : null;
     hairFrom = n; if (hairSpec) { const u = U.getX(n - 1), v = U.getY(n - 1); while (hairFrom > 0 && U.getX(hairFrom - 1) === u && U.getY(hairFrom - 1) === v) hairFrom--; }
+    if (own) hairFrom = own.from;
     const p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = -P.getX(i) / hs * STUD; p[i * 3 + 1] = P.getY(i) / hs * STUD; p[i * 3 + 2] = -P.getZ(i) / hs * STUD; }
     const I = orig.index.array, idx = []; for (let t = 0; t < I.length; t += 3) if (I[t] < hairFrom && Math.max(p[I[t] * 3 + 1], p[I[t + 1] * 3 + 1], p[I[t + 2] * 3 + 1]) < MARKS.top + 0.45) idx.push(I[t], I[t + 1], I[t + 2]);   // her skin, without the stud on a bald head
     skin = { p, idx, table: new HeadShape(p, idx, MARKS) };
@@ -307,12 +308,18 @@ export function makeHats(ctx) {
   }
   const at = (M, x, y, z, L) => { const e = Math.min(NE - 1.001, Math.max(0, Math.asin(cl(y / L, -1, 1)) / STEP + 45)), a = ((Math.atan2(x, z) / STEP) + NT) % NT, r = Math.floor(e), i = Math.floor(a) % NT, f = e - r, g = a - Math.floor(a), j = (i + 1) % NT; return mix(mix(M[r * NT + i], M[r * NT + j], g), mix(M[(r + 1) * NT + i], M[(r + 1) * NT + j], g), f); };
   function hatHair(cv) {
+    if (head.userData.toon) return under2(cv);
     if (!hairSpec) return null; const h = JSON.parse(JSON.stringify(hairSpec)), own = ctx.heads && ctx.heads(), rimAt = a => (own ? own.level(cv.rim[((Math.round(a / 5) % 72) + 72) % 72] / STUD) : cv.rim[((Math.round(a / 5) % 72) + 72) % 72] / STUD) + 4, front = rimAt(0);
     if (!cv.hood) for (const p of h.pts) if (Math.abs(p.a) <= 50 && p.y > 4.78 && p.y < 5.03) p.y = Math.min(p.y, front - 0.1);   // bangs pushed down by the hat, so they still show
     h.tufts = (h.tufts || []).map(t => { t = { ...t }; const up = /Spike|Antenna/.test(t.kind) || (t.kind === 'Bun' && !t.mirror);
       if (up) return cv.open && t.q < 0.6 ? t : null; if (t.kind === 'Bun' && cv.hood) return null;
       const y = Math.min(rimAt(t.a), rimAt(-t.a)) - t.rad * (t.kind === 'Bun' ? 1.05 : 0.75); t.q = Math.max(t.q, 1 + 4.8 - y); t.lift = Math.min(t.lift, t.kind === 'Bun' ? -4 : -12); return t; }).filter(Boolean);
     let g, capN; try { g = C().hairGeo(h); capN = h.tufts.length ? C().hairGeo(Object.assign({}, h, { tufts: [] })).p.length / 3 : g.p.length / 3; } catch (e) { return null; } if (!g) return null;
+    return tuckIn(g, capN, cv);
+  }
+  // a head that brings its own hair (toon.js): that hair, squeezed the same way
+  function under2(cv) { const P = orig.attributes.position, n = P.count - hairFrom, p = new Array(n * 3), I = orig.index.array, i = []; for (let k = 0; k < n; k++) { p[k * 3] = -P.getX(hairFrom + k); p[k * 3 + 1] = P.getY(hairFrom + k) + 4; p[k * 3 + 2] = -P.getZ(hairFrom + k); } for (let t = 0; t < I.length; t += 3) if (I[t] >= hairFrom) i.push(I[t] - hairFrom, I[t + 1] - hairFrom, I[t + 2] - hairFrom); return tuckIn({ p, i }, n, cv); }
+  function tuckIn(g, capN, cv) {
     const n = g.p.length / 3, out = new Float32Array(n * 3), S = skin.table.T, c = MARKS.c;
     // how far out the hair itself reaches in every direction, so its layers are squeezed together in order, never crossed
     const hp = new Float32Array(capN * 3), hi = []; for (let i = 0; i < capN; i++) { hp[i * 3] = g.p[i * 3] * STUD; hp[i * 3 + 1] = (g.p[i * 3 + 1] - 4) * STUD; hp[i * 3 + 2] = g.p[i * 3 + 2] * STUD; } for (let t = 0; t < g.i.length; t += 3) if (g.i[t] < capN) hi.push(g.i[t], g.i[t + 1], g.i[t + 2]);

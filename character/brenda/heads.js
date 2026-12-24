@@ -307,7 +307,7 @@ export function makeHeads(ctx) {
 
   // ---------- putting one on ----------
   let timer = 0; const later = ms => { clearTimeout(timer); timer = setTimeout(() => ctx.rebuild(), ms); };
-  function set(d, quiet) { const c = clean(d); if (JSON.stringify(c) === JSON.stringify(cur)) { sync(); return; } cur = c; if (cur) neck = measureNeck() || neck; sync(); if (!quiet) later(0); }
+  function set(d, quiet) { if (!quiet && ctx.leave) ctx.leave(); const c = clean(d); if (JSON.stringify(c) === JSON.stringify(cur)) { sync(); return; } cur = c; if (cur) neck = measureNeck() || neck; sync(); if (!quiet) later(0); }
   // the new head is in the page: its line gets the body's thickness (and one normal a point where its faces are flat)
   function attach(m) {
     headNow = m && m.isMesh ? m : null; lineFor = null; draw(); if (!headNow || !cur) return;
@@ -358,9 +358,11 @@ export function makeHeads(ctx) {
   function change(o, ms = 140) { const keepWith = 'with' in o ? o.with : cur.with, d = { ...cur, ...o, with: keepWith }; const c = clean(d); if (keepWith && !(c.mix > 0)) { c.with = keepWith; c.mix = 0; } cur = c; later(ms); sync(); }
   function pick(id) { if (!id) return set(null); set({ id }); }
   function sync() {
-    if (!UI) return; const id = cur ? cur.id : null; for (const [k, b] of UI.tiles) b.classList.toggle('is-on', k === id); UI.box.hidden = !cur; if (UI.classic) UI.classic.hidden = !!cur; if (ctx.changed) ctx.changed(); if (!cur) return;
+    if (!UI) return; mark(); const id = cur ? cur.id : null; for (const [k, b] of UI.tiles) b.classList.toggle('is-on', k === id); UI.box.hidden = !cur; if (UI.classic) UI.classic.hidden = !!cur; if (ctx.changed) ctx.changed(); if (!cur) return;
     UI.sel.value = cur.with || ''; const put = (r, v) => { if (+r.value !== v) { r.value = v; r.dispatchEvent(new Event('input')); } }; put(UI.mix, cur.mix || 0); UI.mix.closest('.wb-row').hidden = !cur.with; for (const [k, r] of Object.entries(UI.r)) put(r, (cur.fit || {})[k] || 0);
   }
+  // which one is on: none of these while another kind of head is (toon.js)
+  function mark() { if (UI) for (const [k, b] of UI.tiles) b.classList.toggle('is-on', !(ctx.other && ctx.other()) && k === (cur ? cur.id : null)); }
   // one picture at a time, so the page never stands still
   function draw() { if (!UI || drawing || !C || !UI.tiles[0][1].offsetParent) return; const next = () => { const k = C && headNow ? lookKey() : ''; const q = UI.tiles.find(([, b]) => b.dataset.k !== k); if (!q || !k || !q[1].offsetParent || (ctx.busy && ctx.busy())) { drawing = q && q[1].offsetParent ? setTimeout(next, 400) : 0; return; } const u = picture(q[0] ? { id: q[0] } : null); if (u) { q[1].style.backgroundImage = `url(${u})`; q[1].dataset.k = k; } drawing = setTimeout(next, 30); }; drawing = setTimeout(next, 60); }
 
@@ -371,7 +373,7 @@ export function makeHeads(ctx) {
     let s = (n * 2654435761 + 11) >>> 0; const r = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; r(); const a = Math.floor(r() * HEADS.length), b = (a + 1 + Math.floor(r() * (HEADS.length - 1))) % HEADS.length, fit = {}; for (const [k] of SLIDE) if (k !== 'eyes' && r() < 0.35) fit[k] = Math.round((r() + r() - 1) * 50);
     return { d: { id: HEADS[a][0], with: HEADS[b][0], mix: 30 + Math.round(r() * 35), fit }, name: HEADS[a][1] + ' and ' + HEADS[b][1].toLowerCase() };
   }
-  return { nth, wear: d => set(d), install, face, attach, tick, set, buildUI, draw, picture, items, HEADS, get worn() { return cur; }, get head() { return cur ? now() : null; }, get neck() { return neck; }, isOn: d => JSON.stringify(clean(d)) === JSON.stringify(cur),
+  return { nth, mark, wear: d => set(d), install, face, attach, tick, set, buildUI, draw, picture, items, HEADS, get worn() { return cur; }, get head() { return cur ? now() : null; }, get neck() { return neck; }, isOn: d => !(ctx.other && ctx.other()) && JSON.stringify(clean(d)) === JSON.stringify(cur),
     // what hats.js and gear.js ask: where the brow, the ears and the top are, and where the drawn eyes landed
     marks: () => cur ? marks(now()) : null,
     eyes: e => { if (!cur) return null; const h = now(), q = faceSpot(h, 256 + 39 * (e.x || 1) - 4.8, 76.7 + (e.y || 0) / 2), k = h.P.face * (e.size || 1); return q ? { x: q.x, y: q.y, w: 0.42 * k, h: 0.26 * k } : null; },

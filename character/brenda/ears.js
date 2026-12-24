@@ -141,7 +141,7 @@ export function makeEars(ctx) {
   let own = null, cupWas = 0;
   // called by gear.js as soon as a head is measured, before anything is hung on it
   function fit(m, h, scale) {
-    on = null; head = m; H = h; hs = scale; own = null; roots = null; rev++; if (!head || !H || head.children.some(k => k.isMesh && /^Ear(Left|Right)$/.test(k.name))) return;   // it has its own
+    on = null; head = m; H = h; hs = scale; own = null; roots = null; rev++; if (!head || !H || head.userData.toon || head.children.some(k => k.isMesh && /^Ear(Left|Right)$/.test(k.name))) return;   // it has its own
     own = { ear: H.ear, lobe: H.lobe, hasEars: H.hasEars }; measure();
     // a spot of plain skin on the head's picture: beside the ear, where nothing is painted
     const P = head.geometry.attributes.position, U = head.geometry.attributes.uv; if (U) { let best = 1e9, at = 0; const r = roots.L.o; for (const i of new Set(H.skin.idx)) { const d = Math.hypot(-P.getX(i) / hs - r[0], P.getY(i) / hs - r[1] + 0.1, -P.getZ(i) / hs - r[2] + 0.1); if (d < best) { best = d; at = i; } } uvAt = [U.getX(at), U.getY(at)]; } else uvAt = [0, 0];

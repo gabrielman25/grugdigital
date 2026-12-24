@@ -295,8 +295,8 @@ export function makeGear(ctx) {
   function refit() { if (!head) return; const h = hats(); if (h && h.design) loosen(); readAny(); for (const k of onHead()) if (cur[k]) put(k, cur[k]); press(); }
   const readAny = () => { if (head.children.some(k => k.name === 'Hair') || !(C() && C().CH)) readParts(); else readHead(); if (ctx.ears && ctx.ears()) ctx.ears().fit(head, H, hs); earsWas = null; };
   function readHead() {
-    const c = C(), G = head.geometry, P = G.attributes.position, U = G.attributes.uv, I = G.index.array, n = P.count, CH = c && c.CH; hs = CH ? CH.headSize || 1 : 1; hairFrom = n;
-    if (CH && CH.hair && CH.hair.on) { const u = U.getX(n - 1), v = U.getY(n - 1); while (hairFrom > 0 && U.getX(hairFrom - 1) === u && U.getY(hairFrom - 1) === v) hairFrom--; }
+    const c = C(), G = head.geometry, P = G.attributes.position, U = G.attributes.uv, I = G.index.array, n = P.count, CH = c && c.CH, own = head.userData.toon; hs = CH && !own ? CH.headSize || 1 : 1; hairFrom = own ? own.from : n;
+    if (!own && CH && CH.hair && CH.hair.on) { const u = U.getX(n - 1), v = U.getY(n - 1); while (hairFrom > 0 && U.getX(hairFrom - 1) === u && U.getY(hairFrom - 1) === v) hairFrom--; }
     const p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = -P.getX(i) / hs; p[i * 3 + 1] = P.getY(i) / hs; p[i * 3 + 2] = -P.getZ(i) / hs; }
     const A = [], B = []; for (let t = 0; t < I.length; t += 3) (I[t] < hairFrom ? A : B).push(I[t], I[t + 1], I[t + 2]);
     // the studio lays the face out on a sheet: her eyes sit 78 to the side of its middle, a stud is about 292 of its points

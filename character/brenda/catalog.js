@@ -277,11 +277,12 @@ export function makeCatalog(ctx) {
   // ---------- Head: hair styles and faces, from the hidden studio (its own lists, its own pictures) ----------
   const hd = { cat: 'hair' }; let hairPics = null;
   const HEAD_CATS = [['hair', 'Hair'], ['heads', 'Heads'], ['faces', 'Faces']];
-  function drawHead() {
-    chips($('#subtabs'), HEAD_CATS, hd.cat, v => { hd.cat = v; drawHead(); }, '');
+  function drawHead() {   // a cartoony head (toon.js) has its own hair, and its own faces to pick
+    const own = ctx.toon().worn; if (own && hd.cat === 'hair') hd.cat = 'heads'; hd.of = own && own.id;
+    chips($('#subtabs'), own ? HEAD_CATS.slice(1) : HEAD_CATS, hd.cat, v => { hd.cat = v; drawHead(); }, '');
     $('#filterBtn').hidden = true; freshBtn(false);
     hairPics = null;   // pictured again each time: her hair colour may have changed
-    const g = $('#headGrid'); grids.add(g); grid(g, hd.cat === 'hair' ? hairSource() : hd.cat === 'heads' ? headSource() : faceSource());
+    const g = $('#headGrid'); grids.add(g); grid(g, hd.cat === 'hair' ? hairSource() : hd.cat === 'heads' ? headSource() : own ? toonFaces() : faceSource());
   }
   // hair: the studio's styles, pictured by the studio itself (glThumbs: its head with each style, in her hair colour)
   function hairSource() {
@@ -305,6 +306,14 @@ export function makeCatalog(ctx) {
       pick: it => { if (H.isOn(it.d) && before.head !== undefined) { const b = before.head; delete before.head; H.wear(b); } else { before.head = H.exportHead(); H.wear(it.d); } },
       on: it => H.isOn(it.d), sub: () => 'Head' };
   }
+  function toonFaces() {
+    const T = ctx.toon(); let n = 0;
+    return { async next(k) { for (let i = 0; i < 100 && !(T.up && T.worn && T.up.id === T.worn.id); i++) await new Promise(r => setTimeout(r, 100)); const L = T.faceNames().slice(n, n + k).map(([id, name]) => ({ id, name, n: n++, cat: 'face' })); return L; },
+      pic(it, box) { box.append(skeleton('head')); thumbQ.push([() => T.facePic(it.id), box]); pumpThumbs(); }, pick: it => T.change({ face: T.worn && T.worn.face === it.id ? 'Neutral' : it.id }),
+      on: it => !!T.worn && (T.worn.face || 'Neutral') === it.id, sub: it => it.id.startsWith('Ko') || it.id === 'KnockedOut' ? 'Knocked out' : 'Face' };
+  }
+  // a head of the other kind came on: other tabs, other faces
+  function headOn() { const o = ctx.toon().worn; if (tab === 'head' && (o && o.id || null) !== (hd.of || null) && (hd.cat !== 'heads' || !o !== !hd.of)) { const g = $('#headGrid'), y = g.closest('.wb-pane').scrollTop; if (hd.cat === 'heads') { hd.of = o && o.id; chips($('#subtabs'), o ? HEAD_CATS.slice(1) : HEAD_CATS, hd.cat, v => { hd.cat = v; drawHead(); }, ''); } else drawHead(); void y; } }
   // faces: endless mixes of the studio's eyes, brows and mouths (face n is always the same mix), drawn the way the
   // studio composes them (compose() in the studio: brows, eyes in pairs, the mouth) on her skin colour
   function faceOf(n) { let s = (n * 2654435761 + 7) >>> 0; const r = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; const o = ctx.studioOpts(); return { eyes: Math.floor(r() * o.eyes.length), brows: Math.floor(r() * o.brows.length), mouth: Math.floor(r() * o.mouths.length) }; }
@@ -532,5 +541,5 @@ export function makeCatalog(ctx) {
   const blanks = {}; let blankOf = '';
   function swapped() { blanks[blankOf] = { ...BLANK }; blankOf = his(); if (blanks[blankOf]) { Object.assign(BLANK, blanks[blankOf]); document.querySelectorAll('img.wb-skel[data-kind]').forEach(im => { if (BLANK[im.dataset.kind]) im.src = BLANK[im.dataset.kind]; }); } else setTimeout(makeBlanks, 300);
     onTab(tab); refreshAll(); drawWearing(); }
-  return { onTab, refreshAll, drawWearing, drawAccessories, drawClothing, swapped, hold: on => settle(on ? 20000 : 150) };
+  return { onTab, headOn, refreshAll, drawWearing, drawAccessories, drawClothing, swapped, hold: on => settle(on ? 20000 : 150) };
 }

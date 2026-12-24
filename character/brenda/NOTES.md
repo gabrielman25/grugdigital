@@ -146,3 +146,14 @@ Gabe: small details are textures, not extra polygons. Bags, swords, glasses and 
 - Bows, clips and headbands (`head-bows.js`, `head-clips.js`, `head-bands.js`) use `head-cloth-lite.js`: a cloth sheet is worked out finely, then keeps only the rows and columns its folds need (`few()` in `hat-thin.js`). The flowers of a wreath are one cushion with the petals drawn (`drawn()`), and the swirl of a bun is drawn. `head-hats.js` (the newer hats) still uses `head-cloth.js`.
 - The 31 older hats: `hats-shapes.js` still makes them finely, because her hair is fitted under them and the picture is laid out by them; `assemble()` in `hats.js` then thins crown, brim and band for drawing (`thin()`, how far a surface may move is `TOL`). A rope's twist and the holes of a cap's strap are drawn.
 - Triangles, average of the listed models: bags 8,526 to 1,066, swords 2,600 to 462, headphones 6,273 to 1,112, glasses 3,802 to 814, older hats 3,858 to 780, hair pieces 4,259 to 1,059, necklaces 5,571 to 1,365, earrings 511 to 97. A random anklet with three rows and many charms can still pass 5,000 (both legs together).
+
+## Six cartoony heads (`toon.js`, `cartoony-look.js`, `toon/`)
+Noelle's heads (Long fringe, Braids, Afro, Pompadour, Full beard, Orc) beside the 41, on her and on him: Character, Hair and face, Heads. Wired in by `wire.py` of their task.
+- `toon/<id>.glb` (about 5 MB each) loads when the head is picked; the last two stay loaded. The files are hers with only the picture numbers of the look in use kept ("main"); shapes and pictures are untouched. `cartoony-look.js` is hers, unchanged: a newer one belongs with newer files. `toon/<id>.webp` are the small pictures.
+- What hangs on the character is a stand-in mesh called Head (skin and beard, then the hair), drawn by nobody. `hats.js`, `gear.js` and `head-wear.js` press its hair as always and the real parts take the shape over. `headNow()` in wip.js says which file answers for the head that is on.
+- The body takes the head's skin color; her own comes back with her own head. Another skin color picked afterwards recolors the head's skin only.
+- Saved as `toon: { id, face, health, marks, was }`. A file without it is as before.
+- While one is on, the controls that do nothing for it (hair, eyes, ears, head shape) are put away (`body.wb-toon`), and the catalogue's Faces are its own 55. One band-aid and one scar at a place.
+- Randomize picks one about as often as any other head. A skin piece (`neck()`) rounds off the neck where it is wider than the jaw, on his bigger bodies.
+- Pointed ears lean out from under a brim (`lean()`), a hood hides ears.
+- Weak: a closed helmet (sallet, barbute) leaves only part of the eyes free, most on Braids; the chin strap of a helmet runs under the full beard; a cap flattens the pompadour and the mohawk. Their hair is stiff: long hair and braids go into the shoulders when the head turns far. Never tried on a real phone or graphics card.

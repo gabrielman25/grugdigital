@@ -56,6 +56,6 @@ body.is-playing .wb-who{display:none}
   // ---------- Randomize ----------
   function randomBody() { const v = { build: Math.round(Math.random() ** 0.9 * 100) }; for (const [k, , lo, hi] of MAN_SLIDERS) if (k !== 'build') v[k] = k === 'ManBelly' ? (Math.random() < 0.25 ? Math.round(Math.random() * 60) : 0) : Math.round((Math.random() + Math.random() - 1) * 0.45 * (Math.random() < 0.5 ? hi : -lo)); put(v); }
   function randomHead() { const o = studioOpts(); if (!o) return; const at = (L, names) => { const i = L.findIndex(q => (q.name || q) === pick(names)); return i < 0 ? 0 : i; }, c = pick(HAIR_COL);
-    studioSet({ head: pick(o.heads), headSize: +(0.95 + Math.random() * 0.2).toFixed(2), hair: pick(HAIR), hairColor: c, browColor: c, eyes: at(o.eyes, FACES), brows: at(o.brows, BROWS), mouth: Math.floor(Math.random() * o.mouths.length) }); setTimeout(ctx.syncHeadUI, 400); }
+    studioSet({ head: pick(o.heads), headSize: +(0.95 + Math.random() * 0.2).toFixed(2), hair: pick(HAIR), hairColor: c, browColor: c, eyes: at(o.eyes, FACES), brows: at(o.brows, BROWS), mouth: Math.floor(Math.random() * o.mouths.length) }); setTimeout(ctx.syncHeadUI, 400); if (ctx.toon()) ctx.toon().roll(); }
   return { on: () => man.on, busy: () => busy, write, read, swap, shapeUI, randomBody, randomHead, bank };
 }
