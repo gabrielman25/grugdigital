@@ -315,7 +315,7 @@
   function draw() {
     count();
     category();
-    if (PAGE === 'maker' && usable(M)) bench();
+    if (PAGE === 'maker' && usable(M) && (!window.PackCatalog || PackCatalog.making(M.id, state.items))) bench();   // the catalog comes first: catalog.js
     else if (PAGE === 'finish' && anyUsable) finish();
     else if (PAGE === 'done') { if (anyUsable && keys().length && state.edition && tab(MADE)) done(); else location.replace(FINISH); }
   }
@@ -422,7 +422,8 @@
       if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
     }
   });
-  window.addEventListener('hashchange', function () { if (M && M.editor) return; if (draft) { load(location.hash.slice(1)); if (drawer && !drawer.hidden) closePack(); bench(); } });   // Edit, for a piece of the maker you are on
+  window.addEventListener('hashchange', function () { if (M && M.editor) { if (window.PackCatalog && !window.PackShack) { closePack(); draw(); } return; }   // the pencil, over the catalog. An open maker listens for itself
+    if (draft) { load(location.hash.slice(1)); if (drawer && !drawer.hidden) closePack(); bench(); } });   // Edit, for a piece of the maker you are on
   function again() { read(); if (PAGE === 'finish') readKey(); if (draft && !state.items[draft.key]) load(draft.key.split('/')[1]); if (drawer && !drawer.hidden) drawPack(); draw(); }
   window.addEventListener('pageshow', function (e) { if (e.persisted) again(); });   // Back, to a page the browser kept as it was
   window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === KEYBOX) again(); });   // the pack changed in another tab

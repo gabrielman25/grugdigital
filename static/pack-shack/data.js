@@ -71,7 +71,7 @@ var CATS = [
     // first: when this one is taken out, the next animal takes its place
     { id: 'pets', slug: 'pets', name: 'Pets', icon: ['cat', 'dog'], ready: true, editor: '/static/pack-shack/pets/', editions: ['java'], slot: PET_SLOT, first: 'wolf', pic: ['pets.webp', 800, 460, 'A zebra, a frog and a red panda'], doors: [
       { name: 'Pets', by: 'turn your wolf into 26 animals', has: '^pets/(?!cat|cries_cat)' },
-      { name: 'Cats', by: 'new coats for every cat', go: '#cats', has: '^pets/(cat|cries_cat)', pic: ['cats.webp', 800, 460, 'A calico, a Siamese and an orange tabby cat'] }], pieces: [
+      { name: 'Cats', by: 'new coats for every cat', go: '#all-cats', has: '^pets/(cat|cries_cat)', pic: ['cats.webp', 800, 460, 'A calico, a Siamese and an orange tabby cat'] }], pieces: [
       ['wolf', 'Wolf pets', 'dog', 'Wolf pet'], ['cat', 'Cats', 'cat', 'Cats'], ['wear', 'Accessories', 'shirt', 'Accessories'], ['cries', 'Cries', 'speaker', 'New cries']] },
     { id: 'wolf-armor', slug: 'wolf-armor', name: 'Wolf armor', by: 'eight designs, ten colors', icon: ['dog', 'shield'], ready: true, pic: ['wolf-armor.webp', 800, 460, 'A fox in red armor and a tiger in gold armor'], editor: '/static/pack-shack/pets/', editions: ['java'], slot: function (id) { return id === 'wolf_armor' ? { t: ['wolf-armor'], by: 'Wolf armor' } : null; }, pieces: [['wolf-armor', 'Wolf armor', 'shield', 'Wolf armor']] },
     { id: 'horse-armor', slug: 'horse-armor', name: 'Horse armor', icon: ['chess_knight', 'shield'], pieces: METALS('horse armor', 'chess_knight') }] },

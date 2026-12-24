@@ -1,0 +1,2408 @@
+{
+ "tools": {
+  "groups": [
+   [
+    "sword",
+    "Swords"
+   ],
+   [
+    "pickaxe",
+    "Pickaxes"
+   ],
+   [
+    "axe",
+    "Axes"
+   ],
+   [
+    "shovel",
+    "Shovels"
+   ],
+   [
+    "mace",
+    "Maces"
+   ],
+   [
+    "hoe",
+    "Hoes"
+   ]
+  ],
+  "items": [
+   {
+    "id": "sword.rune-sword",
+    "name": "Rune Sword",
+    "g": "sword",
+    "hex": "#5e7aa4",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "magic",
+     "runes"
+    ]
+   },
+   {
+    "id": "sword.knight-sword",
+    "name": "Knight Sword",
+    "g": "sword",
+    "hex": "#4779b5",
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "tags": [
+     "knights"
+    ]
+   },
+   {
+    "id": "sword.claymore",
+    "name": "Claymore",
+    "g": "sword",
+    "hex": "#7e797b",
+    "colors": [
+     "gray",
+     "purple"
+    ],
+    "tags": [
+     "magic",
+     "knights"
+    ]
+   },
+   {
+    "id": "sword.viking-sword",
+    "name": "Viking Sword",
+    "g": "sword",
+    "hex": "#edc665",
+    "colors": [
+     "yellow",
+     "gray",
+     "brown"
+    ],
+    "tags": [
+     "knights",
+     "runes",
+     "viking"
+    ]
+   },
+   {
+    "id": "sword.katana",
+    "name": "Katana",
+    "g": "sword",
+    "hex": "#676a7d",
+    "colors": [
+     "gray",
+     "white",
+     "pink"
+    ],
+    "tags": [
+     "knights",
+     "ninja"
+    ]
+   },
+   {
+    "id": "sword.scimitar",
+    "name": "Scimitar",
+    "g": "sword",
+    "hex": "#e3c86f",
+    "colors": [
+     "yellow",
+     "gray"
+    ],
+    "tags": [
+     "knights",
+     "pirate"
+    ]
+   },
+   {
+    "id": "sword.rapier",
+    "name": "Rapier",
+    "g": "sword",
+    "hex": "#ace3e9",
+    "colors": [
+     "teal",
+     "blue",
+     "white"
+    ],
+    "tags": [
+     "knights",
+     "ice"
+    ]
+   },
+   {
+    "id": "sword.flamberge",
+    "name": "Flamberge",
+    "g": "sword",
+    "hex": "#d7e2e4",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "knights",
+     "fire"
+    ]
+   },
+   {
+    "id": "sword.falchion",
+    "name": "Falchion",
+    "g": "sword",
+    "hex": "#737d8f",
+    "colors": [
+     "gray",
+     "white"
+    ],
+    "tags": [
+     "knights"
+    ]
+   },
+   {
+    "id": "sword.twin-fang",
+    "name": "Twin Fang",
+    "g": "sword",
+    "hex": "#8c8f8c",
+    "colors": [
+     "gray",
+     "teal"
+    ],
+    "tags": [
+     "magic"
+    ]
+   },
+   {
+    "id": "sword.shattered-sword",
+    "name": "Shattered Sword",
+    "g": "sword",
+    "hex": "#ab8048",
+    "colors": [
+     "brown",
+     "yellow",
+     "gray"
+    ],
+    "tags": [
+     "knights"
+    ]
+   },
+   {
+    "id": "sword.crystal-sword",
+    "name": "Crystal Sword",
+    "g": "sword",
+    "hex": "#4b8ef3",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "magic",
+     "crystal",
+     "ice"
+    ]
+   },
+   {
+    "id": "sword.sawbone",
+    "name": "Sawbone",
+    "g": "sword",
+    "hex": "#a87c50",
+    "colors": [
+     "brown",
+     "yellow",
+     "white"
+    ],
+    "tags": [
+     "bones",
+     "spooky"
+    ]
+   },
+   {
+    "id": "sword.headsmans-sword",
+    "name": "Headsman's Sword",
+    "g": "sword",
+    "hex": "#676e84",
+    "colors": [
+     "gray",
+     "white"
+    ],
+    "tags": [
+     "knights",
+     "spooky"
+    ]
+   },
+   {
+    "id": "sword.glass-toothed-club-sword",
+    "name": "Glass-toothed Club Sword",
+    "g": "sword",
+    "hex": "#a9622c",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "stone-age",
+     "club"
+    ]
+   },
+   {
+    "id": "sword.sickle-sword",
+    "name": "Sickle Sword",
+    "g": "sword",
+    "hex": "#e2c67c",
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "tags": [
+     "scythe",
+     "farm"
+    ]
+   },
+   {
+    "id": "sword.gladius",
+    "name": "Gladius",
+    "g": "sword",
+    "hex": "#ab6b28",
+    "colors": [
+     "brown",
+     "red"
+    ],
+    "tags": [
+     "knights"
+    ]
+   },
+   {
+    "id": "pickaxe.dwarven-pickaxe",
+    "name": "Dwarven Pickaxe",
+    "g": "pickaxe",
+    "hex": "#7a963b",
+    "colors": [
+     "green",
+     "yellow"
+    ],
+    "tags": [
+     "magic",
+     "runes"
+    ]
+   },
+   {
+    "id": "pickaxe.miners-pickaxe",
+    "name": "Miner's Pickaxe",
+    "g": "pickaxe",
+    "hex": "#a37044",
+    "colors": [
+     "brown",
+     "gray"
+    ],
+    "tags": [
+     "everyday"
+    ]
+   },
+   {
+    "id": "pickaxe.mattock",
+    "name": "Mattock",
+    "g": "pickaxe",
+    "hex": "#976126",
+    "colors": [
+     "brown",
+     "gray",
+     "yellow",
+     "green"
+    ],
+    "tags": [
+     "everyday"
+    ]
+   },
+   {
+    "id": "pickaxe.ice-axe",
+    "name": "Ice Axe",
+    "g": "pickaxe",
+    "hex": "#4575a5",
+    "colors": [
+     "blue",
+     "teal"
+    ],
+    "tags": [
+     "crystal",
+     "everyday",
+     "ice",
+     "snow"
+    ]
+   },
+   {
+    "id": "pickaxe.flint-pick",
+    "name": "Flint Pick",
+    "g": "pickaxe",
+    "hex": "#9d652d",
+    "colors": [
+     "brown",
+     "red"
+    ],
+    "tags": [
+     "stone-age"
+    ]
+   },
+   {
+    "id": "pickaxe.rock-hammer",
+    "name": "Rock Hammer",
+    "g": "pickaxe",
+    "hex": "#396ac0",
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "tags": [
+     "everyday",
+     "hammer"
+    ]
+   },
+   {
+    "id": "pickaxe.crystal-pick",
+    "name": "Crystal Pick",
+    "g": "pickaxe",
+    "hex": "#2daca3",
+    "colors": [
+     "teal"
+    ],
+    "tags": [
+     "magic",
+     "crystal"
+    ]
+   },
+   {
+    "id": "pickaxe.horned-skull-pick",
+    "name": "Horned Skull Pick",
+    "g": "pickaxe",
+    "hex": "#9f764e",
+    "colors": [
+     "brown",
+     "red",
+     "gray"
+    ],
+    "tags": [
+     "bones",
+     "spooky"
+    ]
+   },
+   {
+    "id": "pickaxe.drill",
+    "name": "Drill",
+    "g": "pickaxe",
+    "hex": "#9b6924",
+    "colors": [
+     "brown",
+     "gray",
+     "yellow"
+    ],
+    "tags": [
+     "everyday"
+    ]
+   },
+   {
+    "id": "pickaxe.anchor-pick",
+    "name": "Anchor Pick",
+    "g": "pickaxe",
+    "hex": "#548ac2",
+    "colors": [
+     "blue",
+     "gray",
+     "brown"
+    ],
+    "tags": [
+     "sea",
+     "pirate"
+    ]
+   },
+   {
+    "id": "pickaxe.talon-pick",
+    "name": "Talon Pick",
+    "g": "pickaxe",
+    "hex": "#777679",
+    "colors": [
+     "gray",
+     "white"
+    ],
+    "tags": [
+     "bones",
+     "spooky",
+     "nature"
+    ]
+   },
+   {
+    "id": "pickaxe.star-pick",
+    "name": "Star Pick",
+    "g": "pickaxe",
+    "hex": "#3c6ec8",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "magic",
+     "star"
+    ]
+   },
+   {
+    "id": "pickaxe.raven-pick",
+    "name": "Raven Pick",
+    "g": "pickaxe",
+    "hex": "#7887ac",
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "tags": [
+     "magic",
+     "spooky"
+    ]
+   },
+   {
+    "id": "axe.battle-axe",
+    "name": "Battle Axe",
+    "g": "axe",
+    "hex": "#7181a5",
+    "colors": [
+     "blue",
+     "orange"
+    ],
+    "tags": [
+     "knights",
+     "fire",
+     "viking"
+    ]
+   },
+   {
+    "id": "axe.felling-axe",
+    "name": "Felling Axe",
+    "g": "axe",
+    "hex": "#a57243",
+    "colors": [
+     "brown",
+     "gray"
+    ],
+    "tags": [
+     "everyday"
+    ]
+   },
+   {
+    "id": "axe.bearded-axe",
+    "name": "Bearded Axe",
+    "g": "axe",
+    "hex": "#3667ad",
+    "colors": [
+     "blue",
+     "gray",
+     "brown"
+    ],
+    "tags": [
+     "knights",
+     "viking"
+    ]
+   },
+   {
+    "id": "axe.fire-axe",
+    "name": "Fire Axe",
+    "g": "axe",
+    "hex": "#c61214",
+    "colors": [
+     "red"
+    ],
+    "tags": [
+     "everyday",
+     "fire"
+    ]
+   },
+   {
+    "id": "axe.stone-axe",
+    "name": "Stone Axe",
+    "g": "axe",
+    "hex": "#7f7878",
+    "colors": [
+     "gray",
+     "brown"
+    ],
+    "tags": [
+     "stone-age"
+    ]
+   },
+   {
+    "id": "axe.moon-axe",
+    "name": "Moon Axe",
+    "g": "axe",
+    "hex": "#d5c069",
+    "colors": [
+     "yellow",
+     "purple",
+     "green"
+    ],
+    "tags": [
+     "magic",
+     "moon"
+    ]
+   },
+   {
+    "id": "axe.jawbone-axe",
+    "name": "Jawbone Axe",
+    "g": "axe",
+    "hex": "#d4ceb4",
+    "colors": [
+     "white",
+     "yellow",
+     "gray"
+    ],
+    "tags": [
+     "bones",
+     "spooky",
+     "stone-age"
+    ]
+   },
+   {
+    "id": "axe.crystal-axe",
+    "name": "Crystal Axe",
+    "g": "axe",
+    "hex": "#9032e7",
+    "colors": [
+     "purple"
+    ],
+    "tags": [
+     "magic",
+     "crystal"
+    ]
+   },
+   {
+    "id": "axe.cleaver-axe",
+    "name": "Cleaver Axe",
+    "g": "axe",
+    "hex": "#6b7488",
+    "colors": [
+     "gray",
+     "white",
+     "brown"
+    ],
+    "tags": [
+     "knights"
+    ]
+   },
+   {
+    "id": "axe.great-maul",
+    "name": "Great Maul",
+    "g": "axe",
+    "hex": "#5d6271",
+    "colors": [
+     "gray",
+     "brown"
+    ],
+    "tags": [
+     "knights",
+     "hammer"
+    ]
+   },
+   {
+    "id": "axe.war-hammer",
+    "name": "War Hammer",
+    "g": "axe",
+    "hex": "#3461af",
+    "colors": [
+     "blue",
+     "brown"
+    ],
+    "tags": [
+     "knights",
+     "hammer"
+    ]
+   },
+   {
+    "id": "axe.rune-hammer",
+    "name": "Rune Hammer",
+    "g": "axe",
+    "hex": "#385375",
+    "colors": [
+     "blue",
+     "brown",
+     "green"
+    ],
+    "tags": [
+     "magic",
+     "hammer",
+     "runes"
+    ]
+   },
+   {
+    "id": "axe.giant-mallet",
+    "name": "Giant Mallet",
+    "g": "axe",
+    "hex": "#aa6a35",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "everyday",
+     "hammer"
+    ]
+   },
+   {
+    "id": "axe.barrel-hammer",
+    "name": "Barrel Hammer",
+    "g": "axe",
+    "hex": "#98642e",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "everyday",
+     "hammer"
+    ]
+   },
+   {
+    "id": "shovel.digging-shovel",
+    "name": "Digging Shovel",
+    "g": "shovel",
+    "hex": "#c64c83",
+    "colors": [
+     "pink",
+     "teal"
+    ],
+    "tags": [
+     "everyday"
+    ]
+   },
+   {
+    "id": "shovel.garden-spade",
+    "name": "Garden Spade",
+    "g": "shovel",
+    "hex": "#38883a",
+    "colors": [
+     "green",
+     "brown",
+     "gray"
+    ],
+    "tags": [
+     "everyday",
+     "farm"
+    ]
+   },
+   {
+    "id": "shovel.snow-shovel",
+    "name": "Snow Shovel",
+    "g": "shovel",
+    "hex": "#2b6bcf",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "everyday",
+     "ice",
+     "snow"
+    ]
+   },
+   {
+    "id": "shovel.trench-shovel",
+    "name": "Trench Shovel",
+    "g": "shovel",
+    "hex": "#458d3f",
+    "colors": [
+     "green",
+     "brown",
+     "gray"
+    ],
+    "tags": [
+     "everyday"
+    ]
+   },
+   {
+    "id": "shovel.castle-shovel",
+    "name": "Castle Shovel",
+    "g": "shovel",
+    "hex": "#935b24",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "knights"
+    ]
+   },
+   {
+    "id": "shovel.bone-shovel",
+    "name": "Bone Shovel",
+    "g": "shovel",
+    "hex": "#956a3c",
+    "colors": [
+     "brown",
+     "white",
+     "gray"
+    ],
+    "tags": [
+     "bones"
+    ]
+   },
+   {
+    "id": "shovel.leaf-shovel",
+    "name": "Leaf Shovel",
+    "g": "shovel",
+    "hex": "#71ad72",
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "tags": [
+     "nature"
+    ]
+   },
+   {
+    "id": "shovel.crystal-shovel",
+    "name": "Crystal Shovel",
+    "g": "shovel",
+    "hex": "#4584f3",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "magic",
+     "crystal",
+     "ice"
+    ]
+   },
+   {
+    "id": "shovel.bone-hand",
+    "name": "Bone Hand",
+    "g": "shovel",
+    "hex": "#7537a2",
+    "colors": [
+     "purple",
+     "yellow",
+     "white",
+     "green"
+    ],
+    "tags": [
+     "bones",
+     "spooky"
+    ]
+   },
+   {
+    "id": "shovel.sea-shell-shovel",
+    "name": "Sea Shell Shovel",
+    "g": "shovel",
+    "hex": "#b24245",
+    "colors": [
+     "red"
+    ],
+    "tags": [
+     "nature",
+     "sea"
+    ]
+   },
+   {
+    "id": "shovel.leaf-spear",
+    "name": "Leaf Spear",
+    "g": "shovel",
+    "hex": "#aa6237",
+    "colors": [
+     "brown",
+     "red"
+    ],
+    "tags": [
+     "knights",
+     "spear"
+    ]
+   },
+   {
+    "id": "shovel.trident",
+    "name": "Trident",
+    "g": "shovel",
+    "hex": "#8aa25b",
+    "colors": [
+     "green",
+     "yellow"
+    ],
+    "tags": [
+     "sea",
+     "spear"
+    ]
+   },
+   {
+    "id": "shovel.royal-partisan",
+    "name": "Royal Partisan",
+    "g": "shovel",
+    "hex": "#8345a8",
+    "colors": [
+     "purple",
+     "gray"
+    ],
+    "tags": [
+     "knights",
+     "spear"
+    ]
+   },
+   {
+    "id": "shovel.glaive",
+    "name": "Glaive",
+    "g": "shovel",
+    "hex": "#b02125",
+    "colors": [
+     "red",
+     "blue"
+    ],
+    "tags": [
+     "knights",
+     "spear"
+    ]
+   },
+   {
+    "id": "mace.flanged-mace",
+    "name": "Flanged Mace",
+    "g": "mace",
+    "hex": "#a64e14",
+    "colors": [
+     "brown",
+     "green",
+     "yellow"
+    ],
+    "tags": [
+     "knights"
+    ]
+   },
+   {
+    "id": "mace.morning-star",
+    "name": "Morning Star",
+    "g": "mace",
+    "hex": "#686668",
+    "colors": [
+     "gray",
+     "black",
+     "brown"
+    ],
+    "tags": [
+     "knights",
+     "star"
+    ]
+   },
+   {
+    "id": "mace.flail",
+    "name": "Flail",
+    "g": "mace",
+    "hex": "#8f531f",
+    "colors": [
+     "brown",
+     "gray"
+    ],
+    "tags": [
+     "knights"
+    ]
+   },
+   {
+    "id": "mace.studded-club",
+    "name": "Studded Club",
+    "g": "mace",
+    "hex": "#9a6b36",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "stone-age",
+     "club"
+    ]
+   },
+   {
+    "id": "mace.spiked-bat",
+    "name": "Spiked Bat",
+    "g": "mace",
+    "hex": "#a37042",
+    "colors": [
+     "brown",
+     "red"
+    ],
+    "tags": [
+     "everyday",
+     "club"
+    ]
+   },
+   {
+    "id": "mace.root-club",
+    "name": "Root Club",
+    "g": "mace",
+    "hex": "#7e7667",
+    "colors": [
+     "gray",
+     "brown"
+    ],
+    "tags": [
+     "nature",
+     "stone-age",
+     "club"
+    ]
+   },
+   {
+    "id": "mace.bone-club",
+    "name": "Bone Club",
+    "g": "mace",
+    "hex": "#d3caaf",
+    "colors": [
+     "white",
+     "gray"
+    ],
+    "tags": [
+     "bones",
+     "stone-age",
+     "club"
+    ]
+   },
+   {
+    "id": "mace.royal-sceptre",
+    "name": "Royal Sceptre",
+    "g": "mace",
+    "hex": "#8436b7",
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "tags": [
+     "magic",
+     "knights"
+    ]
+   },
+   {
+    "id": "hoe.harvest-hoe",
+    "name": "Harvest Hoe",
+    "g": "hoe",
+    "hex": "#c2804b",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "nature",
+     "everyday",
+     "farm"
+    ]
+   },
+   {
+    "id": "hoe.field-hoe",
+    "name": "Field Hoe",
+    "g": "hoe",
+    "hex": "#a57244",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "everyday",
+     "farm"
+    ]
+   },
+   {
+    "id": "hoe.garden-claw",
+    "name": "Garden Claw",
+    "g": "hoe",
+    "hex": "#bb7e50",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "nature",
+     "everyday",
+     "farm"
+    ]
+   },
+   {
+    "id": "hoe.antler-hoe",
+    "name": "Antler Hoe",
+    "g": "hoe",
+    "hex": "#ab7033",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "bones",
+     "nature"
+    ]
+   },
+   {
+    "id": "hoe.sun-and-moon-hoe",
+    "name": "Sun and Moon Hoe",
+    "g": "hoe",
+    "hex": "#deb74e",
+    "colors": [
+     "yellow"
+    ],
+    "tags": [
+     "magic",
+     "moon"
+    ]
+   },
+   {
+    "id": "hoe.sprout-hoe",
+    "name": "Sprout Hoe",
+    "g": "hoe",
+    "hex": "#6ba46e",
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "tags": [
+     "nature",
+     "farm"
+    ]
+   },
+   {
+    "id": "hoe.farm-scythe",
+    "name": "Farm Scythe",
+    "g": "hoe",
+    "hex": "#9c6e3c",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "everyday",
+     "scythe",
+     "farm"
+    ]
+   },
+   {
+    "id": "hoe.reaper-scythe",
+    "name": "Reaper Scythe",
+    "g": "hoe",
+    "hex": "#6f6966",
+    "colors": [
+     "gray",
+     "black"
+    ],
+    "tags": [
+     "magic",
+     "spooky",
+     "scythe",
+     "ninja"
+    ]
+   },
+   {
+    "id": "hoe.crystal-scythe",
+    "name": "Crystal Scythe",
+    "g": "hoe",
+    "hex": "#2ba9a5",
+    "colors": [
+     "teal",
+     "white",
+     "gray"
+    ],
+    "tags": [
+     "magic",
+     "crystal",
+     "scythe"
+    ]
+   },
+   {
+    "id": "hoe.bone-scythe",
+    "name": "Bone Scythe",
+    "g": "hoe",
+    "hex": "#89796e",
+    "colors": [
+     "gray",
+     "white",
+     "brown"
+    ],
+    "tags": [
+     "bones",
+     "spooky",
+     "scythe"
+    ]
+   }
+  ],
+  "styles": [
+   [
+    "magic",
+    "Magic"
+   ],
+   [
+    "knights",
+    "Knights"
+   ],
+   [
+    "bones",
+    "Bones"
+   ],
+   [
+    "spooky",
+    "Spooky"
+   ],
+   [
+    "crystal",
+    "Crystal"
+   ],
+   [
+    "nature",
+    "Nature"
+   ],
+   [
+    "sea",
+    "Sea"
+   ],
+   [
+    "stone-age",
+    "Stone age"
+   ],
+   [
+    "everyday",
+    "Everyday"
+   ]
+  ],
+  "suggest": [
+   "hammer",
+   "scythe",
+   "spear",
+   "bones",
+   "crystal",
+   "ice",
+   "fire",
+   "runes",
+   "viking"
+  ]
+ },
+ "pets": {
+  "groups": [
+   [
+    "cats",
+    "Big cats"
+   ],
+   [
+    "forest",
+    "Forest"
+   ],
+   [
+    "farm",
+    "Farm"
+   ],
+   [
+    "savanna",
+    "Savanna"
+   ],
+   [
+    "water",
+    "Water"
+   ]
+  ],
+  "items": [
+   {
+    "id": "tiger.orange.classic.gold.21",
+    "name": "Orange tiger",
+    "g": "cats",
+    "hex": "#d97a35",
+    "colors": [
+     "orange",
+     "black"
+    ],
+    "tags": [
+     "stripes",
+     "zoo"
+    ]
+   },
+   {
+    "id": "lion.tawny.full-mane.amber.21",
+    "name": "Tawny lion",
+    "g": "cats",
+    "hex": "#8a5f3f",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "zoo"
+    ]
+   },
+   {
+    "id": "leopard.golden.rosettes.gold.21",
+    "name": "Golden leopard",
+    "g": "cats",
+    "hex": "#dcae58",
+    "colors": [
+     "yellow"
+    ],
+    "tags": [
+     "spots"
+    ]
+   },
+   {
+    "id": "cheetah.golden.spotted.amber.21",
+    "name": "Golden cheetah",
+    "g": "cats",
+    "hex": "#dcae58",
+    "colors": [
+     "yellow"
+    ],
+    "tags": [
+     "spots"
+    ]
+   },
+   {
+    "id": "snowleopard.snow.rosettes.blue.21",
+    "name": "Snow leopard",
+    "g": "cats",
+    "hex": "#efece4",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "spots"
+    ]
+   },
+   {
+    "id": "bear.brown.plain.dark.21",
+    "name": "Brown bear",
+    "g": "forest",
+    "hex": "#8a5f3f",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "plain",
+     "bear"
+    ]
+   },
+   {
+    "id": "fox.red.classic.amber.21",
+    "name": "Red fox",
+    "g": "forest",
+    "hex": "#b8442c",
+    "colors": [
+     "red"
+    ],
+    "tags": [
+     "mask"
+    ]
+   },
+   {
+    "id": "redpanda.russet.classic.dark.21",
+    "name": "Russet red panda",
+    "g": "forest",
+    "hex": "#b8442c",
+    "colors": [
+     "red"
+    ],
+    "tags": [
+     "mask"
+    ]
+   },
+   {
+    "id": "raccoon.grey.classic.hazel.21",
+    "name": "Grey raccoon",
+    "g": "forest",
+    "hex": "#8f8b86",
+    "colors": [
+     "gray"
+    ],
+    "tags": [
+     "mask"
+    ]
+   },
+   {
+    "id": "badger.grey.classic.hazel.21",
+    "name": "Grey badger",
+    "g": "forest",
+    "hex": "#8f8b86",
+    "colors": [
+     "gray"
+    ],
+    "tags": [
+     "stripes",
+     "mask"
+    ]
+   },
+   {
+    "id": "skunk.black.two-stripes.hazel.21",
+    "name": "Black skunk",
+    "g": "forest",
+    "hex": "#2b292b",
+    "colors": [
+     "black",
+     "white"
+    ],
+    "tags": [
+     "stripes"
+    ]
+   },
+   {
+    "id": "deer.tawny.spotted.dark.21",
+    "name": "Tawny deer",
+    "g": "forest",
+    "hex": "#8a5f3f",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "spots",
+     "horns"
+    ]
+   },
+   {
+    "id": "panda.black.classic.dark.21",
+    "name": "Black panda",
+    "g": "forest",
+    "hex": "#2b292b",
+    "colors": [
+     "black",
+     "white"
+    ],
+    "tags": [
+     "patches",
+     "bear",
+     "zoo"
+    ]
+   },
+   {
+    "id": "koala.grey.plain.brown.21",
+    "name": "Grey koala",
+    "g": "forest",
+    "hex": "#8f8b86",
+    "colors": [
+     "gray"
+    ],
+    "tags": [
+     "plain",
+     "zoo"
+    ]
+   },
+   {
+    "id": "cow.black.patches.dark.21",
+    "name": "Black cow",
+    "g": "farm",
+    "hex": "#2b292b",
+    "colors": [
+     "black",
+     "white"
+    ],
+    "tags": [
+     "patches",
+     "horns"
+    ]
+   },
+   {
+    "id": "pig.pink.plain.dark.21",
+    "name": "Pink pig",
+    "g": "farm",
+    "hex": "#e8a0a4",
+    "colors": [
+     "pink"
+    ],
+    "tags": [
+     "plain"
+    ]
+   },
+   {
+    "id": "sheep.white.woolly.dark.21",
+    "name": "White sheep",
+    "g": "farm",
+    "hex": "#efece4",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "plain"
+    ]
+   },
+   {
+    "id": "goat.white.plain.hazel.21",
+    "name": "White goat",
+    "g": "farm",
+    "hex": "#efece4",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "plain",
+     "horns"
+    ]
+   },
+   {
+    "id": "zebra.black.classic.dark.21",
+    "name": "Black zebra",
+    "g": "savanna",
+    "hex": "#2b292b",
+    "colors": [
+     "black",
+     "white"
+    ],
+    "tags": [
+     "stripes",
+     "zoo"
+    ]
+   },
+   {
+    "id": "giraffe.tan.patches.dark.21",
+    "name": "Tan giraffe",
+    "g": "savanna",
+    "hex": "#8a5f3f",
+    "colors": [
+     "brown",
+     "yellow"
+    ],
+    "tags": [
+     "patches",
+     "zoo"
+    ]
+   },
+   {
+    "id": "elephant.grey.plain.brown.21",
+    "name": "Grey elephant",
+    "g": "savanna",
+    "hex": "#8f8b86",
+    "colors": [
+     "gray"
+    ],
+    "tags": [
+     "plain",
+     "zoo"
+    ]
+   },
+   {
+    "id": "hyena.sand.spotted.dark.21",
+    "name": "Sand hyena",
+    "g": "savanna",
+    "hex": "#8a5f3f",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "spots"
+    ]
+   },
+   {
+    "id": "frog.green.plain.gold.21",
+    "name": "Green frog",
+    "g": "water",
+    "hex": "#6b9a45",
+    "colors": [
+     "green"
+    ],
+    "tags": [
+     "plain"
+    ]
+   },
+   {
+    "id": "axolotl.pink.plain.dark.21",
+    "name": "Pink axolotl",
+    "g": "water",
+    "hex": "#e8a0a4",
+    "colors": [
+     "pink"
+    ],
+    "tags": [
+     "plain"
+    ]
+   },
+   {
+    "id": "crocodile.green.banded.gold.21",
+    "name": "Green crocodile",
+    "g": "water",
+    "hex": "#6b9a45",
+    "colors": [
+     "green"
+    ],
+    "tags": [
+     "stripes"
+    ]
+   },
+   {
+    "id": "capybara.brown.plain.dark.21",
+    "name": "Brown capybara",
+    "g": "water",
+    "hex": "#8a5f3f",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "plain"
+    ]
+   },
+   {
+    "id": "tiger.white.classic.blue.21",
+    "name": "White tiger",
+    "g": "cats",
+    "hex": "#efece4",
+    "colors": [
+     "white",
+     "black"
+    ],
+    "tags": [
+     "stripes",
+     "zoo"
+    ]
+   },
+   {
+    "id": "lion.white.full-mane.blue.21",
+    "name": "White lion",
+    "g": "cats",
+    "hex": "#efece4",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "zoo"
+    ]
+   },
+   {
+    "id": "leopard.black.rosettes.gold.21",
+    "name": "Black leopard",
+    "g": "cats",
+    "hex": "#2b292b",
+    "colors": [
+     "black"
+    ],
+    "tags": [
+     "spots"
+    ]
+   },
+   {
+    "id": "cheetah.snow.king.amber.21",
+    "name": "Snow cheetah",
+    "g": "cats",
+    "hex": "#efece4",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "spots"
+    ]
+   },
+   {
+    "id": "snowleopard.slate.clouds.blue.21",
+    "name": "Slate snow leopard",
+    "g": "cats",
+    "hex": "#8f8b86",
+    "colors": [
+     "gray"
+    ],
+    "tags": [
+     "spots"
+    ]
+   },
+   {
+    "id": "bear.polar.plain.dark.21",
+    "name": "Polar bear",
+    "g": "forest",
+    "hex": "#efece4",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "plain",
+     "bear"
+    ]
+   },
+   {
+    "id": "fox.arctic.classic.blue.21",
+    "name": "Arctic fox",
+    "g": "forest",
+    "hex": "#efece4",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "mask"
+    ]
+   },
+   {
+    "id": "redpanda.honey.pale-face.dark.21",
+    "name": "Honey red panda",
+    "g": "forest",
+    "hex": "#d97a35",
+    "colors": [
+     "orange"
+    ],
+    "tags": [
+     "mask"
+    ]
+   },
+   {
+    "id": "raccoon.blond.classic.hazel.21",
+    "name": "Blond raccoon",
+    "g": "forest",
+    "hex": "#8a5f3f",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "mask"
+    ]
+   },
+   {
+    "id": "badger.sandy.honey.hazel.21",
+    "name": "Sandy badger",
+    "g": "forest",
+    "hex": "#8a5f3f",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "stripes"
+    ]
+   },
+   {
+    "id": "skunk.cream.swirled.hazel.21",
+    "name": "Cream skunk",
+    "g": "forest",
+    "hex": "#efece4",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "stripes"
+    ]
+   },
+   {
+    "id": "deer.brown.reindeer.dark.21",
+    "name": "Brown deer",
+    "g": "forest",
+    "hex": "#8a5f3f",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "horns",
+     "christmas"
+    ]
+   },
+   {
+    "id": "panda.brown.classic.dark.21",
+    "name": "Brown panda",
+    "g": "forest",
+    "hex": "#8a5f3f",
+    "colors": [
+     "brown",
+     "white"
+    ],
+    "tags": [
+     "patches",
+     "bear",
+     "zoo"
+    ]
+   },
+   {
+    "id": "koala.brown.white-chest.brown.21",
+    "name": "Brown koala",
+    "g": "forest",
+    "hex": "#8a5f3f",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "zoo"
+    ]
+   },
+   {
+    "id": "cow.red.belted.dark.21",
+    "name": "Red cow",
+    "g": "farm",
+    "hex": "#b8442c",
+    "colors": [
+     "red"
+    ],
+    "tags": [
+     "patches",
+     "horns"
+    ]
+   },
+   {
+    "id": "pig.black.saddle.dark.21",
+    "name": "Black pig",
+    "g": "farm",
+    "hex": "#2b292b",
+    "colors": [
+     "black"
+    ],
+    "tags": [
+     "patches"
+    ]
+   },
+   {
+    "id": "sheep.black.dark-face.dark.21",
+    "name": "Black sheep",
+    "g": "farm",
+    "hex": "#2b292b",
+    "colors": [
+     "black"
+    ],
+    "tags": [
+     "mask"
+    ]
+   },
+   {
+    "id": "goat.black.two-tone.hazel.21",
+    "name": "Black goat",
+    "g": "farm",
+    "hex": "#2b292b",
+    "colors": [
+     "black"
+    ],
+    "tags": [
+     "patches",
+     "horns"
+    ]
+   },
+   {
+    "id": "zebra.golden.classic.dark.21",
+    "name": "Golden zebra",
+    "g": "savanna",
+    "hex": "#dcae58",
+    "colors": [
+     "yellow"
+    ],
+    "tags": [
+     "stripes",
+     "zoo"
+    ]
+   },
+   {
+    "id": "giraffe.white.patches.dark.21",
+    "name": "White giraffe",
+    "g": "savanna",
+    "hex": "#efece4",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "patches",
+     "zoo"
+    ]
+   },
+   {
+    "id": "elephant.brown.painted.brown.21",
+    "name": "Brown elephant",
+    "g": "savanna",
+    "hex": "#8a5f3f",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "zoo"
+    ]
+   },
+   {
+    "id": "hyena.rust.striped.dark.21",
+    "name": "Rust hyena",
+    "g": "savanna",
+    "hex": "#d97a35",
+    "colors": [
+     "orange"
+    ],
+    "tags": [
+     "stripes"
+    ]
+   },
+   {
+    "id": "frog.blue.dart.gold.21",
+    "name": "Blue frog",
+    "g": "water",
+    "hex": "#5b86b8",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "spots"
+    ]
+   },
+   {
+    "id": "axolotl.blue.plain.dark.21",
+    "name": "Blue axolotl",
+    "g": "water",
+    "hex": "#5b86b8",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "plain"
+    ]
+   },
+   {
+    "id": "crocodile.white.banded.blue.21",
+    "name": "White crocodile",
+    "g": "water",
+    "hex": "#efece4",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "stripes"
+    ]
+   },
+   {
+    "id": "capybara.golden.spotted.dark.21",
+    "name": "Golden capybara",
+    "g": "water",
+    "hex": "#dcae58",
+    "colors": [
+     "yellow"
+    ],
+    "tags": [
+     "spots"
+    ]
+   }
+  ],
+  "styles": [
+   [
+    "stripes",
+    "Stripes"
+   ],
+   [
+    "spots",
+    "Spots"
+   ],
+   [
+    "patches",
+    "Patches"
+   ],
+   [
+    "mask",
+    "Mask"
+   ],
+   [
+    "plain",
+    "Plain"
+   ]
+  ],
+  "suggest": [
+   "zoo",
+   "stripes",
+   "spots",
+   "horns",
+   "bear"
+  ]
+ },
+ "cats": {
+  "groups": [],
+  "items": [
+   {
+    "id": "cat.brown.tabby.gold.7",
+    "name": "Tabby",
+    "coat": "tabby",
+    "hex": "#8a5f3f",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "stripes"
+    ]
+   },
+   {
+    "id": "cat.black.tuxedo.green.7",
+    "name": "Tuxedo",
+    "coat": "black",
+    "hex": "#2b292b",
+    "colors": [
+     "black",
+     "white"
+    ],
+    "tags": [
+     "patches"
+    ]
+   },
+   {
+    "id": "cat.orange.swirl.gold.7",
+    "name": "Red",
+    "coat": "red",
+    "hex": "#d97a35",
+    "colors": [
+     "orange"
+    ],
+    "tags": [
+     "stripes"
+    ]
+   },
+   {
+    "id": "cat.chocolate.points.blue.7",
+    "name": "Siamese",
+    "coat": "siamese",
+    "hex": "#8a5f3f",
+    "colors": [
+     "brown",
+     "white"
+    ],
+    "tags": [
+     "patches"
+    ]
+   },
+   {
+    "id": "cat.blue-grey.solid.copper.7",
+    "name": "British shorthair",
+    "coat": "british_shorthair",
+    "hex": "#8f8b86",
+    "colors": [
+     "gray",
+     "blue"
+    ],
+    "tags": [
+     "plain"
+    ]
+   },
+   {
+    "id": "cat.black.calico.gold.7",
+    "name": "Calico",
+    "coat": "calico",
+    "hex": "#2b292b",
+    "colors": [
+     "black",
+     "white",
+     "orange"
+    ],
+    "tags": [
+     "patches"
+    ]
+   },
+   {
+    "id": "cat.silver.smoke.copper.7",
+    "name": "Persian",
+    "coat": "persian",
+    "hex": "#8f8b86",
+    "colors": [
+     "gray"
+    ],
+    "tags": [
+     "plain"
+    ]
+   },
+   {
+    "id": "cat.orange.van.blue.7",
+    "name": "Ragdoll",
+    "coat": "ragdoll",
+    "hex": "#d97a35",
+    "colors": [
+     "orange",
+     "white"
+    ],
+    "tags": [
+     "patches"
+    ]
+   },
+   {
+    "id": "cat.white.solid.blue.7",
+    "name": "White",
+    "coat": "white",
+    "hex": "#efece4",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "plain"
+    ]
+   },
+   {
+    "id": "cat.grey.patched.green.7",
+    "name": "Jellie",
+    "coat": "jellie",
+    "hex": "#8f8b86",
+    "colors": [
+     "gray",
+     "white"
+    ],
+    "tags": [
+     "patches"
+    ]
+   },
+   {
+    "id": "cat.black.solid.gold.7",
+    "name": "Black",
+    "coat": "all_black",
+    "hex": "#2b292b",
+    "colors": [
+     "black"
+    ],
+    "tags": [
+     "plain"
+    ]
+   }
+  ],
+  "styles": [
+   [
+    "stripes",
+    "Stripes"
+   ],
+   [
+    "patches",
+    "Patches"
+   ],
+   [
+    "plain",
+    "Plain"
+   ]
+  ],
+  "suggest": [
+   "stripes",
+   "patches",
+   "plain"
+  ]
+ },
+ "wolf-armor": {
+  "groups": [
+   [
+    "plate",
+    "Plate"
+   ],
+   [
+    "scale",
+    "Scales"
+   ],
+   [
+    "chain",
+    "Chain"
+   ],
+   [
+    "leather",
+    "Leather"
+   ],
+   [
+    "samurai",
+    "Lamellar"
+   ],
+   [
+    "barding",
+    "Knight"
+   ],
+   [
+    "tech",
+    "Mech"
+   ],
+   [
+    "bone",
+    "Ribcage"
+   ]
+  ],
+  "items": [
+   {
+    "id": "plate.iron.trim.7",
+    "name": "Iron plate armor",
+    "g": "plate",
+    "hex": "#a9adb0",
+    "tags": [
+     "trim",
+     "iron"
+    ],
+    "colors": [
+     "gray"
+    ]
+   },
+   {
+    "id": "scale.jade.trim.7",
+    "name": "Jade scales armor",
+    "g": "scale",
+    "hex": "#5c9a74",
+    "tags": [
+     "trim",
+     "jade"
+    ],
+    "colors": [
+     "green"
+    ]
+   },
+   {
+    "id": "chain.steel.trim.7",
+    "name": "Steel chain armor",
+    "g": "chain",
+    "hex": "#6b747f",
+    "tags": [
+     "trim",
+     "steel"
+    ],
+    "colors": [
+     "gray"
+    ]
+   },
+   {
+    "id": "leather.copper.trim.7",
+    "name": "Copper leather armor",
+    "g": "leather",
+    "hex": "#b96f48",
+    "tags": [
+     "trim",
+     "copper"
+    ],
+    "colors": [
+     "orange"
+    ]
+   },
+   {
+    "id": "samurai.crimson.trim.7",
+    "name": "Crimson lamellar armor",
+    "g": "samurai",
+    "hex": "#8e3330",
+    "tags": [
+     "trim",
+     "crimson"
+    ],
+    "colors": [
+     "red"
+    ]
+   },
+   {
+    "id": "barding.gold.trim.7",
+    "name": "Gold knight armor",
+    "g": "barding",
+    "hex": "#d3a73c",
+    "tags": [
+     "trim",
+     "gold"
+    ],
+    "colors": [
+     "yellow"
+    ]
+   },
+   {
+    "id": "tech.frost.bands.7",
+    "name": "Frost mech armor",
+    "g": "tech",
+    "hex": "#a8c6d6",
+    "tags": [
+     "bands",
+     "frost"
+    ],
+    "colors": [
+     "blue"
+    ]
+   },
+   {
+    "id": "bone.bone.trim.7",
+    "name": "Bone ribcage armor",
+    "g": "bone",
+    "hex": "#d8cdb0",
+    "tags": [
+     "trim",
+     "bone"
+    ],
+    "colors": [
+     "white"
+    ]
+   },
+   {
+    "id": "plate.gold.emblem.7",
+    "name": "Gold plate armor",
+    "g": "plate",
+    "hex": "#d3a73c",
+    "tags": [
+     "emblem",
+     "gold"
+    ],
+    "colors": [
+     "yellow"
+    ]
+   },
+   {
+    "id": "scale.copper.bands.7",
+    "name": "Copper scales armor",
+    "g": "scale",
+    "hex": "#b96f48",
+    "tags": [
+     "bands",
+     "copper"
+    ],
+    "colors": [
+     "orange"
+    ]
+   },
+   {
+    "id": "chain.gold.half.7",
+    "name": "Gold chain armor",
+    "g": "chain",
+    "hex": "#d3a73c",
+    "tags": [
+     "half",
+     "gold"
+    ],
+    "colors": [
+     "yellow"
+    ]
+   },
+   {
+    "id": "leather.leaf.stripe.7",
+    "name": "Leaf leather armor",
+    "g": "leather",
+    "hex": "#6e7f42",
+    "tags": [
+     "stripe",
+     "leaf"
+    ],
+    "colors": [
+     "green"
+    ]
+   },
+   {
+    "id": "samurai.obsidian.emblem.7",
+    "name": "Obsidian lamellar armor",
+    "g": "samurai",
+    "hex": "#3a3546",
+    "tags": [
+     "emblem",
+     "obsidian"
+    ],
+    "colors": [
+     "black"
+    ]
+   },
+   {
+    "id": "barding.frost.emblem.7",
+    "name": "Frost knight armor",
+    "g": "barding",
+    "hex": "#a8c6d6",
+    "tags": [
+     "emblem",
+     "frost"
+    ],
+    "colors": [
+     "blue"
+    ]
+   },
+   {
+    "id": "tech.obsidian.stripe.7",
+    "name": "Obsidian mech armor",
+    "g": "tech",
+    "hex": "#3a3546",
+    "tags": [
+     "stripe",
+     "obsidian"
+    ],
+    "colors": [
+     "black"
+    ]
+   },
+   {
+    "id": "bone.crimson.flames.7",
+    "name": "Crimson ribcage armor",
+    "g": "bone",
+    "hex": "#8e3330",
+    "tags": [
+     "flames",
+     "crimson"
+    ],
+    "colors": [
+     "red"
+    ]
+   },
+   {
+    "id": "plate.crimson.stripe.7",
+    "name": "Crimson plate armor",
+    "g": "plate",
+    "hex": "#8e3330",
+    "tags": [
+     "stripe",
+     "crimson"
+    ],
+    "colors": [
+     "red"
+    ]
+   },
+   {
+    "id": "scale.obsidian.trim.7",
+    "name": "Obsidian scales armor",
+    "g": "scale",
+    "hex": "#3a3546",
+    "tags": [
+     "trim",
+     "obsidian"
+    ],
+    "colors": [
+     "black"
+    ]
+   },
+   {
+    "id": "chain.frost.checks.7",
+    "name": "Frost chain armor",
+    "g": "chain",
+    "hex": "#a8c6d6",
+    "tags": [
+     "checks",
+     "frost"
+    ],
+    "colors": [
+     "blue"
+    ]
+   },
+   {
+    "id": "leather.bone.bands.7",
+    "name": "Bone leather armor",
+    "g": "leather",
+    "hex": "#d8cdb0",
+    "tags": [
+     "bands",
+     "bone"
+    ],
+    "colors": [
+     "white"
+    ]
+   },
+   {
+    "id": "samurai.jade.half.7",
+    "name": "Jade lamellar armor",
+    "g": "samurai",
+    "hex": "#5c9a74",
+    "tags": [
+     "half",
+     "jade"
+    ],
+    "colors": [
+     "green"
+    ]
+   },
+   {
+    "id": "barding.crimson.checks.7",
+    "name": "Crimson knight armor",
+    "g": "barding",
+    "hex": "#8e3330",
+    "tags": [
+     "checks",
+     "crimson"
+    ],
+    "colors": [
+     "red"
+    ]
+   },
+   {
+    "id": "tech.copper.trim.7",
+    "name": "Copper mech armor",
+    "g": "tech",
+    "hex": "#b96f48",
+    "tags": [
+     "trim",
+     "copper"
+    ],
+    "colors": [
+     "orange"
+    ]
+   },
+   {
+    "id": "bone.leaf.trim.7",
+    "name": "Leaf ribcage armor",
+    "g": "bone",
+    "hex": "#6e7f42",
+    "tags": [
+     "trim",
+     "leaf"
+    ],
+    "colors": [
+     "green"
+    ]
+   }
+  ],
+  "styles": [
+   [
+    "trim",
+    "Trim"
+   ],
+   [
+    "stripe",
+    "Stripe"
+   ],
+   [
+    "bands",
+    "Bands"
+   ],
+   [
+    "emblem",
+    "Emblem"
+   ],
+   [
+    "half",
+    "Two-tone"
+   ],
+   [
+    "checks",
+    "Checks"
+   ],
+   [
+    "flames",
+    "Flames"
+   ]
+  ],
+  "suggest": [
+   "gold",
+   "iron",
+   "copper",
+   "frost",
+   "jade",
+   "crimson",
+   "obsidian"
+  ]
+ }
+}
