@@ -98,6 +98,22 @@ button{font:inherit;color:inherit}
 :is(.heads,.card,.arms,.res) :focus-visible{outline-color:var(--g-ink)}
 .g-nav-links{flex-wrap:nowrap}
 @media (max-width:420px){.g-nav{gap:.75rem}.g-nav-links{gap:.8rem}.g-nav>a>.g-logo{height:1.5rem}}
+/* the Chrome extension: a button in the bar, and a card under it */
+.ext{display:inline-flex;align-items:center;gap:.45rem;min-height:2.4rem;padding:0 1rem;border:0;border-radius:var(--g-r-pill);background:var(--g-surface);font:700 var(--g-fs-sm)/1 var(--g-font);white-space:nowrap;cursor:pointer}
+.ext .g-icon{flex:none;font-size:1.15rem}.ext[aria-expanded=true]{background:var(--g-ink);color:var(--g-white)}
+@media (hover:hover){.ext:not([aria-expanded=true]):hover{background:var(--g-surface-3)}}
+.extcard{position:absolute;left:clamp(.5rem,4vw,2.5rem);top:calc(100% + .5rem);box-sizing:border-box;width:min(22rem,100vw - 1rem);max-height:calc(100dvh - 5.2rem);overflow:hidden auto;scrollbar-width:none;padding:1.4rem 1.5rem;border-radius:var(--g-r-xl);background:var(--g-surface);box-shadow:0 .5rem 2rem rgba(31,26,23,.28);outline:0}
+.extcard h2{margin:0 2rem 1rem 0;font:900 1.5rem/var(--g-lh-shout) var(--g-font);letter-spacing:-.015em;text-transform:uppercase;text-wrap:balance}
+.extx{position:absolute;right:.9rem;top:.9rem;display:grid;place-items:center;width:2.4rem;height:2.4rem;border:0;border-radius:50%;background:var(--g-surface-3);cursor:pointer}
+.extcard .g-btn{width:100%}.extcard .g-btn.is-done{--_bg:var(--g-surface-3);--_fg:var(--g-text)}
+.extcard ol{display:grid;gap:.6rem;margin:1.1rem 0;padding:0;list-style:none;counter-reset:n}.extcard li{display:flex;flex-wrap:wrap;align-items:center;gap:0 .35rem;position:relative;min-height:1.7rem;padding-left:2.4rem;counter-increment:n}
+.extcard li::before{content:counter(n);position:absolute;left:0;top:0;display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--g-surface-3);font-weight:800;font-size:var(--g-fs-sm)}
+#extgo{display:inline-flex;align-items:center;gap:.5rem;min-height:1.7rem;padding:0;border:0;background:none;cursor:pointer}#extgo span{padding:.25rem .6rem;border-radius:var(--g-r-pill);background:var(--g-surface-3);font-weight:700;font-size:var(--g-fs-xs)}
+.extcard p{margin:0;font-size:var(--g-fs-sm);line-height:1.4}.extcard .ext-pc{margin-bottom:.8rem;font-size:1rem}.ext-ad{color:var(--g-muted)}.ext-ad a{color:inherit}
+.extcard:not(.is-away) .ext-pc,.extcard.is-away .ext-get{display:none}
+@media (max-width:860px){.ext{width:2.4rem;padding:0;justify-content:center}.ext span{display:none}}
+@media (max-width:420px){.ext{margin-left:-.25rem}}
+@media (max-height:34rem){.extcard{width:min(36rem,100vw - 1rem);padding:.9rem 1.2rem}.extcard h2{margin-bottom:.6rem;font-size:1.2rem}.extcard ol{grid-template-columns:auto auto;margin:.7rem 0;font-size:var(--g-fs-sm)}}
 /* the two sections, one above the other, and the bar between them. Open: all of it moves up by the converter's height */
 .deck{position:relative;z-index:1;min-height:0;overflow:clip;container-type:size}
 .strip{height:calc(200cqh - var(--bar));transition:transform .75s cubic-bezier(.3,.8,.2,1)}
@@ -372,6 +388,23 @@ html.lit #glow{visibility:hidden}
 <canvas id="bg" aria-hidden="true"></canvas>
 <nav class="g-nav" aria-label="Grug Digital">
   <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
+  <!-- the Chrome extension (src/roblox-ext/): in the bar, so it is in the same place on every screen and never lies over anything -->
+  <button class="ext" id="ext" type="button" aria-expanded="false" aria-controls="extcard" aria-label="Chrome extension"><svg class="g-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M9 1a2 2 0 0 1 2 2v1.83c0 .093.076.17.17.17a.18.18 0 0 0 .151-.084 2 2 0 1 1 0 2.168.18.18 0 0 0-.15-.084.17.17 0 0 0-.171.17V9a2 2 0 0 1-2 2H7.17a.17.17 0 0 0-.17.17.18.18 0 0 0 .084.151 2 2 0 1 1-2.168 0 .18.18 0 0 0 .084-.15.17.17 0 0 0-.17-.171H3a2 2 0 0 1-2-2V7.171C1 7.077 1.077 7 1.171 7a.18.18 0 0 1 .15.084 2 2 0 1 0 0-2.168.18.18 0 0 1-.15.084A.17.17 0 0 1 1 4.829V3a2 2 0 0 1 2-2z"></path></svg><span>Chrome extension</span></button>
+  <div class="extcard" id="extcard" role="dialog" aria-labelledby="exth" tabindex="-1" hidden>
+    <button class="extx" type="button" aria-label="Close"><i data-g-icon="cross"></i></button>
+    <h2 id="exth">Make skins right on Roblox</h2>
+    <div class="ext-get">
+      <a class="g-btn g-btn--primary" href="/static/roblox-ext/grug-skins-extension.zip" download><i data-g-icon="arrow_down_to_line"></i>Download</a>
+      <ol>
+        <li>Unzip the file</li>
+        <li>Open <button type="button" id="extgo" aria-label="Copy chrome://extensions"><b>chrome://extensions</b><span>Copy</span></button></li>
+        <li>Turn on <b>Developer mode</b></li>
+        <li>Press <b>Load unpacked</b> and pick the folder</li>
+      </ol>
+    </div>
+    <p class="ext-pc">It's for Chrome on a computer. Open grugdigital.com/skins there.</p>
+    <p class="ext-ad">It also shows sponsored Grug Digital games in Roblox Charts. <a href="/privacy.html#extension">Privacy</a></p>
+  </div>
   <div class="g-nav-links">
     <a class="g-btn g-btn--primary g-btn--sm" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
     <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
@@ -631,6 +664,19 @@ function bad(i,words){
   var end=function(){if(!i.readOnly)return;clearTimeout(i.t);i.readOnly=false;i.classList.remove('bad');i.value='';i.removeEventListener('keydown',end);i.removeEventListener('pointerdown',end);$('say').textContent='';};
   i.t=setTimeout(end,1900);i.addEventListener('keydown',end);i.addEventListener('pointerdown',end);
 }
+/* ---------- the Chrome extension ----------
+   A card under its button. Where it can't be put in (a phone, a tablet, Firefox, Safari) the card says what it is for, and has no download. */
+(function(){
+  var b=$('ext'),c=$('extcard'),n=navigator,d=n.userAgentData,can=(d?d.brands.some(function(x){return x.brand==='Chromium';}):/Chrome\/\d/.test(n.userAgent))&&!(d&&d.mobile)&&!/Android|iPhone|iPad|Mobile/.test(n.userAgent);
+  c.classList.toggle('is-away',!can);
+  function show(o){c.hidden=!o;b.setAttribute('aria-expanded',String(o));if(o)c.focus({preventScroll:true});}
+  b.onclick=function(){show(c.hidden);};c.querySelector('.extx').onclick=function(){show(false);b.focus({preventScroll:true});};
+  c.querySelector('.g-btn').onclick=function(){this.classList.add('is-done');};
+  $('extgo').onclick=function(){var s=this.querySelector('span'),say=function(w){s.textContent=w;};n.clipboard?n.clipboard.writeText('chrome://extensions').then(function(){say('Copied');},function(){say('Type it in');}):say('Type it in');};
+  addEventListener('pointerdown',function(e){if(!c.hidden&&!c.contains(e.target)&&!b.contains(e.target))show(false);},true);
+  addEventListener('keydown',function(e){if(e.key==='Escape'&&!c.hidden){e.stopPropagation();show(false);b.focus({preventScroll:true});}},true);
+})();
+
 ['contextmenu','dragstart'].forEach(function(n){addEventListener(n,function(e){if(!(e.target.closest&&e.target.closest('input,.after,.g-nav,.g-footer,.gm,a[href]')))e.preventDefault();});});
 
 /* ---------- the converter: the /skins/ engine with skin tones, in a hidden frame ---------- */
