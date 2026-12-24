@@ -1,0 +1,5 @@
+// From what the page keeps to what the pack code takes
+import { itemOf, LOOK } from './items.js';
+export const order = (it, base = `diamond_${itemOf(it.t)}`) => { const look = { ...LOOK, ...it.look }, e = it.effect; return { id: base, base, type: it.t, seed: it.made, params: it.params, density: look.density, effect: look.particles === false || e.type === 'none' ? false : { on: true, type: e.type, strength: e.strength, time: e.time, ...(e.color ? { color: e.color } : {}) }, finish: { shadow: { on: look.shade > 0, strength: look.shade }, glow: { on: look.glow > 0, strength: look.glow, ...(look.tint ? { color: look.tint } : {}) }, breathe: { on: look.breathe > 0 && look.glow > 0, strength: look.breathe, time: look.pace } } }; };
+// the same tool standing still, for a game file: no moving effect, no pulsing light, cloth and chains in one pose
+export const still = (it, base) => { const q = order(it, base); return { ...q, effect: false, params: { ...q.params, ...('sway' in q.params ? { sway: false } : {}) }, finish: { ...q.finish, breathe: { on: false } } }; };

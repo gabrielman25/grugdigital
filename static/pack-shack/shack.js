@@ -6,7 +6,10 @@
    THE STAND-INS. Until a maker has  ready: true  in data.js, grugdigital.com shows it as "Coming soon" and nothing can be
    added, downloaded or bought. On any other address (a branch preview, a computer) the stand-in makers and the finish page
    work, so the whole way through can be tried. Add ?visitor to a preview's address to see what grugdigital.com shows, and
-   ?standins to go back; it lasts for the tab. */
+   ?standins to go back; it lasts for the tab.
+
+   A FINISHED MAKER has  editor  in data.js: its own script draws the bench and keeps its things here through
+   window.PackShack, and its worker makes the real files on the finish page. A stand-in never ends up in a download. */
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -34,6 +37,12 @@
       var f = find(k), it = state.items[k];
       if (!f || !usable(f.maker) || !it) { delete state.items[k]; return; }
       // stored values go back into the page: keep only what the makers write
+      if (f.maker.editor) {   // the editor and its worker check the settings themselves (items.js)
+        var name = typeof it.name === 'string' ? it.name.slice(0, 40) : '', slot = f.slot[2];
+        if (!it.params || !f.maker.pieces.some(function (p) { return p[0] === it.t; }) || (it.t === 'mace' ? 'sword' : it.t) !== slot) { delete state.items[k]; return; }
+        it.name = name; if (!/^data:image\/png;base64,[A-Za-z0-9+/=]{1,60000}$/.test(it.pic || '')) delete it.pic;
+        return;
+      }
       state.items[k] = { d: DESIGNS[it.d] ? it.d : 0, c: COLOURS.indexOf(it.c) >= 0 ? it.c : COLOURS[0], v: +it.v >= 0 && +it.v <= 100 ? +it.v : 80, s: !!it.s };
     });
     if (state.edition !== 'java' && state.edition !== 'bedrock') state.edition = '';
@@ -46,9 +55,16 @@
   function pat(n) { return '<div class="g-pattern" data-g-pattern="' + n + '"></div>'; }
   function put(el, html) { if (el) { el.innerHTML = html; GRUG.hydrate(el); } }
   function keys() { return Object.keys(state.items); }
-  function find(key) {   // 'tools/sword' -> its category, maker and piece
-    var p = key.split('/'), hit = null;
-    CATS.forEach(function (c) { c.makers.forEach(function (m) { if (m.id === p[0]) m.pieces.forEach(function (x) { if (x[0] === p[1]) hit = { cat: c, maker: m, piece: x }; }); }); });
+  var SLOT = /^(diamond|netherite|iron|golden|stone|wooden)_(sword|pickaxe|axe|shovel|hoe)$/;
+  function find(key) {   // 'totem/totem' -> its category, maker and piece. 'tools/diamond_sword' -> the same, with the game item it replaces
+    var p = key.split('/'), hit = null, slot = SLOT.exec(p[1]);
+    CATS.forEach(function (c) { c.makers.forEach(function (m) {
+      if (m.id !== p[0] || !m.editor || !slot) return;
+      var it = state.items[key] || {}, kind = m.pieces.filter(function (x) { return x[0] === (it.t || slot[2]); })[0] || m.pieces[0], words = slot[0].replace('_', ' ');
+      hit = { cat: c, maker: m, slot: slot, by: words.charAt(0).toUpperCase() + words.slice(1), piece: [p[1], kind[1], kind[2], it.name || kind[3]] };
+    }); });
+    if (hit) return hit;
+    CATS.forEach(function (c) { c.makers.forEach(function (m) { if (m.id === p[0] && !m.editor) m.pieces.forEach(function (x) { if (x[0] === p[1]) hit = { cat: c, maker: m, piece: x }; }); }); });
     return hit;
   }
   function count() {
@@ -57,10 +73,15 @@
   }
 
   /* ===== the pack's rows: in the drawer and on the finish page ===== */
+  function thumb(key) {
+    var f = find(key), it = state.items[key];
+    if (it.pic) return '<span class="ps-thumb is-pic"><img src="' + it.pic + '" alt="" width="96" height="96"></span>';
+    return '<span class="ps-thumb" data-g-accent="' + (f.maker.sound || f.maker.editor ? f.cat.accent : it.c) + '">' + ic(f.piece[2]) + '</span>';
+  }
   function row(key) {
-    var f = find(key), it = state.items[key], colour = f.maker.sound ? f.cat.accent : it.c;
-    return '<li class="ps-row"><span class="ps-thumb" data-g-accent="' + colour + '">' + ic(f.piece[2]) + '</span>' +
-      '<span class="ps-row-name"><b>' + esc(f.piece[3]) + '</b><small>' + esc(f.cat.name) + '</small></span>' +
+    var f = find(key);
+    return '<li class="ps-row">' + thumb(key) +
+      '<span class="ps-row-name"><b>' + esc(f.piece[3]) + '</b><small>' + esc(f.by || f.cat.name) + '</small></span>' +
       '<a class="g-btn g-btn--icon g-btn--sm" href="' + HOME + f.cat.slug + '/' + f.maker.slug + '/#' + f.piece[0] + '" aria-label="Edit ' + esc(f.piece[3]) + '">' + ic('pencil') + '</a>' +
       '<button class="g-btn g-btn--icon g-btn--sm" type="button" data-remove="' + key + '" aria-label="Remove ' + esc(f.piece[3]) + '">' + ic('trash_can') + '</button></li>';
   }
@@ -86,13 +107,33 @@
   var C = null, M = null, draft = null;   // draft, what the maker shows now: { key, d, c, v, s }
   if (PAGE === 'maker') CATS.forEach(function (c) { c.makers.forEach(function (m) { if (m.id === main.dataset.maker) { C = c; M = m; } }); });
   function load(pieceId) {
+    if (M.editor) return;
     var p = M.pieces.filter(function (x) { return x[0] === pieceId; })[0] ||
             M.pieces.filter(function (x) { return !state.items[M.id + '/' + x[0]]; })[0] || M.pieces[0];
     var key = M.id + '/' + p[0];
     draft = Object.assign({ d: 0, c: COLOURS[0], v: 80, s: false }, state.items[key], { key: key });
   }
   function same() { var h = state.items[draft.key]; return !!h && ['d', 'c', 'v', 's'].every(function (k) { return h[k] === draft[k]; }); }
+  /* a finished maker: its own files, loaded only here. It keeps its things in the pack through window.PackShack */
+  function editor() {
+    if (window.PackShack) { if (window.PackShack.change) window.PackShack.change(); return; }
+    var mine = function () { var o = {}; keys().forEach(function (k) { var p = k.split('/'); if (p[0] === M.id) o[p[1]] = state.items[k]; }); return o; };
+    window.PackShack = {
+      items: mine, change: null,
+      put: function (next, words, undo) {   // { game item: what replaces it, or null to take it out }
+        var was = Object.assign({}, state.items);
+        Object.keys(next).forEach(function (k) { if (next[k]) state.items[M.id + '/' + k] = next[k]; else delete state.items[M.id + '/' + k]; });
+        refresh(); say(words, undo ? function () { state.items = was; refresh(); } : null);
+      },
+      picture: function (k, url) { var it = state.items[M.id + '/' + k]; if (it) { it.pic = url; save(); if (drawer && !drawer.hidden) drawPack(); } },
+      remove: function (k) { remove(M.id + '/' + k); }, open: function () { openPack($('.tm-go .g-btn')); }, close: closePack, say: say
+    };
+    var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = M.editor + 'maker.css'; document.head.appendChild(css);
+    put($('#bench'), '<div class="ps-stage ps-loading" data-g-accent="' + C.accent + '"><span class="ps-stage-icon">' + ic(M.icon[0]) + '</span></div>');
+    css.onload = css.onerror = function () { var js = document.createElement('script'); js.src = M.editor + 'maker.js'; js.onerror = function () { put($('#bench'), '<p class="ps-notice">This didn\'t load. Reload the page.</p>'); }; document.body.appendChild(js); };
+  }
   function bench() {
+    if (M.editor) return editor();
     var pick = function (group, on, value, inner, label, cls) {
       return '<button type="button" class="' + cls + '" data-set="' + group + '" data-value="' + value + '" aria-pressed="' + on + '"' + (label ? ' aria-label="' + label + '"' : '') + '>' + inner + '</button>';
     };
@@ -123,6 +164,7 @@
      The license sits under the free download, never in front of it. */
   function sellable() { return keys().filter(function (k) { return GAME_FILES.makers.indexOf(k.split('/')[0]) >= 0; }); }   // only shapes that are Grug's own
   function bought() { return sellable().filter(function (k) { return state.buy[k]; }); }
+  function files() { return bought().filter(function (k) { return find(k).maker.editor; }); }   // the ones that are real
   /* the browser keeps a code for 30 days, with the hour it was made for, and checks it against the table on every visit
      (the owner's call, December 24, 2026) */
   var KEEP = 30 * 24, KEYBOX = 'grug.packshack.license.v1', opened = 0, typed = '', wrong = false, table = null;   // opened: the hour of the code in use
@@ -150,14 +192,38 @@
   function until() { return new Date((opened + KEEP) * 3600000).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); }
   function fileName() { return (state.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-pack') + (state.edition === 'bedrock' ? '.mcpack' : '.zip'); }
 
+  /* ===== the real files, made in the maker's worker ===== */
+  function real(edition) { return keys().filter(function (k) { var m = find(k).maker; return m.editor && (!edition || m.editions.indexOf(edition) >= 0); }); }
+  var making = false;
+  /* job: 'pack' or 'models'. button shows how far it is. then(): the file is saved */
+  function make(job, list, name, button, then) {
+    if (making || !list.length) return; making = true;
+    var words = button.innerHTML, tell = function (i) { button.textContent = list.length > 1 ? 'Making ' + Math.min(i + 1, list.length) + ' of ' + list.length : 'Making it'; }, g = gameFor('java'), w;
+    var end = function (ok) { making = false; if (w) w.terminate(); button.innerHTML = words; button.removeAttribute('aria-busy'); if (ok) then(); else say('That didn\'t work. Try again.'); };
+    button.setAttribute('aria-busy', 'true'); tell(0);
+    try { w = new Worker(find(list[0]).maker.editor + 'worker.js'); } catch (e) { return end(false); }
+    w.onerror = function () { end(false); };
+    w.onmessage = function (e) {
+      var d = e.data; if (d.step) return tell(d.step); if (!d.zip) { if (window.console) console.error(d.err); return end(false); }
+      var url = URL.createObjectURL(new Blob([d.zip], { type: 'application/zip' })), a = document.createElement('a');
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000); end(true);
+    };
+    w.postMessage({ n: 1, job: job, list: list.map(function (k) { return { key: k.split('/')[1], item: state.items[k] }; }), name: state.name.trim(), format: g.format, version: g.v });
+  }
+  var MADE = 'grug.packshack.made';   // for this tab: the pack page was reached by making a file ('file'), or by trying the stand-ins ('standin')
+  function getPack(button, then) { make('pack', real(state.edition), fileName(), button, function () { tab(MADE, 'file'); then(); }); }
+
   /* the Minecraft version the pack is for: { v, format, what: the thing that needs a later one, or '' } */
   function gameFor(edition) {
     var g = { v: GAME[edition].v, format: GAME[edition].format, what: '' };
     keys().forEach(function (k) { var n = NEEDS[k.split('/')[0]]; if (n) g = { v: n[edition].v, format: n[edition].format, what: n.what }; });   // one entry today: with more, keep the latest version
     return g;
   }
+  function names(list) { return list.map(function (k) { return find(k).maker.name; }).filter(function (n, i, l) { return l.indexOf(n) === i; }).join(' and '); }
   function versionLine() {
     if (!state.edition) return '';
+    var not = real().filter(function (k) { return real(state.edition).indexOf(k) < 0; });
+    if (not.length) return '<p class="ps-version is-up" role="status">' + ic('desktop') + '<span><b>Only for Java right now</b>' + names(not) + ' can\'t be made for ' + (state.edition === 'bedrock' ? 'Bedrock' : 'Java') + ' yet.</span></p>';
     var g = gameFor(state.edition), name = state.edition === 'bedrock' ? 'Bedrock ' : 'Java ';
     if (!g.v) return '';
     return '<p class="ps-version' + (g.what ? ' is-up' : '') + '">' + ic(g.what ? 'shield' : 'checkmark') + '<span><b>For ' + name + g.v + '</b>' + (g.what ? g.what + ' isn\'t in older versions.' : '') + '</span></p>';
@@ -181,6 +247,7 @@
       : '<a class="g-btn g-btn--primary g-btn--lg" href="' + GAME_FILES.url + '" target="_blank" rel="noopener">' + ic('key') + 'Get it on itch.io</a>' +
         '<form class="ps-key" novalidate><label class="g-field-label" for="key">Have it already? Paste your code</label><div class="ps-key-row"><input class="g-input" id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="GRUG-XXXX-XXXX-XXXX" value="' + esc(typed) + '"' + (wrong ? ' aria-invalid="true" aria-describedby="key-no"' : '') + '>' +
         '<button class="g-btn g-btn--ink" type="submit">' + ic('unlock') + 'Unlock</button></div>' + (wrong ? '<p class="ps-key-no" id="key-no" role="alert">That code doesn\'t work. Copy a fresh one from your key file.</p>' : '') + '</form>') +
+      '<p class="ps-license">' + ic('cube') + '<span><b>.glb models that stand still</b>Moving effects are only in the Minecraft pack.</span></p>' +
       '<p class="ps-license">' + ic('checkmark') + '<span><b>You made them, so you can sell them</b>In your games, or as models on their own.</span></p>' +
       '<p class="ps-license">' + ic('person') + '<span><b>Credit required</b>Name Grug Digital in your game\'s credits.</span></p>' +
       '<p class="g-small ps-fine">Optional. Your Minecraft pack is free either way.' + (opened ? '' : ' Under 18? Ask a grown-up first.') + '</p></section>';
@@ -190,15 +257,15 @@
     var list = sellable(), all = bought().length === list.length;
     return '<section class="s-sec g-card ps-files" data-g-accent="blue"><div class="s-head"><h2 class="g-h3">Your game files</h2><button class="g-btn g-btn--sm" type="button" data-all="' + (all ? '' : 1) + '">' + (all ? 'Untick all' : 'Tick all') + '</button></div>' +
       '<ul class="ps-rows">' + list.map(function (k) {
-        var f = find(k), it = state.items[k];
-        return '<li><label class="ps-row"><span class="ps-thumb" data-g-accent="' + it.c + '">' + ic(f.piece[2]) + '</span>' +
+        var f = find(k);
+        return '<li><label class="ps-row">' + thumb(k) +
           '<span class="ps-row-name"><b>' + esc(f.piece[3]) + '</b><small>Unity, Unreal, Godot</small></span>' +
           '<input class="ps-check" type="checkbox" data-buy="' + k + '"' + (state.buy[k] ? ' checked' : '') + ' aria-label="' + esc(f.piece[3]) + ' game file"></label></li>';
       }).join('') + '</ul></section>';
   }
   function drawLicense() { put($('#add'), licenseSwitch()); put($('#price'), priceCard()); put($('#offer'), gameFiles()); }
   function finish() {
-    var ok = keys().length && state.edition;
+    var ok = keys().length && state.edition, none = ok && real().length === keys().length && !real(state.edition).length;   // nothing in it can be made for this Minecraft
     var game = function (id, icon, name, by) {
       return '<button type="button" class="ps-game" data-edition="' + id + '" aria-pressed="' + (state.edition === id) + '">' + ic(icon) + '<span><b>' + name + '</b><small>' + by + '</small></span></button>';
     };
@@ -207,17 +274,17 @@
       '<div class="ps-pay"><section class="g-card ps-get" aria-labelledby="h-game"><h2 class="g-field-label" id="h-game">Which Minecraft do you play?</h2><div class="ps-games">' +
       game('java', 'desktop', 'Java', 'PC, Mac and Linux') + game('bedrock', 'mobile_phone', 'Bedrock', 'phone, tablet, console, Windows') + '</div>' +
       versionLine() +
-      '<div class="ps-total"><span>Minecraft pack</span><b>Free</b></div>' +
+      (none ? '' : '<div class="ps-total"><span>Minecraft pack</span><b>Free</b></div>' +
       '<button class="g-btn g-btn--ink g-btn--lg" type="button" data-download' + (ok ? '' : ' disabled') + '>' + ic('arrow_down_to_bracket') + 'Download</button>' +
-      '<p class="g-small ps-file">' + (ok ? esc(fileName()) : '&nbsp;') + '</p><p class="ps-license">' + ic('controller') + '<span><b>Personal license</b>For playing and videos. Not for selling, or for use in other games.</span></p><div id="add"></div></section><div id="price"></div></div></div>' +
+      '<p class="g-small ps-file">' + (ok ? esc(fileName()) : '&nbsp;') + '</p>') + '<p class="ps-license">' + ic('controller') + '<span><b>Personal license</b>For playing and videos. Not for selling, or for use in other games.</span></p><div id="add"></div></section><div id="price"></div></div></div>' +
       '<div id="offer"></div>');
     drawLicense();
   }
   function done() {
-    var java = state.edition !== 'bedrock';
+    var java = state.edition !== 'bedrock', file = tab(MADE) === 'file', left = keys().filter(function (k) { return real(state.edition).indexOf(k) < 0; });
     put($('#done'), '<div class="g-grid"><div class="g-item is-wide" data-g-accent="lime"><div class="g-cover ps-hero">' + pat('star') + '<span class="g-cover-icon ps-icons">' + ic('backpack') + '</span><h1 class="g-cover-word">Pack ready</h1></div>' +
-      '<p class="g-title"><b>' + esc(fileName()) + '</b> <span class="g-by">for ' + (java ? 'Java' : 'Bedrock') + (gameFor(state.edition).v ? ' ' + gameFor(state.edition).v : '') + '</span></p>' + (PACK_READY ? '' : '<p class="ps-notice">Stand-in. No file was made.</p>') + '</div></div>' +
-      '<div class="s-row s-gap"><a class="g-btn" href="' + FINISH + '">' + ic('pencil') + 'Change it</a><button class="g-btn" type="button" data-new>' + ic('plus') + 'New pack</button></div>' +
+      '<p class="g-title"><b>' + esc(fileName()) + '</b> <span class="g-by">for ' + (java ? 'Java' : 'Bedrock') + (gameFor(state.edition).v ? ' ' + gameFor(state.edition).v : '') + '</span></p>' + (!file ? '<p class="ps-notice">Stand-in. No file was made.</p>' : left.length ? '<p class="ps-notice">Not in the file: ' + esc(left.map(function (k) { return find(k).piece[3]; }).join(', ')) + '</p>' : '') + '</div></div>' +
+      '<div class="s-row s-gap">' + (file ? '<button class="g-btn" type="button" data-again>' + ic('arrow_down_to_bracket') + 'Download again</button>' : '') + '<a class="g-btn" href="' + FINISH + '">' + ic('pencil') + 'Change it</a><button class="g-btn" type="button" data-new>' + ic('plus') + 'New pack</button></div>' +
       '<details class="g-card ps-where"><summary>Where does the file go?</summary><p>' + (java ? 'In Minecraft: Options, Resource Packs, Open Pack Folder. Drop it in there.' : 'Open the file. Minecraft adds it by itself.') + '</p></details>');
   }
 
@@ -227,7 +294,7 @@
     if (PAGE === 'category') category();
     else if (PAGE === 'maker' && usable(M)) bench();
     else if (PAGE === 'finish' && anyUsable) finish();
-    else if (PAGE === 'done') { if (anyUsable && keys().length && state.edition) done(); else location.replace(FINISH); }
+    else if (PAGE === 'done') { if (anyUsable && keys().length && state.edition && tab(MADE)) done(); else location.replace(FINISH); }
   }
 
   /* ===== My pack, over any page ===== */
@@ -276,7 +343,11 @@
     if ('openPack' in d) return openPack(t);
     if ('closePack' in d) return closePack();
     if (d.remove) return remove(d.remove);
-    if ('files' in d) { readKey(); if (!opened) return drawLicense(); return say('Stand-in. No files were made.'); }
+    if ('files' in d) {
+      readKey(); if (!opened) return drawLicense();
+      if (!files().length) return say('Stand-in. No files were made.');
+      return make('models', files(), fileName().replace(/\.[a-z]+$/, '') + '-game-files.zip', t, function () { say('Saved'); });
+    }
     if ('all' in d) { state.buy = {}; if (d.all) sellable().forEach(function (k) { state.buy[k] = 1; }); save(); drawLicense(); return focus('[data-all]'); }
     if (d.set) {
       if (d.set === 'piece') { load(d.value); try { history.replaceState(null, '', '#' + d.value); } catch (x) {} }
@@ -288,7 +359,11 @@
       save(); bench(); say(had ? 'Saved' : 'Added'); return focus('.ps-do .g-btn');
     }
     if (d.edition) { state.edition = d.edition; save(); finish(); return focus('[data-edition="' + d.edition + '"]'); }
-    if ('download' in d) { location.href = DONE; return; }   // the pack builder goes here (PACK_READY)
+    if ('download' in d) {
+      if (!real(state.edition).length) { tab(MADE, 'standin'); location.href = DONE; return; }
+      return getPack(t, function () { setTimeout(function () { location.href = DONE; }, 1200); });   // the browser takes the file first
+    }
+    if ('again' in d) return getPack(t, function () { say('Saved'); });
     if ('new' in d) { state.name = ''; state.items = {}; state.buy = {}; state.lic = false; save(); location.href = HOME; }
   });
   document.addEventListener('submit', function (e) {
@@ -320,7 +395,7 @@
       if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
     }
   });
-  window.addEventListener('hashchange', function () { if (draft) { load(location.hash.slice(1)); if (drawer && !drawer.hidden) closePack(); bench(); } });   // Edit, for a piece of the maker you are on
+  window.addEventListener('hashchange', function () { if (M && M.editor) return; if (draft) { load(location.hash.slice(1)); if (drawer && !drawer.hidden) closePack(); bench(); } });   // Edit, for a piece of the maker you are on
   function again() { read(); if (PAGE === 'finish') readKey(); if (draft && !state.items[draft.key]) load(draft.key.split('/')[1]); if (drawer && !drawer.hidden) drawPack(); draw(); }
   window.addEventListener('pageshow', function (e) { if (e.persisted) again(); });   // Back, to a page the browser kept as it was
   window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === KEYBOX) again(); });   // the pack changed in another tab

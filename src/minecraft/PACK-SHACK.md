@@ -1,8 +1,8 @@
 # Pack Shack (`/pack-shack/`)
 
 Where people make a resource pack for Minecraft: they browse, pick, change it, and download one free pack that holds only
-what they changed. The owner approved the look and the flow on December 24, 2026. **The makers and the download are
-stand-ins**: he asked for the site first and the tools later.
+what they changed. The owner approved the look and the flow on December 24, 2026. **Swords and tools is a real maker with real
+downloads** (`src/minecraft/tool-maker/README.md`). The other twelve are stand-ins until their tools are made.
 
 | File | What it is |
 | --- | --- |
@@ -10,6 +10,7 @@ stand-ins**: he asked for the site first and the tools later.
 | `src/minecraft/pack_shack.py` | Writes every page, their titles and descriptions (`WORDS`), the pack ads (`SHOP`) and the sitemap. |
 | `static/pack-shack/shack.js` | What depends on the visitor: My pack, the maker bench, the finish page, the code box. |
 | `static/pack-shack/shack.css` | The section's own layout, on top of `static/grug/`. |
+| `static/pack-shack/tools/` | The swords and tools maker, built from `src/minecraft/tool-maker/`. Loaded on its own page, and its worker on the finish page. |
 | `static/pack-shack/codes.js`, `license-table.js` | The commercial license's code check. Loaded on `/pack-shack/finish/` only. |
 
 `python3 src/minecraft/pack_shack.py` rewrites the pages, their search tags and the sitemap. Never edit the pages by hand.
@@ -24,9 +25,14 @@ Run it after changing `data.js`, the home page's footer or `static/itch-assets.j
 - Every page is `noindex` and out of the sitemap until it works. A ready maker opens its own page, its category and the
   front page to search; the script does it. `/finish/` and `/done/` are a visitor's own pack and stay out.
 
-**When a maker works:** put its real editor in `bench()` in `shack.js` (it draws in `#bench` and saves in
-`state.items['maker/piece']`), build the pack where `data-download` is handled, set `PACK_READY = true` and the maker's
-`ready: true`, run the script, change "(coming soon)" on `/directory/`, and move Pack Shack to the top of the menu.
+- A stand-in never ends up in a real download: the "Pack ready" page names what was left out.
+
+**When a maker works:** give it `editor` (the folder of its built files) and `editions` in `data.js`. `shack.js` then loads its
+`maker.js` into `#bench` and starts its `worker.js` for the downloads: do as `tool-maker/` does (`window.PackShack`, and the worker's
+`pack` and `models` jobs). A second one needs `make()` in `shack.js` to merge the files of two workers into one zip: today there is one.
+
+**To release a maker:** `PACK_READY = true` and `ready: true` on the maker in `data.js`, run `python3 src/minecraft/pack_shack.py`, and change
+"(coming soon)" on `/directory/`. The commercial license has a switch of its own (`GAME_FILES.ready`), for when its itch.io page is public.
 
 ## Which Minecraft a pack is for
 

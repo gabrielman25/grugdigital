@@ -1,0 +1,21 @@
+// Checks what the page would give a visitor, for every design and some random tools: node checks.mjs [random tools of each kind, 6] (about a minute)
+//   the resource pack: the pack code's own rules (gen/check.mjs), from the finished zip
+//   the game files: the Khronos glTF validator, one mesh and material, a sensible size, the hand on the grip
+import os from 'node:os'; import { Worker, isMainThread, parentPort } from 'node:worker_threads'; import { fileURLToPath, pathToFileURL } from 'node:url'; import esbuild from 'esbuild'; import path from 'node:path'; import fs from 'node:fs'; import { unzipSync } from 'fflate'; import validator from 'gltf-validator'; import { check } from './gen/check.mjs';
+const here = path.dirname(fileURLToPath(import.meta.url));
+if (isMainThread) {
+  const more = +process.argv[2] || 6, tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'tool-checks-')), 'kit.mjs');
+  await esbuild.build({ stdin: { contents: "export * from './page/packs.js'; export * from './page/items.js'; export { STYLES, SPEC, random, Rng, defaults } from './gen/index.js';", resolveDir: here }, bundle: true, format: 'esm', platform: 'node', outfile: tmp, loader: { '.md': 'text' }, logLevel: 'error' });
+  const { STYLES, SPEC, clean } = await import(pathToFileURL(tmp)), jobs = Object.keys(SPEC).flatMap(t => [...Object.keys(STYLES[t]).flatMap(style => [8, 16].map(density => ({ t, style, density }))), ...Array.from({ length: more }, (_, i) => ({ t, seed: 'check' + i, density: 8 }))]), bad = [], all = jobs.length; let n = all, big = 0, small = 9;
+  // what a broken or tampered pack in the browser turns into
+  for (const t of Object.keys(SPEC)) { const c = clean({ t, params: { gem: '<b>', grip: 7, length: 1e9, letters: 'zzz', sway: 'x' }, effect: { type: 'nope', color: 'red' }, look: { density: 99 } }); if (JSON.stringify(clean(c)) !== JSON.stringify(c)) bad.push(t + ': clean() is not steady'); } if (clean({ t: 'spoon' })) bad.push('an unknown kind came through');
+  await new Promise((ok, no) => { for (let i = 0; i < os.cpus().length; i++) { const w = new Worker(fileURLToPath(import.meta.url), { argv: [tmp] }); w.on('error', no); w.on('message', m => { if (m) { bad.push(...m.bad); big = Math.max(big, m.tall); small = Math.min(small, m.tall); if (!--n) ok(); } jobs.length ? w.postMessage(jobs.shift()) : w.terminate(); }); } });
+  console.log(`${all} tools, ${small.toFixed(2)} to ${big.toFixed(2)} m as models`); console.log(bad.length ? 'PROBLEMS\n' + bad.slice(0, 40).join('\n') : 'no problems'); process.exit(bad.length ? 1 : 0);
+} else {
+  const K = await import(pathToFileURL(process.argv[2]));
+  parentPort.on('message', async j => { const bad = [], id = `${j.t} ${j.style || j.seed} x${j.density}`, S = K.STYLES[j.t][j.style], r = S ? null : K.random(j.t, new K.Rng(j.seed)), item = { t: j.t, name: S?.name || 'Random', made: 'A1', style: j.style || r.style, params: { ...K.defaults(j.t), ...(S || r).params }, effect: { strength: 1, time: 2, ...(S || r).effect }, look: { ...K.LOOK, density: j.density } }, list = [{ key: 'diamond_' + K.itemOf(j.t), item }]; let tall = 1;
+    try { const c = check(unzipSync(K.zip(K.pack({ list, name: 'Checks' })))); bad.push(...c.bad.map(b => `${id}: ${b}`));
+      const Z = unzipSync(K.zip(K.models({ list }))), k = Object.keys(Z).find(k => k.endsWith('.glb')), v = await validator.validateBytes(Z[k]); if (v.issues.numErrors || v.issues.numWarnings) bad.push(`${id}: ${JSON.stringify(v.issues.messages.slice(0, 3))}`); if (v.info.drawCallCount !== 1 || v.info.materialCount !== 1) bad.push(`${id}: more than one mesh or material`);
+      const b = Z[k], D = new DataView(b.buffer, b.byteOffset), J = JSON.parse(new TextDecoder().decode(b.subarray(20, 20 + D.getUint32(12, true)))), { min, max } = J.accessors[0]; tall = max[1] - min[1]; if (tall < .5 || tall > 2.6) bad.push(`${id}: ${tall} m tall`); if (min[1] > -.02 || max[1] < tall * .4 || min[0] > .06 || max[0] < -.06) bad.push(`${id}: the hand is off the grip, ${min} to ${max}`); if (!Z['README.md'] || !Z['ABOUT-THE-MODELS.txt']) bad.push(`${id}: no README`);
+    } catch (e) { bad.push(`${id}: ${e.message}`); } parentPort.postMessage({ bad, tall }); }); parentPort.postMessage(null);
+}

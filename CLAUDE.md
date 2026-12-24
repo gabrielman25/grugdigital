@@ -19,7 +19,7 @@ unasked.
 | `/gold/` | Grug Gold: the offer, Join on Gumroad, and the box where a member types their licence key | purple |
 | `/wallet/` | the name, the PIN, the Pearls and Gold status, all in this browser | yellow |
 | `/toolbox/` | the tools, each with a picture, in two sections: **Character Studio** (blocky avatar, Minecraft skin, Import from Roblox: three doors into the one editor) and **Game engines** (Grug 3D 4 and Grug 3D Chroma, on itch.io). The owner left Icon Studio and Liminal out. (`tools/` is a legacy address, so the page is `toolbox/`) | blue |
-| `/pack-shack/` | **Pack Shack**: make a resource pack for Minecraft (front, five categories, thirteen makers, the finish page). The makers are **coming soon** stand-ins: read `src/minecraft/PACK-SHACK.md` | orange |
+| `/pack-shack/` | **Pack Shack**: make a resource pack for Minecraft (front, five categories, thirteen makers, the finish page). **Swords and tools** is a real maker (`src/minecraft/tool-maker/`), the others are stand-ins: read `src/minecraft/PACK-SHACK.md` | orange |
 | `/studio/` | the Character Studio's start page: "What do you want to make?" and the three makers | (none) |
 
 - **`static/grug/grug.css` and `grug.js` are the brand kit**, written by `python3 src/brand/build.py` (fonts, tokens,

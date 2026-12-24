@@ -93,3 +93,14 @@ desktop
 mobile_phone
 swords
 tree
+# Pack Shack: the swords and tools maker (src/minecraft/tool-maker/)
+sledgehammer
+dice
+arrow_uturn_up_left
+arrows_clockwise
+hand
+person_body
+grid_fine
+expand
+pause
+pipette
