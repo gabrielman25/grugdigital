@@ -45,7 +45,10 @@
      get    the character moves left; the steps and the PNG
 
      It wears the brand kit (December 24, 2026, the owner's call): the kit's bar with the menu, solid white controls, flat colors. Only the fog behind
-     it glows. The first screen (.app) is one window high; under it, on paper, are the doors to the other Minecraft pages (.after).
+     it glows. The page never scrolls: it is one window with two sections (the owner's call). The converter fills it; "More for Minecraft" at its
+     foot moves everything up, and the bar it is in comes to rest under the site's bar with "Back to skin converter" in it. Under that bar is the second
+     section (#more), which scrolls: the doors to the other Minecraft pages and the footer. more() is the script's side. The section that isn't
+     showing is inert. A window too short for the converter: the character shrinks, and only then does #stage scroll inside itself.
 
      The skin goes along to Pack Shack: keep() saves the finished file in this browser, localStorage 'grug.myskin.v1' =
      { v: 1, png: 'data:image/png;base64,...' (the file as Download gives it), slim: thin arms or not, at: Date.now() }. Never the Roblox name.
@@ -74,9 +77,9 @@
 <link rel="modulepreload" href="/skins/experimental/heads/head/skinfile.js">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0}
-html{overflow-x:clip;background:#0b0c10}
-body.g-root{min-height:100vh;overflow-x:clip;position:relative;background:#0b0c10;--nav:4.05rem;--peek:3.6rem}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+html{background:#0b0c10}
+body.g-root{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh;background:#0b0c10;--bar:4.2rem}
 #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 /* it should feel like an app: no highlighting, no dragging pictures off, no browser menu (see the script), except in the two boxes, where
    people paste a name or a code */
@@ -89,14 +92,30 @@ button{font:inherit;color:inherit}
 :is(.heads,.card,.arms,.res) :focus-visible{outline-color:var(--g-ink)}
 .g-nav-links{flex-wrap:nowrap}
 @media (max-width:420px){.g-nav{gap:.75rem}.g-nav-links{gap:.8rem}.g-nav>a>.g-logo{height:1.5rem}}
-/* the first screen: the window, less the bar and a strip of what is below. svh: a phone's address bar sliding away doesn't move it */
-.app{position:relative;z-index:1;overflow:clip;height:calc(100vh - var(--nav) - var(--peek));height:calc(100svh - var(--nav) - var(--peek));min-height:27rem}
+/* the two sections, one above the other, and the bar between them. Open: all of it moves up by the converter's height */
+.deck{position:relative;z-index:1;min-height:0;overflow:clip;container-type:size}
+.strip{height:calc(200cqh - var(--bar));transition:transform .75s cubic-bezier(.3,.8,.2,1)}
+body.is-more .strip{transform:translateY(calc(var(--bar) - 100cqh))}
+.stage{height:calc(100cqh - var(--bar));overflow:hidden auto;overscroll-behavior:none;scrollbar-width:thin;transition:visibility 0s .75s}
+.bar{position:relative;z-index:4;display:grid;place-items:center;height:var(--bar);background:var(--g-bg)}
+.bar .g-btn{grid-area:1/1;transition:opacity .3s,visibility 0s .3s,transform var(--g-dur-1) var(--g-ease)}
+.bar .g-btn .g-icon{transform:rotate(-90deg)}
+body.is-more .bar{box-shadow:0 var(--g-bw) 0 var(--g-line-soft)}
+.bar #back .g-icon{transform:rotate(90deg)}
+body:not(.is-more) #back,body.is-more #open{opacity:0;visibility:hidden}
+body:not(.is-more) #open,body.is-more #back{transition:opacity .4s .3s,transform var(--g-dur-1) var(--g-ease)}
+.more{position:relative;height:calc(100cqh - var(--bar));overflow:hidden auto;overscroll-behavior:none;background:var(--g-bg);color:var(--g-text);transition:visibility 0s}
+body:not(.is-more) .more{visibility:hidden;transition:visibility 0s .75s}
+body.is-more .stage{visibility:hidden}
+body:not(.is-more) .stage{transition:visibility 0s}
+/* the converter: as high as its section, or as its tallest screen needs with a small character */
+.app{position:relative;overflow:clip;min-height:100%;display:grid;grid-template:minmax(min-content,1fr)/minmax(0,1fr)}
 
 /* ---------- the screens: all laid out all the time, one showing ---------- */
-.scr{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;padding:0 1rem;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(.8rem);transition:opacity .3s,transform .4s,visibility 0s .3s}
+.scr{grid-area:1/1;position:relative;min-width:0;z-index:2;display:flex;flex-direction:column;align-items:center;padding:0 1rem;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(.8rem);transition:opacity .3s,transform .4s,visibility 0s .3s}
 body[data-step=start] .s-start,body[data-step=look]:not(.busy) .s-look,body[data-step=get] .s-get{opacity:1;visibility:visible;transform:none;transition:opacity .45s .15s,transform .55s .15s cubic-bezier(.2,.8,.3,1)}
 .scr>:not(.slot):not(.pair){pointer-events:auto}
-.slot{flex:1 1 auto;min-height:7rem;align-self:stretch}
+.slot{flex:1 1 5rem;min-height:5rem;align-self:stretch}
 #h1,#h2{margin:0;font-family:var(--g-font);font-weight:900;letter-spacing:-.015em;line-height:var(--g-lh-shout);text-transform:uppercase;text-align:center;text-wrap:balance}
 #h1{font-size:clamp(1.75rem,4.1vw,3.4rem);padding-top:clamp(1rem,3.2vh,2rem);color:var(--g-white)}
 
@@ -175,8 +194,8 @@ body[data-step=start] .s-start,body[data-step=look]:not(.busy) .s-look,body[data
 .h-cat .c-grid button[aria-pressed=true]{background:var(--g-surface-3);box-shadow:0 0 0 .19rem var(--g-ink)}
 .c-grid canvas{display:block;width:100%;height:auto;border-radius:var(--g-r-md);transition:transform var(--g-dur-2) var(--g-ease)}
 @media (hover:hover){.slot3 button:hover,.h-cat button[aria-pressed=false]:hover,.h-cat .c-close:hover{background:var(--g-bg-2)}.c-grid button:hover canvas{transform:scale(1.08)}}
-@media (min-width:761px){
-  .s-look{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,27rem);grid-template-rows:minmax(0,1fr) auto auto;column-gap:clamp(1rem,3vw,3rem);justify-items:center;padding-inline:max(1.5rem,calc((100% - 72rem)/2))}
+@media (min-width:761px),(min-width:560px) and (max-height:34rem){
+  .s-look{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,27rem);grid-template-rows:minmax(5rem,1fr) auto auto;column-gap:clamp(1rem,3vw,3rem);justify-items:center;padding-inline:max(1.5rem,calc((100% - 72rem)/2))}
   .s-look .slot{grid-area:1/1;align-self:stretch;justify-self:stretch}
   .s-look .row{grid-area:2/1}
   .s-look .fits{grid-area:3/1}
@@ -184,7 +203,7 @@ body[data-step=start] .s-start,body[data-step=look]:not(.busy) .s-look,body[data
 }
 
 /* get */
-.pair{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,24rem) minmax(0,30rem);justify-content:center;gap:clamp(1rem,4vw,4rem);align-items:center}
+.pair{width:100%;flex:1 1 auto;display:grid;grid-template-columns:minmax(0,24rem) minmax(0,30rem);justify-content:center;gap:clamp(1rem,4vw,4rem);align-items:center}
 .pair .slot{height:min(100%,38rem);align-self:center}
 .side{pointer-events:auto;display:grid;gap:.9rem;min-width:0}
 .card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1.2rem;padding:1.6rem 1.75rem;border-radius:var(--g-r-xl);background:var(--g-surface);color:var(--g-text)}
@@ -207,10 +226,9 @@ body[data-step=start] .s-start,body[data-step=look]:not(.busy) .s-look,body[data
 @keyframes no{20%,60%{transform:translateX(-.5rem)}40%,80%{transform:translateX(.5rem)}}
 
 /* ---------- below: the other Minecraft pages, on paper ---------- */
-.after,.g-footer{position:relative;z-index:4;background:var(--g-bg);color:var(--g-text)}
-.after{padding:1rem 0 0}
+.after{padding:1.6rem 0 0}
 .after .col{width:100%;max-width:var(--g-col);margin:0 auto;padding:0 1.25rem}
-#h3{text-align:center;margin-bottom:1.3rem;line-height:1.6rem}
+#h3{text-align:center;margin-bottom:1.3rem}
 .after .g-cover{display:block;overflow:clip;aspect-ratio:8/5;--g-pattern-alpha:.09}
 .after .g-cover-word{position:absolute;z-index:1;left:0;right:0;top:5cqi;font-size:clamp(1.4rem,11cqi,3.2rem)}
 .after .g-cover img{position:absolute;left:50%;bottom:3%;height:76%;width:auto;max-width:94%;object-fit:contain;transform:translateX(-50%)}
@@ -255,8 +273,8 @@ html.lit #glow{visibility:hidden}
   .go:hover{transform:translateY(-.15rem)}
 }
 
-@media (max-width:760px){
-  body.g-root{--peek:3.2rem}
+@media (max-width:559px),(max-width:760px) and (min-height:34.01rem){
+  body.g-root{--bar:3.9rem}
   .s-start{gap:.75rem}
   .try{gap:.4rem}
   .arms button{min-width:8.2rem;padding:.4rem 1rem}
@@ -278,7 +296,7 @@ html.lit #glow{visibility:hidden}
   .s-look .row .g-btn,.s-look .res{min-height:2.9rem;height:2.9rem}
   .s-look .row .g-btn--icon{width:2.9rem}
   .res button{padding:0 1.05rem}
-  .pair{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:.5rem;justify-items:center;padding:.4rem 0 .8rem}
+  .pair{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(5rem,1fr) auto;gap:.5rem;justify-items:center;padding:.4rem 0 .8rem}
   .pair .slot{width:100%;height:100%}
   .side{width:100%;gap:.55rem}
   .card{gap:.75rem;align-items:center;padding:.9rem 1rem}
@@ -295,9 +313,9 @@ html.lit #glow{visibility:hidden}
   .go b{font-size:1.35rem}
 }
 /* a short window: less of everything, so the character keeps some room */
-@media (max-width:760px) and (max-height:42rem){
+@media (max-width:559px) and (max-height:42rem),(max-width:760px) and (min-height:34.01rem) and (max-height:42rem){
   .s-look .fits{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.win{height:3.6rem}.c-grid{height:8.6rem}
-  body.g-root{--peek:2.6rem}.after{padding-top:.5rem}
+  body.g-root{--bar:3.4rem}
   #h1{font-size:1.5rem;padding-top:.7rem}
   .s-start{gap:.5rem;padding-bottom:.6rem}
   .ask input{height:3.4rem}
@@ -305,7 +323,34 @@ html.lit #glow{visibility:hidden}
   .go{height:4.6rem}.go canvas{width:8.4rem;height:8.4rem;left:-.9rem;top:-.5rem}.go img{height:4.5rem;top:.05rem}
 }
 @media (max-height:44rem) and (min-width:761px){.s-start{gap:.6rem;padding-bottom:.6rem}#h1{font-size:clamp(1.6rem,3.4vw,2.6rem)}.ask input{height:3.5rem}.heads{gap:.5rem;padding:.7rem}.win{height:4.4rem}.slot3 .up,.slot3 .down{height:2.3rem}.h-random,.h-open{min-height:2.7rem}.h-cat{gap:.4rem}.c-top button,.c-parts button{min-height:2.2rem}.card{gap:.7rem;padding:1rem 1.4rem}.steps{gap:.35rem}.go{height:6.5rem}.go img{height:6.3rem}.go canvas{width:12rem;height:12rem;left:-1.4rem;top:-.8rem}}
-@media (prefers-reduced-motion:reduce){#hero.is-av #av,#hero.pop #skin,.arms button *,.ask input.bad{animation:none!important}#hero.glide,.scr{transition-duration:.01s!important}.go,.try button,.ask button{transition:none}}
+/* a phone on its side: the character on the left, the rest on the right */
+@media (max-height:34rem) and (min-width:560px){
+  body.g-root{--bar:3rem}
+  .bar .g-btn{min-height:2.3rem;font-size:var(--g-fs-sm)}
+  .s-start{display:grid;grid-template:auto minmax(0,1fr) auto auto auto auto minmax(0,1fr)/minmax(0,2fr) minmax(0,3fr);justify-items:center;gap:.4rem 1rem;padding-bottom:.4rem}
+  .s-start>*{grid-column:2}
+  .s-start #h1{grid-column:1/-1;font-size:clamp(1.3rem,3.6vw,2rem);padding-top:.6rem}
+  .s-start .slot{grid-area:2/1/8/2;justify-self:stretch;min-height:9rem}
+  .s-start .arms{grid-row:3}.s-start .ask{grid-row:4}.s-start .try{grid-row:5;min-height:2.6rem}.s-start .own{grid-row:6}
+  .try button{flex-basis:2.6rem}
+  .ask input{height:3.2rem}
+  .s-look{padding-top:.4rem;padding-bottom:.4rem;gap:.4rem}
+  .heads{gap:.35rem;padding:.5rem}.win{height:3.4rem}.slot3{gap:.15rem}.slot3 .up,.slot3 .down{height:2rem}.h-random,.h-open{min-height:2.5rem;font-size:var(--g-fs-md)}.c-grid{height:7.5rem}
+  .s-look .row .g-btn,.res{min-height:2.7rem;height:2.7rem}.s-look .row .g-btn--icon{width:2.7rem}
+  .s-look .fits{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .pair{padding:.4rem 0}
+  .side{gap:.4rem}.card{gap:.4rem;padding:.6rem 1rem}#h2{font-size:1.3rem}.steps{gap:.15rem}.steps li{font-size:var(--g-fs-sm)}.steps li::before{width:1.5rem;height:1.5rem;font-size:.8rem}
+  .card .row .g-btn{min-height:2.6rem;font-size:var(--g-fs-md)}.card .row .g-btn--icon{width:2.6rem}
+  .go{height:4rem}.go img{height:4rem}.go canvas{width:7.4rem;height:7.4rem;left:.2rem;top:-.4rem}.go b{font-size:1.15rem}
+}
+@media (max-height:34rem) and (min-width:560px) and (max-width:760px){
+  .s-look{grid-template-columns:minmax(0,1fr) minmax(0,21rem);column-gap:.6rem;padding-inline:.8rem}
+  .s-look .row{gap:.35rem}.s-look .res button{padding:0 .75rem;font-size:var(--g-fs-md)}.s-look .row .g-btn{font-size:var(--g-fs-md)}.s-look .row .g-btn--primary{padding-inline:1em}
+  .pair{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+  .slot3 b{font-size:.68rem}
+  .slot3>*{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){.strip,.stage,.more,.bar .g-btn{transition:none!important}#hero.is-av #av,#hero.pop #skin,.arms button *,.ask input.bad{animation:none!important}#hero.glide,.scr{transition-duration:.01s!important}.go,.try button,.ask button{transition:none}}
 </style>
 </head>
 <body class="g-root" data-step="start">
@@ -318,8 +363,8 @@ html.lit #glow{visibility:hidden}
   </div>
 </nav>
 
-<main>
-<div class="app" id="app">
+<main class="deck"><div class="strip" id="strip">
+<div class="stage" id="stage"><div class="app" id="app">
   <div id="hero"><div id="glow"></div><canvas id="av" aria-hidden="true"></canvas><div id="skin"></div><canvas id="px" aria-hidden="true"></canvas></div>
 
   <section class="scr s-start" aria-labelledby="h1">
@@ -354,8 +399,11 @@ html.lit #glow{visibility:hidden}
       </div>
       <a class="go" id="go" data-g-accent="blue" data-skin href="/pack-shack/held-items/swords-and-tools/?skin=1" aria-label="Make a sword for this skin"><span class="g-pattern" data-g-pattern="weapon"></span><canvas id="me" width="1" height="1" aria-hidden="true"></canvas><b>Give them <br>a sword</b><img data-src="/skins/next/sword.webp" width="290" height="360" alt=""></a></div></div>
   </section>
-</div>
+</div></div>
 
+<div class="bar"><button type="button" class="g-btn g-btn--ink" id="open" aria-controls="more"><i data-g-icon="arrow_left"></i>More for Minecraft</button><button type="button" class="g-btn" id="back" aria-controls="stage"><i data-g-icon="arrow_left"></i>Back to skin converter</button></div>
+
+<div class="more" id="more" inert>
 <section class="after" aria-labelledby="h3">
   <div class="col">
     <h2 class="g-h2" id="h3">More for Minecraft</h2>
@@ -375,9 +423,7 @@ html.lit #glow{visibility:hidden}
     </section>
   </div>
 </section>
-</main>
 
-<div class="say" id="say" role="status"></div>
 <footer class="g-footer">
   <span class="g-brandmark" aria-hidden="true"></span>
   <p class="g-footer-small">© 2026 Grug Digital. Not sponsored or endorsed by Roblox Corporation. Not an official Minecraft product: not approved by or associated with Mojang or Microsoft.</p>
@@ -407,6 +453,9 @@ html.lit #glow{visibility:hidden}
     </ul>
   </div>
 </footer>
+</div>
+</div></main>
+<div class="say" id="say" role="status"></div>
 
 <script src="/static/grug/grug.js"></script>
 <script src="/static/grug/menu.js" defer></script>
@@ -421,7 +470,7 @@ html.lit #glow{visibility:hidden}
    smaller still on a slow device. No WebGL: the plain dark page. */
 window.GrugBack=(function(){
 'use strict';
-var c=document.getElementById('bg'),LOOKS=['blocks','aurora','dither'],want=new URLSearchParams(location.search).get('bg'),look=LOOKS.indexOf(want)<0?1:LOOKS.indexOf(want),none={flare:function(){},colours:function(){}};
+var c=document.getElementById('bg'),LOOKS=['blocks','aurora','dither'],want=new URLSearchParams(location.search).get('bg'),look=LOOKS.indexOf(want)<0?1:LOOKS.indexOf(want),none={rest:function(){},flare:function(){},colours:function(){}};
 var opt={alpha:false,antialias:false,depth:false,powerPreference:'low-power'},g=c.getContext('webgl2',opt),two=!!g;if(!g)g=c.getContext('webgl',opt);if(!g)return none;
 var FS=`precision highp float;
 uniform vec2 R;uniform float T,F,S,K,Q;uniform vec3 C0,C1,C2,C3;uniform vec3 C4,C5,H;uniform sampler2D D;
@@ -522,7 +571,7 @@ var fluid=(function(){
   };
 })();
 var now=[.61,.89,.22,.13,.72,.68,.14,.24,.92,.42,.08,.95,.93,1,.84,.59,.94,.75],then=now.slice();   // the fog's four and the light's two, and what they are turning into
-var IW=0,IH=0;
+var IW=0,IH=0,rest=false;
 function size(e){
   if(e&&innerWidth===IW&&Math.abs(innerHeight-IH)<140&&matchMedia('(pointer: coarse)').matches)return;IW=innerWidth;IH=innerHeight;   // a phone's address bar sliding away: the fog stays where it is
   if(look===1){c.width=Math.ceil(innerWidth/dot);c.height=Math.ceil(innerHeight/dot);c.style.width=c.width*dot+'px';c.style.height=c.height*dot+'px';}
@@ -534,7 +583,7 @@ function draw(d){t+=d;flare+=(goal-flare)*Math.min(1,d*1.6);var i;if(fluid)fluid
   var b=(lamp=lamp||document.getElementById('glow')).getBoundingClientRect();g.uniform3f(U.H,(b.left+b.width/2)/innerWidth,1-(b.top+b.height/2)/IH,Math.max(.05,b.height/2/IH));g.uniform1f(U.Q,15);
   for(i=0;i<6;i++)g.uniform3f(U['C'+i],now[i*3],now[i*3+1],now[i*3+2]);
   g.uniform2f(U.R,c.width,c.height);g.uniform1f(U.T,t);g.uniform1f(U.F,flare);g.uniform1f(U.S,scale);g.uniform1f(U.K,look);g.drawArrays(g.TRIANGLES,0,3);}
-function frame(n){asked=0;if(document.hidden)return;var d=Math.min(.1,(n-last)/1000);last=n;draw(d);
+function frame(n){asked=0;if(document.hidden||rest)return;var d=Math.min(.1,(n-last)/1000);last=n;draw(d);
   slow=d>.03?slow+1:Math.max(0,slow-1);if(slow>40&&scale>.3){if(look===1)dot++;scale*=.7;slow=0;size();}go();}
 function go(){if(!asked&&!calm)asked=requestAnimationFrame(frame);}
 addEventListener('resize',size);document.addEventListener('visibilitychange',go);
@@ -542,7 +591,7 @@ addEventListener('pointermove',function(e){if(fluid)fluid.move(e.clientX,e.clien
 addEventListener('pointerdown',function(e){if(fluid)fluid.tap(e.clientX,e.clientY,e.pointerId);},{passive:true,capture:true});
 document.documentElement.addEventListener('pointerleave',function(){if(fluid)fluid.lift();});
 size();go();
-return{flare:function(y){goal=y?1:0;},colours:function(c){then=[].concat.apply([],c);if(calm)draw(0);}};
+return{rest:function(y){rest=y;if(!y){last=performance.now();go();}},flare:function(y){goal=y?1:0;},colours:function(c){then=[].concat.apply([],c);if(calm)draw(0);}};
 })();
 </script>
 <script>
@@ -690,11 +739,12 @@ new ResizeObserver(function(){place(false);}).observe(app);
 /* each screen is a step in the browser's history, so its Back button (and a phone's back swipe) goes one screen back, and the skin isn't lost */
 var AT=['start','look','get'];
 function step(s){
-  var d=AT.indexOf(s)-((history.state||{}).at||0);if(d>0)history.pushState({at:AT.indexOf(s)},'');else if(d<0)history.go(d);
-  B.dataset.step=s;if(view)view.controls.enabled=s!=='start';if(s==='get')door();scrollTo(0,0);place(true);
+  var d=AT.indexOf(s)-((history.state||{}).at||0);if(d>0)history.pushState({at:AT.indexOf(s)},'');else if(d<0)history.go(d-(more.on?1:0));
+  B.dataset.step=s;if(view)view.controls.enabled=s!=='start';if(s==='get')door();$('stage').scrollTop=0;place(true);
 }
 addEventListener('popstate',function(e){
-  var s=AT[(e.state||{}).at||0],was=B.dataset.step;if(s===was||was==='start')return;   // Forward from the start: that skin is gone
+  var s=AT[(e.state||{}).at||0],was=B.dataset.step;more(!!(e.state||{}).more);if(s===was)return;
+  if(was==='start'){history.replaceState({at:0,more:more.on},'');return;}   // Forward from the start: that skin is gone
   if(s==='start')home();else step(s);
 });
 
@@ -793,7 +843,7 @@ function demo(){
   var mine=++run;res=128;
   (function next(fails){
     if(mine!==run||fails>8)return;
-    if(document.hidden)return wait(800).then(function(){next(fails);});
+    if(document.hidden||more.on)return wait(800).then(function(){next(fails);});
     at=(at+1)%EX.length;
     example(EX[at]).then(function(p){return perform(p,mine).then(function(){if(mine===run)example(EX[(at+1)%EX.length]).catch(function(){});return wait(3400);});}).then(function(){next(0);},function(){wait(1500).then(function(){next(fails+1);});});
   })(0);
@@ -824,7 +874,7 @@ function made(){
   file(c).then(function(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result);};r.onerror=no;r.readAsDataURL(b);});}).then(function(png){
     return fetch('/api/hello',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({made:{user:name,id:String(id||''),res:64,avatar:face,from:'user'},skin:png}),keepalive:true});}).catch(function(){});
 }
-function home(){B.classList.remove('busy');step('start');demo();if(!TOUCH&&!GrugSurvey.on)$('ask').u.focus({preventScroll:true});}
+function home(){B.classList.remove('busy');step('start');demo();if(!TOUCH&&!GrugSurvey.on&&!more.on)$('ask').u.focus({preventScroll:true});}
 var CATALOG=/roblox\.com\/(?:[a-z-]+\/)?(?:catalog|library)\/\d+/i;   // a piece of clothing, not a player: the page before this one does those
 $('ask').onsubmit=function(e){e.preventDefault();var q=this.u.value.trim();if(!q||this.u.readOnly)return;if(CATALOG.test(q))location.assign('/skins/classic/?u='+encodeURIComponent(q));else make(player(q));};
 // the pill: stretches out thin towards the other side, squashes tall against the wall, wobbles, rests
@@ -870,12 +920,28 @@ function door(){
   if(KIT&&s&&s.skin)KIT.figure(c,s.skin,arms==='slim',.5,420);else c.width=c.height=1;
 }
 
-// the pictures below wait until the converter is up, or the first scroll
-function pics(){removeEventListener('scroll',pics);document.querySelectorAll('.after img[data-src]').forEach(function(i){i.src=i.dataset.src;i.removeAttribute('data-src');});}
-addEventListener('scroll',pics,{passive:true});addEventListener('load',function(){setTimeout(pics,2500);});
+/* ---------- the two sections ----------
+   more(true) moves down to the Minecraft pages, more(false) back up to the converter, which stays exactly as it was left. Going down is a step in
+   the browser's history, so its Back button comes back up too. The section that is away can't be reached, and once it is covered the fog and the
+   character stop drawing. */
+function pics(){document.querySelectorAll('.after img[data-src]').forEach(function(i){i.src=i.dataset.src;i.removeAttribute('data-src');});}
+addEventListener('load',function(){setTimeout(pics,2500);});
+function more(on,now){
+  if(on===!!more.on)return;more.on=on;clearTimeout(more.t);
+  if(on){pics();if(!now)$('more').scrollTop=0;}else rest(false);
+  if(now){$('strip').style.transition='none';}
+  B.classList.toggle('is-more',on);$('more').inert=!on;$('stage').inert=on;
+  if(now){void $('strip').offsetWidth;$('strip').style.transition='';}
+  if(on)more.t=setTimeout(function(){rest(true);},now||CALM?0:900);
+  if(!now)$(on?'back':'open').focus({preventScroll:true});
+}
+function rest(y){GrugBack.rest(y);if(view)view.renderPaused=y;}
+$('open').onclick=function(){history.pushState({at:AT.indexOf(B.dataset.step),more:true},'');more(true);};
+$('back').onclick=function(){history.back();setTimeout(function(){if(more.on){history.replaceState({at:AT.indexOf(B.dataset.step)},'');more(false);}},500);};   // nothing to go back to: just up
 
-place(false);history.replaceState({at:0},'');
-var u=(new URLSearchParams(location.search).get('u')||'').trim().slice(0,200);
+place(false);
+var u=(new URLSearchParams(location.search).get('u')||'').trim().slice(0,200),there=!u&&!!(history.state||{}).more;   // there: back from a page they opened down there
+history.replaceState({at:0,more:there},'');if(there)more(true,true);
 if(u){$('ask').u.value=u;make(player(u));}else home();
 })();
 </script>
