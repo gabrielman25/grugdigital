@@ -27,6 +27,9 @@ img{max-width:100%}
 .s-row{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;align-items:center}
 
 /* the Gold card: a wide cover with a price sticker */
+.s-studio .g-cover{display:flex;align-items:center;justify-content:center;gap:3cqi;padding:0 4cqi}
+.s-studio .g-cover-word{flex:none;font-size:clamp(1.3rem,6.6cqi,4rem);padding:0;line-height:.95;max-width:min-content;text-align:left}
+.s-studio .g-cover img{position:relative;width:62%;height:auto;min-width:0}
 .s-gold .g-cover{display:flex;align-items:center;justify-content:center;gap:4cqi}
 .s-gold .g-cover-icon{font-size:clamp(2rem,9cqi,5rem)}
 .s-gold .g-cover-word{font-size:clamp(1.3rem,7.5cqi,4.2rem);padding:0}
