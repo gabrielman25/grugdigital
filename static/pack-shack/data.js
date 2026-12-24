@@ -5,6 +5,11 @@
    On grugdigital.com a maker without  ready: true  says "Coming soon" and search engines are told to skip its page. Adding it
    opens its page, its category and the front page. */
 
+/* Only what works is on show (the owner's call, December 24, 2026: with all the "Coming soon" cards people didn't know what to pick).
+   false: makers without  ready: true  are on no page, menu or sitemap, and their old addresses go to the nearest page that works.
+   true: they are back, as "Coming soon". A maker that gets  ready: true  shows up by itself, whatever this says. */
+var SHOW_SOON = false;
+
 var PACK_READY = true;   // the pack builder (the free Minecraft download) works: needed before any maker can be ready
 
 /* The commercial license (the owner's plan, December 24, 2026): $15 once on itch.io, for every
@@ -39,6 +44,10 @@ var PET_SLOT = function (id, ids) {
     cats: { t: ['cat'], by: 'All eleven coats' }, cries: { t: ['cries'], by: 'Wolf sounds' }, cries_cat: { t: ['cries'], by: 'Cat sounds' } }[id] || null;
 };
 
+/* pic: [file in static/pack-shack/pics/, width, height, what it shows]: real models, made by src/minecraft/pictures/. A maker or
+   category without one gets its icon. A category with one maker on show opens that maker, under the maker's own name.
+   act: the words under its big card on the front page.
+   doors: a maker that needs more than one card on its category's page. go: the part of the maker the card opens. has: which things in the pack it counts */
 /* piece: [id, word on its button, brand kit icon, its name in the pack] */
 var METALS = function (what, icon) {
   return ['Leather', 'Iron', 'Gold', 'Diamond'].map(function (m) { return [m.toLowerCase(), m, icon, m + ' ' + what]; });
@@ -48,7 +57,7 @@ var CATS = [
   { id: 'held', slug: 'held-items', name: 'Held items', by: 'swords, tools, totem, spyglass', accent: 'blue', icon: ['sword'], pattern: 'weapon', makers: [
     // a finished maker. editor: where its built files are (src/minecraft/tool-maker/). editions: what it can make a pack for.
     // Its things are kept by the game item they replace ('tools/diamond_sword'), so a pack can hold several swords: slot, above
-    { id: 'tools', slug: 'swords-and-tools', name: 'Swords and tools', icon: ['sword', 'pickaxe'], ready: true, editor: '/static/pack-shack/tools/', editions: ['java'], slot: TOOL_SLOT, pieces: [
+    { id: 'tools', slug: 'swords-and-tools', name: 'Swords and tools', act: ['Make a sword', 'or a pickaxe, axe, shovel, mace or hoe'], icon: ['sword', 'pickaxe'], ready: true, pic: ['tools.webp', 1120, 620, 'A bone shovel, a battle axe, a pink crystal sword, a pickaxe and a gold mace'], editor: '/static/pack-shack/tools/', editions: ['java'], slot: TOOL_SLOT, pieces: [
       ['sword', 'Sword', 'sword', 'Sword'], ['pickaxe', 'Pickaxe', 'pickaxe', 'Pickaxe'], ['axe', 'Axe', 'axe', 'Axe'], ['shovel', 'Shovel', 'shovel', 'Shovel'], ['mace', 'Mace', 'sledgehammer', 'Mace'], ['hoe', 'Hoe', 'sprout', 'Hoe']] },
     { id: 'totem', slug: 'totem', name: 'Totem', icon: ['heart', 'recover'], pieces: [['totem', 'Totem', 'heart', 'Totem']] },
     { id: 'spyglass', slug: 'spyglass', name: 'Spyglass', icon: ['telescope'], pieces: [['spyglass', 'Spyglass', 'telescope', 'Spyglass']] }] },
@@ -57,12 +66,14 @@ var CATS = [
     { id: 'armor', slug: 'armor', name: 'Armor', icon: ['armor_helmet', 'armor_boots'], pieces: METALS('armor', 'armor_chestplate') },
     { id: 'pumpkin', slug: 'pumpkin-view', name: 'Carved pumpkin view', icon: ['sprout', 'eye'], pieces: [['view', 'View', 'eye', 'Pumpkin view']] }] },
 
-  { id: 'animals', slug: 'animals', name: 'Animals', by: 'pets, wolf armor, horse armor', accent: 'teal', icon: ['paw_print'], pattern: 'voronoi', makers: [
+  { id: 'animals', slug: 'animals', name: 'Animals', act: ['Make a pet', '26 animals, cats and wolf armor'], by: 'pets, cats and wolf armor', accent: 'teal', icon: ['paw_print'], pattern: 'voronoi', pic: ['animals.webp', 1000, 620, 'A fox, a panda, a tiger and a pink axolotl'], makers: [
     // pets and wolf armor are one editor (src/minecraft/pet-maker/). They are pictures on the game's own shapes, so there are no game files of them.
     // first: when this one is taken out, the next animal takes its place
-    { id: 'pets', slug: 'pets', name: 'Pets', icon: ['cat', 'dog'], ready: true, editor: '/static/pack-shack/pets/', editions: ['java'], slot: PET_SLOT, first: 'wolf', pieces: [
+    { id: 'pets', slug: 'pets', name: 'Pets', icon: ['cat', 'dog'], ready: true, editor: '/static/pack-shack/pets/', editions: ['java'], slot: PET_SLOT, first: 'wolf', pic: ['pets.webp', 800, 460, 'A zebra, a frog and a red panda'], doors: [
+      { name: 'Pets', by: 'turn your wolf into 26 animals', has: '^pets/(?!cat|cries_cat)' },
+      { name: 'Cats', by: 'new coats for every cat', go: '#cats', has: '^pets/(cat|cries_cat)', pic: ['cats.webp', 800, 460, 'A calico, a Siamese and an orange tabby cat'] }], pieces: [
       ['wolf', 'Wolf pets', 'dog', 'Wolf pet'], ['cat', 'Cats', 'cat', 'Cats'], ['wear', 'Accessories', 'shirt', 'Accessories'], ['cries', 'Cries', 'speaker', 'New cries']] },
-    { id: 'wolf-armor', slug: 'wolf-armor', name: 'Wolf armor', icon: ['dog', 'shield'], ready: true, editor: '/static/pack-shack/pets/', editions: ['java'], slot: function (id) { return id === 'wolf_armor' ? { t: ['wolf-armor'], by: 'Wolf armor' } : null; }, pieces: [['wolf-armor', 'Wolf armor', 'shield', 'Wolf armor']] },
+    { id: 'wolf-armor', slug: 'wolf-armor', name: 'Wolf armor', by: 'eight designs, ten colors', icon: ['dog', 'shield'], ready: true, pic: ['wolf-armor.webp', 800, 460, 'A fox in red armor and a tiger in gold armor'], editor: '/static/pack-shack/pets/', editions: ['java'], slot: function (id) { return id === 'wolf_armor' ? { t: ['wolf-armor'], by: 'Wolf armor' } : null; }, pieces: [['wolf-armor', 'Wolf armor', 'shield', 'Wolf armor']] },
     { id: 'horse-armor', slug: 'horse-armor', name: 'Horse armor', icon: ['chess_knight', 'shield'], pieces: METALS('horse armor', 'chess_knight') }] },
 
   { id: 'home', slug: 'home', name: 'Home', by: 'paintings, beds, shulker boxes', accent: 'yellow', icon: ['house'], pattern: 'tile', makers: [

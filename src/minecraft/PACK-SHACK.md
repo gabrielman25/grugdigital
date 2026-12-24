@@ -1,9 +1,9 @@
 # Pack Shack (`/pack-shack/`)
 
 Where people make a resource pack for Minecraft: they browse, pick, change it, and download one free pack that holds only
-what they changed. The owner approved the look and the flow on December 24, 2026. **Swords and tools
+what they changed. The owner approved the look and the flow on December 24, 2026, and the same day had it made simpler (below). **Swords and tools
 (`src/minecraft/tool-maker/README.md`), pets and wolf armor (`src/minecraft/pet-maker/README.md`) are real makers with real downloads.** The other ten
-are stand-ins until their tools are made.
+are hidden until their tools are made.
 
 | File | What it is |
 | --- | --- |
@@ -11,6 +11,7 @@ are stand-ins until their tools are made.
 | `src/minecraft/pack_shack.py` | Writes every page, their titles and descriptions (`WORDS`), the pack ads (`SHOP`) and the sitemap. |
 | `static/pack-shack/shack.js` | What depends on the visitor: My pack, the maker bench, the finish page, the code box. |
 | `static/pack-shack/shack.css` | The section's own layout, on top of `static/grug/`. |
+| `static/pack-shack/pics/` | The pictures of real models on the banner and the cards, made by `src/minecraft/pictures/`. |
 | `static/pack-shack/tools/` | The swords and tools maker, built from `src/minecraft/tool-maker/`. Loaded on its own page, and its worker on the finish page. |
 | `static/pack-shack/pets/` | The pets and wolf armor maker, built from `src/minecraft/pet-maker/`. Both pages and the finish page use it. |
 | `src/minecraft/pack-files.js` | `pack.mcmeta`, `README.txt` and the zip: what every maker's worker finishes a pack with. |
@@ -20,7 +21,23 @@ are stand-ins until their tools are made.
 Run it after changing `data.js`, the home page's footer or `static/itch-assets.json`. A new icon goes in
 `src/brand/icons.txt` first (then `python3 src/brand/build.py`).
 
+## The way through: two doors
+
+The owner's call, December 24, 2026: five categories with "Coming soon" on three of them, and icons for pictures, left people not knowing what to pick. So:
+
+- **The front page has two doors, Animals and Swords and tools**, with pictures of real models on them and on the banner. Everything else on it (Roblox to
+  Minecraft, Grug Gold, the follow card) is small and under them. Don't put anything between the banner and the doors.
+- **Swords and tools opens its maker at once.** A category with one maker on show has no page of its own; `/held-items/` goes to the maker.
+- **Animals has one step more**, with three pictures: Pets, Cats (the same maker, opened on its cats) and Wolf armor. They are `doors` in `data.js`.
+- **Only what works is on show**: `SHOW_SOON = false` in `data.js` keeps the unfinished makers and categories off every Pack Shack page and the sitemap: list none of them in the menu or on
+  `/directory/`. Their words and settings all stay in `data.js` and `WORDS`. Their old addresses go to the nearest page that works (`forward()` in `pack_shack.py`).
+- The makers end with small pictures of the other makers, and an empty My pack shows both doors.
+- A new maker needs a picture of its real models (`pic` in `data.js`, `src/minecraft/pictures/README.md`), never an icon.
+
 ## Coming soon, and the stand-ins
+
+**All of this sleeps while `SHOW_SOON` is false**: then every address shows only what works. Turn it on in a branch to try the stand-ins.
+
 
 - On **grugdigital.com** a maker without `ready: true` says "Coming soon". Nothing can be added, downloaded or bought.
 - On **any other address** (a branch preview, a computer) the stand-in makers work, so the whole flow can be tried, down to
@@ -35,8 +52,9 @@ then loads its `maker.js` into `#bench` and starts its `worker.js` for the downl
 `pack` and `part` jobs). **One download holds the things of every maker**: `make()` in `shack.js` asks each worker but the last for its part, and the last one adds its
 own and makes the zip. The tools go last. Each part says up to which `pack_format` its files are right, and the pack takes the lowest.
 
-**To release a maker:** `PACK_READY = true` and `ready: true` on the maker in `data.js`, run `python3 src/minecraft/pack_shack.py`, and change
-"(coming soon)" on `/directory/`. The commercial license has a switch of its own (`GAME_FILES.ready`), for when its itch.io page is public.
+**To release a maker:** give it `ready: true` and a `pic` in `data.js`, check its category's `by`, `act` and `pic`, run `python3 src/minecraft/pack_shack.py`, and add
+it to `/directory/`. It comes on show by itself: a second maker in Held items brings that category's page back (give the category an `act` and a `pic` then, and
+its pack ad in `SHOP` shows again). The commercial license has a switch of its own (`GAME_FILES.ready`), for when its itch.io page is public.
 
 ## Which Minecraft a pack is for
 
@@ -72,6 +90,7 @@ yet and results may vary. Take `untried()` out of `shack.js` when he says somebo
   product" line stays on the front page and in the footer, and the pages must not look official.
 - Money goes through itch.io and Gumroad only, as everywhere. No selling inside a maker or before the download.
 - The address is `/pack-shack/`, not `/minecraft/` (the owner's call, December 24, 2026: safer under those guidelines).
-  `/minecraft/` redirects to the skin converter, as before. The front page keeps a door to the converter and one to the
-  character editor right under the title. `/minecraft/view/` is the skin studio's mannequin frame: never remove it.
-- Kit icons only, one colour an object, no drawn characters or cars, no stickers on covers, a few words a page.
+  `/minecraft/` redirects to the skin converter, as before. The front page keeps one quiet door to the skin converter
+  (`/skins/`), under the two doors. The old character editor isn't linked from here: the owner retired it to the menu's Legacy section (December 24, 2026).
+  `/minecraft/view/` is the skin studio's mannequin frame: never remove it.
+- Pictures of real models on the doors and cards. Everywhere else kit icons only, one colour an object, no drawn characters or cars, no stickers on covers, a few words a page.
