@@ -787,7 +787,7 @@ var EX=[3178843566,189466385,3200999956,1503347827,3597445370,1198723945,1427659
 /* made-up avatars, in place of the examples when Roblox can't be reached (or with ?samples): their shirts and pants are the Clothing Maker's */
 var SAMPLES=[['full-stack','#c68a56'],['varsity','#f0c3a0'],['wizard','#e2ab7c'],['archer','#7b4b2c'],['street','#f4cfb2'],['king','#a8703f']].map(function(s){
   var f=function(n){return '/skins/samples/'+s[0]+'-'+n+'.webp';},b={};['head','torso','rightArm','leftArm','rightLeg','leftLeg'].forEach(function(k){b[k]=s[1];});
-  return{id:s[0],shirt:1,face:f('face'),user:{name:'example',avatar:f('avatar')},items:[{type:'Shirt',thumb:f('shirt')},{type:'Pants',thumb:f('pants')}],body:b};});
+  return{id:s[0],shirt:1,face:f('avatar'),user:{name:'example',avatar:f('avatar')},items:[{type:'Shirt',thumb:f('shirt')},{type:'Pants',thumb:f('pants')}],body:b};});
 function example(x){var id=x.id||x;if(!got[id]){got[id]=player(x).then(function(p){p.name='example';return p;});got[id].catch(function(){delete got[id];});}return got[id];}
 function demo(){
   var mine=++run;res=128;
