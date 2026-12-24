@@ -140,7 +140,7 @@ html.ps-making,html.ps-making body{height:100%}
 }
 /* the five families on one line, so the animals show under them */
 @media (max-width:480px){.st.st [data-box=kin] .g-chip,.st.st [data-box=kin] button{min-height:2.25rem;padding:0 .7rem;font-size:var(--g-fs-xs)}.st.st [data-box=kin],.st.st [data-box=kin] .ps-chips{gap:.35rem}}
-@media (max-width:380px){.st-more .g-icon{display:none}.st.st .st-go .g-btn--ink .g-icon{display:none}.st.st{--name:5.5rem}}
+@media (max-width:380px){.st.st [data-box=kin] button{padding:0 .45rem}.st-more .g-icon{display:none}.st.st .st-go .g-btn--ink .g-icon{display:none}.st.st{--name:5.5rem}}
 
 /* a low window, like a phone on its side: everything a little smaller */
 @media (max-height:560px) and (min-aspect-ratio:1/1){
