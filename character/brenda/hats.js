@@ -301,7 +301,7 @@ export function makeHats(ctx) {
   }
   const at = (M, x, y, z, L) => { const e = Math.min(NE - 1.001, Math.max(0, Math.asin(cl(y / L, -1, 1)) / STEP + 45)), a = ((Math.atan2(x, z) / STEP) + NT) % NT, r = Math.floor(e), i = Math.floor(a) % NT, f = e - r, g = a - Math.floor(a), j = (i + 1) % NT; return mix(mix(M[r * NT + i], M[r * NT + j], g), mix(M[(r + 1) * NT + i], M[(r + 1) * NT + j], g), f); };
   function hatHair(cv) {
-    if (!hairSpec) return null; const h = JSON.parse(JSON.stringify(hairSpec)), rimAt = a => cv.rim[((Math.round(a / 5) % 72) + 72) % 72] / STUD + 4, front = rimAt(0);
+    if (!hairSpec) return null; const h = JSON.parse(JSON.stringify(hairSpec)), own = ctx.heads && ctx.heads(), rimAt = a => (own ? own.level(cv.rim[((Math.round(a / 5) % 72) + 72) % 72] / STUD) : cv.rim[((Math.round(a / 5) % 72) + 72) % 72] / STUD) + 4, front = rimAt(0);
     if (!cv.hood) for (const p of h.pts) if (Math.abs(p.a) <= 50 && p.y > 4.78 && p.y < 5.03) p.y = Math.min(p.y, front - 0.1);   // bangs pushed down by the hat, so they still show
     h.tufts = (h.tufts || []).map(t => { t = { ...t }; const up = /Spike|Antenna/.test(t.kind) || (t.kind === 'Bun' && !t.mirror);
       if (up) return cv.open && t.q < 0.6 ? t : null; if (t.kind === 'Bun' && cv.hood) return null;
@@ -321,10 +321,11 @@ export function makeHats(ctx) {
     return { p: out, i: g.i, capN };
   }
   // the head's mesh with that hair in place of its own
-  function headWith(hair) {
+  function headWith(hair, cv) {
     const P = orig.attributes.position, N = orig.attributes.normal, U = orig.attributes.uv, n = hair ? hair.p.length / 3 : 0, m = hairFrom + n, p = new Float32Array(m * 3), nn = new Float32Array(m * 3), u = new Float32Array(m * 2), I = orig.index.array, idx = [];
-    p.set(P.array.subarray(0, hairFrom * 3)); nn.set(N.array.subarray(0, hairFrom * 3)); u.set(U.array.subarray(0, hairFrom * 2));
-    for (let t = 0; t < I.length; t += 3) if (I[t] < hairFrom && Math.min(P.getY(I[t]), P.getY(I[t + 1]), P.getY(I[t + 2])) / hs * STUD < 18.7) idx.push(I[t], I[t + 1], I[t + 2]);
+    p.set(P.array.subarray(0, hairFrom * 3)); if (cv && ctx.heads && ctx.heads() && ctx.heads().worn) { const S = skin.table.T, c = MARKS.c, f = hs / STUD; for (let i = 0; i < hairFrom; i++) { const x = -p[i * 3] / f - c[0], y = p[i * 3 + 1] / f - c[1], z = -p[i * 3 + 2] / f - c[2], L = Math.hypot(x, y, z) || 1; if (y < 2) continue; const q = at(S, x, y, z, L) + Math.max(0, at(cv.off, x, y, z, L) - 0.15); if (L > q) { const k = q / L; p[i * 3] = -(x * k + c[0]) * f; p[i * 3 + 1] = (y * k + c[1]) * f; p[i * 3 + 2] = -(z * k + c[2]) * f; } } }   // a pointed head stays inside its hat
+    nn.set(N.array.subarray(0, hairFrom * 3)); u.set(U.array.subarray(0, hairFrom * 2));
+    for (let t = 0; t < I.length; t += 3) if (I[t] < hairFrom && Math.min(P.getY(I[t]), P.getY(I[t + 1]), P.getY(I[t + 2])) / hs * STUD < MARKS.top - 0.05) idx.push(I[t], I[t + 1], I[t + 2]);
     if (hair) { const hu = U.getX(U.count - 1), hv = U.getY(U.count - 1); for (let i = 0; i < n; i++) { const k = hairFrom + i; p[k * 3] = -hair.p[i * 3] / STUD * hs; p[k * 3 + 1] = hair.p[i * 3 + 1] / STUD * hs; p[k * 3 + 2] = -hair.p[i * 3 + 2] / STUD * hs; u[k * 2] = hu; u[k * 2 + 1] = hv; } for (const i of hair.i) idx.push(i + hairFrom); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setIndex(idx);
     if (hair) { const keep = nn.slice(0, hairFrom * 3); g.computeVertexNormals(); g.attributes.normal.array.set(keep); }
@@ -345,7 +346,7 @@ export function makeHats(ctx) {
     head.add(mesh); const s = new THREE.Vector3(); head.updateWorldMatrix(true, true); mesh.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), s);
     const lm = (h.lineMat || (w => outlineMat(w, null)))(OUTLINE / Math.max(1e-4, s.x)), lk = 'hat-line' + (OUTLINE / s.x).toFixed(4); if (!h.lineMat) lm.customProgramCacheKey = () => lk;   // its own program: the width is written into the shader
     const ol = new THREE.Mesh(h.line, lm); ol.userData.isOutline = true; mesh.add(ol); if (h.extra) h.extra(mesh);
-    setHeadGeo(headWith(hatHair(h.cover)));
+    setHeadGeo(headWith(hatHair(h.cover), h.cover));
     // headphones, and goggles pushed up into the hair, are put away under a hat
     const away = []; let glasses = null; for (const k of head.children) { if (k === mesh || k.userData.isOutline || !k.geometry) continue; if (/Headphones/i.test(k.name) || (/Glasses/i.test(k.name) && raised(k, h.cover))) { if (k.visible) { k.visible = false; away.push(k); } } else if (/Glasses/i.test(k.name)) { glasses = k; k.position.y = h.cover.face ? 0 : -under(k, h.cover) * hs / STUD; } }
     worn = { h, mesh, d, away, glasses };
