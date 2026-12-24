@@ -17,7 +17,7 @@ node checks.mjs                                                  # every design 
 | `page/maker.js`, `maker.css`, `viewer.js` | The editor in the brand kit look, and the 3D view (three.js). |
 | `page/player.js`, `player.png` | The player who holds the tool: its parts, stance and swing, and the skin of our own player (one of the converter's made-up samples). |
 | `page/skin.js` | Reads the visitor's own skin, as the skin converter leaves it in the browser. |
-| `page/menu.js` | Our own drop-down, for "Replaces" and the long lists. No system controls on this page. |
+| `page/menu.js`, `page/color.js` | Our own drop-down, for "Replaces" and the long lists, and our own color picker. No system controls on this page, sliders and scroll bars included. |
 | `page/world.js`, `mesh.js` | The bit of blocky land around the player, in plain colors, and what the 3D view draws with. |
 | `page/uses.json`, `designs.webp` | Written by the build when `gen/` changes: which settings each design uses, and its picture. |
 | `shared/README.md` | Goes into every zip of game files unchanged. It is shared with the Asset Studio (`asset-studio/zip-readme.md`): change both together. |
@@ -33,6 +33,13 @@ sword's place** (1.20.1 has no mace). Picking a taken item swaps the two.
 After "Add to my pack", another design or Random starts a new tool on the next free item. A tool opened with the pencil in My
 pack stays the one that changes, until the plus button.
 
+## Inside the skin converter
+
+`/skins/` carries this maker as one part of making a character ("Give them a sword" swipes over to it): `skins/kit/kit.js` puts it in `#bench` and gives it a small `window.PackShack` with
+`flow: { back, next }`. With `flow` the maker is `.is-flow`: see-through (the page's fog is behind it, the land is a small patch that melts into it), one screen high at every size, Back and
+Next at its foot, and it doesn't touch the address. Its layout there is `skins/kit/kit.css`. `PackShackMaker.dress()` reads the skin again, `again()` starts another tool, `open(key)` opens one
+from the pack, `shot(w, h, empty)` is a picture of the player on nothing.
+
 ## The player and the first person view
 
 Four views, along the bottom of the 3D view: **Tool, Player, First person, Slot** (the last one used is kept). `?skin=1`, the skin converter's "Give it a sword"
@@ -41,6 +48,9 @@ link, opens on Player.
 - **The skin** is `localStorage 'grug.myskin.v1'`: `{ v: 1, png: 'data:image/png;base64,...', slim, at }`, written by `/skins/`. Square, 64 to 1024 across, both
   layers, thin or standard arms. It is only read, checked first, and never sent anywhere. With none, or a broken one, our own player stands in and a
   "Use my skin" button goes to `/skins/`. (`'grug.mcskin.v1'` is something else: the agents' skin studio keeps its settings there.)
+- **No scroll bar in the panel** (the owner's call): the choices of a tab are dealt out over pages (`deal()` in `maker.js`), turned with the arrows, the dots, a swipe or the Tab key.
+  Only on a phone's own Pack Shack page, which scrolls anyway, do they stand under each other.
+- **One size in Tool** (`TOOL` in `viewer.js`): every tool as big as it is in the hand, so a hammer looks small next to a claymore. The longest settings of all 76 designs fit.
 - **One camera in Player** (the owner's call, December 24, 2026): `CAMERA` in `viewer.js`, the same for every kind, design and size, and it never moves by itself. It stands as near as
   the normal sizes of all 76 designs allow in a swing; a blade or handle pulled out to its longest may pass the edge or a button. Dragging turns the player on the spot, a pinch or the
   wheel zooms, and a double tap or the reset button puts it all back.
