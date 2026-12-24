@@ -338,7 +338,7 @@ export function makeCatalog(ctx) {
   const ACC_CATS = [['all', 'All'], ['hats', 'Hats'], ['head', 'Head'], ['face', 'Face'], ['neck', 'Neck'], ['front', 'Front'], ['back', 'Back'], ['waist', 'Waist'], ['ankles', 'Ankles']];
   const kindsOf = (id, l) => ctx.gear().has(id) && ctx.gear().kinds(id) ? ctx.gear().kinds(id).map(([k, n]) => [id + ':' + k, n]) : [[id, l]];   // a new accessory's kinds, each with its own button
   const ACC_SUB = { hats: ctx.hats().kinds, head: [['sound', 'Headphones'], ...kindsOf('earrings', 'Earrings')], face: ctx.gear().kinds('eyewear').map(([k, l]) => ['eyewear:' + k, l]), neck: kindsOf('necklaces', 'Necklaces'), front: kindsOf('purses', 'Bags'), waist: [['belts', 'Belts'], ['keychains', 'Keychains']], ankles: [['anklets', 'Anklets']], back: kindsOf('back', 'Swords') };
-  for (const c of Object.keys(ACC_SUB)) if (c !== 'hats') ACC_SUB[c].push(...ctx.gear().added(c));
+  for (const c of Object.keys(ACC_SUB)) if (c !== 'hats') ACC_SUB[c].push(...ctx.gear().added(c)); else ACC_SUB.hats = [...ctx.gear().added('hats'), ...ACC_SUB.hats];
   const MADE = new Set(['belts', 'keychains', 'anklets']);
   const ac = { cat: 'all', sub: null, col: null };
   const srcOf = (id, f) => ctx.gear().has(id.split(':')[0]) ? gearSource(id.split(':')[0], { ...f, kind: id.split(':')[1] || null }) : id === 'hats' ? hatSource(f) : MADE.has(id) ? madeSource(id, f) : accSource(id, f);
@@ -361,7 +361,7 @@ export function makeCatalog(ctx) {
     const g = $('#accGrid'); grids.add(g);
     const ids = ac.sub ? [ac.sub] : ac.cat === 'all' ? ['hats', 'eyewear', 'sound', 'earrings', 'necklaces', 'purses', 'belts', 'keychains', 'anklets', ...ctx.gear().added().map(x => x[0])] : ACC_SUB[ac.cat].map(x => x[0]);
     const f = { col: ac.col };
-    if (ac.cat === 'hats') return grid(g, hatSource({ kind: ac.sub, col: ac.col }));
+    if (ac.cat === 'hats') { const more = ctx.gear().added('hats').map(x => x[0]); if (!ac.sub && more.length) return grid(g, mixed([...more.map(id => srcOf(id, f)), hatSource(f)])); if (!more.includes(ac.sub)) return grid(g, hatSource({ kind: ac.sub, col: ac.col })); }
     grid(g, ids.length === 1 ? srcOf(ids[0], f) : mixed(ids.map(id => srcOf(id, f))));
   }
   // what she has on: one chip each, with a cross to take it off

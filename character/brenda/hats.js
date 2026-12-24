@@ -389,7 +389,7 @@ export function makeHats(ctx) {
   // helmets, worn as a hat is (helmets.js)
   const helms = makeHelmets({ ...ctx, H: { fit, spread, marks: () => MARKS, fitHead: () => fitHead(), headKey: () => (fitHead(), fitHead.key), skinT: () => skin.table.T, worn: () => worn && worn.h, ready: () => !!(head && sheet), design: () => cur, put: d => { cur = d; put(d); }, tileAt, icon: (x, id, cx, cy, s, col) => icon(x, { id, col }, cx, cy, s, s) } });
   load().catch(() => {});
-  return { kinds, item, find, wear, takeOff, isOn, attach, refresh, tick, shootBatch, buildUI, load,
+  return { shape: { fit: () => fitHead(), cover: sh => coverOf(sh), wrap: cv => headWith(hatHair(cv)), set: g => setHeadGeo(g), get ready() { return !!head && !!skin; }, get orig() { return orig; } }, kinds, item, find, wear, takeOff, isOn, attach, refresh, tick, shootBatch, buildUI, load,
     helms, kinds: [...helms.kinds, ...kinds], find: helms.mixed(find),   // helmets among the hats
     random: async (col) => { const f = helms.mixed(find)(helms.from(), 1, { col }).items[0]; await wear(f); return f; },
     get design() { return cur; }, get info() { return worn && { tris: worn.h.tris, away: worn.away.map(o => o.name), rim: worn.h.cover.rim, cover: worn.h.cover, sh: worn.h.sh }; }, covers: k => !!worn && worn.away.some(o => o.name === ({ eyewear: 'Glasses', sound: 'Headphones' })[k]),
