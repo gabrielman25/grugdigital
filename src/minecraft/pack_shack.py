@@ -17,10 +17,10 @@ NOTICE = 'Not an official Minecraft product: not approved by or associated with 
 
 # id: (title, description). Minecraft's usage rules: its name says what a thing is for, it is never the name itself.
 WORDS = {
-    'front': ('Pack Shack: make your own resource pack for Minecraft', 'Make a resource pack for Minecraft in your browser. Start with swords and tools: pick a design, change it in 3D and download one free pack for Java.'),
+    'front': ('Pack Shack: make your own resource pack for Minecraft', 'Make a resource pack for Minecraft in your browser. Make swords, tools, pets and wolf armor, change them in 3D and download one free pack for Java.'),
     'held': ('Sword and tool makers for Minecraft packs', 'Make your own swords, pickaxes, axes, shovels, maces and hoes for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'worn': ('Armor and carved pumpkin makers for Minecraft packs', 'Make your own armor and carved pumpkin view for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
-    'animals': ('Pet, wolf armor and horse armor makers for Minecraft packs', 'Make your own cats, wolves, parrots, rabbits, wolf armor and horse armor for a Minecraft resource pack. Free, in your browser.'),
+    'animals': ('Pet and wolf armor makers for Minecraft packs', 'Turn your pet wolf into a tiger, a red panda or 24 other animals, make cats and wolf armor, and add them to your own Minecraft resource pack. Free, in your browser.'),
     'home': ('Painting, bed and shulker box makers for Minecraft packs', 'Make your own paintings, beds and shulker boxes for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'sound': ('Music disc and game sound makers for Minecraft packs', 'Make your own music discs and game sounds for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'tools': ('Custom sword and tool maker for Minecraft', 'Make a custom sword, pickaxe, axe, shovel, mace or hoe for Minecraft Java 1.20.1. Pick one of 76 designs, change it in 3D and add it to your own free resource pack.'),
@@ -28,8 +28,8 @@ WORDS = {
     'spyglass': ('Custom spyglass maker for Minecraft', 'Make a custom spyglass for Minecraft and add it to your own resource pack. Free, in your browser.'),
     'armor': ('Custom armor maker for Minecraft', 'Make custom leather, iron, gold and diamond armor for Minecraft and add it to your own resource pack. Free, in your browser.'),
     'pumpkin': ('Custom carved pumpkin view maker for Minecraft', 'Change what you see through a carved pumpkin in Minecraft and add it to your own resource pack. Free, in your browser.'),
-    'pets': ('Custom pet maker for Minecraft', 'Make custom cats, wolves, parrots and rabbits for Minecraft, with sounds of their own, and add them to your own resource pack. Free, in your browser.'),
-    'wolf-armor': ('Custom wolf armor maker for Minecraft', 'Make custom wolf armor for Minecraft and add it to your own resource pack. Free, in your browser.'),
+    'pets': ('Custom pet maker for Minecraft', 'Turn your pet wolf in Minecraft Java into a tiger, a fox, an axolotl or 23 other animals. Change it in 3D, add accessories and new cries, make cats, and add them to your own free resource pack.'),
+    'wolf-armor': ('Custom wolf armor maker for Minecraft', 'Make custom wolf armor for Minecraft Java 1.20.5: eight designs in ten colors. See it on your pet in 3D and add it to your own free resource pack.'),
     'horse-armor': ('Custom horse armor maker for Minecraft', 'Make custom leather, iron, gold and diamond horse armor for Minecraft and add it to your own resource pack. Free, in your browser.'),
     'paintings': ('Custom painting maker for Minecraft', 'Make custom paintings for Minecraft, small, wide, tall or big, and add them to your own resource pack. Free, in your browser.'),
     'beds': ('Custom bed maker for Minecraft', 'Make custom beds for Minecraft and add them to your own resource pack. Free, in your browser.'),
