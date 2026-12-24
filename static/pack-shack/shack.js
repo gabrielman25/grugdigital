@@ -151,7 +151,7 @@
     if (!canSell || !state.lic || !sellable().length) return '';
     var n = bought().length;
     return '<section class="g-card ps-price" data-g-accent="blue" aria-label="Commercial license"><div class="ps-total"><span>Commercial license<small>Pay once. Future game files included.</small></span><b class="g-num">' + (opened ? 'Yours' : '$' + GAME_FILES.price) + '</b></div>' +
-      '<div class="ps-covers"><b>Not only this pack. Everything you make in the future too.</b><ul><li>' + ic('checkmark') + 'Every game file in this pack</li><li>' + ic('checkmark') + 'Every one you\'ve made before</li><li>' + ic('checkmark') + 'Every one you make in the future, with nothing more to pay</li></ul></div>' +
+      '<div class="ps-covers"><b>Not only this pack. Everything you make in the future too.</b><ul><li>' + ic('checkmark') + 'Every game file in this pack</li><li>' + ic('checkmark') + 'Every one you\'ve made before</li><li>' + ic('checkmark') + 'Every one you make in the future, with nothing more to pay</li><li>' + ic('checkmark') + 'Every model you get from the Grug asset studio</li></ul></div>' +
       (opened ? '<button class="g-btn g-btn--primary g-btn--lg" type="button" data-files' + (n ? '' : ' disabled') + '>' + ic('cube') + 'Download ' + n + (n === 1 ? ' game file' : ' game files') + '</button>' +
         '<p class="ps-open">' + ic('unlock') + '<span><b>Unlocked here until ' + until() + '</b>Your license never runs out. Paste a fresh code after that.</span></p>'
       : '<a class="g-btn g-btn--primary g-btn--lg" href="' + GAME_FILES.url + '" target="_blank" rel="noopener">' + ic('key') + 'Get it on itch.io</a>' +
