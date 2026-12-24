@@ -16,7 +16,7 @@ var PACK_READY = true;   // the pack builder (the free Minecraft download) works
    game file the buyer has made and will make here. Its
    key file makes a new code every hour, and a code opens the game files of the pack being finished.
    ready: the game files really download AND the itch.io page is public. Until then grugdigital.com doesn't offer it. */
-var GAME_FILES = { ready: true, price: 15, url: 'https://polysw.itch.io/pack-shack-license', makers: ['tools', 'totem', 'spyglass'] };
+var GAME_FILES = { ready: true, price: 15, url: 'https://polysw.itch.io/pack-shack-license', makers: ['tools', 'totem', 'spyglass', 'shields'] };   // a shield's game file is its custom shape, a body of our own
 
 /* Which Minecraft the finished pack is for (the owner's plan, December 24, 2026). Java packs are made for 1.20.1, unless
    the pack holds something that only exists in a later version: then the whole pack moves up to that one.
@@ -61,6 +61,11 @@ var CATS = [
       ['sword', 'Sword', 'sword', 'Sword'], ['pickaxe', 'Pickaxe', 'pickaxe', 'Pickaxe'], ['axe', 'Axe', 'axe', 'Axe'], ['shovel', 'Shovel', 'shovel', 'Shovel'], ['mace', 'Mace', 'sledgehammer', 'Mace'], ['hoe', 'Hoe', 'sprout', 'Hoe']] },
     { id: 'totem', slug: 'totem', name: 'Totem', icon: ['heart', 'recover'], pieces: [['totem', 'Totem', 'heart', 'Totem']] },
     { id: 'spyglass', slug: 'spyglass', name: 'Spyglass', icon: ['telescope'], pieces: [['spyglass', 'Spyglass', 'telescope', 'Spyglass']] }] },
+
+  // one maker, and a door of its own on the front page (the owner's call, December 24, 2026). The game has one shield, so a pack holds one: shields/shield.
+  // Its files are right from 1.20 on, so it needs no later version. In the pack it is a picture on the game's own shape, as a game file it has a custom shape of our own
+  { id: 'shield', slug: 'shields', name: 'Shields', by: 'your own shield', accent: 'yellow', icon: ['shield'], pattern: 'metal', makers: [
+    { id: 'shields', slug: 'shield-maker', name: 'Shields', act: ['Make a shield', 'classic, police or road signs'], icon: ['shield'], ready: true, pic: ['shields.webp', 1120, 620, 'A stop sign shield, a blue ice shield and a SWAT shield'], editor: '/static/pack-shack/shields/', editions: ['java'], slot: function (id) { return id === 'shield' ? { t: ['shield'], by: 'The shield' } : null; }, pieces: [['shield', 'Shield', 'shield', 'Shield']] }] },
 
   { id: 'worn', slug: 'worn', name: 'Worn', by: 'armor and the pumpkin view', accent: 'lime', icon: ['armor_chestplate'], pattern: 'metal', makers: [
     { id: 'armor', slug: 'armor', name: 'Armor', icon: ['armor_helmet', 'armor_boots'], pieces: METALS('armor', 'armor_chestplate') },
