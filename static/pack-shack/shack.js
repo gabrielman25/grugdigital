@@ -6,7 +6,7 @@
    THE STAND-INS. Until a maker has  ready: true  in data.js, grugdigital.com shows it as "Coming soon" and nothing can be
    added, downloaded or bought. On any other address (a branch preview, a computer) the stand-in makers and the finish page
    work, so the whole way through can be tried. Add ?visitor to a preview's address to see what grugdigital.com shows, and
-   ?standins to go back; it lasts for the tab.
+   ?standins to go back; it lasts for the tab. While SHOW_SOON in data.js is false there are no stand-ins anywhere: only what works is on show.
 
    A FINISHED MAKER has  editor  in data.js: its own script draws the bench and keeps its things here through
    window.PackShack, and its worker makes the real files on the finish page. A stand-in never ends up in a download. */
@@ -22,7 +22,7 @@
   var q = new URLSearchParams(location.search);
   if (q.has('visitor')) tab('grug.packshack.visitor', '1');
   if (q.has('standins')) tab('grug.packshack.visitor', null);
-  var STANDINS = !LIVE && !q.has('visitor') && !tab('grug.packshack.visitor');
+  var STANDINS = SHOW_SOON && !LIVE && !q.has('visitor') && !tab('grug.packshack.visitor');
 
   function usable(m) { return STANDINS || (PACK_READY && !!m.ready); }
   var anyUsable = CATS.some(function (c) { return c.makers.some(usable); });
@@ -85,12 +85,18 @@
       '<a class="g-btn g-btn--icon g-btn--sm" href="' + HOME + f.cat.slug + '/' + f.maker.slug + '/#' + f.piece[0] + '" aria-label="Edit ' + esc(f.piece[3]) + '">' + ic('pencil') + '</a>' +
       '<button class="g-btn g-btn--icon g-btn--sm" type="button" data-remove="' + key + '" aria-label="Remove ' + esc(f.piece[3]) + '">' + ic('trash_can') + '</button></li>';
   }
-  function rows() { return keys().length ? '<ul class="ps-rows">' + keys().map(row).join('') + '</ul>' : '<div class="ps-empty">' + ic('backpack') + '<b>Empty</b></div>'; }
+  function rows() { return keys().length ? '<ul class="ps-rows">' + keys().map(row).join('') + '</ul>' : '<div class="ps-empty">' + ic('backpack') + '<b>Empty</b></div>' + starts(); }
+  function starts() {   // an empty pack: straight to the makers, by their pictures
+    return '<div class="ps-starts">' + CATS.slice().sort(function (a, b) { return (b.id === 'animals') - (a.id === 'animals'); }).map(function (c) {
+      var on = c.makers.filter(usable), one = on.length === 1 ? on[0] : null, pic = (one || c).pic; if (!on.length) return '';
+      return '<a href="' + HOME + c.slug + '/' + (one ? one.slug + '/' : '') + '"><span class="g-cover" data-g-accent="' + c.accent + '">' + (pic ? '<img class="ps-art" src="/static/pack-shack/pics/' + pic[0] + '" width="' + pic[1] + '" height="' + pic[2] + '" alt="">' : '<span class="g-cover-icon">' + ic(c.icon[0]) + '</span>') + '</span><b>' + (one || c).name + '</b></a>';
+    }).join('') + '</div>';
+  }
 
-  /* ===== a category: how many of each maker's things are in the pack, and the pack ad's price today ===== */
+  /* ===== the picture cards: how many of each maker's things are in the pack, and the pack ad's price today ===== */
   function category() {
     $$('[data-in]').forEach(function (el) {
-      var n = keys().filter(function (k) { return k.split('/')[0] === el.dataset.in; }).length;
+      var has = new RegExp(el.dataset.in), n = keys().filter(function (k) { return has.test(k); }).length;
       if (!el.dataset.was) el.dataset.was = el.textContent;
       el.textContent = n ? n + ' in your pack' : el.dataset.was;
     });
@@ -163,6 +169,9 @@
 
   /* ===== finish: the pack, the game, the free download, then the license =====
      The license sits under the free download, never in front of it. */
+  function fileMakers() {   // 'swords and tools', and the others once they work
+    var n = []; CATS.forEach(function (c) { c.makers.forEach(function (m) { if (usable(m) && GAME_FILES.makers.indexOf(m.id) >= 0) n.push(m.name.toLowerCase()); }); }); return n.join(', ');
+  }
   function sellable() { return keys().filter(function (k) { return GAME_FILES.makers.indexOf(k.split('/')[0]) >= 0; }); }   // only shapes that are Grug's own
   function bought() { return sellable().filter(function (k) { return state.buy[k]; }); }
   function files() { return bought().filter(function (k) { return find(k).maker.editor; }); }   // the ones that are real
@@ -246,7 +255,7 @@
     var can = sellable().length;
     if (!canSell || (!can && keys().length)) return '';   // nothing here has game files, like a pack of pets: don't bring it up
     return '<label class="ps-add' + (can ? '' : ' is-off') + '" data-g-accent="blue"><span><b>Add commercial license for game development</b>' +
-      '<small>' + (can ? (can < keys().length ? 'Only for ' + names(sellable()).toLowerCase() + '. ' : '') + 'Models for Unity, Unreal, Godot' : 'For swords, tools, totems and spyglasses') + '</small></span>' +
+      '<small>' + (can ? (can < keys().length ? 'Only for ' + names(sellable()).toLowerCase() + '. ' : '') + 'Models for Unity, Unreal, Godot' : 'For ' + fileMakers()) + '</small></span>' +
       '<input class="g-switch" type="checkbox" id="lic"' + (state.lic && can ? ' checked' : '') + (can ? '' : ' disabled') + '></label>';
   }
   function priceCard() {
@@ -282,7 +291,7 @@
       return '<button type="button" class="ps-game" data-edition="' + id + '" aria-pressed="' + (state.edition === id) + '">' + ic(icon) + '<span><b>' + name + '</b><small>' + by + '</small></span></button>';
     };
     put($('#finish'), '<div class="ps-finish"><section class="g-card" aria-label="My pack"><label class="g-field-label" for="pname">Pack name</label><input class="g-input" id="pname" maxlength="32" autocomplete="off" placeholder="My pack" value="' + esc(state.name) + '">' +
-      rows() + '<a class="g-btn g-btn--sm" href="' + HOME + '">' + ic('plus') + 'Add more</a></section>' +
+      rows() + (keys().length ? '<a class="g-btn g-btn--sm" href="' + HOME + '">' + ic('plus') + 'Add more</a>' : '') + '</section>' +
       '<div class="ps-pay"><section class="g-card ps-get" aria-labelledby="h-game"><h2 class="g-field-label" id="h-game">Which Minecraft do you play?</h2><div class="ps-games">' +
       game('java', 'desktop', 'Java', 'PC, Mac and Linux') + game('bedrock', 'mobile_phone', 'Bedrock', 'phone, tablet, console, Windows') + '</div>' +
       versionLine() +
@@ -305,8 +314,8 @@
   /* ===== this page ===== */
   function draw() {
     count();
-    if (PAGE === 'category') category();
-    else if (PAGE === 'maker' && usable(M)) bench();
+    category();
+    if (PAGE === 'maker' && usable(M)) bench();
     else if (PAGE === 'finish' && anyUsable) finish();
     else if (PAGE === 'done') { if (anyUsable && keys().length && state.edition && tab(MADE)) done(); else location.replace(FINISH); }
   }

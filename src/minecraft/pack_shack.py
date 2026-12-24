@@ -53,12 +53,14 @@ def esc(s): return html.escape(s, quote=True)
 
 def data():
     js = ("const vm=require('vm'),c={};vm.createContext(c);vm.runInContext(require('fs').readFileSync('static/pack-shack/data.js','utf8'),c);"
-          "console.log(JSON.stringify({cats:c.CATS,pack:c.PACK_READY,files:c.GAME_FILES}))")
+          "console.log(JSON.stringify({cats:c.CATS,pack:c.PACK_READY,soon:c.SHOW_SOON}))")
     d = json.loads(subprocess.check_output(['node', '-e', js], cwd=ROOT, text=True))
     for c in d['cats']:
         for m in c['makers']: m['ready'] = bool(m.get('ready'))
         c['ready'] = any(m['ready'] for m in c['makers'])
+        c['shown'] = [m for m in c['makers'] if m['ready'] or d['soon']]   # what people see: SHOW_SOON in data.js
     d['ready'] = any(c['ready'] for c in d['cats'])
+    d['shown'] = [c for c in d['cats'] if c['shown']]
     if d['ready'] and not d['pack']: sys.exit('data.js: a maker is ready but PACK_READY is false, so its pack could not be downloaded')
     return d
 
@@ -66,6 +68,7 @@ def data():
 # ---------- parts ----------
 def ic(n): return f'<i data-g-icon="{n}"></i>'
 def icons(l): return '<span class="g-cover-icon ps-icons">' + ''.join(map(ic, l)) + '</span>'
+def art(p, eager=False): return f'<img class="ps-art" src="/static/pack-shack/pics/{p[0]}" width="{p[1]}" height="{p[2]}" alt="{esc(p[3])}"{"" if eager else " loading=" + chr(34) + "lazy" + chr(34)} decoding="async">'
 def pat(n): return f'<div class="g-pattern" data-g-pattern="{n}"></div>'
 
 
@@ -99,28 +102,65 @@ def footer():
     return f.replace(line, line + '<br>' + NOTICE)
 
 
+def alone(c): return len(c['shown']) == 1   # one maker on show: the category's page would only add a click, so it isn't there
+
+
 def crumbs(c=None):
-    return f'    <p class="g-crumbs ps-crumbs"><a href="{HOME}">Pack Shack</a>' + (ic('arrow_right') + f'<a href="{HOME}{c["slug"]}/">{c["name"]}</a>' if c else '') + '</p>\n'
+    if c and alone(c): c = None
+    return f'    <p class="g-crumbs ps-crumbs"><a href="{HOME}">{"" if c else ic("arrow_left")}Pack Shack</a>' + (ic('arrow_right') + f'<a href="{HOME}{c["slug"]}/">{c["name"]}</a>' if c else '') + '</p>\n'
 
 
 def pieces(m):
     return ', '.join(p[1].lower() for p in m['pieces']) if len(m['pieces']) > 1 else 'one design'
 
 
+def card(accent, href, pattern, icon, pic, name, by, act=None, has='', h=2, eager=False):
+    """a picture card: the real models when there is a picture, the icon when there isn't one yet"""
+    count = f' data-in="{esc(has)}"' if has else ''
+    return f'<a class="g-item" data-g-accent="{accent}" href="{href}"><div class="g-cover ps-door">{pat(pattern)}' + (f'<span class="g-cover-word">{name}</span>' if act else '') + \
+        (art(pic, eager) if pic else icons(icon)) + f'</div><h{h} class="g-title"><b>{act[0] if act else name}</b> <span class="g-by"{count}>{act[1] if act else by}</span></h{h}></a>\n'
+
+
+def maker_cards(c, m, h=2, first_only=False):
+    """a maker's cards on its category's page: one, or one for each of its doors"""
+    href = f'{HOME}{c["slug"]}/{m["slug"]}/'
+    doors = m.get('doors') or [dict(name=m['name'], by=m.get('by') or pieces(m), has=f'^{m["id"]}/')]
+    return [card(c['accent'], href + o.get('go', ''), c['pattern'], m['icon'], o.get('pic') or m.get('pic'), o['name'], o['by'] if m['ready'] else 'coming soon', has=o['has'], h=h, eager=h == 2)
+            for o in (doors[:1] if first_only else doors)]
+
+
+def category_card(d, c, big=False, **k):
+    """a category's card on the front page. With one maker on show it is that maker's: its name, its picture, straight to it"""
+    one = c['shown'][0] if alone(c) else c
+    if big: k['act'] = one['act'] if one['ready'] and one.get('act') else [one['name'], one.get('by', '') if one['ready'] else 'coming soon']
+    if alone(c):
+        m = c['shown'][0]
+        return card(c['accent'], f'{HOME}{c["slug"]}/{m["slug"]}/', c['pattern'], m['icon'], m.get('pic'), m['name'], m.get('by') or pieces(m) if m['ready'] or not d['ready'] else 'coming soon', **k)
+    return card(c['accent'], f'{HOME}{c["slug"]}/', c['pattern'], c['icon'], c.get('pic'), c['name'], c['by'] if c['ready'] or not d['ready'] else 'coming soon', **k)
+
+
 # ---------- the pages ----------
+# the banner: tools on one side of the name, animals on the other
+BANNER = [('banner-tools.webp', 780, 520, 'A battle axe, a crystal sword and a pickaxe'), ('banner-animals.webp', 700, 520, 'A zebra, a panda and a blue axolotl')]
+
+
 def front(d):
     b = '  <div class="s-col s-top">\n'
-    b += f'    <div class="g-grid"><div class="g-item is-wide" data-g-accent="orange"><div class="g-cover ps-hero">{pat("iso")}{icons(["shop"])}<h1 class="g-cover-word">Pack Shack</h1></div>\n'
+    b += f'    <div class="g-grid"><div class="g-item is-wide" data-g-accent="orange"><div class="g-cover ps-hero ps-banner">{pat("iso")}{art(BANNER[0], True)}<h1 class="g-cover-word">Pack <br>Shack</h1>{art(BANNER[1], True)}</div>\n'
     b += f'      <p class="g-title"><b>Make your own resource pack</b> <span class="g-by">for Minecraft, free{"" if d["ready"] else ". Coming soon"}</span></p></div></div>\n'
-    b += f"""    <!-- this address used to open the skin converter: keep it one tap away, near the top -->
-    <section class="g-card ps-offer ps-skins" data-g-accent="lime" aria-labelledby="h-skins"><span class="ps-offer-icon">{ic('magic_wand')}</span><div><h2 class="g-h4" id="h-skins">Roblox to Minecraft</h2><p>Your avatar as a skin</p></div>
-      <div class="s-row"><a class="g-btn g-btn--ink" href="/skins/">Make my skin</a><a class="g-btn" href="/roblox-to-minecraft/convert/">Character editor</a></div></section>
-"""
-    b += '    <div class="ps-cats s-doors">\n'
-    for c in d['cats']:
-        b += f'      <a class="g-item" data-g-accent="{c["accent"]}" href="{HOME}{c["slug"]}/"><div class="g-cover">{pat(c["pattern"])}{icons(c["icon"])}<span class="g-cover-word">{c["name"]}</span></div><h2 class="g-title"><b>{c["name"]}</b> <span class="g-by">{c["by"] if c["ready"] or not d["ready"] else "coming soon"}</span></h2></a>\n'
+    b += '    <div class="g-grid ps-doors s-gap">\n'
+    # animals first (the owner's order), then the rest as in data.js; what works comes before what doesn't
+    for c in sorted(d['shown'], key=lambda c: (not c['ready'], c['id'] != 'animals')):
+        b += '      ' + category_card(d, c, big=True, eager=True)
     b += '    </div>\n    <p class="ps-notice">' + NOTICE + '</p>\n'
-    b += f'    <div class="g-grid s-sec"><a class="g-item is-wide s-gold" data-g-accent="purple" href="/gold/"><div class="g-cover ps-goldcard">{pat("spiral")}{icons(["gem"])}<span class="g-cover-word">Grug Gold</span></div><h2 class="g-title"><b>Join the club</b> <span class="g-by">the only way to get Pearls</span></h2></a></div>\n'
+    b += f"""    <!-- the rest of the site, quiet and under the two doors. /minecraft/ used to open the skin converter: keep this way to it -->
+    <div class="s-sec ps-also">
+      <section class="g-card ps-offer ps-offer--quiet" data-g-accent="lime" aria-labelledby="h-skins"><span class="ps-offer-icon">{ic('magic_wand')}</span><div><h2 class="g-h4" id="h-skins">Roblox to Minecraft</h2><p>Your avatar as a skin</p></div>
+        <div class="s-row"><a class="g-btn g-btn--sm" href="/skins/">Make my skin</a></div></section>
+      <section class="g-card ps-offer ps-offer--quiet" data-g-accent="purple" aria-labelledby="h-gold"><span class="ps-offer-icon">{ic('gem')}</span><div><h2 class="g-h4" id="h-gold">Grug Gold</h2><p>The only way to get Pearls</p></div>
+        <div class="s-row"><a class="g-btn g-btn--sm" href="/gold/">Join the club</a></div></section>
+    </div>
+"""
     return b + FOLLOW + '  </div>\n'
 
 
@@ -132,17 +172,18 @@ def price(url):
 
 def category(d, c):
     b = f'  <div class="s-col s-top" data-g-accent="{c["accent"]}">\n' + crumbs()
-    b += f'    <div class="g-grid"><div class="g-item is-wide"><div class="g-cover ps-hero ps-hero--low">{pat(c["pattern"])}{icons(c["icon"])}<h1 class="g-cover-word">{c["name"]}</h1></div></div></div>\n'
-    b += '    <div class="g-pills s-gap" role="navigation" aria-label="Categories">' + ''.join(
-        f'<a class="g-pill{" g-pill--solid" if o is c else ""}"{" aria-current=" + chr(34) + "page" + chr(34) if o is c else ""} href="{HOME}{o["slug"]}/">{ic(o["icon"][0])}{o["name"]}</a>' for o in d['cats']) + '</div>\n'
-    b += f'    <div class="g-grid ps-makers{" g-grid--3" if len(c["makers"]) == 3 else ""}">\n'
-    for m in c['makers']:
-        b += f'      <a class="g-item" href="{HOME}{c["slug"]}/{m["slug"]}/"><div class="g-cover">{pat(c["pattern"])}{icons(m["icon"])}</div><h2 class="g-title"><b>{m["name"]}</b> <span class="g-by" data-in="{m["id"]}">{pieces(m) if m["ready"] else "coming soon"}</span></h2></a>\n'
-    b += '    </div>\n'
+    b += f'    <h1 class="g-h1 ps-maker-h">{c["name"]}</h1>\n'
+    cards = [k for m in c['shown'] for k in maker_cards(c, m)]
+    b += f'    <div class="g-grid ps-makers{" g-grid--3" if len(cards) % 3 == 0 else ""}">\n' + ''.join('      ' + k for k in cards) + '    </div>\n'
     if c['id'] in SHOP:
         n, url, icon, accent = SHOP[c['id']]
         b += f'    <section class="s-sec g-card ps-offer ps-offer--quiet" data-g-accent="{accent}"><span class="ps-offer-icon">{ic(icon)}</span><div><h2 class="g-h4">{esc(n)}</h2><p>3D models for game makers, not for Minecraft. <span class="ps-ad">Ad</span></p></div><a class="g-btn g-btn--sm" data-ad href="{url}" rel="noopener"><span><span data-price>{price(url)}</span> on itch.io</span></a></section>\n'
     return b + FOLLOW + '  </div>\n'
+
+
+def also(cards):
+    """the way to the other makers, with their pictures: one download holds the things of all of them"""
+    return '    <section class="s-sec ps-more"><h2 class="g-h3">Add more to your pack</h2><div class="ps-small">\n' + ''.join('      ' + k for k in cards) + '    </div></section>\n'
 
 
 def soon(accent, pattern, icon, words=''):
@@ -152,12 +193,13 @@ def soon(accent, pattern, icon, words=''):
 NOSCRIPT = '<noscript><p class="ps-notice">This page needs JavaScript.</p></noscript>'
 
 
-def maker(c, m):
+def maker(d, c, m):
     b = f'  <div class="s-col s-top{" ps-maker has-editor" if m.get("editor") else ""}" data-g-accent="{c["accent"]}">\n' + crumbs(c)
     b += f'    <h1 class="g-h1 ps-maker-h">{m["name"]}</h1>\n'
     b += f'    <div id="bench">{NOSCRIPT if m["ready"] else soon(c["accent"], c["pattern"], m["icon"], pieces(m) if len(m["pieces"]) > 1 else "")}</div>\n'
-    b += f'    <section class="s-sec ps-more"><h2 class="g-h3">More in {c["name"].lower()}</h2><div class="g-pills">' + ''.join(
-        f'<a class="g-pill" href="{HOME}{c["slug"]}/{o["slug"]}/">{ic(o["icon"][0])}{o["name"]}</a>' for o in c['makers'] if o is not m) + '</div></section>\n'
+    # the other makers of this category, then the other categories
+    more = [k for o in c['shown'] if o is not m for k in maker_cards(c, o, 3, True)] + [category_card(d, o, h=3) for o in d['shown'] if o is not c]
+    if more: b += also(more)
     return b + ('' if m['ready'] else FOLLOW) + '  </div>\n'
 
 
@@ -174,18 +216,20 @@ def pages():
     """every page: file, address, title, description, whether search may list it, its body. seo_head.py reads this too."""
     d, P = data(), []
 
-    def add(path, kind, body, ready, title, desc, trail=(), scripts=(), attrs='', keep_out=False):
+    def add(path, kind, body, ready, title, desc, trail=(), scripts=(), attrs='', keep_out=False, to=''):   # to: nothing to see here now, go there
         t = title + ' · Grug Digital' if kind == 'front' else title + ' · Pack Shack'
         P.append(dict(path=path, file='pack-shack/' + path + 'index.html', url=SITE + HOME + path, kind=kind, body=body, index=ready and not keep_out, ready=ready,
-                      title=t if ready or keep_out else t.replace(' · ', ' (coming soon) · ', 1), desc=desc if ready or keep_out else 'Coming soon. ' + desc, trail=trail, scripts=scripts, attrs=attrs))
+                      title=t if ready or keep_out else t.replace(' · ', ' (coming soon) · ', 1), desc=desc if ready or keep_out else 'Coming soon. ' + desc, trail=trail, scripts=scripts, attrs=attrs, to=to))
     top = ('Pack Shack', SITE + HOME)
     add('', 'front', front(d), d['ready'], *WORDS['front'], trail=[top])
     for c in d['cats']:
-        ct = (c['name'], f'{SITE}{HOME}{c["slug"]}/')
-        add(c['slug'] + '/', 'category', category(d, c), c['ready'], *WORDS[c['id']], trail=[top, ct])
+        ct, home = (c['name'], f'{SITE}{HOME}{c["slug"]}/'), f'{HOME}{c["slug"]}/'
+        near = HOME if not c['shown'] else f'{home}{c["shown"][0]["slug"]}/' if alone(c) else home   # the nearest page that works
+        to = '' if near == home else near
+        add(c['slug'] + '/', 'category', '' if to else category(d, c), c['ready'] and not to, *WORDS[c['id']], trail=[top, ct], to=to)
         for m in c['makers']:
-            p = f'{c["slug"]}/{m["slug"]}/'
-            add(p, 'maker', maker(c, m), m['ready'], *WORDS[m['id']], trail=[top, ct, (m['name'], SITE + HOME + p)], attrs=f' data-maker="{m["id"]}"')
+            p, on = f'{c["slug"]}/{m["slug"]}/', m in c['shown']
+            add(p, 'maker', maker(d, c, m) if on else '', m['ready'], *WORDS[m['id']], trail=[top] + ([] if alone(c) else [ct]) + [(m['name'], SITE + HOME + p)], attrs=f' data-maker="{m["id"]}"', to='' if on else near)
     # a visitor's own pack: never in search
     add('finish/', 'finish', finish(d), d['ready'], 'Finish your pack', 'Your resource pack: name it and download it.', scripts=['codes.js', 'license-table.js'], keep_out=True)
     add('done/', 'done', done(d), d['ready'], 'Pack ready', 'Your resource pack is ready.', keep_out=True)
@@ -196,6 +240,7 @@ def seo_pages(kw):
     """for src/seo/seo_head.py: the share cards, the structured data, and the sitemap for the pages that are ready"""
     out = []
     for p in pages():
+        if p['to']: continue
         g = [{'@type': 'CollectionPage' if p['kind'] in ('front', 'category') else 'WebPage', 'url': p['url'], 'name': p['title'], 'description': p['desc'], 'isPartOf': {'@id': SITE + '/#site'}, 'publisher': {'@id': SITE + '/#org'}}]
         if p['kind'] == 'maker' and p['ready']:
             g.append({'@type': 'WebApplication', 'name': p['title'].split(' · ')[0], 'url': p['url'], 'description': p['desc'], 'applicationCategory': 'DesignApplication', 'operatingSystem': 'Any (web browser)',
@@ -206,9 +251,27 @@ def seo_pages(kw):
     return out
 
 
+def forward(p):
+    """the page of something that isn't on show: whoever has its address lands on the nearest page that works"""
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pack Shack · Grug Digital</title>
+<!-- written by src/minecraft/pack_shack.py. This page comes back by itself: see SHOW_SOON in static/pack-shack/data.js -->
+<link rel="canonical" href="{SITE}{p['to']}">
+<meta http-equiv="refresh" content="0;url={p['to']}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body><p><a href="{p['to']}">Pack Shack</a></p></body>
+</html>
+"""
+
+
 def write():
     d, foot = data(), footer()
-    for p in pages():
+    P = pages()
+    for p in P:
         base = '/static/pack-shack/'
         s = f"""<!DOCTYPE html>
 <html lang="en" data-g-theme="light">
@@ -242,10 +305,11 @@ def write():
 </body>
 </html>
 """
+        if p['to']: s = forward(p)
         f = os.path.join(ROOT, p['file'])
         os.makedirs(os.path.dirname(f), exist_ok=True)
         open(f, 'w', encoding='utf-8').write(s)
-    print(len(pages()), 'Pack Shack pages')
+    print(len([p for p in P if not p['to']]), 'Pack Shack pages,', len([p for p in P if p['to']]), 'old addresses sent on')
 
 
 if __name__ == '__main__':

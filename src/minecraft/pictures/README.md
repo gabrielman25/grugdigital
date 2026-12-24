@@ -1,0 +1,14 @@
+# Pack Shack's pictures
+
+`static/pack-shack/pics/`: the banner's two groups, and one group for each card. They are **real models from the makers**, never drawings:
+the tools come out of the swords and tools maker's own 3D view (a seed typed into Random), the animals out of the pet maker's own renderer.
+
+```
+W=$(mktemp -d); cd $W && npm install playwright-core @sparticuz/chromium     # a headless browser, for the tools
+node <repo>/src/minecraft/pictures/animals.mjs $W                             # a second
+NODE_PATH=$W/node_modules node <repo>/src/minecraft/pictures/tools.cjs $W     # about half a minute
+python3 <repo>/src/minecraft/pictures/put-together.py $W                      # needs Pillow; writes static/pack-shack/pics/
+```
+
+Another model: change its line in `animals.mjs` or `tools.cjs`, then where it stands in `put-together.py`. A new picture gets its place, size and
+alt text in `pic` in `static/pack-shack/data.js` (the banner's: `BANNER` in `../pack_shack.py`). See-through background, a soft shadow, at most about 100 KB.

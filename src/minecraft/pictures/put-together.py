@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Puts the models of animals.mjs and tools.cjs together: python3 put-together.py <work folder>. Read README.md first."""
+import glob, os, sys
+from PIL import Image, ImageFilter
+
+SPRITES = os.path.join(sys.argv[1], 'sprites')
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../static/pack-shack/pics')
+
+
+def model(name):
+    f = glob.glob(os.path.join(SPRITES, name + '.*'))[0]
+    if f.endswith('.png'): im = Image.open(f).convert('RGBA')
+    else:
+        size = tuple(map(int, f.split('.')[-2].split('x')))
+        im = Image.frombytes('RGBA', size, open(f, 'rb').read())
+    return im.crop(im.getbbox())
+
+
+def make(name, W, H, *models, quality=82):
+    """models: (name, height, middle x, middle y, turn in degrees), back to front"""
+    o = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    for n, h, cx, cy, turn in models:
+        im = model(n).convert('RGBa')
+        im = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
+        im = (im.rotate(turn, Image.BICUBIC, expand=True) if turn else im).convert('RGBA')
+        layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        layer.paste(im, (round(cx - im.width / 2), round(cy - im.height / 2)), im)
+        shadow = Image.new('L', (W, H), 0)
+        shadow.paste(layer.split()[3].point(lambda v: int(v * .36)), (0, max(4, H // 70)))
+        shadow = shadow.filter(ImageFilter.GaussianBlur(H / 90))
+        o.alpha_composite(Image.merge('RGBA', [Image.new('L', (W, H), v) for v in (31, 26, 23)] + [shadow]))
+        o.alpha_composite(layer)
+    f = os.path.join(OUT, name)
+    o.save(f, quality=quality, method=6, alpha_quality=85)
+    print(name, os.path.getsize(f) // 1024, 'KB')
+
+
+os.makedirs(OUT, exist_ok=True)
+make('banner-tools.webp', 780, 520, ('axe-GRUAD', 390, 172, 280, 14), ('pickaxe-GRULK', 390, 586, 280, -14), ('sword-GRUHW', 500, 384, 256, 0))
+make('banner-animals.webp', 700, 520, ('panda-black', 310, 510, 175, 0), ('zebra-black', 300, 185, 185, 0), ('axolotl-blue', 290, 370, 350, 0))
+make('animals.webp', 1000, 620, ('fox-red', 335, 215, 185, 0), ('panda-black', 345, 775, 190, 0), ('tiger-orange', 400, 385, 405, 0), ('axolotl-pink', 340, 770, 435, 0))
+make('tools.webp', 1120, 620, ('shovel-GRUHW', 450, 115, 325, 14), ('mace-GRUVJ', 450, 1005, 325, -14), ('axe-GRUAD', 455, 330, 322, 6), ('pickaxe-GRUXY', 455, 790, 322, -6), ('sword-GRUSV', 590, 560, 308, 0), quality=78)
+make('pets.webp', 800, 460, ('zebra-black', 300, 170, 185, 0), ('redpanda-russet', 300, 640, 185, 0), ('frog-green', 285, 385, 305, 0))
+make('cats.webp', 800, 460, ('cat-calico', 240, 220, 160, 0), ('cat-siamese', 240, 585, 150, 0), ('cat-tabby', 265, 415, 320, 0))
+make('wolf-armor.webp', 800, 460, ('armor-fox', 375, 205, 225, 0), ('armor-tiger', 375, 585, 235, 0))
