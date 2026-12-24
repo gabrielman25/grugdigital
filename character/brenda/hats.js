@@ -13,6 +13,7 @@
    - One thing on her head at a time: with a hat on, headphones and goggles pushed up into the hair are put away, and come
      back when the hat comes off. Glasses on her eyes stay. */
 import { TYPES, HeadShape, blank, typeIndex, makeShape } from './hats-shapes.js';
+import { thin } from './hat-thin.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeHelmets } from './helmets.js';
 
@@ -62,7 +63,7 @@ export function makeHats(ctx) {
   const { THREE, soft, ramp, outlineMat, OUTLINE, el, state, getFrame } = ctx;
   const C = () => { const W = getFrame(); return W && W.__creator; };
   const TEXW = 1024, TEXH = 512, PAD = 5;
-  const RECT = { crown: [0, 0, 1024, 304], brim: [0, 304, 1024, 96], under: [0, 400, 512, 32], horn: [512, 400, 128, 32], ear: [640, 400, 192, 32], band: [0, 432, 1024, 64] };
+  const RECT = { crown: [0, 0, 1024, 304], brim: [0, 304, 1024, 96], under: [0, 400, 512, 32], horn: [512, 400, 128, 32], ear: [640, 400, 192, 32], band: [0, 432, 1024, 64], rope: [384, 494, 640, 18], strap: [834, 402, 188, 28] };
 
   // ---------- the endless list ----------
   // 31 in a row are 31 different types, so any stretch of the catalogue is varied; the seed picks everything else
@@ -152,7 +153,7 @@ export function makeHats(ctx) {
   function build(d) {
     if (d.helm) return helms.build(d);   // a helmet (helmets.js)
     const key = JSON.stringify([d, fit, state.texLook]) + fitHead.key; const old = built.get(key); if (old) { built.delete(key); built.set(key, old); return old; }
-    const sh = makeShape(settings(d), fitHead()), F = sh.F, geo = assemble(sh), tex = paint(d, sh);
+    const sh = makeShape(settings(d), fitHead()), F = sh.F, geo = assemble(sh, d), tex = paint(d, sh);
     // hat units → head space → the Head mesh's own space (which faces the other way)
     const P = geo.attributes.position, N = geo.attributes.normal, U = F.U, W = F.F;
     for (let i = 0; i < P.count; i++) { const p = F.out(P.getX(i), P.getY(i), P.getZ(i)), x = N.getX(i), y = N.getY(i), z = N.getZ(i); P.setXYZ(i, -p[0] / STUD, p[1] / STUD, -p[2] / STUD); N.setXYZ(i, -x, y * U[1] + z * W[1], -(y * U[2] + z * W[2])); }
@@ -171,20 +172,22 @@ export function makeHats(ctx) {
   const CELL = ['main', 'metal', 'gemA', 'gemB', 'pearl', 'trim', 'brim', 'bandc', 'feather', 'second', 'extra', 'dark'];
   const PART = { Rope: 'bandc', Bow: 'bandc', Buckle: 'metal', Studs: 'metal', Feather: 'feather', Strap: 'dark', Button: 'main', 'Pom-pom': 'trim', Tips: 'trim', Crest: 'extra', Spikes: 'metal', Halo: 'metal', Hub: 'metal', BladeA: 'extra', BladeB: 'trim', GemsA: 'gemA', GemsB: 'gemB', Pearls: 'pearl', Wings: 'extra' };
   const cellUV = name => { const i = Math.max(0, CELL.indexOf(name)); return [(i * 32 + 16) / TEXW, (496 + 8) / TEXH]; };
-  function assemble(sh) {
-    const list = [];
-    for (const { name, G } of sh.parts) {
+  const TOL = { Crown: 0.22, Brim: 0.22, Band: 0.1, Rope: 0.12 };   // how far a part's surface may move when its rows and columns are thinned (hat-thin.js)
+  function assemble(sh, d) {
+    const list = [], done = {}, LIKE = { Band: 'Crown', Rope: 'Crown', Underbrim: 'Brim' };
+    for (const part of sh.parts) {
+      const { name, G } = part;
       if (name === 'Lining') continue;   // the crown is drawn from both sides instead
       const g = new THREE.BufferGeometry(); g.setAttribute('position', G.attributes.position.clone()); g.setAttribute('normal', G.attributes.normal.clone());
       const n = G.attributes.position.count, u = new Float32Array(n * 2), s = G.attributes.uv;
-      const R = { Crown: RECT.crown, Brim: RECT.brim, Underbrim: RECT.under, Band: RECT.band, Horns: RECT.horn, Ears: RECT.ear }[name];
+      const R = { Crown: RECT.crown, Brim: RECT.brim, Underbrim: RECT.under, Band: RECT.band, Horns: RECT.horn, Ears: RECT.ear, Rope: RECT.rope, Strap: RECT.strap }[name];
       for (let i = 0; i < n; i++) {
         if (!R) { u.set(cellUV(PART[name] || 'main'), i * 2); continue; }
         const a = cl(s.getX(i)), b = cl(s.getY(i)), h = name === 'Horns';
         u[i * 2] = (R[0] + PAD + (h ? b : a) * (R[2] - 2 * PAD)) / TEXW; u[i * 2 + 1] = (R[1] + PAD + (h ? 0.5 : b) * (R[3] - 2 * PAD)) / TEXH;
       }
       g.setAttribute('uv', new THREE.BufferAttribute(u, 2));
-      g.setIndex(G.index ? Array.from(G.index.array) : Array.from({ length: n }, (_, i) => i)); list.push(g);
+      g.setIndex(part.w ? thin(part, TOL[name] || 0.2, name === 'Crown' ? 16 : name === 'Brim' ? d.pat ? 28 : 18 : 3, done[LIKE[name]]) : G.index ? Array.from(G.index.array) : Array.from({ length: n }, (_, i) => i)); done[name] = part; list.push(g);
     }
     const out = mergeGeometries(list); list.forEach(g => g.dispose()); return out;
   }
@@ -250,6 +253,9 @@ export function makeHats(ctx) {
         if (lea && P.bandH > 1.6 && (Math.abs(v - 0.2) < 0.045 || Math.abs(v - 0.8) < 0.045) && (u * 60) % 1 < 0.62) col = toward(col, WHITE, 0.5);
         put(X + i, Y + j, col); } }
     { const [X, Y, w, h] = RECT.horn, a = rgb(c.extra), tipC = d.type === 'Jester' ? a : dark(a, 0.3); for (let i = 0; i < w; i++) { const v = cl((i - PAD) / (w - 2 * PAD)); let col = toward(a, tipC, ss(0.62, 0.7, v)); if (d.type === 'Viking' && v < 0.62 && Math.abs(((v * 9) % 1) - 0.5) > 0.42) col = dark(a, 0.16); for (let j = 0; j < h; j++) put(X + i, Y + j, col); } }
+    // a rope's twist and the holes of a cap's strap, drawn
+    { const [X, Y, w, h] = RECT.rope, s = seamOf(band), n = Math.round(TAU * Rm[H] / 1.35); for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const q = i / w * n + j / h * 1.6; put(X + i, Y + j, q - Math.floor(q) < 0.26 ? s : band); } }
+    { const [X, Y, w, h] = RECT.strap, a = soften(dark(brim, 0.25)), s = lum(hex(a)) < 0.2 ? toward(a, WHITE, 0.3) : dark(a, 0.45); for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const u = (i / w - 0.5) * 12.5, q = u - Math.round(u); put(X + i, Y + j, Math.abs(u) < 4 && Math.hypot(q * 15, (j - h * 0.5) * 1.7) < 4.6 ? s : a); } }
     { const [X, Y, w, h] = RECT.ear, a = rgb(c.extra), b = rgb(c.inner || c.extra); for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const u = (i - PAD) / (w - 2 * PAD), v = (j - PAD) / (h - 2 * PAD), q = (u - 0.75) * 4; put(X + i, Y + j, u > 0.5 && Math.abs(q) < 0.62 && v > 0.14 && v < 0.8 ? b : a); } }
     { const flat = { main, metal: rgb(c.metal), gemA: rgb(c.gemA || '#ff4f7d'), gemB: rgb(c.gemB || '#38a7f5'), pearl: rgb('#fff6e6'), trim, brim, bandc: band, feather: lum(c.trim) < 0.15 || c.trim === c.main ? rgb(c.metal) : trim, second: band, extra: rgb(c.crest || c.extra), dark: soften(dark(brim, 0.25)) };
       CELL.forEach((k, i) => { for (let a = 0; a < 32; a++) for (let b = 496; b < 512; b++) put(i * 32 + a, b, flat[k]); }); }

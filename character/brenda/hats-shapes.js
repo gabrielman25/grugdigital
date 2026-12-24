@@ -251,7 +251,7 @@ class Hat{
  constructor(){this.q=3;this.parts=[]}
  // a part's stand-in for a material: its name and, for plain parts, its own colour
  mat(name,_a,_b,o={}){return{name,color:o.color,clone(){return{...this}}}}
- add(G,m,name){this.parts.push({name,G,color:m&&m.color});return G}
+ add(G,m,name){const k=META.get(G)||{};this.parts.push({name,G,w:k.w,h:k.h,color:m&&m.color});return G}
  build(S){this.B=this.BD=null;this.parts=[];
   const{P,d}=resolve(S),q=Q,sd=S.seed%97,C=makeCrown(P,d,sd,q.cr),W=q.cu,H=q.cr;this.P=P;this.d=d;
   const th=i=>-PI+TAU*i/W,sf=S.surf;
@@ -302,9 +302,9 @@ class Hat{
   if(bt==='Rope'||bt==='Braid'){
    const full=B.wR(PI/2)>1.2||!brim,n=bt==='Braid'?2:1,lim=full?PI:1.3,rad=.36;const gs=[];
    for(let q_=0;q_<n;q_++){const n1=Math.round(W*(this.q===3?1:full?1.6:1)),m1=this.q===3?5:q.s>.7?12:7;
-    const rg=grid(n1,m1,(i,j)=>{const t=-lim+2*lim*(full?i%n1:i)/n1,a=j/m1*TAU,wob=1+.13*Math.cos(3*(a)+3*TAU*t*Rb/1.15),e=full?1:Math.sqrt(cl((1-Math.abs(t)/lim)*22+.02));const c=at(t,.42+q_*.74+(full?0:.1),rad*.85+.05);const up=[0,1,0],r=rad*wob*e;return[0,1,2].map(k=>c.p[k]+c.n[k]*Math.sin(a+PI)*-r+up[k]*Math.cos(a)*r)},{wrap:full,wrapV:true});
+    const rg=grid(n1,m1,(i,j)=>{const t=-lim+2*lim*(full?i%n1:i)/n1,a=j/m1*TAU,wob=1+(this.q===3?0:.13)*Math.cos(3*(a)+3*TAU*t*Rb/1.15),e=full?1:Math.sqrt(cl((1-Math.abs(t)/lim)*22+.02));const c=at(t,.42+q_*.74+(full?0:.1),rad*.85+.05);const up=[0,1,0],r=rad*wob*e;return[0,1,2].map(k=>c.p[k]+c.n[k]*Math.sin(a+PI)*-r+up[k]*Math.cos(a)*r)},{wrap:full,wrapV:true});
     gs.push(rg.G)}
-   const G=mg(gs);gs.forEach(x=>x.dispose());this.add(G,null,'Rope');
+   gs.forEach(G=>this.add(G,null,'Rope'));   // its twist is drawn (hats.js)
   }
   const frame=(t,h,o)=>{const a=at(t,h,o),n=new THREE.Vector3(...a.n).normalize(),x=new THREE.Vector3(P.F.N(t)[1],0,-P.F.N(t)[0]);x.addScaledVector(n,-x.dot(n)).normalize();const y=new THREE.Vector3().crossVectors(n,x);return new THREE.Matrix4().makeBasis(x,y,n).setPosition(...a.p)};
   const metal=()=>this.mat('Metal');
@@ -319,7 +319,7 @@ class Hat{
   if(d.side==='Buckle'&&bandRT&&bt!=='Cuff'){
    const lq=this.q===3,gs=[],r=bh/2+.32,sh=new THREE.Shape(),rr=(p,w,h,c)=>{p.moveTo(-w+c,-h);p.lineTo(w-c,-h);p.quadraticCurveTo(w,-h,w,-h+c);p.lineTo(w,h-c);p.quadraticCurveTo(w,h,w-c,h);p.lineTo(-w+c,h);p.quadraticCurveTo(-w,h,-w,h-c);p.lineTo(-w,-h+c);p.quadraticCurveTo(-w,-h,-w+c,-h)};
    rr(sh,r*.95,r,.35);const ho=new THREE.Path();rr(ho,r*.95-.34,r-.34,.2);sh.holes.push(ho);
-   const bk=new THREE.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:true,bevelSize:.06,bevelThickness:.08,bevelSegments:lq?1:3,curveSegments:lq?1:6});const pin=new THREE.CapsuleGeometry(.1,r*1.5,lq?1:4,lq?4:8).rotateZ(PI/2).translate(.1,0,.22).toNonIndexed(),tip=new THREE.BoxGeometry(.5,bh*.55,.12).translate(r*2.1,0,.05).toNonIndexed();
+   const bk=new THREE.ExtrudeGeometry(sh,{depth:.26,bevelEnabled:false,curveSegments:1});const pin=new THREE.BoxGeometry(r*1.6,.24,.16).translate(.1,0,.24).toNonIndexed(),tip=new THREE.BoxGeometry(.5,bh*.55,.12).translate(r*2.1,0,.05).toNonIndexed();
    const pa=bk.index?bk.toNonIndexed():bk;const G=mg([pa,pin,tip]);const fb=frame(t0,hc+.36,.36);G.applyMatrix4(fb);meta(G,{card:fb});this.add(G,metal(),'Buckle');
   }
   if(d.side==='Studs'&&sideOK){const n=Math.round(TAU*Rb/2.6),gs=[];for(let i=0;i<n;i++)gs.push(new THREE.SphereGeometry(.42,this.q===3?6:14,this.q===3?2:7,0,TAU,0,PI/2).rotateX(PI/2).scale(1,1,.6).applyMatrix4(frame(i/n*TAU,hc,bt==='Leather'?.32:.2)));this.add(mg(gs),metal(),'Studs')}
@@ -329,8 +329,7 @@ class Hat{
   // closure strap
   if(d.strap){
    const n=this.q===3?8:24,sg=grid(n,6,(i,j)=>{const t=PI+(i/n-.5)*(10/Rb),h=[2,2,1.95,1.2,.45,.4,.4][j],o=[-.1,.1,.18,.18,.18,.1,-.1][j];return at(t,h,o-.06).p});
-   const gs=[sg.G.toNonIndexed()];for(let i=-3;i<=3;i++)gs.push(new THREE.CylinderGeometry(.17,.21,.26,this.q===3?5:14).rotateX(PI/2).applyMatrix4(frame(PI+i*.8/Rb,1.2,.2)).toNonIndexed());
-   const m=null;this.add(mg(gs),m,'Strap')}
+   this.add(sg.G,null,'Strap')}   // its holes are drawn (hats.js)
   // top ornament
   const top=at(0,1e3,0),tn=new THREE.Vector3(g.N[0],g.N[1],g.N[2]);const tf=new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),tn)).setPosition(g.P[0],g.P[1],g.P[2]);
   if(d.top==='Button'||d.top==='Stem'){
@@ -338,7 +337,7 @@ class Hat{
    meta(G,{cuv:G.attributes.uv.array.slice(),size:b?[4,1.2]:[1.6,1.6],low:k=>(b?new THREE.ConeGeometry(.82,.5,k>.6?8:6,1,true).translate(0,.2,0):new THREE.CylinderGeometry(.14,.24,1.5,4).translate(0,.7,0)).applyMatrix4(tf)});const p=G.attributes.position,u=G.attributes.uv,cu=d.meshB?.5:d.panels?(Math.floor(d.panels*.75)+.5)/d.panels:.72,v=d.meshB?.3:.72;for(let i=0;i<p.count;i++)u.setXY(i,cu+p.getX(i)/(TAU*Rm[Math.round(H*v)]),v+(b?p.getZ(i):p.getY(i)-.5)/bW);
    G.applyMatrix4(tf);const m=cm;this.add(G,m,'Button')}
   if(d.top==='Pom-pom'&&this.q===3){
-   const G=new THREE.IcosahedronGeometry(3,3),p=G.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const a=Math.sin(v.x*37.1+v.y*17.7+v.z*29.3)*43758.5;v.multiplyScalar(.9+.2*(a-Math.floor(a)));p.setXYZ(i,v.x,v.y+2.4,v.z)}const n=G.attributes.normal,u=G.attributes.uv;G.computeVertexNormals();for(let i=0;i<p.count;i++){v.set(p.getX(i),p.getY(i)-2.4,p.getZ(i)).normalize();n.setXYZ(i,v.x*.8+n.getX(i)*.2,v.y*.8+n.getY(i)*.2,v.z*.8+n.getZ(i)*.2);u.setXY(i,.3+(v.x+v.z*.6)*3/(TAU*Rb),.5+v.y*.42)}G.normalizeNormals();
+   const G=new THREE.IcosahedronGeometry(3,2),p=G.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const a=Math.sin(v.x*37.1+v.y*17.7+v.z*29.3)*43758.5;v.multiplyScalar(.9+.2*(a-Math.floor(a)));p.setXYZ(i,v.x,v.y+2.4,v.z)}const n=G.attributes.normal,u=G.attributes.uv;G.computeVertexNormals();for(let i=0;i<p.count;i++){v.set(p.getX(i),p.getY(i)-2.4,p.getZ(i)).normalize();n.setXYZ(i,v.x*.8+n.getX(i)*.2,v.y*.8+n.getY(i)*.2,v.z*.8+n.getZ(i)*.2);u.setXY(i,.3+(v.x+v.z*.6)*3/(TAU*Rb),.5+v.y*.42)}G.normalizeNormals();
    G.applyMatrix4(tf);this.add(G,bandRT?this.bandMat:null,'Pom-pom')}
   this.extras(S,P,d,{at,g,bm,bW,Rb,C,B,W,H,ctx,metal,bandRT,bh,hc,q,frame,tf});
   return this;
@@ -372,9 +371,9 @@ class Hat{
      horn(pc[Math.round(.12*L)],9,4.4,.6,q=>mix3(0,F,1,Uv,.1+.8*q,r.O,.2),{sub:1,e:.6,lk:.34,nk:1});ridge=[0,0,0]}
     if(type==='Kuwagata'){const r=root(s*.16,.36+ax.pos,-.25);horn(r.p,30,18,1,t=>{const a=.62-ax.spread*.6+1.05*ax.curl*Math.pow(t,1.2);return mix3(0,v3(s,0,0),Math.cos(a),Uv,Math.sin(a),F,.35-.45*t)},{ref:F,flat:.22,rf:t=>.75+.55*Math.sin(PI*Math.pow(t,1.6))-(t>.86?(t-.86)*8.6:0),nk:1,lk:.4,tip:.06});ridge=[0,0,0]}
     if(type==='Antennae'){const r=root(s*.7,.80+ax.pos,.3);const c=horn(r.p,24,13,.34,t=>{const a=1.25-ax.spread-.9*ax.curl*t*t;return mix3(0,r.O,Math.cos(a),Uv,Math.sin(a),F,.3*t)},{rf:()=>1,nk:1,lk:.4});const e=c[c.length-1];extra.push([new THREE.IcosahedronGeometry(1.25*ax.thick,lo?1:3).translate(e.x,e.y,e.z),'ball'])}
-    if(type==='Jester'){const r=root(s*1.45,.70+ax.pos,2.6);const c=horn(r.p,30,18,4.9,t=>{const a=.75-ax.spread-2.0*ax.curl*Math.pow(t,1.15);return mix3(0,r.O,Math.cos(a)+.15,Uv,Math.sin(a),F,.1)},{e:.78,nk:1,tip:.35,lk:.4,ref:F,flat:.8});const e=c[c.length-1];extra.push([new THREE.IcosahedronGeometry(1.15,lo?1:3).translate(e.x,e.y-.6,e.z),'bell'])}
+    if(type==='Jester'){const r=root(s*1.45,.70+ax.pos,2.6);const c=horn(r.p,30,18,4.9,t=>{const a=.75-ax.spread-2.0*ax.curl*Math.pow(t,1.15);return mix3(0,r.O,Math.cos(a)+.15,Uv,Math.sin(a),F,.1)},{e:.78,nk:1,tip:.35,lk:.4,ref:F,flat:.8});const e=c[c.length-1];extra.push([new THREE.SphereGeometry(1.15,lo?6:18,lo?4:12).translate(e.x,e.y-.6,e.z),'bell'])}
    }
-   if(type==='Jester'){const r=root(PI,.8+ax.pos,2.6);const c=horn(r.p,30,17,4.6,t=>{const a=1.15-2.3*ax.curl*Math.pow(t,1.1);return mix3(0,r.O,Math.cos(a)+.12,Uv,Math.sin(a))},{e:.78,nk:1,tip:.35,lk:.4,sub:1});const e=c[c.length-1];extra.push([new THREE.IcosahedronGeometry(1.15,lo?1:3).translate(e.x,e.y-.6,e.z),'bell'])}
+   if(type==='Jester'){const r=root(PI,.8+ax.pos,2.6);const c=horn(r.p,30,17,4.6,t=>{const a=1.15-2.3*ax.curl*Math.pow(t,1.1);return mix3(0,r.O,Math.cos(a)+.12,Uv,Math.sin(a))},{e:.78,nk:1,tip:.35,lk:.4,sub:1});const e=c[c.length-1];extra.push([new THREE.SphereGeometry(1.15,lo?6:18,lo?4:12).translate(e.x,e.y-.6,e.z),'bell'])}
    if(type==='Unicorn'){const r=root(0,.62+ax.pos,.8);horn(r.p,34,13,1.35,t=>mix3(0,r.O,.62+ax.spread,Uv,.8,Uv,.4*(ax.curl-1)*t),{e:.95,lk:.3});ridge=[.13,7,2]}
    let m=0;for(const G of[...parts,...extra.map(x=>x[0])]){const p=G.attributes.position;for(let i=0;i<p.count;i++)m=Math.max(m,Math.abs(p.getX(i)),Math.abs(p.getZ(i)),(p.getY(i)-P.sit)/29.4*HD.lim)}return m};
   if(type!=='None'){
@@ -405,11 +404,11 @@ class Hat{
    this.add(mg(gs),null,'Wings');gs.forEach(x=>x.dispose())}
   const tp=v3(g.P[0],g.P[1],g.P[2]);
   if(d.crest==='Halo'){const G=new THREE.TorusGeometry(6.4*ax.crest,.52,lo?6:18,lo?24:72).rotateX(PI/2).rotateX(-.12).translate(0,Math.max(tp.y,P.sit)+4.5,0);meta(G,{size:[20,3],low:()=>new THREE.TorusGeometry(6.4*ax.crest,.6,3,12).rotateX(PI/2).rotateX(-.12).translate(0,Math.max(tp.y,P.sit)+4.5,0)});this.add(G,plain('Halo','#ffe08a',.25,.2,{emissive:'#ffc94a',emissiveIntensity:.8}),'Halo')}
-  if(d.crest==='Propeller'){const k=ax.crest,M=tf,st=new THREE.CylinderGeometry(.22,.3,2.6,lo?6:16).translate(0,1.3,0),hb=new THREE.SphereGeometry(.55,lo?8:20,lo?5:12).translate(0,2.7,0),bl=(s,a=lo?8:24,b=lo?4:12)=>new THREE.SphereGeometry(1,a,b).scale(3.1*k,.13,1.0*k).rotateX(s*.42).translate(s*3*k,2.6,0).rotateY(.5);const a=mg([st,hb]);a.applyMatrix4(M);meta(a,{parts:0,first:st.index.count,size:[3,3],low:()=>new THREE.CylinderGeometry(.5,.26,3,4).translate(0,1.5,0).applyMatrix4(M)});this.add(a,metal(),'Hub');this.add(meta(bl(1).applyMatrix4(M),{size:[7,3],low:()=>bl(1,6,2).applyMatrix4(M)}),plain('BladeA',sf.c1,.35),'BladeA');this.add(meta(bl(-1).applyMatrix4(M),{size:[7,3],low:()=>bl(-1,6,2).applyMatrix4(M)}),plain('BladeB',sf.c2,.35),'BladeB')}
+  if(d.crest==='Propeller'){const k=ax.crest,M=tf,st=new THREE.CylinderGeometry(.22,.3,2.6,lo?4:16,1,true).translate(0,1.3,0),hb=new THREE.SphereGeometry(.55,lo?5:20,lo?3:12).translate(0,2.7,0),bl=(s,a=lo?6:24,b=lo?3:12)=>new THREE.SphereGeometry(1,a,b).scale(3.1*k,.13,1.0*k).rotateX(s*.42).translate(s*3*k,2.6,0).rotateY(.5);const a=mg([st,hb]);a.applyMatrix4(M);meta(a,{parts:0,first:st.index.count,size:[3,3],low:()=>new THREE.CylinderGeometry(.5,.26,3,4).translate(0,1.5,0).applyMatrix4(M)});this.add(a,metal(),'Hub');this.add(meta(bl(1).applyMatrix4(M),{size:[7,3],low:()=>bl(1,6,2).applyMatrix4(M)}),plain('BladeA',sf.c1,.35),'BladeA');this.add(meta(bl(-1).applyMatrix4(M),{size:[7,3],low:()=>bl(-1,6,2).applyMatrix4(M)}),plain('BladeB',sf.c2,.35),'BladeB')}
   if(d.side==='Gems'){
    const n=P.open?8:10,A=[],B=[],LA=[],LB=[],gem=lo?0:1;for(let i=0;i<n;i++){const G=(i%2?new THREE.OctahedronGeometry(.78,0):new THREE.CylinderGeometry(.55,.82,.5,8).rotateX(PI/2).toNonIndexed()).scale(1,1.15,.7).applyMatrix4(frame((i+(P.pts?0:.5))/n*TAU,hc,bandRT?.42:.15));G.computeVertexNormals();(i%2?A:B).push(G);{const L=new THREE.ConeGeometry(i%2?.95:1.0,.62,4,1,true).rotateY(i%2?0:PI/4).rotateX(PI/2).translate(0,0,.32).applyMatrix4(frame((i+(P.pts?0:.5))/n*TAU,hc,bandRT?.36:.12));(i%2?LA:LB).push(L)}}
    const gm=c=>plain('Gem'+c,c,.06,0,{clearcoat:1,clearcoatRoughness:.03});const gl=(X,L)=>meta(mg(X),{parts:0,first:X[0].attributes.position.count,size:[4,1.6],low:()=>mergeGeometries(L)});this.add(gl(A,LA),gm(bs.c2),'GemsA');this.add(gl(B,LB),gm(bs.c3),'GemsB')}
-  if(P.open&&P.pts>1.5){const gs=[];for(let i=0;i<8;i++){const c=Math.round(i/8*g.w)*3;gs.push(new THREE.SphereGeometry(.62,lo?6:18,lo?4:12).translate(g.P[c]*1.01,g.P[c+1]+.35,g.P[c+2]*1.01))}const PQ=gs.map((_,i)=>{const c=Math.round(i/8*g.w)*3;return[g.P[c]*1.03,g.P[c+1]+.25,g.P[c+2]*1.03]});const PG=meta(mg(gs),{parts:0,first:gs[0].index.count,size:[3,1.5],low:()=>{const l=PQ.map(p=>new THREE.OctahedronGeometry(.8,0).translate(...p)),r=mergeGeometries(l);l.forEach(x=>x.dispose());return r}});this.add(PG,plain('Pearls','#f2ead8',.22,0,{clearcoat:.6}),'Pearls')}
+  if(P.open&&P.pts>1.5){const gs=[];for(let i=0;i<8;i++){const c=Math.round(i/8*g.w)*3;gs.push(new THREE.SphereGeometry(.62,lo?5:18,lo?3:12).translate(g.P[c]*1.01,g.P[c+1]+.35,g.P[c+2]*1.01))}const PQ=gs.map((_,i)=>{const c=Math.round(i/8*g.w)*3;return[g.P[c]*1.03,g.P[c+1]+.25,g.P[c+2]*1.03]});const PG=meta(mg(gs),{parts:0,first:gs[0].index.count,size:[3,1.5],low:()=>{const l=PQ.map(p=>new THREE.OctahedronGeometry(.8,0).translate(...p)),r=mergeGeometries(l);l.forEach(x=>x.dispose());return r}});this.add(PG,plain('Pearls','#f2ead8',.22,0,{clearcoat:.6}),'Pearls')}
  }
 }
 /* ---------- what hats.js calls ---------- */

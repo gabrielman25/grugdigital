@@ -252,7 +252,7 @@ export function makeGear(ctx) {
     const cv = el('canvas', { width: TW, height: TH }), x = cv.getContext('2d', { willReadFrequently: true }), cells = {}, rects = {}, names = Object.keys(d.cols);
     names.forEach((k, i) => { x.fillStyle = d.cols[k]; const X = (i % 32) * 16, H = names.length > 32 ? 12 : 24, Y = TH - 24 + (i >> 5) * 12; x.fillRect(X, Y, 16, H); cells[k] = [(X + 8) / TW, (Y + H / 2) / TH]; });
     const own = (DEPTS[d.dept] && DEPTS[d.dept].paint) || {}, R = { ...RECT, ...Object.fromEntries(Object.entries(own).map(([k, v]) => [k, v.at])) }; for (const [k, [X, Y, w, h]] of Object.entries(R)) { if (!used.has(k)) continue; x.save(); x.translate(X, Y); x.beginPath(); x.rect(0, 0, w, h); x.clip(); (own[k] ? own[k].draw : PAINT[k])(x, w, h, d, TOOLS); x.restore(); if (own[k] && own[k].clear) cv.clear = true; rects[k] = [(X + 1) / TW, (Y + 1) / TH, (X + w - 1) / TW, (Y + h - 1) / TH]; }
-    lite.paint(x, L, d, { ...TOOLS, PAINT }, Object.entries(R).filter(([k]) => used.has(k)).map(([, r]) => r), TW, TH); lite.rectsOf(L, rects);
+    lite.paint(x, L, d, { ...TOOLS, PAINT: { ...PAINT, ...Object.fromEntries(Object.entries(own).map(([k, v]) => [k, v.draw])) } }, Object.entries(R).filter(([k]) => used.has(k)).map(([, r]) => r), TW, TH); lite.rectsOf(L, rects);
     return { cv, cells, rects };
   }
 

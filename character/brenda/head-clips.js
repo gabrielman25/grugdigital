@@ -1,9 +1,10 @@
 /* Clips, pins and flowers for her hair: buildClip(d, HH) → { kit }. Flat ones bend with the hair they lie on (F.bend); sticks and
    claws hold a bun, hers when she has one, else a small one in her own hair colour (the cell 'hair'). */
-import { TAU, PI, cl, mix, ss, add, sub, mul, dot, cross, len, norm, circle, superE, rrect, poly, star, heart, flower, ccw, soften, offset2, scale2, loft, frames, sweep, tube, plate, slab, box, ball, cyl, ringOf, cone, gem, xf, place, move, lay, aim, curve, Kit } from './gear-kit.js';
-import { cloth, petal, bloom, feather, plumb, knotOf, spinZ, tiltX, bowLoop, hairBun } from './head-cloth.js';
-import { charm, puff, CHARMS, NATURAL } from './gear-charms.js';
-import { tasselOf } from './gear-neck.js';
+import { TAU, PI, cl, mix, ss, add, sub, mul, dot, cross, len, norm, circle, superE, rrect, poly, star, heart, flower, ccw, soften, offset2, scale2, loft, frames, sweep, tube, plate, slab, box, ball, cyl, ringOf, cone, gem, xf, place, move, lay, aim, curve, Kit, charm, tasselOf, full as F0, canvas } from './gear-lite.js';
+import { cloth, petal, bloom, feather, plumb, knotOf, spinZ, tiltX, bowLoop, hairBun } from './head-cloth-lite.js';
+import { CHARMS, NATURAL } from './gear-charms.js';
+// a cushion of an outline, light
+const puff = (o, d, k = 0.7) => plate(o, [[k, -d], [1, 0], [k, d]]);
 import { centre } from './head-bows.js';
 
 const words = o => Object.entries(o), SP = 'auto left right pair front top back low tail';
@@ -90,13 +91,13 @@ export function buildClip(d, HH) {
       if (kind === 'gems') { line(0, 0.7, 0.034); put1(move(plate(superE(0.034, 0.05, 2, 10).map(([a, b]) => [a * (b > 0 ? 1 - b * 9 : 1), b]), [[1.2, -0.02], [1.25, 0], [1, 0.02], [0.5, 0.036]]), [0, -0.03, 0]), 0.86, i % 2 ? 'gemB' : 'gemA', { g: 3, c: 8, l: 0.7 }); } if (kind === 'stars') { line(0, 0.9, 0.034); for (const t of [0.35, 0.65, 0.95]) put1(plate(star(0.05, 0.024, 5), [[0.1, -0.016], [1, 0], [0.1, 0.016]]), t, 'metal', { g: 2, c: 20, l: 0.7 }); }
       if (kind === 'feather') { line(0, 0.3, 0.034); const w = spot(0.3), W = { k: w.k * 1.5, n: w.n }; K.add(move(xf(feather(0.62 * L / S, 0.05, { bend: 0.1, back: 0.05, seed: i }), v => [v[0] * S, -v[1] * S, v[2] * S]), w.o), i % 2 ? 'second' : 'main', { group: () => W, c: 45, l: 0.8 }); } };
     const falls = (L, xs, y, z = 0.03) => { if (o.hang && o.hang !== 'none') { const X = o.hang === 'tassel' ? [xs[xs.length >> 1]] : xs; X.forEach((x, i) => hang(x, y, z, o.hang, L * (1 - 0.18 * Math.abs(i - (X.length - 1) / 2)), i)); } };
-    const gemAt = (x, y, z, r, c = 'gemA', k = 10) => { P(move(plate(circle(r * 1.22, 12), [[1, -0.02], [1, r * 0.25], [0.86, r * 0.4]]), [x, y, z]), 'metal', { g: 2, l: 0.6 }); P(move(plate(circle(r, k, r, PI / k), [[1, 0], [0.98, r * 0.4], [0.55, r * 0.85]]), [x, y, z]), c, { g: 3, c: 6, l: 0.3 }); };
+    const gemAt = (x, y, z, r, c = 'gemA', k = 10) => { P(move(plate(circle(r * 1.22, r < 0.03 ? 6 : 10), [[1, 0], [0.88, r * 0.4]], { back: false }), [x, y, z]), 'metal', { g: 2, l: 0.6 }); P(move(plate(circle(r, r < 0.03 ? 6 : k, r, PI / k), [[1, r * 0.35], [0.55, r * 0.85]], { back: false }), [x, y, z]), c, { g: 3, c: 6, l: 0.3 }); };
     const pearlAt = (x, y, z, r) => P(move(ball(r, r, r * 0.9, 12, 8), [x, y, z + r * 0.35]), 'pearl', { g: 1, l: 0.7 });
     const small = (k, x, y, z, r, c = 'second') => { if (k === 'pearls' || k === 'pearl') pearlAt(x, y, z, r); else if (k === 'gems' || k === 'gem') gemAt(x, y, z, r, 'gemA', 8); else if (k === 'studs') P(move(cone(r * 0.9, r * 0.12, r * 1.1, 4), [x, y, z]), 'metal', { g: 2, c: 15, l: 0.6 }); else if (k === 'hearts' || k === 'heart') P(move(puff(soften(heart(r * 1.25, 26), 1, 0.2), r * 0.45), [x, y, z + r * 0.3]), c, { g: 1, l: 0.7 }); else if (k === 'stars' || k === 'star') P(move(plate(soften(star(r * 1.5, r * 0.75, 5), 1, 0.05), [[1, 0], [1, r * 0.3], [0.1, r * 0.8]]), [x, y, z]), c === 'second' ? 'metal' : c, { g: 2, c: 20, l: 0.7 }); else if (k === 'flowers' || k === 'flower') bloom((q, c2, e) => P(move(q, [x, y, z]), c2, e), 'daisy', r * 1.7, { a: c, c: 'eye', g: 0 }); };
     // a small bun of her own hair for what has to hold on to one
     const bunUp = () => { const b = site.tuft && site.tuft.kind === 'bun' ? site.tuft : null; if (b) { const mid = b.rings.slice(b.k).reduce((a, q, i, L) => add(a, q.o, 1 / L.length), [0, 0, 0]); F = { ...F, o: mid, bend: () => 0 }; return b.wide / s; } bend = 0; if (site.tuft) return site.tuft.r / s * 1.2; return hairBun(P); };
     // a twist of her hair for a claw to hold
-    const twist = () => { const n = 15; P(loft(Array.from({ length: n }, (_, i) => { const t = i / (n - 1), y = mix(-0.2, 0.25, t), r = 0.125 * Math.sin(PI * cl(t * 0.92 + 0.05)) ** 0.55; return Array.from({ length: 18 }, (_, j) => { const a = j / 18 * TAU, k = 1 + 0.09 * Math.cos(a * 3 + t * 5); return [Math.cos(a) * r * k, y, 0.03 + Math.sin(a) * r * 0.95 * k]; }); })), { at: 'hair' }, { g: 1, c: 60, l: 0.8 }); };
+    const twist = () => { const n = 6; P(loft(Array.from({ length: n }, (_, i) => { const t = i / (n - 1), y = mix(-0.2, 0.25, t), r = 0.118 * Math.sin(PI * cl(t * 0.92 + 0.05)) ** 0.55; return Array.from({ length: 10 }, (_, j) => { const a = j / 10 * TAU, k = 1 + 0.09 * Math.cos(a * 3 + t * 5); return [Math.cos(a) * r * k, y, 0.03 + Math.sin(a) * r * 0.95 * k]; }); })), { at: 'hair' }, { g: 1, c: 60, l: 0.8 }); };
 
     if (m === 'claw') {
       const P0 = P, PC = (q, c, e) => P0(spinZ(q, PI / 2), c, e); // it stands up, one jaw to each side
@@ -104,7 +105,7 @@ export function buildClip(d, HH) {
       // each jaw: an arched plate from the hinge out, then teeth that curl into her hair
       for (const q of [1, -1]) { const arc = (x, t) => { const a = t * PI * 0.62, e = 1 - (k === 'square' ? 0 : 0.34 * (x / W) ** 2); return [x, q * (0.022 + H * Math.sin(a) * e), Z * (0.25 + 0.75 * Math.cos(a) ** (Math.cos(a) > 0 ? 0.8 : 1)) * (Math.cos(a) > 0 ? 1 : 1) + (Math.cos(a) < 0 ? 0 : 0.03 * e)]; };
         const edge = x => { const u = x / W; if (k === 'wave') return 0.86 + 0.14 * Math.cos(u * PI * 3); if (k === 'petal') return 0.62 + 0.38 * Math.abs(Math.cos(u * PI * 1.5)); if (k === 'wings') return 0.55 + 0.45 * Math.abs(Math.sin(Math.abs(u) * PI * 0.8 + 0.1)); return 1 - 0.1 * u * u; };
-        const pl = cloth(26, 7, (u, v) => { const x = W * (u * 2 - 1), t = (v + 1) / 2 * 0.5 * edge(x); return arc(x * (k === 'wings' ? 1 + 0.22 * t : 1 + 0.06 * t), t); }, 0.03, { uv: (u, v) => [0.05 + 0.9 * u, 0.5 + q * 0.42 * (v + 1) / 2] }); PC(pl, at, { g, c: 50 });
+        const pl = cloth(26, 7, (u, v) => { const x = W * (u * 2 - 1), t = (v + 1) / 2 * 0.5 * edge(x); return arc(x * (k === 'wings' ? 1 + 0.22 * t : 1 + 0.06 * t), t); }, 0.03, { tol: 0.005, uv: (u, v) => [0.05 + 0.9 * u, 0.5 + q * 0.42 * (v + 1) / 2] }); PC(pl, at, { g, c: 50 });
         for (let i = 0; i < teeth; i++) { const x = W * 0.86 * ((i + (q > 0 ? 0.15 : 0.6)) / (teeth - 0.25) * 2 - 1), t0 = 0.42 * edge(x), pts = [0, 0.35, 0.7, 1].map(e => arc(x, mix(t0, 1.3, e))); PC(tube(curve(pts, 6), t => 0.034 * (1 - 0.55 * t), 7), body, { g, l: 0.8 }); }
         // what you squeeze
         PC(cloth(8, 4, (u, v) => { const y = 0.02 + 0.1 * u; return [v * 0.055 * (1 - 0.25 * u * u) , q * (0.012 + 0.055 * u), Z * 1.12 + y]; }, 0.026, {}), body, { g, c: 50 }); }
