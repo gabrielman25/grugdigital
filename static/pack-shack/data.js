@@ -2,16 +2,22 @@
    Read by the browser (static/pack-shack/shack.js) and by src/minecraft/pack_shack.py, which writes the pages.
    After a change here: python3 src/minecraft/pack_shack.py. How it all fits: src/minecraft/PACK-SHACK.md.
 
-   Nothing is ready yet, so grugdigital.com shows every maker as "Coming soon" and search engines are told to skip the
-   pages. When a maker works, add  ready: true  to it: its page, its category and the front page then open to search. */
+   On grugdigital.com a maker without  ready: true  says "Coming soon" and search engines are told to skip its page. Adding it
+   opens its page, its category and the front page. */
 
-var PACK_READY = false;   // the pack builder (the free Minecraft download) works: needed before any maker can be ready
+var PACK_READY = true;   // the pack builder (the free Minecraft download) works: needed before any maker can be ready
 
 /* The commercial license (the owner's plan, December 24, 2026): $15 once on itch.io, for every
    game file the buyer has made and will make here. Its
    key file makes a new code every hour, and a code opens the game files of the pack being finished.
    ready: the game files really download AND the itch.io page is public. Until then grugdigital.com doesn't offer it. */
 var GAME_FILES = { ready: false, price: 15, url: 'https://polysw.itch.io/pack-shack-license', makers: ['tools', 'totem', 'spyglass'] };
+
+/* Which Minecraft the finished pack is for (the owner's plan, December 24, 2026). Java packs are made for 1.20.1, unless
+   the pack holds something that only exists in a later version: then the whole pack moves up to that one.
+   format: Java's pack_format for pack.mcmeta. NEEDS goes by the maker's id. */
+var GAME = { java: { v: '1.20.1', format: 15 }, bedrock: { v: '' } };
+var NEEDS = { 'wolf-armor': { what: 'Wolf armor', java: { v: '1.20.5', format: 32 }, bedrock: { v: '1.20.80' } } };
 
 /* piece: [id, word on its button, brand kit icon, its name in the pack] */
 var METALS = function (what, icon) {
@@ -20,8 +26,10 @@ var METALS = function (what, icon) {
 
 var CATS = [
   { id: 'held', slug: 'held-items', name: 'Held items', by: 'swords, tools, totem, spyglass', accent: 'blue', icon: ['sword'], pattern: 'weapon', makers: [
-    { id: 'tools', slug: 'swords-and-tools', name: 'Swords and tools', icon: ['sword', 'pickaxe'], pieces: [
-      ['sword', 'Sword', 'sword', 'Sword'], ['pickaxe', 'Pickaxe', 'pickaxe', 'Pickaxe'], ['axe', 'Axe', 'axe', 'Axe'], ['shovel', 'Shovel', 'shovel', 'Shovel']] },
+    // a finished maker. editor: where its built files are (src/minecraft/tool-maker/). editions: what it can make a pack for.
+    // Its things are kept by the game item they replace ('tools/diamond_sword'), so a pack can hold several swords
+    { id: 'tools', slug: 'swords-and-tools', name: 'Swords and tools', icon: ['sword', 'pickaxe'], ready: true, editor: '/static/pack-shack/tools/', editions: ['java'], pieces: [
+      ['sword', 'Sword', 'sword', 'Sword'], ['pickaxe', 'Pickaxe', 'pickaxe', 'Pickaxe'], ['axe', 'Axe', 'axe', 'Axe'], ['shovel', 'Shovel', 'shovel', 'Shovel'], ['mace', 'Mace', 'sledgehammer', 'Mace'], ['hoe', 'Hoe', 'sprout', 'Hoe']] },
     { id: 'totem', slug: 'totem', name: 'Totem', icon: ['heart', 'recover'], pieces: [['totem', 'Totem', 'heart', 'Totem']] },
     { id: 'spyglass', slug: 'spyglass', name: 'Spyglass', icon: ['telescope'], pieces: [['spyglass', 'Spyglass', 'telescope', 'Spyglass']] }] },
 

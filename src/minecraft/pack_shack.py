@@ -17,13 +17,13 @@ NOTICE = 'Not an official Minecraft product: not approved by or associated with 
 
 # id: (title, description). Minecraft's usage rules: its name says what a thing is for, it is never the name itself.
 WORDS = {
-    'front': ('Pack Shack: make your own resource pack for Minecraft', 'Make a resource pack for Minecraft in your browser: swords, armor, pets, paintings and sounds. Pick, change the colors and download one free pack for Java or Bedrock.'),
-    'held': ('Sword, tool, totem and spyglass makers for Minecraft packs', 'Make your own swords, tools, totem and spyglass for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
+    'front': ('Pack Shack: make your own resource pack for Minecraft', 'Make a resource pack for Minecraft in your browser. Start with swords and tools: pick a design, change it in 3D and download one free pack for Java.'),
+    'held': ('Sword and tool makers for Minecraft packs', 'Make your own swords, pickaxes, axes, shovels, maces and hoes for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'worn': ('Armor and carved pumpkin makers for Minecraft packs', 'Make your own armor and carved pumpkin view for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'animals': ('Pet, wolf armor and horse armor makers for Minecraft packs', 'Make your own cats, wolves, parrots, rabbits, wolf armor and horse armor for a Minecraft resource pack. Free, in your browser.'),
     'home': ('Painting, bed and shulker box makers for Minecraft packs', 'Make your own paintings, beds and shulker boxes for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'sound': ('Music disc and game sound makers for Minecraft packs', 'Make your own music discs and game sounds for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
-    'tools': ('Custom sword and tool maker for Minecraft', 'Make a custom sword, pickaxe, axe or shovel for Minecraft and add it to your own resource pack. Free, in your browser.'),
+    'tools': ('Custom sword and tool maker for Minecraft', 'Make a custom sword, pickaxe, axe, shovel, mace or hoe for Minecraft Java 1.20.1. Pick one of 76 designs, change it in 3D and add it to your own free resource pack.'),
     'totem': ('Custom totem maker for Minecraft', 'Make a custom totem for Minecraft and add it to your own resource pack. Free, in your browser.'),
     'spyglass': ('Custom spyglass maker for Minecraft', 'Make a custom spyglass for Minecraft and add it to your own resource pack. Free, in your browser.'),
     'armor': ('Custom armor maker for Minecraft', 'Make custom leather, iron, gold and diamond armor for Minecraft and add it to your own resource pack. Free, in your browser.'),
@@ -118,7 +118,7 @@ def front(d):
 """
     b += '    <div class="ps-cats s-doors">\n'
     for c in d['cats']:
-        b += f'      <a class="g-item" data-g-accent="{c["accent"]}" href="{HOME}{c["slug"]}/"><div class="g-cover">{pat(c["pattern"])}{icons(c["icon"])}<span class="g-cover-word">{c["name"]}</span></div><h2 class="g-title"><b>{c["name"]}</b> <span class="g-by">{c["by"]}</span></h2></a>\n'
+        b += f'      <a class="g-item" data-g-accent="{c["accent"]}" href="{HOME}{c["slug"]}/"><div class="g-cover">{pat(c["pattern"])}{icons(c["icon"])}<span class="g-cover-word">{c["name"]}</span></div><h2 class="g-title"><b>{c["name"]}</b> <span class="g-by">{c["by"] if c["ready"] or not d["ready"] else "coming soon"}</span></h2></a>\n'
     b += '    </div>\n    <p class="ps-notice">' + NOTICE + '</p>\n'
     b += f'    <div class="g-grid s-sec"><a class="g-item is-wide s-gold" data-g-accent="purple" href="/gold/"><div class="g-cover ps-goldcard">{pat("spiral")}{icons(["gem"])}<span class="g-cover-word">Grug Gold</span></div><h2 class="g-title"><b>Join the club</b> <span class="g-by">the only way to get Pearls</span></h2></a></div>\n'
     return b + FOLLOW + '  </div>\n'
@@ -153,7 +153,7 @@ NOSCRIPT = '<noscript><p class="ps-notice">This page needs JavaScript.</p></nosc
 
 
 def maker(c, m):
-    b = f'  <div class="s-col s-top" data-g-accent="{c["accent"]}">\n' + crumbs(c)
+    b = f'  <div class="s-col s-top{" ps-maker has-editor" if m.get("editor") else ""}" data-g-accent="{c["accent"]}">\n' + crumbs(c)
     b += f'    <h1 class="g-h1 ps-maker-h">{m["name"]}</h1>\n'
     b += f'    <div id="bench">{NOSCRIPT if m["ready"] else soon(c["accent"], c["pattern"], m["icon"], pieces(m) if len(m["pieces"]) > 1 else "")}</div>\n'
     b += f'    <section class="s-sec ps-more"><h2 class="g-h3">More in {c["name"].lower()}</h2><div class="g-pills">' + ''.join(
@@ -187,7 +187,7 @@ def pages():
             p = f'{c["slug"]}/{m["slug"]}/'
             add(p, 'maker', maker(c, m), m['ready'], *WORDS[m['id']], trail=[top, ct, (m['name'], SITE + HOME + p)], attrs=f' data-maker="{m["id"]}"')
     # a visitor's own pack: never in search
-    add('finish/', 'finish', finish(d), d['ready'], 'Finish your pack', 'Your resource pack: name it, pick Java or Bedrock, and download it.', scripts=['codes.js', 'license-table.js'], keep_out=True)
+    add('finish/', 'finish', finish(d), d['ready'], 'Finish your pack', 'Your resource pack: name it and download it.', scripts=['codes.js', 'license-table.js'], keep_out=True)
     add('done/', 'done', done(d), d['ready'], 'Pack ready', 'Your resource pack is ready.', keep_out=True)
     return P
 

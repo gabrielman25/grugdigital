@@ -1,0 +1,11 @@
+{
+ "namespace": "tools_and_weapons",
+ "title": "Tools and Weapons",
+ "items": [
+  { "id": "rune_sword", "name": "Rune Sword", "base": "diamond_sword", "type": "sword", "seed": "A1", "effect": { "type": "sparkle" } },
+  { "id": "dwarven_pickaxe", "name": "Dwarven Pickaxe", "base": "diamond_pickaxe", "type": "pickaxe", "seed": "A1", "effect": { "type": "motes" } },
+  { "id": "battle_axe", "name": "Battle Axe", "base": "diamond_axe", "type": "axe", "seed": "A1", "effect": { "type": "flame" } },
+  { "id": "digging_shovel", "name": "Digging Shovel", "base": "diamond_shovel", "type": "shovel", "seed": "A1", "effect": { "type": "glint" } },
+  { "id": "harvest_hoe", "name": "Harvest Hoe", "base": "diamond_hoe", "type": "hoe", "seed": "A1", "effect": { "type": "petals", "color": "#8fd04e" } }
+ ]
+}

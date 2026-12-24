@@ -38,6 +38,10 @@
 .ps-bench{display:grid;grid-template-columns:minmax(0,1fr) 23rem;gap:var(--g-gap);align-items:stretch}
 .ps-stage{position:relative;isolation:isolate;min-height:26rem;border-radius:var(--g-r-xl);overflow:hidden;display:grid;place-items:center;background:var(--g-surface);--g-pattern-color:var(--g-accent);--g-pattern-alpha:.2}
 .ps-stage-icon{position:relative;z-index:1;font-size:clamp(8rem,20vw,13rem);line-height:0;color:var(--g-accent)}
+.ps-loading{height:clamp(24rem,60vh,40rem)}
+.ps-loading .ps-stage-icon{animation:ps-wait 1.2s ease-in-out infinite alternate}
+@keyframes ps-wait{from{opacity:.25}to{opacity:.7}}
+@media (prefers-reduced-motion:reduce){.ps-loading .ps-stage-icon{animation:none}}
 .ps-stage-note{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:.7rem 1rem;background:var(--g-surface);text-align:center;font-weight:700;font-size:var(--g-fs-sm);color:var(--g-text-2)}
 .ps-panel{display:flex;flex-direction:column;gap:1.4rem}
 .ps-group{min-width:0}
@@ -60,6 +64,8 @@
 .ps-rows{list-style:none;margin:1rem 0;padding:0;display:flex;flex-direction:column;gap:.75rem}
 .ps-row{display:flex;align-items:center;gap:.6rem}
 .ps-thumb{flex:none;display:grid;place-items:center;width:3rem;height:3rem;border-radius:var(--g-r-cover);background:var(--g-accent);color:var(--g-on-accent);font-size:1.6rem}
+.ps-thumb.is-pic{background:var(--g-surface-3)}
+.ps-thumb img{display:block;width:100%;height:100%;object-fit:contain}
 .ps-row-name{flex:1;min-width:0;line-height:1.25}
 .ps-row-name b,.ps-row-name small{display:block;overflow-wrap:anywhere}
 .ps-row-name small{color:var(--g-muted);font-size:var(--g-fs-sm)}
@@ -86,6 +92,9 @@
 .ps-total{display:flex;justify-content:space-between;align-items:baseline;margin:1.4rem 0 .8rem;font-size:var(--g-fs-lg)}
 .ps-total b{font-size:var(--g-fs-xl)}
 .ps-get>.g-btn{width:100%}
+.ps-version{display:flex;align-items:flex-start;gap:.6rem;margin:.9rem 0 0;font-size:var(--g-fs-sm);line-height:1.4}
+.ps-version b{display:block}
+.ps-version.is-up{padding:.8rem 1rem;border-radius:var(--g-r-xl);background:var(--g-surface-3)}
 .ps-file{margin:.6rem 0 0;text-align:center;overflow-wrap:anywhere}
 .ps-where{max-width:30rem;margin:1.5rem auto 0;padding:1rem 1.25rem}
 .ps-where summary{font-weight:700;cursor:pointer}
@@ -179,3 +188,6 @@
 .gj-on body.g-root{padding-bottom:0}
 .ps-jub{display:flex;justify-content:center;margin-top:2.5rem}
 .ps-toast{z-index:99}
+/* a maker with an editor of its own needs the room */
+.ps-maker.has-editor{max-width:76rem}
+@media (max-width:640px){.has-editor .ps-maker-h{margin-bottom:.9rem;font-size:var(--g-fs-2xl)}.has-editor .ps-crumbs{margin-bottom:.4rem}}
