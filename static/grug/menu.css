@@ -35,3 +35,16 @@
   .gm-sec h2{font-size:var(--g-fs-lg)}
   .gm-tile{min-height:5.4rem}
 }
+/* Discord, YouTube and Instagram: in the top bar, and on a phone, whose bar has no room, at the top of the opened menu */
+.gm-social{display:flex;align-items:center;gap:.15rem}
+.gm-social a,.g-nav-links .gm-social a:not(.g-btn){display:grid;place-items:center;width:2.5rem;height:2.75rem;border-radius:var(--g-r-lg);color:inherit}
+.gm-social svg{display:block;width:1.4rem;height:1.4rem}
+.gm-social a:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+.gm-top .gm-social{margin-left:auto}
+@media (min-width:641px){.gm-top .gm-social{display:none}}
+@media (max-width:640px){
+  .g-nav-links .gm-social{display:none}
+  .gm-top{gap:.4rem}
+  .gm-top .g-logo{height:1.5rem}
+  .gm-top .gm-social{gap:0}
+}
