@@ -117,7 +117,7 @@ html.ps-making,html.ps-making body{height:100%}
   .st-cols{padding-top:.4rem}
   .st.st .st-head{grid-area:stage;align-self:end;justify-self:start;z-index:1;gap:.35rem;margin:0 .5rem 1rem;padding:0}
   .st.st .st-head .g-btn{flex:none;min-height:2.6rem;padding-left:1.1rem;padding-right:1.1rem}.st.st .st-head .g-btn--icon{width:2.6rem;padding:0}
-  .st-pager{grid-column:1/3;justify-content:flex-end;min-height:3rem;padding:.2rem var(--pad)}
+  .st-pager{grid-column:1/3;justify-content:flex-end;min-height:3rem;padding:.2rem var(--pad)}.st-pager span button{width:1.1rem}
   .st.st .st-slot{grid-area:slot;z-index:1;align-self:center;width:auto;max-width:min(13rem,48vw);margin:0 0 0 var(--pad)}.st.st .st-slot .tm-menu{min-height:2.5rem}
   .st.st .st-back{margin:.5rem 0 0 .5rem}
   .st.st .st-go{justify-self:stretch;min-height:3.75rem;margin:.5rem .5rem 0 3.55rem;gap:.3rem}
