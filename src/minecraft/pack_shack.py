@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the Pack Shack pages (/minecraft/ and everything under it except /minecraft/view/).
+"""Writes the Pack Shack pages (/pack-shack/ and everything under it).
 
     python3 src/minecraft/pack_shack.py
 
@@ -11,7 +11,7 @@ import html, json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SITE = 'https://grugdigital.com'
-HOME = '/minecraft/'
+HOME = '/pack-shack/'
 DATE = '2026-12-24'   # the sitemap's date for these pages: change it when they change
 NOTICE = 'Not an official Minecraft product: not approved by or associated with Mojang or Microsoft.'
 
@@ -176,7 +176,7 @@ def pages():
 
     def add(path, kind, body, ready, title, desc, trail=(), scripts=(), attrs='', keep_out=False):
         t = title + ' · Grug Digital' if kind == 'front' else title + ' · Pack Shack'
-        P.append(dict(path=path, file='minecraft/' + path + 'index.html', url=SITE + HOME + path, kind=kind, body=body, index=ready and not keep_out, ready=ready,
+        P.append(dict(path=path, file='pack-shack/' + path + 'index.html', url=SITE + HOME + path, kind=kind, body=body, index=ready and not keep_out, ready=ready,
                       title=t if ready or keep_out else t.replace(' · ', ' (coming soon) · ', 1), desc=desc if ready or keep_out else 'Coming soon. ' + desc, trail=trail, scripts=scripts, attrs=attrs))
     top = ('Pack Shack', SITE + HOME)
     add('', 'front', front(d), d['ready'], *WORDS['front'], trail=[top])
@@ -254,5 +254,5 @@ if __name__ == '__main__':
     import seo_head as S
     P = S.build_pages(S.games())
     for p in P:
-        if p.get('file', '').startswith('minecraft/'): S.write_page(p)
+        if p.get('file', '').startswith('pack-shack/'): S.write_page(p)
     S.sitemap(P)

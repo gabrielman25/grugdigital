@@ -1,4 +1,4 @@
-/* Pack Shack's own layout (/minecraft/), on top of static/grug/grug.css and site.css. Colors and sizes come from the kit's tokens. */
+/* Pack Shack's own layout (/pack-shack/), on top of static/grug/grug.css and site.css. Colors and sizes come from the kit's tokens. */
 
 .ps-mine b{min-width:1.5em;padding:.15em .4em;border-radius:var(--g-r-pill);background:var(--g-ink);color:var(--g-white);font-size:.9em;text-align:center}
 

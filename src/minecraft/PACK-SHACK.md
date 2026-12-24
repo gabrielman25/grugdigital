@@ -1,4 +1,4 @@
-# Pack Shack (`/minecraft/`)
+# Pack Shack (`/pack-shack/`)
 
 Where people make a resource pack for Minecraft: they browse, pick, change it, and download one free pack that holds only
 what they changed. The owner approved the look and the flow on December 24, 2026. **The makers and the download are
@@ -10,7 +10,7 @@ stand-ins**: he asked for the site first and the tools later.
 | `src/minecraft/pack_shack.py` | Writes every page, their titles and descriptions (`WORDS`), the pack ads (`SHOP`) and the sitemap. |
 | `static/pack-shack/shack.js` | What depends on the visitor: My pack, the maker bench, the finish page, the code box. |
 | `static/pack-shack/shack.css` | The section's own layout, on top of `static/grug/`. |
-| `static/pack-shack/codes.js`, `license-table.js` | The commercial license's code check. Loaded on `/minecraft/finish/` only. |
+| `static/pack-shack/codes.js`, `license-table.js` | The commercial license's code check. Loaded on `/pack-shack/finish/` only. |
 
 `python3 src/minecraft/pack_shack.py` rewrites the pages, their search tags and the sitemap. Never edit the pages by hand.
 Run it after changing `data.js`, the home page's footer or `static/itch-assets.json`. A new icon goes in
@@ -46,7 +46,7 @@ codes. **The secret and the key file never go in this repo: it is public.** They
 - **Minecraft is never the main name** (Mojang's usage guidelines): "for Minecraft" is fine. The "not an official Minecraft
   product" line stays on the front page and in the footer, and the pages must not look official.
 - Money goes through itch.io and Gumroad only, as everywhere. No selling inside a maker or before the download.
-- `/minecraft/` opened the skin converter until this section took the address, so the front page keeps a door to the
-  converter and one to the character editor right under the title. Keep it. `/minecraft/view/` is the skin studio's
-  mannequin frame, not part of this: never remove it.
+- The address is `/pack-shack/`, not `/minecraft/` (the owner's call, December 24, 2026: safer under those guidelines).
+  `/minecraft/` redirects to the skin converter, as before. The front page keeps a door to the converter and one to the
+  character editor right under the title. `/minecraft/view/` is the skin studio's mannequin frame: never remove it.
 - Kit icons only, one colour an object, no drawn characters or cars, no stickers on covers, a few words a page.

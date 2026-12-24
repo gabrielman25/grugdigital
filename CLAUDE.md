@@ -19,7 +19,7 @@ unasked.
 | `/gold/` | Grug Gold: the offer, Join on Gumroad, and the box where a member types their licence key | purple |
 | `/wallet/` | the name, the PIN, the Pearls and Gold status, all in this browser | yellow |
 | `/toolbox/` | the tools, each with a picture, in two sections: **Character Studio** (blocky avatar, Minecraft skin, Import from Roblox: three doors into the one editor) and **Game engines** (Grug 3D 4 and Grug 3D Chroma, on itch.io). The owner left Icon Studio and Liminal out. (`tools/` is a legacy address, so the page is `toolbox/`) | blue |
-| `/minecraft/` | **Pack Shack**: make a resource pack for Minecraft (front, five categories, thirteen makers, the finish page). The makers are **coming soon** stand-ins: read `src/minecraft/PACK-SHACK.md` | orange |
+| `/pack-shack/` | **Pack Shack**: make a resource pack for Minecraft (front, five categories, thirteen makers, the finish page). The makers are **coming soon** stand-ins: read `src/minecraft/PACK-SHACK.md` | orange |
 | `/studio/` | the Character Studio's start page: "What do you want to make?" and the three makers | (none) |
 
 - **`static/grug/grug.css` and `grug.js` are the brand kit**, written by `python3 src/brand/build.py` (fonts, tokens,
@@ -59,7 +59,7 @@ unasked.
   engine by id, anything else is converted face by face between the 585 x 559 shirt / pants templates and
   the Minecraft skin layout. In the Minecraft maker (`body.mc`) the hair, face and Moves tabs are put away, Head becomes
   Skin (the colour swatches), and Done is the skin download (HD or Classic). `/character/?make=minecraft` opens it
-  directly, `&import=roblox` opens the import sheet (`/minecraft/` redirected there until Pack Shack took that address). `/studio/` is still the start
+  directly, `&import=roblox` opens the import sheet (`/minecraft/` redirects there). `/studio/` is still the start
   page with the three picture cards (its bar and cards: `static/grug/studio.css`). Tool pictures are
   `static/grug/tools/*.webp` (960x576): retake them when the studio's look changes. Test after any change to either
   engine: switch makers with a wardrobe top on, with the starting outfit, and after an import; change the skin colour
@@ -127,7 +127,7 @@ unasked.
 - The strategy doc proposes a bigger Gold (packs for Pearls, three a month). None of that is built or promised on the
   site: the owner decides it on Gumroad first.
 - The home page keeps the legacy Home-button script at the top of `<head>`.
-- `/character/` and `/minecraft/` wear the brand kit (below). The other older pages (`/arcade/`, `/agents/`,
+- `/character/` and `/pack-shack/` wear the brand kit (below). The other older pages (`/arcade/`, `/agents/`,
   `/character/pearls/`, `/packs/<pack>/`…) still wear their earlier looks.
 - **`/packs/grug-characters-general-1/`** (December 2026) is the first pack detail page in the brand kit look:
   `src/packs/characters.py` writes it (band in the Characters yellow, cover cards, short tables, the questions people
@@ -207,7 +207,7 @@ section's nav and from the directory, and don't cross-sell another section's too
 
 | Section | Who | Pages | Look |
 | --- | --- | --- | --- |
-| **Players** | people who want to play and dress an avatar | `/arcade/` (and every game), `/character/` (the players' Avatar Studio), `/minecraft/` (Pack Shack, brand kit look), `/character/pearls/`, the promo pages | **classic** (the 2011 games site, green nav) |
+| **Players** | people who want to play and dress an avatar | `/arcade/` (and every game), `/character/` (the players' Avatar Studio), `/pack-shack/` (Pack Shack, brand kit look), `/character/pearls/`, the promo pages | **classic** (the 2011 games site, green nav) |
 | **Game developers** | people whose AI agent makes characters for their game | `/agents/`, `/agents/studio/` (the agents' Avatar Studio), `/packs/` (the itch.io asset packs) | **modern**, dark (`data-theme="dev"`) |
 | **Restaurants** | owners and managers | `/restaurants/`, and the tools it opens on the legacy deploy | **modern**, white and tomato (`data-theme="rest"`) |
 | the directory | everyone | `/` (home), `support.html` (Help and contact), `privacy.html`, `terms.html`, `404.html`, `build/` | **modern**, light grey and Grug's green |
@@ -295,7 +295,7 @@ sends one; without it the layers are refreshed in place). Read `src/character/RE
 
 One engine, `agents/minecraft/studio.js` (`window.GrugMinecraft`). `/agents/minecraft/` is the full studio for agents
 (Wardrobe, Gemini, From Roblox, colour sliders, the API), in the agents' dark look. **People make skins in the Character
-Studio** (`/character/?make=minecraft`, above): `/minecraft/` is Pack Shack now, and `/minecraft/view/` is the bare
+Studio** (`/character/?make=minecraft`, above): `/minecraft/` redirects to the converter, and `/minecraft/view/` is the bare
 3D mannequin that the Character Studio frames and drives (`data-plain` on `<html>` gives the engine plain words; every
 control it doesn't find on a page is a stub). `GrugMinecraft.wearLayer(part, { 64, 128 })` and `layerOf(part)` are how the
 Character Studio hands a clothing layer over and takes an imported one back. Downloads are free. Read

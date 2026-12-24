@@ -1,6 +1,6 @@
-/* ---------- Pack Shack (/minecraft/): the pack, the maker bench and the finish page ----------
+/* ---------- Pack Shack (/pack-shack/): the pack, the maker bench and the finish page ----------
    The pages themselves are written by src/minecraft/pack_shack.py; this fills in what depends on the visitor's pack.
-   Needs static/grug/grug.js and static/pack-shack/data.js, and on /minecraft/finish/ codes.js and license-table.js.
+   Needs static/grug/grug.js and static/pack-shack/data.js, and on /pack-shack/finish/ codes.js and license-table.js.
    The pack is kept in this browser only (localStorage 'grug.packshack.v1').
 
    THE STAND-INS. Until a maker has  ready: true  in data.js, grugdigital.com shows it as "Coming soon" and nothing can be
@@ -12,7 +12,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var main = $('main[data-page]'); if (!main) return;
-  var PAGE = main.dataset.page, HOME = '/minecraft/', FINISH = HOME + 'finish/', DONE = HOME + 'done/';
+  var PAGE = main.dataset.page, HOME = '/pack-shack/', FINISH = HOME + 'finish/', DONE = HOME + 'done/';
 
   function tab(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} return null; }
   var LIVE = /(^|\.)grugdigital\.com$/.test(location.hostname) || location.hostname === 'grugdigital.pages.dev';

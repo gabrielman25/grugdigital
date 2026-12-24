@@ -59,7 +59,7 @@ cross
 cloud_arrow_down
 signal
 rotate
-# Pack Shack (/minecraft/)
+# Pack Shack (/pack-shack/)
 pickaxe
 axe
 shovel

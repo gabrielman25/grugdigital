@@ -127,7 +127,7 @@ def build_pages(G):
                           'description': 'Makes Minecraft skins of a featureless blocky mannequin in a shirt and trousers: HD 128x128 (Bedrock) or Standard 64x64. Outfits from a wardrobe, painted in Gemini, or converted from a Roblox catalog picture. A JavaScript API (window.GrugMinecraft) for AI agents.',
                           'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'}, 'publisher': {'@id': SITE + '/#org'}, 'keywords': KEYWORDS}],
                   images=[]))
-    # Pack Shack (/minecraft/, December 2026): written by src/minecraft/pack_shack.py; a page is in the sitemap once it works
+    # Pack Shack (/pack-shack/, December 2026): written by src/minecraft/pack_shack.py; a page is in the sitemap once it works
     sys.path.insert(0, os.path.join(ROOT, 'src', 'minecraft'))
     import pack_shack
     P += pack_shack.seo_pages(dict(og=OG['home'], og_alt='Grug Digital'))

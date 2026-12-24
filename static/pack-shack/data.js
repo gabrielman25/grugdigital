@@ -1,4 +1,4 @@
-/* ---------- Pack Shack (/minecraft/): the categories, the makers and the switches. ----------
+/* ---------- Pack Shack (/pack-shack/): the categories, the makers and the switches. ----------
    Read by the browser (static/pack-shack/shack.js) and by src/minecraft/pack_shack.py, which writes the pages.
    After a change here: python3 src/minecraft/pack_shack.py. How it all fits: src/minecraft/PACK-SHACK.md.
 

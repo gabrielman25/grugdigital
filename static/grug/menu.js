@@ -8,7 +8,7 @@
   var MENU = [
     { name: 'Minecraft', icon: 'cube', accent: 'lime', links: [
       ['Roblox to Minecraft', '/skins/', 'magic_wand'],
-      ['Pack Shack', '/minecraft/', 'shop'],
+      ['Pack Shack', '/pack-shack/', 'shop'],
       ['Character editor', '/roblox-to-minecraft/convert/', 'shirt'],
       ['Skins', '/mcskins/', 'person'],
       ['Skin editor', '/mcskins/#/editor', 'pencil'],
