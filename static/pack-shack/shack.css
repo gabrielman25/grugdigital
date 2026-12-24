@@ -68,6 +68,21 @@
 .ps-more{text-align:center}
 .ps-more h2{margin-bottom:.9rem}
 
+/* pick one first: the catalog a maker's page opens on. ps-making: the maker is on show instead (catalog.js) */
+.ps-making .ps-cat,html:not(.ps-making) .ps-cat~#bench,html:not(.ps-making) .ps-again{display:none}
+.ps-maker-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.5rem}
+.ps-maker-top .ps-maker-h{margin:0}.ps-maker-top .g-btn{flex:none}
+.ps-cat-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin:-.75rem 0 1.25rem}
+.ps-cat-say{margin:0;font-size:var(--g-fs-lg);color:var(--g-text-2)}
+.ps-cat-views,.ps-cat-groups{margin-bottom:1.25rem}
+.ps-picks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.25rem 1rem}
+.ps-picks.is-tall{grid-template-columns:repeat(6,minmax(0,1fr))}
+.ps-pick{display:flex;flex-direction:column;gap:.5rem;min-width:0;color:inherit;text-decoration:none;text-align:center;line-height:1.2}
+.ps-pick img{display:block;width:100%;height:auto;padding:6%;border-radius:var(--g-r-cover);background:var(--g-surface)}
+.ps-pick:hover img{background:color-mix(in srgb,var(--g-accent) 22%,var(--g-surface))}
+.ps-pick b{padding:0 .25rem}
+@media (max-width:900px){.ps-picks{grid-template-columns:repeat(4,minmax(0,1fr))}.ps-picks.is-tall{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
 /* the pack's rows, in the drawer and on the finish page */
 .ps-rows{list-style:none;margin:1rem 0;padding:0;display:flex;flex-direction:column;gap:.75rem}
 .ps-row{display:flex;align-items:center;gap:.6rem}
@@ -139,6 +154,14 @@
   .ps-doors,.ps-makers{gap:1.25rem}
   .ps-doors .ps-door{aspect-ratio:16/10}
   .ps-makers .ps-door{aspect-ratio:2/1}
+  .ps-picks{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem .75rem}
+  .ps-picks.is-tall{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem .6rem}
+  .ps-pick b{font-size:var(--g-fs-sm)}
+  .ps-maker-top{margin-bottom:.9rem}.ps-making .ps-maker-top .ps-maker-h{font-size:var(--g-fs-xl)}
+  .ps-cat-say{font-size:var(--g-fs-md)}
+  .ps-cat-top{margin:0 0 1rem}
+  .ps-cat-groups{flex-wrap:nowrap;overflow-x:auto;margin-left:-1.25rem;margin-right:-1.25rem;padding:0 1.25rem .25rem;scrollbar-width:none}
+  .ps-cat-groups .g-pill{flex:none}
   .ps-small{gap:1.25rem .9rem}
   .ps-small>.g-item{max-width:calc(50% - .45rem)}
   .ps-also .s-row{width:100%}

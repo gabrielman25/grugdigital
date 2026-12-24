@@ -193,9 +193,37 @@ def soon(accent, pattern, icon, words=''):
 NOSCRIPT = '<noscript><p class="ps-notice">This page needs JavaScript.</p></noscript>'
 
 
+CATALOG = json.load(open(os.path.join(ROOT, 'src/minecraft/catalog/catalog.json'), encoding='utf-8'))   # the finished designs, by src/minecraft/catalog/make.mjs
+VIEWS = {'pets': [('pets', 'Wolf pets'), ('cats', 'Cats')]}   # a maker with more than one list: the name on each one's switch
+
+
+def pick(it, folder, height, lazy):
+    more = ''.join(f' data-{a}="{it[k]}"' for a, k in (('g', 'g'), ('coat', 'coat')) if k in it)
+    wait = ' loading="lazy"' if lazy else ''
+    return f'<a class="ps-pick" href="?start={it["id"]}" data-pick="{it["id"]}"{more}><img src="{folder}{it["id"]}.webp" width="320" height="{height}" alt=""{wait} decoding="async"><b>{esc(it["name"])}</b></a>'
+
+
+def catalog(m):
+    """the finished designs people pick from first (the owner's call): the maker opens on the one they pick. static/pack-shack/catalog.js runs it"""
+    views = VIEWS.get(m['id'], [(m['id'], '')])
+    b = f'    <div class="ps-cat" id="catalog">\n      <div class="ps-cat-top"><p class="ps-cat-say">Pick one to start with. Then make it yours.</p><a class="g-btn g-btn--sm" href="?make" data-resume hidden>Carry on with my last one{ic("arrow_right")}</a></div>\n'
+    if len(views) > 1:
+        b += '      <div class="g-seg ps-cat-views">' + ''.join(f'<button type="button" data-view="{k}" aria-pressed="{"true" if i == 0 else "false"}">{n}</button>' for i, (k, n) in enumerate(views)) + '</div>\n'
+    for i, (k, _) in enumerate(views):
+        l, folder = CATALOG[k], f'/static/pack-shack/catalog/{k}/'
+        b += f'      <div class="ps-cat-list" data-list="{k}"{" hidden" if i else ""}>\n'
+        if l['groups']:
+            b += '        <div class="ps-chips ps-cat-groups" role="group" aria-label="Show">' + ''.join(f'<button type="button" class="g-pill {"g-pill--line" if g else "g-pill--solid"}" data-group="{g}" aria-pressed="{"false" if g else "true"}">{n}</button>' for g, n in [('', 'All')] + l['groups']) + '</div>\n'
+        b += f'        <div class="ps-picks{" is-tall" if k == "tools" else ""}">\n' + ''.join(
+            '          ' + pick(it, folder, 320 if k == 'tools' else 280, lazy=i or n > 5) + '\n' for n, it in enumerate(l['items'])) + '        </div>\n      </div>\n'
+    return b + '    </div>\n'
+
+
 def maker(d, c, m):
+    first = m['id'] in CATALOG and m['ready']
     b = f'  <div class="s-col s-top{" ps-maker has-editor" if m.get("editor") else ""}" data-g-accent="{c["accent"]}">\n' + crumbs(c)
-    b += f'    <h1 class="g-h1 ps-maker-h">{m["name"]}</h1>\n'
+    b += (f'    <div class="ps-maker-top"><h1 class="g-h1 ps-maker-h">{m["name"]}</h1><a class="g-btn g-btn--sm ps-again" href="./" data-again-pick>{ic("arrow_left")}Pick another</a></div>\n' if first else f'    <h1 class="g-h1 ps-maker-h">{m["name"]}</h1>\n')
+    if first: b += catalog(m)
     b += f'    <div id="bench">{NOSCRIPT if m["ready"] else soon(c["accent"], c["pattern"], m["icon"], pieces(m) if len(m["pieces"]) > 1 else "")}</div>\n'
     # the other makers of this category, then the other categories
     more = [k for o in c['shown'] if o is not m for k in maker_cards(c, o, 3, True)] + [category_card(d, o, h=3) for o in d['shown'] if o is not c]
@@ -229,7 +257,7 @@ def pages():
         add(c['slug'] + '/', 'category', '' if to else category(d, c), c['ready'] and not to, *WORDS[c['id']], trail=[top, ct], to=to)
         for m in c['makers']:
             p, on = f'{c["slug"]}/{m["slug"]}/', m in c['shown']
-            add(p, 'maker', maker(d, c, m) if on else '', m['ready'], *WORDS[m['id']], trail=[top] + ([] if alone(c) else [ct]) + [(m['name'], SITE + HOME + p)], attrs=f' data-maker="{m["id"]}"', to='' if on else near)
+            add(p, 'maker', maker(d, c, m) if on else '', m['ready'], *WORDS[m['id']], trail=[top] + ([] if alone(c) else [ct]) + [(m['name'], SITE + HOME + p)], attrs=f' data-maker="{m["id"]}"', scripts=((['catalog/tools.js'] if m['id'] == 'tools' else []) + ['catalog.js']) if on and m['ready'] and m['id'] in CATALOG else (), to='' if on else near)
     # a visitor's own pack: never in search
     add('finish/', 'finish', finish(d), d['ready'], 'Finish your pack', 'Your resource pack: name it and download it.', scripts=['codes.js', 'license-table.js'], keep_out=True)
     add('done/', 'done', done(d), d['ready'], 'Pack ready', 'Your resource pack is ready.', keep_out=True)
@@ -249,6 +277,10 @@ def seo_pages(kw):
             g.append({'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': u} for i, (n, u) in enumerate(p['trail'])]})
         out.append(dict(file=p['file'], url=p['url'], title=None, desc=None, graph=g, images=[], nositemap=not p['index'], lastmod=DATE, **kw))
     return out
+
+
+# before the first paint: hide the catalog when the address says the maker is wanted (or might be: catalog.js decides)
+MAKING = '<script>if(/[?&](start|make)(=|&|$)/.test(location.search)||location.hash)document.documentElement.classList.add("ps-making")</script>\n'
 
 
 def forward(p):
@@ -289,7 +321,7 @@ def write():
 <link rel="stylesheet" href="/static/grug/jub.css">
 <link rel="stylesheet" href="/static/grug/site.css">
 <link rel="stylesheet" href="{base}shack.css">
-<script src="/static/grug/grug.js" defer></script>
+{MAKING if 'catalog.js' in p['scripts'] else ''}<script src="/static/grug/grug.js" defer></script>
 <script src="/static/grug/menu.js" defer></script>
 <script src="/static/grug/jub.js" defer></script>
 <script src="{base}data.js" defer></script>

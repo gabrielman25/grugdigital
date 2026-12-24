@@ -31,10 +31,12 @@
 <link rel="stylesheet" href="/static/grug/jub.css">
 <link rel="stylesheet" href="/static/grug/site.css">
 <link rel="stylesheet" href="/static/pack-shack/shack.css">
+<script>if(/[?&](start|make)(=|&|$)/.test(location.search)||location.hash)document.documentElement.classList.add("ps-making")</script>
 <script src="/static/grug/grug.js" defer></script>
 <script src="/static/grug/menu.js" defer></script>
 <script src="/static/grug/jub.js" defer></script>
 <script src="/static/pack-shack/data.js" defer></script>
+<script src="/static/pack-shack/catalog.js" defer></script>
 <script src="/static/pack-shack/shack.js" defer></script>
 </head>
 <body class="g-root">
@@ -50,7 +52,38 @@
 <main data-page="maker" data-maker="wolf-armor">
   <div class="s-col s-top ps-maker has-editor" data-g-accent="teal">
     <p class="g-crumbs ps-crumbs"><a href="/pack-shack/">Pack Shack</a><i data-g-icon="arrow_right"></i><a href="/pack-shack/animals/">Animals</a></p>
-    <h1 class="g-h1 ps-maker-h">Wolf armor</h1>
+    <div class="ps-maker-top"><h1 class="g-h1 ps-maker-h">Wolf armor</h1><a class="g-btn g-btn--sm ps-again" href="./" data-again-pick><i data-g-icon="arrow_left"></i>Pick another</a></div>
+    <div class="ps-cat" id="catalog">
+      <div class="ps-cat-top"><p class="ps-cat-say">Pick one to start with. Then make it yours.</p><a class="g-btn g-btn--sm" href="?make" data-resume hidden>Carry on with my last one<i data-g-icon="arrow_right"></i></a></div>
+      <div class="ps-cat-list" data-list="wolf-armor">
+        <div class="ps-picks">
+          <a class="ps-pick" href="?start=plate.iron.trim.7" data-pick="plate.iron.trim.7"><img src="/static/pack-shack/catalog/wolf-armor/plate.iron.trim.7.webp" width="320" height="280" alt="" decoding="async"><b>Iron plate armor</b></a>
+          <a class="ps-pick" href="?start=scale.jade.trim.7" data-pick="scale.jade.trim.7"><img src="/static/pack-shack/catalog/wolf-armor/scale.jade.trim.7.webp" width="320" height="280" alt="" decoding="async"><b>Jade scales armor</b></a>
+          <a class="ps-pick" href="?start=chain.steel.trim.7" data-pick="chain.steel.trim.7"><img src="/static/pack-shack/catalog/wolf-armor/chain.steel.trim.7.webp" width="320" height="280" alt="" decoding="async"><b>Steel chain armor</b></a>
+          <a class="ps-pick" href="?start=leather.copper.trim.7" data-pick="leather.copper.trim.7"><img src="/static/pack-shack/catalog/wolf-armor/leather.copper.trim.7.webp" width="320" height="280" alt="" decoding="async"><b>Copper leather armor</b></a>
+          <a class="ps-pick" href="?start=samurai.crimson.trim.7" data-pick="samurai.crimson.trim.7"><img src="/static/pack-shack/catalog/wolf-armor/samurai.crimson.trim.7.webp" width="320" height="280" alt="" decoding="async"><b>Crimson lamellar armor</b></a>
+          <a class="ps-pick" href="?start=barding.gold.trim.7" data-pick="barding.gold.trim.7"><img src="/static/pack-shack/catalog/wolf-armor/barding.gold.trim.7.webp" width="320" height="280" alt="" decoding="async"><b>Gold knight armor</b></a>
+          <a class="ps-pick" href="?start=tech.frost.bands.7" data-pick="tech.frost.bands.7"><img src="/static/pack-shack/catalog/wolf-armor/tech.frost.bands.7.webp" width="320" height="280" alt="" loading="lazy" decoding="async"><b>Frost mech armor</b></a>
+          <a class="ps-pick" href="?start=bone.bone.trim.7" data-pick="bone.bone.trim.7"><img src="/static/pack-shack/catalog/wolf-armor/bone.bone.trim.7.webp" width="320" height="280" alt="" loading="lazy" decoding="async"><b>Bone ribcage armor</b></a>
+          <a class="ps-pick" href="?start=plate.gold.emblem.7" data-pick="plate.gold.emblem.7"><img src="/static/pack-shack/catalog/wolf-armor/plate.gold.emblem.7.webp" width="320" height="280" alt="" loading="lazy" decoding="async"><b>Gold plate armor</b></a>
+          <a class="ps-pick" href="?start=scale.copper.bands.7" data-pick="scale.copper.bands.7"><img src="/static/pack-shack/catalog/wolf-armor/scale.copper.bands.7.webp" width="320" height="280" alt="" loading="lazy" decoding="async"><b>Copper scales armor</b></a>
+          <a class="ps-pick" href="?start=chain.gold.half.7" data-pick="chain.gold.half.7"><img src="/static/pack-shack/catalog/wolf-armor/chain.gold.half.7.webp" width="320" height="280" alt="" loading="lazy" decoding="async"><b>Gold chain armor</b></a>
+          <a class="ps-pick" href="?start=leather.leaf.stripe.7" data-pick="leather.leaf.stripe.7"><img src="/static/pack-shack/catalog/wolf-armor/leather.leaf.stripe.7.webp" width="320" height="280" alt="" loading="lazy" decoding="async"><b>Leaf leather armor</b></a>
+          <a class="ps-pick" href="?start=samurai.obsidian.emblem.7" data-pick="samurai.obsidian.emblem.7"><img src="/static/pack-shack/catalog/wolf-armor/samurai.obsidian.emblem.7.webp" width="320" height="280" alt="" loading="lazy" decoding="async"><b>Obsidian lamellar armor</b></a>
+          <a class="ps-pick" href="?start=barding.frost.emblem.7" data-pick="barding.frost.emblem.7"><img src="/static/pack-shack/catalog/wolf-armor/barding.frost.emblem.7.webp" width="320" height="280" alt="" loading="lazy" decoding="async"><b>Frost knight armor</b></a>
+          <a class="ps-pick" href="?start=tech.obsidian.stripe.7" data-pick="tech.obsidian.stripe.7"><img src="/static/pack-shack/catalog/wolf-armor/tech.obsidian.stripe.7.webp" width="320" height="280" alt="" loading="lazy" decoding="async"><b>Obsidian mech armor</b></a>
+          <a class="ps-pick" href="?start=bone.crimson.flames.7" data-pick="bone.crimson.flames.7"><img src="/static/pack-shack/catalog/wolf-armor/bone.crimson.flames.7.webp" width="320" height="280" alt="" loading="lazy" decoding="async"><b>Crimson ribcage armor</b></a>
+          <a class="ps-pick" href="?start=plate.crimson.stripe.7" data-pick="plate.crimson.stripe.7"><img src="/static/pack-shack/catalog/wolf-armor/plate.crimson.stripe.7.webp" width="320" height="280" alt="" loading="lazy" decoding="async"><b>Crimson plate armor</b></a>
+          <a class="ps-pick" href="?start=scale.obsidian.trim.7" data-pick="scale.obsidian.trim.7"><img src="/static/pack-shack/catalog/wolf-armor/scale.obsidian.trim.7.webp" width="320" height="280" alt="" loading="lazy" decoding="async"><b>Obsidian scales armor</b></a>
+          <a class="ps-pick" href="?start=chain.frost.checks.7" data-pick="chain.frost.checks.7"><img src="/static/pack-shack/catalog/wolf-armor/chain.frost.checks.7.webp" width="320" height="280" alt="" loading="lazy" decoding="async"><b>Frost chain armor</b></a>
+          <a class="ps-pick" href="?start=leather.bone.bands.7" data-pick="leather.bone.bands.7"><img src="/static/pack-shack/catalog/wolf-armor/leather.bone.bands.7.webp" width="320" height="280" alt="" loading="lazy" decoding="async"><b>Bone leather armor</b></a>
+          <a class="ps-pick" href="?start=samurai.jade.half.7" data-pick="samurai.jade.half.7"><img src="/static/pack-shack/catalog/wolf-armor/samurai.jade.half.7.webp" width="320" height="280" alt="" loading="lazy" decoding="async"><b>Jade lamellar armor</b></a>
+          <a class="ps-pick" href="?start=barding.crimson.checks.7" data-pick="barding.crimson.checks.7"><img src="/static/pack-shack/catalog/wolf-armor/barding.crimson.checks.7.webp" width="320" height="280" alt="" loading="lazy" decoding="async"><b>Crimson knight armor</b></a>
+          <a class="ps-pick" href="?start=tech.copper.trim.7" data-pick="tech.copper.trim.7"><img src="/static/pack-shack/catalog/wolf-armor/tech.copper.trim.7.webp" width="320" height="280" alt="" loading="lazy" decoding="async"><b>Copper mech armor</b></a>
+          <a class="ps-pick" href="?start=bone.leaf.trim.7" data-pick="bone.leaf.trim.7"><img src="/static/pack-shack/catalog/wolf-armor/bone.leaf.trim.7.webp" width="320" height="280" alt="" loading="lazy" decoding="async"><b>Leaf ribcage armor</b></a>
+        </div>
+      </div>
+    </div>
     <div id="bench"><noscript><p class="ps-notice">This page needs JavaScript.</p></noscript></div>
     <section class="s-sec ps-more"><h2 class="g-h3">Add more to your pack</h2><div class="ps-small">
       <a class="g-item" data-g-accent="teal" href="/pack-shack/animals/pets/"><div class="g-cover ps-door"><div class="g-pattern" data-g-pattern="voronoi"></div><img class="ps-art" src="/static/pack-shack/pics/pets.webp" width="800" height="460" alt="A zebra, a frog and a red panda" loading="lazy" decoding="async"></div><h3 class="g-title"><b>Pets</b> <span class="g-by" data-in="^pets/(?!cat|cries_cat)">turn your wolf into 26 animals</span></h3></a>
