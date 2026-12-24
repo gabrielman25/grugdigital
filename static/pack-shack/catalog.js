@@ -33,12 +33,17 @@
     o.look = o.look && o.look.density === 16 ? { density: 16 } : {}; o.at = null; o.edit = false;   // a new one: it goes on the next free item, and nothing in the pack changes
     return o;
   }
+  var NONE = 'cat.white.patched.blue.1';   // the cat the maker makes out of nothing
   function pets(id, o, tile, items) {
     var get = function (k) { return items['pets/' + k] && items['pets/' + k].params; };
     o.saved = o.saved || {};
     if (tile.dataset.coat) {   // one of the eleven cats. The other ten stay as they are in the pack
       var c = get('cats'); if (c) { o.fur = Object.assign({}, c.coats); o.band = c.collar; }
-      o.kind = 'cat'; o.coat = tile.dataset.coat; o.fur = o.fur || {}; o.fur[o.coat] = id; o.saved.cat = false;
+      o.kind = 'cat'; o.coat = tile.dataset.coat; o.fur = o.fur || {}; o.saved.cat = false;
+      /* a coat with nothing kept wears what its own card shows: the maker makes a missing one white. A visit before this was fixed may have kept that white on several coats, so two or more of it count as missing too */
+      var gone = function (k) { return !o.fur[k] || o.fur[k] === NONE; }, many = Object.keys(o.fur).filter(gone).length > 1;
+      $$('[data-coat][data-pick]').forEach(function (a) { var k = a.dataset.coat; if (many ? gone(k) : !o.fur[k]) o.fur[k] = a.dataset.pick; });
+      o.fur[o.coat] = id;
     } else {
       /* the new animal is the main one. Those in the pack stay in it, on the other wolf coats, as with the maker's own "Another animal" */
       var own = {}, had = ['wolf'].concat(COATS.map(function (k) { return 'wolf_' + k; })).map(get).filter(function (p) { return p && p.code !== id; });

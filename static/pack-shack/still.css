@@ -1,0 +1,168 @@
+/* One screen (the owner's call, December 24, 2026): a maker's page has no scroll bar. How it works, and how a new maker joins in: still.js.
+   The parts are the squares of one grid, so the makers' own boxes around them stand aside (display:contents). */
+html.ps-making,html.ps-making body{height:100%}
+.ps-making body.g-root{height:100vh;height:100dvh;min-height:0}
+.ps-making main{flex:1;min-height:0;display:flex;flex-direction:column}
+.ps-making .ps-maker.s-col{flex:1;min-height:0;max-width:none;padding:0;display:flex;flex-direction:column}
+.ps-making #bench{flex:1;min-height:0;display:flex;flex-direction:column}
+.ps-making :is(.ps-maker-top,.ps-crumbs,.ps-maker>.ps-more,main>.ps-jub,body>.g-footer){display:none}
+.ps-making #bench>.ps-loading{flex:1;height:auto;min-height:0;margin:.75rem}
+@media (min-width:901px){.ps-making .ps-storefront .ps-here{display:inline}}
+
+.st.st{--pad:1rem;--cols:4;--name:7.25rem;position:relative;isolation:isolate;flex:1;min-height:21rem;height:auto;width:100%;max-width:88rem;margin:0 auto;display:grid;gap:0 .75rem;padding:.9rem 1.25rem;box-sizing:border-box;
+  grid-template:"stage top" auto "stage head" auto "stage tabs" auto "stage body" minmax(0,1fr) "stage pager" auto "bar bar" auto/minmax(0,1fr) 25rem}
+.st::before,.st::after{content:"";z-index:-1;background:var(--g-surface)}
+.st::before{grid-row:1/6;grid-column:2;border-radius:var(--g-r-xl);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft)}
+.st::after{grid-area:bar;margin-top:.75rem;border-radius:var(--g-r-xl)}
+.st.st :is(.tm-side,.tm-foot,.ps-bench,.ps-bench>.ps-panel){display:contents}
+.st.st .st-stage{grid-area:stage;position:relative;inset:auto;z-index:0;width:auto;height:auto;min-width:0;min-height:0;aspect-ratio:auto;border-radius:var(--g-r-xl)}
+.st.st .st-top{grid-area:top;margin:0;padding:1rem var(--pad) 0}
+.st.st .st-head{grid-area:head;padding:.75rem var(--pad) 0}
+.st.st .st-tabs{grid-area:tabs;position:static;z-index:auto;display:flex;margin:0;padding:.5rem calc(var(--pad) - .4rem) 0;background:none;overflow:visible}
+.st.st .st-tabs button{flex:1 1 auto;min-height:2.6rem;padding:0 .4rem;border:0;border-radius:var(--g-r-pill);background:none;color:var(--g-muted);font:700 var(--g-fs-sm)/1.1 var(--g-font);cursor:pointer}
+.st.st .st-tabs button[aria-selected=true]{background:var(--g-surface-3);color:var(--g-text)}
+
+/* the choices: columns as high as the panel, one for each page, and a window to look through */
+.st-clip{grid-area:body;min-width:0;min-height:0;overflow:hidden;overflow:clip;touch-action:pan-y pinch-zoom}
+.st-body,.st.st .tm-body{display:contents}
+.st.st .tm-body>:not(.tm-page){margin-inline:0}
+.st-cols{box-sizing:border-box;height:100%;min-height:0;padding:.6rem var(--pad) 0;overflow:visible;columns:1;column-gap:calc(2*var(--pad));column-fill:auto;transition:transform .32s var(--g-ease)}
+.st.st :is(.st-keep,.st-row,.st-tile,.tm-row,.g-field-label,.pm-code){break-inside:avoid}
+.st.st :is(h2,h3).g-field-label,.st.st .pm-wear h3{break-after:avoid}
+.st-pager{grid-area:pager;display:flex;align-items:center;justify-content:flex-end;gap:.25rem;min-height:3.4rem;padding:.2rem var(--pad)}
+.st-pager.is-one{visibility:hidden}
+.st-pager span{display:flex;align-items:center;font-weight:700;font-size:var(--g-fs-sm);white-space:nowrap}
+.st-pager span button{display:grid;place-items:center;width:1.4rem;height:2.4rem;padding:0;border:0;background:none;cursor:pointer}
+.st-pager span button::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:var(--g-line);transition:transform .2s,background-color .2s}
+.st-pager span button[aria-current=true]::before{background:var(--g-ink);transform:scale(1.35)}
+.st.st .st-turn{display:grid;place-items:center;width:2.4rem;height:2.4rem;padding:0;border:0;border-radius:50%;background:var(--g-surface-3);color:var(--g-text);font-size:1.15rem;cursor:pointer}
+.st.st .st-turn:disabled{opacity:.35;cursor:default}
+
+/* tiles: as many as fill the page. still.js says how high */
+.st.st.st .st-tiles{display:block;margin:0 -.25rem;line-height:0;orphans:1;widows:1}
+.st.st .st-tile{display:inline-flex;vertical-align:top;flex-direction:column;align-items:center;justify-content:flex-end;box-sizing:border-box;width:calc(100%/var(--cols) - .5rem);height:var(--tile,7rem);margin:.25rem;padding:.35rem .2rem .45rem;gap:.15rem;line-height:1.15;font-size:.75rem;font-weight:700}
+.st.st .st-tile :is(i,canvas){flex:1 1 0;width:100%;max-width:none;height:auto;min-height:0;aspect-ratio:auto;object-fit:contain}
+.st.st .st-tile i{width:auto;aspect-ratio:1;max-width:100%}
+.st.st .st-tile span{margin:0}
+
+/* a setting: its name, the control and the small buttons on one line. A row of colors or runes takes a second line */
+.st.st .st-row{display:grid;grid-template-columns:var(--name) minmax(0,1fr) auto auto;align-items:center;gap:0 .15rem;min-height:3rem;padding:.1rem 0}
+.st.st .st-row .tm-name{display:block;min-height:0;padding-right:.5rem;line-height:1.15}
+.st.st .st-row .tm-name b{display:block;font-size:var(--g-fs-xs)}.st.st .st-row .tm-name b:empty{display:none}
+.st.st .st-row>.g-switch{justify-self:start}
+.st.st .st-row>.tm-ic{width:2.4rem;height:2.4rem;background:none;color:var(--g-faint);font-size:1.1rem}
+.st.st .st-row>.tm-ic:hover{background:var(--g-hover)}
+.st.st .st-row>.tm-ic[aria-pressed=true]{background:var(--g-surface-3);color:var(--g-text)}
+.st.st .st-row.is-two{display:block;padding:.1rem 0 .6rem}
+.st.st .st-row.is-two .tm-name{display:flex;min-height:2.4rem;padding:0}.st.st .st-row.is-two .tm-name b{display:block}
+.st.st .tm-name .tm-ic{width:2.4rem;height:2.4rem;margin:0}
+.st.st .tm-colors{grid-template-columns:repeat(auto-fill,2.1rem);gap:.45rem}.st.st .tm-color{width:2.1rem;height:2.1rem}
+.st.st .tm-mix{margin-bottom:.25rem}
+.st.st .tm-steps{gap:.25rem}
+
+/* the bar: back on the left, what it replaces, and on the right Add more to your pack beside Add to my pack */
+.st.st .st-back{grid-area:bar;justify-self:start;align-self:center;margin:.75rem 0 0 .6rem;width:10rem}
+.st.st .st-slot{grid-area:bar;justify-self:start;align-self:center;display:flex;align-items:center;gap:.6rem;width:19rem;max-width:calc(100% - 46rem);margin:.75rem 0 0 11.4rem;font-weight:700;font-size:var(--g-fs-sm);line-height:1.2}
+.st.st .st-go{grid-area:bar;justify-self:end;align-self:center;position:static;inset:auto;z-index:auto;display:flex;flex-flow:row nowrap;align-items:center;gap:.5rem;min-height:4.2rem;margin:.75rem .6rem 0 0;padding:0;background:none;box-shadow:none;border-radius:0}
+.st-btn{display:inline-flex;align-items:center;justify-content:center;gap:.45em;flex:none;box-sizing:border-box;min-height:3rem;padding:0 1.2rem;border:0;border-radius:var(--g-r-pill);background:var(--g-surface);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line);color:var(--g-text);font:700 var(--g-fs-md)/1.1 var(--g-font);text-decoration:none;white-space:nowrap;cursor:pointer}
+.st-btn:hover,.st-turn:hover:enabled{filter:brightness(.95)}
+.st-btn .g-icon{font-size:1.15em}
+.st.st .st-info{width:3rem;padding:0;font-size:1.15rem}
+.st.st .st-go .g-btn{flex:0 1 auto;min-width:0;min-height:3rem;padding:0 1.4rem;font-size:var(--g-fs-md)}
+.st.st .st-go .g-btn--ink{min-width:12rem;color:var(--g-white)}
+.st.st .st-go .g-btn span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.3}
+.st.st .st-go .g-btn--ghost{order:-1;flex:none}.st.st .st-go .pm-note{order:-2;margin:0 .5rem 0 0}
+/* Undo after a swap, or a problem with the button, for as long as it stands: in the place of the i */
+.st.st .st-go>.g-said{order:-3;flex:0 1 auto!important;min-width:0;max-width:19rem;margin:0!important;line-height:1.15}.st.st .st-go>.g-said .g-btn{flex:none;min-width:0;min-height:2.75rem;padding:0 1.1rem;font-size:var(--g-fs-sm)}
+.st.st .st-go:has(.g-said) .st-info{display:none}
+.st-out{position:absolute!important;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* what stood under the maker */
+.st-sheet .ps-small{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem .9rem;margin:1rem 0 1.5rem}.st-sheet .ps-small>.g-item{width:auto;max-width:none}
+.st-sheet .ps-drawer-body{scrollbar-width:none}.st-sheet .st-all{margin-bottom:1.25rem}
+.st-sheet .ps-jub{margin:1.25rem 0 0}
+.st-sheet .g-footer{padding:1.25rem 0;text-align:left}.st-sheet .g-brandmark{display:none}.st-sheet .g-footer-small{margin:0 0 1rem}.st-sheet .g-footer-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.25rem;justify-content:start}
+
+/* pets, cats and wolf armor */
+.st.pm .st-top{justify-self:start;margin:1rem var(--pad) 0;padding:.22rem}
+.st.st .st-tab>*{margin-top:0}
+.st.st .st-tab .ps-panel{display:block}
+.st.st .st-tab .ps-group{margin:0 0 1rem}
+.st.st .pm-row{margin:0 0 .5rem}.st.st .st-tab>.pm-animals>.pm-row .g-field-label:only-child{margin:0}
+.st.st [data-box=kin]{flex:1}.st.st .pm-animals>.pm-row:has([data-box=kin])>h2{display:none}
+.st.st .pm-wear{display:block;margin:0 0 1rem}.st.st .pm-wear h3{margin:0 0 .3rem;font-weight:700}.st.st .pm-wear .ps-chips{margin:0 0 .75rem}
+.st.st .pm-armor>*+*,.st.st [data-box] >.ps-chips+.g-field-label{margin-top:.9rem}
+.st.st .pm-code textarea{height:3.25rem}
+@media (max-height:700px) and (min-width:861px){.st.st .st-tab .ps-group{margin-bottom:.7rem}}
+
+/* narrow windows, held sideways or not: shorter words in the bar */
+@media (max-width:1180px){
+  .st-more span span{display:none}
+  .st.st .st-slot{max-width:calc(100% - 39.5rem)}
+  .st.st .st-slot>span{display:none}
+}
+@media (max-width:1000px){.st.st .st-back{width:3rem;padding:0}.st-back span{display:none}.st.st .st-slot{margin-left:4.35rem;max-width:calc(100% - 32.5rem)}.st.st .st-go .g-btn--ink{min-width:10rem}}
+
+/* phones, and tablets held upright: the model on top, the choices under it */
+@media (max-width:860px) and (max-aspect-ratio:1/1){
+  .st.st{--pad:.75rem;--name:5.4rem;gap:0;padding:.5rem .6rem .6rem;min-height:26rem;
+    grid-template:"stage stage" minmax(0,1.12fr) "top top" auto "tabs tabs" auto "body body" minmax(0,1fr) "slot pager" auto "bar bar" auto/minmax(0,1fr) auto}
+  .st::before{grid-row:2/6;grid-column:1/3}
+  .st::after{margin-top:.5rem}
+  .st.st .st-stage{margin-bottom:.5rem}
+  .st.st .st-top{padding:.6rem var(--pad) 0}
+  .st.pm .st-top{margin:.5rem var(--pad) 0;padding:.22rem}
+  .st.st .st-tabs{padding:.3rem calc(var(--pad) - .4rem) 0}
+  .st.st .st-tabs button{min-height:2.4rem;padding:0 .3rem}
+  .st-cols{padding-top:.4rem}
+  .st.st .st-head{grid-area:stage;align-self:end;justify-self:start;z-index:1;gap:.35rem;margin:0 .5rem 1rem;padding:0}
+  .st.st .st-head .g-btn{flex:none;min-height:2.6rem;padding-left:1.1rem;padding-right:1.1rem}.st.st .st-head .g-btn--icon{width:2.6rem;padding:0}
+  .st-pager{grid-column:1/3;justify-content:flex-end;min-height:3rem;padding:.2rem var(--pad)}.st-pager span button{width:1.1rem}
+  .st.st .st-slot{grid-area:slot;z-index:1;align-self:center;width:auto;max-width:min(13rem,48vw);margin:0 0 0 var(--pad)}.st.st .st-slot .tm-menu{min-height:2.5rem}
+  .st.st .st-back{margin:.5rem 0 0 .5rem}
+  .st.st .st-go{justify-self:stretch;min-height:3.75rem;margin:.5rem .5rem 0 3.55rem;gap:.3rem}
+  .st.st .st-back,.st.st .st-info{width:2.75rem;min-height:2.75rem}
+  .st.st .st-more{min-height:2.75rem;padding:0 .8rem;font-size:var(--g-fs-sm)}
+  .st.st .st-go .g-btn--ink{flex:1 1 0;min-width:0;min-height:2.75rem;padding:0 .6rem;font-size:var(--g-fs-sm)}
+  .st.st .tm-kind{min-height:2.9rem;padding:.35rem 0 .3rem;font-size:.6875rem}.st.st .tm-kind .g-icon{font-size:1.25rem}
+  .st.st .tm-steps{gap:.15rem}.st.st .tm-steps .tm-ic{width:2.2rem}.st.st .tm-steps .tm-menu{padding-inline:.7rem .45rem;gap:.25rem}.st.st .st-row>.tm-ic{width:2rem}.st.st .tm-mix{min-height:2.5rem}
+  /* the buttons on the model lie along its edges, so the middle stays free: Undo and Random across from Swing, over the views */
+  .st.st .st-stage{--b:2.4rem}
+  .st.st :is(.tm-tl,.tm-tr,.tm-stage.is-held .tm-tl .tm-pill){flex-direction:row;flex-wrap:nowrap}
+  .st.st .st-stage:not(.is-flat)~.tm-side .st-head{margin-bottom:4.15rem}
+  .st.st .tm-low .tm-own{position:absolute;left:0;bottom:calc(100% + .55rem)}
+  .st.st .tm-low.is-hand .tm-swing{margin-left:auto}
+  .st.st .pm-stage .g-btn{left:auto;right:.5rem;bottom:.5rem;translate:none}
+  /* these two belong to the bar, which has no room for them here */
+  .st.st .st-go .g-btn--ghost{position:absolute;left:1.35rem;bottom:5.05rem;min-height:2.6rem;padding:0 .8rem 0 .6rem;font-size:var(--g-fs-sm)}
+  .st.st .st-go .pm-note{position:absolute;left:1.35rem;top:3.8rem}
+  .st.st .st-go:not(:has(.g-btn--ghost)) .pm-note{top:auto;bottom:5.75rem}   /* on the pages' line */
+}
+/* the five families on one line, so the animals show under them */
+@media (max-width:480px){.st.st [data-box=kin] .g-chip,.st.st [data-box=kin] button{min-height:2.25rem;padding:0 .7rem;font-size:var(--g-fs-xs)}.st.st [data-box=kin],.st.st [data-box=kin] .ps-chips{gap:.35rem}}
+@media (max-width:380px){.st.st [data-box=kin] button{padding:0 .45rem}.st-more .g-icon{display:none}.st.st .st-go .g-btn--ink .g-icon{display:none}.st.st{--name:5.5rem}}
+
+/* a low window, like a phone on its side: everything a little smaller */
+@media (max-height:560px) and (min-aspect-ratio:1/1){
+  .ps-making .g-nav{min-height:0;padding-top:.2rem;padding-bottom:.2rem}
+  .st.st{--pad:.75rem;min-height:15rem;padding:.4rem;grid-template-columns:minmax(0,1fr) minmax(20rem,50%)}
+  .st::after{margin-top:.4rem}
+  .st.st .st-top{padding-top:.5rem}.st.pm .st-top{margin-top:.4rem}
+  .st.st .tm-kind{min-height:0;padding:.35rem 0}.st.st .tm-kind .g-icon{font-size:1.1rem}
+  .st.st .st-head{grid-area:stage;align-self:end;justify-self:start;z-index:1;gap:.35rem;margin:0 .5rem .5rem;padding:0}.st.st .st-head .g-btn{flex:none;min-height:2.4rem;padding:0 1rem}.st.st .st-head .g-btn--icon{width:2.4rem;padding:0}
+  .st.st .st-stage:not(.is-flat)~.tm-side .st-head{margin-bottom:3.65rem}
+  .st.st :is(.tm-tl,.tm-tr){top:.5rem;gap:.2rem}.st.st .tm-tl{left:.5rem;flex-flow:row nowrap}.st.st .tm-tl .tm-pill{flex-direction:row}.st.st .tm-tr{right:.5rem}.st.st .st-stage .tm-ic{width:2.4rem;height:2.4rem}
+  .st.st .tm-low{left:.5rem;right:.5rem;bottom:.5rem;flex-wrap:wrap}.st.st .tm-views{order:2;width:100%}.st.st .tm-views button{flex:1 1 auto;justify-content:center;padding:0 .5rem}.st.st .tm-views .g-icon{display:none}
+  .st.st .tm-low .tm-swing{margin-left:auto;min-height:2.4rem;padding:0 1rem;font-size:var(--g-fs-sm)}
+  .st.st .st-tabs{padding-top:.15rem}.st.st .st-tabs button{min-height:2.1rem}
+  .st-pager{min-height:2.5rem;padding:.05rem var(--pad)}.st.st .st-turn{width:2.1rem;height:2.1rem}
+  .st.st .st-go{min-height:3.1rem;margin-top:.4rem}.st.st .st-back,.st.st .st-slot{margin-top:.4rem}
+  .st.st .st-btn,.st.st .st-go .g-btn{min-height:2.6rem}.st.st .st-back,.st.st .st-info{width:2.6rem;padding:0}.st-back span{display:none}
+  .st.st .st-slot{margin-left:4rem}
+}
+/* no room for a line of its own: Use my skin is its shirt alone, beside Swing */
+@media (max-height:700px) and (max-width:860px) and (max-aspect-ratio:1/1),(max-height:560px) and (min-aspect-ratio:1/1){
+  .st.st .tm-low .tm-own{position:static;width:2.4rem;height:2.4rem;min-height:0;margin-left:auto;padding:0;gap:0;justify-content:center;font-size:0}.st.st .tm-own .g-icon{font-size:1.15rem}
+  .st.st .tm-low .tm-own~.tm-swing{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){.st-cols{transition:none}}
