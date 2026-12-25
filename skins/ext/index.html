@@ -24,6 +24,8 @@
                                              another head. 0.4 puts that in the place of the one before. 0.3 keeps an item's by its number, which does
                                              the same; a player's it keeps by its pixels, so there the changed one is sent when it is downloaded
             grug-dl    { name, url }         Download was pressed
+     "Customize on Grug Digital" opens the skin in the catalog on /skins/, in a new tab. The skin is in that address (to-site.js), so this needs nothing from
+     the extension and works in every installed copy.
      The two pictures for My skins carry how the head is set (a tEXt chunk, 'grug-skin'), so a saved skin opens with the same head and can be
      changed further, in 0.3 too. A downloaded file has no such chunk. -->
 <link rel="stylesheet" href="/static/grug/grug.css">
@@ -72,6 +74,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 .x .g-btn:disabled{opacity:.5}
 .x #dl{flex:2 1 0;background-color:var(--c-main);color:var(--c-mainOn)}
 .x #play{flex:1 1 0}
+.x #site{background-color:#9BE338;color:#1F1A17;font-weight:700}   /* Grug's own green, over Roblox too: it goes to our site */
 .seg{display:grid;grid-template-columns:1fr 1fr;flex:1 1 0;height:34px;padding:3px;border-radius:var(--c-r);background:var(--c-btn)}
 .seg button{border:0;padding:0;border-radius:calc(var(--c-r) - 3px);background:none;color:var(--c-btnOn);font-weight:600;font-size:14px;line-height:1;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--c-on);color:var(--c-onOn)}
@@ -118,8 +121,9 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 .x.cat>.stage{flex:2 1 0}
 .x.cat>.heads{flex:3 1 0;min-height:190px}
 .x.cat>#tools,.x.cat>.small{display:none}
+@media (max-height:600px){.x>.small{display:none}.x>.stage{min-height:100px}}
 /* a low window (a small laptop, or the shirt and pants chips above): everything a little closer */
-@media (max-height:500px){.x{gap:6px;padding-top:4px;padding-bottom:6px}.x>.small{display:none}.win{height:48px}.slot3 .up,.slot3 .down{height:26px}.who,.who img{height:34px}.who img{width:34px}.heads{gap:6px}}
+@media (max-height:500px){.x #site{height:32px}.x{gap:6px;padding-top:4px;padding-bottom:6px}.x>.small{display:none}.win{height:48px}.slot3 .up,.slot3 .down{height:26px}.who,.who img{height:34px}.who img{width:34px}.heads{gap:6px}}
 
 /* worn over Roblox: its colours (--r-…, sent by the extension), its font, its 8px corners */
 .rbx{--g-font:"Builder Sans","Helvetica Neue",Arial,sans-serif;--g-bg:var(--r-panel);--g-text:var(--r-text);--g-muted:var(--r-quiet);
@@ -134,6 +138,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
   <div class="stage" id="stage"><div class="wait" id="wait"><div><i></i>Making your skin…</div></div></div>
   <p class="err" id="err" hidden></p>
   <div class="heads" id="heads" hidden></div>
+  <button type="button" class="g-btn" id="site" hidden>Customize on Grug Digital<i data-g-icon="arrow_up_right"></i></button>
   <div class="row" id="tools">
     <div class="seg" id="arms" role="group" aria-label="Arms"><button type="button" data-a="default" aria-pressed="true" aria-label="Male, standard arms">Male</button><button type="button" data-a="slim" aria-pressed="false" aria-label="Female, thin arms">Female</button></div>
     <div class="seg" id="res" role="group" aria-label="Skin size"><button type="button" data-r="64" aria-pressed="false">8x</button><button type="button" data-r="128" aria-pressed="true">16x</button></div>
@@ -146,6 +151,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 </main>
 <script src="/static/grug/grug.js"></script>
 <script src="/static/vendor/skinview3d-3.4.2.bundle.js"></script>
+<script src="/skins/ext/to-site.js"></script>
 <script>
 (function(){
 'use strict';
@@ -399,6 +405,12 @@ $('dl').onclick=function(){
   }).catch(function(e){console.error(e);});
 };
 
+/* this skin in the big catalog on grugdigital.com/skins/, in a new tab: as it is now, with its head, arms and size (to-site.js) */
+$('site').onclick=function(){
+  if(!now)return;var h=now.head;
+  pictures(false).then(function(o){window.open(GrugToSite.link(location.origin,{x8:o[64],x16:o[128],head:h,bare:now.on===now.own?now.bare:[now.on],res:res}),'_blank','noopener');}).catch(function(e){console.error(e);});
+};
+
 /* each skin made goes to the staff's Discord, as on /skins/ (the owner's call), marked as made in the extension.
    Only from grugdigital.com, never from a browser driven by a program (tests). See privacy.html#activity. */
 function report(made){
@@ -417,7 +429,7 @@ Promise.all([job,HEADS]).then(function(r){
     if(!now.head)now.head=KIT.match(now.base[128]['default']);
     now.own=now.on=now.head.skin;edit.start(now.base,now.head);$('heads').hidden=false;
   }catch(e){console.error(e);now.head=null;}
-  $('wait').hidden=true;$('dl').disabled=false;show();alive();tell();report(now.note);
+  $('wait').hidden=true;$('dl').disabled=false;$('site').hidden=false;show();alive();tell();report(now.note);
 }).catch(function(e){console.error(e);fail(e.message||'That didn’t work');});
 })();
 </script>
