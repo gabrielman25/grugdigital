@@ -41,7 +41,8 @@
      note to the staff for each skin made (made(), below). See privacy.html#activity.
 
      start  the title, a character that keeps turning from Roblox to Minecraft, Male / Female (4 or 3 pixel arms), the name, examples
-     look   your own avatar does the same, big; drag, zoom, 8x / 16x, Next. The head: skin tone, hair, color, eyes, mouth, hat, glasses, seven reels with arrows, each with a lock, Random, and the catalog with hats, glasses and necklaces
+     look   your own avatar does the same, big; drag, zoom, 8x / 16x, Next. The head: skin tone, hair, color, eyes, mouth, hat, glasses, neck, back and more: the catalog (kit/catalog.js), endless cards on your own head, with search, locks, undo and Random. It took the
+            place of the seven reels on December 24, 2026 (the owner's call); the extension's panel still has them (heads.js)
      get    the character moves left; the steps and the PNG
 
      It wears the brand kit (December 24, 2026, the owner's call): the kit's bar with the menu, solid white controls, flat colors. Only the fog behind
@@ -67,6 +68,8 @@
 <link rel="icon" href="/favicon.png">
 <link rel="stylesheet" href="/static/grug/grug.css">
 <link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="modulepreload" href="/skins/kit/catalog.js">
+<link rel="modulepreload" href="/skins/kit/head3d.js">
 <link rel="modulepreload" href="/skins/experimental/heads/heads.js">
 <link rel="modulepreload" href="/skins/experimental/heads/render3d.js">
 <link rel="modulepreload" href="/skins/experimental/heads/core.js">
@@ -189,42 +192,6 @@ body[data-step=start] .s-start,body[data-step=look]:not(.busy) .s-look,body[data
 
 /* ---------- the head ---------- */
 .heads{display:flex;flex-direction:column;gap:.9rem;width:100%;min-height:0;padding:1rem;border-radius:var(--g-r-xl);background:var(--g-surface);color:var(--g-text)}
-.heads button{touch-action:manipulation}
-.h-bar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem}
-.slot3{display:grid;gap:.3rem;justify-items:stretch;text-align:center}
-.slot3 b{font-weight:700;font-size:.8rem;line-height:1.1}
-.slot3 button{border:0;padding:0;cursor:pointer;border-radius:var(--g-r-cover);background:var(--g-surface-3);color:var(--g-text)}
-.slot3 .up,.slot3 .down{height:2.75rem;font-size:1.15rem;display:grid;place-items:center;transition:background-color .2s,transform .15s}
-.slot3 .up svg{transform:rotate(90deg)}
-.slot3 .down svg{transform:rotate(-90deg)}
-.slot3 .up:active{transform:translateY(-.2rem)}
-.slot3 .down:active{transform:translateY(.2rem)}
-/* the window of a reel. Its picture is as wide as the window; the next ones look in from above and below */
-.win{position:relative;height:6.2rem;overflow:hidden}
-.reel{position:absolute;inset:0;-webkit-mask:linear-gradient(transparent,#000 26%,#000 74%,transparent);mask:linear-gradient(transparent,#000 26%,#000 74%,transparent)}
-.reel canvas{position:absolute;left:0;top:50%;width:100%;height:auto;margin-top:-50%;transform:translateY(calc(var(--o)*100%))}
-.win i{position:absolute;left:50%;bottom:.2rem;margin-left:-.65rem;width:1.3rem;height:1.3rem;border-radius:50%;display:grid;place-items:center;font-size:.78rem;font-style:normal;color:var(--g-muted);transition:opacity .2s}
-@media (hover:hover){.win[aria-pressed=false]:not(:hover):not(:focus-visible) i{opacity:0}}
-.slot3 .win[aria-pressed=true]{box-shadow:inset 0 0 0 .16rem var(--g-ink)}
-.win[aria-pressed=true] i{background:var(--g-lime);color:var(--g-ink)}
-.h-random{flex:none;min-height:3.2rem;font-size:var(--g-fs-lg);gap:.5rem;--_bg:var(--g-ink);--_fg:var(--g-white);--_bd:transparent}
-/* the catalog, in the bar's place */
-.h-do{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:.6rem}
-.h-open{min-height:3.2rem;padding-inline:.6em;font-size:var(--g-fs-lg);gap:.5rem}
-.h-cat{display:flex;flex-direction:column;gap:.7rem;min-height:0}
-.h-cat button{border:0;cursor:pointer;color:var(--g-text);font-weight:700}
-.c-top{flex:none;display:flex;gap:.4rem}
-.c-top button,.c-parts button{border-radius:var(--g-r-pill);background:var(--g-surface-3);min-height:2.75rem;padding:0 1.1rem;font-size:var(--g-fs-md)}
-.c-top [data-shelf]{flex:1 1 0;min-width:0;padding:0 .4rem}
-.c-close{flex:none;width:2.75rem;padding:0!important;display:grid;place-items:center}
-.c-parts{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.3rem}
-.c-parts button{padding:0;min-height:2.4rem;font-size:.9rem}
-.h-cat button[aria-pressed=true]{background:var(--g-lime);color:var(--g-ink)}
-.c-grid{grid-auto-rows:max-content;flex:0 1 auto;min-height:0;height:min(27rem,46vh);overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem;padding:.2rem;align-content:start;align-items:start;scrollbar-width:thin}
-.h-cat .c-grid button{width:100%;aspect-ratio:1;padding:.2rem;border-radius:var(--g-r-cover);background:var(--g-surface-3);display:block;overflow:hidden}
-.h-cat .c-grid button[aria-pressed=true]{background:var(--g-surface-3);box-shadow:0 0 0 .19rem var(--g-ink)}
-.c-grid canvas{display:block;width:100%;height:auto;border-radius:var(--g-r-md);transition:transform var(--g-dur-2) var(--g-ease)}
-@media (hover:hover){.slot3 button:hover,.h-cat button[aria-pressed=false]:hover,.h-cat .c-close:hover{background:var(--g-bg-2)}.c-grid button:hover canvas{transform:scale(1.08)}}
 @media (min-width:761px),(min-width:560px) and (max-height:34rem){
   .s-look{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,27rem);grid-template-rows:minmax(5rem,1fr) auto auto;column-gap:clamp(1rem,3vw,3rem);justify-items:center;padding-inline:max(1.5rem,calc((100% - 72rem)/2))}
   .s-look .slot{grid-area:1/1;align-self:stretch;justify-self:stretch}
@@ -312,17 +279,6 @@ html.lit #glow{visibility:hidden}
   .ask input{padding-left:1.4rem;padding-right:4.6rem}
   .s-look{gap:.5rem;padding-top:.5rem}
   .heads{flex:none;gap:.45rem;padding:.5rem;width:calc(100% + 1rem)}
-  .h-bar{gap:.15rem}
-  .slot3{gap:.15rem}
-  .slot3 b{font-size:.7rem}
-  .slot3 .up,.slot3 .down{height:2.6rem}
-  .win{height:4.9rem}
-  .win i{bottom:.05rem;font-size:.7rem}
-  .h-random,.h-open{min-height:2.75rem;font-size:var(--g-fs-md)}
-  .h-do{gap:.4rem}
-  .h-cat{gap:.4rem}
-  .c-top button{min-height:2.6rem}
-  .c-grid{grid-template-columns:repeat(5,minmax(0,1fr));height:10.4rem;gap:.35rem}
   .row{gap:.5rem}
   .s-look .row .g-btn,.s-look .res{min-height:2.9rem;height:2.9rem}
   .s-look .row .g-btn--icon{width:2.9rem}
@@ -345,7 +301,7 @@ html.lit #glow{visibility:hidden}
 }
 /* a short window: less of everything, so the character keeps some room */
 @media (max-width:559px) and (max-height:42rem),(max-width:760px) and (min-height:34.01rem) and (max-height:42rem){
-  .s-look .fits{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.win{height:3.6rem}.c-grid{height:8.6rem}
+  .s-look .fits{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   body.g-root{--bar:3.4rem}
   #h1{font-size:1.5rem;padding-top:.7rem}
   .s-start{gap:.5rem;padding-bottom:.6rem}
@@ -378,11 +334,10 @@ html.lit #glow{visibility:hidden}
   .s-look{grid-template-columns:minmax(0,1fr) minmax(0,21rem);column-gap:.6rem;padding-inline:.8rem}
   .s-look .row{gap:.35rem}.s-look .res button{padding:0 .75rem;font-size:var(--g-fs-md)}.s-look .row .g-btn{font-size:var(--g-fs-md)}.s-look .row .g-btn--primary{padding-inline:1em}
   .pair{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
-  .slot3 b{font-size:.68rem}
-  .slot3>*{min-width:0}
 }
 @media (prefers-reduced-motion:reduce){.strip,.part,.stage,.more,.bar .g-btn{transition:none!important}#hero.is-av #av,#hero.pop #skin,.arms button *,.ask input.bad{animation:none!important}#hero.glide,.scr{transition-duration:.01s!important}.go,.try button,.ask button{transition:none}}
 </style>
+<link rel="stylesheet" href="/skins/kit/catalog.css">
 </head>
 <body class="g-root" data-step="start">
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -727,8 +682,9 @@ function slim(src){
 }
 
 /* ---------- the head: heads/heads.js ---------- */
-var HEADS=import(HERE+'heads/heads.js').then(function(k){
-  KIT=k;edit=k.panel($('heads'),{icon:function(n){return GRUG.icon(n);},wear:headed});edit.size(res);$('heads').hidden=false;place(false);
+var HEADS=Promise.all([import(HERE+'heads/heads.js'),import('/skins/kit/catalog.js')]).then(function(m){   // the catalog (kit/catalog.js) in place of heads.js's own small panel, which the extension keeps
+  edit=m[1].catalog(m[0],$('heads'),{icon:function(n){return GRUG.icon(n);},wear:headed,peek:peek,view:function(){return view;}});KIT=Object.assign({},m[0],{put:edit.put});
+  edit.size(res);$('heads').hidden=false;place(false);
 }).catch(function(e){console.error(e);});   // without it the page is the live one: a plain head
 // what is worn: the converter's skin with the head on it. .skin: the exact pixels, for the file
 function skinNow(r){
@@ -737,10 +693,12 @@ function skinNow(r){
 }
 // the panel changed the head. Another skin tone: the hands and all other bare skin follow, the clothes stay
 function headed(h,part){
-  var p=now,to=h.skin;if(!p)return;pick('by',part,p.head);p.head=h;wear();move(part);
+  var p=now,to=h.skin;if(!p)return;p.head=h;p.by=edit.by;wear();move(part);
   if(to===p.on)return;p.on=to;
   clearTimeout(p.t);p.t=setTimeout(function(){p.tone(to===p.own?null:to).then(function(b){if(now!==p||p.on!==to)return;p.base=b;edit.base(b);wear();}).catch(function(e){console.error(e);});},120);
 }
+// the catalog tries something on for a moment: only on the stage, nothing is kept
+function peek(h){var p=now;if(!p||!p.base||!p.head)return;var was=p.head,y=p.yours;p.head=h||was;p.yours=0;wear();p.head=was;p.yours=y;}
 function pop(){hero.classList.remove('pop');void hero.offsetWidth;hero.classList.add('pop');setTimeout(function(){hero.classList.remove('pop');},650);}
 
 /* ---------- the 3D skin ---------- */
@@ -809,7 +767,7 @@ new ResizeObserver(function(){place(false);}).observe(app);
 var AT=['start','look','get'],part='skin';   // part: see "part by part", at the end
 function step(s){
   var d=AT.indexOf(s)-((history.state||{}).at||0);if(d>0)history.pushState({at:AT.indexOf(s)},'');else if(d<0)history.go(d-(more.on?1:0));
-  B.dataset.step=s;if(view)view.controls.enabled=s!=='start';if(s==='get'){door();kitSoon();}$('stage').scrollTop=0;place(true);
+  B.dataset.step=s;if(view)view.controls.enabled=s!=='start';if(edit)edit.look(s==='look'&&!B.classList.contains('busy'));if(s==='get'){door();kitSoon();}$('stage').scrollTop=0;place(true);
 }
 addEventListener('popstate',function(e){
   var o=e.state||{},s=AT[o.at||0],was=B.dataset.step;show(o.part||'skin');if(o.part)return;more(!!o.more);if(s===was)return;
@@ -855,7 +813,7 @@ function magic(mine){
     if(mine!==run)return;
     var cell=Math.max(4,H/(TOUCH?70:95)),from=[],to=[];
     if(!CALM&&view)try{from=dots($('av'),cell);view.playerWrapper.rotation.y=FACE;view.render();to=dots(view.canvas,cell);}catch(e){from=[];}
-    var done=function(){if(mine===run)B.classList.remove('busy');hero.classList.remove('is-av','magic');hero.classList.add('is-skin','pop');$('av').style.clipPath='';setTimeout(function(){hero.classList.remove('pop');},650);alive(true);};
+    var done=function(){if(mine===run)B.classList.remove('busy');hero.classList.remove('is-av','magic');hero.classList.add('is-skin','pop');$('av').style.clipPath='';setTimeout(function(){hero.classList.remove('pop');},650);alive(true);if(edit&&B.dataset.step==='look')edit.look(true);};
     if(!from.length||!to.length){done();return;}
     var N=Math.max(from.length,to.length),mix=function(l){for(var i=l.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=l[i];l[i]=l[j];l[j]=t;}return l;},P=[],i;
     var byY=function(a,b){return a[1]-b[1]+(a[0]-b[0])*.15;};
@@ -976,7 +934,7 @@ $('join').onclick=function(){png();};
 var due=0;
 function keep(){clearTimeout(due);due=setTimeout(save,250);}
 function save(){
-  clearTimeout(due);due=0;pick('look',now.head,arms,res,now.own);var c=skinNow(),thin=arms==='slim';
+  clearTimeout(due);due=0;pick('look',now.head,arms,res,now.own,now.by);var c=skinNow(),thin=arms==='slim';
   var url=function(c){return file(c).then(function(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result);};r.onerror=no;r.readAsDataURL(b);});});};
   return Promise.all([url(c),url(skinNow(res===128?64:128))]).then(function(u){
     localStorage.setItem('grug.myskin.v1',JSON.stringify({v:1,png:u[0],slim:thin,at:Date.now(),other:u[1]}));

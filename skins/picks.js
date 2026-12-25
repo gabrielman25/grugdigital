@@ -6,7 +6,8 @@
    The page never waits for this file. index.html and kit/kit.js push what happens onto window.GrugPicks, a plain list; this file is fetched well
    after the page has loaded, reads the list and takes over its push(). Without it the list is just a list. Everything here is in try/catch.
      ['made']                a skin was made            ['by', part, head]   the head: a part changed by hand ('' : Random). head: as it was
-     ['look', head, arms, res, own]   the skin as it is now (own: the skin tone it came with)
+     ['look', head, arms, res, own, by]   the skin as it is now (own: the skin tone it came with. by: { part: 'hand' | 'random' | 'head' }, from
+                             kit/catalog.js; head: it came with a whole ready-made head. A part that isn't there is as it came)
      ['step', name]          pet, sword, shield, finish shows       ['next', name]   that part's Next was pressed: it was made, not skipped
      ['things', f]           f() gives My pack's things ({ 'pets/wolf': thing, ... })                ['tool', key]   a tool was put in the pack
      ['dl', what]            skin8, skin16, pack
@@ -14,7 +15,7 @@
    browser driven by a program. What the note holds: src/discord/README.md. The server checks shapes, not lists, so a new hat needs no change there. */
 (function(){
 'use strict';
-var N={made:0,look:null,how:{},steps:[],next:{},tools:[],dl:{}},things=null,PARTS=['hair','color','eyes','mouth','hat','glasses','neck'],ORDER=['pet','sword','shield','finish'],
+var N={made:0,look:null,how:{},steps:[],next:{},tools:[],dl:{}},things=null,PARTS=['hair','color','eyes','mouth','hat','glasses','neck','brows','nose','beard','mark','makeup','ears','pack'],ORDER=['pet','sword','shield','finish'],
   id='',part=0,last='';
 try{id=[].map.call(crypto.getRandomValues(new Uint8Array(4)),function(b){return(b+256).toString(16).slice(1);}).join('');}catch(e){}
 var low=function(v){return String(v==null?'':v).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,32);};
@@ -30,9 +31,10 @@ var val=function(H,k){return k==='color'?word(H.hairC):low(H[k]);};
 var T={
   made:function(){N.made++;N.look=null;N.how={};},
   by:function(p,H){if(p)N.how[p]='hand';else if(!N.random){N.random={};PARTS.forEach(function(k){N.random[k]=val(H,k);});}},   // what it was before Random: what is another now came from it
-  look:function(H,arms,res,own){
+  look:function(H,arms,res,own,by){
     var o={arms:arms==='slim'?'thin':'standard',res:res===64?64:128,head:null};
     if(H){o.head={tone:H.skin===own?'own':'changed'};PARTS.forEach(function(k){o.head[k]=val(H,k);if(N.random&&N.random[k]!==o.head[k])N.how[k]='random';});}
+    if(by){N.how={};PARTS.forEach(function(k){if(by[k])N.how[k]=low(by[k]);});}   // the catalog says it itself, and gets it right after an undo too
     N.random=null;N.look=o;},
   step:function(s){if(N.steps.indexOf(s)<0&&ORDER.indexOf(s)>=0)N.steps.push(s);},
   next:function(s){N.next[s]=1;},
