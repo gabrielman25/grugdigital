@@ -1,0 +1,36 @@
+/* ---- the compass and clock maker's own: the rest is the sword maker's (.tm-...), the shield maker's (.sh-...), the armor maker's (.am-...) and the wand maker's (.wm-...) ---- */
+.cc-pic{display:block;min-width:0;min-height:0}
+.cc-side button{padding:0 .8rem}
+.wm-head .cc-pic{flex:1 1 0;width:auto;max-width:100%;height:auto;min-height:0;max-height:4.4rem;object-fit:contain}
+.cc .tm-tabs>.tm-ic{width:2.4rem;height:2.4rem;margin:auto 0;background:none;color:var(--g-faint);font-size:1.1rem}.cc .tm-tabs>.tm-ic[aria-pressed=true]{background:var(--g-surface-3);color:var(--g-text)}.cc .tm-tabs>[hidden]{display:none}
+.cc .am-kind{flex-basis:8.4rem} .cc .cc-kind span{white-space:normal;min-height:2.2em}
+/* a choice as a picture of the thing */
+.cc-tiles{display:flex;flex-wrap:wrap;gap:.35rem;padding:.2rem}
+.cc-tile{display:grid;place-items:center;flex:none;width:4rem;height:4rem;padding:.15rem;border:0;border-radius:var(--g-r-cover);background:var(--g-surface-3);cursor:pointer;overflow:hidden}
+.cc-tile canvas{width:100%;height:100%;object-fit:contain}
+.cc-tile:hover{filter:brightness(.97)}
+.cc-tile[aria-pressed=true]{box-shadow:0 0 0 .14rem var(--g-surface),0 0 0 .34rem var(--g-accent)}
+/* colors in one line, however many there are */
+.cc-colors{display:flex;gap:.3rem;padding:.2rem}.cc .cc-colors .tm-color{flex:0 1 2.3rem;width:auto;min-width:0;height:auto;aspect-ratio:1}
+/* turning by hand */
+.cc-dial{--r:8.2rem;position:absolute;left:1rem;bottom:1rem;width:var(--r);height:var(--r);border-radius:50%;touch-action:none;cursor:grab;outline-offset:.2rem}
+.cc-dial:active{cursor:grabbing}
+.cc-dial::before{content:"";position:absolute;inset:calc(var(--r)*.19);border-radius:50%;background:var(--g-surface)}
+.cc-dial.is-compass{background:repeating-conic-gradient(from -1.5deg,rgba(31,26,23,.55) 0 3deg,transparent 3deg 45deg) var(--g-surface-3)}
+.cc-dial.is-compass::after{content:"";position:absolute;inset:calc(var(--r)*.05);border-radius:50%;box-shadow:inset 0 0 0 calc(var(--r)*.09) var(--g-surface-3);pointer-events:none}
+.cc-hand{position:absolute;inset:0;z-index:1;pointer-events:none}
+.cc-hand::before{content:"";position:absolute;left:50%;top:0;width:calc(var(--r)*.19);height:calc(var(--r)*.19);margin-left:calc(var(--r)*-.095);box-sizing:border-box;border-radius:50%;background:#ffc93d;box-shadow:0 0 0 .16rem #fff}
+.is-compass .cc-hand::before{border-radius:50% 50% 50% 0;background:#e2352f;transform:rotate(-45deg)}
+.cc-hand.is-moon::before{background:#dfe7f6}
+.cc-play{position:absolute;inset:calc(var(--r)*.27);z-index:2;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;font-size:calc(var(--r)*.22);cursor:pointer}
+.cc-play:hover{background:var(--g-hover)}
+.cc .tm-stage[data-look=first] .tm-gl,.cc .tm-stage[data-look=slot] .tm-gl{cursor:default}
+@media (max-width:1100px) and (min-width:861px){.cc-dial{--r:6.4rem;bottom:4.2rem}}
+@media (max-height:700px) and (min-width:861px){.cc-dial{--r:6.8rem}.cc-tile{width:3.4rem;height:3.4rem}}
+@media (max-width:860px){
+  .cc-dial{--r:5.4rem;left:auto;right:.5rem;bottom:.5rem}
+  .cc-side button{padding:0 .55rem}
+  .cc-tiles{flex-wrap:nowrap;gap:.25rem}.cc-tile{flex:0 1 3.1rem;width:auto;min-width:0;height:auto;aspect-ratio:1;padding:.08rem}
+  .cc.is-picking .cc-dial{display:none}
+}
+@media (max-height:460px) and (orientation:landscape){.cc-dial{--r:4.6rem}}
