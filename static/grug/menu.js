@@ -27,6 +27,7 @@
       ['Headpieces', '/pack-shack/headpieces/headpiece-maker/', '/static/pack-shack/pics/makers/headpieces.webp'],
       ['Flint and steel', '/pack-shack/fire-wands/wand-maker/', '/static/pack-shack/pics/makers/flint-and-steel.webp'],
       ['Wolf armor', '/pack-shack/animals/wolf-armor/', '/static/pack-shack/pics/makers/wolf-armor.webp'],
+      ['Horse armor', '/pack-shack/animals/horse-armor/', '/static/pack-shack/pics/makers/horse-armor.webp'],
       ['Paintings', '/pack-shack/home/paintings/', '/static/pack-shack/pics/makers/paintings.webp']
       // /makers
     ] },
