@@ -1,0 +1,52 @@
+/* The feed of freshly generated skins (feed.js): in the bar, at its left end; over it in the free corner on the first screen of a wide window */
+.feed{position:absolute;left:2.5rem;top:0;bottom:0;display:flex;align-items:center;gap:.8rem;color:var(--g-ink);opacity:0;transition:opacity .8s;--p:52px;--gap:.6rem}
+.feed.is-on{opacity:1}
+body.is-more .feed{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.feed p{margin:0;font:700 var(--g-fs-md)/1.2 var(--g-font)}
+.f-col{display:flex;flex-direction:column;justify-content:flex-end;height:calc(var(--p) + .6rem);padding:.3rem;margin:0 -.3rem;overflow:hidden;overflow:clip}   /* as high as one: the others are above it, out of sight */
+.f-up{display:flex;flex-direction:column;gap:var(--gap)}
+.f-up button,.l-png{background:conic-gradient(var(--g-surface) 25%,var(--g-surface-3) 0 50%,var(--g-surface) 0 75%,var(--g-surface-3) 0) 0 0/16px 16px}
+.f-up button{display:block;flex:none;padding:0;border:0;overflow:hidden;cursor:pointer;border-radius:var(--g-r-md);transition:transform var(--g-dur-2) var(--g-ease)}
+.f-up canvas{display:block;width:var(--p);height:var(--p)}
+.f-up button:focus-visible{outline:.19rem solid var(--g-ink);outline-offset:.1rem}
+@media (hover:hover){.f-up button:hover{transform:scale(1.04)}}
+.f-up button:active{transform:scale(.97)}
+@media (min-width:1200px) and (min-height:40rem){
+  body[data-step=start] .feed{top:auto;bottom:calc(100% + 1.25rem);flex-direction:column;align-items:flex-start;gap:.5rem;color:var(--g-white);--p:128px;--gap:10px}
+  body[data-step=start] .f-col{height:min(36rem,100cqh - var(--bar) - 11.5rem);width:12rem;-webkit-mask:linear-gradient(transparent,#000 9rem);mask:linear-gradient(transparent,#000 9rem)}
+  body[data-step=start] .f-up{align-items:flex-start}
+  body[data-step=start] .f-up button{padding:10px;border-radius:var(--g-r-xl)}   /* 128 pixels of picture on 128 pixels of screen */
+  body[data-step=start] .f-up canvas{image-rendering:pixelated}
+  body[data-step=start] .f-up button:focus-visible{outline-color:var(--g-white)}
+}
+/* phones: the picture and two short lines, and the button makes room for them */
+@media (max-width:760px){
+  .feed{left:.75rem;gap:.5rem;--p:48px}.feed p{font-size:var(--g-fs-xs);line-height:1.15}.feed p span{display:block;white-space:nowrap}
+  .bar #open{transition:opacity .4s .3s,transform .6s var(--g-ease)}
+  .bar.has-feed #open{transform:translateX(calc(50cqw - 50% - .75rem))}.bar.has-feed #open:active{transform:translateX(calc(50cqw - 50% - .75rem)) scale(var(--g-press))}
+}
+@media (max-width:760px) and (max-height:42rem){.feed{--p:44px}}
+@media (max-width:380px){.feed{left:.5rem;gap:.4rem;--p:44px}.bar.has-feed #open{padding-inline:.9em;font-size:var(--g-fs-sm)}}
+
+/* one of them, big (look.js) */
+.look{width:min(60rem,100vw - 2rem);height:min(43rem,100dvh - 2rem);max-width:none;max-height:none;margin:auto;padding:0;border:0;border-radius:1.5rem;background:var(--g-surface);color:var(--g-text);overflow:hidden;outline:0;-webkit-user-select:none;user-select:none}
+.look::backdrop{background:rgba(11,12,16,.72)}
+.look[open]{animation:l-in .35s cubic-bezier(.2,.8,.3,1)}.look[open]::backdrop{animation:l-dim .35s}
+@keyframes l-in{from{opacity:0;transform:translateY(1rem) scale(.97)}}@keyframes l-dim{from{opacity:0}}
+.l-in{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.5rem;height:100%;padding:.75rem 1.5rem .75rem .75rem}
+.l-stage{position:relative;min-width:0;min-height:0;border-radius:1rem;overflow:hidden;background:var(--g-accent);--g-pattern-color:var(--g-on-accent);--g-pattern-alpha:.09}
+.l-stage .g-pattern{position:absolute;inset:0}
+.l-3d{position:absolute;inset:0;display:block;cursor:grab;touch-action:none;outline:0;opacity:0;transition:opacity .4s}.l-3d:active{cursor:grabbing}.is-in .l-3d{opacity:1}
+.l-3d.is-flat{width:100%!important;height:100%!important;object-fit:contain}
+.l-side{display:flex;flex-direction:column;justify-content:flex-end;gap:.75rem;width:17rem;padding:.75rem 0}
+.l-png{align-self:center;margin:auto 0;padding:8px;border-radius:var(--g-r-xl)}.l-png canvas{display:block;width:256px;height:256px;image-rendering:pixelated}
+.look .g-btn{width:100%}.look :focus-visible{outline:.19rem solid var(--g-ink);outline-offset:.15rem}
+@media (max-width:760px){
+  .look{width:calc(100vw - 1.25rem);height:min(44rem,100dvh - 1.25rem)}
+  .l-in{grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:.75rem;padding:.6rem}
+  .l-side{position:static;width:auto;flex-direction:row-reverse;padding:0}.look .l-no{flex:none;width:auto}.look .l-go{flex:1;white-space:nowrap;padding-inline:.6em}
+  .l-png{position:absolute;left:1.2rem;top:1.2rem;margin:0;padding:5px}.l-png canvas{width:64px;height:64px;image-rendering:auto}
+}
+@media (max-width:380px){.look .g-btn{font-size:var(--g-fs-md)}}
+@media (min-width:761px) and (max-height:34rem){.l-png canvas{width:128px;height:128px}}
+@media (prefers-reduced-motion:reduce){.feed,.f-up button,.bar.has-feed #open,.l-3d{transition:none!important}.look[open],.look[open]::backdrop{animation:none}}
