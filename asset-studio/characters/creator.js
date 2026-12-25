@@ -7074,7 +7074,7 @@ function mixIn(d, parts) {
 
 return { VERSION, toCharacter, fromCharacter, seeded, mixIn }; })();
 const M145 = (() => {
-// Horns and tusks for fantasy people: shapes, pictures, and the place on a head. No library, works in Node and in a page. Lengths in metres.
+// Horns for fantasy people: shapes, pictures, and the place on a head. No library, works in Node and in a page. Lengths in metres.
 // hornMesh(id, { size, real }) -> { p, n, uv, i }: root at the origin, growing along +y, bending towards +z, for the person's LEFT side (+x). mirror() makes the other one. bury = how far the root reaches into the head.
 // hornPicture(id, tone, real) -> { w, h, d (rgba) }: v runs from the root (0) to the tip (1), u once round.
 // fit(head, spot) -> { at, up, out }: head = { p, n, t, rest }, spot in the head's rest space. frame() puts a mesh there.
@@ -7090,14 +7090,10 @@ const HORNS = {
   ram: { label: 'Ram horns', len: .44, base: .026, tip: .12, bend: -430, side: 0, drift: .27, ridges: 16, deep: .10, flat: .78, dir: [46, 43], aim: [.42, 1, -.1] },
   tall: { label: 'Tall horns', len: .21, base: .016, tip: .08, bend: -32, side: -22, ridges: 11, deep: .06, flat: .95, dir: [26, 46], aim: [.34, 1, .30], twist: 200 },
 };
-const TUSKS = {
-  short: { label: 'Short tusks', len: .017, base: .0050, tip: .22, bend: -20, side: -12, ridges: 0, deep: 0, flat: .9, aim: [.10, 1, .32] },
-  long: { label: 'Long tusks', len: .034, base: .0064, tip: .16, bend: -40, side: -30, ridges: 0, deep: 0, flat: .88, aim: [.34, 1, .42] },
-};
 const TONES = { bone: ['#d9cdb0', '#8d7753'], dark: ['#4a413c', '#1d1916'], ash: ['#8f8a84', '#4c4844'], red: ['#5a2320', '#2a0f0e'], ivory: ['#efe6cf', '#b89f6e'] };
-const of = id => HORNS[id] || TUSKS[id];
+const of = id => HORNS[id];
 function hornMesh(id, { size = 1, real = false } = {}) {
-  const H = of(id), tusk = !!TUSKS[id], L = H.len * size, R = H.base * size, sides = real ? (tusk ? 14 : 24) : (tusk ? 4 : 6), rings = real ? (tusk ? 14 : max(24, H.ridges * 6)) : (tusk ? 3 : max(4, Math.round(L / .032) + floor(Math.abs(H.bend) / 60))), bury = R * 1.3, N = 240;
+  const H = of(id), L = H.len * size, R = H.base * size, sides = real ? 24 : 6, rings = real ? max(24, H.ridges * 6) : max(4, Math.round(L / .032) + floor(Math.abs(H.bend) / 60)), bury = R * 1.3, N = 240;
   // the middle line with a frame that never spins by itself
   let c = [0, 0, 0], u = [0, 1, 0], f = [0, 0, 1], x = [1, 0, 0]; const line = [[c, u, f, x]]; for (let k = 0; k < N; k++) { const t = (k + .5) / N, w = H.bend < -200 ? lerp(.72, 1.5, t) : 1, a = H.bend * w / N * PI / 180, b = H.side / N * PI / 180; u = turn(u, x, a); f = turn(f, x, a); u = turn(u, f, -b); x = turn(x, f, -b); u = nrm(u); x = nrm(cross(u, f)); f = nrm(cross(x, u)); c = add(add(c, u, L / N), [1, 0, 0], (H.drift || 0) * L / N); line.push([c, u, f, x]); }
   const at = t => line[min(N, max(0, Math.round(t * N)))], rad = t => R * lerp(1, H.tip, t ** (H.bend < -200 ? 1.15 : 1.05)) * (1 - .55 * sm(.93, 1, t)), p = [], uv = [], I = [];
@@ -7114,9 +7110,9 @@ function hornMesh(id, { size = 1, real = false } = {}) {
 const rgb = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)), rnd = (x, y, s) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(s, 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 const noise = (u, v, nu, nv, s) => { const x = u * nu, y = v * nv, i = floor(x), j = floor(y), a = sm(0, 1, x - i), b = sm(0, 1, y - j), q = (p, r) => rnd((p % nu + nu) % nu, r, s); return lerp(lerp(q(i, j), q(i + 1, j), a), lerp(q(i, j + 1), q(i + 1, j + 1), a), b); };
 function hornPicture(id, tone = 'bone', real = false) {
-  const H = of(id), tusk = !!TUSKS[id], [A, B] = (TONES[tone] || TONES.bone).map(rgb), w = real ? 128 : tusk ? 8 : 32, h = real ? 512 : tusk ? 16 : 64, d = new Uint8Array(w * h * 4);
+  const H = of(id), [A, B] = (TONES[tone] || TONES.bone).map(rgb), w = real ? 128 : 32, h = real ? 512 : 64, d = new Uint8Array(w * h * 4);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = (x + .5) / w, v = (y + .5) / h, wob = (noise(u, v, 6, 20, 5) - .5) * .5, ring = H.ridges ? Math.pow(.5 + .5 * cos((v * H.ridges + wob * .25) * 2 * PI), 3) * (1 - sm(.55, .95, v)) : 0, long = noise(u, v, real ? 40 : 12, real ? 14 : 7, 9), big = noise(u, v, 5, 9, 2); // light rings on the ridges, long fibres, dirt at the root
-    let k = tusk ? .10 + .55 * (1 - sm(0, .45, v)) + .22 * (long - .5) : .42 + .5 * (1 - sm(0, .35, v)) - .30 * sm(.45, 1, v) * (tone === 'dark' || tone === 'red' ? -1.1 : 1) - .55 * ring + .45 * (long - .5) + .35 * (big - .5); k = clamp(k); const o = ((h - 1 - y) * w + x) * 4; for (let c = 0; c < 3; c++) d[o + c] = lerp(A[c], B[c], k); d[o + 3] = 255; }
+    let k = .42 + .5 * (1 - sm(0, .35, v)) - .30 * sm(.45, 1, v) * (tone === 'dark' || tone === 'red' ? -1.1 : 1) - .55 * ring + .45 * (long - .5) + .35 * (big - .5); k = clamp(k); const o = ((h - 1 - y) * w + x) * 4; for (let c = 0; c < 3; c++) d[o + c] = lerp(A[c], B[c], k); d[o + 3] = 255; }
   return { w, h, d }; // the first row is the tip, as GLB pictures have it
 }
 // where on the head: the farthest point the ray leaves the head at
@@ -7133,17 +7129,17 @@ function place(m, at, aim, right = false) {
 // direction of a ray from the middle of the skull: degrees sideways and degrees up
 const ray = (c, [side, up], right) => { const a = side * PI / 180, b = up * PI / 180; return [c, [(right ? -1 : 1) * sin(a) * cos(b), sin(b), cos(a) * cos(b)]]; };
 
-return { HORNS, TUSKS, TONES, hornMesh, hornPicture, fit, place, ray }; })();
+return { HORNS, TONES, hornMesh, hornPicture, fit, place, ray }; })();
 const M146 = (() => {
-// EXTRA PARTS on a head: horns and tusks (horns.js holds their shapes and pictures). A character keeps them in one more field, parts: { horns: { id, tone, size }, tusks: { id, tone, size } }; a character without it looks as it always did.
+// EXTRA PARTS on a head: horns (horns.js holds their shapes and pictures). A character keeps them in one more field, parts: { horns: { id, tone, size } }; a character without it looks as it always did.
 // They are laid onto whatever head stands there, made ahead or out of the generator, hang on the head's bone, and go into a saved file as meshes of their own.
 const H = M145; const { Face } = M132; const C = M144;
-const plain = o => o && typeof o === 'object' && !Array.isArray(o), KIND = { horns: H.HORNS, tusks: H.TUSKS };
-const settleParts = p => { const o = {}; if (plain(p)) for (const k in KIND) { const q = p[k]; if (plain(q) && Object.hasOwn(KIND[k], q.id)) o[k] = { id: q.id, tone: Object.hasOwn(H.TONES, q.tone) ? q.tone : k === 'tusks' ? 'ivory' : 'bone', size: typeof q.size === 'number' && isFinite(q.size) ? Math.min(1.5, Math.max(.6, q.size)) : 1 }; } return Object.keys(o).length ? o : null; };
+const plain = o => o && typeof o === 'object' && !Array.isArray(o), KIND = { horns: H.HORNS }; // what isn't named here is left out when a saved person opens
+const settleParts = p => { const o = {}; if (plain(p)) for (const k in KIND) { const q = p[k]; if (plain(q) && Object.hasOwn(KIND[k], q.id)) o[k] = { id: q.id, tone: Object.hasOwn(H.TONES, q.tone) ? q.tone : 'bone', size: typeof q.size === 'number' && isFinite(q.size) ? Math.min(1.5, Math.max(.6, q.size)) : 1 }; } return Object.keys(o).length ? o : null; };
 const toCharacter = (S, face) => { const c = C.toCharacter(S, face); if (S.parts) c.parts = JSON.parse(JSON.stringify(S.parts)); return c; };
 const fromCharacter = d => { if (typeof d === 'string') { const a = d.indexOf('{'), b = d.lastIndexOf('}'); if (a < 0 || b < a) return null; try { d = JSON.parse(d.slice(a, b + 1)); } catch { return null; } } const c = C.fromCharacter(d); if (c) c.parts = settleParts(d.parts); return c; };
 const mid = m => { const a = [9, 9, 9], b = [-9, -9, -9]; for (let i = 0; i < m.pos.length; i++) { a[i % 3] = Math.min(a[i % 3], m.pos[i]); b[i % 3] = Math.max(b[i % 3], m.pos[i]); } return a.map((v, k) => (v + b[k]) / 2); };
-const own = m => m.name === 'horns' || m.name === 'tusks', flat = (V, id, r, g, b) => V.picture(id, 1, new Uint8Array([r, g, b, 255]), { h: 1, c: 4 });
+const own = m => m.name === 'horns', flat = (V, id, r, g, b) => V.picture(id, 1, new Uint8Array([r, g, b, 255]), { h: 1, c: 4 });
 // horns that curl beside the ears lean outwards and forward until no ear goes through them. S: the skin's points in a grid, away: points this close to the root don't count
 const G = .012, cellOf = (x, y, z) => (Math.round(x / G) + 99) * 40000 + (Math.round(y / G) + 99) * 200 + Math.round(z / G) + 99;
 const skinGrid = p => { const m = new Map(); for (let i = 0; i < p.length; i += 3) { const c = cellOf(p[i], p[i + 1], p[i + 2]); (m.get(c) || m.set(c, []).get(c)).push(i); } return m; };
@@ -7152,7 +7148,7 @@ const lean = (h, make, at, S, p) => { let best = null; for (const [o, f, u] of [
 // the parts for this head, in the head's own axes as the other parts are
 function build(raw, parts, real, caps) {
   const by = n => raw.find(m => m.name === n), sk = by('skin'), eL = mid(by('eyeL')), eR = mid(by('eyeR')), eye = eL.map((v, k) => (v + eR[k]) / 2), k = Math.abs(eL[0] - eR[0]) / .0625, t = mid(by('teeth')), head = { p: sk.pos, n: sk.nor, t: sk.index }, out = [];
-  for (const kind of ['horns', 'tusks']) { const q = parts[kind]; if (!q || kind === 'horns' && caps) continue; const h = KIND[kind][q.id], L = []; // a hat or a hood leaves no room for horns
+  for (const kind of ['horns']) { const q = parts[kind]; if (!q || kind === 'horns' && caps) continue; const h = KIND[kind][q.id], L = []; // a hat or a hood leaves no room for horns
     const S = kind === 'horns' && h.drift ? skinGrid(sk.pos) : null; let aim = h.aim; if (S) for (const right of [false, true]) { const f = H.fit(head, { ray: H.ray([eye[0], eye[1] + .022 * k, eye[2] - .088 * k], h.dir, right) }), M = H.hornMesh(q.id, { size: q.size * k }); if (!f) continue; const b = lean({ aim }, a => H.place(M, f.at, a, right), f.at, S, sk.pos); aim = b.aim; build.left = [b.n, aim]; }
     for (const right of [false, true]) { const g = right ? -1 : 1, f = H.fit(head, { ray: kind === 'horns' ? H.ray([eye[0], eye[1] + .022 * k, eye[2] - .088 * k], h.dir, right) : [[t[0] + g * .0185 * k, t[1] - .002 * k, t[2]], [g * .12, 0, 1]] }); if (f) L.push(H.place(H.hornMesh(q.id, { real, size: q.size * k }), kind === 'horns' ? f.at : [f.at[0], f.at[1], f.at[2] - .0015 * k], aim, right)); }
     const n = L.reduce((s, m) => s + m.p.length / 3, 0), cat = (f, w) => { const r = new Float32Array(n * w); let o = 0; for (const m of L) { r.set(f(m), o); o += f(m).length; } return r; }, I = []; let b = 0; for (const m of L) { for (const i of m.i) I.push(i + b); b += m.p.length / 3; }
@@ -7162,9 +7158,9 @@ function build(raw, parts, real, caps) {
 Face.parts = null; const laid = Face.laid, file = Face.file; let last = {}, drawn = '';
 Object.assign(Face, {
   laid(raw, neck, V) { const list = laid.call(this, raw, neck, V), P = this.parts; if (!P || !raw.some(m => m.name === 'eyeL')) return list; const real = !V.ps1, skin = raw.find(m => m.name === 'skin').pos, key = JSON.stringify([P, real, !!neck.caps?.length]); if (last.skin !== skin || last.key !== key) last = { skin, key, list: build(raw, P, real, !!neck.caps?.length) };
-    if (drawn !== key || last.list.some(m => !V.tex?.[m.pic + ':color'])) { drawn = key; for (const m of last.list) { const t = H.hornPicture(P[m.name].id, P[m.name].tone, real); V.picture(m.pic + ':color', t.w, t.d, { h: t.h, c: 4 }); flat(V, m.pic + ':surf', 128, 128, 255); flat(V, m.pic + ':gloss', 255, m.name === 'tusks' ? 90 : 140, 128); } }
+    if (drawn !== key || last.list.some(m => !V.tex?.[m.pic + ':color'])) { drawn = key; for (const m of last.list) { const t = H.hornPicture(P[m.name].id, P[m.name].tone, real); V.picture(m.pic + ':color', t.w, t.d, { h: t.h, c: 4 }); flat(V, m.pic + ':surf', 128, 128, 255); flat(V, m.pic + ':gloss', 255, 140, 128); } }
     return Object.assign([...list, ...last.list], { lift: raw.lift }); },
-  file(...a) { const all = this.seated, x = (all || []).filter(own); if (!x.length) return file.apply(this, a); this.seated = all.filter(m => !own(m)); let r; try { r = file.apply(this, a); } finally { this.seated = all; } if (r) for (const m of x) { const q = this.parts[m.name], t = H.hornPicture(q.id, q.tone, last.key && JSON.parse(last.key)[1]), name = m.name === 'horns' ? 'Horns' : 'Tusks'; r.mats.push({ name, color: t, rough: m.name === 'tusks' ? .35 : .55 }); r.meshes.push({ name, pos: m.pos, nor: m.nor, uv: m.uv, index: m.index, joints: m.joints, weights: m.weights, strand: m.name, mat: r.mats.length - 1 }); } return r; },
+  file(...a) { const all = this.seated, x = (all || []).filter(own); if (!x.length) return file.apply(this, a); this.seated = all.filter(m => !own(m)); let r; try { r = file.apply(this, a); } finally { this.seated = all; } if (r) for (const m of x) { const q = this.parts[m.name], t = H.hornPicture(q.id, q.tone, last.key && JSON.parse(last.key)[1]), name = 'Horns'; r.mats.push({ name, color: t, rough: .55 }); r.meshes.push({ name, pos: m.pos, nor: m.nor, uv: m.uv, index: m.index, joints: m.joints, weights: m.weights, strand: m.name, mat: r.mats.length - 1 }); } return r; },
 });
 // puts them on or takes them off; the head is laid anew
 const wearParts = (p, V) => { if (JSON.stringify(Face.parts) === JSON.stringify(p)) return; Face.parts = p; Face.now = null; if (Face.raw && Face.neck) Face.seat(V); };
@@ -7725,7 +7721,7 @@ const { Heads, Face, pack, open } = M132; const { Alive } = M133; const { Speaki
 const { SLOTS, INK, inSlot, labelOf, MOODS, panelOf, panelColor, withPattern, wearing, listOf, settleOutfit, randomOutfit } = M135;
 const { capped, MED_SLOTS, FIGURES, medIn, medLabel, medBase, wearMed, clearMed, medFigure, medSet, SETS, settleMed, gloveColor, armoredFeet, guardedFeet, pieceControls } = M127;
 const { SHOES, PILES, pileOf, shoeControls, sockControls, randomShoe, randomSocks, kindsFor, settleFeet, carry } = M142;
-const { zipOne } = M143; const { VERSION, seeded } = M144; const { toCharacter, fromCharacter, settleParts, wearParts, leaned } = M146; const { HORNS, TUSKS, TONES } = M145;
+const { zipOne } = M143; const { VERSION, seeded } = M144; const { toCharacter, fromCharacter, settleParts, wearParts, leaned } = M146; const { HORNS, TONES } = M145;
 const { MAKER, PLACE, SHIRT_PLACE, printable, suited, settleBrand, anyBrand, pickMaker, nextBrand, putAt } = M155;
 const { clothed } = M156;
 const { text, json, binary, unzip } = M130; const { ICONS } = M157; const { License, BUY, KEEP } = M158;
@@ -7966,7 +7962,7 @@ const PANELS = {
     if (socks) { const all = sockControls().kinds, w = S.fit.socks, c = all.find(k => k.kind === w?.kind); b.append(tiles([null, ...all.map(k => k.kind)].map(k => [k, k ? all.find(q => q.kind === k).label : 'None', k && T?.['shoe:' + k]]), w?.kind || null, id => { step(); const { socks: _, ...r } = S.fit; to(id ? { ...r, socks: settleFeet({ socks: { kind: id } }).socks } : r); ui.draw(); })); if (!c) return; inks(w, c.colors.slice(0, !c.patterns.length ? 9 : { plain: 1, bands: 3, dots: 3 }[w.pattern] || (c.patterns.length > 1 ? 2 : 9))); if (c.patterns.length > 1) opts('Pattern', c.patterns, w.pattern, 'pattern'); b.append(rest()); if (!S.more) return; if (legs() && c.kind !== 'bindings' && c.kind !== 'noshow') b.append(row('Trousers', seg([[false, 'Over'], [true, 'Tucked']], !!w.tuck, v => { step(); set('tuck', v); }))); slides(w, c.sliders); return; }
     b.append(tiles([null, ...Object.keys(SHOES).filter(i => pileOf(i) === S.pile)].map(i => [i, i ? SHOES[i].label : 'None', i && T?.['shoe:' + i]]), now?.id || null, id => { step(); const { shoes: _, ...r } = S.fit; to(id ? { ...r, shoes: { id, ...(now?.tuck && { tuck: true }) } } : r); ui.draw(); })); if (!now || pileOf(now.id) !== S.pile) return; const c = shoeControls(now.id); inks(now, c.colors); if (c.materials.length > 1) opts('Material', c.materials, now.material || c.materials[0].id, 'material'); b.append(rest()); if (!S.more) return; if (c.toes) opts('Toe', c.toes, now.toe || 'round', 'toe'); if (legs() && c.sliders.some(q => q.id === 'shaft')) b.append(row('Trousers', seg([[false, 'Over'], [true, 'Tucked']], !!now.tuck, v => { step(); set('tuck', v); }))); slides(now, c.sliders); if (c.under.length) opts('Tread', [{ id: undefined, label: 'Own' }, ...c.under], now.under, 'under'); slides(now, c.age); },
   fantasy(b) { const T = thumbsIn(), P = S.parts || {}, put = (k, q) => { const n = settleParts({ ...S.parts, [k]: q }); wearParts(S.parts = n, V); keep(); };
-    for (const [k, name, K] of [['horns', 'Horns', HORNS], ['tusks', 'Tusks', TUSKS]]) { const now = P[k], t = Object.keys(TONES); b.append(el('h2', { textContent: name }), tiles([null, ...Object.keys(K)].map(id => [id, id ? K[id].label.replace(/ (horns|tusks)$/, '') : 'None', id && T?.['part:' + id]]), now?.id || null, id => { step(); put(k, id && { ...S.parts?.[k], id }); ui.draw(); })); if (now) b.append(row('Color', dots(t.map(c => hex3(TONES[c][0])), t.indexOf(now.tone), 'Color', i => { step(); put(k, { ...S.parts[k], tone: t[i] }); }, t.map(us))), slider('Size', .6, 1.5, now.size, v => put(k, { ...S.parts[k], size: v }), { start: step, snap: 1 })); } },
+    for (const [k, name, K] of [['horns', 'Horns', HORNS]]) { const now = P[k], t = Object.keys(TONES); b.append(el('h2', { textContent: name }), tiles([null, ...Object.keys(K)].map(id => [id, id ? K[id].label.replace(/ horns$/, '') : 'None', id && T?.['part:' + id]]), now?.id || null, id => { step(); put(k, id && { ...S.parts?.[k], id }); ui.draw(); })); if (now) b.append(row('Color', dots(t.map(c => hex3(TONES[c][0])), t.indexOf(now.tone), 'Color', i => { step(); put(k, { ...S.parts[k], tone: t[i] }); }, t.map(us))), slider('Size', .6, 1.5, now.size, v => put(k, { ...S.parts[k], size: v }), { start: step, snap: 1 })); } },
   medieval(b, subs) { const med = S.fit.med || {}, T = thumbsIn(), slot = S.more ? S.era : 'figure', put = f => { step(); wholeNow(); S.fit = decent(settled(f)); if (S.fit.shoes) S.pile = pileOf(S.fit.shoes.id); dirty(null); ui.draw(); };
     if (S.more) subs.append(...[['figure', 'Outfits'], ...MED_SLOTS].map(([s, n]) => pill(n, s === slot, () => { S.era = s; ui.draw(); })));
     if (slot === 'figure') { const same = JSON.stringify(S.fit); b.append(tiles(Object.keys(SETS).map(k => [k, SETS[k].label, T?.['med:set_' + k]]), Object.keys(SETS).find(k => same === JSON.stringify(decent(settled(medSet(k))))), k => put(medSet(k))), row('Surprise', el('div', { className: 'opts' }, [['any', 'Any'], ...Object.entries(FIGURES)].map(([k, n]) => pill(n, S.fit.med && S.figure === k, () => { S.figure = k; put(medFigure(S.p.fem, k)); })))), el('div', { className: 'morebar' }, more('Pieces'))); return; }
