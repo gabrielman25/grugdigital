@@ -25250,5 +25250,4106 @@
     "hex": "#2f3b5c"
    }
   ]
+ },
+ "horses": {
+  "groups": [
+   [
+    "fire",
+    "Fire"
+   ],
+   [
+    "water",
+    "Water"
+   ],
+   [
+    "ice",
+    "Ice"
+   ],
+   [
+    "lightning",
+    "Lightning"
+   ],
+   [
+    "space",
+    "Space"
+   ],
+   [
+    "light",
+    "Light"
+   ],
+   [
+    "shadow",
+    "Shadow"
+   ],
+   [
+    "nature",
+    "Nature"
+   ],
+   [
+    "earth",
+    "Stone"
+   ],
+   [
+    "air",
+    "Sky"
+   ],
+   [
+    "sweet",
+    "Candy"
+   ],
+   [
+    "wild",
+    "Wild"
+   ],
+   [
+    "natural",
+    "Classic"
+   ]
+  ],
+  "styles": [
+   [
+    "solid",
+    "Plain"
+   ],
+   [
+    "dapple",
+    "Dapples"
+   ],
+   [
+    "roan",
+    "Roan"
+   ],
+   [
+    "tobiano",
+    "Paint"
+   ],
+   [
+    "overo",
+    "Splash"
+   ],
+   [
+    "patches",
+    "Patches"
+   ],
+   [
+    "threecolor",
+    "Calico"
+   ],
+   [
+    "blanket",
+    "Blanket"
+   ],
+   [
+    "leopard",
+    "Spots"
+   ],
+   [
+    "snowflake",
+    "Flecks"
+   ],
+   [
+    "zebra",
+    "Zebra"
+   ],
+   [
+    "tiger",
+    "Tiger"
+   ],
+   [
+    "brindle",
+    "Brindle"
+   ],
+   [
+    "rosettes",
+    "Leopard"
+   ],
+   [
+    "giraffe",
+    "Giraffe"
+   ],
+   [
+    "scales",
+    "Scales"
+   ],
+   [
+    "cracks",
+    "Cracks"
+   ],
+   [
+    "crystal",
+    "Crystal"
+   ],
+   [
+    "veins",
+    "Veins"
+   ],
+   [
+    "galaxy",
+    "Galaxy"
+   ],
+   [
+    "flames",
+    "Flames"
+   ],
+   [
+    "drip",
+    "Icing"
+   ],
+   [
+    "waves",
+    "Waves"
+   ],
+   [
+    "clouds",
+    "Clouds"
+   ],
+   [
+    "blossoms",
+    "Blossoms"
+   ],
+   [
+    "shapes",
+    "Stars"
+   ],
+   [
+    "moss",
+    "Moss"
+   ],
+   [
+    "bolts",
+    "Lightning"
+   ],
+   [
+    "bones",
+    "Bones"
+   ],
+   [
+    "circuit",
+    "Circuit"
+   ],
+   [
+    "honeycomb",
+    "Honeycomb"
+   ],
+   [
+    "quilt",
+    "Quilt"
+   ],
+   [
+    "checker",
+    "Checkers"
+   ],
+   [
+    "swirl",
+    "Swirls"
+   ],
+   [
+    "rainbow",
+    "Rainbow"
+   ],
+   [
+    "aurora",
+    "Northern lights"
+   ],
+   [
+    "ripples",
+    "Ripples"
+   ],
+   [
+    "fall",
+    "Falling"
+   ],
+   [
+    "smoke",
+    "Smoke"
+   ],
+   [
+    "rays",
+    "Sun rays"
+   ],
+   [
+    "ore",
+    "Gems"
+   ],
+   [
+    "wind",
+    "Wind"
+   ]
+  ],
+  "suggest": [
+   "zebra",
+   "galaxy",
+   "skeleton",
+   "dragon",
+   "rainbow",
+   "hearts",
+   "flowers",
+   "long-mane"
+  ],
+  "items": [
+   {
+    "id": "magma",
+    "name": "Magma",
+    "g": "fire",
+    "tags": [
+     "cracks",
+     "magma",
+     "lava",
+     "spiky-mane",
+     "fire"
+    ],
+    "colors": [
+     "black",
+     "orange"
+    ],
+    "hex": "#2e2426"
+   },
+   {
+    "id": "flames",
+    "name": "Flames",
+    "g": "fire",
+    "tags": [
+     "flames",
+     "magma",
+     "long-mane",
+     "feathered-hooves",
+     "fire"
+    ],
+    "colors": [
+     "black",
+     "orange"
+    ],
+    "hex": "#2d2425"
+   },
+   {
+    "id": "embers",
+    "name": "Embers",
+    "g": "fire",
+    "tags": [
+     "fall",
+     "ember",
+     "spiky-mane",
+     "fire"
+    ],
+    "colors": [
+     "black",
+     "orange",
+     "red"
+    ],
+    "hex": "#3c2723"
+   },
+   {
+    "id": "blue-fire-smoke",
+    "name": "Blue fire smoke",
+    "g": "fire",
+    "tags": [
+     "smoke",
+     "blue-fire",
+     "spiky-mane",
+     "feathered-hooves",
+     "fire"
+    ],
+    "colors": [
+     "black",
+     "teal"
+    ],
+    "hex": "#1e2c36"
+   },
+   {
+    "id": "blue-fire-bones",
+    "name": "Blue fire bones",
+    "g": "fire",
+    "tags": [
+     "bones",
+     "blue-fire",
+     "skeleton",
+     "long-mane",
+     "fire"
+    ],
+    "colors": [
+     "black",
+     "teal"
+    ],
+    "hex": "#23313b"
+   },
+   {
+    "id": "magma-scales",
+    "name": "Magma scales",
+    "g": "fire",
+    "tags": [
+     "scales",
+     "magma",
+     "dragon",
+     "long-mane",
+     "fire"
+    ],
+    "colors": [
+     "black",
+     "orange",
+     "red"
+    ],
+    "hex": "#2c2325"
+   },
+   {
+    "id": "ember-cracks",
+    "name": "Ember cracks",
+    "g": "fire",
+    "tags": [
+     "cracks",
+     "ember",
+     "lava",
+     "curly-mane",
+     "fire"
+    ],
+    "colors": [
+     "black",
+     "red",
+     "orange"
+    ],
+    "hex": "#352321"
+   },
+   {
+    "id": "blue-fire-flames",
+    "name": "Blue fire flames",
+    "g": "fire",
+    "tags": [
+     "flames",
+     "blue-fire",
+     "long-mane",
+     "fire"
+    ],
+    "colors": [
+     "black",
+     "teal"
+    ],
+    "hex": "#1e2d38"
+   },
+   {
+    "id": "magma-tiger",
+    "name": "Magma tiger",
+    "g": "fire",
+    "tags": [
+     "tiger",
+     "magma",
+     "long-mane",
+     "fire"
+    ],
+    "colors": [
+     "black",
+     "orange"
+    ],
+    "hex": "#2c2325"
+   },
+   {
+    "id": "blue-fire-lightning",
+    "name": "Blue fire lightning",
+    "g": "fire",
+    "tags": [
+     "bolts",
+     "blue-fire",
+     "thunder",
+     "short-mane",
+     "fire"
+    ],
+    "colors": [
+     "black",
+     "teal"
+    ],
+    "hex": "#1d2c36"
+   },
+   {
+    "id": "ember-smoke",
+    "name": "Ember smoke",
+    "g": "fire",
+    "tags": [
+     "smoke",
+     "ember",
+     "braided-mane",
+     "feathered-hooves",
+     "fire"
+    ],
+    "colors": [
+     "black",
+     "red",
+     "orange"
+    ],
+    "hex": "#3a2522"
+   },
+   {
+    "id": "magma-bones",
+    "name": "Magma bones",
+    "g": "fire",
+    "tags": [
+     "bones",
+     "magma",
+     "skeleton",
+     "long-mane",
+     "fire"
+    ],
+    "colors": [
+     "black",
+     "orange"
+    ],
+    "hex": "#2d2425"
+   },
+   {
+    "id": "blue-fire-cracks",
+    "name": "Blue fire cracks",
+    "g": "fire",
+    "tags": [
+     "cracks",
+     "blue-fire",
+     "lava",
+     "long-mane",
+     "fire"
+    ],
+    "colors": [
+     "black",
+     "teal"
+    ],
+    "hex": "#25343d"
+   },
+   {
+    "id": "ember-sparks",
+    "name": "Ember sparks",
+    "g": "fire",
+    "tags": [
+     "fall",
+     "ember",
+     "short-mane",
+     "feathered-hooves",
+     "fire"
+    ],
+    "colors": [
+     "black",
+     "orange",
+     "red"
+    ],
+    "hex": "#3a2725"
+   },
+   {
+    "id": "magma-flames",
+    "name": "Magma flames",
+    "g": "fire",
+    "tags": [
+     "flames",
+     "magma",
+     "spiky-mane",
+     "fire"
+    ],
+    "colors": [
+     "black",
+     "orange"
+    ],
+    "hex": "#2e2629"
+   },
+   {
+    "id": "magma-cracks",
+    "name": "Magma cracks",
+    "g": "fire",
+    "tags": [
+     "cracks",
+     "magma",
+     "lava",
+     "long-mane",
+     "fire"
+    ],
+    "colors": [
+     "black",
+     "orange"
+    ],
+    "hex": "#2e2527"
+   },
+   {
+    "id": "water",
+    "name": "Water",
+    "g": "water",
+    "tags": [
+     "ripples",
+     "tide",
+     "long-mane",
+     "water"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#4493c7"
+   },
+   {
+    "id": "lagoon-waves",
+    "name": "Lagoon waves",
+    "g": "water",
+    "tags": [
+     "waves",
+     "lagoon",
+     "curly-mane",
+     "water"
+    ],
+    "colors": [
+     "teal",
+     "blue"
+    ],
+    "hex": "#53c5cd"
+   },
+   {
+    "id": "koi-scales",
+    "name": "Koi scales",
+    "g": "water",
+    "tags": [
+     "scales",
+     "koi",
+     "dragon",
+     "braided-mane",
+     "water"
+    ],
+    "colors": [
+     "white",
+     "orange"
+    ],
+    "hex": "#f5efe3"
+   },
+   {
+    "id": "tide-bubbles",
+    "name": "Tide bubbles",
+    "g": "water",
+    "tags": [
+     "fall",
+     "tide",
+     "long-mane",
+     "water"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#3299ce"
+   },
+   {
+    "id": "koi-calico",
+    "name": "Koi calico",
+    "g": "water",
+    "tags": [
+     "threecolor",
+     "koi",
+     "cat",
+     "spiky-mane",
+     "water"
+    ],
+    "colors": [
+     "white",
+     "orange"
+    ],
+    "hex": "#f7efe5"
+   },
+   {
+    "id": "lagoon-dapples",
+    "name": "Lagoon dapples",
+    "g": "water",
+    "tags": [
+     "dapple",
+     "lagoon",
+     "curly-mane",
+     "water"
+    ],
+    "colors": [
+     "teal",
+     "blue"
+    ],
+    "hex": "#47c5d0"
+   },
+   {
+    "id": "koi-patches",
+    "name": "Koi patches",
+    "g": "water",
+    "tags": [
+     "patches",
+     "koi",
+     "long-mane",
+     "water"
+    ],
+    "colors": [
+     "white",
+     "orange"
+    ],
+    "hex": "#fcf5ea"
+   },
+   {
+    "id": "tide-waves",
+    "name": "Tide waves",
+    "g": "water",
+    "tags": [
+     "waves",
+     "tide",
+     "long-mane",
+     "water"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#3a97ce"
+   },
+   {
+    "id": "lagoon-ripples",
+    "name": "Lagoon ripples",
+    "g": "water",
+    "tags": [
+     "ripples",
+     "lagoon",
+     "spiky-mane",
+     "water"
+    ],
+    "colors": [
+     "teal",
+     "blue"
+    ],
+    "hex": "#54c9d6"
+   },
+   {
+    "id": "lagoon-scales",
+    "name": "Lagoon scales",
+    "g": "water",
+    "tags": [
+     "scales",
+     "lagoon",
+     "dragon",
+     "feathered-hooves",
+     "water"
+    ],
+    "colors": [
+     "teal",
+     "blue"
+    ],
+    "hex": "#64c5d0"
+   },
+   {
+    "id": "tide-ripples",
+    "name": "Tide ripples",
+    "g": "water",
+    "tags": [
+     "ripples",
+     "tide",
+     "long-mane",
+     "water"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#4093c5"
+   },
+   {
+    "id": "ice",
+    "name": "Ice",
+    "g": "ice",
+    "tags": [
+     "crystal",
+     "glacier",
+     "spiky-mane",
+     "feathered-hooves",
+     "ice"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#a2cbe7"
+   },
+   {
+    "id": "snowfall",
+    "name": "Snowfall",
+    "g": "ice",
+    "tags": [
+     "fall",
+     "snow",
+     "long-mane",
+     "feathered-hooves",
+     "ice"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#4980b1"
+   },
+   {
+    "id": "glacier-snowflakes",
+    "name": "Glacier snowflakes",
+    "g": "ice",
+    "tags": [
+     "shapes",
+     "glacier",
+     "snowflakes",
+     "braided-mane",
+     "ice"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#9fc8e5"
+   },
+   {
+    "id": "snowflakes",
+    "name": "Snowflakes",
+    "g": "ice",
+    "tags": [
+     "shapes",
+     "snow",
+     "snowflakes",
+     "long-mane",
+     "ice"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#4f80b2"
+   },
+   {
+    "id": "glacier-scales",
+    "name": "Glacier scales",
+    "g": "ice",
+    "tags": [
+     "scales",
+     "glacier",
+     "dragon",
+     "ice"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#9ac6e5"
+   },
+   {
+    "id": "glacier-dapples",
+    "name": "Glacier dapples",
+    "g": "ice",
+    "tags": [
+     "dapple",
+     "glacier",
+     "long-mane",
+     "ice"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#98cae6"
+   },
+   {
+    "id": "snow-flurry",
+    "name": "Snow flurry",
+    "g": "ice",
+    "tags": [
+     "fall",
+     "snow",
+     "curly-mane",
+     "ice"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#447eb0"
+   },
+   {
+    "id": "glacier-waves",
+    "name": "Glacier waves",
+    "g": "ice",
+    "tags": [
+     "waves",
+     "glacier",
+     "long-mane",
+     "feathered-hooves",
+     "ice"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#a0c8e0"
+   },
+   {
+    "id": "glacier-crystal",
+    "name": "Glacier crystal",
+    "g": "ice",
+    "tags": [
+     "crystal",
+     "glacier",
+     "spiky-mane",
+     "ice"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#a2ccea"
+   },
+   {
+    "id": "lightning",
+    "name": "Lightning",
+    "g": "lightning",
+    "tags": [
+     "bolts",
+     "thunder",
+     "long-mane",
+     "feathered-hooves",
+     "lightning"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2e3759"
+   },
+   {
+    "id": "circuit",
+    "name": "Circuit",
+    "g": "lightning",
+    "tags": [
+     "circuit",
+     "neon",
+     "robot",
+     "spiky-mane",
+     "lightning"
+    ],
+    "colors": [
+     "black",
+     "teal",
+     "pink"
+    ],
+    "hex": "#222531"
+   },
+   {
+    "id": "storm-clouds",
+    "name": "Storm clouds",
+    "g": "lightning",
+    "tags": [
+     "clouds",
+     "storm",
+     "braided-mane",
+     "lightning"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#495165"
+   },
+   {
+    "id": "neon-tiger",
+    "name": "Neon tiger",
+    "g": "lightning",
+    "tags": [
+     "tiger",
+     "neon",
+     "spiky-mane",
+     "feathered-hooves",
+     "lightning"
+    ],
+    "colors": [
+     "black",
+     "teal",
+     "pink"
+    ],
+    "hex": "#222430"
+   },
+   {
+    "id": "thunder-rain",
+    "name": "Thunder rain",
+    "g": "lightning",
+    "tags": [
+     "fall",
+     "thunder",
+     "lightning"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#313657"
+   },
+   {
+    "id": "storm-waves",
+    "name": "Storm waves",
+    "g": "lightning",
+    "tags": [
+     "waves",
+     "storm",
+     "long-mane",
+     "lightning"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#465268"
+   },
+   {
+    "id": "neon-zebra",
+    "name": "Neon zebra",
+    "g": "lightning",
+    "tags": [
+     "zebra",
+     "neon",
+     "spiky-mane",
+     "lightning"
+    ],
+    "colors": [
+     "black",
+     "teal",
+     "pink"
+    ],
+    "hex": "#232430"
+   },
+   {
+    "id": "storm-lightning",
+    "name": "Storm lightning",
+    "g": "lightning",
+    "tags": [
+     "bolts",
+     "storm",
+     "thunder",
+     "long-mane",
+     "lightning"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#4f586b"
+   },
+   {
+    "id": "neon-lightning",
+    "name": "Neon lightning",
+    "g": "lightning",
+    "tags": [
+     "bolts",
+     "neon",
+     "thunder",
+     "braided-mane",
+     "feathered-hooves",
+     "lightning"
+    ],
+    "colors": [
+     "black",
+     "teal",
+     "pink"
+    ],
+    "hex": "#1e212e"
+   },
+   {
+    "id": "thunder-lightning",
+    "name": "Thunder lightning",
+    "g": "lightning",
+    "tags": [
+     "bolts",
+     "thunder",
+     "spiky-mane",
+     "lightning"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#303959"
+   },
+   {
+    "id": "neon-circuit",
+    "name": "Neon circuit",
+    "g": "lightning",
+    "tags": [
+     "circuit",
+     "neon",
+     "robot",
+     "short-mane",
+     "lightning"
+    ],
+    "colors": [
+     "black",
+     "teal",
+     "pink"
+    ],
+    "hex": "#1f222f"
+   },
+   {
+    "id": "nebula",
+    "name": "Nebula",
+    "g": "space",
+    "tags": [
+     "galaxy",
+     "nebula",
+     "stars",
+     "planets",
+     "long-mane",
+     "space"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#201c3f"
+   },
+   {
+    "id": "midnight-stars",
+    "name": "Midnight stars",
+    "g": "space",
+    "tags": [
+     "shapes",
+     "midnight",
+     "stars",
+     "feathered-hooves",
+     "space"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#2a335e"
+   },
+   {
+    "id": "deep-space-northern-lights",
+    "name": "Deep space northern lights",
+    "g": "space",
+    "tags": [
+     "aurora",
+     "deep-space",
+     "spiky-mane",
+     "space"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#0f1c36"
+   },
+   {
+    "id": "midnight-waves",
+    "name": "Midnight waves",
+    "g": "space",
+    "tags": [
+     "waves",
+     "midnight",
+     "short-mane",
+     "space"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#253564"
+   },
+   {
+    "id": "deep-space-circuit",
+    "name": "Deep space circuit",
+    "g": "space",
+    "tags": [
+     "circuit",
+     "deep-space",
+     "robot",
+     "long-mane",
+     "space"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#0d1e3a"
+   },
+   {
+    "id": "nebula-lightning",
+    "name": "Nebula lightning",
+    "g": "space",
+    "tags": [
+     "bolts",
+     "nebula",
+     "thunder",
+     "long-mane",
+     "feathered-hooves",
+     "space"
+    ],
+    "colors": [
+     "blue",
+     "purple"
+    ],
+    "hex": "#1d1d42"
+   },
+   {
+    "id": "midnight-clouds",
+    "name": "Midnight clouds",
+    "g": "space",
+    "tags": [
+     "clouds",
+     "midnight",
+     "spiky-mane",
+     "space"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#2a365e"
+   },
+   {
+    "id": "nebula-stars",
+    "name": "Nebula stars",
+    "g": "space",
+    "tags": [
+     "shapes",
+     "nebula",
+     "stars",
+     "space"
+    ],
+    "colors": [
+     "blue",
+     "purple"
+    ],
+    "hex": "#1e1e40"
+   },
+   {
+    "id": "deep-space-galaxy",
+    "name": "Deep space galaxy",
+    "g": "space",
+    "tags": [
+     "galaxy",
+     "deep-space",
+     "stars",
+     "planets",
+     "space"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#17233b"
+   },
+   {
+    "id": "midnight-flecks",
+    "name": "Midnight flecks",
+    "g": "space",
+    "tags": [
+     "snowflake",
+     "midnight",
+     "space"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#232f58"
+   },
+   {
+    "id": "deep-space-stars",
+    "name": "Deep space stars",
+    "g": "space",
+    "tags": [
+     "shapes",
+     "deep-space",
+     "stars",
+     "space"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#13213e"
+   },
+   {
+    "id": "nebula-northern-lights",
+    "name": "Nebula northern lights",
+    "g": "space",
+    "tags": [
+     "aurora",
+     "nebula",
+     "long-mane",
+     "space"
+    ],
+    "colors": [
+     "blue",
+     "purple"
+    ],
+    "hex": "#1d1d44"
+   },
+   {
+    "id": "nebula-galaxy",
+    "name": "Nebula galaxy",
+    "g": "space",
+    "tags": [
+     "galaxy",
+     "nebula",
+     "stars",
+     "planets",
+     "space"
+    ],
+    "colors": [
+     "blue",
+     "purple"
+    ],
+    "hex": "#18173a"
+   },
+   {
+    "id": "midnight-northern-lights",
+    "name": "Midnight northern lights",
+    "g": "space",
+    "tags": [
+     "aurora",
+     "midnight",
+     "long-mane",
+     "space"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#262e5d"
+   },
+   {
+    "id": "northern-lights",
+    "name": "Northern lights",
+    "g": "light",
+    "tags": [
+     "aurora",
+     "polar",
+     "long-mane",
+     "light"
+    ],
+    "colors": [
+     "blue",
+     "teal"
+    ],
+    "hex": "#142639"
+   },
+   {
+    "id": "sunlight",
+    "name": "Sunlight",
+    "g": "light",
+    "tags": [
+     "rays",
+     "sunlight",
+     "long-mane",
+     "light"
+    ],
+    "colors": [
+     "orange",
+     "yellow"
+    ],
+    "hex": "#eaa843"
+   },
+   {
+    "id": "golden-scales",
+    "name": "Golden scales",
+    "g": "light",
+    "tags": [
+     "scales",
+     "golden",
+     "dragon",
+     "spiky-mane",
+     "light"
+    ],
+    "colors": [
+     "orange",
+     "brown",
+     "yellow"
+    ],
+    "hex": "#e39a0f"
+   },
+   {
+    "id": "polar-galaxy",
+    "name": "Polar galaxy",
+    "g": "light",
+    "tags": [
+     "galaxy",
+     "polar",
+     "stars",
+     "planets",
+     "long-mane",
+     "light"
+    ],
+    "colors": [
+     "blue",
+     "teal",
+     "green"
+    ],
+    "hex": "#142537"
+   },
+   {
+    "id": "golden-honeycomb",
+    "name": "Golden honeycomb",
+    "g": "light",
+    "tags": [
+     "honeycomb",
+     "golden",
+     "spiky-mane",
+     "feathered-hooves",
+     "light"
+    ],
+    "colors": [
+     "orange",
+     "yellow"
+    ],
+    "hex": "#d9a12f"
+   },
+   {
+    "id": "polar-crystal",
+    "name": "Polar crystal",
+    "g": "light",
+    "tags": [
+     "crystal",
+     "polar",
+     "curly-mane",
+     "feathered-hooves",
+     "light"
+    ],
+    "colors": [
+     "blue",
+     "green"
+    ],
+    "hex": "#132534"
+   },
+   {
+    "id": "sunlight-scales",
+    "name": "Sunlight scales",
+    "g": "light",
+    "tags": [
+     "scales",
+     "sunlight",
+     "dragon",
+     "curly-mane",
+     "light"
+    ],
+    "colors": [
+     "orange",
+     "brown",
+     "yellow"
+    ],
+    "hex": "#eca106"
+   },
+   {
+    "id": "golden-zebra",
+    "name": "Golden zebra",
+    "g": "light",
+    "tags": [
+     "zebra",
+     "golden",
+     "spiky-mane",
+     "light"
+    ],
+    "colors": [
+     "orange",
+     "yellow"
+    ],
+    "hex": "#e09e0d"
+   },
+   {
+    "id": "polar-northern-lights",
+    "name": "Polar northern lights",
+    "g": "light",
+    "tags": [
+     "aurora",
+     "polar",
+     "long-mane",
+     "feathered-hooves",
+     "light"
+    ],
+    "colors": [
+     "blue",
+     "green"
+    ],
+    "hex": "#182a39"
+   },
+   {
+    "id": "sun-rays",
+    "name": "Sun rays",
+    "g": "light",
+    "tags": [
+     "rays",
+     "sunlight",
+     "feathered-hooves",
+     "light"
+    ],
+    "colors": [
+     "orange",
+     "yellow"
+    ],
+    "hex": "#e7a53b"
+   },
+   {
+    "id": "golden",
+    "name": "Golden",
+    "g": "light",
+    "tags": [
+     "solid",
+     "golden",
+     "simple",
+     "spiky-mane",
+     "light"
+    ],
+    "colors": [
+     "orange",
+     "yellow"
+    ],
+    "hex": "#dfa23d"
+   },
+   {
+    "id": "golden-dapples",
+    "name": "Golden dapples",
+    "g": "light",
+    "tags": [
+     "dapple",
+     "golden",
+     "spiky-mane",
+     "feathered-hooves",
+     "light"
+    ],
+    "colors": [
+     "orange",
+     "brown",
+     "yellow"
+    ],
+    "hex": "#dda335"
+   },
+   {
+    "id": "shadow-smoke",
+    "name": "Shadow smoke",
+    "g": "shadow",
+    "tags": [
+     "smoke",
+     "shadow",
+     "long-mane"
+    ],
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "hex": "#191623"
+   },
+   {
+    "id": "ghost-clouds",
+    "name": "Ghost clouds",
+    "g": "shadow",
+    "tags": [
+     "clouds",
+     "ghost",
+     "spiky-mane",
+     "shadow"
+    ],
+    "colors": [
+     "white",
+     "teal"
+    ],
+    "hex": "#cce1dd"
+   },
+   {
+    "id": "shadow-cracks",
+    "name": "Shadow cracks",
+    "g": "shadow",
+    "tags": [
+     "cracks",
+     "shadow",
+     "lava",
+     "long-mane"
+    ],
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "hex": "#181221"
+   },
+   {
+    "id": "ghost-bones",
+    "name": "Ghost bones",
+    "g": "shadow",
+    "tags": [
+     "bones",
+     "ghost",
+     "skeleton",
+     "shadow"
+    ],
+    "colors": [
+     "white",
+     "teal"
+    ],
+    "hex": "#cde1de"
+   },
+   {
+    "id": "ghost-dapples",
+    "name": "Ghost dapples",
+    "g": "shadow",
+    "tags": [
+     "dapple",
+     "ghost",
+     "long-mane",
+     "shadow"
+    ],
+    "colors": [
+     "white",
+     "teal"
+    ],
+    "hex": "#cde0de"
+   },
+   {
+    "id": "ghost-veins",
+    "name": "Ghost veins",
+    "g": "shadow",
+    "tags": [
+     "veins",
+     "ghost",
+     "long-mane",
+     "feathered-hooves",
+     "shadow"
+    ],
+    "colors": [
+     "white",
+     "teal"
+    ],
+    "hex": "#d2e6e2"
+   },
+   {
+    "id": "forest-lights",
+    "name": "Forest lights",
+    "g": "nature",
+    "tags": [
+     "moss",
+     "forest",
+     "leaves",
+     "long-mane",
+     "feathered-hooves",
+     "nature"
+    ],
+    "colors": [
+     "brown",
+     "green"
+    ],
+    "hex": "#7a5f47"
+   },
+   {
+    "id": "cherry-swirls",
+    "name": "Cherry swirls",
+    "g": "nature",
+    "tags": [
+     "swirl",
+     "cherry",
+     "braided-mane",
+     "nature"
+    ],
+    "colors": [
+     "white",
+     "pink"
+    ],
+    "hex": "#f5e1e0"
+   },
+   {
+    "id": "slime-bubbles",
+    "name": "Slime bubbles",
+    "g": "nature",
+    "tags": [
+     "fall",
+     "slime",
+     "feathered-hooves",
+     "nature"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#7dd260"
+   },
+   {
+    "id": "autumn-quilt",
+    "name": "Autumn quilt",
+    "g": "nature",
+    "tags": [
+     "quilt",
+     "autumn",
+     "patchwork",
+     "long-mane",
+     "nature"
+    ],
+    "colors": [
+     "orange",
+     "brown"
+    ],
+    "hex": "#b56104"
+   },
+   {
+    "id": "poison-honeycomb",
+    "name": "Poison honeycomb",
+    "g": "nature",
+    "tags": [
+     "honeycomb",
+     "poison",
+     "nature"
+    ],
+    "colors": [
+     "black",
+     "green"
+    ],
+    "hex": "#2f3529"
+   },
+   {
+    "id": "mossy-stone-veins",
+    "name": "Mossy stone veins",
+    "g": "nature",
+    "tags": [
+     "veins",
+     "mossy-stone",
+     "long-mane",
+     "nature"
+    ],
+    "colors": [
+     "gray",
+     "green"
+    ],
+    "hex": "#8d908b"
+   },
+   {
+    "id": "cherry-blossoms",
+    "name": "Cherry blossoms",
+    "g": "nature",
+    "tags": [
+     "blossoms",
+     "cherry",
+     "flowers",
+     "nature"
+    ],
+    "colors": [
+     "white",
+     "pink"
+    ],
+    "hex": "#f8e3e4"
+   },
+   {
+    "id": "meadow-rainbow",
+    "name": "Meadow rainbow",
+    "g": "nature",
+    "tags": [
+     "rainbow",
+     "meadow",
+     "feathered-hooves",
+     "nature"
+    ],
+    "colors": [
+     "white",
+     "orange",
+     "green"
+    ],
+    "hex": "#ebf3d2"
+   },
+   {
+    "id": "slime-ripples",
+    "name": "Slime ripples",
+    "g": "nature",
+    "tags": [
+     "ripples",
+     "slime",
+     "nature"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#81cd4e"
+   },
+   {
+    "id": "poison-cracks",
+    "name": "Poison cracks",
+    "g": "nature",
+    "tags": [
+     "cracks",
+     "poison",
+     "lava",
+     "spiky-mane",
+     "feathered-hooves",
+     "nature"
+    ],
+    "colors": [
+     "black",
+     "green"
+    ],
+    "hex": "#2d3327"
+   },
+   {
+    "id": "autumn-scales",
+    "name": "Autumn scales",
+    "g": "nature",
+    "tags": [
+     "scales",
+     "autumn",
+     "dragon",
+     "curly-mane",
+     "nature"
+    ],
+    "colors": [
+     "orange",
+     "brown"
+    ],
+    "hex": "#b16729"
+   },
+   {
+    "id": "cherry-patches",
+    "name": "Cherry patches",
+    "g": "nature",
+    "tags": [
+     "patches",
+     "cherry",
+     "curly-mane",
+     "nature"
+    ],
+    "colors": [
+     "white",
+     "pink"
+    ],
+    "hex": "#fae4e5"
+   },
+   {
+    "id": "forest-moss",
+    "name": "Forest moss",
+    "g": "nature",
+    "tags": [
+     "moss",
+     "forest",
+     "leaves",
+     "spiky-mane",
+     "nature"
+    ],
+    "colors": [
+     "brown",
+     "green"
+    ],
+    "hex": "#7b604a"
+   },
+   {
+    "id": "meadow-quilt",
+    "name": "Meadow quilt",
+    "g": "nature",
+    "tags": [
+     "quilt",
+     "meadow",
+     "patchwork",
+     "spiky-mane",
+     "nature"
+    ],
+    "colors": [
+     "white",
+     "orange",
+     "green"
+    ],
+    "hex": "#e9eccb"
+   },
+   {
+    "id": "poison-circuit",
+    "name": "Poison circuit",
+    "g": "nature",
+    "tags": [
+     "circuit",
+     "poison",
+     "robot",
+     "curly-mane",
+     "feathered-hooves",
+     "nature"
+    ],
+    "colors": [
+     "black",
+     "green"
+    ],
+    "hex": "#2a3025"
+   },
+   {
+    "id": "slime-icing",
+    "name": "Slime icing",
+    "g": "nature",
+    "tags": [
+     "drip",
+     "slime",
+     "dessert",
+     "spiky-mane",
+     "feathered-hooves",
+     "nature"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#88d05b"
+   },
+   {
+    "id": "cherry-hearts",
+    "name": "Cherry hearts",
+    "g": "nature",
+    "tags": [
+     "shapes",
+     "cherry",
+     "hearts",
+     "curly-mane",
+     "feathered-hooves",
+     "nature"
+    ],
+    "colors": [
+     "white",
+     "pink"
+    ],
+    "hex": "#fae8e8"
+   },
+   {
+    "id": "autumn-blossoms",
+    "name": "Autumn blossoms",
+    "g": "nature",
+    "tags": [
+     "blossoms",
+     "autumn",
+     "flowers",
+     "nature"
+    ],
+    "colors": [
+     "orange",
+     "brown"
+    ],
+    "hex": "#b06427"
+   },
+   {
+    "id": "mossy-stone-moss",
+    "name": "Mossy stone moss",
+    "g": "nature",
+    "tags": [
+     "moss",
+     "mossy-stone",
+     "leaves",
+     "nature"
+    ],
+    "colors": [
+     "gray",
+     "green"
+    ],
+    "hex": "#898b87"
+   },
+   {
+    "id": "poison-scales",
+    "name": "Poison scales",
+    "g": "nature",
+    "tags": [
+     "scales",
+     "poison",
+     "dragon",
+     "long-mane",
+     "nature"
+    ],
+    "colors": [
+     "black",
+     "green"
+    ],
+    "hex": "#2a3024"
+   },
+   {
+    "id": "autumn-flames",
+    "name": "Autumn flames",
+    "g": "nature",
+    "tags": [
+     "flames",
+     "autumn",
+     "curly-mane",
+     "nature"
+    ],
+    "colors": [
+     "orange",
+     "brown"
+    ],
+    "hex": "#bb6827"
+   },
+   {
+    "id": "meadow-blossoms",
+    "name": "Meadow blossoms",
+    "g": "nature",
+    "tags": [
+     "blossoms",
+     "meadow",
+     "flowers",
+     "nature"
+    ],
+    "colors": [
+     "white",
+     "orange",
+     "green"
+    ],
+    "hex": "#e5edca"
+   },
+   {
+    "id": "poison-lightning",
+    "name": "Poison lightning",
+    "g": "nature",
+    "tags": [
+     "bolts",
+     "poison",
+     "thunder",
+     "long-mane",
+     "nature"
+    ],
+    "colors": [
+     "black",
+     "green"
+    ],
+    "hex": "#2e3528"
+   },
+   {
+    "id": "gemstone",
+    "name": "Gemstone",
+    "g": "earth",
+    "tags": [
+     "ore",
+     "granite",
+     "gems",
+     "feathered-hooves",
+     "stone"
+    ],
+    "colors": [
+     "gray",
+     "blue"
+    ],
+    "hex": "#837d77"
+   },
+   {
+    "id": "gold-marble-veins",
+    "name": "Gold marble veins",
+    "g": "earth",
+    "tags": [
+     "veins",
+     "gold-marble",
+     "spiky-mane",
+     "stone"
+    ],
+    "colors": [
+     "white",
+     "orange"
+    ],
+    "hex": "#eae8e3"
+   },
+   {
+    "id": "obsidian-scales",
+    "name": "Obsidian scales",
+    "g": "earth",
+    "tags": [
+     "scales",
+     "obsidian",
+     "dragon",
+     "short-mane",
+     "stone"
+    ],
+    "colors": [
+     "black",
+     "purple",
+     "orange"
+    ],
+    "hex": "#2c2735"
+   },
+   {
+    "id": "amethyst-crystal",
+    "name": "Amethyst crystal",
+    "g": "earth",
+    "tags": [
+     "crystal",
+     "amethyst",
+     "long-mane",
+     "stone"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8f63c6"
+   },
+   {
+    "id": "emerald-circuit",
+    "name": "Emerald circuit",
+    "g": "earth",
+    "tags": [
+     "circuit",
+     "emerald",
+     "robot",
+     "spiky-mane",
+     "stone"
+    ],
+    "colors": [
+     "green",
+     "teal"
+    ],
+    "hex": "#1a9864"
+   },
+   {
+    "id": "rose-quartz-hearts",
+    "name": "Rose quartz hearts",
+    "g": "earth",
+    "tags": [
+     "shapes",
+     "rose-quartz",
+     "hearts",
+     "spiky-mane",
+     "stone"
+    ],
+    "colors": [
+     "pink",
+     "brown",
+     "white"
+    ],
+    "hex": "#f0b6bb"
+   },
+   {
+    "id": "deep-stone-gems",
+    "name": "Deep stone gems",
+    "g": "earth",
+    "tags": [
+     "ore",
+     "deep-stone",
+     "gems",
+     "braided-mane",
+     "stone"
+    ],
+    "colors": [
+     "gray",
+     "green"
+    ],
+    "hex": "#43454b"
+   },
+   {
+    "id": "obsidian-honeycomb",
+    "name": "Obsidian honeycomb",
+    "g": "earth",
+    "tags": [
+     "honeycomb",
+     "obsidian",
+     "stone"
+    ],
+    "colors": [
+     "black",
+     "gray",
+     "orange"
+    ],
+    "hex": "#2e2a37"
+   },
+   {
+    "id": "gold-marble-dapples",
+    "name": "Gold marble dapples",
+    "g": "earth",
+    "tags": [
+     "dapple",
+     "gold-marble",
+     "braided-mane",
+     "stone"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "orange"
+    ],
+    "hex": "#ebe9e5"
+   },
+   {
+    "id": "amethyst-veins",
+    "name": "Amethyst veins",
+    "g": "earth",
+    "tags": [
+     "veins",
+     "amethyst",
+     "long-mane",
+     "stone"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#855ebf"
+   },
+   {
+    "id": "emerald-crystal",
+    "name": "Emerald crystal",
+    "g": "earth",
+    "tags": [
+     "crystal",
+     "emerald",
+     "long-mane",
+     "stone"
+    ],
+    "colors": [
+     "green",
+     "teal"
+    ],
+    "hex": "#3c996c"
+   },
+   {
+    "id": "deep-stone-cracks",
+    "name": "Deep stone cracks",
+    "g": "earth",
+    "tags": [
+     "cracks",
+     "deep-stone",
+     "lava",
+     "long-mane",
+     "stone"
+    ],
+    "colors": [
+     "gray",
+     "green",
+     "black"
+    ],
+    "hex": "#43454b"
+   },
+   {
+    "id": "obsidian-moons",
+    "name": "Obsidian moons",
+    "g": "earth",
+    "tags": [
+     "shapes",
+     "obsidian",
+     "moons",
+     "long-mane",
+     "stone"
+    ],
+    "colors": [
+     "black",
+     "purple",
+     "yellow"
+    ],
+    "hex": "#292532"
+   },
+   {
+    "id": "rose-quartz-dapples",
+    "name": "Rose quartz dapples",
+    "g": "earth",
+    "tags": [
+     "dapple",
+     "rose-quartz",
+     "long-mane",
+     "stone"
+    ],
+    "colors": [
+     "brown",
+     "white"
+    ],
+    "hex": "#e3b2b8"
+   },
+   {
+    "id": "amethyst-zebra",
+    "name": "Amethyst zebra",
+    "g": "earth",
+    "tags": [
+     "zebra",
+     "amethyst",
+     "short-mane",
+     "stone"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8761cc"
+   },
+   {
+    "id": "granite-gems",
+    "name": "Granite gems",
+    "g": "earth",
+    "tags": [
+     "ore",
+     "granite",
+     "gems",
+     "long-mane",
+     "stone"
+    ],
+    "colors": [
+     "gray",
+     "blue"
+    ],
+    "hex": "#7b756f"
+   },
+   {
+    "id": "emerald-scales",
+    "name": "Emerald scales",
+    "g": "earth",
+    "tags": [
+     "scales",
+     "emerald",
+     "dragon",
+     "long-mane",
+     "stone"
+    ],
+    "colors": [
+     "green",
+     "teal"
+    ],
+    "hex": "#2f9c73"
+   },
+   {
+    "id": "gold-marble-stars",
+    "name": "Gold marble stars",
+    "g": "earth",
+    "tags": [
+     "shapes",
+     "gold-marble",
+     "stars",
+     "long-mane",
+     "stone"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "orange"
+    ],
+    "hex": "#edeae6"
+   },
+   {
+    "id": "rose-quartz-veins",
+    "name": "Rose quartz veins",
+    "g": "earth",
+    "tags": [
+     "veins",
+     "rose-quartz",
+     "spiky-mane",
+     "stone"
+    ],
+    "colors": [
+     "pink",
+     "brown",
+     "white"
+    ],
+    "hex": "#e8b7bd"
+   },
+   {
+    "id": "gold-marble-crystal",
+    "name": "Gold marble crystal",
+    "g": "earth",
+    "tags": [
+     "crystal",
+     "gold-marble",
+     "short-mane",
+     "stone"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "orange"
+    ],
+    "hex": "#ebe9e4"
+   },
+   {
+    "id": "emerald-moss",
+    "name": "Emerald moss",
+    "g": "earth",
+    "tags": [
+     "moss",
+     "emerald",
+     "leaves",
+     "curly-mane",
+     "stone"
+    ],
+    "colors": [
+     "green",
+     "teal"
+    ],
+    "hex": "#209760"
+   },
+   {
+    "id": "obsidian-veins",
+    "name": "Obsidian veins",
+    "g": "earth",
+    "tags": [
+     "veins",
+     "obsidian",
+     "long-mane",
+     "stone"
+    ],
+    "colors": [
+     "black",
+     "gray",
+     "orange"
+    ],
+    "hex": "#262333"
+   },
+   {
+    "id": "amethyst-scales",
+    "name": "Amethyst scales",
+    "g": "earth",
+    "tags": [
+     "scales",
+     "amethyst",
+     "dragon",
+     "feathered-hooves",
+     "stone"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8766c6"
+   },
+   {
+    "id": "rose-quartz-crystal",
+    "name": "Rose quartz crystal",
+    "g": "earth",
+    "tags": [
+     "crystal",
+     "rose-quartz",
+     "long-mane",
+     "stone"
+    ],
+    "colors": [
+     "pink",
+     "brown",
+     "white"
+    ],
+    "hex": "#e8b5b6"
+   },
+   {
+    "id": "amethyst-moons",
+    "name": "Amethyst moons",
+    "g": "earth",
+    "tags": [
+     "shapes",
+     "amethyst",
+     "moons",
+     "braided-mane",
+     "stone"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8463ca"
+   },
+   {
+    "id": "wind",
+    "name": "Wind",
+    "g": "air",
+    "tags": [
+     "wind",
+     "gale",
+     "long-mane",
+     "feathered-hooves",
+     "sky"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "white"
+    ],
+    "hex": "#8fc0ca"
+   },
+   {
+    "id": "sunset-flames",
+    "name": "Sunset flames",
+    "g": "air",
+    "tags": [
+     "flames",
+     "sunset",
+     "curly-mane",
+     "sky"
+    ],
+    "colors": [
+     "orange",
+     "white",
+     "pink"
+    ],
+    "hex": "#f28535"
+   },
+   {
+    "id": "sky-rainbow",
+    "name": "Sky rainbow",
+    "g": "air",
+    "tags": [
+     "rainbow",
+     "sky",
+     "braided-mane"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#72afea"
+   },
+   {
+    "id": "sunset-waves",
+    "name": "Sunset waves",
+    "g": "air",
+    "tags": [
+     "waves",
+     "sunset",
+     "sky"
+    ],
+    "colors": [
+     "orange",
+     "white",
+     "pink"
+    ],
+    "hex": "#f58642"
+   },
+   {
+    "id": "gale-clouds",
+    "name": "Gale clouds",
+    "g": "air",
+    "tags": [
+     "clouds",
+     "gale",
+     "long-mane",
+     "sky"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#8ec4d3"
+   },
+   {
+    "id": "sunset",
+    "name": "Sunset",
+    "g": "air",
+    "tags": [
+     "solid",
+     "sunset",
+     "simple",
+     "braided-mane",
+     "sky"
+    ],
+    "colors": [
+     "orange",
+     "pink"
+    ],
+    "hex": "#ed8a4e"
+   },
+   {
+    "id": "sky-stars",
+    "name": "Sky stars",
+    "g": "air",
+    "tags": [
+     "shapes",
+     "sky",
+     "stars",
+     "spiky-mane"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#78b5e9"
+   },
+   {
+    "id": "gale-wind",
+    "name": "Gale wind",
+    "g": "air",
+    "tags": [
+     "wind",
+     "gale",
+     "curly-mane",
+     "feathered-hooves",
+     "sky"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "white"
+    ],
+    "hex": "#99c5ce"
+   },
+   {
+    "id": "sky-waves",
+    "name": "Sky waves",
+    "g": "air",
+    "tags": [
+     "waves",
+     "sky",
+     "braided-mane"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#7ab3ea"
+   },
+   {
+    "id": "sunset-clouds",
+    "name": "Sunset clouds",
+    "g": "air",
+    "tags": [
+     "clouds",
+     "sunset",
+     "short-mane",
+     "sky"
+    ],
+    "colors": [
+     "orange",
+     "white",
+     "pink"
+    ],
+    "hex": "#f08744"
+   },
+   {
+    "id": "sunset-stars",
+    "name": "Sunset stars",
+    "g": "air",
+    "tags": [
+     "shapes",
+     "sunset",
+     "stars",
+     "sky"
+    ],
+    "colors": [
+     "orange",
+     "white",
+     "pink"
+    ],
+    "hex": "#f58e44"
+   },
+   {
+    "id": "sky-clouds",
+    "name": "Sky clouds",
+    "g": "air",
+    "tags": [
+     "clouds",
+     "sky",
+     "short-mane"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#64b4ee"
+   },
+   {
+    "id": "berry-cake-checkers",
+    "name": "Berry cake checkers",
+    "g": "sweet",
+    "tags": [
+     "checker",
+     "berry-cake",
+     "checkerboard",
+     "curly-mane",
+     "candy"
+    ],
+    "colors": [
+     "white",
+     "pink"
+    ],
+    "hex": "#f1d6ae"
+   },
+   {
+    "id": "honey-icing",
+    "name": "Honey icing",
+    "g": "sweet",
+    "tags": [
+     "drip",
+     "honey",
+     "dessert",
+     "braided-mane",
+     "candy"
+    ],
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "hex": "#e9b63f"
+   },
+   {
+    "id": "watermelon-zebra",
+    "name": "Watermelon zebra",
+    "g": "sweet",
+    "tags": [
+     "zebra",
+     "watermelon",
+     "long-mane",
+     "candy"
+    ],
+    "colors": [
+     "green",
+     "pink"
+    ],
+    "hex": "#399d52"
+   },
+   {
+    "id": "toy-box-quilt",
+    "name": "Toy box quilt",
+    "g": "sweet",
+    "tags": [
+     "quilt",
+     "toy-box",
+     "patchwork",
+     "candy"
+    ],
+    "colors": [
+     "blue",
+     "yellow",
+     "red"
+    ],
+    "hex": "#5291d9"
+   },
+   {
+    "id": "cotton-candy-patches",
+    "name": "Cotton candy patches",
+    "g": "sweet",
+    "tags": [
+     "patches",
+     "cotton-candy",
+     "long-mane",
+     "feathered-hooves",
+     "candy"
+    ],
+    "colors": [
+     "pink",
+     "blue"
+    ],
+    "hex": "#fdc7e4"
+   },
+   {
+    "id": "peppermint-stars",
+    "name": "Peppermint stars",
+    "g": "sweet",
+    "tags": [
+     "shapes",
+     "peppermint",
+     "stars",
+     "candy"
+    ],
+    "colors": [
+     "white",
+     "red"
+    ],
+    "hex": "#f7f0ee"
+   },
+   {
+    "id": "mint-chocolate-swirls",
+    "name": "Mint chocolate swirls",
+    "g": "sweet",
+    "tags": [
+     "swirl",
+     "mint-chocolate",
+     "candy"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#9fdac1"
+   },
+   {
+    "id": "honey-tiger",
+    "name": "Honey tiger",
+    "g": "sweet",
+    "tags": [
+     "tiger",
+     "honey",
+     "long-mane",
+     "candy"
+    ],
+    "colors": [
+     "orange",
+     "brown"
+    ],
+    "hex": "#f3ba44"
+   },
+   {
+    "id": "peppermint-checkers",
+    "name": "Peppermint checkers",
+    "g": "sweet",
+    "tags": [
+     "checker",
+     "peppermint",
+     "checkerboard",
+     "candy"
+    ],
+    "colors": [
+     "white",
+     "red"
+    ],
+    "hex": "#faf3f0"
+   },
+   {
+    "id": "berry-cake-quilt",
+    "name": "Berry cake quilt",
+    "g": "sweet",
+    "tags": [
+     "quilt",
+     "berry-cake",
+     "patchwork",
+     "spiky-mane",
+     "candy"
+    ],
+    "colors": [
+     "white",
+     "pink"
+    ],
+    "hex": "#f4d7b0"
+   },
+   {
+    "id": "cotton-candy-clouds",
+    "name": "Cotton candy clouds",
+    "g": "sweet",
+    "tags": [
+     "clouds",
+     "cotton-candy",
+     "spiky-mane",
+     "candy"
+    ],
+    "colors": [
+     "pink",
+     "blue"
+    ],
+    "hex": "#f9c3de"
+   },
+   {
+    "id": "toy-box-stars",
+    "name": "Toy box stars",
+    "g": "sweet",
+    "tags": [
+     "shapes",
+     "toy-box",
+     "stars",
+     "long-mane",
+     "candy"
+    ],
+    "colors": [
+     "blue",
+     "yellow",
+     "red"
+    ],
+    "hex": "#568cd3"
+   },
+   {
+    "id": "mint-chocolate-giraffe",
+    "name": "Mint chocolate giraffe",
+    "g": "sweet",
+    "tags": [
+     "giraffe",
+     "mint-chocolate",
+     "braided-mane",
+     "candy"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#9adbbb"
+   },
+   {
+    "id": "berry-cake-swirls",
+    "name": "Berry cake swirls",
+    "g": "sweet",
+    "tags": [
+     "swirl",
+     "berry-cake",
+     "long-mane",
+     "feathered-hooves",
+     "candy"
+    ],
+    "colors": [
+     "white",
+     "pink"
+    ],
+    "hex": "#f2d6b1"
+   },
+   {
+    "id": "honey",
+    "name": "Honey",
+    "g": "sweet",
+    "tags": [
+     "honeycomb",
+     "honey",
+     "curly-mane",
+     "candy"
+    ],
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "hex": "#f3b821"
+   },
+   {
+    "id": "watermelon-tiger",
+    "name": "Watermelon tiger",
+    "g": "sweet",
+    "tags": [
+     "tiger",
+     "watermelon",
+     "candy"
+    ],
+    "colors": [
+     "green",
+     "pink"
+    ],
+    "hex": "#409641"
+   },
+   {
+    "id": "peppermint-zebra",
+    "name": "Peppermint zebra",
+    "g": "sweet",
+    "tags": [
+     "zebra",
+     "peppermint",
+     "spiky-mane",
+     "feathered-hooves",
+     "candy"
+    ],
+    "colors": [
+     "white",
+     "red"
+    ],
+    "hex": "#fcf5f2"
+   },
+   {
+    "id": "cotton-candy-rainbow",
+    "name": "Cotton candy rainbow",
+    "g": "sweet",
+    "tags": [
+     "rainbow",
+     "cotton-candy",
+     "curly-mane",
+     "candy"
+    ],
+    "colors": [
+     "pink",
+     "blue"
+    ],
+    "hex": "#fbc4e2"
+   },
+   {
+    "id": "toy-box-checkers",
+    "name": "Toy box checkers",
+    "g": "sweet",
+    "tags": [
+     "checker",
+     "toy-box",
+     "checkerboard",
+     "curly-mane",
+     "feathered-hooves",
+     "candy"
+    ],
+    "colors": [
+     "blue",
+     "yellow",
+     "red"
+    ],
+    "hex": "#5d92d5"
+   },
+   {
+    "id": "mint-chocolate-icing",
+    "name": "Mint chocolate icing",
+    "g": "sweet",
+    "tags": [
+     "drip",
+     "mint-chocolate",
+     "dessert",
+     "candy"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#9dd7b9"
+   },
+   {
+    "id": "watermelon-patches",
+    "name": "Watermelon patches",
+    "g": "sweet",
+    "tags": [
+     "patches",
+     "watermelon",
+     "spiky-mane",
+     "candy"
+    ],
+    "colors": [
+     "green",
+     "red"
+    ],
+    "hex": "#439e5a"
+   },
+   {
+    "id": "peppermint-swirls",
+    "name": "Peppermint swirls",
+    "g": "sweet",
+    "tags": [
+     "swirl",
+     "peppermint",
+     "feathered-hooves",
+     "candy"
+    ],
+    "colors": [
+     "white",
+     "red"
+    ],
+    "hex": "#f9f2ee"
+   },
+   {
+    "id": "mint-chocolate-patches",
+    "name": "Mint chocolate patches",
+    "g": "sweet",
+    "tags": [
+     "patches",
+     "mint-chocolate",
+     "spiky-mane",
+     "candy"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#97dabf"
+   },
+   {
+    "id": "berry-cake-icing",
+    "name": "Berry cake icing",
+    "g": "sweet",
+    "tags": [
+     "drip",
+     "berry-cake",
+     "dessert",
+     "candy"
+    ],
+    "colors": [
+     "white",
+     "red",
+     "pink"
+    ],
+    "hex": "#f1d7ae"
+   },
+   {
+    "id": "cotton-candy-swirls",
+    "name": "Cotton candy swirls",
+    "g": "sweet",
+    "tags": [
+     "swirl",
+     "cotton-candy",
+     "braided-mane",
+     "candy"
+    ],
+    "colors": [
+     "pink",
+     "blue"
+    ],
+    "hex": "#fcc7e0"
+   },
+   {
+    "id": "toy-box-swirls",
+    "name": "Toy box swirls",
+    "g": "sweet",
+    "tags": [
+     "swirl",
+     "toy-box",
+     "long-mane",
+     "feathered-hooves",
+     "candy"
+    ],
+    "colors": [
+     "blue",
+     "yellow",
+     "red"
+    ],
+    "hex": "#598ece"
+   },
+   {
+    "id": "cotton-candy-hearts",
+    "name": "Cotton candy hearts",
+    "g": "sweet",
+    "tags": [
+     "shapes",
+     "cotton-candy",
+     "hearts",
+     "candy"
+    ],
+    "colors": [
+     "pink",
+     "blue"
+    ],
+    "hex": "#fabdd6"
+   },
+   {
+    "id": "calico",
+    "name": "Calico",
+    "g": "wild",
+    "tags": [
+     "threecolor",
+     "cat",
+     "curly-mane"
+    ],
+    "colors": [
+     "white",
+     "orange",
+     "black"
+    ],
+    "hex": "#ede6d9"
+   },
+   {
+    "id": "night-leopard",
+    "name": "Night leopard",
+    "g": "wild",
+    "tags": [
+     "rosettes",
+     "braided-mane"
+    ],
+    "colors": [
+     "gray",
+     "black"
+    ],
+    "hex": "#585065"
+   },
+   {
+    "id": "cheetah",
+    "name": "Cheetah",
+    "g": "wild",
+    "tags": [
+     "leopard",
+     "appaloosa",
+     "long-mane"
+    ],
+    "colors": [
+     "yellow",
+     "black"
+    ],
+    "hex": "#e9c35f"
+   },
+   {
+    "id": "bones",
+    "name": "Bones",
+    "g": "wild",
+    "tags": [
+     "bones",
+     "skeleton",
+     "long-mane"
+    ],
+    "colors": [
+     "black",
+     "white",
+     "gray"
+    ],
+    "hex": "#242129"
+   },
+   {
+    "id": "white-tiger",
+    "name": "White tiger",
+    "g": "wild",
+    "tags": [
+     "tiger"
+    ],
+    "colors": [
+     "white",
+     "gray"
+    ],
+    "hex": "#e5e2df"
+   },
+   {
+    "id": "dark-giraffe",
+    "name": "Dark giraffe",
+    "g": "wild",
+    "tags": [
+     "giraffe",
+     "long-mane"
+    ],
+    "colors": [
+     "white",
+     "brown"
+    ],
+    "hex": "#e9d9bf"
+   },
+   {
+    "id": "brown-patches",
+    "name": "Brown patches",
+    "g": "wild",
+    "tags": [
+     "patches",
+     "curly-mane"
+    ],
+    "colors": [
+     "white",
+     "brown"
+    ],
+    "hex": "#efe1cb"
+   },
+   {
+    "id": "desert-zebra",
+    "name": "Desert zebra",
+    "g": "wild",
+    "tags": [
+     "zebra",
+     "spiky-mane"
+    ],
+    "colors": [
+     "brown"
+    ],
+    "hex": "#e6d0a7"
+   },
+   {
+    "id": "snow-leopard",
+    "name": "Snow leopard",
+    "g": "wild",
+    "tags": [
+     "rosettes",
+     "long-mane"
+    ],
+    "colors": [
+     "white",
+     "gray"
+    ],
+    "hex": "#d3d6d4"
+   },
+   {
+    "id": "red-bones",
+    "name": "Red bones",
+    "g": "wild",
+    "tags": [
+     "bones",
+     "skeleton"
+    ],
+    "colors": [
+     "black",
+     "white",
+     "red"
+    ],
+    "hex": "#3b1e30"
+   },
+   {
+    "id": "sand-tiger",
+    "name": "Sand tiger",
+    "g": "wild",
+    "tags": [
+     "tiger",
+     "short-mane"
+    ],
+    "colors": [
+     "orange",
+     "black",
+     "brown"
+    ],
+    "hex": "#cb9a59"
+   },
+   {
+    "id": "leopard",
+    "name": "Leopard",
+    "g": "wild",
+    "tags": [
+     "rosettes"
+    ],
+    "colors": [
+     "orange",
+     "black"
+    ],
+    "hex": "#e0ab5a"
+   },
+   {
+    "id": "zebra",
+    "name": "Zebra",
+    "g": "wild",
+    "tags": [
+     "zebra",
+     "spiky-mane"
+    ],
+    "colors": [
+     "white",
+     "black"
+    ],
+    "hex": "#eee8de"
+   },
+   {
+    "id": "giraffe",
+    "name": "Giraffe",
+    "g": "wild",
+    "tags": [
+     "giraffe"
+    ],
+    "colors": [
+     "brown",
+     "orange"
+    ],
+    "hex": "#f0d4a3"
+   },
+   {
+    "id": "black-patches",
+    "name": "Black patches",
+    "g": "wild",
+    "tags": [
+     "patches",
+     "curly-mane"
+    ],
+    "colors": [
+     "white",
+     "black"
+    ],
+    "hex": "#f1ebde"
+   },
+   {
+    "id": "tiger",
+    "name": "Tiger",
+    "g": "wild",
+    "tags": [
+     "tiger",
+     "long-mane"
+    ],
+    "colors": [
+     "orange",
+     "black"
+    ],
+    "hex": "#d9873f"
+   },
+   {
+    "id": "brindle-chocolate",
+    "name": "Brindle chocolate",
+    "g": "natural",
+    "tags": [
+     "brindle",
+     "chocolate",
+     "long-mane"
+    ],
+    "colors": [
+     "brown",
+     "black",
+     "gray"
+    ],
+    "hex": "#513e37"
+   },
+   {
+    "id": "mouse-gray-blanket",
+    "name": "Mouse gray blanket",
+    "g": "natural",
+    "tags": [
+     "blanket",
+     "mouse-gray",
+     "long-mane"
+    ],
+    "colors": [
+     "gray",
+     "white",
+     "black"
+    ],
+    "hex": "#87827c"
+   },
+   {
+    "id": "white",
+    "name": "White",
+    "g": "natural",
+    "tags": [
+     "solid",
+     "white",
+     "simple",
+     "long-mane"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#e6e3db"
+   },
+   {
+    "id": "dappled-steel-gray",
+    "name": "Dappled steel gray",
+    "g": "natural",
+    "tags": [
+     "dapple",
+     "steel-gray"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#7d8087"
+   },
+   {
+    "id": "black-paint",
+    "name": "Black paint",
+    "g": "natural",
+    "tags": [
+     "tobiano",
+     "black",
+     "pinto"
+    ],
+    "colors": [
+     "black",
+     "white"
+    ],
+    "hex": "#2d2a2b"
+   },
+   {
+    "id": "flecked-flaxen",
+    "name": "Flecked flaxen",
+    "g": "natural",
+    "tags": [
+     "snowflake",
+     "flaxen",
+     "long-mane"
+    ],
+    "colors": [
+     "brown",
+     "white"
+    ],
+    "hex": "#985332"
+   },
+   {
+    "id": "dark-chestnut-roan",
+    "name": "Dark chestnut roan",
+    "g": "natural",
+    "tags": [
+     "roan",
+     "dark-chestnut"
+    ],
+    "colors": [
+     "brown",
+     "white"
+    ],
+    "hex": "#542e21"
+   },
+   {
+    "id": "spotted-cream",
+    "name": "Spotted cream",
+    "g": "natural",
+    "tags": [
+     "leopard",
+     "cream",
+     "appaloosa",
+     "braided-mane"
+    ],
+    "colors": [
+     "white",
+     "brown"
+    ],
+    "hex": "#e8d6b4"
+   },
+   {
+    "id": "champagne-splash",
+    "name": "Champagne splash",
+    "g": "natural",
+    "tags": [
+     "overo",
+     "champagne",
+     "short-mane",
+     "feathered-hooves"
+    ],
+    "colors": [
+     "brown",
+     "white"
+    ],
+    "hex": "#ba9a73"
+   },
+   {
+    "id": "red-bay-blanket",
+    "name": "Red bay blanket",
+    "g": "natural",
+    "tags": [
+     "blanket",
+     "red-bay",
+     "feathered-hooves"
+    ],
+    "colors": [
+     "brown",
+     "white",
+     "black"
+    ],
+    "hex": "#a23617"
+   },
+   {
+    "id": "brindle-silver",
+    "name": "Brindle silver",
+    "g": "natural",
+    "tags": [
+     "brindle",
+     "silver",
+     "short-mane"
+    ],
+    "colors": [
+     "gray",
+     "white"
+    ],
+    "hex": "#aeb2b7"
+   },
+   {
+    "id": "seal-brown",
+    "name": "Seal brown",
+    "g": "natural",
+    "tags": [
+     "solid",
+     "seal-brown",
+     "simple",
+     "long-mane"
+    ],
+    "colors": [
+     "brown",
+     "black"
+    ],
+    "hex": "#4d362f"
+   },
+   {
+    "id": "dappled-rose-gray",
+    "name": "Dappled rose gray",
+    "g": "natural",
+    "tags": [
+     "dapple",
+     "rose-gray",
+     "short-mane",
+     "feathered-hooves"
+    ],
+    "colors": [
+     "brown",
+     "white",
+     "gray"
+    ],
+    "hex": "#ad8a7e"
+   },
+   {
+    "id": "chocolate-paint",
+    "name": "Chocolate paint",
+    "g": "natural",
+    "tags": [
+     "tobiano",
+     "chocolate",
+     "pinto",
+     "braided-mane"
+    ],
+    "colors": [
+     "brown",
+     "white",
+     "gray"
+    ],
+    "hex": "#4a342d"
+   },
+   {
+    "id": "steel-gray-roan",
+    "name": "Steel gray roan",
+    "g": "natural",
+    "tags": [
+     "roan",
+     "steel-gray"
+    ],
+    "colors": [
+     "gray",
+     "white"
+    ],
+    "hex": "#707379"
+   },
+   {
+    "id": "dark-chestnut-splash",
+    "name": "Dark chestnut splash",
+    "g": "natural",
+    "tags": [
+     "overo",
+     "dark-chestnut",
+     "long-mane"
+    ],
+    "colors": [
+     "brown",
+     "white"
+    ],
+    "hex": "#553126"
+   },
+   {
+    "id": "spotted-white",
+    "name": "Spotted white",
+    "g": "natural",
+    "tags": [
+     "leopard",
+     "white",
+     "appaloosa",
+     "feathered-hooves"
+    ],
+    "colors": [
+     "white",
+     "brown"
+    ],
+    "hex": "#e6e3db"
+   },
+   {
+    "id": "bay-blanket",
+    "name": "Bay blanket",
+    "g": "natural",
+    "tags": [
+     "blanket",
+     "bay"
+    ],
+    "colors": [
+     "brown",
+     "white",
+     "black"
+    ],
+    "hex": "#8f4723"
+   },
+   {
+    "id": "palomino",
+    "name": "Palomino",
+    "g": "natural",
+    "tags": [
+     "solid",
+     "palomino",
+     "simple"
+    ],
+    "colors": [
+     "orange",
+     "white"
+    ],
+    "hex": "#d49e4b"
+   },
+   {
+    "id": "mouse-gray-roan",
+    "name": "Mouse gray roan",
+    "g": "natural",
+    "tags": [
+     "roan",
+     "mouse-gray",
+     "long-mane"
+    ],
+    "colors": [
+     "gray",
+     "white",
+     "black"
+    ],
+    "hex": "#8e8882"
+   },
+   {
+    "id": "silver-blanket",
+    "name": "Silver blanket",
+    "g": "natural",
+    "tags": [
+     "blanket",
+     "silver",
+     "curly-mane"
+    ],
+    "colors": [
+     "gray",
+     "white"
+    ],
+    "hex": "#aeb3b9"
+   },
+   {
+    "id": "brindle-seal-brown",
+    "name": "Brindle seal brown",
+    "g": "natural",
+    "tags": [
+     "brindle",
+     "seal-brown"
+    ],
+    "colors": [
+     "brown",
+     "black"
+    ],
+    "hex": "#48342e"
+   },
+   {
+    "id": "amber-paint",
+    "name": "Amber paint",
+    "g": "natural",
+    "tags": [
+     "tobiano",
+     "amber",
+     "pinto",
+     "short-mane"
+    ],
+    "colors": [
+     "orange",
+     "white",
+     "brown"
+    ],
+    "hex": "#cb8e49"
+   },
+   {
+    "id": "flaxen-splash",
+    "name": "Flaxen splash",
+    "g": "natural",
+    "tags": [
+     "overo",
+     "flaxen",
+     "long-mane",
+     "feathered-hooves"
+    ],
+    "colors": [
+     "brown",
+     "white"
+    ],
+    "hex": "#8f4e2e"
+   },
+   {
+    "id": "flecked-red-bay",
+    "name": "Flecked red bay",
+    "g": "natural",
+    "tags": [
+     "snowflake",
+     "red-bay"
+    ],
+    "colors": [
+     "brown",
+     "white",
+     "black"
+    ],
+    "hex": "#a1462d"
+   },
+   {
+    "id": "champagne",
+    "name": "Champagne",
+    "g": "natural",
+    "tags": [
+     "solid",
+     "champagne",
+     "simple",
+     "long-mane",
+     "feathered-hooves"
+    ],
+    "colors": [
+     "brown",
+     "white"
+    ],
+    "hex": "#b59875"
+   },
+   {
+    "id": "dun-blanket",
+    "name": "Dun blanket",
+    "g": "natural",
+    "tags": [
+     "blanket",
+     "dun"
+    ],
+    "colors": [
+     "brown",
+     "white",
+     "black"
+    ],
+    "hex": "#b6936b"
+   },
+   {
+    "id": "dappled-chocolate",
+    "name": "Dappled chocolate",
+    "g": "natural",
+    "tags": [
+     "dapple",
+     "chocolate",
+     "long-mane"
+    ],
+    "colors": [
+     "brown",
+     "gray"
+    ],
+    "hex": "#4b3731"
+   },
+   {
+    "id": "mouse-gray-paint",
+    "name": "Mouse gray paint",
+    "g": "natural",
+    "tags": [
+     "tobiano",
+     "mouse-gray",
+     "pinto",
+     "short-mane"
+    ],
+    "colors": [
+     "gray",
+     "white",
+     "black"
+    ],
+    "hex": "#88827c"
+   },
+   {
+    "id": "brindle-bay",
+    "name": "Brindle bay",
+    "g": "natural",
+    "tags": [
+     "brindle",
+     "bay"
+    ],
+    "colors": [
+     "brown",
+     "black"
+    ],
+    "hex": "#874b30"
+   },
+   {
+    "id": "black",
+    "name": "Black",
+    "g": "natural",
+    "tags": [
+     "solid",
+     "black",
+     "simple",
+     "short-mane"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#2a2728"
+   },
+   {
+    "id": "steel-gray-splash",
+    "name": "Steel gray splash",
+    "g": "natural",
+    "tags": [
+     "overo",
+     "steel-gray"
+    ],
+    "colors": [
+     "gray",
+     "white"
+    ],
+    "hex": "#787a81"
+   },
+   {
+    "id": "chestnut-roan",
+    "name": "Chestnut roan",
+    "g": "natural",
+    "tags": [
+     "roan",
+     "chestnut",
+     "long-mane"
+    ],
+    "colors": [
+     "orange",
+     "white",
+     "brown"
+    ],
+    "hex": "#a55f3d"
+   },
+   {
+    "id": "champagne-blanket",
+    "name": "Champagne blanket",
+    "g": "natural",
+    "tags": [
+     "blanket",
+     "champagne"
+    ],
+    "colors": [
+     "brown",
+     "white"
+    ],
+    "hex": "#b69975"
+   },
+   {
+    "id": "silver",
+    "name": "Silver",
+    "g": "natural",
+    "tags": [
+     "solid",
+     "silver",
+     "simple",
+     "braided-mane"
+    ],
+    "colors": [
+     "gray",
+     "white"
+    ],
+    "hex": "#aaaeb4"
+   },
+   {
+    "id": "brindle-rose-gray",
+    "name": "Brindle rose gray",
+    "g": "natural",
+    "tags": [
+     "brindle",
+     "rose-gray",
+     "short-mane"
+    ],
+    "colors": [
+     "brown",
+     "gray"
+    ],
+    "hex": "#b19186"
+   },
+   {
+    "id": "flaxen-paint",
+    "name": "Flaxen paint",
+    "g": "natural",
+    "tags": [
+     "tobiano",
+     "flaxen",
+     "pinto",
+     "long-mane"
+    ],
+    "colors": [
+     "brown",
+     "white"
+    ],
+    "hex": "#9d512b"
+   },
+   {
+    "id": "amber-splash",
+    "name": "Amber splash",
+    "g": "natural",
+    "tags": [
+     "overo",
+     "amber"
+    ],
+    "colors": [
+     "orange",
+     "white",
+     "brown"
+    ],
+    "hex": "#be7f33"
+   },
+   {
+    "id": "seal-brown-blanket",
+    "name": "Seal brown blanket",
+    "g": "natural",
+    "tags": [
+     "blanket",
+     "seal-brown"
+    ],
+    "colors": [
+     "black",
+     "white"
+    ],
+    "hex": "#402c25"
+   },
+   {
+    "id": "cream",
+    "name": "Cream",
+    "g": "natural",
+    "tags": [
+     "solid",
+     "cream",
+     "simple"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#e4d6b9"
+   },
+   {
+    "id": "red-bay-roan",
+    "name": "Red bay roan",
+    "g": "natural",
+    "tags": [
+     "roan",
+     "red-bay"
+    ],
+    "colors": [
+     "brown",
+     "white",
+     "black"
+    ],
+    "hex": "#9b3e24"
+   },
+   {
+    "id": "champagne-paint",
+    "name": "Champagne paint",
+    "g": "natural",
+    "tags": [
+     "tobiano",
+     "champagne",
+     "pinto",
+     "long-mane"
+    ],
+    "colors": [
+     "brown",
+     "white"
+    ],
+    "hex": "#b09575"
+   },
+   {
+    "id": "flecked-bay",
+    "name": "Flecked bay",
+    "g": "natural",
+    "tags": [
+     "snowflake",
+     "bay",
+     "short-mane"
+    ],
+    "colors": [
+     "brown",
+     "white",
+     "black"
+    ],
+    "hex": "#844426"
+   },
+   {
+    "id": "dark-chestnut-blanket",
+    "name": "Dark chestnut blanket",
+    "g": "natural",
+    "tags": [
+     "blanket",
+     "dark-chestnut",
+     "short-mane"
+    ],
+    "colors": [
+     "brown",
+     "white"
+    ],
+    "hex": "#61392c"
+   },
+   {
+    "id": "brindle-black",
+    "name": "Brindle black",
+    "g": "natural",
+    "tags": [
+     "brindle",
+     "black",
+     "long-mane"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#312e2f"
+   },
+   {
+    "id": "buckskin-splash",
+    "name": "Buckskin splash",
+    "g": "natural",
+    "tags": [
+     "overo",
+     "buckskin"
+    ],
+    "colors": [
+     "brown",
+     "white",
+     "black"
+    ],
+    "hex": "#d1a76e"
+   },
+   {
+    "id": "palomino-paint",
+    "name": "Palomino paint",
+    "g": "natural",
+    "tags": [
+     "tobiano",
+     "palomino",
+     "pinto",
+     "braided-mane",
+     "feathered-hooves"
+    ],
+    "colors": [
+     "orange",
+     "white"
+    ],
+    "hex": "#d29e51"
+   },
+   {
+    "id": "chocolate-blanket",
+    "name": "Chocolate blanket",
+    "g": "natural",
+    "tags": [
+     "blanket",
+     "chocolate"
+    ],
+    "colors": [
+     "brown",
+     "white",
+     "gray"
+    ],
+    "hex": "#4f3c35"
+   },
+   {
+    "id": "dappled-silver",
+    "name": "Dappled silver",
+    "g": "natural",
+    "tags": [
+     "dapple",
+     "silver",
+     "short-mane"
+    ],
+    "colors": [
+     "gray",
+     "white"
+    ],
+    "hex": "#aaadb3"
+   },
+   {
+    "id": "black-roan",
+    "name": "Black roan",
+    "g": "natural",
+    "tags": [
+     "roan",
+     "black"
+    ],
+    "colors": [
+     "black",
+     "white"
+    ],
+    "hex": "#2f2c2d"
+   },
+   {
+    "id": "amber",
+    "name": "Amber",
+    "g": "natural",
+    "tags": [
+     "solid",
+     "amber",
+     "simple",
+     "short-mane"
+    ],
+    "colors": [
+     "orange",
+     "brown"
+    ],
+    "hex": "#c47f28"
+   },
+   {
+    "id": "chestnut-paint",
+    "name": "Chestnut paint",
+    "g": "natural",
+    "tags": [
+     "tobiano",
+     "chestnut",
+     "pinto",
+     "long-mane"
+    ],
+    "colors": [
+     "orange",
+     "white",
+     "brown"
+    ],
+    "hex": "#a85931"
+   },
+   {
+    "id": "brindle-dark-chestnut",
+    "name": "Brindle dark chestnut",
+    "g": "natural",
+    "tags": [
+     "brindle",
+     "dark-chestnut",
+     "short-mane"
+    ],
+    "colors": [
+     "brown",
+     "black"
+    ],
+    "hex": "#532e22"
+   },
+   {
+    "id": "rose-gray-blanket",
+    "name": "Rose gray blanket",
+    "g": "natural",
+    "tags": [
+     "blanket",
+     "rose-gray"
+    ],
+    "colors": [
+     "brown",
+     "white",
+     "gray"
+    ],
+    "hex": "#b38d81"
+   },
+   {
+    "id": "seal-brown-roan",
+    "name": "Seal brown roan",
+    "g": "natural",
+    "tags": [
+     "roan",
+     "seal-brown",
+     "long-mane"
+    ],
+    "colors": [
+     "brown",
+     "white",
+     "black"
+    ],
+    "hex": "#47312a"
+   },
+   {
+    "id": "palomino-splash",
+    "name": "Palomino splash",
+    "g": "natural",
+    "tags": [
+     "overo",
+     "palomino"
+    ],
+    "colors": [
+     "orange",
+     "white"
+    ],
+    "hex": "#d29c4a"
+   },
+   {
+    "id": "mouse-gray",
+    "name": "Mouse gray",
+    "g": "natural",
+    "tags": [
+     "solid",
+     "mouse-gray",
+     "simple",
+     "long-mane"
+    ],
+    "colors": [
+     "gray",
+     "black"
+    ],
+    "hex": "#8c8680"
+   },
+   {
+    "id": "brindle-steel-gray",
+    "name": "Brindle steel gray",
+    "g": "natural",
+    "tags": [
+     "brindle",
+     "steel-gray",
+     "long-mane"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#71747b"
+   }
+  ]
  }
 }

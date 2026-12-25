@@ -7,7 +7,7 @@ const SLOT = Object.fromEntries(O.slots.map(s => [s.id, s.name])), METAL = { lea
 const SHORT = { chess_queen: 'Queen', diamond_shape: 'Diamond', tree_evergreen: 'Tree', lightning_bolt: 'Lightning', paw_print: 'Paw' };
 
 /* ---- what is being made ---- */
-const none = () => ({ leather: null, iron: null, gold: null, diamond: null }), T = { slots: none(), names: {}, at: 'iron', size: 16, wolf: null, over: '', locks: {}, tab: 'design', dye: null, era: 'new' }, past = [];
+const none = () => ({ leather: null, iron: null, gold: null, diamond: null }), T = { slots: none(), names: {}, at: 'iron', size: 16, wolf: null, over: '', locks: {}, tab: 'design', dye: null, era: 'new', mine: true }, past = [];
 const keep = () => { try { const { slots, names, at, size, wolf, locks, over } = T; localStorage.setItem(KEY, JSON.stringify({ slots, names, at, size, wolf, locks, over })); } catch { } };
 /* what the pack holds, as the page keeps it. The matching wolf armor there is ours only as long as nobody has changed it on the wolf armor page: what a visitor made there wins */
 const held = s => clean(PACK.items()[s]), wolfItem = () => { const i = PACK.item(WOLF); return i && i.t === 'wolf-armor' && i.params ? i : null; }, ours = () => { const i = wolfItem(); return i && i.with === 'horse' ? i : null; }, theirs = () => { const i = wolfItem(); return i && i.with !== 'horse' ? i : null; };
@@ -34,12 +34,19 @@ const canvas = el('canvas', { class: 'ha-gl', tabindex: 0, role: 'img' }), stage
 const root = el('div', { class: 'ha' }, stage, el('div', { class: 'ha-side' }, el('div', { class: 'ha-slots', role: 'group', 'aria-label': 'Slots' }), el('div', { class: 'ha-head' }), el('div', { class: 'ha-tabs', role: 'tablist' }), el('div', { class: 'ha-body' }), el('div', { class: 'ha-turn' })), el('div', { class: 'ha-bar' })), $ = s => root.querySelector(s); bench.replaceChildren(root);
 const what = (c, slot = T.at) => ({ code: c, size: T.size, slot: slot === 'leather' ? 'leather' : 'iron', ...(slot === 'leather' ? { dye: T.dye, era: T.era } : {}) });
 
+/* ---- the visitor's own horse, when My pack holds one: the first. Its picture comes from the horse maker's own worker ---- */
+const mine = { key: '', pic: null, name: '' };
+function stable() {
+  const i = [1, 2, 3, 4, 5, 6, 7].map(n => PACK.item('horses/horse_' + n)).find(Boolean), p = i && i.t === 'horse' && i.params, k = p && typeof p.code === 'string' ? JSON.stringify([p.code, T.size]) : ''; if (mine.key === k) return; mine.key = k; if (!k) { mine.pic = null; return; }
+  try { const w = new Worker('/static/pack-shack/horses/worker.js'); w.onmessage = ({ data }) => { w.terminate(); if (mine.key !== k || !data.r) return; mine.pic = { ...data.r, kind: 'horse' }; mine.name = String(i.name || 'My horse'); buttons(); }; w.onerror = e => { e.preventDefault?.(); w.terminate(); }; w.postMessage({ n: 1, job: { what: { code: p.code, size: T.size, tex: true } } }); } catch { }
+}
+
 /* ---- the big view: turned by dragging, nearer with the wheel or two fingers. A little softer while it moves, sharp when it stands still ---- */
 let yaw = 42, pitch = 14, near = 1, walk = 0, walking = false, spinning = false, wait = 0, last = 0, touch = null; const hold = new Map(), phone = matchMedia('(max-width:860px) and (max-aspect-ratio:1/1)'), second = document.createElement('canvas');
 function paint() {
   wait = 0; const r = stage.getBoundingClientRect(); if (r.width < 20 || !root.isConnected) return; const moves = hold.size || walking || spinning || Math.abs(walk) > .01, dpr = window.devicePixelRatio || 1, q = Math.min(dpr, 2, Math.sqrt((moves ? 3.2e5 : 1.5e6) / (r.width * r.height))), w = Math.max(1, Math.round(r.width * q)), h = Math.max(1, Math.round(r.height * q));
   const pal = T.wolf === T.at && A.wolf(T.slots[T.at]), low = (phone.matches ? 40 : $('.ha-low').offsetHeight || 0) * q * .5, wide = pal ? 66 : 45, s = Math.min(w / wide, (h - low * 2) / 43) * near, px = canvas.getContext('2d'), swing = Math.sin(walk);
-  const pic = S.render(dress(what(T.slots[T.at])), { width: w, height: h, yaw, pitch, scale: s, x: pal ? 9.5 * s : 0, y: s - low, soft: .3, pose: S.stride(swing) }); canvas.width = w; canvas.height = h; px.putImageData(new ImageData(pic.data, w, h), 0, 0);
+  const pic = S.render(dress(what(T.slots[T.at]), T.mine && mine.pic), { width: w, height: h, yaw, pitch, scale: s, x: pal ? 9.5 * s : 0, y: s - low, soft: .3, pose: S.stride(swing) }); canvas.width = w; canvas.height = h; px.putImageData(new ImageData(pic.data, w, h), 0, 0);
   if (pal) { second.width = w; second.height = h; const g = drawWolf(pal, T.size, { width: w, height: h, yaw, pitch, scale: s, x: -20 * s, y: s - low + 10.4 * s * Math.cos(pitch * Math.PI / 180) }); second.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(g.data), w, h), 0, 0); px.drawImage(second, 0, 0); }
 }
 const look = () => { if (!wait) wait = requestAnimationFrame(paint); };
@@ -55,7 +62,7 @@ function buttons() {
   keepFocus(stage, () => {
     $('.ha-tl').replaceChildren(el('div', { class: 'ha-pill', role: 'group', 'aria-label': 'Pixels' }, [8, 16].map(d => btn('', () => { if (T.size === d) return; step(); T.size = d; all(); }, { ...on(T.size === d), 'data-f': 'x' + d }, 'x' + d))));
     $('.ha-tr').replaceChildren(round('footsteps', 'Walk', () => { walking = !walking; buttons(); go(); }, on(walking)), round('rotate', 'Spin', () => { spinning = !spinning; buttons(); go(); }, on(spinning)), round('expand', 'Reset view', home));
-    const pal = A.wolf(T.slots[T.at]); $('.ha-low').replaceChildren(...(T.at === 'leather' ? [el('div', { class: 'ha-pill', role: 'group', 'aria-label': 'Minecraft version' }, [['old', 'To 1.21.10'], ['new', '1.21.11 on']].map(([k, n]) => btn('', () => { T.era = k; all(); }, { ...on(T.era === k), 'data-f': k }, n)))] : []), ...(pal ? [btn('ha-fx', () => { step(); T.wolf = T.wolf === T.at ? null : T.at; all(); }, { ...on(T.wolf === T.at), 'data-f': 'wolf', title: 'Matching wolf armor', 'aria-label': 'Matching wolf armor' }, icon('paw_print'), el('span', {}, 'Matching wolf armor'))] : []));
+    const pal = A.wolf(T.slots[T.at]); $('.ha-low').replaceChildren(...(T.at === 'leather' ? [el('div', { class: 'ha-pill', role: 'group', 'aria-label': 'Minecraft version' }, [['old', 'To 1.21.10'], ['new', '1.21.11 on']].map(([k, n]) => btn('', () => { T.era = k; all(); }, { ...on(T.era === k), 'data-f': k }, n)))] : []), ...(pal ? [btn('ha-fx', () => { step(); T.wolf = T.wolf === T.at ? null : T.at; all(); }, { ...on(T.wolf === T.at), 'data-f': 'wolf', title: 'Matching wolf armor', 'aria-label': 'Matching wolf armor' }, icon('paw_print'), el('span', {}, 'Matching wolf armor'))] : []), ...(mine.pic ? [btn('ha-fx ha-mine', () => { T.mine = !T.mine; buttons(); }, { ...on(T.mine), 'data-f': 'mine', title: 'On my horse: ' + mine.name, 'aria-label': 'On my horse' }, icon('chess_knight'), el('span', {}, 'My horse'))] : []));
   }); look();
 }
 
@@ -126,12 +133,12 @@ function bar() {
     btn('g-btn ha-add', more, { 'data-f': 'more', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, icon('plus'), el('span', {}, 'Add more', el('span', { class: 'ha-long' }, ' to your pack'))), btn('g-btn g-btn--ink ha-get', main[2], { 'data-f': 'go' }, icon(main[0]), el('span', {}, main[1]))));
 }
 
-function all() { settle(); keep(); canvas.setAttribute('aria-label', `${called()}, in 3D. Drag it, or use the arrow keys, to turn it.`); slots(); head(); buttons(); panel(true); bar(); }
+function all() { settle(); keep(); stable(); canvas.setAttribute('aria-label', `${called()}, in 3D. Drag it, or use the arrow keys, to turn it.`); slots(); head(); buttons(); panel(true); bar(); }
 
 /* ---- start ---- */
 /* #iron: the one in the pack, from My pack's pencil. #storm-ironside-horse-armor and the like: a link to one exact armor (links.js) */
 function hash() { const h = location.hash.slice(1); if (!h) return false; history.replaceState(null, '', location.pathname + location.search); const f = SLOTS.includes(h) ? null : follow(h); if (!f && !(SLOTS.includes(h) && held(h))) return false; if (Object.values(T.slots).some(Boolean)) step(); if (f) begin(f.code, f.size); else { pull(); T.at = h; T.over = ''; } shown = ''; for (const k in page) delete page[k]; settle(); all(); return true; }
 if (!hash()) { if (!Object.values(T.slots).some(Boolean)) { pull(); if (!Object.values(T.slots).some(Boolean)) T.slots[T.at] = 'plate.steel.trim.11'; } settle(); all(); }
 const eye = new ResizeObserver(() => { look(); panel(true); }); eye.observe(stage); eye.observe($('.ha-body')); document.fonts?.ready.then(() => panel(true));
-addEventListener('hashchange', () => { if (hash()) PACK.close(); }); PACK.change = () => { if (T.over && !held(T.at)) T.over = ''; bar(); };
-window.PackShackMaker = { T, get idle() { return idle() && !wait; }, get eye() { return [yaw, pitch, near, walk]; }, chance, link: () => link(T.slots[T.at], T.size) };   // for tests
+addEventListener('hashchange', () => { if (hash()) PACK.close(); }); PACK.change = () => { if (T.over && !held(T.at)) T.over = ''; stable(); buttons(); bar(); };
+window.PackShackMaker = { T, get idle() { return idle() && !wait && (!mine.key || !!mine.pic); }, get eye() { return [yaw, pitch, near, walk]; }, chance, link: () => link(T.slots[T.at], T.size) };   // for tests
