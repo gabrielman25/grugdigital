@@ -60,14 +60,19 @@ each `id`**. The `id` is random, made for one page view and kept nowhere.
 | 🌐 From | `from` | `itch` or `other` |
 | 💪 Arms | `arms`, `res` | `standard` or `thin`; `64` or `128` |
 | 🙂 Face | `head` | `tone` (`own` or `changed`), and `[what, how]` for `hair`, `color` (of the hair, as a word), `eyes`, `mouth`, `hat`, `glasses`, `neck`, `brows`, `nose`, `beard`, `mark`, `makeup`, `ears`, `pack` (what is on the back). `how`: `hand`, `random` (the Random button), `head` (part of a ready-made head) or `came` (left as it was) |
-| 🐺 Pet | `pet` | `animal`, `color`, `pattern`, `kind` (when it isn't a living one), `px`, `wear` (a list), `armor`, `armorcolor`, `armorpattern`, `how`; or `"skip"`; or `null`: they stopped there or before |
+| 💬 Said yes to | `want` | what they picked when the character asked: `animals` (`wolf`, `cat`) and `gear` (`sword`, `shield`, `armor`, `headpiece`, `wand`: the flint and steel), or `none` |
+| 🐺 Wolf | `pet` | `animal`, `color`, `pattern`, `kind` (when it isn't a living one), `px`, `wear` (a list), `how`; or `"skip"`; or `null`: they stopped there or before |
+| 🦴 Wolf armor | `wolf-armor` | `design`, `color`, `pattern`, `px`, `how`; or `"skip"` or `null` |
+| 🐱 Cat | `cat` | `color`, `pattern`, `eyes`, `collar`, `replaces` (`every-cat` or `some`), `px`, `how`; or `"skip"` or `null` |
 | 🗡️ Sword or tool | `sword` | the last one they made: `kind`, `design`, `blade`, `metal`, `grip`, `gem`, `finish`, `runes`, `effect`, `px`, `replaces`, `made` (how many, when more than one), `how`; or `"skip"` or `null` |
 | 🛡️ Shield | `shield` | `family`, `design` (`own` when it came from Random), `shape`, `material`, `color`, `color2`, `frame`, `framecolor`, `trim`, `emblem`, `emblemcolor`, `px`, `how`; or `"skip"` or `null` |
 | 👕 Armor | `armor` | `design` (`own` when it came from the endless part), `helmet`, `chest`, `material`, `color`, `emblem`, `px`, `replaces` (a list of the game's pieces), `trim` (`own` too) and `trimat` when there is one, `how`; or `"skip"` or `null` |
-| 🧭 Steps | `steps` | `skin`, `pet`, `sword`, `shield`, `armor`, `finish`: the ones they reached |
+| 🐉 Headpiece | `headpiece` | `design` (`own` too), `shape`, `emblem` when there is one, `px`, `how`; or `"skip"` or `null` |
+| 🔥 Flint and steel | `flint-and-steel` | `design` (`own` too), `shape`, `fire`, `px`, `how`; or `"skip"` or `null` |
+| 🧭 Steps | `steps` | `skin`, then the parts above by their keys, `finish`: the ones they reached. A part that wasn't picked isn't there, and its key is `null`. Paintings are never in the note |
 | ⬇️ Downloads | `dl` | how many of each: `skin8`, `skin16`, `pack` |
 
-For things (`pet`, `sword`, `shield`, `armor`) `how` can also be `mixed`: Random, then changed by hand. `skins`, only in the footer, is
+For things (everything from `pet` to `flint-and-steel`) `how` can also be `mixed`: Random, then changed by hand. `skins`, only in the footer, is
 how many skins they made. The names are the makers' own ids, and new ones come without any change here or on the server.
 
 ## Skin (`"k":"skin"`)
