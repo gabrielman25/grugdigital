@@ -27,7 +27,7 @@ Sent when someone leaves the page or switches away from its tab. `page` is `skin
 | title | `tag`, `n`, `part`, `page` | the device's random tag (`Otter-482`), how many visits that device has made, 1 for the first note of a visit and 2, 3… for updates |
 | 📱 Device | `device` | `phone`, `desktop` |
 | 🌐 From | `from` | `itch`, `youtube`, `google`, `bing`, `discord`, `roblox`, `tiktok`, `reddit`, `grug` (another page of ours), `app`, `direct`, `other` |
-| 📝 Survey | `survey` | the itch.io survey's answers, any of `convert`, `skin`, `play`, `assets`, `curious` |
+| 📝 Survey | `survey` | the itch.io survey's answers (since December 24, 2026 only /skins/classic/ and the converter page still ask), any of `convert`, `skin`, `play`, `assets`, `curious` |
 | 🎮 Plays | `plays` | `roblox`, `minecraft`, `both`, or `""` |
 | 🎯 Wants (converter only) | `why` | `skin`, `dress`, `play`, `look`, or `""` |
 | 🔎 Made | `pick`, `more`, `items` | first thing they made from (`username`, `example`, `item`), how many more lookups, catalog pieces used |
@@ -41,6 +41,33 @@ Sent when someone leaves the page or switches away from its tab. `page` is `skin
 | 🖥️ Servers (Skins only) | `servers` | `[name, how]` pairs, `how` is `site`, `discord` or `ip` (copied) |
 | 🧭 Path (Skins only) | `path` | in order: `skins`, `editor`, `servers`, `capes`, `faq`, `skin:<id>`, `cape:<name>`, and `go:<page>` when they went to another page of ours (`go:/packs/`) |
 | ⏱️ Time | `min` | minutes the page was on screen, rounded (`0` is under a minute) |
+
+## Picks (`"k":"picks"`)
+
+What someone chose in the skin converter (grugdigital.com/skins/), sent by `skins/picks.js` when they leave or switch
+away. It is a note of its own: no username, device tag, picture or address in it. The server posts it 2 to 15 seconds
+late, at random, so it doesn't sit right under the same person's visit note. In a quiet minute the two can still be matched
+by their time, or by the picture of the skin in the visit note.
+
+Nobody who only opened the page gets one: the visit note counts them. If they come back to the tab and do more, another
+note comes with the same `id` and a higher `part`, and it holds everything so far: **count only the highest `part` of
+each `id`**. The `id` is random, made for one page view and kept nowhere.
+
+| Line (card) | Key (footer) | Values |
+| --- | --- | --- |
+| title | `id`, `part` | eight characters; 1 for the first note, 2, 3… for updates |
+| 📱 Device | `device` | `phone`, `desktop` |
+| 🌐 From | `from` | `itch` or `other` |
+| 💪 Arms | `arms`, `res` | `standard` or `thin`; `64` or `128` |
+| 🙂 Face | `head` | `tone` (`own` or `changed`), and `[what, how]` for `hair`, `color` (of the hair, as a word), `eyes`, `mouth`, `hat`, `glasses`, `neck`. `how`: `hand`, `random` (the Random button) or `came` (left as it was) |
+| 🐺 Pet | `pet` | `animal`, `color`, `pattern`, `kind` (when it isn't a living one), `px`, `wear` (a list), `armor`, `armorcolor`, `armorpattern`, `how`; or `"skip"`; or `null`: they stopped there or before |
+| 🗡️ Sword or tool | `sword` | the last one they made: `kind`, `design`, `blade`, `metal`, `grip`, `gem`, `finish`, `runes`, `effect`, `px`, `replaces`, `made` (how many, when more than one), `how`; or `"skip"` or `null` |
+| 🛡️ Shield | `shield` | `family`, `design` (`own` when it came from Random), `shape`, `material`, `color`, `color2`, `frame`, `framecolor`, `trim`, `emblem`, `emblemcolor`, `px`, `how`; or `"skip"` or `null` |
+| 🧭 Steps | `steps` | `skin`, `pet`, `sword`, `shield`, `finish`: the ones they reached |
+| ⬇️ Downloads | `dl` | how many of each: `skin8`, `skin16`, `pack` |
+
+For things (`pet`, `sword`, `shield`) `how` can also be `mixed`: Random, then changed by hand. `skins`, only in the footer, is
+how many skins they made. The names are the makers' own ids, and new ones come without any change here or on the server.
 
 ## Skin (`"k":"skin"`)
 

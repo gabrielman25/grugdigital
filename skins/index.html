@@ -37,7 +37,7 @@
      /skins/classic/ (clothes, the editor, Make UGC and the game). It is /skins/unlock/ with a head that goes with the shirt and pants, and a panel on
      the look screen to change it. The head drawing and the panel (heads/) and the engine (engine/) are in /skins/experimental/, shared with the Chrome
      extension's panel (/skins/ext/): a change there reaches both. samples/ here: made-up avatars, shown when Roblox can't be reached, or with
-     ?samples. Kept from the page before: the visit note (visit.js), the tab after a download (after.js), the itch.io survey (survey.js) and the
+     ?samples. Kept from the page before: the visit note (visit.js), the tab after a download (after.js), what people pick (picks.js) and the
      note to the staff for each skin made (made(), below). See privacy.html#activity.
 
      start  the title, a character that keeps turning from Roblox to Minecraft, Male / Female (4 or 3 pixel arms), the name, examples
@@ -511,7 +511,8 @@ html.lit #glow{visibility:hidden}
 <script src="/static/vendor/skinview3d-3.4.2.bundle.js"></script>
 <script src="/skins/visit.js"></script>
 <script src="/skins/after.js"></script>
-<script src="/skins/survey.js"></script>
+<script>window.GrugSurvey={on:false};   // no questions here any more (the owner's call, December 24, 2026): picks.js counts what people choose. /skins/classic/ still asks
+(function(q){if(q.get('from')!=='itch')return;q.delete('from');q=q.toString();try{history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);}catch(e){}})(new URLSearchParams(location.search));</script>   <!-- visit.js has read it -->
 <script>
 /* ---------- the background: our own shader, three looks (?bg=) ----------
    One slow field of light, warped by noise, brightest behind the character. blocks: it lifts a floor of cubes. aurora: the fog, drawn as a PlayStation would (the owner's call): chunky pixels, its 4 x 4 dither, and half its colours (U.Q: 15 steps; the real 31 hardly shows on a dark page).
@@ -654,6 +655,8 @@ var $=function(id){return document.getElementById(id);},B=document.body,hero=$('
 var CALM=matchMedia('(prefers-reduced-motion: reduce)').matches,TOUCH=matchMedia('(pointer: coarse)').matches;
 var API=(new URLSearchParams(location.search).get('api')||(/(^|\.)grugdigital\.com$|\.pages\.dev$/.test(location.hostname)?'':'https://grugdigital.com'))+'/api/roblox';
 var arms='default',res=128,now=null;   // now: the skin on the stage { pic, name, base: the converter's skins, tone(): the same on another skin tone, own, head }
+function pick(){try{(window.GrugPicks=window.GrugPicks||[]).push([].slice.call(arguments));}catch(e){}}   // what they choose, for picks.js: it comes late and never holds anything up
+addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='/skins/picks.js';s.async=true;document.head.appendChild(s);},1500);});
 var VISIT=GrugVisit.v;VISIT.tabs.skins=1;GrugVisit.step('skins');   // the visit line: /skins/visit.js
 var HERE='/skins/experimental/',KIT=null,edit=null;
 var wait=function(ms){return new Promise(function(ok){setTimeout(ok,ms);});};
@@ -734,7 +737,7 @@ function skinNow(r){
 }
 // the panel changed the head. Another skin tone: the hands and all other bare skin follow, the clothes stay
 function headed(h,part){
-  var p=now,to=h.skin;if(!p)return;p.head=h;wear();move(part);
+  var p=now,to=h.skin;if(!p)return;pick('by',part,p.head);p.head=h;wear();move(part);
   if(to===p.on)return;p.on=to;
   clearTimeout(p.t);p.t=setTimeout(function(){p.tone(to===p.own?null:to).then(function(b){if(now!==p||p.on!==to)return;p.base=b;edit.base(b);wear();}).catch(function(e){console.error(e);});},120);
 }
@@ -933,7 +936,7 @@ function make(p){
    staff's Discord channel (the owner's call: he checks every one). Only from grugdigital.com, never from a browser driven by a program */
 function made(){
   var ex=now.name==='example',how=ex?'example':'username',c=skinNow(64),name=now.name,id=now.id,face=now.face;
-  if(!VISIT.pick)VISIT.pick=how;else VISIT.conv++;
+  pick('made');if(!VISIT.pick)VISIT.pick=how;else VISIT.conv++;
   if(!ex&&VISIT.users.indexOf(name)<0)VISIT.users.push(name);
   var p=cnv(128,160),g=p.getContext('2d');g.fillStyle='#e8f2fb';g.fillRect(0,0,128,160);g.drawImage(flat(c),0,0);var u=p.toDataURL('image/jpeg',.85);if(u.length<60000)VISIT.pic=u;
   if(ex||!/(^|\.)grugdigital\.com$/.test(location.hostname)||navigator.webdriver)return;
@@ -961,7 +964,7 @@ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){
 function file(c){return c.skin?KIT.png(c.skin):new Promise(function(ok){c.toBlob(ok,'image/png');});}
 function png(r){   // r: 64 or 128, or as picked
   if(!now||!now.base)return;r=r||res;var c=skinNow(r),name=(now.name||'roblox').replace(/[^A-Za-z0-9_]+/g,'')+'-minecraft-'+(arms==='slim'?'thin':'standard')+'-'+(r===128?'16x':'8x')+'.png';
-  VISIT.dl++;VISIT.res=r;$('got').classList.add('done');
+  VISIT.dl++;VISIT.res=r;pick('dl',r===128?'skin16':'skin8');$('got').classList.add('done');
   file(c).then(function(b){
     var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;B.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},9000);GrugAfterSkin();});   // /skins/after.js
 }
@@ -973,7 +976,7 @@ $('join').onclick=function(){png();};
 var due=0;
 function keep(){clearTimeout(due);due=setTimeout(save,250);}
 function save(){
-  clearTimeout(due);due=0;var c=skinNow(),thin=arms==='slim';
+  clearTimeout(due);due=0;pick('look',now.head,arms,res,now.own);var c=skinNow(),thin=arms==='slim';
   var url=function(c){return file(c).then(function(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result);};r.onerror=no;r.readAsDataURL(b);});});};
   return Promise.all([url(c),url(skinNow(res===128?64:128))]).then(function(u){
     localStorage.setItem('grug.myskin.v1',JSON.stringify({v:1,png:u[0],slim:thin,at:Date.now(),other:u[1]}));
@@ -1030,7 +1033,7 @@ function mySkin(){
   try{
     var o=JSON.parse(localStorage.getItem('grug.myskin.v1')),F={};[o.other,o.png].forEach(function(u){var m=/^data:image\/png;base64,([A-Za-z0-9+\/=]{60,400000})$/.exec(u);if(!m)return;var b=Uint8Array.from(atob(m[1]),function(c){return c.charCodeAt(0);}),w=b[18]<<8|b[19];if(w===64||w===128)F[w]=Promise.resolve(new Blob([b],{type:'image/png'}));});
     if(F[128]&&!F[64])F[64]=half(o.png);var L=[64,128].filter(function(w){return F[w];});if(!L.length)return null;
-    return{sizes:L,download:function(r){var w=F[r]?r:L[0];VISIT.dl++;VISIT.res=w;F[w].then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='minecraft-skin-'+(o.slim?'thin':'standard')+'-'+(w===128?'16x':'8x')+'.png';B.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},9000);GrugAfterSkin();});}};}catch(e){return null;}
+    return{sizes:L,download:function(r){var w=F[r]?r:L[0];VISIT.dl++;VISIT.res=w;pick('dl',w===128?'skin16':'skin8');F[w].then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='minecraft-skin-'+(o.slim?'thin':'standard')+'-'+(w===128?'16x':'8x')+'.png';B.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},9000);GrugAfterSkin();});}};}catch(e){return null;}
 }
 function where(p){var q=new URLSearchParams(location.search);q.delete('step');if(STEP[p])q.set('step',STEP[p]);q=q.toString();return location.pathname+(q?'?'+q:'')+location.hash;}
 function go(p){
@@ -1041,7 +1044,7 @@ function go(p){
   show(p);
 }
 function show(p,quick){
-  if(p===part)return;var to=PARTS.indexOf(p),side=to>PARTS.indexOf(part)?-1:1,D=document.querySelector('.deck'),S=$('strip'),was=part;part=p;B.dataset.part=p;clearTimeout(show.t);
+  if(p===part)return;var to=PARTS.indexOf(p),side=to>PARTS.indexOf(part)?-1:1,D=document.querySelector('.deck'),S=$('strip'),was=part;part=p;B.dataset.part=p;pick('step',STEP[p]);clearTimeout(show.t);
   if(more.on)more(false,true);if(quick)D.classList.add('now');S.classList.add('sw');S.inert=p!=='skin';B.classList.toggle('is-off',p!=='skin');
   PARTS.slice(1).forEach(function(n){var x=$('p-'+n);x.inert=n!==p;x.classList.toggle('is-on',n===p);x.classList.toggle('is-past',PARTS.indexOf(n)<to);});
   if(quick){void D.offsetWidth;D.classList.remove('now');}

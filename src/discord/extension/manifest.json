@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Grug Dashboard",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Turns the Grug Digital notes in the staff's Discord channel into an analytics dashboard. Reads only that channel; nothing leaves the browser.",
   "permissions": [
     "storage",
