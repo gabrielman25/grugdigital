@@ -1,0 +1,2 @@
+import { make, hand } from './make.js';
+self.onmessage = async e => { const { id, ...q } = e.data; try { const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r; }, [kit, sky] = await Promise.all([get(q.kit).then(r => r.arrayBuffer()), get(q.sky).then(r => r.blob())]), d = await make({ ...q, kit, sky }); self.postMessage({ id, d }, hand(d)); } catch (x) { self.postMessage({ id, err: String(x?.message || x) }); } };
