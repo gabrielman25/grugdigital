@@ -20,7 +20,7 @@ import { PATCHES } from '../experimental/heads/prints.js';
 import { Skin } from '../experimental/heads/core.js';
 import { hex, light, chroma, hue, far, shift, rng } from '../experimental/heads/color.js';
 import { pictures, SETS } from './head3d.js';
-let ART = null;   // heads/head/catalog.js, once it is there: import * as ART from it
+import * as ART from '../experimental/heads/head/catalog.js';
 
 /* ---------- the parts ----------
    keys: the settings that belong to it (the first is the design). main: the color that a color button changes. off: what takes it off */
