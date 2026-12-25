@@ -52,6 +52,11 @@ var ARMOR_SLOT = function (id) {
   return { t: ['armor'], by: m[1] === 'turtle' ? 'Turtle shell' : (m[1] === 'golden' ? 'Gold' : m[1].charAt(0).toUpperCase() + m[1].slice(1)) + ' ' + m[2] + (m[1] === 'copper' ? ', from 1.21.9' : '') };
 };
 
+/* the game's sixteen beds, by the color of their wool: 'beds/light_blue'. The 3D bed is only drawn from 1.21.4 on; before that it is the game's own shape with the bed's picture on it */
+var BED_SLOT = function (id) {
+  return /^(white|orange|magenta|light_blue|yellow|lime|pink|gray|light_gray|cyan|purple|blue|brown|green|red|black)$/.test(id) ? { t: ['bed'], by: id.charAt(0).toUpperCase() + id.slice(1).replace('_', ' ') + ' bed, 3D from 1.21.4' } : null;
+};
+
 var PAINTING_SLOT = function (id) {   // the game's paintings, by size. The same list is in src/minecraft/painting-maker/gen/canvases.js
   var size = { '1 x 1': 'kebab aztec alban aztec2 bomb plant wasteland', '1 x 2': 'wanderer graham', '2 x 1': 'pool courbet sea sunset creebet', '2 x 2': 'match bust stage void skull_and_roses wither', '4 x 2': 'fighters', '4 x 3': 'skeleton donkey_kong', '4 x 4': 'pointer pigscene burning_skull' };
   var known = { alban: 'Albanian', aztec2: 'Aztec 2', bomb: 'Target', sea: 'Seaside', skull_and_roses: 'Roses', skeleton: 'Mortal Coil', donkey_kong: 'Kong', burning_skull: 'Skull' };
@@ -106,10 +111,11 @@ var CATS = [
     // The wolf armor that goes with one is kept as the wolf armor maker's own thing, wolf-armor/wolf_armor
     { id: 'horse-armor', slug: 'horse-armor', name: 'Horse armor', by: '30 designs, 20 colors', icon: ['chess_knight', 'shield'], ready: true, pic: ['horse-armor.webp', 800, 460, 'A horse in black and orange dragon armor and a horse in gold armor'], editor: '/static/pack-shack/horse-armor/', editions: ['java'], slot: function (id) { return /^(leather|iron|gold|diamond)$/.test(id) ? { t: ['horse-armor'], by: id.charAt(0).toUpperCase() + id.slice(1) + ' horse armor' } : null; }, pieces: [['horse-armor', 'Horse armor', 'chess_knight', 'Horse armor']] }] },
 
-  { id: 'home', slug: 'home', name: 'Home', by: 'paintings, beds, shulker boxes', accent: 'pink', icon: ['house'], pattern: 'tile', makers: [
+  { id: 'home', slug: 'home', name: 'Home', act: ['Make a bed', 'or your own paintings'], by: 'beds and paintings', accent: 'pink', icon: ['house'], pattern: 'tile', pic: ['home.webp', 1120, 620, 'A red and gold bed with a canopy, and a framed autumn forest'], makers: [
     // src/minecraft/painting-maker/. Kept by the game's painting they take the place of ('paintings/kebab'), and paintings/back: the one back all of them share
     { id: 'paintings', slug: 'paintings', name: 'Paintings', by: 'your pictures in your own frames', act: ['Make a painting', 'your own pictures, in your own frames'], icon: ['image'], ready: true, pic: ['paintings.webp', 1120, 620, 'A framed laundromat, a framed orc and a framed autumn forest'], editor: '/static/pack-shack/paintings/', editions: ['java'], slot: PAINTING_SLOT, pieces: [['painting', 'Painting', 'image', 'Painting'], ['back', 'Back and sides', 'image', 'Back and sides']] },
-    { id: 'beds', slug: 'beds', name: 'Beds', icon: ['moon'], pieces: ['Red', 'Blue', 'White', 'Black'].map(function (c) { return [c.toLowerCase(), c, 'moon', c + ' bed']; }) },
+    // src/minecraft/bed-maker/. Kept by the game's bed they take the place of. Right from 1.20.1 on. A shape of our own, but free pack only for now, so not in GAME_FILES
+    { id: 'beds', slug: 'beds', name: 'Beds', by: 'your own 3D beds', act: ['Make a bed', 'your own, in 3D'], icon: ['moon'], ready: true, pic: ['beds.webp', 1120, 620, 'A green bed with a teal and gold blanket, a sailor bed with an anchor and a pink candy bed'], editor: '/static/pack-shack/beds/', editions: ['java'], slot: BED_SLOT, pieces: [['bed', 'Bed', 'moon', 'Bed']] },
     { id: 'shulkers', slug: 'shulker-boxes', name: 'Shulker boxes', icon: ['box'], pieces: ['Purple', 'Red', 'White', 'Black'].map(function (c) { return [c.toLowerCase(), c, 'box', c + ' shulker box']; }) }] },
 
   { id: 'sound', slug: 'sound', name: 'Sound', by: 'music discs and game sounds', accent: 'pink', icon: ['note_double'], pattern: 'wave', makers: [

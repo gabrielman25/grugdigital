@@ -10,4 +10,5 @@ Flint and steel | /pack-shack/fire-wands/wand-maker/ | flint-and-steel.webp
 Wolf armor | /pack-shack/animals/wolf-armor/ | wolf-armor.webp
 # Horse armor waits here until its page works: put its picture in the folder, take the # off the next line, run the script
 # Horse armor | /pack-shack/animals/horse-armor/ | horse-armor.webp
+Beds | /pack-shack/home/beds/ | beds.webp
 Paintings | /pack-shack/home/paintings/ | paintings.webp

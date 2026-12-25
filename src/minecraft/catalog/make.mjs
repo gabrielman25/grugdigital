@@ -1,5 +1,5 @@
 // The finished designs people pick from before a maker opens: their pictures, and the settings the maker starts with. Read README.md first.
-//   node make.mjs [list]  writes catalog.json here, and static/pack-shack/catalog/. A list's name (tools, pets, cats, wolf-armor, shields, armor, trims, wands, headpieces, horse-armor): only that one. Needs Python with Pillow, and nothing to install.
+//   node make.mjs [list]  writes catalog.json here, and static/pack-shack/catalog/. A list's name (tools, pets, cats, wolf-armor, shields, armor, trims, wands, headpieces, horse-armor, beds): only that one. Needs Python with Pillow, and nothing to install.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { registerHooks } from 'node:module'; import { Worker, isMainThread, parentPort } from 'node:worker_threads'; import { fileURLToPath } from 'node:url';
 // the makers' own code, run as it is: their one library here is an unzipper, and Node has one
 registerHooks({ resolve: (s, c, next) => s === 'fflate' ? { shortCircuit: true, url: 'data:text/javascript,import z from "node:zlib"; export const unzlibSync = b => new Uint8Array(z.inflateSync(b)), zlibSync = (b, o) => new Uint8Array(z.deflateSync(b, o))' } : next(s, c), load: (u, c, next) => next(u, u.endsWith('.json') ? { ...c, importAttributes: { type: 'json' } } : c) });
@@ -45,8 +45,9 @@ const HOLD = {}, HELD = ['tools', 'shields'];   // HELD: the lists whose things 
 
 if (!isMainThread) {
   const { picture } = await import('../tool-maker/page/picture.js'), { LOOK, clean } = await import('../tool-maker/page/items.js');
-  const P = await import('./pose.js'), { POSES } = await import('./poses.js'), A = await import('./armor-pose.js'), G = await import('../armor-maker/gen/index.js'), F = await import('./wand-pose.js'), D = await import('./head-pose.js'), R = await import('./horse-pose.js');
-  parentPort.on('message', ({ id, t, start, pose: [role, n, mirror], armor, trim, color, wand, head, horse }) => {
+  const P = await import('./pose.js'), { POSES } = await import('./poses.js'), A = await import('./armor-pose.js'), G = await import('../armor-maker/gen/index.js'), F = await import('./wand-pose.js'), D = await import('./head-pose.js'), R = await import('./horse-pose.js'), S = await import('./bed-pose.js');
+  parentPort.on('message', ({ id, t, start, pose: [role, n, mirror], armor, trim, color, wand, head, horse, bed }) => {
+    if (bed) return parentPort.postMessage({ id, tool: S.shoot(bed, n) });
     if (horse) return parentPort.postMessage({ id, tool: R.shoot(horse, n, mirror) });
     if (head) return parentPort.postMessage({ id, tool: D.shoot(D.headpiece(head), n, mirror) });
     if (wand) return parentPort.postMessage({ id, tool: F.shoot(F.wand(wand), n, mirror) });
@@ -81,7 +82,10 @@ if (!isMainThread) {
   // horse armor: every finished design of the horse armor maker, on the horse of horse-pose.js
   const Q = await import('../horse-armor-maker/page/items.js'), qf = await import('../horse-armor-maker/page/facts.js'), { POSES: STANDS } = await import('./horse-pose.js'), nthQ = {};
   LIST['horse-armor'] = { groups: qf.TYPES, styles: qf.PATTERNS, suggest: qf.SUGGEST, items: Q.finished.map(({ id, code, name }) => { const f = qf.horseFacts(code), i = nthQ[f.g] = (nthQ[f.g] ?? qf.TYPES.findIndex(t => t[0] === f.g) - 1) + 1; if (!only || only === 'horse-armor') jobs.push({ id: 'horse-armor/' + id, horse: code, pose: ['', i % STANDS.length, (i + (i / STANDS.length | 0)) % 2 === 1] }); return { id, name, ...f }; }) };
-  if (only && only !== 'tools') jobs.splice(0, jobs.length, ...jobs.filter(j => j.armor || j.wand || j.head || j.horse));
+  // beds: every finished design of the bed maker, by itself, from one of the sides in bed-pose.js
+  const B = await import('../bed-maker/page/items.js'), bf = await import('../bed-maker/page/facts.js'), { POSES: SIDES } = await import('./bed-pose.js'), nthB = {};
+  LIST.beds = { groups: bf.TYPES, styles: bf.FRAME, suggest: bf.SUGGEST, items: B.finished.map(({ id, name, theme }) => { const it = B.ready(id), i = nthB[theme] = (nthB[theme] ?? bf.TYPES.findIndex(t => t[0] === theme) - 1) + 1; if (!only || only === 'beds') jobs.push({ id: 'beds/' + id, bed: it, pose: ['', i % SIDES.length] }); return { id, name, ...bf.bedFacts(it, theme) }; }) };
+  if (only && only !== 'tools') jobs.splice(0, jobs.length, ...jobs.filter(j => j.armor || j.wand || j.head || j.horse || j.bed));
   const left = jobs.slice(); let n = jobs.length;
   if (n) await new Promise((ok, no) => { for (let i = 0; i < os.cpus().length; i++) { const w = new Worker(fileURLToPath(import.meta.url)); w.on('error', no); w.on('message', m => { if (m) { const f = m.id.replace('/', '__'); if (m.px) COLORS[f] = colors(m.px); put(f, m.tool); if (m.figure) put(f + '__figure', m.figure); if (!--n) ok(); } left.length ? w.postMessage(left.shift()) : w.terminate(); }); } });
 
@@ -102,7 +106,7 @@ if (!isMainThread) {
   // what the filters go by: the tags (tags.json, by hand) and the colors. A suit's are its own, not those of the tiger that wears it
   const SUIT = Object.fromEntries(W.armors().colors.map(c => [c.id, c.swatch[0]]));
   for (const [k, l] of Object.entries(LIST)) for (const it of l.items) {
-    if (['armor', 'trims', 'wands', 'headpieces', 'horse-armor'].includes(k) || k === 'tools' && !COLORS[`${k}__${it.id}`]) continue;   // it has them, or it was not made this time
+    if (['armor', 'trims', 'wands', 'headpieces', 'horse-armor', 'beds'].includes(k) || k === 'tools' && !COLORS[`${k}__${it.id}`]) continue;   // it has them, or it was not made this time
     if (k === 'pets' && it.tags?.includes('elements')) continue;   // the same: facts.js in the pet maker
     const p = it.id.split('.'); Object.assign(it, k === 'wolf-armor' ? { g: p[0], hex: SUIT[p[1]].toLowerCase(), tags: [p[2], p[1]] } : COLORS[`${k}__${it.id}`], HELD.includes(k) ? {} : k === 'wolf-armor' ? { colors: [ARMOR[p[1]]] } : (c => ({ hex: PAINT[c[0]], colors: c }))([COAT[p[1]], ALSO[p[1] + '.' + p[2]]].join(' ').trim().split(' ')));
     const t = TAGS[k]?.items[k === 'tools' ? p[1] : k === 'shields' ? it.id : k === 'pets' ? p[0] + '.' + p[2] : it.coat]; if (t) it.tags = t; else if (!it.tags) console.log('no tags:', k, it.id);
