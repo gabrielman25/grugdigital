@@ -28,7 +28,8 @@ function read(o) {
 const blend = (A, B, k) => ({ r: mixed(A.r, B.r, k), az: A.az + near(B.az - A.az) * k, y: mixed(A.y, B.y, k), yaw: A.yaw + near(B.yaw - A.yaw) * k, up: mixed(A.up, B.up, k), s: A.s.map((v, i) => mixed(v, B.s[i], k)) });
 function ground(r, az) { const Y = L.y, i = Math.min(18.99, r), k = (near(az) / TAU + 1) % 1 * 48, a = Math.floor(i), b = Math.floor(k), at = (x, y) => Y[x * 48 + y % 48], u = i - a, v = k - b; return mixed(mixed(at(a, b), at(a, b + 1), v), mixed(at(a + 1, b), at(a + 1, b + 1), v), u); }
 /* ---- drawing ---- */
-function size() { const w = innerWidth, h = box.clientHeight || innerHeight, k = Math.min(devicePixelRatio || 1, phone ? 1.6 : 1.5) * q, X = Math.max(2, Math.round(w * k)), Y = Math.max(2, Math.round(h * k)); if (c.width !== X || c.height !== Y) { c.width = X; c.height = Y; return true; } return false; }
+// how large the canvas is to be. Setting that empties it, so it only happens right before a new picture goes in (now): between the two it would be black
+function size(now) { const w = innerWidth, h = box.clientHeight || innerHeight, k = Math.min(devicePixelRatio || 1, phone ? 1.6 : 1.5) * q, X = Math.max(2, Math.round(w * k)), Y = Math.max(2, Math.round(h * k)); if (c.width === X && c.height === Y) return false; if (now) { c.width = X; c.height = Y; } return true; }
 function look(t) {   // where to look from now; false: nothing has moved
   const o = seer && seer(); if (!o) return false; if (o.stay) return false; const to = read(o); if (o.key !== key) { if (cam && key !== null) { from = cam; t0 = t; } key = o.key; }
   const k = from ? Math.min(1, (t - t0) / (calm ? 1 : span)) : 1; if (k >= 1) from = null; cam = from ? blend(from, to, soft(k)) : to; if (!from) span = 800;
@@ -36,7 +37,7 @@ function look(t) {   // where to look from now; false: nothing has moved
 }
 /* drawn less sharply on a device that can't keep up. A picture is ready once its fence is through: with two on their way no more are asked for, so the rest of the page never waits behind them */
 const fences = []; let beat = 0;   // beat: when the page last had a moment, so that its own long work isn't held against the land
-function lag(n) { slow = Math.max(0, slow + n); if (slow > 24) { slow = 0; if (q > .4) { q = Math.max(.4, q * .8); size(); } } }
+function lag(n) { slow = Math.max(0, slow + n); if (slow > 24) { slow = 0; if (q > .4) { q = Math.max(.4, q * .8); } } }
 function free(t) {
   while (fences.length) { const [f, at] = fences[0], done = g.clientWaitSync(f, 0, 0) !== g.TIMEOUT_EXPIRED; if (!done && t - at < 4000) break; const took = t - at; g.deleteSync(f); fences.shift(); if (took > 60 && t - beat < 60) lag(took > 200 ? 13 : took > 110 ? 5 : 1); }
   return fences.length < 2;
@@ -44,7 +45,7 @@ function free(t) {
 function paint(t, must) {
   if (!L || resting || dead || D.hidden) return; const moved = look(t), big = size(), id = cam && JSON.stringify([cam.r, cam.az, cam.y, cam.yaw, cam.up, cam.s].flat().map(v => +v.toFixed(5))) + who.toFixed(2) + whoWas, dt = t - before; before = t; if (!cam) return;
   const wind = !calm && q > .6 && t - painted > 40 && !(phone && slow > 4); if (!must && !big && !(moved && id !== last) && !wind) return;
-  if (!must && !free(t)) return;
+  if (!must && !free(t)) return; if (big) size(true);
   if (dt < 200 && painted > t - 200) lag(dt > 27 ? 1 : -.5);
   last = id; painted = t; S.time = t / 1000 % 1000; const { r, az, y, yaw, up, s } = cam, e = [Math.sin(az) * r, Math.max(y, ground(r, az) + .3), Math.cos(az) * r]; S.paint(L, c.width, c.height, camera({ e, yaw, pitch: up, s }));
   const f = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); if (f) { fences.push([f, t]); g.flush(); }
@@ -58,7 +59,7 @@ async function lay(d) {   // onto the graphics card, a little in each frame
 }
 function keep(id) { try { sessionStorage.setItem('grug.land.v1', JSON.stringify(id)); } catch { } }
 async function first() {
-  const d = await order(PICK.world, PICK.seed); L = await lay(d); whoWas = ''; keep(L.id); size(); api.on = true; H.classList.add('landed'); while (!painted) { await frame(); paint(performance.now(), true); } await frame(); box.prepend(c); loop(); if (!phone) setTimeout(ahead, 4000);
+  const d = await order(PICK.world, PICK.seed); L = await lay(d); whoWas = ''; keep(L.id); size(true); api.on = true; H.classList.add('landed'); while (!painted) { await frame(); paint(performance.now(), true); } await frame(); box.prepend(c); loop(); if (!phone) setTimeout(ahead, 4000);
 }
 /* the next one is made ahead of time, when the page is quiet, with ground and rocks fresh from the generator. On a phone only once somebody has asked for one, and never on a small device: there it is made when it is asked for, from the kits */
 const ORDER = ['valley', 'forest', 'autumn', 'peaks', 'cliffs', 'mesas', 'moonwood', 'crystals', 'lava'];
