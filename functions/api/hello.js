@@ -17,6 +17,11 @@
      December 2026): `path` (the parts of Skins in order, each skin and cape, and where on the site they went next),
      `skins` (the skins they opened), `adHits` (the itch.io ads they clicked, by page name) and `servers` (servers whose
      Website, Discord or IP they took). Each is checked against a shape and shown as links where it can be; `follow` can also be 'itch'.
+   - { picks: { id, part, from, device, arms, res, skins, head, pet, sword, shield, steps, dl } }: what a visitor of /skins/ chose
+     (/skins/picks.js; the owner's call, December 24, 2026, in place of the two questions). It holds no username, device tag, picture or
+     address, and any that are sent are dropped. Values are checked by shape and length, not against a list, so a new hat or
+     animal needs no change here: short ids of small letters, digits and dashes, numbers, and limits on how many. It is posted
+     a few seconds late, at a random moment, so it doesn't land right under the same visitor's visit note.
    - { plays: 'roblox' | 'minecraft' | 'both' }: the older message (the itch.io page's answer alone), still accepted.
    - { made: { user, id, res, avatar }, skin }: a skin made on /skins/ from a Roblox username (the owner's call, December 2026:
      so he can check each one and add good ones to the converter's Skins himself). `user` must have a Roblox username's
@@ -131,6 +136,38 @@ function visitCard(o) {
   return { title, description: L.join('\n') };
 }
 
+/* ---------- the picks: what people chose, with nobody's name ---------- */
+const ID = /^[a-z0-9][a-z0-9-]{0,31}$/, KEYOK = /^[a-z][a-z0-9]{0,15}$/, BY = { hand: 'by hand', random: 'Random', mixed: 'Random, then changed' }, STEPS = { skin: 'Skin', pet: 'Pet', sword: 'Sword', shield: 'Shield', finish: 'Finish' };
+const PARTS = ['pet', 'sword', 'shield'], idOf = v => typeof v === 'string' && ID.test(v) ? v : '';
+// a group of picks ({ hair: ['curly', 'hand'], animal: 'fox', wear: ['hat'], px: 16 }): at most 16, each an id, a number or a short list of ids
+function group(g) {
+  const o = {}; if (!g || typeof g !== 'object' || Array.isArray(g)) return null;
+  for (const k of Object.keys(g).slice(0, 16)) { const v = g[k]; if (!KEYOK.test(k)) continue; if (typeof v === 'number') o[k] = num(v, 999); else if (Array.isArray(v)) { const l = v.slice(0, 8).map(idOf); if (l[0]) o[k] = l.filter(Boolean); } else if (idOf(v)) o[k] = v; }
+  return Object.keys(o).length ? o : null;
+}
+function picksData(p) {
+  const o = { k: 'picks', id: /^[0-9a-f]{8}$/.test(p.id || '') ? p.id : '', part: Math.max(1, num(p.part, 20)), device: p.device === 'phone' ? 'phone' : 'desktop', from: p.from === 'itch' ? 'itch' : 'other', skins: num(p.skins, 99),
+    arms: p.arms === 'thin' || p.arms === 'standard' ? p.arms : '', res: p.res === 64 || p.res === 128 ? p.res : 0, head: group(p.head) };
+  for (const k of PARTS) o[k] = p[k] === 'skip' ? 'skip' : group(p[k]);
+  o.steps = [...new Set(Array.isArray(p.steps) ? p.steps : [])].filter(s => Object.hasOwn(STEPS, s)).slice(0, 5); o.dl = {}; for (const k of ['skin8', 'skin16', 'pack']) { const n = num(p.dl && p.dl[k], 99); if (n) o.dl[k] = n; }
+  return o;
+}
+function picksCard(o) {
+  const L = [], w = v => String(v).replace(/-/g, ' '), cap = x => x.replace(/^\w/, c => c.toUpperCase()), end = o.steps.includes('finish');
+  const says = (g, skip = []) => !g ? '' : g === 'skip' ? 'Skipped' : cap([...Object.keys(g).filter(k => k !== 'how'), ...(g.how ? ['how'] : [])].filter(k => !skip.includes(k) && (!Array.isArray(g[k]) || g[k].length)).map(k => k === 'px' ? 'x' + g[k] : k === 'how' ? (BY[g[k]] || '') : `${k} ${Array.isArray(g[k]) ? g[k].map(w).join(' + ') : w(g[k])}`).filter(Boolean).join(' \u00b7 ')).slice(0, 500);
+  const head = o.head && Object.keys(o.head).filter(k => Array.isArray(o.head[k])).map(k => `${k} ${w(o.head[k][0] || '')}${BY[o.head[k][1]] ? ` (${BY[o.head[k][1]]})` : ''}`);
+  L.push(line('\u{1F4F1}', 'Device', cap(o.device)));
+  L.push(line('\u{1F310}', 'From', o.from === 'itch' ? 'itch.io' : 'Somewhere else'));
+  L.push(line('\u{1F4AA}', 'Arms', o.arms ? cap(o.arms) + (o.res ? ` \u00b7 ${o.res === 128 ? 'x16' : 'x8'}` : '') : ''));
+  L.push(line('\u{1F642}', 'Face', head ? cap([o.head.tone === 'changed' ? 'skin tone changed' : 'own skin tone', ...head].join(', ')).slice(0, 700) : ''));
+  L.push(line('\u{1F43A}', 'Pet', says(o.pet)));
+  L.push(line('\u{1F5E1}\uFE0F', 'Sword or tool', says(o.sword)));
+  L.push(line('\u{1F6E1}\uFE0F', 'Shield', says(o.shield)));
+  L.push(line('\u{1F9ED}', 'Steps', o.steps.map(s => STEPS[s]).join(' \u2192 ')));
+  L.push(line('\u2B07\uFE0F', 'Downloads', [o.dl.skin8 && 'Skin x8', o.dl.skin16 && 'Skin x16', o.dl.pack && 'Pack'].filter(Boolean).join(', ')));
+  return { title: `\u{1F3A8} Picks \u00b7 ${end ? 'Finished' : o.steps.length ? 'Got to ' + STEPS[o.steps[o.steps.length - 1]] : 'Nothing yet'}${o.part > 1 ? ' \u00b7 update' : ''}`, description: L.join('\n') };
+}
+
 // the bust that comes with a visit (the converter's game frame takes it): a small JPEG, or nothing
 function picOf(pic) {
   const m = typeof pic === 'string' && /^data:image\/jpeg;base64,([A-Za-z0-9+/=]{200,80000})$/.exec(pic);
@@ -151,7 +188,7 @@ export async function onRequest({ request, env, waitUntil }) {
   try { d = await request.json(); } catch (e) { return done(400); }
   const hook = (env && env.DISCORD_WEBHOOK) || WEBHOOK;
   if (!hook || !/^https:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\//.test(hook)) return done();
-  let req;
+  let req, late = 0;
   if (d && d.visit && typeof d.visit === 'object') {
     // a visit: a card (embed) with the heading line as its title, the rest as its text, and the bust as its picture
     const o = visitData(d.visit), card = visitCard(o), pic = picOf(d.pic);
@@ -164,6 +201,10 @@ export async function onRequest({ request, env, waitUntil }) {
       form.append('files[0]', new Blob([pic], { type: 'image/jpeg' }), 'avatar.jpg');
       req = { method: 'POST', body: form };
     } else req = { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) };
+  } else if (d && d.picks && typeof d.picks === 'object') {
+    const o = picksData(d.picks); if (!o.id || !o.steps.length) return done(400);
+    req = { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'Roblox to Minecraft', embeds: [{ ...picksCard(o), color: 0x4fd8c4, footer: { text: footer(o) } }], allowed_mentions: { parse: [] } }) };
+    late = waitUntil ? 2000 + Math.random() * 13000 : 0;
   } else if (d && d.made && typeof d.made === 'object') {
     const png = pngOf(d.skin); if (!png) return done(400);
     const user = SEND_USERNAMES && typeof d.made.user === 'string' && /^[A-Za-z0-9_]{3,20}$/.test(d.made.user) ? d.made.user : '';
@@ -183,7 +224,7 @@ export async function onRequest({ request, env, waitUntil }) {
   } else if (d && PLAYS[d.plays]) {
     req = { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'Roblox to Minecraft', content: `New visitor from itch.io \u00b7 **${PLAYS[d.plays]}**`, allowed_mentions: { parse: [] } }) };
   } else return done(400);
-  const send = fetch(hook, req).catch(() => {});
+  const send = (late ? new Promise(ok => setTimeout(ok, late)) : Promise.resolve()).then(() => fetch(hook, req)).catch(() => {});
   if (waitUntil) waitUntil(send); else await send;
   return done();
 }

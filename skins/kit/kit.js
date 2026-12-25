@@ -20,6 +20,8 @@ window.GrugKit = (function () {
   var script = function (src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { s.remove(); no(new Error(src)); }; document.body.appendChild(s); }); };
 
   /* ---- the pack in this browser. Things of other makers in it are left alone ---- */
+  function pick() { try { (window.GrugPicks = window.GrugPicks || []).push([].slice.call(arguments)); } catch (e) {} }   // for /skins/picks.js: what they choose, counted without names
+  function on(p) { pick('next', p); beside(1); }   // a part's own Next, not Skip
   var held = null;   // no storage: at least until the page is closed
   function state() { var o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} o = o && typeof o === 'object' ? o : held || {}; ['items', 'buy'].forEach(function (k) { if (!o[k] || typeof o[k] !== 'object') o[k] = {}; }); return o; }
   function keep(o) { held = o; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
@@ -33,10 +35,10 @@ window.GrugKit = (function () {
   function pack() {
     window.PackShack = window.PackShack || {
       maker: 'tools', items: tools, item: function (k) { return state().items[k] || null; }, change: null,
-      put: function (next) { change(function (all) { Object.keys(next).forEach(function (k) { if (next[k]) all['tools/' + k] = next[k]; else delete all['tools/' + k]; }); }); },
+      put: function (next) { change(function (all) { Object.keys(next).forEach(function (k) { if (next[k]) all['tools/' + k] = next[k]; else delete all['tools/' + k]; }); }); Object.keys(next).forEach(function (k) { if (next[k]) pick('tool', 'tools/' + k); }); },
       picture: function (k, url) { var o = state(), it = o.items['tools/' + k]; if (it) { it.pic = url; keep(o); if (document.body.dataset.part === 'kit') pics(); } },
       remove: function (k) { change(function (all) { delete all['tools/' + k]; }); }, open: function () { host.go('kit'); }, close: function () {}, say: say,
-      flow: { back: function () { beside(-1); }, next: function () { beside(1); }, view: view, here: function () { return document.body.dataset.part === 'sword'; } }
+      flow: { back: function () { beside(-1); }, next: function () { on('sword'); }, view: view, here: function () { return document.body.dataset.part === 'sword'; } }
     };
   }
 
@@ -83,14 +85,14 @@ window.GrugKit = (function () {
   /* ---- the pet ---- */
   var pet = null;
   var petpart = function () { return maker().then(function () { return fetched('pet', 'dog', function (room) { return script('/skins/kit/pet.js').then(function () {
-    pet = GrugFlowPet.pets({ items: function () { return state().items; }, put: put, back: function () { beside(-1); }, next: function () { beside(1); }, home: function () { if (V()) V().home(); }, show: function (L) { if (now() === 'pet') set({ pet: L }); } });
+    pet = GrugFlowPet.pets({ items: function () { return state().items; }, put: put, back: function () { beside(-1); }, next: function () { on('pet'); }, home: function () { if (V()) V().home(); }, show: function (L) { if (now() === 'pet') set({ pet: L }); } });
     room.replaceChildren(pet.root); pet.draw();
   }); }); }); };
 
   /* ---- the shield ---- */
   var shield = null;
   var shieldpart = function () { return maker().then(function () { return fetched('shield', 'shield', function (room) { return script('/skins/kit/shield.js').then(function () {
-    shield = GrugFlowShield.shields({ items: function () { return state().items; }, put: put, back: function () { beside(-1); }, next: function () { beside(1); }, home: function () { if (V()) V().home(); },
+    shield = GrugFlowShield.shields({ items: function () { return state().items; }, put: put, back: function () { beside(-1); }, next: function () { on('shield'); }, home: function () { if (V()) V().home(); },
       show: function (L) { if (now() === 'shield') set({ shield: L, left: true }); },
       hold: function (o) { var v = V(); if (now() !== 'shield') return; if (!v) return flat(); v.shield.raised = o.raised; if (v.mode !== o.view) { v.mode = o.view; v.home(); } view.classList.remove('is-hand'); v.pad = shield.pad; v.dirty = true; } });
     room.replaceChildren(shield.root); shield.draw();
@@ -108,7 +110,7 @@ window.GrugKit = (function () {
     var done = function (ok) { busy = false; if (w) w.terminate(); words.textContent = was; b.removeAttribute('aria-busy'); var how = $('#k-how'); how.hidden = false; how.classList.toggle('is-bad', !ok); how.textContent = ok ? HOW : 'That didn\'t work. Try again.'; if (!ok) return; got.pack = 1; b.classList.add('is-done'); };
     var next = function () {   // all but the last hand over their part, and the last puts the pack together
       var t = teams.shift(); try { w = new Worker(t.src); } catch (e) { return done(false); } w.onerror = function () { done(false); };
-      w.onmessage = function (e) { var d = e.data; if (d.part) { more.push(d.part); w.terminate(); return next(); } if (d.zip) { dl((name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-pack') + '.zip', new Blob([d.zip], { type: 'application/zip' })); return done(true); } if (d.err) { console.error(d.err); done(false); } };
+      w.onmessage = function (e) { var d = e.data; if (d.part) { more.push(d.part); w.terminate(); return next(); } if (d.zip) { pick('dl', 'pack'); dl((name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-pack') + '.zip', new Blob([d.zip], { type: 'application/zip' })); return done(true); } if (d.err) { console.error(d.err); done(false); } };
       w.postMessage({ n: 1, job: teams.length ? 'part' : 'pack', list: t.list.map(function (k) { return { key: k.split('/')[1], item: items[k] }; }), name: name, format: g.format, version: g.v, more: more });
     };
     b.setAttribute('aria-busy', 'true'); words.textContent = 'Making it'; next();
@@ -152,7 +154,7 @@ window.GrugKit = (function () {
   };
   return {
     /* h: { go(part), way: [[part, word]], skin() }  skin(): null, or { sizes: [64, 128], download(size) } */
-    start: function (h) { host = h; }, open: function (p, glide) { return PART[p].open(glide); },   // glide: from another part, not from the skin
+    start: function (h) { host = h; pick('things', function () { return state().items; }); }, open: function (p, glide) { return PART[p].open(glide); },   // glide: from another part, not from the skin
     load: function () { return Object.keys(PART).reduce(function (q, p) { return q.then(PART[p].load); }, Promise.resolve()); }   // one after the other
   };
 })();

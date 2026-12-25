@@ -129,16 +129,17 @@
     var now = Date.now(), from = view.range === 'all' ? 0 : now - (+view.range) * 864e5;
     var all = Object.keys(notes).map(function (k) { return notes[k]; }).filter(function (r) { return r.ts >= from; });
     // a visit's updates carry everything so far: keep the last note of each visit
-    var visits = {}, skins = [];
+    var visits = {}, skins = [], picks = {};
     all.forEach(function (r) {
       if (r.k === 'skin') { if (view.page !== 'converter') skins.push(r); return; }
+      if (r.k === 'picks') { if (view.page !== 'converter' && (!picks[r.id] || picks[r.id].part < r.part)) picks[r.id] = r; return; }   // the same: the last note of a page view has everything
       if (view.page !== 'all' && r.page !== view.page) return;
       var key = r.tag && r.n ? r.page + '|' + r.tag + '|' + r.n : r.mid;
       if (!visits[key] || visits[key].ts < r.ts) visits[key] = r;
     });
     var v = Object.keys(visits).map(function (k) { return visits[k]; }).sort(function (a, b) { return b.ts - a.ts; });
     skins.sort(function (a, b) { return b.ts - a.ts; });
-    return { visits: v, skins: skins, from: from };
+    return { visits: v, skins: skins, picks: Object.keys(picks).map(function (k) { return picks[k]; }), from: from };
   }
   var count = function (arr, fn) { var m = {}; arr.forEach(function (x) { [].concat(fn(x) || []).forEach(function (k) { if (k !== '' && k != null) m[k] = (m[k] || 0) + 1; }); }); return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1] || (a[0] < b[0] ? -1 : 1); }); };
   var median = function (a) { if (!a.length) return 0; var s = a.slice().sort(function (x, y) { return x - y; }), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
@@ -295,6 +296,35 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   var when = function (ts) { var d = new Date(ts); return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
   var PATHW = { skins: 'Skins', editor: 'Editor', servers: 'Servers', capes: 'Capes', faq: 'FAQ', skin: 'a skin' };
 
+  /* what people picked in the converter (/skins/): how many reached each step and stopped there, then a list for each choice */
+  function picked(K) {
+    var n = K.length, w = function (v) { v = String(v).replace(/-/g, ' '); return v.charAt(0).toUpperCase() + v.slice(1); };
+    var has = function (s) { return K.filter(function (p) { return p.steps.indexOf(s) >= 0; }).length; };
+    var card = function (title, note, body, cls) { return '<div class="card' + (cls || '') + '"><h2>' + title + (note ? ' <span>' + note + '</span>' : '') + '</h2>' + body + '</div>'; };
+    var top = function (L, f) { return bars(count(L, f).map(function (r) { return [w(r[0]), r[1]]; }), { total: L.length, showPct: true, max: 12 }); };
+    var sub = function (t) { return '<h2 style="margin-top:1rem">' + t + '</h2>'; };
+    if (!n) return card('What people pick', 'skin converter', '<div class="empty">Nothing yet</div>', ' w12');
+    var NAMES = [['skin', 'Made a skin'], ['pet', 'Pet'], ['sword', 'Sword or tool'], ['shield', 'Shield'], ['finish', 'Finish']];
+    var stops = NAMES.slice(0, 4).map(function (s) { return [s[1], K.filter(function (p) { return p.steps[p.steps.length - 1] === s[0]; }).length]; });
+    var made = function (k) { return K.filter(function (p) { return p[k] && p[k] !== 'skip'; }); }, skipped = function (k) { return K.filter(function (p) { return p[k] === 'skip'; }).length; };
+    var heads = K.filter(function (p) { return p.head; }), pet = made('pet'), sword = made('sword'), shield = made('shield'), of = function (L, k) { return plural(L.length, 'made').replace('mades', 'made') + ', ' + skipped(k) + ' skipped'; };
+    var g = function (k, f) { return function (p) { return p[k][f]; }; }, hd = function (f) { return function (p) { return (p.head[f] || [])[0]; }; };
+    var how = { hand: 'By hand', random: 'Random', mixed: 'Random, then changed', came: 'Left as it came' }, byHow = function (L, f) { return bars(count(L, f).map(function (r) { return [how[r[0]] || r[0], r[1]]; }), { total: L.length, showPct: true }); };
+    var FACE = ['hair', 'color', 'eyes', 'mouth', 'hat', 'glasses', 'neck'], FN = { hair: 'Hair', color: 'Hair color', eyes: 'Eyes', mouth: 'Mouth', hat: 'Hat', glasses: 'Glasses', neck: 'Necklace' };
+    var touched = FACE.map(function (f) { return [FN[f], heads.filter(function (p) { return p.head[f] && p.head[f][1] === 'hand'; }).length]; }).concat([['Skin tone', heads.filter(function (p) { return p.head.tone === 'changed'; }).length]]).filter(function (r) { return r[1]; }).sort(function (a, b) { return b[1] - a[1]; });
+    var got = [['Skin, 8x', 'skin8'], ['Skin, 16x', 'skin16'], ['Pack', 'pack']].map(function (d) { return [d[0], K.filter(function (p) { return p.dl[d[1]]; }).length]; });
+    return card('How far they got', 'skin converter, ' + plural(n, 'person').replace('persons', 'people'), bars(NAMES.map(function (s) { return [s[1], has(s[0])]; }), { total: n, showPct: true, ramp: ['#84b9f3', '#519ced', '#338ced', '#2370cd', '#1757ac'] }) + sub('Downloaded') + bars(got, { total: n, showPct: true })) +
+      card('Where they stopped', '', bars(stops, { total: n, showPct: true }) + sub('Came from itch.io') + bars(count(K, function (p) { return p.from; }).map(function (r) { return [r[0] === 'itch' ? 'itch.io' : 'Somewhere else', r[1]]; }), { total: n, showPct: true })) +
+      card('Arms', '', top(K.filter(function (p) { return p.arms; }), function (p) { return p.arms; }) + sub('Size') + bars(count(K.filter(function (p) { return p.res; }), function (p) { return p.res === 128 ? '16x' : '8x'; }), { total: heads.length, showPct: true }) + sub('Changed by hand') + bars(touched, { total: heads.length, showPct: true })) +
+      FACE.map(function (f) { return card(FN[f], '', top(heads.filter(hd(f)), hd(f))); }).join('') +
+      card('Pets', of(pet, 'pet'), top(pet, g('pet', 'animal')) + sub('Color') + top(pet, g('pet', 'color')) + sub('Pattern') + top(pet, g('pet', 'pattern'))) +
+      card('Pet clothes', '', top(pet, g('pet', 'wear')) + sub('Armor') + top(pet, function (p) { return p.pet.armor || 'none'; }) + sub('How') + byHow(pet, g('pet', 'how'))) +
+      card('Swords and tools', of(sword, 'sword'), top(sword, g('sword', 'design')) + sub('Kind') + top(sword, g('sword', 'kind')) + sub('How') + byHow(sword, g('sword', 'how'))) +
+      card('Blade', '', top(sword, g('sword', 'blade')) + sub('Metal') + top(sword, g('sword', 'metal')) + sub('Effect') + top(sword, g('sword', 'effect'))) +
+      card('Shields', of(shield, 'shield'), top(shield, g('shield', 'design')) + sub('Kind') + top(shield, g('shield', 'family')) + sub('How') + byHow(shield, g('shield', 'how'))) +
+      card('Shield emblem', '', top(shield, g('shield', 'emblem')) + sub('Frame') + top(shield, g('shield', 'frame')) + sub('Color') + top(shield, g('shield', 'color')));
+  }
+
   function draw() {
     var d = visible(), V = d.visits, S = d.skins, n = V.length;
     var made = V.filter(function (v) { return v.pick; }).length, dl = V.reduce(function (a, v) { return a + v.dl; }, 0);
@@ -322,6 +352,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
           [['Visits', n], ['Devices', Object.keys(tags).length], ['Skins made', S.length], ['Skin downloads', dl], ['Went to the game', pct(game, n)], ['Median time', med ? med + ' min' : '<1 min']]
             .map(function (k) { return '<div class="kpi"><b>' + esc(k[1]) + '</b><span>' + k[0] + '</span></div>'; }).join('') + '</div>' +
         '<div class="card w12"><h2>Visits <span>' + (view.range === '1' ? 'by hour' : 'by day') + '</span></h2>' + columns(V, d.from) + '</div>' +
+        (view.page === 'converter' ? '' : picked(d.picks)) +
         '<div class="card"><h2>Where they came from</h2>' + bars(count(V, function (v) { return v.from; }).map(function (r) { return [fromW[r[0]] || r[0], r[1]]; }), { total: n, showPct: true }) + '</div>' +
         '<div class="card"><h2>Why they came <span>itch.io survey</span></h2>' + bars(count(V, function (v) { return v.survey; }).map(function (r) { return [survey[r[0]], r[1]]; }), { total: V.filter(function (v) { return v.survey.length; }).length, showPct: true }) + '</div>' +
         '<div class="card"><h2>What they play</h2>' + bars(count(V, function (v) { return v.plays; }).map(function (r) { return [plays[r[0]], r[1]]; }), { total: V.filter(function (v) { return v.plays; }).length, showPct: true }) +

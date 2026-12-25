@@ -65,6 +65,25 @@
     return b;
   }
 
+  // what people picked in the converter: ids are checked by shape, so new hats and animals need no change here
+  var IDS = /^[a-z0-9][a-z0-9-]{0,31}$/, STEPS = ['skin', 'pet', 'sword', 'shield', 'finish'];
+  function group(g) {
+    var o = {}; if (!g || typeof g !== 'object' || Array.isArray(g)) return null;
+    Object.keys(g).slice(0, 16).forEach(function (k) {
+      var v = g[k]; if (!/^[a-z][a-z0-9]{0,15}$/.test(k)) return;
+      if (typeof v === 'number') o[k] = num(v, 999); else if (Array.isArray(v)) o[k] = v.filter(function (x) { return typeof x === 'string' && IDS.test(x); }).slice(0, 8); else if (typeof v === 'string' && IDS.test(v)) o[k] = v;
+    });
+    return o;
+  }
+  function picks(o) {
+    var b = { k: 'picks', id: /^[0-9a-f]{8}$/.test(o.id || '') ? o.id : '', part: Math.max(1, num(o.part, 50)), device: o.device === 'phone' ? 'phone' : 'desktop', from: o.from === 'itch' ? 'itch' : 'other', skins: num(o.skins, 99),
+      arms: o.arms === 'thin' || o.arms === 'standard' ? o.arms : '', res: o.res === 64 || o.res === 128 ? o.res : 0, head: group(o.head), dl: {} };
+    ['pet', 'sword', 'shield'].forEach(function (k) { b[k] = o[k] === 'skip' ? 'skip' : group(o[k]); });
+    b.steps = STEPS.filter(function (s) { return Array.isArray(o.steps) && o.steps.indexOf(s) >= 0; });
+    ['skin8', 'skin16', 'pack'].forEach(function (k) { var n = num(o.dl && o.dl[k], 99); if (n) b.dl[k] = n; });
+    return b.id ? b : null;
+  }
+
   // ---- the older emoji cards ----
   function oldVisit(title, desc) {
     var m = /^(?:\u{1F195}|\u{1F501})\s*(?:Update\s*·\s*)?(?:([A-Z][a-z]+-\d{3})|no tag)(?:\s*·\s*visit\s*(\d+))?(\s*·\s*Skins page)?/u.exec(clean(title));
@@ -161,6 +180,7 @@
       try {
         var j = JSON.parse(foot.slice(7, foot.lastIndexOf('}') + 1));
         if (j.k === 'visit') rec = tidy(j);
+        else if (j.k === 'picks') rec = picks(j);
         else if (j.k === 'skin') rec = { k: 'skin', user: NAME.test(j.user || '') ? j.user : '', id: /^\d{1,15}$/.test(String(j.id || '')) ? String(j.id) : '', from: j.from === 'item' ? 'item' : 'user', res: j.res === 128 ? 128 : 64, img: img || pics[pics.length - 1] || '' };
       } catch (e) { rec = null; }
     } else if (/Skin made on Skins/.test(title)) rec = oldSkin(desc, img || pics[pics.length - 1] || '');

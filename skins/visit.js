@@ -30,11 +30,12 @@ function rtmDbSet(k,v){var d=rtmDb();if(!Array.isArray(d.items))d.items=[];d[k]=
     else if(/youtube\.com|youtu\.be/.test(h))VISIT.follow.youtube=1;
     else if(/\/toolbox\//.test(h))VISIT.follow.tools=1;},true);
   document.addEventListener('click',function(e){var b=e.target.closest('.gs-server [data-copy]');if(b)visitServer(b.closest('.gs-server'),'ip');},true);
-  var from=function(){var h='';try{h=new URL(document.referrer).hostname.replace(/^www\./,'');}catch(e){}
+  var from=function(){try{if(new URLSearchParams(location.search).get('from')==='itch')return 'itch';}catch(e){}   // our itch.io pages' links say so
+    var h='';try{h=new URL(document.referrer).hostname.replace(/^www\./,'');}catch(e){}
     if(!h)return window.matchMedia&&matchMedia('(display-mode: standalone)').matches?'app':'direct';
     var L=[['itch',/(^|\.)itch\.(io|zone)$/],['youtube',/(^|\.)(youtube\.com|youtu\.be)$/],['google',/(^|\.)google\./],['bing',/(^|\.)bing\.com$/],['discord',/(^|\.)discord(app)?\.com$/],['roblox',/(^|\.)roblox\.com$/],['tiktok',/(^|\.)tiktok\.com$/],['reddit',/(^|\.)reddit\.com$/],['grug',/(^|\.)grugdigital\.(com|pages\.dev)$/]];
     for(var i=0;i<L.length;i++)if(L[i][1].test(h))return L[i][0];return 'other';};
-  var came=from();
+  var came=VISIT.came=from();
   // the device's tag: the converter's (grug.rtm.tag); its words are TAG_WORDS there and in /api/hello
   var W=['Otter','Panda','Fox','Koala','Tiger','Llama','Moose','Gecko','Falcon','Badger','Walrus','Penguin','Rabbit','Turtle','Dolphin','Parrot','Beaver','Hedgehog','Lynx','Bison','Hippo','Lemur','Puffin','Raccoon','Salmon','Toucan','Yak','Zebra','Camel','Ferret','Goose','Heron'];
   var tag={id:'',n:0};try{tag=JSON.parse(localStorage.getItem('grug.rtm.tag')||'null')||tag;}catch(e){}
