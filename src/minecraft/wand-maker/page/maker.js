@@ -1,6 +1,6 @@
 // The fire wand maker inside Pack Shack. static/pack-shack/shack.js loads it into #bench and keeps the pack (window.PackShack); this file holds what is being made, the big view and the choices.
 // The settings, their names, Random and the view are the wand chat's (gen/, viewer.js); the page around them is the shield maker's, so whoever knows one knows the other.
-import { SPEC, STYLES, HEADS_OF, FAMILIES, FIRES, clean as settings, useful, title, label } from '../gen/index.js'; import { fireRamp } from '../gen/fires.js'; import { mat } from '../gen/palette.js'; import { readPng } from '../gen/readpng.js';
+import { SPEC, STYLES, FAMILIES, FIRES, clean as settings, useful, title, label } from '../gen/index.js'; import { HEADS_OF } from './said.js'; import { fireRamp } from '../gen/fires.js'; import { mat } from '../gen/palette.js'; import { readPng } from '../gen/readpng.js';
 import { Viewer } from './viewer.js'; import { TABS } from './rules.js'; import { KEY as WAND, clean, sig, ready, rolled, draw, nameOf } from './items.js'; import { read, link } from './links.js';
 import { menu } from '../../tool-maker/page/menu.js'; import { skin } from '../../tool-maker/page/skin.js'; import { pager, more } from '../../shield-maker/page/screen.js';
 import ash from '../people/ash.png'; import bea from '../people/bea.png'; import cy from '../people/cy.png'; import dee from '../people/dee.png'; import eli from '../people/eli.png'; import fay from '../people/fay.png'; import gus from '../people/gus.png'; import ida from '../people/ida.png';

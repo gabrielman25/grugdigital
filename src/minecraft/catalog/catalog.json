@@ -11146,7 +11146,7 @@
    "dragon-breath",
    "burning-skull",
    "phoenix",
-   "lantern-wand",
+   "lantern",
    "fire-crystal",
    "candle-staff",
    "pumpkin-lamp",
@@ -12769,7 +12769,7 @@
     "g": "light",
     "tags": [
      "straight",
-     "lantern-wand"
+     "lantern"
     ],
     "colors": [
      "orange"
@@ -12782,7 +12782,7 @@
     "g": "light",
     "tags": [
      "gnarled",
-     "lantern-wand"
+     "lantern"
     ],
     "colors": [
      "green"
@@ -12795,7 +12795,7 @@
     "g": "light",
     "tags": [
      "straight",
-     "lantern-wand"
+     "lantern"
     ],
     "colors": [
      "red"
@@ -12808,7 +12808,7 @@
     "g": "light",
     "tags": [
      "turned",
-     "lantern-wand"
+     "lantern"
     ],
     "colors": [
      "teal"
@@ -12821,7 +12821,7 @@
     "g": "light",
     "tags": [
      "straight",
-     "lantern-wand"
+     "lantern"
     ],
     "colors": [
      "pink"
@@ -12834,7 +12834,7 @@
     "g": "light",
     "tags": [
      "turned",
-     "lantern-wand"
+     "lantern"
     ],
     "colors": [
      "purple"
@@ -12847,7 +12847,7 @@
     "g": "light",
     "tags": [
      "wound",
-     "lantern-wand"
+     "lantern"
     ],
     "colors": [
      "yellow"
@@ -12860,7 +12860,7 @@
     "g": "light",
     "tags": [
      "wound",
-     "lantern-wand"
+     "lantern"
     ],
     "colors": [
      "yellow"
@@ -12873,7 +12873,7 @@
     "g": "light",
     "tags": [
      "straight",
-     "lantern-wand",
+     "lantern",
      "banner"
     ],
     "colors": [
@@ -12887,7 +12887,7 @@
     "g": "light",
     "tags": [
      "wound",
-     "lantern-wand",
+     "lantern",
      "teeth"
     ],
     "colors": [
