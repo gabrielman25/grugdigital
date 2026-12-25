@@ -34,7 +34,7 @@ WORDS = {
     'spyglass': ('Custom spyglass maker for Minecraft', 'Make a custom spyglass for Minecraft and add it to your own resource pack. Free, in your browser.'),
     'armor': ('Custom armor and armor trim maker for Minecraft', 'Make custom armor for Minecraft Java: knights, samurai, wizards, space marines and more, from leather to netherite, and your own armor trims. Pick a finished set, change it in 3D, see it on your own skin and add it to your own free resource pack.'),
     'pumpkin': ('Custom carved pumpkin view maker for Minecraft', 'Change what you see through a carved pumpkin in Minecraft and add it to your own resource pack. Free, in your browser.'),
-    'pets': ('Custom pet maker for Minecraft', 'Turn your pet wolf in Minecraft Java into a tiger, a fox, an axolotl or 23 other animals. Change it in 3D, add accessories and new cries, make cats, and add them to your own free resource pack.'),
+    'pets': ('Custom pet maker for Minecraft', 'Turn your pet wolf in Minecraft Java into a tiger, a fox, an axolotl or 23 other animals, plain or in magma, frost, galaxy and ten more elements. Change it in 3D, add accessories and new cries, make cats, and add them to your own free resource pack.'),
     'wolf-armor': ('Custom wolf armor maker for Minecraft', 'Make custom wolf armor for Minecraft Java 1.20.5: eight designs in ten colors. See it on your pet in 3D and add it to your own free resource pack.'),
     'horse-armor': ('Custom horse armor maker for Minecraft', 'Make custom leather, iron, gold and diamond horse armor for Minecraft Java: knights, dragons, samurai, robots, leaves, lava and more, in 20 colors. Pick a finished one, change it in 3D and add it to your own free resource pack.'),
     'paintings': ('Custom painting maker for Minecraft', 'Put your own pictures on the paintings in Minecraft Java. Upload one or pick a landscape, a portrait or a still life, choose the size, make a frame, see it on a wall and add it to your own free resource pack.'),
@@ -228,7 +228,7 @@ def svg(n):
 # The card colors and the rule that hands them out are the asset studio's (asset-studio/studio.js, bold()), so both stores look alike. catalog.js has the same rule for a filtered list
 CARDS = ['#9BE338', '#FFC833', '#4FD8C4', '#FF8FC2', '#2F4BE0', '#6C00FF', '#EF5023', '#2C7D46', '#F4E6C8', '#BFD9F2']
 HELD = ('tools', 'shields')   # the lists whose things somebody holds, a picture of its own in the card's color
-FRESH = {'armor': 'armor', 'trims': 'armor', 'wands': 'wands', 'headpieces': 'headpieces', 'horse-armor': 'horse-armor'}   # the lists without an end: after the finished ones, the maker's fresh.js makes new ones for as long as somebody scrolls (catalog.js)
+FRESH = {'pets': 'pets', 'armor': 'armor', 'trims': 'armor', 'wands': 'wands', 'headpieces': 'headpieces', 'horse-armor': 'horse-armor'}   # the lists without an end: after the finished ones, the maker's fresh.js makes new ones for as long as somebody scrolls (catalog.js)
 WHO = dict(zip(CARDS, ['#3FA02A', '#F28A1C', '#1B94A6', '#D8408E', '#8CA0FF', '#B388FF', '#FFB04D', '#86C95B', '#DDA668', '#6D9EE0']))   # the one color of whoever holds the tool, on each of them (the same in catalog.js)
 
 # some cards stand in a landscape (the owner's call, December 24, 2026): { list: { id: [place, its average color] } }, the picture is static/pack-shack/land/<list>/<id>.webp. And whoever holds the thing there
@@ -298,6 +298,7 @@ def filters(k, l):
     row = lambda f, v, n: f'<button type="button" class="ps-row-f" data-filter="{f}" data-value="{v}" aria-pressed="false">{ic("tag")}<span>{n}</span></button>'
     has = {c for it in l['items'] for c in it['colors']}
     b = fold('Types', ''.join(row('type', g, n) for g, n in l['groups'])) if l['groups'] else ''
+    if l.get('elements'): b += fold('Elements', ''.join(row('element', e, n) for e, n in l['elements']))
     b += fold(STYLES.get(k, 'Patterns'), ''.join(row('style', t, n) for t, n in l['styles'] if any(t in it.get('tags', []) for it in l['items'])))
     return b + fold('Colors', '<div class="ps-dots">' + ''.join(f'<button type="button" data-filter="color" data-value="{c}" aria-pressed="false" aria-label="{c.capitalize()}" title="{c.capitalize()}"><i style="--c:{h}"></i></button>' for c, h in DOTS.items() if c in has) + '</div>')
 
@@ -324,7 +325,7 @@ def catalog(d, m):
     views = VIEWS.get(m['id'], [(m['id'], '')]); here = [k for k, _ in views]
     b = '    <div class="ps-cat" id="catalog">\n'
     for i, k in enumerate(here):
-        l = CATALOG[k]; items = featured(l); types, styles = dict(l['groups']), dict(l['styles'])
+        l = CATALOG[k]; items = featured(l); types, styles = dict(l['groups']), dict(l.get('elements', []) + l['styles'])
         tag = lambda t: styles.get(t) or t.replace('-', ' ').capitalize()
         chip = lambda t: f'<button type="button" data-filter="tag" data-value="{t}" aria-pressed="false">{tag(t)}</button>'
         b += f'      <div class="ps-store" data-list="{k}"{f' data-fresh="/static/pack-shack/{FRESH[k]}/fresh.js"' if k in FRESH else ""}{" hidden" if i else ""}>\n        <aside class="ps-side" id="filters-{k}" aria-label="Filter results"><div><h2>Filter results</h2>{filters(k, l)}<button type="button" class="g-btn g-btn--primary ps-side-done" data-fold>Show <span data-count>{len(items)}</span></button></div></aside>\n        <div class="ps-results">\n'

@@ -16,6 +16,7 @@ node checks.mjs                                                 # every color an
 | `page/maker.js`, `maker.css` | The page. It started as the pets chat's `src/page.js` and `maker.css`, version 2 of which the owner approved on December 24, 2026: the same tabs and pictures, fitted to My pack and to the site's one still screen (`static/pack-shack/still.js`: what doesn't fit goes on a next page of choices, nothing scrolls). |
 | `page/items.js` | What a pet in My pack is made of. `clean()` lets only known things through: the pack is kept in the browser, where anything can change it. |
 | `page/packs.js`, `worker.js` | Which files a pack gets, made off the page's thread. |
+| `page/facts.js`, `fresh.js` | What the catalog's filters go by, and the endless part of the pets catalog, in a worker (Endless in `../catalog/README.md`). |
 | `../pack-files.js` | `pack.mcmeta`, `README.txt` and the zip, shared with the tools maker. |
 
 ## Taking in newer art
@@ -28,7 +29,7 @@ into `page/maker.js` by hand. Something about the art that has to change goes to
 The pictures are built into more pages: afterwards also run `node build.mjs` in `../painting-maker/` (keep only its `pet.js`) and `../flow/` (the skin converter's pet step). `../horse-armor-maker/` uses the wolf armor: build it again when that art changes.
 
 Copied on December 24, 2026: `wolf-pets.js` 1.6.0 (sha256 `6bc85634...`), `coat-motion.js` 1.0.0 (`9ab89fc4...`, byte for byte: horses use the same one), `sound.js` (`83626f9a...`), `pack.js` (`b501a483...`).
-Every pet code, cat and suit from 1.4.0 gives the same picture, so nothing in the catalog changed.
+Every pet code, cat and suit from 1.4.0 gives the same picture, so none of the catalog's pictures from before changed.
 
 ## Movement: on pause
 

@@ -99,7 +99,7 @@
    ["mask", "Mask"],
    ["plain", "Plain"]
   ],
-  "suggest": ["zoo", "stripes", "spots", "horns", "bear"],
+  "suggest": ["elements", "zoo", "stripes", "spots", "horns", "bear"],
   "items": {
    "tiger.classic": ["stripes", "zoo"],
    "zebra.classic": ["stripes", "zoo"],

@@ -7,6 +7,14 @@ const only = process.argv[2], N = 320 /* the plain picture a tool's colors come 
 
 // a second look for each animal, next to its first one. [color, pattern]
 const SECOND = { tiger: ['white', 'classic'], lion: ['white', 'full-mane'], hyena: ['rust', 'striped'], bear: ['polar', 'plain'], redpanda: ['honey', 'pale-face'], raccoon: ['blond', 'classic'], snowleopard: ['slate', 'clouds'], cow: ['red', 'belted'], pig: ['black', 'saddle'], goat: ['black', 'two-tone'], panda: ['brown', 'classic'], capybara: ['golden', 'spotted'], fox: ['arctic', 'classic'], zebra: ['golden', 'classic'], skunk: ['cream', 'swirled'], badger: ['sandy', 'honey'], leopard: ['black', 'rosettes'], cheetah: ['snow', 'king'], sheep: ['black', 'dark-face'], deer: ['brown', 'reindeer'], giraffe: ['white', 'patches'], elephant: ['brown', 'painted'], koala: ['brown', 'white-chest'], crocodile: ['white', 'banded'], axolotl: ['blue', 'plain'], frog: ['blue', 'dart'] };
+// the pets in an element, five of each: 'animal color pattern element', and a state for the few that aren't living. They take turns with the plain ones above, group by group, so the first rows show both
+const ELEMENTAL = {
+  cats: ['tiger orange classic magma', 'snowleopard snow rosettes frost', 'lion tawny full-mane flame', 'cheetah golden spotted galaxy', 'leopard golden big-rosettes crystal', 'tiger white classic galaxy', 'lion white wild-mane sky', 'cheetah pale king storm', 'tiger dark broken shadow', 'leopard golden rosettes flame', 'snowleopard slate clouds galaxy', 'cheetah snow fine-spots blossom'],
+  forest: ['fox red classic frost', 'redpanda russet classic blossom', 'bear black plain magma', 'panda black classic toxic', 'skunk black swirled storm', 'raccoon grey classic ocean', 'deer cream reindeer frost', 'badger grey classic shadow', 'koala silver white-chest sky', 'fox chestnut cross flame', 'panda black wide-band magma', 'redpanda honey pale-face sky', 'skunk black two-stripes toxic', 'bear polar chest-mark crystal', 'deer tawny spotted forest', 'raccoon brown wide-mask forest', 'badger silver broad-mask stone', 'fox arctic frosted shadow', 'skunk cream spotted flame', 'panda grey dappled ocean', 'redpanda crimson bold-tail storm', 'deer red spotted blossom', 'badger grey white-line frost', 'koala grey grizzled stone'],
+  farm: ['cow black patches sky', 'pig pink spotted crystal', 'sheep white woolly forest', 'goat grey two-tone storm', 'cow brown belted frost', 'sheep white dark-face sky', 'pig black saddle shadow', 'cow black white-face toxic zombie', 'goat white patches stone', 'sheep grey patched toxic'],
+  savanna: ['zebra black classic galaxy', 'giraffe tan patches magma', 'elephant grey painted crystal', 'hyena sand spotted storm', 'giraffe white leafy blossom', 'zebra golden broad flame', 'elephant dark plain stone', 'hyena dark striped shadow skeleton', 'giraffe dark small-patches stone'],
+  water: ['axolotl blue plain ocean', 'frog green dart toxic', 'crocodile dark banded magma', 'capybara brown spotted blossom', 'axolotl pink speckled galaxy', 'frog green plain forest', 'capybara golden pale-belly ocean', 'crocodile green spotted ocean', 'axolotl white two-tone crystal', 'capybara brown plain forest']
+};
 const SUITS = { plate: ['iron.trim', 'gold.emblem', 'crimson.stripe'], scale: ['jade.trim', 'copper.bands', 'obsidian.trim'], chain: ['steel.trim', 'gold.half', 'frost.checks'], leather: ['copper.trim', 'leaf.stripe', 'bone.bands'], samurai: ['crimson.trim', 'obsidian.emblem', 'jade.half'], barding: ['gold.trim', 'frost.emblem', 'crimson.checks'], tech: ['frost.bands', 'obsidian.stripe', 'copper.trim'], bone: ['bone.trim', 'crimson.flames', 'leaf.trim'] };
 
 /* the colors of a picture, by the names of the color filter: every name that covers a good part of it, the biggest first, and the middle
@@ -27,10 +35,7 @@ const colors = (px, gilt) => {
   const l = Object.entries(by).sort((a, b) => b[1][0] - a[1][0]), m = l[0][1];
   return { hex: '#' + [1, 2, 3].map(j => Math.round(m[j] / m[0]).toString(16).padStart(2, '0')).join(''), colors: l.filter(([, o], i) => !i || o[0] / all > .17).map(x => x[0]) };
 };
-/* an animal's coat and a suit go by the names they already have: the filter's names, the main one first */
-const COAT = { orange: 'orange', tawny: 'brown', golden: 'yellow', snow: 'white', brown: 'brown', red: 'red', russet: 'red', grey: 'gray', black: 'black', pink: 'pink', white: 'white', tan: 'brown yellow', sand: 'brown', green: 'green', slate: 'gray', polar: 'white', arctic: 'white', honey: 'orange', blond: 'brown', sandy: 'brown', cream: 'white', rust: 'orange', blue: 'blue', chocolate: 'brown', 'blue-grey': 'gray blue', silver: 'gray' };
-const ALSO = { 'black.patches': 'white', 'black.classic': 'white', 'black.two-stripes': 'white', 'brown.classic': 'white', 'black.tuxedo': 'white', 'black.calico': 'white orange', 'chocolate.points': 'white', 'orange.van': 'white', 'grey.patched': 'white', 'white.classic': 'black', 'orange.classic': 'black' };   // two colors at a glance: pandas, zebras, tuxedos
-const PAINT = { red: '#b8442c', orange: '#d97a35', yellow: '#dcae58', green: '#6b9a45', blue: '#5b86b8', pink: '#e8a0a4', brown: '#8a5f3f', white: '#efece4', gray: '#8f8b86', black: '#2b292b' };   // an animal's color in plain daylight, for the card behind it
+/* an animal's coat goes by the name it already has: COAT and the rest are in ../pet-maker/page/facts.js. A suit too */
 const ARMOR = { iron: 'gray', steel: 'gray', gold: 'yellow', copper: 'orange', obsidian: 'black', jade: 'green', crimson: 'red', frost: 'blue', bone: 'white', leaf: 'green' };   // the armor's colors, by the filter's names
 
 // a shield's three kinds, as the shield maker calls them, and holds of its own: { design: [number in shield-poses.js, on the other arm] }
@@ -81,10 +86,11 @@ if (!isMainThread) {
   if (n) await new Promise((ok, no) => { for (let i = 0; i < os.cpus().length; i++) { const w = new Worker(fileURLToPath(import.meta.url)); w.on('error', no); w.on('message', m => { if (m) { const f = m.id.replace('/', '__'); if (m.px) COLORS[f] = colors(m.px); put(f, m.tool); if (m.figure) put(f + '__figure', m.figure); if (!--n) ok(); } left.length ? w.postMessage(left.shift()) : w.terminate(); }); } });
 
   // animals, cats and wolf armor
-  const { default: W } = await import('../pet-maker/page/art.js'), { petName, armorName } = await import('../pet-maker/page/items.js'), A = W.animals(), size = 16;
+  const { default: W } = await import('../pet-maker/page/art.js'), { petName, armorName } = await import('../pet-maker/page/items.js'), { petFacts, ELEMENTS, COAT, ALSO, PAINT } = await import('../pet-maker/page/facts.js'), A = W.animals(), size = 16;
   const shot = (maker, id, layers, pose) => put(`${maker}__${id}`, P.shootAnimal(P.animal(layers, maker === 'cats', pose)));
   const pets = [0, 1].flatMap(i => W.groups.flatMap(g => g.animals.map(a => ({ a, g }))).map(({ a, g }, n) => { const q = A.find(x => x.id === a), [color, pattern] = i ? SECOND[a] : [q.colors[0].id, q.patterns[0].id], p = W.resolve({ animal: a, color, pattern, seed: 21, size }); shot('pets', p.code, [W.make(p)], WOLVES[(n + i * 5) % WOLVES.length]); return { id: p.code, name: petName(p.code), g: g.id }; }));
-  LIST.pets = { groups: W.groups.map(g => [g.id, g.name]), items: pets };
+  const plain = pets.splice(0); W.groups.forEach((g, i) => { const l = [plain.filter(p => p.g === g.id), ELEMENTAL[g.id].map((s, n) => { const [animal, color, pattern, element, state] = s.split(' '), p = W.resolve({ animal, color, pattern, element, state, seed: 21, size }); shot('pets', p.code, [W.make(p)], WOLVES[(n * 3 + i * 2 + 1) % WOLVES.length]); return { id: p.code, name: petName(p.code), ...petFacts(p) }; })]; if (i % 2) l.reverse(); for (let n = 0; n < Math.max(l[0].length, l[1].length); n++) for (const x of l) if (x[n]) pets.push(x[n]); });
+  LIST.pets = { groups: W.groups.map(g => [g.id, g.name]), elements: ELEMENTS, items: pets };
   LIST.cats = { groups: [], items: W.cats().coats.map((c, n) => { shot('cats', c.code, [W.cat(W.resolveCat({ code: c.code, size }))], CATS[n % CATS.length]); return { id: c.code, name: c.name, coat: c.id }; }) };
   const model = W.make(W.resolve({ animal: 'tiger', color: 'orange', pattern: 'classic', seed: 21, size }));   // the pet the maker shows too
   LIST['wolf-armor'] = { groups: [], items: [0, 1, 2].flatMap(i => Object.entries(SUITS).map(([design, l], n) => { const [color, pattern] = l[i].split('.'), a = W.resolveArmor({ design, color, pattern, seed: 7 }); shot('wolf-armor', a.code, [model, W.armor({ code: a.code, size }).base], ARMORED[(n + i * 8) % ARMORED.length]); return { id: a.code, name: armorName(a.code) }; })) };
@@ -97,6 +103,7 @@ if (!isMainThread) {
   const SUIT = Object.fromEntries(W.armors().colors.map(c => [c.id, c.swatch[0]]));
   for (const [k, l] of Object.entries(LIST)) for (const it of l.items) {
     if (['armor', 'trims', 'wands', 'headpieces', 'horse-armor'].includes(k) || k === 'tools' && !COLORS[`${k}__${it.id}`]) continue;   // it has them, or it was not made this time
+    if (k === 'pets' && it.tags?.includes('elements')) continue;   // the same: facts.js in the pet maker
     const p = it.id.split('.'); Object.assign(it, k === 'wolf-armor' ? { g: p[0], hex: SUIT[p[1]].toLowerCase(), tags: [p[2], p[1]] } : COLORS[`${k}__${it.id}`], HELD.includes(k) ? {} : k === 'wolf-armor' ? { colors: [ARMOR[p[1]]] } : (c => ({ hex: PAINT[c[0]], colors: c }))([COAT[p[1]], ALSO[p[1] + '.' + p[2]]].join(' ').trim().split(' ')));
     const t = TAGS[k]?.items[k === 'tools' ? p[1] : k === 'shields' ? it.id : k === 'pets' ? p[0] + '.' + p[2] : it.coat]; if (t) it.tags = t; else if (!it.tags) console.log('no tags:', k, it.id);
   }
