@@ -10,7 +10,8 @@ const IN = W.inside; export const COATS = IN.pack.COATS, CATS = W.cats(), WEAR =
 export const keyOf = coat => coat === 'main' ? 'wolf' : 'wolf_' + coat, coatOf = key => key === 'wolf' ? COATS[0] : COATS.find(c => 'wolf_' + c[0] === key);
 const cap = s => s[0].toUpperCase() + s.slice(1), low = s => s.toLowerCase(), size = v => v === 8 ? 8 : 16, seed = v => Number.isInteger(v) && v >= 1 && v <= 999999999 ? v : 1, word = v => typeof v === 'string' ? v.slice(0, 40) : '';
 const named = (list, id) => list.find(x => x.id === id).name, resolve = (f, code) => { if (typeof code !== 'string' || code.length > 120) throw new Error('no code'); return f({ code }).code; };
-export function petName(code) { const p = W.resolve({ code }), a = W.animals().find(x => x.id === p.animal), c = low(named(a.colors, p.color)), n = low(a.name); return cap(`${p.state === 'living' ? '' : p.state + ' '}${n.startsWith(c) ? '' : c + ' '}${n}`); }
+/* 'Zombie golden tiger'. An element covers the color, so it takes its place: 'Magma fox' */
+export function petName(code) { const p = W.resolve({ code }), a = W.animals().find(x => x.id === p.animal), c = low(p.element ? named(W.elements, p.element) : named(a.colors, p.color)), n = low(a.name); return cap(`${p.state === 'living' ? '' : p.state + ' '}${n.startsWith(c) ? '' : c + ' '}${n}`); }
 export function armorName(code) { const a = W.resolveArmor(code), L = W.armors(); return `${named(L.colors, a.color)} ${low(named(L.designs, a.design))} armor`; }
 export const wearName = wear => { const n = wear.map(w => low(named(WEAR, w))); return n.length ? cap(n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n.at(-1) : n[0]) : 'No collar'; };
 /* A pack is kept in the browser, where anything can change it: only what the maker knows comes through. null when it isn't one */

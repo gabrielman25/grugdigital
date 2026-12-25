@@ -58,7 +58,7 @@
 
   /* Draw. layers: [{ w, h, px (RGBA), tint: [r,g,b] or null }], later ones on top. Returns RGBA pixels, clear where nothing is.
      view: { yaw, pitch (degrees), scale (screen pixels for one model pixel), pose, cx, cy } */
-  function draw(layers, view, W, HH) {
+  function draw(layers, view, W, HH, map) {   // map: takes down which pixel of the lowest layer each spot shows (from 1, 0 where another layer covers it) and how lit it is
     var out = new Uint8ClampedArray(W * HH * 4), zb = new Float32Array(W * HH).fill(1e9);
     var ya = view.yaw * Math.PI / 180, pi = view.pitch * Math.PI / 180, S = view.scale;
     var cy = Math.cos(ya), sy = Math.sin(ya), cp = Math.cos(pi), sp = Math.sin(pi), mid = view.mid || [0, 17, 0];
@@ -84,13 +84,13 @@
           if (a < 0 || a >= 1 || b < 0 || b >= 1) continue;
           var i = y * W + x, z = A[2] + a * uz + b * vz;
           if (z >= zb[i] - 1e-3) continue;   // where two faces lie in one plane the first stays, so they don't speckle
-          var left = 1, r = 0, g = 0, bl = 0;                                      // from the top layer down, until one is solid
+          var left = 1, seen = 0, r = 0, g = 0, bl = 0;                                      // from the top layer down, until one is solid
           for (var l = on.length - 1; l >= 0 && left > 0; l--) {
             var T = on[l], q = T.w / 64, t = (Math.min(T.h - 1, (F.r[1] + b * F.r[3]) * q | 0) * T.w + Math.min(T.w - 1, (F.r[0] + a * F.r[2]) * q | 0)) * 4, al = T.px[t + 3];
             if (al < 26) continue;
-            var c = T.tint, m = left * k * (al / 255); r += T.px[t] * m * (c ? c[0] / 255 : 1); g += T.px[t + 1] * m * (c ? c[1] / 255 : 1); bl += T.px[t + 2] * m * (c ? c[2] / 255 : 1); left = al === 255 ? 0 : left * (1 - al / 255);
+            var c = T.tint, m = left * k * (al / 255); r += T.px[t] * m * (c ? c[0] / 255 : 1); g += T.px[t + 1] * m * (c ? c[1] / 255 : 1); bl += T.px[t + 2] * m * (c ? c[2] / 255 : 1); if (l === 0 && left === 1 && al === 255 && !grow) seen = t / 4 + 1; left = al === 255 ? 0 : left * (1 - al / 255);
           }
-          if (left === 1) continue;
+          if (left === 1) continue; if (map && (left === 0 || !map.at[i])) { map.at[i] = seen; map.lit[i] = k; } else if (map) map.at[i] = 0;
           i *= 4; if (left > 0) { r += out[i] * left; g += out[i + 1] * left; bl += out[i + 2] * left; }
           out[i] = r; out[i + 1] = g; out[i + 2] = bl; out[i + 3] = 255; zb[i / 4] = z;
         }
@@ -226,22 +226,23 @@
   function cover(inside, D) { var v = inside * D + 0.5; return v < 0.28 ? 0 : v < 0.72 ? 0.5 : 1; }
 
   /* Paint a coat. pal: { letter: '#hex' }. at(ctx) gives { m: letter, o: tones lighter or darker, over: [[letter, cover, tones], ...] }, or null for see-through. */
-  function paint(coat, D) {
-    var W = 64 * D, HH = 32 * D, px = new Uint8ClampedArray(W * HH * 4), labs = {}, seed = coat.seed || 1, flat = coat.flat || '';
+  function W2(D) { return 2048 * D * D; }
+  function paint(coat, D) {   // glow: letters that glow. With it the picture also says how much each pixel glows, and where in the wave it is
+    var glows = coat.glow, gl = glows && new Uint8Array(W2(D)), pl = glows && new Float32Array(W2(D)), W = 64 * D, HH = 32 * D, px = new Uint8ClampedArray(W * HH * 4), labs = {}, seed = coat.seed || 1, flat = coat.flat || '';
     Object.keys(coat.pal).forEach(function (k) { labs[k] = ramp(coat.pal[k], coat.step).map(lab); });
     function tone(m, t) { return labs[m][Math.max(0, Math.min(7, Math.round(t) + 4))]; }
     each(D, function (c) {
       var r = coat.at(c); if (!r) return;
-      var t = (coat.shape || form)(c) * (coat.form == null ? 1 : coat.form) + fur(c, seed, r.long) * (coat.fur == null ? 1 : coat.fur) * (D === 1 ? 0.85 : 1), col = flat.indexOf(r.m) >= 0 ? tone(r.m, r.o || 0) : tone(r.m, t + (r.o || 0));
+      var t = (coat.shape || form)(c) * (coat.form == null ? 1 : coat.form) + fur(c, seed, r.long) * (coat.fur == null ? 1 : coat.fur) * (D === 1 ? 0.85 : 1), col = flat.indexOf(r.m) >= 0 ? tone(r.m, r.o || 0) : tone(r.m, t + (r.o || 0)), g = 0;
       (r.over || []).forEach(function (o) {
         if (!o[1]) return;
         var q = flat.indexOf(o[0]) >= 0 ? tone(o[0], o[2] || 0) : tone(o[0], t * 0.8 + (o[2] || 0));
-        col = o[1] >= 1 ? q : [0, 1, 2].map(function (i) { return col[i] + (q[i] - col[i]) * o[1]; });
+        col = o[1] >= 1 ? q : [0, 1, 2].map(function (i) { return col[i] + (q[i] - col[i]) * o[1]; }); if (glows) { var a = Math.min(1, o[1]); g += ((glows.indexOf(o[0]) >= 0 ? 1 : 0) - g) * a; }
       });
       col = rgb(col); var i = (c.Y * W + c.X) * 4;
-      px[i] = col[0]; px[i + 1] = col[1]; px[i + 2] = col[2]; px[i + 3] = 255;
+      px[i] = col[0]; px[i + 1] = col[1]; px[i + 2] = col[2]; px[i + 3] = 255; if (glows) { gl[i / 4] = flat.indexOf(r.m) >= 0 ? 0 : g * 255; pl[i / 4] = coat.place(c); }
     }, coat.model);
-    return { w: W, h: HH, px: px };
+    return { w: W, h: HH, px: px, glow: gl, place: pl };
   }
   /* a colour moved a little: lighter or darker, richer or greyer, warmer or cooler */
   function shift(h, l, ch, hue) {
@@ -249,7 +250,8 @@
     return '#' + q.map(function (v) { return (v + 256).toString(16).slice(1); }).join('');
   }
   function mix(a, b, t) { var x = lab(hex(a)), y = lab(hex(b)); return '#' + rgb([0, 1, 2].map(function (i) { return x[i] + (y[i] - x[i]) * t; })).map(function (v) { return (v + 256).toString(16).slice(1); }).join(''); }
-  PM.paint = { mix: mix, rng: rng, hash: hash, noise3: noise3, hex: hex, shift: shift, each: each, lie: lie, rag: rag, cover: cover, paint: paint };
+  function light(h) { return lab(hex(h))[0]; }
+  PM.paint = { light: light, mix: mix, rng: rng, hash: hash, noise3: noise3, hex: hex, shift: shift, each: each, lie: lie, rag: rag, cover: cover, paint: paint };
 })(PM);
 
 /* ===== 3. The animals =====
@@ -270,6 +272,18 @@
   };
   function letter(ch) { return ch === '_' ? null : LET[ch] || LET['.']; }
   function read(map, row, col) { var r = map[Math.min(map.length - 1, row)]; return letter(r[Math.min(r.length - 1, col)]); }
+  /* Closed eyes. A lid takes the coat's colour from above the eye, and its lower edge is a dark line; at 8x an eye is one pixel, so there the lid is just a shade darker */
+  function eyeAt(map, row, col) { var r = map[row], ch = r && r[Math.min(r.length - 1, col)]; return ch === 'e' || ch === 'p' || ch === 'g'; }
+  function readShut(map, row, col, D) {
+    var rim = map[row] && map[row][Math.min(map[row].length - 1, col)] === 'r' && eyeAt(map, row + 1, col); if (!eyeAt(map, row, col) && !rim) return read(map, row, col);
+    if (D === 2 && !rim && !eyeAt(map, row + 1, col) && (map[row + 1] || '')[col] !== 'r') return letter('r');
+    for (var i = row - 1; i >= 0; i--) if ('eprgn'.indexOf(map[i][Math.min(map[i].length - 1, col)]) < 0) break; var L = i < 0 ? letter('.') : read(map, i, col);
+    return { m: L.m, o: (L.o || 0) - (D === 1 ? 2 : 0.8), over: (L.over || []).slice() };
+  }
+  function lidded(art, c, D) {   // the same for eyes that sit on the ears
+    function eye(b) { if (b >= c.h) return false; var q = Object.create(c); q.b = b; var L = art(q, D); return L && 'epr'.indexOf(L.m) >= 0; }
+    var L = art(c, D); if (!L || c.f === 'top' || 'epr'.indexOf(L.m) < 0) return L; return eye(c.b + 1) ? { m: 'b', o: -0.4 } : D === 2 ? letter('r') : { m: 'b', o: -2 };
+  }
   function turnOf(c) { return 9 * 'frbl'.indexOf(c.f[0]); }
 
   /* ---- body patterns, in model pixels ---- */
@@ -940,9 +954,9 @@
   /* ---- undead: a state laid over any animal ----
      Zombie: its own markings on sickly, patchy fur, a torn ear and a few holes with ribs behind them.
      Skeleton: see-through between the bones. Horns, snout, tail and a stain of the old markings tell the animals apart. */
-  function eyeBox(F, D) {   // where the living face has its eye, in its left half
+  function eyeBox(F, D, any) {   // where the living face has its eye, in its left half
     var r0 = 99, r1 = -1, c0 = 99, c1 = -1;
-    F.forEach(function (row, r) { if (r < 4 * D) for (var i = 0; i < row.length; i++) if ((D === 1 ? 'ep' : 'epg').indexOf(row[i]) >= 0) { r0 = Math.min(r0, r); r1 = Math.max(r1, r); c0 = Math.min(c0, i); c1 = Math.max(c1, i); } });
+    F.forEach(function (row, r) { if (r < 4 * D) for (var i = 0; i < row.length; i++) if ((D === 1 && !any ? 'ep' : 'epg').indexOf(row[i]) >= 0) { r0 = Math.min(r0, r); r1 = Math.max(r1, r); c0 = Math.min(c0, i); c1 = Math.max(c1, i); } });
     return { r0: r0, r1: r1, c0: c0, c1: c1 };
   }
   function zombie(seed, D, F, whole) {
@@ -968,8 +982,8 @@
     };
   }
   /* bits: what is left of the animal. ribs: 'broad' or 'slim'. hide: scraps of skin on each side. mane, mask, tail, legs, ears, crest, snout: which of its own parts it keeps. */
-  function skeleton(seed, D, F, a) {
-    var E = eyeBox(F, D), R = P.rng(seed * 17 + 3), K = a.bits || {}, gap = K.ribs === 'broad' ? (D === 2 ? 2.5 : 3) : K.ribs === 'slim' ? (D === 2 ? 1.5 : 2) : 2, wide = K.ribs === 'broad' ? (D === 2 ? 1.5 : 2) : K.ribs === 'slim' && D === 2 ? 0.5 : 1, off = R() < 0.5 ? 0 : D === 2 ? 0.5 : 0, hide = [];
+  function skeleton(seed, D, F, a, socket) {   // socket: what shows in the eye holes
+    var E = eyeBox(F, D, socket !== 'p' && F.join('').search(/[ep]/) < 0), R = P.rng(seed * 17 + 3), K = a.bits || {}, gap = K.ribs === 'broad' ? (D === 2 ? 2.5 : 3) : K.ribs === 'slim' ? (D === 2 ? 1.5 : 2) : 2, wide = K.ribs === 'broad' ? (D === 2 ? 1.5 : 2) : K.ribs === 'slim' && D === 2 ? 0.5 : 1, off = R() < 0.5 ? 0 : D === 2 ? 0.5 : 0, hide = [];
     function rib(z) { var t = ((z + off) % gap + gap) % gap; return t < wide; }
     [-1, 1].forEach(function (sg) { var z = 2.4 + R() * 2; for (var i = 0; i < (K.hide == null ? 2 : K.hide); i++) { hide.push({ sg: sg, z: z, s: 4.6 + R() * 3.4, rz: 1.2 + R() * 0.7, rs: 1.3 + R() * 1.1 }); z += 5 + R() * 3; } });
     function scrap(c) {   // a ragged bit of hide, hanging over bone and gap alike
@@ -1017,7 +1031,7 @@
         case 'head':
           if (c.f === 'bottom') return null;
           if (c.f === 'back') return c.b < 4 * D ? bone(-0.8) : null;
-          if (K.mask && L && c.f !== 'top' && (stain(L, 1) > 0.6 || L.m === 'p')) return d2eye(c) ? { m: 'p' } : L;
+          if (K.mask && L && c.f !== 'top' && (stain(L, 1) > 0.6 || L.m === 'p')) return d2eye(c) ? { m: socket || 'p' } : L;
           if (K.mane && c.side && c.b < 4 * D && c.fz >= 2 * D && P.noise3(c.b / D, c.fz / D, c.f === 'left' ? 1 : 5, seed) > 0.5) return L;
           if (c.f === 'top') return bone(c.half === c.w / 2 - 1 ? -0.7 : 0.2, stain(L, 0.55));
           if (c.side) {
@@ -1026,7 +1040,7 @@
             return bone((c.fz < D ? 0.2 : 0) - c.b / D * 0.12, stain(L, 0.55));
           }
           d = hole(c);
-          if (d2eye(c)) return { m: 'p' };
+          if (d2eye(c)) return { m: socket || 'p' };
           if (K.snout && a.flat && L && L.m === 's' && c.b < 5.4 * D) return L;
           if (a.flat) {
             if (L && (L.m === 'n' || L.m === 'N')) return { m: 'p' };
@@ -1050,6 +1064,116 @@
     };
   }
 
+  /* ---- elements: laid over any animal ----
+     The coat keeps its light and dark (that is what says tiger or panda) and takes the element's colours for them; then the element draws its own marks:
+     cracks, waves, stars. Faces stay clear. y and Y glow: no shadow or fur falls on them. */
+  function cells3(seed, size) {   // broken stone, in the round, so cracks run on over every edge. Gives how far inside its piece a spot is, the piece's number, how far below its middle, and the number of the piece next to it
+    var memo = {};
+    function pt(i, j, k) { var key = i + ',' + j + ',' + k; return memo[key] || (memo[key] = [(i + 0.15 + hash(i, j + 91 * k, seed) * 0.7) * size, (j + 0.15 + hash(i, j + 91 * k, seed + 1) * 0.7) * size, (k + 0.15 + hash(i, j + 91 * k, seed + 2) * 0.7) * size, hash(i, j + 91 * k, seed + 3)]); }
+    return function (p) {
+      var I = Math.floor(p[0] / size), J = Math.floor(p[1] / size), K = Math.floor(p[2] / size), l = [], a = null, da = 1e9, b = 1e9, next = 0, i, j, k, q, d;
+      for (i = I - 1; i <= I + 1; i++) for (j = J - 1; j <= J + 1; j++) for (k = K - 1; k <= K + 1; k++) { q = pt(i, j, k); d = Math.pow(q[0] - p[0], 2) + Math.pow(q[1] - p[1], 2) + Math.pow(q[2] - p[2], 2); l.push(q); if (d < da) { da = d; a = q; } }
+      l.forEach(function (q) { if (q === a) return; var n = [q[0] - a[0], q[1] - a[1], q[2] - a[2]], m = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]), d = ((a[0] + q[0]) / 2 - p[0]) * n[0] / m + ((a[1] + q[1]) / 2 - p[1]) * n[1] / m + ((a[2] + q[2]) / 2 - p[2]) * n[2] / m; if (d < b) { b = d; next = q[3]; } });
+      return [b, a[3], p[1] - a[1], next];
+    };
+  }
+  function at2(c) { return c.k ? [c.z, c.k === 'up' ? c.x : c.sg * c.s] : [c.a / c.D + 40 + 9 * 'frblt'.indexOf(c.f[0]) + 60 * 'hnelt'.indexOf(c.part[0]), c.b / c.D + 30]; }   // any spot, on one flat sheet
+  function fall(c) { return Math.max(0, Math.min(1, (c.p[1] - 10) / 14)); }                                                   // 0 at the back, 1 at the feet
+  function puffs(c, seed, size) { return P.noise3((c.p[0] + 30) / size, c.p[1] / size * 1.25, (c.p[2] + 30) / size, seed) * 0.7 + P.noise3((c.p[0] + 30) / size * 2.2, c.p[1] / size * 2.4, (c.p[2] + 30) / size * 2.2, seed + 6) * 0.3; }
+  function hang(c, seed, deep, vary) {   // something that lies on the back and hangs down the sides in strands: how far inside it a spot is
+    if (c.k === 'belly' || c.part === 'leg' || c.part === 'nose') return -9; var col = Math.floor((c.k ? (c.k === 'side' ? c.z : c.x + 30) : c.a / c.D + 50) * (c.D === 2 ? 2 : 1));
+    var h = deep + P.noise3(col / (2.4 * c.D), c.sg || 1, 3, seed) * vary + hash(col, c.sg || 1, seed + 4) * vary * 0.45;
+    return c.k === 'up' || c.f === 'top' ? 2 : c.k === 'side' ? h - c.y : c.k === 'front' || c.k === 'rear' ? h * 0.7 - c.y : c.part === 'head' && (c.side || c.f === 'back') ? h * 0.45 - (c.b + 0.5) / c.D : -9;
+  }
+  function stamp(c, seed, gap, share, kinds) {   // small drawings scattered over the coat. Gives the letter under a spot, and the drawing's number
+    var D = c.D, q = at2(c), g = gap, i = Math.floor(q[0] / g), j = Math.floor(q[1] / g), a, b;
+    for (a = i - 1; a <= i + 1; a++) for (b = j - 1; b <= j + 1; b++) {
+      if (hash(a, b, seed) > share) continue; var S = kinds[Math.floor(hash(a, b, seed + 1) * kinds.length)], cx = Math.round((a + 0.25 + hash(a, b, seed + 2) * 0.5) * g * D), cy = Math.round((b + 0.25 + hash(a, b, seed + 3) * 0.5) * g * D);
+      var x = Math.floor(q[0] * D + 0.01) - cx + (S[0].length >> 1), y = Math.floor(q[1] * D + 0.01) - cy + (S.length >> 1), ch = S[y] && S[y][x]; if (ch && ch !== '.') return [ch, hash(a, b, seed + 5)];
+    }
+    return null;
+  }
+  var STAR = { 2: [['x'], ['x'], ['.x.', 'xXx', '.x.'], ['X']], 1: [['x']] }, FLOWER = { 2: [['.xx.xx.', 'xxxoxxx', '.xoooxx', 'xxxoxxx', '.xx.xx.'].map(function (r) { return r.slice(0, 7); }), ['.x.', 'xox', '.x.']], 1: [['.x.', 'xox', '.x.'], ['x']] }, BUBBLE = { 2: [['.xx.', 'xX.x', 'x..x', '.xx.'], ['xX', 'xx'], ['x']], 1: [['x'], ['X']] };
+  var ELEMENTS = {
+    magma: { name: 'Magma', map: ['#140F12', '#271C1D', '#3E2A2A', '#5E3E38', '#8E6350'], y: '#F0661D', Y: '#FFC64F', u: '#8E3018', eye: '#FFB63A', move: { on: 'yY', lit: 0.85, dim: 0.5, at: function (c, s) { return c.p[1] / 16 + puffs(c, s, 4) * 0.9; } }, mark: 0.95, make: function (o, D) {
+      var C = cells3(o.seed, D === 2 ? 4 : 5.4); return function (c) { var q = C(c.p), w; if (D === 1) {   // at 8x a crack is one pixel wide: where the piece of stone changes from one pixel to the next
+          var n = c.k || c.f, ax = n === 'side' || n === 'left' || n === 'right' ? [1, 2] : n === 'front' || n === 'rear' || n === 'back' ? [0, 1] : [0, 2], seam = (c.k || c.f === 'top') && c.part !== 'leg' && c.part !== 'tail' && ax.some(function (a) { var p = c.p.slice(); p[a] += 1; return C(p)[1] !== q[1]; });
+          return { o: (q[1] - 0.5) * 1.6, over: [['u', c.part === 'leg' ? dip(c, o.seed, 5.6) : c.part === 'tail' ? dip(c, o.seed, 4) : 0], ['y', seam ? 1 : c.part === 'leg' ? dip(c, o.seed, 6.8) : c.part === 'tail' ? dip(c, o.seed, 6.2) : 0]] };
+        }
+        w = 0.16 + fall(c) * 0.3; var on = P.noise3(c.p[0] / 4 + 9, c.p[1] / 4, c.p[2] / 4 + 9, o.seed + 4) > 0.33 - fall(c) * 0.25; return { o: (q[1] - 0.5) * 1.6, over: on ? [['u', cover(w + 0.35 - q[0], D) * 0.55], ['y', cover(w - q[0], D)], ['Y', cover(w * 0.4 - q[0], D)]] : [] }; }; } },
+    flame: { name: 'Flame', map: ['#4A1314', '#8E2718', '#C9481C', '#E77F2B', '#F6BE62'], y: '#FF9A2B', Y: '#FFE27A', u: '#E2521B', eye: '#FFF0A0', move: { on: 'yYu', lit: 0.85, dim: 0.34, at: function (c, s) { return c.p[1] / 9 + puffs(c, s, 3) * 0.8; } }, make: function (o, D) {
+      return function (c) {   // tongues that climb from the feet and the belly, and from the root of the tail to its tip
+        if (c.part === 'tail') { var t = (c.b + 0.5) / D + (hash(c.a + turnOf(c), 1, o.seed) - 0.5) * 3; return { over: [['u', cover(t - 1.4, D)], ['y', cover(t - 3.4, D)], ['Y', cover(t - 5.8, D)]] }; }
+        if (c.part === 'ear') return { over: [['y', c.b < D || c.f === 'top' ? 0.9 : 0]] }; if (c.part === 'head' || c.part === 'nose') return { over: c.f === 'top' ? [['u', (c.a * 7 + c.b * 3 + o.seed) % 5 < 2 ? 0.6 : 0]] : [] };
+        var leg = c.part === 'leg', U = leg ? c.a / D + turnOf(c) : c.k === 'side' ? c.z + 50 * c.sg : c.x + 90, k = leg ? 1.5 : 2.6, i = Math.floor(U / k + 0.3), f = U / k + 0.3 - i, peak = Math.pow(1 - Math.abs(f - 0.5) * 2, 0.8), h = leg ? 3.2 + hash(i, 5, o.seed) * 2 + peak * 2.6 : (c.k === 'belly' ? 9 : 0.9 + hash(i, 5, o.seed) * 2.2 + peak * 3.4), v = leg ? 8 - (c.b + 0.5) / D : c.k === 'side' ? 7 - c.y : c.k === 'belly' ? 0 : 9;
+        return { over: [['u', cover(h - v, D)], ['y', cover(h * 0.66 - v, D)], ['Y', cover(h * 0.3 - v, D)]] };
+      }; } },
+    frost: { name: 'Frost', map: ['#27496E', '#4C7FAB', '#82B4D3', '#B5D9EA', '#E6F5FB'], y: '#CFF3FF', Y: '#FFFFFF', u: '#3F74A6', eye: '#BFF4FF', move: { on: 'yY', sheen: 0.4, lit: 0.1, at: function (c) { return 0.32 + (c.p[2] + c.p[1] * 0.6) / 62; } }, make: function (o, D) {
+      var C = cells3(o.seed, D === 2 ? 3.4 : 4.4); return function (c) { var q = C(c.p), s = hang(c, o.seed, 0.1, 3.4); return { o: (q[1] - 0.5) * 2.4 + (q[2] < 0 ? 0.5 : -0.4), over: [['y', cover((D === 2 ? 0.2 : 0.3) - q[0], D) * 0.75], ['Y', cover(s, D) * 0.92], ['y', c.part === 'leg' ? dip(c, o.seed, 6.8) * 0.8 : c.part === 'tail' ? dip(c, o.seed, 6) * 0.9 : 0]] }; }; } },
+    storm: { name: 'Storm', map: ['#15182B', '#2A304F', '#454E74', '#6C779C', '#A6B1CE'], y: '#5DB8FF', Y: '#F4FBFF', u: '#4B7FC4', eye: '#CFF3FF', move: { on: 'yY', lit: 0.85, dim: 0.45, at: function (c, s) { return -c.p[1] / 13 + hash(c.sg || 0, 3, s) * 0.5; } }, mark: 0.7, through: true, make: function (o, D) {
+      var BOLT = ['...Xx.', '..Xx..', '.Xx...', '.XXXX.', '....Xx', '...Xx.', '..Xx..', '.Xx...'], R = P.rng(o.seed * 41 + 3), B = []; [-1, 1].forEach(function (sg) { var way = R() < 0.5 ? 1 : -1; for (var z = 2 + R() * 2; z < 14; z += 5 + R() * 1.6) B.push([sg, z, way, 0.2 + R() * 1.2, 5.6 + R() * 1.6]); });
+      return function (c) {
+        var n = puffs(c, o.seed, 4.5), v = 9;
+        if (D === 1) {
+          var ov = [['y', c.part === 'tail' ? dip(c, o.seed, 6.4) : 0]], z0 = 8 + (o.seed + (c.sg > 0 ? 1 : 0)) % 2, flip = (o.seed >> 1) % 2;
+          if (c.k === 'side') { var bx = Math.floor(c.z) - z0, bit = function (x, y) { return (BOLT[Math.floor(c.y) + y] || '')[flip ? 5 - x : x]; }, ch = bit(bx, 0); if (ch === 'X') ov.push(['Y', 1]); else if (ch === 'x') ov.push(['y', 1]); else if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(function (d) { return bit(bx + d[0], d[1]) > '.'; })) ov.push(['k', 0.65]); }   // the cloud goes dark around it
+          return { o: (n - 0.5) * 4 - 0.4, over: ov };
+        }
+        if (c.k === 'side') B.forEach(function (b) { if (b[0] !== c.sg || c.y < b[3] - 0.4 || c.y > b[4] + 0.3) return; var t = (c.y - b[3]) / 2.3, i = Math.floor(t), f = t - i, x = b[1] + b[2] * (f * 2.1 - i * 0.7); v = Math.min(v, Math.abs(c.z - x) * 0.8); if (f < 0.2 && i > 0) { var lo = Math.min(x, x + b[2] * 1.5), hi = Math.max(x, x + b[2] * 1.5); if (c.z > lo - 0.2 && c.z < hi + 0.2) v = Math.min(v, 0.1); } });
+        if (c.part === 'leg' && (c.f === 'front' || c.f === 'left') && c.b >= 2 * D && c.b < 7 * D) { var x2 = (c.f === 'front' ? [9, 9, 9, 9, 3, 2, 2, 1, 1, 0] : [2, 2, 1, 1, 0, 9, 9, 9, 9, 9])[c.b - 4]; v = c.a === x2 ? 0 : c.a === x2 + 1 ? 0.5 : 9; }
+        return { o: (n - 0.5) * 4 - 0.4, over: [['y', cover(0.7 - v, D)], ['Y', cover(0.3 - v, D)], ['y', c.part === 'tail' ? dip(c, o.seed, 6.4) : 0]] };
+      }; } },
+    ocean: { name: 'Ocean', map: ['#10304F', '#1D5C82', '#3390A8', '#69BFC4', '#C2ECE4'], y: '#EAFBF6', Y: '#FFFFFF', u: '#174A72', eye: '#D9FFF4', move: { on: 'y', lit: 0.1, dim: 0.4, at: function (c) { return -c.p[2] / 11 + c.p[1] / 13; } }, make: function (o, D) {
+      return function (c) {
+        var V = c.k ? (c.k === 'side' ? c.y : c.k === 'belly' ? 8 : c.k === 'up' ? -9 : c.y) : c.part === 'leg' ? 7 + (c.b + 0.5) / D : -9, U = c.k === 'side' ? c.z + 30 : c.k ? c.x + 60 : c.a / D + turnOf(c), w = c.part === 'leg' ? 2 : D === 2 ? 4 : 5, lev = 0, crest = 9, i;
+        for (i = 0; i < 5; i++) { var f = mod1(U / w + i * 0.5 + (o.seed % 7) / 7), y = 1.9 + i * 2.5 - Math.sqrt(1 - Math.pow(2 * f - 1, 2)) * 1.3; if (c.part === 'leg') y = [9.2, 99, 99, 99, 99][i] + ((c.a >> (D - 1)) + c.f.length) % 2 * 0.5; if (V > y) { lev = c.part === 'leg' ? 4 : i + 1; crest = V - y; } }
+        var b = c.k === 'up' || c.part === 'tail' || (c.part === 'head' && c.f !== 'front') ? stamp(c, o.seed, 3.4, 0.45, BUBBLE[D]) : null;
+        return { o: lev ? -lev * 0.4 : 0, over: [['u', lev ? Math.min(0.65, lev * 0.16) : 0], ['y', lev && crest < (D === 2 ? 0.6 : 0.8) ? 0.95 : lev && D === 2 && crest < 1.1 && hash(Math.floor(U * 2), lev, o.seed) > 0.5 ? 0.45 : 0], ['y', b ? (b[0] === 'X' ? 1 : 0.6) : 0], ['y', c.part === 'tail' ? dip(c, o.seed, 6.6) * 0.9 : 0]] };
+      }; } },
+    stone: { name: 'Stone', map: ['#2B2A2C', '#55534F', '#7F7B74', '#A5A096', '#CFCBBE'], y: '#8DA35A', Y: '#B4C77A', u: '#5F7A3A', eye: '#E8C860', make: function (o, D) {
+      var C = cells3(o.seed, D === 2 ? 3.5 : 4.4); return function (c) { var q = C(c.p), n = puffs(c, o.seed + 9, 3.2) + (c.k === 'up' || c.f === 'top' ? 0.14 : c.k === 'side' ? 0.1 - c.y * 0.04 : -0.04); return { o: (q[1] - 0.5) * 2.2 + (q[2] < -0.4 ? 0.7 : 0), over: [['k', cover((D === 2 ? 0.24 : 0.34) - q[0], D) * 0.75], ['u', cover((n - 0.62) * 7, D) * 0.95], ['y', n > 0.66 && hash(c.X, c.Y, o.seed) > 0.72 ? 0.7 : 0]] }; }; } },
+    forest: { name: 'Forest', map: ['#2B1D15', '#523A27', '#7A5A3A', '#A28356', '#D2BC8B'], y: '#8CBF4A', Y: '#F6D75E', u: '#4C7E30', eye: '#D8F07A', make: function (o, D) {
+      return function (c) {
+        var h = hang(c, o.seed, 0.9, 5), f = h > 0.8 ? stamp(c, o.seed + 3, 3, 0.45, D === 2 ? [['.x.', 'xox', '.x.'], ['x'], ['xx']] : [['x']]) : null, bark = c.part === 'leg' ? (hash(c.a + turnOf(c), c.b >> D, o.seed) > 0.66 ? -1.6 : 0) : c.k === 'side' && hash(Math.floor(c.z * D), Math.floor(c.y * D / 4), o.seed) > 0.74 ? -1.2 : 0;
+        var leaf = c.part === 'tail' ? 1 : c.part === 'ear' && c.b < D ? 0.9 : c.part === 'leg' ? cover((c.b + 0.5) / D - 6.2 + (hash(c.a + turnOf(c), 2, o.seed) - 0.5) * 2, D) : 0, sh = hash(c.X >> 0, c.Y >> 1, o.seed + 1);
+        return { o: h > 0 || leaf ? (sh - 0.5) * 2.4 : bark, over: [['u', Math.max(cover(h, D), leaf) * 0.96], ['y', (h > 0 || leaf > 0.5) && sh > 0.6 ? 0.75 : 0], ['Y', f ? 1 : 0]] };
+      }; } },
+    sky: { name: 'Sky', map: ['#4C6FA6', '#6D97CB', '#94BCE4', '#BCD8F0', '#E4F0FA'], y: '#FFFFFF', Y: '#FFFFFF', u: '#CFE2F4', eye: '#FFF3B8', make: function (o, D) {
+      return function (c) {   // heaped clouds: flat below, round above
+        if (c.part === 'tail') return { over: [['u', dip(c, o.seed, 3)], ['y', dip(c, o.seed, 4.6) * 0.95]] }; if (c.part === 'leg') { var y = (c.b + 0.5) / D + Math.sin(c.a / D * 3 + turnOf(c)) * 0.6; return { over: [['u', cover(y - 5, D)], ['y', cover(y - 5.8, D) * 0.95]] }; }
+        if (c.part !== 'body' && c.part !== 'mane') return { over: [] };
+        var q = [c.z, c.k === 'up' ? c.x + 20 : c.sg * 20 + c.y], best = 0, sh = 0;
+        for (var i = -1; i < 5; i++) for (var j = 0; j < 3; j++) { var zc = (i + 0.3 + hash(i, j, o.seed + c.sg) * 0.6 + (j & 1) * 0.5) * 4.2, yb = (c.k === 'up' ? 17.5 : c.sg * 20 + 2.6) + j * 3 + hash(i, j, o.seed + 2) * 0.8; if (hash(i, j + 9, o.seed + c.sg) > 0.72 || q[1] > yb) continue;
+          [[0, 1.5], [-1.3, 0.95], [1.4, 1.05]].forEach(function (b) { var r = b[1] * (0.85 + hash(i, j, 5 + o.seed) * 0.4), d = r - Math.sqrt(Math.pow(q[0] - zc - b[0], 2) + Math.pow(q[1] - yb + r * 0.55, 2)); if (d > best) { best = d; sh = yb - q[1]; } }); }
+        return { over: [['y', best ? cover(best + 0.1, D) : 0], ['u', best && sh < 0.6 ? 0.8 : 0]] };
+      }; } },
+    galaxy: { name: 'Galaxy', map: ['#0F0A1E', '#24164A', '#43277A', '#6E459F', '#AE84CC'], y: '#7FD6F0', Y: '#FFFFFF', u: '#B04AAE', eye: '#9FF0FF', move: { on: 'yY', lit: 0.75, dim: 0.6, at: function (c, s) { return hash(Math.floor(c.p[0] / 3 + 40), Math.floor(c.p[1] / 3) + 60 * Math.floor(c.p[2] / 3 + 40), s); } }, make: function (o, D) {
+      return function (c) { var n = puffs(c, o.seed, 5), m = puffs(c, o.seed + 30, 3.6), b = 1 - Math.abs(n - 0.5) / 0.1, s = stamp(c, o.seed + 8, D === 2 ? 2.1 : 2.6, D === 2 ? 0.5 : 0.36, STAR[D]); return { o: (m - 0.5) * 3, over: [['u', b > 0 ? Math.round(b * 3) / 3 * 0.75 : 0], ['y', b > 0.5 && m > 0.52 ? 0.45 : 0], ['Y', s ? (s[1] > 0.4 || s[0] === 'X' ? 1 : 0.6) : 0], ['u', c.part === 'tail' ? dip(c, o.seed, 4) * 0.8 : 0], ['y', c.part === 'tail' ? dip(c, o.seed, 6.2) * 0.8 : 0]] }; }; } },
+    crystal: { name: 'Crystal', map: ['#0F3B3A', '#1D6E66', '#39A48F', '#77D0B4', '#CFF5E2'], y: '#B8FFE2', Y: '#FFFFFF', u: '#2A8FA0', eye: '#E9FFF6', move: { on: 'yY', sheen: 0.44, lit: 0.25, at: function (c) { return 0.32 + (c.p[2] + c.p[1] * 0.6) / 62; } }, make: function (o, D) {
+      var C = cells3(o.seed, D === 2 ? 4 : 5); return function (c) { var q = C(c.p), up = q[2] + (q[1] - 0.5) * 3; return { o: (q[1] - 0.5) * 3.4 + (up < 0 ? 1.4 : -1.2), over: [['u', q[1] > 0.66 ? 0.6 : 0], ['y', cover((D === 2 ? 0.24 : 0.3) - q[0], D) * (up < 0.4 ? 0.95 : 0.35)], ['Y', D === 2 && q[0] < 0.3 && up < -0.4 && hash(c.X, c.Y, o.seed) > 0.72 ? 1 : 0]] }; }; } },
+    shadow: { name: 'Shadow', map: ['#0B0A10', '#1C1922', '#2F2B38', '#494354', '#7A7288'], y: '#B02A50', Y: '#FF5A6E', u: '#5E2140', eye: '#FF4458', move: { on: 'u', lit: 0.6, dim: 0.75, at: function (c, s) { return puffs(c, s, 5); } }, mark: 0.85, make: function (o, D) {
+      return function (c) { var n = puffs(c, o.seed, 3.4), y = (c.b + 0.5) / D; if ((c.part === 'leg' || c.part === 'tail') && c.f !== 'top' && y > 5.8 && (c.f === 'bottom' || y > 6.2 + hash((c.a >> (D - 1)) + turnOf(c), 3, o.seed) * 1.8)) return null;   // feet and tail go up in smoke
+        return { o: (n - 0.5) * 4, over: [['u', cover((n - 0.6) * 6, D) * 0.6], ['s2', n < 0.36 ? 0.7 : 0]] }; }; } },
+    toxic: { name: 'Toxic', map: ['#20251A', '#3C4530', '#5B6845', '#87935F', '#C6CC96'], y: '#8FDE2F', Y: '#E4FF8A', u: '#5BA022', eye: '#D7FF5A', move: { on: 'yY', lit: 0.55, dim: 0.28, at: function (c, s) { return -c.p[1] / 12 + puffs(c, s, 4); } }, make: function (o, D) {
+      return function (c) { var h = hang(c, o.seed, 0.7, 5.6), b = h > 0.6 ? stamp(c, o.seed + 5, 3, 0.5, BUBBLE[D]) : null, leg = c.part === 'leg' ? dip(c, o.seed, 6.4) : c.part === 'tail' ? dip(c, o.seed, 4) : c.part === 'ear' && c.b < D ? 1 : 0; return { over: [['u', cover(h + 0.55, D)], ['y', Math.max(cover(h, D), leg)], ['u', h > 0 && h < 2 && c.k === 'side' && hash(Math.floor(c.z * D), 5, o.seed) > 0.7 ? 0.5 : 0], ['Y', b ? 0.9 : h > 0 && h < 0.6 && c.k === 'side' ? 0.7 : 0]] }; }; } },
+    blossom: { name: 'Blossom', map: ['#5C3440', '#9C6272', '#CE97A4', '#EBC4CB', '#FBEAEC'], y: '#E0628C', Y: '#FBE08A', u: '#6E9A50', eye: '#FFDCE6', make: function (o, D) {
+      return function (c) { var q = c.part === 'head' && c.f === 'front' ? null : stamp(c, o.seed, D === 2 ? 4.2 : 4.4, 0.8, FLOWER[D]), l = q ? null : stamp(c, o.seed + 12, 3, 0.55, D === 2 ? [['.xx', 'xxx', 'xx.'], ['xx.', 'xxx', '.xx']] : [['x'], ['xx']]); return { over: q ? [[q[0] === 'o' ? 'Y' : 'y', 0.95], ['w', q[0] !== 'o' && q[1] > 0.55 ? 0.6 : 0]] : [['u', l ? 0.85 : 0], ['y', c.part === 'tail' ? dip(c, o.seed, 5) * 0.8 : 0]] }; }; } }
+  };
+  function mod1(v) { return ((v % 1) + 1) % 1; }
+  function tinted(el, h) {   // a colour of the coat, looked up by how light it is
+    var l = Math.max(0, Math.min(0.999, (P.light(h) - 0.2) / 0.72)) * 4, i = Math.floor(l); return P.mix(P.mix(el.map[i], el.map[i + 1], l - i), h, 0.1);
+  }
+  /* L: the coat's own answer for a spot. The element goes on top, but not over eyes, nose or the animal's own marks */
+  var THIN = ['tiger', 'zebra', 'leopard', 'cheetah', 'snowleopard', 'hyena'];   // marks thin enough to glow
+  function charged(el, make, c, L, D, animal) {
+    if (!L) return L; if ('eprgn'.indexOf(L.m) >= 0) return L; var a = make(c); if (!a) return null;
+    var k = L.m === 'k' ? 1 : 0, face = c.part === 'nose' ? 0.25 : c.part === 'head' ? (c.f === 'front' ? 0 : 0.6) : 1; (L.over || []).forEach(function (o) { if (o[0] === 'k') k = Math.max(k, o[1]); else if (o[0] !== 'k' && o[1] >= 0.95) k = 0; });
+    if (L.m === 'h' || L.m === 't') face = 0; if (c.part === 'ear') face = 1;
+    var over = (L.over || []).slice(); if (el.mark && k > 0.4) over.push([THIN.indexOf(animal) >= 0 && el.mark > 0.9 && D === 2 ? 'y' : 'u', k * el.mark]);
+    a.over.forEach(function (o) { var v = o[1] * face * (el.through && c.part !== 'head' && c.part !== 'nose' ? 1 : k > 0.6 && (c.part === 'head' || c.part === 'nose' || el.mark) ? 0 : k > 0.6 ? 0.55 : 1); if (v > 0.12) over.push([o[0], face < 1 && v < 0.35 ? 0.35 : v]); });
+    return { m: L.m, o: (L.o || 0) + (a.o || 0) * (face || 0.3) * (k > 0.6 ? 0.4 : 1), long: L.long, over: over };
+  }
+
   /* ---- one animal, drawn. pick: { animal, color, pattern: places in the lists, eyes: name, seed, state } ---- */
   function eyesOf(k, color) { var c = A[k].colors[color]; return c[2] ? [c[2]].concat(A[k].eyes.filter(function (e) { return e !== c[2]; })) : A[k].eyes; }
   function end(c) { return c.f === 'top' || c.f === 'bottom' ? Object.assign({}, c, { b: c.f === 'top' ? 0 : 8 * c.D - 1, fb: c.b }) : c; }   // the two ends of a leg or tail belong to its first and last row
@@ -1062,13 +1186,19 @@
     if (!pal.s) pal.s = pal.k;
     pal.s2 = P.shift(pal.b, 0.07, 0.1, 0);
     pal.e = EYES[pick.eyes]; pal.t = '#F3E9CF'; pal.p = '#1A1412'; pal.r = '#2A1E1A'; pal.g = '#E9E4D8'; pal.n = a.nose || INK; pal.h = col.h ? pal.h : a.horn || pal.w;
+    var el = pick.element && ELEMENTS[pick.element], charge = el && el.make({ seed: pick.seed }, D);
+    if (el) {
+      Object.keys(pal).forEach(function (k) { if (k !== 'e' && k !== 'g') pal[k] = tinted(el, pal[k]); });
+      pal.e = el.eye; pal.g = D === 1 ? pal.r : el.eye; pal.y = el.y; pal.Y = el.Y; pal.u = el.u; pal.r = P.shift(pal.r, -0.06, 0, 0); if (D === 1 && pick.state !== 'skeleton') pal.p = el.eye;                 // at 8x an eye is one pixel, so it is the bright one
+    }
     function art(name) { return pat[2] && name in pat[2] ? pat[2][name] : a[name]; }
-    if (pick.state === 'zombie') { Object.keys(pal).forEach(function (k) { if ('eprgn'.indexOf(k) < 0) pal[k] = P.shift(P.mix(pal[k], '#66735A', k === 'k' ? 0.12 : 0.34), k === 'k' ? -0.05 : -0.01, -0.22, 0); }); pal.z = P.shift('#7A8268', (R() - 0.5) * 0.04, 0, 0); pal.x = '#34382C'; pal.o = '#C9C2A6'; pal.e = '#B9B684'; pal.n = P.mix(pal.n, '#3A4032', 0.5); }
-    if (pick.state === 'skeleton') { pal.o = P.mix('#D3CBB4', pal.b, 0.16); pal.x = '#3B342C'; }
+    if (pick.state === 'zombie' && el) { Object.keys(pal).forEach(function (k) { if ('eprgnyY'.indexOf(k) < 0) pal[k] = P.shift(P.mix(pal[k], '#66735A', 0.1), -0.02, -0.25, 0); }); pal.z = P.shift(tinted(el, '#7A8268'), -0.05, -0.3, 0); pal.x = tinted(el, '#241F1E'); pal.o = tinted(el, '#D8D2BE'); }
+    else if (pick.state === 'zombie') { Object.keys(pal).forEach(function (k) { if ('eprgn'.indexOf(k) < 0) pal[k] = P.shift(P.mix(pal[k], '#66735A', k === 'k' ? 0.12 : 0.34), k === 'k' ? -0.05 : -0.01, -0.22, 0); }); pal.z = P.shift('#7A8268', (R() - 0.5) * 0.04, 0, 0); pal.x = '#34382C'; pal.o = '#C9C2A6'; pal.e = '#B9B684'; pal.n = P.mix(pal.n, '#3A4032', 0.5); }
+    if (pick.state === 'skeleton') { pal.o = el ? P.mix('#D3CBB4', tinted(el, '#D3CBB4'), 0.8) : P.mix('#D3CBB4', pal.b, 0.16); pal.x = el ? el.u : '#3B342C'; }
     var m = a.make({ seed: pick.seed, color: pick.color }, D, R, pat[1]), F = art('face')[D], S = art('side')[D], T = art('top'), N = art('snout') && art('snout')[D], ear = art('ear'), mz = art('muzzle'), mzt = art('muzzleTop'), plus = pat[1].plus || {};
     T = T && T[D];
-    var dead = pick.state === 'zombie' ? zombie(pick.seed, D, F, (ear === 'round' || ear === 'square') && !a.earArt) : pick.state === 'skeleton' ? skeleton(pick.seed, D, F, a) : null;
-    return P.paint({ seed: pick.seed, pal: pal, flat: 'eprgn', fur: (pick.state === 'skeleton' ? 0.55 : 1) * (a.fur || 1), at: function (c) { return dead ? dead(c, live(c)) : live(c); } }, D);
+    var dead = pick.state === 'zombie' ? zombie(pick.seed, D, F, (ear === 'round' || ear === 'square') && !a.earArt) : pick.state === 'skeleton' ? skeleton(pick.seed, D, F, a, el ? (pick.blink ? 'r' : 'e') : 'p') : null;
+    return P.paint({ seed: pick.seed, pal: pal, flat: 'eprgnyY', glow: el && el.move ? el.move.on : '', place: function (c) { return el.move.at(c, pick.seed); }, fur: (pick.state === 'skeleton' ? 0.55 : 1) * (a.fur || 1), at: function (c) { var L = live(c); if (el) L = charged(el, charge, c, L, D, pick.animal); return dead ? dead(c, L) : L; } }, D);
     function live(c) {   // the coat, then what the pattern lays over it
       var q = bare(c), f = plus[c.part === 'mane' || c.part === 'body' ? 'trunk' : c.part];
       if (m.skin && q && c.part === 'head' && q.m === 's') { var k = m.skin[q.o ? 'd' : 's']; q = { m: k[0], o: k[1] }; }
@@ -1080,8 +1210,8 @@
         case 'leg': return m.leg(end(c));
         case 'tail': return m.tail(end(c));
         case 'head':
-          if (c.f === 'front') return read(F, c.b, c.half);
-          if (c.side) return read(S, c.b, c.fz);
+          if (c.f === 'front') return pick.blink ? readShut(F, c.b, c.half, D) : read(F, c.b, c.half);
+          if (c.side) return pick.blink ? readShut(S, c.b, c.fz, D) : read(S, c.b, c.fz);
           if (c.f === 'top') return T ? read(T, c.b, c.half) : letter('.');
           return letter(c.f === 'back' ? art('back') || '.' : art('chin') || 'w');
         case 'nose':
@@ -1102,7 +1232,7 @@
           return letter(mz || 'w');
         case 'ear':
           if (c.f === 'bottom' || earCut(ear, c)) return null;                  // the ear's underside lies on the head's top: leave it out so the two can't flicker
-          if (a.earArt) return a.earArt(c, D);
+          if (a.earArt) return pick.blink ? lidded(a.earArt, c, D) : a.earArt(c, D);
           if (c.f === 'front' && (D === 1 ? c.b === 1 : c.half === 1 && c.b > 0)) return letter(a.earIn === 'h' ? a.earBack(c) : a.earIn);
           return letter(a.earBack(c));
       }
@@ -1110,6 +1240,7 @@
     }
   }
   PM.cells = cells;
+  PM.elements = ELEMENTS;
   PM.coats = { list: A, EYES: EYES, eyesOf: eyesOf, coat: coat };
 })(PM);
 
@@ -1527,7 +1658,7 @@
     pal.e = EYES[pick.eyes]; pal.p = '#171213'; pal.r = '#2A2020'; pal.n = pick.color === 4 || pick.color === 5 || pick.color === 1 ? '#C98276' : '#4A3230'; pal.i = '#C49088';
     return P.paint({ model: MODEL, shape: shape, seed: pick.seed, pal: pal, flat: 'eprn', at: function (c) {
       var over = pt.at(c, D, o);
-      if (c.part === 'head' && c.f === 'front') { var row = FACE[D][c.b], x = row[Math.min(row.length - 1, c.half)]; if ('epr'.indexOf(x) >= 0) return { m: x, o: x === 'e' && D === 2 && c.b === 2 ? 0.6 : 0 }; }
+      if (c.part === 'head' && c.f === 'front') { var row = FACE[D][c.b], x = row[Math.min(row.length - 1, c.half)]; if (pick.blink && 'epr'.indexOf(x) >= 0) x = 'epr'.indexOf(((FACE[D][c.b + 1] || '')[Math.min(row.length - 1, c.half)]) || '.') >= 0 ? '.' : 'r'; if ('epr'.indexOf(x) >= 0) return { m: x, o: x === 'e' && D === 2 && c.b === 2 ? 0.6 : 0 }; }
       if (c.part === 'nose' && c.f === 'front') { if (D === 2 ? c.b === 0 && c.half === 2 : c.b === 0 && c.half === 1) return { m: 'n' }; if (D === 2 && (c.b === 1 && c.half === 2 || c.b === 2 && c.half === 1)) return { m: 'b', over: over.concat([['r', 0.6]]) }; }
       if (c.part === 'nose' && c.f === 'top' && D === 2 && c.b === c.h - 1 && c.half === 2) return { m: 'n', o: 1 };
       if ((c.part === 'ear' || c.part === 'ear2') && c.f === 'front') return D === 2 && c.b === 0 ? { m: 'b', over: over } : { m: 'i' };
@@ -1553,7 +1684,7 @@
 })(PM);
 
 /* ===== 7. What other pages and chats call ===== */
-var A = PM.coats.list, STATES = ['living', 'zombie', 'skeleton'];
+var A = PM.coats.list, STATES = ['living', 'zombie', 'skeleton'], ELEMENTS = Object.keys(PM.elements);
 function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-'); }
 function title(s) { return s[0].toUpperCase() + s.slice(1); }
 function bad(what, got, list) { return new Error('wolf-pets: no ' + what + ' "' + got + '". Choose from: ' + list.join(', ')); }
@@ -1573,7 +1704,7 @@ function animals() {
 /* Fill in what isn't given. The seed picks it, so the same animal and seed always give the same pet. */
 function resolve(o) {
   o = typeof o === 'string' ? { code: o } : Object.assign({}, o);
-  if (o.code) { var q = String(o.code).trim().split('.'); if (q.length !== 5 && q.length !== 6) throw new Error('wolf-pets: a pet code looks like tiger.white.thin.blue.48213'); o = { size: o.size, animal: q[0], color: q[1], pattern: q[2], eyes: q[3], seed: q[4], state: q[5] }; }
+  if (o.code) { var q = String(o.code).trim().split('.'); if (q.length < 5 || q.length > 7) throw new Error('wolf-pets: a pet code looks like tiger.white.thin.blue.48213'); o = { size: o.size, animal: q[0], color: q[1], pattern: q[2], eyes: q[3], seed: q[4] }; q.slice(5).forEach(function (w) { o[STATES.indexOf(w) >= 0 ? 'state' : 'element'] = w; }); }
   var id = findAnimal(o.animal || 'tiger'), a = A[id], seed = o.seed == null ? 1 : Math.floor(Number(o.seed)); if (!(seed >= 1 && seed <= 999999999)) throw new Error('wolf-pets: seed is a whole number from 1 to 999999999');
   var size = o.size == null ? 16 : Number(String(o.size).replace(/x$/, '')); if (size !== 8 && size !== 16) throw bad('size', o.size, ['8', '16']);
   var R = PM.paint.rng(seed * 104729 + 7), r1 = R(), r2 = R(), r3 = R(), cs = names(a.colors), ps = names(a.patterns);
@@ -1581,17 +1712,57 @@ function resolve(o) {
   if (cs.indexOf(c) < 0) throw bad('color for ' + id, o.color, cs); if (ps.indexOf(p) < 0) throw bad('pattern for ' + id, o.pattern, ps);
   var es = PM.coats.eyesOf(id, cs.indexOf(c)), e = o.eyes == null ? es[Math.floor(r3 * r3 * es.length)] : slug(o.eyes), all = es.concat(a.eyes, ['blue']); if (all.indexOf(e) < 0) throw bad('eyes for ' + id, o.eyes, es);
   var st = o.state == null ? 'living' : slug(o.state); if (STATES.indexOf(st) < 0) throw bad('state', o.state, STATES);
-  return { animal: id, size: size, seed: seed, color: c, pattern: p, eyes: e, state: st, code: [id, c, p, e, seed].concat(st === 'living' ? [] : st).join('.') };
+  var el = o.element == null || o.element === 'none' ? null : slug(o.element); if (el && ELEMENTS.indexOf(el) < 0) throw bad('element', o.element, ELEMENTS);
+  return { animal: id, size: size, seed: seed, color: c, pattern: p, eyes: e, state: st, element: el, code: [id, c, p, e, seed].concat(st === 'living' ? [] : st, el || []).join('.') };
 }
 /* The wolf picture: { width, height, data: RGBA bytes, pet: everything that was chosen } */
 function make(o) {
-  var r = resolve(o), a = A[r.animal], t = PM.coats.coat({ animal: r.animal, color: names(a.colors).indexOf(r.color), pattern: names(a.patterns).indexOf(r.pattern), eyes: r.eyes, seed: r.seed, state: r.state }, r.size / 8);
-  return { width: t.w, height: t.h, data: t.px, pet: r };
+  var r = resolve(o), a = A[r.animal], t = PM.coats.coat({ animal: r.animal, color: names(a.colors).indexOf(r.color), pattern: names(a.patterns).indexOf(r.pattern), eyes: r.eyes, seed: r.seed, state: r.state, element: r.element, blink: !!(o && o.blink && (r.element || r.state !== 'skeleton')) }, r.size / 8);
+  return { width: t.w, height: t.h, data: t.px, pet: r, glow: t.glow, place: t.place };
+}
+/* The same movement for a resource pack, in the shape coat-motion.js takes: { still: a finished picture, code, tracks, at }, for a pet from make() or cat().
+   Up to four tracks glow, two hold the colors of the closed eyes. The game then blinks and glows on its own; without coat-motion's shader the still picture shows. */
+function motion(t) {
+  var s = t.width / 64, still = { width: t.width, height: t.height, data: alive(t, 0) }, n = t.width * t.height, code = new Uint8Array(n), tracks = [], el = t.glow && PM.elements[t.pet.element], mv = el && el.move, i, k, c, full = Math.PI * 2, H = PM.paint.hash;
+  function groups(list, many) {   // sorts colors into a few groups that lie close together; each entry then gets .in, each group is its middle
+    var mid = [], d = function (a, b) { return Math.pow(a[0] - b[0], 2) + Math.pow(a[1] - b[1], 2) + Math.pow(a[2] - b[2], 2); }, far, best, r;
+    if (!list.length) return mid; mid.push(list[0].v); while (mid.length < many) { best = 0; far = null; list.forEach(function (q) { var m = Math.min.apply(null, mid.map(function (w) { return d(w, q.v); })); if (m > best) { best = m; far = q.v; } }); if (!far || best < 12) break; mid.push(far); }
+    for (r = 0; r < 8; r++) { var sum = mid.map(function () { return [0, 0, 0, 0]; }); list.forEach(function (q) { var b = 0; mid.forEach(function (w, j) { if (d(w, q.v) < d(mid[b], q.v)) b = j; }); q.in = b; for (c = 0; c < 3; c++) sum[b][c] += q.v[c]; sum[b][3]++; }); mid = mid.map(function (w, j) { return sum[j][3] ? [0, 1, 2].map(function (c) { return sum[j][c] / sum[j][3]; }) : w; }); }
+    return mid;
+  }
+  if (mv) {
+    var low = PM.paint.hex(PM.paint.mix(el.u, el.map[1], mv.on.indexOf('u') >= 0 ? 0.8 : 0.35)), list = [], f = [], j;
+    for (j = 0; j < 8; j++) f.push(mv.sheen ? Math.pow(0.5 + 0.5 * Math.cos(full * j / 8), 14) : 0.5 - 0.5 * Math.cos(full * j / 8));
+    for (i = 0; i < n; i++) { k = i * 4; if (!t.data[k + 3] || !(mv.sheen || t.glow[i])) continue; var w = mv.sheen ? mv.sheen * (0.45 + 0.55 * t.glow[i] / 255) : t.glow[i] / 255 * mv.dim, v = [0, 1, 2].map(function (c) { return ((mv.sheen ? 255 : low[c]) - t.data[k + c]) * w; }); if (Math.abs(v[0]) + Math.abs(v[1]) + Math.abs(v[2]) > 9) list.push({ i: i, v: v }); else for (c = 0; c < 3; c++) still.data[k + c] = t.data[k + c]; }
+    groups(list, 4).forEach(function (g) { tracks.push({ sec: 6, glow: mv.lit, keys: f.map(function (x) { return g.map(function (d) { return Math.round((d < 0 ? 255 : 0) + d * x); }); }) }); });
+    list.forEach(function (q) { var a = ((Math.round(t.place[q.i] * 8) * (mv.sheen ? -1 : 1)) % 8 + 8) % 8, K = tracks[q.in].keys[a]; code[q.i] = (q.in + 1) * 8 + a; for (c = 0; c < 3; c++) still.data[q.i * 4 + c] = t.data[q.i * 4 + c] + (K[c] > 127 ? K[c] - 255 : K[c]); });
+  }
+  var shut = t.pet ? make(Object.assign({}, t.pet, { blink: true })) : cat(Object.assign({}, t.cat, { blink: true })), lids = [];
+  for (i = 0; i < n; i++) { k = i * 4; if (t.data[k + 3] && (t.data[k] !== shut.data[k] || t.data[k + 1] !== shut.data[k + 1] || t.data[k + 2] !== shut.data[k + 2])) lids.push({ i: i, v: [shut.data[k], shut.data[k + 1], shut.data[k + 2]] }); }
+  if (lids.length) {
+    var cols = groups(lids, 16), one = tracks.length, id = (t.pet || t.cat).code, sum = 7, q; for (q = 0; q < id.length; q++) sum = (sum * 31 + id.charCodeAt(q)) % 99991; var sec = 13 + H(sum, 5, 3) * 7;   // its own timing, or every pet would blink at once
+    for (q = 0; q < cols.length; q += 8) tracks.push({ blink: true, sec: sec, keys: [0, 1, 2, 3, 4, 5, 6, 7].map(function (j) { return (cols[q + j] || cols[q]).map(Math.round); }) });
+    lids.forEach(function (l) { code[l.i] = (one + 1 + (l.in >> 3)) * 8 + (l.in & 7); for (c = 0; c < 3; c++) still.data[l.i * 4 + c] = t.data[l.i * 4 + c]; });
+  }
+  return { still: still, code: code, tracks: tracks, at: [55 * s, 0] };
+}
+/* The element's glow at a moment t of its loop, from 0 to 1 (about 6 seconds): slow and soft, never a flash. Gives pixels for the same picture; into: an array to write them in. Elements that keep still give the picture as it is. */
+function alive(t, at, into) {
+  var out = into || new Uint8ClampedArray(t.data.length), el = t.glow && PM.elements[t.pet.element], i, k, w, s; out.set(t.data); if (!el || !el.move) return out;
+  var mv = el.move, low = PM.paint.hex(PM.paint.mix(el.u, el.map[1], mv.on.indexOf('u') >= 0 ? 0.8 : 0.35)), full = Math.PI * 2;
+  for (i = 0; i < t.glow.length; i++) {
+    k = i * 4; if (!out[k + 3]) continue;
+    if (mv.sheen) { s = Math.pow(0.5 + 0.5 * Math.cos(full * (at - t.place[i])), 14) * mv.sheen * (0.45 + 0.55 * t.glow[i] / 255); if (s < 0.01) continue; out[k] += (255 - out[k]) * s; out[k + 1] += (255 - out[k + 1]) * s; out[k + 2] += (255 - out[k + 2]) * s; continue; }
+    if (!t.glow[i]) continue; w = t.glow[i] / 255 * mv.dim * (0.5 - 0.5 * Math.cos(full * (at + t.place[i])));
+    out[k] += (low[0] - out[k]) * w; out[k + 1] += (low[1] - out[k + 1]) * w; out[k + 2] += (low[2] - out[k + 2]) * w;
+  }
+  return out;
 }
 /* A picture of the pet in 3D: { width, height, data }. tex: one texture, or a list drawn over each other, all of a pet or all of a cat, each with an optional tint: [r, g, b], and grow: 0.2 for armor. view: { width, height, yaw, pitch (degrees), pose: 'stand' or 'sit', scale, x, y } */
 function render(tex, view) {
   var v = Object.assign({ width: 320, height: 280, yaw: 38, pitch: 18, pose: 'stand', x: 0, y: 0 }, view), s = v.scale || Math.min(v.width / 28, v.height / 24), cat = [].concat(tex)[0].cat;
-  return { width: v.width, height: v.height, data: PM.model.draw([].concat(tex).map(function (t) { return { w: t.width, h: t.height, px: t.data, tint: t.tint, grow: t.grow }; }), { yaw: v.yaw, pitch: v.pitch, pose: v.pose, scale: s, cx: v.x, cy: v.y, model: cat ? PM.cats.MODEL : null, mid: cat ? (v.pose === 'sit' ? [0, 15.8, 1.5] : PM.cats.MODEL.mid) : [0, 17, 0.5] }, v.width, v.height) };
+  var map = v.map ? { at: new Uint32Array(v.width * v.height), lit: new Float32Array(v.width * v.height) } : null;
+  return { width: v.width, height: v.height, map: map, data: PM.model.draw([].concat(tex).map(function (t) { return { w: t.width, h: t.height, px: t.data, tint: t.tint, grow: t.grow }; }), { yaw: v.yaw, pitch: v.pitch, pose: v.pose, scale: s, cx: v.x, cy: v.y, model: cat ? PM.cats.MODEL : null, mid: cat ? (v.pose === 'sit' ? [0, 15.8, 1.5] : PM.cats.MODEL.mid) : [0, 17, 0.5] }, v.width, v.height, map) };
 }
 /* A PNG file of a picture, as bytes. Not squeezed, so it needs nothing from the browser or Node. */
 function png(t) {
@@ -1643,7 +1814,7 @@ function resolveCat(o) {
   var c = pick(CCOL, o.color, 'cat color'), p = pick(CPAT, o.pattern, 'cat pattern'), e = pick(CEYE, o.eyes, 'cat eyes');
   return { color: c, pattern: p, eyes: e, seed: seed, size: size, code: ['cat', c, p, e, seed].join('.') };
 }
-function cat(o) { var r = resolveCat(o), t = CT.draw({ color: CCOL.indexOf(r.color), pattern: r.pattern, eyes: r.eyes, seed: r.seed }, r.size / 8); return { width: t.w, height: t.h, data: t.px, cat: r }; }
+function cat(o) { var r = resolveCat(o), t = CT.draw({ color: CCOL.indexOf(r.color), pattern: r.pattern, eyes: r.eyes, seed: r.seed, blink: !!(o && o.blink) }, r.size / 8); return { width: t.w, height: t.h, data: t.px, cat: r }; }
 function catCollar(kind, o) { if (!CT.COLLARS[kind || 'collar']) throw bad('cat collar', kind, Object.keys(CT.COLLARS)); o = o || {}; var t = CT.collar(kind || 'collar', o.size === 8 ? 1 : 2), d = PM.dye.DYES.filter(function (q) { return o.dye != null && slug(q[0]) === slug(o.dye); })[0]; return { width: t.w, height: t.h, data: t.px, tint: d ? PM.paint.hex(d[1]) : null, cat: {} }; }
-return { version: '1.4.0', cats: cats, cat: cat, resolveCat: resolveCat, catCollar: catCollar, armors: armors, armor: armor, resolveArmor: resolveArmor, groups: KIN.map(function (k) { return { id: k[0], name: k[1], animals: k[2].split(' ') }; }), states: STATES.slice(), dyes: PM.dye.DYES.map(function (d) { return { id: slug(d[0]), name: d[0], swatch: d[1] }; }), accessories: function () { return JSON.parse(JSON.stringify(PM.dye.GROUPS)); }, wear: wear, animals: animals, resolve: resolve, make: make, render: render, png: png, inside: PM };
+return { version: '1.6.0', elements: ELEMENTS.map(function (k) { var e = PM.elements[k]; return { id: k, name: e.name, swatch: [e.map[2], e.y], moves: !!e.move }; }), cats: cats, cat: cat, resolveCat: resolveCat, catCollar: catCollar, armors: armors, armor: armor, resolveArmor: resolveArmor, groups: KIN.map(function (k) { return { id: k[0], name: k[1], animals: k[2].split(' ') }; }), states: STATES.slice(), dyes: PM.dye.DYES.map(function (d) { return { id: slug(d[0]), name: d[0], swatch: d[1] }; }), accessories: function () { return JSON.parse(JSON.stringify(PM.dye.GROUPS)); }, wear: wear, animals: animals, resolve: resolve, make: make, alive: alive, motion: motion, render: render, png: png, inside: PM };
 });

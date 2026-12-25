@@ -25,7 +25,7 @@ export function pets(host) {
   /* ---- the page ---- */
   const { root, $, page, choices } = bench('', { tab: () => tab, draw: () => draw(), back: () => host.back(), next: () => { save(); host.next(); } });
   const step = () => { was.push(now()); if (was.length > 40) was.shift(); }, act = f => () => { step(); f(); draw(); };
-  const set = o => { pet = W.resolve({ animal: pet.animal, size: pet.size, seed: pet.seed, color: pet.color, pattern: pet.pattern, eyes: pet.eyes, state: pet.state, ...o }); last[pet.animal] = pet.code; };
+  const set = o => { pet = W.resolve({ animal: pet.animal, size: pet.size, seed: pet.seed, color: pet.color, pattern: pet.pattern, eyes: pet.eyes, state: pet.state, element: pet.element, ...o }); last[pet.animal] = pet.code; };
   const first = (a, size = pet.size) => W.resolve(last[a.id] ? { ...W.resolve(last[a.id]), code: '', size } : { animal: a.id, color: a.colors[0].id, pattern: a.patterns[0].id, seed: 21, size });
   const smith = o => { const a = W.resolveArmor(plate); plate = W.resolveArmor({ design: a.design, color: a.color, pattern: a.pattern, seed: a.seed, ...o }).code; suit = true; };
   const seg = (L, at, pick) => el('div', { class: 'tm-seg' }, ...L.map(x => btn('', act(() => pick(x.id)), { ...on(x.id === at), 'data-f': 's' + x.id }, x.name)));

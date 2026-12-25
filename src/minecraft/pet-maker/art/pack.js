@@ -1,7 +1,7 @@
 /* Pet maker: the resource pack. Pictures, sounds and the zip are all made in the browser; nothing is sent anywhere.
    WolfPets.inside.pack.files(state) gives the list of files, so a bigger pack can take them in; pack.build(state) gives a finished zip.
    state: { size: 8 or 16, main: pet code, own: { ashen: pet code, ... }, wear: a list like ['collar', 'hat'], sounds: true or false, voice: seed, armor: an armor code or null,
-     wolves: false to leave the wolves out, cats: null or { coats: { tabby: cat code, ... }, collar: 'collar', sounds: true or false, voice: seed } } */
+     still: true for a pack where nothing moves, wolves: false to leave the wolves out, cats: null or { coats: { tabby: cat code, ... }, collar: 'collar', sounds: true or false, voice: seed } } */
 (function (PM) {
   'use strict';
   var TEX = 'assets/minecraft/textures/entity/wolf/', SND = 'assets/minecraft/sounds/mob/wolf/', ITEM = 'assets/minecraft/textures/item/', CAT = 'assets/minecraft/textures/entity/cat/';
@@ -42,6 +42,8 @@
     });
   }
 
+  /* A pet that blinks and glows: share/coat-motion.js hides the movement in its picture. A plain skeleton has nothing to move */
+  function moving(t, state) { var m = state.still ? null : WolfPets.motion(t); return m && m.tracks.length ? CoatMotion.pack(m.still, m.code, m.tracks, m.at) : t; }
   function icon(state) {   // the pack's own picture: the main pet, on the maker's teal
     var t = state.wolves === false ? WolfPets.render(WolfPets.cat({ code: state.cats.coats.tabby, size: state.size }), { width: 128, height: 128, yaw: 34, pitch: 18, scale: 4.6, x: 2, y: 2 }) : WolfPets.render(WolfPets.make({ code: state.main, size: state.size }), { width: 128, height: 128, yaw: 38, pitch: 18, scale: 4.5, x: -2, y: 5 }), px = t.data;
     for (var i = 0; i < px.length; i += 4) if (!px[i + 3]) { px[i] = 79; px[i + 1] = 216; px[i + 2] = 196; px[i + 3] = 255; }
@@ -51,7 +53,7 @@
     var out = [], done = {}, chain = Promise.resolve();
     function sing(names, make, where) { names.forEach(function (n) { chain = chain.then(function () { return ogg(make(n)); }).then(function (d) { out.push({ path: where + n + '.ogg', data: d }); }); }); }
     if (state.wolves !== false) {
-    COATS.forEach(function (c) { var code = state.own[c[0]] || state.main; out.push({ path: TEX + c[2] + '.png', data: done[code] || (done[code] = png(WolfPets.make({ code: code, size: state.size }))) }); });
+    COATS.forEach(function (c) { var code = state.own[c[0]] || state.main; out.push({ path: TEX + c[2] + '.png', data: done[code] || (done[code] = png(moving(WolfPets.make({ code: code, size: state.size }), state))) }); });
     out.push({ path: TEX + 'wolf_collar.png', data: png(PM.dye.layer(state.wear, state.size / 8)) });
     if (state.armor) {   // the armor on the wolf, the part a dye tints, three stages of cracks, and its two pictures in the inventory
       var a = WolfPets.armor({ code: state.armor, size: state.size });
@@ -61,13 +63,13 @@
     if (state.sounds) sing(PM.sound.FILES, function (n) { return PM.sound.make(state.voice, n); }, SND);
     }
     if (state.cats) {   // eleven coats, the collar and the cries. The file names are the same from 1.20.1 to 1.21.1
-      WolfPets.cats().coats.forEach(function (c) { out.push({ path: CAT + c.file, data: png(WolfPets.cat({ code: state.cats.coats[c.id] || c.code, size: state.size })) }); });
+      WolfPets.cats().coats.forEach(function (c) { out.push({ path: CAT + c.file, data: png(moving(WolfPets.cat({ code: state.cats.coats[c.id] || c.code, size: state.size }), state)) }); });
       out.push({ path: CAT + 'cat_collar.png', data: png(WolfPets.catCollar(state.cats.collar, { size: state.size })) });
       if (state.cats.sounds) sing(PM.sound.cat.FILES, function (n) { return PM.sound.cat.make(state.cats.voice, n); }, 'assets/minecraft/sounds/mob/cat/');
     }
     return chain.then(function () { return out; });
   }
-  /* The owner's rule: one animal goes in a pack for 1.20.1 and later; a second look on any coat, or wolf armor, needs 1.20.5. */
+  /* Gabe's rule: one animal goes in a pack for 1.20.1 and later; a second look on any coat, or wolf armor, needs 1.20.5. */
   function version(state) {
     var more = state.wolves !== false && COATS.slice(1).some(function (c) { var k = state.own[c[0]]; return k && k !== state.main; });
     return more || (state.wolves !== false && state.armor) ? { format: 32, formats: [32, 34], java: '1.20.5 to 1.21.1' } : { format: 15, formats: [15, 34], java: '1.20.1 to 1.21.1' };
@@ -75,9 +77,10 @@
   function build(state) {
     var ver = version(state);
     return files(state).then(function (list) {
-      var names = (state.wolves === false ? [] : COATS).map(function (c) { var p = WolfPets.resolve(state.own[c[0]] || state.main); return (p.state === 'living' ? '' : p.state + ' ') + PM.coats.list[p.animal].name.toLowerCase(); }).concat(state.cats ? ['cats'] : []).filter(function (n, j, a) { return a.indexOf(n) === j; }), line = names.slice(0, 3).join(', ') + (names.length > 3 ? ' and more' : '');
-      var meta = { pack: { pack_format: ver.format, supported_formats: ver.formats, description: line[0].toUpperCase() + line.slice(1) + '\nMade with Grug Digital' } };
-      return zip([{ path: 'pack.mcmeta', data: text(JSON.stringify(meta, null, 2) + '\n') }, { path: 'pack.png', data: png(icon(state)) }].concat(list));
+      var names = (state.wolves === false ? [] : COATS).map(function (c) { var p = WolfPets.resolve(state.own[c[0]] || state.main); return (p.element ? p.element + ' ' : '') + (p.state === 'living' ? '' : p.state + ' ') + PM.coats.list[p.animal].name.toLowerCase(); }).concat(state.cats ? ['cats'] : []).filter(function (n, j, a) { return a.indexOf(n) === j; }), line = names.slice(0, 3).join(', ') + (names.length > 3 ? ' and more' : '');
+      var meta = { pack: { pack_format: ver.format, supported_formats: ver.formats, description: line[0].toUpperCase() + line.slice(1) + '\nMade with Grug Digital' } }, motion = state.still ? null : CoatMotion.files();
+      if (motion) meta.overlays = { entries: motion.overlays };
+      return zip([{ path: 'pack.mcmeta', data: text(JSON.stringify(meta, null, 2) + '\n') }, { path: 'pack.png', data: png(icon(state)) }].concat(list, motion ? Object.keys(motion.files).map(function (p) { return { path: p, data: text(motion.files[p]) }; }) : []));
     });
   }
   PM.pack = { COATS: COATS, files: files, version: version, build: build, png: png, zip: zip, ogg: ogg, icon: icon };
