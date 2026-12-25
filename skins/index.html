@@ -65,10 +65,10 @@
      section (#more), which scrolls: the doors to the other Minecraft pages and the footer. more() is the script's side. The section that isn't
      showing is inert. A window too short for the converter: the character shrinks, and only then does #stage scroll inside itself.
 
-     Then the character gets its things, part by part (the owner's call, December 24, 2026): "Give them a pet, sword and shield" slides the converter away to the left and
-     the pet section in from the right, then the sword and shield sections, over the same land, on the same page; after it comes the end, where the skin and the pack are downloaded.
+     Then the character gets its things, part by part (the owner's call, December 24, 2026): "Give them a pet, sword and armor" slides the converter away to the left and
+     the pet section in from the right, then the sword, shield and armor sections, over the same land, on the same page; after it comes the end, where the skin and the pack are downloaded.
      WAY and go() are here, the sections themselves in kit/ (loaded when the last converter screen shows, so a first visit is as light as before).
-     The address becomes ?step=pet, ?step=sword, ?step=shield and ?step=finish: Back, Forward, a reload and a shared link all work. A part to come is one more
+     The address becomes ?step=pet, ?step=sword, ?step=shield, ?step=armor and ?step=finish: Back, Forward, a reload and a shared link all work. A part to come is one more
      line in WAY and what kit/kit.js puts in it.
 
      The skin goes along to Pack Shack: keep() saves the finished file in this browser, localStorage 'grug.myskin.v1' =
@@ -253,6 +253,7 @@ body[data-step=start] .s-start,body[data-step=look]:not(.busy) .s-look,body[data
 .go canvas,.go img{position:absolute;display:block}
 .go canvas{width:15rem;height:15rem;left:-2.8rem;top:-.9rem}
 .go img{width:auto;height:8.2rem;right:1.2rem;top:.15rem}
+@media (max-width:68rem){.go{grid-template-columns:6.6rem minmax(0,1fr) 5.6rem}.go canvas{left:-4.6rem}.go img{right:0}}   /* a narrower card: clear of the words */
 .say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .ask input.bad{color:var(--g-orange-deep);animation:no .4s}
 @keyframes no{20%,60%{transform:translateX(-.5rem)}40%,80%{transform:translateX(.5rem)}}
@@ -439,7 +440,7 @@ body[data-step=look]:not(.busy) #hero,body[data-step=get] #hero{pointer-events:a
         <ol class="steps"><li id="got">Download the PNG</li><li>Open your skins in Minecraft</li><li>Pick the PNG</li></ol>
         <div class="row"><button type="button" class="g-btn g-btn--icon g-btn--lg" data-go="look" aria-label="Back"><i data-g-icon="arrow_left"></i></button><button type="button" class="g-btn g-btn--primary g-btn--lg" id="join"><i data-g-icon="arrow_down_to_line"></i>Download skin</button></div>
       </div>
-      <a class="go" id="go" data-g-accent="blue" data-skin href="/pack-shack/held-items/swords-and-tools/?skin=1" aria-label="Make a pet, a sword and a shield for this skin"><span class="g-pattern" data-g-pattern="weapon"></span><canvas id="me" width="1" height="1" aria-hidden="true"></canvas><b>Give them <br>a pet, sword <br>and shield</b><img data-src="/skins/next/sword.webp" width="290" height="360" alt=""></a></div></div>
+      <a class="go" id="go" data-g-accent="blue" data-skin href="/pack-shack/held-items/swords-and-tools/?skin=1" aria-label="Make a pet, a sword, a shield and armor for this skin"><span class="g-pattern" data-g-pattern="weapon"></span><canvas id="me" width="1" height="1" aria-hidden="true"></canvas><b>Give them <br>a pet, sword <br>and armor</b><img data-src="/skins/next/sword.webp" width="290" height="360" alt=""></a></div></div>
   </section>
 </div></div>
 
@@ -872,7 +873,7 @@ $('back').onclick=function(){history.back();setTimeout(function(){if(more.on){hi
 /* ---------- part by part ----------
    go('sword') swipes on, go('skin') back. The screens of a part's own (start, look, get) stay in step(). A step on is a step in the browser's history; a
    step back goes back in it, or, on a page that was opened at a later part, just shows the earlier one. way: the parts that are in the history now. */
-var WAY=[['skin','Skin'],['pet','Pet','pet'],['sword','Sword','sword'],['shield','Shield','shield'],['kit','Finish','finish']],KITS=null;   // each part: its name here, the word on the button, ?step=. What a part holds is in kit/kit.js (PART)
+var WAY=[['skin','Skin','','person'],['pet','Pet','pet','dog'],['sword','Sword','sword','sword'],['shield','Shield','shield','shield'],['armor','Armor','armor','armor_chestplate'],['kit','Finish','finish','checkmark']],KITS=null;   // each part: its name here, the word on the button, ?step=, and its icon, for phones. What a part holds is in kit/kit.js (PART)
 var PARTS=WAY.map(function(w){return w[0];}),STEP={};
 WAY.slice(1).forEach(function(w){STEP[w[0]]=w[2];var x=document.createElement('section');x.className='part';x.id='p-'+w[0];x.setAttribute('aria-label',w[1]);x.inert=true;document.querySelector('.deck').appendChild(x);});
 function kit(){   // kit/: the parts after the skin

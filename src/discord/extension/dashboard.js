@@ -304,10 +304,10 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
     var top = function (L, f) { return bars(count(L, f).map(function (r) { return [w(r[0]), r[1]]; }), { total: L.length, showPct: true, max: 12 }); };
     var sub = function (t) { return '<h2 style="margin-top:1rem">' + t + '</h2>'; };
     if (!n) return card('What people pick', 'skin converter', '<div class="empty">Nothing yet</div>', ' w12');
-    var NAMES = [['skin', 'Made a skin'], ['pet', 'Pet'], ['sword', 'Sword or tool'], ['shield', 'Shield'], ['finish', 'Finish']];
-    var stops = NAMES.slice(0, 4).map(function (s) { return [s[1], K.filter(function (p) { return p.steps[p.steps.length - 1] === s[0]; }).length]; });
+    var NAMES = [['skin', 'Made a skin'], ['pet', 'Pet'], ['sword', 'Sword or tool'], ['shield', 'Shield'], ['armor', 'Armor'], ['finish', 'Finish']];
+    var stops = NAMES.slice(0, -1).map(function (s) { return [s[1], K.filter(function (p) { return p.steps[p.steps.length - 1] === s[0]; }).length]; });
     var made = function (k) { return K.filter(function (p) { return p[k] && p[k] !== 'skip'; }); }, skipped = function (k) { return K.filter(function (p) { return p[k] === 'skip'; }).length; };
-    var heads = K.filter(function (p) { return p.head; }), pet = made('pet'), sword = made('sword'), shield = made('shield'), of = function (L, k) { return plural(L.length, 'made').replace('mades', 'made') + ', ' + skipped(k) + ' skipped'; };
+    var heads = K.filter(function (p) { return p.head; }), pet = made('pet'), sword = made('sword'), shield = made('shield'), armor = made('armor'), of = function (L, k) { return plural(L.length, 'made').replace('mades', 'made') + ', ' + skipped(k) + ' skipped'; };
     var g = function (k, f) { return function (p) { return p[k][f]; }; }, hd = function (f) { return function (p) { return (p.head[f] || [])[0]; }; };
     var how = { hand: 'By hand', random: 'Random', mixed: 'Random, then changed', came: 'Left as it came' }, byHow = function (L, f) { return bars(count(L, f).map(function (r) { return [how[r[0]] || r[0], r[1]]; }), { total: L.length, showPct: true }); };
     // the parts of the head, one card a list; the smaller ones share a card. A note from before a part existed doesn't count for it
@@ -327,7 +327,9 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
       card('Swords and tools', of(sword, 'sword'), top(sword, g('sword', 'design')) + sub('Kind') + top(sword, g('sword', 'kind')) + sub('How') + byHow(sword, g('sword', 'how'))) +
       card('Blade', '', top(sword, g('sword', 'blade')) + sub('Metal') + top(sword, g('sword', 'metal')) + sub('Effect') + top(sword, g('sword', 'effect'))) +
       card('Shields', of(shield, 'shield'), top(shield, g('shield', 'design')) + sub('Kind') + top(shield, g('shield', 'family')) + sub('How') + byHow(shield, g('shield', 'how'))) +
-      card('Shield emblem', '', top(shield, g('shield', 'emblem')) + sub('Frame') + top(shield, g('shield', 'frame')) + sub('Color') + top(shield, g('shield', 'color')));
+      card('Shield emblem', '', top(shield, g('shield', 'emblem')) + sub('Frame') + top(shield, g('shield', 'frame')) + sub('Color') + top(shield, g('shield', 'color'))) +
+      card('Armor', of(armor, 'armor'), top(armor, g('armor', 'design')) + sub('Helmet') + top(armor, g('armor', 'helmet')) + sub('How') + byHow(armor, g('armor', 'how'))) +
+      card('Armor colors', '', top(armor, g('armor', 'color')) + sub('Material') + top(armor, g('armor', 'material')) + sub('Trim') + top(armor, function (p) { return p.armor.trim || 'none'; }));
   }
 
   function draw() {

@@ -66,7 +66,7 @@
   }
 
   // what people picked in the converter: ids are checked by shape, so new hats and animals need no change here
-  var IDS = /^[a-z0-9][a-z0-9-]{0,31}$/, STEPS = ['skin', 'pet', 'sword', 'shield', 'finish'];
+  var IDS = /^[a-z0-9][a-z0-9-]{0,31}$/, STEPS = ['skin', 'pet', 'sword', 'shield', 'armor', 'finish'];
   function group(g) {
     var o = {}; if (!g || typeof g !== 'object' || Array.isArray(g)) return null;
     Object.keys(g).slice(0, 16).forEach(function (k) {
@@ -78,7 +78,7 @@
   function picks(o) {
     var b = { k: 'picks', id: /^[0-9a-f]{8}$/.test(o.id || '') ? o.id : '', part: Math.max(1, num(o.part, 50)), device: o.device === 'phone' ? 'phone' : 'desktop', from: o.from === 'itch' ? 'itch' : 'other', skins: num(o.skins, 99),
       arms: o.arms === 'thin' || o.arms === 'standard' ? o.arms : '', res: o.res === 64 || o.res === 128 ? o.res : 0, head: group(o.head), dl: {} };
-    ['pet', 'sword', 'shield'].forEach(function (k) { b[k] = o[k] === 'skip' ? 'skip' : group(o[k]); });
+    ['pet', 'sword', 'shield', 'armor'].forEach(function (k) { b[k] = o[k] === 'skip' ? 'skip' : group(o[k]); });
     b.steps = STEPS.filter(function (s) { return Array.isArray(o.steps) && o.steps.indexOf(s) >= 0; });
     ['skin8', 'skin16', 'pack'].forEach(function (k) { var n = num(o.dl && o.dl[k], 99); if (n) b.dl[k] = n; });
     return b.id ? b : null;

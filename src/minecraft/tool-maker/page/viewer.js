@@ -18,9 +18,11 @@ export class Viewer {
     this.cam = new THREE.PerspectiveCamera(28, 1, .1, 1000); this.flat = new THREE.OrthographicCamera(-8, 8, 8, -8, -100, 100); this.scene = new THREE.Scene(); this.spot = new THREE.Group(); this.spot.matrixAutoUpdate = false; this.scene.add(this.spot);
     this.player = new Player(); this.scene.add(this.player.group); this.pet = new Pet(); this.scene.add(this.pet.group); this.shield = new Shield(); this.by = BESIDE; this.scene.add(this.shield.group); this.left = false; /* first person looks at the left hand, not at the tool */ this.armed = true; this.age = 0; this.rest = 0; this.lag = [0, 0]; this.pad = 0;   // pad: the buttons along the bottom, in pixels. Everything is placed above them
     this.mode = 'free'; this.night = false; this.play = true; this.tick = 0; this.home(); this.swung = -1e4; this.dirty = true; }
+  // which side of the player a view starts with: the front, or the back (this.behind)
+  get front() { return this.behind ? 148 : -32; }
   // in the skin converter the landscape behind it all (src/minecraft/terrain/) turns with the player, so there the way back home is a movement, and a drag up or down tilts the view too
   get landed() { return this.open && !!globalThis.GrugLand?.on; }
-  home() { if (this.landed && this.mode === 'body' && this.look && !this.fast) { this.homing = true; this.dirty = true; return; } this.homing = false; this.tilt = 0; this.az = -32; this.el = 14; this.turned = [0, 0]; this.zoom = 1; this.pan = [0, 0]; this.dirty = true; }
+  home() { if (this.landed && this.mode === 'body' && this.look && !this.fast) { this.homing = true; this.dirty = true; return; } this.homing = false; this.tilt = 0; this.az = this.front; this.el = 14; this.turned = [0, 0]; this.zoom = 1; this.pan = [0, 0]; this.dirty = true; }
   /* it: one entry of readPack() */
   show(it) { if (this.mesh) { this.spot.remove(this.mesh); this.mesh.geometry.dispose(); this.pics.forEach(t => t.dispose()); this.mesh.material.dispose(); } const keys = Object.keys(it.tex).filter(k => k !== '#particle').slice(0, 4), Q = it.model.elements.flatMap(e => Object.entries(e.faces).map(([f, d]) => ({ ...quads({ elements: [{ ...e, faces: { [f]: d } }] }, { px: 1 })[0], name: e.name, sheet: Math.max(0, keys.indexOf(d.texture)) })));
     this.strips = keys.map(k => it.tex[k]); this.pics = this.strips.map(s => picture(s.px.subarray(0, s.w * s.h * 4 * s.n), s.w, s.h, s.n));
@@ -43,7 +45,7 @@ export class Viewer {
   // time goes on: moving pictures, the light sway of a player who stands still, and in first person a hand that follows the eyes a little late
   pass(dt, still) {
     if (this.shield.pass(dt, still)) this.dirty = true;
-    if (this.homing) { const k = still ? 0 : .5 ** (dt / 85), to = -32 + 360 * Math.round((this.az + 32) / 360), go = (v, t) => t + (v - t) * k; this.az = go(this.az, to); this.tilt = go(this.tilt, 0); this.zoom = go(this.zoom, 1); this.pan = this.pan.map(v => go(v, 0)); if (Math.abs(this.az - to) + Math.abs(this.tilt) + Math.abs(this.zoom - 1) * 50 < .1) { this.homing = false; this.az = -32; this.tilt = 0; this.zoom = 1; this.pan = [0, 0]; } this.dirty = true; }
+    if (this.homing) { const k = still ? 0 : .5 ** (dt / 85), f = this.front, to = f + 360 * Math.round((this.az - f) / 360), go = (v, t) => t + (v - t) * k; this.az = go(this.az, to); this.tilt = go(this.tilt, 0); this.zoom = go(this.zoom, 1); this.pan = this.pan.map(v => go(v, 0)); if (Math.abs(this.az - to) + Math.abs(this.tilt) + Math.abs(this.zoom - 1) * 50 < .1) { this.homing = false; this.az = f; this.tilt = 0; this.zoom = 1; this.pan = [0, 0]; } this.dirty = true; }
     const to = this.shield.on ? ASIDE : BESIDE; if (this.by !== to) { const k = still ? 0 : .5 ** (dt / 90), by = to.map((v, i) => v + (this.by[i] - v) * k); this.by = Math.abs(by[2] - to[2]) < .1 ? to : by; this.dirty = true; }
     if (this.play && this.moving) { const k = Math.floor(this.tick); this.tick += dt / 50; if (Math.floor(this.tick) !== k) this.dirty = true; }
     if (this.play && !still && this.mode === 'body') { this.age += dt / 50; this.rest += dt; if (this.rest > 30) { this.rest = 0; this.dirty = true; } }

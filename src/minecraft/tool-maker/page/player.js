@@ -35,7 +35,7 @@ export const SWING = 300;   // milliseconds: six ticks
 export function firstPerson(f) { const q = sin(f * f * PI), g = sin(sqrt(f) * PI); return X.chain(X.move(-.4 * g, .2 * sin(sqrt(f) * 2 * PI), -.2 * sin(f * PI)), X.move(.56, -.52, -.72), X.rot(0, 45 - q * 20, 0), X.rot(0, 0, -20 * g), X.rot(-80 * g, 0, 0), X.rot(0, -45, 0)); }
 
 export class Player {
-  constructor() { this.group = new THREE.Group(); this.meshes = {}; this.slim = false; }
+  constructor() { this.group = new THREE.Group(); this.meshes = {}; this.over = []; this.suit = null; this.slim = false; }
   // skin: { px, size, slim } from skin.js
   wear({ px, size, slim }) {
     this.group.clear(); for (const m of Object.values(this.meshes).flat()) { m.geometry.dispose(); m.material.dispose(); } this.tex?.dispose(); this.meshes = {}; this.slim = slim;
@@ -43,6 +43,13 @@ export class Player {
     // the inner layer has no see-through pixels in the game
     for (const [, [[, , , w, h, d], [u, v]]] of parts) for (let y = v * s; y < (v + d + h) * s; y++) for (let x = u * s; x < (u + 2 * (w + d)) * s; x++) own[(y * size + x) * 4 + 3] = 255;
     for (const [name, [box, inner, outer, off]] of parts) this.meshes[name] = [[inner, 0], [outer, off]].map(([uv, o], i) => { const m = new THREE.Mesh(shape(faces(box, uv, o)), material([this.tex], true)); m.material.transparent = !!i; if (i) m.material.side = THREE.DoubleSide; m.renderOrder = i + 1; m.matrixAutoUpdate = false; m.frustumCulled = false; this.group.add(m); return m; });
+    this.dress(this.suit);
   }
-  hold(age, hit, look, armed, guard) { const p = pose(this.slim, age, hit, look, armed, guard); this.off = p.off; for (const [k, L] of Object.entries(this.meshes)) { const m = M4(X.mul(p[k], X.scale(P))); for (const q of L) { q.matrix.copy(m); q.matrixWorldNeedsUpdate = true; } } return p.hand; }
+  /* armor over the skin, from ../../flow/armor.js: a list of { shapes: { part: { outer, inner: its sides } }, outer, inner: { w, h, px } }, or null for none. Hard pixels, both sides drawn, thin arms or not */
+  dress(suit) {
+    for (const [, m] of this.over) { this.group.remove(m); m.geometry.dispose(); m.material.dispose(); } this.worn?.forEach(t => t.dispose()); this.over = []; this.worn = []; this.suit = suit;
+    for (const L of suit || []) for (const sheet of ['inner', 'outer']) { const S = L[sheet], t = picture(S.px, S.w, S.h); this.worn.push(t);
+      for (const [part, Q] of Object.entries(L.shapes)) if (Q[sheet]) { const m = new THREE.Mesh(shape(Q[sheet]), material([t], true)); m.material.transparent = false; m.material.side = THREE.DoubleSide; m.renderOrder = 1; m.matrixAutoUpdate = false; m.frustumCulled = false; this.group.add(m); this.over.push([part, m]); } }
+  }
+  hold(age, hit, look, armed, guard) { const p = pose(this.slim, age, hit, look, armed, guard); this.off = p.off; for (const [k, L] of Object.entries(this.meshes)) { const m = M4(X.mul(p[k], X.scale(P))); for (const q of L) { q.matrix.copy(m); q.matrixWorldNeedsUpdate = true; } for (const [part, q] of this.over) if (part === k) { q.matrix.copy(m); q.matrixWorldNeedsUpdate = true; } } return p.hand; }
 }

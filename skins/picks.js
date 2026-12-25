@@ -1,6 +1,6 @@
 /* The picks (the owner's call, December 24, 2026: no questions, count what people choose instead). A second, separate note for the converter
-   (/skins/), next to the visit note (visit.js) and never tied to it: arms and size, the head's parts, the pet, the tool, the shield, how far they
-   got and what they downloaded. No Roblox name, no device tag, no picture, no address: `id` is made here for this one page view, is kept nowhere,
+   (/skins/), next to the visit note (visit.js) and never tied to it: arms and size, the head's parts, the pet, the tool, the shield, the armor, how
+   far they got and what they downloaded. No Roblox name, no device tag, no picture, no address: `id` is made here for this one page view, is kept nowhere,
    and only lets a later note of the same view replace the earlier one.
 
    The page never waits for this file. index.html and kit/kit.js push what happens onto window.GrugPicks, a plain list; this file is fetched well
@@ -8,14 +8,14 @@
      ['made']                a skin was made            ['by', part, head]   the head: a part changed by hand ('' : Random). head: as it was
      ['look', head, arms, res, own, by]   the skin as it is now (own: the skin tone it came with. by: { part: 'hand' | 'random' | 'head' }, from
                              kit/catalog.js; head: it came with a whole ready-made head. A part that isn't there is as it came)
-     ['step', name]          pet, sword, shield, finish shows       ['next', name]   that part's Next was pressed: it was made, not skipped
+     ['step', name]          pet, sword, shield, armor, finish shows       ['next', name]   that part's Next was pressed: it was made, not skipped
      ['things', f]           f() gives My pack's things ({ 'pets/wolf': thing, ... })                ['tool', key]   a tool was put in the pack
      ['dl', what]            skin8, skin16, pack
    Sent through /api/hello when the page is put away, again (part 2, 3...) if they come back and do more. Only from grugdigital.com, never from a
    browser driven by a program. What the note holds: src/discord/README.md. The server checks shapes, not lists, so a new hat needs no change there. */
 (function(){
 'use strict';
-var N={made:0,look:null,how:{},steps:[],next:{},tools:[],dl:{}},things=null,PARTS=['hair','color','eyes','mouth','hat','glasses','neck','brows','nose','beard','mark','makeup','ears','pack'],ORDER=['pet','sword','shield','finish'],
+var N={made:0,look:null,how:{},steps:[],next:{},tools:[],dl:{}},things=null,PARTS=['hair','color','eyes','mouth','hat','glasses','neck','brows','nose','beard','mark','makeup','ears','pack'],ORDER=['pet','sword','shield','armor','finish'],
   id='',part=0,last='';
 try{id=[].map.call(crypto.getRandomValues(new Uint8Array(4)),function(b){return(b+256).toString(16).slice(1);}).join('');}catch(e){}
 var low=function(v){return String(v==null?'':v).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,32);};
@@ -61,14 +61,18 @@ var KIND={
     ['blade','metal','grip','gem','finish','runes'].forEach(function(x){if(typeof p[x]==='string')o[x]=low(p[x]);});if(t.effect&&t.look&&t.look.particles!==false)o.effect=low(t.effect.type);if(N.tools.length>1)o.made=N.tools.length;return o;},
   shield:function(P){
     var s=P['shields/shield'];if(!s)return null;var L=s.params.look,o={family:low(L.family),design:/^[a-z]/.test(s.params.seed)?low(s.params.seed):'own',shape:low(L.opening),px:s.params.density===16?16:8,how:how('shield')};
-    ['frame','emblem','color','trim'].forEach(function(x){o[x]=low(L[x]);});o.material=low(L.field);o.framecolor=low(L.frameColor);if(L.emblem!=='none')o.emblemcolor=low(L.emblemColor);if(L.split!=='none')o.color2=low(L.color2);return o;}
+    ['frame','emblem','color','trim'].forEach(function(x){o[x]=low(L[x]);});o.material=low(L.field);o.framecolor=low(L.frameColor);if(L.emblem!=='none')o.emblemcolor=low(L.emblemColor);if(L.split!=='none')o.color2=low(L.color2);return o;},
+  armor:function(P){
+    var K=Object.keys(P).filter(function(k){return/^armor\/[a-z]+_(helmet|chestplate|leggings|boots)$/.test(k)&&P[k].params;}),t=Object.keys(P).filter(function(k){return/^armor\/trim_\d+$/.test(k)&&P[k].params;})[0],a=P[K[0]],own=function(s){return/^[a-z]/.test(s)?low(s):'own';};if(!a)return null;
+    var L=a.params.look,o={design:own(a.params.seed),px:a.params.density===16?16:8,replaces:K.slice(0,8).map(function(k){return low(k.slice(6));}),how:how('armor')};
+    ['helmet','chest','color','emblem'].forEach(function(x){o[x]=low(L[x]);});o.material=low(L.stuff);if(t){o.trim=own(P[t].params.seed);o.trimat=low(t.slice(6));}return o;}
 };
 function note(){
   var P={},o={id:id,part:part+1,from:window.GrugVisit&&GrugVisit.v.came==='itch'?'itch':'other',device:window.matchMedia&&matchMedia('(pointer: coarse)').matches?'phone':'desktop',skins:Math.min(99,N.made),steps:(N.made?['skin']:[]).concat(N.steps),dl:N.dl},L=N.look,far=-1;
   if(L&&N.made){o.arms=L.arms;o.res=L.res;if(L.head){o.head={tone:L.head.tone};PARTS.forEach(function(k){if(L.head[k])o.head[k]=[L.head[k],N.how[k]||'came'];});}}
   try{P=things&&things()||{};}catch(e){}
   N.steps.forEach(function(s){far=Math.max(far,ORDER.indexOf(s));});
-  ORDER.slice(0,3).forEach(function(s,i){var v=null;if(N.next[s])try{v=KIND[s](P);}catch(e){}if(v)o[s]=v;else if(far>i)o[s]='skip';});   // reached, and left where they are: neither
+  ORDER.slice(0,-1).forEach(function(s,i){var v=null;if(N.next[s])try{v=KIND[s](P);}catch(e){}if(v)o[s]=v;else if(far>i)o[s]='skip';});   // reached, and left where they are: neither
   return o;
 }
 function send(){try{

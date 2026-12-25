@@ -17,7 +17,7 @@
      December 2026): `path` (the parts of Skins in order, each skin and cape, and where on the site they went next),
      `skins` (the skins they opened), `adHits` (the itch.io ads they clicked, by page name) and `servers` (servers whose
      Website, Discord or IP they took). Each is checked against a shape and shown as links where it can be; `follow` can also be 'itch'.
-   - { picks: { id, part, from, device, arms, res, skins, head, pet, sword, shield, steps, dl } }: what a visitor of /skins/ chose
+   - { picks: { id, part, from, device, arms, res, skins, head, pet, sword, shield, armor, steps, dl } }: what a visitor of /skins/ chose
      (/skins/picks.js; the owner's call, December 24, 2026, in place of the two questions). It holds no username, device tag, picture or
      address, and any that are sent are dropped. Values are checked by shape and length, not against a list, so a new hat or
      animal needs no change here: short ids of small letters, digits and dashes, numbers, and limits on how many. It is posted
@@ -137,8 +137,8 @@ function visitCard(o) {
 }
 
 /* ---------- the picks: what people chose, with nobody's name ---------- */
-const ID = /^[a-z0-9][a-z0-9-]{0,31}$/, KEYOK = /^[a-z][a-z0-9]{0,15}$/, BY = { hand: 'by hand', random: 'Random', mixed: 'Random, then changed' }, STEPS = { skin: 'Skin', pet: 'Pet', sword: 'Sword', shield: 'Shield', finish: 'Finish' };
-const PARTS = ['pet', 'sword', 'shield'], idOf = v => typeof v === 'string' && ID.test(v) ? v : '';
+const ID = /^[a-z0-9][a-z0-9-]{0,31}$/, KEYOK = /^[a-z][a-z0-9]{0,15}$/, BY = { hand: 'by hand', random: 'Random', mixed: 'Random, then changed' }, STEPS = { skin: 'Skin', pet: 'Pet', sword: 'Sword', shield: 'Shield', armor: 'Armor', finish: 'Finish' };
+const PARTS = ['pet', 'sword', 'shield', 'armor'], idOf = v => typeof v === 'string' && ID.test(v) ? v : '';
 // a group of picks ({ hair: ['curly', 'hand'], animal: 'fox', wear: ['hat'], px: 16 }): at most 16, each an id, a number or a short list of ids
 function group(g) {
   const o = {}; if (!g || typeof g !== 'object' || Array.isArray(g)) return null;
@@ -149,7 +149,7 @@ function picksData(p) {
   const o = { k: 'picks', id: /^[0-9a-f]{8}$/.test(p.id || '') ? p.id : '', part: Math.max(1, num(p.part, 20)), device: p.device === 'phone' ? 'phone' : 'desktop', from: p.from === 'itch' ? 'itch' : 'other', skins: num(p.skins, 99),
     arms: p.arms === 'thin' || p.arms === 'standard' ? p.arms : '', res: p.res === 64 || p.res === 128 ? p.res : 0, head: group(p.head) };
   for (const k of PARTS) o[k] = p[k] === 'skip' ? 'skip' : group(p[k]);
-  o.steps = [...new Set(Array.isArray(p.steps) ? p.steps : [])].filter(s => Object.hasOwn(STEPS, s)).slice(0, 5); o.dl = {}; for (const k of ['skin8', 'skin16', 'pack']) { const n = num(p.dl && p.dl[k], 99); if (n) o.dl[k] = n; }
+  o.steps = [...new Set(Array.isArray(p.steps) ? p.steps : [])].filter(s => Object.hasOwn(STEPS, s)).slice(0, 20); o.dl = {}; for (const k of ['skin8', 'skin16', 'pack']) { const n = num(p.dl && p.dl[k], 99); if (n) o.dl[k] = n; }
   return o;
 }
 function picksCard(o) {
@@ -163,6 +163,7 @@ function picksCard(o) {
   L.push(line('\u{1F43A}', 'Pet', says(o.pet)));
   L.push(line('\u{1F5E1}\uFE0F', 'Sword or tool', says(o.sword)));
   L.push(line('\u{1F6E1}\uFE0F', 'Shield', says(o.shield)));
+  L.push(line('\u{1F455}', 'Armor', says(o.armor)));
   L.push(line('\u{1F9ED}', 'Steps', o.steps.map(s => STEPS[s]).join(' \u2192 ')));
   L.push(line('\u2B07\uFE0F', 'Downloads', [o.dl.skin8 && 'Skin x8', o.dl.skin16 && 'Skin x16', o.dl.pack && 'Pack'].filter(Boolean).join(', ')));
   return { title: `\u{1F3A8} Picks \u00b7 ${end ? 'Finished' : o.steps.length ? 'Got to ' + STEPS[o.steps[o.steps.length - 1]] : 'Nothing yet'}${o.part > 1 ? ' \u00b7 update' : ''}`, description: L.join('\n') };

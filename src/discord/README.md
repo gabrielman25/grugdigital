@@ -63,10 +63,11 @@ each `id`**. The `id` is random, made for one page view and kept nowhere.
 | 🐺 Pet | `pet` | `animal`, `color`, `pattern`, `kind` (when it isn't a living one), `px`, `wear` (a list), `armor`, `armorcolor`, `armorpattern`, `how`; or `"skip"`; or `null`: they stopped there or before |
 | 🗡️ Sword or tool | `sword` | the last one they made: `kind`, `design`, `blade`, `metal`, `grip`, `gem`, `finish`, `runes`, `effect`, `px`, `replaces`, `made` (how many, when more than one), `how`; or `"skip"` or `null` |
 | 🛡️ Shield | `shield` | `family`, `design` (`own` when it came from Random), `shape`, `material`, `color`, `color2`, `frame`, `framecolor`, `trim`, `emblem`, `emblemcolor`, `px`, `how`; or `"skip"` or `null` |
-| 🧭 Steps | `steps` | `skin`, `pet`, `sword`, `shield`, `finish`: the ones they reached |
+| 👕 Armor | `armor` | `design` (`own` when it came from the endless part), `helmet`, `chest`, `material`, `color`, `emblem`, `px`, `replaces` (a list of the game's pieces), `trim` (`own` too) and `trimat` when there is one, `how`; or `"skip"` or `null` |
+| 🧭 Steps | `steps` | `skin`, `pet`, `sword`, `shield`, `armor`, `finish`: the ones they reached |
 | ⬇️ Downloads | `dl` | how many of each: `skin8`, `skin16`, `pack` |
 
-For things (`pet`, `sword`, `shield`) `how` can also be `mixed`: Random, then changed by hand. `skins`, only in the footer, is
+For things (`pet`, `sword`, `shield`, `armor`) `how` can also be `mixed`: Random, then changed by hand. `skins`, only in the footer, is
 how many skins they made. The names are the makers' own ids, and new ones come without any change here or on the server.
 
 ## Skin (`"k":"skin"`)
