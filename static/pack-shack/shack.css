@@ -22,6 +22,10 @@
 @media (min-width:641px){.ps-doors>:last-child:nth-child(odd){grid-column:1/-1}.ps-doors>:last-child:nth-child(odd) .ps-door{aspect-ratio:3/1;padding:2.5% 4%}}   /* five doors: the last one takes the whole line */
 /* seven: three, and four smaller ones under them */
 @media (min-width:641px){.ps-doors--7{grid-template-columns:repeat(12,minmax(0,1fr))}.ps-doors--7>*,.ps-doors--7>:last-child:nth-child(odd){grid-column:span 3}.ps-doors--7>:nth-child(-n+3){grid-column:span 4}.ps-doors--7>:nth-child(n+4) .g-cover-word{font-size:clamp(.8rem,10cqi,2.8rem)}.ps-doors--7>:last-child:nth-child(odd) .ps-door{aspect-ratio:4/3;padding:5% 4% 4%}}
+/* eight: two rows of four */
+@media (min-width:901px){.ps-doors--8{grid-template-columns:repeat(4,minmax(0,1fr))}}@media (min-width:641px) and (max-width:900px){.ps-doors--8{grid-template-columns:repeat(2,minmax(0,1fr))}}.ps-doors--8 .g-cover-word{font-size:clamp(1.1rem,9.4cqi,2.8rem);white-space:nowrap}
+/* seven and more in the card over a maker's bar: three side by side, or it would be higher than a phone */
+.tm .sh-more:has(>:nth-child(7)){grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}.tm .sh-more:has(>:nth-child(7)) .g-title{font-size:var(--g-fs-sm);line-height:1.15}
 /* the way to the other makers, smaller */
 .ps-small{display:flex;flex-wrap:wrap;justify-content:center;gap:1.25rem var(--g-gap)}
 .ps-small>.g-item{width:15rem;max-width:calc(50% - var(--g-gap)/2)}

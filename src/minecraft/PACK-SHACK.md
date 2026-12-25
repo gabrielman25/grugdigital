@@ -2,7 +2,7 @@
 
 Where people make a resource pack for Minecraft: they browse, pick, change it, and download one free pack that holds only
 what they changed. The owner approved the look and the flow on December 24, 2026, and the same day had it made simpler (below). **Swords and tools
-(`src/minecraft/tool-maker/README.md`), shields (`src/minecraft/shield-maker/README.md`), fire wands (`src/minecraft/wand-maker/README.md`), armor and armor trims (`src/minecraft/armor-maker/README.md`), 3D headpieces (`src/minecraft/headpiece-maker/README.md`), paintings (`src/minecraft/painting-maker/README.md`), horses (`src/minecraft/horse-maker/README.md`), horse armor (`src/minecraft/horse-armor-maker/README.md`), pets and wolf armor (`src/minecraft/pet-maker/README.md`) are real makers with real downloads.** The other eight
+(`src/minecraft/tool-maker/README.md`), shields (`src/minecraft/shield-maker/README.md`), fire wands (`src/minecraft/wand-maker/README.md`), compasses and clocks (`src/minecraft/compass-maker/README.md`), armor and armor trims (`src/minecraft/armor-maker/README.md`), 3D headpieces (`src/minecraft/headpiece-maker/README.md`), paintings (`src/minecraft/painting-maker/README.md`), horses (`src/minecraft/horse-maker/README.md`), horse armor (`src/minecraft/horse-armor-maker/README.md`), pets and wolf armor (`src/minecraft/pet-maker/README.md`) are real makers with real downloads.** The other eight
 are hidden until their tools are made.
 
 | File | What it is |
@@ -23,6 +23,7 @@ are hidden until their tools are made.
 | `static/pack-shack/wands/` | The fire wand maker, built from `src/minecraft/wand-maker/`, with its own `fresh.js`. |
 | `static/pack-shack/horses/` | The horse maker, built from `src/minecraft/horse-maker/`, with its own `fresh.js`: up to seven horses, foals, donkeys and mules. A horse armor in the pack can be shown on it. |
 | `static/pack-shack/horse-armor/` | The horse armor maker, built from `src/minecraft/horse-armor-maker/`, with its own `fresh.js`. Its matching wolf armor is kept as the wolf armor maker's own thing. |
+| `static/pack-shack/compasses/` | The compass and clock maker, built from `src/minecraft/compass-maker/`, with its own `fresh.js`. One page and one editor for both, and a catalog for each. |
 | `static/pack-shack/headpieces/` | The headpiece maker, built from `src/minecraft/headpiece-maker/`, with its own `fresh.js`, and `shapes.webp`, the list of shapes. |
 | `static/pack-shack/pets/` | The pets and wolf armor maker, built from `src/minecraft/pet-maker/`. Both pages and the finish page use it. |
 | `src/minecraft/pack-files.js` | `pack.mcmeta`, `README.txt` and the zip: what every maker's worker finishes a pack with. |
@@ -36,7 +37,7 @@ Run it after changing `data.js`, the home page's footer or `static/itch-assets.j
 
 The owner's call, December 24, 2026: five categories with "Coming soon" on three of them, and icons for pictures, left people not knowing what to pick. So:
 
-- **The front page has seven doors, Animals, Swords and tools, Shields, Flint and steel, Armor, Headpieces and Paintings**, three and under them four (`.ps-doors--7` in `shack.css`), with pictures of real models on them and on the banner. Everything else on it (Roblox to
+- **The front page has eight doors, Animals, Swords and tools, Shields, Flint and steel, Compass and clock, Armor, Headpieces and Paintings**, two rows of four (`.ps-doors--8` in `shack.css`), with pictures of real models on them and on the banner. Everything else on it (Roblox to
   Minecraft, Grug Gold, the follow card) is small and under them. Don't put anything between the banner and the doors.
 - **Swords and tools opens its maker at once.** A category with one maker on show has no page of its own; `/held-items/` goes to the maker.
 - **Animals has one step more**, with three pictures: Pets, Cats (the same maker, opened on its cats) and Wolf armor. They are `doors` in `data.js`.
@@ -45,7 +46,8 @@ The owner's call, December 24, 2026: five categories with "Coming soon" on three
 - **Every maker opens on a catalog of finished designs** (the owner's call, December 24, 2026: "I always want them to start off with some sort of template"). People pick
   one, and only then get the maker, on that design, to change or to roll with Random. "Pick another" goes back, "Carry on with my last one" returns to unfinished work.
   How it works and which address shows what: the comment at the top of `static/pack-shack/catalog.js`. The makers' own code knows nothing about it.
-- **The armor, trims, fire wand, headpiece, horse, horse armor and pets catalogs have no end** (the owner's call, December 24, 2026: "an infinite scroll of like armor types"): under the finished designs new ones are made for as long as
+- **Compasses and clocks have a button to each other** beside the title (`twin()` in `pack_shack.py`): they are one maker, and nobody would look for the clocks in the title's menu.
+- **The armor, trims, fire wand, compass, clock, headpiece, horse, horse armor and pets catalogs have no end** (the owner's call, December 24, 2026: "an infinite scroll of like armor types"): under the finished designs new ones are made for as long as
   somebody scrolls, only those that fit the filters. See Endless in `src/minecraft/catalog/README.md`. A list gets this with `data-fresh`, the address of a worker (`FRESH` in `pack_shack.py`).
 - **The catalogs look like the asset studio's store** (the owner's call, December 24, 2026: "we just need to have it look identical to how the asset page is going to be working"),
   which is laid out like itch.io so people can use the site from habit: filters on the left (Types, Styles or Patterns, Colors), "Top [Swords and tools]" with the other catalogs in a
