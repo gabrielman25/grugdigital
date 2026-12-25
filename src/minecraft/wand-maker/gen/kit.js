@@ -1,0 +1,40 @@
+// The building kit for wands, on top of the tool maker's modeler (copied unchanged). Places are in units; one unit is a pixel at x8.
+//   x to the right of a picture from the front, y up from the lower end of the grip, z to the front. The wand stands on the line x = z = 0
+import { T, hash } from './brush.js'; import { mat, lightOf } from './palette.js'; import { plate, poly, oval, both, minus, mirror, stroke } from './plates.js';
+const RAD = Math.PI / 180;
+/* A paint sees one pixel at a time: c = { f: face, x, y, z: the place inside the box in units, W, H, D: the box, u, v, w, h: the pixel and the size of its face, d: pixels per unit, X, Y, Z: the place on the wand }
+   and gives [ramp, tone 0 to 6, light] */
+export const local = (f, u, v, [W, H, D], d) => { const a = (u + .5) / d, b = (v + .5) / d; return f === 'south' ? [a, H - b, D] : f === 'north' ? [W - a, H - b, 0] : f === 'east' ? [W, H - b, D - a] : f === 'west' ? [0, H - b, a] : f === 'up' ? [a, H, b] : [a, 0, D - b]; };
+export const brushOn = (paint, size, at) => (f, u, v, w, h, d) => { const [x, y, z] = local(f, u, v, size, d); return paint({ f, u, v, w, h, d, x, y, z, W: size[0], H: size[1], D: size[2], X: at[0] - size[0] / 2 + x, Y: at[1] + y, Z: at[2] - size[2] / 2 + z }); };
+/* an angle for the right side (s = 1) or its mirror image (s = -1) */
+export const way = (s, a) => s > 0 ? a : 180 - a;
+export function kit(o) {
+  const { M } = o;
+  o.box = (name, at, size, paint, set = {}) => { size = size.map(v => Math.max(1, Math.round(v))); M.cube(name, at, size, brushOn(paint, size, at), set); return o; };
+  /* the same thing on both sides, or on all four: f(s, name, plane, at(a, y, b)), where a is outward and b is across */
+  o.sides = f => { f(1, 'right'); f(-1, 'left'); return o; };
+  o.four = f => { for (const [s, n, p] of [[1, 'right', 'xy'], [-1, 'left', 'xy'], [1, 'front', 'zy'], [-1, 'back', 'zy']]) f(s, n, p, (a, y, b = 0) => p === 'xy' ? [s * a, y, b] : [b, y, s * a]); return o; };
+  /* a flat cut-out. axis: which way it faces. shape: (a, b) => inside, a: across from its middle, b: up from y 0. box: [a0, b0, a1, b1] in whole units. at: what it stands on. R: a ramp, or a painter of its own */
+  o.cut = (name, axis, shape, box, R, { at = [0, 0, 0], rot, sides, group, ...set } = {}) => { const [a0, b0, a1, b1] = box, c = axis === 'z' ? [at[0] + (a0 + a1) / 2, at[1] + b0, at[2]] : axis === 'x' ? [at[0], at[1] + b0, at[2] + (a0 + a1) / 2] : [at[0] + (a0 + a1) / 2, at[1], at[2] + (b0 + b1) / 2], p = typeof R === 'function' ? R : plate(R, shape, box, { seed: o.sd, ...set }); M.card(name, axis, c, a1 - a0, b1 - b0, p, { rot, sides, group, flipX: axis === 'x' }); return o; };
+  /* a painter for cards from (a, b, d) => [ramp, tone, light] or null, in units */
+  o.on = (box, f) => (u, v, w, h, d) => f(box[0] + (u + .5) / d, box[3] - (v + .5) / d, d);
+  /* A bent thing out of boxes: horns, claws, twigs, necks. plane: 'xy', 'zy' or 'xz'. turns: [[length, width, angle]] with angles in steps of 22.5, counted from the plane's first axis to its second.
+     paint: (part) => paint, where part = { i, n, s(c): how far along the whole thing this pixel is, 0 to 1 }. deep: width across the plane. Gives back the end */
+  o.limb = (name, start, plane, turns, paint, { deep, lap = .22 } = {}) => {
+    const [A, B] = { xy: [0, 1], zy: [2, 1], xz: [0, 2] }[plane], K = 3 - A - B, all = turns.reduce((s, t) => s + t[0], 0); let p = start.slice(), done = 0;
+    turns.forEach(([len, wide, ang], i) => { const dir = [0, 0, 0]; dir[A] = Math.cos(ang * RAD); dir[B] = Math.sin(ang * RAD); let q = ((ang % 360) + 360) % 360, back = false; if (q >= 180) { q -= 180; back = true; } if (q > 135) { q -= 180; back = !back; } const alongA = Math.abs(q) <= 45, rest = alongA ? q : q - 90, L = alongA ? A : B, size = [0, 0, 0], thick = typeof deep === 'function' ? deep(i) : deep ?? wide, more = i ? wide * lap : 0;
+      size[L] = Math.max(1, Math.round(len + more)); size[alongA ? B : A] = wide; size[K] = thick; const mid = p.map((v, k) => v + dir[k] * (len - more) / 2), axis = plane === 'xy' ? 'z' : plane === 'zy' ? 'x' : 'y', turn = plane === 'xy' ? rest : -rest, at = [mid[0], mid[1] - size[1] / 2, mid[2]], from = done;
+      const part = { i, n: turns.length, L, s: c => { const t = [c.x / c.W, c.y / c.H, c.z / c.D][L]; return (from + (back ? 1 - t : t) * len) / all; }, end: c => { const m = { east: [0, 1], west: [0, 0], up: [1, 1], down: [1, 0], south: [2, 1], north: [2, 0] }[c.f]; return m[0] === L ? (m[1] === (back ? 0 : 1) ? 1 : -1) : 0; } };
+      M.cube(`${name} ${i + 1}`, at, size, brushOn(paint(part), size, at), rest ? { rot: [axis, turn, mid.slice()] } : {}); p = p.map((v, k) => v + dir[k] * len); done += len; });
+    return p; };
+  /* a round plate or drum out of three boxes, with a cut-out card on top that hides where they meet. R: half its width */
+  o.disc = (name, y, h, R, paint, { at = [0, 0], top = paint, low = true, soft = 1 } = {}) => { const a = Math.max(2, Math.round(R * .56) * 2), b = Math.round(R * .82) * 2, W = Math.round(R * 2), S = low ? ['up'] : ['up', 'down'], [x, z] = at; o.box(name, [x, y, z], [W, h, a], paint, { skip: S }); o.box(name + ' deep', [x, y, z], [a, h, W], paint, { skip: S }); if (b < W && b > a) o.box(name + ' corners', [x, y, z], [b, h, b], paint, { skip: S });
+    if (top) { const on = (i, j) => { i = Math.abs(i); j = Math.abs(j); return (i < W / 2 && j < a / 2) || (i < a / 2 && j < W / 2) || (i < b / 2 && j < b / 2); }, H = Math.ceil(W / 2); o.cut(name + ' top', 'y', null, [-H, -H, H, H], (u, v, w, k, d) => { const i = (u + .5) / d - w / d / 2, j = (v + .5) / d - k / d / 2; if (!on(i, j)) return null; const [r, t, l] = top({ f: 'up', u: 3 * d, v: 3 * d, w: 9 * d, h: 9 * d, d, x: i + H, y: 1, z: j + H, W, H: 1, D: W, X: x + i, Y: y + h, Z: z + j }); const e = 1 / d, edge = !on(i - e, j) || !on(i, j + e), shade = !on(i + e, j) || !on(i, j - e); return [r, Math.max(0, Math.min(6, t + (edge ? 1.1 : shade ? -.5 : 0) * soft)), l]; }, { at: [x, y + h, z], sides: 'front' }); } return o; };
+  /* something round out of three boxes: R units from its middle to a side */
+  o.ball = (name, [x, y, z], W, paint, set = {}) => { const a = W - 2; if (W < 4) return o.box(name, [x, y - W / 2, z], [W, W, W], paint, set); o.box(name, [x, y - a / 2, z], [W, a, a], paint, set); o.box(name + ' high', [x, y - W / 2, z], [a, W, a], paint, set); o.box(name + ' deep', [x, y - a / 2, z], [a, a, W], paint, set); return o; };
+  return o;
+}
+/* takes away the sides that lie wholly inside other boxes: nobody can see them, and they would fill the picture */
+export function cull(M) { const B = M.parts.filter(e => e.kind === 'cube').map(e => { const r = e.rot; if (!r) return { e, f: v => v }; const k = 'xyz'.indexOf(r[0]), a = (k + 1) % 3, b = (k + 2) % 3, c = Math.cos(-r[1] * RAD), s = Math.sin(-r[1] * RAD); return { e, f: v => { const x = v[a] - r[2][a], y = v[b] - r[2][b], q = v.slice(); q[a] = r[2][a] + x * c - y * s; q[b] = r[2][b] + x * s + y * c; return q; } }; }), inside = (v, self) => B.some(({ e, f }) => { if (e === self) return false; const q = f(v); return q[0] > e.from[0] + .03 && q[0] < e.to[0] - .03 && q[1] > e.from[1] + .03 && q[1] < e.to[1] - .03 && q[2] > e.from[2] + .03 && q[2] < e.to[2] - .03; }); let n = 0; const P = M.places(); let i = 0;
+  for (const e of M.parts) for (const f of Object.keys(e.faces)) { const q = P[i++]; if (e.kind !== 'cube') continue; const w = Math.max(2, Math.ceil(Math.hypot(...q.U) * 2)), h = Math.max(2, Math.ceil(Math.hypot(...q.V) * 2)); let hid = true; for (let y = 0; hid && y <= h; y++) for (let x = 0; x <= w; x++) { const s = Math.min(.99, Math.max(.01, x / w)), t = Math.min(.99, Math.max(.01, y / h)); if (!inside(q.o.map((v, k) => v + q.U[k] * s + q.V[k] * t + q.n[k] * .05), e)) { hid = false; break; } } if (hid) { delete e.faces[f]; n++; } } M.parts = M.parts.filter(e => Object.keys(e.faces).length); return n; }
+export { T, hash, mat, lightOf, plate, poly, oval, both, minus, mirror, stroke };

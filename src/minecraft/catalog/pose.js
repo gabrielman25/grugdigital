@@ -52,8 +52,8 @@ export function stage(p, t) {
   cam.tall = Math.max((hi[1] - lo[1]) * 1.09, (hi[0] - lo[0]) * 1.09 / W * H); cam.mid = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2];
   return { figure: F, tool: T, two, cam };
 }
-const paint = (list, cam, bg, o = {}) => { const V = X.mul(X.move(-(cam.mid?.[0] || 0), -(cam.mid?.[1] || 0), 0), eye(cam)); return draw(W, H, list.map(l => ({ quads: l.quads, m: X.mul(V, l.m) })), { view: X.id(), ortho: cam.tall }, { ss: o.ss || 2, light: 'front', bg: bg && (() => bg) }); };
-const tone = (list, v) => list.map(l => ({ ...l, quads: l.quads.map(q => ({ p: q.p, color: [v, v, v], glow: 1 })) }));
+export const paint = (list, cam, bg, o = {}) => { const V = X.mul(X.move(-(cam.mid?.[0] || 0), -(cam.mid?.[1] || 0), 0), eye(cam)); return draw(W, H, list.map(l => ({ quads: l.quads, m: X.mul(V, l.m) })), { view: X.id(), ortho: cam.tall }, { ss: o.ss || 2, light: 'front', bg: bg && (() => bg) }); };
+export const tone = (list, v) => list.map(l => ({ ...l, quads: l.quads.map(q => ({ p: q.p, color: [v, v, v], glow: 1 })) }));
 /* two pictures: the figure alone (how light each spot is, as a mask that the page fills with one color), and the tool. Where an arm is in front of the tool, the tool shows through it (the owner's call): THROUGH is how strongly */
 const THROUGH = .72;
 export function shoot(s) {
