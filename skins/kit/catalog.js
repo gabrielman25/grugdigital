@@ -30,13 +30,13 @@ export const PARTS = {
   hair: { name: 'Hair', keys: ['hair', 'length', 'hseed', 'hairC', 'hair2', 'fx', 'tieC', 'flow'], main: ['hairC'], colors: ['hairC', 'hair2', 'tieC'], as: plain, view: { yaw: -.55, pitch: .22, zoom: .86 }, cam: 'head' },
   hat: { name: 'Hats', keys: ['hat', 'hatC', 'hatC2', 'hatC3', 'logo', 'camo', 'strapC', 'hatP', 'patC', 'patC2', 'hatN'], main: ['hatC'], colors: ['hatC', 'hatC2', 'hatC3', 'patC', 'patC2', 'strapC'], off: NONE, as: { glasses: 'none' }, view: { yaw: -.55, pitch: .28, zoom: .86 }, cam: 'head' },
   glasses: { name: 'Glasses', keys: ['glasses', 'frameC', 'lensC'], main: ['frameC'], colors: ['frameC', 'lensC'], off: NONE, as: { hat: 'none' }, view: { yaw: -.38, pitch: .1, zoom: .94 }, cam: 'face' },
-  eyes: { name: 'Eyes', keys: ['eyes', 'iris', 'iris2'], main: ['iris'], colors: ['iris', 'iris2'], as: bare, view: { yaw: -.22, pitch: .06, zoom: 1.45, at: [0, 3.9, 0] }, cam: 'face' },
-  brows: { name: 'Brows', keys: ['brows'], off: NONE, as: bare, view: { yaw: -.22, pitch: .06, zoom: 1.45, at: [0, 4.3, 0] }, cam: 'face' },
-  nose: { name: 'Nose', keys: ['nose'], off: NONE, as: bare, view: { yaw: -.34, pitch: .06, zoom: 1.5, at: [0, 3.4, 0] }, cam: 'face' },
-  mouth: { name: 'Mouth', keys: ['mouth', 'lip'], main: ['lip'], colors: ['lip'], as: bare, view: { yaw: -.22, pitch: .02, zoom: 1.6, at: [0, 2.7, 0] }, cam: 'face' },
+  eyes: { name: 'Eyes', keys: ['eyes', 'iris', 'iris2'], main: ['iris'], colors: ['iris', 'iris2'], as: bare, view: { yaw: -.22, pitch: .06, zoom: 1.2, at: [0, 3.9, 0] }, cam: 'face' },
+  brows: { name: 'Brows', keys: ['brows'], off: NONE, as: bare, view: { yaw: -.22, pitch: .06, zoom: 1.2, at: [0, 4.3, 0] }, cam: 'face' },
+  nose: { name: 'Nose', keys: ['nose'], off: NONE, as: bare, view: { yaw: -.34, pitch: .06, zoom: 1.25, at: [0, 3.4, 0] }, cam: 'face' },
+  mouth: { name: 'Mouth', keys: ['mouth', 'lip'], main: ['lip'], colors: ['lip'], as: bare, view: { yaw: -.22, pitch: .02, zoom: 1.3, at: [0, 2.7, 0] }, cam: 'face' },
   beard: { name: 'Beard', keys: ['beard', 'beardC'], main: ['beardC'], colors: ['beardC'], off: NONE, as: plain, view: { yaw: -.45, pitch: .06, zoom: 1.08, at: [0, 3.2, 0] }, cam: 'face' },
   mark: { name: 'Marks', keys: ['mark', 'paintC'], main: ['paintC'], colors: ['paintC'], off: NONE, as: bare, view: { yaw: -.25, pitch: .05, zoom: 1.3, at: [0, 3.6, 0] }, cam: 'face' },
-  makeup: { name: 'Makeup', keys: ['makeup', 'shadowC'], main: ['shadowC'], colors: ['shadowC'], off: NONE, as: bare, view: { yaw: -.22, pitch: .06, zoom: 1.45, at: [0, 3.9, 0] }, cam: 'face' },
+  makeup: { name: 'Makeup', keys: ['makeup', 'shadowC'], main: ['shadowC'], colors: ['shadowC'], off: NONE, as: bare, view: { yaw: -.22, pitch: .06, zoom: 1.2, at: [0, 3.9, 0] }, cam: 'face' },
   ears: { name: 'Ears', keys: ['ears', 'ring', 'jewel', 'gem'], main: ['jewel', 'gem'], colors: ['jewel', 'gem'], as: { ...bare, beard: 'none' }, view: { yaw: -1.12, pitch: .08, zoom: 1.12, at: [0, 3.7, 0] }, cam: 'side' },
   neck: { name: 'Neck', keys: ['neck', 'neckC', 'neckG', 'clothC', 'clothC2'], main: ['neckC', 'clothC'], colors: ['neckC', 'neckG', 'clothC', 'clothC2'], off: NONE, as: { ...plain, flow: 0 }, view: { boxes: 'neck', yaw: -.32, pitch: .08, zoom: .98, at: [0, -2.3, 0] }, cam: 'chest' },
   pack: { name: 'Back', keys: ['pack', 'bagC', 'bagC2'], main: ['bagC'], colors: ['bagC', 'bagC2'], off: NONE, as: { hat: 'none', flow: 0 }, view: { boxes: 'back', yaw: Math.PI - .55, pitch: .14, zoom: .62, at: [0, -7, 0] }, cam: 'back' },
@@ -286,7 +286,7 @@ export async function catalog(KIT, el, o) {
   el.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer) { drawer = ''; tuned(); } });
 
   /* ---- the camera: close to what is being changed ---- */
-  const CAM = { all: [0, 1, 0], head: [6.5, .6, 0], face: [9.5, .44, 0], side: [9.5, .46, -.75], chest: [7, .68, 0], back: [0, .92, Math.PI + .1] }; let cam = 0, FULLD = 0;
+  const CAM = { all: [0, 1, 0], head: [6.5, .6, 0], face: [9.5, .5, 0], side: [9.5, .46, -.75], chest: [7, .68, 0], back: [0, .92, Math.PI + .1] }; let cam = 0, FULLD = 0;
   function camera(k) {
     const v = o.view && o.view(); if (!v || !v.controls) return; const [y, d, yaw] = CAM[k] || CAM.all, c = v.camera, T = v.controls.target, mine = ++cam; if (!FULLD) FULLD = 4.5 + 16.5 / Math.tan(v.fov / 180 * Math.PI / 2) / v.zoom;
     const off = c.position.clone().sub(T), from = { y: T.y, d: off.length(), a: Math.atan2(off.x, off.z), e: Math.asin(Math.max(-1, Math.min(1, off.y / off.length()))) }, to = { y, d: FULLD * d, a: yaw, e: .04 }; while (from.a - to.a > Math.PI) from.a -= 2 * Math.PI; while (from.a - to.a < -Math.PI) from.a += 2 * Math.PI;
