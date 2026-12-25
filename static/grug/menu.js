@@ -62,7 +62,8 @@
     { name: 'Experimental', icon: 'beaker', accent: 'red', small: true, links: [
       // experimental: src/brand/makers.py
       ['Roblox skyboxes', '/roblox-skyboxes/', '/static/grug/experimental/roblox-skyboxes.webp'],
-      ['Level editor', '/level-editor/', '/static/grug/experimental/level-editor.webp']
+      ['Level editor', '/level-editor/', '/static/grug/experimental/level-editor.webp'],
+      ['Roblox faces', '/roblox-faces/', '/static/grug/experimental/roblox-faces.webp']
       // /experimental
     ] },
     { name: 'Legacy', icon: 'clock', accent: 'ink', links: [
