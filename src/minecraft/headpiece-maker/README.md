@@ -11,13 +11,13 @@ for i in $(seq 12); do PART=$i/12 node checks.mjs; done               # every fi
 
 | Part | What it is |
 | --- | --- |
-| `gen/` | The generator: settings and a seed in, the game's model and pictures out. **An unchanged copy of the armor chat's `gen/`: never edit it here.** Copied December 24, 2026, from its `headpiece-maker-handover.zip` (sha256 `7291e3bd...`). |
+| `gen/` | The generator: settings and a seed in, the game's model and pictures out. **An unchanged copy of the armor chat's `gen/`: never edit it here.** Copied December 24, 2026, from the second `headpiece-maker-handover.zip` (sha256 `255f35f1...`). |
 | `people/` | The eight players who wear it, from the same zip. |
 | `page/names.js`, `player.js` | From the same zip, unchanged: what a random one is called, and the player with the game's own place for something on a head. |
 | `page/items.js` | What a headpiece in My pack is made of. `clean()` lets only known settings through: the pack is kept in the browser, where anything can change it. |
 | `page/packs.js`, `worker.js` | The files a pack gets, made off the page's thread. `../pack-files.js` finishes the pack. |
 | `page/maker.js`, `maker.css`, `rules.js` | The editor, on one still screen. It borrows the drop-down and the skin from `../tool-maker/page/`, the pager and the drawing pad from `../shield-maker/page/`, and their styles and the armor maker's: after a change to one of those, run this build too. |
-| `page/viewer.js`, `views.js` | The big view, after the wand maker's, straight on WebGL2 (no three.js), and the same views as flat pictures for places without a graphics card. |
+| `page/viewer.js`, `views.js` | The big view, after the wand maker's, straight on WebGL2 (no three.js), and the same views as flat pictures for places without a graphics card. `options()` draws the small pictures beside the choices (`../armor-maker/page/looks.js`). |
 | `page/fresh.js`, `facts.js` | The endless part of the catalog, and what the filters know. See `../catalog/README.md`. |
 | `page/links.js` | Links to one exact headpiece. See below. |
 
