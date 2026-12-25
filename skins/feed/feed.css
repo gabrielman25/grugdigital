@@ -1,0 +1,33 @@
+/* The feed of freshly generated skins (feed.js): in the bar, at its left end; over it in the free corner on the first screen of a wide window */
+.feed{position:absolute;left:2.5rem;top:0;bottom:0;display:flex;align-items:center;gap:.8rem;color:var(--g-ink);opacity:0;transition:opacity .8s}
+.feed.is-on{opacity:1}
+body.is-more .feed{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.feed p{margin:0;font:700 var(--g-fs-md)/1.2 var(--g-font)}
+.feed button{display:block;flex:none;padding:0;border:0;overflow:hidden;cursor:pointer;color:inherit;
+  background:conic-gradient(var(--g-surface) 25%,var(--g-surface-3) 0 50%,var(--g-surface) 0 75%,var(--g-surface-3) 0) 0 0/calc(var(--p)*8px) calc(var(--p)*8px);transition:transform var(--g-dur-2) var(--g-ease)}
+.feed button:disabled{cursor:default}
+.feed canvas{display:block;width:calc(var(--p)*64px);height:calc(var(--p)*64px)}
+.f-new{--p:.84;border-radius:var(--g-r-md)}
+.f-old{display:flex;gap:.4rem}.f-old button{--p:.625;border-radius:var(--g-r-sm)}
+.feed button:focus-visible{outline:.19rem solid var(--g-ink);outline-offset:.12rem}
+@media (hover:hover){.feed button:not(:disabled):hover{transform:scale(1.05)}}
+.feed button:not(:disabled):active{transform:scale(.97)}
+@media (max-width:1199px){.f-old button:nth-child(n+2){display:none}}
+@media (max-width:1000px){.f-old{display:none}}
+@media (min-width:1200px) and (min-height:40rem){
+  body[data-step=start] .feed{top:auto;bottom:calc(100% + 1.5rem);flex-direction:column;align-items:flex-start;gap:10px;color:var(--g-white)}
+  body[data-step=start] .f-new{--p:3;padding:10px;background-position:10px 10px;border-radius:var(--g-r-xl)}body[data-step=start] .f-new canvas{image-rendering:pixelated}
+  body[data-step=start] .feed p{order:-1}
+  body[data-step=start] .f-old{gap:10px}body[data-step=start] .f-old button{--p:1;border-radius:var(--g-r-cover)}   /* every pixel of a picture is whole pixels of the screen */
+  body[data-step=start] .feed button:focus-visible{outline-color:var(--g-white)}
+}
+/* phones: the picture and two short lines, and the button makes room for them */
+@media (max-width:760px){
+  .feed{left:.75rem;gap:.5rem}.feed p{font-size:var(--g-fs-xs);line-height:1.15}.feed p span{display:block;white-space:nowrap}
+  .f-new{--p:.75}
+  .bar #open{transition:opacity .4s .3s,transform .6s var(--g-ease)}
+  .bar.has-feed #open{transform:translateX(calc(50cqw - 50% - .75rem))}.bar.has-feed #open:active{transform:translateX(calc(50cqw - 50% - .75rem)) scale(var(--g-press))}
+}
+@media (max-width:380px){.feed{left:.5rem;gap:.4rem}.f-new{--p:.6875}.bar.has-feed #open{padding-inline:.9em;font-size:var(--g-fs-sm)}}
+@media (max-width:760px) and (max-height:42rem){.f-new{--p:.6875}}
+@media (prefers-reduced-motion:reduce){.feed,.feed button,.bar.has-feed #open{transition:none!important}}
