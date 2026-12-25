@@ -46,7 +46,7 @@ window.GrugKit = (function () {
   function some(like) { var all = items(), o = {}; Object.keys(all).forEach(function (k) { if (like.test(k) && all[k] && all[k].params) o[k] = all[k]; }); return o; }
   function tools() { var all = some(/^tools\/[a-z]+_[a-z]+$/), o = {}; Object.keys(all).forEach(function (k) { o[k.slice(6)] = all[k]; }); return o; }
   // who makes the files, and of what. The tools go last: they put the pack together (static/pack-shack/shack.js does the same)
-  var TEAMS = [[/^(pets|wolf-armor)\/[a-z_]+$/, '/static/pack-shack/pets/worker.js'], [/^shields\/shield$/, '/static/pack-shack/shields/worker.js'], [/^armor\/[a-z0-9_]+$/, '/static/pack-shack/armor/worker.js'], [/^headpieces\/carved_pumpkin$/, '/static/pack-shack/headpieces/worker.js'], [/^wands\/flint_and_steel$/, '/static/pack-shack/wands/worker.js'],
+  var TEAMS = [[/^(pets|wolf-armor)\/[a-z_]+$/, '/static/pack-shack/pets/worker.js'], [/^horses\/horse_[1-7]$/, '/static/pack-shack/horses/worker.js'], [/^horse-armor\/(leather|iron|gold|diamond)$/, '/static/pack-shack/horse-armor/worker.js'], [/^shields\/shield$/, '/static/pack-shack/shields/worker.js'], [/^armor\/[a-z0-9_]+$/, '/static/pack-shack/armor/worker.js'], [/^headpieces\/carved_pumpkin$/, '/static/pack-shack/headpieces/worker.js'], [/^wands\/flint_and_steel$/, '/static/pack-shack/wands/worker.js'],
     [/^paintings\/[a-z0-9_]+$/, '/static/pack-shack/paintings/worker.js'], [/^tools\/[a-z]+_[a-z]+$/, TOOLS + 'worker.js']];
   function mine() { return TEAMS.reduce(function (n, t) { return n.concat(Object.keys(some(t[0]))); }, []); }
   function put(next) { Object.keys(next).forEach(mark); remember(); change(function (all) { Object.keys(next).forEach(function (k) { if (next[k]) all[k] = next[k]; else delete all[k]; }); }); }
@@ -85,8 +85,8 @@ window.GrugKit = (function () {
     view.classList.toggle('glide', !!glide); view.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + s.offsetWidth + 'px;height:' + s.offsetHeight + 'px';
   }
   var seats = new ResizeObserver(function () { if (now() !== 'skin') seat(); });
-  function set(o) {   // what the picture shows: { pet, cat: what flow/animals.js gives, or null, shield: what flow/shield.js gives, or null, wand: what flow/wand.js gives, or null, raised, armed: a tool in the hand, left: first person looks at the shield, pad: buttons along the bottom }
-    var v = V(); if (!v) return flat(); if (o.pet !== undefined) { if (o.pet) { v.pet.wear(o.pet); v.pose = o.pet.pose; } else v.pet.on = false; } if (o.cat !== undefined) { if (o.cat) { v.cat.wear(o.cat); v.sits = o.cat.pose; } else v.cat.on = false; }
+  function set(o) {   // what the picture shows: { pet, cat: what flow/animals.js gives, or null, horse: what flow/horses.js gives, or null, shield: what flow/shield.js gives, or null, wand: what flow/wand.js gives, or null, raised, armed: a tool in the hand, left: first person looks at the shield, pad: buttons along the bottom }
+    var v = V(); if (!v) return flat(); if (o.pet !== undefined) { if (o.pet) { v.pet.wear(o.pet); v.pose = o.pet.pose; } else v.pet.on = false; } if (o.cat !== undefined) { if (o.cat) { v.cat.wear(o.cat); v.sits = o.cat.pose; } else v.cat.on = false; } if (o.horse !== undefined) { if (o.horse) v.horse.wear(o.horse); else v.horse.on = false; }
     if (o.shield !== undefined) { if (o.shield) v.shield.wear(o.shield); else v.shield.on = false; } if (o.wand !== undefined) { if (o.wand) v.wand.wear(o.wand); else v.wand.on = false; } if (o.raised != null) v.shield.raised = o.raised; if (o.left != null) v.left = o.left; if (o.armed != null) v.armed = o.armed; if (o.pad != null) { v.pad = o.pad; v.mode = 'body'; } v.dirty = true;
   }
   // without a graphics card: the maker's own picture of the tool, and here one of what is being made. The questions and the end show the character
@@ -122,6 +122,8 @@ window.GrugKit = (function () {
   var petpart = part('pet', KIT + 'pet.js', function (h) { return GrugFlowPet.pets(give(h, { show: function (L) { if (now() === 'pet') set({ pet: L }); } })); });
   var platepart = part('plate', KIT + 'pet.js', function (h) { return GrugFlowPet.plates(give(h, { show: function (L) { if (now() === 'plate') set({ pet: L }); } })); });
   var catpart = part('cat', KIT + 'pet.js', function (h) { return GrugFlowPet.cats(give(h, { show: function (L) { if (now() === 'cat') set({ cat: L }); } })); });
+  var horsepart = part('horse', KIT + 'horse.js', function (h) { var m = GrugFlowHorse.horses(give(h, { show: function (L) { if (now() === 'horse') set({ horse: L }); } })); m.saved = function () { return GrugFlowHorse.rider(h); }; return m; });
+  var bardpart = part('barding', KIT + 'horse.js', function (h) { var m = GrugFlowHorse.bardings(give(h, { show: function (L) { if (now() === 'barding') set({ horse: L }); } })); m.saved = function () { return GrugFlowHorse.rider(h); }; return m; });
   var shieldpart = part('shield', KIT + 'shield.js', function (h) { return GrugFlowShield.shields(give(h, { show: function (L) { if (now() === 'shield') set({ shield: L, left: true }); }, hold: function (o) { if (V() && now() === 'shield') V().shield.raised = o.raised; eyes('shield')(o.view); } })); });
   var armorpart = part('armor', KIT + 'armor.js', function (h) { return GrugFlowArmor.armors(give(h, { show: function (L, name) { if (now() !== 'armor') return; if (seen && seen !== name) bare = false; seen = name; suit = L; wear(); }, turn: turn('armor') })); });
   var headpart = part('headpiece', KIT + 'headpiece.js', function (h) { return GrugFlowHeadpiece.headpieces(give(h, { show: function (d, name) { if (now() !== 'headpiece') return; if (seen && seen !== name) bare = false; seen = name; crown = d; wear(); }, turn: turn('headpiece') })); });
@@ -144,9 +146,10 @@ window.GrugKit = (function () {
   }
   /* what the other parts made, on the character in this one. The shield, the armor, the headpiece and the flint and steel are drawn in workers, so they come a moment later. One hand holds the tool or, without one, the flint and steel */
   function others(p) {
+    if (V()) V().lead = p === 'horse' || p === 'barding';   // the horse comes to the front where it is made
     var M = MADE, late = function (k, f) { if (k === p) return; if (!M[k]) return f(null); M[k].saved().then(function (L) { if (now() === p) f(L); }); }, o = { armed: p === 'sword' || p !== 'wand' && armed() };
-    if (p !== 'pet' && p !== 'plate') o.pet = M.pet && M.pet.saved() || null; if (p !== 'cat') o.cat = M.cat && M.cat.saved() || null; if (p === 'sword') o.wand = null; set(o);
-    late('shield', function (L) { set({ shield: L, raised: false }); }); late('armor', function (L) { suit = L; wear(); }); late('headpiece', function (L) { crown = L; wear(); }); if (p !== 'sword') late('wand', function (L) { set({ wand: armed() ? null : L }); });
+    if (p !== 'pet' && p !== 'plate') o.pet = p !== 'horse' && p !== 'barding' && M.pet && M.pet.saved() || null; /* it would stand in front of the horse there */ if (p !== 'cat') o.cat = M.cat && M.cat.saved() || null; if (p === 'sword') o.wand = null; set(o);
+    if (p !== 'horse' && p !== 'barding') late(M.horse ? 'horse' : 'barding', function (L) { set({ horse: L }); }); late('shield', function (L) { set({ shield: L, raised: false }); }); late('armor', function (L) { suit = L; wear(); }); late('headpiece', function (L) { crown = L; wear(); }); if (p !== 'sword') late('wand', function (L) { set({ wand: armed() ? null : L }); });
   }
 
   /* ---- what the character asks: which animals, which gear, what for the home. Only what is picked becomes a part ----
@@ -155,7 +158,7 @@ window.GrugKit = (function () {
   var T = function (id, name, accent, pic, pattern, ic, parts) { return { id: id, name: name, accent: accent, pic: pic, pattern: pattern, icon: ic, steps: Object.keys(parts), keys: parts }; };
   var ASK = {
     animals: { say: function (L) { return 'Want to customize your ' + L.map(function (a) { return a.name.toLowerCase(); }).join(', ').replace(/, ([^,]*)$/, ' or $1') + '?'; }, list: [
-      T('wolf', 'Wolf', 'teal', 'pets', 'voronoi', 'dog', { pet: /^pets\/(wolf\w*|collar|cries)$/, plate: /^wolf-armor\/\w+$/ }), T('cat', 'Cat', 'orange', 'cats', 'diamond', 'cat', { cat: /^pets\/(cats|cries_cat)$/ }), T('horse', 'Horse', 'yellow', 'horses', 'voronoi', 'chess_knight', { horse: /^horses\//, barding: /^horse-armor\// })] },
+      T('wolf', 'Wolf', 'teal', 'pets', 'voronoi', 'dog', { pet: /^pets\/(wolf\w*|collar|cries)$/, plate: /^wolf-armor\/\w+$/ }), T('cat', 'Cat', 'orange', 'cats', 'diamond', 'cat', { cat: /^pets\/(cats|cries_cat)$/ }), T('horse', 'Horse', 'yellow', 'horses', 'voronoi', 'chess_knight', { horse: /^horses\/horse_[1-7]$/, barding: /^horse-armor\/(leather|iron|gold|diamond)$/ })] },
     gear: { say: function () { return 'Want to customize your weapons and gear?'; }, list: [
       T('sword', 'Sword and tools', 'blue', 'tools', 'weapon', 'sword', { sword: /^tools\// }), T('shield', 'Shield', 'yellow', 'shields', 'metal', 'shield', { shield: /^shields\// }), T('armor', 'Armor', 'lime', 'armor', 'metal', 'armor_chestplate', { armor: /^armor\// }),
       T('headpiece', 'Headpiece', 'orange', 'headpieces', 'diamond', 'armor_helmet', { headpiece: /^headpieces\// }), T('wand', 'Flint and steel', 'purple', 'wands', 'flame', 'fire', { wand: /^wands\// }), T('bow', 'Bow', 'teal', 'bows', 'weapon', 'bow', { bow: /^bows\// }), T('gun', 'Guns', 'pink', 'guns', 'metal', 'crosshair', { gun: /^guns\// }), T('clock', 'Clock and compass', 'teal', 'clocks', 'diamond', 'clock', { clock: /^(clocks|compasses)\// })] },
@@ -204,6 +207,7 @@ window.GrugKit = (function () {
     if (W || C) {   // the animals' new voices come with them: one press takes them out, another puts them back
       var loud = !!(all['pets/cries'] || all['pets/cries_cat']); box.append(el('button', { type: 'button', class: 'k-tool k-loud', title: loud ? 'New animal sounds' : 'No new animal sounds', 'aria-label': 'New animal sounds', 'aria-pressed': String(loud), 'data-k': 'loud', onclick: function () { (W ? petpart().then(function () { MADE.pet.speak(!loud); }) : Promise.resolve()).then(function () { return C && catpart().then(function () { MADE.cat.speak(!loud); }); }); } }, icon('speaker')));
     }
+    var H = Object.keys(some(/^horses\/horse_[1-7]$/)).sort()[0], B = Object.keys(some(/^horse-armor\/\w+$/)).sort()[0]; if (H) tile(all[H], 'horse', 'chess_knight', to('horse')); if (B) tile(all[B], 'horse armor', 'armor_chestplate', to('barding'));
     names.slice(0, names.length > 5 ? 4 : 5).forEach(function (k) { tile(T[k], k, 'sword', function () { if (window.PackShackMaker) PackShackMaker.open(k); host.go('sword'); }); });
     if (names.length > 5) box.append(el('a', { class: 'k-tool k-plus', href: '/pack-shack/finish/', title: 'All ' + names.length + ' tools', 'aria-label': 'All ' + names.length + ' tools' }, '+' + (names.length - 4)));
     if (all['shields/shield']) tile(all['shields/shield'], 'shield', 'shield', to('shield'));
@@ -235,7 +239,7 @@ window.GrugKit = (function () {
   function opens(p, load, near, left) { return function (g) { return load().then(function () { if (now() !== p) return; var m = MADE[p]; seat(g); m.open(); return dressed(p, { pad: p === 'painting' ? 30 : m.pad, left: !!left, glide: g }, near); }, function () {}); }; }
   var PART = {
     animals: asking('animals'), gear: asking('gear'), home: asking('home'),
-    pet: { load: petpart, open: opens('pet', petpart) }, plate: { load: platepart, open: opens('plate', platepart) }, cat: { load: catpart, open: opens('cat', catpart) },
+    pet: { load: petpart, open: opens('pet', petpart) }, plate: { load: platepart, open: opens('plate', platepart) }, cat: { load: catpart, open: opens('cat', catpart) }, horse: { load: horsepart, open: opens('horse', horsepart) }, barding: { load: bardpart, open: opens('barding', bardpart) },
     sword: { load: maker, open: function (g) { return maker().then(function () { if (now() !== 'sword') return; var v = V(); if (v) { v.close = 1; v.behind = v.left = false; } seat(g); others('sword'); if (window.PackShackMaker) return PackShackMaker.view(); }, function () {}); } },
     shield: { load: shieldpart, open: opens('shield', shieldpart, 1, true) }, armor: { load: armorpart, open: opens('armor', armorpart) }, headpiece: { load: headpart, open: opens('headpiece', headpart, 1.35) }, wand: { load: wandpart, open: opens('wand', wandpart) }, painting: { load: paintpart, open: opens('painting', paintpart) },
     kit: { load: data, open: function (g) { got.skin = 0; size = 64; end(); seat(g); return Promise.all([data(), maker().catch(function () {})]).then(function () { if (now() !== 'kit') return; end(); return dressed('kit', { pad: 30, left: false, glide: g }); }); } }

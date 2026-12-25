@@ -75,7 +75,7 @@ body:has(#k-view.is-flat) :is(.is-shield .tm-low,.is-pet .tm-low,[data-f="Reset 
 .am-note{min-height:1.2rem;margin:.45rem .3rem 0;color:var(--g-muted);font-size:var(--g-fs-xs);line-height:1.2}
 
 /* the headpiece, and the flint and steel */
-.is-thing .tm-head{padding-top:.6rem}.is-thing .ar-list .tm-design i{aspect-ratio:1}.hp-shape{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat}.is-thing .is-icons{margin-bottom:.4rem}
+.is-thing .tm-head{padding-top:.6rem}.is-thing .ar-list .tm-design i{aspect-ratio:1}.is-coded .ar-list .tm-design i{aspect-ratio:5/4}.ar-list .tm-design img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}.hp-shape{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat}.is-thing .is-icons{margin-bottom:.4rem}
 
 /* the armor off for a look at the skin, and on again: in the same place in every part, under the sizes */
 .k-wear{position:absolute;left:.75rem;top:3.95rem}.is-ask .k-wear{display:none}.k-wear .tm-fx .g-icon{position:relative}

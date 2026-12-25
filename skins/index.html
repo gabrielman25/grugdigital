@@ -875,7 +875,7 @@ $('back').onclick=function(){history.back();setTimeout(function(){if(more.on){hi
    step back goes back in it, or, on a page that was opened at a later part, just shows the earlier one. way: the parts that are in the history now. */
 var KITS=null,WAY=[   // each part: its name here, the word on the bar, ?step=, its icon, and `off` while it isn't ready: then it is nowhere on the page. Taking `off` away, and its part in kit/kit.js (ASK, TEAMS, PART), puts it in
   ['skin','Skin','','person'],['totem','Totem','totem','trophy','off'],['paper','Papercraft','papercraft','pencil','off'],
-  ['animals','Animals','animals','paw_print'],['pet','Wolf','pet','dog'],['plate','Wolf armor','wolf-armor','bone'],['cat','Cat','cat','cat'],['horse','Horse','horse','chess_knight','off'],['barding','Horse armor','horse-armor','chess_knight','off'],
+  ['animals','Animals','animals','paw_print'],['pet','Wolf','pet','dog'],['plate','Wolf armor','wolf-armor','bone'],['cat','Cat','cat','cat'],['horse','Horse','horse','chess_knight'],['barding','Horse armor','horse-armor','armor_chestplate'],
   ['gear','Gear','gear','swords'],['sword','Sword','sword','sword'],['shield','Shield','shield','shield'],['armor','Armor','armor','armor_chestplate'],['headpiece','Headpiece','headpiece','armor_helmet'],['wand','Flint and steel','flint-and-steel','fire'],
   ['bow','Bow','bow','sword','off'],['gun','Guns','guns','sword','off'],['clock','Clock and compass','clock','clock','off'],
   ['home','Home','home','house'],['painting','Painting','painting','image'],['bed','Bed','bed','moon','off'],['shulker','Shulker box','shulker-box','box','off'],['kit','Finish','finish','checkmark']].filter(function(w){return w[4]!=='off';});

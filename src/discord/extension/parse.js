@@ -66,7 +66,7 @@
   }
 
   // what people picked in the converter: ids are checked by shape, so new hats and animals need no change here
-  var IDS = /^[a-z0-9][a-z0-9-]{0,31}$/, STEPS = ['skin', 'pet', 'wolf-armor', 'cat', 'sword', 'shield', 'armor', 'headpiece', 'flint-and-steel', 'finish'];
+  var IDS = /^[a-z0-9][a-z0-9-]{0,31}$/, STEPS = ['skin', 'pet', 'wolf-armor', 'cat', 'horse', 'horse-armor', 'sword', 'shield', 'armor', 'headpiece', 'flint-and-steel', 'finish'];
   function group(g) {
     var o = {}; if (!g || typeof g !== 'object' || Array.isArray(g)) return null;
     Object.keys(g).slice(0, 16).forEach(function (k) {
