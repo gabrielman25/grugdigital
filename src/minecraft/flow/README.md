@@ -9,7 +9,7 @@ no pop-up pills; nothing of the system's own look; nobody meets a choice that do
 | --- | --- |
 | the parts and their order (`WAY`, with `'off'` for the ones to come), `go()`, the address (`?step=animals`, `wolf`, `sword` ... `finish`), the kept skin | `skins/index.html` |
 | the questions (`ASK`), what is picked, the pack in this browser, the last screen, both downloads | `skins/kit/kit.js`, `kit.css` |
-| the parts | here, built into `skins/kit/` by `node build.mjs`: `pet.js` (wolf), `plate.js` (wolf armor) and `cat.js` in one file, `shield.js`, `armor.js`, `headpiece.js`, `wand.js`. `ui.js`: what they share |
+| the parts | here, built into `skins/kit/` by `node build.mjs`: `pet.js` (wolf), `plate.js` (wolf armor) and `cat.js` in one file, `horse.js` and `barding.js` (its armor) in one file, `shield.js`, `armor.js`, `headpiece.js`, `wand.js`. `ui.js`: what they share |
 | the sword part | `../tool-maker/` (its README says how it behaves here) |
 | the painting part | `../painting-maker/` (it lies over the 3D picture) |
 
@@ -23,13 +23,13 @@ no pop-up pills; nothing of the system's own look; nobody meets a choice that do
 
 ## Adding a part
 
-1. Its line in `WAY` is there already, with `'off'` at the end (totem, papercraft, horse, horse armor, bow, guns, clock and compass, beds, shulker boxes). Totem and papercraft stand right after the character, before the
+1. Its line in `WAY` is there already, with `'off'` at the end (totem, papercraft, bow, guns, clock and compass, beds, shulker boxes). Totem and papercraft stand right after the character, before the
    first question, so they have no tile: every visitor gets them, and they need a Skip like the others.
 2. Its tile is in `ASK` in `kit.js` (name, color, picture `static/pack-shack/pics/<name>.webp`, pattern, icon, and which things in the pack are its own). `settle()` hides a tile until its part is in both `WAY` and `PART`.
 3. Its file here, a line in `build.mjs`, a line in `PART` (`part('bow', KIT + 'bow.js', ...)`), a line in `TEAMS` (its worker, before the tools'), and a tile in `pics()`.
 4. Take `'off'` away. `picks.js`, the note and the staff's page (`src/discord/`) know the ones that are ready; a new one needs its word there.
 
-For one thing out of a large catalog, `thing.js` does all of it: `headpiece.js` and `wand.js` are twenty lines each. It gives the endless list, tabs, Random, undo, x8 and x16, a rough picture first and the picture without 3D.
+For one thing out of a large catalog, `thing.js` (a seed and a look) or `coded.js` (a code) does all of it: `headpiece.js` and `wand.js` are twenty lines each. It gives the endless list, tabs, Random, undo, x8 and x16, a rough picture first and the picture without 3D.
 
 ## How it behaves
 
@@ -52,6 +52,10 @@ For one thing out of a large catalog, `thing.js` does all of it: `headpiece.js` 
   The eye button under the sizes (`eye()` in `kit.js`) takes the armor off for a look at the skin, and on again: only in the picture, the pack keeps it.
 - **The headpiece part** makes the carved pumpkin's place: the painted helmet is off while it is on, as in the game, and the pack clears the pumpkin's view over the screen. The camera stands a bit nearer in this part.
   The eye button hides both. **Flint and steel** is held in the same hand as the tool: the tool is in the hand in every other part, and without a tool, this.
+- **The horse part** (`horse.js`) and its armor (`barding.js`) are short versions of Pack Shack's two horse makers, on their generators and workers. `coded.js` does what both share: a list without an end (`list.js`) of
+  things that are one line of text, with pictures from the catalog's files and from its worker; `horses.js` holds the horse under it all. The pack gets `horses/horse_1` (one horse for every horse in the game) and
+  `horse-armor/iron`, `gold` or `diamond`. The armor is made on the visitor's own horse, or on a light gray one. In these two parts the horse stands in front, in the wolf's place (`lead` in the viewer), in all
+  others behind the character. It doesn't move (the owner's call). After a change in `../horse-maker/` or `../horse-armor-maker/`, build this one again too.
 - **The questions**: the character says them, in the picture. What is picked is on the character at once if it was made before. "No thanks" goes on with nothing picked.
 - **Paintings** aren't counted in the note about picks, and their picture never leaves the browser.
 - The wolves' new voice comes with a pet. The last screen shows it as a speaker next to the pet; one press takes it out, another puts it back.
