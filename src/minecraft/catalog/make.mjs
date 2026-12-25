@@ -86,6 +86,7 @@ if (!isMainThread) {
   for (const [k, l] of Object.entries(LIST)) { l.styles = TAGS[k]?.styles ?? W.armors().patterns.map(p => [p.id, p.name]); l.suggest = TAGS[k]?.suggest ?? ['gold', 'iron', 'copper', 'frost', 'jade', 'crimson', 'obsidian']; }
 
   if (only) { const old = JSON.parse(fs.readFileSync(path.join(here, 'catalog.json'), 'utf8')), made = LIST[only]; if (!made) throw new Error('no such list: ' + only); for (const k of Object.keys(LIST)) if (k !== only) { delete LIST[k]; if (old[k]) LIST[k] = old[k]; } }
+  { const old = JSON.parse(fs.readFileSync(path.join(here, 'catalog.json'), 'utf8')); for (const k in old) LIST[k] ??= old[k]; }   // lists that are made elsewhere stay (paintings: ../painting-maker/cards.mjs)
   fs.writeFileSync(path.join(here, 'catalog.json'), JSON.stringify(LIST, null, 1) + '\n');
   for (const k of Object.keys(LIST)) if (!only || k === only) { fs.rmSync(path.join(out, k), { recursive: true, force: true }); fs.mkdirSync(path.join(out, k), { recursive: true }); }
   if (!only || only === 'tools') fs.writeFileSync(path.join(out, 'tools.js'), '/* Written by src/minecraft/catalog/make.mjs: do not edit by hand. The settings each finished tool starts with. */\nvar START_TOOLS = ' + JSON.stringify(START) + ';\n');

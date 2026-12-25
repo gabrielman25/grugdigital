@@ -1,0 +1,58 @@
+/* ---- the painting maker's own: the rest is the sword maker's (.tm-) and the shield maker's (.sh-) ---- */
+.pt .tm-stage{background:#cfc5b2}
+.pt .tm-gl[hidden]{display:none}
+.pt .pt-flat{background:#ded6c6;cursor:grab}
+.pt .pt-flat:active{cursor:grabbing}
+.pt-flat:focus-visible{outline:.19rem solid var(--g-accent-text);outline-offset:-.3rem}
+.pt.is-over .tm-stage{box-shadow:inset 0 0 0 .4rem var(--g-ink)}
+.pt.is-over .tm-gl{opacity:.6}
+.pt-zoom{align-items:center;gap:.5rem;padding:.2rem 1rem;font-size:1.1rem}
+.pt .pt-zoom .g-range{width:9rem;min-width:4rem}
+.pt .sh-seg button{min-width:0}
+.pt .tm-head .pt-mine{flex:1.4;min-width:0}
+.pt .tm-head .pt-dice{flex:1;min-width:0;min-height:2.75rem;padding:0 .8rem}
+.pt .tm-head .g-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt-easel{position:fixed;left:0;top:0;width:640px;height:480px;border:0;opacity:0;pointer-events:none;z-index:-1}
+/* pictures and frames to pick from */
+.pt-pic{position:relative;display:block;min-width:0;min-height:0;padding:0;border:0;border-radius:var(--g-r-cover);background:var(--g-surface-3);overflow:hidden;cursor:pointer}
+.pt-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pt-pic img{object-position:50% 12%}
+.pt .tm-side>.g-said{margin-inline:1rem}
+.pt-pic canvas{position:absolute;inset:12%;width:76%;height:76%;object-fit:contain;image-rendering:pixelated}
+.pt-pic[aria-pressed=true]::after,.pt-canvas[aria-pressed=true] i::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .25rem var(--g-ink),inset 0 0 0 .4rem var(--g-surface)}
+.pt-frames .pt-pic[aria-pressed=true]::after{box-shadow:inset 0 0 0 .25rem var(--g-ink)}
+.pt .pt-add{display:grid;place-items:center;font-size:1.6rem;color:var(--g-muted)}
+.pt .pt-add[aria-pressed=true]{color:var(--g-text)}
+.pt-short{display:none}
+.pt-new{display:flex;align-items:center;gap:.4rem;min-width:0}
+.pt-new .tm-menu{width:7.4rem;min-height:2.4rem;padding:.2rem .8rem}
+.pt-new .tm-mix{flex:none;white-space:nowrap}
+.pt-new .g-btn:disabled{opacity:.4;cursor:default}
+.pt .sh-dots .tm-ic{width:2.4rem;height:2.4rem}
+.pt .sh-dots .tm-mix[aria-pressed=true]{background:var(--g-accent);color:var(--g-on-accent)}
+/* the canvases, true to size next to each other */
+/* the two middle sizes share a line */
+.pt-two{display:grid;column-gap:.4rem;align-items:start;grid-template-columns:auto 1fr}.pt-two .pt-size+.pt-size{grid-template-columns:2.3rem minmax(0,1fr)}
+.pt-size{--u:1.25rem;display:grid;grid-template-columns:2.3rem minmax(0,1fr);padding:.3rem 0 .5rem;font-size:var(--g-fs-xs)}
+.pt-size>b{padding-top:.35rem;color:var(--g-muted);white-space:nowrap}
+.pt-size>div{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.5rem .3rem}
+.pt-canvas{display:flex;flex-direction:column;align-items:center;gap:.3rem;min-width:max(3.3rem,calc(var(--w)*var(--u) + .5rem));padding:.3rem .1rem .25rem;border:0;border-radius:var(--g-r-cover);background:none;font-weight:700;font-size:var(--g-fs-xs);line-height:1.1;cursor:pointer}
+.pt-canvas:hover{background:var(--g-hover)}
+.pt-canvas i{position:relative;display:block;width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));box-shadow:0 0 0 1px rgba(31,26,23,.3)}
+.pt-canvas i :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.pt-canvas[aria-pressed=true]{background:var(--g-surface-3)}
+.pt-canvas[aria-pressed=true] i::after{inset:-.1rem;box-shadow:0 0 0 .16rem var(--g-ink)}
+.pt-canvas span{display:flex;align-items:center;gap:.2rem;white-space:nowrap}
+.pt .pt-where{color:var(--g-muted)}
+@media (max-width:860px){
+  .pt-size{--u:1.05rem;padding:.1rem 0 .3rem}
+  .pt-canvas{min-width:max(3rem,calc(var(--w)*var(--u) + .4rem));padding:.2rem 0 .15rem;font-size:.6875rem}
+  .pt .tm-head .pt-dice{flex:none;width:3rem;padding:0}
+  .pt .tm-low{flex-wrap:nowrap;gap:.4rem}
+  .pt .tm-low .tm-views{order:2;width:auto;flex:1}
+  .pt .pt-zoom{flex:1;padding:.2rem .7rem}.pt .pt-zoom .g-range{width:100%;min-width:0}
+  .pt .tm-own{position:static}
+  .pt .tm-head .pt-short{display:block}
+  .pt-new .tm-menu{width:5.6rem}.pt-new .tm-mix{padding:0 .8rem 0 .7rem}
+}
+@media (max-width:400px){.pt .tm-head .pt-mine .g-icon{display:none}}
