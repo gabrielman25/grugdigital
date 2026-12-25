@@ -17,12 +17,12 @@ NOTICE = 'Not an official Minecraft product: not approved by or associated with 
 
 # id: (title, description). Minecraft's usage rules: its name says what a thing is for, it is never the name itself.
 WORDS = {
-    'front': ('Pack Shack: make your own resource pack for Minecraft', 'Make a resource pack for Minecraft in your browser. Make swords, tools, shields, armor, pets and wolf armor, change them in 3D and download one free pack for Java.'),
+    'front': ('Pack Shack: make your own resource pack for Minecraft', 'Make a resource pack for Minecraft in your browser. Make swords, tools, shields, armor, paintings, pets and wolf armor, change them in 3D and download one free pack for Java.'),
     'held': ('Sword and tool makers for Minecraft packs', 'Make your own swords, pickaxes, axes, shovels, maces and hoes for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'shield': ('Shield makers for Minecraft packs', 'Make your own shield for a Minecraft resource pack, then add it to your pack. Free, in your browser.'),
     'worn': ('Armor and carved pumpkin makers for Minecraft packs', 'Make your own armor and carved pumpkin view for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'animals': ('Pet and wolf armor makers for Minecraft packs', 'Turn your pet wolf into a tiger, a red panda or 24 other animals, make cats and wolf armor, and add them to your own Minecraft resource pack. Free, in your browser.'),
-    'home': ('Painting, bed and shulker box makers for Minecraft packs', 'Make your own paintings, beds and shulker boxes for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
+    'home': ('Painting makers for Minecraft packs', 'Make your own paintings for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'sound': ('Music disc and game sound makers for Minecraft packs', 'Make your own music discs and game sounds for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'tools': ('Custom sword and tool maker for Minecraft', 'Make a custom sword, pickaxe, axe, shovel, mace or hoe for Minecraft Java 1.20.1. Pick one of 76 designs, change it in 3D and add it to your own free resource pack.'),
     'shields': ('Custom shield maker for Minecraft', 'Make a custom shield for Minecraft Java: classic, police and SWAT, or road signs and scrap. Pick a finished one, change it in 3D, see it on your own skin and add it to your own free resource pack.'),
@@ -33,7 +33,7 @@ WORDS = {
     'pets': ('Custom pet maker for Minecraft', 'Turn your pet wolf in Minecraft Java into a tiger, a fox, an axolotl or 23 other animals. Change it in 3D, add accessories and new cries, make cats, and add them to your own free resource pack.'),
     'wolf-armor': ('Custom wolf armor maker for Minecraft', 'Make custom wolf armor for Minecraft Java 1.20.5: eight designs in ten colors. See it on your pet in 3D and add it to your own free resource pack.'),
     'horse-armor': ('Custom horse armor maker for Minecraft', 'Make custom leather, iron, gold and diamond horse armor for Minecraft and add it to your own resource pack. Free, in your browser.'),
-    'paintings': ('Custom painting maker for Minecraft', 'Make custom paintings for Minecraft, small, wide, tall or big, and add them to your own resource pack. Free, in your browser.'),
+    'paintings': ('Custom painting maker for Minecraft', 'Put your own pictures on the paintings in Minecraft Java. Upload one or pick a landscape, a portrait or a still life, choose the size, make a frame, see it on a wall and add it to your own free resource pack.'),
     'beds': ('Custom bed maker for Minecraft', 'Make custom beds for Minecraft and add them to your own resource pack. Free, in your browser.'),
     'shulkers': ('Custom shulker box maker for Minecraft', 'Make custom shulker boxes for Minecraft and add them to your own resource pack. Free, in your browser.'),
     'discs': ('Custom music disc maker for Minecraft', 'Put your own music on discs for Minecraft and add them to your own resource pack. Free, in your browser.'),
@@ -210,9 +210,9 @@ VIEWS = {'pets': [('pets', 'Wolf pets'), ('cats', 'Cats')], 'armor': [('armor', 
 
 
 DOTS = {'red': '#d3202c', 'orange': '#f07a1c', 'yellow': '#f8cf30', 'green': '#3fa34a', 'teal': '#25b3a6', 'blue': '#2f62e0', 'purple': '#7a35d8', 'pink': '#ff7fbd', 'brown': '#83502b', 'white': '#f8f8f6', 'gray': '#8c8f94', 'black': '#232124'}   # the asset studio's
-STYLES = {'tools': 'Styles', 'shields': 'Styles', 'armor': 'Materials'}   # the second filter's name. The others': Patterns
+STYLES = {'tools': 'Styles', 'shields': 'Styles', 'armor': 'Materials', 'paintings': 'Themes'}   # the second filter's name. The others': Patterns
 SORTS = [('', 'Featured'), ('az', 'A to Z'), ('color', 'Color')]
-SEARCH = {'tools': 'Search for tools or tags', 'shields': 'Search for shields or tags', 'pets': 'Search for animals or tags', 'wolf-armor': 'Search for armor or tags', 'armor': 'Search for armor or tags'}
+SEARCH = {'tools': 'Search for tools or tags', 'shields': 'Search for shields or tags', 'pets': 'Search for animals or tags', 'wolf-armor': 'Search for armor or tags', 'armor': 'Search for armor or tags', 'paintings': 'Search for paintings or tags'}
 KIT = open(os.path.join(ROOT, 'src/brand/GrugDigital-BrandKit-v3.html'), encoding='utf-8').read()
 
 
@@ -310,6 +310,10 @@ def store_title(d, k, here, first):
         f'<a href="{u}"' + (f' data-view="{x}"' if x in here else '') + (' aria-current="true"' if x == k else '') + f'>{n}</a>' for x, n, u in lists(d)) + '</nav></details>'
 
 
+# a first card for what isn't there yet: a picture of the visitor's own. catalog.js hands it to the maker, and it never leaves the browser
+YOURS = {'paintings': f'            <button type="button" class="ps-pick ps-yours" data-yours><span class="ps-pic">{ic("folder_open")}</span><b>Your own picture</b><small>Pick, drop or paste one</small></button>\n'}
+
+
 def catalog(d, m):
     """the finished designs people pick from first (the owner's call), laid out like the asset studio's store, which is laid out like itch.io:
     filters on the left, the title with a menu, sorting, tags, the grid. The maker opens on the one they pick. static/pack-shack/catalog.js runs it"""
@@ -323,7 +327,7 @@ def catalog(d, m):
         b += f'          <div class="ps-top">{store_title(d, k, here, not i)}<span class="ps-count" aria-live="polite">(<span data-count>{len(items)}</span> <span data-word>results</span>)</span><a class="g-btn g-btn--sm" href="?make" data-resume hidden>Carry on with my last one{ic("arrow_right")}</a></div>\n'
         b += f'          <div class="ps-sortbar"><button type="button" class="ps-fold" data-fold aria-expanded="false" aria-controls="filters-{k}">{svg("filter")}Filter<span data-on></span></button>{svg("list_unordered")}<span class="ps-by">Sort by</span><div class="ps-sorts" role="group" aria-label="Sort by">' + ''.join(f'<button type="button" data-sort="{v}" aria-pressed="{"false" if v else "true"}">{n}</button>' for v, n in SORTS) + f'</div><button type="button" class="ps-mix" data-sort="mix" aria-pressed="false">{svg("dice")}Shuffle</button></div>\n'
         b += f'          <div class="ps-tagbar">{ic("tag")}<div class="ps-tagpick"><input type="text" placeholder="Select a tag..." aria-label="Select a tag, or type one" autocomplete="off" enterkeyhint="done">{svg("arrow_down")}<div class="ps-taglist" role="group" aria-label="All tags" hidden>' + ''.join(map(chip, sorted({t for it in l['items'] for t in it.get('tags', [])}, key=tag))) + '</div></div><div class="ps-tags" role="group" aria-label="Tags">' + ''.join(map(chip, l['suggest'])) + '</div><button type="button" class="ps-all" data-all-tags>View all tags</button></div>\n'
-        b += f'          <div class="ps-on" hidden></div>\n          <div class="ps-picks{" is-tools" if k in HELD else ""}">\n' + ''.join(
+        b += f'          <div class="ps-on" hidden></div>\n          <div class="ps-picks{" is-tools" if k in HELD else ""}">\n' + YOURS.get(k, '') + ''.join(
             '            ' + pick(it, col, k, [', '.join([styles[t] for t in it.get('tags', []) if t in styles][:3] or [tag(t) for t in it.get('tags', [])[:2]]), types.get(it.get('g'), 'Cats')], lazy=i or n > 9) + '\n' for n, (it, col) in enumerate(zip(items, card_colors(items, k))))
         b += '          </div>\n          <div class="ps-none" hidden><p>Nothing like that yet.</p><button type="button" class="g-btn g-btn--primary" data-clear>Show everything</button></div>\n        </div>\n      </div>\n'
     return b + '    </div>\n'
@@ -410,7 +414,7 @@ def forward(p):
 """
 
 
-OWN_SCREEN = ('shields', 'armor')   # a maker's page never scrolls: still.js and still.css see to that, unless the maker brings a one-screen layout of its own
+OWN_SCREEN = ('shields', 'armor', 'paintings')   # a maker's page never scrolls: still.js and still.css see to that, unless the maker brings a one-screen layout of its own
 
 
 def write():

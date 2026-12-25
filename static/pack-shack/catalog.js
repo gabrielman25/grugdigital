@@ -16,7 +16,7 @@
   'use strict';
   var box = document.getElementById('catalog'); if (!box) return;
   var $$ = function (s, r) { return [].slice.call((r || box).querySelectorAll(s)); }, html = document.documentElement, on = false, SEEN = 'grug.packshack.picked.v1';
-  var KEYS = { tools: 'grug.packshack.tools.v1', shields: 'grug.packshack.shields.v1', armor: 'grug.packshack.armor.v1', pets: 'grug.packshack.pets.v1', 'wolf-armor': 'grug.packshack.pets.v1' };
+  var KEYS = { tools: 'grug.packshack.tools.v1', shields: 'grug.packshack.shields.v1', armor: 'grug.packshack.armor.v1', paintings: 'grug.packshack.paintings.v1', pets: 'grug.packshack.pets.v1', 'wolf-armor': 'grug.packshack.pets.v1' };
   var COATS = ['ashen', 'black', 'chestnut', 'rusty', 'snowy', 'spotted', 'striped', 'woods'];   // the wolves after the main one, in the maker's order
 
   function rest() { return location.search.slice(1).split('&').filter(function (p) { return p && !/^(start|make)(=|$)/.test(p); }); }   // what goes along
@@ -58,9 +58,11 @@
   function armor(id, o) { o.saved = o.saved || {}; o.plate = id; o.saved.armor = false; o.code = o.code || 'tiger.orange.classic.gold.21'; return o; }
   function shields(id, o) { o.start = id; o.item = null; return o; }   // the maker has the finished designs itself
   function worn(id, o, tile) { o.start = id; o.as = tile.closest('[data-list]').dataset.list === 'trims' ? 'trim' : 'armor'; return o; }   // the same: an armor, or a trim
+  function myself() { try { return !!localStorage.getItem('grug.myavatar.v1'); } catch (e) { return false; } }   // the skin converter kept the visitor's Roblox character (src/minecraft/painting-maker/page/me.js)
+  function paintings(id, o) { return { start: id, density: o.density, back: o.back, view: 'wall', wall: o.wall, locks: o.locks }; }   // and the paintings
   function start(maker, id, items) {
-    var tile = $$('[data-pick]').filter(function (a) { return a.dataset.pick === id; })[0]; if (!tile) return false;   // only what is on the page
-    var o = (maker === 'tools' ? tools : maker === 'shields' ? shields : maker === 'armor' ? worn : maker === 'pets' ? pets : armor)(id, saved(maker) || {}, tile, items); if (!o) return false;
+    var tile = $$('[data-pick]').filter(function (a) { return a.dataset.pick === id; })[0]; if (!tile && !(maker === 'paintings' && id === 'me' && myself())) return false;   // only what is on the page
+    var o = (maker === 'tools' ? tools : maker === 'shields' ? shields : maker === 'armor' ? worn : maker === 'paintings' ? paintings : maker === 'pets' ? pets : armor)(id, saved(maker) || {}, tile, items); if (!o) return false;
     try { localStorage.setItem(KEYS[maker], JSON.stringify(o)); } catch (e) { return false; }
     return true;
   }
@@ -83,7 +85,7 @@
   var ahead = false;
   function fetchAhead(maker) {   // the maker's script comes in while people look around, so a pick opens faster
     if (ahead || (navigator.connection && navigator.connection.saveData)) return; ahead = true;
-    window.addEventListener('load', function () { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = '/static/pack-shack/' + (/^(tools|shields|armor)$/.test(maker) ? maker : 'pets') + '/maker.js'; document.head.appendChild(l); });
+    window.addEventListener('load', function () { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = '/static/pack-shack/' + (/^(tools|shields|armor|paintings)$/.test(maker) ? maker : 'pets') + '/maker.js'; document.head.appendChild(l); });
   }
 
   /* ===== the store: filters, tags, search and sorting. Laid out like the asset studio's ===== */
@@ -245,5 +247,22 @@
     var maker = document.querySelector('main').dataset.maker, o = saved(maker) || {};
     a.href = location.pathname + query('') + (maker === 'tools' && o.kind ? '#' + o.kind : maker === 'pets' && o.kind === 'cat' ? '#all-cats' : maker === 'armor' && o.t === 'trim' ? '#all-trims' : '');
   }, true);
+  /* paintings: a picture of the visitor's own, picked, dropped or pasted. The file goes to the maker on this same page (window.PAINT_FILE) and nowhere else; the maker checks it */
+  var yours = box.querySelector('[data-yours]');
+  if (yours) {
+    var take = function (f) { if (!f || on) return; window.PAINT_FILE = f; if (!saved('paintings')) try { localStorage.setItem(KEYS.paintings, '{}'); } catch (e) {} go('make'); on = !saved('paintings'); window.dispatchEvent(new Event('hashchange')); window.scrollTo(0, 0); };
+    var file = document.createElement('input'); file.type = 'file'; file.accept = 'image/*'; file.hidden = true; file.setAttribute('aria-label', 'Your own picture'); box.appendChild(file);
+    yours.addEventListener('click', function () { file.click(); }); file.addEventListener('change', function () { take(file.files[0]); file.value = ''; });
+    document.addEventListener('dragover', function (e) { if (!on && [].indexOf.call(e.dataTransfer.types, 'Files') >= 0) e.preventDefault(); });
+    document.addEventListener('drop', function (e) { if (!on && e.dataTransfer.files.length) { e.preventDefault(); take(e.dataTransfer.files[0]); } });
+    document.addEventListener('paste', function (e) { if (!on && e.clipboardData && e.clipboardData.files.length) { e.preventDefault(); take(e.clipboardData.files[0]); } });
+  }
+  /* and before that one, their Roblox character from the skin converter, on a canvas already. It is drawn here, in this browser */
+  if (yours && myself()) {
+    var mine = document.createElement('a'); mine.className = 'ps-pick ps-me'; mine.href = '?start=me'; mine.innerHTML = '<span class="ps-pic" style="--c:#4FD8C4"></span><b>My Roblox character</b><small>From the skin converter</small>';
+    yours.parentNode.insertBefore(mine, yours); mine.addEventListener('click', function () { mine.href = query('start=me'); });
+    var js = document.createElement('script'), no = function () { mine.hidden = true; }; js.src = '/static/pack-shack/paintings/me.js'; js.onerror = no; document.head.appendChild(js);
+    js.onload = function () { GrugMe.card().then(function (c) { if (!c) return no(); var i = new Image(400, 320); i.alt = ''; i.src = c.toDataURL('image/webp', .92); mine.firstChild.appendChild(i); }).catch(no); };
+  }
   window.PackCatalog = { making: making };
 })();

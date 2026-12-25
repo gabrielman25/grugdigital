@@ -10268,5 +10268,813 @@
     "hex": "#3c2854"
    }
   ]
+ },
+ "paintings": {
+  "groups": [
+   [
+    "land",
+    "Lands"
+   ],
+   [
+    "place",
+    "Places"
+   ],
+   [
+    "face",
+    "People"
+   ],
+   [
+    "thing",
+    "Things"
+   ]
+  ],
+  "items": [
+   {
+    "id": "zaria",
+    "name": "Lady Zaria",
+    "g": "face",
+    "hex": "#af8111",
+    "colors": [
+     "yellow"
+    ],
+    "tags": [
+     "devil",
+     "fantasy"
+    ]
+   },
+   {
+    "id": "durn",
+    "name": "Durn at the pawn shop",
+    "g": "face",
+    "hex": "#8a5f37",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "orc",
+     "shop",
+     "fantasy"
+    ]
+   },
+   {
+    "id": "elowen",
+    "name": "Elowen",
+    "g": "face",
+    "hex": "#b0906c",
+    "colors": [
+     "brown",
+     "black"
+    ],
+    "tags": [
+     "elf",
+     "fantasy"
+    ]
+   },
+   {
+    "id": "walter",
+    "name": "Walter",
+    "g": "face",
+    "hex": "#006d71",
+    "colors": [
+     "teal",
+     "brown"
+    ],
+    "tags": [
+     "everyday"
+    ]
+   },
+   {
+    "id": "pim",
+    "name": "Pim outside",
+    "g": "face",
+    "hex": "#84a5de",
+    "colors": [
+     "blue",
+     "brown"
+    ],
+    "tags": [
+     "goblin",
+     "fantasy"
+    ]
+   },
+   {
+    "id": "gorrak",
+    "name": "General Gorrak",
+    "g": "face",
+    "hex": "#707161",
+    "colors": [
+     "gray",
+     "blue"
+    ],
+    "tags": [
+     "orc",
+     "knight",
+     "fantasy"
+    ]
+   },
+   {
+    "id": "nora",
+    "name": "Nora on laundry day",
+    "g": "face",
+    "hex": "#f2d283",
+    "colors": [
+     "yellow"
+    ],
+    "tags": [
+     "everyday",
+     "shop"
+    ]
+   },
+   {
+    "id": "roland",
+    "name": "Sir Roland",
+    "g": "face",
+    "hex": "#d3b39a",
+    "colors": [
+     "brown",
+     "orange"
+    ],
+    "tags": [
+     "knight"
+    ]
+   },
+   {
+    "id": "vesper",
+    "name": "Vesper",
+    "g": "face",
+    "hex": "#ad7d0d",
+    "colors": [
+     "yellow"
+    ],
+    "tags": [
+     "devil",
+     "fantasy"
+    ]
+   },
+   {
+    "id": "hugo",
+    "name": "Hugo's good side",
+    "g": "face",
+    "hex": "#864b18",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "everyday"
+    ]
+   },
+   {
+    "id": "ilyana",
+    "name": "Ilyana",
+    "g": "face",
+    "hex": "#801ed3",
+    "colors": [
+     "purple"
+    ],
+    "tags": [
+     "elf",
+     "fantasy"
+    ]
+   },
+   {
+    "id": "june",
+    "name": "June at the counter",
+    "g": "face",
+    "hex": "#c49b80",
+    "colors": [
+     "brown",
+     "yellow"
+    ],
+    "tags": [
+     "everyday",
+     "shop"
+    ]
+   },
+   {
+    "id": "nix",
+    "name": "Nix",
+    "g": "face",
+    "hex": "#99352a",
+    "colors": [
+     "red"
+    ],
+    "tags": [
+     "goblin",
+     "fantasy"
+    ]
+   },
+   {
+    "id": "shula",
+    "name": "Queen Shula",
+    "g": "face",
+    "hex": "#a36e26",
+    "colors": [
+     "brown",
+     "yellow"
+    ],
+    "tags": [
+     "orc",
+     "royal",
+     "fantasy"
+    ]
+   },
+   {
+    "id": "laundromat",
+    "name": "Spin cycle",
+    "g": "place",
+    "hex": "#e7d4ba",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "shop",
+     "retro"
+    ]
+   },
+   {
+    "id": "pawnshop",
+    "name": "Cash for gold",
+    "g": "place",
+    "hex": "#facea6",
+    "colors": [
+     "orange",
+     "brown"
+    ],
+    "tags": [
+     "shop",
+     "retro"
+    ]
+   },
+   {
+    "id": "cornershop",
+    "name": "Corner shop",
+    "g": "place",
+    "hex": "#ae8360",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "shop",
+     "food"
+    ]
+   },
+   {
+    "id": "gameroom",
+    "name": "Game night",
+    "g": "place",
+    "hex": "#e6e5df",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "retro",
+     "home"
+    ]
+   },
+   {
+    "id": "kitchen",
+    "name": "The kitchen",
+    "g": "place",
+    "hex": "#9e9d89",
+    "colors": [
+     "gray",
+     "pink"
+    ],
+    "tags": [
+     "home",
+     "food"
+    ]
+   },
+   {
+    "id": "bathroom",
+    "name": "Bath day",
+    "g": "place",
+    "hex": "#838f7d",
+    "colors": [
+     "gray",
+     "white"
+    ],
+    "tags": [
+     "home"
+    ]
+   },
+   {
+    "id": "postoffice",
+    "name": "Post office",
+    "g": "place",
+    "hex": "#956037",
+    "colors": [
+     "brown",
+     "orange"
+    ],
+    "tags": [
+     "shop",
+     "retro"
+    ]
+   },
+   {
+    "id": "treasureroom",
+    "name": "The vault",
+    "g": "place",
+    "hex": "#888e96",
+    "colors": [
+     "gray",
+     "brown"
+    ],
+    "tags": [
+     "treasure",
+     "fantasy"
+    ]
+   },
+   {
+    "id": "readingroom",
+    "name": "Reading room",
+    "g": "place",
+    "hex": "#93593b",
+    "colors": [
+     "brown",
+     "orange",
+     "yellow"
+    ],
+    "tags": [
+     "home",
+     "books"
+    ]
+   },
+   {
+    "id": "repairshop",
+    "name": "Repairs",
+    "g": "place",
+    "hex": "#c09774",
+    "colors": [
+     "brown",
+     "gray"
+    ],
+    "tags": [
+     "shop",
+     "retro"
+    ]
+   },
+   {
+    "id": "toad",
+    "name": "Toast toad",
+    "g": "thing",
+    "hex": "#cc1f19",
+    "colors": [
+     "red",
+     "teal"
+    ],
+    "tags": [
+     "monster",
+     "funny",
+     "food"
+    ]
+   },
+   {
+    "id": "snail",
+    "name": "Computer snail",
+    "g": "thing",
+    "hex": "#7c0a16",
+    "colors": [
+     "red"
+    ],
+    "tags": [
+     "monster",
+     "funny",
+     "retro"
+    ]
+   },
+   {
+    "id": "burger",
+    "name": "Burger",
+    "g": "thing",
+    "hex": "#a8247a",
+    "colors": [
+     "pink",
+     "black"
+    ],
+    "tags": [
+     "food"
+    ]
+   },
+   {
+    "id": "potion",
+    "name": "Potion",
+    "g": "thing",
+    "hex": "#354263",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "magic"
+    ]
+   },
+   {
+    "id": "hoard",
+    "name": "The hoard",
+    "g": "thing",
+    "hex": "#122e1d",
+    "colors": [
+     "black"
+    ],
+    "tags": [
+     "treasure",
+     "royal"
+    ]
+   },
+   {
+    "id": "supper",
+    "name": "Supper",
+    "g": "thing",
+    "hex": "#b88f25",
+    "colors": [
+     "yellow",
+     "red",
+     "brown"
+    ],
+    "tags": [
+     "food"
+    ]
+   },
+   {
+    "id": "crown",
+    "name": "The crown",
+    "g": "thing",
+    "hex": "#b18116",
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "tags": [
+     "treasure",
+     "royal"
+    ]
+   },
+   {
+    "id": "globe",
+    "name": "Globe",
+    "g": "thing",
+    "hex": "#af800f",
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "tags": [
+     "books"
+    ]
+   },
+   {
+    "id": "sunflower",
+    "name": "Sunflower",
+    "g": "thing",
+    "hex": "#545711",
+    "colors": [
+     "green",
+     "black",
+     "brown"
+    ],
+    "tags": [
+     "flowers",
+     "nature"
+    ]
+   },
+   {
+    "id": "computer",
+    "name": "Old computer",
+    "g": "thing",
+    "hex": "#8f571d",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "retro"
+    ]
+   },
+   {
+    "id": "teatime",
+    "name": "Tea time",
+    "g": "thing",
+    "hex": "#7e0b13",
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "tags": [
+     "food",
+     "home"
+    ]
+   },
+   {
+    "id": "cake",
+    "name": "Cake",
+    "g": "thing",
+    "hex": "#6f3f1a",
+    "colors": [
+     "brown",
+     "pink"
+    ],
+    "tags": [
+     "food"
+    ]
+   },
+   {
+    "id": "fish",
+    "name": "Aquarium",
+    "g": "thing",
+    "hex": "#ae7e0d",
+    "colors": [
+     "yellow",
+     "black"
+    ],
+    "tags": [
+     "nature",
+     "home"
+    ]
+   },
+   {
+    "id": "market",
+    "name": "Market day",
+    "g": "thing",
+    "hex": "#190263",
+    "colors": [
+     "purple",
+     "gray"
+    ],
+    "tags": [
+     "food"
+    ]
+   },
+   {
+    "id": "snacks",
+    "name": "Midnight snacks",
+    "g": "thing",
+    "hex": "#3d5475",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "food",
+     "funny"
+    ]
+   },
+   {
+    "id": "penguin",
+    "name": "Fridge penguin",
+    "g": "thing",
+    "hex": "#487ca1",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "monster",
+     "funny"
+    ]
+   },
+   {
+    "id": "puffer",
+    "name": "Disco puffer",
+    "g": "thing",
+    "hex": "#761b16",
+    "colors": [
+     "red",
+     "black"
+    ],
+    "tags": [
+     "monster",
+     "funny"
+    ]
+   },
+   {
+    "id": "alchemist",
+    "name": "The alchemist",
+    "g": "thing",
+    "hex": "#912ed7",
+    "colors": [
+     "purple",
+     "black"
+    ],
+    "tags": [
+     "magic",
+     "treasure"
+    ]
+   },
+   {
+    "id": "arch",
+    "name": "The arch",
+    "g": "land",
+    "hex": "#ab6f45",
+    "colors": [
+     "brown",
+     "blue"
+    ],
+    "tags": [
+     "desert",
+     "sunset"
+    ]
+   },
+   {
+    "id": "orchard",
+    "name": "Late autumn",
+    "g": "land",
+    "hex": "#925e2b",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "forest",
+     "sunset"
+    ]
+   },
+   {
+    "id": "ridge",
+    "name": "Snowy ridge",
+    "g": "land",
+    "hex": "#4d92be",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "snow"
+    ]
+   },
+   {
+    "id": "night",
+    "name": "Pines at night",
+    "g": "land",
+    "hex": "#24356d",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "forest",
+     "night"
+    ]
+   },
+   {
+    "id": "crystals",
+    "name": "Crystal hollow",
+    "g": "land",
+    "hex": "#2e3874",
+    "colors": [
+     "blue",
+     "purple"
+    ],
+    "tags": [
+     "magic",
+     "night"
+    ]
+   },
+   {
+    "id": "valley",
+    "name": "The valley",
+    "g": "land",
+    "hex": "#b89a41",
+    "colors": [
+     "yellow",
+     "orange"
+    ],
+    "tags": [
+     "meadow",
+     "sunset"
+    ]
+   },
+   {
+    "id": "coast",
+    "name": "The coast",
+    "g": "land",
+    "hex": "#ffeacd",
+    "colors": [
+     "orange",
+     "yellow"
+    ],
+    "tags": [
+     "sea",
+     "sunset"
+    ]
+   },
+   {
+    "id": "lava",
+    "name": "Lava field",
+    "g": "land",
+    "hex": "#a6c4f9",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "night"
+    ]
+   },
+   {
+    "id": "woods",
+    "name": "The woods",
+    "g": "land",
+    "hex": "#6b9549",
+    "colors": [
+     "green",
+     "blue",
+     "gray",
+     "brown"
+    ],
+    "tags": [
+     "forest"
+    ]
+   },
+   {
+    "id": "mesa",
+    "name": "Red rocks",
+    "g": "land",
+    "hex": "#8d4e1f",
+    "colors": [
+     "brown",
+     "orange",
+     "yellow"
+    ],
+    "tags": [
+     "desert"
+    ]
+   },
+   {
+    "id": "bay",
+    "name": "The bay",
+    "g": "land",
+    "hex": "#fdeacd",
+    "colors": [
+     "orange",
+     "brown"
+    ],
+    "tags": [
+     "sea"
+    ]
+   },
+   {
+    "id": "meadow",
+    "name": "Meadow",
+    "g": "land",
+    "hex": "#aec5ee",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "meadow"
+    ]
+   }
+  ],
+  "styles": [
+   [
+    "fantasy",
+    "Fantasy"
+   ],
+   [
+    "everyday",
+    "Everyday"
+   ],
+   [
+    "shop",
+    "Shops"
+   ],
+   [
+    "home",
+    "Home"
+   ],
+   [
+    "food",
+    "Food"
+   ],
+   [
+    "nature",
+    "Nature"
+   ],
+   [
+    "monster",
+    "Monsters"
+   ],
+   [
+    "treasure",
+    "Treasure"
+   ],
+   [
+    "retro",
+    "Retro"
+   ],
+   [
+    "sunset",
+    "Sunset"
+   ],
+   [
+    "night",
+    "Night"
+   ]
+  ],
+  "suggest": [
+   "sunset",
+   "orc",
+   "elf",
+   "shop",
+   "food",
+   "monster",
+   "sea",
+   "forest",
+   "funny"
+  ]
  }
 }

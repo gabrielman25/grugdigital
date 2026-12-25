@@ -2,7 +2,7 @@
 
 Where people make a resource pack for Minecraft: they browse, pick, change it, and download one free pack that holds only
 what they changed. The owner approved the look and the flow on December 24, 2026, and the same day had it made simpler (below). **Swords and tools
-(`src/minecraft/tool-maker/README.md`), shields (`src/minecraft/shield-maker/README.md`), armor and armor trims (`src/minecraft/armor-maker/README.md`), pets and wolf armor (`src/minecraft/pet-maker/README.md`) are real makers with real downloads.** The other nine
+(`src/minecraft/tool-maker/README.md`), shields (`src/minecraft/shield-maker/README.md`), armor and armor trims (`src/minecraft/armor-maker/README.md`), paintings (`src/minecraft/painting-maker/README.md`), pets and wolf armor (`src/minecraft/pet-maker/README.md`) are real makers with real downloads.** The other nine
 are hidden until their tools are made.
 
 | File | What it is |
@@ -19,6 +19,7 @@ are hidden until their tools are made.
 | `static/pack-shack/tools/` | The swords and tools maker, built from `src/minecraft/tool-maker/`. Loaded on its own page, and its worker on the finish page. |
 | `static/pack-shack/shields/` | The shield maker, built from `src/minecraft/shield-maker/`. Its page is one still screen. |
 | `static/pack-shack/armor/` | The armor and trims maker, built from `src/minecraft/armor-maker/`, with `fresh.js`, the worker behind the endless part of its catalog. |
+| `static/pack-shack/paintings/` | The painting maker, built from `src/minecraft/painting-maker/`. One still screen, and pictures of the visitor's own that never leave the browser. |
 | `static/pack-shack/pets/` | The pets and wolf armor maker, built from `src/minecraft/pet-maker/`. Both pages and the finish page use it. |
 | `src/minecraft/pack-files.js` | `pack.mcmeta`, `README.txt` and the zip: what every maker's worker finishes a pack with. |
 | `static/pack-shack/codes.js`, `license-table.js` | The commercial license's code check. Loaded on `/pack-shack/finish/` only. |
@@ -27,11 +28,11 @@ are hidden until their tools are made.
 Run it after changing `data.js`, the home page's footer or `static/itch-assets.json`. A new icon goes in
 `src/brand/icons.txt` first (then `python3 src/brand/build.py`).
 
-## The way through: four doors
+## The way through: five doors
 
 The owner's call, December 24, 2026: five categories with "Coming soon" on three of them, and icons for pictures, left people not knowing what to pick. So:
 
-- **The front page has four doors, Animals, Swords and tools, Shields and Armor**, with pictures of real models on them and on the banner. Everything else on it (Roblox to
+- **The front page has five doors, Animals, Swords and tools, Shields, Armor and Paintings**, with pictures of real models on them and on the banner. Everything else on it (Roblox to
   Minecraft, Grug Gold, the follow card) is small and under them. Don't put anything between the banner and the doors.
 - **Swords and tools opens its maker at once.** A category with one maker on show has no page of its own; `/held-items/` goes to the maker.
 - **Animals has one step more**, with three pictures: Pets, Cats (the same maker, opened on its cats) and Wolf armor. They are `doors` in `data.js`.
