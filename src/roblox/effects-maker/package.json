@@ -1,0 +1,16 @@
+{
+  "name": "effects-maker",
+  "private": true,
+  "description": "Roblox effects made of plain parts, and the page that makes them",
+  "scripts": {
+    "build": "node tools/build-page.js",
+    "check": "node checks/check-gen.js",
+    "test": "node checks/check-browser.mjs ../../.. /tmp/effects-maker-test",
+    "flash": "node checks/check-flash.mjs ../../..",
+    "pictures": "node tools/pictures.mjs ../../.. pictures"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "^158.0.1",
+    "playwright-core": "^1.66.1"
+  }
+}
