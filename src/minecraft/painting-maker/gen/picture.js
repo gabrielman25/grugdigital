@@ -32,10 +32,12 @@ function few(P, n) {
 }
 export const COLORS_OF = { few: 'Few', some: 'Some', all: 'All' };
 const count = (kind, n, R) => kind === 'all' ? 0 : round(clamp((kind === 'few' ? 5 + n ** .5 * .16 : 9 + n ** .5 * .42) * (R <= 8 ? .8 : 1), 6, 64));
-/* the visitor's own character (page/me.js): it stands in the middle of a square picture, from .29 to .85 of its height. All of it on a big canvas and on a tall one, head and chest where that would leave it a few pixels */
-function figure(W, H, R) { const n = min(W, H) * R, see = W < H ? R > 8 ? .94 : .76 : n <= 12 ? .24 : n <= 16 ? .27 : n <= 32 ? .36 : n <= 40 ? .46 : .66, z = max(1, H / max(W, H) / see), h = H / max(W, H) / z; return { x: .5, y: h > .5 ? .57 : .27 + h / 2, zoom: z }; }
+/* the visitor's own character (page/me.js), in the middle of a square picture. BOX: how high and how wide the part is that has to be seen, and the middle of it or, for a close-up, its lower edge
+   me2, with the pet, and me, by itself: all of them on every canvas. me3, close up: the head and half the chest, on the smallest canvases mostly the face */
+const BOX = { me: [.46, .36, .565], me2: [.41, .39, .565], me3: [.43, .36, 1] };
+function figure(kind, W, H, R) { let [h, w, y] = BOX[kind]; const n = min(W, H) * R; if (kind === 'me3' && n <= 16) { h = n <= 8 ? .31 : .38; w = .32; y = n <= 8 ? .93 : .97; } if (kind === 'me2' && W > H) h = .44; const most = min(1, H / W), see = min(most, max(h, w * H / W)); return { x: .5, y: kind === 'me3' ? y - see / 2 : min(y, 1 - see / 2), zoom: most / see }; }
 /* where a picture is looked at when nobody has moved it: a face closer up on a small canvas and at x8, where the whole chest would leave it a few pixels */
-export const focus = (kind, W, H, R) => kind === 'me' ? figure(W, H, R) : kind === 'face' && min(W, H) * R <= 32 ? min(W, H) * R <= 12 ? { x: .5, y: .36, zoom: 1.75 } : min(W, H) * R <= 24 ? { x: .5, y: .36, zoom: 1.45 } : { x: .5, y: .4, zoom: 1.25 } : { x: .5, y: .5, zoom: 1 };
+export const focus = (kind, W, H, R) => BOX[kind] ? figure(kind, W, H, R) : kind === 'face' && min(W, H) * R <= 32 ? min(W, H) * R <= 12 ? { x: .5, y: .36, zoom: 1.75 } : min(W, H) * R <= 24 ? { x: .5, y: .36, zoom: 1.45 } : { x: .5, y: .4, zoom: 1.25 } : { x: .5, y: .5, zoom: 1 };
 /* a whole painting. src: { w, h, px }, or nothing for a blank canvas. W, H: blocks, R: pixels to a block, p: { at, flip, look, light, colors, frame, seed, made: the frame when it is there already } -> { w, h, px: RGBA, all solid, open } */
 export function painting(src, W, H, R, p) {
   const f = p.made ? { ...p.made, px: p.made.px.slice() } : frame(W, H, R, p.frame, p.seed), [x, y, w, h] = f.open, px = f.px, P = src ? shrink(src, part(src.w, src.h, w, h, p.at), w, h, p.flip) : blank(w, h, R);

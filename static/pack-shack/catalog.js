@@ -61,7 +61,7 @@
   function myself() { try { return !!localStorage.getItem('grug.myavatar.v1'); } catch (e) { return false; } }   // the skin converter kept the visitor's Roblox character (src/minecraft/painting-maker/page/me.js)
   function paintings(id, o) { return { start: id, density: o.density, back: o.back, view: 'wall', wall: o.wall, locks: o.locks }; }   // and the paintings
   function start(maker, id, items) {
-    var tile = $$('[data-pick]').filter(function (a) { return a.dataset.pick === id; })[0]; if (!tile && !(maker === 'paintings' && id === 'me' && myself())) return false;   // only what is on the page
+    var tile = $$('[data-pick]').filter(function (a) { return a.dataset.pick === id; })[0]; if (!tile && !(maker === 'paintings' && /^me(-pet)?$/.test(id) && myself())) return false;   // only what is on the page
     var o = (maker === 'tools' ? tools : maker === 'shields' || maker === 'wands' ? shields : maker === 'armor' ? worn : maker === 'paintings' ? paintings : maker === 'pets' ? pets : armor)(id, saved(maker) || {}, tile, items); if (!o) return false;
     try { localStorage.setItem(KEYS[maker], JSON.stringify(o)); } catch (e) { return false; }
     return true;
@@ -258,12 +258,15 @@
     document.addEventListener('drop', function (e) { if (!on && e.dataTransfer.files.length) { e.preventDefault(); take(e.dataTransfer.files[0]); } });
     document.addEventListener('paste', function (e) { if (!on && e.clipboardData && e.clipboardData.files.length) { e.preventDefault(); take(e.clipboardData.files[0]); } });
   }
-  /* and before that one, their Roblox character from the skin converter, on a canvas already. It is drawn here, in this browser */
+  /* and before that one, their Roblox character from the skin converter, on a canvas already: with the pet in My pack, if there is one, and close up. Drawn here, in this browser */
   if (yours && myself()) {
-    var mine = document.createElement('a'); mine.className = 'ps-pick ps-me'; mine.href = '?start=me'; mine.innerHTML = '<span class="ps-pic" style="--c:#4FD8C4"></span><b>My Roblox character</b><small>From the skin converter</small>';
-    yours.parentNode.insertBefore(mine, yours); mine.addEventListener('click', function () { mine.href = query('start=me'); });
-    var js = document.createElement('script'), no = function () { mine.hidden = true; }; js.src = '/static/pack-shack/paintings/me.js'; js.onerror = no; document.head.appendChild(js);
-    js.onload = function () { GrugMe.card().then(function (c) { if (!c) return no(); var i = new Image(400, 320); i.alt = ''; i.src = c.toDataURL('image/webp', .92); mine.firstChild.appendChild(i); }).catch(no); };
+    var both = false; try { both = Object.keys(JSON.parse(localStorage.getItem('grug.packshack.v1')).items).some(function (k) { return /^pets\/(wolf|cats)/.test(k); }); } catch (e) {}
+    var mine = [].concat(both ? [['me-pet', 'Me and my pet', '#FFC833']] : [], [['me', 'My Roblox character', '#4FD8C4']]).map(function (x) {
+      var a = document.createElement('a'); a.className = 'ps-pick ps-me'; a.href = '?start=' + x[0]; a.innerHTML = '<span class="ps-pic" style="--c:' + x[2] + '"></span><b>' + x[1] + '</b><small>From the skin converter</small>';
+      yours.parentNode.insertBefore(a, yours); a.addEventListener('click', function () { a.href = query('start=' + x[0]); }); return [x[0], a];
+    });
+    var js = document.createElement('script'), no = function (a) { a.hidden = true; }; js.src = '/static/pack-shack/paintings/me.js'; js.onerror = function () { mine.forEach(function (m) { no(m[1]); }); }; document.head.appendChild(js);
+    js.onload = function () { mine.forEach(function (m) { GrugMe.card(m[0]).then(function (c) { if (!c) return no(m[1]); var i = new Image(400, 320); i.alt = ''; i.src = c.toDataURL('image/webp', .92); m[1].firstChild.appendChild(i); }).catch(function () { no(m[1]); }); }); };
   }
   window.PackCatalog = { making: making };
 })();

@@ -5,7 +5,7 @@ a wall view with the player next to it, and the real files behind "My pack". The
 canvases (never the game's own pictures), frames from a generator, and presets from Grug's own generators (landscapes, portraits, places, one thing on a table).
 
 ```
-cd src/minecraft/painting-maker && npm install && node build.mjs     # writes maker.js, worker.js, easel.js, me.js, step.js, maker.css and player.png in static/pack-shack/paintings/: never edit those by hand
+cd src/minecraft/painting-maker && npm install && node build.mjs     # writes maker.js, worker.js, easel.js, me.js, pet.js, step.js, maker.css and player.png in static/pack-shack/paintings/: never edit those by hand
 node checks.mjs                                                       # frames, paintings, packs and the lists that have to agree: a few seconds
 ```
 
@@ -18,7 +18,7 @@ node checks.mjs                                                       # frames, 
 | `gen/back.js` | The one back that all paintings share. The game takes their thin sides from it too. |
 | `page/maker.js`, `viewer.js`, `maker.css` | The editor and the wall. The layout is the shield maker's still screen (`../shield-maker/page/screen.js`, `.css`); the drop-down, the player and the skin are the sword maker's. After a change to those, run this build too. |
 | `page/photo.js`, `store.js` | A picture of the visitor's own. See below. |
-| `page/me.js` | The visitor's Roblox character from the skin converter, as the first picture. See below. |
+| `page/me.js`, `pet.js` | The visitor's Roblox character from the skin converter, with their pet and close up, as the first pictures. See below. |
 | `page/easel.js`, `subjects.js` | Makes new ready-made pictures. See below. |
 | `page/items.js`, `packs.js`, `worker.js` | What My pack keeps, and the files a pack gets. `../pack-files.js` finishes the pack. |
 | `art.mjs`, `cards.mjs` | The ready-made pictures (`static/pack-shack/paintings/art/`), and from those the small ones and the catalog's cards. |
@@ -31,16 +31,22 @@ node checks.mjs                                                       # frames, 
   painting out and names it in its README. Where a browser keeps nothing, it lasts for the visit, and the page says that.
 - **Never count, log or send anything about them**: not the picture, its id or its name.
 
-## The first picture is the visitor's own Roblox character
+## The first pictures are the visitor's own Roblox character
 
-The owner's call, December 24, 2026: "The first picture that they should be able to upload is the PNG of their Roblox character that they uploaded during the Roblox outfit to Minecraft skin converter."
+The owner's calls, December 24, 2026: "The first picture that they should be able to upload is the PNG of their Roblox character", then "if they happened to make a pet in the process, I want the pet to be in a sitting
+position in the portrait with them", full body, and as the second one "the character themselves ... zoom in ... their head and like midway up their torso, so that the picture has like more resolution".
 
-- `/skins/` keeps the character's picture in this browser when it makes a skin of it: localStorage `grug.myavatar.v1` = `{ v: 1, png, at }`, a PNG with nothing behind it as a data URL, 420 pixels at most, and when it was
-  made. **Never the player's name**, and only for a name somebody typed, not for the examples. `page/me.js` reads it and takes nothing in it for granted.
-- It is the first card in the catalog (`static/pack-shack/catalog.js` loads `me.js` for that, only when there is a character), the first cells under Mine, and what the converter's painting part starts on. Always on a
-  canvas already: it is stood in one of four ready-made landscapes. Someone who hasn't used the converter sees "Your own picture" first, as before.
-- `focus('me')` in `gen/picture.js` picks how much of it a canvas shows: all of it on 4 x 4, head and chest on 2 x 2 at x16. The lines of its face are made a little thicker first, or they would be gone at x16.
-- A picture made of it is kept with the visitor's own ones (kind `me`), so a character converted later doesn't change the paintings in the pack. The bin takes out both, what the converter kept too.
+- `/skins/` keeps the character's pictures in this browser when it makes a skin of it: localStorage `grug.myavatar.v1` = `{ v: 1, png, face, at }`, the whole character and Roblox's close-up of head and chest, cut out,
+  420 pixels at most each, and when it was made. **Never the player's name**, and only for a name somebody typed, not for the examples. `page/me.js` reads it and takes nothing in it for granted. Without `face`, the
+  close-up is the top of `png`, which shows more hat than face when the hat is tall.
+- **With a pet in My pack**: "Me and my pet" first, then the close-up. **Without**: the close-up, then the whole character. Each in front of four ready-made landscapes. They are the first cards in the catalog
+  (`static/pack-shack/catalog.js` loads `me.js`, only when there is a character), the first cells under Mine, and what the converter's painting part starts on, always on a canvas already. Someone who hasn't used the
+  converter sees "Your own picture" first.
+- The pet is drawn by `page/pet.js` with the pet maker's own art and its sitting pose: its coat, accessories and armor, at 1.1 times its size in the game. All 26 animals and the cats have that pose. More than one pet in
+  the pack: they take turns over the landscapes.
+- `focus()` in `gen/picture.js` picks how much a canvas shows (`BOX`): everyone from head to feet with a pet, hats and wings too, and close up the face. The lines of a face are made a little thicker first, or
+  they would be gone at x16.
+- A picture made of them is kept with the visitor's own ones (kinds `me`, `me2`, `me3`), so a character or a pet made later doesn't change the paintings in the pack. The bin takes out all of them, and what the converter kept.
 
 ## New ready-made pictures
 
