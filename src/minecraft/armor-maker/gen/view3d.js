@@ -1,0 +1,38 @@
+// A software picture of a player in armor, built from the finished picture files the way the game builds it (layout.js). Used for the small pictures in the catalog, the sheets and the checks; the big view is page/viewer.js.
+import { BOX, PIECES } from './layout.js';
+const SKIN = { head: [BOX.head, [0, 0], [32, 0]], body: [BOX.body, [16, 16], [16, 32]], armR: [BOX.arm, [40, 16], [40, 32]], armL: [BOX.arm, [32, 48], [48, 48]], legR: [BOX.leg, [0, 16], [0, 32]], legL: [BOX.leg, [16, 48], [0, 48]] };
+// where each part hangs: joint, and the box's corner from the joint. y goes down, the front is -z, x to the player's left
+const HANG = { head: [[0, 0, 0], [-4, -8, -4]], body: [[0, 0, 0], [-4, 0, -2]], armR: [[-5, 2, 0], [-3, -2, -2]], armL: [[5, 2, 0], [-1, -2, -2]], legR: [[-1.9, 12, 0], [-2, 0, -2]], legL: [[1.9, 12, 0], [-2, 0, -2]] };
+export { SKIN, HANG };
+export const POSES = { stand: { armR: [.06, .06], armL: [-.06, -.06], legR: [0, 0], legL: [0, 0], head: [0, 0] }, walk: { armR: [-.42, .06], armL: [.42, -.06], legR: [.36, 0], legL: [-.36, 0], head: [0, 0] } };
+/* quads of a box blown up by g, with its picture */
+function box(part, { w, h, d }, [u, v], g, tex, mirror, pose, out, TW, TH, C = HANG[part][1]) {
+  const [J] = HANG[part], [rx, rz] = pose[part] || [0, 0], x0 = C[0] - g, y0 = C[1] - g, z0 = C[2] - g, x1 = C[0] + w + g, y1 = C[1] + h + g, z1 = C[2] + d + g, cx = Math.cos(rx), sx = Math.sin(rx), cz = Math.cos(rz), sz = Math.sin(rz);
+  const T = ([x, y, z]) => { [y, z] = [y * cx - z * sx, y * sx + z * cx];[x, y] = [x * cz - y * sz, x * sz + y * cz]; return [x + J[0], y + J[1], z + J[2]]; };
+  const side = (P, a, b, W, H) => { let uv = [[a, b], [a, b + H], [a + W, b + H], [a + W, b]]; if (mirror) uv = [uv[3], uv[2], uv[1], uv[0]]; out.push({ p: P.map(T), uv: uv.map(q => [q[0] / TW, q[1] / TH]), tex }); };
+  const xa = mirror ? x1 : x0, xb = mirror ? x0 : x1, R = [[x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [x0, y0, z0]], L = [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]];
+  side(mirror ? L : R, u, v + d, d, h); side(mirror ? R : L, u + d + w, v + d, d, h); side([[x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]], u + d, v + d, w, h); side([[x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [x0, y0, z1]], u + 2 * d + w, v + d, w, h);
+  side([[x0, y0, z1], [x0, y0, z0], [x1, y0, z0], [x1, y0, z1]], u + d, v, w, d); side([[x0, y1, z1], [x0, y1, z0], [x1, y1, z0], [x1, y1, z1]], u + d + w, v, w, d);
+}
+/* layers: [{ outer, inner }], drawn over one another as the game does: the armor, then its trim. pieces: which pieces are worn */
+export function wear(skin, layers, { pose = POSES.stand, pieces = Object.keys(PIECES) } = {}) {
+  const out = []; if (skin) for (const [part, [b, a, o]] of Object.entries(SKIN)) { box(part, b, a, 0, skin, false, pose, out, 64, 64); box(part, b, o, part === 'head' ? .5 : .25, skin, false, pose, out, 64, 64); }
+  for (const L of layers) for (const id of ['leggings', 'boots', 'chestplate', 'helmet']) { if (!pieces.includes(id)) continue; const P = PIECES[id], t = L[P.sheet]; if (!t) continue; for (const b of P.boxes) for (const part of b === 'arm' ? ['armR', 'armL'] : b === 'leg' ? ['legR', 'legL'] : b === 'hat' ? ['head'] : [b]) box(part, BOX[b], BOX[b].uv, P.grow[b], t, part.endsWith('L'), pose, out, 64, 32); }
+  return out; }
+const nz = v => { const l = Math.hypot(...v); return v.map(q => q / l); };
+/* yaw: 0 shows the front. size of the picture w x h, ss: smoothing. back: rgba */
+export function draw(w, h, quads, { yaw = 28, pitch = 10, dist = 68, fov = 32, cy = 7.4, ss = 3, bg = null } = {}) {
+  const W = w * ss, H = h * ss, z = new Float32Array(W * H).fill(1e9), px = new Uint8Array(W * H * 4), a = yaw * Math.PI / 180, b = pitch * Math.PI / 180, f = 1 / Math.tan(fov * Math.PI / 360), ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+  const view = ([x, y, q]) => { y -= cy; const X = x * ca + q * sa, Z = -x * sa + q * ca; return [X, y * cb + Z * -sb * -1 * -1, y * sb * -1 * -1 + Z * cb].map((v, i) => v); };
+  for (const q of quads) { const V = q.p.map(view), n0 = nz(cross(sub(q.p[1], q.p[0]), sub(q.p[3], q.p[0]))), n1 = nz(cross(sub(V[1], V[0]), sub(V[3], V[0]))); // the light hangs over the camera's left shoulder
+    const flip = n1[2] > 0 ? -1 : 1, n = n1.map(k => k * flip); let s = .62 + .3 * Math.max(0, -n[2]) + .26 * Math.max(0, -n[1]) + .1 * Math.max(0, -n[0]); s = Math.min(1.04, s); if (n[1] > .5) s = .5;
+    const S = V.map(([x, y, Z]) => { const D = Z + dist; return [W / 2 + x * f / D * H / 2, H / 2 + y * f / D * H / 2, 1 / D]; }), t = q.tex;
+    for (const [i, j, k] of [[0, 1, 2], [0, 2, 3]]) { const A = S[i], B = S[j], C = S[k], D = (B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1]); if (Math.abs(D) < 1e-9) continue; const x0 = Math.max(0, Math.ceil(Math.min(A[0], B[0], C[0]) - .5)), x1 = Math.min(W - 1, Math.floor(Math.max(A[0], B[0], C[0]) - .5)), y0 = Math.max(0, Math.ceil(Math.min(A[1], B[1], C[1]) - .5)), y1 = Math.min(H - 1, Math.floor(Math.max(A[1], B[1], C[1]) - .5));
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const X = x + .5 - A[0], Y = y + .5 - A[1], u = (X * (C[1] - A[1]) - (C[0] - A[0]) * Y) / D, v = ((B[0] - A[0]) * Y - X * (B[1] - A[1])) / D, r = 1 - u - v; if (u < -1e-6 || v < -1e-6 || r < -1e-6) continue; const iz = r * A[2] + u * B[2] + v * C[2], d = 1 / iz, o = y * W + x; if (d > z[o] + 1e-3) continue; const U = (r * q.uv[i][0] * A[2] + u * q.uv[j][0] * B[2] + v * q.uv[k][0] * C[2]) / iz, G = (r * q.uv[i][1] * A[2] + u * q.uv[j][1] * B[2] + v * q.uv[k][1] * C[2]) / iz, m = (Math.min(t.h - 1, Math.max(0, Math.floor(G * t.h))) * t.w + Math.min(t.w - 1, Math.max(0, Math.floor(U * t.w)))) * 4; if (t.px[m + 3] < 26) continue; z[o] = d; for (let c = 0; c < 3; c++) px[o * 4 + c] = Math.min(255, t.px[m + c] * s); px[o * 4 + 3] = 255; } } }
+  const out = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const s = [0, 0, 0, 0]; for (let j = 0; j < ss; j++) for (let i = 0; i < ss; i++) { const o = ((y * ss + j) * W + x * ss + i) * 4, q = px[o + 3] / 255; for (let c = 0; c < 3; c++) s[c] += px[o + c] * q; s[3] += q; } const k = s[3] / ss / ss, o = (y * w + x) * 4; for (let c = 0; c < 3; c++) out[o + c] = bg ? s[c] / ss / ss + bg[c] * (1 - k) : s[3] ? s[c] / s[3] : 0; out[o + 3] = bg ? 255 : Math.round(k * 255); } return { w, h, px: out }; }
+const sub = (a, b) => a.map((v, i) => v - b[i]), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+/* the same boxes for a 3D view, each part round its own joint: { part: { at: joint, skin, outer, inner } }, quads with corners in the game's units, y down, the front at -z. slim: thin arms on the skin, the armor stays as wide */
+export function model(slim = false) {
+  const M = {}; for (const [part, [b, a, o]] of Object.entries(SKIN)) { const thin = slim && b === BOX.arm, B = thin ? { ...b, w: 3 } : b, C = thin && part === 'armR' ? [-2, -2, -2] : HANG[part][1], Q = M[part] = { at: HANG[part][0], skin: [], over: [], outer: [], inner: [] }; box(part, B, a, 0, 0, false, {}, Q.skin, 64, 64, C); box(part, B, o, part === 'head' ? .5 : .25, 0, false, {}, Q.over, 64, 64, C); }
+  for (const id of ['leggings', 'boots', 'chestplate', 'helmet']) { const P = PIECES[id]; for (const b of P.boxes) for (const part of b === 'arm' ? ['armR', 'armL'] : b === 'leg' ? ['legR', 'legL'] : b === 'hat' ? ['head'] : [b]) box(part, BOX[b], BOX[b].uv, P.grow[b], id, part.endsWith('L'), {}, M[part][P.sheet], 64, 32); }
+  for (const Q of Object.values(M)) for (const k of ['skin', 'over', 'outer', 'inner']) for (const q of Q[k]) q.p = q.p.map(v => v.map((c, i) => c - Q.at[i])); return M; }

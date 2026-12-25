@@ -1,5 +1,5 @@
 // The finished designs people pick from before a maker opens: their pictures, and the settings the maker starts with. Read README.md first.
-//   node make.mjs [list]  writes catalog.json here, and static/pack-shack/catalog/. A list's name (tools, pets, cats, wolf-armor, shields): only that one. Needs Python with Pillow, and nothing to install.
+//   node make.mjs [list]  writes catalog.json here, and static/pack-shack/catalog/. A list's name A list's name (tools, pets, cats, wolf-armor, shields, armor, trims): only that one. Needs Python with Pillow, and nothing to install.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { registerHooks } from 'node:module'; import { Worker, isMainThread, parentPort } from 'node:worker_threads'; import { fileURLToPath } from 'node:url';
 // the makers' own code, run as it is: their one library here is an unzipper, and Node has one
 registerHooks({ resolve: (s, c, next) => s === 'fflate' ? { shortCircuit: true, url: 'data:text/javascript,import z from "node:zlib"; export const unzlibSync = b => new Uint8Array(z.inflateSync(b)), zlibSync = (b, o) => new Uint8Array(z.deflateSync(b, o))' } : next(s, c), load: (u, c, next) => next(u, u.endsWith('.json') ? { ...c, importAttributes: { type: 'json' } } : c) });
@@ -36,12 +36,13 @@ const ARMOR = { iron: 'gray', steel: 'gray', gold: 'yellow', copper: 'orange', o
 // a shield's three kinds, as the shield maker calls them, and holds of its own: { design: [number in shield-poses.js, on the other arm] }
 const SHIELD_KINDS = [['classic', 'Classic'], ['modern', 'Modern'], ['scrap', 'Scrap']], SHIELD_HOLD = {};
 // tools that look best in one pose: [type, number in poses.js, turned the other way]
-const HOLD = {}, HELD = ['tools', 'shields'];   // HELD: the lists whose things somebody holds
+const HOLD = {}, HELD = ['tools', 'shields', 'armor', 'trims'];   // HELD: the lists whose things somebody holds or wears
 
 if (!isMainThread) {
   const { picture } = await import('../tool-maker/page/picture.js'), { LOOK, clean } = await import('../tool-maker/page/items.js');
-  const P = await import('./pose.js'), { POSES } = await import('./poses.js');
-  parentPort.on('message', ({ id, t, start, pose: [role, n, mirror] }) => {   // the plain picture is only for its colors, the one on the card is the figure that holds it
+  const P = await import('./pose.js'), { POSES } = await import('./poses.js'), A = await import('./armor-pose.js'), G = await import('../armor-maker/gen/index.js');
+  parentPort.on('message', ({ id, t, start, pose: [role, n, mirror], armor, trim, color }) => {
+    if (armor) { const on = G.make(armor); return parentPort.postMessage({ id, ...A.shoot(trim ? A.over(on, G.paintTrim(G.makeTrim(trim), color)) : on, n, mirror) }); }   // the plain picture is only for its colors, the one on the card is the figure that holds it
     const it = clean({ t, name: '', ...start, look: { ...LOOK } }), tool = P.tool(it), s = P.stage({ ...POSES[role][n], mirror }, tool), r = P.shoot(s);
     parentPort.postMessage({ id, px: picture(it, N), ...r });
   }); parentPort.postMessage(null);
@@ -59,8 +60,13 @@ if (!isMainThread) {
     const tags = TAGS.tools.items[id.split('.')[1]] || [], role = ['hammer', 'spear', 'scythe'].find(r => tags.includes(r) && ['axe', 'shovel', 'hoe'].includes(k.id)) || k.id, n = turn[role] = (turn[role] ?? -1) + 1, m = POSES[role].length;
     jobs.push({ id: 'tools/' + id, t: k.id, start, pose: HOLD[id] || [role, n % m, (n + (n / m | 0)) % 2 === 1] });
   }
+  // armor: every finished set and every finished trim of the armor maker, worn in turn as armor-pose.js says. What the filters go by comes out of their settings, as for the new ones that a visitor's browser makes
+  const { ready, toMake } = await import('../armor-maker/page/items.js'), { showTrim, STYLES: SETS, TRIM_STYLES: TRIMS } = await import('../armor-maker/gen/index.js'), facts = await import('../armor-maker/page/facts.js'), worn = (list, i, m) => { if (!only || only === list) jobs.push({ ...m, pose: ['', i % 8, (i + (i / 8 | 0)) % 2 === 1] }); };
+  LIST.armor = { groups: facts.TYPES.filter(([k]) => Object.values(SETS).some(s => s.theme === k)), styles: facts.MATERIALS, suggest: ['horns', 'crown', 'hood', 'visor', 'camo', 'glowing-cracks', 'sparkles', 'emblem'], items: Object.keys(SETS).map((id, i) => { const it = ready('armor', id); worn('armor', i, { id: 'armor/' + id, armor: toMake(it) }); return { id, name: it.name, ...facts.armorFacts(it.params.look, SETS[id].theme) }; }) };
+  LIST.trims = { groups: facts.TRIM_TYPES, styles: facts.TRIM_STYLES, suggest: ['star', 'tree', 'wings', 'eye', 'drop', 'thick', 'thin'], items: Object.keys(TRIMS).map((id, i) => { const it = ready('trim', id), s = showTrim(i); worn('trims', i, { id: 'trims/' + id, armor: s.item, trim: toMake(it), color: s.color }); return { id, name: it.name, ...facts.trimFacts(it.params.look, s.item.params) }; }) };
+  if (only && only !== 'tools') jobs.splice(0, jobs.length, ...jobs.filter(j => j.armor));
   const left = jobs.slice(); let n = jobs.length;
-  if (!only || only === 'tools') await new Promise((ok, no) => { for (let i = 0; i < os.cpus().length; i++) { const w = new Worker(fileURLToPath(import.meta.url)); w.on('error', no); w.on('message', m => { if (m) { const f = m.id.replace('/', '__'); COLORS[f] = colors(m.px); put(f, m.tool); put(f + '__figure', m.figure); if (!--n) ok(); } left.length ? w.postMessage(left.shift()) : w.terminate(); }); } });
+  if (n) await new Promise((ok, no) => { for (let i = 0; i < os.cpus().length; i++) { const w = new Worker(fileURLToPath(import.meta.url)); w.on('error', no); w.on('message', m => { if (m) { const f = m.id.replace('/', '__'); if (m.px) COLORS[f] = colors(m.px); put(f, m.tool); put(f + '__figure', m.figure); if (!--n) ok(); } left.length ? w.postMessage(left.shift()) : w.terminate(); }); } });
 
   // animals, cats and wolf armor
   const { default: W } = await import('../pet-maker/page/art.js'), { petName, armorName } = await import('../pet-maker/page/items.js'), A = W.animals(), size = 16;
@@ -78,14 +84,14 @@ if (!isMainThread) {
   // what the filters go by: the tags (tags.json, by hand) and the colors. A suit's are its own, not those of the tiger that wears it
   const SUIT = Object.fromEntries(W.armors().colors.map(c => [c.id, c.swatch[0]]));
   for (const [k, l] of Object.entries(LIST)) for (const it of l.items) {
-    if (k === 'tools' && !COLORS[`${k}__${it.id}`]) continue;   // not made this time
+    if (k === 'armor' || k === 'trims' || k === 'tools' && !COLORS[`${k}__${it.id}`]) continue;   // it has them, or it was not made this time
     const p = it.id.split('.'); Object.assign(it, k === 'wolf-armor' ? { g: p[0], hex: SUIT[p[1]].toLowerCase(), tags: [p[2], p[1]] } : COLORS[`${k}__${it.id}`], HELD.includes(k) ? {} : k === 'wolf-armor' ? { colors: [ARMOR[p[1]]] } : (c => ({ hex: PAINT[c[0]], colors: c }))([COAT[p[1]], ALSO[p[1] + '.' + p[2]]].join(' ').trim().split(' ')));
     const t = TAGS[k]?.items[k === 'tools' ? p[1] : k === 'shields' ? it.id : k === 'pets' ? p[0] + '.' + p[2] : it.coat]; if (t) it.tags = t; else if (!it.tags) console.log('no tags:', k, it.id);
   }
   LIST['wolf-armor'].groups = W.armors().designs.map(d => [d.id, d.name]);
-  for (const [k, l] of Object.entries(LIST)) { l.styles = TAGS[k]?.styles ?? W.armors().patterns.map(p => [p.id, p.name]); l.suggest = TAGS[k]?.suggest ?? ['gold', 'iron', 'copper', 'frost', 'jade', 'crimson', 'obsidian']; }
+  for (const [k, l] of Object.entries(LIST)) { if (l.styles) continue; l.styles = TAGS[k]?.styles ?? W.armors().patterns.map(p => [p.id, p.name]); l.suggest = TAGS[k]?.suggest ?? ['gold', 'iron', 'copper', 'frost', 'jade', 'crimson', 'obsidian']; }
 
-  if (only) { const old = JSON.parse(fs.readFileSync(path.join(here, 'catalog.json'), 'utf8')), made = LIST[only]; if (!made) throw new Error('no such list: ' + only); for (const k of Object.keys(LIST)) if (k !== only) { delete LIST[k]; if (old[k]) LIST[k] = old[k]; } }
+  if (only) { const old = JSON.parse(fs.readFileSync(path.join(here, 'catalog.json'), 'utf8')), made = LIST[only]; if (!made) throw new Error('no such list: ' + only); for (const k of Object.keys(LIST)) delete LIST[k]; Object.assign(LIST, old, { [only]: made }); }
   fs.writeFileSync(path.join(here, 'catalog.json'), JSON.stringify(LIST, null, 1) + '\n');
   for (const k of Object.keys(LIST)) if (!only || k === only) { fs.rmSync(path.join(out, k), { recursive: true, force: true }); fs.mkdirSync(path.join(out, k), { recursive: true }); }
   if (!only || only === 'tools') fs.writeFileSync(path.join(out, 'tools.js'), '/* Written by src/minecraft/catalog/make.mjs: do not edit by hand. The settings each finished tool starts with. */\nvar START_TOOLS = ' + JSON.stringify(START) + ';\n');
