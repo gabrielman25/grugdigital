@@ -2019,7 +2019,7 @@ class Speaking {
   still(GL) { if (this.S && this.M && this.B?.size && this.of === this.F.seated) { this.M.off(this.sink(GL), GL); this.brows(0, 0); this.send(); } this.M = null; this.B = new Map(); this.V.turn = null; this.V.lift = null; this.env = 0; this.speech = null; }
   // in the head editor, while nobody talks: the small turns of the head and the raised eyebrow that come with the generator's own Motion
   quiet() { const F = this.F, V = this.V, p = this.A.pose, on = p && F.seated && F.neck && !F.stand; if (!on) { if (this.calm) { this.calm = false; if (this.B && this.of === F.seated) { this.brows(0, 0); this.send(); } V.turn = V.lift = null; } return; }
-    this.calm = true; if (this.of !== F.seated) { this.B = new Map(); this.M = null; this.of = F.seated; } this.B ||= new Map(); const h = p.brow || 0, wr = Math.min(1.6, (F.win.__head.state.wrinkle ?? .35) / .35) * .42 * Math.max(0, h); if (h || this.raised) { this.brows(...(p.browSide ? [-.10 * h, h] : [h, -.10 * h])); this.send(); } this.raised = h; V.turn = p.turn; V.lift = p.browSide ? [0, 0, wr] : [wr, 0, 0]; }
+    this.calm = true; if (this.of !== F.seated) { this.B = new Map(); this.M = null; this.of = F.seated; } this.B ||= new Map(); const h = p.brow || 0, wr = Math.min(1.6, (F.win.__head.state.wrinkle ?? .35) / .35) * .42 * Math.max(0, h); if (h || this.raised) { this.brows(...(p.browSide ? [-.10 * h, h] : [h, -.10 * h])); this.send(); } this.raised = h; V.turn = this.A.falls ? null : p.turn; V.lift = p.browSide ? [0, 0, wr] : [wr, 0, 0]; }
   // after the blinks and glances of the same picture
   step(dt) {
     if (!this.env && (!this.on || this.A.pose && this.A.k > 0)) this.quiet(); else if (this.calm) this.calm = false;
