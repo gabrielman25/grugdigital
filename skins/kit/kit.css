@@ -15,7 +15,7 @@ html.landed #k-view{translate:none;transition:opacity .18s}html.landed body:not(
 html.riding #k-view{opacity:0;transition:none}html.riding.swap #k-view{opacity:1;transition:opacity .18s}
 body:has(#k-view.is-flat) :is(.is-shield .tm-low,.is-pet .tm-low,[data-f="Reset view"]){display:none}
 #k-view>canvas:active{cursor:grabbing}
-.part,.part .k-room,.part .tm,.part .tm-stage{pointer-events:none}.part :is(.top>*,.tm-side,.side,.k-sorry,.tm-stage>*>*){pointer-events:auto}
+.part,.part .k-room,.part .tm,.part .tm-stage{pointer-events:none}.part :is(.top>*,.tm-side,.side,.k-sorry,.tm-stage>*>*,.tm-m-box,.tm-c-box){pointer-events:auto}
 /* where they are */
 .top{grid-row:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:.9rem 0 .3rem}
 .way{grid-column:2;display:flex;gap:.15rem;padding:.25rem;border-radius:var(--g-r-pill);background:var(--g-surface)}
