@@ -1,7 +1,7 @@
 // The horse maker, on one still screen: the horse, the up to seven in the pack, twelve menus with a picture of every choice, and the bar. Harper's page (the horse chat), with Pack Shack's own bar and My pack in place of its download.
 /* T.herd: [{ code, name }], up to seven, name only when somebody gave it one. T.at: the one on show. T.size, T.foals, T.donkeys: for the whole pack. T.who: horse, foal, donkey or mule, only to look at.
    T.over: the name of the one in the pack whose place the picked one takes. A picked card leaves { start: id } in localStorage (static/pack-shack/catalog.js) */
-import CAT from '../gen/src/horse-catalog.js'; import { el, icon, btn, on, round, keepFocus } from '../../horse-armor-maker/page/dom.js'; import { PARTS, SADDLE, SWATCHES, TABS, paints } from './choices.js'; import { fill, idle, texture } from './draw.js'; import { draw, dressed } from './view.js';
+import CAT from '../gen/src/horse-catalog.js'; import { el, icon, btn, on, round, keepFocus } from '../../horse-armor-maker/page/dom.js'; import { SADDLE, SWATCHES, TABS, paint as brush, paints, partsOf } from './choices.js'; import { fill, idle, texture } from './draw.js'; import { draw, dressed } from './view.js';
 import { KEYS, MOST, clean, nameOf, open, read as code, ready, shows, title, write } from './items.js'; import { link, read as follow } from './links.js'; import { picture } from './packs.js';
 const PACK = window.PackShack, KEY = 'grug.packshack.horses.v1', bench = document.getElementById('bench'), any = l => l[Math.floor(Math.random() * l.length)], WHO = [['horse', 'Horse'], ['foal', 'Foal'], ['donkey', 'Donkey'], ['mule', 'Mule']];
 
@@ -19,10 +19,10 @@ try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o === 'ob
 } } catch { }
 const snap = () => JSON.stringify([T.herd, T.at, T.size, T.foals, T.donkeys]), step = () => { past.push(snap()); if (past.length > 80) past.shift(); };
 function put(c, same) { step(); T.herd[T.at] = same && T.herd[T.at].name ? { code: c, name: T.herd[T.at].name } : { code: c }; all(); }   // same: still the same horse, so a name somebody gave it stays
-const changed = go => { const h = open(now()); go(h); return write(h); }, change = go => put(changed(go), true);
+const changed = go => { const h = open(now()); go(h); return write(h); }, change = go => put(changed(go), true), dye = c => put(write(brush(open(now()), T.part, c)), true);
 let luck = null; const roll = () => { if (!luck) { luck = CAT.list('r' + Math.floor(Math.random() * 1e9), 'all'); for (let i = 0; i < CAT.first.length; i++) luck.next(); } return write(luck.next()); };   // the first of a list are the same every time
 function shuffle() {   // only what the open menu is about
-  if (T.tab === 'paint') { const was = paints(open(now()))[T.part]; return change(h => { h.own.colors = { ...h.own.colors, [T.part]: any(SWATCHES.filter(c => c !== was)) }; }); } const t = tab(), was = t.at(open(now())); change(h => t.set(h, any(t.list.filter(x => x[0] !== was))[0]));
+  if (T.tab === 'paint') { const was = paints(open(now()))[T.part]; return dye(any(SWATCHES.filter(c => c !== was))); } const t = tab(), was = t.at(open(now())); change(h => t.set(h, any(t.list.filter(x => x[0] !== was))[0]));
 }
 function undo() { const p = past.pop(); if (!p) return; [T.herd, T.at, T.size, T.foals, T.donkeys] = JSON.parse(p); all(); }
 
@@ -81,7 +81,7 @@ function head() {
 /* ---- the menus and their choices, dealt out over as many pages as they need: nothing scrolls ---- */
 const page = {}, tab = () => TABS.find(t => t.id === T.tab), pictured = matchMedia('(min-width:861px) and (min-height:761px)');
 function choices() {
-  const h = open(now()), t = tab(); if (T.tab === 'paint') { const c = paints(h)[T.part]; return SWATCHES.map(v => ({ id: v.slice(1), color: v, name: 'Color ' + v, on: v === c, act: () => change(o => { o.own.colors = { ...o.own.colors, [T.part]: v }; }) })); }
+  const h = open(now()), t = tab(); if (T.tab === 'paint') { const c = paints(h)[T.part]; return SWATCHES.map(v => ({ id: v.slice(1), color: v, name: 'Color ' + v, on: v === c, act: () => dye(v) })); }
   const at = t.at(h); return t.list.map(([id, name]) => ({ id, name, on: at === id, what: { code: changed(o => t.set(o, id)), size: T.size, saddle: !!t.saddle }, view: { ...SMALL, ...t.view }, act: () => change(o => t.set(o, id)) }));
 }
 function deal(n, w, h, dots) {   // the biggest tiles that all fit on one page, or else as many as go on a page
@@ -92,7 +92,7 @@ function deal(n, w, h, dots) {   // the biggest tiles that all fit on one page, 
 let shown = '';
 function panel(turned) {
   const dots = T.tab === 'paint', bar = $('.hm-parts'); bar.hidden = !dots;
-  if (dots) { const c = paints(open(now())); keepFocus(bar, () => bar.replaceChildren(...PARTS.map(([k, name]) => btn('', () => { T.part = k; shown = ''; panel(); }, { ...on(T.part === k), 'data-f': 'part' + k }, el('i', { style: `background:${c[k]}` }), name)))); }
+  if (dots) { const h = open(now()), c = paints(h), P = partsOf(h); if (!P.some(p => p[0] === T.part)) T.part = 'body'; keepFocus(bar, () => bar.replaceChildren(...P.map(([k, name]) => btn('', () => { T.part = k; shown = ''; panel(); }, { ...on(T.part === k), 'data-f': 'part' + k }, el('i', { style: `background:${c[k]}` }), name)))); }
   const body = $('.ha-body'), all = choices(), D = deal(all.length, body.clientWidth || 360, body.clientHeight || 300, dots), size = D.c * D.r, pages = Math.ceil(all.length / size), at = Math.max(0, all.findIndex(x => x.on)), k0 = T.tab + size;
   if (page[T.tab] == null || !turned && shown !== k0) page[T.tab] = Math.floor(at / size); page[T.tab] = Math.min(pages - 1, page[T.tab]); shown = k0; const p = page[T.tab];
   keepFocus(root, () => {

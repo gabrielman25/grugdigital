@@ -117,3 +117,7 @@ html.ps-making,html.ps-making body{height:100vh;height:100dvh;overflow:hidden;ov
 }
 @media (max-width:1000px) and (min-aspect-ratio:1/1){.hm .ha-note.is-plain{display:none}}
 @media (max-width:860px) and (max-aspect-ratio:1/1),(max-height:560px) and (min-aspect-ratio:1/1){.hm-too>span{display:inline-block!important}.hm-too>span::first-letter{text-transform:uppercase}}
+/* up to seven parts to paint (Hooves and Ribbon came with version 2): each color stands over its name, so all of them fit side by side */
+.hm .hm-parts button{flex:1 1 0;flex-direction:column;justify-content:center;gap:.12rem;min-width:0;min-height:2.5rem;padding:0 .05rem;font-size:.76rem;line-height:1}
+@media (max-width:860px) and (max-aspect-ratio:1/1){.hm .hm-parts button{min-height:2.3rem;font-size:.7rem}}
+@media (max-height:560px) and (min-aspect-ratio:1/1){.hm .hm-parts button{min-height:2.1rem;font-size:.66rem}}
