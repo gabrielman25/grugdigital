@@ -17,12 +17,12 @@ NOTICE = 'Not an official Minecraft product: not approved by or associated with 
 
 # id: (title, description). Minecraft's usage rules: its name says what a thing is for, it is never the name itself.
 WORDS = {
-    'front': ('Pack Shack: make your own resource pack for Minecraft', 'Make a resource pack for Minecraft in your browser. Make swords, tools, guns, bows, shields, armor, 3D headpieces, flint and steel, beds, compasses, clocks, paintings, shulker boxes, pets, horses, wolf armor and horse armor, change them in 3D and download one free pack for Java.'),
+    'front': ('Pack Shack: make your own resource pack for Minecraft', 'Make a resource pack for Minecraft in your browser. Make swords, tools, guns, bows, shields, armor, 3D headpieces, totems, flint and steel, beds, compasses, clocks, paintings, shulker boxes, pets, horses, wolf armor and horse armor, change them in 3D and download one free pack for Java.'),
     'held': ('Sword and tool makers for Minecraft packs', 'Make your own swords, pickaxes, axes, shovels, maces and hoes for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'shield': ('Shield makers for Minecraft packs', 'Make your own shield for a Minecraft resource pack, then add it to your pack. Free, in your browser.'),
     'weapon': ('Gun and bow makers for Minecraft packs', 'Make your own gun, bow and crossbow for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'wand': ('Flint and steel makers for Minecraft packs', 'Make your own flint and steel for a Minecraft resource pack, then add it to your pack. Free, in your browser.'),
-    'clock': ('Compass and clock makers for Minecraft packs', 'Make your own compass and clock for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
+    'clock': ('Totem, compass and clock makers for Minecraft packs', 'Make your own totem of undying, compass and clock for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'worn': ('Armor and carved pumpkin makers for Minecraft packs', 'Make your own armor and carved pumpkin view for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'headpiece': ('Headpiece makers for Minecraft packs', 'Make your own 3D headpiece for a Minecraft resource pack, then add it to your pack. Free, in your browser.'),
     'animals': ('Pet, horse and animal armor makers for Minecraft packs', 'Turn your pet wolf into a tiger, a red panda or 24 other animals, make cats, horses, wolf armor and horse armor, and add them to your own Minecraft resource pack. Free, in your browser.'),
@@ -34,7 +34,7 @@ WORDS = {
     'wands': ('Custom flint and steel maker for Minecraft', 'Your own flint and steel, in place of the one in Minecraft Java: dragon claws, phoenixes, lanterns, candles and burning skulls, with fire that moves, in any color. Pick a finished one, change it in 3D, see it on your own skin and add it to your own free resource pack.'),
     'compasses': ('Custom compass and clock maker for Minecraft', 'Your own 3D compass and clock for Minecraft Java, with a needle and a sun that turn: a GPS phone, a goldfish bowl, a rune sword, a cuckoo clock, a sleepy cat, a small world and 43 more kinds. Pick a finished one, change it in 3D, turn it by hand and add it to your own free resource pack.'),
     'headpieces': ('Custom 3D headpiece maker for Minecraft', 'Turn the carved pumpkin in Minecraft Java into a 3D headpiece you wear: knight helmets, samurai, dragons, crowns, space helmets, animal hoods and more. Pick a finished one, change it in 3D, see it on your own skin and add it to your own free resource pack.'),
-    'totem': ('Custom totem maker for Minecraft', 'Make a custom totem for Minecraft and add it to your own resource pack. Free, in your browser.'),
+    'totem': ('Custom totem maker for Minecraft', 'Turn your own character into the totem of undying in Minecraft Java: as it is, or as a golden idol, a snow globe, a bobblehead, an angel, a chess king and 20 more. Pick a finished one, pose it, choose how you hold it, see it save you and add it to your own free resource pack.'),
     'spyglass': ('Custom spyglass maker for Minecraft', 'Make a custom spyglass for Minecraft and add it to your own resource pack. Free, in your browser.'),
     'armor': ('Custom armor and armor trim maker for Minecraft', 'Make custom armor for Minecraft Java: knights, samurai, wizards, space marines and more, from leather to netherite, and your own armor trims. Pick a finished set, change it in 3D, see it on your own skin and add it to your own free resource pack.'),
     'pumpkin': ('Custom carved pumpkin view maker for Minecraft', 'Change what you see through a carved pumpkin in Minecraft and add it to your own resource pack. Free, in your browser.'),
@@ -219,9 +219,9 @@ VIEWS = {'pets': [('pets', 'Wolf pets'), ('cats', 'Cats')], 'armor': [('armor', 
 
 
 DOTS = {'red': '#d3202c', 'orange': '#f07a1c', 'yellow': '#f8cf30', 'green': '#3fa34a', 'teal': '#25b3a6', 'blue': '#2f62e0', 'purple': '#7a35d8', 'pink': '#ff7fbd', 'brown': '#83502b', 'white': '#f8f8f6', 'gray': '#8c8f94', 'black': '#232124'}   # the asset studio's
-STYLES = {'tools': 'Styles', 'shields': 'Styles', 'armor': 'Materials', 'wands': 'Handles', 'weapons': 'Replaces', 'compasses': 'Kinds', 'clocks': 'Kinds', 'headpieces': 'Made of', 'paintings': 'Themes', 'shulkers': 'Made of', 'beds': 'Frames'}   # the second filter's name. The others': Patterns
+STYLES = {'tools': 'Styles', 'shields': 'Styles', 'armor': 'Materials', 'wands': 'Handles', 'weapons': 'Replaces', 'compasses': 'Kinds', 'clocks': 'Kinds', 'headpieces': 'Made of', 'paintings': 'Themes', 'totem': 'Themes', 'shulkers': 'Made of', 'beds': 'Frames'}   # the second filter's name. The others': Patterns
 SORTS = [('', 'Featured'), ('az', 'A to Z'), ('color', 'Color')]
-SEARCH = {'tools': 'Search for tools or tags', 'shields': 'Search for shields or tags', 'pets': 'Search for animals or tags', 'wolf-armor': 'Search for armor or tags', 'horses': 'Search for horses or tags', 'horse-armor': 'Search for horse armor or tags', 'armor': 'Search for armor or tags', 'wands': 'Search for flint and steel', 'weapons': 'Search for guns, bows or tags', 'headpieces': 'Search for headpieces or tags', 'compasses': 'Search for compasses or clocks', 'paintings': 'Search for paintings or tags', 'shulkers': 'Search for shulker boxes or tags', 'beds': 'Search for beds or tags'}
+SEARCH = {'tools': 'Search for tools or tags', 'shields': 'Search for shields or tags', 'pets': 'Search for animals or tags', 'wolf-armor': 'Search for armor or tags', 'horses': 'Search for horses or tags', 'horse-armor': 'Search for horse armor or tags', 'armor': 'Search for armor or tags', 'wands': 'Search for flint and steel', 'weapons': 'Search for guns, bows or tags', 'headpieces': 'Search for headpieces or tags', 'totem': 'Search for totems or tags', 'compasses': 'Search for compasses or clocks', 'paintings': 'Search for paintings or tags', 'shulkers': 'Search for shulker boxes or tags', 'beds': 'Search for beds or tags'}
 KIT = open(os.path.join(ROOT, 'src/brand/GrugDigital-BrandKit-v3.html'), encoding='utf-8').read()
 
 
@@ -233,7 +233,7 @@ def svg(n):
 # The card colors and the rule that hands them out are the asset studio's (asset-studio/studio.js, bold()), so both stores look alike. catalog.js has the same rule for a filtered list
 CARDS = ['#9BE338', '#FFC833', '#4FD8C4', '#FF8FC2', '#2F4BE0', '#6C00FF', '#EF5023', '#2C7D46', '#F4E6C8', '#BFD9F2']
 HELD = ('tools', 'shields')   # the lists whose things somebody holds, a picture of its own in the card's color
-FRESH = {'pets': 'pets', 'armor': 'armor', 'trims': 'armor', 'wands': 'wands', 'headpieces': 'headpieces', 'weapons': 'weapons', 'horses': 'horses', 'horse-armor': 'horse-armor', 'shulkers': 'shulkers', 'beds': 'beds', 'compasses': 'compasses', 'clocks': 'compasses'}   # the lists without an end: after the finished ones, the maker's fresh.js makes new ones for as long as somebody scrolls (catalog.js)
+FRESH = {'pets': 'pets', 'armor': 'armor', 'trims': 'armor', 'wands': 'wands', 'headpieces': 'headpieces', 'weapons': 'weapons', 'horses': 'horses', 'horse-armor': 'horse-armor', 'shulkers': 'shulkers', 'beds': 'beds', 'compasses': 'compasses', 'clocks': 'compasses', 'totem': 'totem'}   # the lists without an end: after the finished ones, the maker's fresh.js makes new ones for as long as somebody scrolls (catalog.js)
 WHO = dict(zip(CARDS, ['#3FA02A', '#F28A1C', '#1B94A6', '#D8408E', '#8CA0FF', '#B388FF', '#FFB04D', '#86C95B', '#DDA668', '#6D9EE0']))   # the one color of whoever holds the tool, on each of them (the same in catalog.js)
 
 # some cards stand in a landscape (the owner's call, December 24, 2026): { list: { id: [place, its average color] } }, the picture is static/pack-shack/land/<list>/<id>.webp. And whoever holds the thing there
@@ -408,6 +408,8 @@ def seo_pages(kw):
     return out
 
 
+MOVED = {'held-items/totem/': HOME + 'clocks/totem-maker/'}   # an address from before its maker worked, when it was going to be under Held items
+
 # before the first paint: hide the catalog when the address says the maker is wanted (or might be: catalog.js decides)
 MAKING = '<script>if(/[?&](start|make)(=|&|$)/.test(location.search)||location.hash)document.documentElement.classList.add("ps-making")</script>\n'
 
@@ -429,7 +431,7 @@ def forward(p):
 """
 
 
-OWN_SCREEN = ('shields', 'weapons', 'armor', 'wands', 'compasses', 'headpieces', 'paintings', 'horses', 'horse-armor', 'shulkers', 'beds')   # a maker's page never scrolls: still.js and still.css see to that, unless the maker brings a one-screen layout of its own
+OWN_SCREEN = ('shields', 'weapons', 'armor', 'wands', 'compasses', 'headpieces', 'paintings', 'horses', 'horse-armor', 'shulkers', 'beds', 'totem')   # a maker's page never scrolls: still.js and still.css see to that, unless the maker brings a one-screen layout of its own
 
 
 def write():
@@ -473,6 +475,7 @@ def write():
         f = os.path.join(ROOT, p['file'])
         os.makedirs(os.path.dirname(f), exist_ok=True)
         open(f, 'w', encoding='utf-8').write(s)
+    for path, to in MOVED.items(): open(os.path.join(ROOT, 'pack-shack', path, 'index.html'), 'w', encoding='utf-8').write(forward({'to': to}))
     print(len([p for p in P if not p['to']]), 'Pack Shack pages,', len([p for p in P if p['to']]), 'old addresses sent on')
 
 

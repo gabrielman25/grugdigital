@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts the models of animals.mjs, shields.mjs, armor.mjs, wands.mjs, headpieces.mjs, weapons.mjs, horses.mjs, compasses.mjs, horse-armor.mjs, shulkers.mjs, beds.mjs and tools.cjs together: python3 put-together.py <work folder>. Read README.md first.
+"""Puts the models of animals.mjs, shields.mjs, armor.mjs, wands.mjs, headpieces.mjs, weapons.mjs, horses.mjs, compasses.mjs, horse-armor.mjs, shulkers.mjs, beds.mjs, totem.mjs and tools.cjs together: python3 put-together.py <work folder>. Read README.md first.
 A picture whose models are not in the work folder is left as it is."""
 import glob, os, sys
 from PIL import Image, ImageFilter
@@ -58,3 +58,5 @@ p = Image.open(os.path.join(OUT, '../catalog/paintings/orchard.webp')).convert('
 p.crop(p.getchannel('A').point(lambda v: 255 if v > 250 else 0).getbbox()).save(os.path.join(SPRITES, 'painting-orchard.png'))
 make('beds.webp', 1120, 620, ('bed-peacock', 500, 560, 262, 0), ('bed-captain', 400, 222, 400, 0), ('bed-cloud', 400, 898, 400, 0))
 make('home.webp', 1120, 620, ('painting-orchard', 330, 800, 185, 0), ('bed-royal', 590, 372, 310, 0), ('shulker-gildeddragonchest', 330, 905, 435, 0), quality=80)
+make('totem.webp', 1120, 620, ('totem-globe-1', 500, 265, 338, 0), ('totem-jack-1', 520, 858, 330, 0), ('totem-idol-1', 600, 560, 310, 0))
+make('totems-and-clocks.webp', 1120, 620, ('clock-cuckoo-clock', 520, 215, 322, -5), ('clock-goldfish-bowl', 420, 905, 350, 5), ('totem-idol-1', 600, 560, 310, 0))

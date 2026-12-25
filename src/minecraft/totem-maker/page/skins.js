@@ -1,0 +1,23 @@
+// The character a totem is made of, read out of its picture. No page code: it runs in the worker, in the page and in Node.
+/* The skin converter (/skins/) leaves the visitor's skin in this browser as 'grug.myskin.v1' = { v: 1, png: a data address, slim }. It is only read here. A totem in My pack carries a copy of its character: { png, slim } */
+import { unzlibSync } from 'fflate'; import { png } from '../gen/png.js';
+export const MINE = 'grug.myskin.v1', DATA = /^data:image\/png;base64,[A-Za-z0-9+/]{40,900000}={0,2}$/;
+/* any PNG of 8 bits, the kinds that browsers and skin editors write, up to 1024 on a side */
+export function readAny(f) {
+  const D = new DataView(f.buffer, f.byteOffset, f.byteLength), w = D.getUint32(16), h = D.getUint32(20), kind = f[25], n = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[kind]; if (D.getUint32(0) !== 0x89504e47 || f[24] !== 8 || !n || f[28] || !w || !h || w > 1024 || h > 1024) throw new Error('size');
+  let p = 8, size = 0, pal, see; const Z = []; while (p + 8 <= f.length) { const l = D.getUint32(p), t = String.fromCharCode(...f.subarray(p + 4, p + 8)), d = f.subarray(p + 8, p + 8 + l); if (t === 'IDAT') { Z.push(d); size += l; } else if (t === 'PLTE') pal = d; else if (t === 'tRNS') see = d; p += l + 12; }
+  const z = new Uint8Array(size); let at = 0; for (const d of Z) { z.set(d, at); at += d.length; } const row = w * n, r = unzlibSync(z, { out: new Uint8Array((row + 1) * h) }), b = new Uint8Array(row * h), px = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) { const t = r[y * (row + 1)]; for (let x = 0; x < row; x++) { const a = x >= n ? b[y * row + x - n] : 0, u = y ? b[(y - 1) * row + x] : 0, c = x >= n && y ? b[(y - 1) * row + x - n] : 0, q = a + u - c, A = Math.abs(q - a), B = Math.abs(q - u), C = Math.abs(q - c); b[y * row + x] = r[y * (row + 1) + 1 + x] + [0, a, u, a + u >> 1, A <= B && A <= C ? a : B <= C ? u : c][t]; } }
+  for (let i = 0; i < w * h; i++) { const o = i * n, v = b[o]; px.set(kind === 6 ? b.subarray(o, o + 4) : kind === 2 ? [v, b[o + 1], b[o + 2], see && see[1] === v && see[3] === b[o + 1] && see[5] === b[o + 2] ? 0 : 255] : kind === 3 ? [pal[v * 3], pal[v * 3 + 1], pal[v * 3 + 2], see && v < see.length ? see[v] : 255] : [v, v, v, kind === 4 ? b[o + 1] : 255], i * 4); }
+  return { w, h, px };
+}
+export const thin = ({ S, px }) => { const k = S / 64; for (let y = 20 * k; y < 32 * k; y++) for (let x = 54 * k; x < 56 * k; x++) if (px[(y * S + x) * 4 + 3] > 25) return false; return true; };
+/* old skins are 64 x 32 and have one arm and one leg: the other side gets their mirror */
+export function modern(px) { const o = new Uint8Array(64 * 64 * 4); o.set(px); const flip = (sx, sy, dx, dy, w, h) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let q = 0; q < 4; q++) o[((dy + y) * 64 + dx + w - 1 - x) * 4 + q] = o[((sy + y) * 64 + sx + x) * 4 + q]; }; for (const [sx, dx, dy] of [[0, 16, 48], [40, 32, 48]]) { flip(sx + 4, 16, dx + 4, dy, 4, 4); flip(sx + 8, 16, dx + 8, dy, 4, 4); flip(sx, 20, dx + 8, dy + 4, 4, 12); flip(sx + 4, 20, dx + 4, dy + 4, 4, 12); flip(sx + 8, 20, dx, dy + 4, 4, 12); flip(sx + 12, 20, dx + 12, dy + 4, 4, 12); } return o; }
+/* a picture's pixels as a skin of 64 or 128, or why it isn't one */
+export function asSkin(w, h, px, slim) { if (w === 64 && h === 32) { px = modern(px); h = 64; } if (w !== h || ![64, 128, 256, 512, 1024].includes(w)) throw new Error('size'); let S = w; while (S > 128) { const n = S / 2, o = new Uint8Array(n * n * 4); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) for (let q = 0; q < 4; q++) o[(y * n + x) * 4 + q] = px[(y * 2 * S + x * 2) * 4 + q]; px = o; S = n; } let seen = 0; for (let i = 3; i < px.length; i += 4) if (px[i] > 25) seen++; if (seen < px.length / 40) throw new Error('empty'); const s = { S, px: new Uint8Array(px), slim: false }; s.slim = slim ?? thin(s); return s; }
+/* { png, slim } as kept, or null when it isn't one. A picture that can't be read gives null too */
+export const kept = o => o && typeof o === 'object' && typeof o.png === 'string' && DATA.test(o.png) ? { png: o.png, ...(typeof o.slim === 'boolean' ? { slim: o.slim } : {}) } : null;
+export function decode(o) { const k = kept(o); if (!k) return null; try { const p = readAny(Uint8Array.from(atob(k.png.slice(22)), c => c.charCodeAt(0))); return asSkin(p.w, p.h, p.px, k.slim); } catch { return null; } }
+/* and back: how a totem in the pack carries its character */
+export function encode(s) { const b = png(s.px, s.S, s.S, 4, 9); let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); return { png: 'data:image/png;base64,' + btoa(t), slim: s.slim }; }

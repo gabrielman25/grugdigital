@@ -79,12 +79,11 @@ var BED_SLOT = function (id) {
 };
 
 var CATS = [
-  { id: 'held', slug: 'held-items', name: 'Held items', by: 'swords, tools, totem, spyglass', accent: 'blue', icon: ['sword'], pattern: 'weapon', makers: [
+  { id: 'held', slug: 'held-items', name: 'Held items', by: 'swords, tools, spyglass', accent: 'blue', icon: ['sword'], pattern: 'weapon', makers: [
     // a finished maker. editor: where its built files are (src/minecraft/tool-maker/). editions: what it can make a pack for.
     // Its things are kept by the game item they replace ('tools/diamond_sword'), so a pack can hold several swords: slot, above
     { id: 'tools', slug: 'swords-and-tools', name: 'Swords and tools', act: ['Make a sword', 'or a pickaxe, axe, shovel, mace or hoe'], icon: ['sword', 'pickaxe'], ready: true, pic: ['tools.webp', 1120, 620, 'A bone shovel, a battle axe, a pink crystal sword, a pickaxe and a gold mace'], editor: '/static/pack-shack/tools/', editions: ['java'], slot: TOOL_SLOT, pieces: [
       ['sword', 'Sword', 'sword', 'Sword'], ['pickaxe', 'Pickaxe', 'pickaxe', 'Pickaxe'], ['axe', 'Axe', 'axe', 'Axe'], ['shovel', 'Shovel', 'shovel', 'Shovel'], ['mace', 'Mace', 'sledgehammer', 'Mace'], ['hoe', 'Hoe', 'sprout', 'Hoe']] },
-    { id: 'totem', slug: 'totem', name: 'Totem', icon: ['heart', 'recover'], pieces: [['totem', 'Totem', 'heart', 'Totem']] },
     { id: 'spyglass', slug: 'spyglass', name: 'Spyglass', icon: ['telescope'], pieces: [['spyglass', 'Spyglass', 'telescope', 'Spyglass']] }] },
 
   // a door of its own. Guns, bows and crossbows, all of our own shapes (src/minecraft/weapon-maker/). The game has one bow and one crossbow, so a pack holds one of each: weapons/bow and weapons/crossbow. Right from 1.20 on
@@ -100,9 +99,12 @@ var CATS = [
   { id: 'wand', slug: 'fire-wands', name: 'Flint and steel', by: 'yours replaces Minecraft\'s', accent: 'purple', icon: ['magic_wand'], pattern: 'flame', makers: [
     { id: 'wands', slug: 'wand-maker', name: 'Flint and steel', by: 'yours replaces Minecraft\'s', act: ['Make flint and steel', 'yours replaces Minecraft\'s'], icon: ['magic_wand'], ready: true, pic: ['wands.webp', 1120, 620, 'A candle staff, a dragon claw, a phoenix, a skull with a blue flame and a lotus'], editor: '/static/pack-shack/wands/', editions: ['java'], slot: function (id) { return id === 'flint_and_steel' ? { t: ['wand'], by: 'Flint and steel' } : null; }, pieces: [['wand', 'Flint and steel', 'magic_wand', 'Flint and steel']] }] },
 
-  // a door of its own too, or the swords would take one click more. The game has one compass and one clock, so a pack holds one of each: compasses/compass, compasses/clock. The recovery compass shares the compass's model.
+  // totems, compasses and clocks: one door for the two makers, so that the front page keeps its three rows of three. The address stays clocks/
+  // The game has one totem of undying, so a pack holds one: totem/totem (src/minecraft/totem-maker/). It is made of the visitor's own character, which it carries with it. Right from 1.20 on. As a game file it is boxes of our own
+  // The game has one compass and one clock, so a pack holds one of each: compasses/compass, compasses/clock. The recovery compass shares the compass's model.
   // Right from 1.20.1 on, and shapes of our own, 32 or 64 of them for one that turns (src/minecraft/compass-maker/). In the free pack only, no game files
-  { id: 'clock', slug: 'clocks', name: 'Compass and clock', by: 'they turn in 3D', accent: 'teal', icon: ['clock'], pattern: 'spiral', makers: [
+  { id: 'clock', slug: 'clocks', name: 'Totems and clocks', act: ['Make a totem', 'or a compass or a clock'], by: 'totems, compasses and clocks', accent: 'teal', icon: ['person_body', 'clock'], pattern: 'spiral', pic: ['totems-and-clocks.webp', 1120, 620, 'A golden idol made of a player, a cuckoo clock and a goldfish bowl with a compass'], makers: [
+    { id: 'totem', slug: 'totem-maker', name: 'Totems', by: 'you, as your own totem', act: ['Make a totem', 'of your own character'], icon: ['person_body'], ready: true, pic: ['totem.webp', 1120, 620, 'A snow globe, a golden idol and a jack in the box, each made of a player'], editor: '/static/pack-shack/totem/', editions: ['java'], slot: function (id) { return id === 'totem' ? { t: ['totem'], by: 'Totem of undying' } : null; }, pieces: [['totem', 'Totem', 'person_body', 'Totem']] },
     { id: 'compasses', slug: 'compass-and-clock-maker', name: 'Compass and clock', by: 'they turn in 3D', act: ['Make a compass', 'or a clock. They turn in 3D'], icon: ['clock'], ready: true, pic: ['compasses.webp', 1120, 620, 'A phone with a map and an arrow, a goldfish bowl, a cuckoo clock and a small world with a house'], editor: '/static/pack-shack/compasses/', editions: ['java'], slot: function (id) { return id === 'compass' || id === 'clock' ? { t: [id], by: id === 'clock' ? 'Clock' : 'Compass' } : null; }, pieces: [['compass', 'Compass', 'globe', 'Compass'], ['clock', 'Clock', 'clock', 'Clock']] }] },
 
   { id: 'worn', slug: 'worn', name: 'Worn', by: 'armor and the pumpkin view', accent: 'lime', icon: ['armor_chestplate'], pattern: 'metal', makers: [
