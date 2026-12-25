@@ -17,7 +17,7 @@ NOTICE = 'Not an official Minecraft product: not approved by or associated with 
 
 # id: (title, description). Minecraft's usage rules: its name says what a thing is for, it is never the name itself.
 WORDS = {
-    'front': ('Pack Shack: make your own resource pack for Minecraft', 'Make a resource pack for Minecraft in your browser. Make swords, tools, shields, pets and wolf armor, change them in 3D and download one free pack for Java.'),
+    'front': ('Pack Shack: make your own resource pack for Minecraft', 'Make a resource pack for Minecraft in your browser. Make swords, tools, shields, armor, pets and wolf armor, change them in 3D and download one free pack for Java.'),
     'held': ('Sword and tool makers for Minecraft packs', 'Make your own swords, pickaxes, axes, shovels, maces and hoes for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'shield': ('Shield makers for Minecraft packs', 'Make your own shield for a Minecraft resource pack, then add it to your pack. Free, in your browser.'),
     'worn': ('Armor and carved pumpkin makers for Minecraft packs', 'Make your own armor and carved pumpkin view for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
@@ -28,7 +28,7 @@ WORDS = {
     'shields': ('Custom shield maker for Minecraft', 'Make a custom shield for Minecraft Java: classic, police and SWAT, or road signs and scrap. Pick a finished one, change it in 3D, see it on your own skin and add it to your own free resource pack.'),
     'totem': ('Custom totem maker for Minecraft', 'Make a custom totem for Minecraft and add it to your own resource pack. Free, in your browser.'),
     'spyglass': ('Custom spyglass maker for Minecraft', 'Make a custom spyglass for Minecraft and add it to your own resource pack. Free, in your browser.'),
-    'armor': ('Custom armor maker for Minecraft', 'Make custom leather, iron, gold and diamond armor for Minecraft and add it to your own resource pack. Free, in your browser.'),
+    'armor': ('Custom armor and armor trim maker for Minecraft', 'Make custom armor for Minecraft Java: knights, samurai, wizards, space marines and more, from leather to netherite, and your own armor trims. Pick a finished set, change it in 3D, see it on your own skin and add it to your own free resource pack.'),
     'pumpkin': ('Custom carved pumpkin view maker for Minecraft', 'Change what you see through a carved pumpkin in Minecraft and add it to your own resource pack. Free, in your browser.'),
     'pets': ('Custom pet maker for Minecraft', 'Turn your pet wolf in Minecraft Java into a tiger, a fox, an axolotl or 23 other animals. Change it in 3D, add accessories and new cries, make cats, and add them to your own free resource pack.'),
     'wolf-armor': ('Custom wolf armor maker for Minecraft', 'Make custom wolf armor for Minecraft Java 1.20.5: eight designs in ten colors. See it on your pet in 3D and add it to your own free resource pack.'),
@@ -206,13 +206,13 @@ NOSCRIPT = '<noscript><p class="ps-notice">This page needs JavaScript.</p></nosc
 
 
 CATALOG = json.load(open(os.path.join(ROOT, 'src/minecraft/catalog/catalog.json'), encoding='utf-8'))   # the finished designs, by src/minecraft/catalog/make.mjs
-VIEWS = {'pets': [('pets', 'Wolf pets'), ('cats', 'Cats')]}   # a maker with more than one list: the name of each
+VIEWS = {'pets': [('pets', 'Wolf pets'), ('cats', 'Cats')], 'armor': [('armor', 'Armor'), ('trims', 'Armor trims')]}   # a maker with more than one list: the name of each
 
 
 DOTS = {'red': '#d3202c', 'orange': '#f07a1c', 'yellow': '#f8cf30', 'green': '#3fa34a', 'teal': '#25b3a6', 'blue': '#2f62e0', 'purple': '#7a35d8', 'pink': '#ff7fbd', 'brown': '#83502b', 'white': '#f8f8f6', 'gray': '#8c8f94', 'black': '#232124'}   # the asset studio's
-STYLES = {'tools': 'Styles', 'shields': 'Styles'}   # the second filter's name. The others': Patterns
+STYLES = {'tools': 'Styles', 'shields': 'Styles', 'armor': 'Materials'}   # the second filter's name. The others': Patterns
 SORTS = [('', 'Featured'), ('az', 'A to Z'), ('color', 'Color')]
-SEARCH = {'tools': 'Search for tools or tags', 'shields': 'Search for shields or tags', 'pets': 'Search for animals or tags', 'wolf-armor': 'Search for armor or tags'}
+SEARCH = {'tools': 'Search for tools or tags', 'shields': 'Search for shields or tags', 'pets': 'Search for animals or tags', 'wolf-armor': 'Search for armor or tags', 'armor': 'Search for armor or tags'}
 KIT = open(os.path.join(ROOT, 'src/brand/GrugDigital-BrandKit-v3.html'), encoding='utf-8').read()
 
 
@@ -223,7 +223,8 @@ def svg(n):
 
 # The card colors and the rule that hands them out are the asset studio's (asset-studio/studio.js, bold()), so both stores look alike. catalog.js has the same rule for a filtered list
 CARDS = ['#9BE338', '#FFC833', '#4FD8C4', '#FF8FC2', '#2F4BE0', '#6C00FF', '#EF5023', '#2C7D46', '#F4E6C8', '#BFD9F2']
-HELD = ('tools', 'shields')   # the lists whose things somebody holds
+HELD = ('tools', 'shields', 'armor', 'trims')   # the lists whose things somebody holds or wears
+FRESH = {'armor': 'armor', 'trims': 'armor'}   # the lists without an end: after the finished ones, the maker's fresh.js makes new ones for as long as somebody scrolls (catalog.js)
 WHO = dict(zip(CARDS, ['#3FA02A', '#F28A1C', '#1B94A6', '#D8408E', '#8CA0FF', '#B388FF', '#FFB04D', '#86C95B', '#DDA668', '#6D9EE0']))   # the one color of whoever holds the tool, on each of them (the same in catalog.js)
 
 # some cards stand in a landscape (the owner's call, December 24, 2026): { list: { id: [place, its average color] } }, the picture is static/pack-shack/land/<list>/<id>.webp. And whoever holds the thing there
@@ -318,7 +319,7 @@ def catalog(d, m):
         l = CATALOG[k]; items = featured(l); types, styles = dict(l['groups']), dict(l['styles'])
         tag = lambda t: styles.get(t) or t.replace('-', ' ').capitalize()
         chip = lambda t: f'<button type="button" data-filter="tag" data-value="{t}" aria-pressed="false">{tag(t)}</button>'
-        b += f'      <div class="ps-store" data-list="{k}"{" hidden" if i else ""}>\n        <aside class="ps-side" id="filters-{k}" aria-label="Filter results"><div><h2>Filter results</h2>{filters(k, l)}<button type="button" class="g-btn g-btn--primary ps-side-done" data-fold>Show <span data-count>{len(items)}</span></button></div></aside>\n        <div class="ps-results">\n'
+        b += f'      <div class="ps-store" data-list="{k}"{f' data-fresh="/static/pack-shack/{FRESH[k]}/fresh.js"' if k in FRESH else ""}{" hidden" if i else ""}>\n        <aside class="ps-side" id="filters-{k}" aria-label="Filter results"><div><h2>Filter results</h2>{filters(k, l)}<button type="button" class="g-btn g-btn--primary ps-side-done" data-fold>Show <span data-count>{len(items)}</span></button></div></aside>\n        <div class="ps-results">\n'
         b += f'          <div class="ps-top">{store_title(d, k, here, not i)}<span class="ps-count" aria-live="polite">(<span data-count>{len(items)}</span> <span data-word>results</span>)</span><a class="g-btn g-btn--sm" href="?make" data-resume hidden>Carry on with my last one{ic("arrow_right")}</a></div>\n'
         b += f'          <div class="ps-sortbar"><button type="button" class="ps-fold" data-fold aria-expanded="false" aria-controls="filters-{k}">{svg("filter")}Filter<span data-on></span></button>{svg("list_unordered")}<span class="ps-by">Sort by</span><div class="ps-sorts" role="group" aria-label="Sort by">' + ''.join(f'<button type="button" data-sort="{v}" aria-pressed="{"false" if v else "true"}">{n}</button>' for v, n in SORTS) + f'</div><button type="button" class="ps-mix" data-sort="mix" aria-pressed="false">{svg("dice")}Shuffle</button></div>\n'
         b += f'          <div class="ps-tagbar">{ic("tag")}<div class="ps-tagpick"><input type="text" placeholder="Select a tag..." aria-label="Select a tag, or type one" autocomplete="off" enterkeyhint="done">{svg("arrow_down")}<div class="ps-taglist" role="group" aria-label="All tags" hidden>' + ''.join(map(chip, sorted({t for it in l['items'] for t in it.get('tags', [])}, key=tag))) + '</div></div><div class="ps-tags" role="group" aria-label="Tags">' + ''.join(map(chip, l['suggest'])) + '</div><button type="button" class="ps-all" data-all-tags>View all tags</button></div>\n'
@@ -409,7 +410,7 @@ def forward(p):
 """
 
 
-OWN_SCREEN = ('shields',)   # a maker's page never scrolls: still.js and still.css see to that, unless the maker brings a one-screen layout of its own
+OWN_SCREEN = ('shields', 'armor')   # a maker's page never scrolls: still.js and still.css see to that, unless the maker brings a one-screen layout of its own
 
 
 def write():

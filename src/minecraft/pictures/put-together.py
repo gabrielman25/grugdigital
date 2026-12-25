@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts the models of animals.mjs, shields.mjs and tools.cjs together: python3 put-together.py <work folder>. Read README.md first.
+"""Puts the models of animals.mjs, shields.mjs, armor.mjs and tools.cjs together: python3 put-together.py <work folder>. Read README.md first.
 A picture whose models are not in the work folder is left as it is."""
 import glob, os, sys
 from PIL import Image, ImageFilter
@@ -46,3 +46,4 @@ make('pets.webp', 800, 460, ('zebra-black', 300, 170, 185, 0), ('redpanda-russet
 make('cats.webp', 800, 460, ('cat-calico', 240, 220, 160, 0), ('cat-siamese', 240, 585, 150, 0), ('cat-tabby', 265, 415, 320, 0))
 make('wolf-armor.webp', 800, 460, ('armor-fox', 375, 205, 225, 0), ('armor-tiger', 375, 585, 235, 0))
 make('shields.webp', 1120, 620, ('shield-fullstop', 480, 235, 318, 13), ('shield-breacher', 480, 885, 318, -13), ('shield-frostwall', 570, 560, 306, 0))
+make('armor.webp', 1120, 620, ('armor-crimsonshogun', 520, 215, 318, 0), ('armor-tigercomet', 520, 905, 318, 0), ('armor-plumduke', 590, 560, 306, 0))
