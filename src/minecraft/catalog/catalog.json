@@ -29325,5 +29325,10944 @@
     "hex": "#71747b"
    }
   ]
+ },
+ "weapons": {
+  "groups": [
+   [
+    "powder",
+    "Muskets and flintlocks"
+   ],
+   [
+    "frontier",
+    "Old West"
+   ],
+   [
+    "modern",
+    "Modern"
+   ],
+   [
+    "heavy",
+    "Heavy"
+   ],
+   [
+    "energy",
+    "Energy"
+   ],
+   [
+    "wonder",
+    "Wonder guns"
+   ],
+   [
+    "bow",
+    "Bows"
+   ],
+   [
+    "magic",
+    "Magic bows"
+   ],
+   [
+    "crossbow",
+    "Crossbows"
+   ]
+  ],
+  "styles": [
+   [
+    "for-bow",
+    "The bow"
+   ],
+   [
+    "for-crossbow",
+    "The crossbow"
+   ]
+  ],
+  "suggest": [
+   "gun",
+   "bow",
+   "crossbow",
+   "musket",
+   "revolver",
+   "rocket-launcher",
+   "blaster",
+   "dragon-gun"
+  ],
+  "items": [
+   {
+    "id": "redcoat",
+    "name": "Old Thunder",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "musket",
+     "bayonet"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "privateer",
+    "name": "Privateer",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "flintlock-pistol"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "homestead",
+    "name": "Homestead",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "double-barrel"
+    ],
+    "colors": [
+     "blue",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "dustwalker",
+    "name": "Dustwalker",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "revolver"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "ironwood",
+    "name": "Ironwood",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "lever-rifle"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "nightjar",
+    "name": "Nightjar",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pistol",
+     "silencer"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "farsight",
+    "name": "Long Look",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "bolt-rifle",
+     "scope",
+     "two-legs"
+    ],
+    "colors": [
+     "blue",
+     "black",
+     "brown"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "gatekeeper",
+    "name": "Gatekeeper",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pump-shotgun"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "sandstorm",
+    "name": "Dust Storm",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "field-rifle",
+     "camouflage"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "whirlwind",
+    "name": "Whirlwind",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "rotary-gun"
+    ],
+    "colors": [
+     "blue",
+     "black"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "groundshaker",
+    "name": "Groundshaker",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "rocket-launcher"
+    ],
+    "colors": [
+     "green",
+     "black",
+     "blue"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "polaris",
+    "name": "North Star",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "coil-gun",
+     "scope"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bulwark",
+    "name": "Bulwark",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "blaster"
+    ],
+    "colors": [
+     "green",
+     "black",
+     "teal"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "saturday",
+    "name": "Saturday Ray",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "ray-gun"
+    ],
+    "colors": [
+     "teal",
+     "yellow",
+     "gray"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "kettle",
+    "name": "Old Kettle",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "steam-gun"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "yellow"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "emberjaw",
+    "name": "Emberjaw",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "dragon-gun"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "yeoman",
+    "name": "Yeoman",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "longbow",
+     "feathers"
+    ],
+    "colors": [
+     "orange",
+     "brown"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "redhawk",
+    "name": "Red Kestrel",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "recurve-bow"
+    ],
+    "colors": [
+     "red",
+     "white",
+     "brown"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "trailhead",
+    "name": "Trailhead",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "compound-bow",
+     "camouflage"
+    ],
+    "colors": [
+     "orange",
+     "green",
+     "yellow"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "crane",
+    "name": "Red Crane",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "samurai-bow",
+     "tassel"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "moonleaf",
+    "name": "Moonleaf",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "elven-bow"
+    ],
+    "colors": [
+     "teal",
+     "white",
+     "yellow"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "wyrmspine",
+    "name": "Wyrmspine",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "dragon-bone-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "rime",
+    "name": "Rime",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "crystal-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "cinder",
+    "name": "Cinder",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "flame-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "yellow",
+     "orange",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "halflight",
+    "name": "Halflight",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "energy-bow"
+    ],
+    "colors": [
+     "purple",
+     "gray",
+     "black"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "seraph",
+    "name": "Seraph",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "winged-bow"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "mayflower",
+    "name": "Mayflower",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "living-bow"
+    ],
+    "colors": [
+     "pink",
+     "brown"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "watcher",
+    "name": "Watchful Eye",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "horn-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "purple",
+     "black",
+     "gray"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "huntsman",
+    "name": "Huntsman",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow"
+    ],
+    "colors": [
+     "white",
+     "brown",
+     "gray"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "siege",
+    "name": "Siegebreaker",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arbalest"
+    ],
+    "colors": [
+     "white",
+     "brown",
+     "gray"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "stormbox",
+    "name": "Stormbox",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "repeating-crossbow",
+     "tassel"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "blackpine",
+    "name": "Blackpine",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "hunting-crossbow",
+     "scope"
+    ],
+    "colors": [
+     "green",
+     "black",
+     "gray"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "drake",
+    "name": "Drake",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "dragon-crossbow"
+    ],
+    "colors": [
+     "green",
+     "orange",
+     "brown"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "arcline",
+    "name": "Arcline",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arc-crossbow"
+    ],
+    "colors": [
+     "teal",
+     "gray",
+     "black"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "burgundy",
+    "name": "Burgundy",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "matchlock"
+    ],
+    "colors": [
+     "red",
+     "yellow",
+     "black"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "goldrush",
+    "name": "Gold Rush",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pepperbox"
+    ],
+    "colors": [
+     "yellow",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "tinsailor",
+    "name": "Tin Sailor",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "hand-cannon"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "red"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "tindrummer",
+    "name": "Tin Drummer",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "drum-gun"
+    ],
+    "colors": [
+     "white",
+     "gray"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "sandflea",
+    "name": "Sand Flea",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "compact-gun"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "gray"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "adder",
+    "name": "Adder",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "short-rifle",
+     "scope",
+     "lamp"
+    ],
+    "colors": [
+     "black",
+     "gray"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bluewhale",
+    "name": "Blue Whale",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "shell-launcher"
+    ],
+    "colors": [
+     "blue",
+     "black",
+     "brown"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "sandbarrel",
+    "name": "Sand Barrel",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "drum-launcher",
+     "scope"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "longblizzard",
+    "name": "Long Blizzard",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "belt-gun",
+     "two-legs",
+     "camouflage"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "oldcaptain",
+    "name": "Old Captain",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "harpoon-gun"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "yellow"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "blueblaze",
+    "name": "Blue Blaze",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "fire-thrower",
+     "camouflage"
+    ],
+    "colors": [
+     "blue",
+     "gray",
+     "red"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "stormclaw",
+    "name": "Storm Claw",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "claw-caster",
+     "camouflage"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "honeyprism",
+    "name": "Honey Prism",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "prism-rifle"
+    ],
+    "colors": [
+     "yellow",
+     "blue",
+     "red"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bluespark",
+    "name": "Blue Spark",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "lightning-gun"
+    ],
+    "colors": [
+     "red",
+     "blue",
+     "yellow"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "poolparty",
+    "name": "Pool Party",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "water-blaster"
+    ],
+    "colors": [
+     "blue",
+     "red"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "redcarnival",
+    "name": "Red Carnival",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "gumball-gun"
+    ],
+    "colors": [
+     "red",
+     "yellow",
+     "black"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "skybones",
+    "name": "Sky Bones",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "bone-gun"
+    ],
+    "colors": [
+     "blue",
+     "brown"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "midnightshark",
+    "name": "Midnight Shark",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "shark-gun"
+    ],
+    "colors": [
+     "purple",
+     "black"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "citrinegeode",
+    "name": "Citrine Geode",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "geode-gun"
+    ],
+    "colors": [
+     "yellow",
+     "orange",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "midnightclock",
+    "name": "Midnight Clock",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "clockwork-bow",
+     "beads"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "springharp",
+    "name": "Spring Harp",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "harp-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "green",
+     "white",
+     "brown"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "firstdate",
+    "name": "First Date",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "heart-bow",
+     "beads"
+    ],
+    "colors": [
+     "pink",
+     "yellow",
+     "gray"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "greenmoon",
+    "name": "Green Moon",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "moon-bow"
+    ],
+    "colors": [
+     "green",
+     "gray",
+     "teal"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "roseedge",
+    "name": "Rose Edge",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "blade-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "redvipers",
+    "name": "Red Vipers",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "serpent-bow"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "whitewidow",
+    "name": "Pale Weaver",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "spider-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "red"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "bluereef",
+    "name": "Blue Reef",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "coral-bow",
+     "glowing-string",
+     "beads"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "littleshadow",
+    "name": "Little Shadow",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "hand-crossbow"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "goldentwins",
+    "name": "Golden Twins",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "double-crossbow",
+     "feathers"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "castlewall",
+    "name": "Castle Wall",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "ballista"
+    ],
+    "colors": [
+     "black",
+     "brown"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "yellowtoy",
+    "name": "Yellow Toy",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "wind-up-crossbow",
+     "scope",
+     "beads"
+    ],
+    "colors": [
+     "yellow",
+     "gray"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "mossbat",
+    "name": "Moss Bat",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "bat-crossbow",
+     "glowing-string"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "orchidmantis",
+    "name": "Orchid Mantis",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "mantis-crossbow"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "corsair",
+    "name": "Corsair",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "musket"
+    ],
+    "colors": [
+     "yellow",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "twinfang",
+    "name": "Twin Fang",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "flintlock-pistol",
+     "two-barrels"
+    ],
+    "colors": [
+     "yellow",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "stagecoach",
+    "name": "Stagecoach",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "double-barrel"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "glaciersix",
+    "name": "Glacier Six",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "revolver"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "gray"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "rosetrail",
+    "name": "Rose Trail",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "lever-rifle",
+     "scope"
+    ],
+    "colors": [
+     "red",
+     "gray",
+     "brown"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "whiteferret",
+    "name": "White Ferret",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pistol",
+     "silencer",
+     "camouflage"
+    ],
+    "colors": [
+     "white",
+     "gray"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "rustvalley",
+    "name": "Rust Valley",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "bolt-rifle",
+     "scope",
+     "two-legs",
+     "camouflage"
+    ],
+    "colors": [
+     "orange",
+     "gray",
+     "yellow"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "plumpudding",
+    "name": "Plum Pudding",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pump-shotgun",
+     "two-barrels"
+    ],
+    "colors": [
+     "purple",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "toad",
+    "name": "Toad",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "field-rifle",
+     "lamp"
+    ],
+    "colors": [
+     "green",
+     "black",
+     "blue"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "harborstorm",
+    "name": "Harbor Storm",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "rotary-gun",
+     "camouflage"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "roadworks",
+    "name": "Road Works",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "rocket-launcher",
+     "camouflage"
+    ],
+    "colors": [
+     "green",
+     "black",
+     "gray"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "nightfrog",
+    "name": "Night Frog",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "coil-gun",
+     "scope"
+    ],
+    "colors": [
+     "green",
+     "black"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "emberguard",
+    "name": "Ember Guard",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "blaster",
+     "camouflage"
+    ],
+    "colors": [
+     "red",
+     "gray",
+     "pink"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "grapecomet",
+    "name": "Grape Comet",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "ray-gun"
+    ],
+    "colors": [
+     "purple",
+     "gray"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "purplekettle",
+    "name": "Purple Kettle",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "steam-gun",
+     "scope"
+    ],
+    "colors": [
+     "purple",
+     "gray",
+     "black"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "sapphirewyrm",
+    "name": "Sapphire Wyrm",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "dragon-gun"
+    ],
+    "colors": [
+     "blue",
+     "yellow",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bluedrop",
+    "name": "Blue Drop",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "longbow"
+    ],
+    "colors": [
+     "orange",
+     "brown",
+     "white"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "bluehawk",
+    "name": "Blue Hawk",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "recurve-bow"
+    ],
+    "colors": [
+     "blue",
+     "white",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "bluewheel",
+    "name": "Blue Wheel",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "compound-bow"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "cherryblossom",
+    "name": "Cherry Blossom",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "samurai-bow"
+    ],
+    "colors": [
+     "pink",
+     "red"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "riverelf",
+    "name": "River Elf",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "elven-bow",
+     "feathers"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "redfossil",
+    "name": "Red Fossil",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "dragon-bone-bow",
+     "glowing-string",
+     "feathers"
+    ],
+    "colors": [
+     "pink",
+     "black",
+     "gray"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "amethystbloom",
+    "name": "Amethyst Bloom",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "crystal-bow",
+     "glowing-string",
+     "tassel"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "goblinfire",
+    "name": "Goblin Fire",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "flame-bow"
+    ],
+    "colors": [
+     "green",
+     "black",
+     "brown"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "nightsignal",
+    "name": "Night Signal",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "energy-bow"
+    ],
+    "colors": [
+     "purple",
+     "black",
+     "gray"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "raven",
+    "name": "Night Raven",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "winged-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "black",
+     "red"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "violetgarden",
+    "name": "Violet Garden",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "living-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "purple",
+     "white",
+     "gray"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "goldeneye",
+    "name": "Gilded Eye",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "horn-bow"
+    ],
+    "colors": [
+     "yellow",
+     "purple",
+     "gray"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "thornwood",
+    "name": "Thornwood",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "feathers"
+    ],
+    "colors": [
+     "black",
+     "brown"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "irongate",
+    "name": "Iron Gate",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arbalest"
+    ],
+    "colors": [
+     "blue",
+     "black",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "copperbox",
+    "name": "Copper Box",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "repeating-crossbow"
+    ],
+    "colors": [
+     "orange",
+     "gray",
+     "white"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "coralhunter",
+    "name": "Coral Hunter",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "hunting-crossbow",
+     "scope",
+     "camouflage"
+    ],
+    "colors": [
+     "green",
+     "red",
+     "yellow"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "reddrake",
+    "name": "Red Drake",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "dragon-crossbow",
+     "glowing-string"
+    ],
+    "colors": [
+     "red",
+     "brown"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "lagoonarc",
+    "name": "Lagoon Arc",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arc-crossbow",
+     "scope"
+    ],
+    "colors": [
+     "teal",
+     "black",
+     "gray"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "greywick",
+    "name": "Grey Wick",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "matchlock"
+    ],
+    "colors": [
+     "white",
+     "gray"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "greypepper",
+    "name": "Grey Pepper",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pepperbox"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "black"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "littleadmiral",
+    "name": "Little Admiral",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "hand-cannon"
+    ],
+    "colors": [
+     "yellow",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "rosie",
+    "name": "Rosie",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "drum-gun"
+    ],
+    "colors": [
+     "red",
+     "black"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "flamingo",
+    "name": "Flamingo",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "compact-gun",
+     "silencer",
+     "lamp"
+    ],
+    "colors": [
+     "red",
+     "black",
+     "blue"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "whitewillow",
+    "name": "White Willow",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "short-rifle",
+     "silencer",
+     "lamp"
+    ],
+    "colors": [
+     "green",
+     "gray"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "brassband",
+    "name": "Brass Band",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "shell-launcher",
+     "camouflage"
+    ],
+    "colors": [
+     "yellow",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "blueberrypie",
+    "name": "Blueberry Pie",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "drum-launcher",
+     "scope"
+    ],
+    "colors": [
+     "blue",
+     "purple"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "rooster",
+    "name": "Rooster",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "belt-gun"
+    ],
+    "colors": [
+     "orange",
+     "brown",
+     "black"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "seabreeze",
+    "name": "Sea Breeze",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "harpoon-gun"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "yellow"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "firedrill",
+    "name": "Fire Drill",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "fire-thrower",
+     "camouflage"
+    ],
+    "colors": [
+     "red",
+     "black",
+     "gray"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "orchidclaw",
+    "name": "Orchid Claw",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "claw-caster"
+    ],
+    "colors": [
+     "purple",
+     "gray"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "springrain",
+    "name": "Spring Rain",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "prism-rifle",
+     "scope"
+    ],
+    "colors": [
+     "blue",
+     "green"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "nightlaboratory",
+    "name": "Night Laboratory",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "lightning-gun"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "snowcone",
+    "name": "Snow Cone",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "water-blaster"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "blue"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "seasalttaffy",
+    "name": "Sea Salt Taffy",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "gumball-gun"
+    ],
+    "colors": [
+     "teal",
+     "red",
+     "brown"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "redgrin",
+    "name": "Red Grin",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "bone-gun"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "red"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "swampshark",
+    "name": "Swamp Shark",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "shark-gun",
+     "scope"
+    ],
+    "colors": [
+     "green",
+     "gray",
+     "brown"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "sapphiregeode",
+    "name": "Sapphire Geode",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "geode-gun"
+    ],
+    "colors": [
+     "blue",
+     "red",
+     "white"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "goldenclock",
+    "name": "Golden Clock",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "clockwork-bow"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "rainharp",
+    "name": "Rain Harp",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "harp-bow",
+     "tassel"
+    ],
+    "colors": [
+     "teal",
+     "gray"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "vanillaheart",
+    "name": "Vanilla Heart",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "heart-bow"
+    ],
+    "colors": [
+     "yellow",
+     "orange",
+     "white"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "aurora",
+    "name": "Aurora",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "moon-bow",
+     "glowing-string",
+     "beads"
+    ],
+    "colors": [
+     "orange",
+     "black",
+     "blue"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "iceedge",
+    "name": "Ice Edge",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "blade-bow"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "red"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "icevipers",
+    "name": "Ice Vipers",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "serpent-bow",
+     "glowing-string",
+     "beads"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "gray"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "tigerspider",
+    "name": "Tiger Spider",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "spider-bow"
+    ],
+    "colors": [
+     "orange",
+     "black"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "orangereef",
+    "name": "Orange Reef",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "coral-bow"
+    ],
+    "colors": [
+     "orange",
+     "pink"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "littlesparrow",
+    "name": "Little Sparrow",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "hand-crossbow",
+     "tassel"
+    ],
+    "colors": [
+     "blue",
+     "brown"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "harbortwins",
+    "name": "Harbor Twins",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "double-crossbow"
+    ],
+    "colors": [
+     "blue",
+     "black",
+     "brown"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "firetower",
+    "name": "Fire Tower",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "ballista",
+     "tassel"
+    ],
+    "colors": [
+     "white",
+     "gray"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "redtoy",
+    "name": "Red Toy",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "wind-up-crossbow"
+    ],
+    "colors": [
+     "red",
+     "yellow",
+     "gray"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "vampirebat",
+    "name": "Vampire Bat",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "bat-crossbow"
+    ],
+    "colors": [
+     "red",
+     "brown"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "leafmantis",
+    "name": "Leaf Mantis",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "mantis-crossbow",
+     "glowing-string"
+    ],
+    "colors": [
+     "green",
+     "orange",
+     "yellow"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "marksman",
+    "name": "Long Winter",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "musket",
+     "scope"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "brown"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "twinsuns",
+    "name": "Twin Suns",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "flintlock-pistol",
+     "two-barrels"
+    ],
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "greywolf",
+    "name": "Grey Wolf",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "double-barrel"
+    ],
+    "colors": [
+     "white",
+     "gray"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "marshal",
+    "name": "Town Marshal",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "revolver"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "goldcreek",
+    "name": "Gold Creek",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "lever-rifle"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "sunflower",
+    "name": "Sunflower",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pistol"
+    ],
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "icefisher",
+    "name": "Ice Fisher",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "bolt-rifle",
+     "silencer"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "yellow"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bankholiday",
+    "name": "Bank Holiday",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pump-shotgun",
+     "two-barrels",
+     "camouflage"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "raceday",
+    "name": "Race Day",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "field-rifle",
+     "camouflage"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "red"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "honeyswarm",
+    "name": "Honey Swarm",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "rotary-gun",
+     "camouflage"
+    ],
+    "colors": [
+     "yellow",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "sanddolphin",
+    "name": "Sand Dolphin",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "rocket-launcher"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "coralvolt",
+    "name": "Coral Volt",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "coil-gun"
+    ],
+    "colors": [
+     "red",
+     "gray",
+     "teal"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "mossguard",
+    "name": "Moss Guard",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "blaster",
+     "scope"
+    ],
+    "colors": [
+     "pink",
+     "black",
+     "green"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "ketchupandmustard",
+    "name": "Ketchup and Mustard",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "ray-gun"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "rosekettle",
+    "name": "Rose Kettle",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "steam-gun"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "red"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "scarletwyrm",
+    "name": "Scarlet Wyrm",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "dragon-gun"
+    ],
+    "colors": [
+     "red",
+     "yellow",
+     "purple"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "whitefeather",
+    "name": "White Feather",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "longbow",
+     "feathers"
+    ],
+    "colors": [
+     "red",
+     "brown"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "whitehawk",
+    "name": "White Hawk",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "recurve-bow",
+     "feathers"
+    ],
+    "colors": [
+     "orange",
+     "gray",
+     "brown"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "salmonwheel",
+    "name": "Salmon Wheel",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "compound-bow",
+     "camouflage"
+    ],
+    "colors": [
+     "white",
+     "black",
+     "red"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "wisteria",
+    "name": "Wisteria",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "samurai-bow",
+     "tassel"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "twilightelf",
+    "name": "Twilight Elf",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "elven-bow",
+     "glowing-string",
+     "beads"
+    ],
+    "colors": [
+     "purple",
+     "black",
+     "yellow"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "swampfossil",
+    "name": "Swamp Fossil",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "dragon-bone-bow",
+     "beads"
+    ],
+    "colors": [
+     "green",
+     "black"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "rubybloom",
+    "name": "Ruby Bloom",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "crystal-bow",
+     "glowing-string",
+     "beads"
+    ],
+    "colors": [
+     "pink",
+     "gray",
+     "black"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "hearthfire",
+    "name": "Hearth Fire",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "flame-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "yellow",
+     "orange",
+     "teal"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "whitesignal",
+    "name": "White Signal",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "energy-bow"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "mintdove",
+    "name": "Mint Dove",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "winged-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "green",
+     "black",
+     "gray"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "blackgarden",
+    "name": "Black Garden",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "living-bow",
+     "beads"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "azureeye",
+    "name": "Azure Eye",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "horn-bow",
+     "tassel"
+    ],
+    "colors": [
+     "blue",
+     "gray",
+     "red"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "kingscrossbow",
+    "name": "Kings Crossbow",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "feathers"
+    ],
+    "colors": [
+     "yellow",
+     "black",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "violetgate",
+    "name": "Violet Gate",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arbalest"
+    ],
+    "colors": [
+     "purple",
+     "black",
+     "yellow"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "violetbox",
+    "name": "Violet Box",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "repeating-crossbow",
+     "tassel"
+    ],
+    "colors": [
+     "yellow",
+     "black",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "foxhunter",
+    "name": "Fox Hunter",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "hunting-crossbow"
+    ],
+    "colors": [
+     "red",
+     "brown",
+     "gray"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "stormdrake",
+    "name": "Storm Drake",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "dragon-crossbow"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "violetarc",
+    "name": "Violet Arc",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arc-crossbow"
+    ],
+    "colors": [
+     "purple",
+     "black"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "goldenwick",
+    "name": "Golden Wick",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "matchlock"
+    ],
+    "colors": [
+     "yellow",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "rosepepper",
+    "name": "Rose Pepper",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pepperbox"
+    ],
+    "colors": [
+     "red",
+     "gray",
+     "brown"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "jadethunder",
+    "name": "Jade Thunder",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "hand-cannon"
+    ],
+    "colors": [
+     "green",
+     "gray",
+     "black"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "purplejazz",
+    "name": "Purple Jazz",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "drum-gun"
+    ],
+    "colors": [
+     "purple",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "crab",
+    "name": "Crab",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "compact-gun",
+     "lamp",
+     "camouflage"
+    ],
+    "colors": [
+     "orange",
+     "brown",
+     "red"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "autumnleaf",
+    "name": "Autumn Leaf",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "short-rifle",
+     "lamp",
+     "camouflage"
+    ],
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bigcherry",
+    "name": "Big Cherry",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "shell-launcher",
+     "camouflage"
+    ],
+    "colors": [
+     "red",
+     "gray",
+     "black"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "rustbarrel",
+    "name": "Rust Barrel",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "drum-launcher"
+    ],
+    "colors": [
+     "orange",
+     "brown",
+     "black"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "purplethunder",
+    "name": "Purple Thunder",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "belt-gun",
+     "two-legs"
+    ],
+    "colors": [
+     "purple",
+     "black",
+     "blue"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "whalesong",
+    "name": "Whale Song",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "harpoon-gun",
+     "scope"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "yellow"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "hotmustard",
+    "name": "Hot Mustard",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "fire-thrower"
+    ],
+    "colors": [
+     "yellow",
+     "red",
+     "green"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "cinderclaw",
+    "name": "Cinder Claw",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "claw-caster",
+     "camouflage"
+    ],
+    "colors": [
+     "red",
+     "black",
+     "gray"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "rosewindow",
+    "name": "Rose Window",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "prism-rifle"
+    ],
+    "colors": [
+     "red",
+     "gray"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "greenlaboratory",
+    "name": "Green Laboratory",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "lightning-gun"
+    ],
+    "colors": [
+     "blue",
+     "green",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "grapesplash",
+    "name": "Grape Splash",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "water-blaster"
+    ],
+    "colors": [
+     "purple",
+     "black",
+     "green"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "violetcandy",
+    "name": "Violet Candy",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "gumball-gun"
+    ],
+    "colors": [
+     "purple",
+     "gray",
+     "black"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "purplegrin",
+    "name": "Purple Grin",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "bone-gun"
+    ],
+    "colors": [
+     "purple",
+     "blue"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "lemonshark",
+    "name": "Lemon Shark",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "shark-gun",
+     "lamp"
+    ],
+    "colors": [
+     "yellow",
+     "orange",
+     "red"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "amethystgeode",
+    "name": "Amethyst Geode",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "geode-gun"
+    ],
+    "colors": [
+     "purple",
+     "yellow",
+     "black"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "forestclock",
+    "name": "Forest Clock",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "clockwork-bow",
+     "tassel"
+    ],
+    "colors": [
+     "green",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "sunriseharp",
+    "name": "Sunrise Harp",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "harp-bow",
+     "glowing-string",
+     "tassel"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "white"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "cloverheart",
+    "name": "Clover Heart",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "heart-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "green",
+     "gray",
+     "purple"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "bloodmoon",
+    "name": "Blood Moon",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "moon-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "nightedge",
+    "name": "Night Edge",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "blade-bow"
+    ],
+    "colors": [
+     "yellow",
+     "black",
+     "green"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "junglevipers",
+    "name": "Jungle Vipers",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "serpent-bow",
+     "beads"
+    ],
+    "colors": [
+     "green",
+     "yellow"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "junglespider",
+    "name": "Jungle Spider",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "spider-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "green",
+     "teal",
+     "blue"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "seaweedshell",
+    "name": "Seaweed Shell",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "coral-bow"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "green"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "littlefinch",
+    "name": "Little Finch",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "hand-crossbow",
+     "tassel"
+    ],
+    "colors": [
+     "green",
+     "white",
+     "brown"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "frosttwins",
+    "name": "Frost Twins",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "double-crossbow",
+     "feathers"
+    ],
+    "colors": [
+     "teal",
+     "gray",
+     "brown"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "redtower",
+    "name": "Red Tower",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "ballista",
+     "tassel"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bluetoy",
+    "name": "Blue Toy",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "wind-up-crossbow",
+     "beads"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bluebat",
+    "name": "Blue Bat",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "bat-crossbow",
+     "glowing-string"
+    ],
+    "colors": [
+     "blue",
+     "orange",
+     "white"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "sandmantis",
+    "name": "Sand Mantis",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "mantis-crossbow",
+     "glowing-string"
+    ],
+    "colors": [
+     "yellow",
+     "blue"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "forestranger",
+    "name": "Forest Ranger",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "musket",
+     "scope"
+    ],
+    "colors": [
+     "green",
+     "gray",
+     "brown"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "redrover",
+    "name": "Red Rover",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "flintlock-pistol",
+     "two-barrels"
+    ],
+    "colors": [
+     "red",
+     "yellow",
+     "white"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "blueheron",
+    "name": "Blue Heron",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "double-barrel"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "yellow"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "redcanyon",
+    "name": "Red Canyon",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "revolver"
+    ],
+    "colors": [
+     "red",
+     "yellow",
+     "black"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "blueribbon",
+    "name": "Blue Ribbon",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "lever-rifle",
+     "scope"
+    ],
+    "colors": [
+     "blue",
+     "yellow",
+     "white"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "punchbowl",
+    "name": "Punch Bowl",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pistol",
+     "silencer",
+     "camouflage"
+    ],
+    "colors": [
+     "purple",
+     "red",
+     "black"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "whiteout",
+    "name": "Whiteout",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "bolt-rifle",
+     "silencer",
+     "scope",
+     "camouflage"
+    ],
+    "colors": [
+     "white",
+     "gray"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "greendoor",
+    "name": "Green Door",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pump-shotgun"
+    ],
+    "colors": [
+     "green",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "violetshade",
+    "name": "Violet Shade",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "field-rifle",
+     "silencer",
+     "lamp"
+    ],
+    "colors": [
+     "black",
+     "gray",
+     "purple"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "copperhead",
+    "name": "Copper Rattle",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "rotary-gun"
+    ],
+    "colors": [
+     "red",
+     "black",
+     "orange"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "frozenlake",
+    "name": "Frozen Lake",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "rocket-launcher",
+     "camouflage"
+    ],
+    "colors": [
+     "blue",
+     "gray",
+     "green"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "purplevolt",
+    "name": "Purple Volt",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "coil-gun",
+     "scope"
+    ],
+    "colors": [
+     "purple",
+     "gray"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "plumguard",
+    "name": "Plum Guard",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "blaster"
+    ],
+    "colors": [
+     "purple",
+     "blue"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "strawberrymilk",
+    "name": "Strawberry Milk",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "ray-gun"
+    ],
+    "colors": [
+     "red",
+     "gray"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "greenkettle",
+    "name": "Green Kettle",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "steam-gun"
+    ],
+    "colors": [
+     "green",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "duskwyrm",
+    "name": "Dusk Wyrm",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "dragon-gun"
+    ],
+    "colors": [
+     "purple",
+     "gray",
+     "green"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "birchhunter",
+    "name": "Birch Hunter",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "longbow",
+     "feathers"
+    ],
+    "colors": [
+     "yellow",
+     "white",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "violethawk",
+    "name": "Violet Hawk",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "recurve-bow",
+     "tassel"
+    ],
+    "colors": [
+     "purple",
+     "white",
+     "brown"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "forestwheel",
+    "name": "Forest Wheel",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "compound-bow"
+    ],
+    "colors": [
+     "teal",
+     "green",
+     "yellow"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "greenbamboo",
+    "name": "Green Bamboo",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "samurai-bow",
+     "tassel"
+    ],
+    "colors": [
+     "green",
+     "orange",
+     "yellow"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "blossomelf",
+    "name": "Blossom Elf",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "elven-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "white",
+     "brown",
+     "red"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "amberfossil",
+    "name": "Amber Fossil",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "dragon-bone-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "yellow",
+     "red",
+     "orange"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "emeraldbloom",
+    "name": "Emerald Bloom",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "crystal-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "green",
+     "black"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "soulfire",
+    "name": "Spirit Fire",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "flame-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "coralsignal",
+    "name": "Coral Signal",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "energy-bow"
+    ],
+    "colors": [
+     "teal",
+     "red",
+     "gray"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "monarch",
+    "name": "Monarch",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "winged-bow"
+    ],
+    "colors": [
+     "orange",
+     "gray",
+     "purple"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "rosegarden",
+    "name": "Rose Garden",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "living-bow",
+     "feathers"
+    ],
+    "colors": [
+     "red",
+     "gray"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "demoneye",
+    "name": "Demon Eye",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "horn-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "red",
+     "black",
+     "yellow"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "lakehunter",
+    "name": "Lake Hunter",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "feathers"
+    ],
+    "colors": [
+     "teal",
+     "gray",
+     "brown"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "redgate",
+    "name": "Red Gate",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arbalest"
+    ],
+    "colors": [
+     "red",
+     "brown",
+     "yellow"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "forestbox",
+    "name": "Forest Box",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "repeating-crossbow",
+     "tassel"
+    ],
+    "colors": [
+     "white",
+     "brown",
+     "blue"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "harborhunter",
+    "name": "Harbor Hunter",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "hunting-crossbow",
+     "scope"
+    ],
+    "colors": [
+     "yellow",
+     "blue",
+     "green"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "icedrake",
+    "name": "Ice Drake",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "dragon-crossbow",
+     "glowing-string"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "purple"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "snowarc",
+    "name": "Snow Arc",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arc-crossbow"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "iceharbor",
+    "name": "Ice Harbor",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "matchlock",
+     "two-legs"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "yellow"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "honeycomb",
+    "name": "Honeycomb",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pepperbox"
+    ],
+    "colors": [
+     "yellow",
+     "orange",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "goldenboom",
+    "name": "Golden Boom",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "hand-cannon"
+    ],
+    "colors": [
+     "yellow",
+     "orange",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "emeraldalley",
+    "name": "Emerald Alley",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "drum-gun"
+    ],
+    "colors": [
+     "green",
+     "yellow",
+     "black"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "icecube",
+    "name": "Ice Cube",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "compact-gun",
+     "lamp"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "blue"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "coralreef",
+    "name": "Coral Reef",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "short-rifle",
+     "silencer",
+     "scope",
+     "camouflage"
+    ],
+    "colors": [
+     "red",
+     "brown",
+     "blue"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "frogprince",
+    "name": "Frog Prince",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "shell-launcher"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "yellow"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "plumcarousel",
+    "name": "Plum Carousel",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "drum-launcher"
+    ],
+    "colors": [
+     "purple",
+     "brown",
+     "gray"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "nightwatchman",
+    "name": "Night Watchman",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "belt-gun",
+     "two-legs",
+     "camouflage"
+    ],
+    "colors": [
+     "blue",
+     "black",
+     "yellow"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "coldcurrent",
+    "name": "Cold Current",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "harpoon-gun"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "black"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "gasstation",
+    "name": "Gas Station",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "fire-thrower"
+    ],
+    "colors": [
+     "blue",
+     "green",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "toxicclaw",
+    "name": "Toxic Claw",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "claw-caster"
+    ],
+    "colors": [
+     "green",
+     "black"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "iceprism",
+    "name": "Ice Prism",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "prism-rifle"
+    ],
+    "colors": [
+     "blue",
+     "gray",
+     "purple"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "purplestorm",
+    "name": "Purple Storm",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "lightning-gun"
+    ],
+    "colors": [
+     "purple",
+     "orange",
+     "brown"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bubblegumsplash",
+    "name": "Bubblegum Splash",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "water-blaster"
+    ],
+    "colors": [
+     "pink",
+     "purple",
+     "black"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "blueberrycandy",
+    "name": "Blueberry Candy",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "gumball-gun"
+    ],
+    "colors": [
+     "blue",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "junglebones",
+    "name": "Jungle Bones",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "bone-gun"
+    ],
+    "colors": [
+     "teal",
+     "orange",
+     "green"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "angryshark",
+    "name": "Angry Shark",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "shark-gun",
+     "lamp",
+     "scope"
+    ],
+    "colors": [
+     "red",
+     "black",
+     "green"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "rubygeode",
+    "name": "Ruby Geode",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "geode-gun"
+    ],
+    "colors": [
+     "red",
+     "gray",
+     "black"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "harborclock",
+    "name": "Harbor Clock",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "clockwork-bow"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "roseharp",
+    "name": "Rose Harp",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "harp-bow"
+    ],
+    "colors": [
+     "pink",
+     "brown",
+     "white"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "truelove",
+    "name": "True Love",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "heart-bow"
+    ],
+    "colors": [
+     "red",
+     "yellow",
+     "green"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "pinkmoon",
+    "name": "Pink Moon",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "moon-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "pink",
+     "orange"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "duskedge",
+    "name": "Dusk Edge",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "blade-bow",
+     "tassel"
+    ],
+    "colors": [
+     "blue",
+     "yellow",
+     "purple"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "seasnakes",
+    "name": "Sea Snakes",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "serpent-bow"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "purpleweaver",
+    "name": "Purple Weaver",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "spider-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "violetreef",
+    "name": "Violet Reef",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "coral-bow",
+     "beads"
+    ],
+    "colors": [
+     "purple",
+     "blue"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "littlerobin",
+    "name": "Little Robin",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "hand-crossbow",
+     "feathers"
+    ],
+    "colors": [
+     "white",
+     "brown",
+     "gray"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "redtwins",
+    "name": "Red Twins",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "double-crossbow"
+    ],
+    "colors": [
+     "black",
+     "white",
+     "brown"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "greentower",
+    "name": "Green Tower",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "ballista"
+    ],
+    "colors": [
+     "green",
+     "white",
+     "brown"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "whitetoy",
+    "name": "White Toy",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "wind-up-crossbow"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "blue"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "snowbat",
+    "name": "Snow Bat",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "bat-crossbow"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "gray"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "icemantis",
+    "name": "Ice Mantis",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "mantis-crossbow"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "red"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "whitecaptain",
+    "name": "White Captain",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "musket",
+     "bayonet",
+     "scope"
+    ],
+    "colors": [
+     "white",
+     "gray"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "roseduelist",
+    "name": "Rose Duelist",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "flintlock-pistol"
+    ],
+    "colors": [
+     "red",
+     "gray",
+     "brown"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "redfox",
+    "name": "Red Fox",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "double-barrel"
+    ],
+    "colors": [
+     "red",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "silverdollar",
+    "name": "Silver Dollar",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "revolver"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "brown"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "pineridge",
+    "name": "Pine Ridge",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "lever-rifle",
+     "scope"
+    ],
+    "colors": [
+     "green",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "lavender",
+    "name": "Lavender",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pistol",
+     "silencer"
+    ],
+    "colors": [
+     "purple",
+     "gray"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "redridge",
+    "name": "Red Ridge",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "bolt-rifle",
+     "scope",
+     "two-legs"
+    ],
+    "colors": [
+     "red",
+     "black"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "icebreaker",
+    "name": "Thin Ice",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pump-shotgun"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "gray"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "tangerine",
+    "name": "Tangerine",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "field-rifle"
+    ],
+    "colors": [
+     "orange",
+     "brown",
+     "purple"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "popcornmachine",
+    "name": "Popcorn Machine",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "rotary-gun"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "poppyfield",
+    "name": "Poppy Field",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "rocket-launcher",
+     "camouflage"
+    ],
+    "colors": [
+     "green",
+     "red",
+     "gray"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "whitevolt",
+    "name": "White Volt",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "coil-gun"
+    ],
+    "colors": [
+     "pink",
+     "gray"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "reefguard",
+    "name": "Reef Guard",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "blaster",
+     "scope",
+     "camouflage"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "lemoncomet",
+    "name": "Lemon Comet",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "ray-gun"
+    ],
+    "colors": [
+     "yellow",
+     "gray"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "goldenkettle",
+    "name": "Golden Kettle",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "steam-gun",
+     "scope"
+    ],
+    "colors": [
+     "yellow",
+     "orange",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "frostwhelp",
+    "name": "Frost Whelp",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "dragon-gun"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "red"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "purplehunter",
+    "name": "Purple Hunter",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "longbow"
+    ],
+    "colors": [
+     "purple",
+     "black",
+     "brown"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "canary",
+    "name": "Canary",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "recurve-bow",
+     "tassel"
+    ],
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "orangewheel",
+    "name": "Orange Wheel",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "compound-bow",
+     "camouflage"
+    ],
+    "colors": [
+     "orange",
+     "yellow",
+     "black"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "bluecrane",
+    "name": "Blue Crane",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "samurai-bow",
+     "beads"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "forestelf",
+    "name": "Forest Elf",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "elven-bow"
+    ],
+    "colors": [
+     "teal",
+     "white",
+     "black"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "violetfossil",
+    "name": "Violet Fossil",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "dragon-bone-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "icebloom",
+    "name": "Ice Bloom",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "crystal-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "blue",
+     "purple",
+     "brown"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "witchfire",
+    "name": "Witch Fire",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "flame-bow"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "lavasignal",
+    "name": "Lava Signal",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "energy-bow"
+    ],
+    "colors": [
+     "red",
+     "purple",
+     "black"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "snowdove",
+    "name": "Snow Dove",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "winged-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "blue"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "peony",
+    "name": "Peony",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "living-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "pink",
+     "brown"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "jadeeye",
+    "name": "Jade Eye",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "horn-bow",
+     "feathers"
+    ],
+    "colors": [
+     "green",
+     "yellow"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "villageguard",
+    "name": "Village Guard",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow"
+    ],
+    "colors": [
+     "blue",
+     "white",
+     "brown"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "greengate",
+    "name": "Green Gate",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arbalest"
+    ],
+    "colors": [
+     "green",
+     "white",
+     "yellow"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "cherrybox",
+    "name": "Cherry Box",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "repeating-crossbow",
+     "tassel"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "lilachunter",
+    "name": "Lilac Hunter",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "hunting-crossbow",
+     "scope",
+     "camouflage"
+    ],
+    "colors": [
+     "purple",
+     "black",
+     "brown"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "blackdrake",
+    "name": "Black Drake",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "dragon-crossbow"
+    ],
+    "colors": [
+     "black",
+     "brown"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "limearc",
+    "name": "Lime Arc",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arc-crossbow"
+    ],
+    "colors": [
+     "green",
+     "yellow"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "royalember",
+    "name": "Royal Ember",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "matchlock",
+     "two-legs"
+    ],
+    "colors": [
+     "purple",
+     "gray",
+     "brown"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bluepepper",
+    "name": "Blue Pepper",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pepperbox"
+    ],
+    "colors": [
+     "blue",
+     "black",
+     "brown"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "frostboom",
+    "name": "Frost Boom",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "hand-cannon"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "gray"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "redcarpet",
+    "name": "Red Carpet",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "drum-gun"
+    ],
+    "colors": [
+     "red",
+     "gray",
+     "brown"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "chameleon",
+    "name": "Chameleon",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "compact-gun",
+     "lamp",
+     "camouflage"
+    ],
+    "colors": [
+     "green",
+     "brown",
+     "purple"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "limelizard",
+    "name": "Lime Lizard",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "short-rifle",
+     "scope",
+     "lamp"
+    ],
+    "colors": [
+     "green",
+     "blue",
+     "black"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bumblebee",
+    "name": "Bumblebee",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "shell-launcher",
+     "camouflage"
+    ],
+    "colors": [
+     "black",
+     "yellow"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "greenbarrel",
+    "name": "Green Barrel",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "drum-launcher"
+    ],
+    "colors": [
+     "blue",
+     "black",
+     "green"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bigsalmon",
+    "name": "Big Salmon",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "belt-gun",
+     "two-legs"
+    ],
+    "colors": [
+     "red",
+     "gray"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "coraldiver",
+    "name": "Coral Diver",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "harpoon-gun"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "yellow"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "sunbaker",
+    "name": "Sun Baker",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "fire-thrower"
+    ],
+    "colors": [
+     "yellow",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "coralclaw",
+    "name": "Coral Claw",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "claw-caster"
+    ],
+    "colors": [
+     "yellow",
+     "red",
+     "orange"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "raspberryprism",
+    "name": "Raspberry Prism",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "prism-rifle",
+     "scope"
+    ],
+    "colors": [
+     "pink",
+     "gray"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "crimsoncoil",
+    "name": "Crimson Storm",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "lightning-gun"
+    ],
+    "colors": [
+     "purple",
+     "red",
+     "black"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "orangepopsicle",
+    "name": "Orange Ice Pop",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "water-blaster"
+    ],
+    "colors": [
+     "orange",
+     "red",
+     "gray"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "lemondrop",
+    "name": "Lemon Drop",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "gumball-gun"
+    ],
+    "colors": [
+     "yellow",
+     "black",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "goblinking",
+    "name": "Goblin Grin",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "bone-gun"
+    ],
+    "colors": [
+     "red",
+     "purple",
+     "green"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "blueshark",
+    "name": "Blue Shark",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "shark-gun"
+    ],
+    "colors": [
+     "blue",
+     "gray",
+     "purple"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "turquoisegeode",
+    "name": "Turquoise Geode",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "geode-gun"
+    ],
+    "colors": [
+     "teal",
+     "orange",
+     "brown"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "frozenclock",
+    "name": "Frozen Clock",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "clockwork-bow",
+     "tassel"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "gray"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "violetharp",
+    "name": "Violet Harp",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "harp-bow"
+    ],
+    "colors": [
+     "purple",
+     "gray",
+     "black"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "grapeheart",
+    "name": "Grape Heart",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "heart-bow"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "harvestmoon",
+    "name": "Harvest Moon",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "moon-bow"
+    ],
+    "colors": [
+     "purple",
+     "yellow",
+     "orange"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "venomedge",
+    "name": "Venom Edge",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "blade-bow",
+     "glowing-string",
+     "tassel"
+    ],
+    "colors": [
+     "yellow",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "shadowvipers",
+    "name": "Shadow Vipers",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "serpent-bow",
+     "glowing-string",
+     "beads"
+    ],
+    "colors": [
+     "purple",
+     "gray",
+     "brown"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "coralweaver",
+    "name": "Coral Weaver",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "spider-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "red",
+     "pink",
+     "teal"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "redreef",
+    "name": "Red Reef",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "coral-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "red",
+     "pink",
+     "teal"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "littlelark",
+    "name": "Little Lark",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "hand-crossbow",
+     "tassel"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "orange"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bluetwins",
+    "name": "Blue Twins",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "double-crossbow"
+    ],
+    "colors": [
+     "blue",
+     "brown"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "violettower",
+    "name": "Violet Tower",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "ballista"
+    ],
+    "colors": [
+     "purple",
+     "brown"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "orangetoy",
+    "name": "Orange Toy",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "wind-up-crossbow",
+     "scope"
+    ],
+    "colors": [
+     "orange",
+     "yellow",
+     "black"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "violetbat",
+    "name": "Violet Bat",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "bat-crossbow",
+     "glowing-string"
+    ],
+    "colors": [
+     "purple",
+     "black"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "redmantis",
+    "name": "Red Mantis",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "mantis-crossbow"
+    ],
+    "colors": [
+     "red",
+     "orange",
+     "yellow"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "festivalmusket",
+    "name": "Festival Musket",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "musket",
+     "bayonet"
+    ],
+    "colors": [
+     "yellow",
+     "orange",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "greenparrot",
+    "name": "Green Parrot",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "flintlock-pistol"
+    ],
+    "colors": [
+     "green",
+     "red",
+     "brown"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "blackgrouse",
+    "name": "Black Grouse",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "double-barrel"
+    ],
+    "colors": [
+     "yellow",
+     "black",
+     "white"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bluesheriff",
+    "name": "Blue Sheriff",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "revolver"
+    ],
+    "colors": [
+     "blue",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "redbandana",
+    "name": "Red Bandana",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "lever-rifle"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "treefrog",
+    "name": "Tree Frog",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pistol",
+     "camouflage"
+    ],
+    "colors": [
+     "green",
+     "blue",
+     "gray"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "limelight",
+    "name": "Lime Light",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "bolt-rifle",
+     "silencer",
+     "scope",
+     "two-legs",
+     "camouflage"
+    ],
+    "colors": [
+     "green",
+     "black",
+     "yellow"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "firetruck",
+    "name": "Fire Truck",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pump-shotgun",
+     "two-barrels",
+     "camouflage"
+    ],
+    "colors": [
+     "orange",
+     "gray",
+     "yellow"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "paintsplash",
+    "name": "Paint Splash",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "field-rifle",
+     "lamp",
+     "camouflage"
+    ],
+    "colors": [
+     "green",
+     "gray"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bluehail",
+    "name": "Blue Hail",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "rotary-gun",
+     "camouflage"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "reddesert",
+    "name": "Red Desert",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "rocket-launcher",
+     "camouflage"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "red"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "sunsetcoil",
+    "name": "Sunset Coil",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "coil-gun"
+    ],
+    "colors": [
+     "blue",
+     "red",
+     "orange"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "berryguard",
+    "name": "Berry Guard",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "blaster",
+     "camouflage"
+    ],
+    "colors": [
+     "red",
+     "black",
+     "purple"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "martianrose",
+    "name": "Martian Rose",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "ray-gun"
+    ],
+    "colors": [
+     "pink",
+     "black",
+     "gray"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bluekettle",
+    "name": "Blue Kettle",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "steam-gun"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "gray"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "coaldragon",
+    "name": "Coal Dragon",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "dragon-gun"
+    ],
+    "colors": [
+     "yellow",
+     "black",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "winterhunter",
+    "name": "Winter Hunter",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "longbow",
+     "tassel"
+    ],
+    "colors": [
+     "red",
+     "white",
+     "gray"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "cardinal",
+    "name": "Cardinal",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "recurve-bow",
+     "beads"
+    ],
+    "colors": [
+     "red",
+     "brown"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "riverwheel",
+    "name": "River Wheel",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "compound-bow",
+     "camouflage"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "tealcrane",
+    "name": "Teal Crane",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "samurai-bow",
+     "tassel"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "yellow"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "harvestelf",
+    "name": "Harvest Elf",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "elven-bow",
+     "glowing-string",
+     "tassel"
+    ],
+    "colors": [
+     "green",
+     "brown",
+     "yellow"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "frozenfossil",
+    "name": "Frozen Fossil",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "dragon-bone-bow"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "sapphirebloom",
+    "name": "Sapphire Bloom",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "crystal-bow",
+     "glowing-string",
+     "feathers"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "rosefire",
+    "name": "Rose Fire",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "flame-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "pink",
+     "gray",
+     "brown"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "greensignal",
+    "name": "Green Signal",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "energy-bow"
+    ],
+    "colors": [
+     "green",
+     "gray"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "goldendove",
+    "name": "Golden Dove",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "winged-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "yellow",
+     "teal"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "whitegarden",
+    "name": "White Garden",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "living-bow",
+     "tassel"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "blue"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "boneeye",
+    "name": "Bone Eye",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "horn-bow",
+     "beads"
+    ],
+    "colors": [
+     "white",
+     "black"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "winterguard",
+    "name": "Winter Guard",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "black"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "oakgate",
+    "name": "Oak Gate",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arbalest"
+    ],
+    "colors": [
+     "black",
+     "brown",
+     "yellow"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "snowbox",
+    "name": "Snow Box",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "repeating-crossbow",
+     "tassel"
+    ],
+    "colors": [
+     "white",
+     "gray"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "plumhunter",
+    "name": "Plum Hunter",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "hunting-crossbow"
+    ],
+    "colors": [
+     "purple",
+     "black"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bonedrake",
+    "name": "Bone Drake",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "dragon-crossbow"
+    ],
+    "colors": [
+     "green",
+     "white",
+     "brown"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "harborarc",
+    "name": "Harbor Arc",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arc-crossbow"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "gray"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "lamplighter",
+    "name": "Lamplighter",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "matchlock"
+    ],
+    "colors": [
+     "blue",
+     "orange",
+     "white"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "redpepper",
+    "name": "Red Pepper",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pepperbox"
+    ],
+    "colors": [
+     "red",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "cherrybomb",
+    "name": "Cherry Bomb",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "hand-cannon"
+    ],
+    "colors": [
+     "red",
+     "yellow",
+     "black"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "honeyparlor",
+    "name": "Honey Parlor",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "drum-gun"
+    ],
+    "colors": [
+     "yellow",
+     "orange",
+     "gray"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bluejay",
+    "name": "Blue Jay",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "compact-gun",
+     "camouflage"
+    ],
+    "colors": [
+     "blue",
+     "black",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "quiethour",
+    "name": "Quiet Hour",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "short-rifle",
+     "silencer"
+    ],
+    "colors": [
+     "black",
+     "gray"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "whiteelephant",
+    "name": "White Elephant",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "shell-launcher"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "yellow"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "icebarrel",
+    "name": "Ice Barrel",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "drum-launcher",
+     "scope"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "whiterhino",
+    "name": "White Rhino",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "belt-gun",
+     "two-legs"
+    ],
+    "colors": [
+     "blue",
+     "gray",
+     "black"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "kelphunter",
+    "name": "Kelp Hunter",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "harpoon-gun",
+     "scope"
+    ],
+    "colors": [
+     "green",
+     "orange",
+     "brown"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "marshmallowtoaster",
+    "name": "Marshmallow Toaster",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "fire-thrower"
+    ],
+    "colors": [
+     "teal",
+     "gray"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "lizardclaw",
+    "name": "Lizard Claw",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "claw-caster"
+    ],
+    "colors": [
+     "green",
+     "blue",
+     "red"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "violetwindow",
+    "name": "Violet Window",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "prism-rifle",
+     "scope"
+    ],
+    "colors": [
+     "purple",
+     "brown"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "silverstorm",
+    "name": "Silver Storm",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "lightning-gun"
+    ],
+    "colors": [
+     "blue",
+     "gray",
+     "white"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "lemonlime",
+    "name": "Lemon Lime",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "water-blaster"
+    ],
+    "colors": [
+     "yellow",
+     "green",
+     "gray"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "orangesherbet",
+    "name": "Orange Sherbet",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "gumball-gun"
+    ],
+    "colors": [
+     "orange",
+     "red",
+     "gray"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "magentaribs",
+    "name": "Magenta Ribs",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "bone-gun"
+    ],
+    "colors": [
+     "purple",
+     "yellow",
+     "red"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "sandshark",
+    "name": "Sand Shark",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "shark-gun",
+     "lamp"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "moonstonegeode",
+    "name": "Moonstone Geode",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "geode-gun"
+    ],
+    "colors": [
+     "blue",
+     "gray",
+     "brown"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "silverclock",
+    "name": "Silver Clock",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "clockwork-bow",
+     "tassel"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "red"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "valentineharp",
+    "name": "Valentine Harp",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "harp-bow",
+     "tassel"
+    ],
+    "colors": [
+     "pink",
+     "brown",
+     "white"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "orangeheart",
+    "name": "Orange Heart",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "heart-bow"
+    ],
+    "colors": [
+     "orange",
+     "gray"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "palemoon",
+    "name": "Pale Moon",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "moon-bow",
+     "glowing-string",
+     "beads"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "yellow"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "violetedge",
+    "name": "Violet Edge",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "blade-bow",
+     "tassel"
+    ],
+    "colors": [
+     "purple",
+     "gray"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "goldencobras",
+    "name": "Golden Cobras",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "serpent-bow"
+    ],
+    "colors": [
+     "yellow",
+     "teal"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "midnightweaver",
+    "name": "Midnight Weaver",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "spider-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "blue",
+     "gray",
+     "green"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "whitereef",
+    "name": "White Reef",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "coral-bow"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "orange"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "littlejay",
+    "name": "Little Jay",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "hand-crossbow",
+     "feathers"
+    ],
+    "colors": [
+     "blue",
+     "black",
+     "brown"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "foresttwins",
+    "name": "Forest Twins",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "double-crossbow"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "nighttower",
+    "name": "Night Tower",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "ballista",
+     "tassel"
+    ],
+    "colors": [
+     "blue",
+     "black",
+     "brown"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "violettoy",
+    "name": "Violet Toy",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "wind-up-crossbow"
+    ],
+    "colors": [
+     "purple",
+     "black"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "honeybat",
+    "name": "Honey Bat",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "bat-crossbow"
+    ],
+    "colors": [
+     "yellow",
+     "black",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "ghostmantis",
+    "name": "Ghost Mantis",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "mantis-crossbow",
+     "glowing-string"
+    ],
+    "colors": [
+     "blue",
+     "white",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "rosesentry",
+    "name": "Rose Sentry",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "musket"
+    ],
+    "colors": [
+     "red",
+     "gray",
+     "brown"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "tavernkeeper",
+    "name": "Tavern Keeper",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "flintlock-pistol"
+    ],
+    "colors": [
+     "yellow",
+     "orange",
+     "gray"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "barnowl",
+    "name": "Barn Owl",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "double-barrel"
+    ],
+    "colors": [
+     "blue",
+     "red",
+     "brown"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "blackmesa",
+    "name": "Painted Mesa",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "revolver"
+    ],
+    "colors": [
+     "red",
+     "black"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "nightrider",
+    "name": "Moonlight Trail",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "lever-rifle"
+    ],
+    "colors": [
+     "black",
+     "gray"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "goldfinch",
+    "name": "Goldfinch",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pistol",
+     "silencer",
+     "camouflage"
+    ],
+    "colors": [
+     "yellow",
+     "green"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "amberfield",
+    "name": "Amber Field",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "bolt-rifle",
+     "camouflage"
+    ],
+    "colors": [
+     "yellow",
+     "orange",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "limesoda",
+    "name": "Lime Soda",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pump-shotgun"
+    ],
+    "colors": [
+     "blue",
+     "gray",
+     "brown"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "taxi",
+    "name": "Taxi",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "field-rifle",
+     "camouflage"
+    ],
+    "colors": [
+     "black",
+     "gray",
+     "orange"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "hailstorm",
+    "name": "Hailstorm",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "rotary-gun"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "lifeboat",
+    "name": "Lifeboat",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "rocket-launcher"
+    ],
+    "colors": [
+     "red",
+     "gray"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "limevolt",
+    "name": "Lime Volt",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "coil-gun"
+    ],
+    "colors": [
+     "green",
+     "gray",
+     "red"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "sunguard",
+    "name": "Sun Guard",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "blaster",
+     "scope",
+     "lamp",
+     "camouflage"
+    ],
+    "colors": [
+     "orange",
+     "brown",
+     "green"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "moondust",
+    "name": "Moon Dust",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "ray-gun"
+    ],
+    "colors": [
+     "white",
+     "gray"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "blackkettle",
+    "name": "Black Kettle",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "steam-gun"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "sundragon",
+    "name": "Sun Dragon",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "dragon-gun"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "greenwood",
+    "name": "Greenwood",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "longbow"
+    ],
+    "colors": [
+     "black",
+     "brown",
+     "green"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "pinkheron",
+    "name": "Pink Heron",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "recurve-bow",
+     "feathers"
+    ],
+    "colors": [
+     "pink",
+     "black",
+     "brown"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "nightwheel",
+    "name": "Night Wheel",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "compound-bow"
+    ],
+    "colors": [
+     "red",
+     "black",
+     "gray"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "tigercrane",
+    "name": "Tiger Crane",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "samurai-bow",
+     "tassel"
+    ],
+    "colors": [
+     "yellow",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "parrotelf",
+    "name": "Parrot Elf",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "elven-bow",
+     "glowing-string",
+     "feathers"
+    ],
+    "colors": [
+     "pink",
+     "white",
+     "red"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "mossfossil",
+    "name": "Moss Fossil",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "dragon-bone-bow",
+     "glowing-string",
+     "tassel"
+    ],
+    "colors": [
+     "green",
+     "red",
+     "black"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "topazbloom",
+    "name": "Topaz Bloom",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "crystal-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "yellow",
+     "orange",
+     "green"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "seafire",
+    "name": "Sea Fire",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "flame-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "teal",
+     "gray",
+     "black"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "limesignal",
+    "name": "Lime Signal",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "energy-bow"
+    ],
+    "colors": [
+     "blue",
+     "green",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "phoenix",
+    "name": "Phoenix",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "winged-bow"
+    ],
+    "colors": [
+     "red",
+     "orange"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "pumpkinvine",
+    "name": "Pumpkin Vine",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "living-bow",
+     "glowing-string",
+     "feathers"
+    ],
+    "colors": [
+     "orange",
+     "black",
+     "purple"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "frosteye",
+    "name": "Frost Eye",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "horn-bow",
+     "glowing-string",
+     "feathers"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "gray"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "redscarf",
+    "name": "Red Scarf",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "tassel"
+    ],
+    "colors": [
+     "black",
+     "brown"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "frostgate",
+    "name": "Frost Gate",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arbalest"
+    ],
+    "colors": [
+     "teal",
+     "gray",
+     "blue"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "ironbox",
+    "name": "Iron Box",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "repeating-crossbow"
+    ],
+    "colors": [
+     "black",
+     "yellow"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "snowhunter",
+    "name": "Snow Hunter",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "hunting-crossbow",
+     "camouflage"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "blue"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "orchiddrake",
+    "name": "Orchid Drake",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "dragon-crossbow"
+    ],
+    "colors": [
+     "purple",
+     "pink",
+     "black"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "desertarc",
+    "name": "Desert Arc",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arc-crossbow",
+     "scope"
+    ],
+    "colors": [
+     "yellow",
+     "green",
+     "orange"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "jadegarden",
+    "name": "Jade Garden",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "matchlock"
+    ],
+    "colors": [
+     "green",
+     "yellow",
+     "gray"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "blackpepper",
+    "name": "Black Pepper",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pepperbox"
+    ],
+    "colors": [
+     "yellow",
+     "black",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "copperdrummer",
+    "name": "Copper Drummer",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "hand-cannon"
+    ],
+    "colors": [
+     "orange",
+     "gray",
+     "brown"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bluenote",
+    "name": "Blue Note",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "drum-gun"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "yellow"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "violetwasp",
+    "name": "Violet Wasp",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "compact-gun",
+     "silencer",
+     "lamp",
+     "camouflage"
+    ],
+    "colors": [
+     "purple",
+     "black",
+     "gray"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "cottoncandy",
+    "name": "Cotton Candy",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "short-rifle",
+     "lamp"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "red"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "oldboar",
+    "name": "Old Boar",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "shell-launcher",
+     "camouflage"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "orange"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "merrygoround",
+    "name": "Merry Go Round",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "drum-launcher"
+    ],
+    "colors": [
+     "red",
+     "gray",
+     "green"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "autumnrumble",
+    "name": "Autumn Rumble",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "belt-gun",
+     "camouflage"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "orange"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "pinksalmon",
+    "name": "Pink Salmon",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "harpoon-gun"
+    ],
+    "colors": [
+     "black",
+     "red",
+     "brown"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "pumpkinroast",
+    "name": "Pumpkin Roast",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "fire-thrower",
+     "camouflage"
+    ],
+    "colors": [
+     "orange",
+     "blue",
+     "black"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "iceclaw",
+    "name": "Ice Claw",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "claw-caster"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "amberwindow",
+    "name": "Amber Window",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "prism-rifle",
+     "scope"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "copperstorm",
+    "name": "Copper Storm",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "lightning-gun"
+    ],
+    "colors": [
+     "green",
+     "orange",
+     "gray"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "mermaidsplash",
+    "name": "Mermaid Splash",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "water-blaster"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "red"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "licorice",
+    "name": "Licorice",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "gumball-gun"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "black"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "honeybones",
+    "name": "Honey Bones",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "bone-gun"
+    ],
+    "colors": [
+     "yellow",
+     "black",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "ghostshark",
+    "name": "Ghost Shark",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "shark-gun",
+     "scope"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "blue"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "lavageode",
+    "name": "Lava Geode",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "geode-gun"
+    ],
+    "colors": [
+     "red",
+     "yellow",
+     "gray"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "stationclock",
+    "name": "Station Clock",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "clockwork-bow",
+     "tassel"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "skyharp",
+    "name": "Sky Harp",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "harp-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "blue",
+     "white",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "brokenheart",
+    "name": "Broken Heart",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "heart-bow"
+    ],
+    "colors": [
+     "black",
+     "red",
+     "pink"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "bluemoon",
+    "name": "Blue Moon",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "moon-bow"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "blue"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "peacockedge",
+    "name": "Peacock Edge",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "blade-bow",
+     "glowing-string",
+     "tassel"
+    ],
+    "colors": [
+     "purple",
+     "black",
+     "red"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "coalvipers",
+    "name": "Coal Vipers",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "serpent-bow",
+     "beads"
+    ],
+    "colors": [
+     "black",
+     "gray",
+     "teal"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "mossweaver",
+    "name": "Moss Weaver",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "spider-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "green",
+     "black"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "tealreef",
+    "name": "Teal Reef",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "coral-bow",
+     "beads"
+    ],
+    "colors": [
+     "teal",
+     "green",
+     "red"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "littlecardinal",
+    "name": "Little Cardinal",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "hand-crossbow",
+     "tassel"
+    ],
+    "colors": [
+     "red",
+     "gray",
+     "white"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "royaltwins",
+    "name": "Royal Twins",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "double-crossbow",
+     "feathers"
+    ],
+    "colors": [
+     "yellow",
+     "black",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "kingstower",
+    "name": "King's Tower",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "ballista"
+    ],
+    "colors": [
+     "yellow",
+     "black",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "tealtoy",
+    "name": "Teal Toy",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "wind-up-crossbow",
+     "beads"
+    ],
+    "colors": [
+     "teal",
+     "yellow",
+     "green"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "whitebat",
+    "name": "White Bat",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "bat-crossbow"
+    ],
+    "colors": [
+     "green",
+     "white"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bluemantis",
+    "name": "Blue Mantis",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "mantis-crossbow"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "harborwatch",
+    "name": "Harbor Watch",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "musket",
+     "bayonet"
+    ],
+    "colors": [
+     "blue",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "blackflag",
+    "name": "Midnight Pirate",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "flintlock-pistol",
+     "two-barrels"
+    ],
+    "colors": [
+     "yellow",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "purplepheasant",
+    "name": "Purple Pheasant",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "double-barrel"
+    ],
+    "colors": [
+     "purple",
+     "orange",
+     "gray"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "cactus",
+    "name": "Cactus",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "revolver",
+     "scope"
+    ],
+    "colors": [
+     "green",
+     "yellow",
+     "black"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "coppercanyon",
+    "name": "Copper Canyon",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "lever-rifle"
+    ],
+    "colors": [
+     "blue",
+     "orange",
+     "white"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "duskrunner",
+    "name": "Dusk Runner",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pistol",
+     "camouflage"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "evergreen",
+    "name": "Evergreen",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "bolt-rifle",
+     "two-legs"
+    ],
+    "colors": [
+     "green",
+     "black"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "watermelon",
+    "name": "Watermelon",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pump-shotgun",
+     "camouflage"
+    ],
+    "colors": [
+     "red",
+     "gray",
+     "yellow"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "trafficlight",
+    "name": "Traffic Light",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "field-rifle",
+     "lamp"
+    ],
+    "colors": [
+     "green",
+     "black"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "goldrain",
+    "name": "Gold Rain",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "rotary-gun",
+     "camouflage"
+    ],
+    "colors": [
+     "yellow",
+     "orange",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "nightbus",
+    "name": "Night Bus",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "rocket-launcher"
+    ],
+    "colors": [
+     "red",
+     "black",
+     "gray"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "grapecircuit",
+    "name": "Grape Circuit",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "coil-gun"
+    ],
+    "colors": [
+     "purple",
+     "green"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "royalguard",
+    "name": "Royal Guard",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "blaster",
+     "lamp"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "tealcomet",
+    "name": "Teal Comet",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "ray-gun"
+    ],
+    "colors": [
+     "teal",
+     "yellow",
+     "gray"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "brasstrumpet",
+    "name": "Brass Trumpet",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "steam-gun"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "yellow"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "skywyrm",
+    "name": "Sky Wyrm",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "dragon-gun"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "yellow"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "redoak",
+    "name": "Red Oak",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "longbow"
+    ],
+    "colors": [
+     "red",
+     "brown",
+     "black"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "greenhawk",
+    "name": "Green Hawk",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "recurve-bow",
+     "tassel"
+    ],
+    "colors": [
+     "green",
+     "gray",
+     "black"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "tealwheel",
+    "name": "Teal Wheel",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "compound-bow",
+     "camouflage"
+    ],
+    "colors": [
+     "teal",
+     "black",
+     "gray"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "whitecrane",
+    "name": "White Crane",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "samurai-bow",
+     "tassel"
+    ],
+    "colors": [
+     "pink",
+     "gray",
+     "red"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "autumnelf",
+    "name": "Autumn Elf",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "elven-bow",
+     "glowing-string",
+     "feathers"
+    ],
+    "colors": [
+     "orange",
+     "black"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "seafossil",
+    "name": "Sea Fossil",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "dragon-bone-bow",
+     "glowing-string",
+     "tassel"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "lagoonbloom",
+    "name": "Lagoon Bloom",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "crystal-bow",
+     "glowing-string",
+     "feathers"
+    ],
+    "colors": [
+     "teal",
+     "green"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "sunsetfire",
+    "name": "Sunset Fire",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "flame-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "yellow",
+     "orange",
+     "red"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "goldsignal",
+    "name": "Gold Signal",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "energy-bow"
+    ],
+    "colors": [
+     "yellow",
+     "blue",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "flamingowing",
+    "name": "Flamingo Wing",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "winged-bow"
+    ],
+    "colors": [
+     "pink",
+     "red"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "daffodil",
+    "name": "Daffodil",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "living-bow"
+    ],
+    "colors": [
+     "yellow",
+     "black",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "suneye",
+    "name": "Sun Eye",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "horn-bow",
+     "tassel"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "greenscarf",
+    "name": "Green Scarf",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "feathers"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "goldengateguard",
+    "name": "Golden Gate Guard",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arbalest"
+    ],
+    "colors": [
+     "yellow",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bluelever",
+    "name": "Blue Lever",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "repeating-crossbow"
+    ],
+    "colors": [
+     "white",
+     "brown",
+     "blue"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "limehunter",
+    "name": "Lime Hunter",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "hunting-crossbow"
+    ],
+    "colors": [
+     "purple",
+     "black",
+     "green"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "golddrake",
+    "name": "Gold Drake",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "dragon-crossbow",
+     "glowing-string"
+    ],
+    "colors": [
+     "yellow",
+     "red",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "rosearc",
+    "name": "Rose Arc",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arc-crossbow",
+     "scope"
+    ],
+    "colors": [
+     "pink",
+     "black",
+     "purple"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "nightwatch",
+    "name": "Night Watch",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "matchlock",
+     "two-legs"
+    ],
+    "colors": [
+     "orange",
+     "black"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "grapeshot",
+    "name": "Grape Shot",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "hand-cannon"
+    ],
+    "colors": [
+     "purple",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "clownfish",
+    "name": "Clown Fish",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "compact-gun"
+    ],
+    "colors": [
+     "orange",
+     "brown",
+     "gray"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "koi",
+    "name": "Koi",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "short-rifle",
+     "silencer",
+     "lamp",
+     "camouflage"
+    ],
+    "colors": [
+     "orange",
+     "gray",
+     "brown"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "lagoonbarrel",
+    "name": "Lagoon Barrel",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "drum-launcher",
+     "camouflage"
+    ],
+    "colors": [
+     "green",
+     "black",
+     "blue"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "redrumble",
+    "name": "Red Rumble",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "belt-gun",
+     "two-legs",
+     "camouflage"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "red"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "goldenhook",
+    "name": "Golden Hook",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "harpoon-gun",
+     "scope"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "white"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "greenoven",
+    "name": "Green Oven",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "fire-thrower",
+     "camouflage"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "green"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "desertorchid",
+    "name": "Desert Orchid",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "claw-caster"
+    ],
+    "colors": [
+     "yellow",
+     "black",
+     "purple"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "flamingoprism",
+    "name": "Flamingo Prism",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "prism-rifle",
+     "scope"
+    ],
+    "colors": [
+     "teal",
+     "red",
+     "gray"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "rosestorm",
+    "name": "Rose Storm",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "lightning-gun"
+    ],
+    "colors": [
+     "teal",
+     "gray",
+     "red"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "lilacsplash",
+    "name": "Lilac Splash",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "water-blaster"
+    ],
+    "colors": [
+     "purple",
+     "gray"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "applecandy",
+    "name": "Apple Candy",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "gumball-gun"
+    ],
+    "colors": [
+     "green",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "tealribs",
+    "name": "Teal Ribs",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "bone-gun"
+    ],
+    "colors": [
+     "blue",
+     "gray",
+     "teal"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "iceshark",
+    "name": "Ice Shark",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "shark-gun",
+     "scope"
+    ],
+    "colors": [
+     "teal",
+     "blue",
+     "yellow"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "emeraldgeode",
+    "name": "Emerald Geode",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "geode-gun"
+    ],
+    "colors": [
+     "green",
+     "red",
+     "white"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "copperclock",
+    "name": "Copper Clock",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "clockwork-bow",
+     "tassel"
+    ],
+    "colors": [
+     "black",
+     "orange",
+     "brown"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "emberharp",
+    "name": "Ember Harp",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "harp-bow",
+     "tassel"
+    ],
+    "colors": [
+     "red",
+     "black",
+     "gray"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "bubblegumheart",
+    "name": "Bubblegum Heart",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "heart-bow"
+    ],
+    "colors": [
+     "pink",
+     "gray",
+     "blue"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "nightsky",
+    "name": "Night Sky",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "moon-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "black",
+     "yellow",
+     "blue"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "jadeedge",
+    "name": "Jade Edge",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "blade-bow",
+     "tassel"
+    ],
+    "colors": [
+     "green",
+     "gray",
+     "teal"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "nightadders",
+    "name": "Night Adders",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "serpent-bow",
+     "glowing-string",
+     "beads"
+    ],
+    "colors": [
+     "yellow",
+     "black",
+     "red"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "blackwidow",
+    "name": "Dark Weaver",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "spider-bow"
+    ],
+    "colors": [
+     "black",
+     "gray",
+     "blue"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "goldenshell",
+    "name": "Golden Shell",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "coral-bow"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "littlewren",
+    "name": "Little Wren",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "hand-crossbow",
+     "tassel"
+    ],
+    "colors": [
+     "black",
+     "brown"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "shadowtwins",
+    "name": "Shadow Twins",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "double-crossbow",
+     "feathers"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "frosttower",
+    "name": "Frost Tower",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "ballista"
+    ],
+    "colors": [
+     "teal",
+     "gray",
+     "brown"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "greentoy",
+    "name": "Green Toy",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "wind-up-crossbow",
+     "scope"
+    ],
+    "colors": [
+     "green",
+     "gray"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "midnightbat",
+    "name": "Midnight Bat",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "bat-crossbow"
+    ],
+    "colors": [
+     "purple",
+     "red",
+     "brown"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "junglemantis",
+    "name": "Jungle Mantis",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "mantis-crossbow"
+    ],
+    "colors": [
+     "green",
+     "red",
+     "black"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "silverheron",
+    "name": "Silver Heron",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "musket"
+    ],
+    "colors": [
+     "black",
+     "gray"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "snowcap",
+    "name": "Snowcap",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "flintlock-pistol"
+    ],
+    "colors": [
+     "white",
+     "gray"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "goldengoose",
+    "name": "Golden Goose",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "double-barrel"
+    ],
+    "colors": [
+     "yellow",
+     "orange",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "purplesage",
+    "name": "Purple Sage",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "revolver"
+    ],
+    "colors": [
+     "blue",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "sunsettrail",
+    "name": "Sunset Trail",
+    "g": "frontier",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "lever-rifle"
+    ],
+    "colors": [
+     "yellow",
+     "orange",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "beetle",
+    "name": "Beetle",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pistol"
+    ],
+    "colors": [
+     "green",
+     "purple",
+     "yellow"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "nightshade",
+    "name": "Nightshade",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "bolt-rifle",
+     "scope",
+     "camouflage"
+    ],
+    "colors": [
+     "purple",
+     "black",
+     "orange"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "marmalade",
+    "name": "Marmalade",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "pump-shotgun",
+     "two-barrels",
+     "camouflage"
+    ],
+    "colors": [
+     "yellow",
+     "orange",
+     "black"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "kingfisher",
+    "name": "Kingfisher",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "field-rifle",
+     "lamp",
+     "camouflage"
+    ],
+    "colors": [
+     "green",
+     "black",
+     "blue"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "biglime",
+    "name": "Big Lime",
+    "g": "heavy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "rocket-launcher"
+    ],
+    "colors": [
+     "green",
+     "gray"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "snowcircuit",
+    "name": "Snow Circuit",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "coil-gun"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "redshoulder",
+    "name": "Red Shoulder",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "blaster",
+     "scope",
+     "lamp"
+    ],
+    "colors": [
+     "red",
+     "black",
+     "gray"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "limesaucer",
+    "name": "Lime Saucer",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "ray-gun"
+    ],
+    "colors": [
+     "teal",
+     "red",
+     "black"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "greykettle",
+    "name": "Grey Kettle",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "steam-gun",
+     "scope"
+    ],
+    "colors": [
+     "black",
+     "gray",
+     "brown"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "jadedragon",
+    "name": "Jade Dragon",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "dragon-gun"
+    ],
+    "colors": [
+     "green",
+     "gray",
+     "black"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "greyhunter",
+    "name": "Grey Hunter",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "longbow",
+     "beads"
+    ],
+    "colors": [
+     "black",
+     "gray",
+     "brown"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "seahawk",
+    "name": "Sea Kestrel",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "recurve-bow",
+     "beads"
+    ],
+    "colors": [
+     "teal",
+     "white",
+     "brown"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "snowwheel",
+    "name": "Snow Wheel",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "compound-bow",
+     "camouflage"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "blue"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "blackandredcrane",
+    "name": "Black and Red Crane",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "samurai-bow",
+     "beads"
+    ],
+    "colors": [
+     "red",
+     "black"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "lavenderelf",
+    "name": "Lavender Elf",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "elven-bow"
+    ],
+    "colors": [
+     "purple",
+     "brown",
+     "yellow"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "emberfossil",
+    "name": "Ember Fossil",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "dragon-bone-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "red",
+     "black"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "firebloom",
+    "name": "Fire Bloom",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "crystal-bow",
+     "glowing-string",
+     "beads"
+    ],
+    "colors": [
+     "red",
+     "gray"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "ghostfire",
+    "name": "Ghost Fire",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "flame-bow"
+    ],
+    "colors": [
+     "blue",
+     "gray",
+     "black"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "violetsignal",
+    "name": "Violet Signal",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "energy-bow"
+    ],
+    "colors": [
+     "purple",
+     "green"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "quetzal",
+    "name": "Quetzal",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "winged-bow"
+    ],
+    "colors": [
+     "green",
+     "yellow",
+     "teal"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "bluebell",
+    "name": "Bluebell",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "living-bow",
+     "beads"
+    ],
+    "colors": [
+     "blue",
+     "white",
+     "green"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "violeteye",
+    "name": "Violet Eye",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "horn-bow",
+     "beads"
+    ],
+    "colors": [
+     "blue",
+     "purple",
+     "yellow"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "iceguard",
+    "name": "Ice Guard",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "tassel"
+    ],
+    "colors": [
+     "teal",
+     "brown",
+     "white"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "dragongate",
+    "name": "Dragon Gate",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arbalest"
+    ],
+    "colors": [
+     "red",
+     "black"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "honeybox",
+    "name": "Honey Box",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "repeating-crossbow",
+     "tassel"
+    ],
+    "colors": [
+     "yellow",
+     "black",
+     "brown"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "meadowhunter",
+    "name": "Meadow Hunter",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "hunting-crossbow",
+     "scope"
+    ],
+    "colors": [
+     "purple",
+     "green",
+     "yellow"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "gardendrake",
+    "name": "Garden Drake",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "dragon-crossbow",
+     "glowing-string"
+    ],
+    "colors": [
+     "green",
+     "pink",
+     "white"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "citrusarc",
+    "name": "Citrus Arc",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arc-crossbow"
+    ],
+    "colors": [
+     "red",
+     "green",
+     "gray"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "nightschool",
+    "name": "Night School",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "short-rifle",
+     "scope"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "bluewindow",
+    "name": "Blue Window",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "prism-rifle"
+    ],
+    "colors": [
+     "blue",
+     "red"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "gardenhose",
+    "name": "Garden Hose",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "water-blaster"
+    ],
+    "colors": [
+     "green",
+     "gray"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "christmasbones",
+    "name": "Christmas Bones",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "bone-gun"
+    ],
+    "colors": [
+     "red",
+     "green"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "blacktip",
+    "name": "Blacktip",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "shark-gun"
+    ],
+    "colors": [
+     "black",
+     "gray",
+     "brown"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "winterharp",
+    "name": "Winter Harp",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "harp-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "blue",
+     "gray",
+     "white"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "blueheart",
+    "name": "Blue Heart",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "heart-bow"
+    ],
+    "colors": [
+     "blue",
+     "yellow",
+     "gray"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "violetmoon",
+    "name": "Violet Moon",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "moon-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "purple",
+     "gray"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "goldenedge",
+    "name": "Golden Edge",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "blade-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "yellow",
+     "purple"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "festivalspider",
+    "name": "Festival Spider",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "spider-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "purple",
+     "orange",
+     "teal"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "pearlreef",
+    "name": "Pearl Reef",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "coral-bow",
+     "beads"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "pink"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "tinsoldier",
+    "name": "Tin Soldier",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "wind-up-crossbow"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "fruitbat",
+    "name": "Fruit Bat",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "bat-crossbow"
+    ],
+    "colors": [
+     "green",
+     "orange",
+     "white"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "duskmantis",
+    "name": "Dusk Mantis",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "mantis-crossbow",
+     "glowing-string"
+    ],
+    "colors": [
+     "purple",
+     "pink",
+     "yellow"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "redcoast",
+    "name": "Red Coast",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "musket",
+     "bayonet"
+    ],
+    "colors": [
+     "red",
+     "gray",
+     "black"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "violetduke",
+    "name": "Violet Duke",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "flintlock-pistol"
+    ],
+    "colors": [
+     "purple",
+     "orange",
+     "brown"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "beachpatrol",
+    "name": "Beach Patrol",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "field-rifle",
+     "camouflage"
+    ],
+    "colors": [
+     "yellow",
+     "black",
+     "blue"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "dunecircuit",
+    "name": "Dune Circuit",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "coil-gun"
+    ],
+    "colors": [
+     "yellow",
+     "green"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "moonguard",
+    "name": "Moon Guard",
+    "g": "energy",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "blaster",
+     "scope"
+    ],
+    "colors": [
+     "blue",
+     "green",
+     "orange"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "greenplanet",
+    "name": "Green Planet",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "ray-gun"
+    ],
+    "colors": [
+     "green",
+     "orange",
+     "gray"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "orangehawk",
+    "name": "Orange Hawk",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "recurve-bow"
+    ],
+    "colors": [
+     "orange",
+     "brown"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "yellowwheel",
+    "name": "Yellow Wheel",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "compound-bow"
+    ],
+    "colors": [
+     "yellow",
+     "black",
+     "gray"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "plumblossom",
+    "name": "Plum Blossom",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "samurai-bow",
+     "beads"
+    ],
+    "colors": [
+     "pink",
+     "purple",
+     "gray"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "rosebloom",
+    "name": "Rose Bloom",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "crystal-bow",
+     "glowing-string",
+     "feathers"
+    ],
+    "colors": [
+     "pink",
+     "gray",
+     "brown"
+    ],
+    "hex": "#e07ba4",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "starfire",
+    "name": "Star Fire",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "flame-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "blue",
+     "red",
+     "teal"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "dawnsignal",
+    "name": "Dawn Signal",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "energy-bow"
+    ],
+    "colors": [
+     "red",
+     "gray"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "roseraven",
+    "name": "Rose Raven",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "winged-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "black",
+     "yellow",
+     "pink"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "ivy",
+    "name": "Ivy",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "living-bow",
+     "glowing-string"
+    ],
+    "colors": [
+     "yellow",
+     "black",
+     "white"
+    ],
+    "hex": "#dba93a",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "violetscarf",
+    "name": "Violet Scarf",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow"
+    ],
+    "colors": [
+     "purple",
+     "brown"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "blackgate",
+    "name": "Black Gate",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arbalest"
+    ],
+    "colors": [
+     "black",
+     "gray"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "reefhunter",
+    "name": "Reef Hunter",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "hunting-crossbow",
+     "camouflage"
+    ],
+    "colors": [
+     "teal",
+     "black",
+     "yellow"
+    ],
+    "hex": "#46b5bd",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "nightdrake",
+    "name": "Night Drake",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "dragon-crossbow",
+     "glowing-string"
+    ],
+    "colors": [
+     "purple",
+     "black"
+    ],
+    "hex": "#8450b8",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "emberarc",
+    "name": "Ember Arc",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arc-crossbow"
+    ],
+    "colors": [
+     "red",
+     "black",
+     "gray"
+    ],
+    "hex": "#c8322c",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "midnightbones",
+    "name": "Midnight Bones",
+    "g": "wonder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "bone-gun"
+    ],
+    "colors": [
+     "green",
+     "gray",
+     "black"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "angelheart",
+    "name": "Angel Heart",
+    "g": "bow",
+    "tags": [
+     "for-bow",
+     "bow",
+     "heart-bow",
+     "beads"
+    ],
+    "colors": [
+     "white",
+     "yellow",
+     "blue"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "jadeparrot",
+    "name": "Jade Parrot",
+    "g": "powder",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "musket",
+     "bayonet"
+    ],
+    "colors": [
+     "green",
+     "yellow",
+     "black"
+    ],
+    "hex": "#3f8f4a",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "whitestag",
+    "name": "White Stag",
+    "g": "modern",
+    "tags": [
+     "for-bow",
+     "for-crossbow",
+     "gun",
+     "field-rifle",
+     "scope",
+     "lamp"
+    ],
+    "colors": [
+     "white",
+     "gray"
+    ],
+    "hex": "#e6e7ea",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "robin",
+    "name": "Robin",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "winged-bow"
+    ],
+    "colors": [
+     "orange",
+     "gray"
+    ],
+    "hex": "#cf6a26",
+    "by": "Replaces bow"
+   },
+   {
+    "id": "icearc",
+    "name": "Ice Arc",
+    "g": "crossbow",
+    "tags": [
+     "for-crossbow",
+     "for-bow",
+     "crossbow",
+     "arc-crossbow"
+    ],
+    "colors": [
+     "blue",
+     "gray",
+     "green"
+    ],
+    "hex": "#3567c0",
+    "by": "Replaces bow or crossbow"
+   },
+   {
+    "id": "magpie",
+    "name": "Magpie",
+    "g": "magic",
+    "tags": [
+     "for-bow",
+     "bow",
+     "winged-bow"
+    ],
+    "colors": [
+     "black",
+     "green"
+    ],
+    "hex": "#3d4048",
+    "by": "Replaces bow"
+   }
+  ]
  }
 }

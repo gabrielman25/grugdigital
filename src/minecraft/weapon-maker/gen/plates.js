@@ -1,0 +1,28 @@
+// Heads cut from one outline. An outline is a function (x, y) => inside, in units, x from the tool's middle line and y from its lower end.
+// The painter finds the rim by itself: lit above and left, dark below and right, ground bright where the outline is sharp, and a pattern that belongs to the material between.
+import { hash, T } from './brush.js';
+// a closed line through the given corners. soft: rounds it off into a curve
+export const poly = (P, soft = false) => { let Q = P; if (soft) { Q = []; const n = P.length; for (let i = 0; i < n; i++) { const [a, b, c, e] = [P[(i + n - 1) % n], P[i], P[(i + 1) % n], P[(i + 2) % n]]; for (let k = 0; k < 6; k++) { const t = k / 6; Q.push([0, 1].map(j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - e[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + e[j]) * t ** 3))); } } } return (x, y) => { let on = false; for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) { const [a, b] = Q[i], [c, e] = Q[j]; if (b > y !== e > y && x < (c - a) * (y - b) / (e - b) + a) on = !on; } return on; }; };
+export const oval = (cx, cy, rx, ry = rx) => (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
+export const both = (...L) => (x, y) => L.some(f => f(x, y)), minus = (a, b) => (x, y) => a(x, y) && !b(x, y), mirror = f => (x, y) => f(Math.abs(x), y);
+// a line that swells and thins: points with a half width each. For horns, tines, sickle blades
+export const stroke = (P, more = 5) => { const Q = []; for (let i = 0; i < P.length - 1; i++) { const [a, b, c, e] = [P[Math.max(0, i - 1)], P[i], P[i + 1], P[Math.min(P.length - 1, i + 2)]]; for (let k = 0; k < more; k++) { const t = k / more; Q.push([0, 1, 2].map(j => j === 2 ? b[2] + (c[2] - b[2]) * t : .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - e[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + e[j]) * t ** 3))); } } Q.push(P.at(-1)); return (x, y) => { for (let i = 0; i < Q.length - 1; i++) { const [a, b, r] = Q[i], [c, e, s] = Q[i + 1], X = c - a, Y = e - b, t = Math.max(0, Math.min(1, ((x - a) * X + (y - b) * Y) / (X * X + Y * Y || 1))); if (Math.hypot(x - a - X * t, y - b - Y * t) <= r + (s - r) * t) return true; } return false; }; };
+// jittered cells for knapped stone
+const cell = (x, y, s, sd) => { const X = Math.floor(x / s), Y = Math.floor(y / s); let best = [99, 0, 0, 0]; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const px = (X + i + .15 + .7 * hash(X + i, Y + j, sd)) * s, py = (Y + j + .15 + .7 * hash(X + i, Y + j, sd + 1)) * s, r = Math.hypot(x - px, y - py); if (r < best[0]) best = [r, hash(X + i, Y + j, sd + 2), x - px, y - py]; } return best; };
+export const BODY = {
+  steel: (x, y, sd, d) => { const k = ((x + y * .5) % 9 + 9) % 9; return 3 + (k < 1.5 ? 1.5 : k < 3 ? .7 : k > 7 ? -.8 : 0) - (hash(x * d >> 1, y * d | 0, sd) > .92 ? .7 : 0); },
+  forged: (x, y, sd) => { const c = cell(x, y, 2.6, sd); return 2.8 + (c[2] + c[3] < -.6 ? -.7 : c[2] + c[3] > .9 ? .6 : 0) + (c[1] - .5) * .8; },
+  stone: (x, y, sd) => { const c = cell(x, y, 3.6, sd); return 2 + c[1] * 2.6 + (c[3] > .9 ? .6 : c[3] < -1 ? -.5 : 0); },
+  bone: (x, y, sd, d) => 4 - (hash(Math.floor(x * d / 2), Math.floor(y / 3), sd) > .84 ? 1 : 0) - (Math.sin(x * .9 + sd) + Math.sin(y * .55 + sd * 2)) * .35,
+  crystal: (x, y, sd) => { const k = (((x * 1.3 - y * .42 + sd) % 6) + 6) % 6; return k < 1 ? 5.8 : k < 2.4 ? 4.6 : k < 4 ? 3.4 : 2.2; },
+  wood: (x, y, sd, d) => 3.4 + (hash(Math.floor(x * d), Math.floor((y + hash(Math.floor(x * d), 1, sd) * 9) / 6), sd) - .5) * 2.2,
+  paint: (x, y, sd, d) => 3.5 - (hash(x * d | 0, y * d | 0, sd) > .94 ? .8 : 0),
+  leaf: (x, y, sd) => 3.4 + ((((y - Math.abs(x) * .8) % 3) + 3) % 3 < .8 ? -.9 : .3)
+};
+/* R: ramp. kind: a key of BODY. sharp: (x, y) => is the rim here ground to an edge. edge: how wide the ground part is. chips: a second ramp that shows through at worn rims
+   box: [x0, y0, x1, y1] in whole units. back: (u, v, w, h, d) painter for Model.card */
+export const plate = (R, shape, box, { kind = 'steel', sharp = () => false, edge = 1.5, seed = 1, light, chips, tone = 0, vein } = {}) => { const made = {}; return (u, v, w, h, d) => {
+  const g = made[d] ||= (() => { const on = new Uint8Array(w * h), far = new Float32Array(w * h).fill(99), dx = new Float32Array(w * h), dy = new Float32Array(w * h), at = (a, b) => a >= 0 && b >= 0 && a < w && b < h && on[b * w + a]; for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) on[b * w + a] = shape(box[0] + (a + .5) / d, box[3] - (b + .5) / d) ? 1 : 0; const r = Math.ceil((edge + 1.2) * d) + 1; for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) { if (!at(a, b)) continue; let X = 0, Y = 0; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (!at(a + i, b + j)) { const l = Math.hypot(i, j), o = b * w + a; if (l < far[o]) far[o] = l; if (l < 2.9 * Math.max(1, d * .8)) { X += i / l / l; Y += j / l / l; } } dx[b * w + a] = X; dy[b * w + a] = Y; } return { on, far, dx, dy }; })(), o = v * w + u; if (!g.on[o]) return null;
+  const x = box[0] + (u + .5) / d, y = box[3] - (v + .5) / d, k = g.far[o] - 1, X = g.dx[o], Y = g.dy[o], L = Math.hypot(X, Y) || 1, lit = (-X * .65 - Y) / L; let t = BODY[kind](x, y, seed, d);
+  if (chips && k < 1 && hash(u >> d - 1, v >> d - 1, seed + 5) < .3) return T(chips, 4.6 + lit); if (sharp(x, y)) { const e = k / d; if (k < .5) return T(R, 6 - (lit < -.5 ? .7 : 0) - (hash(u, v, seed) < .08 ? 1.2 : 0)); if (e < edge) return T(R, 5 + lit * .3 - e * .25); if (e < edge + (d > 1 ? .6 : .9)) return T(R, 1.9); return T(R, t + tone); }
+  if (vein?.(x, y)) return T(R, 5.6, light || 0); if (k < .5) t = 3.5 + lit * 1.9; else if (d > 1 && k < 1.5) t = t * .4 + (3.4 + lit * 1.2) * .6; return T(R, t + tone, 0); }; };
