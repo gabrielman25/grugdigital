@@ -12,3 +12,5 @@ Flint and steel | /pack-shack/fire-wands/wand-maker/ | flint-and-steel.webp
 Armor | /pack-shack/worn/armor/ | armor.webp
 Headpieces | /pack-shack/headpieces/headpiece-maker/ | headpieces.webp
 Paintings | /pack-shack/home/paintings/ | paintings.webp
+Shulker boxes | /pack-shack/home/shulker-boxes/ | shulker-boxes.webp
+Papercraft | /papercraft/ | papercraft.webp

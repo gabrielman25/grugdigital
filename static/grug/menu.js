@@ -30,7 +30,9 @@
       ['Flint and steel', '/pack-shack/fire-wands/wand-maker/', '/static/pack-shack/pics/makers/flint-and-steel.webp'],
       ['Armor', '/pack-shack/worn/armor/', '/static/pack-shack/pics/makers/armor.webp'],
       ['Headpieces', '/pack-shack/headpieces/headpiece-maker/', '/static/pack-shack/pics/makers/headpieces.webp'],
-      ['Paintings', '/pack-shack/home/paintings/', '/static/pack-shack/pics/makers/paintings.webp']
+      ['Paintings', '/pack-shack/home/paintings/', '/static/pack-shack/pics/makers/paintings.webp'],
+      ['Shulker boxes', '/pack-shack/home/shulker-boxes/', '/static/pack-shack/pics/makers/shulker-boxes.webp'],
+      ['Papercraft', '/papercraft/', '/static/pack-shack/pics/makers/papercraft.webp']
       // /makers
     ] },
     { name: 'Minecraft skins', icon: 'cube', accent: 'lime', links: [
