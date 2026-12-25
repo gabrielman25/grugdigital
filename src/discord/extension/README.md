@@ -39,7 +39,7 @@ hour) split into Skins and the converter; where people came from; the itch.io su
 device; how far they got (visited, made or tried a skin, downloaded, went to the game); which itch.io ads they clicked;
 which skins they opened; which servers they reached for; where on the site they went next; the skins made, drawn
 from the front; the Roblox usernames; and a table of recent visits. What people pick in the skin converter (`picks` notes) has cards
-of its own: how many reached each step, where they stopped, what they downloaded, and totals for the arms, each part of the face, the pet, the
+of its own: how many reached each step, where they stopped, what they downloaded, and totals for the arms, how they made the head (by hand, a ready-made head, Random), each part of it (hair, hat, glasses, eyes, eyebrows, nose, mouth, beard, marks, makeup, ears, necklace, back), the pet, the
 sword or tool and the shield. Filter by the last 24 hours, 7 or 30 days, or
 everything, and by page. A visit's updates count as one visit (its last note has everything).
 
