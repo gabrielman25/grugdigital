@@ -1,0 +1,3 @@
+// How many pictures fit on one page of a list: of all ways to lay them out, the one with the fewest pages, and of those the largest pictures
+export const GAP = 8;
+export function grid(many, W, H, base, ratio, low = 24) { let best = null; for (let c = 1; c < 16; c++) { const t = (W - GAP * (c - 1)) / c; if (t > 200 && c < 8 && many > c || t < base * .72 && best) continue; const r = Math.max(1, Math.floor((H + GAP) / (t * ratio * .64 + low + GAP))), h = Math.min(t * ratio + low, (H - GAP * (r - 1)) / r), n = c * r, pages = Math.ceil(many / n), g = { c, r, t, h, pages, see: Math.min(t * ratio, h - low) * Math.min(t, (h - low) / ratio) }; if (!best || pages < best.pages || pages === best.pages && g.see > best.see) best = g; } return best; }

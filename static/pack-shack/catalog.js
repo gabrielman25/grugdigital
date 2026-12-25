@@ -16,7 +16,7 @@
   'use strict';
   var box = document.getElementById('catalog'); if (!box) return;
   var $$ = function (s, r) { return [].slice.call((r || box).querySelectorAll(s)); }, html = document.documentElement, on = false, SEEN = 'grug.packshack.picked.v1';
-  var KEYS = { tools: 'grug.packshack.tools.v1', shields: 'grug.packshack.shields.v1', armor: 'grug.packshack.armor.v1', wands: 'grug.packshack.wands.v1', compasses: 'grug.packshack.compasses.v1', headpieces: 'grug.packshack.headpieces.v1', weapons: 'grug.packshack.weapons.v1', paintings: 'grug.packshack.paintings.v1', 'horse-armor': 'grug.packshack.horse-armor.v1', shulkers: 'grug.packshack.shulkers.v1', horses: 'grug.packshack.horses.v1', beds: 'grug.packshack.beds.v1', pets: 'grug.packshack.pets.v1', 'wolf-armor': 'grug.packshack.pets.v1' };
+  var KEYS = { tools: 'grug.packshack.tools.v1', shields: 'grug.packshack.shields.v1', armor: 'grug.packshack.armor.v1', wands: 'grug.packshack.wands.v1', compasses: 'grug.packshack.compasses.v1', headpieces: 'grug.packshack.headpieces.v1', totem: 'grug.packshack.totem.v1', weapons: 'grug.packshack.weapons.v1', paintings: 'grug.packshack.paintings.v1', 'horse-armor': 'grug.packshack.horse-armor.v1', shulkers: 'grug.packshack.shulkers.v1', horses: 'grug.packshack.horses.v1', beds: 'grug.packshack.beds.v1', pets: 'grug.packshack.pets.v1', 'wolf-armor': 'grug.packshack.pets.v1' };
   var COATS = ['ashen', 'black', 'chestnut', 'rusty', 'snowy', 'spotted', 'striped', 'woods'];   // the wolves after the main one, in the maker's order
 
   function rest() { return location.search.slice(1).split('&').filter(function (p) { return p && !/^(start|make)(=|$)/.test(p); }); }   // what goes along
@@ -56,14 +56,14 @@
     return o;
   }
   function armor(id, o) { o.saved = o.saved || {}; o.plate = id; o.saved.armor = false; o.code = o.code || 'tiger.orange.classic.gold.21'; return o; }
-  function shields(id, o) { o.start = id; o.item = null; return o; }   // the maker has the finished designs itself. The guns', the wands', the headpieces', the horses', the compasses' and the horse armor's too
+  function shields(id, o) { o.start = id; o.item = null; return o; }   // the maker has the finished designs itself. The guns', the wands', the headpieces', the horses', the compasses', the horse armor's and the totems' too
   function shulkers(id, o) { o.start = id; return o; }   // and the shulker boxes, which stay with it: the pick may be for one of the seventeen alone (src/minecraft/shulker-maker/page/maker.js)
   function worn(id, o, tile) { o.start = id; o.as = tile.closest('[data-list]').dataset.list === 'trims' ? 'trim' : 'armor'; return o; }   // the same: an armor, or a trim
   function myself() { try { return !!localStorage.getItem('grug.myavatar.v1'); } catch (e) { return false; } }   // the skin converter kept the visitor's Roblox character (src/minecraft/painting-maker/page/me.js)
   function paintings(id, o) { return { start: id, density: o.density, back: o.back, view: 'wall', wall: o.wall, locks: o.locks }; }   // and the paintings
   function start(maker, id, items) {
     var tile = $$('[data-pick]').filter(function (a) { return a.dataset.pick === id; })[0]; if (!tile && !(maker === 'paintings' && /^me(-pet)?$/.test(id) && myself())) return false;   // only what is on the page
-    var o = (maker === 'tools' ? tools : /^(shields|weapons|wands|headpieces|horses|horse-armor|beds|compasses)$/.test(maker) ? shields : maker === 'armor' ? worn : maker === 'shulkers' ? shulkers : maker === 'paintings' ? paintings : maker === 'pets' ? pets : armor)(id, saved(maker) || {}, tile, items); if (!o) return false;
+    var o = (maker === 'tools' ? tools : /^(shields|weapons|wands|headpieces|horses|horse-armor|beds|compasses|totem)$/.test(maker) ? shields : maker === 'armor' ? worn : maker === 'shulkers' ? shulkers : maker === 'paintings' ? paintings : maker === 'pets' ? pets : armor)(id, saved(maker) || {}, tile, items); if (!o) return false;
     try { localStorage.setItem(KEYS[maker], JSON.stringify(o)); } catch (e) { return false; }
     return true;
   }
@@ -85,6 +85,7 @@
     else if (maker === 'horses' && /-horse$/.test(h)) { go('make', '#' + h); on = true; }   // and for horses (src/minecraft/horse-maker/page/links.js)
     else if (maker === 'horse-armor' && /-horse-armor$/.test(h)) { go('make', '#' + h); on = true; }   // and for horse armor (src/minecraft/horse-armor-maker/page/links.js)
     else if (maker === 'beds' && /-bed$/.test(h)) { go('make', '#' + h); on = true; }   // and for beds (src/minecraft/bed-maker/page/items.js)
+    else if (maker === 'totem' && /-totem$/.test(h)) { go('make', '#' + h); on = true; }   // and for totems (src/minecraft/totem-maker/page/links.js)
     else if (maker === 'pets' && /^[a-z]+\.[a-z-]+\.[a-z-]+\.[a-z]+\.\d{1,9}(\.[a-z]+){0,2}-pet$/.test(h)) { pet(h.slice(0, -4), items); go('make'); on = true; }   // and for pets: the code itself. One the maker doesn't know leaves it on its own first pet
     else if (maker === 'shulkers' && /-shulker-box$/.test(h)) { go('make', '#' + h); on = true; }   // and for shulker boxes (src/minecraft/shulker-maker/page/links.js)
     else if (q.has('make')) { if (kept) on = true; else go(''); }
@@ -97,7 +98,7 @@
   var ahead = false;
   function fetchAhead(maker) {   // the maker's script comes in while people look around, so a pick opens faster
     if (ahead || (navigator.connection && navigator.connection.saveData)) return; ahead = true;
-    window.addEventListener('load', function () { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = '/static/pack-shack/' + (/^(tools|shields|weapons|armor|wands|headpieces|paintings|horses|horse-armor|shulkers|beds|compasses)$/.test(maker) ? maker : 'pets') + '/maker.js'; document.head.appendChild(l); });
+    window.addEventListener('load', function () { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = '/static/pack-shack/' + (/^(tools|shields|weapons|armor|wands|headpieces|paintings|horses|horse-armor|shulkers|beds|compasses|totem)$/.test(maker) ? maker : 'pets') + '/maker.js'; document.head.appendChild(l); });
   }
 
   /* ===== the store: filters, tags, search and sorting. Laid out like the asset studio's ===== */
@@ -143,6 +144,24 @@
   var find = document.querySelector('.ps-search input'), types = function () { return list.querySelector('.ps-types'); }, tagbox = function () { return list.querySelector('.ps-tagpick input'); };
   function label(b) { return b.getAttribute('aria-label') || b.textContent; }
 
+  /* ===== the totems, as the visitor =====
+     A totem is made of a character. Whoever has made one in the skin converter ('grug.myskin.v1', only read here) sees every totem in the catalog made of it: the maker's worker draws a card
+     when it comes near the screen, and until then the card shows only its color, so nobody else is seen first. Without one they stay as they are, made of our samples */
+  function visitor() { try { var o = JSON.parse(localStorage.getItem('grug.myskin.v1')); return o && typeof o.png === 'string' && /^data:image\/png;base64,/.test(o.png) ? { png: o.png, slim: o.slim } : null; } catch (e) { return null; } }
+  (function () {
+    var l = box.querySelector('[data-list=totem]'), skin = l && visitor(); if (!skin || !window.Worker || !window.IntersectionObserver) return;
+    var crew = [], wait = [], close = {}, all = $$('[data-pick]', l), plain = function (a) { a.classList.add('is-in'); };
+    var give = function (h) { if (h.job) return; var a = null; while (wait.length && !a) { a = wait.shift(); if (!close[a.dataset.pick]) { a._asked = false; a = null; } } if (a) { h.job = a; h.w.postMessage({ n: 1, list: 'totem', card: a.dataset.pick, skin: skin }); } };
+    var fail = function () { crew.forEach(function (h) { h.w.terminate(); }); crew = []; eye.disconnect(); all.forEach(plain); };   // then they are the samples
+    var hire = function () { var h = { w: new Worker(l.dataset.fresh), job: null }; h.w.onerror = function (e) { e.preventDefault(); fail(); }; h.w.onmessage = function (e) {
+      var a = h.job, d = e.data; h.job = null; give(h); if (!a) return; if (!d.px) return plain(a);
+      var c = document.createElement('canvas'), i = a.querySelector('img'); c.width = d.w; c.height = d.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.px.buffer), d.w, d.h), 0, 0);
+      c.toBlob(function (b) { i.onload = function () { i.onload = null; plain(a); }; i.src = URL.createObjectURL(b); }, 'image/webp', .9);
+    }; crew.push(h); };
+    var eye = new IntersectionObserver(function (es) { es.forEach(function (e) { var a = e.target; close[a.dataset.pick] = e.isIntersecting; if (e.isIntersecting && !a._asked) { a._asked = true; wait.push(a); } }); if (!on) crew.forEach(give); }, { rootMargin: '700px 0px' });
+    l.classList.add('is-you'); try { for (var i = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1)); i--;) hire(); } catch (e) { return fail(); } all.forEach(function (a) { eye.observe(a); });
+  })();
+
   /* ===== a list without an end (the owner's wish, December 24, 2026) =====
      After the finished ones, the maker's own workers make new ones that fit the filters, for as long as somebody scrolls. A search by words shows only the finished ones. Each new card is a
      link to that exact one, and it goes away when the filters change */
@@ -152,7 +171,7 @@
     function ask() {   // every worker makes one, as long as the end of the list is close
       if (!end || on || end.getBoundingClientRect().top > innerHeight + AHEAD) return;
       try { while (crew.length < Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1))) hire(); } catch (e) { return; }
-      crew.forEach(function (h) { if (h.busy || h.dead) return; h.busy = true; h.w.postMessage({ n: round, list: list.dataset.list, want: { type: want.type, element: want.element, style: want.style, color: want.color, tag: want.tag }, turn: turn++ }); });
+      crew.forEach(function (h) { if (h.busy || h.dead) return; h.busy = true; h.w.postMessage({ n: round, list: list.dataset.list, want: { type: want.type, element: want.element, style: want.style, color: want.color, tag: want.tag }, turn: turn++, skin: list.dataset.list === 'totem' ? visitor() : null }); });
     }
     function got(h, d) {
       h.busy = false; if (d.n !== round || !end) return ask(); if (d.none) { stop(true); if (!list.querySelector('.ps-pick:not([hidden])')) list.querySelector('.ps-none').hidden = false; return; }   // nothing new fits these filters
@@ -161,7 +180,7 @@
     function picture(d, then) { var c = document.createElement('canvas'); c.width = d.w; c.height = d.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.px.buffer), d.w, d.h), 0, 0); c.toBlob(function (b) { then(URL.createObjectURL(b)); }, 'image/webp', .9); }
     function card(d, pic) {
       var a = document.createElement('a'), name = function (f, v) { var b = v && list.querySelector('[data-filter="' + f + '"][data-value="' + v + '"]'); return b ? label(b) : ''; }, at = tone(d.hex, d.id, last); last = last.concat(at).slice(-3);
-      a.className = 'ps-pick is-new'; a.href = query('make') + '#' + d.id + ({ trims: '-trim', wands: '-wand', headpieces: '-headpiece', weapons: '-weapon', horses: '-horse', compasses: '-compass', clocks: '-clock', 'horse-armor': '-horse-armor', shulkers: '-shulker-box', beds: '-bed', pets: '-pet' }[list.dataset.list] || '-armor'); a._pic = pic;
+      a.className = 'ps-pick is-new'; a.href = query('make') + '#' + d.id + ({ trims: '-trim', wands: '-wand', headpieces: '-headpiece', weapons: '-weapon', horses: '-horse', compasses: '-compass', clocks: '-clock', 'horse-armor': '-horse-armor', totem: '-totem', shulkers: '-shulker-box', beds: '-bed', pets: '-pet' }[list.dataset.list] || '-armor'); a._pic = pic;
       a.innerHTML = '<span class="ps-pic"><img alt="" width="400" height="320"></span><b></b><small></small><small></small>'; a.children[1].textContent = d.name; a.children[2].textContent = d.by || [name('element', d.tags[0]), name('style', d.tags[name('element', d.tags[0]) ? 1 : 0])].filter(Boolean).join(', '); a.children[3].textContent = name('type', d.g);
       var s = a.firstElementChild.style; s.setProperty('--c', CARDS[at]); a.querySelector('img').src = pic; end.parentNode.insertBefore(a, end);
     }

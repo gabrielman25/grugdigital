@@ -1,0 +1,34 @@
+// Pieces that several styles share
+import { TONES, tones, tone, paint, drum, sign, rampOf } from './stuff.js'; import { clamp, lum, mix, noise, blotch, far } from './math.js';
+/* the character carved out of one material. Skin, hair, shirt and pants each get their own height on the row of tones, so everybody stays easy to know, whatever their colors; what is drawn on them (brows, mouth, seams) is cut in on top.
+   lo, hi: the darkest and the lightest part. tint: how much of the skin's own color stays */
+export function carved(T, skin, { grain = 'plain', lo = .2, hi = .82, tint = 0, seed = 1, rough = 1, cut = 1.7 } = {}) {
+  T = tones(T); const C = skin.colors, d = skin.k, at = { skin: 1, hair: .32, shirt: .62, pants: .3, shoes: .05 }, fair = lum(C.skin) < lum(C.hair) - .08; if (fair) { at.skin = .5; at.hair = 1; } const L = Object.fromEntries(Object.keys(at).map(k => [k, lum(C[k])]));
+  return (p, part, layer, f) => p.map((c, x, y, w, h) => { const n = seed + part.length * 7 + f.charCodeAt(0), side = f !== 'up' && f !== 'down', who = part === 'head' ? ['skin', 'hair'] : part === 'body' ? ['shirt', 'skin', 'pants'] : part.startsWith('arm') ? ['skin', 'shirt'] : ['pants', 'shoes', 'skin']; let k = who[0], m = 1e9; for (const q of who) { const v = far(c, C[q]) * (part === 'head' && layer === 1 && q === 'skin' ? 3 : 1); if (v < m) { m = v; k = q; } }
+    let t = lo + (hi - lo) * at[k] + clamp((lum(c) - L[k]) * cut, -.42, .2); if (grain === 'metal') { const q = (x * .8 + y + noise(n, 2) * h) / (w + h); if (q % .8 < .1) t += .07; } if (grain === 'stone') { t += (blotch(n, x, y, 3 * d) - .5) * .2 * rough; if (noise(n, x, y, 3) > .97) t -= .14; } if (grain === 'wood') t += (noise(n, Math.floor(x / Math.max(1, d * .75)), Math.floor(y / (5 * d))) - .5) * .16 * rough; if (grain === 'gem') t += (noise(n, Math.floor((x + y * .6) / (2.4 * d))) - .5) * .13; if (side && y < d * .5 && part !== 'head') t += .08; const q = tone(T, t); return tint ? [...mix(q, c, tint), c[3]] : [...q, c[3]]; });
+}
+/* eyes of a gem, on the face where the skin has its own. For extra.head of person() */
+export const eyes = (M, skin, look, { emit, lamp, big = 0, deep = .35 } = {}) => ([, y]) => { const { y: row, l, r, h: tall } = skin.eyes, w = Math.min(2.2, r - l) + big, x = 4 - (l + r) / 2, h = Math.min(1.5, tall) + big * .4; for (const s of [-1, 1]) M.box('eye', [s * x, y + 8 - row - tall / 2 - h / 2, 4 + deep / 2 + .05], [w, h, deep + .1], look, { skip: ['north'], emit, lamp }); };
+// one bright pane with a dark rim below: an eye that shines, not a pair of glasses
+export const glint = T => { T = tones(T); return (f, u, v, w, h) => f !== 'south' ? tone(T, f === 'up' ? .8 : .4) : tone(T, v >= h - 1 && h > 1 ? .5 : u < w * .34 ? .95 : .68); };
+export const shine = (T, seed = 3) => paint(T, { grain: 'gem', base: .68, edge: .16, seed, fade: .12 });
+/* a ring that lies flat, with eight sides. w: across, t: how thick its bars are */
+export function ring(M, name, [x, y, z], w, h, t, look, set = {}) { const s = w * (Math.SQRT2 - 1) + .02; for (let i = 0; i < 4; i++) for (const q of [-1, 1]) { const along = i % 2, r = q * (w - t) / 2, by = i > 1 ? .012 : 0; M.box(`${name} ${i * 2 + (q + 3) / 2}`, along ? [x + r, y - by, z] : [x, y - by, z + r], along ? [t, h + by * 2, s] : [s, h + by * 2, t], look, { ...set, ...(i > 1 ? { rot: ['y', 45, [x, y, z]] } : {}) }); } }
+/* wire wound up: rings one over the other, each second one a little narrower, with a slanted piece from one to the next, so it reads as a spring */
+export function coil(M, name, [x, y, z], w, n, look, step = 1.6) { for (let i = 0; i < n; i++) { const a = i % 2 ? w - .9 : w, at = [x, y + i * step, z]; if (w > 6) ring(M, `${name} ${i + 1}`, at, a, step * .52, 1, look); else for (const [p, s] of [[[0, 0, a / 2 - .4], [a, .8, .8]], [[0, 0, .4 - a / 2], [a, .8, .8]], [[a / 2 - .4, 0, 0], [.8, .8, a - 1.6]], [[.4 - a / 2, 0, 0], [.8, .8, a - 1.6]]]) M.box(`${name} ${i + 1}`, p.map((v, k) => v + at[k]), s, look); if (i) for (const k of [-1, 1]) M.box(`${name} rise`, [x + k * (w / 2 - .55), y + i * step - step * .5, z + (i % 2 ? k : -k) * w * .1], [.7, step * .55, .7], look); } }
+/* a square foot with a name plate's place on the front: one sign in one color, no words */
+export function plinth(M, d, { y = 0, w = 16, h = 3, z = w, T = 'dark', grain = 'wood', trim = 'gold', mark, seed = 5, steps = 1 } = {}) {
+  M.box('foot', [0, y, 0], [w, h, z], paint(T, { grain, seed, base: .45 })); let top = y + h; if (steps > 1) { M.box('step', [0, top, 0], [w - 3, h * .5, z - 3], paint(T, { grain, seed: seed + 1, base: .56 })); top += h * .5; }
+  if (mark) { const g = tones(trim), pw = Math.min(w - 4, 9), ph = Math.max(2, h - 1); M.box('plate', [0, y + (h - ph) / 2, z / 2 + .1], [pw, ph, .5], (f, u, v, a, b) => { const base = paint(trim, { grain: 'metal', seed: 9, base: .62 })(f, u, v, a, b, d); return base; }, { skip: ['north'] }); } return top;
+}
+/* a stone, wooden or grassy tile to stand on */
+export function ground(M, d, { w = 16, z = w, h = 2, kind = 'grass', seed = 4, y = 0 } = {}) {
+  const top = tones(kind === 'grass' ? 'leaf' : kind === 'snow' ? 'snow' : 'stone'), low = tones(kind === 'snow' ? 'dirt' : kind === 'grass' ? 'dirt' : 'stone');
+  M.box('ground', [0, y, 0], [w, h, z], (f, u, v, a, b) => { if (f === 'up') return tone(top, .5 + (blotch(seed, u, v, 3 * d) - .5) * .4 + (noise(seed, u, v) - .5) * .12); if (f === 'down') return tone(low, .3); const hang = d * (.6 + noise(seed + f.length, Math.floor(u / d)) * .9); return v < hang ? tone(top, .5 + (noise(seed, u, v) - .5) * .2 - v / b * .1) : tone(low, .48 + (blotch(seed + 2, u, v, 2 * d) - .5) * .4); }); return y + h;
+}
+// one sign in one color on a painted ground
+export const marked = (ground, name, color, big = .7, on = ['south']) => { const memo = {}; return (f, u, v, w, h, d) => on.includes(f) && (memo[w + 'x' + h] ||= sign(name, w, h, big))(u, v) ? color : ground(f, u, v, w, h, d); };
+// a crown that fits over the hair. y: the head's foot
+export function crown(M, y, look, gem, { w = 9.6, up = 7.2 } = {}) { for (const k of [-1, 1]) { M.box('crown', [0, y + up, k * (w - .7) / 2], [w, 1.8, .7], look); M.box('crown', [k * (w - .7) / 2, y + up, 0], [.7, 1.8, w - 1.4], look); for (const x of [-1, 0, 1]) { M.box('crown point', [x * (w - 1.6) / 2, y + up + 1.8, k * (w - .7) / 2], [1.6, x ? 2 : 2.8, .7], look); if (!x) { M.box('crown point', [k * (w - .7) / 2, y + up + 1.8, 0], [.7, 2.8, 1.6], look); } } } M.box('crown gem', [0, y + up + .5, w / 2 + .1], [1.5, 1.5, .5], gem, { emit: 8, skip: ['north'] }); }
+// a flat round disc that faces the viewer, eight sides
+export function disc(M, name, [x, y, z], w, t, look, set = {}) { const s = w * (Math.SQRT2 - 1); for (let i = 0; i < 4; i++) { const by = i * .015; M.box(name, [x, y - (i % 2 ? w : s) / 2, z], i % 2 ? [s, w, t + by] : [w, s, t + by], look, { ...set, ...(i > 1 ? { rot: ['z', 45, [x, y, z]] } : {}) }); } }

@@ -1,0 +1,13 @@
+// Nesting dolls: the same character three times, each small enough to fit in the next, painted and lacquered
+import { person } from '../person.js'; import { paint, drum, tones, tone, rampOf, sign } from '../stuff.js'; import { mix, lum } from '../math.js';
+const COL = { red: [204, 40, 48], blue: [36, 92, 186], green: [28, 130, 84], black: [40, 38, 52], pink: [232, 96, 150] };
+const VEIL = { red: [246, 198, 84], blue: [240, 232, 216], green: [236, 92, 80], black: [208, 46, 62], pink: [112, 200, 214] };
+export const nest = { name: 'Nesting dolls', first: true, set: { color: ['shirt', 'red', 'blue', 'green', 'black', 'pink'], mark: ['heart', 'star', 'clover', 'moon', 'gem', 'crown'], many: ['three', 'two', 'one'] },
+  make({ M, skin, set, d, seed }) {
+    const A = rampOf(COL[set.color] || skin.colors.shirt), B = rampOf(COL[set.color] ? VEIL[set.color] : lum(skin.colors.pants) < .26 ? mix(skin.colors.shirt, [250, 246, 236], .8) : skin.colors.pants), G = tones('gold'), cream = tones('ivory')[6];
+    const doll = (n, x, z, k) => M.group({ scale: k, move: [x, 0, z] }, () => { const memo = {}, mark = (w, h) => memo[w + 'x' + h] ||= sign(set.mark, w, h, .82), robe = (b, on) => (f, u, v, w, h, q) => { if (f === 'up' || f === 'down') return tone(A, f === 'up' ? .66 : .3); if (v < q * .8 && on) return tone(G, .78); return tone(A, b - v / h * .08 + (u < w * .2 && u > w * .08 && v > h * .2 ? .16 : 0)); };
+      drum(M, 'foot', 0, 12, 1.4, (f, u, v) => tone(G, .56)); drum(M, 'low', 1.4, 15, 7, robe(.56, 1)); drum(M, 'middle', 8.4, 14, 6, robe(.6, 1)); drum(M, 'neck', 14.4, 11, 2, robe(.62, 0));
+      M.box('apron', [0, 2.6, 7.5], [8.4, 9.4, .6], (f, u, v, w, h, q) => f !== 'south' ? tone(tones('ivory'), .6) : (v < 1 * q || v >= h - q) && (u < q || u >= w - q) ? null : mark(w, h)(u, v) ? tone(A, .56) : Math.min(u, v, w - 1 - u, h - 1 - v) < q ? tone(G, .74) : cream, { skip: ['north'] });
+      const veil = (f, u, v, w, h, q) => tone(B, .6 + (f === 'up' ? .1 : 0) - v / h * .1 + ((Math.floor(u / (2 * q)) + Math.floor(v / (2 * q))) % 4 === 0 ? .14 : 0)); M.box('veil back', [0, 16, -3.4], [11.4, 10.6, 4], veil); M.box('veil top', [0, 25.4, .2], [11.4, 1.6, 10.4], veil); for (const s of [-1, 1]) M.box('veil side', [s * 5.2, 16, .4], [1.2, 9.6, 9.4], veil); M.box('knot', [0, 14.6, 5.4], [3.6, 2, 1.8], veil); M.box('ruff', [0, 15.4, .6], [10.6, 1.4, 9.8], veil);
+      M.group({ move: [0, 16.8, .8], scale: 1.04 }, () => person(M, skin, { only: ['head'], cut: { legs: 0, body: 0 }, layers: 1 })); });
+    const N = { three: [[0, -4, 1.12], [8.6, 5, .74], [-8, 6.6, .5]], two: [[-3.4, -2, 1.12], [8, 4.4, .7]], one: [[0, 0, 1.2]] }[set.many]; N.forEach(([x, z, k], i) => doll(i, x, z, k)); return { show: { turn: 16, tip: 8 } }; } };

@@ -20,7 +20,7 @@ for i in 1 2 3 4; do PART=$i/4 node checks.mjs & done; wait          # every fin
 
 ## How it fits into Pack Shack
 
-- **A door of its own**, like the shields: under Held items the front page would have needed one click more for the swords.
+- **One door with the totems**, "Totems and clocks": the front page keeps its three rows of three. The address stays `clocks/`.
 - **A pack holds one compass and one clock**, because the game has one of each: `compasses/compass` and `compasses/clock`, `{ t: 'compass' | 'clock', name, params: { seed, density, look, recovery }, pic }`. The switch on the picture goes from one to the other and keeps both.
 - **The recovery compass gets the same model** unless that is switched off (`recovery`, the last choice of the Style tab).
 - **The ring on the picture turns it by hand**: the red pin is where the compass should lead, the sun or the moon is the time of day. The middle starts and stops it. It stands still at first for people who asked their device for less motion.
