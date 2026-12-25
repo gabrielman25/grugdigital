@@ -74,6 +74,8 @@
      The skin goes along to Pack Shack: keep() saves the finished file in this browser, localStorage 'grug.myskin.v1' =
      { v: 1, png: 'data:image/png;base64,...' (the file as Download gives it), slim: thin arms or not, at: Date.now(), other: the same skin in the other size, for the end }. Never the Roblox name.
      The swords and tools maker reads it at ?skin=1.
+     The character's own picture stays in this browser too, for the painting maker, where it is the first picture (the owner's call, December 24, 2026): keepAvatar(), localStorage 'grug.myavatar.v1' =
+     { v: 1, png: 'data:image/png;base64,...' (cut out, no background, 420 pixels at most), at: when it was made }. Never the Roblox name, never sent anywhere, and only for a name that was typed, not for the examples.
 
      At the bottom left, feed/feed.js: every few seconds a whole new skin is generated in this browser and its flat PNG is shown ("A skin was just generated").
      It loads last and lives in the bar. A press opens that skin big in 3D (feed/look.js), with "Start from this skin". No people, names or flags in it.
@@ -770,7 +772,7 @@ else fetch(API+'?thumbs='+EX.join(',')).then(function(r){return r.json();}).then
 function make(p){
   var mine=++run;setRes(128);if(document.activeElement)document.activeElement.blur();
   $('bare').hidden=true;hero.classList.remove('is-skin','is-av','magic');B.classList.add('busy');step('look');hero.classList.add('magic');
-  p.then(function(q){return perform(q,mine);}).then(function(){if(mine!==run)return;B.classList.remove('busy');$('bare').hidden=!!now.clothes;made();now.yours=1;$('got').classList.remove('done');keep();},function(e){
+  p.then(function(q){return perform(q,mine);}).then(function(){if(mine!==run)return;B.classList.remove('busy');$('bare').hidden=!!now.clothes;made();now.yours=1;$('got').classList.remove('done');avatar=now;keep();},function(e){
     if(mine!==run)return;console.error(e);B.classList.remove('busy');hero.classList.remove('magic');home();if(!e.quiet)bad($('ask').u,e.say||'Roblox is busy');});
 }
 /* a skin the visitor asked for: counted in the visit note (the turns the examples take by themselves aren't), and, for a username, sent to the
@@ -821,11 +823,20 @@ function save(){
   clearTimeout(due);due=0;pick('look',now.head,arms,res,now.own,now.by);var c=skinNow(),thin=arms==='slim';
   var url=function(c){return file(c).then(function(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result);};r.onerror=no;r.readAsDataURL(b);});});};
   return Promise.all([url(c),url(skinNow(res===128?64:128))]).then(function(u){
-    localStorage.setItem('grug.myskin.v1',JSON.stringify({v:1,png:u[0],slim:thin,at:Date.now(),other:u[1]}));
+    var mine=JSON.stringify({v:1,png:u[0],slim:thin,at:Date.now(),other:u[1]});
+    try{localStorage.setItem('grug.myskin.v1',mine);}catch(e){localStorage.removeItem(MYAV);avatar=null;localStorage.setItem('grug.myskin.v1',mine);}keepAvatar();
     document.querySelectorAll('a[data-skin]').forEach(function(a){a.href=a.pathname+'?skin=1';});}).catch(function(){});
 }
 document.querySelectorAll('a[data-skin]:not(#go)').forEach(function(a){a.addEventListener('click',function(e){
   if(!due||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();Promise.race([save(),wait(1500)]).then(function(){location.assign(a.href);});});});
+// the picture of the character, for the painting maker (src/minecraft/painting-maker/page/me.js). After the skin, which comes first if there isn't room for both
+var MYAV='grug.myavatar.v1',avatar=null;
+function keepAvatar(){
+  var a=avatar,p=a&&a.pic;avatar=null;if(!p||a.from||(a.name==='example'&&a.id))return;   // the examples are other people's characters. The made-up ones (samples) have no id
+  try{var k=Math.min(1,420/Math.max(p.width,p.height)),c=cnv(Math.max(1,Math.round(p.width*k)),Math.max(1,Math.round(p.height*k))),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(p,0,0,c.width,c.height);
+    var u=c.toDataURL('image/png'),o=null;try{o=JSON.parse(localStorage.getItem(MYAV));}catch(e){}if(o&&o.png===u)return;   // the same one again: paintings know it by its time
+    localStorage.removeItem(MYAV);localStorage.setItem(MYAV,JSON.stringify({v:1,png:u,at:Date.now()}));}catch(e){}   // no room: the painting maker starts with "Your own picture"
+}
 // the door to the swords, on the last screen: your own character next to one
 function door(){
   var c=$('me'),s=now&&now.base&&skinNow(),i=document.querySelector('#go img');if(!i.src)i.src=i.dataset.src;
