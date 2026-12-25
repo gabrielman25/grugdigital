@@ -1,23 +1,29 @@
 // Hair. A style is a length for every place round the head, on the base and on the raised layer, plus a way of painting strands.
 // Places count from the middle of the face (0) over the temples (4), the ears (8) and behind them (12) to the middle of the back (16), in units.
-import { hash } from '../core.js';
+import { hash } from '../core.js'; import { MORE_HAIR, HAIR_INFO } from './hair2.js'; import { wearHat } from './hatkit.js';
 export const dist = (x, S) => { const u = (x + .5) / S - 12, a = Math.abs(u); return [Math.min(a, 32 - a), u < 0 && a < 16 ? -1 : 1]; }; // side -1 = left as you look at it
 const at = (pts, d) => { let a = pts[0]; for (const b of pts) { if (d <= b[0]) { const k = b[0] === a[0] ? 0 : (d - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * k; } a = b; } return a[1]; };
 // pts: [[place, rows]...], or { l, r } when the two sides differ. jag: how uneven the ends are
-export function lens(S, pts, { jag = .5, seed = 3, add = 0, max = 8 } = {}) {
+export function lens(S, pts, { jag = .5, seed = 3, add = 0, max = 8, lock = false } = {}) {
   const out = []; for (let x = 0; x < 32 * S; x++) { const [d, q] = dist(x, S), P = Array.isArray(pts) ? pts : q < 0 ? pts.l : pts.r, v = at(P, d); if (v <= 0) { out.push(0); continue; }
+    if (S === 2 && lock && v < 7.9) { const [k, w, i] = lockAt(x), e = Math.min(k, w - 1 - k); out.push(Math.max(1, Math.min(max * S, Math.round((v + add) * S - (hash(i, seed) - .4) * jag * 4 + Math.min(e, 2) - 1 - (jag < .3 ? Math.min(e, 1) - 1 : 0))))); continue; }
     const j = S === 1 ? (hash(x, seed) > .62 ? -1 : 0) * (jag > .3 ? 1 : 0) : -Math.round(hash(x >> (jag > 1 ? 1 : 0), seed) * jag * 2.2); out.push(Math.max(0, Math.min(max * S, Math.round((v + add) * S) + (v >= 7.9 && jag < .4 ? 0 : j)))); }
   return out;
 }
 const pick = (rows, x, y) => { const r = rows[((y % rows.length) + rows.length) % rows.length], c = r[((x % r.length) + r.length) % r.length]; return c === '+' ? 1 : c === '#' ? 2 : c === '-' ? -1 : c === '=' ? -2 : 0; };
+// 16x: hair falls in locks, 3 to 6 pixels wide, each lit along one edge and dark along the other. For every place round the head: how far into
+// its lock, how wide the lock is, and which one it is
+const LOCKS = seed => { const out = []; let x = 0, i = 0; while (x < 64) { let w = 3 + Math.floor(hash(i, seed, 71) * 3.6); if (64 - x - w < 3) w = 64 - x; for (let k = 0; k < w; k++) out.push([k, w, i]); x += w; i++; } return out; };
+const LOCK = LOCKS(3), lockAt = x => LOCK[((x % 64) + 64) % 64];
+const lockTone = (x, y, bend = 0) => { const X = x + (bend ? Math.round(Math.sin((y + lockAt(x)[2]) * .7) * bend) : 0), [k, w, i] = lockAt(X), h = hash(i, 5), s = 2 + Math.floor(h * 3); return (k === 0 ? (h > .35 ? 1 : 0) : k === w - 1 ? (h > .3 ? -2 : -1) : k === w - 2 && w > 4 ? -1 : 0) + (y >= s && y < s + 2 && k < w - 1 ? 1 : 0) + (y > 9 && k > 0 && k < w - 1 && hash(i, y >> 2, 6) > .7 ? -1 : 0); };
 const CURL = { 1: ['+.-.', '-..-', '.-+.', '..--'], 2: ['.++.-...', '+..--.-.', '+.-..-.-', '.--.++.-', '....+..-', '-.--..--', '..-.---.', '-...-..-'] };
 // tone of one hair pixel. x runs round the head, y down
 export const TEX = {
-  strand: { 1: (x, y) => pick(['.-.+.-..'], x, 0) + (y === 1 + (hash(x, 7) > .5) ? 1 : 0), 2: (x, y) => { const b = 2 + (hash(x >> 1, 7) > .5 ? 1 : 0); return pick(['..-.++.-.+..-.+-'], x, 0) + (y >= b && y < b + 2 ? 1 : 0); } },
-  shine: { 1: (x, y) => (y === 1 && x % 4 !== 1 ? 2 : 0) + pick(['..-...-.'], x, 0), 2: (x, y) => { const z = x % 6 < 3 ? x % 3 : 2 - x % 3; return (y >= 3 + z && y < 5 + z ? 2 : 0) + pick(['...-....-.'], x, 0); } },
+  strand: { 1: (x, y) => pick(['.-.+.-..'], x, 0) + (y === 1 + (hash(x, 7) > .5) ? 1 : 0), 2: (x, y) => lockTone(x, y) },
+  shine: { 1: (x, y) => (y === 1 && x % 4 !== 1 ? 2 : 0) + pick(['..-...-.'], x, 0), 2: (x, y) => { const [k, w, i] = lockAt(x), z = Math.abs(k - (w >> 1)), a = 2 + z + (i % 2); return (y >= a && y < a + 2 ? 2 : 0) + (k === w - 1 ? -1 : 0); } },
   curl: { 1: (x, y) => { const c = CURL[1][y & 3][(x + (y >> 2) * 2) & 3]; return c === '+' ? 2 : c === '-' ? -1 : 0; }, 2: (x, y) => { const c = CURL[2][y & 7][(x + (y >> 3) * 4) & 7]; return c === '+' ? 2 : c === '-' ? -1 : 0; } },
   coil: { 1: (x, y) => (x + y * 3) % 5 === 0 ? 1 : (x * 3 + y) % 4 === 1 ? -1 : 0, 2: (x, y) => pick(['.+-.', '+.-.', '--.+', '..+-'], x + (y >> 2) * 2, y) },
-  wave: { 1: (x, y) => pick(['.+.-', '..-.'], x + (y >> 1), y >> 1), 2: (x, y) => { const k = (x + Math.round(Math.sin(y * .85) * 1.3) + 32) % 6; return (k === 1 ? 1 : k === 2 ? 1 : k === 4 ? -1 : k === 5 ? -2 : 0) + (y === 3 || y === 4 ? 1 : 0); } },
+  wave: { 1: (x, y) => pick(['.+.-', '..-.'], x + (y >> 1), y >> 1), 2: (x, y) => lockTone(x, y, 1.4) },
   spike: { 1: (x, y) => pick(['+.-', '.-+'], x + y, y), 2: (x, y) => pick(['+..-.', '.+.-.', '..+.-', '-.+..'], x + (y >> 1), y) },
   braid: { 1: (x, y) => x % 2 ? -2 : y % 2 ? 1 : 0, 2: (x, y) => x % 4 === 3 ? -3 : pick(['+.-', '-+.', '.-+'].map(r => r), x % 4, y >> 0) + (y % 3 === 2 ? -1 : 0) },
   loc: { 1: (x, y) => x % 2 ? -1 - (y % 3 === 1) : 1 - (y % 3 === 0), 2: (x, y) => x % 3 === 2 ? -3 : (x % 3 === 0 ? 1 : 0) - (y % 4 === (x / 3 | 0) % 4 ? 1 : 0) },
@@ -51,13 +57,15 @@ export const HAIR = {
   waves: { name: 'Long waves', base: [[0, 1.6], [2, 2.2], [3, 4], [4, 8], [16, 8]], out: { l: [[0, 1.4], [2, 3], [3, 5], [4, 8], [16, 8]], r: [[0, 1.2], [2, 1.6], [3, 3.6], [4, 7], [5, 8], [16, 8]] }, tex: 'wave', part: 10, back: 4, front: 2 },
   ponytail: { name: 'Ponytail', base: [[0, 1.4], [3, 2], [4, 4.4], [8, 4], [10, 5], [16, 6]], out: { l: [[0, 1.6], [2, 2], [3.6, 3.6], [4, 2.4], [8, 1.6], [16, 2]], r: [[0, 1.2], [3, 1.2], [4, 1.8], [8, 1.6], [16, 2]] }, tex: 'strand', part: 10, tail: 'back' },
   pigtails: { name: 'Pigtails', base: [[0, 2.4], [3, 2.4], [4, 4.4], [8, 4], [12, 5.6], [16, 6]], out: [[0, 2.2], [3.4, 2.2], [4, 2], [16, 1.6]], tex: 'strand', part: 8, tail: 'sides', front: 4, frontIn: true },
-  buns: { name: 'Space buns', base: [[0, 2.2], [3, 2.4], [4, 4.6], [8, 4], [12, 5.6], [16, 6]], out: [[0, 2], [3, 2.2], [4, 1.4], [16, 1.2]], tex: 'strand', part: 8, tail: 'buns' },
-  bun: { name: 'Top bun', base: [[0, 1], [3, 1.4], [4, 4], [8, 3.6], [12, 5.4], [16, 5.8]], out: { l: [[0, 0], [3, 0], [3.2, 5], [4, 4], [4.4, 0], [16, 0]], r: [[0, 0], [16, 0]] }, tex: 'slick', tail: 'bun', jag: .2 },
+  buns: { name: 'Space buns', base: [[0, 2.2], [3, 2.4], [4, 4.6], [8, 4], [12, 5.6], [16, 6]], out: [[0, 2], [3, 2.2], [4, 1.4], [16, 1.2]], tex: 'strand', part: 8, tail: 'buns', tight: true },
+  bun: { name: 'Top bun', base: [[0, 1], [3, 1.4], [4, 4], [8, 3.6], [12, 5.4], [16, 5.8]], out: { l: [[0, 0], [3, 0], [3.2, 5], [4, 4], [4.4, 0], [16, 0]], r: [[0, 0], [16, 0]] }, tex: 'slick', tail: 'bun', jag: .2, tight: true },
   braids: { name: 'Box braids', base: [[0, 1.4], [3, 1.8], [4, 6], [6, 8], [16, 8]], out: [[0, 1], [2.9, 1], [3, 6], [4, 8], [16, 8]], tex: 'braid', jag: 0, back: 5, front: 4, beads: true },
   locs: { name: 'Locs', base: [[0, 2], [3, 2.6], [4, 6], [16, 7.6]], out: [[0, 2.4], [2, 2.6], [3, 4.6], [4, 6], [8, 7], [16, 7.6]], tex: 'loc', jag: .9 },
   rows: { name: 'Cornrows', base: [[0, 1.3], [3, 1.5], [4, 3.6], [8, 3.6], [12, 6], [16, 7]], tex: 'row', jag: 0, cornrow: true, back: 2 },
   bald: { name: 'None', none: true },
 };
+for (const k in MORE_HAIR) HAIR[k] = MORE_HAIR[k]; for (const k in HAIR_INFO) if (HAIR[k]) Object.assign(HAIR[k], { shelf: HAIR_INFO[k][0], words: HAIR_INFO[k][1] });
+const LOCKED = ['strand', 'shine', 'wave'];
 export const HAIR_FX = { plain: 'One color', tips: 'Tips', ombre: 'Half and half down', streaks: 'Front streaks', split: 'Split', roots: 'Roots', lights: 'Highlights' };
 export function drawHair(s, h, o1, H, hat) {
   const st = HAIR[H.hair] || HAIR.short; if (st.none) return st; const S = s.S, seed = H.hseed || 3, add = (H.length || 0) * .5;
@@ -69,8 +77,8 @@ export function drawHair(s, h, o1, H, hat) {
   };
   const lim = t => Math.max(-3, Math.min(2, t));
   const ring = (r, len, from = () => 0, stub) => { for (let x = 0; x < n; x++) for (let y = from(x); y < len[x]; y++) r.set(x, y, stub ? 'stub' : mat(x, y, len[x]), lim(tex(x, y) - (y === len[x] - 1 && !stub ? 1 : 0))); };
-  const topTone = (x, y) => { const c = Math.min(x, y, 8 * S - 1 - x, 8 * S - 1 - y); if (['curl', 'coil', 'spike', 'buzz'].includes(st.tex)) return tex(x, y + 3); if (st.combed || st.tail === 'bun') return S === 1 ? (x % 2 ? -1 : 0) : pick(['+..-'], x, 0); if (['braid', 'loc', 'row'].includes(st.tex)) return tex(x, y); return pick(S === 1 ? ['.-.+.-..'] : ['..-..+.-.+..-..-'], x, 0) + (c === S ? 1 : 0); };
-  const add2 = st.stub || st.cornrow ? 0 : add, base = lens(S, st.base, { jag: (st.jag ?? .5) * .8, seed, add: add2 * (st.fade ? 0 : 1) });
+  const topTone = (x, y) => { const c = Math.min(x, y, 8 * S - 1 - x, 8 * S - 1 - y); if (['curl', 'coil', 'spike', 'buzz'].includes(st.tex)) return tex(x, y + 3); if (st.combed || st.tail === 'bun') return S === 1 ? (x % 2 ? -1 : 0) : pick(['+..-'], x, 0); if (['braid', 'loc', 'row'].includes(st.tex)) return tex(x, y); if (S === 2) { const [k, w, i] = lockAt(x + 16); return (k === 0 ? 1 : k === w - 1 ? -2 : 0) + (y > 8 + (i * 5) % 5 && y < 11 + (i * 5) % 5 && k < w - 1 ? 1 : 0) - (y < 4 && k === 1 ? 1 : 0); } return pick(['.-.+.-..'], x, 0) + (c === S ? 1 : 0); };
+  const add2 = st.stub || st.cornrow ? 0 : add, base = lens(S, st.base, { jag: (st.jag ?? .5) * .8, seed, lock: LOCKED.includes(st.tex), add: add2 * (st.fade ? 0 : 1) });
   if (st.fade) { const f = lens(S, st.fade, { jag: .3, seed: seed + 5 }); for (let x = 0; x < n; x++) for (let y = 0; y < f[x]; y++) h.ring.set(x, y, 'stub', S === 1 ? (y > 2 ? 1 : 0) : (y > f[x] - 3 ? 1 : 0) + ((x + y) % 2 && y > f[x] - 4 ? 1 : 0)); for (let y = 0; y < 8 * S; y++) for (let x = 0; x < 8 * S; x++) h.T.set(x, y, 'stub', 0); }
   const loose = !st.back && !st.tail && st.base[st.base.length - 1][1] < 7.9; // under a hat, short hair lies flat and stops above the neck
   if (hat && loose) for (let x = 0; x < n; x++) if (dist(x, S)[0] > 5) base[x] = Math.min(base[x], Math.round((dist(x, S)[0] < 9.4 ? 4.6 : 6.3) * S) - (S === 2 ? x % 3 % 2 : 0));
@@ -81,15 +89,16 @@ export function drawHair(s, h, o1, H, hat) {
   for (let x = 0; x < n; x++) if (base[x] < 8 * S) h.ring.tone(x, base[x], -1);
   let out = null;
   if (st.out) {
-    out = lens(S, st.out, { jag: st.jag ?? .5, seed: seed + 11, add }); if (st.teeth) for (let x = 0; x < n; x++) { const k = S === 1 ? [0, -1, -2, -1][x % 4] : [0, -1, -3, -4, -2, -1, 0, 1][(x + seed) % 8]; out[x] = Math.max(S, Math.min(8 * S, out[x] + k)); }
+    out = lens(S, st.out, { jag: st.jag ?? .5, seed: seed + 11, add, lock: LOCKED.includes(st.tex) }); if (st.teeth) for (let x = 0; x < n; x++) { const k = S === 1 ? [0, -1, -2, -1][x % 4] : [0, -1, -3, -4, -2, -1, 0, 1][(x + seed) % 8]; out[x] = Math.max(S, Math.min(8 * S, out[x] + k)); }
     if (st.fade && !st.strip) for (let x = 0; x < n; x++) out[x] = Math.max(1, out[x]);
     if (!st.strip) { if (st.puff) for (let x = 0; x < n; x++) out[x] = Math.min(out[x], 8 * S); }
     if (hat && loose) for (let x = 0; x < n; x++) if (dist(x, S)[0] > 4) out[x] = 0;
-    ring(o1.ring, out); paintTop(o1.T, strip ? (x => strip(x)) : undefined); if (!strip) parts(o1.T);
+    if (st.tight) for (let x = 0; x < n; x++) if (dist(x, S)[0] > 4.4) out[x] = 0; // pulled tight: only the fringe is raised, so what is tied up stands out
+    ring(o1.ring, out); const edge = st.tight ? (x, y) => y >= 8 * S - (S + (S === 2 ? hash(x >> 1, 3) > .5 : 0)) && out[8 * S + x] > 2 * S : null; paintTop(o1.T, edge || (strip ? (x => strip(x)) : undefined)); if (!strip && !st.tight) parts(o1.T);
     // a soft shadow of the raised hair on what is below it
     for (let x = 0; x < n; x++) if (out[x] < 8 * S && out[x] >= base[x]) h.ring.tone(x, out[x], -1);
   }
-  tails(s, o1, st, H, tex, mat); return { ...st, lens: out || base };
+  if (st.more) wearHat(s, { art: k => st.more(k, H) }, H); tails(s, o1, st, H, tex, mat); return { ...st, lens: out || base };
 }
 function tails(s, o, st, H, tex, mat) {
   const S = s.S, T = 'tie', put = (p, x, y, w, l, taper = true) => { for (let j = 0; j < l; j++) for (let i = 0; i < w; i++) { const e = S === 2 && taper && (j > l - 3 && (i === 0 || i === w - 1) || j === l - 1 && i < 2) || S === 1 && taper && j === l - 1 && i === 0; if (!e) p.set(x + i, y + j, H.fx === 'tips' && j > l - 1 - 2 * S || H.fx === 'ombre' && j > l / 2 ? 'hair2' : 'hair', (i === 0 || i === w - 1 ? -1 : 0) + (i === 1 && w > 2 ? 1 : 0) + (S === 2 && (j + i) % 5 === 0 ? -1 : 0)); } };
