@@ -2,9 +2,8 @@
 import fs from 'node:fs'; import path from 'node:path'; import { registerHooks } from 'node:module';
 registerHooks({ resolve: (s, c, next) => s === 'fflate' ? { shortCircuit: true, url: 'data:text/javascript,import z from "node:zlib"; export const unzlibSync = b => new Uint8Array(z.inflateSync(b)), zlibSync = (b, o) => new Uint8Array(z.deflateSync(b, o))' } : next(s, c) });
 const { make } = await import('../armor-maker/gen/index.js'), { ready, toMake } = await import('../armor-maker/page/items.js'), { POSES, shoot } = await import('../catalog/armor-pose.js'), out = path.join(process.argv[2], 'sprites'); fs.mkdirSync(out, { recursive: true });
-const WHO = [63, 160, 42];   // whoever wears it is one color, as on the cards
 // design, pose, turned the other way
 for (const [id, n, m] of process.argv[3] ? process.argv.slice(3).map((k, i) => [k, i % 8, false]) : [['crimsonshogun', 1, false], ['plumduke', 6, false], ['tigercomet', 0, true]]) {
-  const w = 800, h = 1000, px = shoot(make(toMake(ready('armor', id))), n, m, { w, h, ss: 2, body: WHO, pose: { ...POSES[n] } });
+  const w = 800, h = 1000, px = shoot(make(toMake(ready('armor', id))), n, m, { w, h, ss: 2, pose: { ...POSES[n] } });
   fs.writeFileSync(path.join(out, `armor-${id}.${w}x${h}.rgba`), Buffer.from(px.buffer));
 }
