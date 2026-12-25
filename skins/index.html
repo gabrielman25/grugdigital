@@ -75,7 +75,7 @@
      { v: 1, png: 'data:image/png;base64,...' (the file as Download gives it), slim: thin arms or not, at: Date.now(), other: the same skin in the other size, for the end }. Never the Roblox name.
      The swords and tools maker reads it at ?skin=1.
      The character's own picture stays in this browser too, for the painting maker, where it is the first picture (the owner's call, December 24, 2026): keepAvatar(), localStorage 'grug.myavatar.v1' =
-     { v: 1, png: 'data:image/png;base64,...' (cut out, no background, 420 pixels at most), at: when it was made }. Never the Roblox name, never sent anywhere, and only for a name that was typed, not for the examples.
+     { v: 1, png: 'data:image/png;base64,...' (cut out, no background, 420 pixels at most), face: a small one of the head, 140 pixels, a moment later, at: when it was made }. Never the Roblox name, never sent anywhere, and only for a name that was typed, not for the examples.
 
      At the bottom left, feed/feed.js: every few seconds a whole new skin is generated in this browser and its flat PNG is shown ("A skin was just generated").
      It loads last and lives in the bar. A press opens that skin big in 3D (feed/look.js), with "Start from this skin". No people, names or flags in it.
@@ -563,7 +563,7 @@ function player(q){
     var pic=fetch(d.user.avatar||d.user.headshot,{mode:'cors',credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){var u=URL.createObjectURL(b);return loadImg(u).then(function(i){return trim(i);});}).catch(function(){return null;});
     var out=convert(d).then(function(o){return sheets(o).then(function(b){return{base:b,clothes:o.clothes,tone:function(color){var p=queue.then(function(){return o.tone(color);}).then(sheets);queue=p.catch(function(){});return p;}};});});
     out.catch(function(){});
-    return{name:d.user.name,id:d.user.id,face:d.user.avatar||d.user.headshot||'',pic:pic,out:out};
+    return{name:d.user.name,id:d.user.id,face:d.user.avatar||d.user.headshot||'',near:d.user.headshot||'',pic:pic,out:out};
   });
 }
 function sheets(o){return Promise.all([64,128].map(function(r){return loadImg(o[r]).then(function(i){var c=cnv(r,r);c.getContext('2d').drawImage(i,0,0);return c;});}))
@@ -736,7 +736,7 @@ function perform(p,mine){
     if(mine!==run)return;
     hero.classList.remove('is-skin','is-av','magic');$('av').style.clipPath='';
     return wait(hero.dataset.on?220:0).then(function(){
-      if(mine!==run)return;hero.dataset.on=1;now={pic:pic,name:p.name,id:p.id,face:p.face,from:p.from,base:null};drawAv(pic);void hero.offsetWidth;hero.classList.add('is-av');
+      if(mine!==run)return;hero.dataset.on=1;now={pic:pic,name:p.name,id:p.id,face:p.face,near:p.near,from:p.from,base:null};drawAv(pic);void hero.offsetWidth;hero.classList.add('is-av');
       return Promise.all([p.out,wait(pic?1000:0),HEADS]);}).then(function(r){
         if(mine!==run||!r)return;now.base=r[0].base;now.clothes=r[0].clothes;now.tone=r[0].tone;
         if(KIT)try{now.head=r[0].head||KIT.match(now.base[128]['default']);now.own=now.on=now.head.skin;if(B.dataset.step==='look')edit.start(now.base,now.head);}catch(e){console.error(e);now.head=null;}
@@ -834,8 +834,14 @@ var MYAV='grug.myavatar.v1',avatar=null;
 function keepAvatar(){
   var a=avatar,p=a&&a.pic;avatar=null;if(!p||a.from||(a.name==='example'&&a.id))return;   // the examples are other people's characters. The made-up ones (samples) have no id
   try{var k=Math.min(1,420/Math.max(p.width,p.height)),c=cnv(Math.max(1,Math.round(p.width*k)),Math.max(1,Math.round(p.height*k))),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(p,0,0,c.width,c.height);
-    var u=c.toDataURL('image/png'),o=null;try{o=JSON.parse(localStorage.getItem(MYAV));}catch(e){}if(o&&o.png===u)return;   // the same one again: paintings know it by its time
-    localStorage.removeItem(MYAV);localStorage.setItem(MYAV,JSON.stringify({v:1,png:u,at:Date.now()}));}catch(e){}   // no room: the painting maker starts with "Your own picture"
+    var u=c.toDataURL('image/png'),o=null;try{o=JSON.parse(localStorage.getItem(MYAV));}catch(e){}var same=o&&o.png===u;if(same&&o.face)return;   // the same one again: paintings know it by its time
+    if(!same){localStorage.removeItem(MYAV);localStorage.setItem(MYAV,JSON.stringify(o=a.near&&a.near===a.face?{v:1,png:u,face:u,at:Date.now()}:{v:1,png:u,at:Date.now()}));}if(!o.face)nearer(a.near,o.at);}catch(e){}   // no room: the painting maker starts with "Your own picture"
+}
+// a small picture of the head goes beside it: with it the painting maker finds the head on the whole one, under a tall hat or between wings. It does without one, less exactly
+function nearer(url,at){
+  if(!url)return;
+  fetch(url,{mode:'cors',credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){var u=URL.createObjectURL(b);return loadImg(u).then(function(i){URL.revokeObjectURL(u);var s=Math.min(1,140/Math.max(i.width,i.height)),c=cnv(Math.round(i.width*s),Math.round(i.height*s)),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);
+    var o=JSON.parse(localStorage.getItem(MYAV));if(!o||o.at!==at)return;o.face=c.toDataURL('image/png');localStorage.setItem(MYAV,JSON.stringify(o));});}).catch(function(){});   // the whole picture stays
 }
 // the door to the swords, on the last screen: your own character next to one
 function door(){
