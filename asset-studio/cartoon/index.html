@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" data-g-theme="light" data-license="/static/pack-shack/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character maker · Cartoony 3D characters for your game · Grug</title>
+<meta name="description" content="Make a cartoony 3D character: pick a person, clothes, hats, glasses and bags, watch them dance, and download a GLB file with a skeleton and twelve moves.">
+<meta name="theme-color" content="#EFEFEF">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="maker.css">
+<script src="/static/grug/grug.js" defer></script>
+<script src="maker.js" defer></script>
+</head>
+<body class="g-root is-first" data-g-theme="light" data-g-accent="lime">
+<header class="bar">
+  <a class="home" href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
+  <a class="back" href="../#search-cartoony">Asset studio</a>
+  <h1>Character maker</h1>
+  <button class="round" id="undo" type="button" title="Undo" aria-label="Undo" disabled><i data-g-icon="arrow_left"></i></button>
+  <button class="g-btn g-btn--ink" id="dice" type="button" title="Random character"><i data-g-icon="magic_wand"></i><span>Random</span></button>
+  <button class="g-btn g-btn--brand" id="get" type="button"><i data-g-icon="arrow_down_to_line"></i><span>Download</span></button>
+</header>
+<main>
+  <section class="view" id="view" aria-label="Character">
+    <button class="round" id="face" type="button" title="Face: Neutral" aria-label="Face: Neutral"><i data-g-icon="eye"></i></button>
+    <div class="moves" id="moves" role="group" aria-label="Moves"></div>
+    <p class="note" id="note" role="status"></p>
+    <div class="busy" role="status" aria-label="Making the character"><i></i></div>
+  </section>
+  <section class="shelf">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Shelves"></div>
+    <div class="scroll"><div class="grid" id="grid" role="tabpanel"></div>
+      <p class="by">Base body: Marshmallow Cheep by MissRockyqo, used with permission</p></div>
+  </section>
+</main>
+<dialog id="license" aria-labelledby="lt"><form method="dialog">
+  <button class="round" id="close" type="button" aria-label="Close"><i data-g-icon="cross"></i></button>
+  <div class="price"><h2 id="lt">Commercial license</h2><b>$15</b></div>
+  <p>Pay once. Every model you get from the Grug asset studio, now and later.</p>
+  <p>Use them in your games or sell them, on their own or in packs.</p>
+  <p><b>Credit required:</b> name Grug Digital in your game's credits.</p>
+  <p class="d">Not included: sharing or selling the key file or its codes, or sole rights to a design.</p>
+  <a class="g-btn g-btn--brand g-btn--lg" id="buy" target="_blank" rel="noopener">Get it on itch.io</a>
+  <label for="code">Have it already? Paste your code</label>
+  <div class="paste"><input id="code" class="g-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="GRUG-XXXX-XXXX-XXXX" aria-describedby="bad"><button class="g-btn g-btn--outline" type="submit">Unlock</button></div>
+  <p id="bad" role="alert"></p>
+</form></dialog>
+</body>
+</html>
