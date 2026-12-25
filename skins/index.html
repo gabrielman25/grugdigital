@@ -592,7 +592,7 @@ function draw(d){t+=d;flare+=(goal-flare)*Math.min(1,d*1.6);var i;if(fluid)fluid
   at=[(b.left+b.width/2)/innerWidth,1-(b.top+b.height/2)/IH,Math.max(.05,b.height/2/IH)].map(function(v,k){return from[k]+(v-from[k])*e;});g.uniform3f(U.H,at[0],at[1],at[2]);g.uniform1f(U.Q,15);
   for(i=0;i<6;i++)g.uniform3f(U['C'+i],now[i*3],now[i*3+1],now[i*3+2]);
   g.uniform2f(U.R,c.width,c.height);g.uniform1f(U.T,t);g.uniform1f(U.F,flare);g.uniform1f(U.S,scale);g.uniform1f(U.K,look);g.drawArrays(g.TRIANGLES,0,3);}
-function frame(n){asked=0;if(document.hidden||rest)return;var d=Math.min(.1,(n-last)/1000);last=n;draw(d);
+function frame(n){asked=0;if(document.hidden||rest)return;var d=Math.max(0,Math.min(.1,(n-last)/1000));last=n;draw(d);
   slow=d>.03?slow+1:Math.max(0,slow-1);if(slow>40&&scale>.3){if(look===1)dot++;scale*=.7;slow=0;size();}go();}
 function go(){if(!asked&&!calm)asked=requestAnimationFrame(frame);}
 addEventListener('resize',size);document.addEventListener('visibilitychange',go);
