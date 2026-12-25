@@ -2772,6 +2772,60 @@
     "Water"
    ]
   ],
+  "elements": [
+   [
+    "magma",
+    "Magma"
+   ],
+   [
+    "flame",
+    "Flame"
+   ],
+   [
+    "frost",
+    "Frost"
+   ],
+   [
+    "storm",
+    "Storm"
+   ],
+   [
+    "ocean",
+    "Ocean"
+   ],
+   [
+    "stone",
+    "Stone"
+   ],
+   [
+    "forest",
+    "Forest"
+   ],
+   [
+    "sky",
+    "Sky"
+   ],
+   [
+    "galaxy",
+    "Galaxy"
+   ],
+   [
+    "crystal",
+    "Crystal"
+   ],
+   [
+    "shadow",
+    "Shadow"
+   ],
+   [
+    "toxic",
+    "Toxic"
+   ],
+   [
+    "blossom",
+    "Blossom"
+   ]
+  ],
   "items": [
    {
     "id": "tiger.orange.classic.gold.21",
@@ -2788,6 +2842,22 @@
     ]
    },
    {
+    "id": "tiger.orange.classic.gold.21.magma",
+    "name": "Magma tiger",
+    "g": "cats",
+    "hex": "#a8431e",
+    "colors": [
+     "orange",
+     "black"
+    ],
+    "tags": [
+     "magma",
+     "stripes",
+     "zoo",
+     "elements"
+    ]
+   },
+   {
     "id": "lion.tawny.full-mane.amber.21",
     "name": "Tawny lion",
     "g": "cats",
@@ -2797,6 +2867,21 @@
     ],
     "tags": [
      "zoo"
+    ]
+   },
+   {
+    "id": "snowleopard.snow.rosettes.blue.21.frost",
+    "name": "Frost snow leopard",
+    "g": "cats",
+    "hex": "#cfe0ec",
+    "colors": [
+     "white",
+     "blue"
+    ],
+    "tags": [
+     "frost",
+     "spots",
+     "elements"
     ]
    },
    {
@@ -2812,6 +2897,22 @@
     ]
    },
    {
+    "id": "lion.tawny.full-mane.amber.21.flame",
+    "name": "Flame lion",
+    "g": "cats",
+    "hex": "#e8802c",
+    "colors": [
+     "orange",
+     "yellow"
+    ],
+    "tags": [
+     "flame",
+     "plain",
+     "zoo",
+     "elements"
+    ]
+   },
+   {
     "id": "cheetah.golden.spotted.amber.21",
     "name": "Golden cheetah",
     "g": "cats",
@@ -2824,6 +2925,20 @@
     ]
    },
    {
+    "id": "cheetah.golden.spotted.amber.21.galaxy",
+    "name": "Galaxy cheetah",
+    "g": "cats",
+    "hex": "#4b2a78",
+    "colors": [
+     "purple"
+    ],
+    "tags": [
+     "galaxy",
+     "spots",
+     "elements"
+    ]
+   },
+   {
     "id": "snowleopard.snow.rosettes.blue.21",
     "name": "Snow leopard",
     "g": "cats",
@@ -2833,6 +2948,202 @@
     ],
     "tags": [
      "spots"
+    ]
+   },
+   {
+    "id": "leopard.golden.big-rosettes.gold.21.crystal",
+    "name": "Crystal leopard",
+    "g": "cats",
+    "hex": "#4fa58a",
+    "colors": [
+     "teal",
+     "green"
+    ],
+    "tags": [
+     "crystal",
+     "spots",
+     "elements"
+    ]
+   },
+   {
+    "id": "tiger.white.classic.blue.21",
+    "name": "White tiger",
+    "g": "cats",
+    "hex": "#efece4",
+    "colors": [
+     "white",
+     "black"
+    ],
+    "tags": [
+     "stripes",
+     "zoo"
+    ]
+   },
+   {
+    "id": "tiger.white.classic.blue.21.galaxy",
+    "name": "Galaxy tiger",
+    "g": "cats",
+    "hex": "#4b2a78",
+    "colors": [
+     "purple"
+    ],
+    "tags": [
+     "galaxy",
+     "stripes",
+     "zoo",
+     "elements"
+    ]
+   },
+   {
+    "id": "lion.white.full-mane.blue.21",
+    "name": "White lion",
+    "g": "cats",
+    "hex": "#efece4",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "zoo"
+    ]
+   },
+   {
+    "id": "lion.white.wild-mane.blue.21.sky",
+    "name": "Sky lion",
+    "g": "cats",
+    "hex": "#b9cfea",
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "tags": [
+     "sky",
+     "plain",
+     "zoo",
+     "elements"
+    ]
+   },
+   {
+    "id": "leopard.black.rosettes.gold.21",
+    "name": "Black leopard",
+    "g": "cats",
+    "hex": "#2b292b",
+    "colors": [
+     "black"
+    ],
+    "tags": [
+     "spots"
+    ]
+   },
+   {
+    "id": "cheetah.pale.king.amber.21.storm",
+    "name": "Storm cheetah",
+    "g": "cats",
+    "hex": "#566590",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "storm",
+     "spots",
+     "elements"
+    ]
+   },
+   {
+    "id": "cheetah.snow.king.amber.21",
+    "name": "Snow cheetah",
+    "g": "cats",
+    "hex": "#efece4",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "spots"
+    ]
+   },
+   {
+    "id": "tiger.dark.broken.gold.21.shadow",
+    "name": "Shadow tiger",
+    "g": "cats",
+    "hex": "#3a2a38",
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "tags": [
+     "shadow",
+     "stripes",
+     "zoo",
+     "elements"
+    ]
+   },
+   {
+    "id": "snowleopard.slate.clouds.blue.21",
+    "name": "Slate snow leopard",
+    "g": "cats",
+    "hex": "#8f8b86",
+    "colors": [
+     "gray"
+    ],
+    "tags": [
+     "spots"
+    ]
+   },
+   {
+    "id": "leopard.golden.rosettes.gold.21.flame",
+    "name": "Flame leopard",
+    "g": "cats",
+    "hex": "#e8802c",
+    "colors": [
+     "orange",
+     "yellow"
+    ],
+    "tags": [
+     "flame",
+     "spots",
+     "elements"
+    ]
+   },
+   {
+    "id": "snowleopard.slate.clouds.blue.21.galaxy",
+    "name": "Galaxy snow leopard",
+    "g": "cats",
+    "hex": "#4b2a78",
+    "colors": [
+     "purple"
+    ],
+    "tags": [
+     "galaxy",
+     "spots",
+     "elements"
+    ]
+   },
+   {
+    "id": "cheetah.snow.fine-spots.amber.21.blossom",
+    "name": "Blossom cheetah",
+    "g": "cats",
+    "hex": "#dba0a8",
+    "colors": [
+     "pink"
+    ],
+    "tags": [
+     "blossom",
+     "spots",
+     "elements"
+    ]
+   },
+   {
+    "id": "fox.red.classic.amber.21.frost",
+    "name": "Frost fox",
+    "g": "forest",
+    "hex": "#cfe0ec",
+    "colors": [
+     "white",
+     "blue"
+    ],
+    "tags": [
+     "frost",
+     "mask",
+     "elements"
     ]
    },
    {
@@ -2849,6 +3160,20 @@
     ]
    },
    {
+    "id": "redpanda.russet.classic.dark.21.blossom",
+    "name": "Blossom red panda",
+    "g": "forest",
+    "hex": "#dba0a8",
+    "colors": [
+     "pink"
+    ],
+    "tags": [
+     "blossom",
+     "mask",
+     "elements"
+    ]
+   },
+   {
     "id": "fox.red.classic.amber.21",
     "name": "Red fox",
     "g": "forest",
@@ -2858,6 +3183,22 @@
     ],
     "tags": [
      "mask"
+    ]
+   },
+   {
+    "id": "bear.black.plain.dark.21.magma",
+    "name": "Magma bear",
+    "g": "forest",
+    "hex": "#a8431e",
+    "colors": [
+     "orange",
+     "black"
+    ],
+    "tags": [
+     "magma",
+     "plain",
+     "bear",
+     "elements"
     ]
    },
    {
@@ -2873,6 +3214,22 @@
     ]
    },
    {
+    "id": "panda.black.classic.dark.21.toxic",
+    "name": "Toxic panda",
+    "g": "forest",
+    "hex": "#8fd02a",
+    "colors": [
+     "green"
+    ],
+    "tags": [
+     "toxic",
+     "patches",
+     "zoo",
+     "bear",
+     "elements"
+    ]
+   },
+   {
     "id": "raccoon.grey.classic.hazel.21",
     "name": "Grey raccoon",
     "g": "forest",
@@ -2882,6 +3239,20 @@
     ],
     "tags": [
      "mask"
+    ]
+   },
+   {
+    "id": "skunk.black.swirled.hazel.21.storm",
+    "name": "Storm skunk",
+    "g": "forest",
+    "hex": "#566590",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "storm",
+     "stripes",
+     "elements"
     ]
    },
    {
@@ -2898,6 +3269,20 @@
     ]
    },
    {
+    "id": "raccoon.grey.classic.hazel.21.ocean",
+    "name": "Ocean raccoon",
+    "g": "forest",
+    "hex": "#2f7f8f",
+    "colors": [
+     "teal"
+    ],
+    "tags": [
+     "ocean",
+     "mask",
+     "elements"
+    ]
+   },
+   {
     "id": "skunk.black.two-stripes.hazel.21",
     "name": "Black skunk",
     "g": "forest",
@@ -2911,6 +3296,23 @@
     ]
    },
    {
+    "id": "deer.cream.reindeer.dark.21.frost",
+    "name": "Frost deer",
+    "g": "forest",
+    "hex": "#cfe0ec",
+    "colors": [
+     "white",
+     "blue"
+    ],
+    "tags": [
+     "frost",
+     "plain",
+     "horns",
+     "christmas",
+     "elements"
+    ]
+   },
+   {
     "id": "deer.tawny.spotted.dark.21",
     "name": "Tawny deer",
     "g": "forest",
@@ -2921,6 +3323,22 @@
     "tags": [
      "spots",
      "horns"
+    ]
+   },
+   {
+    "id": "badger.grey.classic.hazel.21.shadow",
+    "name": "Shadow badger",
+    "g": "forest",
+    "hex": "#3a2a38",
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "tags": [
+     "shadow",
+     "stripes",
+     "mask",
+     "elements"
     ]
    },
    {
@@ -2939,6 +3357,22 @@
     ]
    },
    {
+    "id": "koala.silver.white-chest.brown.21.sky",
+    "name": "Sky koala",
+    "g": "forest",
+    "hex": "#b9cfea",
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "tags": [
+     "sky",
+     "plain",
+     "zoo",
+     "elements"
+    ]
+   },
+   {
     "id": "koala.grey.plain.brown.21",
     "name": "Grey koala",
     "g": "forest",
@@ -2952,217 +3386,18 @@
     ]
    },
    {
-    "id": "cow.black.patches.dark.21",
-    "name": "Black cow",
-    "g": "farm",
-    "hex": "#2b292b",
+    "id": "fox.chestnut.cross.amber.21.flame",
+    "name": "Flame fox",
+    "g": "forest",
+    "hex": "#e8802c",
     "colors": [
-     "black",
-     "white"
-    ],
-    "tags": [
-     "patches",
-     "horns"
-    ]
-   },
-   {
-    "id": "pig.pink.plain.dark.21",
-    "name": "Pink pig",
-    "g": "farm",
-    "hex": "#e8a0a4",
-    "colors": [
-     "pink"
-    ],
-    "tags": [
-     "plain"
-    ]
-   },
-   {
-    "id": "sheep.white.woolly.dark.21",
-    "name": "White sheep",
-    "g": "farm",
-    "hex": "#efece4",
-    "colors": [
-     "white"
-    ],
-    "tags": [
-     "plain"
-    ]
-   },
-   {
-    "id": "goat.white.plain.hazel.21",
-    "name": "White goat",
-    "g": "farm",
-    "hex": "#efece4",
-    "colors": [
-     "white"
-    ],
-    "tags": [
-     "plain",
-     "horns"
-    ]
-   },
-   {
-    "id": "zebra.black.classic.dark.21",
-    "name": "Black zebra",
-    "g": "savanna",
-    "hex": "#2b292b",
-    "colors": [
-     "black",
-     "white"
-    ],
-    "tags": [
-     "stripes",
-     "zoo"
-    ]
-   },
-   {
-    "id": "giraffe.tan.patches.dark.21",
-    "name": "Tan giraffe",
-    "g": "savanna",
-    "hex": "#8a5f3f",
-    "colors": [
-     "brown",
+     "orange",
      "yellow"
     ],
     "tags": [
-     "patches",
-     "zoo"
-    ]
-   },
-   {
-    "id": "elephant.grey.plain.brown.21",
-    "name": "Grey elephant",
-    "g": "savanna",
-    "hex": "#8f8b86",
-    "colors": [
-     "gray"
-    ],
-    "tags": [
-     "plain",
-     "zoo"
-    ]
-   },
-   {
-    "id": "hyena.sand.spotted.dark.21",
-    "name": "Sand hyena",
-    "g": "savanna",
-    "hex": "#8a5f3f",
-    "colors": [
-     "brown"
-    ],
-    "tags": [
-     "spots"
-    ]
-   },
-   {
-    "id": "frog.green.plain.gold.21",
-    "name": "Green frog",
-    "g": "water",
-    "hex": "#6b9a45",
-    "colors": [
-     "green"
-    ],
-    "tags": [
-     "plain"
-    ]
-   },
-   {
-    "id": "axolotl.pink.plain.dark.21",
-    "name": "Pink axolotl",
-    "g": "water",
-    "hex": "#e8a0a4",
-    "colors": [
-     "pink"
-    ],
-    "tags": [
-     "plain"
-    ]
-   },
-   {
-    "id": "crocodile.green.banded.gold.21",
-    "name": "Green crocodile",
-    "g": "water",
-    "hex": "#6b9a45",
-    "colors": [
-     "green"
-    ],
-    "tags": [
-     "stripes"
-    ]
-   },
-   {
-    "id": "capybara.brown.plain.dark.21",
-    "name": "Brown capybara",
-    "g": "water",
-    "hex": "#8a5f3f",
-    "colors": [
-     "brown"
-    ],
-    "tags": [
-     "plain"
-    ]
-   },
-   {
-    "id": "tiger.white.classic.blue.21",
-    "name": "White tiger",
-    "g": "cats",
-    "hex": "#efece4",
-    "colors": [
-     "white",
-     "black"
-    ],
-    "tags": [
-     "stripes",
-     "zoo"
-    ]
-   },
-   {
-    "id": "lion.white.full-mane.blue.21",
-    "name": "White lion",
-    "g": "cats",
-    "hex": "#efece4",
-    "colors": [
-     "white"
-    ],
-    "tags": [
-     "zoo"
-    ]
-   },
-   {
-    "id": "leopard.black.rosettes.gold.21",
-    "name": "Black leopard",
-    "g": "cats",
-    "hex": "#2b292b",
-    "colors": [
-     "black"
-    ],
-    "tags": [
-     "spots"
-    ]
-   },
-   {
-    "id": "cheetah.snow.king.amber.21",
-    "name": "Snow cheetah",
-    "g": "cats",
-    "hex": "#efece4",
-    "colors": [
-     "white"
-    ],
-    "tags": [
-     "spots"
-    ]
-   },
-   {
-    "id": "snowleopard.slate.clouds.blue.21",
-    "name": "Slate snow leopard",
-    "g": "cats",
-    "hex": "#8f8b86",
-    "colors": [
-     "gray"
-    ],
-    "tags": [
-     "spots"
+     "flame",
+     "mask",
+     "elements"
     ]
    },
    {
@@ -3179,6 +3414,23 @@
     ]
    },
    {
+    "id": "panda.black.wide-band.dark.21.magma",
+    "name": "Magma panda",
+    "g": "forest",
+    "hex": "#a8431e",
+    "colors": [
+     "orange",
+     "black"
+    ],
+    "tags": [
+     "magma",
+     "patches",
+     "zoo",
+     "bear",
+     "elements"
+    ]
+   },
+   {
     "id": "fox.arctic.classic.blue.21",
     "name": "Arctic fox",
     "g": "forest",
@@ -3188,6 +3440,21 @@
     ],
     "tags": [
      "mask"
+    ]
+   },
+   {
+    "id": "redpanda.honey.pale-face.dark.21.sky",
+    "name": "Sky red panda",
+    "g": "forest",
+    "hex": "#b9cfea",
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "tags": [
+     "sky",
+     "mask",
+     "elements"
     ]
    },
    {
@@ -3203,6 +3470,20 @@
     ]
    },
    {
+    "id": "skunk.black.two-stripes.hazel.21.toxic",
+    "name": "Toxic skunk",
+    "g": "forest",
+    "hex": "#8fd02a",
+    "colors": [
+     "green"
+    ],
+    "tags": [
+     "toxic",
+     "stripes",
+     "elements"
+    ]
+   },
+   {
     "id": "raccoon.blond.classic.hazel.21",
     "name": "Blond raccoon",
     "g": "forest",
@@ -3212,6 +3493,22 @@
     ],
     "tags": [
      "mask"
+    ]
+   },
+   {
+    "id": "bear.polar.chest-mark.dark.21.crystal",
+    "name": "Crystal bear",
+    "g": "forest",
+    "hex": "#4fa58a",
+    "colors": [
+     "teal",
+     "green"
+    ],
+    "tags": [
+     "crystal",
+     "plain",
+     "bear",
+     "elements"
     ]
    },
    {
@@ -3227,6 +3524,22 @@
     ]
    },
    {
+    "id": "deer.tawny.spotted.dark.21.forest",
+    "name": "Forest deer",
+    "g": "forest",
+    "hex": "#5c8a30",
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "tags": [
+     "forest",
+     "spots",
+     "horns",
+     "elements"
+    ]
+   },
+   {
     "id": "skunk.cream.swirled.hazel.21",
     "name": "Cream skunk",
     "g": "forest",
@@ -3236,6 +3549,21 @@
     ],
     "tags": [
      "stripes"
+    ]
+   },
+   {
+    "id": "raccoon.brown.wide-mask.hazel.21.forest",
+    "name": "Forest raccoon",
+    "g": "forest",
+    "hex": "#5c8a30",
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "tags": [
+     "forest",
+     "mask",
+     "elements"
     ]
    },
    {
@@ -3249,6 +3577,21 @@
     "tags": [
      "horns",
      "christmas"
+    ]
+   },
+   {
+    "id": "badger.silver.broad-mask.hazel.21.stone",
+    "name": "Stone badger",
+    "g": "forest",
+    "hex": "#77776a",
+    "colors": [
+     "gray"
+    ],
+    "tags": [
+     "stone",
+     "stripes",
+     "mask",
+     "elements"
     ]
    },
    {
@@ -3267,6 +3610,21 @@
     ]
    },
    {
+    "id": "fox.arctic.frosted.blue.21.shadow",
+    "name": "Shadow fox",
+    "g": "forest",
+    "hex": "#3a2a38",
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "tags": [
+     "shadow",
+     "mask",
+     "elements"
+    ]
+   },
+   {
     "id": "koala.brown.white-chest.brown.21",
     "name": "Brown koala",
     "g": "forest",
@@ -3276,6 +3634,210 @@
     ],
     "tags": [
      "zoo"
+    ]
+   },
+   {
+    "id": "skunk.cream.spotted.hazel.21.flame",
+    "name": "Flame skunk",
+    "g": "forest",
+    "hex": "#e8802c",
+    "colors": [
+     "orange",
+     "yellow"
+    ],
+    "tags": [
+     "flame",
+     "spots",
+     "elements"
+    ]
+   },
+   {
+    "id": "panda.grey.dappled.dark.21.ocean",
+    "name": "Ocean panda",
+    "g": "forest",
+    "hex": "#2f7f8f",
+    "colors": [
+     "teal"
+    ],
+    "tags": [
+     "ocean",
+     "spots",
+     "patches",
+     "zoo",
+     "bear",
+     "elements"
+    ]
+   },
+   {
+    "id": "redpanda.crimson.bold-tail.dark.21.storm",
+    "name": "Storm red panda",
+    "g": "forest",
+    "hex": "#566590",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "storm",
+     "mask",
+     "elements"
+    ]
+   },
+   {
+    "id": "deer.red.spotted.dark.21.blossom",
+    "name": "Blossom deer",
+    "g": "forest",
+    "hex": "#dba0a8",
+    "colors": [
+     "pink"
+    ],
+    "tags": [
+     "blossom",
+     "spots",
+     "horns",
+     "elements"
+    ]
+   },
+   {
+    "id": "badger.grey.white-line.hazel.21.frost",
+    "name": "Frost badger",
+    "g": "forest",
+    "hex": "#cfe0ec",
+    "colors": [
+     "white",
+     "blue"
+    ],
+    "tags": [
+     "frost",
+     "stripes",
+     "mask",
+     "elements"
+    ]
+   },
+   {
+    "id": "koala.grey.grizzled.brown.21.stone",
+    "name": "Stone koala",
+    "g": "forest",
+    "hex": "#77776a",
+    "colors": [
+     "gray"
+    ],
+    "tags": [
+     "stone",
+     "plain",
+     "zoo",
+     "elements"
+    ]
+   },
+   {
+    "id": "cow.black.patches.dark.21",
+    "name": "Black cow",
+    "g": "farm",
+    "hex": "#2b292b",
+    "colors": [
+     "black",
+     "white"
+    ],
+    "tags": [
+     "patches",
+     "horns"
+    ]
+   },
+   {
+    "id": "cow.black.patches.dark.21.sky",
+    "name": "Sky cow",
+    "g": "farm",
+    "hex": "#b9cfea",
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "tags": [
+     "sky",
+     "patches",
+     "horns",
+     "elements"
+    ]
+   },
+   {
+    "id": "pig.pink.plain.dark.21",
+    "name": "Pink pig",
+    "g": "farm",
+    "hex": "#e8a0a4",
+    "colors": [
+     "pink"
+    ],
+    "tags": [
+     "plain"
+    ]
+   },
+   {
+    "id": "pig.pink.spotted.dark.21.crystal",
+    "name": "Crystal pig",
+    "g": "farm",
+    "hex": "#4fa58a",
+    "colors": [
+     "teal",
+     "green"
+    ],
+    "tags": [
+     "crystal",
+     "spots",
+     "elements"
+    ]
+   },
+   {
+    "id": "sheep.white.woolly.dark.21",
+    "name": "White sheep",
+    "g": "farm",
+    "hex": "#efece4",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "plain"
+    ]
+   },
+   {
+    "id": "sheep.white.woolly.dark.21.forest",
+    "name": "Forest sheep",
+    "g": "farm",
+    "hex": "#5c8a30",
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "tags": [
+     "forest",
+     "plain",
+     "elements"
+    ]
+   },
+   {
+    "id": "goat.white.plain.hazel.21",
+    "name": "White goat",
+    "g": "farm",
+    "hex": "#efece4",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "plain",
+     "horns"
+    ]
+   },
+   {
+    "id": "goat.grey.two-tone.hazel.21.storm",
+    "name": "Storm goat",
+    "g": "farm",
+    "hex": "#566590",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "storm",
+     "patches",
+     "horns",
+     "elements"
     ]
    },
    {
@@ -3292,6 +3854,22 @@
     ]
    },
    {
+    "id": "cow.brown.belted.dark.21.frost",
+    "name": "Frost cow",
+    "g": "farm",
+    "hex": "#cfe0ec",
+    "colors": [
+     "white",
+     "blue"
+    ],
+    "tags": [
+     "frost",
+     "patches",
+     "horns",
+     "elements"
+    ]
+   },
+   {
     "id": "pig.black.saddle.dark.21",
     "name": "Black pig",
     "g": "farm",
@@ -3304,6 +3882,21 @@
     ]
    },
    {
+    "id": "sheep.white.dark-face.dark.21.sky",
+    "name": "Sky sheep",
+    "g": "farm",
+    "hex": "#b9cfea",
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "tags": [
+     "sky",
+     "mask",
+     "elements"
+    ]
+   },
+   {
     "id": "sheep.black.dark-face.dark.21",
     "name": "Black sheep",
     "g": "farm",
@@ -3313,6 +3906,21 @@
     ],
     "tags": [
      "mask"
+    ]
+   },
+   {
+    "id": "pig.black.saddle.dark.21.shadow",
+    "name": "Shadow pig",
+    "g": "farm",
+    "hex": "#3a2a38",
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "tags": [
+     "shadow",
+     "patches",
+     "elements"
     ]
    },
    {
@@ -3329,6 +3937,180 @@
     ]
    },
    {
+    "id": "cow.black.white-face.dark.21.zombie.toxic",
+    "name": "Zombie toxic cow",
+    "g": "farm",
+    "hex": "#8fd02a",
+    "colors": [
+     "green"
+    ],
+    "tags": [
+     "toxic",
+     "mask",
+     "horns",
+     "elements",
+     "spooky"
+    ]
+   },
+   {
+    "id": "goat.white.patches.hazel.21.stone",
+    "name": "Stone goat",
+    "g": "farm",
+    "hex": "#77776a",
+    "colors": [
+     "gray"
+    ],
+    "tags": [
+     "stone",
+     "patches",
+     "horns",
+     "elements"
+    ]
+   },
+   {
+    "id": "sheep.grey.patched.dark.21.toxic",
+    "name": "Toxic sheep",
+    "g": "farm",
+    "hex": "#8fd02a",
+    "colors": [
+     "green"
+    ],
+    "tags": [
+     "toxic",
+     "patches",
+     "elements"
+    ]
+   },
+   {
+    "id": "zebra.black.classic.dark.21.galaxy",
+    "name": "Galaxy zebra",
+    "g": "savanna",
+    "hex": "#4b2a78",
+    "colors": [
+     "purple"
+    ],
+    "tags": [
+     "galaxy",
+     "stripes",
+     "zoo",
+     "elements"
+    ]
+   },
+   {
+    "id": "zebra.black.classic.dark.21",
+    "name": "Black zebra",
+    "g": "savanna",
+    "hex": "#2b292b",
+    "colors": [
+     "black",
+     "white"
+    ],
+    "tags": [
+     "stripes",
+     "zoo"
+    ]
+   },
+   {
+    "id": "giraffe.tan.patches.dark.21.magma",
+    "name": "Magma giraffe",
+    "g": "savanna",
+    "hex": "#a8431e",
+    "colors": [
+     "orange",
+     "black"
+    ],
+    "tags": [
+     "magma",
+     "patches",
+     "zoo",
+     "elements"
+    ]
+   },
+   {
+    "id": "giraffe.tan.patches.dark.21",
+    "name": "Tan giraffe",
+    "g": "savanna",
+    "hex": "#8a5f3f",
+    "colors": [
+     "brown",
+     "yellow"
+    ],
+    "tags": [
+     "patches",
+     "zoo"
+    ]
+   },
+   {
+    "id": "elephant.grey.painted.brown.21.crystal",
+    "name": "Crystal elephant",
+    "g": "savanna",
+    "hex": "#4fa58a",
+    "colors": [
+     "teal",
+     "green"
+    ],
+    "tags": [
+     "crystal",
+     "plain",
+     "zoo",
+     "elements"
+    ]
+   },
+   {
+    "id": "elephant.grey.plain.brown.21",
+    "name": "Grey elephant",
+    "g": "savanna",
+    "hex": "#8f8b86",
+    "colors": [
+     "gray"
+    ],
+    "tags": [
+     "plain",
+     "zoo"
+    ]
+   },
+   {
+    "id": "hyena.sand.spotted.dark.21.storm",
+    "name": "Storm hyena",
+    "g": "savanna",
+    "hex": "#566590",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "storm",
+     "spots",
+     "elements"
+    ]
+   },
+   {
+    "id": "hyena.sand.spotted.dark.21",
+    "name": "Sand hyena",
+    "g": "savanna",
+    "hex": "#8a5f3f",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "spots"
+    ]
+   },
+   {
+    "id": "giraffe.white.leafy.dark.21.blossom",
+    "name": "Blossom giraffe",
+    "g": "savanna",
+    "hex": "#dba0a8",
+    "colors": [
+     "pink"
+    ],
+    "tags": [
+     "blossom",
+     "patches",
+     "zoo",
+     "elements"
+    ]
+   },
+   {
     "id": "zebra.golden.classic.dark.21",
     "name": "Golden zebra",
     "g": "savanna",
@@ -3339,6 +4121,22 @@
     "tags": [
      "stripes",
      "zoo"
+    ]
+   },
+   {
+    "id": "zebra.golden.broad.dark.21.flame",
+    "name": "Flame zebra",
+    "g": "savanna",
+    "hex": "#e8802c",
+    "colors": [
+     "orange",
+     "yellow"
+    ],
+    "tags": [
+     "flame",
+     "stripes",
+     "zoo",
+     "elements"
     ]
    },
    {
@@ -3355,6 +4153,21 @@
     ]
    },
    {
+    "id": "elephant.dark.plain.brown.21.stone",
+    "name": "Stone elephant",
+    "g": "savanna",
+    "hex": "#77776a",
+    "colors": [
+     "gray"
+    ],
+    "tags": [
+     "stone",
+     "plain",
+     "zoo",
+     "elements"
+    ]
+   },
+   {
     "id": "elephant.brown.painted.brown.21",
     "name": "Brown elephant",
     "g": "savanna",
@@ -3364,6 +4177,22 @@
     ],
     "tags": [
      "zoo"
+    ]
+   },
+   {
+    "id": "hyena.dark.striped.dark.21.skeleton.shadow",
+    "name": "Skeleton shadow hyena",
+    "g": "savanna",
+    "hex": "#3a2a38",
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "tags": [
+     "shadow",
+     "stripes",
+     "elements",
+     "spooky"
     ]
    },
    {
@@ -3379,6 +4208,126 @@
     ]
    },
    {
+    "id": "giraffe.dark.small-patches.dark.21.stone",
+    "name": "Stone giraffe",
+    "g": "savanna",
+    "hex": "#77776a",
+    "colors": [
+     "gray"
+    ],
+    "tags": [
+     "stone",
+     "patches",
+     "zoo",
+     "elements"
+    ]
+   },
+   {
+    "id": "frog.green.plain.gold.21",
+    "name": "Green frog",
+    "g": "water",
+    "hex": "#6b9a45",
+    "colors": [
+     "green"
+    ],
+    "tags": [
+     "plain"
+    ]
+   },
+   {
+    "id": "axolotl.blue.plain.dark.21.ocean",
+    "name": "Ocean axolotl",
+    "g": "water",
+    "hex": "#2f7f8f",
+    "colors": [
+     "teal"
+    ],
+    "tags": [
+     "ocean",
+     "plain",
+     "elements"
+    ]
+   },
+   {
+    "id": "axolotl.pink.plain.dark.21",
+    "name": "Pink axolotl",
+    "g": "water",
+    "hex": "#e8a0a4",
+    "colors": [
+     "pink"
+    ],
+    "tags": [
+     "plain"
+    ]
+   },
+   {
+    "id": "frog.green.dart.gold.21.toxic",
+    "name": "Toxic frog",
+    "g": "water",
+    "hex": "#8fd02a",
+    "colors": [
+     "green"
+    ],
+    "tags": [
+     "toxic",
+     "spots",
+     "elements"
+    ]
+   },
+   {
+    "id": "crocodile.green.banded.gold.21",
+    "name": "Green crocodile",
+    "g": "water",
+    "hex": "#6b9a45",
+    "colors": [
+     "green"
+    ],
+    "tags": [
+     "stripes"
+    ]
+   },
+   {
+    "id": "crocodile.dark.banded.gold.21.magma",
+    "name": "Magma crocodile",
+    "g": "water",
+    "hex": "#a8431e",
+    "colors": [
+     "orange",
+     "black"
+    ],
+    "tags": [
+     "magma",
+     "stripes",
+     "elements"
+    ]
+   },
+   {
+    "id": "capybara.brown.plain.dark.21",
+    "name": "Brown capybara",
+    "g": "water",
+    "hex": "#8a5f3f",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "plain"
+    ]
+   },
+   {
+    "id": "capybara.brown.spotted.dark.21.blossom",
+    "name": "Blossom capybara",
+    "g": "water",
+    "hex": "#dba0a8",
+    "colors": [
+     "pink"
+    ],
+    "tags": [
+     "blossom",
+     "spots",
+     "elements"
+    ]
+   },
+   {
     "id": "frog.blue.dart.gold.21",
     "name": "Blue frog",
     "g": "water",
@@ -3388,6 +4337,20 @@
     ],
     "tags": [
      "spots"
+    ]
+   },
+   {
+    "id": "axolotl.pink.speckled.dark.21.galaxy",
+    "name": "Galaxy axolotl",
+    "g": "water",
+    "hex": "#4b2a78",
+    "colors": [
+     "purple"
+    ],
+    "tags": [
+     "galaxy",
+     "spots",
+     "elements"
     ]
    },
    {
@@ -3403,6 +4366,21 @@
     ]
    },
    {
+    "id": "frog.green.plain.gold.21.forest",
+    "name": "Forest frog",
+    "g": "water",
+    "hex": "#5c8a30",
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "tags": [
+     "forest",
+     "plain",
+     "elements"
+    ]
+   },
+   {
     "id": "crocodile.white.banded.blue.21",
     "name": "White crocodile",
     "g": "water",
@@ -3415,6 +4393,20 @@
     ]
    },
    {
+    "id": "capybara.golden.pale-belly.dark.21.ocean",
+    "name": "Ocean capybara",
+    "g": "water",
+    "hex": "#2f7f8f",
+    "colors": [
+     "teal"
+    ],
+    "tags": [
+     "ocean",
+     "plain",
+     "elements"
+    ]
+   },
+   {
     "id": "capybara.golden.spotted.dark.21",
     "name": "Golden capybara",
     "g": "water",
@@ -3424,6 +4416,50 @@
     ],
     "tags": [
      "spots"
+    ]
+   },
+   {
+    "id": "crocodile.green.spotted.gold.21.ocean",
+    "name": "Ocean crocodile",
+    "g": "water",
+    "hex": "#2f7f8f",
+    "colors": [
+     "teal"
+    ],
+    "tags": [
+     "ocean",
+     "spots",
+     "elements"
+    ]
+   },
+   {
+    "id": "axolotl.white.two-tone.dark.21.crystal",
+    "name": "Crystal axolotl",
+    "g": "water",
+    "hex": "#4fa58a",
+    "colors": [
+     "teal",
+     "green"
+    ],
+    "tags": [
+     "crystal",
+     "patches",
+     "elements"
+    ]
+   },
+   {
+    "id": "capybara.brown.plain.dark.21.forest",
+    "name": "Forest capybara",
+    "g": "water",
+    "hex": "#5c8a30",
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "tags": [
+     "forest",
+     "plain",
+     "elements"
     ]
    }
   ],
@@ -3450,6 +4486,7 @@
    ]
   ],
   "suggest": [
+   "elements",
    "zoo",
    "stripes",
    "spots",
