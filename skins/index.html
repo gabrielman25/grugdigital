@@ -67,6 +67,8 @@
 <link rel="icon" href="/favicon.png">
 <link rel="stylesheet" href="/static/grug/grug.css">
 <link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="modulepreload" href="/skins/kit/catalog.js">
+<link rel="modulepreload" href="/skins/kit/head3d.js">
 <link rel="modulepreload" href="/skins/experimental/heads/heads.js">
 <link rel="modulepreload" href="/skins/experimental/heads/render3d.js">
 <link rel="modulepreload" href="/skins/experimental/heads/core.js">
@@ -383,6 +385,7 @@ html.lit #glow{visibility:hidden}
 }
 @media (prefers-reduced-motion:reduce){.strip,.part,.stage,.more,.bar .g-btn{transition:none!important}#hero.is-av #av,#hero.pop #skin,.arms button *,.ask input.bad{animation:none!important}#hero.glide,.scr{transition-duration:.01s!important}.go,.try button,.ask button{transition:none}}
 </style>
+<link rel="stylesheet" href="/skins/kit/catalog.css">
 </head>
 <body class="g-root" data-step="start">
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -724,8 +727,9 @@ function slim(src){
 }
 
 /* ---------- the head: heads/heads.js ---------- */
-var HEADS=import(HERE+'heads/heads.js').then(function(k){
-  KIT=k;edit=k.panel($('heads'),{icon:function(n){return GRUG.icon(n);},wear:headed});edit.size(res);$('heads').hidden=false;place(false);
+var HEADS=Promise.all([import(HERE+'heads/heads.js'),import('/skins/kit/catalog.js')]).then(function(m){   // the catalog (kit/catalog.js) in place of heads.js's own small panel, which the extension keeps
+  return m[1].catalog(m[0],$('heads'),{icon:function(n){return GRUG.icon(n);},wear:headed,peek:peek,view:function(){return view;}}).then(function(e){
+    edit=e;KIT=Object.assign({},m[0],{put:e.put});edit.size(res);$('heads').hidden=false;place(false);});
 }).catch(function(e){console.error(e);});   // without it the page is the live one: a plain head
 // what is worn: the converter's skin with the head on it. .skin: the exact pixels, for the file
 function skinNow(r){
@@ -734,10 +738,12 @@ function skinNow(r){
 }
 // the panel changed the head. Another skin tone: the hands and all other bare skin follow, the clothes stay
 function headed(h,part){
-  var p=now,to=h.skin;if(!p)return;p.head=h;wear();move(part);
+  var p=now,to=h.skin;if(!p)return;p.head=h;p.by=edit.by;wear();move(part);
   if(to===p.on)return;p.on=to;
   clearTimeout(p.t);p.t=setTimeout(function(){p.tone(to===p.own?null:to).then(function(b){if(now!==p||p.on!==to)return;p.base=b;edit.base(b);wear();}).catch(function(e){console.error(e);});},120);
 }
+// the catalog tries something on for a moment: only on the stage, nothing is kept
+function peek(h){var p=now;if(!p||!p.base||!p.head)return;var was=p.head,y=p.yours;p.head=h||was;p.yours=0;wear();p.head=was;p.yours=y;}
 function pop(){hero.classList.remove('pop');void hero.offsetWidth;hero.classList.add('pop');setTimeout(function(){hero.classList.remove('pop');},650);}
 
 /* ---------- the 3D skin ---------- */
@@ -806,7 +812,7 @@ new ResizeObserver(function(){place(false);}).observe(app);
 var AT=['start','look','get'],part='skin';   // part: see "part by part", at the end
 function step(s){
   var d=AT.indexOf(s)-((history.state||{}).at||0);if(d>0)history.pushState({at:AT.indexOf(s)},'');else if(d<0)history.go(d-(more.on?1:0));
-  B.dataset.step=s;if(view)view.controls.enabled=s!=='start';if(s==='get'){door();kitSoon();}$('stage').scrollTop=0;place(true);
+  B.dataset.step=s;if(view)view.controls.enabled=s!=='start';if(edit)edit.look(s==='look'&&!B.classList.contains('busy'));if(s==='get'){door();kitSoon();}$('stage').scrollTop=0;place(true);
 }
 addEventListener('popstate',function(e){
   var o=e.state||{},s=AT[o.at||0],was=B.dataset.step;show(o.part||'skin');if(o.part)return;more(!!o.more);if(s===was)return;
@@ -852,7 +858,7 @@ function magic(mine){
     if(mine!==run)return;
     var cell=Math.max(4,H/(TOUCH?70:95)),from=[],to=[];
     if(!CALM&&view)try{from=dots($('av'),cell);view.playerWrapper.rotation.y=FACE;view.render();to=dots(view.canvas,cell);}catch(e){from=[];}
-    var done=function(){if(mine===run)B.classList.remove('busy');hero.classList.remove('is-av','magic');hero.classList.add('is-skin','pop');$('av').style.clipPath='';setTimeout(function(){hero.classList.remove('pop');},650);alive(true);};
+    var done=function(){if(mine===run)B.classList.remove('busy');hero.classList.remove('is-av','magic');hero.classList.add('is-skin','pop');$('av').style.clipPath='';setTimeout(function(){hero.classList.remove('pop');},650);alive(true);if(edit&&B.dataset.step==='look')edit.look(true);};
     if(!from.length||!to.length){done();return;}
     var N=Math.max(from.length,to.length),mix=function(l){for(var i=l.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=l[i];l[i]=l[j];l[j]=t;}return l;},P=[],i;
     var byY=function(a,b){return a[1]-b[1]+(a[0]-b[0])*.15;};
