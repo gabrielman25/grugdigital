@@ -1,5 +1,5 @@
 // The finished designs people pick from before a maker opens: their pictures, and the settings the maker starts with. Read README.md first.
-//   node make.mjs [list]  writes catalog.json here, and static/pack-shack/catalog/. A list's name (tools, pets, cats, wolf-armor, shields, armor, trims, wands, headpieces, horses, horse-armor, weapons): only that one. Needs Python with Pillow, and nothing to install.
+//   node make.mjs [list]  writes catalog.json here, and static/pack-shack/catalog/. A list's name (tools, pets, cats, wolf-armor, shields, armor, trims, wands, headpieces, horses, horse-armor, weapons, shulkers): only that one. Needs Python with Pillow, and nothing to install.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { registerHooks } from 'node:module'; import { Worker, isMainThread, parentPort } from 'node:worker_threads'; import { fileURLToPath } from 'node:url';
 // the makers' own code, run as it is: their one library here is an unzipper, and Node has one
 registerHooks({ resolve: (s, c, next) => s === 'fflate' ? { shortCircuit: true, url: 'data:text/javascript,import z from "node:zlib"; export const unzlibSync = b => new Uint8Array(z.inflateSync(b)), zlibSync = (b, o) => new Uint8Array(z.deflateSync(b, o))' } : next(s, c), load: (u, c, next) => next(u, u.endsWith('.json') ? { ...c, importAttributes: { type: 'json' } } : c) });
@@ -45,8 +45,9 @@ const HOLD = {}, HELD = ['tools', 'shields'];   // HELD: the lists whose things 
 
 if (!isMainThread) {
   const { picture } = await import('../tool-maker/page/picture.js'), { LOOK, clean } = await import('../tool-maker/page/items.js');
-  const P = await import('./pose.js'), { POSES } = await import('./poses.js'), A = await import('./armor-pose.js'), G = await import('../armor-maker/gen/index.js'), F = await import('./wand-pose.js'), D = await import('./head-pose.js'), Z = await import('./weapon-pose.js'), R = await import('./horse-pose.js'), { shootLayers } = await import('./horse-figure.js'), { paint } = await import('../horse-maker/page/work.js');
-  parentPort.on('message', ({ id, t, start, pose: [role, n, mirror], armor, trim, color, wand, head, horse, coat, gun }) => {
+  const P = await import('./pose.js'), { POSES } = await import('./poses.js'), A = await import('./armor-pose.js'), G = await import('../armor-maker/gen/index.js'), F = await import('./wand-pose.js'), D = await import('./head-pose.js'), Z = await import('./weapon-pose.js'), R = await import('./horse-pose.js'), { shootLayers } = await import('./horse-figure.js'), { paint } = await import('../horse-maker/page/work.js'), B = await import('./shulker-pose.js');
+  parentPort.on('message', ({ id, t, start, pose: [role, n, mirror], armor, trim, color, wand, head, horse, coat, gun, shulker }) => {
+    if (shulker) return parentPort.postMessage({ id, tool: B.shoot(shulker, n, mirror) });
     if (gun) return parentPort.postMessage({ id, tool: Z.shoot(gun, n, mirror) });
     if (coat) return parentPort.postMessage({ id, tool: shootLayers([paint(coat)], n, mirror, .25) });
     if (horse) return parentPort.postMessage({ id, tool: R.shoot(horse, n, mirror) });
@@ -90,7 +91,10 @@ if (!isMainThread) {
   const U = await import('../weapon-maker/page/items.js'), { STYLES: GUNS } = await import('../weapon-maker/gen/index.js'), wf = await import('../weapon-maker/page/facts.js'), { nth: aimed, kindOf } = await import('./weapon-pose.js'), nthW = {}, shapes = {};
   for (const id of Object.keys(GUNS)) (shapes[U.ready(id).params.look.form] ??= []).push(id);
   LIST.weapons = { groups: wf.TYPES, styles: wf.PLACES, suggest: wf.SUGGEST, items: Array.from({ length: Math.max(...Object.values(shapes).map(l => l.length)) }, (_, i) => Object.values(shapes).map(l => l[i])).flat().filter(Boolean).map(id => { const it = U.ready(id), form = it.params.look.form, k = kindOf(form), a = aimed(form, nthW[k] = (nthW[k] ?? -1) + 1); if (!only || only === 'weapons') jobs.push({ id: 'weapons/' + id, gun: U.toMake(it), pose: ['', a.pose, a.mirror] }); return { id, name: it.name, ...wf.weaponFacts(it.params.look) }; }) };
-  if (only && only !== 'tools') jobs.splice(0, jobs.length, ...jobs.filter(j => j.armor || j.wand || j.head || j.gun || j.horse || j.coat));
+  // shulker boxes: every finished design of the shulker box maker. The types of a kind take turns, so neighbors differ
+  const K = await import('../shulker-maker/page/items.js'), kf = await import('../shulker-maker/page/facts.js'), { STYLES: BOXES } = await import('../shulker-maker/gen/index.js'), { POSES: ANGLES } = await import('./shulker-pose.js'), nthK = {}, byType = Object.values(Object.keys(BOXES).reduce((o, id) => { (o[BOXES[id].params.form] ??= []).push(id); return o; }, {})), turns = Array.from({ length: Math.max(...byType.map(l => l.length)) }, (_, i) => byType.map(l => l[i])).flat().filter(Boolean);
+  LIST.shulkers = { groups: kf.TYPES, styles: kf.MADE, suggest: kf.SUGGEST, items: turns.map(id => { const d = K.ready(id), f = kf.boxFacts(d.look), i = nthK[f.g] = (nthK[f.g] ?? kf.TYPES.findIndex(t => t[0] === f.g) - 1) + 1; if (!only || only === 'shulkers') jobs.push({ id: 'shulkers/' + id, shulker: K.toMake(d), pose: ['', i % ANGLES.length, (i + (i / ANGLES.length | 0)) % 2 === 1] }); return { id, name: d.name, ...f }; }) };
+  if (only && only !== 'tools') jobs.splice(0, jobs.length, ...jobs.filter(j => j.armor || j.wand || j.head || j.gun || j.horse || j.coat || j.shulker));
   const left = jobs.slice(); let n = jobs.length;
   if (n) await new Promise((ok, no) => { for (let i = 0; i < os.cpus().length; i++) { const w = new Worker(fileURLToPath(import.meta.url)); w.on('error', no); w.on('message', m => { if (m) { const f = m.id.replace('/', '__'); if (m.px) COLORS[f] = colors(m.px); put(f, m.tool); if (m.figure) put(f + '__figure', m.figure); if (!--n) ok(); } left.length ? w.postMessage(left.shift()) : w.terminate(); }); } });
 
@@ -111,7 +115,7 @@ if (!isMainThread) {
   // what the filters go by: the tags (tags.json, by hand) and the colors. A suit's are its own, not those of the tiger that wears it
   const SUIT = Object.fromEntries(W.armors().colors.map(c => [c.id, c.swatch[0]]));
   for (const [k, l] of Object.entries(LIST)) for (const it of l.items) {
-    if (['armor', 'trims', 'wands', 'headpieces', 'weapons', 'horses', 'horse-armor'].includes(k) || k === 'tools' && !COLORS[`${k}__${it.id}`]) continue;   // it has them, or it was not made this time
+    if (['armor', 'trims', 'wands', 'headpieces', 'weapons', 'horses', 'horse-armor', 'shulkers'].includes(k) || k === 'tools' && !COLORS[`${k}__${it.id}`]) continue;   // it has them, or it was not made this time
     if (k === 'pets' && it.tags?.includes('elements')) continue;   // the same: facts.js in the pet maker
     const p = it.id.split('.'); Object.assign(it, k === 'wolf-armor' ? { g: p[0], hex: SUIT[p[1]].toLowerCase(), tags: [p[2], p[1]] } : COLORS[`${k}__${it.id}`], HELD.includes(k) ? {} : k === 'wolf-armor' ? { colors: [ARMOR[p[1]]] } : (c => ({ hex: PAINT[c[0]], colors: c }))([COAT[p[1]], ALSO[p[1] + '.' + p[2]]].join(' ').trim().split(' ')));
     const t = TAGS[k]?.items[k === 'tools' ? p[1] : k === 'shields' ? it.id : k === 'pets' ? p[0] + '.' + p[2] : it.coat]; if (t) it.tags = t; else if (!it.tags) console.log('no tags:', k, it.id);
@@ -125,8 +129,8 @@ if (!isMainThread) {
   fs.writeFileSync(path.join(here, 'catalog.json'), JSON.stringify(LIST, null, 1) + '\n');
   for (const k of mine) { fs.rmSync(path.join(out, k), { recursive: true, force: true }); fs.mkdirSync(path.join(out, k), { recursive: true }); }
   if (!only || only === 'tools') fs.writeFileSync(path.join(out, 'tools.js'), '/* Written by src/minecraft/catalog/make.mjs: do not edit by hand. The settings each finished tool starts with. */\nvar START_TOOLS = ' + JSON.stringify(START) + ';\n');
-  // <id>.webp: the tool, or the animal and its shadow. figure/<id>.webp: the one that holds the tool, as a mask that shack.css fills with one color
+  // <id>.webp: the tool, or the animal and its shadow. The shulker boxes are saved smaller: there are 800 of them, full of hard edges, which weigh a lot. figure/<id>.webp: the one that holds the tool, as a mask that shack.css fills with one color
   if (only) for (const f of fs.readdirSync(tmp)) if (f.split('__')[0] !== only) fs.rmSync(path.join(tmp, f));
-  for (const k of HELD) fs.mkdirSync(path.join(out, k, 'figure'), { recursive: true }); execFileSync('python3', ['-c', `import sys,os\nfrom PIL import Image\ns,o=sys.argv[1:]\nfor f in sorted(os.listdir(s)):\n  k,i,*g=f[:-5].split('__');m=Image.frombytes('RGBA',(${P.W},${P.H}),open(os.path.join(s,f),'rb').read())\n  if g: m.save(os.path.join(o,k,'figure',i+'.webp'),lossless=True,method=6,exact=False)\n  else: m.save(os.path.join(o,k,i+'.webp'),quality=80,method=6,alpha_quality=85)`, tmp, out]);
+  for (const k of HELD) fs.mkdirSync(path.join(out, k, 'figure'), { recursive: true }); execFileSync('python3', ['-c', `import sys,os\nfrom PIL import Image\ns,o=sys.argv[1:]\nfor f in sorted(os.listdir(s)):\n  k,i,*g=f[:-5].split('__');m=Image.frombytes('RGBA',(${P.W},${P.H}),open(os.path.join(s,f),'rb').read())\n  if g: m.save(os.path.join(o,k,'figure',i+'.webp'),lossless=True,method=6,exact=False)\n  elif k=='shulkers': m.convert('RGBa').resize((320,256),Image.LANCZOS).convert('RGBA').save(os.path.join(o,k,i+'.webp'),quality=55,method=6,alpha_quality=60)\n  else: m.save(os.path.join(o,k,i+'.webp'),quality=80,method=6,alpha_quality=85)`, tmp, out]);
   fs.rmSync(tmp, { recursive: true }); for (const [k, l] of Object.entries(LIST)) console.log(k, l.items.length, Math.round(fs.readdirSync(path.join(out, k), { recursive: true }).reduce((s, f) => s + fs.statSync(path.join(out, k, f)).size, 0) / 1024) + ' KB');
 }

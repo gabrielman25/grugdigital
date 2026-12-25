@@ -10,13 +10,13 @@
      ?make              the maker, on what was being made last
      ?q= &tag= &element= &style= &color= &sort=   what the catalog is narrowed down to. It goes along to the maker, so Back and "Pick another" find it again
      #diamond_sword     My pack's pencil: the maker, on that thing, if it is in the pack
-     #K7QX2-armor       a link to one exact gun, bow, shield, armor, trim, wand, headpiece, horse, horse armor or pet: the maker, on that one
+     #K7QX2-armor       a link to one exact gun, bow, shield, armor, trim, wand, headpiece, horse, horse armor, shulker box or pet: the maker, on that one
    Anything else in the address (like ?skin=1) goes along from page to page. */
 (function () {
   'use strict';
   var box = document.getElementById('catalog'); if (!box) return;
   var $$ = function (s, r) { return [].slice.call((r || box).querySelectorAll(s)); }, html = document.documentElement, on = false, SEEN = 'grug.packshack.picked.v1';
-  var KEYS = { tools: 'grug.packshack.tools.v1', shields: 'grug.packshack.shields.v1', armor: 'grug.packshack.armor.v1', wands: 'grug.packshack.wands.v1', headpieces: 'grug.packshack.headpieces.v1', weapons: 'grug.packshack.weapons.v1', paintings: 'grug.packshack.paintings.v1', 'horse-armor': 'grug.packshack.horse-armor.v1', horses: 'grug.packshack.horses.v1', pets: 'grug.packshack.pets.v1', 'wolf-armor': 'grug.packshack.pets.v1' };
+  var KEYS = { tools: 'grug.packshack.tools.v1', shields: 'grug.packshack.shields.v1', armor: 'grug.packshack.armor.v1', wands: 'grug.packshack.wands.v1', headpieces: 'grug.packshack.headpieces.v1', weapons: 'grug.packshack.weapons.v1', paintings: 'grug.packshack.paintings.v1', 'horse-armor': 'grug.packshack.horse-armor.v1', shulkers: 'grug.packshack.shulkers.v1', horses: 'grug.packshack.horses.v1', pets: 'grug.packshack.pets.v1', 'wolf-armor': 'grug.packshack.pets.v1' };
   var COATS = ['ashen', 'black', 'chestnut', 'rusty', 'snowy', 'spotted', 'striped', 'woods'];   // the wolves after the main one, in the maker's order
 
   function rest() { return location.search.slice(1).split('&').filter(function (p) { return p && !/^(start|make)(=|$)/.test(p); }); }   // what goes along
@@ -57,12 +57,13 @@
   }
   function armor(id, o) { o.saved = o.saved || {}; o.plate = id; o.saved.armor = false; o.code = o.code || 'tiger.orange.classic.gold.21'; return o; }
   function shields(id, o) { o.start = id; o.item = null; return o; }   // the maker has the finished designs itself. The guns', the wands', the headpieces', the horses' and the horse armor's too
+  function shulkers(id, o) { o.start = id; return o; }   // and the shulker boxes, which stay with it: the pick may be for one of the seventeen alone (src/minecraft/shulker-maker/page/maker.js)
   function worn(id, o, tile) { o.start = id; o.as = tile.closest('[data-list]').dataset.list === 'trims' ? 'trim' : 'armor'; return o; }   // the same: an armor, or a trim
   function myself() { try { return !!localStorage.getItem('grug.myavatar.v1'); } catch (e) { return false; } }   // the skin converter kept the visitor's Roblox character (src/minecraft/painting-maker/page/me.js)
   function paintings(id, o) { return { start: id, density: o.density, back: o.back, view: 'wall', wall: o.wall, locks: o.locks }; }   // and the paintings
   function start(maker, id, items) {
     var tile = $$('[data-pick]').filter(function (a) { return a.dataset.pick === id; })[0]; if (!tile && !(maker === 'paintings' && /^me(-pet)?$/.test(id) && myself())) return false;   // only what is on the page
-    var o = (maker === 'tools' ? tools : /^(shields|weapons|wands|headpieces|horses|horse-armor)$/.test(maker) ? shields : maker === 'armor' ? worn : maker === 'paintings' ? paintings : maker === 'pets' ? pets : armor)(id, saved(maker) || {}, tile, items); if (!o) return false;
+    var o = (maker === 'tools' ? tools : /^(shields|weapons|wands|headpieces|horses|horse-armor)$/.test(maker) ? shields : maker === 'armor' ? worn : maker === 'shulkers' ? shulkers : maker === 'paintings' ? paintings : maker === 'pets' ? pets : armor)(id, saved(maker) || {}, tile, items); if (!o) return false;
     try { localStorage.setItem(KEYS[maker], JSON.stringify(o)); } catch (e) { return false; }
     return true;
   }
@@ -83,6 +84,7 @@
     else if (maker === 'horses' && /-horse$/.test(h)) { go('make', '#' + h); on = true; }   // and for horses (src/minecraft/horse-maker/page/links.js)
     else if (maker === 'horse-armor' && /-horse-armor$/.test(h)) { go('make', '#' + h); on = true; }   // and for horse armor (src/minecraft/horse-armor-maker/page/links.js)
     else if (maker === 'pets' && /^[a-z]+\.[a-z-]+\.[a-z-]+\.[a-z]+\.\d{1,9}(\.[a-z]+){0,2}-pet$/.test(h)) { pet(h.slice(0, -4), items); go('make'); on = true; }   // and for pets: the code itself. One the maker doesn't know leaves it on its own first pet
+    else if (maker === 'shulkers' && /-shulker-box$/.test(h)) { go('make', '#' + h); on = true; }   // and for shulker boxes (src/minecraft/shulker-maker/page/links.js)
     else if (q.has('make')) { if (kept) on = true; else go(''); }
     if (!on) show(h);
     html.classList.toggle('ps-making', on);
@@ -93,7 +95,7 @@
   var ahead = false;
   function fetchAhead(maker) {   // the maker's script comes in while people look around, so a pick opens faster
     if (ahead || (navigator.connection && navigator.connection.saveData)) return; ahead = true;
-    window.addEventListener('load', function () { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = '/static/pack-shack/' + (/^(tools|shields|weapons|armor|wands|headpieces|paintings|horses|horse-armor)$/.test(maker) ? maker : 'pets') + '/maker.js'; document.head.appendChild(l); });
+    window.addEventListener('load', function () { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = '/static/pack-shack/' + (/^(tools|shields|weapons|armor|wands|headpieces|paintings|horses|horse-armor|shulkers)$/.test(maker) ? maker : 'pets') + '/maker.js'; document.head.appendChild(l); });
   }
 
   /* ===== the store: filters, tags, search and sorting. Laid out like the asset studio's ===== */
@@ -157,7 +159,7 @@
     function picture(d, then) { var c = document.createElement('canvas'); c.width = d.w; c.height = d.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.px.buffer), d.w, d.h), 0, 0); c.toBlob(function (b) { then(URL.createObjectURL(b)); }, 'image/webp', .9); }
     function card(d, pic) {
       var a = document.createElement('a'), name = function (f, v) { var b = v && list.querySelector('[data-filter="' + f + '"][data-value="' + v + '"]'); return b ? label(b) : ''; }, at = tone(d.hex, d.id, last); last = last.concat(at).slice(-3);
-      a.className = 'ps-pick is-new'; a.href = query('make') + '#' + d.id + ({ trims: '-trim', wands: '-wand', headpieces: '-headpiece', weapons: '-weapon', horses: '-horse', 'horse-armor': '-horse-armor', pets: '-pet' }[list.dataset.list] || '-armor'); a._pic = pic;
+      a.className = 'ps-pick is-new'; a.href = query('make') + '#' + d.id + ({ trims: '-trim', wands: '-wand', headpieces: '-headpiece', weapons: '-weapon', horses: '-horse', 'horse-armor': '-horse-armor', shulkers: '-shulker-box', pets: '-pet' }[list.dataset.list] || '-armor'); a._pic = pic;
       a.innerHTML = '<span class="ps-pic"><img alt="" width="400" height="320"></span><b></b><small></small><small></small>'; a.children[1].textContent = d.name; a.children[2].textContent = d.by || [name('element', d.tags[0]), name('style', d.tags[name('element', d.tags[0]) ? 1 : 0])].filter(Boolean).join(', '); a.children[3].textContent = name('type', d.g);
       var s = a.firstElementChild.style; s.setProperty('--c', CARDS[at]); a.querySelector('img').src = pic; end.parentNode.insertBefore(a, end);
     }

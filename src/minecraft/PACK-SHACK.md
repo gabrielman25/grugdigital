@@ -2,7 +2,7 @@
 
 Where people make a resource pack for Minecraft: they browse, pick, change it, and download one free pack that holds only
 what they changed. The owner approved the look and the flow on December 24, 2026, and the same day had it made simpler (below). **Swords and tools
-(`src/minecraft/tool-maker/README.md`), shields (`src/minecraft/shield-maker/README.md`), fire wands (`src/minecraft/wand-maker/README.md`), armor and armor trims (`src/minecraft/armor-maker/README.md`), 3D headpieces (`src/minecraft/headpiece-maker/README.md`), guns, bows and crossbows (`src/minecraft/weapon-maker/README.md`), paintings (`src/minecraft/painting-maker/README.md`), horses (`src/minecraft/horse-maker/README.md`), horse armor (`src/minecraft/horse-armor-maker/README.md`), pets and wolf armor (`src/minecraft/pet-maker/README.md`) are real makers with real downloads.** The other eight
+(`src/minecraft/tool-maker/README.md`), shields (`src/minecraft/shield-maker/README.md`), fire wands (`src/minecraft/wand-maker/README.md`), armor and armor trims (`src/minecraft/armor-maker/README.md`), 3D headpieces (`src/minecraft/headpiece-maker/README.md`), guns, bows and crossbows (`src/minecraft/weapon-maker/README.md`), paintings (`src/minecraft/painting-maker/README.md`), horses (`src/minecraft/horse-maker/README.md`), shulker boxes (`src/minecraft/shulker-maker/README.md`), horse armor (`src/minecraft/horse-armor-maker/README.md`), pets and wolf armor (`src/minecraft/pet-maker/README.md`) are real makers with real downloads.** The other six
 are hidden until their tools are made.
 
 | File | What it is |
@@ -23,6 +23,7 @@ are hidden until their tools are made.
 | `static/pack-shack/wands/` | The fire wand maker, built from `src/minecraft/wand-maker/`, with its own `fresh.js`. |
 | `static/pack-shack/horses/` | The horse maker, built from `src/minecraft/horse-maker/`, with its own `fresh.js`: up to seven horses, foals, donkeys and mules. A horse armor in the pack can be shown on it. |
 | `static/pack-shack/horse-armor/` | The horse armor maker, built from `src/minecraft/horse-armor-maker/`, with its own `fresh.js`. Its matching wolf armor is kept as the wolf armor maker's own thing. |
+| `static/pack-shack/shulkers/` | The shulker box maker, built from `src/minecraft/shulker-maker/`. One set of seventeen boxes a pack; its `fresh.js` only loads its `worker.js`. |
 | `static/pack-shack/headpieces/` | The headpiece maker, built from `src/minecraft/headpiece-maker/`, with its own `fresh.js`, and `shapes.webp`, the list of shapes. |
 | `static/pack-shack/weapons/` | The gun, bow and crossbow maker, built from `src/minecraft/weapon-maker/`, with its own `fresh.js`, and `sheet.webp`, the small pictures in its lists. |
 | `static/pack-shack/pets/` | The pets and wolf armor maker, built from `src/minecraft/pet-maker/`. Both pages and the finish page use it. |
@@ -46,7 +47,8 @@ The owner's call, December 24, 2026: five categories with "Coming soon" on three
 - **Every maker opens on a catalog of finished designs** (the owner's call, December 24, 2026: "I always want them to start off with some sort of template"). People pick
   one, and only then get the maker, on that design, to change or to roll with Random. "Pick another" goes back, "Carry on with my last one" returns to unfinished work.
   How it works and which address shows what: the comment at the top of `static/pack-shack/catalog.js`. The makers' own code knows nothing about it.
-- **The armor, trims, gun and bow, fire wand, headpiece, horse, horse armor and pets catalogs have no end** (the owner's call, December 24, 2026: "an infinite scroll of like armor types"): under the finished designs new ones are made for as long as
+- **Paintings and shulker boxes share a door, Home** (December 25, 2026), as the animals do, so the front page gets no extra door. A bed maker would join them there.
+- **The armor, trims, gun and bow, fire wand, headpiece, horse, horse armor, shulker box and pets catalogs have no end** (the owner's call, December 24, 2026: "an infinite scroll of like armor types"): under the finished designs new ones are made for as long as
   somebody scrolls, only those that fit the filters. See Endless in `src/minecraft/catalog/README.md`. A list gets this with `data-fresh`, the address of a worker (`FRESH` in `pack_shack.py`).
 - **The catalogs look like the asset studio's store** (the owner's call, December 24, 2026: "we just need to have it look identical to how the asset page is going to be working"),
   which is laid out like itch.io so people can use the site from habit: filters on the left (Types, Styles or Patterns, Colors), "Top [Swords and tools]" with the other catalogs in a
