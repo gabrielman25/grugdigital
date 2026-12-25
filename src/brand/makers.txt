@@ -1,0 +1,11 @@
+# Pack Shack's makers, in the order they show on the home page, in the menu and in the directory.
+# A new maker is one line here (name | address | picture) and one picture, 400 x 320, about 20 KB, in
+# static/pack-shack/pics/makers/. Then run: python3 src/brand/makers.py
+Pets | /pack-shack/animals/pets/ | pets.webp
+Swords and tools | /pack-shack/held-items/swords-and-tools/ | swords-and-tools.webp
+Shields | /pack-shack/shields/shield-maker/ | shields.webp
+Armor | /pack-shack/worn/armor/ | armor.webp
+Headpieces | /pack-shack/headpieces/headpiece-maker/ | headpieces.webp
+Flint and steel | /pack-shack/fire-wands/wand-maker/ | flint-and-steel.webp
+Wolf armor | /pack-shack/animals/wolf-armor/ | wolf-armor.webp
+Paintings | /pack-shack/home/paintings/ | paintings.webp

@@ -156,6 +156,11 @@ every storefront page), a way to it on the home page and a line on `/directory/`
 in an **Experimental** section of the menu (add it when the first such page needs it); only the owner moves a page out of
 it. A page that was replaced but stays up goes in **Legacy**, the menu's last section.
 
+**Pack Shack's makers** stand one by one on the home page (small pictures under the Pack Shack card), in the menu and on
+`/directory/`, all from one list. A new maker is one line in `src/brand/makers.txt` and one picture (400 x 320, about 20 KB)
+in `static/pack-shack/pics/makers/`; then `python3 src/brand/makers.py` writes all three. Don't edit between the "makers"
+marks by hand. Finished makers only, no placeholders. "Flint and steel" keeps its first address, `/pack-shack/fire-wands/`.
+
 **The level editor** (`/level-editor/`, December 2026) is the first page in **Experimental** (menu and home page). It is built
 elsewhere and copied in: change nothing in that folder but the lines between `<!-- site: … -->` and `<!-- /site -->`, the `.home` rules and
 the mark's link home, and put those back when a new build comes. `CREDITS.txt` has to stay beside the page (the palette's licence).

@@ -17,13 +17,20 @@
     { name: 'Characters', icon: 'people', accent: 'green', links: [
       ['GrugSapiens™', '/asset-studio/characters/', 'person_body'],
       ['Stylized creator', '/asset-studio/cartoon/', 'smiley_face']] },
-    { name: 'Minecraft', icon: 'cube', accent: 'lime', links: [
-      ['Pack Shack', '/pack-shack/', 'shop'],
-      ['Shields', '/pack-shack/shields/shield-maker/', 'shield'],
-      ['Fire wands', '/pack-shack/fire-wands/wand-maker/', 'fire'],
-      ['Armor', '/pack-shack/worn/armor/', 'armor_chestplate'],
-      ['Headpieces', '/pack-shack/headpieces/headpiece-maker/', 'armor_helmet'],
-      ['Paintings', '/pack-shack/home/paintings/', 'image'],
+    // small: a picture with the name beside it. The lines come from src/brand/makers.txt
+    { name: 'Pack Shack', icon: 'shop', accent: 'orange', small: '/pack-shack/', links: [
+      // makers: src/brand/makers.py
+      ['Pets', '/pack-shack/animals/pets/', '/static/pack-shack/pics/makers/pets.webp'],
+      ['Swords and tools', '/pack-shack/held-items/swords-and-tools/', '/static/pack-shack/pics/makers/swords-and-tools.webp'],
+      ['Shields', '/pack-shack/shields/shield-maker/', '/static/pack-shack/pics/makers/shields.webp'],
+      ['Armor', '/pack-shack/worn/armor/', '/static/pack-shack/pics/makers/armor.webp'],
+      ['Headpieces', '/pack-shack/headpieces/headpiece-maker/', '/static/pack-shack/pics/makers/headpieces.webp'],
+      ['Flint and steel', '/pack-shack/fire-wands/wand-maker/', '/static/pack-shack/pics/makers/flint-and-steel.webp'],
+      ['Wolf armor', '/pack-shack/animals/wolf-armor/', '/static/pack-shack/pics/makers/wolf-armor.webp'],
+      ['Paintings', '/pack-shack/home/paintings/', '/static/pack-shack/pics/makers/paintings.webp']
+      // /makers
+    ] },
+    { name: 'Minecraft skins', icon: 'cube', accent: 'lime', links: [
       ['Roblox to Minecraft', '/skins/', 'magic_wand'],
       ['Skins', '/mcskins/', 'person'],
       ['Skin editor', '/mcskins/#/editor', 'pencil'],
@@ -66,7 +73,7 @@
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   function tile(l) {
     var here = location.pathname + location.hash;
-    var out = /^https:/.test(l[1]), pic = /^https:/.test(l[2]);
+    var out = /^https:/.test(l[1]), pic = /^(https:|\/)/.test(l[2]);
     var on = !out && here === l[1];
     return '<a class="gm-tile' + (pic ? ' gm-pic' : '') + '" href="' + esc(l[1]) + '"' + (out ? ' target="_blank" rel="noopener"' : '') + (on ? ' aria-current="page"' : '') + '>' +
       (pic ? '<img data-src="' + esc(l[2]) + '" alt="" width="315" height="250" referrerpolicy="no-referrer">' : '<i data-g-icon="' + l[2] + '"></i>') + '<b>' + esc(l[0]) + '</b></a>';
@@ -78,7 +85,7 @@
     d.innerHTML = '<div class="gm-top"><a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>' + social() + '<button class="gm-close" type="button" aria-label="Close menu"><span></span><span></span></button></div>' +
       '<div class="gm-body">' + MENU.map(function (s) {
         if (s.soon) return '<section class="gm-sec gm-soon" aria-disabled="true"><h2><span class="gm-ic"><i data-g-icon="' + s.icon + '"></i></span>' + esc(s.name) + '<span class="g-pill g-pill--sm">Coming soon</span></h2></section>';
-        return '<section class="gm-sec" data-g-accent="' + s.accent + '"><h2><span class="gm-ic"><i data-g-icon="' + s.icon + '"></i></span>' + esc(s.name) + '</h2><div class="gm-grid">' + s.links.map(tile).join('') + '</div></section>';
+        return '<section class="gm-sec' + (s.small ? ' gm-small' : '') + '" data-g-accent="' + s.accent + '"><h2><span class="gm-ic"><i data-g-icon="' + s.icon + '"></i></span>' + esc(s.name) + (s.small ? '<a class="g-btn g-btn--sm gm-all" href="' + s.small + '" aria-label="Open ' + esc(s.name) + '">Open</a>' : '') + '</h2><div class="gm-grid">' + s.links.map(tile).join('') + '</div></section>';
       }).join('') + '</div>';
     document.body.appendChild(d);
     if (window.GRUG && GRUG.hydrate) GRUG.hydrate(d);

@@ -134,3 +134,13 @@ img{max-width:100%}
 .s-land .ember{opacity:0}
 @media (prefers-reduced-motion:no-preference){.s-land .ember{animation:s-land-ember 9s ease-in-out infinite alternate}}
 @keyframes s-land-ember{to{opacity:.8}}
+
+/* Pack Shack's makers, one by one, under its card on the home page. One line of HTML is one maker: the rows arrange themselves */
+.s-makers{--n:8;--gap:.75rem;display:flex;flex-wrap:wrap;justify-content:center;gap:1rem var(--gap);margin:1.15rem 0 0;padding:0;list-style:none}
+.s-makers a{flex:0 0 calc((100% - (var(--n) - 1)*var(--gap))/var(--n) - .02px);min-width:0;display:flex;flex-direction:column;gap:.45rem;color:var(--g-accent-text);text-decoration:none;text-align:center;font:700 var(--g-fs-sm)/1.15 var(--g-font);letter-spacing:-.01em;text-wrap:balance}
+.s-makers img{display:grid;place-items:center;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:var(--g-r-lg);transition:transform var(--g-dur-1) var(--g-ease),box-shadow var(--g-dur-1) var(--g-ease)}
+.s-makers a:hover img{transform:translate(-3px,-3px);box-shadow:3px 3px 0 var(--g-shadow-hard)}
+/* never a lonely last row: 9 to 18 makers are two even rows */
+.s-makers:has(>:nth-child(9)){--n:5}.s-makers:has(>:nth-child(11)){--n:6}.s-makers:has(>:nth-child(13)){--n:7}.s-makers:has(>:nth-child(15)){--n:8}.s-makers:has(>:nth-child(17)){--n:9;--gap:.65rem}.s-makers:has(>:nth-child(19)){--n:7}
+@media (max-width:640px){.s-makers.s-makers.s-makers{--n:4;--gap:.6rem;gap:.8rem var(--gap);margin-top:.9rem}.s-makers a{font-size:.8rem;gap:.35rem}}
+@media (max-width:359px){.s-makers.s-makers.s-makers{--n:3}}

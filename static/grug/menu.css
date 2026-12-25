@@ -80,3 +80,12 @@
 html:has(.gm-open){scroll-padding-top:5.25rem}
 /* on a page with a coloured band the bar stands before the band, so it can stay, and takes the band's colour */
 .g-nav--band{--g-nav-bg:var(--g-accent);--g-nav-fg:var(--g-on-accent);--g-nav-line:transparent}
+
+/* a section with many entries (Pack Shack's makers): a small picture with its name beside it, so 17 fit one phone screen */
+.gm-all{margin-left:auto;letter-spacing:0}
+.gm-small .gm-grid{grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.5rem}
+.gm-small .gm-tile{flex-direction:row;align-items:center;justify-content:flex-start;gap:.65rem;min-height:3.25rem;padding:.3rem .5rem .3rem .3rem;overflow:hidden;background:var(--g-surface-2,#f6f6f6);color:var(--g-text);font-size:var(--g-fs-sm);line-height:1.1}
+.gm-small .gm-tile img{flex:none;width:2.65rem;height:2.65rem;aspect-ratio:1;object-fit:cover;border-radius:.6rem}
+.gm-small .gm-tile b{padding:0;font-weight:800}
+@media (max-width:560px){.gm-small .gm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:374px){.gm-small .gm-tile{gap:.4rem;padding-right:.25rem;font-size:.78rem}.gm-small .gm-tile img{width:2.2rem;height:2.2rem}}
