@@ -9,7 +9,7 @@
                                                   → the same, opening another panel page than /skins/ext/ (test builds only)
 
 The settings are written once, in skins/ext/config.json (the live file on the site). This copies them into the extension
-as the ones it starts with. The 3D pictures of My skins are drawn by the site's skins/experimental/heads/render3d.js: this writes it
+as the ones it starts with, and skins/ext/to-site.js (how a skin gets to the site's catalog). The 3D pictures of My skins are drawn by the site's skins/experimental/heads/render3d.js: this writes it
 into render3d.js here, as a plain script, so there is one source. Where that file is missing the copy here stays.
 """
 import argparse, json, re, shutil, sys, zipfile
@@ -18,10 +18,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 LIVE = HERE.parents[1] / 'skins/ext/config.json'
 FILES = ['manifest.json', 'site.js', 'config.js', 'config.json', 'background.js', 'render3d.js', 'ui.js', 'content.js', 'popup.html', 'popup.js',
-         'gallery.html', 'gallery.js',
+         'gallery.html', 'gallery.js', 'to-site.js',
          'icons/16.png', 'icons/32.png', 'icons/48.png', 'icons/128.png']
 SITE = 'https://grugdigital.com'
 PANEL = '/skins/ext/'
+SEND = HERE.parents[1] / 'skins/ext/to-site.js'
 DRAW = HERE.parents[1] / 'skins/experimental/heads/render3d.js'
 
 ap = argparse.ArgumentParser()
@@ -38,6 +39,7 @@ if DRAW.exists():
     (HERE / 'render3d.js').write_text('/* Written by build.py from skins/experimental/heads/render3d.js. Change it there. */\n'
                                       'var Grug3D = (function () {\n\'use strict\';\n' + code + '\nreturn { render, body };\n})();\n')
 
+shutil.copyfile(SEND, HERE / 'to-site.js')
 json.loads(LIVE.read_text())   # stop here if it isn't JSON
 shutil.copyfile(LIVE, HERE / 'config.json')
 version = json.loads((HERE / 'manifest.json').read_text())['version']

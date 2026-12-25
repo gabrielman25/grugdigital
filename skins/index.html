@@ -8,6 +8,8 @@
    catalog link in ?u=. It goes before anything shows, loads or is counted: <plaintext> turns the rest of this page into words nobody sees. The
    older #/ addresses go to /mcskins/, as they did. */
 (function(){
+  var m=/^#made=(.*)$/.exec(location.hash);   // a skin from the Chrome extension (kit/from-ext.js): out of the address before anything can keep it
+  if(m){window.GrugMade=/^1(\.[\w-]+){3}$/.test(m[1])?m[1]:'';if(GrugMade)document.documentElement.className+=' is-back';history.replaceState(history.state,'',location.pathname+location.search);}
   var go=function(){var h=location.hash,u=new URLSearchParams(location.search).get('u')||'';
     if(/^#\/?(skins?|editor|servers|capes|faq)(?![a-z])/.test(h))return '/mcskins/'+h;
     if(/^#(play|edit|ugc|clothes)$/.test(h)||/roblox\.com\/(?:[a-z-]+\/)?(?:catalog|library)\/\d+/i.test(u))return '/skins/classic/'+location.search+h;};
@@ -156,6 +158,7 @@ body:not(.is-more) .stage{transition:visibility 0s}
 .scr{grid-area:1/1;position:relative;min-width:0;z-index:2;display:flex;flex-direction:column;align-items:center;padding:0 1rem;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(.8rem);transition:opacity .3s,transform .4s,visibility 0s .3s}
 body[data-step=start] .s-start,body[data-step=look]:not(.busy) .s-look,body[data-step=get] .s-get{opacity:1;visibility:visible;transform:none;transition:opacity .45s .15s,transform .55s .15s cubic-bezier(.2,.8,.3,1)}
 .scr>:not(.slot):not(.pair){pointer-events:auto}
+.is-back .s-start{opacity:0!important;transition:none!important}   /* a skin that comes from the extension: the start screen isn't seen first */
 .slot{flex:1 1 5rem;min-height:5rem;align-self:stretch}
 #h1,#h2{margin:0;font-family:var(--g-font);font-weight:900;letter-spacing:-.015em;line-height:var(--g-lh-shout);text-transform:uppercase;text-align:center;text-wrap:balance}
 #h1{font-size:clamp(1.75rem,4.1vw,3.4rem);padding-top:clamp(1rem,3.2vh,2rem);color:var(--g-white)}
@@ -860,7 +863,7 @@ function perform(p,mine){
     if(mine!==run)return;
     hero.classList.remove('is-skin','is-av','magic');$('av').style.clipPath='';
     return wait(hero.dataset.on?220:0).then(function(){
-      if(mine!==run)return;hero.dataset.on=1;now={pic:pic,name:p.name,id:p.id,face:p.face,base:null};drawAv(pic);if(pic)mood(pic);void hero.offsetWidth;hero.classList.add('is-av');
+      if(mine!==run)return;hero.dataset.on=1;now={pic:pic,name:p.name,id:p.id,face:p.face,from:p.from,base:null};drawAv(pic);if(pic)mood(pic);void hero.offsetWidth;hero.classList.add('is-av');
       return Promise.all([p.out,wait(pic?1000:0),HEADS]);}).then(function(r){
         if(mine!==run||!r)return;now.base=r[0].base;now.clothes=r[0].clothes;now.tone=r[0].tone;if(!now.pic)mood(now.base[64]['default']);
         if(KIT)try{now.head=r[0].head||KIT.match(now.base[128]['default']);now.own=now.on=now.head.skin;if(B.dataset.step==='look')edit.start(now.base,now.head);}catch(e){console.error(e);now.head=null;}
@@ -897,12 +900,12 @@ function make(p){
   var mine=++run;setRes(128);if(document.activeElement)document.activeElement.blur();
   $('bare').hidden=true;hero.classList.remove('is-skin','is-av','magic');B.classList.add('busy');step('look');hero.classList.add('magic');
   p.then(function(q){return perform(q,mine);}).then(function(){if(mine!==run)return;B.classList.remove('busy');$('bare').hidden=!!now.clothes;made();now.yours=1;$('got').classList.remove('done');keep();},function(e){
-    if(mine!==run)return;console.error(e);B.classList.remove('busy');hero.classList.remove('magic');home();bad($('ask').u,e.say||'Roblox is busy');});
+    if(mine!==run)return;console.error(e);B.classList.remove('busy');hero.classList.remove('magic');home();if(!e.quiet)bad($('ask').u,e.say||'Roblox is busy');});
 }
 /* a skin the visitor asked for: counted in the visit note (the turns the examples take by themselves aren't), and, for a username, sent to the
    staff's Discord channel (the owner's call: he checks every one). Only from grugdigital.com, never from a browser driven by a program */
 function made(){
-  var ex=now.name==='example',how=ex?'example':'username',c=skinNow(64),name=now.name,id=now.id,face=now.face;
+  var ex=now.name==='example'||!!now.from,how=now.from||(ex?'example':'username'),c=skinNow(64),name=now.name,id=now.id,face=now.face;
   pick('made');if(!VISIT.pick)VISIT.pick=how;else VISIT.conv++;
   if(!ex&&VISIT.users.indexOf(name)<0)VISIT.users.push(name);
   var p=cnv(128,160),g=p.getContext('2d');g.fillStyle='#e8f2fb';g.fillRect(0,0,128,160);g.drawImage(flat(c),0,0);var u=p.toDataURL('image/jpeg',.85);if(u.length<60000)VISIT.pic=u;
@@ -1029,7 +1032,12 @@ $('go').addEventListener('click',function(e){
 place(false);
 var u=(new URLSearchParams(location.search).get('u')||'').trim().slice(0,200),O=history.state||{},there=!u&&!!O.more,   // there: back from a page they opened down there
     first=new URLSearchParams(location.search).get('step'),begun=false;first=PARTS.filter(function(p){return p!=='skin'&&STEP[p]===first;})[0];
-function begin(){if(begun)return;begun=true;if(u){$('ask').u.value=u;make(player(u));}else home();}
+function begin(){if(begun)return;begun=true;if(u){$('ask').u.value=u;make(player(u));}else if(window.GrugMade)back(GrugMade);else home();}
+// a skin made with the Chrome extension, opened here from it: straight to the catalog, as it was. One that can't be read: just the converter
+function back(m){
+  var seen=function(){setTimeout(function(){document.documentElement.classList.remove('is-back');},400);};
+  make(import('/skins/kit/from-ext.js').then(function(k){return k.open(m);}).then(function(s){setRes(s.res);if(s.slim)$('arms').querySelector('[data-a=slim]').click();seen();return s;}).catch(function(e){console.warn(e);document.documentElement.classList.remove('is-back');throw{quiet:true};}));
+}
 if(first){history.replaceState({at:O.part===first&&O.at||0,part:first,way:O.part===first&&O.way||[first]},'');show(first,true);}
 else{history.replaceState({at:0,more:there},'');if(there)more(true,true);begin();}
 })();

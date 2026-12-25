@@ -1,4 +1,4 @@
-# Grug Skins: Roblox to Minecraft (Chrome extension 0.4)
+# Grug Skins: Roblox to Minecraft (Chrome extension 0.5)
 
 Turns Roblox classic clothing and outfits into Minecraft skins right on roblox.com.
 
@@ -11,6 +11,8 @@ Turns Roblox classic clothing and outfits into Minecraft skins right on roblox.c
 - **In the panel**: a head that goes with the clothes on every skin, seven reels with arrows (a press on a picture
   locks it), Random, Browse catalog (hats, glasses, necklaces on the armor layer; skin, hair, color, eyes, mouth), Male / Female arms, 8x / 16x, Download, Play.
 - **My skins** keeps every skin made, with its head and accessories, and opens it again to change.
+- **Customize on Grug Digital** (in the panel) and **Customize** (on each of My skins, new in 0.5) open that skin in the big catalog on
+  grugdigital.com/skins/, wearing the same clothes and head.
 
 ## Install (for testing, or from the itch.io zip)
 
@@ -40,6 +42,9 @@ it, with no new version to download (that matters for a zip from itch.io, which 
       python3 src/roblox-ext/build.py --site https://<branch>.grugdigital.pages.dev --panel /skins/<folder>/
 
   The messages between the two are listed at the top of `skins/ext/index.html`.
+- `to-site.js`: a skin's way to the site's catalog. The skin is in the address, after the `#`, which no server gets: the panel is a frame inside
+  roblox.com, so the browser keeps its storage apart from the site's. No username, Roblox number or name goes along. Written by `build.py` from
+  `skins/ext/to-site.js`: change it there. The site's side is `skins/kit/from-ext.js`; change the two together, and keep reading what older copies write.
 - `render3d.js`: the 3D pictures of My skins. Written by `build.py` from `skins/experimental/heads/render3d.js`: change it there.
 - `manifest.json`: Manifest V3. Permissions: `storage` (the remembered shirt / pants), `downloads` (saving skins);
   hosts: www.roblox.com (the buttons), users.roblox.com (who is signed in, for the toolbar button), grugdigital.com

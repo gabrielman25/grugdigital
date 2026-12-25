@@ -22,7 +22,7 @@ var GrugUI = (function () {
     skin: svg('<rect x="2.75" y="2.75" width="14.5" height="14.5" rx="2.5"/><path fill="currentColor" stroke="none" d="M6 7h2.5v2.5H6zM11.5 7H14v2.5h-2.5zM6 11h1.5v1.5h5V11H14v1.5h-1.5V14h-5v-1.5H6z"/>'),
     shirts: svg('<path d="M7 3L2.5 5.5l1.7 4L6 8.8V17h8V8.8l1.8.7 1.7-4L13 3c-.4 1.5-1.5 2.3-3 2.300S7.4 4.5 7 3z"/>'),
     pants: svg('<path d="M5.5 3h9L16 17h-4l-2-8.500L8 17H4z"/><path d="M5.2 6h9.6"/>'),
-    back: svg('<path d="M12 4.500L6.5 10l5.5 5.5"/>'), close: svg('<path d="M5 5l10 10M15 5L5 15"/>'),
+    out: svg('<path d="M7 13L14 6M8 5.500h6.500V12"/>'), back: svg('<path d="M12 4.500L6.5 10l5.5 5.5"/>'), close: svg('<path d="M5 5l10 10M15 5L5 15"/>'),
     bin: svg('<path d="M3.5 5.500h13M8 5.500V3.500h4v2M5 5.500l.8 11h8.400l.8-11M8.5 8.500v5M11.5 8.500v5"/>')
   };
   var layer = function (c) { return 'background-image:linear-gradient(' + c + ',' + c + ')'; };   // Roblox lays its hover and press shades over a button's colour
