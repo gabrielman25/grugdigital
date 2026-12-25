@@ -1,5 +1,5 @@
 // What the catalog's filters and its search know about a headpiece, read out of its settings: so a new one that nobody has seen can be found just like the finished ones.
-import { FORMS, FAMILIES } from '../gen/spec.js'; import { mat } from '../gen/palette.js'; import { lab } from '../gen/color.js'; import { mainColor } from './names.js';
+import { FORMS, FAMILIES } from './spec.js'; import { mat } from '../gen/palette.js'; import { lab } from '../gen/color.js'; import { mainColor } from './names.js';
 const slug = s => s.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-');
 export const TYPES = Object.entries(FAMILIES), MADE = [['plates', 'Metal'], ['gilded', 'Gold and silver'], ['painted', 'Painted'], ['cloth', 'Cloth'], ['leather', 'Leather'], ['hide', 'Scales and fur'], ['bone', 'Bone'], ['camo', 'Camouflage'], ['stone', 'Stone'], ['wood', 'Wood and leaves']];
 /* the setting that colors most of it, and what that is made of */

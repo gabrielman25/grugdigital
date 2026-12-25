@@ -33,6 +33,10 @@ for i in $(seq 12); do PART=$i/12 node checks.mjs; done               # every fi
 - **No commercial license yet.** The shapes are our own, like the swords', and `models()` in `page/packs.js` already makes the `.glb` and joins the other makers' zip. To sell them (the owner's call): add `'headpieces'` to `GAME_FILES.makers` in
   `static/pack-shack/data.js`, see that `make()` in `shack.js` asks the tools' worker first, and name them on the license page.
 
+## Names
+
+Words that are somebody's trademark, or the name of a film, a game or a hero, are changed in `page/spec.js` ("Space marines" reads "Space soldiers"); the ids in `gen/` stay. Look new names over there when Ada sends a new `gen/`, then write the names into `catalog/catalog.json` with `node ../catalog/make.mjs headpieces`.
+
 ## Links to one headpiece
 
 After `/pack-shack/headpieces/headpiece-maker/`: `#emeralddragon-headpiece` (a finished design by its id), `#K7QX2-headpiece` (the random one of that seed), `#K7QX2.beast-headpiece` (of one kind), `#K7QX2.crown-headpiece` (of that shape),

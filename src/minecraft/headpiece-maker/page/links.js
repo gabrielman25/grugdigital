@@ -1,6 +1,6 @@
 // Links to one exact headpiece: #emeralddragon-headpiece (a finished one), #K7QX2-headpiece (the Random one of that seed), #K7QX2.beast-headpiece (from one kind), #K7QX2.crown-headpiece (with that shape)
 // or #~seed.code-headpiece (every setting). -x16 before the last part: at x16. The endless part of the catalog links here too.
-import { SPEC, FORMS, clean as settings } from '../gen/spec.js'; import { fromSeed, ready } from './items.js';
+import { SPEC, FORMS, clean as settings } from './spec.js'; import { fromSeed, ready } from './items.js';
 const same = (a, b) => SPEC.every(c => a[c.id] === b[c.id]), code = p => btoa(JSON.stringify(Object.fromEntries(SPEC.filter(c => p[c.id] !== c.def).map(c => [c.id, p[c.id]])))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 /* what a link says: a headpiece, or null when it isn't one */
 export function read(hash) {

@@ -15526,7 +15526,7 @@
    ],
    [
     "marine",
-    "Space marines"
+    "Space soldiers"
    ],
    [
     "beast",
@@ -16111,7 +16111,7 @@
    },
    {
     "id": "witchfire",
-    "name": "Witchfire",
+    "name": "Witch Flame",
     "g": "helm",
     "tags": [
      "plates",
@@ -16244,7 +16244,7 @@
    },
    {
     "id": "crimsonguard",
-    "name": "Crimson Guard",
+    "name": "Crimson Sentry",
     "g": "helm",
     "tags": [
      "plates",
@@ -16430,7 +16430,7 @@
    },
    {
     "id": "triumph",
-    "name": "Triumph",
+    "name": "Victory Parade",
     "g": "helm",
     "tags": [
      "plates",
@@ -17220,7 +17220,7 @@
    },
    {
     "id": "blackflag",
-    "name": "Black Flag",
+    "name": "Midnight Pirate",
     "g": "hat",
     "tags": [
      "leather",
@@ -17703,7 +17703,7 @@
    },
    {
     "id": "goldendemon",
-    "name": "Golden Demon",
+    "name": "Gilded Demon",
     "g": "mask",
     "tags": [
      "painted",
@@ -17904,7 +17904,7 @@
    },
    {
     "id": "redhood",
-    "name": "Red Hood",
+    "name": "Scarlet Hood",
     "g": "mask",
     "tags": [
      "cloth",
@@ -19619,7 +19619,7 @@
    },
    {
     "id": "skullsquadron",
-    "name": "Skull Squadron",
+    "name": "Bone Squadron",
     "g": "soldier",
     "tags": [
      "painted",
@@ -19922,11 +19922,11 @@
    },
    {
     "id": "sagemarine",
-    "name": "Sage Marine",
+    "name": "Sage Trooper",
     "g": "marine",
     "tags": [
      "painted",
-     "marine-helmet",
+     "trooper-helmet",
      "emblem"
     ],
     "colors": [
@@ -19936,11 +19936,11 @@
    },
    {
     "id": "tealmarine",
-    "name": "Teal Marine",
+    "name": "Teal Trooper",
     "g": "marine",
     "tags": [
      "painted",
-     "marine-helmet",
+     "trooper-helmet",
      "emblem"
     ],
     "colors": [
@@ -19950,11 +19950,11 @@
    },
    {
     "id": "sunmarine",
-    "name": "Sun Marine",
+    "name": "Sun Trooper",
     "g": "marine",
     "tags": [
      "painted",
-     "marine-helmet",
+     "trooper-helmet",
      "emblem"
     ],
     "colors": [
@@ -19964,11 +19964,11 @@
    },
    {
     "id": "moonmarine",
-    "name": "Moon Marine",
+    "name": "Moon Trooper",
     "g": "marine",
     "tags": [
      "painted",
-     "marine-helmet",
+     "trooper-helmet",
      "emblem"
     ],
     "colors": [
@@ -19978,11 +19978,11 @@
    },
    {
     "id": "redmarine",
-    "name": "Red Marine",
+    "name": "Red Trooper",
     "g": "marine",
     "tags": [
      "painted",
-     "marine-helmet",
+     "trooper-helmet",
      "emblem"
     ],
     "colors": [
@@ -19992,11 +19992,11 @@
    },
    {
     "id": "navymarine",
-    "name": "Navy Marine",
+    "name": "Navy Trooper",
     "g": "marine",
     "tags": [
      "painted",
-     "marine-helmet"
+     "trooper-helmet"
     ],
     "colors": [
      "blue"
@@ -20005,11 +20005,11 @@
    },
    {
     "id": "fangmarine",
-    "name": "Fang Marine",
+    "name": "Fang Trooper",
     "g": "marine",
     "tags": [
      "painted",
-     "marine-helmet",
+     "trooper-helmet",
      "emblem"
     ],
     "colors": [
@@ -20019,11 +20019,11 @@
    },
    {
     "id": "clawmarine",
-    "name": "Claw Marine",
+    "name": "Claw Trooper",
     "g": "marine",
     "tags": [
      "painted",
-     "marine-helmet",
+     "trooper-helmet",
      "emblem"
     ],
     "colors": [
@@ -20033,11 +20033,11 @@
    },
    {
     "id": "grimmarine",
-    "name": "Grim Marine",
+    "name": "Grim Trooper",
     "g": "marine",
     "tags": [
      "painted",
-     "marine-helmet",
+     "trooper-helmet",
      "emblem"
     ],
     "colors": [
@@ -20047,11 +20047,11 @@
    },
    {
     "id": "dunemarine",
-    "name": "Dune Marine",
+    "name": "Dune Trooper",
     "g": "marine",
     "tags": [
      "painted",
-     "marine-helmet"
+     "trooper-helmet"
     ],
     "colors": [
      "white"

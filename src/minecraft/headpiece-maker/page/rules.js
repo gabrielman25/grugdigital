@@ -1,5 +1,5 @@
 // Which tab each setting is on. Which of them do something right now, the generator knows itself (useful in gen/spec.js).
-import { FORMS, SPEC, useful } from '../gen/spec.js'; import { PLACES } from '../gen/marks.js';
+import { FORMS, SPEC, useful } from './spec.js'; import { PLACES } from '../gen/marks.js';
 const COLORS = SPEC.filter(c => c.kind === 'color').map(c => c.id), OF = Object.fromEntries(SPEC.map(c => [c.id, c]));
 export const TABS = ['Shape', 'Extras', 'Colors', 'Emblem'], EXTRAS = ['sides', 'hornSize', 'hornColor', 'wingColor', 'crest', 'crestSize', 'crestStripes', 'badge', 'badgeSize'], EMBLEM = ['emblem', 'emblemColor', 'emblemPlace', 'emblemSize', 'emblemUp', 'emblemWorn'];
 export const onTab = (t, p) => t === 'Shape' ? ['form', ...FORMS[p.form].uses] : t === 'Extras' ? EXTRAS.filter(id => !FORMS[p.form].uses.includes(id)) : t === 'Colors' ? [...new Set([...FORMS[p.form].colors, ...COLORS])] : EMBLEM;

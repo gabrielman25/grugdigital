@@ -1,6 +1,6 @@
 // What a headpiece in My pack is made of, and how it is kept: small and plain. The workers, the editor, the catalog and the checks all use it.
 /* item: { t: 'headpiece', name, params: { seed, density: 8 | 16, look: { every setting in gen/spec.js } } }, kept as headpieces/carved_pumpkin: the game has one carved pumpkin, so a pack has one headpiece */
-import { SPEC, STYLES, FORMS, FAMILIES, clean as settings, defaults, random } from '../gen/spec.js'; import { Rng } from '../gen/rng.js'; import { title } from './names.js';
+import { SPEC, STYLES, FORMS, FAMILIES, clean as settings, defaults, random } from './spec.js'; import { Rng } from '../gen/rng.js'; import { title } from './names.js';
 export const KEY = 'carved_pumpkin';
 const word = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', known = id => Object.hasOwn(STYLES, id);
 /* A pack is kept in the browser, where anything can change it: only what the maker knows comes through. null when it isn't a headpiece */
