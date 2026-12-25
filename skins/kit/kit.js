@@ -1,5 +1,5 @@
 /* The parts after the skin, inside the converter (/skins/): the pet, the sword, the shield, and the end where everything is picked up. The owner's idea, December 24, 2026:
-   one character made part by part, on one page, with the same fog behind it. Loaded when the skin is ready, never before.
+   one character made part by part, on one page, in the same landscape. Loaded when the skin is ready, never before.
 
    The sword maker is Pack Shack's own (src/minecraft/tool-maker/, built into static/pack-shack/tools/). It talks to a pack through window.PackShack; on Pack
    Shack's pages that is static/pack-shack/shack.js, here it is the small one below, on the same pack in this browser ('grug.packshack.v1'). So what is made
@@ -42,7 +42,7 @@ window.GrugKit = (function () {
     };
   }
 
-  // the maker's few words when something went wrong: plain text over the fog, never a pop-up (the owner's call)
+  // the maker's few words when something went wrong: plain text over the land, never a pop-up (the owner's call)
   function say(w) { var p = $('#k-say'); if (p && !p.closest('.is-on')) { p.remove(); p = null; } if (!p) $('#p-' + document.body.dataset.part).append(p = el('p', { id: 'k-say', class: 'k-say', role: 'status' })); p.textContent = w; clearTimeout(say.t); say.t = setTimeout(function () { p.textContent = ''; }, 3500); }
 
   /* ---- where they are: the parts, and Skip ---- */
@@ -53,7 +53,7 @@ window.GrugKit = (function () {
   }
 
   /* ---- the 3D picture under the parts ---- */
-  var view = el('div', { id: 'k-view' }, el('div', { class: 'k-glow', id: 'glow-view' })), V = function () { return window.PackShackMaker && PackShackMaker.V; }, now = function () { return document.body.dataset.part; };
+  var view = el('div', { id: 'k-view' }), V = function () { return window.PackShackMaker && PackShackMaker.V; }, now = function () { return document.body.dataset.part; };
   function seat(glide) {   // where the part on show has room for it
     var part = $('#p-' + now()), s = part && $('.tm-stage', part), x = 0, y = 0, e = s; if (!s || !s.offsetWidth) return; for (; e && e !== part; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
     view.classList.toggle('glide', !!glide); view.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + s.offsetWidth + 'px;height:' + s.offsetHeight + 'px';

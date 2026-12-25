@@ -1,0 +1,5 @@
+export function read(buf) {
+  const u = new Uint8Array(buf), v = new DataView(u.buffer, u.byteOffset), n = v.getUint32(4, true), L = JSON.parse(new TextDecoder().decode(u.subarray(8, 8 + n))), get = (i, T) => { const [o, l] = L.at[i]; return T === Uint8Array ? u.slice(8 + n + o, 8 + n + o + l) : new T(u.slice(8 + n + o, 8 + n + o + l).buffer); };
+  for (const m of Object.values(L.models)) { m.png = get(m.png, Uint8Array); if (m.rim != null) m.rim = Float32Array.from(get(m.rim, Int16Array), q => q * m.k); m.prims = m.prims.map(p => { const N = get(p.nrm, Int8Array), nrm = new Float32Array(N.length / 4 * 3); for (let i = 0, j = 0; i < N.length; i += 4) for (let c = 0; c < 3; c++) nrm[j++] = N[i + c] / 127; return { set: p.set, pos: Float32Array.from(get(p.pos, Int16Array), q => q * m.k).slice(0, p.n * 3), nrm: nrm.slice(0, p.n * 3), uv: Float32Array.from(get(p.uv, Uint16Array), q => q / 65535).slice(0, p.n * 2), idx: Uint32Array.from(get(p.idx, Uint16Array)).slice(0, p.i) }; }); }
+  for (const t of Object.values(L.tiles)) t.png = get(t.png, Uint8Array); return L;
+}

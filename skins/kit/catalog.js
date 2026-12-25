@@ -324,19 +324,20 @@ export function catalog(KIT, el, o) {
   function lockIcons() { rail.querySelectorAll('button').forEach(b => { b.querySelector('.k-l').hidden = !locks[b.dataset.p]; }); }
   el.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer) { drawer = ''; tuned(); } });
 
-  /* ---- the camera: close to what is being changed ---- */
-  const CAM = { all: [0, 1, 0], head: [6.5, .6, 0], face: [9.5, .5, 0], side: [9.5, .46, -.75], chest: [7, .68, 0], back: [0, .92, Math.PI + .1] }; let cam = 0, FULLD = 0;
+  /* ---- the camera: close to what is being changed. The page says where home is (v.home: how far, how high, from which side the character is seen from the front), since the land behind it turns along ---- */
+  const CAM = { all: [0, 1, 0], head: [6.5, .6, 0], face: [9.5, .5, 0], side: [9.5, .46, -.75], chest: [7, .68, 0], back: [0, .92, Math.PI + .1] }; let cam = 0;
   function camera(k) {
-    const v = o.view && o.view(); if (!v || !v.controls) return; const [y, d, yaw] = CAM[k] || CAM.all, c = v.camera, T = v.controls.target, mine = ++cam; if (!FULLD) FULLD = 4.5 + 16.5 / Math.tan(v.fov / 180 * Math.PI / 2) / v.zoom;
-    const off = c.position.clone().sub(T), from = { y: T.y, d: off.length(), a: Math.atan2(off.x, off.z), e: Math.asin(Math.max(-1, Math.min(1, off.y / off.length()))) }, to = { y, d: FULLD * d, a: yaw, e: .04 }; while (from.a - to.a > Math.PI) from.a -= 2 * Math.PI; while (from.a - to.a < -Math.PI) from.a += 2 * Math.PI;
+    const v = o.view && o.view(); if (!v || !v.controls) return; const [y, d, yaw] = CAM[k] || CAM.all, c = v.camera, T = v.controls.target, mine = ++cam, home = v.home || { d: 4.5 + 16.5 / Math.tan(v.fov / 180 * Math.PI / 2) / v.zoom, e: .04, side: () => 0 };
+    const off = c.position.clone().sub(T), from = { y: T.y, d: off.length(), a: Math.atan2(off.x, off.z), e: Math.asin(Math.max(-1, Math.min(1, off.y / off.length()))) }, at = document.querySelector('.s-look .slot'), thin = v.home && at && at.clientWidth ? Math.max(1, .6 * at.clientHeight / at.clientWidth) : 1, to = { y, d: home.d * d * thin,   /* thin: a tall, narrow place (a tablet), so that both arms stay in it */
+      a: home.side() + yaw, e: k === 'all' || !CAM[k] ? home.e : .04 }; while (from.a - to.a > Math.PI) from.a -= 2 * Math.PI; while (from.a - to.a < -Math.PI) from.a += 2 * Math.PI;
     const t0 = performance.now(), ms = calm() ? 0 : 750; (function step(t) { if (mine !== cam) return; const q = ms ? Math.min(1, Math.max(0, (t - t0) / ms)) : 1, u = 1 - Math.pow(1 - q, 3), m = n => from[n] + (to[n] - from[n]) * u, r = m('d'), e = m('e'); T.set(0, m('y'), 0); c.position.set(Math.sin(m('a')) * Math.cos(e) * r, m('y') + Math.sin(e) * r, Math.cos(m('a')) * Math.cos(e) * r); c.lookAt(T); if (q < 1) requestAnimationFrame(step); })(t0);
   }
   return {
     put: drawAll,
-    start(b, h) { bases = b; own = h.skin; H = h; bid++; locks = { skin: true }; by = {}; hist = []; $('.k-undo').disabled = true; try { const f = b[128]['default'], c = readClothes({ size: 128, slim: false, rgba: pixels(f) }, h.skin); me = { H, cloth: [...new Set([...c.accents, c.top, c.leg])].filter(Boolean).slice(0, 6) }; } catch (e) { me = { H, cloth: [] }; } lockIcons(); open('heads'); this.look(false); wearing(); rails(); },
+    start(b, h) { bases = b; own = h.skin; H = h; bid++; locks = { skin: true }; by = {}; hist = []; $('.k-undo').disabled = true; try { const f = b[128]['default'], c = readClothes({ size: 128, slim: false, rgba: pixels(f) }, h.skin); me = { H, cloth: [...new Set([...c.accents, c.top, c.leg])].filter(Boolean).slice(0, 6) }; } catch (e) { me = { H, cloth: [] }; } lockIcons(); open('heads'); this.look(false, true); wearing(); rails(); },
     size(r) { const n = r / 64; if (n === S) return; S = n; if (H) { bid++; refresh(); rails(); tuned(); wearing(); } },
     base(b) { bases = b; bid++; if (PARTS[part].view.boxes) refresh(); wearing(); railsSoon(); },
-    look(on) { if (on) camera(PARTS[part].cam); else { cam++; const v = o.view && o.view(); if (v && v.controls) { v.controls.target.set(0, 0, 0); if (v.resetCameraPose) v.resetCameraPose(); } } },
+    look(on, now) { const v = o.view && o.view(); if (on) camera(PARTS[part].cam); else if (v && v.home) { if (now) { cam++; v.home.go(); } else camera('all'); } else { cam++; if (v && v.controls) { v.controls.target.set(0, 0, 0); if (v.resetCameraPose) v.resetCameraPose(); } } },
     get head() { return H; }, get by() { return by; }, get locks() { return locks; },
   };
 }

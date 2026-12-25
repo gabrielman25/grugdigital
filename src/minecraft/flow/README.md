@@ -1,6 +1,6 @@
 # The skin converter's way through: skin, pet, sword, shield, finish
 
-On `/skins/`, once the skin is ready, the page swipes sideways from part to part over the same fog, and ends on one screen with both downloads. The owner's
+On `/skins/`, once the skin is ready, the page swipes sideways from part to part in the same landscape (`../terrain/`; the camera glides over it), and ends on one screen with both downloads. The owner's
 idea and rules (December 24, 2026): the character is made part by part, pet first, then the sword, then the shield; any part after the skin can be skipped;
 one screen with no scroll bar at every size; one camera that doesn't move with the size of what is made; no pop-up pills; nothing of the system's own look.
 
