@@ -3,7 +3,7 @@
 import { W, IN, newSeed, read, tex, band, scene, photo, flat, sing } from './animals.js'; import { menu } from '../tool-maker/page/menu.js'; import { any, el, icon, on, btn, round, row, pill, hold, bench } from './ui.js';
 const KEY = 'grug.flow.cat.v1', C = W.cats(), VIEW = { yaw: 36, pitch: 16, scale: 5.6, x: 0, y: 0 }, SPOTS = [['all', 'Every cat'], ...C.coats.map(c => [c.id, c.name])], SMALL = { yaw: 36, pitch: 16, scale: 3.3, x: 0, y: 0 };
 /* the cat in the pack, for the other parts, or null */
-export function kitty(host, at) { const c = read(host, 'pets/cats'); return c && [tex(W.resolveCat({ code: c.coats[at] || c.coats.tabby, size: c.size })), band(c.collar, c.size)]; }
+export function kitty(host, at) { const c = read(host, 'pets/cats'); return c ? [tex(W.resolveCat({ code: c.coats[at] || c.coats.tabby, size: c.size })), band(c.collar, c.size)] : null; }
 export function cats(host) {
   let code = 'cat.orange.swirl.gold.7', size = 16, collar = 'collar', at = 'all', voice = 11, loud = true, sit = false, tab = 'Cat'; const was = [];
   const now = () => ({ code, size, collar, at, voice }), keep = () => { try { localStorage.setItem(KEY, JSON.stringify(now())); } catch { } }, cat = () => W.resolveCat({ code, size }), as = () => sit ? 'sit' : 'stand';

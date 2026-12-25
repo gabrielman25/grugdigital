@@ -28,20 +28,17 @@ window.GrugKit = (function () {
   var held = null;   // no storage: at least until the page is closed
   function state() { var o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} o = o && typeof o === 'object' ? o : held || {}; ['items', 'buy'].forEach(function (k) { if (!o[k] || typeof o[k] !== 'object') o[k] = {}; }); return o; }
   function keep(o) { held = o; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
-  /* What is picked, kept in this browser: { want: { wolf: true }, skip: { shield: 1 }, made: { a thing's place: its sum }, aside: { its place: the thing } }. The first time, what the pack has already is picked.
-     What isn't picked or gets skipped is out of the pack (the owner's rule), and there again when it is picked again: it waits in `aside`. Only things made here, known by their sum: one that somebody put into the
-     pack on Pack Shack's own pages stays where it is, and the end shows it */
+  /* What is picked, kept in this browser: { want: { wolf: true }, skip: { shield: 1 }, aside: { a thing's place in the pack: the thing } }. What the pack has already when somebody comes is picked.
+     What isn't picked or gets skipped is out of the pack (the owner's rule), wherever it was made, and there again, the same one, when it is picked again: it waits in `aside`, so nobody loses anything */
   var OWN = 'grug.flow.picks.v1', own = null;
   function mem() {
-    if (own) return own; try { own = JSON.parse(localStorage.getItem(OWN)); } catch (e) {} var fresh = !own || typeof own !== 'object' || !own.want; if (fresh) own = {}; ['want', 'skip', 'made', 'aside'].forEach(function (k) { if (!own[k] || typeof own[k] !== 'object') own[k] = {}; });
-    if (fresh) { var all = Object.keys(state().items); things().forEach(function (a) { if (all.some(function (k) { return a.steps.some(function (p) { return a.keys[p].test(k); }); })) own.want[a.id] = true; }); } return own;
+    if (own) return own; try { own = JSON.parse(localStorage.getItem(OWN)); } catch (e) {} if (!own || typeof own !== 'object') own = {}; ['want', 'skip', 'aside'].forEach(function (k) { if (!own[k] || typeof own[k] !== 'object') own[k] = {}; });
+    var all = Object.keys(state().items); things().forEach(function (a) { if (all.some(function (k) { return a.steps.some(function (p) { return a.keys[p].test(k); }); })) own.want[a.id] = true; }); return own;
   }
   function remember() { try { localStorage.setItem(OWN, JSON.stringify(own)); } catch (e) {} }
-  function sum(it) { var h = 5381, t = JSON.stringify(Object.keys(it).sort().map(function (k) { return k === 'pic' || k === 'name' ? 0 : [k, it[k]]; })), i = t.length; while (i--) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h; }
-  // before a thing goes into the pack: made here, unless it is the one from Pack Shack just as it was
-  function mark(k, it) { var m = mem(), old = state().items[k]; if (!it) delete m.made[k]; else if (!old || sum(old) !== sum(it)) m.made[k] = sum(it); delete m.aside[k]; }
+  function mark(k) { delete mem().aside[k]; }   // a new one takes the place of the one that waits
   function keysOf(p) { var a = owner(p); return a ? a.keys[p] : null; }
-  function away(p) { var m = mem(), re = keysOf(p), n = 0; if (!re) return; change(function (all) { Object.keys(all).forEach(function (k) { if (re.test(k) && all[k] && m.made[k] === sum(all[k])) { m.aside[k] = all[k]; delete all[k]; n++; } }); }); remember(); return n; }
+  function away(p) { var m = mem(), re = keysOf(p), n = 0; if (!re) return; change(function (all) { Object.keys(all).forEach(function (k) { if (re.test(k) && all[k]) { m.aside[k] = all[k]; delete all[k]; n++; } }); }); remember(); return n; }
   function again(p) { var m = mem(), re = keysOf(p); if (!re) return; change(function (all) { Object.keys(m.aside).forEach(function (k) { if (!re.test(k)) return; if (!all[k]) all[k] = m.aside[k]; delete m.aside[k]; }); }); remember(); }
   function things() { return Object.keys(ASK).reduce(function (L, q) { return L.concat(ASK[q].list); }, []); }
   function choose(a, y) { mem().want[a.id] = y; a.steps.forEach(function (p) { if (!y) away(p); else if (!own.skip[p]) again(p); }); remember(); }
@@ -52,14 +49,14 @@ window.GrugKit = (function () {
   var TEAMS = [[/^(pets|wolf-armor)\/[a-z_]+$/, '/static/pack-shack/pets/worker.js'], [/^shields\/shield$/, '/static/pack-shack/shields/worker.js'], [/^armor\/[a-z0-9_]+$/, '/static/pack-shack/armor/worker.js'], [/^headpieces\/carved_pumpkin$/, '/static/pack-shack/headpieces/worker.js'], [/^wands\/flint_and_steel$/, '/static/pack-shack/wands/worker.js'],
     [/^paintings\/[a-z0-9_]+$/, '/static/pack-shack/paintings/worker.js'], [/^tools\/[a-z]+_[a-z]+$/, TOOLS + 'worker.js']];
   function mine() { return TEAMS.reduce(function (n, t) { return n.concat(Object.keys(some(t[0]))); }, []); }
-  function put(next) { Object.keys(next).forEach(function (k) { mark(k, next[k]); }); remember(); change(function (all) { Object.keys(next).forEach(function (k) { if (next[k]) all[k] = next[k]; else delete all[k]; }); }); }
+  function put(next) { Object.keys(next).forEach(mark); remember(); change(function (all) { Object.keys(next).forEach(function (k) { if (next[k]) all[k] = next[k]; else delete all[k]; }); }); }
   function change(f) { var o = state(); f(o.items); keep(o); if (window.PackShack && PackShack.change) PackShack.change(); if (document.body.dataset.part === 'kit') end(); }
   function pack() {
     window.PackShack = window.PackShack || {
       maker: 'tools', items: tools, item: function (k) { return state().items[k] || null; }, change: null,
-      put: function (next) { Object.keys(next).forEach(function (k) { mark('tools/' + k, next[k]); }); remember(); change(function (all) { Object.keys(next).forEach(function (k) { if (next[k]) all['tools/' + k] = next[k]; else delete all['tools/' + k]; }); }); Object.keys(next).forEach(function (k) { if (next[k]) pick('tool', 'tools/' + k); }); },
+      put: function (next) { Object.keys(next).forEach(function (k) { mark('tools/' + k); }); remember(); change(function (all) { Object.keys(next).forEach(function (k) { if (next[k]) all['tools/' + k] = next[k]; else delete all['tools/' + k]; }); }); Object.keys(next).forEach(function (k) { if (next[k]) pick('tool', 'tools/' + k); }); },
       picture: function (k, url) { var o = state(), it = o.items['tools/' + k]; if (it) { it.pic = url; keep(o); if (document.body.dataset.part === 'kit') pics(); } },
-      remove: function (k) { mark('tools/' + k, null); remember(); change(function (all) { delete all['tools/' + k]; }); }, open: function () { host.go('kit'); }, close: function () {}, say: say,
+      remove: function (k) { mark('tools/' + k); remember(); change(function (all) { delete all['tools/' + k]; }); }, open: function () { host.go('kit'); }, close: function () {}, say: say,
       flow: { back: function () { beside(-1); }, next: function () { on('sword'); }, view: view, here: function () { return document.body.dataset.part === 'sword'; } }
     };
   }
@@ -148,7 +145,7 @@ window.GrugKit = (function () {
   /* what the other parts made, on the character in this one. The shield, the armor, the headpiece and the flint and steel are drawn in workers, so they come a moment later. One hand holds the tool or, without one, the flint and steel */
   function others(p) {
     var M = MADE, late = function (k, f) { if (k === p) return; if (!M[k]) return f(null); M[k].saved().then(function (L) { if (now() === p) f(L); }); }, o = { armed: p === 'sword' || p !== 'wand' && armed() };
-    if (p !== 'pet' && p !== 'plate') o.pet = M.pet ? M.pet.saved() : null; if (p !== 'cat') o.cat = M.cat ? M.cat.saved() : null; if (p === 'sword') o.wand = null; set(o);
+    if (p !== 'pet' && p !== 'plate') o.pet = M.pet && M.pet.saved() || null; if (p !== 'cat') o.cat = M.cat && M.cat.saved() || null; if (p === 'sword') o.wand = null; set(o);
     late('shield', function (L) { set({ shield: L, raised: false }); }); late('armor', function (L) { suit = L; wear(); }); late('headpiece', function (L) { crown = L; wear(); }); if (p !== 'sword') late('wand', function (L) { set({ wand: armed() ? null : L }); });
   }
 

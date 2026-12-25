@@ -15,10 +15,9 @@ no pop-up pills; nothing of the system's own look; nobody meets a choice that do
 
 ## Picked, skipped, put aside
 
-- **`grug.flow.picks.v1`** = `{ want: { wolf: 1, ... }, skip: { plate: 1 }, made: { key: a sum of what the flow put there }, aside: { key: the thing } }`. It stays after a reload. On a first
-  visit with a full pack, what is in the pack counts as picked.
-- **Not picked, or skipped, is out of the pack.** What was made here goes to `aside`, and comes back as it was when it is picked again, or when Next is pressed in its part.
-  What was put into the pack on Pack Shack's own pages (its sum is not in `made`) stays, and has its tile on the last screen, so nobody loses work without seeing it.
+- **`grug.flow.picks.v1`** = `{ want: { wolf: true, ... }, skip: { plate: 1 }, aside: { key: the thing } }`. It stays after a reload. What the pack has already when
+  somebody comes, from the converter or from Pack Shack's own pages, is picked.
+- **Not picked, or skipped, is out of the pack**, and out of the character's hands, wherever it was made. It goes to `aside`, and comes back as it was when it is picked again, or when Next is pressed in its part.
 - **The bar** shows the character, the parts that were picked, and "Finish now", always in view. A question is in the bar only while it is on show. On phones it slides, with the part on show in the middle.
 - **A part's files are fetched when it is picked** (`ahead()`), or when what is in the pack has to be drawn.
 
