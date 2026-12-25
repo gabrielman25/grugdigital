@@ -1,0 +1,8 @@
+# The pages in Experimental, in the order they show on the home page, in the menu and in the directory.
+# A new page is one line here and one picture, 1840 x 552, up to about 200 KB, in static/grug/experimental/.
+# The first page gets a wide card, the others stand two in a row, and a page left over is wide again. Half cards and phones
+# show the middle of the picture, so keep the best part there, and nothing important at the lower left: the name goes there.
+# The line: name | address | picture | the bold words | the rest of the sentence | what the picture shows
+# Then run: python3 src/brand/makers.py      Only the owner moves a page out of here.
+Roblox skyboxes | /roblox-skyboxes/ | roblox-skyboxes.webp | Pick a sky | for your Roblox game, change it, and save it | A sky from the skybox maker: green and purple northern lights and a full moon over snowy mountains and a frozen lake
+Level editor | /level-editor/ | level-editor.webp | Build a level | and walk through it, right in your browser | A level made in the level editor, seen from above: stone rooms with torches, carpets, barrels and monsters

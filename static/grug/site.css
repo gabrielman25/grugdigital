@@ -140,7 +140,14 @@ img{max-width:100%}
 .s-makers a{flex:0 0 calc((100% - (var(--n) - 1)*var(--gap))/var(--n) - .02px);min-width:0;display:flex;flex-direction:column;gap:.45rem;color:var(--g-accent-text);text-decoration:none;text-align:center;font:700 var(--g-fs-sm)/1.15 var(--g-font);letter-spacing:-.01em;text-wrap:balance}
 .s-makers img{display:grid;place-items:center;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:var(--g-r-lg);transition:transform var(--g-dur-1) var(--g-ease),box-shadow var(--g-dur-1) var(--g-ease)}
 .s-makers a:hover img{transform:translate(-3px,-3px);box-shadow:3px 3px 0 var(--g-shadow-hard)}
-/* never a lonely last row: 9 to 18 makers are two even rows */
-.s-makers:has(>:nth-child(9)){--n:5}.s-makers:has(>:nth-child(11)){--n:6}.s-makers:has(>:nth-child(13)){--n:7}.s-makers:has(>:nth-child(15)){--n:8}.s-makers:has(>:nth-child(17)){--n:9;--gap:.65rem}.s-makers:has(>:nth-child(19)){--n:7}
-@media (max-width:640px){.s-makers.s-makers.s-makers{--n:4;--gap:.6rem;gap:.8rem var(--gap);margin-top:.9rem}.s-makers a{font-size:.8rem;gap:.35rem}}
+/* 9 stay in one row, 10 to 18 are two even rows, always about the same size */
+.s-makers:has(>:nth-child(9)){--n:9;--gap:.65rem}.s-makers:has(>:nth-child(10)){--n:5;padding:0 19%}.s-makers:has(>:nth-child(11)){--n:6;padding:0 13%}.s-makers:has(>:nth-child(13)){--n:7;padding:0 7%}.s-makers:has(>:nth-child(15)){--n:8;padding:0}.s-makers:has(>:nth-child(17)){--n:9}.s-makers:has(>:nth-child(19)){--n:7;padding:0 7%}
+@media (max-width:640px){.s-makers.s-makers.s-makers{--n:4;--gap:.6rem;gap:.8rem var(--gap);margin-top:.9rem;padding:0}.s-makers.s-makers.s-makers:has(>:nth-child(9):last-child){--n:3}.s-makers a{font-size:.8rem;gap:.35rem}}
 @media (max-width:359px){.s-makers.s-makers.s-makers{--n:3}}
+
+/* Experimental on the home page: a picture with the name on it. One line of src/brand/experimental.txt is one card.
+   The first card is wide, the others stand two in a row, and one left over is wide again */
+.s-exp .g-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(12,12,22,.78))}
+.s-exp .g-cover-word{position:absolute;z-index:1;left:0;right:0;bottom:4.5cqi;padding:0 5cqi;font-size:clamp(1.2rem,8.4cqi,2.6rem);line-height:.95;text-align:left;color:#fff}
+@media (min-width:641px){.s-exp>:first-child,.s-exp>:last-child:nth-child(even){grid-column:1/-1}.s-exp>:first-child .g-cover,.s-exp>:last-child:nth-child(even) .g-cover{aspect-ratio:10/3}.s-exp>:first-child .g-cover-word,.s-exp>:last-child:nth-child(even) .g-cover-word{font-size:clamp(1.4rem,6.2cqi,3.6rem);bottom:3cqi;padding:0 3.2cqi}}
+@media (max-width:640px){.s-exp .g-cover{aspect-ratio:2}}

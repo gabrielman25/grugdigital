@@ -161,7 +161,11 @@ it. A page that was replaced but stays up goes in **Legacy**, the menu's last se
 in `static/pack-shack/pics/makers/`; then `python3 src/brand/makers.py` writes all three. Don't edit between the "makers"
 marks by hand. Finished makers only, no placeholders. "Flint and steel" keeps its first address, `/pack-shack/fire-wands/`.
 
-**The level editor** (`/level-editor/`, December 2026) is the first page in **Experimental** (menu and home page). It is built
+**Experimental works the same way** (home page, menu and directory): one line in `src/brand/experimental.txt` and one picture
+(1840 x 552, up to about 200 KB) in `static/grug/experimental/`, then `python3 src/brand/makers.py`. The first line gets the
+wide card (the Roblox skyboxes, the owner's call). `/roblox-skyboxes/` has its source in `src/roblox/skybox-maker/`.
+
+**The level editor** (`/level-editor/`, December 2026) is in **Experimental** too. It is built
 elsewhere and copied in: change nothing in that folder but the lines between `<!-- site: … -->` and `<!-- /site -->`, the `.home` rules and
 the mark's link home, and put those back when a new build comes. `CREDITS.txt` has to stay beside the page (the palette's licence).
 
