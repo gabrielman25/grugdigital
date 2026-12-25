@@ -70,6 +70,12 @@
 <link rel="stylesheet" href="/static/grug/menu.css">
 <link rel="modulepreload" href="/skins/kit/catalog.js">
 <link rel="modulepreload" href="/skins/kit/head3d.js">
+<link rel="modulepreload" href="/skins/experimental/heads/head/catalog.js">
+<link rel="modulepreload" href="/skins/experimental/heads/head/hatkit.js">
+<link rel="modulepreload" href="/skins/experimental/heads/head/hats1.js">
+<link rel="modulepreload" href="/skins/experimental/heads/head/hats2.js">
+<link rel="modulepreload" href="/skins/experimental/heads/head/hats3.js">
+<link rel="modulepreload" href="/skins/experimental/heads/head/hair2.js">
 <link rel="modulepreload" href="/skins/experimental/heads/heads.js">
 <link rel="modulepreload" href="/skins/experimental/heads/render3d.js">
 <link rel="modulepreload" href="/skins/experimental/heads/core.js">
@@ -102,9 +108,9 @@ button{font:inherit;color:inherit}
 .g-nav-links{flex-wrap:nowrap}
 @media (max-width:420px){.g-nav{gap:.75rem}.g-nav-links{gap:.8rem}.g-nav>a>.g-logo{height:1.5rem}}
 /* the Chrome extension: a button in the bar, and a card under it */
-.ext{display:inline-flex;align-items:center;gap:.45rem;min-height:2.4rem;padding:0 1rem;border:0;border-radius:var(--g-r-pill);background:var(--g-surface);font:700 var(--g-fs-sm)/1 var(--g-font);white-space:nowrap;cursor:pointer}
-.ext .g-icon{flex:none;font-size:1.15rem}.ext[aria-expanded=true]{background:var(--g-ink);color:var(--g-white)}
-@media (hover:hover){.ext:not([aria-expanded=true]):hover{background:var(--g-surface-3)}}
+.ext{display:inline-flex;align-items:center;gap:.6rem;min-height:2.9rem;padding:0 1.4rem 0 1.15rem;border:0;border-radius:var(--g-r-pill);background:var(--g-lime);color:var(--g-ink);font:800 var(--g-fs-md)/1 var(--g-font);white-space:nowrap;cursor:pointer;transition:background-color var(--g-dur-2),transform var(--g-dur-1) var(--g-ease)}.ext:active{transform:scale(var(--g-press))}
+.ext .g-icon{flex:none;font-size:1.5rem}.ext[aria-expanded=true]{background:var(--g-ink);color:var(--g-white)}
+@media (hover:hover){.ext:not([aria-expanded=true]):hover{background:var(--g-lime-500)}}
 .extcard{position:absolute;left:clamp(.5rem,4vw,2.5rem);top:calc(100% + .5rem);box-sizing:border-box;width:min(22rem,100vw - 1rem);max-height:calc(100dvh - 5.2rem);overflow:hidden auto;scrollbar-width:none;padding:1.4rem 1.5rem;border-radius:var(--g-r-xl);background:var(--g-surface);box-shadow:0 .5rem 2rem rgba(31,26,23,.28);outline:0}
 .extcard h2{margin:0 2rem 1rem 0;font:900 1.5rem/var(--g-lh-shout) var(--g-font);letter-spacing:-.015em;text-transform:uppercase;text-wrap:balance}
 .extx{position:absolute;right:.9rem;top:.9rem;display:grid;place-items:center;width:2.4rem;height:2.4rem;border:0;border-radius:50%;background:var(--g-surface-3);cursor:pointer}
@@ -114,7 +120,7 @@ button{font:inherit;color:inherit}
 #extgo{display:inline-flex;align-items:center;gap:.5rem;min-height:1.7rem;padding:0;border:0;background:none;cursor:pointer}#extgo span{padding:.25rem .6rem;border-radius:var(--g-r-pill);background:var(--g-surface-3);font-weight:700;font-size:var(--g-fs-xs)}
 .extcard p{margin:0;font-size:var(--g-fs-sm);line-height:1.4}.extcard .ext-pc{margin-bottom:.8rem;font-size:1rem}.ext-ad{color:var(--g-muted)}.ext-ad a{color:inherit}
 .extcard:not(.is-away) .ext-pc,.extcard.is-away .ext-get{display:none}
-@media (max-width:860px){.ext{width:2.4rem;padding:0;justify-content:center}.ext span{display:none}}
+@media (max-width:860px){.ext{width:2.75rem;min-height:2.75rem;padding:0;justify-content:center}.ext span{display:none}}
 @media (max-width:420px){.ext{margin-left:-.25rem}}
 @media (max-height:34rem){.extcard{width:min(36rem,100vw - 1rem);padding:.9rem 1.2rem}.extcard h2{margin-bottom:.6rem;font-size:1.2rem}.extcard ol{grid-template-columns:auto auto;margin:.7rem 0;font-size:var(--g-fs-sm)}}
 /* the two sections, one above the other, and the bar between them. Open: all of it moves up by the converter's height */
@@ -344,7 +350,7 @@ html.lit #glow{visibility:hidden}
 <nav class="g-nav" aria-label="Grug Digital">
   <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
   <!-- the Chrome extension (src/roblox-ext/): in the bar, so it is in the same place on every screen and never lies over anything -->
-  <button class="ext" id="ext" type="button" aria-expanded="false" aria-controls="extcard" aria-label="Chrome extension"><svg class="g-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M9 1a2 2 0 0 1 2 2v1.83c0 .093.076.17.17.17a.18.18 0 0 0 .151-.084 2 2 0 1 1 0 2.168.18.18 0 0 0-.15-.084.17.17 0 0 0-.171.17V9a2 2 0 0 1-2 2H7.17a.17.17 0 0 0-.17.17.18.18 0 0 0 .084.151 2 2 0 1 1-2.168 0 .18.18 0 0 0 .084-.15.17.17 0 0 0-.17-.171H3a2 2 0 0 1-2-2V7.171C1 7.077 1.077 7 1.171 7a.18.18 0 0 1 .15.084 2 2 0 1 0 0-2.168.18.18 0 0 1-.15.084A.17.17 0 0 1 1 4.829V3a2 2 0 0 1 2-2z"></path></svg><span>Chrome extension</span></button>
+  <button class="ext" id="ext" type="button" aria-expanded="false" aria-controls="extcard" aria-label="Get the Chrome extension"><svg class="g-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M9 1a2 2 0 0 1 2 2v1.83c0 .093.076.17.17.17a.18.18 0 0 0 .151-.084 2 2 0 1 1 0 2.168.18.18 0 0 0-.15-.084.17.17 0 0 0-.171.17V9a2 2 0 0 1-2 2H7.17a.17.17 0 0 0-.17.17.18.18 0 0 0 .084.151 2 2 0 1 1-2.168 0 .18.18 0 0 0 .084-.15.17.17 0 0 0-.17-.171H3a2 2 0 0 1-2-2V7.171C1 7.077 1.077 7 1.171 7a.18.18 0 0 1 .15.084 2 2 0 1 0 0-2.168.18.18 0 0 1-.15.084A.17.17 0 0 1 1 4.829V3a2 2 0 0 1 2-2z"></path></svg><span>Get the Chrome extension</span></button>
   <div class="extcard" id="extcard" role="dialog" aria-labelledby="exth" tabindex="-1" hidden>
     <button class="extx" type="button" aria-label="Close"><i data-g-icon="cross"></i></button>
     <h2 id="exth">Make skins right on Roblox</h2>

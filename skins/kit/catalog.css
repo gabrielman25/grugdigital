@@ -21,11 +21,15 @@
 .k-undo:disabled{cursor:default}.k-undo:disabled .g-icon{opacity:.3}
 .k-cat .k-dice{flex:none;display:flex;align-items:center;gap:.45rem;height:2.75rem;padding:0 1.15rem;border-radius:var(--g-r-pill);background:var(--g-ink);color:var(--g-white);font-size:1rem}
 .k-dice .g-icon{font-size:1.15rem}
-.k-want{grid-area:2/2;display:flex;align-items:center;gap:.75rem;min-width:0}
-.k-shelves{display:flex;gap:.3rem;min-width:0;flex:1 1 auto;overflow:auto hidden;scrollbar-width:none}
-.k-shelves:empty{display:none}
+.k-want{grid-area:2/2;display:grid;gap:.4rem;min-width:0}
+.k-line{display:flex;align-items:center;gap:.35rem;min-width:0}
+.k-shelves{display:flex;gap:.3rem;min-width:0;flex:1 1 auto;overflow:auto hidden;overscroll-behavior:contain;scrollbar-width:none}
+.k-shelves.is-more{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 2.5rem),transparent);mask:linear-gradient(90deg,#000 calc(100% - 2.5rem),transparent)}
 .k-shelves button{flex:none;min-height:2.1rem;padding:0 .85rem;border-radius:var(--g-r-pill);background:var(--g-surface-3)}
 .k-shelves button[aria-pressed=true]{background:var(--g-lime)}
+.k-slide{flex:none;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--g-surface-3);display:grid;place-items:center}
+.k-slide .g-icon{transition:transform var(--g-dur-2) var(--g-ease)}.k-slide.is-back .g-icon{transform:rotate(180deg)}
+.k-hue{display:none}
 .k-dots{flex:none;display:flex;gap:.1rem}
 .k-dots button{width:1.85rem;height:1.85rem;border-radius:50%;background:none;display:grid;place-items:center}
 .k-dots button::before{content:"";width:1.3rem;height:1.3rem;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(31,26,23,.18);transition:transform var(--g-dur-1) var(--g-ease)}
@@ -34,14 +38,14 @@
 .k-grid{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--g-line) transparent;outline:0!important}
 .k-in{position:relative;min-height:100%}
 .k-none{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-weight:700}
-.k-cat .k-card{position:absolute;left:0;top:0;width:var(--s);background:none;text-align:left;contain:layout style}
+.k-cat .k-tile{position:absolute;left:0;top:0;width:var(--s);background:none;text-align:left;contain:layout style}
 .k-pic{display:block;width:var(--s);height:var(--s);border-radius:var(--g-r-cover);background:var(--c);overflow:hidden}
 .k-pic canvas{display:block;width:100%;height:100%;opacity:0;transform:scale(.9);transition:opacity .22s,transform .3s var(--g-ease)}
-.k-card.is-in canvas{opacity:1;transform:none}
-.k-card b{display:block;margin-top:.35rem;font-size:.85rem;line-height:1.1rem;height:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.k-card[aria-pressed=true] .k-pic{box-shadow:0 0 0 .19rem var(--g-ink)}
-.k-card:focus-visible{outline:0!important}
-.k-card:focus-visible .k-pic{outline:.19rem solid var(--g-ink);outline-offset:.12rem}
+.k-tile.is-in canvas{opacity:1;transform:none}
+.k-tile b{display:block;margin-top:.35rem;font-size:.85rem;line-height:1.1rem;height:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k-tile[aria-pressed=true] .k-pic{box-shadow:0 0 0 .19rem var(--g-ink)}
+.k-tile:focus-visible{outline:0!important}
+.k-tile:focus-visible .k-pic{outline:.19rem solid var(--g-ink);outline-offset:.12rem}
 /* what they have on, above the character. It keeps its place when there is nothing, so the character doesn't jump */
 .k-on{align-self:stretch;justify-self:stretch;display:flex;gap:.35rem;height:3.5rem;padding:.35rem;border-radius:var(--g-r-xl);background:var(--g-surface);overflow:auto hidden;overscroll-behavior:contain;scrollbar-width:none;justify-content:safe center;transition:background-color var(--g-dur-2)}
 .k-on::-webkit-scrollbar{display:none}
@@ -54,7 +58,7 @@
 @media (hover:hover){.k-x:hover{background:var(--g-ink);color:var(--g-white)}.k-see:hover{background:var(--g-bg-2)}}
 /* what is worn, at the foot of the cards */
 .k-tune{grid-area:3/2;align-self:end;z-index:2;margin:0 -.75rem -.75rem;padding:.5rem .75rem .65rem;background:var(--g-surface);box-shadow:0 calc(-1*var(--g-bw)) 0 var(--g-line-soft)}
-.k-row{display:flex;align-items:center;gap:.5rem;min-height:2.5rem}
+.k-strip{display:flex;align-items:center;gap:.5rem;min-height:2.5rem}
 .k-name{flex:1 1 4rem;min-width:0;font-size:1rem;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .k-wells{display:flex;align-items:center;gap:.3rem;min-width:0}
 .k-cat .k-well{flex:none;width:2.4rem;height:2.4rem;border-radius:50%;background:none;display:grid;place-items:center}
@@ -76,7 +80,7 @@
 .k-drawer.is-pics{grid-template-columns:repeat(auto-fill,minmax(3.6rem,1fr));gap:.35rem}
 .k-drawer.is-pics button{width:100%;height:auto;aspect-ratio:1;border-radius:var(--g-r-cover);background:var(--g-surface-3);overflow:hidden}
 .k-drawer.is-pics canvas{width:100%;height:100%;display:block}
-@media (hover:hover){.k-rail button[aria-pressed=false]:hover,.k-shelves button[aria-pressed=false]:hover,.k-find:hover,.k-lock[aria-pressed=false]:hover,.k-off:hover{background:var(--g-bg-2)}.k-dots button:hover::before{transform:scale(1.15)}}
+@media (hover:hover){.k-rail button[aria-pressed=false]:hover,.k-shelves button[aria-pressed=false]:hover,.k-slide:hover,.k-find:hover,.k-lock[aria-pressed=false]:hover,.k-off:hover{background:var(--g-bg-2)}.k-dots button:hover::before{transform:scale(1.15)}}
 @media (min-width:761px),(min-width:560px) and (max-height:34rem){
   .s-look{grid-template-columns:minmax(16rem,1fr) minmax(0,clamp(27rem,59vw,60rem));padding-inline:clamp(1rem,2.5vw,2.5rem);padding-block:1rem;column-gap:1rem}
   .s-look{grid-template-rows:auto minmax(5rem,1fr) auto auto}.s-look .k-on{grid-area:1/1}.s-look .slot{grid-area:2/1}.s-look .row{grid-area:3/1}.s-look .fits{grid-area:4/1}.s-look .heads.k-cat{grid-area:1/2/5/3}
@@ -94,18 +98,22 @@
   .k-rail canvas{height:2.5rem}
   .k-rail b{font-size:.75rem}
   .k-l{position:absolute;right:.35rem;top:.35rem}
-  .k-want{grid-area:2/1;overflow:auto hidden;scrollbar-width:none;gap:.4rem;margin:0 -.5rem;padding:0 .5rem}
-  .k-dots{order:-1}.k-shelves{flex:none;overflow:visible}
+  /* one row: the kinds, or the colors once the button in front is pressed */
+  .k-want{grid-area:2/1;display:flex;align-items:center;gap:.4rem;margin:0 -.5rem;padding:0 0 0 .5rem}
+  .k-line,.k-dots{flex:1 1 0;min-width:0}.k-slide{display:none}.k-shelves button{min-height:2.4rem}
+  .k-dots{overflow:auto hidden;scrollbar-width:none;padding-right:.5rem}.k-dots button{flex:none;width:2.4rem;height:2.4rem}.k-dots button::before{width:1.5rem;height:1.5rem}
+  .k-hue{flex:none;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--g-surface-3);display:grid;place-items:center}.k-hue[aria-expanded=true]{background:var(--g-ink);color:var(--g-white)}
+  .k-want:not(.is-hue):not(.no-line) .k-dots,.k-want.is-hue:not(.no-dots) .k-line,.k-want.no-line .k-hue,.k-want.no-dots .k-hue{display:none}
   .k-mid,.k-tune{grid-area:3/1}.k-mid{margin-bottom:-.5rem}
   .k-tune{margin:0 -.5rem -.5rem;padding:.4rem .5rem .5rem;border-radius:0 0 var(--g-r-xl) var(--g-r-xl)}
   .k-top{grid-area:auto;position:absolute;left:.25rem;right:.25rem;bottom:calc(100% + .5rem);justify-content:flex-end}
   .k-find{flex:none;width:2.75rem;gap:.9rem;overflow:hidden;padding:0 0 0 .87rem;background:var(--g-surface);transition:width var(--g-dur-2) var(--g-ease);margin-right:auto}
   .k-find:focus-within,.k-find:has(input:not(:placeholder-shown)){width:min(13rem,52vw);padding-right:.4rem}
   .k-cat .k-dice{width:2.75rem;padding:0;justify-content:center;background:var(--g-surface);color:var(--g-text)}.k-dice span{display:none}.k-dice .g-icon{font-size:1.35rem}   /* either side of the character, never in front of it */
-  .k-row{gap:.35rem}.k-name{font-size:.875rem}.k-wells{gap:.1rem;overflow:auto hidden;scrollbar-width:none}.k-cat .k-pill{padding:0 .75rem}
-  .k-card b{font-size:.75rem;line-height:1rem;height:1rem;margin-top:.25rem}
+  .k-strip{gap:.35rem}.k-name{font-size:.875rem}.k-wells{gap:.1rem;overflow:auto hidden;scrollbar-width:none}.k-cat .k-pill{padding:0 .75rem}
+  .k-tile b{font-size:.75rem;line-height:1rem;height:1rem;margin-top:.25rem}
   .k-len b{display:none}
   .k-drawer{max-height:7.4rem}
   .s-look .row{flex:none}.s-look .fits{padding-block:.2em}
 }
-@media (prefers-reduced-motion:reduce){.k-pic canvas,.k-dots button::before,.k-find{transition:none}}
+@media (prefers-reduced-motion:reduce){.k-pic canvas,.k-dots button::before,.k-find,.k-slide .g-icon{transition:none}}
