@@ -74,6 +74,11 @@ the catalogs scroll. `still.js` and `still.css` do it for every maker, from outs
 - **What doesn't fit goes on a next page of choices**, never in a box that scrolls: arrows, dots, a swipe, the wheel or the Tab key turn them. Nothing is ever cut in two or left out.
 - **What stood under the maker is behind two buttons in the bar**: the other makers behind "Add more to your pack"; the note that no pack was opened in Minecraft yet, the suggestions
   box and the footer behind the i. The note is written there and in `untried()` in `shack.js`: take both out together.
+- **The site's one store** (`/store/`, December 25, 2026) shows every maker's finished designs beside Roblox's and the 3D models, and opens a maker's own page in a frame with `?in=store`: no bar, no
+  way back, no footer, and "Pick another", "Add more" and My pack's pencils ask the store (`toStore` in `shack.js`). What it shows is `static/pack-shack/store.json`, by `store_feed.py`, which `pack_shack.py`
+  and `src/brand/makers.py` run. **A new maker joins by itself**: finished designs in `catalog.json`, `ready: true` in `data.js`, a line in `src/brand/makers.txt`, a "Pick another" that presses
+  `[data-again-pick]` and an "Add more" button that starts with those words. Its own words for the search are `SAYS` in `store_feed.py`. A second list on one maker's page (`VIEWS` in `pack_shack.py`) needs a
+  picture `pics/makers/<list>.webp`. `store: false` in `data.js` keeps one out: compass and clock (the owner's call). The addresses of the makers never change: the store and itch.io pages link to them.
 - **A new maker** writes the parts named at the top of `still.js` and gets all of it. One with a one-screen layout of its own goes in `OWN_SCREEN` in `pack_shack.py`.
 - Check at 1366x768, 1920x1080, 390x844, 360x640 and 844x390, on every tab: the page is as high as the window, and every choice is on some page.
 

@@ -74,7 +74,7 @@
   function making(maker, items) {
     if (on) return true;
     var q = new URLSearchParams(location.search), h = location.hash.slice(1), kept = !!saved(maker);
-    if (q.has('start')) { if (start(maker, q.get('start'), items)) { go('make'); on = true; } else go('', location.hash); }
+    if (q.has('start')) { if (start(maker, q.get('start'), items)) { go('make'); on = true; } else if (items[maker + '/' + q.get('start')]) { h = q.get('start'); go('make', '#' + h); on = true; } else go('', location.hash); }   // or a thing in the pack: the store's way (toStore in shack.js)
     else if (h && items[maker + '/' + h]) { go('make', '#' + h); on = true; }   // the maker reads what is after the #
     else if (maker === 'shields' && (/-(minecraft|shape)$/.test(h) || $$('[data-pick]').some(function (a) { return a.dataset.pick === h; }))) { go('make', '#' + h); on = true; }   // a link to one exact shield (src/minecraft/shield-maker/page/links.js)
     else if (maker === 'armor' && /-(armor|trim)$/.test(h)) { go('make', '#' + h); on = true; }   // the same, for armor (src/minecraft/armor-maker/page/links.js)
@@ -276,8 +276,8 @@
   /* "Pick another", from the maker: back to the list this one came from */
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-again-pick]'); if (!a) return;
-    var maker = document.querySelector('main').dataset.maker, o = saved(maker) || {};
-    a.href = location.pathname + query('') + (maker === 'tools' && o.kind ? '#' + o.kind : maker === 'pets' && o.kind === 'cat' ? '#all-cats' : maker === 'armor' && o.t === 'trim' ? '#all-trims' : maker === 'compasses' && o.t === 'clock' ? '#all-clocks' : '');
+    var maker = document.querySelector('main').dataset.maker, o = saved(maker) || {}, l = from(maker);
+    a.href = location.pathname + query('') + (maker === 'tools' && o.kind ? '#' + o.kind : l !== maker ? '#all-' + l : '');
   }, true);
   /* paintings: a picture of the visitor's own, picked, dropped or pasted. The file goes to the maker on this same page (window.PAINT_FILE) and nowhere else; the maker checks it */
   var yours = box.querySelector('[data-yours]');
@@ -299,5 +299,6 @@
     var js = document.createElement('script'), no = function (a) { a.hidden = true; }; js.src = '/static/pack-shack/paintings/me.js'; js.onerror = function () { mine.forEach(function (m) { no(m[1]); }); }; document.head.appendChild(js);
     js.onload = function () { mine.forEach(function (m) { GrugMe.card(m[0]).then(function (c) { if (!c) return no(m[1]); var i = new Image(400, 320); i.alt = ''; i.src = c.toDataURL('image/webp', .92); m[1].firstChild.appendChild(i); }).catch(function () { no(m[1]); }); }); };
   }
-  window.PackCatalog = { making: making };
+  function from(maker) { var o = saved(maker) || {}; return maker === 'pets' && o.kind === 'cat' ? 'cats' : maker === 'armor' && o.t === 'trim' ? 'trims' : maker === 'compasses' && o.t === 'clock' ? 'clocks' : maker; }   // the list that what is being made came from
+  window.PackCatalog = { making: making, list: from };
 })();

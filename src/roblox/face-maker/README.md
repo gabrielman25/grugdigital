@@ -37,6 +37,8 @@ npm run pictures    # the pictures above; build again after it
 
 `sessionStorage`: where the wall starts, and the open face, so a reload keeps both. Nothing is sent anywhere. `?start=1001` opens the wall at a fixed face, for pictures and tests.
 
+`#angry-9-1` opens one face: its kind, its seed and its skin. `../store.mjs` lists the named ones for the site's store, with pictures in `/roblox-faces/pics/`. `?in=store` takes the bar and the footer away inside the store (`/static/grug/in-store.js`).
+
 ## Not tested
 
 - **Roblox Studio.** The page says so. How the picture wraps round the head there is an estimate, and Roblox may show faces softer on characters. Flat faces work as decals inside games; Roblox's Marketplace takes only 3D heads.

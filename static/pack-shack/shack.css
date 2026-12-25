@@ -320,3 +320,6 @@ body .g-said{color:var(--g-bad-deep)}body .g-said:has(button){color:inherit}
 .ps-get .ps-untried{margin-bottom:.9rem}
 /* what a card replaces is worth a second line where it is narrow */
 [data-list=weapons] .ps-pick b+small{white-space:normal}
+
+/* a maker or the finish page inside the site's one store (/store/): the store has the bar, the way back and the footer. shack.js does the rest */
+.in-store :is(.g-nav,.ps-crumbs,.ps-again,.g-footer,.ps-jub){display:none!important}

@@ -160,6 +160,7 @@ it. A page that was replaced but stays up goes in **Legacy**, the menu's last se
 `/directory/`, all from one list. A new maker is one line in `src/brand/makers.txt` and one picture (400 x 320, about 20 KB)
 in `static/pack-shack/pics/makers/`; then `python3 src/brand/makers.py` writes all three. Don't edit between the "makers"
 marks by hand. Finished makers only, no placeholders. "Flint and steel" keeps its first address, `/pack-shack/fire-wands/`.
+The same script writes `static/pack-shack/store.json`, what the site's one store shows (`src/minecraft/store_feed.py`; the Roblox lists: `node src/roblox/store.mjs`).
 
 **Experimental works the same way** (home page, menu and directory): one line in `src/brand/experimental.txt` and one picture
 (1840 x 552, up to about 200 KB) in `static/grug/experimental/`, then `python3 src/brand/makers.py`. The first line gets the

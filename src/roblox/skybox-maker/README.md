@@ -34,6 +34,7 @@ The tests need Python 3 with Pillow and a machine that runs the `gl` package. Th
 - `src/skybox/app/`: the page. `site-head.html`, `site-nav.html`, `site-foot.html` are what the site's version adds.
 - The first 72 cards are ready pictures. **After a change to `worlds.js`, `land.js`, `sky.js` or `scene.js`, draw the catalog pictures again**, or the cards no longer show what opens. "More skies" draws new cards on the visitor's device, one at a time, only while they are in sight.
 - Drawing is cut into strips that grow or shrink with the speed of the graphics card, so a slow one is never held for long. Phones draw the land once per pixel instead of four times.
+- `?in=store` takes the bar and the footer away inside the site's store (`/static/grug/in-store.js`). The store's list of the finished skies, by their names, is `../store.mjs`: run it after new catalog pictures.
 - `#sky-12` opens the 13th sky. The last sky is kept in `localStorage` (`grug.skybox.v1`), the turn of top and bottom in `grug.skybox.turn.v1`.
 
 ## The six files

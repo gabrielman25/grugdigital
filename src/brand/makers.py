@@ -6,7 +6,7 @@ Pack Shack's makers (makers.txt) and the pages in Experimental (experimental.txt
 
 It writes the lines between the "makers" and the "experimental" marks in the three files. If an entry has no page or no
 picture, or a mark is missing, nothing is written."""
-import html, pathlib, sys
+import html, pathlib, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 def read(name, folder, parts):
@@ -61,3 +61,4 @@ for file, a, z, lines in PLACES:
 for file, text in out.items():
     (ROOT / file).write_text(text, encoding='utf-8')
 print(len(makers), 'makers and', len(pages), 'experimental pages written into', ', '.join(out))
+subprocess.run([sys.executable, str(ROOT / 'src/minecraft/store_feed.py')], check=True)   # the store shows the makers with the same names and pictures

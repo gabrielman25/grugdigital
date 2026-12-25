@@ -15,7 +15,8 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var main = $('main[data-page]'); if (!main) return;
-  var PAGE = main.dataset.page, HOME = '/pack-shack/', FINISH = HOME + 'finish/', DONE = HOME + 'done/';
+  var STORE = document.documentElement.classList.contains('in-store'), IN = STORE ? '?in=store' : '';   // this page is inside the site's one store: see toStore(), below
+  var PAGE = main.dataset.page, HOME = '/pack-shack/', FINISH = HOME + 'finish/' + IN, DONE = HOME + 'done/' + IN;
 
   function tab(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} return null; }
   var LIVE = /(^|\.)grugdigital\.com$/.test(location.hostname) || location.hostname === 'grugdigital.pages.dev';
@@ -71,6 +72,31 @@
     var n = keys().length, b = $('.ps-mine'); if (!b) return;
     b.hidden = !anyUsable; $('[data-count]', b).textContent = n; b.setAttribute('aria-label', 'My pack, ' + n + (n === 1 ? ' thing' : ' things'));
   }
+
+  /* ===== inside the site's one store (/store/) =====
+     The store opens a maker's page in a frame, with ?in=store: pack_shack.py and shack.css take away the bar, the way back and the footer. What would lead to a
+     catalog or to another maker asks the store instead: GrugStore.go({ list, id }), the ids of store.json (src/minecraft/store_feed.py). Without id: that catalog. id: a
+     thing in the pack, by its place there (iron_helmet); ?start=<id> opens it, as it does a finished design. more: "Add more to your pack", so every catalog will do.
+     A maker that isn't in the store (store: false in data.js) and the rest of the site open in the whole window. The makers know nothing about this */
+  function listOf(maker, id) { return maker === 'pets' && /^(cats|cries_cat)$/.test(id) ? 'cats' : maker === 'armor' && /^trim_/.test(id) ? 'trims' : maker; }
+  function toStore(what) { var s = parent.GrugStore; if (!s || typeof s.go !== 'function') return false; s.go(what); return true; }
+  function here(more) { var o = {}; if (M) o.list = window.PackCatalog && PackCatalog.list ? PackCatalog.list(M.id) : M.id; if (more) o.more = true; return o; }
+  function storeTap(e) {
+    var t = e.target.closest('a[href],button'), ask = null, u, hit; if (!t || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (t.matches('[data-again-pick]')) ask = here();
+    else if (t.matches('button')) { if (/^\s*Add more/.test(t.textContent)) ask = here(true); }   // every maker's button starts with these words
+    else {
+      u = new URL(t.href, location.href); if (!/^https?:$/.test(u.protocol) || t.target === '_blank') return;
+      if (u.origin !== location.origin) { t.target = '_blank'; return; }
+      if (u.pathname === HOME + 'finish/' || u.pathname === HOME + 'done/') { if (!u.searchParams.has('in')) { u.searchParams.set('in', 'store'); t.href = u.href; } return; }
+      CATS.forEach(function (c) { c.makers.forEach(function (m) { if (u.pathname === HOME + c.slug + '/' + m.slug + '/') hit = m; }); });
+      if (hit && hit.store !== false) { ask = { list: listOf(hit.id, u.hash.slice(1)) }; if (state.items[hit.id + '/' + u.hash.slice(1)]) ask.id = u.hash.slice(1); }
+      else if (!hit && u.pathname.indexOf(HOME) === 0) ask = here(true);
+      else { t.target = '_top'; return; }
+    }
+    if (ask && toStore(ask)) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }
+  if (STORE) document.addEventListener('click', storeTap, true);
 
   /* ===== the pack's rows: in the drawer and on the finish page ===== */
   function thumb(key) {
@@ -319,6 +345,7 @@
     count();
     category();
     if (PAGE === 'maker' && usable(M) && (!window.PackCatalog || PackCatalog.making(M.id, state.items))) bench();   // the catalog comes first: catalog.js
+    else if (PAGE === 'maker' && STORE && usable(M) && toStore(here())) return;   // and in the store, the store has it
     else if (PAGE === 'finish' && anyUsable) finish();
     else if (PAGE === 'done') { if (anyUsable && keys().length && state.edition && tab(MADE)) done(); else location.replace(FINISH); }
   }
@@ -394,7 +421,7 @@
       return getPack(t, function () { setTimeout(function () { location.href = DONE; }, 1200); });   // the browser takes the file first
     }
     if ('again' in d) return getPack(t, function () { say('Saved', null, t); });
-    if ('new' in d) { state.name = ''; state.items = {}; state.buy = {}; state.lic = false; save(); location.href = HOME; }
+    if ('new' in d) { state.name = ''; state.items = {}; state.buy = {}; state.lic = false; save(); if (!STORE || !toStore({ more: true })) location.href = HOME; }
   });
   document.addEventListener('submit', function (e) {
     if (!e.target.closest('.ps-key')) return;

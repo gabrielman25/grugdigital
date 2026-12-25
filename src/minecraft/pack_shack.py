@@ -414,6 +414,10 @@ MOVED = {'held-items/totem/': HOME + 'clocks/totem-maker/'}   # an address from 
 MAKING = '<script>if(/[?&](start|make)(=|&|$)/.test(location.search)||location.hash)document.documentElement.classList.add("ps-making")</script>\n'
 
 
+# before the first paint too: a maker or the finish page inside the site's one store (/store/), which has the bar, the way back and the footer itself. The rest is in shack.js
+IN_STORE = '<script>try{if(parent!==window&&/[?&]in=store(&|$)/.test(location.search)&&parent.location.origin===location.origin)document.documentElement.classList.add("in-store")}catch(e){}</script>\n'
+
+
 def forward(p):
     """the page of something that isn't on show: whoever has its address lands on the nearest page that works"""
     return f"""<!DOCTYPE html>
@@ -455,7 +459,7 @@ def write():
 <link rel="stylesheet" href="/static/grug/jub.css">
 <link rel="stylesheet" href="/static/grug/site.css">
 <link rel="stylesheet" href="{base}{fresh('shack.css')}">
-{f'<link rel="stylesheet" href="{base}{fresh("still.css")}">{chr(10)}' if one else ''}{MAKING if 'catalog.js' in p['scripts'] else ''}<script src="/static/grug/grug.js" defer></script>
+{f'<link rel="stylesheet" href="{base}{fresh("still.css")}">{chr(10)}' if one else ''}{MAKING if 'catalog.js' in p['scripts'] else ''}{IN_STORE if p['kind'] in ('maker', 'finish', 'done') else ''}<script src="/static/grug/grug.js" defer></script>
 <script src="/static/grug/menu.js" defer></script>
 <script src="/static/grug/jub.js" defer></script>
 <script src="{base}{fresh('data.js')}" defer></script>
@@ -481,6 +485,7 @@ def write():
 
 if __name__ == '__main__':
     write()
+    subprocess.run([sys.executable, os.path.join(ROOT, 'src/minecraft/store_feed.py')], check=True)   # static/pack-shack/store.json: the same makers, for the store
     sys.path.insert(0, os.path.join(ROOT, 'src', 'seo'))
     import seo_head as S
     P = S.build_pages(S.games())
