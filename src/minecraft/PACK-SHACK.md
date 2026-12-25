@@ -44,7 +44,7 @@ The owner's call, December 24, 2026: five categories with "Coming soon" on three
 - **Every maker opens on a catalog of finished designs** (the owner's call, December 24, 2026: "I always want them to start off with some sort of template"). People pick
   one, and only then get the maker, on that design, to change or to roll with Random. "Pick another" goes back, "Carry on with my last one" returns to unfinished work.
   How it works and which address shows what: the comment at the top of `static/pack-shack/catalog.js`. The makers' own code knows nothing about it.
-- **The armor, trims, fire wand, headpiece and horse armor catalogs have no end** (the owner's call, December 24, 2026: "an infinite scroll of like armor types"): under the finished designs new ones are made for as long as
+- **The armor, trims, fire wand, headpiece, horse armor and pets catalogs have no end** (the owner's call, December 24, 2026: "an infinite scroll of like armor types"): under the finished designs new ones are made for as long as
   somebody scrolls, only those that fit the filters. See Endless in `src/minecraft/catalog/README.md`. A list gets this with `data-fresh`, the address of a worker (`FRESH` in `pack_shack.py`).
 - **The catalogs look like the asset studio's store** (the owner's call, December 24, 2026: "we just need to have it look identical to how the asset page is going to be working"),
   which is laid out like itch.io so people can use the site from habit: filters on the left (Types, Styles or Patterns, Colors), "Top [Swords and tools]" with the other catalogs in a

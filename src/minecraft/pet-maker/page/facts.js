@@ -1,0 +1,18 @@
+// What the catalog's filters go by: a pet's element, its pattern and its color, all read from its code. For the finished pets (../../catalog/make.mjs) and for the new ones that a visitor's browser makes (fresh.js).
+import W from './art.js';
+export const ELEMENTS = W.elements.map(e => [e.id, e.name]), GROUP = Object.fromEntries(W.groups.flatMap(g => g.animals.map(a => [a, g.id])));
+/* a coat goes by the name it already has: the filter's names, the main one first */
+export const COAT = { orange: 'orange', tawny: 'brown', golden: 'yellow', snow: 'white', brown: 'brown', red: 'red', russet: 'red', grey: 'gray', black: 'black', pink: 'pink', white: 'white', tan: 'brown yellow', sand: 'brown', green: 'green', slate: 'gray', polar: 'white', arctic: 'white', honey: 'orange', blond: 'brown', sandy: 'brown', cream: 'white', rust: 'orange', blue: 'blue', chocolate: 'brown', 'blue-grey': 'gray blue', silver: 'gray',
+  pale: 'white', dark: 'black', 'dark-mane': 'brown black', 'red-mane': 'orange', grizzly: 'brown', cinnamon: 'orange', chestnut: 'brown', crimson: 'red', dusk: 'gray', ginger: 'orange', reddish: 'orange', night: 'black', rosy: 'pink', swamp: 'green brown', wild: 'brown', yellow: 'yellow' };
+export const ALSO = { 'black.patches': 'white', 'black.classic': 'white', 'black.two-stripes': 'white', 'brown.classic': 'white', 'black.tuxedo': 'white', 'black.calico': 'white orange', 'chocolate.points': 'white', 'orange.van': 'white', 'grey.patched': 'white', 'white.classic': 'black', 'orange.classic': 'black' };   // two colors at a glance: pandas, zebras, tuxedos
+export const PAINT = { red: '#b8442c', orange: '#d97a35', yellow: '#dcae58', green: '#6b9a45', blue: '#5b86b8', pink: '#e8a0a4', brown: '#8a5f3f', white: '#efece4', gray: '#8f8b86', black: '#2b292b' };   // an animal's color in plain daylight, for the card behind it
+/* an element covers the coat: the colors that show, and the one that picks the card */
+const OVER = { magma: ['orange black', '#a8431e'], flame: ['orange yellow', '#e8802c'], frost: ['white blue', '#cfe0ec'], storm: ['blue', '#566590'], ocean: ['teal', '#2f7f8f'], stone: ['gray', '#77776a'], forest: ['green brown', '#5c8a30'], sky: ['blue white', '#b9cfea'], galaxy: ['purple', '#4b2a78'], crystal: ['teal green', '#4fa58a'], shadow: ['black purple', '#3a2a38'], toxic: ['green', '#8fd02a'], blossom: ['pink', '#dba0a8'] };
+/* the patterns, by the filter's five names. What fits none is plain. Then a few words people look for */
+const STYLE = [['stripes', /^(tiger|zebra|badger)\.|^skunk\.(?!spotted)|striped|banded|streaked/], ['spots', /^(cheetah|leopard)\.|^snowleopard\.|^hyena\.(spotted|fine|blotched)|spot|speckled|dart|dappled/], ['patches', /^(panda|giraffe)\.|patch|belted|saddle|two-tone|piebald|\.half|muddy/], ['mask', /^(raccoon|redpanda|badger|fox)\.|(dark|white)-face|spectacled/]];
+const MORE = [['zoo', /^(tiger|lion|zebra|giraffe|elephant|panda|koala)\./], ['bear', /^(bear|panda)\./], ['horns', /^(cow|goat|deer)\.|^sheep\.ram/], ['christmas', /reindeer/]];
+/* p: a pet from W.resolve(). Its element is the first tag */
+export function petFacts(p) {
+  const key = p.animal + '.' + p.pattern, has = l => l.filter(([, r]) => r.test(key)).map(([t]) => t), style = has(STYLE), colors = (p.element ? OVER[p.element][0] : [COAT[p.color] || 'brown', ALSO[p.color + '.' + p.pattern]].join(' ')).trim().split(' ');
+  return { g: GROUP[p.animal], hex: p.element ? OVER[p.element][1] : PAINT[colors[0]], colors, tags: [...(p.element ? [p.element] : []), ...(style.length ? style : ['plain']), ...has(MORE), ...(p.element ? ['elements'] : []), ...(p.state === 'living' ? [] : ['spooky'])] };
+}

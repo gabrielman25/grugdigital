@@ -8,9 +8,9 @@
      (nothing)          the catalog.   #axe, #forest, #all-cats: the catalog with that group or list
      ?start=<a pick>    the maker, on that design. Becomes ?make at once, so a reload keeps the changes
      ?make              the maker, on what was being made last
-     ?q= &tag= &style= &color= &sort=   what the catalog is narrowed down to. It goes along to the maker, so Back and "Pick another" find it again
+     ?q= &tag= &element= &style= &color= &sort=   what the catalog is narrowed down to. It goes along to the maker, so Back and "Pick another" find it again
      #diamond_sword     My pack's pencil: the maker, on that thing, if it is in the pack
-     #K7QX2-armor       a link to one exact shield, armor, trim, wand, headpiece or horse armor: the maker, on that one
+     #K7QX2-armor       a link to one exact shield, armor, trim, wand, headpiece, horse armor or pet: the maker, on that one
    Anything else in the address (like ?skin=1) goes along from page to page. */
 (function () {
   'use strict';
@@ -67,6 +67,8 @@
     return true;
   }
 
+  function pet(id, items) { try { localStorage.setItem(KEYS.pets, JSON.stringify(pets(id, saved('pets') || {}, { dataset: {} }, items))); } catch (e) {} }   // one that isn't among the finished ones
+
   /* ===== the maker, or the catalog? ===== */
   function making(maker, items) {
     if (on) return true;
@@ -78,6 +80,7 @@
     else if (maker === 'wands' && /-wand$/.test(h)) { go('make', '#' + h); on = true; }   // and for wands (src/minecraft/wand-maker/page/links.js)
     else if (maker === 'headpieces' && /-headpiece$/.test(h)) { go('make', '#' + h); on = true; }   // and for headpieces (src/minecraft/headpiece-maker/page/links.js)
     else if (maker === 'horse-armor' && /-horse-armor$/.test(h)) { go('make', '#' + h); on = true; }   // and for horse armor (src/minecraft/horse-armor-maker/page/links.js)
+    else if (maker === 'pets' && /^[a-z]+\.[a-z-]+\.[a-z-]+\.[a-z]+\.\d{1,9}(\.[a-z]+){0,2}-pet$/.test(h)) { pet(h.slice(0, -4), items); go('make'); on = true; }   // and for pets: the code itself. One the maker doesn't know leaves it on its own first pet
     else if (q.has('make')) { if (kept) on = true; else go(''); }
     if (!on) show(h);
     html.classList.toggle('ps-making', on);
@@ -95,7 +98,7 @@
   var CARDS = ['#9BE338', '#FFC833', '#4FD8C4', '#FF8FC2', '#2F4BE0', '#6C00FF', '#EF5023', '#2C7D46', '#F4E6C8', '#BFD9F2'];
   var WHO = ['#3FA02A', '#F28A1C', '#1B94A6', '#D8408E', '#8CA0FF', '#B388FF', '#FFB04D', '#86C95B', '#DDA668', '#6D9EE0'];   // whoever holds the tool, on each of them
   var SAME = { grey: 'gray', gold: 'yellow', golden: 'yellow', silver: 'gray', stripe: 'stripes', striped: 'stripes', spotted: 'spots', spot: 'spots', bone: 'bones', skull: 'bones', axes: 'axe', medieval: 'knights', knight: 'knights', magical: 'magic', scary: 'spooky', maul: 'hammer', staff: 'sceptre', wand: 'sceptre', trident: 'spear', two: 'half' };   // what people may type, and what it is here
-  var KEEP = ['q', 'tag', 'style', 'color', 'sort'], want = { q: '', tag: [], style: '', color: '', sort: '', type: '' }, list = null;
+  var KEEP = ['q', 'tag', 'element', 'style', 'color', 'sort'], want = { q: '', tag: [], element: '', style: '', color: '', sort: '', type: '' }, list = null;
   function hsl(x) {
     var n = parseInt(x.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, hi = Math.max(r, g, b), lo = Math.min(r, g, b), l = (hi + lo) / 2, d = hi - lo, h = 0;
     if (d) h = hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4;
@@ -128,7 +131,7 @@
   function says(a) { return a._says || (a._says = words([].map.call(a.children, function (x) { return x.textContent; }).concat([a.dataset.tags || '', a.dataset.colors, a.dataset.pick.split('.')[0], list.dataset.list]).join(' '))); }
   function found(a, q) { return words(q).every(function (w) { var l = [w, SAME[w], w.length > 3 && w.replace(/s$/, '')].filter(Boolean); return says(a).some(function (x) { return l.some(function (y) { return x.indexOf(y) === 0; }); }); }); }
   function has(a, key, v) { return !v || (' ' + (a.dataset[key] || '') + ' ').indexOf(' ' + v + ' ') >= 0; }
-  function fits(a, w) { return has(a, 'g', w.type) && has(a, 'tags', w.style) && has(a, 'colors', w.color) && w.tag.every(function (t) { return has(a, 'tags', t); }) && (!w.q || found(a, w.q)); }
+  function fits(a, w) { return has(a, 'g', w.type) && has(a, 'tags', w.style) && has(a, 'tags', w.element) && has(a, 'colors', w.color) && w.tag.every(function (t) { return has(a, 'tags', t); }) && (!w.q || found(a, w.q)); }
   function instead(k, v) { var w = {}; for (var x in want) w[x] = want[x]; w[k] = k === 'tag' ? want.tag.concat(v) : v; return w; }
   var find = document.querySelector('.ps-search input'), types = function () { return list.querySelector('.ps-types'); }, tagbox = function () { return list.querySelector('.ps-tagpick input'); };
   function label(b) { return b.getAttribute('aria-label') || b.textContent; }
@@ -138,28 +141,28 @@
      link to that exact one, and it goes away when the filters change */
   var endless = (function () {
     var crew = [], end = null, eye = null, round = 0, turn = 0, last = [], AHEAD = 1600;
-    function hire() { var h = { w: new Worker(list.dataset.fresh), busy: false }; h.w.onmessage = function (e) { got(h, e.data); }; h.w.onerror = function (e) { e.preventDefault(); h.dead = true; }; crew.push(h); }
+    function hire() { var h = { w: new Worker(list.dataset.fresh), busy: false }; h.w.onmessage = function (e) { got(h, e.data); }; h.w.onerror = function (e) { e.preventDefault(); h.dead = true; got(h, { n: round, none: true }); }; crew.push(h); }
     function ask() {   // every worker makes one, as long as the end of the list is close
       if (!end || on || end.getBoundingClientRect().top > innerHeight + AHEAD) return;
       try { while (crew.length < Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1))) hire(); } catch (e) { return; }
-      crew.forEach(function (h) { if (h.busy || h.dead) return; h.busy = true; h.w.postMessage({ n: round, list: list.dataset.list, want: { type: want.type, style: want.style, color: want.color, tag: want.tag }, turn: turn++ }); });
+      crew.forEach(function (h) { if (h.busy || h.dead) return; h.busy = true; h.w.postMessage({ n: round, list: list.dataset.list, want: { type: want.type, element: want.element, style: want.style, color: want.color, tag: want.tag }, turn: turn++ }); });
     }
     function got(h, d) {
-      h.busy = false; if (d.n !== round || !end) return ask(); if (d.none) { stop(true); return; }   // nothing new fits these filters
+      h.busy = false; if (d.n !== round || !end) return ask(); if (d.none) { stop(true); if (!list.querySelector('.ps-pick:not([hidden])')) list.querySelector('.ps-none').hidden = false; return; }   // nothing new fits these filters
       picture(d, function (t) { if (d.n !== round || !end) return; card(d, t); ask(); }); ask();
     }
     function picture(d, then) { var c = document.createElement('canvas'); c.width = d.w; c.height = d.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.px.buffer), d.w, d.h), 0, 0); c.toBlob(function (b) { then(URL.createObjectURL(b)); }, 'image/webp', .9); }
     function card(d, pic) {
       var a = document.createElement('a'), name = function (f, v) { var b = v && list.querySelector('[data-filter="' + f + '"][data-value="' + v + '"]'); return b ? label(b) : ''; }, at = tone(d.hex, d.id, last); last = last.concat(at).slice(-3);
-      a.className = 'ps-pick is-new'; a.href = query('make') + '#' + d.id + ({ trims: '-trim', wands: '-wand', headpieces: '-headpiece', 'horse-armor': '-horse-armor' }[list.dataset.list] || '-armor'); a._pic = pic;
-      a.innerHTML = '<span class="ps-pic"><img alt="" width="400" height="320"></span><b></b><small></small><small></small>'; a.children[1].textContent = d.name; a.children[2].textContent = name('style', d.tags[0]); a.children[3].textContent = name('type', d.g);
+      a.className = 'ps-pick is-new'; a.href = query('make') + '#' + d.id + ({ trims: '-trim', wands: '-wand', headpieces: '-headpiece', 'horse-armor': '-horse-armor', pets: '-pet' }[list.dataset.list] || '-armor'); a._pic = pic;
+      a.innerHTML = '<span class="ps-pic"><img alt="" width="400" height="320"></span><b></b><small></small><small></small>'; a.children[1].textContent = d.name; a.children[2].textContent = [name('element', d.tags[0]), name('style', d.tags[name('element', d.tags[0]) ? 1 : 0])].filter(Boolean).join(', '); a.children[3].textContent = name('type', d.g);
       var s = a.firstElementChild.style; s.setProperty('--c', CARDS[at]); a.querySelector('img').src = pic; end.parentNode.insertBefore(a, end);
     }
     function stop(stay) { if (eye) eye.disconnect(); eye = null; round++; if (end) end.parentNode.removeChild(end); end = null; if (!stay) $$('.is-new').forEach(function (a) { URL.revokeObjectURL(a._pic); a.parentNode.removeChild(a); }); }
     function start(count) {
-      if (!list.dataset.fresh || want.q || !window.IntersectionObserver || !window.Worker) return; turn = count; last = [];
+      if (!list.dataset.fresh || want.q || !window.IntersectionObserver || !window.Worker) return false; turn = count; last = [];
       end = document.createElement('i'); end.className = 'ps-end'; list.querySelector('.ps-picks').appendChild(end);
-      eye = new IntersectionObserver(function (l) { if (l[l.length - 1].isIntersecting) ask(); }, { rootMargin: AHEAD + 'px' }); eye.observe(end);
+      eye = new IntersectionObserver(function (l) { if (l[l.length - 1].isIntersecting) ask(); }, { rootMargin: AHEAD + 'px' }); eye.observe(end); return true;
     }
     return { start: start, stop: function () { stop(); } };
   })();
@@ -174,14 +177,14 @@
     }
     var on = all.filter(function (a) { var is = fits(a, want); a.hidden = !is; return is; }); paint(on);
     $$('[data-count]', list).forEach(function (x) { x.textContent = on.length; }); list.querySelector('[data-word]').textContent = on.length === 1 ? 'result' : 'results';
-    list.querySelector('.ps-none').hidden = !!on.length;
-    /* what is on, and what would leave nothing */
+    /* what is on, and what would leave nothing. every: any animal can have any element, so the new ones fill those that no finished one does */
+    var every = !want.q && list.dataset.fresh && window.Worker && list.querySelector('[data-filter=element]');
     var chosen = [], tags = list.querySelector('.ps-tags');
     $$('.is-extra', tags).forEach(function (x) { x.remove(); });
     want.tag.forEach(function (t) { if (tags.querySelector('[data-value="' + t + '"]')) return; var c = list.querySelector('.ps-taglist [data-value="' + t + '"]').cloneNode(true); c.hidden = false; c.className = 'is-extra'; tags.insertBefore(c, tags.firstChild); });
     $$('[data-filter]', list).forEach(function (b) {
       var k = b.dataset.filter, v = b.dataset.value, is = k === 'tag' ? want.tag.indexOf(v) >= 0 : want[k] === v;
-      b.setAttribute('aria-pressed', is); b.disabled = !is && !all.some(function (a) { return fits(a, instead(k, v)); }); if (is && k !== 'tag') chosen.push([k, v, label(b)]);
+      b.setAttribute('aria-pressed', is); b.disabled = !is && !(every && /^(type|element)$/.test(k)) && !all.some(function (a) { return fits(a, instead(k, v)); }); if (is && k !== 'tag') chosen.push([k, v, label(b)]);
     });
     $$('[data-sort]', list).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.sort === want.sort); });
     var row = list.querySelector('.ps-on'); row.textContent = ''; row.hidden = !chosen.length;
@@ -189,7 +192,7 @@
     list.querySelector('[data-on]').textContent = chosen.length ? ' (' + chosen.length + ')' : '';
     if (document.activeElement !== find) find.value = want.q;
     all.forEach(function (a) { a.href = query('start=' + a.dataset.pick); });
-    endless.start(on.length);
+    var more = endless.start(on.length); list.querySelector('.ps-none').hidden = !!on.length || more; list.querySelector('.ps-count').hidden = !on.length && more;   // none that is finished: the new ones come right away
   }
   function hue(a) { var h = hsl(a.dataset.hex); return h[1] < 14 ? 1000 - h[2] : h[0]; }
   function view(name) {
@@ -204,7 +207,7 @@
     var q = new URLSearchParams(location.search), of = function (k, v) { return v && list.querySelector('[data-filter="' + k + '"][data-value="' + v.replace(/[^a-z-]/g, '') + '"]') ? v : ''; };
     var b = $$('[data-filter=type]').filter(function (x) { return h && x.dataset.value === (h === 'big-cats' ? 'cats' : h); })[0]; if (h === 'cats') b = null;
     view($$('[data-list]').some(function (l) { return 'all-' + l.dataset.list === h; }) ? h.slice(4) : h === 'cat' || h === 'cats' ? 'cats' : b ? b.closest('[data-list]').dataset.list : $$('[data-list]')[0].dataset.list);
-    want = { q: (q.get('q') || '').slice(0, 60), tag: (q.get('tag') || '').split('.').filter(function (t) { return of('tag', t); }), style: of('style', q.get('style')), color: of('color', q.get('color')), sort: /^(az|color|mix)$/.test(q.get('sort')) ? q.get('sort') : '', type: b ? b.dataset.value : '' };
+    want = { q: (q.get('q') || '').slice(0, 60), tag: (q.get('tag') || '').split('.').filter(function (t) { return of('tag', t); }), element: of('element', q.get('element')), style: of('style', q.get('style')), color: of('color', q.get('color')), sort: /^(az|color|mix)$/.test(q.get('sort')) ? q.get('sort') : '', type: b ? b.dataset.value : '' };
     draw(true);
   }
   function fold(open) { var b = list.querySelector('.ps-fold'); list.classList.toggle('is-filtering', open); b.setAttribute('aria-expanded', open); }
@@ -214,7 +217,7 @@
     else if (d.filter) want[d.filter] = want[d.filter] === d.value ? '' : d.value;
     else if (d.off) want[d.off] = '';
     else if ('sort' in d) { want.sort = d.sort; order = true; }
-    else if ('clear' in d) want = { q: '', tag: [], style: '', color: '', sort: want.sort, type: '' };
+    else if ('clear' in d) want = { q: '', tag: [], element: '', style: '', color: '', sort: want.sort, type: '' };
     else if ('allTags' in d) { if (list.querySelector('.ps-taglist').hidden) { taglist(true); tagbox().focus(); } else taglist(false); return; }
     else if ('fold' in d) { var open = !list.classList.contains('is-filtering'); fold(open); if (!open) list.querySelector('.ps-results').scrollIntoView({ block: 'start' }); return; }
     else return;
@@ -241,7 +244,7 @@
     if (types().open && !types().contains(e.target)) types().open = false;
     if (!e.target.closest('.ps-tagpick,[data-all-tags]')) taglist(false);
     var a = e.target.closest('.ps-types [data-view]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); types().open = false;
-    view(a.dataset.view); want = { q: '', tag: [], style: '', color: '', sort: '', type: '' }; keep(); draw(true); types().firstElementChild.focus();
+    view(a.dataset.view); want = { q: '', tag: [], element: '', style: '', color: '', sort: '', type: '' }; keep(); draw(true); types().firstElementChild.focus();
   });
   document.addEventListener('keydown', function (e) { if (e.key !== 'Escape' || !list || on) return; if (types().open) { types().open = false; types().firstElementChild.focus(); } taglist(false); });
   /* "Pick another", from the maker: back to the list this one came from */

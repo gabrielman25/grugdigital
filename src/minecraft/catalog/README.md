@@ -1,6 +1,6 @@
 # The finished designs people pick from first
 
-Every maker in Pack Shack opens on a catalog: 76 swords and tools, 106 shields, 52 animals, 11 cats, 24 suits of wolf armor, 345 armors, 60 armor trims, 323 fire wands, 360 headpieces, 240 horse armors (the owner's call, December 24, 2026).
+Every maker in Pack Shack opens on a catalog: 76 swords and tools, 106 shields, 117 animals (65 of them in an element), 11 cats, 24 suits of wolf armor, 345 armors, 60 armor trims, 323 fire wands, 360 headpieces, 240 horse armors (the owner's call, December 24, 2026).
 
 ```
 node src/minecraft/catalog/make.mjs && python3 src/minecraft/pack_shack.py      # a minute. Needs Python with Pillow, nothing to install
@@ -12,7 +12,7 @@ Run it after a change to `tool-maker/gen/`, `shield-maker/gen/`, `pet-maker/art/
 
 | File | What it is |
 | --- | --- |
-| `make.mjs` | Which designs there are. Tools: every design of the Design tab. Animals: each animal's first look, and a second one (`SECOND`). Cats: the game's eleven. Armor: three of each design (`SUITS`). |
+| `make.mjs` | Which designs there are. Tools: every design of the Design tab. Animals: each animal's first look, a second one (`SECOND`), and five in each of the 13 elements (`ELEMENTAL`), which take turns with the plain ones from the top on. Cats: the game's eleven. Armor: three of each design (`SUITS`). |
 | `pose.js`, `poses.js` | The pictures: who holds the tool and how, and how the animals stand. See Poses below. |
 | `shield-pose.js`, `shield-poses.js` | How the same figure holds a shield: six holds, dealt out in turn. |
 | `armor-pose.js` | How a whole player wears an armor: eight poses. The endless part of the catalog uses it too, in the browser. |
@@ -53,6 +53,10 @@ card's background, by the asset studio's rule: `card_colors()` in `pack_shack.py
 **Endless** (the owner's call, December 24, 2026). Under the last armor and trim come new ones, made in the browser: `armor-maker/page/fresh.js` draws a random one that fits the filters and takes its
 picture with `armor-pose.js`, and `endless` in `catalog.js` puts the card there. Up to three workers, only while the end of the list is near, none during a search. A card's link is its seed
 (`#K7QX2.samurai-armor`), so it opens on exactly that one. The fire wands have the same (`wand-maker/page/fresh.js`, `wand-pose.js`, `#K7QX2.dragon-wand`), and so have the headpieces (`headpiece-maker/page/fresh.js`, `head-pose.js`, `#K7QX2.crown-headpiece`) and the horse armor (`horse-armor-maker/page/fresh.js`, `horse-pose.js`, `#dragon.jade.flames.812-horse-armor`: there the whole code is the link).
+
+**The pets' endless part** (`pet-maker/page/fresh.js`, `#fox.red.classic.amber.4.magma-pet`: the pet's own code) has the same poses. Three out of four are in an element. What the filters go by comes from `pet-maker/page/facts.js`;
+the 52 plain pets have theirs in `tags.json`. The pets have a filter of their own, **Elements** (`elements` in `catalog.json`, `&element=` in the address). Any animal can have any element, so no type or element
+is ever grayed out there: where no finished pet fits, the list starts with new ones.
 
 **Landscapes** (the owner's calls, December 24, 2026). About one card in three has a random landscape instead of a plain color, spread out so two rarely touch.
 
