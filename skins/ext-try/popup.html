@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grug Skins</title>
+<style>
+html,body{margin:0;width:360px}
+body{display:flex;flex-direction:column}
+body.skin{height:600px}
+.top{display:flex;align-items:center;gap:8px;padding:12px 16px 8px}
+.top img{width:28px;height:28px}
+.top b{flex:1;font-weight:700;font-size:18px}
+.top .btn{height:32px;padding:0 12px;font-size:12px}
+.top .ib{margin-left:-8px}
+label{display:flex;align-items:center;gap:8px;padding:0 16px 8px;font-size:12px;color:var(--r-quiet);cursor:pointer}
+#set{padding-bottom:8px}
+label input{width:16px;height:16px;margin:0;accent-color:var(--r-main)}
+iframe{flex:1;width:100%;border:0}
+</style>
+</head>
+<body>
+<div class="top"><button class="ib" id="back" type="button" aria-label="Back" hidden></button><img src="icons/128.png" alt=""><b>Grug Skins</b><a class="btn" id="update" target="_blank" rel="noopener" hidden>Update</a></div>
+<div id="home"></div>
+<div id="set"><label><input type="checkbox" id="quick">Show Skins in Roblox’s menu</label><label><input type="checkbox" id="games">Show sponsored Grug games in Charts</label></div>
+<iframe id="frame" title="Minecraft skin" hidden></iframe>
+<script src="stub.js"></script>
+<script src="site.js"></script>
+<script src="config.js"></script>
+<script src="render3d.js"></script>
+<script src="ui.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

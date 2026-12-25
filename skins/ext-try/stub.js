@@ -1,0 +1,7 @@
+// TEST ONLY: chrome.* of an extension, on a plain page, so the extension's own files run unchanged
+(function(){var L=[],KEY='try.ext';var all=function(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}},put=function(o,ch){localStorage.setItem(KEY,JSON.stringify(o));L.forEach(function(f){f(ch)})};
+var area={get:function(k,cb){var a=all(),o={};if(k===null)o=a;else(Array.isArray(k)?k:[k]).forEach(function(x){if(x in a)o[x]=a[x]});if(cb){setTimeout(function(){cb(o)},0);return}return Promise.resolve(o)},set:function(v){var a=all(),c={};for(var k in v){a[k]=v[k];c[k]={newValue:v[k]}}put(a,c);return Promise.resolve()},remove:function(k){var a=all(),c={};delete a[k];c[k]={};put(a,c);return Promise.resolve()}};
+window.chrome=window.chrome||{};chrome.storage={local:area,onChanged:{addListener:function(f){L.push(f)}}};
+var R={onMessage:{addListener:function(){}},getURL:function(p){return p},getManifest:function(){return{version:'0.5.0'}},sendMessage:function(m,cb){var a=m.t==='config'?fetch('config.json').then(function(r){return r.json()}):m.t==='gallery'?(open('gallery.html','_blank'),Promise.resolve()):Promise.resolve(null);a.then(function(v){cb&&cb(v)})}};
+try{Object.defineProperty(chrome,'runtime',{value:R,configurable:true,writable:true})}catch(e){chrome.runtime=R}
+chrome.tabs={query:function(){return Promise.resolve([])},create:function(o){open(o.url)}};})();
