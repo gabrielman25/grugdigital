@@ -877,8 +877,8 @@ var KITS=null,WAY=[   // each part: its name here, the word on the bar, ?step=, 
   ['skin','Skin','','person'],['totem','Totem','totem','trophy','off'],['paper','Papercraft','papercraft','pencil','off'],
   ['animals','Animals','animals','paw_print'],['pet','Wolf','pet','dog'],['plate','Wolf armor','wolf-armor','bone'],['cat','Cat','cat','cat'],['horse','Horse','horse','chess_knight'],['barding','Horse armor','horse-armor','armor_chestplate'],
   ['gear','Gear','gear','swords'],['sword','Sword','sword','sword'],['shield','Shield','shield','shield'],['armor','Armor','armor','armor_chestplate'],['headpiece','Headpiece','headpiece','armor_helmet'],['wand','Flint and steel','flint-and-steel','fire'],
-  ['bow','Guns and bows','guns-and-bows','bow_and_arrow'],['clock','Clock and compass','clock','clock','off'],
-  ['home','Home','home','house'],['painting','Painting','painting','image'],['bed','Bed','bed','moon','off'],['shulker','Shulker box','shulker-box','box','off'],['kit','Finish','finish','checkmark']].filter(function(w){return w[4]!=='off';});
+  ['bow','Guns and bows','guns-and-bows','bow_and_arrow'],
+  ['home','Home','home','house'],['painting','Painting','painting','image'],['bed','Bed','bed','moon','off'],['shulker','Shulker box','shulker-box','box'],['kit','Finish','finish','checkmark']].filter(function(w){return w[4]!=='off';});
 var PARTS=WAY.map(function(w){return w[0];}),STEP={};
 window.GRUG_STEPS=WAY.map(function(w){return w[2];});   // for picks.js
 WAY.slice(1).forEach(function(w){STEP[w[0]]=w[2];var x=document.createElement('section');x.className='part';x.id='p-'+w[0];x.setAttribute('aria-label',w[1]);x.inert=true;document.querySelector('.deck').appendChild(x);});

@@ -21,6 +21,7 @@ function lies(t) { if (turning) { const k = Math.min(1, (t - turning.t) / ms); t
 function player() {
   const v = V(), k = kit(); if (v && !v.after) v.after = after; if (v && !v.look) v.dirty = true; if (!v || !v.look || !k || !k.offsetWidth) return null; const b = k.getBoundingClientRect(), o = v.look, beta = lies(performance.now()), f = round(PI - beta), who = [body(f), [foot]];
   if (v.pet.on) { const [x, z, a] = v.by, c = Math.cos(-beta), s = Math.sin(-beta), X = c * x + s * z, Z = c * z - s * x; who[0].push([0, .52, 0, .34, .4, .9, round(PI - beta + a * PI / 180), round(X), round(Z)]); who[1].push([X, Z, .42, .42]); }
+  const T = v.stand; if (T?.on && T.how) { const [x, z, a] = T.how.at, [W, h, d] = T.how.size, c = Math.cos(-beta), s = Math.sin(-beta), X = c * x + s * z, Z = c * z - s * x; if (T.lies) { who[0].length = 0; who[1].length = 0; } who[0].push([0, h / 2, 0, W, h, d, round(PI - beta + a * PI / 180), round(X), round(Z)]); who[1].push([X, Z, W * .8, W * .8]); }
   return { key: 'kit' + o.mode, view: o.view, proj: o.proj, box: b, turn: o.turn + beta, who: o.mode === 'body' && v.mode === 'body' ? who : null };
 }
 land.see(() => { if (B.classList.contains('is-more')) return { stay: true }; if (carry?.to === 'skin') return carry.look; if (part() === 'skin' || carry && !carry.off) return skin(); return player() || { stay: true }; });

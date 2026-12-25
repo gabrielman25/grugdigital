@@ -1,6 +1,6 @@
 /* The picks (the owner's call, December 24, 2026: no questions, count what people choose instead). A second, separate note for the converter
    (/skins/), next to the visit note (visit.js) and never tied to it: arms and size, the head's parts, what they said yes to when the character asked, what they made of
-   it (the wolf, its armor, the cat, the horse, its armor, the tool, the shield, the armor, the headpiece, the flint and steel, the gun or bow), how far they got and what they downloaded. Nothing about paintings. No Roblox name, no device tag, no picture, no address: `id` is made here for this one page view, is kept nowhere,
+   it (the wolf, its armor, the cat, the horse, its armor, the tool, the shield, the armor, the headpiece, the flint and steel, the gun or bow, the shulker box), how far they got and what they downloaded. Nothing about paintings. No Roblox name, no device tag, no picture, no address: `id` is made here for this one page view, is kept nowhere,
    and only lets a later note of the same view replace the earlier one.
 
    The page never waits for this file. index.html and kit/kit.js push what happens onto window.GrugPicks, a plain list; this file is fetched well
@@ -9,14 +9,14 @@
      ['look', head, arms, res, own, by]   the skin as it is now (own: the skin tone it came with. by: { part: 'hand' | 'random' | 'head' }, from
                              kit/catalog.js; head: it came with a whole ready-made head. A part that isn't there is as it came)
      ['step', name]          a part shows, by its ?step= word              ['next', name]   that part's Next was pressed: it was made, not skipped
-     ['want', question, ids] what was picked when the character asked (animals, gear)
+     ['want', question, ids] what was picked when the character asked (animals, gear, home; paintings are left out)
      ['things', f]           f() gives My pack's things ({ 'pets/wolf': thing, ... })                ['tool', key]   a tool was put in the pack
      ['dl', what]            skin8, skin16, pack
    Sent through /api/hello when the page is put away, again (part 2, 3...) if they come back and do more. Only from grugdigital.com, never from a
    browser driven by a program. What the note holds: src/discord/README.md. The server checks shapes, not lists, so a new hat needs no change there. */
 (function(){
 'use strict';
-var N={made:0,look:null,how:{},steps:[],next:{},want:{},tools:[],dl:{}},things=null,PARTS=['hair','color','eyes','mouth','hat','glasses','neck','brows','nose','beard','mark','makeup','ears','pack'],ORDER=['pet','wolf-armor','cat','horse','horse-armor','sword','shield','armor','headpiece','flint-and-steel','guns-and-bows','finish'],AT={bow:'guns-and-bows',plate:'wolf-armor',barding:'horse-armor',wand:'flint-and-steel'},   // AT: parts with another name in the page
+var N={made:0,look:null,how:{},steps:[],next:{},want:{},tools:[],dl:{}},things=null,PARTS=['hair','color','eyes','mouth','hat','glasses','neck','brows','nose','beard','mark','makeup','ears','pack'],ORDER=['pet','wolf-armor','cat','horse','horse-armor','sword','shield','armor','headpiece','flint-and-steel','guns-and-bows','shulker-box','finish'],AT={bow:'guns-and-bows',shulker:'shulker-box',plate:'wolf-armor',barding:'horse-armor',wand:'flint-and-steel'},   // AT: parts with another name in the page
  
   id='',part=0,last='';
 try{id=[].map.call(crypto.getRandomValues(new Uint8Array(4)),function(b){return(b+256).toString(16).slice(1);}).join('');}catch(e){}
@@ -40,7 +40,7 @@ var T={
     N.random=null;N.look=o;},
   step:function(s){if(N.steps.indexOf(s)<0&&ORDER.indexOf(s)>=0)N.steps.push(s);},
   next:function(s){N.next[s]=1;},
-  want:function(q,L){if(q!=='home')N.want[q]=L.length?L.slice(0,8).map(low):['none'];},
+  want:function(q,L){var n=L.length;L=L.filter(function(x){return x!=='painting';});if(n&&!L.length){delete N.want[q];return;}N.want[q]=L.length?L.slice(0,8).map(low):['none'];},
   things:function(f){things=f;},
   tool:function(k){N.tools=N.tools.filter(function(t){return t!==k;}).concat(k).slice(-4);},
   dl:function(w){N.dl[w]=Math.min(99,(N.dl[w]||0)+1);}
@@ -77,7 +77,8 @@ var KIND={
     ['helmet','chest','color','emblem'].forEach(function(x){o[x]=low(L[x]);});o.material=low(L.stuff);if(t){o.trim=own(P[t].params.seed);o.trimat=low(t.slice(6));}return o;},
   headpiece:function(P){var h=P['headpieces/carved_pumpkin'];if(!h)return null;var L=h.params.look,o={design:/^[a-z]/.test(h.params.seed)?low(h.params.seed):'own',shape:low(L.form),px:h.params.density===16?16:8,how:how('headpiece')};if(L.emblem!=='none')o.emblem=low(L.emblem);return o;},
   'flint-and-steel':function(P){var h=P['wands/flint_and_steel'];if(!h)return null;var L=h.params.look;return{design:/^[a-z]/.test(h.params.seed)?low(h.params.seed):'own',shape:low(L.head),fire:/^#/.test(L.fire)?'own':low(L.fire),px:h.params.density===16?16:8,how:how('flint-and-steel')};},
-  'guns-and-bows':function(P){var K=['weapons/bow','weapons/crossbow'].filter(function(k){return P[k]&&P[k].params&&P[k].params.look;});if(!K.length)return null;var h=P[K[0]].params;return{design:/^[a-z]/.test(h.seed)?low(h.seed):'own',shape:low(h.look.form),px:h.density===16?16:8,replaces:K.map(function(k){return low(k.slice(8));}),how:how('guns-and-bows')};}
+  'guns-and-bows':function(P){var K=['weapons/bow','weapons/crossbow'].filter(function(k){return P[k]&&P[k].params&&P[k].params.look;});if(!K.length)return null;var h=P[K[0]].params;return{design:/^[a-z]/.test(h.seed)?low(h.seed):'own',shape:low(h.look.form),px:h.density===16?16:8,replaces:K.map(function(k){return low(k.slice(8));}),how:how('guns-and-bows')};},
+  'shulker-box':function(P){var h=P['shulkers/shulker_box'];if(!h||!h.params)return null;var L=h.params.look;return{design:/^[a-z]/.test(h.params.seed)?low(h.params.seed):'own',shape:low(L.form),walls:low(L.wall),color:/^#/.test(L.color)?'own':low(L.color),inside:low(L.fill),px:h.params.density===16?16:8,how:how('shulker-box')};}
 };
 function note(){
   var P={},o={id:id,part:part+1,from:window.GrugVisit&&GrugVisit.v.came==='itch'?'itch':'other',device:window.matchMedia&&matchMedia('(pointer: coarse)').matches?'phone':'desktop',skins:Math.min(99,N.made),steps:(N.made?['skin']:[]).concat(N.steps),want:N.want,dl:N.dl},L=N.look,far=-1;

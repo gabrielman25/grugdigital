@@ -10,14 +10,14 @@ void main() { vec2 u = clamp(vUv, vBox.xy, vBox.zw); vec4 a = texture(pic, vec3(
 const reel = (f, n, tick) => { if (!f) return [0, 0, 0]; const F = f.frames, m = F ? F.length : n, t = tick / f.frametime, i = Math.floor(t), at = k => F ? F[k % m] : k % m; return [at(i), at(i + 1), f.interpolate ? t - i : 0]; };
 export class Prop {
   // glow: how much of it shines by its own light, by day too: fire and lamps do in the game from 1.21.2 on
-  constructor(glow = 0) { this.group = new THREE.Group(); this.group.visible = false; this.on = false; this.glow = glow; this.parts = []; this.tick = 0; }
+  constructor(glow = 0, both = false) { this.both = both; /* sides seen from behind too */ this.group = new THREE.Group(); this.group.visible = false; this.on = false; this.glow = glow; this.parts = []; this.tick = 0; }
   /* d: { groups: [{ data, S, px, steps, film }], display }, as the worker gives it */
   wear(d) {
     this.on = true; if (this.last === d) return; this.last = d; this.group.clear(); for (const { m, t } of this.parts) { m.geometry.dispose(); m.material.dispose(); t.dispose(); } this.display = d.display;
     this.parts = d.groups.filter(g => g.data.length).map(g => {
       const n = g.data.length / 64, b = new THREE.InterleavedBuffer(g.data, 16), geo = new THREE.BufferGeometry(), idx = new Uint32Array(n * 6), steps = g.steps || 1, t = picture(g.px, g.S, g.S, steps); let at = 0;
       for (const [k, z] of [['position', 3], ['normal', 3], ['uv', 2], ['box', 4], ['own', 1]]) { geo.setAttribute(k, new THREE.InterleavedBufferAttribute(b, z, at)); at += z; } for (let i = 0; i < n; i++) idx.set([0, 1, 2, 0, 2, 3].map(k => k + i * 4), i * 6); geo.setIndex(new THREE.BufferAttribute(idx, 1));
-      const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG, uniforms: { pic: { value: t }, film: { value: new THREE.Vector3() }, glow: { value: this.glow } } })); m.matrixAutoUpdate = false; m.frustumCulled = false; m.renderOrder = 1; this.group.add(m); return { m, t, film: g.film, steps }; });
+      const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG, side: this.both ? THREE.DoubleSide : THREE.FrontSide, uniforms: { pic: { value: t }, film: { value: new THREE.Vector3() }, glow: { value: this.glow } } })); m.matrixAutoUpdate = false; m.frustumCulled = false; m.renderOrder = 1; this.group.add(m); return { m, t, film: g.film, steps }; });
     this.moving = this.parts.some(p => p.film); this.film();
   }
   film() { for (const p of this.parts) p.m.material.uniforms.film.value.set(...reel(p.film, p.steps, this.tick)); }

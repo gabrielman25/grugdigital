@@ -80,7 +80,7 @@ body:has(#k-view.is-flat) :is(.is-shield .tm-low,.is-pet .tm-low,[data-f="Reset 
 /* the headpiece, and the flint and steel */
 .is-thing .tm-head{padding-top:.6rem}.is-thing .ar-list .tm-design i{aspect-ratio:1}.is-coded .ar-list .tm-design i{aspect-ratio:5/4}.ar-list .tm-design img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}.hp-shape{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat}.is-thing .is-icons{margin-bottom:.4rem}
 /* guns and bows: the shapes come from Pack Shack's sheet of small pictures; the pictures of parts are square and see-through */
-.fw-shape{background-repeat:no-repeat}.fw-bits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}.is-weapon .fw-bits .tm-design i{flex:none;width:100%;height:2.3rem;aspect-ratio:auto}.fw-only{display:flex;align-items:center;min-height:2.6rem}
+.fw-shape{background-repeat:no-repeat}.fw-bits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}.is-weapon .fw-bits .tm-design i{flex:none;width:100%;height:2.3rem;aspect-ratio:auto}.fw-dot{display:block;width:1.5rem;height:1.5rem;border-radius:50%}.fw-bed,.fw-face{display:block;width:2.1rem;height:2.1rem}.tm-m-pic canvas{width:2.1rem;height:2.1rem;object-fit:contain}.tm-m-pic .fw-face,.is-bed .tm-m-pic canvas{image-rendering:pixelated;border-radius:.3rem}.fw-only{display:flex;align-items:center;min-height:2.6rem}
 
 /* the armor off for a look at the skin, and on again: in the same place in every part, under the sizes */
 .k-wear{position:absolute;left:.75rem;top:3.95rem}.is-ask .k-wear{display:none}.k-wear .tm-fx .g-icon{position:relative}
