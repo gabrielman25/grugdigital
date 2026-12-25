@@ -41,7 +41,7 @@ card's background, by the asset studio's rule: `card_colors()` in `pack_shack.py
 - **A shield is held in a defensive pose** (`HOLDS` in `shield-poses.js`): blocking, held out, up against an arrow, running, at the side, down behind it. Its front always faces us and fills the picture. The whole
   figure is a little see-through (`SOLID`; the owner's call, December 24, 2026). `SHIELD_HOLD` in `make.mjs` gives one shield a certain hold.
 
-- **An armor or a trim is worn by a whole player**, head to feet, a little see-through where nothing covers it. A trim is on a plain dark armor. No landscapes behind these: a whole figure in front of one looks like a giant.
+- **An armor or a trim is worn by a whole player**, head to feet, in the same light gray on every card, never a color picked for the card (the owner's call, December 24, 2026; `BODY` in `armor-pose.js`). So it is one picture, with no `figure/`. A trim is on a plain dark armor. No landscapes behind these: a whole figure in front of one looks like a giant.
 
 **Endless** (the owner's call, December 24, 2026). Under the last armor and trim come new ones, made in the browser: `armor-maker/page/fresh.js` draws a random one that fits the filters and takes its
 picture with `armor-pose.js`, and `endless` in `catalog.js` puts the card there. Up to three workers, only while the end of the list is near, none during a search. A card's link is its seed

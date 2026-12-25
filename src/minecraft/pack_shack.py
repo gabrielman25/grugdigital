@@ -223,7 +223,7 @@ def svg(n):
 
 # The card colors and the rule that hands them out are the asset studio's (asset-studio/studio.js, bold()), so both stores look alike. catalog.js has the same rule for a filtered list
 CARDS = ['#9BE338', '#FFC833', '#4FD8C4', '#FF8FC2', '#2F4BE0', '#6C00FF', '#EF5023', '#2C7D46', '#F4E6C8', '#BFD9F2']
-HELD = ('tools', 'shields', 'armor', 'trims')   # the lists whose things somebody holds or wears
+HELD = ('tools', 'shields')   # the lists whose things somebody holds, a picture of its own in the card's color
 FRESH = {'armor': 'armor', 'trims': 'armor'}   # the lists without an end: after the finished ones, the maker's fresh.js makes new ones for as long as somebody scrolls (catalog.js)
 WHO = dict(zip(CARDS, ['#3FA02A', '#F28A1C', '#1B94A6', '#D8408E', '#8CA0FF', '#B388FF', '#FFB04D', '#86C95B', '#DDA668', '#6D9EE0']))   # the one color of whoever holds the tool, on each of them (the same in catalog.js)
 

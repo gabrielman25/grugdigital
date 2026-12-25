@@ -36,13 +36,13 @@ const ARMOR = { iron: 'gray', steel: 'gray', gold: 'yellow', copper: 'orange', o
 // a shield's three kinds, as the shield maker calls them, and holds of its own: { design: [number in shield-poses.js, on the other arm] }
 const SHIELD_KINDS = [['classic', 'Classic'], ['modern', 'Modern'], ['scrap', 'Scrap']], SHIELD_HOLD = {};
 // tools that look best in one pose: [type, number in poses.js, turned the other way]
-const HOLD = {}, HELD = ['tools', 'shields', 'armor', 'trims'];   // HELD: the lists whose things somebody holds or wears
+const HOLD = {}, HELD = ['tools', 'shields'];   // HELD: the lists whose things somebody holds, a picture of its own in the card's color
 
 if (!isMainThread) {
   const { picture } = await import('../tool-maker/page/picture.js'), { LOOK, clean } = await import('../tool-maker/page/items.js');
   const P = await import('./pose.js'), { POSES } = await import('./poses.js'), A = await import('./armor-pose.js'), G = await import('../armor-maker/gen/index.js');
   parentPort.on('message', ({ id, t, start, pose: [role, n, mirror], armor, trim, color }) => {
-    if (armor) { const on = G.make(armor); return parentPort.postMessage({ id, ...A.shoot(trim ? A.over(on, G.paintTrim(G.makeTrim(trim), color)) : on, n, mirror) }); }   // the plain picture is only for its colors, the one on the card is the figure that holds it
+    if (armor) { const on = G.make(armor); return parentPort.postMessage({ id, tool: A.shoot(trim ? A.over(on, G.paintTrim(G.makeTrim(trim), color)) : on, n, mirror) }); }   // the plain picture is only for its colors, the one on the card is the figure that holds it
     const it = clean({ t, name: '', ...start, look: { ...LOOK } }), tool = P.tool(it), s = P.stage({ ...POSES[role][n], mirror }, tool), r = P.shoot(s);
     parentPort.postMessage({ id, px: picture(it, N), ...r });
   }); parentPort.postMessage(null);
@@ -66,7 +66,7 @@ if (!isMainThread) {
   LIST.trims = { groups: facts.TRIM_TYPES, styles: facts.TRIM_STYLES, suggest: ['star', 'tree', 'wings', 'eye', 'drop', 'thick', 'thin'], items: Object.keys(TRIMS).map((id, i) => { const it = ready('trim', id), s = showTrim(i); worn('trims', i, { id: 'trims/' + id, armor: s.item, trim: toMake(it), color: s.color }); return { id, name: it.name, ...facts.trimFacts(it.params.look, s.item.params) }; }) };
   if (only && only !== 'tools') jobs.splice(0, jobs.length, ...jobs.filter(j => j.armor));
   const left = jobs.slice(); let n = jobs.length;
-  if (n) await new Promise((ok, no) => { for (let i = 0; i < os.cpus().length; i++) { const w = new Worker(fileURLToPath(import.meta.url)); w.on('error', no); w.on('message', m => { if (m) { const f = m.id.replace('/', '__'); if (m.px) COLORS[f] = colors(m.px); put(f, m.tool); put(f + '__figure', m.figure); if (!--n) ok(); } left.length ? w.postMessage(left.shift()) : w.terminate(); }); } });
+  if (n) await new Promise((ok, no) => { for (let i = 0; i < os.cpus().length; i++) { const w = new Worker(fileURLToPath(import.meta.url)); w.on('error', no); w.on('message', m => { if (m) { const f = m.id.replace('/', '__'); if (m.px) COLORS[f] = colors(m.px); put(f, m.tool); if (m.figure) put(f + '__figure', m.figure); if (!--n) ok(); } left.length ? w.postMessage(left.shift()) : w.terminate(); }); } });
 
   // animals, cats and wolf armor
   const { default: W } = await import('../pet-maker/page/art.js'), { petName, armorName } = await import('../pet-maker/page/items.js'), A = W.animals(), size = 16;

@@ -1,7 +1,7 @@
-// The armor cards: the same one-color figure as on the other cards, in a player's own size, who wears the armor (or an armor with a trim on it) in an action pose. See Poses in README.md.
+// The armor cards: a light gray figure, the same on every card (the owner's call, December 24, 2026), in a player's own size, who wears the armor (or an armor with a trim on it) in an action pose. See Poses in README.md.
 // Runs in Node for the finished designs (make.mjs), and in a worker for the new ones that come as long as somebody scrolls (armor-maker/page/fresh.js).
 import { draw, X } from '../tool-maker/gen/view.js'; import { model } from '../armor-maker/gen/view3d.js';
-export const W = 400, H = 320, SOLID = .82;   // SOLID: how strongly the figure covers what is behind it
+export const W = 400, H = 320, BODY = [224, 227, 232];   // BODY: light enough to be white beside the colors, gray enough to stand apart from white armor and a cream card
 const R = Math.PI / 180, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const frame = (o, x, y, z) => [x[0], y[0], z[0], o[0], x[1], y[1], z[1], o[1], x[2], y[2], z[2], o[2]], flip = v => [-v[0], ...v.slice(1)];
 /* how it stands. The figure looks to +z, its right is -x, y is up, a pixel is one. lean, turn, tilt: the body in degrees. arms: where the right and the left one point. legs: how far each swings forward, in degrees.
@@ -27,8 +27,8 @@ const turned = p => ({ ...p, cam: -p.cam, turn: -(p.turn || 0), tilt: -(p.tilt |
 const square = S => { const px = new Uint8Array(S.w * S.w * 4); px.set(S.px); return { S: S.w, px, k: S.h / S.w }; };
 /* a trim lies on its armor: one picture, as fine as both of them */
 export const over = (a, t) => { const on = (A, B) => { const px = A.px.slice(); for (let i = 0; i < px.length; i += 4) if (B.px[i + 3]) px.set(B.px.subarray(i, i + 4), i); return { w: A.w, h: A.h, px }; }; return { outer: on(a.outer, t.outer), inner: on(a.inner, t.inner) }; };
-/* L: { outer, inner }, what an armor is painted on. back: two pictures of W x H, the armor by itself and the figure (how light each spot is, a mask that the page fills with one color) */
-export function shoot(L, n = 0, mirror = false, { w = W, h = H, ss = 2, pose = POSES[n % POSES.length] } = {}) {
+/* L: { outer, inner }, what an armor is painted on. back: a picture of W x H, see-through round the figure. body: another color for whoever wears it */
+export function shoot(L, n = 0, mirror = false, { w = W, h = H, ss = 2, body = BODY, pose = POSES[n % POSES.length] } = {}) {
   const p = mirror ? turned(pose) : pose, M = stand(p), V0 = X.chain(X.rot(p.up ?? 7, 0, 0), X.rot(0, -p.cam, 0)), lo = [1e9, 1e9], hi = [-1e9, -1e9], T = { inner: square(L.inner), outer: square(L.outer) }, armor = [], man = [];
   for (const [part, m] of Object.entries(M)) {
     for (const k of ['skin', 'inner', 'outer']) for (const q of PARTS[part][k]) for (const v of q.p) { const c = X.pt(V0, X.pt(m, v)); for (const i of [0, 1]) { lo[i] = Math.min(lo[i], c[i]); hi[i] = Math.max(hi[i], c[i]); } }
@@ -36,10 +36,10 @@ export function shoot(L, n = 0, mirror = false, { w = W, h = H, ss = 2, pose = P
     for (const k of ['inner', 'outer']) if (PARTS[part][k].length) armor.push({ quads: both(PARTS[part][k]).map(q => ({ p: q.p, uv: q.uv.map(([a, b]) => [a * 16, b * 16 * T[k].k]), tex: T[k] })), m });
   }
   const tall = Math.max(hi[1] - lo[1], (hi[0] - lo[0]) / w * h) * 1.07, V = X.mul(X.move(-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, 0), V0), paint = (list, bg) => draw(w, h, list.map(l => ({ quads: l.quads, m: X.mul(V, l.m) })), { view: X.id(), ortho: tall }, { ss, light: 'front', bg: bg && (() => bg) }), tone = (v, glow) => man.map(l => ({ ...l, quads: l.quads.map(q => ({ p: q.p, color: [v, v, v], glow })) }));
-  const a = paint([...tone(0, 1), ...armor], [0, 0, 0]), b = paint([...tone(255, 1), ...armor], [255, 255, 255]), f = paint(tone(255, 0)), t = new Uint8Array(a.length), g = new Uint8Array(a.length);
+  const a = paint([...tone(0, 1), ...armor], [0, 0, 0]), b = paint([...tone(255, 1), ...armor], [255, 255, 255]), f = paint(tone(255, 0)), px = new Uint8Array(a.length);
   for (let i = 0; i < a.length; i += 4) {
-    const seen = 1 - Math.max(0, Math.min(1, (b[i] - a[i] + b[i + 1] - a[i + 1] + b[i + 2] - a[i + 2]) / 765)); if (seen > .004) { for (const k of [0, 1, 2]) t[i + k] = Math.min(255, a[i + k] / seen); t[i + 3] = 255 * seen; }
-    if (f[i + 3]) g[i + 3] = f[i + 3] * Math.max(0, Math.min(1, 1 - (1 - f[i] / 255) * 1.7)) * SOLID;
+    const seen = 1 - Math.max(0, Math.min(1, (b[i] - a[i] + b[i + 1] - a[i + 1] + b[i + 2] - a[i + 2]) / 765)), under = f[i + 3] / 255 * (1 - seen), light = 1 - (1 - f[i] / 255) * 1.3, all = seen + under;   // the armor, and the body where nothing covers it
+    if (all > .004) { for (const k of [0, 1, 2]) px[i + k] = Math.min(255, (a[i + k] + body[k] * light * under) / all); px[i + 3] = 255 * all; }
   }
-  return { tool: t, figure: g };
+  return px;
 }

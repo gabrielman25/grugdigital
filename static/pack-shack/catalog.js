@@ -141,16 +141,16 @@
     }
     function got(h, d) {
       h.busy = false; if (d.n !== round || !end) return ask(); if (d.none) { stop(true); return; }   // nothing new fits these filters
-      picture(d, d.tool, function (t) { picture(d, d.figure, function (f) { if (d.n !== round || !end) return; card(d, t, f); ask(); }); }); ask();
+      picture(d, function (t) { if (d.n !== round || !end) return; card(d, t); ask(); }); ask();
     }
-    function picture(d, px, then) { var c = document.createElement('canvas'); c.width = d.w; c.height = d.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px.buffer), d.w, d.h), 0, 0); c.toBlob(function (b) { then(URL.createObjectURL(b)); }, 'image/webp', .9); }
-    function card(d, tool, figure) {
+    function picture(d, then) { var c = document.createElement('canvas'); c.width = d.w; c.height = d.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.px.buffer), d.w, d.h), 0, 0); c.toBlob(function (b) { then(URL.createObjectURL(b)); }, 'image/webp', .9); }
+    function card(d, pic) {
       var a = document.createElement('a'), name = function (f, v) { var b = v && list.querySelector('[data-filter="' + f + '"][data-value="' + v + '"]'); return b ? label(b) : ''; }, at = tone(d.hex, d.id, last); last = last.concat(at).slice(-3);
-      a.className = 'ps-pick is-new'; a.href = query('make') + '#' + d.id + (list.dataset.list === 'trims' ? '-trim' : '-armor'); a._pics = [tool, figure];
+      a.className = 'ps-pick is-new'; a.href = query('make') + '#' + d.id + (list.dataset.list === 'trims' ? '-trim' : '-armor'); a._pic = pic;
       a.innerHTML = '<span class="ps-pic"><img alt="" width="400" height="320"></span><b></b><small></small><small></small>'; a.children[1].textContent = d.name; a.children[2].textContent = name('style', d.tags[0]); a.children[3].textContent = name('type', d.g);
-      var s = a.firstElementChild.style; s.setProperty('--c', CARDS[at]); s.setProperty('--m', WHO[at]); s.setProperty('--f', 'url(' + figure + ')'); a.querySelector('img').src = tool; end.parentNode.insertBefore(a, end);
+      var s = a.firstElementChild.style; s.setProperty('--c', CARDS[at]); a.querySelector('img').src = pic; end.parentNode.insertBefore(a, end);
     }
-    function stop(stay) { if (eye) eye.disconnect(); eye = null; round++; if (end) end.parentNode.removeChild(end); end = null; if (!stay) $$('.is-new').forEach(function (a) { a._pics.forEach(URL.revokeObjectURL); a.parentNode.removeChild(a); }); }
+    function stop(stay) { if (eye) eye.disconnect(); eye = null; round++; if (end) end.parentNode.removeChild(end); end = null; if (!stay) $$('.is-new').forEach(function (a) { URL.revokeObjectURL(a._pic); a.parentNode.removeChild(a); }); }
     function start(count) {
       if (!list.dataset.fresh || want.q || !window.IntersectionObserver || !window.Worker) return; turn = count; last = [];
       end = document.createElement('i'); end.className = 'ps-end'; list.querySelector('.ps-picks').appendChild(end);
