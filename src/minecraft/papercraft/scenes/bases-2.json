@@ -1,0 +1,105 @@
+{
+ "figures": [
+  {
+   "skin": "samples/king-classic-128.png",
+   "pose": "wave",
+   "base": {
+    "id": "cabin",
+    "seed": "11"
+   },
+   "x": -553.0,
+   "z": 0,
+   "turn": 0.35
+  },
+  {
+   "skin": "samples/coder-thin-128.png",
+   "pose": "stand",
+   "base": {
+    "id": "lava",
+    "seed": "12"
+   },
+   "x": -395.0,
+   "z": 0,
+   "turn": 0.35
+  },
+  {
+   "skin": "samples/varsity-classic-64.png",
+   "pose": "cheer",
+   "base": {
+    "id": "cave",
+    "seed": "13"
+   },
+   "x": -237.0,
+   "z": 0,
+   "turn": 0.35
+  },
+  {
+   "skin": "samples/king-classic-128.png",
+   "pose": "wave",
+   "base": {
+    "id": "moon",
+    "seed": "14"
+   },
+   "x": -79.0,
+   "z": 0,
+   "turn": 0.35
+  },
+  {
+   "skin": "samples/coder-thin-128.png",
+   "pose": "cheer",
+   "base": {
+    "id": "podium",
+    "seed": "15"
+   },
+   "x": 79.0,
+   "z": 0,
+   "turn": -0.35
+  },
+  {
+   "skin": "samples/varsity-classic-64.png",
+   "pose": "dance",
+   "base": {
+    "id": "dance",
+    "seed": "16"
+   },
+   "x": 237.0,
+   "z": 0,
+   "turn": -0.35
+  },
+  {
+   "skin": "samples/king-classic-128.png",
+   "pose": "stand",
+   "base": {
+    "id": "mushroom",
+    "seed": "17"
+   },
+   "x": 395.0,
+   "z": 0,
+   "turn": -0.35
+  },
+  {
+   "skin": "samples/coder-thin-128.png",
+   "pose": "wings",
+   "base": {
+    "id": "cloud",
+    "seed": "18"
+   },
+   "x": 553.0,
+   "z": 0,
+   "turn": -0.35
+  }
+ ],
+ "cam": {
+  "eye": [
+   0,
+   800,
+   -1700
+  ],
+  "look": [
+   0,
+   72,
+   0
+  ],
+  "fov": 9.6
+ }
+}

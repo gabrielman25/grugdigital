@@ -1,0 +1,70 @@
+{
+ "desk": true,
+ "mat": {
+  "x": 0,
+  "z": 40,
+  "w": 420,
+  "d": 300,
+  "turn": 0.12
+ },
+ "wall": {
+  "z": 700,
+  "color": "#d9c9a8"
+ },
+ "figures": [
+  {
+   "skin": "samples/king-classic-128.png",
+   "pose": "point",
+   "base": "grass",
+   "R": "sword:rune",
+   "L": "shield:crownguard",
+   "x": 14,
+   "z": 0,
+   "turn": 0.35
+  }
+ ],
+ "sheets": [
+  {
+   "page": 0,
+   "x": -190,
+   "z": 150,
+   "turn": 0.5
+  }
+ ],
+ "props": [
+  {
+   "pack": "hobby-knitting",
+   "prop": "hobby-knitting-scissors",
+   "piece": "knitscissors",
+   "seed": "a3",
+   "x": 100,
+   "z": -52,
+   "turn": 0.9,
+   "y": 0.2
+  },
+  {
+   "pack": "hobby-model-kits",
+   "prop": "hobby-model-kits-cement",
+   "piece": "kitcement",
+   "seed": "a1",
+   "x": 150,
+   "z": 130,
+   "turn": 0.3
+  }
+ ],
+ "cam": {
+  "eye": [
+   -60,
+   235,
+   -800
+  ],
+  "look": [
+   8,
+   100,
+   0
+  ],
+  "fov": 17.9,
+  "lens": 9,
+  "light": 1.3
+ }
+}

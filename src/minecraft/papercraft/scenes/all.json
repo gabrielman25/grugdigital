@@ -1,0 +1,35 @@
+{
+ "figures": [
+  {
+   "skin": "samples/coder-thin-128.png",
+   "x": -112,
+   "z": 10,
+   "turn": 0.42
+  },
+  {
+   "skin": "samples/king-classic-128.png",
+   "x": 0,
+   "z": 0,
+   "turn": 0.15
+  },
+  {
+   "skin": "samples/varsity-classic-64.png",
+   "x": 112,
+   "z": 10,
+   "turn": -0.35
+  }
+ ],
+ "cam": {
+  "eye": [
+   0,
+   300,
+   -780
+  ],
+  "look": [
+   0,
+   76,
+   0
+  ],
+  "fov": 17.5
+ }
+}

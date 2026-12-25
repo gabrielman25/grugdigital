@@ -1,0 +1,30 @@
+{
+ "figures": [
+  {
+   "skin": "samples/coder-thin-128.png",
+   "x": -62,
+   "z": 0,
+   "turn": 0.5
+  },
+  {
+   "skin": "samples/coder-thin-128.png",
+   "x": 62,
+   "z": 0,
+   "turn": 3.7
+  }
+ ],
+ "cam": {
+  "eye": [
+   0,
+   300,
+   -620
+  ],
+  "look": [
+   0,
+   76,
+   0
+  ],
+  "fov": 20,
+  "light": 1.0
+ }
+}

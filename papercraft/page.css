@@ -1,0 +1,99 @@
+/* Written by papercraft/page/build.mjs: do not edit by hand. */
+/* The papercraft page: one still screen, nothing scrolls. On top of the brand kit's own styles (static/grug/grug.css). */
+html,body.pc-page{height:100%;margin:0;overflow:hidden}
+body.pc-page{height:100dvh;min-height:0;display:flex;flex-direction:column;overscroll-behavior:none;--mat:#2C7D46}
+.pc-page>.g-nav{flex:none;position:relative;box-shadow:none}
+.pc-name{margin:0;font:800 1.25rem/1 var(--g-font);letter-spacing:-.02em;white-space:nowrap}
+.pc *,.pc *::before{box-sizing:border-box}
+.pc [hidden]{display:none!important}
+.pc button{font-family:inherit;color:inherit}
+.pc{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(18rem,36vw,24rem);grid-template-rows:minmax(0,1fr);gap:1rem;padding:.25rem clamp(1rem,4vw,2.5rem) 1.25rem;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pc-stage{position:relative;overflow:hidden;border-radius:var(--g-r-xl);background:var(--mat);min-height:0;min-width:0}
+.pc-gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.pc-gl:active{cursor:grabbing}
+.is-drop .pc-stage{box-shadow:inset 0 0 0 .4rem var(--g-lime)}
+.pc-sheet{position:absolute;inset:.9rem .9rem 4.4rem;width:calc(100% - 1.8rem);height:calc(100% - 5.3rem);object-fit:contain;filter:drop-shadow(0 .3rem .6rem rgba(0,0,0,.35))}
+.pc-ic{display:grid;place-items:center;flex:none;width:2.75rem;height:2.75rem;padding:0;border:0;border-radius:var(--g-r-pill);background:var(--g-surface);font-size:1.25rem;cursor:pointer}
+.pc-ic:hover{filter:brightness(.95)}
+.pc-close{position:absolute;right:.75rem;top:.75rem}
+.pc-fold{position:absolute;left:50%;bottom:.75rem;transform:translateX(-50%);display:flex;align-items:center;gap:.6rem;width:min(26rem,calc(100% - 1.5rem))}
+.pc-range{appearance:none;-webkit-appearance:none;flex:1;min-width:0;height:2.75rem;margin:0;background:none;cursor:pointer;--line:linear-gradient(90deg,var(--g-lime) calc(var(--at,1)*100%),rgba(255,255,255,.55) 0)}
+.pc-range::-webkit-slider-runnable-track{height:.75rem;border-radius:var(--g-r-pill);background:var(--line)}
+.pc-range::-moz-range-track{height:.75rem;border-radius:var(--g-r-pill);background:var(--line)}
+.pc-range::-webkit-slider-thumb{-webkit-appearance:none;width:1.75rem;height:1.75rem;margin-top:-.5rem;border:.28rem solid var(--g-surface);border-radius:50%;background:var(--g-lime);box-shadow:0 .1rem .4rem rgba(31,26,23,.35)}
+.pc-range::-moz-range-thumb{width:1.75rem;height:1.75rem;border:.28rem solid var(--g-surface);border-radius:50%;background:var(--g-lime);box-shadow:0 .1rem .4rem rgba(31,26,23,.35)}
+.pc-side .pc-range{--line:linear-gradient(90deg,var(--g-lime) calc(var(--at,1)*100%),var(--g-surface-3) 0)}
+.pc-busy{position:absolute;left:0;right:0;bottom:0;height:.3rem;background:var(--g-lime);transform-origin:0 50%;animation:pc-go 1.2s ease-in-out infinite}
+@keyframes pc-go{0%{transform:scaleX(0)}70%,100%{transform:scaleX(1)}}
+
+.pc-side{display:flex;flex-direction:column;min-height:0;min-width:0;border-radius:var(--g-r-xl);background:var(--g-surface);overflow:hidden}
+.pc-tabs{flex:none;display:flex;gap:.25rem;padding:.6rem .75rem .2rem}
+.pc-tabs button{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;height:3.3rem;padding:0 .2rem;border:0;border-radius:var(--g-r-cover);background:none;font-weight:700;font-size:var(--g-fs-xs);line-height:1.1;color:var(--g-muted);cursor:pointer;white-space:nowrap}
+.pc-tabs button:hover{background:var(--g-hover)}
+.pc-tabs button[aria-selected=true]{background:var(--g-surface-3);color:var(--g-text)}
+.pc-tabs .g-icon{font-size:1.15rem}
+.pc-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:.6rem;padding:.5rem .75rem}
+/* choices by picture. The rows share the height there is, so everything is always in view */
+.pc-tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,9.5rem);align-content:start;gap:.5rem}
+.pc-tile{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:0;padding:.4rem .3rem .45rem;border:0;border-radius:var(--g-r-cover);background:var(--g-surface-3);font-weight:700;font-size:var(--g-fs-xs);line-height:1.2;cursor:pointer;text-align:center}
+.pc-tile,.pc-tile:hover{text-decoration:none;color:inherit}
+.pc-tile.is-ground{padding-top:0;overflow:hidden}.pc-tile.is-ground canvas{width:100%;object-fit:cover;object-position:50% 100%}.pc-tile.is-ground[aria-pressed=true]::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .2rem var(--g-ink)}
+.pc-tile:hover{filter:brightness(.97)}
+.pc-tile canvas{flex:1 1 0;min-height:0;max-width:100%;object-fit:contain}
+.pc-tile span{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-tile[aria-pressed=true],.pc-pick button[aria-pressed=true]{box-shadow:inset 0 0 0 .2rem var(--g-ink)}
+.pc-tile.is-open{background:var(--g-lime);color:var(--g-ink)}
+.pc-tile.is-thing canvas{width:auto}
+.pc-pick .g-icon{font-size:1.6rem}
+.pc-tile>i{flex:1 1 0;min-height:0;display:grid;place-items:center;font-size:2.4rem}
+.pc-tile.is-bad{background:var(--g-orange)}
+.pc-pick{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.pc-pick button{display:flex;align-items:center;justify-content:center;gap:.6rem;height:4.25rem;padding:0 .6rem;border:0;border-radius:var(--g-r-cover);background:var(--g-surface-3);font-weight:700;font-size:var(--g-fs-sm);cursor:pointer}
+.pc-pick canvas{height:3.4rem;width:auto}
+.pc-arms{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:.75rem;font-weight:700;font-size:var(--g-fs-sm)}
+.pc-foot{flex:none;display:flex;flex-direction:column;padding:.4rem .75rem .9rem}
+.pc-get{width:100%;min-height:3.5rem}
+.pc-get small{font-weight:400;font-size:var(--g-fs-sm)}
+.pc-say{margin:.4rem 0 0;text-align:center;font-weight:700;font-size:var(--g-fs-sm);line-height:1.25}
+.pc-say:empty{display:none}
+.pc-law{flex:none;margin:0;color:var(--g-muted);font-size:.75rem;line-height:1.3}
+/* the name of the page makes room for the bar's buttons, and is still read out */
+@media (max-width:760px){.pc-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+
+/* a phone held upright: the figure on top, one row of pictures under it */
+@media (max-width:860px) and (orientation:portrait){
+  .pc{display:flex;flex-direction:column;gap:0;padding:0}
+  .pc-stage{flex:1;border-radius:0}
+  .pc-side{flex:none;border-radius:0}
+  .pc-tabs{padding:.35rem .6rem 0}.pc-tabs button{height:3rem;font-size:.75rem}
+  .pc-body{flex:none;height:10.6rem;padding:.4rem 0;gap:.4rem}
+  .pc-tiles{display:flex;gap:.45rem;padding:0 .75rem;overflow:auto hidden;scroll-snap-type:x proximity;scroll-padding:0 .75rem;scrollbar-width:none;overscroll-behavior:contain}
+  .pc-tiles::-webkit-scrollbar{display:none}
+  .pc-tile{flex:0 0 4.6rem;scroll-snap-align:start;padding:.3rem .2rem .35rem;font-size:.75rem}
+  .pc-pick,.pc-arms,.pc-law{margin:0 .75rem}.pc-law{font-size:.65rem;line-height:1.2}
+  .pc-pick button{height:3.1rem}.pc-pick canvas{height:2.6rem}
+  .pc-arms{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);column-gap:.5rem;font-size:var(--g-fs-xs)}
+  .pc-foot{padding:.2rem .75rem max(.6rem,env(safe-area-inset-bottom))}.pc-get{min-height:3.1rem}
+}
+/* a low screen, as a phone on its side */
+@media (max-height:620px) and (orientation:landscape){
+  .pc-page>.g-nav{padding:.2rem .75rem}.pc-page>.g-nav>a>.g-logo{height:1.5rem}.pc-page .g-nav-links{flex-wrap:nowrap;gap:.6rem}.pc-page .g-nav .gm-open{width:2.4rem;height:2.4rem}
+  .pc{grid-template-columns:minmax(0,1fr) minmax(17rem,22rem);gap:.6rem;padding:0 .75rem .75rem}
+  .pc-tabs{padding:.35rem .5rem 0}.pc-tabs button{height:2.4rem;font-size:.75rem;gap:0}
+  .pc-body{padding:.35rem .5rem;gap:.35rem}.pc-tiles{gap:.35rem;grid-template-columns:repeat(4,minmax(0,1fr))}.pc-tile{padding:.2rem}.pc-tile.is-thing canvas{width:auto}
+.pc-pick .g-icon{font-size:1.6rem}
+.pc-tile>i{font-size:1.5rem}
+  .pc-pick button{height:2.9rem}.pc-pick canvas{height:2.4rem}
+  .pc-arms{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);column-gap:.4rem;font-size:var(--g-fs-xs)}.pc-side .pc-range{height:2.2rem}
+  .pc-foot{padding:.2rem .5rem .5rem}.pc-get{min-height:2.75rem;font-size:var(--g-fs-md)}
+}
+/* a phone on its side: here too the pictures are one row that slides, and the social links are in the menu, as on every small screen */
+@media (max-height:480px) and (orientation:landscape){
+  .pc-page .g-nav-links .gm-social,.pc-page .g-nav-links .gm-chat b{display:none}.pc-page .g-nav-links .gm-chat{width:2.1rem;padding:0;justify-content:center}.pc-page .g-nav-links .gm-chat img{margin:0}
+  .pc-tiles{display:flex;overflow:auto hidden;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior:contain}
+  .pc-tiles::-webkit-scrollbar{display:none}
+  .pc-tile{flex:0 0 4.8rem;scroll-snap-align:start}
+}
+/* a big screen */
+@media (min-width:1600px) and (min-height:900px){.pc{grid-template-columns:minmax(0,1fr) 30rem}.pc-tiles{grid-auto-rows:minmax(0,13rem)}.pc-tabs button{height:3.8rem;font-size:var(--g-fs-sm)}.pc-tile{font-size:var(--g-fs-sm)}}
+@media (prefers-reduced-motion:reduce){.pc-busy{animation:none}}

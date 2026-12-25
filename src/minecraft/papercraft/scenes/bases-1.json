@@ -1,0 +1,105 @@
+{
+ "figures": [
+  {
+   "skin": "samples/king-classic-128.png",
+   "pose": "stand",
+   "base": {
+    "id": "grass",
+    "seed": "3"
+   },
+   "x": -553.0,
+   "z": 0,
+   "turn": 0.35
+  },
+  {
+   "skin": "samples/coder-thin-128.png",
+   "pose": "wave",
+   "base": {
+    "id": "flowers",
+    "seed": "4"
+   },
+   "x": -395.0,
+   "z": 0,
+   "turn": 0.35
+  },
+  {
+   "skin": "samples/varsity-classic-64.png",
+   "pose": "walk",
+   "base": {
+    "id": "autumn",
+    "seed": "5"
+   },
+   "x": -237.0,
+   "z": 0,
+   "turn": 0.35
+  },
+  {
+   "skin": "samples/king-classic-128.png",
+   "pose": "cheer",
+   "base": {
+    "id": "snow",
+    "seed": "6"
+   },
+   "x": -79.0,
+   "z": 0,
+   "turn": 0.35
+  },
+  {
+   "skin": "samples/coder-thin-128.png",
+   "pose": "wings",
+   "base": {
+    "id": "shore",
+    "seed": "7"
+   },
+   "x": 79.0,
+   "z": 0,
+   "turn": -0.35
+  },
+  {
+   "skin": "samples/varsity-classic-64.png",
+   "pose": "stand",
+   "base": {
+    "id": "desert",
+    "seed": "8"
+   },
+   "x": 237.0,
+   "z": 0,
+   "turn": -0.35
+  },
+  {
+   "skin": "samples/king-classic-128.png",
+   "pose": "walk",
+   "base": {
+    "id": "castle",
+    "seed": "9"
+   },
+   "x": 395.0,
+   "z": 0,
+   "turn": -0.35
+  },
+  {
+   "skin": "samples/coder-thin-128.png",
+   "pose": "stand",
+   "base": {
+    "id": "ruin",
+    "seed": "10"
+   },
+   "x": 553.0,
+   "z": 0,
+   "turn": -0.35
+  }
+ ],
+ "cam": {
+  "eye": [
+   0,
+   800,
+   -1700
+  ],
+  "look": [
+   0,
+   72,
+   0
+  ],
+  "fov": 9.6
+ }
+}
