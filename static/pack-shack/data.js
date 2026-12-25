@@ -44,6 +44,14 @@ var PET_SLOT = function (id, ids) {
     cats: { t: ['cat'], by: 'All eleven coats' }, cries: { t: ['cries'], by: 'Wolf sounds' }, cries_cat: { t: ['cries'], by: 'Cat sounds' } }[id] || null;
 };
 
+/* armor: by the piece it takes the place of ('armor/iron_helmet'), and a trim by its number ('armor/trim_4'). The game's trims go by their numbers only (the owner's call, December 24, 2026) */
+var ARMOR_SLOT = function (id) {
+  var m = /^(leather|copper|chainmail|iron|golden|diamond|netherite|turtle)_(helmet|chestplate|leggings|boots)$/.exec(id), t = /^trim_([1-9]|1[0-8])$/.exec(id);
+  if (t) return { t: ['trim'], by: 'Trim ' + t[1] + (t[1] > 16 ? ', from 1.21' : '') };
+  if (!m || (m[1] === 'turtle' && m[2] !== 'helmet')) return null;
+  return { t: ['armor'], by: m[1] === 'turtle' ? 'Turtle shell' : (m[1] === 'golden' ? 'Gold' : m[1].charAt(0).toUpperCase() + m[1].slice(1)) + ' ' + m[2] + (m[1] === 'copper' ? ', from 1.21.9' : '') };
+};
+
 /* pic: [file in static/pack-shack/pics/, width, height, what it shows]: real models, made by src/minecraft/pictures/. A maker or
    category without one gets its icon. A category with one maker on show opens that maker, under the maker's own name.
    act: the words under its big card on the front page.
@@ -68,7 +76,8 @@ var CATS = [
     { id: 'shields', slug: 'shield-maker', name: 'Shields', by: 'classic, police or road signs', act: ['Make a shield', 'classic, police or road signs'], icon: ['shield'], ready: true, pic: ['shields.webp', 1120, 620, 'A stop sign shield, a blue ice shield and a SWAT shield'], editor: '/static/pack-shack/shields/', editions: ['java'], slot: function (id) { return id === 'shield' ? { t: ['shield'], by: 'The shield' } : null; }, pieces: [['shield', 'Shield', 'shield', 'Shield']] }] },
 
   { id: 'worn', slug: 'worn', name: 'Worn', by: 'armor and the pumpkin view', accent: 'lime', icon: ['armor_chestplate'], pattern: 'metal', makers: [
-    { id: 'armor', slug: 'armor', name: 'Armor', icon: ['armor_helmet', 'armor_boots'], pieces: METALS('armor', 'armor_chestplate') },
+    // painted armor and armor trims, one editor (src/minecraft/armor-maker/). Its files are right from 1.20 on. Pictures on the game's own shapes, so there are no game files of them
+    { id: 'armor', slug: 'armor', name: 'Armor', by: 'armor and armor trims', act: ['Make armor', '23 kinds, and your own armor trims'], icon: ['armor_chestplate'], ready: true, pic: ['armor.webp', 1120, 620, 'Three players in armor: a samurai, a duke in a crown and a space marine'], editor: '/static/pack-shack/armor/', editions: ['java'], slot: ARMOR_SLOT, pieces: [['armor', 'Armor', 'armor_chestplate', 'Armor'], ['trim', 'Trim', 'magic_wand', 'Armor trim']] },
     { id: 'pumpkin', slug: 'pumpkin-view', name: 'Carved pumpkin view', icon: ['sprout', 'eye'], pieces: [['view', 'View', 'eye', 'Pumpkin view']] }] },
 
   { id: 'animals', slug: 'animals', name: 'Animals', act: ['Make a pet', '26 animals, cats and wolf armor'], by: 'pets, cats and wolf armor', accent: 'teal', icon: ['paw_print'], pattern: 'voronoi', pic: ['animals.webp', 1000, 620, 'A fox, a panda, a tiger and a pink axolotl'], makers: [

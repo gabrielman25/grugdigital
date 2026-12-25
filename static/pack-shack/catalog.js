@@ -10,12 +10,13 @@
      ?make              the maker, on what was being made last
      ?q= &tag= &style= &color= &sort=   what the catalog is narrowed down to. It goes along to the maker, so Back and "Pick another" find it again
      #diamond_sword     My pack's pencil: the maker, on that thing, if it is in the pack
+     #K7QX2-armor       a link to one exact shield, armor or trim: the maker, on that one
    Anything else in the address (like ?skin=1) goes along from page to page. */
 (function () {
   'use strict';
   var box = document.getElementById('catalog'); if (!box) return;
   var $$ = function (s, r) { return [].slice.call((r || box).querySelectorAll(s)); }, html = document.documentElement, on = false, SEEN = 'grug.packshack.picked.v1';
-  var KEYS = { tools: 'grug.packshack.tools.v1', shields: 'grug.packshack.shields.v1', pets: 'grug.packshack.pets.v1', 'wolf-armor': 'grug.packshack.pets.v1' };
+  var KEYS = { tools: 'grug.packshack.tools.v1', shields: 'grug.packshack.shields.v1', armor: 'grug.packshack.armor.v1', pets: 'grug.packshack.pets.v1', 'wolf-armor': 'grug.packshack.pets.v1' };
   var COATS = ['ashen', 'black', 'chestnut', 'rusty', 'snowy', 'spotted', 'striped', 'woods'];   // the wolves after the main one, in the maker's order
 
   function rest() { return location.search.slice(1).split('&').filter(function (p) { return p && !/^(start|make)(=|$)/.test(p); }); }   // what goes along
@@ -56,9 +57,10 @@
   }
   function armor(id, o) { o.saved = o.saved || {}; o.plate = id; o.saved.armor = false; o.code = o.code || 'tiger.orange.classic.gold.21'; return o; }
   function shields(id, o) { o.start = id; o.item = null; return o; }   // the maker has the finished designs itself
+  function worn(id, o, tile) { o.start = id; o.as = tile.closest('[data-list]').dataset.list === 'trims' ? 'trim' : 'armor'; return o; }   // the same: an armor, or a trim
   function start(maker, id, items) {
     var tile = $$('[data-pick]').filter(function (a) { return a.dataset.pick === id; })[0]; if (!tile) return false;   // only what is on the page
-    var o = (maker === 'tools' ? tools : maker === 'shields' ? shields : maker === 'pets' ? pets : armor)(id, saved(maker) || {}, tile, items); if (!o) return false;
+    var o = (maker === 'tools' ? tools : maker === 'shields' ? shields : maker === 'armor' ? worn : maker === 'pets' ? pets : armor)(id, saved(maker) || {}, tile, items); if (!o) return false;
     try { localStorage.setItem(KEYS[maker], JSON.stringify(o)); } catch (e) { return false; }
     return true;
   }
@@ -70,6 +72,7 @@
     if (q.has('start')) { if (start(maker, q.get('start'), items)) { go('make'); on = true; } else go('', location.hash); }
     else if (h && items[maker + '/' + h]) { go('make', '#' + h); on = true; }   // the maker reads what is after the #
     else if (maker === 'shields' && (/-(minecraft|shape)$/.test(h) || $$('[data-pick]').some(function (a) { return a.dataset.pick === h; }))) { go('make', '#' + h); on = true; }   // a link to one exact shield (src/minecraft/shield-maker/page/links.js)
+    else if (maker === 'armor' && /-(armor|trim)$/.test(h)) { go('make', '#' + h); on = true; }   // the same, for armor (src/minecraft/armor-maker/page/links.js)
     else if (q.has('make')) { if (kept) on = true; else go(''); }
     if (!on) show(h);
     html.classList.toggle('ps-making', on);
@@ -80,7 +83,7 @@
   var ahead = false;
   function fetchAhead(maker) {   // the maker's script comes in while people look around, so a pick opens faster
     if (ahead || (navigator.connection && navigator.connection.saveData)) return; ahead = true;
-    window.addEventListener('load', function () { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = '/static/pack-shack/' + (/^(tools|shields)$/.test(maker) ? maker : 'pets') + '/maker.js'; document.head.appendChild(l); });
+    window.addEventListener('load', function () { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = '/static/pack-shack/' + (/^(tools|shields|armor)$/.test(maker) ? maker : 'pets') + '/maker.js'; document.head.appendChild(l); });
   }
 
   /* ===== the store: filters, tags, search and sorting. Laid out like the asset studio's ===== */
@@ -99,16 +102,20 @@
   var near = window.IntersectionObserver && new IntersectionObserver(function (l) { l.forEach(function (e) { if (e.isIntersecting) { near.unobserve(e.target); hold(e.target); } }); }, { rootMargin: '500px' });
   function hold(p) { p.style.setProperty('--f', 'url(/static/pack-shack/catalog/' + p.closest('[data-list]').dataset.list + '/figure/' + p.parentNode.dataset.pick + '.webp?' + p.lastElementChild.src.split('?')[1] + ')'); }
   $$('.is-tools .ps-pic').forEach(function (p) { if (!p.style.getPropertyValue('--f')) near ? near.observe(p) : hold(p); });
-  function paint(l) {   // the asset studio's rule: the color that stands out from the item, and none of the last three (card_colors in pack_shack.py is the same)
+  function tone(hex, key, last) {   // the asset studio's rule: the color that stands out from the item, and none of the last three (card_colors in pack_shack.py is the same)
+    var i = hsl(hex), best = -9, at = 0;
+    CARD.forEach(function (q, n) {
+      if (last.indexOf(n) >= 0) return;
+      var v = Math.min(1, Math.abs((q[0] - i[0] + 540) % 360 - 180) / 90) * Math.min(1, i[1] / 40) + Math.abs(q[2] - i[2]) / 70 + scatter(key + n) % 100 / 95;
+      if (v > best) { best = v; at = n; }
+    });
+    return at;
+  }
+  function paint(l) {
     var last = [];
     l.forEach(function (a) {
       if (a.querySelector('.ps-land')) return;   // it stands in a landscape
-      var i = hsl(a.dataset.hex), best = -9, at = 0;
-      CARD.forEach(function (q, n) {
-        if (last.indexOf(n) >= 0) return;
-        var v = Math.min(1, Math.abs((q[0] - i[0] + 540) % 360 - 180) / 90) * Math.min(1, i[1] / 40) + Math.abs(q[2] - i[2]) / 70 + scatter(list.dataset.list + a.dataset.pick + n) % 100 / 95;
-        if (v > best) { best = v; at = n; }
-      });
+      var at = tone(a.dataset.hex, list.dataset.list + a.dataset.pick, last);
       last = last.concat(at).slice(-3); var s = a.firstElementChild.style; s.setProperty('--c', CARDS[at]); if (s.getPropertyValue('--m')) s.setProperty('--m', WHO[at]);
     });
   }
@@ -121,7 +128,38 @@
   var find = document.querySelector('.ps-search input'), types = function () { return list.querySelector('.ps-types'); }, tagbox = function () { return list.querySelector('.ps-tagpick input'); };
   function label(b) { return b.getAttribute('aria-label') || b.textContent; }
 
+  /* ===== a list without an end (the owner's wish, December 24, 2026) =====
+     After the finished ones, the maker's own workers make new ones that fit the filters, for as long as somebody scrolls. A search by words shows only the finished ones. Each new card is a
+     link to that exact one, and it goes away when the filters change */
+  var endless = (function () {
+    var crew = [], end = null, eye = null, round = 0, turn = 0, last = [], AHEAD = 1600;
+    function hire() { var h = { w: new Worker(list.dataset.fresh), busy: false }; h.w.onmessage = function (e) { got(h, e.data); }; h.w.onerror = function (e) { e.preventDefault(); h.dead = true; }; crew.push(h); }
+    function ask() {   // every worker makes one, as long as the end of the list is close
+      if (!end || on || end.getBoundingClientRect().top > innerHeight + AHEAD) return;
+      try { while (crew.length < Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1))) hire(); } catch (e) { return; }
+      crew.forEach(function (h) { if (h.busy || h.dead) return; h.busy = true; h.w.postMessage({ n: round, list: list.dataset.list, want: { type: want.type, style: want.style, color: want.color, tag: want.tag }, turn: turn++ }); });
+    }
+    function got(h, d) {
+      h.busy = false; if (d.n !== round || !end) return ask(); if (d.none) { stop(true); return; }   // nothing new fits these filters
+      picture(d, d.tool, function (t) { picture(d, d.figure, function (f) { if (d.n !== round || !end) return; card(d, t, f); ask(); }); }); ask();
+    }
+    function picture(d, px, then) { var c = document.createElement('canvas'); c.width = d.w; c.height = d.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px.buffer), d.w, d.h), 0, 0); c.toBlob(function (b) { then(URL.createObjectURL(b)); }, 'image/webp', .9); }
+    function card(d, tool, figure) {
+      var a = document.createElement('a'), name = function (f, v) { var b = v && list.querySelector('[data-filter="' + f + '"][data-value="' + v + '"]'); return b ? label(b) : ''; }, at = tone(d.hex, d.id, last); last = last.concat(at).slice(-3);
+      a.className = 'ps-pick is-new'; a.href = query('make') + '#' + d.id + (list.dataset.list === 'trims' ? '-trim' : '-armor'); a._pics = [tool, figure];
+      a.innerHTML = '<span class="ps-pic"><img alt="" width="400" height="320"></span><b></b><small></small><small></small>'; a.children[1].textContent = d.name; a.children[2].textContent = name('style', d.tags[0]); a.children[3].textContent = name('type', d.g);
+      var s = a.firstElementChild.style; s.setProperty('--c', CARDS[at]); s.setProperty('--m', WHO[at]); s.setProperty('--f', 'url(' + figure + ')'); a.querySelector('img').src = tool; end.parentNode.insertBefore(a, end);
+    }
+    function stop(stay) { if (eye) eye.disconnect(); eye = null; round++; if (end) end.parentNode.removeChild(end); end = null; if (!stay) $$('.is-new').forEach(function (a) { a._pics.forEach(URL.revokeObjectURL); a.parentNode.removeChild(a); }); }
+    function start(count) {
+      if (!list.dataset.fresh || want.q || !window.IntersectionObserver || !window.Worker) return; turn = count; last = [];
+      end = document.createElement('i'); end.className = 'ps-end'; list.querySelector('.ps-picks').appendChild(end);
+      eye = new IntersectionObserver(function (l) { if (l[l.length - 1].isIntersecting) ask(); }, { rootMargin: AHEAD + 'px' }); eye.observe(end);
+    }
+    return { start: start, stop: function () { stop(); } };
+  })();
   function draw(sorted) {
+    endless.stop();
     var all = $$('[data-pick]', list), box2 = list.querySelector('.ps-picks');
     all.forEach(function (a, i) { if (a._at === undefined) a._at = i; });
     if (sorted) {
@@ -146,6 +184,7 @@
     list.querySelector('[data-on]').textContent = chosen.length ? ' (' + chosen.length + ')' : '';
     if (document.activeElement !== find) find.value = want.q;
     all.forEach(function (a) { a.href = query('start=' + a.dataset.pick); });
+    endless.start(on.length);
   }
   function hue(a) { var h = hsl(a.dataset.hex); return h[1] < 14 ? 1000 - h[2] : h[0]; }
   function view(name) {
@@ -154,12 +193,12 @@
   function keep() {   // into the address, so a reload, Back and a shared link show the same things
     var p = rest().filter(function (x) { return KEEP.indexOf(x.split('=')[0]) < 0; });
     KEEP.forEach(function (k) { var v = k === 'tag' ? want.tag.join('.') : want[k]; if (v) p.push(k + '=' + encodeURIComponent(v)); });
-    history.replaceState(null, '', location.pathname + (p.length ? '?' + p.join('&') : '') + (want.type ? '#' + (want.type === 'cats' ? 'big-cats' : want.type) : list.dataset.list === 'cats' ? '#all-cats' : ''));
+    history.replaceState(null, '', location.pathname + (p.length ? '?' + p.join('&') : '') + (want.type ? '#' + (want.type === 'cats' ? 'big-cats' : want.type) : list !== $$('[data-list]')[0] ? '#all-' + list.dataset.list : ''));
   }
   function show(h) {   // #axe: that type. #big-cats: that type. #all-cats: that list. #cats, an old address, too
     var q = new URLSearchParams(location.search), of = function (k, v) { return v && list.querySelector('[data-filter="' + k + '"][data-value="' + v.replace(/[^a-z-]/g, '') + '"]') ? v : ''; };
     var b = $$('[data-filter=type]').filter(function (x) { return h && x.dataset.value === (h === 'big-cats' ? 'cats' : h); })[0]; if (h === 'cats') b = null;
-    view(h === 'all-cats' || h === 'cat' || h === 'cats' ? 'cats' : b ? b.closest('[data-list]').dataset.list : $$('[data-list]')[0].dataset.list);
+    view($$('[data-list]').some(function (l) { return 'all-' + l.dataset.list === h; }) ? h.slice(4) : h === 'cat' || h === 'cats' ? 'cats' : b ? b.closest('[data-list]').dataset.list : $$('[data-list]')[0].dataset.list);
     want = { q: (q.get('q') || '').slice(0, 60), tag: (q.get('tag') || '').split('.').filter(function (t) { return of('tag', t); }), style: of('style', q.get('style')), color: of('color', q.get('color')), sort: /^(az|color|mix)$/.test(q.get('sort')) ? q.get('sort') : '', type: b ? b.dataset.value : '' };
     draw(true);
   }
@@ -204,7 +243,7 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-again-pick]'); if (!a) return;
     var maker = document.querySelector('main').dataset.maker, o = saved(maker) || {};
-    a.href = location.pathname + query('') + (maker === 'tools' && o.kind ? '#' + o.kind : maker === 'pets' && o.kind === 'cat' ? '#all-cats' : '');
+    a.href = location.pathname + query('') + (maker === 'tools' && o.kind ? '#' + o.kind : maker === 'pets' && o.kind === 'cat' ? '#all-cats' : maker === 'armor' && o.t === 'trim' ? '#all-trims' : '');
   }, true);
   window.PackCatalog = { making: making };
 })();

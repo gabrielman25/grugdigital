@@ -1,0 +1,63 @@
+// The settings of an armor: what a page shows, what Random picks from, and the finished designs. Same shape as the shield maker's spec.js.
+import { COLORS, apart, labOf } from './colors.js'; import { STUFF, SPLITS } from './stuff.js'; import { HELMETS, CRESTS } from './helmets.js'; import { CHESTS, SHOULDERS, ARMS, HEMS } from './chests.js'; import { BELTS, LEGS, BOOTS } from './legs.js'; import { EMBLEMS, SMALL, BLANK } from './emblem.js'; import { BADGES } from './signs.js'; import { THEMES } from './themes.js'; import { DESIGNS } from './designs.js';
+export { THEMES };
+const names = T => Object.fromEntries(Object.entries(T).map(([k, v]) => [k, v.name || v]));
+const num = (id, name, group, min, max, def) => ({ id, name, group, kind: 'number', min, max, step: 1, def }), pick = (id, name, group, T, def) => ({ id, name, group, kind: 'pick', list: Object.keys(T), names: names(T), def }), color = (id, name, group, def) => ({ id, name, group, kind: 'color', list: Object.keys(COLORS), def });
+export const EDGES = { none: 'None', plain: 'Plain', studs: 'Studs', rope: 'Rope' }, WEATHER = { none: 'None', worn: 'Worn', cracked: 'Glowing cracks', frosted: 'Frosted', mossy: 'Mossy', starry: 'Sparkles' }, SPOTS = { chest: 'Chest', both: 'Chest and back', back: 'Back' };
+export const BANDS = { none: 'None', band: 'Cloth band', plate: 'Painted band', sign: 'Only the sign' }, HEADSPOTS = { front: 'On the front', brow: 'On the forehead', sides: 'On both sides' }, PAINT = { new: 'Fresh', worn: 'Worn', old: 'Scratched' };
+export const LININGS = { cloth: STUFF.cloth, leather: STUFF.leather, mail: STUFF.mail, quilted: STUFF.quilted, carbon: STUFF.carbon };
+const sign = (id, name, group, L = EMBLEMS) => ({ id, name, group, kind: 'emblem', list: ['none', 'own', ...L], def: 'none' });
+export const SPEC = [
+  pick('stuff', 'Material', 'look', STUFF, 'plate'), color('color', 'Color', 'look', 'steel'), pick('split', 'Pattern', 'look', SPLITS, 'none'), color('color2', 'Pattern color', 'look', 'cream'), color('second', 'Second color', 'look', 'brown'), color('third', 'Third color', 'look', 'cream'), color('metal', 'Trim color', 'look', 'gold'), pick('edge', 'Trim', 'look', EDGES, 'plain'), color('accent', 'Jewels and lights', 'look', 'ruby'), color('under', 'Under the armor', 'look', 'charcoal'), pick('lining', 'Under material', 'look', LININGS, 'cloth'),
+  pick('helmet', 'Helmet', 'helmet', HELMETS, 'barbute'), pick('crest', 'On top', 'helmet', CRESTS, 'none'), num('face', 'Face cover', 'helmet', 0, 1, 0), sign('headSign', 'Helmet sign', 'helmet'), color('headColor', 'Helmet sign color', 'helmet', 'white'), num('headSize', 'Helmet sign size', 'helmet', 3, 8, 7), pick('headSpot', 'Helmet sign place', 'helmet', HEADSPOTS, 'front'), pick('headPaint', 'Helmet sign paint', 'helmet', PAINT, 'new'),
+  pick('chest', 'Chest', 'chest', CHESTS, 'plate'), pick('hem', 'Lower edge', 'chest', HEMS, 'point'), pick('shoulder', 'Shoulders', 'chest', SHOULDERS, 'round'), pick('arms', 'Hands', 'chest', ARMS, 'none'),
+  sign('emblem', 'Chest emblem', 'chest'), color('emblemColor', 'Chest emblem color', 'chest', 'gold'), num('size', 'Chest emblem size', 'chest', 4, 8, 6), pick('spot', 'Chest emblem on', 'chest', SPOTS, 'chest'),
+  pick('armBand', 'Shoulder bands', 'chest', BANDS, 'none'), color('bandColor', 'Band color', 'chest', 'white'), sign('armSign', 'Shoulder sign', 'chest', Object.keys(BADGES)), color('armColor', 'Shoulder sign color', 'chest', 'charcoal'),
+  /* a drawing of one's own, for every sign that is 'own': 16 rows of 16 squares in 64 hex digits, as in the shield maker */
+  { id: 'drawing', name: 'Drawing', group: 'emblem', kind: 'drawing', def: BLANK },
+  pick('belt', 'Belt', 'leggings', BELTS, 'buckle'), pick('legs', 'Legs', 'leggings', LEGS, 'plate'), pick('boots', 'Boots', 'boots', BOOTS, 'sabaton'),
+  num('shade', 'Shading', 'age', 0, 3, 2), pick('weather', 'Weather', 'age', WEATHER, 'none')
+];
+export const defaults = () => Object.fromEntries(SPEC.map(c => [c.id, c.def]));
+/* only settings the maker knows come through */
+export const clean = p => Object.fromEntries(SPEC.map(c => { const v = p?.[c.id]; return [c.id, c.kind === 'drawing' ? (/^[0-9a-f]{64}$/.test(v) ? v : c.def) : c.kind === 'number' ? (typeof v === 'number' && Number.isFinite(v) ? Math.min(c.max, Math.max(c.min, Math.round(v))) : c.def) : c.list.includes(v) ? v : c.def]; }));
+export const STYLES = DESIGNS;
+// chests with room for an emblem, and how high it sits
+export const ROOM = { plate: 3.4, tabard: 4.4, scale: 5.4, laced: 5, padded: 0, robe: 0, carrier: 3.4, power: 3.4, boards: 5.2, hoops: 0, coat: 0, muscle: 0, shards: 0, bib: 0, sash: 0, vest: 0, hide: 0, carapace: 0, suit: 0, ribs: 0 };
+/* the second color of a pattern: one that the set already has, or its own color a good step lighter or darker. Strangers would only make it muddy */
+const twoOf = (p, q) => { const own = labOf(p.color), near = Object.keys(COLORS).filter(k => { const l = labOf(k), dl = Math.abs(l[0] - own[0]), c = Math.hypot(l[1] - own[1], l[2] - own[2]); return dl > .13 && dl < .3 && c < .07; }), set = [p.second, p.third].filter(k => apart(k, p.color) > .2 && apart(k, p.color) < .62); return q.chance(.6) && near.length ? q.pick(near) : set.length ? q.pick(set) : near.length ? q.pick(near) : p.second; };
+const suits = (e, kind, stuff) => !e.kinds || e.kinds.includes(kind) || e.kinds.includes(stuff);
+/* signs like those of a crew: something painted on the helmet, a band round the shoulders. Half the time both show the same sign */
+const CLOSED = ['marine', 'breacher', 'recon', 'bubble', 'panorama', 'visor', 'diver', 'mask'], ON_HEAD = ['bare_skull', 'bare_skull', 'skull', 'fangs', 'claw_marks', 'flames', 'chevrons', 'lightning_bolt', 'star', 'paw_print', 'crossbones', 'moon', 'heart', 'bullseye', 'spade', 'spiral'].filter(k => EMBLEMS.includes(k));
+const inkOn = (r, p, ground, d = .34) => { const L = [...new Set([p.second, p.third, p.metal, 'white', 'cream', 'charcoal', 'orange', 'yellow', 'signred'])].filter(k => apart(k, ground) > d); return L.length ? r.pick(L.slice(0, 5)) : labOf(ground)[0] > .6 ? 'charcoal' : 'white'; };
+function marks(r, p, T, set) { const shut = CLOSED.includes(p.helmet); let s = 'none'; if (r.chance(T.head)) { s = set('headSign', r.pick(ON_HEAD)); set('headSpot', shut ? r.pick(['front', 'front', 'front', 'sides']) : 'sides'); set('headSize', shut && p.headSpot === 'front' ? 8 : 6); set('headColor', shut && p.headSpot === 'front' ? r.shuffle(['white', 'white', 'cream', 'yellow', 'orange', 'signred']).find(k => apart(k, p.accent) > .25) || 'charcoal' : inkOn(r, p, p.color)); set('headPaint', r.pick(['new', 'worn', 'old'])); if (shut && p.headSpot === 'front' && ['nightdown', 'goggles'].includes(p.crest)) set('crest', 'none'); }
+  if (r.chance(T.band)) { set('armBand', r.pick(['band', 'plate', 'plate', 'sign'])); set('bandColor', inkOn(r, p, p.color, .22)); const L = Object.keys(BADGES), k = s === 'bare_skull' ? 'skull' : s; set('armSign', L.includes(k) && r.chance(.7) ? k : r.chance(.85) ? r.pick(L) : 'none'); set('armColor', inkOn(r, p, p.armBand === 'sign' ? p.color : p.bandColor)); if (p.armBand === 'sign' && p.armSign === 'none') set('armBand', 'none'); /* a red moon or a red diamond on white belongs to those who help the wounded */ if (['moon', 'diamond'].includes(p.armSign) && ['signred', 'red', 'crimson'].includes(p.armColor)) set('armColor', 'charcoal'); } }
+/* A random armor. rng: rng.js. hold: { setting: value } stays as it is, theme too */
+export function random(rng, hold = {}) {
+  const name = hold.theme && THEMES[hold.theme] ? hold.theme : rng.fork('theme').weighted(Object.entries(THEMES).map(([k, t]) => [k, t.w || 1])), T = THEMES[name], p = { ...defaults() }, of = k => { const r = rng.fork(k), l = T[k]; return Array.isArray(l) ? r.pick(l) : l; }, set = (k, v) => { p[k] = hold[k] !== undefined ? hold[k] : v; return p[k]; };
+  for (const c of SPEC) if (hold[c.id] !== undefined) p[c.id] = hold[c.id];
+  // the colors: one of the theme's own sets, now and then with one color from elsewhere
+  const c = rng.fork('colors'), S = c.pick(T.colors), keys = ['color', 'second', 'third', 'metal', 'accent', 'under']; keys.forEach((k, i) => set(k, S[i])); if (!S[6] && c.chance(.22)) { const all = T.colors.map(q => q[0]).filter(q => q !== p.second && apart(q, p.second) > .16 && apart(q, p.metal) > .14); if (all.length) set('color', c.pick(all)); }
+  if (c.chance(.16)) { const q = c.pick(T.colors)[4]; if (apart(q, p.color) > .16) set('accent', q); }
+  set('stuff', of('stuff')); const kind = STUFF[p.stuff].kind;
+  // parts: those of the theme that can be made of this material
+  for (const [k, L] of [['helmet', HELMETS], ['chest', CHESTS], ['shoulder', SHOULDERS], ['legs', LEGS], ['boots', BOOTS]]) { const r = rng.fork(k), ok = v => suits(L[v], kind, p.stuff), own = T[k].filter(ok), any = Object.keys(L).filter(ok); set(k, own.length && (T.pure || !r.chance(.1)) ? r.pick(own) : any.length ? r.pick(any) : r.pick(T[k])); }
+  if (hold.emblem && hold.emblem !== 'none' && hold.chest === undefined && !ROOM[p.chest]) p.chest = ['cloth', 'soft', 'leather'].includes(kind) ? 'tabard' : 'plate'; // an emblem that stays needs a chest with room
+  set('crest', of('crest')); set('arms', of('arms')); set('belt', of('belt')); set('hem', of('hem')); set('edge', of('edge')); set('lining', T.lining ? of('lining') : 'cloth'); set('face', rng.fork('face').chance(T.face ?? .3) ? 1 : 0); if (p.helmet === 'crown') set('crest', 'points'); else if (p.crest === 'points' && !['nasal', 'hood', 'cap'].includes(p.helmet)) set('crest', 'none'); if (['diver', 'hardhat', 'visor', 'marine', 'breacher', 'recon', 'bubble', 'panorama'].includes(p.helmet) && !['antenna', 'spikes', 'none', 'camera', 'fin'].includes(p.crest)) set('crest', 'none'); if (['goggles', 'nightvision', 'nightdown', 'headset'].includes(p.crest) && !['cap', 'hood', 'wrap', 'mask', 'combat'].includes(p.helmet)) set('crest', 'none');
+  const q = rng.fork('split'); set('split', q.chance(T.splitOften ?? (T.splits ? .5 : .1)) ? q.pick(T.splits || ['middle', 'chevrons', 'stripes', 'fade']) : 'none'); set('color2', S[6] || twoOf(p, q));
+  // a green suit with a yellow pane is somebody else's space marine
+  if (hold.accent === undefined && ['marine', 'breacher', 'recon', 'bubble', 'panorama'].includes(p.helmet) && ['forest', 'olive', 'green', 'emerald', 'jade', 'signgreen', 'lime', 'mint'].includes(p.color) && ['amber', 'gold', 'yellow', 'orange', 'lava', 'hivis'].includes(p.accent)) set('accent', 'sapphire');
+  const e = rng.fork('emblem'), room = ROOM[p.chest], signs = (T.emblems || []).filter(k => EMBLEMS.includes(k)); set('emblem', room && signs.length && e.chance(T.emblemOften || .62) ? e.pick(signs) : 'none'); set('size', p.chest === 'plate' ? 5 : 6); set('spot', ['carrier', 'power'].includes(p.chest) ? 'back' : e.pick(['chest', 'chest', 'both'])); const ground = p.chest === 'tabard' ? p.second : p.color, ink = [p.metal, p.third, p.second, p.accent, 'cream', 'charcoal'].filter((k, i) => apart(k, ground) > (i < 4 ? .33 : .3) && (p.chest !== 'tabard' || p.split === 'none' || apart(k, p.third) > .3)); set('emblemColor', ink[0] || (labOf(ground)[0] > .6 ? 'charcoal' : 'cream'));
+  if (T.marks) marks(rng.fork('marks'), p, T.marks, set);
+  set('shade', 2); set('weather', rng.fork('weather').weighted(T.weather || [['none', 7], ['worn', 3]]));
+  // a crown shows only on cloth of another color
+  if (p.helmet === 'crown' && hold.third === undefined && apart(p.third, p.metal) < .3) set('third', rng.fork('coif').shuffle(['crimson', 'navy', 'cream', 'forest', 'plum', 'white', 'charcoal']).find(k => apart(k, p.metal) > .3 && apart(k, p.color) > .12));
+  // one thing at a time: a busy material or weather with a pattern on top hides what the armor is made of
+  if (hold.split === undefined && p.split !== 'none' && (['cracked', 'mossy', 'starry'].includes(p.weather) || ['leaves', 'scales', 'lamellar', 'crystal', 'hex', 'fur', 'rock'].includes(p.stuff) && !['middle', 'halves', 'fade'].includes(p.split))) p.split = 'none';
+  if (hold.edge === undefined && p.edge === 'none' && (['leaves', 'fur', 'rock', 'scales'].includes(p.stuff) || ['camo', 'tiger', 'spots'].includes(p.split))) p.edge = 'plain';
+  if (p.weather === 'mossy' && hold.weather === undefined && ['pink', 'orange'].includes(p.color)) p.weather = 'none';
+  // the trim must show on what it lies on
+  if (hold.metal === undefined && apart(p.metal, p.color) < .16) set('metal', ['gold', 'silver', 'iron', 'copper', 'bone'].find(k => apart(k, p.color) > .22) || 'gold');
+  return clean(p);
+}
+export const themeOf = seed => seed;
