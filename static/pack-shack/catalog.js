@@ -10,13 +10,13 @@
      ?make              the maker, on what was being made last
      ?q= &tag= &style= &color= &sort=   what the catalog is narrowed down to. It goes along to the maker, so Back and "Pick another" find it again
      #diamond_sword     My pack's pencil: the maker, on that thing, if it is in the pack
-     #K7QX2-armor       a link to one exact shield, armor, trim or wand: the maker, on that one
+     #K7QX2-armor       a link to one exact shield, armor, trim, wand or headpiece: the maker, on that one
    Anything else in the address (like ?skin=1) goes along from page to page. */
 (function () {
   'use strict';
   var box = document.getElementById('catalog'); if (!box) return;
   var $$ = function (s, r) { return [].slice.call((r || box).querySelectorAll(s)); }, html = document.documentElement, on = false, SEEN = 'grug.packshack.picked.v1';
-  var KEYS = { tools: 'grug.packshack.tools.v1', shields: 'grug.packshack.shields.v1', armor: 'grug.packshack.armor.v1', wands: 'grug.packshack.wands.v1', paintings: 'grug.packshack.paintings.v1', pets: 'grug.packshack.pets.v1', 'wolf-armor': 'grug.packshack.pets.v1' };
+  var KEYS = { tools: 'grug.packshack.tools.v1', shields: 'grug.packshack.shields.v1', armor: 'grug.packshack.armor.v1', wands: 'grug.packshack.wands.v1', headpieces: 'grug.packshack.headpieces.v1', paintings: 'grug.packshack.paintings.v1', pets: 'grug.packshack.pets.v1', 'wolf-armor': 'grug.packshack.pets.v1' };
   var COATS = ['ashen', 'black', 'chestnut', 'rusty', 'snowy', 'spotted', 'striped', 'woods'];   // the wolves after the main one, in the maker's order
 
   function rest() { return location.search.slice(1).split('&').filter(function (p) { return p && !/^(start|make)(=|$)/.test(p); }); }   // what goes along
@@ -56,13 +56,13 @@
     return o;
   }
   function armor(id, o) { o.saved = o.saved || {}; o.plate = id; o.saved.armor = false; o.code = o.code || 'tiger.orange.classic.gold.21'; return o; }
-  function shields(id, o) { o.start = id; o.item = null; return o; }   // the maker has the finished designs itself. The wands' too
+  function shields(id, o) { o.start = id; o.item = null; return o; }   // the maker has the finished designs itself. The wands' and the headpieces' too
   function worn(id, o, tile) { o.start = id; o.as = tile.closest('[data-list]').dataset.list === 'trims' ? 'trim' : 'armor'; return o; }   // the same: an armor, or a trim
   function myself() { try { return !!localStorage.getItem('grug.myavatar.v1'); } catch (e) { return false; } }   // the skin converter kept the visitor's Roblox character (src/minecraft/painting-maker/page/me.js)
   function paintings(id, o) { return { start: id, density: o.density, back: o.back, view: 'wall', wall: o.wall, locks: o.locks }; }   // and the paintings
   function start(maker, id, items) {
     var tile = $$('[data-pick]').filter(function (a) { return a.dataset.pick === id; })[0]; if (!tile && !(maker === 'paintings' && id === 'me' && myself())) return false;   // only what is on the page
-    var o = (maker === 'tools' ? tools : maker === 'shields' || maker === 'wands' ? shields : maker === 'armor' ? worn : maker === 'paintings' ? paintings : maker === 'pets' ? pets : armor)(id, saved(maker) || {}, tile, items); if (!o) return false;
+    var o = (maker === 'tools' ? tools : /^(shields|wands|headpieces)$/.test(maker) ? shields : maker === 'armor' ? worn : maker === 'paintings' ? paintings : maker === 'pets' ? pets : armor)(id, saved(maker) || {}, tile, items); if (!o) return false;
     try { localStorage.setItem(KEYS[maker], JSON.stringify(o)); } catch (e) { return false; }
     return true;
   }
@@ -76,6 +76,7 @@
     else if (maker === 'shields' && (/-(minecraft|shape)$/.test(h) || $$('[data-pick]').some(function (a) { return a.dataset.pick === h; }))) { go('make', '#' + h); on = true; }   // a link to one exact shield (src/minecraft/shield-maker/page/links.js)
     else if (maker === 'armor' && /-(armor|trim)$/.test(h)) { go('make', '#' + h); on = true; }   // the same, for armor (src/minecraft/armor-maker/page/links.js)
     else if (maker === 'wands' && /-wand$/.test(h)) { go('make', '#' + h); on = true; }   // and for wands (src/minecraft/wand-maker/page/links.js)
+    else if (maker === 'headpieces' && /-headpiece$/.test(h)) { go('make', '#' + h); on = true; }   // and for headpieces (src/minecraft/headpiece-maker/page/links.js)
     else if (q.has('make')) { if (kept) on = true; else go(''); }
     if (!on) show(h);
     html.classList.toggle('ps-making', on);
@@ -86,7 +87,7 @@
   var ahead = false;
   function fetchAhead(maker) {   // the maker's script comes in while people look around, so a pick opens faster
     if (ahead || (navigator.connection && navigator.connection.saveData)) return; ahead = true;
-    window.addEventListener('load', function () { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = '/static/pack-shack/' + (/^(tools|shields|armor|wands|paintings)$/.test(maker) ? maker : 'pets') + '/maker.js'; document.head.appendChild(l); });
+    window.addEventListener('load', function () { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = '/static/pack-shack/' + (/^(tools|shields|armor|wands|headpieces|paintings)$/.test(maker) ? maker : 'pets') + '/maker.js'; document.head.appendChild(l); });
   }
 
   /* ===== the store: filters, tags, search and sorting. Laid out like the asset studio's ===== */
@@ -149,7 +150,7 @@
     function picture(d, then) { var c = document.createElement('canvas'); c.width = d.w; c.height = d.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.px.buffer), d.w, d.h), 0, 0); c.toBlob(function (b) { then(URL.createObjectURL(b)); }, 'image/webp', .9); }
     function card(d, pic) {
       var a = document.createElement('a'), name = function (f, v) { var b = v && list.querySelector('[data-filter="' + f + '"][data-value="' + v + '"]'); return b ? label(b) : ''; }, at = tone(d.hex, d.id, last); last = last.concat(at).slice(-3);
-      a.className = 'ps-pick is-new'; a.href = query('make') + '#' + d.id + ({ trims: '-trim', wands: '-wand' }[list.dataset.list] || '-armor'); a._pic = pic;
+      a.className = 'ps-pick is-new'; a.href = query('make') + '#' + d.id + ({ trims: '-trim', wands: '-wand', headpieces: '-headpiece' }[list.dataset.list] || '-armor'); a._pic = pic;
       a.innerHTML = '<span class="ps-pic"><img alt="" width="400" height="320"></span><b></b><small></small><small></small>'; a.children[1].textContent = d.name; a.children[2].textContent = name('style', d.tags[0]); a.children[3].textContent = name('type', d.g);
       var s = a.firstElementChild.style; s.setProperty('--c', CARDS[at]); a.querySelector('img').src = pic; end.parentNode.insertBefore(a, end);
     }

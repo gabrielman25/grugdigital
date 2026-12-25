@@ -92,6 +92,11 @@ var CATS = [
     { id: 'armor', slug: 'armor', name: 'Armor', by: 'armor and armor trims', act: ['Make armor', '23 kinds, and your own armor trims'], icon: ['armor_chestplate'], ready: true, pic: ['armor.webp', 1120, 620, 'Three players in armor: a samurai, a duke in a crown and a space marine'], editor: '/static/pack-shack/armor/', editions: ['java'], slot: ARMOR_SLOT, pieces: [['armor', 'Armor', 'armor_chestplate', 'Armor'], ['trim', 'Trim', 'magic_wand', 'Armor trim']] },
     { id: 'pumpkin', slug: 'pumpkin-view', name: 'Carved pumpkin view', icon: ['sprout', 'eye'], pieces: [['view', 'View', 'eye', 'Pumpkin view']] }] },
 
+  // a door of its own beside Armor. The game has one carved pumpkin to wear, so a pack holds one headpiece: headpieces/carved_pumpkin. Right from 1.20 on, and shapes of our own (src/minecraft/headpiece-maker/).
+  // It also clears the pumpkin's view, so a "Carved pumpkin view" maker (above, hidden) would write the same file
+  { id: 'headpiece', slug: 'headpieces', name: 'Headpieces', by: 'your own carved pumpkin', accent: 'orange', icon: ['armor_helmet'], pattern: 'diamond', makers: [
+    { id: 'headpieces', slug: 'headpiece-maker', name: 'Headpieces', by: 'your own carved pumpkin', act: ['Make a headpiece', 'you wear it as a carved pumpkin'], icon: ['armor_helmet'], ready: true, pic: ['headpieces.webp', 1120, 620, 'A purple wizard hat, a space helmet, a green dragon, a red samurai helmet and a crown'], editor: '/static/pack-shack/headpieces/', editions: ['java'], slot: function (id) { return id === 'carved_pumpkin' ? { t: ['headpiece'], by: 'Carved pumpkin' } : null; }, pieces: [['headpiece', 'Headpiece', 'armor_helmet', 'Headpiece']] }] },
+
   { id: 'animals', slug: 'animals', name: 'Animals', act: ['Make a pet', '26 animals, cats and wolf armor'], by: 'pets, cats and wolf armor', accent: 'teal', icon: ['paw_print'], pattern: 'voronoi', pic: ['animals.webp', 1000, 620, 'A fox, a panda, a tiger and a pink axolotl'], makers: [
     // pets and wolf armor are one editor (src/minecraft/pet-maker/). They are pictures on the game's own shapes, so there are no game files of them.
     // first: when this one is taken out, the next animal takes its place

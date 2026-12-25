@@ -15513,5 +15513,4966 @@
     "hex": "#f9620e"
    }
   ]
+ },
+ "headpieces": {
+  "groups": [
+   [
+    "helm",
+    "Helmets"
+   ],
+   [
+    "soldier",
+    "Modern soldiers"
+   ],
+   [
+    "marine",
+    "Space marines"
+   ],
+   [
+    "beast",
+    "Beasts"
+   ],
+   [
+    "hat",
+    "Hats and crowns"
+   ],
+   [
+    "mask",
+    "Masks"
+   ],
+   [
+    "machine",
+    "Machines"
+   ],
+   [
+    "fun",
+    "Just for fun"
+   ]
+  ],
+  "styles": [
+   [
+    "plates",
+    "Metal"
+   ],
+   [
+    "gilded",
+    "Gold and silver"
+   ],
+   [
+    "painted",
+    "Painted"
+   ],
+   [
+    "cloth",
+    "Cloth"
+   ],
+   [
+    "leather",
+    "Leather"
+   ],
+   [
+    "hide",
+    "Scales and fur"
+   ],
+   [
+    "bone",
+    "Bone"
+   ],
+   [
+    "camo",
+    "Camouflage"
+   ],
+   [
+    "stone",
+    "Stone"
+   ],
+   [
+    "wood",
+    "Wood and leaves"
+   ]
+  ],
+  "suggest": [
+   "dragon",
+   "samurai-helmet",
+   "space-helmet",
+   "crown",
+   "skull",
+   "wizard-hat",
+   "knights-visor",
+   "cat"
+  ],
+  "items": [
+   {
+    "id": "redplume",
+    "name": "Red Plume",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "great-helm",
+     "feathers"
+    ],
+    "colors": [
+     "gray",
+     "red"
+    ],
+    "hex": "#8c99a7"
+   },
+   {
+    "id": "nightwatch",
+    "name": "Night Watch",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "great-helm",
+     "horns"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#6a6863"
+   },
+   {
+    "id": "hornedjarl",
+    "name": "Horned Jarl",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "viking-helmet",
+     "horns"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#8c99a7"
+   },
+   {
+    "id": "ramlord",
+    "name": "Ram Lord",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "viking-helmet",
+     "horns"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#7c7f8b"
+   },
+   {
+    "id": "hero",
+    "name": "Bronze Hero",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "bronze-helmet",
+     "crest"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#b98a3b"
+   },
+   {
+    "id": "falcon",
+    "name": "Falcon Knight",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "knights-visor",
+     "wings"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#7082a7"
+   },
+   {
+    "id": "jouster",
+    "name": "Jouster",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "knights-visor",
+     "feathers"
+    ],
+    "colors": [
+     "gray",
+     "purple"
+    ],
+    "hex": "#a6b4be"
+   },
+   {
+    "id": "shogun",
+    "name": "Shogun",
+    "g": "helm",
+    "tags": [
+     "painted",
+     "samurai-helmet"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "stormlord",
+    "name": "Storm Lord",
+    "g": "helm",
+    "tags": [
+     "painted",
+     "samurai-helmet"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2c81dc"
+   },
+   {
+    "id": "emeralddragon",
+    "name": "Emerald Dragon",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "dragon",
+     "horns"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2c8b39"
+   },
+   {
+    "id": "emberdragon",
+    "name": "Ember Dragon",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "dragon",
+     "horns"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#564f6b"
+   },
+   {
+    "id": "graywolf",
+    "name": "Gray Wolf",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "beast-hood",
+     "wolf"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#84868e"
+   },
+   {
+    "id": "lionheart",
+    "name": "Lionheart",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "beast-hood",
+     "lion"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#d48d32"
+   },
+   {
+    "id": "druid",
+    "name": "Druid Skull",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "skull",
+     "antlers"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#e2d8be"
+   },
+   {
+    "id": "bonefire",
+    "name": "Bone Fire",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "skull",
+     "horns",
+     "flames"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#e2d8be"
+   },
+   {
+    "id": "stargazer",
+    "name": "Stargazer",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "wizard-hat"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8d50aa"
+   },
+   {
+    "id": "oldwitch",
+    "name": "Old Witch",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "wizard-hat"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#514a53"
+   },
+   {
+    "id": "king",
+    "name": "Old King",
+    "g": "hat",
+    "tags": [
+     "gilded",
+     "crown"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#c6a84b"
+   },
+   {
+    "id": "icequeen",
+    "name": "Ice Queen",
+    "g": "hat",
+    "tags": [
+     "gilded",
+     "crown"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#afb8c3"
+   },
+   {
+    "id": "saint",
+    "name": "Sun Halo",
+    "g": "hat",
+    "tags": [
+     "gilded",
+     "crown"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#c6a84b"
+   },
+   {
+    "id": "captain",
+    "name": "Captain",
+    "g": "hat",
+    "tags": [
+     "leather",
+     "pirate-hat"
+    ],
+    "colors": [
+     "brown"
+    ],
+    "hex": "#8a5a29"
+   },
+   {
+    "id": "inventor",
+    "name": "Inventor",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "top-hat"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#514a53"
+   },
+   {
+    "id": "toadstool",
+    "name": "Toadstool",
+    "g": "fun",
+    "tags": [
+     "painted",
+     "mushroom"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "jester",
+    "name": "Jester",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "jester"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8d50aa"
+   },
+   {
+    "id": "wanderer",
+    "name": "Wanderer",
+    "g": "hat",
+    "tags": [
+     "painted",
+     "straw-hat"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "oni",
+    "name": "Red Demon",
+    "g": "mask",
+    "tags": [
+     "painted",
+     "demon-mask",
+     "horns"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "seademon",
+    "name": "Sea Demon",
+    "g": "mask",
+    "tags": [
+     "painted",
+     "demon-mask",
+     "horns"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#1a9485"
+   },
+   {
+    "id": "kitsune",
+    "name": "White Fox",
+    "g": "mask",
+    "tags": [
+     "painted",
+     "fox-mask"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "doctor",
+    "name": "Plague Doctor",
+    "g": "mask",
+    "tags": [
+     "leather",
+     "plague-doctor"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#4f484f"
+   },
+   {
+    "id": "deepdiver",
+    "name": "Deep Diver",
+    "g": "machine",
+    "tags": [
+     "plates",
+     "diving-helmet"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#b98a3b"
+   },
+   {
+    "id": "orbit",
+    "name": "Orbit",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "space-helmet"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#e97e10"
+   },
+   {
+    "id": "neon",
+    "name": "Neon",
+    "g": "machine",
+    "tags": [
+     "plates",
+     "cyber-helmet"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#6a6863"
+   },
+   {
+    "id": "tinbot",
+    "name": "Tin Bot",
+    "g": "machine",
+    "tags": [
+     "plates",
+     "robot"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#8c99a7"
+   },
+   {
+    "id": "firebull",
+    "name": "Fire Bull",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "great-helm",
+     "horns",
+     "flames"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#a6b4be"
+   },
+   {
+    "id": "violetplume",
+    "name": "Violet Plume",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "great-helm",
+     "feathers"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8961ac"
+   },
+   {
+    "id": "frostwing",
+    "name": "Frostwing",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "great-helm",
+     "wings",
+     "spikes"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#7abed2"
+   },
+   {
+    "id": "crystalguard",
+    "name": "Crystal Guard",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "great-helm",
+     "wings",
+     "crystals"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#6a6863"
+   },
+   {
+    "id": "witchfire",
+    "name": "Witchfire",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "great-helm",
+     "horns",
+     "flames"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#7c7f8b"
+   },
+   {
+    "id": "goldenram",
+    "name": "Golden Ram",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "knights-visor",
+     "horns",
+     "feathers"
+    ],
+    "colors": [
+     "yellow",
+     "white"
+    ],
+    "hex": "#b98a3b"
+   },
+   {
+    "id": "lilacfalcon",
+    "name": "Lilac Falcon",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "knights-visor",
+     "wings"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#a6b4be"
+   },
+   {
+    "id": "darkrider",
+    "name": "Dark Rider",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "knights-visor",
+     "crest"
+    ],
+    "colors": [
+     "gray",
+     "black"
+    ],
+    "hex": "#6a6863"
+   },
+   {
+    "id": "ramofthenorth",
+    "name": "Ram of the North",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "viking-helmet",
+     "horns",
+     "feathers"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8961ac"
+   },
+   {
+    "id": "nightstag",
+    "name": "Night Stag",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "viking-helmet",
+     "antlers"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#6a6863"
+   },
+   {
+    "id": "violetwings",
+    "name": "Violet Wings",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "viking-helmet",
+     "wings"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8961ac"
+   },
+   {
+    "id": "roseraider",
+    "name": "Rose Raider",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "viking-helmet",
+     "horns",
+     "feathers"
+    ],
+    "colors": [
+     "gray",
+     "pink"
+    ],
+    "hex": "#a6b4be"
+   },
+   {
+    "id": "skyrider",
+    "name": "Sky Rider",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "viking-helmet",
+     "wings"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#7082a7"
+   },
+   {
+    "id": "crimsonguard",
+    "name": "Crimson Guard",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "bronze-helmet",
+     "crest"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ae4e49"
+   },
+   {
+    "id": "goldenwing",
+    "name": "Golden Wing",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "bronze-helmet",
+     "wings"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#cdb04e"
+   },
+   {
+    "id": "frostsun",
+    "name": "Frost Sun",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "bronze-helmet",
+     "wings"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#7abed2"
+   },
+   {
+    "id": "jadeplume",
+    "name": "Jade Plume",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "bronze-helmet",
+     "feathers"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#5d9f6d"
+   },
+   {
+    "id": "forestwarlord",
+    "name": "Forest Warlord",
+    "g": "helm",
+    "tags": [
+     "painted",
+     "samurai-helmet",
+     "antlers"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#53933e"
+   },
+   {
+    "id": "cherryblossom",
+    "name": "Cherry Blossom",
+    "g": "helm",
+    "tags": [
+     "painted",
+     "samurai-helmet",
+     "spikes"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#dd6486"
+   },
+   {
+    "id": "ironbull",
+    "name": "Iron Bull",
+    "g": "helm",
+    "tags": [
+     "painted",
+     "samurai-helmet",
+     "horns",
+     "spikes"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "goldengeneral",
+    "name": "Golden General",
+    "g": "helm",
+    "tags": [
+     "painted",
+     "samurai-helmet",
+     "horns"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#dbb329"
+   },
+   {
+    "id": "frostarena",
+    "name": "Frost Arena",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "arena-helmet",
+     "wings"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#7abed2"
+   },
+   {
+    "id": "nightbull",
+    "name": "Night Bull",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "arena-helmet",
+     "horns",
+     "crest"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#6a6863"
+   },
+   {
+    "id": "greenchampion",
+    "name": "Green Champion",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "arena-helmet",
+     "horns",
+     "crest"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#5d9f6d"
+   },
+   {
+    "id": "bluecrest",
+    "name": "Blue Crest",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "arena-helmet",
+     "horns",
+     "crest"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#7abed2"
+   },
+   {
+    "id": "bluecohort",
+    "name": "Blue Cohort",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "legion-helmet"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#8c99a7"
+   },
+   {
+    "id": "triumph",
+    "name": "Triumph",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "legion-helmet"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#8c99a7"
+   },
+   {
+    "id": "greenstandard",
+    "name": "Green Standard",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "legion-helmet"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#7c7f8b"
+   },
+   {
+    "id": "redstandard",
+    "name": "Red Standard",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "legion-helmet"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#8c99a7"
+   },
+   {
+    "id": "riverlancer",
+    "name": "River Lancer",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "turban-helmet"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#8c99a7"
+   },
+   {
+    "id": "whitelancer",
+    "name": "White Lancer",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "turban-helmet"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#7abed2"
+   },
+   {
+    "id": "midnightlancer",
+    "name": "Midnight Lancer",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "turban-helmet"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#6a6863"
+   },
+   {
+    "id": "redlancer",
+    "name": "Red Lancer",
+    "g": "helm",
+    "tags": [
+     "plates",
+     "turban-helmet"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#8c99a7"
+   },
+   {
+    "id": "frostdragon",
+    "name": "Frost Dragon",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "dragon",
+     "horns"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#7ec4dc"
+   },
+   {
+    "id": "tidedragon",
+    "name": "Tide Dragon",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "dragon",
+     "antlers"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#008f86"
+   },
+   {
+    "id": "crimsonwyrm",
+    "name": "Crimson Wyrm",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "dragon",
+     "fins"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#c53318"
+   },
+   {
+    "id": "nightdragon",
+    "name": "Night Dragon",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "dragon",
+     "horns"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#564f6b"
+   },
+   {
+    "id": "sanddragon",
+    "name": "Sand Dragon",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "dragon",
+     "horns"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#ccae6f"
+   },
+   {
+    "id": "redfox",
+    "name": "Red Fox",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "beast-hood",
+     "wolf"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#d16110"
+   },
+   {
+    "id": "wildboar",
+    "name": "Wild Boar",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "beast-hood",
+     "boar"
+    ],
+    "colors": [
+     "brown"
+    ],
+    "hex": "#936435"
+   },
+   {
+    "id": "graybear",
+    "name": "Gray Bear",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "beast-hood",
+     "bear"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#84868e"
+   },
+   {
+    "id": "snowwolf",
+    "name": "Snow Wolf",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "beast-hood",
+     "wolf"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#d7d6d6"
+   },
+   {
+    "id": "blackbear",
+    "name": "Black Bear",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "beast-hood",
+     "bear"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#4c464d"
+   },
+   {
+    "id": "violetbones",
+    "name": "Violet Bones",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "skull",
+     "horns",
+     "crystals"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#e2d8be"
+   },
+   {
+    "id": "goldenantlers",
+    "name": "Golden Antlers",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "skull",
+     "antlers"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#e2d8be"
+   },
+   {
+    "id": "ghostram",
+    "name": "Ghost Ram",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "skull",
+     "horns",
+     "flames"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#e2d8be"
+   },
+   {
+    "id": "goldenskull",
+    "name": "Golden Skull",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "skull",
+     "horns"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#e2d8be"
+   },
+   {
+    "id": "whiteeagle",
+    "name": "White Eagle",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "bird-hood",
+     "eagle"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#6e8495"
+   },
+   {
+    "id": "lemonparrot",
+    "name": "Lemon Parrot",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "bird-hood",
+     "parrot"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#ecd04c"
+   },
+   {
+    "id": "raven",
+    "name": "Raven",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "bird-hood",
+     "raven"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#564f6b"
+   },
+   {
+    "id": "rustowl",
+    "name": "Rust Owl",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "bird-hood",
+     "owl"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#d16110"
+   },
+   {
+    "id": "whiteparrot",
+    "name": "White Parrot",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "bird-hood",
+     "parrot"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#d7d6d6"
+   },
+   {
+    "id": "redparrot",
+    "name": "Red Parrot",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "bird-hood",
+     "parrot"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#c53318"
+   },
+   {
+    "id": "snowyowl",
+    "name": "Snowy Owl",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "bird-hood",
+     "owl"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#d7d6d6"
+   },
+   {
+    "id": "grayshark",
+    "name": "Gray Shark",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "shark"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#6e8495"
+   },
+   {
+    "id": "hammerhead",
+    "name": "Hammerhead",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "shark"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f73b5"
+   },
+   {
+    "id": "lagoonshark",
+    "name": "Lagoon Shark",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "shark"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#008f86"
+   },
+   {
+    "id": "tigershark",
+    "name": "Tiger Shark",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "shark"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#d48d32"
+   },
+   {
+    "id": "pinkoctopus",
+    "name": "Pink Octopus",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "octopus"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#fbaaae"
+   },
+   {
+    "id": "kelpoctopus",
+    "name": "Kelp Octopus",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "octopus"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2c8b39"
+   },
+   {
+    "id": "midnightoctopus",
+    "name": "Midnight Octopus",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "octopus"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#564f6b"
+   },
+   {
+    "id": "coraloctopus",
+    "name": "Coral Octopus",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "octopus"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#f76335"
+   },
+   {
+    "id": "violetoctopus",
+    "name": "Violet Octopus",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "octopus"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8a50b6"
+   },
+   {
+    "id": "glowingfrill",
+    "name": "Glowing Frill",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "three-horns"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8a50b6"
+   },
+   {
+    "id": "slatethreehorn",
+    "name": "Slate Threehorn",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "three-horns"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#6e8495"
+   },
+   {
+    "id": "rustythreehorn",
+    "name": "Rusty Threehorn",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "three-horns"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#b8812d"
+   },
+   {
+    "id": "junglethreehorn",
+    "name": "Jungle Threehorn",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "three-horns"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2c8b39"
+   },
+   {
+    "id": "bluerhinobeetle",
+    "name": "Blue Rhino Beetle",
+    "g": "beast",
+    "tags": [
+     "painted",
+     "beetle",
+     "rhino"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2c81dc"
+   },
+   {
+    "id": "ladybug",
+    "name": "Ladybug",
+    "g": "beast",
+    "tags": [
+     "painted",
+     "beetle",
+     "ladybug"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "redstagbeetle",
+    "name": "Red Stag Beetle",
+    "g": "beast",
+    "tags": [
+     "painted",
+     "beetle",
+     "stag"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "greenrhinobeetle",
+    "name": "Green Rhino Beetle",
+    "g": "beast",
+    "tags": [
+     "painted",
+     "beetle",
+     "rhino"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#53933e"
+   },
+   {
+    "id": "redcrab",
+    "name": "Red Crab",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "crab"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#c53318"
+   },
+   {
+    "id": "bluecrab",
+    "name": "Blue Crab",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "crab"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f73b5"
+   },
+   {
+    "id": "hermitcrab",
+    "name": "Hermit Crab",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "crab"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#c53318"
+   },
+   {
+    "id": "violetcrab",
+    "name": "Violet Crab",
+    "g": "beast",
+    "tags": [
+     "hide",
+     "crab"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8a50b6"
+   },
+   {
+    "id": "antlermage",
+    "name": "Antler Mage",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "wizard-hat",
+     "antlers"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8d50aa"
+   },
+   {
+    "id": "patchedgreen",
+    "name": "Patched Green",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "wizard-hat",
+     "horns"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#5f8c48"
+   },
+   {
+    "id": "wintermage",
+    "name": "Winter Mage",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "wizard-hat",
+     "horns"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#dcd7c9"
+   },
+   {
+    "id": "tallviolet",
+    "name": "Tall Violet",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "wizard-hat",
+     "antlers"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8d50aa"
+   },
+   {
+    "id": "ambercrown",
+    "name": "Amber Crown",
+    "g": "hat",
+    "tags": [
+     "gilded",
+     "crown",
+     "flames"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#c6a84b"
+   },
+   {
+    "id": "rosethorn",
+    "name": "Rose Thorn",
+    "g": "hat",
+    "tags": [
+     "gilded",
+     "crown",
+     "horns",
+     "flames"
+    ],
+    "colors": [
+     "brown"
+    ],
+    "hex": "#d99983"
+   },
+   {
+    "id": "sapphirecrown",
+    "name": "Sapphire Crown",
+    "g": "hat",
+    "tags": [
+     "gilded",
+     "crown",
+     "crystals"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#c6a84b"
+   },
+   {
+    "id": "wingedcrown",
+    "name": "Winged Crown",
+    "g": "hat",
+    "tags": [
+     "gilded",
+     "crown",
+     "wings"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#afb8c3"
+   },
+   {
+    "id": "silverking",
+    "name": "Silver King",
+    "g": "hat",
+    "tags": [
+     "gilded",
+     "crown"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#afb8c3"
+   },
+   {
+    "id": "blackflag",
+    "name": "Black Flag",
+    "g": "hat",
+    "tags": [
+     "leather",
+     "pirate-hat"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#4f484f"
+   },
+   {
+    "id": "ghostcaptain",
+    "name": "Ghost Captain",
+    "g": "hat",
+    "tags": [
+     "leather",
+     "pirate-hat"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#c6bda5"
+   },
+   {
+    "id": "violetcorsair",
+    "name": "Violet Corsair",
+    "g": "hat",
+    "tags": [
+     "leather",
+     "pirate-hat"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#7e528d"
+   },
+   {
+    "id": "bluefeather",
+    "name": "Blue Feather",
+    "g": "hat",
+    "tags": [
+     "leather",
+     "pirate-hat"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#4f484f"
+   },
+   {
+    "id": "nightexpress",
+    "name": "Night Express",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "top-hat"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#514a53"
+   },
+   {
+    "id": "redconductor",
+    "name": "Red Conductor",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "top-hat"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#d33d26"
+   },
+   {
+    "id": "tallblue",
+    "name": "Tall Blue",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "top-hat"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#3e7bca"
+   },
+   {
+    "id": "clockmaker",
+    "name": "Clockmaker",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "top-hat"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#d33d26"
+   },
+   {
+    "id": "redveil",
+    "name": "Red Veil",
+    "g": "hat",
+    "tags": [
+     "painted",
+     "straw-hat"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#dbb329"
+   },
+   {
+    "id": "lilacveil",
+    "name": "Lilac Veil",
+    "g": "hat",
+    "tags": [
+     "painted",
+     "straw-hat"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#b381cf"
+   },
+   {
+    "id": "springrain",
+    "name": "Spring Rain",
+    "g": "hat",
+    "tags": [
+     "painted",
+     "straw-hat"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#dd6486"
+   },
+   {
+    "id": "whiterain",
+    "name": "White Rain",
+    "g": "hat",
+    "tags": [
+     "painted",
+     "straw-hat"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#cbc9c0"
+   },
+   {
+    "id": "redjack",
+    "name": "Red Jack",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "jester"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#d33d26"
+   },
+   {
+    "id": "sugarjester",
+    "name": "Sugar Jester",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "jester"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#f494a6"
+   },
+   {
+    "id": "royalfool",
+    "name": "Royal Fool",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "jester"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#3e7bca"
+   },
+   {
+    "id": "poisonjester",
+    "name": "Poison Jester",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "jester"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#5f8c48"
+   },
+   {
+    "id": "bluepharaoh",
+    "name": "Blue Pharaoh",
+    "g": "hat",
+    "tags": [
+     "gilded",
+     "pharaoh"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#c6a84b"
+   },
+   {
+    "id": "violetpharaoh",
+    "name": "Violet Pharaoh",
+    "g": "hat",
+    "tags": [
+     "gilded",
+     "pharaoh"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#c6a84b"
+   },
+   {
+    "id": "silverpharaoh",
+    "name": "Silver Pharaoh",
+    "g": "hat",
+    "tags": [
+     "gilded",
+     "pharaoh"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#afb8c3"
+   },
+   {
+    "id": "redpharaoh",
+    "name": "Red Pharaoh",
+    "g": "hat",
+    "tags": [
+     "gilded",
+     "pharaoh"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#c6a84b"
+   },
+   {
+    "id": "dustrider",
+    "name": "Dust Rider",
+    "g": "hat",
+    "tags": [
+     "leather",
+     "wide-hat"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#b5803c"
+   },
+   {
+    "id": "strawrider",
+    "name": "Straw Rider",
+    "g": "hat",
+    "tags": [
+     "leather",
+     "wide-hat"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#4f484f"
+   },
+   {
+    "id": "redbandit",
+    "name": "Red Bandit",
+    "g": "hat",
+    "tags": [
+     "leather",
+     "wide-hat"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#b3310f"
+   },
+   {
+    "id": "violetsheriff",
+    "name": "Violet Sheriff",
+    "g": "hat",
+    "tags": [
+     "leather",
+     "wide-hat"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#7e528d"
+   },
+   {
+    "id": "blackhat",
+    "name": "Black Hat",
+    "g": "hat",
+    "tags": [
+     "leather",
+     "wide-hat"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#4f484f"
+   },
+   {
+    "id": "snowcap",
+    "name": "Snow Cap",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "long-cap"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#dcd7c9"
+   },
+   {
+    "id": "bluedots",
+    "name": "Blue Dots",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "long-cap"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#3e7bca"
+   },
+   {
+    "id": "warmorange",
+    "name": "Warm Orange",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "long-cap"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#e38233"
+   },
+   {
+    "id": "stripedcap",
+    "name": "Striped Cap",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "long-cap"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#d33d26"
+   },
+   {
+    "id": "wintergift",
+    "name": "Winter Gift",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "long-cap"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#d33d26"
+   },
+   {
+    "id": "workshopelf",
+    "name": "Workshop Elf",
+    "g": "hat",
+    "tags": [
+     "cloth",
+     "long-cap"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#5f8c48"
+   },
+   {
+    "id": "meadow",
+    "name": "Meadow",
+    "g": "hat",
+    "tags": [
+     "wood",
+     "wreath"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2c8b39"
+   },
+   {
+    "id": "lilacwreath",
+    "name": "Lilac Wreath",
+    "g": "hat",
+    "tags": [
+     "wood",
+     "wreath"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#fbaaae"
+   },
+   {
+    "id": "roseandsky",
+    "name": "Rose and Sky",
+    "g": "hat",
+    "tags": [
+     "wood",
+     "wreath"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#fbaaae"
+   },
+   {
+    "id": "stagwreath",
+    "name": "Stag Wreath",
+    "g": "hat",
+    "tags": [
+     "wood",
+     "wreath",
+     "antlers"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2c8b39"
+   },
+   {
+    "id": "autumnwreath",
+    "name": "Autumn Wreath",
+    "g": "hat",
+    "tags": [
+     "wood",
+     "wreath"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#f76335"
+   },
+   {
+    "id": "tealdemon",
+    "name": "Teal Demon",
+    "g": "mask",
+    "tags": [
+     "painted",
+     "demon-mask",
+     "horns"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#1a9485"
+   },
+   {
+    "id": "goldendemon",
+    "name": "Golden Demon",
+    "g": "mask",
+    "tags": [
+     "painted",
+     "demon-mask",
+     "horns"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#dbb329"
+   },
+   {
+    "id": "laughinggold",
+    "name": "Laughing Gold",
+    "g": "mask",
+    "tags": [
+     "painted",
+     "demon-mask",
+     "horns"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#dbb329"
+   },
+   {
+    "id": "violetdemon",
+    "name": "Violet Demon",
+    "g": "mask",
+    "tags": [
+     "painted",
+     "demon-mask",
+     "horns"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#b381cf"
+   },
+   {
+    "id": "antlerfox",
+    "name": "Antler Fox",
+    "g": "mask",
+    "tags": [
+     "painted",
+     "fox-mask",
+     "antlers"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#e97e10"
+   },
+   {
+    "id": "moonfox",
+    "name": "Moon Fox",
+    "g": "mask",
+    "tags": [
+     "painted",
+     "fox-mask"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#1a9485"
+   },
+   {
+    "id": "nightfox",
+    "name": "Night Fox",
+    "g": "mask",
+    "tags": [
+     "painted",
+     "fox-mask",
+     "antlers"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#e97e10"
+   },
+   {
+    "id": "jadefox",
+    "name": "Jade Fox",
+    "g": "mask",
+    "tags": [
+     "painted",
+     "fox-mask"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#1a9485"
+   },
+   {
+    "id": "whitecoat",
+    "name": "White Coat",
+    "g": "mask",
+    "tags": [
+     "leather",
+     "plague-doctor"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#c6bda5"
+   },
+   {
+    "id": "greendoctor",
+    "name": "Green Doctor",
+    "g": "mask",
+    "tags": [
+     "leather",
+     "plague-doctor"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#4f484f"
+   },
+   {
+    "id": "reddoctor",
+    "name": "Red Doctor",
+    "g": "mask",
+    "tags": [
+     "leather",
+     "plague-doctor"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#87332a"
+   },
+   {
+    "id": "bluebeak",
+    "name": "Blue Beak",
+    "g": "mask",
+    "tags": [
+     "leather",
+     "plague-doctor"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#c6bda5"
+   },
+   {
+    "id": "bonehood",
+    "name": "Bone Hood",
+    "g": "mask",
+    "tags": [
+     "cloth",
+     "dark-hood",
+     "antlers"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#514a53"
+   },
+   {
+    "id": "gravegreen",
+    "name": "Grave Green",
+    "g": "mask",
+    "tags": [
+     "cloth",
+     "dark-hood"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#5f8c48"
+   },
+   {
+    "id": "whiteghost",
+    "name": "White Ghost",
+    "g": "mask",
+    "tags": [
+     "cloth",
+     "dark-hood"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#dcd7c9"
+   },
+   {
+    "id": "greenwatcher",
+    "name": "Green Watcher",
+    "g": "mask",
+    "tags": [
+     "cloth",
+     "dark-hood"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#5f8c48"
+   },
+   {
+    "id": "redhood",
+    "name": "Red Hood",
+    "g": "mask",
+    "tags": [
+     "cloth",
+     "dark-hood"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#d33d26"
+   },
+   {
+    "id": "hornedreaper",
+    "name": "Horned Reaper",
+    "g": "mask",
+    "tags": [
+     "cloth",
+     "dark-hood",
+     "horns"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#514a53"
+   },
+   {
+    "id": "emberstone",
+    "name": "Ember Stone",
+    "g": "mask",
+    "tags": [
+     "stone",
+     "stone-head"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#788762"
+   },
+   {
+    "id": "hornedstone",
+    "name": "Horned Stone",
+    "g": "mask",
+    "tags": [
+     "stone",
+     "stone-head",
+     "horns"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#8f8c8d"
+   },
+   {
+    "id": "lavastone",
+    "name": "Lava Stone",
+    "g": "mask",
+    "tags": [
+     "stone",
+     "stone-head"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#60666e"
+   },
+   {
+    "id": "violetstone",
+    "name": "Violet Stone",
+    "g": "mask",
+    "tags": [
+     "stone",
+     "stone-head"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#8f8c8d"
+   },
+   {
+    "id": "froststone",
+    "name": "Frost Stone",
+    "g": "mask",
+    "tags": [
+     "stone",
+     "stone-head"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#d5cbac"
+   },
+   {
+    "id": "olddriftwood",
+    "name": "Old Driftwood",
+    "g": "mask",
+    "tags": [
+     "wood",
+     "tree-face"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#958b79"
+   },
+   {
+    "id": "blossomtree",
+    "name": "Blossom Tree",
+    "g": "mask",
+    "tags": [
+     "wood",
+     "tree-face"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#a37639"
+   },
+   {
+    "id": "autumntree",
+    "name": "Autumn Tree",
+    "g": "mask",
+    "tags": [
+     "wood",
+     "tree-face"
+    ],
+    "colors": [
+     "brown"
+    ],
+    "hex": "#825936"
+   },
+   {
+    "id": "springtree",
+    "name": "Spring Tree",
+    "g": "mask",
+    "tags": [
+     "wood",
+     "tree-face"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#5d5044"
+   },
+   {
+    "id": "firemaple",
+    "name": "Fire Maple",
+    "g": "mask",
+    "tags": [
+     "wood",
+     "tree-face"
+    ],
+    "colors": [
+     "brown"
+    ],
+    "hex": "#a05a2d"
+   },
+   {
+    "id": "littlegreenone",
+    "name": "Little Green One",
+    "g": "mask",
+    "tags": [
+     "hide",
+     "visitor"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#84b900"
+   },
+   {
+    "id": "icevisitor",
+    "name": "Ice Visitor",
+    "g": "mask",
+    "tags": [
+     "hide",
+     "visitor"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#7ec4dc"
+   },
+   {
+    "id": "violetvisitor",
+    "name": "Violet Visitor",
+    "g": "mask",
+    "tags": [
+     "hide",
+     "visitor"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8a50b6"
+   },
+   {
+    "id": "tealvisitor",
+    "name": "Teal Visitor",
+    "g": "mask",
+    "tags": [
+     "hide",
+     "visitor"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#008f86"
+   },
+   {
+    "id": "grayvisitor",
+    "name": "Gray Visitor",
+    "g": "mask",
+    "tags": [
+     "hide",
+     "visitor"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#84868e"
+   },
+   {
+    "id": "hornedshadow",
+    "name": "Horned Shadow",
+    "g": "mask",
+    "tags": [
+     "cloth",
+     "wrapped-mask",
+     "horns"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8d50aa"
+   },
+   {
+    "id": "blueshadow",
+    "name": "Blue Shadow",
+    "g": "mask",
+    "tags": [
+     "cloth",
+     "wrapped-mask"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#3e7bca"
+   },
+   {
+    "id": "violetshadow",
+    "name": "Violet Shadow",
+    "g": "mask",
+    "tags": [
+     "cloth",
+     "wrapped-mask"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#514a53"
+   },
+   {
+    "id": "goldenshadow",
+    "name": "Golden Shadow",
+    "g": "mask",
+    "tags": [
+     "cloth",
+     "wrapped-mask"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#dcb64b"
+   },
+   {
+    "id": "redshadow",
+    "name": "Red Shadow",
+    "g": "mask",
+    "tags": [
+     "cloth",
+     "wrapped-mask"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#d33d26"
+   },
+   {
+    "id": "jadediver",
+    "name": "Jade Diver",
+    "g": "machine",
+    "tags": [
+     "plates",
+     "diving-helmet"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#5d9f6d"
+   },
+   {
+    "id": "bronzediver",
+    "name": "Bronze Diver",
+    "g": "machine",
+    "tags": [
+     "plates",
+     "diving-helmet",
+     "crest"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#b98a3b"
+   },
+   {
+    "id": "reefdiver",
+    "name": "Reef Diver",
+    "g": "machine",
+    "tags": [
+     "plates",
+     "diving-helmet",
+     "fins"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#5d9f6d"
+   },
+   {
+    "id": "darkdiver",
+    "name": "Dark Diver",
+    "g": "machine",
+    "tags": [
+     "plates",
+     "diving-helmet"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#6a6863"
+   },
+   {
+    "id": "sunrisepilot",
+    "name": "Sunrise Pilot",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "space-helmet",
+     "fins"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#e97e10"
+   },
+   {
+    "id": "redcrest",
+    "name": "Red Crest",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "space-helmet",
+     "fins",
+     "crest"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "icestation",
+    "name": "Ice Station",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "space-helmet",
+     "fins",
+     "crest"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#cbc9c0"
+   },
+   {
+    "id": "greenplanet",
+    "name": "Green Planet",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "space-helmet",
+     "crest"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#53933e"
+   },
+   {
+    "id": "tealsignal",
+    "name": "Teal Signal",
+    "g": "machine",
+    "tags": [
+     "plates",
+     "cyber-helmet"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#8c99a7"
+   },
+   {
+    "id": "crystalsignal",
+    "name": "Crystal Signal",
+    "g": "machine",
+    "tags": [
+     "plates",
+     "cyber-helmet",
+     "crystals"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#7abed2"
+   },
+   {
+    "id": "pinksignal",
+    "name": "Pink Signal",
+    "g": "machine",
+    "tags": [
+     "plates",
+     "cyber-helmet"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#a6b4be"
+   },
+   {
+    "id": "violetsignal",
+    "name": "Violet Signal",
+    "g": "machine",
+    "tags": [
+     "plates",
+     "cyber-helmet"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8961ac"
+   },
+   {
+    "id": "redsignal",
+    "name": "Red Signal",
+    "g": "machine",
+    "tags": [
+     "plates",
+     "cyber-helmet",
+     "crest"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ae4e49"
+   },
+   {
+    "id": "orangerobot",
+    "name": "Orange Robot",
+    "g": "machine",
+    "tags": [
+     "plates",
+     "robot"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#6a6863"
+   },
+   {
+    "id": "goldenbullrobot",
+    "name": "Golden Bull Robot",
+    "g": "machine",
+    "tags": [
+     "plates",
+     "robot",
+     "horns",
+     "crest"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#cdb04e"
+   },
+   {
+    "id": "frostrobot",
+    "name": "Frost Robot",
+    "g": "machine",
+    "tags": [
+     "plates",
+     "robot",
+     "horns"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#7abed2"
+   },
+   {
+    "id": "greenrobot",
+    "name": "Green Robot",
+    "g": "machine",
+    "tags": [
+     "plates",
+     "robot"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#6a6863"
+   },
+   {
+    "id": "violetrobot",
+    "name": "Violet Robot",
+    "g": "machine",
+    "tags": [
+     "plates",
+     "robot"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8961ac"
+   },
+   {
+    "id": "goldencat",
+    "name": "Golden Cat",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "headphones"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#dbb329"
+   },
+   {
+    "id": "pinkhorns",
+    "name": "Pink Horns",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "headphones"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#dd6486"
+   },
+   {
+    "id": "greenbunny",
+    "name": "Green Bunny",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "headphones"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#53933e"
+   },
+   {
+    "id": "bluecat",
+    "name": "Blue Cat",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "headphones"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2c81dc"
+   },
+   {
+    "id": "lilacscreen",
+    "name": "Lilac Screen",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "headphones"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#b381cf"
+   },
+   {
+    "id": "greenminer",
+    "name": "Green Miner",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "lamp-helmet"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#53933e"
+   },
+   {
+    "id": "blueminer",
+    "name": "Blue Miner",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "lamp-helmet"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2c81dc"
+   },
+   {
+    "id": "redminer",
+    "name": "Red Miner",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "lamp-helmet"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "siteboss",
+    "name": "Site Boss",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "lamp-helmet"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#dbb329"
+   },
+   {
+    "id": "deeporange",
+    "name": "Deep Orange",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "lamp-helmet"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#e97e10"
+   },
+   {
+    "id": "icefilter",
+    "name": "Ice Filter",
+    "g": "machine",
+    "tags": [
+     "leather",
+     "filter-mask"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#c6bda5"
+   },
+   {
+    "id": "dustfilter",
+    "name": "Dust Filter",
+    "g": "machine",
+    "tags": [
+     "leather",
+     "filter-mask",
+     "crest"
+    ],
+    "colors": [
+     "brown",
+     "green"
+    ],
+    "hex": "#8a5a29"
+   },
+   {
+    "id": "tealfilter",
+    "name": "Teal Filter",
+    "g": "machine",
+    "tags": [
+     "leather",
+     "filter-mask"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#287e76"
+   },
+   {
+    "id": "greenmohawk",
+    "name": "Green Mohawk",
+    "g": "machine",
+    "tags": [
+     "leather",
+     "filter-mask",
+     "crest"
+    ],
+    "colors": [
+     "black",
+     "green"
+    ],
+    "hex": "#4f484f"
+   },
+   {
+    "id": "redfilter",
+    "name": "Red Filter",
+    "g": "machine",
+    "tags": [
+     "leather",
+     "filter-mask"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#b3310f"
+   },
+   {
+    "id": "goodmorning",
+    "name": "Good Morning",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "television"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#e97e10"
+   },
+   {
+    "id": "pinkwink",
+    "name": "Pink Wink",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "television"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#dd6486"
+   },
+   {
+    "id": "lovestory",
+    "name": "Love Story",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "television"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#e97e10"
+   },
+   {
+    "id": "nosignal",
+    "name": "No Signal",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "television"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#b381cf"
+   },
+   {
+    "id": "blueheart",
+    "name": "Blue Heart",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "television"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2c81dc"
+   },
+   {
+    "id": "badnews",
+    "name": "Bad News",
+    "g": "machine",
+    "tags": [
+     "painted",
+     "television"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#cbc9c0"
+   },
+   {
+    "id": "bluecap",
+    "name": "Blue Cap",
+    "g": "fun",
+    "tags": [
+     "painted",
+     "mushroom"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2c81dc"
+   },
+   {
+    "id": "lilaccap",
+    "name": "Lilac Cap",
+    "g": "fun",
+    "tags": [
+     "painted",
+     "mushroom"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#b381cf"
+   },
+   {
+    "id": "goldencap",
+    "name": "Golden Cap",
+    "g": "fun",
+    "tags": [
+     "painted",
+     "mushroom"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#dbb329"
+   },
+   {
+    "id": "greenbell",
+    "name": "Green Bell",
+    "g": "fun",
+    "tags": [
+     "painted",
+     "mushroom"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#53933e"
+   },
+   {
+    "id": "orangecap",
+    "name": "Orange Cap",
+    "g": "fun",
+    "tags": [
+     "painted",
+     "mushroom"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#e97e10"
+   },
+   {
+    "id": "flatviolet",
+    "name": "Flat Violet",
+    "g": "fun",
+    "tags": [
+     "painted",
+     "mushroom"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#b381cf"
+   },
+   {
+    "id": "redpandahood",
+    "name": "Red Panda Hood",
+    "g": "fun",
+    "tags": [
+     "hide",
+     "animal-hood",
+     "panda"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#d16110"
+   },
+   {
+    "id": "froghood",
+    "name": "Frog Hood",
+    "g": "fun",
+    "tags": [
+     "hide",
+     "animal-hood",
+     "frog"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2c8b39"
+   },
+   {
+    "id": "pandahood",
+    "name": "Panda Hood",
+    "g": "fun",
+    "tags": [
+     "hide",
+     "animal-hood",
+     "panda"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#d7d6d6"
+   },
+   {
+    "id": "pighood",
+    "name": "Pig Hood",
+    "g": "fun",
+    "tags": [
+     "hide",
+     "animal-hood",
+     "pig"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#ccae6f"
+   },
+   {
+    "id": "blackcathood",
+    "name": "Black Cat Hood",
+    "g": "fun",
+    "tags": [
+     "hide",
+     "animal-hood",
+     "cat"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#4c464d"
+   },
+   {
+    "id": "polarbearhood",
+    "name": "Polar Bear Hood",
+    "g": "fun",
+    "tags": [
+     "hide",
+     "animal-hood",
+     "bear"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#d7d6d6"
+   },
+   {
+    "id": "chickhood",
+    "name": "Chick Hood",
+    "g": "fun",
+    "tags": [
+     "hide",
+     "animal-hood",
+     "chick"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#ecd04c"
+   },
+   {
+    "id": "bunnyhood",
+    "name": "Bunny Hood",
+    "g": "fun",
+    "tags": [
+     "hide",
+     "animal-hood",
+     "bunny"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#d7d6d6"
+   },
+   {
+    "id": "axolotlhood",
+    "name": "Axolotl Hood",
+    "g": "fun",
+    "tags": [
+     "hide",
+     "animal-hood",
+     "axolotl"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#fbaaae"
+   },
+   {
+    "id": "graycathood",
+    "name": "Gray Cat Hood",
+    "g": "fun",
+    "tags": [
+     "hide",
+     "animal-hood",
+     "cat"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#84868e"
+   },
+   {
+    "id": "bearhood",
+    "name": "Bear Hood",
+    "g": "fun",
+    "tags": [
+     "hide",
+     "animal-hood",
+     "bear"
+    ],
+    "colors": [
+     "brown"
+    ],
+    "hex": "#936435"
+   },
+   {
+    "id": "copperchest",
+    "name": "Copper Chest",
+    "g": "fun",
+    "tags": [
+     "wood",
+     "hungry-chest"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#a37639"
+   },
+   {
+    "id": "silverchest",
+    "name": "Silver Chest",
+    "g": "fun",
+    "tags": [
+     "wood",
+     "hungry-chest"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#5d5044"
+   },
+   {
+    "id": "goldenchest",
+    "name": "Golden Chest",
+    "g": "fun",
+    "tags": [
+     "wood",
+     "hungry-chest"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#a37639"
+   },
+   {
+    "id": "hungrychest",
+    "name": "Hungry Chest",
+    "g": "fun",
+    "tags": [
+     "wood",
+     "hungry-chest"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#958b79"
+   },
+   {
+    "id": "darkchest",
+    "name": "Dark Chest",
+    "g": "fun",
+    "tags": [
+     "wood",
+     "hungry-chest"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#958b79"
+   },
+   {
+    "id": "berrycake",
+    "name": "Berry Cake",
+    "g": "fun",
+    "tags": [
+     "painted",
+     "cake"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#cbc9c0"
+   },
+   {
+    "id": "lilaccake",
+    "name": "Lilac Cake",
+    "g": "fun",
+    "tags": [
+     "painted",
+     "cake"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#b381cf"
+   },
+   {
+    "id": "pinkcake",
+    "name": "Pink Cake",
+    "g": "fun",
+    "tags": [
+     "painted",
+     "cake"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#dd6486"
+   },
+   {
+    "id": "bigbirthday",
+    "name": "Big Birthday",
+    "g": "fun",
+    "tags": [
+     "painted",
+     "cake"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "goldenbirthday",
+    "name": "Golden Birthday",
+    "g": "fun",
+    "tags": [
+     "painted",
+     "cake"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#dbb329"
+   },
+   {
+    "id": "orangepropeller",
+    "name": "Orange Propeller",
+    "g": "fun",
+    "tags": [
+     "cloth",
+     "propeller-cap"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#e38233"
+   },
+   {
+    "id": "redpropeller",
+    "name": "Red Propeller",
+    "g": "fun",
+    "tags": [
+     "cloth",
+     "propeller-cap"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#c8b58b"
+   },
+   {
+    "id": "fairday",
+    "name": "Fair Day",
+    "g": "fun",
+    "tags": [
+     "cloth",
+     "propeller-cap"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#dcb64b"
+   },
+   {
+    "id": "bluepropeller",
+    "name": "Blue Propeller",
+    "g": "fun",
+    "tags": [
+     "cloth",
+     "propeller-cap"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#3e7bca"
+   },
+   {
+    "id": "loudpropeller",
+    "name": "Loud Propeller",
+    "g": "fun",
+    "tags": [
+     "cloth",
+     "propeller-cap"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#d33d26"
+   },
+   {
+    "id": "violetcastle",
+    "name": "Violet Castle",
+    "g": "fun",
+    "tags": [
+     "wood",
+     "little-island"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#84b900"
+   },
+   {
+    "id": "redcastle",
+    "name": "Red Castle",
+    "g": "fun",
+    "tags": [
+     "wood",
+     "little-island"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#f76335"
+   },
+   {
+    "id": "pinkforestcabin",
+    "name": "Pink Forest Cabin",
+    "g": "fun",
+    "tags": [
+     "wood",
+     "little-island"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#fbaaae"
+   },
+   {
+    "id": "autumncabin",
+    "name": "Autumn Cabin",
+    "g": "fun",
+    "tags": [
+     "wood",
+     "little-island"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#d48d32"
+   },
+   {
+    "id": "lonetree",
+    "name": "Lone Tree",
+    "g": "fun",
+    "tags": [
+     "wood",
+     "little-island"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#84b900"
+   },
+   {
+    "id": "volcanoisland",
+    "name": "Volcano Island",
+    "g": "fun",
+    "tags": [
+     "wood",
+     "little-island"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#f76335"
+   },
+   {
+    "id": "autumntreeisland",
+    "name": "Autumn Tree Island",
+    "g": "fun",
+    "tags": [
+     "wood",
+     "little-island"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#d48d32"
+   },
+   {
+    "id": "grinninggourd",
+    "name": "Grinning Gourd",
+    "g": "fun",
+    "tags": [
+     "painted",
+     "carved-gourd"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#e97e10"
+   },
+   {
+    "id": "slygourd",
+    "name": "Sly Gourd",
+    "g": "fun",
+    "tags": [
+     "painted",
+     "carved-gourd"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#e97e10"
+   },
+   {
+    "id": "surprisedgourd",
+    "name": "Surprised Gourd",
+    "g": "fun",
+    "tags": [
+     "painted",
+     "carved-gourd"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#e97e10"
+   },
+   {
+    "id": "greengourd",
+    "name": "Green Gourd",
+    "g": "fun",
+    "tags": [
+     "painted",
+     "carved-gourd"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#53933e"
+   },
+   {
+    "id": "violetgourd",
+    "name": "Violet Gourd",
+    "g": "fun",
+    "tags": [
+     "painted",
+     "carved-gourd"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#b381cf"
+   },
+   {
+    "id": "ghostgourd",
+    "name": "Ghost Gourd",
+    "g": "fun",
+    "tags": [
+     "painted",
+     "carved-gourd"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#cbc9c0"
+   },
+   {
+    "id": "lanterngourd",
+    "name": "Lantern Gourd",
+    "g": "fun",
+    "tags": [
+     "painted",
+     "carved-gourd"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#e97e10"
+   },
+   {
+    "id": "goldencook",
+    "name": "Golden Cook",
+    "g": "fun",
+    "tags": [
+     "cloth",
+     "cooks-hat"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#dcb64b"
+   },
+   {
+    "id": "headcook",
+    "name": "Head Cook",
+    "g": "fun",
+    "tags": [
+     "cloth",
+     "cooks-hat"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#8d50aa"
+   },
+   {
+    "id": "oldcook",
+    "name": "Old Cook",
+    "g": "fun",
+    "tags": [
+     "cloth",
+     "cooks-hat"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#5f8c48"
+   },
+   {
+    "id": "redcook",
+    "name": "Red Cook",
+    "g": "fun",
+    "tags": [
+     "cloth",
+     "cooks-hat"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#d33d26"
+   },
+   {
+    "id": "desertpatrol",
+    "name": "Desert Patrol",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "combat-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#c0a070"
+   },
+   {
+    "id": "navygrin",
+    "name": "Navy Grin",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "combat-helmet"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#34507c"
+   },
+   {
+    "id": "citybreather",
+    "name": "City Breather",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "combat-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#7c8188"
+   },
+   {
+    "id": "autumnnightwatch",
+    "name": "Autumn Night Watch",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "combat-helmet"
+    ],
+    "colors": [
+     "brown"
+    ],
+    "hex": "#a0602c"
+   },
+   {
+    "id": "forestnightwatch",
+    "name": "Forest Night Watch",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "combat-helmet"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#5c6b3c"
+   },
+   {
+    "id": "snowbreather",
+    "name": "Snow Breather",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "combat-helmet"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#dfe4e8"
+   },
+   {
+    "id": "blackscarf",
+    "name": "Black Scarf",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "combat-helmet"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#2a2a2e"
+   },
+   {
+    "id": "olivepatrol",
+    "name": "Olive Patrol",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "combat-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#6a7040"
+   },
+   {
+    "id": "greenscarf",
+    "name": "Green Scarf",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "combat-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#6a7040"
+   },
+   {
+    "id": "nighttubes",
+    "name": "Night Tubes",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "combat-helmet"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#2c3038"
+   },
+   {
+    "id": "grimpatrol",
+    "name": "Grim Patrol",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "combat-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#2c3038"
+   },
+   {
+    "id": "quadeyes",
+    "name": "Quad Eyes",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "combat-helmet"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#b89c6c"
+   },
+   {
+    "id": "orangewing",
+    "name": "Orange Wing",
+    "g": "soldier",
+    "tags": [
+     "painted",
+     "pilot-helmet"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#e97e10"
+   },
+   {
+    "id": "violetwing",
+    "name": "Violet Wing",
+    "g": "soldier",
+    "tags": [
+     "painted",
+     "pilot-helmet"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#b381cf"
+   },
+   {
+    "id": "lilacace",
+    "name": "Lilac Ace",
+    "g": "soldier",
+    "tags": [
+     "painted",
+     "pilot-helmet"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#b381cf"
+   },
+   {
+    "id": "whiteace",
+    "name": "White Ace",
+    "g": "soldier",
+    "tags": [
+     "painted",
+     "pilot-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#cbc9c0"
+   },
+   {
+    "id": "redace",
+    "name": "Red Ace",
+    "g": "soldier",
+    "tags": [
+     "painted",
+     "pilot-helmet"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "sageace",
+    "name": "Sage Ace",
+    "g": "soldier",
+    "tags": [
+     "painted",
+     "pilot-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#7f8863"
+   },
+   {
+    "id": "skullsquadron",
+    "name": "Skull Squadron",
+    "g": "soldier",
+    "tags": [
+     "painted",
+     "pilot-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#545960"
+   },
+   {
+    "id": "forestbombsuit",
+    "name": "Forest Bomb Suit",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "bomb-suit"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#5c6b3c"
+   },
+   {
+    "id": "snowbombsuit",
+    "name": "Snow Bomb Suit",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "bomb-suit",
+     "emblem"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#dfe4e8"
+   },
+   {
+    "id": "nightbombsuit",
+    "name": "Night Bomb Suit",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "bomb-suit",
+     "emblem"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#2c3038"
+   },
+   {
+    "id": "tanbombsuit",
+    "name": "Tan Bomb Suit",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "bomb-suit",
+     "emblem"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#b89c6c"
+   },
+   {
+    "id": "grinningbombsuit",
+    "name": "Grinning Bomb Suit",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "bomb-suit",
+     "emblem"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#6a7040"
+   },
+   {
+    "id": "cityboonie",
+    "name": "City Boonie",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "field-cap",
+     "boonie"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#7c8188"
+   },
+   {
+    "id": "blackboonie",
+    "name": "Black Boonie",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "field-cap",
+     "boonie"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#2a2a2e"
+   },
+   {
+    "id": "desertboonie",
+    "name": "Desert Boonie",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "field-cap",
+     "boonie",
+     "emblem"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#c0a070"
+   },
+   {
+    "id": "tancap",
+    "name": "Tan Cap",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "field-cap",
+     "cap",
+     "emblem"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#b89c6c"
+   },
+   {
+    "id": "navyscarf",
+    "name": "Navy Scarf",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "field-cap",
+     "boonie",
+     "emblem"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#34507c"
+   },
+   {
+    "id": "blackberet",
+    "name": "Black Beret",
+    "g": "soldier",
+    "tags": [
+     "cloth",
+     "field-cap",
+     "beret"
+    ],
+    "colors": [
+     "black"
+    ],
+    "hex": "#514a53"
+   },
+   {
+    "id": "redberet",
+    "name": "Red Beret",
+    "g": "soldier",
+    "tags": [
+     "cloth",
+     "field-cap",
+     "beret"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#d33d26"
+   },
+   {
+    "id": "redshield",
+    "name": "Red Shield",
+    "g": "soldier",
+    "tags": [
+     "painted",
+     "shield-helmet"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "tanscarf",
+    "name": "Tan Scarf",
+    "g": "soldier",
+    "tags": [
+     "painted",
+     "shield-helmet"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#53933e"
+   },
+   {
+    "id": "grinbehindglass",
+    "name": "Grin Behind Glass",
+    "g": "soldier",
+    "tags": [
+     "painted",
+     "shield-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#53933e"
+   },
+   {
+    "id": "checkedscarf",
+    "name": "Checked Scarf",
+    "g": "soldier",
+    "tags": [
+     "painted",
+     "shield-helmet"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "yellowshield",
+    "name": "Yellow Shield",
+    "g": "soldier",
+    "tags": [
+     "painted",
+     "shield-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#dbb329"
+   },
+   {
+    "id": "forestleafhood",
+    "name": "Forest Leaf Hood",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "leaf-hood"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#5c6b3c"
+   },
+   {
+    "id": "nightleafhood",
+    "name": "Night Leaf Hood",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "leaf-hood"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#34507c"
+   },
+   {
+    "id": "snowleafhood",
+    "name": "Snow Leaf Hood",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "leaf-hood"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#dfe4e8"
+   },
+   {
+    "id": "autumnleafhood",
+    "name": "Autumn Leaf Hood",
+    "g": "soldier",
+    "tags": [
+     "camo",
+     "leaf-hood"
+    ],
+    "colors": [
+     "brown"
+    ],
+    "hex": "#a0602c"
+   },
+   {
+    "id": "sagemarine",
+    "name": "Sage Marine",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "marine-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#7f8863"
+   },
+   {
+    "id": "tealmarine",
+    "name": "Teal Marine",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "marine-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#1a9485"
+   },
+   {
+    "id": "sunmarine",
+    "name": "Sun Marine",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "marine-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#cbc9c0"
+   },
+   {
+    "id": "moonmarine",
+    "name": "Moon Marine",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "marine-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#3e5983"
+   },
+   {
+    "id": "redmarine",
+    "name": "Red Marine",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "marine-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "navymarine",
+    "name": "Navy Marine",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "marine-helmet"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#3e5983"
+   },
+   {
+    "id": "fangmarine",
+    "name": "Fang Marine",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "marine-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#b381cf"
+   },
+   {
+    "id": "clawmarine",
+    "name": "Claw Marine",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "marine-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#3e5983"
+   },
+   {
+    "id": "grimmarine",
+    "name": "Grim Marine",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "marine-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#545960"
+   },
+   {
+    "id": "dunemarine",
+    "name": "Dune Marine",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "marine-helmet"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#bda87d"
+   },
+   {
+    "id": "whitesiege",
+    "name": "White Siege",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "siege-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#cbc9c0"
+   },
+   {
+    "id": "redsiege",
+    "name": "Red Siege",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "siege-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "blackandbronze",
+    "name": "Black and Bronze",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "siege-helmet"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#545960"
+   },
+   {
+    "id": "darksiege",
+    "name": "Dark Siege",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "siege-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#545960"
+   },
+   {
+    "id": "navysiege",
+    "name": "Navy Siege",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "siege-helmet"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#3e5983"
+   },
+   {
+    "id": "greeneyesiege",
+    "name": "Green Eye Siege",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "siege-helmet"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#cbc9c0"
+   },
+   {
+    "id": "skullsiege",
+    "name": "Skull Siege",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "siege-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#3e5983"
+   },
+   {
+    "id": "sagerecon",
+    "name": "Sage Recon",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "recon-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#7f8863"
+   },
+   {
+    "id": "redstare",
+    "name": "Red Stare",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "recon-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "orangeclaws",
+    "name": "Orange Claws",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "recon-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#e97e10"
+   },
+   {
+    "id": "palestare",
+    "name": "Pale Stare",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "recon-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#545960"
+   },
+   {
+    "id": "roserecon",
+    "name": "Rose Recon",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "recon-helmet"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#cbc9c0"
+   },
+   {
+    "id": "brokenskullrecon",
+    "name": "Broken Skull Recon",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "recon-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#cbc9c0"
+   },
+   {
+    "id": "redraider",
+    "name": "Red Raider",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "raider-helmet"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "whiteraider",
+    "name": "White Raider",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "raider-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#cbc9c0"
+   },
+   {
+    "id": "violeteyeraider",
+    "name": "Violet Eye Raider",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "raider-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "duneraider",
+    "name": "Dune Raider",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "raider-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#bda87d"
+   },
+   {
+    "id": "blueeyeraider",
+    "name": "Blue Eye Raider",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "raider-helmet"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#545960"
+   },
+   {
+    "id": "nightraider",
+    "name": "Night Raider",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "raider-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#545960"
+   },
+   {
+    "id": "navyraider",
+    "name": "Navy Raider",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "raider-helmet"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#3e5983"
+   },
+   {
+    "id": "skullbowl",
+    "name": "Skull Bowl",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "bowl-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#cbc9c0"
+   },
+   {
+    "id": "smokeskullbowl",
+    "name": "Smoke Skull Bowl",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "bowl-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "violetbowl",
+    "name": "Violet Bowl",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "bowl-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#545960"
+   },
+   {
+    "id": "bluebowl",
+    "name": "Blue Bowl",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "bowl-helmet",
+     "crest"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#1a9485"
+   },
+   {
+    "id": "starbowl",
+    "name": "Star Bowl",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "bowl-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#3e5983"
+   },
+   {
+    "id": "chevronbowl",
+    "name": "Chevron Bowl",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "bowl-helmet",
+     "emblem"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#e97e10"
+   },
+   {
+    "id": "greenbowl",
+    "name": "Green Bowl",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "bowl-helmet",
+     "crest"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#3e5983"
+   },
+   {
+    "id": "toothybowl",
+    "name": "Toothy Bowl",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "bowl-helmet",
+     "crest",
+     "emblem"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   },
+   {
+    "id": "openbowl",
+    "name": "Open Bowl",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "bowl-helmet",
+     "crest"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#7f8863"
+   },
+   {
+    "id": "openredbowl",
+    "name": "Open Red Bowl",
+    "g": "marine",
+    "tags": [
+     "painted",
+     "bowl-helmet",
+     "crest",
+     "emblem"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#dd411e"
+   }
+  ]
  }
 }

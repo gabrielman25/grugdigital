@@ -1,12 +1,12 @@
 # The finished designs people pick from first
 
-Every maker in Pack Shack opens on a catalog: 76 swords and tools, 106 shields, 52 animals, 11 cats, 24 suits of wolf armor, 345 armors, 60 armor trims, 323 fire wands (the owner's call, December 24, 2026).
+Every maker in Pack Shack opens on a catalog: 76 swords and tools, 106 shields, 52 animals, 11 cats, 24 suits of wolf armor, 345 armors, 60 armor trims, 323 fire wands, 360 headpieces (the owner's call, December 24, 2026).
 
 ```
 node src/minecraft/catalog/make.mjs && python3 src/minecraft/pack_shack.py      # a minute. Needs Python with Pillow, nothing to install
 ```
 
-`make.mjs shields` (or `tools`, `pets`, `cats`, `wolf-armor`, `armor`, `trims`, `wands`) makes only that list: half a minute, the wands and the armor more than one.
+`make.mjs shields` (or `tools`, `pets`, `cats`, `wolf-armor`, `armor`, `trims`, `wands`, `headpieces`) makes only that list: half a minute, the wands, the armor and the headpieces up to two.
 
 Run it after a change to `tool-maker/gen/`, `shield-maker/gen/`, `pet-maker/art/` or the lists in `make.mjs`. It uses the makers' own code, so a picture shows what the maker opens on.
 
@@ -17,7 +17,8 @@ Run it after a change to `tool-maker/gen/`, `shield-maker/gen/`, `pet-maker/art/
 | `shield-pose.js`, `shield-poses.js` | How the same figure holds a shield: six holds, dealt out in turn. |
 | `armor-pose.js` | How a whole player wears an armor: eight poses. The endless part of the catalog uses it too, in the browser. |
 | `wand-pose.js` | How a fire wand is held up: six poses, on the tools' figure (`pose.js`). The endless part uses it too. |
-| `body.js` | The light gray of whoever wears an armor or holds a wand. |
+| `head-pose.js` | How a headpiece is worn: six poses, from the chest up. The endless part uses it too. |
+| `body.js` | The light gray of whoever wears an armor or a headpiece, or holds a wand. |
 | `tags.json` | Written by hand: each design's styles and tags, and the tags to suggest. A new design needs a line here (`make.mjs` says which have none). Armor needs none: its pattern and metal are its tags. |
 | `catalog.json` | Written by it: names, groups, ids, tags and colors. `pack_shack.py` puts them into the pages. |
 | `static/pack-shack/catalog/` | Written by it: the pictures, and `tools.js`, the settings each tool starts with. An animal, a cat and a suit are their own code. |
@@ -45,10 +46,11 @@ card's background, by the asset studio's rule: `card_colors()` in `pack_shack.py
 
 - **An armor or a trim is worn by a whole player**, head to feet, in the same light gray on every card, never a color picked for the card (the owner's call, December 24, 2026; `BODY` in `body.js`). So it is one picture, with no `figure/`. A trim is on a plain dark armor. No landscapes behind these: a whole figure in front of one looks like a giant.
 - **A fire wand is held up, never pointed down: fire burns upward.** The wand fills the picture as a tool does, and whoever holds it is the armor's light gray on every card, baked into the one picture. Its front is turned toward the viewer, or the skulls would look away. Its colors in the filter are those of its fire.
+- **A headpiece is worn by the same light gray figure**, seen from the chest up and as large as it gets. The face looks nearly at the viewer and no arm comes in front of it. The figure is blank on purpose: what is seen through a visor is the headpiece's own.
 
 **Endless** (the owner's call, December 24, 2026). Under the last armor and trim come new ones, made in the browser: `armor-maker/page/fresh.js` draws a random one that fits the filters and takes its
 picture with `armor-pose.js`, and `endless` in `catalog.js` puts the card there. Up to three workers, only while the end of the list is near, none during a search. A card's link is its seed
-(`#K7QX2.samurai-armor`), so it opens on exactly that one. The fire wands have the same (`wand-maker/page/fresh.js`, `wand-pose.js`, `#K7QX2.dragon-wand`).
+(`#K7QX2.samurai-armor`), so it opens on exactly that one. The fire wands have the same (`wand-maker/page/fresh.js`, `wand-pose.js`, `#K7QX2.dragon-wand`), and so have the headpieces (`headpiece-maker/page/fresh.js`, `head-pose.js`, `#K7QX2.crown-headpiece`).
 
 **Landscapes** (the owner's calls, December 24, 2026). About one card in three has a random landscape instead of a plain color, spread out so two rarely touch.
 
