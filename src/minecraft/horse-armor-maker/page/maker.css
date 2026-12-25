@@ -65,7 +65,7 @@ html.ps-making,html.ps-making body{height:100vh;height:100dvh;overflow:hidden;ov
   .ps-making .g-nav{padding-top:.35rem;padding-bottom:.35rem}
   .ha{gap:.5rem;padding:.5rem .6rem .6rem;grid-template:minmax(0,1fr) minmax(0,1.22fr) auto/minmax(0,1fr)}
   .ha-side{position:relative;overflow:visible}
-  .ha-stage{--b:2.4rem}.ha-tl,.ha-tr{top:.5rem}.ha-tl{left:.5rem}.ha-tr{right:.5rem}.ha-low{display:contents}.ha-low>*{position:absolute}.ha-low .ha-pill{left:6.6rem;top:.5rem}.ha .ha-fx{right:.5rem;top:9.2rem;width:2.5rem;padding:0;justify-content:center}.ha-fx span{display:none}
+  .ha-stage{--b:2.4rem}.ha-tl,.ha-tr{top:.5rem}.ha-tl{left:.5rem}.ha-tr{right:.5rem}.ha-low{display:contents}.ha-low>*{position:absolute}.ha-low .ha-pill{left:6.6rem;top:.5rem}.ha .ha-fx{right:.5rem;top:9.2rem;width:2.5rem;padding:0;justify-content:center}.ha .ha-mine{right:auto;left:.5rem;top:3.4rem}.ha-fx span{display:none}
   .ha-pill button{min-height:2.1rem;padding:0 .6rem}.ha-stage .ha-ic{width:2.5rem;height:2.5rem}.ha-fx{min-height:2.5rem}
   .ha-slots{gap:.35rem;padding:.5rem .6rem 0}.ha-slot{height:3.9rem;font-size:.72rem}
   /* undo, Random and the bin lie over the horse's picture */
@@ -78,12 +78,12 @@ html.ps-making,html.ps-making body{height:100vh;height:100dvh;overflow:hidden;ov
   .ha-more{right:.5rem;bottom:7rem;max-height:calc(100% - 7.5rem);grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;padding:.6rem}.ha .ha-add{min-height:2.75rem;padding:0 .8rem;font-size:var(--g-fs-sm)}
   .ha-back span{display:none}.ha-bar .ha-back{width:2.75rem;padding:0;min-height:2.75rem}.ha-bar .ha-ic{width:2.75rem;height:2.75rem}.ha .ha-get{flex:1 1 0;min-width:0;min-height:2.75rem;padding:0 .5rem;font-size:var(--g-fs-sm)}
 }
-@media (max-width:860px) and (max-aspect-ratio:1/1) and (max-height:700px){.ha .ha-name{display:none}.ha-note{flex-basis:100%;padding:0 .4rem}.ha-more{bottom:4.6rem;max-height:calc(100% - 5rem)}.ha-stage .ha-ic,.ha-fx{height:2.2rem;min-height:2.2rem}.ha-tr{gap:.25rem}.ha .ha-fx{top:7.85rem}.ha{grid-template-rows:minmax(0,.9fr) minmax(0,1.2fr) auto}.ha-slot{height:3.1rem}.ha-slot canvas{min-height:0}.ha-turn{min-height:2.6rem}}
+@media (max-width:860px) and (max-aspect-ratio:1/1) and (max-height:700px){.ha .ha-name{display:none}.ha-note{flex-basis:100%;padding:0 .4rem}.ha-more{bottom:4.6rem;max-height:calc(100% - 5rem)}.ha-stage .ha-ic,.ha-fx{height:2.2rem;min-height:2.2rem}.ha-tr{gap:.25rem}.ha .ha-fx{top:7.85rem}.ha .ha-mine{top:3.1rem}.ha{grid-template-rows:minmax(0,.9fr) minmax(0,1.2fr) auto}.ha-slot{height:3.1rem}.ha-slot canvas{min-height:0}.ha-turn{min-height:2.6rem}}
 /* a phone held sideways */
 @media (max-height:560px) and (min-aspect-ratio:1/1){
   .ps-making .g-nav{display:none}
   .ha{gap:.4rem;padding:.4rem .5rem;grid-template-columns:minmax(0,1fr) minmax(19rem,24rem)}
-  .ha-stage .ha-ic{width:2.4rem;height:2.4rem}.ha .ha-fx{position:absolute;right:0;bottom:0;width:2.4rem;min-height:2.4rem;padding:0;justify-content:center}.ha-fx span,.ha-mix span,.ha-pages span{display:none}.ha-pill button{min-height:2rem}
+  .ha-stage .ha-ic{width:2.4rem;height:2.4rem}.ha .ha-mine{right:2.8rem!important}.ha .ha-fx{position:absolute;right:0;bottom:0;width:2.4rem;min-height:2.4rem;padding:0;justify-content:center}.ha-fx span,.ha-mix span,.ha-pages span{display:none}.ha-pill button{min-height:2rem}
   .ha-slots{padding:.4rem .6rem 0}.ha-slot{height:2.2rem;justify-content:center}.ha-slot canvas,.ha-slot>.g-icon{display:none}
   .ha-head{padding:.3rem .6rem .1rem}.ha .ha-random,.ha-head .ha-ic{min-height:2.3rem;height:2.3rem}.ha-tabs button{min-height:2.1rem}.ha-body{margin:.25rem .6rem 0}.ha-turn{min-height:2.6rem;padding:0 .6rem}
   .ha-more{bottom:3.9rem;right:.5rem;max-height:calc(100% - 4.3rem);grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem;padding:.5rem}.ha .ha-name{min-height:2.6rem;height:2.6rem}

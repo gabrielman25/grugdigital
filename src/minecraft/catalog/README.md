@@ -1,12 +1,12 @@
 # The finished designs people pick from first
 
-Every maker in Pack Shack opens on a catalog: 76 swords and tools, 106 shields, 117 animals (65 of them in an element), 11 cats, 24 suits of wolf armor, 345 armors, 60 armor trims, 323 fire wands, 360 headpieces, 240 horse armors (the owner's call, December 24, 2026).
+Every maker in Pack Shack opens on a catalog: 76 swords and tools, 106 shields, 117 animals (65 of them in an element), 11 cats, 24 suits of wolf armor, 345 armors, 60 armor trims, 323 fire wands, 360 headpieces, 240 horses, 240 horse armors (the owner's call, December 24, 2026).
 
 ```
 node src/minecraft/catalog/make.mjs && python3 src/minecraft/pack_shack.py      # a minute. Needs Python with Pillow, nothing to install
 ```
 
-`make.mjs shields` (or `tools`, `pets`, `cats`, `wolf-armor`, `armor`, `trims`, `wands`, `headpieces`, `horse-armor`) makes only that list: half a minute, the wands, the armor and the headpieces up to two.
+`make.mjs shields` (or `tools`, `pets`, `cats`, `wolf-armor`, `armor`, `trims`, `wands`, `headpieces`, `horses`, `horse-armor`) makes only that list: half a minute, the wands, the armor and the headpieces up to two.
 
 Run it after a change to `tool-maker/gen/`, `shield-maker/gen/`, `pet-maker/art/` or the lists in `make.mjs`. It uses the makers' own code, so a picture shows what the maker opens on.
 
@@ -18,7 +18,8 @@ Run it after a change to `tool-maker/gen/`, `shield-maker/gen/`, `pet-maker/art/
 | `armor-pose.js` | How a whole player wears an armor: eight poses. The endless part of the catalog uses it too, in the browser. |
 | `wand-pose.js` | How a fire wand is held up: six poses, on the tools' figure (`pose.js`). The endless part uses it too. |
 | `head-pose.js` | How a headpiece is worn: six poses, from the chest up. The endless part uses it too. |
-| `horse-pose.js` | The horse in its armor: seven poses. The endless part uses it too. |
+| `horse-figure.js` | How a horse stands: seven poses. The endless part of both horse catalogs uses it too. |
+| `horse-pose.js` | The light gray horse in its armor, in those poses. |
 | `body.js` | The light gray of whoever wears an armor or a headpiece, or holds a wand, and of the horse. |
 | `tags.json` | Written by hand: each design's styles and tags, and the tags to suggest. A new design needs a line here (`make.mjs` says which have none). Armor needs none: its pattern and metal are its tags. |
 | `catalog.json` | Written by it: names, groups, ids, tags and colors. `pack_shack.py` puts them into the pages. |
@@ -48,11 +49,12 @@ card's background, by the asset studio's rule: `card_colors()` in `pack_shack.py
 - **An armor or a trim is worn by a whole player**, head to feet, in the same light gray on every card, never a color picked for the card (the owner's call, December 24, 2026; `BODY` in `body.js`). So it is one picture, with no `figure/`. A trim is on a plain dark armor. No landscapes behind these: a whole figure in front of one looks like a giant.
 - **A fire wand is held up, never pointed down: fire burns upward.** The wand fills the picture as a tool does, and whoever holds it is the armor's light gray on every card, baked into the one picture. Its front is turned toward the viewer, or the skulls would look away. Its colors in the filter are those of its fire.
 - **A headpiece is worn by the same light gray figure**, seen from the chest up and as large as it gets. The face looks nearly at the viewer and no arm comes in front of it. The figure is blank on purpose: what is seen through a visor is the headpiece's own.
+- **A horse** stands in the horse armor's poses, one of each kind in turn, so neighbors differ.
 - **A horse armor is on a horse of the same solid light gray**, coat, mane and hooves alike (the owner's call, December 24, 2026), which only does what the game's own horses do: stand, walk, run, graze and rear. The whole horse is on the card, as large as it gets.
 
 **Endless** (the owner's call, December 24, 2026). Under the last armor and trim come new ones, made in the browser: `armor-maker/page/fresh.js` draws a random one that fits the filters and takes its
 picture with `armor-pose.js`, and `endless` in `catalog.js` puts the card there. Up to three workers, only while the end of the list is near, none during a search. A card's link is its seed
-(`#K7QX2.samurai-armor`), so it opens on exactly that one. The fire wands have the same (`wand-maker/page/fresh.js`, `wand-pose.js`, `#K7QX2.dragon-wand`), and so have the headpieces (`headpiece-maker/page/fresh.js`, `head-pose.js`, `#K7QX2.crown-headpiece`) and the horse armor (`horse-armor-maker/page/fresh.js`, `horse-pose.js`, `#dragon.jade.flames.812-horse-armor`: there the whole code is the link).
+(`#K7QX2.samurai-armor`), so it opens on exactly that one. The fire wands have the same (`wand-maker/page/fresh.js`, `wand-pose.js`, `#K7QX2.dragon-wand`), and so have the headpieces (`headpiece-maker/page/fresh.js`, `head-pose.js`, `#K7QX2.crown-headpiece`) the horse armor (`horse-armor-maker/page/fresh.js`, `horse-pose.js`, `#dragon.jade.flames.812-horse-armor`: there the whole code is the link) and the horses (`horse-maker/page/fresh.js`, `horse-figure.js`, `#<code>-horse`).
 
 **The pets' endless part** (`pet-maker/page/fresh.js`, `#fox.red.classic.amber.4.magma-pet`: the pet's own code) has the same poses. Three out of four are in an element. What the filters go by comes from `pet-maker/page/facts.js`;
 the 52 plain pets have theirs in `tags.json`. The pets have a filter of their own, **Elements** (`elements` in `catalog.json`, `&element=` in the address). Any animal can have any element, so no type or element
@@ -65,7 +67,7 @@ is ever grayed out there: where no finished pet fits, the list starts with new o
 - The land, trees, rocks and skies are the asset studio's own, each with a new seed, place and time of day.
 - **A tool and a shield have the land behind them**, softened a little so they stay the star, under the same see-through picture. Whoever holds it wears one color picked for the place (`LAND_WHO`
   in `pack_shack.py`).
-- **An animal, a cat or a suit of armor stands in the place**, and the picture is the whole card. The owner, when the land was only behind them: "it makes the animals look like giants". So it is
+- **An animal, a cat, a horse or a suit of armor stands in the place**, and the picture is the whole card. The owner, when the land was only behind them: "it makes the animals look like giants". So it is
   one scene at true size (16 pixels are a metre): the camera close and as low as the animal's head, grass around the paws and a few blades in front, its shadow on the ground, trees far taller and soft.
   Never paste an animal over a landscape.
 - **When a design gets another name or goes, change its line in `land.json` too.** Without its line a card is back on a color. Run `pack_shack.py` after either.
