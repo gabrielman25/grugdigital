@@ -21,7 +21,7 @@ import { hex, light, far, rng } from './color.js';
 /* what each lock holds */
 export const PARTS = {
   skin: ['skin'], hair: ['hair', 'length', 'hseed'], color: ['hairC', 'hair2', 'fx'], eyes: ['eyes', 'iris', 'iris2', 'brows'], mouth: ['mouth', 'lip'],
-  hat: ['hat', 'hatC', 'hatC2', 'hatC3', 'logo', 'tieC', 'camo', 'strapC'], glasses: ['glasses', 'frameC', 'lensC'], neck: ['neck', 'neckC', 'neckG', 'clothC', 'clothC2'],
+  hat: ['hat', 'hatC', 'hatC2', 'hatC3', 'logo', 'tieC', 'camo', 'strapC', 'hatP', 'patC', 'patC2', 'hatN'], glasses: ['glasses', 'frameC', 'lensC'], neck: ['neck', 'neckC', 'neckG', 'clothC', 'clothC2'],
 };
 /* what a head never gets by itself: things the panel can't take off again, and faces that look cross or scary */
 const PLAIN = { beard: 'none', makeup: 'none', ring: 'none', ears: 'round' };

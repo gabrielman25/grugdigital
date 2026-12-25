@@ -7,20 +7,20 @@
    o: icon(name), wear(H, part): the head changed. peek(H or null): show this one for a moment. view(): the 3D view, for the camera
 
    Where the cards come from: source(part, want) → at(i), any i, always the same card for the same i. The designs are read from the drawing itself
-   (HATS, HAIR, ...) when the page runs, so a new one shows up by itself; ART (heads/head/catalog.js), when it is there, knows more about them: shelves,
-   search words, looks. Nothing here is a list of hats.
+   (HATS, HAIR, ...) when the page runs, so a new one shows up by itself; ART (heads/head/catalog.js) knows more about them: shelves, search words, any
+   number of looks of each, with patterns and badges. Nothing here is a list of hats.
    The grid only holds the cards near the window, and draws them a few milliseconds a frame (head3d.js), so it can go on for ever on a phone too.
    The extension's panel (/skins/ext/) doesn't use any of this. */
 import * as D from '../experimental/heads/head/index.js';
 import { hairOnBody } from '../experimental/heads/head/hair.js';
 import { neck as drawNecks } from '../experimental/heads/head/neck.js';
 import { readClothes } from '../experimental/heads/head/match.js';
-import { PATTERNS } from '../experimental/heads/patterns.js';
-import { PATCHES } from '../experimental/heads/prints.js';
+import { PATTERNS } from '../experimental/heads/head/hatkit.js';
+import { BADGES } from '../experimental/heads/prints.js';
+import * as ART from '../experimental/heads/head/catalog.js';
 import { Skin } from '../experimental/heads/core.js';
 import { hex, light, chroma, hue, far, shift, rng } from '../experimental/heads/color.js';
 import { pictures, SETS } from './head3d.js';
-let ART = null;   // heads/head/catalog.js, once it is there: import * as ART from it
 
 /* ---------- the parts ----------
    keys: the settings that belong to it (the first is the design). main: the color that a color button changes. off: what takes it off */
@@ -60,32 +60,26 @@ export function family(h) {
 }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1), stable = o => Object.keys(o).sort().map(k => k + ':' + o[k]).join('|');
 
-/* ---------- one design in its nth look, for whatever ART doesn't cover ---------- */
+/* ---------- one design in its nth look ---------- */
+const COVERS = { hair: 1, hat: 1, glasses: 1, eyes: 1, mouth: 1, beard: 1, mark: 1, neck: 1 };   // from ART. The rest is made here
 const only = (H, keys) => Object.fromEntries(keys.filter(k => H[k] !== undefined).map(k => [k, H[k]])), ALL = Object.values(FAM).flat(), LOUD = ['red', 'orange', 'yellow', 'green', 'lime', 'teal', 'blue', 'purple', 'pink'].flatMap(k => FAM[k]);
 const pair = (r, a, l = ALL, d = .24) => { let c = r.pick(l); for (let i = 0; i < 20 && far(c, a) < d; i++) c = r.pick(i > 12 ? ALL : l); return c; };
 function look(p, id, n, me) {   // me: { H, cloth }: the head and the colors of the clothes
   const r = rng(p + '.' + id + '.' + n), H = me.H, own = me.cloth;
   if (p === 'skin') return { skin: id };
   if (p === 'brows' || p === 'nose') return { [p]: id };
-  if (ART && p !== 'pack' && p !== 'makeup' && p !== 'ears') { const s = ART.look(p, id, n); if (p === 'hair') { if (n === 0) s.hairC = H.hairC; s.flow = 1; } return s; }
+  if (ART.items && COVERS[p]) { const s = { ...ART.look(p, id, n) }; if (p === 'hair') { if (n === 0) s.hairC = H.hairC; s.flow = 1; } else delete s.tieC; if (p === 'mouth' && n === 0) s.lip = H.lip; return s; }
   switch (p) {
-    case 'hair': { const bold = r.chance(.55), c = n ? r.pick(bold ? D.HAIRS.bold : D.HAIRS.natural) : H.hairC, fx = n && r.chance(.5) ? r.pick(Object.keys(D.HAIR_FX)) : 'plain'; return { hair: id, length: n ? r.pick([-1, 0, 0, 1, 2]) : 0, hseed: 1 + r.int(200), hairC: c, hair2: fx === 'lights' || fx === 'roots' ? shift(c, light(c) > .6 ? -.22 : .16) : pair(r, c, [...D.HAIRS.bold, ...D.HAIRS.natural]), fx, tieC: r.pick(LOUD), flow: 1 }; }
-    case 'hat': { const c = own.length && r.chance(n ? .15 : .35) ? r.pick(own) : r.pick(r.chance(.8) ? LOUD : ALL), b = r.chance(.5) ? light(c) > .5 ? '#26262c' : '#f8f7f2' : pair(r, c); return { hat: id, hatC: c, hatC2: b, hatC3: pair(r, c, [...LOUD, '#f8f7f2'], .3), logo: r.chance(.6) ? r.pick(Object.keys(PATCHES).filter(k => PATCHES[k])) : '', hatP: '' }; }
-    case 'glasses': { const f = n ? r.pick(ALL) : '#26262c'; return { glasses: id, frameC: f, lensC: r.pick(id === 'visor' || id === 'vr' ? ['#35d9d0', '#97e02c', '#ee3f86', '#f5a623'] : n ? ALL : ['#2f3a4a']) }; }
-    case 'eyes': return { eyes: id, iris: n ? r.pick(r.chance(.6) ? D.IRISES : LOUD) : id === 'glow' ? '#35d9d0' : H.iris, iris2: n && r.chance(.15) ? r.pick(LOUD) : '' };
-    case 'mouth': return { mouth: id, lip: n ? r.pick(['#c2504f', '#d8406a', '#8c2b3a', '#e07a78', '#5a2333', '#b0455c', '#6c00ff', '#26262c', '#ef5023', '#f49ac0']) : H.lip };
-    case 'beard': return { beard: id, beardC: n ? r.pick(r.chance(.6) ? D.HAIRS.natural : D.HAIRS.bold) : chroma(H.hairC) > .16 ? '#4e3222' : H.hairC };
-    case 'mark': return { mark: id, paintC: r.pick(['#e0342f', '#2f6fe0', '#f8f7f2', '#2fae6a', '#f8d12f', '#ee3f86', '#6c00ff', '#26262c']) };
     case 'makeup': return { makeup: id, shadowC: r.pick(LOUD) };
     case 'ears': { const [e, g] = id.split(' '); return { ears: e, ring: g, jewel: n ? r.pick([...D.JEWELS, ...LOUD]) : r.pick(D.JEWELS), gem: r.pick([...D.GEMS, ...LOUD]) }; }
-    case 'neck': { const c = r.pick(LOUD); return { neck: id, neckC: r.pick(n > 1 ? [...D.JEWELS, ...LOUD] : D.JEWELS), neckG: r.pick(D.GEMS), clothC: c, clothC2: pair(r, c) }; }
     case 'pack': { const c = own.length && r.chance(.25) ? r.pick(own) : r.pick(ALL); return { pack: id, bagC: c, bagC2: pair(r, c), neckC: r.pick(D.JEWELS) }; }
   }
 }
-const COLORLESS = { mouth: id => !['lips', 'pout', 'wide', 'oh'].includes(id), mark: id => ['freckles', 'blush', 'both', 'mole', 'plaster', 'sun'].includes(id), makeup: id => id === 'liner', ears: id => / none$/.test(id) };   // the same in every color: once is enough
+/* how many cards a design gets before it would come back the same: a freckle once, a lip color a few times, most without end */
+const times = (p, id) => { if (p === 'makeup') return id === 'liner' ? 1 : Infinity; if (p === 'ears') return / none$/.test(id) ? 1 : Infinity; if (!COVERS[p]) return Infinity; const n = ART.looks(p, id); return n > 9 ? Infinity : n; };
 function titled(p, id, set, n) {
   if (p === 'skin') return ''; if (p === 'ears') { const [e, g] = id.split(' '); return g === NONE ? D.EARS[e] + (e === NONE ? '' : ' ears') : e === 'round' ? D.RINGS[g] : D.EARS[e] + ', ' + D.RINGS[g].toLowerCase(); }
-  if (ART && ART.nameOf && LIST[p] && p !== 'pack' && p !== 'makeup' && p !== 'nose' && p !== 'brows') return ART.nameOf(p, set);
+  if (p === 'hat' && set.hatP && PATTERNS[set.hatP] && (D.HATS[id].set || {}).hatP !== set.hatP) { const t = label(p, id); return PATTERNS[set.hatP].name + ' ' + t.charAt(0).toLowerCase() + t.slice(1); }   // the color is there to see
   return label(p, id);
 }
 
@@ -103,9 +97,19 @@ const WHO = [
   ['Elf', { hat: ['tiara', 'flowers', 'none'], ears: ['pointed'], hair: ['long', 'hime', 'waves'], eyes: ['almond', 'glow'], pack: ['cape', 'none'] }], ['Builder', { hat: ['hardhat'], beard: ['short', 'stubble', 'none'], mark: ['none', 'plaster'], mouth: ['smile', 'grin'] }],
   ['Joker', { hat: ['jester'], mark: ['stars', 'paint', 'blush'], mouth: ['laugh', 'tongue', 'grin'], eyes: ['happy', 'laugh', 'wink'], bold: 1 }], ['Rapper', { hat: ['cap', 'capback', 'bandana', 'bucket'], glasses: ['shades', 'none'], neck: ['thick', 'medal'], ring: ['stud'], hair: ['locs', 'rows', 'fade', 'afro', 'braids'], mouth: ['smirk', 'flat'] }],
   ['Surfer', { hat: ['visor', 'none'], glasses: ['shades', 'none'], hair: ['long', 'curtain', 'sweep', 'waves'], mark: ['sun', 'freckles'], neck: ['beads'], mouth: ['wide', 'smile'] }], ['Student', { glasses: ['round', 'square', 'half'], hair: ['side', 'bob', 'bowl', 'short', 'curls'], pack: ['pack', 'strap'], mark: ['freckles', 'none'] }],
+  ['Frog fan', { hat: ['frog', 'froggy'], mark: ['blush', 'none'], mouth: ['smile', 'blep'] }], ['Mushroom kid', { hat: ['mushroom'], hair: ['bob', 'bobshort', 'curls', 'braids'], mark: ['freckles', 'blush'], neck: ['none', 'beads'] }], ['Dinosaur', { hat: ['dino', 'dragon', 'croc'], mouth: ['teeth', 'fangs', 'grin'] }],
+  ['Chef', { hat: ['chef'], beard: ['moustache', 'handlebar', 'none'], neck: ['bandana', 'none'] }], ['Astronaut', { hat: ['space'], eyes: ['big', 'round', 'startled'], pack: ['pack'] }], ['Samurai', { hat: ['samurai'], beard: ['goatee', 'none'], eyes: ['fierce', 'stern', 'calm'] }],
+  ['Clown', { hat: ['clownwig', 'jester'], mark: ['clown', 'nosepaint'], mouth: ['laugh', 'beam'], neck: ['ruff'] }], ['Superhero', { hat: ['hero'], mouth: ['smirk', 'beam', 'flat'], pack: ['cape'] }], ['Unicorn', { hat: ['unicorn'], bold: 1, fx: .8, hair: ['long', 'waves', 'mermaid', 'pigtails'], mark: ['glitter', 'stars', 'hearts'] }],
+  ['Snack fan', { hat: ['donut', 'burger', 'sushi', 'popcorn', 'icecream', 'cupcake', 'egg', 'pineapple'], mouth: ['tongue', 'blep', 'grin', 'gum'], glasses: ['none', 'none', 'round'] }], ['Snowboarder', { hat: ['none', 'nordic', 'pompom'], glasses: ['skigoggles'], neck: ['scarf', 'none'], mark: ['sunburn', 'none'] }], ['Pilot', { hat: ['pilot', 'jetgoggles'], glasses: ['aviator', 'none'], beard: ['moustache', 'none'], neck: ['scarf', 'tie'] }],
+  ['Firefighter', { hat: ['firefighter'], beard: ['moustache', 'stubble', 'none'], mark: ['dirt', 'none'] }], ['Doctor', { hat: ['surgeon', 'nurse', 'none'], glasses: ['none', 'thin'], neck: ['stethoscope'] }], ['DJ', { hat: ['headphones', 'kittyphones', 'headset'], glasses: ['glowlines', 'visor', 'none'], bold: .8, fx: .7 }],
+  ['Witch', { hat: ['witch'], hair: ['long', 'waves', 'curls', 'wild'], bold: .6, makeup: ['both', 'liner'], mark: ['mole', 'none'], neck: ['moon', 'pendant'] }], ['Mermaid', { hat: ['none', 'tiara', 'axolotl'], hair: ['mermaid', 'waves', 'long'], bold: 1, fx: .9, mark: ['glitter', 'gems'], neck: ['beads', 'pendant'], glasses: ['none', 'shell'] }], ['Birthday kid', { hat: ['partyhat', 'cakehat', 'gift'], mouth: ['laugh', 'beam', 'wide'], glasses: ['none', 'star'] }],
+  ['Panda', { hat: ['panda'], eyes: ['happy', 'round'], mark: ['blush'] }], ['Fox', { hat: ['foxhood', 'foxears'], mark: ['whiskers', 'none'], mouth: ['cat', 'smirk'] }], ['Shark', { hat: ['shark'], mouth: ['teeth', 'chomp'], eyes: ['fierce', 'big'] }], ['Cat', { hat: ['cat', 'kittyhood', 'kittybeanie', 'kittycap'], eyes: ['cat'], mouth: ['cat'], mark: ['whiskers', 'none'], neck: ['bell'] }],
+  ['Cowboy', { hat: ['cowboy'], neck: ['bandana'], beard: ['stubble', 'handlebar', 'none'], mouth: ['toothpick', 'smirk'] }], ['Racer', { hat: ['racer', 'cap', 'snapback'], mouth: ['smirk', 'grin'] }], ['Captain', { hat: ['captain', 'sailor'], beard: ['full', 'boxed', 'none'], mouth: ['whistle', 'smirk'] }], ['Garden kid', { hat: ['sunflower', 'sprout', 'cactus', 'flowerpot', 'sunhat'], mark: ['freckles', 'flowerpaint'] }],
+  ['Penguin', { hat: ['penguin'], neck: ['scarf', 'none'], nose: ['rosy', 'small'] }], ['Pumpkin head', { hat: ['pumpkin'] }], ['Steampunk', { hat: ['steampunk', 'gambler'], glasses: ['brass', 'monocle', 'none'], beard: ['curly', 'handlebar', 'none'], neck: ['key', 'bowtie'] }], ['Bee', { hat: ['beehood'], mouth: ['smile', 'whistle'], mark: ['blush', 'none'] }],
 ];
-function person(i, me) {   // the ith head. Every kind once, in another order each time round
-  const w = WHO[shuffled('who', Math.floor(i / WHO.length), WHO.length)[i % WHO.length]], r = rng('who.' + i), q = w[1], from = (p, d) => { const l = (q[p] || d || []).filter(k => k === NONE || (p === 'ring' ? D.RINGS : p === 'ears' ? D.EARS : LIST[p])[k]); return l.length ? r.pick(l) : NONE; }, n = 1 + r.int(40), L = (p, id) => id === NONE ? { [p]: NONE } : look(p, id, n, me);
+const AS_IS = ['animals', 'ears', 'food', 'nature'];
+function person(i, me, kind) {   // the ith head. Every kind once, in another order each time round
+  const w = kind || WHO[shuffled('who', Math.floor(i / WHO.length), WHO.length)[i % WHO.length]], r = rng('who.' + i), q = w[1], from = (p, d) => { const l = (q[p] || d || []).filter(k => k === NONE || (p === 'ring' ? D.RINGS : p === 'ears' ? D.EARS : LIST[p])[k]); return l.length ? r.pick(l) : NONE; }, n = r.chance(.3) ? 0 : 1 + r.int(40), L = (p, id) => id === NONE ? { [p]: NONE } : look(p, id, p === 'hat' && AS_IS.includes(about(p).get(id)?.shelf) && r.chance(.8) ? 0 : n, me);   // a frog is green, a donut is pink
   const s = {}, any = p => r.pick(designs(p)), warm = r.chance(q.bold ?? .3);
   Object.assign(s, L('hair', q.hair ? from('hair') : any('hair')), { hairC: r.pick(!q.natural && warm ? D.HAIRS.bold : D.HAIRS.natural), fx: r.chance(q.fx ?? .2) ? r.pick(Object.keys(D.HAIR_FX)) : 'plain' }); for (let k = 0; k < 12 && far(s.hairC, me.H.skin) < .14; k++) s.hairC = r.pick(D.HAIRS.natural);
   Object.assign(s, L('hat', from('hat', [NONE])), L('glasses', from('glasses', [NONE])), { eyes: q.eyes ? from('eyes') : r.pick(['tall', 'big', 'classic', 'almond', 'round', 'calm']), iris: r.pick(D.IRISES.slice(0, 10)), iris2: '', brows: q.brows ? from('brows') : r.pick(['flat', 'soft', 'arched', 'thick']), nose: q.nose ? from('nose') : r.pick(['soft', 'button', 'small', 'straight']), mouth: q.mouth ? from('mouth') : r.pick(['smile', 'calm', 'small', 'smirk', 'wide']) });
@@ -114,6 +118,8 @@ function person(i, me) {   // the ith head. Every kind once, in another order ea
   if (['full', 'long', 'short'].includes(s.beard) && ['mask', 'bandit'].includes(s.glasses)) s.beard = NONE; s.beardC = chroma(s.hairC) > .16 ? '#38241c' : s.hairC;
   return { id: 'who.' + i, key: 'who.' + i, name: w[0], set: s };
 }
+/* Random is one of these half the time. Otherwise it is anybody: any hat, any hair, a few extras */
+function anybody(r) { const some = (p, c) => r.chance(c) ? [r.pick(designs(p))] : [NONE]; return ['', { hat: some('hat', .7), glasses: some('glasses', .22), beard: some('beard', .15), mark: some('mark', .3), makeup: some('makeup', .15), ring: r.chance(.25) ? [r.pick(Object.keys(D.RINGS))] : [NONE], neck: some('neck', .3), pack: some('pack', .15), eyes: r.chance(.5) ? [r.pick(designs('eyes'))] : undefined, mouth: r.chance(.5) ? [r.pick(designs('mouth'))] : undefined, brows: r.chance(.5) ? [r.pick(designs('brows'))] : undefined, bold: .4, fx: .3 }]; }
 const orders = new Map();
 const mixed = (name, round, n) => { const r = rng(name + round + '/' + n), l = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = r.int(i + 1); [l[i], l[j]] = [l[j], l[i]]; } return l; };
 function shuffled(name, round, n) { const k = name + round + '/' + n; let l = orders.get(k); if (l) return l; l = mixed(name, round, n); if (round && n > 2 && mixed(name, round - 1, n)[n - 1] === l[0]) [l[0], l[1]] = [l[1], l[0]]; if (orders.size > 400) orders.clear(); orders.set(k, l); return l; }   // never the last one of the round before first
@@ -121,29 +127,40 @@ function shuffled(name, round, n) { const k = name + round + '/' + n; let l = or
 /* ---------- the endless list ---------- */
 let exact = new Set();   // words of a search that some design is really called by: then "cap" doesn't bring capes
 const word = t => t.toLowerCase().replace(/['’]/g, '').split(/[^a-z0-9]+/).filter(Boolean), one = w => w.length > 3 ? w.replace(/s$/, '') : w, begins = (l, w) => exact.has(w) ? l.some(x => one(x) === one(w)) : l.some(x => x.startsWith(w) || x.startsWith(one(w)));
-const says = (p, id) => { const it = ART && ART.items && !['pack', 'makeup', 'ears', 'skin', 'nose', 'heads'].includes(p) && about(p).get(id), d = LIST[p] && LIST[p][id]; return word([PARTS[p].name, p, id, p === 'ears' ? titled(p, id) + ' earrings ear' : p === 'skin' ? family(id) + ' tone' : label(p, id), it ? it.words || '' : '', it ? it.shelf : '', d && d.tags || ''].join(' ')); };
-const infos = new Map(); function about(p) { let m = infos.get(p); if (!m) { m = new Map(); try { for (const x of ART.items(p)) m.set(x.id, x); } catch (e) {} infos.set(p, m); } return m; }
+const said = new Map(), says = (p, id) => { const k = p + '.' + id; let l = said.get(k); if (!l) { const it = COVERS[p] && about(p).get(id); said.set(k, l = word([PARTS[p].name, p, id, p === 'ears' ? titled(p, id) + ' earrings ear' : p === 'skin' ? family(id) + ' tone' : label(p, id), it ? it.words + ' ' + it.shelf : ''].join(' '))); } return l; };
+/* the patterns a word names ("plaid", "spooky"), of those this hat can have */
+const patted = (p, id, w) => p === 'hat' ? (about(p).get(id)?.patterns || []).filter(k => begins(word(PATTERNS[k].name + ' ' + (PATTERNS[k].words || '')), w)) : [];
+const infos = new Map(); function about(p) { let m = infos.get(p); if (!m) { m = new Map(); if (COVERS[p]) for (const x of ART.items(p)) m.set(x.id, x); infos.set(p, m); } return m; }
 /* what a card's color button does to a look: the main colors become one of that color, the others keep apart from it */
 function tinted(p, set, color, key) {
   const r = rng(key + color), s = { ...set }, c = r.pick(FAM[color]); for (const k of PARTS[p].main) s[k] = k === 'clothC' || PARTS[p].main.length === 1 ? c : r.pick(FAM[color]);
   for (const k of PARTS[p].colors) if (!PARTS[p].main.includes(k) && s[k] && /^#/.test(s[k]) && far(s[k], c) < .2) s[k] = light(c) > .55 ? '#26262c' : '#f8f7f2'; return s;
 }
 function source(p, want, me) {
-  if (p === 'heads') { if (!want.words.length) { const at = i => person(i, me); at.length_ = Infinity; return at; } const l = WHO.map((w, i) => i).filter(i => want.words.every(w => begins(word(WHO[i][0] + ' head ' + (WHO[i][1].hat || []).join(' ')), w))); const at = i => { for (let k = 0, n = -1; k < 5000; k++) if (l.includes(shuffled('who', Math.floor(k / WHO.length), WHO.length)[k % WHO.length]) && ++n === i) return person(k, me); return null; }; at.length_ = l.length ? Infinity : 0; return at; }
-  const l = designs(p).filter(id => (!want.shelf || about(p).get(id)?.shelf === want.shelf) && want.words.every(w => begins(says(p, id), w))), once = p === 'skin' || p === 'brows' || p === 'nose', many = once ? [] : l.filter(id => !(COLORLESS[p] && COLORLESS[p](id)));
+  if (p === 'heads') { if (!want.words.length) { const at = i => person(i, me); at.length_ = Infinity; return at; } const l = WHO.map((w, i) => i).filter(i => want.words.every(w => begins(word(WHO[i][0] + ' head ' + (WHO[i][1].hat || []).join(' ')), w))); const at = i => { for (let k = 0, n = -1; k < 5000; k++) if (l.includes(shuffled('who', Math.floor(k / WHO.length), WHO.length)[k % WHO.length]) && ++n === i) return Object.assign(person(k, me), { n: Math.floor(n / l.length) }); return null; }; at.length_ = l.length ? Infinity : 0; return at; }
+  const pats = new Map(), l = first(p).filter(id => { if (want.shelf && about(p).get(id)?.shelf !== want.shelf) return false; let k = null; for (const w of want.words) if (!begins(says(p, id), w)) { const q = patted(p, id, w); k = k ? k.filter(x => q.includes(x)) : q; if (!k.length) return false; } if (k) pats.set(id, k); return true; });
+  if (pats.size) l.sort((a, b) => pats.has(a) - pats.has(b));   // what is called that comes before what only wears it
+  const once = p === 'skin' || p === 'brows' || p === 'nose', more = once ? [] : l.filter(id => times(p, id) > 1), many = more.filter(id => times(p, id) === Infinity), few = Math.max(0, ...more.map(id => times(p, id)).filter(n => n < Infinity)), rounds = []; let sum = l.length;
+  for (let n = 1; n < few; n++) { const q = more.filter(id => times(p, id) > n); rounds.push([n, sum, q]); sum += q.length; }   // the rounds in which some designs still have a look left
   const at = i => {
-    let id, n; if (once) { if (i >= l.length) return null; id = l[i]; n = 0; } else if (i < l.length) { id = l[p === 'skin' ? i : want.words.length ? i : shuffled(p, 0, l.length)[i]]; n = 0; } else { if (!many.length) return null; const k = i - l.length; n = 1 + Math.floor(k / many.length); id = many[shuffled(p, n, many.length)[k % many.length]]; }
-    const key = p + '.' + id.replace(' ', '_') + '.' + n; let set = look(p, id, n, me); if (want.color && PARTS[p].main) set = tinted(p, set, want.color, key); return { part: p, id, n, key: key + (want.color ? '.' + want.color : ''), name: titled(p, id, set, n), set };
+    let id, n; if (once) { if (i >= l.length) return null; id = l[i]; n = 0; } else if (i < l.length) { id = l[i]; n = 0; } else {
+      const q = rounds.find(q => i < q[1] + q[2].length); let k; if (q) { n = q[0]; k = i - q[1]; id = q[2][shuffled(p, n, q[2].length)[k]]; } else { if (!many.length) return null; k = i - sum; n = Math.max(1, few) + Math.floor(k / many.length); id = many[shuffled(p, n, many.length)[k % many.length]]; } }
+    const key = p + '.' + id.replace(' ', '_') + '.' + n; let set = look(p, id, n, me); if (pats.has(id)) set = patterned(id, n, pats.get(id), set); if (want.color && PARTS[p].main) set = tinted(p, set, want.color, key); return { part: p, id, n, key: key + (want.color ? '.' + want.color : ''), name: titled(p, id, set, n), set };
   };
-  at.length_ = !l.length ? 0 : once || !many.length ? l.length : Infinity; return at;
+  at.length_ = !l.length ? 0 : once ? l.length : many.length ? Infinity : sum; return at;
 }
+/* the same hat in one of these patterns: a look of its own that has it, or this one with the pattern on */
+function patterned(id, n, l, set) { const k = l[n % l.length]; for (let i = 1 + n * 5; i < 60 + n * 5; i++) { const s = look('hat', id, i, {}); if (s.hatP === k) return s; } return { ...set, hatP: k, hatN: n + 1, logo: '', patC: light(set.hatC) > .55 ? '#26262c' : '#f8f7f2', patC2: set.hatC2 }; }
+/* the first time round: the best known designs first, then neighbors from different shelves */
+const firsts = new Map(); function first(p) { let l = firsts.get(p); if (l) return l; const all = designs(p); l = all; if (COVERS[p]) { const at = ART.endless(p), q = []; for (let i = 0; i < at.length; i++) { const x = at(i); if (x && all.includes(x.id) && !q.includes(x.id)) q.push(x.id); } l = [...q, ...all.filter(id => !q.includes(id))]; } else if (p !== 'skin' && p !== 'brows' && p !== 'nose') l = shuffled(p, 0, all.length).map(i => all[i]); firsts.set(p, l); return l; }
 /* a search looks in every part and brings them mixed */
 function search(want, me, now) {
   exact = new Set(want.words.filter(w => IDS.some(p => p !== 'heads' && designs(p).some(id => says(p, id).some(x => one(x) === one(w)))) || WHO.some(k => word(k[0]).includes(w))));
   const from = want.words.length ? IDS.filter(p => !want.color || p !== 'heads' && (PARTS[p].main || p === 'skin')).map(p => [p, source(p, { ...want, shelf: '' }, me)]).filter(q => q[1].length_) : [[now, source(now, want, me)]]; if (!from.length) { const at = () => null; at.length_ = 0; return at; }
   /* a part whose own name was typed ("hats") comes alone */
   const named = want.words.length === 1 && from.filter(([p]) => begins(word(PARTS[p].name + ' ' + p), want.words[0])), L = named && named.length ? named : from, order = []; let turn = 0;
-  const next = () => { for (let t = 0; t < L.length; t++) { const q = L[(turn + t) % L.length], k = q[2] || 0, it = k < q[1].length_ && q[1](k); if (it) { q[2] = k + 1; turn = (turn + t + 1) % L.length; it.part = q[0]; return it; } } return null; };
+  /* the parts take turns, but one design doesn't come back in another color before every other one has been there */
+  const next = () => { let best = null, B = 0; for (let t = 0; t < L.length; t++) { const j = (turn + t) % L.length, q = L[j]; if (q[2] === undefined) q[2] = q[1].length_ > 0 ? q[1](0) : null, q[3] = 0; const it = q[2]; if (it && (!best || (it.n || 0) < (best[2].n || 0))) { best = q; B = j; } } if (!best) return null; const it = best[2]; best[3]++; best[2] = best[3] < best[1].length_ ? best[1](best[3]) : null; turn = (B + 1) % L.length; it.part = best[0]; return it; };
   const at = i => { while (order.length <= i) { const it = next(); if (!it) return null; order.push(it); } return order[i]; }; at.length_ = L.some(q => q[1].length_ === Infinity) ? Infinity : L.reduce((a, q) => a + q[1].length_, 0); return at;
 }
 
@@ -158,16 +175,16 @@ export const put = KIT => (canvas, thin, H) => {
 
 /* ---------- the panel ---------- */
 const CARD = ['#9BE338', '#FFC833', '#4FD8C4', '#FF8FC2', '#2F4BE0', '#6C00FF', '#EF5023', '#2C7D46', '#F4E6C8', '#BFD9F2'];   // the kit's, as on Pack Shack's cards
-const FULL = H => D.HATS[H.hat]?.full, HIDES = { hair: ['hat', FULL], hat: null, eyes: ['glasses', H => ['shades', 'aviator', 'heart', 'star', 'three', 'visor', 'vr', 'patch'].includes(H.glasses)], mouth: ['glasses', H => D.GLASSES[H.glasses]?.low], beard: ['glasses', H => D.GLASSES[H.glasses]?.low], ears: ['hat', FULL] }; HIDES.brows = HIDES.makeup = HIDES.eyes; HIDES.nose = HIDES.mark = HIDES.mouth;
+const FULL = H => D.HATS[H.hat]?.full, HIDES = { hair: ['hat', FULL], hat: null, eyes: ['glasses', H => D.GLASSES[H.glasses]?.solid || ['shades', 'goggles', 'patch', 'fun'].includes(about('glasses').get(H.glasses)?.shelf)], mouth: ['glasses', H => D.GLASSES[H.glasses]?.low], beard: ['glasses', H => D.GLASSES[H.glasses]?.low], ears: ['hat', FULL] }; HIDES.brows = HIDES.makeup = HIDES.eyes; HIDES.nose = HIDES.mark = HIDES.mouth;
 export function catalog(KIT, el, o) {
   const P = pictures(), calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches, drawAll = put(KIT), mouse = matchMedia('(hover:hover)').matches;
   let bases = null, H = null, S = 2, own = '', me = { H: null, cloth: [] }, part = 'heads', want = { shelf: '', color: '', words: [], q: '' }, at = null, locks = {}, by = {}, hist = [], drawer = '', seed = 0, bid = 0;
   el.classList.add('k-cat');
   el.innerHTML = `<div class="k-rail" role="group" aria-label="Parts">${IDS.map(p => `<button type="button" data-p="${p}" aria-pressed="false"><canvas width="1" height="1"></canvas><b>${PARTS[p].name}</b><i class="k-l" hidden>${o.icon('lock')}</i></button>`).join('')}</div>
 <div class="k-top"><label class="k-find">${o.icon('magnifying_glass')}<input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="Search" aria-label="Search"><button type="button" class="k-clear" aria-label="Clear" hidden>${o.icon('cross')}</button></label><button type="button" class="k-undo" aria-label="Undo" disabled>${o.icon('arrow_uturn_up_left')}</button><button type="button" class="k-dice" aria-label="Random">${o.icon('dice')}<span>Random</span></button></div>
-<div class="k-want"><div class="k-shelves" role="group" aria-label="Kinds"></div><div class="k-dots" role="group" aria-label="Color">${Object.keys(DOT).map(k => `<button type="button" data-c="${k}" aria-label="${cap(k)}" aria-pressed="false" style="--c:${DOT[k]}"></button>`).join('')}</div></div>
+<div class="k-want"><button type="button" class="k-hue" aria-label="Color" aria-expanded="false">${o.icon('pipette')}</button><div class="k-line"><div class="k-shelves" role="group" aria-label="Kinds"></div><button type="button" class="k-slide" aria-label="More kinds" hidden>${o.icon('arrow_right')}</button></div><div class="k-dots" role="group" aria-label="Color">${Object.keys(DOT).map(k => `<button type="button" data-c="${k}" aria-label="${cap(k)}" aria-pressed="false" style="--c:${DOT[k]}"></button>`).join('')}</div></div>
 <div class="k-mid"><div class="k-grid" tabindex="-1"><div class="k-in"></div></div><p class="k-none" hidden>Nothing like that here</p></div>
-<div class="k-tune" hidden><div class="k-drawer" hidden></div><div class="k-row"><b class="k-name"></b><span class="k-wells"></span><button type="button" class="k-lock" aria-pressed="false" aria-label="Lock">${o.icon('unlock')}</button><button type="button" class="k-off" aria-label="Take it off">${o.icon('cross')}</button></div></div>`;
+<div class="k-tune" hidden><div class="k-drawer" hidden></div><div class="k-strip"><b class="k-name"></b><span class="k-wells"></span><button type="button" class="k-lock" aria-pressed="false" aria-label="Lock">${o.icon('unlock')}</button><button type="button" class="k-off" aria-label="Take it off">${o.icon('cross')}</button></div></div>`;
   /* the bar above the character: what they have on, each with an x that takes it off */
   const bar = document.createElement('div'); bar.className = 'k-on'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Wearing'); el.parentNode.insertBefore(bar, el.parentNode.firstChild);
   const $ = q => el.querySelector(q), grid = $('.k-grid'), inner = $('.k-in'), rail = $('.k-rail'), tune = $('.k-tune'), draw3 = $('.k-drawer'), find = $('.k-find input');
@@ -197,7 +214,7 @@ export function catalog(KIT, el, o) {
     const rows = ends === Infinity ? Math.ceil(z / cols) + 60 : Math.ceil(ends / cols); if (ends !== Infinity || rows * rowH > inner.offsetHeight || inner.offsetHeight > rows * rowH * 4) inner.style.height = rows * rowH + (tune.hidden ? 0 : tune.offsetHeight) + 'px'; go();
   }
   function card(i, it) {
-    let b = spare.pop(); if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'k-card'; b.innerHTML = '<span class="k-pic"><canvas></canvas></span><b></b>'; inner.appendChild(b); b.c = b.querySelector('canvas'); b.t = b.lastElementChild; }
+    let b = spare.pop(); if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'k-tile'; b.innerHTML = '<span class="k-pic"><canvas></canvas></span><b></b>'; inner.appendChild(b); b.c = b.querySelector('canvas'); b.t = b.lastElementChild; }
     const p = it.part = it.part || part, n = Math.round(side * dpr); if (b.c.width !== n) b.c.width = b.c.height = n; else b.c.getContext('2d').clearRect(0, 0, n, n);
     b.i = i; b.it = it; b.drawn = false; b.classList.remove('is-in'); b.style.cssText = `transform:translate(${3 + (i % cols) * (side + gap)}px,${3 + Math.floor(i / cols) * rowH}px)`; b.firstElementChild.style.setProperty('--c', ground(i, it, p)); b.t.textContent = it.name; b.setAttribute('aria-label', it.name || PARTS[p].name + ' ' + (i + 1)); b.setAttribute('aria-pressed', String(worn(it))); pool.set(i, b); jobs.add(b);
   }
@@ -221,13 +238,21 @@ export function catalog(KIT, el, o) {
     if (busy || !thumbs.length) return; busy = 1; requestAnimationFrame(() => { const t = performance.now(); while (thumbs.length && performance.now() - t < 8) { const p = thumbs.shift(), c = rail.querySelector(`[data-p=${p}] canvas`), q = PARTS[p]; let set = p === 'heads' ? { ...H } : only(H, q.keys); if (q.off && (!H[p] || H[p] === NONE)) set = look(p, designs(p)[{ hat: 0, glasses: 3, neck: 1, beard: 6 }[p] || 0], 0, me); if (c.width < 9) c.width = c.height = Math.round(44 * Math.min(2, devicePixelRatio || 1)); try { picture(c, p, set); } catch (e) { console.error(e); } } busy = 0; if (jobs.size) go(); else if (thumbs.length) thumb(); });
   }
   function shelves() {
-    const l = ART && ART.SHELVES && ART.SHELVES[part] || [], box = $('.k-shelves'); box.innerHTML = l.length > 1 && !want.q ? `<button type="button" data-s="" aria-pressed="${!want.shelf}">All</button>` + l.map(s => `<button type="button" data-s="${s.id}" aria-pressed="${s.id === want.shelf}">${s.name}</button>`).join('') : ''; $('.k-dots').hidden = !want.q && !PARTS[part].main; $('.k-want').hidden = $('.k-dots').hidden && !box.children.length;
-    el.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === want.color)));
+    const l = ART.SHELVES[part] || [], box = $('.k-shelves'); box.innerHTML = l.length > 1 && !want.q ? `<button type="button" data-s="" aria-pressed="${!want.shelf}">All</button>` + l.map(s => `<button type="button" data-s="${s.id}" aria-pressed="${s.id === want.shelf}">${s.name}</button>`).join('') : ''; $('.k-dots').hidden = !want.q && !PARTS[part].main; $('.k-want').hidden = $('.k-dots').hidden && !box.children.length; $('.k-line').hidden = !box.children.length; box.scrollLeft = 0; const W = $('.k-want'); W.classList.toggle('no-line', !box.children.length); W.classList.toggle('no-dots', $('.k-dots').hidden); hue(!!want.color); slid();
+    dots();
   }
+  function dots() { el.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === want.color))); hue(!!want.color || $('.k-want').classList.contains('is-hue')); }
+  /* the kinds slide: with a finger, the wheel, or the arrow, which starts over at the end. On a phone the colors take their place, behind a button */
+  const line = $('.k-shelves'), slid = () => { const more = line.scrollWidth - line.clientWidth; $('.k-slide').hidden = more < 4; line.classList.toggle('is-more', more - line.scrollLeft > 4); $('.k-slide').classList.toggle('is-back', more >= 4 && more - line.scrollLeft <= 4); };
+  function hue(on) { $('.k-want').classList.toggle('is-hue', on); const b = $('.k-hue'); b.setAttribute('aria-expanded', String(on)); b.style.setProperty('--c', want.color ? DOT[want.color] : 'transparent'); b.classList.toggle('is-on', !!want.color); }
+  line.addEventListener('scroll', slid, { passive: true }); new ResizeObserver(slid).observe(line);
+  line.addEventListener('wheel', e => { if (line.scrollWidth > line.clientWidth && !e.deltaX) { line.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  $('.k-slide').onclick = () => line.scrollTo({ left: line.scrollWidth - line.clientWidth - line.scrollLeft <= 4 ? 0 : line.scrollLeft + line.clientWidth * .7, behavior: calm() ? 'auto' : 'smooth' });
+  $('.k-hue').onclick = () => { const on = !$('.k-want').classList.contains('is-hue'); if (!on && want.color) { want.color = ''; shelves(); fresh(); } hue(on); };
   function open(p, keep) { part = p; if (!keep) { want = { shelf: '', color: PARTS[p].main ? want.color : '', words: [], q: '' }; find.value = ''; $('.k-clear').hidden = true; } rail.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === p && !want.words.length))); const b = rail.querySelector(`[data-p=${p}]`); if (rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: b.offsetLeft - rail.clientWidth / 2 + b.offsetWidth / 2, behavior: calm() ? 'auto' : 'smooth' }); drawer = ''; shelves(); tuned(); fresh(); camera(PARTS[p].cam); }
   rail.onclick = e => { const b = e.target.closest('button'); if (b && H) open(b.dataset.p); };
-  $('.k-shelves').onclick = e => { const b = e.target.closest('button'); if (!b) return; want.shelf = b.dataset.s; shelves(); fresh(); };
-  $('.k-dots').onclick = e => { const b = e.target.closest('button'); if (!b) return; want.color = want.color === b.dataset.c ? '' : b.dataset.c; shelves(); fresh(); };
+  $('.k-shelves').onclick = e => { const b = e.target.closest('button'); if (!b) return; want.shelf = b.dataset.s; for (const x of line.children) x.setAttribute('aria-pressed', String(x === b)); const L = b.offsetLeft - line.offsetLeft; if (L < line.scrollLeft || L + b.offsetWidth > line.scrollLeft + line.clientWidth) line.scrollTo({ left: L - 40, behavior: calm() ? 'auto' : 'smooth' }); fresh(); };
+  $('.k-dots').onclick = e => { const b = e.target.closest('button'); if (!b) return; want.color = want.color === b.dataset.c ? '' : b.dataset.c; dots(); fresh(); };
   function typed() { const q = find.value.trim(); picked = false; $('.k-clear').hidden = !q; const l = word(q).filter(w => !['the', 'a', 'with', 'and'].includes(w)), c = l.map(w => FAM[w] ? w : SAY[w]).filter(Boolean)[0] || ''; want = { shelf: '', color: c, words: l.filter(w => !(FAM[w] || SAY[w])), q }; if (c && !want.words.length && !PARTS[part].main) part = 'hat'; open(part, true); }
   find.oninput = () => { clearTimeout(find.t); find.t = setTimeout(typed, 160); }; find.onkeydown = e => { if (e.key === 'Escape' && find.value) { e.stopPropagation(); find.value = ''; typed(); } if (e.key === 'Enter') find.blur(); };
   $('.k-clear').onclick = () => { find.value = ''; typed(); find.focus(); };
@@ -253,11 +278,11 @@ export function catalog(KIT, el, o) {
   }
   bar.onclick = e => { const b = e.target.closest('button'), q = b && b.parentNode.dataset.on; if (!q || !H) return; if (b.className !== 'k-x') return open(q); const next = b.parentNode.nextElementSibling || b.parentNode.previousElementSibling, key = e.detail === 0; takeOff(q); if (key) (next && next.isConnected ? next.lastChild : $('.k-undo')).focus({ preventScroll: true }); };
   bar.addEventListener('wheel', e => { if (bar.scrollWidth > bar.clientWidth && !e.deltaX) { bar.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
-  inner.onclick = e => { const b = e.target.closest('.k-card'); if (b) { wear(b.it); if (!calm() && b.animate) b.firstElementChild.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1.03)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }); } };
+  inner.onclick = e => { const b = e.target.closest('.k-tile'); if (b) { wear(b.it); if (!calm() && b.animate) b.firstElementChild.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1.03)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }); } };
   $('.k-undo').onclick = () => { const l = hist.pop(); if (!l) return; H = l[0]; by = l[1]; after(''); refresh(); };
   $('.k-dice').onclick = function () {
     if (!H) return; const i = this.querySelector('svg'); if (i.animate && !calm()) i.animate([{ transform: 'none' }, { transform: 'rotate(360deg)' }], { duration: 450, easing: 'cubic-bezier(.3,1.4,.5,1)' });
-    const it = person(9000 + ++seed * 7 + Math.floor(Math.random() * 1e6), me), n = skinOf('heads', it.set); if (!locks.skin) n.skin = rng('tone' + seed + Math.random()).pick(D.SKINS); set(n, Object.fromEntries(WORN.filter(k => !locks[k]).map(k => [k, 'random'])), ''); refresh();
+    const at = 9000 + ++seed * 7 + Math.floor(Math.random() * 1e6), dice = rng('dice' + at), it = person(at, me, dice.chance(.5) ? anybody(dice) : null), n = skinOf('heads', it.set); if (!locks.skin) n.skin = rng('tone' + seed + Math.random()).pick(D.SKINS); set(n, Object.fromEntries(WORN.filter(k => !locks[k]).map(k => [k, 'random'])), ''); refresh();
   };
   /* the cards show the visitor's own head: after a change to the rest of it, they are drawn again, the ones in sight first */
   function refresh() { for (const [, b] of pool) jobs.add(b); go(); }
@@ -267,15 +292,15 @@ export function catalog(KIT, el, o) {
   function leave() { clearTimeout(leave.t); if (over) { const b = over; over = null; cancelAnimationFrame(spin); if (b.i >= 0 && b.drawn) { jobs.add(b); go(); } } leave.t = setTimeout(() => { if (peeked && !over) { peeked = null; o.peek(null); } }, 60); }
   function point(b) { if (b === over) return; leave(); clearTimeout(leave.t); over = b; const t0 = performance.now(); clearTimeout(point.t); point.t = setTimeout(() => { if (over === b && b.i >= 0) { peeked = b; o.peek(worn(b.it) ? null : dressed(b.it)); } }, 90);
     if (calm() || !P) return; (function turn(t) { if (over !== b || b.i < 0) return; if (b.drawn) { const k = (t - t0) / 1000; picture(b.c, b.it.part, b.it.set, Math.sin(k * 1.9) * .62 * Math.min(1, k * 2)); } spin = requestAnimationFrame(turn); })(t0); }
-  if (mouse) { inner.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('.k-card'); if (b) point(b); }); inner.addEventListener('pointerleave', leave); grid.addEventListener('pointerleave', leave); }
-  inner.addEventListener('keydown', e => { const b = e.target.closest('.k-card'), d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key]; if (!b || !d) return; e.preventDefault(); const to = b.i + d; if (to < 0) return; const y = Math.floor(to / cols) * rowH; if (y < grid.scrollTop) grid.scrollTop = y; else if (y + rowH > grid.scrollTop + grid.clientHeight - (tune.hidden ? 0 : tune.offsetHeight)) grid.scrollTop = y + rowH - grid.clientHeight + (tune.hidden ? 0 : tune.offsetHeight); lay(); const c = pool.get(to); if (c) { c.focus({ preventScroll: true }); if (o.peek) o.peek(dressed(c.it)); peeked = c; } });
+  if (mouse) { inner.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('.k-tile'); if (b) point(b); }); inner.addEventListener('pointerleave', leave); grid.addEventListener('pointerleave', leave); }
+  inner.addEventListener('keydown', e => { const b = e.target.closest('.k-tile'), d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key]; if (!b || !d) return; e.preventDefault(); const to = b.i + d; if (to < 0) return; const y = Math.floor(to / cols) * rowH; if (y < grid.scrollTop) grid.scrollTop = y; else if (y + rowH > grid.scrollTop + grid.clientHeight - (tune.hidden ? 0 : tune.offsetHeight)) grid.scrollTop = y + rowH - grid.clientHeight + (tune.hidden ? 0 : tune.offsetHeight); lay(); const c = pool.get(to); if (c) { c.focus({ preventScroll: true }); if (o.peek) o.peek(dressed(c.it)); peeked = c; } });
 
   /* ---- what is worn, and what can be changed about it. Asked of the drawing: a color it doesn't show gets no button ---- */
   const bytes = h => { if (PARTS[part].view.boxes) return drawAll(bases[S * 64]['default'], false, h).rgba; const s = new Skin(S); D.drawHead(s, h); return s.rgba(); }, differs = (a, b) => { for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return true; return false; };
   let knobs = { sig: '' }, picked = false;   // picked: in a search, what is worn shows once a card has been pressed
   function knobsOf() {
     const q = PARTS[part], sig = part + S + (H[part] || '') + '|' + ['logo', 'hatP', 'fx', 'ring', 'ears'].map(k => H[k]).join() + bid; if (knobs.sig === sig) return knobs; const h = { ...H, ...q.as, ...only(H, q.keys) }, a = bytes(h), can = (k, v) => differs(a, bytes({ ...h, [k]: v }));
-    const wells = (q.colors || []).filter(k => can(k, '#ff00fe')), picks = []; if (part === 'hat') { const L = Object.keys(PATCHES).filter(k => PATCHES[k]); if (L.some((k, i) => i < 3 && can('logo', k === H.logo ? L[4] : k))) picks.push(['logo', 'Logo', ['', ...L]]); const Q = Object.keys(PATTERNS).filter(k => k !== 'plain'); if (can('hatP', H.hatP === 'stripes' ? 'check' : 'stripes')) { const x = ART && about('hat').get(H.hat); picks.push(['hatP', 'Pattern', ['', ...(x && x.patterns && x.patterns.length ? x.patterns : Q)]]); } } if (part === 'hair') picks.push(['fx', 'Dye', Object.keys(D.HAIR_FX)]);
+    const wells = (q.colors || []).filter(k => can(k, '#ff00fe')), picks = []; if (part === 'hat') { const L = Object.keys(BADGES); if (L.some((k, i) => i < 3 && can('logo', k === H.logo ? L[4] : k))) picks.push(['logo', 'Logo', ['', ...L]]); const Q = about('hat').get(H.hat)?.patterns || []; if (Q.length) picks.push(['hatP', 'Pattern', ['', ...Q]]); } if (part === 'hair') picks.push(['fx', 'Dye', Object.keys(D.HAIR_FX)]);
     return knobs = { sig, wells, picks, length: part === 'hair' && (can('length', (H.length || 0) > 1 ? -1 : 2)) };
   }
   const NAMES = { hatC: 'Color', hatC2: 'Second color', hatC3: 'Third color', patC: 'Pattern color', patC2: 'Second pattern color', strapC: 'Strap', hairC: 'Hair color', hair2: 'Dye color', tieC: 'Hair tie', iris: 'Eye color', iris2: 'Other eye', lip: 'Lip color', beardC: 'Beard color', paintC: 'Color', shadowC: 'Eye shadow', frameC: 'Frame', lensC: 'Lens', jewel: 'Metal', gem: 'Stone', neckC: 'Metal', neckG: 'Stone', clothC: 'Color', clothC2: 'Second color', bagC: 'Color', bagC2: 'Second color' };
@@ -288,7 +313,7 @@ export function catalog(KIT, el, o) {
   }
   function drawers() {
     if (!drawer) { draw3.hidden = true; draw3.textContent = ''; draw3.now = ''; return; } draw3.hidden = false; const pick = knobs.picks.find(p => p[0] === drawer), sig = drawer + part + (pick ? '' : ''); if (draw3.now !== sig) {
-      draw3.now = sig; draw3.scrollLeft = 0; if (pick) { draw3.className = 'k-drawer is-pics'; draw3.innerHTML = pick[2].map(v => `<button type="button" data-v="${v}" aria-label="${v ? cap(D.HAIR_FX[v] || (typeof PATTERNS[v] === 'string' ? PATTERNS[v] : v)) : 'None'}"><canvas width="112" height="112"></canvas></button>`).join(''); }
+      draw3.now = sig; draw3.scrollLeft = 0; if (pick) { draw3.className = 'k-drawer is-pics'; draw3.innerHTML = pick[2].map(v => `<button type="button" data-v="${v}" aria-label="${v ? cap(D.HAIR_FX[v] || ((drawer === 'hatP' ? PATTERNS : BADGES)[v] || {}).name || v) : 'None'}"><canvas width="112" height="112"></canvas></button>`).join(''); }
       else { const hairy = ['hairC', 'hair2', 'beardC'].includes(drawer) ? [...D.HAIRS.natural, ...D.HAIRS.bold] : drawer === 'iris' || drawer === 'iris2' ? D.IRISES : ['neckC', 'jewel'].includes(drawer) ? D.JEWELS : [], l = [...new Set([...hairy, ...me.cloth.slice(0, 6), ...ALL])]; draw3.className = 'k-drawer'; draw3.innerHTML = l.map(c => `<button type="button" data-v="${c}" aria-label="${cap(family(c))}" style="--c:${c}"></button>`).join(''); }
     }
     if (pick) { const l = [...draw3.children], mine = gen + '|' + stable(only(H, PARTS[part].keys.filter(k => k !== drawer))) + S; if (draw3.sig !== mine + drawer) { draw3.sig = mine + drawer; let i = 0; (function some() { const t = performance.now(); while (i < l.length && performance.now() - t < 8) { const b = l[i++]; if (!b.isConnected) return; picture(b.firstChild, part, { ...only(H, PARTS[part].keys), [drawer]: b.dataset.v }); } if (i < l.length) requestAnimationFrame(some); })(); } }
