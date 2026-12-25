@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts the models of animals.mjs, shields.mjs, armor.mjs, wands.mjs, headpieces.mjs, horse-armor.mjs, beds.mjs and tools.cjs together: python3 put-together.py <work folder>. Read README.md first.
+"""Puts the models of animals.mjs, shields.mjs, armor.mjs, wands.mjs, headpieces.mjs, horses.mjs, horse-armor.mjs, shulkers.mjs, beds.mjs and tools.cjs together: python3 put-together.py <work folder>. Read README.md first.
 A picture whose models are not in the work folder is left as it is."""
 import glob, os, sys
 from PIL import Image, ImageFilter
@@ -38,9 +38,6 @@ def make(name, W, H, *models, quality=82):
 
 
 os.makedirs(OUT, exist_ok=True)
-if glob.glob(os.path.join(SPRITES, 'bed-*')):   # a painting beside the bed on the Home card: a finished one from the catalog, without its card and its shadow
-    a = Image.open(os.path.join(OUT, '../catalog/paintings/orchard.webp')).convert('RGBA')
-    a.crop(a.getchannel('A').point(lambda v: 255 if v > 250 else 0).getbbox()).save(os.path.join(SPRITES, 'painting-orchard.png'))
 make('banner-tools.webp', 780, 520, ('axe-GRUAD', 390, 172, 280, 14), ('pickaxe-GRULK', 390, 586, 280, -14), ('sword-GRUHW', 500, 384, 256, 0))
 make('banner-animals.webp', 700, 520, ('panda-black', 310, 510, 175, 0), ('zebra-black', 300, 185, 185, 0), ('axolotl-blue', 290, 370, 350, 0))
 make('animals.webp', 1000, 620, ('fox-red', 335, 215, 185, 0), ('panda-black', 345, 775, 190, 0), ('tiger-orange', 400, 385, 405, 0), ('axolotl-pink', 340, 770, 435, 0))
@@ -52,6 +49,10 @@ make('shields.webp', 1120, 620, ('shield-fullstop', 480, 235, 318, 13), ('shield
 make('armor.webp', 1120, 620, ('armor-crimsonshogun', 520, 215, 318, 0), ('armor-tigercomet', 520, 905, 318, 0), ('armor-plumduke', 590, 560, 306, 0))
 make('wands.webp', 1120, 620, ('wand-candlestaff', 455, 150, 322, 14), ('wand-firelotus', 455, 970, 322, -14), ('wand-dragonclaw', 520, 345, 320, 7), ('wand-soulskull', 520, 775, 320, -7), ('wand-phoenix', 590, 560, 308, 0))
 make('headpieces.webp', 1120, 620, ('head-stargazer', 340, 175, 205, 6), ('head-king', 260, 945, 215, -6), ('head-orbit', 330, 290, 440, 0), ('head-shogun', 300, 840, 455, 0), ('head-emeralddragon', 530, 560, 318, 0))
+make('horses.webp', 800, 460, ('coat-nebula', 395, 212, 232, 0), ('coat-magma', 395, 588, 232, 0))
 make('horse-armor.webp', 800, 460, ('horse-ember-wyrm', 395, 212, 232, 0), ('horse-gilded-herald', 395, 588, 232, 0))
+make('shulkers.webp', 1120, 620, ('shulker-winterbarrel', 245, 170, 200, 0), ('shulker-stripedholidaypresent', 245, 950, 200, 0), ('shulker-mintradio', 330, 260, 400, 0), ('shulker-glazedcake', 330, 860, 400, 0), ('shulker-treasure', 575, 560, 312, 0), quality=74)
+p = Image.open(os.path.join(OUT, '../catalog/paintings/orchard.webp')).convert('RGBA')   # a finished painting, without its card and its shadow
+p.crop(p.getchannel('A').point(lambda v: 255 if v > 250 else 0).getbbox()).save(os.path.join(SPRITES, 'painting-orchard.png'))
 make('beds.webp', 1120, 620, ('bed-peacock', 500, 560, 262, 0), ('bed-captain', 400, 222, 400, 0), ('bed-cloud', 400, 898, 400, 0))
-make('home.webp', 1120, 620, ('painting-orchard', 360, 800, 215, 0), ('bed-royal', 590, 372, 310, 0))
+make('home.webp', 1120, 620, ('painting-orchard', 330, 800, 185, 0), ('bed-royal', 590, 372, 310, 0), ('shulker-gildeddragonchest', 330, 905, 435, 0), quality=80)

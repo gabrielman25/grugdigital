@@ -51,5 +51,5 @@ export class Player {
     for (const L of suit || []) for (const sheet of ['inner', 'outer']) { const S = L[sheet], t = picture(S.px, S.w, S.h); this.worn.push(t);
       for (const [part, Q] of Object.entries(L.shapes)) if (Q[sheet]) { const m = new THREE.Mesh(shape(Q[sheet]), material([t], true)); m.material.transparent = false; m.material.side = THREE.DoubleSide; m.renderOrder = 1; m.matrixAutoUpdate = false; m.frustumCulled = false; this.group.add(m); this.over.push([part, m]); } }
   }
-  hold(age, hit, look, armed, guard) { const p = pose(this.slim, age, hit, look, armed, guard); this.off = p.off; for (const [k, L] of Object.entries(this.meshes)) { const m = M4(X.mul(p[k], X.scale(P))); for (const q of L) { q.matrix.copy(m); q.matrixWorldNeedsUpdate = true; } for (const [part, q] of this.over) if (part === k) { q.matrix.copy(m); q.matrixWorldNeedsUpdate = true; } } return p.hand; }
+  hold(age, hit, look, armed, guard) { const p = pose(this.slim, age, hit, look, armed, guard); this.off = p.off; this.top = p.head; for (const [k, L] of Object.entries(this.meshes)) { const m = M4(X.mul(p[k], X.scale(P))); for (const q of L) { q.matrix.copy(m); q.matrixWorldNeedsUpdate = true; } for (const [part, q] of this.over) if (part === k) { q.matrix.copy(m); q.matrixWorldNeedsUpdate = true; } } return p.hand; }
 }

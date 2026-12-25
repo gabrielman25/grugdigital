@@ -27,6 +27,7 @@
       ['Headpieces', '/pack-shack/headpieces/headpiece-maker/', '/static/pack-shack/pics/makers/headpieces.webp'],
       ['Flint and steel', '/pack-shack/fire-wands/wand-maker/', '/static/pack-shack/pics/makers/flint-and-steel.webp'],
       ['Wolf armor', '/pack-shack/animals/wolf-armor/', '/static/pack-shack/pics/makers/wolf-armor.webp'],
+      ['Horse armor', '/pack-shack/animals/horse-armor/', '/static/pack-shack/pics/makers/horse-armor.webp'],
       ['Paintings', '/pack-shack/home/paintings/', '/static/pack-shack/pics/makers/paintings.webp']
       // /makers
     ] },
@@ -61,7 +62,8 @@
     { name: 'Experimental', icon: 'beaker', accent: 'red', small: true, links: [
       // experimental: src/brand/makers.py
       ['Roblox skyboxes', '/roblox-skyboxes/', '/static/grug/experimental/roblox-skyboxes.webp'],
-      ['Level editor', '/level-editor/', '/static/grug/experimental/level-editor.webp']
+      ['Level editor', '/level-editor/', '/static/grug/experimental/level-editor.webp'],
+      ['Roblox faces', '/roblox-faces/', '/static/grug/experimental/roblox-faces.webp']
       // /experimental
     ] },
     { name: 'Legacy', icon: 'clock', accent: 'ink', links: [

@@ -52,9 +52,11 @@ var ARMOR_SLOT = function (id) {
   return { t: ['armor'], by: m[1] === 'turtle' ? 'Turtle shell' : (m[1] === 'golden' ? 'Gold' : m[1].charAt(0).toUpperCase() + m[1].slice(1)) + ' ' + m[2] + (m[1] === 'copper' ? ', from 1.21.9' : '') };
 };
 
-/* the game's sixteen beds, by the color of their wool: 'beds/light_blue'. The 3D bed is only drawn from 1.21.4 on; before that it is the game's own shape with the bed's picture on it */
-var BED_SLOT = function (id) {
-  return /^(white|orange|magenta|light_blue|yellow|lime|pink|gray|light_gray|cyan|purple|blue|brown|green|red|black)$/.test(id) ? { t: ['bed'], by: id.charAt(0).toUpperCase() + id.slice(1).replace('_', ' ') + ' bed, 3D from 1.21.4' } : null;
+/* the visitor's own horses, in order ('horses/horse_1' to 'horse_7'). The game has seven coats: one horse goes on all of them, more share them out. The horse maker says the same (shows() in src/minecraft/horse-maker/page/items.js) */
+var HORSE_SLOT = function (id, ids) {
+  var i = ids.filter(function (k) { return /^horse_[1-7]$/.test(k); }).sort().indexOf(id), n = ids.length; if (i < 0) return null; if (n < 2) return { t: ['horse'], by: 'Every horse' };
+  var l = ['white', 'creamy', 'chestnut', 'brown', 'black', 'gray', 'dark brown'].filter(function (c, k) { return k % n === i; }), s = l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0];
+  return { t: ['horse'], by: s.charAt(0).toUpperCase() + s.slice(1) + ' horses' };
 };
 
 var PAINTING_SLOT = function (id) {   // the game's paintings, by size. The same list is in src/minecraft/painting-maker/gen/canvases.js
@@ -70,6 +72,11 @@ var PAINTING_SLOT = function (id) {   // the game's paintings, by size. The same
    act: the words under its big card on the front page.
    doors: a maker that needs more than one card on its category's page. go: the part of the maker the card opens. has: which things in the pack it counts */
 /* piece: [id, word on its button, brand kit icon, its name in the pack] */
+
+/* the game's sixteen beds, by the color of their wool: 'beds/light_blue'. The 3D bed is only drawn from 1.21.4 on; before that it is the game's own shape with the bed's picture on it */
+var BED_SLOT = function (id) {
+  return /^(white|orange|magenta|light_blue|yellow|lime|pink|gray|light_gray|cyan|purple|blue|brown|green|red|black)$/.test(id) ? { t: ['bed'], by: id.charAt(0).toUpperCase() + id.slice(1).replace('_', ' ') + ' bed, 3D from 1.21.4' } : null;
+};
 
 var CATS = [
   { id: 'held', slug: 'held-items', name: 'Held items', by: 'swords, tools, totem, spyglass', accent: 'blue', icon: ['sword'], pattern: 'weapon', makers: [
@@ -99,7 +106,7 @@ var CATS = [
   { id: 'headpiece', slug: 'headpieces', name: 'Headpieces', by: 'your own carved pumpkin', accent: 'orange', icon: ['armor_helmet'], pattern: 'diamond', makers: [
     { id: 'headpieces', slug: 'headpiece-maker', name: 'Headpieces', by: 'your own carved pumpkin', act: ['Make a headpiece', 'you wear it as a carved pumpkin'], icon: ['armor_helmet'], ready: true, pic: ['headpieces.webp', 1120, 620, 'A purple wizard hat, a space helmet, a green dragon, a red samurai helmet and a crown'], editor: '/static/pack-shack/headpieces/', editions: ['java'], slot: function (id) { return id === 'carved_pumpkin' ? { t: ['headpiece'], by: 'Carved pumpkin' } : null; }, pieces: [['headpiece', 'Headpiece', 'armor_helmet', 'Headpiece']] }] },
 
-  { id: 'animals', slug: 'animals', name: 'Animals', act: ['Make a pet', 'or cats, wolf armor and horse armor'], by: 'pets, cats, wolf and horse armor', accent: 'teal', icon: ['paw_print'], pattern: 'voronoi', pic: ['animals.webp', 1000, 620, 'A fox, a panda, a tiger and a pink axolotl'], makers: [
+  { id: 'animals', slug: 'animals', name: 'Animals', act: ['Make a pet', 'or cats, horses and their armor'], by: 'pets, cats, horses and armor', accent: 'teal', icon: ['paw_print'], pattern: 'voronoi', pic: ['animals.webp', 1000, 620, 'A fox, a panda, a tiger and a pink axolotl'], makers: [
     // pets and wolf armor are one editor (src/minecraft/pet-maker/). They are pictures on the game's own shapes, so there are no game files of them.
     // first: when this one is taken out, the next animal takes its place
     { id: 'pets', slug: 'pets', name: 'Pets', icon: ['cat', 'dog'], ready: true, editor: '/static/pack-shack/pets/', editions: ['java'], slot: PET_SLOT, first: 'wolf', pic: ['pets.webp', 800, 460, 'A zebra, a frog and a red panda'], doors: [
@@ -107,16 +114,19 @@ var CATS = [
       { name: 'Cats', by: 'new coats for every cat', go: '#all-cats', has: '^pets/(cat|cries_cat)', pic: ['cats.webp', 800, 460, 'A calico, a Siamese and an orange tabby cat'] }], pieces: [
       ['wolf', 'Wolf pets', 'dog', 'Wolf pet'], ['cat', 'Cats', 'cat', 'Cats'], ['wear', 'Accessories', 'shirt', 'Accessories'], ['cries', 'Cries', 'speaker', 'New cries']] },
     { id: 'wolf-armor', slug: 'wolf-armor', name: 'Wolf armor', by: 'eight designs, ten colors', icon: ['dog', 'shield'], ready: true, pic: ['wolf-armor.webp', 800, 460, 'A fox in red armor and a tiger in gold armor'], editor: '/static/pack-shack/pets/', editions: ['java'], slot: function (id) { return id === 'wolf_armor' ? { t: ['wolf-armor'], by: 'Wolf armor' } : null; }, pieces: [['wolf-armor', 'Wolf armor', 'shield', 'Wolf armor']] },
+    // horses (src/minecraft/horse-maker/), up to seven, with foals, donkeys and mules. Right from 1.20 on. Pictures on the game's own shape, so there are no game files of them. They stand still (the owner's call)
+    { id: 'horses', slug: 'horses', name: 'Horses', by: 'galaxy, lava, zebra and real coats', icon: ['chess_knight'], ready: true, pic: ['horses.webp', 800, 460, 'A purple galaxy horse and a black and orange lava horse'], editor: '/static/pack-shack/horses/', editions: ['java'], slot: HORSE_SLOT, pieces: [['horse', 'Horse', 'chess_knight', 'Horse']] },
     // painted horse armor (src/minecraft/horse-armor-maker/), kept by the one it takes the place of ('horse-armor/iron'). Right from 1.20.1 on. Pictures on the game's own shape, so there are no game files of them.
     // The wolf armor that goes with one is kept as the wolf armor maker's own thing, wolf-armor/wolf_armor
     { id: 'horse-armor', slug: 'horse-armor', name: 'Horse armor', by: '30 designs, 20 colors', icon: ['chess_knight', 'shield'], ready: true, pic: ['horse-armor.webp', 800, 460, 'A horse in black and orange dragon armor and a horse in gold armor'], editor: '/static/pack-shack/horse-armor/', editions: ['java'], slot: function (id) { return /^(leather|iron|gold|diamond)$/.test(id) ? { t: ['horse-armor'], by: id.charAt(0).toUpperCase() + id.slice(1) + ' horse armor' } : null; }, pieces: [['horse-armor', 'Horse armor', 'chess_knight', 'Horse armor']] }] },
 
-  { id: 'home', slug: 'home', name: 'Home', act: ['Make a bed', 'or your own paintings'], by: 'beds and paintings', accent: 'pink', icon: ['house'], pattern: 'tile', pic: ['home.webp', 1120, 620, 'A red and gold bed with a canopy, and a framed autumn forest'], makers: [
+  { id: 'home', slug: 'home', name: 'Home', act: ['Make a bed', 'or paintings and shulker boxes'], by: 'beds, paintings and shulker boxes', accent: 'pink', icon: ['house'], pattern: 'tile', pic: ['home.webp', 1120, 620, 'A red and gold bed with a canopy, a framed autumn forest and a gold chest as a shulker box'], makers: [
     // src/minecraft/painting-maker/. Kept by the game's painting they take the place of ('paintings/kebab'), and paintings/back: the one back all of them share
     { id: 'paintings', slug: 'paintings', name: 'Paintings', by: 'your pictures in your own frames', act: ['Make a painting', 'your own pictures, in your own frames'], icon: ['image'], ready: true, pic: ['paintings.webp', 1120, 620, 'A framed laundromat, a framed orc and a framed autumn forest'], editor: '/static/pack-shack/paintings/', editions: ['java'], slot: PAINTING_SLOT, pieces: [['painting', 'Painting', 'image', 'Painting'], ['back', 'Back and sides', 'image', 'Back and sides']] },
     // src/minecraft/bed-maker/. Kept by the game's bed they take the place of. Right from 1.20.1 on. A shape of our own, but free pack only for now, so not in GAME_FILES
     { id: 'beds', slug: 'beds', name: 'Beds', by: 'your own 3D beds', act: ['Make a bed', 'your own, in 3D'], icon: ['moon'], ready: true, pic: ['beds.webp', 1120, 620, 'A green bed with a teal and gold blanket, a sailor bed with an anchor and a pink candy bed'], editor: '/static/pack-shack/beds/', editions: ['java'], slot: BED_SLOT, pieces: [['bed', 'Bed', 'moon', 'Bed']] },
-    { id: 'shulkers', slug: 'shulker-boxes', name: 'Shulker boxes', icon: ['box'], pieces: ['Purple', 'Red', 'White', 'Black'].map(function (c) { return [c.toLowerCase(), c, 'box', c + ' shulker box']; }) }] },
+    // painted shulker boxes (src/minecraft/shulker-maker/). The game has seventeen, and a pack holds one set of them: shulkers/shulker_box. Right from 1.20 on. Pictures on the game's own shape, so there are no game files of them
+    { id: 'shulkers', slug: 'shulker-boxes', name: 'Shulker boxes', by: 'chests, barrels, cakes, radios', act: ['Make a shulker box', 'chests, barrels, cakes, radios'], icon: ['box'], ready: true, pic: ['shulkers.webp', 1120, 620, 'Shulker boxes made to look like a treasure chest, a cake, a radio, a present and a barrel'], editor: '/static/pack-shack/shulkers/', editions: ['java'], slot: function (id) { return id === 'shulker_box' ? { t: ['shulker'], by: 'All 17 shulker boxes' } : null; }, pieces: [['shulker', 'Shulker boxes', 'box', 'Shulker boxes']] }] },
 
   { id: 'sound', slug: 'sound', name: 'Sound', by: 'music discs and game sounds', accent: 'pink', icon: ['note_double'], pattern: 'wave', makers: [
     { id: 'discs', slug: 'music-discs', name: 'Music discs', icon: ['note'], sound: true, pieces: [1, 2, 3, 4].map(function (n) { return ['disc-' + n, 'Disc ' + n, 'note', 'Music disc ' + n]; }) },

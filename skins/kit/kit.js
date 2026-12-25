@@ -1,17 +1,18 @@
-/* The parts after the skin, inside the converter (/skins/): the pet, the sword, the shield, the armor, and the end where everything is picked up. The owner's idea, December 24, 2026:
-   one character made part by part, on one page, in the same landscape. Loaded when the skin is ready, never before.
+/* The parts after the skin, inside the converter (/skins/). The owner's idea, December 24, 2026: one character made part by part, on one page, in the same landscape. The character asks
+   three things (ASK): which animals, which weapons and gear, what for the home. Only what is picked becomes a part, and the end is where everything is picked up. Loaded when the
+   skin is ready, never before.
 
    The sword maker is Pack Shack's own (src/minecraft/tool-maker/, built into static/pack-shack/tools/). It talks to a pack through window.PackShack; on Pack
    Shack's pages that is static/pack-shack/shack.js, here it is the small one below, on the same pack in this browser ('grug.packshack.v1'). So what is made
    here is in My pack over there too. PackShack.flow tells the maker that it is here: see-through, one screen high, Back and Next at its foot.
 
    One 3D picture (#k-view, the sword maker's own canvas) lies under all the parts. So the character stands still while a part slides away and the next one
-   comes, and it has everything on that was made: the pet beside it, the tool and the shield in its hands, the armor on. A part keeps an empty .tm-stage where the picture should be (seat()),
-   and set() says what is in it.
+   comes, and it has everything on that was made: the animals beside it, the tool and the shield in its hands, the armor on. A part keeps an empty .tm-stage where the picture should be
+   (seat()), and set() says what is in it. others() puts on what the other parts made.
 
-   The pet, shield and armor parts are src/minecraft/flow/pet.js, shield.js and armor.js, built into this folder. The order is the owner's: skin, pet, sword, shield, armor, and any
-   part after the skin can be skipped, so nothing here may need a part before it. Another part: a line in WAY in index.html, and in PART here load() (put it in
-   $('#p-NAME') once, ahead of time) and open() (it is about to show). */
+   The parts are in src/minecraft/flow/, built into this folder (the painting's is src/minecraft/painting-maker/page/step.js). Any part can be skipped, so nothing here may need a part
+   before it. Another part: its line in WAY in index.html without `off`, and here a line in ASK (what is picked, the parts it brings, its things in the pack), in TEAMS (who makes the
+   files) and in PART: load() puts it in $('#p-NAME') once, ahead of time, and open() is called when it is about to show. A line in ASK whose parts aren't there yet shows nowhere. */
 window.GrugKit = (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); }, TOOLS = '/static/pack-shack/tools/', KEY = 'grug.packshack.v1', host = null, game = null;
@@ -21,23 +22,41 @@ window.GrugKit = (function () {
 
   /* ---- the pack in this browser. Things of other makers in it are left alone ---- */
   function pick() { try { (window.GrugPicks = window.GrugPicks || []).push([].slice.call(arguments)); } catch (e) {} }   // for /skins/picks.js: what they choose, counted without names
-  function on(p) { pick('next', p); beside(1); }   // a part's own Next, not Skip
+  function kept(p) { var m = mem(), re = keysOf(p); delete m.skip[p]; if (p === 'sword') return again(p); Object.keys(m.aside).forEach(function (k) { if (re && re.test(k)) delete m.aside[k]; }); remember(); }   // it was made, not skipped: the other tools that were skipped before come back too
+  function on(p) { pick('next', line(p)[2]); kept(p); beside(1); }   // a part's own Next
+  function skip(p) { mem().skip[p] = 1; away(p); beside(1); }
   var held = null;   // no storage: at least until the page is closed
   function state() { var o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} o = o && typeof o === 'object' ? o : held || {}; ['items', 'buy'].forEach(function (k) { if (!o[k] || typeof o[k] !== 'object') o[k] = {}; }); return o; }
   function keep(o) { held = o; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
-  function some(like) { var all = state().items, o = {}; Object.keys(all).forEach(function (k) { if (like.test(k) && all[k] && all[k].params) o[k] = all[k]; }); return o; }
+  /* What is picked, kept in this browser: { want: { wolf: true }, skip: { shield: 1 }, aside: { a thing's place in the pack: the thing } }. What the pack has already when somebody comes is picked.
+     What isn't picked or gets skipped is out of the pack (the owner's rule), wherever it was made, and there again, the same one, when it is picked again: it waits in `aside`, so nobody loses anything */
+  var OWN = 'grug.flow.picks.v1', own = null;
+  function mem() {
+    if (own) return own; try { own = JSON.parse(localStorage.getItem(OWN)); } catch (e) {} if (!own || typeof own !== 'object') own = {}; ['want', 'skip', 'aside'].forEach(function (k) { if (!own[k] || typeof own[k] !== 'object') own[k] = {}; });
+    var all = Object.keys(state().items); things().forEach(function (a) { if (all.some(function (k) { return a.steps.some(function (p) { return a.keys[p].test(k); }); })) own.want[a.id] = true; }); return own;
+  }
+  function remember() { try { localStorage.setItem(OWN, JSON.stringify(own)); } catch (e) {} }
+  function mark(k) { delete mem().aside[k]; }   // a new one takes the place of the one that waits
+  function keysOf(p) { var a = owner(p); return a ? a.keys[p] : null; }
+  function away(p) { var m = mem(), re = keysOf(p), n = 0; if (!re) return; change(function (all) { Object.keys(all).forEach(function (k) { if (re.test(k) && all[k]) { m.aside[k] = all[k]; delete all[k]; n++; } }); }); remember(); return n; }
+  function again(p) { var m = mem(), re = keysOf(p); if (!re) return; change(function (all) { Object.keys(m.aside).forEach(function (k) { if (!re.test(k)) return; if (!all[k]) all[k] = m.aside[k]; delete m.aside[k]; }); }); remember(); }
+  function things() { return Object.keys(ASK).reduce(function (L, q) { return L.concat(ASK[q].list); }, []); }
+  function choose(a, y) { mem().want[a.id] = y; a.steps.forEach(function (p) { if (!y) away(p); else if (!own.skip[p]) again(p); }); remember(); }
+  function items() { return state().items; }
+  function some(like) { var all = items(), o = {}; Object.keys(all).forEach(function (k) { if (like.test(k) && all[k] && all[k].params) o[k] = all[k]; }); return o; }
   function tools() { var all = some(/^tools\/[a-z]+_[a-z]+$/), o = {}; Object.keys(all).forEach(function (k) { o[k.slice(6)] = all[k]; }); return o; }
   // who makes the files, and of what. The tools go last: they put the pack together (static/pack-shack/shack.js does the same)
-  var TEAMS = [[/^(pets|wolf-armor)\/[a-z_]+$/, '/static/pack-shack/pets/worker.js'], [/^shields\/shield$/, '/static/pack-shack/shields/worker.js'], [/^armor\/[a-z0-9_]+$/, '/static/pack-shack/armor/worker.js'], [/^tools\/[a-z]+_[a-z]+$/, TOOLS + 'worker.js']];
+  var TEAMS = [[/^(pets|wolf-armor)\/[a-z_]+$/, '/static/pack-shack/pets/worker.js'], [/^shields\/shield$/, '/static/pack-shack/shields/worker.js'], [/^armor\/[a-z0-9_]+$/, '/static/pack-shack/armor/worker.js'], [/^headpieces\/carved_pumpkin$/, '/static/pack-shack/headpieces/worker.js'], [/^wands\/flint_and_steel$/, '/static/pack-shack/wands/worker.js'],
+    [/^paintings\/[a-z0-9_]+$/, '/static/pack-shack/paintings/worker.js'], [/^tools\/[a-z]+_[a-z]+$/, TOOLS + 'worker.js']];
   function mine() { return TEAMS.reduce(function (n, t) { return n.concat(Object.keys(some(t[0]))); }, []); }
-  function put(next) { change(function (all) { Object.keys(next).forEach(function (k) { if (next[k]) all[k] = next[k]; else delete all[k]; }); }); }
+  function put(next) { Object.keys(next).forEach(mark); remember(); change(function (all) { Object.keys(next).forEach(function (k) { if (next[k]) all[k] = next[k]; else delete all[k]; }); }); }
   function change(f) { var o = state(); f(o.items); keep(o); if (window.PackShack && PackShack.change) PackShack.change(); if (document.body.dataset.part === 'kit') end(); }
   function pack() {
     window.PackShack = window.PackShack || {
       maker: 'tools', items: tools, item: function (k) { return state().items[k] || null; }, change: null,
-      put: function (next) { change(function (all) { Object.keys(next).forEach(function (k) { if (next[k]) all['tools/' + k] = next[k]; else delete all['tools/' + k]; }); }); Object.keys(next).forEach(function (k) { if (next[k]) pick('tool', 'tools/' + k); }); },
+      put: function (next) { Object.keys(next).forEach(function (k) { mark('tools/' + k); }); remember(); change(function (all) { Object.keys(next).forEach(function (k) { if (next[k]) all['tools/' + k] = next[k]; else delete all['tools/' + k]; }); }); Object.keys(next).forEach(function (k) { if (next[k]) pick('tool', 'tools/' + k); }); },
       picture: function (k, url) { var o = state(), it = o.items['tools/' + k]; if (it) { it.pic = url; keep(o); if (document.body.dataset.part === 'kit') pics(); } },
-      remove: function (k) { change(function (all) { delete all['tools/' + k]; }); }, open: function () { host.go('kit'); }, close: function () {}, say: say,
+      remove: function (k) { mark('tools/' + k); remember(); change(function (all) { delete all['tools/' + k]; }); }, open: function () { host.go('kit'); }, close: function () {}, say: say,
       flow: { back: function () { beside(-1); }, next: function () { on('sword'); }, view: view, here: function () { return document.body.dataset.part === 'sword'; } }
     };
   }
@@ -45,12 +64,19 @@ window.GrugKit = (function () {
   // the maker's few words when something went wrong: plain text over the land, never a pop-up (the owner's call)
   function say(w) { var p = $('#k-say'); if (p && !p.closest('.is-on')) { p.remove(); p = null; } if (!p) $('#p-' + document.body.dataset.part).append(p = el('p', { id: 'k-say', class: 'k-say', role: 'status' })); p.textContent = w; clearTimeout(say.t); say.t = setTimeout(function () { p.textContent = ''; }, 3500); }
 
-  /* ---- where they are: the parts, and Skip ---- */
-  function beside(d) { var W = host.way.map(function (w) { return w[0]; }); host.go(W[W.indexOf(document.body.dataset.part) + d]); }
+  /* ---- where they are: the parts, Skip, and Finish now ---- */
+  var ids = function () { return host.way.map(function (w) { return w[0]; }); }, line = function (p) { return host.way[ids().indexOf(p)]; }, owner = function (p) { return things().filter(function (a) { return a.steps.indexOf(p) >= 0; })[0]; };
+  // a part is on the way when what brings it was picked. The character, the questions, the end and a part that no question brings always are
+  function wanted(p) { if (ASK[p]) return list(p).length > 0; var a = owner(p); return !a || !!mem().want[a.id]; }
+  function beside(d) { var W = ids(), i = W.indexOf(now()) + d; while (W[i] && !wanted(W[i])) i += d; host.go(W[i]); }
+  // the bar: the character, what was picked, and the end. A question is only in it while it is on show
   function way(at) {
-    var nav = el.apply(null, ['nav', { class: 'way', 'aria-label': 'Your character' }].concat(host.way.map(function (w) { return el('button', { type: 'button', 'aria-current': w[0] === at ? 'step' : false, title: w[1], 'aria-label': w[1], onclick: function () { if (w[0] !== at) host.go(w[0]); } }, icon(w[3]), el('span', {}, w[1])); })));
-    return el('div', { class: 'top' }, nav, at !== 'kit' ? el('button', { type: 'button', class: 'k-skip', onclick: function () { beside(1); } }, 'Skip', icon('arrow_right')) : null);
+    var one = function (w) { return el('button', { type: 'button', 'aria-current': w[0] === at ? 'step' : false, title: w[1], 'aria-label': w[1], onclick: function () { if (w[0] !== at) host.go(w[0]); } }, icon(w[3]), el('span', {}, w[1])); };
+    var L = host.way.filter(function (w) { return w[0] !== 'kit' && (ASK[w[0]] ? w[0] === at : wanted(w[0])); }), row = el.apply(null, ['div', {}].concat(L.map(one))), nav = el('nav', { class: 'way', 'aria-label': 'Your character' }, row, at === 'kit' ? one(line('kit')) : el('button', { type: 'button', class: 'k-end', onclick: function () { host.go('kit'); } }, 'Finish now', icon('arrow_right')));
+    requestAnimationFrame(function () { var b = $('[aria-current]', row) || row.lastChild; if (b) row.scrollLeft = b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2; });
+    return el('div', { class: 'top' + (L.length > 9 ? ' is-many' : '') }, nav, at !== 'kit' && !ASK[at] ? el('button', { type: 'button', class: 'k-skip', onclick: function () { skip(at); } }, 'Skip', icon('arrow_right')) : null);
   }
+  function bar(p) { var old = $('#p-' + p + ' > .top'); if (old) old.replaceWith(way(p)); }
 
   /* ---- the 3D picture under the parts ---- */
   var view = el('div', { id: 'k-view' }), V = function () { return window.PackShackMaker && PackShackMaker.V; }, now = function () { return document.body.dataset.part; };
@@ -59,13 +85,14 @@ window.GrugKit = (function () {
     view.classList.toggle('glide', !!glide); view.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + s.offsetWidth + 'px;height:' + s.offsetHeight + 'px';
   }
   var seats = new ResizeObserver(function () { if (now() !== 'skin') seat(); });
-  function set(o) {   // what the picture shows in a part: { pet: what flow/pet.js gives or null, shield: what flow/shield.js gives or null, raised, armed: a tool in the hand, left: first person looks at the shield, pad: buttons along the bottom }
-    var v = V(); if (!v) return flat(); if (o.pet !== undefined) { if (o.pet) { v.pet.wear(o.pet); v.pose = o.pet.pose; } else v.pet.on = false; } if (o.shield !== undefined) { if (o.shield) v.shield.wear(o.shield); else v.shield.on = false; } if (o.raised != null) v.shield.raised = o.raised; v.left = !!o.left; if (v.behind && now() !== 'armor') v.behind = false; if (o.armed != null) v.armed = o.armed; if (o.pad != null) { v.pad = o.pad; v.mode = 'body'; } v.dirty = true;
+  function set(o) {   // what the picture shows: { pet, cat: what flow/animals.js gives, or null, shield: what flow/shield.js gives, or null, wand: what flow/wand.js gives, or null, raised, armed: a tool in the hand, left: first person looks at the shield, pad: buttons along the bottom }
+    var v = V(); if (!v) return flat(); if (o.pet !== undefined) { if (o.pet) { v.pet.wear(o.pet); v.pose = o.pet.pose; } else v.pet.on = false; } if (o.cat !== undefined) { if (o.cat) { v.cat.wear(o.cat); v.sits = o.cat.pose; } else v.cat.on = false; }
+    if (o.shield !== undefined) { if (o.shield) v.shield.wear(o.shield); else v.shield.on = false; } if (o.wand !== undefined) { if (o.wand) v.wand.wear(o.wand); else v.wand.on = false; } if (o.raised != null) v.shield.raised = o.raised; if (o.left != null) v.left = o.left; if (o.armed != null) v.armed = o.armed; if (o.pad != null) { v.pad = o.pad; v.mode = 'body'; } v.dirty = true;
   }
-  // without a graphics card: the maker's own picture of the tool, and here one of the pet or the shield
+  // without a graphics card: the maker's own picture of the tool, and here one of what is being made. The questions and the end show the character
   function flat() {
-    var p = now(), me = p === 'pet' ? pet && pet.flat() : p === 'shield' ? shield && shield.flat() : p === 'armor' ? armor && (bare ? armor.flatBare() : armor.flat()) : p === 'kit' ? (armor && worn && (bare ? armor.flatBare() : armor.flatSaved())) || (pet && pet.flatSaved()) || (!armed() && shield && shield.flatSaved()) : null;
-    Promise.resolve(me || null).then(function (c) { if (now() !== p) return; var old = $('#k-flat'); if (old) old.remove(); view.classList.toggle('is-flat', !!c || (p === 'kit' && !armed())); if (c) { c.id = 'k-flat'; view.append(c); } });
+    var p = now(), M = MADE, a = M.armor, talk = !!ASK[p] || p === 'kit', me = p === 'armor' ? a && (bare ? a.flatBare() : a.flat()) : M[p] ? M[p].flat() : !talk ? null : suit && a ? (bare ? a.flatBare() : a.flatSaved()) : crown && M.headpiece && !bare ? M.headpiece.flatSaved() : p === 'kit' && armed() ? null : armorpart().then(function () { return MADE.armor.flatBare(); });
+    Promise.resolve(me || null).then(function (c) { if (now() !== p) return; var old = $('#k-flat'); if (old) old.remove(); view.classList.toggle('is-flat', !!c || p !== 'sword' && !(p === 'kit' && armed())); if (c) { c.id = 'k-flat'; view.append(c); } }, function () {});
   }
   var armed = function () { return Object.keys(tools()).length > 0; };
 
@@ -82,102 +109,141 @@ window.GrugKit = (function () {
     return new Promise(function (ok) { var c = el('link', { rel: 'stylesheet', href: TOOLS + 'maker.css' }); c.onload = c.onerror = ok; document.head.insertBefore(c, $('#kit-css')); }).then(function () { return script(TOOLS + 'maker.js'); });
   }); };
 
-  /* ---- the pet ---- */
-  var pet = null;
-  var petpart = function () { return maker().then(function () { return fetched('pet', 'dog', function (room) { return script('/skins/kit/pet.js').then(function () {
-    pet = GrugFlowPet.pets({ items: function () { return state().items; }, put: put, back: function () { beside(-1); }, next: function () { on('pet'); }, home: function () { if (V()) V().home(); }, show: function (L) { if (now() === 'pet') set({ pet: L }); } });
-    room.replaceChildren(pet.root); pet.draw();
-  }); }); }); };
-
-  /* ---- the shield ---- */
-  var shield = null;
-  var shieldpart = function () { return maker().then(function () { return fetched('shield', 'shield', function (room) { return script('/skins/kit/shield.js').then(function () {
-    shield = GrugFlowShield.shields({ items: function () { return state().items; }, put: put, back: function () { beside(-1); }, next: function () { on('shield'); }, home: function () { if (V()) V().home(); },
-      show: function (L) { if (now() === 'shield') set({ shield: L, left: true }); },
-      hold: function (o) { var v = V(); if (now() !== 'shield') return; if (!v) return flat(); v.shield.raised = o.raised; if (v.mode !== o.view) { v.mode = o.view; v.home(); } view.classList.remove('is-hand'); v.pad = shield.pad; v.dirty = true; } });
-    room.replaceChildren(shield.root); shield.draw();
-  }); }); }); };
-  // the one in the pack, on the character in another part. It is drawn in a worker, so it comes a moment later
-  function guard(p, o) { if (!shield) return; shield.saved().then(function (L) { if (now() === p) { o.shield = L; set(o); } }); }
-
-  /* ---- the armor ---- */
-  var armor = null;
-  var armorpart = function () { return maker().then(function () { return fetched('armor', 'armor_chestplate', function (room) { return script('/skins/kit/armor.js').then(function () {
-    armor = GrugFlowArmor.armors({ items: function () { return state().items; }, put: put, back: function () { beside(-1); }, next: function () { on('armor'); }, home: function () { if (V()) V().home(); },
-      show: function (L, name) { if (now() !== 'armor') return; if (seen && seen !== name) bare = false; seen = name; wear(L); }, turn: function (y) { var v = V(); if (now() !== 'armor') return; if (!v) return flat(); v.behind = y; v.home(); } });
-    room.replaceChildren(armor.root); armor.draw(); suit();
-  }); }); }); };
-  /* what the character has on (worn), and the button that hides all of it for a look at the skin (the owner's wish, December 24, 2026). It only changes the picture: the pack keeps the armor.
-     The same button in the same place in every part, as long as something is worn. Another armor picked while it is hidden shows itself. In the skin's own screens the character never wears any.
-     A headpiece goes the same way: into worn, and off together with the armor */
-  var worn = null, bare = false, seen = '';
-  function wear(L) { worn = L; var v = V(); if (v) { v.player.dress(bare ? null : L); v.dirty = true; } else if (now() === 'armor' || now() === 'kit') flat(); eye(); }
-  function eye() {
-    var s = $('#p-' + now() + ' .tm-stage'), b = $('#k-wear'); if (!s || !worn) { if (b) b.remove(); return; }
-    if (!b) b = el('button', { type: 'button', id: 'k-wear', class: 'tm-fx', 'data-f': 'wear', onclick: function () { bare = !bare; wear(worn); } }, icon('eye'), el('span', {}, 'Armor'));
-    b.setAttribute('aria-pressed', String(!bare)); b.title = bare ? 'Show armor' : 'Hide armor'; var c = $('.k-wear', s); if (!c) s.append(c = el('div', { class: 'k-wear' })); if (b.parentNode !== c) c.append(b);
+  /* ---- the parts that were made for this page. MADE: what each gives back: { root, draw, open, saved, flat, flatSaved, pad } ---- */
+  var MADE = {}, files = {}, file = function (src) { return files[src] = files[src] || script(src).catch(function (e) { files[src] = null; throw e; }); };
+  function part(p, src, make) {   // make(what every part gets from here) -> the part
+    return function () { return maker().then(function () { return fetched(p, line(p)[3], function (room) { return file(src).then(function () {
+      var m = make({ items: items, put: put, back: function () { beside(-1); }, next: function () { on(p); }, home: function () { if (V()) V().home(); } }); MADE[p] = m; room.replaceChildren(m.root); m.draw();
+    }); }); }); };
   }
-  // the armor in the pack, on the character in every other part. Drawn in a worker, so it comes a moment later
-  function suit() { var p = now(); if (armor && p !== 'armor') armor.saved().then(function (L) { if (now() !== 'armor') wear(L); }); }
+  var give = function (h, o) { return Object.assign(h, o); }, if3 = function (p, f) { return function (a) { var v = V(); if (now() !== p) return; if (!v) return flat(); f(v, a); }; };   // only for the part on show, and only in 3D
+  var eyes = function (p) { return function (m) { var v = V(); if (now() !== p) return; if (!v) return flat(); if (v.mode !== m) { v.mode = m; v.home(); } view.classList.remove('is-hand'); v.pad = MADE[p].pad; v.dirty = true; }; };   // from the player's own eyes, or the player
+  var KIT = '/skins/kit/', PAINT = '/static/pack-shack/paintings/', turn = function (p) { return if3(p, function (v, y) { v.behind = y; v.home(); }); };
+  var petpart = part('pet', KIT + 'pet.js', function (h) { return GrugFlowPet.pets(give(h, { show: function (L) { if (now() === 'pet') set({ pet: L }); } })); });
+  var platepart = part('plate', KIT + 'pet.js', function (h) { return GrugFlowPet.plates(give(h, { show: function (L) { if (now() === 'plate') set({ pet: L }); } })); });
+  var catpart = part('cat', KIT + 'pet.js', function (h) { return GrugFlowPet.cats(give(h, { show: function (L) { if (now() === 'cat') set({ cat: L }); } })); });
+  var shieldpart = part('shield', KIT + 'shield.js', function (h) { return GrugFlowShield.shields(give(h, { show: function (L) { if (now() === 'shield') set({ shield: L, left: true }); }, hold: function (o) { if (V() && now() === 'shield') V().shield.raised = o.raised; eyes('shield')(o.view); } })); });
+  var armorpart = part('armor', KIT + 'armor.js', function (h) { return GrugFlowArmor.armors(give(h, { show: function (L, name) { if (now() !== 'armor') return; if (seen && seen !== name) bare = false; seen = name; suit = L; wear(); }, turn: turn('armor') })); });
+  var headpart = part('headpiece', KIT + 'headpiece.js', function (h) { return GrugFlowHeadpiece.headpieces(give(h, { show: function (d, name) { if (now() !== 'headpiece') return; if (seen && seen !== name) bare = false; seen = name; crown = d; wear(); }, turn: turn('headpiece') })); });
+  var wandpart = part('wand', KIT + 'wand.js', function (h) { return GrugFlowWand.wands(give(h, { show: function (d) { if (now() === 'wand') set({ wand: d }); }, hold: eyes('wand'), swing: function () { if (V()) V().swing(performance.now()); } })); });
+  // the painting lies over the picture, so nothing goes into it. Its Next isn't counted
+  var paintpart = part('painting', PAINT + 'step.js', function (h) { document.head.append(el('link', { rel: 'stylesheet', href: PAINT + 'step.css' })); return GrugFlowPainting.paintings(give(h, { next: function () { kept('painting'); beside(1); } })); });
+
+  /* what the character has on: the armor (suit) and the headpiece (crown), and the button that hides all of it for a look at the skin (the owner's wish, December 24, 2026). It only changes the picture: the pack
+     keeps both. The same button in the same place in every part, as long as something is worn. Another one picked while they are hidden shows itself. In the skin's own screens the character never wears any.
+     A headpiece goes where the helmet goes, as in the game: the painted helmet is off while it is on, but not in the armor's own part, where the helmet is being made */
+  var suit = null, crown = null, bare = false, seen = '';
+  function wear() {
+    var v = V(), C = now() !== 'armor' && crown; if (v) { v.player.dress(bare || !suit ? null : C ? suit.map(function (L) { var s = Object.assign({}, L.shapes); delete s.head; return Object.assign({}, L, { shapes: s }); }) : suit); if (C && !bare) v.crown.wear(C); else v.crown.on = false; v.dirty = true; } else if (now() === 'armor' || now() === 'headpiece' || now() === 'kit' || ASK[now()]) flat();
+    document.body.classList.toggle('is-tall', !!C && !bare); eye(!!suit || !!C, suit ? 'Armor' : 'Headpiece');
+  }
+  function eye(any, name) {
+    var s = $('#p-' + now() + ' .tm-stage'), b = $('#k-wear'); if (!s || !any || now() === 'painting') { if (b) b.remove(); return; }
+    if (!b) b = el('button', { type: 'button', id: 'k-wear', class: 'tm-fx', 'data-f': 'wear', onclick: function () { bare = !bare; wear(); } }, icon('eye'), el('span', {}));
+    $('span', b).textContent = name; b.setAttribute('aria-pressed', String(!bare)); b.title = (bare ? 'Show ' : 'Hide ') + name.toLowerCase(); var c = $('.k-wear', s); if (!c) s.append(c = el('div', { class: 'k-wear' })); if (b.parentNode !== c) c.append(b);
+  }
+  /* what the other parts made, on the character in this one. The shield, the armor, the headpiece and the flint and steel are drawn in workers, so they come a moment later. One hand holds the tool or, without one, the flint and steel */
+  function others(p) {
+    var M = MADE, late = function (k, f) { if (k === p) return; if (!M[k]) return f(null); M[k].saved().then(function (L) { if (now() === p) f(L); }); }, o = { armed: p === 'sword' || p !== 'wand' && armed() };
+    if (p !== 'pet' && p !== 'plate') o.pet = M.pet && M.pet.saved() || null; if (p !== 'cat') o.cat = M.cat && M.cat.saved() || null; if (p === 'sword') o.wand = null; set(o);
+    late('shield', function (L) { set({ shield: L, raised: false }); }); late('armor', function (L) { suit = L; wear(); }); late('headpiece', function (L) { crown = L; wear(); }); if (p !== 'sword') late('wand', function (L) { set({ wand: armed() ? null : L }); });
+  }
+
+  /* ---- what the character asks: which animals, which gear, what for the home. Only what is picked becomes a part ----
+     A thing: its name, its color, its picture in static/pack-shack/pics/, its pattern, its icon, and the parts it brings, each with its things in the pack. It is there as soon as its first part is in WAY (index.html) and in PART:
+     the ones to come wait here with what they need, and nobody meets them before (the owner's call: never a choice that does nothing) */
+  var T = function (id, name, accent, pic, pattern, ic, parts) { return { id: id, name: name, accent: accent, pic: pic, pattern: pattern, icon: ic, steps: Object.keys(parts), keys: parts }; };
+  var ASK = {
+    animals: { say: function (L) { return 'Want to customize your ' + L.map(function (a) { return a.name.toLowerCase(); }).join(', ').replace(/, ([^,]*)$/, ' or $1') + '?'; }, list: [
+      T('wolf', 'Wolf', 'teal', 'pets', 'voronoi', 'dog', { pet: /^pets\/(wolf\w*|collar|cries)$/, plate: /^wolf-armor\/\w+$/ }), T('cat', 'Cat', 'orange', 'cats', 'diamond', 'cat', { cat: /^pets\/(cats|cries_cat)$/ }), T('horse', 'Horse', 'yellow', 'horses', 'voronoi', 'chess_knight', { horse: /^horses\//, barding: /^horse-armor\// })] },
+    gear: { say: function () { return 'Want to customize your weapons and gear?'; }, list: [
+      T('sword', 'Sword and tools', 'blue', 'tools', 'weapon', 'sword', { sword: /^tools\// }), T('shield', 'Shield', 'yellow', 'shields', 'metal', 'shield', { shield: /^shields\// }), T('armor', 'Armor', 'lime', 'armor', 'metal', 'armor_chestplate', { armor: /^armor\// }),
+      T('headpiece', 'Headpiece', 'orange', 'headpieces', 'diamond', 'armor_helmet', { headpiece: /^headpieces\// }), T('wand', 'Flint and steel', 'purple', 'wands', 'flame', 'fire', { wand: /^wands\// }), T('bow', 'Bow', 'teal', 'bows', 'weapon', 'bow', { bow: /^bows\// }), T('gun', 'Guns', 'pink', 'guns', 'metal', 'crosshair', { gun: /^guns\// }), T('clock', 'Clock and compass', 'teal', 'clocks', 'diamond', 'clock', { clock: /^(clocks|compasses)\// })] },
+    home: { say: function () { return 'Want to customize your home?'; }, list: [
+      T('painting', 'Paintings', 'pink', 'paintings', 'voronoi', 'image', { painting: /^paintings\// }), T('bed', 'Beds', 'blue', 'beds', 'diamond', 'moon', { bed: /^beds\// }), T('shulker', 'Shulker boxes', 'purple', 'shulkers', 'metal', 'box', { shulker: /^shulkers\// })] }
+  }, asks = {}, list = function (q) { return ASK[q].list; };
+  function settle() { Object.keys(ASK).forEach(function (q) { ASK[q].list = ASK[q].list.filter(function (a) { a.steps = a.steps.filter(function (s) { return PART[s] && line(s); }); return a.steps.length > 0; }); }); }
+  function askpart(p) { return maker().then(function () { if (asks[p]) return; var q = ASK[p], sec = $('#p-' + p), next = el('span', {}), L = list(p);
+    var tiles = L.map(function (a) { return el('button', { type: 'button', class: 'q-one', 'data-g-accent': a.accent, 'aria-pressed': 'false', 'data-f': a.id, onclick: function () { choose(a, !mem().want[a.id]); tell(); bar(p); others(p); ahead(); } }, el('span', { class: 'g-pattern', 'data-g-pattern': a.pattern }), el('img', { src: '/static/pack-shack/pics/' + a.pic + '.webp', alt: '' }), el('b', {}, a.name), el('i', { class: 'q-tick' }, icon('checkmark'))); });
+    function tell() { var n = 0; tiles.forEach(function (b, i) { var y = !!mem().want[L[i].id]; n += y; b.setAttribute('aria-pressed', String(y)); }); next.textContent = n ? 'Next' : 'No thanks'; }
+    sec.append(way(p), el('div', { class: 'k-room' }, el('div', { class: 'tm is-flow is-ask' }, el('div', { class: 'tm-stage' }, el('p', { class: 'q-say', id: 'q-' + p }, q.say(L))), el('div', { class: 'tm-side g-card' }, el.apply(null, ['div', { class: 'q-all', role: 'group', 'aria-labelledby': 'q-' + p, 'data-n': L.length }].concat(tiles)), el('div', { class: 'tm-foot' }, el('div', { class: 'tm-go' }, el('button', { type: 'button', class: 'g-btn g-btn--icon g-btn--lg', title: 'Back', 'aria-label': 'Back', onclick: function () { beside(-1); } }, icon('arrow_left')), el('button', { type: 'button', class: 'g-btn g-btn--primary g-btn--lg', 'data-f': 'go', onclick: function () { pick('want', p, L.filter(function (a) { return mem().want[a.id]; }).map(function (a) { return a.id; })); beside(1); } }, next)))))));
+    asks[p] = tell; tell(); if (window.GRUG && GRUG.patterns) GRUG.patterns(sec); seats.observe($('.tm-stage', sec));
+  }); }
+
+  /* ---- fetching ahead: what the character has on already, then what was picked, from here on. One after the other, and nothing that nobody asked for ---- */
+  var loading = false, done = {};
+  function made(a) { return Object.keys(items()).some(function (k) { return a.steps.some(function (p) { return a.keys[p].test(k); }); }); }
+  function ahead() {
+    if (loading || !host) return; var W = ids(), at = W.indexOf(now()), has = things().filter(made).reduce(function (n, a) { return n.concat(a.steps); }, []), next = W.slice(at).concat(W.slice(1, Math.max(1, at))).filter(function (p) { return p !== 'skin' && wanted(p); });
+    var p = has.concat(next).filter(function (p) { return PART[p] && !done[p]; })[0]; if (!p) return; loading = true; done[p] = 1;
+    PART[p].load().then(function () { if (has.indexOf(p) >= 0 && now() !== 'skin' && now() !== p) others(now()); }, function () { done[p] = 0; }).then(function () { loading = false; if (done[p]) ahead(); });
+  }
+
+  function asking(p) { return { load: function () { return askpart(p); }, open: function (g) { return askpart(p).then(function () { if (now() !== p) return; seat(g); asks[p](); return dressed(p, { pad: 16, left: false, glide: g }); }, function (e) { console.error(e); }); } }; }
 
   /* ---- the end: the skin, the pack, and what it may be used for ---- */
   var HOW = 'In Minecraft: Options, Resource Packs, Open Pack Folder. Drop it in there.', paid = false, size = 64, busy = false, got = {};
   function dl(name, blob) { var a = el('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000); }
-  function gameFor() { var g = { v: '1.20.1', format: 15 }; if (game) { g = GAME.java; NEEDS.forEach(function (n) { if (n.when(state().items)) g = n.java; }); } return g; }
+  function gameFor() { var g = { v: '1.20.1', format: 15 }; if (game) { g = GAME.java; NEEDS.forEach(function (n) { if (n.when(items())) g = n.java; }); } return g; }
   function fetchPack(b) {
-    var items = state().items, teams = TEAMS.map(function (t) { return { src: t[1], list: Object.keys(some(t[0])) }; }).filter(function (t) { return t.list.length; }); if (busy || !teams.length) return;
+    var all = items(), teams = TEAMS.map(function (t) { return { src: t[1], list: Object.keys(some(t[0])) }; }).filter(function (t) { return t.list.length; }); if (busy || !teams.length) return;
     busy = true; var words = $('span', b), was = words.textContent, w = null, more = [], g = gameFor(), n = state().name, name = typeof n === 'string' ? n.trim().slice(0, 32) : '';
     var done = function (ok) { busy = false; if (w) w.terminate(); words.textContent = was; b.removeAttribute('aria-busy'); var how = $('#k-how'); how.hidden = false; how.classList.toggle('is-bad', !ok); how.textContent = ok ? HOW : 'That didn\'t work. Try again.'; if (!ok) return; got.pack = 1; b.classList.add('is-done'); };
     var next = function () {   // all but the last hand over their part, and the last puts the pack together
       var t = teams.shift(); try { w = new Worker(t.src); } catch (e) { return done(false); } w.onerror = function () { done(false); };
       w.onmessage = function (e) { var d = e.data; if (d.part) { more.push(d.part); w.terminate(); return next(); } if (d.zip) { pick('dl', 'pack'); dl((name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-pack') + '.zip', new Blob([d.zip], { type: 'application/zip' })); return done(true); } if (d.err) { console.error(d.err); done(false); } };
-      w.postMessage({ n: 1, job: teams.length ? 'part' : 'pack', list: t.list.map(function (k) { return { key: k.split('/')[1], item: items[k] }; }), name: name, format: g.format, version: g.v, more: more });
+      w.postMessage({ n: 1, job: teams.length ? 'part' : 'pack', list: t.list.map(function (k) { return { key: k.split('/')[1], item: all[k] }; }), name: name, format: g.format, version: g.v, more: more });
     };
     b.setAttribute('aria-busy', 'true'); words.textContent = 'Making it'; next();
   }
   function pics() {   // what is in the pack, each a way back to it
-    var T = tools(), items = state().items, box = $('#k-tools'); if (!box) return; box.textContent = '';
+    var T = tools(), all = items(), box = $('#k-tools'); if (!box) return; box.textContent = '';
     var tile = function (it, name, ic, go) { var pic = /^data:image\/png;base64,[A-Za-z0-9+/=]{1,60000}$/.test(it.pic || '') ? it.pic : '', w = 'Change ' + String(it.name || name).slice(0, 40); box.append(el('button', { type: 'button', class: 'k-tool', title: w, 'aria-label': w, onclick: go }, pic ? el('img', { src: pic, alt: '', width: 96, height: 96 }) : icon(ic))); };
-    if (items['pets/wolf']) tile(items['pets/wolf'], 'pet', 'dog', function () { host.go('pet'); });
-    if (items['pets/wolf']) {   // the wolves' new voice comes with the pet: one press takes it out, another puts it back
-      var loud = !!items['pets/cries']; box.append(el('button', { type: 'button', class: 'k-tool k-loud', title: loud ? 'New wolf sounds' : 'No new wolf sounds', 'aria-label': 'New wolf sounds', 'aria-pressed': String(loud), 'data-k': 'loud', onclick: function () { petpart().then(function () { pet.speak(!loud); }); } }, icon('speaker')));
+    var to = function (p) { return function () { host.go(p); }; }, W = all['pets/wolf'], C = all['pets/cats'], names = Object.keys(T);
+    if (W) tile(W, 'wolf', 'dog', to('pet')); if (all['wolf-armor/wolf_armor']) tile(all['wolf-armor/wolf_armor'], 'wolf armor', 'bone', to('plate')); if (C) tile(C, 'cat', 'cat', to('cat'));
+    if (W || C) {   // the animals' new voices come with them: one press takes them out, another puts them back
+      var loud = !!(all['pets/cries'] || all['pets/cries_cat']); box.append(el('button', { type: 'button', class: 'k-tool k-loud', title: loud ? 'New animal sounds' : 'No new animal sounds', 'aria-label': 'New animal sounds', 'aria-pressed': String(loud), 'data-k': 'loud', onclick: function () { (W ? petpart().then(function () { MADE.pet.speak(!loud); }) : Promise.resolve()).then(function () { return C && catpart().then(function () { MADE.cat.speak(!loud); }); }); } }, icon('speaker')));
     }
-    Object.keys(T).slice(0, 6).forEach(function (k) { tile(T[k], k, 'sword', function () { if (window.PackShackMaker) PackShackMaker.open(k); host.go('sword'); }); });
-    if (items['shields/shield']) tile(items['shields/shield'], 'shield', 'shield', function () { host.go('shield'); });
-    var worn = Object.keys(items).filter(function (k) { return /^armor\/[a-z]+_(helmet|chestplate|leggings|boots)$/.test(k) && items[k].params; }), trim = Object.keys(items).filter(function (k) { return /^armor\/trim_\d+$/.test(k) && items[k].params; })[0], chest = worn.filter(function (k) { return /chestplate$/.test(k); })[0] || worn[0], dress = function () { host.go('armor'); };
-    if (chest) tile(items[chest], 'armor', 'armor_chestplate', dress); if (trim) tile(items[trim], 'trim', 'magic_wand', dress);
-    box.append(el('button', { type: 'button', class: 'k-tool k-more', title: 'Make another', 'aria-label': 'Make another tool', onclick: function () { if (window.PackShackMaker) PackShackMaker.again(); host.go('sword'); } }, icon('plus')));
+    names.slice(0, names.length > 5 ? 4 : 5).forEach(function (k) { tile(T[k], k, 'sword', function () { if (window.PackShackMaker) PackShackMaker.open(k); host.go('sword'); }); });
+    if (names.length > 5) box.append(el('a', { class: 'k-tool k-plus', href: '/pack-shack/finish/', title: 'All ' + names.length + ' tools', 'aria-label': 'All ' + names.length + ' tools' }, '+' + (names.length - 4)));
+    if (all['shields/shield']) tile(all['shields/shield'], 'shield', 'shield', to('shield'));
+    var worn = Object.keys(some(/^armor\/[a-z]+_(helmet|chestplate|leggings|boots)$/)), trim = Object.keys(some(/^armor\/trim_\d+$/))[0], chest = worn.filter(function (k) { return /chestplate$/.test(k); })[0] || worn[0], paint = Object.keys(some(/^paintings\/(?!back)/))[0];
+    if (chest) tile(all[chest], 'armor', 'armor_chestplate', to('armor')); if (trim) tile(all[trim], 'trim', 'magic_wand', to('armor'));
+    [['headpieces/carved_pumpkin', 'headpiece', 'armor_helmet', 'headpiece'], ['wands/flint_and_steel', 'flint and steel', 'fire', 'wand']].forEach(function (x) { if (all[x[0]]) tile(all[x[0]], x[1], x[2], to(x[3])); }); if (paint) tile(all[paint], 'painting', 'image', to('painting'));
+    box.append(el('button', { type: 'button', class: 'k-tool k-more', title: 'Add more', 'aria-label': 'Add more', onclick: to('gear') }, icon('plus')));
   }
   function end() {
-    var box = $('#p-kit'), skin = host.skin(), T = Object.keys(tools()).concat(Object.keys(some(/^shields\/shield$/))), all = mine().length, others = Object.keys(state().items).length - all, ver = gameFor().v, focus = document.activeElement && document.activeElement.dataset.k; if (skin && skin.sizes.indexOf(size) < 0) size = skin.sizes[0];
+    var box = $('#p-kit'), skin = host.skin(), T = Object.keys(tools()).concat(Object.keys(some(/^shields\/shield$/))), all = mine().length, more = Object.keys(items()).length - all, ver = gameFor().v, focus = document.activeElement && document.activeElement.dataset.k; if (skin && skin.sizes.indexOf(size) < 0) size = skin.sizes[0];
     var res = skin && skin.sizes.length > 1 ? el('div', { class: 'res k-res', 'data-r': size, role: 'group', 'aria-label': 'Skin size' }, sz(64, '8x'), sz(128, '16x')) : null;
     function sz(n, w) { return el('button', { type: 'button', 'aria-pressed': String(size === n), 'data-k': 'r' + n, onclick: function () { size = n; end(); } }, w); }
     var lic = function (p, name, by) { return el('button', { type: 'button', class: 'k-lic', role: 'radio', 'aria-checked': String(paid === p), 'data-k': 'l' + p, onclick: function () { paid = p; end(); } }, el('b', {}, name), el('small', {}, by)); };
     var card = el('div', { class: 'card k-card' }, el('h2', { id: 'h-kit' }, 'Your character is ready'),
       el('div', { class: 'k-row' }, el('div', { class: 'k-what' }, el('b', {}, 'Skin'), el('small', {}, !skin ? 'Make one first' : size === 128 ? 'Only for Bedrock' : 'For Java and Bedrock' + (skin.sizes.length > 1 ? '. 16x is only for Bedrock' : ''))), res, skin ? el('button', { type: 'button', class: 'g-btn g-btn--primary' + (got.skin ? ' is-done' : ''), 'data-k': 'skin', 'aria-label': 'Download skin', onclick: function () { skin.download(size); got.skin = 1; this.classList.add('is-done'); } }, icon('arrow_down_to_line'), el('span', {}, 'Download')) : el('button', { type: 'button', class: 'g-btn g-btn--primary', onclick: function () { host.go('skin'); } }, 'Make a skin')),
-      el('div', { class: 'k-row' }, el('div', { class: 'k-what' }, el('b', {}, 'Resource pack'), el('small', {}, 'Java ' + ver)), all ? el('button', { type: 'button', class: 'g-btn g-btn--primary' + (got.pack ? ' is-done' : ''), 'data-k': 'pack', 'aria-label': 'Download pack', onclick: function () { fetchPack(this); } }, icon('arrow_down_to_line'), el('span', {}, 'Download')) : el('button', { type: 'button', class: 'g-btn g-btn--primary', onclick: function () { host.go('sword'); } }, 'Make a sword'), all ? el('div', { id: 'k-tools', class: 'k-tools' }) : null,
+      el('div', { class: 'k-row' }, el('div', { class: 'k-what' }, el('b', {}, 'Resource pack'), el('small', {}, 'Java ' + ver)), all ? el('button', { type: 'button', class: 'g-btn g-btn--primary' + (got.pack ? ' is-done' : ''), 'data-k': 'pack', 'aria-label': 'Download pack', onclick: function () { fetchPack(this); } }, icon('arrow_down_to_line'), el('span', {}, 'Download')) : el('button', { type: 'button', class: 'g-btn g-btn--primary', onclick: function () { host.go('animals'); } }, 'Make something'), all ? el('div', { id: 'k-tools', class: 'k-tools' }) : null,
         el('p', { id: 'k-how', class: 'k-how', role: 'status', hidden: !got.pack }, HOW)),
       T.length ? el('div', { class: 'k-lics', role: 'radiogroup', 'aria-label': 'License' }, lic(false, 'Personal', 'Free. For playing and videos.'), lic(true, 'Commercial', 'For games you make.')) : null,
       T.length && paid ? el('p', { class: 'k-note' }, icon('cube'), el('span', {}, 'Game files for Unity, Unreal and Godot. ' + (game ? '$' + GAME_FILES.price + ' once, everything you make later included. ' : '') + 'Credit required. ', el('a', { href: '/pack-shack/finish/', target: '_blank', rel: 'noopener', 'data-k': 'buy', onclick: function () { var o = state(); o.lic = true; Object.keys(o.items).forEach(function (k) { if (/^(tools|shields)\//.test(k)) o.buy[k] = 1; }); if (!o.edition) o.edition = 'java'; keep(o); } }, 'Get the license'))) : null,
       all ? el('p', { class: 'k-note' }, icon('eye'), el('span', {}, 'These packs haven\'t been opened in Minecraft yet. Results may vary.')) : null,
-      others > 0 ? el('p', { class: 'k-note' }, icon('backpack'), el('span', {}, 'There\'s more in your pack. ', el('a', { href: '/pack-shack/finish/' }, 'Get all of it'))) : null);
+      more > 0 ? el('p', { class: 'k-note' }, icon('backpack'), el('span', {}, 'There\'s more in your pack. ', el('a', { href: '/pack-shack/finish/' }, 'Get all of it'))) : null);
     if (!$('.side', box)) { box.textContent = ''; box.append(way('kit'), el('div', { class: 'k-room' }, el('div', { class: 'tm is-flow is-end' }, el('div', { class: 'tm-stage' }), el('div', { class: 'side' })))); seats.observe($('.tm-stage', box)); }
     $('.side', box).replaceChildren(card); pics(); if (focus) { var f = $('[data-k="' + focus + '"]', box); if (f) f.focus({ preventScroll: true }); }
   }
   var facts = null; function data() { return facts = facts || script('/static/pack-shack/data.js').then(function () { game = true; }, function () { facts = null; }); }   // the version and the license's price, from Pack Shack's own list
 
-  // the skin again (it may be another one), then what the part shows
-  function dressed(p, o) { seat(o.glide); suit(); return Promise.resolve(window.PackShackMaker && PackShackMaker.dress()).then(function () { if (now() === p) { set(o); if (V()) V().home(); } }); }
+  /* a part shows: its bar anew, its room for the picture, what is on the character, and the camera at home. near: how close it stands. o: what set() takes */
+  function dressed(p, o, near) { seat(o.glide); others(p); return Promise.resolve(window.PackShackMaker && PackShackMaker.dress()).then(function () { var v = V(); if (now() !== p) return; if (v) { v.close = near || 1; v.behind = false; } set(o); if (v) v.home(); }); }
+  function opens(p, load, near, left) { return function (g) { return load().then(function () { if (now() !== p) return; var m = MADE[p]; seat(g); m.open(); return dressed(p, { pad: p === 'painting' ? 30 : m.pad, left: !!left, glide: g }, near); }, function () {}); }; }
   var PART = {
-    pet: { load: petpart, open: function (g) { return petpart().then(function () { if (now() !== 'pet') return; seat(g); pet.open(); return dressed('pet', { armed: armed(), pad: pet.pad, glide: g }); }, function () {}); } },
-    sword: { load: maker, open: function (g) { return maker().then(function () { if (now() !== 'sword') return; seat(g); suit(); set({ pet: pet && pet.saved(), armed: true }); guard('sword', { raised: false }); if (window.PackShackMaker) return PackShackMaker.view(); }, function () {}); } },
-    shield: { load: shieldpart, open: function (g) { return shieldpart().then(function () { if (now() !== 'shield') return; seat(g); shield.open(); return dressed('shield', { pet: pet && pet.saved(), armed: armed(), left: true, pad: shield.pad, glide: g }); }, function () {}); } },
-    armor: { load: armorpart, open: function (g) { return armorpart().then(function () { if (now() !== 'armor') return; seat(g); armor.open(); guard('armor', { raised: false }); return dressed('armor', { pet: pet && pet.saved(), armed: armed(), pad: armor.pad, glide: g }); }, function () {}); } },
-    kit: { load: data, open: function (g) { got.skin = 0; size = 64; end(); seat(g); return Promise.all([data(), petpart().catch(function () {}).then(shieldpart).catch(function () {}).then(armorpart).catch(function () {})]).then(function () { if (now() !== 'kit') return; end(); guard('kit', { raised: false }); return dressed('kit', { pet: pet && pet.saved(), armed: armed(), pad: 30, glide: g }); }); } }
+    animals: asking('animals'), gear: asking('gear'), home: asking('home'),
+    pet: { load: petpart, open: opens('pet', petpart) }, plate: { load: platepart, open: opens('plate', platepart) }, cat: { load: catpart, open: opens('cat', catpart) },
+    sword: { load: maker, open: function (g) { return maker().then(function () { if (now() !== 'sword') return; var v = V(); if (v) { v.close = 1; v.behind = v.left = false; } seat(g); others('sword'); if (window.PackShackMaker) return PackShackMaker.view(); }, function () {}); } },
+    shield: { load: shieldpart, open: opens('shield', shieldpart, 1, true) }, armor: { load: armorpart, open: opens('armor', armorpart) }, headpiece: { load: headpart, open: opens('headpiece', headpart, 1.35) }, wand: { load: wandpart, open: opens('wand', wandpart) }, painting: { load: paintpart, open: opens('painting', paintpart) },
+    kit: { load: data, open: function (g) { got.skin = 0; size = 64; end(); seat(g); return Promise.all([data(), maker().catch(function () {})]).then(function () { if (now() !== 'kit') return; end(); return dressed('kit', { pad: 30, left: false, glide: g }); }); } }
   };
+  function open(p, g) { var a = owner(p); if (a && !mem().want[a.id]) choose(a, true); bar(p); return PART[p].open(g).then(function () { ahead(); }); }   // come here another way than through the questions: picked too
   return {
     /* h: { go(part), way: [[part, word]], skin() }  skin(): null, or { sizes: [64, 128], download(size) } */
-    start: function (h) { host = h; pick('things', function () { return state().items; }); }, open: function (p, glide) { return PART[p].open(glide); },   // glide: from another part, not from the skin
-    load: function () { return Object.keys(PART).reduce(function (q, p) { return q.then(PART[p].load); }, Promise.resolve()); }   // one after the other
+    start: function (h) { host = h; settle(); pick('things', items); }, open: open,   // glide: from another part, not from the skin
+    load: function () { return askpart('animals').then(ahead); }   // the first question, then one after the other what is needed
   };
 })();

@@ -22,7 +22,7 @@ bash tools/check.sh                                             # the generator'
 
 ## How it fits into Pack Shack
 
-- **One of the two doors on the Home page.** A pack holds up to sixteen, by the game's bed they take the place of: `beds/red`, `beds/light_blue`, each `{ t: 'bed', seed, density, name, params, pic }`.
+- **One of the three doors on the Home page**, with paintings and shulker boxes. A pack holds up to sixteen, by the game's bed they take the place of: `beds/red`, `beds/light_blue`, each `{ t: 'bed', seed, density, name, params, pic }`.
 - **"Replaces"** is the row under the bed, or a button beside Random where there is no room. One design can take the place of several beds. A picked card goes into the first one that is free in the pack, red first; until somebody has
   added it, pressing another one moves it there. "Add to my pack" puts it into all that are on, and takes it out of those that were let go. The bar says whose place it takes.
 - **The visitor's own skin lies in the bed** when the skin converter left one in this browser (`../tool-maker/page/skin.js`); otherwise four of ours take turns.
