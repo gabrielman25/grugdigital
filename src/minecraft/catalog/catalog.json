@@ -11076,5 +11076,4442 @@
    "forest",
    "funny"
   ]
+ },
+ "wands": {
+  "groups": [
+   [
+    "wood",
+    "Wood and leaf"
+   ],
+   [
+    "beast",
+    "Beasts"
+   ],
+   [
+    "stone",
+    "Rock and crystal"
+   ],
+   [
+    "light",
+    "Lamps and suns"
+   ],
+   [
+    "odd",
+    "Fun ones"
+   ]
+  ],
+  "styles": [
+   [
+    "gnarled",
+    "Gnarled wood"
+   ],
+   [
+    "straight",
+    "Straight wood"
+   ],
+   [
+    "twisted",
+    "Twisted wood"
+   ],
+   [
+    "turned",
+    "Turned wood"
+   ],
+   [
+    "wound",
+    "Wound with metal"
+   ],
+   [
+    "vine",
+    "Vines"
+   ],
+   [
+    "rod",
+    "Metal"
+   ],
+   [
+    "scaled",
+    "Dragon hide"
+   ],
+   [
+    "bone",
+    "Bone"
+   ],
+   [
+    "cracked",
+    "Glowing rock"
+   ]
+  ],
+  "suggest": [
+   "dragon-breath",
+   "burning-skull",
+   "phoenix",
+   "lantern-wand",
+   "fire-crystal",
+   "candle-staff",
+   "pumpkin-lamp",
+   "sun-scepter"
+  ],
+  "items": [
+   {
+    "id": "embertwig",
+    "name": "Ember Twig",
+    "g": "wood",
+    "tags": [
+     "gnarled",
+     "ember-twig"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "blossombranch",
+    "name": "Blossom Branch",
+    "g": "wood",
+    "tags": [
+     "straight",
+     "ember-twig",
+     "leaves"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "drownedbranch",
+    "name": "Drowned Branch",
+    "g": "wood",
+    "tags": [
+     "vine",
+     "ember-twig",
+     "key"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "wintertwig",
+    "name": "Winter Twig",
+    "g": "wood",
+    "tags": [
+     "twisted",
+     "ember-twig"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "mosslight",
+    "name": "Mosslight",
+    "g": "wood",
+    "tags": [
+     "straight",
+     "ember-twig",
+     "bell"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "thornblood",
+    "name": "Thornblood",
+    "g": "wood",
+    "tags": [
+     "twisted",
+     "ember-twig",
+     "chain"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "witchwood",
+    "name": "Witchwood",
+    "g": "wood",
+    "tags": [
+     "twisted",
+     "ember-twig",
+     "banner"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "honeybirch",
+    "name": "Honey Birch",
+    "g": "wood",
+    "tags": [
+     "twisted",
+     "ember-twig",
+     "key"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "firelotus",
+    "name": "Fire Lotus",
+    "g": "wood",
+    "tags": [
+     "vine",
+     "fire-lotus"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "swamplotus",
+    "name": "Swamp Lotus",
+    "g": "wood",
+    "tags": [
+     "vine",
+     "fire-lotus"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "lagoonlotus",
+    "name": "Lagoon Lotus",
+    "g": "wood",
+    "tags": [
+     "straight",
+     "fire-lotus",
+     "tassel"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "goldenlotus",
+    "name": "Golden Lotus",
+    "g": "wood",
+    "tags": [
+     "turned",
+     "fire-lotus"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "blackgardenlotus",
+    "name": "Black Garden Lotus",
+    "g": "wood",
+    "tags": [
+     "vine",
+     "fire-lotus",
+     "coins"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "snowlotus",
+    "name": "Snow Lotus",
+    "g": "wood",
+    "tags": [
+     "turned",
+     "fire-lotus"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "emberlotus",
+    "name": "Ember Lotus",
+    "g": "wood",
+    "tags": [
+     "turned",
+     "fire-lotus"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "midnightlotus",
+    "name": "Midnight Lotus",
+    "g": "wood",
+    "tags": [
+     "turned",
+     "fire-lotus"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "phoenixfeather",
+    "name": "Phoenix Feather",
+    "g": "wood",
+    "tags": [
+     "rod",
+     "phoenix-feather"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "bloodquill",
+    "name": "Blood Quill",
+    "g": "wood",
+    "tags": [
+     "turned",
+     "phoenix-feather"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "flamingoplume",
+    "name": "Flamingo Plume",
+    "g": "wood",
+    "tags": [
+     "twisted",
+     "phoenix-feather",
+     "coins"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "kingfisherquill",
+    "name": "Kingfisher Quill",
+    "g": "wood",
+    "tags": [
+     "wound",
+     "phoenix-feather",
+     "tassel"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "ravenquill",
+    "name": "Raven Quill",
+    "g": "wood",
+    "tags": [
+     "rod",
+     "phoenix-feather",
+     "charm"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "parrotplume",
+    "name": "Parrot Plume",
+    "g": "wood",
+    "tags": [
+     "rod",
+     "phoenix-feather",
+     "bell"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "snowowlquill",
+    "name": "Snow Owl Quill",
+    "g": "wood",
+    "tags": [
+     "wound",
+     "phoenix-feather",
+     "leaves"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "mermaidplume",
+    "name": "Mermaid Plume",
+    "g": "wood",
+    "tags": [
+     "twisted",
+     "phoenix-feather",
+     "leaves"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "canaryplume",
+    "name": "Canary Plume",
+    "g": "wood",
+    "tags": [
+     "twisted",
+     "phoenix-feather"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "giantmatch",
+    "name": "Giant Match",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "giant-match"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "lilaclights",
+    "name": "Lilac Lights",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "giant-match"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "greenstrike",
+    "name": "Green Strike",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "giant-match"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "lemonlights",
+    "name": "Lemon Lights",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "giant-match",
+     "ribbon"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "redtips",
+    "name": "Red Tips",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "giant-match",
+     "beads"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "coldstrike",
+    "name": "Cold Strike",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "giant-match"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "bluetips",
+    "name": "Blue Tips",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "giant-match"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "bubblegummatch",
+    "name": "Bubblegum Match",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "giant-match"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "dragonclaw",
+    "name": "Dragon Claw",
+    "g": "beast",
+    "tags": [
+     "scaled",
+     "dragon-claw"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "pearlclaw",
+    "name": "Pearl Claw",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "dragon-claw",
+     "chain"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "royaltalon",
+    "name": "Royal Talon",
+    "g": "beast",
+    "tags": [
+     "scaled",
+     "dragon-claw",
+     "feathers"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "seadrakeclaw",
+    "name": "Sea Drake Claw",
+    "g": "beast",
+    "tags": [
+     "cracked",
+     "dragon-claw"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "nightmareclaw",
+    "name": "Nightmare Claw",
+    "g": "beast",
+    "tags": [
+     "rod",
+     "dragon-claw"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "frostdrakeclaw",
+    "name": "Frost Drake Claw",
+    "g": "beast",
+    "tags": [
+     "cracked",
+     "dragon-claw",
+     "ribbon"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "hextalon",
+    "name": "Hex Talon",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "dragon-claw",
+     "key"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "groveclaw",
+    "name": "Grove Claw",
+    "g": "beast",
+    "tags": [
+     "rod",
+     "dragon-claw",
+     "key"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "duneclaw",
+    "name": "Dune Claw",
+    "g": "beast",
+    "tags": [
+     "rod",
+     "dragon-claw"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "demonhorns",
+    "name": "Demon Horns",
+    "g": "beast",
+    "tags": [
+     "rod",
+     "demon-horns"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "hexhorns",
+    "name": "Hex Horns",
+    "g": "beast",
+    "tags": [
+     "rod",
+     "demon-horns"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "goldenbull",
+    "name": "Golden Bull",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "demon-horns",
+     "tassel"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "forestram",
+    "name": "Forest Ram",
+    "g": "beast",
+    "tags": [
+     "rod",
+     "demon-horns",
+     "feathers"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "goldenlyre",
+    "name": "Golden Lyre",
+    "g": "beast",
+    "tags": [
+     "cracked",
+     "demon-horns"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "bluedevil",
+    "name": "Blue Devil",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "demon-horns",
+     "coins"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "coalimp",
+    "name": "Coal Imp",
+    "g": "beast",
+    "tags": [
+     "cracked",
+     "demon-horns",
+     "chain"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "ironbull",
+    "name": "Iron Bull",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "demon-horns"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "jadebull",
+    "name": "Jade Bull",
+    "g": "beast",
+    "tags": [
+     "cracked",
+     "demon-horns"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "snowdevil",
+    "name": "Snow Devil",
+    "g": "beast",
+    "tags": [
+     "rod",
+     "demon-horns"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "soulskull",
+    "name": "Soul Skull",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "burning-skull",
+     "feathers"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "swampskull",
+    "name": "Swamp Skull",
+    "g": "beast",
+    "tags": [
+     "gnarled",
+     "burning-skull",
+     "tassel"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "warlockskull",
+    "name": "Warlock Skull",
+    "g": "beast",
+    "tags": [
+     "twisted",
+     "burning-skull",
+     "charm"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "pharaohskull",
+    "name": "Pharaoh Skull",
+    "g": "beast",
+    "tags": [
+     "rod",
+     "burning-skull",
+     "banner"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "fireimp",
+    "name": "Fire Imp",
+    "g": "beast",
+    "tags": [
+     "gnarled",
+     "burning-skull",
+     "key"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "redreaper",
+    "name": "Red Reaper",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "burning-skull",
+     "beads"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "rosybones",
+    "name": "Rosy Bones",
+    "g": "beast",
+    "tags": [
+     "gnarled",
+     "burning-skull",
+     "ribbon"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "frostfiend",
+    "name": "Frost Fiend",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "burning-skull",
+     "teeth"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "ironimp",
+    "name": "Iron Imp",
+    "g": "beast",
+    "tags": [
+     "gnarled",
+     "burning-skull",
+     "beads"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "dragonbreath",
+    "name": "Dragon Breath",
+    "g": "beast",
+    "tags": [
+     "scaled",
+     "dragon-breath"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "crimsondragon",
+    "name": "Crimson Dragon",
+    "g": "beast",
+    "tags": [
+     "scaled",
+     "dragon-breath",
+     "ribbon"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "icedragon",
+    "name": "Ice Dragon",
+    "g": "beast",
+    "tags": [
+     "cracked",
+     "dragon-breath"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "pearldragon",
+    "name": "Pearl Dragon",
+    "g": "beast",
+    "tags": [
+     "scaled",
+     "dragon-breath"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "shadowdragon",
+    "name": "Shadow Dragon",
+    "g": "beast",
+    "tags": [
+     "scaled",
+     "dragon-breath"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "seadragon",
+    "name": "Sea Dragon",
+    "g": "beast",
+    "tags": [
+     "scaled",
+     "dragon-breath"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "golddragon",
+    "name": "Gold Dragon",
+    "g": "beast",
+    "tags": [
+     "scaled",
+     "dragon-breath",
+     "coins"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "amethystdragon",
+    "name": "Amethyst Dragon",
+    "g": "beast",
+    "tags": [
+     "cracked",
+     "dragon-breath",
+     "charm"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "blackdragon",
+    "name": "Black Dragon",
+    "g": "beast",
+    "tags": [
+     "scaled",
+     "dragon-breath"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "phoenix",
+    "name": "Phoenix",
+    "g": "beast",
+    "tags": [
+     "rod",
+     "phoenix"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "duskphoenix",
+    "name": "Dusk Phoenix",
+    "g": "beast",
+    "tags": [
+     "turned",
+     "phoenix"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "bloodphoenix",
+    "name": "Blood Phoenix",
+    "g": "beast",
+    "tags": [
+     "twisted",
+     "phoenix"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "jadephoenix",
+    "name": "Jade Phoenix",
+    "g": "beast",
+    "tags": [
+     "rod",
+     "phoenix"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "snowphoenix",
+    "name": "Snow Phoenix",
+    "g": "beast",
+    "tags": [
+     "twisted",
+     "phoenix"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "stormphoenix",
+    "name": "Storm Phoenix",
+    "g": "beast",
+    "tags": [
+     "turned",
+     "phoenix"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "rosephoenix",
+    "name": "Rose Phoenix",
+    "g": "beast",
+    "tags": [
+     "wound",
+     "phoenix"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "moltenrod",
+    "name": "Molten Rod",
+    "g": "stone",
+    "tags": [
+     "cracked",
+     "molten-rod"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "soulstonerod",
+    "name": "Soulstone Rod",
+    "g": "stone",
+    "tags": [
+     "cracked",
+     "molten-rod"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "voidrod",
+    "name": "Void Rod",
+    "g": "stone",
+    "tags": [
+     "rod",
+     "molten-rod"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "sunstonerod",
+    "name": "Sunstone Rod",
+    "g": "stone",
+    "tags": [
+     "cracked",
+     "molten-rod",
+     "teeth"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "roserockrod",
+    "name": "Rose Rock Rod",
+    "g": "stone",
+    "tags": [
+     "rod",
+     "molten-rod",
+     "banner"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "bloodstonerod",
+    "name": "Bloodstone Rod",
+    "g": "stone",
+    "tags": [
+     "cracked",
+     "molten-rod",
+     "bell"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "mossfirerod",
+    "name": "Mossfire Rod",
+    "g": "stone",
+    "tags": [
+     "cracked",
+     "molten-rod"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "deepseavent",
+    "name": "Deep Sea Vent",
+    "g": "stone",
+    "tags": [
+     "cracked",
+     "molten-rod"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "firecrystal",
+    "name": "Fire Crystal",
+    "g": "stone",
+    "tags": [
+     "turned",
+     "fire-crystal"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "frostcrystal",
+    "name": "Cold Flame",
+    "g": "stone",
+    "tags": [
+     "turned",
+     "fire-crystal"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "rubycluster",
+    "name": "Ruby Cluster",
+    "g": "stone",
+    "tags": [
+     "wound",
+     "fire-crystal"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "topazcluster",
+    "name": "Topaz Cluster",
+    "g": "stone",
+    "tags": [
+     "wound",
+     "fire-crystal",
+     "tassel"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "sapphirecluster",
+    "name": "Sapphire Cluster",
+    "g": "stone",
+    "tags": [
+     "turned",
+     "fire-crystal",
+     "bell"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "amethystcluster",
+    "name": "Amethyst Cluster",
+    "g": "stone",
+    "tags": [
+     "twisted",
+     "fire-crystal"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "rosequartz",
+    "name": "Rose Quartz",
+    "g": "stone",
+    "tags": [
+     "rod",
+     "fire-crystal"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "emeraldcluster",
+    "name": "Emerald Cluster",
+    "g": "stone",
+    "tags": [
+     "rod",
+     "fire-crystal"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "aquamarine",
+    "name": "Aquamarine",
+    "g": "stone",
+    "tags": [
+     "turned",
+     "fire-crystal"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "volcano",
+    "name": "Pocket Volcano",
+    "g": "stone",
+    "tags": [
+     "cracked",
+     "volcano"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "violetvent",
+    "name": "Violet Vent",
+    "g": "stone",
+    "tags": [
+     "gnarled",
+     "volcano",
+     "tassel"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "desertisland",
+    "name": "Desert Island",
+    "g": "stone",
+    "tags": [
+     "straight",
+     "volcano"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "redrockisland",
+    "name": "Redrock Island",
+    "g": "stone",
+    "tags": [
+     "cracked",
+     "volcano",
+     "key"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "junglevolcano",
+    "name": "Jungle Volcano",
+    "g": "stone",
+    "tags": [
+     "straight",
+     "volcano"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "glaciervolcano",
+    "name": "Glacier Volcano",
+    "g": "stone",
+    "tags": [
+     "gnarled",
+     "volcano"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "underseavolcano",
+    "name": "Undersea Volcano",
+    "g": "stone",
+    "tags": [
+     "gnarled",
+     "volcano"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "bloodpeak",
+    "name": "Blood Peak",
+    "g": "stone",
+    "tags": [
+     "straight",
+     "volcano"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "cherrypeak",
+    "name": "Cherry Peak",
+    "g": "stone",
+    "tags": [
+     "cracked",
+     "volcano"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "striker",
+    "name": "Flint Striker",
+    "g": "stone",
+    "tags": [
+     "straight",
+     "flint-striker"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "sealoop",
+    "name": "Sea Loop",
+    "g": "stone",
+    "tags": [
+     "rod",
+     "flint-striker",
+     "leaves"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "jadestriker",
+    "name": "Jade Striker",
+    "g": "stone",
+    "tags": [
+     "wound",
+     "flint-striker",
+     "beads"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "goldenloop",
+    "name": "Golden Loop",
+    "g": "stone",
+    "tags": [
+     "straight",
+     "flint-striker"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "bloodhornstriker",
+    "name": "Bloodhorn Striker",
+    "g": "stone",
+    "tags": [
+     "straight",
+     "flint-striker"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "froststriker",
+    "name": "Frost Striker",
+    "g": "stone",
+    "tags": [
+     "rod",
+     "flint-striker",
+     "teeth"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "violetclockwork",
+    "name": "Violet Clockwork",
+    "g": "stone",
+    "tags": [
+     "turned",
+     "flint-striker"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "swampstriker",
+    "name": "Swamp Striker",
+    "g": "stone",
+    "tags": [
+     "straight",
+     "flint-striker",
+     "coins"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "brasstorch",
+    "name": "Brass Torch",
+    "g": "light",
+    "tags": [
+     "turned",
+     "brass-torch"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "turquoisetorch",
+    "name": "Turquoise Torch",
+    "g": "light",
+    "tags": [
+     "turned",
+     "brass-torch"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "jungletorch",
+    "name": "Jungle Torch",
+    "g": "light",
+    "tags": [
+     "wound",
+     "brass-torch"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "rosetorch",
+    "name": "Rose Torch",
+    "g": "light",
+    "tags": [
+     "rod",
+     "brass-torch",
+     "chain"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "templetorch",
+    "name": "Temple Torch",
+    "g": "light",
+    "tags": [
+     "rod",
+     "brass-torch",
+     "coins"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "wintertorch",
+    "name": "Winter Torch",
+    "g": "light",
+    "tags": [
+     "straight",
+     "brass-torch"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "amethysttorch",
+    "name": "Amethyst Torch",
+    "g": "light",
+    "tags": [
+     "rod",
+     "brass-torch"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "blacktorch",
+    "name": "Black Torch",
+    "g": "light",
+    "tags": [
+     "turned",
+     "brass-torch"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "coppertorch",
+    "name": "Copper Torch",
+    "g": "light",
+    "tags": [
+     "turned",
+     "brass-torch"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "wayfarer",
+    "name": "Wayfarer Lantern",
+    "g": "light",
+    "tags": [
+     "straight",
+     "lantern-wand"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "willow",
+    "name": "Will o' the Wisp",
+    "g": "light",
+    "tags": [
+     "gnarled",
+     "lantern-wand"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "bloodwatchlantern",
+    "name": "Bloodwatch Lantern",
+    "g": "light",
+    "tags": [
+     "straight",
+     "lantern-wand"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "lighthouse",
+    "name": "Lighthouse",
+    "g": "light",
+    "tags": [
+     "turned",
+     "lantern-wand"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "roselantern",
+    "name": "Rose Lantern",
+    "g": "light",
+    "tags": [
+     "straight",
+     "lantern-wand"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "hexlantern",
+    "name": "Hex Lantern",
+    "g": "light",
+    "tags": [
+     "turned",
+     "lantern-wand"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "honeycomblantern",
+    "name": "Honeycomb Lantern",
+    "g": "light",
+    "tags": [
+     "wound",
+     "lantern-wand"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "gildedcrook",
+    "name": "Gilded Crook",
+    "g": "light",
+    "tags": [
+     "wound",
+     "lantern-wand"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "icefisher",
+    "name": "Ice Fisher",
+    "g": "light",
+    "tags": [
+     "straight",
+     "lantern-wand",
+     "banner"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "harborcrook",
+    "name": "Harbor Crook",
+    "g": "light",
+    "tags": [
+     "wound",
+     "lantern-wand",
+     "teeth"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "candlestaff",
+    "name": "Candle Staff",
+    "g": "light",
+    "tags": [
+     "turned",
+     "candle-staff"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "wintercandles",
+    "name": "Winter Candles",
+    "g": "light",
+    "tags": [
+     "turned",
+     "candle-staff"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "pumpkinspicecandle",
+    "name": "Pumpkin Spice Candle",
+    "g": "light",
+    "tags": [
+     "rod",
+     "candle-staff",
+     "banner"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "midnightcandles",
+    "name": "Midnight Candles",
+    "g": "light",
+    "tags": [
+     "twisted",
+     "candle-staff",
+     "feathers"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "evergreencandles",
+    "name": "Evergreen Candles",
+    "g": "light",
+    "tags": [
+     "rod",
+     "candle-staff"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "sailorscandle",
+    "name": "Sailor's Candle",
+    "g": "light",
+    "tags": [
+     "turned",
+     "candle-staff"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "lilaccandles",
+    "name": "Lilac Candles",
+    "g": "light",
+    "tags": [
+     "twisted",
+     "candle-staff",
+     "charm"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "goldencandelabra",
+    "name": "Golden Candelabra",
+    "g": "light",
+    "tags": [
+     "twisted",
+     "candle-staff",
+     "banner"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "redwaxcandles",
+    "name": "Red Wax Candles",
+    "g": "light",
+    "tags": [
+     "turned",
+     "candle-staff",
+     "ribbon"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "sunscepter",
+    "name": "Sun Scepter",
+    "g": "light",
+    "tags": [
+     "rod",
+     "sun-scepter"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "seasun",
+    "name": "Sea Sun",
+    "g": "light",
+    "tags": [
+     "wound",
+     "sun-scepter"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "rosesun",
+    "name": "Rose Sun",
+    "g": "light",
+    "tags": [
+     "rod",
+     "sun-scepter"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "royalbluesun",
+    "name": "Royal Blue Sun",
+    "g": "light",
+    "tags": [
+     "turned",
+     "sun-scepter",
+     "coins"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "junglesun",
+    "name": "Jungle Sun",
+    "g": "light",
+    "tags": [
+     "rod",
+     "sun-scepter"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "wintersun",
+    "name": "Winter Sun",
+    "g": "light",
+    "tags": [
+     "wound",
+     "sun-scepter",
+     "bell"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "eclipse",
+    "name": "Eclipse",
+    "g": "light",
+    "tags": [
+     "rod",
+     "sun-scepter"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "violetsun",
+    "name": "Violet Sun",
+    "g": "light",
+    "tags": [
+     "turned",
+     "sun-scepter"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "bloodsun",
+    "name": "Blood Sun",
+    "g": "light",
+    "tags": [
+     "wound",
+     "sun-scepter"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "firering",
+    "name": "Ring of Fire",
+    "g": "light",
+    "tags": [
+     "rod",
+     "ring-of-fire",
+     "ribbon"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "violethoop",
+    "name": "Violet Hoop",
+    "g": "light",
+    "tags": [
+     "rod",
+     "ring-of-fire",
+     "ribbon"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "junglehoop",
+    "name": "Jungle Hoop",
+    "g": "light",
+    "tags": [
+     "wound",
+     "ring-of-fire",
+     "tassel"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "redorbit",
+    "name": "Red Orbit",
+    "g": "light",
+    "tags": [
+     "turned",
+     "ring-of-fire",
+     "coins"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "frostorbit",
+    "name": "Frost Orbit",
+    "g": "light",
+    "tags": [
+     "rod",
+     "ring-of-fire",
+     "beads"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "ironorbit",
+    "name": "Iron Orbit",
+    "g": "light",
+    "tags": [
+     "rod",
+     "ring-of-fire",
+     "leaves"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "lagoonhoop",
+    "name": "Lagoon Hoop",
+    "g": "light",
+    "tags": [
+     "wound",
+     "ring-of-fire",
+     "key"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "roseorbit",
+    "name": "Rose Orbit",
+    "g": "light",
+    "tags": [
+     "turned",
+     "ring-of-fire"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "royalorbit",
+    "name": "Royal Orbit",
+    "g": "light",
+    "tags": [
+     "rod",
+     "ring-of-fire",
+     "banner"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "marshmallow",
+    "name": "Toasted Marshmallow",
+    "g": "odd",
+    "tags": [
+     "gnarled",
+     "marshmallow"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "strawberrytoast",
+    "name": "Strawberry Toast",
+    "g": "odd",
+    "tags": [
+     "gnarled",
+     "marshmallow"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "midnightsnack",
+    "name": "Midnight Snack",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "marshmallow",
+     "feathers"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "swampsnack",
+    "name": "Swamp Snack",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "marshmallow",
+     "beads"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "ghoststory",
+    "name": "Ghost Story",
+    "g": "odd",
+    "tags": [
+     "gnarled",
+     "marshmallow",
+     "banner"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "snowedinsnack",
+    "name": "Snowed-In Snack",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "marshmallow"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "doubletoast",
+    "name": "Double Toast",
+    "g": "odd",
+    "tags": [
+     "gnarled",
+     "marshmallow"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "redhotmarshmallow",
+    "name": "Red Hot Marshmallow",
+    "g": "odd",
+    "tags": [
+     "gnarled",
+     "marshmallow"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "burner",
+    "name": "Gas Burner",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "gas-burner"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "jadetwinjet",
+    "name": "Jade Twin Jet",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "gas-burner"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "rosewelder",
+    "name": "Rose Welder",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "gas-burner",
+     "leaves"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "goldenwelder",
+    "name": "Golden Welder",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "gas-burner"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "redtwinjet",
+    "name": "Red Twin Jet",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "gas-burner"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "coldwelder",
+    "name": "Cold Welder",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "gas-burner"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "deepdiver",
+    "name": "Deep Diver",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "gas-burner",
+     "leaves"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "violettwinjet",
+    "name": "Violet Twin Jet",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "gas-burner"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "pumpkin",
+    "name": "Pumpkin Lamp",
+    "g": "odd",
+    "tags": [
+     "gnarled",
+     "pumpkin-lamp"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "witchsgourd",
+    "name": "Witch's Gourd",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "pumpkin-lamp",
+     "teeth"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "hauntedpumpkin",
+    "name": "Haunted Pumpkin",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "pumpkin-lamp",
+     "key"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "sourgourd",
+    "name": "Sour Gourd",
+    "g": "odd",
+    "tags": [
+     "twisted",
+     "pumpkin-lamp",
+     "charm"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "ghostpumpkin",
+    "name": "Ghost Pumpkin",
+    "g": "odd",
+    "tags": [
+     "twisted",
+     "pumpkin-lamp",
+     "teeth"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "frostpumpkin",
+    "name": "Frost Pumpkin",
+    "g": "odd",
+    "tags": [
+     "vine",
+     "pumpkin-lamp",
+     "chain"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "harvestgourd",
+    "name": "Harvest Gourd",
+    "g": "odd",
+    "tags": [
+     "gnarled",
+     "pumpkin-lamp",
+     "coins"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "redhotpumpkin",
+    "name": "Red Hot Pumpkin",
+    "g": "odd",
+    "tags": [
+     "vine",
+     "pumpkin-lamp",
+     "coins"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "blackviper",
+    "name": "Black Viper",
+    "g": "beast",
+    "tags": [
+     "straight",
+     "fire-serpent"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "coralsnake",
+    "name": "Coral Snake",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "fire-serpent"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "dunecobra",
+    "name": "Dune Cobra",
+    "g": "beast",
+    "tags": [
+     "gnarled",
+     "fire-serpent"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "jungleviper",
+    "name": "Jungle Viper",
+    "g": "beast",
+    "tags": [
+     "gnarled",
+     "fire-serpent"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "iceserpent",
+    "name": "Ice Serpent",
+    "g": "beast",
+    "tags": [
+     "twisted",
+     "fire-serpent"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "abyssserpent",
+    "name": "Abyss Serpent",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "fire-serpent"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "crimsoncobra",
+    "name": "Crimson Cobra",
+    "g": "beast",
+    "tags": [
+     "gnarled",
+     "fire-serpent"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "hexviper",
+    "name": "Hex Viper",
+    "g": "beast",
+    "tags": [
+     "straight",
+     "fire-serpent"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "seadragonegg",
+    "name": "Sea Dragon Egg",
+    "g": "beast",
+    "tags": [
+     "scaled",
+     "dragon-egg"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "nightdragonegg",
+    "name": "Night Dragon Egg",
+    "g": "beast",
+    "tags": [
+     "twisted",
+     "dragon-egg",
+     "beads"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "blackdragonegg",
+    "name": "Black Dragon Egg",
+    "g": "beast",
+    "tags": [
+     "gnarled",
+     "dragon-egg",
+     "leaves"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "icedragonegg",
+    "name": "Ice Dragon Egg",
+    "g": "beast",
+    "tags": [
+     "gnarled",
+     "dragon-egg",
+     "ribbon"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "golddragonegg",
+    "name": "Gold Dragon Egg",
+    "g": "beast",
+    "tags": [
+     "vine",
+     "dragon-egg"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "pearldragonegg",
+    "name": "Pearl Dragon Egg",
+    "g": "beast",
+    "tags": [
+     "twisted",
+     "dragon-egg"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "forestdragonegg",
+    "name": "Forest Dragon Egg",
+    "g": "beast",
+    "tags": [
+     "twisted",
+     "dragon-egg",
+     "chain"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "firedragonegg",
+    "name": "Fire Dragon Egg",
+    "g": "beast",
+    "tags": [
+     "gnarled",
+     "dragon-egg"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "frozenhand",
+    "name": "Frozen Hand",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "bone-hand"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "burninghand",
+    "name": "Burning Hand",
+    "g": "beast",
+    "tags": [
+     "twisted",
+     "bone-hand",
+     "leaves"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "swamphand",
+    "name": "Swamp Hand",
+    "g": "beast",
+    "tags": [
+     "gnarled",
+     "bone-hand",
+     "key"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "bloodhand",
+    "name": "Blood Hand",
+    "g": "beast",
+    "tags": [
+     "twisted",
+     "bone-hand",
+     "teeth"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "drownedhand",
+    "name": "Drowned Hand",
+    "g": "beast",
+    "tags": [
+     "twisted",
+     "bone-hand",
+     "coins"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "warlockshand",
+    "name": "Warlock's Hand",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "bone-hand",
+     "banner"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "mummyshand",
+    "name": "Mummy's Hand",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "bone-hand",
+     "feathers"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "sailorsbones",
+    "name": "Sailor's Bones",
+    "g": "beast",
+    "tags": [
+     "bone",
+     "bone-hand",
+     "leaves"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "redtoadstool",
+    "name": "Red Toadstool",
+    "g": "wood",
+    "tags": [
+     "vine",
+     "glowing-toadstool"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "ghostcap",
+    "name": "Ghost Cap",
+    "g": "wood",
+    "tags": [
+     "straight",
+     "glowing-toadstool",
+     "chain"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "deepcavecap",
+    "name": "Deep Cave Cap",
+    "g": "wood",
+    "tags": [
+     "straight",
+     "glowing-toadstool",
+     "tassel"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "mosscap",
+    "name": "Moss Cap",
+    "g": "wood",
+    "tags": [
+     "twisted",
+     "glowing-toadstool"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "dreamcap",
+    "name": "Dream Cap",
+    "g": "wood",
+    "tags": [
+     "vine",
+     "glowing-toadstool",
+     "beads"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "candycap",
+    "name": "Candy Cap",
+    "g": "wood",
+    "tags": [
+     "twisted",
+     "glowing-toadstool"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "honeycap",
+    "name": "Honey Cap",
+    "g": "wood",
+    "tags": [
+     "vine",
+     "glowing-toadstool"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "bluebellcap",
+    "name": "Bluebell Cap",
+    "g": "wood",
+    "tags": [
+     "straight",
+     "glowing-toadstool"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "hibiscustorch",
+    "name": "Hibiscus Torch",
+    "g": "wood",
+    "tags": [
+     "straight",
+     "bamboo-torch"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "junglepathtorch",
+    "name": "Jungle Path Torch",
+    "g": "wood",
+    "tags": [
+     "vine",
+     "bamboo-torch"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "nightmarkettorch",
+    "name": "Night Market Torch",
+    "g": "wood",
+    "tags": [
+     "vine",
+     "bamboo-torch",
+     "teeth"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "beachpartytorch",
+    "name": "Beach Party Torch",
+    "g": "wood",
+    "tags": [
+     "vine",
+     "bamboo-torch"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "bluelagoontorch",
+    "name": "Blue Lagoon Torch",
+    "g": "wood",
+    "tags": [
+     "vine",
+     "bamboo-torch"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "islandtorch",
+    "name": "Island Torch",
+    "g": "wood",
+    "tags": [
+     "vine",
+     "bamboo-torch",
+     "ribbon"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "goldencomet",
+    "name": "Golden Comet",
+    "g": "stone",
+    "tags": [
+     "twisted",
+     "falling-rock"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "nightmeteor",
+    "name": "Night Meteor",
+    "g": "stone",
+    "tags": [
+     "cracked",
+     "falling-rock",
+     "chain"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "emeraldcomet",
+    "name": "Emerald Comet",
+    "g": "stone",
+    "tags": [
+     "wound",
+     "falling-rock",
+     "ribbon"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "seacomet",
+    "name": "Sea Comet",
+    "g": "stone",
+    "tags": [
+     "cracked",
+     "falling-rock"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "violetcomet",
+    "name": "Violet Comet",
+    "g": "stone",
+    "tags": [
+     "rod",
+     "falling-rock"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "rosecomet",
+    "name": "Rose Comet",
+    "g": "stone",
+    "tags": [
+     "cracked",
+     "falling-rock"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "bloodcomet",
+    "name": "Blood Comet",
+    "g": "stone",
+    "tags": [
+     "wound",
+     "falling-rock"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "icecomet",
+    "name": "Ice Comet",
+    "g": "stone",
+    "tags": [
+     "twisted",
+     "falling-rock",
+     "key"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "violetstar",
+    "name": "Violet Star",
+    "g": "light",
+    "tags": [
+     "turned",
+     "fallen-star",
+     "tassel"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "meadowstar",
+    "name": "Meadow Star",
+    "g": "light",
+    "tags": [
+     "rod",
+     "fallen-star",
+     "ribbon"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "rosestar",
+    "name": "Rose Star",
+    "g": "light",
+    "tags": [
+     "twisted",
+     "fallen-star",
+     "chain"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "wishingstar",
+    "name": "Wishing Star",
+    "g": "light",
+    "tags": [
+     "wound",
+     "fallen-star",
+     "key"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "fallenredstar",
+    "name": "Fallen Red Star",
+    "g": "light",
+    "tags": [
+     "rod",
+     "fallen-star",
+     "feathers"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "northstar",
+    "name": "North Star",
+    "g": "light",
+    "tags": [
+     "rod",
+     "fallen-star"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "morningstar",
+    "name": "Morning Star",
+    "g": "light",
+    "tags": [
+     "twisted",
+     "fallen-star",
+     "feathers"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "tidestar",
+    "name": "Tide Star",
+    "g": "light",
+    "tags": [
+     "twisted",
+     "fallen-star",
+     "feathers"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "harvestmoon",
+    "name": "Harvest Moon",
+    "g": "light",
+    "tags": [
+     "wound",
+     "moon-cradle"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "rosemoon",
+    "name": "Rose Moon",
+    "g": "light",
+    "tags": [
+     "turned",
+     "moon-cradle",
+     "banner"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "tidemoon",
+    "name": "Tide Moon",
+    "g": "light",
+    "tags": [
+     "rod",
+     "moon-cradle",
+     "tassel"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "forestmoon",
+    "name": "Forest Moon",
+    "g": "light",
+    "tags": [
+     "twisted",
+     "moon-cradle",
+     "key"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "hexmoon",
+    "name": "Hex Moon",
+    "g": "light",
+    "tags": [
+     "turned",
+     "moon-cradle"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "bloodmoon",
+    "name": "Blood Moon",
+    "g": "light",
+    "tags": [
+     "turned",
+     "moon-cradle",
+     "feathers"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "wintermoon",
+    "name": "Winter Moon",
+    "g": "light",
+    "tags": [
+     "wound",
+     "moon-cradle",
+     "key"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "midnightrosemoon",
+    "name": "Midnight Rose Moon",
+    "g": "light",
+    "tags": [
+     "wound",
+     "moon-cradle",
+     "charm"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "mermaidcrown",
+    "name": "Mermaid Crown",
+    "g": "light",
+    "tags": [
+     "wound",
+     "crown-of-fire",
+     "coins"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "goldencrown",
+    "name": "Golden Crown",
+    "g": "light",
+    "tags": [
+     "rod",
+     "crown-of-fire",
+     "feathers"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "royalcrown",
+    "name": "Royal Crown",
+    "g": "light",
+    "tags": [
+     "wound",
+     "crown-of-fire",
+     "ribbon"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "vampirecrown",
+    "name": "Vampire Crown",
+    "g": "light",
+    "tags": [
+     "rod",
+     "crown-of-fire",
+     "tassel"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "princesscrown",
+    "name": "Princess Crown",
+    "g": "light",
+    "tags": [
+     "wound",
+     "crown-of-fire",
+     "chain"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "elfcrown",
+    "name": "Elf Crown",
+    "g": "light",
+    "tags": [
+     "rod",
+     "crown-of-fire"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "icequeen",
+    "name": "Ice Queen",
+    "g": "light",
+    "tags": [
+     "turned",
+     "crown-of-fire",
+     "bell"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "sorcererscrown",
+    "name": "Sorcerer's Crown",
+    "g": "light",
+    "tags": [
+     "turned",
+     "crown-of-fire",
+     "tassel"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "forestscales",
+    "name": "Forest Scales",
+    "g": "light",
+    "tags": [
+     "straight",
+     "balance",
+     "ribbon"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "ironscales",
+    "name": "Iron Scales",
+    "g": "light",
+    "tags": [
+     "turned",
+     "balance"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "hexscales",
+    "name": "Hex Scales",
+    "g": "light",
+    "tags": [
+     "rod",
+     "balance",
+     "coins"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "rosescales",
+    "name": "Rose Scales",
+    "g": "light",
+    "tags": [
+     "turned",
+     "balance",
+     "bell"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "reapersscales",
+    "name": "Reaper's Scales",
+    "g": "light",
+    "tags": [
+     "straight",
+     "balance"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "tidescales",
+    "name": "Tide Scales",
+    "g": "light",
+    "tags": [
+     "turned",
+     "balance",
+     "coins"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "goldenscales",
+    "name": "Golden Scales",
+    "g": "light",
+    "tags": [
+     "straight",
+     "balance"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "winterscales",
+    "name": "Winter Scales",
+    "g": "light",
+    "tags": [
+     "rod",
+     "balance",
+     "charm"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "hextrident",
+    "name": "Hex Trident",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "fire-fork"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "kitchendemon",
+    "name": "Kitchen Demon",
+    "g": "odd",
+    "tags": [
+     "cracked",
+     "fire-fork",
+     "tassel"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "vinetrident",
+    "name": "Vine Trident",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "fire-fork"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "reddevil",
+    "name": "Red Devil",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "fire-fork",
+     "banner"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "seaking",
+    "name": "Sea King",
+    "g": "odd",
+    "tags": [
+     "cracked",
+     "fire-fork",
+     "charm"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "iciclefork",
+    "name": "Icicle Fork",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "fire-fork",
+     "charm"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "goldenfork",
+    "name": "Golden Fork",
+    "g": "odd",
+    "tags": [
+     "wound",
+     "fire-fork",
+     "chain"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "rosetrident",
+    "name": "Rose Trident",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "fire-fork",
+     "teeth"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "forgeblade",
+    "name": "Forge Blade",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "blade-of-fire"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "frostblade",
+    "name": "Frost Blade",
+    "g": "odd",
+    "tags": [
+     "turned",
+     "blade-of-fire",
+     "beads"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "groveblade",
+    "name": "Grove Blade",
+    "g": "odd",
+    "tags": [
+     "turned",
+     "blade-of-fire"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "roseblade",
+    "name": "Rose Blade",
+    "g": "odd",
+    "tags": [
+     "cracked",
+     "blade-of-fire",
+     "coins"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "bloodblade",
+    "name": "Blood Blade",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "blade-of-fire",
+     "bell"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "soulblade",
+    "name": "Soul Blade",
+    "g": "odd",
+    "tags": [
+     "cracked",
+     "blade-of-fire",
+     "charm"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "sunblade",
+    "name": "Sun Blade",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "blade-of-fire",
+     "coins"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "hexblade",
+    "name": "Hex Blade",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "blade-of-fire"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "appleheart",
+    "name": "Apple Heart",
+    "g": "odd",
+    "tags": [
+     "twisted",
+     "burning-heart"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "sweetheart",
+    "name": "Sweetheart",
+    "g": "odd",
+    "tags": [
+     "turned",
+     "burning-heart",
+     "key"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "lilacheart",
+    "name": "Lilac Heart",
+    "g": "odd",
+    "tags": [
+     "turned",
+     "burning-heart",
+     "feathers"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "brokenheart",
+    "name": "Broken Heart",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "burning-heart",
+     "chain"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "coldheart",
+    "name": "Cold Heart",
+    "g": "odd",
+    "tags": [
+     "vine",
+     "burning-heart",
+     "leaves"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "seaheart",
+    "name": "Sea Heart",
+    "g": "odd",
+    "tags": [
+     "twisted",
+     "burning-heart",
+     "leaves"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "heartburn",
+    "name": "Heartburn",
+    "g": "odd",
+    "tags": [
+     "turned",
+     "burning-heart",
+     "beads"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "darkheart",
+    "name": "Dark Heart",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "burning-heart"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "partysparkler",
+    "name": "Party Sparkler",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "sparkler"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "tidesparkler",
+    "name": "Tide Sparkler",
+    "g": "odd",
+    "tags": [
+     "wound",
+     "sparkler",
+     "banner"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "snowsparkler",
+    "name": "Snow Sparkler",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "sparkler",
+     "ribbon"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "cherrysparkler",
+    "name": "Cherry Sparkler",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "sparkler",
+     "bell"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "goldsparkler",
+    "name": "Gold Sparkler",
+    "g": "odd",
+    "tags": [
+     "wound",
+     "sparkler"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "grapesparkler",
+    "name": "Grape Sparkler",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "sparkler",
+     "chain"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "rosesparkler",
+    "name": "Rose Sparkler",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "sparkler",
+     "teeth"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "limesparkler",
+    "name": "Lime Sparkler",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "sparkler"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "redchili",
+    "name": "Red Chili",
+    "g": "odd",
+    "tags": [
+     "vine",
+     "hot-chili",
+     "chain"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "bluehabanero",
+    "name": "Blue Habanero",
+    "g": "odd",
+    "tags": [
+     "vine",
+     "hot-chili"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "sourbananapepper",
+    "name": "Sour Banana Pepper",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "hot-chili",
+     "chain"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "witchpepper",
+    "name": "Witch Pepper",
+    "g": "odd",
+    "tags": [
+     "vine",
+     "hot-chili",
+     "coins"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "jalapeno",
+    "name": "Jalapeno",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "hot-chili"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "ghostpepper",
+    "name": "Ghost Pepper",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "hot-chili"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "seachili",
+    "name": "Sea Chili",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "hot-chili",
+     "feathers"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "bananapepper",
+    "name": "Banana Pepper",
+    "g": "odd",
+    "tags": [
+     "vine",
+     "hot-chili"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "grandmasstove",
+    "name": "Grandma's Stove",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "pocket-stove"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "hexstove",
+    "name": "Hex Stove",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "pocket-stove",
+     "chain"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "gardenstove",
+    "name": "Garden Stove",
+    "g": "odd",
+    "tags": [
+     "turned",
+     "pocket-stove",
+     "coins"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "goldenstove",
+    "name": "Golden Stove",
+    "g": "odd",
+    "tags": [
+     "turned",
+     "pocket-stove"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "redhotstove",
+    "name": "Red Hot Stove",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "pocket-stove"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "cabinstove",
+    "name": "Cabin Stove",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "pocket-stove"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "blueflamestove",
+    "name": "Blue Flame Stove",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "pocket-stove"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "dollhousestove",
+    "name": "Dollhouse Stove",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "pocket-stove"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "campfirestew",
+    "name": "Campfire Stew",
+    "g": "odd",
+    "tags": [
+     "gnarled",
+     "cauldron"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   },
+   {
+    "id": "tidebrew",
+    "name": "Tide Brew",
+    "g": "odd",
+    "tags": [
+     "twisted",
+     "cauldron",
+     "charm"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#16a2d2"
+   },
+   {
+    "id": "goldenbroth",
+    "name": "Golden Broth",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "cauldron",
+     "teeth"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "vampiresoup",
+    "name": "Vampire Soup",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "cauldron",
+     "ribbon"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "swampbrew",
+    "name": "Swamp Brew",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "cauldron",
+     "tassel"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "wintersoup",
+    "name": "Winter Soup",
+    "g": "odd",
+    "tags": [
+     "gnarled",
+     "cauldron"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "lovepotion",
+    "name": "Love Potion",
+    "g": "odd",
+    "tags": [
+     "twisted",
+     "cauldron"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "hexbrew",
+    "name": "Hex Brew",
+    "g": "odd",
+    "tags": [
+     "straight",
+     "cauldron",
+     "ribbon"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "diary",
+    "name": "Diary",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "burning-book",
+     "charm"
+    ],
+    "colors": [
+     "pink"
+    ],
+    "hex": "#ec408a"
+   },
+   {
+    "id": "spellbook",
+    "name": "Spell Book",
+    "g": "odd",
+    "tags": [
+     "turned",
+     "burning-book"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#9440ec"
+   },
+   {
+    "id": "bloodbook",
+    "name": "Blood Book",
+    "g": "odd",
+    "tags": [
+     "wound",
+     "burning-book"
+    ],
+    "colors": [
+     "red"
+    ],
+    "hex": "#ab1828"
+   },
+   {
+    "id": "sailorslog",
+    "name": "Sailor's Log",
+    "g": "odd",
+    "tags": [
+     "wound",
+     "burning-book"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#2f66d6"
+   },
+   {
+    "id": "wintertales",
+    "name": "Winter Tales",
+    "g": "odd",
+    "tags": [
+     "rod",
+     "burning-book",
+     "coins"
+    ],
+    "colors": [
+     "white"
+    ],
+    "hex": "#88b4de"
+   },
+   {
+    "id": "herbbook",
+    "name": "Herb Book",
+    "g": "odd",
+    "tags": [
+     "turned",
+     "burning-book",
+     "coins"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#2bb444"
+   },
+   {
+    "id": "goldenrules",
+    "name": "Golden Rules",
+    "g": "odd",
+    "tags": [
+     "wound",
+     "burning-book"
+    ],
+    "colors": [
+     "yellow"
+    ],
+    "hex": "#f4a416"
+   },
+   {
+    "id": "cookbookonfire",
+    "name": "Cookbook on Fire",
+    "g": "odd",
+    "tags": [
+     "wound",
+     "burning-book",
+     "tassel"
+    ],
+    "colors": [
+     "orange"
+    ],
+    "hex": "#f9620e"
+   }
+  ]
  }
 }

@@ -17,15 +17,17 @@ NOTICE = 'Not an official Minecraft product: not approved by or associated with 
 
 # id: (title, description). Minecraft's usage rules: its name says what a thing is for, it is never the name itself.
 WORDS = {
-    'front': ('Pack Shack: make your own resource pack for Minecraft', 'Make a resource pack for Minecraft in your browser. Make swords, tools, shields, armor, paintings, pets and wolf armor, change them in 3D and download one free pack for Java.'),
+    'front': ('Pack Shack: make your own resource pack for Minecraft', 'Make a resource pack for Minecraft in your browser. Make swords, tools, shields, armor, fire wands, paintings, pets and wolf armor, change them in 3D and download one free pack for Java.'),
     'held': ('Sword and tool makers for Minecraft packs', 'Make your own swords, pickaxes, axes, shovels, maces and hoes for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'shield': ('Shield makers for Minecraft packs', 'Make your own shield for a Minecraft resource pack, then add it to your pack. Free, in your browser.'),
+    'wand': ('Fire wand makers for Minecraft packs', 'Make your own fire wand for a Minecraft resource pack, then add it to your pack. Free, in your browser.'),
     'worn': ('Armor and carved pumpkin makers for Minecraft packs', 'Make your own armor and carved pumpkin view for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'animals': ('Pet and wolf armor makers for Minecraft packs', 'Turn your pet wolf into a tiger, a red panda or 24 other animals, make cats and wolf armor, and add them to your own Minecraft resource pack. Free, in your browser.'),
     'home': ('Painting makers for Minecraft packs', 'Make your own paintings for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'sound': ('Music disc and game sound makers for Minecraft packs', 'Make your own music discs and game sounds for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'tools': ('Custom sword and tool maker for Minecraft', 'Make a custom sword, pickaxe, axe, shovel, mace or hoe for Minecraft Java 1.20.1. Pick one of 76 designs, change it in 3D and add it to your own free resource pack.'),
     'shields': ('Custom shield maker for Minecraft', 'Make a custom shield for Minecraft Java: classic, police and SWAT, or road signs and scrap. Pick a finished one, change it in 3D, see it on your own skin and add it to your own free resource pack.'),
+    'wands': ('Custom fire wand maker for Minecraft', 'Turn flint and steel in Minecraft Java into a fire wand: dragon claws, phoenixes, lanterns, candles and burning skulls, with fire that moves, in any color. Pick a finished one, change it in 3D, see it on your own skin and add it to your own free resource pack.'),
     'totem': ('Custom totem maker for Minecraft', 'Make a custom totem for Minecraft and add it to your own resource pack. Free, in your browser.'),
     'spyglass': ('Custom spyglass maker for Minecraft', 'Make a custom spyglass for Minecraft and add it to your own resource pack. Free, in your browser.'),
     'armor': ('Custom armor and armor trim maker for Minecraft', 'Make custom armor for Minecraft Java: knights, samurai, wizards, space marines and more, from leather to netherite, and your own armor trims. Pick a finished set, change it in 3D, see it on your own skin and add it to your own free resource pack.'),
@@ -160,7 +162,7 @@ def front(d):
     b = '  <div class="s-col s-top">\n'
     b += f'    <div class="g-grid"><div class="g-item is-wide" data-g-accent="orange"><div class="g-cover ps-hero ps-banner">{pat("iso")}{art(BANNER[0], True)}<h1 class="g-cover-word">Pack <br>Shack</h1>{art(BANNER[1], True)}</div>\n'
     b += f'      <p class="g-title"><b>Make your own resource pack</b> <span class="g-by">for Minecraft, free{"" if d["ready"] else ". Coming soon"}</span></p></div></div>\n'
-    b += f'    <div class="g-grid{" g-grid--3" if len(d["shown"]) % 3 == 0 else ""} ps-doors s-gap">\n'
+    b += f'    <div class="g-grid{" g-grid--3" if len(d["shown"]) == 3 or len(d["shown"]) > 4 else ""} ps-doors s-gap">\n'
     # animals first (the owner's order), then the rest as in data.js; what works comes before what doesn't
     for c in sorted(d['shown'], key=lambda c: (not c['ready'], c['id'] != 'animals')):
         b += '      ' + category_card(d, c, big=True, eager=True)
@@ -210,9 +212,9 @@ VIEWS = {'pets': [('pets', 'Wolf pets'), ('cats', 'Cats')], 'armor': [('armor', 
 
 
 DOTS = {'red': '#d3202c', 'orange': '#f07a1c', 'yellow': '#f8cf30', 'green': '#3fa34a', 'teal': '#25b3a6', 'blue': '#2f62e0', 'purple': '#7a35d8', 'pink': '#ff7fbd', 'brown': '#83502b', 'white': '#f8f8f6', 'gray': '#8c8f94', 'black': '#232124'}   # the asset studio's
-STYLES = {'tools': 'Styles', 'shields': 'Styles', 'armor': 'Materials', 'paintings': 'Themes'}   # the second filter's name. The others': Patterns
+STYLES = {'tools': 'Styles', 'shields': 'Styles', 'armor': 'Materials', 'wands': 'Handles', 'paintings': 'Themes'}   # the second filter's name. The others': Patterns
 SORTS = [('', 'Featured'), ('az', 'A to Z'), ('color', 'Color')]
-SEARCH = {'tools': 'Search for tools or tags', 'shields': 'Search for shields or tags', 'pets': 'Search for animals or tags', 'wolf-armor': 'Search for armor or tags', 'armor': 'Search for armor or tags', 'paintings': 'Search for paintings or tags'}
+SEARCH = {'tools': 'Search for tools or tags', 'shields': 'Search for shields or tags', 'pets': 'Search for animals or tags', 'wolf-armor': 'Search for armor or tags', 'armor': 'Search for armor or tags', 'wands': 'Search for wands or tags', 'paintings': 'Search for paintings or tags'}
 KIT = open(os.path.join(ROOT, 'src/brand/GrugDigital-BrandKit-v3.html'), encoding='utf-8').read()
 
 
@@ -224,7 +226,7 @@ def svg(n):
 # The card colors and the rule that hands them out are the asset studio's (asset-studio/studio.js, bold()), so both stores look alike. catalog.js has the same rule for a filtered list
 CARDS = ['#9BE338', '#FFC833', '#4FD8C4', '#FF8FC2', '#2F4BE0', '#6C00FF', '#EF5023', '#2C7D46', '#F4E6C8', '#BFD9F2']
 HELD = ('tools', 'shields')   # the lists whose things somebody holds, a picture of its own in the card's color
-FRESH = {'armor': 'armor', 'trims': 'armor'}   # the lists without an end: after the finished ones, the maker's fresh.js makes new ones for as long as somebody scrolls (catalog.js)
+FRESH = {'armor': 'armor', 'trims': 'armor', 'wands': 'wands'}   # the lists without an end: after the finished ones, the maker's fresh.js makes new ones for as long as somebody scrolls (catalog.js)
 WHO = dict(zip(CARDS, ['#3FA02A', '#F28A1C', '#1B94A6', '#D8408E', '#8CA0FF', '#B388FF', '#FFB04D', '#86C95B', '#DDA668', '#6D9EE0']))   # the one color of whoever holds the tool, on each of them (the same in catalog.js)
 
 # some cards stand in a landscape (the owner's call, December 24, 2026): { list: { id: [place, its average color] } }, the picture is static/pack-shack/land/<list>/<id>.webp. And whoever holds the thing there
@@ -414,7 +416,7 @@ def forward(p):
 """
 
 
-OWN_SCREEN = ('shields', 'armor', 'paintings')   # a maker's page never scrolls: still.js and still.css see to that, unless the maker brings a one-screen layout of its own
+OWN_SCREEN = ('shields', 'armor', 'wands', 'paintings')   # a maker's page never scrolls: still.js and still.css see to that, unless the maker brings a one-screen layout of its own
 
 
 def write():

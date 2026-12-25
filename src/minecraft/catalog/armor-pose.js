@@ -1,7 +1,8 @@
 // The armor cards: a light gray figure, the same on every card (the owner's call, December 24, 2026), in a player's own size, who wears the armor (or an armor with a trim on it) in an action pose. See Poses in README.md.
 // Runs in Node for the finished designs (make.mjs), and in a worker for the new ones that come as long as somebody scrolls (armor-maker/page/fresh.js).
 import { draw, X } from '../tool-maker/gen/view.js'; import { model } from '../armor-maker/gen/view3d.js';
-export const W = 400, H = 320, BODY = [224, 227, 232];   // BODY: light enough to be white beside the colors, gray enough to stand apart from white armor and a cream card
+import { BODY } from './body.js';
+export const W = 400, H = 320;
 const R = Math.PI / 180, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const frame = (o, x, y, z) => [x[0], y[0], z[0], o[0], x[1], y[1], z[1], o[1], x[2], y[2], z[2], o[2]], flip = v => [-v[0], ...v.slice(1)];
 /* how it stands. The figure looks to +z, its right is -x, y is up, a pixel is one. lean, turn, tilt: the body in degrees. arms: where the right and the left one point. legs: how far each swings forward, in degrees.
