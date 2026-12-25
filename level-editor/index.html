@@ -9172,7 +9172,7 @@ class PsxCanvas {
     const steps = more.steps?.map(p => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, p, gl.STATIC_DRAW); own.push(b); return b; }); gl.bindVertexArray(null);
     return { ...more, vao, own, n: idx.length, type: wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, tex, first, steps };
   }
-  drop(s) { const { gl } = this; gl.deleteVertexArray(s.vao); s.own.forEach(b => gl.deleteBuffer(b)); if (s.ownTex) gl.deleteTexture(s.tex); }
+  drop(s) { const { gl } = this; gl.deleteVertexArray(s.vao); s.own.forEach(b => gl.deleteBuffer(b)); if (s.ownTex) { gl.deleteTexture(s.tex); if (s.glow) gl.deleteTexture(s.glow); } }
   /** Copies that stay where they are, kept on the card. */
   batch(shape, numbers) { const { gl } = this, b = gl.createBuffer(), a = numbers instanceof Float32Array ? numbers : new Float32Array(numbers); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); return { shape, buffer: b, copies: a.length / PSX_COPY }; }
   unbatch(b) { this.gl.deleteBuffer(b.buffer); }
@@ -9256,17 +9256,39 @@ class PsxWorks {
     if (this.walls === 1) return;
     while (this.busy < this.crew) {
       const e = next(); if (!e) return; e.now = true; this.busy++; const quality = e.step ? 3 : 1, t = performance.now();
-      const { cut, ...o } = e.o; this.walls.make({ ...o, quality }).then(p => { if (cut) p = PsxWorks.cut(p, ...cut);
-        const old = e.shape; e.shape = this.gpu.shape({ pos: p.position, nrm: p.normal, uv: p.uv, idx: p.index }, this.gpu.texture(p.pixels, p.width, p.height), { ownTex: true, triangles: p.triangles }); if (old) (this.old ||= []).push(old);
+      const { cut, thing, like, ...o } = e.o; this.walls.make({ ...o, quality }).then(p => { if (cut) p = PsxWorks.cut(p, ...cut); if (like) p = PsxWorks.dyed(p, like, thing); if (thing) p = PsxWorks.alone(p, thing);
+        const old = e.shape; e.shape = this.gpu.shape({ pos: p.position, nrm: p.normal, uv: p.uv, idx: p.index }, this.gpu.texture(p.pixels, p.width, p.height), { ownTex: true, triangles: p.triangles, glow: p.glow ? this.gpu.texture(p.glow, p.width, p.height) : undefined }); if (old) (this.old ||= []).push(old);
         e.step++; this.log.push([e.o.kind, quality, performance.now() - t]);
       }, x => { e.failed = String(x && x.message || x); }).then(() => { e.now = false; this.busy--; this.changed(e); this.goPieces(); });
     }
   }
-  /** The part of a piece between two heights, in meters. */
-  static cut(p, lo, hi) {
+  /** What stands in front of a wall, a machine or a shop, without the wall: from the ground up as far as it reaches, and what is painted behind it. */
+  static alone(p, half) { // half: 'left' or 'right' for only that much of it
+    const P = p.position, front = PSX_TILE / 2, ups = []; let x0 = 9, x1 = -9, top = 0;
+    for (let i = 0; i < p.index.length; i += 3) { const v = [0, 1, 2].map(k => p.index[i + k] * 3); if (v.some(k => P[k + 2] > front + .03)) { const y = v.map(k => P[k + 1]), x = v.map(k => P[k]); ups.push([Math.min(...y), Math.max(...y), Math.min(...x), Math.max(...x)]); } }
+    for (const [a, b, l, r] of ups.sort((a, b) => a[0] - b[0])) { if (a > top + .6) break; if (b > PSX_TILE * 1.5) continue; top = Math.max(top, b); x0 = Math.min(x0, l); x1 = Math.max(x1, r); } // a ledge far above is the wall's
+    if (top < .5) { top = PSX_TILE; x0 = -front; x1 = front; } if (half === 'left') x1 = 0; if (half === 'right') x0 = 0; const o = PsxWorks.cut(p, 0, top + .004, x0 - .004, x1 + .004), keep = [], Q = o.position; for (let i = 0; i < o.index.length; i += 3) if ([0, 1, 2].every(k => Q[(i + k) * 3 + 2] > front - .1)) keep.push(i, i + 1, i + 2);
+    for (let i = 2; i < Q.length; i += 3) Q[i] += .02;
+    // its sides and top, back to the wall, in the color of its edge
+    let far = 0; for (let i = 1; i < p.uv.length; i += 2) far = Math.max(far, p.uv[i]); let high = 0; for (let i = 1; i < P.length; i += 3) high = Math.max(high, P[i]); const N = o.normal, U = o.uv, z = front + .02, b = front - .2, Y = top, pos = [], nrm = [], uv = [], more = [], base = Q.length / 3;
+    const side = (l, n, x, y) => { const k = base + pos.length / 3; l.forEach(v => { pos.push(...v); nrm.push(...n); uv.push((x + front) / PSX_TILE, (1 - y / high) * far); }); more.push(k, k + 1, k + 2, k, k + 2, k + 3); };
+    if (half !== 'right') side([[x0, 0, b], [x0, 0, z], [x0, Y, z], [x0, Y, b]], [-1, 0, 0], x0 + .05, Y * .45); if (half !== 'left') side([[x1, 0, z], [x1, 0, b], [x1, Y, b], [x1, Y, z]], [1, 0, 0], x1 - .05, Y * .45); side([[x0, Y, z], [x1, Y, z], [x1, Y, b], [x0, Y, b]], [0, 1, 0], x0 + .05, Y - .05);
+    const both = (a, l) => { const r = new Float32Array(a.length + l.length); r.set(a); r.set(l, a.length); return r; }; return { ...o, position: both(Q, pos), normal: both(N, nrm), uv: both(U, uv), index: Uint32Array.from([...keep, ...more]), triangles: (keep.length + more.length) / 3 };
+  }
+  /** The same piece in the color that Retro's picture has on the whole, and with no more kinds of color in it. like: red, green, blue and how far its colors lie apart.
+   * A thing keeps its own colors and only gets some of the picture's darkness. */
+  static dyed(p, like, thing) {
+    let most = 0; for (let i = 1; i < p.uv.length; i += 2) most = Math.max(most, p.uv[i]); const n = Math.min(p.height, Math.round(p.height * most)) * p.width * 4, from = thing ? Math.max(0, n - p.width * 4 * p.width) : 0, d = p.pixels, lit = p.glow, dull = i => !lit || lit[i] + lit[i + 1] + lit[i + 2] < 30, m = [0, 0, 0]; let c = 0;
+    for (let i = from; i < n; i += 4) if (dull(i)) { c++; for (let k = 0; k < 3; k++) m[k] += d[i + k]; } if (!c) return p; for (let k = 0; k < 3; k++) m[k] = m[k] / c || 1; const L = (m[0] + m[1] + m[2]) / 3, pixels = new Uint8Array(d);
+    if (thing) { const f = Math.max(.6, Math.min(1.1, 1 + .45 * ((like[0] + like[1] + like[2]) / 3 / L - 1))); for (let i = 0; i < d.length; i += 4) if (dull(i)) for (let k = 0; k < 3; k++) pixels[i + k] = d[i + k] * f; return { ...p, pixels }; }
+    let far = 0; for (let i = from; i < n; i += 4) if (dull(i)) { const l = (d[i] + d[i + 1] + d[i + 2]) / 3 / L; for (let k = 0; k < 3; k++) far += Math.abs(d[i + k] - m[k] * l); } far /= c; const calm = Math.min(1, like[3] / (far || 1)), f = m.map((v, k) => Math.max(.35, Math.min(1.8, like[k] / v)));
+    for (let i = 0; i < d.length; i += 4) if (dull(i)) { const l = (d[i] + d[i + 1] + d[i + 2]) / 3 / L; for (let k = 0; k < 3; k++) { const own = m[k] * l; pixels[i + k] = Math.max(0, Math.min(255, (own + (d[i + k] - own) * calm) * f[k])); } } return { ...p, pixels };
+  }
+  /** The part of a piece between two heights, in meters, and between left and right. */
+  static cut(p, lo, hi, left = -99, right = 99) {
     const P = p.position, N = p.normal, U = p.uv, all = []; for (let i = 0; i < p.index.length; i += 3) {
       let l = [0, 1, 2].map(k => { const v = p.index[i + k]; return [P[v * 3], P[v * 3 + 1], P[v * 3 + 2], N[v * 3], N[v * 3 + 1], N[v * 3 + 2], U[v * 2], U[v * 2 + 1]]; });
-      for (const [z, way] of [[lo, 1], [hi, -1]]) { const out = []; l.forEach((a, k) => { const b = l[(k + 1) % l.length], p = (a[1] - z) * way, q = (b[1] - z) * way; if (p >= 0) out.push(a); if (p < 0 !== q < 0) { const t = p / (p - q); out.push(a.map((v, n) => v + (b[n] - v) * t)); } }); l = out; }
+      for (const [z, way, n] of [[lo, 1, 1], [hi, -1, 1], [left, 1, 0], [right, -1, 0]]) { const out = []; l.forEach((a, k) => { const b = l[(k + 1) % l.length], p = (a[n] - z) * way, q = (b[n] - z) * way; if (p >= 0) out.push(a); if (p < 0 !== q < 0) { const t = p / (p - q); out.push(a.map((v, n) => v + (b[n] - v) * t)); } }); l = out; if (!l.length) break; }
       for (let k = 2; k < l.length; k++) all.push(l[0], l[k - 1], l[k]);
     }
     const take = (from, n) => { const o = new Float32Array(all.length * n); all.forEach((v, i) => { for (let k = 0; k < n; k++) o[i * n + k] = v[from + k]; }); return o; };
@@ -9305,6 +9327,41 @@ class PsxWorks {
   sweep() { this.old?.forEach(s => this.gpu.drop(s)); this.old = null; }
   stop() { this.stopped = true; this.walls?.stop?.(); this.pool?.close(); }
 }
+// Which of Terra's walls, floors and ceilings stands in for a picture of the retro look. Terra's own map says it for each
+// kind of Wallforge (walls/src/retro-match.js, it comes with psx-pack.js), so a new batch of hers needs nothing here. What
+// the map doesn't have keeps Retro's picture. Stone, rock and timber are matched more closely in psxworld.js and come first.
+let psxMap = null; const psxFound = new Map();
+/** Where a picture shows something else than the rest of its kind: [name, the look the map has for the kind, what to take instead or null for
+ * Retro's picture]. paint: the thing takes its color from Retro's picture, with halves its left and its right each their own. A rule ends by itself once the map says something else. */
+const PSX_RULES = [
+  [/^shelves\/(7|9|11|22)$/, 'storage', null], [/^shelves\/20$/, 'storage', { variant: 'groceries', color: '#7d6244' }], [/^shelves\/(3|4|10)$/, 'storage', { color: '#6f4d2c' }], // books and potions are no boxes
+  [/^droptile\//, 'storage', null], [/^fluoro\//, 'freezer', null], // the map's ceiling has a lamp in every tile
+  [/^tile\/checker\/[^1]/, 'freezer', null], [/^vending\/single/, 'snacks', { variant: 'drinks', paint: true }], [/^vending\/double/, 'vending', { paint: true, halves: true }], ...['grocer', 'books', 'diner', 'laundry', 'records', 'tv', 'hardware', 'pharmacy', 'arcade'].map(v => [/^shop\//, v, { paint: true }]),
+];
+/** The kind of Wallforge that a picture of the pack is: 'wall2/freezer/1' is 'more/freezer'. */
+function retroKind(name) {
+  const [cat, ...p] = name.split('/'), from = p.findIndex(v => /^\d/.test(v)), words = from < 0 ? p : p.slice(0, from); if (cat === 'cobble') return 'cobble/' + (words[0] || (p[0] === '1' ? 'brick' : 'flag'));
+  return /^(wall|floor|ceil)2$/.test(cat) ? 'more/' + { wall2: '', floor2: 'floor-', ceil2: 'ceiling-' }[cat] + words[0] : words[0] ? cat + '/' + words[0] : cat;
+}
+/** { kind, style, variant, tone, built, color, paint } or null. */
+function psxMatch(name) {
+  if (!psxMap || !name || /^castle\//.test(name)) return null; let m = psxFound.get(name); if (m !== undefined) return m; m = psxMap[retroKind(name)] || null; const rule = m && PSX_RULES.find(r => r[1] === m.variant && r[0].test(name));
+  if (rule) m = rule[2] && { ...m, ...rule[2] }; if (m) { const { mix = 1, kind = 'wall', ...o } = m; m = { tone: 'cave', ...o, kind, built: mix }; } psxFound.set(name, m); return m;
+}
+/** The same for a whole wall, whose upper pictures have to belong to the lowest. like: the color it has in Retro. */
+function psxWhole(pack, name, ...above) {
+  const key = [name, ...above].join('|'); let m = psxFound.get(key + '|'); if (m !== undefined) return m; m = psxMatch(name); if (m && !(m.kind === 'wall' && above.every(n => n === name || (q => q && q.style === m.style && q.variant === m.variant)(psxMatch(n))))) m = null;
+  if (m) m = { ...m, like: psxLike(pack, name, above[0] || name, above[0] || name) }; if (psxMap) psxFound.set(key + '|', m); return m;
+}
+/** The mean color of some of the pack's own pictures, without what shines, and how far their colors lie apart. */
+function psxLike(pack, ...names) {
+  const s = [0, 0, 0], all = []; for (const n of names) for (const v of (pack.own ? pack.own(n) : pack.pic(n)).mips[0]) if (!(v & (HOLE | SHADE | GLOW))) all.push(pack.palette[v & 255]); if (!all.length) return [90, 90, 90, 9];
+  for (const p of all) for (let k = 0; k < 3; k++) s[k] += p[k] / all.length; const L = (s[0] + s[1] + s[2]) / 3 || 1; let far = 0; for (const p of all) { const l = (p[0] + p[1] + p[2]) / 3 / L; for (let k = 0; k < 3; k++) far += Math.abs(p[k] - s[k] * l); } return [...s, far / all.length].map(Math.round);
+}
+/** What the generator is asked for, of a set or a match. */
+const psxAsk = s => ({ style: s.style, tone: s.tone, moss: s.moss, variant: s.variant, color: s.color, like: s.like });
+/** What a place's walls are made of: stone as psxworld.js has it, or a whole wall of the map's. */
+const psxDress = (pack, set) => stoneOf(set) || (!set.low && set.wall && psxWhole(pack, firstOf(set.wall), ...(set.over ? [firstOf(set.over)] : []))) || null;
 // From the retro look's world to the PSX look: which model stands on which tile, and how light it is there.
 // The world itself (rooms, themes, props, lamps, light, what is still blank) is RetroWorld's, so both looks show the
 // same level. A place that is rock, stone or brick gets Terra's walls, floors and ceilings; every other theme keeps
@@ -9319,16 +9376,23 @@ const PSX_STONE = [
   [/^wall2\/rock-(earth|mud|dirt|western|canyon)/, psxStone('castle', 'desert', 0, [.72, .78, .78], -1)], [/^wall2\/rock-sand/, psxStone('castle', 'desert', 0, [1.36, 1.66, 1.62], -1)], [/^wall2\/rock-(ice|snow|frost)/, psxStone('castle', 'frost', 0, [1.2, 1.4, 1.42])],
   [/^wall2\/rock-(lava|fire|burnt|volcano)/, null], // their glowing cracks are in the picture
   [/^wall2\/rock-coral/, psxStone('castle', 'cave', 0, [1.5, 1, .76], -1)], [/^wall2\/rock-(crystal|magic)/, psxStone('castle', 'violet', 0, [1, 1.08, 1.15], -.2)], [/^wall2\/rock-alien/, psxStone('castle', 'violet', 0, [.88, .88, .92], -1)],
-  [/^wall2\/rock-(moss|jungle)/, psxStone('castle', 'jungle', 0, [1.45, 1.25, .88])], [/^wall2\/rock-(bare|grey|gray)/, psxStone('castle', 'cave', 0, [1.4, 1.32, 1.12])], [/^wall2\/glyphs/, psxStone('castle', 'desert', 1)], [/^wall2\/rock-/, psxStone('castle', 'cave', 0)],
+  [/^wall2\/rock-(moss|jungle)/, psxStone('castle', 'jungle', 0, [1.45, 1.25, .88])], [/^wall2\/rock-(bare|grey|gray)/, psxStone('castle', 'cave', 0, [1.4, 1.32, 1.12])], [/^wall2\/rock-/, psxStone('castle', 'cave', 0)],
+  [/^wall2\/mine/, { ...psxStone('timber', 'desert', 0, [.7, .72, .7], -.3), prop: true }], // rock held up by timber: boards below, rock above
+  [/^wall2\/hull/, { ...psxStone('timber', 'cave', 1, [.95, .9, .76], -.3), hangs: { hung: 'wall2/hull-low/1', round: [.505, .41, .235] } }],
+  [/^wall2\/tin-steel/, psxStone('steel', 'cave', 1, [1.18, 1.09, 1], -.3)], [/^plain\/panel\/3\/bunker/, psxStone('steel', 'cave', 1, [.96, .92, .77], -.3)],
 ];
+/** Single tiles that are something else than the wall around them, where the retro look has them too. */
+const PSX_SPECIAL = [[/^wall2\/bones/, { ...psxStone('bones', 'cave', 1, [.9, .82, .7]), upTo: 2.5 }], [/^wall2\/glyphs/, { ...psxStone('temple', 'desert', 1), upTo: 3.2 }]]; // upTo: how high in meters, above it is the wall around it
+// hangs: the round window that a ship's picture has and Terra's boards don't, with its middle and half its width
 const PSX_GROUND = [[/^(cobble|floor2\/(flag|slab|temple|crypt))/, 1], [/^(dirt|floor2\/(rock|cave|earth|ash|lava-rock|ice-rock))/, 0]], PSX_ROOFS = [[/^beams\//, 1], [/^(cliff|wall2\/(rock|mine))/, 0]];
 const PSX_DOORS = [[/planks/, ['door-dungeon']], [/panel/, ['door-house']], [/steel/, ['door-steel']], [/scifi/, ['door-airlock', 'door-hydraulic']], [/shop/, ['door-shop', 'door-auto']], [/blast/, ['door-bunker']], [/bulkhead/, ['door-bunker']], [/shutter/, ['door-shutter']]];
 const PSX_PAIRS = [[/planks/, ['door-gate']], [/panel/, ['door-house']], [/steel|shutter/, ['door-steel']], [/scifi|blast|bulkhead/, ['door-airlock']], [/shop/, ['door-shop']]]; // both leaves of a double door go their own way
 const PSX_GATES = [[/planks|panel/, ['door-portcullis']], [/steel|shutter|shop/, ['door-shutter']], [/scifi|blast|bulkhead/, ['door-hydraulic']]];
-/** What Doris's doors keep of the retro picture: its color, wood and iron. All else is drawn by lot, so no two places have the same door. */
+/** What Doris's doors keep of the retro picture: its color, wood and iron. All else is drawn by lot, so no two places have the same door.
+ * A gate over two tiles is straight at the top: an arch would be higher than its doorway or leave the corners open. */
 const PSX_DOOR_KEEPS = [
-  [/planks\/1/, { 'door-dungeon': { face: 'bands', wood: 'oak', metal: 'black', around: 'timber' }, 'door-gate': { face: 'straps', wood: 'oak', metal: 'black' }, 'door-portcullis': { metal: 'black' } }],
-  [/planks/, { 'door-dungeon': { face: 'bands', wood: 'grey', metal: 'black', around: 'timber' }, 'door-gate': { face: 'straps', wood: 'grey', metal: 'black' }, 'door-portcullis': { metal: 'black' } }],
+  [/planks\/1/, { 'door-dungeon': { face: 'bands', wood: 'oak', metal: 'black', around: 'timber' }, 'door-gate': { arch: 'flat', around: 'timber', face: 'straps', wood: 'oak', metal: 'black' }, 'door-portcullis': { metal: 'black' } }],
+  [/planks/, { 'door-dungeon': { face: 'bands', wood: 'grey', metal: 'black', around: 'timber' }, 'door-gate': { arch: 'flat', around: 'timber', face: 'straps', wood: 'grey', metal: 'black' }, 'door-portcullis': { metal: 'black' } }],
   [/panel\/1/, { 'door-house': { finish: 'paint', color: 'white', trim: 'white', around: 'wood', top: 'none' } }], [/panel/, { 'door-house': { finish: 'wood', species: 'oak', trim: 'brown', around: 'wood', top: 'none' } }],
   [/blast/, { 'door-bunker': { color: 'grey', tone: 'same', face: 'plates', stripes: true }, 'door-airlock': { main: 'grey', second: 'yellow', stripes: true } }], [/bulkhead/, { 'door-bunker': { color: 'grey', tone: 'same', wheel: 'grey' }, 'door-airlock': { main: 'grey', second: 'grey' } }],
   [/steel\/1/, { 'door-steel': { color: 'brown', window: 'square', sign: 'none' } }], [/steel/, { 'door-steel': { color: 'grey', window: 'square', sign: 'none' } }],
@@ -9348,7 +9412,8 @@ class PsxWorld {
     Object.assign(this, { W, look, high, tall: Math.round(high * PSX_TILE * 1000) / 1000, lintel: Math.round(doorHigh(high) * PSX_TILE * 1000) / 1000, list: [], doors: [], cells: [], blobs: [] }); const { m } = W;
     this.fires = W.lamps.filter(l => l.z < high - .11 || l.reach < 4.4 && l.reach > 4); this.calmLamps = W.lamps.filter(l => !this.fires.includes(l));
     const plain = new Set(typeof restyle !== 'undefined' && restyle.blanks ? restyle.blanks.sides : []), blank = f => f.set.door === 'blank/door' || !!f.bands && plain.has(f.bands[0]?.pic); this.blank = blank; this.stony = new Uint8Array(m.w * m.h);
-    for (const f of W.floors) if (!blank(f) && stoneOf(f.set)) this.stony[f.y * m.w + f.x] = 1;
+    this.names = new Map([...W.pack.made].map(([n, p]) => [p, n])); // a picture mixed out of others has none
+    for (const f of W.floors) if (!blank(f) && psxDress(W.pack, f.set)) this.stony[f.y * m.w + f.x] = 1;
     for (const f of W.floors) this.ground(f);
     this.sides = new Map(); for (const f of W.faces) this.sides.set(f.x + ',' + f.y + ',' + f.d, f);
     for (const f of W.faces) this.wall(f);
@@ -9397,9 +9462,10 @@ class PsxWorld {
     const cell = this.cell((i, j) => L[j * 5 + i], f.set, ...mid, L), a = this.copy(...mid, 0, 0, 2, [1, 1, 1], cell), under = this.flat('floor', f.pic, [], blank ? this.raised(a, .045) : a, x, y); // blank tiles lie over rugs that reach onto them
     const wet = f.set.wet && W.isWet(x + .5, y + .5), rough = s && !s.built, found = findOf(PSX_GROUND, firstOf(f.set.floor)), ground = found === 0 && (!rough || !f.roof || /^dirt/.test(firstOf(f.set.floor))) ? undefined : found; // open country and plain earth stay what they are
     if (s && ground === 0) (this.uneven ||= new Set()).add(y * m.w + x);
-    if (s && ground !== undefined && !wet) { const q = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => this.builtAt(x + i, y + j, room, PSX_GROUND) ?? ground); this.list.push({ o: { kind: 'floor', seed, style: /^cobble/.test(firstOf(f.set.floor)) ? 'castle' : s.style, tone: s.tone, moss: s.moss, mix: this.even([[q[0], q[1]], [q[2], q[3]]]) }, a: this.dyed(a, s, true), x, y, until: [under] }); } else if (!f.shore) this.list.push(under);
-    if (!f.roof) return; const U = f.up, up = this.cell((i, j) => U[j * 5 + i], f.set, ...mid, U === L ? null : U), b = this.copy(...mid, 0, 0, 3, [1, 1, 1], up), door = at(m, x, y) === DOOR, over = door ? this.flat('roof', s ? W.pack.pic(choose(f.set.wall, r, x)) : f.roof, [doorHigh(high)], b, x, y) : this.flat('roof', f.roof, [high], b, x, y); over.roof = true; if (door) { this.list.push(over); return; }
-    const roof = findOf(PSX_ROOFS, firstOf(f.set.roof)); if (s && roof !== undefined) { const q = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => this.builtAt(x + i, y + j, room, PSX_ROOFS) ?? roof); this.list.push({ roof: true, o: { kind: 'ceiling', wallHeight: this.tall, seed, style: s.style === 'brick' ? 'castle' : s.style, tone: s.tone, moss: s.moss, mix: this.even([[q[0], q[1]], [q[2], q[3]]]) }, a: this.dyed(b, s, true), x, y, until: [over] }); } else this.list.push(over);
+    if (s && ground !== undefined && !wet) { const q = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => this.builtAt(x + i, y + j, room, PSX_GROUND) ?? ground); this.list.push({ o: { kind: 'floor', seed, style: /^cobble/.test(firstOf(f.set.floor)) ? 'castle' : s.style, tone: s.tone, moss: s.moss, mix: this.even([[q[0], q[1]], [q[2], q[3]]]) }, a: this.dyed(a, s, true), x, y, until: [under] }); } else if (!f.shore) { const name = !blank && this.names.get(f.pic), q = psxMatch(name); if (q?.kind === 'floor') { (this.laid ||= new Set()).add(y * m.w + x); this.list.push({ o: { kind: 'floor', seed, ...psxAsk(q), mix: q.built, like: psxLike(W.pack, name) }, a, x, y, until: [under] }); } else this.list.push(under); }
+    if (!f.roof) return; const U = f.up, up = this.cell((i, j) => U[j * 5 + i], f.set, ...mid, U === L ? null : U), b = this.copy(...mid, 0, 0, 3, [1, 1, 1], up), door = at(m, x, y) === DOOR, over = door ? this.flat('roof', s ? W.pack.pic(choose(s.hangs ? f.set.over : f.set.wall, r, x)) : f.roof, [doorHigh(high)], b, x, y) : this.flat('roof', f.roof, [high], b, x, y); over.roof = true; if (door) { this.list.push(over); return; }
+    const roof = findOf(PSX_ROOFS, firstOf(f.set.roof)); if (s && roof !== undefined) { const q = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => this.builtAt(x + i, y + j, room, PSX_ROOFS) ?? roof); this.list.push({ roof: true, o: { kind: 'ceiling', wallHeight: this.tall, seed, style: s.style === 'brick' ? 'castle' : s.style, tone: s.tone, moss: s.moss, mix: this.even([[q[0], q[1]], [q[2], q[3]]]) }, a: this.dyed(b, s, true), x, y, until: [over] }); return; }
+    const name = !blank && this.names.get(f.roof), q = psxMatch(name); this.list.push(q?.kind === 'ceiling' ? { roof: true, o: { kind: 'ceiling', wallHeight: this.tall, seed, ...psxAsk(q), mix: q.built, like: psxLike(W.pack, name) }, a: b, x, y, until: [over] } : over);
   }
   /** The same number everywhere is one number, so that more pieces are the same. */
   even(mix) { const l = mix.flat(); return l.every(v => v === l[0]) ? l[0] : mix; }
@@ -9411,20 +9477,36 @@ class PsxWorld {
   raised(a, z) { const b = a.slice(); b[2] += z; return b; }
   /** What a wall shows between two heights, as [from, to, picture, its upper and lower edge]. */
   strips(f, lo = -9, hi = 99) { return f.bands.filter(b => b.z1 > lo + 1e-4 && b.z0 < hi - 1e-4).map(b => { const z0 = Math.max(lo, b.z0), z1 = Math.min(hi, b.z1), v = z => b.b1 + (b.b0 - b.b1) * (z - b.z0) / (b.z1 - b.z0 || 1); return [z0, z1, b.pic, v(z1), v(z0)]; }); }
+  /** Timber below and rock above. Towards a corner it's rock all the way, as the corners are. */
+  propped(p, r) {
+    if (!this.bends) { this.bends = new Map(); for (const f of this.W.faces) if (f.name !== 'jamb') { const { a, r: q } = wallLine(f); for (const k of [a.join(), (a[0] + q[0]) + ',' + (a[1] + q[1])]) (this.bends.get(k) || this.bends.set(k, new Set()).get(k)).add(f.d); } }
+    const at = (x, y) => ((this.bends.get(x + ',' + y)?.size || 0) > 1 ? 0 : 1), l = [at(...p), 1, at(p[0] + r[0], p[1] + r[1])]; return [[0, 0, 0], [0, 0, 0], l, l];
+  }
   wall(f) {
     if (f.name && !f.over && f.name !== 'jamb' && f.set.wall && f.bands.length && this.look.gateWalls?.(this.W).has(f)) f = { ...f, name: null, bands: [{ ...f.bands[0], pic: this.W.pack.pic(choose(f.set.wall, .3, f.x + f.y)) }, ...f.bands.slice(1)] }; // behind an entrance or exit nothing hangs
-    const { W, high } = this, { x, y, d } = f, [dx, dy] = SIDES[d], wx = x + dx + .5, wy = y + dy + .5, blank = this.blank(f), s = !blank && stoneOf(f.set), room = W.room[y * W.m.w + x], jamb = f.name === 'jamb';
+    const { W, high } = this, { x, y, d } = f, [dx, dy] = SIDES[d], wx = x + dx + .5, wy = y + dy + .5, blank = this.blank(f), own = !blank && f.name && !f.over && findOf(PSX_SPECIAL, f.name), s = own || !blank && stoneOf(f.set), room = W.room[y * W.m.w + x], jamb = f.name === 'jamb', seed = Math.floor(hash(W.seed, x, y, d, 33) * PSX_SEEDS) + 1;
     const cell = this.cell((i, j) => this.onWall(f, i, j), f.set, x + .5 + dx * .4, y + .5 + dy * .4, f.bands), a = this.copy(wx, wy, 0, PSX_TURN[d], 1, [1, 1, 1], cell), strips = (lo, hi) => this.strips(f, lo, hi).map(q => this.flat('wall', q[2], [q[0], q[1], q[3], q[4]], a, x, y));
-    const special = f.name && !jamb && !f.over && f.name; if (!s || special && !/^castle\/(torch|banner|crest|ivy)/.test(special)) { this.list.push(...strips()); return; }
-    const { a: p, r } = wallLine(f), L = this.builtOr(s, p[0], p[1], room), R = this.builtOr(s, p[0] + r[0], p[1] + r[1], room), mix = L === R ? L : [L, R];
-    const cut = f.over ? [this.lintel, this.tall] : jamb ? [0, this.lintel] : undefined; // over a door and beside it only that part of a whole wall, so that the stones run on
-    this.list.push({ o: { kind: 'wall', wallHeight: this.tall, seed: Math.floor(hash(W.seed, x, y, d, 33) * PSX_SEEDS) + 1, style: s.style, tone: s.tone, moss: s.moss, mix, cut }, a: this.dyed(a, s), x, y, until: strips() });
-    if (special) this.hung(f, special, a, x, y);
+    const special = f.name && !jamb && !f.over && f.name, thing = special && !own && !blank && f.set.wall && f.bands[0]?.z0 < .01 && psxMatch(f.name);
+    if (thing?.kind === 'wall') { // a shop, a shelf, a machine: it stands in front of the same wall as beside it
+      const run = [y + W.oy, -x - W.ox - 1, -y - W.oy - 1, x + W.ox][d], from = this.list.length; this.wall({ ...f, name: null, bands: [{ ...f.bands[0], pic: W.pack.pic(choose(f.set.wall, hash(W.seed, x + W.ox, y + W.oy, d, 7), run)) }, ...f.bands.slice(1)] });
+      const bare = this.list.splice(from), out = psxDress(W.pack, f.set) ? .055 : 0, a2 = a.slice(); a2[0] -= dx * out; a2[1] -= dy * out; /* clear of beams and stones */ (thing.halves ? ['left', 'right'] : ['all']).forEach((half, i) => this.list.push({ o: { kind: 'wall', wallHeight: this.tall, seed, ...psxAsk(thing), mix: thing.built, thing: half, like: psxLike(W.pack, f.name) }, paint: thing.paint && [f.name, half], a: a2, x, y, until: i ? [] : strips(), with: i ? [] : bare })); return;
+    }
+    const whole = !s && !blank && !special && (jamb ? psxDress(W.pack, f.set) : psxWhole(W.pack, ...f.bands.map(b => this.names.get(b.pic)).filter((n, i, l) => !i || n !== l[i - 1])));
+    if (whole) { const cut = f.over ? [this.lintel, this.tall] : jamb ? [0, this.lintel] : undefined; this.list.push({ o: { kind: 'wall', wallHeight: this.tall, seed, ...psxAsk(whole), mix: whole.built, cut }, a, x, y, until: strips() }); return; }
+    if (!s || !own && special && !/^castle\/(torch|banner|crest|ivy)/.test(special)) { // a picture of its own, and above it the wall around it
+      const top = s && !own && special && f.bands.some(b => b.z1 > high - .02) && f.bands.find(b => b.z0 < .01)?.z1; /* not above a railing */ if (!top || top > 1.5) { this.list.push(...strips()); return; } this.list.push(...strips(0, top)); f = { ...f, name: null, from: top * PSX_TILE };
+    }
+    const { a: p, r } = wallLine(f), L = this.builtOr(s, p[0], p[1], room), R = this.builtOr(s, p[0] + r[0], p[1] + r[1], room), mix = s.prop ? this.propped(p, r) : L === R ? L : [L, R];
+    const cut = f.from ? [f.from, this.tall] : f.over ? [this.lintel, this.tall] : jamb ? [0, this.lintel] : undefined; // over a door and beside it only that part of a whole wall, so that the stones run on
+    const base = own && stoneOf(f.set), put = (q, cut) => this.list.push({ o: { kind: 'wall', wallHeight: this.tall, seed, style: q.style, tone: q.tone, moss: q.moss, mix, cut }, a: this.dyed(a, q), x, y, until: cut ? strips(cut[0] / PSX_TILE, cut[1] / PSX_TILE) : strips() });
+    if (base) { put(own, [0, own.upTo]); put(base, [own.upTo, this.tall]); } else put(s, cut);
+    if (s.hangs && !f.name && !f.from) this.list.push(this.flat('hung', s.hangs, [], a, x, y));
+    if (special && !own && !f.from) this.hung(f, special, a, x, y);
   }
   /** The light on a face: i from 0 to 4 along it, j from 0 at the ceiling to 4 on the ground. */
   onWall(f, i, j) { const z = this.high * (1 - j / 4), b = f.bands.find(q => z >= q.z0 - 1e-6 && z <= q.z1 + 1e-6) || f.bands.at(-1), t = (b.z1 - Math.max(b.z0, Math.min(b.z1, z))) / (b.z1 - b.z0 || 1) * 4, k = Math.min(3, Math.floor(t)), e = t - k; return b.light[k * 5 + i] * (1 - e) + b.light[k * 5 + 5 + i] * e; }
   /** How far things that lie flat have to be above the ground, so that no stone sticks through. */
-  lift(x, y) { x = Math.floor(x); y = Math.floor(y); return this.uneven?.has(y * this.W.m.w + x) ? .032 : this.stony[y * this.W.m.w + x] ? .018 : .006; }
+  lift(x, y) { x = Math.floor(x); y = Math.floor(y); return this.uneven?.has(y * this.W.m.w + x) ? .032 : this.stony[y * this.W.m.w + x] || this.laid?.has(y * this.W.m.w + x) ? .018 : .006; }
   /** What hangs on a stone wall in the retro picture hangs there too: only the points in which it differs from the bare wall. */
   hung(f, name, a, x, y) {
     if (/torch/.test(name)) { (this.sconces ||= []).push({ x: f.x + .5 + SIDES[f.d][0] * .5, y: f.y + .5 + SIDES[f.d][1] * .5, turn: PSX_TURN[f.d], name }); return; }
@@ -9439,9 +9521,9 @@ class PsxWorld {
     }
   }
   corner(kind, x, y, fx, fy, turn, vx, vy, cut) {
-    const { W } = this, f = W.byTile.get(fy * W.m.w + fx); if (!f || kind === 'outer corner' && SIDES.some(([a, b], d) => { const q = this.sides.get((x - a) + ',' + (y - b) + ',' + d); return q && this.blank(q); })) return; const s = stoneOf(f.set), built = this.builtOr(s, vx, vy, W.room[fy * W.m.w + fx]) >= .5 ? 1 : 0, i = vx - fx, j = vy - fy, near = SIDES.map((_, d) => this.sides.get(fx + ',' + fy + ',' + d)).filter(q => q && !q.over && !this.blank(q)).map(q => { const { a: p, r } = wallLine(q); return p[0] === vx && p[1] === vy ? [q, 0] : p[0] + r[0] === vx && p[1] + r[1] === vy ? [q, 4] : null; }).filter(Boolean);
+    const { W } = this, f = W.byTile.get(fy * W.m.w + fx); if (!f || kind === 'outer corner' && SIDES.some(([a, b], d) => { const q = this.sides.get((x - a) + ',' + (y - b) + ',' + d); return q && this.blank(q); })) return; const s = psxDress(W.pack, f.set), built = s.prop && cut || this.builtOr(s, vx, vy, W.room[fy * W.m.w + fx]) >= .5 ? 1 : 0, i = vx - fx, j = vy - fy, near = SIDES.map((_, d) => this.sides.get(fx + ',' + fy + ',' + d)).filter(q => q && !q.over && !this.blank(q)).map(q => { const { a: p, r } = wallLine(q); return p[0] === vx && p[1] === vy ? [q, 0] : p[0] + r[0] === vx && p[1] + r[1] === vy ? [q, 4] : null; }).filter(Boolean);
     const L = f.light[Math.max(0, Math.min(4, i * 4)) + 5 * Math.max(0, Math.min(4, j * 4))], cell = this.cell((a, b) => (near.length ? near.reduce((n, [q, e]) => n + this.onWall(q, e, b), 0) / near.length : L), f.set, fx + .5, fy + .5);
-    this.list.push({ o: { kind, wallHeight: this.tall, seed: 1 + Math.floor(hash(W.seed, x, y, turn, 35) * 2), style: s.style, tone: s.tone, moss: s.moss, mix: built, cut }, a: this.copy(x + .5, y + .5, 0, turn, 1, s.tint || [1, 1, 1], cell), x: fx, y: fy });
+    this.list.push({ o: { kind, wallHeight: this.tall, seed: 1 + Math.floor(hash(W.seed, x, y, turn, 35) * 2), ...psxAsk(s), mix: built, cut }, a: this.copy(x + .5, y + .5, 0, turn, 1, s.tint || [1, 1, 1], cell), x: fx, y: fy });
   }
 
   /** Doorways and doors. Door tiles side by side are one doorway with one door: two are a double door, three or more a gate that rises. */
@@ -9486,7 +9568,7 @@ class PsxLook {
   /** retro: a RetroLook, which reads the map and has the pictures. Fails without WebGL 2. */
   constructor(retro, changed = () => {}) {
     Object.assign(this, { retro, pack: retro.pack, changed }); this.gpu = new PsxCanvas(); this.pics = new Map(); this.geos = new Map(); this.shapes = new Map(); this.models = new Map();
-    this.places = new Map(); this.at = {}; this.works = new PsxWorks(this.gpu, () => { this.dirty = true; this.soon(); }); this.works.doors()?.then(k => { this.kit = k; this.soon(); });
+    this.places = new Map(); this.at = {}; this.works = new PsxWorks(this.gpu, () => { this.dirty = true; this.soon(); }); this.works.doors()?.then(k => { this.kit = k; if (typeof PSX_KIT !== 'undefined' && !psxMap) { psxMap = PSX_KIT.RETRO; psxFound.clear(); } for (const p of this.places.values()) p.W = null; this.soon(); });
     this.store = null; this.gpu.onlost = () => this.onlost?.();
   }
   soon() { if (this.waits) return; this.waits = setTimeout(() => { this.waits = null; this.dirty = false; for (const p of this.places.values()) p.stale = true; this.changed(); }, 90); }
@@ -9536,7 +9618,11 @@ class PsxLook {
     by.set(id, s = { ...g, tex: t.tex, glow: t.glow, id: 'flat' }); return s;
   }
   /** What a picture has that the bare wall doesn't. */
-  decal({ hung, wall }) {
+  decal({ hung, wall, round }) {
+    if (round) { // only what lies in a circle: its middle and half its width, in parts of the picture
+      const k = this.decals ||= new Map(), a = this.pack.pic(hung), live = typeof retroSurf !== 'undefined' && retroSurf.shows.get(hung) === retroSurf.seed ? retroSurf.seed : '', key = 'round' + hung + live; let p = k.get(key); if (p) return p;
+      const { n } = a, o = new Uint16Array(a.mips[0]); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (Math.hypot((x + .5) / n - round[0], (y + .5) / n - round[1]) > round[2]) o[y * n + x] = HOLE; k.set(key, p = { n, holes: true, mips: [o] }); return p;
+    }
     const k = this.decals ||= new Map(); if (!this.pack.has(wall)) wall = [...Array(10).keys()].map(i => wall.replace(/\d$/, i)).find(n => this.pack.has(n)) || wall; 
     const S = typeof retroSurf === 'undefined' ? null : retroSurf, now = S && [hung, wall].every(n => S.shows.get(n) === S.seed) && [hung, wall].map(n => this.pack.made.get(n)), key = hung + (now?.[0] && now[1] ? '|' + S.seed : ''); let p = k.get(key); if (p) return p; if (S) S.use(wall); // the level's own banner, once its bare wall is there to compare with
     const [a, b] = key === hung ? [this.pack.pic(hung), this.pack.pic(wall)] : now, n = a.n, A = a.mips[0], same = b.n === n, B = b.mips[0], pal = this.pack.palette, on = new Uint8Array(n * n);
@@ -9548,6 +9634,14 @@ class PsxLook {
     fill(0, 1, 0); let id = 2; for (let i = 0; i < n * n; i++) if (M[i] && !part[i]) { sizes[id] = fill(i, id, 1); id++; } const most = sizes.indexOf(Math.max(...sizes.slice(2), 1)), keep = i => part[i] === most || !part[i] && !M[i];
     const o = new Uint16Array(n * n).fill(HOLE); for (let i = 0; i < n * n; i++) if (keep(i)) o[i] = A[i];
     k.set(key, p = { n, holes: true, mips: [o] }); return p;
+  }
+
+  /** The paint of a shop or a machine in Retro's picture, from its foot: '#rrggbb', or undefined while the level's own picture is on its way. */
+  paint(name, half) {
+    const S = typeof retroSurf === 'undefined' ? null : retroSurf, comes = S && S.state !== 'none' && S.ask(name) && !S.bad.has(S.ask(name).key) && lookNow !== 'gray'; if (comes && S.shows.get(name) !== S.seed) { const id = S.seed + name; if (!(this.asked ||= new Set()).has(id)) { this.asked.add(id); S.used.delete(name); S.used = new Map([[name, S.seed], ...S.used]); } return; } // before the others, since a model waits for it
+    const k = this.paints ||= new Map(), key = name + half + (comes ? '|' + S.seed : ''), from = half === 'right' ? .56 : .06, to = half === 'left' ? .44 : .94; let c = k.get(key); if (c) return c; const { n, mips: [d] } = this.pack.pic(name), s = [0, 0, 0]; let all = 0;
+    for (let y = Math.floor(n * .86); y < n * .97; y++) for (let x = Math.floor(n * from); x < n * to; x++) { const p = this.pack.palette[d[y * n + x] & 255], w = 1 + Math.max(...p) - Math.min(...p); p.forEach((v, i) => { s[i] += v * w; }); all += w; } // strong colors count more than dirt
+    const m = Math.max(...s) / all, f = Math.max(110, Math.min(205, m * 1.35)) / (m || 1) / all; k.set(key, c = '#' + s.map(v => Math.min(255, Math.round(v * f / 8) * 8).toString(16).padStart(2, '0')).join('')); return c;
   }
 
   /* ---- things as models ---- */
@@ -9582,14 +9676,14 @@ class PsxLook {
   /** Live things that hang on the outermost walls. */
   fixtures(W, m, seen, models, [ex, ey]) {
     if (!this.store || typeof retroLive === 'undefined' || !retroLive.on) return; const w = this.at.world;
-    for (const q of retroLive.fixtures(W)) { if (seen && !seen.has(q.f.y * m.w + q.f.x)) continue; const M = this.live(q.ask, null, Math.hypot(q.x - ex, q.y - ey) * 1.2 + 1); if (!M) continue; const { d } = q.f, [dx, dy] = SIDES[d], l = this.lit('w' + q.x + ',' + q.y, q.x, q.y, M.hang ?? .8), z = Math.min(w.high - .05 - M.tall / 2, M.hang ?? .8); let g = models.get(M); if (!g) models.set(M, g = []); const stony = stoneOf(q.f.set) ? .045 : .004; g.push(...w.copy(q.f.x + .5 + dx * (.5 - stony), q.f.y + .5 + dy * (.5 - stony), z, PSX_TURN[d], 0, l.c, 0, M.k, 1, [-dx, .4, -dy], .4)); }
+    for (const q of retroLive.fixtures(W)) { if (seen && !seen.has(q.f.y * m.w + q.f.x)) continue; const M = this.live(q.ask, null, Math.hypot(q.x - ex, q.y - ey) * 1.2 + 1); if (!M) continue; const { d } = q.f, [dx, dy] = SIDES[d], l = this.lit('w' + q.x + ',' + q.y, q.x, q.y, M.hang ?? .8), z = Math.min(w.high - .05 - M.tall / 2, M.hang ?? .8); let g = models.get(M); if (!g) models.set(M, g = []); const stony = psxDress(this.pack, q.f.set) ? .045 : .004; g.push(...w.copy(q.f.x + .5 + dx * (.5 - stony), q.f.y + .5 + dy * (.5 - stony), z, PSX_TURN[d], 0, l.c, 0, M.k, 1, [-dx, .4, -dy], .4)); }
   }
   /** What the retro look hangs on walls as pictures hangs there too, where no live thing takes its place. */
   hangings(W, m, seen) {
     if (typeof standsFlat === 'undefined') return; const w = this.at.world, bare = this.gateWalls(W), live = this.store && typeof retroLive !== 'undefined' && retroLive.on;
     for (const h of W.hangs || []) {
       const { f } = h; if (bare.has(f) || seen && !seen.has(f.y * m.w + f.x) || live && retroLive.placeOf(f.set) && h.name !== 'hangswitch/1') continue; const p = this.pack.prop(h.name), pic = p && this.pack.pic(p.views[0]); if (!pic || !W.faces.includes(f)) continue;
-      const [dx, dy] = SIDES[f.d], out = .5 - (stoneOf(f.set) ? .05 : .012), x = f.x + .5 + dx * out - dy * h.s, y = f.y + .5 + dy * out + dx * h.s, n = p.size; this.gpu.put(this.flat('unit', [], pic), w.copy(x, y, h.z - (1 - p.foot) * n, PSX_TURN[f.d], 0, this.lit('h' + x + ',' + y, x - dx * .2, y - dy * .2, h.z).c, 0, n), { both: true });
+      const [dx, dy] = SIDES[f.d], out = .5 - (psxDress(this.pack, f.set) ? .05 : .012), x = f.x + .5 + dx * out - dy * h.s, y = f.y + .5 + dy * out + dx * h.s, n = p.size; this.gpu.put(this.flat('unit', [], pic), w.copy(x, y, h.z - (1 - p.foot) * n, PSX_TURN[f.d], 0, this.lit('h' + x + ',' + y, x - dx * .2, y - dy * .2, h.z).c, 0, n), { both: true });
     }
   }
   low(M) { const lo = [1e9, 1e9, 1e9]; for (const p of M.prims) for (let i = 0; i < p.pos.length; i++) if (p.pos[i] < lo[i % 3]) lo[i % 3] = p.pos[i]; return lo; }
@@ -9612,7 +9706,8 @@ class PsxLook {
     for (const e of works.all.values()) (e.at ||= new Map()).delete(id); const come = (e, d) => { const a = e.at ||= new Map(); a.set(id, Math.min(a.get(id) ?? 1e9, d)); }, by = new Map(), add = (shape, a, roof) => { const k = roof ? 'r' : 'o'; let g = by.get(shape); if (!g) by.set(shape, g = { o: [], r: [], c: [] }); g[k].push(...a); }, near = q => Math.hypot(q.x + .5 - focus.x, q.y + .5 - focus.y), pieces = { all: 0, there: 0 };
     const flat = q => this.flat(...q.flat, q.pic), place = q => {
       if (q.flat) { const s = flat(q); if (q.cap) { let g = by.get(s); if (!g) by.set(s, g = { o: [], r: [], c: [] }); g.c.push(...q.a); } else add(s, q.a, q.roof); return; }
-      const e = works.piece(q.o); come(e, near(q)); pieces.all++; if (e.shape) { pieces.there++; add(e.shape, q.a, q.roof); } else for (const u of q.until || []) add(flat(u), u.a, q.roof || u.roof);
+      const paint = q.paint ? this.paint(...q.paint) : null, e = paint !== undefined && works.piece(paint ? { ...q.o, color: paint } : q.o); pieces.all++; if (e) come(e, near(q));
+      if (e?.shape) { pieces.there++; add(e.shape, q.a, q.roof); q.with?.forEach(place); } else for (const u of q.until || []) add(flat(u), u.a, q.roof || u.roof);
     };
     for (const q of P.world.list) place(q); this.hangDoors(come, add, near, by);
     for (const l of ['walls', 'roofs', 'caps']) { P[l].forEach(b => gpu.unbatch(b)); P[l] = []; } for (const [s, g] of by) for (const [k, l] of [['o', 'walls'], ['r', 'roofs'], ['c', 'caps']]) if (g[k].length) P[l].push(gpu.batch(s, g[k]));
@@ -9628,8 +9723,8 @@ class PsxLook {
       const cap = (args, c) => { const s = this.flat('lintel', args, null); let g = by.get(s); if (!g) by.set(s, g = { o: [], r: [], c: [] }); g.c.push(...w.copy(q.cx, q.cy, 0, q.turn, 0, c)); };
       const a = () => w.copy(q.cx, q.cy, 0, q.turn, 4, [1, 1, 1], q.cell);
       cap([q.tiles, high], [.3, .19, .1]); if (q.blank || !kit) { const s = this.flat('slab', [q.tiles, doorHigh(high), DOOR_THICK * PSX_TILE / 2, q.tiles], pack.pic(q.blank ? 'blank/door' : firstOf(q.set.door))); if (q.blank) { leaves.push({ q, slab: s, a: a() }); continue; } leaves.push({ q, slab: s, a: a() }); if (kit === undefined) continue; }
-      const F = kit ? w.doorFor(q, kit) : { width: 2.2, height: 2.4 }, s = stoneOf(q.set), sides = this.sidesOf(q);
-      const stone = s && q.tiles < 3 ? { kind: 'doorway', wallHeight: w.tall, cut: [0, w.lintel], seed: 1 + Math.floor(hash(w.W.seed, q.x, q.y, 39) * 2), style: s.style, tone: s.tone, moss: s.moss, mix: 1, width: F.width, height: F.height, tiles: q.tiles } : null, e = stone && works.piece(stone);
+      const F = kit ? w.doorFor(q, kit) : { width: 2.2, height: 2.4 }, s = psxDress(this.pack, q.set), sides = this.sidesOf(q);
+      const stone = s && q.tiles < 3 ? { kind: 'doorway', wallHeight: w.tall, cut: [0, w.lintel], seed: 1 + Math.floor(hash(w.W.seed, q.x, q.y, 39) * 2), ...psxAsk(s), mix: s.prop ? [[0], [0], [1], [1]] : 1, width: F.width, height: F.height, tiles: q.tiles } : null, e = stone && works.piece(stone);
       if (e) come(e, near(q)); if (e?.shape) add(e.shape, w.dyed(a(), s));
       else { for (const [i, set] of sides.entries()) { const top = doorHigh(high); const r = hash(w.W.seed, q.x, q.y, i), low = pack.pic(choose(set.wall || set.jamb, r, q.x)), over = pack.pic(choose(set.over || set.wall || set.jamb, r, q.x)); add(this.flat('gap', [q.tiles, F.width, F.height, top, 'low', i], low), a()); if (top > 1) add(this.flat('gap', [q.tiles, F.width, F.height, top, 'over', i], over), a()); } add(this.flat('reveal', [F.width, F.height], pack.pic(choose(q.set.jamb || q.set.wall, 0))), a()); }
       if (!kit) continue; const slab = this.flat('slab', [F.width / PSX_TILE, F.height / PSX_TILE, DOOR_THICK * PSX_TILE / 2, q.tiles], pack.pic(firstOf(q.set.door))), one = (d, by, slab) => { const D = works.door(d); come(D, near(q) + 3); leaves.push({ q, D, slab, a: w.copy(q.cx + (q.along ? by : 0), q.cy + (q.along ? 0 : -by), 0, q.turn, 4, [1.12, 1.12, 1.12], q.cell) }); };
