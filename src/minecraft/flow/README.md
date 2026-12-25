@@ -9,7 +9,7 @@ no pop-up pills; nothing of the system's own look; nobody meets a choice that do
 | --- | --- |
 | the parts and their order (`WAY`, with `'off'` for the ones to come), `go()`, the address (`?step=animals`, `pet` (the wolf), `sword` ... `finish`), the kept skin | `skins/index.html` |
 | the questions (`ASK`), what is picked, the pack in this browser, the last screen, both downloads | `skins/kit/kit.js`, `kit.css` |
-| the parts | here, built into `skins/kit/` by `node build.mjs`: `pet.js` (wolf), `plate.js` (wolf armor) and `cat.js` in one file, `horse.js` and `barding.js` (its armor) in one file, `shield.js`, `armor.js`, `headpiece.js`, `wand.js`, `weapon.js` (guns and bows), `shulker.js`. `ui.js`: what they share |
+| the parts | here, built into `skins/kit/` by `node build.mjs`: `pet.js` (wolf), `plate.js` (wolf armor) and `cat.js` in one file, `horse.js` and `barding.js` (its armor) in one file, `shield.js`, `armor.js`, `headpiece.js`, `wand.js`, `weapon.js` (guns and bows), `bed.js`, `shulker.js`. `ui.js`: what they share |
 | the sword part | `../tool-maker/` (its README says how it behaves here) |
 | the painting part | `../painting-maker/` (it lies over the 3D picture) |
 
@@ -25,7 +25,7 @@ no pop-up pills; nothing of the system's own look; nobody meets a choice that do
 
 ## Adding a part
 
-1. Its line in `WAY` is there already, with `'off'` at the end (totem, papercraft, bed). Totem and papercraft stand right after the character, before the
+1. Its line in `WAY` is there already, with `'off'` at the end (totem, papercraft). Totem and papercraft stand right after the character, before the
    first question, so they have no tile: every visitor gets them, and they need a Skip like the others.
 2. Its tile is in `ASK` in `kit.js` (name, color, picture `static/pack-shack/pics/<name>.webp`, pattern, icon, and which things in the pack are its own). `settle()` hides a tile until its part is in both `WAY` and `PART`.
 3. Its file here, a line in `build.mjs`, a line in `PART` (`part('bow', KIT + 'bow.js', ...)`), a line in `TEAMS` (its worker, before the tools'), and a tile in `pics()`.
@@ -61,8 +61,9 @@ For one thing out of a large catalog, `thing.js` (a seed and a look) or `coded.j
   things that are one line of text, with pictures from the catalog's files and from its worker; `horses.js` holds the horse under it all. The pack gets `horses/horse_1` (one horse for every horse in the game) and
   `horse-armor/iron`, `gold` or `diamond`. The armor is made on the visitor's own horse, or on a light gray one. In these two parts the horse stands in front, in the wolf's place (`lead` in the viewer), in all
   others beside the character, a little behind. It doesn't move (the owner's call). After a change in `../horse-maker/` or `../horse-armor-maker/`, build this one again too.
-- **The shulker box part** (`shulker.js`) is one design for all seventeen (`shulkers/shulker_box`); "Open it" lifts and turns the lid as in the game, and the Inside tab opens it by itself. What stands on the grass is `../tool-maker/page/stand.js`.
-  The wolf is away there, since it would stand in the way. After a change in `../shulker-maker/`, build this one again too.
+- **The bed part** (`bed.js`) puts the bed on the grass, and "Lie down" lays the character in it, where the game puts somebody asleep (`LIE`). "Replaces": one of the game's sixteen beds (`beds/red`, ...). `bed.js` turns its maker's things into
+  the form `thing.js` knows and back. **The shulker box part** (`shulker.js`) is one design for all seventeen (`shulkers/shulker_box`); "Open it" lifts and turns the lid as in the game, and the Inside tab opens it by itself.
+  What stands on the grass is `../tool-maker/page/stand.js`. The wolf is away in both, since it would stand in the way. After a change in `../bed-maker/` or `../shulker-maker/`, build this one again too.
 - **Compass and clock have no part here, on purpose** (the owner's call): they stay on their own page.
 - **The questions**: the character says them, in the picture. What is picked is on the character at once if it was made before. "No thanks" goes on with nothing picked.
 - **Paintings** aren't counted in the note about picks, and their picture never leaves the browser.

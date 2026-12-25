@@ -1,0 +1,35 @@
+// The bed part of the converter's way through: a bed on the grass, and your character lies down in it. A short version of Pack Shack's bed maker (../bed-maker), on the same generator, worker and things in My pack
+// ('beds/red', 'beds/blue' ...). thing.js does the rest: it knows things as { name, params: { seed, density, look } }, the bed maker as { t: 'bed', seed, density, name, params }.
+import { SPEC, GROUPS, clean as known, clothSwatch, frameSwatch, iconMask, pillowSwatch, trimSwatch, useful } from '../bed-maker/gen/index.js'; import { CLOTHS, TRIMS } from '../bed-maker/gen/materials.js';
+import { ORDER, WOOL, clean as cleaned, finished, ready, rolled, sig, title } from '../bed-maker/page/items.js'; import SHEET from '../bed-maker/page/kinds.json';
+import { menu } from '../tool-maker/page/menu.js'; import { X } from '../tool-maker/gen/view.js'; import { el, icon, btn, on } from './ui.js'; import { paint } from './work.js'; import { thing } from './thing.js';
+const SRC = '/static/pack-shack/beds/', TAB = { Frame: ['frame', 'head', 'headIcon', 'headColor', 'height', 'foot', 'posts', 'base', 'over', 'trim'], Blanket: ['design', 'icon', 'blanket', 'blanket2', 'blanket3', 'weave', 'edge', 'throw', 'pet'], Pillows: ['pillows', 'pillow', 'pillowDesign', 'pillow1', 'pillow2', 'pillowIcon', 'small', 'front'] };
+const cap = s => s[0].toUpperCase() + s.slice(1).replace(/_/g, ' '), OF = Object.fromEntries(SPEC.map(c => [c.id, c.kind === 'number' ? { ...c, kind: 'pick', list: Array.from({ length: c.max - c.min + 1 }, (_, i) => c.min + i) } : c])), NAME = Object.fromEntries(finished.map(f => [f.id, f]));
+/* ours and theirs */
+const bed = i => ({ t: 'bed', seed: i.params.seed, density: i.params.density, name: i.name, params: i.params.look }), ours = b => b && { name: b.name, params: { seed: b.seed, density: b.density, look: b.params } }, any = i => i?.t === 'bed' ? i : bed(i), slot = k => 'beds/' + k;
+/* small pictures of the choices: the maker's sheet, its swatches of cloth and wood, or a color */
+const flat = ({ w, h, px }) => { const n = w * h, k = px.length / n, o = new Uint8Array(n * 4).fill(255); for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) o[i * 4 + j] = px[i * k + j]; return paint(el('canvas'), { w, h, px: o }); }, dot = c => el('i', { class: 'fw-dot', style: `background:${CLOTHS[c] || TRIMS[c] || c}` });
+const mask = id => { const m = iconMask(id), d = Array.from(m, (v, i) => v ? `M${i % 16} ${i >> 4}h1.02v1.02h-1.02z` : '').join(''), t = document.createElement('template'); t.innerHTML = `<svg class="g-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`; return t.content.firstChild; };
+function pic(id, v, T) {
+  const at = SHEET.at[id === 'small' || id === 'front' ? 'pillow' : id]?.[v], p = { ...T.look(), [id]: v }; if (at !== undefined) return el('i', { class: 'fw-bed', style: `background-image:url(${SRC}kinds.webp);background-size:${SHEET.cols}00% ${SHEET.rows}00%;background-position:${at % SHEET.cols / (SHEET.cols - 1) * 100}% ${Math.floor(at / SHEET.cols) / (SHEET.rows - 1) * 100}%` });
+  if (v === 'none') return icon('cross'); if (id === 'frame') return flat(frameSwatch(v)); if (id === 'trim') return flat(trimSwatch(v)); if (id === 'design' || id === 'weave') return flat(clothSwatch(id === 'weave' ? { ...p, design: 'plain' } : { ...p, weave: 'smooth' }, id === 'design' ? { w: 20, h: 20 } : {}));
+  if (id === 'pillowDesign') return flat(pillowSwatch(p, 0)); if (/icon$/i.test(id)) return mask(v === 'same' ? p.icon : v); return dot(v === 'same' ? p.trim : v);
+}
+const said = (id, v) => v === 'none' ? 'None' : v === 'same' ? 'Same' : /^#/.test(v) ? 'Your own' : OF[id].names?.[v] ? cap(OF[id].names[v]) : cap(String(v));
+/* the bed on the ground, its foot to the front; and somebody asleep in it, where the game puts them: from a player who stands and looks ahead, in blocks */
+const S16 = X.scale(1 / 16), CORNER = X.move(-.5, 0, -1), LIE = X.chain(CORNER, [-1, 0, 0, .5, 0, 0, -1, 11 / 16, 0, -1, 0, 32.3 / 16]), MOVES = () => [X.chain(CORNER, S16)];
+/* the worker gives 8 numbers to a corner; the 3D picture takes 16, with the piece of the picture that a side may show */
+function wide(a) { const n = a.length / 32, o = new Float32Array(n * 64), E = 1e-5; for (let q = 0; q < n; q++) { let u0 = 9, v0 = 9, u1 = -9, v1 = -9; for (let k = 0; k < 4; k++) { const j = q * 32 + k * 8; u0 = Math.min(u0, a[j + 6]); u1 = Math.max(u1, a[j + 6]); v0 = Math.min(v0, a[j + 7]); v1 = Math.max(v1, a[j + 7]); } for (let k = 0; k < 4; k++) { const j = q * 32 + k * 8, i = q * 64 + k * 16; o.set(a.subarray(j, j + 8), i); o.set([u0 + E, v0 + E, u1 - E, v1 - E], i + 8); } } return o; }
+
+/* host: see thing.js. show(what stands there), open(yes: the character lies in it) */
+export function beds(host) {
+  let lies = false, spot = 'red', had = []; const set = y => { lies = y; host.open(y); };
+  const place = { at: () => [slot(spot)], as: i => bed(i), fit: i => i, had: L => L ? had = L : had, keep: () => ({ spot, had }), read: o => { if (ORDER.includes(o.spot)) spot = o.spot; if (Array.isArray(o.had)) had = o.had.filter(k => ORDER.map(slot).includes(k)); } };
+  const tabs = (p, T) => { const u = useful(bed(T.item())); return Object.fromEntries(Object.entries(TAB).map(([t, L]) => [t, () => L.filter(id => u.has(id)).map(T.control)])); };
+  const low = T => [btn('g-btn g-btn--primary tm-swing', () => { set(!lies); T.draw(); }, { 'data-f': 'lie', 'aria-pressed': String(lies) }, icon(lies ? 'person_body' : 'moon'), lies ? 'Get up' : 'Lie down')];
+  const foot = T => [el('span', { 'aria-hidden': 'true' }, 'Replaces'), menu(el, 'Replaces', ORDER.map(k => ({ label: cap(k) + ' bed', pic: () => el('i', { class: 'fw-dot', style: `background:${WOOL[k]}` }) })), ORDER.indexOf(spot), i => T.act(() => { spot = ORDER[i]; })(), { cols: 2, key: 'at' })];
+  return thing(host, { cls: 'is-bed', key: 'grug.flow.bed.v1', slots: ORDER.map(slot), place, src: SRC, cards: '/static/pack-shack/catalog/beds/', yaw: 0, clean: i => i?.t === 'bed' ? ours(cleaned(i)) : i?.params?.look ? ours(cleaned(bed(i))) : null, ready: id => ours(ready(id, 16)), rolled: (s, { family }) => ours(rolled(family + '-' + s, 16)), sig: i => sig(any(i)), nameOf: i => i.name || title(bed(i)),
+    settings: p => known({ seed: 'x', density: 16, params: p }).params, styles: finished.map(f => f.id), kinds: Object.fromEntries(Object.entries(GROUPS).map(([k, g]) => [k, g.name])), kin: () => '', kindOf: id => NAME[id].theme, first: 'fireside', of: OF, said, tint: (id, v) => CLOTHS[v] || TRIMS[v] || (/^#/.test(v) ? v : 'var(--g-surface-3)'), values: id => OF[id].list, same: (a, b) => a.head === b.head && a.frame === b.frame, tabs, low, foot, pic,
+    ask: { big: i => ({ job: 'bed', item: bed(i) }), answer: d => d.how ||= { parts: [[{ data: wide(d.solid), S: d.S, px: d.px }]], at: [-1.35, .3, 152], size: [1, .6, 2], moves: MOVES, lie: LIE }, small: (i, size) => ({ job: 'photo', item: bed(i), w: Math.round(size * 1.25), h: size }), man: i => ({ job: 'photo', item: bed(i), w: 460, h: 368 }) },
+    open: () => set(false) });
+}

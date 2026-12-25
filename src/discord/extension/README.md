@@ -40,7 +40,7 @@ device; how far they got (visited, made or tried a skin, downloaded, went to the
 which skins they opened; which servers they reached for; where on the site they went next; the skins made, drawn
 from the front; the Roblox usernames; and a table of recent visits. What people pick in the skin converter (`picks` notes) has cards
 of its own: how many reached each step, where they stopped, what they downloaded, and totals for the arms, how they made the head (by hand, a ready-made head, Random), each part of it (hair, hat, glasses, eyes, eyebrows, nose, mouth, beard, marks, makeup, ears, necklace, back), what they
-said yes to when the character asked, and what they made of it: the wolf and its armor, the cat, the horse and its armor, the sword or tool, the shield, the armor, the headpiece, the flint and steel, the gun or bow and the shulker box. Filter by the last 24 hours, 7 or 30 days, or
+said yes to when the character asked, and what they made of it: the wolf and its armor, the cat, the horse and its armor, the sword or tool, the shield, the armor, the headpiece, the flint and steel, the gun or bow, the bed and the shulker box. Filter by the last 24 hours, 7 or 30 days, or
 everything, and by page. A visit's updates count as one visit (its last note has everything).
 
 Discord changes its page from time to time. If the dashboard stops finding notes, the places to look are the
