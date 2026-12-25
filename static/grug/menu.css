@@ -70,7 +70,7 @@
 }
 @media (max-width:374px){
   .gm-top{padding-left:.75rem;padding-right:.75rem;gap:.2rem}.gm-top .gm-social a{width:2.2rem}
-  .gm-tile{padding:.7rem;font-size:var(--g-fs-sm)}   /* the longest names fit the smallest phones */
+  .gm-tile{padding:.7rem .55rem;font-size:var(--g-fs-sm)}   /* the longest names fit the smallest phones */
   .g-nav{padding-left:.75rem;padding-right:.75rem}
   .g-nav-links>a.g-btn--sm:not(.gm-chat){width:2.1rem;padding:0;gap:0;font-size:0}
   .g-nav .g-nav-links>a.g-btn--sm:not(.gm-chat) .g-icon{display:block;font-size:1rem}

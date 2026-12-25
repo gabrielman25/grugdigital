@@ -15,12 +15,14 @@
       ['Gems', '/asset-studio/#search-gems-and-crystals', 'gem'],
       ['Game room', '/asset-studio/#search-game-room', 'joystick']] },
     { name: 'Characters', icon: 'people', accent: 'green', links: [
-      ['GrugSapiens™', '/asset-studio/characters/', 'person_body']] },
+      ['GrugSapiens™', '/asset-studio/characters/', 'person_body'],
+      ['Stylized creator', '/asset-studio/cartoon/', 'smiley_face']] },
     { name: 'Minecraft', icon: 'cube', accent: 'lime', links: [
       ['Pack Shack', '/pack-shack/', 'shop'],
       ['Shields', '/pack-shack/shields/shield-maker/', 'shield'],
       ['Fire wands', '/pack-shack/fire-wands/wand-maker/', 'fire'],
       ['Armor', '/pack-shack/worn/armor/', 'armor_chestplate'],
+      ['Headpieces', '/pack-shack/headpieces/headpiece-maker/', 'armor_helmet'],
       ['Paintings', '/pack-shack/home/paintings/', 'image'],
       ['Roblox to Minecraft', '/skins/', 'magic_wand'],
       ['Skins', '/mcskins/', 'person'],

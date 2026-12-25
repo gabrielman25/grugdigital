@@ -108,3 +108,5 @@ pipette
 beaker
 # the menu's fire wands
 fire
+# the menu's Stylized creator
+smiley_face
