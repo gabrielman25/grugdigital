@@ -1,0 +1,36 @@
+// The one file other code needs. Settings and a seed in, the files of a Minecraft headpiece out. Reads and writes no files, so it runs in Node, a page or a worker.
+import { Model } from './modeler.js'; import { mat, lightOf } from './palette.js'; import './skins.js'; import { Rng } from './rng.js'; import { png } from './png.js'; import { kit, cull, SCALE, MID } from './kit.js'; import { euler } from './display.js'; import { HELMS } from './helms.js'; import { BEASTS } from './beasts.js'; import { HATS } from './hats.js'; import { MASKS } from './masks.js'; import { WILD } from './wild.js'; import { FUN } from './fun.js'; import { CAPS } from './caps.js'; import { FACES } from './faces.js'; import { ARMY, MARINES } from './army.js'; import { marks, PLACES, OURS, COLORS, BLANK, trace } from './marks.js'; import { SPEC, STYLES, FORMS, FAMILIES, SCHEMES, defaults, clean, random, useful } from './spec.js';
+export { glb } from './glb.js'; export { SPEC, STYLES, FORMS, FAMILIES, SCHEMES, defaults, clean, random, useful, Rng, PLACES, OURS, COLORS, BLANK, trace };
+const SHAPES = { ...HELMS, ...BEASTS, ...HATS, ...MASKS, ...WILD, ...FUN, ...CAPS, ...FACES, ...ARMY, ...MARINES }, H = 16;
+const R3 = (v, n = 3) => +v.toFixed(n) + 0, ap = (M, v) => M.map(r => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
+/* Where the game puts the model. On a head it draws a 16-unit cube 10 skin pixels wide round the middle of the head, looking north; ours looks south, so it is turned half round.
+   One unit is then .5125 of a skin pixel, the size a pixel of our swords has in the hand. k: a model over 48 units is built smaller and drawn larger (modeler.js) */
+function show(g, dots, only) {
+  const k = g.H / H, mid = g.mid / k, s = R3(SCALE / k, 4), fit = (rotation, n, lift = 0) => { const M = euler(rotation), lo = [99, 99], hi = [-99, -99]; for (const e of dots) { const v = ap(M, e.from.map(c => c - 8)); for (let i = 0; i < 2; i++) { lo[i] = Math.min(lo[i], v[i]); hi[i] = Math.max(hi[i], v[i]); } } const s = R3(Math.min(4, n / Math.max(hi[0] - lo[0], hi[1] - lo[1]))); return { rotation, translation: [R3(-(lo[0] + hi[0]) / 2 * s, 2), R3(-(lo[1] + hi[1]) / 2 * s + lift, 2), 0], scale: [s, s, s] }; }, held = (rotation, n, translation) => ({ rotation, translation, scale: fit(rotation, n).scale }), worn = () => ({ rotation: [0, 180, 0], translation: [0, R3((mid - MID) * SCALE), 0], scale: [s, s, s] });
+  if (only === 'head') return { head: worn() }; if (only === 'gui') return { gui: fit([18, -32, 0], 15.8) }; const third = held([75, 135, 0], 9, [0, 2.5, 1]), first = held([0, 35, 0], 9, [0, 3, 0]);
+  return { thirdperson_righthand: third, thirdperson_lefthand: third, firstperson_righthand: first, firstperson_lefthand: first, gui: fit([18, -32, 0], 15.8), ground: fit([0, 0, 0], 9, 3), fixed: fit([0, 180, 0], 15), on_shelf: fit([0, 180, 0], 14), head: worn() }; }
+/* only the model: { model, sheets, unit, count }. only: 'head' or 'gui' leaves out the other ways to hold it, for a quick picture */
+export function build(P, { seed = 0, density = 8, finish = true, only, texture = 'headpieces:item/headpiece' } = {}) {
+  if (density !== 8 && density !== 16) throw new Error('density is 8 or 16'); const d = density / 8, M = new Model(d), rng = new Rng(seed + '|headpiece'), look = finish ? (finish === true ? {} : finish) : null, gemmed = P.gem !== 'none';
+  const sd = rng.int(0, 999), o = kit({ P, M, d, rng, sd, mark: marks(P, { seed: sd, d }), gemmed, S: mat('blade', P.blade), G: mat('metal', P.metal), C: mat('cloth', P.cloth), C2: mat('cloth', P.cloth2), L: mat('leather', P.leather), N: mat('paint', P.paint), B: mat('stone', 'bone'), K: mat('skin', P.skin), K2: mat('skin', P.skin2), J: gemmed ? mat('gem', P.gem) : mat('metal', P.metal), light: gemmed ? lightOf(P.gem) : mat('gem', 'moonstone', { L: .86, span: .55 }) });
+  SHAPES[P.form](o); cull(M); return M.finish({ height: H, grip: 0, texture, look, display: (g, dots) => show(g, dots, only) }); }
+/* what the game replaces. The carved pumpkin is the only block a player can put on in the normal game. Its item had a file in models/item until 1.21.3 and has one in items/ since 1.21.4; each version reads its own and ignores the other.
+   The placed block has files of its own (blockstates, models/block) and stays as it is */
+export const ITEM = 'carved_pumpkin', NS = 'headpieces';
+const T = s => new TextEncoder().encode(s), J = o => T(JSON.stringify(o, null, 2) + '\n');
+export const swap = (id, ns = NS, item = ITEM) => ({ [`assets/minecraft/models/item/${item}.json`]: J({ parent: `${ns}:item/${id}` }), [`assets/minecraft/items/${item}.json`]: J({ model: { type: 'minecraft:model', model: `${ns}:item/${id}` } }) });
+/* the picture a worn pumpkin lays over the first person view, empty */
+export const BLUR = 'assets/minecraft/textures/misc/pumpkinblur.png'; export const clear = () => ({ [BLUR]: png(new Uint8Array(16 * 16 * 4), 16, 16, 4, 9) });
+/* item: { id, style, seed, params, density: 8 | 16, finish: true | false | { shadow: { on, strength, reach }, glow: { on, strength, reach, color }, breathe: { on, strength, time } } }
+   back: { id, params, model, sheets: [{ key, name, S, steps, px, animation }], unit, count, files: { path: bytes } }. Unset params take those of the style, then the defaults */
+export function make(item, ns = NS) {
+  const params = clean({ ...defaults(), ...STYLES[item.style]?.params, ...item.params }), id = item.id || 'headpiece', r = build(params, { seed: item.seed ?? STYLES[item.style]?.seed ?? item.style, density: item.density || 8, finish: item.finish ?? true, texture: `${ns}:item/${id}` }), a = `assets/${ns}/`, files = { [`${a}models/item/${id}.json`]: T(modelText(r.model)) };
+  for (const s of r.sheets) { const f = `${a}textures/item/${id}${s.name}.png`; files[f] = png(s.px, s.S, s.S * s.steps, 4, 9); if (s.animation) files[f + '.mcmeta'] = J({ animation: s.animation }); } return { id, params, ...r, files }; }
+/* a random headpiece: the seed is the whole recipe, together with what is held */
+export const roll = (seed, density = 8, hold) => ({ id: 'random', seed, density, params: random(new Rng('headpiece|' + seed), hold) });
+// Resource pack numbers, the same as the tool maker's: 15 is 1.20 and 1.20.1, 104 is 26.4
+export const FORMAT = { min: 15, max: 104 };
+/* the files of a whole pack. The game has one carved pumpkin, so a pack holds one headpiece. blur: keep the pumpkin's picture over the first person view */
+export function packFiles(r, { title = 'My Headpiece', readme = '', blur = false, ns = NS } = {}) { const { min, max } = FORMAT; return { 'pack.mcmeta': J({ pack: { description: title + '. Not an official Minecraft product.', pack_format: min, supported_formats: [min, max], min_format: min, max_format: max } }), ...(readme ? { 'README.txt': T(readme) } : {}), ...swap(r.id, ns), ...(blur ? {} : clear()), ...r.files }; }
+// one box per line, so the file can be read and compared
+const modelText = m => { const { elements, display, ...top } = m, j = o => JSON.stringify(o); return '{\n' + Object.entries(top).map(([k, v]) => `  ${j(k)}: ${j(v)},\n`).join('') + '  "display": {\n' + Object.entries(display).map(([k, v]) => `    ${j(k)}: ${j(v)}`).join(',\n') + '\n  },\n  "elements": [\n' + elements.map(e => '    ' + j(e)).join(',\n') + '\n  ]\n}\n'; };
