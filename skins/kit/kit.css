@@ -23,10 +23,13 @@ body:has(#k-view.is-flat) :is(.is-shield .tm-low,.is-pet .tm-low,[data-f="Reset 
 .way button{min-height:2.3rem;padding:0 1.15rem;border:0;border-radius:var(--g-r-pill);background:none;color:var(--g-ink);font:700 var(--g-fs-sm)/1 var(--g-font);cursor:pointer}
 .way button[aria-current=step]{background:var(--g-ink);color:var(--g-white);cursor:default}
 @media (hover:hover){.way button:not([aria-current]):hover{background:var(--g-surface-3)}}
-/* the steps slide when there are more than fit; Finish now stays */
-.way>div{display:flex;gap:inherit;min-width:0;overflow:auto hidden;scrollbar-width:none;border-radius:inherit}.way>div::-webkit-scrollbar{display:none}.way button{flex:none}.way>.k-end{display:flex;align-items:center;gap:.35rem;padding:0 1rem;background:var(--g-surface-3)}.way>.k-end .g-icon{display:block;font-size:1.05rem}
-/* every step is an icon where words would crowd it, and the one you are on keeps its word */
-.way .g-icon{display:none}@media (max-width:860px),(max-height:34rem){.way button{display:flex;align-items:center;justify-content:center;gap:.35rem}.way .g-icon{display:block;flex:none;font-size:1.15rem}.way>div button:not([aria-current]) span{display:none}}
+.way>div{display:flex;gap:inherit;min-width:0}.way button{flex:none;display:flex;align-items:center;justify-content:center;gap:.35rem}.way>.k-end{padding:0 1rem;background:var(--g-surface-3)}.way>.k-end .g-icon{font-size:1.05rem}
+/* the parts of the open question, as small pictures of what was made */
+.w-steps{display:flex;gap:.15rem;margin:0 .35rem;padding:0 .15rem;border-radius:var(--g-r-pill);background:var(--g-surface-3)}.way .w-steps button{min-width:2.5rem;padding:0 .2rem}.way .w-steps button[aria-current]{padding:0 .95rem 0 .4rem}.w-steps button:not([aria-current]) span{display:none}
+.w-pic{display:grid;place-items:center;flex:none;width:2rem;height:2rem;font-size:1.25rem}.w-pic img{display:block;width:100%;height:100%;object-fit:contain}.w-steps [aria-current] .w-pic:has(img){border-radius:50%;background:var(--g-surface-3)}.w-steps [aria-current] .w-pic img{padding:.15rem;box-sizing:border-box}
+@media (hover:hover){.way .w-steps button:not([aria-current]):hover{background:var(--g-surface)}}
+/* a question is an icon where words would crowd it, and the one you are in keeps its word */
+.way>div>button>.g-icon,.way>[aria-current]>.g-icon{display:none}@media (max-width:860px),(max-height:34rem){.way>div>button>.g-icon,.way>[aria-current]>.g-icon{display:block;flex:none;font-size:1.15rem}.way>div>button:not([aria-current]) span{display:none}}
 .k-skip{justify-self:start;display:flex;align-items:center;gap:.35rem;min-height:2.4rem;margin:0 1rem;padding:0 .95rem;border:0;border-radius:var(--g-r-pill);background:var(--g-surface);color:var(--g-ink);font:700 var(--g-fs-md)/1 var(--g-font);cursor:pointer}
 @media (hover:hover){.k-skip .g-icon{transition:transform var(--g-dur-1) var(--g-ease)}.k-skip:hover .g-icon{transform:translateX(.2rem)}}
 .k-wait{display:grid;place-items:center;height:100%;color:var(--g-white);font-size:4rem}
@@ -75,7 +78,9 @@ body:has(#k-view.is-flat) :is(.is-shield .tm-low,.is-pet .tm-low,[data-f="Reset 
 .am-note{min-height:1.2rem;margin:.45rem .3rem 0;color:var(--g-muted);font-size:var(--g-fs-xs);line-height:1.2}
 
 /* the headpiece, and the flint and steel */
-.is-thing .tm-head{padding-top:.6rem}.is-thing .ar-list .tm-design i{aspect-ratio:1}.hp-shape{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat}.is-thing .is-icons{margin-bottom:.4rem}
+.is-thing .tm-head{padding-top:.6rem}.is-thing .ar-list .tm-design i{aspect-ratio:1}.is-coded .ar-list .tm-design i{aspect-ratio:5/4}.ar-list .tm-design img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}.hp-shape{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat}.is-thing .is-icons{margin-bottom:.4rem}
+/* guns and bows: the shapes come from Pack Shack's sheet of small pictures; the pictures of parts are square and see-through */
+.fw-shape{background-repeat:no-repeat}.fw-bits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}.is-weapon .fw-bits .tm-design i{flex:none;width:100%;height:2.3rem;aspect-ratio:auto}.fw-only{display:flex;align-items:center;min-height:2.6rem}
 
 /* the armor off for a look at the skin, and on again: in the same place in every part, under the sizes */
 .k-wear{position:absolute;left:.75rem;top:3.95rem}.is-ask .k-wear{display:none}.k-wear .tm-fx .g-icon{position:relative}
@@ -180,6 +185,13 @@ body:has(#k-view.is-flat) :is(.is-shield .tm-low,.is-pet .tm-low,[data-f="Reset 
 @media (max-width:480px){.way button{min-width:1.85rem;padding:0 .3rem}.way button[aria-current=step]{padding:0 .7rem}.way{gap:0}.top{grid-template-columns:.35rem auto 1fr}#p-kit .top{grid-template-columns:1fr auto 1fr}.k-skip{justify-self:end;margin:0 .35rem 0 0;padding:0 .6rem;gap:.15rem}.k-res.res{height:2.6rem}.k-res.res button{padding:0 .6rem;font-size:var(--g-fs-sm)}.k-what small{font-size:var(--g-fs-xs)}.k-what{min-width:0}}
 @media (max-width:860px) and (min-height:60rem){.is-flow .tm-body{height:17.5rem}.is-flow.is-long .tm-body{height:19.8rem}.tm.is-flow{max-width:42rem}}
 @media (max-width:380px){.is-flow .tm-row:not(:has(.tm-colors,.tm-runes,[type=text],.g-switch)) .tm-name>.tm-ic:not([aria-pressed]){display:none}}
+/* on phones the open question's pictures have a line of their own */
+@media (max-width:640px) and (min-height:44.01rem){
+  .top{position:relative}.top.has-steps{margin-bottom:3.15rem}.way .is-in{background:var(--g-surface-3)}
+  .w-steps{position:absolute;top:calc(100% + .35rem);left:0;right:0;width:max-content;max-width:calc(100% - .7rem);margin:0 auto;box-sizing:border-box;padding:.2rem;background:var(--g-surface)}.way .w-steps button{flex:0 1 auto;min-width:0;min-height:2.3rem;padding:0 .1rem}.way .w-steps button[aria-current]{flex:none;padding:0 .8rem 0 .3rem}.w-pic{flex:0 1 auto}
+}
+@media (max-width:640px) and (min-height:44.01rem) and (max-height:50rem){.k-wear{top:3.5rem}.is-flow .tm-stage.is-held .tm-tl .tm-pill{flex-direction:row}.is-flow.is-long .tm-body{height:11.4rem}}
+@media (max-width:380px){.is-flow .ar-list .tm-design{font-size:.6rem}}
 /* a short phone: Back and Next show the way */
 @media (max-width:860px) and (max-height:44rem){
   .k-wear{top:3.5rem}

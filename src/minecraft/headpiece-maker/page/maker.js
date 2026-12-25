@@ -2,7 +2,7 @@
 // The settings, their names, Random and the drawing are the headpiece chat's (gen/), and so is how the choices work; the page around them is the shield maker's, so whoever knows one knows the other.
 import { SPEC, STYLES, FORMS, FAMILIES, clean as settings } from './spec.js'; import { OURS, COLORS, PLACES, BLANK, trace } from '../gen/marks.js'; import { ICONS } from '../gen/emblems.js'; import { readPng } from '../gen/readpng.js';
 import { Viewer } from './viewer.js'; import { TABS, has, onTab, shows, tabs as tabsOf } from './rules.js'; import { KEY as HEAD, clean, sig, ready, rolled, draw, nameOf, reshape } from './items.js'; import { read, link } from './links.js'; import { say, title, words } from './names.js'; import { swatch } from './facts.js';
-import { menu } from '../../tool-maker/page/menu.js'; import { skin } from '../../tool-maker/page/skin.js'; import { pager, more } from '../../shield-maker/page/screen.js'; import { drawing as pad } from '../../shield-maker/page/draw.js';
+import { across, looks } from '../../armor-maker/page/looks.js'; import { menu } from '../../tool-maker/page/menu.js'; import { skin } from '../../tool-maker/page/skin.js'; import { pager, more } from '../../shield-maker/page/screen.js'; import { drawing as pad } from '../../shield-maker/page/draw.js';
 import ash from '../people/ash.png'; import bea from '../people/bea.png'; import cy from '../people/cy.png'; import dee from '../people/dee.png'; import eli from '../people/eli.png'; import fay from '../people/fay.png'; import gus from '../people/gus.png'; import ida from '../people/ida.png';
 const BASE = document.currentScript.src.replace(/[^/]*$/, ''), PACK = window.PackShack, bench = document.querySelector('#bench'), KEY = 'grug.packshack.headpieces.v1', OF = Object.fromEntries(SPEC.map(c => [c.id, c])), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FACES = [ash, bea, cy, dee, eli, fay, gus, ida], people = FACES.map(() => null), person = i => people[i] ||= (({ S, px }) => ({ S, px }))(readPng(FACES[i]));
@@ -46,6 +46,9 @@ function pics() { const it = PACK.items()[HEAD], s = it && sig(it); if (!s || it
 class Hand { constructor() { this.w = new Worker(BASE + 'worker.js'); this.job = null; this.next = []; this.n = 0; this.w.onmessage = ({ data }) => { if (this.job && data.n === this.job.n) this.done(data.err, data); }; this.w.onerror = e => this.done(e.message || 'worker'); }
   done(err, d) { const j = this.job; this.job = null; err ? j?.no(new Error(err)) : j?.ok(d); this.pump(); } pump() { if (this.job || !this.next.length) return; const j = this.job = this.next.shift(); j.n = ++this.n; this.w.postMessage({ n: j.n, ...j.m }); } ask(m, only) { return new Promise((ok, no) => { if (only) this.next.length = 0; this.next.push({ m, ok, no }); this.pump(); }); } get idle() { return !this.job && !this.next.length; } }
 const big = new Hand(), small2 = new Hand(), ask = m => small2.ask(m), paint = (c, d) => { c.width = d.w; c.height = d.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.px.buffer, d.px.byteOffset, d.px.length), d.w, d.h), 0, 0); return c; };
+/* the picture beside a choice: this very headpiece with that one choice in it. And a finished one for each kind */
+const beside = looks(el, paint, BASE + 'worker.js', 90), picsOf = (c, L) => { const { seed, look } = S.item.params, m = { options: { t: 'headpiece', params: { seed, look: { ...look, [c.id]: L[0] } } }, id: c.id, list: L }; return k => beside.still(look.form + c.id + k, m, d => d.list.find(o => o.v === k)); };
+const LIKE = { helm: 'hornedjarl', soldier: 'desertpatrol', marine: 'grimmarine', beast: 'emeralddragon', hat: 'king', mask: 'oni', machine: 'tinbot', fun: 'berrycake' }, kindPic = k => { if (k === 'all') return icon('grid_fine'); const o = ready(LIKE[k]); return beside.still('kind ' + k, { options: o, id: 'form', list: [o.params.look.form] }, d => d.list[0]); };
 const wearer = () => own && S.skin ? own : person(S.who); let shown = 0, slow = 0;
 /* a large one at x16 takes a moment: its shape and colors come first, the shadows follow */
 function build() {
@@ -54,7 +57,7 @@ function build() {
 
 /* ---- the page ---- */
 const stage = el('div', { class: 'tm-stage' }, el('canvas', { class: 'tm-gl', role: 'img' }), el('div', { class: 'tm-tl' }), el('div', { class: 'tm-tr' }), el('div', { class: 'tm-low' }), el('div', { class: 'tm-busy' })), $ = s => root.querySelector(s);
-const root = el('div', { class: 'tm sh am hm' }, stage, el('div', { class: 'tm-side g-card' }, el('div', { class: 'tm-head' }), el('div', { class: 'tm-tabs', role: 'tablist' }), el('div', { class: 'tm-body' }), el('div', { class: 'sh-dots' })), el('div', { class: 'tm-foot' }));
+const root = el('div', { class: 'tm sh am hm am-pics' }, stage, el('div', { class: 'tm-side g-card' }, el('div', { class: 'tm-head' }), el('div', { class: 'tm-tabs', role: 'tablist' }), el('div', { class: 'tm-body' }), el('div', { class: 'sh-dots' })), el('div', { class: 'tm-foot' }));
 const turn = pager(el, $('.tm-body'), $('.sh-dots'), round);   // the choices, page by page
 // everything is drawn anew after a change: whoever uses a keyboard stays where they were
 function keepFocus(box, act) { const f = box.contains(document.activeElement) ? document.activeElement.dataset.f : null; act(); if (f) box.querySelector(`[data-f="${CSS.escape(f)}"]`)?.focus({ preventScroll: true }); }
@@ -82,7 +85,7 @@ function bar() {
 }
 
 /* ---- the choices ---- */
-const all = () => { head(); panel(); bar(); build(); }, segs = (name, list, at, pick) => el('div', { class: 'tm-seg', role: 'group', 'aria-label': name }, ...list.map(([k, n]) => btn('', () => pick(k), { ...on(at === k), 'data-f': name + k }, n))), family = () => S.family === 'all' ? {} : { family: S.family };
+const all = () => { head(); panel(); bar(); build(); }, segs = (name, list, at, pick) => el('div', { class: 'tm-seg' + (list[0][2] ? ' has-looks' : ''), role: 'group', 'aria-label': name }, ...list.map(([k, n, pic]) => btn('', () => pick(k), { ...on(at === k), 'data-f': name + k }, ...(pic ? [el('i', {}, pic())] : []), el('span', {}, n)))), family = () => S.family === 'all' ? {} : { family: S.family };
 /* what Random leaves alone: what is locked, and a drawing of one's own: a clan keeps its emblem */
 const clan = p => p.emblem === 'own' && p.drawing !== BLANK, locked = () => { const p = look(), L = Object.keys(S.locks); if (clan(p)) L.push('emblem', 'drawing', 'emblemColor', 'emblemWorn'); return Object.fromEntries(L.map(id => [id, p[id]])); };
 // a whole new headpiece. What is locked stays, and so does the kind
@@ -92,11 +95,10 @@ function chance(seed) {
 function undo() { const p = past.pop(); if (!p) return; [S.item, S.mine, S.edit] = JSON.parse(p); settle(); all(); }
 const small = matchMedia('(max-width:860px)');   // a phone: there the name and the seed are the first choice of the first tab. The same width is in the shield maker's screen.css
 small.addEventListener('change', () => all());
-const cols = n => Math.max(1, Math.min(Math.floor((innerWidth - 24) / 140), Math.max(n > 7 ? 2 : 1, Math.ceil(n * 45 / (innerHeight - 40)))));   // as many side by side as it takes to see all of them at once
 let headed = false;
 function head() {
   headed = S.edit; keepFocus($('.tm-side'), () => { const b = round('arrow_uturn_up_left', 'Undo', undo, { class: 'g-btn g-btn--icon' }); b.disabled = !past.length;
-    $('.tm-head').replaceChildren(b, el('div', { class: 'am-kind' }, menu(el, 'Kind', KINDS.map(k => ({ label: k[1] })), KINDS.findIndex(k => k[0] === S.family), i => { S.family = KINDS[i][0]; keep(); head(); }, { key: 'kinds' })), btn('g-btn g-btn--primary tm-random', () => chance(), { 'data-f': 'random' }, icon('dice'), 'Random'), ...(small.matches ? [] : [seedBox()])); });
+    $('.tm-head').replaceChildren(b, el('div', { class: 'am-kind' }, menu(el, 'Kind', KINDS.map(k => ({ label: k[1], pic: () => kindPic(k[0]) })), KINDS.findIndex(k => k[0] === S.family), i => { S.family = KINDS[i][0]; keep(); head(); }, { key: 'kinds', cols: across(KINDS.length) })), btn('g-btn g-btn--primary tm-random', () => chance(), { 'data-f': 'random' }, icon('dice'), 'Random'), ...(small.matches ? [] : [seedBox()])); });
 }
 const set = (id, v, live) => {
   if (!live) step(); let p = id === 'form' ? reshape(look(), v) : { ...look(), [id]: v }; p.drawing = p.emblem === 'own' ? id === 'drawing' ? v : S.drawn : BLANK; if (id === 'emblem' && v !== 'none' && v !== 'own' && !p.emblemWorn && p.emblemSize < 60) p.emblemSize = 100; change({ look: settings(p) }); build(); };
@@ -111,7 +113,7 @@ function shuffle(ids) {
 }
 const lock = (id, name) => round(S.locks[id] ? 'lock' : 'unlock', `Lock ${name.toLowerCase()}`, () => { S.locks[id] ? delete S.locks[id] : S.locks[id] = 1; keep(); panel(); }, { ...on(S.locks[id]), 'data-f': 'lock' + id });
 const row = (c, val, ctl) => el('div', { class: 'tm-row' }, el('div', { class: 'tm-name' }, el('span', {}, c.name), el('b', { class: 'g-num' }, val ?? ''), round('dice', `Shuffle ${c.name.toLowerCase()}`, () => shuffle([c.id]), { 'data-f': 'mix' + c.id }), lock(c.id, c.name)), ctl);
-const steps = (c, L, v, pick) => { const at = Math.max(0, L.indexOf(v)), to = d => pick(L[(at + d + L.length) % L.length]); return el('div', { class: 'tm-steps' }, round('arrow_left', `Previous ${c.name.toLowerCase()}`, () => to(-1), { 'data-f': 'prev' + c.id }), menu(el, c.name, L.map(k => ({ label: said(c, k) })), at, i => pick(L[i]), { cols: cols(L.length), key: c.id }), round('arrow_right', `Next ${c.name.toLowerCase()}`, () => to(1), { 'data-f': 'next' + c.id })); };
+const steps = (c, L, v, pick) => { const look = picsOf(c, L), at = Math.max(0, L.indexOf(v)), to = d => pick(L[(at + d + L.length) % L.length]); return el('div', { class: 'tm-steps' }, round('arrow_left', `Previous ${c.name.toLowerCase()}`, () => to(-1), { 'data-f': 'prev' + c.id }), menu(el, c.name, L.map(k => ({ label: said(c, k), pic: () => look(k) })), at, i => pick(L[i]), { cols: across(L.length), key: c.id }), round('arrow_right', `Next ${c.name.toLowerCase()}`, () => to(1), { 'data-f': 'next' + c.id })); };
 /* shapes, colors and emblems: what is chosen on one button, and a few others beside it. The button opens all of them, in place of the tab */
 const dyed = c => c.kind === 'color' || c.id === 'emblemColor', QUICK = ['own', 'grim', 'claws', 'chevrons', 'star', 'heart'], said = (c, k) => c.id === 'emblem' ? k === 'own' ? 'My drawing' : OURS[k]?.name || words(k) : say(c.id, k);
 const cell = (c, k) => {
@@ -126,7 +128,7 @@ function control(id) {
   if (id === 'form' || id === 'emblem' || dyed(c)) return row(c, '', tray(c));
   if (c.kind === 'flag') return row(c, '', segs(c.name, [[false, 'Off'], [true, 'On']], v, put));
   if (c.kind === 'number') { const L = values(c); return L.length < 5 ? row(c, '', segs(c.name, L.map(k => [k, tell(c, k)]), v, put)) : row(c, tell(c, v), slider(c, v)); }
-  const L = has(id, p); return row(c, '', L.length > 4 || L.map(k => said(c, k)).join('').length > 24 ? steps(c, L, v, put) : segs(c.name, L.map(k => [k, said(c, k)]), v, put));
+  const L = has(id, p); return row(c, '', L.length > 4 || L.map(k => said(c, k)).join('').length > 24 ? steps(c, L, v, put) : segs(c.name, L.map(k => [k, said(c, k), () => picsOf(c, L)(k)]), v, put));
 }
 /* a drawing of one's own, in place of an icon: the last one, or the icon that was there to start from. The same 16 x 16 squares as in the shield and the armor maker */
 function drawOwn() { step(); const p = look(); if (S.drawn === BLANK && p.emblem !== 'none' && p.emblem !== 'own') S.drawn = OURS[p.emblem]?.bits || trace(p.emblem); change({ look: settings({ ...p, emblem: 'own', drawing: S.drawn }) }); S.open = 'drawing'; all(); }
@@ -170,4 +172,4 @@ bench.replaceChildren(root); if (new URLSearchParams(location.search).get('skin'
 if (V) { V.look(S.view); dress(); new ResizeObserver(fit).observe(stage); fit(); requestAnimationFrame(loop); new IntersectionObserver(L => { visible = L[L.length - 1].isIntersecting; V.dirty = true; }).observe(stage); }
 settle(); if (!hash()) all(); lookFor(); addEventListener('storage', lookFor); addEventListener('pageshow', e => { if (e.persisted) lookFor(); });
 addEventListener('hashchange', () => { if (hash()) PACK.close(); }); PACK.change = () => { if (!held()) S.was = null; settle(); foot(); }; pics();
-window.PackShackMaker = { S, get V() { return V; }, get idle() { return big.idle && small2.idle && !stage.classList.contains('is-busy'); }, chance, shuffle, link: () => link(S.item) };   // for tests
+window.PackShackMaker = { S, get V() { return V; }, get drawn() { return beside.idle; }, get idle() { return big.idle && small2.idle && !stage.classList.contains('is-busy'); }, chance, shuffle, link: () => link(S.item) };   // for tests

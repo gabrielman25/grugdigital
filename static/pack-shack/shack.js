@@ -213,8 +213,8 @@
     if (making || !list.length) return; making = true;
     var words = button.innerHTML, tell = function (i) { button.textContent = list.length > 1 ? 'Making ' + Math.min(i + 1, list.length) + ' of ' + list.length : 'Making it'; }, g = gameFor('java'), more = [], before = 0, w;
     var teams = []; list.forEach(function (k) { var e = find(k).maker.editor, t = teams.filter(function (x) { return x.editor === e; })[0]; if (!t) teams.push(t = { editor: e, list: [] }); t.list.push(k); });
-    var last = job === 'models' ? /shields/ : /tools/;   // of the game files, the shields' worker joins its own to the tools' zip
-    teams.sort(function (a, b) { return last.test(a.editor) - last.test(b.editor); });
+    var place = function (t) { return /tools/.test(t.editor) ? job === 'models' ? 0 : 2 : 1; };   // of the game files the tools' go first: their worker joins nobody's, the others' join what came before
+    teams.sort(function (a, b) { return place(a) - place(b); });
     var end = function (ok) { making = false; if (w) w.terminate(); button.innerHTML = words; button.removeAttribute('aria-busy'); if (ok) then(); else say('That didn\'t work. Try again.', null, button); };
     var next = function () {
       var team = teams.shift();

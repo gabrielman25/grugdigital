@@ -1,12 +1,12 @@
 # The finished designs people pick from first
 
-Every maker in Pack Shack opens on a catalog: 76 swords and tools, 106 shields, 117 animals (65 of them in an element), 11 cats, 24 suits of wolf armor, 345 armors, 60 armor trims, 323 fire wands, 360 headpieces, 606 guns, bows and crossbows, 240 horses, 240 horse armors (the owner's call, December 24, 2026).
+Every maker in Pack Shack opens on a catalog: 76 swords and tools, 106 shields, 117 animals (65 of them in an element), 11 cats, 24 suits of wolf armor, 345 armors, 60 armor trims, 323 fire wands, 360 headpieces, 606 guns, bows and crossbows, 240 horses, 240 horse armors, 293 totems, 800 shulker boxes, 112 beds, 164 compasses, 151 clocks (the owner's call, December 24, 2026).
 
 ```
 node src/minecraft/catalog/make.mjs && python3 src/minecraft/pack_shack.py      # a minute. Needs Python with Pillow, nothing to install
 ```
 
-`make.mjs shields` (or `tools`, `pets`, `cats`, `wolf-armor`, `armor`, `trims`, `wands`, `headpieces`, `weapons`, `horses`, `horse-armor`) makes only that list: half a minute, the wands, the armor and the headpieces up to two.
+`make.mjs shields` (or `tools`, `pets`, `cats`, `wolf-armor`, `armor`, `trims`, `wands`, `headpieces`, `weapons`, `horses`, `horse-armor`, `shulkers`, `beds`, `compasses`, `clocks`, `totem`) makes only that list: half a minute, the wands, the armor, the headpieces and the totems up to two.
 
 Run it after a change to `tool-maker/gen/`, `shield-maker/gen/`, `pet-maker/art/` or the lists in `make.mjs`. It uses the makers' own code, so a picture shows what the maker opens on.
 
@@ -21,6 +21,10 @@ Run it after a change to `tool-maker/gen/`, `shield-maker/gen/`, `pet-maker/art/
 | `horse-figure.js` | How a horse stands: seven poses. The endless part of both horse catalogs uses it too. |
 | `horse-pose.js` | The light gray horse in its armor, in those poses. |
 | `weapon-pose.js` | How a gun, a bow or a crossbow is aimed, drawn or carried: seven poses for guns, five for bows, five for crossbows. The endless part uses it too. |
+| `bed-pose.js` | A bed by itself: eight sides, never from behind. The endless part uses it too. |
+| `shulker-pose.js` | A shulker box: six angles, one with its lid up. The endless part uses it too. |
+| `clock-pose.js` | Who shows a compass or a clock: six poses, on the tools' figure. The endless part uses it too. |
+| `colors.js` | The names of a picture's colors, for the filters. |
 | `body.js` | The light gray of whoever wears an armor or a headpiece, or holds a wand, a gun or a bow, and of the horse. |
 | `tags.json` | Written by hand: each design's styles and tags, and the tags to suggest. A new design needs a line here (`make.mjs` says which have none). Armor needs none: its pattern and metal are its tags. |
 | `catalog.json` | Written by it: names, groups, ids, tags and colors. `pack_shack.py` puts them into the pages. |
@@ -30,7 +34,7 @@ Run it after a change to `tool-maker/gen/`, `shield-maker/gen/`, `pet-maker/art/
 The pick is handed over in the makers' own saved state (`grug.packshack.tools.v1`, `grug.packshack.pets.v1`). When a maker changes what it keeps there, look at `tools()`,
 `pets()` and `armor()` in `catalog.js`. A picked tool is always a new one, on the next free item. A picked animal becomes the main one, and those already in the pack move to the other wolf coats.
 
-**Colors.** A tool's color names come from its picture (`colors()` in `make.mjs`); an animal's, a cat's and a suit's from the names they already have (`COAT`, `ALSO`, `ARMOR`). `hex` picks the
+**Colors.** A tool's, a compass's and a clock's color names come from its picture (`colors.js`); an animal's, a cat's and a suit's from the names they already have (`COAT`, `ALSO`, `ARMOR`). `hex` picks the
 card's background, by the asset studio's rule: `card_colors()` in `pack_shack.py` for the page as it loads, `paint()` in `catalog.js` after a filter. The two must stay the same.
 
 **Poses** (the owner's calls, December 24, 2026). Every picture is 400 x 320.
@@ -53,10 +57,13 @@ card's background, by the asset studio's rule: `card_colors()` in `pack_shack.py
 - **A gun, a bow or a crossbow is in the same gray figure's hands**, from end to end and as large as it gets: aimed, pointed up, held across the chest, held out. A bow and a crossbow are drawn on most cards, since that is how people know them. The arms are stiff, and see-through where they cover the weapon. The second line on the card says what it replaces (`by` in `catalog.json`).
 - **A horse** stands in the horse armor's poses, one of each kind in turn, so neighbors differ.
 - **A horse armor is on a horse of the same solid light gray**, coat, mane and hooves alike (the owner's call, December 24, 2026), which only does what the game's own horses do: stand, walk, run, graze and rear. The whole horse is on the card, as large as it gets.
+- **A bed is on its card alone**, as large as it gets, from the foot end's side so that the blanket and the pillows show.
+- **A shulker box is alone on its card**, as large as it gets, from six angles, and one in six is open so one sees what is inside. There are 800, full of hard edges that weigh a lot, so these pictures are saved at 320 x 256.
+- **A compass or a clock is shown to whoever looks**, its face to the front and never cut, by the same light gray figure, which is cut off wherever that takes it. A dial leans back as one reads it, a lamp or an owl stands. Compasses point a little to the right, clocks show the afternoon (`SHOW`).
 
 **Endless** (the owner's call, December 24, 2026). Under the last armor and trim come new ones, made in the browser: `armor-maker/page/fresh.js` draws a random one that fits the filters and takes its
 picture with `armor-pose.js`, and `endless` in `catalog.js` puts the card there. Up to three workers, only while the end of the list is near, none during a search. A card's link is its seed
-(`#K7QX2.samurai-armor`), so it opens on exactly that one. The fire wands have the same (`wand-maker/page/fresh.js`, `wand-pose.js`, `#K7QX2.dragon-wand`), and so have the headpieces (`headpiece-maker/page/fresh.js`, `head-pose.js`, `#K7QX2.crown-headpiece`), the guns and bows (`weapon-maker/page/fresh.js`, `weapon-pose.js`, `#K7QX2.musket-weapon`) the horse armor (`horse-armor-maker/page/fresh.js`, `horse-pose.js`, `#dragon.jade.flames.812-horse-armor`: there the whole code is the link) and the horses (`horse-maker/page/fresh.js`, `horse-figure.js`, `#<code>-horse`).
+(`#K7QX2.samurai-armor`), so it opens on exactly that one. The fire wands have the same (`wand-maker/page/fresh.js`, `wand-pose.js`, `#K7QX2.dragon-wand`), and so have the headpieces (`headpiece-maker/page/fresh.js`, `head-pose.js`, `#K7QX2.crown-headpiece`), the guns and bows (`weapon-maker/page/fresh.js`, `weapon-pose.js`, `#K7QX2.musket-weapon`), the compasses and clocks (`compass-maker/page/fresh.js`, `clock-pose.js`, `#K7QX2.phone-compass`), the horse armor (`horse-armor-maker/page/fresh.js`, `horse-pose.js`, `#dragon.jade.flames.812-horse-armor`: there the whole code is the link), the shulker boxes (`shulker-maker/page/fresh.js`, `shulker-pose.js`, `#K7QX2.barrel-shulker-box`) and the beds (`bed-maker/page/fresh.js`, `bed-pose.js`, `#royal-K7QX2-bed`: the theme and the seed) and the horses (`horse-maker/page/fresh.js`, `horse-figure.js`, `#<code>-horse`). The totems too: their `fresh.js` is the maker's own worker (`totem-maker/page/worker.js`, `totem-pose.js`, `#<code>.<sample>-totem`).
 
 **The pets' endless part** (`pet-maker/page/fresh.js`, `#fox.red.classic.amber.4.magma-pet`: the pet's own code) has the same poses. Three out of four are in an element. What the filters go by comes from `pet-maker/page/facts.js`;
 the 52 plain pets have theirs in `tags.json`. The pets have a filter of their own, **Elements** (`elements` in `catalog.json`, `&element=` in the address). Any animal can have any element, so no type or element

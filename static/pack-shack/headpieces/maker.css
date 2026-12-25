@@ -297,6 +297,14 @@ html.ps-making,html.ps-making body{height:100vh;height:100dvh;overflow:hidden;ov
 @media (max-width:860px) and (orientation:portrait){
   .am .am-to{order:-1;flex:1 0 100%;min-height:2.5rem}.is-bag .am-bag{grid-template-columns:repeat(2,auto);inset:.5rem .5rem .5rem 10rem}.am-bag div{width:min(5.6rem,24vw,17dvh)}}
 @media (max-height:460px) and (orientation:landscape){.am .am-to{min-height:2.6rem}.is-bag .am-bag{grid-template-columns:repeat(2,auto);inset:.5rem .5rem .5rem 10rem}.am-bag div{width:min(5.6rem,24vw,32dvh)}}
+/* ---- the pictures beside the choices (looks.js), here and in the headpiece and flint and steel makers (.am-pics). They come in softly, and a new one takes the place of the old one ---- */
+.am-look{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit;opacity:0;transition:opacity .25s}.am-look.is-in{opacity:1}.am-look.is-flat{image-rendering:pixelated}
+.am-pics .has-pics .tm-m-pic{width:3rem;height:3rem;overflow:hidden}.am-pics .has-pics .tm-m-one{padding:.2rem .8rem .2rem .3rem}
+.am-pics .tm-steps .tm-menu{padding-left:.4rem}.am-pics .tm-steps .tm-m-pic{width:2.1rem;height:2.1rem;overflow:hidden;border-radius:var(--g-r-cover);background:var(--g-surface)}.am-pics .am-kind .tm-m-pic{display:none}
+.am-pics .tm-seg.has-looks button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;flex:1 1 0;min-width:0;min-height:4.4rem;padding:.3rem .25rem;border-radius:var(--g-r-cover);line-height:1.1}.am-pics .has-looks i{flex:none;width:2.8rem;height:2.8rem;display:grid;place-items:center;font-size:1.35rem}
+@media (max-height:700px),(max-width:860px){.am-pics .has-pics .tm-m-pic{width:2rem;height:2rem}.am-pics .has-pics .tm-m-one{gap:0 .4rem;min-height:2.3rem;padding:.1rem .4rem .1rem .2rem}.am-pics .tm-seg.has-looks button{min-height:3.5rem}.am-pics .has-looks i{width:2.2rem;height:2.2rem}}
+@media (max-width:860px) and (max-height:700px){.am-pics .tm-seg.has-looks button{gap:0;min-height:2.8rem;padding:.1rem;font-size:.75rem}.am-pics .has-looks i{width:1.7rem;height:1.7rem}}
+@media (prefers-reduced-motion:reduce){.am-look{transition:none}}
 
 /* ---- the headpiece maker's own: the rest is the sword maker's (.tm-...), the shield maker's (.sh-...) and the armor maker's (.am-...) ---- */
 .hm-shape{flex:none;display:block;width:2.3rem;height:2.3rem;margin:-.2rem 0;background-repeat:no-repeat}

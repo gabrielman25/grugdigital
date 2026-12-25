@@ -73,13 +73,17 @@ var PAINTING_SLOT = function (id) {   // the game's paintings, by size. The same
    doors: a maker that needs more than one card on its category's page. go: the part of the maker the card opens. has: which things in the pack it counts */
 /* piece: [id, word on its button, brand kit icon, its name in the pack] */
 
+/* the game's sixteen beds, by the color of their wool: 'beds/light_blue'. The 3D bed is only drawn from 1.21.4 on; before that it is the game's own shape with the bed's picture on it */
+var BED_SLOT = function (id) {
+  return /^(white|orange|magenta|light_blue|yellow|lime|pink|gray|light_gray|cyan|purple|blue|brown|green|red|black)$/.test(id) ? { t: ['bed'], by: id.charAt(0).toUpperCase() + id.slice(1).replace('_', ' ') + ' bed, 3D from 1.21.4' } : null;
+};
+
 var CATS = [
-  { id: 'held', slug: 'held-items', name: 'Held items', by: 'swords, tools, totem, spyglass', accent: 'blue', icon: ['sword'], pattern: 'weapon', makers: [
+  { id: 'held', slug: 'held-items', name: 'Held items', by: 'swords, tools, spyglass', accent: 'blue', icon: ['sword'], pattern: 'weapon', makers: [
     // a finished maker. editor: where its built files are (src/minecraft/tool-maker/). editions: what it can make a pack for.
     // Its things are kept by the game item they replace ('tools/diamond_sword'), so a pack can hold several swords: slot, above
     { id: 'tools', slug: 'swords-and-tools', name: 'Swords and tools', act: ['Make a sword', 'or a pickaxe, axe, shovel, mace or hoe'], icon: ['sword', 'pickaxe'], ready: true, pic: ['tools.webp', 1120, 620, 'A bone shovel, a battle axe, a pink crystal sword, a pickaxe and a gold mace'], editor: '/static/pack-shack/tools/', editions: ['java'], slot: TOOL_SLOT, pieces: [
       ['sword', 'Sword', 'sword', 'Sword'], ['pickaxe', 'Pickaxe', 'pickaxe', 'Pickaxe'], ['axe', 'Axe', 'axe', 'Axe'], ['shovel', 'Shovel', 'shovel', 'Shovel'], ['mace', 'Mace', 'sledgehammer', 'Mace'], ['hoe', 'Hoe', 'sprout', 'Hoe']] },
-    { id: 'totem', slug: 'totem', name: 'Totem', icon: ['heart', 'recover'], pieces: [['totem', 'Totem', 'heart', 'Totem']] },
     { id: 'spyglass', slug: 'spyglass', name: 'Spyglass', icon: ['telescope'], pieces: [['spyglass', 'Spyglass', 'telescope', 'Spyglass']] }] },
 
   // a door of its own. Guns, bows and crossbows, all of our own shapes (src/minecraft/weapon-maker/). The game has one bow and one crossbow, so a pack holds one of each: weapons/bow and weapons/crossbow. Right from 1.20 on
@@ -94,6 +98,14 @@ var CATS = [
   // a door of its own too. The game has one flint and steel, so a pack holds one: wands/flint_and_steel. People read "Flint and steel" (the owner's call, December 24, 2026); the code, the ids and the addresses say wand. Right from 1.20 on, and a shape of our own (src/minecraft/wand-maker/)
   { id: 'wand', slug: 'fire-wands', name: 'Flint and steel', by: 'yours replaces Minecraft\'s', accent: 'purple', icon: ['magic_wand'], pattern: 'flame', makers: [
     { id: 'wands', slug: 'wand-maker', name: 'Flint and steel', by: 'yours replaces Minecraft\'s', act: ['Make flint and steel', 'yours replaces Minecraft\'s'], icon: ['magic_wand'], ready: true, pic: ['wands.webp', 1120, 620, 'A candle staff, a dragon claw, a phoenix, a skull with a blue flame and a lotus'], editor: '/static/pack-shack/wands/', editions: ['java'], slot: function (id) { return id === 'flint_and_steel' ? { t: ['wand'], by: 'Flint and steel' } : null; }, pieces: [['wand', 'Flint and steel', 'magic_wand', 'Flint and steel']] }] },
+
+  // totems, compasses and clocks: one door for the two makers, so that the front page keeps its three rows of three. The address stays clocks/
+  // The game has one totem of undying, so a pack holds one: totem/totem (src/minecraft/totem-maker/). It is made of the visitor's own character, which it carries with it. Right from 1.20 on. As a game file it is boxes of our own
+  // The game has one compass and one clock, so a pack holds one of each: compasses/compass, compasses/clock. The recovery compass shares the compass's model.
+  // Right from 1.20.1 on, and shapes of our own, 32 or 64 of them for one that turns (src/minecraft/compass-maker/). In the free pack only, no game files
+  { id: 'clock', slug: 'clocks', name: 'Totems and clocks', act: ['Make a totem', 'or a compass or a clock'], by: 'totems, compasses and clocks', accent: 'teal', icon: ['person_body', 'clock'], pattern: 'spiral', pic: ['totems-and-clocks.webp', 1120, 620, 'A golden idol made of a player, a cuckoo clock and a goldfish bowl with a compass'], makers: [
+    { id: 'totem', slug: 'totem-maker', name: 'Totems', by: 'you, as your own totem', act: ['Make a totem', 'of your own character'], icon: ['person_body'], ready: true, pic: ['totem.webp', 1120, 620, 'A snow globe, a golden idol and a jack in the box, each made of a player'], editor: '/static/pack-shack/totem/', editions: ['java'], slot: function (id) { return id === 'totem' ? { t: ['totem'], by: 'Totem of undying' } : null; }, pieces: [['totem', 'Totem', 'person_body', 'Totem']] },
+    { id: 'compasses', slug: 'compass-and-clock-maker', name: 'Compass and clock', by: 'they turn in 3D', act: ['Make a compass', 'or a clock. They turn in 3D'], icon: ['clock'], ready: true, pic: ['compasses.webp', 1120, 620, 'A phone with a map and an arrow, a goldfish bowl, a cuckoo clock and a small world with a house'], editor: '/static/pack-shack/compasses/', editions: ['java'], slot: function (id) { return id === 'compass' || id === 'clock' ? { t: [id], by: id === 'clock' ? 'Clock' : 'Compass' } : null; }, pieces: [['compass', 'Compass', 'globe', 'Compass'], ['clock', 'Clock', 'clock', 'Clock']] }] },
 
   { id: 'worn', slug: 'worn', name: 'Worn', by: 'armor and the pumpkin view', accent: 'lime', icon: ['armor_chestplate'], pattern: 'metal', makers: [
     // painted armor and armor trims, one editor (src/minecraft/armor-maker/). Its files are right from 1.20 on. Pictures on the game's own shapes, so there are no game files of them
@@ -119,11 +131,13 @@ var CATS = [
     // The wolf armor that goes with one is kept as the wolf armor maker's own thing, wolf-armor/wolf_armor
     { id: 'horse-armor', slug: 'horse-armor', name: 'Horse armor', by: '30 designs, 20 colors', icon: ['chess_knight', 'shield'], ready: true, pic: ['horse-armor.webp', 800, 460, 'A horse in black and orange dragon armor and a horse in gold armor'], editor: '/static/pack-shack/horse-armor/', editions: ['java'], slot: function (id) { return /^(leather|iron|gold|diamond)$/.test(id) ? { t: ['horse-armor'], by: id.charAt(0).toUpperCase() + id.slice(1) + ' horse armor' } : null; }, pieces: [['horse-armor', 'Horse armor', 'chess_knight', 'Horse armor']] }] },
 
-  { id: 'home', slug: 'home', name: 'Home', by: 'paintings, beds, shulker boxes', accent: 'pink', icon: ['house'], pattern: 'tile', makers: [
+  { id: 'home', slug: 'home', name: 'Home', act: ['Make a bed', 'or paintings and shulker boxes'], by: 'beds, paintings and shulker boxes', accent: 'pink', icon: ['house'], pattern: 'tile', pic: ['home.webp', 1120, 620, 'A red and gold bed with a canopy, a framed autumn forest and a gold chest as a shulker box'], makers: [
     // src/minecraft/painting-maker/. Kept by the game's painting they take the place of ('paintings/kebab'), and paintings/back: the one back all of them share
     { id: 'paintings', slug: 'paintings', name: 'Paintings', by: 'your pictures in your own frames', act: ['Make a painting', 'your own pictures, in your own frames'], icon: ['image'], ready: true, pic: ['paintings.webp', 1120, 620, 'A framed laundromat, a framed orc and a framed autumn forest'], editor: '/static/pack-shack/paintings/', editions: ['java'], slot: PAINTING_SLOT, pieces: [['painting', 'Painting', 'image', 'Painting'], ['back', 'Back and sides', 'image', 'Back and sides']] },
-    { id: 'beds', slug: 'beds', name: 'Beds', icon: ['moon'], pieces: ['Red', 'Blue', 'White', 'Black'].map(function (c) { return [c.toLowerCase(), c, 'moon', c + ' bed']; }) },
-    { id: 'shulkers', slug: 'shulker-boxes', name: 'Shulker boxes', icon: ['box'], pieces: ['Purple', 'Red', 'White', 'Black'].map(function (c) { return [c.toLowerCase(), c, 'box', c + ' shulker box']; }) }] },
+    // src/minecraft/bed-maker/. Kept by the game's bed they take the place of. Right from 1.20.1 on. A shape of our own, but free pack only for now, so not in GAME_FILES
+    { id: 'beds', slug: 'beds', name: 'Beds', by: 'your own 3D beds', act: ['Make a bed', 'your own, in 3D'], icon: ['moon'], ready: true, pic: ['beds.webp', 1120, 620, 'A green bed with a teal and gold blanket, a sailor bed with an anchor and a pink candy bed'], editor: '/static/pack-shack/beds/', editions: ['java'], slot: BED_SLOT, pieces: [['bed', 'Bed', 'moon', 'Bed']] },
+    // painted shulker boxes (src/minecraft/shulker-maker/). The game has seventeen, and a pack holds one set of them: shulkers/shulker_box. Right from 1.20 on. Pictures on the game's own shape, so there are no game files of them
+    { id: 'shulkers', slug: 'shulker-boxes', name: 'Shulker boxes', by: 'chests, barrels, cakes, radios', act: ['Make a shulker box', 'chests, barrels, cakes, radios'], icon: ['box'], ready: true, pic: ['shulkers.webp', 1120, 620, 'Shulker boxes made to look like a treasure chest, a cake, a radio, a present and a barrel'], editor: '/static/pack-shack/shulkers/', editions: ['java'], slot: function (id) { return id === 'shulker_box' ? { t: ['shulker'], by: 'All 17 shulker boxes' } : null; }, pieces: [['shulker', 'Shulker boxes', 'box', 'Shulker boxes']] }] },
 
   { id: 'sound', slug: 'sound', name: 'Sound', by: 'music discs and game sounds', accent: 'pink', icon: ['note_double'], pattern: 'wave', makers: [
     { id: 'discs', slug: 'music-discs', name: 'Music discs', icon: ['note'], sound: true, pieces: [1, 2, 3, 4].map(function (n) { return ['disc-' + n, 'Disc ' + n, 'note', 'Music disc ' + n]; }) },

@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Pack Shack's totem maker. See README.md.",
+  "scripts": { "build": "node build.mjs", "check": "node checks.mjs" },
+  "devDependencies": { "esbuild": "0.28.2", "fflate": "0.8.4" }
+}

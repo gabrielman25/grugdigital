@@ -25,7 +25,7 @@ export function headpieces(host) {
     };
   };
   const low = T => [pill('Side', 'tm-views', [['Front', false], ['Back', true]].map(([n, b]) => btn('', () => { behind = b; T.draw(); host.turn(b); }, { ...on(behind === b), 'data-f': 'side' + n }, n)))];
-  return thing(host, { cls: 'is-headpiece', key: 'grug.flow.headpiece.v1', slot: 'headpieces/' + KEY, src: SRC, field: 'headpiece', rough: true, yaw: -28, clean, ready, rolled, sig, nameOf, settings, styles: Object.keys(STYLES), kinds: FAMILIES, kindOf: id => FORMS[STYLES[id].params.form].family, first: 'emeralddragon',   // the face shows between its jaws
+  return thing(host, { cls: 'is-headpiece', key: 'grug.flow.headpiece.v1', slot: 'headpieces/' + KEY, src: SRC, field: 'headpiece', rough: true, yaw: -28, clean, ready, rolled, sig, nameOf, settings, styles: Object.keys(STYLES), kinds: FAMILIES, kin: p => FORMS[p.form].family, kindOf: id => FORMS[STYLES[id].params.form].family, first: 'emeralddragon',   // the face shows between its jaws
    
     of: { ...OF, emblemPlace: { ...OF.emblemPlace, name: 'Place' } }, dye: ['emblemColor'], said: say, tint: (id, v) => id === 'emblemColor' ? COLORS[v] : css(swatch(id, v)), values: (id, p) => has(id, p), same: (a, b) => a.form === b.form, tabs, low, open: () => { behind = false; host.turn(false); } });
 }

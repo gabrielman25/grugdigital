@@ -21,13 +21,14 @@ export function pets(host) {
   const { root, $, page, choices } = bench('', { tab: () => tab, draw: () => draw(), back: () => host.back(), next: () => { save(); host.next(); } });
   const step = () => { was.push(now()); if (was.length > 40) was.shift(); }, act = f => () => { step(); f(); draw(); };
   const set = o => { pet = W.resolve({ animal: pet.animal, size: pet.size, seed: pet.seed, color: pet.color, pattern: pet.pattern, eyes: pet.eyes, state: pet.state, element: pet.element, ...o }); last[pet.animal] = pet.code; };
-  const first = (a, size = pet.size) => W.resolve(last[a.id] ? { ...W.resolve(last[a.id]), code: '', size } : { animal: a.id, color: a.colors[0].id, pattern: a.patterns[0].id, seed: 21, size });
+  const first = (a, size = pet.size) => W.resolve(last[a.id] ? { ...W.resolve(last[a.id]), code: '', size, element: pet.element } : { animal: a.id, color: a.colors[0].id, pattern: a.patterns[0].id, seed: 21, size, element: pet.element });   // another animal keeps the element
   const seg = (L, at, pick) => el('div', { class: 'tm-seg' }, ...L.map(x => btn('', act(() => pick(x.id)), { ...on(x.id === at), 'data-f': 's' + x.id }, x.name)));
   const dots = (L, at, pick, of = '') => el('div', { class: 'tm-colors' }, ...L.map(c => btn('tm-color', act(() => pick(c.id)), { ...on(c.id === at), title: c.name, 'aria-label': c.name, 'data-f': 'c' + of + c.id, style: `background:${c.swatch.length > 1 ? `linear-gradient(90deg,${c.swatch[0]} 50%,${c.swatch[1]} 50%)` : c.swatch[0]}` })));
   const tile = (name, pressed, go, L, key) => btn('tm-design', go, { ...on(pressed), 'data-f': key }, el('i', {}, photo(L, { yaw: 38, pitch: 16, scale: 4.7, x: -4, y: 3 }, 128, 128)), el('span', {}, name));
   const PANELS = {
     Animal: () => [el('div', { class: 'tm-designs' }, ...LIST.map(a => tile(a.name, a.id === pet.animal, act(() => { pet = first(a); last[a.id] = pet.code; }), tex(a.id === pet.animal ? W.resolve({ code: pet.code, size: 16 }) : first(a, 16)), a.id)))],
-    Colors: () => { const a = animal(pet.animal); return [row('Color', dots(a.colors, pet.color, id => set({ color: id, eyes: undefined }))), row('Pattern', seg(a.patterns, pet.pattern, id => set({ pattern: id }))), ...(pet.size === 16 && pet.state === 'living' ? [row('Eyes', dots(a.eyes, pet.eyes, id => set({ eyes: id }), 'eyes'))] : []), row('Kind', seg(W.states.map(s => ({ id: s, name: s[0].toUpperCase() + s.slice(1) })), pet.state, id => set({ state: id })))]; },
+    Element: () => [el('div', { class: 'tm-designs' }, ...[{ id: 'none', name: 'None' }, ...W.elements].map(e => tile(e.name, e.id === (pet.element || 'none'), act(() => set({ element: e.id })), tex(W.resolve({ animal: pet.animal, seed: pet.seed, color: pet.color, pattern: pet.pattern, eyes: pet.eyes, state: pet.state, size: 16, element: e.id })), 'e' + e.id)))],
+    Colors: () => { const a = animal(pet.animal); return [row('Color', dots(a.colors, pet.color, id => set({ color: id, eyes: undefined }))), row('Pattern', seg(a.patterns, pet.pattern, id => set({ pattern: id }))), ...(pet.size === 16 && pet.state === 'living' && !pet.element ? [row('Eyes', dots(a.eyes, pet.eyes, id => set({ eyes: id }), 'eyes'))] : []), row('Kind', seg(W.states.map(s => ({ id: s, name: s[0].toUpperCase() + s.slice(1) })), pet.state, id => set({ state: id })))]; },
     // one of each kind, as in the game's one collar picture
     Clothes: () => GROUPS.map(g => row(g.name, el('div', { class: 'tm-seg' }, ...g.items.map(w => btn('', act(() => { wear = Object.values(IN.dye.worn(wear.filter(x => !g.items.some(i => i.id === x)).concat(wear.includes(w.id) ? [] : w.id))); }), { ...on(wear.includes(w.id)), 'data-f': 'w' + w.id }, w.name)))))
   };
@@ -41,7 +42,7 @@ export function pets(host) {
       choices(PANELS[tab]());
     });
   }
-  function random() { const a = any(LIST.filter(x => x.id !== pet.animal)); pet = W.resolve({ animal: a.id, size: pet.size, seed: newSeed() }); last[a.id] = pet.code; wear = Object.values(IN.dye.worn(Math.random() < .3 ? ['collar'] : GROUPS.filter(g => Math.random() < .45).map(g => any(g.items).id))); delete page.pages.Animal; }
+  function random() { const a = any(LIST.filter(x => x.id !== pet.animal)); pet = W.resolve({ animal: a.id, size: pet.size, seed: newSeed(), element: Math.random() < .5 ? any(W.elements).id : 'none' }); last[a.id] = pet.code; wear = Object.values(IN.dye.worn(Math.random() < .3 ? ['collar'] : GROUPS.filter(g => Math.random() < .45).map(g => any(g.items).id))); delete page.pages.Animal; delete page.pages.Element; }
 
   /* ---- My pack ---- */
   function save() {

@@ -12,12 +12,12 @@ for i in 1 2 3; do PART=$i/3 node checks.mjs & done; wait         # every finish
 
 | Part | What it is |
 | --- | --- |
-| `gen/` | The generator: settings and a seed in, the game's model and pictures out. **An unchanged copy of the armor chat's `gen/`: never edit it here.** Copied December 24, 2026, from its `wand-maker-handover.zip` (sha256 `417af2b7...`). `gen/check.mjs` and `gen/fires.js` are the ones that watch over the fire. |
+| `gen/` | The generator: settings and a seed in, the game's model and pictures out. **An unchanged copy of the armor chat's `gen/`: never edit it here.** Copied December 24, 2026, from the second `wand-maker-handover.zip` (sha256 `70e64a4a...`). `gen/check.mjs` and `gen/fires.js` are the ones that watch over the fire. |
 | `people/` | The eight players who hold it, from the same zip. |
 | `page/items.js` | What a wand in My pack is made of. `clean()` lets only known settings through: the pack is kept in the browser, where anything can change it. |
 | `page/packs.js`, `worker.js` | The files a pack gets, made off the page's thread. `../pack-files.js` finishes the pack. |
 | `page/maker.js`, `maker.css`, `rules.js` | The editor, on one still screen as the shield maker's. It borrows the drop-down, the skin and the pager from `../tool-maker/page/` and `../shield-maker/page/`, and their styles: after a change to one of those, run this build too. |
-| `page/viewer.js`, `views.js` | The big view, the wand chat's own, straight on WebGL2 (no three.js), and the same views as flat pictures for places without a graphics card. |
+| `page/viewer.js`, `views.js` | The big view, the wand chat's own, straight on WebGL2 (no three.js), and the same views as flat pictures for places without a graphics card. `bit()` draws the small pictures beside the choices (`../armor-maker/page/looks.js`). |
 | `page/fresh.js`, `facts.js` | The endless part of the catalog, and what the filters know. See `../catalog/README.md`. |
 | `page/links.js` | Links to one exact wand. See below. |
 

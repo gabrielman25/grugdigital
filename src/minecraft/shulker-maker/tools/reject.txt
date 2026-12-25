@@ -1,0 +1,7 @@
+# type seed, one to a line
+drum DRUM13
+drum DRUM34
+drum DRUM3
+holiday HOLIDA19
+beast BEAST26
+toybox TOYBOX18

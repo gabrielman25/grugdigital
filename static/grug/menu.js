@@ -21,14 +21,21 @@
     { name: 'Pack Shack', icon: 'shop', accent: 'orange', small: '/pack-shack/', links: [
       // makers: src/brand/makers.py
       ['Pets', '/pack-shack/animals/pets/', '/static/pack-shack/pics/makers/pets.webp'],
-      ['Swords and tools', '/pack-shack/held-items/swords-and-tools/', '/static/pack-shack/pics/makers/swords-and-tools.webp'],
-      ['Shields', '/pack-shack/shields/shield-maker/', '/static/pack-shack/pics/makers/shields.webp'],
-      ['Armor', '/pack-shack/worn/armor/', '/static/pack-shack/pics/makers/armor.webp'],
-      ['Headpieces', '/pack-shack/headpieces/headpiece-maker/', '/static/pack-shack/pics/makers/headpieces.webp'],
-      ['Flint and steel', '/pack-shack/fire-wands/wand-maker/', '/static/pack-shack/pics/makers/flint-and-steel.webp'],
+      ['Horses', '/pack-shack/animals/horses/', '/static/pack-shack/pics/makers/horses.webp'],
       ['Wolf armor', '/pack-shack/animals/wolf-armor/', '/static/pack-shack/pics/makers/wolf-armor.webp'],
       ['Horse armor', '/pack-shack/animals/horse-armor/', '/static/pack-shack/pics/makers/horse-armor.webp'],
-      ['Paintings', '/pack-shack/home/paintings/', '/static/pack-shack/pics/makers/paintings.webp']
+      ['Swords and tools', '/pack-shack/held-items/swords-and-tools/', '/static/pack-shack/pics/makers/swords-and-tools.webp'],
+      ['Guns and bows', '/pack-shack/guns-and-bows/weapon-maker/', '/static/pack-shack/pics/makers/guns-and-bows.webp'],
+      ['Shields', '/pack-shack/shields/shield-maker/', '/static/pack-shack/pics/makers/shields.webp'],
+      ['Flint and steel', '/pack-shack/fire-wands/wand-maker/', '/static/pack-shack/pics/makers/flint-and-steel.webp'],
+      ['Compass and clock', '/pack-shack/clocks/compass-and-clock-maker/', '/static/pack-shack/pics/makers/compass-and-clock.webp'],
+      ['Totems', '/pack-shack/clocks/totem-maker/', '/static/pack-shack/pics/makers/totems.webp'],
+      ['Armor', '/pack-shack/worn/armor/', '/static/pack-shack/pics/makers/armor.webp'],
+      ['Headpieces', '/pack-shack/headpieces/headpiece-maker/', '/static/pack-shack/pics/makers/headpieces.webp'],
+      ['Paintings', '/pack-shack/home/paintings/', '/static/pack-shack/pics/makers/paintings.webp'],
+      ['Shulker boxes', '/pack-shack/home/shulker-boxes/', '/static/pack-shack/pics/makers/shulker-boxes.webp'],
+      ['Beds', '/pack-shack/home/beds/', '/static/pack-shack/pics/makers/beds.webp'],
+      ['Papercraft', '/papercraft/', '/static/pack-shack/pics/makers/papercraft.webp']
       // /makers
     ] },
     { name: 'Minecraft skins', icon: 'cube', accent: 'lime', links: [

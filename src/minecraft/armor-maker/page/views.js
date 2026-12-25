@@ -1,0 +1,9 @@
+// One part of somebody in armor, close by: the small picture beside a choice. After the armor chat's own page/gen.js. The body is the light gray one of the cards (../../catalog/body.js).
+import { swatch } from '../gen/index.js'; import { draw, wear } from '../gen/view3d.js'; import { clean, toMake } from './items.js'; import { worn } from './packs.js'; import { BODY } from '../../catalog/body.js';
+const BARE = { w: 64, h: 64, px: new Uint8Array(64 * 64 * 4) }; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (y < 16 ? x < 32 : y < 32 || y >= 48 && x >= 16 && x < 48) BARE.px.set([...BODY, 255], (y * 64 + x) * 4);   // the skin itself, and nothing over it
+/* where to look: cx, cy and half, the middle and half the height of the view in the game's units. only: what is worn. bare: these parts and no body */
+const SHOTS = { bust: { cy: .6, half: 9.6 }, head: { cy: -4.2, half: 6.6, only: ['helmet'] }, torso: { cy: 5.8, half: 7, yaw: -14, only: ['chestplate'] }, hem: { cy: 8, half: 6.4, only: ['chestplate'], bare: ['body'] }, shoulder: { cx: -3.9, cy: 4, half: 5.2, yaw: -48, only: ['chestplate'] }, hands: { cx: -3.9, cy: 9.6, half: 4.2, yaw: -48, only: ['chestplate'] }, belt: { cy: 10, half: 4.4, yaw: -14, only: ['leggings'] }, legs: { cy: 16.6, half: 6.4, yaw: -24, only: ['leggings'] }, boots: { cy: 20.6, half: 4.8, only: ['boots'] } };
+/* m: { look: one of SHOTS, armor } or { look, trim, color } */
+export function look(m) { const { cx = 0, cy, half, yaw = -28, only, bare } = SHOTS[m.look], S = 80; return draw(S, S, wear(bare ? null : BARE, [worn(m, only)], only ? { pieces: only, boxes: bare } : {}), { yaw, pitch: 8, fov: 12, dist: half / Math.tan(6 * Math.PI / 180), cx, cy, ss: 2 }); }
+/* m: { flat: an armor, under }: its material and pattern, or what lies under it */
+export const flat = m => swatch(toMake(clean(m.flat)), m.under);

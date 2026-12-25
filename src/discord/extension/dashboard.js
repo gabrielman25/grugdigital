@@ -242,7 +242,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
     var max = Math.max.apply(null, rows.map(function (r) { return r[1]; })) || 1, total = opt.total || 0;
     return '<div class="bars' + (opt.cls ? ' ' + opt.cls : '') + '">' + rows.slice(0, opt.max || 10).map(function (r, i) {
       var label = r[2] ? '<a href="' + esc(r[2]) + '" target="_blank" rel="noopener">' + esc(r[0]) + '</a>' : esc(r[0]);
-      var colour = opt.ramp ? ' data-c="' + opt.ramp[i % opt.ramp.length] + '"' : '';
+      var colour = opt.ramp ? ' data-c="' + opt.ramp[Math.min(i, opt.ramp.length - 1)] + '"' : '';
       return '<div class="bar" data-tip="' + esc(r[0] + ': ' + r[1] + (total ? ' (' + pct(r[1], total) + ')' : '')) + '"><span class="l">' + label + '</span>' +
         '<span><span class="t" style="display:block;width:' + Math.max(1, r[1] / max * 100) + '%"' + colour + '></span></span>' +
         '<span class="n">' + r[1] + (opt.showPct && total ? ' · ' + pct(r[1], total) : '') + '</span></div>';
@@ -304,10 +304,10 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
     var top = function (L, f) { return bars(count(L, f).map(function (r) { return [w(r[0]), r[1]]; }), { total: L.length, showPct: true, max: 12 }); };
     var sub = function (t) { return '<h2 style="margin-top:1rem">' + t + '</h2>'; };
     if (!n) return card('What people pick', 'skin converter', '<div class="empty">Nothing yet</div>', ' w12');
-    var NAMES = [['skin', 'Made a skin'], ['pet', 'Wolf'], ['wolf-armor', 'Wolf armor'], ['cat', 'Cat'], ['sword', 'Sword or tool'], ['shield', 'Shield'], ['armor', 'Armor'], ['headpiece', 'Headpiece'], ['flint-and-steel', 'Flint and steel'], ['finish', 'Finish']];
+    var NAMES = [['skin', 'Made a skin'], ['pet', 'Wolf'], ['wolf-armor', 'Wolf armor'], ['cat', 'Cat'], ['horse', 'Horse'], ['horse-armor', 'Horse armor'], ['sword', 'Sword or tool'], ['shield', 'Shield'], ['armor', 'Armor'], ['headpiece', 'Headpiece'], ['flint-and-steel', 'Flint and steel'], ['guns-and-bows', 'Guns and bows'], ['finish', 'Finish']];
     var stops = NAMES.slice(0, -1).map(function (s) { return [s[1], K.filter(function (p) { return p.steps[p.steps.length - 1] === s[0]; }).length]; });
     var made = function (k) { return K.filter(function (p) { return p[k] && p[k] !== 'skip'; }); }, skipped = function (k) { return K.filter(function (p) { return p[k] === 'skip'; }).length; };
-    var heads = K.filter(function (p) { return p.head; }), pet = made('pet'), sword = made('sword'), shield = made('shield'), armor = made('armor'), plate = made('wolf-armor'), cat = made('cat'), headpiece = made('headpiece'), flint = made('flint-and-steel'), of = function (L, k) { return plural(L.length, 'made').replace('mades', 'made') + ', ' + skipped(k) + ' skipped'; };
+    var heads = K.filter(function (p) { return p.head; }), pet = made('pet'), sword = made('sword'), shield = made('shield'), armor = made('armor'), plate = made('wolf-armor'), cat = made('cat'), horse = made('horse'), bard = made('horse-armor'), headpiece = made('headpiece'), flint = made('flint-and-steel'), guns = made('guns-and-bows'), of = function (L, k) { return plural(L.length, 'made').replace('mades', 'made') + ', ' + skipped(k) + ' skipped'; };
     var g = function (k, f) { return function (p) { return p[k][f]; }; }, hd = function (f) { return function (p) { return (p.head[f] || [])[0]; }; };
     var how = { hand: 'By hand', random: 'Random', mixed: 'Random, then changed', came: 'Left as it came' }, byHow = function (L, f) { return bars(count(L, f).map(function (r) { return [how[r[0]] || r[0], r[1]]; }), { total: L.length, showPct: true }); };
     // the parts of the head, one card a list; the smaller ones share a card. A note from before a part existed doesn't count for it
@@ -317,9 +317,9 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
     var ways = [['A part by hand', any('hand')], ['A ready-made head', any('head')], ['Random', any('random')]].filter(function (r) { return r[1]; });
     var touched = Object.keys(FN).map(function (f) { return [FN[f], heads.filter(function (p) { return p.head[f] && p.head[f][1] === 'hand'; }).length]; }).concat([['Skin tone', heads.filter(function (p) { return p.head.tone === 'changed'; }).length]]).filter(function (r) { return r[1]; }).sort(function (a, b) { return b[1] - a[1]; });
     var got = [['Skin, 8x', 'skin8'], ['Skin, 16x', 'skin16'], ['Pack', 'pack']].map(function (d) { return [d[0], K.filter(function (p) { return p.dl[d[1]]; }).length]; });
-    var asked = K.filter(function (p) { return p.want; }), yes = ['wolf', 'cat', 'sword', 'shield', 'armor', 'headpiece', 'wand'].map(function (id) { return [id === 'wand' ? 'Flint and steel' : id === 'sword' ? 'Sword and tools' : w(id), asked.filter(function (p) { return Object.keys(p.want).some(function (q) { return p.want[q].indexOf(id) >= 0; }); }).length]; });
-    return card('What they said yes to', 'when the character asked', bars(yes, { total: asked.length, showPct: true })) + card('How far they got', 'skin converter, ' + plural(n, 'person').replace('persons', 'people'), bars(NAMES.map(function (s) { return [s[1], has(s[0])]; }), { total: n, showPct: true, ramp: ['#84b9f3', '#6aabf0', '#519ced', '#4294ed', '#338ced', '#2b7edd', '#2370cd', '#1d64bd', '#1757ac', '#124a96'] }) + sub('Downloaded') + bars(got, { total: n, showPct: true })) +
-      card('Where they stopped', '', bars(stops, { total: n, showPct: true }) + sub('Came from itch.io') + bars(count(K, function (p) { return p.from; }).map(function (r) { return [r[0] === 'itch' ? 'itch.io' : 'Somewhere else', r[1]]; }), { total: n, showPct: true })) +
+    var asked = K.filter(function (p) { return p.want; }), yes = ['wolf', 'cat', 'horse', 'sword', 'shield', 'armor', 'headpiece', 'wand', 'bow'].map(function (id) { return [id === 'wand' ? 'Flint and steel' : id === 'bow' ? 'Guns and bows' : id === 'sword' ? 'Sword and tools' : w(id), asked.filter(function (p) { return Object.keys(p.want).some(function (q) { return p.want[q].indexOf(id) >= 0; }); }).length]; });
+    return card('What they said yes to', 'when the character asked', bars(yes, { total: asked.length, showPct: true, max: 30 })) + card('How far they got', 'skin converter, ' + plural(n, 'person').replace('persons', 'people'), bars(NAMES.map(function (s) { return [s[1], has(s[0])]; }), { total: n, showPct: true, max: 30, ramp: ['#84b9f3', '#6aabf0', '#519ced', '#4294ed', '#338ced', '#2b7edd', '#2370cd', '#1d64bd', '#1757ac', '#124a96'] }) + sub('Downloaded') + bars(got, { total: n, showPct: true })) +
+      card('Where they stopped', '', bars(stops, { total: n, showPct: true, max: 30 }) + sub('Came from itch.io') + bars(count(K, function (p) { return p.from; }).map(function (r) { return [r[0] === 'itch' ? 'itch.io' : 'Somewhere else', r[1]]; }), { total: n, showPct: true })) +
       card('Arms', '', top(K.filter(function (p) { return p.arms; }), function (p) { return p.arms; }) + sub('Size') + bars(count(K.filter(function (p) { return p.res; }), function (p) { return p.res === 128 ? '16x' : '8x'; }), { total: heads.length, showPct: true }) + sub('How they made the head') + bars(ways, { total: heads.length, showPct: true })) +
       card('Changed by hand', 'on the head', bars(touched, { total: heads.length, showPct: true, max: 15 })) +
       FACE.map(function (l) { return card(FN[l[0]], '', l.map(function (f, i) { return (i ? sub(FN[f]) : '') + top(heads.filter(hd(f)), hd(f)); }).join('')); }).join('') +
@@ -327,6 +327,8 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
       card('Pet clothes', '', top(pet, g('pet', 'wear')) + sub('How') + byHow(pet, g('pet', 'how'))) +
       card('Wolf armor', of(plate, 'wolf-armor'), top(plate, g('wolf-armor', 'design')) + sub('Color') + top(plate, g('wolf-armor', 'color')) + sub('How') + byHow(plate, g('wolf-armor', 'how'))) +
       card('Cats', of(cat, 'cat'), top(cat, g('cat', 'pattern')) + sub('Color') + top(cat, g('cat', 'color')) + sub('Collar') + top(cat, g('cat', 'collar'))) +
+      card('Horses', of(horse, 'horse'), top(horse, g('horse', 'color')) + sub('Pattern') + top(horse, g('horse', 'pattern')) + sub('How') + byHow(horse, g('horse', 'how'))) +
+      card('Horse armor', of(bard, 'horse-armor'), top(bard, g('horse-armor', 'design')) + sub('Color') + top(bard, g('horse-armor', 'color')) + sub('How') + byHow(bard, g('horse-armor', 'how'))) +
       card('Swords and tools', of(sword, 'sword'), top(sword, g('sword', 'design')) + sub('Kind') + top(sword, g('sword', 'kind')) + sub('How') + byHow(sword, g('sword', 'how'))) +
       card('Blade', '', top(sword, g('sword', 'blade')) + sub('Metal') + top(sword, g('sword', 'metal')) + sub('Effect') + top(sword, g('sword', 'effect'))) +
       card('Shields', of(shield, 'shield'), top(shield, g('shield', 'design')) + sub('Kind') + top(shield, g('shield', 'family')) + sub('How') + byHow(shield, g('shield', 'how'))) +
@@ -334,7 +336,8 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
       card('Armor', of(armor, 'armor'), top(armor, g('armor', 'design')) + sub('Helmet') + top(armor, g('armor', 'helmet')) + sub('How') + byHow(armor, g('armor', 'how'))) +
       card('Armor colors', '', top(armor, g('armor', 'color')) + sub('Material') + top(armor, g('armor', 'material')) + sub('Trim') + top(armor, function (p) { return p.armor.trim || 'none'; })) +
       card('Headpieces', of(headpiece, 'headpiece'), top(headpiece, g('headpiece', 'design')) + sub('Shape') + top(headpiece, g('headpiece', 'shape')) + sub('How') + byHow(headpiece, g('headpiece', 'how'))) +
-      card('Flint and steel', of(flint, 'flint-and-steel'), top(flint, g('flint-and-steel', 'design')) + sub('Shape') + top(flint, g('flint-and-steel', 'shape')) + sub('Fire') + top(flint, g('flint-and-steel', 'fire')));
+      card('Flint and steel', of(flint, 'flint-and-steel'), top(flint, g('flint-and-steel', 'design')) + sub('Shape') + top(flint, g('flint-and-steel', 'shape')) + sub('Fire') + top(flint, g('flint-and-steel', 'fire'))) +
+      card('Guns and bows', of(guns, 'guns-and-bows'), top(guns, g('guns-and-bows', 'design')) + sub('Shape') + top(guns, g('guns-and-bows', 'shape')) + sub('How') + byHow(guns, g('guns-and-bows', 'how')));
   }
 
   function draw() {

@@ -11,8 +11,9 @@
 <link rel="stylesheet" href="maker.css">
 <script src="/static/grug/grug.js" defer></script>
 <script src="maker.js" defer></script>
+<script>addEventListener('click', e => { const b = e.target.closest?.('#dice,#get,#face'); if (b && !b.onclick) window.early = b.id; }, true);</script>
 </head>
-<body class="g-root is-first" data-g-theme="light" data-g-accent="lime">
+<body class="g-root is-first is-busy" data-g-theme="light" data-g-accent="lime">
 <header class="bar">
   <a class="home" href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
   <a class="back" href="../#search-cartoony">Asset studio</a>
@@ -25,12 +26,13 @@
   <section class="view" id="view" aria-label="Character">
     <button class="round" id="face" type="button" title="Face: Neutral" aria-label="Face: Neutral"><i data-g-icon="eye"></i></button>
     <div class="moves" id="moves" role="group" aria-label="Moves"></div>
+    <div class="flat"><div id="still"></div><p>Your browser can’t show 3D. Your picks and the download still work.</p></div>
     <p class="note" id="note" role="status"></p>
     <div class="busy" role="status" aria-label="Making the character"><i></i></div>
   </section>
   <section class="shelf">
-    <div class="tabs" id="tabs" role="tablist" aria-label="Shelves"></div>
-    <div class="scroll"><div class="grid" id="grid" role="tabpanel"></div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Shelves"><i class="wait"></i><i class="wait"></i><i class="wait"></i><i class="wait"></i><i class="wait"></i><i class="wait"></i><i class="wait"></i><i class="wait"></i><i class="wait"></i><i class="wait"></i><i class="wait"></i><i class="wait"></i><i class="wait"></i><i class="wait"></i></div>
+    <div class="scroll"><div class="grid" id="grid" role="tabpanel"><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i></div>
       <p class="by">Base body: Marshmallow Cheep by MissRockyqo, used with permission</p></div>
   </section>
 </main>

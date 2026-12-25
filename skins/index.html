@@ -68,7 +68,7 @@
      Then the character gets its things, part by part (the owner's call, December 24, 2026): "Give them a pet, sword and armor" slides the converter away to the left, and the character asks three questions over the
      same land, on the same page: which animals, which gear, what for the home. Only what is picked becomes a part, one after the other; at the end the skin and the pack are downloaded.
      WAY and go() are here, the questions and the parts themselves in kit/ (loaded when the last converter screen shows, so a first visit is as light as before; each part's own files only once it is picked).
-     The address becomes ?step=animals, ?step=wolf ... ?step=finish: Back, Forward, a reload and a shared link all work. A part to come has its line in WAY already, with 'off' at its end: until that word
+     The address becomes ?step=animals, ?step=pet (the wolf) ... ?step=finish: Back, Forward, a reload and a shared link all work. A part to come has its line in WAY already, with 'off' at its end: until that word
      is gone nobody meets it. What else it needs is in src/minecraft/flow/README.md.
 
      The skin goes along to Pack Shack: keep() saves the finished file in this browser, localStorage 'grug.myskin.v1' =
@@ -875,9 +875,9 @@ $('back').onclick=function(){history.back();setTimeout(function(){if(more.on){hi
    step back goes back in it, or, on a page that was opened at a later part, just shows the earlier one. way: the parts that are in the history now. */
 var KITS=null,WAY=[   // each part: its name here, the word on the bar, ?step=, its icon, and `off` while it isn't ready: then it is nowhere on the page. Taking `off` away, and its part in kit/kit.js (ASK, TEAMS, PART), puts it in
   ['skin','Skin','','person'],['totem','Totem','totem','trophy','off'],['paper','Papercraft','papercraft','pencil','off'],
-  ['animals','Animals','animals','paw_print'],['pet','Wolf','pet','dog'],['plate','Wolf armor','wolf-armor','bone'],['cat','Cat','cat','cat'],['horse','Horse','horse','chess_knight','off'],['barding','Horse armor','horse-armor','chess_knight','off'],
+  ['animals','Animals','animals','paw_print'],['pet','Wolf','pet','dog'],['plate','Wolf armor','wolf-armor','bone'],['cat','Cat','cat','cat'],['horse','Horse','horse','chess_knight'],['barding','Horse armor','horse-armor','armor_chestplate'],
   ['gear','Gear','gear','swords'],['sword','Sword','sword','sword'],['shield','Shield','shield','shield'],['armor','Armor','armor','armor_chestplate'],['headpiece','Headpiece','headpiece','armor_helmet'],['wand','Flint and steel','flint-and-steel','fire'],
-  ['bow','Bow','bow','sword','off'],['gun','Guns','guns','sword','off'],['clock','Clock and compass','clock','clock','off'],
+  ['bow','Guns and bows','guns-and-bows','bow_and_arrow'],['clock','Clock and compass','clock','clock','off'],
   ['home','Home','home','house'],['painting','Painting','painting','image'],['bed','Bed','bed','moon','off'],['shulker','Shulker box','shulker-box','box','off'],['kit','Finish','finish','checkmark']].filter(function(w){return w[4]!=='off';});
 var PARTS=WAY.map(function(w){return w[0];}),STEP={};
 window.GRUG_STEPS=WAY.map(function(w){return w[2];});   // for picks.js
@@ -911,7 +911,7 @@ function go(p){
   show(p);
 }
 function show(p,quick){
-  if(p===part)return;var to=PARTS.indexOf(p),side=to>PARTS.indexOf(part)?-1:1,D=document.querySelector('.deck'),S=$('strip'),was=part,here;part=p;B.dataset.part=p;pick('step',STEP[p]);clearTimeout(show.t);if(view&&p==='skin')view.renderPaused=false;
+  if(p===part)return;var to=PARTS.indexOf(p),side=to>PARTS.indexOf(part)?-1:1,D=document.querySelector('.deck'),S=$('strip'),was=part,here;if(was!=='skin'&&window.GrugKit)GrugKit.leave(was);part=p;B.dataset.part=p;pick('step',STEP[p]);clearTimeout(show.t);if(view&&p==='skin')view.renderPaused=false;
   if(!quick)land().go(was,p,p==='skin'?null:new Promise(function(ok,no){here=[ok,no];}),-side);   // the character stays where it stands and the land is seen from the new place; the panels swipe
   if(more.on)more(false,true);if(quick)D.classList.add('now');S.classList.add('sw');S.inert=p!=='skin';B.classList.toggle('is-off',p!=='skin');
   PARTS.slice(1).forEach(function(n){var x=$('p-'+n);x.inert=n!==p;x.classList.toggle('is-on',n===p);x.classList.toggle('is-past',PARTS.indexOf(n)<to);});
@@ -926,7 +926,7 @@ $('go').addEventListener('click',function(e){
 
 place(false);
 var u=(new URLSearchParams(location.search).get('u')||'').trim().slice(0,200),O=history.state||{},there=!u&&!!O.more,   // there: back from a page they opened down there
-    first=new URLSearchParams(location.search).get('step'),begun=false;first=PARTS.filter(function(p){return p!=='skin'&&(STEP[p]===first||p===first);})[0];   // or the part's own name: ?step=pet was the wolf's word at first
+    first=new URLSearchParams(location.search).get('step'),begun=false;first=PARTS.filter(function(p){return p!=='skin'&&STEP[p]===first;})[0];
 function begin(){if(begun)return;begun=true;if(u){$('ask').u.value=u;make(player(u));}else if(window.GrugMade)back(GrugMade);else home();}
 // a skin made with the Chrome extension, opened here from it: straight to the catalog, as it was. One that can't be read: just the converter
 function back(m){

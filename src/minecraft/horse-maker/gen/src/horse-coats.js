@@ -186,7 +186,7 @@ var PATTERNS = {
   },
   blossoms: function (e) {
     var one = e.D === 1, S = stamps(e, ['blossom'], (one ? 5.8 : 4.3) * e.s.scale, function (p) { return p.id !== 'head' && p.id !== 'nose' && (p.id !== 'leg' || (p.u < 7 && e.R() < 0.5)); }), L = stamps(e, ['leaf'], 3.4, function (p) { return p.id !== 'head' && p.id !== 'nose' && e.R() < (one ? 0.3 : 0.75); });
-    return function (c, q) { var n = S(c); if (one) q.t *= 0.6; if (n) { q.c = one || n % 3 ? e.two : e.acc; q.t = q.t * 0.4 + 0.5; } else if (L(c)) { q.c = one ? mix(q.c, e.leaf || '#5d8a4a', 0.55) : e.leaf || '#5d8a4a'; q.t *= 0.6; } };
+    return function (c, q) { var n = S(c); if (one) q.t *= 0.6; if (n) { q.c = (one && (e.spec.sure || '').indexOf('a') < 0) || n % 3 ? e.two : e.acc; q.t = q.t * 0.4 + 0.5; } else if (L(c)) { q.c = one ? mix(q.c, e.leaf || '#5d8a4a', 0.55) : e.leaf || '#5d8a4a'; q.t *= 0.6; } };
   },
   shapes: function (e) { var T = e.track(adds(70, [0, 0, 0.1, 0.5, 1, 0.5, 0.1, 0]), 7.5, 0.3, 1), S = stamps(e, [e.s.stamp || 'star'], 3.5 * e.s.scale, function (p) { return p.id !== 'nose' && p.id !== 'head' && (p.id !== 'leg' || e.R() < 0.6); }); return function (c, q) { var n = S(c); if (n) { q.c = n % 3 ? e.two : e.acc; q.t = q.t * 0.35 + 0.4; q.m = [T, hash(n, 3, e.n)]; } }; },
   moss: function (e) {   // greenery that grows over the back and hangs down in strands
@@ -196,7 +196,7 @@ var PATTERNS = {
     var A = e.track(keys(e.acc, e.first, [0, 0, 0.15, 0.35, 0.5, 0.5, 0.3, 0.1]), 12, 0.9), B = e.track(keys(e.two, e.first, [0.1, 0.15, 0.3, 0.48, 0.62, 0.62, 0.45, 0.25]), 12, 0.7), L = []; [-1, 1].forEach(function (s) { var u = -8.5 + e.R() * 2.5; while (u < 11.5) { var x = u, v = 4.4 + e.R(), pts = [[x, v]], way = e.R() < 0.5 ? 1 : -1; while (v < 13.5) { v += 2.4 + e.R() * 0.9; x -= way * 1.7; pts.push([x, v]); v += 0.2; x += way * (2.6 + e.R() * 0.6); pts.push([x, v]); } L.push({ s: s, p: pts }); var m = pts[1]; L.push({ s: s, p: [m, [m[0] - way * 2.2, m[1] + 2.2]] }); u += (7 + e.R() * 2) * e.s.scale; } });
     var NL = [[2, 1], [5, 3], [3.6, 3.6], [6.4, 6]];
     function seg(a, b, x, y) { var dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy), 0, 1), ex = a[0] + t * dx - x, ey = a[1] + t * dy - y; return Math.sqrt(ex * ex + ey * ey); }
-    return function (c, q) { var d = 9, i, k, id = 0, z; if (c.id === 'body') for (i = 0; i < L.length; i++) { if (L[i].s !== c.side) continue; for (k = 1; k < L[i].p.length; k++) { z = seg(L[i].p[k - 1], L[i].p[k], c.u, c.v); if (z < d) { d = z; id = i >> 1; } } } else if (c.id === 'neck') for (k = 1; k < NL.length; k++) d = Math.min(d, seg([NL[k - 1][1] * 1.2 + 1, NL[k - 1][0] + 1.4], [NL[k][1] * 1.2 + 1, NL[k][0] + 1.4], c.u, c.v));  if (d < (e.D === 1 ? 0.6 : 0.42)) { q.g = 1; q.m = [A, id * (e.moves ? 0.17 : 0.06) - (e.moves ? 0.1 : 0)]; } else if (d < (e.D === 1 ? 0.6 : 0.85)) { q.g = 1; q.m = [B, id * (e.moves ? 0.17 : 0.06) - (e.moves ? 0.1 : 0)]; } else { var n = noise2(c.x / 5 + 4, c.y / 3.4 + 4, c.z / 5 + 4, e.n); if (n > 0.52) q.t += 1.1; else if (n < 0.4) q.t -= 0.8; } };
+    return function (c, q) { var d = 9, i, k, id = 0, z; if (c.id === 'body') for (i = 0; i < L.length; i++) { if (L[i].s !== c.side) continue; for (k = 1; k < L[i].p.length; k++) { z = seg(L[i].p[k - 1], L[i].p[k], c.u, c.v); if (z < d) { d = z; id = i >> 1; } } } else if (c.id === 'neck') for (k = 1; k < NL.length; k++) d = Math.min(d, seg([NL[k - 1][1] * 1.2 + 1, NL[k - 1][0] + 1.4], [NL[k][1] * 1.2 + 1, NL[k][0] + 1.4], c.u, c.v));  if (d < (e.D === 1 ? 0.6 : 0.42)) { q.g = 1; q.m = [A, id * (e.moves ? 0.17 : 0.06) - (e.moves ? 0.1 : 0)]; } else if (d < (e.D === 1 ? (e.spec.sure || '').indexOf('p') < 0 ? 0.6 : 1 : 0.85)) { q.g = 1; q.m = [B, id * (e.moves ? 0.17 : 0.06) - (e.moves ? 0.1 : 0)]; } else { var n = noise2(c.x / 5 + 4, c.y / 3.4 + 4, c.z / 5 + 4, e.n); if (n > 0.52) q.t += 1.1; else if (n < 0.4) q.t -= 0.8; } };
   },
   bones: function (e) {   // a painted skeleton
     return function (c, q) { var on = 0, z = c.u, g = c.v - 5, x = Math.abs(c.l[0]), m; if (c.id === 'body') { if (c.f === 'top') on = x < 1.05 && Math.floor(z + 40) % 2 === 0 || x < 0.55 || (z > -5.6 && z < 3 && (((z + 40 + x * 0.3) / 2) % 1) < 0.5); else if (c.f === 'back') on = g < 7 && Math.abs(x - 2.6) < 1; else if (c.f === 'front') on = x < 1 && g < 8 && Math.floor(g) % 2 === 0; else if (c.f !== 'bottom') { on = z > -5.6 && z < 3.2 && g < 8 - Math.max(0, z) * 0.9 && (((z + 40 - g * 0.12) / 2) % 1) < 0.5; if (blob(z, -8, 1.7, g, 3.4, 3.4) > 0 || (Math.abs(z + 8 + (g - 6) * 0.3) < 0.8 && g >= 5)) on = 1; if (blob(z, 7, 2.6, g, 2.8, 2.6) > 0 && blob(z, 7.2, 1.2, g, 3, 1.1) <= 0 || (Math.abs(z - 8 + (g - 6) * 0.12) < 0.9 && g >= 5)) on = 1; } } else if (c.id === 'neck') on = c.f !== 'front' && Math.abs(c.v - 5 - (6 - c.u) * 0.12) < 1.3 && Math.floor(c.u * 0.75 + 0.2) % 2 === 0 || (c.v > 4 && c.v < 5.2); else if (c.id === 'leg') { m = c.f === 'front' || c.f === 'back' ? c.a / c.D - 2 : c.l[2] - 1; on = Math.abs(m) < 1.02 && c.u < 8.6 || (Math.abs(m) < 2 && Math.abs(c.u - 5.1) < 0.7); if (c.f === 'left') on = 0; } else if (c.id === 'head' || c.id === 'nose') { on = c.f !== 'bottom'; if (c.id === 'nose' && (c.f === 'right' || c.f === 'left') && Math.abs(c.l[1] + 7.5) < 0.6) on = c.D === 1 ? Math.floor(c.l[2] + 20) % 2 : Math.floor((c.l[2] + 20) * 1) % 2; } if (on) { q.c = e.two; q.t = q.t * 0.6 + 0.3; } };
@@ -285,7 +285,8 @@ var FACES = {   // x: from the middle of the face, u: -7 at the nose to 5 at the
   none: function () { return 0; }, star: function (x, u, r) { return Math.abs(x) + Math.abs(u - 0) * 0.8 < 1.35 + r * 0.3; }, snip: function (x, u, r) { return u < -5.6 && u > -9.2 && x < 1.05; }, stripe: function (x, u, r) { return x < 0.55 + (u > -1.5 && u < 1 ? 0.55 : 0) && u < 1.6 && u > -9; },
   blaze: function (x, u, r) { return x < 1.05 + r * 0.6 + (u > -2 ? 0.5 : 0) && u < 2; }, bald: function (x, u, r) { return u < 2.2 + r; }, broken: function (x, u, r) { return (Math.abs(x) + Math.abs(u - 0) * 0.8 < 1.35) || (u < -4 && x < 1.05); }
 };
-var LEGS = { none: 0, coronet: 1.2, fetlock: 2.6, sock: 4.3, stocking: 7 };
+/* high is only ever chosen by somebody: random() never picks it */
+var LEGS = { none: 0, coronet: 1.2, fetlock: 2.6, sock: 4.3, stocking: 7, high: 9.3 };
 function skinAt(c) {   // the bare muzzle
   if (c.id !== 'nose') return false; if (c.f === 'front') return c.l[1] > -9.7 || Math.abs(c.l[0]) > 1.05; if (c.f === 'top') return c.l[2] < -6.4 && Math.abs(c.l[0]) > 1; return c.l[2] < -4.9 + (c.l[1] + 9) * 0.35 && c.l[1] > -10.4;
 }
@@ -308,9 +309,8 @@ function make(spec, opt) {
     if (!spec.blink || spec.pattern.id === 'bones' || !motion) return; var y = (c.l[1] + 11) * D; if (!blink) { var lid = shift(base, -0.05, 0); tracks[6] = { keys: [str(ramp(lid)[4]), str(ramp(lid)[3]), str(ramp(shift(base, -0.24, 0))[2]), '#000000', '#000000', '#000000', '#000000', '#000000'], sec: 1200 / (60 + num(spec.seed + 'blink') % 32), blink: true }; blink = 1; }
     code[c.ty * W + c.tx] = 56 + (D === 1 ? 2 : y < 2 ? 0 : y < 3 ? 1 : 2);
   }
-  (foal ? HL.eachFoal : HL.each)(D, function (c) {
-    var sh = form(c), tuft = fur(c, e.n) * (spec.pattern.id === 'solid' ? 1 : 0.7), q = { c: C.base, t: 0, g: 0 }, h, y, x = Math.abs(c.l[0]);
-    if (c.id === 'tail' || c.id === 'mane') { h = hair(c, e); return put(c, h.c, h.t, h.cut && !foal ? 0 : 255, h.m); }
+  function coat(c) {   // a pixel of the coat and its pattern, before white marks, hair, eyes and hooves
+    var q = { c: C.base, t: 0, g: 0 };
     // the coat's own second color: a slow change along or down the horse
     if (C.fade) { var f = C.way === 'down' ? down(c) / (C.reach || 1.6) : C.way === 'back' ? (along(c) - 0.12) * 1.2 : C.way === 'ends' ? (c.id === 'leg' ? c.u / 7 : c.id === 'body' ? 0 : c.id === 'neck' ? c.u / 16 : 0.8 + (c.id === 'nose' ? 0.2 : 0)) : 0; f += (noise(c.u / 2 + 9, c.v * c.side / 1.6 + 30, 2, e.n) - 0.5) * 0.22; q.c = mix(q.c, C.fade, Math.round(clamp(f, 0, 1) * 6) / 6); }
     // pale belly, inside legs and muzzle
@@ -319,17 +319,38 @@ function make(spec, opt) {
     if (C.points) { var p = c.id === 'leg' ? (c.u - 1.4 + rag(c, e.n, 1.6)) / 2.6 : c.id === 'nose' ? (-c.u - 4.6) / 2.4 + 0.2 : c.id === 'ear' ? 0.8 : c.id === 'head' ? 0.1 : 0; q.c = mix(q.c, C.points, Math.round(clamp(p, 0, 1) * 4) / 4); }
     if (C.dorsal && c.id === 'body' && c.f === 'top' && c.v < 0.95) { q.c = C.dorsal; }
     if (C.bars && c.id === 'leg' && c.u < 6 && c.f !== 'left' && Math.floor(c.u + rag(c, e.n, 0.8) + 8) % 2 && c.u > 1) q.c = mix(q.c, C.bars, 0.6);
-    if (c.id !== 'ear') pat(c, q); sh += tuft * (q.soft ? 0.45 : 1);
+    if (c.id !== 'ear') pat(c, q); return q;
+  }
+  var each = foal ? HL.eachFoal : HL.each, sure = spec.sure || '', whiteFace = white, whiteLegs = white, high = sure.indexOf('f') >= 0 ? foal ? MANES[spec.mane].fore > 3 ? -4.4 : 0 : Math.min(0, 3 - MANES[spec.mane].fore) : 0;   // a star below the forelock
+  if (sure.indexOf('l') >= 0 && sock) sock = spec.feather ? { coronet: 5, fetlock: 5.6, sock: 8.2, stocking: 9.4, high: 10.6 }[spec.legs] : sock + (foal ? 0.7 : 0);
+  if (sure.indexOf('f') >= 0 && spec.face !== 'none') whiteFace = apart(function (c) { return (c.id === 'head' || c.id === 'nose') && marked(c, 0); });
+  if (sure.indexOf('l') >= 0 && sock) whiteLegs = apart(function (c) { return c.id === 'leg' && c.f !== 'bottom' && c.u < 9.4 && 11 - c.u < sock; });
+  function marked(c, fr) {   // is this pixel in the white mark on the face
+    if (!((c.id === 'head' && c.f === 'top') || (c.id === 'nose' && (c.f === 'top' || c.f === 'front')))) return 0; var u = c.id === 'nose' && c.f === 'front' ? -7 - (c.l[1] + 11) : c.u, x = Math.abs(c.l[0]);
+    if (sure.indexOf('f') < 0) return face(x, u, fr);
+    if (spec.face === 'star' || spec.face === 'broken') { var small = D === 1 ? 0.72 : 1; if (FACES.star(x * small, (u - high) * small, fr)) return 1; return spec.face === 'broken' && u < (high ? foal ? -6.9 : -5.6 : -4) && x < 1.05; }
+    if (D === 1 && spec.face === 'blaze') x -= 0.55; return face(x, u, fr);
+  }
+  /* a white mark that somebody chose has to show: where the coat is as pale as the mark, it takes another of the horse's colors */
+  function apart(where) {
+    var n = 0, L = [], i; each(D, function (c) { if (!where(c)) return; var q = coat(c), T = q.m && tracks[q.m[0] - 1], h = hex(c.id === 'nose' && skinAt(c) ? skin : c.id === 'leg' && spec.feather && 11 - c.u < 4.4 ? spec.feather : T && !T.add ? T.keys[Math.floor((q.m[1] - Math.floor(q.m[1])) * 8) & 7] : q.c); L.push(h); n++; }); if (!n) return white;
+    function share(hx) { var a = hex(hx), s = 0; L.forEach(function (b) { if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 75) s++; }); return s / n; }   // how much of the place it stands out from
+    if (share(white) > 0.7) return white; var all = [C.base, spec.hair.a, spec.pattern.two, spec.hair.b, shift(white, light(white) > 0.5 ? -0.34 : 0.4, 0), '#2d2a2c', '#f0ebe0'].filter(Boolean), best = white, top = share(white) + 0.05; for (i = 0; i < all.length; i++) { var h = share(all[i]); if (h > top + 0.05) { top = h; best = all[i]; } if (top > 0.85) break; } return best;
+  }
+  each(D, function (c) {
+    var sh = form(c), tuft = fur(c, e.n) * (spec.pattern.id === 'solid' ? 1 : 0.7), q, h, y, x = Math.abs(c.l[0]);
+    if (c.id === 'tail' || c.id === 'mane') { h = hair(c, e); return put(c, h.c, h.t, h.cut && (!foal || (sure.indexOf('t') >= 0 && spec.tail === 'trimmed' && c.l[1] > 9.5)) ? 0 : 255, h.m); }
+    q = coat(c); sh += tuft * (q.soft ? 0.45 : 1);
     // white face and legs
-    var u = c.id === 'nose' && c.f === 'front' ? -7 - (c.l[1] + 11) : c.u, onface = (c.id === 'head' && c.f === 'top') || (c.id === 'nose' && (c.f === 'top' || c.f === 'front')), fr = hash(Math.floor((u + 20) * D), 3, e.n) - 0.5;
-    if (onface && face(x, u, fr)) { q.c = white; q.g = 0; q.t = 0.2; q.m = null; }
-    if (spec.face === 'bald' && ((c.id === 'nose') || (c.id === 'head' && c.f !== 'top' && c.l[2] < 0.8 + (c.l[1] + 11) * 0.3 && c.f !== 'back')) && c.l[1] < -6.9) { q.c = white; q.g = 0; q.m = null; }
-    var lw = 11 - c.u; if (c.id === 'leg' && sock && lw < sock + rag(c, e.n, 1.1)) { q.c = white; q.g = 0; q.t = 0; q.m = null; }
-    if (spec.feather && c.id === 'leg' && lw < 4.4 + (hash(c.a + 9 * 'frbl'.indexOf(c.f[0]), 2, e.n) - 0.5) * 1.6 && c.f !== 'bottom') { q.c = sock ? white : spec.feather; q.g = 0; q.m = null; q.t = (hash(c.a + 9 * 'frbl'.indexOf(c.f[0]), 4, e.n) - 0.5) * 2.4 + (lw > 3.4 ? 0.8 : 0); sh *= 0.4; }
+    var u = c.id === 'nose' && c.f === 'front' ? -7 - (c.l[1] + 11) : c.u, onface = (c.id === 'head' && c.f === 'top') || (c.id === 'nose' && (c.f === 'top' || c.f === 'front')), fr = hash(Math.floor((u + 20) * D), 3, e.n) - 0.5, on = onface && marked(c, fr);
+    if (on) { q.c = whiteFace; q.g = 0; q.t = 0.2; q.m = null; }
+    if (spec.face === 'bald' && ((c.id === 'nose') || (c.id === 'head' && c.f !== 'top' && c.l[2] < 0.8 + (c.l[1] + 11) * 0.3 && c.f !== 'back')) && c.l[1] < -6.9) { q.c = whiteFace; q.g = 0; q.m = null; }
+    var lw = 11 - c.u; if (c.id === 'leg' && sock && lw < sock + rag(c, e.n, 1.1)) { q.c = whiteLegs; q.g = 0; q.t = 0; q.m = null; }
+    if (spec.feather && c.id === 'leg' && lw < 4.4 + (hash(c.a + 9 * 'frbl'.indexOf(c.f[0]), 2, e.n) - 0.5) * 1.6 && c.f !== 'bottom') { q.c = sock ? whiteLegs : spec.feather; q.g = 0; q.m = null; q.t = (hash(c.a + 9 * 'frbl'.indexOf(c.f[0]), 4, e.n) - 0.5) * 2.4 + (lw > 3.4 ? 0.8 : 0); sh *= 0.4; }
     // hooves
     if (c.id === 'leg') { var top = spec.feather ? 1 + (hash(c.a, 8, e.n) > 0.5 ? 0.5 : 0) : 1.6; if (D === 1 && !spec.feather) top = 2; if (c.f === 'bottom') return put(c, spec.hoof, -2); if (lw < top) return put(c, spec.hoof, spec.hoofGlow ? 0 : (c.f === 'left' ? -1 : 0) + (lw > top - 1 / D ? 1 : 0) - (lw < 0.5 ? 0.8 : 0) + (c.a === 0 || c.a === c.w - 1 ? -0.6 : 0)); }
     // the muzzle, its nostrils and mouth
-    if (skinAt(c) && !(onface && face(x, u, fr) && (spec.face === 'blaze' || spec.face === 'bald' || spec.face === 'snip') && c.l[1] < -8)) { q.c = spec.pattern.id === 'bones' ? e.two : skin; q.g = 0; q.t = 0.1; q.m = null; }
+    if (skinAt(c) && !(on && (spec.face === 'blaze' || spec.face === 'bald' || spec.face === 'snip' || sure.indexOf('f') >= 0) && c.l[1] < -8)) { q.c = spec.pattern.id === 'bones' ? e.two : skin; q.g = 0; q.t = 0.1; q.m = null; }
     if (c.id === 'nose') {
       y = c.l[1] + 11; var z = c.l[2] + 7, line = shift(q.c === skin ? skin : mix(q.c, skin, 0.6), -0.16, 0.1);
       if (c.f === 'front' && (D === 1 ? x > 1 && y > 1 && y < 2 : x > 0.95 && x < 1.6 && y > 1.4 && y < 2.6)) return put(c, line, -1.6);
@@ -339,7 +360,7 @@ function make(spec, opt) {
     // ears: the inside faces front
     if (c.id === 'ear') { y = c.l[1] + 13; if (c.f === 'front' && y > 0.9 && (D === 1 ? Math.abs(c.a - 0.5) < 9 && c.a === (0) : c.a > 0 && c.a < 3)) return put(c, mix(skin, '#d99a94', dark ? 0.15 : 0.45), -0.8); return put(c, spec.pattern.id === 'solid' || C.points ? q.c : mix(q.c, C.fade && C.way !== 'down' ? C.fade : q.c, 1), 0.3 + (y < 1 ? 0.4 : 0)); }
     // eyes, on the side of the head and round its front corner
-    if (c.id === 'head') { var eye = eyeAt(c, D); if (eye) { if (eye !== 'l') eyelid(c, q.g || q.m ? C.base : q.c); if (eye === 'p') return put(c, '#15110f', 0); if (eye === 'i') return put(c, spec.eye, 0.4); if (eye === 'e') return put(c, light(spec.eye) < 0.55 ? mix('#efe9dd', spec.eye, 0.2) : mix(spec.eye, '#ffffff', 0.25), 0); if (eye === 'g') return put(c, '#ffffff', 0); if (eye === 'l') return put(c, shift(q.c, -0.13, 0), -1.2); } }
+    if (c.id === 'head') { var eye = eyeAt(c, D); if (eye) { if (eye !== 'l') eyelid(c, q.g || q.m ? C.base : q.c); if (eye === 'p') return put(c, '#15110f', 0); if (eye === 'i') return put(c, spec.eye, 0.4); if (eye === 'e' && sure.indexOf('e') >= 0) return put(c, mix(light(spec.eye) < 0.55 ? '#efe9dd' : '#ffffff', spec.eye, 0.62), 0); if (eye === 'e') return put(c, light(spec.eye) < 0.55 ? mix('#efe9dd', spec.eye, 0.2) : mix(spec.eye, '#ffffff', 0.25), 0); if (eye === 'g') return put(c, '#ffffff', 0); if (eye === 'l') return put(c, shift(q.c, -0.13, 0), -1.2); } }
     h = hair(c, e); if (h && !h.cut) return put(c, h.c, h.g ? h.t * 0.5 : h.t + (c.id === 'neck' ? sh * 0.25 : 0), 255, h.m);
     // a soft shadow of the mane on the neck
     if (c.id === 'neck' && (c.f === 'left' || c.f === 'right')) { var up = hair(Object.assign({}, c, { l: [c.l[0], c.l[1] - 0.6, c.l[2] + 0.9] }), e); if (up && !up.cut) sh -= 1.1; }
@@ -453,13 +474,14 @@ function random(seed, want) {
 function clean(s) {
   function col(v, d) { return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : d; } function one(v, list, d) { return list.indexOf(v) >= 0 ? v : d; } function n(v, a, b, d) { v = +v; return isFinite(v) ? clamp(v, a, b) : d; }
   s = s || {}; var c = s.coat || {}, p = s.pattern || {}, h = s.hair || {}, t = s.tack || {}, base = col(c.base, '#8a4b26'), a = col(h.a, '#231b19');
-  return { seed: typeof s.seed === 'number' ? s.seed : String(s.seed == null ? 1 : s.seed).slice(0, 60), family: one(s.family, OPTIONS.family, 'natural'), name0: /^[a-z]{1,20}$/.test(s.name0) ? s.name0 : '',
+  var out = { seed: typeof s.seed === 'number' ? s.seed : String(s.seed == null ? 1 : s.seed).slice(0, 60), family: one(s.family, OPTIONS.family, 'natural'), name0: /^[a-z]{1,20}$/.test(s.name0) ? s.name0 : '',
     coat: { base: base, points: col(c.points), under: col(c.under), dorsal: col(c.dorsal), bars: col(c.bars), fade: col(c.fade), way: one(c.way, ['down', 'back', 'ends'], 'down') },
     pattern: { id: one(p.id, OPTIONS.pattern, 'solid'), two: col(p.two, '#eee8dc'), accent: col(p.accent), scale: n(p.scale, 0.6, 1.6, 1), amount: n(p.amount, 0, 1, 0.5), leaf: col(p.leaf), stamp: one(p.stamp, OPTIONS.stamp, 'star'), rise: p.rise ? 1 : 0, quick: p.quick ? 1 : 0, cover: p.cover ? 1 : 0 }, move: s.move === 0 || s.move === false ? 0 : 1, blink: s.blink === 0 || s.blink === false ? 0 : 1, pace: n(s.pace, 0.5, 2, 1),
     hair: { a: a, b: col(h.b, a), c: col(h.c), look: one(h.look, OPTIONS.look, 'plain'), glow: h.glow ? 1 : 0, flow: h.flow ? 1 : 0 }, mane: one(s.mane, OPTIONS.mane, 'medium'), tail: one(s.tail, OPTIONS.tail, 'full'), face: one(s.face, OPTIONS.face, 'none'), legs: one(s.legs, OPTIONS.legs, 'none'), feather: col(s.feather),
     white: col(s.white, '#f0ebe0'), skin: col(s.skin, '#3b2f2c'), hoof: col(s.hoof, '#453a36'), hoofGlow: s.hoofGlow ? 1 : 0, eye: col(s.eye, '#5a3820'), ribbon: col(s.ribbon), tack: { leather: col(t.leather, TACK.brown.leather), trim: col(t.trim, TACK.brown.trim), metal: col(t.metal, TACK.brown.metal) } };
+  if (typeof s.sure === 'string' && /^[aefhlpt]{1,7}$/.test(s.sure)) out.sure = s.sure; return out;   // marks that somebody chose: a detail, e eyes, f face, h hair, l legs, p pattern color, t tail. They are painted so that they show
 }
 /* only the saddle and bridle, for the picture that 1.21.5 and later keep on their own */
 function saddle(spec, opt) { spec = clean(spec); var D = (opt && opt.size || 8) / 8, W = 64 * D, px = new Uint8ClampedArray(W * W * 4); tack(spec, D, function (x, y, hx, t) { var r = ramp(hx)[clamp(Math.round(t) + 4, 0, 7)], i = (y * W + x) * 4; px[i] = r[0]; px[i + 1] = r[1]; px[i + 2] = r[2]; px[i + 3] = 255; }); return { width: W, height: W, data: px, kind: 'saddle' }; }
-return { version: '1.0.0', motion: CM, options: OPTIONS, tack: TACK, eyes: EYES, coats: COATS, wild: WILD, magic: MAGIC, random: random, clean: clean, make: make, saddle: saddle, layout: HL, color: { mix: mix, shift: shift, light: light } };
+return { version: '1.1.0', motion: CM, options: OPTIONS, tack: TACK, eyes: EYES, coats: COATS, wild: WILD, magic: MAGIC, random: random, clean: clean, make: make, saddle: saddle, layout: HL, color: { mix: mix, shift: shift, light: light } };
 });

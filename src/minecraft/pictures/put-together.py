@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts the models of animals.mjs, shields.mjs, armor.mjs, wands.mjs, headpieces.mjs, weapons.mjs, horses.mjs, horse-armor.mjs and tools.cjs together: python3 put-together.py <work folder>. Read README.md first.
+"""Puts the models of animals.mjs, shields.mjs, armor.mjs, wands.mjs, headpieces.mjs, weapons.mjs, horses.mjs, compasses.mjs, horse-armor.mjs, shulkers.mjs, beds.mjs, totem.mjs and tools.cjs together: python3 put-together.py <work folder>. Read README.md first.
 A picture whose models are not in the work folder is left as it is."""
 import glob, os, sys
 from PIL import Image, ImageFilter
@@ -50,5 +50,13 @@ make('armor.webp', 1120, 620, ('armor-crimsonshogun', 520, 215, 318, 0), ('armor
 make('wands.webp', 1120, 620, ('wand-candlestaff', 455, 150, 322, 14), ('wand-firelotus', 455, 970, 322, -14), ('wand-dragonclaw', 520, 345, 320, 7), ('wand-soulskull', 520, 775, 320, -7), ('wand-phoenix', 590, 560, 308, 0))
 make('headpieces.webp', 1120, 620, ('head-stargazer', 340, 175, 205, 6), ('head-king', 260, 945, 215, -6), ('head-orbit', 330, 290, 440, 0), ('head-shogun', 300, 840, 455, 0), ('head-emeralddragon', 530, 560, 318, 0))
 make('horses.webp', 800, 460, ('coat-nebula', 395, 212, 232, 0), ('coat-magma', 395, 588, 232, 0))
+make('compasses.webp', 1120, 620, ('clock-goldfish-bowl', 370, 190, 250, -4), ('clock-little-world', 450, 935, 290, 5), ('clock-trail-phone', 450, 420, 350, -5), ('clock-cuckoo-clock', 580, 685, 312, 0))
 make('horse-armor.webp', 800, 460, ('horse-ember-wyrm', 395, 212, 232, 0), ('horse-gilded-herald', 395, 588, 232, 0))
 make('weapons.webp', 1120, 620, ('weapon-redhawk', 440, 160, 385, 0), ('weapon-arcline', 260, 915, 475, 0), ('weapon-goldrush', 210, 330, 130, 8), ('weapon-polaris', 235, 850, 150, 0), ('weapon-emberjaw', 350, 545, 385, 0), quality=80)
+make('shulkers.webp', 1120, 620, ('shulker-winterbarrel', 245, 170, 200, 0), ('shulker-stripedholidaypresent', 245, 950, 200, 0), ('shulker-mintradio', 330, 260, 400, 0), ('shulker-glazedcake', 330, 860, 400, 0), ('shulker-treasure', 575, 560, 312, 0), quality=74)
+p = Image.open(os.path.join(OUT, '../catalog/paintings/orchard.webp')).convert('RGBA')   # a finished painting, without its card and its shadow
+p.crop(p.getchannel('A').point(lambda v: 255 if v > 250 else 0).getbbox()).save(os.path.join(SPRITES, 'painting-orchard.png'))
+make('beds.webp', 1120, 620, ('bed-peacock', 500, 560, 262, 0), ('bed-captain', 400, 222, 400, 0), ('bed-cloud', 400, 898, 400, 0))
+make('home.webp', 1120, 620, ('painting-orchard', 330, 800, 185, 0), ('bed-royal', 590, 372, 310, 0), ('shulker-gildeddragonchest', 330, 905, 435, 0), quality=80)
+make('totem.webp', 1120, 620, ('totem-globe-1', 500, 265, 338, 0), ('totem-jack-1', 520, 858, 330, 0), ('totem-idol-1', 600, 560, 310, 0))
+make('totems-and-clocks.webp', 1120, 620, ('clock-cuckoo-clock', 520, 215, 322, -5), ('clock-goldfish-bowl', 420, 905, 350, 5), ('totem-idol-1', 600, 560, 310, 0))

@@ -1,0 +1,6 @@
+// What a design is called. The generator puts a word for its look and a word for its type together; the few that are a brand's, a game's or a film's get another word here. gen/ stays as it is.
+import { STYLES, title as given } from '../gen/index.js';
+const OURS = [['Snow White', 'Pure White'], ['Fire Red', 'Bright Red'], ['Black Flag', 'Pirate Flag'], ['Sector Nine', 'Sector Four'], ['Sweet Tooth', 'Dessert'], ['Payday', 'Coin'], ['Player One', 'High Score'], ['Deep Space', 'Far Space'], ['Jet Set', 'Airplane'], ['Power House', 'Power Room'], ['Black Diamond', 'Dark Diamond'], ['White Castle', 'Ivory Castle'], ['Blue Moon', 'Blue Lunar'], ['Purple Heart', 'Violet Heart'],
+  ['Blue Bottle', 'Cornflower Bottle'], ['Deep Blue Computer', 'Dark Blue Computer'], ['Apple Computer', 'Orchard Computer'], ['Apple Television', 'Orchard Television'], ['Apple Radio', 'Orchard Radio'], ['Sun Computer', 'Sunrise Computer'], ['Penny Arcade', 'Copper Arcade'], ['Old Spice', 'Weathered Spice'], ['Blizzard Computer', 'Snowstorm Computer'], ['Blizzard Arcade', 'Snowstorm Arcade'], ['Blizzard Game', 'Snowstorm Game']];
+export const ours = s => { for (const [a, b] of OURS) if ((' ' + s + ' ').includes(' ' + a + ' ')) s = s.replace(a, b); return s; };
+export const title = (look, seed) => ours(given(look, seed)), readyName = id => ours(STYLES[id].name);
