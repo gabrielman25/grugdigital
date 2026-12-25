@@ -14,6 +14,15 @@ export function shrink(src, [x0, y0, W, H], ow, oh, flip) {
     const o = (y * ow + (flip ? ow - 1 - x : x)) * 3; out[o] = enc(r / n); out[o + 1] = enc(g / n); out[o + 2] = enc(q / n);
   } return out;
 }
+/* the same for somebody whole at x8, where an eye is less than a pixel. Two things keep the face: of the 16 parts of each pixel those that differ most from their average count more, and the grid is moved by up to half
+   a pixel to where the upper part of the picture, the one with the head, comes out clearest */
+export function shrunk(src, [x0, y0, W, H], ow, oh, flip) {
+  const w = ow * 4, h = oh * 4, Q = shrink(src, [x0, y0, W, H], w, h, flip), q = (x, y) => (min(h - 1, max(0, y)) * w + min(w - 1, max(0, x))) * 3;
+  const grid = (dx, dy, rows) => { const out = new Float32Array(ow * rows * 3), k = new Int32Array(16), m = [0, 0, 0], s = [0, 0, 0]; for (let y = 0; y < rows; y++) for (let x = 0; x < ow; x++) { m.fill(0); s.fill(0); let n = 0; for (let i = 0; i < 16; i++) { const o = k[i] = q(x * 4 + (i & 3) + dx, y * 4 + (i >> 2) + dy); for (let c = 0; c < 3; c++) m[c] += Q[o + c] / 16; }
+    for (const o of k) { const v = .03 + Math.hypot(Q[o] - m[0], Q[o + 1] - m[1], Q[o + 2] - m[2]) / 255; for (let c = 0; c < 3; c++) s[c] += Q[o + c] * v; n += v; } for (let c = 0; c < 3; c++) out[(y * ow + x) * 3 + c] = s[c] / n; } return out; };
+  const top = ceil(oh * .6); let best = [-1, 0, 0]; for (let dy = -2; dy < 2; dy++) for (let dx = -2; dx < 2; dx++) { const P = grid(dx, dy, top), l = (x, y) => { const o = (y * ow + x) * 3; return P[o] * .3 + P[o + 1] * .59 + P[o + 2] * .11; }; let v = 0; for (let y = 1; y < top - 1; y++) for (let x = 1; x < ow - 1; x++) v += (l(x, y) * 4 - l(x - 1, y) - l(x + 1, y) - l(x, y - 1) - l(x, y + 1)) ** 2; if (v > best[0]) best = [v, dx, dy]; }
+  return grid(best[1], best[2], oh);
+}
 /* look: how it is colored. light: -3 to 3. few: how many colors stay (0: all) */
 export const LOOKS = { plain: 'As it is', bold: 'Bold', old: 'Old photo', gray: 'Gray', warm: 'Sunset', cold: 'Moonlight' };
 function tint(P, look, light, pop = 0) {
@@ -32,13 +41,17 @@ function few(P, n) {
 }
 export const COLORS_OF = { few: 'Few', some: 'Some', all: 'All' };
 const count = (kind, n, R) => kind === 'all' ? 0 : round(clamp((kind === 'few' ? 5 + n ** .5 * .16 : 9 + n ** .5 * .42) * (R <= 8 ? .8 : 1), 6, 64));
-/* the visitor's own character (page/me.js): it stands in the middle of a square picture, from .29 to .85 of its height. All of it on a big canvas and on a tall one, head and chest where that would leave it a few pixels */
-function figure(W, H, R) { const n = min(W, H) * R, see = W < H ? R > 8 ? .94 : .76 : n <= 12 ? .24 : n <= 16 ? .27 : n <= 32 ? .36 : n <= 40 ? .46 : .66, z = max(1, H / max(W, H) / see), h = H / max(W, H) / z; return { x: .5, y: h > .5 ? .57 : .27 + h / 2, zoom: z }; }
+/* 'me', the character as it was first made, stands in the middle of a square picture, from .29 to .85 of its height, and keeps the look it had: those paintings are in people's packs */
+function first(W, H, R) { const n = min(W, H) * R, see = W < H ? R > 8 ? .94 : .76 : n <= 12 ? .24 : n <= 16 ? .27 : n <= 32 ? .36 : n <= 40 ? .46 : .66, z = max(1, H / max(W, H) / see), h = H / max(W, H) / z; return { x: .5, y: h > .5 ? .57 : .27 + h / 2, zoom: z }; }
+/* the visitor's own character (page/me.js), in the middle of a square picture. BOX: how high and how wide the part is that has to be seen, and the middle of it or, for a close-up, its lower edge
+   me2, with the pet, and me4, by itself: all of them on every canvas. me3, close up: the head and half the chest, on the smallest canvases mostly the face */
+const BOX = { me4: [.46, .36, .565], me2: [.39, .39, .56], me3: [.43, .36, 1] };
+function figure(kind, W, H, R) { let [h, w, y] = BOX[kind]; const n = min(W, H) * R; if (kind === 'me3' && n <= 16) { h = n <= 8 ? .31 : .38; w = .32; y = n <= 8 ? .93 : .97; } if (kind === 'me2' && W > H) h = .44; const most = min(1, H / W), see = min(most, max(h, w * H / W)); return { x: .5, y: kind === 'me3' ? y - see / 2 : min(y, 1 - see / 2), zoom: most / see }; }
 /* where a picture is looked at when nobody has moved it: a face closer up on a small canvas and at x8, where the whole chest would leave it a few pixels */
-export const focus = (kind, W, H, R) => kind === 'me' ? figure(W, H, R) : kind === 'face' && min(W, H) * R <= 32 ? min(W, H) * R <= 12 ? { x: .5, y: .36, zoom: 1.75 } : min(W, H) * R <= 24 ? { x: .5, y: .36, zoom: 1.45 } : { x: .5, y: .4, zoom: 1.25 } : { x: .5, y: .5, zoom: 1 };
+export const focus = (kind, W, H, R) => kind === 'me' ? first(W, H, R) : BOX[kind] ? figure(kind, W, H, R) : kind === 'face' && min(W, H) * R <= 32 ? min(W, H) * R <= 12 ? { x: .5, y: .36, zoom: 1.75 } : min(W, H) * R <= 24 ? { x: .5, y: .36, zoom: 1.45 } : { x: .5, y: .4, zoom: 1.25 } : { x: .5, y: .5, zoom: 1 };
 /* a whole painting. src: { w, h, px }, or nothing for a blank canvas. W, H: blocks, R: pixels to a block, p: { at, flip, look, light, colors, frame, seed, made: the frame when it is there already } -> { w, h, px: RGBA, all solid, open } */
 export function painting(src, W, H, R, p) {
-  const f = p.made ? { ...p.made, px: p.made.px.slice() } : frame(W, H, R, p.frame, p.seed), [x, y, w, h] = f.open, px = f.px, P = src ? shrink(src, part(src.w, src.h, w, h, p.at), w, h, p.flip) : blank(w, h, R);
+  const f = p.made ? { ...p.made, px: p.made.px.slice() } : frame(W, H, R, p.frame, p.seed), [x, y, w, h] = f.open, px = f.px, P = src ? (R <= 8 && /^me[234]$/.test(p.kind) ? shrunk : shrink)(src, part(src.w, src.h, w, h, p.at), w, h, p.flip) : blank(w, h, R);
   tint(P, src ? p.look : 'plain', src ? p.light || 0 : 0, src ? R <= 8 ? .2 : R <= 16 ? .1 : .04 : 0); if (src) { crisp(P, w, h, R <= 8 ? .8 : .45); const n = count(p.colors || 'some', w * h, R); if (n && n < w * h) few(P, n); }
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const q = (j * w + i) * 3, o = ((j + y) * f.w + i + x) * 4, k = 1 - px[o + 3] / 255, c = rgb([P[q], P[q + 1], P[q + 2]]); px[o] = c[0] * k; px[o + 1] = c[1] * k; px[o + 2] = c[2] * k; px[o + 3] = 255; }
   return f;

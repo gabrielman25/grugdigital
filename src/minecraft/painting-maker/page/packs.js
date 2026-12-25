@@ -4,7 +4,7 @@ export const zip = F => zipped(zipSync, F), PLACE = 'assets/minecraft/textures/p
 const three = px => { const o = new Uint8Array(px.length / 4 * 3); for (let i = 0, j = 0; i < px.length; i += 4) { o[j++] = px[i]; o[j++] = px[i + 1]; o[j++] = px[i + 2]; } return o; };
 /* the picture behind a pic: { w, h, px }, or null when it is gone from this browser */
 export async function source(pic) { if (pic.startsWith('own:')) { const p = await get(pic.slice(4)); return p && pixels(new Blob([p.bytes], { type: p.type })); } const r = await fetch(ART + pic.slice(4) + '.webp'); if (!r.ok) throw new Error('art ' + r.status); return pixels(await r.blob()); }
-export function draw(it, src, id, made) { const { density: R, at, kind, ...p } = it.params, [W, H] = CANVASES[id]; return painting(src, W, H, R, { ...p, made, at: at || focus(kind, W, H, R) }); }
+export function draw(it, src, id, made) { const { density: R, at, kind, ...p } = it.params, [W, H] = CANVASES[id]; return painting(src, W, H, R, { ...p, kind, made, at: at || focus(kind, W, H, R) }); }
 /* list: [{ key: the game's painting, item }]. step(i): i things are done */
 export async function part({ list }, step = () => { }, from = source) {
   const files = {}, names = [], seen = new Map(); let i = 0, gone = 0, first = null;
