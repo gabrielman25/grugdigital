@@ -23,8 +23,17 @@ window.GrugKit = (function () {
   /* ---- the pack in this browser. Things of other makers in it are left alone ---- */
   function pick() { try { (window.GrugPicks = window.GrugPicks || []).push([].slice.call(arguments)); } catch (e) {} }   // for /skins/picks.js: what they choose, counted without names
   function kept(p) { var m = mem(), re = keysOf(p); delete m.skip[p]; if (p === 'sword') return again(p); Object.keys(m.aside).forEach(function (k) { if (re && re.test(k)) delete m.aside[k]; }); remember(); }   // it was made, not skipped: the other tools that were skipped before come back too
-  function on(p) { pick('next', line(p)[2]); kept(p); beside(1); }   // a part's own Next
-  function skip(p) { mem().skip[p] = 1; away(p); beside(1); }
+  function on(p) { pick('next', line(p)[2]); kept(p); if (leaving) return; left = p; beside(1); }   // a part's own Next
+  function skip(p) { mem().skip[p] = 1; away(p); left = p; beside(1); }
+  /* Somebody who leaves a part another way (the bar at the top, Finish now, Back, the browser's own buttons) keeps what they see, as with Next: the page calls this just before. It presses the part's Next, without going on.
+     Not after Skip, and not in a part that was skipped before, as long as they only look */
+  var leaving = false, left = '', touched = {};
+  function leave(p) {
+    var go = $('#p-' + p + ' [data-f=go]'), done = left === p; left = ''; if (done || !go || !keysOf(p) || mem().skip[p] && !touched[p]) { touched[p] = 0; return; }
+    leaving = true; try { go.click(); } catch (e) { console.error(e); } leaving = false; touched[p] = 0;
+  }
+  function touch(e) { var s = e.target.closest && e.target.closest('.part'), p = s && s.id.slice(2); if (p && e.target.closest('.tm-body,.tm-tl .tm-pill,.tm-random,.tm-slot,.tm-m-one,.ar-kind')) touched[p] = 1; }
+  document.addEventListener('click', touch, true); document.addEventListener('input', touch, true);   // first of all: a part draws its buttons anew after a click
   var held = null;   // no storage: at least until the page is closed
   function state() { var o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} o = o && typeof o === 'object' ? o : held || {}; ['items', 'buy'].forEach(function (k) { if (!o[k] || typeof o[k] !== 'object') o[k] = {}; }); return o; }
   function keep(o) { held = o; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
@@ -129,7 +138,7 @@ window.GrugKit = (function () {
   var headpart = part('headpiece', KIT + 'headpiece.js', function (h) { return GrugFlowHeadpiece.headpieces(give(h, { show: function (d, name) { if (now() !== 'headpiece') return; if (seen && seen !== name) bare = false; seen = name; crown = d; wear(); }, turn: turn('headpiece') })); });
   var wandpart = part('wand', KIT + 'wand.js', function (h) { return GrugFlowWand.wands(give(h, { show: function (d) { if (now() === 'wand') set({ wand: d }); }, hold: eyes('wand'), swing: function () { if (V()) V().swing(performance.now()); } })); });
   // the painting lies over the picture, so nothing goes into it. Its Next isn't counted
-  var paintpart = part('painting', PAINT + 'step.js', function (h) { document.head.append(el('link', { rel: 'stylesheet', href: PAINT + 'step.css' })); return GrugFlowPainting.paintings(give(h, { next: function () { kept('painting'); beside(1); } })); });
+  var paintpart = part('painting', PAINT + 'step.js', function (h) { document.head.append(el('link', { rel: 'stylesheet', href: PAINT + 'step.css' })); return GrugFlowPainting.paintings(give(h, { next: function () { kept('painting'); if (leaving) return; left = 'painting'; beside(1); } })); });
 
   /* what the character has on: the armor (suit) and the headpiece (crown), and the button that hides all of it for a look at the skin (the owner's wish, December 24, 2026). It only changes the picture: the pack
      keeps both. The same button in the same place in every part, as long as something is worn. Another one picked while they are hidden shows itself. In the skin's own screens the character never wears any.
@@ -247,7 +256,7 @@ window.GrugKit = (function () {
   function open(p, g) { var a = owner(p); if (a && !mem().want[a.id]) choose(a, true); bar(p); return PART[p].open(g).then(function () { ahead(); }); }   // come here another way than through the questions: picked too
   return {
     /* h: { go(part), way: [[part, word]], skin() }  skin(): null, or { sizes: [64, 128], download(size) } */
-    start: function (h) { host = h; settle(); pick('things', items); }, open: open,   // glide: from another part, not from the skin
+    start: function (h) { host = h; settle(); pick('things', items); }, open: open, leave: leave,   // glide: from another part, not from the skin
     load: function () { return askpart('animals').then(ahead); }   // the first question, then one after the other what is needed
   };
 })();

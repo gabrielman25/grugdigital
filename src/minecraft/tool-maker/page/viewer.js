@@ -15,8 +15,8 @@ const ahead = (w, H) => [.7, Math.min(2.5, 3 * w / H), Math.max(0, 16 / 9 - w / 
 const BESIDE = [-1.02, -.02, -14], ASIDE = [-1.2, .3, 12], BOTH = [.95, 2.1, -.42, .2];
 // and the cat: in front of the player, on the other side
 const CAT = [.68, -.2, 24];
-// and the horse: behind the player, seen from its side, its head clear of the player's
-const HORSE = { far: [.34, 1.3, -58], near: [-.98, .95, 2] };   // near: where the horse itself is what is made (lead), and no wolf stands there
+// and the horse: beside the player and a little behind, on the cat's side, so its head and neck stand free, with a headpiece on too
+const HORSE = { far: [1.62, .85, 16], near: [-.98, .95, 2] };   // near: where the horse itself is what is made (lead), and no wolf stands there
 export class Viewer {
   constructor(renderer) { this.r = renderer; renderer.autoClear = false; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; THREE.ColorManagement.enabled = false;
     this.cam = new THREE.PerspectiveCamera(28, 1, .1, 1000); this.flat = new THREE.OrthographicCamera(-8, 8, 8, -8, -100, 100); this.scene = new THREE.Scene(); this.spot = new THREE.Group(); this.spot.matrixAutoUpdate = false; this.scene.add(this.spot);

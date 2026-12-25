@@ -18,6 +18,7 @@ no pop-up pills; nothing of the system's own look; nobody meets a choice that do
 - **`grug.flow.picks.v1`** = `{ want: { wolf: true, ... }, skip: { plate: 1 }, aside: { key: the thing } }`. It stays after a reload. What the pack has already when
   somebody comes, from the converter or from Pack Shack's own pages, is picked.
 - **Not picked, or skipped, is out of the pack**, and out of the character's hands, wherever it was made. It goes to `aside`, and comes back as it was when it is picked again, or when Next is pressed in its part.
+- **Leaving a part keeps what was made in it**, whichever way: Next, the bar, Finish now, Back, the browser's own buttons (`leave()` in `kit.js` presses the part's Next without going on). Only Skip doesn't, and a part that was skipped before stays out as long as somebody only looks.
 - **The bar** shows the character, the parts that were picked, and "Finish now", always in view. A question is in the bar only while it is on show. On phones it slides, with the part on show in the middle.
 - **A part's files are fetched when it is picked** (`ahead()`), or when what is in the pack has to be drawn.
 
@@ -55,7 +56,7 @@ For one thing out of a large catalog, `thing.js` (a seed and a look) or `coded.j
 - **The horse part** (`horse.js`) and its armor (`barding.js`) are short versions of Pack Shack's two horse makers, on their generators and workers. `coded.js` does what both share: a list without an end (`list.js`) of
   things that are one line of text, with pictures from the catalog's files and from its worker; `horses.js` holds the horse under it all. The pack gets `horses/horse_1` (one horse for every horse in the game) and
   `horse-armor/iron`, `gold` or `diamond`. The armor is made on the visitor's own horse, or on a light gray one. In these two parts the horse stands in front, in the wolf's place (`lead` in the viewer), in all
-  others behind the character. It doesn't move (the owner's call). After a change in `../horse-maker/` or `../horse-armor-maker/`, build this one again too.
+  others beside the character, a little behind. It doesn't move (the owner's call). After a change in `../horse-maker/` or `../horse-armor-maker/`, build this one again too.
 - **The questions**: the character says them, in the picture. What is picked is on the character at once if it was made before. "No thanks" goes on with nothing picked.
 - **Paintings** aren't counted in the note about picks, and their picture never leaves the browser.
 - The wolves' new voice comes with a pet. The last screen shows it as a speaker next to the pet; one press takes it out, another puts it back.

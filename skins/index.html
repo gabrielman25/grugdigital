@@ -911,7 +911,7 @@ function go(p){
   show(p);
 }
 function show(p,quick){
-  if(p===part)return;var to=PARTS.indexOf(p),side=to>PARTS.indexOf(part)?-1:1,D=document.querySelector('.deck'),S=$('strip'),was=part,here;part=p;B.dataset.part=p;pick('step',STEP[p]);clearTimeout(show.t);if(view&&p==='skin')view.renderPaused=false;
+  if(p===part)return;var to=PARTS.indexOf(p),side=to>PARTS.indexOf(part)?-1:1,D=document.querySelector('.deck'),S=$('strip'),was=part,here;if(was!=='skin'&&window.GrugKit)GrugKit.leave(was);part=p;B.dataset.part=p;pick('step',STEP[p]);clearTimeout(show.t);if(view&&p==='skin')view.renderPaused=false;
   if(!quick)land().go(was,p,p==='skin'?null:new Promise(function(ok,no){here=[ok,no];}),-side);   // the character stays where it stands and the land is seen from the new place; the panels swipe
   if(more.on)more(false,true);if(quick)D.classList.add('now');S.classList.add('sw');S.inert=p!=='skin';B.classList.toggle('is-off',p!=='skin');
   PARTS.slice(1).forEach(function(n){var x=$('p-'+n);x.inert=n!==p;x.classList.toggle('is-on',n===p);x.classList.toggle('is-past',PARTS.indexOf(n)<to);});
