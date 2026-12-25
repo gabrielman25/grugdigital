@@ -59,7 +59,7 @@ each `id`**. The `id` is random, made for one page view and kept nowhere.
 | 📱 Device | `device` | `phone`, `desktop` |
 | 🌐 From | `from` | `itch` or `other` |
 | 💪 Arms | `arms`, `res` | `standard` or `thin`; `64` or `128` |
-| 🙂 Face | `head` | `tone` (`own` or `changed`), and `[what, how]` for `hair`, `color` (of the hair, as a word), `eyes`, `mouth`, `hat`, `glasses`, `neck`. `how`: `hand`, `random` (the Random button) or `came` (left as it was) |
+| 🙂 Face | `head` | `tone` (`own` or `changed`), and `[what, how]` for `hair`, `color` (of the hair, as a word), `eyes`, `mouth`, `hat`, `glasses`, `neck`, `brows`, `nose`, `beard`, `mark`, `makeup`, `ears`, `pack` (what is on the back). `how`: `hand`, `random` (the Random button), `head` (part of a ready-made head) or `came` (left as it was) |
 | 🐺 Pet | `pet` | `animal`, `color`, `pattern`, `kind` (when it isn't a living one), `px`, `wear` (a list), `armor`, `armorcolor`, `armorpattern`, `how`; or `"skip"`; or `null`: they stopped there or before |
 | 🗡️ Sword or tool | `sword` | the last one they made: `kind`, `design`, `blade`, `metal`, `grip`, `gem`, `finish`, `runes`, `effect`, `px`, `replaces`, `made` (how many, when more than one), `how`; or `"skip"` or `null` |
 | 🛡️ Shield | `shield` | `family`, `design` (`own` when it came from Random), `shape`, `material`, `color`, `color2`, `frame`, `framecolor`, `trim`, `emblem`, `emblemcolor`, `px`, `how`; or `"skip"` or `null` |
