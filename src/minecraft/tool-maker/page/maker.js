@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Viewer } from './viewer.js'; import { skin } from './skin.js'; import { menu } from './menu.js'; import { color } from './color.js'; import { pager } from './pages.js'; import { readPack } from './pack.js'; import { roll } from './roll.js'; import { KINDS, SUITS, EFFECTS, kind, designs, designKey, designOf, full, usesOf, glyph } from './kinds.js'; import { TIERS, itemOf, LOOK, clean } from './items.js';
 const BASE = document.currentScript.src.replace(/[^/]*$/, ''), PACK = window.PackShack, bench = document.querySelector('#bench'), KEY = 'grug.packshack.tools.v1',
-  FLOW = PACK.flow || null;   // inside the skin converter (/skins/, skins/kit/kit.js): see through to its fog, always one screen high, and its own way on
+  FLOW = PACK.flow || null;   // inside the skin converter (/skins/, skins/kit/kit.js): see through to its landscape, always one screen high, and its own way on
 const el = (t, a = {}, ...c) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) k === 'class' ? e.className = v : k.startsWith('on') ? e.addEventListener(k.slice(2), v) : v === true ? e.setAttribute(k, '') : v !== false && v !== undefined && e.setAttribute(k, v); e.append(...c); return e; };
 const icon = n => { const t = document.createElement('template'); t.innerHTML = window.GRUG.icon(n); return t.content.firstChild; }, cap = s => s[0].toUpperCase() + s.slice(1), btn = (cls, act, a, ...c) => el('button', { type: 'button', class: cls, onclick: act, ...a }, ...c);
 const round = (n, name, act, a = {}) => btn('tm-ic', act, { title: name, 'aria-label': name, 'data-f': name, ...a }, icon(n)), on = v => ({ 'aria-pressed': String(!!v) });
@@ -77,12 +77,12 @@ const sight = FLOW ? FLOW.view : stage;   // where the 3D picture is. In the flo
 if (FLOW) sight.append(canvas);
 const fit = () => { if (!V) return; const b = sight.getBoundingClientRect(); V.resize(Math.max(1, b.width), Math.max(1, b.height), Math.min(3, devicePixelRatio || 1)); };
 // nothing is drawn while nothing moves, or while the view is scrolled away. A hidden tab gets no frames at all
-const loop = t => { if (!root.isConnected) return; const dt = Math.min(100, t - last); last = t; if (seen) { V.pass(dt, calm); if (spin && !hold.size && (S.view === 'free' || S.view === 'body')) { V.az += dt * .03; V.dirty = true; } if (V.dirty || V.busy(t)) V.render(t); } requestAnimationFrame(loop); };
+const loop = t => { if (!root.isConnected) return; const dt = Math.min(100, t - last); last = t; if (seen) { V.pass(dt, calm); if (spin && !hold.size && (S.view === 'free' || S.view === 'body')) { V.az += dt * .03; V.dirty = true; } if (V.dirty || V.busy(t)) V.render(t); V.after?.(); } requestAnimationFrame(loop); };
 const swing = () => { clearTimeout(later); V.swing(performance.now()); };
 // the player wears the visitor's own skin from the converter, or ours. Looked up when it is first shown
 const dress = () => skin(BASE + 'player.png').then(k => { if (k) { V.wear(k); own = k.mine; bar(); } }, () => { });
 async function view(m, first) {
-  S.view = m; keep(); bar(); if (m === 'body') await dress(); if (S.view !== m || FLOW && !FLOW.here()) return; V.mode = m; V.home(); clearTimeout(later);
+  S.view = m; keep(); bar(); if (m === 'body') await dress(); if (S.view !== m || FLOW && !FLOW.here()) return; V.fast = V.mode !== m; V.mode = m; V.home(); V.fast = false; clearTimeout(later);
   if (!calm && (m === 'body' || m === 'hand')) later = setTimeout(() => { if (S.view === m) V.swing(performance.now()); }, first ? 1200 : 450);   // it shows its swing once
 }
 const hold = new Map(); let moved = 0, two = null, tapped = 0; const spread = () => { const [a, b] = [...hold.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };

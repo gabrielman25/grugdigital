@@ -1,0 +1,4 @@
+// Builds skins/terrain/: node build.mjs (needs ../tool-maker's npm install, for esbuild). land.js: the land and the page's side of it (stand.js); worker.js: what makes a landscape
+import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
+const here = path.dirname(fileURLToPath(import.meta.url)), esbuild = createRequire(path.join(here, '../tool-maker/build.mjs'))('esbuild');
+for (const [from, to] of [['stand.js', 'land.js'], ['worker.js', 'worker.js']]) await esbuild.build({ entryPoints: [path.join(here, from)], outfile: path.join(here, '../../../skins/terrain', to), bundle: true, minify: true, format: 'iife', target: 'es2022', legalComments: 'none', logLevel: 'error', banner: { js: '/* Written by src/minecraft/terrain/build.mjs: do not edit by hand. */' } });
