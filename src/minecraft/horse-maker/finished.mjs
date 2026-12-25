@@ -1,0 +1,6 @@
+// Picks the finished horses of the catalog and writes page/finished.js: node finished.mjs. Then node ../catalog/make.mjs horses. Only for a new set: links and what people have picked go by these ids.
+/* A horse is named as it is once it is settled (write() in page/items.js): a wild one can change its colors there. Out of the generator's own endless list, kind by kind, so its own rule that neighbors differ holds. Every name once: a list where five horses are called "Bay" is hard to look at */
+import fs from 'node:fs'; import CAT from './gen/src/horse-catalog.js'; import { open, write } from './page/items.js';
+const MOST = { natural: 58 }, out = [], names = new Set();
+for (const [kind] of CAT.kinds.slice(1)) { const L = CAT.list('grug', kind); let n = 0; for (let i = 0; i < 500 && n < (MOST[kind] || 99); i++) { const h = L.next(), code = write(h), name = h.name || CAT.name(open(code)); if (names.has(name)) continue; names.add(name); n++; out.push([name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), code, name]); } console.log(kind, n); }
+fs.writeFileSync(new URL('page/finished.js', import.meta.url), '// The finished horses: id, code, name. Written by ../finished.mjs\nexport default [\n' + out.map(x => '  ' + JSON.stringify(x)).join(',\n') + '\n];\n'); console.log(out.length, 'horses');

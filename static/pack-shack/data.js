@@ -52,6 +52,13 @@ var ARMOR_SLOT = function (id) {
   return { t: ['armor'], by: m[1] === 'turtle' ? 'Turtle shell' : (m[1] === 'golden' ? 'Gold' : m[1].charAt(0).toUpperCase() + m[1].slice(1)) + ' ' + m[2] + (m[1] === 'copper' ? ', from 1.21.9' : '') };
 };
 
+/* the visitor's own horses, in order ('horses/horse_1' to 'horse_7'). The game has seven coats: one horse goes on all of them, more share them out. The horse maker says the same (shows() in src/minecraft/horse-maker/page/items.js) */
+var HORSE_SLOT = function (id, ids) {
+  var i = ids.filter(function (k) { return /^horse_[1-7]$/.test(k); }).sort().indexOf(id), n = ids.length; if (i < 0) return null; if (n < 2) return { t: ['horse'], by: 'Every horse' };
+  var l = ['white', 'creamy', 'chestnut', 'brown', 'black', 'gray', 'dark brown'].filter(function (c, k) { return k % n === i; }), s = l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0];
+  return { t: ['horse'], by: s.charAt(0).toUpperCase() + s.slice(1) + ' horses' };
+};
+
 var PAINTING_SLOT = function (id) {   // the game's paintings, by size. The same list is in src/minecraft/painting-maker/gen/canvases.js
   var size = { '1 x 1': 'kebab aztec alban aztec2 bomb plant wasteland', '1 x 2': 'wanderer graham', '2 x 1': 'pool courbet sea sunset creebet', '2 x 2': 'match bust stage void skull_and_roses wither', '4 x 2': 'fighters', '4 x 3': 'skeleton donkey_kong', '4 x 4': 'pointer pigscene burning_skull' };
   var known = { alban: 'Albanian', aztec2: 'Aztec 2', bomb: 'Target', sea: 'Seaside', skull_and_roses: 'Roses', skeleton: 'Mortal Coil', donkey_kong: 'Kong', burning_skull: 'Skull' };
@@ -94,7 +101,7 @@ var CATS = [
   { id: 'headpiece', slug: 'headpieces', name: 'Headpieces', by: 'your own carved pumpkin', accent: 'orange', icon: ['armor_helmet'], pattern: 'diamond', makers: [
     { id: 'headpieces', slug: 'headpiece-maker', name: 'Headpieces', by: 'your own carved pumpkin', act: ['Make a headpiece', 'you wear it as a carved pumpkin'], icon: ['armor_helmet'], ready: true, pic: ['headpieces.webp', 1120, 620, 'A purple wizard hat, a space helmet, a green dragon, a red samurai helmet and a crown'], editor: '/static/pack-shack/headpieces/', editions: ['java'], slot: function (id) { return id === 'carved_pumpkin' ? { t: ['headpiece'], by: 'Carved pumpkin' } : null; }, pieces: [['headpiece', 'Headpiece', 'armor_helmet', 'Headpiece']] }] },
 
-  { id: 'animals', slug: 'animals', name: 'Animals', act: ['Make a pet', 'or cats, wolf armor and horse armor'], by: 'pets, cats, wolf and horse armor', accent: 'teal', icon: ['paw_print'], pattern: 'voronoi', pic: ['animals.webp', 1000, 620, 'A fox, a panda, a tiger and a pink axolotl'], makers: [
+  { id: 'animals', slug: 'animals', name: 'Animals', act: ['Make a pet', 'or cats, horses and their armor'], by: 'pets, cats, horses and armor', accent: 'teal', icon: ['paw_print'], pattern: 'voronoi', pic: ['animals.webp', 1000, 620, 'A fox, a panda, a tiger and a pink axolotl'], makers: [
     // pets and wolf armor are one editor (src/minecraft/pet-maker/). They are pictures on the game's own shapes, so there are no game files of them.
     // first: when this one is taken out, the next animal takes its place
     { id: 'pets', slug: 'pets', name: 'Pets', icon: ['cat', 'dog'], ready: true, editor: '/static/pack-shack/pets/', editions: ['java'], slot: PET_SLOT, first: 'wolf', pic: ['pets.webp', 800, 460, 'A zebra, a frog and a red panda'], doors: [
@@ -102,6 +109,8 @@ var CATS = [
       { name: 'Cats', by: 'new coats for every cat', go: '#all-cats', has: '^pets/(cat|cries_cat)', pic: ['cats.webp', 800, 460, 'A calico, a Siamese and an orange tabby cat'] }], pieces: [
       ['wolf', 'Wolf pets', 'dog', 'Wolf pet'], ['cat', 'Cats', 'cat', 'Cats'], ['wear', 'Accessories', 'shirt', 'Accessories'], ['cries', 'Cries', 'speaker', 'New cries']] },
     { id: 'wolf-armor', slug: 'wolf-armor', name: 'Wolf armor', by: 'eight designs, ten colors', icon: ['dog', 'shield'], ready: true, pic: ['wolf-armor.webp', 800, 460, 'A fox in red armor and a tiger in gold armor'], editor: '/static/pack-shack/pets/', editions: ['java'], slot: function (id) { return id === 'wolf_armor' ? { t: ['wolf-armor'], by: 'Wolf armor' } : null; }, pieces: [['wolf-armor', 'Wolf armor', 'shield', 'Wolf armor']] },
+    // horses (src/minecraft/horse-maker/), up to seven, with foals, donkeys and mules. Right from 1.20 on. Pictures on the game's own shape, so there are no game files of them. They stand still (the owner's call)
+    { id: 'horses', slug: 'horses', name: 'Horses', by: 'galaxy, lava, zebra and real coats', icon: ['chess_knight'], ready: true, pic: ['horses.webp', 800, 460, 'A purple galaxy horse and a black and orange lava horse'], editor: '/static/pack-shack/horses/', editions: ['java'], slot: HORSE_SLOT, pieces: [['horse', 'Horse', 'chess_knight', 'Horse']] },
     // painted horse armor (src/minecraft/horse-armor-maker/), kept by the one it takes the place of ('horse-armor/iron'). Right from 1.20.1 on. Pictures on the game's own shape, so there are no game files of them.
     // The wolf armor that goes with one is kept as the wolf armor maker's own thing, wolf-armor/wolf_armor
     { id: 'horse-armor', slug: 'horse-armor', name: 'Horse armor', by: '30 designs, 20 colors', icon: ['chess_knight', 'shield'], ready: true, pic: ['horse-armor.webp', 800, 460, 'A horse in black and orange dragon armor and a horse in gold armor'], editor: '/static/pack-shack/horse-armor/', editions: ['java'], slot: function (id) { return /^(leather|iron|gold|diamond)$/.test(id) ? { t: ['horse-armor'], by: id.charAt(0).toUpperCase() + id.slice(1) + ' horse armor' } : null; }, pieces: [['horse-armor', 'Horse armor', 'chess_knight', 'Horse armor']] }] },

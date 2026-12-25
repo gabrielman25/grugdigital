@@ -1,0 +1,26 @@
+/* ---- The horse maker (Harper's, the horse chat). The page is the horse armor maker's (ha-, above): here is only what horses have more of ---- */
+.hm .ha-slots{grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem}.hm .ha-slot{height:3.5rem;padding:.15rem}
+.hm .ha-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.15rem;padding:0 .8rem}
+.hm .ha-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;min-height:1.9rem;padding:.15rem .1rem .25rem;border-radius:var(--g-r-cover);font-size:.78rem;line-height:1.15}
+.hm .ha-tabs canvas{width:100%;height:2.35rem;object-fit:contain}
+.hm-parts{flex:none;display:flex;gap:.2rem;margin:.5rem 1rem 0}.hm-parts[hidden]{display:none}
+.hm-parts button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:.3rem;min-width:0;min-height:2.3rem;padding:0 .3rem;border:0;border-radius:var(--g-r-pill);background:none;color:var(--g-text);font-weight:700;font-size:.78rem;cursor:pointer}
+.hm-parts button[aria-pressed=true]{background:var(--g-surface-3)}.hm-parts i{flex:none;width:.95rem;height:.95rem;border-radius:50%;box-shadow:0 0 0 .1rem color-mix(in srgb,var(--g-ink) 22%,transparent)}
+.hm-dot{min-width:0;padding:0;border:0;border-radius:var(--g-r-cover);box-shadow:inset 0 0 0 .08rem color-mix(in srgb,var(--g-ink) 18%,transparent);cursor:pointer}
+.hm-dot[aria-pressed=true]{box-shadow:inset 0 0 0 .2rem var(--g-text),inset 0 0 0 .35rem var(--g-surface)}.ha :is(.hm-dot,.ha-tile,.ha-slot):focus-visible{outline:.19rem solid var(--g-text);outline-offset:.12rem}
+.hm .ha-low{align-items:center}.hm-count{padding:0 .4rem;font-size:var(--g-fs-sm);white-space:nowrap}.hm-wear canvas{width:2.2rem;height:2.2rem;margin:0 -.1rem 0 -.35rem;border-radius:50%}
+@media (min-width:861px) and (max-height:760px){.hm .ha-slot{height:3rem}}
+@media (max-width:860px) and (max-aspect-ratio:1/1){
+  .hm .ha-slot{height:2.9rem}.hm .ha-tabs{gap:.1rem;padding:.25rem .4rem 0}.hm .ha-tabs button{min-height:1.75rem;padding:.1rem;justify-content:center;font-size:.76rem;border-radius:var(--g-r-pill)}
+  .hm .ha-stage .hm-who{left:.5rem;top:.5rem}.hm-who button{min-width:0;padding:0 .55rem!important;font-size:.76rem}.hm .ha-tl{left:auto;right:.5rem;top:auto;bottom:.5rem}.hm .ha-tl button{min-width:0;padding:0 .55rem;font-size:.76rem}
+  .hm .hm-wear{top:6.1rem}.hm .hm-wear+.hm-wear{top:8.9rem}.hm-wear canvas{margin:0}
+  .hm .ha-fx.hm-too{top:3.3rem;left:.5rem;right:auto;width:auto;min-height:2.2rem;height:2.2rem;padding:0 .8rem 0 .6rem}.hm-too>span{display:inline}.hm-too .ha-long{display:none}
+  .hm-parts{margin:.3rem .5rem 0;gap:.1rem}.hm-parts button{flex:1 1 auto;gap:.2rem;min-height:2rem;padding:0 .1rem;font-size:.74rem}
+}
+@media (max-width:860px) and (max-aspect-ratio:1/1) and (max-height:700px){.hm .ha-slot{height:2.4rem}.hm .ha-tabs button{min-height:1.55rem}.hm .ha-stage .hm-who button,.hm .ha-tl button{min-height:1.9rem}.hm .ha-fx.hm-too{top:2.85rem;height:1.95rem;min-height:1.95rem}.hm .ha-fx.hm-wear{top:5.35rem}.hm .hm-wear+.ha-fx.hm-wear{top:7.8rem}}
+@media (max-height:560px) and (min-aspect-ratio:1/1){
+  .hm .ha-slots{padding:.35rem .6rem 0}.hm .ha-slot{height:2.1rem;padding:.05rem}.hm .ha-slot canvas,.hm .ha-slot>.g-icon{display:block}.hm .ha-head{padding-top:.25rem}.hm .ha-head :is(.ha-random,.ha-ic){min-height:2rem;height:2rem}.hm .ha-tabs button{min-height:1.4rem;font-size:.72rem}.hm-parts{margin:.2rem .6rem 0}.hm-parts button{min-height:1.8rem}
+  .hm .ha-note.is-plain{display:none}.hm .ha-tr{top:.5rem;right:.5rem}.hm .ha-tl{left:.5rem;top:.5rem}.hm .ha-low{left:.5rem;right:.5rem;bottom:.5rem;justify-content:flex-start}.hm .ha-fx{position:static}.hm-too{width:auto!important;padding:0 .7rem 0 .5rem!important}.hm-too>span{display:inline}.hm-too .ha-long{display:none}.hm-who button{min-width:0;padding:0 .55rem}.hm-wear canvas{margin:0}
+}
+@media (max-width:1000px) and (min-aspect-ratio:1/1){.hm .ha-note.is-plain{display:none}}
+@media (max-width:860px) and (max-aspect-ratio:1/1),(max-height:560px) and (min-aspect-ratio:1/1){.hm-too>span{display:inline-block!important}.hm-too>span::first-letter{text-transform:uppercase}}
