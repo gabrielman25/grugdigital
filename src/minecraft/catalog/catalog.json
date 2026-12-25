@@ -51418,5 +51418,1721 @@
     "hex": "#a37639"
    }
   ]
+ },
+ "beds": {
+  "groups": [
+   [
+    "cozy",
+    "Cozy"
+   ],
+   [
+    "royal",
+    "Royal"
+   ],
+   [
+    "sea",
+    "Sea"
+   ],
+   [
+    "sweet",
+    "Sweets"
+   ],
+   [
+    "garden",
+    "Garden"
+   ],
+   [
+    "spooky",
+    "Spooky"
+   ],
+   [
+    "frost",
+    "Frost"
+   ],
+   [
+    "space",
+    "Space"
+   ],
+   [
+    "keep",
+    "Castles"
+   ],
+   [
+    "desert",
+    "Desert"
+   ],
+   [
+    "jungle",
+    "Jungle"
+   ],
+   [
+    "city",
+    "City"
+   ],
+   [
+    "east",
+    "Around the world"
+   ],
+   [
+    "magic",
+    "Magic"
+   ]
+  ],
+  "styles": [
+   [
+    "wood",
+    "Wood"
+   ],
+   [
+    "painted",
+    "Painted wood"
+   ],
+   [
+    "metal",
+    "Metal"
+   ],
+   [
+    "stone",
+    "Stone"
+   ],
+   [
+    "crystal",
+    "Crystal"
+   ],
+   [
+    "candy",
+    "Candy"
+   ],
+   [
+    "leaves",
+    "Leaves and clouds"
+   ],
+   [
+    "leather",
+    "Leather"
+   ],
+   [
+    "bone",
+    "Bone"
+   ],
+   [
+    "machine",
+    "Machine"
+   ]
+  ],
+  "suggest": [
+   "four-poster",
+   "canopy",
+   "tent",
+   "cat",
+   "flowers",
+   "checks",
+   "stripes",
+   "little-lights"
+  ],
+  "items": [
+   {
+    "id": "fireside",
+    "name": "Fireside",
+    "g": "cozy",
+    "hex": "#b8323a",
+    "colors": [
+     "red",
+     "brown"
+    ],
+    "tags": [
+     "wood",
+     "little-lights",
+     "checks"
+    ]
+   },
+   {
+    "id": "quilt",
+    "name": "Garden Quilt",
+    "g": "cozy",
+    "hex": "#9ad8bc",
+    "colors": [
+     "teal",
+     "white"
+    ],
+    "tags": [
+     "painted",
+     "vines",
+     "patchwork"
+    ]
+   },
+   {
+    "id": "attic",
+    "name": "Attic Room",
+    "g": "cozy",
+    "hex": "#8cc2ea",
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "tags": [
+     "wood",
+     "cat",
+     "little-lights",
+     "stripes"
+    ]
+   },
+   {
+    "id": "reading",
+    "name": "Reading Nook",
+    "g": "cozy",
+    "hex": "#31594a",
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "tags": [
+     "wood",
+     "book",
+     "bookshelf",
+     "stripes"
+    ]
+   },
+   {
+    "id": "cocoa",
+    "name": "Hot Cocoa",
+    "g": "cozy",
+    "hex": "#7a5138",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "wood",
+     "breakfast",
+     "fireplace"
+    ]
+   },
+   {
+    "id": "basket",
+    "name": "Picnic Basket",
+    "g": "cozy",
+    "hex": "#b8323a",
+    "colors": [
+     "red",
+     "brown"
+    ],
+    "tags": [
+     "wood",
+     "checks"
+    ]
+   },
+   {
+    "id": "sleepover",
+    "name": "Sleepover",
+    "g": "cozy",
+    "hex": "#e2745f",
+    "colors": [
+     "orange",
+     "brown"
+    ],
+    "tags": [
+     "wood",
+     "teddy-bear",
+     "flags"
+    ]
+   },
+   {
+    "id": "lodge",
+    "name": "Ski Lodge",
+    "g": "cozy",
+    "hex": "#2d3d6e",
+    "colors": [
+     "blue",
+     "brown"
+    ],
+    "tags": [
+     "wood",
+     "winter-knit"
+    ]
+   },
+   {
+    "id": "royal",
+    "name": "Royal Suite",
+    "g": "royal",
+    "hex": "#7c2740",
+    "colors": [
+     "red",
+     "brown"
+    ],
+    "tags": [
+     "wood",
+     "canopy",
+     "four-poster",
+     "crown"
+    ]
+   },
+   {
+    "id": "crown",
+    "name": "Crown Jewels",
+    "g": "royal",
+    "hex": "#7647a8",
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "tags": [
+     "metal",
+     "crown"
+    ]
+   },
+   {
+    "id": "ballroom",
+    "name": "Ballroom",
+    "g": "royal",
+    "hex": "#bfa3e0",
+    "colors": [
+     "purple",
+     "white"
+    ],
+    "tags": [
+     "stone",
+     "curtains",
+     "four-poster"
+    ]
+   },
+   {
+    "id": "throne",
+    "name": "Throne Room",
+    "g": "royal",
+    "hex": "#b8323a",
+    "colors": [
+     "red",
+     "brown"
+    ],
+    "tags": [
+     "wood"
+    ]
+   },
+   {
+    "id": "swan",
+    "name": "Swan Feathers",
+    "g": "royal",
+    "hex": "#8cc2ea",
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "tags": [
+     "painted",
+     "wings",
+     "scales"
+    ]
+   },
+   {
+    "id": "peacock",
+    "name": "Peacock",
+    "g": "royal",
+    "hex": "#2f8b8c",
+    "colors": [
+     "teal",
+     "green"
+    ],
+    "tags": [
+     "crystal",
+     "scales"
+    ]
+   },
+   {
+    "id": "opera",
+    "name": "Opera Night",
+    "g": "royal",
+    "hex": "#7c2740",
+    "colors": [
+     "red",
+     "black"
+    ],
+    "tags": [
+     "painted",
+     "curtains",
+     "four-poster",
+     "stripes"
+    ]
+   },
+   {
+    "id": "sapphire",
+    "name": "Sapphire Hall",
+    "g": "royal",
+    "hex": "#2d3d6e",
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "tags": [
+     "stone",
+     "flags"
+    ]
+   },
+   {
+    "id": "captain",
+    "name": "Captain",
+    "g": "sea",
+    "hex": "#2d3d6e",
+    "colors": [
+     "blue",
+     "brown"
+    ],
+    "tags": [
+     "wood",
+     "lanterns",
+     "anchor"
+    ]
+   },
+   {
+    "id": "helm",
+    "name": "At the Helm",
+    "g": "sea",
+    "hex": "#e9e6df",
+    "colors": [
+     "white",
+     "brown"
+    ],
+    "tags": [
+     "wood",
+     "ship-wheel",
+     "lanterns",
+     "stripes"
+    ]
+   },
+   {
+    "id": "reef",
+    "name": "Coral Reef",
+    "g": "sea",
+    "hex": "#2f8b8c",
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "tags": [
+     "leaves",
+     "fish"
+    ]
+   },
+   {
+    "id": "surf",
+    "name": "Big Wave",
+    "g": "sea",
+    "hex": "#3f72c4",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "painted"
+    ]
+   },
+   {
+    "id": "pirate",
+    "name": "Pirate",
+    "g": "sea",
+    "hex": "#2c2b34",
+    "colors": [
+     "black"
+    ],
+    "tags": [
+     "wood",
+     "skulls",
+     "stripes"
+    ]
+   },
+   {
+    "id": "lighthouse",
+    "name": "Lighthouse",
+    "g": "sea",
+    "hex": "#b8323a",
+    "colors": [
+     "red",
+     "white"
+    ],
+    "tags": [
+     "painted",
+     "lanterns",
+     "stripes"
+    ]
+   },
+   {
+    "id": "pearl",
+    "name": "Pearl Diver",
+    "g": "sea",
+    "hex": "#9ad8bc",
+    "colors": [
+     "teal"
+    ],
+    "tags": [
+     "metal"
+    ]
+   },
+   {
+    "id": "jelly",
+    "name": "Jellyfish",
+    "g": "sea",
+    "hex": "#2d3d6e",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "painted",
+     "jellyfish"
+    ]
+   },
+   {
+    "id": "cloud",
+    "name": "Candy Cloud",
+    "g": "sweet",
+    "hex": "#efa3bd",
+    "colors": [
+     "pink"
+    ],
+    "tags": [
+     "painted",
+     "cloud",
+     "dots"
+    ]
+   },
+   {
+    "id": "birthday",
+    "name": "Birthday Cake",
+    "g": "sweet",
+    "hex": "#efa3bd",
+    "colors": [
+     "pink"
+    ],
+    "tags": [
+     "painted",
+     "present",
+     "cake",
+     "candles",
+     "rainbow"
+    ]
+   },
+   {
+    "id": "ginger",
+    "name": "Gingerbread House",
+    "g": "sweet",
+    "hex": "#eadfc4",
+    "colors": [
+     "white",
+     "brown"
+    ],
+    "tags": [
+     "candy",
+     "lollipops",
+     "flags",
+     "hearts"
+    ]
+   },
+   {
+    "id": "peppermint",
+    "name": "Peppermint",
+    "g": "sweet",
+    "hex": "#e9e6df",
+    "colors": [
+     "white",
+     "red"
+    ],
+    "tags": [
+     "candy",
+     "stripes"
+    ]
+   },
+   {
+    "id": "chocolate",
+    "name": "Chocolate Box",
+    "g": "sweet",
+    "hex": "#7c2740",
+    "colors": [
+     "red",
+     "brown"
+    ],
+    "tags": [
+     "candy"
+    ]
+   },
+   {
+    "id": "waffle",
+    "name": "Waffles",
+    "g": "sweet",
+    "hex": "#efd668",
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "tags": [
+     "candy",
+     "breakfast",
+     "cloud"
+    ]
+   },
+   {
+    "id": "sherbet",
+    "name": "Sherbet",
+    "g": "sweet",
+    "hex": "#9ad8bc",
+    "colors": [
+     "teal"
+    ],
+    "tags": [
+     "candy",
+     "lollipops"
+    ]
+   },
+   {
+    "id": "strawberry",
+    "name": "Strawberry",
+    "g": "sweet",
+    "hex": "#efa3bd",
+    "colors": [
+     "pink",
+     "white"
+    ],
+    "tags": [
+     "painted",
+     "hearts"
+    ]
+   },
+   {
+    "id": "rose",
+    "name": "Rose Garden",
+    "g": "garden",
+    "hex": "#eadfc4",
+    "colors": [
+     "white",
+     "green"
+    ],
+    "tags": [
+     "leaves",
+     "tree",
+     "flowers"
+    ]
+   },
+   {
+    "id": "orchard",
+    "name": "Apple Orchard",
+    "g": "garden",
+    "hex": "#e9e6df",
+    "colors": [
+     "white",
+     "brown"
+    ],
+    "tags": [
+     "wood",
+     "tree",
+     "apple"
+    ]
+   },
+   {
+    "id": "fairy",
+    "name": "Fairy Ring",
+    "g": "garden",
+    "hex": "#4f8a4c",
+    "colors": [
+     "green",
+     "teal"
+    ],
+    "tags": [
+     "wood",
+     "mushrooms",
+     "little-lights",
+     "dots"
+    ]
+   },
+   {
+    "id": "blossom",
+    "name": "Cherry Blossom",
+    "g": "garden",
+    "hex": "#e9e6df",
+    "colors": [
+     "white",
+     "pink"
+    ],
+    "tags": [
+     "wood",
+     "vines",
+     "flowers"
+    ]
+   },
+   {
+    "id": "bee",
+    "name": "Beehive",
+    "g": "garden",
+    "hex": "#efd668",
+    "colors": [
+     "yellow"
+    ],
+    "tags": [
+     "painted",
+     "honeycomb"
+    ]
+   },
+   {
+    "id": "treehouse",
+    "name": "Treehouse",
+    "g": "garden",
+    "hex": "#eadfc4",
+    "colors": [
+     "white",
+     "orange"
+    ],
+    "tags": [
+     "wood",
+     "leaf-roof",
+     "stars"
+    ]
+   },
+   {
+    "id": "meadow",
+    "name": "Spring Meadow",
+    "g": "garden",
+    "hex": "#8cc2ea",
+    "colors": [
+     "blue",
+     "teal"
+    ],
+    "tags": [
+     "painted",
+     "cat"
+    ]
+   },
+   {
+    "id": "pumpkin",
+    "name": "Harvest",
+    "g": "garden",
+    "hex": "#df8434",
+    "colors": [
+     "orange"
+    ],
+    "tags": [
+     "wood",
+     "pumpkin",
+     "patchwork"
+    ]
+   },
+   {
+    "id": "crypt",
+    "name": "Midnight Crypt",
+    "g": "spooky",
+    "hex": "#41434f",
+    "colors": [
+     "black"
+    ],
+    "tags": [
+     "wood",
+     "skulls"
+    ]
+   },
+   {
+    "id": "bones",
+    "name": "Bone Yard",
+    "g": "spooky",
+    "hex": "#41434f",
+    "colors": [
+     "black",
+     "white"
+    ],
+    "tags": [
+     "bone",
+     "ribs",
+     "skulls",
+     "animal-print"
+    ]
+   },
+   {
+    "id": "demon",
+    "name": "Horned One",
+    "g": "spooky",
+    "hex": "#2c2b34",
+    "colors": [
+     "black"
+    ],
+    "tags": [
+     "stone",
+     "horns",
+     "lava"
+    ]
+   },
+   {
+    "id": "vampire",
+    "name": "Vampire",
+    "g": "spooky",
+    "hex": "#7c2740",
+    "colors": [
+     "red",
+     "black"
+    ],
+    "tags": [
+     "painted",
+     "curtains",
+     "four-poster",
+     "candles"
+    ]
+   },
+   {
+    "id": "witch",
+    "name": "Witch Hut",
+    "g": "spooky",
+    "hex": "#7647a8",
+    "colors": [
+     "purple"
+    ],
+    "tags": [
+     "wood",
+     "cat",
+     "candles",
+     "gears"
+    ]
+   },
+   {
+    "id": "haunted",
+    "name": "Haunted House",
+    "g": "spooky",
+    "hex": "#4c2f5e",
+    "colors": [
+     "purple",
+     "black"
+    ],
+    "tags": [
+     "wood",
+     "pumpkin",
+     "lanterns",
+     "moon"
+    ]
+   },
+   {
+    "id": "raven",
+    "name": "Raven",
+    "g": "spooky",
+    "hex": "#41434f",
+    "colors": [
+     "black"
+    ],
+    "tags": [
+     "painted",
+     "wings",
+     "scales"
+    ]
+   },
+   {
+    "id": "toxic",
+    "name": "Toxic",
+    "g": "spooky",
+    "hex": "#41434f",
+    "colors": [
+     "black",
+     "green"
+    ],
+    "tags": [
+     "machine",
+     "stripes",
+     "skulls"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Ice Palace",
+    "g": "frost",
+    "hex": "#3f72c4",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "crystal",
+     "spikes",
+     "winter-knit"
+    ]
+   },
+   {
+    "id": "snowfall",
+    "name": "First Snow",
+    "g": "frost",
+    "hex": "#8cc2ea",
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "tags": [
+     "wood",
+     "snow"
+    ]
+   },
+   {
+    "id": "aurora",
+    "name": "Northern Lights",
+    "g": "frost",
+    "hex": "#2d3d6e",
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "tags": [
+     "stone"
+    ]
+   },
+   {
+    "id": "igloo",
+    "name": "Igloo",
+    "g": "frost",
+    "hex": "#e9e6df",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "leaves"
+    ]
+   },
+   {
+    "id": "peak",
+    "name": "Snowy Peak",
+    "g": "frost",
+    "hex": "#2d3d6e",
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "tags": [
+     "metal"
+    ]
+   },
+   {
+    "id": "fox",
+    "name": "Winter Fox",
+    "g": "frost",
+    "hex": "#df8434",
+    "colors": [
+     "orange",
+     "white"
+    ],
+    "tags": [
+     "painted",
+     "bear-ears"
+    ]
+   },
+   {
+    "id": "skate",
+    "name": "Ice Rink",
+    "g": "frost",
+    "hex": "#8cc2ea",
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "tags": [
+     "metal"
+    ]
+   },
+   {
+    "id": "glacier",
+    "name": "Glacier",
+    "g": "frost",
+    "hex": "#2f8b8c",
+    "colors": [
+     "teal",
+     "blue"
+    ],
+    "tags": [
+     "crystal"
+    ]
+   },
+   {
+    "id": "moon",
+    "name": "Moon Voyage",
+    "g": "space",
+    "hex": "#4c2f5e",
+    "colors": [
+     "purple",
+     "black"
+    ],
+    "tags": [
+     "painted",
+     "stars",
+     "moon"
+    ]
+   },
+   {
+    "id": "rocket",
+    "name": "Rocket Launch",
+    "g": "space",
+    "hex": "#2d3d6e",
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "tags": [
+     "machine",
+     "rocket"
+    ]
+   },
+   {
+    "id": "station",
+    "name": "Space Station",
+    "g": "space",
+    "hex": "#b4bac4",
+    "colors": [
+     "gray"
+    ],
+    "tags": [
+     "machine",
+     "circuits"
+    ]
+   },
+   {
+    "id": "nebula",
+    "name": "Nebula",
+    "g": "space",
+    "hex": "#4c2f5e",
+    "colors": [
+     "purple"
+    ],
+    "tags": [
+     "crystal",
+     "spikes"
+    ]
+   },
+   {
+    "id": "planet",
+    "name": "Ringed Planet",
+    "g": "space",
+    "hex": "#2d3d6e",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "painted",
+     "planet",
+     "stars"
+    ]
+   },
+   {
+    "id": "alien",
+    "name": "Alien Visit",
+    "g": "space",
+    "hex": "#2c2b34",
+    "colors": [
+     "black"
+    ],
+    "tags": [
+     "machine",
+     "little-lights",
+     "alien"
+    ]
+   },
+   {
+    "id": "eclipse",
+    "name": "Eclipse",
+    "g": "space",
+    "hex": "#2c2b34",
+    "colors": [
+     "black"
+    ],
+    "tags": [
+     "stone",
+     "sun"
+    ]
+   },
+   {
+    "id": "starry",
+    "name": "Stargazer",
+    "g": "space",
+    "hex": "#2d3d6e",
+    "colors": [
+     "blue"
+    ],
+    "tags": [
+     "painted",
+     "teddy-bear",
+     "stars"
+    ]
+   },
+   {
+    "id": "keep",
+    "name": "Castle Keep",
+    "g": "keep",
+    "hex": "#b8323a",
+    "colors": [
+     "red",
+     "gray"
+    ],
+    "tags": [
+     "stone",
+     "castle"
+    ]
+   },
+   {
+    "id": "knight",
+    "name": "The Knight",
+    "g": "keep",
+    "hex": "#3f72c4",
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "tags": [
+     "metal",
+     "flags",
+     "checks"
+    ]
+   },
+   {
+    "id": "ruins",
+    "name": "Mossy Ruins",
+    "g": "keep",
+    "hex": "#4f8a4c",
+    "colors": [
+     "green"
+    ],
+    "tags": [
+     "stone",
+     "castle",
+     "vines",
+     "camo"
+    ]
+   },
+   {
+    "id": "dragon",
+    "name": "Dragon Hoard",
+    "g": "keep",
+    "hex": "#4f8a4c",
+    "colors": [
+     "green",
+     "black"
+    ],
+    "tags": [
+     "metal",
+     "horns",
+     "scales"
+    ]
+   },
+   {
+    "id": "tavern",
+    "name": "Tavern",
+    "g": "keep",
+    "hex": "#7a5138",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "wood",
+     "fireplace",
+     "lanterns",
+     "stripes"
+    ]
+   },
+   {
+    "id": "guard",
+    "name": "Watchtower",
+    "g": "keep",
+    "hex": "#4f8a4c",
+    "colors": [
+     "green",
+     "red"
+    ],
+    "tags": [
+     "stone",
+     "castle",
+     "lanterns",
+     "flags",
+     "stripes"
+    ]
+   },
+   {
+    "id": "wizard",
+    "name": "Wizard Tower",
+    "g": "keep",
+    "hex": "#3f72c4",
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "tags": [
+     "stone",
+     "book",
+     "bookshelf",
+     "candles",
+     "stars"
+    ]
+   },
+   {
+    "id": "viking",
+    "name": "Longhouse",
+    "g": "keep",
+    "hex": "#eadfc4",
+    "colors": [
+     "white",
+     "brown"
+    ],
+    "tags": [
+     "wood",
+     "animal-print"
+    ]
+   },
+   {
+    "id": "oasis",
+    "name": "Desert Oasis",
+    "g": "desert",
+    "hex": "#2f8b8c",
+    "colors": [
+     "teal",
+     "yellow"
+    ],
+    "tags": [
+     "stone"
+    ]
+   },
+   {
+    "id": "pharaoh",
+    "name": "Pharaoh",
+    "g": "desert",
+    "hex": "#2f8b8c",
+    "colors": [
+     "teal",
+     "yellow"
+    ],
+    "tags": [
+     "metal",
+     "sun"
+    ]
+   },
+   {
+    "id": "canyon",
+    "name": "Red Canyon",
+    "g": "desert",
+    "hex": "#b8323a",
+    "colors": [
+     "red",
+     "brown"
+    ],
+    "tags": [
+     "wood",
+     "cactus"
+    ]
+   },
+   {
+    "id": "caravan",
+    "name": "Caravan",
+    "g": "desert",
+    "hex": "#7c2740",
+    "colors": [
+     "red",
+     "orange"
+    ],
+    "tags": [
+     "wood",
+     "tent",
+     "sun"
+    ]
+   },
+   {
+    "id": "cactus",
+    "name": "Cactus Flower",
+    "g": "desert",
+    "hex": "#d3b98a",
+    "colors": [
+     "brown",
+     "yellow"
+    ],
+    "tags": [
+     "stone",
+     "tree",
+     "cactus"
+    ]
+   },
+   {
+    "id": "mosaic",
+    "name": "Mosaic Court",
+    "g": "desert",
+    "hex": "#e9e6df",
+    "colors": [
+     "white",
+     "green"
+    ],
+    "tags": [
+     "stone"
+    ]
+   },
+   {
+    "id": "sunset",
+    "name": "Dune Sunset",
+    "g": "desert",
+    "hex": "#7c2740",
+    "colors": [
+     "red",
+     "orange"
+    ],
+    "tags": [
+     "metal",
+     "sun",
+     "rainbow"
+    ]
+   },
+   {
+    "id": "saloon",
+    "name": "Saloon",
+    "g": "desert",
+    "hex": "#e9e6df",
+    "colors": [
+     "white",
+     "brown"
+    ],
+    "tags": [
+     "wood",
+     "animal-print"
+    ]
+   },
+   {
+    "id": "jungle",
+    "name": "Jungle Hut",
+    "g": "jungle",
+    "hex": "#eadfc4",
+    "colors": [
+     "white",
+     "yellow"
+    ],
+    "tags": [
+     "wood",
+     "four-poster",
+     "vines"
+    ]
+   },
+   {
+    "id": "tiger",
+    "name": "Tiger",
+    "g": "jungle",
+    "hex": "#df8434",
+    "colors": [
+     "orange",
+     "yellow"
+    ],
+    "tags": [
+     "wood",
+     "animal-print"
+    ]
+   },
+   {
+    "id": "leopard",
+    "name": "Leopard Lounge",
+    "g": "jungle",
+    "hex": "#d3b98a",
+    "colors": [
+     "brown",
+     "black"
+    ],
+    "tags": [
+     "painted",
+     "animal-print"
+    ]
+   },
+   {
+    "id": "totem",
+    "name": "Temple Steps",
+    "g": "jungle",
+    "hex": "#4f8a4c",
+    "colors": [
+     "green"
+    ],
+    "tags": [
+     "stone",
+     "sun"
+    ]
+   },
+   {
+    "id": "frog",
+    "name": "Lily Pond",
+    "g": "jungle",
+    "hex": "#2f8b8c",
+    "colors": [
+     "teal",
+     "green"
+    ],
+    "tags": [
+     "painted",
+     "bear-ears",
+     "dots"
+    ]
+   },
+   {
+    "id": "explorer",
+    "name": "Explorer",
+    "g": "jungle",
+    "hex": "#d3b98a",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "leather",
+     "book",
+     "lanterns",
+     "camo"
+    ]
+   },
+   {
+    "id": "parrot",
+    "name": "Parrot",
+    "g": "jungle",
+    "hex": "#b8323a",
+    "colors": [
+     "red",
+     "green"
+    ],
+    "tags": [
+     "leaves",
+     "wings",
+     "rainbow"
+    ]
+   },
+   {
+    "id": "fern",
+    "name": "Fern Canopy",
+    "g": "jungle",
+    "hex": "#e9e6df",
+    "colors": [
+     "white",
+     "teal"
+    ],
+    "tags": [
+     "wood",
+     "leaf-roof",
+     "leaf"
+    ]
+   },
+   {
+    "id": "loft",
+    "name": "City Loft",
+    "g": "city",
+    "hex": "#b4bac4",
+    "colors": [
+     "gray",
+     "brown"
+    ],
+    "tags": [
+     "wood",
+     "stripes"
+    ]
+   },
+   {
+    "id": "arcade",
+    "name": "Arcade",
+    "g": "city",
+    "hex": "#2c2b34",
+    "colors": [
+     "black"
+    ],
+    "tags": [
+     "machine",
+     "circuits"
+    ]
+   },
+   {
+    "id": "racer",
+    "name": "Racer",
+    "g": "city",
+    "hex": "#b8323a",
+    "colors": [
+     "red"
+    ],
+    "tags": [
+     "painted",
+     "stripes"
+    ]
+   },
+   {
+    "id": "piano",
+    "name": "Piano Bar",
+    "g": "city",
+    "hex": "#2c2b34",
+    "colors": [
+     "black"
+    ],
+    "tags": [
+     "painted",
+     "piano",
+     "candles",
+     "music"
+    ]
+   },
+   {
+    "id": "steam",
+    "name": "Clockwork",
+    "g": "city",
+    "hex": "#7a5138",
+    "colors": [
+     "brown",
+     "orange"
+    ],
+    "tags": [
+     "metal",
+     "gears",
+     "lanterns"
+    ]
+   },
+   {
+    "id": "boiler",
+    "name": "Boiler Room",
+    "g": "city",
+    "hex": "#41434f",
+    "colors": [
+     "black",
+     "brown"
+    ],
+    "tags": [
+     "metal"
+    ]
+   },
+   {
+    "id": "minimal",
+    "name": "Clean White",
+    "g": "city",
+    "hex": "#e9e6df",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "painted"
+    ]
+   },
+   {
+    "id": "tweed",
+    "name": "Tweed",
+    "g": "city",
+    "hex": "#eadfc4",
+    "colors": [
+     "white",
+     "black"
+    ],
+    "tags": [
+     "leather",
+     "checks"
+    ]
+   },
+   {
+    "id": "shrine",
+    "name": "Red Gate",
+    "g": "east",
+    "hex": "#2d3d6e",
+    "colors": [
+     "blue",
+     "red"
+    ],
+    "tags": [
+     "painted"
+    ]
+   },
+   {
+    "id": "pagoda",
+    "name": "Pagoda",
+    "g": "east",
+    "hex": "#2f8b8c",
+    "colors": [
+     "teal",
+     "brown"
+    ],
+    "tags": [
+     "wood",
+     "lanterns",
+     "scales"
+    ]
+   },
+   {
+    "id": "lotus",
+    "name": "Lotus",
+    "g": "east",
+    "hex": "#2f8b8c",
+    "colors": [
+     "teal",
+     "green"
+    ],
+    "tags": [
+     "stone"
+    ]
+   },
+   {
+    "id": "lantern",
+    "name": "Lantern Night",
+    "g": "east",
+    "hex": "#7c2740",
+    "colors": [
+     "red",
+     "brown"
+    ],
+    "tags": [
+     "wood",
+     "hanging-lamps",
+     "sun"
+    ]
+   },
+   {
+    "id": "aegean",
+    "name": "Island Blue",
+    "g": "east",
+    "hex": "#e9e6df",
+    "colors": [
+     "white"
+    ],
+    "tags": [
+     "painted"
+    ]
+   },
+   {
+    "id": "fjord",
+    "name": "Fjord",
+    "g": "east",
+    "hex": "#7c2740",
+    "colors": [
+     "red",
+     "blue"
+    ],
+    "tags": [
+     "painted",
+     "winter-knit"
+    ]
+   },
+   {
+    "id": "fiesta",
+    "name": "Fiesta",
+    "g": "east",
+    "hex": "#d6547f",
+    "colors": [
+     "pink",
+     "yellow"
+    ],
+    "tags": [
+     "painted",
+     "sun",
+     "candles",
+     "flags",
+     "stripes"
+    ]
+   },
+   {
+    "id": "camp",
+    "name": "Camp Out",
+    "g": "east",
+    "hex": "#df8434",
+    "colors": [
+     "orange",
+     "brown"
+    ],
+    "tags": [
+     "wood",
+     "tent",
+     "book",
+     "checks"
+    ]
+   },
+   {
+    "id": "lava",
+    "name": "Lava Forge",
+    "g": "magic",
+    "hex": "#2c2b34",
+    "colors": [
+     "black",
+     "orange"
+    ],
+    "tags": [
+     "stone",
+     "castle",
+     "lava"
+    ]
+   },
+   {
+    "id": "rune",
+    "name": "Rune Stone",
+    "g": "magic",
+    "hex": "#2d3d6e",
+    "colors": [
+     "blue",
+     "teal"
+    ],
+    "tags": [
+     "stone",
+     "spikes",
+     "circuits"
+    ]
+   },
+   {
+    "id": "unicorn",
+    "name": "Unicorn",
+    "g": "magic",
+    "hex": "#efa3bd",
+    "colors": [
+     "pink",
+     "white"
+    ],
+    "tags": [
+     "painted",
+     "wings",
+     "rainbow"
+    ]
+   },
+   {
+    "id": "ruby",
+    "name": "Ruby Cave",
+    "g": "magic",
+    "hex": "#7c2740",
+    "colors": [
+     "red"
+    ],
+    "tags": [
+     "crystal",
+     "spikes"
+    ]
+   },
+   {
+    "id": "heart",
+    "name": "Sweetheart",
+    "g": "magic",
+    "hex": "#e9e6df",
+    "colors": [
+     "white",
+     "pink"
+    ],
+    "tags": [
+     "metal",
+     "hearts"
+    ]
+   },
+   {
+    "id": "phoenix",
+    "name": "Phoenix",
+    "g": "magic",
+    "hex": "#b8323a",
+    "colors": [
+     "red",
+     "orange"
+    ],
+    "tags": [
+     "crystal",
+     "wings"
+    ]
+   },
+   {
+    "id": "garnet",
+    "name": "Treasure Room",
+    "g": "magic",
+    "hex": "#7c2740",
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "tags": [
+     "metal"
+    ]
+   },
+   {
+    "id": "teddy",
+    "name": "Teddy Bear",
+    "g": "magic",
+    "hex": "#b9814b",
+    "colors": [
+     "brown"
+    ],
+    "tags": [
+     "leather",
+     "teddy-bear",
+     "bear-ears"
+    ]
+   }
+  ]
  }
 }

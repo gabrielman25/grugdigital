@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts the models of animals.mjs, shields.mjs, armor.mjs, wands.mjs, headpieces.mjs, weapons.mjs, horses.mjs, horse-armor.mjs, shulkers.mjs and tools.cjs together: python3 put-together.py <work folder>. Read README.md first.
+"""Puts the models of animals.mjs, shields.mjs, armor.mjs, wands.mjs, headpieces.mjs, weapons.mjs, horses.mjs, horse-armor.mjs, shulkers.mjs, beds.mjs and tools.cjs together: python3 put-together.py <work folder>. Read README.md first.
 A picture whose models are not in the work folder is left as it is."""
 import glob, os, sys
 from PIL import Image, ImageFilter
@@ -55,4 +55,5 @@ make('weapons.webp', 1120, 620, ('weapon-redhawk', 440, 160, 385, 0), ('weapon-a
 make('shulkers.webp', 1120, 620, ('shulker-winterbarrel', 245, 170, 200, 0), ('shulker-stripedholidaypresent', 245, 950, 200, 0), ('shulker-mintradio', 330, 260, 400, 0), ('shulker-glazedcake', 330, 860, 400, 0), ('shulker-treasure', 575, 560, 312, 0), quality=74)
 p = Image.open(os.path.join(OUT, '../catalog/paintings/orchard.webp')).convert('RGBA')   # a finished painting, without its card and its shadow
 p.crop(p.getchannel('A').point(lambda v: 255 if v > 250 else 0).getbbox()).save(os.path.join(SPRITES, 'painting-orchard.png'))
-make('home.webp', 1120, 620, ('painting-orchard', 330, 560, 185, 0), ('shulker-mintradio', 330, 215, 385, 0), ('shulker-glazedcake', 330, 905, 385, 0), ('shulker-gildeddragonchest', 345, 560, 425, 0), quality=74)
+make('beds.webp', 1120, 620, ('bed-peacock', 500, 560, 262, 0), ('bed-captain', 400, 222, 400, 0), ('bed-cloud', 400, 898, 400, 0))
+make('home.webp', 1120, 620, ('painting-orchard', 330, 800, 185, 0), ('bed-royal', 590, 372, 310, 0), ('shulker-gildeddragonchest', 330, 905, 435, 0), quality=80)
