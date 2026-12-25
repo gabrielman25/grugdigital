@@ -19,6 +19,7 @@
     { name: 'Minecraft', icon: 'cube', accent: 'lime', links: [
       ['Pack Shack', '/pack-shack/', 'shop'],
       ['Shields', '/pack-shack/shields/shield-maker/', 'shield'],
+      ['Fire wands', '/pack-shack/fire-wands/wand-maker/', 'fire'],
       ['Armor', '/pack-shack/worn/armor/', 'armor_chestplate'],
       ['Paintings', '/pack-shack/home/paintings/', 'image'],
       ['Roblox to Minecraft', '/skins/', 'magic_wand'],

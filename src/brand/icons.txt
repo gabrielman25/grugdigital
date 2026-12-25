@@ -106,3 +106,5 @@ pause
 pipette
 # the menu's Experimental section
 beaker
+# the menu's fire wands
+fire
