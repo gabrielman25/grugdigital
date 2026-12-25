@@ -21,6 +21,8 @@
 .ps-doors .g-title b{font-size:1.1em}
 @media (min-width:641px){.ps-doors>:last-child:nth-child(odd){grid-column:1/-1}.ps-doors>:last-child:nth-child(odd) .ps-door{aspect-ratio:3/1;padding:2.5% 4%}}   /* five doors: the last one takes the whole line */
 /* seven: three, and four smaller ones under them */
+/* eight doors: two lines of four */
+@media (min-width:641px){.ps-doors--8{grid-template-columns:repeat(4,minmax(0,1fr))}.ps-doors--8 .g-cover-word{font-size:clamp(.8rem,10cqi,2.8rem)}}
 @media (min-width:641px){.ps-doors--7{grid-template-columns:repeat(12,minmax(0,1fr))}.ps-doors--7>*,.ps-doors--7>:last-child:nth-child(odd){grid-column:span 3}.ps-doors--7>:nth-child(-n+3){grid-column:span 4}.ps-doors--7>:nth-child(n+4) .g-cover-word{font-size:clamp(.8rem,10cqi,2.8rem)}.ps-doors--7>:last-child:nth-child(odd) .ps-door{aspect-ratio:4/3;padding:5% 4% 4%}}
 /* the way to the other makers, smaller */
 .ps-small{display:flex;flex-wrap:wrap;justify-content:center;gap:1.25rem var(--g-gap)}
@@ -311,3 +313,5 @@ body .g-said{color:var(--g-bad-deep)}body .g-said:has(button){color:inherit}
 @media (max-width:640px){.has-editor .ps-maker-h{margin-bottom:.9rem;font-size:var(--g-fs-2xl)}.has-editor .ps-crumbs{margin-bottom:.4rem}}
 .ps-done-note{max-width:28rem;margin:1rem auto 0}
 .ps-get .ps-untried{margin-bottom:.9rem}
+/* what a card replaces is worth a second line where it is narrow */
+[data-list=weapons] .ps-pick b+small{white-space:normal}

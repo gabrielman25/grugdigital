@@ -1,9 +1,10 @@
 // An animal beside the player: boxes, joints and pictures come from outside (skins/kit/pet), the drawing is the player's own.
 import * as THREE from 'three';
 import { X } from '../gen/view.js'; import { M4, P, picture, material, shape } from './mesh.js';
-const DEG = 180 / Math.PI, BASE = X.chain(X.scale(-1, -1, 1), X.move(0, -1.5, 0));   // from the game's upside-down blocks to ours: feet on the ground, looking to -Z
+const DEG = 180 / Math.PI, BASE = X.chain(X.scale(-1, -1, 1), X.move(0, -1.5, 0)), SMALL = X.chain(X.scale(.8), BASE);   // from the game's upside-down blocks to ours: feet on the ground, looking to -Z
 export class Pet {
-  constructor() { this.group = new THREE.Group(); this.parts = []; this.on = false; }
+  // cat: the game's cats are smaller, and their heads and tails turn round other places
+  constructor(cat) { this.cat = cat; this.group = new THREE.Group(); this.parts = []; this.on = false; }
   /* boxes: [{ at, faces: [{ p, u, v, r }] }] in sixteenths of a block, r: x y w h on a 64 x 32 picture. layers: [{ width, height, data, boxes }], drawn over each other. poses: { stand: { joint: [x, y, z, turn] } } */
   wear({ layers, poses }) {
     this.group.clear(); for (const p of this.parts) { p.m.geometry.dispose(); p.m.material.dispose(); } this.pics?.forEach(t => t.dispose()); this.parts = []; this.poses = poses;
@@ -14,7 +15,12 @@ export class Pet {
   }
   // it breathes, looks about and wags. age in ticks, spot: where it stands, as a matrix
   stand(age, pose, spot) {
-    const J = this.poses[pose] || this.poses.stand, root = X.chain(spot, BASE), wag = Math.sin(age * .55) * 16 * (.55 + .45 * Math.sin(age * .037)), nod = Math.sin(age * .05) * 2.5, look = Math.sin(age * .021) * 9;
+    const J = this.poses[pose] || this.poses.stand; if (this.cat) return this.prowl(age, J, spot); const root = X.chain(spot, BASE), wag = Math.sin(age * .55) * 16 * (.55 + .45 * Math.sin(age * .037)), nod = Math.sin(age * .05) * 2.5, look = Math.sin(age * .021) * 9;
     for (const { m, at } of this.parts) { const j = J[at], M = X.chain(root, X.move(j[0] * P, j[1] * P, j[2] * P), at === 'tail' ? X.rot(0, wag, 0) : at === 'head' ? X.chain(X.move(P, 0, 0), X.rot(0, look, 0), X.rot(nod, 0, 0), X.move(-P, 0, 0)) : X.id(), X.rot(j[3] * DEG, 0, 0)); m.matrix.copy(M4(M)); m.matrixWorldNeedsUpdate = true; }
+  }
+  // a cat looks round slowly, and its tail swings from side to side: the tip after the rest
+  prowl(age, J, spot) {
+    const root = X.chain(spot, SMALL), sway = Math.sin(age * .06) * 12, late = Math.sin(age * .06 - .9) * 16, look = Math.sin(age * .019) * 11, nod = Math.sin(age * .043) * 3, T = J.tail, by = ([x, y, z], m) => X.chain(X.move(x * P, y * P, z * P), m, X.move(-x * P, -y * P, -z * P)), tail = by(T, X.rot(0, sway, 0));
+    for (const { m, at } of this.parts) { const j = J[at], own = X.chain(X.move(j[0] * P, j[1] * P, j[2] * P), at === 'head' ? X.chain(X.rot(0, look, 0), X.rot(nod, 0, 0)) : X.id(), X.rot(j[3] * DEG, 0, 0)), M = X.chain(root, at === 'tail' ? tail : at === 'tip' ? X.chain(tail, by(j, X.rot(0, late, 0))) : X.id(), own); m.matrix.copy(M4(M)); m.matrixWorldNeedsUpdate = true; }
   }
 }

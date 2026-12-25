@@ -27,7 +27,7 @@ for i in 1 2 3 4; do node gen/tools/checks.mjs $PWD/../pet-maker/art/wolf-pets.j
 - **The four slots are one set.** The maker shows what the pack holds; a picked card goes into the first slot that is free there (iron, gold, diamond, leather) and says so when it takes another one's place. "Add to my pack" puts all filled slots in, and an emptied slot comes out.
 - **Matching wolf armor** (the paw button, for the eight designs that a wolf has too) goes into the pack as the wolf armor maker's own thing, `wolf-armor/wolf_armor`, marked `with: 'horse'`. **What the visitor made on the wolf armor page wins:** saving
   there leaves no such mark, and then this maker never touches it and says "Your own wolf armor stays". Wolf armor moves the pack to Java 1.20.5 (`NEEDS` in `data.js`).
-- **The catalog's horse is one solid light gray** (the owner's call, December 24, 2026), and so is the one in the maker.
+- **The catalog's horse is one solid light gray** (the owner's call, December 24, 2026), and so is the one in the maker, unless My pack holds a horse of the visitor's own: then it wears the armor ("My horse" switches). Its picture comes from the horse maker's worker, and the horse maker gets the armor's from ours (`tex: true` in `page/work.js`).
 - **The camera only moves when somebody drags, pinches or uses the wheel**, or turns Walk or Spin on.
 - **Dye** only shows how leather looks dyed. Up to 1.21.10 a dye colors the whole leather armor, from 1.21.11 only its second color: the switch on the picture shows both.
 - A picked card leaves `{ start: id }` in `localStorage 'grug.packshack.horse-armor.v1'`.
