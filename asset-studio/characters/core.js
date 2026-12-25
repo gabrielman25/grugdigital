@@ -1122,7 +1122,7 @@ const FINGER_MOVES = {
   aim: (f, s) => { if (s === 'L') return [blend(REST.L, { loose: .7, relaxed: .3 }, sin(Math.PI * f) ** 2), null]; const t = f * 3.6, p = [1.25, 2.10].reduce((m, a) => Math.max(m, smooth(a - .20, a, t) * (1 - smooth(a + .10, a + .32, t))), 0), u = up(f, .05, .22) * (1 - up(f, .78, .96)); return [blend(REST.R, blend({ gun: 1 }, { trigger: 1 }, p), u), null]; },
   dance: (f, s) => [s === 'L' ? { loose: .55, relaxed: .45 } : { relaxed: .6, loose: .4 }, drift(TAU * (f * 4 + (s === 'L' ? 0 : .5)), 6, .3)],
 };
-function moveFingers(pose, id, f) { const M = FINGER_MOVES[id] || FINGER_MOVES.idle; for (const s of ['L', 'R']) { const [m, add] = M(f, s); setFingers(pose, s, m, add); } return pose; }
+function moveFingers(pose, id, f) { if (pose.fingersBy) return pose.fingersBy(pose); const M = FINGER_MOVES[id] || FINGER_MOVES.idle; for (const s of ['L', 'R']) { const [m, add] = M(f, s); setFingers(pose, s, m, add); } return pose; }
 
 return { setFingers, HANG, restLife, restWrist, FINGER_MOVES, moveFingers }; })();
 const M19 = (() => {
@@ -1403,7 +1403,7 @@ function dance(ctx) {
 const CLIPS = { idle: ['Idle', idle], walk: ['Walk', walk], run: ['Run', run], sit: ['Sit', sit], sit_down: ['Sit down', sitDown], stand_up: ['Stand up', standUp], jump: ['Jump', jump], turn_left: ['Turn left', turn(1)], turn_right: ['Turn right', turn(-1)], wave: ['Wave', wave], crouch: ['Crouch', crouch], sneak: ['Sneak', sneak], pick_up: ['Pick up', pickUp], cheer: ['Cheer', cheer], dance: ['Dance', dance], point: ['Point', point], aim: ['Aim', aim] };
 // Keeps the hands out of the body. Looks at the move beforehand; where a hand would go in, its wrist goes round, eased in and out. `pad`: what the clothes add
 function keepOut(c, R, C, air = .0015) {
-  if (!C.near) return c; const N = clamp(Math.round(c.dur / .06), 16, 60), raw = c.sample, O = {}, W0 = raw(0).world(), pad = C.raw ? max(0, C.raw(W0) - C.gap(W0)) : 0, L = c.loop, at = i => L ? ((i % N) + N) % N : clamp(i, 0, N);
+  if (!C.near || c.clasped) return c; const N = clamp(Math.round(c.dur / .06), 16, 60), raw = c.sample, O = {}, W0 = raw(0).world(), pad = C.raw ? max(0, C.raw(W0) - C.gap(W0)) : 0, L = c.loop, at = i => L ? ((i % N) + N) % N : clamp(i, 0, N);
   const move = (P, s, o) => { const W = P.world(), h = W.p[B['hand_' + s]], sh = W.p[B['upperarm_' + s]], el = W.p[B['forearm_' + s]], t = vadd(h, o), n = vsub(el, vlerp(sh, h, R.ua / (R.ua + R.fa))), l = Math.hypot(...n); P.armTo(s, W, t, l > .004 ? vmul(n, 1 / l) : [0, 0, -1], W.q[B['hand_' + s]]); };
   let any = false; for (const s of SIDES) { const n = L ? N : N + 1, spread = V => { const len = V.map(v => Math.hypot(...v)); let A = V.map((v, i) => { let b = i; for (let k = -2; k <= 2; k++) if (len[at(i + k)] > len[b]) b = at(i + k); return V[b]; }); for (let q = 0; q < 3; q++) A = A.map((v, i) => [0, 1, 2].map(k => (A[at(i - 1)][k] + 2 * v[k] + A[at(i + 1)][k]) / 4)); if (!L) { A[0] = V[0]; A[N] = V[N]; } return A; };
     let A = Array.from({ length: n }, () => [0, 0, 0]), hit = false; for (let pass = 0; pass < 3; pass++) { let most = 0; const V = A.map((o0, i) => { const o = o0.slice(), t = c.dur * i / N; for (let k = 0; k < 8; k++) { const P = raw(t); if (o[0] || o[1] || o[2]) move(P, s, o); const g = C.near(P.world(), s); if (g.d >= air + pad) break; for (let q = 0; q < 3; q++) o[q] += g.n[q] * (air + pad - g.d) * 1.05; } const e = [0, 1, 2].map(q => o[q] - o0[q]); most = max(most, Math.hypot(...e)); return e; }); if (most < 3e-4) break; hit = true; const E = spread(V); A = A.map((a, i) => vadd(a, E[i])); }
@@ -1835,6 +1835,120 @@ fight: ['Fighting stance', K.fightIdle], swing_side: ['Side swing', K.nowSide], 
 function addMoves() { Object.assign(CLIPS, MOVES); Object.assign(FINGER_MOVES, FINGERS); }
 
 return { get INFO() { return M28.INFO; }, get GROUPS() { return M28.GROUPS; }, MOVES, addMoves }; })();
+/*POSES(*/const POSED = (() => {
+const CL = (() => {
+// One hand laid over the other: the right palm on the back of the left hand, both palms the same way, thumbs side by side on top. Nothing goes through anything: the hands' own surfaces are laid together, for every body and for both styles.
+// clasp(R, way): how the right hand lies on the left one and how far each finger closes. Found once for a body
+const { smoother, vadd, vsub, vmul, vdot, vcross, vnorm, qmul, qinv, qrot, qbasis } = M6; const { B, SGN, FINGERS, Pose, skinMatrices } = M9; const { buildBody } = M15; const { buildParts } = M17; const { ownPose } = M5; 
+const { floor, min, max, hypot, ceil, abs } = Math, AIR = .0015;
+// a hand that points along f with its palm turned to n
+const handAt = (s, f, n) => { const y = vnorm(f), z = vnorm(vsub(n, vmul(y, vdot(n, y)))), a = [0, -1, 0], b = [-SGN[s], 0, 0]; return qmul(qbasis(y, z, vcross(y, z)), qinv(qbasis(a, b, vcross(a, b)))); };
+const bend = (R, f, a, b, t) => { const v = n => ownPose(n, R.joined, R.own?.build ?? 0)[f], A = v(a), Z = v(b); return A.map((x, i) => x + (Z[i] - x) * t); };
+// the hand's surface as points every 2 mm with the way out, in the hand bone's own axes: x, y, z and the way out, one after the other. only: which of its points move (a finger), then just the faces they are on. test: only where the points are, each corner once
+const surface = (R, H, s, set, only = null, test = false) => { const P = new Pose(R); for (const f of FINGERS) P.finger(s, f, ...set[f]); const W = P.world(), M = skinMatrices(R, W), n = H.nv, p = new Float64Array(n * 3), o = W.p[B['hand_' + s]], q = qinv(W.q[B['hand_' + s]]); for (let v = 0; v < n; v++) { if (only && !only.near[v]) continue; const a = [H.pos[v * 3], H.pos[v * 3 + 1], H.pos[v * 3 + 2]], r = [0, 0, 0]; for (let e = 0; e < 4; e++) { const w = H.weights[v * 4 + e], m = H.joints[v * 4 + e] * 16; if (w) for (let k = 0; k < 3; k++) r[k] += w * (M[m + k] * a[0] + M[m + 4 + k] * a[1] + M[m + 8 + k] * a[2] + M[m + 12 + k]); } const l = qrot(q, vsub(r, o)); p.set(l, v * 3); }
+  const L = [], seen = test && new Uint8Array(n); for (let t = 0; t < H.index.length; t += 3) { const A = H.index[t] * 3, C = H.index[t + 1] * 3, D = H.index[t + 2] * 3; if (only && !only.moves[A / 3] && !only.moves[C / 3] && !only.moves[D / 3]) continue; const x0 = p[A], y0 = p[A + 1], z0 = p[A + 2], ex = p[C] - x0, ey = p[C + 1] - y0, ez = p[C + 2] - z0, fx = p[D] - x0, fy = p[D + 1] - y0, fz = p[D + 2] - z0, nx = ey * fz - ez * fy, ny = ez * fx - ex * fz, nz = ex * fy - ey * fx, l = hypot(nx, ny, nz); if (l < 1e-12) continue; const k = max(1, ceil(max(hypot(ex, ey, ez), hypot(fx, fy, fz), hypot(ex - fx, ey - fy, ez - fz)) / .002)); if (test && k === 1) { for (const c of [A, C, D]) if (!seen[c / 3]) { seen[c / 3] = 1; L.push(p[c], p[c + 1], p[c + 2], 0, 0, 0); } continue; } for (let i = 0; i <= k; i++) for (let j = 0; j <= k - i; j++) L.push(x0 + ex * i / k + fx * j / k, y0 + ey * i / k + fy * j / k, z0 + ez * i / k + fz * j / k, nx / l, ny / l, nz / l); } return Float64Array.from(L); };
+// which points of the right hand a finger moves, and which belong to the faces those are on
+const movers = (R, H, set, f, v2) => { const at = v => { const P = new Pose(R); for (const g of FINGERS) P.finger('R', g, ...(g === f ? v : set[g])); return skinMatrices(R, P.world()); }, A = at(set[f]), Z = at(v2), bone = new Set(); for (let b = 0; b < A.length / 16; b++) for (let e = 0; e < 16; e++) if (abs(A[b * 16 + e] - Z[b * 16 + e]) > 1e-9) { bone.add(b); break; } const moves = new Uint8Array(H.nv), near = new Uint8Array(H.nv); for (let v = 0; v < H.nv; v++) for (let e = 0; e < 4; e++) if (H.weights[v * 4 + e] && bone.has(H.joints[v * 4 + e])) moves[v] = 1; for (let t = 0; t < H.index.length; t += 3) if (moves[H.index[t]] || moves[H.index[t + 1]] || moves[H.index[t + 2]]) near[H.index[t]] = near[H.index[t + 1]] = near[H.index[t + 2]] = 1; return { moves, near }; };
+const CELL = .010, key = (x, y, z) => (x + 512) * 1048576 + (y + 512) * 1024 + z + 512;
+// how far a point lies outside that surface (1: nothing near)
+const field = L => { const G = new Map(); for (let p = 0; p < L.length; p += 6) { const k = key(floor(L[p] / CELL), floor(L[p + 1] / CELL), floor(L[p + 2] / CELL)); (G.get(k) || G.set(k, []).get(k)).push(p); } const by = new Set(); for (const k of G.keys()) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let e = -1; e <= 1; e++) by.add(k + i * 1048576 + j * 1024 + e); const top = new Map(); for (const k of by) { const c = k % 1048576, x = floor(k / 1048576) - 512; if (!(top.get(c) >= x)) top.set(c, x); } return Object.assign((X, Y, Z) => { const x = floor(X / CELL), y = floor(Y / CELL), z = floor(Z / CELL); if (!by.has(key(x, y, z))) return 1; let b = CELL * CELL, r = -1; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const c = G.get(key(x + i, y + j, z + k)); if (c) for (let n = 0; n < c.length; n++) { const q = c[n], u = X - L[q], v = Y - L[q + 1], w = Z - L[q + 2], d = u * u + v * v + w * w; if (d < b) { b = d; r = q; } } } return r < 0 ? 1 : (X - L[r]) * L[r + 3] + (Y - L[r + 1]) * L[r + 4] + (Z - L[r + 2]) * L[r + 5]; }, { top }); };
+const KEPT = new WeakMap();
+// qL, qR: how the two hands are turned; at: where on the back of the left hand the right palm lies, in hand lengths from the wrist
+function clasp(R, qL, qR, { at = .50, side = 0 } = {}) { const id = [...qL, ...qR].map(v => v.toFixed(3)).join() + at, K = KEPT.get(R) || KEPT.set(R, new Map()).get(R); if (K.has(id)) return K.get(id);
+  const b = buildBody(R.P, { set: 'own', plain: !!R.joined }), H = buildParts(b, !!R.joined), left = Object.fromEntries(FINGERS.map(f => [f, bend(R, f, 'flat', f === 'thumb' ? 'relaxed' : 'soft', f === 'thumb' ? .25 : .7)])), right = Object.fromEntries(FINGERS.map(f => [f, bend(R, f, 'flat', 'soft', f === 'thumb' ? 0 : .15)])), S = field(surface(R, H.hand_L, 'L', left)), e = R.handL;
+  // everything in the left hand's axes. The right hand comes down on it from the back of the hand
+  const q = qmul(qinv(qL), qR), out = [1, 0, 0], palm = qrot(q, [0, -.47 * e, 0]), p0 = vsub([0, -at * e, side * e], palm), laid = L => { const o = []; for (let i = 0; i < L.length; i += 6) { const x = vadd(qrot(q, [L[i], L[i + 1], L[i + 2]]), p0), t = S.top.get((floor(x[1] / CELL) + 512) * 1024 + floor(x[2] / CELL) + 512); if (t !== undefined) o.push(...x, t); } return Float64Array.from(o); }, /* the hand only comes down straight (along x): what has nothing under it is left out, the last number is where something begins */ clear = (L, d) => { for (let i = 0; i < L.length; i += 4) { const x = L[i] + d; if (floor(x / CELL) <= L[i + 3] && S(x, L[i + 1], L[i + 2]) < AIR) return false; } return true; };
+  const flat = laid(surface(R, H.hand_R, 'R', right, null, true)); let d = .40 * e; while (d > .02 * e && clear(flat, d - .0008)) d -= .0008;
+  // then each finger closes until it lies against the left hand, and the thumb comes to rest
+  for (const f of FINGERS) { const to = f === 'thumb' ? 'relaxed' : 'loose', only = movers(R, H.hand_R, right, f, bend(R, f, 'flat', to, 1)); /* the rest of the hand has room already */ for (let i = 1; i <= 40; i++) { const v = bend(R, f, 'flat', to, i / 40), L = laid(surface(R, H.hand_R, 'R', { ...right, [f]: v }, only, true)); if (!clear(L, d)) break; right[f] = v; } }
+  const r = { q, p: vadd(p0, vmul(out, d)), d: d / e, left, right }; K.set(id, r); return r; }
+const closeFingers = (P, r, wave = 0) => { for (const f of FINGERS) { P.finger('L', f, ...r.left[f]); P.finger('R', f, ...r.right[f]); } return P; };
+
+return { handAt, clasp, closeFingers }; })();
+const ST = (() => {
+const { clasp, closeFingers, handAt } = CL;
+// Standing poses that breathe: 8 second loops, so nobody in the store stands like the next one. Worked out for each body like the other moves. install.mjs puts them into Anna's generator
+const { RAD, TAU, clamp, lerp, smoother, curve, vadd, vmul, qrot, qy } = M6; 
+const { B, SIDES, SGN, Pose } = M9; 
+const { stand, fitArms, EASY } = M19; 
+const { restWrist, restLife } = M18; 
+const { vsub, qmul, vnorm } = M6; 
+// STANCE_ROOM (metres): more room between a hand and the clothes, for a person in thick ones
+const ROOM = +(globalThis.process?.env?.STANCE_ROOM || 0);
+const { sin, cos, sqrt, min, max } = Math, T = 8, breath = t => { const u = (t / (T / 2)) % 1; return u < .42 ? smoother(0, .42, u) : 1 - smoother(.46, .96, u); };
+const top = (R, hx, F, roll, straight) => { const l = sqrt(R.thigh ** 2 + R.shin ** 2 + 2 * R.thigh * R.shin * cos(straight * RAD)); return R.ankle + min(...SIDES.map(s => { const g = SGN[s], dx = F[s].x - hx - g * R.hip * cos(roll * RAD), dz = F[s].z; return sqrt(max(.01, l * l - dx * dx - dz * dz)) + g * R.hip * sin(roll * RAD); })); };
+// o: side (which leg carries: 1 left, -1 right, 0 both), wide (feet, in hip widths), split (free foot forward, m), out (toes out), chest (degrees up), turn (shoulders), look (head turn), nod, arms: { L, R } = hang | hip | front | back | fist | belt
+const make = o => ctx => {
+  const { R, C, st } = ctx, k = R.H / 1.72, half = max(.078 * k, C.stepHalf + .012) * (o.wide || 1), side = o.side || 0, w = o.sway ?? 1, look = curve([[0, 0], [1.4, 1], [2.8, 2.2], [4.2, 1.6], [5.6, -1.2], [7, -1.6]], T), F = {}; for (const s of SIDES) { const g = SGN[s], free = side && g !== side; F[s] = { x: g * half * (free ? 1.18 : 1), z: (free ? (o.split ?? .07) : -.02) * k, yaw: (o.out ?? 10) + (free ? 9 : 0), knee: free ? 16 : undefined }; }
+  const easy = EASY(st), body = (t, e, lift) => { const P = new Pose(R), b = breath(t), d = sin(TAU * t / T) * w, hx = side * (.040 + .003 * d) * k + (side ? 0 : .006 * d * k), roll = -side * (lerp(3.4, 5.6, st) + .3 * d);
+    P.trunk('hips', 3, roll, side * 3 + (o.turn || 0) * .25); P.hips = [hx, top(R, hx, F, roll, 3) - .001 * k, .010 * k]; const c = o.chest || 0, tn = o.turn || 0;
+    P.trunk('spine', -2.2 - c * .3, -roll * .8, tn * .25); P.trunk('ribs', .5 - b * .9 - c * .4, -roll * .5, tn * .3); P.trunk('chest', 1.2 - b * .7 - c * .3, -roll * .12, tn * .2); const h = (o.look || 0) - tn * .6 + look(t); P.trunk('neck', 3 + c * .4 + b * .5, side * .8, h * .45); P.trunk('head', -5 + c * .6 + (o.nod || 0) + b * .6, side * (o.tip ?? 1.6), h * .55);
+    for (const q of SIDES) { const g = SGN[q], a = sin(TAU * t / T * 2 + g * .7), n = o.arms?.[q] || 'hang', rise = n === 'hip' ? 3 : 0; P.clav(q, lerp(.2, 0, st) + b * 1.8 + rise, 1 - b);
+      if (n === 'fist') { P.arm(q, 6 + a * .6, e + 13 + b, 2); P.elbow(q, 30 + a); P.wrist(q, 4, -2, 6); } else { P.arm(q, easy[0] + a * .9 + (n === 'hang' && side === -g ? 3 : 0), e + easy[1] + b * .7, (easy[2] + a) * (1 - e / 30)); P.elbow(q, easy[3] + 3 + 1.4 * sin(TAU * t / T * 2 + g * .7 - .6)); P.wrist(q, ...restWrist(q, t / T, 1)); } }
+    stand(ctx, P, { footL: F.L, footR: F.R });
+    const W = P.world(), hp = W.p[B.hips], hq = W.q[B.hips], put = (q, at, pole) => P.armTo(q, W, vadd(hp, qrot(hq, at)), pole, null);
+    for (const q of SIDES) { const g = SGN[q], n = o.arms?.[q]; if (n === 'hip') put(q, [g * lift[q], .085 * k + .003 * b * k, -.015 * k], [g * 1, -.10, -.55]); if (n === 'belt') put(q, [g * lift[q], .055 * k + .003 * b * k, .055 * k], [g * .9, -.35, -.75]); }
+    if (pair) { const c = vadd(hp, qrot(hq, [0, pair.y * k + .003 * b * k, pair.z * lift.L])), pole = q => { const g = SGN[q]; return pair.z > 0 ? [g * .85, -.6, -.35] : [g * .7, -.45, -.85]; };
+      // the hands go on along the forearms, a little more across; found once, then they stay on each other
+      if (!pair.r) { let f = { L: [-.6, -.75, .1], R: [.6, -.75, .1] }; for (let n = 0; n < 4; n++) for (const q of SIDES) { const w = vsub(c, vmul(f[q], .48 * R.handL)), x = P.armTo(q, W, w, pole(q), null); f[q] = vnorm(vadd(qrot(x.q, [0, -1, 0]), [-SGN[q] * pair.across, 0, 0])); } pair.qL = handAt('L', f.L, [0, pair.tilt, -1]); pair.qR = handAt('R', f.R, [0, pair.tilt, -1]); pair.r = clasp(R, pair.qL, pair.qR, pair); }
+      const qL = qmul(hq, pair.qL), wL = vsub(c, qrot(qL, [0, -.5 * R.handL, 0])), qR = qmul(qL, pair.r.q), wR = vadd(wL, qrot(qL, pair.r.p)); for (const [q, w] of [['L', wL], ['R', wR]]) pair.far = max(pair.far || 0, sqrt(vsub(w, W.p[B['upperarm_' + q]]).reduce((a, x) => a + x * x, 0)) / (R.ua + R.fa)); P.armTo('L', W, wL, pole('L'), qL); P.armTo('R', W, wR, pole('R'), qR); P.fingersBy = X => closeFingers(X, pair.r); }
+    return P.solveHelpers(); };
+  // how far a hand must stay from the middle so that it rests on the clothes: found once
+  const both = o.arms?.L === 'front' && o.arms?.R === 'front' ? { z: 1, y: -.060, across: .25, tilt: 0 } : o.arms?.L === 'back' && o.arms?.R === 'back' ? { z: -1, y: .010, across: .25, tilt: 0 } : null, pair = both && { ...both, ...o.pair }; const lift = { L: .20 * k, R: .20 * k }, near = C.near || (() => ({ d: 1 })); for (const q of SIDES) { const n = o.arms?.[q]; if (pair || !n || n === 'hang' || n === 'fist') continue; let a = (n === 'hip' || n === 'belt' ? .13 : .09) * k, b = .34 * k; for (let i = 0; i < 9; i++) { const m = (a + b) / 2; lift[q] = m; const P = body(0, 0, lift); C.fingers?.(P, 0); const W = P.world(), d = q === 'L' || q === 'R' ? near(W, q).d : 1; d < .004 + ROOM ? a = m : b = m; } lift[q] = b; }
+  if (pair) for (let up = 0; up < 9; up++) { const W0 = body(0, 0, lift).world(), pad = C.raw ? max(0, C.raw(W0) - C.gap(W0)) : 0; let a = .06 * k, b = .36 * k; for (let i = 0; i < 9; i++) { const m = (a + b) / 2; lift.L = lift.R = m; let d = 9; for (const t of [0, 1.7, 3.4, 5.7]) { const P = body(t, 0, lift); closeFingers(P, pair.r); const W = P.world(); for (const q of SIDES) d = min(d, near(W, q).d); } d < pad + ROOM + (pair.z > 0 ? .024 : .005) * k ? a = m : b = m; } lift.L = lift.R = b; pair.far = 0; for (let t = 0; t < T; t += .5) body(t, 0, lift); if (pair.far < .965) break; /* never with a stretched arm: the hands rest a little higher */ pair.y += .012; pair.r = null; }
+  const loose = SIDES.some(q => !o.arms?.[q] || /hang|fist/.test(o.arms[q])), e = loose ? fitArms({ ...C, gap: W => { let d = 9; for (const q of SIDES) if (!o.arms?.[q] || /hang|fist/.test(o.arms[q])) d = min(d, near(W, q).d); return d; } }, T, (t, e) => body(t, e, lift), .006, 34, 6) : 0;
+  return { dur: T, loop: true, speed: 0, clasped: !!pair, contact: () => true, sample: t => body(t, e, lift) };
+};
+const STANCES = {
+  stand_hip: ['Hand on hip', make({ side: 1, split: .08, arms: { L: 'hang', R: 'hip' }, look: 6, turn: -5, tip: 2.5 })],
+  stand_loose: ['Weight on one leg', make({ side: -1, split: .10, look: -9, turn: 6, tip: 3 })],
+  stand_folded: ['Hands folded', make({ side: 0, wide: .85, out: 7, arms: { L: 'front', R: 'front' }, look: 3, nod: 1, sway: .7 })],
+  stand_back: ['Hands behind the back', make({ side: 0, wide: 1.25, out: 12, chest: 4, arms: { L: 'back', R: 'back' }, look: -5, sway: .7 })],
+  stand_proud: ['Hands on hips', make({ side: 0, wide: 1.75, out: 16, chest: 6, arms: { L: 'hip', R: 'hip' }, look: 8, nod: -2, sway: .6 })],
+  stand_guard: ['On guard', make({ side: 0, wide: 2.0, split: 0, out: 18, chest: 3, arms: { L: 'fist', R: 'fist' }, turn: 8, look: -4, nod: 3, sway: .8 })],
+  stand_belt: ['Hand on belt', make({ side: -1, wide: 1.35, split: .09, out: 14, chest: 2, arms: { L: 'belt', R: 'hang' }, look: 7, turn: 4 })],
+};
+const rest = (f, s) => [{ relaxed: .75, soft: .25 }, restLife(f, s)], fist = () => [{ fist: .85, loose: .15 }, null], hold = f => [{ loose: .8, fist: .2 }, null], lying = f => [{ relaxed: .6, loose: .4 }, null];
+const STANCE_FINGERS = { stand_hip: (f, s) => s === 'R' ? hold(f) : rest(f, s), stand_loose: rest, stand_folded: lying, stand_back: lying, stand_proud: hold, stand_guard: fist, stand_belt: (f, s) => s === 'L' ? hold(f) : rest(f, s) };
+const STANCE_INFO = Object.fromEntries(Object.entries(STANCES).map(([id, [label]]) => [id, { group: 'Stances', label, loop: true, hold: false, root: false }]));
+
+return { STANCES, STANCE_FINGERS }; })();
+const AR = (() => {
+const W = M21; const J = M24; const K = M25;
+// Moves for people who hold something. armed_*: a sword in the right hand; shield_*: a sword and a shield; two_*: a long sword in both hands. The hand that holds stays closed in every one of them
+const { TAU, qslerp, QI, qmul, qy, qrot, vadd, vsub } = M6; const { B, SGN } = M9; 
+const { keyed, STAND } = M23; const { restLife } = M18; 
+const { sin, cos } = Math, T = 8;
+// standing with it: places from the shoulder in arm lengths, x left, y up, z ahead; b: along the blade, or a shield's upper edge
+const LOW = { iR: 1, gR: [-.25, -.80, .16], bR: [-.42, -.66, .62], pR: [-.75, -.35, -.55] }, HIGH = { iR: 1, gR: [-.24, -.50, .44], bR: [-.34, .90, .26], pR: [-.62, -.70, -.36] };
+const SHIELD = { iL: 1, gL: [.17, -.44, .47], bL: [.10, .99, .06], pL: [.70, -.66, -.28] }, BOTH = { iR: 1, gR: [.24, -.47, .54], bR: [.02, .86, .46], pR: [-.75, -.55, -.10], iL: 1, gL: [0, -.5, .4], pL: [.75, -.60, -.15] };
+const calm = (o, two) => ctx => { const D = { ...STAND(ctx), fL: [.135, .07, 14], fR: [-.125, -.05, 16], y: -.012, x: .004, pb: 3, tb: -1, pt: -6, tt: 6, ht: 4, hb: 0, ...o }; return keyed(ctx, { world: true, dur: T, loop: true, from: D, keys: [], two, live: (v, t) => { const w = TAU * t / T, b = .5 - .5 * cos(w * 2), l = .5 - .5 * cos(w * 2 - .5) - (.5 - .5 * cos(.5)), s = sin(w); v.y -= .004 * b; v.x += .005 * s; v.tb -= .9 * b; v.ps += .5 * s; v.ht += 5 * s; v.hb += .8 * sin(w * 2); if (v.iR) { v.gR = [v.gR[0], v.gR[1] + .010 * l, v.gR[2] + .004 * s]; v.bR = [v.bR[0] + .02 * s, v.bR[1], v.bR[2] + .02 * l]; } if (v.iL && !two) v.gL = [v.gL[0], v.gL[1] + .012 * l, v.gL[2] + .006 * s]; } }); };
+const low = calm(LOW), high = calm(HIGH), guard = calm({ ...HIGH, ...SHIELD }), long = calm(BOTH, .155);
+// another move with the arms of a standing one, turned with the chest: walking with a sword doesn't swing it through the legs
+const ARM = ['clavicle_', 'upperarm_', 'forearm_', 'hand_'];
+const carry = (move, stance, sides, swing = .16) => ctx => { const m = move(ctx), s = stance(ctx), S = s.sample(0), M0 = Object.fromEntries(sides.map(q => [q, m.sample(0).rot[B['upperarm_' + q]]])); return { ...m, sample: t => { const P = m.sample(t); for (const q of sides) for (const n of ARM) { const i = B[n + q]; P.rot[i] = n === 'upperarm_' && swing ? qmul(qslerp(QI, qmul(P.rot[i], inv(M0[q])), swing), S.rot[i]) : S.rot[i]; } return P.solveHelpers(); } }; }, inv = q => [-q[0], -q[1], -q[2], q[3]];
+// a shield stays upright in front of the shoulder, whatever the body under it does: a deep step or a crouch doesn't press it into the legs
+const steady = (move, stance, up = .10, on = .10, sides = ['L']) => ctx => { const m = move(ctx), S = stance(ctx).sample(0), W0 = S.world(), arm = ctx.R.ua + ctx.R.fa, way = q => { const v = qrot(q, [0, 0, 1]); return Math.atan2(v[0], v[2]); }, y0 = way(W0.q[B.chest]);
+  const hold = sides.map(q => { const sh = W0.p[B['upperarm_' + q]], at = vsub(W0.p[B['hand_' + q]], sh), off = vadd(at, qrot(qy(y0), [0, up * arm, on * arm])); return { q, off, pole: vsub(vsub(W0.p[B['forearm_' + q]], sh), at.map(v => v / 2)), q0: W0.q[B['hand_' + q]] }; });
+  return { ...m, sample: t => { const P = m.sample(t); for (const h of hold) P.rot[B['clavicle_' + h.q]] = S.rot[B['clavicle_' + h.q]]; const W = P.world(), r = qy(way(W.q[B.chest]) - y0); for (const h of hold) P.armTo(h.q, W, vadd(W.p[B['upperarm_' + h.q]], qrot(r, h.off)), qrot(r, h.pole), qmul(r, h.q0)); return P.solveHelpers(); } }; };
+// the shield comes up and forward, the knees take the blow
+const shieldBlock = ctx => { const D = { ...STAND(ctx), fL: [.12, .20, 8], fR: [-.13, -.20, 40], y: -.045, pb: 5, tb: 3, pt: -14, tt: 14, ...HIGH, ...SHIELD }; return keyed(ctx, { world: true, dur: 1.5, from: D, hits: [.42], keys: [[.24, { gL: [-.06, -.10, .62], y: -.09, tb: 8, hb: 6, pt: -20 }], [.42, { gL: [-.05, -.06, .60], y: -.11, z: -.01 }], [.50, { gL: [-.04, -.10, .50], y: -.15, z: -.045, tb: 11 }], [.80, { gL: [-.05, -.08, .56], y: -.12, z: -.03, tb: 8, hb: 5 }], [1.0, { gL: [-.05, -.08, .57], y: -.115 }]] }); };
+const ARMED = {
+  armed_low: ['Sword lowered', low], armed_high: ['Sword raised', high], armed_walk: ['Walk', carry(W.walk, low, ['R'])], armed_run: ['Run', carry(W.run, low, ['R'])], armed_jump: ['Jump', carry(J.jump, high, ['R'])],
+  armed_fight: ['Fighting stance', K.fightIdle], armed_side: ['Side swing', K.swingSide], armed_over: ['Overhead swing', K.swingOver], armed_stab: ['Stab', K.thrust], armed_block: ['Block', K.block], armed_dodge: ['Dodge', K.dodge],
+  shield_stand: ['Sword and shield', guard], shield_walk: ['Walk', steady(carry(W.walk, guard, ['R']), guard, .05, .08)], shield_run: ['Run', steady(carry(W.run, guard, ['R']), guard, .05, .08)], shield_jump: ['Jump', steady(carry(J.jump, guard, ['R'], 0), guard)],
+  shield_fight: ['Fighting stance', steady(K.fightIdle, guard)], shield_side: ['Side swing', steady(K.swingSide, guard)], shield_over: ['Overhead swing', steady(K.swingOver, guard, .10, .24)], shield_stab: ['Stab', steady(K.thrust, guard)], shield_block: ['Shield block', shieldBlock], shield_dodge: ['Dodge', steady(K.dodge, guard)],
+  two_stand: ['Sword in both hands', long], two_walk: ['Walk', carry(W.walk, long, ['R', 'L'], 0)], two_run: ['Run', carry(W.run, calm({ ...BOTH, gR: [.24, -.41, .60] }, .155), ['R', 'L'], 0)], two_jump: ['Jump', steady(J.jump, long, .10, .12, ['R', 'L'])], two_fight: ['Fighting stance', K.twoIdle], two_swing: ['Two-handed swing', K.swingTwo],
+};
+const HELD = [{ grip: .7, fist: .3 }, null], free = (f, s) => [{ relaxed: .75, soft: .25 }, restLife(f, s)];
+const ARMED_FINGERS = Object.fromEntries(Object.keys(ARMED).map(n => [n, n.startsWith('armed') ? (f, s) => s === 'R' ? HELD : free(f, s) : () => HELD]));
+const ARMED_INFO = Object.fromEntries(Object.entries(ARMED).map(([id, [label]]) => [id, { group: 'Armed', label: id.split('_')[0] + ' ' + label, loop: /stand|low|high|walk|run|fight/.test(id), hold: false, root: false }]));
+
+
+return { ARMED, ARMED_FINGERS }; })();
+const { CLIPS } = M19; const { FINGER_MOVES } = M18; const hide = (to, l) => { for (const id in l) if (!Object.hasOwn(to, id)) Object.defineProperty(to, id, { value: l[id], enumerable: false, configurable: true }); };
+hide(CLIPS, { ...ST.STANCES, ...AR.ARMED }); hide(FINGER_MOVES, { ...ST.STANCE_FINGERS, ...AR.ARMED_FINGERS });
+return { ids: [...Object.keys(ST.STANCES), ...Object.keys(AR.ARMED)] }; })();/*)POSES*/
 const M30 = (() => {
 // The moves in the page: the everyday ones of the body, and the game moves from people/moves. Imported once by the page and once by its worker, before anything asks for a clip.
 const { CLIPS } = M19;
@@ -3618,10 +3732,10 @@ const TOE = 7 * PI / 180, TOP = 95; // the form's toes point up by this much, th
 const turn = (q, J, w, a) => { const y = q[1] - J[1], z = q[2] - J[2], c = cos(a), s = sin(a); return [q[0], q[1] + w * (y * c - z * s - y), q[2] + w * (y * s + z * c - z)]; };
 // foot, toe and shin shares, read from our own foot: a lattice over the plain foot, in foot measures
 let LAT = null; const N = [30, 32, 44], LO = [-.55, -.52, -.42], ST = .044;
-function lattice() { if (LAT) return LAT; const d = ownData('foot'), k = .25714 / 1.65, P = [], W = []; d.points.avg.forEach((p, i) => { if (i % 2) return; P.push(p[0] / k, p[1] / k, p[2] / k); const w = d.weights[i]; W.push(w[1], w[2], w[0]); }); const n = P.length / 3, A = new Float32Array(N[0] * N[1] * N[2] * 3); let o = 0;
-  for (let c = 0; c < N[2]; c++) for (let b = 0; b < N[1]; b++) for (let a = 0; a < N[0]; a++, o += 3) { const x = LO[0] + a * ST, y = LO[1] + b * ST, z = LO[2] + c * ST; let best = 9; for (let v = 0; v < n; v++) { const e = (P[v * 3] - x) ** 2 + (P[v * 3 + 1] - y) ** 2 + (P[v * 3 + 2] - z) ** 2; if (e < best) best = e; } const s = 1 / (best * .35 + .0009), r = [0, 0, 0]; let t = 0; for (let v = 0; v < n; v++) { const e = ((P[v * 3] - x) ** 2 + (P[v * 3 + 1] - y) ** 2 + (P[v * 3 + 2] - z) ** 2 - best) * s; if (e > 7) continue; const g = exp(-e); t += g; for (let i = 0; i < 3; i++) r[i] += g * W[v * 3 + i]; } const u = smooth(.50, .62, y); for (let i = 0; i < 3; i++) A[o + i] = lerp(r[i] / t, i === 2 ? 1 : 0, u); }
+function lattice() { if (LAT) return LAT; const d = ownData('foot'), k = .25714 / 1.65, P = [], W = []; d.points.avg.forEach((p, i) => { if (i % 2) return; P.push(p[0] / k, p[1] / k, p[2] / k); const w = d.weights[i]; W.push(w[1], w[2], w[0]); }); const n = P.length / 3, A = new Float32Array(N[0] * N[1] * N[2] * 3), DONE = new Uint8Array(N[0] * N[1] * N[2]);
+  A.at3 = (a, b, c) => { const o = ((c * N[1] + b) * N[0] + a) * 3; if (DONE[o / 3]) return o; DONE[o / 3] = 1; const x = LO[0] + a * ST, y = LO[1] + b * ST, z = LO[2] + c * ST; let best = 9; for (let v = 0; v < n; v++) { const e = (P[v * 3] - x) ** 2 + (P[v * 3 + 1] - y) ** 2 + (P[v * 3 + 2] - z) ** 2; if (e < best) best = e; } const s = 1 / (best * .35 + .0009), r = [0, 0, 0]; let t = 0; for (let v = 0; v < n; v++) { const e = ((P[v * 3] - x) ** 2 + (P[v * 3 + 1] - y) ** 2 + (P[v * 3 + 2] - z) ** 2 - best) * s; if (e > 7) continue; const g = exp(-e); t += g; for (let i = 0; i < 3; i++) r[i] += g * W[v * 3 + i]; } const u = smooth(.50, .62, y); for (let i = 0; i < 3; i++) A[o + i] = lerp(r[i] / t, i === 2 ? 1 : 0, u); return o; };
   return LAT = A; }
-function shares(q) { const A = lattice(), i = [], f = []; for (let k = 0; k < 3; k++) { const x = clamp((q[k] - LO[k]) / ST, 0, N[k] - 1.001); i.push(Math.floor(x)); f.push(x - Math.floor(x)); } const r = [0, 0, 0]; for (let c = 0; c < 2; c++) for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) { const w = (a ? f[0] : 1 - f[0]) * (b ? f[1] : 1 - f[1]) * (c ? f[2] : 1 - f[2]), o = (((i[2] + c) * N[1] + i[1] + b) * N[0] + i[0] + a) * 3; for (let k = 0; k < 3; k++) r[k] += w * A[o + k]; } return r; }
+function shares(q) { const A = lattice(), i = [], f = []; for (let k = 0; k < 3; k++) { const x = clamp((q[k] - LO[k]) / ST, 0, N[k] - 1.001); i.push(Math.floor(x)); f.push(x - Math.floor(x)); } const r = [0, 0, 0]; for (let c = 0; c < 2; c++) for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) { const w = (a ? f[0] : 1 - f[0]) * (b ? f[1] : 1 - f[1]) * (c ? f[2] : 1 - f[2]), o = A.at3(i[0] + a, i[1] + b, i[2] + c); for (let k = 0; k < 3; k++) r[k] += w * A[o + k]; } return r; }
 // outer line and height of our foot along its length and up the heel, in the form's millimetres, softened
 const OUT = new Map();
 function outline(b, back) { const p = { fem: b.R.P.fem }, key = p.fem.toFixed(3); let O = OUT.get(key); if (O) return O; const k = b.R.footL / 1.65, F = makeFoot(p, b.R.footL, false), J = F.toeJoint, P = F.points.map((q, i) => back(turn(q, J, ownData('foot').weights[i][2], -TOE)));
@@ -7356,9 +7470,10 @@ const shoeCtl = shoeControls;
 const W0 = s => !!s && !shoeCtl(s.id).open, pairs = [], RAD = Math.PI / 180; // the last few pairs, newest last
 // fit: { shoes: { id, ...sliders, material, colors, tuck }, socks: { height, rib, pattern, colors } }. bk: the body's sliders as text
 function footOn(b, bk, fit) {
-  const { shoes, socks, alone } = fit || {}; if (!shoes && !socks) return null; const { tuck, ...item } = shoes || {}, key = bk + JSON.stringify([shoes ? item : 0, socks || 0, !!alone]); let i = pairs.findIndex(x => x.key === key && x.b === b); if (i >= 0) { pairs.push(...pairs.splice(i, 1)); return pairs.at(-1); }
+  const { shoes, socks: all, alone, trim } = fit || {}; if (!shoes && !all) return null; const { tuck, ...item } = shoes || {}, key = bk + JSON.stringify([shoes ? item : 0, all || 0, !!alone, ...(trim ? [1] : [])]); let socks = all, W1 = null; let i = pairs.findIndex(x => x.key === key && x.b === b); if (i >= 0) { pairs.push(...pairs.splice(i, 1)); return pairs.at(-1); }
+  if (trim && all && W0(shoes)) { W1 = wear(b, item, {}); const kind = all.kind || 'crew'; if (kind === 'noshow' || W1.shaft && /^(crew|tubesock|dress|plain)$/.test(kind) && all.height && W1.shaft - .012 > all.height * W1.space.u) socks = null; }
   // a sock goes into the shoe, or under its straps; what still shows of the foot is the shoe's or the sock's to say
-  let K = socks ? wearSocks(b, socks, W0(shoes) ? { shoe: 'closed' } : {}) : null; if (b.plain && K?.kind === 'noshow' && !W0(shoes)) noToes(b, K); if (b.plain && K && !W0(shoes) && (K.kind === 'bindings' || K.kind === 'noshow' || !K.open)) clearSkin(K.light, b, K.kind === 'noshow' ? Object.values(K.simpleFoot) : null, .0008); const W = shoes ? wear(b, item, K && !W0(shoes) ? { sock: K } : {}) : null; if (K && W) K = K.inShoe(W); if (b.plain && W && !W.closed) clearSkin(W.light, b, K ? K.open ? [K.light, ...Object.values(K.simpleFoot || {})] : [K.light] : null);
+  let K = socks ? wearSocks(b, socks, W0(shoes) ? { shoe: 'closed' } : {}) : null; if (b.plain && K?.kind === 'noshow' && !W0(shoes)) noToes(b, K); if (b.plain && K && !W0(shoes) && (K.kind === 'bindings' || K.kind === 'noshow' || !K.open)) clearSkin(K.light, b, K.kind === 'noshow' ? Object.values(K.simpleFoot) : null, .0008); const W = W1 || (shoes ? wear(b, item, K && !W0(shoes) ? { sock: K } : {}) : null); if (K && W) K = K.inShoe(W); if (b.plain && W && !W.closed) clearSkin(W.light, b, K ? K.open ? [K.light, ...Object.values(K.simpleFoot || {})] : [K.light] : null);
   let top; const low = W?.closed && !W.shaft, bareIn = K && K.open && !W?.closed, seen = !(K && !K.open) && !W?.shaft, F = { key, b, W, K, alone: !!alone, cover: covered(b, W, K), stand: W ? W.stand : null, shaft: W ? W.shaft : 0, open: seen && !W?.closed, thin: !!bareIn, draw: !seen ? (top = over(b, W, K)).draw : b.plain ? null : low ? W.footShow : bareIn ? K.footShow : null, band: K && socks.tuck && !W?.shaft ? (f => ({ b, pos: K.pos, space: { F: f }, shaft: K.height, shaftTop: f.sole + K.height }))(space(b).F) : null, simple: !seen ? top?.feet || null : !b.plain ? null : bareIn ? (socks.kind === 'wrap' ? wrapped(K) : K.simpleFoot) : W ? W.simpleFoot : null, pics: new Map() }; pairs.push(F); if (pairs.length > 4) pairs.shift(); return F;
 }
 // the leg ends higher up than the foot does, so what stands out over a sock or a shaft is still part of the foot
@@ -7867,7 +7982,7 @@ async function exportShoes(b, o = {}) {
 }
 const NICE = { head: 'Head', hand_L: 'Hand L', hand_R: 'Hand R', foot_L: 'Foot L', foot_R: 'Foot R' };
 const deep = (f, S) => { const q = S * S, nm = new Uint8Array(q * 3), rr = new Uint8Array(q * 3); for (let i = 0; i < q; i++) { const x = f.normal[i * 2], y = f.normal[i * 2 + 1], u = (x - 128) / 127, v = (y - 128) / 127; nm[i * 3] = x; nm[i * 3 + 1] = y; nm[i * 3 + 2] = 128 + 127 * Math.sqrt(Math.max(0, 1 - u * u - v * v)); rr[i * 3] = 255; rr[i * 3 + 1] = f.rough[i] * 255; } return { nm, rr }; };
-async function ownMat(o, kind, name) { const l = { ...o.look }; if (o.ps1) { const f = ownLow(kind, l); return { name, color: await png(f.size, f.size, f.rgba), rough: 1, hard: true }; } const f = ownPaint(kind, { ...l, size: 1024 }), N = o.seed && l.skin === 'skin' && !(kind === 'hand' && l.glove) ? 2048 : f.size, { nm, rr } = deep(f, f.size), fine = N > f.size ? deep({ normal: M34R.ridged(kind, f, o.seed, N), rough: new Float32Array(N * N) }, N).nm : nm; return { name, color: await png(f.size, f.size, f.rgb), normal: await png(N, N, fine), rough: await png(f.size, f.size, rr) }; }
+async function ownMat(o, kind, name) { const l = { ...o.look }; if (o.ps1) { const f = ownLow(kind, l); return { name, color: await png(f.size, f.size, f.rgba), rough: 1, hard: true }; } const f = ownPaint(kind, { ...l, size: 1024 }), N = (o.seed ??= [...JSON.stringify(o.p || 0)].reduce((a, c) => Math.imul(a, 31) + c.charCodeAt() & 0x7fffff, 7) || 1) && l.skin === 'skin' && !(kind === 'hand' && l.glove) ? 2048 : f.size, { nm, rr } = deep(f, f.size), fine = N > f.size ? deep({ normal: M34R.ridged(kind, f, o.seed, N), rough: new Float32Array(N * N) }, N).nm : nm; return { name, color: await png(f.size, f.size, f.rgb), normal: await png(N, N, fine), rough: await png(f.size, f.size, rr) }; }
 
 return { exportPerson, exportShoes, NICE }; })();
 const M163 = (() => {
@@ -8543,6 +8658,132 @@ function moreDressing(count) { const R = run; if (!R) return null; const { b, S,
   R.f += n; const end = R.f >= R.total; if (end) run = null; return { from, d, sink, news, end }; }
 
 return { openDressing, moreDressing }; })();
+/*LAID(*/const LAID = (() => {
+// Hair and beards that lie on a body instead of going through it. No other file is needed.
+//   const F = bodyField(body, { gap })   body = { pos, nor, index } or a list of them (skin, shirt, collar ...), in the head's space at rest: metres, +y up, +z front, origin at the head bone.
+//                                        gap = smallest distance to keep, metres (.004). Holes at the neck, arms and waist are fine. Again when the body or the clothes change
+//   const h = layHair(F, hair)           hair = { meshes: [{ p, n, tangent, t, ... }] } from hairFor / quickHair / beardHair, never changed. h is a new one with moved p, n, tangent
+//                                        and with m.body: a number for each point, 0 = goes with the head, 1 = lies on the body. Always give it the untouched hair, not the last h
+//   turned(h, M)                         h with the head turned by M (3 x 3, rows): each point between the head and the body by its number, for tests and for saving
+//   pushOut(F, p, t)                     moves points that are still inside straight out (in place), for poses beyond the ones that were checked. Quick enough for every frame
+// How it works: everything under the body's surface, seen from above, is solid. A point of the hair is taken as the end of a strand that hangs straight down. The strand falls until it
+// meets the solid, then runs on along the surface with the same length, over the shoulder to the front or to the back. Hair that meets nothing stays exactly where it is.
+const mix = (a, b, k) => a + (b - a) * k, sm = (a, b, x) => { x = (x - a) / (b - a); x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
+const X0 = -.21, Z0 = -.20, S = .006, NX = 71, NZ = 76, Y0 = -.40, NY = 72; // the space that is looked at: the sides .21, back .20, front .25, from 40 below the head bone to 3 above
+const line = (f, n, o, st, v, z, g) => { let k = 0; v[0] = 0; z[0] = -1e9; z[1] = 1e9; for (let q = 0; q < n; q++) g[q] = f[o + q * st]; for (let q = 1; q < n; q++) { let s; do { const r = v[k]; s = (g[q] + q * q - g[r] - r * r) / (2 * q - 2 * r); } while (s <= z[k] && --k >= 0); k++; v[k] = q; z[k] = s; z[k + 1] = 1e9; } k = 0; for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; const r = v[k]; f[o + q * st] = (q - r) * (q - r) + g[r]; } };
+const far = f => { const n = 80, v = new Int32Array(n), z = new Float64Array(n + 1), g = new Float64Array(n); for (let i = 0; i < NX * NZ; i++) line(f, NY, i * NY, 1, v, z, g); for (let i = 0; i < NX; i++) for (let y = 0; y < NY; y++) line(f, NZ, (i * NZ) * NY + y, NY, v, z, g); for (let j = 0; j < NZ; j++) for (let y = 0; y < NY; y++) line(f, NX, j * NY + y, NZ * NY, v, z, g); return f; };
+function bodyField(body, o = {}) {
+  const list = Array.isArray(body) ? body : [body], h = new Float32Array(NX * NZ).fill(-9), gap = o.gap ?? .004;
+  for (const b of list) { const P = b.pos || b.p, T = b.index || b.t; for (let i = 0; i < T.length; i += 3) { const a = T[i] * 3, c = T[i + 1] * 3, e = T[i + 2] * 3, ax = (P[a] - X0) / S, az = (P[a + 2] - Z0) / S, bx = (P[c] - X0) / S, bz = (P[c + 2] - Z0) / S, cx = (P[e] - X0) / S, cz = (P[e + 2] - Z0) / S, D = (bx - ax) * (cz - az) - (cx - ax) * (bz - az); if (Math.abs(D) < 1e-7) continue;
+    const x1 = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - .01)), x2 = Math.min(NX - 1, Math.floor(Math.max(ax, bx, cx) + .01)), z1 = Math.max(0, Math.ceil(Math.min(az, bz, cz) - .01)), z2 = Math.min(NZ - 1, Math.floor(Math.max(az, bz, cz) + .01));
+    for (let x = x1; x <= x2; x++) for (let z = z1; z <= z2; z++) { const v = ((x - ax) * (cz - az) - (cx - ax) * (z - az)) / D, w = ((bx - ax) * (z - az) - (x - ax) * (bz - az)) / D; if (v < -.01 || w < -.01 || v + w > 1.01) continue; const y = P[a + 1] + (P[c + 1] - P[a + 1]) * v + (P[e + 1] - P[a + 1]) * w, k = x * NZ + z; if (y > h[k]) h[k] = y; } } }
+  // the hole at the neck: closed, a little higher than its edge, so hair beside the neck goes outward
+  const out = new Uint8Array(NX * NZ), hole = new Uint8Array(NX * NZ), Q = []; for (let x = 0; x < NX; x++) for (let z = 0; z < NZ; z++) if (!x || !z || x === NX - 1 || z === NZ - 1) { const k = x * NZ + z; if (h[k] < -8) { out[k] = 1; Q.push(k); } } while (Q.length) { const k = Q.pop(), x = k / NZ | 0, z = k % NZ; for (const [u, w] of [[x - 1, z], [x + 1, z], [x, z - 1], [x, z + 1]]) { if (u < 0 || w < 0 || u >= NX || w >= NZ) continue; const q = u * NZ + w; if (!out[q] && h[q] < -8) { out[q] = 1; Q.push(q); } } }
+  for (let k = 0; k < h.length; k++) if (h[k] < -8 && !out[k]) { h[k] = -.030; hole[k] = 1; }
+  { // the gap between neck and collar is filled as high as the collar beside it, or hair would slip into the clothes
+    let cx = 0, cz = 0, c = 0; const old = h.slice(); for (let k = 0; k < h.length; k++) if (hole[k]) { cx += k / NZ | 0; cz += k % NZ; c++; } if (c) { cx /= c; cz /= c; const R = .13 / S, far = .05 / S;
+      for (let x = Math.max(0, Math.floor(cx - R)); x <= Math.min(NX - 1, cx + R); x++) for (let z = Math.max(0, Math.floor(cz - R)); z <= Math.min(NZ - 1, cz + R); z++) { const dx = x - cx, dz = z - cz, l = Math.hypot(dx, dz) || 1, k = x * NZ + z; if (l > R) continue; for (let r = 1; r <= far; r++) { const u = Math.round(x + dx / l * r), w = Math.round(z + dz / l * r); if (u < 0 || w < 0 || u >= NX || w >= NZ) break; h[k] = Math.max(h[k], old[u * NZ + w]); } } } }
+  const A = new Float32Array(NX * NZ * NY), B = new Float32Array(NX * NZ * NY); for (let k = 0; k < NX * NZ; k++) for (let y = 0; y < NY; y++) { const e = Y0 / S + y - h[k] / S, i = k * NY + y; if (e > 0) { A[i] = e < 1 ? e * e : 1e6; B[i] = 0; } else { A[i] = 0; B[i] = e > -1 ? e * e : 1e6; } } far(A); far(B);
+  for (let i = 0; i < A.length; i++) A[i] = (Math.sqrt(A[i]) - Math.sqrt(B[i])) * S; const raw = A.slice(); for (let r = 0; r < 3; r++) { if (r === 2) for (let i = 0; i < A.length; i++) if (raw[i] < A[i]) A[i] = raw[i]; for (const [s, n, m] of [[NZ * NY, NX, NZ * NY], [NY, NZ, NX * NY], [1, NY, NX * NZ]]) { // soft corners
+    for (let u = 0; u < m; u++) { const o = s === 1 ? u * NY : s === NY ? (u / NY | 0) * NZ * NY + u % NY : u; let a = A[o], c = a; for (let k = 0, i = o; k < n; k++, i += s) { const e = k < n - 1 ? A[i + s] : c; A[i] = (a + 2 * c + e) / 4; a = c; c = e; } } } }
+  // where the shoulder is highest, for every x
+  const ridge = new Float32Array(NX); for (let x = 0; x < NX; x++) { let s = 0, w = 0, top = -9; for (let z = 0; z < NZ; z++) top = Math.max(top, h[x * NZ + z]); for (let z = 0; z < NZ; z++) { const v = h[x * NZ + z]; if (v > top - .006) { s += Z0 + z * S; w++; } } ridge[x] = top > -8 ? s / w : -.02; }
+  const at = (x, y, z) => { x = (x - X0) / S; y = (y - Y0) / S; z = (z - Z0) / S; x = x < 0 ? 0 : x > NX - 1.001 ? NX - 1.001 : x; y = y < 0 ? 0 : y > NY - 1.001 ? NY - 1.001 : y; z = z < 0 ? 0 : z > NZ - 1.001 ? NZ - 1.001 : z; const i = x | 0, j = y | 0, k = z | 0, a = x - i, b = y - j, c = z - k, q = (i * NZ + k) * NY + j, sx = NZ * NY; const m = u => (A[u] * (1 - b) + A[u + 1] * b) * (1 - c) + (A[u + NY] * (1 - b) + A[u + NY + 1] * b) * c; return m(q) * (1 - a) + m(q + sx) * a; };
+  const out3 = [0, 0, 0], grad = (x, y, z) => { const e = S * .75; let a = at(x + e, y, z) - at(x - e, y, z), b = at(x, y + e, z) - at(x, y - e, z), c = at(x, y, z + e) - at(x, y, z - e); const l = Math.hypot(a, b, c) || 1; out3[0] = a / l; out3[1] = b / l; out3[2] = c / l; return out3; };
+  const rz = x => { x = (x - X0) / S; x = x < 0 ? 0 : x > NX - 1.001 ? NX - 1.001 : x; const i = x | 0; return mix(ridge[i], ridge[i + 1], x - i); };
+  return { at, grad, ridge: rz, gap, h };
+}
+const STEP = .004;
+// long hair in front of the shoulder turns to the front from the jaw down, so that the lock is as wide above the shoulder as on the chest, then falls straight.
+// deep = for her right and her left: how far the hair reaches in front of the shoulder's highest line, its outer edge, and 1 where it is long enough to lie on the chest
+const flat = (F, x, x0, z0, y, k, deep) => { const r = z0 - F.ridge(x0), a = Math.abs(x), [e, out, on] = deep[x0 < 0 ? 0 : 1]; if (r < .004 || e < .02 || !on || Math.abs(x0) < .03 || a < .02 || a > .12) return x; const to = out + .006 - WIDE * Math.min(1, r / e); return x + Math.sign(x) * (to - a) * k * sm(.004, .014, r) * sm(-.005, -.035, y) * sm(.02, .035, e) * on; };
+const WIDE = .046;
+// the way out of the body, metres e from the wall. On shoulders, chest and back mostly up, forward or back, not sideways, or the hair would creep toward the arms
+const W3 = [0, 0, 0], way = (F, x, y, z, e) => { const M = F.grad(x, y, z), u = M[0] * (1 - .9 * sm(.35, .6, Math.hypot(M[1], M[2]))), f = Math.min(.012, e / Math.max(.3, u * M[0] + M[1] * M[1] + M[2] * M[2])); W3[0] = u * f; W3[1] = M[1] * f; W3[2] = M[2] * f; return W3; };
+// one strand: hangs from (x, top, z), as long as `len`, keeps `g` metres from the body. Returns where it ends and how far down it first touched
+function fall(F, x, top, z, len, g, R, lock) {
+  const x0 = x, z0 = z;
+  let y = top, left = len, hit = -1, went = 0; const side = z >= F.ridge(x) ? 1 : -1;
+  for (let n = 0; left > 1e-6 && n < 160; n++) {
+    const s = Math.min(STEP, left), d = F.at(x, y - s, z); if (d >= g) { y -= s; left -= s; went += s; if (lock) x = flat(F, x, x0, z0, y, .16, lock); if (d < .05 && hit < 0) { const r = z - F.ridge(x); z += r * .10 * sm(.05, .0, d) * sm(.06, .02, Math.abs(r)) * sm(.05, .07, Math.abs(x)) * (s / STEP); } continue; }
+    if (hit < 0) hit = went; const N = F.grad(x, y, z), nx = N[0], ny = N[1], nz = N[2];
+    // along the surface, straight down as seen from the front: hair stays beside its neighbours, and where the shoulder is flat it stays there
+    // beside the neck and on flat collars it goes on, away from the highest line
+    const h = Math.hypot(ny, nz) || 1, r = z - F.ridge(x), up = Math.abs(nz) / h, dir = up > .25 ? Math.sign(nz) : Math.sign(r) || 1, v = Math.max(Math.min(1, up * 1.6), .9 * sm(.012, .03, Math.abs(r))) * s; const X = x, Y = y - (dir * nz > 0 ? up : -up) * v, Z = z + dir * ny / h * v; let A = X, B = Y, C = Z;
+    for (let r = 0; r < 2; r++) { const e = g - F.at(A, B, C); if (e > 0) { const o = way(F, A, B, C, e); A += o[0]; B += o[1]; C += o[2]; } }
+    if (lock) A = flat(F, A, x0, z0, y, .16, lock);
+    x = A; y = B; z = C; left -= s; went += s;
+  }
+  R[0] = x; R[1] = y; R[2] = z; R[3] = hit; R[4] = side; return R;
+}
+// How far a head goes: nod, turn, tilt in degrees. Hair that would go into the body on the way gets a number just large enough to stay out
+const POSES = [[28, 0, 0], [-35, 0, 0], [0, 23, 0], [0, -23, 0], [0, 0, 15], [0, 0, -15], [20, 18, 0], [20, -18, 0], [-25, 18, 0], [-25, -18, 0]].map(([a, b, c]) => turnOf(a, b, c));
+function turnOf(nod, turn, tilt) { const r = Math.PI / 180, a = nod * r, b = turn * r, c = tilt * r, A = Math.cos(a), B = Math.sin(a), C = Math.cos(b), D = Math.sin(b), E = Math.cos(c), G = Math.sin(c); return [C * E + D * B * G, D * B * E - C * G, D * A, A * G, A * E, -B, C * B * G - D * E, D * G + C * B * E, C * A]; }
+function need(F, x, y, z, from, g) { let w = from; const d0 = F.at(x, y, z); if (d0 < .0005) return w; g = Math.min(g, d0 - .0003); for (const M of POSES) { const X = M[0] * x + M[1] * y + M[2] * z - x, Y = M[3] * x + M[4] * y + M[5] * z - y, Z = M[6] * x + M[7] * y + M[8] * z - z; while (w < 1 && F.at(x + X * (1 - w), y + Y * (1 - w), z + Z * (1 - w)) < g) w += .06; if (w >= 1) return 1; } return w; }
+const TOP = .012, BINS = 36;
+// pieces of hair that hang together below the jaw and are narrow: one bent line each, everything around it turns with it
+const SL = .008, HI = .04;
+function tubes(F, P, T, use, gap) {
+  const n = use.length, of = new Array(n).fill(null), up = Int32Array.from({ length: n }, (_, i) => i), root = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }; for (let i = 0; i < T.length; i += 3) { up[root(T[i])] = root(T[i + 1]); up[root(T[i + 1])] = root(T[i + 2]); }
+  let bot = 0; for (let i = 0; i < n; i++) if (use[i]) bot = Math.min(bot, P[i * 3 + 1]); const N = Math.ceil((HI - bot) / SL) + 1, G = new Map(), box = r => { let g = G.get(r); if (!g) G.set(r, g = { b: new Float32Array(N * 4).fill(9), low: 9, r }); return g; };
+  for (let i = 0; i < T.length; i += 3) { const a = T[i] * 3, b = T[i + 1] * 3, c = T[i + 2] * 3, y1 = Math.min(P[a + 1], P[b + 1], P[c + 1]); if (y1 > HI) continue; const y2 = Math.min(HI, Math.max(P[a + 1], P[b + 1], P[c + 1])), g = box(root(T[i])); g.low = Math.min(g.low, y1); for (let k = Math.max(0, Math.floor((HI - y2) / SL)); k <= Math.min(N - 1, Math.ceil((HI - y1) / SL)); k++) { const Y = HI - k * SL, q = g.b; for (const [u, v] of [[a, b], [b, c], [c, a]]) { const p1 = P[u + 1], p2 = P[v + 1]; if (Math.min(p1, p2) > Y + SL * .5 || Math.max(p1, p2) < Y - SL * .5) continue; const t = Math.abs(p2 - p1) < 1e-6 ? 0 : Math.max(0, Math.min(1, (Y - p1) / (p2 - p1))), x = mix(P[u], P[v], t), z = mix(P[u + 2], P[v + 2], t); q[k * 4] = Math.min(q[k * 4], x); q[k * 4 + 1] = Math.min(q[k * 4 + 1], -x); q[k * 4 + 2] = Math.min(q[k * 4 + 2], z); q[k * 4 + 3] = Math.min(q[k * 4 + 3], -z); } } }
+  let L = [...G.values()].filter(g => g.low < -.04); for (let again = 1; again;) { again = 0; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i].b, b = L[j].b; let hit = 0; for (let k = Math.ceil((HI + .04) / SL); k < N && !hit; k++) { const e = k * 4; if (a[e] > 8 || b[e] > 8) continue; if (a[e] < -b[e + 1] + .003 && b[e] < -a[e + 1] + .003 && a[e + 2] < -b[e + 3] + .003 && b[e + 2] < -a[e + 3] + .003) hit = 1; } if (!hit) continue; for (let e = 0; e < a.length; e++) a[e] = Math.min(a[e], b[e]); L[i].all = [...(L[i].all || [L[i].r]), ...(L[j].all || [L[j].r])]; L[i].low = Math.min(L[i].low, L[j].low); L.splice(j--, 1); again = 1; } }
+  const own = new Map(); for (const g of L) { let first = -1, last = -1, ok = 1; for (let k = 0; k < N; k++) { const e = k * 4; if (g.b[e] > 8) { if (first >= 0 && last < 0) last = k - 1; continue; } if (first < 0) first = k; if (HI - k * SL < -.03 && (-g.b[e + 1] - g.b[e] > .052 || -g.b[e + 3] - g.b[e + 2] > .06)) ok = 0; } if (last < 0) last = N - 1; if (ok && last - first > 4) { const t = bend(F, g.b, first, last, gap); if (t) for (const r of g.all || [g.r]) own.set(r, t); } }
+  if (own.size) for (let i = 0; i < n; i++) if (use[i]) of[i] = own.get(root(i)) || null; return { of };
+}
+const arc = (a, b) => { const d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2], q = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0], 1 + d], l = Math.hypot(...q) || 1; return q.map(v => v / l); }, unit = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); };
+function bend(F, b, k0, k1, gap) {
+  // where the piece is wide at the top it is part of the head: start where it is narrow
+  const wide = k => Math.max(-b[k * 4 + 1] - b[k * 4], -b[k * 4 + 3] - b[k * 4 + 2]); while (k0 < k1 && wide(k0) > .062) k0++; const m = k1 - k0 + 1; if (m < 5) return null; let C = []; for (let k = k0; k <= k1; k++) C.push([(b[k * 4] - b[k * 4 + 1]) / 2, HI - k * SL, (b[k * 4 + 2] - b[k * 4 + 3]) / 2]); for (let r = 0; r < 3; r++) C = C.map((c, i) => i && i < m - 1 ? [(C[i - 1][0] + 2 * c[0] + C[i + 1][0]) / 4, c[1], (C[i - 1][2] + 2 * c[2] + C[i + 1][2]) / 4] : c);
+  const hx = C.map((_, i) => (-b[(k0 + i) * 4 + 1] - b[(k0 + i) * 4]) / 2), hz = C.map((_, i) => (-b[(k0 + i) * 4 + 3] - b[(k0 + i) * 4 + 2]) / 2); let D = [C[0]], hit = -1;
+  for (let i = 1; i < m; i++) { const s = [0, 1, 2].map(d => C[i][d] - C[i - 1][d]), len = Math.hypot(...s), back = [0, 1, 2].map(d => C[i][d] - D[i - 1][d]); let dir = unit([0, 1, 2].map(d => s[d] / len + back[d] * 12)), p = [0, 1, 2].map(d => D[i - 1][d] + dir[d] * len);
+    for (let r = 0; r < 5; r++) { const M = F.grad(...p), g = gap + (hx[i] * Math.abs(M[0]) + hz[i] * Math.abs(M[2]) + Math.min(hx[i], hz[i]) * Math.abs(M[1])) * .85, e = g - F.at(...p); if (e <= 0) break; if (e > .0005 && hit < 0) hit = i; const o = way(F, ...p, e); p = [p[0] + o[0], p[1] + o[1], p[2] + o[2]]; const l = Math.hypot(p[0] - D[i - 1][0], p[1] - D[i - 1][1], p[2] - D[i - 1][2]) || 1; p = [0, 1, 2].map(d => D[i - 1][d] + (p[d] - D[i - 1][d]) / l * len); } D.push(p); }
+  const moves = hit >= 0; if (moves) for (let r = 0; r < 4; r++) D = D.map((c, i) => i && i < m - 1 ? c.map((v, d) => (D[i - 1][d] + 2 * v + D[i + 1][d]) / 4) : c);
+  const tan = (A, i) => unit([0, 1, 2].map(d => A[Math.min(m - 1, i + 1)][d] - A[Math.max(0, i - 1)][d])), Q = C.map((_, i) => arc(tan(C, i), tan(D, i))), reach = sm(1, 4, m - hit); let W = C.map((_, i) => moves ? sm(0, 1, i / Math.max(3, hit)) * reach : 0), t0 = 0; W = W.map((w, i) => { const c = D[i], g = .001; for (const [a, b] of [[0, 0], [hx[i], 0], [-hx[i], 0], [0, hz[i]], [0, -hz[i]]]) w = Math.max(w, need(F, c[0] + a, c[1], c[2] + b, w, g)); return i ? w : 0; }); for (let i = 1; i < m; i++) t0 = Math.max(t0, W[i]) , W[i] = Math.max(W[i], W[i - 1]); for (let r = 0; r < 6; r++) W = W.map((w, i) => i && i < m - 1 ? Math.max(w * .98, (W[i - 1] + W[i + 1]) / 2) : w);
+  return { moves, from: y => y < C[0][1], put(x, y, z, R) { const u = Math.max(0, Math.min(m - 1.001, (C[0][1] - y) / SL)); if ((C[0][1] - y) <= 0) return 0; const i = u | 0, f = u - i, c = [0, 1, 2].map(d => mix(C[i][d], C[i + 1][d], f)), e = [0, 1, 2].map(d => mix(D[i][d], D[i + 1][d], f)), q = unit([0, 1, 2, 3].map(d => mix(Q[i][d], Q[i + 1][d], f))), a = [x - c[0], y - c[1], z - c[2]], t = [2 * (q[1] * a[2] - q[2] * a[1]), 2 * (q[2] * a[0] - q[0] * a[2]), 2 * (q[0] * a[1] - q[1] * a[0])]; R[0] = e[0] + a[0] + q[3] * t[0] + q[1] * t[2] - q[2] * t[1]; R[1] = e[1] + a[1] + q[3] * t[1] + q[2] * t[0] - q[0] * t[2]; R[2] = e[2] + a[2] + q[3] * t[2] + q[0] * t[1] - q[1] * t[0]; return mix(W[i], W[i + 1], f); } };
+}
+function layHair(F, hair, o = {}) {
+  const gap = o.gap ?? F.gap, ms = hair.meshes, P = [], of = [], M = new Map(), T = []; // every place once: corners that stand twice for the picture move together
+  for (const m of ms) { const id = new Int32Array(m.p.length / 3); for (let i = 0; i < id.length; i++) { const x = m.p[i * 3], y = m.p[i * 3 + 1], z = m.p[i * 3 + 2], k = Math.round(x * 2e4) * 4e9 + Math.round(y * 2e4) * 6e4 + Math.round(z * 2e4); let v = M.get(k); if (v === undefined) { v = P.length / 3; M.set(k, v); P.push(x, y, z); } id[i] = v; } of.push(id); for (let i = 0; i < m.t.length; i += 3) { const a = id[m.t[i]], b = id[m.t[i + 1]], c = id[m.t[i + 2]]; if (a !== b && b !== c && a !== c) T.push(a, b, c); } }
+  const use = new Uint8Array(P.length / 3); for (const i of T) use[i] = 1; const n = P.length / 3, q = Float32Array.from(P), w = new Float32Array(n), side = new Float32Array(n), near = new Uint8Array(n), R = [0, 0, 0, 0, 0], done = () => ({ ...hair, meshes: ms.map((m, j) => ({ ...m, body: Float32Array.from(of[j], v => w[v]) })) });
+  const tube = tubes(F, P, T, use, gap); // braids and tails keep their round shape: they bend as a whole
+  // thickness: how far a point is outside the innermost hair in the same direction from the neck
+  const inn = new Float32Array(BINS).fill(9), low = new Float32Array(BINS).fill(9), ang = i => (Math.atan2(P[i * 3], P[i * 3 + 2] + .015) / (2 * Math.PI) + 1) % 1 * BINS, rad = i => Math.hypot(P[i * 3], P[i * 3 + 2] + .015); let any = 0;
+  for (let i = 0; i < n; i++) { const y = P[i * 3 + 1]; if (y > -.03 || !use[i]) continue; near[i] = 1; any = 1; if (tube.of[i]) continue; const b = ang(i) | 0; inn[b] = Math.min(inn[b], rad(i)); } if (!any) return done();
+  const soft = (A, a) => { const b = a - .5, i = Math.floor(b), k = b - i, u = A[(i + BINS) % BINS], v = A[(i + 1) % BINS]; return u > 8 ? v : v > 8 ? u : mix(u, v, k); }; const I2 = inn.map((v, i) => Math.min(v, inn[(i + 1) % BINS], inn[(i + BINS - 1) % BINS]));
+  const thick = i => Math.min(.012, Math.max(0, rad(i) - soft(I2, ang(i))) * .5), touch = new Float32Array(n).fill(-1), reach = new Float32Array(BINS); const sunk = new Float32Array(n); let hits = 0, lock = null; for (let i = 0; i < n; i++) if (use[i] && P[i * 3 + 1] > .14) lock = [[0, 0, 0], [0, 0, 0]]; // hair, not a beard
+  if (lock) for (let i = 0; i < n; i++) { const x = P[i * 3], y = P[i * 3 + 1], a = Math.abs(x), r = P[i * 3 + 2] - F.ridge(x), s = lock[x < 0 ? 0 : 1]; if (!use[i] || tube.of[i] || y > -.04 || a < .03 || a > .12 || r < .004) continue; s[2] = Math.max(s[2], sm(-.11, -.16, y)); if (y > -.12) { s[0] = Math.max(s[0], r); s[1] = Math.max(s[1], a); } }
+  for (let i = 0; i < n; i++) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; if (y > TOP || !use[i]) continue; if (tube.of[i]) { w[i] = tube.of[i].put(x, y, z, R); if (w[i] > 0) hits++; if (tube.of[i].moves && y < HI && tube.of[i].from(y)) { q[i * 3] = R[0]; q[i * 3 + 1] = R[1]; q[i * 3 + 2] = R[2]; hits++; } touch[i] = -2; continue; } let g = gap + thick(i), top = Math.max(TOP, y); const len = top - y; fall(F, x, top, z, len + .10, g, R, lock); touch[i] = R[3]; const past = len - R[3]; if (R[3] < 0 || past <= 0) { if (lock) { fall(F, x, top, z, len, g, R, lock); if (R[0] !== x) { q[i * 3] = R[0]; hits++; } } continue; } fall(F, x, top, z, len, g, R, lock); q[i * 3] = R[0]; q[i * 3 + 1] = R[1]; q[i * 3 + 2] = R[2]; side[i] = R[4]; hits++; if (lock) sunk[i] = sm(.026, .008, Math.abs(R[2] - F.ridge(R[0]))) * sm(-.002, .012, past) * sm(.045, .06, Math.abs(R[0])); const b = ang(i) | 0; reach[b] = Math.max(reach[b], past); }
+  for (let i = 0; i < n; i++) { if (touch[i] < 0) continue; const y = P[i * 3 + 1], len = TOP - y, b = ang(i), r = sm(.002, .025, Math.max(soft(reach, b), reach[b | 0])); w[i] = sm(0, 1, len / Math.max(.02, touch[i])) * r; }
+  // neighbours share a little of their way, so no sharp folds; not across the shoulder, where the hair parts
+  const E = new Set; for (let i = 0; i < T.length; i += 3) for (let k = 0; k < 3; k++) { const a = T[i + k], b = T[i + (k + 1) % 3]; if (P[a * 3 + 1] > .03 && P[b * 3 + 1] > .03) continue; E.add(a < b ? a * n + b : b * n + a); } const ed = []; for (const e of E) { const a = Math.floor(e / n), b = e % n; ed.push(a, b); }
+  const smooth = (A, W, dim, k, only) => { const s = new Float32Array(n * dim), c = new Float32Array(n); for (let e = 0; e < ed.length; e += 2) { const a = ed[e], b = ed[e + 1], l = Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]), g = 1 / (l + .004); c[a] += g; c[b] += g; for (let d = 0; d < dim; d++) { s[a * dim + d] += A[b * dim + d] * g; s[b * dim + d] += A[a * dim + d] * g; } } for (let i = 0; i < n; i++) if (c[i] && only(i)) for (let d = 0; d < dim; d++) A[i * dim + d] = mix(A[i * dim + d], s[i * dim + d] / c[i], k); };
+  const D = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) D[i] = q[i] - P[i]; const free = i => P[i * 3 + 1] < -.012 && !tube.of[i]; for (let r = 0; r < 3; r++) { smooth(D, 0, 3, .5, free); smooth(w, 0, 1, .5, i => w[i] > 0 && !tube.of[i]); } for (let i = 0; i < n * 3; i++) q[i] = P[i] + D[i];
+  // where the hair parts on top of the shoulder, the last strands between front and back end under the surface instead of lying across it
+  for (let i = 0; i < n; i++) if (sunk[i] > 0) { const N = F.grad(q[i * 3], q[i * 3 + 1], q[i * 3 + 2]), k = sunk[i] * (.014 + Math.max(0, F.at(q[i * 3], q[i * 3 + 1], q[i * 3 + 2]))); const h = Math.max(.5, N[1] * N[1] + N[2] * N[2]); q[i * 3 + 1] -= N[1] * k / h; q[i * 3 + 2] -= N[2] * k / h; }
+  if (hits) clear(F, q, T, gap, i => near[i] && !(sunk[i] > .05), i => sunk[i] > .05, 8);
+  const w0 = w.slice(), nd = new Float32Array(n); for (let i = 0; i < n; i++) if (near[i] && !tube.of[i]) w[i] = nd[i] = sunk[i] > .05 ? 1 : Math.max(w[i], need(F, q[i * 3], q[i * 3 + 1], q[i * 3 + 2], w[i], .002)); const calm = i => use[i] && !tube.of[i] && P[i * 3 + 1] < .02; for (let r = 0; r < 8; r++) { smooth(w, 0, 1, .5, calm); for (let i = 0; i < n; i++) if (nd[i] > w[i]) w[i] = nd[i]; } for (let i = 0; i < n; i++) if (P[i * 3 + 1] > -.01 && !tube.of[i]) w[i] *= sm(.03, -.01, P[i * 3 + 1]);
+  return moved(hair, of, P, q, T, w);
+}
+// points out of the body, then the middles of edges and triangles, by moving their corners. Triangles that go through the shoulder where the hair parts are left alone
+function clear(F, q, T, gap, may, tucked, rounds) {
+  const out = (i, g) => { for (let r = 0; r < 3; r++) { const x = q[i * 3], y = q[i * 3 + 1], z = q[i * 3 + 2], e = g - F.at(x, y, z); if (e <= 0) return; const N = way(F, x, y, z, e); q[i * 3] += N[0]; q[i * 3 + 1] += N[1]; q[i * 3 + 2] += N[2]; } };
+  const n = q.length / 3; for (let i = 0; i < n; i++) if (may(i)) out(i, gap);
+  const L = []; for (let i = 0; i < T.length; i += 3) if ((may(T[i]) || may(T[i + 1]) || may(T[i + 2])) && !tucked(T[i]) && !tucked(T[i + 1]) && !tucked(T[i + 2])) if (Math.min(q[T[i] * 3 + 1], q[T[i + 1] * 3 + 1], q[T[i + 2] * 3 + 1]) < -.03) { let lo = 9, hi = -9, w = 9; for (let k = 0; k < 3; k++) { const j = T[i + k] * 3, r = q[j + 2] - F.ridge(q[j]); lo = Math.min(lo, r); hi = Math.max(hi, r); w = Math.min(w, Math.abs(q[j])); } if (!(w > .045 && lo < -.010 && hi > .010)) L.push(i); }
+  const W = [[.5, .5, 0], [0, .5, .5], [.5, 0, .5], [1 / 3, 1 / 3, 1 / 3], [.75, .25, 0], [.25, .75, 0], [0, .75, .25], [0, .25, .75], [.25, 0, .75], [.75, 0, .25]];
+  for (let r = 0; r < rounds; r++) { let hit = 0; for (const i of L) { const a = T[i] * 3, b = T[i + 1] * 3, c = T[i + 2] * 3; for (const [u, v, s] of W) { const x = q[a] * u + q[b] * v + q[c] * s, y = q[a + 1] * u + q[b + 1] * v + q[c + 1] * s, z = q[a + 2] * u + q[b + 2] * v + q[c + 2] * s, e = gap * .8 - F.at(x, y, z); if (e <= .0003 || e > .035) continue; const N = way(F, x, y, z, e), k = .8 / (u * u + v * v + s * s); hit++; for (const [j, f] of [[a, u], [b, v], [c, s]]) if (f && may(j / 3)) { q[j] += N[0] * k * f; q[j + 1] += N[1] * k * f; q[j + 2] += N[2] * k * f; } } } if (!hit) break; }
+}
+function pushOut(F, p, t, gap = F.gap) { clear(F, p, t, gap, i => p[i * 3 + 1] < -.03, () => 0, 2); return p; }
+// normals and strand directions turn with the surface
+const facing = (p, T, n) => { const N = new Float32Array(n * 3); for (let i = 0; i < T.length; i += 3) { const a = T[i] * 3, b = T[i + 1] * 3, c = T[i + 2] * 3, x = p[b] - p[a], y = p[b + 1] - p[a + 1], z = p[b + 2] - p[a + 2], u = p[c] - p[a], v = p[c + 1] - p[a + 1], w = p[c + 2] - p[a + 2], e = y * w - z * v, f = z * u - x * w, g = x * v - y * u; for (const j of [a, b, c]) { N[j] += e; N[j + 1] += f; N[j + 2] += g; } } return N; };
+function moved(hair, of, P, q, T, w) {
+  const n = w.length, A = facing(P, T, n), B = facing(q, T, n), Q = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const a = i * 3; Q[i * 4 + 3] = 1; if (q[a] === P[a] && q[a + 1] === P[a + 1] && q[a + 2] === P[a + 2] && A[a] === B[a] && A[a + 1] === B[a + 1]) continue; const l = Math.hypot(A[a], A[a + 1], A[a + 2]), m = Math.hypot(B[a], B[a + 1], B[a + 2]); if (l < 1e-9 || m < 1e-9) continue; const d = (A[a] * B[a] + A[a + 1] * B[a + 1] + A[a + 2] * B[a + 2]) / l / m; if (d < -.2) continue; const x = A[a + 1] * B[a + 2] - A[a + 2] * B[a + 1], y = A[a + 2] * B[a] - A[a] * B[a + 2], z = A[a] * B[a + 1] - A[a + 1] * B[a], s = Math.hypot(x / l / m, y / l / m, z / l / m, 1 + d); Q[i * 4] = x / l / m / s; Q[i * 4 + 1] = y / l / m / s; Q[i * 4 + 2] = z / l / m / s; Q[i * 4 + 3] = (1 + d) / s; }
+  const spin = (a, k, i, o) => { const x = Q[i * 4], y = Q[i * 4 + 1], z = Q[i * 4 + 2], r = Q[i * 4 + 3], u = a[k], v = a[k + 1], s = a[k + 2], e = 2 * (y * s - z * v), f = 2 * (z * u - x * s), g = 2 * (x * v - y * u); o[k] = u + r * e + y * g - z * f; o[k + 1] = v + r * f + z * e - x * g; o[k + 2] = s + r * g + x * f - y * e; };
+  return { ...hair, meshes: hair.meshes.map((m, j) => { const id = of[j], p = Float32Array.from(m.p), N = Float32Array.from(m.n), G = m.tangent && Float32Array.from(m.tangent), W = new Float32Array(id.length); for (let i = 0; i < id.length; i++) { const v = id[i]; W[i] = w[v]; if (q[v * 3] !== P[v * 3] || q[v * 3 + 1] !== P[v * 3 + 1] || q[v * 3 + 2] !== P[v * 3 + 2]) { p[i * 3] = q[v * 3]; p[i * 3 + 1] = q[v * 3 + 1]; p[i * 3 + 2] = q[v * 3 + 2]; } if (Q[v * 4 + 3] < 1) { spin(m.n, i * 3, v, N); if (G) spin(m.tangent, i * 4, v, G); } } const r = { ...m, p, n: N, body: W }; if (G) r.tangent = G; return r; }) };
+}
+function turned(h, M) { return { ...h, meshes: h.meshes.map(m => { const r = { ...m, p: Float32Array.from(m.p), n: Float32Array.from(m.n) }; if (m.tangent) r.tangent = Float32Array.from(m.tangent); for (let i = 0; i < m.body.length; i++) { const g = m.body[i]; for (const [k, z] of [['p', 3], ['n', 3], ['tangent', 4]]) { const a = r[k]; if (!a) continue; const x = a[i * z], y = a[i * z + 1], s = a[i * z + 2]; for (let d = 0; d < 3; d++) a[i * z + d] = mix(M[d * 3] * x + M[d * 3 + 1] * y + M[d * 3 + 2] * s, a[i * z + d], g); } } return r; }) }; }
+
+return { bodyField, turnOf, layHair, pushOut, turned }; })();/*)LAID*/
 const M180 = (() => {
 // Runs beside the page: shapes the body, bakes clips to plain keys, paints pictures, writes files. One job at a time.
 const { NB, BONES, B } = M9;
@@ -8583,6 +8824,85 @@ const NAKED = { bones: [] };
 // what the pieces on the head leave for the hair
 function caps(l) { const q = (l || []).filter(g => g.head && g.cap).map(g => g.cap); return q.length ? { caps: q, capKey: JSON.stringify(q) } : null; }
 const low = (k, look) => { const r = ownLow(k, look); return { size: r.size, color: r.rgba }; };
+/*SEAT(*/const { seatHead } = M11, { underJaw, giveWay } = M159, { shutShape } = M156, { bodyField, layHair } = LAID;
+// A HEAD THAT ISN'T ON A BODY YET. A finished head in its own axes (metres, origin at the head bone, average size) is put on this body: neck and jaw fitted, long hair and beards laid on the clothes.
+// h: { raw: [{ name, pos, nor, index, uv, .. }] (raw.lift: how much taller the neck is), meshes: [{ of: name in raw, name, index, tint, mat }], mats: [as head.mats of the file job] }. K: `neck` as the dress job tells it
+// -> { head: { meshes, mats }, jaw }, as the file job takes them. The file job also takes h itself as its head and does this first
+function seatOn(h, K) {
+  const laid = (raw, K) => { const mine = raw.filter(m => m.kind === 4), low = mine.some(m => { for (let i = 1; i < m.pos.length; i += 3) if (m.pos[i] < -.03) return true; return false; }); if (!low || !K.solid?.length) return raw; const y = raw.lift || 0, F = bodyField([...K.solid, ...(K.over || [])].map(m => ({ pos: y ? m.pos.map((v, i) => i % 3 === 1 ? v - y : v) : m.pos, index: m.index })), { gap: .006 }), by = new Map();
+    for (const part of [mine.filter(m => m.name.startsWith('beard')), mine.filter(m => !m.name.startsWith('beard'))]) if (part.length) layHair(F, { meshes: part.map(m => ({ p: m.pos, n: m.nor, tangent: m.tan, t: m.index })) }).meshes.forEach((q, i) => by.set(part[i].name, { pos: q.p, nor: q.n, tan: q.tangent, lies: q.body })); return Object.assign(raw.map(m => by.has(m.name) ? { ...m, ...by.get(m.name) } : m), { lift: raw.lift }); };
+  const solids = U => { if (!U || !(K.solid?.length > 1)) return K; const s = K.scale, l = K.solid.slice(1), P = giveWay(l.map(m => ({ index: m.index, pos: m.pos.map((x, i) => x * s + K.at[i % 3]) })), U, K); return { ...K, solid: [K.solid[0], ...l.map((m, i) => P[i] ? { ...m, pos: P[i].map((x, e) => (x - K.at[e % 3]) / s) } : m)] }; };
+  const raw = h.raw, one = [raw.find(m => m.name === 'skin')]; one.lift = raw.lift ??= h.lift || 0; const s0 = seatHead(one, K)[0], jaw = s0.own ? underJaw(s0, K, null) : null, by = Object.fromEntries(seatHead(laid(raw, solids(jaw)), K).map(m => [m.name, m]));
+  const meshes = h.meshes.map(f => { const m = by[f.of || f.name], soft = shutShape(m); return { name: f.name, pos: m.pos, nor: m.nor, uv: m.uv || new Float32Array(m.pos.length / 3 * 2), index: f.index || m.index, joints: m.joints, weights: m.weights, strand: m.name, ...(m.name === 'skin' && m.join && { join: m.join, fade: Float32Array.from({ length: m.join.length / 3 }, (_, i) => m.spot ? m.spot[i * 4 + 2] : 1) }), ...(soft && { say: true, soft: [soft], rest: [0] }), tint: f.tint || null, mat: f.mat }; });
+  return { head: { meshes, mats: h.mats }, jaw };
+}/*)SEAT*/
+/*NEW(*/const P_outfit = (() => {
+// What the Clothes tab offers, read from the clothing generator's own list. An outfit here is { slot: garment }, a garment { id, ...changed values }.
+const { WARDROBE, SLOTS: NAMES, COLORS, controls } = M50;
+const { outfit, moods } = M51;
+const { isMed, layered, clearMed } = M150;
+const SHORT = { bottom: 'Bottoms' }, WORDS = { fit: 'Fit', neckShape: 'Neck shape', strap: 'Straps', rise: 'Rise', whiskers: 'Worn creases', wash: 'Wash', neckDepth: 'Neck depth', neckWide: 'Neck width' };
+const SLOTS = ['top', 'bottom', 'dress', 'outer'].map(s => [s, SHORT[s] || NAMES[s]]), IDS = Object.keys(WARDROBE).filter(i => !isMed(i));
+const inSlot = s => IDS.filter(i => WARDROBE[i].slot === s), labelOf = id => WARDROBE[id].label, INK = Object.entries(COLORS), MOODS = [['any', 'Any'], ...moods().map(m => [m, m[0].toUpperCase() + m.slice(1)])];
+const thin = id => WARDROBE[id].slot === 'top' && WARDROBE[id].base.hem !== 'rib';
+// the controls of one garment with its present values
+function panelOf(w) { const c = controls(w.id); return { ...c, sliders: c.sliders.map(s => ({ ...s, label: WORDS[s.id] || s.label.split(',')[0], value: w[s.id] ?? s.value })), fabric: w.fabric || c.fabric, pattern: w.pattern || c.pattern, color: w.color || c.color, color2: w.color2 || WARDROBE[w.id].base.color2, tuckable: thin(w.id) }; }
+const panelColor = w => w && (w.color || controls(w.id).color);
+// a dress takes the place of top and bottoms
+function wearing(o, slot, w) { const r = { ...(w ? clearMed(o, slot) : o) }; if (w) r[slot] = w; else delete r[slot]; if (w && slot === 'dress') { delete r.top; delete r.bottom; } if (w && (slot === 'top' || slot === 'bottom')) delete r.dress; return r; }
+// what dress() takes: inner first, a tucked top under the bottoms
+function listOf(o) { return layered((o.top?.tuck && o.bottom ? ['top', 'bottom', 'dress', 'outer'] : ['bottom', 'top', 'dress', 'outer']).map(s => o[s]).filter(Boolean).map(w => { if (w.tuck && !o.bottom) { const { tuck, ...r } = w; return r; } return w; }), o.med); }
+const slotsOf = list => Object.fromEntries(list.map(w => [WARDROBE[w.id].slot, w]));
+// only finished garments and sane values get through, so an old saved outfit can't break the page
+function settleOutfit(o) { let r = {}; for (const s of ['bottom', 'top', 'dress', 'outer']) { const w = o && o[s]; if (!w || !WARDROBE[w.id] || isMed(w.id) || WARDROBE[w.id].slot !== s) continue; const c = controls(w.id), f = { id: w.id }; for (const q of c.sliders) if (Number.isFinite(w[q.id])) f[q.id] = Math.min(q.max, Math.max(q.min, w[q.id])); if (c.fabrics.some(q => q.id === w.fabric)) f.fabric = w.fabric; if (c.patterns.some(q => q.id === w.pattern)) f.pattern = w.pattern; for (const k of ['color', 'color2', 'color3', 'lining', 'beltColor']) if (/^#[0-9a-f]{6}$/i.test(w[k])) f[k] = w[k]; if (Number.isFinite(w.patternScale)) f.patternScale = Math.min(2, Math.max(.5, w.patternScale)); if (Number.isFinite(w.seed)) f.seed = w.seed; if (w.tuck === true) f.tuck = true; r = wearing(r, s, f); } return r; }
+// men stay out of skirts and dresses unless Wild is on
+const SKIRTS = ['pencil', 'aline', 'pleated', 'maxi', 'denimskirt'];
+const randomOutfit = (fem, mood, wild) => { let o; for (let i = 0; i < 40; i++) { o = slotsOf(outfit(1 + Math.floor(Math.random() * 1e6), { fem, ...(mood !== 'any' && { mood }) })); if (fem >= .5 || wild || !o.dress && !SKIRTS.includes(o.bottom?.id)) break; } return o; };
+// a pattern needs a second colour that shows up on the first
+function withPattern(w, pattern) { const c = panelOf(w), n = parseInt(c.color.slice(1), 16), dark = (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 < 120, r = { ...w, pattern }; if (!r.color2 && !c.color2) { r.color2 = dark ? COLORS.cream : COLORS.navy; r.color3 = dark ? COLORS.mustard : COLORS.rust; } return r; }
+
+return { SLOTS, IDS, inSlot, labelOf, INK, MOODS, panelOf, panelColor, wearing, listOf, slotsOf, settleOutfit, randomOutfit, withPattern }; })();
+const P_brand = (() => {
+// Brand prints for the Clothes tab. The brand maker (3 MB of lettering and icons) lies packed in the page and is only unpacked for the first print.
+const { randomBrand } = M53; const { suitCloth, takesShirt } = M52;
+const NONE = { maker: 'none' }, MAKER = [['none', 'None'], ['shirts', 'Shirt print'], ['made', 'Made-up'], ['grug', 'Grug Digital']], PLACE = [['any', 'Surprise'], ['big', 'Chest'], ['small', 'Small'], ['word', 'Name'], ['middle', 'Badge'], ['back', 'Back'], ['both', 'Front, back'], ['label', 'Labels']];
+const whole = n => Number.isInteger(n) && n > 0 && n < 1e6, any = () => 1 + Math.floor(Math.random() * 99999);
+const settleBrand = o => o && ['made', 'grug', 'shirts'].includes(o.maker) ? { maker: o.maker, brand: whole(o.brand) ? o.brand : 1, seed: whole(o.seed) ? o.seed : 1, place: PLACE.some(p => p[0] === o.place) ? o.place : 'any', amount: Number.isFinite(o.amount) ? Math.min(1, Math.max(0, o.amount)) : .8 } : NONE;
+// fit: the clothes it goes on. A shirt print needs a garment that takes one
+const printable = fit => ['top', 'outer'].some(k => fit?.[k] && takesShirt(fit[k].id).length);
+const anyBrand = fit => { const b = settleBrand(randomBrand(any())); return b.maker === 'shirts' && !printable(fit) ? { ...b, maker: 'made' } : b; };
+// a shirt print brings the cloth color it was drawn for; every other brand leaves the clothes as they are
+const suited = (fit, b) => b.maker === 'shirts' ? suitCloth(fit, b) : fit;
+const SHIRT_PLACE = PLACE.filter(p => ['any', 'big', 'small', 'back', 'both'].includes(p[0]));
+const pickMaker = (o, maker) => maker === 'none' ? NONE : { brand: any(), seed: any(), place: 'any', amount: .9, ...(o.maker !== 'none' && o), maker };
+const nextBrand = o => ({ ...o, brand: any(), seed: any() }), putAt = (o, place) => ({ ...o, place, seed: place === o.place ? any() : o.seed });
+// text that was packed into the page by tools/build.mjs
+// raw: bytes that are packed in a way of their own
+async function unpack(id, raw) { const s = atob(document.querySelector('#' + id).textContent), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); if (raw) return u; return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+
+return { NONE, MAKER, PLACE, settleBrand, printable, anyBrand, suited, SHIRT_PLACE, pickMaker, nextBrand, putAt, unpack }; })();
+const P_clothed = (() => {
+// This version never shows or saves anyone undressed: whoever has no top or nothing on the legs gets one.
+const { wearMed } = M150;
+function clothed(fit) {
+  const m = fit.med || {}, top = fit.top || fit.dress || m.top || m.dress || m.mail || m.chest, bottom = fit.bottom || fit.dress || m.bottom || m.dress; if (top && bottom) return fit;
+  if (fit.med) { let o = fit; if (!top) o = wearMed(o, 'top', { id: 'linenshirt' }); if (!bottom) o = wearMed(o, 'bottom', { id: 'hose' }); return o; }
+  return { ...fit, ...(!top && { top: { id: 'tshirt' } }), ...(!bottom && { bottom: { id: 'jeans' } }) };
+}
+
+return { clothed }; })();
+function seeded(seed, f) { const own = Math.random; let s = (seed >>> 0) + 0x6D2B79F5; Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; try { return f(); } finally { Math.random = own; } }
+// WHO A NEW PERSON IS: body, clothes, shoes, brand, invented as Random on the page does it (its own parts are copied in above by more.py). Job 'invent' and PEOPLE.tools
+// person({ number, mood, medieval, figure, sex }): somebody new, the way Random on the page invents them: { p, seed, fit, brand, wear, nails, toenails }, job 'invent' adds `list` and `feet` as the dress and file jobs take them. The same number gives the same person. Heads are the caller's to pick
+const INVENT = (() => {
+  const { randomParams } = M7, { settle } = M7, { toneFor } = M32, { NAILS } = M33, { clothed } = P_clothed, { randomOutfit, settleOutfit, listOf, panelColor, MOODS } = P_outfit, { medFigure, settleMed, wearMed, gloveColor, FIGURES } = M150, { randomShoe, randomSocks, kindsFor, settleFeet, pileOf } = M151, { suited, settleBrand, anyBrand, printable } = P_brand;
+  const WEAR = 6, decent = clothed, settled = f => { const r = { ...settleOutfit(f), ...settleFeet(f) }, m = settleMed(f?.med); let o = m ? { ...r, med: {} } : r; if (m) for (const k in m) o = wearMed(o, k, m[k]); return clothed(o); };
+  // shoes and socks that go with the clothes
+  const paired = fit => { const n = 1 + Math.floor(Math.random() * 1e6), shoes = randomShoe(n, { ids: kindsFor(listOf(clothed(fit))) }), socks = randomSocks(n, shoes), { shoes: a, socks: b, ...r } = fit, o = { ...r, ...settleFeet({ shoes, socks }) }; if (o.shoes.id && o.bottom && Math.random() < .4) o.shoes.tuck = true; return o; };
+  const person = ({ number, mood = 'any', medieval = false, figure = 'any', sex } = {}) => { const make = () => { let p; for (let i = 0; i < 40; i++) { p = randomParams(Math.random()); if (!sex || p.fem >= .5 === (sex === 'female')) break; } const seed = 1 + Math.floor(Math.random() * 1e6); let fit, brand = settleBrand({ maker: 'none' }); if (medieval) fit = settled(medFigure(p.fem, figure)); else { fit = paired(randomOutfit(p.fem, mood, false)); brand = anyBrand(fit); fit = suited(fit, brand); } const nail = () => p.fem >= .5 && Math.random() < .5 ? Math.random() * NAILS.length | 0 : 0; return { p, seed, fit: decent(fit), brand, wear: Math.random() * WEAR | 0, nails: nail(), toenails: nail() }; }; return number == null ? make() : seeded(number, make); };
+  const ready = o => { const q = person(o), f = q.fit; return { person: q, list: listOf(clothed(f)), feet: f.shoes || f.socks ? { shoes: f.shoes, socks: f.socks, alone: false } : null }; };
+  return { person, ready, paired, randomParams, settle, randomOutfit, settleOutfit, medFigure, settleMed, wearMed, gloveColor, listOf, panelColor, randomShoe, randomSocks, kindsFor, settleFeet, suited, settleBrand, anyBrand, printable, decent, settled, clothed, toneFor, seeded, MOODS, FIGURES };
+})();/*)NEW*/
 const JOBS = {
   hello: () => ({ tile: Uint8Array.from(skinTile(256), x => x * 255) }),
   // the body alone. cover, slack: from the outfit it wears, so skin and moves suit it; skin: its points, for moving that outfit along
@@ -8599,18 +8919,21 @@ const JOBS = {
   feet: ({ look, size, ps1 }) => ps1 ? { plain: true, ...low('foot', look) } : ownFull('foot', { ...look, size }),
   // the hands likewise
   hands: ({ look, size, ps1 }) => ps1 ? { plain: true, ...low('hand', look) } : ownFull('hand', { ...look, size }),
+  seat: ({ head, neck }) => seatOn(head, neck),
+  invent: o => INVENT.ready(o),
   prints: ({ kind }) => M34R.wanted(kind),
   // look: { skin, tone, look }, size
   picture({ p, look, size, ps1, shadow, light, hide }) {
     const { b } = bodyOf(p, ps1), skin = s => { const P = paint(b, { ...look, size: s }); return hide ? bareTop(b, P) : P; }; b.ao ||= occlusion(b); if (ps1) { const s = Math.max(size, 256), pic = lowPicture(b, skin(s), b.ao, { size: 256, shadow, light }); return { size: 256, ps1, color: pic.rgba }; }
     const P = skin(size), S = size, n = S * S, nm = normalPicture(P.height, S), color = new Uint8Array(n * 4), surf = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) color[i * 4 + k] = P.rgb[i * 3 + k]; color[i * 4 + 3] = 255; surf[i * 4] = nm[i * 3]; surf[i * 4 + 1] = nm[i * 3 + 1]; surf[i * 4 + 2] = P.rough[i] * 255; surf[i * 4 + 3] = 255 - P.cloth[i]; } return { size: S, color, surf };
   },
-  async file(o) { if (o.falls && !fallsReady()) { if (!o.data) return { data: true }; await loadFalls(o.data); } await ready(o.brand); const { b, key } = headed(o.p, o.ps1); if (o.falls && !o.alone) o = { ...o, falls: savedFalls(layers(b, key, o.list, false, o.brand, !!o.ps1, o.feetOn), b, key, o.feetOn, !!o.ps1, () => bodyOf(o.p, false).b, SAVED, o.hair) }; else if (o.limp && o.hair && !o.alone) { const l = layers(b, key, o.list, false, o.brand, !!o.ps1, o.feetOn); o = { ...o, falls: { P: null, clips: [], hair: hung(o.hair, b, NB + l.bones.length) } }; } return { glb: await (o.alone ? exportShoes : exportPerson)(b, { ...o, wear: layers(b, key, o.list, false, o.brand, !!o.ps1, o.feetOn) }) }; },
+  async file(o) { if (o.falls && !fallsReady()) { if (!o.data) return { data: true }; await loadFalls(o.data); } await ready(o.brand); const { b, key } = headed(o.p, o.ps1); if (o.falls && !o.alone) o = { ...o, falls: savedFalls(layers(b, key, o.list, false, o.brand, !!o.ps1, o.feetOn), b, key, o.feetOn, !!o.ps1, () => bodyOf(o.p, false).b, SAVED, o.hair) }; else if (o.limp && o.hair && !o.alone) { const l = layers(b, key, o.list, false, o.brand, !!o.ps1, o.feetOn); o = { ...o, falls: { P: null, clips: [], hair: hung(o.hair, b, NB + l.bones.length) } }; } if (o.head?.raw) { const L = layers(b, key, o.list, false, o.brand, !!o.ps1, o.feetOn), { head, jaw } = seatOn(o.head, frame(b, L, L.foot?.stand).neck); o = { ...o, head, jaw: o.jaw || jaw }; } return { glb: await (o.alone ? exportShoes : exportPerson)(b, { ...o, wear: layers(b, key, o.list, false, o.brand, !!o.ps1, o.feetOn) }) }; },
 };
 // the brand maker, once the page has handed it over
 const ready = brand => brand?.maker === 'shirts' ? (globalThis.SHIRTS ? loadShirts(globalThis.SHIRTS) : null) : brand && brand.maker !== 'none' && globalThis.BRANDS ? loadBrands(globalThis.BRANDS) : null;
 // what goes out is a copy: the worker keeps its own
 async function work(m) { try { setHue(m.look?.hue); skull = m.skull || null; const t = [], copy = x => { if (ArrayBuffer.isView(x)) { const c = x.slice(); t.push(c.buffer); return c; } if (Array.isArray(x)) return x.map(copy); if (x && typeof x === 'object') { const o = {}; for (const k in x) o[k] = copy(x[k]); return o; } return x; }, r = copy((await loadOwn(), await JOBS[m.job](m))); return [{ id: m.id, ...r }, t]; } catch (e) { return [{ id: m.id, error: String(e && e.stack || e) }, []]; } }
 
+work.tools = { ...INVENT, seatOn, moves: POSED.ids };
 return { work }; })();
 return { work: M180.work }; })();

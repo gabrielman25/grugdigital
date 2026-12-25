@@ -7904,7 +7904,7 @@ async function fewCells(f) { const P = f.pics || {}, R = f.pics?.['foot:surf']; 
 const NAMES_ON = 'people/people.json', opened = new Map(), fetched = n => { if (!opened.has(n)) opened.set(n, binary(n).then(open).then(fewCells).catch(e => { opened.delete(n); throw e; })); return opened.get(n); };
 // the stage takes the kit's color that stands out most against what the person wears and is
 const STAGES = ['#FFC833', '#FF8FC2', '#4FD8C4', '#EF5023', '#2F4BE0', '#9BE338', '#BDD9F2', '#F4E6C8'].map(hex3);
-const setStage = i => { S.stage = i; const c = setStage.mist || [24 / 31, 24 / 31, 24 / 31]; setStage.to = c; if (!shown || !V.stage) { V.stage = c; } $('#stage').classList.toggle('lime', false); if (V.stage === c) setStage.paint(); };
+const setStage = i => { S.stage = i; const c = setStage.mist || [27 / 31, 27 / 31, 27 / 31]; setStage.to = c; if (!shown || !V.stage) { V.stage = c; } $('#stage').classList.toggle('lime', false); if (V.stage === c) setStage.paint(); };
 try { setStage.mist = JSON.parse(localStorage.getItem('grug.creator.land') || '{}').w === 'plain' ? null : [.70, .77, .73]; } catch { }
 setStage.paint = () => { $('#stage').style.background = `rgb(${V.stage.map(x => Math.round(x * 255))})`; };
 // one way and without steps, about half a second
