@@ -10,11 +10,12 @@ node checks.mjs                                                   # every finish
 
 | Part | What it is |
 | --- | --- |
-| `gen/` | The generator: settings and a seed in, the game's armor pictures out. **An unchanged copy of the armor chat's `gen/`: never edit it here.** Copied December 24, 2026, from its `armor-maker-handover.zip` (sha256 `813959da...`). |
+| `gen/` | The generator: settings and a seed in, the game's armor pictures out. **An unchanged copy of the armor chat's `gen/`: never edit it here.** Copied December 24, 2026, from the second `armor-maker-handover.zip` (sha256 `b6ce9524...`). |
 | `people/` | The eight players the armor is shown on, from the same zip. `build.mjs` joins them into `player.png`. |
 | `page/items.js` | What an armor and a trim in My pack are made of. `clean()` lets only known settings through: the pack is kept in the browser, where anything can change it. |
 | `page/packs.js`, `worker.js` | The files a pack gets, made off the page's thread. `../pack-files.js` finishes the pack. |
 | `page/maker.js`, `maker.css`, `viewer.js`, `rules.js` | The editor, after the armor chat's own page, on one still screen as the shield maker's (`../shield-maker/page/screen.js` and `screen.css`). |
+| `page/looks.js`, `views.js` | The small pictures beside the choices in a menu: each is what is on right now with that one thing changed, on the light gray body of the cards. `looks.js` draws them in a worker of their own, only those that can be seen, and the headpiece and the flint and steel maker use it too: after a change to it or to its styles at the end of `maker.css`, build all three. |
 | `page/fresh.js`, `facts.js` | The endless part of the catalog: a worker that makes a new armor, takes its picture and finds its filters. See `../catalog/README.md`. |
 | `page/links.js` | Links to one exact armor or trim. See below. |
 
@@ -23,7 +24,7 @@ node checks.mjs                                                   # every finish
 ## Taking in a newer generator
 
 Replace `gen/` whole, run `build.mjs` and `checks.mjs`, then `node ../catalog/make.mjs armor`, `node ../catalog/make.mjs trims` and `python3 ../pack_shack.py`. A new setting needs its tab in
-`page/rules.js` (`checks.mjs` says which has none). An armor is kept as its settings and seed, so old packs keep theirs as long as those give the same one. Art changes belong to the armor chat.
+`page/rules.js` (`checks.mjs` says which has none), and one with a menu the part it is about in `SHOT` in `page/maker.js`. An armor is kept as its settings and seed, so old packs keep theirs as long as those give the same one. Art changes belong to the armor chat.
 
 ## How it fits into Pack Shack
 
