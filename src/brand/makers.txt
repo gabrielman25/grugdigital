@@ -10,6 +10,7 @@ Guns and bows | /pack-shack/guns-and-bows/weapon-maker/ | guns-and-bows.webp
 Shields | /pack-shack/shields/shield-maker/ | shields.webp
 Flint and steel | /pack-shack/fire-wands/wand-maker/ | flint-and-steel.webp
 Compass and clock | /pack-shack/clocks/compass-and-clock-maker/ | compass-and-clock.webp
+Totems | /pack-shack/clocks/totem-maker/ | totems.webp
 Armor | /pack-shack/worn/armor/ | armor.webp
 Headpieces | /pack-shack/headpieces/headpiece-maker/ | headpieces.webp
 Paintings | /pack-shack/home/paintings/ | paintings.webp

@@ -29,6 +29,7 @@
       ['Shields', '/pack-shack/shields/shield-maker/', '/static/pack-shack/pics/makers/shields.webp'],
       ['Flint and steel', '/pack-shack/fire-wands/wand-maker/', '/static/pack-shack/pics/makers/flint-and-steel.webp'],
       ['Compass and clock', '/pack-shack/clocks/compass-and-clock-maker/', '/static/pack-shack/pics/makers/compass-and-clock.webp'],
+      ['Totems', '/pack-shack/clocks/totem-maker/', '/static/pack-shack/pics/makers/totems.webp'],
       ['Armor', '/pack-shack/worn/armor/', '/static/pack-shack/pics/makers/armor.webp'],
       ['Headpieces', '/pack-shack/headpieces/headpiece-maker/', '/static/pack-shack/pics/makers/headpieces.webp'],
       ['Paintings', '/pack-shack/home/paintings/', '/static/pack-shack/pics/makers/paintings.webp'],
