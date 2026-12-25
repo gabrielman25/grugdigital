@@ -51418,5 +51418,4762 @@
     "hex": "#a37639"
    }
   ]
+ },
+ "totem": {
+  "groups": [
+   [
+    "plain",
+    "As it is"
+   ],
+   [
+    "idol",
+    "Idols"
+   ],
+   [
+    "guardian",
+    "Winged guardians"
+   ],
+   [
+    "trophy",
+    "Winner's cups"
+   ],
+   [
+    "bobble",
+    "Bobbleheads"
+   ],
+   [
+    "chess",
+    "Chess pieces"
+   ],
+   [
+    "pole",
+    "Totem poles"
+   ],
+   [
+    "boxed",
+    "Toys in a box"
+   ],
+   [
+    "globe",
+    "Snow globes"
+   ],
+   [
+    "ghost",
+    "Ghosts"
+   ],
+   [
+    "plush",
+    "Plush dolls"
+   ],
+   [
+    "pharaoh",
+    "Pharaohs"
+   ],
+   [
+    "statue",
+    "Old guardians"
+   ],
+   [
+    "jack",
+    "Jacks in the box"
+   ],
+   [
+    "ice",
+    "Frozen"
+   ],
+   [
+    "cake",
+    "Cakes"
+   ],
+   [
+    "throne",
+    "Thrones"
+   ],
+   [
+    "balloons",
+    "Balloon rides"
+   ],
+   [
+    "bloom",
+    "Flowers"
+   ],
+   [
+    "snow",
+    "Snowmen"
+   ],
+   [
+    "nest",
+    "Nesting dolls"
+   ],
+   [
+    "windup",
+    "Wind-up toys"
+   ],
+   [
+    "astro",
+    "Astronauts"
+   ],
+   [
+    "medal",
+    "Medals"
+   ],
+   [
+    "rocket",
+    "Rockets"
+   ],
+   [
+    "cookie",
+    "Gingerbread"
+   ]
+  ],
+  "styles": [
+   [
+    "ancient",
+    "Ancient"
+   ],
+   [
+    "animals",
+    "Animals"
+   ],
+   [
+    "cute",
+    "Cute"
+   ],
+   [
+    "funny",
+    "Funny"
+   ],
+   [
+    "games",
+    "Games"
+   ],
+   [
+    "gifts",
+    "Gifts"
+   ],
+   [
+    "magic",
+    "Magic"
+   ],
+   [
+    "nature",
+    "Nature"
+   ],
+   [
+    "party",
+    "Party"
+   ],
+   [
+    "royal",
+    "Royal"
+   ],
+   [
+    "sky",
+    "Sky"
+   ],
+   [
+    "space",
+    "Space"
+   ],
+   [
+    "spooky",
+    "Spooky"
+   ],
+   [
+    "sweet",
+    "Sweet"
+   ],
+   [
+    "toys",
+    "Toys"
+   ],
+   [
+    "treasure",
+    "Treasure"
+   ],
+   [
+    "winner",
+    "Winner"
+   ],
+   [
+    "winter",
+    "Winter"
+   ]
+  ],
+  "suggest": [
+   "christmas",
+   "dragon",
+   "angel",
+   "chess",
+   "snow-globe",
+   "gold",
+   "diamond",
+   "on-shoulder",
+   "cradled"
+  ],
+  "items": [
+   {
+    "id": "plain-1",
+    "name": "Standing",
+    "g": "plain",
+    "tags": [],
+    "colors": [
+     "brown",
+     "black",
+     "purple"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "idol-1",
+    "name": "Gold idol",
+    "g": "idol",
+    "tags": [
+     "treasure",
+     "ancient",
+     "aztec",
+     "gold"
+    ],
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "globe-1",
+    "name": "Snow globe with a pine",
+    "g": "globe",
+    "tags": [
+     "winter",
+     "gifts",
+     "snow-globe",
+     "christmas"
+    ],
+    "colors": [
+     "brown",
+     "white"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "cake-1",
+    "name": "Strawberry cake with candles",
+    "g": "cake",
+    "tags": [
+     "party",
+     "sweet",
+     "strawberry"
+    ],
+    "colors": [
+     "pink",
+     "brown"
+    ],
+    "hex": "#f07cb0"
+   },
+   {
+    "id": "astro-1",
+    "name": "Astronaut on the moon, white suit",
+    "g": "astro",
+    "tags": [
+     "space",
+     "sky",
+     "astronaut"
+    ],
+    "colors": [
+     "gray",
+     "white",
+     "blue"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "bobble-1",
+    "name": "Proud bobblehead",
+    "g": "bobble",
+    "tags": [
+     "toys",
+     "funny",
+     "bobblehead"
+    ],
+    "colors": [
+     "red",
+     "brown",
+     "black"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "pharaoh-1",
+    "name": "Lapis pharaoh with gold",
+    "g": "pharaoh",
+    "tags": [
+     "ancient",
+     "royal",
+     "egypt",
+     "mummy",
+     "gold",
+     "lapis"
+    ],
+    "colors": [
+     "brown",
+     "blue",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "bloom-1",
+    "name": "Sunflower in a clay pot",
+    "g": "bloom",
+    "tags": [
+     "cute",
+     "nature",
+     "flower"
+    ],
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "cookie-1",
+    "name": "Gingerbread with white icing",
+    "g": "cookie",
+    "tags": [
+     "sweet",
+     "winter",
+     "christmas"
+    ],
+    "colors": [
+     "brown",
+     "white"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "boxed-1",
+    "name": "Toy in a blue box, star",
+    "g": "boxed",
+    "tags": [
+     "toys"
+    ],
+    "colors": [
+     "blue",
+     "brown"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "ice-1",
+    "name": "Frozen in ice",
+    "g": "ice",
+    "tags": [
+     "winter",
+     "magic",
+     "blue"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "blue"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "plain-2",
+    "name": "Held up high",
+    "g": "plain",
+    "tags": [
+     "held-high"
+    ],
+    "colors": [
+     "white",
+     "brown",
+     "black"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "windup-1",
+    "name": "Marching wind-up toy, gold key",
+    "g": "windup",
+    "tags": [
+     "toys",
+     "funny"
+    ],
+    "colors": [
+     "black",
+     "brown",
+     "gray"
+    ],
+    "hex": "#22222c"
+   },
+   {
+    "id": "trophy-1",
+    "name": "Gold star cup",
+    "g": "trophy",
+    "tags": [
+     "treasure",
+     "winner",
+     "gold"
+    ],
+    "colors": [
+     "brown",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "plush-1",
+    "name": "Doll with a heart",
+    "g": "plush",
+    "tags": [
+     "toys",
+     "cute"
+    ],
+    "colors": [
+     "brown",
+     "black",
+     "teal"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "balloons-1",
+    "name": "Party balloons over a cloud",
+    "g": "balloons",
+    "tags": [
+     "party",
+     "sky"
+    ],
+    "colors": [
+     "green",
+     "blue"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "rocket-1",
+    "name": "Red rocket, orange fire",
+    "g": "rocket",
+    "tags": [
+     "space",
+     "toys"
+    ],
+    "colors": [
+     "red",
+     "gray",
+     "white"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "pole-1",
+    "name": "Bear and bird pole",
+    "g": "pole",
+    "tags": [
+     "ancient",
+     "animals",
+     "totem-pole",
+     "bear",
+     "bird"
+    ],
+    "colors": [
+     "brown",
+     "blue",
+     "red"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "jack-1",
+    "name": "Party star jack in the box",
+    "g": "jack",
+    "tags": [
+     "toys",
+     "funny"
+    ],
+    "colors": [
+     "brown",
+     "yellow",
+     "red"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "nest-1",
+    "name": "Three nesting dolls, heart",
+    "g": "nest",
+    "tags": [
+     "toys",
+     "gifts",
+     "nesting-dolls"
+    ],
+    "colors": [
+     "blue",
+     "white",
+     "gray"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "guardian-1",
+    "name": "White angel wings on a cloud",
+    "g": "guardian",
+    "tags": [
+     "magic",
+     "sky",
+     "wings",
+     "angel"
+    ],
+    "colors": [
+     "white",
+     "blue",
+     "pink"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "ghost-1",
+    "name": "Blue ghost",
+    "g": "ghost",
+    "tags": [
+     "magic",
+     "spooky"
+    ],
+    "colors": [
+     "gray",
+     "blue",
+     "green"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "throne-1",
+    "name": "Gold throne, red cushion",
+    "g": "throne",
+    "tags": [
+     "royal",
+     "treasure",
+     "gold"
+    ],
+    "colors": [
+     "brown",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "plain-3",
+    "name": "Hugged",
+    "g": "plain",
+    "tags": [
+     "hugged"
+    ],
+    "colors": [
+     "white",
+     "blue",
+     "orange"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "medal-1",
+    "name": "Gold star medal",
+    "g": "medal",
+    "tags": [
+     "winner",
+     "treasure",
+     "gold"
+    ],
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "chess-1",
+    "name": "Ivory king",
+    "g": "chess",
+    "tags": [
+     "games",
+     "royal",
+     "chess",
+     "ivory",
+     "king"
+    ],
+    "colors": [
+     "brown",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "statue-1",
+    "name": "Mossy stone guardian, sword",
+    "g": "statue",
+    "tags": [
+     "ancient",
+     "spooky",
+     "statue",
+     "sword",
+     "stone"
+    ],
+    "colors": [
+     "gray",
+     "green"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "snow-1",
+    "name": "Snowman with a red scarf",
+    "g": "snow",
+    "tags": [
+     "winter",
+     "cute",
+     "snowman"
+    ],
+    "colors": [
+     "white",
+     "black",
+     "gray"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "bobble-2",
+    "name": "Reaching out bobblehead",
+    "g": "bobble",
+    "tags": [
+     "toys",
+     "funny",
+     "bobblehead"
+    ],
+    "colors": [
+     "brown",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "pharaoh-2",
+    "name": "Obsidian pharaoh with silver",
+    "g": "pharaoh",
+    "tags": [
+     "ancient",
+     "royal",
+     "egypt",
+     "mummy",
+     "silver",
+     "obsidian"
+    ],
+    "colors": [
+     "gray",
+     "blue",
+     "purple"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "bloom-2",
+    "name": "Violet flower in a blue pot",
+    "g": "bloom",
+    "tags": [
+     "cute",
+     "nature",
+     "flower"
+    ],
+    "colors": [
+     "purple",
+     "blue"
+    ],
+    "hex": "#804ec8"
+   },
+   {
+    "id": "cookie-2",
+    "name": "Cocoa cookie with mint icing",
+    "g": "cookie",
+    "tags": [
+     "sweet",
+     "winter",
+     "christmas"
+    ],
+    "colors": [
+     "brown",
+     "white"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "boxed-2",
+    "name": "Toy in a blue box, gem",
+    "g": "boxed",
+    "tags": [
+     "toys"
+    ],
+    "colors": [
+     "blue"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "ice-2",
+    "name": "Frozen in amber with crystals",
+    "g": "ice",
+    "tags": [
+     "winter",
+     "magic",
+     "amber"
+    ],
+    "colors": [
+     "brown",
+     "yellow",
+     "orange"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "plain-4",
+    "name": "Arms wide",
+    "g": "plain",
+    "tags": [],
+    "colors": [
+     "green",
+     "brown",
+     "black"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "windup-2",
+    "name": "Wind-up toy, ruby key",
+    "g": "windup",
+    "tags": [
+     "toys",
+     "funny"
+    ],
+    "colors": [
+     "red",
+     "white",
+     "blue"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "trophy-2",
+    "name": "Gold gem cup",
+    "g": "trophy",
+    "tags": [
+     "treasure",
+     "winner",
+     "gold"
+    ],
+    "colors": [
+     "brown",
+     "yellow",
+     "black"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "plush-2",
+    "name": "Doll with a yellow bow",
+    "g": "plush",
+    "tags": [
+     "toys",
+     "cute"
+    ],
+    "colors": [
+     "brown",
+     "blue",
+     "black"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "balloons-2",
+    "name": "Night balloons over a cloud",
+    "g": "balloons",
+    "tags": [
+     "party",
+     "sky"
+    ],
+    "colors": [
+     "blue",
+     "black"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "rocket-2",
+    "name": "Rocket, orange fire",
+    "g": "rocket",
+    "tags": [
+     "space",
+     "toys"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "black"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "pole-2",
+    "name": "Frog and owl pole",
+    "g": "pole",
+    "tags": [
+     "ancient",
+     "animals",
+     "totem-pole",
+     "frog",
+     "owl"
+    ],
+    "colors": [
+     "red",
+     "brown"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "jack-2",
+    "name": "Candy moon jack in the box",
+    "g": "jack",
+    "tags": [
+     "toys",
+     "funny"
+    ],
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "hex": "#28a8a8"
+   },
+   {
+    "id": "nest-2",
+    "name": "Three nesting dolls in red, star",
+    "g": "nest",
+    "tags": [
+     "toys",
+     "gifts",
+     "nesting-dolls"
+    ],
+    "colors": [
+     "brown",
+     "yellow",
+     "red"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "guardian-2",
+    "name": "Dark angel wings",
+    "g": "guardian",
+    "tags": [
+     "magic",
+     "sky",
+     "wings",
+     "angel"
+    ],
+    "colors": [
+     "purple",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#804ec8"
+   },
+   {
+    "id": "ghost-2",
+    "name": "Blue ghost by a cross",
+    "g": "ghost",
+    "tags": [
+     "magic",
+     "spooky"
+    ],
+    "colors": [
+     "green",
+     "gray"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "plain-5",
+    "name": "Proud",
+    "g": "plain",
+    "tags": [],
+    "colors": [
+     "teal",
+     "black",
+     "brown"
+    ],
+    "hex": "#28a8a8"
+   },
+   {
+    "id": "throne-2",
+    "name": "Silver throne",
+    "g": "throne",
+    "tags": [
+     "royal",
+     "treasure",
+     "silver"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "medal-2",
+    "name": "Rose gold clover medal",
+    "g": "medal",
+    "tags": [
+     "winner",
+     "treasure",
+     "rose-gold"
+    ],
+    "colors": [
+     "red",
+     "brown",
+     "purple"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "chess-2",
+    "name": "Marble king",
+    "g": "chess",
+    "tags": [
+     "games",
+     "royal",
+     "chess",
+     "marble",
+     "king"
+    ],
+    "colors": [
+     "gray",
+     "brown"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "statue-2",
+    "name": "Mossy bronze guardian, sword",
+    "g": "statue",
+    "tags": [
+     "ancient",
+     "spooky",
+     "statue",
+     "sword",
+     "bronze"
+    ],
+    "colors": [
+     "brown",
+     "green"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "snow-2",
+    "name": "Snowman with a top hat and a red scarf",
+    "g": "snow",
+    "tags": [
+     "winter",
+     "cute",
+     "snowman"
+    ],
+    "colors": [
+     "white",
+     "black",
+     "gray"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "idol-2",
+    "name": "Jade idol of the sun",
+    "g": "idol",
+    "tags": [
+     "treasure",
+     "ancient",
+     "aztec",
+     "jade"
+    ],
+    "colors": [
+     "green",
+     "yellow"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "globe-2",
+    "name": "Petal globe with gifts",
+    "g": "globe",
+    "tags": [
+     "winter",
+     "gifts",
+     "snow-globe",
+     "presents"
+    ],
+    "colors": [
+     "gray",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "cake-2",
+    "name": "Lemon cake with stars",
+    "g": "cake",
+    "tags": [
+     "party",
+     "sweet",
+     "lemon"
+    ],
+    "colors": [
+     "yellow",
+     "white",
+     "gray"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "astro-2",
+    "name": "Astronaut on the moon, silver suit",
+    "g": "astro",
+    "tags": [
+     "space",
+     "sky",
+     "astronaut"
+    ],
+    "colors": [
+     "gray",
+     "blue"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "boxed-3",
+    "name": "Toy in a pink box, bolt",
+    "g": "boxed",
+    "tags": [
+     "toys",
+     "piggyback"
+    ],
+    "colors": [
+     "pink",
+     "teal"
+    ],
+    "hex": "#f07cb0"
+   },
+   {
+    "id": "plain-6",
+    "name": "Waving",
+    "g": "plain",
+    "tags": [],
+    "colors": [
+     "pink",
+     "brown",
+     "black"
+    ],
+    "hex": "#f07cb0"
+   },
+   {
+    "id": "ice-3",
+    "name": "Frozen in green ice with crystals",
+    "g": "ice",
+    "tags": [
+     "winter",
+     "magic",
+     "green",
+     "sits"
+    ],
+    "colors": [
+     "green",
+     "white"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "windup-3",
+    "name": "Cheering wind-up toy, copper key",
+    "g": "windup",
+    "tags": [
+     "toys",
+     "funny"
+    ],
+    "colors": [
+     "brown",
+     "green",
+     "black"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "trophy-3",
+    "name": "Silver bolt cup",
+    "g": "trophy",
+    "tags": [
+     "treasure",
+     "winner",
+     "silver",
+     "hugged"
+    ],
+    "colors": [
+     "brown",
+     "blue",
+     "gray"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "plush-3",
+    "name": "Doll with a blue bow",
+    "g": "plush",
+    "tags": [
+     "toys",
+     "cute",
+     "on-shoulder"
+    ],
+    "colors": [
+     "black",
+     "brown",
+     "pink"
+    ],
+    "hex": "#22222c"
+   },
+   {
+    "id": "balloons-3",
+    "name": "Party balloons",
+    "g": "balloons",
+    "tags": [
+     "party",
+     "sky",
+     "hugged"
+    ],
+    "colors": [
+     "brown",
+     "blue",
+     "green"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "rocket-3",
+    "name": "Teal rocket, blue fire",
+    "g": "rocket",
+    "tags": [
+     "space",
+     "toys"
+    ],
+    "colors": [
+     "teal",
+     "gray"
+    ],
+    "hex": "#28a8a8"
+   },
+   {
+    "id": "pole-3",
+    "name": "Double bear pole",
+    "g": "pole",
+    "tags": [
+     "ancient",
+     "animals",
+     "totem-pole",
+     "bear",
+     "peeks-up"
+    ],
+    "colors": [
+     "brown",
+     "blue",
+     "red"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "jack-3",
+    "name": "Night bolt jack in the box",
+    "g": "jack",
+    "tags": [
+     "toys",
+     "funny",
+     "looks-ahead"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#804ec8"
+   },
+   {
+    "id": "nest-3",
+    "name": "Nesting doll in pink, heart",
+    "g": "nest",
+    "tags": [
+     "toys",
+     "gifts",
+     "nesting-dolls",
+     "sits"
+    ],
+    "colors": [
+     "pink",
+     "teal",
+     "yellow"
+    ],
+    "hex": "#f07cb0"
+   },
+   {
+    "id": "guardian-3",
+    "name": "Golden dragon wings on a cloud",
+    "g": "guardian",
+    "tags": [
+     "magic",
+     "sky",
+     "wings",
+     "dragon",
+     "held-high"
+    ],
+    "colors": [
+     "brown",
+     "black"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "ghost-3",
+    "name": "Green ghost",
+    "g": "ghost",
+    "tags": [
+     "magic",
+     "spooky",
+     "peeks-up"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "plain-7",
+    "name": "Fist up",
+    "g": "plain",
+    "tags": [],
+    "colors": [
+     "black",
+     "blue"
+    ],
+    "hex": "#22222c"
+   },
+   {
+    "id": "throne-3",
+    "name": "Marble throne, purple cushion",
+    "g": "throne",
+    "tags": [
+     "royal",
+     "treasure",
+     "marble",
+     "flies"
+    ],
+    "colors": [
+     "gray"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "medal-3",
+    "name": "Bronze crown medal",
+    "g": "medal",
+    "tags": [
+     "winner",
+     "treasure",
+     "bronze",
+     "peeks-up"
+    ],
+    "colors": [
+     "brown",
+     "orange",
+     "blue"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "chess-3",
+    "name": "Obsidian rook",
+    "g": "chess",
+    "tags": [
+     "games",
+     "royal",
+     "chess",
+     "obsidian",
+     "rook",
+     "flies"
+    ],
+    "colors": [
+     "purple",
+     "black"
+    ],
+    "hex": "#804ec8"
+   },
+   {
+    "id": "statue-3",
+    "name": "Snowy stone guardian, axe",
+    "g": "statue",
+    "tags": [
+     "ancient",
+     "spooky",
+     "statue",
+     "axe",
+     "stone",
+     "peeks-up"
+    ],
+    "colors": [
+     "gray",
+     "blue"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "snow-3",
+    "name": "Snowman with a yellow scarf",
+    "g": "snow",
+    "tags": [
+     "winter",
+     "cute",
+     "snowman",
+     "upside-down"
+    ],
+    "colors": [
+     "white",
+     "brown",
+     "gray"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "idol-3",
+    "name": "Copper idol",
+    "g": "idol",
+    "tags": [
+     "treasure",
+     "ancient",
+     "aztec",
+     "copper",
+     "sits"
+    ],
+    "colors": [
+     "brown",
+     "orange"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "globe-3",
+    "name": "Gold dust globe with a lamp",
+    "g": "globe",
+    "tags": [
+     "winter",
+     "gifts",
+     "snow-globe",
+     "lamp",
+     "cradled"
+    ],
+    "colors": [
+     "brown",
+     "white",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "cake-3",
+    "name": "Cake with candles",
+    "g": "cake",
+    "tags": [
+     "party",
+     "sweet",
+     "sits"
+    ],
+    "colors": [
+     "white",
+     "gray"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "astro-3",
+    "name": "Astronaut on the ice, orange suit",
+    "g": "astro",
+    "tags": [
+     "space",
+     "sky",
+     "astronaut",
+     "hangs-on"
+    ],
+    "colors": [
+     "blue",
+     "orange",
+     "brown"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "bobble-3",
+    "name": "Running bobblehead",
+    "g": "bobble",
+    "tags": [
+     "toys",
+     "funny",
+     "bobblehead",
+     "flies"
+    ],
+    "colors": [
+     "brown",
+     "black",
+     "orange"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "plain-8",
+    "name": "Running",
+    "g": "plain",
+    "tags": [],
+    "colors": [
+     "gray",
+     "blue",
+     "brown"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "pharaoh-3",
+    "name": "Emerald pharaoh with gold",
+    "g": "pharaoh",
+    "tags": [
+     "ancient",
+     "royal",
+     "egypt",
+     "mummy",
+     "gold",
+     "emerald",
+     "held-high"
+    ],
+    "colors": [
+     "green",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "bloom-3",
+    "name": "Poppy in a white pot",
+    "g": "bloom",
+    "tags": [
+     "cute",
+     "nature",
+     "flower",
+     "held-high"
+    ],
+    "colors": [
+     "red",
+     "gray"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "cookie-3",
+    "name": "Butter cookie with pink icing",
+    "g": "cookie",
+    "tags": [
+     "sweet",
+     "winter",
+     "christmas",
+     "looks-ahead"
+    ],
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "plush-4",
+    "name": "Doll with a red bow",
+    "g": "plush",
+    "tags": [
+     "toys",
+     "cute"
+    ],
+    "colors": [
+     "brown",
+     "red"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "balloons-4",
+    "name": "Gold balloons",
+    "g": "balloons",
+    "tags": [
+     "party",
+     "sky"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "gray"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "rocket-4",
+    "name": "Orange rocket, green fire",
+    "g": "rocket",
+    "tags": [
+     "space",
+     "toys"
+    ],
+    "colors": [
+     "brown",
+     "orange",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "pole-4",
+    "name": "Owl and frog pole",
+    "g": "pole",
+    "tags": [
+     "ancient",
+     "animals",
+     "totem-pole",
+     "owl",
+     "frog"
+    ],
+    "colors": [
+     "brown",
+     "blue",
+     "red"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "jack-4",
+    "name": "Forest crown jack in the box",
+    "g": "jack",
+    "tags": [
+     "toys",
+     "funny"
+    ],
+    "colors": [
+     "green",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "nest-4",
+    "name": "Two nesting dolls in green, moon",
+    "g": "nest",
+    "tags": [
+     "toys",
+     "gifts",
+     "nesting-dolls"
+    ],
+    "colors": [
+     "green",
+     "red"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "guardian-4",
+    "name": "White butterfly wings",
+    "g": "guardian",
+    "tags": [
+     "magic",
+     "sky",
+     "wings",
+     "butterfly"
+    ],
+    "colors": [
+     "white",
+     "pink"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "plain-9",
+    "name": "Boo",
+    "g": "plain",
+    "tags": [],
+    "colors": [
+     "black",
+     "brown",
+     "red"
+    ],
+    "hex": "#22222c"
+   },
+   {
+    "id": "ghost-4",
+    "name": "Rose ghost in the air",
+    "g": "ghost",
+    "tags": [
+     "magic",
+     "spooky"
+    ],
+    "colors": [
+     "pink",
+     "red"
+    ],
+    "hex": "#f07cb0"
+   },
+   {
+    "id": "throne-4",
+    "name": "Rose gold throne, red cushion",
+    "g": "throne",
+    "tags": [
+     "royal",
+     "treasure",
+     "rose-gold"
+    ],
+    "colors": [
+     "brown",
+     "red",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "medal-4",
+    "name": "Diamond bolt medal",
+    "g": "medal",
+    "tags": [
+     "winner",
+     "treasure",
+     "diamond"
+    ],
+    "colors": [
+     "teal",
+     "white"
+    ],
+    "hex": "#28a8a8"
+   },
+   {
+    "id": "chess-4",
+    "name": "Ivory bishop",
+    "g": "chess",
+    "tags": [
+     "games",
+     "royal",
+     "chess",
+     "ivory",
+     "bishop"
+    ],
+    "colors": [
+     "brown",
+     "gray",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "statue-4",
+    "name": "Old marble guardian, sword",
+    "g": "statue",
+    "tags": [
+     "ancient",
+     "spooky",
+     "statue",
+     "sword",
+     "marble"
+    ],
+    "colors": [
+     "gray",
+     "white"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "snow-4",
+    "name": "Snowman with a wool hat and a green scarf",
+    "g": "snow",
+    "tags": [
+     "winter",
+     "cute",
+     "snowman"
+    ],
+    "colors": [
+     "green",
+     "white",
+     "gray"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "idol-4",
+    "name": "Gold idol with feathers",
+    "g": "idol",
+    "tags": [
+     "treasure",
+     "ancient",
+     "aztec",
+     "gold"
+    ],
+    "colors": [
+     "brown",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "globe-4",
+    "name": "Gold dust globe with gifts",
+    "g": "globe",
+    "tags": [
+     "winter",
+     "gifts",
+     "snow-globe",
+     "presents"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "cake-4",
+    "name": "Blueberry cake with cherries",
+    "g": "cake",
+    "tags": [
+     "party",
+     "sweet",
+     "blueberry"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "astro-4",
+    "name": "Astronaut on Mars",
+    "g": "astro",
+    "tags": [
+     "space",
+     "sky",
+     "astronaut"
+    ],
+    "colors": [
+     "pink",
+     "blue",
+     "brown"
+    ],
+    "hex": "#f07cb0"
+   },
+   {
+    "id": "plain-10",
+    "name": "Reaching out",
+    "g": "plain",
+    "tags": [],
+    "colors": [
+     "brown",
+     "pink",
+     "gray"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "bobble-4",
+    "name": "Star jump bobblehead",
+    "g": "bobble",
+    "tags": [
+     "toys",
+     "funny",
+     "bobblehead"
+    ],
+    "colors": [
+     "black",
+     "brown",
+     "blue"
+    ],
+    "hex": "#22222c"
+   },
+   {
+    "id": "pharaoh-4",
+    "name": "Pharaoh with rose gold",
+    "g": "pharaoh",
+    "tags": [
+     "ancient",
+     "royal",
+     "egypt",
+     "mummy",
+     "rose-gold"
+    ],
+    "colors": [
+     "pink",
+     "brown"
+    ],
+    "hex": "#f07cb0"
+   },
+   {
+    "id": "bloom-4",
+    "name": "Cornflower in a clay pot",
+    "g": "bloom",
+    "tags": [
+     "cute",
+     "nature",
+     "flower"
+    ],
+    "colors": [
+     "blue",
+     "brown"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "cookie-4",
+    "name": "Gingerbread with icing",
+    "g": "cookie",
+    "tags": [
+     "sweet",
+     "winter",
+     "christmas"
+    ],
+    "colors": [
+     "brown",
+     "white"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "boxed-4",
+    "name": "Toy in a yellow box, moon",
+    "g": "boxed",
+    "tags": [
+     "toys"
+    ],
+    "colors": [
+     "brown",
+     "yellow",
+     "pink"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "ice-4",
+    "name": "Frozen in violet ice",
+    "g": "ice",
+    "tags": [
+     "winter",
+     "magic",
+     "violet"
+    ],
+    "colors": [
+     "purple",
+     "pink",
+     "white"
+    ],
+    "hex": "#804ec8"
+   },
+   {
+    "id": "windup-4",
+    "name": "Waving wind-up toy, silver key",
+    "g": "windup",
+    "tags": [
+     "toys",
+     "funny"
+    ],
+    "colors": [
+     "blue",
+     "white",
+     "gray"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "trophy-4",
+    "name": "Rose gold star cup",
+    "g": "trophy",
+    "tags": [
+     "treasure",
+     "winner",
+     "rose-gold"
+    ],
+    "colors": [
+     "brown"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "jack-5",
+    "name": "Jack in the box, clover",
+    "g": "jack",
+    "tags": [
+     "toys",
+     "funny"
+    ],
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "nest-5",
+    "name": "Three nesting dolls in black, clover",
+    "g": "nest",
+    "tags": [
+     "toys",
+     "gifts",
+     "nesting-dolls"
+    ],
+    "colors": [
+     "red",
+     "black",
+     "brown"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "guardian-5",
+    "name": "Rose butterfly wings on a cloud",
+    "g": "guardian",
+    "tags": [
+     "magic",
+     "sky",
+     "wings",
+     "butterfly"
+    ],
+    "colors": [
+     "brown"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "plain-11",
+    "name": "Sitting on your hand",
+    "g": "plain",
+    "tags": [
+     "sits"
+    ],
+    "colors": [
+     "green",
+     "brown",
+     "black"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "ghost-5",
+    "name": "Violet ghost",
+    "g": "ghost",
+    "tags": [
+     "magic",
+     "spooky"
+    ],
+    "colors": [
+     "pink",
+     "purple"
+    ],
+    "hex": "#f07cb0"
+   },
+   {
+    "id": "throne-5",
+    "name": "Gold throne, green cushion",
+    "g": "throne",
+    "tags": [
+     "royal",
+     "treasure",
+     "gold"
+    ],
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "medal-5",
+    "name": "Silver heart medal",
+    "g": "medal",
+    "tags": [
+     "winner",
+     "treasure",
+     "silver"
+    ],
+    "colors": [
+     "blue",
+     "gray",
+     "white"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "chess-5",
+    "name": "Ruby queen",
+    "g": "chess",
+    "tags": [
+     "games",
+     "royal",
+     "chess",
+     "ruby",
+     "queen"
+    ],
+    "colors": [
+     "red",
+     "pink"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "statue-5",
+    "name": "Mossy obsidian guardian, axe",
+    "g": "statue",
+    "tags": [
+     "ancient",
+     "spooky",
+     "statue",
+     "axe",
+     "obsidian"
+    ],
+    "colors": [
+     "purple",
+     "green"
+    ],
+    "hex": "#804ec8"
+   },
+   {
+    "id": "snow-5",
+    "name": "Snowman with a wool hat and a scarf",
+    "g": "snow",
+    "tags": [
+     "winter",
+     "cute",
+     "snowman"
+    ],
+    "colors": [
+     "gray",
+     "white",
+     "brown"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "idol-5",
+    "name": "Ruby idol with feathers",
+    "g": "idol",
+    "tags": [
+     "treasure",
+     "ancient",
+     "aztec",
+     "ruby"
+    ],
+    "colors": [
+     "red",
+     "yellow",
+     "pink"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "globe-5",
+    "name": "Petal globe with a lamp",
+    "g": "globe",
+    "tags": [
+     "winter",
+     "gifts",
+     "snow-globe",
+     "lamp"
+    ],
+    "colors": [
+     "gray",
+     "yellow",
+     "green"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "cake-5",
+    "name": "Mint cake with stars",
+    "g": "cake",
+    "tags": [
+     "party",
+     "sweet",
+     "mint"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "astro-5",
+    "name": "Astronaut on the ice, black suit",
+    "g": "astro",
+    "tags": [
+     "space",
+     "sky",
+     "astronaut"
+    ],
+    "colors": [
+     "blue",
+     "black",
+     "teal"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "plain-12",
+    "name": "Sitting, arms up",
+    "g": "plain",
+    "tags": [],
+    "colors": [
+     "brown",
+     "black",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "bobble-5",
+    "name": "Bobblehead",
+    "g": "bobble",
+    "tags": [
+     "toys",
+     "funny",
+     "bobblehead"
+    ],
+    "colors": [
+     "brown",
+     "blue"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "pharaoh-5",
+    "name": "Lapis pharaoh with silver",
+    "g": "pharaoh",
+    "tags": [
+     "ancient",
+     "royal",
+     "egypt",
+     "mummy",
+     "silver",
+     "lapis"
+    ],
+    "colors": [
+     "blue",
+     "gray"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "bloom-5",
+    "name": "Sunflower in a black pot",
+    "g": "bloom",
+    "tags": [
+     "cute",
+     "nature",
+     "flower"
+    ],
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "cookie-5",
+    "name": "Butter cookie with white icing",
+    "g": "cookie",
+    "tags": [
+     "sweet",
+     "winter",
+     "christmas"
+    ],
+    "colors": [
+     "brown",
+     "yellow",
+     "white"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "boxed-5",
+    "name": "Toy in an orange box, crown",
+    "g": "boxed",
+    "tags": [
+     "toys"
+    ],
+    "colors": [
+     "brown",
+     "orange",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "ice-5",
+    "name": "Frozen in ice with crystals",
+    "g": "ice",
+    "tags": [
+     "winter",
+     "magic",
+     "blue"
+    ],
+    "colors": [
+     "blue",
+     "white",
+     "gray"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "windup-5",
+    "name": "Reaching out wind-up toy, gold key",
+    "g": "windup",
+    "tags": [
+     "toys",
+     "funny"
+    ],
+    "colors": [
+     "brown",
+     "black",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "trophy-5",
+    "name": "Diamond clover cup",
+    "g": "trophy",
+    "tags": [
+     "treasure",
+     "winner",
+     "diamond"
+    ],
+    "colors": [
+     "teal",
+     "black",
+     "brown"
+    ],
+    "hex": "#28a8a8"
+   },
+   {
+    "id": "plush-5",
+    "name": "Doll with a patch",
+    "g": "plush",
+    "tags": [
+     "toys",
+     "cute"
+    ],
+    "colors": [
+     "brown",
+     "black",
+     "gray"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "balloons-5",
+    "name": "Balloons over a cloud",
+    "g": "balloons",
+    "tags": [
+     "party",
+     "sky"
+    ],
+    "colors": [
+     "black",
+     "red",
+     "white"
+    ],
+    "hex": "#22222c"
+   },
+   {
+    "id": "plain-13",
+    "name": "Star jump",
+    "g": "plain",
+    "tags": [],
+    "colors": [
+     "yellow",
+     "brown",
+     "blue"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "rocket-5",
+    "name": "Purple rocket, blue fire",
+    "g": "rocket",
+    "tags": [
+     "space",
+     "toys"
+    ],
+    "colors": [
+     "purple",
+     "gray",
+     "white"
+    ],
+    "hex": "#804ec8"
+   },
+   {
+    "id": "pole-5",
+    "name": "Wolf and bird pole",
+    "g": "pole",
+    "tags": [
+     "ancient",
+     "animals",
+     "totem-pole",
+     "wolf",
+     "bird"
+    ],
+    "colors": [
+     "brown",
+     "black",
+     "blue"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "throne-6",
+    "name": "Obsidian throne, blue cushion",
+    "g": "throne",
+    "tags": [
+     "royal",
+     "treasure",
+     "obsidian",
+     "cradled"
+    ],
+    "colors": [
+     "purple",
+     "black"
+    ],
+    "hex": "#804ec8"
+   },
+   {
+    "id": "medal-6",
+    "name": "Silver bolt medal",
+    "g": "medal",
+    "tags": [
+     "winner",
+     "treasure",
+     "silver",
+     "on-shoulder"
+    ],
+    "colors": [
+     "blue",
+     "white",
+     "gray"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "chess-6",
+    "name": "Jade king",
+    "g": "chess",
+    "tags": [
+     "games",
+     "royal",
+     "chess",
+     "jade",
+     "king",
+     "hugged"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "statue-6",
+    "name": "Snowy stone guardian, sword",
+    "g": "statue",
+    "tags": [
+     "ancient",
+     "spooky",
+     "statue",
+     "sword",
+     "stone",
+     "sits"
+    ],
+    "colors": [
+     "gray",
+     "blue"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "snow-6",
+    "name": "Snowman with a blue scarf",
+    "g": "snow",
+    "tags": [
+     "winter",
+     "cute",
+     "snowman",
+     "looks-ahead"
+    ],
+    "colors": [
+     "white",
+     "brown",
+     "gray"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "idol-6",
+    "name": "Silver idol of the sun",
+    "g": "idol",
+    "tags": [
+     "treasure",
+     "ancient",
+     "aztec",
+     "silver",
+     "upside-down"
+    ],
+    "colors": [
+     "blue",
+     "yellow",
+     "gray"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "globe-6",
+    "name": "Snow globe with gifts",
+    "g": "globe",
+    "tags": [
+     "winter",
+     "gifts",
+     "snow-globe",
+     "presents",
+     "flies"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "cake-6",
+    "name": "Strawberry cake with cherries",
+    "g": "cake",
+    "tags": [
+     "party",
+     "sweet",
+     "strawberry",
+     "peeks-up"
+    ],
+    "colors": [
+     "pink",
+     "gray",
+     "brown"
+    ],
+    "hex": "#f07cb0"
+   },
+   {
+    "id": "astro-6",
+    "name": "Astronaut on Mars, orange suit",
+    "g": "astro",
+    "tags": [
+     "space",
+     "sky",
+     "astronaut",
+     "cradled"
+    ],
+    "colors": [
+     "orange",
+     "brown"
+    ],
+    "hex": "#ec802c"
+   },
+   {
+    "id": "plain-14",
+    "name": "Kicking",
+    "g": "plain",
+    "tags": [],
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "bobble-6",
+    "name": "Kicking bobblehead",
+    "g": "bobble",
+    "tags": [
+     "toys",
+     "funny",
+     "bobblehead",
+     "cradled"
+    ],
+    "colors": [
+     "brown",
+     "purple",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "pharaoh-6",
+    "name": "Ruby pharaoh with rose gold",
+    "g": "pharaoh",
+    "tags": [
+     "ancient",
+     "royal",
+     "egypt",
+     "mummy",
+     "rose-gold",
+     "ruby",
+     "hugged"
+    ],
+    "colors": [
+     "red",
+     "brown"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "bloom-6",
+    "name": "Pink flower in a pot",
+    "g": "bloom",
+    "tags": [
+     "cute",
+     "nature",
+     "flower",
+     "on-shoulder"
+    ],
+    "colors": [
+     "pink",
+     "red",
+     "brown"
+    ],
+    "hex": "#f07cb0"
+   },
+   {
+    "id": "cookie-6",
+    "name": "Gingerbread with mint icing",
+    "g": "cookie",
+    "tags": [
+     "sweet",
+     "winter",
+     "christmas",
+     "held-high"
+    ],
+    "colors": [
+     "brown"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "boxed-6",
+    "name": "Toy in a teal box, clover",
+    "g": "boxed",
+    "tags": [
+     "toys",
+     "sits"
+    ],
+    "colors": [
+     "teal",
+     "blue"
+    ],
+    "hex": "#28a8a8"
+   },
+   {
+    "id": "ice-6",
+    "name": "Frozen in amber",
+    "g": "ice",
+    "tags": [
+     "winter",
+     "magic",
+     "amber",
+     "piggyback"
+    ],
+    "colors": [
+     "brown",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "windup-6",
+    "name": "Kicking wind-up toy, gold key",
+    "g": "windup",
+    "tags": [
+     "toys",
+     "funny",
+     "peeks-up"
+    ],
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "trophy-6",
+    "name": "Bronze heart cup",
+    "g": "trophy",
+    "tags": [
+     "treasure",
+     "winner",
+     "bronze",
+     "hangs-on"
+    ],
+    "colors": [
+     "brown",
+     "teal"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "plush-6",
+    "name": "Doll with blue eyes",
+    "g": "plush",
+    "tags": [
+     "toys",
+     "cute",
+     "upside-down"
+    ],
+    "colors": [
+     "brown",
+     "black",
+     "green"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "balloons-6",
+    "name": "Candy balloons",
+    "g": "balloons",
+    "tags": [
+     "party",
+     "sky",
+     "looks-ahead"
+    ],
+    "colors": [
+     "blue",
+     "yellow",
+     "purple"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "plain-15",
+    "name": "Dancing",
+    "g": "plain",
+    "tags": [],
+    "colors": [
+     "red",
+     "brown",
+     "blue"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "rocket-6",
+    "name": "Blue rocket, green fire",
+    "g": "rocket",
+    "tags": [
+     "space",
+     "toys",
+     "upside-down"
+    ],
+    "colors": [
+     "blue",
+     "brown",
+     "yellow"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "pole-6",
+    "name": "Bird and wolf pole",
+    "g": "pole",
+    "tags": [
+     "ancient",
+     "animals",
+     "totem-pole",
+     "bird",
+     "wolf"
+    ],
+    "colors": [
+     "brown"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "jack-6",
+    "name": "Forest heart jack in the box",
+    "g": "jack",
+    "tags": [
+     "toys",
+     "funny",
+     "looks-ahead"
+    ],
+    "colors": [
+     "green",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "nest-6",
+    "name": "Nesting doll in blue, gem",
+    "g": "nest",
+    "tags": [
+     "toys",
+     "gifts",
+     "nesting-dolls",
+     "piggyback"
+    ],
+    "colors": [
+     "blue",
+     "white",
+     "gray"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "guardian-6",
+    "name": "Angel wings on a cloud",
+    "g": "guardian",
+    "tags": [
+     "magic",
+     "sky",
+     "wings",
+     "angel",
+     "cradled"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "ghost-6",
+    "name": "Green ghost by a cross",
+    "g": "ghost",
+    "tags": [
+     "magic",
+     "spooky",
+     "piggyback"
+    ],
+    "colors": [
+     "green"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "snow-7",
+    "name": "Snowman with a top hat and a green scarf",
+    "g": "snow",
+    "tags": [
+     "winter",
+     "cute",
+     "snowman"
+    ],
+    "colors": [
+     "white",
+     "black",
+     "blue"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "idol-7",
+    "name": "Diamond idol",
+    "g": "idol",
+    "tags": [
+     "treasure",
+     "ancient",
+     "aztec",
+     "diamond"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#28a8a8"
+   },
+   {
+    "id": "globe-7",
+    "name": "Petal globe with a pine",
+    "g": "globe",
+    "tags": [
+     "winter",
+     "gifts",
+     "snow-globe",
+     "christmas"
+    ],
+    "colors": [
+     "gray",
+     "green"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "cake-7",
+    "name": "Chocolate cake with candles",
+    "g": "cake",
+    "tags": [
+     "party",
+     "sweet",
+     "chocolate"
+    ],
+    "colors": [
+     "brown",
+     "white",
+     "black"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "plain-16",
+    "name": "Pointing",
+    "g": "plain",
+    "tags": [],
+    "colors": [
+     "black",
+     "brown",
+     "blue"
+    ],
+    "hex": "#22222c"
+   },
+   {
+    "id": "astro-7",
+    "name": "Astronaut on Mars, silver suit",
+    "g": "astro",
+    "tags": [
+     "space",
+     "sky",
+     "astronaut"
+    ],
+    "colors": [
+     "gray",
+     "brown",
+     "blue"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "bobble-7",
+    "name": "Marching bobblehead",
+    "g": "bobble",
+    "tags": [
+     "toys",
+     "funny",
+     "bobblehead"
+    ],
+    "colors": [
+     "brown",
+     "black"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "pharaoh-7",
+    "name": "Jade pharaoh with gold",
+    "g": "pharaoh",
+    "tags": [
+     "ancient",
+     "royal",
+     "egypt",
+     "mummy",
+     "gold",
+     "jade"
+    ],
+    "colors": [
+     "green",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "bloom-7",
+    "name": "Daisy in a blue pot",
+    "g": "bloom",
+    "tags": [
+     "cute",
+     "nature",
+     "flower"
+    ],
+    "colors": [
+     "white",
+     "blue",
+     "gray"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "cookie-7",
+    "name": "Cocoa cookie with pink icing",
+    "g": "cookie",
+    "tags": [
+     "sweet",
+     "winter",
+     "christmas"
+    ],
+    "colors": [
+     "brown",
+     "white"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "boxed-7",
+    "name": "Toy in a purple box, heart",
+    "g": "boxed",
+    "tags": [
+     "toys"
+    ],
+    "colors": [
+     "purple"
+    ],
+    "hex": "#804ec8"
+   },
+   {
+    "id": "ice-7",
+    "name": "Frozen in green ice",
+    "g": "ice",
+    "tags": [
+     "winter",
+     "magic",
+     "green"
+    ],
+    "colors": [
+     "green",
+     "white"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "windup-7",
+    "name": "Marching wind-up toy, copper key",
+    "g": "windup",
+    "tags": [
+     "toys",
+     "funny"
+    ],
+    "colors": [
+     "gray",
+     "brown",
+     "blue"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "trophy-7",
+    "name": "Emerald crown cup",
+    "g": "trophy",
+    "tags": [
+     "treasure",
+     "winner",
+     "emerald"
+    ],
+    "colors": [
+     "green",
+     "pink"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "plush-7",
+    "name": "Doll with brown eyes",
+    "g": "plush",
+    "tags": [
+     "toys",
+     "cute"
+    ],
+    "colors": [
+     "brown",
+     "blue"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "plain-17",
+    "name": "Marching",
+    "g": "plain",
+    "tags": [],
+    "colors": [
+     "brown",
+     "red",
+     "blue"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "balloons-7",
+    "name": "Gold balloons over a cloud",
+    "g": "balloons",
+    "tags": [
+     "party",
+     "sky"
+    ],
+    "colors": [
+     "brown",
+     "yellow",
+     "white"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "rocket-7",
+    "name": "Red rocket, blue fire",
+    "g": "rocket",
+    "tags": [
+     "space",
+     "toys"
+    ],
+    "colors": [
+     "red",
+     "gray"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "pole-7",
+    "name": "Wolf and bear pole",
+    "g": "pole",
+    "tags": [
+     "ancient",
+     "animals",
+     "totem-pole",
+     "wolf",
+     "bear"
+    ],
+    "colors": [
+     "brown",
+     "blue",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "jack-7",
+    "name": "Jack in the box, bolt",
+    "g": "jack",
+    "tags": [
+     "toys",
+     "funny"
+    ],
+    "colors": [
+     "pink",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#f07cb0"
+   },
+   {
+    "id": "nest-7",
+    "name": "Two nesting dolls, crown",
+    "g": "nest",
+    "tags": [
+     "toys",
+     "gifts",
+     "nesting-dolls"
+    ],
+    "colors": [
+     "brown",
+     "yellow",
+     "blue"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "guardian-7",
+    "name": "Diamond dragon wings",
+    "g": "guardian",
+    "tags": [
+     "magic",
+     "sky",
+     "wings",
+     "dragon"
+    ],
+    "colors": [
+     "teal",
+     "brown",
+     "green"
+    ],
+    "hex": "#28a8a8"
+   },
+   {
+    "id": "ghost-7",
+    "name": "Blue ghost in the air",
+    "g": "ghost",
+    "tags": [
+     "magic",
+     "spooky"
+    ],
+    "colors": [
+     "green",
+     "blue",
+     "gray"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "throne-7",
+    "name": "Wooden throne, red cushion",
+    "g": "throne",
+    "tags": [
+     "royal",
+     "treasure",
+     "wood"
+    ],
+    "colors": [
+     "brown",
+     "black"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "medal-7",
+    "name": "Rose gold star medal",
+    "g": "medal",
+    "tags": [
+     "winner",
+     "treasure",
+     "rose-gold"
+    ],
+    "colors": [
+     "red",
+     "brown"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "chess-7",
+    "name": "Ebony rook",
+    "g": "chess",
+    "tags": [
+     "games",
+     "royal",
+     "chess",
+     "ebony",
+     "rook"
+    ],
+    "colors": [
+     "black",
+     "brown",
+     "red"
+    ],
+    "hex": "#22222c"
+   },
+   {
+    "id": "statue-7",
+    "name": "Old bronze guardian, axe",
+    "g": "statue",
+    "tags": [
+     "ancient",
+     "spooky",
+     "statue",
+     "axe",
+     "bronze"
+    ],
+    "colors": [
+     "brown"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "plain-18",
+    "name": "Shy",
+    "g": "plain",
+    "tags": [],
+    "colors": [
+     "brown",
+     "black",
+     "blue"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "astro-8",
+    "name": "Astronaut on the moon",
+    "g": "astro",
+    "tags": [
+     "space",
+     "sky",
+     "astronaut"
+    ],
+    "colors": [
+     "red",
+     "blue",
+     "gray"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "bobble-8",
+    "name": "Fist up bobblehead",
+    "g": "bobble",
+    "tags": [
+     "toys",
+     "funny",
+     "bobblehead"
+    ],
+    "colors": [
+     "brown",
+     "yellow",
+     "black"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "pharaoh-8",
+    "name": "Ruby pharaoh with silver",
+    "g": "pharaoh",
+    "tags": [
+     "ancient",
+     "royal",
+     "egypt",
+     "mummy",
+     "silver",
+     "ruby"
+    ],
+    "colors": [
+     "red",
+     "gray",
+     "blue"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "bloom-8",
+    "name": "Poppy in a clay pot",
+    "g": "bloom",
+    "tags": [
+     "cute",
+     "nature",
+     "flower"
+    ],
+    "colors": [
+     "red",
+     "brown"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "cookie-8",
+    "name": "Cocoa cookie with icing",
+    "g": "cookie",
+    "tags": [
+     "sweet",
+     "winter",
+     "christmas"
+    ],
+    "colors": [
+     "brown"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "boxed-8",
+    "name": "Toy in a red box, star",
+    "g": "boxed",
+    "tags": [
+     "toys"
+    ],
+    "colors": [
+     "red",
+     "pink"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "ice-8",
+    "name": "Frozen in violet ice with crystals",
+    "g": "ice",
+    "tags": [
+     "winter",
+     "magic",
+     "violet"
+    ],
+    "colors": [
+     "purple",
+     "brown",
+     "white"
+    ],
+    "hex": "#804ec8"
+   },
+   {
+    "id": "windup-8",
+    "name": "Marching wind-up toy, ruby key",
+    "g": "windup",
+    "tags": [
+     "toys",
+     "funny"
+    ],
+    "colors": [
+     "blue",
+     "black"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "trophy-8",
+    "name": "Emerald clover cup",
+    "g": "trophy",
+    "tags": [
+     "treasure",
+     "winner",
+     "emerald"
+    ],
+    "colors": [
+     "green",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "plush-8",
+    "name": "Doll with black eyes",
+    "g": "plush",
+    "tags": [
+     "toys",
+     "cute"
+    ],
+    "colors": [
+     "brown",
+     "gray",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "plain-19",
+    "name": "Looking aside",
+    "g": "plain",
+    "tags": [],
+    "colors": [
+     "black",
+     "blue",
+     "brown"
+    ],
+    "hex": "#22222c"
+   },
+   {
+    "id": "balloons-8",
+    "name": "Balloons",
+    "g": "balloons",
+    "tags": [
+     "party",
+     "sky"
+    ],
+    "colors": [
+     "brown",
+     "blue",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "rocket-8",
+    "name": "Teal rocket, green fire",
+    "g": "rocket",
+    "tags": [
+     "space",
+     "toys"
+    ],
+    "colors": [
+     "teal",
+     "gray"
+    ],
+    "hex": "#28a8a8"
+   },
+   {
+    "id": "pole-8",
+    "name": "Bear and wolf pole",
+    "g": "pole",
+    "tags": [
+     "ancient",
+     "animals",
+     "totem-pole",
+     "bear",
+     "wolf"
+    ],
+    "colors": [
+     "brown",
+     "purple",
+     "black"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "jack-8",
+    "name": "Candy heart jack in the box",
+    "g": "jack",
+    "tags": [
+     "toys",
+     "funny"
+    ],
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "hex": "#28a8a8"
+   },
+   {
+    "id": "nest-8",
+    "name": "Two nesting dolls in black, clover",
+    "g": "nest",
+    "tags": [
+     "toys",
+     "gifts",
+     "nesting-dolls"
+    ],
+    "colors": [
+     "red",
+     "black",
+     "yellow"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "guardian-8",
+    "name": "White butterfly wings on a cloud",
+    "g": "guardian",
+    "tags": [
+     "magic",
+     "sky",
+     "wings",
+     "butterfly"
+    ],
+    "colors": [
+     "white",
+     "yellow",
+     "blue"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "ghost-8",
+    "name": "Violet ghost by a cross",
+    "g": "ghost",
+    "tags": [
+     "magic",
+     "spooky"
+    ],
+    "colors": [
+     "pink",
+     "green",
+     "teal"
+    ],
+    "hex": "#f07cb0"
+   },
+   {
+    "id": "throne-8",
+    "name": "Obsidian throne, purple cushion",
+    "g": "throne",
+    "tags": [
+     "royal",
+     "treasure",
+     "obsidian"
+    ],
+    "colors": [
+     "purple",
+     "black"
+    ],
+    "hex": "#804ec8"
+   },
+   {
+    "id": "medal-8",
+    "name": "Diamond heart medal",
+    "g": "medal",
+    "tags": [
+     "winner",
+     "treasure",
+     "diamond"
+    ],
+    "colors": [
+     "teal"
+    ],
+    "hex": "#28a8a8"
+   },
+   {
+    "id": "chess-8",
+    "name": "Ruby bishop",
+    "g": "chess",
+    "tags": [
+     "games",
+     "royal",
+     "chess",
+     "ruby",
+     "bishop"
+    ],
+    "colors": [
+     "red",
+     "brown",
+     "pink"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "plain-20",
+    "name": "Hugging",
+    "g": "plain",
+    "tags": [],
+    "colors": [
+     "green",
+     "brown",
+     "black"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "statue-8",
+    "name": "Snowy obsidian guardian, sword",
+    "g": "statue",
+    "tags": [
+     "ancient",
+     "spooky",
+     "statue",
+     "sword",
+     "obsidian"
+    ],
+    "colors": [
+     "purple",
+     "black"
+    ],
+    "hex": "#804ec8"
+   },
+   {
+    "id": "snow-8",
+    "name": "Snowman with a top hat and a yellow scarf",
+    "g": "snow",
+    "tags": [
+     "winter",
+     "cute",
+     "snowman"
+    ],
+    "colors": [
+     "white",
+     "brown",
+     "gray"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "idol-8",
+    "name": "Emerald idol of the sun",
+    "g": "idol",
+    "tags": [
+     "treasure",
+     "ancient",
+     "aztec",
+     "emerald"
+    ],
+    "colors": [
+     "green",
+     "yellow"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "globe-8",
+    "name": "Gold dust globe with a pine",
+    "g": "globe",
+    "tags": [
+     "winter",
+     "gifts",
+     "snow-globe",
+     "christmas"
+    ],
+    "colors": [
+     "brown",
+     "yellow",
+     "green"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "cake-8",
+    "name": "Mint cake with candles",
+    "g": "cake",
+    "tags": [
+     "party",
+     "sweet",
+     "mint"
+    ],
+    "colors": [
+     "brown",
+     "green",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "cookie-9",
+    "name": "Butter cookie with icing",
+    "g": "cookie",
+    "tags": [
+     "sweet",
+     "winter",
+     "christmas"
+    ],
+    "colors": [
+     "brown",
+     "yellow",
+     "white"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "boxed-9",
+    "name": "Toy in a green box, crown",
+    "g": "boxed",
+    "tags": [
+     "toys",
+     "held-high"
+    ],
+    "colors": [
+     "green",
+     "blue",
+     "black"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "windup-9",
+    "name": "Reaching out wind-up toy, silver key",
+    "g": "windup",
+    "tags": [
+     "toys",
+     "funny",
+     "hangs-on"
+    ],
+    "colors": [
+     "gray",
+     "brown",
+     "pink"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "trophy-9",
+    "name": "Gold heart cup",
+    "g": "trophy",
+    "tags": [
+     "treasure",
+     "winner",
+     "gold",
+     "piggyback"
+    ],
+    "colors": [
+     "brown",
+     "yellow",
+     "red"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "plush-9",
+    "name": "Doll with green eyes",
+    "g": "plush",
+    "tags": [
+     "toys",
+     "cute",
+     "flies"
+    ],
+    "colors": [
+     "brown",
+     "black"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "plain-21",
+    "name": "On your shoulder",
+    "g": "plain",
+    "tags": [
+     "on-shoulder"
+    ],
+    "colors": [
+     "black",
+     "white",
+     "brown"
+    ],
+    "hex": "#22222c"
+   },
+   {
+    "id": "balloons-9",
+    "name": "Candy balloons over a cloud",
+    "g": "balloons",
+    "tags": [
+     "party",
+     "sky",
+     "hangs-on"
+    ],
+    "colors": [
+     "green",
+     "brown",
+     "blue"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "rocket-9",
+    "name": "Orange rocket, blue fire",
+    "g": "rocket",
+    "tags": [
+     "space",
+     "toys",
+     "held-high"
+    ],
+    "colors": [
+     "orange",
+     "brown",
+     "black"
+    ],
+    "hex": "#ec802c"
+   },
+   {
+    "id": "pole-9",
+    "name": "Frog and bird pole",
+    "g": "pole",
+    "tags": [
+     "ancient",
+     "animals",
+     "totem-pole",
+     "frog",
+     "bird",
+     "looks-ahead"
+    ],
+    "colors": [
+     "brown",
+     "black"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "jack-9",
+    "name": "Night clover jack in the box",
+    "g": "jack",
+    "tags": [
+     "toys",
+     "funny",
+     "on-shoulder"
+    ],
+    "colors": [
+     "yellow",
+     "purple"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "nest-9",
+    "name": "Nesting doll in green, gem",
+    "g": "nest",
+    "tags": [
+     "toys",
+     "gifts",
+     "nesting-dolls",
+     "flies"
+    ],
+    "colors": [
+     "green",
+     "red"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "guardian-9",
+    "name": "Rose angel wings",
+    "g": "guardian",
+    "tags": [
+     "magic",
+     "sky",
+     "wings",
+     "angel",
+     "on-shoulder"
+    ],
+    "colors": [
+     "brown",
+     "white",
+     "black"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "ghost-9",
+    "name": "Rose ghost",
+    "g": "ghost",
+    "tags": [
+     "magic",
+     "spooky",
+     "cradled"
+    ],
+    "colors": [
+     "red",
+     "brown"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "throne-9",
+    "name": "Wooden throne, green cushion",
+    "g": "throne",
+    "tags": [
+     "royal",
+     "treasure",
+     "wood"
+    ],
+    "colors": [
+     "brown"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "medal-9",
+    "name": "Bronze clover medal",
+    "g": "medal",
+    "tags": [
+     "winner",
+     "treasure",
+     "bronze",
+     "looks-ahead"
+    ],
+    "colors": [
+     "brown",
+     "orange",
+     "green"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "chess-9",
+    "name": "Ivory queen",
+    "g": "chess",
+    "tags": [
+     "games",
+     "royal",
+     "chess",
+     "ivory",
+     "queen",
+     "upside-down"
+    ],
+    "colors": [
+     "brown",
+     "gray"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "statue-9",
+    "name": "Old marble guardian, axe",
+    "g": "statue",
+    "tags": [
+     "ancient",
+     "spooky",
+     "statue",
+     "axe",
+     "marble"
+    ],
+    "colors": [
+     "gray",
+     "white"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "plain-22",
+    "name": "Cradled",
+    "g": "plain",
+    "tags": [
+     "cradled"
+    ],
+    "colors": [
+     "brown",
+     "black",
+     "blue"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "snow-9",
+    "name": "Snowman with a top hat and a blue scarf",
+    "g": "snow",
+    "tags": [
+     "winter",
+     "cute",
+     "snowman",
+     "cradled"
+    ],
+    "colors": [
+     "blue",
+     "white",
+     "black"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "idol-9",
+    "name": "Obsidian idol",
+    "g": "idol",
+    "tags": [
+     "treasure",
+     "ancient",
+     "aztec",
+     "obsidian"
+    ],
+    "colors": [
+     "purple",
+     "black"
+    ],
+    "hex": "#804ec8"
+   },
+   {
+    "id": "globe-9",
+    "name": "Snow globe with a lamp",
+    "g": "globe",
+    "tags": [
+     "winter",
+     "gifts",
+     "snow-globe",
+     "lamp",
+     "upside-down"
+    ],
+    "colors": [
+     "brown",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "cake-9",
+    "name": "Chocolate cake with cherries",
+    "g": "cake",
+    "tags": [
+     "party",
+     "sweet",
+     "chocolate",
+     "piggyback"
+    ],
+    "colors": [
+     "white",
+     "brown",
+     "gray"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "astro-9",
+    "name": "Astronaut on the ice",
+    "g": "astro",
+    "tags": [
+     "space",
+     "sky",
+     "astronaut",
+     "hugged"
+    ],
+    "colors": [
+     "brown",
+     "blue",
+     "purple"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "bobble-9",
+    "name": "Waving bobblehead",
+    "g": "bobble",
+    "tags": [
+     "toys",
+     "funny",
+     "bobblehead",
+     "hangs-on"
+    ],
+    "colors": [
+     "blue",
+     "brown"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "pharaoh-9",
+    "name": "Emerald pharaoh with rose gold",
+    "g": "pharaoh",
+    "tags": [
+     "ancient",
+     "royal",
+     "egypt",
+     "mummy",
+     "rose-gold",
+     "emerald",
+     "cradled"
+    ],
+    "colors": [
+     "brown",
+     "green"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "bloom-9",
+    "name": "Cornflower in a pot",
+    "g": "bloom",
+    "tags": [
+     "cute",
+     "nature",
+     "flower",
+     "held-high"
+    ],
+    "colors": [
+     "blue",
+     "green"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "trophy-10",
+    "name": "Bronze bolt cup",
+    "g": "trophy",
+    "tags": [
+     "treasure",
+     "winner",
+     "bronze"
+    ],
+    "colors": [
+     "brown",
+     "yellow"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "balloons-10",
+    "name": "Night balloons",
+    "g": "balloons",
+    "tags": [
+     "party",
+     "sky"
+    ],
+    "colors": [
+     "blue",
+     "pink",
+     "purple"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "plain-23",
+    "name": "Hanging on",
+    "g": "plain",
+    "tags": [
+     "hangs-on"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "blue"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "rocket-10",
+    "name": "Blue rocket, orange fire",
+    "g": "rocket",
+    "tags": [
+     "space",
+     "toys"
+    ],
+    "colors": [
+     "blue",
+     "gray",
+     "white"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "pole-10",
+    "name": "Bird and owl pole",
+    "g": "pole",
+    "tags": [
+     "ancient",
+     "animals",
+     "totem-pole",
+     "bird",
+     "owl"
+    ],
+    "colors": [
+     "brown",
+     "green",
+     "black"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "jack-10",
+    "name": "Night moon jack in the box",
+    "g": "jack",
+    "tags": [
+     "toys",
+     "funny"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "purple"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "nest-10",
+    "name": "Three nesting dolls in blue, crown",
+    "g": "nest",
+    "tags": [
+     "toys",
+     "gifts",
+     "nesting-dolls"
+    ],
+    "colors": [
+     "blue",
+     "white",
+     "gray"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "guardian-10",
+    "name": "Golden butterfly wings",
+    "g": "guardian",
+    "tags": [
+     "magic",
+     "sky",
+     "wings",
+     "butterfly"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "gray"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "ghost-10",
+    "name": "Violet ghost in the air",
+    "g": "ghost",
+    "tags": [
+     "magic",
+     "spooky"
+    ],
+    "colors": [
+     "pink",
+     "purple"
+    ],
+    "hex": "#f07cb0"
+   },
+   {
+    "id": "throne-10",
+    "name": "Marble throne, blue cushion",
+    "g": "throne",
+    "tags": [
+     "royal",
+     "treasure",
+     "marble"
+    ],
+    "colors": [
+     "gray",
+     "yellow"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "medal-10",
+    "name": "Gold crown medal",
+    "g": "medal",
+    "tags": [
+     "winner",
+     "treasure",
+     "gold"
+    ],
+    "colors": [
+     "yellow",
+     "gray",
+     "brown"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "chess-10",
+    "name": "Marble rook",
+    "g": "chess",
+    "tags": [
+     "games",
+     "royal",
+     "chess",
+     "marble",
+     "rook"
+    ],
+    "colors": [
+     "gray",
+     "white"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "statue-10",
+    "name": "Mossy stone guardian, axe",
+    "g": "statue",
+    "tags": [
+     "ancient",
+     "spooky",
+     "statue",
+     "axe",
+     "stone"
+    ],
+    "colors": [
+     "gray",
+     "green"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "plain-24",
+    "name": "Piggyback",
+    "g": "plain",
+    "tags": [
+     "piggyback"
+    ],
+    "colors": [
+     "black",
+     "brown",
+     "red"
+    ],
+    "hex": "#22222c"
+   },
+   {
+    "id": "snow-10",
+    "name": "Snowman with a scarf",
+    "g": "snow",
+    "tags": [
+     "winter",
+     "cute",
+     "snowman"
+    ],
+    "colors": [
+     "white",
+     "brown",
+     "gray"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "idol-10",
+    "name": "Lapis idol with feathers",
+    "g": "idol",
+    "tags": [
+     "treasure",
+     "ancient",
+     "aztec",
+     "lapis"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "cake-10",
+    "name": "Strawberry cake with stars",
+    "g": "cake",
+    "tags": [
+     "party",
+     "sweet",
+     "strawberry"
+    ],
+    "colors": [
+     "pink",
+     "green"
+    ],
+    "hex": "#f07cb0"
+   },
+   {
+    "id": "astro-10",
+    "name": "Astronaut on Mars, white suit",
+    "g": "astro",
+    "tags": [
+     "space",
+     "sky",
+     "astronaut"
+    ],
+    "colors": [
+     "white",
+     "gray",
+     "blue"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "bobble-10",
+    "name": "Arms open bobblehead",
+    "g": "bobble",
+    "tags": [
+     "toys",
+     "funny",
+     "bobblehead"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "gray"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "pharaoh-10",
+    "name": "Pharaoh with gold",
+    "g": "pharaoh",
+    "tags": [
+     "ancient",
+     "royal",
+     "egypt",
+     "mummy",
+     "gold"
+    ],
+    "colors": [
+     "yellow",
+     "brown"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "bloom-10",
+    "name": "Daisy in a white pot",
+    "g": "bloom",
+    "tags": [
+     "cute",
+     "nature",
+     "flower"
+    ],
+    "colors": [
+     "white",
+     "gray"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "cookie-10",
+    "name": "Gingerbread with pink icing",
+    "g": "cookie",
+    "tags": [
+     "sweet",
+     "winter",
+     "christmas"
+    ],
+    "colors": [
+     "brown"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "boxed-10",
+    "name": "Toy in a purple box, moon",
+    "g": "boxed",
+    "tags": [
+     "toys"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#804ec8"
+   },
+   {
+    "id": "windup-10",
+    "name": "Waving wind-up toy, copper key",
+    "g": "windup",
+    "tags": [
+     "toys",
+     "funny"
+    ],
+    "colors": [
+     "brown",
+     "white",
+     "gray"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "plain-25",
+    "name": "Flying ahead",
+    "g": "plain",
+    "tags": [
+     "flies"
+    ],
+    "colors": [
+     "brown",
+     "green"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "pole-11",
+    "name": "Wolf and owl pole",
+    "g": "pole",
+    "tags": [
+     "ancient",
+     "animals",
+     "totem-pole",
+     "wolf",
+     "owl"
+    ],
+    "colors": [
+     "brown",
+     "blue"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "jack-11",
+    "name": "Jack in the box, crown",
+    "g": "jack",
+    "tags": [
+     "toys",
+     "funny"
+    ],
+    "colors": [
+     "green",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#3e9c4a"
+   },
+   {
+    "id": "nest-11",
+    "name": "Nesting doll in red, moon",
+    "g": "nest",
+    "tags": [
+     "toys",
+     "gifts",
+     "nesting-dolls"
+    ],
+    "colors": [
+     "red",
+     "yellow",
+     "brown"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "guardian-11",
+    "name": "Dark dragon wings on a cloud",
+    "g": "guardian",
+    "tags": [
+     "magic",
+     "sky",
+     "wings",
+     "dragon"
+    ],
+    "colors": [
+     "black",
+     "blue"
+    ],
+    "hex": "#22222c"
+   },
+   {
+    "id": "ghost-11",
+    "name": "Rose ghost by a cross",
+    "g": "ghost",
+    "tags": [
+     "magic",
+     "spooky"
+    ],
+    "colors": [
+     "pink",
+     "brown",
+     "green"
+    ],
+    "hex": "#f07cb0"
+   },
+   {
+    "id": "throne-11",
+    "name": "Gold throne",
+    "g": "throne",
+    "tags": [
+     "royal",
+     "treasure",
+     "gold"
+    ],
+    "colors": [
+     "yellow",
+     "brown",
+     "blue"
+    ],
+    "hex": "#f6cc3e"
+   },
+   {
+    "id": "medal-11",
+    "name": "Rose gold bolt medal",
+    "g": "medal",
+    "tags": [
+     "winner",
+     "treasure",
+     "rose-gold"
+    ],
+    "colors": [
+     "red",
+     "brown"
+    ],
+    "hex": "#d62c34"
+   },
+   {
+    "id": "chess-11",
+    "name": "Ebony queen",
+    "g": "chess",
+    "tags": [
+     "games",
+     "royal",
+     "chess",
+     "ebony",
+     "queen"
+    ],
+    "colors": [
+     "black",
+     "brown",
+     "red"
+    ],
+    "hex": "#22222c"
+   },
+   {
+    "id": "statue-11",
+    "name": "Old obsidian guardian, sword",
+    "g": "statue",
+    "tags": [
+     "ancient",
+     "spooky",
+     "statue",
+     "sword",
+     "obsidian"
+    ],
+    "colors": [
+     "purple",
+     "black"
+    ],
+    "hex": "#804ec8"
+   },
+   {
+    "id": "snow-11",
+    "name": "Snowman with a wool hat and a red scarf",
+    "g": "snow",
+    "tags": [
+     "winter",
+     "cute",
+     "snowman"
+    ],
+    "colors": [
+     "white",
+     "red",
+     "gray"
+    ],
+    "hex": "#f2f3f6"
+   },
+   {
+    "id": "idol-11",
+    "name": "Amethyst idol of the sun",
+    "g": "idol",
+    "tags": [
+     "treasure",
+     "ancient",
+     "aztec",
+     "amethyst"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#804ec8"
+   },
+   {
+    "id": "plain-26",
+    "name": "Upside down",
+    "g": "plain",
+    "tags": [
+     "upside-down"
+    ],
+    "colors": [
+     "gray",
+     "blue",
+     "brown"
+    ],
+    "hex": "#888e9a"
+   },
+   {
+    "id": "cake-11",
+    "name": "Blueberry cake with stars",
+    "g": "cake",
+    "tags": [
+     "party",
+     "sweet",
+     "blueberry"
+    ],
+    "colors": [
+     "blue",
+     "black",
+     "gray"
+    ],
+    "hex": "#3068ce"
+   },
+   {
+    "id": "astro-11",
+    "name": "Astronaut on the moon, black suit",
+    "g": "astro",
+    "tags": [
+     "space",
+     "sky",
+     "astronaut"
+    ],
+    "colors": [
+     "black",
+     "gray",
+     "blue"
+    ],
+    "hex": "#22222c"
+   },
+   {
+    "id": "bobble-11",
+    "name": "Pointing bobblehead",
+    "g": "bobble",
+    "tags": [
+     "toys",
+     "funny",
+     "bobblehead"
+    ],
+    "colors": [
+     "brown",
+     "green",
+     "black"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "pharaoh-11",
+    "name": "Lapis pharaoh with rose gold",
+    "g": "pharaoh",
+    "tags": [
+     "ancient",
+     "royal",
+     "egypt",
+     "mummy",
+     "rose-gold",
+     "lapis"
+    ],
+    "colors": [
+     "brown",
+     "blue"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "bloom-11",
+    "name": "Pink flower in a black pot",
+    "g": "bloom",
+    "tags": [
+     "cute",
+     "nature",
+     "flower"
+    ],
+    "colors": [
+     "pink",
+     "brown"
+    ],
+    "hex": "#f07cb0"
+   },
+   {
+    "id": "cookie-11",
+    "name": "Cocoa cookie with white icing",
+    "g": "cookie",
+    "tags": [
+     "sweet",
+     "winter",
+     "christmas"
+    ],
+    "colors": [
+     "brown",
+     "white"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "boxed-11",
+    "name": "Toy in an orange box, heart",
+    "g": "boxed",
+    "tags": [
+     "toys"
+    ],
+    "colors": [
+     "brown",
+     "orange"
+    ],
+    "hex": "#7a4e2e"
+   },
+   {
+    "id": "windup-11",
+    "name": "Cheering wind-up toy, gold key",
+    "g": "windup",
+    "tags": [
+     "toys",
+     "funny"
+    ],
+    "colors": [
+     "black",
+     "yellow",
+     "red"
+    ],
+    "hex": "#22222c"
+   },
+   {
+    "id": "trophy-11",
+    "name": "Diamond crown cup",
+    "g": "trophy",
+    "tags": [
+     "treasure",
+     "winner",
+     "diamond"
+    ],
+    "colors": [
+     "teal",
+     "green",
+     "black"
+    ],
+    "hex": "#28a8a8"
+   },
+   {
+    "id": "rocket-11",
+    "name": "Purple rocket, green fire",
+    "g": "rocket",
+    "tags": [
+     "space",
+     "toys"
+    ],
+    "colors": [
+     "purple",
+     "brown",
+     "yellow"
+    ],
+    "hex": "#804ec8"
+   }
+  ]
  }
 }

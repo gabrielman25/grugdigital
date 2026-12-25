@@ -74,12 +74,11 @@ var PAINTING_SLOT = function (id) {   // the game's paintings, by size. The same
 /* piece: [id, word on its button, brand kit icon, its name in the pack] */
 
 var CATS = [
-  { id: 'held', slug: 'held-items', name: 'Held items', by: 'swords, tools, totem, spyglass', accent: 'blue', icon: ['sword'], pattern: 'weapon', makers: [
+  { id: 'held', slug: 'held-items', name: 'Held items', by: 'swords, tools, spyglass', accent: 'blue', icon: ['sword'], pattern: 'weapon', makers: [
     // a finished maker. editor: where its built files are (src/minecraft/tool-maker/). editions: what it can make a pack for.
     // Its things are kept by the game item they replace ('tools/diamond_sword'), so a pack can hold several swords: slot, above
     { id: 'tools', slug: 'swords-and-tools', name: 'Swords and tools', act: ['Make a sword', 'or a pickaxe, axe, shovel, mace or hoe'], icon: ['sword', 'pickaxe'], ready: true, pic: ['tools.webp', 1120, 620, 'A bone shovel, a battle axe, a pink crystal sword, a pickaxe and a gold mace'], editor: '/static/pack-shack/tools/', editions: ['java'], slot: TOOL_SLOT, pieces: [
       ['sword', 'Sword', 'sword', 'Sword'], ['pickaxe', 'Pickaxe', 'pickaxe', 'Pickaxe'], ['axe', 'Axe', 'axe', 'Axe'], ['shovel', 'Shovel', 'shovel', 'Shovel'], ['mace', 'Mace', 'sledgehammer', 'Mace'], ['hoe', 'Hoe', 'sprout', 'Hoe']] },
-    { id: 'totem', slug: 'totem', name: 'Totem', icon: ['heart', 'recover'], pieces: [['totem', 'Totem', 'heart', 'Totem']] },
     { id: 'spyglass', slug: 'spyglass', name: 'Spyglass', icon: ['telescope'], pieces: [['spyglass', 'Spyglass', 'telescope', 'Spyglass']] }] },
 
   // a door of its own. Guns, bows and crossbows, all of our own shapes (src/minecraft/weapon-maker/). The game has one bow and one crossbow, so a pack holds one of each: weapons/bow and weapons/crossbow. Right from 1.20 on
@@ -94,6 +93,11 @@ var CATS = [
   // a door of its own too. The game has one flint and steel, so a pack holds one: wands/flint_and_steel. People read "Flint and steel" (the owner's call, December 24, 2026); the code, the ids and the addresses say wand. Right from 1.20 on, and a shape of our own (src/minecraft/wand-maker/)
   { id: 'wand', slug: 'fire-wands', name: 'Flint and steel', by: 'yours replaces Minecraft\'s', accent: 'purple', icon: ['magic_wand'], pattern: 'flame', makers: [
     { id: 'wands', slug: 'wand-maker', name: 'Flint and steel', by: 'yours replaces Minecraft\'s', act: ['Make flint and steel', 'yours replaces Minecraft\'s'], icon: ['magic_wand'], ready: true, pic: ['wands.webp', 1120, 620, 'A candle staff, a dragon claw, a phoenix, a skull with a blue flame and a lotus'], editor: '/static/pack-shack/wands/', editions: ['java'], slot: function (id) { return id === 'flint_and_steel' ? { t: ['wand'], by: 'Flint and steel' } : null; }, pieces: [['wand', 'Flint and steel', 'magic_wand', 'Flint and steel']] }] },
+
+  // a door of its own too, so that swords and tools stay one press away. The game has one totem of undying, so a pack holds one: totem/totem (src/minecraft/totem-maker/). It is made of the visitor's own character, which it carries with it.
+  // Right from 1.20 on. As a game file it is boxes of our own
+  { id: 'totems', slug: 'totems', name: 'Totems', by: 'you, as your own totem', accent: 'blue', icon: ['person_body'], pattern: 'star', makers: [
+    { id: 'totem', slug: 'totem-maker', name: 'Totems', by: 'you, as your own totem', act: ['Make a totem', 'of your own character'], icon: ['person_body'], ready: true, pic: ['totem.webp', 1120, 620, 'A snow globe, a golden idol and a jack in the box, each made of a player'], editor: '/static/pack-shack/totem/', editions: ['java'], slot: function (id) { return id === 'totem' ? { t: ['totem'], by: 'Totem of undying' } : null; }, pieces: [['totem', 'Totem', 'person_body', 'Totem']] }] },
 
   { id: 'worn', slug: 'worn', name: 'Worn', by: 'armor and the pumpkin view', accent: 'lime', icon: ['armor_chestplate'], pattern: 'metal', makers: [
     // painted armor and armor trims, one editor (src/minecraft/armor-maker/). Its files are right from 1.20 on. Pictures on the game's own shapes, so there are no game files of them

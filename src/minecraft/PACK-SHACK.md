@@ -2,7 +2,7 @@
 
 Where people make a resource pack for Minecraft: they browse, pick, change it, and download one free pack that holds only
 what they changed. The owner approved the look and the flow on December 24, 2026, and the same day had it made simpler (below). **Swords and tools
-(`src/minecraft/tool-maker/README.md`), shields (`src/minecraft/shield-maker/README.md`), fire wands (`src/minecraft/wand-maker/README.md`), armor and armor trims (`src/minecraft/armor-maker/README.md`), 3D headpieces (`src/minecraft/headpiece-maker/README.md`), guns, bows and crossbows (`src/minecraft/weapon-maker/README.md`), paintings (`src/minecraft/painting-maker/README.md`), horses (`src/minecraft/horse-maker/README.md`), shulker boxes (`src/minecraft/shulker-maker/README.md`), horse armor (`src/minecraft/horse-armor-maker/README.md`), pets and wolf armor (`src/minecraft/pet-maker/README.md`) are real makers with real downloads.** The other six
+(`src/minecraft/tool-maker/README.md`), shields (`src/minecraft/shield-maker/README.md`), fire wands (`src/minecraft/wand-maker/README.md`), armor and armor trims (`src/minecraft/armor-maker/README.md`), 3D headpieces (`src/minecraft/headpiece-maker/README.md`), guns, bows and crossbows (`src/minecraft/weapon-maker/README.md`), paintings (`src/minecraft/painting-maker/README.md`), horses (`src/minecraft/horse-maker/README.md`), shulker boxes (`src/minecraft/shulker-maker/README.md`), horse armor (`src/minecraft/horse-armor-maker/README.md`), totems (`src/minecraft/totem-maker/README.md`), pets and wolf armor (`src/minecraft/pet-maker/README.md`) are real makers with real downloads.** The others
 are hidden until their tools are made.
 
 | File | What it is |
@@ -22,6 +22,7 @@ are hidden until their tools are made.
 | `static/pack-shack/paintings/` | The painting maker, built from `src/minecraft/painting-maker/`. One still screen, and pictures of the visitor's own that never leave the browser. |
 | `static/pack-shack/wands/` | The fire wand maker, built from `src/minecraft/wand-maker/`, with its own `fresh.js`. |
 | `static/pack-shack/horses/` | The horse maker, built from `src/minecraft/horse-maker/`, with its own `fresh.js`: up to seven horses, foals, donkeys and mules. A horse armor in the pack can be shown on it. |
+| `static/pack-shack/totem/` | The totem maker, built from `src/minecraft/totem-maker/`: the visitor's own character as their totem. One in a pack. Its `fresh.js` is its worker. |
 | `static/pack-shack/horse-armor/` | The horse armor maker, built from `src/minecraft/horse-armor-maker/`, with its own `fresh.js`. Its matching wolf armor is kept as the wolf armor maker's own thing. |
 | `static/pack-shack/shulkers/` | The shulker box maker, built from `src/minecraft/shulker-maker/`. One set of seventeen boxes a pack; its `fresh.js` only loads its `worker.js`. |
 | `static/pack-shack/headpieces/` | The headpiece maker, built from `src/minecraft/headpiece-maker/`, with its own `fresh.js`, and `shapes.webp`, the list of shapes. |
@@ -38,7 +39,7 @@ Run it after changing `data.js`, the home page's footer or `static/itch-assets.j
 
 The owner's call, December 24, 2026: five categories with "Coming soon" on three of them, and icons for pictures, left people not knowing what to pick. So:
 
-- **The front page has eight doors, Animals, Swords and tools, Guns and bows, Shields, Flint and steel, Armor, Headpieces and Paintings**, four and under them four (`.ps-doors--8` in `shack.css`; `--7` is three and four), with pictures of real models on them and on the banner. Everything else on it (Roblox to
+- **The front page has nine doors, Animals, Swords and tools, Guns and bows, Shields, Flint and steel, Totems, Armor, Headpieces and Paintings**, three rows of three (`.ps-doors--9` in `shack.css`; `--8` is two rows of four, `--7` three and four), with pictures of real models on them and on the banner. Everything else on it (Roblox to
   Minecraft, Grug Gold, the follow card) is small and under them. Don't put anything between the banner and the doors.
 - **Swords and tools opens its maker at once.** A category with one maker on show has no page of its own; `/held-items/` goes to the maker.
 - **Animals has one step more**, with three pictures: Pets, Cats (the same maker, opened on its cats) and Wolf armor. They are `doors` in `data.js`.

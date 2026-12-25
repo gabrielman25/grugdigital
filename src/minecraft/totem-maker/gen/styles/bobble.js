@@ -1,0 +1,7 @@
+// A bobblehead: a big head that leans on a spring over a small body
+import { person } from '../person.js'; import { sink } from '../pose.js'; import { coil, marked } from '../bits.js'; import { paint, drum, tones, tone, rampOf } from '../stuff.js';
+export const bobble = { name: 'Bobblehead', first: true, moves: 'limbs', set: { lean: [22.5, -22.5], foot: ['shirt', 'black', 'gold', 'pants', 'ivory'], pose: ['proud', 'wave', 'hero', 'open'] },
+  make({ M, skin, set, d, seed }) {
+    const T = skin.colors[set.foot] ? rampOf(skin.colors[set.foot]) : set.foot; drum(M, 'foot', 0, 16, 2, paint(T, { base: .5, seed })); drum(M, 'foot top', 2, 14, 1, paint(T, { base: .66, seed })); const g = paint('gold', { grain: 'metal', base: .66 }); M.box('plate', [0, .3, 7.9], [5.5, 1.4, .5], g, { skip: ['north'] });
+    const b = .92, cut = { legs: 8, body: 9, arms: 10 }, top = 3 + (17 - sink(set.pose, 8)) * b; M.group({ scale: b, move: [0, 3, 0] }, () => person(M, skin, { pose: set.pose, only: ['body', 'armR', 'armL', 'legR', 'legL'], cut })); M.box('neck', [0, top, 0], [3.6, .8, 3.6], paint('iron', { grain: 'metal', base: .5 })); coil(M, 'spring', [0, top + .6, 0], 4, 4, paint('spring', { base: .62, edge: .2 }), 1.5);
+    M.group({ move: [0, top + 6, 0] }, () => person(M, skin, { only: ['head'], cut: { legs: 0, body: 0 }, head: { scale: 1.65, tilt: set.lean } })); return { show: { turn: 22, tip: 8 } }; } };

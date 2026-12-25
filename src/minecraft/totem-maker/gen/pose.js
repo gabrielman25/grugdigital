@@ -1,0 +1,29 @@
+/* How the figure itself is posed. A pose is six small lists of whole steps of 22.5 degrees:
+     armR, armL, legR, legL: [forward, out]: swung to the front (below 0: to the back) and lifted away from the body (below 0: across it)
+     head: [way, degrees]: 'y' looks aside, 'x' nods, 'z' leans
+   The game can turn a box round one axis by 22.5 or 45 degrees, and by quarters without any limit. So of a limb's two numbers only one may lie between two quarters: clean() sees to that */
+const STEP = 22.5, near = (v, s) => Math.round(v / s) * s + 0, cap = (v, a, b) => Math.min(b, Math.max(a, v));
+export const LIMBS = ['armR', 'armL', 'legR', 'legL'], REACH = { arm: [[-45, 180], [-45, 180]], leg: [[-67.5, 112.5], [-22.5, 90]] };
+const mirror = (a, l = [0, 0], head) => ({ armR: a, armL: a, legR: l, legL: l, ...(head ? { head } : {}) });
+export const POSES = {
+  stand: mirror([0, 0]), cheer: mirror([0, 157.5]), open: mirror([0, 67.5]), wide: mirror([0, 90]), proud: mirror([0, 22.5]),
+  wave: { armR: [0, 22.5], armL: [0, 157.5] }, hero: { armR: [0, 180], armL: [0, 22.5], legL: [-22.5, 0] }, run: { armR: [112.5, 0], armL: [-45, 0], legR: [-45, 0], legL: [45, 0] },
+  boo: mirror([112.5, 0]), carry: mirror([90, 0]), sit: mirror([0, 22.5], [90, 22.5]), sitUp: mirror([0, 157.5], [90, 22.5]),
+  // from here on: made for the holds and the pose tab
+  star: mirror([0, 112.5], [0, 22.5]), kick: { armR: [0, 67.5], armL: [0, 67.5], legL: [67.5, 0] }, dance: { armR: [0, 157.5], armL: [0, 67.5], legR: [0, 22.5], head: ['z', 22.5] }, point: { armR: [90, 0], armL: [0, 22.5] }, march: { armR: [45, 0], armL: [-45, 0], legR: [-22.5, 0], legL: [45, 0] },
+  shy: mirror([22.5, 0], [0, 0], ['x', 22.5]), peep: mirror([0, 0], [0, 0], ['y', 22.5]), hug: mirror([90, -22.5]), perch: mirror([22.5, 0], [90, 0]), curl: mirror([45, 0], [45, 0]), hang: mirror([0, 180]), cling: mirror([90, -22.5], [67.5, 0]), fly: { armR: [0, 180], armL: [0, 180], legR: [0, 0], legL: [-22.5, 0] }, flop: mirror([0, 157.5], [22.5, 0]),
+};
+export const NAMES = { stand: 'Standing', cheer: 'Cheering', open: 'Arms open', wide: 'Arms wide', proud: 'Proud', wave: 'Waving', hero: 'Fist up', run: 'Running', boo: 'Boo', carry: 'Reaching out', sit: 'Sitting', sitUp: 'Sitting, arms up', star: 'Star jump', kick: 'Kicking', dance: 'Dancing', point: 'Pointing', march: 'Marching', shy: 'Shy', peep: 'Looking aside', hug: 'Hugging', perch: 'Perched', curl: 'Curled up', hang: 'Arms straight up', cling: 'Clinging', fly: 'Flying', flop: 'Flopped' };
+/* anything a page, a link or a saved totem brings along, made safe: a pose that the game can show */
+export function clean(p) { if (typeof p === 'string') return Object.hasOwn(POSES, p) ? p : null; if (!p || typeof p !== 'object') return null; const o = {}; for (const k of LIMBS) { const lim = REACH[k.slice(0, 3)], v = Array.isArray(p[k]) ? p[k] : [0, 0]; let [a, b] = [0, 1].map(i => cap(near(+v[i] || 0, STEP), ...lim[i])); if (a % 90 && b % 90) b = cap(near(b, 90), ...lim[1]); if (a % 90 && b % 90) a = near(a, 90); o[k] = [a, b]; }
+  const h = p.head; if (Array.isArray(h) && ['x', 'y', 'z'].includes(h[0])) { const d = cap(near(+h[1] || 0, STEP), -45, 45); if (d) o.head = [h[0], d]; } return o; }
+export const limbs = p => { const q = typeof p === 'string' ? POSES[p] : p; return Object.fromEntries([...LIMBS.map(k => [k, [...(q?.[k] || [0, 0])]]), ...(q?.head ? [['head', [...q.head]]] : [])]); };
+// one number of a limb changed; the other steps to the nearest quarter if the two can't be together
+export function bend(p, k, i, v) { const o = limbs(p), lim = REACH[k.slice(0, 3)]; o[k][i] = cap(near(v, STEP), ...lim[i]); if (o[k][0] % 90 && o[k][1] % 90) { let q = near(o[k][1 - i], 90); if (q < lim[1 - i][0]) q += 90; if (q > lim[1 - i][1]) q -= 90; o[k][1 - i] = q; } return o; }
+/* what the modeling kit needs: quarters first, then one tilt. A style may also give that itself: { armR: { q, t } } */
+const split = v => { const s = Math.sign(v), n = Math.ceil(Math.abs(v) / 90 - .5); return [s * n, v - s * n * 90]; };
+export function parts(p) { if (p && typeof p === 'object' && Object.values(p).some(v => !Array.isArray(v))) return p; const L = limbs(p), o = {}; for (const k of LIMBS) { const side = k.endsWith('R') ? -1 : 1, [qf, tf] = split(-L[k][0]), [qo, to] = split(side * L[k][1]), q = []; if (qo) q.push(['z', qo]); if (qf) q.push(['x', qf]); let t; if (tf) t = ['x', tf]; else if (to) { const w = ((qf % 4) + 4) % 4; t = [['z', to], ['y', -to], ['z', -to], ['y', to]][w]; } o[k] = { q, t }; } if (L.head) o.head = { t: ['y', 'x', 'z'].includes(L.head[0]) ? [L.head[0], L.head[1]] : undefined }; return o; }
+/* how far the figure sinks when both legs are lifted, L: how long they are */
+export function sink(p, L) { if (p && typeof p === 'object' && Object.values(p).some(v => !Array.isArray(v))) return p.drop || 0; const Q = limbs(p), low = k => { const [a, b] = Q[k].map(v => v * Math.PI / 180), s = k === 'legR' ? -1 : 1, z = s * b, x = -a; let m = 1e9; for (const X of [-2, 2]) for (const Y of [2 - L, 2]) for (const Z of [-2, 2]) { const y1 = X * Math.sin(z) + Y * Math.cos(z); m = Math.min(m, y1 * Math.cos(x) - Z * Math.sin(x)); } return L - 2 + m; }; return Math.max(0, +Math.min(low('legR'), low('legL')).toFixed(3)); }
+/* the part of a pose that a style can show. moves: 'all', 'limbs' (no head) or 'arms' */
+export function fit(p, moves) { const c = clean(p); if (!c) return null; const L = limbs(c); let same = true; if (moves !== 'all' && L.head) { delete L.head; same = false; } if (moves === 'arms' && (L.legR.some(v => v) || L.legL.some(v => v))) { L.legR = [0, 0]; L.legL = [0, 0]; same = false; } if (same && typeof c === 'string') return c; const s = JSON.stringify(L); return Object.keys(POSES).find(k => JSON.stringify(limbs(k)) === s) || L; }
