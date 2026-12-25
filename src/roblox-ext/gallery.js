@@ -1,5 +1,6 @@
 /* Grug Skins · My skins: every outfit, shirt and pair of pants made with the extension, kept in this browser (ui.js).
-   A card opens the skin in 3D, with its downloads and its head, in the panel's page (?saved=1). A head changed there is kept in the card's place. */
+   A card opens the skin in 3D, with its downloads and its head, in the panel's page (?saved=1). A head changed there is kept in the card's place.
+   Customize opens it in the catalog on grugdigital.com/skins/, in a new tab (to-site.js: the skin travels in the address). */
 (async function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); }, frame = $('#view iframe'), showing = null, kept = GrugUI.keeper(), tab = 'all', list = [];
@@ -21,12 +22,14 @@
     });
     $('#none').hidden = !!now.length;
     now.forEach(function (s) {
-      var c = document.createElement('div'), pic = document.createElement('button'), bin = document.createElement('button'), b = document.createElement('b'), small = document.createElement('small');
+      var c = document.createElement('div'), pic = document.createElement('button'), bin = document.createElement('button'), b = document.createElement('b'), small = document.createElement('small'), go = document.createElement('button');
       c.className = 'card'; pic.className = 'pic'; pic.type = bin.type = 'button'; bin.className = 'bin';
       pic.setAttribute('aria-label', s.name); pic.appendChild(GrugUI.paint(s, s.x16, 240)); pic.onclick = function () { open(s); };
       bin.innerHTML = GrugUI.ICON.bin; bin.setAttribute('aria-label', 'Remove ' + s.name); bin.onclick = function () { remove(s); };
       b.textContent = b.title = s.name; small.textContent = GrugUI.sub(s);
-      c.append(pic, bin, b, small); grid.appendChild(c);
+      go.type = 'button'; go.className = 'btn'; go.innerHTML = 'Customize' + GrugUI.ICON.out; go.setAttribute('aria-label', 'Customize ' + s.name + ' on Grug Digital');
+      go.onclick = function () { window.open(GrugToSite.link(GRUG_SITE, s), '_blank', 'noopener'); };
+      c.append(pic, bin, b, small, go); grid.appendChild(c);
     });
   }
   function open(s) {

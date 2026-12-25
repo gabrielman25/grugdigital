@@ -240,15 +240,15 @@ def page(p):
     qa = ''.join(f'<div><h3 class="g-h4">{e(q)}</h3><p>{e(ans)}</p></div>' for q, ans in faq(p))
     s = STORE_HEAD.format(title=e(p['title']), desc=e(p['desc']), url=url)
     s += f"""<body class="g-root" data-g-accent="yellow">
+<nav class="g-nav g-nav--band" aria-label="Grug Digital">
+  <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup" data-g-scheme="ink"></span></a>
+  <div class="g-nav-links">
+    <a class="g-btn g-btn--ink g-btn--sm" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
+    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
 <header class="g-band g-has-pattern">
   <div class="g-pattern" data-g-pattern="diamond"></div>
-  <nav class="g-nav" aria-label="Grug Digital">
-    <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup" data-g-scheme="ink"></span></a>
-    <div class="g-nav-links">
-      <a class="g-btn g-btn--ink g-btn--sm" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
-      <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
-    </div>
-  </nav>
   <div class="s-band-body">
     <nav class="g-crumbs" aria-label="Breadcrumb"><a href="/packs/">Packs</a><i data-g-icon="arrow_right"></i><span>Characters</span></nav>
     <h1 class="g-shout s-name">{e(p["name"])}</h1>
