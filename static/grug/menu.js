@@ -44,6 +44,9 @@
       ['Wallet', '/wallet/', 'coins'],
       ['Discord', 'https://discord.gg/3ENePvNGJy', 'speech_bubble'],
       ['itch.io', 'https://polysw.itch.io/', 'heart']] },
+    // pages that aren't finished yet; only the owner moves one out of here
+    { name: 'Experimental', icon: 'beaker', accent: 'red', links: [
+      ['Level editor', '/level-editor/', 'grid_fine']] },
     { name: 'Legacy', icon: 'clock', accent: 'ink', links: [
       ['Character editor', '/roblox-to-minecraft/convert/', 'shirt']] }
   ];

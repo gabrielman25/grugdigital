@@ -125,6 +125,7 @@ img{max-width:100%}
 .s-banner.s-land .g-cover{padding:0 5cqi}
 .s-land.is-desert .g-cover{background:#6b2413}
 .s-land.is-lava .g-cover{background:#232842}
+.s-land.is-level .g-cover{background:#232328}
 .s-land .g-cover picture{position:absolute;inset:0}
 .s-land .g-cover img{display:block;width:100%;height:100%;object-fit:cover}
 .s-land .g-cover-word{position:relative;flex:none;padding:0;font-size:clamp(1.3rem,6.6cqi,4rem);line-height:.95;max-width:min-content;text-align:left;color:#fff}

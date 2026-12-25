@@ -104,3 +104,5 @@ grid_fine
 expand
 pause
 pipette
+# the menu's Experimental section
+beaker

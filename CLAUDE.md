@@ -156,6 +156,10 @@ every storefront page), a way to it on the home page and a line on `/directory/`
 in an **Experimental** section of the menu (add it when the first such page needs it); only the owner moves a page out of
 it. A page that was replaced but stays up goes in **Legacy**, the menu's last section.
 
+**The level editor** (`/level-editor/`, December 2026) is the first page in **Experimental** (menu and home page). It is built
+elsewhere and copied in: change nothing in that folder but the lines between `<!-- site: … -->` and `<!-- /site -->`, the `.home` rules and
+the mark's link home, and put those back when a new build comes. `CREDITS.txt` has to stay beside the page (the palette's licence).
+
 **The people maker's name** (`/asset-studio/characters/`) is set in one place: `python3 src/brand/creator_name.py "<Name>"`
 writes it into the menu, the home page card and its picture words, `/directory/` and the page's own title. Run it with no
 name after copying in a new build of that page, to put the name back.
