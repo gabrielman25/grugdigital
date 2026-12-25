@@ -23,7 +23,7 @@ export function build(P, { seed = 0, density = 8, finish = true, texture = 'wand
   const show = (g, L) => { const k = g.H / height; origin = [8, mid * k - g.mid + 8, 8]; const at = v => [v[0] * k + 8, v[1] * k - g.mid + 8, v[2] * k + 8]; return hold({ grip: origin.map(v => v - 8), third: HELD.third / k, first: HELD.first / k, dots: [...L.map(e => e.from), ...dots.map(at)], yaw: ['skull', 'pumpkin', 'phoenix', 'stove', 'book', 'hand'].includes(P.head) ? YAW : 0, shift: [-1.4, 1.2, -1.2] }); };
   const r = M.finish({ height, grip: mid, texture, look, display: show, time: TIME });
   // fire and what glows all over stay bright in the dark. The field is known since 1.21.2; older versions pass over it
-  for (const e of r.model.elements) if (Object.values(e.faces).every(f => f.texture === '#2')) e.light_emission = 15; else if (lit.has(e.name)) e.light_emission = 13; return { ...r, origin, flames }; }
+  for (const e of r.model.elements) if (Object.values(e.faces).every(f => f.texture === '#2')) e.light_emission = 15; else if (lit.has(e.name)) e.light_emission = 13; return { ...r, origin, mid, flames }; }
 /* what the game replaces. Flint and steel has one plain model and no other states. Its file is models/item until 1.21.3 and items/ since 1.21.4; each version reads its own and ignores the other */
 export const ITEM = 'flint_and_steel', NS = 'wands';
 const E = s => new TextEncoder().encode(s), J = o => E(JSON.stringify(o, null, 2) + '\n');

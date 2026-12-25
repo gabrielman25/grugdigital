@@ -1,5 +1,5 @@
 // The one file other code needs. Settings and a seed in, Minecraft armor out. Reads and writes no files, so it runs in Node, a page or a worker.
-import { hashStr, Rng } from './rng.js'; import { Part, Sheet } from './canvas.js'; import { Kit } from './kit.js'; import { MUST, KEEP, PIECES, PIECE_IDS } from './layout.js'; import { HELMETS, CRESTS } from './helmets.js'; import { CHESTS, SHOULDERS, ARMS, HEMS } from './chests.js'; import { BELTS, LEGS, BOOTS } from './legs.js'; import { stamp } from './emblem.js'; import { headSign, shoulderBand } from './marks.js'; import { SPEC, STYLES, THEMES, ROOM, defaults, clean, random } from './spec.js'; import { finish } from './finish.js';
+import { hashStr, Rng } from './rng.js'; import { Part, Sheet, Face } from './canvas.js'; import { Kit } from './kit.js'; import { MUST, KEEP, PIECES, PIECE_IDS } from './layout.js'; import { HELMETS, CRESTS } from './helmets.js'; import { CHESTS, SHOULDERS, ARMS, HEMS } from './chests.js'; import { BELTS, LEGS, BOOTS } from './legs.js'; import { stamp } from './emblem.js'; import { headSign, shoulderBand } from './marks.js'; import { SPEC, STYLES, THEMES, ROOM, defaults, clean, random } from './spec.js'; import { finish } from './finish.js';
 export { SPEC, STYLES, THEMES, ROOM, defaults, clean, random, Rng, PIECES, PIECE_IDS }; export { BADGE_ICONS } from './signs.js'; export { COLORS, ramp } from './colors.js';
 export { armorPart, packFiles, iconOf, plainIcon, alsoChanges, SLOTS, MATERIALS, FORMAT } from './pack.js'; export { GAME_TRIMS, TRIM_STYLES, TRIM_SPEC, TRIM_COLORS, makeTrim, rollTrim, randomTrim, cleanTrim, paintTrim, trimDefaults, showColor, showTrim, calmFor } from './trims.js';
 import { idOf } from './marks.js';
@@ -26,5 +26,7 @@ export function make(item, { keep = false, pieces = PIECE_IDS } = {}) {
 }
 /* one piece at any fineness, for the icons */
 export function paint(item, piece, d) { const params = full(item), n = hashStr(item.seed + '|armor') % 1e6, K = new Kit(params, n, d), P = PAINT[piece](K, params, d); finish(K, piece, P); return P; }
+/* a flat piece of an armor's material with its pattern, 8 x 8 units, or of what lies under it: for small pictures beside a choice */
+export function swatch(item, under = false) { const p = full(item), d = item.density === 16 ? 2 : 1, K = new Kit(p, hashStr(item.seed + '|armor') % 1e6, d), f = new Face(24, 12, d, true), n = 8 * d, px = new Uint8Array(n * n * 4); K.on('body'); f.lay(() => true, under ? K.under(() => .9) : K.of('main', 0, () => .2), { rim: 0, drop: 0 }); for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) px.set([...f.color((v + d) * f.w + u + 4 * d), 255], (v * n + u) * 4); return { w: n, h: n, px }; }
 /* a random armor: the seed is the whole recipe. hold: settings that stay, and { theme } */
 export const roll = (seed, density = 8, hold) => ({ id: 'random', seed, density, params: random(new Rng('armor|' + seed), hold) });

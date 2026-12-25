@@ -21,4 +21,4 @@ export const rolled = (seed, hold) => ({ t: 'headpiece', name: '', params: { see
 /* 'K7QX2', or 'K7QX2.dragon' and 'K7QX2.beast': the seed of one with a certain shape or from a kind, as the endless part of the catalog writes it. 'marine' is a shape and a kind: the shape goes first */
 export const fromSeed = id => { const m = /^([A-Za-z0-9]{3,24})(?:\.([a-z]+))?$/.exec(id); if (!m) return null; const k = m[2]; return !k ? rolled(m[1]) : Object.hasOwn(FORMS, k) ? rolled(m[1], { form: k }) : Object.hasOwn(FAMILIES, k) ? rolled(m[1], { family: k }) : null; };
 /* another shape takes over all that fits it. What doesn't, goes back to the usual */
-export function reshape(p, form) { const F = FORMS[form], q = { ...p, form }; for (const [id, L] of [['sides', F.sides], ['crest', F.crests], ['badge', F.badges]]) if (!L.includes(q[id])) q[id] = L.includes('none') ? 'none' : L[0]; return q; }
+export function reshape(p, form) { const F = FORMS[form], q = { ...p, form }; for (const [id, L] of [['sides', F.sides], ['crest', F.crests], ['badge', F.badges]]) if (!L.includes(q[id])) q[id] = L.includes('none') ? 'none' : L[0]; return settings(q); }

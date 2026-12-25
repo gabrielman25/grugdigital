@@ -37,9 +37,11 @@ function fetchArmor() { const s = suit(), k = JSON.stringify(s); if (!s || armor
 
 /* ---- the big view: turned by dragging, nearer with the wheel or two fingers. It stands still (the owner's call: no movement) ---- */
 let yaw = 52, pitch = 14, near = 1, spinning = false, wait = 0, last = 0, touch = null, tex = null, wanted = '', L = null; const hold = new Map(), phone = matchMedia('(max-width:860px) and (max-aspect-ratio:1/1)');
+// where the buttons are: on a phone Horse, Foal, Donkey and Mule stand over the animal, and "In the pack" beside it
+const room = q => { if (!phone.matches) return { low: (($('.ha-low').offsetHeight || 0) + 8) * q }; const who = $('.hm-who'); return { low: 46 * q, high: ((who?.offsetTop || 0) + (who?.offsetHeight || 0) - 6) * q, x: $('.hm-too') ? 26 * q : 0 }; };
 function paint() {
   wait = 0; const r = stage.getBoundingClientRect(); if (!tex || r.width < 20 || !root.isConnected) return; const moves = hold.size || spinning, q = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((moves ? 6e5 : 2e6) / (r.width * r.height))), w = Math.max(1, Math.round(r.width * q)), h = Math.max(1, Math.round(r.height * q));
-  const o = draw(tex, { width: w, height: h, yaw, pitch, near, low: (phone.matches ? 46 : ($('.ha-low').offsetHeight || 0) + 8) * q, animal: tex.who, saddle: T.saddle }, L); L = o.L; canvas.width = w; canvas.height = h; canvas.getContext('2d').putImageData(new ImageData(o.data, w, h), 0, 0);
+  const o = draw(tex, { width: w, height: h, yaw, pitch, near, ...room(q), animal: tex.who, saddle: T.saddle }, L); L = o.L; canvas.width = w; canvas.height = h; canvas.getContext('2d').putImageData(new ImageData(o.data, w, h), 0, 0);
 }
 const look = () => { if (!wait) wait = requestAnimationFrame(paint); };
 /* the old horse stays until the new one is painted, so nothing flashes */

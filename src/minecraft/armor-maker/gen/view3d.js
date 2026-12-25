@@ -15,15 +15,15 @@ function box(part, { w, h, d }, [u, v], g, tex, mirror, pose, out, TW, TH, C = H
   side([[x0, y0, z1], [x0, y0, z0], [x1, y0, z0], [x1, y0, z1]], u + d, v, w, d); side([[x0, y1, z1], [x0, y1, z0], [x1, y1, z0], [x1, y1, z1]], u + d + w, v, w, d);
 }
 /* layers: [{ outer, inner }], drawn over one another as the game does: the armor, then its trim. pieces: which pieces are worn */
-export function wear(skin, layers, { pose = POSES.stand, pieces = Object.keys(PIECES) } = {}) {
+export function wear(skin, layers, { pose = POSES.stand, pieces = Object.keys(PIECES), boxes = null } = {}) {
   const out = []; if (skin) for (const [part, [b, a, o]] of Object.entries(SKIN)) { box(part, b, a, 0, skin, false, pose, out, 64, 64); box(part, b, o, part === 'head' ? .5 : .25, skin, false, pose, out, 64, 64); }
-  for (const L of layers) for (const id of ['leggings', 'boots', 'chestplate', 'helmet']) { if (!pieces.includes(id)) continue; const P = PIECES[id], t = L[P.sheet]; if (!t) continue; for (const b of P.boxes) for (const part of b === 'arm' ? ['armR', 'armL'] : b === 'leg' ? ['legR', 'legL'] : b === 'hat' ? ['head'] : [b]) box(part, BOX[b], BOX[b].uv, P.grow[b], t, part.endsWith('L'), pose, out, 64, 32); }
+  for (const L of layers) for (const id of ['leggings', 'boots', 'chestplate', 'helmet']) { if (!pieces.includes(id)) continue; const P = PIECES[id], t = L[P.sheet]; if (!t) continue; for (const b of P.boxes) if (!boxes || boxes.includes(b)) for (const part of b === 'arm' ? ['armR', 'armL'] : b === 'leg' ? ['legR', 'legL'] : b === 'hat' ? ['head'] : [b]) box(part, BOX[b], BOX[b].uv, P.grow[b], t, part.endsWith('L'), pose, out, 64, 32); }
   return out; }
 const nz = v => { const l = Math.hypot(...v); return v.map(q => q / l); };
 /* yaw: 0 shows the front. size of the picture w x h, ss: smoothing. back: rgba */
-export function draw(w, h, quads, { yaw = 28, pitch = 10, dist = 68, fov = 32, cy = 7.4, ss = 3, bg = null } = {}) {
+export function draw(w, h, quads, { yaw = 28, pitch = 10, dist = 68, fov = 32, cx = 0, cy = 7.4, ss = 3, bg = null } = {}) {
   const W = w * ss, H = h * ss, z = new Float32Array(W * H).fill(1e9), px = new Uint8Array(W * H * 4), a = yaw * Math.PI / 180, b = pitch * Math.PI / 180, f = 1 / Math.tan(fov * Math.PI / 360), ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
-  const view = ([x, y, q]) => { y -= cy; const X = x * ca + q * sa, Z = -x * sa + q * ca; return [X, y * cb + Z * -sb * -1 * -1, y * sb * -1 * -1 + Z * cb].map((v, i) => v); };
+  const view = ([x, y, q]) => { y -= cy; const X = x * ca + q * sa - cx, Z = -x * sa + q * ca; return [X, y * cb + Z * -sb * -1 * -1, y * sb * -1 * -1 + Z * cb].map((v, i) => v); };
   for (const q of quads) { const V = q.p.map(view), n0 = nz(cross(sub(q.p[1], q.p[0]), sub(q.p[3], q.p[0]))), n1 = nz(cross(sub(V[1], V[0]), sub(V[3], V[0]))); // the light hangs over the camera's left shoulder
     const flip = n1[2] > 0 ? -1 : 1, n = n1.map(k => k * flip); let s = .62 + .3 * Math.max(0, -n[2]) + .26 * Math.max(0, -n[1]) + .1 * Math.max(0, -n[0]); s = Math.min(1.04, s); if (n[1] > .5) s = .5;
     const S = V.map(([x, y, Z]) => { const D = Z + dist; return [W / 2 + x * f / D * H / 2, H / 2 + y * f / D * H / 2, 1 / D]; }), t = q.tex;
