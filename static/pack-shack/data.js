@@ -82,6 +82,10 @@ var CATS = [
     { id: 'totem', slug: 'totem', name: 'Totem', icon: ['heart', 'recover'], pieces: [['totem', 'Totem', 'heart', 'Totem']] },
     { id: 'spyglass', slug: 'spyglass', name: 'Spyglass', icon: ['telescope'], pieces: [['spyglass', 'Spyglass', 'telescope', 'Spyglass']] }] },
 
+  // a door of its own. Guns, bows and crossbows, all of our own shapes (src/minecraft/weapon-maker/). The game has one bow and one crossbow, so a pack holds one of each: weapons/bow and weapons/crossbow. Right from 1.20 on
+  { id: 'weapon', slug: 'guns-and-bows', name: 'Guns and bows', by: 'yours replace the bow and crossbow', accent: 'green', icon: ['bow_and_arrow'], pattern: 'spark', makers: [
+    { id: 'weapons', slug: 'weapon-maker', name: 'Guns and bows', by: 'yours replace the bow and crossbow', act: ['Make a gun or bow', 'yours replace the bow and crossbow'], icon: ['bow_and_arrow'], ready: true, pic: ['weapons.webp', 1120, 620, 'A red dragon gun, a red bow, a gold revolver, a white blaster and a crossbow with a glowing string'], editor: '/static/pack-shack/weapons/', editions: ['java'], slot: function (id) { return id === 'bow' ? { t: ['weapon'], by: 'Replaces the bow' } : id === 'crossbow' ? { t: ['weapon'], by: 'Replaces the crossbow' } : null; }, pieces: [['weapon', 'Gun or bow', 'bow_and_arrow', 'Gun or bow']] }] },
+
   // one maker, and a door of its own on the front page (the owner's call, December 24, 2026). The game has one shield, so a pack holds one: shields/shield.
   // Its files are right from 1.20 on, so it needs no later version. In the pack it is a picture on the game's own shape, as a game file it has a custom shape of our own
   { id: 'shield', slug: 'shields', name: 'Shields', by: 'your own shield', accent: 'yellow', icon: ['shield'], pattern: 'metal', makers: [
