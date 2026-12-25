@@ -57,8 +57,13 @@
       ['Discord', 'https://discord.gg/3ENePvNGJy', 'speech_bubble'],
       ['itch.io', 'https://polysw.itch.io/', 'heart']] },
     // pages that aren't finished yet; only the owner moves one out of here
-    { name: 'Experimental', icon: 'beaker', accent: 'red', links: [
-      ['Level editor', '/level-editor/', 'grid_fine']] },
+    // small: true is the same small pictures as Pack Shack's, without an Open button. The lines come from src/brand/experimental.txt
+    { name: 'Experimental', icon: 'beaker', accent: 'red', small: true, links: [
+      // experimental: src/brand/makers.py
+      ['Roblox skyboxes', '/roblox-skyboxes/', '/static/grug/experimental/roblox-skyboxes.webp'],
+      ['Level editor', '/level-editor/', '/static/grug/experimental/level-editor.webp']
+      // /experimental
+    ] },
     { name: 'Legacy', icon: 'clock', accent: 'ink', links: [
       ['Character editor', '/roblox-to-minecraft/convert/', 'shirt']] }
   ];
@@ -85,7 +90,7 @@
     d.innerHTML = '<div class="gm-top"><a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>' + social() + '<button class="gm-close" type="button" aria-label="Close menu"><span></span><span></span></button></div>' +
       '<div class="gm-body">' + MENU.map(function (s) {
         if (s.soon) return '<section class="gm-sec gm-soon" aria-disabled="true"><h2><span class="gm-ic"><i data-g-icon="' + s.icon + '"></i></span>' + esc(s.name) + '<span class="g-pill g-pill--sm">Coming soon</span></h2></section>';
-        return '<section class="gm-sec' + (s.small ? ' gm-small' : '') + '" data-g-accent="' + s.accent + '"><h2><span class="gm-ic"><i data-g-icon="' + s.icon + '"></i></span>' + esc(s.name) + (s.small ? '<a class="g-btn g-btn--sm gm-all" href="' + s.small + '" aria-label="Open ' + esc(s.name) + '">Open</a>' : '') + '</h2><div class="gm-grid">' + s.links.map(tile).join('') + '</div></section>';
+        return '<section class="gm-sec' + (s.small ? ' gm-small' : '') + '" data-g-accent="' + s.accent + '"><h2><span class="gm-ic"><i data-g-icon="' + s.icon + '"></i></span>' + esc(s.name) + (typeof s.small === 'string' ? '<a class="g-btn g-btn--sm gm-all" href="' + s.small + '" aria-label="Open ' + esc(s.name) + '">Open</a>' : '') + '</h2><div class="gm-grid">' + s.links.map(tile).join('') + '</div></section>';
       }).join('') + '</div>';
     document.body.appendChild(d);
     if (window.GRUG && GRUG.hydrate) GRUG.hydrate(d);

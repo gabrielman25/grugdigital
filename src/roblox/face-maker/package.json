@@ -1,0 +1,18 @@
+{
+ "name": "roblox-face-maker",
+ "version": "1.0.0",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "build": "node page/build.mjs ../../../roblox-faces",
+  "test": "node page/test.mjs ../../.. roblox-faces/ /tmp/face-maker-test",
+  "check": "node tools/check.mjs",
+  "pictures": "node tools/promo.mjs pictures"
+ },
+ "devDependencies": {
+  "@sparticuz/chromium": "^158.0.1",
+  "esbuild": "^0.28.2",
+  "playwright-core": "^1.66.1",
+  "three": "^0.188.0"
+ }
+}

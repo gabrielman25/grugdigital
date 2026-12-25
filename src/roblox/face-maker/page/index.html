@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-g-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roblox face maker: pick or make a face for your character</title>
+<meta name="description" content="Pick a face or make your own: eyes, brows, mouths, beards, makeup and your own colors. See it on a head, then save it as a see-through decal for Roblox Studio. Free, no sign-up.">
+<link rel="icon" href="/favicon.png">
+<link rel="canonical" href="https://grugdigital.com/roblox-faces/">
+<meta name="theme-color" content="#EFEFEF">
+<meta property="og:site_name" content="Grug Digital">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Roblox face maker: make a face for your character · Grug Digital">
+<meta property="og:description" content="Pick a face or make your own: eyes, brows, mouths, beards, makeup and your own colors. See it on a head, then save it as a see-through decal for Roblox Studio. Free, no sign-up.">
+<meta property="og:url" content="https://grugdigital.com/roblox-faces/">
+<meta property="og:image" content="https://grugdigital.com/roblox-faces/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Six plain Roblox-style heads, each with another face">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Roblox face maker: make a face for your character · Grug Digital">
+<meta name="twitter:description" content="Pick a face or make your own: eyes, brows, mouths, beards, makeup and your own colors. See it on a head, then save it as a see-through decal for Roblox Studio. Free, no sign-up.">
+<meta name="twitter:image" content="https://grugdigital.com/roblox-faces/share.jpg">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="/static/grug/site.css">
+<link rel="stylesheet" href="maker.css">
+<script src="/static/grug/grug.js" defer></script>
+<script src="/static/grug/menu.js" defer></script>
+<script src="gate.js" defer></script>
+<script src="maker.js" defer></script>
+</head>
+<body class="g-root" data-g-theme="light" data-g-accent="lime">
+<nav class="g-nav" aria-label="Grug Digital">
+  <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
+  <div class="g-nav-links">
+    <button class="g-btn g-btn--brand g-btn--sm" id="new" type="button"><i data-g-icon="magic_wand"></i><span>Make a face</span></button>
+    <a class="g-btn g-btn--primary g-btn--sm" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
+    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div id="all">
+  <header class="about">
+    <h1>Face maker</h1>
+    <p>Not tried in Roblox Studio yet, so results may vary. Not sponsored or endorsed by Roblox Corporation.</p>
+  </header>
+  <nav class="kinds" id="kinds" aria-label="Kinds of faces"></nav>
+  <main class="wall" id="wall" aria-label="Faces"></main>
+  <div id="more" aria-hidden="true"></div>
+</div>
+<div id="maker" hidden>
+  <header class="bar">
+    <button class="round" id="back" type="button" title="All faces" aria-label="All faces"><i data-g-icon="arrow_left"></i></button>
+    <h1>Your face</h1>
+    <button class="round" id="undo" type="button" title="Undo" aria-label="Undo" disabled><i data-g-icon="arrow_uturn_up_left"></i></button>
+    <button class="g-btn g-btn--ink" id="dice" type="button"><i data-g-icon="dice"></i><span>Random</span></button>
+    <button class="g-btn g-btn--brand" id="save" type="button"><i data-g-icon="arrow_down_to_line"></i><span>Save PNG</span></button>
+  </header>
+  <main class="desk">
+    <section class="view" id="view">
+      <canvas id="head" tabindex="0" role="img" aria-label="Your face on a head"></canvas>
+      <div class="sheet"><canvas id="decal" role="img" aria-label="The decal, see-through"></canvas></div>
+      <button id="other" type="button"><canvas></canvas></button>
+      <div class="skins" id="skins" role="group" aria-label="Skin, only for this preview"></div>
+    </section>
+    <section class="shelf">
+      <div class="style" id="style" role="group" aria-label="Style"></div>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Parts"></div>
+      <div class="subs"><div id="subs" role="group" aria-label="Choices"></div></div>
+      <div class="grid" id="grid" role="tabpanel"></div>
+      <div class="pages" id="pages"><button class="keep" id="keep" type="button" aria-pressed="false"><i data-g-icon="unlock"></i><i data-g-icon="lock"></i><span>Keep</span></button><button class="round" id="prev" type="button" aria-label="Previous"><i data-g-icon="arrow_left"></i></button><span id="page"></span><button class="round" id="next" type="button" aria-label="Next"><i data-g-icon="arrow_right"></i></button></div>
+    </section>
+  </main>
+</div>
+<footer>
+<div class="s-col">
+    <section class="g-card s-join">
+      <h2 class="g-h2">Get new packs and tools first</h2>
+      <div class="s-row">
+        <a class="g-btn g-btn--primary" data-g-accent="blue" href="https://discord.gg/3ENePvNGJy" rel="noopener"><i data-g-icon="speech_bubble"></i>Join the Discord</a>
+        <a class="g-btn g-btn--primary" data-g-accent="orange" href="https://polysw.itch.io/" rel="noopener"><i data-g-icon="heart"></i>Follow on itch.io</a>
+      </div>
+    </section>
+</div>
+<div class="g-footer">
+  <span class="g-brandmark" aria-hidden="true"></span>
+  <p class="g-footer-small">© 2026 Grug Digital. Not sponsored or endorsed by Roblox Corporation.</p>
+  <div class="g-footer-cols">
+    <ul>
+      <li><a href="/asset-studio/">Asset studio</a></li>
+      <li><a href="/pack-shack/">Pack Shack</a></li>
+      <li><a href="/packs/">Packs</a></li>
+      <li><a href="/mcskins/">Minecraft skins</a></li>
+      <li><a href="/mcskins/#/servers">Minecraft servers</a></li>
+      <li><a href="/mcskins/#/capes">Minecraft capes</a></li>
+      <li><a href="/gold/">Grug Gold</a></li>
+      <li><a href="/wallet/">Wallet</a></li>
+    </ul>
+    <ul>
+      <li><a href="/toolbox/">Tools</a></li>
+      <li><a href="/roblox-to-minecraft/">Roblox to Minecraft skin converter</a></li>
+      <li><a href="/studio/">Character Studio</a></li>
+      <li><a href="/restaurants/">For restaurants</a></li>
+    </ul>
+    <ul>
+      <li><a href="https://discord.gg/3ENePvNGJy" rel="noopener">Discord</a></li>
+      <li><a href="https://polysw.itch.io/" rel="noopener">itch.io</a></li>
+      <li><a href="https://www.youtube.com/@PolySwitchOfficial" rel="noopener">YouTube</a></li>
+    </ul>
+    <ul>
+      <li><a href="/directory/">Site directory</a></li>
+      <li><a href="/history/">Site history</a></li>
+      <li><a href="/support.html">Help</a></li>
+      <li><a href="/privacy.html">Privacy</a></li>
+      <li><a href="/terms.html">Terms</a></li>
+    </ul>
+  </div>
+</div>
+</footer>
+</body>
+</html>
