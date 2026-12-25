@@ -67,3 +67,27 @@ export const PATCHES = {
   star: { bg: 'Y', fg: 'K', 2: ['..X..', 'XXXXX', '.XXX.', 'XX.XX'] }, ghost: { bg: 'O', fg: 'W', 2: ['.XXX.', 'X.X.X', 'XXXXX', 'XXXXX', 'X.X.X'] }, heart: { bg: 'R', fg: 'K', 2: ['.X.X.', 'XXXXX', 'XXXXX', '.XXX.', '..X..'] },
   bolt: { bg: 'P', fg: 'Y', 2: ['..XX.', '.XX..', 'XXXX.', '..XX.', '.XX..'] }, cog: { bg: 'L', fg: 'K', 2: ['X.X.X', '.XXX.', 'XX.XX', '.XXX.', 'X.X.X'] }, pad: { bg: 'B', fg: 'W', 2: ['.X.X.', 'XXXXX', 'X.X.X', 'XXXXX', 'X...X'] }, gem: { bg: 'T', fg: 'K', 2: ['.XXX.', 'XXXXX', '.XXX.', '..X..'] },
 };
+
+// Badges for hats: one colour, at most 9 wide and 6 high, so they fit on the front of a crown. 8x has two rows of pixels
+// there, too few for a drawing: a badge is a plain sewn-on label then
+const badge = (name, words, art) => ({ name, words, art });
+export const BADGES = {
+  star: badge('Star', 'star', ['..X..', '.XXX.', 'XXXXX', '.XXX.', '.X.X.']), heart: badge('Heart', 'heart love', ['.X.X.', 'XXXXX', 'XXXXX', '.XXX.', '..X..']),
+  bolt: badge('Bolt', 'lightning thunder', ['..XX', '.XX.', 'XXXX', '.XX.', 'XX..']), cog: badge('Cog', 'gear machine', ['.X.X.', 'XXXXX', '.X.X.', 'XXXXX', '.X.X.']),
+  gem: badge('Gem', 'diamond jewel', ['.XXX.', 'XXXXX', '.XXX.', '..X..']), ghost: badge('Ghost', 'ghost spooky', ['.XXX.', 'X.X.X', 'XXXXX', 'XXXXX', 'X.X.X']),
+  pad: badge('Game pad', 'controller gamer', ['.X...X.', 'XXXXXXX', 'X.XXX.X', 'XX...XX']), smile: badge('Smile', 'smiley happy face', ['.X.X.', '.X.X.', '.....', 'X...X', '.XXX.']),
+  skull: badge('Skull', 'skull bones pirate', ['.XXX.', 'X.X.X', 'XXXXX', '.X.X.']), moon: badge('Moon', 'moon night', ['.XX.', 'XX..', 'XX..', 'XX.X', '.XX.']),
+  sun: badge('Sun', 'sun summer', ['X.X.X', '.XXX.', 'XXXXX', '.XXX.', 'X.X.X']), flame: badge('Flame', 'fire hot', ['..X..', '.XX.X', 'XXXXX', 'XXXXX', '.XXX.']),
+  leaf: badge('Leaf', 'leaf plant nature', ['..XXX', '.XXXX', '.XXX.', 'X....']), flower: badge('Flower', 'flower daisy', ['.X.X.', 'XX.XX', '.X.X.', 'XX.XX', '.X.X.']),
+  paw: badge('Paw', 'paw dog cat bear', ['X.X.X', '.....', '.XXX.', 'XXXXX']), crown: badge('Crown', 'crown king queen', ['X.X.X', 'XXXXX', 'XXXXX']),
+  drop: badge('Drop', 'water rain', ['..X..', '.XXX.', 'XXXXX', '.XXX.']), fish: badge('Fish', 'fish sea', ['X..XXX.', 'XXXXX.X', 'X..XXX.']), bone: badge('Bone', 'bone dog', ['X...X', 'XXXXX', 'X...X']),
+  snow: badge('Snowflake', 'snow winter ice', ['X.X.X', '.XXX.', 'XX.XX', '.XXX.', 'X.X.X']), clover: badge('Clover', 'lucky clover', ['.X.X.', 'XXXXX', '.XXX.', '..X..']), tree: badge('Tree', 'pine tree forest camp', ['..X..', '.XXX.', '.XXX.', 'XXXXX', '..X..']),
+  peak: badge('Mountain', 'mountain hike camp', ['...X...', '..XXX..', '.XX.XX.', 'XXXXXXX']), wave: badge('Wave', 'wave sea surf', ['.XX...X', 'X.XX.XX', 'XXXXXXX']), anchor: badge('Anchor', 'anchor sailor sea', ['..X..', '.XXX.', '..X..', 'X.X.X', '.XXX.']),
+  note: badge('Music note', 'music song', ['..XXX', '..X.X', '..X.X', 'XXXXX', 'XX.XX']), sword: badge('Sword', 'sword blade', ['....XX', 'X..XX.', '.XXX..', '.XX...', 'X..X..']), pick: badge('Pickaxe', 'pickaxe mine miner', ['.XXXX.', 'X..XXX', '..XX.X', '.XX..X', 'XX....']),
+  arrow: badge('Arrow', 'arrow up', ['..X..', '.XXX.', 'XXXXX', '..X..', '..X..']), target: badge('Ring', 'ring circle target', ['.XXX.', 'X...X', 'X.X.X', 'X...X', '.XXX.']), mush: badge('Mushroom', 'mushroom', ['.XXX.', 'X.X.X', 'XXXXX', '.XXX.']),
+  cherry: badge('Cherry', 'cherry fruit', ['..XX.', '.X..X', 'XX.XX', 'XX.XX']), planet: badge('Planet', 'planet space', ['..XX.X', '.XXXX.', '.XXXX.', 'X.XX..']), cat: badge('Cat', 'cat kitty', ['X...X', 'XXXXX', 'X.X.X', 'XXXXX']),
+  frog: badge('Frog', 'frog', ['XX.XX', 'XXXXX', 'X...X', 'XXXXX']), bee: badge('Bee', 'bee bug', ['.XX.X', 'X.X.X', 'X.X.X', '.XX..']), gg: badge('GG', 'gg letters gamer', ['XXX.XXX', 'X...X..', 'X.X.X.X', 'XXX.XXX']),
+  plus: badge('Plus', 'plus sign', ['..X..', '..X..', 'XXXXX', '..X..', '..X..']), wing: badge('Wings', 'wings angel', ['XX.....XX', '.XXX.XXX.', '..XX.XX..']), eye: badge('Eye', 'eye', ['..XXX..', '.X.X.X.', '.XX.XX.', '..XXX..']),
+};
+const NUM = { 1: ['.X.', 'XX.', '.X.', '.X.', 'XXX'], 2: ['XXX', '..X', 'XXX', 'X..', 'XXX'], 3: ['XXX', '..X', '.XX', '..X', 'XXX'], 4: ['X.X', 'X.X', 'XXX', '..X', '..X'], 5: ['XXX', 'X..', 'XXX', '..X', 'XXX'], 6: ['XXX', 'X..', 'XXX', 'X.X', 'XXX'], 7: ['XXX', '..X', '.X.', '.X.', '.X.'], 8: ['XXX', 'X.X', 'XXX', 'X.X', 'XXX'], 9: ['XXX', 'X.X', 'XXX', '..X', 'XXX'], 0: ['XXX', 'X.X', 'X.X', 'X.X', 'XXX'] };
+for (const n of ['7', '10', '99', '23', '64', '08', '3', '5', '42']) BADGES['n' + n] = badge('Number ' + n, 'number sport', NUM[0].map((_, y) => [...n].map(c => NUM[c][y]).join('.')));
