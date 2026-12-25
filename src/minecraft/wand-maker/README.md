@@ -1,5 +1,7 @@
 # The fire wand maker (Pack Shack)
 
+**People read "Flint and steel", never "fire wand"** (the owner's call, December 24, 2026: "because that's what it is"). The code, the ids, the links and the address keep the word wand.
+
 The editor on `/pack-shack/fire-wands/wand-maker/`: modeled wands with moving fire that take the place of flint and steel. 39 heads in 5 kinds, 323 finished designs, 9 fires or any color, x8 and x16, Random, locks, and the
 real files behind "My pack". Everything on the site is built from here:
 

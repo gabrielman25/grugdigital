@@ -17,10 +17,10 @@ NOTICE = 'Not an official Minecraft product: not approved by or associated with 
 
 # id: (title, description). Minecraft's usage rules: its name says what a thing is for, it is never the name itself.
 WORDS = {
-    'front': ('Pack Shack: make your own resource pack for Minecraft', 'Make a resource pack for Minecraft in your browser. Make swords, tools, shields, armor, 3D headpieces, fire wands, paintings, pets and wolf armor, change them in 3D and download one free pack for Java.'),
+    'front': ('Pack Shack: make your own resource pack for Minecraft', 'Make a resource pack for Minecraft in your browser. Make swords, tools, shields, armor, 3D headpieces, flint and steel, paintings, pets and wolf armor, change them in 3D and download one free pack for Java.'),
     'held': ('Sword and tool makers for Minecraft packs', 'Make your own swords, pickaxes, axes, shovels, maces and hoes for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'shield': ('Shield makers for Minecraft packs', 'Make your own shield for a Minecraft resource pack, then add it to your pack. Free, in your browser.'),
-    'wand': ('Fire wand makers for Minecraft packs', 'Make your own fire wand for a Minecraft resource pack, then add it to your pack. Free, in your browser.'),
+    'wand': ('Flint and steel makers for Minecraft packs', 'Make your own flint and steel for a Minecraft resource pack, then add it to your pack. Free, in your browser.'),
     'worn': ('Armor and carved pumpkin makers for Minecraft packs', 'Make your own armor and carved pumpkin view for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'headpiece': ('Headpiece makers for Minecraft packs', 'Make your own 3D headpiece for a Minecraft resource pack, then add it to your pack. Free, in your browser.'),
     'animals': ('Pet and wolf armor makers for Minecraft packs', 'Turn your pet wolf into a tiger, a red panda or 24 other animals, make cats and wolf armor, and add them to your own Minecraft resource pack. Free, in your browser.'),
@@ -28,7 +28,7 @@ WORDS = {
     'sound': ('Music disc and game sound makers for Minecraft packs', 'Make your own music discs and game sounds for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'tools': ('Custom sword and tool maker for Minecraft', 'Make a custom sword, pickaxe, axe, shovel, mace or hoe for Minecraft Java 1.20.1. Pick one of 76 designs, change it in 3D and add it to your own free resource pack.'),
     'shields': ('Custom shield maker for Minecraft', 'Make a custom shield for Minecraft Java: classic, police and SWAT, or road signs and scrap. Pick a finished one, change it in 3D, see it on your own skin and add it to your own free resource pack.'),
-    'wands': ('Custom fire wand maker for Minecraft', 'Turn flint and steel in Minecraft Java into a fire wand: dragon claws, phoenixes, lanterns, candles and burning skulls, with fire that moves, in any color. Pick a finished one, change it in 3D, see it on your own skin and add it to your own free resource pack.'),
+    'wands': ('Custom flint and steel maker for Minecraft', 'Your own flint and steel, in place of the one in Minecraft Java: dragon claws, phoenixes, lanterns, candles and burning skulls, with fire that moves, in any color. Pick a finished one, change it in 3D, see it on your own skin and add it to your own free resource pack.'),
     'headpieces': ('Custom 3D headpiece maker for Minecraft', 'Turn the carved pumpkin in Minecraft Java into a 3D headpiece you wear: knight helmets, samurai, dragons, crowns, space helmets, animal hoods and more. Pick a finished one, change it in 3D, see it on your own skin and add it to your own free resource pack.'),
     'totem': ('Custom totem maker for Minecraft', 'Make a custom totem for Minecraft and add it to your own resource pack. Free, in your browser.'),
     'spyglass': ('Custom spyglass maker for Minecraft', 'Make a custom spyglass for Minecraft and add it to your own resource pack. Free, in your browser.'),
@@ -216,7 +216,7 @@ VIEWS = {'pets': [('pets', 'Wolf pets'), ('cats', 'Cats')], 'armor': [('armor', 
 DOTS = {'red': '#d3202c', 'orange': '#f07a1c', 'yellow': '#f8cf30', 'green': '#3fa34a', 'teal': '#25b3a6', 'blue': '#2f62e0', 'purple': '#7a35d8', 'pink': '#ff7fbd', 'brown': '#83502b', 'white': '#f8f8f6', 'gray': '#8c8f94', 'black': '#232124'}   # the asset studio's
 STYLES = {'tools': 'Styles', 'shields': 'Styles', 'armor': 'Materials', 'wands': 'Handles', 'headpieces': 'Made of', 'paintings': 'Themes'}   # the second filter's name. The others': Patterns
 SORTS = [('', 'Featured'), ('az', 'A to Z'), ('color', 'Color')]
-SEARCH = {'tools': 'Search for tools or tags', 'shields': 'Search for shields or tags', 'pets': 'Search for animals or tags', 'wolf-armor': 'Search for armor or tags', 'armor': 'Search for armor or tags', 'wands': 'Search for wands or tags', 'headpieces': 'Search for headpieces or tags', 'paintings': 'Search for paintings or tags'}
+SEARCH = {'tools': 'Search for tools or tags', 'shields': 'Search for shields or tags', 'pets': 'Search for animals or tags', 'wolf-armor': 'Search for armor or tags', 'armor': 'Search for armor or tags', 'wands': 'Search for flint and steel', 'headpieces': 'Search for headpieces or tags', 'paintings': 'Search for paintings or tags'}
 KIT = open(os.path.join(ROOT, 'src/brand/GrugDigital-BrandKit-v3.html'), encoding='utf-8').read()
 
 

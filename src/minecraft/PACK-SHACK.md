@@ -34,7 +34,7 @@ Run it after changing `data.js`, the home page's footer or `static/itch-assets.j
 
 The owner's call, December 24, 2026: five categories with "Coming soon" on three of them, and icons for pictures, left people not knowing what to pick. So:
 
-- **The front page has seven doors, Animals, Swords and tools, Shields, Fire wands, Armor, Headpieces and Paintings**, three and under them four (`.ps-doors--7` in `shack.css`), with pictures of real models on them and on the banner. Everything else on it (Roblox to
+- **The front page has seven doors, Animals, Swords and tools, Shields, Flint and steel, Armor, Headpieces and Paintings**, three and under them four (`.ps-doors--7` in `shack.css`), with pictures of real models on them and on the banner. Everything else on it (Roblox to
   Minecraft, Grug Gold, the follow card) is small and under them. Don't put anything between the banner and the doors.
 - **Swords and tools opens its maker at once.** A category with one maker on show has no page of its own; `/held-items/` goes to the maker.
 - **Animals has one step more**, with three pictures: Pets, Cats (the same maker, opened on its cats) and Wolf armor. They are `doors` in `data.js`.

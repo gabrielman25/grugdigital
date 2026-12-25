@@ -10,15 +10,15 @@ export function picture(it, S = 96) { const r = still(clean(it)); return draw(S,
 /* list: [{ key, item }]. step(i): i things are done */
 export function part({ list }, step = () => { }) {
   if (list.length !== 1 || list[0].key !== KEY) throw new Error('a pack holds one wand'); const it = clean(list[0].item); if (!it) throw new Error('not a wand');
-  const r = make(toMake(it)); step(1); return { files: { ...swap(r.id), ...r.files }, names: [`Flint and steel: ${plain(nameOf(it)) || 'My wand'}`], max: FORMAT.max, heading: 'What it changes:' };
+  const r = make(toMake(it)); step(1); return { files: { ...swap(r.id), ...r.files }, names: [`Flint and steel: ${plain(nameOf(it)) || 'My own'}`], max: FORMAT.max, heading: 'What it changes:' };
 }
 export function pack(o, step) { const p = part(o, step), more = o.more || []; if (!more.length) p.files['pack.png'] = png(picture(o.list[0].item, 128), 128, 128, 4, 9); return finish({ name: o.name, format: o.format || FORMAT.min, version: o.version || '1.20.1', parts: [...more, p] }); }
 /* the wand as a .glb, for the commercial license: a shape of our own. NOT ON SALE: the site asks for it once 'wands' is in GAME_FILES.makers (static/pack-shack/data.js), which is the owner's call.
    more: [{ zip }], the game files another maker's worker made, which this one joins */
 export function models({ list, more = [] }, step = () => { }) {
-  const it = clean(list[0]?.item); if (list.length !== 1 || !it) throw new Error('not a wand'); const F = Object.assign({}, ...more.map(m => unzipSync(m.zip))), was = F['ABOUT-THE-MODELS.txt'], name = plain(nameOf(it)) || 'My wand', slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'wand', r = glb(make(toMake(it)), name);
+  const it = clean(list[0]?.item); if (list.length !== 1 || !it) throw new Error('not a wand'); const F = Object.assign({}, ...more.map(m => unzipSync(m.zip))), was = F['ABOUT-THE-MODELS.txt'], name = plain(nameOf(it)) || 'My flint and steel', slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'flint-and-steel', r = glb(make(toMake(it)), name);
   let file = slug; for (let n = 2; F[`models/${file}.glb`]; n++) file = `${slug}-${n}`; F[`models/${file}.glb`] = r.bytes; step(1);
-  const line = `models/${file}.glb: ${r.size.map(v => v.toFixed(2)).join(' x ')} m, ${r.triangles} triangles, ${r.texture.join(' x ')} px texture`, hold = 'The fire of the wand stands still here: it moves only in the Minecraft pack. Its origin is the middle of the grip.';
+  const line = `models/${file}.glb: ${r.size.map(v => v.toFixed(2)).join(' x ')} m, ${r.triangles} triangles, ${r.texture.join(' x ')} px texture`, hold = 'The fire stands still here: it moves only in the Minecraft pack. Its origin is the middle of the grip.';
   F['README.md'] = T(README); F['ABOUT-THE-MODELS.txt'] = was ? lines(new TextDecoder().decode(was).trimEnd().split('\r\n'), '', line, hold) : lines('Made with Pack Shack by Grug Digital (grugdigital.com/pack-shack)', '', line, '', 'The .glb is one mesh with one material, and its texture is inside.', 'Size: meters. One pixel at x8 is 2.5 cm.', hold + ' Up is +Y, the front is +Z.', 'Pixels: turn texture filtering off (Nearest or Point) if your engine makes them blurry.', '', 'Unreal Engine 5 and Godot 4 open .glb files by themselves. Unity needs its free glTFast package.', '', 'Credit is required: see README.md.');
   return F;
 }

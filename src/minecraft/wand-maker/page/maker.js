@@ -15,7 +15,7 @@ const css = c => 'rgb(' + c.map(Math.round) + ')', MADE = { metal: 'metal', blad
 /* ---- what is being made ----
    S.item: a wand as My pack keeps it (items.js); its name is '' until somebody types one or it is a finished design. S.mine: it is the one in the pack.
    S.edit: opened from the pack, so Random still changes that one. S.was: the one it took the place of, to put back. S.who: which of our eight players holds it, S.skin: false when one of them does although the visitor has a skin */
-const VIEWS = [['wand', 'Wand', 'magic_wand'], ['player', 'Player', 'person_body'], ['first', 'First person', 'eye'], ['slot', 'Slot', 'grid_fine']], KINDS = [['all', 'All kinds'], ...Object.entries(FAMILIES)];
+const VIEWS = [['wand', 'Item', 'magic_wand'], ['player', 'Player', 'person_body'], ['first', 'First person', 'eye'], ['slot', 'Slot', 'grid_fine']], KINDS = [['all', 'All kinds'], ...Object.entries(FAMILIES)];
 const S = { item: null, mine: false, edit: false, was: null, family: 'all', locks: {}, tab: 'Head', open: null, night: false, view: 'wand', who: 0, skin: true }, past = [];
 /* the catalog leaves { start: a design } here (static/pack-shack/catalog.js) */
 try {
@@ -137,7 +137,7 @@ const seedBox = () => el('input', { class: 'g-input sh-seed', 'aria-label': 'See
 function foot() {
   settle(); const old = held(), same = S.mine && sig(old) === sig(S.item) && nameOf(old) === nameOf(S.item), another = old && !S.mine;
   const main = same ? ['checkmark', 'In my pack', () => PACK.open()] : S.mine ? ['checkmark', 'Save changes', save] : another ? ['arrows_clockwise', 'Replace it', save] : ['backpack', 'Add to my pack', save];
-  const note = another ? el('p', { class: 'sh-one' }, el('span', {}, 'A pack holds one wand. Yours has ', el('b', {}, nameOf(old)), '.')) : S.was && same ? el('div', { class: 'sh-one' }, el('span', {}, 'It took the place of ', el('b', {}, nameOf(S.was)), '.'), btn('sh-back', back, { 'data-f': 'back' }, 'Put it back')) : el('i', { class: 'sh-gap' });
+  const note = another ? el('p', { class: 'sh-one' }, el('span', {}, 'A pack holds one flint and steel. Yours has ', el('b', {}, nameOf(old)), '.')) : S.was && same ? el('div', { class: 'sh-one' }, el('span', {}, 'It took the place of ', el('b', {}, nameOf(S.was)), '.'), btn('sh-back', back, { 'data-f': 'back' }, 'Put it back')) : el('i', { class: 'sh-gap' });
   keepFocus(root, () => {
     $('.tm-foot').replaceChildren(btn('g-btn', () => document.querySelector('[data-again-pick]')?.click(), { 'data-f': 'again', 'aria-label': 'Pick another', title: 'Pick another' }, icon('arrow_left'), el('span', { class: 'sh-long' }, 'Pick another')), ...(small.matches ? [] : [nameBox()]), note,
       btn('g-btn', e => more(el, e.currentTarget), { 'data-f': 'more', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, icon('plus'), el('span', {}, 'Add more', el('span', { class: 'sh-long' }, ' to your pack'))), btn('g-btn g-btn--ink', main[2], { 'data-f': 'go' }, icon(main[0]), el('span', {}, main[1])));
