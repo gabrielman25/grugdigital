@@ -32,6 +32,7 @@
       ['Headpieces', '/pack-shack/headpieces/headpiece-maker/', '/static/pack-shack/pics/makers/headpieces.webp'],
       ['Paintings', '/pack-shack/home/paintings/', '/static/pack-shack/pics/makers/paintings.webp'],
       ['Shulker boxes', '/pack-shack/home/shulker-boxes/', '/static/pack-shack/pics/makers/shulker-boxes.webp'],
+      ['Beds', '/pack-shack/home/beds/', '/static/pack-shack/pics/makers/beds.webp'],
       ['Papercraft', '/papercraft/', '/static/pack-shack/pics/makers/papercraft.webp']
       // /makers
     ] },
