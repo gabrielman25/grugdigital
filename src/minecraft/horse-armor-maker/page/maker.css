@@ -1,0 +1,92 @@
+/* ---- The horse armor maker (Josie's, the horse armor chat): a page that never scrolls. Everything starts with ha-. The measures of its three boxes are those of static/pack-shack/still.css ---- */
+html.ps-making,html.ps-making body{height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none}
+.ps-making body{display:flex;flex-direction:column}
+.ps-making .g-nav{position:relative;flex:none}
+.ps-making main{flex:1;min-height:0;padding:0;display:flex;flex-direction:column}
+.ps-making :is(.g-footer,.ps-jub,.ps-more,.ps-crumbs,.ps-maker-top){display:none}
+.ps-making .s-top.ps-maker{flex:1;min-height:0;box-sizing:border-box;width:100%;max-width:none;padding:0;display:flex;flex-direction:column}
+.ps-making #bench{flex:1;min-height:0;margin:0;display:flex;flex-direction:column}
+.ps-making #bench>.ps-loading{flex:1;height:auto;min-height:0;margin:.75rem}
+.ha{position:relative;flex:1;min-height:0;box-sizing:border-box;width:100%;max-width:88rem;margin:0 auto;padding:.9rem 1.25rem;display:grid;gap:.75rem;grid-template:minmax(0,1fr) auto/minmax(0,1fr) 27rem;color:var(--g-text);font-family:var(--g-font)}
+.ha button{font-family:var(--g-font)}
+.ha-stage{position:relative;min-width:0;min-height:0;overflow:hidden;border-radius:var(--g-r-xl);background:#787d87}
+.ha-gl{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:grab;touch-action:none}.ha-gl:active{cursor:grabbing}
+.ha-gl:focus-visible{outline:.19rem solid var(--g-white);outline-offset:-.4rem;border-radius:var(--g-r-xl)}
+.ha-tl,.ha-tr,.ha-low{position:absolute;display:flex;gap:.4rem}
+.ha-tl{left:.75rem;top:.75rem}.ha-tr{right:.75rem;top:.75rem;flex-direction:column}
+.ha-low{left:.75rem;right:.75rem;bottom:.75rem;flex-wrap:wrap;justify-content:center;pointer-events:none}.ha-low>*{pointer-events:auto}
+.ha-pill{display:flex;gap:.15rem;padding:.2rem;border-radius:var(--g-r-pill);background:var(--g-surface)}
+.ha-pill button{min-width:2.6rem;min-height:2.35rem;padding:0 .8rem;border:0;border-radius:var(--g-r-pill);background:none;color:var(--g-text);font-weight:700;font-size:var(--g-fs-sm);white-space:nowrap;cursor:pointer}
+.ha-fx{display:flex;align-items:center;gap:.4rem;min-height:2.75rem;padding:0 1rem 0 .8rem;border:0;border-radius:var(--g-r-pill);background:var(--g-surface);color:var(--g-text);font-weight:700;font-size:var(--g-fs-sm);white-space:nowrap;cursor:pointer}.ha-fx .g-icon{font-size:1.15rem}
+.ha-ic{display:grid;place-items:center;flex:none;width:2.75rem;height:2.75rem;padding:0;border:0;border-radius:var(--g-r-pill);background:var(--g-surface);color:var(--g-text);font-size:1.2rem;cursor:pointer}
+.ha-ic:hover,.ha-fx:hover{filter:brightness(.95)}.ha-ic:disabled{opacity:.35;cursor:default}
+.ha :is(.ha-pill button,.ha-fx,.ha-stage .ha-ic)[aria-pressed=true]{background:var(--g-accent);color:var(--g-on-accent)}
+/* the choices */
+.ha-side{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;border-radius:var(--g-r-xl);background:var(--g-surface);box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft)}
+.ha-slots{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;padding:.8rem 1rem 0}
+.ha-slot,.ha-tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;padding:.25rem .2rem .4rem;border:0;border-radius:var(--g-r-cover);background:var(--g-surface-3);color:var(--g-text);font-weight:700;font-size:.78rem;line-height:1.15;cursor:pointer}
+.ha-slot{height:5.4rem}
+.ha-slot canvas,.ha-tile canvas{flex:1 1 0;width:100%;min-height:0;object-fit:contain}
+.ha-slot>.g-icon{flex:1 1 0;min-height:0;width:1.3rem;color:var(--g-muted)}
+.ha-slot span{display:flex;align-items:center;gap:.3rem}
+.ha-slot i{width:.7rem;height:.7rem;border-radius:50%;box-shadow:0 0 0 .1rem color-mix(in srgb,var(--g-ink) 22%,transparent)}
+.ha-slot.is-empty{background:none;box-shadow:inset 0 0 0 var(--g-bw) var(--g-line-soft)}
+.ha-tile span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ha :is(.ha-slot,.ha-tile):hover{filter:brightness(.97)}
+.ha :is(.ha-slot,.ha-tile)[aria-pressed=true]{box-shadow:inset 0 0 0 .2rem var(--g-text)}
+.ha-head{flex:none;display:flex;gap:.5rem;padding:.7rem 1rem .4rem}.ha-head .ha-ic,.ha-turn .ha-ic{background:var(--g-surface-3)}
+.ha .ha-random{flex:1;min-width:0;min-height:2.75rem;color:var(--g-on-accent)}
+.ha-tabs{flex:none;display:flex;padding:0 .6rem}
+.ha-tabs button{flex:1 1 auto;min-height:2.6rem;padding:0 .5rem;border:0;border-radius:var(--g-r-pill);background:none;color:var(--g-muted);font-weight:700;font-size:var(--g-fs-sm);cursor:pointer}
+.ha-tabs button[aria-selected=true]{background:var(--g-surface-3);color:var(--g-text)}
+.ha-body{flex:1 1 0;min-height:0;margin:.5rem 1rem 0;display:grid;gap:8px;align-content:start;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));grid-auto-rows:var(--high,6rem);overflow:hidden;touch-action:none}
+.ha-turn{flex:none;display:flex;align-items:center;gap:.4rem;min-height:3.4rem;padding:.2rem 1rem}
+.ha .ha-mix{min-height:2.4rem;padding:0 1rem 0 .8rem;font-size:var(--g-fs-sm)}
+.ha-turn .ha-ic{width:2.4rem;height:2.4rem;font-size:1.1rem}.ha-turn .ha-ic[aria-pressed=true]{background:var(--g-text);color:var(--g-surface)}
+.ha-pages{display:flex;align-items:center;gap:.25rem;margin-left:auto}.ha-pages span{display:flex}
+.ha-pages span button{display:grid;place-items:center;width:1.2rem;height:2.4rem;padding:0;border:0;background:none;cursor:pointer}
+.ha-pages span button::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:var(--g-line)}
+.ha-pages span button[aria-current=true]::before{background:var(--g-text);transform:scale(1.35)}
+/* the bar */
+.ha-bar{grid-column:1/-1;min-width:0;display:flex;align-items:center;gap:.6rem;min-height:4.2rem;box-sizing:border-box;padding:.5rem .6rem;border-radius:var(--g-r-xl);background:var(--g-surface)}
+.ha-bar .g-btn{flex:none;min-height:3rem;padding:0 1.3rem;font-size:var(--g-fs-md);white-space:nowrap}
+.ha-bar .ha-ic{width:3rem;height:3rem;background:var(--g-surface-3)}
+.ha .ha-get{min-width:13rem;color:var(--g-white)}
+.ha .ha-code{flex:0 1 10rem;width:auto;min-width:0;min-height:2.75rem;font-size:var(--g-fs-sm)}
+.ha .ha-name{flex:0 1 16rem;width:auto;min-width:0;min-height:3rem;font-weight:700}
+.ha-note{flex:1 1 0;min-width:0;margin:0;text-align:right;font-size:var(--g-fs-sm);line-height:1.3}.ha-note b{overflow-wrap:anywhere}
+.ha-more{position:absolute;right:1.25rem;bottom:5.9rem;z-index:6;box-sizing:border-box;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;width:min(44rem,calc(100% - 1rem));max-height:calc(100% - 6.4rem);padding:.75rem;border-radius:var(--g-r-xl);background:var(--g-surface);box-shadow:0 .5rem 2rem rgba(31,26,23,.28)}
+.ha-more .g-title{margin:.4rem 0 0;font-size:var(--g-fs-sm);line-height:1.15}.ha-more .g-title .g-by{display:none!important}
+/* smaller windows */
+@media (max-width:1100px){.ha{grid-template-columns:minmax(0,1fr) 23rem}.ha .ha-code,.ha-long{display:none}.ha .ha-name{flex-basis:11rem}.ha .ha-get{min-width:0}}
+@media (max-height:760px) and (min-width:861px){.ha{padding:.6rem 1rem;gap:.6rem}.ha-slot{height:4.4rem}.ha-slots{padding-top:.6rem}.ha-head{padding:.5rem 1rem .2rem}.ha-bar{min-height:3.7rem;padding:.35rem .5rem}}
+/* a phone, or a tablet held upright: the horse on top */
+@media (max-width:860px) and (max-aspect-ratio:1/1){
+  .ps-making .g-nav{padding-top:.35rem;padding-bottom:.35rem}
+  .ha{gap:.5rem;padding:.5rem .6rem .6rem;grid-template:minmax(0,1fr) minmax(0,1.22fr) auto/minmax(0,1fr)}
+  .ha-side{position:relative;overflow:visible}
+  .ha-stage{--b:2.4rem}.ha-tl,.ha-tr{top:.5rem}.ha-tl{left:.5rem}.ha-tr{right:.5rem}.ha-low{display:contents}.ha-low>*{position:absolute}.ha-low .ha-pill{left:6.6rem;top:.5rem}.ha .ha-fx{right:.5rem;top:9.2rem;width:2.5rem;padding:0;justify-content:center}.ha-fx span{display:none}
+  .ha-pill button{min-height:2.1rem;padding:0 .6rem}.ha-stage .ha-ic{width:2.5rem;height:2.5rem}.ha-fx{min-height:2.5rem}
+  .ha-slots{gap:.35rem;padding:.5rem .6rem 0}.ha-slot{height:3.9rem;font-size:.72rem}
+  /* undo, Random and the bin lie over the horse's picture */
+  .ha-head{position:absolute;left:.5rem;bottom:calc(100% + 1rem);z-index:1;padding:0;gap:.35rem}.ha .ha-random{flex:none;min-height:2.5rem;padding:0 1.2rem}.ha-head .ha-ic{width:2.5rem;height:2.5rem;background:var(--g-surface)}.ha-tabs{padding-top:.25rem!important}
+  .ha-tabs{padding:0 .3rem}.ha-tabs button{min-height:2.3rem;padding:0 .3rem}
+  .ha-body{margin:.3rem .6rem 0;gap:8px}.ha-turn{min-height:2.9rem;padding:.1rem .6rem}.ha .ha-mix{padding:0 .8rem 0 .6rem}
+  .ha-tile{font-size:.72rem}
+  .ha .ha-code{display:none}
+  .ha-bar{flex-wrap:wrap;min-height:3.5rem;padding:.35rem .4rem;gap:.35rem}.ha .ha-name{order:-2;flex:1 1 40%;min-height:2.3rem;height:2.3rem;font-size:1rem}.ha-note{order:-1;flex:1 1 40%;text-align:left;font-size:var(--g-fs-xs)}.ha-name:has(+.ha-note:empty){flex-basis:100%}.ha-note:empty{display:none}.ha-back{margin-top:0}
+  .ha-more{right:.5rem;bottom:7rem;max-height:calc(100% - 7.5rem);grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;padding:.6rem}.ha .ha-add{min-height:2.75rem;padding:0 .8rem;font-size:var(--g-fs-sm)}
+  .ha-back span{display:none}.ha-bar .ha-back{width:2.75rem;padding:0;min-height:2.75rem}.ha-bar .ha-ic{width:2.75rem;height:2.75rem}.ha .ha-get{flex:1 1 0;min-width:0;min-height:2.75rem;padding:0 .5rem;font-size:var(--g-fs-sm)}
+}
+@media (max-width:860px) and (max-aspect-ratio:1/1) and (max-height:700px){.ha .ha-name{display:none}.ha-note{flex-basis:100%;padding:0 .4rem}.ha-more{bottom:4.6rem;max-height:calc(100% - 5rem)}.ha-stage .ha-ic,.ha-fx{height:2.2rem;min-height:2.2rem}.ha-tr{gap:.25rem}.ha .ha-fx{top:7.85rem}.ha{grid-template-rows:minmax(0,.9fr) minmax(0,1.2fr) auto}.ha-slot{height:3.1rem}.ha-slot canvas{min-height:0}.ha-turn{min-height:2.6rem}}
+/* a phone held sideways */
+@media (max-height:560px) and (min-aspect-ratio:1/1){
+  .ps-making .g-nav{display:none}
+  .ha{gap:.4rem;padding:.4rem .5rem;grid-template-columns:minmax(0,1fr) minmax(19rem,24rem)}
+  .ha-stage .ha-ic{width:2.4rem;height:2.4rem}.ha .ha-fx{position:absolute;right:0;bottom:0;width:2.4rem;min-height:2.4rem;padding:0;justify-content:center}.ha-fx span,.ha-mix span,.ha-pages span{display:none}.ha-pill button{min-height:2rem}
+  .ha-slots{padding:.4rem .6rem 0}.ha-slot{height:2.2rem;justify-content:center}.ha-slot canvas,.ha-slot>.g-icon{display:none}
+  .ha-head{padding:.3rem .6rem .1rem}.ha .ha-random,.ha-head .ha-ic{min-height:2.3rem;height:2.3rem}.ha-tabs button{min-height:2.1rem}.ha-body{margin:.25rem .6rem 0}.ha-turn{min-height:2.6rem;padding:0 .6rem}
+  .ha-more{bottom:3.9rem;right:.5rem;max-height:calc(100% - 4.3rem);grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem;padding:.5rem}.ha .ha-name{min-height:2.6rem;height:2.6rem}
+  .ha-bar{min-height:3.1rem;padding:.2rem .4rem}.ha-bar .g-btn,.ha-bar .ha-ic{min-height:2.6rem;height:2.6rem}
+}
+@media (max-width:400px){.ha-mix span{display:none}}

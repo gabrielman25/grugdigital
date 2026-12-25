@@ -38,7 +38,7 @@ Copied on December 24, 2026: `wolf-pets.js` 1.4.0 (sha256 `d9ad5048...`), `sound
 ## The files people get
 
 - **One animal: Java 1.20.1** (`pack_format` 15). **Wolf armor, or a second animal, makes the whole pack 1.20.5** (32), the owner's rule: `NEEDS` in `data.js`. `supported_formats` ends at 34
-  (1.21.1), because after that the game looks for armor somewhere else, and later for sounds. No Bedrock.
+  (1.21.1), because later versions want the sounds another way. A pack with nothing but wolf armor from here goes up to 104: its picture is in the newer place too (`entity/equipment/wolf_body/`). No Bedrock.
 - Only tame wolves change (`wolf_tame.png` and the eight others). A pack with wolves always gets a collar picture, so the pet looks as it did on the page. Cries change for wild wolves too.
 - A pack with one tiger holds the same pictures and sounds as the one the pets chat's page made.
 - **No game files and no commercial license**: these are pictures on Minecraft's own shapes. The license switch hides in a pack of pets, and says what it is for in a mixed one.
