@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roblox skybox maker: pick a sky for your game</title>
+<meta name="description" content="Pick a finished sky or make your own: mountains, islands, sunsets, northern lights and planets. Look around in it, then save the six skybox pictures for Roblox Studio. Free, no sign-up.">
+<link rel="icon" href="/favicon.png">
+<link rel="canonical" href="https://grugdigital.com/roblox-skyboxes/">
+<meta name="theme-color" content="#EFEFEF">
+<meta property="og:site_name" content="Grug Digital">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Roblox skybox maker: make a sky for your game · Grug Digital">
+<meta property="og:description" content="Pick a finished sky or make your own: mountains, islands, sunsets, northern lights and planets. Look around in it, then save the six skybox pictures for Roblox Studio. Free, no sign-up.">
+<meta property="og:url" content="https://grugdigital.com/roblox-skyboxes/">
+<meta property="og:image" content="https://grugdigital.com/roblox-skyboxes/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A low-poly island lagoon under big clouds">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="/static/grug/site.css">
+<script src="/static/grug/grug.js" defer></script>
+<script src="/static/grug/menu.js" defer></script>
+
+<meta name="claude:search" content="Skybox Maker: an endless catalog of Roblox skies with low-poly landscapes, and a one-screen maker to change or shuffle them. Look around by dragging, pick a land and a sky, set clouds, stars, planets and light, then save the six sky pictures as PNG or ZIP and take them to Roblox Studio.">
+<style>
+:root{--ink:#1F1A17;--paper:#EFEFEF;--white:#fff;--lime:#9BE338;--lime-lo:#7FC423;--mute:#6d6661;--line:#d9d6d2;--font:'Schibsted Grotesk','Helvetica Neue',Arial,system-ui,sans-serif}
+/* everything here stays inside .sk, so the site's own bar and foot keep their looks */
+.sk,.sk *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{background:var(--paper);-webkit-text-size-adjust:100%}.sk{font:500 16px/1.4 var(--font)}body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.4 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body.making{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}body.making>nav{flex:none}body.making>footer,body.making>.foot2{display:none}
+:where(.sk) :is(button,input,textarea){font:inherit;color:inherit}:where(.sk) button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}:where(.sk) svg{width:1.15em;height:1.15em;fill:currentColor;flex:none;display:block}.sk :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;padding:0 18px;border-radius:99px;font-weight:700;background:var(--white);box-shadow:inset 0 0 0 2px var(--line);text-decoration:none;color:var(--ink);white-space:nowrap;transition:background .15s,transform .12s}.btn:hover{background:#f7f6f4}.btn:active{transform:scale(.97)}.btn.lime{background:var(--lime);box-shadow:none}.btn.lime:hover{background:#a9ec4c}.btn.ink{background:var(--ink);color:#fff;box-shadow:none}.btn.ink:hover{background:#362e29}.btn.sq{width:44px;padding:0}.btn:disabled{opacity:.38;pointer-events:none}
+/* catalog */
+.skhead{background:var(--paper);display:flex;align-items:center;gap:14px 20px;flex-wrap:wrap;padding:12px clamp(14px,3vw,32px)}
+nav.own{padding:12px clamp(14px,3vw,32px) 0}.logo{height:30px;width:auto}.skhead h1{margin:0;font-size:clamp(20px,2.4vw,28px);line-height:1.05;font-weight:900;letter-spacing:-.025em}
+#moods{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-left:auto;padding:3px}#moods::-webkit-scrollbar{display:none}.mood{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 4px;border-radius:99px;background:var(--white);font-weight:700;font-size:15px}.mood img{width:44px;height:32px;border-radius:99px;object-fit:cover;display:block}.mood[aria-pressed=true]{background:var(--ink);color:#fff}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;padding:4px clamp(14px,3vw,32px) 20px}#end{display:flex;justify-content:center;padding:4px 16px 40px}.own.small{padding:0 16px 32px;text-align:center;font-size:14px;color:var(--mute)}
+.card{position:relative;display:block;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#d6d9de;text-align:left}.card img,.card canvas{width:100%;height:100%;display:block;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1),opacity .5s}.card.wait canvas{opacity:0}.card span{position:absolute;left:10px;bottom:10px;padding:5px 12px;border-radius:99px;background:var(--white);font-weight:700;font-size:15px;line-height:1.25}@media(hover:hover){.card:hover img,.card:hover canvas{transform:scale(1.045)}}
+@media(max-width:640px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{border-radius:12px;aspect-ratio:4/3}.card span{left:6px;bottom:6px;font-size:13px;padding:3px 9px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.skhead{padding-block:10px;gap:10px}.skhead h1{flex:1 1 0}#moods{margin:0 -14px;padding-inline:14px;width:calc(100% + 28px)}#surprise{margin-left:auto}}
+/* maker: one still screen */
+#make{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 392px;overflow:hidden;background:var(--paper)}
+#stage{position:relative;overflow:hidden;touch-action:none;cursor:grab;background:#b9c3cf var(--pic,none) center/cover;outline-offset:-4px;user-select:none;-webkit-user-select:none}#stage.drag{cursor:grabbing}#view{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s}#stage.on #view{opacity:1}
+.over{position:absolute;display:flex;gap:8px;align-items:center}.over.tl{left:14px;top:14px}.over.bl{left:14px;bottom:14px}.over .btn{box-shadow:none}#name{background:var(--white);padding:6px 14px;border-radius:99px;font-weight:800;font-size:17px;cursor:default}
+#fail{display:none;position:absolute;inset:auto 0 40%;text-align:center}#fail b{background:var(--white);border-radius:14px;padding:10px 16px;display:inline-block}.failed #fail,.nogl #fail{display:block}
+#side{display:flex;flex-direction:column;background:var(--white);padding:14px;gap:12px;overflow:hidden}
+#tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:54px;border-radius:12px;font-weight:700;font-size:13px}#tabs button:hover{background:#f3f2f0}#tabs button[aria-selected=true]{background:var(--ink);color:#fff}#tabs svg{width:18px;height:18px}
+#body{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:0 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr);max-height:min(100%,560px)}.tile{position:relative;border-radius:12px;overflow:hidden;background:#e4e2df;min-height:0;aspect-ratio:auto}.tiles[data-n="6"]{max-height:200px}.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.tile::before{content:"";display:block;padding-top:62%}.tile span{position:absolute;left:5px;bottom:5px;max-width:calc(100% - 10px);background:var(--white);border-radius:99px;padding:1px 8px;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile i{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;padding-bottom:12px}.tile.is{box-shadow:0 0 0 3px var(--white),0 0 0 6px var(--lime-lo)}.tiles{padding:6px}
+.sliders{display:flex;flex-direction:column;gap:2px;flex:0 1 auto;min-height:0}.row{display:grid;grid-template-columns:118px minmax(0,1fr) 44px;align-items:center;gap:10px;min-height:32px;flex:0 1 46px;font-weight:700;font-size:15px}.row output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:none;cursor:pointer}input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--lime) var(--p),#e4e2df var(--p))}input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--lime) var(--p),#e4e2df var(--p))}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:var(--ink);border:4px solid #fff;box-shadow:0 0 0 1px var(--line)}input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:4px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.foot{display:grid;grid-template-columns:44px 44px minmax(0,1fr);gap:8px}.foot .lime{grid-column:1/-1;min-height:52px;font-size:17px}
+/* taking it along */
+#take{display:none;flex-direction:column;gap:14px;flex:1;min-height:0}.taking #take{display:flex}.taking #choose{display:none}#choose{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+#steps{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr));gap:4px;align-items:center}#steps button:not(.btn){height:44px;border-radius:12px;font-weight:700;font-size:15px}#steps [aria-selected=true]{background:var(--ink);color:#fff}
+#take section{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}#take p{margin:0;font-size:15px;line-height:1.4}#faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.face{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#dedcd8}.face img,.id img{width:100%;height:100%;display:block;object-fit:cover;opacity:0;transition:opacity .4s}img[src]{opacity:1!important}.face span{position:absolute;left:6px;bottom:6px;background:var(--white);border-radius:99px;padding:1px 9px;font-weight:800;font-size:13px}
+.turns{display:flex;align-items:center;gap:8px}.turns p{flex:1;font-size:14px!important;line-height:1.3!important}.turn{flex:none;position:relative;width:52px;height:52px;border-radius:12px;overflow:hidden;background:#dedcd8}.turn img{width:100%;height:100%;display:block;object-fit:cover;opacity:0}.turn i{position:absolute;right:3px;bottom:3px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--white);font-size:13px}.note{color:var(--mute)}
+#work{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--lime) var(--p,0%),#e4e2df var(--p,0%));visibility:hidden}.working #work{visibility:visible}.working .lime{opacity:.4;pointer-events:none}
+#ids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.id{display:grid;grid-template-columns:40px minmax(0,1fr);border-radius:10px;overflow:hidden;background:#f3f2f0;height:40px}.id input{border:0;background:none;padding:0 10px;font-size:16px;font-weight:600;width:100%}.id input::placeholder{color:#8b847e;font-size:14px}#line{width:100%;height:64px;border:2px solid var(--line);border-radius:10px;font:13px/1.35 ui-monospace,Consolas,monospace;padding:8px;resize:none}#line:not([hidden])~p{display:none}
+@media(max-width:860px),(max-aspect-ratio:1/1){#make{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) min(372px,54dvh)}#side{padding:8px 10px 10px;gap:8px}#tabs button{height:44px;font-size:12px;gap:1px}#tabs svg{width:16px;height:16px}#choose{gap:8px}.tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:4px;max-height:100%}.tiles[data-n="6"]{grid-template-columns:repeat(6,minmax(0,1fr));max-height:64px}.tile{border-radius:9px}.tile span{font-size:10.5px;padding:0 6px;left:3px;bottom:3px;max-width:calc(100% - 6px)}.tile.is{box-shadow:0 0 0 2px var(--white),0 0 0 4px var(--lime-lo)}.row{flex-basis:36px;min-height:26px;font-size:14px;grid-template-columns:104px minmax(0,1fr) 40px}input[type=range]{height:26px}#body{gap:6px}.foot{grid-template-columns:42px 42px minmax(0,1fr) minmax(0,1.3fr);gap:6px}.foot .lime{grid-column:auto;min-height:44px;font-size:15px;padding:0 8px}.foot .btn{padding-inline:6px;font-size:15px;gap:.35em}.foot .sq{width:auto}#ids{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.id{grid-template-columns:minmax(0,1fr)}.id img{display:none}.id input{padding:0 8px}.id input::placeholder{font-size:13px}#name{font-size:15px;padding:5px 12px}#take{gap:8px}#take section{gap:8px}#faces{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.face{border-radius:8px}.face span{left:3px;bottom:3px;font-size:11px;padding:0 6px}#take p{font-size:14px}.turn{width:44px;height:44px}.turns p{font-size:13px!important}.over.tl{left:10px;top:10px}.over.bl{left:10px;bottom:10px}}
+@media(max-height:480px) and (min-aspect-ratio:1/1){#make{grid-template-columns:minmax(0,1fr) min(392px,50vw);grid-template-rows:minmax(0,1fr)}#side{padding:8px;gap:6px}#choose{gap:6px}#tabs button{height:36px;flex-direction:row;font-size:0;gap:0}.tiles{grid-template-columns:repeat(5,minmax(0,1fr));max-height:100%}.row{min-height:24px;flex-basis:30px;font-size:13px}.foot{grid-template-columns:44px 44px minmax(0,1fr) minmax(0,1.3fr)}.foot .lime{grid-column:auto;min-height:44px;font-size:14px;padding:0 8px}#faces{grid-template-columns:repeat(6,minmax(0,1fr))}#take p{font-size:13px}body.making>nav{display:none}.id{height:34px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body class="g-root">
+<nav class="g-nav" aria-label="Grug Digital">
+  <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
+  <div class="g-nav-links">
+    <a class="g-btn g-btn--primary g-btn--sm" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
+    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<main id="catalog" class="sk"><div class="skhead"><h1>Pick a sky for your Roblox game</h1><button class="btn lime" id="surprise" type="button" data-i="dice">Surprise me</button><div id="moods"></div></div><div id="grid"></div><div id="end"><button class="btn" id="more" type="button" data-i="plus">More skies</button></div></main>
+<main id="make" class="sk" hidden>
+  <div id="stage" tabindex="0" role="application" aria-label="Your sky. Drag to look around"><canvas id="view"></canvas><div class="over tl"><button class="btn sq" id="home" type="button" data-i="arrow_left" aria-label="All skies" title="All skies"></button><span id="name"></span></div><div id="fail"><b>Your sky couldn't be drawn on this device.</b></div></div>
+  <div id="side">
+    <div id="choose"><div id="tabs" role="tablist"></div><div id="body"></div>
+      <div class="foot"><button class="btn sq" id="undo" type="button" data-i="arrow_uturn_up_left" aria-label="Undo" title="Undo"></button><button class="btn sq" id="again" type="button" data-i="arrows_clockwise" aria-label="New layout, same settings" title="New layout, same settings"></button><button class="btn" id="random" type="button" data-i="dice">Random</button><button class="btn lime" id="go" type="button" data-i="arrow_down_to_line">Download</button></div></div>
+    <div id="take"><div id="steps" role="tablist"><button class="btn sq" id="backto" type="button" data-i="arrow_left" aria-label="Back to your sky"></button><button role="tab" type="button">1 Save</button><button role="tab" type="button">2 Upload</button><button role="tab" type="button">3 Studio</button></div>
+      <section><div id="faces"></div><div id="work"></div><button class="btn lime" id="zip" type="button" data-i="folder_zip">Save all six as a ZIP</button><div class="turns"><button class="turn" id="turnUp" data-k="Up" type="button" aria-label="Turn the top picture"><img alt=""><i data-i="arrow_clockwise"></i></button><button class="turn" id="turnDn" data-k="Dn" type="button" aria-label="Turn the bottom picture"><img alt=""><i data-i="arrow_clockwise"></i></button><p>Nobody has tried these in Studio yet. If the top or bottom looks turned there, tap it here and save again.</p></div><button class="btn" data-next type="button">Next: upload</button></section>
+      <section hidden><p><b>Fastest, in Studio:</b> open Asset Manager, press Import and pick all six at once.</p><p><b>Or on the web:</b> upload them one by one as decals.</p><p>Roblox checks every picture before other players see it.</p><a class="btn ink" id="upload" target="_blank" rel="noopener noreferrer" data-i="arrow_up_right">Open Roblox upload</a><button class="btn" data-next type="button">Next: Studio</button></section>
+      <section hidden><p>Paste each picture's id, copy the line and run it in Studio's Command Bar.</p><div id="ids"></div><button class="btn lime" id="copy" type="button" disabled data-i="clipboard"><span>Copy the line</span></button><textarea id="line" hidden readonly aria-label="Line for the Command Bar"></textarea><p>Keep ClockTime in the day, because Roblox darkens a sky at night.</p></section>
+    </div>
+  </div>
+</main>
+<footer>
+<div class="s-col">
+    <section class="g-card s-join">
+      <h2 class="g-h2">Get new packs and tools first</h2>
+      <div class="s-row">
+        <a class="g-btn g-btn--primary" data-g-accent="blue" href="https://discord.gg/3ENePvNGJy" rel="noopener"><i data-g-icon="speech_bubble"></i>Join the Discord</a>
+        <a class="g-btn g-btn--primary" data-g-accent="orange" href="https://polysw.itch.io/" rel="noopener"><i data-g-icon="heart"></i>Follow on itch.io</a>
+      </div>
+    </section>
+</div>
+<div class="g-footer">
+  <span class="g-brandmark" aria-hidden="true"></span>
+  <p class="g-footer-small">© 2026 Grug Digital. Not sponsored or endorsed by Roblox Corporation.</p>
+  <div class="g-footer-cols">
+    <ul>
+      <li><a href="/asset-studio/">Asset studio</a></li>
+      <li><a href="/pack-shack/">Pack Shack</a></li>
+      <li><a href="/packs/">Packs</a></li>
+      <li><a href="/mcskins/">Minecraft skins</a></li>
+      <li><a href="/mcskins/#/servers">Minecraft servers</a></li>
+      <li><a href="/mcskins/#/capes">Minecraft capes</a></li>
+      <li><a href="/gold/">Grug Gold</a></li>
+      <li><a href="/wallet/">Wallet</a></li>
+    </ul>
+    <ul>
+      <li><a href="/toolbox/">Tools</a></li>
+      <li><a href="/roblox-to-minecraft/">Roblox to Minecraft skin converter</a></li>
+      <li><a href="/studio/">Character Studio</a></li>
+      <li><a href="/restaurants/">For restaurants</a></li>
+    </ul>
+    <ul>
+      <li><a href="https://discord.gg/3ENePvNGJy" rel="noopener">Discord</a></li>
+      <li><a href="https://polysw.itch.io/" rel="noopener">itch.io</a></li>
+      <li><a href="https://www.youtube.com/@PolySwitchOfficial" rel="noopener">YouTube</a></li>
+    </ul>
+    <ul>
+      <li><a href="/directory/">Site directory</a></li>
+      <li><a href="/history/">Site history</a></li>
+      <li><a href="/support.html">Help</a></li>
+      <li><a href="/privacy.html">Privacy</a></li>
+      <li><a href="/terms.html">Terms</a></li>
+    </ul>
+  </div>
+</div>
+</footer>
+
+<script>window.SKY_PICS=72;window.SKY_AT="/roblox-skyboxes/"</script><script src="/roblox-skyboxes/app.js"></script></body></html>

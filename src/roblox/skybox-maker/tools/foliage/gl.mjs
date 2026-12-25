@@ -1,0 +1,5 @@
+import './canvas.mjs'; import * as THREE from 'three'; import createGL from 'gl'; import fs from 'node:fs'; import { png } from '../../src/core/png.js';
+globalThis.WebGL2RenderingContext ??= createGL.WebGL2RenderingContext; globalThis.self ??= globalThis; globalThis.requestAnimationFrame ??= f => setTimeout(f, 0);
+export function renderer(w = 1280, h = 720) { const gl = createGL(w, h, { antialias: true, alpha: true, preserveDrawingBuffer: true, stencil: true }, { contextType: 'webgl2', backend: 'swiftshader' }), canvas = { width: w, height: h, style: {}, addEventListener() { }, removeEventListener() { }, getContext: () => gl }, r = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true }); r.setSize(w, h, false); return { r, gl }; }
+export const save = (f, px, w, h, ch = 4) => fs.writeFileSync(f, png(px, w, h, ch, 5));
+export const args = () => { const o = { _: [] }; for (const a of process.argv.slice(2)) { const m = a.match(/^--([^=]+)(?:=(.*))?$/); if (m) o[m[1]] = m[2] ?? true; else o._.push(a); } return o; };

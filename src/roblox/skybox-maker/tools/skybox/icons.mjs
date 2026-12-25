@@ -1,0 +1,3 @@
+// node tools/skybox/icons.mjs <brand kit icons folder>   Takes the icons the page uses out of the Grug Digital brand kit
+import fs from 'node:fs'; const D = process.argv[2], N = 'arrow_down_to_line arrow_clockwise plus dice arrow_left arrow_uturn_up_left arrows_clockwise arrow_right folder_zip arrow_up_right clipboard floor_plane cloud triangle_wave stars orbit sun cross'.split(' ');
+fs.writeFileSync('src/skybox/app/icons.js', '// From the Grug Digital brand kit\nexport const ICONS = ' + JSON.stringify(Object.fromEntries(N.map(n => [n, fs.readFileSync(`${D}/${n}.svg`, 'utf8').replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<metadata>[\s\S]*?<\/metadata>/g, '').replace(/<\/svg>[\s\S]*$/, '').trim()])), null, 1) + ';\n');
