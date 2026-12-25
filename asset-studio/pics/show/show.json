@@ -1,0 +1,152 @@
+[
+ {
+  "kind": "landcove",
+  "seed": "rf",
+  "lay": 0,
+  "sky": "day"
+ },
+ {
+  "kind": "landhollow",
+  "seed": "r3",
+  "lay": 0,
+  "sky": "night"
+ },
+ {
+  "kind": "roomlivingroom",
+  "seed": "r0",
+  "lay": 0,
+  "sky": "sunset"
+ },
+ {
+  "kind": "landcanyon",
+  "seed": "r4",
+  "lay": 0,
+  "sky": "sunset"
+ },
+ {
+  "kind": "roomgameroom",
+  "seed": "r8",
+  "lay": 0,
+  "sky": "night"
+ },
+ {
+  "kind": "landlava",
+  "seed": "r4",
+  "lay": 0,
+  "sky": "night"
+ },
+ {
+  "kind": "roomtreasureroom",
+  "seed": "rb",
+  "lay": 0,
+  "sky": "night"
+ },
+ {
+  "kind": "landsnow",
+  "seed": "re",
+  "lay": 0,
+  "sky": "day"
+ },
+ {
+  "kind": "roomkitchen",
+  "seed": "r2",
+  "lay": 0,
+  "sky": "day"
+ },
+ {
+  "kind": "landcave",
+  "seed": "re",
+  "lay": 0,
+  "sky": "sunset"
+ },
+ {
+  "kind": "roomlaundromat",
+  "seed": "r4",
+  "lay": 0,
+  "sky": "night"
+ },
+ {
+  "kind": "landforest",
+  "seed": "rh",
+  "lay": 0,
+  "sky": "sunset"
+ },
+ {
+  "kind": "landdesert",
+  "seed": "r8",
+  "lay": 0,
+  "sky": "sunset"
+ },
+ {
+  "kind": "roomreadingroom",
+  "seed": "r0",
+  "lay": 0,
+  "sky": "night"
+ },
+ {
+  "kind": "landriver",
+  "seed": "r3",
+  "lay": 0,
+  "sky": "day"
+ },
+ {
+  "kind": "roomcornershop",
+  "seed": "r0",
+  "lay": 0,
+  "sky": "night"
+ },
+ {
+  "kind": "landhillside",
+  "seed": "r3",
+  "lay": 0,
+  "sky": "sunset"
+ },
+ {
+  "kind": "roomgallery",
+  "seed": "r5",
+  "lay": 0,
+  "sky": "sunset"
+ },
+ {
+  "kind": "landquarry",
+  "seed": "ra",
+  "lay": 0,
+  "sky": "sunset"
+ },
+ {
+  "kind": "roomrepairshop",
+  "seed": "rb",
+  "lay": 0,
+  "sky": "sunset"
+ },
+ {
+  "kind": "roombathroom",
+  "seed": "r7",
+  "lay": 0,
+  "sky": "night"
+ },
+ {
+  "kind": "roompostoffice",
+  "seed": "r4",
+  "lay": 0,
+  "sky": "day"
+ },
+ {
+  "kind": "roompawnshop",
+  "seed": "r7",
+  "lay": 0,
+  "sky": "night"
+ },
+ {
+  "kind": "roomoffice",
+  "seed": "r5",
+  "lay": 0,
+  "sky": "day"
+ },
+ {
+  "kind": "roomshowroom",
+  "seed": "rb",
+  "lay": 0,
+  "sky": "day"
+ }
+]

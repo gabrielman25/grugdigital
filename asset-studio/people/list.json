@@ -1,0 +1,354 @@
+[
+ {
+  "id": "nora",
+  "name": "Nora",
+  "section": "Humans",
+  "kind": "humaneveryday",
+  "role": "smart",
+  "picture": "nora.webp"
+ },
+ {
+  "id": "walter",
+  "name": "Walter",
+  "section": "Humans",
+  "kind": "humaneveryday",
+  "role": "smart",
+  "picture": "walter.webp"
+ },
+ {
+  "id": "gorrak",
+  "name": "Gorrak",
+  "section": "Fantasy people",
+  "kind": "orc",
+  "role": "soldier",
+  "picture": "gorrak.webp"
+ },
+ {
+  "id": "elowen",
+  "name": "Elowen",
+  "section": "Fantasy people",
+  "kind": "elf",
+  "role": "ranger",
+  "picture": "elowen.webp"
+ },
+ {
+  "id": "zaria",
+  "name": "Zaria",
+  "section": "Fantasy people",
+  "kind": "devil",
+  "role": "noble",
+  "picture": "zaria.webp"
+ },
+ {
+  "id": "pim",
+  "name": "Pim",
+  "section": "Fantasy people",
+  "kind": "goblin",
+  "role": "tinkerer",
+  "picture": "pim.webp"
+ },
+ {
+  "id": "maya",
+  "name": "Maya",
+  "section": "Humans",
+  "kind": "humaneveryday",
+  "role": "everyday",
+  "picture": "maya.webp"
+ },
+ {
+  "id": "theo",
+  "name": "Theo",
+  "section": "Humans",
+  "kind": "humaneveryday",
+  "role": "everyday",
+  "picture": "theo.webp"
+ },
+ {
+  "id": "june",
+  "name": "June",
+  "section": "Humans",
+  "kind": "humaneveryday",
+  "role": "everyday",
+  "picture": "june.webp"
+ },
+ {
+  "id": "marco",
+  "name": "Marco",
+  "section": "Humans",
+  "kind": "humaneveryday",
+  "role": "summer",
+  "picture": "marco.webp"
+ },
+ {
+  "id": "priya",
+  "name": "Priya",
+  "section": "Humans",
+  "kind": "humaneveryday",
+  "role": "evening",
+  "picture": "priya.webp"
+ },
+ {
+  "id": "otis",
+  "name": "Otis",
+  "section": "Humans",
+  "kind": "humaneveryday",
+  "role": "work",
+  "picture": "otis.webp"
+ },
+ {
+  "id": "ingrid",
+  "name": "Ingrid",
+  "section": "Humans",
+  "kind": "humaneveryday",
+  "role": "winter",
+  "picture": "ingrid.webp"
+ },
+ {
+  "id": "kenji",
+  "name": "Kenji",
+  "section": "Humans",
+  "kind": "humaneveryday",
+  "role": "everyday",
+  "picture": "kenji.webp"
+ },
+ {
+  "id": "sofia",
+  "name": "Sofia",
+  "section": "Humans",
+  "kind": "humaneveryday",
+  "role": "sporty",
+  "picture": "sofia.webp"
+ },
+ {
+  "id": "dev",
+  "name": "Dev",
+  "section": "Humans",
+  "kind": "humaneveryday",
+  "role": "smart",
+  "picture": "dev.webp"
+ },
+ {
+  "id": "rosa",
+  "name": "Rosa",
+  "section": "Humans",
+  "kind": "humaneveryday",
+  "role": "everyday",
+  "picture": "rosa.webp"
+ },
+ {
+  "id": "finn",
+  "name": "Finn",
+  "section": "Humans",
+  "kind": "humaneveryday",
+  "role": "everyday",
+  "picture": "finn.webp"
+ },
+ {
+  "id": "amara",
+  "name": "Amara",
+  "section": "Humans",
+  "kind": "humaneveryday",
+  "role": "everyday",
+  "picture": "amara.webp"
+ },
+ {
+  "id": "hugo",
+  "name": "Hugo",
+  "section": "Humans",
+  "kind": "humaneveryday",
+  "role": "everyday",
+  "picture": "hugo.webp"
+ },
+ {
+  "id": "lena",
+  "name": "Lena",
+  "section": "Humans",
+  "kind": "humaneveryday",
+  "role": "everyday",
+  "picture": "lena.webp"
+ },
+ {
+  "id": "ravi",
+  "name": "Ravi",
+  "section": "Humans",
+  "kind": "humaneveryday",
+  "role": "everyday",
+  "picture": "ravi.webp"
+ },
+ {
+  "id": "edda",
+  "name": "Edda",
+  "section": "Humans",
+  "kind": "humanmedieval",
+  "role": "villager",
+  "picture": "edda.webp"
+ },
+ {
+  "id": "anselm",
+  "name": "Anselm",
+  "section": "Humans",
+  "kind": "humanmedieval",
+  "role": "monk",
+  "picture": "anselm.webp"
+ },
+ {
+  "id": "roland",
+  "name": "Roland",
+  "section": "Humans",
+  "kind": "humanmedieval",
+  "role": "knight",
+  "picture": "roland.webp"
+ },
+ {
+  "id": "isolde",
+  "name": "Isolde",
+  "section": "Humans",
+  "kind": "humanmedieval",
+  "role": "noble",
+  "picture": "isolde.webp"
+ },
+ {
+  "id": "hild",
+  "name": "Hild",
+  "section": "Humans",
+  "kind": "humanmedieval",
+  "role": "soldier",
+  "picture": "hild.webp"
+ },
+ {
+  "id": "tomas",
+  "name": "Tomas",
+  "section": "Humans",
+  "kind": "humanmedieval",
+  "role": "archer",
+  "picture": "tomas.webp"
+ },
+ {
+  "id": "thalion",
+  "name": "Thalion",
+  "section": "Fantasy people",
+  "kind": "elf",
+  "role": "noble",
+  "picture": "thalion.webp"
+ },
+ {
+  "id": "syl",
+  "name": "Syl",
+  "section": "Fantasy people",
+  "kind": "elf",
+  "role": "wanderer",
+  "picture": "syl.webp"
+ },
+ {
+  "id": "faelar",
+  "name": "Faelar",
+  "section": "Fantasy people",
+  "kind": "elf",
+  "role": "archer",
+  "picture": "faelar.webp"
+ },
+ {
+  "id": "ilyana",
+  "name": "Ilyana",
+  "section": "Fantasy people",
+  "kind": "elf",
+  "role": "noble",
+  "picture": "ilyana.webp"
+ },
+ {
+  "id": "corin",
+  "name": "Corin",
+  "section": "Fantasy people",
+  "kind": "elf",
+  "role": "soldier",
+  "picture": "corin.webp"
+ },
+ {
+  "id": "nix",
+  "name": "Nix",
+  "section": "Fantasy people",
+  "kind": "goblin",
+  "role": "tinkerer",
+  "picture": "nix.webp"
+ },
+ {
+  "id": "odo",
+  "name": "Odo",
+  "section": "Fantasy people",
+  "kind": "goblin",
+  "role": "trader",
+  "picture": "odo.webp"
+ },
+ {
+  "id": "tansy",
+  "name": "Tansy",
+  "section": "Fantasy people",
+  "kind": "goblin",
+  "role": "scout",
+  "picture": "tansy.webp"
+ },
+ {
+  "id": "bram",
+  "name": "Bram",
+  "section": "Fantasy people",
+  "kind": "goblin",
+  "role": "soldier",
+  "picture": "bram.webp"
+ },
+ {
+  "id": "morga",
+  "name": "Morga",
+  "section": "Fantasy people",
+  "kind": "orc",
+  "role": "soldier",
+  "picture": "morga.webp"
+ },
+ {
+  "id": "durn",
+  "name": "Durn",
+  "section": "Fantasy people",
+  "kind": "orc",
+  "role": "smith",
+  "picture": "durn.webp"
+ },
+ {
+  "id": "shula",
+  "name": "Shula",
+  "section": "Fantasy people",
+  "kind": "orc",
+  "role": "noble",
+  "picture": "shula.webp"
+ },
+ {
+  "id": "karg",
+  "name": "Karg",
+  "section": "Fantasy people",
+  "kind": "orc",
+  "role": "soldier",
+  "picture": "karg.webp"
+ },
+ {
+  "id": "malik",
+  "name": "Malik",
+  "section": "Fantasy people",
+  "kind": "devil",
+  "role": "noble",
+  "picture": "malik.webp"
+ },
+ {
+  "id": "vesper",
+  "name": "Vesper",
+  "section": "Fantasy people",
+  "kind": "devil",
+  "role": "wanderer",
+  "picture": "vesper.webp"
+ },
+ {
+  "id": "ash",
+  "name": "Ash",
+  "section": "Fantasy people",
+  "kind": "devil",
+  "role": "monk",
+  "picture": "ash.webp"
+ }
+]
