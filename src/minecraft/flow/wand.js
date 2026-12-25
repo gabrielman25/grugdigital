@@ -17,6 +17,6 @@ export function wands(host) {
     };
   };
   const low = T => [btn('g-btn g-btn--primary tm-swing', () => host.swing(), { 'data-f': 'swing' }, icon('hand'), 'Use it'), pill('View', 'tm-views', [['body', 'Player', 'person_body'], ['hand', 'First person', 'eye']].map(([m, name, i]) => btn('', () => { view = m; T.draw(); host.hold(m); }, { ...on(view === m), 'data-f': 'view' + m }, icon(i), name)))];
-  return thing(host, { cls: 'is-wand', key: 'grug.flow.wand.v1', slot: 'wands/' + KEY, src: '/static/pack-shack/wands/', field: 'wand', yaw: -30, turn: -125, clean, ready, rolled, sig, nameOf, settings, styles: Object.keys(STYLES), kinds: FAMILIES, kindOf: id => HEADS_OF[STYLES[id].params.head].family, first: Object.keys(STYLES)[0],
+  return thing(host, { cls: 'is-wand', key: 'grug.flow.wand.v1', slot: 'wands/' + KEY, src: '/static/pack-shack/wands/', field: 'wand', yaw: -30, turn: -125, clean, ready, rolled, sig, nameOf, settings, styles: Object.keys(STYLES), kinds: FAMILIES, kin: p => HEADS_OF[p.head].family, kindOf: id => HEADS_OF[STYLES[id].params.head].family, first: Object.keys(STYLES)[0],
     of: { ...OF, fire: { ...OF.fire, name: 'Color' } }, said: (id, k) => id === 'fire' ? k === 'fire' ? 'Orange' : FIRES[k]?.name || 'Your own' : k === 'none' ? 'None' : label(id, k), tint: (id, v) => id === 'fire' ? css(fireRamp(v).five[1]) : css(mat(MADE[id] || id, v).C[5]), values: id => OF[id].list, same: (a, b) => a.head === b.head, tabs, low, open: () => { view = 'body'; host.hold('body'); } });
 }

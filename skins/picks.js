@@ -1,6 +1,6 @@
 /* The picks (the owner's call, December 24, 2026: no questions, count what people choose instead). A second, separate note for the converter
    (/skins/), next to the visit note (visit.js) and never tied to it: arms and size, the head's parts, what they said yes to when the character asked, what they made of
-   it (the wolf, its armor, the cat, the horse, its armor, the tool, the shield, the armor, the headpiece, the flint and steel), how far they got and what they downloaded. Nothing about paintings. No Roblox name, no device tag, no picture, no address: `id` is made here for this one page view, is kept nowhere,
+   it (the wolf, its armor, the cat, the horse, its armor, the tool, the shield, the armor, the headpiece, the flint and steel, the gun or bow), how far they got and what they downloaded. Nothing about paintings. No Roblox name, no device tag, no picture, no address: `id` is made here for this one page view, is kept nowhere,
    and only lets a later note of the same view replace the earlier one.
 
    The page never waits for this file. index.html and kit/kit.js push what happens onto window.GrugPicks, a plain list; this file is fetched well
@@ -16,7 +16,7 @@
    browser driven by a program. What the note holds: src/discord/README.md. The server checks shapes, not lists, so a new hat needs no change there. */
 (function(){
 'use strict';
-var N={made:0,look:null,how:{},steps:[],next:{},want:{},tools:[],dl:{}},things=null,PARTS=['hair','color','eyes','mouth','hat','glasses','neck','brows','nose','beard','mark','makeup','ears','pack'],ORDER=['pet','wolf-armor','cat','horse','horse-armor','sword','shield','armor','headpiece','flint-and-steel','finish'],AT={plate:'wolf-armor',barding:'horse-armor',wand:'flint-and-steel'},   // AT: parts with another name in the page
+var N={made:0,look:null,how:{},steps:[],next:{},want:{},tools:[],dl:{}},things=null,PARTS=['hair','color','eyes','mouth','hat','glasses','neck','brows','nose','beard','mark','makeup','ears','pack'],ORDER=['pet','wolf-armor','cat','horse','horse-armor','sword','shield','armor','headpiece','flint-and-steel','guns-and-bows','finish'],AT={bow:'guns-and-bows',plate:'wolf-armor',barding:'horse-armor',wand:'flint-and-steel'},   // AT: parts with another name in the page
  
   id='',part=0,last='';
 try{id=[].map.call(crypto.getRandomValues(new Uint8Array(4)),function(b){return(b+256).toString(16).slice(1);}).join('');}catch(e){}
@@ -76,7 +76,8 @@ var KIND={
     var L=a.params.look,o={design:own(a.params.seed),px:a.params.density===16?16:8,replaces:K.slice(0,8).map(function(k){return low(k.slice(6));}),how:how('armor')};
     ['helmet','chest','color','emblem'].forEach(function(x){o[x]=low(L[x]);});o.material=low(L.stuff);if(t){o.trim=own(P[t].params.seed);o.trimat=low(t.slice(6));}return o;},
   headpiece:function(P){var h=P['headpieces/carved_pumpkin'];if(!h)return null;var L=h.params.look,o={design:/^[a-z]/.test(h.params.seed)?low(h.params.seed):'own',shape:low(L.form),px:h.params.density===16?16:8,how:how('headpiece')};if(L.emblem!=='none')o.emblem=low(L.emblem);return o;},
-  'flint-and-steel':function(P){var h=P['wands/flint_and_steel'];if(!h)return null;var L=h.params.look;return{design:/^[a-z]/.test(h.params.seed)?low(h.params.seed):'own',shape:low(L.head),fire:/^#/.test(L.fire)?'own':low(L.fire),px:h.params.density===16?16:8,how:how('flint-and-steel')};}
+  'flint-and-steel':function(P){var h=P['wands/flint_and_steel'];if(!h)return null;var L=h.params.look;return{design:/^[a-z]/.test(h.params.seed)?low(h.params.seed):'own',shape:low(L.head),fire:/^#/.test(L.fire)?'own':low(L.fire),px:h.params.density===16?16:8,how:how('flint-and-steel')};},
+  'guns-and-bows':function(P){var K=['weapons/bow','weapons/crossbow'].filter(function(k){return P[k]&&P[k].params&&P[k].params.look;});if(!K.length)return null;var h=P[K[0]].params;return{design:/^[a-z]/.test(h.seed)?low(h.seed):'own',shape:low(h.look.form),px:h.density===16?16:8,replaces:K.map(function(k){return low(k.slice(8));}),how:how('guns-and-bows')};}
 };
 function note(){
   var P={},o={id:id,part:part+1,from:window.GrugVisit&&GrugVisit.v.came==='itch'?'itch':'other',device:window.matchMedia&&matchMedia('(pointer: coarse)').matches?'phone':'desktop',skins:Math.min(99,N.made),steps:(N.made?['skin']:[]).concat(N.steps),want:N.want,dl:N.dl},L=N.look,far=-1;
