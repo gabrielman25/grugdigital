@@ -9,6 +9,7 @@ body.is-off #k-view.glide{transition:translate .85s cubic-bezier(.45,.05,.15,1),
 #k-view>canvas{--e:linear-gradient(90deg,transparent,#000 1.5rem calc(100% - 1.5rem),transparent),linear-gradient(transparent,#000 1rem calc(100% - 1.5rem),transparent);display:block;width:100%;height:100%;touch-action:none;cursor:grab;-webkit-mask:var(--e);mask:var(--e);-webkit-mask-composite:source-in;mask-composite:intersect}   /* nothing in it ends in a hard line */
 #k-view.is-hand>canvas{--e:linear-gradient(90deg,transparent,#000 7rem),linear-gradient(transparent,#000 1rem calc(100% - 1.5rem),transparent)}   /* looking about in first person, the land may reach the left edge */
 #k-view.is-flat>canvas:not(#k-flat){display:none}#k-view>#k-flat{object-fit:contain;padding:12% 8%;box-sizing:border-box;-webkit-mask:none;mask:none;image-rendering:pixelated;cursor:default}
+@media (max-width:760px),(max-height:34rem){body[data-part=shield] #k-view>#k-flat{padding:3.5rem 5rem 4.5rem}body:has(#p-sword .tm-stage.is-flat) #k-view>.tm-gl{object-fit:contain;padding:3.2rem 1rem 4.4rem 5rem;box-sizing:border-box}}   /* clear of the buttons over it */
 /* in the land the picture never moves on its own: the character stands there already, and one drawing of it takes the other's place (src/minecraft/terrain/stand.js) */
 html.landed #k-view{translate:none;transition:opacity .18s}html.landed body:not(.is-off) #k-view{visibility:hidden}
 html.riding #k-view{opacity:0;transition:none}html.riding.swap #k-view{opacity:1;transition:opacity .18s}

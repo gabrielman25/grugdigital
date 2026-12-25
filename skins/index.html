@@ -609,7 +609,7 @@ try{
   var vc=document.createElement('canvas');$('skin').appendChild(vc);$('skin').classList.add('is-3d');
   view=new skinview3d.SkinViewer({canvas:vc,width:400,height:500});view.fov=28;view.camera.zoom=1.63/OVER;SKIN.view=view;view.home={d:133,e:.087,side:function(){return view.playerWrapper.rotation.y-FACE;},go:function(){pose(this.side());}};pose(0);   // the same eye as the player's in the other parts (CAMERA in src/minecraft/tool-maker/page/viewer.js), only nearer
   view.controls.enablePan=false;view.controls.zoomSpeed=2.4;view.controls.minDistance=45;view.controls.maxDistance=205;view.controls.minPolarAngle=.35;view.controls.maxPolarAngle=1.62;view.controls.enabled=false;view.autoRotateSpeed=.6;
-}catch(e){view=null;}
+}catch(e){view=SKIN.view=null;$('skin').classList.remove('is-3d');}   // no 3D graphics: solid() fills the plain box
 // where the camera belongs: az: from which side, the character's middle at eye level or a little under
 function pose(az){var c=view.camera,d=view.home.d,e=view.home.e;view.controls.target.set(0,0,0);c.position.set(Math.sin(az)*Math.cos(e)*d,Math.sin(e)*d,Math.cos(az)*Math.cos(e)*d);c.lookAt(view.controls.target);c.updateProjectionMatrix();c.updateMatrixWorld();SKIN.turn++;}
 function free(){view.controls.enabled=B.dataset.step!=='start';view.autoRotate=B.dataset.step==='start'&&!CALM;}
