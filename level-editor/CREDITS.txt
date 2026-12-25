@@ -32,3 +32,4 @@ For a list of contributors to the Freedoom project, see the file
 CREDITS.
 
 Font: Schibsted Grotesk, SIL Open Font License 1.1 (https://openfontlicense.org).
+Inside the surface generator: three.js, Copyright 2010-2023 Three.js Authors, MIT License (https://github.com/mrdoob/three.js/blob/r149/LICENSE).
