@@ -17,14 +17,14 @@ NOTICE = 'Not an official Minecraft product: not approved by or associated with 
 
 # id: (title, description). Minecraft's usage rules: its name says what a thing is for, it is never the name itself.
 WORDS = {
-    'front': ('Pack Shack: make your own resource pack for Minecraft', 'Make a resource pack for Minecraft in your browser. Make swords, tools, shields, armor, 3D headpieces, flint and steel, paintings, pets, wolf armor and horse armor, change them in 3D and download one free pack for Java.'),
+    'front': ('Pack Shack: make your own resource pack for Minecraft', 'Make a resource pack for Minecraft in your browser. Make swords, tools, shields, armor, 3D headpieces, flint and steel, paintings, shulker boxes, pets, wolf armor and horse armor, change them in 3D and download one free pack for Java.'),
     'held': ('Sword and tool makers for Minecraft packs', 'Make your own swords, pickaxes, axes, shovels, maces and hoes for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'shield': ('Shield makers for Minecraft packs', 'Make your own shield for a Minecraft resource pack, then add it to your pack. Free, in your browser.'),
     'wand': ('Flint and steel makers for Minecraft packs', 'Make your own flint and steel for a Minecraft resource pack, then add it to your pack. Free, in your browser.'),
     'worn': ('Armor and carved pumpkin makers for Minecraft packs', 'Make your own armor and carved pumpkin view for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'headpiece': ('Headpiece makers for Minecraft packs', 'Make your own 3D headpiece for a Minecraft resource pack, then add it to your pack. Free, in your browser.'),
     'animals': ('Pet, wolf armor and horse armor makers for Minecraft packs', 'Turn your pet wolf into a tiger, a red panda or 24 other animals, make cats, wolf armor and horse armor, and add them to your own Minecraft resource pack. Free, in your browser.'),
-    'home': ('Painting makers for Minecraft packs', 'Make your own paintings for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
+    'home': ('Painting and shulker box makers for Minecraft packs', 'Make your own paintings and shulker boxes for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'sound': ('Music disc and game sound makers for Minecraft packs', 'Make your own music discs and game sounds for a Minecraft resource pack, then add them to your pack. Free, in your browser.'),
     'tools': ('Custom sword and tool maker for Minecraft', 'Make a custom sword, pickaxe, axe, shovel, mace or hoe for Minecraft Java 1.20.1. Pick one of 76 designs, change it in 3D and add it to your own free resource pack.'),
     'shields': ('Custom shield maker for Minecraft', 'Make a custom shield for Minecraft Java: classic, police and SWAT, or road signs and scrap. Pick a finished one, change it in 3D, see it on your own skin and add it to your own free resource pack.'),
@@ -39,7 +39,7 @@ WORDS = {
     'horse-armor': ('Custom horse armor maker for Minecraft', 'Make custom leather, iron, gold and diamond horse armor for Minecraft Java: knights, dragons, samurai, robots, leaves, lava and more, in 20 colors. Pick a finished one, change it in 3D and add it to your own free resource pack.'),
     'paintings': ('Custom painting maker for Minecraft', 'Put your own pictures on the paintings in Minecraft Java. Upload one or pick a landscape, a portrait or a still life, choose the size, make a frame, see it on a wall and add it to your own free resource pack.'),
     'beds': ('Custom bed maker for Minecraft', 'Make custom beds for Minecraft and add them to your own resource pack. Free, in your browser.'),
-    'shulkers': ('Custom shulker box maker for Minecraft', 'Make custom shulker boxes for Minecraft and add them to your own resource pack. Free, in your browser.'),
+    'shulkers': ('Custom shulker box maker for Minecraft', 'Make custom shulker boxes for Minecraft Java: treasure chests, barrels, crates, suitcases, radios, cakes, presents and more. Pick one of 800, change it in 3D with its lid open, give each color its own and add them to your own free resource pack.'),
     'discs': ('Custom music disc maker for Minecraft', 'Put your own music on discs for Minecraft and add them to your own resource pack. Free, in your browser.'),
     'sounds': ('Custom game sound maker for Minecraft', 'Change door, chest, rain and footstep sounds in Minecraft with your own resource pack. Free, in your browser.'),
 }
@@ -214,9 +214,9 @@ VIEWS = {'pets': [('pets', 'Wolf pets'), ('cats', 'Cats')], 'armor': [('armor', 
 
 
 DOTS = {'red': '#d3202c', 'orange': '#f07a1c', 'yellow': '#f8cf30', 'green': '#3fa34a', 'teal': '#25b3a6', 'blue': '#2f62e0', 'purple': '#7a35d8', 'pink': '#ff7fbd', 'brown': '#83502b', 'white': '#f8f8f6', 'gray': '#8c8f94', 'black': '#232124'}   # the asset studio's
-STYLES = {'tools': 'Styles', 'shields': 'Styles', 'armor': 'Materials', 'wands': 'Handles', 'headpieces': 'Made of', 'paintings': 'Themes'}   # the second filter's name. The others': Patterns
+STYLES = {'tools': 'Styles', 'shields': 'Styles', 'armor': 'Materials', 'wands': 'Handles', 'headpieces': 'Made of', 'paintings': 'Themes', 'shulkers': 'Made of'}   # the second filter's name. The others': Patterns
 SORTS = [('', 'Featured'), ('az', 'A to Z'), ('color', 'Color')]
-SEARCH = {'tools': 'Search for tools or tags', 'shields': 'Search for shields or tags', 'pets': 'Search for animals or tags', 'wolf-armor': 'Search for armor or tags', 'horse-armor': 'Search for horse armor or tags', 'armor': 'Search for armor or tags', 'wands': 'Search for flint and steel', 'headpieces': 'Search for headpieces or tags', 'paintings': 'Search for paintings or tags'}
+SEARCH = {'tools': 'Search for tools or tags', 'shields': 'Search for shields or tags', 'pets': 'Search for animals or tags', 'wolf-armor': 'Search for armor or tags', 'horse-armor': 'Search for horse armor or tags', 'armor': 'Search for armor or tags', 'wands': 'Search for flint and steel', 'headpieces': 'Search for headpieces or tags', 'paintings': 'Search for paintings or tags', 'shulkers': 'Search for shulker boxes or tags'}
 KIT = open(os.path.join(ROOT, 'src/brand/GrugDigital-BrandKit-v3.html'), encoding='utf-8').read()
 
 
@@ -228,7 +228,7 @@ def svg(n):
 # The card colors and the rule that hands them out are the asset studio's (asset-studio/studio.js, bold()), so both stores look alike. catalog.js has the same rule for a filtered list
 CARDS = ['#9BE338', '#FFC833', '#4FD8C4', '#FF8FC2', '#2F4BE0', '#6C00FF', '#EF5023', '#2C7D46', '#F4E6C8', '#BFD9F2']
 HELD = ('tools', 'shields')   # the lists whose things somebody holds, a picture of its own in the card's color
-FRESH = {'pets': 'pets', 'armor': 'armor', 'trims': 'armor', 'wands': 'wands', 'headpieces': 'headpieces', 'horse-armor': 'horse-armor'}   # the lists without an end: after the finished ones, the maker's fresh.js makes new ones for as long as somebody scrolls (catalog.js)
+FRESH = {'pets': 'pets', 'armor': 'armor', 'trims': 'armor', 'wands': 'wands', 'headpieces': 'headpieces', 'horse-armor': 'horse-armor', 'shulkers': 'shulkers'}   # the lists without an end: after the finished ones, the maker's fresh.js makes new ones for as long as somebody scrolls (catalog.js)
 WHO = dict(zip(CARDS, ['#3FA02A', '#F28A1C', '#1B94A6', '#D8408E', '#8CA0FF', '#B388FF', '#FFB04D', '#86C95B', '#DDA668', '#6D9EE0']))   # the one color of whoever holds the tool, on each of them (the same in catalog.js)
 
 # some cards stand in a landscape (the owner's call, December 24, 2026): { list: { id: [place, its average color] } }, the picture is static/pack-shack/land/<list>/<id>.webp. And whoever holds the thing there
@@ -419,7 +419,7 @@ def forward(p):
 """
 
 
-OWN_SCREEN = ('shields', 'armor', 'wands', 'headpieces', 'paintings', 'horse-armor')   # a maker's page never scrolls: still.js and still.css see to that, unless the maker brings a one-screen layout of its own
+OWN_SCREEN = ('shields', 'armor', 'wands', 'headpieces', 'paintings', 'horse-armor', 'shulkers')   # a maker's page never scrolls: still.js and still.css see to that, unless the maker brings a one-screen layout of its own
 
 
 def write():
