@@ -44,6 +44,14 @@ var PET_SLOT = function (id, ids) {
     cats: { t: ['cat'], by: 'All eleven coats' }, cries: { t: ['cries'], by: 'Wolf sounds' }, cries_cat: { t: ['cries'], by: 'Cat sounds' } }[id] || null;
 };
 
+var PAINTING_SLOT = function (id) {   // the game's paintings, by size. The same list is in src/minecraft/painting-maker/gen/canvases.js
+  var size = { '1 x 1': 'kebab aztec alban aztec2 bomb plant wasteland', '1 x 2': 'wanderer graham', '2 x 1': 'pool courbet sea sunset creebet', '2 x 2': 'match bust stage void skull_and_roses wither', '4 x 2': 'fighters', '4 x 3': 'skeleton donkey_kong', '4 x 4': 'pointer pigscene burning_skull' };
+  var known = { alban: 'Albanian', aztec2: 'Aztec 2', bomb: 'Target', sea: 'Seaside', skull_and_roses: 'Roses', skeleton: 'Mortal Coil', donkey_kong: 'Kong', burning_skull: 'Skull' };
+  if (id === 'back') return { t: ['back'], by: 'Every painting' };
+  for (var s in size) if (size[s].split(' ').indexOf(id) >= 0) return { t: ['painting'], by: (known[id] || id.charAt(0).toUpperCase() + id.slice(1)) + ' painting, ' + s };
+  return null;
+};
+
 /* pic: [file in static/pack-shack/pics/, width, height, what it shows]: real models, made by src/minecraft/pictures/. A maker or
    category without one gets its icon. A category with one maker on show opens that maker, under the maker's own name.
    act: the words under its big card on the front page.
@@ -81,9 +89,9 @@ var CATS = [
     { id: 'wolf-armor', slug: 'wolf-armor', name: 'Wolf armor', by: 'eight designs, ten colors', icon: ['dog', 'shield'], ready: true, pic: ['wolf-armor.webp', 800, 460, 'A fox in red armor and a tiger in gold armor'], editor: '/static/pack-shack/pets/', editions: ['java'], slot: function (id) { return id === 'wolf_armor' ? { t: ['wolf-armor'], by: 'Wolf armor' } : null; }, pieces: [['wolf-armor', 'Wolf armor', 'shield', 'Wolf armor']] },
     { id: 'horse-armor', slug: 'horse-armor', name: 'Horse armor', icon: ['chess_knight', 'shield'], pieces: METALS('horse armor', 'chess_knight') }] },
 
-  { id: 'home', slug: 'home', name: 'Home', by: 'paintings, beds, shulker boxes', accent: 'yellow', icon: ['house'], pattern: 'tile', makers: [
-    { id: 'paintings', slug: 'paintings', name: 'Paintings', icon: ['image'], pieces: [
-      ['small', 'Small', 'image', 'Small painting'], ['wide', 'Wide', 'image', 'Wide painting'], ['tall', 'Tall', 'image', 'Tall painting'], ['big', 'Big', 'image', 'Big painting']] },
+  { id: 'home', slug: 'home', name: 'Home', by: 'paintings, beds, shulker boxes', accent: 'pink', icon: ['house'], pattern: 'tile', makers: [
+    // src/minecraft/painting-maker/. Kept by the game's painting they take the place of ('paintings/kebab'), and paintings/back: the one back all of them share
+    { id: 'paintings', slug: 'paintings', name: 'Paintings', by: 'your pictures in your own frames', act: ['Make a painting', 'your own pictures, in your own frames'], icon: ['image'], ready: true, pic: ['paintings.webp', 1120, 620, 'A framed laundromat, a framed orc and a framed autumn forest'], editor: '/static/pack-shack/paintings/', editions: ['java'], slot: PAINTING_SLOT, pieces: [['painting', 'Painting', 'image', 'Painting'], ['back', 'Back and sides', 'image', 'Back and sides']] },
     { id: 'beds', slug: 'beds', name: 'Beds', icon: ['moon'], pieces: ['Red', 'Blue', 'White', 'Black'].map(function (c) { return [c.toLowerCase(), c, 'moon', c + ' bed']; }) },
     { id: 'shulkers', slug: 'shulker-boxes', name: 'Shulker boxes', icon: ['box'], pieces: ['Purple', 'Red', 'White', 'Black'].map(function (c) { return [c.toLowerCase(), c, 'box', c + ' shulker box']; }) }] },
 
