@@ -1,0 +1,52 @@
+/* ---- the gun, bow and crossbow maker's own: the rest is the sword maker's (.tm-...), the shield maker's (.sh-...) and the armor maker's (.am-...) ---- */
+.gw-bit{flex:none;display:block;aspect-ratio:128/104;height:2.1rem;background-repeat:no-repeat}
+.gw .sh-chosen .gw-bit{height:2.6rem;margin:-.3rem 0}
+.gw-shapes{box-sizing:border-box;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:calc((100% - (var(--lines) - 1)*6px)/var(--lines));gap:6px;height:100%;padding:4px 0}
+.gw-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;min-width:0;min-height:0;padding:.15rem;border:0;border-radius:var(--g-r-cover);background:none;font-size:.7rem;font-weight:700;line-height:1.1;cursor:pointer;overflow:hidden}
+.gw-pick .gw-bit{flex:0 1 auto;width:min(100%,4.2rem);height:auto;min-height:0}
+.gw-pick span{flex:none;display:grid;place-items:center;max-width:100%;min-height:2.2em;text-align:center;overflow-wrap:anywhere}
+.gw-pick:hover{background:var(--g-hover)}.gw .gw-pick[aria-pressed=true]{background:var(--g-accent);color:var(--g-on-accent)}
+.gw-part{display:block;aspect-ratio:1}
+/* a few choices, each with its picture */
+.gw-tiles{display:flex;gap:.35rem}
+.gw-tiles button{display:flex;flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;min-width:0;height:3.9rem;padding:.2rem .15rem;border:0;border-radius:var(--g-r-cover);background:var(--g-surface-3);font-size:.75rem;font-weight:700;line-height:1.1;cursor:pointer}
+.gw-tiles button:hover{filter:brightness(.96)}.gw .gw-tiles button[aria-pressed=true]{background:var(--g-accent);color:var(--g-on-accent)}
+.gw-tiles button>:first-child{flex:none;height:2.1rem}.gw-tiles .g-icon{font-size:1.2rem}
+.gw-tiles:has(.gw-part) button{height:5rem}.gw-tiles button>.gw-part{height:3.4rem}
+.gw-tiles span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.gw-shot{width:3.6rem;aspect-ratio:16/5;object-fit:contain;image-rendering:pixelated}.gw-shots .tm-m-pic .gw-shot,.gw .tm-m-one .gw-shot{width:2.6rem;height:auto}
+.gw .has-pics .tm-m-pic{width:2.8rem;color:var(--g-text)}.gw .tm-m-pic .gw-bit{height:2rem}.gw .am-kind .tm-m-pic{display:none}
+/* the load, over the views: play, and a strip to stop at any step */
+.gw-load{position:absolute;left:50%;bottom:4.1rem;display:flex;align-items:center;gap:.6rem;box-sizing:border-box;width:min(19rem,calc(100% - 6rem));padding:.2rem .9rem .2rem .2rem;border-radius:var(--g-r-pill);background:var(--g-surface);transform:translateX(-50%)}
+.gw-load .g-range{flex:1;min-width:0;margin:0}.gw .gw-load .tm-ic{flex:none;width:2.35rem;height:2.35rem;box-shadow:none}
+.gw-load .g-range:first-child{margin:0 0 0 .7rem}
+/* one line on the picture, only while lights are shown in the dark */
+.gw-note{position:absolute;left:1rem;right:4rem;bottom:7.4rem;margin:0;color:var(--g-white);font-size:var(--g-fs-sm);line-height:1.2;text-align:center;pointer-events:none}
+.gw .tm-stage[data-look=first] .tm-gl,.gw .tm-stage[data-look=slot] .tm-gl{cursor:default}
+.gw .is-flat[data-look=first]{background:rgb(112,142,176)}
+.gw .is-flat .tm-low,.gw .is-flat .tm-tr{display:flex}
+/* the two places in the pack */
+.gw-spots{display:flex;flex:1 1 0;gap:.4rem;min-width:0;justify-content:flex-end}
+.gw-spot{display:flex;align-items:center;flex:0 1 13.5rem;min-width:0;border-radius:var(--g-r-cover);background:var(--g-surface-3)}
+.gw-spot.is-here{background:var(--g-accent);color:var(--g-on-accent)}
+.gw .gw-to{display:flex;align-items:center;flex:1;gap:.5rem;min-width:0;min-height:3rem;padding:.2rem .7rem .2rem .45rem;border:0;border-radius:inherit;background:none;color:inherit;text-align:left;cursor:pointer}
+.gw-to:disabled{opacity:.55;cursor:default}.gw-spot:not(.is-here):has(:enabled:hover){filter:brightness(.96)}
+.gw-to img{flex:none;width:2.4rem;height:2.4rem}.gw-to>.g-icon{flex:none;width:2.4rem;font-size:1.2rem}
+.gw-to span{min-width:0;line-height:1.2}.gw-to :is(small,b){display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.gw-to small{font-size:.75rem}.gw-to small i{font-style:normal}.gw-to b{font-size:var(--g-fs-sm)}
+.gw .gw-spot .tm-ic{flex:none;width:2.3rem;height:2.3rem;margin-right:.3rem;background:var(--g-surface);color:var(--g-text)}
+@media (max-width:1240px){.gw-to small{font-size:.68rem}.gw-to small i{display:none}}
+@media (max-width:1240px) and (min-width:861px){.gw .sh-name{flex-basis:9rem}}
+@media (max-width:860px){
+  .tm.gw .tm-own{position:absolute;left:0;bottom:3.05rem}
+  .gw-load{bottom:.5rem;left:auto;right:.5rem;width:min(13rem,calc(100% - 11.5rem));transform:none}
+  .gw-note{top:3.4rem;bottom:auto;left:.6rem;right:45%;font-size:var(--g-fs-xs);text-align:left}
+  .gw.is-picking .gw-load{display:none}
+  .gw-tiles button{height:2.95rem;font-size:.68rem}.gw-tiles button>:first-child{height:1.75rem}.gw-tiles .g-icon{font-size:1rem}
+  .gw-tiles:has(.gw-part) button{height:4.1rem}.gw-tiles button>.gw-part{height:2.85rem}
+}
+@media (max-width:860px) and (orientation:portrait){
+  .gw-spots{order:-1;flex:1 0 100%}.gw-spot{flex:1 1 0}.gw .gw-to{min-height:2.6rem;padding:.1rem .5rem .1rem .3rem;gap:.35rem}.gw-to img,.gw-to>.g-icon{width:2.1rem;height:2.1rem}.gw-to>.g-icon{height:1.1rem;font-size:1.1rem}
+}
+@media (max-width:860px) and (orientation:landscape){.gw .gw-to{min-height:2.6rem;padding-block:0}.gw-to small{font-size:.68rem}.gw-to img{width:2.1rem;height:2.1rem}}
+@media (max-width:400px){.gw-to small{font-size:.68rem}.gw-to>.g-icon{width:1.5rem}.gw .gw-to{padding-right:.2rem}.gw .gw-spot .tm-ic{width:1.9rem;height:1.9rem;margin-right:.2rem}}
+@media (max-width:860px) and (max-height:740px){.gw-tiles:has(.gw-part) button{height:2.95rem}.gw-tiles button>.gw-part{height:1.75rem}}

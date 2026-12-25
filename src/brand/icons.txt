@@ -110,3 +110,6 @@ beaker
 fire
 # the menu's Stylized creator
 smiley_face
+
+# Pack Shack: guns and bows
+bow_and_arrow
