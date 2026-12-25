@@ -3,8 +3,8 @@
    window, on a computer and on a phone. Only the catalogs scroll. The look is the shield maker's (src/minecraft/shield-maker/page/screen.css):
    the model, the choices and the bar are three rounded boxes. Change the measures in both.
 
-   This lays out a maker that is there already, so the makers' own code knows nothing about it: src/minecraft/tool-maker/ and pet-maker/ are fitted at the end of
-   this file. A new maker can write the parts itself and gets the same page:
+   This lays out a maker that is there already, so the makers' own code knows nothing about it: src/minecraft/tool-maker/ is fitted at the end of
+   this file. A new maker writes the parts itself and gets the same page, as src/minecraft/pet-maker/ does:
 
      <div class="st">                      goes into #bench
        <div class="st-stage">              the model
@@ -16,7 +16,7 @@
        <div class="st-go">                 Add to my pack (class g-btn). "Add more to your pack" and the i button join it
 
    st-tiles: a grid of st-tile, which are made as high as fits. st-row, st-tile and st-keep are never cut in two by the end of a page. PackStill.go(0) after a
-   change of tab. For a drop-down, sliders and a color picker in this look: menu.js, color.js and .g-range in src/minecraft/tool-maker/page/. How it looks: still.css. */
+   change of tab, or go(a tile) for the page that tile is on. For a drop-down, sliders and a color picker in this look: menu.js, color.js and .g-range in src/minecraft/tool-maker/page/. How it looks: still.css. */
 (function () {
   'use strict';
   var bench = document.getElementById('bench'); if (!bench) return;
@@ -113,9 +113,9 @@
     new MutationObserver(function () { drawn = true; settle(); later(); }).observe(root, { childList: true, subtree: true });
     new ResizeObserver(later).observe(clip); if (document.fonts) document.fonts.ready.then(later);
   }
-  window.PackStill = { go: function (i) { measure(); go(i, true); } };
+  window.PackStill = { go: function (i) { if (!cols) return; measure(); go(i.nodeType ? pageOf(i) : i, true); } };
 
-  /* ===== the makers that were here first ===== */
+  /* ===== the maker that was here first ===== */
   function mark(map) { Object.keys(map).forEach(function (s) { $$(s).forEach(function (e) { if (!e.classList.contains(map[s])) e.classList.add(map[s]); }); }); }
   function tools(r) {   // src/minecraft/tool-maker/. It draws its panel anew after every change. It could deal its choices out over pages itself, but
                           // finds its box without a height here (display:contents in still.css) and leaves that to us
@@ -130,24 +130,6 @@
     };
     r.fit(); frame(r);
   }
-  function pets(r) {   // src/minecraft/pet-maker/. Its cards that used to stand under each other are tabs now
-    root = r; var cards = $$('.pm-animals'), take = function (s) { return $('[data-box=' + s + ']'); }, code = $('.pm-code'), kind = r.dataset.kind;
-    var T = kind === 'armor' ? [['armor', '', [take('choices'), code.parentNode]]] : [['wolf', 'Animal', [cards[0]]], ['both', 'Look', [take('choices'), code.parentNode]], ['wolf', 'Wear', [$('.pm-dye')]], ['wolf', 'Armor', [take('armor')]], ['wolf', 'Cries', [take('cries')]], ['wolf', 'Coats', [cards[1]]], ['cat', 'Collar', [take('band')]], ['cat', 'Cries', [take('purr')]]];
-    if (kind !== 'armor') T.splice(1, 0, ['cat', 'Coats', [cards[2]]]);
-    var box = el('div', 'st-body'), tabs = el('div', 'st-tabs', '', { role: 'tablist' }), at = {};
-    T.forEach(function (t, i) {
-      var p = el('div', 'st-tab', '', { role: 'tabpanel', id: 'st-tab' + i }); t[2].forEach(function (x) { x.classList.remove('g-card'); x.removeAttribute('data-for'); p.appendChild(x); }); box.appendChild(p); t.p = p;
-      if (!t[1]) { p.removeAttribute('role'); return; } var b = t.b = el('button', '', t[1], { type: 'button', role: 'tab', 'aria-controls': 'st-tab' + i }); b.addEventListener('click', function () { at[r.dataset.kind] = t; page = 0; choose(); }); tabs.appendChild(b); p.setAttribute('aria-label', t[1]);
-    });
-    tabs.addEventListener('keydown', function (e) { var by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!by) return; var l = $$('button:not([hidden])', tabs), n = l[(l.indexOf(document.activeElement) + by + l.length) % l.length]; e.preventDefault(); n.click(); n.focus(); });
-    function choose() {
-      var k = r.dataset.kind, l = T.filter(function (t) { return t[0] === k || t[0] === 'both'; }), now = at[k] || (at[k] = l[0]);
-      T.forEach(function (t) { t.p.hidden = t !== now; if (t.b) { t.b.hidden = l.indexOf(t) < 0; t.b.setAttribute('aria-selected', t === now); t.b.tabIndex = t === now ? 0 : -1; } }); measure();
-    }
-    r.append(tabs, box); if (T.length < 2) tabs.remove(); $$('.pm-two,.pm-side').forEach(function (x) { x.remove(); });
-    r.fit = function () { mark({ '.pm-stage': 'st-stage', '.pm-kinds': 'st-top', '[data-box=do]': 'st-go', '.pm-grid': 'st-tiles', '.pm-tile': 'st-tile', '.ps-group,.ps-chips,.pm-row,.ps-swatches,.pm-swatches': 'st-keep' }); };
-    r.fit(); frame(r); choose(); var was = kind; new MutationObserver(function () { if (r.dataset.kind !== was) { was = r.dataset.kind; page = 0; choose(); } }).observe(r, { attributes: true, attributeFilter: ['data-kind'] });
-  }
-  function look() { var r = bench.firstElementChild; if (!r || root) return; if (r.matches('.tm')) tools(r); else if (r.matches('.pm')) pets(r); else if (r.matches('.st')) { root = r; frame(r); } }
+  function look() { var r = bench.firstElementChild; if (!r || root) return; if (r.matches('.tm')) tools(r); else if (r.matches('.st')) { root = r; frame(r); } }
   new MutationObserver(look).observe(bench, { childList: true }); look();
 })();

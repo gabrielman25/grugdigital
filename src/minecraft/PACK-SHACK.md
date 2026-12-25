@@ -59,7 +59,7 @@ The owner's call, December 24, 2026: five categories with "Coming soon" on three
 ## One screen: a maker never scrolls
 
 The owner's call, December 24, 2026: "I want it to be like a static page that doesn't have a scroll bar", and "add more to your pack ... stickied ... right next to add to my pack". Only
-the catalogs scroll. `still.js` and `still.css` do it for every maker, from outside: the makers' own code (`tool-maker/`, `pet-maker/`) knows nothing about it and needs no new build.
+the catalogs scroll. `still.js` and `still.css` do it for every maker, from outside: the tools' own code (`tool-maker/`) knows nothing about it and needs no new build. `pet-maker/` writes the parts itself.
 
 - **The model, the choices and a bar.** Side by side on a computer, the model over the choices on a phone. The bar at the bottom always shows Add to my pack, with "Add more to your
   pack" beside it.

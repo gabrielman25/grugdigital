@@ -1,6 +1,6 @@
 # The pets and wolf armor maker (Pack Shack)
 
-One editor for two pages: `/pack-shack/animals/pets/` (26 animals for the pet wolf, living, zombie or skeleton, accessories the game dyes, nine wolf
+One editor for two pages: `/pack-shack/animals/pets/` (26 animals for the pet wolf, living, zombie or skeleton, plain or in one of 13 elements, accessories the game dyes, nine wolf
 coats, eleven cat coats, cries) and `/pack-shack/animals/wolf-armor/`. Everything on the site is built from here:
 
 ```
@@ -10,21 +10,34 @@ node checks.mjs                                                 # every color an
 
 | Part | What it is |
 | --- | --- |
-| `art/` | The pictures (`wolf-pets.js`), the cries (`sound.js`) and Denise's own pack code (`pack.js`). **Unchanged copies of the pets chat's files: never edit them here.** |
+| `art/` | The pictures (`wolf-pets.js`), the cries (`sound.js`), Denise's own pack code (`pack.js`) and Harper's `coat-motion.js`, which can move a picture in the game. **Unchanged copies of the pets chat's files: never edit them here.** |
 | `vendor/` | wasm-media-encoders 0.7.0 (MIT) with libvorbis (BSD): the game only takes `.ogg`, and browsers can't write it. Both licenses stay with it (`LICENSES.txt` on the site). |
-| `page/maker.js`, `maker.css` | The page. It started as the pets chat's `src/page.js` and `maker.css`, which the owner approved on December 24, 2026: same layout and behavior, fitted to My pack. |
+| `moves.mjs` | **The switch for blinking and glowing pets: off.** See Movement below. |
+| `page/maker.js`, `maker.css` | The page. It started as the pets chat's `src/page.js` and `maker.css`, version 2 of which the owner approved on December 24, 2026: the same tabs and pictures, fitted to My pack and to the site's one still screen (`static/pack-shack/still.js`: what doesn't fit goes on a next page of choices, nothing scrolls). |
 | `page/items.js` | What a pet in My pack is made of. `clean()` lets only known things through: the pack is kept in the browser, where anything can change it. |
 | `page/packs.js`, `worker.js` | Which files a pack gets, made off the page's thread. |
 | `../pack-files.js` | `pack.mcmeta`, `README.txt` and the zip, shared with the tools maker. |
 
 ## Taking in newer art
 
-The pets chat (Denise, `maker/` in that chat's files) keeps the only copy that changes. For a newer one: copy `share/wolf-pets.js`, `src/sound.js` and
+The pets chat (Denise, `maker/` in that chat's files) keeps the only copy that changes. For a newer one: copy `share/wolf-pets.js`, `share/coat-motion.js`, `src/sound.js` and
 `src/pack.js` over the ones in `art/` whole, run the build and the checks, and try both pages. New animals, colors, patterns, accessories and armor show up by
 themselves. A pet is kept by its code, so old packs keep their pets as long as old codes give the same pet. If `src/page.js` changed there, bring the change
 into `page/maker.js` by hand. Something about the art that has to change goes to that chat, not into this folder.
 
-Copied on December 24, 2026: `wolf-pets.js` 1.4.0 (sha256 `d9ad5048...`), `sound.js` (`83626f9a...`), `pack.js` (`b376807a...`, one comment reworded here).
+The pictures are built into more pages: afterwards also run `node build.mjs` in `../painting-maker/` (keep only its `pet.js`) and `../flow/` (the skin converter's pet step). `../horse-armor-maker/` uses the wolf armor: build it again when that art changes.
+
+Copied on December 24, 2026: `wolf-pets.js` 1.6.0 (sha256 `6bc85634...`), `coat-motion.js` 1.0.0 (`9ab89fc4...`, byte for byte: horses use the same one), `sound.js` (`83626f9a...`), `pack.js` (`b501a483...`).
+Every pet code, cat and suit from 1.4.0 gives the same picture, so nothing in the catalog changed.
+
+## Movement: on pause
+
+Pets can blink and elements can glow, but only through a small shader in the pack: the game has no flipbooks for animals. Nobody has tried that shader in Minecraft yet, so on December 24, 2026 the owner put it on
+pause. `MOVES` in `moves.mjs` is `false`: the preview stands still too, the pack has no shader files, and `coat-motion.js` isn't in what the site loads. To bring it back, set it to `true`, run the build, and:
+
+- the preview blinks and glows slowly, never flashing, and stands still for visitors who ask for less motion;
+- `page/packs.js` puts 13 shader files and eight `motion_*` folders in the pack, and hands the folders to `finish()` in `../pack-files.js` as `overlays`. They don't change which versions the pack is for;
+- **before a second maker brings the same shader (horses), `finish()` has to keep each folder in `overlays` once.** The files themselves are the same, so they already end up in the pack once.
 
 ## How it fits into Pack Shack
 
