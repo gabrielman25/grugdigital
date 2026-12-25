@@ -1,0 +1,77 @@
+{
+ "figures": [
+  {
+   "skin": "samples/king-classic-128.png",
+   "pose": "stand",
+   "base": "lava",
+   "R": "sword:rune",
+   "L": "shield:crownguard",
+   "x": -475.0,
+   "z": 0,
+   "turn": 0.3
+  },
+  {
+   "skin": "samples/coder-thin-128.png",
+   "pose": "walk",
+   "base": "snow",
+   "R": "sword:katana",
+   "L": "shield:frostwall",
+   "x": -285.0,
+   "z": 0,
+   "turn": 0.3
+  },
+  {
+   "skin": "samples/varsity-classic-64.png",
+   "pose": "zombie",
+   "base": "podium",
+   "R": "axe:battle",
+   "L": "pickaxe:dwarven",
+   "x": -95.0,
+   "z": 0,
+   "turn": 0.3
+  },
+  {
+   "skin": "samples/king-classic-128.png",
+   "pose": "cheer",
+   "base": "castle",
+   "R": "sword:claymore",
+   "L": "shield:oldoak",
+   "x": 95.0,
+   "z": 0,
+   "turn": -0.3
+  },
+  {
+   "skin": "samples/coder-thin-128.png",
+   "pose": "wings",
+   "base": "shore",
+   "R": "hoe:ribscythe",
+   "L": "mace:flail",
+   "x": 285.0,
+   "z": 0,
+   "turn": -0.3
+  },
+  {
+   "skin": "samples/varsity-classic-64.png",
+   "pose": "dance",
+   "base": "dance",
+   "R": "sword:crystal",
+   "L": "shield:sweetheart",
+   "x": 475.0,
+   "z": 0,
+   "turn": -0.3
+  }
+ ],
+ "cam": {
+  "eye": [
+   0,
+   430,
+   -1900
+  ],
+  "look": [
+   0,
+   110,
+   0
+  ],
+  "fov": 11
+ }
+}

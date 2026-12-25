@@ -1,0 +1,113 @@
+{
+ "desk": true,
+ "mat": {
+  "x": 30,
+  "z": 70,
+  "w": 760,
+  "d": 420,
+  "turn": 0.04
+ },
+ "wall": {
+  "z": 900,
+  "color": "#d9c9a8"
+ },
+ "figures": [
+  {
+   "skin": "samples/king-classic-128.png",
+   "pose": "point",
+   "base": "grass",
+   "R": "sword:rune",
+   "L": "shield:crownguard",
+   "x": -14,
+   "z": 0,
+   "turn": 0.25
+  },
+  {
+   "skin": "samples/coder-thin-128.png",
+   "pose": "cheer",
+   "base": "flowers",
+   "x": 112,
+   "z": 50,
+   "turn": 0
+  },
+  {
+   "skin": "samples/knight-classic-128.png",
+   "pose": "wave",
+   "base": "castle",
+   "x": -178,
+   "z": 60,
+   "turn": 0.45
+  }
+ ],
+ "sheets": [
+  {
+   "figure": 0,
+   "page": 1,
+   "x": 330,
+   "z": 90,
+   "turn": 0.3
+  },
+  {
+   "figure": 0,
+   "page": 0,
+   "x": 255,
+   "z": 45,
+   "turn": -0.15
+  }
+ ],
+ "props": [
+  {
+   "pack": "hobby-knitting",
+   "prop": "hobby-knitting-scissors",
+   "piece": "knitscissors",
+   "seed": "a3",
+   "x": 85,
+   "z": -78,
+   "turn": 0.6,
+   "y": 0.2
+  },
+  {
+   "pack": "hobby-model-kits",
+   "prop": "hobby-model-kits-cement",
+   "piece": "kitcement",
+   "seed": "a1",
+   "x": -262,
+   "z": 20,
+   "turn": 0.3
+  },
+  {
+   "pack": "hobby-model-kits",
+   "prop": "hobby-model-kits-ruler",
+   "piece": "kitruler",
+   "seed": "a1",
+   "x": 20,
+   "z": 215,
+   "turn": 0.1,
+   "y": 0.2
+  },
+  {
+   "pack": "hobby-knitting",
+   "prop": "hobby-knitting-mug",
+   "piece": "knitmug",
+   "seed": "a4",
+   "x": -330,
+   "z": 330,
+   "turn": 0.6
+  }
+ ],
+ "cam": {
+  "eye": [
+   -20,
+   330,
+   -1080
+  ],
+  "look": [
+   6,
+   98,
+   20
+  ],
+  "fov": 13.1,
+  "lens": 7,
+  "light": 1.25
+ }
+}

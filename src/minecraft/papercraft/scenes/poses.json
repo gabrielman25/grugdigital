@@ -1,0 +1,73 @@
+{
+ "figures": [
+  {
+   "skin": "samples/king-classic-128.png",
+   "pose": "stand",
+   "x": -483.0,
+   "z": 0,
+   "turn": 0.3
+  },
+  {
+   "skin": "samples/coder-thin-128.png",
+   "pose": "walk",
+   "x": -345.0,
+   "z": 0,
+   "turn": 0.3
+  },
+  {
+   "skin": "samples/varsity-classic-64.png",
+   "pose": "point",
+   "x": -207.0,
+   "z": 0,
+   "turn": 0.3
+  },
+  {
+   "skin": "samples/king-classic-128.png",
+   "pose": "zombie",
+   "x": -69.0,
+   "z": 0,
+   "turn": 0.3
+  },
+  {
+   "skin": "samples/coder-thin-128.png",
+   "pose": "wave",
+   "x": 69.0,
+   "z": 0,
+   "turn": -0.3
+  },
+  {
+   "skin": "samples/varsity-classic-64.png",
+   "pose": "cheer",
+   "x": 207.0,
+   "z": 0,
+   "turn": -0.3
+  },
+  {
+   "skin": "samples/king-classic-128.png",
+   "pose": "wings",
+   "x": 353.0,
+   "z": 0,
+   "turn": -0.3
+  },
+  {
+   "skin": "samples/coder-thin-128.png",
+   "pose": "dance",
+   "x": 509.0,
+   "z": 0,
+   "turn": -0.3
+  }
+ ],
+ "cam": {
+  "eye": [
+   0,
+   430,
+   -1900
+  ],
+  "look": [
+   0,
+   85,
+   0
+  ],
+  "fov": 9.6
+ }
+}

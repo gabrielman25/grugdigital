@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" data-g-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- this page is written by src/minecraft/papercraft/page/build.mjs: change it there, don't edit by hand -->
+<title>Minecraft papercraft maker: print your own skin · Grug Digital</title>
+<meta name="description" content="Turn your Minecraft skin into a paper figure. Pick a pose, a sword and a base, watch it fold in 3D, then print the PDF on Letter or A4. Free, no sign-up.">
+<link rel="icon" href="/favicon.png">
+<link rel="canonical" href="https://grugdigital.com/papercraft/">
+<meta name="theme-color" content="#EFEFEF">
+<meta property="og:site_name" content="Grug Digital">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Minecraft papercraft maker: print your own skin">
+<meta property="og:description" content="Turn your Minecraft skin into a paper figure. Pick a pose, a sword and a base, then print the PDF on Letter or A4. Free, no sign-up.">
+<meta property="og:url" content="https://grugdigital.com/papercraft/">
+<meta property="og:image" content="https://grugdigital.com/papercraft/minecraft-papercraft-maker.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two Minecraft characters folded from paper on a cutting mat, a king with a sword and shield among them, beside the printed sheets">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Minecraft papercraft maker: print your own skin">
+<meta name="twitter:description" content="Turn your Minecraft skin into a paper figure. Pick a pose, a sword and a base, then print the PDF on Letter or A4. Free, no sign-up.">
+<meta name="twitter:image" content="https://grugdigital.com/papercraft/minecraft-papercraft-maker.jpg">
+<meta name="twitter:image:alt" content="Two Minecraft characters folded from paper on a cutting mat, a king with a sword and shield among them, beside the printed sheets">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Minecraft papercraft maker","url":"https://grugdigital.com/papercraft/","description":"Turn your Minecraft skin into a paper figure to print, cut, fold and glue: pick a pose, a sword or a shield and a base, and save the sheets as a PDF for Letter or A4.","image":"https://grugdigital.com/papercraft/minecraft-papercraft-maker.jpg","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://grugdigital.com/#org"}}</script>
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="/papercraft/page.css?v=c4bd326d">
+<script src="/static/grug/grug.js" defer></script>
+<script src="/static/grug/menu.js" defer></script>
+<script src="/papercraft/app.js?v=7b2f9751" defer></script>
+</head>
+<body class="g-root pc-page" data-g-accent="lime">
+<nav class="g-nav" aria-label="Grug Digital">
+  <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
+  <h1 class="pc-name">Minecraft papercraft</h1>
+  <div class="g-nav-links">
+    <a class="g-btn g-btn--primary g-btn--sm" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
+    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<main class="pc">
+  <section class="pc-stage" aria-label="Your paper figure">
+    <canvas class="pc-gl" role="img" aria-label="Your paper figure"></canvas>
+    <img class="pc-sheet" alt="" hidden>
+    <div class="pc-busy" hidden></div>
+    <div class="pc-fold" role="group" aria-label="Fold">
+      <button type="button" class="pc-ic" id="play" aria-label="Unfold"></button>
+      <input type="range" class="pc-range" id="fold" min="0" max="1000" value="1000" step="1" aria-label="From flat paper to finished figure">
+      <button type="button" class="pc-ic" id="home" aria-label="Reset view"></button>
+    </div>
+    <button type="button" class="pc-ic pc-close" id="close" aria-label="Back to your figure" hidden></button>
+  </section>
+  <section class="pc-side" aria-label="Choices">
+    <div class="pc-tabs" role="tablist"></div>
+    <div class="pc-body" role="tabpanel"></div>
+    <div class="pc-foot"><button type="button" class="g-btn g-btn--primary g-btn--lg pc-get" id="get"></button><p class="pc-say" id="say" role="status"></p></div>
+  </section>
+</main>
+<input type="file" id="file" accept=".png,image/png" hidden>
+</body>
+</html>

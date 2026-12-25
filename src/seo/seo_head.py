@@ -163,6 +163,7 @@ def build_pages(G):
     P.append(dict(sitemap_only=True, url=SITE + '/ugc/', images=[]))
     P.append(dict(sitemap_only=True, url=SITE + '/roblox-skyboxes/', lastmod='2026-12-24', images=[]))   # the Roblox skybox maker; its head is written by hand
     P.append(dict(sitemap_only=True, url=SITE + '/roblox-faces/', lastmod='2026-12-25', images=[]))   # the Roblox face maker; its head is written by hand
+    P.append(dict(sitemap_only=True, url=SITE + '/papercraft/', lastmod='2026-12-25', images=[]))   # the papercraft maker; its head is written by hand (src/minecraft/papercraft/page/index.html)
     P.append(dict(sitemap_only=True, url=SITE + '/arcade/wizard-arcade/', images=[]))
     for f, u in [('tizzy/index.html', '/tizzy/'), ('itch/index.html', '/itch/')]:   # promo landing pages (noindex): just the share card
         P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=OG['studio'], og_alt='Custom Roblox avatars made in the Grug Avatar Studio', graph=None, images=[], nositemap=True))

@@ -169,6 +169,10 @@ wide card (the Roblox skyboxes, the owner's call). `/roblox-skyboxes/` has its s
 elsewhere and copied in: change nothing in that folder but the lines between `<!-- site: … -->` and `<!-- /site -->`, the `.home` rules and
 the mark's link home, and put those back when a new build comes. `CREDITS.txt` has to stay beside the page (the palette's licence).
 
+**The papercraft maker** (`/papercraft/`, December 2026) turns a Minecraft skin into a printable paper figure. Page, converter part
+(`skins/kit/papercraft-*.js`) and pictures are all built from `src/minecraft/papercraft/` (read its README). It uses the sword and tool maker and the
+shield maker as they are in the repo: after a change to one of them, build it again.
+
 **The people maker's name** (`/asset-studio/characters/`) is set in one place: `python3 src/brand/creator_name.py "<Name>"`
 writes it into the menu, the home page card and its picture words, `/directory/` and the page's own title. Run it with no
 name after copying in a new build of that page, to put the name back.
