@@ -40264,5 +40264,4520 @@
     "by": "Replaces bow"
    }
   ]
+ },
+ "compasses": {
+  "groups": [
+   [
+    "travel",
+    "Travel"
+   ],
+   [
+    "animals",
+    "Animals"
+   ],
+   [
+    "magic",
+    "Magic"
+   ],
+   [
+    "space",
+    "Space"
+   ],
+   [
+    "food",
+    "Food"
+   ],
+   [
+    "machines",
+    "Machines"
+   ],
+   [
+    "places",
+    "Places"
+   ],
+   [
+    "classic",
+    "Old times"
+   ]
+  ],
+  "styles": [
+   [
+    "phone",
+    "GPS phone"
+   ],
+   [
+    "pocket",
+    "Pocket compass"
+   ],
+   [
+    "helm",
+    "Captain's wheel"
+   ],
+   [
+    "eye",
+    "Seeking eye"
+   ],
+   [
+    "stones",
+    "Standing stones"
+   ],
+   [
+    "sonar",
+    "Treasure sonar"
+   ],
+   [
+    "bowl",
+    "Goldfish bowl"
+   ],
+   [
+    "plane",
+    "Paper plane"
+   ],
+   [
+    "rocket",
+    "Rocket orbit"
+   ],
+   [
+    "glove",
+    "Pointing glove"
+   ],
+   [
+    "scarab",
+    "Scarab"
+   ],
+   [
+    "lantern",
+    "Crystal lantern"
+   ],
+   [
+    "pizza",
+    "Pizza slice"
+   ],
+   [
+    "critter",
+    "Little guide"
+   ],
+   [
+    "cannon",
+    "Deck cannon"
+   ],
+   [
+    "orb",
+    "Crystal ball"
+   ],
+   [
+    "blade",
+    "Rune blade"
+   ],
+   [
+    "tank",
+    "Toy tank"
+   ],
+   [
+    "game",
+    "Pocket console"
+   ],
+   [
+    "skillet",
+    "Skillet"
+   ],
+   [
+    "dragon",
+    "Dragon's breath"
+   ],
+   [
+    "signpost",
+    "Crossroads sign"
+   ],
+   [
+    "lighthouse",
+    "Lighthouse"
+   ],
+   [
+    "magnet",
+    "Big magnet"
+   ],
+   [
+    "fossil",
+    "Fossil dig"
+   ]
+  ],
+  "suggest": [
+   "phone",
+   "critter",
+   "blade",
+   "dragon",
+   "pizza",
+   "orb",
+   "rocket",
+   "skillet"
+  ],
+  "items": [
+   {
+    "id": "trail-phone",
+    "name": "Trail Phone",
+    "g": "travel",
+    "tags": [
+     "phone"
+    ],
+    "hex": "#3b9aef",
+    "colors": [
+     "blue",
+     "white"
+    ]
+   },
+   {
+    "id": "old-explorer",
+    "name": "Old Explorer",
+    "g": "travel",
+    "tags": [
+     "pocket"
+    ],
+    "hex": "#b9a464",
+    "colors": [
+     "brown",
+     "yellow"
+    ]
+   },
+   {
+    "id": "captains-wheel",
+    "name": "Captain's Wheel",
+    "g": "travel",
+    "tags": [
+     "helm"
+    ],
+    "hex": "#a36d3c",
+    "colors": [
+     "brown",
+     "red"
+    ]
+   },
+   {
+    "id": "seeking-eye",
+    "name": "Seeking Eye",
+    "g": "magic",
+    "tags": [
+     "eye"
+    ],
+    "hex": "#2c883c",
+    "colors": [
+     "green",
+     "white"
+    ]
+   },
+   {
+    "id": "standing-stones",
+    "name": "Standing Stones",
+    "g": "magic",
+    "tags": [
+     "stones"
+    ],
+    "hex": "#508e1b",
+    "colors": [
+     "green",
+     "gray"
+    ]
+   },
+   {
+    "id": "treasure-sonar",
+    "name": "Treasure Sonar",
+    "g": "travel",
+    "tags": [
+     "sonar"
+    ],
+    "hex": "#d4a824",
+    "colors": [
+     "yellow"
+    ]
+   },
+   {
+    "id": "goldfish-bowl",
+    "name": "Goldfish Bowl",
+    "g": "animals",
+    "tags": [
+     "bowl"
+    ],
+    "hex": "#1b88b7",
+    "colors": [
+     "blue",
+     "teal"
+    ]
+   },
+   {
+    "id": "paper-plane",
+    "name": "Paper Plane",
+    "g": "travel",
+    "tags": [
+     "plane"
+    ],
+    "hex": "#e8d79c",
+    "colors": [
+     "yellow",
+     "green"
+    ]
+   },
+   {
+    "id": "rocket-orbit",
+    "name": "Rocket Orbit",
+    "g": "space",
+    "tags": [
+     "rocket"
+    ],
+    "hex": "#3689cc",
+    "colors": [
+     "blue",
+     "green"
+    ]
+   },
+   {
+    "id": "that-way",
+    "name": "That Way",
+    "g": "classic",
+    "tags": [
+     "glove"
+    ],
+    "hex": "#c29827",
+    "colors": [
+     "yellow",
+     "red",
+     "white"
+    ]
+   },
+   {
+    "id": "golden-scarab",
+    "name": "Golden Scarab",
+    "g": "animals",
+    "tags": [
+     "scarab"
+    ],
+    "hex": "#b08a56",
+    "colors": [
+     "brown",
+     "yellow",
+     "blue"
+    ]
+   },
+   {
+    "id": "crystal-lantern",
+    "name": "Crystal Lantern",
+    "g": "magic",
+    "tags": [
+     "lantern",
+     "arrow"
+    ],
+    "hex": "#5e14c4",
+    "colors": [
+     "purple",
+     "gray"
+    ]
+   },
+   {
+    "id": "harbor-pepperoni-pizza",
+    "name": "Harbor Pepperoni Pizza",
+    "g": "food",
+    "tags": [
+     "pizza"
+    ],
+    "hex": "#dfb632",
+    "colors": [
+     "yellow",
+     "brown"
+    ]
+   },
+   {
+    "id": "harbor-turtle",
+    "name": "Harbor Turtle",
+    "g": "animals",
+    "tags": [
+     "critter",
+     "turtle"
+    ],
+    "hex": "#d3b56a",
+    "colors": [
+     "yellow",
+     "blue"
+    ]
+   },
+   {
+    "id": "harbor-cannon",
+    "name": "Harbor Cannon",
+    "g": "machines",
+    "tags": [
+     "cannon"
+    ],
+    "hex": "#b0925e",
+    "colors": [
+     "brown",
+     "blue"
+    ]
+   },
+   {
+    "id": "harbor-crystal-ball",
+    "name": "Harbor Crystal Ball",
+    "g": "magic",
+    "tags": [
+     "orb",
+     "arrow"
+    ],
+    "hex": "#335bdd",
+    "colors": [
+     "blue",
+     "purple"
+    ]
+   },
+   {
+    "id": "harbor-rune-sword",
+    "name": "Harbor Rune Sword",
+    "g": "magic",
+    "tags": [
+     "blade",
+     "sword"
+    ],
+    "hex": "#4288c3",
+    "colors": [
+     "blue",
+     "gray",
+     "teal"
+    ]
+   },
+   {
+    "id": "harbor-tank",
+    "name": "Harbor Tank",
+    "g": "machines",
+    "tags": [
+     "tank"
+    ],
+    "hex": "#2d78d6",
+    "colors": [
+     "blue",
+     "red"
+    ]
+   },
+   {
+    "id": "harbor-field-game",
+    "name": "Harbor Field Game",
+    "g": "machines",
+    "tags": [
+     "game"
+    ],
+    "hex": "#2d6fd1",
+    "colors": [
+     "blue",
+     "green"
+    ]
+   },
+   {
+    "id": "harbor-fried-egg",
+    "name": "Harbor Fried Egg",
+    "g": "food",
+    "tags": [
+     "skillet"
+    ],
+    "hex": "#dfe6ea",
+    "colors": [
+     "white",
+     "gray",
+     "yellow",
+     "black"
+    ]
+   },
+   {
+    "id": "harbor-fire-dragon",
+    "name": "Harbor Fire Dragon",
+    "g": "animals",
+    "tags": [
+     "dragon",
+     "fire"
+    ],
+    "hex": "#bca555",
+    "colors": [
+     "yellow",
+     "brown"
+    ]
+   },
+   {
+    "id": "harbor-signpost",
+    "name": "Harbor Signpost",
+    "g": "travel",
+    "tags": [
+     "signpost"
+    ],
+    "hex": "#894c20",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "harbor-rock-lighthouse",
+    "name": "Harbor Rock Lighthouse",
+    "g": "places",
+    "tags": [
+     "lighthouse"
+    ],
+    "hex": "#1872aa",
+    "colors": [
+     "blue",
+     "yellow",
+     "white"
+    ]
+   },
+   {
+    "id": "harbor-nail-magnet",
+    "name": "Harbor Nail Magnet",
+    "g": "machines",
+    "tags": [
+     "magnet"
+    ],
+    "hex": "#965825",
+    "colors": [
+     "brown",
+     "blue"
+    ]
+   },
+   {
+    "id": "harbor-hunter-fossil",
+    "name": "Harbor Hunter Fossil",
+    "g": "classic",
+    "tags": [
+     "fossil"
+    ],
+    "hex": "#a28254",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "lagoon-lava-locator",
+    "name": "Lagoon Lava Locator",
+    "g": "travel",
+    "tags": [
+     "phone",
+     "nether"
+    ],
+    "hex": "#f7e653",
+    "colors": [
+     "yellow",
+     "orange"
+    ]
+   },
+   {
+    "id": "midnight-arrow-compass",
+    "name": "Midnight Arrow Compass",
+    "g": "travel",
+    "tags": [
+     "pocket",
+     "arrow"
+    ],
+    "hex": "#c8cac5",
+    "colors": [
+     "white",
+     "blue"
+    ]
+   },
+   {
+    "id": "frosty-jewel-helm",
+    "name": "Frosty Jewel Helm",
+    "g": "travel",
+    "tags": [
+     "helm"
+    ],
+    "hex": "#ae946d",
+    "colors": [
+     "brown",
+     "white"
+    ]
+   },
+   {
+    "id": "workshop-stone-eye",
+    "name": "Workshop Stone Eye",
+    "g": "magic",
+    "tags": [
+     "eye"
+    ],
+    "hex": "#8e8a8b",
+    "colors": [
+     "gray",
+     "white"
+    ]
+   },
+   {
+    "id": "frozen-fire-circle",
+    "name": "Frozen Fire Circle",
+    "g": "magic",
+    "tags": [
+     "stones"
+    ],
+    "hex": "#ced5de",
+    "colors": [
+     "white"
+    ]
+   },
+   {
+    "id": "midnight-amber-sonar",
+    "name": "Midnight Amber Sonar",
+    "g": "travel",
+    "tags": [
+     "sonar"
+    ],
+    "hex": "#296fd2",
+    "colors": [
+     "blue"
+    ]
+   },
+   {
+    "id": "ember-ghost-fish",
+    "name": "Ember Ghost Fish",
+    "g": "animals",
+    "tags": [
+     "bowl"
+    ],
+    "hex": "#97d2dd",
+    "colors": [
+     "teal",
+     "blue"
+    ]
+   },
+   {
+    "id": "autumn-star-flyer",
+    "name": "Autumn Star Flyer",
+    "g": "travel",
+    "tags": [
+     "plane"
+    ],
+    "hex": "#242f58",
+    "colors": [
+     "blue"
+    ]
+   },
+   {
+    "id": "garden-satellite",
+    "name": "Garden Satellite",
+    "g": "space",
+    "tags": [
+     "rocket"
+    ],
+    "hex": "#c86d33",
+    "colors": [
+     "brown",
+     "orange"
+    ]
+   },
+   {
+    "id": "desert-foam-finger",
+    "name": "Desert Foam Finger",
+    "g": "classic",
+    "tags": [
+     "glove"
+    ],
+    "hex": "#f08d28",
+    "colors": [
+     "orange",
+     "brown"
+    ]
+   },
+   {
+    "id": "ember-metal-scarab",
+    "name": "Ember Metal Scarab",
+    "g": "animals",
+    "tags": [
+     "scarab"
+    ],
+    "hex": "#bb703a",
+    "colors": [
+     "brown",
+     "gray"
+    ]
+   },
+   {
+    "id": "meadow-star-lantern",
+    "name": "Meadow Star Lantern",
+    "g": "magic",
+    "tags": [
+     "lantern",
+     "star"
+    ],
+    "hex": "#bf9e3e",
+    "colors": [
+     "yellow",
+     "teal"
+    ]
+   },
+   {
+    "id": "midnight-berry-pizza",
+    "name": "Midnight Berry Pizza",
+    "g": "food",
+    "tags": [
+     "pizza"
+    ],
+    "hex": "#a97437",
+    "colors": [
+     "brown",
+     "blue"
+    ]
+   },
+   {
+    "id": "frosty-frog",
+    "name": "Frosty Frog",
+    "g": "animals",
+    "tags": [
+     "critter",
+     "frog"
+    ],
+    "hex": "#3f9229",
+    "colors": [
+     "green"
+    ]
+   },
+   {
+    "id": "candy-dragon-cannon",
+    "name": "Candy Dragon Cannon",
+    "g": "machines",
+    "tags": [
+     "cannon"
+    ],
+    "hex": "#b99d74",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "workshop-fortune-ball",
+    "name": "Workshop Fortune Ball",
+    "g": "magic",
+    "tags": [
+     "orb",
+     "hand"
+    ],
+    "hex": "#b55000",
+    "colors": [
+     "brown",
+     "yellow"
+    ]
+   },
+   {
+    "id": "autumn-rune-axe",
+    "name": "Autumn Rune Axe",
+    "g": "magic",
+    "tags": [
+     "blade",
+     "axe",
+     "star"
+    ],
+    "hex": "#ecb43c",
+    "colors": [
+     "yellow",
+     "brown"
+    ]
+   },
+   {
+    "id": "spooky-cork-tank",
+    "name": "Spooky Cork Tank",
+    "g": "machines",
+    "tags": [
+     "tank"
+    ],
+    "hex": "#ea8217",
+    "colors": [
+     "orange",
+     "brown",
+     "purple"
+    ]
+   },
+   {
+    "id": "ember-cave-game",
+    "name": "Ember Cave Game",
+    "g": "machines",
+    "tags": [
+     "game"
+    ],
+    "hex": "#c3610b",
+    "colors": [
+     "brown",
+     "yellow"
+    ]
+   },
+   {
+    "id": "classic-pancakes",
+    "name": "Classic Pancakes",
+    "g": "food",
+    "tags": [
+     "skillet"
+    ],
+    "hex": "#ae6d22",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "spooky-frost-dragon",
+    "name": "Spooky Frost Dragon",
+    "g": "animals",
+    "tags": [
+     "dragon",
+     "frost"
+    ],
+    "hex": "#695575",
+    "colors": [
+     "gray",
+     "purple",
+     "black"
+    ]
+   },
+   {
+    "id": "midnight-painted-sign",
+    "name": "Midnight Painted Sign",
+    "g": "travel",
+    "tags": [
+     "signpost"
+    ],
+    "hex": "#2473d3",
+    "colors": [
+     "blue",
+     "white"
+    ]
+   },
+   {
+    "id": "haunted-lighthouse",
+    "name": "Haunted Lighthouse",
+    "g": "places",
+    "tags": [
+     "lighthouse"
+    ],
+    "hex": "#3f94bb",
+    "colors": [
+     "blue"
+    ]
+   },
+   {
+    "id": "inky-spark-magnet",
+    "name": "Inky Spark Magnet",
+    "g": "machines",
+    "tags": [
+     "magnet"
+    ],
+    "hex": "#d33b19",
+    "colors": [
+     "red",
+     "white"
+    ]
+   },
+   {
+    "id": "amber-horned-fossil",
+    "name": "Amber Horned Fossil",
+    "g": "classic",
+    "tags": [
+     "fossil"
+    ],
+    "hex": "#e49b19",
+    "colors": [
+     "yellow",
+     "brown"
+    ]
+   },
+   {
+    "id": "forge-dune-finder",
+    "name": "Forge Dune Finder",
+    "g": "travel",
+    "tags": [
+     "phone",
+     "desert"
+    ],
+    "hex": "#e5ca72",
+    "colors": [
+     "yellow",
+     "orange"
+    ]
+   },
+   {
+    "id": "holiday-key-compass",
+    "name": "Holiday Key Compass",
+    "g": "travel",
+    "tags": [
+     "pocket",
+     "key"
+    ],
+    "hex": "#be9c3d",
+    "colors": [
+     "yellow"
+    ]
+   },
+   {
+    "id": "forge-star-helm",
+    "name": "Forge Star Helm",
+    "g": "travel",
+    "tags": [
+     "helm"
+    ],
+    "hex": "#666161",
+    "colors": [
+     "gray",
+     "orange",
+     "black"
+    ]
+   },
+   {
+    "id": "lagoon-clockwork-eye",
+    "name": "Lagoon Clockwork Eye",
+    "g": "magic",
+    "tags": [
+     "eye"
+    ],
+    "hex": "#b39b4d",
+    "colors": [
+     "yellow",
+     "brown",
+     "white"
+    ]
+   },
+   {
+    "id": "blushing-sand-circle",
+    "name": "Blushing Sand Circle",
+    "g": "magic",
+    "tags": [
+     "stones"
+    ],
+    "hex": "#d1b166",
+    "colors": [
+     "yellow",
+     "brown"
+    ]
+   },
+   {
+    "id": "autumn-ice-sonar",
+    "name": "Autumn Ice Sonar",
+    "g": "travel",
+    "tags": [
+     "sonar"
+    ],
+    "hex": "#bd5c10",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "midnight-blue-fish-bowl",
+    "name": "Midnight Blue Fish Bowl",
+    "g": "animals",
+    "tags": [
+     "bowl"
+    ],
+    "hex": "#1f7dc8",
+    "colors": [
+     "blue",
+     "teal"
+    ]
+   },
+   {
+    "id": "inky-blueprint-glider",
+    "name": "Inky Blueprint Glider",
+    "g": "travel",
+    "tags": [
+     "plane"
+    ],
+    "hex": "#346fb7",
+    "colors": [
+     "blue"
+    ]
+   },
+   {
+    "id": "lagoon-saucer",
+    "name": "Lagoon Saucer",
+    "g": "space",
+    "tags": [
+     "rocket"
+    ],
+    "hex": "#ac933e",
+    "colors": [
+     "yellow",
+     "brown"
+    ]
+   },
+   {
+    "id": "forge-iron-gauntlet",
+    "name": "Forge Iron Gauntlet",
+    "g": "classic",
+    "tags": [
+     "glove",
+     "iron"
+    ],
+    "hex": "#d04f00",
+    "colors": [
+     "brown",
+     "gray"
+    ]
+   },
+   {
+    "id": "classic-painted-scarab",
+    "name": "Classic Painted Scarab",
+    "g": "animals",
+    "tags": [
+     "scarab"
+    ],
+    "hex": "#86868b",
+    "colors": [
+     "gray",
+     "white",
+     "yellow"
+    ]
+   },
+   {
+    "id": "workshop-shard-lantern",
+    "name": "Workshop Shard Lantern",
+    "g": "magic",
+    "tags": [
+     "lantern"
+    ],
+    "hex": "#950200",
+    "colors": [
+     "red",
+     "gray",
+     "yellow",
+     "brown"
+    ]
+   },
+   {
+    "id": "lagoon-ghost-pizza",
+    "name": "Lagoon Ghost Pizza",
+    "g": "food",
+    "tags": [
+     "pizza"
+    ],
+    "hex": "#c68d41",
+    "colors": [
+     "brown",
+     "gray",
+     "white"
+    ]
+   },
+   {
+    "id": "lagoon-mouse",
+    "name": "Lagoon Mouse",
+    "g": "animals",
+    "tags": [
+     "critter",
+     "mouse"
+    ],
+    "hex": "#efc138",
+    "colors": [
+     "yellow"
+    ]
+   },
+   {
+    "id": "inky-dragon-cannon",
+    "name": "Inky Dragon Cannon",
+    "g": "machines",
+    "tags": [
+     "cannon"
+    ],
+    "hex": "#1988ba",
+    "colors": [
+     "blue",
+     "brown",
+     "gray"
+    ]
+   },
+   {
+    "id": "meadow-star-ball",
+    "name": "Meadow Star Ball",
+    "g": "magic",
+    "tags": [
+     "orb",
+     "star"
+    ],
+    "hex": "#349b4a",
+    "colors": [
+     "green",
+     "yellow"
+    ]
+   },
+   {
+    "id": "candy-rune-dagger",
+    "name": "Candy Rune Dagger",
+    "g": "magic",
+    "tags": [
+     "blade",
+     "dagger",
+     "star"
+    ],
+    "hex": "#f07399",
+    "colors": [
+     "pink",
+     "brown"
+    ]
+   },
+   {
+    "id": "inky-twin-tank",
+    "name": "Inky Twin Tank",
+    "g": "machines",
+    "tags": [
+     "tank"
+    ],
+    "hex": "#cd2716",
+    "colors": [
+     "red",
+     "white"
+    ]
+   },
+   {
+    "id": "sugar-candy-game",
+    "name": "Sugar Candy Game",
+    "g": "machines",
+    "tags": [
+     "game"
+    ],
+    "hex": "#e95898",
+    "colors": [
+     "pink"
+    ]
+   },
+   {
+    "id": "holiday-fish-supper",
+    "name": "Holiday Fish Supper",
+    "g": "food",
+    "tags": [
+     "skillet"
+    ],
+    "hex": "#be9d3b",
+    "colors": [
+     "yellow"
+    ]
+   },
+   {
+    "id": "blushing-jewel-dragon",
+    "name": "Blushing Jewel Dragon",
+    "g": "animals",
+    "tags": [
+     "dragon",
+     "gem"
+    ],
+    "hex": "#f4ca71",
+    "colors": [
+     "yellow",
+     "brown",
+     "white",
+     "gray"
+    ]
+   },
+   {
+    "id": "rosy-neon-sign",
+    "name": "Rosy Neon Sign",
+    "g": "travel",
+    "tags": [
+     "signpost"
+    ],
+    "hex": "#528b22",
+    "colors": [
+     "green",
+     "pink",
+     "brown"
+    ]
+   },
+   {
+    "id": "meadow-beach-lighthouse",
+    "name": "Meadow Beach Lighthouse",
+    "g": "places",
+    "tags": [
+     "lighthouse"
+    ],
+    "hex": "#62cb5b",
+    "colors": [
+     "green",
+     "yellow"
+    ]
+   },
+   {
+    "id": "meadow-coin-magnet",
+    "name": "Meadow Coin Magnet",
+    "g": "machines",
+    "tags": [
+     "magnet"
+    ],
+    "hex": "#d33b19",
+    "colors": [
+     "red"
+    ]
+   },
+   {
+    "id": "ember-fish-fossil",
+    "name": "Ember Fish Fossil",
+    "g": "classic",
+    "tags": [
+     "fossil"
+    ],
+    "hex": "#694528",
+    "colors": [
+     "brown",
+     "gray"
+    ]
+   },
+   {
+    "id": "inky-night-navigator",
+    "name": "Inky Night Navigator",
+    "g": "travel",
+    "tags": [
+     "phone",
+     "night"
+    ],
+    "hex": "#4ce2fa",
+    "colors": [
+     "teal",
+     "blue"
+    ]
+   },
+   {
+    "id": "frosty-sword-compass",
+    "name": "Frosty Sword Compass",
+    "g": "travel",
+    "tags": [
+     "pocket",
+     "sword"
+    ],
+    "hex": "#b8c1ca",
+    "colors": [
+     "white",
+     "gray",
+     "blue"
+    ]
+   },
+   {
+    "id": "garden-star-helm",
+    "name": "Garden Star Helm",
+    "g": "travel",
+    "tags": [
+     "helm"
+    ],
+    "hex": "#be8c5e",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "ember-watching-eye",
+    "name": "Ember Watching Eye",
+    "g": "magic",
+    "tags": [
+     "eye"
+    ],
+    "hex": "#a4110f",
+    "colors": [
+     "red",
+     "orange"
+    ]
+   },
+   {
+    "id": "candy-stone-circle",
+    "name": "Candy Stone Circle",
+    "g": "magic",
+    "tags": [
+     "stones"
+    ],
+    "hex": "#4f8d19",
+    "colors": [
+     "green"
+    ]
+   },
+   {
+    "id": "spooky-amber-sonar",
+    "name": "Spooky Amber Sonar",
+    "g": "travel",
+    "tags": [
+     "sonar"
+    ],
+    "hex": "#ca5201",
+    "colors": [
+     "brown",
+     "orange"
+    ]
+   },
+   {
+    "id": "workshop-pink-fish-bowl",
+    "name": "Workshop Pink Fish Bowl",
+    "g": "animals",
+    "tags": [
+     "bowl"
+    ],
+    "hex": "#1d8bba",
+    "colors": [
+     "blue",
+     "teal"
+    ]
+   },
+   {
+    "id": "lagoon-polar-glider",
+    "name": "Lagoon Polar Glider",
+    "g": "travel",
+    "tags": [
+     "plane"
+    ],
+    "hex": "#d5e8ec",
+    "colors": [
+     "white",
+     "blue"
+    ]
+   },
+   {
+    "id": "spooky-rocket",
+    "name": "Spooky Rocket",
+    "g": "space",
+    "tags": [
+     "rocket"
+    ],
+    "hex": "#e28844",
+    "colors": [
+     "orange",
+     "brown"
+    ]
+   },
+   {
+    "id": "holiday-foam-finger",
+    "name": "Holiday Foam Finger",
+    "g": "classic",
+    "tags": [
+     "glove"
+    ],
+    "hex": "#478e3e",
+    "colors": [
+     "green",
+     "red",
+     "yellow"
+    ]
+   },
+   {
+    "id": "inky-metal-scarab",
+    "name": "Inky Metal Scarab",
+    "g": "animals",
+    "tags": [
+     "scarab"
+    ],
+    "hex": "#b28c59",
+    "colors": [
+     "brown",
+     "yellow"
+    ]
+   },
+   {
+    "id": "ember-arrow-lantern",
+    "name": "Ember Arrow Lantern",
+    "g": "magic",
+    "tags": [
+     "lantern",
+     "arrow"
+    ],
+    "hex": "#bc6a39",
+    "colors": [
+     "brown",
+     "red"
+    ]
+   },
+   {
+    "id": "spooky-garden-pizza",
+    "name": "Spooky Garden Pizza",
+    "g": "food",
+    "tags": [
+     "pizza"
+    ],
+    "hex": "#f8db72",
+    "colors": [
+     "yellow",
+     "orange",
+     "brown"
+    ]
+   },
+   {
+    "id": "autumn-duck",
+    "name": "Autumn Duck",
+    "g": "animals",
+    "tags": [
+     "critter",
+     "duck"
+    ],
+    "hex": "#1a8bbc",
+    "colors": [
+     "blue",
+     "yellow",
+     "brown"
+    ]
+   },
+   {
+    "id": "midnight-dragon-cannon",
+    "name": "Midnight Dragon Cannon",
+    "g": "machines",
+    "tags": [
+     "cannon"
+    ],
+    "hex": "#c3af80",
+    "colors": [
+     "brown",
+     "gray"
+    ]
+   },
+   {
+    "id": "royal-star-ball",
+    "name": "Royal Star Ball",
+    "g": "magic",
+    "tags": [
+     "orb",
+     "star"
+    ],
+    "hex": "#7b30ce",
+    "colors": [
+     "purple"
+    ]
+   },
+   {
+    "id": "desert-rune-trident",
+    "name": "Desert Rune Trident",
+    "g": "magic",
+    "tags": [
+     "blade",
+     "trident"
+    ],
+    "hex": "#ac7e46",
+    "colors": [
+     "brown",
+     "teal"
+    ]
+   },
+   {
+    "id": "holiday-tank",
+    "name": "Holiday Tank",
+    "g": "machines",
+    "tags": [
+     "tank"
+    ],
+    "hex": "#d02f1a",
+    "colors": [
+     "red"
+    ]
+   },
+   {
+    "id": "workshop-ocean-game",
+    "name": "Workshop Ocean Game",
+    "g": "machines",
+    "tags": [
+     "game"
+    ],
+    "hex": "#d8b02f",
+    "colors": [
+     "yellow",
+     "blue",
+     "brown"
+    ]
+   },
+   {
+    "id": "spooky-steak-skillet",
+    "name": "Spooky Steak Skillet",
+    "g": "food",
+    "tags": [
+     "skillet"
+    ],
+    "hex": "#b95619",
+    "colors": [
+     "brown",
+     "orange"
+    ]
+   },
+   {
+    "id": "icy-frost-dragon",
+    "name": "Icy Frost Dragon",
+    "g": "animals",
+    "tags": [
+     "dragon",
+     "frost"
+    ],
+    "hex": "#c1c8ce",
+    "colors": [
+     "white",
+     "gray",
+     "blue"
+    ]
+   },
+   {
+    "id": "sunny-painted-sign",
+    "name": "Sunny Painted Sign",
+    "g": "travel",
+    "tags": [
+     "signpost"
+    ],
+    "hex": "#d0a522",
+    "colors": [
+     "yellow",
+     "white",
+     "brown"
+    ]
+   },
+   {
+    "id": "candy-rock-lighthouse",
+    "name": "Candy Rock Lighthouse",
+    "g": "places",
+    "tags": [
+     "lighthouse"
+    ],
+    "hex": "#e76b93",
+    "colors": [
+     "pink",
+     "blue"
+    ]
+   },
+   {
+    "id": "royal-coin-magnet",
+    "name": "Royal Coin Magnet",
+    "g": "machines",
+    "tags": [
+     "magnet"
+    ],
+    "hex": "#be9d3f",
+    "colors": [
+     "yellow",
+     "white",
+     "purple"
+    ]
+   },
+   {
+    "id": "candy-longneck-fossil",
+    "name": "Candy Longneck Fossil",
+    "g": "classic",
+    "tags": [
+     "fossil"
+    ],
+    "hex": "#7c5e41",
+    "colors": [
+     "brown",
+     "white"
+    ]
+   },
+   {
+    "id": "holiday-void-finder",
+    "name": "Holiday Void Finder",
+    "g": "travel",
+    "tags": [
+     "phone",
+     "end"
+    ],
+    "hex": "#a45ac2",
+    "colors": [
+     "purple"
+    ]
+   },
+   {
+    "id": "desert-lightning-compass",
+    "name": "Desert Lightning Compass",
+    "g": "travel",
+    "tags": [
+     "pocket",
+     "bolt"
+    ],
+    "hex": "#ad864a",
+    "colors": [
+     "brown",
+     "yellow"
+    ]
+   },
+   {
+    "id": "ember-jewel-helm",
+    "name": "Ember Jewel Helm",
+    "g": "travel",
+    "tags": [
+     "helm"
+    ],
+    "hex": "#a1673e",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "ember-stone-eye",
+    "name": "Ember Stone Eye",
+    "g": "magic",
+    "tags": [
+     "eye"
+    ],
+    "hex": "#79647d",
+    "colors": [
+     "gray",
+     "white"
+    ]
+   },
+   {
+    "id": "mossy-sand-circle",
+    "name": "Mossy Sand Circle",
+    "g": "magic",
+    "tags": [
+     "stones"
+    ],
+    "hex": "#d4b365",
+    "colors": [
+     "yellow"
+    ]
+   },
+   {
+    "id": "harbor-ice-sonar",
+    "name": "Harbor Ice Sonar",
+    "g": "travel",
+    "tags": [
+     "sonar"
+    ],
+    "hex": "#2475d1",
+    "colors": [
+     "blue"
+    ]
+   },
+   {
+    "id": "blushing-koi-bowl",
+    "name": "Blushing Koi Bowl",
+    "g": "animals",
+    "tags": [
+     "bowl"
+    ],
+    "hex": "#1a8aba",
+    "colors": [
+     "blue",
+     "teal"
+    ]
+   },
+   {
+    "id": "desert-island-flyer",
+    "name": "Desert Island Flyer",
+    "g": "travel",
+    "tags": [
+     "plane"
+    ],
+    "hex": "#e7d499",
+    "colors": [
+     "yellow"
+    ]
+   },
+   {
+    "id": "holiday-comet",
+    "name": "Holiday Comet",
+    "g": "space",
+    "tags": [
+     "rocket"
+    ],
+    "hex": "#d2b864",
+    "colors": [
+     "yellow",
+     "pink"
+    ]
+   },
+   {
+    "id": "midnight-white-glove",
+    "name": "Midnight White Glove",
+    "g": "classic",
+    "tags": [
+     "glove"
+    ],
+    "hex": "#1c5acb",
+    "colors": [
+     "blue",
+     "white"
+    ]
+   },
+   {
+    "id": "blushing-jewel-scarab",
+    "name": "Blushing Jewel Scarab",
+    "g": "animals",
+    "tags": [
+     "scarab"
+    ],
+    "hex": "#e54784",
+    "colors": [
+     "pink",
+     "brown",
+     "white"
+    ]
+   },
+   {
+    "id": "forge-star-lantern",
+    "name": "Forge Star Lantern",
+    "g": "magic",
+    "tags": [
+     "lantern",
+     "star"
+    ],
+    "hex": "#7a0235",
+    "colors": [
+     "pink",
+     "gray"
+    ]
+   },
+   {
+    "id": "royal-berry-pizza",
+    "name": "Royal Berry Pizza",
+    "g": "food",
+    "tags": [
+     "pizza"
+    ],
+    "hex": "#aa7537",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "royal-crab",
+    "name": "Royal Crab",
+    "g": "animals",
+    "tags": [
+     "critter",
+     "crab"
+    ],
+    "hex": "#c8a853",
+    "colors": [
+     "yellow",
+     "purple"
+    ]
+   },
+   {
+    "id": "frosty-cannon",
+    "name": "Frosty Cannon",
+    "g": "machines",
+    "tags": [
+     "cannon"
+    ],
+    "hex": "#baa377",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "classic-crystal-ball",
+    "name": "Classic Crystal Ball",
+    "g": "magic",
+    "tags": [
+     "orb",
+     "arrow"
+    ],
+    "hex": "#c5181f",
+    "colors": [
+     "red",
+     "pink"
+    ]
+   },
+   {
+    "id": "blushing-rune-spear",
+    "name": "Blushing Rune Spear",
+    "g": "magic",
+    "tags": [
+     "blade",
+     "spear"
+    ],
+    "hex": "#ee689b",
+    "colors": [
+     "pink",
+     "white"
+    ]
+   },
+   {
+    "id": "midnight-twin-tank",
+    "name": "Midnight Twin Tank",
+    "g": "machines",
+    "tags": [
+     "tank"
+    ],
+    "hex": "#2d78d6",
+    "colors": [
+     "blue",
+     "purple"
+    ]
+   },
+   {
+    "id": "classic-field-game",
+    "name": "Classic Field Game",
+    "g": "machines",
+    "tags": [
+     "game"
+    ],
+    "hex": "#ce2426",
+    "colors": [
+     "red",
+     "green"
+    ]
+   },
+   {
+    "id": "midnight-fried-egg",
+    "name": "Midnight Fried Egg",
+    "g": "food",
+    "tags": [
+     "skillet"
+    ],
+    "hex": "#ccd4db",
+    "colors": [
+     "white",
+     "gray",
+     "yellow"
+    ]
+   },
+   {
+    "id": "forge-jewel-dragon",
+    "name": "Forge Jewel Dragon",
+    "g": "animals",
+    "tags": [
+     "dragon",
+     "gem"
+    ],
+    "hex": "#6b6e75",
+    "colors": [
+     "gray",
+     "yellow"
+    ]
+   },
+   {
+    "id": "royal-neon-sign",
+    "name": "Royal Neon Sign",
+    "g": "travel",
+    "tags": [
+     "signpost"
+    ],
+    "hex": "#fca0fc",
+    "colors": [
+     "pink"
+    ]
+   },
+   {
+    "id": "garden-beach-lighthouse",
+    "name": "Garden Beach Lighthouse",
+    "g": "places",
+    "tags": [
+     "lighthouse"
+    ],
+    "hex": "#e3d08e",
+    "colors": [
+     "yellow",
+     "brown",
+     "blue"
+    ]
+   },
+   {
+    "id": "forge-spark-magnet",
+    "name": "Forge Spark Magnet",
+    "g": "machines",
+    "tags": [
+     "magnet"
+    ],
+    "hex": "#ee8621",
+    "colors": [
+     "orange",
+     "gray"
+    ]
+   },
+   {
+    "id": "midnight-longneck-fossil",
+    "name": "Midnight Longneck Fossil",
+    "g": "classic",
+    "tags": [
+     "fossil"
+    ],
+    "hex": "#b04e03",
+    "colors": [
+     "brown",
+     "yellow"
+    ]
+   },
+   {
+    "id": "cozy-snow-guide",
+    "name": "Cozy Snow Guide",
+    "g": "travel",
+    "tags": [
+     "phone",
+     "snow"
+    ],
+    "hex": "#dfe1e1",
+    "colors": [
+     "white",
+     "orange",
+     "blue"
+    ]
+   },
+   {
+    "id": "classic-quill-compass",
+    "name": "Classic Quill Compass",
+    "g": "travel",
+    "tags": [
+     "pocket",
+     "feather"
+    ],
+    "hex": "#888d99",
+    "colors": [
+     "gray",
+     "white"
+    ]
+   },
+   {
+    "id": "holiday-ships-wheel",
+    "name": "Holiday Ship's Wheel",
+    "g": "travel",
+    "tags": [
+     "helm"
+    ],
+    "hex": "#ad926a",
+    "colors": [
+     "brown",
+     "red",
+     "yellow"
+    ]
+   },
+   {
+    "id": "holiday-watching-eye",
+    "name": "Holiday Watching Eye",
+    "g": "magic",
+    "tags": [
+     "eye"
+    ],
+    "hex": "#4989b8",
+    "colors": [
+     "blue",
+     "teal",
+     "white"
+    ]
+   },
+   {
+    "id": "ember-stone-circle",
+    "name": "Ember Stone Circle",
+    "g": "magic",
+    "tags": [
+     "stones"
+    ],
+    "hex": "#518e1b",
+    "colors": [
+     "green"
+    ]
+   },
+   {
+    "id": "desert-deep-sonar",
+    "name": "Desert Deep Sonar",
+    "g": "travel",
+    "tags": [
+     "sonar"
+    ],
+    "hex": "#a76b23",
+    "colors": [
+     "brown",
+     "teal",
+     "yellow"
+    ]
+   },
+   {
+    "id": "classic-goldfish",
+    "name": "Classic Goldfish",
+    "g": "animals",
+    "tags": [
+     "bowl"
+    ],
+    "hex": "#1a89b9",
+    "colors": [
+     "blue",
+     "teal"
+    ]
+   },
+   {
+    "id": "inky-star-flyer",
+    "name": "Inky Star Flyer",
+    "g": "travel",
+    "tags": [
+     "plane"
+    ],
+    "hex": "#263159",
+    "colors": [
+     "blue",
+     "purple",
+     "black"
+    ]
+   },
+   {
+    "id": "inky-satellite",
+    "name": "Inky Satellite",
+    "g": "space",
+    "tags": [
+     "rocket"
+    ],
+    "hex": "#aadbe4",
+    "colors": [
+     "teal",
+     "gray",
+     "white"
+    ]
+   },
+   {
+    "id": "meadow-painted-scarab",
+    "name": "Meadow Painted Scarab",
+    "g": "animals",
+    "tags": [
+     "scarab"
+    ],
+    "hex": "#b18b57",
+    "colors": [
+     "brown",
+     "yellow",
+     "green"
+    ]
+   },
+   {
+    "id": "frosty-arrow-lantern",
+    "name": "Frosty Arrow Lantern",
+    "g": "magic",
+    "tags": [
+     "lantern",
+     "arrow"
+    ],
+    "hex": "#697bb1",
+    "colors": [
+     "blue",
+     "white",
+     "gray"
+    ]
+   },
+   {
+    "id": "frosty-pineapple-pizza",
+    "name": "Frosty Pineapple Pizza",
+    "g": "food",
+    "tags": [
+     "pizza"
+    ],
+    "hex": "#f7d559",
+    "colors": [
+     "yellow",
+     "brown"
+    ]
+   },
+   {
+    "id": "blushing-frog",
+    "name": "Blushing Frog",
+    "g": "animals",
+    "tags": [
+     "critter",
+     "frog"
+    ],
+    "hex": "#307820",
+    "colors": [
+     "green",
+     "pink"
+    ]
+   },
+   {
+    "id": "spooky-rune-spear",
+    "name": "Spooky Rune Spear",
+    "g": "magic",
+    "tags": [
+     "blade",
+     "spear"
+    ],
+    "hex": "#f796fb",
+    "colors": [
+     "pink",
+     "purple",
+     "gray",
+     "black"
+    ]
+   },
+   {
+    "id": "sunny-twin-tank",
+    "name": "Sunny Twin Tank",
+    "g": "machines",
+    "tags": [
+     "tank"
+    ],
+    "hex": "#d8b12f",
+    "colors": [
+     "yellow",
+     "blue"
+    ]
+   },
+   {
+    "id": "royal-ocean-game",
+    "name": "Royal Ocean Game",
+    "g": "machines",
+    "tags": [
+     "game"
+    ],
+    "hex": "#8526cf",
+    "colors": [
+     "purple",
+     "blue"
+    ]
+   },
+   {
+    "id": "island-pancakes",
+    "name": "Island Pancakes",
+    "g": "food",
+    "tags": [
+     "skillet"
+    ],
+    "hex": "#b26e20",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "red-frost-dragon",
+    "name": "Red Frost Dragon",
+    "g": "animals",
+    "tags": [
+     "dragon",
+     "frost"
+    ],
+    "hex": "#c57642",
+    "colors": [
+     "brown",
+     "red"
+    ]
+   },
+   {
+    "id": "candy-signpost",
+    "name": "Candy Signpost",
+    "g": "travel",
+    "tags": [
+     "signpost"
+    ],
+    "hex": "#a78a63",
+    "colors": [
+     "brown",
+     "green"
+    ]
+   },
+   {
+    "id": "red-ice-lighthouse",
+    "name": "Red Ice Lighthouse",
+    "g": "places",
+    "tags": [
+     "lighthouse"
+    ],
+    "hex": "#3f94bb",
+    "colors": [
+     "blue",
+     "red"
+    ]
+   },
+   {
+    "id": "forge-horned-fossil",
+    "name": "Forge Horned Fossil",
+    "g": "classic",
+    "tags": [
+     "fossil"
+    ],
+    "hex": "#734e2f",
+    "colors": [
+     "brown",
+     "gray"
+    ]
+   },
+   {
+    "id": "classic-island-hopper",
+    "name": "Classic Island Hopper",
+    "g": "travel",
+    "tags": [
+     "phone",
+     "sea"
+    ],
+    "hex": "#145e8b",
+    "colors": [
+     "blue",
+     "red"
+    ]
+   },
+   {
+    "id": "spooky-pointing-compass",
+    "name": "Spooky Pointing Compass",
+    "g": "travel",
+    "tags": [
+     "pocket",
+     "hand"
+    ],
+    "hex": "#c5b080",
+    "colors": [
+     "brown",
+     "gray"
+    ]
+   },
+   {
+    "id": "blushing-clockwork-eye",
+    "name": "Blushing Clockwork Eye",
+    "g": "magic",
+    "tags": [
+     "eye"
+    ],
+    "hex": "#d29780",
+    "colors": [
+     "brown",
+     "red",
+     "white",
+     "pink"
+    ]
+   },
+   {
+    "id": "royal-pink-fish-bowl",
+    "name": "Royal Pink Fish Bowl",
+    "g": "animals",
+    "tags": [
+     "bowl"
+    ],
+    "hex": "#1987b9",
+    "colors": [
+     "blue",
+     "teal"
+    ]
+   },
+   {
+    "id": "forge-saucer",
+    "name": "Forge Saucer",
+    "g": "space",
+    "tags": [
+     "rocket"
+    ],
+    "hex": "#cc68b5",
+    "colors": [
+     "pink",
+     "purple",
+     "orange"
+    ]
+   },
+   {
+    "id": "meadow-garden-pizza",
+    "name": "Meadow Garden Pizza",
+    "g": "food",
+    "tags": [
+     "pizza"
+    ],
+    "hex": "#ac752f",
+    "colors": [
+     "brown",
+     "yellow"
+    ]
+   },
+   {
+    "id": "midnight-duck",
+    "name": "Midnight Duck",
+    "g": "animals",
+    "tags": [
+     "critter",
+     "duck"
+    ],
+    "hex": "#288ec4",
+    "colors": [
+     "blue"
+    ]
+   },
+   {
+    "id": "classic-rune-trident",
+    "name": "Classic Rune Trident",
+    "g": "magic",
+    "tags": [
+     "blade",
+     "trident",
+     "star"
+    ],
+    "hex": "#fc8140",
+    "colors": [
+     "orange",
+     "gray",
+     "red"
+    ]
+   },
+   {
+    "id": "arcade-neon-navigator",
+    "name": "Arcade Neon Navigator",
+    "g": "travel",
+    "tags": [
+     "phone",
+     "neon"
+    ],
+    "hex": "#593f81",
+    "colors": [
+     "purple",
+     "pink"
+    ]
+   },
+   {
+    "id": "autumn-spade-compass",
+    "name": "Autumn Spade Compass",
+    "g": "travel",
+    "tags": [
+     "pocket"
+    ],
+    "hex": "#b76313",
+    "colors": [
+     "brown",
+     "yellow"
+    ]
+   },
+   {
+    "id": "blushing-rocket",
+    "name": "Blushing Rocket",
+    "g": "space",
+    "tags": [
+     "rocket"
+    ],
+    "hex": "#a4d7e1",
+    "colors": [
+     "teal"
+    ]
+   },
+   {
+    "id": "midnight-crab",
+    "name": "Midnight Crab",
+    "g": "animals",
+    "tags": [
+     "critter",
+     "crab"
+    ],
+    "hex": "#d3b468",
+    "colors": [
+     "yellow",
+     "orange"
+    ]
+   },
+   {
+    "id": "ember-rune-dagger",
+    "name": "Ember Rune Dagger",
+    "g": "magic",
+    "tags": [
+     "blade",
+     "dagger"
+    ],
+    "hex": "#f1b83e",
+    "colors": [
+     "yellow"
+    ]
+   },
+   {
+    "id": "meadow-trail-finder",
+    "name": "Meadow Trail Finder",
+    "g": "travel",
+    "tags": [
+     "phone"
+    ],
+    "hex": "#3f9ff3",
+    "colors": [
+     "blue",
+     "white",
+     "yellow"
+    ]
+   },
+   {
+    "id": "ember-lightning-compass",
+    "name": "Ember Lightning Compass",
+    "g": "travel",
+    "tags": [
+     "pocket",
+     "bolt"
+    ],
+    "hex": "#c67743",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "frosty-satellite",
+    "name": "Frosty Satellite",
+    "g": "space",
+    "tags": [
+     "rocket"
+    ],
+    "hex": "#ce6ab6",
+    "colors": [
+     "pink",
+     "purple"
+    ]
+   },
+   {
+    "id": "sunny-dune-finder",
+    "name": "Sunny Dune Finder",
+    "g": "travel",
+    "tags": [
+     "phone",
+     "desert"
+    ],
+    "hex": "#e8d293",
+    "colors": [
+     "yellow",
+     "orange"
+    ]
+   },
+   {
+    "id": "inky-arrow-compass",
+    "name": "Inky Arrow Compass",
+    "g": "travel",
+    "tags": [
+     "pocket",
+     "arrow"
+    ],
+    "hex": "#4f6184",
+    "colors": [
+     "blue",
+     "gray"
+    ]
+   }
+  ]
+ },
+ "clocks": {
+  "groups": [
+   [
+    "travel",
+    "Travel"
+   ],
+   [
+    "animals",
+    "Animals"
+   ],
+   [
+    "magic",
+    "Magic"
+   ],
+   [
+    "space",
+    "Space"
+   ],
+   [
+    "food",
+    "Food"
+   ],
+   [
+    "machines",
+    "Machines"
+   ],
+   [
+    "places",
+    "Places"
+   ],
+   [
+    "classic",
+    "Old times"
+   ]
+  ],
+  "styles": [
+   [
+    "world",
+    "Little world"
+   ],
+   [
+    "radio",
+    "Bedside radio"
+   ],
+   [
+    "cuckoo",
+    "Cuckoo clock"
+   ],
+   [
+    "hourglass",
+    "Hourglass"
+   ],
+   [
+    "sundial",
+    "Garden sundial"
+   ],
+   [
+    "works",
+    "Clockwork"
+   ],
+   [
+    "watch",
+    "Wristwatch"
+   ],
+   [
+    "serpent",
+    "Time serpent"
+   ],
+   [
+    "ferris",
+    "Ferris wheel"
+   ],
+   [
+    "train",
+    "Day train"
+   ],
+   [
+    "owl",
+    "Night owl"
+   ],
+   [
+    "bloom",
+    "Sun follower"
+   ],
+   [
+    "tower",
+    "Town tower"
+   ],
+   [
+    "cake",
+    "Candle cake"
+   ],
+   [
+    "orrery",
+    "Orrery"
+   ],
+   [
+    "popup",
+    "Pop-up book"
+   ],
+   [
+    "cat",
+    "Sleepy cat"
+   ],
+   [
+    "robot",
+    "Tick the robot"
+   ],
+   [
+    "grandfather",
+    "Grandfather clock"
+   ],
+   [
+    "windmill",
+    "Windmill"
+   ],
+   [
+    "planet",
+    "Small planet"
+   ],
+   [
+    "neon",
+    "Neon ring"
+   ],
+   [
+    "stained",
+    "Glass window"
+   ],
+   [
+    "koi",
+    "Day and night koi"
+   ]
+  ],
+  "suggest": [
+   "cat",
+   "robot",
+   "owl",
+   "world",
+   "cake",
+   "watch",
+   "koi",
+   "train"
+  ],
+  "items": [
+   {
+    "id": "little-world",
+    "name": "Little World",
+    "g": "places",
+    "tags": [
+     "world"
+    ],
+    "hex": "#c3a444",
+    "colors": [
+     "yellow",
+     "blue"
+    ]
+   },
+   {
+    "id": "bedside-radio",
+    "name": "Bedside Radio",
+    "g": "machines",
+    "tags": [
+     "radio"
+    ],
+    "hex": "#9e6e35",
+    "colors": [
+     "brown",
+     "orange"
+    ]
+   },
+   {
+    "id": "cuckoo-clock",
+    "name": "Cuckoo Clock",
+    "g": "classic",
+    "tags": [
+     "cuckoo"
+    ],
+    "hex": "#c01f12",
+    "colors": [
+     "red",
+     "yellow"
+    ]
+   },
+   {
+    "id": "day-and-night-sand",
+    "name": "Day and Night Sand",
+    "g": "classic",
+    "tags": [
+     "hourglass"
+    ],
+    "hex": "#9f6533",
+    "colors": [
+     "brown",
+     "yellow"
+    ]
+   },
+   {
+    "id": "garden-sundial",
+    "name": "Garden Sundial",
+    "g": "classic",
+    "tags": [
+     "sundial"
+    ],
+    "hex": "#757276",
+    "colors": [
+     "gray",
+     "brown"
+    ]
+   },
+   {
+    "id": "open-clockwork",
+    "name": "Open Clockwork",
+    "g": "machines",
+    "tags": [
+     "works"
+    ],
+    "hex": "#9f6c3a",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "field-watch",
+    "name": "Field Watch",
+    "g": "travel",
+    "tags": [
+     "watch"
+    ],
+    "hex": "#824f20",
+    "colors": [
+     "brown",
+     "gray"
+    ]
+   },
+   {
+    "id": "time-serpent",
+    "name": "Time Serpent",
+    "g": "animals",
+    "tags": [
+     "serpent"
+    ],
+    "hex": "#2f8636",
+    "colors": [
+     "green",
+     "yellow"
+    ]
+   },
+   {
+    "id": "big-wheel",
+    "name": "Big Wheel",
+    "g": "machines",
+    "tags": [
+     "ferris"
+    ],
+    "hex": "#d7ba55",
+    "colors": [
+     "yellow",
+     "brown",
+     "red",
+     "white"
+    ]
+   },
+   {
+    "id": "day-train",
+    "name": "Day Train",
+    "g": "travel",
+    "tags": [
+     "train"
+    ],
+    "hex": "#ad974a",
+    "colors": [
+     "brown",
+     "yellow"
+    ]
+   },
+   {
+    "id": "night-owl",
+    "name": "Night Owl",
+    "g": "animals",
+    "tags": [
+     "owl"
+    ],
+    "hex": "#804d15",
+    "colors": [
+     "brown",
+     "yellow"
+    ]
+   },
+   {
+    "id": "sun-follower",
+    "name": "Sun Follower",
+    "g": "classic",
+    "tags": [
+     "bloom",
+     "sunflower"
+    ],
+    "hex": "#f4cc47",
+    "colors": [
+     "yellow",
+     "teal"
+    ]
+   },
+   {
+    "id": "harbor-spire-tower",
+    "name": "Harbor Spire Tower",
+    "g": "places",
+    "tags": [
+     "tower"
+    ],
+    "hex": "#2668c5",
+    "colors": [
+     "blue",
+     "brown"
+    ]
+   },
+   {
+    "id": "harbor-cream-cake",
+    "name": "Harbor Cream Cake",
+    "g": "food",
+    "tags": [
+     "cake"
+    ],
+    "hex": "#c4aa5b",
+    "colors": [
+     "yellow",
+     "white",
+     "brown"
+    ]
+   },
+   {
+    "id": "harbor-star-orrery",
+    "name": "Harbor Star Orrery",
+    "g": "space",
+    "tags": [
+     "orrery"
+    ],
+    "hex": "#ceb963",
+    "colors": [
+     "yellow",
+     "brown",
+     "blue"
+    ]
+   },
+   {
+    "id": "harbor-village-tale",
+    "name": "Harbor Village Tale",
+    "g": "places",
+    "tags": [
+     "popup"
+    ],
+    "hex": "#59b0e2",
+    "colors": [
+     "blue",
+     "green",
+     "white"
+    ]
+   },
+   {
+    "id": "harbor-ginger-cat",
+    "name": "Harbor Ginger Cat",
+    "g": "animals",
+    "tags": [
+     "cat"
+    ],
+    "hex": "#cb1e15",
+    "colors": [
+     "red",
+     "blue",
+     "orange"
+    ]
+   },
+   {
+    "id": "harbor-robot",
+    "name": "Harbor Robot",
+    "g": "machines",
+    "tags": [
+     "robot"
+    ],
+    "hex": "#c49f38",
+    "colors": [
+     "yellow",
+     "brown"
+    ]
+   },
+   {
+    "id": "harbor-tall-clock",
+    "name": "Harbor Tall Clock",
+    "g": "classic",
+    "tags": [
+     "grandfather"
+    ],
+    "hex": "#a36c37",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "harbor-tulip-mill",
+    "name": "Harbor Tulip Mill",
+    "g": "places",
+    "tags": [
+     "windmill",
+     "tulips"
+    ],
+    "hex": "#8d4e1f",
+    "colors": [
+     "brown",
+     "green"
+    ]
+   },
+   {
+    "id": "harbor-green-planet",
+    "name": "Harbor Green Planet",
+    "g": "space",
+    "tags": [
+     "planet"
+    ],
+    "hex": "#80bc5e",
+    "colors": [
+     "green",
+     "blue"
+    ]
+   },
+   {
+    "id": "harbor-cyan-ring",
+    "name": "Harbor Cyan Ring",
+    "g": "space",
+    "tags": [
+     "neon"
+    ],
+    "hex": "#edd977",
+    "colors": [
+     "yellow",
+     "teal",
+     "black"
+    ]
+   },
+   {
+    "id": "harbor-rainbow-window",
+    "name": "Harbor Rainbow Window",
+    "g": "magic",
+    "tags": [
+     "stained"
+    ],
+    "hex": "#bea64f",
+    "colors": [
+     "yellow",
+     "brown"
+    ]
+   },
+   {
+    "id": "harbor-deep-pond",
+    "name": "Harbor Deep Pond",
+    "g": "animals",
+    "tags": [
+     "koi"
+    ],
+    "hex": "#1c6cad",
+    "colors": [
+     "blue",
+     "brown"
+    ]
+   },
+   {
+    "id": "harbor-palm-world",
+    "name": "Harbor Palm World",
+    "g": "places",
+    "tags": [
+     "world",
+     "island"
+    ],
+    "hex": "#328ec1",
+    "colors": [
+     "blue"
+    ]
+   },
+   {
+    "id": "inky-radio",
+    "name": "Inky Radio",
+    "g": "machines",
+    "tags": [
+     "radio"
+    ],
+    "hex": "#858689",
+    "colors": [
+     "gray",
+     "teal"
+    ]
+   },
+   {
+    "id": "spooky-snowy-cuckoo",
+    "name": "Spooky Snowy Cuckoo",
+    "g": "classic",
+    "tags": [
+     "cuckoo",
+     "snow"
+    ],
+    "hex": "#d2d5d2",
+    "colors": [
+     "white",
+     "gray",
+     "purple"
+    ]
+   },
+   {
+    "id": "workshop-hourglass",
+    "name": "Workshop Hourglass",
+    "g": "classic",
+    "tags": [
+     "hourglass"
+    ],
+    "hex": "#f2c53a",
+    "colors": [
+     "yellow",
+     "gray",
+     "teal"
+    ]
+   },
+   {
+    "id": "candy-square-sundial",
+    "name": "Candy Square Sundial",
+    "g": "classic",
+    "tags": [
+     "sundial"
+    ],
+    "hex": "#d8ceae",
+    "colors": [
+     "white",
+     "brown"
+    ]
+   },
+   {
+    "id": "workshop-metal-clockwork",
+    "name": "Workshop Metal Clockwork",
+    "g": "machines",
+    "tags": [
+     "works"
+    ],
+    "hex": "#606875",
+    "colors": [
+     "gray",
+     "brown"
+    ]
+   },
+   {
+    "id": "blushing-square-watch",
+    "name": "Blushing Square Watch",
+    "g": "travel",
+    "tags": [
+     "watch"
+    ],
+    "hex": "#996cc2",
+    "colors": [
+     "purple",
+     "brown",
+     "white"
+    ]
+   },
+   {
+    "id": "classic-serpent",
+    "name": "Classic Serpent",
+    "g": "animals",
+    "tags": [
+     "serpent"
+    ],
+    "hex": "#c22412",
+    "colors": [
+     "red"
+    ]
+   },
+   {
+    "id": "inky-cabin-wheel",
+    "name": "Inky Cabin Wheel",
+    "g": "machines",
+    "tags": [
+     "ferris"
+    ],
+    "hex": "#d2cebf",
+    "colors": [
+     "white",
+     "gray",
+     "yellow",
+     "red"
+    ]
+   },
+   {
+    "id": "forge-snow-train",
+    "name": "Forge Snow Train",
+    "g": "travel",
+    "tags": [
+     "train",
+     "snow"
+    ],
+    "hex": "#dbaf27",
+    "colors": [
+     "yellow",
+     "gray"
+    ]
+   },
+   {
+    "id": "frosty-feathered-owl",
+    "name": "Frosty Feathered Owl",
+    "g": "animals",
+    "tags": [
+     "owl"
+    ],
+    "hex": "#4784b9",
+    "colors": [
+     "blue",
+     "teal"
+    ]
+   },
+   {
+    "id": "royal-lotus",
+    "name": "Royal Lotus",
+    "g": "classic",
+    "tags": [
+     "bloom",
+     "lotus"
+    ],
+    "hex": "#3481d9",
+    "colors": [
+     "blue",
+     "brown",
+     "yellow"
+    ]
+   },
+   {
+    "id": "garden-castle-tower",
+    "name": "Garden Castle Tower",
+    "g": "places",
+    "tags": [
+     "tower"
+    ],
+    "hex": "#d9d0b8",
+    "colors": [
+     "white",
+     "brown"
+    ]
+   },
+   {
+    "id": "spooky-berry-cake",
+    "name": "Spooky Berry Cake",
+    "g": "food",
+    "tags": [
+     "cake"
+    ],
+    "hex": "#7a4a26",
+    "colors": [
+     "brown",
+     "white"
+    ]
+   },
+   {
+    "id": "garden-wooden-orrery",
+    "name": "Garden Wooden Orrery",
+    "g": "space",
+    "tags": [
+     "orrery"
+    ],
+    "hex": "#bf8555",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "inky-sea-tale",
+    "name": "Inky Sea Tale",
+    "g": "places",
+    "tags": [
+     "popup",
+     "sea"
+    ],
+    "hex": "#4095cc",
+    "colors": [
+     "blue",
+     "white"
+    ]
+   },
+   {
+    "id": "sunny-black-cat",
+    "name": "Sunny Black Cat",
+    "g": "animals",
+    "tags": [
+     "cat"
+    ],
+    "hex": "#d19f15",
+    "colors": [
+     "yellow",
+     "blue"
+    ]
+   },
+   {
+    "id": "midnight-visor-robot",
+    "name": "Midnight Visor Robot",
+    "g": "machines",
+    "tags": [
+     "robot"
+    ],
+    "hex": "#3175d1",
+    "colors": [
+     "blue"
+    ]
+   },
+   {
+    "id": "garden-gothic-clock",
+    "name": "Garden Gothic Clock",
+    "g": "classic",
+    "tags": [
+     "grandfather"
+    ],
+    "hex": "#b7895d",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "golden-snow-mill",
+    "name": "Golden Snow Mill",
+    "g": "places",
+    "tags": [
+     "windmill",
+     "snow"
+    ],
+    "hex": "#e3b62a",
+    "colors": [
+     "yellow",
+     "white"
+    ]
+   },
+   {
+    "id": "snowy-home-planet",
+    "name": "Snowy Home Planet",
+    "g": "space",
+    "tags": [
+     "planet",
+     "ice"
+    ],
+    "hex": "#d3b754",
+    "colors": [
+     "yellow",
+     "teal",
+     "white"
+    ]
+   },
+   {
+    "id": "workshop-amber-ring",
+    "name": "Workshop Amber Ring",
+    "g": "space",
+    "tags": [
+     "neon"
+    ],
+    "hex": "#1d1928",
+    "colors": [
+     "black",
+     "yellow",
+     "gray"
+    ]
+   },
+   {
+    "id": "candy-warm-window",
+    "name": "Candy Warm Window",
+    "g": "magic",
+    "tags": [
+     "stained"
+    ],
+    "hex": "#b18a5b",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "midnight-jade-pond",
+    "name": "Midnight Jade Pond",
+    "g": "animals",
+    "tags": [
+     "koi"
+    ],
+    "hex": "#06887d",
+    "colors": [
+     "teal",
+     "white",
+     "green"
+    ]
+   },
+   {
+    "id": "spooky-snowman-world",
+    "name": "Spooky Snowman World",
+    "g": "places",
+    "tags": [
+     "world",
+     "snowman"
+    ],
+    "hex": "#5e9dcb",
+    "colors": [
+     "blue"
+    ]
+   },
+   {
+    "id": "midnight-radio",
+    "name": "Midnight Radio",
+    "g": "machines",
+    "tags": [
+     "radio"
+    ],
+    "hex": "#286fce",
+    "colors": [
+     "blue"
+    ]
+   },
+   {
+    "id": "jungle-thatched-cuckoo",
+    "name": "Jungle Thatched Cuckoo",
+    "g": "classic",
+    "tags": [
+     "cuckoo"
+    ],
+    "hex": "#b38e3a",
+    "colors": [
+     "yellow",
+     "brown"
+    ]
+   },
+   {
+    "id": "candy-twisted-hourglass",
+    "name": "Candy Twisted Hourglass",
+    "g": "classic",
+    "tags": [
+     "hourglass"
+    ],
+    "hex": "#f2c743",
+    "colors": [
+     "yellow"
+    ]
+   },
+   {
+    "id": "midnight-square-sundial",
+    "name": "Midnight Square Sundial",
+    "g": "classic",
+    "tags": [
+     "sundial"
+    ],
+    "hex": "#685a77",
+    "colors": [
+     "gray",
+     "black",
+     "green"
+    ]
+   },
+   {
+    "id": "garden-metal-clockwork",
+    "name": "Garden Metal Clockwork",
+    "g": "machines",
+    "tags": [
+     "works"
+    ],
+    "hex": "#a25c27",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "forge-square-watch",
+    "name": "Forge Square Watch",
+    "g": "travel",
+    "tags": [
+     "watch"
+    ],
+    "hex": "#575b69",
+    "colors": [
+     "gray",
+     "blue"
+    ]
+   },
+   {
+    "id": "frosty-finned-serpent",
+    "name": "Frosty Finned Serpent",
+    "g": "animals",
+    "tags": [
+     "serpent"
+    ],
+    "hex": "#5ba6cd",
+    "colors": [
+     "blue",
+     "teal",
+     "white"
+    ]
+   },
+   {
+    "id": "holiday-cabin-wheel",
+    "name": "Holiday Cabin Wheel",
+    "g": "machines",
+    "tags": [
+     "ferris"
+    ],
+    "hex": "#d7ba56",
+    "colors": [
+     "yellow",
+     "red",
+     "white"
+    ]
+   },
+   {
+    "id": "rosy-desert-train",
+    "name": "Rosy Desert Train",
+    "g": "travel",
+    "tags": [
+     "train",
+     "desert"
+    ],
+    "hex": "#bf7643",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "royal-metal-owl",
+    "name": "Royal Metal Owl",
+    "g": "animals",
+    "tags": [
+     "owl"
+    ],
+    "hex": "#b8932d",
+    "colors": [
+     "yellow"
+    ]
+   },
+   {
+    "id": "sunny-daisy",
+    "name": "Sunny Daisy",
+    "g": "classic",
+    "tags": [
+     "bloom",
+     "daisy"
+    ],
+    "hex": "#bd8c3e",
+    "colors": [
+     "brown",
+     "white",
+     "yellow"
+    ]
+   },
+   {
+    "id": "ember-dome-tower",
+    "name": "Ember Dome Tower",
+    "g": "places",
+    "tags": [
+     "tower"
+    ],
+    "hex": "#c07643",
+    "colors": [
+     "brown",
+     "red"
+    ]
+   },
+   {
+    "id": "lagoon-sprinkle-cake",
+    "name": "Lagoon Sprinkle Cake",
+    "g": "food",
+    "tags": [
+     "cake"
+    ],
+    "hex": "#219081",
+    "colors": [
+     "teal",
+     "gray"
+    ]
+   },
+   {
+    "id": "frosty-day-and-night-orrery",
+    "name": "Frosty Day and Night Orrery",
+    "g": "space",
+    "tags": [
+     "orrery"
+    ],
+    "hex": "#3988c7",
+    "colors": [
+     "blue",
+     "white"
+    ]
+   },
+   {
+    "id": "frosty-forest-tale",
+    "name": "Frosty Forest Tale",
+    "g": "places",
+    "tags": [
+     "popup",
+     "forest"
+    ],
+    "hex": "#418625",
+    "colors": [
+     "green",
+     "blue",
+     "white"
+    ]
+   },
+   {
+    "id": "frosty-white-cat",
+    "name": "Frosty White Cat",
+    "g": "animals",
+    "tags": [
+     "cat"
+    ],
+    "hex": "#ddd8ca",
+    "colors": [
+     "white",
+     "teal"
+    ]
+   },
+   {
+    "id": "blushing-visor-robot",
+    "name": "Blushing Visor Robot",
+    "g": "machines",
+    "tags": [
+     "robot"
+    ],
+    "hex": "#f99367",
+    "colors": [
+     "orange",
+     "brown",
+     "red"
+    ]
+   },
+   {
+    "id": "inky-stepped-clock",
+    "name": "Inky Stepped Clock",
+    "g": "classic",
+    "tags": [
+     "grandfather"
+    ],
+    "hex": "#645f5d",
+    "colors": [
+     "gray",
+     "black"
+    ]
+   },
+   {
+    "id": "spooky-wheat-mill",
+    "name": "Spooky Wheat Mill",
+    "g": "places",
+    "tags": [
+     "windmill"
+    ],
+    "hex": "#f5ca3f",
+    "colors": [
+     "yellow",
+     "green"
+    ]
+   },
+   {
+    "id": "midnight-sand-planet",
+    "name": "Midnight Sand Planet",
+    "g": "space",
+    "tags": [
+     "planet",
+     "desert"
+    ],
+    "hex": "#edce7b",
+    "colors": [
+     "yellow",
+     "brown"
+    ]
+   },
+   {
+    "id": "spooky-violet-ring",
+    "name": "Spooky Violet Ring",
+    "g": "space",
+    "tags": [
+     "neon"
+    ],
+    "hex": "#f9e67d",
+    "colors": [
+     "yellow",
+     "purple",
+     "black",
+     "gray"
+    ]
+   },
+   {
+    "id": "regal-cool-window",
+    "name": "Regal Cool Window",
+    "g": "magic",
+    "tags": [
+     "stained"
+    ],
+    "hex": "#858285",
+    "colors": [
+     "gray",
+     "blue"
+    ]
+   },
+   {
+    "id": "meadow-dusk-pond",
+    "name": "Meadow Dusk Pond",
+    "g": "animals",
+    "tags": [
+     "koi"
+    ],
+    "hex": "#677757",
+    "colors": [
+     "gray",
+     "purple"
+    ]
+   },
+   {
+    "id": "winter-pyramid-world",
+    "name": "Winter Pyramid World",
+    "g": "places",
+    "tags": [
+     "world",
+     "dunes"
+    ],
+    "hex": "#b08e5d",
+    "colors": [
+     "brown",
+     "blue",
+     "yellow"
+    ]
+   },
+   {
+    "id": "frosty-wooden-radio",
+    "name": "Frosty Wooden Radio",
+    "g": "machines",
+    "tags": [
+     "radio"
+    ],
+    "hex": "#b09770",
+    "colors": [
+     "brown",
+     "white"
+    ]
+   },
+   {
+    "id": "frosty-cuckoo",
+    "name": "Frosty Cuckoo",
+    "g": "classic",
+    "tags": [
+     "cuckoo"
+    ],
+    "hex": "#c2c5c3",
+    "colors": [
+     "white",
+     "teal",
+     "brown"
+    ]
+   },
+   {
+    "id": "garden-hourglass",
+    "name": "Garden Hourglass",
+    "g": "classic",
+    "tags": [
+     "hourglass"
+    ],
+    "hex": "#f4c73b",
+    "colors": [
+     "yellow",
+     "brown",
+     "gray"
+    ]
+   },
+   {
+    "id": "classic-square-sundial",
+    "name": "Classic Square Sundial",
+    "g": "classic",
+    "tags": [
+     "sundial"
+    ],
+    "hex": "#77757b",
+    "colors": [
+     "gray"
+    ]
+   },
+   {
+    "id": "inky-wooden-clockwork",
+    "name": "Inky Wooden Clockwork",
+    "g": "machines",
+    "tags": [
+     "works"
+    ],
+    "hex": "#5a5960",
+    "colors": [
+     "gray",
+     "brown",
+     "black"
+    ]
+   },
+   {
+    "id": "sunny-round-watch",
+    "name": "Sunny Round Watch",
+    "g": "travel",
+    "tags": [
+     "watch"
+    ],
+    "hex": "#2971d3",
+    "colors": [
+     "blue",
+     "yellow"
+    ]
+   },
+   {
+    "id": "ember-finned-serpent",
+    "name": "Ember Finned Serpent",
+    "g": "animals",
+    "tags": [
+     "serpent"
+    ],
+    "hex": "#b71a0e",
+    "colors": [
+     "red",
+     "orange"
+    ]
+   },
+   {
+    "id": "frosty-cup-wheel",
+    "name": "Frosty Cup Wheel",
+    "g": "machines",
+    "tags": [
+     "ferris"
+    ],
+    "hex": "#d0cdbe",
+    "colors": [
+     "white",
+     "yellow"
+    ]
+   },
+   {
+    "id": "classic-desert-train",
+    "name": "Classic Desert Train",
+    "g": "travel",
+    "tags": [
+     "train",
+     "desert"
+    ],
+    "hex": "#787c8b",
+    "colors": [
+     "gray",
+     "red"
+    ]
+   },
+   {
+    "id": "inky-feathered-owl",
+    "name": "Inky Feathered Owl",
+    "g": "animals",
+    "tags": [
+     "owl"
+    ],
+    "hex": "#534e62",
+    "colors": [
+     "gray",
+     "blue"
+    ]
+   },
+   {
+    "id": "classic-lotus",
+    "name": "Classic Lotus",
+    "g": "classic",
+    "tags": [
+     "bloom",
+     "lotus"
+    ],
+    "hex": "#d12a16",
+    "colors": [
+     "red",
+     "orange",
+     "yellow"
+    ]
+   },
+   {
+    "id": "royal-castle-tower",
+    "name": "Royal Castle Tower",
+    "g": "places",
+    "tags": [
+     "tower"
+    ],
+    "hex": "#c9ab4b",
+    "colors": [
+     "yellow"
+    ]
+   },
+   {
+    "id": "royal-berry-cake",
+    "name": "Royal Berry Cake",
+    "g": "food",
+    "tags": [
+     "cake"
+    ],
+    "hex": "#dfd1b5",
+    "colors": [
+     "white",
+     "yellow"
+    ]
+   },
+   {
+    "id": "forge-wooden-orrery",
+    "name": "Forge Wooden Orrery",
+    "g": "space",
+    "tags": [
+     "orrery"
+    ],
+    "hex": "#5b5b64",
+    "colors": [
+     "gray",
+     "yellow",
+     "black"
+    ]
+   },
+   {
+    "id": "blushing-castle-tale",
+    "name": "Blushing Castle Tale",
+    "g": "places",
+    "tags": [
+     "popup",
+     "castle"
+    ],
+    "hex": "#5eb6e4",
+    "colors": [
+     "blue",
+     "white",
+     "green"
+    ]
+   },
+   {
+    "id": "holiday-calico-cat",
+    "name": "Holiday Calico Cat",
+    "g": "animals",
+    "tags": [
+     "cat"
+    ],
+    "hex": "#d02012",
+    "colors": [
+     "red",
+     "white",
+     "green"
+    ]
+   },
+   {
+    "id": "autumn-robot",
+    "name": "Autumn Robot",
+    "g": "machines",
+    "tags": [
+     "robot"
+    ],
+    "hex": "#be590c",
+    "colors": [
+     "brown",
+     "yellow",
+     "orange"
+    ]
+   },
+   {
+    "id": "royal-gothic-clock",
+    "name": "Royal Gothic Clock",
+    "g": "classic",
+    "tags": [
+     "grandfather"
+    ],
+    "hex": "#ccaf55",
+    "colors": [
+     "yellow",
+     "gray"
+    ]
+   },
+   {
+    "id": "holiday-tulip-mill",
+    "name": "Holiday Tulip Mill",
+    "g": "places",
+    "tags": [
+     "windmill",
+     "tulips"
+    ],
+    "hex": "#457d1d",
+    "colors": [
+     "green",
+     "yellow"
+    ]
+   },
+   {
+    "id": "spooky-sweet-planet",
+    "name": "Spooky Sweet Planet",
+    "g": "space",
+    "tags": [
+     "planet",
+     "candy"
+    ],
+    "hex": "#f9eda5",
+    "colors": [
+     "yellow",
+     "pink"
+    ]
+   },
+   {
+    "id": "desert-pink-ring",
+    "name": "Desert Pink Ring",
+    "g": "space",
+    "tags": [
+     "neon"
+    ],
+    "hex": "#1b162a",
+    "colors": [
+     "black",
+     "pink"
+    ]
+   },
+   {
+    "id": "garden-season-window",
+    "name": "Garden Season Window",
+    "g": "magic",
+    "tags": [
+     "stained"
+    ],
+    "hex": "#b38f62",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "candy-deep-pond",
+    "name": "Candy Deep Pond",
+    "g": "animals",
+    "tags": [
+     "koi"
+    ],
+    "hex": "#1c69ac",
+    "colors": [
+     "blue",
+     "white"
+    ]
+   },
+   {
+    "id": "workshop-volcano-world",
+    "name": "Workshop Volcano World",
+    "g": "places",
+    "tags": [
+     "world",
+     "volcano"
+    ],
+    "hex": "#5db3e1",
+    "colors": [
+     "blue",
+     "gray"
+    ]
+   },
+   {
+    "id": "ember-radio",
+    "name": "Ember Radio",
+    "g": "machines",
+    "tags": [
+     "radio"
+    ],
+    "hex": "#c21d13",
+    "colors": [
+     "red",
+     "brown",
+     "orange"
+    ]
+   },
+   {
+    "id": "meadow-snowy-cuckoo",
+    "name": "Meadow Snowy Cuckoo",
+    "g": "classic",
+    "tags": [
+     "cuckoo",
+     "snow"
+    ],
+    "hex": "#bf9932",
+    "colors": [
+     "yellow",
+     "white",
+     "brown"
+    ]
+   },
+   {
+    "id": "inky-twisted-hourglass",
+    "name": "Inky Twisted Hourglass",
+    "g": "classic",
+    "tags": [
+     "hourglass"
+    ],
+    "hex": "#f2c53a",
+    "colors": [
+     "yellow",
+     "gray",
+     "teal"
+    ]
+   },
+   {
+    "id": "candy-wooden-clockwork",
+    "name": "Candy Wooden Clockwork",
+    "g": "machines",
+    "tags": [
+     "works"
+    ],
+    "hex": "#ba8b65",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "holiday-square-watch",
+    "name": "Holiday Square Watch",
+    "g": "travel",
+    "tags": [
+     "watch"
+    ],
+    "hex": "#d22a17",
+    "colors": [
+     "red",
+     "yellow"
+    ]
+   },
+   {
+    "id": "lagoon-serpent",
+    "name": "Lagoon Serpent",
+    "g": "animals",
+    "tags": [
+     "serpent"
+    ],
+    "hex": "#128880",
+    "colors": [
+     "teal",
+     "pink",
+     "yellow"
+    ]
+   },
+   {
+    "id": "midnight-cabin-wheel",
+    "name": "Midnight Cabin Wheel",
+    "g": "machines",
+    "tags": [
+     "ferris"
+    ],
+    "hex": "#2a7bd7",
+    "colors": [
+     "blue",
+     "white",
+     "gray"
+    ]
+   },
+   {
+    "id": "frosty-snow-train",
+    "name": "Frosty Snow Train",
+    "g": "travel",
+    "tags": [
+     "train",
+     "snow"
+    ],
+    "hex": "#bcc3c9",
+    "colors": [
+     "white",
+     "gray"
+    ]
+   },
+   {
+    "id": "candy-carved-owl",
+    "name": "Candy Carved Owl",
+    "g": "animals",
+    "tags": [
+     "owl"
+    ],
+    "hex": "#ba9673",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "harbor-sunflower",
+    "name": "Harbor Sunflower",
+    "g": "classic",
+    "tags": [
+     "bloom",
+     "sunflower"
+    ],
+    "hex": "#f4cc47",
+    "colors": [
+     "yellow",
+     "brown"
+    ]
+   },
+   {
+    "id": "classic-dome-tower",
+    "name": "Classic Dome Tower",
+    "g": "places",
+    "tags": [
+     "tower"
+    ],
+    "hex": "#d5cebb",
+    "colors": [
+     "white",
+     "gray",
+     "brown"
+    ]
+   },
+   {
+    "id": "classic-sprinkle-cake",
+    "name": "Classic Sprinkle Cake",
+    "g": "food",
+    "tags": [
+     "cake"
+    ],
+    "hex": "#e3dbc2",
+    "colors": [
+     "white",
+     "yellow"
+    ]
+   },
+   {
+    "id": "spooky-day-and-night-orrery",
+    "name": "Spooky Day and Night Orrery",
+    "g": "space",
+    "tags": [
+     "orrery"
+    ],
+    "hex": "#3881bf",
+    "colors": [
+     "blue",
+     "gray"
+    ]
+   },
+   {
+    "id": "holiday-castle-tale",
+    "name": "Holiday Castle Tale",
+    "g": "places",
+    "tags": [
+     "popup",
+     "castle"
+    ],
+    "hex": "#5eb7e4",
+    "colors": [
+     "blue"
+    ]
+   },
+   {
+    "id": "classic-gray-cat",
+    "name": "Classic Gray Cat",
+    "g": "animals",
+    "tags": [
+     "cat"
+    ],
+    "hex": "#9c9aa0",
+    "colors": [
+     "gray",
+     "white",
+     "red"
+    ]
+   },
+   {
+    "id": "ember-visor-robot",
+    "name": "Ember Visor Robot",
+    "g": "machines",
+    "tags": [
+     "robot"
+    ],
+    "hex": "#c12119",
+    "colors": [
+     "red",
+     "yellow",
+     "brown"
+    ]
+   },
+   {
+    "id": "candy-tall-clock",
+    "name": "Candy Tall Clock",
+    "g": "classic",
+    "tags": [
+     "grandfather"
+    ],
+    "hex": "#b5916f",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "classic-snow-mill",
+    "name": "Classic Snow Mill",
+    "g": "places",
+    "tags": [
+     "windmill",
+     "snow"
+    ],
+    "hex": "#714826",
+    "colors": [
+     "brown",
+     "white"
+    ]
+   },
+   {
+    "id": "rosy-sand-planet",
+    "name": "Rosy Sand Planet",
+    "g": "space",
+    "tags": [
+     "planet",
+     "desert"
+    ],
+    "hex": "#edd07e",
+    "colors": [
+     "yellow",
+     "brown"
+    ]
+   },
+   {
+    "id": "royal-lime-ring",
+    "name": "Royal Lime Ring",
+    "g": "space",
+    "tags": [
+     "neon"
+    ],
+    "hex": "#e8d06c",
+    "colors": [
+     "yellow",
+     "green",
+     "black"
+    ]
+   },
+   {
+    "id": "meadow-season-window",
+    "name": "Meadow Season Window",
+    "g": "magic",
+    "tags": [
+     "stained"
+    ],
+    "hex": "#72825f",
+    "colors": [
+     "gray"
+    ]
+   },
+   {
+    "id": "forge-jade-pond",
+    "name": "Forge Jade Pond",
+    "g": "animals",
+    "tags": [
+     "koi"
+    ],
+    "hex": "#078c7d",
+    "colors": [
+     "teal",
+     "gray"
+    ]
+   },
+   {
+    "id": "candy-city-world",
+    "name": "Candy City World",
+    "g": "places",
+    "tags": [
+     "world",
+     "city"
+    ],
+    "hex": "#52addf",
+    "colors": [
+     "blue",
+     "gray"
+    ]
+   },
+   {
+    "id": "spooky-wooden-radio",
+    "name": "Spooky Wooden Radio",
+    "g": "machines",
+    "tags": [
+     "radio"
+    ],
+    "hex": "#5c5a5e",
+    "colors": [
+     "gray",
+     "black",
+     "teal"
+    ]
+   },
+   {
+    "id": "inky-thatched-cuckoo",
+    "name": "Inky Thatched Cuckoo",
+    "g": "classic",
+    "tags": [
+     "cuckoo"
+    ],
+    "hex": "#bb913a",
+    "colors": [
+     "yellow",
+     "gray"
+    ]
+   },
+   {
+    "id": "royal-hourglass",
+    "name": "Royal Hourglass",
+    "g": "classic",
+    "tags": [
+     "hourglass"
+    ],
+    "hex": "#deb63c",
+    "colors": [
+     "yellow"
+    ]
+   },
+   {
+    "id": "workshop-round-watch",
+    "name": "Workshop Round Watch",
+    "g": "travel",
+    "tags": [
+     "watch"
+    ],
+    "hex": "#d4a61b",
+    "colors": [
+     "yellow",
+     "gray"
+    ]
+   },
+   {
+    "id": "holiday-horned-serpent",
+    "name": "Holiday Horned Serpent",
+    "g": "animals",
+    "tags": [
+     "serpent"
+    ],
+    "hex": "#5ba5ce",
+    "colors": [
+     "blue",
+     "teal"
+    ]
+   },
+   {
+    "id": "spooky-cup-wheel",
+    "name": "Spooky Cup Wheel",
+    "g": "machines",
+    "tags": [
+     "ferris"
+    ],
+    "hex": "#e77c0f",
+    "colors": [
+     "orange",
+     "gray",
+     "white"
+    ]
+   },
+   {
+    "id": "blushing-meadow-train",
+    "name": "Blushing Meadow Train",
+    "g": "travel",
+    "tags": [
+     "train"
+    ],
+    "hex": "#c68d72",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "ember-feathered-owl",
+    "name": "Ember Feathered Owl",
+    "g": "animals",
+    "tags": [
+     "owl"
+    ],
+    "hex": "#950a0c",
+    "colors": [
+     "red",
+     "brown"
+    ]
+   },
+   {
+    "id": "meadow-lotus",
+    "name": "Meadow Lotus",
+    "g": "classic",
+    "tags": [
+     "bloom",
+     "lotus"
+    ],
+    "hex": "#e4be3e",
+    "colors": [
+     "yellow",
+     "brown"
+    ]
+   },
+   {
+    "id": "holiday-spire-tower",
+    "name": "Holiday Spire Tower",
+    "g": "places",
+    "tags": [
+     "tower"
+    ],
+    "hex": "#c62a19",
+    "colors": [
+     "red",
+     "white"
+    ]
+   },
+   {
+    "id": "ember-berry-cake",
+    "name": "Ember Berry Cake",
+    "g": "food",
+    "tags": [
+     "cake"
+    ],
+    "hex": "#c22013",
+    "colors": [
+     "red",
+     "brown"
+    ]
+   },
+   {
+    "id": "blushing-wooden-orrery",
+    "name": "Blushing Wooden Orrery",
+    "g": "space",
+    "tags": [
+     "orrery"
+    ],
+    "hex": "#b27a50",
+    "colors": [
+     "brown"
+    ]
+   },
+   {
+    "id": "ember-forest-tale",
+    "name": "Ember Forest Tale",
+    "g": "places",
+    "tags": [
+     "popup",
+     "forest"
+    ],
+    "hex": "#378120",
+    "colors": [
+     "green",
+     "blue"
+    ]
+   },
+   {
+    "id": "ember-moon-cat",
+    "name": "Ember Moon Cat",
+    "g": "animals",
+    "tags": [
+     "cat"
+    ],
+    "hex": "#c91410",
+    "colors": [
+     "red",
+     "orange",
+     "blue"
+    ]
+   },
+   {
+    "id": "desert-robot",
+    "name": "Desert Robot",
+    "g": "machines",
+    "tags": [
+     "robot"
+    ],
+    "hex": "#2b9ba4",
+    "colors": [
+     "teal",
+     "yellow"
+    ]
+   },
+   {
+    "id": "frosty-stepped-clock",
+    "name": "Frosty Stepped Clock",
+    "g": "classic",
+    "tags": [
+     "grandfather"
+    ],
+    "hex": "#a98c68",
+    "colors": [
+     "brown",
+     "white"
+    ]
+   },
+   {
+    "id": "ember-wheat-mill",
+    "name": "Ember Wheat Mill",
+    "g": "places",
+    "tags": [
+     "windmill"
+    ],
+    "hex": "#915925",
+    "colors": [
+     "brown",
+     "yellow",
+     "white"
+    ]
+   },
+   {
+    "id": "frosty-sweet-planet",
+    "name": "Frosty Sweet Planet",
+    "g": "space",
+    "tags": [
+     "planet",
+     "candy"
+    ],
+    "hex": "#e99dba",
+    "colors": [
+     "pink",
+     "yellow",
+     "white"
+    ]
+   },
+   {
+    "id": "firelit-ring",
+    "name": "Firelit Ring",
+    "g": "space",
+    "tags": [
+     "neon"
+    ],
+    "hex": "#f5cd5a",
+    "colors": [
+     "yellow",
+     "black"
+    ]
+   },
+   {
+    "id": "silver-season-window",
+    "name": "Silver Season Window",
+    "g": "magic",
+    "tags": [
+     "stained"
+    ],
+    "hex": "#bcc4cd",
+    "colors": [
+     "white",
+     "gray"
+    ]
+   },
+   {
+    "id": "garden-dusk-pond",
+    "name": "Garden Dusk Pond",
+    "g": "animals",
+    "tags": [
+     "koi"
+    ],
+    "hex": "#c67a47",
+    "colors": [
+     "brown",
+     "purple"
+    ]
+   },
+   {
+    "id": "midnight-castle-world",
+    "name": "Midnight Castle World",
+    "g": "places",
+    "tags": [
+     "world",
+     "castle"
+    ],
+    "hex": "#4fa5dc",
+    "colors": [
+     "blue",
+     "gray"
+    ]
+   },
+   {
+    "id": "garden-serpent",
+    "name": "Garden Serpent",
+    "g": "animals",
+    "tags": [
+     "serpent"
+    ],
+    "hex": "#2f8636",
+    "colors": [
+     "green",
+     "brown"
+    ]
+   },
+   {
+    "id": "evergreen-snow-train",
+    "name": "Evergreen Snow Train",
+    "g": "travel",
+    "tags": [
+     "train",
+     "snow"
+    ],
+    "hex": "#b38b3d",
+    "colors": [
+     "brown",
+     "yellow"
+    ]
+   },
+   {
+    "id": "forge-village-tale",
+    "name": "Forge Village Tale",
+    "g": "places",
+    "tags": [
+     "popup"
+    ],
+    "hex": "#5eb7e4",
+    "colors": [
+     "blue",
+     "green"
+    ]
+   },
+   {
+    "id": "midnight-moon-cat",
+    "name": "Midnight Moon Cat",
+    "g": "animals",
+    "tags": [
+     "cat"
+    ],
+    "hex": "#3e73d0",
+    "colors": [
+     "blue",
+     "purple"
+    ]
+   },
+   {
+    "id": "holiday-pine-world",
+    "name": "Holiday Pine World",
+    "g": "places",
+    "tags": [
+     "world",
+     "pines"
+    ],
+    "hex": "#5390be",
+    "colors": [
+     "blue",
+     "brown"
+    ]
+   },
+   {
+    "id": "forge-mushroom-world",
+    "name": "Forge Mushroom World",
+    "g": "places",
+    "tags": [
+     "world",
+     "mushroom"
+    ],
+    "hex": "#51a4d3",
+    "colors": [
+     "blue",
+     "purple",
+     "gray"
+    ]
+   },
+   {
+    "id": "inky-city-world",
+    "name": "Inky City World",
+    "g": "places",
+    "tags": [
+     "world",
+     "city"
+    ],
+    "hex": "#53adde",
+    "colors": [
+     "blue",
+     "gray"
+    ]
+   },
+   {
+    "id": "sunny-snowman-world",
+    "name": "Sunny Snowman World",
+    "g": "places",
+    "tags": [
+     "world",
+     "snowman"
+    ],
+    "hex": "#5e9ecc",
+    "colors": [
+     "blue",
+     "brown",
+     "white"
+    ]
+   },
+   {
+    "id": "red-city-world",
+    "name": "Red City World",
+    "g": "places",
+    "tags": [
+     "world",
+     "city"
+    ],
+    "hex": "#c87136",
+    "colors": [
+     "brown",
+     "blue",
+     "red"
+    ]
+   }
+  ]
  }
 }
