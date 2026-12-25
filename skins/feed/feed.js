@@ -36,6 +36,7 @@ let open = false, count = 0;
 async function next() {
   const r = await ask({ seed: Math.random().toString(36).slice(2) + performance.now() }), it = { o: r.o, c: paint(r.px) }, b = document.createElement('button');
   b.type = 'button'; b.setAttribute('aria-label', 'Look at this skin'); b.appendChild(it.c); b.onclick = () => look(it, b);
+  if (up.lastChild) up.lastChild.tabIndex = -1;   // the keyboard goes to the newest: the ones above may be out of sight
   up.append(b); if (!count++) { bar.appendChild(box); bar.classList.add('has-feed'); void box.offsetWidth; box.classList.add('is-on'); return; }
   const old = up.children.length > KEEP ? up.firstChild : null;
   if (CALM || !up.animate) { if (old) old.remove(); return; }

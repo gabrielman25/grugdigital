@@ -3,7 +3,7 @@
 .feed.is-on{opacity:1}
 body.is-more .feed{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 .feed p{margin:0;font:700 var(--g-fs-md)/1.2 var(--g-font)}
-.f-col{display:flex;flex-direction:column;justify-content:flex-end;height:calc(var(--p) + .6rem);padding:.3rem;margin:0 -.3rem;overflow:hidden}   /* as high as one: the others are above it, out of sight */
+.f-col{display:flex;flex-direction:column;justify-content:flex-end;height:calc(var(--p) + .6rem);padding:.3rem;margin:0 -.3rem;overflow:hidden;overflow:clip}   /* as high as one: the others are above it, out of sight */
 .f-up{display:flex;flex-direction:column;gap:var(--gap)}
 .f-up button,.l-png{background:conic-gradient(var(--g-surface) 25%,var(--g-surface-3) 0 50%,var(--g-surface) 0 75%,var(--g-surface-3) 0) 0 0/16px 16px}
 .f-up button{display:block;flex:none;padding:0;border:0;overflow:hidden;cursor:pointer;border-radius:var(--g-r-md);transition:transform var(--g-dur-2) var(--g-ease)}
