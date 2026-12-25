@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts the models of animals.mjs, shields.mjs, armor.mjs, wands.mjs, headpieces.mjs and tools.cjs together: python3 put-together.py <work folder>. Read README.md first.
+"""Puts the models of animals.mjs, shields.mjs, armor.mjs, wands.mjs, headpieces.mjs, horse-armor.mjs and tools.cjs together: python3 put-together.py <work folder>. Read README.md first.
 A picture whose models are not in the work folder is left as it is."""
 import glob, os, sys
 from PIL import Image, ImageFilter
@@ -49,3 +49,4 @@ make('shields.webp', 1120, 620, ('shield-fullstop', 480, 235, 318, 13), ('shield
 make('armor.webp', 1120, 620, ('armor-crimsonshogun', 520, 215, 318, 0), ('armor-tigercomet', 520, 905, 318, 0), ('armor-plumduke', 590, 560, 306, 0))
 make('wands.webp', 1120, 620, ('wand-candlestaff', 455, 150, 322, 14), ('wand-firelotus', 455, 970, 322, -14), ('wand-dragonclaw', 520, 345, 320, 7), ('wand-soulskull', 520, 775, 320, -7), ('wand-phoenix', 590, 560, 308, 0))
 make('headpieces.webp', 1120, 620, ('head-stargazer', 340, 175, 205, 6), ('head-king', 260, 945, 215, -6), ('head-orbit', 330, 290, 440, 0), ('head-shogun', 300, 840, 455, 0), ('head-emeralddragon', 530, 560, 318, 0))
+make('horse-armor.webp', 800, 460, ('horse-ember-wyrm', 395, 212, 232, 0), ('horse-gilded-herald', 395, 588, 232, 0))

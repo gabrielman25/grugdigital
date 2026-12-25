@@ -20474,5 +20474,3744 @@
     "hex": "#dd411e"
    }
   ]
+ },
+ "horse-armor": {
+  "groups": [
+   [
+    "knights",
+    "Knights"
+   ],
+   [
+    "fantasy",
+    "Fantasy"
+   ],
+   [
+    "nature",
+    "Nature"
+   ],
+   [
+    "farlands",
+    "Far lands"
+   ],
+   [
+    "machines",
+    "Machines"
+   ],
+   [
+    "cloth",
+    "Cloth and leather"
+   ]
+  ],
+  "styles": [
+   [
+    "trim",
+    "Trim"
+   ],
+   [
+    "stripe",
+    "Stripe"
+   ],
+   [
+    "bands",
+    "Bands"
+   ],
+   [
+    "emblem",
+    "Emblem"
+   ],
+   [
+    "half",
+    "Two-tone"
+   ],
+   [
+    "checks",
+    "Checks"
+   ],
+   [
+    "flames",
+    "Flames"
+   ],
+   [
+    "chevrons",
+    "Chevrons"
+   ],
+   [
+    "dots",
+    "Dots"
+   ],
+   [
+    "split",
+    "Split"
+   ],
+   [
+    "border",
+    "Border"
+   ]
+  ],
+  "suggest": [
+   "dragon",
+   "samurai",
+   "robot",
+   "wings",
+   "viking",
+   "crystal",
+   "flowers",
+   "matching-wolf-armor"
+  ],
+  "items": [
+   {
+    "id": "storm-ironside",
+    "name": "Storm Ironside",
+    "g": "knights",
+    "tags": [
+     "trim",
+     "plate",
+     "medieval",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "gray",
+     "yellow"
+    ],
+    "hex": "#6b747f"
+   },
+   {
+    "id": "bone-fossil",
+    "name": "Bone Fossil",
+    "g": "fantasy",
+    "tags": [
+     "trim",
+     "ribcage",
+     "skeleton",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "white",
+     "brown"
+    ],
+    "hex": "#d8cdb0"
+   },
+   {
+    "id": "forest-thicket",
+    "name": "Forest Thicket",
+    "g": "nature",
+    "tags": [
+     "trim",
+     "leafy",
+     "leaves"
+    ],
+    "colors": [
+     "green",
+     "yellow"
+    ],
+    "hex": "#2f5a3c"
+   },
+   {
+    "id": "ruby-shogun",
+    "name": "Ruby Shogun",
+    "g": "farlands",
+    "tags": [
+     "trim",
+     "lamellar",
+     "samurai",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "icy-prototype",
+    "name": "Icy Prototype",
+    "g": "machines",
+    "tags": [
+     "trim",
+     "mech",
+     "robot",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#a8c6d6"
+   },
+   {
+    "id": "copper-rancher",
+    "name": "Copper Rancher",
+    "g": "cloth",
+    "tags": [
+     "trim",
+     "leather",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "orange",
+     "teal"
+    ],
+    "hex": "#b96f48"
+   },
+   {
+    "id": "copper-pike",
+    "name": "Copper Pike",
+    "g": "knights",
+    "tags": [
+     "trim",
+     "scales",
+     "snake",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "orange",
+     "teal"
+    ],
+    "hex": "#b96f48"
+   },
+   {
+    "id": "emerald-hatchling",
+    "name": "Emerald Hatchling",
+    "g": "fantasy",
+    "tags": [
+     "trim",
+     "dragon"
+    ],
+    "colors": [
+     "green",
+     "white"
+    ],
+    "hex": "#5c9a74"
+   },
+   {
+    "id": "ruby-ladybird",
+    "name": "Ruby Ladybird",
+    "g": "nature",
+    "tags": [
+     "trim",
+     "beetle",
+     "bug"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "golden-caravan",
+    "name": "Golden Caravan",
+    "g": "farlands",
+    "tags": [
+     "trim",
+     "nomad",
+     "desert"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "ember-derby",
+    "name": "Ember Derby",
+    "g": "machines",
+    "tags": [
+     "trim",
+     "racer"
+    ],
+    "colors": [
+     "black",
+     "orange"
+    ],
+    "hex": "#3b3634"
+   },
+   {
+    "id": "crimson-rigging",
+    "name": "Crimson Rigging",
+    "g": "cloth",
+    "tags": [
+     "trim",
+     "net",
+     "ropes"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "iron-linkguard",
+    "name": "Iron Linkguard",
+    "g": "knights",
+    "tags": [
+     "trim",
+     "chain",
+     "medieval",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "gray",
+     "red"
+    ],
+    "hex": "#a9adb0"
+   },
+   {
+    "id": "azure-heron",
+    "name": "Azure Heron",
+    "g": "fantasy",
+    "tags": [
+     "trim",
+     "winged",
+     "wings"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#6fa8d8"
+   },
+   {
+    "id": "lagoon-harbor",
+    "name": "Lagoon Harbor",
+    "g": "nature",
+    "tags": [
+     "trim",
+     "tide",
+     "ocean"
+    ],
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "hex": "#2f7f84"
+   },
+   {
+    "id": "obsidian-gala",
+    "name": "Obsidian Gala",
+    "g": "farlands",
+    "tags": [
+     "trim",
+     "parade"
+    ],
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "hex": "#3a3546"
+   },
+   {
+    "id": "verdigris-locomotive",
+    "name": "Verdigris Locomotive",
+    "g": "machines",
+    "tags": [
+     "trim",
+     "steam",
+     "steampunk"
+    ],
+    "colors": [
+     "orange",
+     "teal"
+    ],
+    "hex": "#b96f48"
+   },
+   {
+    "id": "copper-ragbag",
+    "name": "Copper Ragbag",
+    "g": "cloth",
+    "tags": [
+     "trim",
+     "patchwork"
+    ],
+    "colors": [
+     "orange",
+     "teal"
+    ],
+    "hex": "#b96f48"
+   },
+   {
+    "id": "steel-crusader",
+    "name": "Steel Crusader",
+    "g": "knights",
+    "tags": [
+     "trim",
+     "knight",
+     "medieval",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "gray",
+     "yellow"
+    ],
+    "hex": "#6b747f"
+   },
+   {
+    "id": "icy-shard",
+    "name": "Icy Shard",
+    "g": "fantasy",
+    "tags": [
+     "trim",
+     "crystal",
+     "gems"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#a8c6d6"
+   },
+   {
+    "id": "sandy-lumberjack",
+    "name": "Sandy Lumberjack",
+    "g": "nature",
+    "tags": [
+     "trim",
+     "timber",
+     "wood"
+    ],
+    "colors": [
+     "brown",
+     "teal"
+    ],
+    "hex": "#cdaf7a"
+   },
+   {
+    "id": "dusty-frostpelt",
+    "name": "Dusty Frostpelt",
+    "g": "farlands",
+    "tags": [
+     "trim",
+     "raider",
+     "viking",
+     "fur"
+    ],
+    "colors": [
+     "white",
+     "brown"
+    ],
+    "hex": "#d8cdb0"
+   },
+   {
+    "id": "violet-beacon",
+    "name": "Violet Beacon",
+    "g": "machines",
+    "tags": [
+     "trim",
+     "hex",
+     "honeycomb"
+    ],
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "hex": "#3a3546"
+   },
+   {
+    "id": "royal-jester",
+    "name": "Royal Jester",
+    "g": "cloth",
+    "tags": [
+     "trim",
+     "jester",
+     "clown"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#5a3f8e"
+   },
+   {
+    "id": "scarlet-champion",
+    "name": "Scarlet Champion",
+    "g": "knights",
+    "tags": [
+     "trim",
+     "tournament",
+     "medieval"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "ember-caldera",
+    "name": "Ember Caldera",
+    "g": "fantasy",
+    "tags": [
+     "trim",
+     "magma",
+     "lava"
+    ],
+    "colors": [
+     "black",
+     "orange"
+    ],
+    "hex": "#3b3634"
+   },
+   {
+    "id": "berry-blossom",
+    "name": "Berry Blossom",
+    "g": "nature",
+    "tags": [
+     "trim",
+     "garland",
+     "flowers"
+    ],
+    "colors": [
+     "pink",
+     "red"
+    ],
+    "hex": "#d98fa0"
+   },
+   {
+    "id": "desert-obelisk",
+    "name": "Desert Obelisk",
+    "g": "farlands",
+    "tags": [
+     "trim",
+     "wrapped",
+     "mummy"
+    ],
+    "colors": [
+     "brown",
+     "teal"
+    ],
+    "hex": "#cdaf7a"
+   },
+   {
+    "id": "sunlit-tribune",
+    "name": "Sunlit Tribune",
+    "g": "knights",
+    "tags": [
+     "trim",
+     "legion",
+     "roman"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "navy-comet",
+    "name": "Navy Comet",
+    "g": "fantasy",
+    "tags": [
+     "trim",
+     "stargazer",
+     "stars"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#2f3b5c"
+   },
+   {
+    "id": "amber-snare",
+    "name": "Amber Snare",
+    "g": "cloth",
+    "tags": [
+     "bands",
+     "net",
+     "ropes"
+    ],
+    "colors": [
+     "orange",
+     "teal"
+    ],
+    "hex": "#b96f48"
+   },
+   {
+    "id": "sunlit-linkguard",
+    "name": "Sunlit Linkguard",
+    "g": "knights",
+    "tags": [
+     "stripe",
+     "chain",
+     "medieval",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "scarlet-pegasus",
+    "name": "Scarlet Pegasus",
+    "g": "fantasy",
+    "tags": [
+     "stripe",
+     "winged",
+     "wings"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "moonlit-lagoon",
+    "name": "Moonlit Lagoon",
+    "g": "nature",
+    "tags": [
+     "emblem",
+     "tide",
+     "ocean",
+     "claw"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#2f3b5c"
+   },
+   {
+    "id": "crimson-majesty",
+    "name": "Crimson Majesty",
+    "g": "farlands",
+    "tags": [
+     "stripe",
+     "parade"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "steel-boiler",
+    "name": "Steel Boiler",
+    "g": "machines",
+    "tags": [
+     "emblem",
+     "steam",
+     "steampunk",
+     "shield"
+    ],
+    "colors": [
+     "gray",
+     "yellow"
+    ],
+    "hex": "#6b747f"
+   },
+   {
+    "id": "azure-scarecrow",
+    "name": "Azure Scarecrow",
+    "g": "cloth",
+    "tags": [
+     "emblem",
+     "patchwork",
+     "anchor"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#6fa8d8"
+   },
+   {
+    "id": "ruby-paladin",
+    "name": "Ruby Paladin",
+    "g": "knights",
+    "tags": [
+     "stripe",
+     "knight",
+     "medieval",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "obsidian-glacier",
+    "name": "Obsidian Glacier",
+    "g": "fantasy",
+    "tags": [
+     "emblem",
+     "crystal",
+     "gems",
+     "star"
+    ],
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "hex": "#3a3546"
+   },
+   {
+    "id": "amber-lumberjack",
+    "name": "Amber Lumberjack",
+    "g": "nature",
+    "tags": [
+     "emblem",
+     "timber",
+     "wood",
+     "sun"
+    ],
+    "colors": [
+     "orange",
+     "teal"
+    ],
+    "hex": "#b96f48"
+   },
+   {
+    "id": "ember-longship",
+    "name": "Ember Longship",
+    "g": "farlands",
+    "tags": [
+     "emblem",
+     "raider",
+     "viking",
+     "fur",
+     "feather"
+    ],
+    "colors": [
+     "black",
+     "orange"
+    ],
+    "hex": "#3b3634"
+   },
+   {
+    "id": "neon-reactor",
+    "name": "Neon Reactor",
+    "g": "machines",
+    "tags": [
+     "emblem",
+     "hex",
+     "honeycomb",
+     "bird"
+    ],
+    "colors": [
+     "black",
+     "green"
+    ],
+    "hex": "#2c2d31"
+   },
+   {
+    "id": "crimson-carnival",
+    "name": "Crimson Carnival",
+    "g": "cloth",
+    "tags": [
+     "emblem",
+     "jester",
+     "clown",
+     "moon"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "amethyst-champion",
+    "name": "Amethyst Champion",
+    "g": "knights",
+    "tags": [
+     "stripe",
+     "tournament",
+     "medieval"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#5a3f8e"
+   },
+   {
+    "id": "coal-cinder",
+    "name": "Coal Cinder",
+    "g": "fantasy",
+    "tags": [
+     "emblem",
+     "magma",
+     "lava",
+     "paw-print"
+    ],
+    "colors": [
+     "black",
+     "green"
+    ],
+    "hex": "#2c2d31"
+   },
+   {
+    "id": "amethyst-festival",
+    "name": "Amethyst Festival",
+    "g": "nature",
+    "tags": [
+     "stripe",
+     "garland",
+     "flowers"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#5a3f8e"
+   },
+   {
+    "id": "dusty-pharaoh",
+    "name": "Dusty Pharaoh",
+    "g": "farlands",
+    "tags": [
+     "emblem",
+     "wrapped",
+     "mummy",
+     "swords"
+    ],
+    "colors": [
+     "white",
+     "brown"
+    ],
+    "hex": "#d8cdb0"
+   },
+   {
+    "id": "rustred-arena",
+    "name": "Rustred Arena",
+    "g": "knights",
+    "tags": [
+     "stripe",
+     "legion",
+     "roman"
+    ],
+    "colors": [
+     "gray",
+     "red"
+    ],
+    "hex": "#a9adb0"
+   },
+   {
+    "id": "royal-zodiac",
+    "name": "Royal Zodiac",
+    "g": "fantasy",
+    "tags": [
+     "emblem",
+     "stargazer",
+     "stars",
+     "hexagon"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#5a3f8e"
+   },
+   {
+    "id": "gilded-sentinel",
+    "name": "Gilded Sentinel",
+    "g": "knights",
+    "tags": [
+     "stripe",
+     "plate",
+     "medieval",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "ivory-revenant",
+    "name": "Ivory Revenant",
+    "g": "fantasy",
+    "tags": [
+     "stripe",
+     "ribcage",
+     "skeleton"
+    ],
+    "colors": [
+     "white",
+     "yellow"
+    ],
+    "hex": "#e4dfd0"
+   },
+   {
+    "id": "fern-bramble",
+    "name": "Fern Bramble",
+    "g": "nature",
+    "tags": [
+     "emblem",
+     "leafy",
+     "leaves",
+     "heart"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#6e7f42"
+   },
+   {
+    "id": "navy-shogun",
+    "name": "Navy Shogun",
+    "g": "farlands",
+    "tags": [
+     "stripe",
+     "lamellar",
+     "samurai"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#2f3b5c"
+   },
+   {
+    "id": "violet-circuit",
+    "name": "Violet Circuit",
+    "g": "machines",
+    "tags": [
+     "stripe",
+     "mech",
+     "robot",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "hex": "#3a3546"
+   },
+   {
+    "id": "mossy-courier",
+    "name": "Mossy Courier",
+    "g": "cloth",
+    "tags": [
+     "stripe",
+     "leather",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#6e7f42"
+   },
+   {
+    "id": "teal-pike",
+    "name": "Teal Pike",
+    "g": "knights",
+    "tags": [
+     "stripe",
+     "scales",
+     "snake"
+    ],
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "hex": "#2f7f84"
+   },
+   {
+    "id": "scarlet-wyrm",
+    "name": "Scarlet Wyrm",
+    "g": "fantasy",
+    "tags": [
+     "stripe",
+     "dragon"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "jade-beetle",
+    "name": "Jade Beetle",
+    "g": "nature",
+    "tags": [
+     "stripe",
+     "beetle",
+     "bug"
+    ],
+    "colors": [
+     "green",
+     "white"
+    ],
+    "hex": "#5c9a74"
+   },
+   {
+    "id": "crimson-caravan",
+    "name": "Crimson Wayfarer",
+    "g": "farlands",
+    "tags": [
+     "stripe",
+     "nomad",
+     "desert"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "sunny-sprint",
+    "name": "Sunny Sprint",
+    "g": "machines",
+    "tags": [
+     "emblem",
+     "racer",
+     "lightning-bolt"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#6fa8d8"
+   },
+   {
+    "id": "winter-hive",
+    "name": "Winter Hive",
+    "g": "machines",
+    "tags": [
+     "half",
+     "hex",
+     "honeycomb"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#a8c6d6"
+   },
+   {
+    "id": "coral-masquerade",
+    "name": "Coral Masquerade",
+    "g": "cloth",
+    "tags": [
+     "trim",
+     "jester",
+     "clown"
+    ],
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "hex": "#2f7f84"
+   },
+   {
+    "id": "azure-joust",
+    "name": "Azure Joust",
+    "g": "knights",
+    "tags": [
+     "emblem",
+     "tournament",
+     "medieval",
+     "feather"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#6fa8d8"
+   },
+   {
+    "id": "obsidian-cinder",
+    "name": "Obsidian Cinder",
+    "g": "fantasy",
+    "tags": [
+     "stripe",
+     "magma",
+     "lava"
+    ],
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "hex": "#3a3546"
+   },
+   {
+    "id": "golden-meadow",
+    "name": "Golden Meadow",
+    "g": "nature",
+    "tags": [
+     "trim",
+     "garland",
+     "flowers"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "ivory-sphinx",
+    "name": "Ivory Sphinx",
+    "g": "farlands",
+    "tags": [
+     "trim",
+     "wrapped",
+     "mummy"
+    ],
+    "colors": [
+     "white",
+     "yellow"
+    ],
+    "hex": "#e4dfd0"
+   },
+   {
+    "id": "amber-arena",
+    "name": "Amber Arena",
+    "g": "knights",
+    "tags": [
+     "emblem",
+     "legion",
+     "roman",
+     "paw-print"
+    ],
+    "colors": [
+     "orange",
+     "teal"
+    ],
+    "hex": "#b96f48"
+   },
+   {
+    "id": "obsidian-eclipse",
+    "name": "Obsidian Eclipse",
+    "g": "fantasy",
+    "tags": [
+     "stripe",
+     "stargazer",
+     "stars"
+    ],
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "hex": "#3a3546"
+   },
+   {
+    "id": "pearl-vanguard",
+    "name": "Pearl Vanguard",
+    "g": "knights",
+    "tags": [
+     "emblem",
+     "plate",
+     "medieval",
+     "chess-queen"
+    ],
+    "colors": [
+     "white",
+     "yellow"
+    ],
+    "hex": "#e4dfd0"
+   },
+   {
+    "id": "crimson-marrow",
+    "name": "Crimson Marrow",
+    "g": "fantasy",
+    "tags": [
+     "emblem",
+     "ribcage",
+     "skeleton",
+     "star",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "blush-thicket",
+    "name": "Blush Thicket",
+    "g": "nature",
+    "tags": [
+     "border",
+     "leafy",
+     "leaves"
+    ],
+    "colors": [
+     "pink",
+     "red"
+    ],
+    "hex": "#d98fa0"
+   },
+   {
+    "id": "ivory-ronin",
+    "name": "Ivory Ronin",
+    "g": "farlands",
+    "tags": [
+     "emblem",
+     "lamellar",
+     "samurai",
+     "ring"
+    ],
+    "colors": [
+     "white",
+     "yellow"
+    ],
+    "hex": "#e4dfd0"
+   },
+   {
+    "id": "cream-prototype",
+    "name": "Cream Prototype",
+    "g": "machines",
+    "tags": [
+     "emblem",
+     "mech",
+     "robot",
+     "tree-evergreen"
+    ],
+    "colors": [
+     "white",
+     "yellow"
+    ],
+    "hex": "#e4dfd0"
+   },
+   {
+    "id": "scarlet-courier",
+    "name": "Scarlet Courier",
+    "g": "cloth",
+    "tags": [
+     "emblem",
+     "leather",
+     "diamond-shape",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "jade-serpent",
+    "name": "Jade Serpent",
+    "g": "knights",
+    "tags": [
+     "emblem",
+     "scales",
+     "snake",
+     "droplet",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "green",
+     "white"
+    ],
+    "hex": "#5c9a74"
+   },
+   {
+    "id": "obsidian-wyrm",
+    "name": "Obsidian Wyrm",
+    "g": "fantasy",
+    "tags": [
+     "emblem",
+     "dragon",
+     "heart"
+    ],
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "hex": "#3a3546"
+   },
+   {
+    "id": "shadow-beetle",
+    "name": "Shadow Beetle",
+    "g": "nature",
+    "tags": [
+     "emblem",
+     "beetle",
+     "bug",
+     "hexagon"
+    ],
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "hex": "#3a3546"
+   },
+   {
+    "id": "coral-steppe",
+    "name": "Coral Steppe",
+    "g": "farlands",
+    "tags": [
+     "trim",
+     "nomad",
+     "desert"
+    ],
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "hex": "#2f7f84"
+   },
+   {
+    "id": "acid-sprint",
+    "name": "Acid Sprint",
+    "g": "machines",
+    "tags": [
+     "split",
+     "racer"
+    ],
+    "colors": [
+     "black",
+     "green"
+    ],
+    "hex": "#2c2d31"
+   },
+   {
+    "id": "olive-snare",
+    "name": "Olive Snare",
+    "g": "cloth",
+    "tags": [
+     "stripe",
+     "net",
+     "ropes"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#6e7f42"
+   },
+   {
+    "id": "slate-warden",
+    "name": "Slate Warden",
+    "g": "knights",
+    "tags": [
+     "emblem",
+     "chain",
+     "medieval",
+     "snowflake",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "gray",
+     "yellow"
+    ],
+    "hex": "#6b747f"
+   },
+   {
+    "id": "moonlit-gale",
+    "name": "Moonlit Gale",
+    "g": "fantasy",
+    "tags": [
+     "trim",
+     "winged",
+     "wings"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#2f3b5c"
+   },
+   {
+    "id": "sunny-harbor",
+    "name": "Sunny Harbor",
+    "g": "nature",
+    "tags": [
+     "half",
+     "tide",
+     "ocean"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#6fa8d8"
+   },
+   {
+    "id": "amethyst-gala",
+    "name": "Amethyst Gala",
+    "g": "farlands",
+    "tags": [
+     "emblem",
+     "parade",
+     "claw"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#5a3f8e"
+   },
+   {
+    "id": "gilded-foundry",
+    "name": "Gilded Foundry",
+    "g": "machines",
+    "tags": [
+     "bands",
+     "steam",
+     "steampunk"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "rose-ragbag",
+    "name": "Rose Ragbag",
+    "g": "cloth",
+    "tags": [
+     "trim",
+     "patchwork"
+    ],
+    "colors": [
+     "pink",
+     "red"
+    ],
+    "hex": "#d98fa0"
+   },
+   {
+    "id": "plum-paladin",
+    "name": "Plum Paladin",
+    "g": "knights",
+    "tags": [
+     "emblem",
+     "knight",
+     "medieval",
+     "leaf"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#5a3f8e"
+   },
+   {
+    "id": "berry-geode",
+    "name": "Berry Geode",
+    "g": "fantasy",
+    "tags": [
+     "half",
+     "crystal",
+     "gems"
+    ],
+    "colors": [
+     "pink",
+     "red"
+    ],
+    "hex": "#d98fa0"
+   },
+   {
+    "id": "bone-palisade",
+    "name": "Bone Palisade",
+    "g": "nature",
+    "tags": [
+     "bands",
+     "timber",
+     "wood"
+    ],
+    "colors": [
+     "white",
+     "brown"
+    ],
+    "hex": "#d8cdb0"
+   },
+   {
+    "id": "steel-longship",
+    "name": "Steel Longship",
+    "g": "farlands",
+    "tags": [
+     "half",
+     "raider",
+     "viking",
+     "fur"
+    ],
+    "colors": [
+     "gray",
+     "yellow"
+    ],
+    "hex": "#6b747f"
+   },
+   {
+    "id": "shadow-daimyo",
+    "name": "Shadow Daimyo",
+    "g": "farlands",
+    "tags": [
+     "border",
+     "lamellar",
+     "samurai"
+    ],
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "hex": "#3a3546"
+   },
+   {
+    "id": "coal-prototype",
+    "name": "Coal Prototype",
+    "g": "machines",
+    "tags": [
+     "border",
+     "mech",
+     "robot"
+    ],
+    "colors": [
+     "black",
+     "green"
+    ],
+    "hex": "#2c2d31"
+   },
+   {
+    "id": "sandy-outrider",
+    "name": "Sandy Outrider",
+    "g": "cloth",
+    "tags": [
+     "border",
+     "leather"
+    ],
+    "colors": [
+     "brown",
+     "teal"
+    ],
+    "hex": "#cdaf7a"
+   },
+   {
+    "id": "shadow-pike",
+    "name": "Shadow Pike",
+    "g": "knights",
+    "tags": [
+     "border",
+     "scales",
+     "snake"
+    ],
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "hex": "#3a3546"
+   },
+   {
+    "id": "ember-wyrm",
+    "name": "Ember Wyrm",
+    "g": "fantasy",
+    "tags": [
+     "border",
+     "dragon"
+    ],
+    "colors": [
+     "black",
+     "orange"
+    ],
+    "hex": "#3b3634"
+   },
+   {
+    "id": "neon-firefly",
+    "name": "Neon Firefly",
+    "g": "nature",
+    "tags": [
+     "split",
+     "beetle",
+     "bug"
+    ],
+    "colors": [
+     "black",
+     "green"
+    ],
+    "hex": "#2c2d31"
+   },
+   {
+    "id": "jade-dune",
+    "name": "Jade Dune",
+    "g": "farlands",
+    "tags": [
+     "stripe",
+     "nomad",
+     "desert"
+    ],
+    "colors": [
+     "green",
+     "white"
+    ],
+    "hex": "#5c9a74"
+   },
+   {
+    "id": "crimson-slipstream",
+    "name": "Crimson Slipstream",
+    "g": "machines",
+    "tags": [
+     "trim",
+     "racer"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "shadow-rigging",
+    "name": "Shadow Rigging",
+    "g": "cloth",
+    "tags": [
+     "trim",
+     "net",
+     "ropes"
+    ],
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "hex": "#3a3546"
+   },
+   {
+    "id": "icy-footman",
+    "name": "Icy Footman",
+    "g": "knights",
+    "tags": [
+     "border",
+     "chain",
+     "medieval"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#a8c6d6"
+   },
+   {
+    "id": "verdigris-gale",
+    "name": "Verdigris Gale",
+    "g": "fantasy",
+    "tags": [
+     "stripe",
+     "winged",
+     "wings"
+    ],
+    "colors": [
+     "orange",
+     "teal"
+    ],
+    "hex": "#b96f48"
+   },
+   {
+    "id": "icy-lagoon",
+    "name": "Icy Lagoon",
+    "g": "nature",
+    "tags": [
+     "border",
+     "tide",
+     "ocean"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#a8c6d6"
+   },
+   {
+    "id": "navy-majesty",
+    "name": "Navy Majesty",
+    "g": "farlands",
+    "tags": [
+     "border",
+     "parade"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#2f3b5c"
+   },
+   {
+    "id": "rustred-boiler",
+    "name": "Rustred Boiler",
+    "g": "machines",
+    "tags": [
+     "stripe",
+     "steam",
+     "steampunk"
+    ],
+    "colors": [
+     "gray",
+     "red"
+    ],
+    "hex": "#a9adb0"
+   },
+   {
+    "id": "fern-ragbag",
+    "name": "Fern Ragbag",
+    "g": "cloth",
+    "tags": [
+     "emblem",
+     "patchwork",
+     "lightning-bolt"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#6e7f42"
+   },
+   {
+    "id": "mint-knight",
+    "name": "Mint Knight",
+    "g": "knights",
+    "tags": [
+     "border",
+     "knight",
+     "medieval"
+    ],
+    "colors": [
+     "green",
+     "white"
+    ],
+    "hex": "#5c9a74"
+   },
+   {
+    "id": "mint-geode",
+    "name": "Mint Geode",
+    "g": "fantasy",
+    "tags": [
+     "stripe",
+     "crystal",
+     "gems"
+    ],
+    "colors": [
+     "green",
+     "white"
+    ],
+    "hex": "#5c9a74"
+   },
+   {
+    "id": "olive-stockade",
+    "name": "Olive Stockade",
+    "g": "nature",
+    "tags": [
+     "trim",
+     "timber",
+     "wood"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#6e7f42"
+   },
+   {
+    "id": "oasis-frostpelt",
+    "name": "Oasis Frostpelt",
+    "g": "farlands",
+    "tags": [
+     "trim",
+     "raider",
+     "viking",
+     "fur"
+    ],
+    "colors": [
+     "brown",
+     "teal"
+    ],
+    "hex": "#cdaf7a"
+   },
+   {
+    "id": "charcoal-hive",
+    "name": "Charcoal Hive",
+    "g": "machines",
+    "tags": [
+     "stripe",
+     "hex",
+     "honeycomb"
+    ],
+    "colors": [
+     "black",
+     "orange"
+    ],
+    "hex": "#3b3634"
+   },
+   {
+    "id": "golden-jester",
+    "name": "Golden Jester",
+    "g": "cloth",
+    "tags": [
+     "emblem",
+     "jester",
+     "clown",
+     "anchor"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "forest-tourney",
+    "name": "Forest Tourney",
+    "g": "knights",
+    "tags": [
+     "border",
+     "tournament",
+     "medieval"
+    ],
+    "colors": [
+     "green",
+     "yellow"
+    ],
+    "hex": "#2f5a3c"
+   },
+   {
+    "id": "crimson-forge",
+    "name": "Crimson Forge",
+    "g": "fantasy",
+    "tags": [
+     "trim",
+     "magma",
+     "lava"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "scarlet-blossom",
+    "name": "Scarlet Blossom",
+    "g": "nature",
+    "tags": [
+     "stripe",
+     "garland",
+     "flowers"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "golden-sphinx",
+    "name": "Golden Sphinx",
+    "g": "farlands",
+    "tags": [
+     "emblem",
+     "wrapped",
+     "mummy",
+     "shield"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "pearl-arena",
+    "name": "Pearl Arena",
+    "g": "knights",
+    "tags": [
+     "half",
+     "legion",
+     "roman"
+    ],
+    "colors": [
+     "white",
+     "yellow"
+    ],
+    "hex": "#e4dfd0"
+   },
+   {
+    "id": "coral-eclipse",
+    "name": "Coral Eclipse",
+    "g": "fantasy",
+    "tags": [
+     "border",
+     "stargazer",
+     "stars"
+    ],
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "hex": "#2f7f84"
+   },
+   {
+    "id": "ruby-ironside",
+    "name": "Ruby Ironside",
+    "g": "knights",
+    "tags": [
+     "border",
+     "plate",
+     "medieval"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "neon-marrow",
+    "name": "Neon Marrow",
+    "g": "fantasy",
+    "tags": [
+     "trim",
+     "ribcage",
+     "skeleton"
+    ],
+    "colors": [
+     "black",
+     "green"
+    ],
+    "hex": "#2c2d31"
+   },
+   {
+    "id": "copper-grove",
+    "name": "Copper Grove",
+    "g": "nature",
+    "tags": [
+     "half",
+     "leafy",
+     "leaves"
+    ],
+    "colors": [
+     "orange",
+     "teal"
+    ],
+    "hex": "#b96f48"
+   },
+   {
+    "id": "berry-lagoon",
+    "name": "Berry Lagoon",
+    "g": "nature",
+    "tags": [
+     "half",
+     "tide",
+     "ocean"
+    ],
+    "colors": [
+     "pink",
+     "red"
+    ],
+    "hex": "#d98fa0"
+   },
+   {
+    "id": "coral-majesty",
+    "name": "Coral Majesty",
+    "g": "farlands",
+    "tags": [
+     "split",
+     "parade"
+    ],
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "hex": "#2f7f84"
+   },
+   {
+    "id": "ruby-foundry",
+    "name": "Ruby Foundry",
+    "g": "machines",
+    "tags": [
+     "stripe",
+     "steam",
+     "steampunk"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "amethyst-hayloft",
+    "name": "Amethyst Hayloft",
+    "g": "cloth",
+    "tags": [
+     "trim",
+     "patchwork"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#5a3f8e"
+   },
+   {
+    "id": "winter-crusader",
+    "name": "Winter Crusader",
+    "g": "knights",
+    "tags": [
+     "trim",
+     "knight",
+     "medieval",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#a8c6d6"
+   },
+   {
+    "id": "teal-prism",
+    "name": "Teal Prism",
+    "g": "fantasy",
+    "tags": [
+     "emblem",
+     "crystal",
+     "gems",
+     "moon"
+    ],
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "hex": "#2f7f84"
+   },
+   {
+    "id": "ember-lumberjack",
+    "name": "Ember Lumberjack",
+    "g": "nature",
+    "tags": [
+     "bands",
+     "timber",
+     "wood"
+    ],
+    "colors": [
+     "black",
+     "orange"
+    ],
+    "hex": "#3b3634"
+   },
+   {
+    "id": "scarlet-frostpelt",
+    "name": "Scarlet Frostpelt",
+    "g": "farlands",
+    "tags": [
+     "trim",
+     "raider",
+     "viking",
+     "fur"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "golden-reactor",
+    "name": "Golden Reactor",
+    "g": "machines",
+    "tags": [
+     "stripe",
+     "hex",
+     "honeycomb"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "midnight-carnival",
+    "name": "Midnight Carnival",
+    "g": "cloth",
+    "tags": [
+     "emblem",
+     "jester",
+     "clown",
+     "chess-queen"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#2f3b5c"
+   },
+   {
+    "id": "gilded-herald",
+    "name": "Gilded Herald",
+    "g": "knights",
+    "tags": [
+     "emblem",
+     "tournament",
+     "medieval",
+     "bird"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "midnight-eruption",
+    "name": "Midnight Eruption",
+    "g": "fantasy",
+    "tags": [
+     "stripe",
+     "magma",
+     "lava"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#2f3b5c"
+   },
+   {
+    "id": "sunny-meadow",
+    "name": "Sunny Meadow",
+    "g": "nature",
+    "tags": [
+     "trim",
+     "garland",
+     "flowers"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#6fa8d8"
+   },
+   {
+    "id": "teal-obelisk",
+    "name": "Teal Obelisk",
+    "g": "farlands",
+    "tags": [
+     "trim",
+     "wrapped",
+     "mummy"
+    ],
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "hex": "#2f7f84"
+   },
+   {
+    "id": "crimson-tribune",
+    "name": "Crimson Tribune",
+    "g": "knights",
+    "tags": [
+     "trim",
+     "legion",
+     "roman"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "smoldering-zodiac",
+    "name": "Smoldering Zodiac",
+    "g": "fantasy",
+    "tags": [
+     "trim",
+     "stargazer",
+     "stars"
+    ],
+    "colors": [
+     "black",
+     "orange"
+    ],
+    "hex": "#3b3634"
+   },
+   {
+    "id": "moonlit-ironside",
+    "name": "Moonlit Ironside",
+    "g": "knights",
+    "tags": [
+     "bands",
+     "plate",
+     "medieval"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#2f3b5c"
+   },
+   {
+    "id": "sunlit-barrow",
+    "name": "Sunlit Barrow",
+    "g": "fantasy",
+    "tags": [
+     "emblem",
+     "ribcage",
+     "skeleton",
+     "swords",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "emerald-canopy",
+    "name": "Emerald Canopy",
+    "g": "nature",
+    "tags": [
+     "half",
+     "leafy",
+     "leaves"
+    ],
+    "colors": [
+     "green",
+     "white"
+    ],
+    "hex": "#5c9a74"
+   },
+   {
+    "id": "evergreen-ronin",
+    "name": "Evergreen Ronin",
+    "g": "farlands",
+    "tags": [
+     "stripe",
+     "lamellar",
+     "samurai"
+    ],
+    "colors": [
+     "green",
+     "yellow"
+    ],
+    "hex": "#2f5a3c"
+   },
+   {
+    "id": "ember-unit",
+    "name": "Ember Unit",
+    "g": "machines",
+    "tags": [
+     "emblem",
+     "mech",
+     "robot",
+     "sun"
+    ],
+    "colors": [
+     "black",
+     "orange"
+    ],
+    "hex": "#3b3634"
+   },
+   {
+    "id": "shadow-outrider",
+    "name": "Shadow Outrider",
+    "g": "cloth",
+    "tags": [
+     "stripe",
+     "leather",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "hex": "#3a3546"
+   },
+   {
+    "id": "gilded-serpent",
+    "name": "Gilded Serpent",
+    "g": "knights",
+    "tags": [
+     "half",
+     "scales",
+     "snake",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "frost-hatchling",
+    "name": "Frost Hatchling",
+    "g": "fantasy",
+    "tags": [
+     "half",
+     "dragon"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#a8c6d6"
+   },
+   {
+    "id": "gilded-beetle",
+    "name": "Gilded Beetle",
+    "g": "nature",
+    "tags": [
+     "stripe",
+     "beetle",
+     "bug"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "verdigris-steppe",
+    "name": "Verdigris Steppe",
+    "g": "farlands",
+    "tags": [
+     "trim",
+     "nomad",
+     "desert"
+    ],
+    "colors": [
+     "orange",
+     "teal"
+    ],
+    "hex": "#b96f48"
+   },
+   {
+    "id": "cream-sprint",
+    "name": "Cream Sprint",
+    "g": "machines",
+    "tags": [
+     "split",
+     "racer"
+    ],
+    "colors": [
+     "white",
+     "yellow"
+    ],
+    "hex": "#e4dfd0"
+   },
+   {
+    "id": "teal-trawler",
+    "name": "Teal Trawler",
+    "g": "cloth",
+    "tags": [
+     "bands",
+     "net",
+     "ropes"
+    ],
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "hex": "#2f7f84"
+   },
+   {
+    "id": "violet-warden",
+    "name": "Violet Warden",
+    "g": "knights",
+    "tags": [
+     "checks",
+     "chain",
+     "medieval",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "hex": "#3a3546"
+   },
+   {
+    "id": "gilded-heron",
+    "name": "Gilded Heron",
+    "g": "fantasy",
+    "tags": [
+     "trim",
+     "winged",
+     "wings"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "storm-caldera",
+    "name": "Storm Caldera",
+    "g": "fantasy",
+    "tags": [
+     "trim",
+     "magma",
+     "lava"
+    ],
+    "colors": [
+     "gray",
+     "yellow"
+    ],
+    "hex": "#6b747f"
+   },
+   {
+    "id": "ivory-maypole",
+    "name": "Ivory Maypole",
+    "g": "nature",
+    "tags": [
+     "stripe",
+     "garland",
+     "flowers"
+    ],
+    "colors": [
+     "white",
+     "yellow"
+    ],
+    "hex": "#e4dfd0"
+   },
+   {
+    "id": "shadow-pharaoh",
+    "name": "Shadow Pharaoh",
+    "g": "farlands",
+    "tags": [
+     "emblem",
+     "wrapped",
+     "mummy",
+     "star"
+    ],
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "hex": "#3a3546"
+   },
+   {
+    "id": "steel-tribune",
+    "name": "Steel Tribune",
+    "g": "knights",
+    "tags": [
+     "stripe",
+     "legion",
+     "roman"
+    ],
+    "colors": [
+     "gray",
+     "yellow"
+    ],
+    "hex": "#6b747f"
+   },
+   {
+    "id": "ruby-comet",
+    "name": "Ruby Comet",
+    "g": "fantasy",
+    "tags": [
+     "emblem",
+     "stargazer",
+     "stars",
+     "leaf"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "amber-ironside",
+    "name": "Amber Ironside",
+    "g": "knights",
+    "tags": [
+     "half",
+     "plate",
+     "medieval",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "orange",
+     "teal"
+    ],
+    "hex": "#b96f48"
+   },
+   {
+    "id": "winter-fossil",
+    "name": "Winter Fossil",
+    "g": "fantasy",
+    "tags": [
+     "trim",
+     "ribcage",
+     "skeleton",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "blue",
+     "white"
+    ],
+    "hex": "#a8c6d6"
+   },
+   {
+    "id": "scarlet-canopy",
+    "name": "Scarlet Canopy",
+    "g": "nature",
+    "tags": [
+     "trim",
+     "leafy",
+     "leaves"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "lagoon-banner",
+    "name": "Lagoon Banner",
+    "g": "farlands",
+    "tags": [
+     "emblem",
+     "lamellar",
+     "samurai",
+     "snowflake"
+    ],
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "hex": "#2f7f84"
+   },
+   {
+    "id": "azure-prototype",
+    "name": "Azure Prototype",
+    "g": "machines",
+    "tags": [
+     "border",
+     "mech",
+     "robot"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#6fa8d8"
+   },
+   {
+    "id": "ivory-drifter",
+    "name": "Ivory Drifter",
+    "g": "cloth",
+    "tags": [
+     "emblem",
+     "leather",
+     "droplet",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "white",
+     "brown"
+    ],
+    "hex": "#d8cdb0"
+   },
+   {
+    "id": "berry-serpent",
+    "name": "Berry Serpent",
+    "g": "knights",
+    "tags": [
+     "flames",
+     "scales",
+     "snake"
+    ],
+    "colors": [
+     "pink",
+     "red"
+    ],
+    "hex": "#d98fa0"
+   },
+   {
+    "id": "golden-wyrm",
+    "name": "Golden Wyrm",
+    "g": "fantasy",
+    "tags": [
+     "flames",
+     "dragon"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "sky-scarab",
+    "name": "Sky Scarab",
+    "g": "nature",
+    "tags": [
+     "emblem",
+     "beetle",
+     "bug",
+     "ring"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#6fa8d8"
+   },
+   {
+    "id": "plum-wayfarer",
+    "name": "Plum Wayfarer",
+    "g": "farlands",
+    "tags": [
+     "stripe",
+     "nomad",
+     "desert"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#5a3f8e"
+   },
+   {
+    "id": "moonlit-racer",
+    "name": "Moonlit Racer",
+    "g": "machines",
+    "tags": [
+     "trim",
+     "racer"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#2f3b5c"
+   },
+   {
+    "id": "gilded-rigging",
+    "name": "Gilded Rigging",
+    "g": "cloth",
+    "tags": [
+     "stripe",
+     "net",
+     "ropes"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "amber-hauberk",
+    "name": "Amber Hauberk",
+    "g": "knights",
+    "tags": [
+     "flames",
+     "chain",
+     "medieval",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "orange",
+     "teal"
+    ],
+    "hex": "#b96f48"
+   },
+   {
+    "id": "jade-pegasus",
+    "name": "Jade Pegasus",
+    "g": "fantasy",
+    "tags": [
+     "stripe",
+     "winged",
+     "wings"
+    ],
+    "colors": [
+     "green",
+     "white"
+    ],
+    "hex": "#5c9a74"
+   },
+   {
+    "id": "emerald-tide",
+    "name": "Emerald Tide",
+    "g": "nature",
+    "tags": [
+     "border",
+     "tide",
+     "ocean"
+    ],
+    "colors": [
+     "green",
+     "white"
+    ],
+    "hex": "#5c9a74"
+   },
+   {
+    "id": "berry-gala",
+    "name": "Berry Gala",
+    "g": "farlands",
+    "tags": [
+     "trim",
+     "parade"
+    ],
+    "colors": [
+     "pink",
+     "red"
+    ],
+    "hex": "#d98fa0"
+   },
+   {
+    "id": "lagoon-foundry",
+    "name": "Lagoon Foundry",
+    "g": "machines",
+    "tags": [
+     "trim",
+     "steam",
+     "steampunk"
+    ],
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "hex": "#2f7f84"
+   },
+   {
+    "id": "gilded-hayloft",
+    "name": "Gilded Hayloft",
+    "g": "cloth",
+    "tags": [
+     "emblem",
+     "patchwork",
+     "tree-evergreen"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "iron-cavalier",
+    "name": "Iron Cavalier",
+    "g": "knights",
+    "tags": [
+     "stripe",
+     "knight",
+     "medieval",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "gray",
+     "red"
+    ],
+    "hex": "#a9adb0"
+   },
+   {
+    "id": "sky-prism",
+    "name": "Sky Prism",
+    "g": "fantasy",
+    "tags": [
+     "half",
+     "crystal",
+     "gems"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#6fa8d8"
+   },
+   {
+    "id": "scarlet-barrel",
+    "name": "Scarlet Barrel",
+    "g": "nature",
+    "tags": [
+     "trim",
+     "timber",
+     "wood"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "ivory-frostpelt",
+    "name": "Ivory Frostpelt",
+    "g": "farlands",
+    "tags": [
+     "emblem",
+     "raider",
+     "viking",
+     "fur",
+     "diamond-shape"
+    ],
+    "colors": [
+     "white",
+     "yellow"
+    ],
+    "hex": "#e4dfd0"
+   },
+   {
+    "id": "azure-hive",
+    "name": "Azure Hive",
+    "g": "machines",
+    "tags": [
+     "trim",
+     "hex",
+     "honeycomb"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#6fa8d8"
+   },
+   {
+    "id": "rose-jester",
+    "name": "Rose Jester",
+    "g": "cloth",
+    "tags": [
+     "trim",
+     "jester",
+     "clown"
+    ],
+    "colors": [
+     "pink",
+     "red"
+    ],
+    "hex": "#d98fa0"
+   },
+   {
+    "id": "midnight-herald",
+    "name": "Midnight Herald",
+    "g": "knights",
+    "tags": [
+     "border",
+     "tournament",
+     "medieval"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#2f3b5c"
+   },
+   {
+    "id": "moonlit-carp",
+    "name": "Moonlit Carp",
+    "g": "knights",
+    "tags": [
+     "split",
+     "scales",
+     "snake"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#2f3b5c"
+   },
+   {
+    "id": "coral-drake",
+    "name": "Coral Drake",
+    "g": "fantasy",
+    "tags": [
+     "split",
+     "dragon"
+    ],
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "hex": "#2f7f84"
+   },
+   {
+    "id": "teal-beetle",
+    "name": "Teal Beetle",
+    "g": "nature",
+    "tags": [
+     "split",
+     "beetle",
+     "bug"
+    ],
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "hex": "#2f7f84"
+   },
+   {
+    "id": "desert-dune",
+    "name": "Desert Dune",
+    "g": "farlands",
+    "tags": [
+     "trim",
+     "nomad",
+     "desert"
+    ],
+    "colors": [
+     "brown",
+     "teal"
+    ],
+    "hex": "#cdaf7a"
+   },
+   {
+    "id": "blush-slipstream",
+    "name": "Blush Slipstream",
+    "g": "machines",
+    "tags": [
+     "emblem",
+     "racer",
+     "hexagon"
+    ],
+    "colors": [
+     "pink",
+     "red"
+    ],
+    "hex": "#d98fa0"
+   },
+   {
+    "id": "oasis-trawler",
+    "name": "Oasis Trawler",
+    "g": "cloth",
+    "tags": [
+     "trim",
+     "net",
+     "ropes"
+    ],
+    "colors": [
+     "brown",
+     "teal"
+    ],
+    "hex": "#cdaf7a"
+   },
+   {
+    "id": "ivory-warden",
+    "name": "Ivory Warden",
+    "g": "knights",
+    "tags": [
+     "split",
+     "chain",
+     "medieval"
+    ],
+    "colors": [
+     "white",
+     "yellow"
+    ],
+    "hex": "#e4dfd0"
+   },
+   {
+    "id": "plum-heron",
+    "name": "Plum Heron",
+    "g": "fantasy",
+    "tags": [
+     "trim",
+     "winged",
+     "wings"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#5a3f8e"
+   },
+   {
+    "id": "amethyst-lagoon",
+    "name": "Amethyst Lagoon",
+    "g": "nature",
+    "tags": [
+     "trim",
+     "tide",
+     "ocean"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#5a3f8e"
+   },
+   {
+    "id": "forest-gala",
+    "name": "Forest Gala",
+    "g": "farlands",
+    "tags": [
+     "stripe",
+     "parade"
+    ],
+    "colors": [
+     "green",
+     "yellow"
+    ],
+    "hex": "#2f5a3c"
+   },
+   {
+    "id": "evergreen-foundry",
+    "name": "Evergreen Foundry",
+    "g": "machines",
+    "tags": [
+     "emblem",
+     "steam",
+     "steampunk",
+     "lightning-bolt"
+    ],
+    "colors": [
+     "green",
+     "yellow"
+    ],
+    "hex": "#2f5a3c"
+   },
+   {
+    "id": "scarlet-scarecrow",
+    "name": "Scarlet Scarecrow",
+    "g": "cloth",
+    "tags": [
+     "trim",
+     "patchwork"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "pine-cavalier",
+    "name": "Pine Cavalier",
+    "g": "knights",
+    "tags": [
+     "emblem",
+     "knight",
+     "medieval",
+     "feather"
+    ],
+    "colors": [
+     "green",
+     "yellow"
+    ],
+    "hex": "#2f5a3c"
+   },
+   {
+    "id": "amethyst-geode",
+    "name": "Amethyst Geode",
+    "g": "fantasy",
+    "tags": [
+     "stripe",
+     "crystal",
+     "gems"
+    ],
+    "colors": [
+     "purple",
+     "yellow"
+    ],
+    "hex": "#5a3f8e"
+   },
+   {
+    "id": "steel-barrel",
+    "name": "Steel Barrel",
+    "g": "nature",
+    "tags": [
+     "emblem",
+     "timber",
+     "wood",
+     "shield"
+    ],
+    "colors": [
+     "gray",
+     "yellow"
+    ],
+    "hex": "#6b747f"
+   },
+   {
+    "id": "navy-longship",
+    "name": "Navy Longship",
+    "g": "farlands",
+    "tags": [
+     "half",
+     "raider",
+     "viking",
+     "fur"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#2f3b5c"
+   },
+   {
+    "id": "cream-hive",
+    "name": "Cream Hive",
+    "g": "machines",
+    "tags": [
+     "emblem",
+     "hex",
+     "honeycomb",
+     "anchor"
+    ],
+    "colors": [
+     "white",
+     "yellow"
+    ],
+    "hex": "#e4dfd0"
+   },
+   {
+    "id": "jade-jester",
+    "name": "Jade Jester",
+    "g": "cloth",
+    "tags": [
+     "emblem",
+     "jester",
+     "clown",
+     "sun"
+    ],
+    "colors": [
+     "green",
+     "white"
+    ],
+    "hex": "#5c9a74"
+   },
+   {
+    "id": "rose-tourney",
+    "name": "Rose Tourney",
+    "g": "knights",
+    "tags": [
+     "bands",
+     "tournament",
+     "medieval"
+    ],
+    "colors": [
+     "pink",
+     "red"
+    ],
+    "hex": "#d98fa0"
+   },
+   {
+    "id": "forest-eruption",
+    "name": "Forest Eruption",
+    "g": "fantasy",
+    "tags": [
+     "emblem",
+     "magma",
+     "lava",
+     "paw-print"
+    ],
+    "colors": [
+     "green",
+     "yellow"
+    ],
+    "hex": "#2f5a3c"
+   },
+   {
+    "id": "coral-meadow",
+    "name": "Coral Meadow",
+    "g": "nature",
+    "tags": [
+     "trim",
+     "garland",
+     "flowers"
+    ],
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "hex": "#2f7f84"
+   },
+   {
+    "id": "crimson-tomb",
+    "name": "Crimson Tomb",
+    "g": "farlands",
+    "tags": [
+     "trim",
+     "wrapped",
+     "mummy"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "obsidian-centurion",
+    "name": "Obsidian Centurion",
+    "g": "knights",
+    "tags": [
+     "emblem",
+     "legion",
+     "roman",
+     "claw"
+    ],
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "hex": "#3a3546"
+   },
+   {
+    "id": "forest-zodiac",
+    "name": "Forest Zodiac",
+    "g": "fantasy",
+    "tags": [
+     "stripe",
+     "stargazer",
+     "stars"
+    ],
+    "colors": [
+     "green",
+     "yellow"
+    ],
+    "hex": "#2f5a3c"
+   },
+   {
+    "id": "acid-vanguard",
+    "name": "Acid Vanguard",
+    "g": "knights",
+    "tags": [
+     "flames",
+     "plate",
+     "medieval"
+    ],
+    "colors": [
+     "black",
+     "green"
+    ],
+    "hex": "#2c2d31"
+   },
+   {
+    "id": "violet-revenant",
+    "name": "Violet Revenant",
+    "g": "fantasy",
+    "tags": [
+     "stripe",
+     "ribcage",
+     "skeleton",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "hex": "#3a3546"
+   },
+   {
+    "id": "lagoon-canopy",
+    "name": "Lagoon Canopy",
+    "g": "nature",
+    "tags": [
+     "emblem",
+     "leafy",
+     "leaves",
+     "heart"
+    ],
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "hex": "#2f7f84"
+   },
+   {
+    "id": "sunlit-daimyo",
+    "name": "Sunlit Daimyo",
+    "g": "farlands",
+    "tags": [
+     "border",
+     "lamellar",
+     "samurai"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "fern-unit",
+    "name": "Fern Unit",
+    "g": "machines",
+    "tags": [
+     "bands",
+     "mech",
+     "robot",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#6e7f42"
+   },
+   {
+    "id": "azure-rancher",
+    "name": "Azure Rancher",
+    "g": "cloth",
+    "tags": [
+     "border",
+     "leather"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#6fa8d8"
+   },
+   {
+    "id": "desert-quilt",
+    "name": "Desert Quilt",
+    "g": "cloth",
+    "tags": [
+     "emblem",
+     "patchwork",
+     "chess-queen"
+    ],
+    "colors": [
+     "brown",
+     "teal"
+    ],
+    "hex": "#cdaf7a"
+   },
+   {
+    "id": "sunlit-knight",
+    "name": "Sunlit Knight",
+    "g": "knights",
+    "tags": [
+     "border",
+     "knight",
+     "medieval"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "gilded-glacier",
+    "name": "Gilded Glacier",
+    "g": "fantasy",
+    "tags": [
+     "trim",
+     "crystal",
+     "gems"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "jade-barrel",
+    "name": "Jade Barrel",
+    "g": "nature",
+    "tags": [
+     "bands",
+     "timber",
+     "wood"
+    ],
+    "colors": [
+     "green",
+     "white"
+    ],
+    "hex": "#5c9a74"
+   },
+   {
+    "id": "olive-raider",
+    "name": "Olive Raider",
+    "g": "farlands",
+    "tags": [
+     "trim",
+     "raider",
+     "viking",
+     "fur"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#6e7f42"
+   },
+   {
+    "id": "scarlet-hive",
+    "name": "Scarlet Hive",
+    "g": "machines",
+    "tags": [
+     "half",
+     "hex",
+     "honeycomb"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "charcoal-carnival",
+    "name": "Charcoal Carnival",
+    "g": "cloth",
+    "tags": [
+     "trim",
+     "jester",
+     "clown"
+    ],
+    "colors": [
+     "black",
+     "orange"
+    ],
+    "hex": "#3b3634"
+   },
+   {
+    "id": "lagoon-champion",
+    "name": "Lagoon Champion",
+    "g": "knights",
+    "tags": [
+     "half",
+     "tournament",
+     "medieval"
+    ],
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "hex": "#2f7f84"
+   },
+   {
+    "id": "gray-caldera",
+    "name": "Gray Caldera",
+    "g": "fantasy",
+    "tags": [
+     "stripe",
+     "magma",
+     "lava"
+    ],
+    "colors": [
+     "gray",
+     "red"
+    ],
+    "hex": "#a9adb0"
+   },
+   {
+    "id": "ember-maypole",
+    "name": "Ember Maypole",
+    "g": "nature",
+    "tags": [
+     "stripe",
+     "garland",
+     "flowers"
+    ],
+    "colors": [
+     "black",
+     "orange"
+    ],
+    "hex": "#3b3634"
+   },
+   {
+    "id": "acid-tomb",
+    "name": "Acid Tomb",
+    "g": "farlands",
+    "tags": [
+     "emblem",
+     "wrapped",
+     "mummy",
+     "droplet"
+    ],
+    "colors": [
+     "black",
+     "green"
+    ],
+    "hex": "#2c2d31"
+   },
+   {
+    "id": "coral-legion",
+    "name": "Coral Legion",
+    "g": "knights",
+    "tags": [
+     "half",
+     "legion",
+     "roman"
+    ],
+    "colors": [
+     "teal",
+     "pink"
+    ],
+    "hex": "#2f7f84"
+   },
+   {
+    "id": "rose-zodiac",
+    "name": "Rose Zodiac",
+    "g": "fantasy",
+    "tags": [
+     "border",
+     "stargazer",
+     "stars"
+    ],
+    "colors": [
+     "pink",
+     "red"
+    ],
+    "hex": "#d98fa0"
+   },
+   {
+    "id": "rose-bulwark",
+    "name": "Rose Bulwark",
+    "g": "knights",
+    "tags": [
+     "chevrons",
+     "plate",
+     "medieval"
+    ],
+    "colors": [
+     "pink",
+     "red"
+    ],
+    "hex": "#d98fa0"
+   },
+   {
+    "id": "emerald-fossil",
+    "name": "Emerald Fossil",
+    "g": "fantasy",
+    "tags": [
+     "emblem",
+     "ribcage",
+     "skeleton",
+     "swords",
+     "matching-wolf-armor"
+    ],
+    "colors": [
+     "green",
+     "white"
+    ],
+    "hex": "#5c9a74"
+   },
+   {
+    "id": "golden-grove",
+    "name": "Golden Grove",
+    "g": "nature",
+    "tags": [
+     "border",
+     "leafy",
+     "leaves"
+    ],
+    "colors": [
+     "yellow",
+     "red"
+    ],
+    "hex": "#d3a73c"
+   },
+   {
+    "id": "blush-banner",
+    "name": "Blush Banner",
+    "g": "farlands",
+    "tags": [
+     "bands",
+     "lamellar",
+     "samurai"
+    ],
+    "colors": [
+     "pink",
+     "red"
+    ],
+    "hex": "#d98fa0"
+   },
+   {
+    "id": "blush-titan",
+    "name": "Blush Titan",
+    "g": "machines",
+    "tags": [
+     "flames",
+     "mech",
+     "robot"
+    ],
+    "colors": [
+     "pink",
+     "red"
+    ],
+    "hex": "#d98fa0"
+   },
+   {
+    "id": "evergreen-rancher",
+    "name": "Evergreen Rancher",
+    "g": "cloth",
+    "tags": [
+     "bands",
+     "leather"
+    ],
+    "colors": [
+     "green",
+     "yellow"
+    ],
+    "hex": "#2f5a3c"
+   },
+   {
+    "id": "fern-serpent",
+    "name": "Fern Serpent",
+    "g": "knights",
+    "tags": [
+     "chevrons",
+     "scales",
+     "snake"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#6e7f42"
+   },
+   {
+    "id": "olive-wyvern",
+    "name": "Olive Wyvern",
+    "g": "fantasy",
+    "tags": [
+     "trim",
+     "dragon"
+    ],
+    "colors": [
+     "green",
+     "brown"
+    ],
+    "hex": "#6e7f42"
+   },
+   {
+    "id": "blush-scarab",
+    "name": "Blush Scarab",
+    "g": "nature",
+    "tags": [
+     "border",
+     "beetle",
+     "bug"
+    ],
+    "colors": [
+     "pink",
+     "red"
+    ],
+    "hex": "#d98fa0"
+   },
+   {
+    "id": "rustred-wayfarer",
+    "name": "Rustred Wayfarer",
+    "g": "farlands",
+    "tags": [
+     "stripe",
+     "nomad",
+     "desert"
+    ],
+    "colors": [
+     "gray",
+     "red"
+    ],
+    "hex": "#a9adb0"
+   },
+   {
+    "id": "mint-slipstream",
+    "name": "Mint Slipstream",
+    "g": "machines",
+    "tags": [
+     "split",
+     "racer"
+    ],
+    "colors": [
+     "green",
+     "white"
+    ],
+    "hex": "#5c9a74"
+   },
+   {
+    "id": "blush-rigging",
+    "name": "Blush Rigging",
+    "g": "cloth",
+    "tags": [
+     "bands",
+     "net",
+     "ropes"
+    ],
+    "colors": [
+     "pink",
+     "red"
+    ],
+    "hex": "#d98fa0"
+   },
+   {
+    "id": "coal-warden",
+    "name": "Coal Warden",
+    "g": "knights",
+    "tags": [
+     "trim",
+     "chain",
+     "medieval"
+    ],
+    "colors": [
+     "black",
+     "green"
+    ],
+    "hex": "#2c2d31"
+   },
+   {
+    "id": "shadow-falcon",
+    "name": "Shadow Falcon",
+    "g": "fantasy",
+    "tags": [
+     "stripe",
+     "winged",
+     "wings"
+    ],
+    "colors": [
+     "black",
+     "purple"
+    ],
+    "hex": "#3a3546"
+   },
+   {
+    "id": "crimson-breaker",
+    "name": "Crimson Breaker",
+    "g": "nature",
+    "tags": [
+     "emblem",
+     "tide",
+     "ocean",
+     "moon"
+    ],
+    "colors": [
+     "red",
+     "yellow"
+    ],
+    "hex": "#8e3330"
+   },
+   {
+    "id": "ivory-pageant",
+    "name": "Ivory Pageant",
+    "g": "farlands",
+    "tags": [
+     "emblem",
+     "parade",
+     "bird"
+    ],
+    "colors": [
+     "white",
+     "yellow"
+    ],
+    "hex": "#e4dfd0"
+   },
+   {
+    "id": "navy-locomotive",
+    "name": "Navy Locomotive",
+    "g": "machines",
+    "tags": [
+     "bands",
+     "steam",
+     "steampunk"
+    ],
+    "colors": [
+     "blue",
+     "yellow"
+    ],
+    "hex": "#2f3b5c"
+   }
+  ]
  }
 }

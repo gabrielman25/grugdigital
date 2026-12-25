@@ -65,9 +65,6 @@ var PAINTING_SLOT = function (id) {   // the game's paintings, by size. The same
    act: the words under its big card on the front page.
    doors: a maker that needs more than one card on its category's page. go: the part of the maker the card opens. has: which things in the pack it counts */
 /* piece: [id, word on its button, brand kit icon, its name in the pack] */
-var METALS = function (what, icon) {
-  return ['Leather', 'Iron', 'Gold', 'Diamond'].map(function (m) { return [m.toLowerCase(), m, icon, m + ' ' + what]; });
-};
 
 var CATS = [
   { id: 'held', slug: 'held-items', name: 'Held items', by: 'swords, tools, totem, spyglass', accent: 'blue', icon: ['sword'], pattern: 'weapon', makers: [
@@ -97,7 +94,7 @@ var CATS = [
   { id: 'headpiece', slug: 'headpieces', name: 'Headpieces', by: 'your own carved pumpkin', accent: 'orange', icon: ['armor_helmet'], pattern: 'diamond', makers: [
     { id: 'headpieces', slug: 'headpiece-maker', name: 'Headpieces', by: 'your own carved pumpkin', act: ['Make a headpiece', 'you wear it as a carved pumpkin'], icon: ['armor_helmet'], ready: true, pic: ['headpieces.webp', 1120, 620, 'A purple wizard hat, a space helmet, a green dragon, a red samurai helmet and a crown'], editor: '/static/pack-shack/headpieces/', editions: ['java'], slot: function (id) { return id === 'carved_pumpkin' ? { t: ['headpiece'], by: 'Carved pumpkin' } : null; }, pieces: [['headpiece', 'Headpiece', 'armor_helmet', 'Headpiece']] }] },
 
-  { id: 'animals', slug: 'animals', name: 'Animals', act: ['Make a pet', '26 animals, cats and wolf armor'], by: 'pets, cats and wolf armor', accent: 'teal', icon: ['paw_print'], pattern: 'voronoi', pic: ['animals.webp', 1000, 620, 'A fox, a panda, a tiger and a pink axolotl'], makers: [
+  { id: 'animals', slug: 'animals', name: 'Animals', act: ['Make a pet', 'or cats, wolf armor and horse armor'], by: 'pets, cats, wolf and horse armor', accent: 'teal', icon: ['paw_print'], pattern: 'voronoi', pic: ['animals.webp', 1000, 620, 'A fox, a panda, a tiger and a pink axolotl'], makers: [
     // pets and wolf armor are one editor (src/minecraft/pet-maker/). They are pictures on the game's own shapes, so there are no game files of them.
     // first: when this one is taken out, the next animal takes its place
     { id: 'pets', slug: 'pets', name: 'Pets', icon: ['cat', 'dog'], ready: true, editor: '/static/pack-shack/pets/', editions: ['java'], slot: PET_SLOT, first: 'wolf', pic: ['pets.webp', 800, 460, 'A zebra, a frog and a red panda'], doors: [
@@ -105,7 +102,9 @@ var CATS = [
       { name: 'Cats', by: 'new coats for every cat', go: '#all-cats', has: '^pets/(cat|cries_cat)', pic: ['cats.webp', 800, 460, 'A calico, a Siamese and an orange tabby cat'] }], pieces: [
       ['wolf', 'Wolf pets', 'dog', 'Wolf pet'], ['cat', 'Cats', 'cat', 'Cats'], ['wear', 'Accessories', 'shirt', 'Accessories'], ['cries', 'Cries', 'speaker', 'New cries']] },
     { id: 'wolf-armor', slug: 'wolf-armor', name: 'Wolf armor', by: 'eight designs, ten colors', icon: ['dog', 'shield'], ready: true, pic: ['wolf-armor.webp', 800, 460, 'A fox in red armor and a tiger in gold armor'], editor: '/static/pack-shack/pets/', editions: ['java'], slot: function (id) { return id === 'wolf_armor' ? { t: ['wolf-armor'], by: 'Wolf armor' } : null; }, pieces: [['wolf-armor', 'Wolf armor', 'shield', 'Wolf armor']] },
-    { id: 'horse-armor', slug: 'horse-armor', name: 'Horse armor', icon: ['chess_knight', 'shield'], pieces: METALS('horse armor', 'chess_knight') }] },
+    // painted horse armor (src/minecraft/horse-armor-maker/), kept by the one it takes the place of ('horse-armor/iron'). Right from 1.20.1 on. Pictures on the game's own shape, so there are no game files of them.
+    // The wolf armor that goes with one is kept as the wolf armor maker's own thing, wolf-armor/wolf_armor
+    { id: 'horse-armor', slug: 'horse-armor', name: 'Horse armor', by: '30 designs, 20 colors', icon: ['chess_knight', 'shield'], ready: true, pic: ['horse-armor.webp', 800, 460, 'A horse in black and orange dragon armor and a horse in gold armor'], editor: '/static/pack-shack/horse-armor/', editions: ['java'], slot: function (id) { return /^(leather|iron|gold|diamond)$/.test(id) ? { t: ['horse-armor'], by: id.charAt(0).toUpperCase() + id.slice(1) + ' horse armor' } : null; }, pieces: [['horse-armor', 'Horse armor', 'chess_knight', 'Horse armor']] }] },
 
   { id: 'home', slug: 'home', name: 'Home', by: 'paintings, beds, shulker boxes', accent: 'pink', icon: ['house'], pattern: 'tile', makers: [
     // src/minecraft/painting-maker/. Kept by the game's painting they take the place of ('paintings/kebab'), and paintings/back: the one back all of them share
