@@ -42,7 +42,8 @@ async function makeSkin(png,model,tone,round){
       const w0=((B[1]-C[1])*(x+.5-C[0])+(C[0]-B[0])*(y+.5-C[1]))/den,w1=((C[1]-A[1])*(x+.5-C[0])+(A[0]-C[0])*(y+.5-C[1]))/den,w2=1-w0-w1;
       if(w0<-.001||w1<-.001||w2<-.001)continue;const d=w0*A[2]+w1*B[2]+w2*C[2],j=y*n+x;if(d<=z[j])continue;z[j]=d;
       if(isHair){const nor=mesh.n;const norm=letAxis=>w0*nor[3*ia+letAxis]+w1*nor[3*ib+letAxis]+w2*nor[3*ic+letAxis],shade=.79+.21*Math.max(0,norm(1));o.set(hairRGB.map(v=>Math.round(v*shade)),j*4);}
-      else {const t=mesh.t,u=w0*t[2*ia]+w1*t[2*ib]+w2*t[2*ic],v=w0*t[2*ia+1]+w1*t[2*ib+1]+w2*t[2*ic+1],s=4*(Math.min(tex.height-1,Math.max(0,Math.floor(v*tex.height)))*tex.width+Math.min(tex.width-1,Math.max(0,Math.floor(u*tex.width))));o.set(data.subarray(s,s+3),j*4)}
+      else if(D[2]===1) {const t=mesh.t,u=w0*t[2*ia]+w1*t[2*ib]+w2*t[2*ic],v=w0*t[2*ia+1]+w1*t[2*ib+1]+w2*t[2*ic+1],s=4*(Math.min(tex.height-1,Math.max(0,Math.floor(v*tex.height)))*tex.width+Math.min(tex.width-1,Math.max(0,Math.floor(u*tex.width))));o.set(data.subarray(s,s+3),j*4)}
+      else o.set(skinRGB,j*4); // Facial artwork belongs on the front only, even on a rounded source mesh.
      }
     }
    }
