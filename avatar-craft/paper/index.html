@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" data-g-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Avatar Craft Studio: experimental papercraft route; shares production Grug component styles and paper engine. -->
+<title>Avatar Craft Studio · Grug Digital</title>
+<meta name="description" content="Turn an exported Minecraft skin and an optional custom face or head texture into a real printable paper figure.">
+
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#EFEFEF">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/static/grug/grug.css">
+
+<link rel="stylesheet" href="/papercraft/page.css">
+<script src="/static/grug/grug.js" defer></script>
+
+<script src="app.js" defer></script>
+<link rel="canonical" href="https://grugdigital.com/avatar-craft/paper/"><style>body.waiting main{visibility:hidden} #craftNotice{position:fixed;inset:80px 1rem auto;text-align:center;color:var(--g-ink);font-weight:700;z-index:10}body:not(.waiting) #craftNotice{display:none} .pc-name{white-space:normal}@media(max-width:600px){.pc-name{font-size:.95rem}}</style><script src="handoff.js" defer></script></head>
+<body class="g-root pc-page waiting" data-g-accent="lime">
+<nav class="g-nav" aria-label="Grug Digital">
+  <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
+  <h1 class="pc-name">Avatar Craft Studio</h1>
+  <div class="g-nav-links">
+    <a href="/avatar-craft/?resume=1" class="g-btn g-btn--primary g-btn--sm"><i data-g-icon="person"></i> Edit avatar</a>
+  </div>
+</nav>
+<p id="craftNotice" role="status">Preparing your paper figure…</p><main class="pc">
+  <section class="pc-stage" aria-label="Your paper figure">
+    <canvas class="pc-gl" role="img" aria-label="Your paper figure"></canvas>
+    <img class="pc-sheet" alt="" hidden>
+    <div class="pc-busy" hidden></div>
+    <div class="pc-fold" role="group" aria-label="Fold">
+      <button type="button" class="pc-ic" id="play" aria-label="Unfold"></button>
+      <input type="range" class="pc-range" id="fold" min="0" max="1000" value="1000" step="1" aria-label="From flat paper to finished figure">
+      <button type="button" class="pc-ic" id="home" aria-label="Reset view"></button>
+    </div>
+    <button type="button" class="pc-ic pc-close" id="close" aria-label="Back to your figure" hidden></button>
+  </section>
+  <section class="pc-side" aria-label="Choices">
+    <div class="pc-tabs" role="tablist"></div>
+    <div class="pc-body" role="tabpanel"></div>
+    <div class="pc-foot"><button type="button" class="g-btn g-btn--primary g-btn--lg pc-get" id="get"></button><p class="pc-say" id="say" role="status"></p></div>
+  </section>
+</main>
+<input type="file" id="file" accept=".png,image/png" hidden>
+
+</body>
+</html>
