@@ -1,0 +1,51 @@
+name: Verify Grug Face Asset API
+on:
+  push:
+    branches: [face-gallery-batch-3-pending-open-use]
+    paths:
+      - 'roblox-faces/api-check-request.json'
+permissions:
+  contents: read
+concurrency:
+  group: grug-face-asset-api-verification
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify existing Grug Digital asset metadata
+        env:
+          ROBLOX_ASSET_API_KEY: ${{ secrets.ROBLOX_ASSET_API_KEY }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error
+          key = os.environ.get("ROBLOX_ASSET_API_KEY")
+          if not key:
+              raise SystemExit("ROBLOX_ASSET_API_KEY is not configured.")
+          assets = [["Goofy Tongue","Image","102140616807192"],["Goofy Tongue","Decal","91600598920605"],["Blushing Heart","Image","108531196198398"],["Blushing Heart","Decal","71854202695474"],["Worried Grimace","Image","74561846666155"],["Worried Grimace","Decal","84024271091284"],["Squeezed Laugh","Image","96763596679225"],["Squeezed Laugh","Decal","93849709409115"],["Dreamy Moon","Image","106718794520239"],["Dreamy Moon","Decal","87670833792638"],["Starstruck","Image","125054390945118"],["Starstruck","Decal","71468719910496"]]
+          for name, kind, asset_id in assets:
+              url = "https://apis.roblox.com/assets/v1/assets/" + asset_id
+              request = urllib.request.Request(url, headers={"x-api-key": key, "Accept": "application/json"})
+              try:
+                  with urllib.request.urlopen(request, timeout=15) as res:
+                      data = json.load(res)
+              except urllib.error.HTTPError as err:
+                  print(json.dumps({"name": name, "kind": kind, "assetId": asset_id, "httpStatus": err.code}))
+                  continue
+              except Exception as err:
+                  print(json.dumps({"name": name, "kind": kind, "assetId": asset_id, "errorType": type(err).__name__}))
+                  continue
+              context = data.get("creationContext") or {}
+              moderation = data.get("moderationResult") or {}
+              creator = context.get("creator") or {}
+              print(json.dumps({
+                  "name": name, "kind": kind, "assetId": asset_id,
+                  "actualId": str(data.get("assetId","")),
+                  "actualType": data.get("assetType"),
+                  "creatorGroupId": str(creator.get("groupId","")),
+                  "assetPrivacy": context.get("assetPrivacy", data.get("assetPrivacy", "Not reported")),
+                  "moderationState": moderation.get("moderationState", "Not reported")
+              }))
+          PY
