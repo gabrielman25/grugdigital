@@ -72,7 +72,10 @@
       ['Level editor', '/level-editor/', '/static/grug/experimental/level-editor.webp'],
       ['Roblox faces', '/roblox-faces/', '/static/grug/experimental/roblox-faces.webp']
       // /experimental
-    ] },
+    ].concat([
+      // Menu-only experiment: do not add to the public homepage or directory.
+      ['Aquarium Studio', '/aquarium-studio/', '/aquarium-studio/menu-preview.svg']
+    ]) },
     { name: 'Legacy', icon: 'clock', accent: 'ink', links: [
       ['Character editor', '/roblox-to-minecraft/convert/', 'shirt']] }
   ];
