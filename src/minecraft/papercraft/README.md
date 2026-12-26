@@ -1,6 +1,6 @@
 # Papercraft generator
 
-A finished Minecraft skin goes in, a print-ready PDF comes out: the player's own character to cut, fold and glue. Plain JavaScript modules, no libraries, no server. The page around it lives apart in `page/`. The papercraft page (`/papercraft/`) uses it, and the skin converter can.
+A finished Minecraft skin goes in, a print-ready PDF comes out: the player's own character to cut, fold and glue. **Four cutouts:** the body with both legs as one tall box, two arms and the head. Everything a skin has is printed flat on them, hair, hats and crowns too. Plain JavaScript modules, no libraries, no server. The page around it lives apart in `page/`. The papercraft page (`/papercraft/`) uses it, and the skin converter can.
 
 **Nobody has printed and folded one yet.** Everything below is checked by calculation and on screen only.
 
@@ -9,12 +9,11 @@ A finished Minecraft skin goes in, a print-ready PDF comes out: the player's own
 ```js
 import { papercraft, SkinError } from './src/papercraft.js';
 
-const { pdf, pages, slim, raised } = await papercraft({
+const { pdf, pages, slim } = await papercraft({
   pixels, width, height,   // RGBA, row by row, as canvas getImageData gives it
   slim: true,              // thin arms. false: classic. Left out: read from the picture
   paper: 'letter',         // or 'a4'
-  scale: 'big',            // 16 cm tall, or 'small': 11 cm, the whole character on one page
-  extras: true,            // the last page: the raised hair or hat, and the stand
+  scale: 'big',            // 16 cm tall, or 'small': 11 cm
   pose: 'wave',            // see "Poses". Left out: 'stand'
   base: 'lava',            // see "Bases". null: none. Left out: 'grass'
   hold: { R, L },          // see "Things to hold". Left out: empty hands
@@ -32,33 +31,36 @@ In Node: `node tools/make.mjs samples/king-classic-128.png king.pdf [letter|a4] 
 
 ## Pages
 
-| | big (default) | small |
+| | 16 cm (default) | 11 cm |
 |---|---|---|
-| The whole character | 2 pages, 16 cm tall | 1 page, 11 cm tall |
-| Raised hair or hat, base, things to hold | 1 to 3 more pages | 1 to 2 more pages |
+| The whole character, with any base or none | 2 pages | 1 page |
+| and a shield | 2 pages | 1 page |
+| and a sword or tool | 3 pages, some fit on 2 | 2 pages, some fit on 1 |
+| and something in both hands | 3 pages | 2 pages |
+
+`layout()` in `src/sheet.js` looks for the fewest pages: it tries the pieces in a few orders, upright and a quarter turned (`turn` on an item, `onPage(item)` gives the place on the page), and the little pictures in two or three sizes. A piece lies turned only when that saves a page. At 16 cm two pages are the least there can be: the four cutouts alone need more than one.
 
 Margins are 12.7 mm (half an inch) on every side. The PDF asks for true size. "Fit to page" still works, since every piece shrinks by the same amount.
 
 ## Poses
 
-Only the arms change, by being glued on at another angle. Legs and head stay straight.
+Only the arms change, by being glued on at another angle. The body, the legs and the head stay straight.
 
 `pose` is a name, `stand walk point zombie wave cheer wings dance`, or any angle for each arm: `{ R: 37, L: -20 }`, -90 (back) over 0 (down) and 90 (ahead) to 180 (up), or `'out'`. `R` and `L` are the player's own right and left.
 
 - An arm is always glued flat, by its inner side or, for `wings`, by its top. No hinge, no gap.
 - Both sides that meet carry the same number and the same outline, printed at the angle, so the arm goes on by laying one outline on the other. The finished arm hides both.
-- Raised hair moves closer to the head on the side where an arm goes up past it.
 
 | | leans before it falls, own feet | on a base | smallest glued side |
 |---|---|---|---|
-| stand | 5.2° | 13.4° | 1200 mm² |
-| walk | 5.2° | 13.4° | 508 mm² |
-| point | 4.9° | 13.1° | 400 mm² |
-| zombie | 3.3° | 12.9° | 400 mm² |
-| wave | 5.3° | 13.2° | 386 mm² |
-| cheer | 5.3° | 13.0° | 386 mm² |
-| wings | 4.9° | 12.9° | 300 mm² |
-| dance | 4.9° | 12.9° | 361 mm² |
+| stand | 5.9° | 14.9° | 1200 mm² |
+| walk | 5.9° | 15.0° | 508 mm² |
+| point | 4.6° | 14.9° | 400 mm² |
+| zombie | 2.5° | 14.1° | 400 mm² |
+| wave | 5.9° | 14.5° | 386 mm² |
+| cheer | 5.1° | 13.4° | 386 mm² |
+| wings | 5.5° | 14.2° | 300 mm² |
+| dance | 5.4° | 14.1° | 361 mm² |
 
 400 mm² is a square of 2 cm. An arm weighs about a gram.
 
@@ -69,7 +71,7 @@ Only the arms change, by being glued on at another angle. Legs and head stay str
 - **A tool:** its picture and the same one in a mirror, side by side (a wide one: one above the other). Fold, glue back to back, then cut round it once, through both layers. The line is simple and 1.5 mm outside, with narrow gaps filled in: 32 corners for the middle one, 71 at most.
 - **A shield:** one flat piece. Its back stays plain paper.
 - **Size:** as in the game beside a player, a tool about 11 cm. Longer ones shrink to 15 cm at most and shields to 80 %. Both halves always fit on one page.
-- **In the hand:** each goes on the side of the hand that looks forward, so it is seen from the front, leaning outwards as far as it needs to touch nothing. The square at the grip carries the picture of that hand, on both sides, so the hand seems to close round the grip, and the finished tool can go in either hand. The mark on the hand, 6 or 7, is hidden under it.
+- **In the hand:** each goes on the side of the hand that looks forward, so it is seen from the front, leaning outwards as far as it needs to touch nothing. The square at the grip carries the picture of that hand, on both sides, so the hand seems to close round the grip, and the finished tool can go in either hand. The mark on the hand, 4 or 5, is hidden under it.
 
 ## Bases
 
@@ -86,6 +88,8 @@ Only the arms change, by being glued on at another angle. Legs and head stay str
 
 - `papercraft/index.html`, `app.js` and `page.css`, from `page/index.html`, `page/app.js` and `page/page.css`
 - `skins/kit/papercraft-finish.js`, the converter's part, and `skins/kit/papercraft-makers.js`, the two makers for paper. Both the page and the converter load that one, and only when somebody wants something to hold
+
+With a file's name after it (`build.mjs papercraft-maker.html`) it also writes the whole page as that one file, without the site's menu, for looking at a new version before it goes on the site.
 
 **After a change to the sword and tool maker or the shield maker, build this again too.**
 
@@ -130,15 +134,11 @@ node tools/picture.mjs wide.png 1840 552 60 scenes/desk-wide.json     # the wide
 
 ## The outer layer
 
-- **Jackets, sleeves, trousers:** printed onto the body, arms and legs. In the game they stand out by a quarter of a pixel, which is 1.25 mm here, and a second paper layer would add five more boxes to fold.
-- **Hair, hoods, helmets:** one extra open box that goes over the head, 2 mm away from it all round. Its lower edge follows the hair in a few big steps, so scissors are enough: no knife, no windows, no single pixels. A flat square inside it holds it in the middle.
-- **Crowns, headbands:** the same idea as an open ring, with the points cut out.
-- **Everything is on the head too.** So the last page can be left out, and where a step cuts some hair off or leaves some face on, the same picture is right behind it.
-- **Small loose parts** (glasses, a bun, a beard) stay flat. With no outer layer worth raising, there is no extra piece.
+Hair, hats, crowns, jackets, sleeves and trousers are printed onto the boxes, as they are seen from the front. In the game they stand out by a quarter or half a pixel; a second layer of paper would add boxes to fold.
 
 ## On the paper
 
-Solid line: cut. Dashed: fold, always backwards. Stripes: glue. The same number twice: these two sides go together, both numbers the same way up. All numbers are hidden in the finished character. No words.
+Solid line: cut. Dashed: fold, always backwards. Stripes: glue. The same number twice: these two sides go together, both numbers the same way up. 1 is the head, 2 and 3 are the arms, 4 and 5 what the hands hold. The outline on the base is where the feet go. All numbers are hidden in the finished character. No words.
 
 Ideas that were not asked for: the small size, and the empty wooden sign for a name in pen.
 
@@ -151,9 +151,9 @@ Ideas that were not asked for: the small size, and the empty wooden sign for a n
 - Every tab ends up hidden behind its side. No tab or side lies on another one.
 - Nothing is printed in the margins, on Letter and A4, big and small.
 - The PDF holds shapes only, no picture, so pixels stay sharp in any print.
-- The raised piece shows the right pixels, and holds 74 to 100 % of the outer layer of the head in the 60 runs that have one. The rest is flat on the head.
+- The figure with a base takes 2 pages at 16 cm and 1 at 11 cm, on Letter and A4.
 - Old 64 x 32 skins, bigger ones up to 1024, thin arms, and files that are no skin.
-- `node tools/check-held.mjs` (or in four parts at once, `0/4` to `3/4`, a minute): every design in both hands, 96 pairs in all poses, 28 random things at random angles, all bases. Both halves lie on each other and match, every pixel is in the PDF, the marks are hidden, nothing cuts into the figure, the ground or the other thing, and on a base every one can lean at least 11.4 degrees.
+- `node tools/check-held.mjs` (or in four parts at once, `0/4` to `3/4`, a minute): every design in both hands, 96 pairs in all poses, 28 random things at random angles, all bases. Both halves lie on each other and match, every pixel is in the PDF, the marks are hidden, nothing cuts into the figure, the ground or the other thing, and on a base every one can lean at least 11.1 degrees.
 - Every pose, and other angles: no part goes into another, the arm's marks meet on both sides and are hidden, and the centre of weight stays over the feet, with and without the stand.
 - Turning one side the wrong way or swapping two on purpose makes the check fail, as it should.
 
@@ -161,7 +161,7 @@ The 3D pictures (`tools/picture.mjs`, `scenes/`) model nothing: they take the PD
 
 ## Not checked
 
-- A real print, real scissors and real glue: how stiff it is, how the 2 mm gap round the hair feels, whether the paper's thickness needs more room. Paper of 160 g/m² or more is a guess.
+- A real print, real scissors and real glue: how stiff the tall box is, whether the paper's thickness needs more room. Paper of 160 g/m² or more is a guess.
 - A real phone, and a browser other than Chromium. Without `CompressionStream` (browsers from before 2023) the PDF is several times bigger and still right.
 - Printing from a phone.
 - Half see-through pixels are mixed with what is under them. None of our skins has any.

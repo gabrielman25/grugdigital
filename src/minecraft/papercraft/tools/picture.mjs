@@ -4,28 +4,30 @@
    A craft desk around it, all of it in mm: `desk: true` a wooden table, `mat: { x, z, w, d, turn }` a cutting mat with a line for every cm, `wall: { z, color }`, `sheets: [{ figure, page, x, z, turn, y }]` printed pages lying there,
    `props: [{ pack, prop, piece, seed, params, x, y, z, turn }]` things made by the asset studio's own generators (/asset-studio/gens/, run by tools/prop.mjs). cam.lens: how far things out of focus blur */
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { Worker, isMainThread, workerData, parentPort } from 'node:worker_threads';
-import { plan, papercraft } from '../src/papercraft.js'; import { fold, place, stand, move, aim, height } from '../src/fold.js'; import '../makers/node.mjs';
+import { plan, papercraft } from '../src/papercraft.js'; import { onPage } from '../src/sheet.js'; import { fold, place, stand, move, aim, height } from '../src/fold.js'; import '../makers/node.mjs';
 const thing = async s => { if (!s) return undefined; const M = await import('../makers/index.js'); return M.flat(M.ready(...s.split(':'))); };
 // a cut out shape as thin rows
 const strips = (P, h = .7) => { const y = P.map(p => p[1]), a = Math.min(...y), n = Math.ceil((Math.max(...y) - a) / h), k = (Math.max(...y) - a) / n, out = []; for (let i = 0; i < n; i++) { const m = a + (i + .5) * k, X = []; P.forEach((p, j) => { const q = P[(j + 1) % P.length]; if (p[1] > m !== q[1] > m) X.push(p[0] + (q[0] - p[0]) * (m - p[1]) / (q[1] - p[1])); }); X.sort((p, q) => p - q); for (let j = 0; j + 1 < X.length; j += 2) out.push([X[j], a + i * k, X[j + 1], a + (i + 1) * k]); } return out; }; import { readPng, writePng } from './png.mjs'; import { gen } from './prop.mjs';
 const add = (a, b, s = 1) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], sub = (a, b) => add(a, b, -1), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const l = Math.hypot(...a); return a.map(v => v / l); };
 const LIN = Float32Array.from({ length: 256 }, (_, i) => { const c = i / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
 
+// a rectangle of a piece on its page, in pixels of the page's picture: where it begins, and the way across and down
+const sheetPart = item => { const at = onPage(item), k = 200 / 25.4; return (x, y, w, h) => { const [o, a, b] = [[x, y], [x + w, y], [x, y + h]].map(at); return [o[0], o[1], a[0] - o[0], a[1] - o[1], b[0] - o[0], b[1] - o[1]].map(v => v * k); }; };
 async function build(scene) {
   const quads = [], pages = [], tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pic-'));
   for (const [n, s] of scene.figures.entries()) {
     const input = { ...readPng(fs.readFileSync(s.skin)), scale: s.scale || 'big', pose: s.pose, base: s.base, hold: { R: await thing(s.R), L: await thing(s.L) } }, m = plan(input), made = await papercraft(input), f = path.join(tmp, n + '.pdf'); fs.writeFileSync(f, made.pdf); execFileSync('pdftoppm', ['-r', '200', f, path.join(tmp, 'p' + n)]);
     const first = pages.length; for (const g of fs.readdirSync(tmp).filter(q => q.startsWith('p' + n + '-')).sort()) { const b = fs.readFileSync(path.join(tmp, g)), [, w, h] = /^P6\s(\d+)\s(\d+)\s255\s/.exec(b.toString('latin1', 0, 40)); const d = new Uint8Array(new SharedArrayBuffer(w * h * 3)); d.set(b.subarray(b.length - w * h * 3)); pages.push({ w: +w, h: +h, d }); }
-    if (s.loose) { for (const l of s.loose) for (const [k, pg] of m.pages.entries()) for (const { piece, x, y } of pg.items) if (piece.id === l.piece) loose(quads, piece, l, first + k, x - piece.box.x, y - piece.box.y); continue; }
+    if (s.loose) { for (const l of s.loose) for (const [k, pg] of m.pages.entries()) for (const i of pg.items) if (i.piece.id === l.piece) loose(quads, i.piece, l, first + k, sheetPart(i)); continue; }
     const at = stand(m.pieces, m.pose), c = Math.cos(s.turn || 0), q = Math.sin(s.turn || 0), ground = height(m.pieces), T = 0.22;
     const world = p => { const y = ground - p[1]; return [p[0] * c + p[2] * q + s.x, y, -p[0] * q + p[2] * c + s.z]; }, way = v => [v[0] * c + v[2] * q, -v[1], -v[0] * q + v[2] * c];
-    m.pages.forEach((pg, k) => { for (const { piece, x, y } of pg.items) {
-      const F = fold(piece), put = p => world(move(at[piece.id], p)), dx = x - piece.box.x, dy = y - piece.box.y, thin = ['shell', 'stand', 'step', 'wallF', 'wallB'].includes(piece.id);
+    m.pages.forEach((pg, k) => { for (const item of pg.items) {
+      const { piece } = item, F = fold(piece), put = p => world(move(at[piece.id], p)), part = sheetPart(item), thin = ['stand', 'step', 'wallF', 'wallB'].includes(piece.id);
       for (const p of piece.panels) { const fr = F.panels[p.id], N = way(aim(at[piece.id], fr.N)); let a = 0;
-        if (p.cut) { const lift = piece.grip ? .12 : 0; for (const [x0, y0, x1, y1] of strips(p.cut.map(q => [q[0] + p.x, q[1] + p.y]))) { const O = add(put(place(fr, [x0, y0])), N, lift), U = sub(add(put(place(fr, [x1, y0])), N, lift), O), V = sub(add(put(place(fr, [x0, y1])), N, lift), O); quads.push({ O, U, V, N, page: first + k, uv: [x0 + dx, y0 + dy, x1 - x0, y1 - y0] }); if (piece.panels.length === 1) quads.push({ O: add(O, N, -T), U, V, N: N.map(v => -v), page: -1 }); }
+        if (p.cut) { const lift = piece.grip ? .12 : 0; for (const [x0, y0, x1, y1] of strips(p.cut.map(q => [q[0] + p.x, q[1] + p.y]))) { const O = add(put(place(fr, [x0, y0])), N, lift), U = sub(add(put(place(fr, [x1, y0])), N, lift), O), V = sub(add(put(place(fr, [x0, y1])), N, lift), O); quads.push({ O, U, V, N, page: first + k, px: part(x0, y0, x1 - x0, y1 - y0) }); if (piece.panels.length === 1) quads.push({ O: add(O, N, -T), U, V, N: N.map(v => -v), page: -1 }); }
           if (piece.grip) p.cut.forEach((q, i) => { const e = p.cut[(i + 1) % p.cut.length], O = add(put(place(fr, [q[0] + p.x, q[1] + p.y])), N, lift), U = sub(add(put(place(fr, [e[0] + p.x, e[1] + p.y])), N, lift), O), n = unit(cross(U, N)); for (const s of [1, -1]) quads.push({ O, U, V: N.map(v => -v * .24), N: n.map(v => v * s), page: -1 }); }); continue; }
         for (let i = 1; i <= p.cols; i++) if (i === p.cols || p.from[i] !== p.from[a] || p.to[i] !== p.to[a]) { const A = [p.x + a * p.cw, p.y + p.from[a] * p.ch], B = [p.x + i * p.cw, p.y + p.to[a] * p.ch], O = put(place(fr, A)), U = sub(put(place(fr, [B[0], A[1]])), O), V = sub(put(place(fr, [A[0], B[1]])), O);
-          quads.push({ O, U, V, N, page: first + k, uv: [A[0] + dx, A[1] + dy, B[0] - A[0], B[1] - A[1]] }); if (thin) quads.push({ O: add(O, N, -T), U, V, N: N.map(v => -v), page: -1 }); a = i; }
+          quads.push({ O, U, V, N, page: first + k, px: part(A[0], A[1], B[0] - A[0], B[1] - A[1]) }); if (thin) quads.push({ O: add(O, N, -T), U, V, N: N.map(v => -v), page: -1 }); a = i; }
         if (thin) for (const e of piece.cuts) { const mid = [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2]; if (mid[0] < p.x - .01 || mid[0] > p.x + p.w + .01 || mid[1] < p.y - .01 || mid[1] > p.y + p.h + .01) continue; const O = put(place(fr, e.a)), U = sub(put(place(fr, e.b)), O); if (Math.hypot(...U) < .1) continue; quads.push({ O, U, V: N.map(v => -v * T), N: unit(cross(U, N)), page: -1 }); } }
     } });
   }
@@ -41,10 +43,10 @@ async function build(scene) {
   fs.rmSync(tmp, { recursive: true }); return { quads, pages };
 }
 // one piece on the table, print up, flat (angle 0) or partly folded. Its tabs show too
-function loose(quads, piece, { angle, x, z, turn = 0 }, page, dx, dy) {
+function loose(quads, piece, { angle, x, z, turn = 0 }, page, part) {
   const F = fold(piece, angle), root = F.panels[piece.panels.find(p => !p.parent).id], T = .22, c = Math.cos(turn), s = Math.sin(turn), mid = place(root, [piece.box.x + piece.box.w / 2, piece.box.y + piece.box.h / 2]);
-  const way = v => { const a = dot(v, root.X), b = dot(v, root.Y); return [a * c - b * s, dot(v, root.N), -b * c - a * s]; }, put = p => way(sub(p, mid)), list = [], one = (O, U, V, N, uv, taper) => list.push({ O, U, V, N, page, uv, taper }, { O: add(O, N, -T), U, V, N: N.map(v => -v), page: -1, taper });
-  for (const p of piece.panels) { const f = F.panels[p.id], N = way(f.N); let a = 0; for (let i = 1; i <= p.cols; i++) if (i === p.cols || p.from[i] !== p.from[a] || p.to[i] !== p.to[a]) { const A = [p.x + a * p.cw, p.y + p.from[a] * p.ch], w = (i - a) * p.cw, h = (p.to[a] - p.from[a]) * p.ch; one(put(place(f, A)), way(f.X.map(v => v * w)), way(f.Y.map(v => v * h)), N, [A[0] + dx, A[1] + dy, w, h]); a = i; } }
+  const way = v => { const a = dot(v, root.X), b = dot(v, root.Y); return [a * c - b * s, dot(v, root.N), -b * c - a * s]; }, put = p => way(sub(p, mid)), list = [], one = (O, U, V, N, px, taper) => list.push({ O, U, V, N, page, px, taper }, { O: add(O, N, -T), U, V, N: N.map(v => -v), page: -1, taper });
+  for (const p of piece.panels) { const f = F.panels[p.id], N = way(f.N); let a = 0; for (let i = 1; i <= p.cols; i++) if (i === p.cols || p.from[i] !== p.from[a] || p.to[i] !== p.to[a]) { const A = [p.x + a * p.cw, p.y + p.from[a] * p.ch], w = (i - a) * p.cw, h = (p.to[a] - p.from[a]) * p.ch; one(put(place(f, A)), way(f.X.map(v => v * w)), way(f.Y.map(v => v * h)), N, part(A[0], A[1], w, h)); a = i; } }
   // tabs: only their colour of paper, narrower at the free end
   piece.tabs.forEach((t, i) => { const f = F.tabs[i], [A, B, C, E] = t.poly, U = sub(put(place(f, E)), put(place(f, A))), n = Math.hypot(...U), m = [(B[0] + C[0]) / 2 - (A[0] + E[0]) / 2, (B[1] + C[1]) / 2 - (A[1] + E[1]) / 2], V = sub(put(place(f, [A[0] + m[0], A[1] + m[1]])), put(place(f, A))); one(put(place(f, A)), U, V, way(f.N), null, (1 - Math.hypot(C[0] - B[0], C[1] - B[1]) / n) / 2); list[list.length - 2].page = -1; });
   const low = Math.min(...list.map(q => Math.min(...[q.O, add(q.O, q.U), add(q.O, q.V), add(add(q.O, q.U), q.V)].map(p => p[1])))); for (const q of list) quads.push({ ...q, O: add(q.O, [x, .05 - low, z]) });

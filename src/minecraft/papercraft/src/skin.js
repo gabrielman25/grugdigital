@@ -11,6 +11,8 @@ export const PARTS = {
   legL: { w: 4, h: 12, d: 4, uv: [[16, 48], [0, 48]] },
 };
 export const size = (part, slim) => ({ ...PARTS[part], w: slim && part.startsWith('arm') ? 3 : PARTS[part].w });
+// The boxes to fold. The body and both legs are one tall box
+export const PIECES = ['head', 'body', 'armR', 'armL'], box = (piece, slim) => piece === 'body' ? { w: 8, h: 24, d: 4 } : size(piece, slim);
 
 // Where each side is, as [x, y, w, h] in u. R and L are the character's own right and left. T and D: first row is the back, last row the front.
 export function faces(part, layer, slim) {
@@ -63,13 +65,20 @@ export function looksSlim(px, k) {
   return all(i => px[i + 3] === 0) || all(i => px[i + 3] === 255 && !px[i] && !px[i + 1] && !px[i + 2]) || all(i => px[i + 3] === 255 && px[i] === 255 && px[i + 1] === 255 && px[i + 2] === 255);
 }
 
-// One side of one part. flat: what is seen from the front, the outer layer painted on the inner one. over: how solid the outer layer is there, 0 to 1.
+// One side of one part: what is seen of it, the outer layer (hair, a hat, a jacket) painted on the inner one.
 export function side(skin, part, f) {
   const { px, size: W, k, slim } = skin, [ax, ay, w, h] = faces(part, 0, slim)[f].map(n => n * k), [bx, by] = faces(part, 1, slim)[f].map(n => n * k);
-  const flat = [], over = [];
+  const flat = [];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = ((ay + y) * W + ax + x) * 4, j = ((by + y) * W + bx + x) * 4, a = px[j + 3] / 255;   // the inner layer is always solid in the game, whatever the file says
-    flat.push([0, 1, 2].map(c => Math.round(px[j + c] * a + px[i + c] * (1 - a)))); over.push(a);
+    flat.push([0, 1, 2].map(c => Math.round(px[j + c] * a + px[i + c] * (1 - a))));
   }
-  return { cols: w, rows: h, flat, over };
+  return { cols: w, rows: h, flat };
+}
+// One side of a box to fold. Below the body come the legs: seen from the front the character's right one is on the left, from behind on the right
+export function picture(skin, piece, f) {
+  if (piece !== 'body' || f === 'T') return side(skin, piece, f);
+  const beside = (a, b) => ({ cols: a.cols + b.cols, rows: a.rows, flat: Array.from({ length: a.rows }, (_, y) => [...a.flat.slice(y * a.cols, (y + 1) * a.cols), ...b.flat.slice(y * b.cols, (y + 1) * b.cols)]).flat() });
+  const legs = f === 'R' || f === 'L' ? side(skin, 'leg' + f, f) : f === 'B' ? beside(side(skin, 'legL', f), side(skin, 'legR', f)) : beside(side(skin, 'legR', f), side(skin, 'legL', f)); if (f === 'D') return legs;
+  const top = side(skin, 'body', f); return { cols: top.cols, rows: top.rows + legs.rows, flat: [...top.flat, ...legs.flat] };
 }

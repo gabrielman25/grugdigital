@@ -1,50 +1,44 @@
 {
  "figures": [
   {
-   "skin": "samples/coder-thin-128.png",
+   "skin": "samples/king-classic-128.png",
    "loose": [
     {
-     "piece": "head",
+     "piece": "body",
      "angle": 0,
-     "x": -215,
+     "x": -205,
      "z": 0,
-     "turn": 0.12
+     "turn": 0.1
     },
     {
-     "piece": "head",
+     "piece": "body",
      "angle": 0.8,
-     "x": -35,
+     "x": -52,
      "z": 0,
-     "turn": -0.1
-    },
-    {
-     "piece": "head",
-     "angle": 1.5707963267948966,
-     "x": 108,
-     "z": 0,
-     "turn": 0.45
-    },
-    {
-     "piece": "shell",
-     "angle": 0.8,
-     "x": 232,
-     "z": 0,
-     "turn": -0.15
+     "turn": -0.12
     }
    ]
+  },
+  {
+   "skin": "samples/king-classic-128.png",
+   "pose": "wave",
+   "base": "grass",
+   "x": 120,
+   "z": 10,
+   "turn": 0.3
   }
  ],
  "cam": {
   "eye": [
    0,
-   560,
-   -760
+   480,
+   -820
   ],
   "look": [
-   0,
-   8,
-   25
+   -32,
+   50,
+   20
   ],
-  "fov": 13.6
+  "fov": 19.5
  }
 }

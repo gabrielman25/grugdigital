@@ -1,6 +1,6 @@
 // Flat pieces that fold into boxes. A piece is panels (rectangles of coloured cells), glue tabs, folds and cuts, in mm, x to the right and y down.
 // Every fold goes the same way: backwards, away from the print.
-import { side, size } from './skin.js';
+import { picture, box } from './skin.js';
 
 const box4 = p => [[p.x, p.y], [p.x + p.w, p.y], [p.x + p.w, p.y + p.h], [p.x, p.y + p.h]];
 // a grid of colours as one panel. from, to: the first and last row of paper in each column (left out: all of it)
@@ -42,38 +42,16 @@ export function finish(piece) {
   Object.assign(piece, { folds, cuts, box: { x, y, w: Math.max(...P.map(p => p[0])) - x, h: Math.max(...P.map(p => p[1])) - y } }); piece.marks ||= []; return piece;
 }
 
-/* A closed box: the head, the body, an arm, a leg.      T
+/* A closed box: the head, the body with the legs, an arm. T
                                                       R  F  L  B |     | the long tab
                                                          D                            */
 export function boxNet(skin, part, u, deep) {
-  const { w, h, d } = size(part, skin.slim), c = u / skin.k, pic = f => side(skin, part, f), [W, H, D] = [w, h, d].map(n => n * u);
+  const { w, h, d } = box(part, skin.slim), c = u / skin.k, pic = f => picture(skin, part, f), [W, H, D] = [w, h, d].map(n => n * u);
   const bottom = pic('D'), n = bottom.cols; bottom.flat = bottom.flat.map((_, i) => bottom.flat[(bottom.rows - 1 - Math.floor(i / n)) * n + i % n]);   // under the front, so its front row comes first
   const F = panel('F', D, D, c, c, pic('F')), on = (id, x, y, p, parent, hinge) => panel(id, x, y, c, c, p, { parent, hinge });
-  const R = on('R', 0, D, pic('R'), 'F', 'left'), L = on('L', D + W, D, pic('L'), 'F', 'right'), B = on('B', 2 * D + W, D, pic('B'), 'L', 'right'), T = on('T', D, 0, pic('T'), 'F', 'up'), U = on('D', D, D + H, bottom, 'F', 'down');
-  const tabs = [tab(T, 'left', deep, ['R', 'up']), tab(T, 'up', deep, ['B', 'up']), tab(T, 'right', deep, ['L', 'up']), tab(U, 'left', deep, ['R', 'down']), tab(U, 'down', deep, ['B', 'down']), tab(U, 'right', deep, ['L', 'down']), tab(B, 'right', deep, ['R', 'left'])];
+  const R = on('R', 0, D, pic('R'), 'F', 'left'), L = on('L', D + W, D, pic('L'), 'F', 'right'), B = on('B', 2 * D + W, D, pic('B'), 'L', 'right'), T = on('T', D, 0, pic('T'), 'F', 'up'), U = on('D', D, D + H, bottom, 'F', 'down'), end = part === 'body' ? Math.min(deep, u) : deep;   // a little shorter at both ends, so that the base fits under it on one page
+  const tabs = [tab(T, 'left', deep, ['R', 'up']), tab(T, 'up', end, ['B', 'up']), tab(T, 'right', deep, ['L', 'up']), tab(U, 'left', deep, ['R', 'down']), tab(U, 'down', end, ['B', 'down']), tab(U, 'right', deep, ['L', 'down']), tab(B, 'right', deep, ['R', 'left'])];
   return finish({ id: part, dims: [W, H, D], panels: [T, U, R, F, L, B], tabs });
-}
-
-// The raised piece for the head (shell.js), open at the bottom. off: how far it stands away from the head in front and behind, and on the character's right and left, in u.
-export function shellNet(skin, s, u, deep, off) {
-  const K = Math.max(2, skin.k), ring = s.kind === 'ring', per = K / 2, wide = u * (8 + off.R + off.L), long = u * (8 + 2 * off.Z), cw = wide / (8 * K), cd = long / (8 * K), ch = u / K, W = wide, Z = long;
-  // a ring stands half a u higher than its picture on the head, as in the game, and reaches just as far down: its last row is there twice
-  const lift = ring ? K / 2 : 0, rows = 8 * K + lift, panels = {};
-  const pic = (f, cut) => { const p = side(skin, 'head', f), m = K / skin.k, get = (x, y) => p.flat[Math.floor(y / m) * p.cols + Math.floor(x / m)], n = ['R', 'F', 'L', 'B'].indexOf(f) * 16;
-    if (!cut) return { cols: 8 * K, rows: 8 * K, flat: Array.from({ length: 64 * K * K }, (_, i) => get(i % (8 * K), Math.floor(i / (8 * K)))) };
-    const col = a => Array.from({ length: 8 * K }, (_, x) => a[n + Math.floor(x / per)] * per), from = col(s.from), to = col(s.to).map(v => v + lift);
-    return { cols: 8 * K, rows, from, to, flat: Array.from({ length: 8 * K * rows }, (_, i) => { const x = i % (8 * K), y = Math.floor(i / (8 * K)); return get(x, Math.min(y, to[x] - lift - 1, 8 * K - 1)); }) }; };
-  const y0 = ring ? 0 : Z; ['R', 'F', 'L', 'B'].forEach((f, i) => { panels[f] = panel(f, [0, Z, Z + W, 2 * Z + W][i], y0, i % 2 ? cw : cd, ch, pic(f, true), f === 'F' ? {} : { parent: f === 'B' ? 'L' : 'F', hinge: f === 'R' ? 'left' : 'right' }); });
-  const { R, F, L, B } = panels, top = Math.max(R.from[0], B.from[B.cols - 1]), low = Math.min(R.to[0], B.to[B.cols - 1]);
-  const tabs = [tab(B, 'right', deep, ['R', 'left'], [B.y + top * ch, B.y + low * ch])], list = [F, R, L, B];
-  if (!ring) { const T = panel('T', Z, 0, cw, cd, pic('T'), { parent: 'F', hinge: 'up' }); list.unshift(T); tabs.push(tab(T, 'left', deep, ['R', 'up']), tab(T, 'up', deep, ['B', 'up']), tab(T, 'right', deep, ['L', 'up'])); }
-  return finish({ id: 'shell', kind: s.kind, dims: [W, rows * ch, Z], off, lift: lift * ch, panels: list, tabs });
-}
-
-// A flat square that goes inside the cap: the drawn square on it is where the head goes, so the cap sits in the middle and a little higher
-export function plateNet(shell, u, color) {
-  const w = shell.dims[0] - .6, d = shell.dims[2] - .8, P = panel('P', 0, 0, w, d, { cols: 1, rows: 1, flat: [color] }), x = Math.max(0, shell.off.R * u - .3), y = shell.off.Z * u - .4;
-  return finish({ id: 'plate', dims: [w, 0, d], panels: [P], tabs: [], marks: [{ panel: 'P', rect: [x, y, Math.min(8 * u, w - x), 8 * u] }] });
 }
 
 // What the figure stands on, from the drawings of bases.js. A box open at the bottom, a box on a wider one, or a top with cut corners on two strips of wall

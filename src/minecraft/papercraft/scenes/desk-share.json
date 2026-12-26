@@ -34,7 +34,7 @@
    "skin": "samples/king-classic-128.png",
    "loose": [
     {
-     "piece": "legR",
+     "piece": "armR",
      "angle": 0.9,
      "x": -58,
      "z": -82,

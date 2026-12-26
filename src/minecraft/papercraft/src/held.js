@@ -37,8 +37,8 @@ const meet = (w, P, v, Q) => { const c = add(w.at, v.at, -1); return P.some(p =>
 /* hold: { R: thing, L: thing }, either may be missing. Gives the pieces, with everything glued where it is seen best and touches nothing.
    Each carries grip: { at, turn }, its place beside the arm; stand() uses it */
 export function held(pieces, pose, hold, u, slim) {
-  const at = stand(pieces, pose), by = Object.fromEntries(pieces.map(p => [p.id, p])), aw = slim ? 3 : 4, boxes = {}, hair = by.shell ? { lo: [-by.shell.off.R * u, -.5 * u, -by.shell.off.Z * u], hi: [8 * u + by.shell.off.L * u, 8 * u, 8 * u + by.shell.off.Z * u] } : null;
-  for (const id of ['head', 'body', 'armR', 'armL', 'legR', 'legL']) boxes[id] = { ...at[id], lo: [0, 0, 0], hi: by[id].dims, ...(id === 'head' ? hair : {}) };
+  const at = stand(pieces, pose), by = Object.fromEntries(pieces.map(p => [p.id, p])), aw = slim ? 3 : 4, boxes = {};
+  for (const id of ['head', 'body', 'armR', 'armL']) boxes[id] = { ...at[id], lo: [0, 0, 0], hi: by[id].dims };
   const found = {}, todo = ['R', 'L'].filter(s => hold[s]), Z = Object.fromEntries(todo.map(s => [s, sized(hold[s], u)])), D = Object.fromEntries(todo.map(s => [s, dots(Z[s].line, .5 * u)]));
   const ways = s => { const z = Z[s], arm = at['arm' + s], look = f => -arm.turn[2].reduce((n, v, i) => n + v * (f === 'O' ? [s === 'R' ? -1 : 1, 0, 0] : FACES[f])[i], 0), faces = [...['F', 'D', 'B'].map(f => [f, look(f)]).filter(f => f[1] > .3).sort((a, b) => b[1] - a[1]).map(f => f[0]), 'O'], out = [];
     for (const f of faces) if (z.t.kind === 'tool') for (const lean of [24, 32, 16, 40, 8, 50, 60, 72, 0, 85, 100, 120]) out.push(way(s, arm, aw, u, f, z, lean, [0, 0])); else for (const [a, b] of [[0, 0], [1.2, 0], [0, 1.5], [0, -1.5], [2.2, 0], [3.2, 0], [1.2, 1.5], [1.2, -1.5], [3.2, 1.5], [3.2, -1.5], [3.2, 3], [3.2, -3], [0, 3], [0, -3], [4, 0], [4, 3], [4, -3]]) out.push(way(s, arm, aw, u, f, z, 0, [a, b]));

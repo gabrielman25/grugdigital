@@ -30,13 +30,13 @@ export const aim = ({ turn }, v) => turn.map(r => r[0] * v[0] + r[1] * v[1] + r[
 // how high the figure stands over the table, in mm
 export const height = pieces => pieces.reduce((n, p) => n + (p.id === 'stand' || p.id === 'step' ? p.dims[1] : 0), 0);
 export function stand(pieces, pose = { R: 0, L: 0 }, grips = {}) {
-  const out = {}, d = id => pieces.find(p => p.id === id)?.dims, put = (id, at, turn = AS_IS) => { out[id] = { at, turn }; }; const [bw, bh, bd] = d('body'), [hw, hh, hd] = d('head'), [lw, lh, ld] = d('legR'), [aw, , ad] = d('armR'), u = ad / 4, neck = -lh - bh, top = neck - hh;
-  put('legR', [-lw, -lh, -ld / 2]); put('legL', [0, -lh, -ld / 2]); put('body', [-bw / 2, neck, -bd / 2]); put('head', [-hw / 2, top, -hd / 2]);
+  const out = {}, d = id => pieces.find(p => p.id === id)?.dims, put = (id, at, turn = AS_IS) => { out[id] = { at, turn }; }; const [bw, bh, bd] = d('body'), [hw, hh, hd] = d('head'), [aw, , ad] = d('armR'), u = ad / 4, neck = -bh, top = neck - hh;
+  put('body', [-bw / 2, neck, -bd / 2]); put('head', [-hw / 2, top, -hd / 2]);
   for (const [s, side] of [['R', -1], ['L', 1]]) { const a = pose[s];
     if (a === 'out') put('arm' + s, side < 0 ? [-bw / 2, neck, -ad / 2] : [bw / 2, neck + aw, -ad / 2], side < 0 ? [[0, -1, 0], [1, 0, 0], [0, 0, 1]] : [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]);
     else { const [y, z] = swing(a, [0, -2]), r = a * Math.PI / 180, c = Math.cos(r), n = Math.sin(r); put('arm' + s, [side < 0 ? -bw / 2 - aw : bw / 2, neck + y * u, z * u], [[1, 0, 0], [0, c, n], [0, -n, c]]); } }
-  const s = pieces.find(p => p.id === 'shell'), p = pieces.find(q => q.id === 'plate'), g = pieces.find(q => q.id === 'stand');
-  if (s) put('shell', [-hw / 2 - s.off.R * u, top - s.lift - (p ? .5 : 0), -s.dims[2] / 2]); if (p) put('plate', [-hw / 2 - s.off.R * u + .3, top - .25, -p.dims[2] / 2]); if (g) { const [x, z] = g.shift || [0, 0]; put('stand', [x - g.dims[0] / 2, 0, z - g.dims[2] / 2]);
+  const g = pieces.find(q => q.id === 'stand');
+  if (g) { const [x, z] = g.shift || [0, 0]; put('stand', [x - g.dims[0] / 2, 0, z - g.dims[2] / 2]);
     const low = pieces.find(q => q.id === 'step'), wall = pieces.find(q => q.id === 'wallF'); if (low) put('step', [x - low.dims[0] / 2, g.dims[1], z - low.dims[2] / 2]);
     if (wall) { const f = wall.panels.find(q => q.id === 'F'); put('wallF', [x - f.w / 2, 0, z - g.dims[2] / 2]); put('wallB', [x + f.w / 2, 0, z + g.dims[2] / 2], [[-1, 0, 0], [0, 1, 0], [0, 0, -1]]); } }
   for (const h of pieces) if (h.grip) { const a = out['arm' + h.hand], g = grips[h.id] || h.grip; put(h.id, move(a, g.at), a.turn.map(r => [0, 1, 2].map(j => r[0] * g.turn[0][j] + r[1] * g.turn[1][j] + r[2] * g.turn[2][j]))); }   // what the hands hold

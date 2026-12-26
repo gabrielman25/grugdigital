@@ -49,8 +49,8 @@ function tick(now) {
 const spread = () => { const [a, b] = [...hold.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
 gl.addEventListener('pointerdown', e => { try { gl.setPointerCapture(e.pointerId); } catch { } hold.set(e.pointerId, { x: e.clientX, y: e.clientY }); spin = false; moved = 0; two = hold.size === 2 ? spread() : null; if (hold.size > 1) { grab = null; return; } const b = gl.getBoundingClientRect(), id = V && V.t > .99 ? V.at((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height) : null; grab = /^(arm|hold)[RL]$/.test(id || '') ? id.at(-1) : null; });
 gl.addEventListener('pointermove', e => {
-  const p = hold.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy); if (!V) { flatYaw += dx * .01; flat(); return; }
-  if (hold.size === 2) { const s = spread(); V.set('zoom', Math.max(.6, Math.min(5, V.zoom * s / two))); two = s; } else if (grab) swingArm(grab, -dy * .75); else { V.set('yaw', V.yaw - dx * .009); V.set('pitch', Math.max(-1.3, Math.min(1.35, V.pitch + dy * .007))); }
+  const p = hold.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy); if (!V) { flatYaw -= dx * .01; flat(); return; }
+  if (hold.size === 2) { const s = spread(); V.set('zoom', Math.max(.6, Math.min(5, V.zoom * s / two))); two = s; } else if (grab) swingArm(grab, -dy * .75); else { V.set('yaw', V.yaw + dx * .009); V.set('pitch', Math.max(-1.3, Math.min(1.35, V.pitch + dy * .007))); }
 });
 for (const t of ['pointerup', 'pointercancel']) gl.addEventListener(t, e => { if (!hold.delete(e.pointerId)) return; two = null; if (grab && moved > 4) settle(); grab = null; if (t === 'pointerup' && moved < 5) { const now = performance.now(); if (now - tapped < 320) home(); tapped = now; } });
 gl.addEventListener('wheel', e => { if (!V) return; e.preventDefault(); V.set('zoom', Math.max(.6, Math.min(5, V.zoom * Math.exp(-e.deltaY * (e.deltaMode ? .05 : .0014))))); }, { passive: false });
