@@ -1,0 +1,1698 @@
+<!doctype html>
+<html lang="en" data-own-input data-plain>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avatar Craft Studio | Grug Digital</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Turn your Roblox avatar into a Minecraft-style paper figure. Customize its head and print it.">
+<link rel="canonical" href="https://grugdigital.com/avatar-craft/">
+<meta name="theme-color" content="#111214">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.png">
+
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Skin Converter">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="/static/grug/fonts.css">
+<style>
+/* The Roblox to Minecraft Skin Converter, laid out like the Roblox avatar editor on purpose (the owner's call: its players
+   already know where everything is): the character on a grey stage up top, a sheet of tabs and square tiles below (beside
+   it on a wide screen). Grug's own logo, font and words; nothing of Roblox's (logos, Robux, its font). Engine: studio.js
+   (GrugMinecraft, data-own-input). Username lookups: /api/roblox (functions/api/roblox.js). */
+:root{--bg:#111214;--sheet:#1f2023;--tile:#303236;--tile-hi:#3b3d42;--line:#3d3f44;--text:#f7f7f8;--sub:#b5b7bc;--pill:rgba(17,18,20,.62);
+  --r:10px;--font:'Schibsted Grotesk','Helvetica Neue',Arial,system-ui,sans-serif;--display:'Fredoka','Schibsted Grotesk',Arial,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+svg{display:block}
+[hidden]{display:none!important}
+
+.app{display:grid;grid-template-rows:minmax(0,46fr) minmax(0,54fr);height:100%;height:100dvh}
+.app.tall{grid-template-rows:minmax(0,26fr) minmax(0,74fr)}
+
+/* the stage: a grey room */
+.stage{position:relative;min-height:0;overflow:hidden;
+  background:radial-gradient(120% 70% at 50% 108%,#8a8d93 0,#6a6d73 34%,transparent 62%),
+    linear-gradient(180deg,#3a3c41 0,#55585e 58%,#6d7076 58.2%,#7b7e84 100%)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:linear-gradient(180deg,transparent 0,transparent 20%,#45474c 20%,#45474c 58%,transparent 58%) 0 0/16% 100% no-repeat,
+    linear-gradient(180deg,transparent 0,transparent 30%,#4a4c51 30%,#4a4c51 58%,transparent 58%) 100% 0/18% 100% no-repeat,
+    linear-gradient(180deg,transparent 0,transparent 38%,#4e5055 38%,#4e5055 58%,transparent 58%) 18% 0/10% 100% no-repeat,
+    linear-gradient(180deg,transparent 0,transparent 33%,#4c4e53 33%,#4c4e53 58%,transparent 58%) 80% 0/9% 100% no-repeat}
+#scenery{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity .6s}
+.stage.live #scenery{opacity:1;pointer-events:auto}
+.stage.live::before{display:none}
+.stage.live #view{display:none}
+.playbtn{position:absolute;right:.9rem;bottom:.9rem;display:flex;align-items:center;gap:.5rem;height:3rem;padding:0 1.3rem 0 1rem;border:0;border-radius:999px;
+  background:#9be338;color:#1f1a17;font:700 1.15rem/1 var(--display);box-shadow:0 4px 0 #6fae1e,0 .5rem 1.2rem rgba(0,0,0,.25)}
+.playbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #6fae1e}
+.playbtn svg{width:1.05rem;height:1.05rem;fill:currentColor}
+.playbar{display:none}
+.playbar button{display:flex;align-items:center;gap:.45rem;height:2.9rem;padding:0 1.1rem 0 .9rem;border:0;border-radius:999px;background:var(--pill);backdrop-filter:blur(6px);color:#fff;font:600 1.05rem/1 var(--display)}
+.playbar button:hover{background:rgba(17,18,20,.8)}
+.playbar svg{width:1.25rem;height:1.25rem;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.app.playing,.app.playing.tall{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+.app.playing .sheet,.app.playing .bar,.app.playing .who-pill,.app.playing .right-pills,.app.playing .undo,.app.playing .playbtn{display:none!important}
+/* playing: Roblox-style buttons, an icon over a big word, at the middle of the left and right edges */
+.hud{position:absolute;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:.7rem;z-index:5}
+.hud-l{left:calc(.9rem + env(safe-area-inset-left))}
+.hud-r{right:calc(.9rem + env(safe-area-inset-right))}
+.app.playing .hud{display:flex}
+.hb{width:5.6rem;height:5.6rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;padding:.4rem;border:0;border-radius:18px;
+  background:rgba(17,18,20,.62);backdrop-filter:blur(6px);color:#fff;font:700 1.05rem/1.05 var(--display);text-align:center;box-shadow:0 .4rem 1rem rgba(0,0,0,.25)}
+.hb svg{width:2.1rem;height:2.1rem;fill:#fff;flex:none}
+.hb#playView svg{fill:none;stroke:#fff;stroke-width:2.2}
+.hb:hover{background:rgba(17,18,20,.8)}
+.hb:active{transform:scale(.95)}
+.hb.join[aria-pressed=true]{background:#9be338;color:#1f1a17}
+.hb.join[aria-pressed=true] svg{fill:#1f1a17}
+.hb.afk[aria-pressed=true]{background:#e4e0dc;color:#1f1a17}
+.hb.afk[aria-pressed=true] svg{fill:#1f1a17}
+/* short screens (phones on their side): the buttons go in a row along the top corners, clear of the thumbstick and Jump */
+@media (max-height:520px){.hud{top:calc(.6rem + env(safe-area-inset-top));transform:none;flex-direction:row;gap:.5rem}.hb{width:4.7rem;height:4.7rem;font-size:.95rem}.hb svg{width:1.75rem;height:1.75rem}}
+#view{position:absolute;left:0;top:3.5rem;width:100%;height:calc(100% - 3.5rem);display:block;touch-action:none;cursor:grab}
+#view.drag{cursor:grabbing}
+.bar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:.5rem;padding:.75rem .9rem;pointer-events:none}
+.bar>*{pointer-events:auto}
+.back{width:2.6rem;height:2.6rem;display:grid;place-items:center;border-radius:50%;color:#fff}
+.back:hover{background:rgba(255,255,255,.1)}
+.back svg{width:1.5rem;height:1.5rem}
+.seg{margin:0 auto;display:flex;gap:.15rem;padding:.2rem;border-radius:12px;background:var(--pill);backdrop-filter:blur(6px)}
+.seg button{border:0;background:transparent;padding:.5rem .95rem;border-radius:9px;font:600 1.05rem/1.2 var(--display);color:var(--sub);white-space:nowrap}
+.seg button[aria-pressed=true]{background:rgba(255,255,255,.16);color:#fff}
+.logo{width:2.6rem;height:2.6rem;display:grid;place-items:center}
+.mkt{width:2.6rem;height:2.6rem;border:0;border-radius:50%;background:var(--pill);backdrop-filter:blur(6px);display:grid;place-items:center;padding:0}
+.mkt:hover{background:#5865f2}
+.mkt svg{width:1.35rem;height:1.35rem;fill:#fff}
+
+.logo img{width:2.1rem;height:2.1rem;border-radius:8px}
+.who-pill{position:absolute;left:.9rem;top:4.4rem;display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.3rem;border-radius:999px;background:var(--pill);backdrop-filter:blur(6px)}
+.who-pill button{width:2.9rem;height:2.9rem;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;padding:0}
+.who-pill button:hover{background:rgba(255,255,255,.1)}
+.who-pill img{width:2.7rem;height:2.7rem;border-radius:50%;object-fit:cover;background:#4a4c51}
+.who-pill svg{width:1.45rem;height:1.45rem;fill:#fff}
+.right-pills{position:absolute;right:.9rem;top:4.4rem;display:flex;flex-direction:column;align-items:flex-end;gap:.5rem}
+.save-pill{display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.45rem .45rem .55rem;border:0;border-radius:16px;
+  background:#9be338;color:#1f1a17;font:700 1.05rem/1 var(--display);box-shadow:0 4px 0 #6fae1e,0 .5rem 1.2rem rgba(0,0,0,.25)}
+.save-pill:hover{filter:brightness(1.05)}
+.save-pill:active{transform:translateY(3px);box-shadow:0 1px 0 #6fae1e}
+.save-pill img{width:5.5rem;height:5.5rem;border-radius:10px;background:#fff;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.save-pill span{display:flex;align-items:center;gap:.35rem}
+.save-pill svg{width:1rem;height:1rem;fill:currentColor}
+.save-pill.nudge{animation:nudge 1.4s ease-in-out 2}
+@keyframes nudge{30%{transform:scale(1.08)}60%{transform:none}}
+.res{display:flex;padding:.2rem;border-radius:999px;background:var(--pill);backdrop-filter:blur(6px)}
+.res button{border:0;background:transparent;padding:.35rem .7rem;border-radius:999px;font-weight:700;font-size:.9rem;color:var(--sub)}
+.res button[aria-pressed=true]{background:rgba(255,255,255,.16);color:#fff}
+.undo{position:absolute;left:.9rem;bottom:.9rem;display:flex;border-radius:999px;background:var(--pill);backdrop-filter:blur(6px)}
+.undo button{width:3.1rem;height:2.9rem;border:0;background:transparent;display:grid;place-items:center;border-radius:999px}
+.undo button svg{width:1.3rem;height:1.3rem;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.undo button:disabled svg{opacity:.35}
+.undo button:disabled{cursor:default}
+
+/* the sheet */
+.sheet{position:relative;display:flex;flex-direction:column;min-height:0;background:var(--sheet);border-radius:16px 16px 0 0;margin-top:-14px;z-index:2}
+.grip{align-self:center;width:3.5rem;height:1.5rem;border:0;background:transparent;padding:0;display:grid;place-items:center;flex:none}
+.grip::before{content:"";width:2.6rem;height:5px;border-radius:3px;background:#5b5d62}
+.tabs{display:flex;gap:1.6rem;padding:0 1rem;overflow-x:auto;scrollbar-width:none;flex:none;border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{position:relative;border:0;background:transparent;padding:.55rem 0 .7rem;font:600 1.25rem/1.2 var(--display);color:var(--sub);white-space:nowrap}
+.tabs button[aria-selected=true]{color:#fff}
+.tabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:2px;background:#fff}
+.pane{flex:1;min-height:0;overflow-y:auto;padding:.85rem 1rem 1rem;scrollbar-width:thin;scrollbar-color:#4a4c51 transparent}
+.chips{display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;margin-bottom:.85rem}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:0;border-radius:999px;background:var(--tile);padding:.5rem 1rem;font:600 .98rem/1.1 var(--display);color:var(--text)}
+.chips button[aria-pressed=true]{background:#fff;color:#111214}
+.search{display:flex;align-items:center;gap:.55rem;height:2.9rem;padding:0 .9rem;margin-bottom:.85rem;border-radius:999px;background:var(--tile)}
+.search:focus-within{box-shadow:inset 0 0 0 2px #fff}
+.search svg{width:1.2rem;height:1.2rem;fill:none;stroke:var(--sub);stroke-width:2.2;stroke-linecap:round;flex:none}
+.search input{flex:1;min-width:0;border:0;background:transparent;outline:0;font-size:1.05rem;font-weight:600}
+.search input::placeholder{color:var(--sub);font-weight:500}
+.search input::-webkit-search-cancel-button{display:none}
+.search .spin{width:1.2rem;height:1.2rem;border-radius:50%;border:2.5px solid #5b5d62;border-top-color:#fff;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem .7rem}
+.t{position:relative;display:flex;flex-direction:column;gap:.4rem;min-width:0;cursor:pointer;outline-offset:3px}
+.t .sq{position:relative;aspect-ratio:1;border-radius:var(--r);background:var(--tile);display:grid;place-items:center;overflow:hidden;transition:background-color .12s}
+.t:hover .sq{background:var(--tile-hi)}
+.t .sq img{width:88%;height:88%;object-fit:contain}
+.t .sq canvas{height:78%;image-rendering:pixelated}
+.t .nm{font-size:.92rem;font-weight:600;line-height:1.2;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t.on .sq{box-shadow:inset 0 0 0 3px #fff}
+.t.on .sq::after{content:"";position:absolute;right:.35rem;top:.35rem;width:1.35rem;height:1.35rem;border-radius:50%;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23111214' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat}
+.t.busy{opacity:.45;pointer-events:none}
+.t.add .sq svg{width:1.9rem;height:1.9rem;stroke:#fff;stroke-width:1.6;stroke-linecap:round}
+.t .x{position:absolute;left:.3rem;top:.3rem;width:1.6rem;height:1.6rem;border-radius:50%;background:rgba(17,18,20,.8);display:none;place-items:center;padding:0;z-index:1}
+.t .x svg{width:.8rem;height:.8rem;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+@media (hover:hover){.t:hover .x,.t:focus-within .x{display:grid}}
+.tone{width:72%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.legal{flex:none;margin:0;padding:.55rem 1rem calc(.55rem + env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--sub);font:500 .8rem/1.35 var(--font);text-align:center}
+.legal b{color:var(--text);font-weight:600}
+.legal a{color:var(--sub)}
+.empty{grid-column:1/-1;color:var(--sub);font-size:.95rem;padding:.4rem 0}
+
+/* the first visit: a username to begin, then a look at who that is */
+.start{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:1rem;background:linear-gradient(180deg,rgba(17,18,20,.15),rgba(17,18,20,.55))}
+.start[hidden]{display:none}
+.welcome{width:min(26rem,100%);border-radius:24px;background:#fff;color:#1f1a17;box-shadow:0 1.5rem 4rem rgba(0,0,0,.35);overflow:hidden;animation:pop .35s cubic-bezier(.34,1.56,.64,1) both}
+.step{display:flex;flex-direction:column;align-items:center;gap:.75rem;padding:1.6rem 1.5rem 1.4rem;text-align:center}
+.step[hidden]{display:none}
+.by{display:flex;align-items:center;gap:.45rem;font:600 .95rem/1 var(--display);color:#6b6560}
+.by img{width:1.6rem;height:1.6rem;border-radius:7px}
+.welcome h1,.welcome h2{margin:0;font:700 2rem/1.08 var(--display);letter-spacing:-.01em;color:#1f1a17}
+.welcome h2{font-size:1.7rem}
+.lede{margin:0;font:500 1.12rem/1.35 var(--font);color:#4a4440}
+.facts{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin:.1rem 0 .2rem;padding:0;list-style:none}
+.facts li{padding:.35rem .75rem;border-radius:999px;background:#eef9dd;color:#2f5a0c;font:600 .9rem/1 var(--display)}
+.facts li.no{background:#f1efed;color:#8a837d}
+.field{display:flex;align-items:center;gap:.6rem;width:100%;height:3.5rem;padding:0 1rem;border-radius:16px;background:#f3f1ef;box-shadow:inset 0 0 0 2px #e4e0dc;cursor:text}
+.field:focus-within{box-shadow:inset 0 0 0 2.5px #1f1a17;background:#fff}
+.field svg{width:1.4rem;height:1.4rem;fill:none;stroke:#8a837d;stroke-width:2;stroke-linecap:round;flex:none}
+.field input{flex:1;min-width:0;border:0;background:transparent;outline:0;color:#1f1a17;font:600 1.2rem/1 var(--font)}
+.field input::placeholder{color:#a09993;font-weight:500}
+.field input::-webkit-search-cancel-button{display:none}
+.cta{width:100%;height:3.4rem;border:0;border-radius:16px;background:#9be338;color:#1f1a17;font:700 1.3rem/1 var(--display);box-shadow:0 4px 0 #6fae1e;transition:transform .1s,box-shadow .1s}
+.cta:hover{filter:brightness(1.04)}
+.cta:active{transform:translateY(3px);box-shadow:0 1px 0 #6fae1e}
+.ghost{flex:0 0 auto;height:3.4rem;padding:0 1.3rem;border:0;border-radius:16px;background:#f1efed;color:#1f1a17;font:600 1.15rem/1 var(--display)}
+.fine{margin:0;font:500 .82rem/1.3 var(--font);color:#8a837d}
+.busy{opacity:.6;pointer-events:none}
+.busy .cta{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{filter:brightness(.88)}}
+.try{width:100%;display:flex;flex-direction:column;gap:.45rem;margin-top:.15rem}
+.try>span{font:600 .9rem/1 var(--display);color:#8a837d}
+.try-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem}
+.try-row button{aspect-ratio:1;border:0;border-radius:14px;padding:0;background:radial-gradient(circle at 50% 40%,#fff,#e8f2fb 75%);box-shadow:inset 0 0 0 2px #e4e0dc;overflow:hidden;transition:transform .12s,box-shadow .12s}
+.try-row button:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 2px #9be338}
+.try-row img{width:100%;height:100%;object-fit:contain;display:block}
+/* the two questions on the start card (optional; remembered in this browser; counted in the visit line, /api/hello) */
+.ask{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:.4rem}
+.ask>span{font:600 .9rem/1 var(--display);color:#8a837d}
+.ask-row{display:flex;flex-wrap:wrap;gap:.4rem}
+.ask-row button{height:2.3rem;padding:0 .9rem;border:0;border-radius:999px;background:#f1efed;color:#1f1a17;font:600 .95rem/1 var(--display)}
+.ask-row button:hover{background:#e7e3df}
+.ask-row button[aria-pressed=true]{background:#9be338}
+/* a start card taller than the screen (phones on their side) scrolls, from its top */
+.start{display:flex;overflow-y:auto;overscroll-behavior:contain}
+.start>.welcome{margin:auto;flex:none}
+.pv-pic{width:11rem;height:11rem;border-radius:20px;background:radial-gradient(circle at 50% 40%,#fff,#e8f2fb 70%);display:grid;place-items:center;overflow:hidden}
+.pv-pic img{width:100%;height:100%;object-fit:contain}
+.pv-user{margin:-.4rem 0 0;font:500 1rem/1 var(--font);color:#8a837d}
+.pv-row{display:flex;gap:.6rem;width:100%}
+.pv-row .cta{flex:1}
+@keyframes pop{0%{opacity:0;transform:scale(.94)}100%{opacity:1;transform:none}}
+/* the skin: the flat picture, big and sharp (nearest neighbour), and the download, after a one-tap check */
+.skin{position:fixed;inset:0;z-index:22;display:grid;place-items:center;padding:1rem;background:rgba(0,0,0,.6)}
+.skin[hidden]{display:none}
+.skin .welcome{position:relative;width:min(27rem,100%)}
+.skin .step{gap:.9rem;padding-top:2rem}
+.skin h2{padding:0 1.4rem}
+.skin-big{width:min(20rem,78vw);aspect-ratio:1;border-radius:18px;background:#fff;
+  background-image:conic-gradient(#eceae7 25%,#fff 0 50%,#eceae7 0 75%,#fff 0);background-size:1.25rem 1.25rem;box-shadow:inset 0 0 0 2px #e4e0dc;display:grid;place-items:center}
+.skin-big img{width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.skin .res{background:#f1efed;backdrop-filter:none}
+.skin .res button{color:#6b6560;font-size:1rem;padding:.45rem 1rem}
+.skin .res button[aria-pressed=true]{background:#1f1a17;color:#fff}
+.skin .cta{display:flex;align-items:center;justify-content:center;gap:.55rem}
+.skin .cta svg{width:1.3rem;height:1.3rem;fill:currentColor}
+.skin .cta:disabled{background:#e4e0dc;box-shadow:0 4px 0 #cfcac5;color:#8a837d;cursor:default;filter:none}
+.skin .x{position:absolute;right:.8rem;top:.8rem;width:2.3rem;height:2.3rem;border:0;border-radius:50%;background:#f1efed;color:#1f1a17;font-weight:700;font-size:1.15rem;z-index:1}
+.rw-pearl{width:5.2rem;height:5.2rem;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff 0,#f4e9ff 30%,#c9b3f5 100%);
+  color:#4b2a8c;font:700 1.6rem/1 var(--display);box-shadow:0 .4rem 1rem rgba(75,42,140,.25)}
+.ghost.wide{width:100%}
+/* Try in game, under Download on the skin card, until the game is on (body.ingame) */
+.skin .tryg{width:100%;display:flex;align-items:center;justify-content:center;gap:.55rem}
+.skin .tryg svg{width:1.1rem;height:1.1rem;fill:currentColor}
+body.ingame #skinPlay{display:none}
+/* Blocky and Kenney: tabs and tiles of their own (the Minecraft ones are hidden, and the other way round) */
+body.rk .tabs [data-for=mc],body:not(.rk) .tabs [data-for=rk]{display:none}
+body.rk .res,body.rk .undo{display:none!important}
+body:not(.kn) #kbChip{display:none}
+.t .sq canvas.acc{height:82%;image-rendering:auto}
+.t.none .sq{font:700 1rem/1 var(--display);color:var(--sub)}
+.skin-big.tpl{background:#f3f1ef}
+.skin-big.tpl img{image-rendering:auto;object-fit:contain}
+/* dressing on a phone: nothing on the stage but the character, the switch, Download and Play (the world hides its own) */
+body.touch .app:not(.playing) .who-pill,body.touch .app:not(.playing) .stage .res,body.touch .app:not(.playing) .undo{display:none!important}
+/* the panel's edge: drag it wider or narrower (wide screens), or the handle on top up and down (phones) */
+.resizer{display:none}
+body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
+body.resizing.rows,body.resizing.rows *{cursor:row-resize!important}
+body.resizing #scenery{pointer-events:none!important}
+.own{display:flex;align-items:flex-start;gap:.75rem;width:100%;padding:1rem;border-radius:16px;background:#f3f1ef;text-align:left;cursor:pointer;
+  font:600 1.05rem/1.35 var(--font);color:#1f1a17}
+.own input{flex:none;width:1.5rem;height:1.5rem;margin:.05rem 0 0;accent-color:#6fae1e}
+/* the lobby's Join / AFK switch, while playing */
+.playbar .who{display:flex;padding:.2rem;border-radius:999px;background:var(--pill);backdrop-filter:blur(6px);height:2.9rem}
+.playbar .who button{height:auto;padding:0 1rem;background:transparent;border-radius:999px;color:var(--sub)}
+.playbar .who button[aria-pressed=true]{background:#9be338;color:#1f1a17}
+.playbar .who button.afk[aria-pressed=true]{background:#e4e0dc;color:#1f1a17}
+/* the Marketplace: Grug's Discord */
+.market{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:1rem;background:rgba(0,0,0,.6)}
+.market.open{display:grid}
+.card{position:relative;width:min(23rem,100%);display:flex;flex-direction:column;align-items:center;gap:.8rem;padding:1.6rem 1.4rem 1.4rem;border-radius:16px;background:var(--sheet);box-shadow:0 1rem 3rem rgba(0,0,0,.5);text-align:center}
+.card img{width:3.4rem;height:3.4rem;border-radius:12px}
+.card h2{margin:0;font:700 1.5rem/1.15 var(--display)}
+.card p{margin:0;color:var(--sub);font-size:1rem;line-height:1.4}
+.card p b{color:var(--text)}
+.card .go{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;margin-top:.3rem;padding:.85rem 1rem;border-radius:999px;background:#5865f2;color:#fff;font-weight:700;font-size:1.08rem;text-decoration:none}
+.card .go:hover{filter:brightness(1.08)}
+.card .go svg{width:1.4rem;height:1.4rem;fill:#fff}
+.card .x{position:absolute;right:.7rem;top:.7rem;width:2.2rem;height:2.2rem;border:0;border-radius:50%;background:var(--tile);color:#fff;font-weight:700;font-size:1.1rem}
+.rate{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:.7rem;padding:.5rem .5rem .5rem 1rem;border-radius:999px;
+  background:#fff;color:#111214;font-weight:700;font-size:.95rem;box-shadow:0 .6rem 1.8rem rgba(0,0,0,.4);white-space:nowrap}
+.rate a{padding:.45rem .9rem;border-radius:999px;background:#111214;color:#fff;text-decoration:none}
+.rate .x{width:2rem;height:2rem;border:0;border-radius:50%;background:#e8e9eb;color:#111214;font-weight:700}
+
+/* wide screens: the character on the left, the sheet as a panel on the right */
+@media (min-width:600px) and (min-aspect-ratio:1/1){
+  .app,.app.tall{grid-template-rows:none;grid-template-columns:minmax(0,1fr) var(--panel,clamp(17rem,38vw,30rem))}
+  .resizer{display:block;position:absolute;left:-6px;top:0;bottom:0;width:12px;cursor:col-resize;z-index:6;touch-action:none}
+  .resizer::after{content:"";position:absolute;left:4px;top:50%;width:4px;height:3.2rem;margin-top:-1.6rem;border-radius:2px;background:#5b5d62;opacity:.0;transition:opacity .15s}
+  .resizer:hover::after,body.resizing .resizer::after{opacity:1}
+  .sheet{margin:0;border-radius:0}
+  .grip{display:none}
+  .tabs{padding-top:.8rem}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:480px){.bar{gap:.3rem;padding:.75rem .6rem}.back{width:2.2rem}.seg button{padding:.45rem .62rem;font-size:.95rem}.mkt,.logo{width:2.3rem;height:2.3rem}.logo img{width:1.9rem;height:1.9rem}}
+@media (max-width:380px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.seg button{padding:.45rem .5rem;font-size:.9rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* the rate-it pill: above the stage's bottom pills on wide screens, and out of the way while playing */
+@media (min-width:600px) and (min-aspect-ratio:1/1){.rate{left:calc((100% - var(--panel,30rem)) / 2);bottom:5rem}}
+/* phones on their side: a compact bar and sheet so the game keeps most of the screen */
+@media (min-aspect-ratio:1/1) and (max-height:520px){
+  .bar{padding:.4rem .6rem}.seg button{padding:.38rem .6rem;font-size:.92rem}.back,.mkt,.logo{width:2.2rem;height:2.2rem}
+  .who-pill{top:3.3rem}.right-pills{top:3.3rem}.save-pill img{width:3.6rem;height:3.6rem}.save-pill{font-size:.9rem}
+  .playbtn{height:2.6rem;font-size:1rem}.tabs{gap:1.1rem}.tabs button{font-size:1.05rem;padding:.4rem 0 .5rem}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem .5rem}.legal{display:none}.pane{padding:.6rem .7rem}
+  .chips{margin-bottom:.55rem}.chips button{padding:.38rem .8rem;font-size:.9rem}.search{height:2.4rem;margin-bottom:.55rem}
+}
+.app.playing ~ .rate{display:none!important}
+/* Head, Hair and Face (Blocky and Kenney): the studio's own choices (/roblox-to-minecraft/convert/play/studio/ pictures), its sliders, colour dots */
+.t img.st{border-radius:10px;width:100%;height:100%;max-width:100%;object-fit:cover;display:block}
+.grid>*{min-width:0}
+.sheet,.stage,.tabs{min-width:0}   /* six tabs mustn't widen the panel past the screen: they scroll instead */
+@media (max-width:480px){.playbtn{height:3.5rem;font-size:1.4rem;padding:0 1.8rem 0 1.5rem}}
+.adjs{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.35rem .9rem;margin:0 0 .8rem}
+.adjs:empty{display:none}
+.adj{display:flex;flex-direction:column;gap:.15rem;font:600 .9rem/1.2 var(--display);color:var(--sub)}
+.adj input{width:100%;accent-color:#9be338;height:1.6rem}
+.swatches{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 .8rem}
+.swatches:empty{display:none}
+.swatches button{width:2.3rem;height:2.3rem;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25);padding:0}
+.swatches button[aria-pressed=true]{border-color:#9be338}
+/* the Shop (December 2026): Coins from the minigames, or a few Pearls; the Coins on the Shop button */
+.hb{position:relative}
+.coinb{position:absolute;top:-.45rem;right:-.45rem;min-width:1.7rem;height:1.7rem;padding:0 .45rem;border-radius:999px;background:#ffd84a;color:#1f1a17;font:800 .9rem/1.7rem var(--display);box-shadow:0 2px 0 #c9a21a}
+.shop{position:fixed;inset:0;z-index:22;display:none;place-items:center;padding:1rem;background:rgba(0,0,0,.55)}
+.shop.open{display:grid}
+.shop-card{width:min(44rem,100%);max-height:min(46rem,100%);display:flex;flex-direction:column;border-radius:18px;background:var(--sheet);box-shadow:0 1rem 3rem rgba(0,0,0,.5);padding:1.1rem 1.1rem .6rem;color:var(--text)}
+.shop-top{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem}
+.shop-top h2{margin:0;font:800 1.7rem/1 var(--display);flex:1}
+.shop-top .x{position:static;width:2.6rem;height:2.6rem;border:0;border-radius:50%;background:var(--tile);color:#fff;font-weight:700;font-size:1.3rem}
+.coins{display:flex;align-items:center;gap:.4rem;padding:.4rem .85rem;border-radius:999px;background:#2b2d31;font:800 1.15rem/1 var(--display)}
+.coin{display:inline-block;width:1.15rem;height:1.15rem;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a8,#ffd84a 45%,#d9a20f);box-shadow:inset 0 0 0 2px #c08a0c}
+.pearl{display:inline-block;width:1.1rem;height:1.1rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e6dcff 45%,#b9a3f5)}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.6rem,1fr));gap:.7rem;overflow-y:auto;padding-bottom:.6rem}
+.gi{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.6rem;border-radius:14px;background:var(--tile)}
+.gi canvas,.gi img.pet{width:5.4rem;height:5.4rem;object-fit:contain}
+.gi .nm{font:700 1.05rem/1.2 var(--display)}
+.gi .buy{display:flex;gap:.35rem;width:100%}
+.gi button{flex:1;display:flex;align-items:center;justify-content:center;gap:.3rem;height:2.4rem;border:0;border-radius:999px;font:800 .95rem/1 var(--display);color:#1f1a17;background:#ffd84a}
+.gi button.pp{background:#d9ccff}
+.gi button.sure{background:#ff8a5c;color:#fff}
+.gi button.eq{background:#9be338}
+.gi button.eq[aria-pressed=true]{background:#e4e0dc}
+.gi button:disabled{opacity:.45}
+/* phones upright, playing: every button along the top, so the bottom is the thumbstick and Jump (the owner's call) */
+@media (max-aspect-ratio:1/1){
+  .hud{top:calc(.6rem + env(safe-area-inset-top));transform:none;flex-direction:row;gap:.45rem}
+  .hb{width:4.1rem;height:4.1rem;font-size:.78rem;border-radius:14px}.hb svg{width:1.55rem;height:1.55rem}
+  .coinb{font-size:.78rem;min-width:1.5rem;height:1.5rem;line-height:1.5rem;top:-.35rem;right:-.35rem}
+}
+/* Play: big, in the middle of the bottom of the world, gently pulsing (the owner's call, December 2026) */
+.playbtn{left:50%;right:auto;bottom:1.1rem;transform:translateX(-50%);height:4.3rem;padding:0 2.5rem 0 2.1rem;gap:.75rem;font-size:1.75rem;z-index:4;
+  box-shadow:0 6px 0 #6fae1e,0 .8rem 2rem rgba(0,0,0,.35);animation:playPulse 2.2s ease-in-out infinite}
+.playbtn svg{width:1.55rem;height:1.55rem}
+.playbtn:active{transform:translateX(-50%) translateY(4px);box-shadow:0 2px 0 #6fae1e}
+@keyframes playPulse{0%,100%{box-shadow:0 6px 0 #6fae1e,0 .8rem 2rem rgba(0,0,0,.35),0 0 0 0 rgba(155,227,56,.6)}55%{box-shadow:0 6px 0 #6fae1e,0 .8rem 2rem rgba(0,0,0,.35),0 0 0 .9rem rgba(155,227,56,0)}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){.playbtn{height:3.2rem;font-size:1.3rem;padding:0 1.7rem 0 1.4rem;bottom:.6rem}.playbtn svg{width:1.15rem;height:1.15rem}}
+@media (min-width:600px) and (min-aspect-ratio:1/1){.rate{bottom:11.2rem}}
+
+/* ===== The editor as the main event (the owner's call, December 13, 2026) ===== */
+/* the panel opens wide (his screenshot: about 44% of a desktop screen), with big previews */
+@media (min-width:600px) and (min-aspect-ratio:1/1){
+  .app,.app.tall{grid-template-columns:minmax(0,1fr) var(--panel,clamp(24rem,44vw,64rem))}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:1.1rem .9rem}
+  .t .nm{font-size:1.05rem}
+  /* the handle to make it wider or narrower: always there, big, with arrows */
+  .resizer{left:-22px;width:44px;cursor:col-resize}
+  .resizer::after{display:none}
+  .resizer .grab{position:absolute;left:4px;top:50%;width:36px;height:6.5rem;margin-top:-3.25rem;border-radius:18px;background:#9be338;box-shadow:0 4px 0 #6fae1e,0 .4rem 1.2rem rgba(0,0,0,.4);display:grid;place-items:center;transition:transform .12s}
+  .resizer .grab svg{width:26px;height:26px;fill:none;stroke:#1f1a17;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .resizer:hover .grab,.resizer.vhov .grab,body.resizing .resizer .grab{transform:scale(1.12)}
+}
+.grip{width:6rem;height:2rem;margin-top:-.4rem;border-radius:999px;background:#9be338;box-shadow:0 3px 0 #6fae1e}
+.grip::before{display:none}
+.grip svg{width:1.4rem;height:1.4rem;fill:none;stroke:#1f1a17;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* the tabs: big coloured buttons, each its own colour; the one you're on stands up with a white ring */
+.tabs{gap:.6rem;padding:.8rem 1rem .9rem;border-bottom:0}
+.tabs button{flex:none;padding:.7rem 1.25rem;border-radius:16px;font:800 1.3rem/1 var(--display);color:#1f1a17;background:var(--tc,#9be338);box-shadow:0 4px 0 rgba(0,0,0,.35);opacity:.72;transition:transform .12s,opacity .12s}
+.tabs button:hover,.tabs button.vhov{opacity:.95}
+.tabs button[aria-selected=true]{color:#1f1a17;opacity:1;transform:translateY(-2px);box-shadow:0 0 0 3px #fff,0 6px 0 rgba(0,0,0,.35)}
+.tabs button[aria-selected=true]::after{display:none}
+.tabs [data-tab=avatars],.tabs [data-tab=head]{--tc:#9be338}
+.tabs [data-tab=clothing],.tabs [data-tab=hairs]{--tc:#5fc8ff}
+.tabs [data-tab=body],.tabs [data-tab=face]{--tc:#ff8ad0}
+.tabs [data-tab=hats],.tabs [data-tab=outfit]{--tc:#ffa53a}
+.tabs [data-tab=acc]{--tc:#b58cff}
+.tabs [data-tab=look]{--tc:#ffd84a}
+body:not(.rk) .tabs [data-tab=face]{--tc:#b58cff}
+.chips button{padding:.6rem 1.15rem;font-size:1.08rem;font-weight:700}
+/* Play and Download, side by side at the bottom of the world */
+.actions{position:absolute;left:50%;bottom:1.1rem;transform:translateX(-50%);display:flex;align-items:stretch;gap:.8rem;z-index:4}
+.actions .playbtn{position:static;transform:none;left:auto;right:auto;bottom:auto}
+.actions .playbtn:active{transform:translateY(4px)}
+.actions .save-pill{flex-direction:row;height:4.3rem;padding:.35rem 1.3rem .35rem .35rem;gap:.7rem;border-radius:999px;font:800 1.45rem/1 var(--display);box-shadow:0 6px 0 #6fae1e,0 .8rem 2rem rgba(0,0,0,.35)}
+.actions .save-pill img{width:3.6rem;height:3.6rem;border-radius:50%}
+.actions .save-pill svg{width:1.3rem;height:1.3rem}
+.app.playing .actions{display:none}
+@media (max-width:480px){.actions{gap:.5rem;bottom:.8rem}.actions .save-pill{height:3.5rem;font-size:1.1rem;padding:.3rem 1rem .3rem .3rem}.actions .save-pill img{width:2.9rem;height:2.9rem}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){.actions{bottom:.5rem}.actions .save-pill{height:3.2rem;font-size:1.1rem}.actions .save-pill img{width:2.6rem;height:2.6rem}}
+/* playing on a desktop: the world between two bars (letterboxing), and the buttons in the bars, three times the size */
+@media (min-width:900px) and (min-aspect-ratio:1/1) and (min-height:521px){
+  .app.playing .stage{--lb:clamp(12rem,17vw,21rem);background:#15161a}
+  .app.playing #scenery{left:var(--lb);right:auto;width:calc(100% - 2 * var(--lb))}
+  .app.playing .hud{top:50%;transform:translateY(-50%);width:var(--lb);align-items:center;gap:1.1rem}
+  .app.playing .hud-l{left:0}.app.playing .hud-r{right:0}
+  .app.playing .hb{width:calc(var(--lb) - 3rem);height:min(calc((var(--lb) - 3rem) * .78),27vh);border-radius:26px;gap:.6rem;font-size:clamp(1.3rem,1.6vw,2rem);background:#2a2c31;box-shadow:0 6px 0 #0c0d0f}
+  .app.playing .hb:hover,.app.playing .hb.vhov{background:#35373d}
+  .app.playing .hb svg{width:34%;height:auto;max-height:45%}
+  .app.playing .hb.join[aria-pressed=true]{background:#9be338}
+  .app.playing .hb.afk[aria-pressed=true]{background:#e4e0dc}
+  .app.playing .coinb{top:-.7rem;right:-.7rem;min-width:2.6rem;height:2.6rem;font-size:1.3rem;line-height:2.6rem;padding:0 .7rem}
+}
+/* the rest of the world's buttons, bigger on a desktop */
+@media (min-width:1100px) and (min-aspect-ratio:1/1){
+  .seg button{padding:.7rem 1.3rem;font-size:1.25rem}
+  .mkt,.logo{width:3.3rem;height:3.3rem}.logo img{width:2.8rem;height:2.8rem}
+  .who-pill button{width:3.7rem;height:3.7rem}.who-pill img{width:3.4rem;height:3.4rem}
+  .undo button{width:4rem;height:3.6rem}
+  .stage .res button{padding:.55rem 1rem;font-size:1.1rem}
+}
+
+/* the username bar: the converter itself, so always there, as wide as the world, at the bottom (the owner's call) */
+.whobar{position:absolute;left:1rem;right:1rem;bottom:1rem;height:4.2rem;margin:0;padding:0 .45rem 0 1.4rem;gap:.8rem;z-index:6;background:rgba(17,18,20,.82);backdrop-filter:blur(8px);box-shadow:0 .6rem 1.8rem rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.12)}
+.whobar:focus-within{box-shadow:0 .6rem 1.8rem rgba(0,0,0,.35),inset 0 0 0 3px #9be338}
+.whobar svg{width:1.6rem;height:1.6rem;stroke:#fff}
+.whobar input{font-size:1.35rem;color:#fff}
+.whobar input::placeholder{color:#b9bbc0}
+.whobar .go{flex:none;height:3.3rem;padding:0 1.6rem;border:0;border-radius:999px;background:#9be338;color:#1f1a17;font:800 1.3rem/1 var(--display);box-shadow:0 4px 0 #6fae1e}
+.whobar .spin{width:1.6rem;height:1.6rem}
+.actions{bottom:6.2rem}
+.undo{bottom:6.2rem}
+.app.playing .whobar{display:flex}
+@media (min-width:900px) and (min-aspect-ratio:1/1) and (min-height:521px){.app.playing .whobar{left:calc(var(--lb) + 1rem);right:calc(var(--lb) + 1rem)}}
+@media (max-width:480px){.whobar{left:.5rem;right:.5rem;bottom:.6rem;height:3.4rem;padding-left:.9rem}.whobar input{font-size:1rem}.whobar .go{height:2.7rem;padding:0 1rem;font-size:1.05rem}.actions{bottom:4.6rem}.undo{bottom:4.6rem}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){.whobar{height:3rem;bottom:.4rem}.whobar input{font-size:1rem}.whobar .go{height:2.4rem;font-size:1rem}.actions{bottom:3.9rem}}
+/* phones while playing: the bottom is the thumbstick and Jump, so the bar waits in the editor */
+body.touch .app.playing .whobar{display:none}
+
+/* ===== The stage between two solid bars (the owner's call, December 13, 2026): the title, the switch or the round and the
+   links on top; the logo, Back to game, Download and the username bar underneath; the world in between, the character in
+   its middle. While playing on a desktop the buttons sit in the side bars and the logo at the bottom of the left one. ===== */
+@media (min-width:1100px) and (min-height:700px){html{font-size:97.5%}}   /* desktop scale: was 130%, the owner had every button and thumbnail 25% smaller (December 13) */
+.stage{--tb:4.6rem;--bb:9.4rem;--lb:0px;background:#15161a}
+#scenery{top:var(--tb);height:calc(100% - var(--tb) - var(--bb));left:var(--lb);width:calc(100% - 2 * var(--lb))}
+.stage::before{display:none}
+.who-pill,.stage .right-pills{display:none!important}
+.bar{position:absolute;left:0;right:0;top:0;height:var(--tb);padding:0 1rem;gap:.7rem;background:#15161a;pointer-events:auto;z-index:6;display:flex;align-items:center}
+.bar .ttl{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:#fff;flex:none}
+.bar .ttl img{width:2.6rem;height:2.6rem;border-radius:10px}
+.bar .ttl b{font:800 1.4rem/1 var(--display);white-space:nowrap}
+.bar #bodySw{margin:0 auto}
+.gstat{display:none;flex-direction:column;align-items:center;gap:.15rem;margin:0 auto;min-width:0;text-align:center}
+.gstat b{font:800 1.45rem/1.1 var(--display);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gstat span{font:600 1rem/1.1 var(--display);color:#b9bbc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mkt.rbx{background:#e8372c}
+.mkt.rbx svg{fill:#fff}
+.botbar{position:absolute;left:0;right:0;bottom:0;height:var(--bb);padding:.7rem 1rem .9rem;display:flex;flex-direction:column;justify-content:flex-end;gap:.7rem;background:#15161a;z-index:6}
+.botbar .row1{position:relative;display:flex;align-items:center;justify-content:center;height:4.3rem}
+.botbar .lockup{position:absolute;left:0;top:50%;transform:translateY(-50%)}
+.lockup{display:block;padding:.45rem .8rem;border-radius:14px;background:#fff;line-height:0}
+.lockup img{height:2.2rem;width:auto}
+.lockup.side{display:none;position:absolute;left:1rem;bottom:1rem;z-index:6}
+.botbar .actions{position:static;transform:none;left:auto;bottom:auto}
+.botbar .undo{position:absolute;right:0;left:auto;top:50%;bottom:auto;transform:translateY(-50%)}
+.whobar{position:relative;left:auto;right:auto;bottom:auto;width:100%;flex:none;height:4.3rem;background:#24262b;box-shadow:inset 0 0 0 2px rgba(255,255,255,.1);backdrop-filter:none}
+.whobar .go{transform:translateY(-2px)}   /* its shadow is under it: up a touch so it looks centred */
+.actions .save-pill{background:#a77bff;color:#fff;box-shadow:0 6px 0 #7a4fd6,0 .8rem 2rem rgba(0,0,0,.35)}
+.actions .save-pill:active{box-shadow:0 2px 0 #7a4fd6}
+/* playing: the round in the top bar, no switch; the bottom bar is just the username bar and Download */
+.app.playing .bar{display:flex!important}
+.app.playing .bar #bodySw{display:none}
+.app.playing .gstat{display:flex}
+.app.playing .stage{--bb:5.8rem}
+.app.playing .botbar .row1{display:none}
+.app.playing .botbar{flex-direction:row;align-items:center}
+@media (min-width:900px) and (min-aspect-ratio:1/1) and (min-height:521px){
+  .app.playing .stage{--lb:clamp(12rem,17vw,21rem)}
+  .app.playing .hud{top:calc(50% - (var(--bb) - var(--tb)) / 2)}
+  .app.playing .botbar{left:var(--lb);right:var(--lb)}
+  .app.playing .lockup.side{display:block;left:calc((var(--lb) - 12.5rem) / 2);bottom:calc((var(--bb) - 3.1rem) / 2)}
+}
+/* phones upright, dressing: the tile in the top bar is the logo; one bottom row (the username bar, then Back to game and
+   Download as round buttons); playing: no bars (the buttons are along the top, the thumbstick and Jump at the bottom) */
+@media (max-width:600px),(max-height:520px){
+  .stage{--tb:3.6rem;--bb:4.6rem}
+  .bar{padding:0 .5rem;gap:.4rem}.bar .ttl b{display:none}.bar .ttl img{width:2.3rem;height:2.3rem}
+  .botbar{flex-direction:row;align-items:center;padding:.5rem}
+  .botbar .row1{order:2;height:auto;gap:.4rem;flex:none}
+  .botbar:has(>.g-said){flex-wrap:wrap;align-content:flex-start;row-gap:.4rem}.botbar:has(>.g-said) .whobar{flex:1 1 0;min-width:0}.botbar>.g-said{order:3;flex:1 0 100%!important;margin:0!important;padding-left:.6rem}  /* Player not found, on a line under the box */
+  .botbar .lockup{display:none}
+  .botbar .undo{display:none}
+  .botbar .actions{gap:.4rem}
+  .botbar .actions .playbtn,.botbar .actions .save-pill{width:3.5rem;height:3.5rem;padding:0;justify-content:center;font-size:0;gap:0;border-radius:50%}
+  .botbar .actions .save-pill img{display:none}
+  .botbar .actions svg{width:1.4rem;height:1.4rem}
+  .botbar .actions .save-pill span{font-size:0;gap:0}
+  .whobar{flex:1;width:auto;height:3.5rem}
+  .app.playing .stage{--tb:0px;--bb:0px}
+  .app.playing .bar,.app.playing .botbar{display:none!important}
+}
+@media (min-aspect-ratio:1/1) and (max-height:520px){.stage{--tb:3rem;--bb:3.8rem}.botbar .actions .playbtn,.botbar .actions .save-pill{width:3rem;height:3rem}.whobar{height:3rem}}
+
+/* the Pets shop: your pets, then the banners with every pet's chance; one scroll, its own scrollbar, nothing jumps */
+.shop-card{width:min(62rem,100%);max-height:min(54rem,100%);padding:1.2rem 1.2rem 0;position:relative;overflow:hidden}
+.shop-top{gap:1rem}
+.shop-top .back{display:flex;align-items:center;gap:.6rem;height:3.2rem;padding:0 1.5rem;border:0;border-radius:999px;background:#9be338;color:#1f1a17;font:800 1.2rem/1 var(--display);box-shadow:0 4px 0 #6fae1e}
+.shop-top .back svg{width:1rem;height:1rem;fill:currentColor}
+.shop-body{overflow-y:auto;scrollbar-gutter:stable;padding:0 .4rem 1.2rem 0;scrollbar-width:thin;scrollbar-color:#9be338 #24262b}
+.shop-body::-webkit-scrollbar{width:12px}.shop-body::-webkit-scrollbar-track{background:#24262b;border-radius:6px}.shop-body::-webkit-scrollbar-thumb{background:#9be338;border-radius:6px;border:3px solid #24262b}
+.shop h3{margin:0;font:800 1.3rem/1.1 var(--display)}
+.mine{margin-bottom:1rem}.mine h3{margin-bottom:.6rem}
+.mine-row{display:flex;gap:.6rem;overflow-x:auto;padding-bottom:.4rem;scrollbar-width:thin;scrollbar-color:#5b5d62 transparent}
+.mine .none{margin:.2rem 0;color:var(--sub);font-weight:600}
+.pt{flex:none;width:6.6rem;display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.5rem .3rem;border:3px solid transparent;border-radius:16px;background:#24262b;color:var(--text);font:700 .9rem/1.1 var(--display)}
+.pt img{width:4.2rem;height:4.2rem;object-fit:contain}
+.pt.on{border-color:var(--rc);background:#2c2e34}
+.banner{margin-bottom:1.1rem;padding:1rem;border-radius:18px;background:#1d1e22;box-shadow:inset 0 0 0 3px var(--bc)}
+.bn-top{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem}
+.bn-top h3{flex:1;color:var(--bc);font-size:1.6rem}
+.bn-buy{display:flex;gap:.5rem}
+.bn-buy button{min-width:7.4rem;height:3rem;display:flex;align-items:center;justify-content:center;gap:.4rem;border:0;border-radius:999px;font:800 1.1rem/1 var(--display);color:#1f1a17;background:#ffd84a;box-shadow:0 4px 0 #c9a21a}
+.bn-buy button.bp{background:#d9ccff;box-shadow:0 4px 0 #a48ae0}
+.bn-buy button.sure{background:#ff8a5c;color:#fff;box-shadow:0 4px 0 #c9603a}
+.bn-buy button:disabled{opacity:.45}
+.tier{margin-top:.7rem}
+.tier-h{display:flex;align-items:center;gap:.6rem;margin-bottom:.45rem}
+.tier-h b{padding:.25rem .7rem;border-radius:999px;background:var(--rc);color:#1f1a17;font:800 .95rem/1 var(--display)}
+.tier-h span{font:800 1rem/1 var(--display);color:var(--rc)}
+.tier-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.4rem,1fr));gap:.5rem}
+.odd{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.45rem .3rem;border-radius:14px;background:#26282d;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--rc) 45%,transparent)}
+.odd img{width:3.4rem;height:3.4rem;object-fit:contain}
+.odd span{font:700 .85rem/1.1 var(--display);color:var(--text)}
+.odd b{font:800 .95rem/1 var(--display);color:var(--rc)}
+.odd.got{opacity:.55}
+.reveal{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,11,13,.78);z-index:3}
+.reveal[hidden]{display:none}
+.rv-card{display:flex;flex-direction:column;align-items:center;gap:.6rem;padding:1.6rem 2.4rem;border-radius:22px;background:#1d1e22;box-shadow:inset 0 0 0 4px var(--rc),0 0 3rem color-mix(in srgb,var(--rc) 55%,transparent);animation:rvpop .45s cubic-bezier(.2,1.6,.4,1)}
+.rv-card img{width:10rem;height:10rem;object-fit:contain}
+.rv-card b{font:800 2rem/1 var(--display)}
+.rv-card span{font:700 1.1rem/1.2 var(--display);color:var(--sub)}
+.rv-card button{margin-top:.4rem;height:3rem;padding:0 2rem;border:0;border-radius:999px;background:#9be338;color:#1f1a17;font:800 1.2rem/1 var(--display);box-shadow:0 4px 0 #6fae1e}
+@keyframes rvpop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+
+/* the bottom row: the logo on the left, Back to game and Download in the middle, undo on the right, none on top of another */
+.botbar .row1{justify-content:space-between;gap:.8rem}
+.botbar .lockup,.botbar .undo{position:static;transform:none;flex:none}
+.botbar .lockup img{height:1.9rem}
+.botbar .actions .playbtn,.botbar .actions .save-pill{height:3.7rem;font-size:1.4rem}
+.botbar .actions .save-pill img{width:3rem;height:3rem}
+.app.playing .botbar{justify-content:flex-start}
+.app.playing .whobar{flex:1;width:auto}
+.botbar .actions .playbtn,.botbar .actions .save-pill span{white-space:nowrap}
+.shop-top .back{flex:none;white-space:nowrap}
+
+/* phones: the compact bottom row and the shop's header, last so they win */
+@media (max-width:600px),(max-height:520px){
+  .botbar .actions .playbtn,.botbar .actions .save-pill{width:3.5rem;height:3.5rem;padding:0;font-size:0;gap:0;border-radius:50%;justify-content:center}
+  .botbar .actions .save-pill img{display:none}
+  .whobar{min-width:0}
+  .whobar input{font-size:1rem}
+  .whobar .go{padding:0 .9rem;font-size:1rem;height:2.7rem}
+  .shop{padding:.5rem}.shop-card{padding:.9rem .8rem 0}
+  .shop-top{flex-wrap:wrap;gap:.6rem}.shop-top h2{font-size:1.5rem}
+  .shop-top .back{order:3;width:100%;justify-content:center;height:3rem}
+  .bn-top{flex-wrap:wrap}.bn-top h3{flex:1 0 100%;font-size:1.35rem}
+  .bn-buy{width:100%}.bn-buy button{flex:1;min-width:0}
+  .tier-row{grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr))}
+}
+@media (min-aspect-ratio:1/1) and (max-height:520px){.botbar .actions .playbtn,.botbar .actions .save-pill{width:3rem;height:3rem}}
+
+/* ===== December 13, the fifth playtest ===== */
+@font-face{font-family:'DigitalDisco';src:url(/roblox-to-minecraft/convert/play/digitaldisco.ttf) format('truetype');font-display:swap}
+.bar .ttl b{font:400 1.75rem/1 'DigitalDisco',var(--display);letter-spacing:.02em;color:#fff;text-shadow:0 3px 0 #000}
+.lockup{padding:0;background:none;border-radius:0}
+.lockup svg{display:block;height:2.1rem;width:auto}
+.lockup.side svg{height:2rem}
+.mkt#market{background:#5865f2}
+.mkt#market svg{fill:#fff}
+.bar .logo{width:2.6rem;height:2.6rem;border-radius:50%;background:#9be338;display:grid;place-items:center;overflow:hidden;flex:none}
+.bar .logo img{width:70%;height:70%;border-radius:0;background:none}
+@media (min-width:1100px) and (min-aspect-ratio:1/1){.bar .logo,.mkt{width:3.3rem;height:3.3rem;border-radius:50%}}
+/* the Discord count over the world, top left */
+.dcount{position:absolute;left:calc(var(--lb) + .9rem);top:calc(var(--tb) + .9rem);z-index:5;display:flex;align-items:center;gap:.6rem;padding:.45rem 1rem .45rem .5rem;border-radius:999px;background:#5865f2;color:#fff;text-decoration:none;box-shadow:0 4px 0 #3c45b5,0 .6rem 1.4rem rgba(0,0,0,.3)}
+.dcount svg{width:2.4rem;height:2.4rem;padding:.4rem;border-radius:50%;background:rgba(255,255,255,.16);fill:#fff;flex:none}
+.dc-t{display:flex;flex-direction:column;gap:.15rem;line-height:1}
+.dc-t b{display:flex;align-items:center;gap:.35rem;font:800 1.05rem/1 var(--display)}
+.dc-t em{font:600 .85rem/1 var(--display);font-style:normal;opacity:.85}
+.dot{width:.6rem;height:.6rem;border-radius:50%;background:#43e26b;box-shadow:0 0 0 3px rgba(67,226,107,.3)}
+@media (max-width:600px),(max-height:520px){.dcount{padding:.3rem .7rem .3rem .35rem;gap:.4rem}.dcount svg{width:1.9rem;height:1.9rem}.dc-t b{font-size:.9rem}.dc-t em{font-size:.72rem}}
+@media (max-width:600px),(max-height:520px){.app.playing .dcount{top:calc(5.4rem + env(safe-area-inset-top))}}
+/* playing on a desktop: side bars and their buttons 20% smaller; each button its own colour; Download under AFK */
+@media (min-width:900px) and (min-aspect-ratio:1/1) and (min-height:521px){
+  .app.playing .stage{--lb:clamp(9.6rem,13.6vw,16.8rem)}
+  .app.playing .hud{gap:.85rem}
+  .app.playing .hb{height:min(calc((var(--lb) - 2.4rem) * .68),19vh);width:calc(var(--lb) - 2.4rem);font-size:clamp(1.05rem,1.25vw,1.6rem);color:#1f1a17}
+  .app.playing .hb svg{fill:#1f1a17}
+  .app.playing .hb#playView svg{fill:none;stroke:#1f1a17}
+  .app.playing .lockup.side{left:calc((var(--lb) - 10rem) / 2)}
+  .app.playing .lockup.side svg{height:1.6rem}
+}
+.hb#playEdit{background:#ff8ad0;box-shadow:0 5px 0 #c4569a}
+.hb#playShop{background:#ffa53a;box-shadow:0 5px 0 #c27416}
+.hb#playView{background:#5fc8ff;box-shadow:0 5px 0 #2c8fc4}
+.hb.join{background:#9be338;box-shadow:0 5px 0 #6fae1e}
+.hb.afk{background:#b58cff;box-shadow:0 5px 0 #7d55cf}
+.hb.dl{background:#ffd84a;box-shadow:0 5px 0 #c9a21a}
+.hb#playEdit,.hb#playShop,.hb#playView,.hb.join,.hb.afk,.hb.dl{color:#1f1a17}
+.hb#playEdit svg,.hb#playShop svg,.hb.join svg,.hb.afk svg{fill:#1f1a17}
+.hb#playView svg{stroke:#1f1a17}
+.hb.join[aria-pressed=true],.hb.afk[aria-pressed=true]{box-shadow:0 0 0 4px #fff,0 5px 0 rgba(0,0,0,.4)}
+.app.playing .hb:hover,.app.playing .hb.vhov{filter:brightness(1.08)}
+.hb.dl img{width:46%;max-height:48%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;background:#fff;border-radius:8px}
+.pt.glow img,.odd.glow img{filter:drop-shadow(0 0 6px rgba(255,255,255,.6))}
+.banner.fin .tier-row{margin-top:.2rem}
+.fin-note{font:600 1rem/1 var(--display);color:var(--sub)}
+
+.app.playing .whobar{left:auto!important;right:auto!important;flex:1;width:auto}
+.shop-top .back{width:auto!important;min-width:max-content;flex:none}
+.app.playing .hb#playEdit{background:#ff8ad0;box-shadow:0 5px 0 #c4569a}
+.app.playing .hb#playShop{background:#ffa53a;box-shadow:0 5px 0 #c27416}
+.app.playing .hb#playView{background:#5fc8ff;box-shadow:0 5px 0 #2c8fc4}
+.app.playing .hb.join{background:#9be338;box-shadow:0 5px 0 #6fae1e}
+.app.playing .hb.afk{background:#b58cff;box-shadow:0 5px 0 #7d55cf}
+.app.playing .hb.dl{background:#ffd84a;box-shadow:0 5px 0 #c9a21a}
+.app.playing .hb.join[aria-pressed=true],.app.playing .hb.afk[aria-pressed=true]{box-shadow:0 0 0 4px #fff,0 5px 0 rgba(0,0,0,.4)}
+.app.playing .hb{color:#1f1a17}
+.app.playing .hb.join svg,.app.playing .hb.afk svg{fill:#1f1a17}
+
+/* ===== December 13, the sixth playtest ===== */
+/* the round buttons never squeeze into ovals: they keep their size, and the title and the body switch give way */
+.mkt,.bar .logo{flex:none!important;aspect-ratio:1;border-radius:50%!important}
+.bar{container-type:inline-size}
+.bar .ttl{flex:0 1 auto;min-width:0;overflow:hidden}
+.bar .ttl b{font-size:clamp(1rem,3.1cqi,1.75rem)}
+/* See More Tools (December 14, the owner's call: in place of the "Skin Converter" title): a lime pill to the tools page;
+   on phones just its picture, a round button like the others */
+.bar .ttl.more{gap:.5rem;height:clamp(2.2rem,6cqi,3.3rem);padding:0 1.1rem 0 .85rem;border-radius:999px;background:#9be338;color:#1f1a17;text-decoration:none;flex:none;overflow:visible}
+.bar .ttl.more:hover,.bar .ttl.more.vhov{filter:brightness(1.06)}
+.bar .ttl.more svg{width:1.25em;height:1.25em;fill:#1f1a17;flex:none;font-size:clamp(1rem,2.6cqi,1.3rem)}
+.bar .ttl.more b{font:800 clamp(.95rem,2.6cqi,1.3rem)/1 var(--display);color:#1f1a17;text-shadow:none;letter-spacing:0}
+@media (max-width:600px),(max-height:520px){.bar .ttl.more{width:clamp(2.2rem,6cqi,3.3rem);padding:0;justify-content:center;border-radius:50%}.bar .ttl.more b{display:none}}
+.bar #bodySw{flex:0 1 auto;min-width:0}
+.bar #bodySw button{padding:.5rem clamp(.4rem,1.6cqi,1.1rem);font-size:clamp(.85rem,2.3cqi,1.3rem)}
+.bar .mkt,.bar .logo{width:clamp(2.2rem,6cqi,3.3rem)!important;height:clamp(2.2rem,6cqi,3.3rem)!important}
+.bar .mkt svg{width:48%;height:48%}
+/* the bottom row sized by the game view's own width, so the logo, Back to game, Download and undo / redo always fit in it,
+   and the bar is tall enough for its two rows */
+@media (min-width:601px) and (min-height:521px){
+  .stage{--bb:10.2rem}
+  .botbar{container-type:inline-size;padding:.6rem 1rem .7rem;gap:.6rem}
+  .botbar .row1{height:4.3rem;gap:.8em;font-size:clamp(10px,calc((100cqi - 1rem) / 47),1.15rem)}
+  .botbar .lockup svg{height:1.6em}
+  .botbar .actions{gap:.7em}
+  .botbar .actions .playbtn{height:3em;padding:0 1.3em 0 1em;gap:.5em;font-size:1.15em}
+  .botbar .actions .playbtn svg{width:.9em;height:.9em}
+  .botbar .actions .save-pill{height:3em;padding:0 1.2em 0 .15em;gap:.45em;font-size:1.15em}
+  .botbar .undo button{width:2.6em;height:2.6em}
+  .botbar .undo button svg{width:1.1em;height:1.1em}
+  .whobar{height:4rem}
+}
+/* the skin on Download: bigger, no white box, a soft shadow */
+.actions .save-pill img,.botbar .actions .save-pill img{width:2.9em;height:2.9em;background:none!important;border-radius:0!important;filter:drop-shadow(0 .12em .14em rgba(0,0,0,.45))}
+.hb.dl img{width:62%;max-height:60%;background:none!important;border-radius:0!important;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
+/* tooltips on the round buttons (also for the game's own cursor, which can't show the browser's) */
+.tip{position:fixed;z-index:50;padding:.45rem .8rem;border-radius:10px;background:#fff;color:#1f1a17;font:800 1rem/1 var(--display);white-space:nowrap;
+  box-shadow:0 .4rem 1.2rem rgba(0,0,0,.35);pointer-events:none;opacity:0;transform:translateY(-4px);transition:opacity .12s,transform .12s}
+.tip.on{opacity:1;transform:none}
+.tip::before{content:'';position:absolute;top:-6px;left:calc(var(--ax,50%) - 6px);border:6px solid transparent;border-top:0;border-bottom-color:#fff}
+/* the username box: white, black words, a slow rainbow round it */
+@property --rb{syntax:'<angle>';inherits:false;initial-value:0deg}
+.whobar,.app.playing .whobar{background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from var(--rb),#ff5f6d,#ffb347,#ffe94a,#7be35a,#4fd2ff,#8a7bff,#ff6ad5,#ff5f6d) border-box!important;
+  border:4px solid transparent!important;box-shadow:0 .5rem 1.4rem rgba(0,0,0,.35)!important;animation:rbspin 6s linear infinite}
+.whobar:focus-within{box-shadow:0 .5rem 1.4rem rgba(0,0,0,.35),0 0 0 3px rgba(255,255,255,.35)!important}
+.whobar input{color:#111!important}
+.whobar input::placeholder{color:#6b6e75!important}
+.whobar svg{stroke:#111!important}
+.whobar .spin{border-color:rgba(0,0,0,.15)!important;border-top-color:#111!important}
+@keyframes rbspin{to{--rb:360deg}}
+@media (prefers-reduced-motion:reduce){.whobar{animation:none}}
+/* desktop play: the side bars and their buttons 25% smaller again (the owner, December 13) */
+@media (min-width:900px) and (min-aspect-ratio:1/1) and (min-height:521px){
+  .app.playing .stage{--lb:clamp(7.2rem,10.2vw,12.6rem)}
+  .app.playing .hb{font-size:clamp(.8rem,.95vw,1.2rem)}
+  .app.playing .lockup.side{left:calc((var(--lb) - 8rem) / 2)}
+  .app.playing .lockup.side svg{height:1.3rem}
+}
+/* the bottom row: Back to game and Download stay in the middle whether undo / redo shows or not */
+@media (min-width:601px) and (min-height:521px){
+  .botbar .row1{display:grid;grid-template-columns:1fr auto 1fr;justify-content:stretch}
+  .botbar .row1 .lockup{justify-self:start}
+  .botbar .row1 .undo{justify-self:end}
+}
+/* ===== December 13, the seventh playtest ===== */
+/* the bottom bar's height, where the sheet can read it too */
+.app{--bbx:9.4rem}
+@media (min-width:601px) and (min-height:521px){.app{--bbx:10.2rem}}
+@media (max-width:600px),(max-height:520px){.app{--bbx:4.6rem}}
+@media (max-width:600px),(max-height:520px){.app:has(.botbar>.g-said){--bbx:6.8rem}.app:has(.botbar>.g-said) .stage{--bb:6.8rem}}  /* room for a line of plain text under the username (GRUG_SAID) */
+/* stacked (portrait): the size handle sits on the line between the world and the username row, which now belongs to the sheet */
+@media (max-width:599px),(max-aspect-ratio:1/1){
+  .sheet{z-index:7}
+  .grip{position:absolute;left:50%;top:calc(-1 * var(--bbx) - 1rem);transform:translateX(-50%);margin:0;z-index:8}
+  .tabs{margin-top:.2rem}
+}
+/* side by side (desktop, landscape): the category tabs scroll sideways with our own scrollbar */
+@media (min-width:600px) and (min-aspect-ratio:1/1){
+  .tabs{scrollbar-width:thin;scrollbar-color:#9be338 rgba(255,255,255,.08);padding-bottom:.7rem}
+  .tabs::-webkit-scrollbar{display:block;height:9px}
+  .tabs::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:999px;margin:0 1rem}
+  .tabs::-webkit-scrollbar-thumb{background:#9be338;border-radius:999px;border:2px solid #1d1e22}
+  .tabs::-webkit-scrollbar-thumb:hover{background:#b6f25a}
+}
+/* the chat log, bottom left of the world: who's online in our Discord (from Discord's public widget, when the server has
+   it on) and pets being unboxed; small and quiet, never in the way */
+.feed{position:absolute;left:calc(var(--lb) + .7rem);bottom:calc(var(--bb) + .7rem);z-index:5;display:flex;flex-direction:column;gap:.12rem;
+  width:min(17rem,46%);padding:.35rem .55rem;border-radius:10px;background:rgba(0,0,0,.5);color:#fff;font:600 .74rem/1.25 var(--font);
+  pointer-events:none;opacity:.78;transition:opacity .4s}
+.feed:empty{opacity:0;padding:0}
+.feed p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:feedIn .35s ease-out;transition:opacity 1s}
+.feed p.old{opacity:0}
+.feed b{font-weight:800}
+@keyframes feedIn{from{opacity:0;transform:translateY(.4rem)}to{opacity:1;transform:none}}
+@media (max-width:600px),(max-height:520px){.feed{font-size:.62rem;width:min(10.5rem,36%);padding:.25rem .45rem}.feed p:nth-last-child(n+4){display:none}}
+body.touch .app.playing .feed{display:none}   /* the thumbstick lives there */
+/* Minecraft characters: the round head (the studio's, the default) or the Minecraft cube head (and its hats) */
+body.rk .mhchips{display:none}
+body:not(.rk).mcround .tabs [data-tab=hats]{display:none}
+body:not(.rk).mcround .tabs [data-for=rk][data-tab=head],body:not(.rk).mcround .tabs [data-for=rk][data-tab=hairs]{display:block;order:1}
+body:not(.rk).mcround .tabs [data-for=mc][data-tab=face]{order:2}
+.mhchips{margin-bottom:.6rem}
+/* the social buttons, each its own colour: YouTube red, Roblox orange, Discord blue, Grug lime */
+.mkt.yt{background:#ff2a2a}.mkt.yt svg{fill:#fff}
+.mkt.rbx{background:#ff8a1f!important}
+.feed .fdc{display:inline-block!important;width:.95em;height:.95em;margin-right:.3em;fill:#8c9bff;vertical-align:-.15em;flex:none}
+/* an invite from another player in the lobby (to the Discord or the Roblox group): bottom left, over the chat log,
+   in the editor too; Accept opens it, Decline puts it away */
+.invite{position:absolute;left:calc(var(--lb) + .7rem);bottom:calc(var(--bb) + .7rem);z-index:6;display:flex;align-items:center;gap:.55rem;
+  max-width:min(26rem,calc(100% - var(--lb) * 2 - 1.4rem));padding:.5rem .55rem .5rem .5rem;border-radius:14px;background:rgba(10,10,12,.88);color:#fff;
+  box-shadow:0 .5rem 1.4rem rgba(0,0,0,.4);animation:invIn .35s cubic-bezier(.2,1.3,.4,1)}
+.invite[hidden]{display:none}
+.invite img{width:3.6rem;height:3.6rem;border-radius:12px;flex:none;background:linear-gradient(160deg,#5fc8ff,#9be338);object-fit:cover}
+.inv-t{display:flex;flex-direction:column;gap:.1rem;min-width:0;font:600 .8rem/1.2 var(--font)}
+.inv-t b{font:800 .9rem/1.1 var(--display)}
+/* the lobby's other players are bots, and their invites say so (the owner's call, December 13) */
+.inv-name{display:flex;align-items:center;gap:.4rem;min-width:0}
+.inv-t .bot{flex:none;padding:.12rem .4rem;border-radius:6px;background:#3a3d44;color:#dfe2e8;font:800 .62rem/1 var(--display);font-style:normal;letter-spacing:.06em}
+.inv-t span{color:#c9ccd2}
+.inv-yes,.inv-no{flex:none;height:2.2rem;padding:0 .85rem;border:0;border-radius:999px;font:800 .85rem/2.2rem var(--display);text-decoration:none;white-space:nowrap}
+.inv-yes{background:#9be338;color:#1f1a17;box-shadow:0 3px 0 #6fae1e}
+.inv-yes.dc{background:#5865f2;color:#fff;box-shadow:0 3px 0 #3b45b8}
+.inv-yes.rbx{background:#ff8a1f;color:#1f1a17;box-shadow:0 3px 0 #c25f08}
+.inv-no{background:rgba(255,255,255,.12);color:#fff}
+.invite:not([hidden]) ~ .feed,.feed:has(~ .invite:not([hidden])){opacity:0}
+@keyframes invIn{from{opacity:0;transform:translateY(.8rem) scale(.96)}to{opacity:1;transform:none}}
+@media (max-width:600px),(max-height:520px){.invite{left:.5rem;right:.5rem;max-width:none;gap:.4rem}.invite img{width:2.5rem;height:2.5rem}.inv-yes,.inv-no{padding:0 .6rem;font-size:.78rem}}
+body.touch .app.playing .invite{bottom:auto;top:calc(5.4rem + env(safe-area-inset-top))}
+/* desktop play: the world can fill the width behind the side buttons (the side bars' black goes, the buttons stay) */
+.mkt.wide{display:none;background:#2a2c31}
+.mkt.wide svg{fill:none!important;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.mkt.wide[aria-pressed=true]{background:#fff}.mkt.wide[aria-pressed=true] svg{stroke:#1f1a17}
+@media (min-width:900px) and (min-aspect-ratio:1/1) and (min-height:521px){
+  .app.playing .mkt.wide{display:grid}
+  .app.playing.wide #scenery{left:0!important;width:100%!important}
+}
+/* the skin pop-up for Minecraft: the x8 and the x16 skin side by side, big, to compare; pick one, then download it */
+#skinLook.two .skin-big{display:none}
+.skin .welcome:has(#skinLook.two:not([hidden])){width:min(40rem,100%)}
+#skinLook.two .skin-two{width:100%}
+.skin-two{display:none;gap:.8rem;width:min(36rem,86vw)}
+#skinLook.two .skin-two{display:grid;grid-template-columns:1fr 1fr}
+.skin-two button{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:.6rem .6rem .7rem;border:3px solid transparent;border-radius:18px;background:#f1efed;color:#1f1a17}
+.skin-two button[aria-pressed=true]{border-color:#9be338;background:#f3fbe6}
+.skin-two .pic{width:100%;aspect-ratio:1;border-radius:12px;background:repeating-conic-gradient(#e7e3df 0 25%,#fff 0 50%) 0 0/16px 16px;display:block;overflow:hidden}
+.skin-two img{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.skin-two b{font:800 1.4rem/1 var(--display)}
+.skin-two small{font:600 .8rem/1.2 var(--font);color:#6b6560;text-align:center}
+/* x8 / x16 next to Download */
+.botbar .actions .resx{display:flex;position:static;align-self:center;padding:.2em;gap:.15em;border-radius:999px;background:#24262b;font-size:1em}
+.botbar .actions .resx button{height:2.4em;min-width:2.9em;padding:0 .7em;border:0;border-radius:999px;background:transparent;color:#b9bbc0;font:800 .95em/1 var(--display)}
+.botbar .actions .resx button[aria-pressed=true]{background:#fff;color:#1f1a17}
+@media (max-width:600px),(max-height:520px){.botbar .actions .resx{display:none}}
+/* phones upright, playing: the six buttons share the top row evenly (each half of the row, three buttons a side), so
+   none sits on another on a narrow phone; the Discord pill and an invite sit below the round's line */
+@media (max-aspect-ratio:1/1){
+  .app.playing .hud{width:calc(50% - .9rem);gap:.35rem}
+  .app.playing .hud-l{left:calc(.5rem + env(safe-area-inset-left))}.app.playing .hud-r{right:calc(.5rem + env(safe-area-inset-right))}
+  .app.playing .hb{flex:1 1 0;width:auto;min-width:0;height:3.9rem;padding:.3rem .15rem;font-size:.66rem;line-height:1.05;text-align:center;border-radius:13px}
+  .app.playing .hb svg{width:1.35rem;height:1.35rem}
+  .app.playing .hb.dl img{width:58%;max-height:46%}
+  .app.playing .hb span{white-space:normal}
+  .app.playing .dcount{top:calc(8.2rem + env(safe-area-inset-top))!important}
+  body.touch .app.playing .invite{top:calc(11rem + env(safe-area-inset-top))!important}
+}
+/* Settings tab: the Effects switch (soft edges, shine, coloured lights); off on phones and tablets to start */
+.tabs [data-tab=settings]{--tc:#c9ccd2;order:3;display:flex;align-items:center;gap:.4rem}
+.tabs [data-tab=settings] svg{width:1.1em;height:1.1em;fill:#1f1a17}
+.set-h{margin:.2rem 0 .6rem;font:800 1.2rem/1 var(--display);color:#fff}
+/* Settings: the app (the converter installs as its own app: manifest.webmanifest, sw.js) */
+.app-h{margin-top:1.4rem}
+.app-get{display:inline-flex;align-items:center;gap:.6rem;height:3.2rem;padding:0 1.4rem 0 .5rem;border:0;border-radius:999px;background:#9be338;color:#1f1a17;font:800 1.1rem/1 var(--display);box-shadow:0 4px 0 #6fae1e}
+.app-get img{width:2.3rem;height:2.3rem;border-radius:9px}
+.app-how{margin:0;max-width:24rem;color:#d7d9de;font:600 1rem/1.45 var(--font)}
+.app-how b{color:#fff}
+.app-how svg{display:inline-block!important;width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.app-done{margin:0;color:#9be338;font:800 1.05rem/1 var(--display)}
+/* Make your own hair / accessories (the owner's call, December 16): opens the barbershop or the fashion studio (/ugc/) in a new tab. It
+   stays at the top of the Hair and Accessories tabs while the ready-made ones scroll under it */
+.own-top{position:sticky;top:-.85rem;z-index:5;margin:-.85rem -1rem .85rem;padding:.85rem 1rem .6rem;background:var(--sheet)}
+.own-top a{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:3rem;padding:.4rem 1rem;border-radius:999px;background:#ff8fc2;color:#1f1a17;font:700 1.15rem/1.1 var(--display);text-decoration:none;text-align:center}
+.own-top a:hover{filter:brightness(1.06)}.own-top a:focus-visible{outline:3px solid #fff;outline-offset:2px}.own-top svg{width:1.25em;height:1.25em;flex:none}
+/* ===== in the Wizard Arcade's lobby (?in): the panel alone; the world beside it is the arcade's ===== */
+html.in,html.in body{background:var(--sheet)}
+html.in .app{display:flex!important;flex-direction:column}
+html.in .stage{display:contents}
+html.in :is(#scenery,#view,.who-pill,.stage>.right-pills,.dcount,.feed,.invite,.hud,.lockup,.resizer,.grip,.legal,.rate,.bar .mkt,.bar .ttl,.gstat,.start,#skinPlay,.tabs [data-tab=settings]){display:none!important}
+html.in .bar{position:static;order:0;flex:none;height:auto;padding:.7rem .8rem .5rem;background:none}
+html.in .bar #bodySw{margin:0;flex:1;width:100%}html.in .bar #bodySw button{flex:1;font-size:1.05rem;padding:.6rem .3rem}
+html.in .sheet{order:1;flex:1;min-height:0;margin:0;border-radius:0}
+html.in .botbar{position:static;order:2;flex:none;height:auto;display:flex;flex-direction:column;align-items:stretch;gap:.6rem;padding:.7rem .8rem .8rem;background:#15161a}
+html.in .botbar .row1{order:2;height:auto;width:100%;font-size:1rem}
+html.in .botbar .actions{width:100%;display:flex;gap:.6rem}
+html.in .botbar .actions :is(.playbtn,.save-pill){flex:1;width:auto;height:3.2rem;padding:0 1rem;gap:.5rem;justify-content:center;border-radius:999px;font-size:1.15rem}
+html.in .botbar .actions .save-pill span{font-size:1.15rem;gap:.45rem}html.in .botbar .actions .save-pill img{display:none}
+html.in .botbar .actions .playbtn{order:3}html.in .botbar .actions .playbtn svg{display:none}
+html.in .botbar .whobar{flex:none;width:100%;height:3.4rem}html.in .whobar .go{height:2.6rem;font-size:1.05rem;padding:0 1.1rem}html.in .whobar input{font-size:1.05rem}
+html.in .botbar .actions .resx{display:flex;font-size:.9rem}
+@media (max-height:520px){html.in .bar{padding:.4rem .6rem .2rem}html.in .botbar{gap:.4rem;padding:.4rem .6rem .5rem}html.in .botbar .actions :is(.playbtn,.save-pill){height:2.6rem}html.in .botbar .whobar{height:2.8rem}html.in .whobar .go{height:2.1rem}}
+/* Experiment: the same studio stage and editing panels, no lobby, marketplace, assets or other extras. */
+#bodySw,#play,#playGo,#skinPlay,#wideBtn,#gstat,#market,#yt,#rbx,#dcount,#feed,#invite,.hud,.rate,#askPlays,#askWhy,.own-top,.app-h,#appHow,#appGet,#appDone,.tabs [data-tab=hats],.tabs [data-tab=settings],.tabs [data-tab=skins],.tabs [data-for=rk]:is([data-tab=outfit],[data-tab=acc],[data-tab=look]),.tabs [data-tab=face][data-for=rk],.mhchips {display:none!important}
+body:not(.rk) .tabs [data-for=rk]:is([data-tab=head],[data-tab=hairs]){display:block;order:1}
+body:not(.rk) .tabs [data-for=mc][data-tab=face]{display:block;order:2}
+#save span{white-space:nowrap} #save:disabled{opacity:.65;cursor:wait}
+</style>
+</head>
+<body>
+<script>
+/* ?in: this editor beside you in the Wizard Arcade's lobby (the owner's call, December 17, 2026: Edit on /skins/, Customize in the
+   lobby). The arcade (src/wizard-arcade/, "shops" script, EDITOR) shows this page in a frame over part of its window, and its lobby is
+   the stage: what this page tells its stage goes to the arcade instead (parent), and no world of its own is loaded. The arcade calls
+   window.GrugEditor: open(who), result(). Everything marked GRUG_IN is for this. */
+window.GRUG_IN = false;
+if (GRUG_IN) document.documentElement.classList.add('in');
+</script>
+<div class="app" id="app">
+  <section class="stage">
+    <iframe id="scenery" title="Your character" allow="fullscreen; gamepad"></iframe><script>if (!GRUG_IN) document.getElementById('scenery').src = '/roblox-to-minecraft/convert/play/index.html?backdrop&studio';</script>
+    <canvas id="view" aria-label="3D preview of the Minecraft skin"></canvas>
+    <header class="bar">
+      <a class="ttl more" href="/toolbox/" target="_blank" rel="noopener" aria-label="See more tools" data-tip="Grug Digital's tools"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><b>See More Tools</b></a>
+      <div class="seg" id="bodySw" role="group" aria-label="Body"><button type="button" data-body="mc" aria-pressed="true">Minecraft</button><button type="button" data-body="avatar" aria-pressed="false">Blocky</button><button type="button" data-body="kenney" aria-pressed="false">Kenney</button></div>
+      <div class="gstat" id="gstat"><b id="gTop"></b><span id="gSub"></span></div>
+      <button class="mkt wide" id="wideBtn" type="button" aria-pressed="false" aria-label="Wider view" data-tip="Wider view"><svg viewBox="0 0 24 24"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></button>
+      <a class="mkt yt" id="yt" href="https://www.youtube.com/@PolySwitchOfficial" target="_blank" rel="noopener" aria-label="Our YouTube channel" data-tip="Watch us on YouTube"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg></a>
+      <a class="mkt rbx" id="rbx" href="https://www.roblox.com/communities/1037127693/Grug-Digital#!/about" target="_blank" rel="noopener" aria-label="Join our Roblox group" data-tip="Join our Roblox group"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5.6 1.6 1.6 17.9l16.3 4.5 4.5-16.3zm4.9 7.2 4.6 1.3-1.3 4.6-4.6-1.3z"/></svg></a>
+      <button class="mkt" id="market" type="button" aria-haspopup="dialog" aria-label="Join our Discord" data-tip="Join our Discord"><svg viewBox="0 0 24 24"><path d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.7 15.7 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.4 1.6 17.3A17 17 0 0 0 6.9 20l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.6 0l.4.3-1.7.8L17 20a17 17 0 0 0 5.3-2.7c.4-4.6-.7-8.5-3-12zM8.5 14.9c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg></button>
+    </header>
+    <div class="who-pill">
+      <button id="me" type="button" aria-label="Find a player"><img id="meFace" src="/static/grug/logo-tile.svg" alt=""></button>
+      <button id="play" type="button" aria-label="Play" title="Play"><svg viewBox="0 0 24 24"><path d="M13.5 5.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9.8 8.9 7 22h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3A7.3 7.3 0 0 0 19 12v-2a5.2 5.2 0 0 1-4.5-2.5l-1-1.6A2 2 0 0 0 11.8 5c-.3 0-.5 0-.8.1L6 7.3V12h2V8.6z"/></svg></button>
+    </div>
+    <div class="right-pills">
+    
+    <div class="res" role="group" aria-label="Skin size"><button data-res="64" aria-pressed="false">64</button><button data-res="128" aria-pressed="true">HD</button></div>
+    </div>
+
+
+    <div class="botbar">
+      <div class="row1"><a class="lockup" href="/" aria-label="Grug Digital home"></a><div class="actions"><button class="playbtn" id="playGo" type="button"><svg viewBox="0 0 16 16"><path d="M4 2.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 4 2.5z"/></svg>Back to game</button><div class="res resx" role="group" aria-label="Skin size"><button data-res="64" aria-pressed="false">x8</button><button data-res="128" aria-pressed="true">x16</button></div><button class="save-pill" id="save" type="button" aria-label="Make papercraft"><img id="skinPng" alt=""><span><svg viewBox="0 0 16 16"><path d="M8 1a1 1 0 0 1 1 1v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2a1 1 0 0 1 1-1zM2 13h12v2H2z"/></svg>Make papercraft</span></button></div><div class="undo"><button id="undo" type="button" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="redo" type="button" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></div></div>
+<form class="search whobar" id="who" autocomplete="off" role="search">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
+        <input id="whoName" type="search" enterkeyhint="search" placeholder="Type a Roblox username to turn it into a Minecraft skin" maxlength="100" spellcheck="false" autocapitalize="off" aria-label="Roblox username">
+        <span class="spin" id="whoSpin" hidden></span><button class="go" type="submit">Convert</button></form>
+    </div>
+    <a class="lockup side" href="/" aria-label="Grug Digital home"></a>
+    <a class="dcount" id="dcount" href="https://discord.gg/3ENePvNGJy" target="_blank" rel="noopener" aria-label="Join our Discord community"><svg viewBox="0 0 24 24"><path d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.7 15.7 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.4 1.6 17.3A17 17 0 0 0 6.9 20l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.6 0l.4.3-1.7.8L17 20a17 17 0 0 0 5.3-2.7c.4-4.6-.7-8.5-3-12zM8.5 14.9c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg><span class="dc-t"><b><i class="dot"></i><span id="dcN">Join</span></b><em>Join community</em></span></a>
+    <div class="feed" id="feed" aria-hidden="true"></div>
+    <div class="invite" id="invite" hidden><img id="invPic" alt=""><div class="inv-t"><span class="inv-name"><b id="invWho"></b><i class="bot" title="This player is a bot">BOT</i></span><span id="invWhat"></span></div><a class="inv-yes" id="invYes" target="_blank" rel="noopener">Accept</a><button class="inv-no" id="invNo" type="button">Decline</button></div>
+    <div class="hud hud-l">
+      <button class="hb" id="playEdit" type="button"><svg viewBox="0 0 24 24"><path d="M8 3 3 6v5h3v10h12V11h3V6l-5-3a4 4 0 0 1-8 0z"/></svg><span>Customize</span></button>
+      <button class="hb" id="playShop" type="button"><svg viewBox="0 0 24 24"><path d="M6 7V6a6 6 0 0 1 12 0v1h3l-1.5 14h-15L3 7zm2 0h8V6a4 4 0 0 0-8 0z"/></svg><span>Pets</span><b class="coinb" id="coinBadge">0</b></button>
+      <button class="hb" id="playView" type="button"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="playViewName">First person</span></button>
+    </div>
+    <div class="hud hud-r" role="group" aria-label="Minigames">
+      <button class="hb join" id="lbJoin" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg><span>Join</span></button>
+      <button class="hb afk" id="lbAfk" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg><span>AFK</span></button>
+      <button class="hb dl" id="playDl" type="button"><img id="playDlPic" alt=""><span>Download</span></button>
+    </div>
+
+  </section>
+
+  <section class="sheet" aria-label="Customize">
+    <div class="resizer" id="resizer" role="separator" aria-orientation="vertical" aria-label="Panel width"><span class="grab"><svg viewBox="0 0 24 24"><path d="M9 6 3 12l6 6M15 6l6 6-6 6"/></svg></span></div>
+    <button class="grip" id="grip" type="button" aria-label="Bigger"><svg viewBox="0 0 24 24"><path d="M6 9l6-6 6 6M6 15l6 6 6-6"/></svg></button>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="avatars" data-for="mc" aria-selected="true">Avatars</button>
+      <button role="tab" data-tab="skins" data-for="mc" aria-selected="false">Skins</button>
+      <button role="tab" data-tab="clothing" data-for="mc" aria-selected="false">Clothing</button>
+      <button role="tab" data-tab="body" data-for="mc" aria-selected="false">Body</button>
+      <button role="tab" data-tab="hats" data-for="mc" aria-selected="false">Hats</button>
+      <button role="tab" data-tab="face" data-for="mc" aria-selected="false">Face</button>
+      <button role="tab" data-tab="head" data-for="rk" aria-selected="false">Head</button>
+      <button role="tab" data-tab="hairs" data-for="rk" aria-selected="false">Hair</button>
+      <button role="tab" data-tab="face" data-for="rk" aria-selected="false">Face</button>
+      <button role="tab" data-tab="outfit" data-for="rk" aria-selected="false">Clothing</button>
+      <button role="tab" data-tab="acc" data-for="rk" aria-selected="false">Accessories</button>
+      <button role="tab" data-tab="look" data-for="rk" aria-selected="false">Body</button>
+      <button role="tab" data-tab="settings" aria-selected="false" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>Settings</button>
+    </nav>
+    <div class="pane" data-pane="avatars" role="tabpanel">
+      
+      <div class="grid" id="players"></div>
+    </div>
+    <div class="pane" data-pane="skins" role="tabpanel" hidden>
+      <div class="grid" id="mcSkins"></div>
+    </div>
+    <div class="pane" data-pane="clothing" role="tabpanel" hidden>
+      <div class="chips" id="chips">
+        <button data-kind="all" aria-pressed="true">All</button><button data-kind="shirt" aria-pressed="false">Shirts</button><button data-kind="tshirt" aria-pressed="false">T-Shirts</button><button data-kind="pants" aria-pressed="false">Pants</button>
+      </div>
+      <div class="grid" id="closet"></div>
+    </div>
+    <div class="pane" data-pane="body" role="tabpanel" hidden>
+      <div class="chips"><button aria-pressed="true" tabindex="-1">Skin Tone</button></div>
+      <div class="grid" id="tones"></div>
+    </div>
+    <div class="pane" data-pane="head" role="tabpanel" hidden>
+      <p class="legal" style="display:block;position:static;margin:0 0 .65rem;text-align:left">Choose your head, hair and face. Paper prints the custom head as artwork on a foldable cube.</p>
+      <div class="chips mhchips"><button data-mh="round" aria-pressed="true">Round head</button><button data-mh="cube" aria-pressed="false">Minecraft head</button></div>
+      <div class="adjs" id="headAdj"></div>
+      <div class="grid" id="heads"></div>
+    </div>
+    <div class="pane" data-pane="hairs" role="tabpanel" hidden>
+      <div class="own-top"><a href="/ugc/#hair" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.500 4l3.500 3.500L8.500 19z"/></svg>Make your own hair</a></div>
+      <div class="swatches" id="hairCols"></div>
+      <div class="grid" id="hairStyles"></div>
+    </div>
+    <div class="pane" data-pane="face" role="tabpanel" hidden>
+      <div class="chips" id="fchips"><button data-fp="eye" aria-pressed="true">Eyes</button><button data-fp="brow" aria-pressed="false">Brows</button><button data-fp="mouth" aria-pressed="false">Mouth</button></div>
+      <div class="swatches" id="browCols"></div>
+      <div class="adjs" id="faceAdj"></div>
+      <div class="grid" id="faces"></div>
+    </div>
+    <div class="pane" data-pane="outfit" role="tabpanel" hidden>
+      <div class="chips" id="ochips"><button data-part="shirt" aria-pressed="true">Shirts</button><button data-part="pants" aria-pressed="false">Pants</button></div>
+      <div class="grid" id="outfits"></div>
+    </div>
+    <div class="pane" data-pane="acc" role="tabpanel" hidden>
+      <div class="own-top"><a href="/ugc/#accessories" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.500 4l3.500 3.500L8.500 19z"/></svg>Make your own accessories</a></div>
+      <div class="chips" id="achips"><button data-slot="eyewear" aria-pressed="true">Glasses</button><button data-slot="sound" aria-pressed="false">Headphones</button><button data-slot="earrings" aria-pressed="false">Earrings</button><button data-slot="necklaces" aria-pressed="false">Necklace</button><button data-slot="purses" aria-pressed="false">Bag</button><button data-slot="back" aria-pressed="false">Sword</button></div>
+      <div class="grid" id="accs"></div>
+    </div>
+    <div class="pane" data-pane="hats" role="tabpanel" hidden>
+      <div class="chips mhchips"><button data-mh="round" aria-pressed="true">Round head</button><button data-mh="cube" aria-pressed="false">Minecraft head</button></div>
+      <div class="chips" id="hchips"><button data-hk="hat" aria-pressed="true">Hats</button><button data-hk="hair" aria-pressed="false">Hair</button></div>
+      <div class="grid" id="bwHats"></div>
+    </div>
+    <div class="pane" data-pane="settings" role="tabpanel" hidden>
+      <h3 class="set-h">Effects</h3>
+      <div class="chips" id="fxChips"><button data-fx="on" aria-pressed="false">On</button><button data-fx="off" aria-pressed="false">Off</button></div>
+      <h3 class="set-h app-h">App</h3>
+      <button class="app-get" id="appGet" type="button" hidden><img src="app/icon-192.png" alt="">Install app</button>
+      <p class="app-how" id="appHow" hidden></p>
+      <p class="app-done" id="appDone" hidden>Installed</p>
+    </div>
+    <div class="pane" data-pane="look" role="tabpanel" hidden>
+      <div class="chips" id="lchips"><button data-sec="tone" aria-pressed="true">Skin Tone</button><button data-sec="kbody" id="kbChip" aria-pressed="false">Body Type</button></div>
+      <div class="grid" id="looks"></div>
+    </div>
+    <p class="legal"><b>Avatar Craft Studio · Experimental</b> · free, by <a href="/">Grug Digital</a> · not affiliated with Roblox or Mojang</p>
+  </section>
+</div>
+<div class="start" id="start" role="dialog" aria-modal="true" aria-labelledby="stTitle" hidden>
+  <div class="welcome">
+    <form class="step" id="startForm" autocomplete="off">
+      <div class="by"><img src="/static/grug/logo-tile.svg" alt="">Grug Digital</div>
+      <h1 id="stTitle">Avatar Craft Studio</h1>
+      <p class="lede">Turn your Roblox avatar into a printable paper figure.</p>
+      <ul class="facts"><li>Free</li><li>No sign-up</li><li>Printable PDF</li></ul>
+      <label class="field"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <input id="startName" type="search" enterkeyhint="go" placeholder="Roblox username" maxlength="100" spellcheck="false" autocapitalize="off" aria-label="Roblox username" required></label>
+      <button class="cta" id="startGo">Find avatar</button>
+      <div class="try" id="tryRow" hidden><span>Or try an example</span><div class="try-row" id="tryList"></div></div>
+      <div class="ask" id="askPlays" role="group" aria-label="What do you play?"><span>I play</span><div class="ask-row"><button type="button" data-v="roblox" aria-pressed="false">Roblox</button><button type="button" data-v="minecraft" aria-pressed="false">Minecraft</button><button type="button" data-v="both" aria-pressed="false">Both</button></div></div>
+      <div class="ask" id="askWhy" role="group" aria-label="What are you here for?"><span>I want to</span><div class="ask-row"><button type="button" data-v="skin" aria-pressed="false">Make a skin</button><button type="button" data-v="dress" aria-pressed="false">Dress up</button><button type="button" data-v="play" aria-pressed="false">Play</button><button type="button" data-v="look" aria-pressed="false">Look around</button></div></div>
+      <p class="fine">Use your own avatar or the included examples. Not affiliated with Roblox or Mojang.</p>
+    </form>
+    <div class="step" id="preview" hidden>
+      <div class="pv-pic"><img id="pvPic" alt=""></div>
+      <h2 id="pvName"></h2>
+      <p class="pv-user" id="pvUser"></p>
+      <ul class="facts" id="pvFound"></ul>
+      <div class="pv-row"><button class="ghost" id="pvBack" type="button">Back</button><button class="cta" id="pvOk" type="button">OK</button></div>
+    </div>
+  </div>
+</div>
+<div class="skin" id="skinCard" role="dialog" aria-modal="true" aria-labelledby="skTitle" hidden>
+  <div class="welcome">
+    <button class="x" id="skinX" type="button" aria-label="Close">×</button>
+    <div class="step" id="skinLook">
+      <h2 id="skTitle">Make papercraft</h2>
+      <div class="skin-big"><img id="skinBig" alt="The Minecraft skin picture"></div>
+      <div class="skin-two" id="skinTwo" role="group" aria-label="Skin size">
+        <button type="button" data-res="64" aria-pressed="false"><span class="pic"><img id="skin64" alt="The x8 skin"></span><b>x8</b><small>64 × 64 · Java & Bedrock</small></button>
+        <button type="button" data-res="128" aria-pressed="true"><span class="pic"><img id="skin128" alt="The x16 skin"></span><b>x16</b><small>128 × 128 HD · Bedrock</small></button>
+      </div>
+      <button class="cta" id="skinGo" type="button"><svg viewBox="0 0 16 16"><path d="M8 1a1 1 0 0 1 1 1v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2a1 1 0 0 1 1-1zM2 13h12v2H2z"/></svg>Continue to papercraft</button>
+      <button class="ghost tryg" id="skinPlay" type="button"><svg viewBox="0 0 16 16"><path d="M4 2.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 4 2.5z"/></svg>Try in game</button>
+    </div>
+    <div class="step" id="skinOwn" hidden>
+      <h2>Are these clothes yours?</h2>
+      <label class="own"><input type="checkbox" id="ownOk">I bought these shirts and pants on Roblox, or the creator lets me use them.</label>
+      <button class="cta" id="ownGo" type="button" disabled><svg viewBox="0 0 16 16"><path d="M8 1a1 1 0 0 1 1 1v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2a1 1 0 0 1 1-1zM2 13h12v2H2z"/></svg>Continue to papercraft</button>
+    </div>
+  </div>
+</div>
+<div class="skin" id="rewardCard" role="dialog" aria-modal="true" aria-labelledby="rwTitle" hidden>
+  <div class="welcome">
+    <button class="x" id="rwX" type="button" aria-label="Close">×</button>
+    <div class="step">
+      <div class="rw-pearl" aria-hidden="true">+50</div>
+      <h2 id="rwTitle"></h2>
+      <p class="lede" id="rwText"></p>
+      <button class="cta" id="rwGo" type="button">Sure thing!</button>
+      <button class="ghost wide" id="rwNo" type="button">Not now</button>
+    </div>
+  </div>
+</div>
+<div class="market" id="marketCard" role="dialog" aria-modal="true" aria-labelledby="mkTitle">
+  <div class="card">
+    <button class="x" id="marketX" type="button" aria-label="Close">×</button>
+    <img src="/static/grug/logo-tile.svg" alt="">
+    <h2 id="mkTitle">Grug Marketplace</h2>
+    <p>Sell or show off your avatar accessories, or browse what others made, on our Discord.</p>
+    <p>Join with this link to get the <b>Grug Digital Player</b> role.</p>
+    <a class="go" href="https://discord.gg/3ENePvNGJy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.7 15.7 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.4 1.6 17.3A17 17 0 0 0 6.9 20l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.6 0l.4.3-1.7.8L17 20a17 17 0 0 0 5.3-2.7c.4-4.6-.7-8.5-3-12zM8.5 14.9c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg>Join the Discord</a>
+  </div>
+</div>
+<div class="shop" id="shop" role="dialog" aria-modal="true" aria-label="Pets">
+  <div class="shop-card">
+    <div class="shop-top"><h2>Pets</h2><span class="coins" id="shopCoins"><i class="coin"></i><b>0</b></span><button class="back" id="shopX" type="button"><svg viewBox="0 0 16 16"><path d="M4 2.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 4 2.5z"/></svg>Back to game</button></div>
+    <div class="shop-body" id="shopBody"></div>
+    <div class="reveal" id="reveal" hidden><div class="rv-card"><img id="rvPic" alt=""><b id="rvName"></b><span id="rvNote"></span><button id="rvOk" type="button">Nice!</button></div></div>
+  </div>
+</div>
+<div class="rate" id="rate" hidden><span>Enjoying it?</span><a id="rateGo" href="https://polysw.itch.io/roblox-to-minecraft/rate?source=game" target="_blank" rel="noopener">Rate it ★</a><button class="x" id="rateX" aria-label="Close">×</button></div>
+
+<script src="/static/grug/said.js"></script>
+<script src="/roblox-to-minecraft/convert/studio.js"></script>
+<script src="/skins/data.js"></script>
+<script src="/skins/skinfix.js"></script>
+<script src="/roblox-to-minecraft/convert/vcursor.js"></script>
+<script src="/roblox-to-minecraft/convert/headmaker.js"></script>
+<script src="/avatar-craft/head-paper.js"></script>
+<script>
+/* The page: Avatars (a Roblox username → their classic shirt, T-shirt, pants and body colours: the only way in, the
+   owner's call), Clothing (what has been converted, tap to wear), Body (skin tones and the player's colours), and the
+   Marketplace (Grug's Discord). Everything is kept in this browser (localStorage). */
+(() => {
+'use strict';
+const MC = window.GrugMinecraft, STORE = 'grug.avatarcraft.editor.v1';
+const $ = s => document.querySelector(s);
+const KINDS = ['shirt', 'tshirt', 'pants'];
+const TYPE = { Shirt: 'shirt', TShirt: 'tshirt', Pants: 'pants' };
+const WORD = { shirt: 'Shirt', tshirt: 'T-Shirt', pants: 'Pants' };
+const PART = { head: 'head', torso: 'body', rightArm: 'rarm', leftArm: 'larm', rightLeg: 'rleg', leftLeg: 'lleg' };   // Roblox → skin
+const TONES = ['#f2f3f3', '#ffcc99', '#eab892', '#d7c59a', '#cc8e69', '#a05f35', '#7c5c46', '#694028', '#56423a', '#352a21',
+  '#f5cd30', '#fdea8d', '#ff9800', '#c4281c', '#ff66cc', '#b480ff', '#0d69ac', '#80bbdb', '#4b974b', '#a4bd47',
+  '#a3a2a5', '#635f62', '#1b2a35', '#111111'];
+/* Example players for trying it out: members of the Grug Digital Roblox group who opted in (December 2026). Kept as user
+   ids, and shown by their avatar picture only: their names aren't shown anywhere on the page (they're tagged "Example"). */
+const EXAMPLES = [189466385, 3200999956, 1503347827, 3597445370, 1198723945, 1427659174, 3178843566, 3421592963];
+const API = '/api/roblox';
+const ICON = {
+  plus: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>',
+  x: '<svg viewBox="0 0 12 12" fill="none"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>',
+};
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const cnv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+
+const toast = (m, at) => { if (window.GRUG_SAID) GRUG_SAID(m, { at }); };   // said in the button that was pressed, or beside it (static/grug/said.js)
+const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+const loadCanvas = async src => { const i = await loadImg(src); const c = cnv(i.naturalWidth, i.naturalHeight); c.getContext('2d').drawImage(i, 0, 0); return c; };
+
+/* ---------- what's kept ----------
+   items: [{ id, kind, name, rid, pic, l64, l128, under }]  (rid: Roblox asset id; pic: the catalog picture or a small copy)
+   players: [{ id, name, displayName, headshot, avatar, items: [{ id, name, type, thumb }], body }] */
+let db = { res: 128, worn: { shirt: null, tshirt: null, pants: null }, tone: '#eab892', parts: null, player: null, items: [], players: [] };
+try { const o = JSON.parse(localStorage.getItem(STORE) || 'null'); if (o && Array.isArray(o.items)) db = Object.assign(db, o); } catch (e) {}
+db.worn = Object.assign({ shirt: null, tshirt: null, pants: null }, db.worn);
+const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) { toast('Storage full'); } };
+const layers = new Map();
+const layerOf = it => {
+  if (!layers.has(it.id)) layers.set(it.id, Promise.all([loadCanvas(it.l64), loadCanvas(it.l128)]).then(([a, b]) => ({ 64: a, 128: b, under: !!it.under })));
+  return layers.get(it.id);
+};
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* ---------- undo / redo: what's worn and the body ---------- */
+const snap = () => JSON.stringify({ worn: db.worn, tone: db.tone, parts: db.parts, player: db.player });
+const past = [], future = [];
+const remember = () => { past.push(snap()); if (past.length > 50) past.shift(); future.length = 0; showUndo(); };
+const restore = s => { const o = JSON.parse(s); db.worn = o.worn; db.tone = o.tone; db.parts = o.parts; db.player = o.player; };
+const showUndo = () => { $('#undo').disabled = !past.length; $('#redo').disabled = !future.length; };
+$('#undo').addEventListener('click', async () => { if (!past.length) return; future.push(snap()); restore(past.pop()); showUndo(); await changed(); });
+$('#redo').addEventListener('click', async () => { if (!future.length) return; past.push(snap()); restore(future.pop()); showUndo(); await changed(); });
+
+/* ---------- put it on the character ---------- */
+const over = (a, b) => {   // the T-shirt's decal over the shirt (or over nothing)
+  if (!b) return a; if (!a) return b;
+  const o = { under: false };
+  for (const r of [64, 128]) { const c = cnv(r, r), x = c.getContext('2d'); x.drawImage(a[r], 0, 0); x.drawImage(b[r], 0, 0); o[r] = c; }
+  return o;
+};
+async function wear(){
+  const get = async k => { const it = db.items.find(i => i.id === db.worn[k]); return it ? layerOf(it) : null; };
+  const [s, t, p] = await Promise.all(KINDS.map(get));
+  await MC.set({ skin: db.tone, parts: db.parts });
+  await MC.wearLayers({ top: over(s, t), bottom: p });
+}
+async function changed(){ if(db.look)db.look.tone=db.parts?.head||db.tone; persist(); draw(); await wear(); if(db.look)sendHead(true); }
+
+/* ---------- T-shirts: a square decal on the front of the torso ----------
+   A catalog T-shirt picture (420 x 420) always shows the decal in the square from 20% to 80% of the picture, on a white
+   tee; the white around the decal (reached from the square's edges) is see-through, as the decal is in Roblox. The square
+   is stretched over the whole torso front, as the shirt's torso is. */
+function teeLayers(img){
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const N = 256, d = cnv(N, N), dx = d.getContext('2d', { willReadFrequently: true });
+  dx.imageSmoothingQuality = 'high';
+  dx.drawImage(img, W * 0.2, H * 0.2, W * 0.6, H * 0.6, 0, 0, N, N);
+  {   // the tee showing round the decal, from the square's edges inwards
+    const im = dx.getImageData(0, 0, N, N), a = im.data, seen = new Uint8Array(N * N), q = [];
+    const white = i => a[i * 4 + 3] > 200 && a[i * 4] > 238 && a[i * 4 + 1] > 238 && a[i * 4 + 2] > 238;
+    for (let i = 0; i < N; i++) [i, (N - 1) * N + i, i * N, i * N + N - 1].forEach(j => { if (!seen[j] && white(j)) { seen[j] = 1; q.push(j); } });
+    while (q.length) { const j = q.pop(); a[j * 4 + 3] = 0; const X = j % N, Y = (j / N) | 0;
+      [[X - 1, Y], [X + 1, Y], [X, Y - 1], [X, Y + 1]].forEach(([u, v]) => { if (u < 0 || v < 0 || u >= N || v >= N) return; const k = v * N + u; if (!seen[k] && white(k)) { seen[k] = 1; q.push(k); } }); }
+    dx.putImageData(im, 0, 0);
+  }
+  const out = {};
+  for (const r of [64, 128]) {
+    const s = r / 64, w = 8 * s, h = 12 * s;   // the torso front: x 20..28, y 20..32 in the 64 layout
+    let src = d, sw = N, sh = N;
+    while (sw / 2 >= w * 2 || sh / 2 >= h * 2) { const n = cnv(Math.max(w, sw >> 1), Math.max(h, sh >> 1)); const nx = n.getContext('2d'); nx.imageSmoothingQuality = 'high'; nx.drawImage(src, 0, 0, sw, sh, 0, 0, n.width, n.height); src = n; sw = n.width; sh = n.height; }
+    const L = cnv(r, r), lx = L.getContext('2d', { willReadFrequently: true });
+    lx.imageSmoothingQuality = 'high'; lx.drawImage(src, 0, 0, sw, sh, 20 * s, 20 * s, w, h);
+    const im = lx.getImageData(20 * s, 20 * s, w, h), a = im.data;
+    for (let i = 3; i < a.length; i += 4) a[i] = a[i] >= 128 ? 255 : 0;   // a skin pixel is there or not
+    lx.putImageData(im, 20 * s, 20 * s);
+    out[r] = L;
+  }
+  return out;
+}
+
+// a picture (URL) → converted and kept (not worn). rid: a Roblox asset id, so the same piece isn't kept twice
+async function convert(src, kind, o){
+  o = o || {};
+  const had = o.rid && db.items.find(i => i.rid === o.rid && i.kind === kind);
+  if (had) return had;
+  let L, under = false;
+  if (kind === 'tshirt') L = teeLayers(await loadImg(src));
+  else { const r = await MC.convertRoblox(src, { as: kind }); L = r.layers; under = !!r.under; }
+  const it = { id: newId(), kind, name: o.name || WORD[kind], pic: o.pic || '', l64: L[64].toDataURL('image/png'), l128: L[128].toDataURL('image/png'), under };
+  if (o.rid) it.rid = o.rid;
+  db.items.unshift(it);
+  return it;
+}
+const blobOf = async url => { const r = await fetch(url, { mode: 'cors', credentials: 'omit' }); if (!r.ok) throw new Error('picture ' + r.status); return r.blob(); };
+async function fromRoblox(a){   // one of a player's items: { id, name, type, thumb }
+  const kind = TYPE[a.type], had = db.items.find(i => i.rid === a.id && i.kind === kind);
+  if (had) return had;
+  const url = URL.createObjectURL(await blobOf(a.thumb));
+  try { return await convert(url, kind, { rid: a.id, name: a.name, pic: a.thumb }); } finally { URL.revokeObjectURL(url); }
+}
+
+/* ---------- a player: their classic clothes and body colours ---------- */
+const partsOf = body => body ? Object.fromEntries(Object.entries(PART).map(([k, p]) => [p, body[k]])) : null;
+async function wearPlayer(p){
+  clearFull();
+  remember();
+  let got = 0, failed = 0;
+  for (const kind of KINDS) {
+    const a = p.items.find(i => TYPE[i.type] === kind);
+    db.worn[kind] = null;
+    if (!a) continue;
+    try { db.worn[kind] = (await fromRoblox(a)).id; got++; } catch (e) { console.error(e); failed++; }
+  }
+  if (failed && !got) toast('Roblox is busy');
+  if (p.body) db.parts = partsOf(p.body); else db.parts=null;
+  db.look.tone=db.parts?.head||db.tone;
+  db.player = p.id;
+  await changed();
+  return got;
+}
+// a username → the player (null, with a toast, when there's none)
+async function fetchPlayer(q){
+  let d;
+  try { d = await (await fetch(API + '?user=' + encodeURIComponent(q))).json(); } catch (e) { d = { error: 'roblox' }; }
+  if (d.error) { toast(d.error === 'notfound' ? 'Player not found' : d.error === 'name' ? 'Check the name' : 'Roblox is busy'); return null; }
+  const p = Object.assign({}, d.user, { items: d.items || [], body: d.body || null });
+  if (EXAMPLES.includes(p.id)) p.example = true;
+  return p;
+}
+const nameOf = p => p.example ? 'Example' : (p.displayName || p.name);
+let exampleThumbs = {};
+const loadExamples = async () => {
+  try { const d = await (await fetch(API + '?thumbs=' + EXAMPLES.join(','))).json(); exampleThumbs = d.thumbs || {}; } catch (e) { exampleThumbs = {}; }
+  return exampleThumbs;
+};
+// keep the player and put their look on
+async function adopt(p){
+  db.players = [p].concat(db.players.filter(x => x.id !== p.id)).slice(0, 40);
+  const got = await wearPlayer(p);
+  if (got || !p.items.length) toast(got ? 'Outfit added' : 'No classic clothes');
+  if (got) askRate();
+  return got;
+}
+async function lookup(q){   // the Avatars tab's search: straight on, like the Roblox editor
+  const spin = $('#whoSpin');
+  if (!spin.hidden) return false;
+  spin.hidden = false;
+  try {
+    const p = await fetchPlayer(q); if (!p) return false;
+    visitUser(p);
+    $('#whoName').value = ''; $('#whoName').blur();
+    await adopt(p);
+    return true;
+  } finally { spin.hidden = true; }
+}
+$('#who').addEventListener('submit', e => { e.preventDefault(); const q = $('#whoName').value.trim(); if (!q) return; visitAdd('conv');
+  if (body !== 'mc') setBody('mc');
+  if ($('#app').classList.contains('playing')) leavePlay(true);   // the outfit lands in the editor, where you can see it
+  showTab('avatars'); lookup(q); });
+// the username bar is the heart of the converter: touching it, or pasting into it, brings back the Minecraft body
+const toMinecraft = () => { if (body !== 'mc') { setBody('mc'); showTab('avatars'); } };
+['focus', 'paste', 'pointerdown'].forEach(t => $('#whoName').addEventListener(t, toMinecraft));
+if (innerWidth < 600) $('#whoName').placeholder = 'Roblox username';
+const findPlayer = () => { toMinecraft(); showTab('avatars'); $('#whoName').focus(); };
+$('#me').addEventListener('click', findPlayer);
+
+/* ---------- drawing the sheet ---------- */
+const tile = (cls, inner, name, attrs) => `<div role="button" tabindex="0" class="t ${cls}" ${attrs || ''}><span class="sq">${inner}</span><span class="nm">${esc(name)}</span></div>`;
+function figure(parts, tone){   // a small blocky body in these colours
+  const s = 4, c = cnv(16 * s, 32 * s), x = c.getContext('2d'), col = p => (parts && parts[p]) || tone;
+  [['head', 4, 0, 8, 8], ['body', 4, 8, 8, 12], ['rarm', 0, 8, 4, 12], ['larm', 12, 8, 4, 12], ['rleg', 4, 20, 4, 12], ['lleg', 8, 20, 4, 12]]
+    .forEach(([p, X, Y, w, h]) => { x.fillStyle = col(p); x.fillRect(X * s, Y * s, w * s, h * s); });
+  return c;
+}
+let kindShown = 'all';
+function draw(){
+  // Avatars: + first (find a player), then the players looked up
+  $('#players').innerHTML = tile('add', ICON.plus, 'Add', 'data-act="find" aria-label="Find a player"') + db.players.map(p =>
+    tile(db.player === p.id ? 'on' : '', `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(p.avatar || p.headshot || '/static/grug/logo-tile.svg')}">`, nameOf(p), `data-player="${p.id}"` + (p.example ? '' : ` title="@${esc(p.name)}"`))).join('')
+    + EXAMPLES.filter(id => exampleThumbs[id] && !db.players.some(p => p.id === id)).map(id =>
+    tile('', `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(exampleThumbs[id])}">`, 'Example', `data-example="${id}"`)).join('');
+  // Clothing: + first (add a picture), then what's been converted
+  const shown = db.items.filter(i => kindShown === 'all' || i.kind === kindShown);
+  $('#closet').innerHTML = tile('add', ICON.plus, 'Add', 'data-act="find" aria-label="Find a player"') + shown.map(i =>
+    tile(db.worn[i.kind] === i.id ? 'on' : '', `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(i.pic)}"><span class="x" role="button" tabindex="0" data-del="${i.id}" aria-label="Remove">${ICON.x}</span>`, i.name, `data-item="${i.id}"`)).join('')
+  // Body: the player's own colours (when there are some), then the tones
+  const p = db.players.find(x => x.id === db.player) || db.players.find(x => x.body);
+  $('#tones').innerHTML = (p && p.body ? tile(db.parts ? 'on' : '', '<span data-fig></span>', nameOf(p), `data-parts="${p.id}"`) : '') +
+    TONES.map(h => tile(!db.parts && db.tone === h ? 'on' : '', `<span class="tone" style="background:${h}"></span>`, '', `data-tone="${h}" aria-label="Skin tone ${h}"`)).join('');
+  const f = $('#tones [data-fig]'); if (f) f.replaceWith(figure(partsOf(p.body), db.tone));
+  const me = db.players.find(x => x.id === db.player);
+  $('#meFace').src = me && me.headshot || '/static/grug/logo-tile.svg';
+  document.querySelectorAll('#tones .t .nm').forEach(n => { if (!n.textContent) n.remove(); });
+}
+$('#players').addEventListener('click', async e => {
+  const b = e.target.closest('.t'); if (!b) return;
+  if (b.dataset.act === 'find') return findPlayer();
+  if (b.dataset.example) { b.classList.add('busy'); try { const p = await fetchPlayer(b.dataset.example); if (p) await adopt(p); } finally { b.classList.remove('busy'); } return; }
+  const p = db.players.find(x => x.id === +b.dataset.player); if (!p) return;
+  b.classList.add('busy');
+  try { const got = await wearPlayer(p); if (got || !p.items.length) toast(got ? 'Outfit on' : 'No classic clothes'); } finally { b.classList.remove('busy'); }
+});
+$('#closet').addEventListener('click', async e => {
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    e.stopPropagation(); remember();
+    const it = db.items.find(i => i.id === del.dataset.del); if (!it) return;
+    db.items = db.items.filter(i => i !== it); layers.delete(it.id);
+    if (db.worn[it.kind] === it.id) db.worn[it.kind] = null;
+    return changed();
+  }
+  const b = e.target.closest('.t'); if (!b) return;
+  if (b.dataset.act === 'find') return findPlayer();
+  const it = db.items.find(i => i.id === b.dataset.item); if (!it) return;
+  clearFull();
+  remember();
+  db.worn[it.kind] = db.worn[it.kind] === it.id ? null : it.id;   // tap to put on, tap again to take off
+  await changed();
+});
+$('#tones').addEventListener('click', async e => {
+  const b = e.target.closest('.t'); if (!b) return;
+  clearFull();
+  remember();
+  if (b.dataset.tone) { db.tone = b.dataset.tone; db.parts = null; }
+  else { const p = db.players.find(x => x.id === +b.dataset.parts); if (p) db.parts = partsOf(p.body); }
+  await changed();
+});
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  kindShown = b.dataset.kind;
+  document.querySelectorAll('#chips button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  draw();
+});
+
+document.querySelector('.sheet').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button]')) { e.preventDefault(); e.target.click(); }
+});
+
+/* ---------- tabs and the sheet's handle ---------- */
+function showTab(t){
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+  if (t === 'outfit' || t === 'acc' || t === 'look') drawRK();
+  document.querySelectorAll('.pane').forEach(p => { p.hidden = p.dataset.pane !== t; });
+}
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab); });
+$('#grip').addEventListener('click', () => { const on = $('#app').classList.toggle('tall'); $('#grip').setAttribute('aria-label', on ? 'Smaller' : 'Bigger'); });
+let gy = null;
+$('#grip').addEventListener('pointerdown', e => { gy = e.clientY; });
+addEventListener('pointerup', e => { if (gy == null) return; const d = e.clientY - gy; gy = null; if (Math.abs(d) > 24) { $('#app').classList.toggle('tall', d < 0); } });
+
+/* ---------- size ---------- */
+const showRes = () => document.querySelectorAll('.res button, #skinTwo button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.res === db.res)));
+document.querySelectorAll('.res, #skinTwo').forEach(g => g.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  db.res = +b.dataset.res; persist(); showRes(); await MC.set({ res: db.res });
+}));
+
+/* ---------- the stage: first the studio (/roblox-to-minecraft/convert/play/index.html?backdrop&studio: only your character, on a small piece of the
+   island, so everything goes on its detail); Try in game loads the Grug lobby (/roblox-to-minecraft/convert/play/index.html?backdrop, with /roblox-to-minecraft/convert/play/lobby.js)
+   in its place and starts playing. From then on the lobby keeps running: Customize dresses you in it (keys go to it from
+   the panel too) and Back to game just puts the panel away (December 14, the owner's call) ---------- */
+let inGame = !!window.GRUG_IN, wantPlay = false;
+const PLAY_WORD = () => window.GRUG_IN ? 'Done' : inGame ? 'Back to game' : 'Try in game';
+const showPlayWord = () => { $('#playGo').lastChild.textContent = PLAY_WORD(); $('#play').setAttribute('aria-label', PLAY_WORD()); $('#play').title = PLAY_WORD(); document.body.classList.toggle('ingame', inGame); };
+function startGame(){   // the studio becomes the lobby: the world, the other players, the rounds
+  inGame = true; wantPlay = true; showPlayWord(); closeSkin(); visitAdd('game', true);
+  $('#scenery').title = 'The Grug lobby: your character and the minigames';
+  $('#scenery').src = '/roblox-to-minecraft/convert/play/index.html?backdrop';
+}
+const stageWin = () => window.GRUG_IN ? parent : $('#scenery').contentWindow;
+const live = () => window.GRUG_IN || document.querySelector('.stage').classList.contains('live');
+const toStage = msg => { try { stageWin().postMessage(msg, '*'); } catch (e) {} };
+const sendSkin = () => { const png = MC.skinDataURL(); if (png) toStage({ type: 'grug-skin', png }); };
+addEventListener('message', e => {
+  if (!e.data || e.source !== stageWin()) return;
+  if (e.data.type === 'grug-backdrop-ready') { document.querySelector('.stage').classList.add('live'); sendSkin(); sendAvatar(); sendHead(true); }
+  else if (e.data.type === 'grug-play-exit') leavePlay(false);
+  else if (e.data.type === 'grug-esc') escNow();
+  else if (e.data.type === 'grug-hud') { $('#gTop').textContent = e.data.top || ''; $('#gTop').style.color = e.data.col || '#fff'; $('#gSub').textContent = e.data.sub || ''; }
+});
+addEventListener('grug:minecraft', e => { if (e.detail && e.detail.type === 'skin') sendSkin(); });
+const spin = () => { if (live()) toStage({ type: 'grug-orbit-spin', ms: 2800 }); else MC.spin(2800); };
+
+const leavePlay=()=>{}; const escNow=()=>{};
+/* ---------- the Grug Digital lockup in white (the brand kit's own SVG, its words recoloured, never retyped) ---------- */
+fetch('/static/grug/logo-lockup.svg').then(r => r.text()).then(t => { document.querySelectorAll('.lockup').forEach(a => { a.innerHTML = t.replace(/fill="#1A2410"/gi, 'fill="#ffffff"'); }); }).catch(() => {});
+/* ---------- the side bar's Download: the skin's picture (its UV layout) and the same card as the bottom bar's ---------- */
+{ const sync = () => { const p = $('#skinPng'); if (p && p.src) $('#playDlPic').src = p.src; };
+  new MutationObserver(sync).observe($('#skinPng'), { attributes: true, attributeFilter: ['src'] }); sync();
+  $('#playDl').addEventListener('click', () => $('#save').click()); }
+/* ---------- every visit: a username (or an example), a look at who that is, then OK and their skin turns round ---------- */
+const startCard = $('#start');
+let previewed = null;
+const showStep = which => { $('#startForm').hidden = which !== 'form'; $('#preview').hidden = which !== 'preview'; };
+$('#startForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const q = $('#startName').value.trim(); if (!q) return;
+  $('#startForm').classList.add('busy');
+  try {
+    const p = await fetchPlayer(q);
+    if (!p) { $('#startName').select(); return; }
+    preview(p);
+  } finally { $('#startForm').classList.remove('busy'); }
+});
+function preview(p){
+    previewed = p;
+    const kinds = KINDS.filter(k => p.items.some(i => TYPE[i.type] === k));
+    $('#pvPic').src = p.avatar || p.headshot || '/static/grug/logo-tile.svg';
+    $('#pvName').textContent = p.example ? 'Example avatar' : (p.displayName || p.name);
+    $('#pvUser').textContent = p.example ? '' : '@' + p.name; $('#pvUser').hidden = !!p.example;
+    $('#pvFound').innerHTML = kinds.length ? kinds.map(k => `<li>${WORD[k]}</li>`).join('') : '<li class="no">No classic clothes</li>';
+    showStep('preview'); $('#pvOk').focus();
+}
+$('#tryList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return;
+  $('#startForm').classList.add('busy');
+  try { const p = await fetchPlayer(b.dataset.id); if (p) preview(p); }
+  finally { $('#startForm').classList.remove('busy'); }
+});
+async function showTry(){   // four examples, a different four each visit
+  const th = await loadExamples(), ids = EXAMPLES.filter(id => th[id]).sort(() => Math.random() - .5).slice(0, 4);
+  if (!ids.length) return;
+  $('#tryList').innerHTML = ids.map(id => `<button type="button" data-id="${id}" aria-label="Example avatar"><img alt="" referrerpolicy="no-referrer" src="${esc(th[id])}"></button>`).join('');
+  $('#tryRow').hidden = false; draw();
+}
+$('#pvBack').addEventListener('click', () => { previewed = null; showStep('form'); $('#startName').select(); });
+$('#pvOk').addEventListener('click', async () => {
+  if (!previewed) return;
+  $('#preview').classList.add('busy');
+  visitAdd('pick', previewed.example ? 'example' : 'username'); visitUser(previewed);
+  try { const got = await adopt(previewed); startCard.hidden = true; showStep('form'); spin(); showTab('head'); sendHead(true); }
+  finally { $('#preview').classList.remove('busy'); }
+});
+
+const askRate=()=>{};
+/* ---------- the skin: its picture on the stage's Download button, big and sharp on the card, and the download ----------
+   The picture is drawn with nearest-neighbour scaling, so every pixel shows: it is plainly a Minecraft skin. Before a
+   download, one tap says the clothes are theirs to use (bought on Roblox, or the creator's permission); it is asked again
+   when the clothes change. Not enforceable, and not meant to be: it shows we care about the creators. */
+const skinPic = () => {
+  if (typeof body !== 'undefined' && body !== 'mc') { const u = tplUrl(db.look.shirt, 'shirt'); $('#skinPng').src = u; $('#skinBig').src = u; return; }
+  const png = MC.skinDataURL(); if (png) { $('#skinPng').src = png; $('#skinBig').src = png; } };
+async function getTemplates(){   // Blocky and Kenney: the Roblox shirt and pants templates, as PNGs
+  for (const [part, id] of [['shirt', db.look.shirt], ['pants', db.look.pants]]) {
+    if (!id) continue;
+    const im = await loadImg(tplUrl(id, part)), c = cnv(im.naturalWidth, im.naturalHeight); c.getContext('2d').drawImage(im, 0, 0);
+    const b = await new Promise(r => c.toBlob(r, 'image/png')), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `grug-${id}-${part}.png`; document.body.appendChild(a); a.click(); a.remove();
+  }
+  closeSkin(); toast('Saved', '#save'); visitAdd('tpl');
+}
+addEventListener('grug:minecraft', e => { if (e.detail && e.detail.type === 'skin') skinPic(); });
+const wornKey = () => KINDS.map(k => { const it = db.items.find(i => i.id === db.worn[k]); return it ? (it.rid || it.id) : '-'; }).join(',');
+const skinStep = which => { $('#skinLook').hidden = which !== 'look'; $('#skinOwn').hidden = which !== 'own'; };
+// both sizes of your skin, for the pop-up: made at x8, then x16, then back to the size you have on
+let twoBusy = false;
+async function skinTwo(){
+  if (twoBusy || body !== 'mc') return; twoBusy = true;
+  try { const cur = db.res, out = {};
+    for (const r of [cur === 64 ? 128 : 64, cur]) { await MC.set({ res: r }); out[r] = MC.skinDataURL(); }
+    if (out[64]) $('#skin64').src = out[64]; if (out[128]) $('#skin128').src = out[128];
+  } catch (e) {} finally { twoBusy = false; }
+}
+function openSkin(){
+ const k=wornKey();
+ if(k==='-,-,-'||(db.owned||[]).includes(k)) return getSkin();
+ $('#ownOk').checked=false;$('#ownGo').disabled=true;skinStep('own');$('#skinCard').hidden=false;$('#ownOk').focus();
+}
+const closeSkin = () => { $('#skinCard').hidden = true; };
+let craftBusy=false;
+async function getSkin(){
+ if(craftBusy)return;
+ craftBusy=true;const b=$('#save'),own=$('#ownGo');b.disabled=true;own.disabled=true;
+ try{
+   const png=MC.skinDataURL();if(!png)throw Error('Avatar is not ready.');
+   const model=await GrugHeadMaker.make(headLook());if(!model)throw Error('Try again when the head is ready.');
+   const converted=await GrugCraftHead.makeSkin(png,model,db.look.tone,mcRoundOn());
+   sessionStorage.setItem('grug.avatarcraft.handoff.v2',JSON.stringify({png:converted,rightsConfirmed:true}));
+   location.assign('/avatar-craft/paper/');
+ }catch(e){console.warn(e);toast(e.message||'Could not prepare your paper figure.',!$('#skinCard').hidden?'#ownGo':'#save');}
+ finally{craftBusy=false;b.disabled=false;own.disabled=!$('#ownOk').checked}
+}
+$('#save').addEventListener('click', openSkin);
+$('#skinX').addEventListener('click', closeSkin);
+$('#skinCard').addEventListener('click', e => { if (e.target === $('#skinCard')) closeSkin(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#skinCard').hidden) closeSkin(); });
+$('#skinGo').addEventListener('click', () => {
+  if (body !== 'mc') return getTemplates();
+  if (fullNow) return getSkin();   // a skin from Skins: nobody's Roblox clothes on
+  const k = wornKey();
+  if (k === '-,-,-' || (db.owned || []).includes(k)) return getSkin();   // nothing of anyone else's on, or already said
+  $('#ownOk').checked = false; $('#ownGo').disabled = true; skinStep('own'); $('#ownOk').focus();
+});
+$('#ownOk').addEventListener('change', () => { $('#ownGo').disabled = !$('#ownOk').checked; });
+$('#ownGo').addEventListener('click', () => {
+  if (!$('#ownOk').checked) return;
+  db.owned = [wornKey()].concat((db.owned || []).filter(k => k !== wornKey())).slice(0, 60); persist();
+  getSkin();
+});
+
+/* ---------- Minecraft, Blocky or Kenney: the bar's switch (everyone starts in Minecraft). All three are you in the lobby,
+   in the same world: the Minecraft skin is this page's Roblox clothes; Blocky and Kenney share a look of their own, the
+   Grug Wardrobe's shirts and pants, the Character Studio's Clothing tab pieces (/roblox-to-minecraft/convert/play/acc/), skin and hair, and Kenney's body
+   type, in db.look; the Minecraft character wears Blockwear's hats and hair (/roblox-to-minecraft/convert/play/hats/), in db.bw. The world gets both as
+   grug-avatar. ---------- */
+const tplUrl = (id, part) => /^look-/.test(id) ? `/character/looks/${id.slice(5)}/${part}.png` : `/character/wardrobe/${id}/${part}.webp`;   // the Looks keep theirs as PNGs
+// the Wardrobe's shirts and pants: ONE list for the whole site, character/wardrobe/wardrobe.json (its 31 outfits and the
+// 8 looks as look-<id>), read here so a new outfit shows up with no change to this page; shown in id order
+let WARDROBE = [];   // [id, name]
+fetch('/character/wardrobe/wardrobe.json').then(r => r.json()).then(w => {
+  WARDROBE = (w.items || []).map(it => [it.id, it.name]).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0); drawRK(); }).catch(() => {});
+const HAIRS = ['#2b1d14', '#4a2c1a', '#8a5a2b', '#d8b26a', '#1b1b1b', '#b5462e', '#e9e0c8', '#5a3b8c', '#2f6fd8', '#f27fb2'];
+const KBODIES = [['feminine', 'Feminine'], ['large', 'Masculine'], ['medium', 'Medium'], ['small', 'Small']];
+db.look = Object.assign({ shirt: 'look-grug', pants: 'look-grug', tone: '#eab892', hair: '#7a4b2a', acc: {}, knBody: 'medium',
+  head: 'Classic', headSize: 1.1, style: 'Swept & long', eyes: 0, brows: 0, mouth: 0, browColor: '#2a1d18', adj: {} }, db.look || {});
+if (!db.look.adj || typeof db.look.adj !== 'object') db.look.adj = {};
+if (!db.look.acc || typeof db.look.acc !== 'object') db.look.acc = {};
+delete db.look.hat; delete db.look.face;   // the first lobby's own boxes, gone
+db.bw = {hat:null,hair:null};   // Blockwear: the Minecraft character's hat and hair
+let body = 'mc', oPart = 'shirt', aSlot = 'eyewear', lSec = 'tone', hKind = 'hat';
+const KIND = { mc: 'mc', avatar: 'r6', kenney: 'kn' };
+const sendAvatar = () => toStage({ type: 'grug-avatar', av: Object.assign({ kind: KIND[body] }, db.look, { bw: db.bw }) });
+// the pieces: Blockwear's (/roblox-to-minecraft/convert/play/hats/) for Minecraft, the Character Studio's Clothing tab (/roblox-to-minecraft/convert/play/acc/) for Blocky and Kenney
+const ACC_N = { eyewear: 15, earrings: 10, sound: 10, necklaces: 10, purses: 8, back: 8 };
+let BW = [], ACCNAME = {};
+fetch('/roblox-to-minecraft/convert/play/hats/index.json').then(r => r.json()).then(l => { BW = l.map(h => ({ id: h.id, name: h.name, kind: h.kind }));
+  db.bwPicked = true; db.bw={hat:null,hair:null};   // a hat to start with (the owner's call)
+  drawBW(); }).catch(() => {});
+fetch('/roblox-to-minecraft/convert/play/acc/index.json').then(r => r.json()).then(l => { l.forEach(p => { ACCNAME[p.kind + '-' + p.n] = p.name; }); drawRK(); }).catch(() => {});
+function drawBW(){
+  const cur = db.bw[hKind], list = BW.filter(h => h.kind === hKind);
+  $('#bwHats').innerHTML = tile((cur ? '' : 'on') + ' none', 'None', '', 'data-bw=""') + list.map(h => tile(cur === h.id ? 'on' : '', `<img alt="" loading="lazy" src="/roblox-to-minecraft/convert/play/hats/thumbs/${h.id}.webp">`, h.name, `data-bw="${h.id}"`)).join('');
+  document.querySelectorAll('#hchips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hk === hKind)));
+}
+$('#bwHats').addEventListener('click', e => { const b = e.target.closest('[data-bw]'); if (!b) return; db.bw[hKind] = b.dataset.bw || null; persist(); drawBW(); sendAvatar(); });
+$('#hchips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { hKind = b.dataset.hk; drawBW(); } });
+/* ---------- Head, Hair and Face: the Character Studio's own (the head maker, headmaker.js, runs it out of sight) ---------- */
+const HEADS = ['Classic', 'Round', 'Egg', 'Heart', 'Square', 'Chubby', 'Slim', 'Pear', 'Diamond', 'Chin', 'Bell', 'Jaw'];
+const STYLES = ['None', 'Swept & long', 'Bob & fringe', 'Swoop & flick', 'Buzz', 'Crop', 'Side part', 'Spiky', 'Bowl', 'Puff', 'Curtains', 'Choppy bob', 'Long & straight', 'Wavy & long', 'Pigtails', 'Twin tails', 'Ponytail', 'High pony & fringe', 'Top bun', 'Twin buns', 'Braids', 'Sprout', 'Mohawk'];
+const FACE_N = { eye: 45, brow: 18, mouth: 12 }, FACE_KEY = { eye: 'eyes', brow: 'brows', mouth: 'mouth' };
+const HCOLS = {"black": "#1b1b1f", "dark brown": "#2a1d18", "brown": "#5a3a22", "chestnut": "#7a4b2a", "caramel": "#a8703a", "golden": "#d9a441", "blonde": "#f1d27a", "red": "#c2452d", "ginger": "#e8743b", "grey": "#8e8e96", "white": "#ece8df", "pink": "#ff8fc2", "blue": "#8aa8ff", "teal": "#4fd8c4", "lime": "#9be338", "lavender": "#c59bff"};
+let fPart = 'eye';
+const stPic = (cat, k) => `<img class="st" alt="" loading="lazy" src="/roblox-to-minecraft/convert/play/studio/${cat}-${k}.webp">`;
+const swatches = (cur, attr) => Object.entries(HCOLS).map(([nm, h]) => `<button type="button" ${attr}="${h}" aria-pressed="${String(cur === h)}" aria-label="${nm}" title="${nm}" style="background:${h}"></button>`).join('');
+const slider = (id, label, lo, hi, step, v) => `<label class="adj">${label}<input type="range" id="${id}" min="${lo}" max="${hi}" step="${step}" value="${v}"></label>`;
+function drawStudio(){
+  const L = db.look;
+  $('#heads').innerHTML = HEADS.map((nm, k) => tile(L.head === nm ? 'on' : '', stPic('head', k), nm, `data-head="${nm}"`)).join('');
+  $('#headAdj').innerHTML = slider('adjHead', 'Head size', 0.8, 1.3, 0.01, L.headSize);
+  $('#hairCols').innerHTML = swatches(L.hair, 'data-hcol');
+  $('#hairStyles').innerHTML = STYLES.map((nm, k) => tile(L.style === nm ? 'on' : '', stPic('hair', k), nm, `data-style="${nm}"`)).join('');
+  const cur = L[FACE_KEY[fPart]] | 0, a = Object.assign(GrugHeadMaker.adj0(fPart), L.adj[fPart] || {});
+  $('#faces').innerHTML = Array.from({ length: FACE_N[fPart] }, (_, k) => tile(cur === k ? 'on' : '', stPic(fPart, k), '', `data-face="${k}"`)).join('');
+  document.querySelectorAll('#faces .t .nm').forEach(n => { if (!n.textContent) n.remove(); });
+  $('#faceAdj').innerHTML = GrugHeadMaker.SLIDERS[fPart].map(([k, w, lo, hi, st]) => slider('adj_' + k, w, lo, hi, st, a[k])).join('');
+  $('#browCols').innerHTML = fPart === 'brow' ? swatches(L.browColor, 'data-bcol') : '';
+  document.querySelectorAll('#fchips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fp === fPart)));
+}
+// a look for the head maker: what is on, and nothing else
+const headLook = () => { const L = db.look; return { tone: L.tone, head: L.head, headSize: L.headSize, style: L.style, hair: L.hair, eyes: L.eyes, brows: L.brows, mouth: L.mouth, browColor: L.browColor, adj: L.adj }; };
+let headKey = '';
+const mcRoundOn = () => db.look.mcHead !== 'cube';   // Minecraft characters: the round head unless the Minecraft head is picked
+function syncMcHead(){
+  document.body.classList.toggle('mcround', mcRoundOn());
+  document.querySelectorAll('.mhchips button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.mh === 'round') === mcRoundOn())));
+}
+document.addEventListener('click', e => { const b = e.target.closest('.mhchips button'); if (!b) return;
+  db.look.mcHead = b.dataset.mh; persist(); syncMcHead(); if (body === 'mc') showTab('face'); sendHead(true); });
+function sendHead(force){
+  syncMcHead();
+  const round = body === 'mc' && mcRoundOn(), k = body + round + JSON.stringify(headLook()); if (!force && k === headKey) return; headKey = k;
+  // Minecraft with the Minecraft head gets the studio's face alone, laid on the front of its head in the game (never in the
+  // skin you download); with the round head (the default) it gets the studio's whole head, face and hair, as Blocky does
+  GrugHeadMaker.make(headLook()).then(r => { if (!r) return; if (body === 'mc' && !round) { toStage({ type: 'grug-mcface', tex: r.face }); toStage({ type: 'grug-mchead', round: false }); } else { toStage({ type: 'grug-head', head: r.head, hair: r.hair, color: r.color, tex: r.tex }); if (body === 'mc') toStage({ type: 'grug-mchead', round: true }); } }).catch(e => console.warn('head', e));
+}
+const headChanged = () => { persist(); drawStudio(); sendHead(); };
+$('#heads').addEventListener('click', e => { const b = e.target.closest('[data-head]'); if (b) { db.look.head = b.dataset.head; headChanged(); } });
+$('#hairStyles').addEventListener('click', e => { const b = e.target.closest('[data-style]'); if (b) { db.look.style = b.dataset.style; headChanged(); } });
+$('#hairCols').addEventListener('click', e => { const b = e.target.closest('[data-hcol]'); if (b) { db.look.hair = b.dataset.hcol; headChanged(); } });
+$('#browCols').addEventListener('click', e => { const b = e.target.closest('[data-bcol]'); if (b) { db.look.browColor = b.dataset.bcol; headChanged(); } });
+$('#faces').addEventListener('click', e => { const b = e.target.closest('[data-face]'); if (b) { db.look[FACE_KEY[fPart]] = +b.dataset.face; headChanged(); } });
+$('#fchips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { fPart = b.dataset.fp; drawStudio(); } });
+let adjT = 0;
+const adjInput = (fn) => e => { if (!e.target.matches('input[type=range]')) return; fn(e.target); persist(); clearTimeout(adjT); adjT = setTimeout(sendHead, 120); };
+$('#headAdj').addEventListener('input', adjInput(t => { db.look.headSize = +t.value; }));
+$('#faceAdj').addEventListener('input', adjInput(t => { db.look.adj[fPart] = Object.assign(GrugHeadMaker.adj0(fPart), db.look.adj[fPart] || {}, { [t.id.slice(4)]: +t.value }); }));
+function drawRK(){
+  const L = db.look; drawStudio();
+  // Clothing: the Wardrobe's shirts (their top pictures) or pants (their bottom pictures)
+  $('#outfits').innerHTML = WARDROBE.map(([id, nm]) => tile(L[oPart] === id ? 'on' : '', `<img alt="" loading="lazy" src="/character/wardrobe/${id}/${oPart === 'shirt' ? 'top' : 'bottom'}.webp">`, nm, `data-outfit="${id}"`)).join('');
+  // Accessories: none, then the kind's pieces (the Character Studio's own, with their pictures)
+  const cur = L.acc[aSlot];
+  $('#accs').innerHTML = tile((cur == null ? 'on' : '') + ' none', 'None', '', 'data-acc=""') + Array.from({ length: ACC_N[aSlot] }, (_, n) =>
+    tile(cur === n ? 'on' : '', `<img alt="" loading="lazy" src="/roblox-to-minecraft/convert/play/acc/${aSlot}-${n}-t.webp">`, ACCNAME[aSlot + '-' + n] || '', `data-acc="${n}"`)).join('');
+  // Body: skin tones, hair colours, or Kenney's four bodies
+  $('#looks').innerHTML = lSec === 'tone' ? TONES.map(h => tile(L.tone === h ? 'on' : '', `<span class="tone" style="background:${h}"></span>`, '', `data-tone="${h}" aria-label="Skin tone ${h}"`)).join('')
+    : KBODIES.map(([id, nm]) => tile(L.knBody === id ? 'on' : '', `<span class="tone" style="background:#3b3d42;border-radius:12px;width:${id === 'small' ? 46 : id === 'large' ? 68 : 58}%"></span>`, nm, `data-kbody="${id}"`)).join('');
+  document.querySelectorAll('#looks .t .nm').forEach(n => { if (!n.textContent) n.remove(); });
+  document.querySelectorAll('#ochips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.part === oPart)));
+  document.querySelectorAll('#achips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slot === aSlot)));
+  document.querySelectorAll('#lchips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sec === lSec)));
+}
+const lookChanged = () => { persist(); drawRK(); sendAvatar(); skinPic(); sendHead(); };
+$('#outfits').addEventListener('click', e => { const b = e.target.closest('[data-outfit]'); if (!b) return; db.look[oPart] = b.dataset.outfit; lookChanged(); });
+$('#accs').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (!b) return; if (b.dataset.acc === '') delete db.look.acc[aSlot]; else db.look.acc[aSlot] = +b.dataset.acc; lookChanged(); });
+$('#looks').addEventListener('click', e => { const b = e.target.closest('.t'); if (!b) return;
+  if (b.dataset.tone) db.look.tone = b.dataset.tone; else if (b.dataset.hair) db.look.hair = b.dataset.hair; else if (b.dataset.kbody) db.look.knBody = b.dataset.kbody; lookChanged(); });
+$('#ochips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { oPart = b.dataset.part; drawRK(); } });
+$('#achips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { aSlot = b.dataset.slot; drawRK(); } });
+$('#lchips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { lSec = b.dataset.sec; drawRK(); } });
+function setBody(b){
+  body = b;
+  document.querySelectorAll('#bodySw button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.body === b)));
+  document.body.classList.toggle('rk', b !== 'mc'); document.body.classList.toggle('kn', b === 'kenney');
+  if (b !== 'kenney' && lSec === 'kbody') lSec = 'tone';
+  showTab(b === 'mc' ? 'avatars' : 'head');
+  $('#save').setAttribute('aria-label','Make papercraft');
+  drawRK(); sendAvatar(); skinPic(); sendHead(true);
+}
+$('#bodySw').addEventListener('click', e => { const b = e.target.closest('[data-body]'); if (b && b.dataset.body !== body) setBody(b.dataset.body); });
+
+/* ---------- walking while you dress: keys pressed with the panel in focus go to the world (not while typing) ---------- */
+const GAME_KEYS = /^(Key[WASDR]|Arrow(Up|Down|Left|Right)|Space|Shift(Left|Right))$/;
+const typing = e => e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
+const modalOpen = () => !$('#start').hidden || !$('#skinCard').hidden || !$('#rewardCard').hidden || $('#marketCard').classList.contains('open') || !!document.querySelector('#sheet.open, .shop.open');
+['keydown', 'keyup'].forEach(t => addEventListener(t, e => {
+  if (typing(e) || modalOpen() || !GAME_KEYS.test(e.code)) return;
+  e.preventDefault();
+  toStage({ type: 'grug-key', code: e.code, down: t === 'keydown', repeat: e.repeat });
+}));
+addEventListener('blur', () => ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].forEach(code => toStage({ type: 'grug-key', code, down: false })));
+if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+// never the browser's own right-click menu, anywhere (the owner's call)
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- the panel's size: drag its edge (wide screens and phones on their side) or its handle (phones upright) ---------- */
+(() => {
+  const app = $('#app'), side = () => matchMedia('(min-width:600px) and (min-aspect-ratio:1/1)').matches;
+  const apply = () => {
+    if (side() && db.panelW2) document.documentElement.style.setProperty('--panel', Math.round(Math.min(db.panelW2, innerWidth * 0.7)) + 'px');
+    else document.documentElement.style.removeProperty('--panel');
+    app.style.gridTemplateRows = !side() && db.stageH ? `${Math.round(Math.min(Math.max(db.stageH, 0.18), 0.82) * 100)}fr ${Math.round((1 - Math.min(Math.max(db.stageH, 0.18), 0.82)) * 100)}fr` : '';
+  };
+  let drag = null;
+  const start = (e, rows) => { drag = { rows }; document.body.classList.add('resizing'); document.body.classList.toggle('rows', rows); e.preventDefault(); };
+  $('#resizer').addEventListener('pointerdown', e => start(e, false));
+  $('#grip').addEventListener('pointerdown', e => { if (!side()) start(e, true); });
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (drag.rows) { db.stageH = Math.min(0.82, Math.max(0.18, e.clientY / innerHeight)); app.classList.remove('tall'); drag.moved = true; }
+    else db.panelW2 = Math.min(innerWidth * 0.7, Math.max(320, innerWidth - e.clientX));
+    apply();
+  });
+  addEventListener('pointerup', () => { if (!drag) return; drag = null; document.body.classList.remove('resizing', 'rows'); persist(); });
+  addEventListener('resize', apply); apply();
+})();
+
+const visitUser=()=>{};const visitAdd=()=>{};
+/* ---------- Skins (December 2026, the owner's call): the Minecraft skins on grugdigital.com/skins/ (skins/data.js), to wear
+   as they are. A picked skin takes the place of the converted one: MC.skinDataURL() gives it to the stage and the pop-up
+   (made ready for the engine by /skins/skinfix.js: slim arms widened, the outer layer painted on), and MC.download() saves
+   the skin's own file (doubled for x16). Picking a player, a piece of clothing or a skin tone takes it off. Not in the
+   itch.io build, which has no /skins/: the tab goes when the list isn't there. ---------- */
+const SKLIST = (window.GS_DATA && GS_DATA.skins) || [];
+if (!SKLIST.length || !window.GrugSkinFix) { const t = document.querySelector('.tabs [data-tab="skins"]'); if (t) t.remove(); }
+const FULL = new Map();
+let fullNow = null;
+function fullOf(nid){
+  if (!FULL.has(nid)) FULL.set(nid, (async () => {
+    const s = SKLIST.find(x => x.nid === nid) || {}, F = window.GrugSkinFix, im = await loadImg('/skins/tex/' + nid + '.png');
+    const orig = cnv(64, 64); orig.getContext('2d').drawImage(im, 0, 0);
+    const game = F.ready(orig, s.model === 'slim');
+    return { name: s.first || 'skin', 64: game.toDataURL('image/png'), 128: F.hd(game).toDataURL('image/png'), file: { 64: orig.toDataURL('image/png'), 128: F.hd(orig).toDataURL('image/png') } };
+  })());
+  return FULL.get(nid);
+}
+const mcSkinURL = MC.skinDataURL, mcDownload = MC.download;
+MC.skinDataURL = () => fullNow ? fullNow[MC.get().res === 64 ? 64 : 128] : mcSkinURL();
+MC.download = async () => {
+  if (!fullNow) return mcDownload();
+  const res = MC.get().res === 64 ? 64 : 128, file = 'minecraft-skin-' + fullNow.name.replace(/[^A-Za-z0-9_]+/g, '') + (res === 128 ? '-hd' : '') + '.png';
+  const a = document.createElement('a'); a.href = fullNow.file[res]; a.download = file; document.body.appendChild(a); a.click(); a.remove();
+  return { file, res };
+};
+function drawSkins(){
+  const g = $('#mcSkins'); if (!g || !SKLIST.length) return;
+  g.innerHTML = SKLIST.map(s => tile(db.full === s.nid ? 'on' : '', `<img alt="" loading="lazy" src="/skins/renders/${esc(s.nid)}.webp">`, s.first, `data-skin="${esc(s.nid)}" title="First worn by ${esc(s.first)}"`)).join('');
+}
+function clearFull(){ if (!db.full) return; db.full = null; fullNow = null; persist(); drawSkins(); }
+$('#mcSkins').addEventListener('click', async e => {
+  const b = e.target.closest('.t[data-skin]'); if (!b) return;
+  if (db.full === b.dataset.skin) { clearFull(); sendSkin(); skinPic(); return; }   // tap again to take it off
+  b.classList.add('busy');
+  try {
+    fullNow = await fullOf(b.dataset.skin); db.full = b.dataset.skin;
+    db.look.mcHead = 'cube'; syncMcHead(); sendHead(true);   // the skin's own head, not the round one
+    persist(); drawSkins(); sendSkin(); skinPic(); toast('Skin on');
+  } catch (err) { console.error(err); toast('Try again'); } finally { b.classList.remove('busy'); }
+});
+
+let inReady = null;
+/* ---------- start (?user=name looks a player up straight away) ---------- */
+(async () => {
+  await MC.whenReady;
+  if (db.res !== 64 && db.res !== 128) db.res = 128;
+  showRes(); await MC.set({ res: db.res });
+  KINDS.forEach(k => { if (db.worn[k] && !db.items.some(i => i.id === db.worn[k])) db.worn[k] = null; });
+  draw(); await wear();
+  if (db.full && SKLIST.some(s => s.nid === db.full)) { try { fullNow = await fullOf(db.full); sendSkin(); } catch (e) { db.full = null; } } else db.full = null;
+  drawSkins(); showUndo(); skinPic(); drawRK();
+  if (new URLSearchParams(location.search).has('resume') && db.player) { startCard.hidden=true; showTab('head'); sendHead(true); return; }
+  const q = new URLSearchParams(location.search).get('user');
+  if (q) { await lookup(q); showTab('head'); }
+  else { startCard.hidden = false; setTimeout(() => $('#startName').focus(), 50); }   // every visit (December 14, the owner's call): a username or an example first
+  if (startCard.hidden) loadExamples().then(draw); else showTry();
+})();
+})();
+
+/* tooltips for [data-tip]: under the button, kept on screen; shown on hover, keyboard focus, or the game's cursor (.vhov) */
+{ const tip = document.createElement('div'); tip.className = 'tip'; tip.setAttribute('aria-hidden', 'true'); document.body.appendChild(tip);
+  let cur = null;
+  const show = el => { cur = el; tip.textContent = el.dataset.tip; const b = el.getBoundingClientRect(), w = tip.offsetWidth;
+    const x = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2)); tip.style.left = x + 'px'; tip.style.top = (b.bottom + 10) + 'px';
+    tip.style.setProperty('--ax', (b.left + b.width / 2 - x) + 'px'); tip.classList.add('on'); };
+  const hide = el => { if (cur === el) { cur = null; tip.classList.remove('on'); } };
+  document.querySelectorAll('[data-tip]').forEach(el => {
+    el.addEventListener('mouseenter', () => show(el)); el.addEventListener('mouseleave', () => hide(el));
+    el.addEventListener('focus', () => show(el)); el.addEventListener('blur', () => hide(el)); el.addEventListener('click', () => hide(el));
+    new MutationObserver(() => el.classList.contains('vhov') ? show(el) : hide(el)).observe(el, { attributes: true, attributeFilter: ['class'] });
+  }); }
+
+</script>
+</body>
+</html>
