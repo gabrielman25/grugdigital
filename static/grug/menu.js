@@ -74,7 +74,8 @@
       // /experimental
     ].concat([
       // Menu-only experiment: do not add to the public homepage or directory.
-      ['Aquarium Studio', '/aquarium-studio/', '/aquarium-studio/menu-preview.svg']
+      ['Aquarium Studio', '/aquarium-studio/', '/aquarium-studio/menu-preview.svg'],
+      ['Miniature horse tack', '/miniature-horse-tack/', '/miniature-horse-tack/menu-preview.webp']
     ]) },
     { name: 'Legacy', icon: 'clock', accent: 'ink', links: [
       ['Character editor', '/roblox-to-minecraft/convert/', 'shirt']] }

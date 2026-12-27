@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en" data-g-theme="dark" data-g-accent="lime">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#17171A">
+<meta name="description" content="An experimental pattern maker for miniature horse figurines. Measure your model, design a rug or saddle pad and print an actual-size PDF.">
+<title>Miniature Horse Tack Pattern Studio · Grug Digital</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="/static/grug/site.css">
+<style>/* Local studio layout. Component geometry, colors, typography, icons and the
+   logo are supplied by Grug Digital's unmodified v3 kit. */
+*{box-sizing:border-box}
+body{margin:0}
+button,input,summary{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button,summary{cursor:pointer;touch-action:manipulation}
+button{border:0;background:none;padding:0}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+.g-root{font-size:1rem}
+.g-root .g-icon{width:16px;height:16px;flex:none}
+.g-root .g-nav{min-height:62px;box-shadow:0 2px var(--g-line-soft)}
+.g-root .g-nav>a{display:flex;align-items:center}
+.g-root .g-nav .g-logo{height:30px}
+.offline-note{margin-left:auto;font-size:var(--g-fs-sm);color:var(--g-text-2);display:flex;align-items:center;gap:7px}
+.skip,.sr{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.skip:focus-visible{top:8px;left:8px;z-index:120;clip-path:none;width:auto;height:auto}
+.app{max-width:1536px;margin:0 auto;padding:clamp(20px,2vw,32px) clamp(20px,3.3vw,54px) 32px}
+.intro,.heading,.actions,.action-group,.row,.toggle,.fit-result,.sheet-size>div,.ribbon-readout>span{display:flex;align-items:center}
+.intro{justify-content:space-between;gap:16px;margin-bottom:22px}
+.heading{gap:14px;flex-wrap:wrap}
+.heading h1{font-size:clamp(1.65rem,2.55vw,2.375rem);line-height:1.11;letter-spacing:-.035em;font-weight:850}
+.experiment{display:inline-flex;align-items:center;gap:5px;font-size:.82rem;font-weight:800;background:var(--g-yellow);color:var(--g-yellow-on);border-radius:16px;padding:4px 10px;line-height:1.25}
+.experiment .g-icon{width:15px;height:15px}
+.intro p{color:var(--g-text-2);font-size:var(--g-fs-sm);margin-top:7px;line-height:1.35}
+.actions{gap:12px;flex:none}
+.action-group{gap:2px}
+.actions .g-btn{font-size:.94rem;min-height:44px}
+.actions .g-btn--ghost{padding-inline:12px}
+.actions .g-btn--icon{width:38px;padding:0}
+.actions .history{border-right:2px solid var(--g-line-soft);padding-right:9px;gap:1px}
+.actions .g-btn--primary{padding-inline:21px}
+#project-status{margin-bottom:12px;font-weight:650;font-size:.91rem}
+.bad,.field-error{color:var(--g-orange-glow)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(372px,31.2vw,430px);gap:22px;align-items:start}
+.visuals{display:grid;gap:17px;position:sticky;top:82px;min-width:0}
+.stage{position:relative;height:clamp(440px,calc(100svh - 374px),700px);min-width:0;background:var(--g-lime-200);color:var(--g-ink);border-radius:var(--g-r-xl);overflow:hidden;isolation:isolate;--g-pattern-color:var(--g-forest);--g-pattern-size:112px;--g-pattern-alpha:.033;--g-surface:#fff;--g-line:rgba(31,26,23,.2);--g-text:var(--g-ink);--g-text-2:#3D3934}
+.stage button{transition:background-color .12s ease,transform .12s ease}
+.stage button:active{transform:scale(.94)}
+.stage button:disabled{opacity:.38}
+.stage :focus-visible{outline-color:var(--g-ink)}
+.stage.outdated .artboard{opacity:.55}
+.stage-top,.stage-bottom{position:absolute;display:flex;align-items:center;justify-content:space-between;gap:10px;left:16px;right:16px;pointer-events:none;z-index:2}
+.stage-top{top:15px}
+.stage-bottom{bottom:14px}
+.stage-top>*:not(.print-heading),.stage-bottom>*{pointer-events:auto}
+.stage .view-choices{background:#fff;box-shadow:none;gap:0;padding:4px}
+.stage .view-choices button{font-size:.895rem;font-weight:720;min-height:34px;gap:6px;padding-inline:14px}
+.stage .view-choices button[aria-pressed=true]{background:var(--g-ink);color:#fff}
+.stage .view-choices button[aria-pressed=false]:hover{background:var(--g-paper)}
+.stage-tool,.zoom,.zoom button,#pagination{display:flex;align-items:center;justify-content:center;flex:none}
+.stage-tool,.zoom{border-radius:var(--g-r-pill);color:var(--g-ink);background:#fff}
+.stage-tool{width:41px;height:41px}
+.zoom{padding:2px;gap:1px}
+.zoom button{width:35px;height:35px;border-radius:50%}
+.zoom button:hover,.stage-tool:hover{background:var(--g-paper)}
+.zoom button>span{font:800 1.5rem/1 var(--g-font);transform:translateY(-1.5px)}
+#orbit-hint,.print-heading,#drawing-key,#pagination{display:flex;align-items:center;gap:7px;font-size:var(--g-fs-sm);line-height:1.25;font-weight:650}
+#orbit-hint b{padding:0 3px}
+#orbit-hint{pointer-events:none}
+.artboard{position:absolute;inset:31px 6px 26px;z-index:1;min-height:0}
+#model,.paper-view{display:block;width:100%;height:100%}
+#model{cursor:grab;touch-action:none;user-select:none;position:relative}
+#model.holding{cursor:grabbing}
+#model:focus-visible{outline:2px dashed var(--g-forest);outline-offset:-5px;border-radius:var(--g-r-xl)}
+.stage.flat{background:#FAFAF8;--g-pattern-alpha:0}
+.stage.flat .artboard{inset:63px 16px 62px}
+.paper-view{overflow:auto;scrollbar-color:#79787477 transparent;scrollbar-width:thin;overscroll-behavior:contain}
+.paper-view svg{display:block;width:100%;height:100%;max-width:none}
+.stage.flat .view-choices,.stage.flat #expand,.stage.flat .zoom{box-shadow:0 0 0 2px var(--g-line-soft)}
+#drawing-key{gap:15px;flex-wrap:wrap;font-size:.8125rem;row-gap:6px}
+#drawing-key span{display:flex;gap:5px;align-items:center}
+#drawing-key span:before{content:"";width:16px;border-top:2px solid var(--g-ink)}
+#drawing-key .finished:before{border-top:dashed 2px #23673F}
+#drawing-key .fold:before{border-top:dashed 2px #1C4EAD}
+#drawing-key .traced{color:#A22B4D}
+#drawing-key .traced:before{border-top:3px solid currentColor}
+#drawing-key .dart:before{border-top:dotted 2px #A22B4D}
+#drawing-key .ribbon:before{height:6px;width:6px;border:2px solid currentColor;transform:rotate(45deg);margin-right:2px}
+.stage[data-view=guide] .artboard{top:52px;bottom:104px}
+.stage[data-view=guide] #model{cursor:default;touch-action:auto}
+.guide-step{width:100%;display:flex;align-items:center;gap:16px}
+.guide-step>div{text-align:center;flex:1}
+.guide-step strong,.guide-step span{display:block;line-height:1.3}
+.guide-step strong{font-size:1.02rem;margin-bottom:3px}
+.guide-step span{max-width:34rem;margin:auto;font-weight:530;font-size:.898rem}
+.stage[data-view=sheet]{background:#D8D8DA;--g-pattern-alpha:0}
+.stage[data-view=sheet] .artboard{inset:30px 64px 53px}
+.stage[data-view=sheet] .paper-view{background:transparent}
+.stage[data-view=sheet] .stage-top{top:12px}
+.print-heading{font-size:.91rem;background:#fff;border-radius:var(--g-r-pill);min-height:38px;padding:0 15px}
+#pagination{gap:9px}
+#pagination .stage-tool{width:35px;height:35px}
+.is-expanded{overflow:hidden}
+.is-expanded .visuals{position:static}
+.stage.full{position:fixed!important;inset:0!important;z-index:100;height:100dvh!important;border-radius:0}
+.stage.full .artboard{inset:64px 24px}
+.stage.full[data-view=guide] .artboard{bottom:102px}
+.stage.full .stage-bottom{bottom:max(14px,env(safe-area-inset-bottom))}
+.pieces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.piece{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;min-width:0;font-size:.95rem;font-weight:700;color:var(--g-text-2);line-height:1.2;border-radius:var(--g-r-cover)}
+.tile-art{display:block;position:relative;width:100%;height:clamp(82px,10.9vh,129px);border-radius:var(--g-r-cover);background:#99D7FF;transition:transform var(--g-dur-1) var(--g-ease)}
+.piece[data-kind=cooler] .tile-art{background:#E0C9FF}
+.piece[data-kind=english] .tile-art{background:#FFD87F}
+.piece[data-kind=western] .tile-art{background:#9FE7CD}
+.piece img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.piece:hover .tile-art{transform:translateY(-3px)}
+.piece[aria-pressed=true]{color:var(--g-lime)}
+.piece[aria-pressed=true] .tile-art{outline:3px solid var(--g-lime);outline-offset:2px}
+.piece-check{display:none;position:absolute;top:6px;right:6px;align-items:center;justify-content:center;border-radius:50%;background:var(--g-ink);color:var(--g-lime);width:24px;height:24px}
+.piece[aria-pressed=true] .piece-check{display:flex}
+.piece-check .g-icon{width:14px;height:14px}
+
+.controls{min-width:0;padding:20px 22px;box-shadow:none;min-height:486px}
+.controls:focus{outline:none}
+.editor-tabs,.scale,.paper-size{display:flex;width:100%;box-shadow:none;background:var(--g-bg)}
+.editor-tabs{padding:5px;margin:0 0 20px}
+.editor-tabs button{flex:1;min-height:38px;font-size:.94rem;justify-content:center;gap:7px;padding-inline:.53em}
+.editor-tabs button[aria-pressed=false]:hover,.scale button[aria-pressed=false]:hover,.units button[aria-pressed=false]:hover,.paper-size button[aria-pressed=false]:hover{background:var(--g-surface-3)}
+.row,.toggle,.sheet-size>div,.fit-result,.ribbon-readout>span{justify-content:space-between;gap:8px}
+.row{min-height:30px;margin-bottom:10px}
+.row h2{font-size:1.09rem;line-height:1.25;font-weight:770;letter-spacing:-.018em}
+.row>span,.minor{font-size:.875rem;font-weight:600;color:var(--g-text-2)}
+.text-tool{display:inline-flex;align-items:center;gap:6px;flex:none;padding:6px 0;font-size:.845rem;font-weight:700;color:var(--g-accent-text)}
+.text-tool:hover{text-decoration:underline;text-underline-offset:4px}
+.scale{gap:3px;padding:4px;background:var(--g-field)}
+.scale button,.paper-size button{flex:1;font-weight:680;min-height:34px;justify-content:center;padding:.45em .38em}
+.scale button{font-size:.94rem;font-variant-numeric:tabular-nums}
+.scale button[aria-pressed=true],.units button[aria-pressed=true]{background:var(--g-text);color:var(--g-bg)}
+.helper{margin-top:9px;font-size:.825rem;color:var(--g-text-2);line-height:1.37}
+.controls hr{height:2px;background:var(--g-line-soft);margin:18px 0 15px;border:none}
+.units{padding:3px;background:var(--g-field);box-shadow:none}
+.units button{min-height:28px;min-width:42px;justify-content:center;padding:4px 9px;font-size:.845rem}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 15px}
+.measure{min-width:0}
+.measure label,.g-field-label,.toggle,.minor label{display:block;font-size:.84375rem;line-height:1.29;color:var(--g-text-2);font-weight:640;margin-bottom:6px}
+.measure.highlight label{color:var(--g-accent-text)}
+.value-box{position:relative}
+.g-input{border-radius:var(--g-r-cover);min-height:43px;padding:8px 12px;font-weight:620;color:var(--g-text);box-shadow:inset 0 0 0 2px rgba(255,255,255,.134)}
+.value-box .g-input{padding-right:41px}
+.value-box>span{font-size:.82rem;font-weight:500;position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--g-muted)}
+.g-input:hover{box-shadow:inset 0 0 0 2px var(--g-line)}
+.g-input:focus,.g-input:focus-visible{box-shadow:inset 0 0 0 2px var(--g-accent-text);outline:none}
+.g-input[aria-invalid=true]{box-shadow:inset 0 0 0 2px var(--g-orange-glow)}
+.field-error{font-size:.8rem;display:block;margin:4px 0 0;line-height:1.3}
+.fit-help{margin:13px 0 15px;display:flex;align-items:center;gap:13px;font-size:.8175rem;line-height:1.35;color:var(--g-text-2);min-height:38px}
+.fit-help>span{flex:1}
+details{border-top:2px solid var(--g-line-soft)}
+summary{display:flex;gap:10px;align-items:center;list-style:none;font-size:.94rem;line-height:1.2;font-weight:700;min-height:45px}
+summary::-webkit-details-marker{display:none}
+summary:hover{color:var(--g-accent-text)}
+summary>i:last-child{margin-left:auto;transition:transform var(--g-dur-1)}
+details[open]>summary>i:last-child{transform:rotate(180deg)}
+summary .meta{margin-left:auto;font-size:.83rem;color:var(--g-muted);font-weight:550}
+summary .meta+i:last-child{margin-left:2px}
+summary .g-icon{width:14px;height:14px}
+.disclosed{padding-block:5px 17px}
+.disclosed>.minor{margin:9px 0 0}
+.disclosed .toggle{display:flex;align-items:center;min-height:32px;margin:1px 0 12px}
+.disclosed .toggle:last-child{margin:0}
+.fields+.toggle{margin-top:13px}
+.ribbon-readout{display:grid;gap:4px;background:var(--g-bg);padding:11px 14px;border-radius:var(--g-r-md);font-size:.84rem;margin-top:12px}
+.ribbon-readout>span{font-variant-numeric:tabular-nums}
+.fit-result{padding-top:15px;border-top:2px solid var(--g-line-soft);font-size:.8875rem;font-weight:590;color:var(--g-text-2)}
+.fit-result b{font-weight:780;color:var(--g-text);font-variant-numeric:tabular-nums}
+.advice,.validation{margin-top:13px;color:var(--g-yellow);font-size:.87rem;font-weight:580}
+.validation{display:flex;align-items:center;gap:12px;margin:0 0 12px;color:var(--g-orange-glow)}
+
+.prints{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.print-tile,.color-tile,.coat{display:flex;align-items:center;justify-content:center;min-width:0;flex-direction:column;gap:5px;font-size:.8rem;font-weight:620;border-radius:var(--g-r-cover)}
+.print-tile canvas{display:block;width:100%;aspect-ratio:1.8;border-radius:var(--g-r-md)}
+.print-tile:hover,.color-tile:hover,.coat:hover{filter:brightness(1.13)}
+.print-tile[aria-pressed=true]{color:var(--g-accent-text)}
+.print-tile[aria-pressed=true] canvas,.color-tile[aria-pressed=true] .palette-swatch,.coat[aria-pressed=true]>span{outline:2px solid var(--g-lime);outline-offset:2px}
+.repeat{margin:12px 0 0;gap:12px}
+.repeat label{margin:0;flex:none}
+.repeat output{min-width:43px;text-align:right;font-size:.845rem;color:var(--g-text-2);font-variant-numeric:tabular-nums}
+.repeat input{min-width:38px;margin:0}
+.palette-tray{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin:0 3px 13px}
+.palette-swatch{width:100%;aspect-ratio:1;position:relative;display:block;border-radius:50%;overflow:hidden;background:var(--base);transform:rotate(-30deg)}
+.palette-swatch b,.palette-swatch i{position:absolute;display:block;left:0;bottom:0;width:100%;height:44%;background:var(--ink)}
+.palette-swatch i{height:20%;background:var(--trim)}
+.panel-fabric details{border:0;margin-bottom:11px}
+.panel-fabric summary{min-height:36px;font-size:.855rem;color:var(--g-accent-text)}
+.custom{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.custom label{font-size:.8125rem;font-weight:660;text-align:center}
+.custom input{display:block;width:100%;border:0;background:none;height:38px;padding:0;cursor:pointer}
+.g-field-label>span{color:var(--g-muted);font-weight:490;margin-left:4px}
+.coat-tray{display:flex;gap:15px;padding:0 3px 6px}
+.coat>span{display:block;width:37px;height:37px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--g-line)}
+.outputs{display:grid;gap:10px;margin-bottom:20px}
+.output-option{display:flex;text-align:left;align-items:center;gap:12px;padding:13px 14px;border:2px solid var(--g-line);border-radius:var(--g-r-lg)}
+.output-option:hover{background:var(--g-surface-2)}
+.output-option[aria-pressed=true]{border-color:var(--g-lime)}
+.output-option>i .g-icon{width:24px;height:24px}
+.output-option>span{display:flex;flex-direction:column;font-size:.982rem;gap:3px;line-height:1.27}
+.output-option small{color:var(--g-text-2);font-size:.82rem}
+.selected-mark{margin-left:auto;color:var(--g-lime);visibility:hidden}
+.output-option[aria-pressed=true] .selected-mark{visibility:visible}
+.sheet-size{margin:17px 0;font-size:.883rem;display:grid;gap:8px;color:var(--g-text-2)}
+.sheet-size b{color:var(--g-text);font-variant-numeric:tabular-nums}
+#download-pdf{width:100%;font-size:1.0625rem;min-height:49px}
+.checklist{padding-left:21px;margin:19px 0 16px;color:var(--g-text-2);font-size:.909rem;line-height:1.43}
+.checklist li{padding-left:3px;margin-bottom:9px}
+.checklist li::marker{color:var(--g-lime);font-weight:800}
+.checklist strong{color:var(--g-text)}
+.footnotes{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:20px;color:var(--g-text-2)}
+.footnotes summary{min-height:50px;font-weight:665;font-size:.92rem}
+.footnotes p,.footnotes pre{font-size:.855rem;line-height:1.5;margin-bottom:14px}
+.footnotes h3{font-size:.92rem;margin-bottom:3px;color:var(--g-text)}
+.footnotes pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto}
+.follow{margin-top:24px;padding:20px 23px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.follow strong{margin-right:auto}
+#print-root{display:none}
+
+@media(min-width:1200px) and (min-height:890px){
+  .stage{min-height:534px}
+  .controls{padding:24px}
+  .fields{row-gap:15px}
+}
+@media(max-height:830px) and (min-width:841px){
+  .app{padding-top:17px}
+  .intro{margin-bottom:17px}
+  .controls{padding-block:16px}
+  .editor-tabs{margin-bottom:12px}
+  .row{margin-bottom:7px}
+  .controls hr{margin:13px 0 10px}
+  .fields{row-gap:9px}
+  .measure label{margin-bottom:4px}
+  .fit-help{margin:10px 0}
+  summary{min-height:41px}
+  .fit-result{padding-top:12px}
+  .stage{height:clamp(376px,calc(100svh - 312px),494px)}
+  .tile-art{height:clamp(75px,10.6vh,99px)}
+}
+@media(max-width:1100px){
+  .app{padding-inline:21px}
+  .workspace{grid-template-columns:minmax(0,1fr) 350px;gap:17px}
+  .controls{padding-inline:17px}
+  .heading{gap:9px}
+  .intro p{font-size:.81rem}
+  .actions{gap:6px}
+  .actions .g-btn--ghost{padding-inline:9px}
+  .actions .history{padding-right:5px}
+  .pieces{gap:10px}
+  .piece{font-size:.84rem}
+  .stage-top,.stage-bottom{left:12px;right:12px}
+  .stage .view-choices button{padding-inline:11px}
+  #drawing-key{column-gap:10px}
+}
+@media(max-width:935px) and (min-width:841px){
+  .intro>.intro-copy{max-width:380px}
+  .heading h1{font-size:1.53rem}
+  .experiment{font-size:.74rem}
+  .piece{font-size:.78rem}
+  .stage .view-choices button{padding-inline:9px;font-size:.81rem}
+  .stage .view-choices button .g-icon{display:none}
+  #orbit-hint{font-size:.77rem}
+}
+@media(max-width:840px){
+  .g-root .g-nav{position:relative;min-height:56px;z-index:10}
+  .app{padding:20px 20px 32px;max-width:730px}
+  .intro{flex-wrap:wrap;gap:12px;margin-bottom:12px}
+  .heading h1{font-size:1.8rem}
+  .actions{width:100%;gap:12px}
+  .actions .history{margin-right:auto;border:none;padding:0}
+  .actions .g-btn--icon{width:39px}
+  .actions .g-btn{min-height:39px}
+  .workspace{display:flex;flex-direction:column;gap:16px;align-items:stretch}
+  .visuals{display:contents}
+  .stage{height:clamp(320px,48svh,455px);position:sticky;top:0;z-index:3;box-shadow:0 -8px 0 8px var(--g-bg)}
+  .controls{padding:20px 22px}
+  .piece{font-size:.94rem}
+  .tile-art{height:clamp(72px,13.6vw,108px)}
+  .piece-check{width:20px;height:20px}
+  .editor-tabs{margin-bottom:15px}
+  .fields{gap:13px 18px}
+  .measure{scroll-margin-top:calc(48svh + 25px)}
+  .prints{gap:16px}
+  .print-tile canvas{max-height:78px}
+  .palette-tray{gap:18px;max-width:495px}
+  .footnotes{grid-template-columns:1fr;gap:0}
+  .stage[data-view=sheet] .artboard{inset:30px 50px 49px}
+  .stage[data-view=guide] .artboard{inset:52px 8px 98px}
+  .guide-step span{font-size:.8275rem}
+  .is-expanded .stage{box-shadow:none}
+}
+@media(max-width:540px){
+  .app{padding:15px 12px 24px}
+  .intro{gap:9px;margin-bottom:11px}
+  .heading h1{font-size:clamp(1.2rem,5.8vw,1.7rem)}
+  .experiment{font-size:.73rem;gap:3px;padding:4px 7px}
+  .experiment .g-icon{width:13px;height:13px}
+  .intro p{font-size:.8rem;line-height:1.28;margin-top:5px}
+  .actions{gap:5px}
+  .actions .g-btn{font-size:.85rem}
+  .actions .g-btn--ghost{padding-inline:8px}
+  .actions .g-btn--primary{padding-inline:16px}
+  .actions .g-btn--icon{width:34px}
+  .workspace{gap:14px}
+  .stage{height:clamp(272px,77vw,365px);border-radius:var(--g-r-lg)}
+  .stage-top,.stage-bottom{left:9px;right:9px}
+  .stage-top{top:9px}
+  .stage-bottom{bottom:8px}
+  .stage .view-choices{padding:3px}
+  .stage .view-choices button{padding:6px 10px;font-size:.8rem;min-height:31px;gap:4px}
+  .stage .view-choices button .g-icon{width:14px;height:14px}
+  .stage-tool{width:37px;height:37px}
+  .artboard{inset:32px 3px 23px}
+  .stage.flat .artboard{inset:49px 8px 48px}
+  .zoom button{width:31px;height:31px}
+  .zoom button>span{font-size:1.35rem}
+  .zoom button .g-icon{width:14px;height:14px}
+  .stage[data-view=guide]{height:clamp(351px,89vw,400px)}
+  .stage[data-view=guide] .artboard{top:48px;bottom:111px}
+  .guide-step{gap:7px}
+  .guide-step strong{font-size:.9rem}
+  .guide-step span{font-size:.786rem}
+  #orbit-hint{font-size:.725rem;gap:4px;max-width:62%}
+  #orbit-hint b{padding:0}
+  #orbit-hint .g-icon{width:14px;height:14px}
+  .pieces{gap:9px}
+  .piece{font-size:.765rem;gap:7px;font-weight:680}
+  .piece[aria-pressed=true] .tile-art{outline-width:2px}
+  .tile-art{height:clamp(50px,15vw,75px);border-radius:var(--g-r-md)}
+  .piece-check{top:3px;right:3px;width:15px;height:15px}
+  .piece-check .g-icon{width:10px;height:10px}
+  .controls{padding:15px}
+  .editor-tabs button{font-size:.91rem}
+  .fields{gap:11px}
+  .measure label{font-size:.833rem}
+  .measure{scroll-margin-top:calc(77vw + 30px)}
+  .value-box>span{right:10px}
+  .helper,.fit-help{font-size:.8125rem}
+  .stage[data-view=sheet]{height:clamp(253px,37svh,350px)}
+  .panel-print .row{margin-bottom:7px}
+  .output-option{padding:8px 12px;gap:10px}
+  .output-option>span{font-size:.91rem;gap:2px}
+  .output-option small{font-size:.78rem}
+  .outputs{gap:7px;margin-bottom:13px}
+  .sheet-size{margin:13px 0;gap:5px}
+  #download-pdf{min-height:46px}
+  .stage[data-view=sheet] .artboard{inset:51px 10px 49px}
+  .stage[data-view=sheet] .stage-top{top:8px}
+  .print-heading,#pagination{font-size:.8rem}
+  #drawing-key{font-size:.73rem;gap:6px 10px;line-height:1.05}
+  #drawing-key span:before{width:12px}
+  #drawing-key .ribbon:before{height:4px;width:4px}
+  .prints{gap:10px}
+  .palette-tray{gap:10px}
+  .follow{justify-content:center;gap:9px}
+  .follow strong{flex-basis:100%;text-align:center}
+}
+@media(max-width:380px){
+  .stage .view-choices button .g-icon{display:none}
+  .actions .g-btn{font-size:.801rem;gap:.25em}
+  .actions .g-btn--ghost{padding-inline:5px}
+  .piece{font-size:.72rem}
+  .output-option{padding:7px 8px;gap:7px}
+  .output-option small{font-size:.755rem}
+  .output-option>i .g-icon{width:19px;height:19px}
+  .controls{padding:13px}
+  .g-root .g-nav .g-logo{height:24px}
+  .offline-note{font-size:.758rem}
+  #orbit-hint{font-size:.676rem}
+  .heading{gap:5px}
+  .experiment{font-size:.69rem}
+  .measure label{font-size:.776rem}
+  .measure{scroll-margin-top:368px}
+  .sheet-size{font-size:.792rem}
+  .stage[data-view=guide] .artboard{bottom:119px}
+}
+@media(max-width:348px){
+  .heading h1{font-size:1.1rem}
+  .actions .g-icon{width:14px;height:14px}
+  .experiment .g-icon{display:none}
+  .actions .g-btn--primary{padding-inline:11px}
+  .intro p{font-size:.779rem}
+  #orbit-hint .drag-tip{display:none}
+  .stage .view-choices button{white-space:nowrap;padding-inline:7px;font-size:.748rem}
+  #orbit-hint{max-width:58%;font-size:.716rem}
+}
+@media(max-height:645px){
+  .stage:not(.full),.visuals{position:relative;top:0}
+}
+@media print{
+  html,body.g-root{margin:0!important;padding:0!important;background:white!important;color:#111!important;overflow:visible!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body.g-root>*:not(#print-root){display:none!important}
+  #print-root{display:block;line-height:0}
+  #print-root>svg{display:block;margin:0;break-inside:avoid;break-after:page}
+  #print-root>svg:last-child{break-after:auto}
+}
+
+
+.g-root{display:block}.app{width:100%}
+</style>
+<script defer src="/static/grug/grug.js"></script>
+<script defer src="/static/grug/menu.js"></script>
+<script defer src="./app.js?v=ee461daa2a"></script>
+<style id="print-size"></style>
+</head>
+<body class="g-root">
+<a class="skip g-btn g-btn--primary" href="#controls">Skip to measurements</a>
+<nav class="g-nav" aria-label="Grug Digital">
+   <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
+   <div class="g-nav-links">
+    <a class="g-btn g-btn--primary g-btn--sm" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
+    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+   </div>
+</nav>
+<main class="app">
+  <header class="intro">
+    <div class="intro-copy">
+      <div class="heading">
+        <h1>Miniature horse tack</h1>
+        <span class="experiment"><i data-g-icon="beaker"></i>Experimental</span>
+      </div>
+      <p>For model horses only. We’re still testing these patterns. Try paper first.</p>
+    </div>
+    <div class="actions">
+      <div class="action-group history" role="group" aria-label="Change history">
+        <button class="g-btn g-btn--icon g-btn--ghost" id="undo" type="button" aria-label="Undo" title="Undo (Ctrl or ⌘ Z)" disabled><i data-g-icon="arrow_counterclockwise"></i></button>
+        <button class="g-btn g-btn--icon g-btn--ghost" id="redo" type="button" aria-label="Redo" title="Redo (Ctrl or ⌘ Shift Z)" disabled><i data-g-icon="arrow_clockwise"></i></button>
+      </div>
+      <div class="action-group project">
+        <button class="g-btn g-btn--ghost" type="button" id="open-design" title="Open a saved design from this device"><i data-g-icon="folder_open"></i>Open</button>
+        <input id="file-input" type="file" accept=".json,application/json" hidden>
+        <button class="g-btn g-btn--ghost" type="button" id="save-design" title="Save this project on your device"><i data-g-icon="floppy_disk"></i>Save</button>
+      </div>
+      <button class="g-btn g-btn--primary" type="button" id="print-settings"><i data-g-icon="printer"></i>Print PDF</button>
+    </div>
+  </header>
+  <div id="project-status" class="status" role="status" hidden></div>
+  <noscript>Enable JavaScript to adjust your patterns and make print files.</noscript>
+  <div class="workspace">
+    <section class="visuals" aria-label="Pattern preview">
+      <div class="stage" id="stage" data-view="model">
+        <div class="g-pattern" data-g-pattern="diamond" aria-hidden="true"></div>
+        <div class="stage-top">
+          <div class="g-seg view-choices" role="group" aria-label="Preview">
+            <button type="button" data-view="model" aria-pressed="true"><i data-g-icon="cube"></i>3D model</button>
+            <button type="button" data-view="pattern" aria-pressed="false"><i data-g-icon="sewing_needle"></i>2D pattern</button>
+            <button type="button" data-view="guide" aria-pressed="false"><i data-g-icon="ruler"></i>Guide</button>
+          </div>
+          <span class="print-heading" id="print-heading" hidden></span>
+          <button id="expand" type="button" class="stage-tool" aria-label="Expand preview" aria-pressed="false" title="Expand preview"><i data-g-icon="expand"></i></button>
+        </div>
+        <div class="artboard" id="artboard">
+          <canvas id="model" tabindex="0" role="img" aria-label="Approximate 3D model horse. Drag to turn, use arrow keys to rotate, plus or minus to zoom, and Home to reset."></canvas>
+          <div class="paper-view" id="paper-view" hidden></div>
+        </div>
+        <div class="stage-bottom">
+          <div id="orbit-hint"><i data-g-icon="orbit"></i><span><span class="drag-tip">Drag to turn <b>·</b> </span>Approximate model</span></div>
+          <div class="guide-step" id="guide-step" hidden>
+            <button class="stage-tool" type="button" data-step="-1" aria-label="Previous measurement"><i data-g-icon="arrow_left"></i></button>
+            <div><strong id="guide-title" aria-live="polite"></strong><span id="guide-text"></span></div>
+            <button class="stage-tool" type="button" data-step="1" aria-label="Next measurement"><i data-g-icon="arrow_right"></i></button>
+          </div>
+          <div id="drawing-key" hidden></div>
+          <div id="pagination" hidden>
+            <button type="button" class="stage-tool" id="previous-sheet" aria-label="Previous sheet"><i data-g-icon="arrow_left"></i></button>
+            <span id="sheet-index" aria-live="polite"></span>
+            <button type="button" class="stage-tool" id="next-sheet" aria-label="Next sheet"><i data-g-icon="arrow_right"></i></button>
+          </div>
+          <div class="zoom" role="group" id="zoom" aria-label="Preview size">
+            <button type="button" data-zoom="-1" aria-label="Zoom out" title="Zoom out"><span aria-hidden="true">−</span></button>
+            <button type="button" data-zoom="0" aria-label="Reset view" title="Reset view"><i data-g-icon="rotate"></i></button>
+            <button type="button" data-zoom="1" aria-label="Zoom in" title="Zoom in"><i data-g-icon="plus"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="pieces" id="pieces" role="group" aria-label="Choose a pattern"></div>
+    </section>
+    <aside id="controls" class="g-card controls" tabindex="-1" aria-label="Design controls">
+      <div class="g-seg editor-tabs" role="group" aria-label="Design tools">
+        <button type="button" data-panel="fit" aria-pressed="true"><i data-g-icon="measuring_tape"></i>Fit</button>
+        <button type="button" data-panel="fabric" aria-pressed="false"><i data-g-icon="palette"></i>Fabric</button>
+        <button type="button" data-panel="print" aria-pressed="false"><i data-g-icon="printer"></i>Print</button>
+      </div>
+      <div class="validation" id="validation" role="status" hidden>
+        <span id="validation-note"></span>
+        <button class="g-btn g-btn--sm" id="discard" type="button">Revert</button>
+      </div>
+      <section id="editor" aria-label="Edit pattern"></section>
+      <div id="advice" class="advice" hidden></div>
+    </aside>
+  </div>
+  <div class="footnotes">
+    <details id="instructions">
+      <summary><i data-g-icon="book_open"></i>Fitting and printing tips<i data-g-icon="arrow_down"></i></summary>
+      <div class="instructions">
+        <section><h3>Measure your figurine</h3><p>Scale is a starting point. Two molds at the same scale can be different sizes. Use a strip of paper or thread, mark the ends and measure it against a ruler. Enter the model’s actual size. No scale conversion is needed.</p></section>
+        <section><h3>Test the paper pattern</h3><p>Print at 100% with “Fit to page” off. Check the bar with a ruler. It must be 50 mm. Match the crosses on any tiled pages. Choose Paper fit test to print both sides without a seam allowance. Cut around the outside, crease the fold and try it on the figurine.</p></section>
+        <section><h3>Check the shape</h3><p>Give the mane and tail room. Bring the dotted dart legs together to shape each hip. Keep that wedge intact. For a pad, lay the miniature saddle over the paper and check that its edges have room.</p></section>
+        <section><h3>Make the final piece</h3><p>Keep the grain parallel to the fold. Cut cloth on the solid line. For a bound edge, set the allowance to zero. Transfer both ribbon marks to both sides and check the lengths on the paper test. At 1:32, choose very thin cloth.</p></section>
+      </div>
+    </details>
+    <details id="about">
+      <summary><i data-g-icon="info"></i>About this experiment<i data-g-icon="arrow_down"></i></summary>
+      <p>For miniature figurines only. This original 3D horse shows color and approximate drape. Use the 2D outline and actual-size PDF for measurements. The patterns have not been physically fit-tested.</p>
+      <p>Edits stay on this device. Use Save for a portable design file, then Open to resume it. Every scale keeps its own measurements. The studio works without an account.</p>
+      <details><summary>Type and software credits</summary><pre id="credits">Grug Digital v3 typefaces
+
+Copyright 2023 The Schibsted Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)
+Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+fflate by Arjun Barrett
+
+MIT License
+
+Copyright (c) 2023 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Clipper 6.4.2.2 by Angus Johnson, copyright 2010–2017. JavaScript port by Timo, 2017.
+
+Boost Software License - Version 1.0 - August 17th, 2003
+
+Permission is hereby granted, free of charge, to any person or organization
+obtaining a copy of the software and accompanying documentation covered by
+this license (the "Software") to use, reproduce, display, distribute,
+execute, and transmit the Software, and to prepare derivative works of the
+Software, and to permit third-parties to whom the Software is furnished to
+do so, all subject to the following:
+
+The copyright notices in the Software and this entire statement, including
+the above license grant, this restriction and the following disclaimer,
+must be included in all copies of the Software, in whole or in part, and
+all derivative works of the Software, unless such copies or derivative
+works are solely in the form of machine-executable object code generated by
+a source language processor.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT. IN NO EVENT
+SHALL THE COPYRIGHT HOLDERS OR ANYONE DISTRIBUTING THE SOFTWARE BE LIABLE
+FOR ANY DAMAGES OR OTHER LIABILITY, WHETHER IN CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+
+JSBN subset, distributed with the Clipper port
+
+Licensing
+---------
+
+This software is covered under the following copyright:
+
+/*
+ * Copyright (c) 2003-2005  Tom Wu
+ * All Rights Reserved.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS-IS" AND WITHOUT WARRANTY OF ANY KIND, 
+ * EXPRESS, IMPLIED OR OTHERWISE, INCLUDING WITHOUT LIMITATION, ANY 
+ * WARRANTY OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.  
+ *
+ * IN NO EVENT SHALL TOM WU BE LIABLE FOR ANY SPECIAL, INCIDENTAL,
+ * INDIRECT OR CONSEQUENTIAL DAMAGES OF ANY KIND, OR ANY DAMAGES WHATSOEVER
+ * RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER OR NOT ADVISED OF
+ * THE POSSIBILITY OF DAMAGE, AND ON ANY THEORY OF LIABILITY, ARISING OUT
+ * OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ *
+ * In addition, the following condition applies:
+ *
+ * All redistributions must retain an intact copy of this copyright notice
+ * and disclaimer.
+ */
+
+Address all questions regarding this license to:
+
+  Tom Wu
+  tjw@cs.Stanford.EDU
+</pre></details>
+    </details>
+  </div>
+  <section class="follow g-card"><strong>Get new packs and tools first</strong>
+  <a href="https://discord.gg/3ENePvNGJy" target="_blank" rel="noopener" class="g-btn g-btn--sm"><i data-g-icon="speech_bubble"></i>Discord</a>
+  <a href="https://polysw.itch.io/" target="_blank" rel="noopener" class="g-btn g-btn--sm"><i data-g-icon="heart"></i>itch.io</a>
+</section>
+</main>
+<div id="print-root"></div>
+
+</body>
+</html>
