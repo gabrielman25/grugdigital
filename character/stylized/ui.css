@@ -1,0 +1,86 @@
+/* ui.css: how everything answers to a pointer, a finger and a key (December 2026). Comes after wip.css. One language for all of
+   it: rest, hover (a little up, a soft shadow), press (a little in), picked (dark ring and a check), busy (a soft sweep),
+   focus (a clear ring for the keyboard). Only transform, opacity and shadows move, so the 3D view keeps its frames. */
+:root{--ui-soft:cubic-bezier(.2,.8,.2,1);--ui-spring:cubic-bezier(.2,1.5,.4,1)}
+button,summary,label.g-btn,select,input,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.wb-app button,.wb-bar button,.wb-bar a,.wb-bar label{user-select:none;-webkit-user-select:none}
+
+/* keyboard focus: the same ring everywhere, only when the keyboard is used */
+.wb-app :is(button,summary,select,input,label):focus-visible,.wb-bar :is(a,button):focus-visible,.wb-ask button:focus-visible{outline:3px solid var(--g-text);outline-offset:3px;border-radius:var(--ui-fr,.6rem)}
+.wb-bar label:has(input:focus-visible){outline:3px solid var(--g-text);outline-offset:3px}
+.wb-card:focus-visible{outline:0}.wb-card:focus-visible .wb-pic{outline:3px solid var(--g-text);outline-offset:3px}
+:is(.wb-chip,.g-pill,.g-btn,.wb-dot,.wb-colour,.wb-acc,.wb-part,.wb-worn-x,.wb-lock,.wb-playpill,.wb-tabs button,.wb-subtabs button,.wb-sw button):focus-visible{--ui-fr:999px}
+
+/* cards */
+.wb-card{transition:transform .2s var(--ui-soft)}
+.wb-card .wb-pic{perspective:420px;transition:box-shadow .2s ease,transform .2s var(--ui-soft),background-color .2s ease}
+.wb-card .wb-pic img{transition:transform .28s var(--ui-soft)}
+.wb-card .wb-name{transition:color .15s ease}
+.wb-card.is-on .wb-pic{box-shadow:inset 0 0 0 3px var(--g-text)}
+.wb-card.is-on .wb-pic::after,.wb-pick.is-on::after{content:"";position:absolute;right:.4rem;top:.4rem;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--g-text) center/.85rem no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.6l3.3 3.3L13 5' fill='none' stroke='%239BE338' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");animation:ui-check .32s var(--ui-spring)}
+.wb-pick{position:relative}.wb-pick.is-on::after{width:1.05rem;height:1.05rem;right:.25rem;top:.25rem;background-size:.62rem}
+@keyframes ui-check{from{transform:scale(0) rotate(-50deg)}}
+.wb-card .wb-pic{position:relative}
+/* a card at work: a soft sweep over its picture */
+.wb-card.is-busy,.wb-rand.is-busy,.wb-chip.is-busy{opacity:1}
+.wb-card.is-busy .wb-pic::before,.wb-rand.is-busy::before,.ui-busy::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.75) 50%,transparent 75%);background-size:220% 100%;animation:ui-sweep .9s linear infinite}
+.wb-rand{position:relative;overflow:hidden}
+@keyframes ui-sweep{from{background-position:160% 0}to{background-position:-60% 0}}
+.wb-chip.is-busy{animation:ui-breathe .7s ease-in-out infinite alternate}
+@keyframes ui-breathe{to{transform:scale(1.05);opacity:.65}}
+
+/* chips, dots, swatches, choices, locks, crosses: they had one or two of the states, now all of them */
+:is(.wb-chip,.wb-colour,.wb-pick,.wb-part,.wb-lock,.wb-playpill,.wb-filterbtn,.wb-worn-pic,.wb-sw button,.wb-back,.wb-fresh,.wb-step button,.wb-step select,.wb-tiles button,.wb-mode button,.wb-playbtns button){transition:transform .16s var(--ui-soft),box-shadow .16s ease,background-color .18s ease,color .18s ease,opacity .18s ease}
+:is(.wb-chip,.wb-pick,.wb-choice,.wb-part,.wb-pat,.wb-dot,.wb-colour,.wb-sw button,.wb-qbtn,.wb-lock,.g-pill).is-on{animation:ui-set .3s var(--ui-spring)}
+@keyframes ui-set{35%{transform:scale(.93)}70%{transform:scale(1.05)}}
+.wb-chip.is-on{font-weight:800}
+.wb-sw button.is-on{box-shadow:0 0 0 .18rem var(--g-surface),0 0 0 .36rem var(--g-text)}
+.wb-lock.is-on i{animation:ui-lock .35s var(--ui-spring)}
+@keyframes ui-lock{40%{transform:translateY(-3px) rotate(-12deg)}}
+.wb-qbtn{display:inline-flex;align-items:center;gap:.45rem}.wb-qbtn i,.wb-qbtn svg{width:1.15em;height:1.15em;display:block}
+.wb-qbtn:active i{transform:rotate(180deg)}.wb-qbtn i{transition:transform .35s var(--ui-spring)}
+:is(button,.g-btn,select):disabled,.is-off{opacity:.4;cursor:default;pointer-events:none}
+
+/* press: for the mouse, the finger and the space bar alike */
+:is(.wb-chip,.wb-colour,.wb-pick,.wb-part,.wb-lock,.wb-playpill,.wb-filterbtn,.wb-sw button,.wb-back,.wb-fresh,.wb-step button,.wb-tiles button,.wb-mode button,.wb-playbtns button):active{transform:scale(.92);transition-duration:.05s}
+.wb-card:active{transform:scale(.96);transition-duration:.05s}
+
+@media (hover:hover){
+  .wb-card:hover .wb-pic img:not(.wb-skel){transform:scale(1.09) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+  .wb-pick:hover .wb-mini{transform:scale(1.14) rotate(-4deg)}.wb-mini{transition:transform .22s var(--ui-spring)}
+  .wb-pick:hover,.wb-part:hover,.wb-playpill:hover,.wb-tiles button:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.14)}
+  .wb-pick.is-on:hover,.wb-part.is-on:hover{box-shadow:inset 0 0 0 3px var(--g-text),0 6px 14px rgba(0,0,0,.14)}
+  .wb-chip:hover:not(.is-on),.wb-filterbtn:hover:not(.is-on),.wb-mode button:hover:not(.is-on){color:var(--g-text);background:color-mix(in srgb,var(--cat,var(--g-accent)) 26%,var(--g-surface))}
+  .wb-filterbtn:hover{border-radius:999px;box-shadow:0 0 0 .4rem color-mix(in srgb,var(--cat,var(--g-accent)) 26%,var(--g-surface))}
+  .wb-colour:hover,.wb-sw button:hover{transform:scale(1.14)}.wb-lock:hover{transform:scale(1.1)}
+  .wb-back:hover i{transform:translateX(-3px)}.wb-back i{transition:transform .2s var(--ui-soft)}
+  .wb-worn-pic:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 3px var(--cat),0 6px 14px rgba(0,0,0,.14)}
+  .wb-step button:hover{transform:scale(1.08)}.wb-step select:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--g-accent) 30%,transparent)}
+}
+/* a finger leaves no hover behind */
+@media (hover:none){
+  .wb-card:hover,.wb-tabs button:hover,.wb-choice:hover,.wb-qbtn:hover,.wb-rand:hover,.wb-fresh:hover,.g-pill:hover,.wb-dot:hover,.wb-pat:hover,.wb-sections button:hover{transform:none;box-shadow:revert-layer}
+  .wb-card:hover .wb-pic{box-shadow:none}.wb-card.is-on:hover .wb-pic{box-shadow:inset 0 0 0 3px var(--g-text)}
+  .wb-card:hover .wb-pic img:not(.wb-skel){transform:none}.wb-card:hover .wb-badge{transform:none}
+  .wb-card:active{transform:scale(.95)}.wb-card:active .wb-pic{box-shadow:inset 0 0 0 3px var(--cat)}
+}
+
+/* sliders: a bigger place to grab, the value rides on the thumb while it moves */
+input.g-range{position:relative}
+@media (pointer:coarse){input.g-range{height:.8rem;margin:.55rem 0}input.g-range::-webkit-slider-thumb{width:1.75rem;height:1.75rem}input.g-range::-moz-range-thumb{width:1.5rem;height:1.5rem}}
+input.g-range.is-held{height:.9rem;box-shadow:0 0 0 6px color-mix(in srgb,var(--g-accent) 24%,transparent)}
+.ui-bubble{position:fixed;left:0;top:0;z-index:80;pointer-events:none;opacity:0;transition:opacity .14s ease}
+.ui-bubble.is-on{opacity:1}
+.ui-bubble{min-width:2.6rem;margin:-2.3rem 0 0 -1.7rem;padding:.42rem .5rem;border-radius:.7rem;background:var(--g-text);color:var(--g-surface);font:800 var(--g-fs-sm)/1 var(--g-font);text-align:center;font-variant-numeric:tabular-nums}
+
+/* on her: the name of what the pointer is on, and the little shapes when a new piece is on */
+.ui-over{cursor:pointer!important}
+.ui-tag{position:absolute;left:0;top:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .12s ease;padding:.42rem .7rem;border-radius:999px;background:var(--g-text);color:var(--g-surface);font:700 var(--g-fs-xs)/1 var(--g-font);white-space:nowrap}
+.ui-tag.is-on{opacity:1}
+body.is-playing .ui-tag{display:none}
+.ui-burst{position:absolute;z-index:3;pointer-events:none;width:0;height:0}
+.ui-burst i{position:absolute;left:-.8rem;top:-.8rem;width:1.6rem;height:1.6rem;will-change:transform,opacity}.ui-burst svg{width:100%;height:100%;display:block}
+
+@media (prefers-reduced-motion:reduce){
+  .wb-app *,.wb-app *::before,.wb-app *::after,.wb-bar *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

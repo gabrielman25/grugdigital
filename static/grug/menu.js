@@ -1,6 +1,5 @@
 /* The storefront's menu (the owner's call, December 2026): the button at the right of the top bar opens a full-screen sheet
-   with the site's sections stacked one under another: Asset studio, Characters, Minecraft, Roblox (coming soon, greyed out), Sketch, Games,
-   Asset packs, More, then Legacy (pages that were replaced and stay up). The sections are MENU below: change them here and every page that loads this file changes with it.
+   with sections stacked one under another. MENU sets their order. The Studio and Pack Shack lists are grouped below.
    A page needs, in its top bar, <button class="gm-open" …> (see index.html), and in <head>:
      <link rel="stylesheet" href="/static/grug/menu.css">   <script src="/static/grug/menu.js" defer></script>
    It also puts the owner's Discord, YouTube and Instagram in the bar, before the rest of .g-nav-links: SOCIAL below,
@@ -11,14 +10,19 @@
   var MENU = [
     { name: 'Asset studio', icon: 'chest', accent: 'yellow', types: true, links: [
       ['Find a 3D model', '/asset-studio/', '/static/grug/menu-previews/find.webp'],
-      ['Treasure', '/asset-studio/#search-treasure', '/static/grug/menu-previews/treasure.webp'],
-      ['Gems', '/asset-studio/#search-gems-and-crystals', '/static/grug/menu-previews/gems.webp'],
-      ['Game room', '/asset-studio/#search-everything&type=game-room', '/static/grug/menu-previews/game-room.webp']] },
-    { name: 'Characters', icon: 'people', accent: 'green', links: [
+      ['Characters', '/asset-studio/#search-everything&type=people', '/static/grug/menu-previews/featured-people.webp'],
+      ['Monsters', '/asset-studio/#search-everything&type=monsters', '/static/grug/menu-previews/featured-monsters.webp'],
+      ['Landscapes', '/asset-studio/#search-everything&type=landscapes', '/static/grug/menu-previews/featured-landscapes.webp']] },
+    { name: 'Characters', icon: 'people', accent: 'pink', links: [
       ['GrugSapiens™', '/asset-studio/characters/', '/static/grug/menu-previews/grugsapiens.webp'],
-      ['Stylized creator', '/avatar/classic/', '/static/grug/menu-previews/stylized-classic.webp']] },
-    // small: a picture with the name beside it. The lines come from src/brand/makers.txt
-    { name: 'Pack Shack', icon: 'shop', accent: 'orange', small: '/pack-shack/', links: [
+      ['Stylized Character Creator', '/character/stylized/', '/static/grug/menu-previews/stylized-creator.webp']] },
+    { name: 'Pack Shack', icon: 'shop', accent: 'orange', small: true, all: '/pack-shack/', services: [
+      ['Roblox to Minecraft', '/skins/', '/static/grug/menu-previews/roblox-minecraft.webp'],
+      ['Skins', '/mcskins/', '/static/grug/menu-previews/skins.webp'],
+      ['Servers', '/mcskins/#/servers', '/static/grug/menu-previews/servers.webp'],
+      ['Capes', '/mcskins/#/capes', '/static/grug/menu-previews/capes.webp'],
+      ['Questions', '/mcskins/#/faq', '/static/grug/menu-previews/questions.webp']
+    ], links: [
       // makers: src/brand/makers.py
       ['Pets', '/pack-shack/animals/pets/', '/static/pack-shack/pics/makers/pets.webp'],
       ['Horses', '/pack-shack/animals/horses/', '/static/pack-shack/pics/makers/horses.webp'],
@@ -38,22 +42,10 @@
       ['Papercraft', '/papercraft/', '/static/pack-shack/pics/makers/papercraft.webp']
       // /makers
     ] },
-    { name: 'Minecraft skins', icon: 'cube', accent: 'lime', links: [
-      ['Roblox to Minecraft', '/skins/', '/static/grug/menu-previews/roblox-minecraft.webp'],
-      ['Skins', '/mcskins/', '/static/grug/menu-previews/skins.webp'],
-      ['Skin editor', '/mcskins/#/editor', '/static/grug/menu-previews/skin-editor.webp'],
-      ['Servers', '/mcskins/#/servers', '/static/grug/menu-previews/servers.webp'],
-      ['Capes', '/mcskins/#/capes', '/static/grug/menu-previews/capes.webp'],
-      ['Questions', '/mcskins/#/faq', '/static/grug/menu-previews/questions.webp']] },
     { name: 'Roblox', icon: 'brick_wall', soon: true },
-    { name: 'Sketch', icon: 'pencil', accent: 'pink', links: [
-      ['Make hair and accessories', '/ugc/', '/static/grug/menu-previews/make-hair.webp'],
-      ['My pieces', '/ugc/#stuff', '/static/grug/menu-previews/my-pieces.webp'],
-      ['Wear them', '/character/', '/static/grug/menu-previews/wear.webp']] },
     { name: 'Games', icon: 'controller', accent: 'blue', links: [
       ['Grug Digital on itch.io', 'https://polysw.itch.io/', '/static/grug/menu-previews/games.webp']] },
-    { name: 'Asset packs', icon: 'box', accent: 'teal', links: [
-      ['All packs', '/packs/', '/static/grug/menu-previews/packs.webp'],
+    { name: 'Asset packs', icon: 'box', accent: 'teal', all: '/packs/', cover: '/static/grug/menu-previews/packs.webp', links: [
       ['Characters', '/packs/#characters', '/static/grug/menu-previews/pack-characters.webp'],
       ['Hats', '/packs/#accessories', '/static/grug/menu-previews/hats.webp'],
       ['Pets', '/packs/#pets', '/static/grug/menu-previews/pets.webp'],
@@ -65,7 +57,7 @@
       ['Discord', 'https://discord.gg/3ENePvNGJy', '/static/grug/menu-previews/discord.webp'],
       ['itch.io', 'https://polysw.itch.io/', '/static/grug/menu-previews/itch.webp']] },
     // pages that aren't finished yet; only the owner moves one out of here
-    // small: true is the same small pictures as Pack Shack's, without an Open button. The lines come from src/brand/experimental.txt
+    // Keep the generated rows between the markers. Menu-only entries follow them.
     { name: 'Experimental', icon: 'beaker', accent: 'red', small: true, links: [
       // experimental: src/brand/makers.py
       ['Roblox skyboxes', '/roblox-skyboxes/', '/static/grug/experimental/roblox-skyboxes.webp'],
@@ -73,13 +65,19 @@
       ['Roblox faces', '/roblox-faces/', '/static/grug/experimental/roblox-faces.webp']
       // /experimental
     ].concat([
-      // Menu-only experiment: do not add to the public homepage or directory.
+      ['Hair editor', '/ugc/#hair', '/static/grug/menu-previews/hair-editor.webp'],
+      ['Accessory editor', '/ugc/#accessories', '/static/grug/menu-previews/accessory-editor.webp'],
       ['Aquarium Studio', '/aquarium-studio/', '/aquarium-studio/menu-preview.svg'],
       ['Diecast Diorama Studio', '/diecast-diorama/', '/diecast-diorama/menu-preview.webp'],
       ['Miniature horse tack', '/miniature-horse-tack/', '/miniature-horse-tack/menu-preview.webp']
     ]) },
     { name: 'Legacy', icon: 'clock', accent: 'ink', links: [
-      ['Character editor', '/roblox-to-minecraft/convert/', '/static/grug/menu-previews/legacy.webp']] }
+      ['Character editor', '/roblox-to-minecraft/convert/', '/static/grug/menu-previews/legacy.webp'],
+      ['Skin editor', '/mcskins/#/editor', '/static/grug/menu-previews/skin-editor.webp']] },
+    { name: 'Archive', icon: 'folder_open', accent: 'ink', links: [
+      ['Make hair and accessories', '/ugc/', '/static/grug/menu-previews/make-hair.webp'],
+      ['My pieces', '/ugc/#stuff', '/static/grug/menu-previews/my-pieces.webp'],
+      ['Wear them', '/character/', '/static/grug/menu-previews/wear.webp']] }
   ];
   // the chatbot's button, right after those icons in the top bar (the owner's call): her face alone where there is no room
   var CHAT = ['Talk to Megan', '/asset-studio/#ask', '/static/grug/tools/megan-head-'];
@@ -90,15 +88,12 @@
     ['Instagram', 'https://www.instagram.com/grugdigital', 'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077']
   ];
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  // Each group starts with its own filter. Treasure, Gems and Game room already have large links.
-  // Name, Asset Studio type and zero-based cell in the 8 by 8 sheet of catalog previews.
+  // The first entry names the group. The People filter is featured as Characters.
+  // Integers refer to cells in the eight-column sheet of Grug catalog renders.
   var STUDIO_TYPES = [
     [
       ['Scenes', 'scenes', 0],
       ['Rooms', 'rooms', 1],
-      ['Landscapes', 'landscapes', 2]
-    ],
-    [
       ['Doors', 'doors', 3]
     ],
     [
@@ -136,8 +131,9 @@
     ],
     [
       ['Fantasy', 'fantasy', 29],
-      ['Monsters', 'monsters', 30],
+      ['Treasure', 'treasure', 'treasure'],
       ['Potions', 'potions', 31],
+      ['Gems and crystals', 'gems-and-crystals', 'gems'],
       ['Dungeon and temple', 'dungeon-and-temple', 32],
       ['Keys and locks', 'keys-and-locks', 33]
     ],
@@ -156,6 +152,7 @@
       ['Games and tech', 'games-and-tech', 43],
       ['Computers', 'computers', 44],
       ['Arcade', 'arcade', 45],
+      ['Game room', 'game-room', 'game-room'],
       ['Toys', 'toys', 46],
       ['Electronics', 'electronics', 47]
     ],
@@ -180,22 +177,72 @@
       ['Pets', 'pets', 63]
     ]
   ];
+  function thumb(url) {
+    return '<img class="gm-thumb" data-src="' + esc(url) + '" width="50" height="40" loading="lazy" decoding="async" alt="">';
+  }
+  function typePicture(t) {
+    if (typeof t[2] === 'string') return thumb('/static/grug/menu-previews/' + t[2] + '.webp');
+    var pos = '--gm-x:' + (t[2] % 8) + ';--gm-y:' + Math.floor(t[2] / 8);
+    return '<span class="gm-type-pic" aria-hidden="true" style="' + pos + '"></span>';
+  }
+  function typeLink(t, all) {
+    var href = '/asset-studio/#search-everything&type=' + t[1];
+    var on = location.pathname + location.hash === href;
+    return '<a class="gm-tile gm-type" href="' + esc(href) + '"' + (on ? ' aria-current="page"' : '') + '>' +
+      typePicture(t) + '<b>' + esc(t[0]) + (all ? '<small>See all</small>' : '') + '</b></a>';
+  }
+  // Native disclosures start closed each time. Each column expands independently, in keyboard order.
+  function fold(name, art, items) {
+    return '<details class="gm-fold"><summary>' + art + '<b>' + esc(name) + '</b></summary>' +
+      '<div class="gm-grid">' + items + '</div></details>';
+  }
+  function columns(groups) {
+    var half = Math.ceil(groups.length / 2);
+    return '<div class="gm-folds"><div>' + groups.slice(0, half).join('') +
+      '</div><div>' + groups.slice(half).join('') + '</div></div>';
+  }
   function studioTypes() {
-    var here = location.pathname + location.hash;
-    return '<div class="gm-types">' + STUDIO_TYPES.map(function (group) {
-      return '<div class="gm-type-group" role="group" aria-label="' + esc(group[0][0]) + '">' + group.map(function (t) {
-        var href = '/asset-studio/#search-everything&type=' + t[1];
-        var pos = '--gm-x:' + (t[2] % 8) + ';--gm-y:' + Math.floor(t[2] / 8);
-        return '<a class="gm-tile gm-type" href="' + esc(href) + '"' + (here === href ? ' aria-current="page"' : '') + '>' +
-          '<span class="gm-type-pic" aria-hidden="true" style="' + pos + '"></span><b>' + esc(t[0]) + '</b></a>';
-      }).join('') + '</div>';
-    }).join('') + '</div>';
+    return columns(STUDIO_TYPES.map(function (group) {
+      var main = group[0];
+      var links = group.slice(1).map(function (t) { return typeLink(t, false); }).join('');
+      if (main[1] !== 'people') links += typeLink(main, true);
+      return fold(main[0], typePicture(main), links);
+    }));
+  }
+  function tiles(links, small) {
+    return links.map(function (l) { return tile(l, small); }).join('');
+  }
+  function makers(s) {
+    // Match the actual maker addresses. A new one from makers.txt always has a place.
+    var groups = [
+      ['Animals', /^\/pack-shack\/animals\//, []],
+      ['Weapons and tools', /^\/pack-shack\/(held-items|guns-and-bows|shields|fire-wands)\//, []],
+      ['Armor and gear', /^\/pack-shack\/(clocks|worn|headpieces)\//, []],
+      ['Home and crafts', /^\/(pack-shack\/home|papercraft)\//, []],
+      ['More makers', /./, []]
+    ];
+    s.links.forEach(function (l) {
+      groups.some(function (g) { if (g[1].test(l[1])) { g[2].push(l); return true; } });
+    });
+    return '<div data-g-accent="lime">' + fold('Minecraft Services', thumb(s.services[1][2]), tiles(s.services, true)) + '</div>' +
+      columns(groups.filter(function (g) { return g[2].length; }).map(function (g) {
+        return fold(g[0], thumb(g[2][0][2]), tiles(g[2], true));
+      }));
+  }
+  function contents(s) {
+    var body;
+    if (s.services) body = makers(s);
+    else if (s.cover) body = fold('Categories', thumb(s.cover), tiles(s.links, false));
+    else body = '<div class="gm-grid">' + tiles(s.links, s.small) + '</div>' + (s.types ? studioTypes() : '');
+    if (s.all) body += '<a class="g-btn g-btn--primary gm-all" href="' + s.all + '" aria-label="See All ' +
+      esc(s.name) + '">See All<i data-g-icon="arrow_right"></i></a>';
+    return body;
   }
   function tile(l, small) {
     var here = location.pathname + location.hash;
     var out = /^https:/.test(l[1]), pic = /^(https:|\/)/.test(l[2]);
     var on = !out && here === l[1];
-    var attrs = small ? 'width="315" height="250"' : 'width="400" height="150" loading="lazy" decoding="async"';
+    var attrs = (small ? 'width="315" height="250"' : 'width="400" height="150"') + ' loading="lazy" decoding="async"';
     return '<a class="gm-tile' + (pic ? ' gm-pic' : '') + '" href="' + esc(l[1]) + '"' + (out ? ' target="_blank" rel="noopener"' : '') + (on ? ' aria-current="page"' : '') + '>' +
       (pic ? '<img data-src="' + esc(l[2]) + '" alt="" ' + attrs + ' referrerpolicy="no-referrer">' : '<i data-g-icon="' + l[2] + '"></i>') + '<b>' + esc(l[0]) + '</b></a>';
   }
@@ -206,7 +253,7 @@
     d.innerHTML = '<div class="gm-top"><a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>' + social() + '<button class="gm-close" type="button" aria-label="Close menu"><span></span><span></span></button></div>' +
       '<div class="gm-body">' + MENU.map(function (s) {
         if (s.soon) return '<section class="gm-sec gm-soon" aria-disabled="true"><h2><span class="gm-ic"><i data-g-icon="' + s.icon + '"></i></span>' + esc(s.name) + '<span class="g-pill g-pill--sm">Coming soon</span></h2></section>';
-        return '<section class="gm-sec' + (s.small ? ' gm-small' : '') + '" data-g-accent="' + s.accent + '"><h2><span class="gm-ic"><i data-g-icon="' + s.icon + '"></i></span>' + esc(s.name) + (typeof s.small === 'string' ? '<a class="g-btn g-btn--sm gm-all" href="' + s.small + '" aria-label="Open ' + esc(s.name) + '">Open</a>' : '') + '</h2><div class="gm-grid">' + s.links.map(function (l) { return tile(l, s.small); }).join('') + '</div>' + (s.types ? studioTypes() : '') + '</section>';
+        return '<section class="gm-sec' + (s.small ? ' gm-small' : '') + '" data-g-accent="' + s.accent + '"><h2><span class="gm-ic"><i data-g-icon="' + s.icon + '"></i></span>' + esc(s.name) + '</h2>' + contents(s) + '</section>';
       }).join('') + '</div>';
     document.body.appendChild(d);
     if (window.GRUG && GRUG.hydrate) GRUG.hydrate(d);
@@ -243,7 +290,17 @@
       {
         d = sheet();
         d.querySelector('.gm-close').addEventListener('click', close);
-        d.addEventListener('click', function (e) { if (e.target.closest('a')) setTimeout(close, 0); });
+        d.addEventListener('click', function (e) {
+          var link = e.target.closest('a');
+          if (!link) return;
+          // A category chosen in the packs tray can remain active even when its URL has no hash.
+          if (link.pathname === '/packs/' && location.pathname === '/packs/' && link.origin === location.origin &&
+              !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && (!link.hash || link.hash === location.hash)) {
+            var filter = document.querySelector('[data-cat="' + (link.hash.slice(1) || 'all') + '"]');
+            if (filter) filter.click();
+          }
+          setTimeout(close, 0);
+        });
       }
       // Load the large previews as their rows approach this scrollable sheet's viewport.
       near = window.IntersectionObserver && new IntersectionObserver(function (entries, observer) {
@@ -264,7 +321,7 @@
       if (!d || d.hidden) return;
       if (e.key === 'Escape') return close();
       if (e.key === 'Tab') {   // keep the keyboard inside the sheet
-        var f = d.querySelectorAll('a[href],button'), first = f[0], last = f[f.length - 1];
+        var f = d.querySelectorAll('a[href],button,summary'), first = f[0], last = f[f.length - 1];
         if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
