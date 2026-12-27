@@ -75,6 +75,7 @@
     ].concat([
       // Menu-only experiment: do not add to the public homepage or directory.
       ['Aquarium Studio', '/aquarium-studio/', '/aquarium-studio/menu-preview.svg'],
+      ['Diecast Diorama Studio', '/diecast-diorama/', '/diecast-diorama/menu-preview.webp'],
       ['Miniature horse tack', '/miniature-horse-tack/', '/miniature-horse-tack/menu-preview.webp']
     ]) },
     { name: 'Legacy', icon: 'clock', accent: 'ink', links: [
