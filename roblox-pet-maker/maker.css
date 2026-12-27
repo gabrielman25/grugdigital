@@ -338,3 +338,13 @@ a{color:inherit;text-underline-offset:.16em}
 #paw-options .tint{justify-content:flex-start;padding-inline:.7rem}
 #paw-options .tint i{flex:none}
 @media(max-width:365px){#paw-options .tint{font-size:.72rem;padding-inline:.42rem}}
+
+/* The two-column preview is narrow just above phone landscape sizes. */
+@media(orientation:landscape) and (min-width:641px) and (max-width:710px) and (min-height:541px){
+ .preview .top-left{left:.45rem;top:.55rem}
+ .preview .camera{right:.45rem;top:.55rem}
+ .surface-switch{top:.45rem;max-width:calc(100% - 7.5rem)}
+ .surface-switch label span{font-size:.76rem;padding-inline:.2rem}
+ #shuffle{min-height:48px;font-size:.94rem;padding-inline:.85rem}
+ #shuffle .g-icon{font-size:1.1rem}
+}
