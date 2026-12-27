@@ -1,7 +1,7 @@
 {
   "_help": "Words on the install page. Edit freely; make_pwa.py never overwrites this file. stats: up to 4, true facts only (no invented ratings or download counts). screenshots: cards in order; title is the big uppercase line, sub the smaller one, image or video (a short muted loop) is what the phone shows, focus (top, center, bottom, or a CSS position like \"center 70%\") picks which part of it, sticker is optional: {\"text\": \"Free\", \"strip\": \"No ads\", \"accent\": \"purple\", \"side\": \"right|left\"}. demo: the \"Try the demo\" button and the notice stuck on screen during the demo; enabled and block_downloads only take effect after re-running make_pwa.py, the words apply at once.",
   "developer": "Grug Digital",
-  "meta": "Avatar maker · Grug Characters: General 1",
+  "meta": "R6 and R15 character maker",
   "stats": [
     {
       "value": "Free",
@@ -23,25 +23,25 @@
   "screenshots": [
     {
       "title": "Make your avatar",
-      "sub": "Face, hair and skin, one tap at a time",
+      "sub": "Choose a face, hair and an R6 or R15 rig",
       "image": "store/shot-edit-0.png",
       "focus": "center 30%"
     },
     {
       "title": "Dress it up",
-      "sub": "39 tops and bottoms, or paint your own",
+      "sub": "Classic templates and fitted 3D outfits",
       "image": "store/shot-outfit.png",
       "focus": "top"
     },
     {
       "title": "Add the extras",
-      "sub": "Glasses, earrings, headphones, bags, swords",
+      "sub": "Fit glasses or draw your own accessories",
       "image": "store/shot-clothing.png",
       "focus": "top"
     },
     {
       "title": "47 characters",
-      "sub": "Rigged, ready for Roblox and Godot",
+      "sub": "The original free General 1 collection",
       "image": "store/shot-characters2.png",
       "focus": "top",
       "sticker": {
@@ -59,15 +59,16 @@
   ],
   "about": {
     "heading": "About this app",
-    "text": "Grug Avatar Maker is the blocky avatar editor from Grug Digital, made to be yours. Pick a head, hair, face and outfit, add glasses or headphones, and save your avatar as a .grugavatar file you can open and keep working on.\n\nIt also holds all 47 characters from Grug Characters: General 1, each rigged with 27 animations, to look at in 3D and download for Roblox Studio, Blender, Godot or Unity. New Grug packs show up in the app as soon as they come out.",
+    "text": "Build an R6 or R15 character with illustrated faces, custom hair, Classic shirts and pants, fitted 3D clothes and accessories. Save a .grugavatar project or export a pack of up to 40 of your own characters.\n\nDownload animated GLBs, 585 × 559 shirt and pants templates and a 1024 × 1024 face decal. R6 exports include a separate rigid Classic model and a setup script for Roblox Studio.\n\nThe installed app works offline and includes the original 47 General 1 characters. The curated 40-character pack on itch.io is a separate collection.",
     "tags": [
       "Avatar maker",
       "Blocky characters",
       "Roblox R6",
+      "R15",
       "Accessories",
       "3D models"
     ],
-    "updated": "Dec 19, 2026"
+    "updated": "Dec 27, 2026"
   },
   "demo": {
     "enabled": true,

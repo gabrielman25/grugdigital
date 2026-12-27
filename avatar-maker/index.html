@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Grug Avatar Maker</title>
+<meta name="am-page" content="am-page-067990288b4c">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FFC833">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -32,7 +33,7 @@
   [hidden] { display: none !important; }
 
   /* top bar: the app's colour (kit band), logo left */
-  .topbar { padding-top: env(safe-area-inset-top); --g-pattern: url(pwa-assets/patterns/mosaic.png); }
+  .topbar { padding-top: env(safe-area-inset-top); --g-pattern: url(/avatar-maker/pwa-assets/patterns/mosaic.png); }
   .topbar .g-nav { position: relative; background: transparent; box-shadow: none; padding-top: .7rem; padding-bottom: .7rem; }
   .topbar .g-nav .g-logo { height: 1.5rem; }
 
@@ -75,7 +76,7 @@
   .shots { --col: min(46rem, 100vw); }
   .shot { --h: calc((var(--col) - 2.5rem - .75rem) / 2.18 * 16 / 9); position: relative; flex: none; height: var(--h); aspect-ratio: 9 / 16; margin: 0; scroll-snap-align: start;
     border-radius: var(--g-r-cover); overflow: hidden; background: var(--g-accent); color: var(--g-on-accent);
-    --g-pattern: url(pwa-assets/patterns/diamond.png); --g-pattern-color: var(--g-on-accent); --g-pattern-alpha: .05; cursor: zoom-in; }
+    --g-pattern: url(/avatar-maker/pwa-assets/patterns/diamond.png); --g-pattern-color: var(--g-on-accent); --g-pattern-alpha: .05; cursor: zoom-in; }
   .shot:focus-visible { outline: .2rem solid var(--g-ink); outline-offset: .2rem; }
   .shot { display: flex; flex-direction: column; }
   .shot .cap { position: relative; z-index: 1; padding: 1.1rem .95rem 0; text-align: center; }
@@ -291,7 +292,7 @@
     var f = el('figure', 'shot g-has-pattern');
     var acc = s.accent || CARDS[(i || 0) % CARDS.length];
     f.setAttribute('data-g-accent', acc);
-    if (PATTERNS[acc]) f.style.setProperty('--g-pattern', 'url(pwa-assets/patterns/' + PATTERNS[acc] + '.png)');
+    if (PATTERNS[acc]) f.style.setProperty('--g-pattern', 'url(/avatar-maker/pwa-assets/patterns/' + PATTERNS[acc] + '.png)');
     f.appendChild(el('div', 'g-pattern'));
     var cap = el('figcaption', 'cap');
     if (s.title) cap.appendChild(el('h3', '', s.title));

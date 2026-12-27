@@ -65,3 +65,5 @@
 .am-offpop small { display: block; color: var(--am-sub); margin: -4px 0 12px; }
 .am-offpop .am-act { height: 40px; font-size: 14px !important; flex-direction: row !important; margin: 0 8px 0 0; }
 .am-offpop .am-upd { font-weight: 700; }
+/* Reserve the guard's existing install notice in browser demo mode. */
+html[data-pwa-demo] #sheet {bottom:calc(83px + env(safe-area-inset-bottom))}

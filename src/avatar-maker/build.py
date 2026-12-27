@@ -8,9 +8,8 @@ animation that isn't the person's own doing, and gains this folder's app.css and
 Characters), .grugavatar files (Open, Save, Save as, opened by the installed app from the computer's files), and Grug
 Sketch opened over the editor instead of on another page. Read README.md here.
 
-The installed-app lock (the <!-- pwa-app-lock --> block that make_pwa.py puts in the head) is kept across rebuilds:
-re-run make_pwa.py afterwards anyway, so the service worker's cache name changes and installed apps update."""
-import json, pathlib, re, shutil
+The existing installed-app lock in the head survives rebuilds. Finish with offline.py to version the installed files."""
+import json, pathlib, re, shutil, runpy
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -18,12 +17,18 @@ OUT = ROOT / 'avatar-maker' / 'app.html'
 LOCK = re.compile(r'<!-- pwa-app-lock -->.*?<!-- /pwa-app-lock -->', re.S)
 KIT = ROOT / 'src' / 'brand' / 'GrugDigital-BrandKit-v3.html'
 ICONS = ['person', 'people', 'folder_open', 'floppy_disk', 'file_plus', 'arrow_down_to_line', 'cross', 'magic_wand', 'pencil', 'cloud_arrow_down', 'checkmark', 'signal', 'rotate']   # the studio page carries a trimmed icon set
+ICONS += ('eye face smiley_face person_body hair shirt pants glasses arrow_shuffle layers cube clothes_hanger '
+          'sliders plus person_walk file_image dice lock unlock arrow_counterclockwise magnifying_glass play '
+          'pause folder_zip photo_camera expand arrow_right grid_fine arrow_left scissors paintbrush trash_can '
+          'arrows_clockwise arrow_clockwise person_run person_jump image eye_closed').split()
 # the .grugavatar file type: the manifest's file_handlers (make_pwa.py writes the manifest; this puts them back)
 FILE_HANDLERS = [{'action': './app.html', 'accept': {'application/vnd.grugdigital.avatar+json': ['.grugavatar']},
                   'icons': [{'src': 'icons/file-512.png', 'sizes': '512x512', 'type': 'image/png'}], 'launch_type': 'single-client'}]
 
 
 def build():
+    # src/character/build.py can also call this from outside the avatar-maker folder.
+    runpy.run_path(str(HERE / 'portraits.py'))['bake'](ROOT)
     s = (ROOT / 'character' / 'index.html').read_text(encoding='utf-8')
 
     def sub(old, new):
@@ -49,6 +54,28 @@ def build():
     s, n = re.subn(r'(<script id="grug-data">.*?</script>)', lambda m: m.group(1) + '\n<script id="am-icons">Object.assign(GRUG_DATA.icons, ' + json.dumps(extra) + ');</script>', s, count=1, flags=re.S); assert n == 1
     s, n = re.subn(r'<body class="g-root flat"', '<body class="g-root flat app"', s, count=1); assert n == 1
     sub('<!--/go:js--></body>', '<!--/go:js--><script id="avatar-maker-js">\n' + (HERE / 'shell.js').read_text(encoding='utf-8') + (HERE / 'app.js').read_text(encoding='utf-8') + '</script>\n</body>')
+    sub('frame = function(t){\n  const dt = Math.min(0.05, (t - V3.last)/1000 || 0);',
+        'frame = function(t){\n  if(window.AvatarMaker?.shown){ V3.raf=requestAnimationFrame(frame); V3.last=t; return; }\n'
+        '  const dt = Math.min(0.05, (t - V3.last)/1000 || 0);')
+    sub('window.__creator = { CH,', 'window.__creator = { legacyFace:()=>{ ANIM.dirty=true; ANIM.nextBlink=4; faceTick(.75); return compose(); }, CH,')
+    # A pick made through the original accessory shelf does not use the Studio API.
+    # Notify the generator on wear, removal and adjustments after the piece is ready.
+    sub('await rebuild(dept); lastKey = standKey(); return worn[dept];',
+        'await rebuild(dept); lastKey = standKey(); ping(); return worn[dept];')
+    sub('lastKey = standKey(); UI.mineDept = dept; return worn[dept];',
+        'lastKey = standKey(); UI.mineDept = dept; ping(); return worn[dept];')
+    sub('delete built[dept]; save(); if (hair) studioHair(true);',
+        'delete built[dept]; save(); if (hair) studioHair(true); ping();')
+    sub('w.fit = FIT0(); save(); drawFit();', 'w.fit = FIT0(); save(); drawFit(); ping();')
+    sub('cur.fit[k] = +inp.value; out.textContent', 'cur.fit[k] = +inp.value; ping(); out.textContent')
+    sub("return ['avatar', V3.body, CH.head, hair].join('|');", "return ['avatar', V3.body, CH.head, CH.headSize, hair].join('|');")
+    sub('</script>\n</body>', '</script>\n<link rel="stylesheet" href="./creator/editor.css">\n'
+        '<script type="module" src="./creator/app.mjs"></script>\n</body>')
+    creator = OUT.parent / 'creator'
+    creator.mkdir(exist_ok=True)
+    for f in (HERE / 'generator').iterdir():
+        if f.suffix in ('.mjs', '.css'):
+            shutil.copy(f, creator / f.name)
     for f in ('shell.css', 'shell.js'):   # the same shell for characters.html
         shutil.copy(HERE / f, ROOT / 'avatar-maker' / f)
     # Grug Sketch inside the app's folder, so the service worker can keep it for offline use; it is opened only in the

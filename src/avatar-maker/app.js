@@ -73,14 +73,16 @@ async function dec(v) {
   return v;
 }
 async function pack() {
+  if (window.AvatarMaker?.shown) await AvatarMaker.ready();
   if (!state.shirt) { try { build(); } catch (e) {} }
   const look = S.get(); delete look.face; delete look.accessories;
   const worn = window.GrugAcc ? GrugAcc.worn() : {}, sketch = [];
   for (const k of Object.keys(worn)) { const id = worn[k] && worn[k].sketch; if (id && window.GrugAcc) { const r = await GrugAcc.sketchRecord(id); if (r) sketch.push(await enc(r)); } }
-  let preview = null; try { preview = await pngOf(renderThumb()); } catch (e) {}
+  let preview = null; try { preview = await pngOf(window.AvatarMaker?.shown ? AvatarMaker.preview() : renderThumb()); } catch (e) {}
   const data = { format: FORMAT, version: 1, app: 'Grug Avatar Maker', url: 'https://grugdigital.com/avatar-maker/', saved: new Date().toISOString(),
     name: look.name || '', look, shirt: await pngOf(state.rawShirt), pants: await pngOf(state.rawPants),
     customOutfit: !!(S.status && S.status().customOutfit), worn, sketch, preview };
+  if (window.AvatarMaker?.shown) data.maker = AvatarMaker.recipe();
   return new Blob([JSON.stringify(data)], { type: TYPE });
 }
 const safeName = () => (String(($q('#setName') || {}).value || '').replace(/[^\p{L}\p{N} _.-]+/gu, '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'My avatar') + EXT;
@@ -114,6 +116,7 @@ async function save(asNew) {
 const imgCanvas = async src => { const bm = await createImageBitmap(await (await fetch(src)).blob()), c = cnv(TW, TH); c.getContext('2d').drawImage(bm, 0, 0, TW, TH); return c; };
 async function restore(d) {
   if (!d || d.format !== FORMAT) throw new Error('This isn\u2019t a Grug avatar file.');
+  if (window.AvatarMaker?.shown) await AvatarMaker.ready();
   await S.whenReady; blocky();
   const look = Object.assign({}, d.look || {}); delete look.face; delete look.accessories;
   if (look.hair === 'custom') delete look.hair;
@@ -128,6 +131,8 @@ async function restore(d) {
     for (const r of d.sketch || []) { try { await GrugAcc.putSketch(await dec(r)); } catch (e) { console.warn('sketch piece', e); } }
     try { await GrugAcc.restore(d.worn || {}); } catch (e) { console.warn('accessories', e); }
   }
+  if (window.AvatarMaker) await AvatarMaker.restore(d);
+  else if (window.AvatarSource) AvatarSource.pending=d;
 }
 async function openFile(f, h) {
   try {
@@ -170,6 +175,7 @@ on('#amOpen', openPicker); on('#amSave', () => save(false)); on('#amSaveAs', () 
 addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
   const k = e.key.toLowerCase();
+  if ($q('#mkDialog')?.open && (k==='s'||k==='o')) { e.preventDefault(); return; }
   if (k === 's') { e.preventDefault(); save(e.shiftKey); }
   else if (k === 'o') { e.preventDefault(); openPicker(); }
 });
@@ -225,5 +231,62 @@ document.addEventListener('click', e => {
 { const p = $q('#s3 .pg-head p'); if (p) p.textContent = 'Take it to Roblox Studio, Blender, Godot or Unity.'; }
 
 /* ---------- start ---------- */
+window.AvatarSource = {
+  pack, restore, openFile, sketch, demoBlock, imgCanvas, pngOf, pending:null,
+  installed: !!(ENV.inApp && !DEMO),
+  savedClothes() { return { shirt:state.rawShirt, pants:state.rawPants }; },
+  // buildCharacterGLB reads these inputs directly. Leave the editor, its large reference
+  // canvases and its thumbnail renderers alone when preparing a generated pack.
+  batchLook(r) {
+    const name=$q('#setName'), skin=$q('#skin');
+    const oldName=name.value, oldSkin=skin.value;
+    const head=C.CH.head, size=C.CH.headSize;
+    const keys=['rawShirt','rawPants','shirt','pants','rawHead','head','built'];
+    const prior=Object.fromEntries(keys.map(k=>[k,state[k]]));
+    const atlas=V3.comp, face=window.HEAD_FACE, aligned=alignedData;
+    name.value=r.name;skin.value=r.skin;C.CH.head=r.head;C.CH.headSize=r.headSize;
+    return ()=>{
+      name.value=oldName;skin.value=oldSkin;C.CH.head=head;C.CH.headSize=size;
+      Object.assign(state,prior);V3.comp=atlas;window.HEAD_FACE=face;alignedData=aligned;
+    };
+  },
+  dress(shirt, pants, face, top, resolution=2, bottom) {
+    state.rawShirt=state.shirt=shirt;
+    state.rawPants=state.pants=pants;
+    state.rawHead=state.head=null;
+    state.built=true; alignedData=null;
+    V3.studs='off'; V3.surf='off';
+    window.HEAD_FACE=face;
+    if(face?.original && face.faceW===192 && face.skin===String($q('#skin').value).toLowerCase()){
+      // Use the exact illustrated General 1 head, excluding only the hair strip.
+      state.head={open:face.original};
+    } else if(face){
+      const c=cnv(512*resolution,332*resolution),x=c.getContext('2d');
+      const w=face.faceW||150,h=w*face.height/face.width;
+      x.scale(resolution,resolution);x.imageSmoothingQuality='high';
+      x.fillStyle=$q('#skin').value;x.fillRect(0,0,512,332);
+      x.beginPath();x.rect(0,0,512,164);x.clip();
+      x.drawImage(face,256-w/2,76-h/2,w,h);
+      state.head={open:c};
+    }
+    V3.comp=composites(shirt,pants,hexRgb($q('#skin').value),{shirt:true,pants:true});
+    // Only the preview atlas changes. The saved Classic templates remain intact.
+    // Leave the original shoe strip under short 3D bottoms.
+    function clearLimb(atlas,shoes){
+      const ctx=atlas.getContext('2d');
+      ctx.fillStyle=$q('#skin').value;
+      for(const limb of [RLIMB,LLIMB])for(const key of FK){
+        if(shoes&&key==='D')continue;
+        const [x,y,w,h]=limb[key];
+        ctx.fillRect(x-1,y-1,w+2,h+2-(shoes&&key!=='U'?24:0));
+      }
+    }
+    if(top)clearLimb(V3.comp.upper,false);
+    if(bottom&&['Shorts','SportShorts','Skirt'].includes(bottom.name))clearLimb(V3.comp.legs,true);
+  },
+  releaseAtlas(){state.head=null},
+  showStudio(){ applyFX(); C.ANIM.dirty=true; C.setCat('head'); window.dispatchEvent(new Event('resize')); },
+  script(){ return S.r6Script(); }
+};
 Promise.resolve(S.whenReady).then(() => { blocky(); still(); });
 })();

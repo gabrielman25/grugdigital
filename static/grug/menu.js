@@ -15,7 +15,8 @@
       ['Landscapes', '/asset-studio/#search-everything&type=landscapes', '/static/grug/menu-previews/featured-landscapes.webp']] },
     { name: 'Characters', icon: 'people', accent: 'pink', links: [
       ['GrugSapiens™', '/asset-studio/characters/', '/static/grug/menu-previews/grugsapiens.webp'],
-      ['Stylized Character Creator', '/character/stylized/', '/static/grug/menu-previews/stylized-creator.webp']] },
+      ['Stylized Character Creator', '/character/stylized/', '/static/grug/menu-previews/stylized-creator.webp'],
+      ['Avatar Maker R6/R15', '/avatar-maker/', '/static/grug/menu-previews/avatar-maker.webp']] },
     { name: 'Pack Shack', icon: 'shop', accent: 'orange', small: true, all: '/pack-shack/', services: [
       ['Roblox to Minecraft', '/skins/', '/static/grug/menu-previews/roblox-minecraft.webp'],
       ['Skins', '/mcskins/', '/static/grug/menu-previews/skins.webp'],

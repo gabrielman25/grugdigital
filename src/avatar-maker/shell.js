@@ -42,6 +42,7 @@ AMShell.offline = function (bar, slot) {   // slot: put the pill there instead o
     prog.hidden = st.type !== 'progress'; prog.firstChild.style.width = pc + '%'; prog.setAttribute('aria-valuenow', pc);
     let ic, word;
     if (st.type === 'progress') { ic = 'cloud_arrow_down'; word = (st.updating ? 'Updating ' : 'Saving for offline ') + pc + '%'; }
+    else if (st.incomplete && online) { ic = 'cloud_arrow_down'; word = 'Retry update'; }
     else if (st.type === 'ready') { ic = 'checkmark'; word = online ? 'Ready offline' : 'Offline, all saved'; }
     else if (!online) { ic = 'signal'; word = 'No connection'; }
     else { ic = 'cloud_arrow_down'; word = 'Getting ready'; }
@@ -54,6 +55,7 @@ AMShell.offline = function (bar, slot) {   // slot: put the pill there instead o
     if (st.type === 'progress') { h = st.updating ? 'Downloading an update' : 'Saving the app for offline'; p = `${mb(st.done)} of ${mb(st.total)} (${pc}%). Keep the app open until it's done. You can keep using it meanwhile.`; }
     else if (st.type === 'ready') { h = 'Ready offline'; p = `Everything is saved on this device${st.bytes ? ' (' + mb(st.bytes) + ')' : ''}. The editor, Sketch and all 47 characters work with no internet.`; }
     else { h = 'Not saved yet'; p = navigator.onLine ? 'The app is getting ready to work offline.' : 'Connect to the internet once so the app can save itself for offline use.'; }
+    if (st.incomplete) { h = 'Download interrupted'; p = (st.version ? 'Your last complete version is still available. ' : '') + 'Check your connection and available storage, then try again.'; }
     const when = st.type !== 'progress' && st.checked ? `<small>Checked for updates ${ago(st.checked)}</small>` : '';
     const upd = st.updated ? '<p class="am-upd">An update is installed. It starts the next time you open the app.</p><button class="am-act" type="button" data-a="restart">' + icon('rotate') + '<span>Restart now</span></button>' : '';
     pop.innerHTML = `<b>${h}</b><p>${p}</p>${when}${upd}` + (st.type !== 'progress' && navigator.onLine ? `<button class="am-act" type="button" data-a="check">${icon('cloud_arrow_down')}<span>Check for updates</span></button>` : '');
@@ -68,5 +70,6 @@ AMShell.offline = function (bar, slot) {   // slot: put the pill there instead o
     const keep = st.updated; st = m; if (keep && m.type === 'ready') st.updated = true; draw(); });
   const ask = what => sw.ready.then(r => r.active && r.active.postMessage({ kind: 'am-offline', ask: what })).catch(() => {});
   addEventListener('online', () => { draw(); ask('check'); }); addEventListener('offline', draw);
+  sw.addEventListener('controllerchange', () => { ask('status'); ask('check'); });
   draw(); ask('status'); ask('check'); setInterval(() => ask('check'), 30 * 60 * 1000);
 };

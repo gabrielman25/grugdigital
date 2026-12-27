@@ -1,0 +1,321 @@
+import * as S from './studio.mjs';
+import * as O from './options.mjs';
+import * as UI from './interface.mjs';
+import { stage,$,toggle } from './stage.mjs';
+import { racks } from './feed.mjs';
+
+const bridge=window.AvatarSource,studio=window.GrugStudio,creator=window.__creator;
+const report=message=>window.GRUG?.toast(message);
+const fields=O.defaultFilters(),locks={};
+const history=[],future=[];
+let type='classic',tuning=false,avatar,view,rack,gear,gearParent,serial=0,active=false,
+    pending=Promise.resolve(),lastGood,problem,working=false,priorStudio=null,restoring=false;
+const snapshot=()=>S.clone(avatar);
+const slot=()=>type==='classic'?['set','shirt','pants'][fields.classic.slot]:
+    type==='wear'?(fields.wear.slot?'bottom':'top'):type;
+const setStatus=message=>{const el=$('mkStatus');el.textContent=message||'';el.hidden=!message};
+function remember(){
+  history.push(snapshot());if(history.length>30)history.shift();future.length=0;
+}
+function move(stack,back){
+  if(!stack.length||working)return;
+  back.push(snapshot());avatar=stack.pop();redraw();render();
+}
+function sync(){
+  for(const b of document.querySelectorAll('#mkRig button'))toggle(b,b.dataset.rig===avatar.rig);
+  for(const b of document.querySelectorAll('#mkTabs button'))toggle(b,b.dataset.tab===type);
+  $('mkUndo').disabled=!history.length;$('mkRedo').disabled=!future.length;
+  $('mkScene').style.setProperty('--shade',avatar.bg||'#fff5d9');
+  if(document.activeElement!==$('mkName'))$('mkName').value=avatar.name;
+  const t=avatar.shirt,p=avatar.pants;
+  const label=(t?.id||t?.seed||t?.name)===(p?.id||p?.seed||p?.name)?O.outfitName(t):O.outfitName(t)+' + '+O.outfitName(p);
+  const parts=[avatar.top,avatar.bottom].filter(Boolean).map(x=>O.pieceName(x.name));
+  $('mkLook').textContent=O.lineTitle(t)+' · '+label;
+  $('mkLayers').textContent=parts.length?'3D • '+parts.join(' + '):'Classic shirt & pants';
+  if(!active)return;
+  UI.footer(type,avatar,fields[type]||{},tuning,slot());rack.update();
+}
+function render(){
+  if(!active)return;
+  const seq=++serial,copy=snapshot();
+  // Let the active outfit use the two native painters before starting another shelf image.
+  rack.pause();sync();$('mkScene').setAttribute('aria-busy','true');
+  const timer=setTimeout(()=>{if(seq===serial)setStatus(lastGood?'Fitting your look…':'Opening the wardrobe…')},300);
+  pending=pending.catch(()=>{}).then(async()=>{
+    if(seq!==serial)return;
+    const model=await S.create(copy);
+    if(seq!==serial||!active)return;
+    await view.update(model.glb);
+    lastGood=copy;problem=undefined;$('mkScene').dataset.rig=copy.rig;
+    setStatus('');
+  }).catch(e=>{
+    if(seq!==serial)return;
+    console.error('Could not preview avatar',e);problem=e;
+    setStatus('Could not fit this look. Try Undo or another style.');
+    if(!lastGood)$('mkStatus').onclick=()=>showStudio();
+  }).finally(()=>{
+    clearTimeout(timer);
+    if(seq===serial){
+      $('mkScene').setAttribute('aria-busy','false');
+      if(!working)rack.resume();
+    }
+  });
+  return pending;
+}
+async function ready(){
+  for(;;){const p=pending;await p;if(p===pending)break}
+  if(problem)throw problem;
+}
+function options(){
+  UI.options(type,fields[type]||{},avatar,tuning,slot());
+}
+function redraw(reset=false){
+  if(!active)return;
+  if(type!=='gear'&&gear?.parentElement===$('mkGear')){
+    gear.hidden=true;gearParent.append(gear);
+  }
+  UI.bar(type,fields);options();
+  if(type!=='gear')$('mkShelf').hidden=false;
+  rack.mount(type,fields[type]||{},reset);
+  $('mkShelf').hidden=type==='gear';$('mkGear').hidden=type!=='gear';
+  if(type==='gear'){
+    if(gear){
+      // The original accessory feed initializes when its observer sees a newly opened, hidden panel.
+      $('mkGear').append(gear);gear.hidden=true;creator.setCat('acc');
+    }else $('mkGear').textContent='Accessories are unavailable in this browser.';
+  }
+  sync();
+}
+function change(fn,{rebuild=false,texture=true}={}){
+  if(working)return;
+  remember();fn(avatar);
+  if(rebuild)redraw();
+  else {sync();if(tuning||type==='body')options()}
+  if(texture)render();
+}
+function select(tab){
+  if(type===tab||working)return;
+  type=tab;tuning=false;redraw();
+}
+async function shuffle(){
+  if(working)return;
+  try{
+    $('mkShuffle').disabled=true;
+    const fresh=fields.classic.line==='fresh';
+    const current=avatar,changeId=serial;
+    const r=await O.shuffle(avatar,S.nextSeed(),{locks,line:fresh?'all':fields.classic.line,randomOnly:fresh});
+    if(avatar!==current||changeId!==serial||!active||working)return;
+    change(a=>Object.assign(a,r,{name:a.name}),{rebuild:true});
+  }catch(e){console.error(e);report('Could not shuffle that combination')}
+  finally{$('mkShuffle').disabled=false}
+}
+function access(){
+  if(bridge.installed)return true;
+  bridge.demoBlock();return false;
+}
+function download(blob,name){
+  if(!access())return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+const safe=v=>String(v||'').replace(/[^\p{L}\p{N} _-]/gu,'').trim().replace(/\s+/g,'-').slice(0,40)||'Grug';
+async function png(face){
+  if(!access())return;
+  try{
+    await ready();
+    const source=face?await S.faceImage(avatar):view.capture(1536);
+    let c=source;
+    if(face&&source.width!==S.DECAL)c=await S.imageOf(await S.toPNG(source),S.DECAL);
+    download(new Blob([await S.toPNG(c)],{type:'image/png'}),safe(avatar.name)+(face?'-face':'-avatar')+'.png');
+  }catch(e){console.error(e);report('Could not save that picture')}
+}
+async function exportMenu(){
+  if(working||!access())return;
+  try{
+    await ready();
+    const exports=await import('./export.mjs');
+    exports.open({avatar:snapshot(),view,download,safe,locks,report,begin(){working=true;rack.pause()},async finish(changed){
+      try{if(changed)await render()}finally{working=false;rack.resume()}
+    }});
+  }catch(e){console.error(e);report('Choose a working look before exporting')}
+}
+function upload(kind){
+  const u=document.createElement('input');u.type='file';
+  u.accept=kind==='face'?'image/png,image/webp':'image/png';
+  u.onchange=async()=>{
+    const f=u.files[0];if(!f)return;
+    try{
+      if(f.size>12*1024*1024||!u.accept.split(',').includes(f.type))throw Error('Choose a PNG under 12 MB');
+      if(kind==='face'){
+        const pic=await S.imageOf(f,S.DECAL);change(r=>{r.face={png:pic.toDataURL()};r.width=150});
+      }else{
+        const pic=await S.imageOf(f);
+        if(pic.width!==585||pic.height!==559)throw Error('Choose a 585 × 559 PNG template');
+        const pair=await S.clothing(avatar);pair[kind]=pic;
+        const d={name:f.name.replace(/\.png$/i,'').slice(0,45),shirt:pair.shirt.toDataURL(),pants:pair.pants.toDataURL()};
+        change(r=>{r[kind]=d;r[kind==='shirt'?'top':'bottom']=null});
+      }
+    }catch(e){report(e.message||'Could not read that picture')}
+  };
+  u.click();
+}
+function fromSource(d){
+  const v=studio.get(),raw=bridge.savedClothes();
+  const r=O.start();
+  if(raw.shirt&&raw.pants){
+    r.shirt=r.pants={name:'Saved outfit',shirt:raw.shirt.toDataURL(),pants:raw.pants.toDataURL()};
+  }
+  r.name=v.name||'';r.head=creator.CH.head;r.headSize=v.headSize;r.skin=v.skin;
+  delete r.hair;r.legacyHair={spec:S.clone(creator.CH.hair),color:v.hairColor};r.face=null;r.width=150;
+  if(d?.maker?.v===1){
+    const m=d.maker;
+    r.rig=m.rig==='R15'?'R15':'R6';
+    if(/^#[0-9a-f]{6}$/i.test(m.bg))r.bg=m.bg;
+    if(Number.isFinite(m.width))r.width=Math.max(100,Math.min(220,m.width));
+    for(const s of ['top','bottom'])if(S.isSlot(m[s],s))r[s]=m[s];
+    if(m.hair===null||m.hair?.spec)r.hair=m.hair;
+    if(r.hair===undefined&&m.legacyHair?.spec)r.legacyHair=m.legacyHair;
+    if(['classic','drawn'].includes(m.face?.family)||m.face?.png?.startsWith?.('data:image/png;base64,')||Object.hasOwn(S.illustrated,m.face?.illustrated))r.face=m.face;
+    for(const slot of ['shirt','pants']){
+      const part=m[slot];
+      if(part?.id&&O.preset(part.id))r[slot]=O.preset(part.id);
+      else if(part?.p&&Object.hasOwn(S.lines,part.line))r[slot]=part;
+    }
+  }
+  return r;
+}
+function recipe(){
+  const {rig,bg,width,top,bottom,hair,legacyHair,face,shirt,pants}=snapshot();
+  const ref=d=>d?.id?{id:d.id}:d?.p?d:undefined;
+  return {v:1,rig,bg,width,top,bottom,hair,legacyHair:hair===undefined?legacyHair:undefined,face,shirt:ref(shirt),pants:ref(pants)};
+}
+async function restore(d){
+  restoring=true;
+  try{
+    avatar=fromSource(d);history.length=0;future.length=0;
+    if(!active)display(true);
+    tuning=false;type='classic';redraw();await render();
+  }finally{restoring=false}
+}
+function display(on){
+  active=on;
+  document.body.classList.toggle('mk-mode',on);
+  $('mkRoot').hidden=!on;$('mkRename').hidden=!on;$('mkBack').hidden=on;
+  if(on){view.refresh();view.repaint()}
+  else {rack.stop();view.pause();if(gear)gearParent.append(gear)}
+}
+async function showStudio(tab='head'){
+  await pending;
+  if(working||!active)return;
+  display(false);
+  bridge.showStudio();
+  creator.setCat(tab==='face'?'eye':tab);
+  priorStudio={look:studio.get(),hair:JSON.stringify(creator.CH.hair),raw:bridge.savedClothes()};
+}
+async function returnStudio(){
+  if(active)return;
+  const now=studio.get(),before=priorStudio.look;
+  const fresh=fromSource(),raw=bridge.savedClothes();
+  for(const key of ['name','head','headSize','skin'])avatar[key]=fresh[key];
+  if(now.hairColor!==before.hairColor||JSON.stringify(creator.CH.hair)!==priorStudio.hair){
+    if(creator.CH.hair?.on)avatar.hair={...S.Hair.fresh(),spec:S.clone(creator.CH.hair),style:-1,color:now.hairColor};
+    else avatar.hair=null;
+  }
+  if(['eyes','brows','mouth','browColor'].some(k=>before[k]!==now[k]))avatar.face=null;
+  if(raw.shirt!==priorStudio.raw.shirt||raw.pants!==priorStudio.raw.pants){avatar.shirt=fresh.shirt;avatar.pants=fresh.pants}
+  history.length=0;future.length=0;display(true);redraw();await render();
+}
+function action(act,value){
+  const f=fields[type];
+  if(working)return;
+  switch(act){
+    case 'slot':
+      f.slot=Number(value);if(type==='wear')f.shape='all';
+      tuning=false;redraw();break;
+    case 'tune':tuning=!tuning;options();sync();$('mkShelf').scrollTop=0;break;
+    case 'match':{
+      const m=O.match(slot()==='pants'?avatar.pants:avatar.shirt);if(!m)break;
+      change(r=>{r.top=m.top;r.bottom=m.bottom});break;
+    }
+    case 'removeWear':change(r=>r[slot()]=null);break;
+    case 'clearWear':change(r=>r.top=r.bottom=null);break;
+    case 'color':change(r=>r.hair.color=value,{rebuild:true});break;
+    case 'bald':change(r=>r.hair=null,{rebuild:true});break;
+    case 'head':change(r=>r.head=Number(value));break;
+    case 'skin':change(r=>r.skin=value);break;
+    case 'bg':change(r=>r.bg=value,{texture:false});break;
+    case 'resetBody':change(r=>{r.head=0;r.headSize=1.08;r.skin='#eab892'});break;
+    case 'clearGear':studio.accessories.clear();break;
+    case 'uploadShirt':upload('shirt');break;
+    case 'uploadPants':upload('pants');break;
+    case 'uploadFace':upload('face');break;
+    case 'studio':showStudio(type==='classic'?'paint':type==='face'?'eye':'head');break;
+    case 'cut':showStudio('hairShape');break;
+    case 'sketch':bridge.sketch();break;
+    case 'facePNG':png(true);break;
+  }
+}
+function edit(el){
+  const key=el.dataset.field;if(!key)return;
+  const value=el.value;
+  if(['line','theme','shape'].includes(key)){
+    fields[type][key]=value;redraw();return;
+  }
+  const path=key.split('.'),entry=path.pop();
+  change(r=>{
+    const obj=path.reduce((o,k)=>o[k],r);
+    obj[entry]=key==='headSize'?Number(value)/100:(typeof obj[entry]==='number'?Number(value):value);
+  },{rebuild:type==='hair'});
+}
+function bind(){
+  $('mkRoot').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b||b.disabled||working)return;
+    if(b.dataset.tab)select(b.dataset.tab);
+    if(b.dataset.rig&&b.dataset.rig!==avatar.rig)change(r=>r.rig=b.dataset.rig);
+    if(b.dataset.do)action(b.dataset.do,b.dataset.value);
+  });
+  $('mkRoot').addEventListener('input',e=>{
+    if(e.target.id==='mkBodyName'){
+      avatar.name=e.target.value;$('mkName').value=avatar.name;$('setName').value=avatar.name;
+    }
+    if(e.target.type==='range'){const out=e.target.parentElement.querySelector('output');if(out)out.value=e.target.value}
+  });
+  $('mkRoot').addEventListener('change',e=>edit(e.target));
+  $('mkName').oninput=e=>{avatar.name=e.target.value;$('setName').value=avatar.name;if($('mkBodyName'))$('mkBodyName').value=avatar.name};
+  $('mkName').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+  $('mkPhoto').onclick=()=>png(false);
+  $('mkShuffle').onclick=shuffle;
+  $('mkLocks').onclick=()=>UI.locks(locks);
+  $('mkUndo').onclick=()=>move(history,future);$('mkRedo').onclick=()=>move(future,history);
+  $('mkBack').onclick=returnStudio;
+  window.addEventListener('keydown',e=>{
+    if(!active||working||$('mkDialog').open||!(e.metaKey||e.ctrlKey)||e.key.toLowerCase()!=='z'||e.target.matches('input,select,textarea'))return;
+    e.preventDefault();if(e.shiftKey)move(future,history);else move(history,future);
+  });
+  window.addEventListener('click',e=>{
+    if(!active||!e.target.closest('#toFinish'))return;
+    e.preventDefault();e.stopImmediatePropagation();exportMenu();
+  },true);
+  let t;
+  addEventListener('grug:studio',e=>{
+    if(e.detail?.what!=='accessories'||!active||working||restoring)return;
+    clearTimeout(t);t=setTimeout(()=>render(),65);
+  });
+}
+async function init(){
+  if(!bridge||!studio||!document.body.classList.contains('app')||(!bridge.installed&&!window.PWA_ENV?.demo))return;
+  await Promise.all([studio.whenReady,S.loaded,creator.sheetsReady]);
+  gear=$('pgAcc');gearParent=gear?.parentElement;
+  UI.shell();
+  view=stage();
+  rack=racks(()=>avatar,(api,row)=>change(r=>api.choose(row,r),{rebuild:type==='hair'&&fields.hair.slot!==0}));
+  avatar=bridge.pending?fromSource(bridge.pending):O.start();bridge.pending=null;
+  window.AvatarMaker={get shown(){return active},recipe,restore,ready,preview:()=>view.capture(360)};
+  display(true);bind();redraw();await render();
+}
+init().catch(e=>{
+  console.error('Avatar Maker could not start',e);
+  active=false;document.body.classList.remove('mk-mode');
+  for(const id of ['mkRoot','mkRename','mkBack'])$(id)?.remove();
+  report('The generator could not open. Studio tools are still available.');
+});

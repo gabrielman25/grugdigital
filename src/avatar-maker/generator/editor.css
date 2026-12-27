@@ -1,0 +1,330 @@
+/* The generator shares Grug's app shell, typefaces, patterns, icons and tab colors. */
+body.app.mk-mode { background:var(--am-paper); overflow:hidden; }
+body.app.mk-mode :is(#view3d,#panel,#say,#cats,.kid-steps,.kid-hi,.kid-dev,#spin,#amName) { display:none!important }
+body.app.mk-mode .topbar { display:flex!important; align-items:center!important; flex-wrap:nowrap!important; min-height:0!important; height:auto!important; gap:12px!important; padding:calc(10px + env(safe-area-inset-top)) 18px 10px!important; z-index:20!important }
+.mk-mode .topbar .am-tabs { flex:none; }
+body.app.mk-mode .topbar .am-file { display:flex!important; position:static!important; margin:0; gap:7px; align-items:center }
+body.app.mk-mode .am-id b { display:block }
+body.app.mk-mode .am-off { position:static; max-width:180px; padding:0 10px; height:35px; margin:0 auto 0 0; font-size:12px; }
+.mk-mode .am-offpop { z-index:90 }
+#mkRename { display:flex; align-items:center; justify-content:flex-end; height:42px; gap:8px; margin-left:auto; border-radius:99px; background:#ffffff6b; padding:0 14px; color:var(--am-ink); min-width:0; width:clamp(140px,15vw,230px) }
+#mkRename:focus-within { background:#fff; outline:2px solid var(--am-ink) }
+#mkRename input { border:0; outline:0; padding:0; min-width:0; flex:1; background:transparent; font:770 15px/1 var(--g-font);color:inherit }
+#mkBack {position:fixed; z-index:14; bottom:22px;left:16px}
+#mkRoot[hidden],#mkRename[hidden],#mkBack[hidden],#mkRoot [hidden] { display:none!important }
+#mkRoot {
+  padding:0;margin:0;max-width:none;max-height:none;
+  --mk-gap:clamp(10px,1.4vw,26px);--mk-surface:#f5f4f2;--mk-muted:var(--am-sub);--k-tab:var(--am-acc);
+  position:fixed;inset:var(--mk-top,66px) 0 0;z-index:4;
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(440px,42.6vw,790px);overflow:hidden;
+  font:680 15px/1.3 var(--g-font,'Schibsted Grotesk',sans-serif);color:var(--am-ink);
+}
+#mkRoot *,#mkRoot *::before,#mkRoot *::after {box-sizing:border-box}
+html[data-pwa-demo] #mkRoot {bottom:calc(83px + env(safe-area-inset-bottom))}
+html[data-pwa-demo] #mkBack {bottom:calc(90px + env(safe-area-inset-bottom))}
+html[data-pwa-demo] body.app.mk-mode {background:var(--am-paper)}
+#mkRoot :is(h2,h3,p){margin:0;letter-spacing:-.014em;color:inherit;font-family:inherit}
+#mkRoot h2 {font-size:22px;font-weight:850;line-height:1.13}
+#mkRoot h3 {font-size:17px;line-height:1.18;margin-bottom:10px;font-weight:820}
+#mkRoot p {font-size:14px;line-height:1.43;font-weight:590}
+#mkRoot :is(button,select,input) {font-family:inherit;color:inherit;letter-spacing:inherit;min-width:0}
+#mkRoot :is(button,select,input[type=checkbox],input[type=color],input[type=range]) {cursor:pointer;accent-color:var(--am-acc)}
+#mkRoot :focus-visible {outline:3px solid #2f4be0;outline-offset:2px}
+#mkRoot .g-icon {font-size:19px;flex:none}
+#mkRoot button:disabled {cursor:default;opacity:.38}
+#mkRoot :where(button:not(.acc-tile,.subtab,.acc-col)) {border:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:white;padding:0;font:760 14px/1.12 var(--g-font);touch-action:manipulation}
+#mkRoot .mk-round,#mkRoot .mk-button {height:42px;min-width:42px;padding:0 14px;white-space:nowrap;border:2px solid var(--am-line);border-radius:99px;background:white}
+#mkRoot .mk-round {width:42px;padding:0;flex:none}
+#mkRoot :is(.mk-round,.mk-button)[aria-pressed=true] {background:var(--am-acc);border-color:var(--am-acc-lo)}
+#mkRoot :is(.mk-round,.mk-button):hover:not(:disabled){border-color:var(--am-ink)}
+#mkRoot .mk-switch {
+  display:inline-flex;gap:2px;align-items:center;height:42px;padding:3px;background:#edeae6;border-radius:99px;
+  min-width:0;flex:none;
+}
+#mkRoot .mk-switch button {border:0;background:transparent;min-width:0;height:100%;padding:0 16px;border-radius:99px;white-space:nowrap;font-weight:780}
+#mkRoot .mk-switch button[aria-pressed=true]{background:#fff}
+#mkRoot .mk-switch button[aria-pressed=false]:hover{background:#ffffff88}
+#mkScene {position:relative;isolation:isolate;min-width:0;min-height:0;background:var(--shade,#fff5d9);overflow:hidden}
+#mkScene .mk-stage-pattern {position:absolute;inset:0;z-index:-1;pointer-events:none;--g-pattern-color:var(--am-ink);--g-pattern-alpha:.022;--g-pattern-size:85px;image-rendering:pixelated}
+#mkArea {position:absolute;inset:0 0 94px;touch-action:none;overscroll-behavior:contain}
+#mkView {display:block;width:100%;height:100%;outline:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#mkRoot #mkView:focus-visible {outline-offset:-4px}
+#mkRoot #mkView.pointer-focus {outline:0}
+#mkArea.held #mkView {cursor:grabbing}
+.mk-stage-top {position:absolute;top:var(--mk-gap);left:var(--mk-gap);right:var(--mk-gap);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.mk-stage-top>*{pointer-events:auto}
+#mkRoot #mkRig {height:44px;background:white}
+#mkRoot #mkRig button {padding:0 18px;font-weight:850;font-size:15px}
+#mkRoot #mkRig button[aria-pressed=true]{background:var(--am-ink);color:white}
+#mkRoot #mkRig button[aria-pressed=false]:hover {background:var(--am-acc-50)}
+.mk-undo {display:flex;gap:5px}
+#mkRoot #mkScene .mk-round:not(:hover) {border-color:transparent}
+.mk-tools {position:absolute;right:var(--mk-gap);top:50%;transform:translateY(-64%);display:flex;flex-direction:column;gap:8px}
+#mkStatus {position:absolute;bottom:119px;max-width:90%;left:50%;transform:translateX(-50%);text-align:center;padding:9px 16px;border-radius:16px;background:var(--am-ink);color:#fff;font-size:13px}
+.mk-scene-foot {position:absolute;inset:auto var(--mk-gap) max(var(--mk-gap),env(safe-area-inset-bottom));display:grid;align-items:center;justify-items:center;gap:13px;pointer-events:none}
+.mk-scene-foot>*{pointer-events:auto}
+#mkCaption {max-width:96%;display:flex;align-items:center;justify-content:center;gap:9px;text-align:center;font-size:14px;pointer-events:none}
+#mkCaption b {font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mkCaption span {font-weight:680;font-size:12px;padding:4px 9px;background:#ffffffbf;border-radius:99px;white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis}
+.mk-actions,.mk-motion {display:flex;align-items:center;justify-content:center;min-width:0;gap:8px}
+.mk-actions {width:100%}
+.mk-motion {border-radius:99px;padding:4px 12px 4px 4px;background:white;gap:5px}
+#mkRoot #mkPlay {background:var(--am-ink);color:white;border:0;width:38px;min-width:38px;height:38px}
+#mkRoot #mkClip {padding:0 3px;max-width:clamp(110px,12vw,185px);background:transparent;border:0;font:760 14px var(--g-font);height:34px;text-overflow:ellipsis}
+#mkRoot #mkShuffle {height:46px;padding:0 24px;border-color:transparent;background:var(--am-acc);font-size:16px;font-weight:820}
+#mkRoot #mkShuffle:hover{background:var(--am-acc-lo)}
+#mkRoot #mkShuffle .g-icon{font-size:21px}
+#mkRoot #mkLocks {height:46px;width:46px}
+#mkCloset {min-width:0;min-height:0;display:flex;flex-direction:column;gap:0;overflow:hidden;background:#fff;border-left:2px solid var(--am-line);padding-bottom:env(safe-area-inset-bottom)}
+#mkTabs {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0;padding:13px 14px 12px;gap:4px;border-bottom:2px solid var(--am-paper)}
+#mkRoot #mkTabs button {display:flex;flex-direction:column;gap:6px;height:67px;min-width:0;border-radius:14px;background:white;font-size:13px;font-weight:780;white-space:nowrap;border:0}
+#mkTabs button .g-icon {font-size:25px}
+#mkRoot #mkTabs button[aria-pressed=true] {background:var(--tone);color:var(--on)}
+#mkRoot #mkTabs button[aria-pressed=false]:hover {background:color-mix(in srgb,var(--tone) 14%,white)}
+#mkBar,#mkTray {display:flex;gap:8px;align-items:center;justify-content:space-between;min-width:0;flex:none;padding:14px var(--mk-gap)}
+#mkBar .mk-field {max-width:47%;flex:1}
+#mkRoot #mkBar .mk-switch {flex:1 1 auto}
+#mkRoot #mkBar .mk-switch button {flex:1;min-width:0;padding:0 clamp(8px,1.1vw,20px)}
+#mkShelf,#mkGear {flex:1;min-height:0;overflow:auto;padding:2px var(--mk-gap) 14px;overscroll-behavior:contain;touch-action:pan-y;overflow-anchor:none;scrollbar-width:thin;scrollbar-color:var(--am-line) transparent}
+#mkGrid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;min-width:0}
+#mkRoot .mk-card {width:100%;min-width:0;display:flex;align-items:stretch;flex-direction:column;gap:5px;padding:0 0 3px;border:0;border-radius:14px;background:transparent}
+.mk-tile {position:relative;aspect-ratio:1/1;overflow:hidden;border-radius:15px;border:2px solid transparent;display:flex;align-items:center;justify-content:center;min-width:0;background:var(--mk-surface)}
+.mk-tile img {display:block;width:86%;height:86%;object-fit:contain;pointer-events:none}
+#mkGrid[data-kind=face] .mk-tile img {width:100%;height:100%}
+#mkGrid[data-kind=wear] .mk-tile img {width:98%;height:98%}
+#mkRoot .mk-card:not([data-ready]) img {visibility:hidden}
+.mk-card:not([data-ready]) .mk-tile::after {content:'';position:absolute;inset:46% 31%;border-radius:15px;background:var(--am-line)}
+.mk-card[aria-pressed=true] .mk-tile {border:3px solid var(--am-ink);background:var(--am-acc-50)}
+.mk-card:hover .mk-tile {border-color:var(--am-ink)}
+.mk-card span {font-size:13px;line-height:18px;min-height:1lh;font-weight:730;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 3px;text-align:center}
+.mk-check {position:absolute;right:5px;top:5px;border-radius:50%;background:var(--am-ink);width:21px;height:21px;display:none;align-items:center;justify-content:center}
+.mk-check::before {content:'';width:10px;height:6px;margin-bottom:3px;border-left:2px solid white;border-bottom:2px solid white;transform:rotate(-45deg)}
+.mk-card[aria-pressed=true] .mk-check {display:flex}
+#mkRoot #mkMore {width:100%;padding:13px;margin-top:8px;background:var(--mk-surface)}
+#mkTray {border-top:2px solid var(--am-paper);min-height:74px;padding-block:12px}
+#mkTools,#mkSelection {display:flex;gap:6px;align-items:center;min-width:0}
+#mkTools {flex:none}
+#mkSelection {display:grid;gap:2px}
+#mkSelection strong,#mkSelection small {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#mkSelection strong {font-weight:820;font-size:15px}
+#mkSelection small {color:var(--am-sub);font-size:13px;font-weight:640}
+
+#mkRoot .mk-field {display:flex;align-items:center;gap:12px;font:700 14px/1.2 var(--g-font);min-width:0}
+#mkRoot .mk-field:not(.mk-solo,.mk-colour) span {width:82px;flex:none}
+#mkRoot .mk-solo span {position:absolute;width:1px;height:1px;clip-path:inset(100%);overflow:hidden}
+#mkRoot .mk-field :is(select,input[type=number],input[type=text]) {height:42px;padding:0 10px;min-width:0;max-width:100%;flex:1;background:#fff;border:2px solid var(--am-line);border-radius:14px;font:730 14px var(--g-font)}
+#mkRoot .mk-field option {background:white;color:var(--am-ink)}
+#mkRoot .mk-field select:hover {border-color:var(--am-ink)}
+#mkOptions {display:grid;gap:12px;padding:6px 0 20px;margin:1px 0 14px;border-bottom:2px solid var(--am-paper)}
+#mkOptions h3 {margin-bottom:0}
+#mkOptions .mk-flex,#mkOptions .mk-chips {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#mkOptions .mk-chips {padding:1px 0 6px}
+#mkRoot .mk-swatch {border-radius:50%;background:var(--paint);width:35px;height:35px;border:2px solid #1f1a1715}
+#mkRoot .mk-swatch .g-icon {visibility:hidden}
+#mkRoot .mk-swatch[aria-pressed=true] {border-color:white;box-shadow:0 0 0 2px var(--am-ink)}
+#mkRoot .mk-swatch[aria-pressed=true] .g-icon {visibility:visible;color:white;filter:drop-shadow(0px 1px 2px #1f1a17)}
+#mkRoot .mk-swatch:hover {outline:2px solid var(--am-line)}
+#mkRoot .mk-colour {gap:6px;background:var(--mk-surface);border-radius:99px;padding:5px 12px 5px 5px;cursor:pointer}
+#mkRoot input[type=color] {appearance:none;padding:0;border:0;overflow:hidden;border-radius:50%;width:30px;height:30px;background:transparent}
+#mkRoot input[type=color]::-webkit-color-swatch-wrapper {padding:0}
+#mkRoot input[type=color]::-webkit-color-swatch {border-radius:50%;border:1px solid #1f1a172a}
+#mkRoot .mk-range {display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px}
+#mkRoot .mk-range input {min-width:0;flex:1}
+#mkRoot .mk-range output {font-variant-numeric:tabular-nums;min-width:38px;text-align:right;font-weight:800}
+#mkRoot .mk-heads {display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#mkRoot .mk-heads button {background:var(--mk-surface);border:2px solid transparent;height:42px}
+#mkRoot .mk-heads button[aria-pressed=true] {border-color:var(--am-ink);background:var(--am-acc-50)}
+#mkRoot .mk-fine {font-size:13px;color:var(--am-sub);font-weight:600}
+#mkRoot .mk-custom {background:var(--mk-surface);border-radius:16px;padding:18px}
+#mkRoot .mk-custom p {margin:6px 0 14px}
+#mkRoot .mk-custom button {margin:2px 4px 2px 0}
+#mkRoot #mkGear {padding:0;overflow:hidden}
+#mkRoot #mkGear #pgAcc {display:flex;flex-direction:column;gap:10px;height:100%;min-height:0;width:100%;overflow-y:auto;overflow-x:hidden;padding:0 var(--mk-gap) 14px;overscroll-behavior:contain}
+#mkGear #pgAcc .pg-head {display:none}
+#mkGear #pgAcc .tilewrap {overflow:visible;min-height:0;flex:none}
+#mkRoot #mkGear #pgAcc .acc-tile {background:var(--mk-surface);border:2px solid transparent;border-radius:14px}
+#mkRoot #mkGear #pgAcc .acc-tile.on {border-color:var(--am-ink);background:var(--am-acc-50)}
+#mkRoot #mkGear #pgAcc .acc-depts {flex-wrap:nowrap;scrollbar-width:thin}
+#mkRoot #mkGear #pgAcc .acc-depts button {padding:8px 13px;flex:0 0 auto}
+#mkRoot #mkGear #pgAcc .acc-cols {padding:3px}
+#mkRoot #mkGear #pgAcc .acc-col {width:27px;height:27px;flex:none}
+#mkGear #pgAcc .acc-depts {flex:none;overflow-x:auto}
+#mkGear #pgAcc .acc-depts button {white-space:nowrap;min-width:max-content}
+#mkGear #pgAcc .acc-cols {display:flex;flex-wrap:wrap;gap:5px}
+#mkGear #pgAcc .acc-fit {max-height:60%;overflow-y:auto;flex:none}
+#mkGear #accTiles {grid-template-columns:repeat(4,1fr)}
+#mkDialog {position:fixed;margin:auto;width:min(470px,94vw);max-height:calc(100dvh - 34px);overflow:auto;overscroll-behavior:contain;min-width:0;border:2px solid var(--am-line);border-radius:24px;padding:21px;background:#fff;color:var(--am-ink)}
+#mkDialog[open] {display:flex;flex-direction:column;gap:12px}
+#mkDialog[open]>* {flex-shrink:0}
+#mkDialog::backdrop {background:#1f1a1750}
+.mk-dialog-header {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mk-lock,.mk-download {display:flex;align-items:center;gap:10px;cursor:pointer;background:var(--mk-surface);border:2px solid transparent;border-radius:14px;padding:12px 14px}
+#mkDialog .mk-lock input,.mk-download input,.mk-download .g-icon:last-child {margin-left:auto;width:21px;height:21px}
+#mkDialog .mk-button[data-do=done],#mkDialog .mk-primary {background:var(--am-acc);border-color:var(--am-acc);height:46px;font-size:16px}
+#mkDialog .mk-download {text-align:left;width:100%;min-height:52px;justify-content:flex-start;line-height:1.25;background:var(--mk-surface);font-weight:730;font-size:15px;padding:12px}
+#mkDialog .mk-download:hover {background:var(--am-acc-50)}
+#mkDialog .mk-download small {display:block;font-weight:590;color:var(--am-sub);font-size:13px;margin-top:3px}
+#mkDialog .mk-links {display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
+#mkDialog .mk-links button{flex:1;padding:0 12px}
+#mkDialog progress {width:100%;height:13px;accent-color:var(--am-acc-lo)}
+#mkDialog .mk-alert {padding:12px 14px;border-radius:15px;background:var(--am-acc-50);font-size:13px}
+#mkDialog .mk-dialog-header h2 {overflow-wrap:anywhere;line-height:1.22;letter-spacing:-.03em}
+#mkDialog .mk-download .g-icon:first-child {width:25px;font-size:23px}
+#mkDialog .mk-fine {font-size:13px;color:var(--am-sub)}
+#mkDialog .mk-pack-fields {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+#mkDialog .mk-pack-fields .mk-field {min-width:0;display:grid;gap:5px;grid-template-columns:minmax(0,1fr);font-size:13px}
+#mkDialog .mk-pack-fields .mk-field > :is(input,select) {width:100%;font-size:15px;font-weight:700}
+#mkDialog .mk-pack-fields .mk-field [disabled] {opacity:.56}
+#mkDialog .mk-pack-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:min(45dvh,420px);overflow-y:auto;overscroll-behavior:contain;padding:2px;align-content:start}
+#mkDialog .mk-preview-button {display:grid;place-items:center;gap:0;color:var(--am-ink);border:2px solid transparent;overflow:hidden;opacity:1;font-weight:770;font-size:12px;min-height:0}
+#mkDialog .mk-preview-button img {display:block;width:100%;pointer-events:none;aspect-ratio:272/288}
+#mkDialog .mk-preview-button span {padding-bottom:8px}
+#mkDialog .mk-preview-button:disabled {opacity:1;cursor:progress}
+#mkDialog .mk-preview-button:is(:hover,:focus-visible):not(:disabled){border-color:var(--am-ink)}
+#mkDialog .mk-preview-button[aria-busy=true] img {opacity:.4}
+#mkDialog .mk-write {display:flex;gap:7px;align-items:center;font-size:13px}
+#mkDialog .mk-write input {width:19px;height:19px;flex:none}
+#mkDialog #mkPackGrid[data-count="2"] {grid-template-columns:repeat(2,minmax(0,1fr))}
+#mkDialog #mkPackGrid[data-count="4"] {grid-template-columns:repeat(2,minmax(0,clamp(110px,21dvh - 26px,162px)));justify-content:center}
+#mkDialog .mk-links button {min-width:70px}
+#mkDialog .mk-primary:hover {border-color:var(--am-ink)}
+#mkDialog .mk-links:has(.mk-primary){align-items:center}
+@media(max-width:455px){
+  #mkRoot #mkDialog {padding:15px;gap:10px;border-radius:20px}
+  #mkDialog .mk-pack-fields {gap:10px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  #mkDialog .mk-pack-fields .mk-field > :is(input,select) {padding-inline:6px;font-size:13px}
+  #mkDialog .mk-links:has([data-get=avatar]){display:grid;grid-template-columns:1fr 1fr}
+  #mkDialog .mk-links:has(.mk-primary) button {font-size:14px}
+}
+@media(min-width:1610px){
+  #mkGrid {grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(max-width:1220px){
+  body.app.mk-mode .am-id b{display:none}
+  #mkRoot {--mk-gap:14px;grid-template-columns:minmax(0,1fr) clamp(435px,46vw,565px)}
+  #mkRoot #mkTabs button{height:62px;font-size:12px}
+  #mkRoot #mkTabs {padding:10px}
+  #mkGrid {gap:10px}
+  #mkRoot .mk-card span{font-size:12px}
+  #mkRoot #mkBar .mk-switch button {padding:0 10px}
+  body.app.mk-mode .am-off {max-width:160px}
+}
+@media(max-width:1030px){
+  body.app.mk-mode .topbar {padding:calc(9px + env(safe-area-inset-top)) 10px 9px!important;gap:8px!important}
+  .mk-mode .am-tabs a{font-size:14px;padding:0 11px!important}
+  body.app.mk-mode .topbar .am-file {gap:5px}
+  body.app.mk-mode .am-file :is(#amOpen,#amSave,#amSaveAs) span {display:none}
+  body.app.mk-mode .am-file :is(#amOpen,#amSave,#amSaveAs) {width:41px;height:41px;padding:0}
+  #mkRoot {grid-template-columns:minmax(0,1fr) clamp(380px,47vw,495px)}
+  #mkRoot #mkBar .mk-switch button {padding:0 8px}
+  #mkRoot #mkBar :is(button,select) {font-size:13px}
+  #mkRoot #mkBar .mk-field {max-width:40%}
+  #mkRoot #mkTabs button{height:58px;font-size:11px}
+  #mkTabs button .g-icon{font-size:22px}
+  #mkRoot #mkShuffle {padding:0 16px;font-size:15px}
+  #mkRoot #mkScene .mk-round {min-width:38px;width:38px;height:38px}
+  #mkRoot #mkScene #mkLocks {min-width:44px;width:44px;height:44px}
+  #mkRoot #mkRig button {padding:0 13px}
+  #mkCaption {font-size:12px;gap:5px}
+  #mkCaption span {font-size:11px}
+}
+@media(max-width:900px){
+  body.app.mk-mode .am-off {position:fixed!important;z-index:5!important;top:calc(var(--mk-top) + 62px)!important;left:12px!important;width:31px;height:31px;overflow:hidden;white-space:nowrap;justify-content:flex-start;padding:0 6px}
+  body.app.mk-mode .am-off .g-icon {font-size:15px}
+  body.app.mk-mode .am-offpop {top:calc(var(--mk-top) + 95px)!important;left:12px;max-width:calc(100vw - 28px)}
+  body.app.mk-mode #mkRename {width:145px}
+}
+@media(max-width:760px) and (orientation:portrait), (max-width:665px){
+  body.app.mk-mode .topbar {padding:calc(7px + env(safe-area-inset-top)) 9px 7px!important;gap:6px!important}
+  body.app.mk-mode .am-id {display:none!important}
+  body.app.mk-mode .am-tabs a {height:34px;font-size:12px;padding:0 10px!important;gap:5px}
+  body.app.mk-mode .am-tabs a .g-icon {display:none}
+  body.app.mk-mode .topbar .am-file {margin-left:auto!important;gap:4px}
+  body.app.mk-mode .topbar .am-file :is(#amOpen,#amSave,#amSaveAs) {height:38px;width:38px;min-width:36px}
+  body.app.mk-mode .topbar .am-file #toFinish {height:38px;font-size:13px!important;padding:0 12px!important;gap:5px;flex-direction:row}
+  body.app.mk-mode #mkRename {display:none}
+  body.app.mk-mode .am-off {top:calc(var(--mk-top) + 54px)!important;left:10px!important}
+  #mkRoot {--mk-gap:11px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(217px,44%,490px) minmax(0,1fr)}
+  #mkScene {min-height:0}
+  #mkRoot #mkRig {height:35px}
+  #mkRoot #mkRig button {font-size:13px;padding:0 11px}
+  #mkArea {inset:0 0 46px}
+  #mkRoot #mkScene .mk-round {height:35px;width:35px;min-width:35px}
+  #mkRoot #mkScene .mk-round .g-icon {font-size:16px}
+  .mk-tools {top:48%;transform:translateY(-47%);gap:5px}
+  #mkCaption {display:none}
+  .mk-scene-foot {bottom:8px;gap:4px}
+  #mkRoot .mk-actions {gap:6px}
+  .mk-motion {padding:3px 8px 3px 3px}
+  #mkRoot #mkClip {font-size:13px;max-width:115px;min-width:58px;height:30px}
+  #mkRoot #mkScene #mkPlay {width:32px;height:32px;min-width:32px}
+  #mkRoot #mkShuffle {height:38px;padding:0 15px;font-size:14px}
+  #mkRoot #mkScene #mkLocks {height:38px;width:38px;min-width:38px}
+  #mkStatus {bottom:53px;font-size:12px}
+  #mkCloset{border-left:0;border-top:2px solid var(--am-line)}
+  #mkRoot #mkTabs {gap:2px;padding:6px 7px}
+  #mkRoot #mkTabs button {gap:3px;height:50px;border-radius:10px}
+  #mkRoot #mkTabs button .g-icon{font-size:21px}
+  #mkBar,#mkTray {padding:8px var(--mk-gap);gap:6px}
+  #mkRoot #mkBar .mk-switch,#mkRoot #mkBar .mk-field select {height:37px}
+  #mkRoot #mkBar .mk-switch button {padding:0 8px}
+  #mkRoot #mkBar .mk-field :is(input,select) {padding:0 4px 0 8px;font-size:12px}
+  #mkRoot #mkBar .mk-field {min-width:min(29vw,120px)}
+  #mkRoot #mkBar .mk-switch {min-width:0}
+  #mkRoot #mkBar .mk-switch button {min-width:0;font-size:12px;padding:0 5px}
+  #mkRoot #mkTray {padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  #mkGrid {gap:7px}
+  .mk-tile {border-radius:12px}
+  #mkRoot .mk-card {gap:3px;padding:0 0 2px}
+  #mkRoot .mk-card span {font-size:11px;line-height:15px}
+  #mkShelf {padding-bottom:9px}
+  #mkTray {min-height:58px}
+  #mkSelection strong {font-size:13px}
+  #mkSelection small {font-size:11px}
+  #mkRoot #mkTray :is(.mk-button,.mk-round),#mkRoot #mkBar .mk-button {font-size:12px;height:37px;min-width:37px}
+  #mkRoot #mkTray .mk-round {width:37px}
+  #mkRoot #mkTray .mk-button,#mkRoot #mkBar .mk-button {padding:0 10px;gap:5px}
+  #mkRoot #mkTray .g-icon,#mkRoot #mkBar .g-icon {font-size:16px}
+  #mkGear #pgAcc {height:auto;min-height:100%;overflow:visible}
+  #mkGear #pgAcc .tilewrap {overflow:visible}
+  #mkGear #pgAcc .acc-fit {max-height:none}
+  #mkRoot #mkGear #accTiles {grid-template-columns:repeat(3,1fr)}
+  #mkRoot #mkGear .acc-col {width:24px;height:24px}
+  #mkRoot #mkGear .acc-cols {gap:4px}
+}
+@media(max-width:389px) {
+  body.app.mk-mode .topbar .am-file #toFinish {width:38px;min-width:38px;padding:0!important}
+  body.app.mk-mode .topbar .am-file #toFinish span.am-t {display:none}
+  #mkRoot #mkBar .mk-switch button {padding:0 5px;font-size:12px}
+  #mkRoot #mkTabs button {font-size:10px}
+  #mkGrid {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #mkRoot #mkBar .mk-field {max-width:38%}
+}
+@media(orientation:landscape) and (max-height:570px) {
+  #mkRoot {grid-template-columns:minmax(0,1fr) minmax(342px,47vw);grid-template-rows:1fr;--mk-gap:9px}
+  #mkRoot #mkTabs {padding:4px 6px;gap:2px}
+  #mkRoot #mkTabs button {height:42px;gap:3px;font-size:10px}
+  #mkRoot #mkTabs button .g-icon {font-size:18px}
+  #mkBar,#mkTray {padding:5px 9px;min-height:0}
+  #mkRoot #mkBar .mk-switch,#mkRoot #mkBar .mk-field select,#mkRoot #mkBar .mk-button,#mkRoot #mkTray .mk-button,#mkRoot #mkTray .mk-round {height:34px;font-size:12px}
+  #mkCaption {display:none}
+  #mkArea {bottom:43px}
+  #mkRoot #mkShuffle,#mkRoot #mkScene .mk-round,#mkRoot #mkScene #mkLocks {font-size:12px;min-width:32px;height:32px}
+  #mkRoot #mkScene .mk-round,#mkRoot #mkScene #mkLocks {width:32px;height:32px}
+  #mkRoot #mkRig {height:33px}
+  .mk-motion {padding-block:2px}
+  #mkRoot #mkClip {height:28px;font-size:12px;max-width:104px}
+  .mk-tools {gap:4px;transform:translateY(-49%)}
+  #mkRoot #mkScene #mkPhoto {display:none}
+  #mkRoot #mkTabs button {height:45px}
+  #mkRoot #mkGear #pgAcc {height:100%;min-height:0;overflow-y:auto}
+}
+@media (max-height:660px) and (orientation:portrait){
+  #mkRoot{grid-template-rows:40% minmax(0,1fr)}
+  #mkRoot #mkTabs button{height:41px}
+  #mkRoot #mkTabs button .g-icon{font-size:17px}
+  #mkRoot #mkBar,#mkRoot #mkTray {padding-block:5px;min-height:0}
+  #mkRoot #mkScene #mkPhoto {display:none}
+  .mk-tools {top:45%}
+  #mkRoot #mkScene .mk-round {width:32px;min-width:32px;height:32px}
+}
