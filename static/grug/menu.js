@@ -65,6 +65,7 @@
       ['Roblox faces', '/roblox-faces/', '/static/grug/experimental/roblox-faces.webp']
       // /experimental
     ].concat([
+      ['Roblox Pet Maker', '/roblox-pet-maker/', '/static/grug/experimental/roblox-pet-maker.webp'],
       ['Hair editor', '/ugc/#hair', '/static/grug/menu-previews/hair-editor.webp'],
       ['Accessory editor', '/ugc/#accessories', '/static/grug/menu-previews/accessory-editor.webp'],
       ['Aquarium Studio', '/aquarium-studio/', '/aquarium-studio/menu-preview.svg'],
@@ -131,6 +132,7 @@
     ],
     [
       ['Fantasy', 'fantasy', 29],
+      ['Roblox Pets', 'roblox-pets', 'roblox-pets'],
       ['Treasure', 'treasure', 'treasure'],
       ['Potions', 'potions', 31],
       ['Gems and crystals', 'gems-and-crystals', 'gems'],
