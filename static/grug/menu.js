@@ -50,6 +50,10 @@
       ['Hats', '/packs/#accessories', '/static/grug/menu-previews/hats.webp'],
       ['Pets', '/packs/#pets', '/static/grug/menu-previews/pets.webp'],
       ['Kits', '/packs/#kits', '/static/grug/menu-previews/kits.webp']] },
+    { name: 'Grug Research', icon: 'book', accent: 'lime', all: '/research/', links: [
+      ['Roblox face IDs', '/research/roblox-image-and-decal-ids/', '/static/grug/menu-previews/research-faces.webp'],
+      ['Lobby graphics', '/research/lobby-graphics-retry/', '/static/grug/menu-previews/research-lobby.webp'],
+      ['HD skin conversion', '/research/minecraft-skin-hd-detail/', '/static/grug/menu-previews/research-skins.webp']] },
     { name: 'More', icon: 'star', accent: 'purple', links: [
       ['Grug Gold', '/gold/', '/static/grug/menu-previews/gold.webp'],
       ['Tools', '/toolbox/', '/static/grug/menu-previews/tools.webp'],

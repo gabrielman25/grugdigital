@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-g-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why the lobby waits to raise graphics quality · Grug Digital</title>
+<meta name="description" content="We replayed a sequence of frame times to see how the converter lobby responds when a higher setting fails.">
+<link rel="icon" href="/favicon.png">
+<meta name="theme-color" content="#EFEFEF">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="/research/research.css">
+<link rel="canonical" href="https://grugdigital.com/research/lobby-graphics-retry/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Why the lobby waits to raise graphics quality · Grug Digital">
+<meta property="og:site_name" content="Grug Digital">
+<meta property="og:description" content="We replayed a sequence of frame times to see how the converter lobby responds when a higher setting fails.">
+<meta property="og:url" content="https://grugdigital.com/research/lobby-graphics-retry/">
+<meta property="og:image" content="https://grugdigital.com/static/og/grug-digital-custom-avatars-and-free-games.jpg">
+<meta property="og:image:alt" content="Grug Digital characters Ranger, Skater and Grug over Grug City">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Why the lobby waits to raise graphics quality","url":"https://grugdigital.com/research/lobby-graphics-retry/","description":"We replayed a sequence of frame times to see how the converter lobby responds when a higher setting fails.","inLanguage":"en","publisher":{"@type":"Organization","name":"Grug Digital","url":"https://grugdigital.com/"},"headline":"Why the lobby waits to raise graphics quality","articleSection":"Real-time rendering","author":{"@type":"Organization","name":"Grug Digital","url":"https://grugdigital.com/"},"mainEntityOfPage":"https://grugdigital.com/research/lobby-graphics-retry/","abstract":"A scene can run smoothly at a low setting and immediately slow down when more lights return. The Roblox to Minecraft lobby targets 60 frames per second (FPS). We replayed its graphics controller to see how long it waits after a failed attempt to raise quality.","datePublished":"2026-12-27","dateModified":"2026-12-27","isPartOf":{"@type":"CollectionPage","name":"Grug Research","url":"https://grugdigital.com/research/"},"citation":["https://github.com/gabrielman25/grugdigital/commit/b96e37aa25864d6f40021e9fde288658fa4e70c5","https://github.com/gabrielman25/grugdigital/blob/5fcfc6f091e8749168acd5ee8c462dd682010dee/roblox-to-minecraft/convert/play/lobby.js#L840-L863","https://github.com/gabrielman25/grugdigital/commit/5fcfc6f091e8749168acd5ee8c462dd682010dee","https://grugdigital.com/roblox-to-minecraft/"]}</script>
+<link rel="stylesheet" href="/research/notes.css">
+<script type="application/json" id="note-meta">{"title":"Why the lobby waits to raise graphics quality","author":"Grug Digital","slug":"lobby-graphics-retry","field":"Real-time rendering","status":"published","workStart":"2026-12-13","workEnd":"2026-12-13","checked":"2026-12-27","datePublished":"2026-12-27","workSource":"https://github.com/gabrielman25/grugdigital/commit/b96e37aa25864d6f40021e9fde288658fa4e70c5","abstract":"A scene can run smoothly at a low setting and immediately slow down when more lights return. The Roblox to Minecraft lobby targets 60 frames per second (FPS). We replayed its graphics controller to see how long it waits after a failed attempt to raise quality.","refs":[["Grug Digital","Adaptive quality change, December 13","https://github.com/gabrielman25/grugdigital/commit/b96e37aa25864d6f40021e9fde288658fa4e70c5"],["Grug Digital","Controller source, lines 840–863","https://github.com/gabrielman25/grugdigital/blob/5fcfc6f091e8749168acd5ee8c462dd682010dee/roblox-to-minecraft/convert/play/lobby.js#L840-L863"],["Grug Digital","Quality pin for tests and filming","https://github.com/gabrielman25/grugdigital/commit/5fcfc6f091e8749168acd5ee8c462dd682010dee"],["Grug Digital","Roblox to Minecraft converter","https://grugdigital.com/roblox-to-minecraft/"]]}</script>
+<script src="/static/grug/grug.js" defer></script>
+<script src="/static/grug/menu.js" defer></script>
+<script src="/research/timeline.js" defer></script>
+</head>
+<body class="g-root">
+<a class="skip-research" href="#main">Skip to content</a>
+<nav class="g-nav" aria-label="Grug Digital">
+  <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
+  <div class="g-nav-links">
+    <a class="g-btn g-btn--primary g-btn--sm" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
+    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<main class="research" id="main" tabindex="-1">
+<div class="r-breadcrumb"><a href="/research/#notes"><i data-g-icon="arrow_left" aria-hidden="true"></i> Grug Research</a><b>Technical note</b></div>
+<article class="r-paper" aria-labelledby="paper-title">
+ <header class="r-paper-header">
+  <p class="r-label">Grug Digital · Real-time rendering</p>
+  <h1 id="paper-title">Why the lobby waits to raise graphics quality</h1>
+  <dl class="r-dates">
+   <div><dt>Work date</dt><dd><time datetime="2026-12-13">Dec 13, 2026</time></dd></div>
+   <div><dt>Checked</dt><dd><time datetime="2026-12-27">Dec 27, 2026</time></dd></div>
+   <div><dt>Published</dt><dd><time datetime="2026-12-27">Dec 27, 2026</time></dd></div>
+  </dl>
+ </header>
+ <section class="r-abstract" id="abstract"><h2>Abstract</h2><p>A scene can run smoothly at a low setting and immediately slow down when more lights return. The Roblox to Minecraft lobby targets 60 frames per second (FPS). We replayed its graphics controller to see how long it waits after a failed attempt to raise quality.</p></section>
+ <div class="r-paper-body">
+  <nav class="r-on-page" aria-label="Contents"><p class="r-label">In this note</p><ul><li><a href="#abstract">Abstract</a></li><li><a href="#methods">Methods</a></li><li><a href="#figure">Figure</a></li><li><a href="#results">Results</a></li><li><a href="#context">Discussion</a></li><li><a href="#limits">Limitations</a></li><li><a href="#decision">Practical use</a></li><li><a href="#references">References</a></li></ul></nav>
+  <div class="r-copy">
+   <section id="methods"><h2>Methods</h2><p>We isolated the December 13 controller and supplied synthetic frame timestamps after its six-second warmup. Each test window lasted two seconds. We fed in 52 FPS twice, 60 FPS four times, 52 FPS once, then 60 FPS through second 76. We also tested the fixed quality setting.</p></section>
+   <figure class="r-fig" id="figure"><div class="r-plot">
+    <div class="r-plotline"><strong>Graphics level</strong><span>Seconds after warmup</span></div>
+    <svg viewBox="0 0 600 166" role="img" aria-labelledby="plot-title plot-desc">
+     <title id="plot-title">Graphics level across 38 simulated windows</title>
+     <desc id="plot-desc">Level zero at the start, level one after two seconds, two after four, one at twelve, two at fourteen, and one again at seventy-six seconds. The shaded interval marks a one-minute hold.</desc>
+     <rect class="r-cutoff" x="134" y="5" width="420" height="129" rx="5"/>
+     <g class="r-gridline"><line x1="36" x2="568" y1="20" y2="20"/><line x1="36" x2="568" y1="70" y2="70"/><line x1="36" x2="568" y1="120" y2="120"/></g>
+     <text x="8" y="25">0</text><text x="8" y="75">1</text><text x="8" y="125">2</text>
+     <text x="36" y="157" text-anchor="middle">0</text><text x="134" y="157" text-anchor="middle">14</text>
+     <text x="344" y="157" text-anchor="middle">44</text><text x="554" y="157" text-anchor="middle">74</text>
+     <text text-anchor="middle" x="344" y="53">60-second hold</text>
+     <path d="M36 20 H50 V70 H64 V120 H78 V120 H92 V120 H106 V120 H120 V70 H134 V120 H148 V120 H162 V120 H176 V120 H190 V120 H204 V120 H218 V120 H232 V120 H246 V120 H260 V120 H274 V120 H288 V120 H302 V120 H316 V120 H330 V120 H344 V120 H358 V120 H372 V120 H386 V120 H400 V120 H414 V120 H428 V120 H442 V120 H456 V120 H470 V120 H484 V120 H498 V120 H512 V120 H526 V120 H540 V120 H554 V120 H568 V70"/>
+     <circle class="r-dot" cx="134" cy="120" r="7"/>
+    </svg>
+    <label for="samples" class="r-print-only">Time after warmup</label>
+    <input id="samples" type="range" min="0" max="37" value="6" step="1" aria-label="Time after warmup" aria-describedby="sample-help">
+    <output id="sample-output" for="samples">14 s · 52 FPS input · Level 2 · 12 lights</output>
+    <small id="sample-help">Move the slider to inspect each two-second window.</small>
+    <script type="application/json" id="sample-values">[{"second":2,"input":52,"level":1,"lights":24},{"second":4,"input":52,"level":2,"lights":12},{"second":6,"input":60,"level":2,"lights":12},{"second":8,"input":60,"level":2,"lights":12},{"second":10,"input":60,"level":2,"lights":12},{"second":12,"input":60,"level":1,"lights":24},{"second":14,"input":52,"level":2,"lights":12},{"second":16,"input":60,"level":2,"lights":12},{"second":18,"input":60,"level":2,"lights":12},{"second":20,"input":60,"level":2,"lights":12},{"second":22,"input":60,"level":2,"lights":12},{"second":24,"input":60,"level":2,"lights":12},{"second":26,"input":60,"level":2,"lights":12},{"second":28,"input":60,"level":2,"lights":12},{"second":30,"input":60,"level":2,"lights":12},{"second":32,"input":60,"level":2,"lights":12},{"second":34,"input":60,"level":2,"lights":12},{"second":36,"input":60,"level":2,"lights":12},{"second":38,"input":60,"level":2,"lights":12},{"second":40,"input":60,"level":2,"lights":12},{"second":42,"input":60,"level":2,"lights":12},{"second":44,"input":60,"level":2,"lights":12},{"second":46,"input":60,"level":2,"lights":12},{"second":48,"input":60,"level":2,"lights":12},{"second":50,"input":60,"level":2,"lights":12},{"second":52,"input":60,"level":2,"lights":12},{"second":54,"input":60,"level":2,"lights":12},{"second":56,"input":60,"level":2,"lights":12},{"second":58,"input":60,"level":2,"lights":12},{"second":60,"input":60,"level":2,"lights":12},{"second":62,"input":60,"level":2,"lights":12},{"second":64,"input":60,"level":2,"lights":12},{"second":66,"input":60,"level":2,"lights":12},{"second":68,"input":60,"level":2,"lights":12},{"second":70,"input":60,"level":2,"lights":12},{"second":72,"input":60,"level":2,"lights":12},{"second":74,"input":60,"level":2,"lights":12},{"second":76,"input":60,"level":1,"lights":24}]</script>
+   </div><figcaption><strong>Fig. 1</strong> Synthetic replay. Level 0 has the highest graphics budget. The shaded interval delays a retry until the first reading after 74 seconds.</figcaption></figure>
+   <section id="results">
+    <div class="r-continuation r-print-only"><span>Grug Research</span><b>Why the lobby waits to raise graphics quality</b></div>
+    <h2>Results</h2><p>The first two slow windows moved the budget from level 0 to 2, reducing the light limit from 32 to 12. Eight seconds at 60 FPS triggered a trial at level 1 with 24 lights. The next slow window ended the trial. Even with steady 60 FPS input, the next increase came at second 76.</p>
+   </section>
+   <section id="context"><h2>Why not second 74?</h2><p>A window below 54 FPS cuts quality. At least eight seconds at 58 FPS or higher are required to raise it. A failed trial within six seconds adds a separate wait. The first wait ran from second 14 through 74. The source checks for a time strictly past the cutoff, so the next two-second sample qualified.</p></section>
+   <section id="limits"><h2>Limitations</h2><p>This replay tested the switching rules without rendering a frame. It cannot establish a speedup or guarantee 60 FPS. A device comparison would need the same browser, viewport and camera path with pinned and adaptive settings.</p></section>
+   <section class="r-callout" id="decision"><h2>Practical use</h2><p>Test the exact cutoff as well as the first sample after it. Repeated failed trials produced waits of 60, 120, 240 and 240 seconds. Pinning level 2 kept the budget fixed for a controlled comparison.</p></section>
+   <section id="references"><h2>References</h2><ol><li><strong>Grug Digital</strong> · <a href="https://github.com/gabrielman25/grugdigital/commit/b96e37aa25864d6f40021e9fde288658fa4e70c5">Adaptive quality change, December 13</a></li><li><strong>Grug Digital</strong> · <a href="https://github.com/gabrielman25/grugdigital/blob/5fcfc6f091e8749168acd5ee8c462dd682010dee/roblox-to-minecraft/convert/play/lobby.js#L840-L863">Controller source, lines 840–863</a></li><li><strong>Grug Digital</strong> · <a href="https://github.com/gabrielman25/grugdigital/commit/5fcfc6f091e8749168acd5ee8c462dd682010dee">Quality pin for tests and filming</a></li><li><strong>Grug Digital</strong> · <a href="https://grugdigital.com/roblox-to-minecraft/">Roblox to Minecraft converter</a></li></ol></section>
+  </div>
+ </div>
+ <div class="r-next"><small>Next note</small><a href="/research/minecraft-skin-hd-detail/">Is an HD skin just a larger copy? <i data-g-icon="arrow_right" aria-hidden="true"></i></a></div>
+</article>
+<div class="r-end"><a href="/research/#notes">All notes</a><a href="#main">Back to top</a></div>
+</main>
+<footer class="g-footer">
+  <span class="g-brandmark" aria-hidden="true"></span>
+  <p class="g-footer-small">© 2026 Grug Digital. Not sponsored or endorsed by Roblox Corporation.</p>
+  <div class="g-footer-cols">
+    <ul>
+      <li><a href="/asset-studio/">Asset studio</a></li>
+      <li><a href="/pack-shack/">Pack Shack</a></li>
+      <li><a href="/packs/">Packs</a></li>
+      <li><a href="/mcskins/">Minecraft skins</a></li>
+      <li><a href="/mcskins/#/servers">Minecraft servers</a></li>
+      <li><a href="/mcskins/#/capes">Minecraft capes</a></li>
+      <li><a href="/gold/">Grug Gold</a></li>
+      <li><a href="/wallet/">Wallet</a></li>
+    </ul>
+    <ul>
+      <li><a href="/toolbox/">Tools</a></li>
+      <li><a href="/roblox-to-minecraft/">Roblox to Minecraft skin converter</a></li>
+      <li><a href="/studio/">Character Studio</a></li>
+      <li><a href="/restaurants/">For restaurants</a></li>
+    </ul>
+    <ul>
+      <li><a href="https://discord.gg/3ENePvNGJy" rel="noopener">Discord</a></li>
+      <li><a href="https://polysw.itch.io/" rel="noopener">itch.io</a></li>
+      <li><a href="https://www.youtube.com/@PolySwitchOfficial" rel="noopener">YouTube</a></li>
+    </ul>
+    <ul>
+      <li><a href="/directory/">Site directory</a></li>
+      <li><a href="/history/">Site history</a></li>
+      <li><a href="/support.html">Help</a></li>
+      <li><a href="/privacy.html">Privacy</a></li>
+      <li><a href="/terms.html">Terms</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>
