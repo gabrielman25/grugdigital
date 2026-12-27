@@ -94,3 +94,13 @@ html:has(.gm-open){scroll-padding-top:5.25rem}
 .gm-small .gm-tile b{padding:0;font-weight:800}
 @media (max-width:560px){.gm-small .gm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:374px){.gm-small .gm-tile{gap:.4rem;padding-right:.25rem;font-size:.78rem}.gm-small .gm-tile img{width:2.2rem;height:2.2rem}}
+
+/* Asset Studio's filters stay together as the menu changes width. The first link opens the whole group. */
+.gm-types{margin-top:.85rem;columns:4 10.25rem;column-gap:.55rem}
+.gm-type-group{display:flex;flex-direction:column;gap:.25rem;break-inside:avoid;margin-bottom:.65rem}
+.gm-types .gm-type{min-width:0;min-height:2.5rem;flex-direction:row;align-items:center;justify-content:flex-start;gap:.4rem;padding:.25rem .35rem .25rem .25rem;background:var(--g-surface-2);color:var(--g-text);font-size:var(--g-fs-sm);line-height:1.1}
+.gm-types .gm-type:first-child{background:var(--g-accent);color:var(--g-on-accent)}
+.gm-type b{font-weight:800;overflow-wrap:anywhere}
+.gm-type-pic{flex:none;width:2.5rem;aspect-ratio:5/4;border-radius:var(--g-r-md);background-image:url('menu-previews/asset-types.webp');background-size:800% 800%;background-position:calc(var(--gm-x) * 100% / 7) calc(var(--gm-y) * 100% / 7)}
+@media (max-width:560px){.gm-types{columns:2}}
+@media (max-width:374px){.gm-types .gm-type{gap:.3rem;padding-right:.25rem;font-size:.78rem}.gm-type-pic{width:2rem}}

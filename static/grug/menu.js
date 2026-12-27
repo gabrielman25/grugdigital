@@ -9,14 +9,14 @@
    The people maker's name comes from src/brand/creator_name.py. Asset packs open /packs/ on a category (#characters, #accessories…, read there). */
 (function () {
   var MENU = [
-    { name: 'Asset studio', icon: 'chest', accent: 'yellow', links: [
+    { name: 'Asset studio', icon: 'chest', accent: 'yellow', types: true, links: [
       ['Find a 3D model', '/asset-studio/', '/static/grug/menu-previews/find.webp'],
       ['Treasure', '/asset-studio/#search-treasure', '/static/grug/menu-previews/treasure.webp'],
       ['Gems', '/asset-studio/#search-gems-and-crystals', '/static/grug/menu-previews/gems.webp'],
-      ['Game room', '/asset-studio/#search-game-room', '/static/grug/menu-previews/game-room.webp']] },
+      ['Game room', '/asset-studio/#search-everything&type=game-room', '/static/grug/menu-previews/game-room.webp']] },
     { name: 'Characters', icon: 'people', accent: 'green', links: [
       ['GrugSapiens™', '/asset-studio/characters/', '/static/grug/menu-previews/grugsapiens.webp'],
-      ['Stylized creator', '/asset-studio/cartoon/', '/static/grug/menu-previews/stylized.webp']] },
+      ['Stylized creator', '/avatar/classic/', '/static/grug/menu-previews/stylized-classic.webp']] },
     // small: a picture with the name beside it. The lines come from src/brand/makers.txt
     { name: 'Pack Shack', icon: 'shop', accent: 'orange', small: '/pack-shack/', links: [
       // makers: src/brand/makers.py
@@ -90,6 +90,107 @@
     ['Instagram', 'https://www.instagram.com/grugdigital', 'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077']
   ];
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  // Each group starts with its own filter. Treasure, Gems and Game room already have large links.
+  // Name, Asset Studio type and zero-based cell in the 8 by 8 sheet of catalog previews.
+  var STUDIO_TYPES = [
+    [
+      ['Scenes', 'scenes', 0],
+      ['Rooms', 'rooms', 1],
+      ['Landscapes', 'landscapes', 2]
+    ],
+    [
+      ['Doors', 'doors', 3]
+    ],
+    [
+      ['People', 'people', 4],
+      ['Humans', 'humans', 5],
+      ['Fantasy people', 'fantasy-people', 6],
+      ['Cartoony', 'cartoony', 7]
+    ],
+    [
+      ['Home', 'home', 8],
+      ['Furniture', 'furniture', 9],
+      ['Lights', 'lights', 10],
+      ['Kitchen and bathroom', 'kitchen-and-bathroom', 11],
+      ['Posters and frames', 'posters-and-frames', 12],
+      ['Desk globes', 'desk-globes', 13],
+      ['Household', 'household', 14],
+      ['Fixtures', 'fixtures', 15],
+      ['Outdoors', 'outdoors', 16]
+    ],
+    [
+      ['Nature', 'nature', 17],
+      ['Trees', 'trees', 18],
+      ['Terrain', 'terrain', 19],
+      ['Flowers', 'flowers', 20],
+      ['Rocks and ores', 'rocks-and-ores', 21],
+      ['Fruit trees', 'fruit-trees', 22],
+      ['Leafy plants', 'leafy-plants', 23],
+      ['Vegetable garden', 'vegetable-garden', 24],
+      ['Farm crops', 'farm-crops', 25]
+    ],
+    [
+      ['Weapons and tools', 'weapons-and-tools', 26],
+      ['Swords', 'swords', 27],
+      ['Shields', 'shields', 28]
+    ],
+    [
+      ['Fantasy', 'fantasy', 29],
+      ['Monsters', 'monsters', 30],
+      ['Potions', 'potions', 31],
+      ['Dungeon and temple', 'dungeon-and-temple', 32],
+      ['Keys and locks', 'keys-and-locks', 33]
+    ],
+    [
+      ['Food and drink', 'food-and-drink', 34],
+      ['Food', 'food', 35],
+      ['Drinks', 'drinks', 36],
+      ['Bakery', 'bakery', 37],
+      ['Fruit and vegetables', 'fruit-and-vegetables', 38],
+      ['Frozen food', 'frozen-food', 39],
+      ['Dairy and eggs', 'dairy-and-eggs', 40],
+      ['Meat and deli', 'meat-and-deli', 41],
+      ['Groceries', 'groceries', 42]
+    ],
+    [
+      ['Games and tech', 'games-and-tech', 43],
+      ['Computers', 'computers', 44],
+      ['Arcade', 'arcade', 45],
+      ['Toys', 'toys', 46],
+      ['Electronics', 'electronics', 47]
+    ],
+    [
+      ['Crafts', 'crafts', 48],
+      ['Pottery', 'pottery', 49],
+      ['Art supplies', 'art-supplies', 50],
+      ['Sewing and knitting', 'sewing-and-knitting', 51],
+      ['Stained glass', 'stained-glass', 52],
+      ['Model kits', 'model-kits', 53],
+      ['Aquariums', 'aquariums', 54]
+    ],
+    [
+      ['Shops', 'shops', 55],
+      ['Laundromat', 'laundromat', 56],
+      ['Pawn shop', 'pawn-shop', 57],
+      ['Post office', 'post-office', 58],
+      ['Repair shop', 'repair-shop', 59],
+      ['Cash registers', 'cash-registers', 60],
+      ['Pharmacy', 'pharmacy', 61],
+      ['Hardware', 'hardware', 62],
+      ['Pets', 'pets', 63]
+    ]
+  ];
+  function studioTypes() {
+    var here = location.pathname + location.hash;
+    return '<div class="gm-types">' + STUDIO_TYPES.map(function (group) {
+      return '<div class="gm-type-group" role="group" aria-label="' + esc(group[0][0]) + '">' + group.map(function (t) {
+        var href = '/asset-studio/#search-everything&type=' + t[1];
+        var pos = '--gm-x:' + (t[2] % 8) + ';--gm-y:' + Math.floor(t[2] / 8);
+        return '<a class="gm-tile gm-type" href="' + esc(href) + '"' + (here === href ? ' aria-current="page"' : '') + '>' +
+          '<span class="gm-type-pic" aria-hidden="true" style="' + pos + '"></span><b>' + esc(t[0]) + '</b></a>';
+      }).join('') + '</div>';
+    }).join('') + '</div>';
+  }
   function tile(l, small) {
     var here = location.pathname + location.hash;
     var out = /^https:/.test(l[1]), pic = /^(https:|\/)/.test(l[2]);
@@ -105,7 +206,7 @@
     d.innerHTML = '<div class="gm-top"><a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>' + social() + '<button class="gm-close" type="button" aria-label="Close menu"><span></span><span></span></button></div>' +
       '<div class="gm-body">' + MENU.map(function (s) {
         if (s.soon) return '<section class="gm-sec gm-soon" aria-disabled="true"><h2><span class="gm-ic"><i data-g-icon="' + s.icon + '"></i></span>' + esc(s.name) + '<span class="g-pill g-pill--sm">Coming soon</span></h2></section>';
-        return '<section class="gm-sec' + (s.small ? ' gm-small' : '') + '" data-g-accent="' + s.accent + '"><h2><span class="gm-ic"><i data-g-icon="' + s.icon + '"></i></span>' + esc(s.name) + (typeof s.small === 'string' ? '<a class="g-btn g-btn--sm gm-all" href="' + s.small + '" aria-label="Open ' + esc(s.name) + '">Open</a>' : '') + '</h2><div class="gm-grid">' + s.links.map(function (l) { return tile(l, s.small); }).join('') + '</div></section>';
+        return '<section class="gm-sec' + (s.small ? ' gm-small' : '') + '" data-g-accent="' + s.accent + '"><h2><span class="gm-ic"><i data-g-icon="' + s.icon + '"></i></span>' + esc(s.name) + (typeof s.small === 'string' ? '<a class="g-btn g-btn--sm gm-all" href="' + s.small + '" aria-label="Open ' + esc(s.name) + '">Open</a>' : '') + '</h2><div class="gm-grid">' + s.links.map(function (l) { return tile(l, s.small); }).join('') + '</div>' + (s.types ? studioTypes() : '') + '</section>';
       }).join('') + '</div>';
     document.body.appendChild(d);
     if (window.GRUG && GRUG.hydrate) GRUG.hydrate(d);
