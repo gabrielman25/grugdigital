@@ -1,0 +1,48 @@
+/* This gallery lives in the spare desktop margin. The storefront column stays in place. */
+#grug-examples{display:none}
+/* The shared reduced-motion rule sets duration on every element. Keep breakpoints instant. */
+#grug-examples,#grug-examples :where(header,h2,ul,li,a,img,b,small,span){transition-property:none}
+@media (min-width:80em) and (min-height:36em){
+  html:not(.gm-lock) #grug-examples:not([hidden]){
+    display:block;position:fixed;left:.75rem;bottom:.75rem;z-index:20;
+    width:min(14rem,calc(50% - var(--g-col) / 2 - .5rem));padding:.75rem .625rem;
+    box-shadow:var(--g-sh-1)
+  }
+  #grug-examples header{display:flex;align-items:center;gap:.25rem;margin-bottom:.6rem}
+  #grug-examples h2{flex:1;margin:0;font:850 var(--g-fs-md)/1.1 var(--g-font);letter-spacing:-.025em}
+  #grug-examples button{flex:none}
+  #grug-examples ul{display:grid;gap:.5rem;margin:0;padding:0;list-style:none}
+  #grug-examples a{display:flex;align-items:center;gap:.6rem;min-width:0;height:4.4rem;
+    border-radius:var(--g-r-cover);text-decoration:none;color:inherit}
+  #grug-examples a:hover{background:var(--g-surface-2)}
+  #grug-examples a:hover b{text-decoration:underline;text-underline-offset:.12em}
+  #grug-examples img{flex:none;width:34%;height:100%;object-fit:contain;background:var(--g-accent);border-radius:var(--g-r-cover)}
+  #grug-examples .skin img{padding:.25rem;image-rendering:pixelated}
+  #grug-examples b{display:block;font:800 var(--g-fs-sm)/1.14 var(--g-font);letter-spacing:-.02em;text-wrap:balance}
+  #grug-examples small{display:block;color:var(--g-muted);font:550 var(--g-fs-xs)/1.2 var(--g-font);margin-top:.2rem}
+  @media (max-width:87.5em){
+    #grug-examples h2{font-size:var(--g-fs-sm)}
+    #grug-examples a{gap:.4rem;height:4.1rem}
+    #grug-examples b{font-size:var(--g-fs-xs)}
+    #grug-examples small{font-size:.75rem}
+  }
+  @media (max-width:85em){
+    #grug-examples button{width:1.75rem;min-height:1.75rem;font-size:.75rem}
+    #grug-examples header{gap:.12rem}
+    #grug-examples h2{font-size:.77rem}
+    #grug-examples a{height:4.5rem}
+    #grug-examples b{font-size:.775rem}
+    #grug-examples img{width:32%;height:85%}
+  }
+  @media (max-width:81em){
+    #grug-examples button{width:1.625rem;min-height:1.625rem}
+    #grug-examples h2{font-size:.75rem}
+    #grug-examples b{font-size:.75rem}
+  }
+}
+@media (prefers-reduced-motion:no-preference){
+  #grug-examples li:first-child{animation:example-in var(--g-dur-3) var(--g-ease)}
+  #grug-examples li+li{animation:example-down var(--g-dur-3) var(--g-ease)}
+}
+@keyframes example-in{from{opacity:0;transform:translateY(-.5rem)}}
+@keyframes example-down{from{transform:translateY(-.9rem)}}

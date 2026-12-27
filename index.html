@@ -48,6 +48,8 @@
 <script src="/static/grug/jub.js" defer></script>
 <script src="/static/grug/profile.js" defer></script>
 <script src="/static/grug/site.js" defer></script>
+<link rel="stylesheet" href="/static/grug/examples/gallery.css">
+<script src="/static/grug/examples/gallery.js" defer></script>
 </head>
 <body class="g-root">
 <nav class="g-nav" aria-label="Grug Digital">
@@ -198,6 +200,14 @@
 
   </div>
 </main>
+<aside class="g-card" id="grug-examples" aria-labelledby="examples-title" hidden>
+  <header>
+    <h2 id="examples-title">Generated examples</h2>
+    <button class="g-btn g-btn--icon g-btn--sm" type="button" data-play aria-label="Pause examples"></button>
+    <button class="g-btn g-btn--icon g-btn--sm g-btn--brand" type="button" data-next aria-label="Next example" title="Next example"><i data-g-icon="arrow_right"></i></button>
+  </header>
+  <ul aria-live="off"></ul>
+</aside>
 <footer class="g-footer">
   <span class="g-brandmark" aria-hidden="true"></span>
   <p class="g-footer-small">© 2026 Grug Digital. Not sponsored or endorsed by Roblox Corporation.</p>
