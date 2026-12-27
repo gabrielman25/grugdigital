@@ -57,12 +57,14 @@
 
   // Atlas: six projected coat tiles, the original Kenney ramps, tinted ramps
   // and (when selected) the Grug eye islands. Pixels use glTF's top-left origin.
-  function atlas(d){
+  function atlas(d,bandsFor){
     const data=new Uint8ClampedArray(512*512*4);
-    const {coat,spot,trim}=selectedColors(d);
+    const linked=selectedColors(d);
+    const coat=d.inks?.body||linked.coat,spot=d.inks?.pattern||linked.spot,trim=linked.trim;
     const stain=color(spot),body=part(d.id,'body');
     const mask=patterns[d.marks]?unpack(patterns[d.marks],1,384*256):null;
-    const tints=[coat,spot,trim,...d.paws.map(hex=>hex||trim)].map(color);
+    const tints=[coat,spot,trim,...d.paws.map(hex=>hex||trim),...bandsFor.keys()].map(color);
+    if(tints.length>32)throw Error('Too many component colors.');
     const bodyRamp=samples[body.main];
     const tones=body.vertices.filter(v=>v.cell===body.main).map(v=>v.tone);
     const lo=Math.min(...tones), hi=Math.max(...tones);
@@ -88,7 +90,7 @@
       const axis=Math.floor(x/128), sign=y>=128?-1:1;
       const h=axis===1?sign:Math.min(1,Math.max(-1,((axis===0?x:y)%128-63.5)/60));
       const v=Math.min(127,Math.round(lo+(1-h)*.5*(hi-lo)));
-      const ramp=d.coat?bands[32]:bodyRamp;
+      const ramp=(d.coat||d.inks?.body)?bands[32]:bodyRamp;
       // Kenney calls +X the pet's left. Only mask the Grug coat paint.
       // No source shape or eye is mirrored, and native markings stay intact.
       const left=axis===0?sign>0:axis===1?y%128>=64:x%128>=64;
@@ -126,32 +128,91 @@
     return [(a*128+64+60*p[(a+1)%3]/r)/512,
       ((tile>=3?192:64)+60*p[(a+2)%3]/r)/512];
   }
+  const rampHex=key=>rgbHex(samples[key].subarray(192,195));
+  const limbNames=['Front left','Front right','Back left','Back right'];
+  const extraNames={bee:'wing',bunny:'fluff',caterpillar:'blush',chick:'wing',cow:'horn',
+    deer:'antler',elephant:'fringe',fish:'fin',giraffe:'horn',hog:'tusk',koala:'tuft',
+    lion:'mane',monkey:'tuft',parrot:'wing',penguin:'flipper',tiger:'cheek'};
+  function cubeKey(slot,source,cell,main,side,leg){
+    if(slot==='eyes')return '';
+    if(slot==='body')return cell===main?'body':'belly';
+    if(slot==='feet')return 'paw'+leg;
+    if(slot==='marks')return 'pattern';
+    if(slot==='ears')return (cell===main?'ears':'inner')+side;
+    if(slot==='muzzle')return cell===31?'nose':cell===main||main===31&&cell!==17?'face':'cheek';
+    if(slot==='tail')return cell===main?'tail':'tailTip';
+    if(source==='crab')return (cell===28?'arm':'pincer')+side;
+    return (cell===main?'extra':cell===parts[source].body.main?'detail':'accent')+side;
+  }
+  function cubeLabel(key,d){
+    if(key.startsWith('paw'))return limbNames[Number(key[3])]+(d.id==='crab'?' leg':' paw');
+    const labels={body:'Body',belly:'Chest',pattern:'Pattern',nose:'Nose & mouth',face:'Muzzle',cheek:'Cheeks',
+      tail:'Tail',tailTip:'Tail tip',ears:'ear',inner:'inner ear',arm:'arm',pincer:'pincer',
+      extra:extraNames[d.extra]||'extra',detail:'detail',accent:'accent'};
+    const base=key.replace(/[LR]$/,''),name=labels[base];
+    return base===key?name[0].toUpperCase()+name.slice(1):(key.endsWith('L')?'Left ':'Right ')+name;
+  }
+  // Only split real pairs. A continuous crest or mane should never acquire
+  // a hard color seam just because one triangle crosses the center plane.
+  function paired(piece){
+    if(piece.paired!==undefined)return piece.paired;
+    const {vertices:v,indices:i}=piece;
+    let left=false,right=false;
+    for(let j=0;j<i.length;j+=3){
+      const a=v[i[j]].xyz[0],b=v[i[j+1]].xyz[0],c=v[i[j+2]].xyz[0];
+      if(Math.min(a,b,c)<-.001&&Math.max(a,b,c)>.001)return piece.paired=false;
+      if(a+b+c>0)left=true;else if(a+b+c<0)right=true;
+    }
+    return piece.paired=left&&right;
+  }
   function bandFor(d,slot,source,cell,main) {
-    const base=parts[d.id].body.main;
-    const same=source===d.id, primary=cell===main;
+    const base=parts[d.id].body.main,primary=cell===main,same=source===d.id;
     const link=d.coat?32:base;
-    if(slot==='marks'&&d.spot&&primary) return 33;
-    if(slot==='ears'){
-      if(primary&&(d.coat||!same)) return link;
-      if(d.trim&&(!primary||['dog','bee','chick','pig','panda','caterpillar','penguin','parrot'].includes(source))) return 34;
+    const painted=!!(d.coat||d.trim||d.spot);
+    // The supplied crab has two *separate* ramps: 9 for the claws, 28
+    // for the connecting arms. Apply this to add-ons on any species.
+    if(slot==='extra'&&source==='crab'&&(painted||!same)){
+      if(cell===28)return d.coat?32:d.trim?34:d.spot?33:link;
+      return d.trim?34:d.coat?32:d.spot?33:link;
     }
-    if(slot==='tail'){
-      if(primary&&(d.coat||!same)) return link;
-      if(d.trim&&!primary) return 34;
+    if(slot==='marks'&&d.spot&&primary)return 33;
+    if(slot==='body'&&primary)return link;
+    // Existing links and saved GLBs use the artist's original chest, beak,
+    // muzzle and fin accents. New swatches explicitly link those channels.
+    // Crab limbs above always follow the selected colors, including in v1.
+    if(slot==='body'&&d.linked&&d.trim&&cell!==17)return 34;
+    if(slot==='ears'||slot==='tail'){
+      if(primary&&(d.coat||!same))return link;
+      if(d.trim&&!primary)return 34;
     }
-    if(slot==='extra'&&d.trim&&primary) return 34;
+    if(slot==='extra'&&painted){
+      if(primary&&d.trim)return 34;
+      if(!d.linked)return cell;
+      if(primary||cell===parts[source].body.main)return link;
+      return d.spot?33:d.trim?34:link;
+    }
     if(slot==='feet'&&d.trim&&(!primary||cell!==base||['beaver','bunny','dog','elephant','hog','monkey','polar'].includes(d.id)))return 34;
-    if(slot==='feet'&&d.coat&&cell===base)return 32;
-    if(slot==='muzzle'&&cell===parts[source].body.main&&![31,17].includes(cell)&&(d.coat||!same))return link;
+    if(slot==='feet'&&d.coat&&(cell===base||d.id==='crab'))return 32;
+    if(slot==='muzzle'&&cell!==31&&cell!==17){
+      if(cell===parts[source].body.main&&(d.coat||!same))return link;
+      if(d.linked&&d.trim)return 34;
+    }
     return cell;
   }
   function builder(){
     const p=[],n=[],uv=[],idx=[],seen=new Map(),groups=[],eyeIds=[];
-    const group=key=>groups.push({key,start:idx.length/3});
+    const paint=new Map(),hitKeys=[];
+    let activePart='';
+    const group=key=>{groups.push({key,start:idx.length/3});activePart='';};
+    const piece=(key,label,value)=>{
+      activePart=key;
+      if(key&&!paint.has(key))paint.set(key,{key,label,value});
+    };
     function tri(a,b,c) {
       const cross=normalOf(a.xyz,b.xyz,c.xyz);
       const area=Math.hypot(...cross);
       if(area<1e-10)return; // coincident source triangles add no visible surface
+      hitKeys.push(activePart);
       for(const vertex of [a,b,c]){
         const {xyz,normal,tex}=vertex;
         const len=Math.hypot(...normal);
@@ -171,9 +232,9 @@
       for(let j=1;j<p.length;j+=3)floor=Math.min(floor,p[j]);
       for(let j=1;j<p.length;j+=3)p[j]-=floor;
       return PetMaterials.apply({p:Float32Array.from(p),n:Float32Array.from(n),uv:Float32Array.from(uv),
-        index:Uint16Array.from(idx),groups,design:d,name:name(d),map,eyeIds:Uint8Array.from(eyeIds)});
+        index:Uint16Array.from(idx),groups,hitKeys,paint:[...paint.values()],design:d,name:name(d),map,eyeIds:Uint8Array.from(eyeIds)});
     }
-    return {tri,end,group};
+    return {tri,end,group,piece};
   }
   function grugEyes(target,id,scale){
     const mesh=new Float32Array(base64(eyes[id].mesh).buffer);
@@ -197,7 +258,13 @@
     }
   }
   async function cube(d,only){
-    const target=builder(), scale=forms[d.form], map=atlas(d);
+    const target=builder(),scale=forms[d.form],linked=selectedColors(d);
+    const tints=new Map();
+    for(const hex of Object.values(d.inks||{}))if(!tints.has(hex))tints.set(hex,39+tints.size);
+    const map=atlas(d,tints);
+    const standard=[linked.coat,linked.spot,linked.trim,...d.paws];
+    const effective=b=>b<32?rampHex(b):standard[b-32];
+    if(patterns[d.marks])target.piece('pattern','Pattern',d.inks?.pattern||linked.spot);
     const slots={body:d.id,feet:d.id,ears:d.ears,marks:d.marks==='native'?d.id:d.marks,
       muzzle:d.muzzle,eyes:d.eyes,tail:d.tail,extra:d.extra};
     for(const [slot,id] of Object.entries(slots)){
@@ -205,14 +272,18 @@
       target.group(slot);
       if(slot==='eyes'&&eyes[id]){grugEyes(target,id,scale);continue;}
       if(!parts[id]?.[slot]) continue;
-      const {vertices,indices,main,legs}=part(id,slot);
+      const item=part(id,slot),{vertices,indices,main,legs}=item;
+      const split=(slot==='ears'||slot==='extra')&&paired(item);
       for(let j=0;j<indices.length;j+=3){
         const src=[vertices[indices[j]],vertices[indices[j+1]],vertices[indices[j+2]]];
         const projected=slot==='body'&&src[0].cell===main;
         const tile=projected ? tileOf(normalOf(...src.map(v=>v.xyz))) : 0;
+        const leg=legs?.[j/3],side=split?(src.reduce((x,v)=>x+v.xyz[0],0)>0?'L':'R'):'';
+        const key=cubeKey(slot,id,src[0].cell,main,side,leg),override=d.inks?.[key];
+        const band=cell=>override?tints.get(override):leg!==undefined&&d.paws[leg]?35+leg:bandFor(d,slot,id,cell,main);
+        if(key)target.piece(key,cubeLabel(key,d),override||effective(band(src[0].cell)));
         const vs=src.map(({xyz,normal,cell,tone})=>{
-          const leg=legs?.[j/3];
-          const b=leg!==undefined&&d.paws[leg]?35+leg:bandFor(d,slot,id,cell,main);
+          const b=band(cell);
           const tex=projected?project(xyz,tile):
             [((b%32)*8+4)/512,((b>=32?384:256)+Math.max(.5,Math.min(127.5,tone)))/512];
           const point=xyz.slice();
@@ -235,6 +306,14 @@
   function releaseWorkerUrl(){
     if(workerUrl){URL.revokeObjectURL(workerUrl);workerUrl=null;}
   }
+  function abort(){return new DOMException('Selection changed','AbortError');}
+  function cancel(backgroundOnly=false){
+    if(backgroundOnly&&!active?.background)return;
+    const jobs=[active,queued];queued=active=null;
+    releaseWorkerUrl();
+    if(jobs[0]){worker?.terminate();worker=null;}
+    for(const job of jobs)if(job){clearTimeout(job.watch);job.reject(abort());}
+  }
   function failWorker(){
     releaseWorkerUrl();
     worker?.terminate();worker=null;
@@ -242,6 +321,11 @@
   }
   function start(job){
     active=job;
+    job.watch=setTimeout(()=>{
+      if(active!==job)return;
+      releaseWorkerUrl();worker?.terminate();worker=null;
+      complete(null,Error('This pet took too long. Try again or choose another.'));
+    },40000);
     // Some file viewers reject workers synchronously. Release the pending
     // request in that case so picking a different creature can start again.
     try{send(job);}catch{failWorker();}
@@ -253,13 +337,15 @@
       // WebKit can still be reading the Blob when the constructor returns.
       if(inline)workerUrl=url;
       worker=new Worker(url);
+      const source=worker;
       worker.onmessage=({data})=>{
+        if(source!==worker)return;
         releaseWorkerUrl();
         if(!active||data.id!==active.n||(!data.err&&!data.r))return;
         if(data.err)complete(null,Error('This creature could not load. Try another pet.'));
         else complete(data.r);
       };
-      worker.onerror=worker.onmessageerror=failWorker;
+      worker.onerror=worker.onmessageerror=()=>{if(source===worker)failWorker();};
     }
     worker.postMessage({id:job.n,op:'make',q:job.request});
   }
@@ -267,34 +353,96 @@
     const job=active;
     active=null;
     if(job){
+      clearTimeout(job.watch);
       if(err)job.reject(err);
       else {cache.set(job.key,data);if(cache.size>6)cache.delete(cache.keys().next().value);job.resolve(data);}
     }
     if(queued){const recent=queued;queued=null;start(recent);}
   }
-  function generate(request){
+  function generate(request,background){
     const key=JSON.stringify(request);
     if(cache.has(key))return Promise.resolve(cache.get(key));
-    return new Promise((resolve,reject)=>{
-      const job={n:++next,key,request,resolve,reject};
+    // A thumbnail never occupies the user's queue. Reuse an identical
+    // in-flight result, or preempt one background job on real input.
+    if(active?.key===key){
+      if(!background){
+        active.background=false;
+        if(queued){queued.reject(abort());queued=null;}
+      }
+      return active.promise;
+    }
+    if(background&&active)return Promise.reject(abort());
+    if(active?.background)cancel(true);
+    const job={n:++next,key,request,background};
+    job.promise=new Promise((resolve,reject)=>{
+      Object.assign(job,{resolve,reject});
       if(active){
         if(queued)queued.reject(new DOMException('New selection','AbortError'));
         queued=job;
       }else start(job);
     });
+    return job.promise;
   }
-  async function psx(d){
-    // Material and finish never reach the shape generator or its cache key.
-    const {id,seed,type,finish,surface,blink,...params}=d;
-    const result=await generate({prop:'monster/'+id,seed,params});
+  // Use the real source hosts for the parts menu and for touch hit testing.
+  // Determine anatomical sides from the actual transformed positions, even
+  // when an ear or a leg came from a second Grug creature in a mix.
+  function identifyPieces({hosts,pieces},pos,idx){
+    const keys=new Map(),byName=new Map();
+    for(let i=0;i<idx.length;i+=3){
+      const piece=pieces[hosts[i/3]];
+      if(!piece?.key)continue;
+      let u=keys.get(piece.key);
+      if(!u){
+        let label=piece.name.split('_').at(-1).replace(/[0-9.-]+[LR]?$/,'').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase();
+        label=({px:'display pixels',keysfronttrue:'front keys',keysfrontfalse:'back keys',winglow:'lower wing',tuft:'tuft',
+          foot:'paw',stalk:'eye stalk',bigflame:'large flame',bootf:'front boot',bootb:'back boot'})[label.replaceAll(' ','')]||label;
+        u={...piece,label,x:0,z:0,count:0};keys.set(piece.key,u);
+        if(!byName.has(label))byName.set(label,[]);
+        byName.get(label).push(u);
+      }
+      for(let j=i;j<i+3;j++){
+        u.x+=pos[idx[j]*3];u.z+=pos[idx[j]*3+2];u.count++;
+      }
+    }
+    for(const [name,list] of byName){
+      for(const u of list){u.x/=u.count;u.z/=u.count;}
+      const sides=list.some(u=>u.x<-.005)&&list.some(u=>u.x>.005);
+      for(const u of list){
+        const pos=sides?(u.x>0?'left ':'right '):'';
+        const side=list.filter(v=>!sides||(v.x>0)===(u.x>0)).sort((a,b)=>b.z-a.z);
+        const rank=side.indexOf(u);
+        const depth=side.length===2&&Math.abs(side[0].z-side[1].z)>.08?['front ','back '][rank]:'';
+        const label=depth+pos+name+(side.length>1&&!depth?' '+(rank+1):'');
+        u.label=label[0].toUpperCase()+label.slice(1);
+      }
+    }
+    return keys;
+  }
+  async function psx(d,background){
+    // Shade edits never enter the geometry inputs or shift a random seed.
+    const {id,seed,type,finish,surface,blink,inks,linked,...params}=d;
+    const {palette}=PET_ASSETS;
+    if(inks?.pattern)params.spot=inks.pattern;
+    const petColors={inks,palette:linked?['skin','thing','accent','spot','skin2','thing2'].map(k=>
+      k==='spot'&&inks?.pattern?inks.pattern:palette[k][d[k]]):null};
+    const result=await generate({prop:'monster/'+id,seed,params,petColors},background);
     const {pos,nrm,uv,idx}=result.prims[0],side=surface==='pixel'?result.S:result.S*2;
     const map=canvas(side);
     const ctx=map.getContext('2d'),pixels=ctx.createImageData(side,side);
     pixels.data.set(surface==='pixel'?result.px:result.smooth);
     ctx.putImageData(pixels,0,0);
-    const target=builder(), bounds=extent(pos);
+    const target=builder(), bounds=extent(pos),labels=identifyPieces(result,pos,idx);
     const k=1.94/Math.max(...bounds.size);
+    if(d.pattern!=='plain')target.piece('pattern','Pattern',inks?.pattern||palette.spot[d.spot]);
+    let last;
     for(let i=0;i<idx.length;i+=3){
+      const host=result.hosts[i/3];
+      if(host!==last){
+        const key=result.pieces[host]?.key,info=labels.get(key);
+        target.group(info?'component':'psxEyes');
+        if(info)target.piece(key,info.label,info.value);
+        last=host;
+      }
       target.tri(...[idx[i],idx[i+1],idx[i+2]].map(j=>({
         eye:result.eyeParts[i/3],xyz:[pos[j*3]*k,pos[j*3+1]*k,pos[j*3+2]*k],
         normal:Array.from(nrm.slice(j*3,j*3+3)),
@@ -310,9 +458,9 @@
     }
     return {min,max,size:max.map((v,i)=>v-min[i]),center:max.map((v,i)=>(v+min[i])*.5)};
   }
-  async function build(raw,only){
+  async function build(raw,only,background=false){
     const d=validate(raw);
-    return d.type==='psx'?psx(d):cube(d,only);
+    return d.type==='psx'?psx(d,background):cube(d,only);
   }
-  window.PetModel={build,extent,selectedColors,canvas,base64};
+  window.PetModel={build,cancel,extent,selectedColors,canvas,base64};
 })();

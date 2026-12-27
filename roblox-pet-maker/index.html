@@ -24,6 +24,7 @@
   <script defer src="software.js"></script>
   <script defer src="stage.js"></script>
   <script defer src="options.js"></script>
+  <script defer src="gallery.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body class="g-root">
@@ -58,6 +59,16 @@
         <div class="viewport">
           <canvas id="ground" aria-hidden="true"></canvas>
           <canvas id="pet" tabindex="0" aria-label="3D pet preview. Drag or use the arrow keys to turn. Pinch or use plus and minus to zoom. Home resets the view."></canvas>
+        </div>
+        <div id="progress" hidden>
+          <div class="progress-card">
+            <span class="spinner" aria-hidden="true"><i data-g-icon="paw_print"></i></span>
+            <strong id="progress-message" role="status" aria-live="polite" aria-atomic="true"></strong>
+            <div class="progress-buttons">
+              <button type="button" id="retry" hidden>Retry</button>
+              <button type="button" id="cancel">Cancel</button>
+            </div>
+          </div>
         </div>
         <button id="keep" class="round top-left" aria-label="Save this pet" title="Save this pet" aria-pressed="false"><i data-g-icon="heart"></i></button>
         <div class="camera">

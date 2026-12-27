@@ -34,7 +34,7 @@
   ];
   const marks = ['native','plain','tiger','cow','bee','fish','hog','caterpillar','panda',...Object.keys(patterns)];
   const shapes = ['plump','tall','eyes','parts'];
-  const psxColors = ['skin','spot','thing','iris','accent'];
+  const psxColors = ['skin','spot','thing','iris','accent','skin2','thing2'];
   const has = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
   const one = (v,ids,fallback) => ids.includes(v) ? v : fallback;
   const range = (v,fallback) => Number.isFinite(v) ? Math.min(1,Math.max(0,v)) : fallback;
@@ -119,12 +119,31 @@
       d.share=range(raw.share,d.share);
       d.amount=range(raw.amount,d.amount);
     }
+    if(raw.linked===true)d.linked=true;
+    // All component paint is optional. Legacy and unmodified recipes keep
+    // their original structure. No user text is used as a label or URL.
+    if(raw.inks&&typeof raw.inks==='object'&&!Array.isArray(raw.inks)){
+      const safe=type==='psx'?/^(?:pattern|p_[A-Za-z][A-Za-z0-9_]{0,34})$/:
+        /^(?:body|belly|pattern|face|nose|cheek|tail|tailTip|(?:ears|inner|arm|pincer|extra|detail|accent)(?:L|R)?)$/;
+      const list=Object.entries(raw.inks).filter(([id,hex])=>safe.test(id)&&
+        typeof hex==='string'&&/^#[0-9a-f]{6}$/i.test(hex)).sort(([k],[b])=>k<b?-1:k>b?1:0);
+      if(list.length)d.inks=Object.fromEntries(list.slice(0,52).map(([k,v])=>[k,v.toLowerCase()]));
+    }
     return d;
   }
-  function paint(d,swatch){
+  function recolor(d,key,hex){
+    const inks={...d.inks};
+    if(hex)inks[key]=hex;else delete inks[key];
+    return validate({...d,inks});
+  }
+  function paint(d,swatch,linked=true){
     const [label,skin,spot,thing]=swatch;
-    return d.type==='psx' ? {...d,skin,spot,thing} :
-      {...d,coat:palette.skin[skin],spot:palette.spot[spot],trim:palette.thing[thing]};
+    // Carry the same palette to mixed Grug parts, including the separate
+    // accent channel. Preserve custom part colors, pattern and expression.
+    const accent=({orange:'orange',mint:'green',cream:'white',pink:'pink',yellow:'yellow',
+      red:'red',plum:'purple',blue:'blue'})[thing]||'white';
+    return d.type==='psx' ? {...d,skin,spot,thing,accent,skin2:skin,thing2:thing,linked:true} :
+      {...d,coat:palette.skin[skin],spot:palette.spot[spot],trim:palette.thing[thing],linked};
   }
   // Whole-pet rolls keep each animal's identifying features. Section rolls
   // remain unrestricted so a visitor can deliberately mix species.
@@ -198,6 +217,7 @@
       out=paint(out,pick(colorways));
       out.finish=pick(Object.keys(finishes));
     }
+    if(d.inks&&d.type===out.type&&(!all||keepSpecies||d.id===out.id))out.inks=d.inks;
     out.surface=d.surface;
     out.blink=d.blink;
     if(d.surface==='pixel')out.finish=d.finish;
@@ -220,6 +240,6 @@
     ['Kiwi','koala',5,{ears:'koala',eyes:'chick',muzzle:'koala',extra:'cow',marks:'dots',tail:'cat'}],
     ['Lolly','deer',10,{ears:'deer',eyes:'caterpillar',muzzle:'bunny',extra:'deer',marks:'patches'}]
   ];
-  const mixes=recipes.map(([label,id,colors,overrides])=>({label,design:validate({...paint(fresh('cube',id),colorways[colors]),...overrides})}));
-  window.PetDesign={cubes,grugs,mixes,eyeChoices,cartoonWeight,rollEyes,forms,surfaces,samePet,signature,finishes,labels,title,name,colorways,marks,fresh,hasGrug,partsFor,fits,validate,paint,shuffle};
+  const mixes=recipes.map(([label,id,colors,overrides])=>({label,design:validate({...paint(fresh('cube',id),colorways[colors],false),...overrides})}));
+  window.PetDesign={cubes,grugs,mixes,eyeChoices,cartoonWeight,rollEyes,forms,surfaces,samePet,signature,finishes,labels,title,name,colorways,marks,fresh,hasGrug,partsFor,fits,validate,paint,recolor,shuffle};
 })();

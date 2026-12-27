@@ -1,25 +1,42 @@
-/* Orthographic turntable. The camera frames actual projected vertices, including
-   long ears, wings and tails. The ground shadow is a projection of the same mesh.
-   Neither the turntable nor its shadow becomes part of the exported model. */
+/* Orthographic turntable. Fit once when we receive a model, then orbit a
+   fixed point. WebGL, software shading, hit testing and the ground share
+   this camera. No orbit, blink or drag changes the projection. */
 (() => {
   'use strict';
   const {canvas}=PetModel;
   const HOME={yaw:.51,pitch:.305,zoom:1};
   const clamp=(x,min,max)=>Math.min(max,Math.max(min,x));
-  function framing(model,w,h,view,fill){
-    const {yaw,pitch,zoom}=view, cs=Math.cos(yaw),sn=Math.sin(yaw);
-    const s=Math.sin(pitch),c=Math.cos(pitch);
-    const right=[cs,0,-sn],up=[-sn*s,c,-cs*s],front=[sn*c,s,cs*c];
-    const p=model.p;
-    let l=Infinity,b=Infinity,r=-Infinity,t=-Infinity;
-    for(let i=0;i<p.length;i+=3){
-      const x=cs*p[i]-sn*p[i+2],y=-sn*s*p[i]+c*p[i+1]-cs*s*p[i+2];
-      l=Math.min(l,x);r=Math.max(r,x);b=Math.min(b,y);t=Math.max(t,y);
+  function axes(yaw,pitch){
+    const cs=Math.cos(yaw),sn=Math.sin(yaw),s=Math.sin(pitch),c=Math.cos(pitch);
+    return {right:[cs,0,-sn],up:[-sn*s,c,-cs*s],front:[sn*c,s,cs*c],cs,sn,s,c};
+  }
+  function fitModel({p}){
+    const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity];
+    for(let j=0;j<p.length;j++){
+      const axis=j%3;
+      low[axis]=Math.min(low[axis],p[j]);high[axis]=Math.max(high[axis],p[j]);
     }
-    const scale=Math.min(w/(r-l),h/(t-b))*fill*zoom;
-    const mx=(r+l)*.5,my=(t+b)*.5;
-    const focus=right.map((v,i)=>v*mx+up[i]*my);
-    return {right,up,front,focus,scale,mx,my,w,h,cs,sn,s,c};
+    const focus=low.map((lo,k)=>(lo+high[k])*.5);
+    const {cs,sn,s,c}=axes(HOME.yaw,HOME.pitch);
+    let radius2=0,l=Infinity,r=-Infinity,b=Infinity,t=-Infinity;
+    for(let i=0;i<p.length;i+=3){
+      const x=p[i]-focus[0],y=p[i+1]-focus[1],z=p[i+2]-focus[2];
+      radius2=Math.max(radius2,x*x+y*y+z*z);
+      const u=cs*x-sn*z,v=-sn*s*x+c*y-cs*s*z;
+      l=Math.min(l,u);r=Math.max(r,u);b=Math.min(b,v);t=Math.max(t,v);
+    }
+    // Respect the requested padding in the home pose. The sphere provides
+    // clearance at every other angle, including a long tail turning side-on.
+    return {focus,diameter:2*Math.sqrt(radius2)||1,width:r-l||1,height:t-b||1};
+  }
+  function framing(fit,w,h,view,fill){
+    const {focus,diameter,width,height}=fit;
+    const basis=axes(view.yaw,view.pitch);
+    const dot=a=>a[0]*focus[0]+a[1]*focus[1]+a[2]*focus[2];
+    // The viewport changes with layout or a PNG capture. The model fit
+    // never depends on the current yaw, pitch or animated vertex positions.
+    const unit=Math.min(fill*w/width,fill*h/height,.96*Math.min(w,h)/diameter);
+    return {...basis,scale:unit*view.zoom,focus,mx:dot(basis.right),my:dot(basis.up),w,h};
   }
 
   class Stage {
@@ -58,6 +75,7 @@
     }
     set(model){
       clearTimeout(this.blinkTimer);cancelAnimationFrame(this.blinkFrame);
+      if(this.model?.p!==model.p)this.fit=fitModel(model);
       this.model=model;
       this.posed=model.p.slice();this.closed=0;
       if(this.renderer){
@@ -156,15 +174,17 @@
     }
     draw(){
       if(!this.model)return;
-      const frame=framing(this.model,this.width,this.height,this.view,this.fill);
+      const frame=framing(this.fit,this.width,this.height,this.view,this.fill);
       this.frame=frame;
       if(this.renderer){
         const {w,h,scale,front,focus}=frame,camera=this.camera;
         camera.position.set(...front.map((v,i)=>v*8+focus[i]));
         camera.lookAt(...focus);
-        camera.right=w/(2*scale);camera.top=h/(2*scale);
-        camera.left=-camera.right;camera.bottom=-camera.top;
-        camera.updateProjectionMatrix();
+        const right=w/(2*scale),top=h/(2*scale);
+        if(camera.right!==right||camera.top!==top){
+          camera.right=right;camera.top=top;camera.left=-right;camera.bottom=-top;
+          camera.updateProjectionMatrix();
+        }
         this.renderer.render(this.scene,camera);
       }else this.soft.draw(frame);
       this.ground(frame);
@@ -194,6 +214,7 @@
       if(hit<0)return;
       let group;
       for(const g of groups)if(g.start<=hit)group=g.key;
+      this.pickedPart=this.model.hitKeys?.[hit];
       return group;
     }
     capture(size=1024,fill=.86,withShadow=false){
@@ -208,7 +229,12 @@
       return pic;
     }
     reset(){this.view={...HOME};this.spin(false);this.draw();}
-    zoom(factor){this.view.zoom=clamp(this.view.zoom*factor,.65,2.3);this.draw();}
+    setZoom(value){
+      if(!Number.isFinite(value))return;
+      const next=clamp(value,.65,2.3);
+      if(next!==this.view.zoom){this.view.zoom=next;this.draw();}
+    }
+    zoom(factor){this.setZoom(this.view.zoom*factor);}
     spin(on){
       this.spinning=on;
       if(this.onSpin)this.onSpin(on);
@@ -227,22 +253,30 @@
       this.motionMedia=matchMedia('(prefers-reduced-motion: reduce)');
       this.motionMedia.addEventListener?.('change',()=>this.scheduleBlink());
       document.addEventListener('visibilitychange',()=>this.scheduleBlink());
-      let drag=null, lastTap=0, pinch=0, pendingTap=0;
+      let drag=null,lastTap=null,pinch=null,pendingTap=0;
       const distance=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y);};
       const point=e=>({x:e.clientX,y:e.clientY});
+      const startPinch=()=>{
+        lastTap=null;drag=null;
+        pinch=pointers.size===2?{gap:Math.max(2,distance()),zoom:this.view.zoom}:null;
+      };
       el.addEventListener('pointerdown',e=>{
         if(e.button!==0)return;
         clearTimeout(pendingTap);this.spin(false);el.setPointerCapture(e.pointerId);
         pointers.set(e.pointerId,point(e));
         drag=pointers.size===1?{...point(e),time:performance.now()}:null;
-        if(pointers.size===2)pinch=distance();
+        if(pointers.size>1)startPinch();
       });
       el.addEventListener('pointermove',e=>{
         if(!pointers.has(e.pointerId))return;
         const prev=pointers.get(e.pointerId);
         pointers.set(e.pointerId,point(e));
-        if(pointers.size===2){
-          const next=distance();this.zoom(next/Math.max(pinch,1));pinch=next;
+        if(pointers.size===2&&pinch){
+          // An absolute gesture baseline avoids cumulative drift and jumps
+          // on pointer replacement. Rebase when the zoom limit is reached.
+          const value=pinch.zoom*Math.max(2,distance())/pinch.gap;
+          this.setZoom(value);
+          if(value!==this.view.zoom)startPinch();
         }else if(pointers.size===1) {
           this.view.yaw-=(e.clientX-prev.x)*5/el.clientWidth;
           this.view.pitch=clamp(this.view.pitch+(e.clientY-prev.y)*3/el.clientHeight,-1.38,1.38);
@@ -251,15 +285,18 @@
       });
       const end=e=>{
         if(!pointers.delete(e.pointerId))return;
+        if(pointers.size){startPinch();return;}
+        pinch=null;
         const now=performance.now();
         if(e.type==='pointerup'&&drag&&now-drag.time<300&&Math.hypot(drag.x-e.clientX,drag.y-e.clientY)<5){
           clearTimeout(pendingTap);
-          if(now-lastTap<250){this.reset();lastTap=0;}
-          else {
-            lastTap=now;
-            const key=this.pick(e.clientX,e.clientY),selected=this.model;
+          if(lastTap&&now-lastTap.time<250&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<24){
+            this.reset();lastTap=null;
+          }else {
+            lastTap={...point(e),time:now};
+            const key=this.pick(e.clientX,e.clientY),selected=this.model,part=this.pickedPart;
             if(key)pendingTap=setTimeout(()=>{
-              if(this.model===selected)this.onPick?.(key);
+              if(this.model===selected)this.onPick?.(key,part);
             },245);
           }
         }
@@ -267,8 +304,12 @@
       };
       for(const event of ['pointerup','pointercancel','lostpointercapture']) el.addEventListener(event,end);
       el.addEventListener('wheel',e=>{
-        if(e.ctrlKey||e.metaKey)return;
-        e.preventDefault();this.zoom(Math.exp(-e.deltaY*.001));
+        if(e.metaKey||e.ctrlKey&&e.deltaMode!==0)return;
+        // Browsers report a wheel in pixels, lines or pages. Precision
+        // trackpads also deliver pinch as a Ctrl + pixel-wheel gesture.
+        const unit=e.deltaMode===1?16:e.deltaMode===2?el.clientHeight:1;
+        const change=clamp(-e.deltaY*unit*(e.ctrlKey ? .009 : .001),-.42,.42);
+        e.preventDefault();this.zoom(Math.exp(change));
       },{passive:false});
       el.addEventListener('keydown',e=>{
         const dx={ArrowLeft:-1,ArrowRight:1}[e.key],dy={ArrowUp:1,ArrowDown:-1}[e.key];
@@ -281,7 +322,8 @@
       });
       const observe=new ResizeObserver(()=>{
         const dpr=Math.min(this.soft?1:2,window.devicePixelRatio||1);
-        this.resize(el.clientWidth*dpr,el.clientHeight*dpr);
+        const w=Math.round(el.clientWidth*dpr),h=Math.round(el.clientHeight*dpr);
+        if(w&&h&&(w!==this.width||h!==this.height))this.resize(w,h);
       });
       observe.observe(el);
       el.addEventListener('webglcontextrestored',()=>{if(this.model)this.set(this.model);});

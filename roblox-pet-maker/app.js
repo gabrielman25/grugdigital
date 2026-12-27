@@ -30,7 +30,7 @@
     return href.href;
   }
   function readLink(){
-    const match=/^#pet=([a-zA-Z0-9_-]{1,2048})$/.exec(location.hash);
+    const match=/^#pet=([a-zA-Z0-9_-]{1,4096})$/.exec(location.hash);
     if(!match)return null;
     try {
       const raw=JSON.parse(atob(match[1].replaceAll('-','+').replaceAll('_','/')));
@@ -52,9 +52,13 @@
   const panel=$('panel'),sub=$('subhead'),status=$('status');
   const prev=[],next=[];
   let tab='pets',section=familyOf(design),returnTab='pets',model=null,serial=0,busy=true;
-  let editStart=null,timer=0,error=false;
+  let editStart=null,timer=0,error=false,partChoice='',opening=null;
   const categories={body:'Body',face:'Face',coat:'Coat',extra:'Extras'};
   const touch=navigator.maxTouchPoints>0;
+  // Some WebKit ports expose color inputs as plain text. Show an editable
+  // hex value there. The swatches remain available with either input type.
+  const nativeColor=Object.assign(document.createElement('input'),{type:'color'}).type==='color';
+  $('maker').classList.toggle('hex-inputs',!nativeColor);
   const savedAt=()=>saved.findIndex(x=>same(x.design,design));
   const say=msg=>{$('live').textContent=msg;};
   const showStatus=(msg='',bad=false)=>{
@@ -72,35 +76,98 @@
     $('current').textContent=name(design);
     $('maker').dataset.surface=design.surface;
     $('surface').querySelector('[value="'+design.surface+'"]').checked=true;
-    const hint=design.type==='cube'?'Tap a part to edit':'Drag to turn';
+    const hint=tab==='coat'?'Tap a part to color':'Tap a part to edit';
     $('gesture').textContent=hint;
-    $('instructions').textContent=(design.type==='cube'?'Tap a part to edit · ':'')+'Drag to turn · '+(touch?'Pinch':'Scroll')+' to zoom';
+    $('instructions').textContent=hint+' · '+'Drag to turn · '+(touch?'Pinch':'Scroll')+' to zoom';
     $('pet').setAttribute('aria-busy',String(busy));
     for(const b of document.querySelectorAll('[data-file]'))b.disabled=busy||error;
     for(const b of $('tabs').querySelectorAll('button'))setPressed(b,tab===b.dataset.tab);
   }
+  function hideProgress(){
+    clearTimeout(timer);
+    $('progress').hidden=true;$('progress-message').textContent='';
+    if($('progress').contains(document.activeElement))$('pet').focus({preventScroll:true});
+  }
+  function begin(label){
+    const call=++serial;
+    clearTimeout(timer);busy=true;error=false;showStatus();syncButtons();
+    $('retry').hidden=true;$('cancel').textContent='Cancel';
+    $('progress').classList.remove('failed');$('progress').hidden=false;
+    $('progress-message').textContent=label;
+    timer=setTimeout(()=>{
+      if(call!==serial)return;
+      serial++;PetModel.cancel();
+      failure('This took too long. Try again or pick another pet.');
+    },45000);
+    return call;
+  }
+  function failure(message){
+    clearTimeout(timer);busy=false;error=true;syncButtons();
+    $('progress').classList.add('failed');$('progress-message').textContent=message;
+    $('retry').hidden=false;$('cancel').textContent=model?'Go back':'Start over';
+    showStatus('Choose another pet or try again.',true);
+  }
+  function cancel(){
+    if(!busy&&!error)return;
+    serial++;opening=null;PetModel.cancel();hideProgress();busy=error=false;
+    editStart=null;showStatus();
+    // Restore the last *rendered* recipe. Discard only pending selections.
+    if(model){
+      design=model.design;
+      const at=prev.findLastIndex(d=>same(d,design));
+      if(at>=0)prev.length=at;
+      drawPanel(true);syncButtons();say('Kept '+name(design));
+    }else{design=mixes[2].design;section='mix';drawPanel();update();}
+  }
   async function update(){
     // A link seeds the first design. Once edited (including sliders, colors or
     // undo), the saved local design must win if the visitor refreshes the tab.
-    if(location.protocol.startsWith('http') && location.hash.startsWith('#pet=') && !same(readLink(),design)){
+    if(location.protocol.startsWith('http')&&location.hash.startsWith('#pet=')&&!same(readLink(),design)){
       try{window.history.replaceState(null,'',location.pathname+location.search);}catch{}
     }
-    const call=++serial;
-    clearTimeout(timer);busy=true;error=false;showStatus();syncButtons();
-    timer=setTimeout(()=>{if(call===serial&&busy)showStatus('Making '+name(design).toLowerCase()+'…');},180);
+    opening=null;
+    const call=begin('Making '+name(design)+'…');
     try{
+      if(design.type==='cube')PetModel.cancel();
       const made=await PetModel.build(design);
       if(call!==serial)return;
       stage.set(made);model=made;busy=false;
-      clearTimeout(timer);showStatus();syncButtons();
+      hideProgress();showStatus();syncButtons();
       store('current',design);
       say(name(design)+' ready in '+surfaces[design.surface]);
       if(tab==='export')drawPanel(true);
+      if(tab==='coat'&&!editStart)refreshParts();
     }catch(e){
       if(call!==serial)return;
-      clearTimeout(timer);error=true;busy=false;syncButtons();
-      showStatus('Could not load this pet. Undo or pick another one.',true);
-      console.error(e);
+      failure(e.message?.includes('too long')?e.message:'Couldn’t make this pet.');
+    }
+  }
+  function refreshParts(typing=false){
+    const box=$('part-colors');
+    if(!box)return;
+    if(typing){
+      // WebKit can blur a text-like color field between pointerdown and
+      // click. Update neighboring labels during input, before that next
+      // tap, without replacing the live field or moving the tapped tile.
+      const temp=document.createElement('template');
+      temp.innerHTML=PetOptions.partPanel(design,model,partChoice);
+      const next=temp.content.firstElementChild;
+      for(const selector of ['.group-head','#piece','.paint-swatches','.link-part']){
+        const old=box.querySelector(selector),node=next.querySelector(selector);
+        if(old&&node)old.replaceWith(node);
+        else if(node)box.append(node);
+        else old?.remove();
+      }
+      return;
+    }
+    const active=box.contains(document.activeElement)?document.activeElement:null;
+    const scroll=panel.scrollTop;
+    box.outerHTML=PetOptions.partPanel(design,model,partChoice);
+    panel.scrollTop=scroll;
+    if(active){
+      const el=[...$('part-colors').querySelectorAll('input,button,select')].find(n=>n.tagName===active.tagName&&
+        Object.entries(active.dataset).every(([k,v])=>n.dataset[k]===v));
+      (el||$('piece'))?.focus({preventScroll:true});
     }
   }
   function record(d){
@@ -110,26 +177,24 @@
   }
   function change(input,keepScroll=true){
     const d=validate(input);
-    if(same(d,design))return;
+    if(same(d,design)){if(error||opening)update();return;}
     record(design);
-    if(!samePet(design,d))stage.view.zoom=1;
+    if(d.type!==design.type||d.id!==design.id){stage.view.zoom=1;partChoice='';}
     design=d;
-    if(['cube','psx'].includes(section)&&tab==='pets'&&section!==design.type)section=design.type;
     drawPanel(keepScroll);update();
   }
   function history(source,target){
     if(!source.length)return;
     target.push(design);
-    if(!samePet(design,source.at(-1)))stage.view.zoom=1;
+    if(design.type!==source.at(-1).type||design.id!==source.at(-1).id)stage.view.zoom=1;
     design=source.pop();
-    if(tab==='pets')section=familyOf(design);
+    if(tab==='pets'&&section!=='saved'&&section!=='mix')section=familyOf(design);
     drawPanel(true);update();
   }
   function navigate(to){
     if(to==='guide'||to==='export'){
       if(tab!==to&&tab!=='guide'&&tab!=='export')returnTab=tab;
     }
-    if(to==='pets'&&section!=='saved')section=familyOf(design);
     tab=to;if(!busy&&!error)showStatus();drawPanel(false);syncButtons();
     if(['guide','export'].includes(tab))sub.querySelector('button')?.focus({preventScroll:true});
   }
@@ -175,6 +240,7 @@
   };
   const options=(key,values,labels={},selected=design[key],style='short')=>gallery(values.map(id=>
     tile(labels[id]||title(id),key,id,selected===id,art(key+'/'+id))),style);
+  const feed=PetGallery.create(panel,{tile,read:()=>design,busy:()=>busy||error,announce:say});
   function petPicker(){
     sub.innerHTML='<div class="subrow">'+[['cube','Cube pets',cubes.length],['psx','Grug PSX',grugs.length],['mix','Mixes',mixes.length],['saved',icon('heart')+'<span>Saved</span>',saved.length||'']].map(([id,label,count])=>
       '<button type="button" data-section="'+id+'" aria-label="'+(id==='saved'?'Saved pets':label)+'" aria-pressed="'+(section===id)+'">'+label+(count!==''?' <small>'+count+'</small>':'')+'</button>').join('')+'</div>';
@@ -228,7 +294,7 @@
       return '<button class="tile" type="button" data-key="scheme" data-value="'+i+'" aria-pressed="'+chosen+'"><span class="picture scheme">'+
         swatches.map(hex=>'<i style="background:'+hex+'"></i>').join('')+tick+'</span><span>'+label+'</span></button>';
     }),'schemes');
-    let s=group('Palettes','<button class="text-action" data-act="original">Original colors</button>')+theme;
+    let s=PetOptions.partPanel(design,model,partChoice)+group('Palettes','<button class="text-action" data-act="original">Original colors</button>')+theme;
     if(!psx){
       const values=PetModel.selectedColors(design);
       s+=group('Pick your colors')+'<div class="custom">'+[['coat','Fur'],['spot','Pattern'],['trim','Trim']].map(([key,label])=>
@@ -280,9 +346,10 @@
       ' No game scripts. Check scale and materials in your game editor. '+source+'</p>';
   }
   function guidePanel(){
-    return group('Make a pet')+'<p>Pick a starter, then try a new face or coat. Shuffle changes the whole pet. The smaller dice button changes one section. In Body, tap Remix to keep the species.</p>'+
+    return group('Make a pet')+'<p>Choose a starter or scroll for more pets, then try a new face or coat. Shuffle changes the whole pet. The smaller dice button changes one section. In Body, tap Remix to keep the species.</p>'+
       group('Change material')+'<p>Pick Roblox Plastic for a smooth finish or PSX Pixel for a textured coat. Your pet stays the same. Change the shine in Coat with Plastic selected.</p>'+
-      group('Add personality')+'<p>In Face, choose Blink or Still. Open Paw colors in Coat to tint one paw or a whole side. Use a Grug pattern for one-sided markings. These color options are for cube pets with the matching parts.</p>'+
+      group('Color a part')+'<p>Open Coat and tap a part of your pet or choose it from the list. A custom color stays when you change palettes. Use the palette link to reset one part or Relink all to reset all parts.</p>'+
+      group('Add personality')+'<p>In Face, choose Blink or Still. For cube pets, open Paw colors in Coat to tint a whole side. A Grug pattern lets you put markings on just one side.</p>'+
       group('Look around')+'<p>Drag to turn. Pinch or scroll to zoom. Double-tap to reset. On a keyboard use the arrow keys, +, − and Home.</p>'+
       group('Keep it')+'<p>The heart saves a copy in this browser. Export a GLB to move between devices or edit it again later. Everything is made on your device.</p>'+
       '<button class="g-btn full" data-act="open">'+icon('folder_open')+' Open a Pet Maker GLB</button>'+
@@ -293,15 +360,19 @@
   function drawPanel(keep=false){
     const scroll=keep?panel.scrollTop:0,active=document.activeElement;
     const restore=keep&&active?.closest('.editor')&&active.dataset?{...active.dataset}:null;
+    feed.close();
     if(categories[tab]){
       sub.innerHTML='<h2>'+categories[tab]+'</h2><button type="button" class="mini" data-act="roll">'+icon('dice')+' Shuffle '+categories[tab].toLowerCase()+'</button>';
     }else if(['guide','export'].includes(tab)){
       sub.innerHTML='<h2>'+(tab==='export'?'Export pet':'How it works')+'</h2><button type="button" class="mini" data-act="back">'+icon('arrow_left')+' Back</button>';
     }
     panel.innerHTML=({pets:petPicker,body:bodyPanel,face:facePanel,coat:coatPanel,extra:extraPanel,export:exportPanel,guide:guidePanel})[tab]();
-    panel.scrollTop=scroll;
+    if(tab==='pets'&&section!=='saved'){
+      panel.insertAdjacentHTML('beforeend',feed.markup(section));
+      feed.mount(section);
+    }else panel.scrollTop=scroll;
     if(restore&&Object.keys(restore).length) {
-      const found=[...document.querySelectorAll('.editor button,.editor input')].find(el=>Object.entries(restore).every(([k,v])=>el.dataset[k]===v));
+      const found=[...document.querySelectorAll('.editor button,.editor input,.editor select')].find(el=>Object.entries(restore).every(([k,v])=>el.dataset[k]===v));
       found?.focus({preventScroll:true});
     }
   }
@@ -318,6 +389,9 @@
     }
   }
   function act(action){
+    if(action==='more')feed.more(true);
+    if(action==='link')change(PetOptions.paintPart(design,$('piece').value,null));
+    if(action==='relink')change(PetOptions.relink(design));
     if(action==='copy')copyDesign();
     if(action==='clear-paws')change({...design,paws:[null,null,null,null]});
     if(action==='roll')change(shuffle(design,tab));
@@ -327,11 +401,14 @@
     if(action==='cube'){navigate('pets');section='cube';drawPanel();}
     if(action==='original'){
       const start=fresh(design.type,design.id),d={...design};
-      for(const k of design.type==='cube'?['coat','spot','trim']:['skin','spot','thing','accent'])d[k]=start[k];
+      for(const k of design.type==='cube'?['coat','spot','trim']:['skin','spot','thing','accent','skin2','thing2'])d[k]=start[k];
+      delete d.linked;
       change(d);
     }
   }
   function select(key,value){
+    if(key==='morePet'){stage.reset();change(feed.variation(Number(value)).design);return;}
+    if(key==='paint'){change(PetOptions.paintPart(design,$('piece').value,value));return;}
     if(key==='cube'||key==='psx'){
       stage.reset();change({...fresh(key,value),surface:design.surface,blink:design.blink});return;
     }
@@ -339,6 +416,8 @@
     if(key==='starter'){stage.reset();change({...mixes[Number(value)].design,surface:design.surface,blink:design.blink});return;}
     if(key==='scheme'){change(paint(design,colorways[Number(value)]));return;}
     const d={...design,[key]:['cheeks','blink'].includes(key)?value==='on':value};
+    if(d.type==='psx'&&key==='skin')d.skin2=value;
+    if(d.type==='psx'&&key==='thing')d.thing2=value;
     if(key==='ears'&&!fits(d.ears,d.extra))d.extra='none';
     if(key==='muzzle'&&d.extra==='hog'&&value!=='hog')d.extra='none';
     if(key==='mix'&&value!=='none'&&(d.share<.1||d.share>.9))d.share=.35;
@@ -362,12 +441,17 @@
   async function openFile(e){
     const input=e.currentTarget,file=input.files?.[0];input.value='';
     if(!file)return;
+    PetModel.cancel();opening=file;
+    const call=begin('Opening pet…');
     try{
       const d=await PetFiles.reopen(file);
-      stage.reset();tab='pets';section=familyOf(d);
-      if(same(d,design)){drawPanel();syncButtons();showStatus();}else change(d,false);
-      say('Opened '+name(d));
-    }catch(err){showStatus(err.message||'Could not open this pet.',true);}
+      if(call!==serial)return;
+      opening=null;stage.reset();tab='pets';section=familyOf(d);
+      if(same(d,design)){drawPanel();update();}else change(d,false);
+    }catch(err){
+      if(call!==serial)return;
+      opening=null;cancel();showStatus(err.message||'Could not open this pet.',true);
+    }
   }
   function finishEdit(){
     if(!editStart)return;
@@ -376,20 +460,38 @@
   }
   function adjust(e){
     const input=e.target,k=input.dataset.adjust;
+    if(input.id==='piece'){
+      if(e.type==='change'){partChoice=input.value;refreshParts();}
+      return;
+    }
     if(!k)return;
+    const isColor=input.getAttribute('type')==='color';
+    if(isColor&&!/^#?[a-f0-9]{6}$/i.test(input.value)){
+      if(e.type==='change'){
+        input.value=input.defaultValue;
+        showStatus('Use six digits like #8158CF for a color.',true);
+      }
+      return;
+    }
     if(!editStart)editStart=design;
-    const isColor=input.type==='color',value=isColor?input.value:Number(input.value)/100;
-    if(isColor)input.previousElementSibling.style.background=value;
+    const value=isColor?'#'+input.value.replace(/^#/,'').toLowerCase():Number(input.value)/100;
+    if(isColor){
+      input.parentElement.querySelector('i').style.background=value;
+      if(k==='paint')input.previousElementSibling.textContent=value.toUpperCase();
+    }
     else input.nextElementSibling.textContent=input.value;
-    const proposed=k==='paw'?PetOptions.pawEdit(design,input.dataset.paw,value):{...design,[k]:value};
+    const proposed=k==='paint'?PetOptions.paintPart(design,input.dataset.piece,value):
+      k==='paw'?PetOptions.pawEdit(design,input.dataset.paw,value):{...design,[k]:value};
+    if(['coat','spot','trim'].includes(k))proposed.linked=true;
     if(k==='spot'&&(design.marks==='plain'||(design.marks==='native'&&!parts[design.id].marks))){
       proposed.marks='tiger';
     }
     const d=validate(proposed);
     if(!same(d,design)){design=d;update();}
+    if(isColor&&!nativeColor&&e.type==='input')refreshParts(true);
     if(e.type==='change'){
       finishEdit();
-      if(isColor)drawPanel(true);
+      if(isColor&&nativeColor)drawPanel(true);
     }
   }
   document.querySelector('.editor').addEventListener('click',e=>{
@@ -405,6 +507,8 @@
   panel.addEventListener('focusout',e=>{if(e.target.dataset.adjust)finishEdit();});
   panel.addEventListener('input',adjust);
   panel.addEventListener('change',adjust);
+  $('cancel').onclick=cancel;
+  $('retry').onclick=()=>opening?$('reopen').click():update();
   $('reopen').addEventListener('change',openFile);
   $('undo').onclick=()=>history(prev,next);
   $('redo').onclick=()=>history(next,prev);
@@ -432,10 +536,16 @@
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
       e.preventDefault();if(e.shiftKey)history(next,prev);else history(prev,next);
     }
+    if(e.key==='Escape'&&(busy||error)){cancel();return;}
     if(e.key==='Escape'&&['guide','export'].includes(tab))navigate(returnTab);
   });
-  stage.onPick=slot=>{
-    if(busy||error||design.type!=='cube')return;
+  stage.onPick=(slot,piece)=>{
+    if(busy||error)return;
+    if(piece&&(tab==='coat'||slot==='component'||slot==='body')){
+      partChoice=piece;navigate('coat');panel.scrollTop=0;
+      say(($('piece')?.selectedOptions[0]?.textContent||'Part')+' color');return;
+    }
+    if(slot==='psxEyes'){navigate('face');return;}
     const [target,heading]=({
       body:['coat','Palettes'],feet:['coat','Paw colors'],ears:['body','Ears & crests'],
       eyes:['face',eyes[design.eyes]?'Grug PSX eyes':'Kenney cartoon eyes'],muzzle:['face','Nose & mouth'],

@@ -332,6 +332,72 @@ a{color:inherit;text-underline-offset:.16em}
  .surface-switch input:checked+span{outline:2px solid Highlight;outline-offset:-3px}
 }
 
+/* A real operation owns this status, including recovery. The rest of the
+   gallery stays interactive so another pet can supersede the request. */
+#progress{position:absolute;inset:0;display:grid;place-items:center;z-index:4;pointer-events:none;background:rgba(31,26,23,.12)}
+.preview:has(#progress:not([hidden])) .viewport{filter:blur(2px);opacity:.6;pointer-events:none}
+.progress-card{pointer-events:auto;max-width:calc(100% - 1.5rem);color:var(--g-ink);background:var(--g-white);display:flex;align-items:center;gap:.8rem;padding:.72rem .86rem;border-radius:var(--g-r-xl);box-shadow:0 4px 0 var(--g-ink);border:2px solid var(--g-ink)}
+.progress-card strong{display:block;max-width:17ch;font-weight:850;line-height:1.15;letter-spacing:-.02em;font-size:1.1rem;overflow-wrap:anywhere}
+.spinner{display:grid;place-items:center;flex:none;position:relative;width:2.85rem;height:2.85rem;font-size:1.2rem;background:var(--g-lime);border-radius:50%}
+.spinner:before,.feed-pending:before{content:'';position:absolute;inset:0;border:.2rem solid var(--g-ink);border-right-color:transparent;border-radius:50%;animation:pet-loading .82s linear infinite}
+@keyframes pet-loading{to{transform:rotate(1turn)}}
+.progress-buttons{display:flex;align-items:center;gap:.52rem}
+.progress-buttons button{display:block;min-height:44px;padding:0 .6rem;font-size:.9rem;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+#retry{background:var(--g-lime);color:var(--g-ink);border-radius:var(--g-r-lg);text-decoration:none}
+#progress.failed .spinner{display:none}
+#progress.failed .progress-card{flex-direction:column;gap:.52rem;padding:.8rem 1.25rem}
+#progress.failed strong{max-width:28ch;text-align:center}
+#part-colors{padding-bottom:.7rem;border-bottom:1px solid var(--g-line)}
+#part-colors .group-head{min-height:2.4rem;margin:0 0 .28rem}
+#part-colors .group-head .g-small{text-align:right;line-height:1.15}
+.paint-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(7rem,.73fr);gap:.55rem}
+#piece{display:block;width:100%;min-height:48px;padding:0 .5rem;background:var(--g-surface-2);border:1px solid var(--g-line);border-radius:var(--g-r-lg);font-size:max(1rem,16px);font-weight:740;text-overflow:ellipsis;cursor:pointer}
+.paint-row .tint span{font-variant-numeric:tabular-nums;font-weight:750;font-size:.83rem}
+.paint-swatches{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin:.32rem 0 0}
+#part-colors{container-type:inline-size}
+@container(max-width:352px){
+ .paint-swatches{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .paint-swatches button:nth-child(n+7){display:none}
+}
+@container(max-width:264px){
+ .paint-swatches{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .paint-swatches button:nth-child(n+7){display:grid}
+}
+.paint-swatches button{display:grid;place-items:center;min-height:44px;border-radius:var(--g-r-lg)}
+.paint-swatches i{display:block;width:min(100%,2.1rem);aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px var(--g-line)}
+.paint-swatches button[aria-pressed=true] i{outline:2px solid var(--g-ink);outline-offset:2px}
+.link-part{display:block;padding:0 .2rem;text-align:left;font-size:.84rem}
+/* Keep natural touch momentum. The backing height is independent of which
+   bounded set of rows is currently close enough to paint. */
+#panel{overflow-anchor:none}
+.feed{width:100%;position:relative;contain:layout style}
+.feed .feed-row{position:absolute;inset-inline:0;align-items:start}
+.feed .tile>span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:2.31em}
+.feed-pending:before{inset:auto;width:1.25rem;height:1.25rem;opacity:.54;border-width:2px}
+.feed .tile .picture{width:100%}
+.feed .picture img{pointer-events:none}
+.feed .tile:focus-visible{outline-offset:1px}
+.feed-row .tile{position:relative}
+.feed-row .tile .tick{z-index:1}
+.more-pets{width:100%;margin:.45rem 0 1rem}
+@media(max-width:420px),(max-height:540px) and (orientation:landscape){
+ .progress-card{gap:.54rem;padding:.55rem .7rem}
+ .progress-card strong{font-size:1rem;max-width:15ch}
+ .progress-buttons button{font-size:.84rem;padding-inline:.35rem}
+ .spinner{width:2.35rem;height:2.35rem;font-size:1rem}
+ #part-colors{padding-bottom:.5rem}
+}
+@media(prefers-reduced-motion:reduce){.spinner:before,.feed-pending:before{animation:none;border-right-color:currentColor;border-style:dotted}}
+@media(forced-colors:active){.paint-swatches i,.paint-row .tint i,.spinner{forced-color-adjust:none;border:1px solid CanvasText}}
+
+/* A few WebKit ports lack a native color picker. Keep color entry visible
+   and keyboard editable instead of stacking an invisible text field. */
+.hex-inputs .tint{flex-wrap:wrap;padding:.25rem;gap:.25rem}
+.hex-inputs .tint input{position:static;opacity:1;background:transparent;color:inherit;border:0;font-size:1rem;min-height:44px;cursor:text;text-align:center;width:100%;min-width:0}
+.hex-inputs .paint-row .tint span{display:none}
+.hex-inputs .paint-row .tint input{flex:1;width:5rem;font-size:.875rem}
+.hex-inputs .paint-row .tint i{width:1.1rem;height:1.1rem}
+
 #paw-options{margin-top:.65rem;border-top:1px solid var(--g-line-soft)}
 #paw-options summary{font-weight:750;padding:.7rem 0;cursor:pointer}
 #paw-options .paw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.38rem}
