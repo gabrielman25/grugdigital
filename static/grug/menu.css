@@ -7,7 +7,7 @@
 .gm-close span:nth-child(1){transform:rotate(45deg)}
 .gm-close span:nth-child(2){transform:rotate(-45deg)}
 .gm-lock,.gm-lock body{overflow:hidden}
-.gm{position:fixed;inset:0;z-index:100;overflow-y:auto;overscroll-behavior:contain;background:var(--g-bg);color:var(--g-text);animation:gm-in .18s ease}
+.gm{position:fixed;inset:0;z-index:100;overflow-y:auto;overscroll-behavior:contain;scroll-padding:4.5rem 0 .5rem;background:var(--g-bg);color:var(--g-text);animation:gm-in .18s ease}
 .gm[hidden]{display:none}
 @keyframes gm-in{from{opacity:0;transform:translateY(-.6rem)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.gm{animation:none}}
@@ -25,6 +25,11 @@
 .gm-pic{padding:0;overflow:hidden;background:var(--g-surface-3);color:var(--g-text);gap:0}
 .gm-pic img{display:block;width:100%;aspect-ratio:315/250;height:auto;object-fit:cover}
 .gm-pic b{padding:.55rem .7rem .65rem}
+/* Large links keep their section's colour under the preview, so the title is always on a solid fill. */
+.gm-sec:not(.gm-small) .gm-pic{min-width:0;padding:0;background:var(--g-accent);color:var(--g-on-accent)}
+.gm-sec:not(.gm-small) .gm-pic img{flex:none;aspect-ratio:8/3;background:var(--g-surface-2)}
+.gm-sec:not(.gm-small) .gm-pic b{flex:1;display:grid;place-items:center;padding:.35rem .4rem;text-align:center;text-wrap:balance;overflow-wrap:anywhere}
+.gm-sec:not(.gm-small) .gm-pic[aria-current]:not(:focus-visible){outline:.2rem solid var(--g-text);outline-offset:-.2rem}
 .gm-soon{opacity:.45;filter:grayscale(1)}
 .gm-soon h2{margin:0}
 .gm-soon .gm-ic{background:var(--g-surface-3);color:var(--g-text)}
