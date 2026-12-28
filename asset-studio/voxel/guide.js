@@ -50,9 +50,30 @@ function steps(app) {
       </div>${arrow}`,
     },
     {
+      name: 'Drag from Downloads',
+      copy: "Try dragging the downloaded model into <strong>Studio</strong>. If it doesn't insert, use <strong>Insert From File</strong>.",
+      note: 'Open a place first. Direct dragging hasn’t been verified in Studio.',
+      scene: 'drag',
+      art: `<div class="mg-source mg-white">
+        <div class="mg-chrome"><i></i><i></i><i></i><span>${icon('arrow_down_to_line')}</span></div>
+        <b>Downloads</b>
+        <div class="mg-complete"><span class="mg-file">${icon('cube')}</span>
+          <div><b>.rbxmx</b><span>${icon('checkmark')} Done</span></div>
+        </div>
+      </div>
+      <div class="mg-destination mg-white"><b>Roblox Studio</b>
+        <div class="mg-viewport"><div class="mg-floor"></div><div class="mg-target"></div></div>
+      </div>
+      <svg class="mg-route" viewBox="0 0 240 130" fill="none" stroke="#275066" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M82 73 Q128 10 174 70" stroke-dasharray="4 5"/>
+        <path d="M163 68 175 72 174 59"/>
+      </svg>
+      <div class="mg-carry"><span>${icon('cube')} .rbxmx</span>${arrow}</div>`,
+    },
+    {
       name: 'Insert into Roblox Studio',
       copy: 'Open a place. In <strong>Explorer</strong>, right-click <strong>Workspace</strong>, choose <strong>Insert From File…</strong> and open the downloaded <strong>.rbxmx</strong>.',
-      note: 'Direct dragging hasn’t been verified in Studio. To try it, drag from Downloads into the 3D view.',
+      note: 'If your model is already in Workspace, skip this step.',
       scene: 'insert',
       art: `<div class="mg-studio mg-white"><b>Explorer</b>
         <div class="mg-workspace"><span>⌄</span>${icon('cube')} Workspace</div>

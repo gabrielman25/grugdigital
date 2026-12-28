@@ -890,6 +890,103 @@
   left: 19.5em;
   top: 9.01em;
 }
+/* The file moves into an empty view. No import result is simulated. */
+.mg-drag {
+  background: #afe4d4;
+}
+.mg-source,
+.mg-destination {
+  position: absolute;
+  top: 1.34em;
+  height: 10.22em;
+  overflow: hidden;
+}
+.mg-source {
+  left: 0.72em;
+  width: 10.25em;
+}
+.mg-source .mg-chrome span {
+  margin-left: auto;
+}
+.mg-source > b {
+  display: block;
+  margin: 0.98em 0.88em 0.67em;
+  font-size: 0.98em;
+}
+.mg-complete {
+  margin: 0 0.65em;
+  padding: 0.72em 0.45em;
+  display: flex;
+  gap: 0.42em;
+  align-items: center;
+  background: #eef6fd;
+  border: 0.12em solid #83b9d7;
+  border-radius: 0.65em;
+}
+.mg-complete div > span {
+  display: block;
+  margin-top: 0.38em;
+  font-size: 0.8em;
+  color: #287019;
+}
+.mg-destination {
+  right: 0.72em;
+  width: 11.55em;
+  background: #263440;
+}
+.mg-destination > b {
+  display: grid;
+  place-items: center;
+  height: 2.65em;
+  color: white;
+}
+.mg-viewport {
+  position: absolute;
+  inset: 2.65em 0.23em 0.23em;
+  border-radius: 0.28em 0.28em 0.72em 0.72em;
+  overflow: hidden;
+  background: linear-gradient(#9ed8fa, #e4f5ff 49%, #d3e3e6 49%);
+}
+.mg-target {
+  position: absolute;
+  left: 15%;
+  width: 70%;
+  top: 53%;
+  height: 32%;
+  border: 0.14em dashed #305169;
+  border-radius: 50%;
+  background: #ffffffaa;
+}
+.mg-scene.mg-drag .mg-route {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0.08em white);
+}
+.mg-carry {
+  position: absolute;
+  left: 17.5em;
+  top: 8.2em;
+}
+.mg-carry > span {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.38em;
+  padding: 0.56em 0.8em;
+  white-space: nowrap;
+  background: var(--acid);
+  font-weight: 780;
+  border: 0.11em solid #21452f;
+  border-radius: 0.67em;
+  box-shadow: 0 0.32em 0.55em #18324b33;
+  transform: translate(-50%, -50%) rotate(-5deg);
+}
+.mg-carry .mg-pointer {
+  left: 1.6em;
+  top: 0.34em;
+}
 .mg-insert {
   background-color: #d9d0fa;
 }
@@ -1050,6 +1147,18 @@
   .mg-downloads .mg-bubble > span {
     animation: mg-show 0.2s 1.44s both;
   }
+  .mg-carry {
+    animation: mg-drag-file 3.6s ease-in-out both;
+  }
+  .mg-carry > span {
+    animation: mg-show 0.18s 0.95s both;
+  }
+  .mg-carry .mg-pointer {
+    animation: mg-grab 3.6s ease-in-out both;
+  }
+  .mg-target {
+    animation: mg-bump 0.5s 2.65s;
+  }
   .mg-insert .mg-pointer {
     animation: mg-menu-tap 3.15s ease-in-out both;
   }
@@ -1188,6 +1297,35 @@
   91%,
   100% {
     transform: none;
+  }
+}
+@keyframes mg-drag-file {
+  0%,
+  31% {
+    transform: translate(-11.8em, -0.78em);
+  }
+  54% {
+    transform: translate(-5.32em, -3.4em);
+  }
+  78%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes mg-grab {
+  0% {
+    transform: translate(1.3em, 2.17em);
+  }
+  18%,
+  85% {
+    transform: none;
+  }
+  25%,
+  77% {
+    transform: scale(0.82);
+  }
+  100% {
+    transform: translate(1.1em, 0.53em);
   }
 }
 @keyframes mg-menu-tap {
@@ -1355,6 +1493,17 @@
     padding: 0 10px;
     font-size: 14px;
     gap: 5px;
+  }
+}
+@media (max-width: 355px) {
+  .mg-track {
+    gap: 6px;
+  }
+  .mg-marks {
+    gap: 2px;
+  }
+  .mg-replay {
+    width: 32px;
   }
 }
 @media (max-height: 355px) {
