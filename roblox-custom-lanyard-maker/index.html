@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en" data-g-theme="light" data-g-accent="yellow">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="referrer" content="no-referrer">
+<title>Roblox Custom Lanyard Maker</title>
+<meta name="description" content="A Roblox lanyard maker for custom ribbon prints, game badges and double-sided ID cards.">
+<link rel="icon" href="/favicon.png">
+<link rel="canonical" href="https://grugdigital.com/roblox-custom-lanyard-maker/">
+<meta property="og:site_name" content="Grug Digital">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Roblox Custom Lanyard Maker">
+<meta property="og:description" content="Design a ribbon and two-sided game pass in 3D. Export your custom Roblox lanyard as GLB or OBJ.">
+<meta property="og:url" content="https://grugdigital.com/roblox-custom-lanyard-maker/">
+<meta property="og:image" content="https://grugdigital.com/roblox-custom-lanyard-maker/menu-preview.webp">
+<meta property="og:image:alt" content="Orange woven lanyard with a custom game pass">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="./tool.css">
+<script src="/static/grug/grug.js" defer></script>
+<script src="/static/grug/menu.js" defer></script>
+<script type="importmap">{"imports":{"three":"/character/stylized/vendor/three/build/three.module.js","three/addons/":"/character/stylized/vendor/three/examples/jsm/"}}</script>
+</head>
+<body class="g-root" data-build="site">
+<div class="book">
+  <header class="g-nav">
+    <a class="home" href="https://grugdigital.com/" target="_blank" rel="noopener noreferrer" aria-label="Grug Digital home">
+      <span data-g-logo="lockup" class="wide-logo"></span><span data-g-logo="tile" class="tiny-logo"></span>
+    </a>
+    <h1 class="g-h3" aria-label="Roblox Custom Lanyard Maker"><span class="wide-title">Roblox Custom </span>Lanyard Maker</h1>
+    
+    <button id="png" class="g-btn g-btn--ink" type="button" aria-label="Save lanyard PNG" title="Save a transparent PNG of the lanyard" disabled><i data-g-icon="image"></i><span>Save PNG</span></button>
+    <button id="export" class="g-btn g-btn--brand" type="button" disabled><i data-g-icon="arrow_down_to_bracket"></i>Export</button>
+    
+    
+    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+  </header>
+  <main>
+    <section class="player" aria-label="Interactive 3D lanyard">
+      <div id="studio" class="studio g-has-pattern">
+        <div class="g-pattern" data-g-pattern="diamond"></div>
+        <div class="tools">
+          <button type="button" id="randomize" class="g-btn" title="Randomize the display character" disabled><i data-g-icon="dice"></i>Randomize</button>
+          <div class="view-tools">
+            <button class="g-tray-btn" id="spin" type="button" aria-label="Spin" title="Spin" aria-pressed="false"><i data-g-icon="rotate"></i></button>
+            <button class="g-tray-btn" id="zoom" type="button" aria-label="Zoom in" title="Zoom in" aria-pressed="false"><i data-g-icon="magnifying_glass"></i></button>
+            <button class="g-tray-btn" id="reset" type="button" aria-label="Reset view" title="Reset view"><i data-g-icon="arrow_uturn_up_left"></i></button>
+          </div>
+        </div>
+        <div class="model" id="model" role="group" tabindex="0" aria-label="3D preview. Drag or use the arrow keys to turn. Pinch, scroll or press plus and minus to zoom.">
+          <canvas id="live" aria-hidden="true"></canvas>
+        </div>
+        <div class="legend">
+          <div class="g-seg" role="group" aria-label="View">
+            <button id="wear" type="button" aria-pressed="true">Try on</button>
+            <button id="alone" type="button" aria-pressed="false">Lanyard</button>
+            <button id="card" type="button" aria-pressed="false">Card</button>
+          </div>
+          <button id="reverse" class="g-btn" type="button" aria-pressed="false" title="Turn the lanyard to see the back">Flip</button>
+        </div>
+        <div class="loading" id="loading" role="status"><span>Loading 3D…</span></div>
+        <noscript>Turn on JavaScript to run the 3D maker.</noscript>
+      </div>
+
+      <div class="dock"><div class="swatch-title"><strong>Palette</strong><span id="themeName">Ember</span></div>
+        <div id="palette" role="group" aria-label="Ribbon and card color sets"></div>
+      </div>
+    </section>
+    <section class="cast" aria-label="Design your lanyard">
+      <div class="tabs" role="group" aria-label="Customize">
+        <button data-tab="ribbon" aria-pressed="true">Ribbon</button>
+        <button data-tab="badge" aria-pressed="false">ID card</button>
+        <button data-tab="hardware" aria-pressed="false">Fit &amp; clip</button>
+      </div>
+      <div id="controls" tabindex="0" role="region" aria-label="Design controls">
+        <section id="ribbon" class="panel">
+          <div class="pair"><h2>Ribbon print</h2><button class="link" id="download-template" title="Download the full ribbon UV template PNG">Template PNG</button></div>
+          <div class="segment" role="group" aria-label="Print mode">
+            <button id="tiled" aria-pressed="true">Repeat pattern</button>
+            <button data-choice="pattern" data-value="wrap" id="whole-ribbon" aria-pressed="false">Full ribbon</button>
+          </div>
+          <div id="wrapPanel" class="small-box" hidden>
+            <div class="pair"><strong id="wrap-size"></strong><button class="link" id="clear-wrap" hidden>Remove</button></div>
+            <canvas id="strip" width="4032" height="124" aria-label="Flat ribbon, left clip to right clip"></canvas>
+            <div class="strip-key" aria-hidden="true"><span>Left clip</span><span>→</span><span>Back</span><span>→</span><span>Right clip</span></div>
+            <button class="g-btn g-btn--ink upload" id="pick-wrap">Choose full ribbon</button>
+            <p id="wrap-note" class="note"></p>
+            <p class="note">Set width and drop first. Paint over the template guides, then upload or paste a PNG, JPG or WebP here. The print runs once from left to right as seen from the front. Rotate back lettering 180° on the template.</p>
+            <div class="notice" id="wrap-status" role="status"></div>
+          </div>
+          <div id="patterns" class="tiles" role="group" aria-label="Ribbon pattern"></div>
+          <div id="webText" data-input="ribbonText">Ribbon text</div>
+          <div id="webImage" class="small-box" hidden>
+            <div class="pair"><strong>Repeating logo</strong><button class="link" id="clear-ribbon">Remove</button></div>
+            <button class="g-btn g-btn--ink upload" id="pick-ribbon">Choose logo</button>
+            <div class="note">Upload or paste a PNG, JPG or WebP. Transparent areas show the ribbon color.</div>
+            <div id="ribbon-status" class="notice" role="status"></div>
+          </div>
+          <div class="two"><div data-input="web">Ribbon</div><div data-input="ink">Print</div></div>
+          <div id="repeatField" data-input="repeat">Repeats per side</div>
+          <div id="stitchField" data-input="stitch">Stitched edges</div>
+          <div class="rule"></div>
+          <div class="two"><div data-input="width">Width</div><div data-input="drop">Drop</div></div>
+          <button class="link" id="edit-fit">Adjust clip and fit</button>
+        </section>
+        <section id="badge" class="panel" hidden>
+          <div class="pair"><h2>Card layout</h2><button id="flip-card" class="link">See back</button></div>
+          <div class="layouts" id="layouts" role="group" aria-label="Card layout"></div>
+          <button class="link" id="photo-jump">Picture or logo</button>
+          <div id="full-info" class="small-box" hidden>
+            <div class="pair"><strong>Full artwork / no text</strong><button id="full-size" class="link">Set size</button></div>
+            <div id="bleed-pick" class="pair"></div>
+            <p id="card-size" class="note"></p>
+            <div class="option" data-input="bleed">Image fit</div>
+            <p class="note" id="bleed-note"></p>
+          </div>
+          <div id="showTextField" data-input="showText" hidden>Show labels on artwork</div>
+          <div id="badgeCopy" class="stack">
+            <div class="two"><div data-input="event">Event or team</div><div data-input="role">Role</div></div>
+            <div class="two"><div data-input="name">Name</div><div data-input="number">Pass label</div></div>
+            <div class="option" data-input="face">Lettering</div>
+          </div>
+          <div id="card-colors" class="three"><div data-input="paper">Card</div><div data-input="accent">Accent</div><div data-input="type">Text</div></div>
+          <div class="small-box">
+            <div class="pair"><strong id="image-label">Picture or logo</strong><button class="link" id="clear-card">Remove</button></div>
+            <div class="pair" id="normal-pick">
+              <button class="g-btn g-btn--ink upload" id="pick-card">Choose image</button>
+              <button class="g-btn cross-use" id="to-card">Use ribbon logo</button>
+            </div>
+            <div class="note">Or paste a PNG, JPG or WebP in this tab. Your pictures stay on this device.</div>
+            <div class="note" id="file-note"></div>
+            <details class="username"><summary>Use a Roblox portrait</summary>
+              <p class="note">Sends a username to Grug and Roblox for a public headshot. The username stays out of links and recipes.</p>
+              <div class="pair"><input class="g-input" id="username" aria-label="Roblox username" placeholder="Username" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="20"><button class="g-btn" id="portrait">Find</button></div>
+            </details>
+            <div class="notice" role="status" id="card-status"></div>
+            <div id="image-options" class="stack" hidden>
+              <div id="frameField" class="option" data-input="frame">Frame</div>
+              <div id="crop" class="stack"><div class="option" data-input="fit">Image fit</div>
+              <div data-input="scale">Image scale</div>
+              <div class="two"><div data-input="panX">Move X</div><div data-input="panY">Move Y</div></div>
+              </div>
+              <div class="pair"><button class="link" id="center">Reset crop</button><button class="link" id="to-web">Repeat on ribbon</button></div>
+            </div>
+          </div>
+          <button class="link" id="edit-card-fit">Adjust card size and tilt</button>
+          <p class="note">The same artwork reads upright on both sides. Use fictional game details and artwork you can share.</p>
+        </section>
+        <section class="panel" id="hardware" hidden>
+          <div class="pair"><h2>Metal clip</h2><button class="link" id="view-lanyard">View lanyard</button></div>
+          <div class="metals" id="finishes" role="group" aria-label="Metal finish"></div>
+          <div class="two"><div data-input="angle">Clip turn</div><div data-input="tilt">Card tilt</div></div>
+          <div class="rule"></div>
+          <h2>Ribbon fit</h2>
+          <div class="two"><div data-input="width">Width</div><div data-input="drop">Drop</div></div>
+          <div class="rule"></div>
+          <h2>Card size</h2>
+          <div class="shapes" id="shapes" role="group" aria-label="Card proportions"></div>
+          <div class="two"><div data-input="cardWidth">Width</div><div data-input="cardHeight">Height</div></div>
+          <div class="small-box">
+            <div class="pair"><strong>Classic Neck</strong><button class="link" data-fit>Fit to bounds</button></div>
+            <p class="note" id="fitNote"></p>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span class="edition">Experimental</span>
+    <span class="wide-footer">Drag to orbit · Scroll to zoom</span>
+    <button id="save-design">Save design</button>
+    <button id="load-btn">Load design</button>
+    <button id="about">Help &amp; credits</button>
+  </footer>
+</div>
+<input type="file" id="file-wrap" accept="image/png,image/jpeg,image/webp" hidden>
+<input type="file" id="file-ribbon" accept="image/png,image/jpeg,image/webp" hidden>
+<input type="file" id="file-card" accept="image/png,image/jpeg,image/webp" hidden>
+<input type="file" id="load" accept=".json,application/json" hidden>
+<div role="status" id="status" hidden></div>
+<dialog id="recipe-options" aria-labelledby="recipe-heading">
+  <div class="pair"><h2 id="recipe-heading" class="g-h3">Save design</h2><button class="g-tray-btn close" aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <p>Include all loaded pictures to reopen the complete design. Anyone with the file can see those pictures. The file stays on your device.</p>
+  <div class="pair downloads"><button id="settings-only" class="g-btn">Settings only</button><button id="include-art" class="g-btn g-btn--brand">Include images</button></div>
+  <div id="recipe-status" class="notice" role="status"></div>
+</dialog>
+<dialog id="downloads" aria-labelledby="export-heading">
+  <div class="pair"><h2 class="g-h3" id="export-heading">Export lanyard</h2><button class="g-tray-btn close" aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <div class="g-seg" role="group" aria-label="Model export">
+    <button data-mode="studio" aria-pressed="true">Roblox Studio</button>
+    <button data-mode="full" aria-pressed="false">Full detail</button>
+  </div>
+  <p class="note" id="mode-note"></p>
+  <div id="audit" class="small-box" role="status" aria-live="polite">
+    <strong id="progress"></strong>
+    <div class="digits" hidden></div>
+    <div class="note" id="counts"></div>
+    <div class="note" id="caps"></div>
+  </div>
+  <div class="pair downloads">
+    <button class="g-btn g-btn--brand" data-file="glb" disabled>GLB</button>
+    <button class="g-btn g-btn--ink" data-file="zip" disabled>OBJ + textures</button>
+  </div>
+  <div class="pair exports"><button class="link" id="save-art">Card PNG</button><button class="link" id="save-web">Ribbon tile PNG</button><button class="link" id="save-png">3D PNG</button></div>
+  <div class="rule"></div>
+  <div class="pair"><strong id="neck-title">Classic Neck</strong><button class="link" data-fit disabled>Fit to bounds</button></div>
+  <p class="note" id="neck-note"></p>
+  <details><summary>How to import into Studio</summary>
+    <ol>
+      <li>Use the GLB to keep textures together. For OBJ, extract the ZIP and leave the MTL and PNGs beside the OBJ.</li>
+      <li>Open Studio’s 3D Importer. Choose Studs for Scale Unit and Default for Classic rig scale. Check the printed face and size before importing.</li>
+      <li>Align the model origin to the rig’s NeckAttachment. The model faces −Z with Y up. For a wearable, use the Accessory Fitting Tool with Rigid, Neck and Classic. Check it on the intended rig.</li>
+    </ol>
+    <p>These files include the lanyard only. Studio still needs to create the attachment and validate the accessory. Marketplace approval is separate.</p>
+  </details>
+  <p id="export-status" role="status" hidden></p>
+</dialog>
+<dialog id="credits" aria-labelledby="help-heading">
+  <div class="pair"><h2 class="g-h3" id="help-heading">Using the maker</h2><button class="g-tray-btn close" aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <p>Try a pattern, repeat a logo or choose Full ribbon. Set your width and drop before you download Template PNG. Paint over every guide. The strip runs from the left clip up the shoulder, around the neck and down to the right clip when viewed from the front. The top edge of the strip faces outward on the chest. Rotate text in the back section by 180° to read it from behind.</p>
+  <p>Choose Full art on the ID card for a print without labels. Both sides show the same readable picture. Keep important details clear of the clip slot and rounded corners. Fit &amp; clip adjusts the hardware and dimensions in studs.</p>
+  <p>Drag to orbit. Pinch or scroll to zoom. Pan with two fingers or Shift and drag. Double-click to reset. Keyboard controls include the arrows, +, − and Home.</p>
+  <p>Save design creates a local JSON recipe with your text, colors and settings. Choose Include images for a complete copy, or Settings only to reattach the pictures later. Models and PNGs contain the artwork visible in the preview.</p>
+  <p>Randomize changes the display character only. Characters by Grug Digital. All example passes are fictional.</p>
+  <details><summary>Credits and licenses</summary><pre>License
+=======
+
+You may use these characters, their textures and animations in any number of personal or commercial projects:
+games (including Roblox experiences), apps, videos, streams and prototypes. You may modify them.
+Credit (&quot;Characters by Grug Digital&quot;) is appreciated but not required.
+
+You may not resell, re-upload or redistribute the files themselves, as they are or modified, on their own or as part of
+another asset pack, template, or avatar/clothing store listing.
+
+
+The MIT License
+
+Copyright © 2010-2024 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+MIT License
+
+Copyright (c) 2023 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+&quot;Font Software&quot; refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+&quot;Reserved Font Name&quot; refers to any names specified as such after the
+copyright statement(s).
+
+&quot;Original Version&quot; refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+&quot;Modified Version&quot; refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+&quot;Author&quot; refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+Copyright 2023 The Schibsted-Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+&quot;Font Software&quot; refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+&quot;Reserved Font Name&quot; refers to any names specified as such after the
+copyright statement(s).
+
+&quot;Original Version&quot; refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+&quot;Modified Version&quot; refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+&quot;Author&quot; refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+</pre></details>
+</dialog>
+<script type="application/json" id="payload">{"cast":[{"name":"Dain","bytes":373627,"colour":"lime"},{"name":"Lola","bytes":378621,"colour":"teal"},{"name":"Bram","bytes":371805,"colour":"orange"},{"name":"Tilly","bytes":368961,"colour":"pink"}]}</script>
+<script type="module" src="./tool.js"></script>
+</body>
+</html>
