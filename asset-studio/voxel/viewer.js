@@ -65,14 +65,14 @@ layout(location=1) in vec3 normal;
 layout(location=2) in vec3 base;
 layout(location=3) in vec3 extent;
 layout(location=4) in vec4 paint;
-uniform vec3 dims;
+uniform vec3 gridOrigin;
 uniform float cells;
 out vec3 N,grid,local,box;
 out vec4 rgba;
 void main(){
   local=pos*extent;
   grid=base+local;
-  gl_Position=project((grid-.5*dims)/cells);
+  gl_Position=project((grid-gridOrigin)/cells);
   box=extent;
   N=normal;
   rgba=paint;
@@ -109,13 +109,15 @@ void main(){
 const planeFragment = `
 uniform sampler2D shadow;
 uniform float spacing;
+uniform vec3 shadowMap,feet;
 uniform vec3 ink;
 in vec2 axis;
 void main(){
   vec2 a=axis/spacing, dx=max(fwidth(a),vec2(.0001));
   vec2 d=abs(fract(a+.5)-.5)/dx;
   float line=(1.-smoothstep(.1,.95,min(d.x,d.y)))*(1.-smoothstep(.2,.7,max(dx.x,dx.y)));
-  float shade=texture(shadow,axis/1.4+.5).r;
+  float shade=texture(shadow,(axis-shadowMap.xy)*shadowMap.z/1.4+.5).r;
+  if(feet.z>0.) shade=max(shade,1.-smoothstep(.25,1.,length((axis-feet.xy)*feet.z*vec2(.76,1.4))));
   color=vec4(ink,(.11*line+.24*shade)*(1.-smoothstep(.54,1.7,length(axis))));
 }`;
 
@@ -215,6 +217,35 @@ export function blockViewer(canvas, onError, thumbnail = false) {
   );
 }
 
+// Both subjects share one orthographic camera, floor and studs-to-pixels
+// conversion. Only the prop uses the adjustable world scale. The source
+// bounds, voxel buffers, camera for the single view and export stay separate.
+export function referenceFrame(result, unit, rig) {
+  const [width, height, depth] = result.bounds.span.map((n) => n * unit);
+  const gap = Math.max(0.55, width * 0.055);
+  const span = Math.max(width + gap + rig.width, height, rig.height, depth, rig.depth);
+  const floor = -Math.max(height, rig.height) / 2;
+  const propX = -(rig.width + gap) / 2, rigX = (width + gap) / 2;
+  const points = [];
+  function box(x, w, h, d) {
+    for (let bits = 0; bits < 8; ++bits)
+      points.push(
+        (x + (bits & 1 ? w : -w) / 2) / span,
+        (floor + (bits & 2 ? h : 0)) / span,
+        (bits & 4 ? d : -d) / (2 * span)
+      );
+  }
+  box(propX, width, height, depth);
+  box(rigX, rig.width, rig.height, rig.depth);
+  const origin = result.bounds.pivot.map((v, i) => v - [propX, floor, 0][i] / unit);
+  return {
+    span, points, origin, floor: floor / span, cells: span / unit, center: [-rigX, -floor, 0],
+    shadow: [(result.dims[0] / 2 - origin[0]) * unit / span,
+      (result.dims[2] / 2 - origin[2]) * unit / span, span / (result.resolution * unit)],
+    feet: [rigX / span, 0, span],
+  };
+}
+
 export function viewer(canvas, source, onError) {
   const gl = canvas.getContext('webgl2', {
     antialias: true,
@@ -225,7 +256,8 @@ export function viewer(canvas, source, onError) {
   if (!gl) throw Error('Enable WebGL 2 to use the 3D preview.');
   // Orthographic cards can be displayed at a common pixels-per-meter scale.
   // The interactive item and Standard comparison keep their original camera.
-  const perspective = source.thumbnail ? 0 : 0.26;
+  let perspective = source.thumbnail ? 0 : 0.26;
+  let reference, rigObjects, originalCamera, pair, referenceSpace;
   let pixelsPerMeter = 0;
   let disposed = false,
     frame = 0,
@@ -238,8 +270,7 @@ export function viewer(canvas, source, onError) {
   const plane = program(gl, planeVertex, planeFragment);
   const center = source.min.map((n, i) => (n + source.max[i]) / 2);
   const span = source.span;
-  const objects = [],
-    bind = (target, data) => {
+  const bind = (target, data) => {
       const b = gl.createBuffer();
       gl.bindBuffer(target, b);
       gl.bufferData(target, data, gl.STATIC_DRAW);
@@ -261,42 +292,47 @@ export function viewer(canvas, source, onError) {
     return t;
   }
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  const maps = new Map();
-  for (const part of source.parts) {
-    const vao = gl.createVertexArray(),
-      mat = source.materials[part.material];
-    gl.bindVertexArray(vao);
-    bind(gl.ARRAY_BUFFER, part.pos);
-    attribute(0, 3);
-    bind(gl.ARRAY_BUFFER, part.nrm);
-    attribute(1, 3);
-    bind(gl.ARRAY_BUFFER, part.uv);
-    attribute(2, 2);
-    bind(gl.ELEMENT_ARRAY_BUFFER, part.idx);
-    const key = mat.texture + ':' + (mat.smooth || mat.sharp) + ':' + mat.wrap;
-    if (!maps.has(key)) {
-      const tex = texture(gl.TEXTURE_2D, mat.smooth || mat.sharp, mat.wrap);
-      const img = source.textures[mat.texture] || {
-        width: 1,
-        height: 1,
-        data: Uint8Array.of(255, 255, 255, 255),
-      };
-      gl.texImage2D(
-        gl.TEXTURE_2D,
-        0,
-        gl.RGBA,
-        img.width,
-        img.height,
-        0,
-        gl.RGBA,
-        gl.UNSIGNED_BYTE,
-        img.data
-      );
-      maps.set(key, tex);
+  function upload(source) {
+    const objects = [], maps = new Map();
+    for (const part of source.parts) {
+      const vao = gl.createVertexArray(),
+        mat = source.materials[part.material];
+      gl.bindVertexArray(vao);
+      bind(gl.ARRAY_BUFFER, part.pos);
+      attribute(0, 3);
+      bind(gl.ARRAY_BUFFER, part.nrm);
+      attribute(1, 3);
+      bind(gl.ARRAY_BUFFER, part.uv);
+      attribute(2, 2);
+      bind(gl.ELEMENT_ARRAY_BUFFER, part.idx);
+      const key = mat.texture + ':' + (mat.smooth || mat.sharp) + ':' + mat.wrap;
+      if (!maps.has(key)) {
+        const tex = texture(gl.TEXTURE_2D, mat.smooth || mat.sharp, mat.wrap);
+        const img = source.textures[mat.texture] || {
+          width: 1,
+          height: 1,
+          data: Uint8Array.of(255, 255, 255, 255),
+        };
+        if (img.data) gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGBA,
+          img.width,
+          img.height,
+          0,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          img.data
+        );
+        else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        maps.set(key, tex);
+      }
+      objects.push({ vao, mat, tex: maps.get(key), count: part.idx.length });
     }
-    objects.push({ vao, mat, tex: maps.get(key), count: part.idx.length });
+    objects.sort((a, b) => Number(b.mat.solid) - Number(a.mat.solid));
+    return objects;
   }
-  objects.sort((a, b) => Number(b.mat.solid) - Number(a.mat.solid));
+  const objects = upload(source);
   const shadow = texture(gl.TEXTURE_2D, true);
   function updateFootprint() {
     gl.bindTexture(gl.TEXTURE_2D, shadow);
@@ -344,7 +380,11 @@ export function viewer(canvas, source, onError) {
         }
       }
     }
-    const volume = new Uint8Array(w * h * d);
+    // The optional occlusion texture never controls geometry. On a small
+    // GPU or a huge sparse grid, keep every Part and skip only local AO.
+    const shade = result.resolution <= gl.getParameter(gl.MAX_3D_TEXTURE_SIZE)
+      && w * h * d <= 8 * 1024 * 1024;
+    const volume = new Uint8Array(shade ? w * h * d : 1);
     painted = new Float32Array(partCount * 10);
     opaque = 0;
     translucent = [];
@@ -354,11 +394,13 @@ export function viewer(canvas, source, onError) {
       if (a === 255) put(i, opaque++);
       else translucent.push(i);
     }
-    for (let i = 0; i < grid.length; ++i) if (grid[i]) volume[i] = styles[grid[i]].alpha;
+    if (shade)
+      for (let i = 0; i < grid.length; ++i)
+        if (grid[i]) volume[result.indices ? result.indices[i] : i] = styles[grid[i]].alpha;
     gl.bindBuffer(gl.ARRAY_BUFFER, instances);
     gl.bufferData(gl.ARRAY_BUFFER, painted, gl.DYNAMIC_DRAW);
     gl.bindTexture(gl.TEXTURE_3D, occupancy);
-    gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, w, h, d, 0, gl.RED, gl.UNSIGNED_BYTE, volume);
+    gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, shade ? w : 1, shade ? h : 1, shade ? d : 1, 0, gl.RED, gl.UNSIGNED_BYTE, volume);
     updateFootprint();
     request();
   }
@@ -372,7 +414,7 @@ export function viewer(canvas, source, onError) {
     painted[k + 8] = (rgb & 255) / 255;
     painted[k + 9] = alpha / 255;
   }
-  function drawModel() {
+  function drawModel(objects, center, span) {
     const u = model.loc;
     gl.uniform3fv(u.center, center);
     gl.uniform1f(u.span, span);
@@ -414,7 +456,8 @@ export function viewer(canvas, source, onError) {
     gl.cullFace(gl.BACK);
     gl.bindTexture(gl.TEXTURE_3D, occupancy);
     gl.uniform3fv(block.loc.dims, dims);
-    gl.uniform1f(block.loc.cells, resolution);
+    gl.uniform3fv(block.loc.gridOrigin, pair ? pair.origin : dims.map((n) => n / 2));
+    gl.uniform1f(block.loc.cells, pair ? pair.cells : resolution);
     gl.uniform1i(block.loc.seams, seams);
     if (translucent.length) {
       const depth = (i) =>
@@ -431,8 +474,8 @@ export function viewer(canvas, source, onError) {
 
   let yaw, pitch, zoom;
   function reset() {
-    yaw = source.az;
-    pitch = clamp(source.el, -55, 62);
+    yaw = reference ? 0 : source.az;
+    pitch = reference ? 6 : clamp(source.el, -55, 62);
     zoom = 1;
     request();
   }
@@ -468,6 +511,8 @@ export function viewer(canvas, source, onError) {
     const split = mode === 'compare' && result,
       w = split ? Math.floor(width / 2) : width;
     const aspect = w / height;
+    pair = reference && result ? referenceFrame(result, studs / result.resolution, reference) : null;
+    const corners = pair ? pair.points : points;
     const sa = Math.sin(yaw * rad),
       ca = Math.cos(yaw * rad),
       se = Math.sin(pitch * rad),
@@ -478,10 +523,10 @@ export function viewer(canvas, source, onError) {
       right = -Infinity,
       top = -Infinity,
       bottom = Infinity;
-    for (let i = 0; i < points.length; i += 3) {
-      const a = points[i],
-        b = points[i + 1],
-        c = points[i + 2];
+    for (let i = 0; i < corners.length; i += 3) {
+      const a = corners[i],
+        b = corners[i + 1],
+        c = corners[i + 2];
       const depth = 1 - (eye[0] * a + eye[1] * b + eye[2] * c) * perspective;
       const x = (ca * a - sa * c) / depth,
         y = (-sa * se * a + ce * b - ca * se * c) / depth;
@@ -490,9 +535,11 @@ export function viewer(canvas, source, onError) {
       top = Math.max(top, y);
       bottom = Math.min(bottom, y);
     }
-    const factor =
-      zoom *
-      Math.min(1.62 / Math.max(0.05, top - bottom), (1.72 * aspect) / Math.max(0.05, right - left));
+    // Reserve the visible control strips without changing either subject.
+    const [marginTop, marginBottom] = pair && referenceSpace ? referenceSpace() : [0, 0];
+    const fitHeight = pair ? 1.9 * (1 - marginTop - marginBottom) : 1.62;
+    const factor = zoom *
+      Math.min(fitHeight / Math.max(0.05, top - bottom), (1.72 * aspect) / Math.max(0.05, right - left));
     if (source.thumbnail && result)
       pixelsPerMeter = (factor * height) / (2 * result.resolution * result.pitch);
     function use(p) {
@@ -500,7 +547,8 @@ export function viewer(canvas, source, onError) {
       gl.uniformMatrix3fv(p.loc.camera, false, cam);
       gl.uniform1f(p.loc.perspective, perspective);
       gl.uniform2f(p.loc.scale, factor / aspect, factor);
-      gl.uniform2f(p.loc.offset, (left + right) / 2, (top + bottom) / 2);
+      gl.uniform2f(p.loc.offset, (left + right) / 2,
+        (top + bottom) / 2 + (marginTop - marginBottom) / factor);
     }
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -513,11 +561,14 @@ export function viewer(canvas, source, onError) {
         gl.disable(gl.CULL_FACE);
         gl.bindVertexArray(null);
         use(plane);
-        const y = result
+        const y = pair ? pair.floor : result
           ? (result.bounds.min[1] - result.dims[1] / 2) / result.resolution
           : (source.min[1] - center[1]) / span;
-        const tick = 10 ** Math.floor(Math.log10(studs / 6));
-        const spacing = (([1, 2, 5, 10].find((t) => t * tick >= studs / 8) || 10) * tick) / studs;
+        const size = pair ? pair.span : studs;
+        const tick = 10 ** Math.floor(Math.log10(size / 6));
+        const spacing = (([1, 2, 5, 10].find((t) => t * tick >= size / 8) || 10) * tick) / size;
+        gl.uniform3fv(plane.loc.shadowMap, pair ? pair.shadow : [0, 0, 1]);
+        gl.uniform3fv(plane.loc.feet, pair ? pair.feet : [0, 0, 0]);
         gl.uniform1f(plane.loc.spacing, spacing);
         gl.uniform1f(plane.loc.bottom, y - 0.001);
         gl.uniform3fv(plane.loc.ink, [0.12, 0.1, 0.09]);
@@ -527,8 +578,12 @@ export function viewer(canvas, source, onError) {
       gl.enable(gl.DEPTH_TEST);
       if (!result || mode === 'original' || (split && i === 0)) {
         use(model);
-        drawModel();
+        drawModel(objects, center, span);
       } else {
+        if (pair) {
+          use(model);
+          drawModel(rigObjects, pair.center, pair.span);
+        }
         use(block);
         drawBlocks(eye);
       }
@@ -608,6 +663,22 @@ export function viewer(canvas, source, onError) {
   reset();
   return {
     setResult,
+    setReference(rig, insets) {
+      if (disposed || !source.blocksOnly || source.thumbnail || rig === reference) return;
+      referenceSpace = insets;
+      if (rig) {
+        rigObjects ??= upload(rig);
+        originalCamera = { yaw, pitch, zoom };
+        reference = rig;
+        perspective = 0;
+        reset();
+      } else if (reference) {
+        reference = null;
+        perspective = 0.26;
+        ({ yaw, pitch, zoom } = originalCamera);
+        request();
+      }
+    },
     // The card queue copies this frame to an ordinary, bounded 2D bitmap.
     thumbnail(next, orientation) {
       if (!source.thumbnail) throw Error('Only the shared catalog renderer can draw cards.');

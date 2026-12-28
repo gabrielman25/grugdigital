@@ -10,6 +10,7 @@ import {
   cellStuds,
   studsPerMeter,
   densityLabel,
+  densityValue,
   decimal,
 } from './world.js';
 
@@ -20,6 +21,7 @@ const defaults = {
   solid: true,
   collision: false,
   compare: false,
+  r6: false,
 };
 const palettes = [8, 16, 32, 64, 0];
 const fields = {
@@ -27,6 +29,7 @@ const fields = {
   limit: 'colors',
   scale: 'scale',
   compare: 'compare',
+  r6: 'r6',
   solid: 'shell',
   collision: 'collision',
 };
@@ -47,13 +50,15 @@ export function readSettings(url) {
       : defaults[key];
   }
   const limit = number('limit', 0, 64, true);
+  const density = number('density', MIN_DENSITY, MAX_DENSITY);
   return {
-    density: number('density', MIN_DENSITY, MAX_DENSITY, true),
+    density: density === decimal(density) ? densityValue(density) : DEFAULT_DENSITY,
     limit: palettes.includes(limit) ? limit : defaults.limit,
     scale: number('scale', MIN_SCALE, MAX_SCALE, true),
     solid: p.get('shell') !== '1',
     collision: p.get('collision') === '1',
     compare: p.get('compare') === '1',
+    r6: p.get('r6') === '1',
   };
 }
 
@@ -61,7 +66,7 @@ export function writeSettings(url, options) {
   url.searchParams.delete('cells');
   url.searchParams.delete('studs');
   for (const [name, key] of Object.entries(fields)) {
-    const v = options[name];
+    const v = options[name] ?? defaults[name];
     if (v === defaults[name]) url.searchParams.delete(key);
     else url.searchParams.set(key, typeof v === 'boolean' ? '1' : String(v));
   }
@@ -125,9 +130,9 @@ export function activate(app, tools, goStandard, remember) {
   const grid = cards(app, get);
   function tell() {
     tools.querySelector('b').textContent = densityLabel(options.density);
-    tools.querySelector('b').dataset.short = options.density + '/m';
+    tools.querySelector('b').dataset.short = decimal(options.density) + '/m';
     const details =
-      options.density +
+      decimal(options.density) +
       ' cells per meter, ' +
       decimal(cellStuds(options.density, options.scale)) +
       ' studs per cell, ' +
@@ -199,14 +204,17 @@ export function activate(app, tools, goStandard, remember) {
     const d = show(
       'Roblox settings',
       `
-      <p class="mx-explain">One grid for all models. A tree uses more cells than a chest. Changing detail keeps their relative sizes.</p>
+      <p class="mx-explain">Resolution sets detail for all models. World scale changes their size together. The R6 player always stays the same size.</p>
       <form class="mx-form">
         <label class="mx-line" for="mx-res">Resolution <output for="mx-res"></output></label>
-        <input id="mx-res" type="range" min="${MIN_DENSITY}" max="${MAX_DENSITY}" value="${options.density}">
-        <div class="mx-choices" role="group" aria-label="Cells per meter">${[4, DEFAULT_DENSITY, 20, 40].map((v) => `<button type="button" data-mx-cells="${v}">${v}/m</button>`).join('')}</div>
+        <input id="mx-res" type="range" min="${MIN_DENSITY}" max="${MAX_DENSITY}" step="0.01" value="${decimal(options.density)}">
+        <div class="mx-choices" role="group" aria-label="Cells per meter">${[5, 10, decimal(DEFAULT_DENSITY), 40].map((v) => `<button type="button" data-mx-cells="${v}">${v === decimal(DEFAULT_DENSITY) ? 'Default' : v + '/m'}</button>`).join('')}</div>
         <p class="mx-hint">Use fewer cells per meter for large trees or more for tiny props. Downloads allow up to 12,000 Parts.</p>
         <label class="mx-line">World scale <span><input id="mx-size" type="number" min="${MIN_SCALE}" max="${MAX_SCALE}" step="1" inputmode="numeric" required value="${options.scale}"> %</span></label>
+        <input id="mx-scale" aria-label="World scale in percent" type="range" min="${MIN_SCALE}" max="${MAX_SCALE}" step="1" value="${options.scale}">
         <p class="mx-hint mx-pitch" aria-live="polite"></p>
+        <label class="mx-line" for="mx-r6">R6 size reference <input type="checkbox" id="mx-r6"></label>
+        <p class="mx-hint">Ben stands beside your model in the preview only. His neck is 4 studs above the ground.</p>
         <label class="mx-line" for="mx-compare">Compare catalog sizes <input type="checkbox" id="mx-compare"></label>
         <p class="mx-hint">Use the same zoom for visible cards. This only changes the camera.</p>
         <label class="mx-line">Palette <select id="mx-colors">${palettes.map((v) => `<option value="${v}">${v ? v + ' colors' : 'Exact colors'}</option>`).join('')}</select></label>
@@ -224,20 +232,27 @@ export function activate(app, tools, goStandard, remember) {
     const q = (s) => d.querySelector(s),
       range = q('#mx-res'),
       size = q('#mx-size'),
+      scale = q('#mx-scale'),
       palette = q('#mx-colors'),
       fill = q('#mx-fill'),
       collision = q('#mx-collision'),
       compare = q('#mx-compare');
     compare.checked = options.compare;
+    q('#mx-r6').checked = options.r6;
     palette.value = String(options.limit);
     collision.checked = options.collision;
     fill.value = options.solid ? 'auto' : 'shell';
     const choices = Array.from(d.querySelectorAll('[data-mx-cells]'));
-    function sync() {
-      const n = +range.value;
-      q('output').textContent = n + (n === 1 ? ' cell per meter' : ' cells per meter');
+    function sync(event) {
+      if (event?.target === scale) size.value = scale.value;
+      const n = densityValue(+range.value);
+      q('output').textContent = decimal(n) + (n === 1 ? ' cell per meter' : ' cells per meter');
       range.setAttribute('aria-valuetext', q('output').textContent);
       const valid = size.validity.valid;
+      if (valid) {
+        scale.value = size.value;
+        scale.setAttribute('aria-valuetext', size.value + '%');
+      }
       q('.mx-pitch').textContent = valid
         ? '1 m = ' +
           decimal(studsPerMeter(+size.value)) +
@@ -260,12 +275,13 @@ export function activate(app, tools, goStandard, remember) {
       e.preventDefault();
       if (!size.reportValidity()) return;
       apply({
-        density: +range.value,
+        density: densityValue(+range.value),
         limit: +palette.value,
         scale: +size.value,
         solid: fill.value === 'auto',
         collision: collision.checked,
         compare: compare.checked,
+        r6: q('#mx-r6').checked,
       });
       d.close();
     };

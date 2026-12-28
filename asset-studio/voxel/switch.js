@@ -105,9 +105,11 @@ const skin = `
 @container(min-width:761px) and (max-width:810px){
   .gs.mx-on .mx-tools{padding-inline:6px}
 }
-@container(max-width:356px){
+@container(max-width:1120px){
   .gs.mx-on .mx-tools b{font-size:0}
   .gs.mx-on .mx-tools b::after{font-size:12px;content:attr(data-short)}
+}
+@container(max-width:356px){
   .gs.mx-on .bar .logo{width:24px;height:24px}
   .gs.mx-on .bar>.wrap{padding-inline:6px;column-gap:3px}
   .gs.mx-on .mx-switch button,.gs.mx-on .mx-tools{padding-inline:6px;font-size:12px}
@@ -185,6 +187,7 @@ export function install(app, eager) {
       'density',
       'scale',
       'compare',
+      'r6',
     ])
       url.searchParams.delete(name);
     return url;

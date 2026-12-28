@@ -1,3 +1,4 @@
+import { sparseCells, MAX_OCCUPIED, GridBudget } from './sparse.js';
 import { MIN_RESOLUTION, MAX_RESOLUTION, greedy, reduceColors, boundsOf, RECORD } from './blocks.js';
 import { worldGrid } from './world.js';
 import { sampler } from './texture.js';
@@ -167,7 +168,8 @@ function crossSections(g, a, b, c, dims, limits) {
     const left = Math.max(0, Math.ceil(Math.min(x0, x1) - dx));
     const right = Math.min(dims[0], Math.ceil(Math.max(x0, x1) - dx));
     for (let i = left; i < right; i++) {
-      if (++limits.hits > 4000000)
+      if (++limits.hits > 400000 && limits.sparse) throw new GridBudget();
+      if (limits.hits > 4000000)
         throw Error('Too many internal surfaces. Use Shell or lower the resolution.');
       const col = i + j * dims[0],
         z = z0 + ((z1 - z0) * (i + dx - x0)) / (x1 - x0);
@@ -206,7 +208,8 @@ function rasterTriangle(p, i, g, state) {
   slabs([a, b, c], x, dims[x], false, (u, row) => {
     slabs(row, y, dims[y], false, (v, column) => {
       slabs(column, z, dims[z], n[z] * g.volume > 0, (w, face) => {
-        if (++limits.tests > 10000000) throw Error('Too many overlapping faces. Try fewer cells.');
+        if (++limits.tests > 1500000 && limits.sparse) throw new GridBudget();
+        if (limits.tests > 10000000) throw Error('Too many overlapping faces. Try fewer cells.');
         // Area-weighted centroid of the intersection polygon. Its barycentric
         // coordinates always sample this face, never a neighboring atlas island.
         const o = face[0];
@@ -248,7 +251,8 @@ function rasterTriangle(p, i, g, state) {
             g.material = p.material;
           }
         }
-        const at = u * step[x] + v * step[y] + w * step[z];
+        const key = u * step[x] + v * step[y] + w * step[z];
+        const at = state.sparse ? state.sparse.at(key) : key;
         const dx = px - u - 0.5,
           dy = py - v - 0.5,
           dz = a[z] + B * ab[z] + C * ac[z] - w - 0.5;
@@ -288,7 +292,16 @@ export function raster(source, resolution, solid = true, progress = () => {}) {
 // Roblox Mode has a density in source meters. Standard's opt-in converter
 // continues to use the manually chosen number of cells on the longest edge.
 export function rasterWorld(source, density, solid = true, progress = () => {}) {
-  return sample(source, worldGrid(source, density), solid, progress);
+  const layout = worldGrid(source, density);
+  try {
+    return sample(source, layout, solid, progress);
+  } catch (e) {
+    if (!(e instanceof GridBudget) || !layout.sparse) throw e;
+    // Never return a partial object. Rebuild a complete, clearly labeled
+    // preview using the original dense budget and keep export disabled.
+    progress('Grid limit · measuring a coarser preview');
+    return sample(source, worldGrid(source, density, true), solid, progress);
+  }
 }
 
 function sample(source, layout, solid, progress) {
@@ -304,7 +317,8 @@ function sample(source, layout, solid, progress) {
       return { ...p, pos, mat, sample: sampler(mat, source.textures) };
     });
   const step = [1, dims[0], dims[0] * dims[1]],
-    len = step[2] * dims[2];
+    sparse = layout.sparse ? sparseCells() : null,
+    len = sparse ? MAX_OCCUPIED : step[2] * dims[2];
   const colors = new Uint32Array(len),
     materials = new Uint16Array(len);
   const state = {
@@ -314,7 +328,8 @@ function sample(source, layout, solid, progress) {
     materials,
     solid,
     scores: new Float32Array(len),
-    limits: { hits: 0, tests: 0 },
+    sparse,
+    limits: { hits: 0, tests: 0, sparse: !!sparse },
   };
   progress('Checking edges');
   const { parent, groups } = topology(parts, resolution >= 128);
@@ -346,7 +361,8 @@ function sample(source, layout, solid, progress) {
         const first = Math.max(0, Math.ceil(hits[n] - 0.5)),
           end = Math.min(dims[2], Math.ceil(hits[n + 1] - 0.5));
         for (let z = first; z < end; z++) {
-          const i = col + z * step[2];
+          const key = col + z * step[2];
+          const i = sparse ? sparse.at(key) : key;
           if (!colors[i]) {
             colors[i] = g.color;
             materials[i] = g.material;
@@ -356,7 +372,8 @@ function sample(source, layout, solid, progress) {
       }
     }
   }
-  return { colors, materials, ...layout, origin, closed, open, interior, solid };
+  const cells = sparse ? sparse.ordered(colors, materials) : { colors, materials };
+  return { ...cells, ...layout, origin, closed, open, interior, solid };
 }
 
 export function merge(raw, limit, keepGrid = false) {
@@ -364,7 +381,7 @@ export function merge(raw, limit, keepGrid = false) {
   const { colors, materials, ...info } = raw;
   const { grid, ...palette } = reduceColors(colors, materials, limit);
   if (!palette.count) throw Error('No visible cells. Try a higher resolution or a different model.');
-  const parts = greedy(grid, raw.dims),
+  const parts = greedy(grid, raw.dims, raw.indices),
     bounds = boundsOf(parts);
   return {
     ...info,

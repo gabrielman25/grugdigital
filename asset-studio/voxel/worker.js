@@ -14,7 +14,11 @@ function measureLower(resolution, solid, limit) {
     return { density: result.density, partCount: result.partCount };
   let n = shared ? result.density : resolution;
   while (n > min) {
-    n = Math.max(min, Math.round(n / 2));
+    // Start oversized models at the previous shared 10/m preset. An
+    // alternative is always baked and counted before offering it.
+    n = shared && result.partCount > MAX_PARTS && n > 10
+      ? 10
+      : Math.max(min, Math.round(n / 2));
     const sample = (shared ? rasterWorld : raster)(model, n, solid);
     const { partCount } = merge(sample, limit);
     if (partCount < result.partCount && partCount <= MAX_PARTS) {
@@ -57,12 +61,13 @@ self.onmessage = ({ data }) => {
       (density != null
         ? r.requestedDensity === density
         : r.density == null && r.resolution === resolution);
-    if (!matches(raw))
-      raw = matches(lower)
-        ? lower
-        : density != null
-          ? rasterWorld(model, density, solid, progress)
-          : raster(model, resolution, solid, progress);
+    if (!matches(raw)) {
+      raw = matches(lower) ? lower : null;
+      lower = null;
+      raw ??= density != null
+        ? rasterWorld(model, density, solid, progress)
+        : raster(model, resolution, solid, progress);
+    }
     lower = null;
     progress('Merging matching blocks');
     result = merge(raw, limit, true);

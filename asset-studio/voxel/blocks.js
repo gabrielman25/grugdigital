@@ -1,3 +1,5 @@
+import { lookup } from './sparse.js';
+
 // The grid is X-fastest. 0 is always air. A positive ID means one exact
 // (source material, sRGB, opacity) tuple, shared by preview and RBXMX.
 export const MIN_RESOLUTION = 8,
@@ -17,13 +19,19 @@ const orders = [
   [2, 1, 0],
 ];
 
-export function greedy(grid, dims) {
+export function greedy(grid, dims, indices) {
   const [w, h, d] = dims,
     step = [1, w, w * h];
-  if (grid.length !== w * h * d) throw Error('Invalid grid length');
+  if (grid.length !== (indices ? indices.length : w * h * d)) throw Error('Invalid grid length');
+  const locate = indices ? lookup(indices).at : (key) => key;
   // Grow in three dimensions. Every new slab must match in its entirety.
   // Clearing a claimed cell makes it impossible for later Parts to overlap.
   const remaining = new Uint32Array(grid.length);
+  // All six passes reuse one fixed buffer. At most one Part per
+  // occupied cell is possible, even on a fine, highly fragmented canopy.
+  let count = indices ? grid.length : 0;
+  if (!indices) for (let i = 0; i < grid.length; ++i) if (grid[i]) ++count;
+  const out = new Uint32Array(count * RECORD);
   let best = null;
   for (const [a, b, c] of orders) {
     remaining.set(grid);
@@ -32,26 +40,27 @@ export function greedy(grid, dims) {
       sc = step[c],
       size = [1, 1, 1],
       origin = [0, 0, 0];
-    const out = [];
+    let end = 0;
     for (let i = 0; i < remaining.length; ++i) {
       const style = remaining[i];
       if (!style) continue;
-      origin[0] = i % w;
-      origin[1] = Math.floor(i / w) % h;
-      origin[2] = Math.floor(i / (w * h));
+      const base = indices ? indices[i] : i;
+      origin[0] = base % w;
+      origin[1] = Math.floor(base / w) % h;
+      origin[2] = Math.floor(base / (w * h));
       let A = 1,
         B = 1,
         C = 1;
-      while (origin[a] + A < dims[a] && remaining[i + A * sa] === style) ++A;
+      while (origin[a] + A < dims[a] && remaining[locate(base + A * sa)] === style) ++A;
       rows: while (origin[b] + B < dims[b]) {
-        const j = i + B * sb;
-        for (let x = 0; x < A; ++x) if (remaining[j + x * sa] !== style) break rows;
+        const j = base + B * sb;
+        for (let x = 0; x < A; ++x) if (remaining[locate(j + x * sa)] !== style) break rows;
         ++B;
       }
       planes: while (origin[c] + C < dims[c]) {
         for (let y = 0; y < B; ++y) {
-          const j = i + C * sc + y * sb;
-          for (let x = 0; x < A; ++x) if (remaining[j + x * sa] !== style) break planes;
+          const j = base + C * sc + y * sb;
+          for (let x = 0; x < A; ++x) if (remaining[locate(j + x * sa)] !== style) break planes;
         }
         ++C;
       }
@@ -60,13 +69,19 @@ export function greedy(grid, dims) {
       size[c] = C;
       for (let z = 0; z < C; ++z)
         for (let y = 0; y < B; ++y) {
-          const j = i + z * sc + y * sb;
-          for (let x = 0; x < A; ++x) remaining[j + x * sa] = 0;
+          const j = base + z * sc + y * sb;
+          for (let x = 0; x < A; ++x) remaining[locate(j + x * sa)] = 0;
         }
-      out.push(origin[0], origin[1], origin[2], size[0], size[1], size[2], style);
-      if (best && out.length >= best.length) break;
+      out[end++] = origin[0];
+      out[end++] = origin[1];
+      out[end++] = origin[2];
+      out[end++] = size[0];
+      out[end++] = size[1];
+      out[end++] = size[2];
+      out[end++] = style;
+      if (best && end >= best.length) break;
     }
-    if (!best || out.length < best.length) best = new Uint32Array(out);
+    if (!best || end < best.length) best = out.slice(0, end);
     if (best.length <= RECORD) break;
   }
   return best;

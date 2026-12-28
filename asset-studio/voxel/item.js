@@ -30,6 +30,10 @@ export function mountItem(app, view, options) {
       <button class="mx-meter" aria-haspopup="dialog"><strong></strong><span></span></button>
       <button class="mx-lower" hidden></button>
     </div>
+    <div class="mx-reference" hidden>
+      <button class="mx-r6" type="button" aria-pressed="false" title="Compare with Ben, a standard R6 player. Preview only.">R6 size <i aria-hidden="true"></i></button>
+      <span role="status"></span>
+    </div>
     <button class="mx-reset" aria-label="Reset 3D view" title="Reset 3D view">${app.iconOf('arrow_counterclockwise') || 'Reset'}</button>`;
   const backdrop = document.createElement('canvas');
   backdrop.className = 'mx-draft';
@@ -52,6 +56,9 @@ export function mountItem(app, view, options) {
     license = query('.mx-license'),
     meter = query('.mx-meter'),
     lower = query('.mx-lower'),
+    reference = query('.mx-reference'),
+    toggle = query('.mx-r6'),
+    referenceNote = query('.mx-reference span'),
     retry = caption.querySelector('button');
   view.classList.add('mx-view');
   acts.classList.add('mx-acts');
@@ -130,7 +137,51 @@ export function mountItem(app, view, options) {
     status.classList.toggle('mx-warn', warn);
     status.textContent = text;
   }
+  // Ben is a separate draw call. He never enters the generator, voxel
+  // worker, Part count, export payload or the Studio's license decisions.
+  let referenceState = false;
+  toggle.onclick = () => {
+    const cfg = options.get();
+    options.apply({ ...cfg, r6: !cfg.r6 });
+  };
+  function syncReference() {
+    const on = options.get().r6;
+    reference.hidden = busy || failed || !result;
+    toggle.disabled = saving;
+    if (reference.hidden || !preview || referenceState === on) return;
+    referenceState = on;
+    toggle.setAttribute('aria-pressed', String(on));
+    if (!on) {
+      preview.setReference(null);
+      referenceNote.textContent = '';
+      delete stage.dataset.r6;
+      return;
+    }
+    const renderer = preview;
+    referenceNote.textContent = 'Loading Ben…';
+    import('./r6.js')
+      .then((m) => m.referenceRig())
+      .then((rig) => {
+        if (!live() || renderer !== preview || !options.get().r6) return;
+        preview.setReference(rig, () => {
+          const rect = canvas.getBoundingClientRect();
+          const reserve = (px) => Math.max(0, Math.min(0.38, (px + 6) / rect.height));
+          return [
+            reserve(stats.getBoundingClientRect().bottom - rect.top),
+            reserve(rect.bottom - reference.getBoundingClientRect().top),
+          ];
+        });
+        referenceNote.textContent = 'Ben · preview only';
+        stage.dataset.r6 = 'ready';
+      })
+      .catch(() => {
+        if (!live() || renderer !== preview || !options.get().r6) return;
+        options.apply({ ...options.get(), r6: false });
+        referenceNote.textContent = 'Ben unavailable. Try again.';
+      });
+  }
   function controlsState() {
+    syncReference();
     const locked = tier === null && !busy && !failed;
     const tooLarge = !!(result && !locked && !busy && (result.partCount > MAX_PARTS || result.limited));
     download.hidden = (!failed && locked) || tooLarge;
@@ -159,10 +210,12 @@ export function mountItem(app, view, options) {
     const warnings = [];
     if (result.limited)
       warnings.push(
-        'Grid limit. Preview at ' + densityLabel(result.density) + '. Choose a coarser grid to download.'
+        'Grid limit. Preview at ' + densityLabel(result.density) + '. Choose fewer cells to download.'
       );
     if (result.partCount > MAX_PARTS)
-      warnings.push('Over 12,000 Parts. Lower the resolution to download.');
+      warnings.push(result.limited
+        ? 'Over 12,000 Parts.'
+        : 'Over 12,000 Parts. Choose a lower resolution to download.');
     else if (!result.limited && result.partCount > WARN_PARTS)
       warnings.push('Large model. Try fewer cells per meter for repeated props.');
     if (cfg.collision && unit < 0.05) warnings.push('Collision may extend beyond thin blocks.');
@@ -369,6 +422,7 @@ export function mountItem(app, view, options) {
     if (!preview)
       preview = blockViewer(canvas, (message) => {
         preview = null;
+        referenceState = false;
         fail(message);
       });
     canvas.hidden = false;
@@ -419,6 +473,9 @@ export function mountItem(app, view, options) {
         if ('alternative' in data) {
           choice = data.alternative;
           controlsState();
+          // The measured suggestion arrives after the first frame. Refit
+          // the pair when it adds a row over a tall model on small screens.
+          if (choice && stage.dataset.r6 === 'ready') preview?.update('parts', false);
           return;
         }
         if (data.file) {

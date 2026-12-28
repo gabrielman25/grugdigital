@@ -876,3 +876,64 @@
     font-size: 11px;
   }
 }
+
+/* Keep the size reference in the preview, away from the export actions. */
+.mx-reference {
+  position: absolute;
+  z-index: 3;
+  left: 14px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  max-width: calc(100% - 28px);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 24px;
+  box-shadow: 0 2px 7px #17100b12;
+}
+.mx-r6 {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  background: var(--card);
+  border: 0;
+  border-radius: 25px;
+  cursor: pointer;
+  padding: 0 13px;
+  font-size: 14px;
+  font-weight: 750;
+  white-space: nowrap;
+  min-height: 42px;
+}
+.mx-r6 i {
+  display: block;
+  width: 28px;
+  height: 18px;
+  border-radius: 10px;
+  background: var(--mut);
+}
+.mx-r6 i::after {
+  content: "";
+  display: block;
+  background: var(--card);
+  margin: 3px;
+  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+}
+.mx-r6[aria-pressed=true] { background: var(--lime); color: var(--ink); }
+.mx-r6[aria-pressed=true] i { background: var(--ink); }
+.mx-r6[aria-pressed=true] i::after { background: var(--lime); margin-left: 13px; }
+.mx-reference span { font-size: 13px; font-weight: 600; padding-right: 13px; }
+.mx-reference span:empty { display: none; }
+.mx-on .view:has(.moves:not([hidden])) .mx-reference { bottom: 68px; }
+@container (max-width:760px) or (max-height:600px) {
+  .mx-reference { left: 10px; bottom: 10px; gap: 6px; }
+  .mx-r6 { font-size: 13px; padding: 0 11px; min-height: 38px; }
+  .mx-reference span { font-size: 12px; padding-right: 11px; }
+  .person .mx-reference span { display: none; }
+}
