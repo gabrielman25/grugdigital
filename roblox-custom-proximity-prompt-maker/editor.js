@@ -992,7 +992,7 @@ async function openLocal(file) {
     const parsed=await readStyle(file);
     apply(parsed);
     diagnostic('fileError');
-    GRUG.said('Opened',{at:$('restore'),bad:false});
+    textFeedback('Opened',{at:$('restore'),bad:false});
   } catch (_) {
     diagnostic('fileError','Choose a renderer .rbxmx exported by this maker. Your style is unchanged.');
   }
@@ -1011,7 +1011,7 @@ $('downloadSample').addEventListener('click',()=>saveModel(true));
 $('sampleGuide').addEventListener('click',()=>saveModel(true));
 $('downloadCode').addEventListener('click',()=>{
   GRUG.download('GrugPromptRenderer.client.luau',renderSource(),'text/plain;charset=utf-8');
-  GRUG.said('Exported',{at:$('downloadCode')});
+  textFeedback('Exported',{at:$('downloadCode')});
 });
 $('copy').addEventListener('click',async()=>{
   diagnostic('copyError');
@@ -1021,7 +1021,7 @@ $('copy').addEventListener('click',async()=>{
     $('source').select();
     try {copied=document.execCommand('copy')} catch (_) {}
   }
-  if(copied) GRUG.said('Copied',{at:$('copy')});
+  if(copied) textFeedback('Copied',{at:$('copy')});
   else diagnostic('copyError','Copy the selected text using your browser’s Copy command.');
 });
 $('credits').addEventListener('toggle',()=>{
@@ -1055,10 +1055,14 @@ $('keyChoice').addEventListener('change',event=>{
   if(sample.device!=='touch') sample[sample.device]=event.target.value;
   renderDemo();
 });
-for(const key of ['object','action']) $(key+'Field').addEventListener('input',event=>{
-  sample[key]=event.target.value;
+function sampleWords(){
+  const prefix=$('actionEmoji').value,action=$('actionField').value;
+  sample.action=prefix+(prefix&&action?' ':'')+action;
+  sample.object=$('objectField').value;
   renderDemo();
-});
+}
+for(const key of ['object','action']) $(key+'Field').addEventListener('input',sampleWords);
+$('actionEmoji').addEventListener('change',sampleWords);
 
 demo.addEventListener('contextmenu',event=>event.preventDefault());
 demo.addEventListener('pointerdown',event=>{
@@ -1124,5 +1128,23 @@ deviceControls();
 render();
 settle(false);
 setVisible(true);
+
+
+// Report feedback at the action without replacing its children, keyboard focus or label.
+function textFeedback(message,{at,bad=false,hush=false}={}){
+ const host=at?.closest('dialog[open]')||document.body;
+ let status=host.querySelector('.maker-feedback');
+ if(!status){status=document.createElement('span');status.className='maker-feedback';status.setAttribute('role','status');host.append(status)}
+ status.textContent=message;
+ const b=at?.closest('button');
+ if(!b||hush)return;
+ if(!bad&&message.length<=12&&b.clientWidth>=message.length*6+6){
+   b.setAttribute('data-confirm',message);
+   clearTimeout(b._feedback);b._feedback=setTimeout(()=>b.removeAttribute('data-confirm'),1150);
+ }else if(bad){
+   const label=document.createElement('span');label.className='maker-error';label.textContent=message;
+   at.insertAdjacentElement('afterend',label);setTimeout(()=>label.remove(),4200);
+ }
+}
 
 })();

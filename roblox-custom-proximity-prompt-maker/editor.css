@@ -8,7 +8,6 @@ button{-webkit-tap-highlight-color:transparent}
 select.g-input{padding-right:1.8rem;text-overflow:ellipsis}
 button:disabled,select:disabled{cursor:default}
 [hidden]{display:none!important}
-i[data-g-icon] svg.g-icon{width:16px;height:16px;display:block}
 p,h2,h3{margin:0}
 .shell{width:min(calc(100% - 2.5rem),var(--g-col));margin:0 auto;padding:1.25rem 0 1rem}
 .top,.actions,.heading,.history,.stage-top,.stage-base,.between,.side,.hint,.warning,.guide-end{display:flex;align-items:center}
@@ -24,7 +23,6 @@ p,h2,h3{margin:0}
 .heading .g-h1{font-size:clamp(1.9rem,3.27vw,2.22rem);font-weight:850;line-height:1.08;text-wrap:balance}
 .history{gap:.04rem}
 .history .g-btn{padding-inline:.65rem}
-.history .g-btn--icon{width:2.36rem;min-height:2.36rem}
 #redo i{transform:scaleX(-1)}
 #reset{font-size:var(--g-fs-sm);margin-left:.15rem}
 #reset:hover,.actions .g-btn--ghost:hover{background:var(--g-press-bg)}
@@ -72,7 +70,6 @@ body:has(.rail-color:focus-within) #demo[data-state=idle] #progress{width:58%!im
 .editor{container-type:inline-size}
 .palette-heading{flex-wrap:wrap;gap:.24rem .5rem}
 .source-link{display:inline-flex;align-items:center;gap:.18rem;font-size:var(--g-fs-xs);font-weight:600;text-decoration:none}
-.source-link i[data-g-icon] svg.g-icon{height:.81rem;width:.81rem}
 .source-link:hover{text-decoration:underline}
 #sourceList{list-style:none;padding:0;margin:.35rem 0 0;font-size:var(--g-fs-sm)}
 #sourceList li{margin:.42rem 0;padding:0}
@@ -197,7 +194,7 @@ summary{font-size:var(--g-fs-sm);font-weight:700}
  .heading{gap:.45rem;margin:.72rem .26rem}
  .heading .g-h1{font-size:clamp(1.02rem,calc(8.65vw - .85rem),1.46rem)}
  #reset span{display:none}
- #reset,.history .g-btn--icon{width:2.15rem;min-width:2.15rem;margin:0;padding:0}
+ #reset{width:2.15rem;min-width:2.15rem;margin:0;padding:0}
  .workspace{gap:.6rem}
  .workspace .live{padding:.62rem}
  .workspace .demo-inputs,.workspace .editor{padding:.9rem}
@@ -225,7 +222,6 @@ summary{font-size:var(--g-fs-sm);font-weight:700}
  .actions .g-btn{padding-inline:.4rem;gap:.23rem;font-size:.85rem}
  .actions{gap:0}#export{padding-inline:.65rem}
  .device button{padding-inline:.26rem;font-size:.78rem;gap:.18rem}
- .device button i[data-g-icon] svg.g-icon{height:.78rem;width:.78rem}
  .palette-heading .g-h4{font-size:1rem}
  .source-link{font-size:.73rem}
  .input-grid{grid-template-columns:3.7rem minmax(0,1fr) 4.3rem;gap:.39rem}
@@ -323,7 +319,6 @@ summary{font-size:var(--g-fs-sm);font-weight:700}
  #motionEvents{grid-template-columns:repeat(3,minmax(0,1fr))}
  .reduce,#testEffect{font-size:.76rem;gap:.26rem}
  #testEffect{padding-inline:.62rem}
- .tabs i[data-g-icon]{display:none}
 }
 @media(max-height:785px) and (min-width:851px){
  #motion{gap:.54rem}
@@ -344,3 +339,37 @@ summary{font-size:var(--g-fs-sm);font-weight:700}
 @media(max-height:635px) and (max-width:850px){
  button,select,input{scroll-margin-block-start:.5rem}
 }
+
+/* Text controls. Preserve the dimensions of the Grug v3 shell at narrow widths. */
+body.g-root main details>summary{list-style:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2rem}
+body.g-root main details>summary::-webkit-details-marker{display:none}
+body.g-root .maker-feedback{clip-path:inset(50%);position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap}
+body.g-root [data-confirm]{position:relative;color:transparent!important}
+body.g-root [data-confirm]:after{position:absolute;inset:0;content:attr(data-confirm);display:grid;place-items:center;background:var(--g-lime,#9be338);color:#1f1a17;border-radius:inherit;font-size:.78rem;white-space:nowrap}
+body.g-root .maker-error{font-size:.82rem;line-height:1.4;color:var(--g-red,#a42a20)}
+body.g-root :is(.maker-word,.history .g-btn,#undo,#redo,#reset){width:auto!important;min-width:0!important;padding-inline:.58rem!important;white-space:nowrap;transform:none;line-height:1.16}
+body.g-root :is(#reset,.history .g-btn)>span:not([hidden]),body.g-root .top .actions .g-btn.g-btn--ghost>span:not([hidden]){display:inline!important}
+body.g-root .top .actions .g-btn.g-btn--ghost{width:auto!important;min-width:0!important}
+body.g-root .top .actions #setup.g-btn--ghost>span{display:inline!important}
+body.g-root .top .actions #setup span:is(.caps,.setupWord){display:inline-block!important}
+body.g-root .history{flex-shrink:0}
+body.g-root .heading{flex-wrap:wrap}
+body.g-root .emoji-select{font:inherit;color:inherit;max-width:100%;border:1px solid var(--g-line,#ccc);border-radius:.6rem;padding:.45rem .55rem;background:var(--g-surface,#fff)}
+body.g-root .emoji-field{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45rem;font-size:.85rem;margin-block:.5rem}
+body.g-root .emoji-field small{flex:1 0 100%;font-size:.76rem;color:var(--g-muted,#625b55);line-height:1.45}
+@media(max-width:700px){
+ body.g-root .top .actions{gap:.18rem!important;flex-wrap:wrap;justify-content:flex-end}
+ body.g-root .top .actions .g-btn{font-size:.8rem!important;padding-inline:.48rem!important;line-height:1.2}
+ body.g-root :is(.maker-word,.history .g-btn,#undo,#redo,#reset){font-size:.78rem!important;padding-inline:.44rem!important}
+ body.g-root .history{gap:.12rem}
+}
+@media(max-width:395px){body.g-root .top .actions .g-btn{padding-inline:.32rem!important;font-size:.74rem!important}}
+
+body.g-root .stage-top{flex-wrap:wrap;row-gap:.32rem}
+body.g-root .stage-top :is(.preview-actions button,.device button)>span{display:inline!important}
+body.g-root .stage-top .preview-actions{margin-left:auto}
+body.g-root .stage-top .device{flex:1 1 14rem;min-width:0}
+body.g-root .stage-top .device button:is([aria-pressed=true],[aria-pressed=false]){flex:1 1 auto;min-width:max-content;padding-inline:.36rem}
+body.g-root .preview-actions .g-btn{padding-inline:.45rem;width:auto}
+body.g-root #actionEmoji{font-size:.84rem}
+@media(max-width:625px){body.g-root .device button,body.g-root .preview-actions .g-btn{font-size:.8rem}}

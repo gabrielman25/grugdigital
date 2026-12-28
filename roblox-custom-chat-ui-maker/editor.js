@@ -601,9 +601,7 @@ function pauseMotion(){
   if(frame)cancelAnimationFrame(frame);
   frame=0;
   const button=$('playMotion');
-  button.children[0].hidden=false;
-  button.children[1].hidden=true;
-  button.children[2].textContent='Play';
+  button.firstElementChild.textContent='Play';
 }
 function refreshMotion(){
   const on=motionVisible();
@@ -682,9 +680,7 @@ function startMotion(next,resume=false){
   if(!resume||previous!==opening||elapsed>=total)elapsed=0;
   const origin=performance.now()-elapsed;
   const button=$('playMotion');
-  button.children[0].hidden=true;
-  button.children[1].hidden=false;
-  button.children[2].textContent='Pause';
+  button.firstElementChild.textContent='Pause';
   function tick(now){
     elapsed=clamp(now-origin,0,total);
     paintMotion();
@@ -895,7 +891,7 @@ function hookFiles(){
       $('source').focus();$('source').select();
       try{ok=document.execCommand('copy');}catch{}
     }
-    if(ok) GRUG.said('Copied',{at:$('copy')});
+    if(ok) textFeedback('Copied',{at:$('copy')});
     else{
       $('copyError').textContent='Copy the selected source with your keyboard or save the .luau file.';
       $('copyError').hidden=false;
@@ -913,7 +909,7 @@ function hookFiles(){
     }
     clearColorError();$('fileError').hidden=true;
     view='close';sample=0;$('typing').checked=false;phase='open';setPanel('window');update(loaded);if(loaded.motion)setPanel('motion');
-    GRUG.said('Opened',{at:$('open')});announce('Opened chat style.');
+    textFeedback('Opened',{at:$('open')});announce('Opened chat style.');
   };
 }
 makeControls();
@@ -925,5 +921,23 @@ GRUG.hydrate(document);
 GRUG.favicon('light');
 redraw();
 document.documentElement.dataset.ready='true';
+
+
+// Report feedback at the action without replacing its children, keyboard focus or label.
+function textFeedback(message,{at,bad=false,hush=false}={}){
+ const host=at?.closest('dialog[open]')||document.body;
+ let status=host.querySelector('.maker-feedback');
+ if(!status){status=document.createElement('span');status.className='maker-feedback';status.setAttribute('role','status');host.append(status)}
+ status.textContent=message;
+ const b=at?.closest('button');
+ if(!b||hush)return;
+ if(!bad&&message.length<=12&&b.clientWidth>=message.length*6+6){
+   b.setAttribute('data-confirm',message);
+   clearTimeout(b._feedback);b._feedback=setTimeout(()=>b.removeAttribute('data-confirm'),1150);
+ }else if(bad){
+   const label=document.createElement('span');label.className='maker-error';label.textContent=message;
+   at.insertAdjacentElement('afterend',label);setTimeout(()=>label.remove(),4200);
+ }
+}
 
 })();

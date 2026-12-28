@@ -8,13 +8,13 @@
 <meta name="theme-color" content="#EFEFEF">
 <meta name="robots" content="noindex">
 <title>Roblox Studio Dialogue Maker · Experimental · Grug Digital</title>
-<meta name="description" content="Write branching NPC dialogue for Roblox Studio. Frame optional cutscenes, position NPC and player speech, and try conversations in a live 3D preview.">
+<meta name="description" content="Write branching dialogue, stage cutscenes and build a waypoint patrol or a player follower. Test the NPC in 3D, then export it for Roblox Studio.">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://grugdigital.com/roblox-studio-dialogue-maker/">
 <meta property="og:site_name" content="Grug Digital">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Roblox Studio Dialogue Maker · Experimental">
-<meta property="og:description" content="Write branching NPC dialogue for Roblox Studio. Frame optional cutscenes, position NPC and player speech, and try conversations in a live 3D preview.">
+<meta property="og:description" content="Write branching dialogue, stage cutscenes and build a waypoint patrol or a player follower. Test the NPC in 3D, then export it for Roblox Studio.">
 <meta property="og:url" content="https://grugdigital.com/roblox-studio-dialogue-maker/">
 <meta property="og:image" content="https://grugdigital.com/roblox-studio-dialogue-maker/menu-preview.webp">
 <meta property="og:image:alt" content="Roblox Studio Dialogue Maker preview">
@@ -37,21 +37,21 @@
 <header class="top split">
   <a class="brand" href="/" aria-label="Grug Digital home"><span data-g-logo="lockup" aria-hidden="true"></span><span data-g-logo="tile" aria-hidden="true"></span></a>
   <div class="actions row">
-    <button id="open" class="g-btn g-btn--ghost" title="Open a .rbxmx or project saved by this maker" aria-label="Open project"><i data-g-icon="folder_open"></i><span>Open</span></button>
+    <button id="open" class="g-btn g-btn--ghost" title="Open a .rbxmx or project saved by this maker" aria-label="Open project"><span>Open</span></button>
     <input type="file" id="file" hidden accept=".rbxmx,.json">
-    <button id="setup" class="g-btn g-btn--ghost" title="Studio setup" aria-label="Studio setup"><i data-g-icon="book"></i><span><span class="wide">Studio </span>setup</span></button>
-    <button id="export" class="g-btn g-btn--brand" title="Download DialogueNPC.rbxmx and see how to install it" aria-label="Export NPC"><i data-g-icon="arrow_down_to_bracket"></i><span>Export<span class="wide"> NPC</span></span></button>
+    <button id="setup" class="g-btn g-btn--ghost" title="Studio setup" aria-label="Studio setup"><span><span class="wide">Studio </span>setup</span></button>
+    <button id="export" class="g-btn g-btn--brand" title="Download DialogueNPC.rbxmx and see how to install it" aria-label="Export NPC"><span>Export<span class="wide"> NPC</span></span></button>
       <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
   </div>
 </header>
 <main>
-    <p class="lab-status"><b><i data-g-icon="beaker"></i>Experimental</b><span>Not yet tested in Roblox Studio.</span></p>
+    <p class="lab-status"><b>Experimental</b><span>Not yet tested in Roblox Studio.</span></p>
   <div class="heading split">
     <h1 class="g-h1">Roblox Studio Dialogue Maker</h1>
     <div class="history row" role="group" aria-label="Edit history">
-      <button id="undo" class="g-btn g-btn--ghost g-btn--icon" aria-label="Undo" title="Undo" disabled><i data-g-icon="arrow_uturn_up_left"></i></button>
-      <button id="redo" class="g-btn g-btn--ghost g-btn--icon" aria-label="Redo" title="Redo" disabled><i data-g-icon="arrow_uturn_up_left"></i></button>
-      <button id="reset" class="g-btn g-btn--ghost" aria-label="Reset project" title="Reset project"><i data-g-icon="rotate"></i><span class="wide">Reset</span></button>
+      <button id="undo" class="g-btn g-btn--ghost maker-word" aria-label="Undo" title="Undo" disabled>Undo</button>
+      <button id="redo" class="g-btn g-btn--ghost maker-word" aria-label="Redo" title="Redo" disabled>Redo</button>
+      <button id="reset" class="g-btn g-btn--ghost" aria-label="Reset project" title="Reset project"><span class="wide">Reset</span></button>
     </div>
   </div>
   <noscript>Turn on JavaScript to use this editor.</noscript>
@@ -60,13 +60,13 @@
    <section id="live" class="g-card" aria-label="Dialogue preview">
     <div class="previewBar split">
      <div class="g-seg" role="group" aria-label="Preview mode">
-       <button id="closeUp" aria-pressed="true" title="Preview the selected NPC line"><i data-g-icon="eye"></i>Preview</button>
-       <button id="play" aria-pressed="false" title="Walk around and test in 3D"><i data-g-icon="play"></i>Play</button>
+       <button id="closeUp" aria-pressed="true" title="Preview the selected NPC line">Preview</button>
+       <button id="play" aria-pressed="false" title="Walk around and test in 3D">Play</button>
      </div>
      <div class="row previewTools">
-       <button id="jumpEdit" class="g-btn g-btn--ghost g-btn--sm" title="Edit dialogue" aria-label="Jump to editor"><i data-g-icon="pencil"></i><span>Edit</span></button>
-       <button id="replay" class="g-btn g-btn--ghost g-btn--sm" aria-label="Replay dialogue" title="Replay dialogue from the first line"><i data-g-icon="rotate"></i><span>Replay</span></button>
-       <button id="expand" class="g-btn g-btn--ghost g-btn--icon g-btn--sm" aria-pressed="false" aria-label="Expand preview" title="Expand preview"><i data-g-icon="expand"></i></button>
+       <button id="jumpEdit" class="g-btn g-btn--ghost g-btn--sm" title="Edit dialogue" aria-label="Jump to editor"><span>Edit</span></button>
+       <button id="replay" class="g-btn g-btn--ghost g-btn--sm" aria-label="Replay dialogue" title="Replay dialogue from the first line"><span>Replay</span></button>
+       <button id="expand" class="g-btn g-btn--ghost maker-word g-btn--sm" aria-pressed="false" aria-label="Expand preview" title="Expand preview">Expand</button>
      </div>
     </div>
     <div id="scene" tabindex="0" role="group" aria-label="3D character preview" aria-describedby="instructions">
@@ -74,7 +74,7 @@
       <div id="loading" aria-live="polite">Loading the cast…</div>
       <div id="hud" hidden>
         <div class="distance"><strong id="dist"></strong><span id="activity"></span></div>
-        <button id="rings" aria-pressed="true" class="mini" title="Show or hide range rings"><i data-g-icon="eye"></i>Ranges</button>
+        <button id="rings" aria-pressed="true" class="mini" title="Show or hide range rings">Ranges</button>
       </div>
       <div id="playerTag" class="actor-tag" hidden>You</div>
       <div id="npcTag" class="actor-tag" hidden></div>
@@ -85,7 +85,7 @@
             <strong id="name" dir="auto"></strong>
             <button id="viewBack" hidden title="Return to the normal view (V)" aria-label="Exit camera shot">Exit shot</button>
             <button id="skip" hidden>Skip</button>
-            <button id="end" title="End conversation" aria-label="End conversation"><i data-g-icon="cross"></i></button>
+            <button id="end" title="End conversation" aria-label="End conversation" class="maker-word">End</button>
           </div>
           <div id="speech" tabindex="0" aria-label="Dialogue and replies" role="group">
              <div class="speechText"><p id="words" dir="auto"></p></div>
@@ -100,10 +100,10 @@
     <p id="stageError" class="error" hidden></p>
     <div id="walkTools" hidden>
       <div id="pad" role="group" aria-label="Walk around">
-        <button data-dir="up" aria-label="Walk forward"><i data-g-icon="arrow_right"></i></button>
-        <button data-dir="left" aria-label="Walk left"><i data-g-icon="arrow_right"></i></button>
-        <button data-dir="down" aria-label="Walk back"><i data-g-icon="arrow_right"></i></button>
-        <button data-dir="right" aria-label="Walk right"><i data-g-icon="arrow_right"></i></button>
+        <button data-dir="up" aria-label="Walk forward" class="maker-word">Up</button>
+        <button data-dir="left" aria-label="Walk left" class="maker-word">Left</button>
+        <button data-dir="down" aria-label="Walk back" class="maker-word">Back</button>
+        <button data-dir="right" aria-label="Walk right" class="maker-word">Right</button>
       </div>
       <div class="playTools">
         <div class="row dual"><button id="approach" class="g-btn g-btn--sm">Walk up</button><button class="g-btn g-btn--sm" id="retreat">Walk away</button></div>
@@ -111,8 +111,8 @@
       </div>
     </div>
     <div class="sceneFoot split">
-      <p id="instructions" class="row"><i data-g-icon="hand"></i><span id="hint">Drag to turn the NPC</span></p>
-      <button id="appearance" aria-pressed="false" title="Show the gray rig that imports into Studio" class="g-btn g-btn--sm g-btn--ghost"><i data-g-icon="cube"></i><span>Gray NPC</span></button>
+      <p id="instructions" class="row"><span id="hint">Drag to turn the NPC</span></p>
+      <button id="appearance" aria-pressed="false" title="Show the gray rig that imports into Studio" class="g-btn g-btn--sm g-btn--ghost"><span>Gray NPC</span></button>
     </div>
     <div id="legend" hidden></div>
     <div class="characters" id="roster" role="group" aria-label="Example characters"></div>
@@ -125,30 +125,30 @@
    <section id="editor" class="g-card" aria-label="Dialogue editor">
     <div class="editorBar">
      <div class="g-seg editorTabs" role="group" aria-label="Edit settings">
-      <button data-tab="lines" aria-pressed="true"><i data-g-icon="speech_bubble"></i>Dialogue</button>
-      <button data-tab="style" aria-pressed="false"><i data-g-icon="pipette"></i>Style</button>
-      <button data-tab="start" aria-pressed="false"><i data-g-icon="key"></i>Start</button>
-      <button data-tab="motion" aria-pressed="false"><i data-g-icon="footsteps"></i>NPC</button>
-      <button data-tab="scene" aria-pressed="false" title="Cutscenes and dialogue placement"><i data-g-icon="image"></i>Scene</button>
+      <button data-tab="lines" aria-pressed="true">Dialogue</button>
+      <button data-tab="style" aria-pressed="false">Style</button>
+      <button data-tab="start" aria-pressed="false">Start</button>
+      <button data-tab="motion" aria-pressed="false">NPC</button>
+      <button data-tab="scene" aria-pressed="false" title="Cutscenes and dialogue placement">Scene</button>
      </div>
     </div>
     <div id="fields"></div>
     <p id="issue" role="alert" class="error" hidden></p>
-    <div class="mobileTools"><button id="see" class="g-btn g-btn--sm g-btn--ghost"><i data-g-icon="eye"></i>See preview</button><button id="test" class="g-btn g-btn--sm g-btn--ink"><i data-g-icon="play"></i>Play test</button></div>
+    <div class="mobileTools"><button id="see" class="g-btn g-btn--sm g-btn--ghost">See preview</button><button id="test" class="g-btn g-btn--sm g-btn--ink">Play test</button></div>
    </section>
   </div>
   <section class="fileBar split" aria-label="Project files">
     <div class="row">
-      <button id="save" class="g-btn g-btn--ghost g-btn--sm"><i data-g-icon="floppy_disk"></i>Save project</button>
-      <button id="part" class="g-btn g-btn--ghost g-btn--sm"><i data-g-icon="cube"></i>Export part only</button>
+      <button id="save" class="g-btn g-btn--ghost g-btn--sm">Save project</button>
+      <button id="part" class="g-btn g-btn--ghost g-btn--sm">Export part only</button>
     </div>
-    <div class="row"><span class="buildName">V2</span><button id="credits" class="textLink">Credits &amp; licenses</button></div>
+    <div class="row"><span class="buildName">V3</span><button id="credits" class="textLink">Credits &amp; licenses</button></div>
   </section>
 <footer class="lab-footer"><a class="lab-directory" href="/directory/">Site directory</a></footer>
   </main>
 </div>
 <dialog id="modal" aria-labelledby="modalTitle">
- <div class="modalHead split"><h2 id="modalTitle" class="g-h2"></h2><button id="dismiss" class="g-btn g-btn--ghost g-btn--icon" title="Close" aria-label="Close"><i data-g-icon="cross"></i></button></div>
+ <div class="modalHead split"><h2 id="modalTitle" class="g-h2"></h2><button id="dismiss" class="g-btn g-btn--ghost maker-word" title="Close" aria-label="Close">Close</button></div>
  <div id="modalBody"></div>
 </dialog>
 <script id="notices" type="application/json">{"Grug":"License\n=======\n\nYou may use these characters, their textures and animations in any number of personal or commercial projects:\ngames (including Roblox experiences), apps, videos, streams and prototypes. You may modify them.\nCredit (\"Characters by Grug Digital\") is appreciated but not required.\n\nYou may not resell, re-upload or redistribute the files themselves, as they are or modified, on their own or as part of\nanother asset pack, template, or avatar/clothing store listing.\n","fflate":"MIT License\n\nCopyright (c) 2023 Arjun Barrett\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.","three":"The MIT License\n\nCopyright © 2010-2024 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n"}</script>

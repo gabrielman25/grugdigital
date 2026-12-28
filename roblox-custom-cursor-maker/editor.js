@@ -1,5 +1,3 @@
-Object.assign(window.GRUG_DATA.icons,{"arrow_clockwise":["<path fill=\"currentColor\" d=\"M7.542 1.014A7 7 0 0 1 14 4.397V3a1 1 0 0 1 2 0v4a1 1 0 0 1-1 1h-4a1 1 0 0 1 0-2h1.582a5 5 0 0 0-4.91-2.99 5 5 0 1 0 4.658 7.49 1 1 0 0 1 1.732 1 7.002 7.002 0 0 1-12.007.196 7 7 0 0 1 1.16-8.806 7 7 0 0 1 4.327-1.876\"></path>","refresh rotate"],"arrow_uturn_up_right":["<path fill=\"currentColor\" d=\"M10.293 1.293a1 1 0 0 1 1.414 0l3 3a1 1 0 0 1 0 1.414l-3 3a1 1 0 0 1-1.414-1.414L11.586 6H6a3 3 0 0 0 0 6h5a1 1 0 1 1 0 2H6A5 5 0 0 1 6 4h5.586l-1.293-1.293a1 1 0 0 1 0-1.414\"></path>","redo"],"book_open":["<path fill=\"currentColor\" d=\"M1 4a7.05 7.05 0 0 1 7 0v4h1V3.527A7.06 7.06 0 0 1 15 4v9a7.06 7.06 0 0 0-6.795-.112L8 13a7.05 7.05 0 0 0-7 0z\"></path>","read documentation page album text"],"bucket_fill":["<path fill=\"currentColor\" d=\"M3.342 1.244a1.74 1.74 0 0 1 2.27.162l1.242 1.24.44-.439a1 1 0 0 1 1.413 0l5.086 5.086a1 1 0 0 1 0 1.414l-6.086 6.086-.076.069a1 1 0 0 1-1.262 0l-.076-.069-5.086-5.086A1 1 0 0 1 1.14 8.37l.068-.076 3.19-3.19-1.242-1.24a1.737 1.737 0 0 1 .187-2.619M1.914 9 7 14.086 13.086 8H2.914zm2.991-6.887a.738.738 0 0 0-1.043 1.043l1.242 1.24 1.043-1.042zM14.56 11.44a1.5 1.5 0 1 1-2.12 0l1.06-1.06z\"></path>","tool paint draw drawing flood"],"cursor":["<path fill=\"currentColor\" d=\"M4 2.414c0-.89 1.077-1.337 1.707-.707l6.586 6.586c.63.63.184 1.707-.707 1.707H9.352l1.565 3.602a1 1 0 0 1-1.834.797L7.462 10.67l-1.68 2.103C5.19 13.512 4 13.094 4 12.15z\"></path>","mouse arrow click interact"],"duplicate":["<path fill=\"currentColor\" d=\"M4 9a3 3 0 0 0 3 3h4v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h1z\"></path> <path fill=\"currentColor\" d=\"M13 1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zM9 5H7v2h2v2h2V7h2V5h-2V3H9z\"></path>","copy add plus double"],"eraser":["<path fill=\"currentColor\" d=\"m8.147 13.854-.854.853a1 1 0 0 1-.707.293H3.414c-.265 0-.52-.106-.707-.293l-1.293-1.293a2 2 0 0 1 0-2.828l1.733-1.732zM14.5 14a.5.5 0 0 1 0 1h-5a.5.5 0 0 1 0-1zM9.586 2.414a2 2 0 0 1 2.828 0l2.172 2.172a2 2 0 0 1 0 2.828l-5.732 5.733-5-5z\"></path>","tool drawing painting"],"eye_closed":["<path fill=\"currentColor\" d=\"M13.21 6.386a1 1 0 0 1 1.687 1.054l-.05.09v.003l-.003.004-.01.013-.027.043-.097.145c-.084.123-.207.294-.363.497-.205.265-.473.586-.794.931a1 1 0 0 1 .279.28l1 1.5a1 1 0 1 1-1.664 1.109l-1-1.5a1 1 0 0 1-.05-.083c-.85.643-1.905 1.22-3.118 1.436V14a1 1 0 0 1-2 0v-2.092c-1.213-.215-2.269-.793-3.12-1.436q-.021.042-.048.083l-1 1.5a1 1 0 0 1-1.664-1.11l1-1.5a1 1 0 0 1 .278-.279 13 13 0 0 1-.793-.93 11 11 0 0 1-.46-.643l-.028-.043-.009-.013-.003-.004v-.002A1 1 0 1 1 2.847 6.47l.002.004.016.024.072.108a10.832 10.832 0 0 0 1.435 1.666C5.366 9.206 6.629 10 8 10s2.634-.794 3.627-1.729a11 11 0 0 0 1.434-1.666q.05-.072.073-.108l.016-.024.002-.004z\"></path>","hide hidden conceal"],"file_image":["<path fill=\"currentColor\" d=\"M7 4a3 3 0 0 0 3 3h3v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h2zm-3 8v1a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1l-1-1-2 2-3-3zm7-4a1 1 0 1 0 0 2 1 1 0 0 0 0-2\"></path> <path fill=\"currentColor\" d=\"M13 6h-3a2 2 0 0 1-2-2V1z\"></path>","document sheet paper picture photo texture"],"files":["<path fill=\"currentColor\" d=\"M5 11a2 2 0 0 0 2 2h3v1a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h2z\"></path> <path fill=\"currentColor\" d=\"M9 4a2 2 0 0 0 2 2h3v5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h2z\"></path> <path fill=\"currentColor\" d=\"M14 5h-3a1 1 0 0 1-1-1V1z\"></path>","duplicate copy sheets pages paper documents"],"keyboard":["<path fill=\"currentColor\" d=\"M3 12H1v-2h2zM12 12H4v-2h8zM15 12h-2v-2h2zM4 9H1V7h3zM7 9H5V7h2zM10 9H8V7h2zM15 9h-4V7h4zM3 6H1V4h2zM6 6H4V4h2zM9 6H7V4h2zM12 6h-2V4h2zM15 6h-2V4h2z\"></path>","keys button type text typing write control peripheral interact device tech computer"],"minus_in_circle":["<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1M4 7a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2z\" clip-rule=\"evenodd\"></path>","mathematics operation remove delete subtract"],"mirror_horizontally":["<path fill=\"currentColor\" d=\"M8 1a1 1 0 0 1 1 1v12a1 1 0 1 1-2 0V2a1 1 0 0 1 1-1M5.04 2.24c.214-.5.96-.348.96.196V13a1 1 0 0 1-1 1H.758a.5.5 0 0 1-.46-.697zM10 2.436c0-.544.746-.696.96-.197l4.741 11.064a.5.5 0 0 1-.393.693l-.066.004H11a1 1 0 0 1-.995-.898L10 13zM11 13h3.483L11 4.872z\"></path>","flip edit image"],"mirror_vertically":["<path fill=\"currentColor\" d=\"M13.565 10c.543 0 .695.746.196.96L2.697 15.7a.5.5 0 0 1-.693-.393L2 15.242V11l.005-.096a1 1 0 0 1 .892-.9L3 10zM3 14.483 11.128 11H3zM14 7a1 1 0 1 1 0 2H2a1 1 0 0 1 0-2zM2 .758a.5.5 0 0 1 .697-.46L13.761 5.04c.5.214.347.96-.196.96H3a1 1 0 0 1-1-1z\"></path>","flip edit image"],"mountains":["<path fill=\"currentColor\" d=\"M7.549 3.448a.5.5 0 0 1 .902 0l3.442 7.228 1.14-2.963a.5.5 0 0 1 .934 0L16 13H0l3.038-7.377a.5.5 0 0 1 .924 0l1.183 2.872z\"></path>","hills terrain world map location focus far horizon landscape"],"move":["<g fill=\"currentColor\"> <path d=\"M9.293 12.293a1 1 0 1 1 1.414 1.414l-2 2a1 1 0 0 1-1.414 0l-2-2a1 1 0 1 1 1.414-1.414L8 13.586zM2.293 5.293a1 1 0 1 1 1.414 1.414L2.414 8l1.293 1.293a1 1 0 1 1-1.414 1.414l-2-2a1 1 0 0 1 0-1.414zM12.293 5.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-2 2a1 1 0 0 1-1.414-1.414L13.586 8l-1.293-1.293a1 1 0 0 1 0-1.414M8 6a2 2 0 1 1 0 4 2 2 0 0 1 0-4M8 0a1 1 0 0 1 .707.293l2 2a1 1 0 1 1-1.414 1.414L8 2.414 6.707 3.707a1 1 0 1 1-1.414-1.414l2-2 .073-.066A1 1 0 0 1 8 0\"></path> </g>","arrow translate"],"plus_in_circle":["<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1m.005 2.005a1 1 0 0 0-1 1V7H4a1 1 0 0 0 0 2h3.005v3.005a1 1 0 0 0 2 0V9H12a1 1 0 0 0 0-2H9.005V4.005a1 1 0 0 0-1-1\" clip-rule=\"evenodd\"></path>","add addition mathematics operation new duplicate calculation"],"sun":["<path fill=\"currentColor\" d=\"M8 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8\"></path> <path fill=\"currentColor\" d=\"M10 3h3v3l2 2-2 2v3h-3l-2 2-2-2H3v-3L1 8l2-2V3h3l2-2zM8 3a5 5 0 1 0 0 10A5 5 0 0 0 8 3\"></path>","astronomy space day sunny weather hot warm cosmos star scifi sunlight"],"target":["<path fill=\"currentColor\" d=\"M8 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6m0 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2\"></path> <path fill=\"currentColor\" d=\"M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1m0 2a5 5 0 1 0 0 10A5 5 0 0 0 8 3\"></path>","aim bullseye goal objective"]});
-;
 
 (function(){
 'use strict';
@@ -9,7 +7,7 @@ const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const int=(n,a,b)=>Math.round(clamp(n,a,b));
 const $=id=>document.getElementById(id);
 const all=(s,scope=document)=>Array.from(scope.querySelectorAll(s));
-const icon=name=>GRUG.icon(name,{size:16});
+
 const make=(tag,cls,text)=>{
     const el=document.createElement(tag);
     if(cls)el.className=cls;
@@ -595,7 +593,7 @@ function tester(){
         motion.setAttribute('aria-pressed',String(moving));
         motion.title=moving?'Pause live preview':'Play live preview';
         motion.setAttribute('aria-label',motion.title);
-        motion.innerHTML=icon(moving?'pause':'play');
+        motion.textContent=moving?'Pause':'Play';
     }
     function update(now=performance.now()){
         const choice=held||keyHeld?2:hover?1:inside?0:active;
@@ -648,7 +646,7 @@ function tester(){
     scene.addEventListener('contextmenu',e=>e.preventDefault());
     $('background').onclick=()=>{
         bg=(bg+1)%3;scene.dataset.bg=bg;$('landscape').hidden=bg!==0;
-        $('background').innerHTML=icon(['mountains','sun','moon'][bg]);
+        $('background').textContent='Scene';
     };
     motion.onclick=()=>{moving=!moving;start=performance.now();showMotion();update();};
     new ResizeObserver(position).observe(scene);
@@ -996,7 +994,7 @@ function syncPlay(){
     pressed(btn,playing);btn.disabled=current().frames.length<2;
     btn.title=playing?'Pause on this frame':'Play on canvas (Space)';
     btn.setAttribute('aria-label',playing?'Pause animation':'Play animation');
-    btn.innerHTML=icon(playing?'pause':'play');
+    btn.textContent=playing?'Pause':'Play';
     if(!playing)all('.frameChoice.running').forEach(b=>b.classList.remove('running'));
 }
 function syncInk(){
@@ -1155,7 +1153,7 @@ const expansion=$('largeDialog'),expand=$('expandTest');
 function setTestSize(enlarged){
     expand.title=enlarged?'Close live test':'Expand live test';
     expand.setAttribute('aria-label',expand.title);
-    expand.innerHTML=icon(enlarged?'cross':'expand');
+    expand.textContent=enlarged?'Exit':'Expand';
     if(enlarged)expansion.append(testerPanel);else testDock.prepend(testerPanel);
     live.reset();
 }
@@ -1201,7 +1199,7 @@ $('new').onclick=$('startBlank').onclick=()=>{
 };
 function saveProject(){
     download('GrugCursor.json',new Blob([projectJSON(model)],{type:'application/json'}));
-    if(dialogOpen()===$('filesDialog'))GRUG.said('Saved',{at:$('save')});
+    if(dialogOpen()===$('filesDialog'))textFeedback('Saved',{at:$('save')});
 }
 $('project').onclick=()=>{
     $('filesError').textContent='';
@@ -1222,7 +1220,7 @@ async function openFile(file){
 $('projectFile').onchange=e=>{const file=e.target.files[0];if(file)openFile(file);};
 $('png').onclick=()=>{
     download('Cursor-'+STATES[active]+'-'+(selected+1)+'.png',pngBlob(chosen().pixels,model.n));
-    GRUG.said('Saved',{at:$('png')});
+    textFeedback('Saved',{at:$('png')});
 };
 function openExport(guide){
     $('exportData').hidden=guide;$('exportTitle').textContent=guide?'Studio guide':'Export model';
@@ -1394,5 +1392,23 @@ function animate(now){
 board=setupBoard();live=tester();render();
 requestAnimationFrame(animate);
 
+
+
+// Report feedback at the action without replacing its children, keyboard focus or label.
+function textFeedback(message,{at,bad=false,hush=false}={}){
+ const host=at?.closest('dialog[open]')||document.body;
+ let status=host.querySelector('.maker-feedback');
+ if(!status){status=document.createElement('span');status.className='maker-feedback';status.setAttribute('role','status');host.append(status)}
+ status.textContent=message;
+ const b=at?.closest('button');
+ if(!b||hush)return;
+ if(!bad&&message.length<=12&&b.clientWidth>=message.length*6+6){
+   b.setAttribute('data-confirm',message);
+   clearTimeout(b._feedback);b._feedback=setTimeout(()=>b.removeAttribute('data-confirm'),1150);
+ }else if(bad){
+   const label=document.createElement('span');label.className='maker-error';label.textContent=message;
+   at.insertAdjacentElement('afterend',label);setTimeout(()=>label.remove(),4200);
+ }
+}
 
 })();

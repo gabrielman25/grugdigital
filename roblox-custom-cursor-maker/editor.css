@@ -8,8 +8,6 @@ button:disabled{cursor:default}
 input,select{accent-color:var(--g-accent-text)}
 body{padding-bottom:env(safe-area-inset-bottom)}
 body.g-root{font-size:var(--g-fs-md);line-height:1.35}
-i[data-g-icon]{display:inline-flex;font-style:normal;align-items:center;justify-content:center;line-height:1;flex-shrink:0}
-.g-root i .g-icon,.g-root .g-btn .g-icon,.textBtn .g-icon{width:16px;height:16px;display:block}
 .g-btn:focus-visible,.g-seg button:focus-visible,.textBtn:focus-visible{outline:3px solid var(--g-blue);outline-offset:2px}
 .row{display:flex;gap:.6rem;align-items:center}
 .between{justify-content:space-between}
@@ -73,7 +71,6 @@ i[data-g-icon]{display:inline-flex;font-style:normal;align-items:center;justify-
 .drop .pad{outline:4px solid var(--g-lime);outline-offset:-4px}
 .drop .pad:after{content:"Drop images here";position:absolute;inset:0;display:grid;place-items:center;font-size:var(--g-fs-lg);font-weight:800;background:rgba(227,248,200,.9);pointer-events:none}
 .viewbar .g-btn{padding:0 .5rem;min-height:2rem}
-.viewbar .g-btn--icon{width:2rem;padding:0}
 .viewbar .smallgap{gap:.04rem}
 #position{white-space:nowrap}
 #grid{padding-inline:.8rem}
@@ -94,7 +91,6 @@ i[data-g-icon]{display:inline-flex;font-style:normal;align-items:center;justify-
 .frameChoice[aria-pressed=true] span{background:var(--g-lime)}
 #add{padding:0;box-shadow:none;border:2px dashed var(--g-line);background:var(--g-white)}
 #add:hover{background:var(--g-lime-50);border-color:var(--g-lime-deep)}
-#add .g-icon{width:24px;height:24px}
 .linkNote{color:var(--g-lime-deep)}
 .previewCard{padding-top:.7rem}
 .tester .g-pill{font-weight:750}
@@ -244,7 +240,6 @@ summary{font-weight:750}
     .statebar .g-btn{height:2.5rem;width:2.5rem}
     #board{width:min(100%,max(17rem,54svh))}
     .viewbar{gap:.3rem}.viewbar .g-btn{min-height:2.2rem}
-    .viewbar .g-btn--icon{width:2.2rem}
     .brush .g-seg button{width:1.55rem}
     .transform .g-btn{height:2.26rem;width:2.26rem}
     .transform{gap:.24rem}
@@ -264,7 +259,6 @@ summary{font-weight:750}
     dialog{padding:1.05rem}
     .fileGrid{grid-template-columns:1fr}
     .g-root dialog .g-btn{min-height:2.6rem}
-    .g-root dialog .g-btn--icon{width:2.6rem}
     .keys{font-size:.85rem}
 }
 @media(max-width:390px){
@@ -281,7 +275,6 @@ summary{font-weight:750}
     .frameActions .g-btn,#play{min-height:2.1rem;width:2.1rem}
     .frameActions{gap:.2rem}.frameHead h2{font-size:1.02rem}
     .frameHead .subtle{font-size:.73rem}
-    .viewbar .g-btn--icon{width:1.93rem}
     .viewbar #grid{padding-inline:.6rem}.strip{--tile:3.16rem}
 }
 @media(max-width:345px){
@@ -292,4 +285,52 @@ summary{font-weight:750}
     .workspace{--inset:.54rem}
     .transform .g-btn{width:1.9rem}
     #starterGrid{grid-template-columns:repeat(2,1fr)}
+}
+
+
+/* Text controls. Preserve the dimensions of the Grug v3 shell at narrow widths. */
+body.g-root main details>summary{list-style:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2rem}
+body.g-root main details>summary::-webkit-details-marker{display:none}
+body.g-root .maker-feedback{clip-path:inset(50%);position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap}
+body.g-root [data-confirm]{position:relative;color:transparent!important}
+body.g-root [data-confirm]:after{position:absolute;inset:0;content:attr(data-confirm);display:grid;place-items:center;background:var(--g-lime,#9be338);color:#1f1a17;border-radius:inherit;font-size:.78rem;white-space:nowrap}
+body.g-root .maker-error{font-size:.82rem;line-height:1.4;color:var(--g-red,#a42a20)}
+body.g-root :is(.maker-word,.history .g-btn,#undo,#redo,#reset){width:auto!important;min-width:0!important;padding-inline:.58rem!important;white-space:nowrap;transform:none;line-height:1.16}
+body.g-root :is(#reset,.history .g-btn)>span:not([hidden]),body.g-root .top .actions .g-btn.g-btn--ghost>span:not([hidden]){display:inline!important}
+body.g-root .top .actions .g-btn.g-btn--ghost{width:auto!important;min-width:0!important}
+body.g-root .top .actions #setup.g-btn--ghost>span{display:inline!important}
+body.g-root .top .actions #setup span:is(.caps,.setupWord){display:inline-block!important}
+body.g-root .history{flex-shrink:0}
+body.g-root .heading{flex-wrap:wrap}
+body.g-root .emoji-select{font:inherit;color:inherit;max-width:100%;border:1px solid var(--g-line,#ccc);border-radius:.6rem;padding:.45rem .55rem;background:var(--g-surface,#fff)}
+body.g-root .emoji-field{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45rem;font-size:.85rem;margin-block:.5rem}
+body.g-root .emoji-field small{flex:1 0 100%;font-size:.76rem;color:var(--g-muted,#625b55);line-height:1.45}
+@media(max-width:700px){
+ body.g-root .top .actions{gap:.18rem!important;flex-wrap:wrap;justify-content:flex-end}
+ body.g-root .top .actions .g-btn{font-size:.8rem!important;padding-inline:.48rem!important;line-height:1.2}
+ body.g-root :is(.maker-word,.history .g-btn,#undo,#redo,#reset){font-size:.78rem!important;padding-inline:.44rem!important}
+ body.g-root .history{gap:.12rem}
+}
+@media(max-width:395px){body.g-root .top .actions .g-btn{padding-inline:.32rem!important;font-size:.74rem!important}}
+
+body.g-root .cursor-links .g-btn--ghost>span,body.g-root :is(#grid,.tools .g-btn) span{display:inline!important}
+body.g-root :is(.cursor-links .g-btn--ghost,#grid){width:auto!important;padding-inline:.55rem!important}
+body.g-root :is(.viewbar,.frameHead,.statebar,.tester>.row,.transform){flex-wrap:wrap;row-gap:.32rem}
+body.g-root .transform .maker-word{font-size:.78rem;padding-inline:.22rem!important;flex:1 1 auto}
+body.g-root .tester .maker-word{font-size:.8rem;padding-inline:.38rem!important}
+body.g-root #motion{font-weight:600}
+body.g-root .tools .g-btn{padding-inline:.35rem}
+@media(max-width:715px){
+ body.g-root .tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body.g-root .cursor-links{gap:.1rem}
+ body.g-root .cursor-links .g-btn{font-size:.8rem!important;padding-inline:.4rem!important}
+ body.g-root .transform{display:grid;grid-template-columns:1fr 1fr;align-content:center}
+ body.g-root .transform .maker-word{height:1.92rem}
+ body.g-root .paletteCard{grid-template-rows:auto auto auto auto}
+}
+@media(max-width:415px){
+ body.g-root .cursor-links .g-btn{font-size:.75rem!important;padding-inline:.32rem!important}
+ body.g-root .wordmark{max-width:5rem}
+ body.g-root .viewbar .smallgap{gap:.15rem}
+ body.g-root .viewbar .maker-word{padding-inline:.27rem!important}
 }

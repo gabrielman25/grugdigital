@@ -37,21 +37,21 @@
       <span data-g-logo="lockup" aria-hidden="true"></span><span data-g-logo="tile" aria-hidden="true"></span>
     </a>
     <div class="actions">
-      <button id="restore" class="g-btn g-btn--ghost" aria-label="Open style" title="Open a .rbxmx exported from this maker"><i data-g-icon="folder_open"></i><span>Open<span class="long"> style</span></span></button>
+      <button id="restore" class="g-btn g-btn--ghost" aria-label="Open style" title="Open a .rbxmx exported from this maker"><span>Open<span class="long"> style</span></span></button>
       <input type="file" id="openFile" accept=".rbxmx" hidden>
-      <button id="setup" class="g-btn g-btn--ghost" aria-label="Studio setup" title="Studio setup"><i data-g-icon="book"></i><span><span class="long">Studio </span><span class="setupWord">setup</span></span></button>
-      <button id="export" class="g-btn g-btn--brand" aria-label="Export .rbxmx" title="Download one LocalScript for StarterPlayerScripts"><i data-g-icon="arrow_down_to_bracket"></i><span>Export<span class="long"> .rbxmx</span></span></button>
+      <button id="setup" class="g-btn g-btn--ghost" aria-label="Studio setup" title="Studio setup"><span><span class="long">Studio </span><span class="setupWord">setup</span></span></button>
+      <button id="export" class="g-btn g-btn--brand" aria-label="Export .rbxmx" title="Download one LocalScript for StarterPlayerScripts"><span>Export<span class="long"> .rbxmx</span></span></button>
       <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
     </div>
   </header>
   <main>
-    <p class="lab-status"><b><i data-g-icon="beaker"></i>Experimental</b><span>Not yet tested in Roblox Studio.</span></p>
+    <p class="lab-status"><b>Experimental</b><span>Not yet tested in Roblox Studio.</span></p>
     <div class="heading">
       <h1 class="g-h1">Roblox Custom Proximity Prompt Maker</h1>
       <div class="history" role="group" aria-label="Style history">
-        <button id="undo" class="g-btn g-btn--ghost g-btn--icon" title="Undo style change" aria-label="Undo" disabled><i data-g-icon="arrow_uturn_up_left"></i></button>
-        <button id="redo" class="g-btn g-btn--ghost g-btn--icon" title="Redo style change" aria-label="Redo" disabled><i data-g-icon="arrow_uturn_up_left"></i></button>
-        <button id="reset" class="g-btn g-btn--ghost" title="Reset style" aria-label="Reset style"><i data-g-icon="rotate"></i><span>Reset</span></button>
+        <button id="undo" class="g-btn g-btn--ghost maker-word" title="Undo style change" aria-label="Undo" disabled>Undo</button>
+        <button id="redo" class="g-btn g-btn--ghost maker-word" title="Redo style change" aria-label="Redo" disabled>Redo</button>
+        <button id="reset" class="g-btn g-btn--ghost" title="Reset style" aria-label="Reset style"><span>Reset</span></button>
       </div>
     </div>
     <noscript>Turn on JavaScript to use this editor.</noscript>
@@ -61,13 +61,13 @@
         <section class="live g-card" aria-label="Interactive preview">
           <div class="stage-top">
             <div class="g-seg device" role="group" aria-label="Preview input">
-              <button data-device="keyboard" aria-pressed="true" aria-label="Keyboard" title="Keyboard"><i data-g-icon="desktop"></i><span>Keyboard</span></button>
-              <button data-device="gamepad" aria-pressed="false" aria-label="Gamepad" title="Gamepad"><i data-g-icon="controller"></i><span>Gamepad</span></button>
-              <button data-device="touch" aria-pressed="false" aria-label="Touch" title="Touch"><i data-g-icon="mobile_phone"></i><span>Touch</span></button>
+              <button data-device="keyboard" aria-pressed="true" aria-label="Keyboard" title="Keyboard"><span>Keyboard</span></button>
+              <button data-device="gamepad" aria-pressed="false" aria-label="Gamepad" title="Gamepad"><span>Gamepad</span></button>
+              <button data-device="touch" aria-pressed="false" aria-label="Touch" title="Touch"><span>Touch</span></button>
             </div>
             <div class="preview-actions">
-              <button id="showHide" aria-label="Hide prompt" title="Hide prompt" class="g-btn g-btn--sm g-btn--ghost"><i data-g-icon="eye"></i><span>Hide</span></button>
-              <button id="replay" aria-label="Replay opening and closing" title="Replay opening and closing" class="g-btn g-btn--sm g-btn--ghost"><i data-g-icon="rotate"></i><span>Replay</span></button>
+              <button id="showHide" aria-label="Hide prompt" title="Hide prompt" class="g-btn g-btn--sm g-btn--ghost"><span>Hide</span></button>
+              <button id="replay" aria-label="Replay opening and closing" title="Replay opening and closing" class="g-btn g-btn--sm g-btn--ghost"><span>Replay</span></button>
             </div>
           </div>
           <div id="stage">
@@ -81,7 +81,7 @@
             </button>
           </div>
           <div class="stage-base">
-            <span class="hint"><i data-g-icon="hand"></i><span id="hint" aria-live="polite">Hold E or the prompt</span></span>
+            <span class="hint"><span id="hint" aria-live="polite">Hold E or the prompt</span></span>
             <label class="timing" aria-label="Demo timing">
               <select id="duration" class="g-input g-input--pill" aria-label="Demo timing">
                 <option value="0">Tap</option><option value="0.5">Hold 0.5 s</option>
@@ -94,13 +94,14 @@
         <section class="g-card demo-inputs" aria-labelledby="demoTitle">
           <div class="between">
             <h2 class="g-h4" id="demoTitle">Demo prompt</h2>
-            <button id="downloadSample" class="g-btn g-btn--sm g-btn--ghost" title="Download a script-free sample for a blank place"><i data-g-icon="cube"></i>Get sample</button>
+            <button id="downloadSample" class="g-btn g-btn--sm g-btn--ghost" title="Download a script-free sample for a blank place">Get sample</button>
           </div>
           <div class="input-grid">
             <label><span id="keyTitle" class="g-field-label">Key</span><select id="keyChoice" aria-label="Demo key" class="g-input"></select></label>
             <label><span class="g-field-label">Object</span><input id="objectField" type="text" dir="auto" class="g-input" placeholder="Optional" value="Vault door" maxlength="90" autocomplete="off"></label>
             <label><span class="g-field-label">Action</span><input id="actionField" type="text" dir="auto" class="g-input" placeholder="Optional" value="Open" maxlength="90" autocomplete="off"></label>
           </div>
+          <label class="emoji-field">Action emoji<select id="actionEmoji" class="emoji-select" aria-label="Action emoji"><option value="">None</option><option value="⭐">⭐ Star</option><option value="❤️">❤️ Heart</option><option value="💎">💎 Gem</option><option value="🔥">🔥 Fire</option><option value="✨">✨ Sparkles</option><option value="💥">💥 Impact</option><option value="⚡">⚡ Bolt</option><option value="🛡️">🛡️ Shield</option><option value="🗡️">🗡️ Sword</option><option value="🎒">🎒 Bag</option><option value="🎁">🎁 Gift</option><option value="🪙">🪙 Coin</option><option value="🔑">🔑 Key</option><option value="💬">💬 Speech</option><option value="👋">👋 Wave</option><option value="😊">😊 Smile</option><option value="👍">👍 Thumbs up</option><option value="🌿">🌿 Leaf</option><option value="🎯">🎯 Target</option><option value="🚀">🚀 Rocket</option><option value="⚠️">⚠️ Warning</option><option value="✅">✅ Check</option><option value="❌">❌ Cross</option></select><small>Included in the sample’s ActionText. On your own prompts, type emoji directly in ActionText or ObjectText. Appearance varies by device.</small></label>
           <p class="note" id="demoNote">The custom UI uses your prompt’s text, keys and timing.</p>
           <p class="note issue" id="clipping" hidden>Text cut off? Try a wider prompt or smaller text.</p>
         </section>
@@ -108,7 +109,7 @@
       <section class="g-card editor" aria-labelledby="styleTitle">
         <div class="between palette-heading">
           <h2 id="styleTitle" class="g-h4">Lospec palettes</h2>
-          <a class="g-link source-link" id="paletteLink" target="_blank" rel="noopener noreferrer"><span></span><i data-g-icon="arrow_up_right" aria-hidden="true"></i></a>
+          <a class="g-link source-link" id="paletteLink" target="_blank" rel="noopener noreferrer"><span></span></a>
           <span class="note" id="customLabel" hidden>Custom colors</span>
         </div>
         <div class="presets" id="presets" role="group" aria-label="Color presets"></div>
@@ -117,9 +118,9 @@
           <select id="font" class="g-input" aria-describedby="fontNote"></select>
         </div>
         <div class="g-seg tabs" role="group" aria-label="Style controls">
-          <button id="colorsTab" aria-pressed="false" aria-controls="colors"><i data-g-icon="pipette"></i>Colors</button>
-          <button id="layoutTab" aria-pressed="false" aria-controls="layout"><i data-g-icon="expand"></i>Layout</button>
-          <button id="motionTab" aria-pressed="true" aria-controls="motion" title="Animation settings"><i data-g-icon="play"></i>Motion</button>
+          <button id="colorsTab" aria-pressed="false" aria-controls="colors">Colors</button>
+          <button id="layoutTab" aria-pressed="false" aria-controls="layout">Layout</button>
+          <button id="motionTab" aria-pressed="true" aria-controls="motion" title="Animation settings">Motion</button>
         </div>
         <div id="colors" hidden>
           <div class="colors" id="palette"></div>
@@ -156,7 +157,7 @@
           </div>
           <div class="between fx-actions">
             <label class="reduce"><input type="checkbox" id="reduce">Reduce motion</label>
-            <button id="testEffect" class="g-btn g-btn--sm g-btn--brand"><i data-g-icon="play"></i><span>Preview open</span></button>
+            <button id="testEffect" class="g-btn g-btn--sm g-btn--brand"><span>Preview open</span></button>
           </div>
           <p class="note" id="motionHint" role="status"></p>
         </div>
@@ -172,7 +173,7 @@
 <dialog id="guide" aria-labelledby="guideTitle" class="g-card">
   <div class="between">
     <h2 class="g-h3" id="guideTitle">Studio setup</h2>
-    <button id="closeGuide" class="g-btn g-btn--ghost g-btn--icon" aria-label="Close setup" autofocus><i data-g-icon="cross"></i></button>
+    <button id="closeGuide" class="g-btn g-btn--ghost maker-word" aria-label="Close setup" autofocus>Close</button>
   </div>
   <p id="downloadStatus" class="status" role="status" hidden></p>
   <p class="note">The LocalScript draws a custom UI frame for each prompt. Roblox still controls visibility, hold time and activation.</p>
@@ -182,7 +183,7 @@
     <li>Press <b>Play</b> (F5) and walk into range. Your existing scripts still handle the action.</li>
   </ol>
   <div class="practice">
-    <div class="between"><h3>Try a sample</h3><button id="sampleGuide" class="g-btn g-btn--sm"><i data-g-icon="cube"></i>Get sample</button></div>
+    <div class="between"><h3>Try a sample</h3><button id="sampleGuide" class="g-btn g-btn--sm">Get sample</button></div>
     <p>In a blank place with the renderer installed, import <b>GrugPromptSample.rbxmx</b> into <b>Workspace</b> near spawn. The block has a Custom prompt with your demo values and no scripts.</p>
   </div>
   <p class="note">To edit again, open the renderer file in this maker. For a new style, replace the old LocalScript in Studio.</p>
@@ -195,7 +196,7 @@
   </details>
   <details id="paletteCredits"><summary>Lospec palette credits</summary><ul id="sourceList"></ul></details>
   <details id="credits"><summary>Preview font credits</summary><pre id="notices"></pre></details>
-  <div class="guide-end"><button class="g-btn g-btn--brand" id="guideExport"><i data-g-icon="arrow_down_to_bracket"></i>Export .rbxmx</button></div>
+  <div class="guide-end"><button class="g-btn g-btn--brand" id="guideExport">Export .rbxmx</button></div>
 </dialog>
 <script type="text/plain" id="fontNotices"></script>
 </body>
