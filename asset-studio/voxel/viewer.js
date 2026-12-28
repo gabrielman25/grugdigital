@@ -3,9 +3,10 @@
 const projection = `
 uniform mat3 camera;
 uniform vec2 offset, scale;
+uniform float perspective;
 vec4 project(vec3 p) {
   vec3 q=camera*p;
-  float w=1.-q.z*.26;
+  float w=1.-q.z*perspective;
   return vec4((q.xy-offset*w)*scale,-q.z*.3,w);
 }`;
 const modelVertex = `
@@ -192,8 +193,7 @@ function footprint(result) {
 }
 
 const rad = Math.PI / 180;
-const wrap = (gl, x) =>
-  x === 1000 ? gl.REPEAT : x === 1002 ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE;
+const wrap = (gl, x) => (x === 1000 ? gl.REPEAT : x === 1002 ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // Catalog cards reuse one detached renderer. Every item has its own live
@@ -223,6 +223,10 @@ export function viewer(canvas, source, onError) {
     preserveDrawingBuffer: true,
   });
   if (!gl) throw Error('Enable WebGL 2 to use the 3D preview.');
+  // Orthographic cards can be displayed at a common pixels-per-meter scale.
+  // The interactive item and Standard comparison keep their original camera.
+  const perspective = source.thumbnail ? 0 : 0.26;
+  let pixelsPerMeter = 0;
   let disposed = false,
     frame = 0,
     mode = 'parts',
@@ -296,17 +300,7 @@ export function viewer(canvas, source, onError) {
   const shadow = texture(gl.TEXTURE_2D, true);
   function updateFootprint() {
     gl.bindTexture(gl.TEXTURE_2D, shadow);
-    gl.texImage2D(
-      gl.TEXTURE_2D,
-      0,
-      gl.R8,
-      128,
-      128,
-      0,
-      gl.RED,
-      gl.UNSIGNED_BYTE,
-      footprint(result)
-    );
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 128, 128, 0, gl.RED, gl.UNSIGNED_BYTE, footprint(result));
   }
   updateFootprint();
   const occupancy = texture(gl.TEXTURE_3D, true),
@@ -488,7 +482,7 @@ export function viewer(canvas, source, onError) {
       const a = points[i],
         b = points[i + 1],
         c = points[i + 2];
-      const depth = 1 - (eye[0] * a + eye[1] * b + eye[2] * c) * 0.26;
+      const depth = 1 - (eye[0] * a + eye[1] * b + eye[2] * c) * perspective;
       const x = (ca * a - sa * c) / depth,
         y = (-sa * se * a + ce * b - ca * se * c) / depth;
       left = Math.min(left, x);
@@ -499,9 +493,12 @@ export function viewer(canvas, source, onError) {
     const factor =
       zoom *
       Math.min(1.62 / Math.max(0.05, top - bottom), (1.72 * aspect) / Math.max(0.05, right - left));
+    if (source.thumbnail && result)
+      pixelsPerMeter = (factor * height) / (2 * result.resolution * result.pitch);
     function use(p) {
       gl.useProgram(p.id);
       gl.uniformMatrix3fv(p.loc.camera, false, cam);
+      gl.uniform1f(p.loc.perspective, perspective);
       gl.uniform2f(p.loc.scale, factor / aspect, factor);
       gl.uniform2f(p.loc.offset, (left + right) / 2, (top + bottom) / 2);
     }
@@ -616,7 +613,7 @@ export function viewer(canvas, source, onError) {
       if (!source.thumbnail) throw Error('Only the shared catalog renderer can draw cards.');
       setResult(next, orientation);
       draw();
-      return canvas;
+      return { canvas, pixelsPerMeter };
     },
     reset,
     update(view, edges, size) {

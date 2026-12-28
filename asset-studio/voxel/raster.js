@@ -1,10 +1,11 @@
 import { MIN_RESOLUTION, MAX_RESOLUTION, greedy, reduceColors, boundsOf, RECORD } from './blocks.js';
+import { worldGrid } from './world.js';
 import { sampler } from './texture.js';
 
 // Geometry for topology and rasterization stays separate. Welding coincident
 // positions is only for detecting closed components across split UV/normal
 // seams. UVs and normals always come from the original triangle's corners.
-function topology(parts) {
+function topology(parts, wide) {
   const total = parts.reduce((n, p) => n + p.idx.length / 3, 0);
   const parent = new Int32Array(total),
     boundary = new Uint8Array(total),
@@ -40,10 +41,12 @@ function topology(parts) {
       const id = (j) => {
         const k = p.idx[i + j];
         if (ids[k]) return ids[k];
-        // At most 96 cells on each axis. 17 bits per axis are exact in JS.
-        const code =
-          (Math.round(p.pos[k * 3] * 1024) * 131072 + Math.round(p.pos[k * 3 + 1] * 1024)) * 131072 +
-          Math.round(p.pos[k * 3 + 2] * 1024);
+        // Short grids fit in 3 x 17 bits. Keep the same weld tolerance on
+        // long axes without carrying high bits into an adjacent coordinate.
+        const x = Math.round(p.pos[k * 3] * 1024),
+          y = Math.round(p.pos[k * 3 + 1] * 1024),
+          z = Math.round(p.pos[k * 3 + 2] * 1024);
+        const code = wide ? x + ',' + y + ',' + z : (x * 131072 + y) * 131072 + z;
         if (!points.has(code)) points.set(code, points.size + 1);
         return (ids[k] = points.get(code));
       };
@@ -184,7 +187,11 @@ function rasterTriangle(p, i, g, state) {
     c = point(ic);
   const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
     ac = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-  const n = [ab[1] * ac[2] - ab[2] * ac[1], ab[2] * ac[0] - ab[0] * ac[2], ab[0] * ac[1] - ab[1] * ac[0]];
+  const n = [
+    ab[1] * ac[2] - ab[2] * ac[1],
+    ab[2] * ac[0] - ab[0] * ac[2],
+    ab[0] * ac[1] - ab[1] * ac[0],
+  ];
   let z = 0;
   if (Math.abs(n[1]) > Math.abs(n[z])) z = 1;
   if (Math.abs(n[2]) > Math.abs(n[z])) z = 2;
@@ -275,7 +282,18 @@ export function raster(source, resolution, solid = true, progress = () => {}) {
   const dims = min.map((v, a) =>
     Math.max(1, Math.min(resolution, Math.ceil((max[a] - v) / pitch - 1e-6)))
   );
-  const origin = min.map((v, a) => (v + max[a] - dims[a] * pitch) / 2);
+  return sample(source, { resolution, dims, pitch }, solid, progress);
+}
+
+// Roblox Mode has a density in source meters. Standard's opt-in converter
+// continues to use the manually chosen number of cells on the longest edge.
+export function rasterWorld(source, density, solid = true, progress = () => {}) {
+  return sample(source, worldGrid(source, density), solid, progress);
+}
+
+function sample(source, layout, solid, progress) {
+  const { dims, pitch, resolution } = layout;
+  const origin = source.min.map((v, a) => (v + source.max[a] - dims[a] * pitch) / 2);
   const parts = source.parts
     .filter((p) => !source.materials[p.material].outline)
     .map((p) => {
@@ -299,7 +317,7 @@ export function raster(source, resolution, solid = true, progress = () => {}) {
     limits: { hits: 0, tests: 0 },
   };
   progress('Checking edges');
-  const { parent, groups } = topology(parts);
+  const { parent, groups } = topology(parts, resolution >= 128);
   progress('Sampling surfaces');
   const tiny = { closed: false, volume: 0, marked: 0 };
   for (const p of parts)
@@ -338,7 +356,7 @@ export function raster(source, resolution, solid = true, progress = () => {}) {
       }
     }
   }
-  return { colors, materials, dims, pitch, origin, closed, open, interior, resolution, solid };
+  return { colors, materials, ...layout, origin, closed, open, interior, solid };
 }
 
 export function merge(raw, limit, keepGrid = false) {

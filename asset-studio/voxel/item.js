@@ -1,7 +1,8 @@
 import { selected } from './capture.js';
 import { blockViewer } from './viewer.js';
 import { fileActions, access } from './entry.js';
-import { MAX_PARTS, WARN_PARTS, measure } from './blocks.js';
+import { MAX_PARTS, WARN_PARTS } from './blocks.js';
+import { MAX_DENSITY, labelSize, worldSize, densityLabel } from './world.js';
 import { filename } from './roblox.js';
 import { transfer, draft } from './cards.js';
 
@@ -131,7 +132,7 @@ export function mountItem(app, view, options) {
   }
   function controlsState() {
     const locked = tier === null && !busy && !failed;
-    const tooLarge = !!(result && !locked && !busy && result.partCount > MAX_PARTS);
+    const tooLarge = !!(result && !locked && !busy && (result.partCount > MAX_PARTS || result.limited));
     download.hidden = (!failed && locked) || tooLarge;
     query('.mx-limit').hidden = !tooLarge;
     license.hidden = !locked;
@@ -142,6 +143,7 @@ export function mountItem(app, view, options) {
       !tier ||
       failed ||
       result.partCount > MAX_PARTS ||
+      result.limited ||
       !valid()
     );
     lower.disabled = saving;
@@ -152,18 +154,22 @@ export function mountItem(app, view, options) {
         : 'Download .rbxmx';
     if (!result || failed) return;
     const cfg = options.get(),
-      { unit, size } = measure(result, cfg.studs);
-    const label = size.map((v) => +v.toFixed(2)).join(' × ') + ' studs';
+      { unit, size } = worldSize(result, cfg.scale);
+    const label = labelSize(size);
     const warnings = [];
+    if (result.limited)
+      warnings.push(
+        'Grid limit. Preview at ' + densityLabel(result.density) + '. Choose a coarser grid to download.'
+      );
     if (result.partCount > MAX_PARTS)
-      warnings.push('Over 12,000 Parts. Choose fewer cells to download.');
-    else if (result.partCount > WARN_PARTS)
-      warnings.push('Large model. Try fewer cells for repeated props.');
+      warnings.push('Over 12,000 Parts. Lower the resolution to download.');
+    else if (!result.limited && result.partCount > WARN_PARTS)
+      warnings.push('Large model. Try fewer cells per meter for repeated props.');
     if (cfg.collision && unit < 0.05) warnings.push('Collision may extend beyond thin blocks.');
     if (locked) warnings.push('Preview only. A license is needed for this selection.');
-    const headline = count(result.partCount) + ' Parts';
+    const headline = count(result.partCount) + (result.partCount === 1 ? ' Part' : ' Parts');
     const detail = [
-      count(result.count) + ' voxels',
+      count(result.count) + (result.count === 1 ? ' voxel' : ' voxels'),
       label,
       source.animated ? 'Static pose' : '',
       !result.solid || !result.closed ? 'Shell' : result.open ? 'Open shells' : '',
@@ -174,14 +180,32 @@ export function mountItem(app, view, options) {
     meter.querySelector('strong').dataset.short =
       count(result.count) + ' voxels' + (source.animated ? ' · static' : '');
     meter.querySelector('span').textContent = detail;
-    meter.title = 'Change Roblox settings';
+    meter.title =
+      result.dims.join(' × ') +
+      ' cells · ' +
+      label +
+      ' · ' +
+      +unit.toFixed(4) +
+      ' studs per cell. Change Roblox settings';
     meter.setAttribute('aria-label', headline + '. ' + detail + '. Change Roblox settings');
     if (!saveTimer)
-      note(warnings.join(' '), result.partCount > WARN_PARTS || (cfg.collision && unit < 0.05));
+      note(
+        warnings.join(' '),
+        result.limited || result.partCount > WARN_PARTS || (cfg.collision && unit < 0.05)
+      );
     stats.hidden = false;
-    lower.hidden = !choice;
-    if (choice)
-      lower.textContent = `Use ${choice.resolution} cells for ${count(choice.partCount)} Parts`;
+    const finer = result.resolution <= 4 && cfg.density < MAX_DENSITY && !result.limited;
+    const suggestion = finer ? Math.min(MAX_DENSITY, Math.ceil(10 / source.span)) : choice?.density;
+    lower.hidden = !suggestion;
+    if (suggestion) {
+      lower.dataset.density = String(suggestion);
+      lower.textContent = finer
+        ? `More detail at ${densityLabel(suggestion)}`
+        : `Use ${densityLabel(suggestion)} for ${count(choice.partCount)} ${choice.partCount === 1 ? 'Part' : 'Parts'}`;
+      lower.title = 'Change the grid for all models. World scale stays the same.';
+    }
+    stage.dataset.density = String(result.density);
+    stage.dataset.limited = String(result.limited);
     stage.dataset.parts = String(result.partCount);
     stage.dataset.cells = String(result.resolution);
   }
@@ -349,7 +373,7 @@ export function mountItem(app, view, options) {
       });
     canvas.hidden = false;
     preview.setResult(blocks, orient);
-    preview.update('parts', false, options.get().studs);
+    preview.update('parts', false, worldSize(blocks, options.get().scale).unit * blocks.resolution);
   }
   function build(fresh) {
     const job = worker;
@@ -501,8 +525,7 @@ export function mountItem(app, view, options) {
   // the stock move if playback is paused. Give it the selected move before it
   // starts the new style, then capture and pause that new actor as usual.
   function beforeStyle(e) {
-    if (person && !toggling && e.target.closest('[data-style][aria-pressed=false]'))
-      restoreMotion();
+    if (person && !toggling && e.target.closest('[data-style][aria-pressed=false]')) restoreMotion();
   }
   view.addEventListener('click', beforeStyle, true);
   view.addEventListener('click', pose);
@@ -517,7 +540,8 @@ export function mountItem(app, view, options) {
   window.addEventListener('storage', accessChanged);
   retry.onclick = () => plan();
   lower.onclick = () => {
-    if (choice && !saving) options.apply({ ...options.get(), resolution: choice.resolution });
+    if (result && !lower.hidden && !saving)
+      options.apply({ ...options.get(), density: +lower.dataset.density });
   };
   async function received(file, revision) {
     try {
@@ -550,7 +574,15 @@ export function mountItem(app, view, options) {
     }
   }
   download.onclick = async () => {
-    if (!valid() || download.disabled || !result || saving || result.partCount > MAX_PARTS) return;
+    if (
+      !valid() ||
+      download.disabled ||
+      !result ||
+      result.limited ||
+      saving ||
+      result.partCount > MAX_PARTS
+    )
+      return;
     clearTimeout(saveTimer);
     saveTimer = 0;
     const revision = generation;
@@ -567,7 +599,7 @@ export function mountItem(app, view, options) {
       worker.postMessage({
         action: 'save',
         revision,
-        settings: { name: source.name, studs: config.studs, collision: config.collision, readme },
+        settings: { name: source.name, scale: config.scale, collision: config.collision, readme },
       });
       sent = true;
     } catch {
@@ -584,7 +616,7 @@ export function mountItem(app, view, options) {
     matches,
     refresh(rebuild) {
       if (!valid() || !worker) {
-        if (rebuild && busy && !token) {
+        if (rebuild && (failed || (busy && !token))) {
           draftSeen = null;
           plan();
         }
@@ -592,7 +624,12 @@ export function mountItem(app, view, options) {
       }
       if (rebuild) build(false);
       else {
-        preview?.update('parts', false, options.get().studs);
+        if (result)
+          preview?.update(
+            'parts',
+            false,
+            worldSize(result, options.get().scale).unit * result.resolution
+          );
         controlsState();
       }
     },

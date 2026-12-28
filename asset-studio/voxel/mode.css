@@ -7,6 +7,10 @@
   width: 100%;
   height: 100%;
 }
+.mx-on .pic[data-mx='ready'] canvas {
+  transform: scale(var(--mx-zoom, 1));
+  transform-origin: center center;
+}
 .mx-on .pic[data-mx='idle'] canvas,
 .mx-on .pic[data-mx='wait'] canvas,
 .mx-on .pic[data-mx='unavailable'] canvas {
@@ -51,6 +55,17 @@
   font-weight: 750;
   box-shadow: 0 1px 3px #1f1a1715;
   max-width: calc(100% - 14px);
+}
+.mx-on .pic[data-mx='ready'] .mx-tag {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 7px;
+  border-radius: 7px;
+  line-height: 1.2;
+}
+.mx-on .pic[data-mx='ready'] .mx-tag.mx-limited {
+  background: var(--ink);
+  color: #fff;
 }
 .mx-tag:empty,
 .mx-on .strip .mx-tag {

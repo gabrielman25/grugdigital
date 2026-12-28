@@ -1,4 +1,5 @@
-import { raster, merge } from './raster.js';
+import { MIN_DENSITY } from './world.js';
+import { raster, rasterWorld, merge } from './raster.js';
 import { MIN_RESOLUTION, MAX_PARTS } from './blocks.js';
 import { modelFile } from './roblox.js';
 
@@ -7,21 +8,25 @@ let model, raw, result, lower;
 // Measure a real alternative with the same source, fill and palette. Never
 // replace preview or export data until the user explicitly selects it.
 function measureLower(resolution, solid, limit) {
-  let n = resolution;
-  while (n > MIN_RESOLUTION) {
-    n = Math.max(MIN_RESOLUTION, Math.round(n / 2));
-    const sample = raster(model, n, solid);
+  const shared = result.density != null;
+  const min = shared ? MIN_DENSITY : MIN_RESOLUTION;
+  if (result.limited && result.partCount <= MAX_PARTS)
+    return { density: result.density, partCount: result.partCount };
+  let n = shared ? result.density : resolution;
+  while (n > min) {
+    n = Math.max(min, Math.round(n / 2));
+    const sample = (shared ? rasterWorld : raster)(model, n, solid);
     const { partCount } = merge(sample, limit);
     if (partCount < result.partCount && partCount <= MAX_PARTS) {
       lower = sample;
-      return { resolution: n, partCount };
+      return shared ? { density: n, partCount } : { resolution: n, partCount };
     }
   }
   return null;
 }
 
 self.onmessage = ({ data }) => {
-  const { action, source, resolution, solid, limit, settings, revision } = data;
+  const { action, source, density, resolution, solid, limit, settings, revision } = data;
   if (action === 'compare') {
     let alternative = null;
     try {
@@ -46,16 +51,24 @@ self.onmessage = ({ data }) => {
     result = null;
     const progress = (stage) => self.postMessage({ stage, revision });
     const start = performance.now();
-    const matches = (r) => r?.resolution === resolution && r.solid === solid;
-    if (!matches(raw)) raw = matches(lower) ? lower : raster(model, resolution, solid, progress);
+    const matches = (r) =>
+      r &&
+      r.solid === solid &&
+      (density != null
+        ? r.requestedDensity === density
+        : r.density == null && r.resolution === resolution);
+    if (!matches(raw))
+      raw = matches(lower)
+        ? lower
+        : density != null
+          ? rasterWorld(model, density, solid, progress)
+          : raster(model, resolution, solid, progress);
     lower = null;
     progress('Merging matching blocks');
     result = merge(raw, limit, true);
     // Hand the resolved style-ID grid to the preview without copying it.
     // The worker retains the exact, lossless cuboids for .rbxmx serialization.
-    self.postMessage({ revision, result, elapsed: performance.now() - start }, [
-      result.grid.buffer,
-    ]);
+    self.postMessage({ revision, result, elapsed: performance.now() - start }, [result.grid.buffer]);
   } catch (error) {
     self.postMessage({ revision, error: error.message || 'Could not build this model.' });
   }

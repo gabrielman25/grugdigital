@@ -1,3 +1,4 @@
+import { worldSize, labelSize, decimal } from './world.js';
 import { capture } from './capture.js';
 import { blockViewer } from './viewer.js';
 
@@ -222,9 +223,7 @@ export function cards(app, getOptions) {
         const row = rows.get(entry.target.closest('.card'));
         if (!row) continue;
         const visible =
-          entry.isIntersecting &&
-          entry.intersectionRect.width > 6 &&
-          entry.intersectionRect.height > 6;
+          entry.isIntersecting && entry.intersectionRect.width > 6 && entry.intersectionRect.height > 6;
         if (visible === row.visible) continue;
         row.visible = visible;
         if (visible) queue(row);
@@ -233,7 +232,8 @@ export function cards(app, getOptions) {
           row.canvas.width = row.canvas.height = 1;
           row.pic.dataset.mx = 'idle';
           row.badge.textContent = '';
-          row.key = null;
+          row.key = row.frame = null;
+          reframe();
         }
       }
     },
@@ -253,21 +253,68 @@ export function cards(app, getOptions) {
       cache.delete(oldest);
     }
   }
+  // Fitted orthographic snapshots stay in the bounded bitmap cache.
+  // Apply the same displayed pixels/meter across visible catalog cards when
+  // comparing. Neither option creates a new model or changes its voxel data.
+  let layout = 0;
+  function reframe() {
+    if (layout || closed) return;
+    layout = requestAnimationFrame(() => {
+      layout = 0;
+      const { compare, scale } = getOptions();
+      const active = [];
+      let least = Infinity;
+      for (const row of rows.values()) {
+        if (!row.visible || !row.frame || row.pic.dataset.mx !== 'ready') continue;
+        const { canvas, frame } = row;
+        // CSS card widths can be fractional. A transformed DOMRect includes
+        // the previous zoom, so compare against the unscaled CSS dimensions.
+        const box = getComputedStyle(canvas);
+        const ppm =
+          frame.pixelsPerMeter *
+          Math.min(parseFloat(box.width) / canvas.width, parseFloat(box.height) / canvas.height);
+        if (!(ppm > 0)) continue;
+        if (compare && !row.pic.closest('.strip')) least = Math.min(least, ppm);
+        active.push({ row, ppm });
+      }
+      for (const { row, ppm } of active) {
+        const { canvas, frame, badge, pic } = row;
+        const zoom = compare && !pic.closest('.strip') ? Math.min(1, least / ppm) : 1;
+        canvas.style.setProperty('--mx-zoom', String(zoom));
+        const { size } = worldSize(frame, scale);
+        const longest = Math.max(...size);
+        const axis = ['wide', 'tall', 'deep'][size.indexOf(longest)];
+        badge.textContent =
+          decimal(longest) + ' studs' + (frame.limited ? ' · ' + frame.density + '/m' : '');
+        badge.title =
+          labelSize(size) +
+          ' · ' +
+          decimal(longest) +
+          ' studs ' +
+          axis +
+          (frame.limited ? ' · coarser preview at ' + frame.density + ' cells/m' : '');
+        badge.setAttribute('aria-label', badge.title);
+        badge.classList.toggle('mx-limited', frame.limited);
+      }
+    });
+  }
+  const resize = new ResizeObserver(reframe);
+  resize.observe(app.root);
   function show(row, key, entry) {
     if (!row.visible || closed || !app.main.contains(row.card) || row.key !== key) return;
-    const { canvas, pic, badge } = row;
+    const { canvas, pic } = row;
     canvas.width = entry.image.width;
     canvas.height = entry.image.height;
     canvas.getContext('2d').drawImage(entry.image, 0, 0);
     pic.dataset.mx = 'ready';
-    badge.textContent = '';
-    badge.removeAttribute('title');
+    row.frame = entry.frame;
+    reframe();
   }
   const sourceKey = (it) => JSON.stringify([app.same(it), it.q || '', it.locks]);
   function cacheKey(it) {
     const opts = getOptions();
     // Physical scale and collision leave every voxel and projected pixel unchanged.
-    return [sourceKey(it), opts.resolution, opts.limit, opts.solid].join('|');
+    return [sourceKey(it), opts.density, opts.limit, opts.solid].join('|');
   }
   async function input(it, task) {
     const key = sourceKey(it);
@@ -306,6 +353,7 @@ export function cards(app, getOptions) {
     }
     s.pic.dataset.mx = 'wait';
     s.badge.textContent = '';
+    s.frame = null;
     const task = running.get(key) ||
       waiting.get(key) || { key, rows: new Set(), dead: false, opts: getOptions() };
     task.rows.add(s);
@@ -364,12 +412,17 @@ export function cards(app, getOptions) {
           true
         );
       }
-      const snap = renderer.thumbnail(result, source);
+      const { canvas: snap, pixelsPerMeter } = renderer.thumbnail(result, source);
       const image = document.createElement('canvas');
       image.width = snap.width;
       image.height = snap.height;
       image.getContext('2d').drawImage(snap, 0, 0);
-      const entry = { image, bytes: image.width * image.height * 4 };
+      const { density, limited, bounds } = result;
+      const entry = {
+        image,
+        bytes: image.width * image.height * 4,
+        frame: { pixelsPerMeter, density, limited, bounds },
+      };
       remember(name, entry);
       for (const row of task.rows) show(row, task.key, entry);
     } catch (err) {
@@ -429,13 +482,16 @@ export function cards(app, getOptions) {
     placeholder(it) {
       return cache.get(cacheKey(it))?.image;
     },
-    refresh() {
-      for (const row of rows.values()) if (row.visible) queue(row);
+    refresh(rebuild = true) {
+      if (rebuild) for (const row of rows.values()) if (row.visible) queue(row);
+      reframe();
     },
     dispose() {
       closed = true;
       document.removeEventListener('visibilitychange', visibility);
       observer.disconnect();
+      resize.disconnect();
+      cancelAnimationFrame(layout);
       cancelAnimationFrame(scheduled);
       for (const task of [...waiting.values(), ...running.values()]) cancel(task);
       for (const slot of slots) slot.worker?.terminate();
@@ -448,6 +504,7 @@ export function cards(app, getOptions) {
         const { card, canvas, badge, pic } = row;
         detachPeek(card);
         delete pic.dataset.mx;
+        canvas.style.removeProperty('--mx-zoom');
         badge.remove();
         if (!app.main.contains(card) || app.page === 'store' || app.page?.startsWith('search-'))
           continue;

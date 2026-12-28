@@ -1,3 +1,4 @@
+import { worldSize } from './world.js';
 import { MAX_PARTS, RECORD, measure } from './blocks.js';
 
 const xml = (value) =>
@@ -18,11 +19,12 @@ const faces = ['Top', 'Bottom', 'Left', 'Right', 'Front', 'Back']
 // XML v4 uses the serialized property names size, shape and Color3uint8.
 // 0xFFRRGGBB is an unsigned integer. Opacity is a separate float. The model
 // has no PrimaryPart, invisible root, script, mesh, weld or external content.
-export function modelFile(result, { name, studs, collision = false, readme = '' }) {
+export function modelFile(result, { name, studs, scale, collision = false, readme = '' }) {
   const { parts, styles, partCount } = result;
   if (!partCount || partCount > MAX_PARTS || parts.length !== partCount * RECORD)
     throw Error('Reduce the Part count before saving.');
-  const { unit, pivot } = measure(result, studs);
+  if (result.limited) throw Error('Choose a coarser grid before downloading.');
+  const { unit, pivot } = result.density == null ? measure(result, studs) : worldSize(result, scale);
   const notes = String(readme)
     .replaceAll(/-{2,}/g, '—')
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '');
