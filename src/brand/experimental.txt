@@ -7,3 +7,4 @@
 Roblox skyboxes | /roblox-skyboxes/ | roblox-skyboxes.webp | Pick a sky | for your Roblox game, change it, and save it | A sky from the skybox maker: green and purple northern lights and a full moon over snowy mountains and a frozen lake
 Level editor | /level-editor/ | level-editor.webp | Build a level | and walk through it, right in your browser | A level made in the level editor, seen from above: stone rooms with torches, carpets, barrels and monsters
 Roblox faces | /roblox-faces/ | roblox-faces.webp | Make a face | for your Roblox character and save it as a decal | A row of plain blocky heads from the face maker, each with its own face: a big open smile with freckles, a wink, a smirk and a beard
+Living wallpaper | /living-wallpaper/ | living-wallpaper.webp | Grow a landscape | and feed the creatures that live in it | Creatures eating burgers and cake among flowers under pink blossom trees by a lake
