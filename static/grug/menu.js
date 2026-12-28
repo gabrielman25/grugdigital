@@ -84,7 +84,8 @@
       ['Roblox Proximity Prompt Maker', '/roblox-custom-proximity-prompt-maker/', '/roblox-custom-proximity-prompt-maker/menu-preview.webp'],
       ['Roblox Inventory & Hotbar Maker', '/roblox-custom-inventory-and-hotbar-maker/', '/roblox-custom-inventory-and-hotbar-maker/menu-preview.webp'],
       ['Roblox Dialogue Maker', '/roblox-studio-dialogue-maker/', '/roblox-studio-dialogue-maker/menu-preview.webp'],
-      ['Roblox Chain Maker', '/roblox-custom-chain-maker/', '/roblox-custom-chain-maker/menu-preview.webp']
+      ['Roblox Chain Maker', '/roblox-custom-chain-maker/', '/roblox-custom-chain-maker/menu-preview.webp'],
+      ['Roblox Screen Transition & Teleporter Maker', '/roblox-screen-transition-maker/', '/roblox-screen-transition-maker/menu-preview.webp']
     ]) },
     { name: 'Legacy', icon: 'clock', accent: 'ink', links: [
       ['Character editor', '/roblox-to-minecraft/convert/', '/static/grug/menu-previews/legacy.webp'],
