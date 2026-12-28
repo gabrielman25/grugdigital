@@ -1,0 +1,831 @@
+/* The shared v3 kit supplies the type, controls, icons and color tokens. */
+.vx-dialog,
+.vx-dialog * {
+  box-sizing: border-box;
+}
+.vx-dialog[open] {
+  --vx-gap: clamp(12px, 1.5vw, 24px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 1rem;
+  line-height: 1.35;
+  overscroll-behavior: contain;
+}
+.vx-dialog::backdrop {
+  background: var(--g-bg);
+}
+.vx-dialog :is(button, input, select) {
+  font-family: var(--g-font);
+  touch-action: manipulation;
+}
+.vx-dialog [hidden] {
+  display: none !important;
+}
+.vx-dialog p,
+.vx-dialog h1,
+.vx-dialog h2 {
+  margin: 0;
+}
+.vx-dialog [data-g-icon] {
+  font-size: 1rem;
+}
+.vx-dialog .g-btn {
+  min-height: 44px;
+}
+.vx-dialog .g-btn--icon {
+  width: 44px;
+  padding: 0;
+}
+.vx-dialog .g-btn--icon[aria-pressed='true'],
+.vx-dialog .vx-presets [aria-pressed='true'] {
+  --_bg: var(--g-text);
+  --_fg: var(--g-bg);
+  --_bd: transparent;
+}
+.vx-top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+  background: var(--g-surface);
+  box-shadow: 0 1px var(--g-line-soft);
+  padding: calc(12px + env(safe-area-inset-top)) max(var(--vx-gap), calc((100vw - 1500px) / 2)) 12px;
+}
+.vx-brand {
+  display: flex;
+  align-items: center;
+}
+.vx-top .g-logo {
+  display: block;
+  height: 28px;
+}
+.vx-top h1 {
+  font-size: 1.22rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  border-left: 2px solid var(--g-line-soft);
+  padding-left: 18px;
+}
+.vx-name {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--g-muted);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vx-close {
+  flex: none;
+  margin-left: auto;
+}
+.vx-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(350px, 31vw, 424px);
+  gap: var(--vx-gap);
+  width: min(100%, calc(1500px + 2 * var(--vx-gap)));
+  margin-inline: auto;
+  padding: var(--vx-gap);
+  min-height: 0;
+}
+.vx-preview,
+.vx-card {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  gap: 14px;
+}
+.vx-preview {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.vx-stage,
+.vx-stats,
+.vx-card {
+  background: var(--g-surface);
+  border-radius: 20px;
+}
+.vx-stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.vx-stage.vx-cover {
+  background: var(--vx-cover);
+}
+.vx-tools,
+.vx-row,
+.vx-caption,
+.vx-heading,
+.vx-busy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.vx-tools,
+.vx-caption {
+  padding: 16px 18px;
+}
+.vx-camera {
+  display: flex;
+  gap: 6px;
+}
+.vx-tools .g-seg,
+.vx-row .g-seg {
+  padding: 3px;
+  gap: 2px;
+}
+.vx-dialog .g-seg button {
+  height: 38px;
+  font-size: 0.9375rem;
+  padding-inline: 15px;
+}
+.vx-stage .g-seg button[aria-pressed='true'] {
+  background: var(--g-text);
+  color: var(--g-bg);
+}
+.vx-surface {
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+}
+.vx-surface canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  outline-offset: -4px;
+}
+.vx-surface canvas:active {
+  cursor: grabbing;
+}
+.vx-compare {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  place-items: start center;
+  pointer-events: none;
+}
+.vx-compare::after {
+  content: '';
+  position: absolute;
+  inset: 0 50% 0 auto;
+  border-left: 1px solid var(--g-line);
+}
+.vx-compare span {
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 0.3rem 0.75rem;
+  background: var(--g-surface);
+  border-radius: 99px;
+}
+.vx-caption {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--g-muted);
+}
+.vx-caption > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.vx-cover .vx-caption > span {
+  background: var(--g-surface);
+  padding: 6px 10px;
+  border-radius: 20px;
+}
+.vx-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .vx-touch {
+    display: inline;
+  }
+  .vx-mouse {
+    display: none;
+  }
+}
+.vx-stats {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2.5vw, 46px);
+  padding: 18px clamp(16px, 2.25vw, 38px);
+}
+.vx-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.vx-stats strong {
+  font: 700 clamp(1.6rem, 2.5vw, 2.5rem) / 1.02 var(--g-font-fun);
+  letter-spacing: -0.018em;
+  font-variant-numeric: tabular-nums;
+}
+.vx-stats span {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--g-muted);
+}
+.vx-stats > [data-g-icon] {
+  align-self: center;
+  font-size: 1.5rem;
+  color: var(--g-muted);
+}
+.vx-stats .vx-saving {
+  margin-left: auto;
+  border-left: 1px solid var(--g-line);
+  padding-left: clamp(10px, 2.8vw, 46px);
+}
+.vx-stats {
+  align-items: flex-end;
+}
+.vx-stats [data-metric='parts'] {
+  color: var(--g-accent-text);
+  font-size: clamp(2rem, 3vw, 2.85rem);
+}
+.vx-stats [data-metric='parts'] + span {
+  color: var(--g-text);
+  font-weight: 750;
+}
+.vx-stats [data-metric='saved'] {
+  font-size: clamp(1.25rem, 1.85vw, 1.75rem);
+  color: var(--g-muted);
+  font-weight: 600;
+}
+.vx-stats .vx-saving span {
+  font-size: 0.82rem;
+}
+.vx-dialog .vx-alternative {
+  display: block;
+  cursor: pointer;
+  min-height: 32px;
+  margin: 3px 0 -3px;
+  padding: 2px 0;
+  background: none;
+  border: 0;
+  font-size: 0.86rem;
+  font-weight: 690;
+  color: var(--g-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-align: left;
+}
+.vx-dialog .vx-alternative:hover {
+  color: var(--g-text);
+}
+.vx-dialog #vx-res-hint {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 3px 0 -3px;
+}
+.vx-card {
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  gap: 0;
+}
+.vx-scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 22px 22px 18px;
+  scrollbar-width: thin;
+}
+.vx-heading h2 {
+  font-size: clamp(1.2rem, 1.65vw, 1.6rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.12;
+}
+.vx-heading h2 i[data-g-icon] {
+  font-size: 1.45rem;
+}
+.vx-heading .vx-import {
+  font-size: 0.8125rem;
+  padding-inline: 11px;
+  min-height: 40px;
+}
+.vx-field {
+  border-top: 1px solid var(--g-line-soft);
+  padding-top: 14px;
+  margin-top: 16px;
+}
+.vx-row {
+  font-weight: 700;
+  min-height: 28px;
+}
+.vx-unit {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.98rem;
+}
+.vx-dialog .vx-sub,
+.vx-dialog .vx-warning {
+  font-size: 0.845rem;
+  line-height: 1.38;
+  color: var(--g-muted);
+  margin-top: 6px;
+}
+.vx-dialog .vx-pose {
+  margin-top: 9px;
+}
+.vx-dialog .vx-credit {
+  font-size: 0.765rem;
+  margin-top: 14px;
+}
+.vx-dialog .g-range {
+  display: block;
+  margin: 1px 0 4px;
+  cursor: pointer;
+  height: 30px;
+  accent-color: var(--g-accent-text);
+}
+.vx-dialog .g-range:focus-visible {
+  outline-offset: 2px;
+}
+.vx-presets {
+  display: flex;
+  gap: 5px;
+}
+.vx-presets .g-btn {
+  flex: 1;
+  min-height: 39px;
+  padding-inline: 8px;
+  font-size: 0.84rem;
+}
+.vx-swatches {
+  height: 22px;
+  display: flex;
+  border-radius: 7px;
+  overflow: hidden;
+  margin: 11px 0 8px;
+  background: var(--g-surface-3);
+  position: relative;
+}
+.vx-swatches::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--g-line-soft);
+  pointer-events: none;
+}
+.vx-swatches span {
+  flex: 1;
+}
+.vx-row select.g-input {
+  width: auto;
+  font-size: 0.94rem;
+  padding: 8px 26px 8px 14px;
+  cursor: pointer;
+  border-radius: 22px;
+  min-height: 42px;
+}
+.vx-row .g-seg button {
+  font-size: 0.94rem;
+  padding-inline: 20px;
+}
+.vx-studs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.925rem;
+  font-weight: 500;
+}
+.vx-studs .g-input {
+  font-size: 1rem;
+  text-align: center;
+  font-weight: 700;
+  width: 88px;
+  padding-inline: 6px;
+}
+.vx-studs .g-input[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 2px var(--g-bad);
+}
+.vx-row[for='vx-collide'] {
+  cursor: pointer;
+  min-height: 36px;
+}
+.vx-export {
+  border-top: 1px solid var(--g-line-soft);
+  padding: 16px 22px max(16px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+.vx-export .vx-download,
+.vx-export .vx-unlock {
+  width: 100%;
+  min-height: 52px;
+}
+.vx-export .vx-warning {
+  margin: 0 0 10px;
+  color: var(--g-yellow-deep);
+  font-weight: 650;
+  text-align: left;
+}
+.vx-dialog[data-g-theme='dark'] .vx-warning {
+  color: var(--g-yellow-glow);
+}
+.vx-dialog .vx-export .vx-error {
+  color: var(--g-bad-deep);
+}
+.vx-dialog[data-g-theme='dark'] .vx-export .vx-error {
+  color: var(--g-orange-glow);
+}
+.vx-busy {
+  min-height: 52px;
+  font-size: 0.925rem;
+  font-weight: 600;
+}
+.vx-export .vx-license {
+  font-size: 0.83rem;
+  margin: 9px 0 0;
+}
+.vx-help {
+  width: min(500px, calc(100vw - 24px));
+  max-height: 90dvh;
+  overflow: auto;
+  color: var(--g-text);
+  background: var(--g-surface);
+  border: 0;
+  border-radius: 20px;
+  padding: 24px;
+  line-height: 1.5;
+}
+.vx-help::backdrop {
+  background: rgba(31, 26, 23, 0.55);
+}
+.vx-help ol {
+  padding-left: 22px;
+}
+.vx-help li {
+  margin-block: 0.65em;
+}
+.vx-help p {
+  margin: 12px 0;
+  font-size: 0.92rem;
+  color: var(--g-text-2);
+}
+.vx-help .vx-heading h2 {
+  font-size: 1.4rem;
+}
+.vx-help .g-btn {
+  flex: none;
+}
+@media (max-height: 940px) and (min-width: 801px) {
+  .vx-scroll {
+    padding: 16px 18px;
+  }
+  .vx-field {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+  .vx-export {
+    padding: 13px 18px;
+  }
+  .vx-stats {
+    padding-block: 15px;
+  }
+  .vx-dialog .vx-sub {
+    font-size: 0.815rem;
+    line-height: 1.32;
+  }
+}
+@media (min-width: 801px) and (max-width: 1040px) {
+  .vx-tools,
+  .vx-caption {
+    padding: 12px;
+  }
+  .vx-dialog .vx-tools .g-seg button {
+    padding-inline: 10px;
+    font-size: 0.86rem;
+  }
+  .vx-camera {
+    gap: 4px;
+  }
+  .vx-scroll {
+    padding-inline: 16px;
+  }
+  .vx-stats {
+    gap: 12px;
+  }
+  .vx-stats strong {
+    font-size: 1.75rem;
+  }
+  .vx-stats span {
+    font-size: 0.825rem;
+  }
+  .vx-caption {
+    font-size: 0.77rem;
+  }
+}
+@media (max-width: 800px) and (orientation: portrait), (max-width: 650px) {
+  .vx-dialog[open] {
+    --vx-gap: 10px;
+  }
+  .vx-top {
+    gap: 10px;
+    padding-block: calc(8px + env(safe-area-inset-top)) 8px;
+  }
+  .vx-top .g-logo {
+    height: 21px;
+  }
+  .vx-top h1 {
+    font-size: 1rem;
+    padding-left: 10px;
+  }
+  .vx-name {
+    font-size: 0.84rem;
+  }
+  .vx-close {
+    width: 44px;
+    padding: 0;
+  }
+  .vx-close span {
+    display: none;
+  }
+  .vx-work {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 46%) minmax(0, 1fr);
+    padding-bottom: 0;
+  }
+  .vx-preview {
+    gap: 0;
+    background: var(--g-surface);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .vx-stage,
+  .vx-card {
+    border-radius: 16px;
+  }
+  .vx-stage {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .vx-tools {
+    padding: 7px 8px 1px;
+    gap: 4px;
+  }
+  .vx-tools .g-seg {
+    gap: 0;
+  }
+  .vx-dialog .vx-tools .g-seg button {
+    height: 38px;
+    font-size: 0.81rem;
+    padding-inline: 10px;
+  }
+  .vx-camera {
+    gap: 3px;
+  }
+  .vx-caption {
+    display: none;
+  }
+  .vx-stats {
+    gap: 10px;
+    padding: 8px 15px 10px;
+    border-top: 1px solid var(--g-line-soft);
+    border-radius: 0;
+    justify-content: space-between;
+  }
+  .vx-stats > div {
+    gap: 2px;
+    flex: 1;
+  }
+  .vx-stats strong {
+    font-size: 1.45rem;
+  }
+  .vx-stats span {
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+  .vx-stats > [data-g-icon] {
+    font-size: 1rem;
+  }
+  .vx-stats .vx-saving {
+    padding-left: 14px;
+    margin-left: auto;
+    flex: 0 0 auto;
+  }
+  .vx-compare span {
+    font-size: 0.71rem;
+    padding: 2px 6px;
+  }
+  .vx-card {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .vx-scroll {
+    padding: 10px 14px 16px;
+  }
+  .vx-heading h2 {
+    font-size: 1.2rem;
+  }
+  .vx-field {
+    margin-top: 8px;
+    padding-top: 10px;
+  }
+  .vx-dialog .g-range {
+    height: 34px;
+  }
+  .vx-presets .g-btn,
+  .vx-heading .vx-import {
+    min-height: 44px;
+  }
+  .vx-export {
+    padding: 10px 14px max(10px, env(safe-area-inset-bottom));
+  }
+  .vx-export .vx-download,
+  .vx-export .vx-unlock {
+    min-height: 46px;
+    font-size: 1rem;
+  }
+  .vx-export .vx-license {
+    margin-top: 6px;
+    font-size: 0.785rem;
+  }
+  .vx-export .vx-warning {
+    font-size: 0.8rem;
+    margin-bottom: 7px;
+  }
+  .vx-dialog .vx-sub {
+    font-size: 0.815rem;
+  }
+  .vx-row select.g-input {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 410px) {
+  .vx-tools [data-option='back'] {
+    display: none;
+  }
+  .vx-brand {
+    display: none;
+  }
+  .vx-top h1 {
+    padding-left: 4px;
+    border: 0;
+  }
+}
+@media (max-width: 365px) {
+  .vx-dialog .vx-tools .g-seg button {
+    padding-inline: 7px;
+    font-size: 0.77rem;
+  }
+  .vx-presets .g-btn {
+    font-size: 0.77rem;
+    padding-inline: 6px;
+  }
+  .vx-heading .vx-import {
+    font-size: 0.75rem;
+    padding-inline: 9px;
+  }
+  .vx-heading h2 {
+    font-size: 1.09rem;
+  }
+  .vx-scroll {
+    padding-inline: 11px;
+  }
+  .vx-stats {
+    padding-inline: 12px;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) and (min-width: 651px),
+  (min-width: 651px) and (max-width: 800px) and (orientation: landscape) {
+  .vx-dialog[open] {
+    --vx-gap: 8px;
+  }
+  .vx-top {
+    padding: 4px 10px;
+  }
+  .vx-top .g-logo {
+    height: 22px;
+  }
+  .vx-work {
+    grid-template-columns: minmax(0, 1fr) 310px;
+  }
+  .vx-tools {
+    padding: 5px;
+  }
+  .vx-dialog .vx-tools .g-seg button {
+    font-size: 0.8rem;
+    padding-inline: 9px;
+  }
+  .vx-tools [data-option='back'],
+  .vx-caption {
+    display: none;
+  }
+  .vx-scroll,
+  .vx-export {
+    padding: 8px 12px;
+  }
+  .vx-preview {
+    gap: 6px;
+  }
+  .vx-stage {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .vx-stats {
+    padding: 8px 12px;
+    gap: 10px;
+  }
+  .vx-stats strong {
+    font-size: 1.35rem;
+  }
+  .vx-stats span {
+    font-size: 0.75rem;
+  }
+  .vx-export .vx-download,
+  .vx-export .vx-unlock {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+  .vx-export .vx-license {
+    margin-top: 4px;
+    font-size: 0.75rem;
+  }
+}
+@media (max-height: 540px) and (max-width: 650px) {
+  .vx-dialog[open] {
+    display: block;
+    overflow: auto;
+  }
+  .vx-work {
+    display: block;
+    padding-top: 0;
+  }
+  .vx-preview {
+    height: 310px;
+    margin-bottom: 10px;
+  }
+  .vx-scroll {
+    overflow: visible;
+  }
+  .vx-card {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vx-dialog * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 1040px) {
+  .vx-stats [data-metric='parts'] {
+    font-size: 1.92rem;
+  }
+  .vx-stats [data-metric='saved'] {
+    font-size: 1.27rem;
+  }
+}
+@media (max-width: 800px), (max-height: 530px) {
+  .vx-stats [data-metric='parts'] {
+    font-size: 1.65rem;
+  }
+  .vx-stats [data-metric='saved'] {
+    font-size: 1.17rem;
+  }
+  .vx-stats .vx-saving span {
+    font-size: 0.72rem;
+  }
+  .vx-dialog .vx-alternative,
+  .vx-dialog #vx-res-hint {
+    min-height: 40px;
+    margin-bottom: -5px;
+  }
+}
+@media (max-width: 365px) {
+  .vx-stats {
+    gap: 6px;
+  }
+  .vx-stats .vx-saving {
+    padding-left: 9px;
+  }
+  .vx-stats [data-metric='cells'] {
+    font-size: 1.21rem;
+  }
+  .vx-stats [data-metric='parts'] {
+    font-size: 1.44rem;
+  }
+  .vx-stats [data-metric='saved'] {
+    font-size: 1.08rem;
+  }
+}

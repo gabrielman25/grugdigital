@@ -16,7 +16,12 @@
 <body>
 <div id="studio"></div>
 <script src="studio.js"></script>
-<script>GrugStudio.mount(document.getElementById('studio'), { base: document.baseURI, hash: true, license: '/static/pack-shack/', home: 'https://grugdigital.com/' });</script>
+<script>
+{
+  const studio = GrugStudio.mount(document.getElementById('studio'), { base: document.baseURI, hash: true, license: '/static/pack-shack/', home: 'https://grugdigital.com/' });
+  import('./voxel/entry.js').then(({ attach }) => attach(studio)).catch(console.error);
+}
+</script>
 <script src="about-megan.js?v=1"></script>
 </body>
 </html>

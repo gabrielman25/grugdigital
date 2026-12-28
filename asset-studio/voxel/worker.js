@@ -1,0 +1,60 @@
+import { raster, merge } from './raster.js';
+import { MIN_RESOLUTION, MAX_PARTS } from './blocks.js';
+import { modelFile } from './roblox.js';
+
+let model, raw, result, lower;
+
+// Measure a real alternative with the same source, fill and palette. Never
+// replace preview or export data until the user explicitly selects it.
+function measureLower(resolution, solid, limit) {
+  let n = resolution;
+  while (n > MIN_RESOLUTION) {
+    n = Math.max(MIN_RESOLUTION, Math.round(n / 2));
+    const sample = raster(model, n, solid);
+    const { partCount } = merge(sample, limit);
+    if (partCount < result.partCount && partCount <= MAX_PARTS) {
+      lower = sample;
+      return { resolution: n, partCount };
+    }
+  }
+  return null;
+}
+
+self.onmessage = ({ data }) => {
+  const { action, source, resolution, solid, limit, settings, revision } = data;
+  if (action === 'compare') {
+    let alternative = null;
+    try {
+      alternative = measureLower(resolution, solid, limit);
+    } catch {
+      // A coarse grid may miss every opaque texel of a cutout. The original
+      // selected result stays usable even if its comparison cannot be made.
+    }
+    self.postMessage({ alternative, revision });
+    return;
+  }
+  try {
+    if (action === 'save') {
+      if (!result) throw Error('Refresh the preview before exporting.');
+      self.postMessage({ file: modelFile(result, settings) });
+      return;
+    }
+    if (source) {
+      model = source;
+      raw = lower = null;
+    }
+    result = null;
+    const progress = (stage) => self.postMessage({ stage });
+    const start = performance.now();
+    const matches = (r) => r?.resolution === resolution && r.solid === solid;
+    if (!matches(raw)) raw = matches(lower) ? lower : raster(model, resolution, solid, progress);
+    lower = null;
+    progress('Merging matching blocks');
+    result = merge(raw, limit, true);
+    // Hand the resolved style-ID grid to the preview without copying it.
+    // The worker retains the exact, lossless cuboids for .rbxmx serialization.
+    self.postMessage({ result, elapsed: performance.now() - start }, [result.grid.buffer]);
+  } catch (error) {
+    self.postMessage({ error: error.message || 'Could not build this model.' });
+  }
+};

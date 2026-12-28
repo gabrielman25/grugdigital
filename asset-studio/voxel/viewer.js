@@ -1,0 +1,580 @@
+// A second, demand-drawn WebGL2 canvas. The mounted renderer, its frame rate
+// and the selected full-resolution geometry stay under Asset Studio's control.
+const projection = `
+uniform mat3 camera;
+uniform vec2 offset, scale;
+vec4 project(vec3 p) {
+  vec3 q=camera*p;
+  float w=1.-q.z*.26;
+  return vec4((q.xy-offset*w)*scale,-q.z*.3,w);
+}`;
+const modelVertex = `
+layout(location=0) in vec3 pos;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec2 uv;
+uniform vec3 center;
+uniform float span;
+out vec2 coord;
+out vec3 N;
+void main(){
+  gl_Position=project((pos-center)/span);
+  N=normal;
+  coord=uv;
+}`;
+const modelFragment = `
+uniform sampler2D atlas;
+uniform vec4 tone,crop;
+uniform vec2 fromUV,toUV,shift,lit;
+uniform float blend,cut;
+uniform vec3 sun;
+uniform bool useAtlas,film,face,flipY,solid,linearTone,toon,outline,sharp;
+in vec2 coord;
+in vec3 N;
+vec4 fetchUV(vec2 uv) {
+  if(film){
+    vec2 size=vec2(textureSize(atlas,0));
+    uv=(clamp(uv*size,crop.xy+.5,crop.zw-.5)+shift)/size;
+  }
+  if(sharp){
+    vec2 size=vec2(textureSize(atlas,0));
+    vec2 p=uv*size, d=max(fwidth(p),vec2(.00001)), s=floor(p+.5);
+    uv=(s+clamp((p-s)/d,-.5,.5))/size;
+  }
+  if(flipY) uv.y=1.-uv.y;
+  return texture(atlas,uv);
+}
+void main(){
+  vec4 c=useAtlas ? fetchUV(coord+fromUV) : vec4(1.);
+  if(face) c=mix(c,fetchUV(coord+toUV),blend);
+  if(face||film)c.a=1.;
+  if(linearTone){
+    vec3 lin=mix(pow((c.rgb+.055)/1.055,vec3(2.4)),c.rgb/12.92,lessThanEqual(c.rgb,vec3(.04045)))*tone.rgb;
+    c.rgb=mix(1.055*pow(max(lin,vec3(0.)),vec3(1./2.4))-.055,lin*12.92,lessThanEqual(lin,vec3(.0031308)));
+  }
+  else c.rgb*=tone.rgb;
+  c.a*=tone.a;
+  if(c.a<cut || c.a<=0.) discard;
+  float d=dot(normalize(N),sun);
+  if(!film&&!outline&&!(toon&&!solid))c.rgb*=toon ? mix(vec3(.8,.765,.785),vec3(1.03,1.02,1.),smoothstep(-.35,.5,d)) : vec3(lit.x+lit.y*max(0.,d));
+  color=vec4(c.rgb,solid?1.:c.a);
+}`;
+const blockVertex = `
+layout(location=0) in vec3 pos;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec3 base;
+layout(location=3) in vec3 extent;
+layout(location=4) in vec4 paint;
+uniform vec3 dims;
+uniform float cells;
+out vec3 N,grid,local,box;
+out vec4 rgba;
+void main(){
+  local=pos*extent;
+  grid=base+local;
+  gl_Position=project((grid-.5*dims)/cells);
+  box=extent;
+  N=normal;
+  rgba=paint;
+}`;
+const blockFragment = `
+precision highp sampler3D;
+uniform sampler3D occupancy;
+uniform vec3 dims;
+uniform bool seams;
+in vec3 grid,local,box,N;
+in vec4 rgba;
+float occ(vec3 p){
+  if(any(lessThan(p,vec3(0.)))||any(greaterThanEqual(p,dims)))return 0.;
+  return texture(occupancy,p/dims).r;
+}
+void main(){
+  vec3 n=abs(N),u=n.zxy,v=n.yzx,p=grid+N*.51;
+  float ao=occ(p+u*.62)+occ(p-u*.62)+occ(p+v*.62)+occ(p-v*.62);
+  float light=.72+.32*max(0.,dot(N,normalize(vec3(-.54,.86,.38))))+.055*N.y;
+  light*=1.-min(.29,ao*.115);
+  if(seams){
+    vec3 dist=min(local,box-local)/max(vec3(.00001),fwidth(local))+n*100.;
+    light*=mix(.55,1.,smoothstep(.1,1.2,min(dist.x,min(dist.y,dist.z))));
+  }
+  color=vec4(rgba.rgb*light,rgba.a);
+}`;
+const planeVertex = `
+uniform float bottom;
+out vec2 axis;
+void main(){
+  axis=vec2(gl_VertexID==1?5.:-2.,gl_VertexID==2?5.:-2.);
+  gl_Position=project(vec3(axis.x,bottom,axis.y));
+}`;
+const planeFragment = `
+uniform sampler2D shadow;
+uniform float spacing;
+uniform vec3 ink;
+in vec2 axis;
+void main(){
+  vec2 a=axis/spacing, dx=max(fwidth(a),vec2(.0001));
+  vec2 d=abs(fract(a+.5)-.5)/dx;
+  float line=(1.-smoothstep(.1,.95,min(d.x,d.y)))*(1.-smoothstep(.2,.7,max(dx.x,dx.y)));
+  float shade=texture(shadow,axis/1.4+.5).r;
+  color=vec4(ink,(.11*line+.24*shade)*(1.-smoothstep(.54,1.7,length(axis))));
+}`;
+
+function program(gl, vs, fs) {
+  const id = gl.createProgram(),
+    preamble = '#version 300 es\nprecision highp float;\n';
+  function shader(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, preamble + src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+    gl.attachShader(id, s);
+    gl.deleteShader(s);
+  }
+  shader(gl.VERTEX_SHADER, projection + vs);
+  shader(gl.FRAGMENT_SHADER, 'out vec4 color;\n' + fs);
+  gl.linkProgram(id);
+  if (!gl.getProgramParameter(id, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(id));
+  const loc = {};
+  for (let i = 0; i < gl.getProgramParameter(id, gl.ACTIVE_UNIFORMS); i++) {
+    const n = gl.getActiveUniform(id, i).name;
+    loc[n] = gl.getUniformLocation(id, n);
+  }
+  return { id, loc };
+}
+
+function cube() {
+  const vertices = [];
+  for (let a = 0; a < 3; a++)
+    for (const sign of [-1, 1]) {
+      for (const k of sign > 0 ? [0, 1, 3, 0, 3, 2] : [0, 3, 1, 0, 2, 3]) {
+        const p = [0, 0, 0],
+          n = [0, 0, 0];
+        p[a] = sign > 0 ? 1 : 0;
+        n[a] = sign;
+        p[(a + 1) % 3] = k & 1;
+        p[(a + 2) % 3] = k >> 1;
+        vertices.push(...p, ...n);
+      }
+    }
+  return new Float32Array(vertices);
+}
+
+// Soft contact under the actual footprint, shared by both views.
+function footprint(result) {
+  const n = 128,
+    data = new Uint8Array(n * n),
+    temp = new Uint8Array(n * n);
+  if (!result) return data;
+  const { parts, styles, resolution, dims } = result,
+    factor = n / (1.4 * resolution);
+  for (let i = 0; i < parts.length; i += 7) {
+    const x = (parts[i] - dims[0] / 2) * factor + n / 2,
+      z = (parts[i + 2] - dims[2] / 2) * factor + n / 2;
+    const value = styles[parts[i + 6]].alpha * Math.exp((-parts[i + 1] * 6) / resolution);
+    for (let y = Math.floor(z); y < z + parts[i + 5] * factor; y++)
+      for (let a = Math.floor(x); a < x + parts[i + 3] * factor; a++) {
+        const j = a + n * y;
+        data[j] = Math.max(data[j], value);
+      }
+  }
+  for (let pass = 0; pass < 3; pass++)
+    for (const stride of [1, n]) {
+      const src = stride === 1 ? data : temp,
+        dst = stride === 1 ? temp : data;
+      for (let y = 4; y < n - 4; y++)
+        for (let x = 4; x < n - 4; x++) {
+          const i = x + n * y;
+          let sum = 0;
+          for (let d = -4; d <= 4; d++) sum += src[i + d * stride];
+          dst[i] = Math.round(sum / 9);
+        }
+    }
+  return data;
+}
+
+const rad = Math.PI / 180;
+const wrap = (gl, x) => (x === 1000 ? gl.REPEAT : x === 1002 ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+export function viewer(canvas, source, onError) {
+  const gl = canvas.getContext('webgl2', {
+    antialias: true,
+    alpha: true,
+    premultipliedAlpha: true,
+    preserveDrawingBuffer: true,
+  });
+  if (!gl) throw Error('Enable WebGL 2 to use the 3D preview.');
+  let disposed = false,
+    frame = 0,
+    mode = 'parts',
+    seams = false,
+    result = null,
+    studs = 12;
+  const model = program(gl, modelVertex, modelFragment),
+    block = program(gl, blockVertex, blockFragment);
+  const plane = program(gl, planeVertex, planeFragment);
+  const center = source.min.map((n, i) => (n + source.max[i]) / 2);
+  const span = source.span;
+  const objects = [],
+    bind = (target, data) => {
+      const b = gl.createBuffer();
+      gl.bindBuffer(target, b);
+      gl.bufferData(target, data, gl.STATIC_DRAW);
+      return b;
+    };
+  function attribute(i, size, stride = 0, offset = 0, instanced = false) {
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i, size, gl.FLOAT, false, stride, offset);
+    if (instanced) gl.vertexAttribDivisor(i, 1);
+  }
+  function texture(target, linear, repeat = [1001, 1001]) {
+    const t = gl.createTexture();
+    gl.bindTexture(target, t);
+    gl.texParameteri(target, gl.TEXTURE_WRAP_S, wrap(gl, repeat[0]));
+    gl.texParameteri(target, gl.TEXTURE_WRAP_T, wrap(gl, repeat[1]));
+    if (target === gl.TEXTURE_3D) gl.texParameteri(target, gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, linear ? gl.LINEAR : gl.NEAREST);
+    gl.texParameteri(target, gl.TEXTURE_MAG_FILTER, linear ? gl.LINEAR : gl.NEAREST);
+    return t;
+  }
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  const maps = new Map();
+  for (const part of source.parts) {
+    const vao = gl.createVertexArray(),
+      mat = source.materials[part.material];
+    gl.bindVertexArray(vao);
+    bind(gl.ARRAY_BUFFER, part.pos);
+    attribute(0, 3);
+    bind(gl.ARRAY_BUFFER, part.nrm);
+    attribute(1, 3);
+    bind(gl.ARRAY_BUFFER, part.uv);
+    attribute(2, 2);
+    bind(gl.ELEMENT_ARRAY_BUFFER, part.idx);
+    const key = mat.texture + ':' + (mat.smooth || mat.sharp) + ':' + mat.wrap;
+    if (!maps.has(key)) {
+      const tex = texture(gl.TEXTURE_2D, mat.smooth || mat.sharp, mat.wrap);
+      const img = source.textures[mat.texture] || {
+        width: 1,
+        height: 1,
+        data: Uint8Array.of(255, 255, 255, 255),
+      };
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGBA,
+        img.width,
+        img.height,
+        0,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        img.data
+      );
+      maps.set(key, tex);
+    }
+    objects.push({ vao, mat, tex: maps.get(key), count: part.idx.length });
+  }
+  objects.sort((a, b) => Number(b.mat.solid) - Number(a.mat.solid));
+  const shadow = texture(gl.TEXTURE_2D, true);
+  function updateFootprint() {
+    gl.bindTexture(gl.TEXTURE_2D, shadow);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 128, 128, 0, gl.RED, gl.UNSIGNED_BYTE, footprint(result));
+  }
+  updateFootprint();
+  const occupancy = texture(gl.TEXTURE_3D, true),
+    boxes = gl.createVertexArray();
+  gl.bindVertexArray(boxes);
+  bind(gl.ARRAY_BUFFER, cube());
+  attribute(0, 3, 24);
+  attribute(1, 3, 24, 12);
+  const instances = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, instances);
+  attribute(2, 3, 40, 0, true);
+  attribute(3, 3, 40, 12, true);
+  attribute(4, 4, 40, 24, true);
+  gl.bindVertexArray(null);
+  let opaque = 0,
+    translucent = [],
+    painted = null;
+  function setResult(next) {
+    result = next;
+    if (!result) {
+      request();
+      return;
+    }
+    const { parts, partCount, dims, styles, grid } = result,
+      [w, h, d] = dims;
+    const volume = new Uint8Array(w * h * d);
+    painted = new Float32Array(partCount * 10);
+    opaque = 0;
+    translucent = [];
+    for (let i = 0; i < parts.length; i += 7) {
+      const style = styles[parts[i + 6]],
+        a = style.alpha;
+      if (a === 255) put(i, opaque++);
+      else translucent.push(i);
+    }
+    for (let i = 0; i < grid.length; ++i) if (grid[i]) volume[i] = styles[grid[i]].alpha;
+    gl.bindBuffer(gl.ARRAY_BUFFER, instances);
+    gl.bufferData(gl.ARRAY_BUFFER, painted, gl.DYNAMIC_DRAW);
+    gl.bindTexture(gl.TEXTURE_3D, occupancy);
+    gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, w, h, d, 0, gl.RED, gl.UNSIGNED_BYTE, volume);
+    updateFootprint();
+    request();
+  }
+  function put(i, j) {
+    const { parts, styles } = result;
+    const { rgb, alpha } = styles[parts[i + 6]],
+      k = j * 10;
+    for (let c = 0; c < 6; c++) painted[k + c] = parts[i + c];
+    painted[k + 6] = (rgb >> 16) / 255;
+    painted[k + 7] = ((rgb >> 8) & 255) / 255;
+    painted[k + 8] = (rgb & 255) / 255;
+    painted[k + 9] = alpha / 255;
+  }
+  function drawModel() {
+    const u = model.loc;
+    gl.uniform3fv(u.center, center);
+    gl.uniform1f(u.span, span);
+    gl.uniform1i(u.toon, !!source.toon);
+    for (const { mat: m, tex, vao, count } of objects) {
+      gl.bindVertexArray(vao);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.uniform1i(u.useAtlas, m.texture >= 0);
+      gl.uniform4fv(u.tone, m.tone);
+      gl.uniform1f(u.cut, m.cut);
+      gl.uniform1f(u.blend, m.blend);
+      gl.uniform2fv(u.fromUV, m.from);
+      gl.uniform2fv(u.toUV, m.to);
+      gl.uniform4fv(u.crop, m.crop || [0, 0, 1, 1]);
+      gl.uniform2fv(u.shift, m.shift);
+      gl.uniform3fv(u.sun, m.sun);
+      gl.uniform2fv(u.lit, m.light);
+      gl.uniform1i(u.flipY, m.flip);
+      gl.uniform1i(u.linearTone, m.linearTone);
+      gl.uniform1i(u.film, m.film);
+      gl.uniform1i(u.face, m.face);
+      gl.uniform1i(u.solid, m.solid);
+      gl.uniform1i(u.outline, m.outline);
+      gl.uniform1i(u.sharp, m.sharp);
+      if (m.side === 2) gl.disable(gl.CULL_FACE);
+      else {
+        gl.enable(gl.CULL_FACE);
+        gl.cullFace(m.side === 1 ? gl.FRONT : gl.BACK);
+      }
+      gl.depthMask(m.solid);
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
+    }
+    gl.depthMask(true);
+  }
+  function drawBlocks(eye) {
+    const { dims, parts, resolution } = result;
+    gl.bindVertexArray(boxes);
+    gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.BACK);
+    gl.bindTexture(gl.TEXTURE_3D, occupancy);
+    gl.uniform3fv(block.loc.dims, dims);
+    gl.uniform1f(block.loc.cells, resolution);
+    gl.uniform1i(block.loc.seams, seams);
+    if (translucent.length) {
+      const depth = (i) =>
+        eye[0] * (parts[i] + parts[i + 3] / 2) +
+        eye[1] * (parts[i + 1] + parts[i + 4] / 2) +
+        eye[2] * (parts[i + 2] + parts[i + 5] / 2);
+      translucent.sort((a, b) => depth(a) - depth(b));
+      translucent.forEach((i, j) => put(i, j + opaque));
+      gl.bindBuffer(gl.ARRAY_BUFFER, instances);
+      gl.bufferSubData(gl.ARRAY_BUFFER, opaque * 40, painted.subarray(opaque * 10));
+    }
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, opaque + translucent.length);
+  }
+
+  let yaw, pitch, zoom;
+  function reset() {
+    yaw = source.az;
+    pitch = clamp(source.el, -55, 62);
+    zoom = 1;
+    request();
+  }
+  function request() {
+    if (!frame && !disposed) frame = requestAnimationFrame(draw);
+  }
+  // Project the original mesh's actual footprint, not the corners of a cube.
+  // Both panes use one camera and one common fit, including on orbit and zoom.
+  const points = [];
+  for (const p of source.parts) {
+    const stride = Math.max(1, Math.floor(p.pos.length / 12000));
+    for (let i = 0; i < p.pos.length; i += stride * 3)
+      points.push(
+        (p.pos[i] - center[0]) / span,
+        (p.pos[i + 1] - center[1]) / span,
+        (p.pos[i + 2] - center[2]) / span
+      );
+  }
+  function draw() {
+    frame = 0;
+    if (disposed || !canvas.clientWidth || !canvas.clientHeight) return;
+    const ratio = Math.min(
+      devicePixelRatio || 1,
+      2,
+      2048 / Math.max(canvas.clientWidth, canvas.clientHeight)
+    );
+    const width = Math.round(canvas.clientWidth * ratio),
+      height = Math.round(canvas.clientHeight * ratio);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    const split = mode === 'compare' && result,
+      w = split ? Math.floor(width / 2) : width;
+    const aspect = w / height;
+    const sa = Math.sin(yaw * rad),
+      ca = Math.cos(yaw * rad),
+      se = Math.sin(pitch * rad),
+      ce = Math.cos(pitch * rad);
+    const cam = [ca, -sa * se, sa * ce, 0, ce, se, -sa, -ca * se, ca * ce],
+      eye = [cam[2], cam[5], cam[8]];
+    let left = Infinity,
+      right = -Infinity,
+      top = -Infinity,
+      bottom = Infinity;
+    for (let i = 0; i < points.length; i += 3) {
+      const a = points[i],
+        b = points[i + 1],
+        c = points[i + 2];
+      const depth = 1 - (eye[0] * a + eye[1] * b + eye[2] * c) * 0.26;
+      const x = (ca * a - sa * c) / depth,
+        y = (-sa * se * a + ce * b - ca * se * c) / depth;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.max(top, y);
+      bottom = Math.min(bottom, y);
+    }
+    const factor =
+      zoom *
+      Math.min(1.62 / Math.max(0.05, top - bottom), (1.72 * aspect) / Math.max(0.05, right - left));
+    function use(p) {
+      gl.useProgram(p.id);
+      gl.uniformMatrix3fv(p.loc.camera, false, cam);
+      gl.uniform2f(p.loc.scale, factor / aspect, factor);
+      gl.uniform2f(p.loc.offset, (left + right) / 2, (top + bottom) / 2);
+    }
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    for (let i = 0; i < (split ? 2 : 1); i++) {
+      gl.viewport(i * (width - w), 0, w, height);
+      if (pitch > 0) {
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.CULL_FACE);
+        gl.bindVertexArray(null);
+        use(plane);
+        const y = result
+          ? (result.bounds.min[1] - result.dims[1] / 2) / result.resolution
+          : (source.min[1] - center[1]) / span;
+        const tick = 10 ** Math.floor(Math.log10(studs / 6));
+        const spacing = (([1, 2, 5, 10].find((t) => t * tick >= studs / 8) || 10) * tick) / studs;
+        gl.uniform1f(plane.loc.spacing, spacing);
+        gl.uniform1f(plane.loc.bottom, y - 0.001);
+        gl.uniform3fv(plane.loc.ink, [0.12, 0.1, 0.09]);
+        gl.bindTexture(gl.TEXTURE_2D, shadow);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+      gl.enable(gl.DEPTH_TEST);
+      if (!result || mode === 'original' || (split && i === 0)) {
+        use(model);
+        drawModel();
+      } else {
+        use(block);
+        drawBlocks(eye);
+      }
+    }
+  }
+
+  const fingers = new Map();
+  let pinch = 0;
+  const dist = () => {
+    const [a, b] = fingers.values();
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+  canvas.onpointerdown = (e) => {
+    if (e.button !== 0) return;
+    canvas.setPointerCapture(e.pointerId);
+    fingers.set(e.pointerId, e);
+    if (fingers.size === 2) pinch = dist();
+  };
+  canvas.onpointermove = (e) => {
+    const last = fingers.get(e.pointerId);
+    if (!last) return;
+    fingers.set(e.pointerId, e);
+    if (fingers.size === 2) {
+      const d = dist();
+      if (pinch > 1) zoom = clamp((zoom * d) / pinch, 0.4, 4);
+      pinch = d;
+    } else {
+      yaw -= (e.x - last.x) * 0.48;
+      pitch = clamp(pitch + (e.y - last.y) * 0.36, -85, 85);
+    }
+    request();
+  };
+  canvas.onpointerup =
+    canvas.onpointercancel =
+    canvas.onlostpointercapture =
+      (e) => fingers.delete(e.pointerId);
+  canvas.onwheel = (e) => {
+    e.preventDefault();
+    zoom = clamp(zoom * Math.exp(-e.deltaY * 0.0014), 0.4, 4);
+    request();
+  };
+  canvas.onkeydown = (e) => {
+    switch (e.key) {
+      case 'ArrowLeft':
+        yaw -= 10;
+        break;
+      case 'ArrowRight':
+        yaw += 10;
+        break;
+      case 'ArrowUp':
+        pitch = clamp(pitch + 10, -85, 85);
+        break;
+      case 'ArrowDown':
+        pitch = clamp(pitch - 10, -85, 85);
+        break;
+      case '+':
+      case '=':
+        zoom = clamp(zoom * 1.12, 0.4, 4);
+        break;
+      case '-':
+        zoom = clamp(zoom / 1.12, 0.4, 4);
+        break;
+      case 'Home':
+        reset();
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+    request();
+  };
+  canvas.addEventListener('webglcontextlost', () => {
+    if (!disposed) onError('3D preview interrupted. Close and reopen Voxelize.');
+  });
+  const observer = new ResizeObserver(request);
+  observer.observe(canvas);
+  reset();
+  return {
+    setResult,
+    reset,
+    update(view, edges, size) {
+      mode = view;
+      seams = edges;
+      studs = size || studs;
+      request();
+    },
+    dispose() {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    },
+  };
+}
