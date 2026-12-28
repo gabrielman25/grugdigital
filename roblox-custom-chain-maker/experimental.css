@@ -1,0 +1,12 @@
+@import url("/static/grug/roblox-ui/site.css");
+
+/* Keep the beta notice in view in the compact layout as well. */
+.book { grid-template-rows: auto auto minmax(0,1fr) auto }
+.book .lab-status { margin: .65rem var(--gap) 0 }
+.book .lab-status + main { padding-top: .65rem }
+#downloads .lab-note { font-size: .84rem; color: var(--g-muted); margin: .38rem 0 .7rem; line-height: 1.4 }
+@media (max-width: 710px), (max-height: 590px) {
+  .book .lab-status { margin-top: .32rem }
+  .book .lab-status + main { padding-top: .32rem }
+}
+.book .edition .wip, .book .edition .wip + .wide-footer { display: none }

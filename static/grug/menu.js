@@ -77,7 +77,13 @@
       ['Aquarium Studio', '/aquarium-studio/', '/aquarium-studio/menu-preview.svg'],
       ['Diecast Diorama Studio', '/diecast-diorama/', '/diecast-diorama/menu-preview.webp'],
       ['Tabletop Map Studio · WIP', '/tabletop-map-studio/', '/tabletop-map-studio/menu-preview.webp'],
-      ['Miniature horse tack', '/miniature-horse-tack/', '/miniature-horse-tack/menu-preview.webp']
+      ['Miniature horse tack', '/miniature-horse-tack/', '/miniature-horse-tack/menu-preview.webp'],
+      ['Roblox Cursor Maker', '/roblox-custom-cursor-maker/', '/roblox-custom-cursor-maker/menu-preview.webp'],
+      ['Roblox Chat UI Maker', '/roblox-custom-chat-ui-maker/', '/roblox-custom-chat-ui-maker/menu-preview.webp'],
+      ['Roblox Proximity Prompt Maker', '/roblox-custom-proximity-prompt-maker/', '/roblox-custom-proximity-prompt-maker/menu-preview.webp'],
+      ['Roblox Inventory & Hotbar Maker', '/roblox-custom-inventory-and-hotbar-maker/', '/roblox-custom-inventory-and-hotbar-maker/menu-preview.webp'],
+      ['Roblox Dialogue Maker', '/roblox-studio-dialogue-maker/', '/roblox-studio-dialogue-maker/menu-preview.webp'],
+      ['Roblox Chain Maker', '/roblox-custom-chain-maker/', '/roblox-custom-chain-maker/menu-preview.webp']
     ]) },
     { name: 'Legacy', icon: 'clock', accent: 'ink', links: [
       ['Character editor', '/roblox-to-minecraft/convert/', '/static/grug/menu-previews/legacy.webp'],
@@ -283,6 +289,9 @@
         if (window.GRUG && GRUG.hydrate) GRUG.hydrate(bar);
       }
     });
+    if (location.pathname === '/roblox-custom-chain-maker/' && document.body.dataset.build === 'site') {
+      import('/roblox-custom-chain-maker/experimental.js');
+    }
     var btns = [].slice.call(document.querySelectorAll('.gm-open'));
     if (!btns.length) return;
     var d = null, from = null, near = null;

@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en" data-g-theme="light" data-g-accent="lime">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#EFEFEF">
+<meta name="robots" content="noindex">
+<title>Roblox Custom Cursor Maker · Experimental · Grug Digital</title>
+<meta name="description" content="Draw a cursor or import an image. Animate idle, hover and press states, then export a cursor model for Roblox Studio.">
+<link rel="icon" href="/favicon.png">
+<link rel="canonical" href="https://grugdigital.com/roblox-custom-cursor-maker/">
+<meta property="og:site_name" content="Grug Digital">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Roblox Custom Cursor Maker · Experimental">
+<meta property="og:description" content="Draw a cursor or import an image. Animate idle, hover and press states, then export a cursor model for Roblox Studio.">
+<meta property="og:url" content="https://grugdigital.com/roblox-custom-cursor-maker/">
+<meta property="og:image" content="https://grugdigital.com/roblox-custom-cursor-maker/menu-preview.webp">
+<meta property="og:image:alt" content="Roblox Custom Cursor Maker preview">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="./editor.css">
+<link rel="stylesheet" href="/static/grug/roblox-ui/site.css">
+<script src="/static/grug/menu.js" defer></script>
+<script src="/static/grug/roblox-ui/site.js" defer></script>
+</head>
+<body class="g-root" data-maker="cursor">
+<nav class="g-nav" aria-label="Cursor maker">
+  <div class="shell navbar">
+    <a class="wordmark" href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span><span data-g-logo="tile"></span></a>
+    <div class="cursor-links">
+      <button id="project" class="g-btn g-btn--ghost" aria-label="Project" title="Open or save a project and export PNG"><i data-g-icon="folder_open"></i><span>Project</span></button>
+      <button id="guide" class="g-btn g-btn--ghost" aria-label="Studio guide" title="Roblox Studio instructions"><i data-g-icon="book_open"></i><span>Studio guide</span></button>
+      <button id="export" class="g-btn g-btn--primary" aria-label="Export model"><i data-g-icon="arrow_down_to_line"></i><span>Export<span class="wideText"> model</span></span></button>
+      <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+<main class="shell">
+  <p class="lab-status"><b><i data-g-icon="beaker"></i>Experimental</b><span>Not yet tested in Roblox Studio.</span></p>
+  <header class="intro">
+    <h1 class="g-h1">Roblox Custom Cursor Maker</h1>
+    <div class="row actions">
+      <button id="starters" class="g-btn"><i data-g-icon="stars"></i>Starters</button>
+      <button id="import" class="g-btn g-btn--ink"><i data-g-icon="image"></i>Import image</button>
+    </div>
+  </header>
+  <noscript>Turn on JavaScript to use this editor.</noscript>
+  <div class="workspace">
+    <section class="g-card paletteCard" aria-label="Drawing tools and colors">
+      <div class="toolset">
+        <h2 class="g-h4">Tools</h2>
+        <div class="tools" role="group" aria-label="Drawing tool">
+          <button data-tool="pencil" class="g-btn g-btn--sm" aria-label="Pencil" aria-pressed="true" title="Pencil (B)"><i data-g-icon="pencil"></i><span>Pencil</span></button>
+          <button data-tool="erase" class="g-btn g-btn--sm" aria-label="Eraser" aria-pressed="false" title="Eraser (E)"><i data-g-icon="eraser"></i><span>Eraser</span></button>
+          <button data-tool="fill" class="g-btn g-btn--sm" aria-label="Fill" aria-pressed="false" title="Fill a connected area (F)"><i data-g-icon="bucket_fill"></i><span>Fill</span></button>
+          <button data-tool="pick" class="g-btn g-btn--sm" aria-label="Pick color" aria-pressed="false" title="Pick a color (I)"><i data-g-icon="pipette"></i><span>Pick</span></button>
+          <button data-tool="move" class="g-btn g-btn--sm" aria-label="Move pixels" aria-pressed="false" title="Move this drawing (M)"><i data-g-icon="move"></i><span>Move</span></button>
+          <button data-tool="hotspot" class="g-btn g-btn--sm" aria-label="Set hotspot" aria-pressed="false" title="Set the click point on the grid (H)"><i data-g-icon="target"></i><span>Hotspot</span></button>
+        </div>
+        <div class="brush row between">
+          <span class="smallLabel">Brush</span>
+          <div class="g-seg" role="group" aria-label="Brush size in pixels">
+            <button data-brush="1" aria-label="1 pixel brush" aria-pressed="true">1</button>
+            <button data-brush="2" aria-label="2 pixel brush" aria-pressed="false">2</button>
+            <button data-brush="3" aria-label="3 pixel brush" aria-pressed="false">3</button>
+            <button data-brush="5" aria-label="5 pixel brush" aria-pressed="false">5</button>
+          </div>
+        </div>
+      </div>
+      <div class="colorBlock divided">
+        <div class="row between colorHeading">
+          <h2 class="g-h4">Color</h2>
+          <select id="palette" aria-label="Palette" class="plainSelect"><option>Grug</option><option>Pastel</option><option>In use</option></select>
+        </div>
+        <div id="colors" class="swatches" aria-label="Color swatches" role="group"></div>
+        <div class="row colorChoice">
+          <label id="colorWell" title="Choose any color"><input id="color" type="color" aria-label="Custom color" value="#9be338"></label>
+          <input class="g-input" id="hex" maxlength="7" aria-label="Hex color" value="#9BE338" autocomplete="off" spellcheck="false">
+        </div>
+        <label class="opacity row between" for="opacity"><span class="smallLabel">Opacity</span><output id="opacityPct">100%</output></label>
+        <input type="range" id="opacity" class="g-range" min="1" max="255" value="255" aria-label="Brush opacity">
+      </div>
+      <div class="transform divided">
+        <button class="g-btn g-btn--sm g-btn--icon" id="mirror" aria-label="Mirror horizontally" title="Mirror horizontally"><i data-g-icon="mirror_horizontally"></i></button>
+        <button class="g-btn g-btn--sm g-btn--icon" id="flip" aria-label="Flip vertically" title="Flip vertically"><i data-g-icon="mirror_vertically"></i></button>
+        <button class="g-btn g-btn--sm g-btn--icon" id="rotate" aria-label="Rotate clockwise" title="Rotate clockwise"><i data-g-icon="arrow_clockwise"></i></button>
+        <button class="g-btn g-btn--sm g-btn--icon" id="clear" aria-label="Clear drawing" title="Clear this frame"><i data-g-icon="trash_can"></i></button>
+      </div>
+    </section>
+    <section class="g-card workspaceCard" aria-label="Cursor canvas">
+      <div class="row between statebar">
+        <div id="states" class="g-seg" role="group" aria-label="Edit a cursor state">
+          <button data-state="0" aria-pressed="true">Idle</button>
+          <button data-state="1" aria-pressed="false">Hover</button>
+          <button data-state="2" aria-pressed="false">Press</button>
+        </div>
+        <div class="row smallgap">
+          <button id="undo" class="g-btn g-btn--sm g-btn--icon" disabled title="Undo (Ctrl or ⌘ Z)" aria-label="Undo"><i data-g-icon="arrow_uturn_up_left"></i></button>
+          <button id="redo" class="g-btn g-btn--sm g-btn--icon" disabled title="Redo (Ctrl or ⌘ Shift Z)" aria-label="Redo"><i data-g-icon="arrow_uturn_up_right"></i></button>
+        </div>
+      </div>
+      <div class="pad" id="pad">
+        <canvas id="board" width="512" height="512" tabindex="0" role="group" aria-label="Pixel canvas" aria-describedby="canvasHelp"></canvas>
+        <span id="canvasHelp" class="sr">Drag to draw. Right-click to erase. Use arrow keys to move your brush and Space to apply it. Pinch to zoom.</span>
+      </div>
+      <div class="row between viewbar">
+        <button id="grid" class="g-btn g-btn--ghost g-btn--sm" aria-pressed="true" aria-label="Show grid" title="Toggle grid lines (G)"><i data-g-icon="grid_fine"></i><span>Grid</span></button>
+        <span id="position" class="subtle">32 × 32</span>
+        <div class="row smallgap">
+          <button id="pan" class="g-btn g-btn--icon g-btn--sm g-btn--ghost" aria-pressed="false" aria-label="Pan zoomed canvas" title="Pan a zoomed canvas"><i data-g-icon="hand"></i></button>
+          <button id="out" class="g-btn g-btn--icon g-btn--sm g-btn--ghost" disabled aria-label="Zoom out" title="Zoom out (−)"><i data-g-icon="minus_in_circle"></i></button>
+          <button id="zoom" class="g-btn g-btn--ghost g-btn--sm" aria-label="Fit canvas" title="Reset zoom">1×</button>
+          <button id="in" class="g-btn g-btn--icon g-btn--sm g-btn--ghost" aria-label="Zoom in" title="Zoom in (+)"><i data-g-icon="plus_in_circle"></i></button>
+        </div>
+      </div>
+    </section>
+    <section class="g-card frameCard" aria-label="Animation frames">
+      <div class="row between frameHead">
+        <div class="row smallgap">
+          <button id="play" class="g-btn g-btn--ink g-btn--icon g-btn--sm" title="Play on canvas (Space)" aria-label="Play animation" aria-pressed="false"><i data-g-icon="play"></i></button>
+          <h2 class="g-h4">Frames</h2><span id="frameCount" class="subtle"></span>
+        </div>
+        <div class="row frameActions">
+          <button id="left" class="g-btn g-btn--sm g-btn--icon" aria-label="Move frame left" title="Move frame left"><i data-g-icon="arrow_left"></i></button>
+          <button id="right" class="g-btn g-btn--sm g-btn--icon" aria-label="Move frame right" title="Move frame right"><i data-g-icon="arrow_right"></i></button>
+          <button id="duplicate" class="g-btn g-btn--sm g-btn--icon" aria-label="Duplicate frame" title="Duplicate frame (D)"><i data-g-icon="duplicate"></i></button>
+          <button id="delete" class="g-btn g-btn--sm g-btn--icon" aria-label="Delete frame" title="Delete this frame"><i data-g-icon="trash_can"></i></button>
+        </div>
+      </div>
+      <div class="strip">
+        <div id="frames" role="group" aria-label="Select frame"></div>
+        <button id="add" class="g-btn" aria-label="Add blank frame" title="Add blank frame after selection"><i data-g-icon="plus"></i></button>
+      </div>
+      <p class="fine linkNote" hidden id="inherited">Following Idle. Editing makes a separate animation.</p>
+    </section>
+    <aside class="previewCard g-card" aria-label="Live test and cursor settings">
+      <section class="tester">
+        <div class="row between">
+          <h2 class="g-h4">Live test</h2>
+          <div class="row smallgap">
+            <span id="previewState" class="g-pill g-pill--soft g-pill--sm">Idle</span>
+            <button class="g-btn g-btn--sm g-btn--ghost g-btn--icon" id="background" aria-label="Change test background" title="Change test background"><i data-g-icon="mountains"></i></button>
+            <button class="g-btn g-btn--sm g-btn--ghost g-btn--icon" id="expandTest" aria-label="Expand live test" title="Expand live test"><i data-g-icon="expand"></i></button>
+          </div>
+        </div>
+        <div id="scene" class="scene">
+          <canvas id="landscape" aria-hidden="true" width="144" height="88"></canvas>
+          <button id="target" class="g-btn g-btn--primary" aria-label="Test button"><i data-g-icon="play"></i><span>Play</span></button>
+          <canvas aria-hidden="true" id="pointer" width="32" height="32"></canvas>
+        </div>
+        <div class="row between testHint"><p class="fine" id="testTip">Hover over Play, then hold.</p><button id="motion" aria-label="Pause live preview" title="Pause live preview" class="g-btn g-btn--sm g-btn--ghost g-btn--icon" aria-pressed="true"><i data-g-icon="pause"></i></button></div>
+      </section>
+      <section class="divided settings">
+        <div class="row between"><h2 class="g-h4">Cursor</h2><span id="outputSize" class="subtle"></span></div>
+        <div class="two">
+          <label>Grid size<select id="size" class="g-input" aria-label="Grid size"><option value="16">16 × 16</option><option value="24">24 × 24</option><option value="32" selected>32 × 32</option><option value="48">48 × 48</option><option value="64">64 × 64</option></select></label>
+          <label>Pixel size<select id="scale" class="g-input" aria-label="Pixel size"><option value="1">1 px</option><option value="2">2 px</option><option value="3">3 px</option><option value="4">4 px</option></select></label>
+        </div>
+        <div class="hotHeader row between"><span>Hotspot</span><button id="setHot" class="textBtn" aria-pressed="false" title="Pick the click point for all states"><i data-g-icon="target"></i>Pick on grid</button></div>
+        <div class="two">
+          <label class="axis"><span>X</span><input type="number" id="hotX" class="g-input" inputmode="numeric" value="2" min="0" max="31" aria-label="Hotspot X"></label>
+          <label class="axis"><span>Y</span><input type="number" id="hotY" class="g-input" inputmode="numeric" value="2" min="0" max="31" aria-label="Hotspot Y"></label>
+        </div>
+      </section>
+      <section class="divided timing">
+        <div class="row between">
+          <h2 class="g-h4">Animation</h2>
+          <span id="duration" class="subtle"></span>
+        </div>
+        <div class="two">
+          <label title="Frames per second for this state"><span>Speed <span class="unit">(fps)</span></span><input class="g-input" type="number" aria-label="Frames per second" min="1" max="24" id="fps" inputmode="numeric" value="4"></label>
+          <label title="Hold the selected frame for this many animation ticks">Frame hold<select class="g-input" id="hold" aria-label="Frame hold"></select></label>
+        </div>
+        <button class="g-btn g-btn--sm" id="copyState"><i data-g-icon="files"></i>Copy state</button>
+      </section>
+    </aside>
+  </div>
+  <p id="message" class="message" role="status" aria-live="polite"></p>
+  <footer>
+    <a class="lab-directory" href="/directory/">Site directory</a>
+    <span><i data-g-icon="lock"></i>Your images stay on this device.</span>
+    <button id="help" class="textBtn"><i data-g-icon="keyboard"></i>Shortcuts &amp; help</button>
+  </footer>
+</main>
+<input type="file" id="imageFiles" accept="image/png,image/jpeg,image/webp" multiple hidden>
+<input type="file" id="projectFile" accept=".json,application/json" hidden>
+
+<dialog id="filesDialog" aria-labelledby="filesTitle">
+  <div class="row between"><h2 class="g-h3" id="filesTitle">Project</h2><button class="g-btn g-btn--icon g-btn--sm" data-close aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <div class="fileGrid">
+    <button class="g-btn g-btn--primary" id="save"><i data-g-icon="floppy_disk"></i>Save project</button>
+    <button class="g-btn" id="open"><i data-g-icon="folder_open"></i>Open project</button>
+    <button class="g-btn" id="new"><i data-g-icon="file_plus"></i>New blank</button>
+    <button class="g-btn" id="png"><i data-g-icon="file_image"></i>Save PNG</button>
+  </div>
+  <p>Save a JSON project to keep all three states and their settings. Reopen it here to keep editing.</p>
+  <p id="pngCaption" class="fine"></p>
+  <p class="fine">Changes stay in this tab until you save. Closing or refreshing clears them.</p>
+  <p class="warning" id="filesError" role="alert"></p>
+</dialog>
+<dialog id="starterDialog" aria-labelledby="starterTitle">
+  <div class="row between"><h2 class="g-h3" id="starterTitle">Choose a starter</h2><button class="g-btn g-btn--icon g-btn--sm" data-close aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <p class="fine">Each design includes Idle, Hover and Press. You can edit every pixel.</p>
+  <div id="starterGrid"></div>
+  <button id="startBlank" class="g-btn"><i data-g-icon="file_plus"></i>Start blank</button>
+  <p class="fine">A starter replaces the current project. Undo brings it back.</p>
+</dialog>
+<dialog id="stateDialog" aria-labelledby="stateTitle">
+  <div class="row between"><h2 class="g-h3" id="stateTitle">Copy state</h2><button class="g-btn g-btn--icon g-btn--sm" data-close aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <label class="modalField">Copy to<select class="g-input" id="copyTo"></select></label>
+  <p id="copyDesc" class="fine"></p>
+  <button class="g-btn g-btn--primary" id="applyCopy"><i data-g-icon="duplicate"></i>Copy frames</button>
+  <button class="g-btn" id="linkIdle"><i data-g-icon="link"></i>Follow Idle</button>
+  <p class="fine" id="linkDesc">Follow Idle to keep using the Idle animation until you edit this state.</p>
+</dialog>
+<dialog id="importDialog" aria-labelledby="importTitle">
+  <div class="row between"><h2 class="g-h3" id="importTitle">Import image</h2><button class="g-btn g-btn--icon g-btn--sm" data-close aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <button id="browse" class="g-btn g-btn--ink"><i data-g-icon="folder_open"></i>Choose images</button>
+  <p id="importTip" class="fine">Use PNG, JPEG or WebP. Drop up to 24 still images here, or choose a sprite sheet. For animated files, only the first image is read.</p>
+  <div id="importDetails" hidden>
+    <div class="importPreview">
+      <canvas id="sample" width="32" height="32" aria-label="Image preview"></canvas>
+      <div><p id="sampleText"></p><p class="fine" id="sampleInfo"></p></div>
+    </div>
+    <label class="modalField">Destination<select id="importMode" class="g-input"><option value="new">New cursor</option><option value="replace">Replace the selected frame</option><option value="insert">Add after the selected frame</option><option value="state">Replace this state only</option></select></label>
+    <div class="two" id="newImportOptions">
+      <label>Grid size<select class="g-input" id="importSize" aria-label="New cursor grid size"></select></label>
+      <label>Hotspot<select class="g-input" id="importHot"><option value="first">First pixel</option><option value="corner">Top left</option><option value="center">Center</option></select></label>
+    </div>
+    <div class="two">
+      <label>Fit<select class="g-input" id="fit"><option value="contain">Fit inside</option><option value="cover">Crop to fill</option><option value="stretch">Stretch</option></select></label>
+      <label>Scaling<select class="g-input" id="scaling"><option value="smooth">Smooth</option><option value="sharp">Pixel art</option></select></label>
+    </div>
+    <details id="slicing"><summary>Split a sprite sheet</summary>
+    <div class="two">
+      <label>Sheet columns<input id="cols" class="g-input" type="number" min="1" max="24" value="1" inputmode="numeric"></label>
+      <label>Sheet rows<input id="rows" class="g-input" type="number" min="1" max="24" value="1" inputmode="numeric"></label>
+    </div></details>
+    <p class="fine" id="importAction"></p>
+    <button id="applyImport" class="g-btn g-btn--primary"><i data-g-icon="image"></i>Import</button>
+  </div>
+  <p class="warning" id="importError" role="alert"></p>
+</dialog>
+<dialog id="exportDialog" aria-labelledby="exportTitle">
+  <div class="row between"><h2 id="exportTitle" class="g-h3">Export model</h2><button class="g-btn g-btn--icon g-btn--sm" data-close aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <div id="exportData">
+    <div class="exportOverview">
+      <canvas id="exportArt" width="32" height="32" aria-label="Idle drawing"></canvas>
+      <div><b>GrugCustomCursor.rbxmx</b><p id="summary" class="fine"></p></div>
+    </div>
+    <p class="warning" id="exportError" role="alert"></p>
+    <button class="g-btn" id="fix">Go to empty frame</button>
+    <p class="fine" id="cost"></p>
+    <button id="download" class="g-btn g-btn--primary"><i data-g-icon="arrow_down_to_line"></i>Download .rbxmx</button>
+    <p class="fine" id="downloadStatus" role="status"></p>
+  </div>
+  <div class="guideBody">
+    <h3 class="g-h4">Install in Roblox Studio</h3>
+    <ol>
+      <li>Download the <b>.rbxmx</b> file. Open a private test place in Studio and show <b>Explorer</b>.</li>
+      <li>Right-click <b>StarterGui</b> and choose <b>Insert → Import Roblox Model</b>. Select the file.</li>
+      <li>Check that <b>GrugCustomCursor</b> is directly inside <b>StarterGui</b>. If it landed elsewhere, move the entire ScreenGui there. Keep just one copy.</li>
+      <li>Start <b>Play</b> with a free mouse. Move over a visible TextButton or ImageButton and hold the left button. No scripts to paste or images to upload.</li>
+    </ol>
+    <p class="fine">This export has not been tested in Studio. Try it in a private place first.</p>
+    <details><summary>What runs in my game?</summary>
+      <p>One LocalScript reads the palette and pixel rows inside PixelData. It draws one borderless Frame per used cell on a transparent Frame. Only that parent moves with the mouse.</p>
+      <p>During Play the local controller moves to PlayerScripts so it can restore the normal cursor if its ScreenGui is removed. It disconnects and removes itself with the GUI.</p>
+      <p>The cursor pauses during mouse lock, text entry, menus, lost focus, VR, touch or gamepad play. Hover responds to visible buttons in PlayerGui. Existing cursor scripts can conflict.</p>
+      <p>To turn it off, disable the ScreenGui. To uninstall, stop Play and remove GrugCustomCursor from StarterGui.</p>
+    </details>
+  </div>
+</dialog>
+<dialog id="largeDialog" aria-label="Expanded live test"></dialog>
+<dialog id="helpDialog" aria-labelledby="helpTitle">
+  <div class="row between"><h2 id="helpTitle" class="g-h3">Shortcuts &amp; help</h2><button class="g-btn g-btn--icon g-btn--sm" data-close aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <p>Draw on the grid or drop a PNG, JPEG or WebP onto it. Choose Hover or Press to edit a different state. The hotspot is the pixel that clicks, counted from zero at the top left.</p>
+  <p>Speed sets ticks per second for the current state. A frame held for 2× lasts two ticks. The live test uses your exported size. Press Play on the timeline to animate the large canvas.</p>
+  <dl class="keys">
+    <dt>B · E · F · I</dt><dd>Pencil, eraser, fill, pick color</dd>
+    <dt>M · H · G</dt><dd>Move pixels, hotspot, grid</dd>
+    <dt>Right drag</dt><dd>Erase with the current brush</dd>
+    <dt>+ · − · 0</dt><dd>Zoom in, out or fit</dd>
+    <dt>Pinch · hand</dt><dd>Zoom with two fingers, pan when zoomed</dd>
+    <dt>Arrow keys</dt><dd>Move the brush on a focused canvas</dd>
+    <dt>Space</dt><dd>Use the focused tool or toggle playback outside the canvas</dd>
+    <dt>D · [ · ]</dt><dd>Duplicate, previous or next frame</dd>
+    <dt>Ctrl / ⌘ Z</dt><dd>Undo, add Shift to redo</dd>
+    <dt>Ctrl / ⌘ S</dt><dd>Save the editable project</dd>
+  </dl>
+  <details><summary>Import and performance</summary><p>Use up to 24 frames per state, 24 MB and 16 megapixels per import. Sprite sheets read left to right, then down. Grid changes resize every frame using nearest pixels. Save your project before shrinking detailed art.</p>
+  <p>Small, mostly transparent cursors use fewer Roblox GUI objects. A full 64 × 64 design can use 4,096 Frames per player. Start with 16 or 32 and test on the devices you support.</p></details>
+  <details><summary>Font licenses</summary><pre>Copyright 2023 The Schibsted Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)
+Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+&quot;Font Software&quot; refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+&quot;Reserved Font Name&quot; refers to any names specified as such after the
+copyright statement(s).
+
+&quot;Original Version&quot; refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+&quot;Modified Version&quot; refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+&quot;Author&quot; refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+</pre></details>
+</dialog>
+<script src="/static/grug/grug.js"></script>
+<script src="./editor.js"></script>
+</body>
+</html>

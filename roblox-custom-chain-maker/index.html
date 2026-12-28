@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en" data-g-theme="light" data-g-accent="yellow">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="referrer" content="no-referrer">
+<title>Roblox Custom Chain Maker</title>
+<meta name="description" content="A Roblox chain maker and 3D necklace maker for custom name pendants.">
+<link rel="icon" href="/favicon.png">
+<link rel="canonical" href="https://grugdigital.com/roblox-custom-chain-maker/">
+<meta property="og:site_name" content="Grug Digital">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Roblox Custom Chain Maker">
+<meta property="og:description" content="A Roblox chain maker and 3D necklace maker for custom name pendants.">
+<meta property="og:url" content="https://grugdigital.com/roblox-custom-chain-maker/">
+<meta property="og:image" content="https://grugdigital.com/static/grug/experimental/roblox-custom-chain-maker.webp">
+<meta property="og:image:width" content="1840"><meta property="og:image:height" content="552">
+<meta property="og:image:alt" content="A gold name necklace between a silver heart and a rainbow photo pendant">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Roblox Custom Chain Maker","description":"A Roblox chain maker and 3D necklace maker for custom name pendants.","url":"https://grugdigital.com/roblox-custom-chain-maker/","applicationCategory":"DesignApplication","browserRequirements":"Requires WebGL 2 and JavaScript","publisher":{"@type":"Organization","name":"Grug Digital","url":"https://grugdigital.com/"}}</script>
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="./tool.css">
+<script src="/static/grug/grug.js" defer></script>
+<script src="/static/grug/menu.js" defer></script>
+<script type="importmap">{"imports":{"three":"/character/stylized/vendor/three/build/three.module.js","three/addons/":"/character/stylized/vendor/three/examples/jsm/"}}</script>
+</head>
+<body class="g-root" data-build="site">
+<div class="book">
+  <header class="g-nav">
+    <a class="home" href="https://grugdigital.com/" target="_blank" rel="noopener noreferrer" aria-label="Grug Digital home">
+      <span data-g-logo="lockup" class="wide-logo"></span><span data-g-logo="tile" class="tiny-logo"></span>
+    </a>
+    <h1 class="g-h3" aria-label="Roblox Custom Chain Maker"><span class="wide-title">Roblox Custom </span>Chain Maker</h1>
+    
+    <button id="png" class="g-btn g-btn--ink" type="button" aria-label="Save chain PNG" title="Save a transparent PNG of the chain" disabled><i data-g-icon="image"></i><span>Save PNG</span></button>
+    <button id="export" class="g-btn g-btn--brand" type="button" disabled><i data-g-icon="arrow_down_to_bracket"></i>Export</button>
+    
+    
+    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+  </header>
+  <main>
+    <section class="player" aria-label="Interactive 3D chain">
+      <div id="studio" class="studio g-has-pattern">
+        <div class="g-pattern" data-g-pattern="diamond"></div>
+        <div class="tools">
+          <button type="button" id="randomize" class="g-btn" title="Randomize the display character" disabled><i data-g-icon="dice"></i>Randomize</button>
+          <div class="view-tools">
+            <button class="g-tray-btn" id="spin" type="button" aria-label="Spin" title="Spin" aria-pressed="false"><i data-g-icon="rotate"></i></button>
+            <button class="g-tray-btn" id="zoom" type="button" aria-label="Zoom in" title="Zoom in" aria-pressed="false"><i data-g-icon="magnifying_glass"></i></button>
+            <button class="g-tray-btn" id="reset" type="button" aria-label="Reset view" title="Reset view"><i data-g-icon="arrow_uturn_up_left"></i></button>
+          </div>
+        </div>
+        <div class="model" id="model" role="group" tabindex="0" aria-label="3D preview. Drag or use the arrow keys to turn. Pinch, scroll or press plus and minus to zoom.">
+          <canvas id="live" aria-hidden="true"></canvas>
+        </div>
+        <div class="legend">
+          <div class="g-seg" role="group" aria-label="View">
+            <button id="wear" type="button" aria-pressed="true">Try on</button>
+            <button id="alone" type="button" aria-pressed="false">Chain only</button>
+          </div>
+          <div class="hint"><i data-g-icon="hand"></i><span>Drag · <span class="mouse">Scroll</span><span class="touch">Pinch</span> to zoom</span></div>
+        </div>
+        <div class="loading" id="loading" role="status"><span>Loading 3D…</span></div>
+        <noscript>Turn on JavaScript to run the 3D maker.</noscript>
+      </div>
+      
+      <div class="dock">
+        <div class="fieldhead"><h2 class="g-h2">Metal</h2><span id="metal-title">Gold</span></div>
+        <div class="choices" id="metals" aria-label="Metal finish" role="group"></div>
+      </div>
+      
+      
+    </section>
+    
+    <section class="cast" aria-label="Build your chain">
+      <nav class="tabs" aria-label="Design controls">
+        <button type="button" aria-pressed="true" data-tab="pendant" aria-controls="pendant"><i data-g-icon="tag"></i>Pendant</button>
+        <button type="button" aria-pressed="false" data-tab="links" aria-controls="links"><i data-g-icon="link"></i>Chain</button>
+        <button type="button" aria-pressed="false" data-tab="stones" aria-controls="stones"><i data-g-icon="gem"></i>Gems</button>
+      </nav>
+      <div id="controls" class="scroll">
+        <section id="pendant" aria-label="Pendant">
+          <div class="field">
+            <div class="fieldhead"><h2 class="g-h2">Pendant</h2><button id="try-logo" class="link" type="button"><i data-g-icon="image"></i><span>Try a logo</span></button></div>
+            <div class="choices" id="kinds" role="group" aria-label="Pendant type"></div>
+          </div>
+          <div class="field" data-for="name both">
+            <div class="fieldhead"><label for="lettering">Your text</label><output id="counter" for="lettering"></output></div>
+            <div class="typebox">
+              <i data-g-icon="pencil"></i>
+              <input id="lettering" class="g-input" type="text" autocomplete="off" spellcheck="false" placeholder="Type a name" maxlength="20" aria-describedby="letter-help">
+            </div>
+            <p id="letter-help" class="notice" role="status"></p>
+          </div>
+          <div class="field" data-for="photo both">
+            <div class="fieldhead"><h3>Picture or logo</h3><span id="picture-kind">Example portrait</span></div>
+            <div class="photo-box" id="dropzone">
+              <div class="mini-photo"><canvas id="crop" aria-label="Photo crop" width="512" height="512"></canvas></div>
+              <div class="photo-actions">
+                <button type="button" class="g-btn g-btn--ink" id="upload"><i data-g-icon="folder_open"></i>Upload</button>
+                <button type="button" class="g-btn" id="paste">Paste</button>
+                <button type="button" class="g-btn g-btn--icon" id="remove" aria-label="Remove picture" title="Remove picture" hidden><i data-g-icon="trash_can"></i></button>
+              </div>
+              <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+            </div>
+            <p class="note">Drop a PNG, JPG or WebP here. Use a transparent PNG for a kiss cut. Your picture stays on this device.</p>
+            <div class="online">
+              <label class="g-field-label" for="username">Roblox username</label>
+              <div class="row">
+                <input type="text" id="username" class="g-input" spellcheck="false" autocapitalize="none" maxlength="21" autocomplete="off" placeholder="@username">
+                <button id="use-avatar" class="g-btn g-btn--ink" type="button">Use avatar</button>
+              </div>
+              <p class="note">This asks Roblox for the public headshot through Grug.</p>
+            </div>
+            <p class="note offline">Username lookup needs the online service. Use a local image here.</p>
+            <p class="notice" id="picture-status" role="status"></p>
+          </div>
+          <div class="field" data-for="photo both" id="shape-field">
+            <div class="fieldhead"><h3>Photo shape</h3><button type="button" class="link" id="match-image">Match image <i data-g-icon="arrow_right"></i></button></div>
+            <div class="choices" id="shapes" role="group" aria-label="Photo shape"></div>
+            <div id="cut-message" class="cut-message" role="status" hidden></div>
+          </div>
+          <div class="field" data-for="photo both" id="dimension-field">
+            <div class="fieldhead"><h3>Frame size</h3><label class="toggle">Lock ratio <input id="lock-ratio" type="checkbox" class="g-switch" data-check="lockRatio"></label></div>
+            <div class="dimension-row"><div data-range="photoWidth"></div><div data-range="photoHeight"></div></div>
+            <div data-range="photoDepth"></div>
+            <p id="actual-size" class="note"></p>
+            <details id="cut-options" class="options" open hidden>
+              <summary>Kiss cut</summary>
+              <div class="cut-grid">
+                <div class="diagram"><canvas id="cut-preview" width="760" height="600" tabindex="0" aria-label="Cut preview. Drag or use the arrow keys to move the image within the cut. Press Home to center it."></canvas><span>Drag to position</span></div>
+                <div class="cut-fields"><div data-range="cutMargin"></div><div data-range="cutBorder"></div><div data-range="cutSmooth"></div></div>
+              </div>
+              <p class="note" id="cut-hint"></p>
+            </details>
+            <details id="crop-options" class="options">
+              <summary>Image scale &amp; position</summary>
+              <div class="g-seg fits" role="group" aria-label="Image fit">
+                <button type="button" data-fit="fit">Fit</button><button type="button" data-fit="crop">Crop</button><button type="button" data-fit="stretch">Stretch</button>
+              </div>
+              <div data-range="photoZoom"></div><div data-range="photoX"></div><div data-range="photoY"></div>
+              <button id="reset-crop" type="button" class="g-btn g-btn--sm">Center picture</button>
+              <p class="note">Moves the image inside the frame. Match image resets the size and position.</p>
+            </details>
+          </div>
+          <div class="field" data-for="gem">
+            <div class="fieldhead"><h3>Gem cut</h3><button class="link" type="button" data-go="stones">Change stone <i data-g-icon="arrow_right"></i></button></div>
+            <div class="choices" id="cuts" role="group" aria-label="Gem cut"></div>
+          </div>
+          <div class="field" data-for="name both">
+            <div class="fieldhead"><h3>Lettering</h3><label class="toggle">Iced <input type="checkbox" class="g-switch" data-check="icedText" aria-label="Iced letters"></label></div>
+            <div class="choices" id="fonts" role="group" aria-label="3D lettering"></div>
+          </div>
+          <div class="field compact" data-for="name both">
+            <h3>Backing</h3>
+            <div class="g-seg" role="group" aria-label="Backing">
+              <button class="back" type="button" data-back="contour">Contour</button>
+              <button class="back" type="button" data-back="plate">Plate</button>
+            </div>
+          </div>
+          <div class="field" data-for="name photo both gem" data-range="scale"></div>
+          <div class="field" data-for="name photo both gem">
+            <div class="fieldhead"><h3>Charm</h3></div>
+            <div class="choices" id="charms" role="group" aria-label="Add a charm"></div>
+          </div>
+          <div class="field" data-for="none">
+            <button class="g-btn g-btn--ink" type="button" data-go="links">Choose links <i data-g-icon="arrow_right"></i></button>
+          </div>
+        </section>
+        <section id="links" aria-label="Chain" hidden>
+          <div class="field">
+            <div class="fieldhead"><h2 class="g-h2">Links</h2><output id="link-count"></output></div>
+            <div class="choices" id="styles" role="group" aria-label="Link style"></div>
+          </div>
+          <div class="field" data-range="width"></div>
+          <div class="field" data-range="drop"></div>
+          <div class="field compact">
+            <label class="toggle wide">Iced links <input type="checkbox" class="g-switch" data-check="icedLinks"></label>
+            <button class="link" type="button" data-go="stones">Choose gems <i data-g-icon="arrow_right"></i></button>
+          </div>
+        </section>
+        <section id="stones" aria-label="Gems" hidden>
+          <div class="field">
+            <div class="fieldhead"><h2 class="g-h2">Gems</h2><span id="stone-title"></span></div>
+            <div class="choices" id="jewels" role="group" aria-label="Gemstone"></div>
+          </div>
+          <div class="field">
+            <div class="fieldhead"><h3>Iced details</h3></div>
+            <label class="checkline">Chain links<input type="checkbox" class="g-switch" data-check="icedLinks"></label>
+            <label class="checkline" data-for="name both">Letters<input type="checkbox" class="g-switch" data-check="icedText"></label>
+            <label class="checkline" data-for="name both photo gem">Bail, frame &amp; charm<input type="checkbox" class="g-switch" data-check="icedFrame"></label>
+            <p id="stone-help" class="notice"></p>
+          </div>
+          <div class="field"><button class="g-btn g-btn--ink" type="button" id="set-gem"><i data-g-icon="gem"></i>Use as pendant</button></div>
+        </section>
+      </div>
+    </section>
+    
+  </main>
+  <footer>
+    <span class="edition"><span class="wide-footer">Roblox Custom Chain Maker · </span><span class="wip">Experimental</span><span class="wide-footer"> · </span><a href="/directory/">Site directory</a></span>
+    <span id="status" role="status"></span>
+    <button id="load-btn" type="button"><i data-g-icon="folder_open"></i>Load design</button>
+    <input id="load" type="file" accept=".json,application/json" hidden>
+    <button id="about" type="button">Help &amp; credits</button>
+  </footer>
+</div>
+
+<dialog id="downloads" aria-labelledby="export-title">
+  <div class="dialog-head"><h2 class="g-h2" id="export-title">Export your chain</h2><button class="g-tray-btn close" aria-label="Close export"><i data-g-icon="cross"></i></button></div>
+
+  <p id="spec" class="export-caption"></p>
+  <div class="export-grid">
+    <div id="budget-view">
+      <div class="g-pattern" data-g-pattern="diamond"></div>
+      <canvas id="budget-canvas" width="680" height="680" aria-label="Chain geometry prepared for the selected export"></canvas>
+      <button type="button" id="budget-detail" class="g-tray-btn" aria-label="Toggle pendant close-up" aria-pressed="false" title="Toggle close-up"><i data-g-icon="magnifying_glass"></i></button>
+      <div class="export-view-caption" id="budget-caption">Export preview</div>
+    </div>
+    <div class="budget-panel">
+      <div class="budget-tabs" role="group" aria-label="Roblox export">
+        <button type="button" data-target="studio" aria-pressed="true">Studio model</button>
+        <button type="button" data-target="neck" aria-pressed="false">Neck draft</button>
+      </div>
+      <label id="budget-select" for="budget">Triangles per mesh
+        <select id="budget">
+          <option value="18000" selected>18,000</option>
+          <option value="10000">10,000</option>
+          <option value="4000">4,000</option>
+        </select>
+      </label>
+      <p id="neck-note" hidden>One mesh · 4,000 triangles · Classic 3 × 3 × 2 studs</p>
+      <div class="budget-table" id="budget-table" aria-live="polite">
+        <div><b id="budget-kind">Checking GLB…</b><span>Triangles</span><span>Vertices</span></div>
+        <div><span>Total</span><b id="tri-total">—</b><b id="vert-total">—</b></div>
+        <div><span>Max per mesh</span><b id="tri-max">—</b><b id="vert-max">—</b></div>
+        <div><span>Budget</span><span id="tri-limit">18,000</span><span id="vert-limit">54,000</span></div>
+      </div>
+      <p id="budget-copy"></p>
+      <div class="budget-actions">
+        <button type="button" class="g-btn g-btn--brand" data-optimized="glb" disabled><i data-g-icon="arrow_down_to_line"></i>Save GLB</button>
+        <button type="button" class="g-btn g-btn--ink" data-optimized="obj" disabled><i data-g-icon="box"></i>OBJ + MTL</button>
+      </div>
+      <p id="export-status" role="status"></p>
+    </div>
+  </div>
+  <div class="extra-title"><h3>Original downloads</h3><span>Full detail may exceed Studio limits.</span></div>
+  <div class="full-options">
+    <button type="button" class="out" data-save="glb" title="Original GLB with materials and picture"><i data-g-icon="cube"></i>Full GLB</button>
+    <button type="button" class="out" data-save="obj" title="Original OBJ, MTL and texture in a ZIP"><i data-g-icon="box"></i>Full OBJ</button>
+    <button type="button" class="out" data-save="png" title="Transparent PNG from the current angle"><i data-g-icon="image"></i>PNG</button>
+    <button type="button" class="out" data-save="json" title="Settings without the image. Reattach it after loading."><i data-g-icon="floppy_disk"></i>Settings</button>
+  </div>
+  <details id="studio-help"><summary>Import in Roblox Studio</summary>
+    <p>Unzip OBJ files first. Keep the MTL and any PNG beside the OBJ. In Studio choose File → Import, set Scale Unit to Studs and leave Merge Meshes off. One GLB may contain several MeshParts. Check the materials, size and fit after import.</p>
+    <p>For a rigid neck accessory, choose <b>Neck draft</b>. Use Rig Scale → Default for Classic. In the Accessory Fitting Tool choose Accessory → Neck and align NeckAttachment to the file origin. Confirm the bounds and attachment on the mannequin. This file needs Studio setup and Marketplace validation.</p>
+    <p>Studio models use the torso center as the origin. The neck draft uses the neck center. Both are Y up, with the front facing −Z. Vertex counts include UV and normal seams. Roblox allows up to 20,000 triangles per model mesh. The Studio export leaves room with a maximum of 18,000 triangles and 54,000 vertices per mesh. The neck budget covers the whole accessory. Roblox may process geometry differently.</p>
+    <p><a class="g-link" href="https://create.roblox.com/docs/art/modeling/specifications" target="_blank" rel="noopener noreferrer">Model limits</a> · <a class="g-link" href="https://create.roblox.com/docs/avatar/rigid-accessories/specifications" target="_blank" rel="noopener noreferrer">Accessory limits</a></p>
+  </details>
+</dialog>
+
+<dialog id="credits" aria-labelledby="about-title">
+  <div class="dialog-head"><h2 class="g-h2" id="about-title">Help &amp; credits</h2><button class="g-tray-btn close" aria-label="Close help"><i data-g-icon="cross"></i></button></div>
+  <p>Drag or use the arrow keys to turn. Pinch, scroll or use + and − to zoom. Shift-drag to pan while zoomed in. Double-tap or press Home to reset the view.</p>
+  
+  <p>Use up to 20 Latin letters, numbers, spaces or common symbols. Long names split across two lines. Pick <b>Both</b> to hang a photo above the name.</p>
+  <p>Choose <b>Photo</b> or <b>Both</b> and upload or paste a picture. Use <b>Kiss cut</b> to trace its transparent edge. Metal joins connect separate areas to the bail. The checkerboard shows open space. Opaque or very detailed artwork uses a rectangular backing.</p>
+  <p><b>Frame size</b> sets the outer dimensions in studs. Turn off <b>Lock ratio</b> to change them separately. <b>Image scale &amp; position</b> adjusts the artwork within that cut. Fit scales to the frame bounds, Crop fills them and Stretch changes the image proportions. A shaped frame may still hide corners. Drag the cut preview or use its arrow keys to position your image. Press Home to center it. Pendant size scales the assembled design.</p>
+  <p>The Studio model download reduces geometry and checks the finished file against a per-mesh budget. The separate Classic Neck draft adjusts fit and bakes lettering, photos and small stones into one texture. Fit and validate accessories in Studio. Original downloads keep the full geometry.</p>
+  <p>Only use images you have permission to share. Local pictures stay in this tab until you remove them or close it. Photo exports contain the visible crop. Design settings include the pendant text.</p>
+  
+  
+  <p>Characters by Grug Digital from <a class="g-link" href="https://polysw.itch.io/grug-characters-general-1" target="_blank" rel="noopener noreferrer">Rigged R6 Characters</a>. Classic clothing and the original Grug Treasure cuts are shown in 3D.</p>
+  <details><summary>Software and font notices</summary><pre>License
+=======
+
+You may use these characters, their textures and animations in any number of personal or commercial projects:
+games (including Roblox experiences), apps, videos, streams and prototypes. You may modify them.
+Credit (&quot;Characters by Grug Digital&quot;) is appreciated but not required.
+
+You may not resell, re-upload or redistribute the files themselves, as they are or modified, on their own or as part of
+another asset pack, template, or avatar/clothing store listing.
+
+
+The MIT License
+
+Copyright © 2010-2024 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+MIT License
+
+Copyright (c) 2023 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+&quot;Font Software&quot; refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+&quot;Reserved Font Name&quot; refers to any names specified as such after the
+copyright statement(s).
+
+&quot;Original Version&quot; refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+&quot;Modified Version&quot; refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+&quot;Author&quot; refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+Copyright 2023 The Schibsted-Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+&quot;Font Software&quot; refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+&quot;Reserved Font Name&quot; refers to any names specified as such after the
+copyright statement(s).
+
+&quot;Original Version&quot; refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+&quot;Modified Version&quot; refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+&quot;Author&quot; refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name &quot;Lora&quot;. Lora-Italic[wght].ttf: Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name &quot;Lora&quot;.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+&quot;Font Software&quot; refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+&quot;Reserved Font Name&quot; refers to any names specified as such after the
+copyright statement(s).
+
+&quot;Original Version&quot; refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+&quot;Modified Version&quot; refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+&quot;Author&quot; refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2026 Josh Puckett (https://joshpuckett.me)
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+&quot;Font Software&quot; refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+&quot;Reserved Font Name&quot; refers to any names specified as such after the
+copyright statement(s).
+
+&quot;Original Version&quot; refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+&quot;Modified Version&quot; refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+&quot;Author&quot; refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION AND CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+Clipper 6.4.2 — Angus Johnson (2010–2017), JavaScript port by Timo (2017).
+https://www.npmjs.com/package/clipper-lib/v/6.4.2
+
+Boost Software License - Version 1.0 - August 17th, 2003
+
+Permission is hereby granted, free of charge, to any person or organization
+obtaining a copy of the software and accompanying documentation covered by
+this license (the &quot;Software&quot;) to use, reproduce, display, distribute,
+execute, and transmit the Software, and to prepare derivative works of the
+Software, and to permit third-parties to whom the Software is furnished to
+do so, all subject to the following:
+
+The copyright notices in the Software and this entire statement, including
+the above license grant, this restriction and the following disclaimer,
+must be included in all copies of the Software, in whole or in part, and
+all derivative works of the Software, unless such copies or derivative
+works are solely in the form of machine-executable object code generated by
+a source language processor.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT. IN NO EVENT
+SHALL THE COPYRIGHT HOLDERS OR ANYONE DISTRIBUTING THE SOFTWARE BE LIABLE
+FOR ANY DAMAGES OR OTHER LIABILITY, WHETHER IN CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+JSBN notice included with the Clipper integer arithmetic subset
+
+Licensing
+---------
+
+This software is covered under the following copyright:
+
+/*
+ * Copyright (c) 2003-2005  Tom Wu
+ * All Rights Reserved.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * &quot;Software&quot;), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED &quot;AS-IS&quot; AND WITHOUT WARRANTY OF ANY KIND, 
+ * EXPRESS, IMPLIED OR OTHERWISE, INCLUDING WITHOUT LIMITATION, ANY 
+ * WARRANTY OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.  
+ *
+ * IN NO EVENT SHALL TOM WU BE LIABLE FOR ANY SPECIAL, INCIDENTAL,
+ * INDIRECT OR CONSEQUENTIAL DAMAGES OF ANY KIND, OR ANY DAMAGES WHATSOEVER
+ * RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER OR NOT ADVISED OF
+ * THE POSSIBILITY OF DAMAGE, AND ON ANY THEORY OF LIABILITY, ARISING OUT
+ * OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ *
+ * In addition, the following condition applies:
+ *
+ * All redistributions must retain an intact copy of this copyright notice
+ * and disclaimer.
+ */
+
+Address all questions regarding this license to:
+
+  Tom Wu
+  tjw@cs.Stanford.EDU
+</pre></details>
+</dialog>
+<script type="application/json" id="payload">{}</script>
+<script type="module" src="./tool.js"></script>
+</body>
+</html>

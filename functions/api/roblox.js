@@ -41,13 +41,14 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
   },
 });
 
-async function rb(url, body, tries = 2) {
+async function rb(url, body, tries = 2, options) {
   const r = await fetch(url, {
+    ...options,
     method: body ? 'POST' : 'GET',
     headers: { 'user-agent': UA, accept: 'application/json', ...(body ? { 'content-type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (r.status === 429 && tries > 1) { await new Promise(res => setTimeout(res, 700)); return rb(url, body, tries - 1); }   // busy: once more
+  if (r.status === 429 && tries > 1) { await new Promise(res => setTimeout(res, 700)); return rb(url, body, tries - 1, options); }   // busy: once more
   if (r.status === 404 || r.status === 400) return null;
   if (!r.ok) throw new Error('roblox ' + r.status + ' ' + url.split('?')[0]);
   return r.json();
@@ -192,4 +193,53 @@ export async function onRequestGet({ request, waitUntil }) {
   } catch (e) {
     return json({ error: 'roblox', detail: String(e.message || e).slice(0, 160) }, 502);
   }
+}
+
+// The chain maker only needs a public headshot. POST keeps names out of
+// addresses, edge cache keys and referrers. No avatar inventory or asset APIs.
+export async function onRequestPost({request}) {
+  const headers = request.headers, url = new URL(request.url);
+  const reply = (value, status = 200) => new Response(JSON.stringify(value), {
+    status, headers: {'Content-Type':'application/json; charset=utf-8',
+      'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',
+      'Cross-Origin-Resource-Policy':'same-origin','Referrer-Policy':'no-referrer'}
+  });
+  const origin = headers.get('origin'), site = headers.get('sec-fetch-site');
+  // Browsers can serialize the Origin of no-referrer POSTs as 'null'.
+  if ((origin !== url.origin && !(site === 'same-origin' && (!origin || origin === 'null'))) ||
+      (site && site !== 'same-origin')) return reply({error:'origin'},403);
+  const bad = () => reply({error:'name'},400);
+  if (url.search || headers.get('content-type') !== 'application/json' || headers.get('x-grug-portrait') !== '1'
+      || !request.body || Number(headers.get('content-length')) > 64) return bad();
+  let username;
+  try {
+    const reader = request.body.getReader(), bytes = new Uint8Array(64);
+    let n = 0;
+    for (;;) {
+      const {value,done} = await reader.read();
+      if (done) break;
+      if (n + value.byteLength > 64) {await reader.cancel();return bad()}
+      bytes.set(value,n);n += value.byteLength;
+    }
+    username = JSON.parse(new TextDecoder().decode(bytes.subarray(0,n)));
+    if (typeof username !== 'string' || !NAME.test(username)) return bad();
+  } catch {return bad()}
+  try {
+    const safe = {cache:'no-store', redirect:'error', credentials:'omit',
+      referrerPolicy:'no-referrer', signal:AbortSignal.timeout(10500)};
+    const result = await rb('https://users.roblox.com/v1/usernames/users',
+      {usernames:[username],excludeBannedUsers:true},2,safe);
+    if (!Array.isArray(result?.data)) return reply({error:'roblox'},502);
+    if (!result.data.length) return reply({error:'notfound'});
+    const id = result.data[0]?.id;
+    if (!Number.isSafeInteger(id) || id <= 0) return reply({error:'roblox'},502);
+    const picture = await rb('https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds='
+      +id+'&size=420x420&format=Png&isCircular=false',undefined,2,safe);
+    const thumb = picture?.data?.find(t=>t?.targetId===id);
+    if (!thumb || thumb.state !== 'Completed') return reply({error:thumb?.state==='Pending'?'pending':'unavailable'});
+    if (typeof thumb.imageUrl !== 'string' || thumb.imageUrl.length > 1024 ||
+        !/^https:\/\/tr\.rbxcdn\.com\/[A-Za-z0-9_./-]+$/.test(thumb.imageUrl) ||
+        thumb.imageUrl.includes('..')) return reply({error:'unavailable'});
+    return reply({headshot:thumb.imageUrl});
+  } catch {return reply({error:'roblox'},502)}
 }
