@@ -58,7 +58,7 @@ i[data-g-icon] svg.g-icon{width:1rem;height:1rem}
 #dialogue{--inset:1.25rem;position:absolute;bottom:var(--inset);left:50%;transform:translateX(-50%);width:min(calc(100% - 2 * var(--inset)),35rem);z-index:5;cursor:default;color:var(--ink);line-height:1.28;max-height:calc(100% - 2 * var(--inset))}
 #scene[data-layout=overhead] #dialogue:not(.fallback){top:var(--inset);bottom:auto;width:min(calc(100% - 2 * var(--inset)),23.75rem)}
 #panel{position:relative;background:var(--panel);border:2px solid var(--outline);border-radius:var(--corner);padding:.32rem .98rem .95rem;transform-origin:center bottom;box-shadow:0 4px 0 #1f1a1718}
-#scene[data-layout=overhead] #dialogue:not(.fallback) #panel:after{content:'';position:absolute;width:1rem;height:1rem;bottom:-10px;left:calc(50% - 8px);background:var(--panel);transform:rotate(45deg);border:2px solid var(--outline);border-top:0;border-left:0}
+#scene[data-layout=overhead] #dialogue:not(.fallback) #panel:after{content:'';position:absolute;width:1rem;height:1rem;bottom:-10px;left:calc(var(--tail,50%) - 8px);background:var(--panel);transform:rotate(45deg);border:2px solid var(--outline);border-top:0;border-left:0}
 .sayTop{min-height:2.48rem;gap:.25rem;font:700 1.08rem/1.13 var(--g-font);margin-right:-.4rem}
 #name{margin-right:auto;color:var(--accent);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.02em}
 #skip,#end{height:2.38rem;border-radius:.64rem;display:flex;align-items:center;justify-content:center;padding-inline:.5rem;flex:none}
@@ -445,3 +445,73 @@ body.expanded #workspace #live{position:fixed;inset:0;z-index:10;width:100%;heig
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
+
+
+/* Scene settings use the kit's segmented controls, buttons and body faces. */
+.buildName{font-size:.72rem;font-weight:700;color:var(--g-muted)}
+.editorTabs{grid-template-columns:1.38fr 1fr .98fr .82fr 1fr;gap:.05rem}
+.editorTabs button{padding-inline:.27rem;gap:.3rem}
+.editorTabs button>i>svg.g-icon{width:14px;height:14px}
+.shotList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.46rem;margin:.85rem 0 .76rem}
+.shot{display:flex;align-items:center;justify-content:flex-start;gap:.55rem;min-height:2.8rem;padding:.4rem .8rem;border:2px solid var(--g-line-soft);border-radius:.76rem;font-size:.91rem;font-weight:700}
+.shot svg{width:1.14rem;height:1.14rem;flex:none}
+.shot:hover{background:var(--g-hover)}
+.shot[aria-pressed=true]{border-color:var(--g-accent-text);background:#f1fcdf}
+.shot[aria-pressed=true]:after{content:'';width:.58rem;height:.58rem;border-radius:50%;background:var(--g-accent-text);margin-left:auto;flex:none}
+.shot.wideShot{grid-column:span 2;min-height:2.6rem}
+.sidePicker{font-size:.88rem;gap:.45rem;margin:.62rem 0 .28rem}
+.sidePicker .toggles{max-width:55%;margin:0}
+.sidePicker .g-seg button{flex:1;justify-content:center}
+.transitionPair{align-items:center}
+.transitionPair .field select{min-height:2.4rem}
+.placement .toggles{width:100%;margin:.7rem 0 .4rem;gap:.1rem}
+.placement .toggles button{flex:1;justify-content:center;font-size:.88rem;letter-spacing:-.01em;padding:.7rem .25rem}
+.placement .toggles button:nth-child(3){flex:1.25}
+.framing{padding:.12rem .82rem .8rem;margin-top:.58rem;border-radius:.82rem;background:#f5f5f3}
+.framing .textLink{margin-top:.12rem}
+.framing select{background-color:#fff}
+.framing output{white-space:nowrap}
+#viewBack{font:650 .85rem/1 var(--g-font);border-radius:.65rem;padding-inline:.5rem;white-space:nowrap;min-height:2.25rem;flex:none}
+#viewBack:hover{background:color-mix(in srgb,var(--ink) 17%,transparent)}
+#scene[data-layout=top] #dialogue{top:var(--inset);bottom:auto}
+#scene[data-layout=custom] #dialogue{--w:min(100% - 14px,var(--customW,232px));--h:min(100% - 14px,var(--customH,126px));left:clamp(7px,var(--customX,7px),100% - var(--w) - 7px);top:clamp(7px,var(--customY,7px),100% - var(--h) - 7px);width:var(--w);height:var(--h);bottom:auto;max-height:none;transform:none}
+#scene[data-layout=custom] #panel{height:100%;display:flex;flex-direction:column}
+#scene[data-layout=custom] #speech{flex:1;min-height:0;max-height:none;overflow-y:auto}
+#scene[data-layout=custom] .sayTop{flex:none;min-height:2.35rem}
+#scene[data-layout=custom][data-play=false] #panelHandle{cursor:move;touch-action:none}
+#scene[data-layout=custom][data-play=false] #name:before{content:'⠿';font-family:sans-serif;opacity:.65;margin-right:.3rem}
+#scene[data-role=player] #dialogue{width:min(calc(100% - var(--inset) * 2),22rem)}
+#scene[data-role=player] #panel{padding-bottom:.66rem}
+#scene[data-role=player] #words{font-size:max(16px,calc(var(--size) - 1px))}
+#scene[data-role=player] #buttons{display:none}
+#scene[data-role=player] #name{font-style:normal}
+#scene[data-film=true] #hud,#scene[data-plan=top] #hud,#scene[data-plan=custom] #hud,#scene[data-film=true] #controlHint{display:none}
+#scene[data-film=true][data-play=false]{cursor:default}
+#scene[data-film=true][data-layout=overhead] #dialogue.fallback{top:var(--inset);bottom:auto;width:min(calc(100% - 2 * var(--inset)),23.75rem)}
+#scene[data-film=true][data-user-angle=true]{cursor:grab;touch-action:none}
+#scene[data-film=true][data-user-angle=true]:active{cursor:grabbing}
+#scene[data-film=true][data-play=true]{cursor:crosshair}
+#dialogue .reply.padFocus{outline:3px solid currentColor;outline-offset:-4px}
+#scene #panel{max-width:100%}
+#scene .sayTop button{touch-action:manipulation}
+@container(max-width:26rem){
+ .editorTabs button>i{display:none}
+ .editorTabs button{font-size:.84rem;padding-inline:.24rem}
+ .shot{font-size:.85rem;padding-inline:.6rem;gap:.39rem}
+ .placement .toggles button{font-size:.81rem;padding-inline:.18rem}
+}
+@container(max-width:21.2rem){
+ .shot{font-size:.8rem;gap:.26rem;padding-inline:.46rem}
+ .shot svg{width:.93rem;height:.93rem}
+ .shot[aria-pressed=true]:after{display:none}
+ .editorTabs button{font-size:.75rem;letter-spacing:-.015em;padding-inline:.15rem}
+ .placement .toggles button{font-size:.76rem}
+ .framing{padding-inline:.54rem}
+ .transitionPair .field select{font-size:.93rem}
+ #scene .sayTop{gap:.05rem}
+ #viewBack,#skip{font-size:.81rem;padding-inline:.34rem}
+ #end{width:2rem}
+}
+#scene[data-layout=custom] #viewBack,#scene[data-layout=custom] #skip{padding-inline:.32rem;font-size:.82rem}
+#scene[data-layout=custom] #end{width:1.94rem}
+#scene[data-layout=custom] #name{font-size:.93rem}

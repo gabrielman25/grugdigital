@@ -8,13 +8,13 @@
 <meta name="theme-color" content="#EFEFEF">
 <meta name="robots" content="noindex">
 <title>Roblox Studio Dialogue Maker · Experimental · Grug Digital</title>
-<meta name="description" content="Write branching NPC dialogue. Make the head follow the player, create idle animations and test conversations in 3D. Export a gray NPC or a reusable dialogue part for Roblox Studio.">
+<meta name="description" content="Write branching NPC dialogue for Roblox Studio. Frame optional cutscenes, position NPC and player speech, and try conversations in a live 3D preview.">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://grugdigital.com/roblox-studio-dialogue-maker/">
 <meta property="og:site_name" content="Grug Digital">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Roblox Studio Dialogue Maker · Experimental">
-<meta property="og:description" content="Write branching NPC dialogue. Make the head follow the player, create idle animations and test conversations in 3D. Export a gray NPC or a reusable dialogue part for Roblox Studio.">
+<meta property="og:description" content="Write branching NPC dialogue for Roblox Studio. Frame optional cutscenes, position NPC and player speech, and try conversations in a live 3D preview.">
 <meta property="og:url" content="https://grugdigital.com/roblox-studio-dialogue-maker/">
 <meta property="og:image" content="https://grugdigital.com/roblox-studio-dialogue-maker/menu-preview.webp">
 <meta property="og:image:alt" content="Roblox Studio Dialogue Maker preview">
@@ -81,8 +81,9 @@
       <button id="start" hidden></button>
       <div id="dialogue" role="group" aria-label="Interactive conversation" hidden>
         <div id="panel">
-          <div class="sayTop row">
+          <div class="sayTop row" id="panelHandle">
             <strong id="name" dir="auto"></strong>
+            <button id="viewBack" hidden title="Return to the normal view (V)" aria-label="Exit camera shot">Exit shot</button>
             <button id="skip" hidden>Skip</button>
             <button id="end" title="End conversation" aria-label="End conversation"><i data-g-icon="cross"></i></button>
           </div>
@@ -92,6 +93,7 @@
           </div>
         </div>
       </div>
+      <div id="filmStatus" role="status" class="sr"></div>
       <div id="controlHint" class="mini" hidden></div>
       <div id="noRig" hidden>Stationary marker</div>
     </div>
@@ -127,6 +129,7 @@
       <button data-tab="style" aria-pressed="false"><i data-g-icon="pipette"></i>Style</button>
       <button data-tab="start" aria-pressed="false"><i data-g-icon="key"></i>Start</button>
       <button data-tab="motion" aria-pressed="false"><i data-g-icon="footsteps"></i>NPC</button>
+      <button data-tab="scene" aria-pressed="false" title="Cutscenes and dialogue placement"><i data-g-icon="image"></i>Scene</button>
      </div>
     </div>
     <div id="fields"></div>
@@ -139,7 +142,7 @@
       <button id="save" class="g-btn g-btn--ghost g-btn--sm"><i data-g-icon="floppy_disk"></i>Save project</button>
       <button id="part" class="g-btn g-btn--ghost g-btn--sm"><i data-g-icon="cube"></i>Export part only</button>
     </div>
-    <button id="credits" class="textLink">Credits &amp; licenses</button>
+    <div class="row"><span class="buildName">V2</span><button id="credits" class="textLink">Credits &amp; licenses</button></div>
   </section>
 <footer class="lab-footer"><a class="lab-directory" href="/directory/">Site directory</a></footer>
   </main>
