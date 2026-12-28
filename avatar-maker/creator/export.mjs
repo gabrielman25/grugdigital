@@ -105,12 +105,13 @@ export function open(ctx){
     show('Export '+(r.name||'avatar'),
       button('glb','cube',r.rig+' model · GLB',(r.top||r.bottom?'Fitted 3D clothing':'Classic clothing')+' · 27 animations')+
       button('zip','folder_zip','Complete avatar · ZIP','Model, templates and face'+(r.rig==='R6'?', plus Studio files':''))+
-      button('pack','people','Create a character pack','Preview and export 2–40 looks')+
+      (window.AMAccess.canCreate()?button('pack','people','Create a character pack','Preview and export 2–40 looks'):'')+
       '<h3>PNG files</h3><div class="mk-links">'+action('shirt','Shirt')+action('pants','Pants')+action('face','Face')+action('avatar','Portrait')+'</div>');
     for(const key of ['glb','zip','shirt','pants','face','avatar'])on(key,()=>single(key));
     on('pack',settings);
   }
   function settings(){
+    if(!window.AMAccess.edit())return;
     show('Create a pack',
       '<div class="mk-pack-fields">'+textField('Prefix','Pack name',prefix,'type="text" maxlength="28" required')+
       textField('Count','Characters',count,'type="number" inputmode="numeric" min="2" max="40" step="1" required')+
@@ -150,10 +151,13 @@ export function open(ctx){
     return b;
   };
   function buildReview(){
+    if(!window.AMAccess.edit())return;
     busy('Preview pack',grid());
     run(async task=>{
       for(let i=0;i<count;i++){
-        check(task);update(i,count,'Fitting '+prefix+'-'+O.ordinal(i));
+        check(task);
+        if(!window.AMAccess.canCreate())throw Error('Creation is locked. Unlock it to generate more looks.');
+        update(i,count,'Fitting '+prefix+'-'+O.ordinal(i));
         const row=await lookAt(i);check(task);
         row.shot=await preview(row,task);check(task);
         rows.push(row);const g=$('mkPackGrid');g.append(tile(row,i,true));
@@ -163,7 +167,7 @@ export function open(ctx){
     },review,settings);
   }
   function reroll(i){
-    if(active)return;
+    if(active||!window.AMAccess.edit())return;
     const top=dialog.scrollTop,pos=$('mkPackGrid').scrollTop;
     const old=rows[i];
     const b=$('mkPackGrid').children[i];

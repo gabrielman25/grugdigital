@@ -5,6 +5,7 @@ import { stage,$,toggle } from './stage.mjs';
 import { racks } from './feed.mjs';
 
 const bridge=window.AvatarSource,studio=window.GrugStudio,creator=window.__creator;
+const accessState=window.AMAccess;
 const report=message=>window.GRUG?.toast(message);
 const fields=O.defaultFilters(),locks={};
 const history=[],future=[];
@@ -18,7 +19,7 @@ function remember(){
   history.push(snapshot());if(history.length>30)history.shift();future.length=0;
 }
 function move(stack,back){
-  if(!stack.length||working)return;
+  if(!stack.length||working||!accessState.edit())return;
   back.push(snapshot());avatar=stack.pop();redraw();render();
 }
 function sync(){
@@ -52,12 +53,12 @@ function render(){
     if(seq!==serial)return;
     console.error('Could not preview avatar',e);problem=e;
     setStatus('Could not fit this look. Try Undo or another style.');
-    if(!lastGood)$('mkStatus').onclick=()=>showStudio();
+    if(!lastGood)window.AMLaunch.fail();
   }).finally(()=>{
     clearTimeout(timer);
     if(seq===serial){
       $('mkScene').setAttribute('aria-busy','false');
-      if(!working)rack.resume();
+      if(!working&&accessState.canCreate())rack.resume();
     }
   });
   return pending;
@@ -87,7 +88,7 @@ function redraw(reset=false){
   sync();
 }
 function change(fn,{rebuild=false,texture=true}={}){
-  if(working)return;
+  if(working||!accessState.edit())return;
   remember();fn(avatar);
   if(rebuild)redraw();
   else {sync();if(tuning||type==='body')options()}
@@ -98,13 +99,13 @@ function select(tab){
   type=tab;tuning=false;redraw();
 }
 async function shuffle(){
-  if(working)return;
+  if(working||!accessState.edit())return;
   try{
     $('mkShuffle').disabled=true;
     const fresh=fields.classic.line==='fresh';
     const current=avatar,changeId=serial;
     const r=await O.shuffle(avatar,S.nextSeed(),{locks,line:fresh?'all':fields.classic.line,randomOnly:fresh});
-    if(avatar!==current||changeId!==serial||!active||working)return;
+    if(avatar!==current||changeId!==serial||!active||working||!accessState.canCreate())return;
     change(a=>Object.assign(a,r,{name:a.name}),{rebuild:true});
   }catch(e){console.error(e);report('Could not shuffle that combination')}
   finally{$('mkShuffle').disabled=false}
@@ -206,7 +207,7 @@ function display(on){
 }
 async function showStudio(tab='head'){
   await pending;
-  if(working||!active)return;
+  if(working||!active||!accessState.edit())return;
   display(false);
   bridge.showStudio();
   creator.setCat(tab==='face'?'eye':tab);
@@ -227,7 +228,7 @@ async function returnStudio(){
 }
 function action(act,value){
   const f=fields[type];
-  if(working)return;
+  if(working||!accessState.edit())return;
   switch(act){
     case 'slot':
       f.slot=Number(value);if(type==='wear')f.shape='all';
@@ -268,6 +269,14 @@ function edit(el){
   },{rebuild:type==='hair'});
 }
 function bind(){
+  // Preserve the current look, including an unfinished advanced edit, at expiry.
+  addEventListener('am-access',async e=>{
+    if(!e.detail.allowed){
+      document.querySelector('.am-sketch.on')?.classList.remove('on');
+      if(!active&&priorStudio)await returnStudio();
+      rack.pause();
+    }else if(active&&!working)rack.resume();
+  });
   $('mkRoot').addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b||b.disabled||working)return;
     if(b.dataset.tab)select(b.dataset.tab);
@@ -289,7 +298,7 @@ function bind(){
   $('mkUndo').onclick=()=>move(history,future);$('mkRedo').onclick=()=>move(future,history);
   $('mkBack').onclick=returnStudio;
   window.addEventListener('keydown',e=>{
-    if(!active||working||$('mkDialog').open||!(e.metaKey||e.ctrlKey)||e.key.toLowerCase()!=='z'||e.target.matches('input,select,textarea'))return;
+    if(!active||working||$('mkDialog').open||!(e.metaKey||e.ctrlKey)||e.key.toLowerCase()!=='z'||e.target.matches?.('input,select,textarea'))return;
     e.preventDefault();if(e.shiftKey)move(future,history);else move(history,future);
   });
   window.addEventListener('click',e=>{
@@ -311,11 +320,13 @@ async function init(){
   rack=racks(()=>avatar,(api,row)=>change(r=>api.choose(row,r),{rebuild:type==='hair'&&fields.hair.slot!==0}));
   avatar=bridge.pending?fromSource(bridge.pending):O.start();bridge.pending=null;
   window.AvatarMaker={get shown(){return active},recipe,restore,ready,preview:()=>view.capture(360)};
-  display(true);bind();redraw();await render();
+  display(true);bind();accessState.draw();redraw();await render();await ready();
+  if($('mkView').dataset.drawn==='true')window.AMLaunch.ready();
+  else window.AMLaunch.fail();
 }
 init().catch(e=>{
   console.error('Avatar Maker could not start',e);
   active=false;document.body.classList.remove('mk-mode');
   for(const id of ['mkRoot','mkRename','mkBack'])$(id)?.remove();
-  report('The generator could not open. Studio tools are still available.');
+  window.AMLaunch.fail();
 });

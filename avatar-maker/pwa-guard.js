@@ -51,7 +51,7 @@
     isIOS: isIOS, isAndroid: isAndroid, isChrome: isChrome,
     standalone: standalone, inApp: inApp, demo: demo, demoEnabled: DEMO,
     allowed: isChrome || inApp, base: base, start: START,
-    startDemo: function () { session('pwa-demo', '1'); location.href = base + START + (START.indexOf('?') < 0 ? '?' : '&') + 'pwa-demo=1'; }
+    startDemo: function () { session('pwa-demo', '1'); location.href = base + 'app.html?pwa-demo=1'; }
   };
 
   if (role === 'content') {
@@ -84,9 +84,8 @@
   }
 
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register(base + 'sw.js', { scope: base }).catch(function () {});
-    });
+    // Check the worker before WebGL, thumbnails and fonts finish loading.
+    navigator.serviceWorker.register(base + 'sw.js', { scope: base, updateViaCache: 'none' }).catch(function () {});
   }
 
   // ---------------------------------------------------------------------------
@@ -97,7 +96,7 @@
   function startDemo() {
     document.documentElement.setAttribute('data-pwa-demo', '');
     var text = {
-      banner: DEMO_BLOCK ? 'Install the app for unlimited downloads' : 'You\u2019re trying the demo',
+      banner: DEMO_BLOCK ? '30-day trial in the app' : 'You\u2019re trying the demo',
       button: 'Install',
       blocked: 'Downloads are in the app',
       position: 'bottom'

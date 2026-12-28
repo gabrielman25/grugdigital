@@ -157,6 +157,17 @@ async function openPicker() {
 }
 // the installed app opened with a file from the computer (double-click, Open with)
 if ('launchQueue' in window) launchQueue.setConsumer(async p => { if (p.files && p.files.length) { const h = p.files[0]; await S.whenReady; openFile(await h.getFile(), h); } });
+// The underlying Studio listens for images at window level. Keep project
+// recovery and plain-text license paste available while editing is paused.
+for (const type of ['paste','drop']) addEventListener(type, e => {
+  if (window.AMAccess.canCreate()) return;
+  const data = e.clipboardData || e.dataTransfer;
+  if (!data || [...data.files].some(f => /\.grugavatar$/i.test(f.name))) return;
+  if (![...data.items].some(item => item.type.startsWith('image/'))) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  $q('.am-drop')?.classList.remove('on');
+  window.AMAccess.edit();
+}, true);
 // dropped on the page
 { const drop = document.createElement('div'); drop.className = 'am-drop'; drop.textContent = 'Drop your .grugavatar here'; document.body.appendChild(drop);
   let n = 0; const files = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
@@ -175,7 +186,7 @@ on('#amOpen', openPicker); on('#amSave', () => save(false)); on('#amSaveAs', () 
 addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
   const k = e.key.toLowerCase();
-  if ($q('#mkDialog')?.open && (k==='s'||k==='o')) { e.preventDefault(); return; }
+  if ($q('#mkDialog[open],#amLicense[open],#amLaunch[open]') && (k==='s'||k==='o')) { e.preventDefault(); return; }
   if (k === 's') { e.preventDefault(); save(e.shiftKey); }
   else if (k === 'o') { e.preventDefault(); openPicker(); }
 });
@@ -183,6 +194,7 @@ addEventListener('keydown', e => {
 /* ---------- Grug Sketch over the editor: Clothing → Mine → Make your own ---------- */
 let sk = null;
 function sketch() {
+  if (!window.AMAccess.edit()) return;
   if (!sk) {
     sk = document.createElement('div'); sk.className = 'am-sketch'; sk.setAttribute('role', 'dialog'); sk.setAttribute('aria-label', 'Make your own accessory');
     sk.innerHTML = `<iframe title="Grug Sketch" allow="fullscreen; clipboard-write" src="sketch.html?alone"></iframe><button class="am-close" type="button">${icon('cross')}Back to my avatar</button>`;
@@ -216,6 +228,7 @@ function patchSketch(w) {
   go();
 }
 function wearFrom(u) {
+  if (!window.AMAccess.canCreate()) return;
   let id = null; try { id = new URL(u, location.href).searchParams.get('wear'); } catch (e) {}
   if (sk) sk.classList.remove('on');
   if (!id || !window.GrugAcc) return toast("Couldn't wear that one");

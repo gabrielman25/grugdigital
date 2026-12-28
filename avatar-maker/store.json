@@ -4,8 +4,8 @@
   "meta": "R6 and R15 character maker",
   "stats": [
     {
-      "value": "Free",
-      "label": "Price"
+      "value": "30 days",
+      "label": "Free trial"
     },
     {
       "value": "47",
@@ -68,13 +68,13 @@
       "Accessories",
       "3D models"
     ],
-    "updated": "Dec 27, 2026"
+    "updated": "Dec 28, 2026"
   },
   "demo": {
     "enabled": true,
     "block_downloads": true,
     "button": "Try the demo",
-    "banner": "Install the app for unlimited downloads",
+    "banner": "30-day trial in the app",
     "banner_button": "Install",
     "blocked": "Downloads are in the app",
     "position": "bottom"

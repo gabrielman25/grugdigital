@@ -1,9 +1,30 @@
 # Grug Avatar Maker
 
-The free app lives at `/avatar-maker/`. Keep its manifest ID and scope at `./`, the start URL at
+The app lives at `/avatar-maker/`. Keep its manifest ID and scope at `./`, the start URL at
 `./characters.html`, the file handler at `./app.html` and the service worker at `/avatar-maker/sw.js`.
 An ordinary Chrome tab opens the install page. **Try the demo** allows editing in the tab with downloads disabled.
-The installed app opens **Characters** with the original 47 free characters. **Create** opens the R6 and R15 editor.
+The installed app and **Try the demo** open the R6 and R15 editor. **Back to Presets** opens
+`characters.html?presets=1` with the original 47 free characters. **Create** returns to the editor.
+The homepage supplies the three Follow us links and their SVG paths at build time.
+
+## Trial and saved work
+
+The first launch in the installed app starts 30 consecutive 24-hour days. All existing installations
+get the full trial on their first launch of this release. Visits to the installation page and browser
+demo do not start it. The trial button shows the remaining days and opens the local deadline and terms.
+After expiry, the installed app can still open and save projects, export the current avatar and
+download the 47 free originals. Creating or editing looks and generating new packs require the
+existing Grug commercial license. Keep Discord support and recovery actions available on that screen.
+
+`access.js` uses the same public `/static/pack-shack/` verifier and `grug.packshack.license.v1` storage
+entry as Asset Studio. Codes are checked locally, including offline after the complete download.
+The permanent license uses a fresh code every 720 hours from the key file. If the check cannot load,
+reconnect and retry. Never log a code, send one in a URL or include one in a project or build.
+
+The trial entry `grug.avatar-maker.trial.v1` uses browser storage and device time. A completed trial
+stays completed when the clock moves back. Incorrect time can affect access. Storage isolation,
+clearing site data or changing profiles can start a separate trial. A browser that blocks storage can
+remember access only for that session. This local system has no account-level enforcement.
 
 ## Create
 
@@ -30,7 +51,8 @@ and fits the nearest available kit silhouettes. The kit does not include separat
 | File | What it is |
 | --- | --- |
 | `build.py` | Writes `avatar-maker/app.html` from `/character/` (the players' studio) with `shell.*` and `app.*`, copies the shell and Sketch (`avatar-maker/sketch.html`) into the app folder, writes `sw.js`, and puts the `.grugavatar` file handler into the manifest. `src/character/build.py` runs it too. |
-| `shell.css`, `shell.js` | The app's look, the same on every page: the yellow band (the app's one accent, the kit's diamond pattern and tile logo), Avatar / Characters tabs, the buttons, and the offline bar and pill. |
+| `shell.css`, `shell.js` | Shared navigation, Follow us links, trial status and offline progress. |
+| `access.js`, `launch.html` | The local access check and the opening screen. Build embeds these in the editor. |
 | `app.css`, `app.js` | Studio integration, clothing and face atlas, file handling and Sketch. |
 | `generator/` | Editor UI, rolling shelves, camera, rig assembly, animation and export. Build copies runtime modules to `avatar-maker/creator/`. |
 | `prepare.py` | Imports the original generators into `avatar-maker/engines/` from pinned owner sources. |
@@ -67,7 +89,7 @@ directory for the starter files so that the bake cannot reuse outdated images.
     python3 src/avatar-maker/thumbnails.py
     python3 src/avatar-maker/offline.py
 
-Check at 360, 390, 1024, 1280 and 1366 px wide: every editor tab and the app's buttons on one band, nothing cut off.
+Check at 320, 360, 390, 1024, 1280 and 1366 px wide. Include the Save as button after opening a file.
 
 ## .grugavatar files
 
@@ -87,12 +109,17 @@ The offline build stamps the four HTML pages with their source revisions. The ho
 worker verifies the stamp for pages and the file size and hash for other assets. This keeps a stale page or a
 missing model from replacing an installed version.
 
-The installed app asks `sw.js` to check `offline.json` when it opens, when the connection comes back and every 30
-minutes. A new version is downloaded into its own cache (files whose hash didn't change are copied over), and becomes the
-app's version only when every file is in; the old one keeps working until then. The band shows a bar while files come
-down, and a pill says "Saving for offline 42%", "Updating", "Ready offline" or "Offline, all saved"; tapping it explains
-and can check for an update. A browser-tab demo never downloads the lot. Listed files are answered from the saved
-version; anything else goes to the network, with a spare copy kept for offline.
+Navigation checks `offline.json` with a short timeout. A page keeps one release for its scripts and assets.
+The installed app checks again on reconnect and every 30 minutes. It stages the full offline copy in
+a separate cache and keeps the previous complete version until all files arrive. **Check for updates**
+rechecks the stored files. The browser demo only fetches files it uses. Always run `offline.py` last
+to stamp both the manifest and the service worker. Deploy all changed files together.
+
+A previous worker can still deliver the old launch page before receiving the update. On activation,
+the new worker transitions the original launch gallery once. Open editors and deliberate visits to
+Presets stay in place so users can save their work. The new editor keeps the opening screen up until
+its first WebGL frame. Long or failed starts give retry and recovery options. Before release, test an
+existing install, two open tabs, an interrupted update, offline restart, reconnect and saved-file export.
 
 ## Characters
 

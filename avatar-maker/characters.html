@@ -12,10 +12,36 @@
 <style id="pwa-lock">html{visibility:hidden!important;background:#efefef}</style>
 <script src="pwa-guard.js" data-role="content"></script>
 <!-- /pwa-app-lock -->
+<script>
+  // Keep the installed manifest URL. Only an explicit return opens the gallery.
+  (() => {
+    const env = window.PWA_ENV, query = new URLSearchParams(location.search);
+    if (!env) {
+      // Keep the guard's lock in place and show only a retry link.
+      const fail = document.createElement('div');
+      fail.setAttribute('role','alert');
+      fail.style.cssText='visibility:visible;position:fixed;inset:0;z-index:2147483645;display:grid;place-content:center;gap:12px;padding:24px;background:#fff5d9;color:#1f1a17;font:650 16px system-ui';
+      fail.innerHTML='<b>Avatar Maker could not load. Check your connection.</b><a href="">Try again</a>';
+      document.addEventListener('DOMContentLoaded',()=>document.body.prepend(fail),{once:true});
+      return;
+    }
+    if (!(env?.inApp || env?.demo) || query.get('presets') === '1') return;
+    const to = new URL('app.html', location.href);
+    to.search = location.search;
+    document.documentElement.setAttribute('data-enter-editor', '');
+    location.replace(to.href);
+    // A cancelled navigation still leaves an accessible gallery and Create button.
+    setTimeout(() => document.documentElement.removeAttribute('data-enter-editor'), 8000);
+  })();
+</script>
+<style>
+  html[data-enter-editor] body { visibility: hidden }
+  html[data-enter-editor]::before { content: 'Opening Avatar Maker…'; position:fixed; inset:0; display:grid; place-items:center; color:#1f1a17; background:#fff5d9; font:700 18px system-ui,sans-serif }
+</style>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Characters · Grug Avatar Maker</title>
-<meta name="am-page" content="am-page-bd3cc450b109">
+<meta name="am-page" content="am-page-5ba4757daa10">
 <meta name="description" content="Download the original 47 free General 1 characters, or create your own R6 and R15 characters in Grug Avatar Maker.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.png">

@@ -9,7 +9,7 @@ Characters), .grugavatar files (Open, Save, Save as, opened by the installed app
 Sketch opened over the editor instead of on another page. Read README.md here.
 
 The existing installed-app lock in the head survives rebuilds. Finish with offline.py to version the installed files."""
-import json, pathlib, re, shutil, runpy
+import ast, json, pathlib, re, shutil, runpy
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -24,6 +24,17 @@ ICONS += ('eye face smiley_face person_body hair shirt pants glasses arrow_shuff
 # the .grugavatar file type: the manifest's file_handlers (make_pwa.py writes the manifest; this puts them back)
 FILE_HANDLERS = [{'action': './app.html', 'accept': {'application/vnd.grugdigital.avatar+json': ['.grugavatar']},
                   'icons': [{'src': 'icons/file-512.png', 'sizes': '512x512', 'type': 'image/png'}], 'launch_type': 'single-client'}]
+
+
+def shell():
+    # Read the same public destinations and unmodified Simple Icons paths as the homepage.
+    # Do not run menu.js (or the site's other scripts) in the installed app.
+    menu = (ROOT / 'static/grug/menu.js').read_text()
+    rows = ast.literal_eval(re.search(r'var SOCIAL = (\[.*?\]);', menu, re.S)[1])
+    assert [r[0] for r in rows] == ['Discord', 'YouTube', 'Instagram']
+    assert all(href.startswith('https://') and path.startswith('M') for _, href, path in rows)
+    source = (HERE / 'shell.js').read_text().replace('/* HOME_SOCIAL */[]', json.dumps(rows))
+    return source + '\n' + (HERE / 'access.js').read_text()
 
 
 def build():
@@ -52,8 +63,11 @@ def build():
     data = json.loads(re.search(r'<script id="grug-data">\s*window\.GRUG_DATA\s*=\s*(\{.*?\})\s*;?\s*</script>', kit, re.S).group(1))
     extra = {k: data['icons'][k] for k in ICONS}
     s, n = re.subn(r'(<script id="grug-data">.*?</script>)', lambda m: m.group(1) + '\n<script id="am-icons">Object.assign(GRUG_DATA.icons, ' + json.dumps(extra) + ');</script>', s, count=1, flags=re.S); assert n == 1
-    s, n = re.subn(r'<body class="g-root flat"', '<body class="g-root flat app"', s, count=1); assert n == 1
-    sub('<!--/go:js--></body>', '<!--/go:js--><script id="avatar-maker-js">\n' + (HERE / 'shell.js').read_text(encoding='utf-8') + (HERE / 'app.js').read_text(encoding='utf-8') + '</script>\n</body>')
+    s, n = re.subn(r'<body class="g-root flat"', '<body data-am-starting class="g-root flat app"', s, count=1); assert n == 1
+    body = re.search(r'<body data-am-starting[^>]*>', s)
+    s = s[:body.end()] + '\n' + (HERE / 'launch.html').read_text() + s[body.end():]
+    runtime = shell()
+    sub('<!--/go:js--></body>', '<!--/go:js--><script id="avatar-maker-js">\n' + runtime + (HERE / 'app.js').read_text(encoding='utf-8') + '</script>\n</body>')
     sub('frame = function(t){\n  const dt = Math.min(0.05, (t - V3.last)/1000 || 0);',
         'frame = function(t){\n  if(window.AvatarMaker?.shown){ V3.raf=requestAnimationFrame(frame); V3.last=t; return; }\n'
         '  const dt = Math.min(0.05, (t - V3.last)/1000 || 0);')
@@ -69,15 +83,15 @@ def build():
     sub('w.fit = FIT0(); save(); drawFit();', 'w.fit = FIT0(); save(); drawFit(); ping();')
     sub('cur.fit[k] = +inp.value; out.textContent', 'cur.fit[k] = +inp.value; ping(); out.textContent')
     sub("return ['avatar', V3.body, CH.head, hair].join('|');", "return ['avatar', V3.body, CH.head, CH.headSize, hair].join('|');")
-    sub('</script>\n</body>', '</script>\n<link rel="stylesheet" href="./creator/editor.css">\n'
-        '<script type="module" src="./creator/app.mjs"></script>\n</body>')
+    sub('</head>', '<link rel="stylesheet" href="./creator/editor.css" onerror="window.amStyleError=true">\n</head>')
+    sub('</script>\n</body>', '</script>\n<script type="module" src="./creator/app.mjs" onerror="window.AMLaunch?.fail()"></script>\n</body>')
     creator = OUT.parent / 'creator'
     creator.mkdir(exist_ok=True)
     for f in (HERE / 'generator').iterdir():
         if f.suffix in ('.mjs', '.css'):
             shutil.copy(f, creator / f.name)
-    for f in ('shell.css', 'shell.js'):   # the same shell for characters.html
-        shutil.copy(HERE / f, ROOT / 'avatar-maker' / f)
+    shutil.copy(HERE / 'shell.css', OUT.parent / 'shell.css')
+    (OUT.parent / 'shell.js').write_text(runtime)
     # Grug Sketch inside the app's folder, so the service worker can keep it for offline use; it is opened only in the
     # editor's overlay, so it carries no installed-app lock (make_pwa.py adds one to every page: taken out again here)
     sk = (ROOT / 'sketch' / 'index.html').read_text(encoding='utf-8')

@@ -2,6 +2,8 @@
    AMShell.fill(bar, page): turns a header into the app's band: the pattern, the kit's tile logo and the app's name, and
    the Avatar | Characters tabs. build.py puts this into app.html and copies it to avatar-maker/shell.js for
    characters.html. Needs the brand kit runtime (window.GRUG) for the logo and the icons. */
+const amSocial = /* HOME_SOCIAL */[];
+const amPresets = 'characters.html?presets=1';
 window.AMShell = {
   fill(bar, page) {
     if (!bar || bar.querySelector('.am-tabs')) return;
@@ -9,12 +11,32 @@ window.AMShell = {
     const pat = document.createElement('div'); pat.className = 'g-pattern'; pat.setAttribute('data-g-pattern', 'diamond'); pat.setAttribute('aria-hidden', 'true');
     // the kit's tile with the creature drawn in ink (#1F1A17): 'light'. The 'lime' and 'ink' tiles cut the creature out.
     let tile = ''; try { tile = window.GRUG && GRUG.logo ? GRUG.logo('tile', 'light') : ''; } catch (e) {}
-    const id = document.createElement('a'); id.className = 'am-id'; id.href = 'characters.html'; id.setAttribute('aria-label', 'Grug Avatar Maker');
+    const id = document.createElement('a'); id.className = 'am-id'; id.href = amPresets; id.setAttribute('aria-label', 'Grug Avatar Maker presets');
     id.innerHTML = `<span class="am-tile" aria-hidden="true">${tile}</span><b>Avatar Maker</b>`;
     const tabs = document.createElement('nav'); tabs.className = 'am-tabs'; tabs.setAttribute('aria-label', 'App');
-    tabs.innerHTML = [['characters', 'characters.html', 'Characters', 'people'], ['app', 'app.html', 'Create', 'pencil']]
-      .map(([k, href, word, icon]) => `<a href="${href}"${k === page ? ' class="on" aria-current="page"' : ''}><i data-g-icon="${icon}"></i>${word}</a>`).join('');
-    bar.prepend(pat, id, tabs);
+    tabs.innerHTML = page === 'app'
+      ? '<a class="am-presets" href="' + amPresets + '"><i data-g-icon="arrow_left"></i><span>Back to <strong>Presets</strong></span></a>'
+      : '<a href="' + amPresets + '" aria-current="page" class="on"><i data-g-icon="people"></i>Presets</a><a href="app.html"><i data-g-icon="pencil"></i>Create</a>';
+    const follow = document.createElement('div'); follow.className = 'am-follow';
+    const toggle = document.createElement('button'); toggle.type = 'button'; toggle.textContent = 'Follow us';
+    toggle.setAttribute('aria-controls', 'amSocial'); toggle.setAttribute('aria-expanded', 'false');
+    const social = document.createElement('nav'); social.id = 'amSocial'; social.setAttribute('aria-label', 'Follow us');
+    const close = () => toggle.setAttribute('aria-expanded', 'false');
+    for (const [name, url, d] of amSocial) {
+      const link = document.createElement('a');
+      link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      link.setAttribute('aria-label', name + ' (opens in a new tab)'); link.title = name;
+      link.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + d + '"/></svg><span>' + name + '</span>';
+      link.addEventListener('click', close); social.append(link);
+    }
+    toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true')));
+    follow.addEventListener('keydown', e => { if (e.key === 'Escape') { close(); toggle.focus(); } });
+    follow.addEventListener('focusout', e => { if (!follow.contains(e.relatedTarget)) close(); });
+    document.addEventListener('pointerdown', e => { if (!follow.contains(e.target)) close(); });
+    const title = document.createElement('span'); title.textContent = 'Follow us';
+    follow.append(title, toggle, social);
+    bar.prepend(pat, id, tabs, follow);
+    window.AMAccess.mount(bar, follow, page);
     try { if (window.GRUG && GRUG.hydrate) GRUG.hydrate(bar); } catch (e) {}
   }
 };
@@ -65,11 +87,17 @@ AMShell.offline = function (bar, slot) {   // slot: put the pill there instead o
   document.addEventListener('pointerdown', e => { if (!pop.hidden && !pop.contains(e.target) && !pill.contains(e.target)) pop.hidden = true; });
   pop.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return;
     if (a.dataset.a === 'restart') location.reload();
-    if (a.dataset.a === 'check') { ask('check'); st = Object.assign({}, st, { checked: Date.now() }); fillPop(); } });
+    if (a.dataset.a === 'check') { ask('check',true); } });
   sw.addEventListener('message', e => { const m = e.data || {}; if (m.kind !== 'am-offline') return;
-    const keep = st.updated; st = m; if (keep && m.type === 'ready') st.updated = true; draw(); });
-  const ask = what => sw.ready.then(r => r.active && r.active.postMessage({ kind: 'am-offline', ask: what })).catch(() => {});
-  addEventListener('online', () => { draw(); ask('check'); }); addEventListener('offline', draw);
-  sw.addEventListener('controllerchange', () => { ask('status'); ask('check'); });
-  draw(); ask('status'); ask('check'); setInterval(() => ask('check'), 30 * 60 * 1000);
+    st = m; draw(); });
+  const ask = (what,force=false) => sw.ready.then(r => r.active && r.active.postMessage({ kind: 'am-offline', ask: what, force })).catch(() => {});
+  // Give the first visible look priority over the full offline download.
+  let opened = !document.body.hasAttribute('data-am-starting');
+  const check = () => { if (opened) ask('check'); };
+  const start = () => { if (!opened) { opened=true; check(); } };
+  const recheck = () => { sw.getRegistration().then(r => r?.update()).catch(() => {}); check(); };
+  addEventListener('online', () => { draw(); recheck(); }); addEventListener('offline', draw);
+  sw.addEventListener('controllerchange', () => { ask('status'); check(); });
+  draw(); ask('status'); check(); setInterval(recheck, 30 * 60 * 1000);
+  if (!opened) { addEventListener('am-drawn',start,{once:true});setTimeout(start,12000); }
 };

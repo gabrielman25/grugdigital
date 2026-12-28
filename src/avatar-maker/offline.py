@@ -85,7 +85,7 @@ async def crawl(base):
                 await pg.wait_for_timeout(9000)
             except Exception as e:
                 print('  sketch', e)
-            await pg.goto(base + 'avatar-maker/characters.html'); await pg.wait_for_timeout(3000)
+            await pg.goto(base + 'avatar-maker/characters.html?presets=1'); await pg.wait_for_timeout(3000)
             try:
                 await pg.click('.ch >> nth=0'); await pg.wait_for_timeout(3000)
             except Exception as e:
@@ -129,6 +129,12 @@ def main():
         if f.is_file() and not (set(rel.parts) & SKIP):
             paths.add('/avatar-maker/' + rel.as_posix())
     paths.update(['/avatar-maker/', '/favicon.png', *('/static/grug/' + name for name in BRAND)])
+    # Existing public checkout verifier. No generated keys or credentials are part of the app.
+    for name in ('codes.js', 'license-table.js'):
+        path = '/static/pack-shack/' + name
+        if not disk(path):
+            raise ValueError('Missing checkout verifier ' + name)
+        paths.add(path)
     for d in DIRS:
         for f in (ROOT / d).rglob('*'):
             if f.is_file() and not f.name.startswith('.') and f.suffix.lower() not in ('.md', '.py', '.txt'):
@@ -168,6 +174,11 @@ def main():
     out = {'_about': 'Written by src/avatar-maker/offline.py: what the installed app keeps for offline use (sw.js). Do not edit.',
            'version': version, 'bytes': sum(x['s'] for x in files), 'files': files}
     (APP / 'offline.json').write_text(json.dumps(out, separators=(',', ':')) + '\n')
+    # The worker is not itself in offline.json. Changing even a single asset now
+    # changes the worker, so existing installs hear about the release promptly.
+    worker = (HERE / 'sw.js').read_text()
+    assert worker.count('__AM_BUILD__') == 1
+    (APP / 'sw.js').write_text(worker.replace('__AM_BUILD__', version))
     print('offline.json: %d files, %.1f MB, version %s' % (len(files), out['bytes'] / 1e6, version))
 
 

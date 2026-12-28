@@ -1,0 +1,59 @@
+<!-- Keep the original Studio measurable while the editor creates its first WebGL frame. -->
+<style>
+  body[data-am-starting] > :not(#amLaunch) {visibility:hidden!important; pointer-events:none!important}
+  #amLaunch {position:fixed; inset:0; margin:0; width:100%;height:100%;max-width:none;max-height:none;
+    padding:20px; box-sizing:border-box; border:0; color:#1f1a17; background:#fff5d9; z-index:2147483645;
+    display:grid; place-items:center; font:650 15px/1.45 var(--g-font,system-ui); text-align:center}
+  #amLaunch::backdrop {background:#fff5d9}
+  #amLaunch section {max-width:350px; display:grid; justify-items:center; gap:12px}
+  #amLaunch b {font:850 24px/1.1 var(--g-font,system-ui);letter-spacing:-.03em}
+  #amLaunch img {border-radius:23%; box-shadow:0 4px 0 #1f1a1720}
+  #amLaunch a {font-weight:780; text-decoration:underline; color:#1f1a17}
+  #amLaunch [hidden] {display:none!important}
+  #amLaunch nav {display:flex; flex-wrap:wrap;align-items:center; justify-content:center; gap:12px; margin-top:4px}
+</style>
+<dialog id="amLaunch" aria-labelledby="amLaunchTitle">
+  <section>
+    <img width="76" height="76" alt="" src="icons/icon-192.png">
+    <b id="amLaunchTitle">Avatar Maker</b>
+    <span role="status" aria-live="polite" id="amLaunchStatus">Opening the editor…</span>
+    <nav hidden>
+      <button class="am-act main" type="button" id="amRetry">Try again</button>
+      <a href="characters.html?presets=1">Back to Presets</a>
+      <a href="app.html?am-saved=1" id="amSaved" hidden>Use saved version</a>
+    </nav>
+  </section>
+</dialog>
+<script>
+(() => {
+  const box = document.getElementById('amLaunch');
+  const msg = document.getElementById('amLaunchStatus');
+  const env = window.PWA_ENV;
+  const notice = text => {
+    msg.textContent = text;
+    box.querySelector('nav').hidden = false;
+    document.getElementById('amSaved').hidden = !(env?.inApp && navigator.serviceWorker?.controller && !new URLSearchParams(location.search).has('am-saved'));
+  };
+  if (!env) {
+    box.style.visibility = 'visible';
+    notice('Could not reach Avatar Maker. Check your connection and try again.');
+  }
+  document.getElementById('amRetry').onclick = () => location.replace('app.html' + (env?.demo?'?pwa-demo=1':''));
+  box.oncancel = e => e.preventDefault();
+  if (box.showModal) box.showModal();
+  const timer = env && setTimeout(() => notice('The editor is taking longer to load. You can keep waiting or try again.'), 12000);
+  window.AMLaunch = {
+    ready() {
+      if (window.amStyleError) return this.fail();
+      clearTimeout(timer);
+      document.body.removeAttribute('data-am-starting');
+      box.remove();
+      dispatchEvent(new Event('am-drawn'));
+    },
+    fail() {
+      clearTimeout(timer);
+      notice('The editor could not load. Your saved files are safe. Check your connection and try again.');
+    }
+  };
+})();
+</script>
