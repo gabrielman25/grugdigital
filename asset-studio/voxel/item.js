@@ -48,7 +48,7 @@ export function mountItem(app, view, options) {
     <div class="mx-buttons">
     <button class="btn go mx-download" aria-live="polite" disabled>Download .rbxmx</button><button class="btn go mx-limit" hidden>Lower resolution</button>
     <a class="btn mx-license" hidden href="#cart" data-go="cart">License options</a></div>
-    <div class="mx-secondary"><button class="mx-link mx-more" aria-haspopup="dialog">More download options</button><button class="mx-link mx-how" aria-haspopup="dialog">How to import</button></div>`;
+    <div class="mx-secondary"><button class="mx-link mx-more" aria-haspopup="dialog">More download options</button><button class="mx-link mx-how" aria-haspopup="dialog">Help &amp; import</button></div>`;
   const query = (selector) => stage.querySelector(selector) || controls.querySelector(selector);
   const caption = query('.mx-caption'),
     status = query('.mx-state'),

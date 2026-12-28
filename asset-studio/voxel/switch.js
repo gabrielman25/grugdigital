@@ -1,3 +1,4 @@
+import { MODE, SETTINGS, remember, resume } from './preferences.js';
 // Standard mode keeps the original Studio and all its exports. Only the small
 // switch and the existing Voxelize entry are installed on an ordinary visit.
 export const loadMode = () => import('./mode.js');
@@ -32,7 +33,7 @@ const skin = `
   .gs.mx-on .bar .logo{width:30px;overflow:hidden}
   .gs.mx-on .bar .brand{gap:10px}
 }
-@container(min-width:1041px) and (max-width:1120px){
+@container(min-width:1041px) and (max-width:1190px){
   .gs.mx-on .mx-tools em{display:none}
 }
 @container(max-width:1220px){
@@ -122,6 +123,8 @@ const requested = () => new URL(location.href).searchParams.get('mode') === 'rob
 
 export function install(app, eager) {
   if (!app?.root || !app.host || app.o.onPick || !app.o.hash) return;
+  const incoming=new URL(location.href);
+  if(resume(incoming))history.replaceState(history.state,'',incoming);
   const bar = app.root.querySelector('.bar .wrap');
   if (!bar || bar.querySelector('.mx-switch')) return;
   const css = document.createElement('style');
@@ -139,7 +142,7 @@ export function install(app, eager) {
   tools.type = 'button';
   tools.setAttribute('aria-haspopup', 'dialog');
   tools.innerHTML =
-    '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg><b>Grid</b><em>Settings</em>';
+    '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg><b>Grid</b><em>Grid & help</em>';
   bar.querySelector('.brand').after(holder, tools);
   const std = holder.firstElementChild,
     roblox = holder.lastElementChild;
@@ -199,6 +202,7 @@ export function install(app, eager) {
     const prior = active;
     active = null;
     reflect(false);
+    if(!remember(MODE,'standard')&&focus)app.tell('Standard is on for this visit. Site storage is unavailable.');
     prior?.dispose();
     if (focus) std.focus({ preventScroll: true });
   }
@@ -218,7 +222,10 @@ export function install(app, eager) {
       reflect(true);
       active = module.activate(app, tools, goStandard, (value) => {
         settings = value;
+        const publicFields=module.writeSettings(new URL(location.origin),value).search;
+        remember(SETTINGS,publicFields);
       });
+      if(!remember(MODE,'roblox')&&push)app.tell('Roblox Mode is on for this visit. Site storage is unavailable.');
     } catch (e) {
       if (id !== generation) return;
       console.error(e);
@@ -229,7 +236,7 @@ export function install(app, eager) {
     }
   }
   std.onclick = () => goStandard();
-  roblox.onclick = () => enable(true);
+  roblox.onclick = () => active ? active.help(roblox) : enable(true);
   tools.onclick = () => active?.settings();
   window.addEventListener('popstate', () => {
     if (requested()) active ? active.readURL() : enable();
@@ -237,4 +244,5 @@ export function install(app, eager) {
   });
   reflect(false);
   if (requested()) enable();
+  else if(incoming.searchParams.get('mode')==='standard')remember(MODE,'standard');
 }

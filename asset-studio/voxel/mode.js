@@ -1,3 +1,5 @@
+import { checkout } from './cart.js';
+import { welcome, shouldGuide } from './guide.js';
 import { cards, canConvert } from './cards.js';
 import { mountItem } from './item.js';
 import {
@@ -124,10 +126,16 @@ export function activate(app, tools, goStandard, remember) {
   const css = document.createElement('link');
   css.rel = 'stylesheet';
   css.href = styleURL;
-  app.host.append(css);
+  const checkoutCSS = document.createElement('link');
+  checkoutCSS.rel='stylesheet';
+  checkoutCSS.href=new URL('./cart.css', import.meta.url);
+  app.host.append(css,checkoutCSS);
   const get = () => options;
   let initial = app.cur;
   const grid = cards(app, get);
+  let intro = shouldGuide();
+  const cart=checkout(app,{get,apply,settings,show,guide,more,prioritize:grid.pause,
+    normalize: value=>readSettings(writeSettings(new URL(location.origin),value))});
   function tell() {
     tools.querySelector('b').textContent = densityLabel(options.density);
     tools.querySelector('b').dataset.short = decimal(options.density) + '/m';
@@ -140,7 +148,7 @@ export function activate(app, tools, goStandard, remember) {
       '% world scale, ' +
       (options.limit ? options.limit + ' colors' : 'exact colors');
     tools.title = details;
-    tools.setAttribute('aria-label', 'Roblox settings, ' + details);
+    tools.setAttribute('aria-label', 'Roblox settings and help, ' + details);
     remember({ ...options });
   }
   tell();
@@ -153,6 +161,7 @@ export function activate(app, tools, goStandard, remember) {
     tell();
     item?.refresh(rebuild);
     grid.refresh(rebuild);
+    cart.refresh();
   }
   function closeDialog() {
     if (activeDialog?.open) activeDialog.close('leaving');
@@ -166,7 +175,7 @@ export function activate(app, tools, goStandard, remember) {
     const d = show(
       'More download options',
       `
-      <p>Standard Asset Studio has the original model formats and cart downloads. You’ll keep this selection and its current settings.</p>
+      <p>Standard Asset Studio has the original model formats and cart downloads. You’ll keep the same selection. Roblox Part colors and the baseplate apply to .rbxmx downloads only.</p>
       <p>Stay here to download editable Roblox Parts as a <b>.rbxmx</b> file.</p>
       <div class="mx-confirm">
         <button class="btn" data-mx-standard>Go to Standard Asset Studio</button>
@@ -185,20 +194,9 @@ export function activate(app, tools, goStandard, remember) {
       if (download?.getClientRects().length) download.focus({ preventScroll: true });
     };
   }
-  function guide(trigger) {
-    const d = show(
-      'Insert into Roblox Studio',
-      `
-      <ol><li>Select <b>Download .rbxmx</b> on an asset.</li>
-      <li>Open a place in Studio. In <b>Explorer</b>, right-click <b>Workspace</b> and choose <b>Insert From File…</b></li>
-      <li>Open the downloaded model. Select it in Explorer and press <b>F</b> to find it. Expand it to edit individual Parts.</li></ol>
-      <p>Anchored blocks keep a single pose. The pivot is at the middle of the base. Y points up. There are no rigs, scripts or mesh uploads.</p>
-      <p>Try a lower resolution for repeated models and test the result in your own place.</p>
-      <button class="btn go mx-full" data-mx-done>Got it</button>`,
-      '[data-mx-done]',
-      trigger
-    );
-    d.querySelector('[data-mx-done]').onclick = () => d.close();
+  function guide(trigger=tools) {
+    intro=false;
+    return welcome(app,show,trigger);
   }
   function settings(trigger = tools) {
     const d = show(
@@ -224,7 +222,7 @@ export function activate(app, tools, goStandard, remember) {
         <p class="mx-hint mx-size-warning" hidden>Collision may be thicker than the visible blocks below 0.05 studs.</p>
         <div class="mx-buttons"><button type="button" class="btn" data-mx-cancel>Cancel</button><button type="submit" class="btn go">Apply settings</button></div>
       </form>
-      <div class="mx-share"><button class="mx-link" data-mx-copy>Copy current Roblox link</button><button class="mx-link" data-mx-help>How to import</button></div>
+      <div class="mx-share"><button class="mx-link" data-mx-copy>Copy current Roblox link</button><button class="mx-link" data-mx-help>Help &amp; import</button></div>
       <p class="mx-hint mx-copy-status" role="status">The link shares the current page and applied settings. Unsaved edits and poses stay on this device.</p>`,
       '#mx-res',
       trigger
@@ -317,8 +315,7 @@ export function activate(app, tools, goStandard, remember) {
     q('[data-mx-help]').onclick = () => guide(trigger);
   }
 
-  // Existing saved carts still contain the original formats. Don't present
-  // a ZIP as though it were an individual Roblox model.
+  // Keep original ZIP actions behind an explicit switch to Standard.
   function intercept(e) {
     const zip = e.target.closest('.lic [data-act=zip],.acts .get [data-act=zip]');
     if (!zip) return;
@@ -359,12 +356,16 @@ export function activate(app, tools, goStandard, remember) {
       });
     }
     grid.scan();
+    cart.sync();
+    if(intro && app.page && !activeDialog && !app.root.querySelector('dialog[open]') && !/^#(code|key|license)/.test(location.hash)){
+      guide(tools);
+    }
     const unsupported = app.main.querySelector('.scene:not(.person) .acts');
-    const target = unsupported || app.main.querySelector('.lic,.rest .none');
+    const target = unsupported || app.main.querySelector('.rest .none');
     if (target && !target.querySelector('.mx-note')) {
       const note = document.createElement('div');
       note.className = 'mx-note';
-      note.innerHTML = `<p>${target.matches('.lic') ? 'Open a single item to download Roblox Parts. Cart ZIP files use Standard formats.' : 'Roblox Mode supports single assets. Open Standard for full scenes, packs and other formats.'}</p><button class="mx-link">More download options</button>`;
+      note.innerHTML = `<p>Roblox Mode supports single assets. Open Standard for full scenes, packs and other formats.</p><button class="mx-link">More download options</button>`;
       note.querySelector('button').onclick = (e) => more(e.currentTarget);
       target.prepend(note);
     }
@@ -392,6 +393,7 @@ export function activate(app, tools, goStandard, remember) {
   sync();
   return {
     settings,
+    help:guide,
     readURL: () => apply(readSettings(new URL(location.href)), false),
     dispose() {
       disposed = true;
@@ -400,9 +402,11 @@ export function activate(app, tools, goStandard, remember) {
       cancelAnimationFrame(scanFrame);
       app.root.removeEventListener('click', intercept, true);
       item?.dispose();
+      cart.dispose();
       grid.dispose();
       for (const note of app.main.querySelectorAll('.mx-note')) note.remove();
       css.remove();
+      checkoutCSS.remove();
       browseAgain();
     },
   };

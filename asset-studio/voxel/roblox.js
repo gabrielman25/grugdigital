@@ -19,62 +19,121 @@ const faces = ['Top', 'Bottom', 'Left', 'Right', 'Front', 'Back']
 // XML v4 uses the serialized property names size, shape and Color3uint8.
 // 0xFFRRGGBB is an unsigned integer. Opacity is a separate float. The model
 // has no PrimaryPart, invisible root, script, mesh, weld or external content.
-export function modelFile(result, { name, studs, scale, collision = false, readme = '' }) {
-  const { parts, styles, partCount } = result;
-  if (!partCount || partCount > MAX_PARTS || parts.length !== partCount * RECORD)
-    throw Error('Reduce the Part count before saving.');
-  if (result.limited) throw Error('Choose a coarser grid before downloading.');
-  const { unit, pivot } = result.density == null ? measure(result, studs) : worldSize(result, scale);
-  const notes = String(readme)
-    .replaceAll(/-{2,}/g, '—')
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '');
-  const chunks = [
-    '<roblox version="4">\n<!--\n' +
-      notes +
-      '\n-->\n<Item class="Model" referent="RBX0"><Properties>' +
-      '<string name="Name">' +
-      xml(name) +
-      '</string>' +
-      '<OptionalCoordinateFrame name="WorldPivotData"><CFrame>' +
-      xyz(0, 0, 0) +
-      rotation +
-      '</CFrame></OptionalCoordinateFrame></Properties>\n',
-  ];
-  const common =
+function model(id, name, position) {
+  return (
+    '<Item class="Model" referent="RBX' +
+    id +
+    '"><Properties>' +
+    '<string name="Name">' +
+    xml(name) +
+    '</string>' +
+    '<OptionalCoordinateFrame name="WorldPivotData"><CFrame>' +
+    xyz(...position) +
+    rotation +
+    '</CFrame></OptionalCoordinateFrame></Properties>\n'
+  );
+}
+
+function properties(collision) {
+  return (
     '<bool name="Anchored">true</bool><bool name="CanCollide">' +
     !!collision +
     '</bool><bool name="CanTouch">false</bool><token name="shape">1</token>' +
     '<token name="Material">272</token>' +
-    faces;
-  let batch = '';
-  for (let i = 0, n = 1; i < parts.length; i += RECORD, n++) {
-    const { rgb, alpha } = styles[parts[i + 6]];
-    const size = xyz(parts[i + 3] * unit, parts[i + 4] * unit, parts[i + 5] * unit);
-    const center = (axis) => (parts[i + axis] + parts[i + axis + 3] / 2 - pivot[axis]) * unit;
-    batch +=
-      '<Item class="Part" referent="RBX' +
-      n +
-      '"><Properties><string name="Name">Block ' +
-      n +
-      '</string>' +
-      common +
-      '<Color3uint8 name="Color3uint8">' +
-      (4278190080 + rgb) +
-      '</Color3uint8>' +
-      '<float name="Transparency">' +
-      num(1 - alpha / 255) +
-      '</float><Vector3 name="size">' +
-      size +
-      '</Vector3><CoordinateFrame name="CFrame">' +
-      xyz(center(0), center(1), center(2)) +
-      rotation +
-      '</CoordinateFrame></Properties></Item>\n';
-    if (n % 256 === 0) {
-      chunks.push(batch);
-      batch = '';
-    }
+    faces
+  );
+}
+function part(id, name, common, { rgb, alpha }, size, center) {
+  return (
+    '<Item class="Part" referent="RBX' +
+    id +
+    '"><Properties><string name="Name">' +
+    xml(name) +
+    '</string>' +
+    common +
+    '<Color3uint8 name="Color3uint8">' +
+    (4278190080 + rgb) +
+    '</Color3uint8>' +
+    '<float name="Transparency">' +
+    num(1 - alpha / 255) +
+    '</float><Vector3 name="size">' +
+    size +
+    '</Vector3><CoordinateFrame name="CFrame">' +
+    center +
+    rotation +
+    '</CoordinateFrame></Properties></Item>\n'
+  );
+}
+
+// The same Part writer serves the item button, loose models and nested
+// Models on a plate. Each Part's CFrame is absolute, never parent-relative.
+export function modelFile(result, options) {
+  return documentFile([{ result, name: options.name }], options);
+}
+export function plateFile(rows, plate, options) {
+  if (!plate || rows.length !== plate.positions.length)
+    throw Error('The baseplate layout is incomplete.');
+  return documentFile(rows, options, plate);
+}
+function documentFile(rows, { name, studs, scale, collision = false, readme = '' }, plate) {
+  let total = plate ? 1 : 0;
+  for (const { result } of rows) {
+    if (
+      !result.partCount ||
+      result.parts.length !== result.partCount * RECORD ||
+      (total += result.partCount) > MAX_PARTS
+    )
+      throw Error('Reduce the Part count before saving.');
+    if (result.limited) throw Error('Choose a coarser grid before downloading.');
   }
-  chunks.push(batch, '</Item>\n</roblox>\n');
+  if (!rows.length) throw Error('Choose a model first.');
+  const notes = String(readme)
+    .replaceAll(/-{2,}/g, '—')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '');
+  const chunks = ['<roblox version="4">\n<!--\n' + notes + '\n-->\n'];
+  let id = 0;
+  if (plate) {
+    chunks.push(
+      model(id++, name, [0, 0, 0]),
+      part(
+        id++,
+        'Baseplate',
+        properties(true),
+        { rgb: 0x899689, alpha: 255 },
+        xyz(plate.width, 1, plate.depth),
+        xyz(0, 0.5, 0)
+      )
+    );
+  }
+  const common = properties(collision);
+  for (const [index, row] of rows.entries()) {
+    const { result } = row;
+    const { parts, styles } = result;
+    const offset = plate ? plate.positions[index] : [0, 0, 0];
+    const { unit, pivot } = result.density == null ? measure(result, studs) : worldSize(result, scale);
+    chunks.push(model(id++, row.name, offset));
+    let batch = '';
+    for (let i = 0, n = 1; i < parts.length; i += RECORD, n++) {
+      const size = xyz(parts[i + 3] * unit, parts[i + 4] * unit, parts[i + 5] * unit);
+      const center = (axis) =>
+        (parts[i + axis] + parts[i + axis + 3] / 2 - pivot[axis]) * unit + offset[axis];
+      batch += part(
+        id++,
+        'Block ' + n,
+        common,
+        styles[parts[i + 6]],
+        size,
+        xyz(center(0), center(1), center(2))
+      );
+      if (n % 256 === 0) {
+        chunks.push(batch);
+        batch = '';
+      }
+    }
+    chunks.push(batch, '</Item>\n');
+  }
+  if (plate) chunks.push('</Item>\n');
+  chunks.push('</roblox>\n');
   return new Blob(chunks, { type: 'application/xml' });
 }
 

@@ -1,0 +1,595 @@
+/* Only loaded by Roblox Mode. The native license widget stays mounted. */
+.mx-on :is(.mc-checkout, .mc-modal, .mc-tour) [hidden],
+.mx-on .mc-active .slot:not(.took),
+.mx-on .mc-active .lic > [data-act='zip'],
+.mx-on .mc-active .lic > .price:first-child:has(+ [data-act='zip']),
+.mx-on .mc-active .lic > .d:has(~ .price),
+.mx-on .mc-active .lic > .gap,
+.mx-on :is(.mc-checkout, .mc-modal) :is(p, ul):empty {
+  display: none !important;
+}
+.mc-tools,
+.mc-head,
+.mc-checkout form,
+.mc-checkout fieldset,
+.mc-aside,
+.mc-file,
+.mc-saved > div,
+.mc-steps li,
+.mc-dismiss,
+.mc-size,
+.mc-problems li,
+.mc-demo,
+.mc-bag span,
+.mc-folder span,
+.mc-list,
+.mc-name {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.mc-aside,
+.mc-checkout form,
+.mc-checkout fieldset,
+.mc-list,
+.mc-name {
+  flex-direction: column;
+  align-items: stretch;
+}
+.mc-aside {
+  min-width: 0;
+  gap: 18px;
+}
+.mx-on .mc-aside .lic {
+  position: static;
+  margin-top: 0;
+}
+.mx-on .mc-checkout {
+  margin: 0;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 21px;
+  min-width: 0;
+  color: var(--text);
+}
+.mc-checkout fieldset {
+  padding: 0;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+}
+.mc-checkout legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.mc-checkout .mc-choices {
+  flex-direction: row;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 20px;
+  background: var(--bg);
+}
+.mc-choices label {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+}
+.mc-choices input {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  margin: 0;
+}
+.mc-choices span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.1;
+  min-height: 44px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 4px;
+}
+.mc-choices input:checked + span {
+  background: var(--text);
+  color: var(--bg);
+}
+.mc-choices input:focus-visible + span {
+  outline: 3px solid var(--deep);
+  outline-offset: 1px;
+}
+.mx-on .mc-checkout .mc-layout {
+  gap: 7px;
+}
+.mc-checkout .mc-dimensions {
+  flex-direction: row;
+  justify-content: space-between;
+}
+.mc-head,
+.mc-size,
+.mc-file,
+.mc-saved > div,
+.mc-problems li {
+  justify-content: space-between;
+}
+.mc-layout label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 620;
+}
+.mc-layout input[type='number'],
+.mc-name input {
+  background: var(--bg);
+  border-radius: 11px;
+  padding: 8px;
+  min-width: 0;
+  width: 76px;
+  border: 1px solid var(--edge);
+  font-weight: 600;
+  line-height: 1.2;
+  font-size: 16px;
+  color: var(--text);
+  height: 40px;
+}
+.mc-layout input[type='checkbox'] {
+  margin: 0;
+  accent-color: var(--deep);
+  width: 19px;
+  height: 19px;
+}
+.mc-name input {
+  width: 100%;
+  height: 48px;
+  padding: 8px 14px;
+}
+.mc-name label {
+  font-size: 15px;
+  font-weight: 690;
+}
+.mc-head {
+  margin-bottom: 14px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mx-on .mc-head h2 {
+  margin: 0;
+  font-size: clamp(20px, 2.2cqi, 25px);
+  font-weight: 810;
+  letter-spacing: -0.035em;
+}
+.mc-count {
+  color: var(--mut);
+  font-weight: 640;
+  font-size: 14px;
+}
+.mx-on .mc-checkout p,
+.mx-on .mc-checkout ul {
+  color: var(--mut);
+  margin: 0;
+  line-height: 1.32;
+  font-size: 14px;
+}
+.mx-on .mc-checkout .mc-info {
+  font-size: 15px;
+  color: var(--text);
+  font-weight: 600;
+}
+.mx-on .mc-checkout form .mx-link {
+  align-self: flex-start;
+  text-align: left;
+  padding: 3px 0;
+}
+.mx-on .mc-checkout .btn {
+  width: 100%;
+}
+.mx-on .mc-checkout .btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.mx-on .mc-checkout .mx-secondary {
+  margin-top: 13px;
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.mc-checkout .mx-secondary .mx-link {
+  font-size: 13px;
+}
+.mx-on .mc-checkout .mc-empty p {
+  margin-bottom: 13px;
+}
+.mx-on .mc-checkout ul {
+  padding: 0;
+  list-style: none;
+}
+.mx-on .mc-checkout .mc-problems li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.mc-problems span,
+.mc-file span,
+.mc-saved b,
+.mc-modal p,
+.mc-modal h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mx-on .mc-checkout .mc-problems .mx-link {
+  align-self: center;
+  margin-left: auto;
+}
+.mx-on :is(.mc-checkout, .mc-modal, .mc-tour) .mc-error:not(:empty) {
+  color: var(--bad);
+  font-weight: 600;
+  font-size: 14px;
+  margin: 6px 0;
+}
+.mx-on .mc-tools {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mx-on .mc-tools .btn {
+  min-height: 42px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+.mx-on .mc-tools .btn:disabled {
+  opacity: 0.55;
+}
+.mx-on .mc-modal {
+  width: 490px;
+}
+.mx-on .mc-modal .mc-saved {
+  margin: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.mc-modal .mc-saved > div {
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+.mc-modal .mc-saved .btn {
+  min-height: 38px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+.mc-saved span,
+.mc-modal .mc-caption {
+  font-size: 14px;
+  color: var(--mut);
+}
+.mc-modal .mc-saved .mx-link {
+  font-size: 14px;
+  min-height: 38px;
+}
+.mc-modal .mc-danger {
+  background: var(--bad);
+  color: var(--card);
+}
+.mc-modal progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--deep);
+}
+.mc-modal h3 {
+  font-weight: 760;
+  font-size: 19px;
+  line-height: 1.22;
+  margin: 0;
+}
+.mc-modal .mc-build p {
+  margin: 8px 0 12px;
+}
+.mc-file {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 620;
+}
+.mc-file .mx-link {
+  flex: none;
+  min-height: 34px;
+}
+.mc-modal .mx-full {
+  margin-top: 12px;
+}
+.mx-on .mc-tour {
+  width: 590px;
+  padding: 22px 24px 18px;
+}
+.mc-tour .mx-title {
+  margin-bottom: 6px;
+}
+.mx-on .mc-tour :is(p, ol) {
+  padding: 0;
+  margin: 0;
+  line-height: 1.32;
+}
+.mx-on .mc-tour .mc-intro {
+  color: var(--mut);
+  margin: 4px 0 12px;
+}
+.mc-steps {
+  counter-reset: onboard;
+  list-style: none;
+}
+.mx-on .mc-steps li {
+  border-top: 1px solid var(--line);
+  padding: 11px 0;
+  gap: 12px;
+  align-items: center;
+}
+.mc-steps li::before {
+  counter-increment: onboard;
+  content: counter(onboard);
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  flex: 0 0 27px;
+  height: 27px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 15px;
+  font-weight: 760;
+}
+.mc-steps b {
+  font-size: 17px;
+  font-weight: 780;
+  line-height: 1.3;
+}
+.mx-on .mc-steps li p {
+  font-size: 15px;
+  margin: 3px 0 0;
+}
+.mc-demo {
+  margin-left: auto;
+  flex: 0 0 160px;
+  min-height: 77px;
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  padding: 9px;
+  gap: 5px;
+  justify-content: center;
+  flex-direction: column;
+  line-height: 1.16;
+  font-size: 13px;
+  font-weight: 670;
+}
+.mc-demo span {
+  padding: 4px 8px;
+  border-radius: 9px;
+  gap: 3px;
+}
+.mc-demo svg {
+  width: 15px;
+  height: 15px;
+}
+.mc-bag {
+  flex-direction: row;
+}
+.mc-bag i {
+  font-style: normal;
+}
+.mc-bag span,
+.mc-select span,
+.mc-explorer span:last-child {
+  background: var(--card);
+  box-shadow: 0 1px 4px #0001;
+}
+.mc-bag span:first-child,
+.mc-select span:first-child,
+.mc-explorer span:last-child {
+  background: var(--lime);
+  color: var(--ink);
+}
+.mc-folder span + span {
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+  border-radius: 0;
+  font-weight: 550;
+}
+.mc-explorer {
+  gap: 1px;
+  align-items: flex-start;
+}
+.mc-explorer span {
+  font-size: 12px;
+}
+.mc-explorer span:first-child {
+  opacity: 0.78;
+}
+.mc-explorer span:last-child {
+  margin-left: 10px;
+}
+.mx-on .mc-tour .mc-small {
+  font-size: 13px;
+  color: var(--mut);
+  margin-top: 6px;
+}
+.mc-dismiss {
+  position: sticky;
+  bottom: -18px;
+  box-shadow: 0 12px 0 var(--card);
+  justify-content: space-between;
+  background: var(--card);
+  padding-top: 16px;
+}
+.mc-dismiss .btn {
+  min-width: 50%;
+}
+.mc-dismiss .mx-link {
+  min-height: 40px;
+}
+@container (max-width:980px) {
+  .mx-on .mc-checkout {
+    padding: 16px;
+  }
+  .mx-on .mc-choices span {
+    font-size: 13px;
+  }
+  .mx-on .mc-layout label {
+    font-size: 13px;
+  }
+  .mx-on .mc-layout input[type='number'] {
+    width: 64px;
+  }
+  .mx-on .mc-checkout .mx-secondary .mx-link {
+    font-size: 12.5px;
+  }
+}
+@container (max-width:760px) {
+  .mx-on .top:has(.mc-tools) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px !important;
+    margin-bottom: 12px;
+  }
+  .mx-on .top:has(.mc-tools) h1 {
+    font-size: 29px;
+    margin: 0;
+  }
+  .mx-on .mc-tools {
+    gap: 6px;
+  }
+  .mx-on .mc-tools .btn {
+    font-size: 14px;
+    padding: 0 13px;
+  }
+  .mx-on .buy.mc-active {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+  .mx-on .mc-aside {
+    display: contents;
+  }
+  .mx-on .mc-active .grid {
+    order: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+    margin: 0;
+  }
+  .mx-on .mc-active .grid:not(:has(.card, .took)) {
+    display: none;
+  }
+  .mx-on .mc-active .lic {
+    order: 2;
+  }
+  .mx-on .mc-tour {
+    padding: 18px 16px;
+  }
+  .mx-on .mc-tour .mx-title h2 {
+    font-size: 23px;
+  }
+  .mx-on .mc-steps li {
+    gap: 8px;
+    padding: 9px 0;
+  }
+  .mc-steps li::before {
+    flex: 0 0 22px;
+    height: 22px;
+    font-size: 13px;
+  }
+  .mc-steps b {
+    font-size: 15px;
+  }
+  .mx-on .mc-steps li p {
+    font-size: 13.5px;
+  }
+  .mc-demo {
+    flex-basis: 110px;
+    min-height: 62px;
+    padding: 6px 4px;
+    font-size: 11px;
+    gap: 3px;
+  }
+  .mc-demo span {
+    padding: 4px;
+  }
+  .mc-demo svg {
+    width: 11px;
+    height: 11px;
+  }
+  .mc-explorer span {
+    font-size: 10.5px;
+  }
+  .mc-explorer span:last-child {
+    margin-left: 3px;
+  }
+  .mx-on .mc-tour .mc-small {
+    font-size: 12px;
+  }
+  .mx-on .mc-tour .mc-intro {
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  .mc-dismiss {
+    padding: 10px 0;
+  }
+  .mc-dismiss .mx-link {
+    font-size: 14px;
+  }
+}
+@container (max-width:365px) {
+  .mx-on .mc-tools .btn {
+    font-size: 12.5px;
+    padding: 0 10px;
+  }
+  .mx-on .mc-checkout {
+    padding: 14px;
+  }
+  .mx-on .mc-steps li {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+  }
+  .mc-steps .mc-demo {
+    grid-column: 2;
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-height: 40px;
+  }
+  .mc-dismiss .mx-link {
+    font-size: 12px;
+  }
+  .mc-modal .mc-saved .mx-link {
+    font-size: 12px;
+  }
+}
+
+.mx-on .mc-modal .mc-path {
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--mut);
+  margin: 10px 0 5px;
+}
+.mx-on .mc-modal .mc-path b {
+  color: var(--text);
+  display: block;
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+@container (max-height:590px) {
+  .mx-on .mc-modal .mc-stop {
+    position: sticky;
+    bottom: 0;
+    background: var(--card);
+  }
+}

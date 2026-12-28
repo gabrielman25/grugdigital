@@ -10,7 +10,7 @@ const orient = (g) => ({ az: g.az ?? -32, el: g.el ?? 15 });
 
 // Take a requested portrait from the Studio's own offscreen character pipeline.
 // Only this call sees the observer. Never override the live item's renderer.
-async function portrait(app, it, task) {
+export async function portrait(app, it, task) {
   let result;
   const ctx = Object.create(app);
   const r = app.draw.r,
@@ -45,7 +45,7 @@ async function portrait(app, it, task) {
       return k === 'r' ? renderer : o[k];
     },
   });
-  const copy = { ...it, p: { ...it.p }, pic: null, ready: null, kept: null, live: false };
+  const copy = { ...it, uid: null, p: { ...it.p }, pic: null, ready: null, kept: null, live: false };
   await ctx.small(copy, { size: [96, 112] });
   if (!result) throw Error('No posed character frame');
   return result;
@@ -166,6 +166,13 @@ export function cards(app, getOptions) {
     return original.work.call(this, op === 'make' ? sourceItem(it) : it, op, options);
   });
   hook('prepare', () => {});
+  // The native cart also asks for a mesh thumbnail when a saved recipe has
+  // no stored picture. The visible-card queue already handles that work.
+  hook('small', function (it, cfg) {
+    if (app.page === 'cart' && it.uid && it.p && !cfg && canConvert(app.S.by[it.k]))
+      return Promise.resolve(it);
+    return original.small.call(this, it, cfg);
+  });
   for (const name of ['front', 'results'])
     hook(name, function (...args) {
       return original[name].apply(browse, args);
