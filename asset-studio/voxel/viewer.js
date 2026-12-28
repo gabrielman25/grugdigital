@@ -192,8 +192,28 @@ function footprint(result) {
 }
 
 const rad = Math.PI / 180;
-const wrap = (gl, x) => (x === 1000 ? gl.REPEAT : x === 1002 ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE);
+const wrap = (gl, x) =>
+  x === 1000 ? gl.REPEAT : x === 1002 ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// Catalog cards reuse one detached renderer. Every item has its own live
+// orbit control. Neither path needs a second copy of the original mesh.
+export function blockViewer(canvas, onError, thumbnail = false) {
+  return viewer(
+    canvas,
+    {
+      min: [-0.5, -0.5, -0.5],
+      max: [0.5, 0.5, 0.5],
+      span: 1,
+      az: -32,
+      el: 20,
+      parts: [],
+      blocksOnly: true,
+      thumbnail,
+    },
+    onError
+  );
+}
 
 export function viewer(canvas, source, onError) {
   const gl = canvas.getContext('webgl2', {
@@ -276,7 +296,17 @@ export function viewer(canvas, source, onError) {
   const shadow = texture(gl.TEXTURE_2D, true);
   function updateFootprint() {
     gl.bindTexture(gl.TEXTURE_2D, shadow);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 128, 128, 0, gl.RED, gl.UNSIGNED_BYTE, footprint(result));
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.R8,
+      128,
+      128,
+      0,
+      gl.RED,
+      gl.UNSIGNED_BYTE,
+      footprint(result)
+    );
   }
   updateFootprint();
   const occupancy = texture(gl.TEXTURE_3D, true),
@@ -294,7 +324,12 @@ export function viewer(canvas, source, onError) {
   let opaque = 0,
     translucent = [],
     painted = null;
-  function setResult(next) {
+  function setResult(next, orientation) {
+    if (orientation && source.blocksOnly) {
+      source.az = orientation.az ?? -32;
+      source.el = orientation.el ?? 20;
+      reset();
+    }
     result = next;
     if (!result) {
       request();
@@ -302,6 +337,19 @@ export function viewer(canvas, source, onError) {
     }
     const { parts, partCount, dims, styles, grid } = result,
       [w, h, d] = dims;
+    if (source.blocksOnly) {
+      points.length = 0;
+      // Fit the real occupied cuboids. The camera uses their extremal corners.
+      const step = 7 * Math.max(1, Math.ceil(partCount / 6000));
+      for (let i = 0; i < parts.length; i += step) {
+        for (let mask = 0; mask < 8; mask++) {
+          for (let j = 0; j < 3; j++) {
+            const corner = parts[i + j] + ((mask >> j) & 1) * parts[i + j + 3];
+            points.push((corner - dims[j] * 0.5) / result.resolution);
+          }
+        }
+      }
+    }
     const volume = new Uint8Array(w * h * d);
     painted = new Float32Array(partCount * 10);
     opaque = 0;
@@ -395,7 +443,7 @@ export function viewer(canvas, source, onError) {
     request();
   }
   function request() {
-    if (!frame && !disposed) frame = requestAnimationFrame(draw);
+    if (!frame && !disposed && !source.thumbnail) frame = requestAnimationFrame(draw);
   }
   // Project the original mesh's actual footprint, not the corners of a cube.
   // Both panes use one camera and one common fit, including on orbit and zoom.
@@ -411,14 +459,14 @@ export function viewer(canvas, source, onError) {
   }
   function draw() {
     frame = 0;
-    if (disposed || !canvas.clientWidth || !canvas.clientHeight) return;
+    if (disposed || (!source.thumbnail && (!canvas.clientWidth || !canvas.clientHeight))) return;
     const ratio = Math.min(
       devicePixelRatio || 1,
       2,
       2048 / Math.max(canvas.clientWidth, canvas.clientHeight)
     );
-    const width = Math.round(canvas.clientWidth * ratio),
-      height = Math.round(canvas.clientHeight * ratio);
+    const width = source.thumbnail ? canvas.width : Math.round(canvas.clientWidth * ratio),
+      height = source.thumbnail ? canvas.height : Math.round(canvas.clientHeight * ratio);
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
       canvas.height = height;
@@ -463,7 +511,7 @@ export function viewer(canvas, source, onError) {
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     for (let i = 0; i < (split ? 2 : 1); i++) {
       gl.viewport(i * (width - w), 0, w, height);
-      if (pitch > 0) {
+      if (pitch > 0 && !source.thumbnail) {
         gl.disable(gl.DEPTH_TEST);
         gl.disable(gl.CULL_FACE);
         gl.bindVertexArray(null);
@@ -559,10 +607,17 @@ export function viewer(canvas, source, onError) {
     if (!disposed) onError('3D preview interrupted. Close and reopen Voxelize.');
   });
   const observer = new ResizeObserver(request);
-  observer.observe(canvas);
+  if (!source.thumbnail) observer.observe(canvas);
   reset();
   return {
     setResult,
+    // The card queue copies this frame to an ordinary, bounded 2D bitmap.
+    thumbnail(next, orientation) {
+      if (!source.thumbnail) throw Error('Only the shared catalog renderer can draw cards.');
+      setResult(next, orientation);
+      draw();
+      return canvas;
+    },
     reset,
     update(view, edges, size) {
       mode = view;

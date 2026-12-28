@@ -1,0 +1,465 @@
+import { capture } from './capture.js';
+import { blockViewer } from './viewer.js';
+
+export const canConvert = (kind) => !!kind && (!kind.scene || kind.scene === 'people');
+const stopped = () => new DOMException('Card left the viewport', 'AbortError');
+
+const orient = (g) => ({ az: g.az ?? -32, el: g.el ?? 15 });
+
+// Take a requested portrait from the Studio's own offscreen character pipeline.
+// Only this call sees the observer. Never override the live item's renderer.
+async function portrait(app, it, task) {
+  let result;
+  const ctx = Object.create(app);
+  const r = app.draw.r,
+    draw = app.draw;
+  const renderer = new Proxy(r, {
+    get(o, k) {
+      if (k === 'render')
+        return function (scene, camera, ...other) {
+          const value = o.render(scene, camera, ...other);
+          if (!task.dead && !result && camera.fov === 38) {
+            const meshes = [];
+            scene.traverseVisible((m) => {
+              if (m.isMesh && m.lit && m.material === m.lit && m.lit.uniforms?.tone) meshes.push(m);
+            });
+            if (meshes.length)
+              result = capture(meshes, {
+                kind: it.k,
+                seed: it.seed,
+                az: (Math.atan2(camera.position.x, camera.position.z) * 180) / Math.PI,
+                el: 10,
+                ps1: it.p.real === false,
+              });
+          }
+          return value;
+        };
+      const v = o[k];
+      return typeof v === 'function' ? v.bind(o) : v;
+    },
+  });
+  ctx.draw = new Proxy(draw, {
+    get(o, k) {
+      return k === 'r' ? renderer : o[k];
+    },
+  });
+  const copy = { ...it, p: { ...it.p }, pic: null, ready: null, kept: null, live: false };
+  await ctx.small(copy, { size: [96, 112] });
+  if (!result) throw Error('No posed character frame');
+  return result;
+}
+
+// A draft comes from the native generator's quick bake. It is never used
+// by the full item worker for a count, license decision or download.
+export function draft(g, it, data = {}) {
+  const meshes = [];
+  g.root.updateMatrixWorld(true);
+  g.root.traverseVisible((m) => {
+    if (m.isMesh) meshes.push(m);
+  });
+  return capture(meshes, {
+    kind: it.k,
+    seed: it.seed,
+    toon: !!data.toon,
+    smooth: !!data.petFinish && !data.petFinish.nearest,
+    ...orient(g),
+  });
+}
+
+async function make(app, it, task) {
+  const kind = app.S.by[it.k];
+  if (kind.scene === 'people') return portrait(app, it, task);
+  // Use Studio's own lightweight texture bake for browse cards. Actual
+  // download counts are displayed only after the full item bake.
+  const job = app.work(it, 'make', { prio: 0.15, q: { quick: true } });
+  task.job = job;
+  const data = await job.done;
+  task.job = null;
+  if (task.dead || !app.draw) throw stopped();
+  const g = app.draw.load(data);
+  try {
+    // draw.load already applies the character generator's starting pose and
+    // expression. Quick rigs omit other clips needed by the full pose picker.
+    return draft(g, it, data);
+  } finally {
+    app.draw.drop(g);
+  }
+}
+
+// Only private copies created by capture() are transferred.
+export function transfer(source) {
+  const buffers = new Set();
+  for (const p of source.parts) for (const v of [p.pos, p.nrm, p.uv, p.idx]) buffers.add(v.buffer);
+  source.textures.forEach((t) => buffers.add(t.data.buffer));
+  return Array.from(buffers);
+}
+
+function convert(slot, task, source, options, buffers) {
+  return new Promise((resolve, reject) => {
+    const worker = (slot.worker ||= new Worker(new URL('./worker.js', import.meta.url), {
+      type: 'module',
+    }));
+    task.reject = reject;
+    worker.onerror = () => {
+      worker.terminate();
+      slot.worker = null;
+      reject(Error('Preview worker unavailable'));
+    };
+    worker.onmessage = ({ data }) => {
+      if (data.result) resolve(data.result);
+      if (data.error) reject(Error(data.error));
+    };
+    worker.postMessage({ action: 'build', source, ...options }, buffers);
+  });
+}
+
+export function cards(app, getOptions) {
+  const rows = new Map(),
+    waiting = new Map(),
+    running = new Map(),
+    sources = new Map(),
+    cache = new Map();
+  const mobile = app.phone || matchMedia('(pointer:coarse)').matches;
+  const slots = Array.from({ length: mobile ? 1 : 2 }, () => ({
+    worker: null,
+    task: null,
+  }));
+  const budget = mobile ? 6 * 1024 * 1024 : 16 * 1024 * 1024;
+  // A separate small RAM budget keeps the recent, generated card inputs
+  // reusable across setting changes. Never write them to disk, never put
+  // these quick bakes in the Studio's full-quality mesh cache.
+  const sourceBudget = (mobile ? 4 : 10) * 1024 * 1024;
+  let sourceBytes = 0;
+  let used = 0,
+    scheduled = 0,
+    closed = false,
+    renderer,
+    blocked = false;
+  const original = {};
+  // Keep the Studio's hover/hold loupe from fetching a second mesh preview
+  // over the voxel cards. Click, native scrolling and cart actions stay live.
+  app.unpeek?.(true);
+  const stopPeek = (e) => e.stopPropagation();
+  const peekEvents = ['pointerover', 'focusin', 'pointerdown'];
+  function detachPeek(card) {
+    for (const event of peekEvents) card.removeEventListener(event, stopPeek);
+  }
+  function hook(name, fn) {
+    original[name] = app[name];
+    app[name] = fn;
+  }
+  // Scope the catalog to single models while the native store builds its
+  // results. Keep the original library, collections, seeds and cost() intact.
+  const browse = new Proxy(app, {
+    get(target, prop) {
+      if (prop === 'sets') return undefined;
+      if (prop === 'kits') return [];
+      if (prop === 'library')
+        return (id) => (canConvert(app.S.by[id]) ? app.library(id) : Promise.resolve([]));
+      return target[prop];
+    },
+  });
+  hook('prepare', () => {});
+  for (const name of ['front', 'results'])
+    hook(name, function (...args) {
+      return original[name].apply(browse, args);
+    });
+  hook('near', function (card, x, y) {
+    if (x == null) return original.near.call(app, card, x, y);
+  });
+  hook('paint', function (canvas, it) {
+    const card = canvas.closest('.card');
+    if (card && canConvert(app.S.by[it.k])) {
+      watch(card);
+      return Promise.resolve();
+    }
+    if (canvas.closest('.view') && canConvert(app.S.by[it.k])) return Promise.resolve();
+    return original.paint.call(app, canvas, it);
+  });
+  hook('build', function (card, tint, options = {}) {
+    if (!card.classList.contains('card') || !canConvert(app.S.by[card.item?.k]) || options.show)
+      return original.build.call(app, card, tint, options);
+    const state = watch(card);
+    if (state) state.tint = tint;
+    card.named = card.seen = card.over = Promise.resolve();
+    return Promise.resolve(card.item);
+  });
+
+  function watch(card) {
+    if (closed || !canConvert(app.S.by[card.item?.k])) return;
+    if (rows.has(card)) return rows.get(card);
+    const pic = card.querySelector('.pic'),
+      canvas = pic?.querySelector('canvas');
+    if (!canvas) return;
+    if (card.turn) original.near.call(app, card, null);
+    const badge = document.createElement('span');
+    badge.className = 'mx-tag';
+    const state = { card, canvas, pic, badge, visible: false, key: null, task: null };
+    rows.set(card, state);
+    for (const event of peekEvents) card.addEventListener(event, stopPeek);
+    pic.append(badge);
+    pic.dataset.mx = 'idle';
+    observer.observe(pic);
+    return state;
+  }
+  function scan() {
+    if (closed) return;
+    for (const [card, s] of rows)
+      if (!app.main.contains(card)) {
+        unqueue(s);
+        observer.unobserve(s.pic);
+        rows.delete(card);
+        detachPeek(card);
+        s.badge.remove();
+        delete s.pic.dataset.mx;
+        s.canvas.width = s.canvas.height = 1;
+      }
+    for (const card of app.main.querySelectorAll('.card')) watch(card);
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const row = rows.get(entry.target.closest('.card'));
+        if (!row) continue;
+        const visible =
+          entry.isIntersecting &&
+          entry.intersectionRect.width > 6 &&
+          entry.intersectionRect.height > 6;
+        if (visible === row.visible) continue;
+        row.visible = visible;
+        if (visible) queue(row);
+        else {
+          unqueue(row);
+          row.canvas.width = row.canvas.height = 1;
+          row.pic.dataset.mx = 'idle';
+          row.badge.textContent = '';
+          row.key = null;
+        }
+      }
+    },
+    { root: app.root, threshold: [0, 0.02, 0.04, 0.1] }
+  );
+  function destroy(entry) {
+    used -= entry.bytes;
+    entry.image.width = entry.image.height = 1;
+  }
+  function remember(key, entry) {
+    if (cache.has(key)) destroy(cache.get(key));
+    cache.set(key, entry);
+    used += entry.bytes;
+    while (used > budget) {
+      const oldest = cache.keys().next().value;
+      destroy(cache.get(oldest));
+      cache.delete(oldest);
+    }
+  }
+  function show(row, key, entry) {
+    if (!row.visible || closed || !app.main.contains(row.card) || row.key !== key) return;
+    const { canvas, pic, badge } = row;
+    canvas.width = entry.image.width;
+    canvas.height = entry.image.height;
+    canvas.getContext('2d').drawImage(entry.image, 0, 0);
+    pic.dataset.mx = 'ready';
+    badge.textContent = '';
+    badge.removeAttribute('title');
+  }
+  const sourceKey = (it) => JSON.stringify([app.same(it), it.q || '', it.locks]);
+  function cacheKey(it) {
+    const opts = getOptions();
+    // Physical scale and collision leave every voxel and projected pixel unchanged.
+    return [sourceKey(it), opts.resolution, opts.limit, opts.solid].join('|');
+  }
+  async function input(it, task) {
+    const key = sourceKey(it);
+    const hit = sources.get(key);
+    if (hit) {
+      sources.delete(key);
+      sources.set(key, hit);
+      return { source: hit.source, buffers: [] };
+    }
+    const source = await make(app, it, task);
+    if (task.dead || closed) throw stopped();
+    const buffers = transfer(source);
+    const bytes = buffers.reduce((total, b) => total + b.byteLength, 0);
+    if (bytes > sourceBudget / 2 || sources.has(key)) return { source, buffers };
+    while (sourceBytes + bytes > sourceBudget || sources.size >= 24) {
+      const first = sources.keys().next().value;
+      sourceBytes -= sources.get(first).bytes;
+      sources.delete(first);
+    }
+    sourceBytes += bytes;
+    sources.set(key, { source, bytes });
+    return { source, buffers: [] };
+  }
+  function queue(s) {
+    if (!s.visible || closed || !app.main.contains(s.card)) return;
+    const key = cacheKey(s.card.item);
+    if (key === s.key && (s.task || s.pic.dataset.mx === 'ready')) return;
+    unqueue(s);
+    s.key = key;
+    const hit = cache.get(key);
+    if (hit) {
+      cache.delete(key);
+      cache.set(key, hit);
+      show(s, key, hit);
+      return;
+    }
+    s.pic.dataset.mx = 'wait';
+    s.badge.textContent = '';
+    const task = running.get(key) ||
+      waiting.get(key) || { key, rows: new Set(), dead: false, opts: getOptions() };
+    task.rows.add(s);
+    s.task = task;
+    if (!running.has(key)) waiting.set(key, task);
+    schedule();
+  }
+  function unqueue(row) {
+    const task = row.task;
+    row.task = null;
+    if (!task) return;
+    task.rows.delete(row);
+    if (task.rows.size) return;
+    cancel(task);
+  }
+  function cancel(task) {
+    task.dead = true;
+    task.job?.stop();
+    task.reject?.(stopped());
+    if (task.slot?.worker && task.reject) {
+      task.slot.worker.terminate();
+      task.slot.worker = null;
+    }
+    if (waiting.get(task.key) === task) waiting.delete(task.key);
+    if (running.get(task.key) === task) running.delete(task.key);
+  }
+  async function run(slot, task) {
+    try {
+      const sample = task.rows.values().next().value,
+        it = sample.card.item;
+      if (!app.draw) throw Error('This preview needs WebGL 2.');
+      if (!it.p) {
+        await app.small(it, { roll: true, prio: 0.2, job: (j) => (task.job = j) });
+        task.job = null;
+        if (task.dead || closed) throw stopped();
+        for (const row of task.rows) {
+          row.card.item.p = it.p;
+          app.fill(row.card, row.tint || ((x) => app.warm(x)));
+        }
+      }
+      const name = cacheKey(it);
+      const { source, buffers } = await input(it, task);
+      if (task.dead || closed) throw stopped();
+      const result = await convert(slot, task, source, task.opts, buffers);
+      task.reject = null;
+      if (task.dead || closed) throw stopped();
+      if (!renderer) {
+        const canvas = document.createElement('canvas');
+        canvas.width = mobile ? 240 : 320;
+        canvas.height = mobile ? 192 : 256;
+        renderer = blockViewer(
+          canvas,
+          () => {
+            renderer = null;
+          },
+          true
+        );
+      }
+      const snap = renderer.thumbnail(result, source);
+      const image = document.createElement('canvas');
+      image.width = snap.width;
+      image.height = snap.height;
+      image.getContext('2d').drawImage(snap, 0, 0);
+      const entry = { image, bytes: image.width * image.height * 4 };
+      remember(name, entry);
+      for (const row of task.rows) show(row, task.key, entry);
+    } catch (err) {
+      if (task.dead || closed) return;
+      for (const row of task.rows) {
+        row.pic.dataset.mx = 'unavailable';
+        row.badge.textContent = 'Open for preview';
+        row.badge.title = String(err.message || 'Preview unavailable');
+      }
+    } finally {
+      if (slot.worker) {
+        slot.worker.onmessage = slot.worker.onerror = null;
+      }
+      for (const s of task.rows) if (s.task === task) s.task = null;
+      if (running.get(task.key) === task) running.delete(task.key);
+      slot.task = null;
+      schedule();
+    }
+  }
+  function schedule() {
+    if (closed || blocked || scheduled || !waiting.size || document.hidden) return;
+    scheduled = requestAnimationFrame(() => {
+      scheduled = 0;
+      if (closed || blocked) return;
+      for (const slot of slots) {
+        if (slot.task) continue;
+        const task = waiting.values().next().value;
+        if (!task) return;
+        waiting.delete(task.key);
+        if (task.dead || !task.rows.size) continue;
+        running.set(task.key, task);
+        slot.task = task;
+        task.slot = slot;
+        run(slot, task);
+      }
+    });
+  }
+  function pause(paused) {
+    blocked = paused;
+    if (!paused) {
+      schedule();
+      return;
+    }
+    for (const task of [...running.values()]) {
+      const refs = [...task.rows];
+      for (const row of refs) unqueue(row);
+      for (const row of refs) queue(row);
+    }
+  }
+  function visibility() {
+    if (!document.hidden) schedule();
+  }
+  document.addEventListener('visibilitychange', visibility);
+  return {
+    scan,
+    pause,
+    placeholder(it) {
+      return cache.get(cacheKey(it))?.image;
+    },
+    refresh() {
+      for (const row of rows.values()) if (row.visible) queue(row);
+    },
+    dispose() {
+      closed = true;
+      document.removeEventListener('visibilitychange', visibility);
+      observer.disconnect();
+      cancelAnimationFrame(scheduled);
+      for (const task of [...waiting.values(), ...running.values()]) cancel(task);
+      for (const slot of slots) slot.worker?.terminate();
+      renderer?.dispose();
+      for (const e of cache.values()) destroy(e);
+      cache.clear();
+      sources.clear();
+      Object.assign(app, original);
+      for (const row of rows.values()) {
+        const { card, canvas, badge, pic } = row;
+        detachPeek(card);
+        delete pic.dataset.mx;
+        badge.remove();
+        if (!app.main.contains(card) || app.page === 'store' || app.page?.startsWith('search-'))
+          continue;
+        canvas.width = canvas.height = 1;
+        const it = card.item;
+        const p =
+          it.pic || it.kept || it.ready != null
+            ? app.paint(canvas, it)
+            : app.build(card, row.tint || ((x) => app.warm(x)));
+        p.catch(() => {});
+      }
+      rows.clear();
+    },
+  };
+}

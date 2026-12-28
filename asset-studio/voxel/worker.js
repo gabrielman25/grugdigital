@@ -36,7 +36,7 @@ self.onmessage = ({ data }) => {
   try {
     if (action === 'save') {
       if (!result) throw Error('Refresh the preview before exporting.');
-      self.postMessage({ file: modelFile(result, settings) });
+      self.postMessage({ revision, file: modelFile(result, settings) });
       return;
     }
     if (source) {
@@ -44,7 +44,7 @@ self.onmessage = ({ data }) => {
       raw = lower = null;
     }
     result = null;
-    const progress = (stage) => self.postMessage({ stage });
+    const progress = (stage) => self.postMessage({ stage, revision });
     const start = performance.now();
     const matches = (r) => r?.resolution === resolution && r.solid === solid;
     if (!matches(raw)) raw = matches(lower) ? lower : raster(model, resolution, solid, progress);
@@ -53,8 +53,10 @@ self.onmessage = ({ data }) => {
     result = merge(raw, limit, true);
     // Hand the resolved style-ID grid to the preview without copying it.
     // The worker retains the exact, lossless cuboids for .rbxmx serialization.
-    self.postMessage({ result, elapsed: performance.now() - start }, [result.grid.buffer]);
+    self.postMessage({ revision, result, elapsed: performance.now() - start }, [
+      result.grid.buffer,
+    ]);
   } catch (error) {
-    self.postMessage({ error: error.message || 'Could not build this model.' });
+    self.postMessage({ revision, error: error.message || 'Could not build this model.' });
   }
 };

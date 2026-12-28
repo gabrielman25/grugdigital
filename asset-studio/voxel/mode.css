@@ -1,0 +1,863 @@
+/* Scoped to the existing Studio shadow root. All colors and typography are
+   inherited from the active Studio theme. */
+.mx-on .pic[data-mx] canvas {
+  object-fit: contain;
+  object-position: center;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mx-on .pic[data-mx='idle'] canvas,
+.mx-on .pic[data-mx='wait'] canvas,
+.mx-on .pic[data-mx='unavailable'] canvas {
+  visibility: hidden;
+}
+.mx-on .pic[data-mx='wait']::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 21px;
+  height: 21px;
+  margin: -11px 0 0 -11px;
+  border: 3px solid #1f1a1726;
+  border-top-color: #1f1a1799;
+  border-radius: 50%;
+  animation: mx-spin 0.8s linear infinite;
+}
+@keyframes mx-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mx-on .pic[data-mx='wait']::before {
+    animation: none;
+  }
+}
+.mx-tag {
+  position: absolute;
+  bottom: 7px;
+  left: 7px;
+  display: block;
+  pointer-events: none;
+  background: #fff;
+  color: #1f1a17;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 13px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-weight: 750;
+  box-shadow: 0 1px 3px #1f1a1715;
+  max-width: calc(100% - 14px);
+}
+.mx-tag:empty,
+.mx-on .strip .mx-tag {
+  display: none;
+}
+.mx-on .mx-view > canvas,
+.mx-on .mx-view > .ring,
+.mx-on .mx-view > .melt,
+.mx-on .mx-acts > .get,
+.mx-on .mx-acts > .vx-open,
+.mx-on main.fit .scene:not(.person) .acts > .get,
+.mx-on .mx-view > .flat {
+  display: none !important;
+}
+.mx-on .mx-view > canvas {
+  display: block !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+.mx-on .mx-view {
+  isolation: isolate;
+  background: var(--c);
+}
+.mx-on .mx-view > .moves,
+.mx-on .mx-view > .faces,
+.mx-on .mx-view > .maker,
+.mx-on .mx-view > .air {
+  z-index: 4;
+}
+.mx-on .mx-view > .air > div:not([aria-label='Style']),
+.mx-on .mx-view > .air .skyb,
+.mx-on .mx-view > .air [data-act='world'],
+.mx-on .mx-view > .air .suns {
+  display: none;
+}
+.mx-on .mx-view > .air {
+  width: max-content;
+  left: auto;
+  right: 12px;
+}
+.mx-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(150deg, #ffffff0f, #ffffff26);
+  cursor: default;
+  touch-action: none;
+}
+.mx-on .view .mx-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  cursor: grab;
+  outline-offset: -4px;
+  mask: none;
+  -webkit-mask: none;
+  opacity: 1;
+  transition: none;
+  touch-action: none;
+  border-radius: inherit;
+}
+.mx-on .view.alive .mx-stage canvas {
+  top: 3%;
+  height: 90%;
+}
+.mx-on .view .mx-stage canvas:active {
+  cursor: grabbing;
+}
+.mx-on .mx-stage [hidden],
+.mx-on .mx-controls [hidden],
+.mx-on .mx-dialog [hidden] {
+  display: none !important;
+}
+.mx-caption {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  font-weight: 650;
+  font-size: 15px;
+  padding: 20px;
+  text-align: center;
+  flex-wrap: wrap;
+  align-content: center;
+}
+.mx-caption span,
+.mx-caption button {
+  background: var(--card);
+  color: var(--text);
+  padding: 9px 15px;
+  border-radius: 16px;
+}
+.mx-caption button {
+  font-weight: 700;
+  text-decoration: underline;
+}
+.mx-stats {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  left: 15px;
+  top: 15px;
+  max-width: calc(100% - 84px);
+  gap: 6px;
+  align-items: flex-start;
+  z-index: 2;
+}
+.mx-meter,
+.mx-lower,
+.mx-reset {
+  border: 0;
+  background: var(--card);
+  color: var(--text);
+  border-radius: 13px;
+  box-shadow: 0 2px 7px #17100b12;
+  text-align: left;
+  padding: 10px 15px;
+  line-height: 1.24;
+  cursor: pointer;
+}
+.mx-meter strong,
+.mx-meter span {
+  display: block;
+}
+.mx-meter strong {
+  font-size: 22px;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  word-spacing: 0.04em;
+}
+.mx-meter span {
+  font-size: 13px;
+  color: var(--mut);
+  font-weight: 540;
+  padding-top: 2px;
+}
+.mx-lower {
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 10px;
+  color: var(--deep);
+  padding: 8px 12px;
+}
+.mx-lower:hover,
+.mx-link:hover,
+.mx-meter:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mx-reset {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 15px;
+  top: 15px;
+  padding: 0;
+  border-radius: 50%;
+}
+.mx-reset .ic {
+  width: 20px;
+  height: 20px;
+}
+.person .mx-reset {
+  top: 74px;
+}
+.person .mx-stats {
+  max-width: calc(100% - 228px);
+}
+.mx-on .fit .mx-acts {
+  align-items: stretch;
+  gap: 8px;
+}
+.mx-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.mx-buttons,
+.mx-secondary,
+.mx-share {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.mx-secondary,
+.mx-share {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.mx-on .fit .acts .mx-buttons .btn {
+  flex: none;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 18px;
+  font-size: 16px;
+  white-space: nowrap;
+  justify-content: center;
+}
+.mx-on .fit .acts .mx-buttons :is(.mx-download, .mx-license, .mx-limit) {
+  flex: 1 1 auto;
+}
+.mx-on .mx-license {
+  color: var(--text);
+  background: var(--card);
+}
+.mx-on .mx-download:disabled {
+  cursor: progress;
+  opacity: 0.68;
+}
+.mx-link {
+  min-height: 32px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--mut);
+  font-weight: 650;
+  font-size: 14px;
+  cursor: pointer;
+}
+.mx-link:hover {
+  color: var(--text);
+}
+.mx-state {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--deep);
+  line-height: 1.26;
+}
+.mx-state.mx-warn {
+  color: var(--bad);
+}
+.mx-note {
+  font-size: 15px;
+  line-height: 1.4;
+  max-width: 460px;
+  padding: 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+}
+.mx-note p {
+  margin: 0;
+}
+.mx-on .scene .mx-acts {
+  min-width: min(344px, 47%);
+  max-width: 440px;
+}
+.mx-dialog {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+  width: 460px;
+  max-height: calc(100dvh - 28px);
+  padding: 23px 25px;
+  color: var(--text);
+  background: var(--card);
+  border: 0;
+  border-radius: 22px;
+  box-shadow: 0 16px 65px #1f1a1733;
+  margin: auto;
+  line-height: 1.45;
+  overscroll-behavior: contain;
+}
+.mx-dialog::backdrop {
+  background: #18131080;
+}
+.mx-dialog .mx-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mx-dialog .mx-title h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  font-weight: 820;
+}
+.mx-dialog .mx-close {
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  font-size: 24px;
+  background: var(--bg);
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  flex: none;
+}
+.mx-dialog p {
+  margin: 12px 0;
+  font-size: 16px;
+}
+.mx-dialog li {
+  margin: 0 0 9px;
+}
+.mx-dialog ol {
+  padding-left: 23px;
+}
+.mx-confirm {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+.mx-dialog .btn {
+  min-height: 46px;
+}
+.mx-dialog .mx-full,
+.mx-confirm .btn {
+  width: 100%;
+}
+.mx-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin: 14px 0 6px;
+  font-size: 16px;
+  font-weight: 680;
+}
+.mx-line output {
+  color: var(--deep);
+  font-weight: 750;
+}
+.mx-form select,
+.mx-form input[type='number'],
+.mx-copy-status input {
+  font-size: 16px;
+  min-height: 42px;
+  padding: 0 10px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  border: 0;
+  border-radius: 9px;
+}
+.mx-form select {
+  width: 158px;
+}
+.mx-form input[type='number'] {
+  width: 93px;
+  margin-right: 5px;
+  text-align: right;
+}
+.mx-copy-status input {
+  width: 100%;
+}
+.mx-form input[type='range'] {
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  accent-color: var(--deep);
+  cursor: pointer;
+  appearance: auto;
+}
+.mx-form input[type='checkbox'] {
+  accent-color: var(--deep);
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  appearance: auto;
+}
+.mx-choices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.mx-choices button {
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.1;
+  border-radius: 20px;
+  min-height: 38px;
+  background: var(--bg);
+  border: none;
+}
+.mx-choices [aria-pressed='true'] {
+  color: var(--bg);
+  background: var(--text);
+}
+.mx-dialog .mx-hint,
+.mx-dialog .mx-explain {
+  font-size: 14px;
+  color: var(--mut);
+  margin: 8px 0;
+}
+.mx-dialog .mx-size-warning {
+  color: var(--bad);
+}
+.mx-dialog .mx-buttons {
+  margin: 20px 0 12px;
+}
+.mx-dialog .mx-buttons .go {
+  flex: 1;
+}
+.mx-share {
+  border-top: 1px solid var(--edge);
+  padding-top: 8px;
+}
+.mx-share .mx-link {
+  color: var(--deep);
+}
+.mx-on :is(.mx-stage, .mx-controls, .mx-dialog) :focus-visible {
+  outline: 3px solid var(--deep);
+  outline-offset: 2px;
+}
+.mx-on .mx-stage canvas:focus-visible {
+  outline-offset: -4px;
+}
+@container (max-width:990px) {
+  .mx-on .fit .acts .mx-buttons .btn {
+    font-size: 15px;
+    min-height: 46px;
+    padding-inline: 14px;
+  }
+  .mx-controls {
+    gap: 3px;
+  }
+}
+@container (max-width:760px) {
+  .mx-on .fit .mx-acts {
+    width: 100%;
+    max-width: none;
+    margin-top: 10px;
+  }
+  .mx-on .fit .scene.person .top {
+    margin: 5px 0 6px;
+  }
+  .mx-on .fit .scene.person .mx-acts {
+    margin: 4px 0 0;
+  }
+  .mx-on .fit .scene.person .view {
+    min-height: 150px;
+  }
+  .mx-on .fit .item .view {
+    min-height: 140px;
+  }
+  .mx-stage .mx-stats {
+    top: 10px;
+    left: 10px;
+    gap: 4px;
+    max-width: calc(100% - 63px);
+  }
+  .mx-stage .mx-meter {
+    padding: 7px 10px;
+    border-radius: 10px;
+  }
+  .mx-stage .mx-meter strong {
+    font-size: 18px;
+  }
+  .mx-stage .mx-meter span {
+    font-size: 11px;
+    padding-top: 0;
+  }
+  .mx-stage .mx-lower {
+    font-size: 12px;
+    min-height: 28px;
+    padding: 5px 9px;
+  }
+  .mx-stage .mx-reset {
+    top: 10px;
+    right: 10px;
+    width: 38px;
+    height: 38px;
+  }
+  .person .mx-stage .mx-reset {
+    top: 60px;
+  }
+  .person .mx-stats {
+    max-width: calc(100% - 163px);
+  }
+  .person .mx-stats .mx-meter span {
+    display: none;
+  }
+  .person .mx-stats .mx-lower {
+    max-width: 100%;
+  }
+  .mx-on .mx-view > .air {
+    top: 10px;
+    right: 10px;
+  }
+  .mx-on .mx-view > .air .pill {
+    font-size: 13px;
+    min-height: 35px;
+    padding-inline: 9px;
+  }
+  .mx-on .view .mx-stage canvas {
+    top: 10%;
+    height: 90%;
+  }
+  .mx-on .view.alive .mx-stage canvas {
+    top: 11%;
+    height: 80%;
+  }
+  .mx-on .mx-stage .mx-reset .ic {
+    width: 17px;
+    height: 17px;
+  }
+  .mx-tag {
+    font-size: 11px;
+    bottom: 5px;
+    left: 5px;
+    padding: 4px 6px;
+  }
+  .mx-state {
+    font-size: 12.5px;
+  }
+  .mx-controls .mx-link {
+    font-size: 13px;
+  }
+  .mx-on .fit .acts .mx-buttons .btn {
+    min-height: 46px;
+  }
+  .mx-on .fit .item:has(.mx-state:not([hidden])) .near {
+    display: none;
+  }
+}
+@container (max-width:400px) {
+  .mx-dialog {
+    padding: 18px 16px;
+  }
+  .mx-dialog .mx-title h2 {
+    font-size: 22px;
+  }
+  .mx-choices button,
+  .mx-dialog .mx-link {
+    font-size: 13px;
+  }
+  .mx-dialog .btn {
+    font-size: 15px;
+    padding-inline: 10px;
+  }
+  .mx-controls .mx-link {
+    font-size: 12px;
+  }
+  .mx-on .mx-view .moves .pill {
+    min-height: 35px;
+    padding-inline: 11px;
+  }
+}
+@container (max-height:810px) and (max-width:760px) {
+  .mx-on .fit .item .near,
+  .mx-on .fit .person .nears {
+    display: none;
+  }
+}
+@container (max-height:680px) and (max-width:760px) {
+  .mx-on .fit .pan h1 {
+    font-size: 22px;
+    margin-bottom: 6px;
+  }
+  .mx-on .fit .item .view {
+    min-height: 104px;
+  }
+  .mx-on .fit .pan > .own:not([hidden]) {
+    height: clamp(100px, 23cqb, 165px);
+  }
+  .mx-on .fit .item .make,
+  .mx-on .fit .costs {
+    margin-bottom: 4px;
+  }
+  .mx-on .fit .item .make .btn,
+  .mx-on .fit .acts .mx-buttons .btn {
+    min-height: 40px;
+  }
+  .mx-on .fit .mx-acts {
+    margin-top: 4px;
+  }
+  .mx-on .mx-stats .mx-meter span {
+    display: none;
+  }
+  .mx-on .fit .item .mx-meter strong {
+    font-size: 15px;
+  }
+}
+@container (max-height:550px) and (min-width:761px) {
+  .mx-on .fit .item .near,
+  .mx-on .fit .person .nears {
+    display: none;
+  }
+  .mx-on .fit .item .pan {
+    overflow: auto;
+  }
+}
+
+.mx-on .view .mx-stage canvas.mx-draft {
+  pointer-events: none;
+  object-fit: contain;
+  top: 0;
+  height: 100%;
+}
+.mx-on .mx-stage:has(.mx-draft:not([hidden])) .mx-caption {
+  align-content: flex-start;
+  justify-content: flex-start;
+  padding: 12px;
+  font-size: 14px;
+  pointer-events: none;
+}
+.mx-on .view .mx-stage canvas[role='img'] {
+  top: min(88px, 18%);
+  height: calc(100% - min(88px, 18%));
+}
+.mx-on .view.alive .mx-stage canvas[role='img'],
+.mx-on .person .view .mx-stage canvas[role='img'] {
+  top: min(82px, 17%);
+  height: calc(100% - min(82px, 17%) - min(54px, 12%));
+}
+.mx-on main.fit .mx-acts .mx-buttons .btn[data-act='add'] {
+  padding-inline: 14px;
+}
+@container (max-height:600px) {
+  .mx-on .mx-stage .mx-meter span {
+    display: none;
+  }
+}
+@container (min-height:440px) and (max-width:760px) {
+  .mx-on .fit .item .pan {
+    max-height: calc(100cqb - 223px);
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+}
+
+.mx-on .mx-state:not(.mx-warn) {
+  color: var(--mut);
+}
+.mx-on .mx-view .pill.mx-posed {
+  background: var(--text);
+  color: var(--bg);
+}
+.mx-on .mx-caption progress {
+  width: 112px;
+  height: 6px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--soft);
+  accent-color: var(--lime);
+}
+.mx-on .mx-caption progress::-webkit-progress-bar {
+  background: var(--soft);
+}
+.mx-on .mx-caption progress::-webkit-progress-value {
+  background: var(--lime);
+}
+.mx-on .mx-stage .mx-caption {
+  inset: 13px auto auto 13px;
+  background: var(--card);
+  max-width: calc(100% - 82px);
+  flex-direction: column;
+  gap: 7px;
+  align-items: flex-start;
+  border-radius: 13px;
+  padding: 11px 15px;
+  text-align: left;
+  box-shadow: 0 2px 7px #17100b12;
+}
+.mx-on .mx-stage .mx-caption span {
+  padding: 0;
+}
+.mx-on .mx-view .mx-stage:has(.mx-caption:not([hidden])) .mx-reset {
+  display: none;
+}
+.mx-on .mx-stage:has(.mx-draft:not([hidden])) .mx-caption {
+  z-index: 2;
+}
+@container (max-height:680px) and (max-width:760px) {
+  .mx-on .item .mx-stats {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    max-width: calc(100% - 59px);
+  }
+  .mx-on .item .mx-stats .mx-meter {
+    white-space: nowrap;
+    padding: 6px 8px;
+  }
+  .mx-on .item .mx-stats .mx-lower {
+    font-size: 11.5px;
+    line-height: 1.1;
+    padding: 4px 7px;
+  }
+}
+/* Keep both counts legible when the full dimensions don't fit. */
+@container (max-width:760px) {
+  .person .mx-stats .mx-meter strong::after {
+    content: attr(data-short);
+    display: block;
+    font-size: 11px;
+    font-weight: 550;
+    letter-spacing: normal;
+  }
+}
+@container (max-height:600px) or ((max-height:680px) and (max-width:760px)) {
+  .mx-stats .mx-meter strong::after {
+    content: attr(data-short);
+    display: block;
+    white-space: normal;
+    font-size: 11px;
+    font-weight: 550;
+    letter-spacing: normal;
+  }
+}
+/* Below the native single-screen breakpoint Studio uses a sticky canvas.
+   Keep the item and its controls in the same document flow on small screens. */
+@container (max-height:439px) and (max-width:760px) {
+  .gs.mx-on:has(> main.fit) .bar .find {
+    display: none;
+  }
+}
+@container (max-height:439px) {
+  .mx-on main.fit .item {
+    margin-top: 8px;
+  }
+  .mx-on main.fit .item > .view {
+    position: relative;
+    top: 0;
+    min-height: 180px;
+  }
+  .mx-on main.fit .item .acts {
+    position: static;
+    padding: 0 0 8px;
+    margin-top: 6px;
+  }
+  .mx-on main.fit .item .near,
+  .mx-on main.fit .item .facts {
+    display: none;
+  }
+}
+@container (max-height:439px) and (min-width:540px) {
+  .mx-on main.fit .item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(265px, 48%, 360px);
+    align-items: start;
+    gap: 14px;
+  }
+  .mx-on main.fit .item > .view {
+    position: sticky;
+    top: 80px;
+    margin: 0;
+    height: calc(100cqb - 92px);
+  }
+  .mx-on main.fit .item .pan {
+    min-width: 0;
+  }
+  .mx-on main.fit .item .pan h1 {
+    font-size: 21px;
+    margin: 0 0 6px;
+  }
+  .mx-on main.fit .item .costs,
+  .mx-on main.fit .item .make {
+    margin: 0 0 6px;
+  }
+  .mx-on main.fit .item .mx-buttons .btn,
+  .mx-on main.fit .item .make .btn {
+    min-height: 40px;
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+  .mx-on main.fit .item .mx-link {
+    font-size: 12px;
+  }
+  .mx-on main.fit .item .cost a span {
+    display: none;
+  }
+  .mx-on main.fit .item .mx-meter strong {
+    font-size: 15px;
+  }
+  .mx-on main.fit .item .mx-stats {
+    max-width: calc(100% - 64px);
+  }
+  .mx-on main.fit .item .mx-meter {
+    flex: none;
+  }
+  .mx-on main.fit .item .keep {
+    min-width: 36px;
+    justify-content: center;
+  }
+  .mx-on main.fit .item .keep span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .mx-on main.fit .item .mx-meter,
+  .mx-on main.fit .item .mx-lower {
+    padding: 5px 7px;
+  }
+  .mx-on main.fit .item .mx-lower {
+    min-width: 0;
+    white-space: normal;
+    font-size: 11px;
+  }
+}

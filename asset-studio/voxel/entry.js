@@ -102,7 +102,8 @@ export function attach(app, options = {}) {
     let loading = false;
     function ready() {
       if (active && !active.valid()) active.close();
-      const chosen = person && view.querySelector('button[data-style][aria-pressed=true]')?.dataset.style;
+      const chosen =
+        person && view.querySelector('button[data-style][aria-pressed=true]')?.dataset.style;
       const full = person
         ? !!view.dataset.style &&
           (!chosen || chosen === view.dataset.style) &&
@@ -133,7 +134,10 @@ export function attach(app, options = {}) {
         style === view.dataset.style;
       try {
         // Capture first, before any network or lazy loading can advance a pose.
-        const [source, panel] = await Promise.all([selected(app), (options.load || dependencies)()]);
+        const [source, panel] = await Promise.all([
+          selected(app),
+          (options.load || dependencies)(),
+        ]);
         if (!valid()) return;
         const check = access(app, cur, valid);
         const close = panel.open(source, {
@@ -143,26 +147,7 @@ export function attach(app, options = {}) {
           makeWorker: options.makeWorker,
           theme: app.root.dataset.theme,
           background: view.style.getPropertyValue('--c'),
-          readme: async (tier) => {
-            const name = tier === 'commercial' ? 'zip-readme.md' : 'free-readme.md';
-            const base = new TextDecoder().decode(await app.file(name, 'arrayBuffer')).trimEnd();
-            return base + (source.credit ? '\n\n## Made with\n\n- ' + source.credit + '.' : '') + '\n';
-          },
-          save: async (file, filename) => {
-            const api = await app.downloads;
-            if (!valid()) return;
-            if (api) {
-              await api.save({ filename, data: file });
-              return;
-            }
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(file);
-            a.download = filename;
-            document.body.append(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-          },
+          ...fileActions(app, valid, source),
           onClose: () => {
             active = null;
             if (valid()) button.focus({ preventScroll: true });
@@ -189,4 +174,30 @@ export function attach(app, options = {}) {
   }
   new MutationObserver(sync).observe(app.main, { childList: true });
   sync();
+}
+
+// Both item paths must use the same license notices and native download adapter.
+export function fileActions(app, valid, source) {
+  return {
+    readme: async (tier) => {
+      const name = tier === 'commercial' ? 'zip-readme.md' : 'free-readme.md';
+      const base = new TextDecoder().decode(await app.file(name, 'arrayBuffer')).trimEnd();
+      return base + (source.credit ? '\n\n## Made with\n\n- ' + source.credit + '.' : '') + '\n';
+    },
+    save: async (file, filename) => {
+      const api = await app.downloads;
+      if (!valid()) return;
+      if (api) {
+        await api.save({ filename, data: file });
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file);
+      a.download = filename;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    },
+  };
 }

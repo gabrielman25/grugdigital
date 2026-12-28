@@ -1,0 +1,222 @@
+// Standard mode keeps the original Studio and all its exports. Only the small
+// switch and the existing Voxelize entry are installed on an ordinary visit.
+export const loadMode = () => import('./mode.js');
+const skin = `
+.mx-switch{display:flex;align-items:stretch;border-radius:999px;padding:3px;background:var(--bg);color:var(--text);flex:none;box-shadow:inset 0 0 0 1px var(--edge);gap:1px}
+.mx-switch button,.mx-tools{font:700 15px/1.15 'Grug Studio Sans',sans-serif;border:0;border-radius:999px;cursor:pointer;min-height:38px;white-space:nowrap}
+.mx-switch button{padding:0 14px;background:transparent;color:inherit}
+.mx-switch button[aria-pressed=true]{color:var(--bg);background:var(--text)}
+.mx-switch button[data-mode=roblox][aria-pressed=true]{color:var(--ink);background:var(--lime)}
+.mx-switch button[aria-pressed=false]:hover{background:var(--soft)}
+.mx-switch button:focus-visible,.mx-tools:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.mx-tools{display:flex;align-items:center;gap:7px;background:var(--card);color:var(--text);padding:0 14px;box-shadow:inset 0 0 0 1.5px var(--line);min-height:44px}
+.mx-tools[hidden]{display:none}
+.mx-tools:hover{background:var(--bg)}
+.mx-tools b{font-weight:700}
+.mx-tools svg{flex:none;width:18px;height:18px}
+.mx-tools em{font-style:normal;font-size:13px;color:var(--mut);font-weight:500}
+.gs:where(.mx-on) .bar>.wrap{gap:12px}
+.gs .bar .find{min-width:0}
+@container (min-height:440px) and (min-width:761px){
+  .gs .fit .item .pan{overflow-y:auto;scrollbar-width:thin}
+}
+@container (min-height:440px) and (max-height:615px) and (min-width:761px){
+  .gs .fit .item .near{display:none}
+}
+@container (min-width:761px) and (max-width:940px) and (max-height:690px){
+  .gs .fit .item .near{display:none}
+}
+.gs.mx-on .acts > .get,.gs.mx-on .acts > .vx-open{display:none!important}
+.gs .bar .find form .q{min-width:0}
+@container(min-width:1221px) and (max-width:1335px){
+  .gs.mx-on .bar .logo{width:30px;overflow:hidden}
+  .gs.mx-on .bar .brand{gap:10px}
+}
+@container(min-width:1041px) and (max-width:1120px){
+  .gs.mx-on .mx-tools em{display:none}
+}
+@container(max-width:1220px){
+  .gs .bar .logo{width:30px;overflow:hidden}
+  .gs .bar .brand{gap:10px}
+  .gs .bar .ask i{display:none}
+  .gs .bar .wrap{gap:10px}
+}
+@container(max-width:1040px){
+  .gs .bar .wrap{gap:9px;padding-inline:14px}
+  .gs .bar .ask span,.mx-tools em{display:none}
+  .gs .bar .nav .ask{width:44px;padding:0;justify-content:center}
+  .gs .bar .nav .meg{margin:0}
+  .mx-switch button{font-size:14px;padding:0 11px}
+  .mx-tools{font-size:14px;padding:0 11px}
+}
+@container(min-width:761px) and (max-width:941px){
+  .gs.mx-on .bar .name{display:none}
+  .gs .nav .btn.cart{padding-inline:12px}
+  .gs .bar .find form{padding-left:10px}
+  .gs .bar .find form button{padding-inline:12px}
+}
+@container(max-width:760px){
+  .gs .bar>.wrap{gap:9px 7px;padding-inline:12px}
+  .gs .bar .find{order:4;flex-basis:100%}
+  .gs .bar .brand{margin:0 auto 0 0;gap:7px}
+  .gs .bar .nav{margin-left:auto;gap:5px}
+  .gs .bar .nav .btn{min-height:42px}
+  .gs .bar .nav .ask{width:40px}
+  .gs .bar .nav .btn.cart{padding-inline:10px}
+  .gs .bar .logo{height:29px;width:29px}
+  .mx-tools{min-height:40px;gap:4px;padding:0 9px}
+  .mx-switch button{min-height:36px;padding:0 10px}
+}
+@container(max-width:545px){
+  .gs.mx-on .bar .name{display:none}
+  .gs .bar .brand .name{font-size:14px}
+  .gs .bar>.wrap{gap:8px 6px;padding-inline:10px}
+  .gs .bar .nav .btn.cart{padding:0 9px;gap:5px}
+  .mx-switch button{padding:0 9px}
+}
+@container(max-width:452px){
+  .gs .bar .brand .name{display:none}
+  .gs .bar .brand{margin:0}
+  .gs .bar .nav{gap:4px}
+  .gs .bar>.wrap{justify-content:space-between;gap:8px 5px}
+  .gs .bar .nav{margin:0}
+  .gs .bar .nav .btn.cart{font-size:14px;padding-inline:8px}
+  .gs .bar .nav .ask{width:36px}
+  .gs .bar .nav .ask .meg{width:30px;height:30px}
+  .gs .bar .nav .btn{min-height:38px}
+  .mx-switch button,.mx-tools{font-size:13px}
+  .mx-switch button{min-height:34px;padding:0 8px}
+  .mx-tools{min-height:39px;padding:0 9px}
+  .mx-tools svg{width:16px;height:16px}
+}
+@container(min-width:377px) and (max-width:452px){
+  .gs:not(.mx-on) .bar .brand .name{display:inline-flex;font-size:13px}
+}
+@container(max-width:408px){
+  .gs .bar>.wrap{padding-inline:8px;gap:8px 4px}
+  .gs.mx-on .mx-tools{padding-inline:7px}
+  .gs .bar .nav .btn.cart{min-width:38px;padding-inline:7px}
+  .gs .bar .nav .btn.cart .ic{width:16px;height:16px}
+  .gs.mx-on .mx-switch button{padding-inline:7px}
+}
+@container(max-width:378px){
+  .gs.mx-on .mx-tools>svg{display:none}
+}
+@container(max-width:356px){
+  .gs.mx-on .bar .logo{width:24px;height:24px}
+  .gs.mx-on .bar>.wrap{padding-inline:6px;column-gap:3px}
+  .gs.mx-on .mx-switch button,.gs.mx-on .mx-tools{padding-inline:6px;font-size:12px}
+  .gs.mx-on .bar .nav .ask{width:32px}
+  .gs.mx-on .bar .nav .ask .meg{width:26px;height:26px}
+  .gs.mx-on .bar .nav .btn.cart{padding-inline:5px}
+}
+`;
+const requested = () => new URL(location.href).searchParams.get('mode') === 'roblox';
+
+export function install(app, eager) {
+  if (!app?.root || !app.host || app.o.onPick || !app.o.hash) return;
+  const bar = app.root.querySelector('.bar .wrap');
+  if (!bar || bar.querySelector('.mx-switch')) return;
+  const css = document.createElement('style');
+  css.textContent = skin;
+  app.host.append(css);
+  const holder = document.createElement('div');
+  holder.className = 'mx-switch';
+  holder.setAttribute('role', 'group');
+  holder.setAttribute('aria-label', 'Asset Studio mode');
+  holder.innerHTML =
+    '<button type="button" data-mode="standard">Standard</button><button type="button" data-mode="roblox">Roblox</button>';
+  const tools = document.createElement('button');
+  tools.hidden = true;
+  tools.className = 'mx-tools';
+  tools.type = 'button';
+  tools.setAttribute('aria-haspopup', 'dialog');
+  tools.innerHTML =
+    '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg><b>20 cells</b><em>Settings</em>';
+  bar.querySelector('.brand').after(holder, tools);
+  const std = holder.firstElementChild,
+    roblox = holder.lastElementChild;
+  const brand = bar.querySelector('.brand .logo'),
+    brandURL = brand?.getAttribute('href');
+  const title = document.title;
+  let active = null,
+    settings,
+    generation = 0;
+  function reflect(enabled) {
+    app.root.classList.toggle('mx-on', enabled);
+    document.title = enabled ? 'Roblox Mode · Grug Asset Studio' : title;
+    std.setAttribute('aria-pressed', String(!enabled));
+    roblox.setAttribute('aria-pressed', String(enabled));
+    tools.hidden = !enabled;
+    if (brand) {
+      // On narrow screens the logo doubles as the way back to the asset list.
+      if (
+        location.hash &&
+        location.hash !== '#store' &&
+        getComputedStyle(bar.querySelector('.name')).display === 'none'
+      ) {
+        brand.href = '#store';
+        brand.dataset.go = 'store';
+        brand.setAttribute('aria-label', 'Asset Studio home');
+      } else {
+        brand.setAttribute('href', brandURL);
+        delete brand.dataset.go;
+        brand.setAttribute('aria-label', 'Grug Digital homepage');
+      }
+    }
+  }
+  const update = () => reflect(!!active);
+  window.addEventListener('hashchange', update);
+  window.addEventListener('resize', update);
+  function normalURL() {
+    const url = new URL(location.href);
+    for (const name of ['mode', 'cells', 'colors', 'studs', 'shell', 'collision'])
+      url.searchParams.delete(name);
+    return url;
+  }
+  function goStandard(focus = true) {
+    ++generation;
+    holder.removeAttribute('aria-busy');
+    if (requested()) history.pushState(history.state, '', normalURL());
+    const prior = active;
+    active = null;
+    reflect(false);
+    prior?.dispose();
+    if (focus) std.focus({ preventScroll: true });
+  }
+  async function enable(push = false) {
+    if (active) return;
+    const id = ++generation;
+    holder.setAttribute('aria-busy', 'true');
+    try {
+      const module = eager || (await loadMode());
+      if (id !== generation || (!push && !requested())) return;
+      if (push) {
+        const url = normalURL();
+        url.searchParams.set('mode', 'roblox');
+        if (settings) module.writeSettings(url, settings);
+        history.pushState(history.state, '', url);
+      }
+      reflect(true);
+      active = module.activate(app, tools, goStandard, (value) => {
+        settings = value;
+      });
+    } catch (e) {
+      if (id !== generation) return;
+      console.error(e);
+      reflect(false);
+      app.tell?.('Roblox mode could not load. Choose Roblox to retry.');
+    } finally {
+      if (id === generation) holder.removeAttribute('aria-busy');
+    }
+  }
+  std.onclick = () => goStandard();
+  roblox.onclick = () => enable(true);
+  tools.onclick = () => active?.settings();
+  window.addEventListener('popstate', () => {
+    if (requested()) active ? active.readURL() : enable();
+    else if (active || holder.hasAttribute('aria-busy')) goStandard(false);
+  });
+  reflect(false);
+  if (requested()) enable();
+}
