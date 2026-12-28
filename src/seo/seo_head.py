@@ -294,11 +294,11 @@ def character_pages():
     P = []
     for p in C.PACKS:
         url = f'/packs/{p["slug"]}/'
-        M = C.meta(p)
-        names = ['lineup', 'lineup-dance', 'cover'] + [c['id'] for c in p['characters']] + C.anim_images(p)
+        cover = p['cover']
         ims = []
-        for n in names:
-            rel = C.img(p, n).lstrip('/'); title, desc = M[rel.rsplit('/', 1)[1]]
+        for picture in (cover, p['sample']):
+            rel = picture['src'].lstrip('/')
+            title = desc = picture['alt']
             ims.append((rel, {'@type': 'ImageObject', 'contentUrl': f'{SITE}/{rel}', 'url': f'{SITE}/{rel}', 'name': title, 'caption': desc, 'description': desc,
                               'creator': {'@id': SITE + '/#org'}, 'creditText': 'Grug Digital', 'copyrightNotice': COPYRIGHT, 'copyrightHolder': {'@id': SITE + '/#org'},
                               'license': p['itch'], 'acquireLicensePage': p['itch']}))
@@ -309,15 +309,16 @@ def character_pages():
                                'Roblox shirt and pants templates, Godot characters, Unity characters, Unreal Engine characters, Blender characters, Grug Digital',
                    'additionalProperty': [{'@type': 'PropertyValue', 'name': k, 'value': v} for k, v in
                                           [('Characters', p['count']), ('Animations per character', p['anims']), ('File format', 'GLB (glTF 2.0)'), ('Rig', 'Roblox R6'),
-                                           ('Scale', '1 unit = 1 stud'), ('Engines', 'Roblox Studio, Godot, Unity, Unreal Engine, Blender'), ('Free character', p['free']['name'])]],
+                                           ('Scale', '1 unit = 1 stud'), ('Engines', 'Roblox Studio, Godot, Unity, Unreal Engine, Blender'), ('Free characters', p['free']['name']), ('Outfits', 'Classic and fitted 3D')]],
                    'offers': [{'@type': 'Offer', 'name': p['name'] + ' (all ' + str(p['count']) + ' characters)', 'url': p['itch'], 'price': p['price'].lstrip('$'), 'priceCurrency': 'USD',
                                'availability': 'https://schema.org/InStock', 'seller': {'@id': SITE + '/#org'}},
-                              {'@type': 'Offer', 'name': p['free']['name'] + ' (free character)', 'url': p['itch'], 'price': '0', 'priceCurrency': 'USD',
+                              {'@type': 'Offer', 'name': p['free']['name'] + ' (free characters)', 'url': p['free']['url'], 'price': '0', 'priceCurrency': 'USD',
                                'availability': 'https://schema.org/InStock', 'seller': {'@id': SITE + '/#org'}}]}
         faq = {'@type': 'FAQPage', 'url': SITE + url + '#questions', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in C.faq(p)]}
-        P.append(dict(file=f'packs/{p["slug"]}/index.html', url=SITE + url, title=None, desc=None, og=C.og(p), og_alt=M[C.og(p).rsplit('/', 1)[1]][0], lastmod=p['updated'],
+        P.append(dict(file=f'packs/{p["slug"]}/index.html', url=SITE + url, title=None, desc=None, og=cover['src'].lstrip('/'), og_alt=cover['alt'],
+                      og_w=cover['width'], og_h=cover['height'], lastmod=p['updated'],
                       graph=[product, faq, crumbs(('Asset packs', '/packs/'), (p['name'], url))],
-                      images=[C.og(p)] + [r for r, _ in ims]))
+                      images=[r for r, _ in ims] + [C.img(p, n).lstrip('/') for n in C.anim_images(p)]))
     return P
 
 

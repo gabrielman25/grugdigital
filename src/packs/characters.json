@@ -6,30 +6,26 @@
       "name": "Grug Characters: General 1",
       "kw": "blocky-r6-characters",
       "itch": "https://polysw.itch.io/grug-characters-general-1",
-      "price": "$5.99",
+      "price": "$5",
       "published": "2026-11-30",
-      "updated": "2026-12-09",
-      "count": 30,
-      "main": 10,
-      "bonus": 20,
+      "updated": "2026-12-27",
+      "count": 40,
       "anims": 27,
-      "short": "30 rigged blocky R6 characters with 27 animations each, as GLB, with Roblox shirt and pants templates.",
-      "title": "Grug Characters: General 1 · 30 rigged blocky R6 characters, 27 animations, GLB · Grug Digital",
-      "desc": "30 rigged blocky R6 characters (Roblox-style) with 27 animations each, as GLB files (1 unit = 1 stud), with Roblox shirt and pants templates and an R6 setup script. For Roblox Studio, Godot, Unity, Unreal Engine and Blender. One character is free.",
-      "intro": "Thirty blocky R6 characters, rigged and animated, ready to drop into a game. Each one is a .glb file with the classic six-part R6 body, R6 joint pivots and 27 animations built in, at Roblox scale (1 unit = 1 stud). Every character also comes with its Roblox classic shirt and pants templates, and the pack has a setup script for Roblox Studio. They are real 3D models you can open and edit, not renders or concept art, and because they are plain glTF they work outside Roblox too: in Godot, Unity, Unreal Engine and Blender.",
+      "short": "40 rigged R6 characters with 27 animations each, classic clothing and fitted 3D outfits.",
+      "title": "Grug Characters: General 1 · 40 rigged R6 characters with 27 animations each · Grug Digital",
+      "desc": "Download Ben and Cleo free or get all 40 rigged R6 characters for $5. Each includes 27 animations, a fitted 3D outfit and classic Roblox shirt and pants PNGs.",
+      "intro": "Get all 40 rigged R6 characters for $5. Each has 27 animations, a fitted 3D outfit and a classic version with Roblox shirt and pants PNGs. Try Ben and Cleo free on itch.io.",
       "best": "NPCs, crowds and starter player characters for Roblox-style games: obbies, tycoons, simulators, roleplay towns, shops and quest givers.",
       "free": {
-        "id": "01-ben",
-        "name": "Ben",
-        "file": "grug-characters-general-1-ben-free.zip",
-        "what": "Ben, in a navy-and-white striped top and khaki trousers, is free: the same rigged .glb with all 27 animations, his shirt and pants templates, the face texture, the R6 setup script and a readme. He is the free download on the pack's itch.io page."
+        "name": "Ben and Cleo",
+        "url": "https://polysw.itch.io/grug-characters-general-1#demo",
+        "what": "Try both characters with their fitted 3D outfits and all 27 animations. The full pack includes this pair."
       },
       "characters": [
         {
           "id": "01-ben",
           "name": "Ben",
           "outfit": "navy-and-white striped top, khaki trousers",
-          "free": true,
           "short": "striped top"
         },
         {
@@ -146,12 +142,7 @@
           ]
         ]
       ],
-      "credit": "Outfit textures painted with AI (Google Gemini). Animations retargeted from Quaternius’s CC0 Universal Animation Library.",
-      "bundle": {
-        "name": "Characters & Avatars Bundle",
-        "url": "https://itch.io/s/229439/characters-avatars-bundle",
-        "line": "This pack and 2 more for $8.49"
-      },
+      "credit": "Animations from Quaternius’s Universal Animation Library (CC0). The current pack replaces the original shirt and pants textures.",
       "related": [
         {
           "name": "Summer Festival Avatars",
@@ -197,6 +188,18 @@
         "Spell_Simple_Shoot": "05-kai",
         "Hit_Chest": "06-cleo",
         "Death01": "07-zed"
+      },
+      "cover": {
+        "src": "/static/packs/grug-characters-general-1/rigged-r6-characters-40.png",
+        "width": 1920,
+        "height": 1200,
+        "alt": "All 40 rigged R6 characters in the Grug Digital collection"
+      },
+      "sample": {
+        "src": "/static/packs/grug-characters-general-1/ben-and-cleo-r6-outfits.png",
+        "width": 347,
+        "height": 231,
+        "alt": "Ben and Cleo in their classic and fitted 3D outfits"
       }
     }
   ]

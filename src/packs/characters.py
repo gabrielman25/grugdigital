@@ -131,11 +131,11 @@ def faq(p):
     f = p['free']
     return [
         ('What is in Grug Characters: General 1?',
-         f'{p["count"]} rigged blocky R6 characters ({p["main"]} main, {p["bonus"]} bonus), each a .glb with {p["anims"]} animations and its Roblox shirt and pants templates. Plus an R6 setup script for Roblox Studio.'),
+         f'{p["count"]} rigged R6 characters with {p["anims"]} animations each. Every character has a fitted 3D outfit and a classic version with 585 × 559 Roblox shirt and pants PNGs. The pack includes an R6 setup script.'),
         ('Are these real 3D models or just renders?',
          'Real 3D models: rigged .glb files you can open, edit and put in a game. The pictures here are rendered from them.'),
         ('Do they work in Roblox Studio?',
-         'Yes. Import the .glb with the 3D Importer and run the R6 setup script in the Command Bar: it adds the Motor6D joints and an R6 Humanoid. The shirt and pants templates also dress a standard avatar.'),
+         'Yes. Import the Studio GLB at 1 stud per unit with Merge Meshes off. Select the model and run R6-setup.lua in the Command Bar.'),
         ('Can I use them outside Roblox, in Godot, Unity, Unreal or Blender?',
          'Yes. Godot and Blender open .glb directly, Unreal Engine 5 imports glTF, and Unity reads it with a glTF importer such as glTFast. The animations come in as separate clips.'),
         ('Are they R6 or R15?',
@@ -146,12 +146,12 @@ def faq(p):
          'No, GLB (glTF 2.0). Blender can export FBX from it.'),
         ('Can I use them in a game I sell?',
          'Yes, in any personal or commercial project. Please don’t resell or redistribute the files.'),
-        ('Can I try one before buying?',
-         f'Yes. {f["name"]} is the free download on the itch.io page, with all {p["anims"]} animations. The page also has a 3D previewer of the ten main characters.'),
+        ('Which characters can I try for free?',
+         f'{f["name"]} are free on itch.io with their fitted 3D outfits. Both are included in the full pack.'),
         ('Was AI used to make them?',
-         'For the outfit textures, painted with Google Gemini in the Grug Avatar Studio. The animations are retargeted from Quaternius’s CC0 Universal Animation Library.'),
+         'The original release credited Google Gemini for outfit textures. This collection replaces the original shirt and pants maps. The animations come from Quaternius’s Universal Animation Library (CC0).'),
         ('How much is it?',
-         f'{p["price"]} on itch.io, or in the {p["bundle"]["name"]}: {p["bundle"]["line"].lower()}.'),
+         f'The full pack of {p["count"]} characters costs {p["price"]} USD on itch.io. You can download {f["name"]} free.'),
     ]
 
 
@@ -172,6 +172,7 @@ STORE_HEAD = """<!DOCTYPE html>
 <script src="/static/grug/grug.js" defer></script>
 <script src="/static/grug/menu.js" defer></script>
 <script src="/static/grug/jub.js" defer></script>
+<style>@media(max-width:720px){{.s-band-body .g-btn--lg,#free .g-btn--lg{{font-size:var(--g-fs-md);padding-inline:var(--g-s-2);white-space:normal}}#specs .s-compare td{{overflow-wrap:anywhere}}}}</style>
 </head>
 """
 
@@ -216,26 +217,23 @@ def page(p):
     n, a, f = p['count'], p['anims'], p['free']
     url = f'/packs/{p["slug"]}/'
     itch = e(p['itch'])
-    cast = ''.join(
-        f'<a class="g-item" href="{itch}" rel="noopener">'
-        + (f'<div class="g-sticker g-sticker--fun" data-g-accent="lime"><span>Free</span><b>Try me</b></div>' if c.get('free') else '')
-        + f'<div class="g-cover s-sq"><img class="s-art" src="{img(p, c["id"])}" alt="{e(alt(p, c["id"]))}" width="360" height="360" loading="lazy"></div>'
-        f'<h3 class="g-title"><b>{e(c["name"])}</b> <span class="g-by">{e(c["short"])}</span></h3></a>' for c in p['characters'])
+    demo = e(f['url'])
+    cover, sample = p['cover'], p['sample']
     def anim_card(c):
         ch = who(p, p['anim_cast'][c]); a_ = clip_slug(c)
         return (f'<div class="g-item"><div class="g-cover s-sq"><picture><source media="(prefers-reduced-motion: reduce)" srcset="{img(p, a_ + "-still")}">'
                 f'<img class="s-art" src="{img(p, a_)}" alt="{e(alt(p, a_))}" width="320" height="320" loading="lazy"></picture></div>'
                 f'<h3 class="g-title"><b>{e(anim_label(c))}</b> <span class="g-by g-mono">{e(c)}</span></h3></div>')
     moves = ''.join(f'<h3 class="g-h4 s-group">{e(t)}</h3><div class="g-grid g-grid--4">' + ''.join(anim_card(c) for c in g) + '</div>' for t, g in p['anim_groups'])
-    use = [('Roblox Studio', 'Import the .glb with the 3D Importer, then run the R6 setup script in the Command Bar. It adds the joints and an R6 Humanoid.'),
+    use = [('Roblox Studio', 'Import the Studio GLB at 1 stud per unit with Merge Meshes off. Select the model and run R6-setup.lua in the Command Bar.'),
            ('Godot', 'Drag the .glb into your project. The animations are in its AnimationPlayer.'),
            ('Blender', 'File › Import › glTF 2.0.'),
            ('Unreal Engine 5', 'Import the .glb (glTF).'),
            ('Unity', 'Use a glTF importer such as glTFast, as a Generic rig.')]
-    specs = [('Characters', f'{n}: {p["main"]} main, {p["bonus"]} bonus'), ('Animations', f'{a} in every character, inside the .glb'),
-             ('File', 'GLB (glTF 2.0), one per character'), ('Rig', 'Roblox R6: HumanoidRootPart, Torso, Head, two arms, two legs'),
+    specs = [('Characters', f'{n} including {f["name"]}, the two free samples'), ('Animations', f'{a} in every character, inside the .glb'),
+             ('File', 'GLB (glTF 2.0)'), ('Rig', 'Roblox R6: HumanoidRootPart, Torso, Head, two arms, two legs'),
              ('Joints', 'R6 Motor6D pivots: RootJoint, Neck, Shoulders, Hips'), ('Scale', '1 unit = 1 stud'),
-             ('Clothes', 'Roblox shirt and pants templates (585 x 559 PNG) for every character'), ('Roblox', 'R6 setup script for Roblox Studio'),
+             ('Clothes', 'A fitted 3D outfit and classic Roblox shirt and pants templates (585 × 559 PNG) for each character'), ('Roblox', 'R6 setup script for Roblox Studio'),
              ('Licence', 'Any personal or commercial project. Don’t resell the files.'), ('Made with', p['credit'])]
     qa = ''.join(f'<div><h3 class="g-h4">{e(q)}</h3><p>{e(ans)}</p></div>' for q, ans in faq(p))
     s = STORE_HEAD.format(title=e(p['title']), desc=e(p['desc']), url=url)
@@ -254,18 +252,18 @@ def page(p):
     <h1 class="g-shout s-name">{e(p["name"])}</h1>
     <p class="s-sub">{n} rigged blocky R6 characters · {a} animations each · GLB</p>
     <div class="s-row">
-      <a class="g-btn g-btn--ink g-btn--lg" href="{itch}" rel="noopener"><i data-g-icon="shopping_bag"></i>Get all {n} <span class="g-price">{e(p["price"])}</span></a>
-      <a class="g-btn g-btn--outline g-btn--lg" href="#free"><i data-g-icon="gift"></i>{e(f["name"])} is free</a>
+      <a class="g-btn g-btn--ink g-btn--lg" href="{demo}" rel="noopener"><i data-g-icon="gift"></i>Get 2 free R6 characters</a>
+      <a class="g-btn g-btn--outline g-btn--lg" href="{itch}" rel="noopener"><i data-g-icon="shopping_bag"></i>See all {n} · {e(p["price"])}</a>
     </div>
   </div>
 </header>
 <main>
   <div class="s-col s-top">
 
-    <div class="g-item is-wide">
-      <div class="g-cover s-line"><picture><source media="(prefers-reduced-motion: reduce)" srcset="{img(p, "lineup")}"><img class="s-art" src="{img(p, "lineup-dance")}" alt="{e(alt(p, "lineup-dance"))}" width="1200" height="360"></picture></div>
-      <p class="g-title"><b>The ten main characters</b> <span class="g-by">and {p["bonus"]} bonus ones in the pack</span></p>
-    </div>
+    <a class="g-item is-wide" id="characters" href="{itch}" rel="noopener">
+      <div class="g-cover s-line" style="aspect-ratio:{cover['width']}/{cover['height']}"><img class="s-art" src="{e(cover['src'])}" alt="{e(cover['alt'])}" width="{cover['width']}" height="{cover['height']}"></div>
+      <p class="g-title"><b>All {n} characters</b> <span class="g-by">Each comes with classic clothing and a fitted 3D outfit.</span></p>
+    </a>
 
     <div class="g-grid g-grid--4 s-facts s-gap">
       <a class="g-item" href="#characters" data-g-accent="yellow"><div class="g-cover"><div class="g-pattern" data-g-pattern="diamond"></div><span class="g-cover-icon"><i data-g-icon="people"></i></span><span class="g-cover-word">{n}</span></div><h2 class="g-title"><b>Characters</b> <span class="g-by">rigged R6</span></h2></a>
@@ -274,24 +272,19 @@ def page(p):
       <div class="g-item" data-g-accent="pink"><div class="g-cover"><div class="g-pattern" data-g-pattern="star"></div><span class="g-cover-icon"><i data-g-icon="shirt"></i></span><span class="g-cover-word">Shirts</span></div><h2 class="g-title"><b>Roblox templates</b> <span class="g-by">shirt and pants</span></h2></div>
     </div>
 
-    <section class="s-sec" id="characters">
-      <div class="s-head"><h2 class="g-h2">The characters</h2><a class="g-pill" href="{itch}" rel="noopener">See them in 3D</a></div>
-      <div class="g-grid g-grid--4">{cast}</div>
-    </section>
-
     <section class="s-sec" id="animations">
-      <div class="s-head"><h2 class="g-h2">{a} animations</h2><span class="g-small">in every character, same names</span></div>
+      <div class="s-head"><h2 class="g-h2">{a} animations</h2><span class="g-small">Previews show the original outfits.</span></div>
       {moves}
     </section>
 
     <section class="s-sec g-card s-free" id="free">
-      <img src="{img(p, f["id"])}" alt="{e(alt(p, f["id"]))}" width="360" height="360" loading="lazy">
+      <img src="{e(sample['src'])}" alt="{e(sample['alt'])}" width="{sample['width']}" height="{sample['height']}" loading="lazy">
       <div>
-        <h2 class="g-h2">{e(f["name"])} is free</h2>
-        <p class="g-lede">The same rigged .glb, all {a} animations, his shirt and pants and the setup script.</p>
+        <h2 class="g-h2">{e(f["name"])} are free</h2>
+        <p class="g-lede">{e(f["what"])}</p>
         <div class="s-row s-left">
-          <a class="g-btn g-btn--primary g-btn--lg" href="{itch}" rel="noopener"><i data-g-icon="arrow_down_to_bracket"></i>Download {e(f["name"])}</a>
-          <a class="g-btn g-btn--lg" href="{itch}" rel="noopener">Get all {n} <span class="g-price">{e(p["price"])}</span></a>
+          <a class="g-btn g-btn--primary g-btn--lg" href="{demo}" rel="noopener"><i data-g-icon="arrow_down_to_bracket"></i>Get 2 free R6 characters</a>
+          <a class="g-btn g-btn--lg" href="{itch}" rel="noopener">See all {n} · {e(p["price"])}</a>
         </div>
       </div>
     </section>
