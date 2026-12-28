@@ -76,6 +76,7 @@
       ['Accessory editor', '/ugc/#accessories', '/static/grug/menu-previews/accessory-editor.webp'],
       ['Aquarium Studio', '/aquarium-studio/', '/aquarium-studio/menu-preview.svg'],
       ['Diecast Diorama Studio', '/diecast-diorama/', '/diecast-diorama/menu-preview.webp'],
+      ['Tabletop Map Studio · WIP', '/tabletop-map-studio/', '/tabletop-map-studio/menu-preview.webp'],
       ['Miniature horse tack', '/miniature-horse-tack/', '/miniature-horse-tack/menu-preview.webp']
     ]) },
     { name: 'Legacy', icon: 'clock', accent: 'ink', links: [
