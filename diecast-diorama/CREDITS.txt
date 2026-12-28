@@ -2,7 +2,9 @@ Diecast Diorama Studio · Experimental
 
 3D models by Grug Digital (grugdigital.com)
 
-The original paper layouts, coupe and artwork are for Grug Digital. Grug Asset Studio renders of doors, fixtures, plants and terrain are used in the printable scenery.
+Surfaces and floor details from Grug Level Editor. Signage, fixtures, posters, plants and Pocket Racer from Asset Studio. Portraits and scenic pictures from GrugEasel.
+
+Artwork rendered from Grug Digital revision 99aac1e28020e70766f2f256ecc062e2522170db. Model and generator receipts are included with the source.
 
 Grug Digital brand kit v3 · Schibsted Grotesk and Fredoka
 

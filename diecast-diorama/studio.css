@@ -103,7 +103,7 @@ svg,img{max-width:100%}
 .grid-fields,.theme-grid,.piece-grid{display:grid;gap:10px}
 .grid-fields{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}
 .grid-fields.two{grid-template-columns:minmax(0,.95fr) minmax(0,1.45fr)}
-.grid-fields.signs{grid-template-columns:minmax(0,1fr) 70px}
+.grid-fields.signs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .grid-fields>*,.grid-fields .g-input,.grid-fields label,.select-wrap{display:block;min-width:0}
 .select-wrap{position:relative}
 .select-wrap i{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--g-text-2);pointer-events:none}
@@ -162,7 +162,7 @@ svg,img{max-width:100%}
 .part-name .list-image{flex-basis:74px}
 .part-name h2{font-size:19px;font-weight:760;letter-spacing:-.038em}
 .part-name p{font-size:13px;color:var(--g-muted)}
-.color-grid{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;margin:9px 0 4px}
+.color-grid{display:flex;justify-content:flex-start;gap:14px;flex-wrap:wrap;margin:9px 0 4px}
 .swatch{width:clamp(25px,2.1vw,33px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:var(--paint);border:2px solid var(--g-surface);color:var(--ink,white);box-shadow:0 0 0 1px var(--g-line-soft);padding:0}
 .swatch[aria-pressed=true]{box-shadow:0 0 0 2px var(--g-accent)}
 .swatch:hover{box-shadow:0 0 0 2px var(--g-text-2)}
@@ -414,7 +414,7 @@ svg,img{max-width:100%}
   #studio .tabbar .g-icon{display:none}
   .grid-fields,.walls{gap:6px}
   .wall-toggle{gap:4px;font-size:12px}
-  .grid-fields.signs{grid-template-columns:minmax(0,1fr) 52px}
+  .grid-fields.signs{grid-template-columns:repeat(2,minmax(0,1fr))}
   #editor .g-input{padding:6px 7px;min-height:36px}
   #editor .select-wrap .g-input{padding-right:24px}
   .select-wrap i{right:6px}
@@ -424,7 +424,7 @@ svg,img{max-width:100%}
   .turners .g-btn{padding:4px 8px}
   .link-text{font-size:12px;gap:4px}
   .info-row{flex-wrap:wrap}
-  .swatch{width:23px}
+  .swatch{width:29px}
   .color-grid{gap:3px}
   .piece-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dialog.output{width:100vw;height:100dvh;max-height:100dvh;max-width:100vw;border-radius:0;border:0}
@@ -454,4 +454,5 @@ svg,img{max-width:100%}
   #printDocument canvas{display:block;margin:0!important;padding:0!important;max-width:none!important;break-inside:avoid;break-after:page}
   #printDocument canvas:last-child{break-after:auto}
 }
+
 
