@@ -15,13 +15,8 @@
 .mc-aside,
 .mc-file,
 .mc-saved > div,
-.mc-steps li,
-.mc-dismiss,
 .mc-size,
 .mc-problems li,
-.mc-demo,
-.mc-bag span,
-.mc-folder span,
 .mc-list,
 .mc-name {
   display: flex;
@@ -305,135 +300,6 @@
 .mc-modal .mx-full {
   margin-top: 12px;
 }
-.mx-on .mc-tour {
-  width: 590px;
-  padding: 22px 24px 18px;
-}
-.mc-tour .mx-title {
-  margin-bottom: 6px;
-}
-.mx-on .mc-tour :is(p, ol) {
-  padding: 0;
-  margin: 0;
-  line-height: 1.32;
-}
-.mx-on .mc-tour .mc-intro {
-  color: var(--mut);
-  margin: 4px 0 12px;
-}
-.mc-steps {
-  counter-reset: onboard;
-  list-style: none;
-}
-.mx-on .mc-steps li {
-  border-top: 1px solid var(--line);
-  padding: 11px 0;
-  gap: 12px;
-  align-items: center;
-}
-.mc-steps li::before {
-  counter-increment: onboard;
-  content: counter(onboard);
-  align-self: flex-start;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  flex: 0 0 27px;
-  height: 27px;
-  background: var(--text);
-  color: var(--bg);
-  font-size: 15px;
-  font-weight: 760;
-}
-.mc-steps b {
-  font-size: 17px;
-  font-weight: 780;
-  line-height: 1.3;
-}
-.mx-on .mc-steps li p {
-  font-size: 15px;
-  margin: 3px 0 0;
-}
-.mc-demo {
-  margin-left: auto;
-  flex: 0 0 160px;
-  min-height: 77px;
-  background: var(--bg);
-  border: 1px solid var(--edge);
-  border-radius: 14px;
-  padding: 9px;
-  gap: 5px;
-  justify-content: center;
-  flex-direction: column;
-  line-height: 1.16;
-  font-size: 13px;
-  font-weight: 670;
-}
-.mc-demo span {
-  padding: 4px 8px;
-  border-radius: 9px;
-  gap: 3px;
-}
-.mc-demo svg {
-  width: 15px;
-  height: 15px;
-}
-.mc-bag {
-  flex-direction: row;
-}
-.mc-bag i {
-  font-style: normal;
-}
-.mc-bag span,
-.mc-select span,
-.mc-explorer span:last-child {
-  background: var(--card);
-  box-shadow: 0 1px 4px #0001;
-}
-.mc-bag span:first-child,
-.mc-select span:first-child,
-.mc-explorer span:last-child {
-  background: var(--lime);
-  color: var(--ink);
-}
-.mc-folder span + span {
-  padding-left: 12px;
-  border-left: 2px solid var(--line);
-  border-radius: 0;
-  font-weight: 550;
-}
-.mc-explorer {
-  gap: 1px;
-  align-items: flex-start;
-}
-.mc-explorer span {
-  font-size: 12px;
-}
-.mc-explorer span:first-child {
-  opacity: 0.78;
-}
-.mc-explorer span:last-child {
-  margin-left: 10px;
-}
-.mx-on .mc-tour .mc-small {
-  font-size: 13px;
-  color: var(--mut);
-  margin-top: 6px;
-}
-.mc-dismiss {
-  position: sticky;
-  bottom: -18px;
-  box-shadow: 0 12px 0 var(--card);
-  justify-content: space-between;
-  background: var(--card);
-  padding-top: 16px;
-}
-.mc-dismiss .btn {
-  min-width: 50%;
-}
-.mc-dismiss .mx-link {
-  min-height: 40px;
-}
 @container (max-width:980px) {
   .mx-on .mc-checkout {
     padding: 16px;
@@ -492,60 +358,6 @@
   .mx-on .mc-active .lic {
     order: 2;
   }
-  .mx-on .mc-tour {
-    padding: 18px 16px;
-  }
-  .mx-on .mc-tour .mx-title h2 {
-    font-size: 23px;
-  }
-  .mx-on .mc-steps li {
-    gap: 8px;
-    padding: 9px 0;
-  }
-  .mc-steps li::before {
-    flex: 0 0 22px;
-    height: 22px;
-    font-size: 13px;
-  }
-  .mc-steps b {
-    font-size: 15px;
-  }
-  .mx-on .mc-steps li p {
-    font-size: 13.5px;
-  }
-  .mc-demo {
-    flex-basis: 110px;
-    min-height: 62px;
-    padding: 6px 4px;
-    font-size: 11px;
-    gap: 3px;
-  }
-  .mc-demo span {
-    padding: 4px;
-  }
-  .mc-demo svg {
-    width: 11px;
-    height: 11px;
-  }
-  .mc-explorer span {
-    font-size: 10.5px;
-  }
-  .mc-explorer span:last-child {
-    margin-left: 3px;
-  }
-  .mx-on .mc-tour .mc-small {
-    font-size: 12px;
-  }
-  .mx-on .mc-tour .mc-intro {
-    font-size: 14px;
-    margin-bottom: 6px;
-  }
-  .mc-dismiss {
-    padding: 10px 0;
-  }
-  .mc-dismiss .mx-link {
-    font-size: 14px;
-  }
 }
 @container (max-width:365px) {
   .mx-on .mc-tools .btn {
@@ -554,20 +366,6 @@
   }
   .mx-on .mc-checkout {
     padding: 14px;
-  }
-  .mx-on .mc-steps li {
-    display: grid;
-    grid-template-columns: 22px 1fr;
-  }
-  .mc-steps .mc-demo {
-    grid-column: 2;
-    width: 100%;
-    flex-direction: row;
-    flex-wrap: wrap;
-    min-height: 40px;
-  }
-  .mc-dismiss .mx-link {
-    font-size: 12px;
   }
   .mc-modal .mc-saved .mx-link {
     font-size: 12px;
@@ -591,5 +389,989 @@
     position: sticky;
     bottom: 0;
     background: var(--card);
+  }
+}
+/* The guide is a modal with a stationary footer. Only its illustrated page scrolls. */
+.mx-on .mx-dialog.mc-tour[open] {
+  width: 522px;
+  padding: 21px 23px 10px;
+  border-radius: 26px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.mc-tour .mx-title h2 {
+  font-size: 25px;
+}
+.mc-tour :is(.mx-title, .mg-track, .mc-dismiss) {
+  flex: none;
+}
+.mg-track,
+.mg-marks,
+.mg-nav,
+.mg-exit,
+.mg-replay {
+  display: flex;
+  align-items: center;
+}
+.mc-tour button {
+  touch-action: manipulation;
+}
+.mg-track {
+  gap: 14px;
+  margin: 6px 0 10px;
+}
+.mg-index {
+  font-size: 14px;
+  font-weight: 690;
+  white-space: nowrap;
+}
+.mg-marks {
+  flex: 1;
+  gap: 4px;
+}
+.mg-marks button,
+.mg-replay {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  padding: 0;
+  border-radius: 10px;
+}
+.mg-marks button {
+  height: 36px;
+  flex: 1;
+  min-width: 0;
+}
+.mg-marks button:before {
+  content: '';
+  display: block;
+  height: 6px;
+  background: var(--line);
+  border-radius: 8px;
+}
+.mg-marks button.mg-past:before {
+  background: var(--lime);
+}
+.mg-marks button[aria-current]:before {
+  background: var(--text);
+}
+.mg-replay {
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+}
+.mg-replay svg {
+  width: 18px;
+  height: 18px;
+}
+@media (hover: hover) {
+  .mg-marks button:hover:before {
+    background: var(--deep);
+  }
+  .mg-replay:hover {
+    background: var(--bg);
+  }
+}
+.mc-tour .mc-steps {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+  scrollbar-width: thin;
+}
+.mg-copy {
+  min-height: 167px;
+  padding: 17px 1px 7px;
+}
+.mc-tour .mg-copy h3 {
+  font-size: 25px;
+  line-height: 1.08;
+  font-weight: 805;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+.mx-on .mc-tour .mg-copy p {
+  font-size: 16px;
+  line-height: 1.38;
+  margin: 9px 0 0;
+}
+.mx-on .mc-tour .mg-copy .mg-note {
+  font-size: 14px;
+  color: var(--mut);
+  line-height: 1.34;
+}
+.mc-tour .mg-copy .mg-sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.mg-nav {
+  gap: 12px;
+  padding: 11px 0 2px;
+}
+.mg-nav .btn {
+  flex: 1;
+  gap: 9px;
+  min-height: 46px;
+  justify-content: center;
+}
+.mg-nav .btn svg {
+  width: 15px;
+  height: 15px;
+}
+.mg-nav .btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.mg-exit {
+  justify-content: space-between;
+  gap: 6px;
+}
+.mg-exit .mx-link {
+  min-height: 40px;
+  font-size: 14px;
+  padding: 0 2px;
+}
+.mg-exit .mx-link:last-child {
+  margin-left: auto;
+}
+.mc-tour .mc-error:not([hidden]) {
+  padding: 4px 0;
+}
+.mc-demo {
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 24/13;
+  overflow: hidden;
+  border-radius: 18px;
+  isolation: isolate;
+  pointer-events: none;
+  user-select: none;
+}
+.mg-scene {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  font-size: 4.16667cqw;
+  color: #1f1a17;
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  --paper: #fff;
+  --shade: #efefee;
+  --acid: var(--lime);
+  --border: #1f1a1726;
+}
+.mg-scene * {
+  box-sizing: border-box;
+}
+.mg-scene b {
+  font-weight: 760;
+}
+.mg-white {
+  background: var(--paper);
+  border-radius: 0.94em;
+  box-shadow:
+    0 0.15em 0.25em #1f1a1708,
+    0 0.5em 1em #1f1a1714;
+}
+.mg-model {
+  display: block;
+  aspect-ratio: 4/3;
+  background-image: url('./guide-models.webp');
+  background-size: 200% 200%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0.26em 0.17em #201b1725);
+}
+.mg-chest {
+  background-position: 0 0;
+}
+.mg-toad {
+  background-position: 100% 0;
+}
+.mg-potion {
+  background-position: 0 100%;
+}
+.mg-plate {
+  background-position: 100% 100%;
+}
+.mg-scene svg:not(.mg-pointer) {
+  height: 1.05em;
+  width: 1.05em;
+  display: inline-block;
+  vertical-align: middle;
+}
+.mg-scene .mg-pointer {
+  position: absolute;
+  width: 1.46em;
+  height: 1.75em;
+  z-index: 2;
+  filter: drop-shadow(0 0.14em 0.12em #1c130f46);
+  transform-origin: 10% 7%;
+}
+.mg-pick {
+  background: #c7e2f0;
+}
+.mg-asset {
+  position: absolute;
+  left: 2.15em;
+  top: 0.86em;
+  width: 12em;
+  height: 11.25em;
+  padding: 0.55em;
+}
+.mg-photo {
+  background: #ef6237;
+  border-radius: 0.63em;
+  display: grid;
+  place-items: center;
+}
+.mg-chest {
+  width: 8.4em;
+}
+.mg-label {
+  font-size: 0.92em;
+  margin: 0.53em 0 0.48em;
+  font-weight: 750;
+  text-align: center;
+}
+.mg-add,
+.mg-bag,
+.mg-save,
+.mg-options,
+.mg-options b,
+.mg-options span,
+.mg-workspace,
+.mg-menu span,
+.mg-key,
+.mg-total,
+.mg-file {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.36em;
+  border-radius: 4em;
+}
+.mg-add {
+  height: 2em;
+  background: var(--acid);
+  font-size: 0.92em;
+  font-weight: 750;
+  display: grid;
+  justify-items: center;
+}
+.mg-add > span {
+  grid-area: 1/1;
+}
+.mg-add span:first-child,
+.mg-bag i:first-child {
+  opacity: 0;
+}
+.mg-bag {
+  position: absolute;
+  right: 2.96em;
+  top: 2.03em;
+  min-width: 5.3em;
+  height: 2.8em;
+  box-shadow: 0 0.4em 0.9em #1928281c;
+}
+.mg-bag b {
+  display: grid;
+}
+.mg-bag i {
+  grid-area: 1/1;
+  font-style: normal;
+}
+.mg-stack {
+  position: absolute;
+  inset: 0;
+}
+.mg-stack .mg-toad {
+  position: absolute;
+  width: 6.4em;
+  top: 5.96em;
+  right: 3.4em;
+}
+.mg-stack .mg-potion {
+  position: absolute;
+  width: 3.7em;
+  top: 8.29em;
+  right: 0.62em;
+}
+.mg-pick .mg-pointer {
+  left: 19.2em;
+  top: 4em;
+}
+.mg-buy {
+  background: #dfefa9;
+}
+.mg-checkout {
+  width: 19.4em;
+  position: absolute;
+  left: 2.3em;
+  top: 0.9em;
+  height: 11.2em;
+  padding: 0.94em;
+}
+.mg-checkout > b {
+  font-size: 0.98em;
+  letter-spacing: -0.04em;
+}
+.mg-checkout > span {
+  font-size: 0.78em;
+  position: absolute;
+  top: 1.4em;
+  right: 1.23em;
+  color: #625c55;
+}
+.mg-options {
+  background: var(--shade);
+  height: 2.63em;
+  margin-top: 0.72em;
+  padding: 0.22em;
+  gap: 0.14em;
+  border-radius: 0.84em;
+}
+.mg-options :is(b, span) {
+  flex: 1;
+  font-size: 0.8em;
+  height: 100%;
+  border-radius: 0.83em;
+}
+.mg-options b {
+  color: white;
+  background: #201b18;
+}
+.mg-sizes {
+  display: flex;
+  align-items: center;
+  gap: 0.46em;
+  font-size: 0.8em;
+  height: 3.12em;
+}
+.mg-sizes i {
+  height: 1.16em;
+  width: 1.16em;
+  border: 0.1em solid #7e7975;
+  border-radius: 0.24em;
+}
+.mg-sizes span {
+  margin-left: auto;
+}
+.mg-sizes b {
+  background: var(--shade);
+  padding: 0.29em 0.9em;
+  border-radius: 0.42em;
+}
+.mg-save {
+  font-size: 0.91em;
+  height: 2.46em;
+  font-weight: 750;
+  background: var(--acid);
+}
+.mg-buy .mg-pointer {
+  left: 15.6em;
+  top: 10.12em;
+}
+.mg-downloads {
+  background: #fad4bb;
+}
+.mg-browser {
+  position: absolute;
+  left: 1.55em;
+  top: 1.25em;
+  width: 20.4em;
+  height: 10.55em;
+}
+.mg-chrome {
+  display: flex;
+  height: 2.65em;
+  align-items: center;
+  gap: 0.32em;
+  padding: 0 0.83em;
+  background: #f8f8f6;
+  border-radius: 0.94em 0.94em 0 0;
+  border-bottom: 1px solid var(--border);
+}
+.mg-chrome i {
+  height: 0.47em;
+  width: 0.47em;
+  border-radius: 50%;
+  background: #cfc9bf;
+}
+.mg-chrome b {
+  flex: 1;
+  text-align: center;
+  line-height: 2.25;
+  font-size: 0.68em;
+  border-radius: 50px;
+  background: var(--shade);
+  margin: 0 0.5em;
+  font-weight: 590;
+  letter-spacing: 0;
+  color: #625c55;
+}
+.mg-chrome span {
+  display: grid;
+  place-items: center;
+  width: 1.82em;
+  height: 1.82em;
+  border-radius: 50%;
+  background: var(--acid);
+}
+.mg-browser .mg-result {
+  position: absolute;
+  top: 4.18em;
+  left: 1.06em;
+  font-size: 0.93em;
+  font-weight: 770;
+}
+.mc-tour .mg-browser > p {
+  position: absolute;
+  top: 7em;
+  left: 1.34em;
+  font-size: 0.74em;
+  color: #625c55;
+  margin: 0;
+}
+.mg-browser .mg-plate {
+  position: absolute;
+  width: 5.65em;
+  left: 0.44em;
+  bottom: 0.06em;
+}
+.mg-bubble {
+  position: absolute;
+  right: -0.94em;
+  top: 3em;
+  width: 14.62em;
+  border: 0.08em solid var(--border);
+  padding: 0.84em 0.92em;
+  box-shadow: 0 0.46em 1.6em #26131324;
+}
+.mg-bubble > b {
+  display: block;
+  font-size: 0.94em;
+  padding-bottom: 0.53em;
+  border-bottom: 1px solid var(--border);
+}
+.mg-bubble > div {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  margin-top: 0.58em;
+}
+.mg-file {
+  background: #dfeef9;
+  color: #164870;
+  border-radius: 0.42em;
+  width: 1.86em;
+  height: 1.86em;
+}
+.mg-bubble > div > b {
+  font-size: 0.84em;
+  white-space: nowrap;
+}
+.mg-bubble > div > b b {
+  color: #287019;
+}
+.mg-bubble > span {
+  display: block;
+  font-size: 0.77em;
+  margin-left: 3.12em;
+  color: #2a6517;
+}
+.mg-downloads .mg-pointer {
+  left: 19.5em;
+  top: 9.01em;
+}
+.mg-insert {
+  background-color: #d9d0fa;
+}
+.mg-studio {
+  position: absolute;
+  left: 2.62em;
+  top: 1.5em;
+  width: 15.56em;
+  height: 9.95em;
+  padding: 0.96em;
+}
+.mg-studio > b {
+  display: block;
+  padding-bottom: 0.63em;
+  border-bottom: 1px solid var(--border);
+}
+.mg-workspace {
+  justify-content: flex-start;
+  background: #dbeafe;
+  border-radius: 0.41em;
+  padding: 0.52em;
+  margin: 0.52em 0;
+  font-size: 0.94em;
+}
+.mg-workspace svg {
+  color: #244e76;
+}
+.mg-tree {
+  background: #e8e8e7;
+  margin: 1em 0 0 2.54em;
+  border-radius: 4em;
+  height: 0.54em;
+  width: 7em;
+}
+.mg-tree + .mg-tree {
+  width: 5em;
+}
+.mg-menu {
+  position: absolute;
+  left: 6.82em;
+  top: 5.77em;
+  padding: 0.42em;
+  box-shadow: 0 0.4em 1em #26192d32;
+  border: 1px solid var(--border);
+  border-radius: 0.75em;
+}
+.mg-menu span {
+  white-space: nowrap;
+  font-size: 0.94em;
+  border-radius: 0.48em;
+  background: var(--acid);
+  padding: 0.72em 0.96em;
+  font-weight: 730;
+}
+.mg-insert .mg-pointer {
+  left: 18.15em;
+  top: 9.1em;
+}
+.mg-done {
+  background: linear-gradient(#c9e7fa, #e2f4ff 51%, #dbebcd 51%);
+}
+.mg-floor {
+  position: absolute;
+  inset: 51% -30% -60%;
+  transform: perspective(7em) rotateX(52deg);
+  transform-origin: 50% 0;
+  background-image:
+    linear-gradient(90deg, #27542c1a 1px, transparent 1px),
+    linear-gradient(#27542c1a 1px, transparent 1px);
+  background-size: 2em 1.4em;
+}
+.mg-done .mg-plate {
+  position: absolute;
+  width: 19.7em;
+  left: 2.15em;
+  top: -0.95em;
+}
+.mg-key {
+  position: absolute;
+  right: 1.1em;
+  top: 1.01em;
+  width: 2.36em;
+  height: 2.3em;
+  border-radius: 0.62em;
+  border-bottom: 0.19em solid var(--border);
+  font-weight: 800;
+}
+.mg-total {
+  position: absolute;
+  left: 1.13em;
+  bottom: 1.07em;
+  padding: 0.59em 0.86em;
+  font-size: 0.88em;
+}
+.mg-scene small {
+  position: absolute;
+  right: 0.8em;
+  bottom: 0.56em;
+  font-size: 0.59em;
+  letter-spacing: 0.025em;
+  color: #463f39;
+  font-weight: 590;
+  line-height: 1.2;
+  background: #ffffffcc;
+  padding: 0.22em 0.55em;
+  border-radius: 2em;
+}
+/* One short pass per step. Reduced motion uses the same final frame. */
+@media (prefers-reduced-motion: no-preference) {
+  .mg-scene {
+    animation: mg-open 0.24s ease-out both;
+  }
+  .mg-pick .mg-pointer {
+    animation: mg-add-tap 3.25s ease-in-out both;
+  }
+  .mg-add {
+    animation:
+      mg-press 0.37s 0.82s ease-out,
+      mg-lime 0.38s 0.89s both;
+  }
+  .mg-add > span:first-child {
+    animation: mg-hide 0.14s 0.9s both;
+  }
+  .mg-add > span:last-child {
+    animation: mg-show 0.18s 0.96s both;
+  }
+  .mg-bag i:first-child {
+    animation: mg-hide 0.14s 1.12s both;
+  }
+  .mg-bag i:last-child {
+    animation: mg-show 0.14s 1.18s both;
+  }
+  .mg-bag {
+    animation:
+      mg-bump 0.46s 1.14s ease-out,
+      mg-press 0.35s 2.75s;
+  }
+  .mg-buy .mg-pointer {
+    animation: mg-buy-tap 3s ease-in-out both;
+  }
+  .mg-buy .mg-options b {
+    animation: mg-select 0.3s 0.87s both;
+  }
+  .mg-buy .mg-save {
+    animation:
+      mg-press 0.35s 2.26s,
+      mg-bump 0.38s 2.62s;
+  }
+  .mg-downloads .mg-pointer {
+    animation: mg-file-tap 3.1s ease-in-out both;
+  }
+  .mg-chrome span {
+    animation: mg-press 0.38s 0.91s;
+  }
+  .mg-downloads .mg-bubble {
+    animation: mg-pop 0.34s 0.97s both;
+  }
+  .mg-downloads .mg-bubble > span {
+    animation: mg-show 0.2s 1.44s both;
+  }
+  .mg-insert .mg-pointer {
+    animation: mg-menu-tap 3.15s ease-in-out both;
+  }
+  .mg-insert .mg-menu {
+    animation: mg-pop 0.3s 1.05s both;
+  }
+  .mg-insert .mg-menu span {
+    animation:
+      mg-lime 0.26s 1.99s both,
+      mg-press 0.29s 2.47s;
+  }
+  .mg-done .mg-key {
+    animation: mg-press 0.4s 0.44s;
+  }
+  .mg-done .mg-plate {
+    animation: mg-frame 0.84s 0.5s cubic-bezier(0.25, 0.9, 0.35, 1) both;
+  }
+  .mg-done .mg-total {
+    animation: mg-pop 0.34s 1.19s both;
+  }
+}
+@keyframes mg-open {
+  from {
+    opacity: 0;
+    transform: translateY(0.32em);
+  }
+}
+@keyframes mg-hide {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes mg-show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes mg-lime {
+  from {
+    background: #ededed;
+  }
+  to {
+    background: var(--acid);
+  }
+}
+@keyframes mg-select {
+  from {
+    background: transparent;
+    color: #1f1a17;
+  }
+  to {
+    background: #1f1a17;
+    color: white;
+  }
+}
+@keyframes mg-press {
+  50% {
+    transform: scale(0.92);
+  }
+}
+@keyframes mg-bump {
+  45% {
+    transform: scale(1.055);
+  }
+}
+@keyframes mg-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5em) scale(0.94);
+  }
+}
+@keyframes mg-frame {
+  from {
+    transform: scale(0.5) translateY(2.1em);
+  }
+}
+@keyframes mg-add-tap {
+  0% {
+    transform: translate(-4.7em, 7.2em);
+  }
+  24%,
+  36%,
+  48% {
+    transform: translate(-9.3em, 6.2em);
+  }
+  29% {
+    transform: translate(-9.3em, 6.2em) scale(0.76);
+  }
+  80%,
+  100% {
+    transform: none;
+  }
+  88% {
+    transform: scale(0.77);
+  }
+}
+@keyframes mg-buy-tap {
+  0% {
+    transform: translate(-1em, -2.1em);
+  }
+  25%,
+  38%,
+  47% {
+    transform: translate(-6.32em, -5.65em);
+  }
+  30% {
+    transform: translate(-6.32em, -5.65em) scale(0.77);
+  }
+  71%,
+  90%,
+  100% {
+    transform: none;
+  }
+  81% {
+    transform: scale(0.77);
+  }
+}
+@keyframes mg-file-tap {
+  0% {
+    transform: translate(-5em, -1em);
+  }
+  28%,
+  40%,
+  50% {
+    transform: translate(0.84em, -6.24em);
+  }
+  33% {
+    transform: translate(0.84em, -6.24em) scale(0.77);
+  }
+  91%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes mg-menu-tap {
+  0% {
+    transform: translate(-9em, -0.8em);
+  }
+  25%,
+  38%,
+  47% {
+    transform: translate(-8.4em, -3.86em);
+  }
+  33% {
+    transform: translate(-8.4em, -3.86em) scale(0.77);
+  }
+  71%,
+  93%,
+  100% {
+    transform: none;
+  }
+  81% {
+    transform: scale(0.77);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-tour .mg-replay {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .mx-on .mx-dialog.mc-tour[open] {
+    padding: 15px 16px 7px;
+    border-radius: 22px;
+  }
+  .mc-tour .mx-title h2 {
+    font-size: clamp(18px, 5.5vw, 23px);
+  }
+  .mg-track {
+    margin: 2px 0 8px;
+    gap: 9px;
+  }
+  .mg-index {
+    font-size: 13px;
+  }
+  .mg-copy {
+    padding-top: 15px;
+    min-height: 182px;
+  }
+  .mx-on .mc-tour .mg-copy p {
+    font-size: 15px;
+  }
+  .mx-on .mc-tour .mg-copy .mg-note {
+    font-size: 13px;
+  }
+  .mc-tour .mg-copy h3 {
+    font-size: 22px;
+  }
+  .mg-exit .mx-link {
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px), (max-height: 670px) {
+  .mx-on .mx-dialog.mc-tour[open] {
+    padding: 12px 13px 6px;
+  }
+  .mg-track {
+    margin: 0 0 4px;
+  }
+  .mg-copy {
+    min-height: 158px;
+    padding: 10px 1px 2px;
+  }
+  .mc-tour .mg-copy h3 {
+    font-size: 20px;
+  }
+  .mx-on .mc-tour .mg-copy p {
+    font-size: 14px;
+    margin-top: 6px;
+  }
+  .mx-on .mc-tour .mg-copy .mg-note {
+    font-size: 12.5px;
+  }
+  .mg-nav {
+    padding: 8px 0 0;
+  }
+  .mg-nav .btn {
+    min-height: 42px;
+  }
+  .mg-exit .mx-link {
+    font-size: 12.5px;
+  }
+}
+@media (min-width: 521px) and (min-height: 536px) and (max-height: 670px) {
+  .mc-tour .mc-demo {
+    max-width: clamp(300px, calc((100dvh - 396px) * 1.846), 100%);
+    margin: 0 auto;
+  }
+}
+@media (max-height: 525px) and (max-width: 459px) {
+  .mx-on .mx-dialog.mc-tour[open] {
+    max-height: calc(100dvh - 10px);
+    padding-top: 7px;
+  }
+  .mc-tour .mc-demo {
+    max-width: clamp(220px, calc((100dvh - 350px) * 1.846), 100%);
+    margin: 0 auto;
+  }
+  .mg-track {
+    margin: -3px 0 3px;
+  }
+  .mg-marks button,
+  .mg-replay {
+    height: 30px;
+  }
+  .mg-nav {
+    padding-top: 5px;
+  }
+  .mg-exit .mx-link {
+    min-height: 34px;
+  }
+}
+@media (max-height: 535px) and (min-width: 460px) {
+  .mx-on .mx-dialog.mc-tour[open] {
+    width: 750px;
+    padding: 8px 14px 6px;
+  }
+  .mc-tour .mx-title h2 {
+    font-size: 20px;
+  }
+  .mc-tour .mc-steps {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    grid-template-rows: minmax(174px, auto);
+    gap: 15px;
+    align-items: center;
+  }
+  .mg-copy {
+    min-height: 0;
+    padding: 3px 0 5px;
+  }
+  .mc-tour .mg-copy h3 {
+    font-size: 18px;
+  }
+  .mx-on .mc-tour .mg-copy p {
+    font-size: 13.5px;
+    line-height: 1.25;
+  }
+  .mc-dismiss {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 6px;
+  }
+  .mg-nav {
+    padding: 0;
+    gap: 6px;
+    flex: 1;
+  }
+  .mg-exit {
+    flex: 0 0 236px;
+    gap: 14px;
+  }
+  .mg-nav .btn {
+    padding: 0 10px;
+    font-size: 14px;
+    gap: 5px;
+  }
+}
+@media (max-height: 355px) {
+  .mx-on .mx-dialog.mc-tour[open] {
+    max-height: calc(100dvh - 12px);
+  }
+  .mg-track {
+    margin: -4px 0 0;
+  }
+  .mc-tour .mg-marks button {
+    height: 30px;
+  }
+  .mc-tour .mg-copy h3 {
+    font-size: 17px;
+  }
+  .mx-on .mc-tour .mg-copy p {
+    font-size: 13px;
+    line-height: 1.23;
   }
 }
