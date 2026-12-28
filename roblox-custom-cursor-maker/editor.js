@@ -143,158 +143,229 @@ function mapPixels(pixels,n,mode){
 }
 
 
-// presets.js
-// Each starter is drawn on demand into editable RGBA cells, using the same project format as a fresh drawing.
-const STARTERS=['Sprout','Heart','Blade','Ghost','Sight','Classic'];
 const PALETTES=[
     ['1F1A17','5F5B55','B6B3AE','FFFFFF','FF8FC2','EF5023','FFC833','9BE338','2C7D46','4FD8C4','8AA8FF','2F4BE0','6C00FF','B48CFF','E0669E','A43F70'],
     ['171328','3D3150','917B9F','FFF1E8','F68CAE','C74672','F69D65','FFDA86','73D6A3','3DA59B','83DDF1','4775CD','6A47AA','C691EC','F3C4DA','FFF9F5']
 ];
-function starter(name){
-    if(name==='Blank')return newProject();
-    const n=32,p=newProject(n);p.example=true;
-    const ink=0x1F1A17FF,white=0xFFFFFFFF,lime=0x9BE338FF,gold=0xFFC833FF;
-    const palettes=[
-        [lime,0x6FB31CFF,0x466E07FF,0xE3F8C8FF],
-        [0x4FD8C4FF,0x25A893FF,0x0A7065FF,0xBEFFF5FF],
-        [gold,0xED931FFF,0xB45123FF,0xFFF1B2FF]
-    ];
-    const hs={Sprout:[2,2],Classic:[3,2],Heart:[15,27],Blade:[3,2],Sight:[15,15],Ghost:[14,3]}[name];
-    [p.x,p.y]=hs;
-    function draw(which,t){
-        let pixels=new Uint32Array(n*n);
-        const [main,low,deep,shine]=palettes[which];
-        const pressed=which===2,over=which===1;
-        const dot=(x,y,c)=>{if(x>=0&&x<n&&y>=0&&y<n)pixels[x+y*n]=c;};
-        const line=(x,y,u,v,c)=>drawLine(x,y,u,v,(a,b)=>dot(a,b,c));
-        function rect(x,y,w,h,c){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)dot(i,j,c);}
-        function poly(points,c){
-            const m=points.length;
-            for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-                let hit=false;
-                for(let i=0,j=m-1;i<m;j=i++){
-                    const [a,b]=points[i],[u,v]=points[j];
-                    if((b>y)!==(v>y)&&x<(u-a)*(y-b)/(v-b)+a)hit=!hit;
-                }
-                if(hit)dot(x,y,c);
-            }
-            points.forEach(([x,y],i)=>line(x,y,...points[(i+1)%m],c));
+// Kenney, Cursor Pixel Pack 1.0 (CC0 1.0). Source: https://opengameart.org/content/cursor-pixel-pack
+// Every nonempty 16 x 16 tile, packed in row-major order straight from the supplied tilemap_packed.png.
+// Atlas positions count from zero, 20 cells across. Click points are local grid coordinates.
+// Each byte is four 2-bit RGBA palette indices, most significant first. No resampling or external requests.
+// PNG SHA-256 561dbab68618763267fd53b3dde0485439adc3022e846ce9ef3720e56bf660fb
+const CURSOR_CELLS = [
+    [168,"Classic","Pointers","lime",1,0,"arrow default mouse normal cursor pointer diagonal states hover press","FUAAAFVQAABaVAAAWpUAAFqlQABaqVAAWqpUAFqqlQBaqqVAWqqpQFqqVUBaqpUAWlqUAFVWlAAVVVQAAAVQAA=="],
+    [26,"Arrow","Pointers","lime",1,0,"small mouse classic cursor diagonal","FUAAAFVQAABaVAAAWpUAAFqlQABaqVAAWqpUAFqqlABaqVQAWmpQAFlqUABVWlAAFVVQAAAVQAAAAAAAAAAAAA=="],
+    [27,"Pointer","Pointers","lime",3,1,"small mouse arrow","AAAAAAFUAAAFVQAABaVAAAWpUAAFqlQABaqVAAWqpUAFqqlABaqpQAWpVUAFpVUABVUAAAFUAAAAAAAAAAAAAA=="],
+    [28,"Big pointer","Pointers","lime",2,0,"large arrow mouse","BVAAABVUAAAWlQAAFqVAABapUAAWqlQAFqqVABaqpUAWqqlQFqqqUBaqqlAWqVVQFqVVQBaVAAAVVAAABVAAAA=="],
+    [202,"Shaded tip","Pointers","lime",3,1,"small pointer shadow arrow","AAAAAAFUAAAFVQAABeVAAAXpUAAF+lQABfqVAAX+pUAF/qlABf+pQAX9VUAF9VUABVUAAAFUAAAAAAAAAAAAAA=="],
+    [203,"Shaded arrow","Pointers","lime",2,0,"large pointer shadow","BVAAABVUAAAXlQAAF6VAABfpUAAX6lQAF/qVABf6pUAX/qlQF/6qUBf/qlAX/VVQF/VVQBfVAAAVVAAABVAAAA=="],
+    [86,"Dart","Pointers","lime",1,0,"droplet arrow","FUAAAFVUAABaVUAAWqVUAFaqVUAWqqVUFaqqVQWqqqUFavqlAWr/pQFav6UAWr+lAFaqpQAWqpUAFVVUAAVVUA=="],
+    [87,"Shaded dart","Pointers","lime",1,0,"droplet arrow shadow","FUAAAFVUAABeVUAAW6VUAFfqVUAX+qVUFf6qVQX/qqUFfvqlAX7/pQFfv6UAX7+lAFfq5QAX/9UAFVVUAAVVUA=="],
+    [46,"Fine arrow","Pointers","lime",0,0,"slim mouse","VVVQAFVVVABaqpQAWqqUAFqlVABaqVAAWmpUAFpalQBaVqVAVVWpQBVFZUAAAVUAAABUAAAAAAAAAAAAAAAAAA=="],
+    [47,"Long arrow","Pointers","lime",0,0,"mouse","VVVVAFVVVUBaqqlAWqqpQFqlVUBaqVUAWmpUAFpalQBaVqVAWlWpUFpValBVUVpQFUBVUAAAFUAAAAAAAAAAAA=="],
+    [48,"Short arrow","Pointers","lime",0,0,"mouse","VVVVAFVVVQBaqqUAWqqVAFqqVABaqVAAWqpUAFqalQBaVqVAWVWpQFVFaUAVAVVAAABVAAAAAAAAAAAAAAAAAA=="],
+    [49,"Bold arrow","Pointers","lime",0,0,"thick mouse","VVVUAFVVVQBaqqUAWqqlAFqqlQBaqlQAWqqVAFqqpUBamqlQWlaqUFVVqlAVRWpQAAFVUAAAVUAAAAAAAAAAAA=="],
+    [88,"Heavy arrow","Pointers","lime",1,0,"large mouse","FVVVAFVVVUBaqqlAWqqpQFqqpUBaqpUAWqqlQFqqqVBaqqpUWpqqlVpWqqVVVaqlFUVqlQABWlQAAFVQAAAVQA=="],
+    [89,"Stub arrow","Pointers","lime",1,0,"small mouse","FVVQAFVVVABaqpQAWqqUAFqqVABaqpUAWqqlQFqqqUBaaqlAVVqpQBVWpUAAFVUAAAVUAAAAAAAAAAAAAAAAAA=="],
+    [66,"Corner","Pointers","lime",0,0,"angle line","VVVAAFVVUABaqlAAWqpQAFpVUABaVUAAWlAAAFpQAABVUAAAFUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="],
+    [67,"Bold corner","Pointers","lime",0,0,"angle line","VVVUAFVVVQBaqqUAWqqlAFpVVQBaVVQAWlAAAFpQAABaUAAAWlAAAFVQAAAVQAAAAAAAAAAAAAAAAAAAAAAAAA=="],
+    [68,"Target tip","Pointers","lime",0,0,"aim angle","VVVAAFVVUABaqlAAWqpQAFpVUABaWlQAWmqUAFpqlABVWlQAFVVQAAAVQAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="],
+    [69,"Box tip","Pointers","lime",0,0,"dot angle","VVVUAFVVVQBaqqUAWqqlAFpVVQBaWlQAWmqUAFpqlABaWlQAWlVQAFVVQAAVQAAAAAAAAAAAAAAAAAAAAAAAAA=="],
+    [200,"Dot","Pointers","lime",7,7,"point circle aim targeting","AAAAAAAAAAAAAAAAAAAAAAAFUAAAFVQAAFaVAABapQAAWqUAAFaVAAAVVAAABVAAAAAAAAAAAAAAAAAAAAAAAA=="],
+    [201,"Tiny dot","Pointers","lime",7,7,"point circle aim crosshair","AAAAAAAAAAAAAAAAAAAAAAAAAAAABVAAABVUAAAWlAAAFpQAABVUAAAFUAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="],
+    [137,"Link hand","Hands","pink",5,0,"pointer finger click select","AFUAAAFVQAABaUAAAWlUAAFpVVAVaaVUVWqqlVpqqqVaqqqlVqqqpRWqqqUFaqqVAWqqlAFaqlQAVVVQABVVQA=="],
+    [138,"Open hand","Hands","pink",8,1,"palm grab pan drag","AAFUAABVVVABVaVUAWmmlAFpppQVaaaUVWqqlVpqqqVaqqqlVqqqpRWqqqUFaqqVAWqqlAFaqlQAVVVQABVVQA=="],
+    [139,"Grab","Hands","pink",8,8,"grip closed hand holding fist drag","AAAAAAAAAAAAAAAAAFVVUAFVVVQFaaaUFWqqlRaqqqUWqqqlFqqqpRWqqqUFaqqVAWqqlAFaqlQAVVVQABVVQA=="],
+    [134,"Tap","Hands","pink",4,1,"finger click pointer link","AAAAAAFUAAAFVQAABaUAAAWlVUAFqVVQBaqqVAVqqpQVaqqUFqqqlBaqqpQVaqqUBVqqlABWqlQAFVVQAAVVQA=="],
+    [135,"Palm","Hands","pink",7,1,"open pan drag","AAVQAAFVVUAFVpVQBaaaUAWmmlQFqaaUBaqqlBVqqpVVaqqlWqqqpVqqqqVVqqqlFVqqlQFWqlQAFVVQAAVVQA=="],
+    [136,"Fist","Hands","pink",8,8,"grip closed hold grab","AAAAAAAAAAAAVVVAAVVVUAVmmlQFqqqUBaqqlBVqqpUWqqqlFqqqpRaqqqUVqqqlBVqqlQFWqlQAFVVQAAVVQA=="],
+    [154,"Small tap","Hands","pink",5,2,"finger click","AAAAAAAAAAAAVQAAAVVAAAFpQAABaVUAAWpVQAFaqVAFWqpQBaqqUAWqqlAFWqpQAVapUAAVVUAABVUAAAAAAA=="],
+    [155,"Small palm","Hands","pink",7,2,"open pan","AAAAAAAFUAABVVVABVaVUAWmmlAFpppUBWqqlBVqqpQWqqqUFqqqlBWqqpQFaqqUAVqqVABVVVAAFVVAAAAAAA=="],
+    [156,"Small fist","Hands","pink",8,8,"grab drag","AAAAAAAAAAAAAAAAAFVVQAFVVVABaaZUAWqqlAVqqpQFqqqUBaqqlAWqqpQFaqqUAVqqVABVVVAAFVVAAAAAAA=="],
+    [157,"Small link","Hands","pink",6,1,"finger click pointer","AAAAAAAVQAAAVVAAAFpQAABaVUAAWlVQBVqqVBVaqpQWmqqUFqqqlBWqqpQFWqpUAVapUAAVVUAABVUAAAAAAA=="],
+    [158,"Small open","Hands","pink",9,2,"hand drag","AAAAAAAAVQAAFVVAAFVpUABaaVQAWmmUBVqplBVaqpQWmqqUFqqqlBWqqpQFaqpUAVapUABVVUAABVUAAAAAAA=="],
+    [159,"Small grip","Hands","pink",8,8,"closed fist grab","AAAAAAAAAAAAAAAAABVVAABVVVAAWmlUAVqplAVaqpQFqqqUBaqqlAWqqpQFaqpUAVapUABVVUAABVUAAAAAAA=="],
+    [175,"Point left","Hands","pink",3,0,"slant finger diagonal","BUAAABVQAABWVVAAWpVVAFqqlUBWqqlQVaqqUFpqqlRaqqqVVqqqpRWqqqUFVaqlAVWqlQAFqVQABVVQAAFVAA=="],
+    [176,"Wave","Hands","pink",6,0,"open palm drag","ABVAAAVVVQAVWlVAFpppQBaaaUAWqqlQFaqqUFVqqlRaqqqVWqqqpVWqqqUVVaqlAVWqlQAFqVQABVVQAAFVAA=="],
+    [177,"Pinch","Hands","pink",3,0,"slant thumb","BUAAABVVVABWVVUAWpqlQFqqqUBWqqlQVaqqUFpqqlRaqqqVVqqqpRWqqqUFVaqlAVWqlQAFqVQABVVQAAFVAA=="],
+    [178,"Point right","Hands","pink",5,0,"finger diagonal","ABVQAABVVAAAWpQABVqVVBVqlVVWqqqlWqqqpVqqqqVaqqlVWqqpVFqqpUBaqqUAWqqlAFaqlQAVVVQABVVQAA=="],
+    [179,"Tilt left","Hands","pink",6,0,"finger diagonal","AFVAAAFVUAABalAAAWpUAAFqVVAVaqVUVWqqlVqqqqVaqqqlWqqqpVWqqqUVaqqlAWqqpQFaqpUAVVVUABVVUA=="],
+    [198,"Right tap","Hands","pink",5,1,"finger diagonal","AAAAAAAVQAAAVVAAAFpQAAFaVVAFalVUFaqqlBaqqpQWqqVUFqqlUBaqlQAWqpQAFapUAAVVUAABVUAAAAAAAA=="],
+    [199,"Left tap","Hands","pink",6,1,"finger diagonal","AAAAAAAVQAAAVVAAAFpQAABaVAAAWlVABVqlUBVaqlQWqqqUFqqqlBVqqpQFWqqUAFaqVAAVVVAABVVAAAAAAA=="],
+    [106,"Sword","Items","yellow",0,0,"weapon blade attack knight","VVQAAFVVAABapUAAWqlQAFqqVVBaqpVUVqqllRWqpqUFarqVAVrqVABVqlQAVqvVAFqX5QBWVaUAFVVVAAVBVA=="],
+    [107,"Dagger","Items","yellow",0,0,"sword knife weapon blade attack","VVAAAFVUAABalQAAWqVAAFqpUABWqlVQFaqVVAVqppQBWrqUAFbqVAAVqlQAFqvVABaX5QAVVaUABVVVAAABVA=="],
+    [108,"Pickaxe","Items","yellow",1,9,"mining rock tool","AAVVAAFVVUAFVqlAFaqpQBaqlUAWqlUAVqtUAFqulQBalqVAWlWpUFpValRVUVqVFUBWpQAAFaUAAAVVAAABVA=="],
+    [109,"Paddle","Items","yellow",5,5,"round bat club","BVVAABVVUABWqlQAWqqVAFqqpQBaqqUAWqqVAFqq1VBWq6VUFaW+lQVVeqUBVWmlAAFqpQABWpUAAFVUAAAVUA=="],
+    [110,"Hammer","Items","yellow",2,5,"build fix craft tool","ABVQAABVVAABWpUABWqlQBWqqUBWqqlAWqqlQFqqlQBaquVAVqmpUBWla1QFVV7VAVRXpQAAFaUAAAVVAAABVA=="],
+    [111,"Axe","Items","yellow",2,7,"hatchet wood chop","AAVQAAAVVAABVpUABValQAWmqVAVuqpQVWqqUFqqlVBaqvVAVqnpUBWpalQFaVqVAVVWpQBVFaUAAAVVAAABVA=="],
+    [126,"Bow","Items","yellow",13,0,"arrow weapon ranged archery crossbow","VVRVVFVVVVVapWqlWpaqpVr6p9VZ6laUVatWlBaulpRWlqaUWpWulFpVf9Va6q6lWuquVVpVVlRVVVVQFUAFQA=="],
+    [127,"Bomb","Items","yellow",6,9,"explode fuse grenade","AAAAAAAAAVAAAVVUAVVVlQVVp2UVq+llVqq6ZVqqrlVaqq1UWqqpQFqqqUBaqqlAVqqlQBWqlQAFVVQAAVVQAA=="],
+    [128,"Magic wand","Items","yellow",7,0,"stars sparkle spell wizard","AAFQAAAFVAABVZUABValABWVlQBVlVQAWqlVAFWVpUAVlqlQBVamVAFVmpUABWqlAAFapQAAVpUAABVUAAAFUA=="],
+    [129,"Gauntlet","Items","yellow",6,6,"glove armor game","AAAAAAABVVAABVVUBVWqlRVWqqVWl9WlWtqppVuqqaVVqqulFWqrlQFqqVQBaqlAAVVVQABVVQAAAAAAAAAAAA=="],
+    [130,"Mallet","Items","yellow",1,7,"hammer tool build","AAAAAAAVQAAAVVAAAVpUAAVqlQAVqqUAVaqlAFpqtUBauulQWqVqVFqpWpVWqValFVVVlQVVBVQAAAFQAAAAAA=="],
+    [131,"Hatchet","Items","yellow",1,7,"axe wood cut","AAAAAAAVAAAAVUAAAVlQABVqVABVWpUAWm6lQFqprVBapXtUVqlelRWpVqUFVVWVAVUFVAAAAVAAAAAAAAAAAA=="],
+    [132,"Wrench","Items","yellow",4,4,"tool repair fix spanner","AFVQAAFVVAABapUAFWqlAFVWpUBaValAWlWpQFqWqVBaqqpUVqqqlRVqqqUFVamlAFVqpQABWpUAAFVUAAAVUA=="],
+    [133,"Brush","Items","yellow",4,4,"paint draw broom tool","ABVAAABVUAABWlQABWqVABWqZUBWqaVQWqamVFqaqZRWaqpUFaqqlQVWqqUBVaqlAAVqpQABWpUAAFVUAAAVUA=="],
+    [146,"Pencil","Items","yellow",1,0,"draw pen tool","FUAAAFVVAABaVUAAWqlQAFZWVAAWVZVQFlVlVBWVWZUFZValAVlalQBWauUAFaulABaupQAVmpUABVVUAAFVUA=="],
+    [147,"Ink pen","Items","yellow",1,0,"write pencil draw","FUAAAFVVAABaVUAAWqlQAFZWVAAWVZUAFlZlQBWZWVAFZVpUAVlmlQBWmqUAFaqlAAVqlQABWlQAAFVQAAAVQA=="],
+    [148,"Marker","Items","yellow",1,0,"pen drawing highlight","FVQAAFVVAABapUAAWVlQAFlaVABZZZUAVpVlQBWVWVAFZVZUAVlWlQFmWqUBWaqlAFZqlQAVmlQABVVQAAFVQA=="],
+    [149,"Eraser","Items","yellow",1,6,"remove clean rubber","ABVAAABVUAABWlQABWqVABWlpUBWlWlQWlVaVFpVapVWlaqlFaaqpQVqqpUBWqpUAFapUAAVpUAABVUAAAFUAA=="],
+    [150,"Paintbrush","Items","yellow",2,7,"brush paint draw","AAVAAAAVUAAAVlQAAVqVAAVqpQAVqqVAVqqZQFqqaUBWqalQFaaqVAVaqpUBVWllABVZZQAAVpUAABVUAAAFUA=="],
+    [151,"Wide brush","Items","yellow",2,7,"paint draw","AAVQAAAVVAAAVpUAAVqlQAVaqVAVqqZQVqqaUFqqaVBaqalQVqaqVBWaqpUFaWllAVVZZQBVVpUAABVUAAAFUA=="],
+    [152,"Spray can","Items","yellow",7,1,"paint graffiti","ABVUAAFVVQAFWqUABa6lAAWupUAFeqlQBaqqUAWqqlAFVVVQAWqpQAFqqUABaqlAAWqpQAFqqUABVVVAAFVVAA=="],
+    [153,"Paint bucket","Items","yellow",1,9,"fill tool","AAAAAAAFVQAAFVVAAFaZUAFaplAFamlQFalqVFamlpValpWlWqVVpVppVpVaWlpUVVapUBUVpUAABVUAAAFUAA=="],
+    [78,"Footsteps","Items","yellow",10,2,"walk movement feet path","AAAVUAAAVVQAAVqVAAFqpQVVaqUVVWqlVqVqpVqpVVVaqVqUWqlalFqpVVRVVVVQFqUAABalAAAVVQAABVQAAA=="],
+    [98,"Boot","Items","yellow",1,11,"shoe walk kick","AAAAAAAFVVQAFVVVABaqpQAWqqUAFf/VAAWqlAVVqpQVVqqUVqqqlFqqqpRaqqqUWqpalFVVVVQVVVVQAAAAAA=="],
+    [6,"Magnify","Actions","teal",6,6,"zoom search lens inspect","BVVUABVVVQBWqqVAWqqpQFpVaUBaVWlAWlVpQFpVaUBaVWlQWqqqVFaqqpUVVWqlBVVapQAAVpUAABVUAAAFUA=="],
+    [7,"Zoom in","Actions","teal",6,6,"magnify plus search lens","BVVUABVVVQBWqqVAWqqpQFpVaUBaWWlAWmppQFpZaUBaVWlQWqqqVFaqqpUVVWqlBVVapQAAVpUAABVUAAAFUA=="],
+    [8,"Focus","Actions","teal",6,6,"magnify search target lens","BVVUABVVVQBWqqVAWqqpQFpVaUBaVWlAWmppQFpVaUBaVWlQWqqqVFaqqpUVVWqlBVVapQAAVpUAABVUAAAFUA=="],
+    [9,"Zoom out","Actions","teal",6,6,"magnify minus search lens","BVVUABVVVQBWqqVAWqqpQFpVaUBaamlAWlVpQFpqaUBaVWlQWqqqVFaqqpUVVWqlBVVapQAAVpUAABVUAAAFUA=="],
+    [13,"Rotate left","Actions","teal",7,7,"turn undo counterclockwise","ABVUAAFVVUAFWqVQFaqqVBapapRWlVaVWpVWpVpUFaVaVAWlWpUFVVaVUVQWqVQAFaqUAAValAABVVQAABVQAA=="],
+    [14,"Rotate right","Actions","teal",7,7,"turn redo clockwise","ABVUAAFVVUAFWqVQFaqqVBapapRWlVaVWZVWpVZUFaVZVAWlVlUFVVWVUVQWdVQAFd3UAAVXVAABVVQAABVQAA=="],
+    [15,"Blocked","Actions","teal",7,7,"no forbidden deny stop","AVVVQAVVVVAVqqpUVqqqlVqVXqVaVWulWlWppVpWpaVaWpWlWmpVpVrpVaVatValVqqqlRWqqlQFVVVQAVVVQA=="],
+    [16,"Close","Actions","teal",7,7,"cancel cross delete x","FUABVFVQBVVaVBWlWpVWpValWpUVqWpUBWqpUAFapUABWqVABWqpUBWpalRWpVqVWpVWpVpUFaVVUAVVFUABVA=="],
+    [17,"Small close","Actions","teal",7,7,"cancel cross x","AAAAAAAAAAABVBVABVVVUAWlWlAFqWpQBWqpUAFapUABWqVABWqpUAWpalAFpVpQBVVVUAFUFUAAAAAAAAAAAA=="],
+    [18,"Steps","Actions","teal",4,3,"select corner stairs","AAAAAAAAAAAAAAAABVQAABVVAAAWpQAAFqVQABalVAAWqpQAFqqVQBaqlVAWqqpQFqqqUBaqqlAVVVVQBVVVQA=="],
+    [19,"Locked","Actions","teal",7,9,"key padlock lock","AAAAAABVVQABVVVABWqpUAWqqlAFpVpQBaVaUBX1X1QWqqqUFqqqlBapapQWqWqUFqqqlBaqqpQVVVVUBVVVUA=="],
+    [39,"Unlocked","Actions","teal",7,9,"open key padlock unlock","AFVVAAFVVUAFaqlQBaqqUAWlWlAFpVpQBaVVUBX1VVQWqqqUFqqqlBapapQWqWqUFqqqlBaqqpQVVVVUBVVVUA=="],
+    [29,"Wedge","Actions","teal",2,0,"selection corner","BVVUABVVVQBWqqVAWqqpQFqqqUBaqqVAWqqVAFqqVABaqVAAWqVAAFaVAAAVVAAABVAAAAAAAAAAAAAAAAAAAA=="],
+    [30,"Chat","Actions","teal",7,15,"speech dialog message","BVVVUBVVVVRWqqqVWqqqpVqqqqVaqqqlWqqqpVqqqqVaqqqlWqqqpVqqqqVWqqqVFVqlVAVWlVAAFVQAAAVQAA=="],
+    [31,"Bubble","Actions","teal",7,15,"speech dialog","AVVVQAVVVVAVqqpUVqqqlVqqqqVaqqqlWqqqpVqqqqVaqqqlWqqqpVaqqpUVqqpUBVqlUAFWlUAAFVQAAAVQAA=="],
+    [50,"Chat dots","Actions","teal",7,15,"typing speech text","BVVVUBVVVVRWqqqVWqqqpVqqqqVaqqqlWlllpVpZZaVaqqqlWqqqpVqqqqVWqqqVFVqlVAVWlVAAFVQAAAVQAA=="],
+    [51,"Round chat","Actions","teal",7,15,"typing speech dots text","AVVVQAVVVVAVqqpUVqqqlVqqqqVaqqqlWlllpVpZZaVaqqqlWqqqpVaqqpUVqqpUBVqlUAFWlUAAFVQAAAVQAA=="],
+    [32,"Eye","Actions","teal",7,7,"look view visible show","AAAAAAAAAAAAFVQAAVVVQAVapVAVqqpUVqlqlVqlWqVapVqlVqlqlRWqqlQFWqVQAVVVQAAVVAAAAAAAAAAAAA=="],
+    [33,"Focus eye","Actions","teal",7,7,"look view show","AAAAAAAAAAAAFVQAAVVVQAVapVAVpVpUVpaWlVqapqVamqalVpaWlRWlWlQFWqVQAVVVQAAVVAAAAAAAAAAAAA=="],
+    [52,"Small eye","Actions","teal",7,7,"look view visible","AAAAAAAAAAAAFVQAAVVVQAVapVAVpVpUVlaVlVlapWVZWqVlVlaVlRWlWlQFWqVQAVVVQAAVVAAAAAAAAAAAAA=="],
+    [53,"Watch","Actions","teal",7,7,"look view visible","AAAAAAAAAAAAFVQAAVVVQAVapVAVpVpUVlZVlVlaVWVZWqVlVlaVlRWlWlQFWqVQAVVVQAAVVAAAAAAAAAAAAA=="],
+    [34,"Door","Actions","teal",7,7,"open enter portal","AVVVQAVVVVAVqqpUVqqqlVqVVqVaVVWlWlVVpVpVVaVaVVWlWlVVpVpVVaVaVVWlWlVVpVpVVaVVVVVVFUABVA=="],
+    [35,"Enter","Actions","teal",7,7,"exit door up","AVVVQAVVVVAVqqpUVqqqlVqVVqVaVVWlWlaVpVpapaVaaqmlWlaVpVpWlaVaVpWlWlaVpVpVVaVVVVVVFUABVA=="],
+    [36,"Leave","Actions","teal",7,7,"door down","AVVVQAVVVVAVqqpUVqqqlVqVVqVaVVWlWlaVpVpWlaVaVpWlWlaVpVpqqaVaWqWlWlaVpVpVVaVVVVVVFUABVA=="],
+    [37,"Closed door","Actions","teal",7,7,"exit close","AVVVQAVVVVAVqqpUVqqqlVlVVWVZpVplWalqZVlqqWVaWqWlWlqlpVlqqWVZqWplWaVaZVlVVWVVVVVVFUABVA=="],
+    [38,"Return","Actions","teal",9,4,"arrow page back","AAVVAAAVVUAAFqlABValQBVWqVAWpmpUFqValBalVpQWqpVUFqqVUBaqlVAWqqpQFqqqUBaqqlAVVVVQBVVVQA=="],
+    [58,"Share","Actions","teal",8,3,"arrow page back","AAVQAAAVVAAAFpVQBValVBVVqZQWpWqUFqValBalapQWqpVUFqqVVBaqlVAWqqpQFqqqUBaqqlAVVVVQBVVVQA=="],
+    [70,"Up","Arrows","blue-glow",7,0,"arrow north","AAVQAAAVVAAAVpUAAVqlQAVqqVAVqqpUFqqqlBaqqpQVWqVUBVqlUABapQAAWqUAAFqlAABapQAAVVUAABVUAA=="],
+    [71,"Down","Arrows","blue-glow",7,15,"arrow south","ABVUAABVVQAAWqUAAFqlAABapQAAWqUABVqlUBVapVQWqqqUFqqqlBWqqlQFaqlQAVqlQABWlQAAFVQAAAVQAA=="],
+    [72,"Right","Arrows","blue-glow",15,7,"arrow east","AAAAAAABVAAABVUAAAWlQBVVqVBVVapUWqqqlVqqqqVaqqqlWqqqlVVVqlQVValQAAWlQAAFVQAAAVQAAAAAAA=="],
+    [73,"Left","Arrows","blue-glow",0,7,"arrow west","AAAAAAAVQAAAVVAAAVpQAAVqVVQVqlVVVqqqpVqqqqVaqqqlVqqqpRWqVVUFalVUAVpQAABVUAAAFUAAAAAAAA=="],
+    [74,"Up right","Arrows","blue-glow",14,1,"arrow northeast","AAAAAABVVVQBVVVUAWqqlAFqqpQBWqqUAFaqlAFaqpQFaqqUFaqalBaqVpQWqVVUFqVFUBVVAAAFVAAAAAAAAA=="],
+    [75,"Up left","Arrows","blue-glow",2,1,"arrow northwest","AAAAAAVUAAAVVQAAFqVFUBapVVQWqlaUFaqalAVqqpQBWqqUAFaqlAFaqpQBaqqUAWqqlAFVVVQAVVVUAAAAAA=="],
+    [76,"Down left","Arrows","blue-glow",1,14,"arrow southwest","AAAAAAAAFVAAAFVUBVFalBVVapQWlaqUFqaqVBaqqVAWqqVAFqqVABaqpUAWqqlAFqqpQBVVVUAVVVUAAAAAAA=="],
+    [77,"Down right","Arrows","blue-glow",13,14,"arrow southeast","AAAAABVVVQAVVVVAFqqpQBaqqUAWqqVAFqqVABaqpUAWqqlQFqaqVBaVqpQVVWqUBVFalAAAVVQAABVQAAAAAA=="],
+    [90,"Chevron up","Arrows","blue-glow",7,2,"arrow north","AAAAAAAAAAAABVAAABVUAABWlQABWqVABWqpUBWqqlRWqqqVWqlqpVqVVqVVVVVVFVAFVAAAAAAAAAAAAAAAAA=="],
+    [91,"Chevron down","Arrows","blue-glow",7,13,"arrow south","AAAAAAAAAAAAAAAAFVAFVFVVVVValValWqlqpVaqqpUVqqpUBWqpUAFapUAAVpUAABVUAAAFUAAAAAAAAAAAAA=="],
+    [92,"Next","Arrows","blue-glow",13,7,"arrow right east chevron","AFUAAAFVQAABaVAAAWpUAAFqlQABWqVAAFqpUABWqlAAVqpQAFqpUAFapUABapUAAWpUAAFpUAABVUAAAFUAAA=="],
+    [93,"Previous","Arrows","blue-glow",2,7,"arrow left west chevron","AABVAAABVUAABWlAABWpQABWqUABWqVABWqlAAWqlQAFqpUABWqlAAFapUAAVqlAABWpQAAFaUAAAVVAAABVAA=="],
+    [94,"Top right","Arrows","blue-glow",13,1,"corner wedge","AAAAAAVVVVAVVVVUFqqqlBaqqpQVaqqUBVaqlABVqpQABWqUAAFalAAAWpQAAFaUAAAWlAAAFVQAAAVQAAAAAA=="],
+    [95,"Lower right","Arrows","blue-glow",14,13,"corner wedge","AAAAAAAABVAAABVUAAAWlAAAVpQAAFqUAAFalAAFapQAVaqUBVaqlBVqqpQWqqqUFqqqlBVVVVQFVVVQAAAAAA=="],
+    [96,"Lower left","Arrows","blue-glow",1,13,"corner wedge","AAAAAAVQAAAVVAAAFpQAABaVAAAWpQAAFqVAABapUAAWqlUAFqqVUBaqqVQWqqqUFqqqlBVVVVQFVVVQAAAAAA=="],
+    [97,"Top left","Arrows","blue-glow",2,1,"corner wedge","AAAAAAVVVVAVVVVUFqqqlBaqqpQWqqlUFqqVUBaqVQAWqVAAFqVAABalAAAWlQAAFpQAABVUAAAFUAAAAAAAAA=="],
+    [185,"Back","Arrows","blue-glow",1,7,"arrow left","AAVQAAAVVAAAFpQAAFaUAAFWlAAFZpQAFaaUABamlAAWppQAFaaUAAVmlAABVpQAAFaUAAAWlAAAFVQAAAVQAA=="],
+    [186,"Forward","Arrows","blue-glow",14,7,"arrow right","AAVQAAAVVAAAFpQAABaVAAAWlUAAFplQABaaVAAWmpQAFpqUABaaVAAWmVAAFpVAABaVAAAWlAAAFVQAAAVQAA=="],
+    [205,"Above","Arrows","blue-glow",7,1,"arrow up","AAAAAAAFUAAAFVQAAFaVAAFapUAVaqlUVVVVVVqqqqVaqqqlVVVVVRVVVVQAAAAAAAAAAAAAAAAAAAAAAAAAAA=="],
+    [206,"Below","Arrows","blue-glow",7,14,"arrow down","AAAAAAAAAAAAAAAAAAAAAAAAAAAVVVVUVVVVVVqqqqVaqqqlVVVVVRVqqVQBWqVAAFaVAAAVVAAABVAAAAAAAA=="],
+    [0,"Vertical","Resize","purple-glow",7,7,"resize stretch up down","AAVQAAAVVAAAVpUAAVqlQAFqqUABV9VAAVaVQAAWlAAAFpQAAVaVQAFX1UABaqlAAVqlQABWlQAAFVQAAAVQAA=="],
+    [1,"Horizontal","Resize","purple-glow",7,7,"resize stretch left right","AAAAAAAAAAAAAAAAAVQVQAVUFVAVlVZUVpVWlVq6rqVauq6lVpVWlRWVVlQFVBVQAVQVQAAAAAAAAAAAAAAAAA=="],
+    [2,"Diagonal NE","Resize","purple-glow",7,7,"resize stretch","AAAAAAABVVQAAVVUAAFqlAABX5QABWuUABWplBVWpVQVWpVUFmpUABbpUAAW9UAAFqlAABVVQAAVVUAAAAAAAA=="],
+    [3,"Diagonal NW","Resize","purple-glow",7,7,"resize stretch","AAAAABVVQAAVVUAAFqlAABb1QAAW6VAAFmpUABValVQVVqVUABWplAAFa5QAAV+UAAFqlAABVVQAAVVUAAAAAA=="],
+    [4,"Expand","Resize","purple-glow",7,7,"resize maximize scale corners","AAAAABVVVVQVVVVUFqlqlBb1X5QW6WuUFmqplBVapVQVWqVUFmqplBbpa5QW9V+UFqlqlBVVVVQVVVVUAAAAAA=="],
+    [5,"Move","Resize","purple-glow",7,7,"drag all directions pan","AAVQAAAVVAAAVpUAAFqlAAVX1VAVVpVUVlaVlVrqq6Va6qulVlaVlRVWlVQFV9VQAFqlAABWlQAAFVQAAAVQAA=="],
+    [20,"Up & down","Resize","purple-glow",7,7,"resize split","AAVQAAAVVAAAVpUAAVqlQAFqqUABV9VAAVaVQAAVVAAAFVQAAVaVQAFX1UABaqlAAVqlQABWlQAAFVQAAAVQAA=="],
+    [21,"Left & right","Resize","purple-glow",7,7,"resize split","AAAAAAAAAAAAAAAAAVQVQAVUFVAVlVZUVpVWlVq5bqVauW6lVpVWlRWVVlQFVBVQAVQVQAAAAAAAAAAAAAAAAA=="],
+    [22,"Stretch NE","Resize","purple-glow",7,7,"resize diagonal","AAAAAAABVVQAAVVUAAFqlAABX5QAAWuUAAFplBVVVVQVVVVUFmlAABbpQAAW9UAAFqlAABVVQAAVVUAAAAAAAA=="],
+    [23,"Stretch NW","Resize","purple-glow",7,7,"resize diagonal","AAAAABVVQAAVVUAAFqlAABb1QAAW6UAAFmlAABVVVVQVVVVUAAFplAABa5QAAV+UAAFqlAABVVQAAVVUAAAAAA=="],
+    [24,"Enlarge","Resize","purple-glow",7,7,"expand scale maximize","AAAAABVVVVQVVVVUFqlqlBb1X5QW6WuUFmlplBVVVVQVVVVUFmlplBbpa5QW9V+UFqlqlBVVVVQVVVVUAAAAAA=="],
+    [25,"Move plus","Resize","purple-glow",7,7,"pan drag all directions","AAVQAAAVVAAAVpUAAFqlAAVX1VAVVpVUVlVVlVrlW6Va5VulVlVVlRVWlVQFV9VQAFqlAABWlQAAFVQAAAVQAA=="],
+    [40,"Height","Resize","purple-glow",7,7,"resize vertical","AAVQAAAVVAAAVpUAAVqlQAFqqUABaqlAAVVVQABWlQAAVpUAAVVVQAFqqUABaqlAAVqlQABWlQAAFVQAAAVQAA=="],
+    [41,"Width","Resize","purple-glow",7,7,"resize horizontal","AAAAAAAAAAAAAAAAAVQVQAVVVVAVpVpUVqValVqmmqVappqlVqValRWlWlQFVVVQAVQVQAAAAAAAAAAAAAAAAA=="],
+    [42,"Scale NE","Resize","purple-glow",7,7,"resize diagonal","AAAAAAAAAAAAAVVQAAVVUAAFqlAABWpQAVVaUAVWllAFlpVQBaVVQAWpUAAFqlAABVVQAAVVQAAAAAAAAAAAAA=="],
+    [43,"Scale NW","Resize","purple-glow",7,7,"resize diagonal","AAAAAAAAAAAFVUAABVVQAAWqUAAFqVAABaVVQAWWlVAFVpZQAVVaUAAFalAABapQAAVVUAABVVAAAAAAAAAAAA=="],
+    [44,"Four corners","Resize","purple-glow",7,7,"expand maximize scale","AAAAABVVVVQVVVVUFqlqlBalWpQWlVaUFlVVlBVWlVQVVpVUFlVVlBaVVpQWpVqUFqlqlBVVVVQVVVVUAAAAAA=="],
+    [45,"Drag","Resize","purple-glow",7,7,"move pan all directions","AAVQAAAVVAAAVpUAAFqlAAVapVAVVVVUVpVWlVqWlqValpalVpVWlRVVVVQFWqVQAFqlAABWlQAAFVQAAAVQAA=="],
+    [60,"Split height","Resize","purple-glow",7,7,"vertical","AAVQAAAVVAAAVpUAAVqlQAFqqUABVVVAAVVVQAAAAAAAAAAAAVVVQAFVVUABaqlAAVqlQABWlQAAFVQAAAVQAA=="],
+    [61,"Split width","Resize","purple-glow",7,7,"horizontal","AAAAAAAAAAAAAAAAAVQVQAVUFVAVlBZUVpQWlVqUFqValBalVpQWlRWUFlQFVBVQAVQVQAAAAAAAAAAAAAAAAA=="],
+    [62,"Split NE","Resize","purple-glow",7,7,"diagonal","AAAAAAABVVQAAVVUAAFqlAABWpQAAFaUAAAVlBVABVQVUAFUFlQAABaVAAAWpUAAFqlAABVVQAAVVUAAAAAAAA=="],
+    [63,"Split NW","Resize","purple-glow",7,7,"diagonal","AAAAABVVQAAVVUAAFqlAABalQAAWlQAAFlQAABVQAVQVQAVUAAAVlAAAVpQAAVqUAAFqlAABVVQAAVVUAAAAAA=="],
+    [64,"Corners","Resize","purple-glow",7,7,"expand scale","VVQVVVVVVVVapVqlWpVWpVpUFaVZUAVlVUABVRUAAFQVAABUVUABVVlQBWVaVBWlWpVWpVqlWqVVVVVVVVQVVQ=="],
+    [65,"Drag plus","Resize","purple-glow",7,7,"move pan all directions","AAVQAAAVVAAAVpUAAFqlAAVapVAVVVVUVpVWlVqUFqValBalVpVWlRVVVVQFWqVQAFqlAABWlQAAFVQAAAVQAA=="],
+    [80,"Short height","Resize","purple-glow",7,7,"vertical","AAAAAAAAAAAABVAAABVUAABWlQABWqVAAWqpQAFVVUABVVVAAWqpQAFapUAAVpUAABVUAAAFUAAAAAAAAAAAAA=="],
+    [81,"Short width","Resize","purple-glow",7,7,"horizontal","AAAAAAAAAAAAAAAAABVUAABVVQABWWVABWlpUAWpalAFqWpQBWlpUAFZZUAAVVUAABVUAAAAAAAAAAAAAAAAAA=="],
+    [82,"Short NE","Resize","purple-glow",7,7,"diagonal","AAAAAAAAAAAAAAAAABVVQAAVVUABVqlAAVWpQAFlaUABaVlAAWpVQAFqlUABVVQAAVVUAAAAAAAAAAAAAAAAAA=="],
+    [83,"Short NW","Resize","purple-glow",7,7,"diagonal","AAAAAAAAAAAAAAAAAVVUAAFVVAABapVAAWpVQAFpWUABZWlAAVWpQAFWqUAAFVVAABVVQAAAAAAAAAAAAAAAAA=="],
+    [84,"Fit","Resize","purple-glow",7,7,"scale maximize","AAAAABVVVVQVVVVUFqlqlBalWpQWlVaUFlQVlBVQBVQVUAVUFlQVlBaVVpQWpVqUFqlqlBVVVVQVVVVUAAAAAA=="],
+    [85,"Small move","Resize","purple-glow",7,7,"move pan all directions","AAAAAAAFUAAAFVQAAFaVAAFapUAFVVVQFZVWVBaUFpQWlBaUFZVWVAVVVVABWqVAAFaVAAAVVAAABVAAAAAAAA=="],
+    [123,"Columns","Resize","purple-glow",7,7,"horizontal divider","AFVVAAFVVUABaWlAAWlpQAVpaVAVaWlUVmlplVqpaqVaqWqlVmlplRVpaVQFaWlQAWlpQAFpaUABVVVAAFVVAA=="],
+    [124,"Rows","Resize","purple-glow",7,7,"vertical divider","AAVQAAAVVAAAVpUAFVqlVFVWlVVaqqqlWqqqpVVVVVVVVVVVWqqqpVqqqqVVVpVVFVqlVABWlQAAFVQAAAVQAA=="],
+    [184,"Side to side","Resize","purple-glow",7,7,"columns horizontal","AAVQAAAVVAAAFpQAAFaVAAFWlUAFZplQFaaaVBammpQWppqUFaaaVAVmmVABVpVAAFaVAAAWlAAAFVQAAAVQAA=="],
+    [204,"Stack","Resize","purple-glow",7,7,"rows vertical","AAAAAAAFUAAAFVQAAFaVAAFapUAVaqlUVVVVVVqqqqVaqqqlVVVVVRVqqVQBWqVAAFaVAAAVVAAABVAAAAAAAA=="],
+    [54,"Reticle","Symbols","lime",7,7,"target aim crosshair scope","AAVQAAFVVUAFVpVQFaqqVBaqqpQWlpaUVpVWlVqlWqVapVqlVpVWlRaWlpQWqqqUFaqqVAVWlVABVVVAAAVQAA=="],
+    [55,"Sight","Symbols","lime",7,7,"target aim crosshair scope","AAVQAAFVVUAFVpVQFaqqVBZWlZQWVpWUVlVVlVqlWqVapVqlVlVVlRZWlZQWVpWUFaqqVAVWlVABVVVAAAVQAA=="],
+    [56,"Crosshair","Symbols","lime",7,7,"target aim scope","ABVUAABVVQAAWqUAAFqlABVapVRVVVVVWpVWpVqUFqValBalWpVWpVVVVVUVWqVUAFqlAABapQAAVVUAABVUAA=="],
+    [57,"Thin cross","Symbols","lime",7,7,"target aim crosshair scope plus","AAVQAAAVVAAAFpQAABaUAAAWlAAVVVVUVVVVVVqUFqValBalVVVVVRVVVVQAFpQAABaUAAAWlAAAFVQAAAVQAA=="],
+    [120,"Vertical bar","Symbols","lime",7,7,"line text caret","AAVQAAAVVAAAFpQAABaUAAAWlAAAFpQAABaUAAAWlAAAFpQAABaUAAAWlAAAFpQAABaUAAAWlAAAFVQAAAVQAA=="],
+    [121,"Minus","Symbols","lime",7,7,"bar horizontal line","AAAAAAAAAAAAAAAAAAAAAAAAAAAVVVVUVVVVVVqqqqVaqqqlVVVVVRVVVVQAAAAAAAAAAAAAAAAAAAAAAAAAAA=="],
+    [122,"Plus","Symbols","lime",7,7,"add cross aim crosshair","AAVQAAAVVAAAFpQAABaUAAAWlAAVVpVUVVaVVVqqqqVaqqqlVVaVVRVWlVQAFpQAABaUAAAWlAAAFVQAAAVQAA=="],
+    [140,"Text","Symbols","lime",7,7,"i beam ibeam caret type","AFVVAABVVQAAWqUAAFqlAABWlQAAVpUAABaUAAAWlAAAFpQAABaUAABWlQAAVpUAAFqlAABapQAAVVUAAFVVAA=="],
+    [141,"Text serif","Symbols","lime",7,7,"i beam ibeam caret type","AFVVAAFVVUABaWlAAWqpQAFapUAAVpUAABaUAAAWlAAAFpQAABaUAABWlQABWqVAAWqpQAFpaUABVVVAAFVVAA=="],
+    [142,"Side text","Symbols","lime",7,7,"horizontal ibeam caret type","AAAAAAAAAAAAAAAAAAAAAFVQBVVVVVVVWlVVpVqqqqVaqqqlWlVVpVVVVVVVUAVVAAAAAAAAAAAAAAAAAAAAAA=="],
+    [143,"Side serif","Symbols","lime",7,7,"horizontal ibeam caret type","AAAAAAAAAAAAAAAAFUABVFVQBVVaVVWlWpVWpVaqqpVWqqqVWpVWpVpVVaVVUAVVFUABVAAAAAAAAAAAAAAAAA=="],
+    [160,"Menu","Symbols","lime",0,0,"arrow list","VVQAAFVVAABapQAAWpUAAFqlAABZpVVUVVVVVRVWqqUAFlVlABZqZQAWVWUAFmplABZVZQAWqqUAFVVVAAVVVA=="],
+    [161,"Add","Symbols","lime",0,0,"arrow copy plus","VVQAAFVVAABapQAAWpUAAFqlAABZpVVUVVVVVRVWqqUAFlVlABZZZQAWamUAFlllABZVZQAWqqUAFVVVAAVVVA=="],
+    [162,"Shortcut","Symbols","lime",0,0,"arrow link","VVQAAFVVAABapQAAWpUAAFqlAABZpVVUVVVVVRVWqqUAFlVlABZqZQAWWmUAFmZlABZVZQAWqqUAFVVVAAVVVA=="],
+    [163,"Help dot","Symbols","lime",0,0,"arrow question","VVQAAFVVAABapQAAWpUAAFqlVVBZpVVUVVVqlRVVqqUABaWlAAVapQABWpUAAFVUAABaUAAAWlAAAFVQAAAVQA=="],
+    [164,"Alert tip","Symbols","lime",0,0,"warning arrow exclamation","VVQAAFVVAABapQAAWpUAAFqlFUBZpVVQVVVaUBVUWlAAAFpQAABaUAAAWlAAAFVQAABaUAAAWlAAAFVQAAAVQA=="],
+    [165,"Settings","Symbols","lime",0,0,"gear arrow cog","VVQAAFVVAABapQAAWpUAAFqlAABZpRUAVVVVUBVVWVQABerUABWqlQBWpqUBVaqVAWnq1AFpWVQBVVVQAFUVAA=="],
+    [166,"Not allowed","Symbols","lime",0,0,"blocked arrow forbidden deny no","VVQAAFVVAABapQAAWpUAAFqlAABZpVVQVVVVVBVVqpUAFlXlABZWZQAWWWUAFmVlABbVZQAVqpUABVVUAAFVUA=="],
+    [167,"Busy arrow","Symbols","lime",0,0,"wait loading hourglass","VVQAAFVVAABapQAAWpUAAFqlAABZpVVUVVVVVRVVaqUAAX/1AAFalQAAVlQAAVqVAAF/9QABaqUAAVVVAABVVA=="],
+    [180,"Question","Symbols","lime",7,7,"help support","AFVVAAFVVUAFaqlQBaqqUAWqqlAFqWpQBVVqUAFWqVAAWqVAAFVVAABWlQAAWqUAAFqlAABWlQAAFVQAAAVQAA=="],
+    [181,"Help","Symbols","lime",1,0,"question arrow","FUAAAFVQAABaVAAAWpUAAFqlVVBaVVVUWVVqlVVFqqUVBaWlAAVapQABWpUAAFVUAABaUAAAWlAAAFVQAAAVQA=="],
+    [182,"Alert","Symbols","lime",7,7,"warning exclamation","ABVUAABVVQAAWqUAAFqlAABapQAAWqUAAFqlAABapQAAWqUAAFVVAABWlQAAWqUAAFqlAABWlQAAFVQAAAVQAA=="],
+    [183,"Warning","Symbols","lime",1,0,"alert arrow exclamation","FUAAAFVQAABaVAAAWpUAAFqlFUBaVVVQWVRaUFVAWlAVAFpQAABaUAAAWlAAAFVQAABaUAAAWlAAAFVQAAAVQA=="],
+    [10,"Hourglass","Loading","yellow",7,7,"animated sand wait busy timer","BVVVUBVVVVQWqqqUFqqqlBX//1QFqqpQBWqpUAFapUABWqVABWqpUAWqqlAV//9UFqqqlBaqqpQVVVVUBVVVUA=="],
+    [11,"Sand flow","Loading","yellow",7,7,"hourglass wait busy","BVVVUBVVVVQWqqqUFqqqlBWVVlQFlVZQBWVZUAFZZUABWWVABWVZUAWVVlAVlVZUFqqqlBaqqpQVVVVUBVVVUA=="],
+    [12,"Sand timer","Loading","yellow",7,7,"hourglass wait busy","BVVVUBVVVVQWqqqUFqqqlBWVVlQFlVZQBWVZUAFZZUABWWVABWaZUAWaplAVlVZUFqqqlBaqqpQVVVVUBVVVUA=="],
+    [189,"Clock","Loading","yellow",7,7,"animated busy wait progress loading timer","AFVVAAVVVVAVaqlUFqqqlFaVVpVaWqWlWmqppVpqqaVaaqmlWmqppVpapaVWlVaVFqqqlBVqqVQFVVVQAFVVAA=="],
+    [190,"Clock 2","Loading","yellow",7,7,"busy wait progress timer","AFVVAAVVVVAVaqlUFqqqlFaVVpVaWlWlWmpVpVpqVaVaaqmlWmqppVpapaVWlVaVFqqqlBVqqVQFVVVQAFVVAA=="],
+    [191,"Clock 3","Loading","yellow",7,7,"busy wait progress timer","AFVVAAVVVVAVaqlUFqqqlFaVVpVaWlWlWmpVpVpqVaVaalWlWmpVpVpaVaVWlVaVFqqqlBVqqVQFVVVQAFVVAA=="],
+    [192,"Clock 4","Loading","yellow",7,7,"busy wait progress timer","AFVVAAVVVVAVaqlUFqqqlFaVVpVaWlWlWmpVpVpqVaVaVVWlWlVVpVpVVaVWlVaVFqqqlBVqqVQFVVVQAFVVAA=="],
+    [193,"Clock 5","Loading","yellow",7,7,"busy wait progress timer","AFVVAAVVVVAVaqlUFqqqlFaVVpVaVaWlWlWppVpVqaVaVamlWlWppVpVpaVWlVaVFqqqlBVqqVQFVVVQAFVVAA=="],
+    [194,"Clock 6","Loading","yellow",7,7,"busy wait progress timer","AFVVAAVVVVAVaqlUFqqqlFaVVpVaVaWlWlWppVpVqaVaaqmlWmqppVpapaVWlVaVFqqqlBVqqVQFVVVQAFVVAA=="],
+    [195,"Clock 7","Loading","yellow",7,7,"busy wait progress timer","AFVVAAVVVVAVaqlUFqqqlFaVVpVaVaWlWlWppVpVqaVaVVWlWlVVpVpVVaVWlVaVFqqqlBVqqVQFVVVQAFVVAA=="],
+    [196,"Clock 8","Loading","yellow",7,7,"busy wait progress timer","AFVVAAVVVVAVaqlUFqqqlFaVVpVaVVWlWlVVpVpVVaVaVVWlWlVVpVpVVaVWlVaVFqqqlBVqqVQFVVVQAFVVAA=="],
+    [209,"Turn left","Loading","yellow",7,7,"rotate undo arrow","AAAAAABVVAABVVUABWqlQBWqqVAWpWpVFpVaVRaVqqUWlaqlFqVqlRWqWlQFapVQAVVVQABVUAAAAAAAAAAAAA=="],
+    [210,"Turn right","Loading","yellow",7,7,"rotate redo arrow","AAAAAAAVVQAAVVVAAVqpUAVqqlRVqVqUVaVWlFqqVpRaqlaUVqlalBWlqlQFVqlQAVVVQAAFVQAAAAAAAAAAAA=="],
+    [211,"Turn up","Loading","yellow",7,7,"rotate arrow","AAAAAAAAAAAAVVUAAVVVQAVqqVAVqqpUFqqqlBalWpRWpVqVWqlqpValWpUVlVZUBVQVUAFQBUAAAAAAAAAAAA=="],
+    [212,"Turn down","Loading","yellow",7,7,"rotate arrow","AAAAAAAAAAABUAVABVQVUBWVVlRWpVqVWqlqpValWpUWpVqUFqqqlBWqqlQFaqlQAVVVQABVVQAAAAAAAAAAAA=="]
+].map(([id,name,group,tint,x,y,terms,bits])=>({id,name,group,tint,x,y,terms,bits}));
+const cursorById=new Map(CURSOR_CELLS.map(c=>[c.id,c]));
+const cursorRGBA=[0,0x000000FF,0xFFFFFFFF,0xC0C0C0FF];
+const cursorLoops=new Map([[10,[10,11,12]],[189,[189,190,191,192,193,194,195,196]]]);
+function cursorPixels(id,n=16){
+    const bytes=atob(cursorById.get(id).bits);
+    const cells=new Uint32Array(n*n);
+    for(let y=0;y<n;y++){
+        const row=Math.floor((y+.5)*16/n)*16;
+        for(let x=0;x<n;x++){
+            const i=row+Math.floor((x+.5)*16/n);
+            cells[y*n+x]=cursorRGBA[(bytes.charCodeAt(i>>2)>>(6-(i&3)*2))&3];
         }
-        function inked(thickness=1,shadow=true){
-            const tmp=pixels;pixels=new Uint32Array(n*n);
-            for(let i=0;i<tmp.length;i++)if(tmp[i]){
-                const x=i%n,y=i>>5;
-                rect(x-thickness,y-thickness,2*thickness+1,2*thickness+1+(shadow?1:0),ink);
-            }
-            tmp.forEach((v,i)=>{if(v)pixels[i]=v;});
-        }
-        function spark(x,y,r,c=gold){
-            if(!r)return;
-            if(r===1){rect(x-1,y,3,1,c);rect(x,y-1,1,3,c);dot(x,y,white);return;}
-            for(let i=-r;i<=r;i++){
-                let side=Math.abs(i)===0?r-1:Math.abs(i)===1&&r>=3?1:0;
-                rect(x-side-1,y+i,side*2+3,1,ink);
-            }
-            dot(x,y-r-1,ink);dot(x,y+r+1,ink);
-            for(let i=-r;i<=r;i++){
-                let side=Math.abs(i)===0?r-1:Math.abs(i)===1&&r>=3?1:0;
-                rect(x-side,y+i,side*2+1,1,c);
-            }
-            dot(x,y,white);
-        }
-        if(name==='Sprout'){
-            const dx=pressed&&t===0?2:0;
-            poly([[3,3],[5,3],[27-dx,16],[27-dx,17],[18,18],[23-dx,25-dx],[18-dx,28-dx],[13,20],[7,26-dx],[6,26-dx],[3,5]],main);
-            poly([[27-dx,16],[27-dx,17],[18,18],[23-dx,25-dx],[18-dx,28-dx],[17-dx,26-dx],[20-dx,24-dx],[15,17],[21,16]],low);
-            line(18-dx,28-dx,23-dx,25-dx,deep);
-            poly([[6,23-dx],[13,17],[13,20],[7,26-dx],[6,26-dx]],low);
-            line(7,26-dx,13,20,deep);
-            line(3,3,6,23-dx,shine);line(4,3,24-dx,15,shine);
-            line(4,4,7,7,white);line(5,4,13,9,white);
-            line(4,5,5,13,white);line(5,5,6,10,shine);
-            dot(5,15,white);dot(6,16,shine);
-            if(pressed||(!over&&t===3)){
-                line(8,13,10,13,ink);line(15,13,17,13,ink);
-                if(pressed){dot(8,12,ink);dot(17,12,ink);}
-            }else if(over){
-                line(8,13,9,12,ink);line(9,12,10,13,ink);
-                line(15,13,16,12,ink);line(16,12,17,13,ink);
-            }else{
-                rect(8,11,2,4,ink);rect(15,11,2,4,ink);
-                dot(8,11,white);dot(15,11,white);
-            }
-            rect(7,15,3,1,0xFF8FC2FF);rect(16,15,3,1,0xFF8FC2FF);
-            dot(11,15,ink);rect(12,16,2,1,ink);dot(14,15,ink);
-            inked();
-            spark(24,6,[3,2,1,2][t],pressed?0xFF8FC2FF:gold);
-            spark(27,23,[1,2,1,0][t],over?gold:lime);
-            spark(17,3,[1,0,2,1][t],0x4FD8C4FF);
-        }else if(name==='Heart'){
-            const y=pressed?2:[0,-1,0,1][t];
-            const c=over?0xFF5D86FF:pressed?0xD24772FF:0xFF8FC2FF;
-            poly([[4,8+y],[7,5+y],[12,5+y],[15,8+y],[18,5+y],[23,5+y],[26,8+y],[26,14+y],[15,26],[4,14+y]],c);
-            poly([[4,13+y],[15,23],[24,13+y],[24,6+y],[26,8+y],[26,14+y],[15,26],[4,14+y]],0xDC4C83FF);
-            line(15,26,26,14+y,0xA43F70FF);
-            line(6,9+y,8,7+y,white);rect(8,7+y,4,2,white);rect(6,9+y,2,3,white);
-            dot(8,13+y,white);line(18,7+y,22,7+y,0xFFD8EBFF);
-            inked();spark(24,22,[1,2,3,2][t]);spark(5,19,[2,1,0,1][t],0xFF8FC2FF);
-        }else if(name==='Blade'){
-            const blade=pressed?0xEF5023FF:over?0xB48CFFFF:0x4FD8C4FF;
-            poly([[4,3],[10,4],[23,17],[18,22],[5,9]],white);
-            poly([[4,3],[20,18],[18,22],[5,9]],blade);
-            line(5,9,18,22,pressed?0xA43F70FF:0x2F4BE0FF);
-            line(9,4,22,17,0x8AA8FFFF);
-            poly([[19,23],[23,19],[29,25],[25,29]],ink);
-            line(21,22,26,27,0xB03A10FF);
-            line(22,21,27,26,0xFF8FC2FF);
-            rect(25,25,4,4,gold);rect(25,25,2,2,white);
-            poly([[13,23],[23,13],[25,15],[15,25]],gold);
-            line(15,25,25,15,0xB45123FF);line(13,23,23,13,white);
-            rect(17,17,5,5,ink);rect(18,18,3,3,0x6C00FFFF);dot(18,18,white);
-            inked();spark(17+t*2,5+t*2,[1,2,2,1][t],gold);
-            spark(6,17,[2,1,0,1][t],blade);
-        }else if(name==='Sight'){
-            const b=pressed?3:over?5:6;
-            const c=over?0xFF8FC2FF:pressed?0xEF5023FF:lime;
-            for(let i=-12;i<=12;i++)if(Math.abs(i)>b&&Math.abs(i)<=b+5){
-                rect(15+i,14,1,3,c);rect(14,15+i,3,1,c);
-            }
-            for(const xs of [-1,1])for(const ys of [-1,1]){
-                const d=b+1+(t%2);
-                for(let k=0;k<3;k++){
-                    dot(15+xs*(d-k),15+ys*d,white);
-                    dot(15+xs*d,15+ys*(d-k),white);
-                }
-            }
-            rect(14,14,3,3,c);dot(15,15,white);inked(1,false);
-        }else if(name==='Ghost'){
-            const y=pressed?3:[1,0,1,2][t];
-            poly([[6,12+y],[8,7+y],[12,4+y],[19,4+y],[23,7+y],[25,12+y],[25,24+y],[22,24+y],[20,21+y],[17,25+y],[14,25+y],[11,21+y],[9,24+y],[6,24+y]],over?0xFF8FC2FF:pressed?0xB48CFFFF:white);
-            line(24,10+y,24,23+y,0xB48CFFFF);line(25,12+y,25,24+y,0x8AA8FFFF);
-            for(const x of [11,18]){
-                rect(x,12+y,3,pressed?1:5,ink);
-                if(!pressed)dot(x,12+y,white);
-            }
-            rect(9,17+y,3,1,0xE0669EFF);rect(20,17+y,3,1,0xE0669EFF);
-            line(15,17+y,16,17+y,ink);inked();
-            spark(26,5,[1,2,3,2][t]);spark(3,12,[1,0,1,2][t],0x4FD8C4FF);
-        }else{
-            const c=which?main:white;
-            poly([[4,3],[22,20],[14,20],[19,27],[15,29],[10,21],[4,27]],c);
-            line(4,27,10,21,0xB6B3AEFF);line(15,29,19,27,low);line(14,20,22,20,0xB6B3AEFF);
-            inked(1,false);
-        }
-        return frame(pixels);
     }
-    p.states=STATES.map((_,i)=>{
-        const count=name==='Classic'?1:(i===2?2:4);
-        const s=state(Array.from({length:count},(_,t)=>draw(i,t)),[4,7,8][i]);
-        if(name==='Sprout'&&!i)s.frames[0].hold=4;
-        return s;
-    });
-    return p;
+    return cells;
 }
-
+function starter(id){
+    const design=cursorById.get(id),project=newProject(16);
+    project.x=design.x;project.y=design.y;
+    project.example={x:design.x,y:design.y};
+    // Native artwork on a 16-cell grid, with a 32-screen-pixel footprint by default.
+    project.scale=2;
+    const series=cursorLoops.get(id)||[id];
+    project.states[0]=state(series.map(tile=>frame(cursorPixels(tile))),id===10?3:6);
+    if(id===168){
+        // All three native shapes share the same tip. No outlines or recolouring added.
+        project.states[1]=state([frame(cursorPixels(86))]);
+        project.states[2]=state([frame(cursorPixels(87))]);
+    }
+    return project;
+}
 
 // images.js
 const MAX_PIXELS=16777216,MAX_BYTES=24*1024*1024;
@@ -662,7 +733,7 @@ function tester(){
 
 
 // editor.js
-let model=starter('Sprout'),active=0,selected=0;
+let model=starter(168),active=0,selected=0;
 let ink=0x9BE338FF,tool='pencil',brush=1,showGrid=true;
 let live,board,playing=false,playIndex=0,playStart=0;
 const past=[],future=[];
@@ -1180,18 +1251,74 @@ $('linkIdle').onclick=()=>{
     if(!active)return;
     $('stateDialog').close();change(()=>{model.states[active]=null;selected=0;});
 };
-$('starters').onclick=()=>{
-    if(!$('starterGrid').childElementCount){
-        STARTERS.forEach((name,i)=>{
-            const sample=starter(name),b=make('button','starter'),canvas=make('canvas');
-            b.style.setProperty('--card','var(--g-'+['teal','pink','yellow','purple-glow','blue-glow','lime'][i]+')');
-            paintCanvas(canvas,sample.states[0].frames[0].pixels,sample.n);
-            b.append(canvas,make('span',null,name));
-            b.onclick=()=>{$('starterDialog').close();newDesign(starter(name));};
-            $('starterGrid').appendChild(b);
-        });
+const presetGrid=$('starterGrid'),presetSearch=$('presetSearch'),presetGroup=$('presetGroup'),presetTarget=$('presetTarget');
+const highlighted=[168,137,57,106,150,6,86,138,50,108,127,10,26,139,32,146,128,189];
+const displayCursors=highlighted.map(id=>cursorById.get(id)).concat(CURSOR_CELLS.filter(c=>!highlighted.includes(c.id)));
+const presetCards=new Map();
+for(const group of new Set(CURSOR_CELLS.map(c=>c.group)))presetGroup.add(new Option(group,group));
+function choosePreset(id){
+    const mode=presetTarget.value;
+    if(mode==='insert'&&current().frames.length>=MAX_FRAMES)return;
+    $('starterDialog').close();
+    if(mode==='new'){newDesign(starter(id));return;}
+    // The existing project keeps its scale, global hotspot, frame timings and other states.
+    change(()=>{
+        const s=detach(),pixels=cursorPixels(id,model.n);
+        if(mode==='replace')s.frames[selected]=frame(pixels,s.frames[selected].hold);
+        else s.frames.splice(++selected,0,frame(pixels));
+    });
+    board.fit();setTool('pencil');
+}
+function presetCard(c){
+    if(presetCards.has(c.id))return presetCards.get(c.id);
+    const item=make('button','starter'),art=make('span','presetArt'),canvas=make('canvas');
+    item.type='button';item.dataset.preset=c.id;
+    item.style.setProperty('--card','var(--g-'+c.tint+')');
+    canvas.setAttribute('aria-hidden','true');
+    paintCanvas(canvas,cursorPixels(c.id),16);
+    const more=c.id===168?' · Idle, Hover and Press':cursorLoops.has(c.id)?' · '+cursorLoops.get(c.id).length+' frames':'';
+    item.title=c.name+' · '+c.group+' · Hotspot '+c.x+', '+c.y+more;
+    item.setAttribute('aria-description',c.group+', hotspot '+c.x+', '+c.y+more);
+    art.appendChild(canvas);
+    item.append(art,make('span','presetName',c.name));
+    item.onclick=()=>choosePreset(c.id);
+    presetCards.set(c.id,item);
+    return item;
+}
+function listPresets(){
+    const terms=presetSearch.value.trim().toLowerCase().split(/\s+/);
+    const rows=displayCursors.filter(c=>{
+        const keys=(c.name+' '+c.group+' '+c.terms+' '+c.id).toLowerCase();
+        return (!presetGroup.value||presetGroup.value===c.group)&&terms.every(t=>keys.includes(t));
+    });
+    $('presetCount').textContent=rows.length+' cursor'+(rows.length===1?'':'s');
+    if(rows.length)presetGrid.replaceChildren(...rows.map(presetCard));
+    else{
+        const empty=make('div','presetEmpty'),reset=make('button','g-btn g-btn--sm','Show all cursors');
+        reset.onclick=()=>{presetSearch.value='';presetGroup.value='';listPresets();presetSearch.focus();};
+        empty.append(make('p',null,'No cursors match this search.'),reset);
+        presetGrid.replaceChildren(empty);
     }
+    presetGrid.scrollTop=0;
+}
+function describePresetMode(){
+    const next=presetTarget.value==='insert',create=presetTarget.value==='new';
+    const where=STATES[active]+' frame '+(selected+1);
+    $('presetHint').textContent=create?'Choose a preset to start over. Undo restores your project.':
+        (next?'Add after ':'Replace ')+where+'. Your grid and hotspot stay the same.';
+}
+presetSearch.oninput=presetGroup.onchange=listPresets;
+presetTarget.onchange=describePresetMode;
+$('starters').onclick=()=>{
+    if(board.busy)return;
+    pauseForEdit();
+    presetSearch.value='';presetGroup.value='';
+    presetTarget.querySelector('[value=insert]').disabled=current().frames.length>=MAX_FRAMES;
+    const untouched=model.example&&model.n===16&&model.scale===2&&model.x===model.example.x&&model.y===model.example.y;
+    presetTarget.value=(active||selected||!untouched)?'replace':'new';
+    describePresetMode();listPresets();
     showDialog('starterDialog');
+    if(matchMedia('(pointer: fine)').matches)presetSearch.focus({preventScroll:true});
 };
 $('new').onclick=$('startBlank').onclick=()=>{
     dialogOpen().close();

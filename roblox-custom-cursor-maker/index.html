@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="/static/grug/grug.css">
 <link rel="stylesheet" href="/static/grug/menu.css">
-<link rel="stylesheet" href="./editor.css">
+<link rel="stylesheet" href="./editor.css?v=fea17226d59b">
 <link rel="stylesheet" href="/static/grug/roblox-ui/site.css">
 <script src="/static/grug/menu.js" defer></script>
 <script src="/static/grug/roblox-ui/site.js" defer></script>
@@ -43,7 +43,7 @@
   <header class="intro">
     <h1 class="g-h1">Roblox Custom Cursor Maker</h1>
     <div class="row actions">
-      <button id="starters" class="g-btn">Starters</button>
+      <button id="starters" class="g-btn" aria-haspopup="dialog" aria-controls="starterDialog">Presets</button>
       <button id="import" class="g-btn g-btn--ink">Import image</button>
     </div>
   </header>
@@ -108,7 +108,7 @@
       </div>
       <div class="row between viewbar">
         <button id="grid" class="g-btn g-btn--ghost g-btn--sm" aria-pressed="true" aria-label="Show grid" title="Toggle grid lines (G)"><span>Grid</span></button>
-        <span id="position" class="subtle">32 × 32</span>
+        <span id="position" class="subtle">16 × 16</span>
         <div class="row smallgap">
           <button id="pan" class="g-btn maker-word g-btn--sm g-btn--ghost" aria-pressed="false" aria-label="Pan zoomed canvas" title="Pan a zoomed canvas">Pan</button>
           <button id="out" class="g-btn maker-word g-btn--sm g-btn--ghost" disabled aria-label="Zoom out" title="Zoom out (−)">Zoom out</button>
@@ -156,8 +156,8 @@
       <section class="divided settings">
         <div class="row between"><h2 class="g-h4">Cursor</h2><span id="outputSize" class="subtle"></span></div>
         <div class="two">
-          <label>Grid size<select id="size" class="g-input" aria-label="Grid size"><option value="16">16 × 16</option><option value="24">24 × 24</option><option value="32" selected>32 × 32</option><option value="48">48 × 48</option><option value="64">64 × 64</option></select></label>
-          <label>Pixel size<select id="scale" class="g-input" aria-label="Pixel size"><option value="1">1 px</option><option value="2">2 px</option><option value="3">3 px</option><option value="4">4 px</option></select></label>
+          <label>Grid size<select id="size" class="g-input" aria-label="Grid size"><option value="16" selected>16 × 16</option><option value="24">24 × 24</option><option value="32">32 × 32</option><option value="48">48 × 48</option><option value="64">64 × 64</option></select></label>
+          <label>Pixel size<select id="scale" class="g-input" aria-label="Pixel size"><option value="1">1 px</option><option value="2" selected>2 px</option><option value="3">3 px</option><option value="4">4 px</option></select></label>
         </div>
         <div class="hotHeader row between"><span>Hotspot</span><button id="setHot" class="textBtn" aria-pressed="false" title="Pick the click point for all states">Pick on grid</button></div>
         <div class="two">
@@ -201,12 +201,28 @@
   <p class="fine">Changes stay in this tab until you save. Closing or refreshing clears them.</p>
   <p class="warning" id="filesError" role="alert"></p>
 </dialog>
-<dialog id="starterDialog" aria-labelledby="starterTitle">
-  <div class="row between"><h2 class="g-h3" id="starterTitle">Choose a starter</h2><button class="g-btn maker-word g-btn--sm" data-close aria-label="Close">Close</button></div>
-  <p class="fine">Each design includes Idle, Hover and Press. You can edit every pixel.</p>
-  <div id="starterGrid"></div>
-  <button id="startBlank" class="g-btn">Start blank</button>
-  <p class="fine">A starter replaces the current project. Undo brings it back.</p>
+<dialog id="starterDialog" aria-labelledby="starterTitle" aria-describedby="presetCredit">
+  <div class="row between presetTop">
+    <div>
+      <h2 class="g-h3" id="starterTitle">Cursor presets</h2>
+      <p class="fine" id="presetCredit">Cursor Pixel Pack by Kenney · CC0</p>
+    </div>
+    <button class="g-btn maker-word g-btn--sm" data-close aria-label="Close">Close</button>
+  </div>
+  <div class="presetFilters">
+    <input type="search" id="presetSearch" class="g-input" placeholder="Search cursors" aria-label="Search cursors" maxlength="64" autocomplete="off" spellcheck="false">
+    <select id="presetGroup" class="g-input" aria-label="Cursor category"><option value="">All categories</option></select>
+  </div>
+  <div class="presetInfo row between">
+    <span id="presetCount" role="status"></span>
+    <span>16 × 16</span>
+  </div>
+  <div id="starterGrid" role="group" aria-label="Choose a preset"></div>
+  <div class="presetActions">
+    <label class="presetTargetLabel">Use as<select id="presetTarget" class="g-input"><option value="new">New cursor</option><option value="replace">Replace frame</option><option value="insert">Insert frame</option></select></label>
+    <button id="startBlank" class="g-btn g-btn--sm">Start blank</button>
+    <p class="fine" id="presetHint"></p>
+  </div>
 </dialog>
 <dialog id="stateDialog" aria-labelledby="stateTitle">
   <div class="row between"><h2 class="g-h3" id="stateTitle">Copy state</h2><button class="g-btn maker-word g-btn--sm" data-close aria-label="Close">Close</button></div>
@@ -291,6 +307,7 @@
     <dt>Ctrl / ⌘ Z</dt><dd>Undo, add Shift to redo</dd>
     <dt>Ctrl / ⌘ S</dt><dd>Save the editable project</dd>
   </dl>
+  <details><summary>Cursor presets</summary><p>Start with a 16 × 16 design from Kenney’s Cursor Pixel Pack (CC0). Classic comes with three states. Clock and Hourglass animate. Other presets follow Idle until you edit Hover or Press.</p><p>Choose Replace frame or Insert frame to keep your current project. The preset scales to your grid, and the hotspot stays in place.</p></details>
   <details><summary>Import and performance</summary><p>Use up to 24 frames per state, 24 MB and 16 megapixels per import. Sprite sheets read left to right, then down. Grid changes resize every frame using nearest pixels. Save your project before shrinking detailed art.</p>
   <p>Small, mostly transparent cursors use fewer Roblox GUI objects. A full 64 × 64 design can use 4,096 Frames per player. Start with 16 or 32 and test on the devices you support.</p></details>
   <details><summary>Font licenses</summary><pre>Copyright 2023 The Schibsted Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)
@@ -390,6 +407,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </pre></details>
 </dialog>
 <script src="/static/grug/grug.js"></script>
-<script src="./editor.js"></script>
+<script src="./editor.js?v=3c33b782e66f"></script>
 </body>
 </html>

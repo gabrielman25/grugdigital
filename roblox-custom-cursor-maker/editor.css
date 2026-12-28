@@ -135,10 +135,70 @@ dialog .g-btn{max-width:100%}
 dialog pre{font:400 .8rem/1.4 var(--g-font-mono);white-space:pre-wrap;overflow-wrap:anywhere}
 .fileGrid,.keys{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
 .fileGrid .g-btn{padding:.6rem .75rem;font-size:.93rem}
-#starterGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem .75rem}
-.starter{display:grid;gap:.42rem;place-items:center;font-size:.95rem;font-weight:700}
-.starter canvas{display:block;image-rendering:pixelated;aspect-ratio:1;width:100%;padding:12%;background:var(--card);border-radius:var(--g-r-cover);transition:transform var(--g-dur-1),box-shadow var(--g-dur-1)}
-.starter:hover canvas{transform:translateY(-3px);box-shadow:0 3px 0 var(--g-ink)}
+/* The live test target stays put as the Idle, Hover and Press labels change. */
+body.g-root .tester>.row:first-child{column-gap:.35rem}
+body.g-root #previewState{min-width:3.25rem;justify-content:center;padding-inline:.35rem}
+/* Presets keep their original pixels. Only the background swatches use Grug colours. */
+#starterDialog{width:min(52rem,calc(100vw - 1.8rem));max-width:100%;max-height:calc(100dvh - 1.8rem);padding:1.35rem 1.45rem 1.15rem}
+#starterDialog[open]{display:grid;grid-template-rows:auto auto auto minmax(6rem,1fr) auto;gap:.8rem;height:min(43rem,calc(100dvh - 1.8rem))}
+.presetTop h2{font-size:1.55rem;line-height:1.2}
+#presetCredit,.presetInfo,#presetHint{color:var(--g-muted)}
+#presetCredit{margin-top:.19rem}
+.presetFilters{display:grid;grid-template-columns:minmax(0,1fr) minmax(11rem,32%);gap:.65rem}
+#presetSearch,#presetGroup,#presetTarget{height:2.6rem;font-size:1rem}
+#presetSearch{appearance:auto;min-width:0;background:var(--g-white)}
+#presetSearch::placeholder{color:var(--g-muted);opacity:1}
+.presetInfo{font-size:.855rem;font-weight:650;line-height:1.2}
+#starterGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-content:start;gap:.85rem .78rem;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:.32rem .4rem .45rem;margin:-.3rem -.38rem -.15rem}
+.starter{display:grid;grid-template-rows:auto 1fr;justify-items:stretch;align-items:start;gap:.42rem;color:var(--g-ink);font-size:.87rem;line-height:1.15;font-weight:700;text-align:center;border-radius:var(--g-r-cover)}
+.presetArt{height:5.3rem;display:grid;place-items:center;overflow:hidden;background:var(--card);border-radius:var(--g-r-cover);transition:transform var(--g-dur-1),box-shadow var(--g-dur-1)}
+.starter canvas{display:block;width:48px;height:48px;image-rendering:pixelated}
+.starter:focus-visible{outline:3px solid var(--g-blue);outline-offset:2px}
+.presetName{overflow-wrap:anywhere}
+@media(hover:hover){.starter:hover .presetArt{transform:translateY(-3px);box-shadow:0 3px 0 var(--g-ink)}}
+.starter:active .presetArt{transform:translateY(1px);box-shadow:none}
+.presetEmpty{grid-column:1/-1;text-align:center;display:grid;justify-items:center;gap:.9rem;padding:1rem}
+.presetActions{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.36rem .65rem;padding-top:.8rem;border-top:2px solid var(--g-line-soft)}
+.presetTargetLabel{display:flex;align-items:center;gap:.58rem;min-width:0;font-weight:700;font-size:.925rem;white-space:nowrap}
+#presetTarget{width:auto;max-width:100%;min-width:0}
+#presetHint{grid-column:1/-1;line-height:1.35}
+@media(max-width:760px){#starterGrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:625px){
+    #starterDialog{padding:1.05rem}
+    #starterGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem .55rem}
+    .presetArt{height:4.6rem}.starter{font-size:.815rem}
+    .presetFilters{grid-template-columns:minmax(0,1fr) minmax(8.9rem,40%);gap:.45rem}
+}
+@media(max-width:480px){
+    #starterDialog{width:calc(100vw - 1rem);max-height:calc(100dvh - 1rem);padding:.95rem}
+    #starterDialog[open]{gap:.66rem;height:min(47rem,calc(100dvh - 1rem))}
+    .presetTop h2{font-size:1.32rem}
+    #presetCredit,#presetHint,.presetInfo{font-size:.78rem}
+    #starterGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .presetArt{height:4.3rem}
+    .presetTargetLabel{gap:.32rem;font-size:.79rem}
+    .presetActions{gap:.38rem}
+    #presetTarget,#presetGroup,#presetSearch{padding-inline:.45rem}
+    #startBlank{padding-inline:.6rem;font-size:.8rem}
+}
+@media(max-width:365px){
+    #starterDialog{padding:.75rem}
+    .presetFilters{grid-template-columns:minmax(0,1fr) 8.9rem}
+    .presetTargetLabel{font-size:0;gap:0}
+    #starterGrid{gap:.65rem .4rem}
+    .starter{font-size:.78rem}
+    #presetSearch::placeholder{font-size:.82rem}
+}
+@media(max-height:490px){
+    #starterDialog[open]{gap:.5rem;grid-template-rows:auto auto minmax(6rem,1fr) auto;padding:.66rem .85rem;max-height:calc(100dvh - .5rem);height:calc(100dvh - .5rem)}
+    .presetTop>div{display:flex;align-items:baseline;gap:.75rem;flex-wrap:wrap}
+    .presetTop h2{font-size:1.22rem}
+    #presetCredit,#presetHint{font-size:.78rem}
+    .presetInfo{display:none}
+    .presetActions{padding-top:.42rem;gap:.32rem .65rem}
+    .presetArt{height:3.6rem}
+    #presetSearch,#presetGroup,#presetTarget{height:2.25rem}
+}
 .importPreview,.exportOverview{display:flex;gap:1rem;align-items:center;background:var(--g-surface-2);padding:.8rem;border-radius:var(--g-r-lg)}
 .importPreview canvas,.exportOverview canvas{width:5rem;height:5rem;image-rendering:pixelated;background:var(--g-bg-2);border-radius:.5rem;flex-shrink:0}
 .exportOverview canvas{width:4.5rem;height:4.5rem;background:var(--g-lime-100);padding:.42rem}
@@ -284,7 +344,6 @@ summary{font-weight:750}
     .tools{gap:.24rem}.tools .g-btn span{display:none}.tools .g-btn{border-radius:var(--g-r-pill);min-height:2.5rem}.two input,.two select{font-size:.9rem}
     .workspace{--inset:.54rem}
     .transform .g-btn{width:1.9rem}
-    #starterGrid{grid-template-columns:repeat(2,1fr)}
 }
 
 
