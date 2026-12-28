@@ -84,6 +84,7 @@
       ['Roblox Proximity Prompt Maker', '/roblox-custom-proximity-prompt-maker/', '/roblox-custom-proximity-prompt-maker/menu-preview.webp'],
       ['Roblox Inventory & Hotbar Maker', '/roblox-custom-inventory-and-hotbar-maker/', '/roblox-custom-inventory-and-hotbar-maker/menu-preview.webp'],
       ['Roblox Dialogue Maker', '/roblox-studio-dialogue-maker/', '/roblox-studio-dialogue-maker/menu-preview.webp'],
+      ['Roblox Health Bar & Nametag Maker', '/roblox-health-bar-and-nametag-maker/', '/roblox-health-bar-and-nametag-maker/menu-preview.webp'],
       ['Roblox Chain Maker', '/roblox-custom-chain-maker/', '/roblox-custom-chain-maker/menu-preview.webp'],
       ['Roblox Screen Transition & Teleporter Maker', '/roblox-screen-transition-maker/', '/roblox-screen-transition-maker/menu-preview.webp']
     ]) },

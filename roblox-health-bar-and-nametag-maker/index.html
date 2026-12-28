@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en" data-g-theme="light" data-g-accent="lime">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#EFEFEF">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Build a health bar and nametag for a Roblox Humanoid. Try hits and heals on a 3D character and export an editable model for Roblox Studio.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-BbUIxZ1Jwj0M5qlVgWemu/wsQwY6nF66gKrRFe8ILj0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="robots" content="noindex">
+<title>Roblox Health Bar &amp; Nametag Maker · Experimental · Grug Digital</title>
+<link rel="icon" href="/favicon.png">
+<link rel="canonical" href="https://grugdigital.com/roblox-health-bar-and-nametag-maker/">
+<meta property="og:title" content="Roblox Health Bar &amp; Nametag Maker">
+<meta property="og:site_name" content="Grug Digital">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://grugdigital.com/roblox-health-bar-and-nametag-maker/menu-preview.webp">
+<meta property="og:image:alt" content="Cleo below a segmented health bar and nametag">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="/static/grug/roblox-ui/fonts.css">
+<link rel="stylesheet" href="/static/grug/roblox-ui/site.css">
+<link rel="stylesheet" href="./editor.css">
+<script src="/static/grug/grug.js" defer></script>
+<script src="/static/grug/menu.js" defer></script>
+<script src="/static/grug/roblox-ui/site.js" defer></script>
+<script src="/static/grug/roblox-ui/notices.js" defer></script>
+<script src="./editor.js" defer></script>
+<link rel="modulepreload" href="./actor-2.js">
+</head>
+<body class="g-root" data-maker="health">
+<div class="shell">
+<header class="top split">
+  <a class="brand" href="/" aria-label="Grug Digital home"><span data-g-logo="lockup" aria-hidden="true"></span><span data-g-logo="tile" aria-hidden="true"></span></a>
+  <nav aria-label="Project" class="actions row">
+    <button class="g-btn g-btn--ghost" id="open" aria-label="Open model" title="Reopen a model exported by this maker">Open<span class="wide"> model</span></button>
+    <input type="file" id="file" accept=".rbxmx" hidden>
+    <button class="g-btn g-btn--ghost" id="setup" aria-label="Studio setup"><span class="wide">Studio </span>setup</button>
+    <button class="g-btn g-btn--brand" id="export" aria-label="Export .rbxmx">Export<span class="wide"> .rbxmx</span></button>
+    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+  </nav>
+</header>
+<main>
+  <p class="lab-status"><b>Experimental</b><span>Roblox Studio testing is pending.</span></p>
+  <div class="heading split">
+    <h1 class="g-h1">Roblox Health Bar &amp; Nametag Maker</h1>
+    <div class="row history" role="group" aria-label="Edit history">
+      <button class="g-btn g-btn--ghost g-btn--sm" id="undo" disabled>Undo</button>
+      <button class="g-btn g-btn--ghost g-btn--sm" id="redo" disabled>Redo</button>
+      <button class="g-btn g-btn--ghost g-btn--sm" id="reset">Reset</button>
+    </div>
+  </div>
+  <p id="error" class="warning" role="alert" hidden></p>
+  <noscript>This maker needs JavaScript. Open the HTML in a web browser.</noscript>
+  <div id="layout">
+    <section class="g-card" id="live" aria-label="Live preview">
+      <div class="split toolbar">
+        <div class="g-seg" role="group" aria-label="Export type">
+          <button data-mode="Tag" aria-pressed="true">Overhead</button>
+          <button data-mode="HUD" aria-pressed="false">My HUD</button>
+        </div>
+        <button id="view" class="g-btn g-btn--ghost g-btn--sm" aria-controls="testing" aria-expanded="false">Test view</button>
+      </div>
+      <div id="testing" class="stack" hidden>
+        <div id="cameraDistance" class="slider">
+          <label class="micro" for="camera">Distance</label>
+          <input id="camera" type="range" min="12" max="130" step="1" value="12" class="g-range">
+          <output id="away" for="camera">12 studs</output>
+        </div>
+        <div class="split">
+          <label class="row micro"><input class="g-check" type="checkbox" id="block">Block view</label>
+          <button class="link" id="resetView">Reset view</button>
+        </div>
+        <p id="visibilityHint" class="note"></p>
+      </div>
+      <div id="scene" data-ready="loading" tabindex="0" role="group" aria-label="3D character preview. Drag or use the left and right arrows to turn. Home resets the angle.">
+        <canvas id="floor" aria-hidden="true"></canvas>
+        <canvas id="world" aria-hidden="true"></canvas>
+        <div id="wall" hidden></div>
+        <div id="plate" hidden aria-hidden="true">
+          <div id="Title" class="line"></div>
+          <div id="NameLabel" class="line"></div>
+          <div id="track"><div id="cells" hidden></div><div id="loss"></div><div id="liveFill"></div><div id="Value" class="line"></div></div>
+        </div>
+        <p id="assetNote">Loading the Grug R6 character…</p>
+        <p id="sceneNote" hidden></p>
+        <div id="sceneControls">
+          <select id="actor" aria-label="Preview character">
+            <option value="2">Cleo</option>
+            <option value="1">Ben</option>
+            <option value="0">Mira</option>
+          </select>
+          <span class="tip">Drag to turn</span>
+          <button id="idle" aria-label="Pause idle animation">Pause</button>
+        </div>
+      </div>
+      <div class="row sim" role="group" aria-label="Preview health">
+        <label for="hp" class="micro">Health</label>
+        <input class="g-range" type="range" min="0" max="100" value="75" id="health" aria-label="Preview health slider">
+        <input class="g-input" type="number" id="hp" value="75" inputmode="numeric" min="0" max="100" step="1">
+        <label for="max" class="micro muted">Max</label>
+        <input class="g-input" type="number" id="max" inputmode="numeric" min="1" max="9999" step="1" value="100">
+      </div>
+      <div class="commands" role="group" aria-label="Simulate health changes">
+        <button id="hit" class="g-btn g-btn--ink">Hit −25</button>
+        <button id="heal" class="g-btn g-btn--brand">Heal +25</button>
+        <button id="defeat" class="g-btn">Defeat</button>
+        <button id="respawn" class="g-btn">Respawn</button>
+      </div>
+      <p class="sr" id="voice" role="status"></p>
+      <p class="note simNote" id="simNote">Preview only. The export reads health from the Humanoid.</p>
+    </section>
+    <section class="g-card" id="controls" aria-label="Design">
+      <div id="dock" class="row" hidden>
+        <div id="mini"><span id="miniState" class="note"></span></div>
+        <button id="backToScene" class="g-btn g-btn--sm">View 3D</button>
+      </div>
+      <div id="tabs" class="g-seg" role="group" aria-label="Design settings">
+        <button data-tab="bar" aria-pressed="true" aria-controls="bar">Bar</button>
+        <button data-tab="type" aria-pressed="false" aria-controls="type">Nametag</button>
+        <button data-tab="motion" aria-pressed="false" aria-controls="motion">Motion</button>
+        <button data-tab="place" aria-pressed="false" aria-controls="place">Position</button>
+      </div>
+      <section id="bar" class="panel" aria-label="Bar">
+        <div class="split palettesHead"><h2 class="g-h4">Lospec palettes</h2><a id="credit" class="link" rel="noopener noreferrer" target="_blank"></a></div>
+        <div id="palettes" role="group" aria-label="Color presets"></div>
+        <div class="split divider"><h2 class="g-h4">Health bar</h2><button class="link" id="tryLow">Try low health</button></div>
+        <div id="barKinds" class="g-seg" role="group" aria-label="Health bar type">
+          <button data-kind="Continuous" aria-pressed="true">Continuous</button>
+          <button data-kind="Segmented" aria-pressed="false">Segmented</button>
+        </div>
+        <div class="pair" id="barOptions">
+          <div data-fields="amount"></div>
+          <div data-fields="shape" id="continuousShape"></div>
+          <div id="fastCounts" class="field" hidden>
+            <span class="micro">Quick count</span>
+            <div role="group" class="typeOptions" aria-label="Segment count presets">
+              <button data-count="5" aria-label="5 segments" aria-pressed="false">5</button>
+              <button data-count="10" aria-label="10 segments" aria-pressed="true">10</button>
+            </div>
+          </div>
+        </div>
+        <div id="segmentControls" class="stack" hidden>
+          <div data-fields="count spacing roundness" class="stack"></div>
+          <p id="fitNotice" class="note" role="status" hidden></p>
+        </div>
+        <div class="stack" data-fields="width height border"></div>
+        <div class="pair" data-fields="fill low empty edge"></div>
+        <div data-fields="threshold"></div>
+      </section>
+      <section id="type" class="panel" aria-label="Nametag and text" hidden>
+        <h2 class="g-h4">Nametag</h2>
+        <div class="pair" data-fields="identity badge"></div>
+        <div class="pair" data-fields="label title"></div>
+        <p class="note" id="identityHint"></p>
+        <div class="split divider"><h2 class="g-h4">Text style</h2><button class="link" id="match">Match fonts</button></div>
+        <div class="typeOptions" role="group" aria-label="Text layer">
+          <button data-part="name" aria-pressed="true">Name</button><button data-part="title" aria-pressed="false">Title</button><button data-part="value" aria-pressed="false">Health</button>
+        </div>
+        <div class="stack" data-layer="name" data-fields="nameFont nameSize headline"></div>
+        <div class="stack" data-layer="title" data-fields="titleFont titleSize subtitle" hidden></div>
+        <div class="stack" data-layer="value" data-fields="valueFont valueSize digits" hidden></div>
+        <div class="stack" data-fields="ink stroke"></div>
+        <p class="note" id="fontHint">Browser fonts approximate Roblox. Emoji vary by device.</p>
+      </section>
+      <section id="motion" class="panel" aria-label="Motion" hidden>
+        <div class="split"><h2 class="g-h4">Health changes</h2><button class="link" id="tryHit">Replay hit</button></div>
+        <p class="note">Numbers change right away. Set the fill time to zero for an instant bar.</p>
+        <div data-fields="smooth"></div>
+        <div class="divider" data-fields="delayed"></div>
+        <p class="note">After a hit, leave a band of color where the lost health was. Let it shrink back to the new value.</p>
+        <div id="trailFields" class="stack" data-fields="delay catchup trail"></div>
+        <p class="note">Healing cancels the trail. Changing max health resets the bar immediately.</p>
+        <p class="note" id="reduce">Reduced motion is respected in the browser and in Roblox.</p>
+      </section>
+      <section id="place" class="panel" aria-label="Position" hidden>
+        <h2 class="g-h4" id="placeTitle">Above the head</h2>
+        <div id="overhead" class="stack">
+          <div class="stack" data-fields="lift distance"></div>
+          <p class="note">The tag sits above the Head part. Increase the gap for tall hats. The camera and your character both need a clear view.</p>
+          <button id="testDistance" class="link">Test distance and walls</button>
+          <div class="divider" data-fields="suppress"></div>
+          <p class="note">If two names overlap, turn this on to hide Roblox’s original overhead display on this character while your tag is visible.</p>
+        </div>
+        <div id="hud" class="stack" hidden>
+          <div class="stack" data-fields="anchor margin"></div>
+          <p class="note">My HUD follows the local player inside the screen’s safe area. The meter scales down on small displays. Roblox’s built-in HUD stays in place.</p>
+        </div>
+        <div class="stack divider">
+          <h2 class="g-h4">In Roblox Studio</h2>
+          <p id="installHere" class="note"></p>
+          <button id="help" class="link">View setup steps</button>
+        </div>
+      </section>
+    </section>
+  </div>
+</main>
+<footer class="lower split">
+  <div class="row"><button id="guide" class="link">Installation guide</button><button id="scripts" class="link">View scripts</button></div>
+  <button id="credits" class="link">Credits &amp; licenses</button>
+</footer>
+<footer class="lab-footer"><a class="lab-directory" href="/directory/">Site directory</a></footer>
+</div>
+<dialog id="sheet" aria-labelledby="heading">
+  <div class="split sheetHeading"><h2 class="g-h3" id="heading"></h2><button id="close" class="g-btn g-btn--sm" autofocus>Close</button></div>
+  <div id="body"></div>
+</dialog>
+<script id="actors" type="application/json">[{"name":"Mira","module":"./actor-0.js"},{"name":"Ben","module":"./actor-1.js"},{"name":"Cleo","module":"./actor-2.js"}]</script>
+<script id="notices" type="application/json">{"Grug":"License\n=======\n\nYou may use these characters, their textures and animations in any number of personal or commercial projects:\ngames (including Roblox experiences), apps, videos, streams and prototypes. You may modify them.\nCredit (\"Characters by Grug Digital\") is appreciated but not required.\n\nYou may not resell, re-upload or redistribute the files themselves, as they are or modified, on their own or as part of\nanother asset pack, template, or avatar/clothing store listing.\n","fflate":"MIT License\n\nCopyright (c) 2023 Arjun Barrett\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.","three":"The MIT License\n\nCopyright © 2010-2024 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n"}</script>
+
+</body>
+</html>
