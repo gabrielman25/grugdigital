@@ -937,3 +937,85 @@
   .mx-reference span { font-size: 12px; padding-right: 11px; }
   .person .mx-reference span { display: none; }
 }
+
+/* Instant edits use the live Roblox Part palette. Full generator controls follow. */
+.mx-on .item .make [data-act='rand']{
+  white-space:nowrap;
+  padding-inline:10px;
+  font-size:clamp(13px,1.24cqi,16px);
+  flex-grow:1.22;
+}
+.mx-on .mx-quick { margin:0 0 10px; padding:1px 2px; }
+.mx-quick :is(.mx-q-head,.mx-shape,.mx-quick-size){
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  font-size:14px;
+}
+.mx-quick .mx-shape {
+  border-top:1px solid var(--line);
+  padding-top:12px;
+}
+.mx-quick .mx-swatches{
+  display:flex;
+  gap:6px;
+  overflow-x:auto;
+  padding:6px 3px 7px;
+  scrollbar-width:thin;
+}
+.mx-quick .mx-swatches button{
+  flex:0 0 32px; width:32px; height:32px;
+  border-radius:50%; background:var(--paint);
+  box-shadow:inset 0 0 0 1px #0002;
+}
+.mx-quick .mx-swatches button:hover,
+.mx-quick .mx-swatches button[aria-pressed=true]{
+  box-shadow:inset 0 0 0 2px var(--card),0 0 0 2px var(--text);
+}
+.mx-quick .mx-quick-size { margin:4px 0 10px; font-weight:600; }
+.mx-quick-size input{min-width:40px;flex:1;width:auto;accent-color:var(--deep);height:28px}
+.mx-quick-size output{font-variant-numeric:tabular-nums;min-width:46px;text-align:right}
+.mx-on .mx-quick .mx-link { font-size:13px;min-height:28px; }
+.mx-quick button:disabled { opacity:.55;cursor:default; }
+@container (max-width:412px){
+  .mx-on .item .make [data-act='rand']{font-size:14px;gap:4px;}
+  .mx-on .item .make:has([data-act=undo]:not([hidden])) button:not([data-act=undo]) .ic {display:none;}
+}
+@container (max-width:349px) {
+  .mx-on .item .make button:not([data-act=undo]) .ic {display:none;}
+  .mx-on .item .make .btn:not(.sq){font-size:13px;padding-inline:6px;}
+}
+
+.mx-on main.fit .item .pan>.own:has(.mx-quick) {
+  grid-template:'paint paint' max-content 'tabs parts' max-content 'panel panel' max-content / minmax(0,1fr) auto;
+  align-content:start;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+}
+.mx-on main.fit .mx-quick { grid-area:paint;min-width:0; }
+.mx-on main.fit .own:has(.mx-quick) .panel {overflow:visible;min-height:max-content;}
+.mx-on .item .make [data-act=rand]{position:relative;}
+.mx-on .item .make [data-act=rand].mx-finished::after{
+  content:"";
+  position:absolute;
+  inset:-4px -2px auto auto;
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  box-shadow:0 0 0 2px var(--card),inset 0 0 0 1px #0002;
+  background:var(--paint);
+}
+@container (max-width:760px) and (min-height:440px){
+  .mx-on main.fit .item .pan>.own:has(.mx-quick) {height:clamp(115px,25cqb,264px);}
+  .mx-on main.fit .item:has(.own:not([hidden])) .mx-lower {display:none}
+  .mx-on main.fit .item:has(.own:not([hidden])) .mx-r6 {min-height:33px}
+}
+@container (max-width:760px) and (max-height:700px){
+  .mx-on main.fit .item .pan>.own:has(.mx-quick) {height:clamp(100px,21cqb,152px)}
+  .mx-on main.fit .item:has(.own:not([hidden])) .mx-meter {padding-block:4px;}
+  .mx-on main.fit .item:has(.own:not([hidden])) .mx-reference span{display:none;}
+}
+.mx-on main.fit .own:has(.mx-quick) .tabs {min-height:44px;}

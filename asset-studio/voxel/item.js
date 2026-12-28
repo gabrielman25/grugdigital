@@ -1,3 +1,5 @@
+import { quickTools } from './quick.js';
+import { painted, sourceItem } from './paint.js';
 import { selected } from './capture.js';
 import { blockViewer } from './viewer.js';
 import { fileActions, access } from './entry.js';
@@ -87,6 +89,7 @@ export function mountItem(app, view, options) {
     preview,
     worker,
     result,
+    originalStyles,
     source,
     token,
     model,
@@ -132,6 +135,21 @@ export function mountItem(app, view, options) {
   }
   const valid = () => ready() && model === cur.m && token === signature();
   const adapter = access(app, cur, valid);
+  const quick = quickTools(app, cur, options, (finish) => {
+    if (!valid() || !result || saving || busy) return;
+    const it = sourceItem(cur.it);
+    if (finish && !originalStyles) return;
+    const styles = painted(originalStyles, finish);
+    clearTimeout(saveTimer);
+    saveTimer = 0;
+    cur.it = finish ? { ...it, p: { ...it.p, robloxPaint: finish }, edited: true } : it;
+    token = signature();
+    tier = undefined;
+    cur.name();
+    preview.repaint(styles);
+    controlsState();
+    check();
+  });
   function note(text = '', warn = false) {
     status.hidden = !text;
     status.classList.toggle('mx-warn', warn);
@@ -167,7 +185,7 @@ export function mountItem(app, view, options) {
           const rect = canvas.getBoundingClientRect();
           const reserve = (px) => Math.max(0, Math.min(0.38, (px + 6) / rect.height));
           return [
-            reserve(stats.getBoundingClientRect().bottom - rect.top),
+            reserve(meter.getBoundingClientRect().bottom - rect.top + (app.phone && app.main.querySelector('.own:not([hidden])') ? 0 : app.phone ? 32 : 40)),
             reserve(rect.bottom - reference.getBoundingClientRect().top),
           ];
         });
@@ -182,6 +200,7 @@ export function mountItem(app, view, options) {
   }
   function controlsState() {
     syncReference();
+    quick?.refresh(result, originalStyles, saving || busy || !result || !valid());
     const locked = tier === null && !busy && !failed;
     const tooLarge = !!(result && !locked && !busy && (result.partCount > MAX_PARTS || result.limited));
     download.hidden = (!failed && locked) || tooLarge;
@@ -219,7 +238,7 @@ export function mountItem(app, view, options) {
     else if (!result.limited && result.partCount > WARN_PARTS)
       warnings.push('Large model. Try fewer cells per meter for repeated props.');
     if (cfg.collision && unit < 0.05) warnings.push('Collision may extend beyond thin blocks.');
-    if (locked) warnings.push('Preview only. A license is needed for this selection.');
+    if (locked && !cur.it.p.robloxPaint) warnings.push('Preview only. A license is needed for this selection.');
     const headline = count(result.partCount) + (result.partCount === 1 ? ' Part' : ' Parts');
     const detail = [
       count(result.count) + (result.count === 1 ? ' voxel' : ' voxels'),
@@ -337,7 +356,7 @@ export function mountItem(app, view, options) {
     worker = null;
     ++generation;
     ++checkId;
-    choice = result = source = token = null;
+    choice = result = originalStyles = source = token = null;
     tier = undefined;
     failed = saving = false;
     delete stage.dataset.parts;
@@ -436,7 +455,7 @@ export function mountItem(app, view, options) {
     clearTimeout(compareTimer);
     clearTimeout(saveTimer);
     saveTimer = 0;
-    choice = result = null;
+    choice = result = originalStyles = null;
     saving = false;
     failed = false;
     lower.hidden = true;
@@ -473,9 +492,6 @@ export function mountItem(app, view, options) {
         if ('alternative' in data) {
           choice = data.alternative;
           controlsState();
-          // The measured suggestion arrives after the first frame. Refit
-          // the pair when it adds a row over a tall model on small screens.
-          if (choice && stage.dataset.r6 === 'ready') preview?.update('parts', false);
           return;
         }
         if (data.file) {
@@ -488,6 +504,8 @@ export function mountItem(app, view, options) {
           busy = false;
           options.prioritize(false);
           try {
+            originalStyles = result.styles;
+            result.styles = painted(originalStyles, cur.it.p.robloxPaint);
             updateImage(first ? source : null);
           } catch (e) {
             fail(e.message);
@@ -657,6 +675,7 @@ export function mountItem(app, view, options) {
         action: 'save',
         revision,
         settings: { name: source.name, scale: config.scale, collision: config.collision, readme },
+        finish: cur.it.p.robloxPaint,
       });
       sent = true;
     } catch {
@@ -701,6 +720,7 @@ export function mountItem(app, view, options) {
       options.prioritize(false);
       preview?.dispose();
       if (app.cur === cur) restoreMotion();
+      quick?.dispose();
       if (add) acts.append(add);
       if (file) file.textContent = originalFile;
       if (tri) tri.textContent = originalLabel;

@@ -1,3 +1,4 @@
+import { painted } from './paint.js';
 import { MIN_DENSITY } from './world.js';
 import { raster, rasterWorld, merge } from './raster.js';
 import { MIN_RESOLUTION, MAX_PARTS } from './blocks.js';
@@ -45,7 +46,7 @@ self.onmessage = ({ data }) => {
   try {
     if (action === 'save') {
       if (!result) throw Error('Refresh the preview before exporting.');
-      self.postMessage({ revision, file: modelFile(result, settings) });
+      self.postMessage({ revision, file: modelFile({ ...result, styles: painted(result.styles, data.finish) }, settings) });
       return;
     }
     if (source) {

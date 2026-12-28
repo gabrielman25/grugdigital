@@ -1,3 +1,4 @@
+import { painted, sourceItem } from './paint.js';
 import { worldSize, labelSize, decimal } from './world.js';
 import { capture } from './capture.js';
 import { blockViewer } from './viewer.js';
@@ -159,6 +160,10 @@ export function cards(app, getOptions) {
         return (id) => (canConvert(app.S.by[id]) ? app.library(id) : Promise.resolve([]));
       return target[prop];
     },
+  });
+  // Roblox finishes travel with the cart recipe, never through the geometry generator.
+  hook('work', function (it, op, options) {
+    return original.work.call(this, op === 'make' ? sourceItem(it) : it, op, options);
   });
   hook('prepare', () => {});
   for (const name of ['front', 'results'])
@@ -412,6 +417,7 @@ export function cards(app, getOptions) {
           true
         );
       }
+      result.styles = painted(result.styles, it.p.robloxPaint);
       const { canvas: snap, pixelsPerMeter } = renderer.thumbnail(result, source);
       const image = document.createElement('canvas');
       image.width = snap.width;

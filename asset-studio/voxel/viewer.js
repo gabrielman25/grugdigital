@@ -360,6 +360,9 @@ export function viewer(canvas, source, onError) {
       source.el = orientation.el ?? 20;
       reset();
     }
+    if (fixed && (result?.resolution !== next?.resolution ||
+        result?.bounds.span.some((n,i) => n !== next?.bounds.span[i]) ||
+        result?.bounds.min.some((n,i) => n !== next?.bounds.min[i]))) fitted = null;
     result = next;
     if (!result) {
       request();
@@ -472,11 +475,15 @@ export function viewer(canvas, source, onError) {
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, opaque + translucent.length);
   }
 
-  let yaw, pitch, zoom;
+  // Fit a Roblox item once, from its home angle. The orbit moves the camera
+  // around one fixed origin, including when the reference is visible.
+  const fixed = source.blocksOnly && !source.thumbnail;
+  let yaw, pitch, zoom, fitted;
   function reset() {
     yaw = reference ? 0 : source.az;
     pitch = reference ? 6 : clamp(source.el, -55, 62);
     zoom = 1;
+    fitted = null;
     request();
   }
   function request() {
@@ -511,35 +518,41 @@ export function viewer(canvas, source, onError) {
     const split = mode === 'compare' && result,
       w = split ? Math.floor(width / 2) : width;
     const aspect = w / height;
-    pair = reference && result ? referenceFrame(result, studs / result.resolution, reference) : null;
-    const corners = pair ? pair.points : points;
     const sa = Math.sin(yaw * rad),
       ca = Math.cos(yaw * rad),
       se = Math.sin(pitch * rad),
       ce = Math.cos(pitch * rad);
     const cam = [ca, -sa * se, sa * ce, 0, ce, se, -sa, -ca * se, ca * ce],
       eye = [cam[2], cam[5], cam[8]];
-    let left = Infinity,
-      right = -Infinity,
-      top = -Infinity,
-      bottom = Infinity;
-    for (let i = 0; i < corners.length; i += 3) {
-      const a = corners[i],
-        b = corners[i + 1],
-        c = corners[i + 2];
-      const depth = 1 - (eye[0] * a + eye[1] * b + eye[2] * c) * perspective;
-      const x = (ca * a - sa * c) / depth,
-        y = (-sa * se * a + ce * b - ca * se * c) / depth;
-      left = Math.min(left, x);
-      right = Math.max(right, x);
-      top = Math.max(top, y);
-      bottom = Math.min(bottom, y);
+    if (!fixed || !fitted || fitted.w !== w || fitted.height !== height) {
+      pair = reference && result ? referenceFrame(result, studs / result.resolution, reference) : null;
+      const corners = pair ? pair.points : points;
+      const az = fixed ? (pair ? 0 : source.az) : yaw,
+        el = fixed ? (pair ? 6 : clamp(source.el, -55, 62)) : pitch;
+      const xs = Math.sin(az * rad), xc = Math.cos(az * rad),
+        ys = Math.sin(el * rad), yc = Math.cos(el * rad);
+      let left = Infinity, right = -Infinity, top = -Infinity, bottom = Infinity;
+      for (let i = 0; i < corners.length; i += 3) {
+        const a = corners[i], b = corners[i + 1], c = corners[i + 2];
+        const depth = 1 - (xs * yc * a + ys * b + xc * yc * c) * perspective;
+        const x = (xc * a - xs * c) / depth,
+          y = (-xs * ys * a + yc * b - xc * ys * c) / depth;
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.max(top, y);
+        bottom = Math.min(bottom, y);
+      }
+      const [above, below] = pair && referenceSpace ? referenceSpace() : [0, 0];
+      const fitHeight = pair ? 1.9 * (1 - above - below) : 1.62;
+      const width = fixed ? 2 * Math.max(-left, right) : right - left,
+        extent = fixed ? 2 * Math.max(-bottom, top) : top - bottom;
+      fitted = {
+        w, height, x: fixed ? 0 : (left + right) / 2, y: fixed ? 0 : (top + bottom) / 2,
+        inset: above - below,
+        scale: Math.min(fitHeight / Math.max(0.05, extent), (1.72 * aspect) / Math.max(0.05, width)),
+      };
     }
-    // Reserve the visible control strips without changing either subject.
-    const [marginTop, marginBottom] = pair && referenceSpace ? referenceSpace() : [0, 0];
-    const fitHeight = pair ? 1.9 * (1 - marginTop - marginBottom) : 1.62;
-    const factor = zoom *
-      Math.min(fitHeight / Math.max(0.05, top - bottom), (1.72 * aspect) / Math.max(0.05, right - left));
+    const factor = zoom * fitted.scale;
     if (source.thumbnail && result)
       pixelsPerMeter = (factor * height) / (2 * result.resolution * result.pitch);
     function use(p) {
@@ -547,8 +560,7 @@ export function viewer(canvas, source, onError) {
       gl.uniformMatrix3fv(p.loc.camera, false, cam);
       gl.uniform1f(p.loc.perspective, perspective);
       gl.uniform2f(p.loc.scale, factor / aspect, factor);
-      gl.uniform2f(p.loc.offset, (left + right) / 2,
-        (top + bottom) / 2 + (marginTop - marginBottom) / factor);
+      gl.uniform2f(p.loc.offset, fitted.x, fitted.y + fitted.inset / factor);
     }
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -663,9 +675,21 @@ export function viewer(canvas, source, onError) {
   reset();
   return {
     setResult,
+    // Palette edits keep the existing instance positions and occupancy texture.
+    repaint(styles) {
+      if (!result || disposed || !fixed) return;
+      result.styles = styles;
+      let j = 0;
+      for (let i = 0; i < result.parts.length; i += 7)
+        if (styles[result.parts[i + 6]].alpha === 255) put(i, j++);
+      gl.bindBuffer(gl.ARRAY_BUFFER, instances);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, painted.subarray(0, opaque * 10));
+      request();
+    },
     setReference(rig, insets) {
       if (disposed || !source.blocksOnly || source.thumbnail || rig === reference) return;
       referenceSpace = insets;
+      fitted = null;
       if (rig) {
         rigObjects ??= upload(rig);
         originalCamera = { yaw, pitch, zoom };
@@ -690,6 +714,7 @@ export function viewer(canvas, source, onError) {
     update(view, edges, size) {
       mode = view;
       seams = edges;
+      if (reference && size && studs !== size) fitted = null;
       studs = size || studs;
       request();
     },
