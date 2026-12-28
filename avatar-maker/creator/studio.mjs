@@ -1,3 +1,4 @@
+import { layer,tailored } from './capture.mjs';
 import { Hair,HairGen,HairMesh } from '../engines/hair.mjs';
 import { Kit3D } from '../engines/kit.mjs';
 import { drawFace,randomFace,CLASSIC,DECAL } from '../engines/roblox-face.mjs';
@@ -64,6 +65,7 @@ const cachePair=lru(8),cacheModel=lru(8),cacheClothes=lru(7),cacheFace=lru(2);
 export async function classicPair(d){
   await loaded;
   return cachePair(JSON.stringify(d),async()=>{
+    if(d?.imported||d?.empty)return layer(d);
     if(d?.shirt&&d?.pants){
       const decode=s=>imageOf(from64(s.split(',')[1]),585,559);
       return {shirt:await decode(d.shirt),pants:await decode(d.pants)};
@@ -273,7 +275,7 @@ export async function prepareLook(r,{size=512,resolution=size>=1024?4:2,template
   let raw;
   try{
     if(r.hair!==undefined)window.hairExport=()=>null;
-    base.dress(suit.shirt,suit.pants,face,top,resolution,bottom);
+    base.dress(suit.shirt,suit.pants,face,top,resolution,bottom,tailored(suit,r,top,bottom));
     raw=new Uint8Array(await (await window.buildCharacterGLB()).arrayBuffer());
   }finally{base.releaseAtlas();window.hairExport=orig;restore?.()}
   return {raw,hair,top,bottom,face,...suit,rig:r.rig,skeleton};

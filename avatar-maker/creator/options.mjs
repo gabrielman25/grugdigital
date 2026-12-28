@@ -1,7 +1,7 @@
 import * as S from './studio.mjs';
 import { fitPair } from './outfit.mjs';
 import { THEMES } from '../engines/roblox-face.mjs';
-export const types={classic:['shirt','Classic','#2f4be0'],wear:['clothes_hanger','3D wear','#4fd8c4'],hair:['hair','Hair','#ef5023'],face:['smiley_face','Faces','#9be338'],body:['person_body','Body','#6c00ff'],gear:['glasses','Gear','#ff8fc2']};
+export const types={classic:['shirt','Classic','#2f4be0'],wear:['clothes_hanger','3D wear','#4fd8c4'],hair:['hair','Hair','#ef5023'],face:['smiley_face','Faces','#9be338'],body:['person_body','Body','#6c00ff'],gear:['glasses','Gear','#ff8fc2'],pose:['person_jump','Pose','#ffc833']};
 export const slots={classic:['Sets','Shirts','Pants'],wear:['Tops','Bottoms'],hair:['Styles','Fringe','Extras'],face:['Classic','Drawn','Custom']};
 export const themes=Object.keys(THEMES);
 const special=[
@@ -150,7 +150,7 @@ export async function shuffle(r,seed,{locks={},line='all',style='mixed',index=0,
     out.face={illustrated:one(Object.keys(S.illustrated))};
     out.width=192;
   }
-  if(!locks.body){out.skin=one(GrugStudio.options().skins.slice(0,6)).hex;out.head=one([0,0,1,2,3,5]);out.headSize=1.03+a(10)/100}
+  if(!locks.body){out.regions=undefined;out.skin=one(GrugStudio.options().skins.slice(0,6)).hex;out.head=one([0,0,1,2,3,5]);out.headSize=1.03+a(10)/100}
   if(!locks.wear){
     out.top=null;out.bottom=null;
     if(style==='both'||(style==='mixed'&&(collection?index%2!==0:a(3)>0))){

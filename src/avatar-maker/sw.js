@@ -241,7 +241,14 @@ async function openPage(e,u) {
       const preload = [k];
       if (v.files[SCOPE+'pwa-guard.js']) preload.push(SCOPE+'pwa-guard.js');
       if (v===p && v.cache !== current?.cache) {
-        if (k===SCOPE+'app.html') preload.push(SCOPE+'creator/app.mjs',SCOPE+'creator/editor.css');
+        if (k===SCOPE+'app.html') {
+          // Treat an incomplete editor graph as a partial install. A working
+          // previous version stays available if a new Pose dependency is missing.
+          for (const name of ['app.mjs','editor.css','stage.mjs','interface.mjs','studio.mjs','options.mjs','pose.mjs','capture.mjs']) {
+            const key=SCOPE+'creator/'+name;
+            if (v.files[key]) preload.push(key);
+          }
+        }
         if (k===SCOPE+'characters.html') preload.push(SCOPE+'shell.js',SCOPE+'shell.css');
       }
       const [r] = await Promise.all(preload.map(key=>asset(v,key,true)));

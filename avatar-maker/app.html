@@ -15,7 +15,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grug Avatar Maker</title>
-<meta name="am-page" content="am-page-6310b5cf56ab">
+<meta name="am-page" content="am-page-b7453b403264">
 <meta name="description" content="Make a blocky avatar: face, hair, outfit and accessories. Save it as a .grugavatar file and keep working on it.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.png">
@@ -8389,7 +8389,7 @@ window.AvatarSource = {
       Object.assign(state,prior);V3.comp=atlas;window.HEAD_FACE=face;alignedData=aligned;
     };
   },
-  dress(shirt, pants, face, top, resolution=2, bottom) {
+  dress(shirt, pants, face, top, resolution=2, bottom, fittedColors) {
     state.rawShirt=state.shirt=shirt;
     state.rawPants=state.pants=pants;
     state.rawHead=state.head=null;
@@ -8408,6 +8408,7 @@ window.AvatarSource = {
       x.drawImage(face,256-w/2,76-h/2,w,h);
       state.head={open:c};
     }
+    if(fittedColors){V3.comp=fittedColors;return}
     V3.comp=composites(shirt,pants,hexRgb($q('#skin').value),{shirt:true,pants:true});
     // Only the preview atlas changes. The saved Classic templates remain intact.
     // Leave the original shoe strip under short 3D bottoms.

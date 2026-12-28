@@ -263,7 +263,7 @@ window.AvatarSource = {
       Object.assign(state,prior);V3.comp=atlas;window.HEAD_FACE=face;alignedData=aligned;
     };
   },
-  dress(shirt, pants, face, top, resolution=2, bottom) {
+  dress(shirt, pants, face, top, resolution=2, bottom, fittedColors) {
     state.rawShirt=state.shirt=shirt;
     state.rawPants=state.pants=pants;
     state.rawHead=state.head=null;
@@ -282,6 +282,7 @@ window.AvatarSource = {
       x.drawImage(face,256-w/2,76-h/2,w,h);
       state.head={open:c};
     }
+    if(fittedColors){V3.comp=fittedColors;return}
     V3.comp=composites(shirt,pants,hexRgb($q('#skin').value),{shirt:true,pants:true});
     // Only the preview atlas changes. The saved Classic templates remain intact.
     // Leave the original shoe strip under short 3D bottoms.

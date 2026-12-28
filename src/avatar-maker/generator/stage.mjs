@@ -1,3 +1,4 @@
+import { bindPose } from './pose.mjs';
 import { sceneKit,loadBytes,T } from './scene.mjs';
 import { orbit } from './orbit.mjs';
 import { canvas,hairShape,classicPair,piece,imageOf,decal,portrait,catalog,starters } from './studio.mjs';
@@ -18,16 +19,26 @@ export function stage(){
   const view=$('mkView'),clip=$('mkClip'),play=$('mkPlay'),rot=$('mkTurn');
   const scene=sceneKit(view),area=$('mkArea');
   let moving=false,playing=false,last=0,raf,base=6.76,centre=-.24,fitWidth=5.2,pose='Idle_Loop';
+  let rig,custom,framing,hooks={};
+  function restoreMotion(){
+    if(!custom)return;
+    rig?.clear();custom=framing=null;hooks.motion?.();
+    if(clip.querySelector('[value="posed"]'))clip.querySelector('[value="posed"]').remove();
+  }
   const repaint=()=>{if(!raf&&!document.hidden)raf=requestAnimationFrame(draw)};
   const spin=v=>{moving=v;toggle(rot,v);repaint()};
   const setPlay=v=>{
+    if(v&&custom)restoreMotion();
     if(v&&!pose){pose=clip.value='Idle_Loop';scene.clip(pose)}
     playing=v;toggle(play,v);buttonName(play,v?'Pause motion':'Play motion',v?'pause':'play');repaint();
   };
   const nav=orbit({area,view,zoomButton:$('mkZoom'),resetButton:$('mkHome'),repaint,mode:()=>'live',stop:()=>spin(false),play:()=>setPlay(!playing)});
   play.onclick=()=>setPlay(!playing);
   rot.onclick=()=>spin(!moving);
-  clip.onchange=()=>{pose=clip.value;scene.clip(pose);setPlay(!!pose)};
+  clip.onchange=()=>{
+    if(clip.value==='posed')return;
+    const next=clip.value;restoreMotion();pose=next;clip.value=next;scene.clip(pose);setPlay(!!pose);
+  };
   function refresh(){
     const w=view.clientWidth,h=view.clientHeight;
     if(!w||!h)return;
@@ -36,9 +47,9 @@ export function stage(){
   }
   function paint(){
     const {yaw,pitch,zoom,x,y}=nav.current;
-    const h=Math.max(base,fitWidth/scene.camera.aspect);
-    scene.frame({yaw,pitch,height:h/zoom,centre:centre+h*y,x:x*h,ground:pitch>0});
-    scene.render();
+    const h=framing?Math.max(framing.height,framing.width/scene.camera.aspect):Math.max(base,fitWidth/scene.camera.aspect);
+    scene.frame({yaw,pitch,height:h/zoom,centre:(framing?.centre??centre)+h*y,x:x*h,ground:!custom&&pitch>0});
+    scene.render();hooks.project?.();
   }
   function draw(t){
     raf=0;if(!view.isConnected||!view.clientWidth||document.hidden)return;
@@ -51,10 +62,10 @@ export function stage(){
   document.addEventListener('visibilitychange',()=>{last=0;repaint()});
   view.addEventListener('webglcontextrestored',refresh);
   nav.refresh();refresh();
-  async function update(bytes){
+  async function update(bytes,savedPose,top){
     const glb=await loadBytes(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
     const t=scene.action?.time||0;
-    scene.show(glb);
+    scene.show(glb);rig=bindPose(scene,glb,top);
     glb.scene.updateMatrixWorld(true);
     const bounds=new T.Box3();
     glb.scene.traverse(m=>{
@@ -72,10 +83,47 @@ export function stage(){
       names.forEach(n=>clip.append(new Option(human(n),n)));
       clip.value=pose;
     }
-    scene.clip(pose,t);refresh();paint();
+    if(savedPose&&rig)applyPose(savedPose);
+    else {
+      if(custom){custom=framing=null;clip.querySelector('[value="posed"]')?.remove();pose=clip.value='Idle_Loop'}
+      scene.clip(pose,t);
+    }
+    refresh();paint();
     view.dataset.joints=String(glb.scene.children.find(m=>m.skeleton)?.skeleton.bones.length||0);
     view.dataset.triangles=String(scene.renderer.info.render.triangles);
     view.dataset.motion=String(names.length);view.dataset.drawn='true';
+  }
+  function applyPose(next,measure=true){
+    if(!rig)return;
+    if(!custom||scene.action){
+      setPlay(false);spin(false);scene.clip('');pose='';
+      if(!clip.querySelector('[value="posed"]'))clip.append(new Option('My pose','posed'));
+      clip.value='posed';
+    }
+    custom=next;const metrics=rig.place(next,measure||!framing);
+    if(metrics)framing=metrics;
+    repaint();
+  }
+  function tile(next,canvas){
+    if(!rig||!custom||scene.action)return;
+    const r=scene.renderer,ratio=r.getPixelRatio(),size=Math.min(canvas.width,view.width,view.height);
+    const prior=scene.camera.aspect,shadow=r.shadowMap.autoUpdate;
+    try{
+      const f=rig.place(next);
+      r.shadowMap.autoUpdate=false;
+      r.setViewport(0,0,size/ratio,size/ratio);
+      scene.camera.aspect=1;scene.camera.updateProjectionMatrix();
+      scene.frame({yaw:-18,pitch:7,height:Math.max(f.height,f.width),centre:f.centre,ground:false});
+      scene.render();
+      const x=canvas.getContext('2d');
+      x.clearRect(0,0,canvas.width,canvas.height);
+      x.drawImage(view,0,view.height-size,size,size,0,0,canvas.width,canvas.height);
+    }finally{
+      r.shadowMap.autoUpdate=shadow;
+      rig.place(custom);
+      r.setViewport(0,0,view.width/ratio,view.height/ratio);
+      scene.camera.aspect=prior;scene.camera.updateProjectionMatrix();paint();
+    }
   }
   function capture(size=512){
     const out=canvas(size);
@@ -83,7 +131,7 @@ export function stage(){
     out.getContext('2d').drawImage(view,0,0,size,size);
     refresh();return out;
   }
-  return {scene,update,capture,nav,repaint,refresh,pause:()=>{spin(false);setPlay(false)}};
+  return {scene,update,pose:applyPose,tile,get rig(){return rig},events(o){hooks=o},capture,nav,repaint,refresh,pause:()=>{spin(false);setPlay(false)}};
 }
 
 // A single extra WebGL context draws all 3D rack thumbnails, then releases each mesh.

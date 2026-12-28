@@ -360,3 +360,121 @@ html[data-pwa-demo] body.app.mk-mode {background:var(--am-paper)}
   .mk-tools {top:45%}
   #mkRoot #mkScene .mk-round {width:32px;min-width:32px;height:32px}
 }
+
+/* Optional outfit import is outside both the WebGL hit area and its orbit events. */
+#mkPreview {display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;overflow:hidden}
+#mkRoot #mkTabs {grid-template-columns:repeat(7,minmax(0,1fr))}
+#mkRoot #mkLookup {margin:0;padding:12px var(--mk-gap);border-top:2px solid var(--am-line);background:white;text-align:center}
+#mkLookup>div {display:flex;align-items:center;justify-content:center;gap:10px}
+#mkRoot #mkLookup label {font-size:14px;font-weight:780;line-height:1.1}
+#mkUsername {height:42px;min-width:0;flex:auto;max-width:300px;padding:0 14px;font-size:16px;font-weight:650;color:var(--am-ink);background:var(--mk-surface);border:2px solid var(--am-line);border-radius:99px}
+#mkUsername:focus {background:white}
+#mkRoot #mkImport {background:var(--am-lime);border-color:transparent;flex:none}
+#mkRoot #mkImport:hover {border-color:var(--am-ink)}
+#mkLookup small {display:block;color:var(--mk-muted);margin-top:5px;font-size:12px;line-height:1.28;font-weight:630}
+#mkLookup #mkImportNote {color:var(--am-ink)}
+#mkLookup:has(#mkImportNote:not([hidden])) #mkExplain,body[data-am-readonly] :is(#mkLookup,#mkPoints){display:none!important}
+#mkRoot [hidden] {display:none!important}
+#mkParts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:15px}
+#mkRoot #mkParts .mk-field {display:flex;align-items:center;gap:6px;padding:4px 6px;font-size:13px;line-height:1.1}
+#mkRoot #mkParts input {flex:none}
+.mk-parts-title,.mk-imported {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#mkRoot .mk-parts-title h3 {margin:0}
+#mkRoot .mk-parts-title .mk-button,#mkRoot .mk-imported .mk-button {height:36px;font-size:13px;padding:0 12px}
+.mk-imported {justify-content:flex-start}
+#mkRoot .mk-imported+.mk-fine {margin-top:7px}
+@media(max-width:1030px) {
+  #mkRoot #mkTabs {padding-inline:5px;gap:1px}
+  #mkRoot #mkTabs button {font-size:11.5px}
+  #mkRoot #mkLookup {padding:9px 10px}
+  #mkLookup>div {gap:6px}
+  #mkRoot #mkLookup label {font-size:12px;max-width:80px}
+  #mkRoot #mkImport {padding:0 13px}
+  #mkRoot #mkParts .mk-field {font-size:12px}
+}
+@media(max-width:760px) and (orientation:portrait), (max-width:665px) {
+  #mkRoot {grid-template-rows:clamp(232px,49%,530px) minmax(0,1fr)}
+  #mkRoot #mkLookup {padding:7px 10px 6px}
+  #mkRoot #mkImport,#mkRoot #mkUsername {height:38px}
+  #mkRoot #mkUsername {max-width:280px;width:0;flex:1}
+  #mkRoot #mkExplain {font-size:11px}
+  #mkRoot #mkImportNote {font-size:11px}
+  #mkRoot #mkTabs button {font-size:11px;height:45px;letter-spacing:-.25px}
+  #mkRoot #mkParts {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:355px),(max-height:680px) {
+  #mkRoot #mkLookup {padding:5px 7px}
+  #mkRoot #mkImport,#mkRoot #mkUsername {height:34px}
+  #mkRoot #mkExplain {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #mkRoot #mkTabs button {font-size:10px;height:40px}
+  #mkRoot #mkTabs button .g-icon {font-size:18px}
+  #mkRoot #mkLookup label {max-width:68px}
+  #mkRoot #mkImport {padding:0 10px;font-size:12px}
+  #mkRoot .mk-imported .mk-button {padding:0 8px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:570px) {
+  #mkRoot {grid-template-columns:minmax(0,1fr) minmax(305px,47vw);grid-template-rows:1fr}
+  #mkRoot #mkLookup label {font-size:10px;max-width:55px}
+  #mkRoot #mkUsername {max-width:155px;width:0;flex:1;padding-inline:9px}
+}
+
+#mkPose {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;padding:2px var(--mk-gap) 18px}
+#mkRoot #mpCards {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 10px}
+#mpCards .mk-tile {background:color-mix(in srgb,var(--mp-tint) 14%,#fff)}
+#mkRoot #mpCards .mk-card canvas {width:100%;height:100%;display:block}
+#mkRoot #mpCards button:not([data-ready]) canvas {opacity:0}
+#mkRoot #mpSize,#mkRoot #mpJoint {height:40px;padding:0 10px;background:white;border:2px solid var(--am-line);border-radius:20px;font:750 14px var(--g-font)}
+#mkRoot #mpSave {background:var(--am-lime);border-color:transparent}
+#mkRoot #mpSave:hover {border-color:var(--am-ink)}
+#mkRoot #mkPoints {position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#mkRoot #mkPoints button {position:absolute;width:32px;height:32px;transform:translate(-50%,-50%);padding:0;border-radius:50%;background:transparent;pointer-events:auto;touch-action:none;cursor:grab}
+#mkRoot #mkPoints button::after {content:"";width:14px;height:14px;border:2px solid var(--am-ink);background:#fff;border-radius:50%;box-shadow:0 0 0 2px #fff9}
+#mkRoot #mkPoints button:is([aria-pressed=true],:hover,:active)::after {background:var(--am-lime);width:20px;height:20px}
+#mkRoot #mkPoints button[aria-pressed=true] {z-index:1}
+#mkRoot #mkPoints button:active {cursor:grabbing}
+#mkRoot #mkPose .mk-fine {margin:14px 0 0}
+.mp-joint-row,.mp-joint-row label {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mp-joint-row {margin:4px 0 20px;justify-content:space-between}
+#mpAngles {display:grid;gap:8px}
+@media(max-width:1030px) {
+  #mkRoot #mpCards {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
+  #mkRoot #mpSize,#mkRoot #mpJoint {height:36px;font-size:13px;padding-inline:6px}
+  #mkRoot #mpNeutral {height:36px;font-size:12px;padding-inline:10px}
+  .mp-joint-row {font-size:13px;margin-bottom:12px}
+}
+@media(max-width:355px),(max-height:570px) {
+  #mkRoot #mkBar:has(#mpAdjust) {gap:4px;padding-inline:6px}
+  #mkRoot #mkBar:has(#mpAdjust) .mk-button {padding:0 8px}
+  #mkRoot #mpCards {grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px}
+  #mkRoot #mpSize,#mkRoot #mpJoint {height:34px;font-size:12px}
+  #mkRoot #mpAngles {gap:3px}
+  #mkRoot #mkPoints button {width:25px;height:25px}
+  #mkRoot #mkPoints button::after {width:12px;height:12px}
+}
+
+/* The input's intrinsic width must never shift orbit controls under the wardrobe. */
+#mkPreview {grid-template-columns:minmax(0,1fr)}
+#mkRoot #mkLookup #mkUsername {width:0;flex:1}
+#mkScene {container:mk-stage / size}
+@container mk-stage (max-height:265px) {
+  #mkRoot .mk-tools {top:50%;transform:translateY(-50%);display:grid;grid-template-columns:repeat(2,auto);gap:4px}
+  #mkRoot #mkScene .mk-tools .mk-round {height:32px;width:32px;min-width:32px}
+  #mkRoot #mkScene .mk-tools .g-icon {font-size:16px}
+}
+@container mk-stage (max-height:177px) {
+  #mkRoot .mk-tools {display:flex;flex-direction:row;top:calc(50% - 2px);right:7px}
+  #mkRoot #mkScene .mk-tools .mk-round {height:29px;width:29px;min-width:29px}
+  #mkRoot .mk-stage-top {top:5px}
+}
+@container mk-stage (max-height:123px) {
+  #mkRoot .mk-stage-top {top:2px}
+  #mkRoot #mkScene #mkRig,#mkRoot #mkScene .mk-stage-top .mk-round {height:28px}
+  #mkRoot #mkScene .mk-tools .mk-round {height:25px;width:25px;min-width:25px}
+  #mkRoot .mk-scene-foot {bottom:2px}
+}
+@media(max-height:685px) and (orientation:portrait),(max-height:375px) and (orientation:landscape) {
+  /* The browser demo already displays its installation link below the editor. */
+  html[data-pwa-demo] #mkRoot #mkTray:has(#mpSave) {display:none}
+  #mkRoot #mkImportNote {font-size:11px;line-height:1.2;margin-top:3px}
+  #mkRoot #mkBar:has(#mpAdjust) {padding-block:4px}
+}

@@ -1,3 +1,4 @@
+import { tones,regions } from './capture.mjs';
 import { icon,hydrate,$ } from './stage.mjs';
 import { types,cap,slots,lineTitle,outfitName,pieceName,hairName,themes,match } from './options.mjs';
 import { lines,kitList,Kit3D,Hair,CLASSIC } from './studio.mjs';
@@ -16,7 +17,7 @@ export function shell(){
   const root=document.createElement('main');root.id='mkRoot';
   root.setAttribute('aria-label','Avatar Maker');
   root.innerHTML=
-    '<section id="mkScene" aria-label="3D preview">'+
+    '<div id="mkPreview"><section id="mkScene" aria-label="3D preview">'+
     '<div class="mk-stage-pattern g-pattern" aria-hidden="true" data-g-pattern="diamond"></div>'+
     '<div id="mkArea"><canvas id="mkView" role="img" tabindex="0" aria-label="3D character. Drag to turn. Scroll or pinch to zoom. Use arrows, plus or minus, Home to reset, Space for motion."></canvas></div>'+
     '<div class="mk-stage-top"><div class="mk-switch" id="mkRig" aria-label="Skeleton" role="group"><button data-rig="R6">R6</button><button data-rig="R15">R15</button></div>'+
@@ -27,10 +28,16 @@ export function shell(){
     '<div class="mk-actions"><div class="mk-motion">'+mark('Play','play','Play motion','aria-pressed="false"')+'<select id="mkClip" aria-label="Animation"></select></div>'+
     '<button id="mkShuffle" type="button" class="mk-button">'+icon('dice')+'Shuffle</button>'+mark('Locks','sliders','Choose what changes on shuffle')+'</div></div>'+
     '</section>'+
+    '<form id="mkLookup" autocomplete="off" method="post">'+
+    '<div><label for="mkUsername">Roblox username</label>'+
+    '<input type="text" id="mkUsername" placeholder="Optional" maxlength="20" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" aria-describedby="mkExplain mkImportNote">'+
+    '<button type="submit" id="mkImport" class="mk-button">Import</button></div>'+
+    '<small id="mkExplain">Classic shirt, pants and body colors. Hidden fabric is estimated.</small>'+
+    '<small id="mkImportNote" role="status" aria-live="polite" hidden></small></form></div>'+
     '<aside id="mkCloset" aria-label="Wardrobe">'+
     '<nav id="mkTabs" aria-label="Edit avatar">'+Object.entries(types).map(([key,[ic,name,tone]])=>'<button data-tab="'+key+'" style="--tone:'+tone+';--on:'+(['classic','body'].includes(key)?'#fff':'var(--am-ink)')+'">'+icon(ic)+'<span>'+name+'</span></button>').join('')+'</nav>'+
     '<div id="mkBar"></div><div id="mkShelf"><div id="mkOptions"></div><div id="mkGrid"></div><button id="mkMore" type="button">Load more</button></div>'+
-    '<div id="mkGear" hidden></div>'+
+    '<div id="mkGear" hidden></div><section id="mkPose" aria-label="Pose controls" hidden></section>'+
     '<div id="mkTray"><div id="mkSelection"></div><div id="mkTools"></div></div>'+
     '</aside><dialog id="mkDialog" aria-labelledby="mkDialogTitle"></dialog>';
   document.body.append(root);
@@ -88,6 +95,8 @@ export function options(type,f,r,active,slot){
     const o=GrugStudio.options();
     html='<label class="mk-field"><span>Name</span><input id="mkBodyName" type="text" enterkeyhint="done" maxlength="24" autocomplete="off" placeholder="Name your avatar" value="'+esc(r.name)+'"></label>'+
       '<h3>Skin tone</h3><div class="mk-chips">'+o.skins.map(s=>swatch('skin',s.name,s.hex,r.skin)).join('')+colors('skin','Custom',r.skin)+'</div>'+
+      '<div class="mk-parts-title"><h3>Body colors</h3>'+action('resetColors','arrow_counterclockwise','One color')+'</div>'+
+      '<div id="mkParts">'+Object.entries(tones(r.skin,r.regions)).map(([key,color])=>colors('regions.'+key,regions[key],color)).join('')+'</div>'+
       '<h3>Head</h3><div class="mk-heads">'+o.heads.map((s,i)=>'<button data-do="head" data-value="'+i+'" aria-pressed="'+(r.head===i)+'">'+esc(s)+'</button>').join('')+'</div>'+
       range('headSize','Size',Math.round(r.headSize*100),80,130,1)+
       '<h3>Background</h3><div class="mk-chips">'+[['Cream','#fff5d9'],['Sky','#e5f3ff'],['Rose','#ffe7f1'],['Mint','#dcfaf4'],['Paper','#efefef'],['White','#ffffff']].map(([n,c])=>swatch('bg',n,c,r.bg||'#fff5d9')).join('')+'</div>'+
@@ -96,6 +105,11 @@ export function options(type,f,r,active,slot){
     html='<div class="mk-custom"><h3>Bring your own face</h3><p>Choose a transparent PNG or WebP. It stays on your device and fits a 1024 × 1024 decal.</p>'+action('uploadFace','file_image','Choose image')+action('studio','paintbrush','Studio face tools')+'</div>';
   }
   if(type==='classic'&&active)html='<div class="mk-flex">'+action('uploadShirt','shirt','Load shirt')+action('uploadPants','pants','Load pants')+action('studio','paintbrush','Paint')+'</div><p class="mk-fine">Use a 585 × 559 PNG for each template.</p>';
+  if(type==='classic'){
+    const imported=['shirt','pants'].filter(k=>r[k]?.imported);
+    if(imported.length)html='<div class="mk-imported">'+imported.map(k=>action('removeClassic','trash_can','Remove '+k,'data-value="'+k+'"')).join('')+
+      '</div><p class="mk-fine">From a Roblox preview. Hidden fabric is estimated.'+(r.top||r.bottom?' Choose Classic only to see under 3D wear.':'')+'</p>'+html;
+  }
   if(active||type==='face'&&f.slot===2)html+=tune(type,r,slot);
   el.innerHTML=html;el.hidden=!html;hydrate(el);
 }
@@ -134,9 +148,9 @@ export function modal(title,contents){
   return dialog;
 }
 export function locks(held){
-  const rows=Object.entries(types).filter(([k])=>k!=='gear').map(([k,[i,v]])=>
+  const rows=Object.entries(types).filter(([k])=>k!=='gear'&&k!=='pose').map(([k,[i,v]])=>
     '<label class="mk-lock">'+icon(i)+v+'<input type="checkbox" name="'+k+'" '+(held[k]?'checked':'')+'></label>').join('');
-  const el=modal('Keep when shuffling','<p>Choose the parts to keep. The rig and gear stay in place.</p>'+rows+action('done','checkmark','Done'));
+  const el=modal('Keep when shuffling','<p>Choose the parts to keep. The rig, pose and gear stay in place.</p>'+rows+action('done','checkmark','Done'));
   el.onchange=e=>{if(e.target.type==='checkbox')held[e.target.name]=e.target.checked};
   el.querySelector('[data-do="done"]').onclick=()=>el.close();
 }

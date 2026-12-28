@@ -129,6 +129,7 @@ def main():
         if f.is_file() and not (set(rel.parts) & SKIP):
             paths.add('/avatar-maker/' + rel.as_posix())
     paths.update(['/avatar-maker/', '/favicon.png', *('/static/grug/' + name for name in BRAND)])
+    paths.add('/agents/minecraft/roblox-mannequin.png')  # Neutral catalog reference for the optional clothing importer
     # Existing public checkout verifier. No generated keys or credentials are part of the app.
     for name in ('codes.js', 'license-table.js'):
         path = '/static/pack-shack/' + name
