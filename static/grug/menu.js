@@ -70,7 +70,8 @@
       ['Roblox skyboxes', '/roblox-skyboxes/', '/static/grug/experimental/roblox-skyboxes.webp'],
       ['Level editor', '/level-editor/', '/static/grug/experimental/level-editor.webp'],
       ['Roblox faces', '/roblox-faces/', '/static/grug/experimental/roblox-faces.webp'],
-      ['Living wallpaper', '/living-wallpaper/', '/static/grug/experimental/living-wallpaper.webp']
+      ['Living wallpaper', '/living-wallpaper/', '/static/grug/experimental/living-wallpaper.webp'],
+      ['Roblox Custom Belt Maker · WIP', '/roblox-custom-belt-maker/', '/static/grug/experimental/roblox-custom-belt-maker.webp']
       // /experimental
     ].concat([
       ['Roblox Pet Maker', '/roblox-pet-maker/', '/static/grug/experimental/roblox-pet-maker.webp'],
