@@ -1,160 +1,103 @@
 <!doctype html>
-<html lang="en" data-g-theme="dark" data-g-accent="lime">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#17171a">
+<meta name="theme-color" content="#ffffff">
 <meta name="description" content="Arrange a diecast display in 3D, check your car's fit and print the miniature scenery at actual size. An experimental Grug Digital tool.">
 <title>Diecast Diorama Studio · Grug Digital</title>
 <link rel="icon" href="/favicon.png">
-<link rel="stylesheet" href="/static/grug/grug.css">
-<link rel="stylesheet" href="/static/grug/menu.css">
-<link rel="stylesheet" href="/static/grug/site.css">
-<script defer src="/static/grug/grug.js"></script>
-<script defer src="/static/grug/menu.js"></script>
-<link rel="stylesheet" href="./studio.css?v=3e5a3d454d3">
-<script defer src="./studio.js?v=5375fdefc61"></script>
-</head>
-<body class="g-root">
-<div id="studio">
-  <nav class="g-nav studio-nav" aria-label="Grug Digital">
-    <a class="app-logo" href="/" aria-label="Grug Digital home"><span class="wide-logo" data-g-logo="lockup"></span><span class="mini-logo" data-g-logo="tile"></span></a>
-    <div class="app-title">
-      <h1>Diecast Diorama Studio</h1>
-      <span class="beta"><i data-g-icon="beaker"></i> Experimental <span>· Work in progress</span></span>
+<link rel="stylesheet" href="/static/grug/grug.css?v=b6716381dd">
+<link rel="stylesheet" href="/static/grug/menu.css?v=665080db03">
+<link rel="stylesheet" href="/static/grug/maker.css?v=a19646f127">
+<script defer src="/static/grug/grug.js?v=d5f09c0105"></script>
+<script defer src="/static/grug/menu.js?v=609c8de3e7"></script><script defer src="/static/grug/maker.js?v=21d769b71f"></script>
+<link rel="stylesheet" href="./studio.css?v=f2802a81b3">
+<script defer src="./studio.js?v=1450ea5c60"></script>
+</head><body class="g-root mk" data-maker="diecast">
+<header class="mk-bar">
+  <a class="mk-home" href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span><span data-g-logo="tile"></span></a>
+  <h1><span class="mk-long">Diecast </span>Diorama<span class="mk-long"> Studio</span><span class="mk-beta">Experimental</span></h1>
+  <div id="fileNote" class="mk-say bad" role="alert" hidden><span id="noticeText"></span><button id="dismissNotice" type="button" aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <button id="open" class="mk-tool" type="button" title="Open one you saved" aria-label="Open one you saved"><i data-g-icon="folder_open"></i><span>Open</span></button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+  <button id="save" class="mk-tool" type="button" title="Save to finish later" aria-label="Save to finish later"><i data-g-icon="floppy_disk"></i><span>Save</span></button>
+  <button id="help" class="mk-tool" type="button" title="Help" aria-label="Help"><i data-g-icon="book"></i><span>Help</span></button>
+  <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+</header>
+<main class="mk-main" id="studio">
+  <section class="mk-stage" aria-label="Your diorama">
+    <div class="screen" id="screen">
+      <canvas id="model" tabindex="0" aria-label="Your diorama in 3D. Drag to look around it, or drag a piece to move it."></canvas>
+      <svg xmlns="http://www.w3.org/2000/svg" class="measures" aria-hidden="true"></svg>
+      <button type="button" class="turn-knob" aria-label="Turn it" title="Drag to turn it" hidden><i data-g-icon="rotate"></i></button>
+      <div id="loading" role="status"><span>Building…</span></div>
     </div>
-    <div class="app-files" role="group" aria-label="Project files">
-      <button class="g-btn g-btn--ghost slim" id="open" title="Open a saved scene (Ctrl+O)" aria-label="Open scene"><i data-g-icon="folder_open"></i><span>Open</span></button>
-      <input type="file" id="file" accept=".json,application/json" hidden>
-      <button class="g-btn g-btn--ghost slim" id="save" title="Save an editable scene (Ctrl+S)" aria-label="Save scene"><i data-g-icon="floppy_disk"></i><span>Save</span></button>
-      <button class="g-btn g-btn--primary print-cta" id="showPrint" title="Preview and print your kit" aria-label="Print kit"><i data-g-icon="printer"></i><span>Print kit</span></button>
+    <div class="mk-top">
+      <div class="left"><button class="plate" id="scaleStatus" type="button" title="Change the size"><strong id="scaleLabel">1:64</strong><span id="caseLabel"></span></button><div id="feedback" role="status" hidden></div></div>
+      <div class="mk-row">
+        <button id="measure" class="mk-round" type="button" title="Show the sizes" aria-label="Show the sizes" aria-pressed="true"><i data-g-icon="ruler"></i></button>
+        <button id="home" class="mk-round" type="button" title="Look from the front again" aria-label="Look from the front again"><i data-g-icon="eye"></i></button>
+        <button id="undo" class="mk-round" type="button" title="Undo" aria-label="Undo" disabled><i data-g-icon="arrow_uturn_up_left"></i></button>
+        <button id="redo" class="mk-round" type="button" title="Redo" aria-label="Redo" disabled><i data-g-icon="arrow_uturn_up_right"></i></button>
+      </div>
     </div>
-    <div class="g-nav-links"><button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button></div>
-  </nav>
-  <div id="fileNote" role="alert" hidden><span id="noticeText"></span><button class="link-text" id="dismissNotice" aria-label="Dismiss notice">Dismiss</button></div>
-  <main id="workbench">
-    <section class="viewport" aria-label="Scene workspace">
-      <div class="tools">
-        <div class="group history">
-          <button class="g-btn g-btn--icon g-btn--ghost" title="Undo (Ctrl+Z)" aria-label="Undo" id="undo" disabled><i data-g-icon="arrow_uturn_up_left"></i></button>
-          <button class="g-btn g-btn--icon g-btn--ghost" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" id="redo" disabled><i data-g-icon="arrow_uturn_up_right"></i></button>
-        </div>
-        <div class="g-seg cameras" role="group" aria-label="Camera">
-          <button data-mode="perspective" aria-pressed="true" title="Perspective camera (1)" aria-label="Perspective"><i data-g-icon="cube"></i><span>3D</span></button>
-          <button data-mode="orthographic" aria-pressed="false" title="Orthographic camera (2)" aria-label="Orthographic"><i data-g-icon="grid_perspective"></i><span>Ortho</span></button>
-          <button data-mode="plan" aria-pressed="false" title="Top view (3)" aria-label="Top view"><i data-g-icon="floor_plane"></i><span>Top</span></button>
-        </div>
-        <div class="group view-settings">
-          <button class="g-btn g-btn--ghost slim" id="snap" title="Snap to 1 mm and 15° (S)" aria-label="Snap to grid" aria-pressed="true"><i data-g-icon="magnet"></i><span>Snap</span></button>
-          <button class="g-btn g-btn--icon g-btn--ghost" id="measure" title="Show dimensions (M)" aria-label="Show dimensions" aria-pressed="true"><i data-g-icon="ruler"></i></button>
-          <button class="g-btn g-btn--icon g-btn--ghost" id="focus" title="Expand scene (F)" aria-label="Expand scene" aria-pressed="false"><i data-g-icon="expand"></i></button>
-        </div>
-      </div>
-      <div class="screen" id="screen">
-        <div class="g-pattern" data-g-pattern="grid"></div>
-        <canvas id="model" tabindex="0" aria-label="3D diorama. Drag open space to orbit, or a piece to move it. Select any object from Pieces for keyboard controls."></canvas>
-        <svg xmlns="http://www.w3.org/2000/svg" class="measures" aria-hidden="true"></svg>
-        <button type="button" class="turn-knob g-btn g-btn--primary g-btn--icon" aria-label="Rotate selection" title="Drag to rotate, or click for 15°" hidden><i data-g-icon="rotate"></i></button>
-        <div id="loading" role="status"><div><i data-g-icon="cube"></i><span>Setting up the scene…</span></div></div>
-      </div>
-      <div class="view-foot">
-        <div class="group zoom">
-          <button class="g-btn g-btn--icon g-btn--ghost" aria-label="Zoom out" title="Zoom out" id="out"><span class="minus"></span></button>
-          <button class="g-btn g-btn--ghost slim" title="Reset camera and zoom (0)" aria-label="Reset view" id="home">100%</button>
-          <button class="g-btn g-btn--icon g-btn--ghost" aria-label="Zoom in" title="Zoom in" id="in"><i data-g-icon="plus"></i></button>
-        </div>
-        <span class="guidance" id="hint">Drag to orbit · Scroll to zoom</span>
-        <button class="g-btn g-btn--icon g-btn--ghost" id="help" title="Help, shortcuts and credits (?)" aria-label="Help and credits"><i data-g-icon="help"></i></button>
-      </div>
-      <div class="status-bar">
-        <button class="status scale-status" id="scaleStatus" title="Edit the case size and scale"><i data-g-icon="ruler"></i><b id="scaleLabel">1:64</b><span id="caseLabel"></span></button>
-        <div class="reference" id="reference"></div>
-      </div>
-    </section>
-    <aside class="inspector" aria-label="Layout controls">
-      <div class="tabbar">
-        <div class="g-seg" role="group" aria-label="Layout tools">
-          <button data-tab="scene" aria-pressed="true"><i data-g-icon="sliders"></i>Scene</button>
-          <button data-tab="add" aria-pressed="false"><i data-g-icon="plus"></i>Add</button>
-          <button data-tab="pieces" aria-pressed="false"><i data-g-icon="list_unordered"></i>Pieces</button>
-        </div>
-      </div>
-      <div id="editor" tabindex="-1"></div>
-      <div id="feedback" role="status" hidden></div>
-    </aside>
-  </main>
-</div>
-<dialog id="guide" aria-labelledby="guideTitle" class="dialog">
-  <div class="dialog-head"><h2 id="guideTitle" class="g-h3">Make a diecast display</h2><button class="g-btn g-btn--icon g-btn--ghost" data-close aria-label="Close help"><i data-g-icon="cross"></i></button></div>
-  <div class="help-copy">
-    <p class="announcement"><b>Experimental</b> · This tool is in development. Check the printed scale and dry-fit each part before gluing.</p>
-    <h3>Measure your case</h3>
-    <p>Use its inside width, depth and height. Allow clearance for card, glue and your backing. Pick a scale to resize the scenery and the reference car. Enter your car’s measured size to keep it fixed.</p>
-    <h3>Arrange the scene</h3>
-    <p>Drag an object to move it. Drag its round handle to turn it. Drag open space to orbit, or hold Shift to pan. Scroll or pinch to zoom. On a phone, tap Add to place a piece, then move it in the scene.</p>
-    <p>The rulers measure the insert. Walls facing away from you appear as outlines so you can see inside. The car only appears in the preview. Surface details and exit arrows print on the floor. The wall details are printed flat. The box parts, signs and plants fold up.</p>
-    <p>Choose a shop front, wall art and finish in Scene. Change a sign or piece by selecting it and choosing Artwork. The kit title appears on files and print sheets.</p>
-    <h3>Print and assemble</h3>
-    <p>Try Test fit on plain paper first. Cut the floor and height strip, place them in your case and check your own car against the numbered footprints.</p>
-    <p>Use A4 or US Letter. Choose actual size at 100% and disable Fit. Check the 50 mm bar with a ruler. For tiled parts, trim the dotted seams, line up the edges and tape the backs before cutting the outline.</p>
-    <p>Use a solid base under the insert. The printed card is scenery. A 160–200 gsm card is a starting point if your printer accepts it.</p>
-    <details><summary>Keyboard shortcuts</summary><div class="shortcuts">
-      <span>Undo / redo</span><b>Ctrl Z / Ctrl Shift Z</b>
-      <span>Open / save scene</span><b>Ctrl O / Ctrl S</b>
-      <span>Print preview</span><b>Ctrl P</b>
-      <span>Change camera</span><b>1 · 2 · 3</b>
-      <span>Reset / expand view</span><b>0 / F</b>
-      <span>Snap / dimensions</span><b>S / M</b>
-      <span>Move selected piece</span><b>Arrow keys</b>
-      <span>Turn / duplicate</span><b>R / D</b>
-      <span>Delete / deselect</span><b>Delete / Esc</b>
-    </div><p>On Mac, use Command in place of Ctrl. Hold Alt while dragging for free movement.</p></details>
-    <details><summary>Credits and licenses</summary><p>3D models by Grug Digital (grugdigital.com)</p><p>Wallforge supplies the surfaces. The posters, fixtures, plants and Pocket Racer come from Asset Studio. The portraits and paintings come from GrugEasel.</p><pre id="credits"></pre></details>
-  </div>
+    <div class="mk-acts" id="actsAll">
+      <button id="above" class="mk-act " type="button" data-name="Above" aria-label="Look from above" title="Look from above" aria-pressed="false"><i data-g-icon="grid_perspective"></i></button>
+      <button id="shuffle" class="mk-act big hot" type="button" data-name="Shuffle" aria-label="Shuffle the scene" title="Shuffle the scene"><i data-g-icon="dice"></i></button>
+      <button id="showPrint" class="mk-act big go" type="button" data-name="Print" aria-label="Print it" title="Print it"><i data-g-icon="printer"></i></button>
+      <button id="carToggle" class="mk-act " type="button" data-name="Car" aria-label="Show or hide the car" title="Show or hide the car" aria-pressed="true"><i data-g-icon="car"></i></button>
+    </div>
+    <div class="mk-acts" id="actsPiece" hidden>
+      <button class="mk-act" type="button" data-turn="-15" data-name="Turn" aria-label="Turn it" title="Turn it"><i data-g-icon="rotate"></i></button>
+      <button id="duplicate" class="mk-act " type="button" data-name="Copy" aria-label="Make another one" title="Make another one"><i data-g-icon="duplicate"></i></button>
+      <button id="remove" class="mk-act " type="button" data-name="Remove" aria-label="Take it out" title="Take it out"><i data-g-icon="trash_can"></i></button>
+      <button class="mk-act big go" type="button" data-tab="add" data-name="Done" aria-label="Done" title="Done"><i data-g-icon="checkmark"></i></button>
+    </div>
+    <div hidden><button id="snap"></button><button id="in"></button><button id="out"></button></div>
+  </section>
+  <section class="mk-panel" aria-label="Make it yours">
+    <nav class="mk-tabs tabbar" aria-label="Settings"><button type="button" data-tab="scene" aria-pressed="true"><span class="thumb"><i data-g-icon="image"></i></span>Scene</button><button type="button" data-tab="case" aria-pressed="false"><span class="thumb"><i data-g-icon="cube"></i></span>Case</button><button type="button" data-tab="add" aria-pressed="false"><span class="thumb"><i data-g-icon="plus"></i></span>Add</button><button type="button" data-tab="pieces" aria-pressed="false"><span class="thumb"><i data-g-icon="grid_fine"></i></span>Pieces</button></nav>
+    <div class="mk-scroll" id="editor" tabindex="-1"></div>
+  </section>
+</main>
+<dialog id="guide" class="mk-sheet" aria-labelledby="guideTitle">
+  <div class="dialog-head"><h2 id="guideTitle">Print it and build it</h2><button class="mk-round close" type="button" data-close aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <ol class="guide-steps">
+    <li><b>Measure your case</b>Type its inside size under Case. Leave a little room for card and glue.</li>
+    <li><b>Try the fit</b>Print Test fit on plain paper first and park your own car on it.</li>
+    <li><b>Print at 100%</b>Turn off Fit to page and check the 50 mm bar with a ruler. 160 to 200 gsm card works well.</li>
+    <li><b>Cut, fold and glue</b>Trim the dotted seams on big parts and tape the backs together. Put a solid base under the floor.</li>
+  </ol>
+  <details class="mk-more"><summary>Keyboard</summary><div class="shortcuts"><span>Move a piece</span><b>Arrow keys</b><span>Turn, copy</span><b>R, D</b><span>Take it out</span><b>Delete</b><span>Undo, redo</span><b>Ctrl Z, Ctrl Shift Z</b><span>Open, save, print</span><b>Ctrl O, S, P</b><span>3D, flat, from above</span><b>1, 2, 3</b><span>Snap to the grid, sizes</span><b>S, M</b><span>Move freely</span><b>Hold Alt</b></div></details>
+  <details class="mk-more"><summary>Credits and licenses</summary><p>3D models by Grug Digital (grugdigital.com)</p><pre id="credits"></pre></details>
 </dialog>
-<dialog class="dialog output" id="printView" aria-labelledby="printTitle">
-  <div class="dialog-head"><h2 class="g-h3" id="printTitle">Print kit</h2><span id="printCount" class="g-small"></span><button class="g-btn g-btn--icon g-btn--ghost" data-close aria-label="Close print preview"><i data-g-icon="cross"></i></button></div>
+<dialog id="printView" class="mk-sheet" aria-labelledby="printTitle">
+  <div class="dialog-head"><h2 id="printTitle">Print it</h2><span id="printCount"></span><button class="mk-round close" type="button" data-close aria-label="Close"><i data-g-icon="cross"></i></button></div>
   <div class="print-layout">
-    <section class="preview-area" aria-label="Print preview">
+    <section class="preview-area" aria-label="The sheets">
       <div class="sheet-viewport" id="sheetViewport"><div id="paperFrame"></div></div>
-      <div class="sheet-controls">
-        <button class="g-btn g-btn--ghost g-btn--icon" id="prev" title="Previous sheet" aria-label="Previous sheet"><i data-g-icon="arrow_left"></i></button>
-        <span id="pageTitle" aria-live="polite"></span>
-        <button class="g-btn g-btn--ghost g-btn--icon" id="next" title="Next sheet" aria-label="Next sheet"><i data-g-icon="arrow_right"></i></button>
-        <button class="g-btn g-btn--ghost g-btn--icon" id="sheetZoom" title="Zoom sheet" aria-label="Zoom sheet" aria-pressed="false"><i data-g-icon="magnifying_glass"></i></button>
-      </div>
+      <div class="sheet-controls"><button id="prev" class="mk-round" type="button" title="Sheet before" aria-label="Sheet before"><i data-g-icon="arrow_left"></i></button><span id="pageTitle" aria-live="polite"></span><button id="sheetZoom" class="mk-round" type="button" title="Look closer" aria-label="Look closer" aria-pressed="false"><i data-g-icon="magnifying_glass"></i></button><button id="next" class="mk-round" type="button" title="Next sheet" aria-label="Next sheet"><i data-g-icon="arrow_right"></i></button></div>
     </section>
     <div class="print-config">
       <div class="print-scroll">
-        <div class="g-seg fill print-choice" role="group" aria-label="What to print"><button data-print-mode="kit" aria-pressed="true">Cut sheets</button><button data-print-mode="fit" aria-pressed="false">Test fit</button></div>
-        <h3 class="group-title">Paper</h3>
-        <div class="g-seg fill" role="group" aria-label="Paper size"><button data-paper="A4">A4</button><button data-paper="Letter">US Letter</button></div>
+        <div class="mk-seg fill" role="group" aria-label="What to print"><button type="button" data-print-mode="kit" aria-pressed="true">Cut and build</button><button type="button" data-print-mode="fit" aria-pressed="false">Test fit</button></div>
+        <div class="mk-seg fill" role="group" aria-label="Paper"><button type="button" data-paper="A4">A4</button><button type="button" data-paper="Letter">US Letter</button></div>
         <div id="kitOptions">
-        <div class="group-title parts-head"><h3>Print these parts</h3><button id="toggleAll" type="button" class="link-text">Clear all</button></div>
-        <div id="printParts"></div>
-        <label class="switch-row guide-row"><input id="withGuide" class="g-switch" type="checkbox" checked>Assembly map &amp; guide</label>
-        <p class="g-small paper-hint" id="omission">Cars are for scale only. Floor markings print with the floor.</p>
+          <div class="parts-head"><span class="mk-name">Parts</span><button id="toggleAll" type="button" class="link">Clear all</button></div>
+          <div id="printParts"></div>
+          <label class="check-row"><input id="withGuide" class="g-check" type="checkbox" checked><span>Building guide</span></label>
+          <p hidden id="omission"></p>
         </div>
-        <div id="fitDetails" hidden>
-          <h3 class="group-title parts-head">Check the fit</h3>
-          <p class="g-small" id="fitSize"></p>
-          <p class="g-small">Print on plain paper. Try the floor in your case and stand the height strip on end.</p>
-          <p class="g-small">Park your own car among the numbered footprints. Each square is 10 mm wide.</p>
-        </div>
+        <div id="fitDetails" hidden><p>The floor and a height strip, <b id="fitSize"></b>. Print them on plain paper, put them in your case and park your own car on the numbered spots.</p></div>
         <p id="sheetWarning" class="warn" hidden></p>
       </div>
-      <div class="print-actions">
-        <p>Use <b>Actual size (100%)</b>. Check the <b>50 mm</b> bar before cutting.</p>
-        <div class="action-pair"><button class="g-btn" id="directPrint"><i data-g-icon="printer"></i>Print</button><button class="g-btn g-btn--primary" id="pdf"><i data-g-icon="arrow_down_to_line"></i>Download PDF</button></div>
-        <span id="exportError" class="warn" role="alert" hidden></span>
-      </div>
+      <div class="print-actions"><p>Print at 100% and check the 50 mm bar.</p><div class="pair"><button class="mk-btn" type="button" id="directPrint"><i data-g-icon="printer"></i>Print</button><button class="mk-btn go" type="button" id="pdf"><i data-g-icon="arrow_down_to_bracket"></i>PDF</button></div><span id="exportError" class="warn" role="alert" hidden></span></div>
     </div>
   </div>
 </dialog>
 <div id="printDocument" aria-hidden="true"></div>
 <style id="printPageSize"></style>
-<noscript>This studio needs JavaScript to show the scene and export the kit.</noscript>
-</body>
-</html>
-
+<noscript>This studio needs JavaScript.</noscript>
+</body></html>
