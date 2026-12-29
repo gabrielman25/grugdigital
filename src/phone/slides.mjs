@@ -9,10 +9,17 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), DIR = path.resolve(HE
 const menu = (0, eval)(/var MENU = (\[[\s\S]*?\n  \]);\n/.exec(fs.readFileSync(HERE + '/../../static/grug/menu.js', 'utf8'))[1]);
 const want = process.argv.slice(2), list = tools(menu).filter(t => t.shots && (want.length ? want.includes(t.id) : !fs.existsSync(DIR + t.id + '-1.webp')));
 // what to do before picture 2 and picture 3: a selector to tap, a number of pixels to scroll, or several of them
+// or an address ('#…') on the same page. FIRST: the same, before picture 1. SLOW: seconds until the page is ready, when nine are not enough
+const SKIP = 'button.gc-act:has-text("Skip")';
 const STEPS = {
+  find: ['#search-treasure-chest', '#search-haunted-house'], wearables: [[SKIP, SKIP], [SKIP, SKIP, SKIP]], skins: [[SKIP, SKIP], [SKIP, SKIP, SKIP]],
+  'roblox-to-minecraft': ['button[aria-label="Example player"] >> nth=1', ['button:has-text("Make my skin")']], level: ['button:has-text("Cellar")', ['button:has-text("Vault")', '#classic']], stylized: ['text=Character >> nth=0', 'text=Scene >> nth=0'], ugc: ['text=I want accessories', 0], 'pet-maker': [['#shuffle', '[role=tab]:has-text("Face")'], ['#shuffle', '[role=tab]:has-text("Coat")']],
+  tabletop: ['#tab-props', ['#tab-map', '.tile:has-text("The vault")']], hair: ['text=/^Color$/', 'text=/^Cut$/'], accessories: ['text=/Make one for me/', 'text=/^Blocky$/'],
+  'horse-tack': ['.mk-tabs button:nth-child(3)', ['#shuffle', '.mk-tabs button:nth-child(2)']], glass: ['.mk-tabs button:nth-child(2)', '.mk-tabs button:nth-child(3)']
 };
+const FIRST = { hair: 'text=/try it/', accessories: 'text=/try it/' }, SLOW = { stylized: 30, hair: 30, accessories: 34, ugc: 45, people: 14, find: 12 };
 const server = await serve(0), HOME = 'http://localhost:' + server.address().port;
-const b = await chromium.launch({ executablePath: process.env.CHROME || await Chromium.executablePath(), args: [...Chromium.args, '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'], headless: true });
+const b = await chromium.launch({ executablePath: process.env.CHROME || await Chromium.executablePath(), args: [...Chromium.args, '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--window-size=600,1100'], headless: true });
 const paint = await (await b.newContext()).newPage();
 async function save(g, file) {
   const png = (await g.screenshot({ type: 'png' })).toString('base64');
@@ -23,19 +30,22 @@ async function shoot(t) {
   const x = await b.newContext({ viewport: { width: 390, height: 700 }, screen: { width: 390, height: 700 }, deviceScaleFactor: 1.4, hasTouch: true, isMobile: true, reducedMotion: 'reduce' }), g = await x.newPage();
   // the phone look, without the box and the bars at the bottom
   await g.addInitScript(() => { const s = document.createElement('style'); s.textContent = '#pa-gate,html.pa.pa #pa-tabs,#pa-install,.gj{display:none!important}html.pa.pa-strip.pa-strip{--pa-in:0px!important;--pa-zone:0px!important}html.pa{--pa-tab:0px!important}'; const put = () => document.documentElement ? document.documentElement.appendChild(s) : setTimeout(put, 1); put(); });
+  const doit = async list => { for (const s of [].concat(list)) {
+    if (/^#(search|ask)/.test(s)) await g.evaluate(h => { location.hash = h; }, s);
+    else if (typeof s === 'number') await g.evaluate(y => { const all = [document.scrollingElement, ...document.querySelectorAll('*')].filter(e => e && e.scrollHeight > e.clientHeight + 40 && e.clientHeight > 250); (all[0] || document.scrollingElement).scrollBy(0, y); }, s);
+    else await g.locator(s).first().tap({ timeout: 4000 }).catch(e => console.log(t.id, 'could not press', s));
+    await g.waitForTimeout(1500);
+  } };
   try {
-    await g.goto(HOME + t.href, { waitUntil: 'domcontentloaded' }); await g.waitForTimeout(9000);
+    await g.goto(HOME + t.href, { waitUntil: 'domcontentloaded' }); await g.waitForTimeout((SLOW[t.id] || 9) * 1000);
+    if (FIRST[t.id] != null) await doit(FIRST[t.id]);
     await g.evaluate(() => { document.body.inert = false; });
     await save(g, DIR + t.id + '-1.webp');
     const steps = STEPS[t.id] || [];
     for (const n of [0, 1]) {
       const own = steps[n];
-      if (own != null) for (const s of [].concat(own)) {
-        if (typeof s === 'number') await g.evaluate(y => { const all = [document.scrollingElement, ...document.querySelectorAll('*')].filter(e => e && e.scrollHeight > e.clientHeight + 40 && e.clientHeight > 250); (all[0] || document.scrollingElement).scrollBy(0, y); }, s);
-        else await g.locator(s).first().tap({ timeout: 4000 }).catch(e => console.log(t.id, 'could not press', s));
-        await g.waitForTimeout(1500);
-      } else {
-        const tabs = g.locator('.mk-tabs button:visible, [role=tab]:visible'), hot = g.locator('.mk-act.hot:visible, button:visible:text-matches("^(shuffle|random|surprise)", "i")').first();
+      if (own != null) await doit(own);
+      else {        const tabs = g.locator('.mk-tabs button:visible, [role=tab]:visible'), hot = g.locator('.mk-act.hot:visible, button:visible:text-matches("^(shuffle|random|surprise)", "i")').first();
         const some = await tabs.count();
         if (await hot.count()) await hot.tap({ timeout: 3000 }).catch(() => {});
         if (some > 1) await tabs.nth(Math.min(n + 1, some - 1)).tap({ timeout: 3000 }).catch(() => {});

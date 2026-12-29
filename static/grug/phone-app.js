@@ -106,7 +106,7 @@
       '.tabs .on{color:var(--g-text,#1F1A17)}.tabs .on i{background:#9BE338;color:#1F1A17}.tabs>*:active i{transform:scale(.88)}:focus-visible{outline:3px solid var(--g-text,#1F1A17);outline-offset:-3px;border-radius:.8rem}' +
       '.tabs .ask{flex:0 0 8.1rem;height:2.9rem;flex-direction:row;justify-content:flex-start;gap:.45rem;padding:0 .4rem;margin:0 .15rem;border-radius:2rem;background:var(--g-surface-3,#E9E9E5);color:var(--g-text,#1F1A17);font-size:.88rem;font-weight:800;letter-spacing:-.03em;white-space:nowrap;transition:background-color .25s,transform .2s cubic-bezier(.3,1.6,.5,1)}' +
       '.tabs .ask img{width:2.15rem;height:2.15rem;border-radius:50%;background:#D8C6A2;object-fit:cover}.tabs .ask.on{background:#9BE338;color:#1F1A17}.tabs .ask:active{transform:scale(.95)}' +
-      '@media (max-width:370px){.tabs .ask{flex-basis:7.1rem;font-size:.8rem;gap:.35rem}}@media (prefers-reduced-motion:reduce){*{transition:none!important}}</style><nav class="tabs" aria-label="App">' +
+      '@media (max-width:370px){.tabs .ask{flex-basis:7.7rem;font-size:.82rem;gap:.35rem;margin:0}.tabs i{width:2.8rem}}@media (prefers-reduced-motion:reduce){*{transition:none!important}}</style><nav class="tabs" aria-label="App">' +
       [['Home', 'home', 'house'], ['Swipe', 'swipe', 'heart'], ['Ask Megan', 'ask'], ['Packs', 'packs', 'box'], ['Menu', 'menu', 'grid_fine']].map(function (t) {
         var at = ' data-t="' + t[1] + '" class="' + (t[1] === 'ask' ? 'ask' : '') + (t[1] === here ? ' on" aria-current="page"' : '"');
         return URLS[t[1]] ? '<a href="' + URLS[t[1]] + '"' + at + '><i>' + icon(t[2]) + '</i>' + t[0] + '</a>' : '<button type="button" aria-haspopup="dialog"' + at + '>' + (t[2] ? '<i>' + icon(t[2]) + '</i>' : '<img src="/static/grug/tools/megan-head-128.webp" alt="" width="34" height="34">') + t[0] + '</button>';
@@ -342,7 +342,7 @@
     function chatbox() {
       if (chat) return chat;
       chat = { host: D.createElement('div'), waiting: [] }; chat.host.id = 'pa-ask'; chat.host.hidden = true; H.appendChild(chat.host);
-      var s = D.createElement('script'); s.src = '/static/grug/phone-ask.js?v=b38e3ad5a0';
+      var s = D.createElement('script'); s.src = '/static/grug/phone-ask.js?v=dfa949491f';
       s.onload = function () {
         chat.box = W.GrugPhoneAsk({ host: chat.host, icon: icon, esc: esc, font: FONT, feel: feel, later: setTimeout, calm: calm, raf: raf, go: function (u) { go(u); }, load: function (u) { return cur().fetch(u).then(function (r) { return r.json(); }); },
           menu: function (f) { var w = cur(); if (w.GRUG_MENU) f(w.GRUG_MENU.sections); else page().menu.need(function () { f(w.GRUG_MENU.sections); }); },

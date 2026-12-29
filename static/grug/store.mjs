@@ -7,21 +7,21 @@
    id       its address in the store (/store/#id) and its pictures: static/grug/store/<id>-1.webp, -2, -3 (src/phone/slides.mjs takes them)
    group    a key of GROUPS
    words    what people type when they mean this tool: other names, parts, slang. Typing mistakes need no entry, find() forgives them
-   extras   name: a shorter name; pos: which part of a wide picture shows in the square icon; shots: how many pictures it has (3)          */
+   extras   name: a shorter name; pic: another picture than the menu's; pos: which part of a wide picture shows in the square icon; shots: how many pictures it has (3)          */
 export const GROUPS = {
   roblox: ['Roblox', 'red', 'roblox robux studio rbx ugc'],
   minecraft: ['Minecraft', 'lime', 'minecraft mc java bedrock resource pack texture pack craft'],
+  experimental: ['Experimental', 'purple', ''],   // filled by the menu's Experimental section: they stand in this row and nowhere else, and the search finds them
   people: ['Characters', 'pink', 'character person people avatar'],
   worlds: ['Worlds and scenes', 'blue', 'world scene landscape diorama environment'],
   models: ['3D models', 'yellow', '3d model asset prop glb'],
   crafts: ['Print and measure', 'teal', 'print paper pdf craft hobby real life'],
-  experimental: ['Experimental', 'purple', ''],   // filled by the menu's Experimental section: they stand in this row and nowhere else, and the search finds them
   legacy: ['Legacy', 'ink', 'legacy old classic']
 };
 export const FEATURED = ['find', 'skins', 'swords', 'people', 'wearables', 'horses', 'papercraft'];   // finished tools only: Experimental ones have their own row
 const T = {
-  '/asset-studio/': ['find', 'models', 'Props, rooms and monsters', 'Type what your game needs and get PS1 style 3D models, made on the spot. Change any of them and download it.', 'props, monsters, rooms, food', 'asset object thing item furniture sword chest treasure potion tree rock house building shop kitchen dungeon weapon crown lamp chair table plant ps1 psx low poly retro godot unity blender generator prop spooky halloween christmas horror scenes landscapes download free', { name: 'Asset studio' }],
-  '/roblox-classic-clothing/': ['wearables', 'roblox', 'Swipe through clothes', 'Shirts, pants, glasses, bags and hair. Swipe right on what you like, change it and download it for Roblox.', 'shirts, pants, glasses, hair', 'clothes clothing outfit fit drip wear shirt tshirt tee hoodie sweater jacket jeans trousers skirt shorts accessory sunglasses goggles headphones earrings necklace bag backpack purse template classic kimiland fashion dress swipe store merch', {}],
+  '/asset-studio/': ['find', 'models', 'Props, rooms and monsters', 'Type what your game needs and get PS1 style 3D models, made on the spot. Change any of them and download it.', 'props, monsters, rooms, food', 'asset object thing item furniture sword chest treasure potion tree rock house building shop kitchen dungeon weapon crown lamp chair table plant ps1 psx low poly retro godot unity blender generator prop spooky halloween christmas horror scenes landscapes download free', { name: 'Asset studio', pos: '88% 50%' }],
+  '/roblox-classic-clothing/': ['wearables', 'roblox', 'Swipe through clothes', 'Shirts, pants, glasses, bags and hair. Swipe right on what you like, change it and download it for Roblox.', 'shirts, pants, glasses, hair', 'clothes clothing outfit fit drip wear shirt tshirt tee hoodie sweater jacket jeans trousers skirt shorts accessory sunglasses goggles headphones earrings necklace bag backpack purse template classic kimiland fashion dress swipe store merch', { name: 'Wearables', pic: '/static/grug/app/swipe.webp' }],
   '/asset-studio/characters/': ['people', 'people', 'Make a person', 'Body, face, hair and clothes: a whole person for your game, in PS1 style or detailed.', 'people, face, hair, body', 'grugsapiens human man woman guy girl boy npc villager knight caveman character creator body head sliders ps1 realistic rig humanoid', {}],
   '/character/stylized/': ['stylized', 'people', 'A cartoony character', 'Build a stylized character: face, hair and outfit, ready for your game.', 'cartoony, face, outfit', 'cartoon stylised toon cute chibi character creator maker anime mii', { name: 'Stylized characters', pos: '14% 50%' }],
   '/avatar-maker/': ['avatar', 'people', 'A blocky avatar, R6 or R15', 'Make a blocky avatar with a face, hair, outfit and accessories, and save it as your own file.', 'avatar, R6, R15, outfit', 'roblox avatar r6 r15 character blocky skin face hair hat outfit rig noob bacon dress up profile picture pfp', { name: 'Avatar Maker', group2: 'roblox' }],
@@ -85,7 +85,7 @@ export function tools(menu) {
   for (const s of menu) for (const [name, href, pic] of [...(s.services || []), ...(s.links || [])]) {
     if (LEFT_OUT.test(href) || seen.has(href)) continue; seen.add(href);
     const [id, group, line, about, tags, words, more = {}] = T[href] || [href.replace(/^\/|\/$/g, '').replace(/\W+/g, '-'), /roblox/i.test(name + href) ? 'roblox' : /pack-shack|minecraft/i.test(href) ? 'minecraft' : 'worlds', '', '', '', '', { shots: 0 }];
-    const t = { id, href, pic, group, line, about, name: more.name || tidy(name), full: name, tags: tags.split(/,\s*/).filter(Boolean), pos: more.pos || '', shots: more.shots ?? 3, group2: more.group2, experimental: s.name === 'Experimental' };
+    const t = { id, href, pic: more.pic || pic, group, line, about, name: more.name || tidy(name), full: name, tags: tags.split(/,\s*/).filter(Boolean), pos: more.pos || '', shots: more.shots ?? 3, group2: more.group2, experimental: s.name === 'Experimental' };
     t.w = [[t.name + ' ' + name, 10], [tags, 7], [words, 5], [line, 3], [about, 1.5], [GROUPS[group][0] + ' ' + GROUPS[group][2], 2.5], [more.group2 ? GROUPS[more.group2][2] : '', 2.5]].map(([x, n]) => [split(x), n]);
     all.push(t);
   }
@@ -128,15 +128,16 @@ export function find(q, list) {
   const ask = wordsOf(q); if (!ask.length) return [];
   const out = [];
   for (const t of list) {
-    let sum = 0, hit = 0;
+    let sum = 0, hit = 0, own = 0;
     for (const w of ask) {
-      let best = 0;
+      let best = 0, most = 0;
       const r = root(w), tries = [[r, 1], ...(r === w ? [] : [[w, .95]]), ...(SAME[r] || '').split(' ').filter(x => x && x !== r).map(x => [x, .8])];
-      for (const [v, k] of tries) for (const [words, n] of t.w) for (const x of words) { const c = near(v, x); if (c) best = Math.max(best, c * n * k); }
-      if (best > 1) hit++; sum += best;
+      for (const [v, k] of tries) for (const [words, n] of t.w) for (const x of words) { const c = near(v, x); if (c && c * n * k > best) { best = c * n * k; most = n; } }
+      if (best > 1) { hit++; if (most !== 2.5 && !/^(minecraft|roblox|mc|rbx)$/.test(w)) own = 1; } sum += best;
     }
-    if (hit) out.push({ t, s: sum / ask.length * (.35 + .65 * hit / ask.length) * (t.group === 'legacy' ? .6 : 1), hit });
+    if (hit) out.push({ t, s: sum / ask.length * (.35 + .65 * hit / ask.length) * (t.group === 'legacy' ? .6 : 1), hit, own });
   }
   out.sort((a, b) => b.s - a.s);
-  const top = out[0]?.s || 0; return out.filter(o => o.s > 1.1 && o.s > top * .28);
+  const top = out[0]?.s || 0, own = out.some(o => o.own);   // "pickaxe for minecraft": not everything for Minecraft
+  return out.filter(o => o.s > 1.1 && o.s > top * .45 && (o.own || !own));
 }

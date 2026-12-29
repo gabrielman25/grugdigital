@@ -30,10 +30,10 @@ html.pa-strip .pa-view{bottom:calc(var(--pa-in) + env(safe-area-inset-bottom,0px
 /* the tabs and the install bar stand below the page. #pa-dock: the same tabs in the window that stays, while pages move or the chat is open */
 html.pa :is(#pa-tabs,#pa-dock){--pa-low:0px;--pa-safe:env(safe-area-inset-bottom,0px)}
 html.pa-strip :is(#pa-tabs,#pa-dock){--pa-low:calc(var(--pa-in) + env(safe-area-inset-bottom,0px));--pa-safe:0px}
-#pa-dock{position:relative;z-index:2147482900;-webkit-user-select:none}#pa-dock[hidden],html.pa-typing #pa-dock{display:none}
-#pa-ask{position:fixed;z-index:2147482500;inset:0 0 var(--pa-ask-low);--pa-ask-low:calc(var(--pa-tab) + var(--pa-in) + env(safe-area-inset-bottom,0px));will-change:transform}#pa-ask[hidden]{display:none}
+#pa-dock{position:relative;z-index:2147483060;-webkit-user-select:none}#pa-dock[hidden],html.pa-typing #pa-dock{display:none}
+#pa-ask{position:fixed;z-index:2147483020;inset:0 0 var(--pa-ask-low);--pa-ask-low:calc(var(--pa-tab) + var(--pa-in) + env(safe-area-inset-bottom,0px));will-change:transform}#pa-ask[hidden]{display:none}
 html.pa-typing #pa-ask{--pa-ask-low:var(--pa-keys,0px)}html.pa-typing #pa-install{display:none}
-.pa-view.pa-moving{z-index:2147482600;box-shadow:0 0 30px rgba(31,26,23,.16)}
+.pa-view.pa-moving{z-index:2147483040!important;box-shadow:0 0 30px rgba(31,26,23,.16)}
 /* what a page looks like until it is there, when it comes in under a finger */
 .pa-cover{position:absolute;z-index:1;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;align-content:start;gap:.75rem;padding:1.1rem 1rem;background:#EFEFEF;color:#1F1A17}
 .pa-cover b{grid-column:1/-1;font:900 1.3rem/1.15 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;letter-spacing:-.045em;margin-bottom:.4rem}.pa-cover i{height:8.5rem;border-radius:1.4rem;background:#E3E3DF}

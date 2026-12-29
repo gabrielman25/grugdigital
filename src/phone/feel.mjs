@@ -3,7 +3,7 @@
 // Only a real Android phone shows how they feel.
 import { chromium } from 'playwright-core'; import Chromium from '@sparticuz/chromium'; import { serve } from './serve.mjs';
 const server = await serve(0), HOME = 'http://localhost:' + server.address().port;
-const b = await chromium.launch({ executablePath: process.env.CHROME || await Chromium.executablePath(), args: [...Chromium.args, '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'], headless: true });
+const b = await chromium.launch({ executablePath: process.env.CHROME || await Chromium.executablePath(), args: [...Chromium.args, '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--window-size=600,1100'], headless: true });
 let wrong = 0;
 const open = async (p, framed, o = {}) => {
   const x = await b.newContext({ viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, hasTouch: true, isMobile: true, acceptDownloads: true, ...o }), g = await x.newPage();
@@ -37,10 +37,11 @@ await Promise.all([
   (async () => {   // the home page and the switch
     const g = await open('/', false); await g.took('the box', one('84'));
     await g.drag(200, 600, 200, 300); await g.took('scrolling', none);
+    await g.drag(280, 560, 240, 560); await g.took('a small pull towards the next tab, let go', none);
     await g.tap('#pa-tabs [data-t=menu]'); await g.took('the Menu tab', one('48')); await g.waitForTimeout(500);
     await g.tap('.pa-buzz [data-n="0"]'); await g.took('Off', none); await g.tap('#pa-tabs [data-t=menu]'); await g.took('switched off', none);
     await g.tap('#pa-tabs [data-t=menu]'); await g.waitForTimeout(700); await g.tap('.pa-buzz [data-n="1"]'); await g.took('Light plays itself', one('48')); await g.tap('.pa-buzz [data-n="3"]'); if (process.env.SHOT) await g.screenshot({ path: process.env.SHOT }); await g.took('Strong plays itself', one('84'));
   })(),
-  (async () => { const g = await open('/packs/', false, { reducedMotion: 'reduce' }); await g.tap('#pa-tabs [data-t=make]'); await g.took('asked for less motion, still felt', v => v.join() === '84,48'); })()
+  (async () => { const g = await open('/packs/', false, { reducedMotion: 'reduce' }); await g.tap('#pa-tabs [data-t=menu]'); await g.took('asked for less motion, still felt', v => v.join() === '84,48'); })()
 ]);
 await b.close(); server.close(); console.log(wrong ? `\n${wrong} wrong` : '\nAll as meant.'); process.exit(wrong ? 1 : 0);

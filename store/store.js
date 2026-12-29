@@ -12,8 +12,9 @@ const row = t => `<div class="st-item"><a class="st-look" href="#${t.id}" data-h
 $.innerHTML = `
 <div class="st-find"><label>${icon('magnifying_glass')}<input type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="What do you want to make?" aria-label="Search the store"></label><button type="button" aria-label="Clear" hidden>${icon('cross')}</button></div>
 <div class="st-front">
+  <div class="st-chips" role="group" aria-label="Kinds">${Object.keys(GROUPS).filter(g => inGroup(g).length).map(g => `<button type="button" data-g="${g}">${GROUPS[g][0]}</button>`).join('')}</div>
   <div class="st-big">${FEATURED.map(id => by[id]).filter(Boolean).map((t, i) => `<a href="#${t.id}" data-g-accent="${GROUPS[t.group][1]}">${pic(t, i < 2)}<span><b>${esc(t.name)}</b><small>${esc(t.line)}</small></span></a>`).join('')}</div>
-  ${Object.keys(GROUPS).map(g => { const l = inGroup(g); return l.length ? `<section><h2>${GROUPS[g][0]}<button type="button" data-g="${g}">All ${l.length}</button></h2><div class="st-row">${l.map(row).join('')}</div></section>` : ''; }).join('')}
+  ${Object.keys(GROUPS).map(g => { const l = inGroup(g); return l.length ? `<section><h2>${GROUPS[g][0]}${l.length > 3 ? `<button type="button" data-g="${g}">All ${l.length}</button>` : ''}</h2><div class="st-row${l.length < 4 ? ' is-few' : ''}${g === 'experimental' ? ' is-exp' : ''}">${l.map(row).join('')}</div></section>` : ''; }).join('')}
   <p class="st-small">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Not sponsored or endorsed by Roblox Corporation.</p>
 </div>
 <div class="st-hits" role="region" aria-live="polite" aria-label="Results" hidden></div>
@@ -53,7 +54,7 @@ function open(t) {
     <div class="st-tags">${t.tags.map(x => `<a href="#q=${encodeURIComponent(x).replace(/%20/g, '+')}">${esc(x)}</a>`).join('')}</div>
     <a class="st-go" href="${esc(t.href)}" data-haptic="firm">Open</a>`;
   [...view.querySelectorAll('.st-shots img')].forEach(im => im.addEventListener('error', () => im.remove(), { once: true }));
-  view.hidden = false; document.body.classList.add('st-one'); scrollTo(0, 0);
+  view.hidden = false; document.body.classList.add('st-one'); scrollTo(0, 0); view.style.setProperty('--st-top', view.offsetTop + 'px');
   if (!calm) view.animate([{ transform: 'translate3d(28%,0,0)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.22,.8,.26,1)' });
 }
 function shut() {

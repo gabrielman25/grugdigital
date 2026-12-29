@@ -7,7 +7,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = HERE + '/out/';
 const pages = process.argv.slice(2).length ? process.argv.slice(2) : ['/', '/packs/', '/roblox-classic-clothing/', '/asset-studio/', '/pack-shack/', '/pack-shack/held-items/swords-and-tools/', '/roblox-custom-chain-maker/', '/roblox-car-maker/'];
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT);
 const server = await serve(0), HOME = 'http://localhost:' + server.address().port;
-const b = await chromium.launch({ executablePath: process.env.CHROME || await Chromium.executablePath(), args: [...Chromium.args, '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'], headless: true });
+const b = await chromium.launch({ executablePath: process.env.CHROME || await Chromium.executablePath(), args: [...Chromium.args, '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--window-size=600,1100'], headless: true });
 const bad = [], shots = [], say = (p, where, what) => bad.push(`${p}  [${where}]  ${what}`);
 
 // what must be true of a page on a phone. deep: also looks inside shadow roots
