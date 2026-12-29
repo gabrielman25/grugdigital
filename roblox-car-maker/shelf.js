@@ -12,7 +12,7 @@ function el(type,cls,copy) {
 export function displayVehicles(host,kind,signal) {
   if(signal.aborted||!host.isConnected)return;
   const actions=el('div','vg-actions'),heading=el('div','vg-heading');
-  const sub=el('p','','Open a build to customize and download it in Car Maker.');
+  const sub=el('p','','Low-Part native vehicles. Open a build to customize and download it in Car Maker.');
   const random=el('button','vg-shuffle','Shuffle builds');
   const feed=el('div','vg-grid');feed.setAttribute('role','list');
   heading.append(el('h2','',kind?bodies[kind].name+' builds':'Vehicles'),sub);

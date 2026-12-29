@@ -1,6 +1,6 @@
 import {
   VERSION,bodies,start,variantFromURL,nextSeed,readRecipe,slots,finishes,colors,ranges,
-  wheels,kits,graphics,driveModes,exhausts,keyOf,title
+  wheels,kits,graphics,driveModes,exhausts,assemblies,keyOf,title
 } from './recipe.js';
 import {workshop} from './queue.js';
 import {modelXML,partCount} from './native.js';
@@ -37,7 +37,7 @@ function drawing() {
   $('#waiting').hidden=true;
   $('#failure').hidden=!previewError;
   if(previewError)$('#failure').textContent=previewError;
-  status(partCount(state,model).toLocaleString('en-US')+' Parts · '+bodies[state.kind].name);
+  status(partCount(state,model).toLocaleString('en-US')+' Parts · '+bodies[state.kind].name+' · '+state.assembly);
   const target=$('[data-body="'+state.kind+'"] canvas');
   if(thumbs&&target) {
     cancelAnimationFrame(thumbFrame);
@@ -129,7 +129,7 @@ function controls(){
   $('#finishes').innerHTML=finishes.map(([label,hex],i)=>'<button title="'+label+'" aria-label="'+label+
     ' paint set" data-finish="'+i+'" style="--paint:#'+hex+'"></button>').join('');
   $('#swatches').innerHTML=[0,1,2,3,4,5].map(i=>swatch('p:'+i,slots[i])).join('');
-  $('#bodyOptions').innerHTML=choose('kit','Body kit',kits)+choose('wheel','Rim style',wheels)+
+  $('#bodyOptions').innerHTML=choose('assembly','Geometry',assemblies)+choose('kit','Body kit',kits)+choose('wheel','Rim style',wheels)+
     slider('wheelSize','Wheel size')+toggle('scoop','Hood scoop');
   $('#patterns').innerHTML=graphics.map(g=>'<button data-graphic="'+g+'"><i aria-hidden="true"></i>'+g+'</button>').join('');
   $('#racingNumber').innerHTML=slider('number','Racing number');
@@ -165,7 +165,7 @@ function controls(){
   $('#styles').addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     const k=b.dataset.body;
-    if(k!==state.kind)record(kept.get(k)||start(k));
+    if(k!==state.kind){const n=kept.get(k)||{...start(k),assembly:bodies[k].nativeOnly?'Native panels':state.assembly};record(n);}
     b.scrollIntoView({behavior:'instant',block:'nearest',inline:'nearest'});
   });
 }
@@ -192,6 +192,7 @@ function sync() {
     if(k==='glow'||k==='glowColor')el.parentNode.hidden=!state.underglow;
     if(k==='beam')el.parentNode.hidden=!state.headlights;
   }
+  const mode=$('[data-key=assembly]');if(mode){mode.disabled=!!bodies[state.kind].nativeOnly;mode.title=mode.disabled?'This body is designed for native panels.':'Switch between low-Part native panels and voxel detail.';}
   $('#racingNumber').hidden=state.graphic!=='Number';
   $('#modelName').textContent=title(state);
   $('#fileTitleDetails').textContent=title(state)+' · '+bodies[state.kind].name+' · Seed '+state.seed;
@@ -225,14 +226,14 @@ function connect(){
     };
   });
   $('#roll').onclick=()=>{
-    const n=start(state.kind,nextSeed());
+    const n={...start(state.kind,nextSeed()),assembly:state.assembly};
     if(state.decal){n.decal=state.decal;if(n.graphic==='Number')n.graphic='None'}
     record(n);
   };
   $('#undo').onclick=()=>undo();
   $('#redo').onclick=()=>undo(false);
   $('#redoFile').onclick=()=>{$('#files').close();undo(false)};
-  $('#startOver').onclick=()=>{$('#files').close();record(start(state.kind))};
+  $('#startOver').onclick=()=>{$('#files').close();record({...start(state.kind),assembly:state.assembly})};
   document.addEventListener('keydown',e=>{
     if(e.defaultPrevented||$('dialog[open]')||e.target.matches('input,select,[contenteditable]'))return;
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo(!e.shiftKey)}
@@ -318,17 +319,28 @@ function files(){
   };
 }
 
-async function previews(){
-  for(const kind of Object.keys(bodies)) {
-    if(kind===state.kind)continue;
-    const button=$('[data-body="'+kind+'"]'),c=kept.get(kind)||start(kind);
-    try{
-      const m=await garage.build(c,false);
-      if(kind!==state.kind&&(!kept.has(kind)||equal(kept.get(kind),c)))
-        thumbs.draw(c,m,button.firstChild);
-    }catch{button.title='Select to build this vehicle.'}
-    await new Promise(requestAnimationFrame);
+function previews(){
+  const host=$('#styles'), wait=new Set(), observer=new IntersectionObserver(entries=>{
+    for(const e of entries)if(e.isIntersecting&&!e.target.dataset.preview){wait.add(e.target);observer.unobserve(e.target);}
+    pump();
+  },{root:host,rootMargin:'0px 100px'});
+  let drawingThumbs=false;
+  async function pump(){
+    if(drawingThumbs)return;drawingThumbs=true;
+    while(wait.size){
+      const button=wait.values().next().value;wait.delete(button);
+      const kind=button.dataset.body,c=kept.get(kind)||start(kind);
+      if(kind===state.kind){button.dataset.preview='1';continue;}
+      try{
+        const m=await garage.build(c,false);
+        if(kind!==state.kind&&(!kept.has(kind)||equal(kept.get(kind),c))){thumbs.draw(c,m,button.firstChild);button.dataset.preview='1';}
+      }catch{button.title='Select to build this vehicle.';}
+      await new Promise(requestAnimationFrame);
+    }
+    drawingThumbs=false;
   }
+  for(const button of host.querySelectorAll('button'))observer.observe(button);
+  window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});
 }
 async function boot(){
   controls();connect();files();kept.set(state.kind,state);sync();
@@ -343,7 +355,7 @@ async function boot(){
     thumbs=mod.thumbnails();
     await first;
     if(ready()&&viewer.model!==model)drawing();
-    await previews();
+    previews();
   }catch{
     previewError='3D preview requires WebGL 2. Your design can still be edited and downloaded.';
     $('#view').hidden=true;for(const el of $all('.orbit,.bodyChoice canvas'))el.hidden=true;

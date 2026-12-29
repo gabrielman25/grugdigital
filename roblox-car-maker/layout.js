@@ -20,7 +20,7 @@ export function makeLayout(c,m) {
   return {
     delta,r,w,l,y,axles,head,nozzles,root:[0,y,0],
     chassis:[(b.width-4)*u,3.2*u,(b.length-4)*u],
-    seat:[-6*u,delta+m.body.seat*u-.08,1*u],
+    seat:[-6*u,delta+m.body.seat*u-.08,(m.body.seatZ??1)*u],
     glow:[0,y-1.9*u,0],top:delta+(b.roof+2)*u
   };
 }

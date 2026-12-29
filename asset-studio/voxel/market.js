@@ -48,7 +48,12 @@ const vehicleWords = new Map([
   ['vehicles',''], ['cars',''], ['car',''], ['vehicle',''], ['pickup','pickup'], ['pickup-truck','pickup'],
   ['trucks','pickup'], ['truck','pickup'], ['pickup-trucks','pickup'], ['sedan','sedan'], ['sedans','sedan'],
   ['sports-car','sport'], ['sports-cars','sport'], ['coupe','sport'], ['sports-coupe','sport'],
-  ['hatchback','hatch'], ['hatchbacks','hatch'], ['suv','suv'], ['suvs','suv'], ['muscle-car','classic']
+  ['hatchback','hatch'], ['hatchbacks','hatch'], ['suv','suv'], ['suvs','suv'], ['muscle-car','classic'],
+  ['station-wagon','wagon'], ['station-wagons','wagon'], ['wagon','wagon'], ['wagons','wagon'],
+  ['delivery-van','van'], ['delivery-vans','van'], ['van','van'], ['vans','van'],
+  ['roadster','roadster'], ['roadsters','roadster'], ['convertible','roadster'],
+  ['off-road-buggy','buggy'], ['buggy','buggy'], ['buggies','buggy'],
+  ['flatbed-truck','flatbed'], ['flatbed-trucks','flatbed'], ['flatbed','flatbed']
 ]);
 const paths = {
   car: 'M3 11l2.5-5h13L21 11v7H3zm0 0h18M6 14h2m8 0h2M5 18v2m14-2v2',
@@ -165,7 +170,7 @@ function searchBox(app, index, page, initial) {
           Number(slug(b.name).startsWith(term)) - Number(slug(a.name).startsWith(term)) ||
           a.name.localeCompare(b.name)
       );
-    if (['vehicles','cars','pickup trucks','sports cars','sedans','hatchbacks','suv','muscle car'].some(s => slug(s).startsWith(term)))
+    if (['vehicles','cars','pickup trucks','sports cars','sedans','hatchbacks','suv','muscle car','station wagon','delivery van','roadster','off-road buggy','flatbed truck'].some(s => slug(s).startsWith(term)))
       hits.unshift({name:vehicleWords.has(term) ? term.replace(/-/g,' ') : 'Vehicles'});
     for (const k of hits.slice(0, 6)) {
       const opt = el('div', '', k.name.charAt(0).toUpperCase() + k.name.slice(1));

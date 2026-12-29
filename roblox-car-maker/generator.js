@@ -6,6 +6,7 @@ import {raster,merge} from '../asset-studio/voxel/raster.js';
 import {RECORD, WARN_PARTS} from '../asset-studio/voxel/blocks.js';
 import {bodies,keyOf,readRecipe} from './recipe.js';
 import {slot} from './layout.js';
+import {panelize} from './semantic.js';
 
 const PAINT=1,TRIM=2,STRIPE=3,TINT=4,TIRE=5,RIM=6,
   GLASS=9,HEAD_GLASS=10,TAIL_GLASS=11,ALLOY=12;
@@ -66,7 +67,7 @@ function lettering(c,u,v) {
 }
 
 function coachwork(c,b) {
-  const sport=c.kind==='sport',truck=c.kind==='pickup',boxy=truck||c.kind==='suv',classic=c.kind==='classic';
+  const sport=['sport','roadster','buggy'].includes(c.kind),truck=['pickup','flatbed'].includes(c.kind),boxy=truck||['suv','van'].includes(c.kind),classic=c.kind==='classic';
   const {length,width,nose,belt,roof,start,a,b:back,end,r,taper,axle}=b;
   const w=width/2,l=length/2,base=boxy?7:5, W=width+12,H=roof+6,D=length+8, X=W/2,Z=D/2;
   const roll=new Seeded(c.kind+'-'+c.seed),pillar=roll.int(0,3),split=c.kind!=='sport'&&!classic&&!truck;
@@ -218,10 +219,13 @@ function coachwork(c,b) {
   return {...pack(shell,[X,0,Z]),lamps:lamps+1,lampX:w-2-lampWidth/2,base,seat:low+1,tail:rear+1};
 }
 
-export function generate(input) {
+export function generateVoxel(input) {
   const c=readRecipe(input),b=bodies[c.kind],radius=b.r+c.wheelSize;
   const body=coachwork(c,b),wheel=makeWheel(c,radius);
+  if(c.kind==='flatbed'||c.kind==='van')body.seatZ=c.kind==='flatbed'?-12:-10;
   const count=body.rows.length+4*wheel.rows.length;
   if(count+22>WARN_PARTS)throw Error('This design exceeds the vehicle Part budget. Try a simpler graphic.');
   return {key:keyOf(c),body,wheel,radius,count,cells:body.cells};
 }
+
+export function generate(input){const c=readRecipe(input),source=generateVoxel(c);return c.assembly==='Native panels'?panelize(c,source):source;}

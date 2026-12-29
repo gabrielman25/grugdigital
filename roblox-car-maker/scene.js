@@ -1,12 +1,13 @@
 import * as T from '../character/stylized/vendor/three/build/three.module.js';
 import {assemblies,scaled,makeLayout,rgb,isLit,trailPose,cylinder,metallic} from './layout.js';
 
+import {wedgeGeometry} from './primitive.js';
 const clamp=(n,l,h)=>Math.max(l,Math.min(h,n));
 const defaults={az:-.76,el:.355,zoom:1};
 const vector=new T.Vector3(),q=new T.Quaternion(),s=new T.Vector3(),mat=new T.Matrix4();
 const axle=new T.Vector3(1,0,0);
-function instance(mesh,index,x,y,z,w,h,d,angle=0){
-  q.setFromAxisAngle(axle,angle);
+function instance(mesh,index,x,y,z,w,h,d,angle=0,wedge=0){
+  q.setFromAxisAngle(wedge===2?new T.Vector3(0,1,0):axle,wedge===2?Math.PI:angle);
   mesh.setMatrixAt(index,mat.compose(vector.set(x,y,z),q,s.set(w,h,d)));
 }
 export class Stage {
@@ -16,7 +17,7 @@ export class Stage {
     this.camera=new T.PerspectiveCamera(30,1,.15,240);
     const r=this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'});
     r.setClearColor(0,0);r.shadowMap.enabled=!mini;r.shadowMap.type=T.PCFSoftShadowMap;
-    this.box=new T.BoxGeometry(1,1,1);
+    this.box=new T.BoxGeometry(1,1,1);this.wedge=wedgeGeometry();
     this.round=new T.CylinderGeometry(.5,.5,1,48).rotateZ(-Math.PI/2);
     this.materials=new Map();
     const key=new T.DirectionalLight(0xfff7ee,2.1);
@@ -123,13 +124,14 @@ export class Stage {
         const group=new T.Group(),bins=new Map();
         this.scene.add(group);
         for(const row of shape.rows){
-          const id=row[6];if(!bins.has(id))bins.set(id,[]);
-          bins.get(id).push(row);
+          const key=row[6]+(row[8]?100:0);if(!bins.has(key))bins.set(key,[]);
+          bins.get(key).push(row);
         }
-        for(const [id,rows]of bins){
-          const mesh=new T.InstancedMesh(cylinder(id)?this.round:this.box,this.getMaterial(id),rows.length);
+        for(const [key,rows]of bins){
+          const id=key%100;
+          const mesh=new T.InstancedMesh(key>=100?this.wedge:cylinder(id)?this.round:this.box,this.getMaterial(id),rows.length);
           mesh.castShadow=!this.mini;mesh.receiveShadow=!this.mini;
-          rows.forEach((r,i)=>instance(mesh,i,...scaled(r),r[7]));
+          rows.forEach((r,i)=>instance(mesh,i,...scaled(r),r[7],r[8]));
           mesh.instanceMatrix.needsUpdate=true;group.add(mesh);
         }
         this.groups.push({id:shape.id,group});
@@ -179,7 +181,8 @@ export class Stage {
   draw(){
     if(!this.model||this.dead)return;
     const {camera:cam,orbit:o}=this, {az,el,zoom}=o;
-    const fit=Math.max(this.mini?10.7:10.5,(this.mini?14.4:14.6)/cam.aspect);
+    const factor=Math.max(1,this.layout.l/10.8,this.layout.top/8.7);
+    const fit=Math.max(this.mini?10.7:10.5,(this.mini?14.4:14.6)/cam.aspect)*factor;
     const distance=fit/Math.tan(cam.fov*Math.PI/360)/zoom;
     const cy=this.mini?this.layout.top*.34:2.85;
     cam.position.set(distance*Math.cos(el)*Math.sin(az),cy+distance*Math.sin(el),-distance*Math.cos(el)*Math.cos(az));
@@ -191,7 +194,7 @@ export class Stage {
     this.events?.abort();this.observer?.disconnect();this.clear();
     for(const m of this.materials.values())m.dispose();
     this.ground?.geometry.dispose();this.ground?.material.dispose();
-    this.boost?.dispose();this.boost?.material.dispose();this.box.dispose();this.round.dispose();
+    this.boost?.dispose();this.boost?.material.dispose();this.box.dispose();this.round.dispose();this.wedge.dispose();
     this.key.shadow.dispose();this.renderer.dispose();
   }
 }

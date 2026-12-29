@@ -5,13 +5,19 @@ export const UNIT=cellStuds(DEFAULT_DENSITY,DEFAULT_SCALE);
 export const VERSION=1;
 export const defaultBody='sport';
 export const defaultSeed=27;
+export const assemblies=['Native panels','Voxel detail'];
 export const bodies={
   sport:{name:'Sports coupe',model:'Comet',length:74,width:34,nose:13,belt:15,roof:25,start:-22,a:-9,b:8,end:25,axle:23,r:7,taper:.23,paint:0,top:122,accel:42},
   sedan:{name:'Sedan',model:'Metro',length:78,width:34,nose:15,belt:17,roof:28,start:-23,a:-13,b:13,end:25,axle:24,r:7,taper:.19,paint:1,top:92,accel:30},
   pickup:{name:'Pickup',model:'Ridge',length:86,width:38,nose:20,belt:21,roof:34,start:-23,a:-15,b:6,end:10,axle:27,r:9,taper:.125,paint:2,top:84,accel:27},
   hatch:{name:'Hatchback',model:'Pip',length:64,width:32,nose:15,belt:17,roof:28,start:-22,a:-10,b:19,end:27,axle:19,r:7,taper:.18,paint:3,top:88,accel:32},
   suv:{name:'SUV',model:'Summit',length:82,width:38,nose:19,belt:20,roof:33,start:-25,a:-14,b:27,end:35,axle:26,r:9,taper:.14,paint:4,top:96,accel:29},
-  classic:{name:'Muscle car',model:'Vipertrail',length:80,width:36,nose:16,belt:17,roof:26,start:-18,a:-9,b:12,end:26,axle:25,r:8,taper:.16,paint:5,top:114,accel:40}
+  classic:{name:'Muscle car',model:'Vipertrail',length:80,width:36,nose:16,belt:17,roof:26,start:-18,a:-9,b:12,end:26,axle:25,r:8,taper:.16,paint:5,top:114,accel:40},
+  wagon:{name:'Station wagon',model:'Wayfarer',length:84,width:34,nose:15,belt:17,roof:30,start:-27,a:-15,b:30,end:38,axle:27,r:7,taper:.14,paint:9,top:88,accel:28,nativeOnly:true},
+  van:{name:'Delivery van',model:'Cargo',length:86,width:38,nose:20,belt:25,roof:38,start:-34,a:-28,b:36,end:40,axle:27,r:9,taper:.06,paint:7,top:74,accel:24,nativeOnly:true},
+  roadster:{name:'Roadster',model:'Sunbeam',length:68,width:32,nose:12,belt:15,roof:24,start:-20,a:-10,b:8,end:20,axle:23,r:7,taper:.22,paint:8,top:116,accel:42,nativeOnly:true},
+  buggy:{name:'Off-road buggy',model:'Dune',length:70,width:36,nose:13,belt:17,roof:31,start:-17,a:-8,b:11,end:20,axle:23,r:9,taper:.12,paint:3,top:84,accel:34,nativeOnly:true},
+  flatbed:{name:'Flatbed truck',model:'Hauler',length:88,width:40,nose:22,belt:23,roof:35,start:-33,a:-25,b:-5,end:3,axle:29,r:9,taper:.07,paint:4,top:76,accel:23,nativeOnly:true}
 };
 export const slots=['Body','Trim','Stripe','Windows','Tires','Rims','Headlamps','Tail lamps'];
 export const finishes=[
@@ -49,7 +55,7 @@ export function start(kind=defaultBody,seed=defaultSeed) {
   const paint=colors(original?b.paint:rand.int(0,finishes.length-1));
   const choose=(value,options)=>original?value:rand.pick(options);
   const led=choose(tall?'#ffa252':'#61ddff',['#ff8632','#53ffe2','#f380ff','#629eff','#caff53']);
-  return {version:VERSION,kind,seed,paint,
+  return {version:VERSION,kind,seed,paint,assembly:'Native panels',
     wheel:choose(tall?'Trail':'Five spokes',wheels),wheelSize:choose(0,[-1,0,0,1]),
     kit:choose(tall?'Roof rails':fast?'Wing':'Stock',tall?['Roof rails','Stock']:['Stock','Lip','Wing']),
     graphic:choose(fast?'Twin stripes':tall?'Side sweep':'None',graphics),
@@ -66,9 +72,9 @@ export function readRecipe(value) {
   const bad=()=>{throw Error('Choose a valid Grug Car Maker v1 design file.')};
   if(!value||value.version!==VERSION||typeof value.kind!=='string'||!Object.hasOwn(bodies,value.kind)||seedNumber(value.seed)!==value.seed)bad();
   const out=start(value.kind,value.seed);
-  const opts={wheel:wheels,kit:kits,graphic:graphics,trail:exhausts,drive:driveModes};
+  const opts={assembly:assemblies,wheel:wheels,kit:kits,graphic:graphics,trail:exhausts,drive:driveModes};
   for(const key of Object.keys(out)) {
-    const v=value[key];
+    const v=key==='assembly'&&value[key]===undefined?(bodies[value.kind].nativeOnly?'Native panels':'Voxel detail'):value[key];
     if(key==='paint') {
       if(!Array.isArray(v)||v.length!==8||!v.every(validHex))bad();
     } else if(key==='decal') {
@@ -81,15 +87,16 @@ export function readRecipe(value) {
     else if(typeof v!==typeof out[key])bad();
     out[key]=v;
   }
+  if(bodies[out.kind].nativeOnly&&out.assembly!=='Native panels')bad();
   return out;
 }
-export const keyOf=c=>JSON.stringify([c.version,c.kind,c.seed,c.wheel,c.wheelSize,c.kit,c.graphic,
+export const keyOf=c=>JSON.stringify([c.version,c.kind,c.seed,c.assembly??(bodies[c.kind]?.nativeOnly?'Native panels':'Voxel detail'),c.ride,c.travel,c.steer,c.wheel,c.wheelSize,c.kit,c.graphic,
   c.graphic==='Number'?c.number:0,c.scoop,c.decal]);
 export const title=c=>bodies[c.kind].model+' '+String(c.seed).padStart(3,'0');
-export const designURL=c=>'/roblox-car-maker/?body='+c.kind+'&seed='+c.seed;
+export const designURL=c=>'/roblox-car-maker/?body='+c.kind+'&seed='+c.seed+(c.assembly==='Voxel detail'?'&assembly=voxel':'');
 export function variantFromURL(input) {
-  const p=new URL(input).searchParams;
-  return start(p.get('body'),p.get('seed'));
+  const p=new URL(input).searchParams,c=start(p.get('body'),p.get('seed'));
+  if(p.get('assembly')==='voxel'&&!bodies[c.kind].nativeOnly)c.assembly='Voxel detail';return c;
 }
 export function nextSeed() {
   const v=new Uint32Array(1);

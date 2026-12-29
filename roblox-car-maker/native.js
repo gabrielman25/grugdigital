@@ -15,9 +15,9 @@ const prop=(type,key,val)=>'<'+type+' name="'+key+'">'+val+'</'+type+'>';
 const xyz=v=>'<X>'+num(v[0])+'</X><Y>'+num(v[1])+'</Y><Z>'+num(v[2])+'</Z>';
 const zero=[0,0,0];
 // X is the axle. The suspension prismatic's local X points straight up.
-const cf=(key,p=zero,angle=0)=>{
+const cf=(key,p=zero,angle=0,wedge=0)=>{
   const u=angle==='up',c=u?0:Math.cos(angle),s=u?0:Math.sin(angle);
-  const matrix=u?[0,-1,0,1,0,0,0,0,1]:[1,0,0,0,c,-s,0,s,c];
+  const matrix=wedge===2?[-1,0,0,0,1,0,0,0,-1]:u?[0,-1,0,1,0,0,0,0,1]:[1,0,0,0,c,-s,0,s,c];
   const rotation=matrix.map((v,i)=>{
     const k='R'+Math.floor(i/3)+(i%3);
     return '<'+k+'>'+num(v)+'</'+k+'>';
@@ -46,22 +46,22 @@ export function modelXML(recipe,m) {
   function solid(id,name,size,point,opt={},children=''){
     if(size.some(n=>n<.001||n>128))throw Error('A vehicle part is outside the allowed size range.');
     const physical=!!opt.physical,seat=!!opt.seat,solid=physical||opt.tire;
-    const props=cf('CFrame',add(point,spawn),opt.angle)+prop('Vector3','size',xyz(size))+
+    const props=cf('CFrame',add(point,spawn),opt.angle,opt.wedge)+prop('Vector3','size',xyz(size))+
       prop('Color3uint8','Color3uint8',0xff000000+(opt.rgb??0x252a32))+
       float('Transparency',opt.alpha??1)+token('Material',opt.material??272)+
       bool('Anchored',false)+bool('Massless',!solid&&!opt.hub)+bool('CanCollide',solid)+
       bool('CanQuery',solid)+bool('CanTouch',solid||seat)+bool('CastShadow',false)+
       (seat?bool('Disabled',false)+bool('HeadsUpDisplay',false)+float('MaxSpeed',c.top)+
-      float('Torque',0)+float('TurnSpeed',0):token('shape',opt.cylinder?2:1))+flat+
+      float('Torque',0)+float('TurnSpeed',0):opt.wedge?'':token('shape',opt.cylinder?2:1))+flat+
       (physical?prop('int','RootPriority',127)+physics(.8,.35):
        opt.hub?prop('int','RootPriority',32)+physics(1.4,.35):
        opt.tire?prop('int','RootPriority',64)+physics(.4,.55+.085*c.grip):'');
     actualParts++;
-    return item(seat?'VehicleSeat':'Part',name,props,children,id);
+    return item(seat?'VehicleSeat':opt.wedge?'WedgePart':'Part',name,props,children,id);
   }
-  function connect(a,b,delta,motor,angle=0){
+  function connect(a,b,delta,motor,angle=0,wedge=0){
     return item(motor?'Motor6D':'Weld',motor||'Mount',
-        ref('Part0',a)+ref('Part1',b)+cf('C0',delta,angle)+cf('C1'));
+        ref('Part0',a)+ref('Part1',b)+cf('C0',delta,angle,wedge)+cf('C1'));
   }
   function visible(rows,parent,parentPos,origin) {
     return rows.map(row=>{
@@ -69,8 +69,8 @@ export function modelXML(recipe,m) {
       const position=add(origin,p.slice(0,3));
       const material=isLit(slot,c)?288:slot===9?1568:metallic(slot)?1088:2310;
       return solid(id,visualNames[slot],p.slice(3),position,
-        {alpha:slot===9?.23:0,material,rgb:rgb(c,slot),cylinder:cylinder(slot),angle:row[7]},
-        connect(parent,id,sub(position,parentPos),null,row[7]));
+        {alpha:slot===9?.23:0,material,rgb:rgb(c,slot),cylinder:cylinder(slot),angle:row[7],wedge:row[8]},
+        connect(parent,id,sub(position,parentPos),null,row[7],row[8]));
     }).join('');
   }
   function light(point,kind,enabled,color,brightness,range,name){
