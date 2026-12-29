@@ -225,6 +225,7 @@ export function cards(app, getOptions, dialogs) {
   });
   for (const name of ['front', 'results'])
     hook(name, function (...args) {
+      if (name === 'results' && market.vehicles()) return;
       const result = original[name].apply(browse, args);
       market.enhance();
       market.sync();

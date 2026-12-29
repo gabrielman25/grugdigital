@@ -1287,3 +1287,32 @@
 
 .gs.mx-on .tagpage .chip[hidden], .gs.mx-on .item .facts a[hidden],
 .gs.mx-on .item .near[hidden]{display:none!important}
+
+/* The on-demand Car Maker shelf reuses Marketplace navigation. */
+.gm-vehicles .gm-config { text-decoration:none }
+.vg-list { margin-top:23px }
+.vg-actions { display:flex; align-items:center; gap:14px; justify-content:space-between; margin-bottom:16px }
+.vg-heading h2 { font-size:21px; font-weight:780; letter-spacing:-.025em; margin:0 }
+.vg-heading p { margin:4px 0 0; color:var(--gm-muted); font-size:14px; line-height:1.45 }
+.vg-shuffle { border-radius:10px; background:var(--soft); padding:11px 13px; color:var(--text); font:700 14px var(--g-font, sans-serif); flex:none }
+.vg-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,222px),1fr)); gap:24px 15px }
+.vg-entry { min-width:0 }
+.vg-car { display:flex; flex-direction:column; align-items:stretch; color:var(--text); text-decoration:none; gap:4px; border-radius:10px }
+.vg-photo { display:grid; position:relative; overflow:hidden; border-radius:10px; background:var(--gm-tile); background:color-mix(in srgb,var(--tone) 26%,#f2f4f7); margin-bottom:5px }
+.gm-vehicles .vg-photo canvas { position:relative; inset:auto; display:block; width:100%; aspect-ratio:380/300; height:auto; pointer-events:none }
+.vg-parts { position:absolute; bottom:7px; left:8px; background:#ffffffdc; font-size:11px; border-radius:6px; padding:4px 7px; font-weight:670; color:#303841 }
+.vg-car strong { font-size:16px; line-height:1.18 }
+.vg-model { color:var(--gm-muted); font-size:13px }
+.vg-open { color:var(--deep); font-weight:750; font-size:13px }
+.vg-car:hover .vg-open,.vg-car:focus-visible .vg-open { text-decoration:underline }
+.vg-car:hover .vg-photo,.vg-car:focus-visible .vg-photo { box-shadow:inset 0 0 0 2px var(--deep) }
+@container (max-width:760px) {
+ .vg-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 11px }
+ .vg-actions { align-items:flex-start; gap:9px }
+ .vg-heading p { font-size:13px }
+ .vg-shuffle { font-size:12px; padding:10px }
+ .vg-car strong { font-size:14px }
+ .vg-open,.vg-model { font-size:12px }
+ .vg-photo { padding-bottom:13px }
+ .vg-parts { bottom:4px; left:5px; font-size:10px; padding:3px 5px }
+}

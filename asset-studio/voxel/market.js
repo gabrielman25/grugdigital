@@ -33,6 +33,7 @@ const sections = [
   ['monsters', 'Creatures', 'creature'],
   ['roblox-pets', 'Pets', 'paw'],
   ['treasure', 'Treasure', 'chest'],
+  ['vehicles', 'Vehicles', 'car'],
   ['fantasy', 'Fantasy', 'spark'],
   ['weapons-and-tools', 'Weapons & tools', 'sword'],
   ['nature', 'Nature', 'plant'],
@@ -43,7 +44,14 @@ const sections = [
   ['crafts', 'Crafts', 'brush'],
   ['shops', 'Shops', 'shop'],
 ];
+const vehicleWords = new Map([
+  ['vehicles',''], ['cars',''], ['car',''], ['vehicle',''], ['pickup','pickup'], ['pickup-truck','pickup'],
+  ['trucks','pickup'], ['truck','pickup'], ['pickup-trucks','pickup'], ['sedan','sedan'], ['sedans','sedan'],
+  ['sports-car','sport'], ['sports-cars','sport'], ['coupe','sport'], ['sports-coupe','sport'],
+  ['hatchback','hatch'], ['hatchbacks','hatch'], ['suv','suv'], ['suvs','suv'], ['muscle-car','classic']
+]);
 const paths = {
+  car: 'M3 11l2.5-5h13L21 11v7H3zm0 0h18M6 14h2m8 0h2M5 18v2m14-2v2',
   grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   creature: 'M4 10 2 4l6 3a10 10 0 0 1 8 0l6-3-2 6v4a8 7 0 0 1-16 0zM8 12v2m8-2v2m-6 3h4',
   paw: 'M8 13q4-6 8 0l2 3q2 6-4 4l-2-1-2 1q-6 2-4-4zM3 8a1.5 2 0 1 0 .1 0m5-5a1.5 2.5 0 1 0 .1 0m7 0a1.5 2.5 0 1 0 .1 0m5 5a1.5 2 0 1 0 .1 0',
@@ -131,6 +139,7 @@ function searchBox(app, index, page, initial) {
     const params = new URLSearchParams(page?.split('&').slice(1).join('&'));
     // Keep explicit filters when refining a query from the catalog.
     const key = 'search-' + (term || 'everything');
+    if (vehicleWords.has(term)) return app.go(key);
     app.go(
       route(key, {
         type: params.get('type'),
@@ -156,6 +165,8 @@ function searchBox(app, index, page, initial) {
           Number(slug(b.name).startsWith(term)) - Number(slug(a.name).startsWith(term)) ||
           a.name.localeCompare(b.name)
       );
+    if (['vehicles','cars','pickup trucks','sports cars','sedans','hatchbacks','suv','muscle car'].some(s => slug(s).startsWith(term)))
+      hits.unshift({name:vehicleWords.has(term) ? term.replace(/-/g,' ') : 'Vehicles'});
     for (const k of hits.slice(0, 6)) {
       const opt = el('div', '', k.name.charAt(0).toUpperCase() + k.name.slice(1));
       opt.id = 'gm-suggest-' + list.children.length;
@@ -311,6 +322,87 @@ export function marketplace(app, dialogs) {
   help.onclick = onHelp;
   const clear = (page, field) =>
     route(page, { [field]: null, ...(field === 'type' ? { in: null } : {}) });
+  function rail(page,type,price,indexView) {
+    const sidebar = el('nav', 'gm-rail');
+    sidebar.setAttribute('aria-label', 'Browse models');
+    sidebar.append(
+      routeLink('All models', 'store', 'grid', !type && !price),
+      routeLink('Free models', 'search-everything&price=free', 'free', price === 'free' && !type),
+      routeLink('Collections', 'collections', 'bookmark')
+    );
+    sidebar.append(el('h2', '', 'Categories'));
+    const available = sections.filter(([key]) => key === 'vehicles' || (indexView.types ? indexView.types.has(key) : key !== 'doors'));
+    for (const [key, name, icon] of available) {
+      const link = routeLink(
+        name,
+        key === 'vehicles' ? 'search-vehicles' : route(page, { type: key, in: null, like: null }),
+        icon,
+        type === key
+      );
+      sidebar.append(link);
+    }
+    sidebar.append(el('div', 'gm-rule'), routeLink('All tags', 'tags', 'grid'));
+    const guide = el('button', 'gm-link');
+    guide.type = 'button';
+    guide.innerHTML = symbol('help') + '<span>How to import</span>';
+    guide.onclick = onHelp;
+    sidebar.append(guide);
+    return sidebar;
+  }
+  // Experimental vehicle blueprints have no stock IDs. Show them in their
+  // own Roblox shelf, without granting a license or changing native carts.
+  let vehicleShelf;
+  function detachVehicles() {
+    vehicleShelf?.controller.abort();
+    vehicleShelf = null;
+  }
+  function syncVehicles() {
+    const host = app.main.querySelector('.vg-list');
+    if (vehicleShelf?.host === host) return;
+    detachVehicles();
+    if (!host) return;
+    const controller = new AbortController();
+    vehicleShelf = {host, controller};
+    import('../../roblox-car-maker/shelf.js').then(({displayVehicles})=>{
+      if (!controller.signal.aborted) displayVehicles(host, host.dataset.kind, controller.signal);
+    }).catch(()=>{
+      if (!controller.signal.aborted) {
+        const link=el('a','','Open Car Maker');
+        link.href='/roblox-car-maker/';
+        host.replaceChildren(el('p','','The vehicle previews could not load.'),link);
+      }
+    });
+  }
+  function vehicles() {
+    const term = app.page.replace(/^search-/, '');
+    if (!vehicleWords.has(term)) return false;
+    const indexView=index();
+    const res=el('div','res gm-browse gm-vehicles'),shelf=el('div','shelf');
+    const heading=el('div','gm-heading'), title=el('div','gm-title');
+    const base = 'store';
+    app.q.value='';
+    title.append(el('h1','','Marketplace'));
+    const families=[['All categories',base,false],['Vehicles','search-vehicles',true]];
+    const entries=indexView.types ? [...indexView.types].map(([key,v])=>[key,categoryNames.get(key)||v.name])
+      : sections.filter(([key])=>key!=='vehicles'&&key!=='doors');
+    for(const [key,name] of entries) {
+      if(!hiddenGroups.has(name)) families.push([name,route(base,{type:key}),false]);
+    }
+    const category=choice(app,'Category','All categories',families,'gm-type');
+    const go=el('a','gm-config');
+    go.href='/roblox-car-maker/';
+    go.setAttribute('aria-label','Open Car Maker');
+    go.innerHTML=symbol('car')+'<span>Car Maker</span>';
+    heading.append(title,searchBox(app,index,base,''),category,go);
+    const host=el('div','vg-list','Preparing vehicle previews…');
+    host.dataset.kind=vehicleWords.get(term);
+    shelf.append(heading,host);
+    res.append(rail(base,'vehicles','',indexView),shelf);
+    app.main.classList.add('shop');
+    app.main.replaceChildren(res);
+    sync();
+    return true;
+  }
   function enhance() {
     const page = app.page;
     const res = app.main.querySelector('.res');
@@ -324,30 +416,7 @@ export function marketplace(app, dialogs) {
     const price = params.get('price');
     const color = params.get('color');
     const any = clear(page, 'type');
-    const sidebar = el('nav', 'gm-rail');
-    sidebar.setAttribute('aria-label', 'Browse models');
-    sidebar.append(
-      routeLink('All models', 'store', 'grid', !type && !price),
-      routeLink('Free models', 'search-everything&price=free', 'free', price === 'free' && !type),
-      routeLink('Collections', 'collections', 'bookmark')
-    );
-    sidebar.append(el('h2', '', 'Categories'));
-    const available = sections.filter(([key]) => indexView.types.has(key));
-    for (const [key, name, icon] of available) {
-      const link = routeLink(
-        name,
-        route(page, { type: key, in: null, like: null }),
-        icon,
-        type === key
-      );
-      sidebar.append(link);
-    }
-    sidebar.append(el('div', 'gm-rule'), routeLink('All tags', 'tags', 'grid'));
-    const guide = el('button', 'gm-link');
-    guide.type = 'button';
-    guide.innerHTML = symbol('help') + '<span>How to import</span>';
-    guide.onclick = onHelp;
-    sidebar.append(guide);
+    const sidebar = rail(page, type, price, indexView);
     res.insertBefore(sidebar, shelf);
 
     // Keep native facets, hash navigation, modal focus and filter state.
@@ -359,7 +428,7 @@ export function marketplace(app, dialogs) {
     const input = searchBox(app, index, page, app.q.value);
     heading.append(title, input);
     const filters = el('div', 'gm-filters');
-    const families = [['All categories', any, !type]];
+    const families = [['All categories', any, !type], ['Vehicles', 'search-vehicles', false]];
     for (const [key, desc] of indexView.types) {
       if (hiddenGroups.has(desc.name)) continue;
       const name = categoryNames.get(key) || desc.name;
@@ -493,6 +562,7 @@ export function marketplace(app, dialogs) {
   tagObserver.observe(app.main,{childList:true});
   function sync() {
     if (!app.S) return;
+    syncVehicles();
     const browsing = !!app.main.querySelector('.gm-browse');
     app.root.classList.toggle('gm-open', browsing);
     if (browsing) store.setAttribute('aria-current', 'page');
@@ -512,6 +582,7 @@ export function marketplace(app, dialogs) {
   }
   return {
     index,
+    vehicles,
     visible,
     omit,
     library,
@@ -519,6 +590,7 @@ export function marketplace(app, dialogs) {
     enhance,
     sync,
     dispose() {
+      detachVehicles();
       tagObserver.disconnect();
       for (const a of app.main.querySelectorAll('.tagpage .chip,.item .facts a')) {
         const previous=links.get(a);
