@@ -11,131 +11,81 @@
 <meta name="description" content="Customize a native Parts car for Roblox Studio with body styles, paint, wheels, suspension, driving settings, lights and block nitro effects. Download a native .rbxmx model.">
 <link rel="canonical" href="https://grugdigital.com/roblox-car-maker/">
 <link rel="icon" href="/favicon.png">
-<link rel="stylesheet" href="/static/grug/grug.css">
-<link rel="stylesheet" href="/static/grug/menu.css">
-<link rel="stylesheet" href="./car.css">
+<link rel="stylesheet" href="/static/grug/grug.css?v=b6716381dd">
+<link rel="stylesheet" href="/static/grug/menu.css?v=665080db03">
+<link rel="stylesheet" href="/static/grug/maker.css?v=a19646f127">
+<link rel="stylesheet" href="./car.css?v=fb4e9d3048">
 <link rel="modulepreload" href="/character/stylized/vendor/three/build/three.module.js">
-<script defer src="/static/grug/grug.js"></script>
-<script defer src="/static/grug/menu.js"></script>
-<script type="module" src="./editor.js"></script>
+<script defer src="/static/grug/grug.js?v=d5f09c0105"></script>
+<script defer src="/static/grug/maker.js?v=21d769b71f"></script>
+<script defer src="/static/grug/menu.js?v=a33a87fef6"></script>
+<script type="module" src="./editor.js?v=50712f3064"></script>
 </head>
-<body class="g-root">
-<div id="garage">
-  <header class="g-nav">
-    <a href="/" aria-label="Grug Digital home" class="wordmark"><span data-g-logo="lockup"></span><span data-g-logo="tile"></span></a>
-    <div class="identity"><h1><span class="platform">Roblox </span>Car Maker</h1><span class="flag">Experimental</span></div>
-    <div class="actions">
-      <button id="undo" class="icon" aria-label="Undo" title="Undo" disabled><i data-g-icon="arrow_uturn_up_left"></i></button>
-      <button id="redo" class="icon wide" aria-label="Redo" title="Redo" disabled><i data-g-icon="arrow_uturn_up_left"></i></button>
-      <button class="g-btn g-btn--ghost" data-dialog="guide" title="Import and driving instructions" aria-label="How to use"><i data-g-icon="book"></i><span class="wide">How to use</span></button>
-      <button type="button" class="gm-open" aria-label="Menu" aria-controls="gmenu" aria-expanded="false"><span></span><span></span><span></span></button>
+<body class="g-root mk" data-maker="car">
+<header class="mk-bar">
+  <a class="mk-home" href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span><span data-g-logo="tile"></span></a>
+  <h1 aria-label="Roblox Car Maker"><span class="mk-long">Roblox </span>Car Maker<span class="mk-beta">Experimental</span></h1>
+  <p id="message" class="mk-say bad" role="alert" hidden></p>
+  <button id="load" class="mk-tool" type="button" title="Open a car you saved" aria-label="Open a car you saved"><i data-g-icon="folder_open"></i><span>Open</span></button>
+  <button id="save" class="mk-tool" type="button" title="Save to finish later" aria-label="Save to finish later"><i data-g-icon="floppy_disk"></i><span>Save</span></button>
+  <button class="mk-tool" type="button" data-dialog="guide" title="Help" aria-label="Help"><i data-g-icon="book"></i><span>Help</span></button>
+  <button type="button" class="gm-open" aria-label="Menu" aria-controls="gmenu" aria-expanded="false"><span></span><span></span><span></span></button>
+</header>
+<noscript>Turn on JavaScript to use this maker.</noscript>
+<main class="mk-main">
+  <section class="mk-stage" id="stage" aria-label="Your car">
+    <canvas id="view" tabindex="0" aria-label="Your car in 3D. Drag or use the arrow keys to turn it. Pinch, or plus and minus, to zoom."></canvas>
+    <div class="mk-top">
+      <div class="plate"><strong id="modelName">…</strong><span id="metric" role="status" aria-live="polite"></span></div>
+      <div class="mk-row">
+        <button id="reset" class="mk-round" type="button" title="Look from the front again" aria-label="Look from the front again"><i data-g-icon="eye"></i></button>
+        <button id="undo" class="mk-round" type="button" title="Undo" aria-label="Undo" disabled><i data-g-icon="arrow_uturn_up_left"></i></button>
+        <button id="redo" class="mk-round" type="button" title="Redo" aria-label="Redo" disabled><i data-g-icon="arrow_uturn_up_right"></i></button>
+        <button id="startOver" class="mk-round" type="button" title="Start this car over" aria-label="Start this car over"><i data-g-icon="recover"></i></button>
+      </div>
     </div>
-  </header>
-  <main>
-    <section id="workbench" aria-label="Vehicle preview">
-      <div id="stage">
-        <canvas id="view" tabindex="0" aria-label="3D car preview. Drag or use arrow keys to orbit. Pinch or use plus and minus to zoom. Home resets."></canvas>
-        <div class="stage-title">
-          <h2 id="modelName">Building car…</h2>
-          <div id="metric" role="status" aria-live="polite">Preparing geometry</div>
-        </div>
-        <button class="g-btn" id="roll" title="Randomize this body style"><i data-g-icon="dice"></i>Randomize</button>
-        <div class="orbit">
-          <button class="icon" id="reset" title="Reset camera" aria-label="Reset camera"><i data-g-icon="rotate"></i></button>
-          <button class="icon" id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
-          <button class="icon" id="zoomIn" title="Zoom in" aria-label="Zoom in"><i data-g-icon="plus"></i></button>
-        </div>
-        <button class="g-btn" id="boost" disabled><i data-g-icon="fire"></i><span>Preview boost</span></button>
-        <div id="waiting" aria-hidden="true"><span></span></div>
-        <div id="failure" role="alert" hidden></div>
+    <div id="waiting" class="mk-say" aria-hidden="true" hidden>Building…</div>
+    <div id="failure" class="mk-say bad" role="alert" hidden></div>
+    <div class="mk-acts">
+      <button id="boost" class="mk-act" type="button" data-name="Boost" aria-label="Try the boost" title="Try the boost" disabled><i data-g-icon="fire"></i><span hidden></span></button>
+      <button id="roll" class="mk-act big hot" type="button" data-name="Shuffle" aria-label="Shuffle this car" title="Shuffle this car"><i data-g-icon="dice"></i></button>
+      <button id="download" class="mk-act big go" type="button" data-name="Download" aria-label="Download for Studio" title="Download for Studio" disabled><i data-g-icon="arrow_down_to_bracket"></i></button>
+      <button id="around" class="mk-act " type="button" data-name="Turn" aria-label="See the other side" title="See the other side"><i data-g-icon="rotate"></i></button>
+    </div>
+  </section>
+  <section id="editor" class="mk-panel" aria-label="Make it yours">
+    <div id="tabs" class="mk-tabs" role="tablist" aria-label="Settings">
+      <button type="button" role="tab" id="tab-cars" aria-controls="cars" aria-selected="true"><span class="thumb"><i data-g-icon="grid_fine"></i></span>Cars</button><button type="button" role="tab" id="tab-style" aria-controls="style" aria-selected="false" tabindex=-1><span class="thumb"><i data-g-icon="palette"></i></span>Paint</button><button type="button" role="tab" id="tab-parts" aria-controls="parts" aria-selected="false" tabindex=-1><span class="thumb"><i data-g-icon="wrench"></i></span>Parts</button><button type="button" role="tab" id="tab-lights" aria-controls="lights" aria-selected="false" tabindex=-1><span class="thumb"><i data-g-icon="fire"></i></span>Boost</button><button type="button" role="tab" id="tab-drive" aria-controls="drive" aria-selected="false" tabindex=-1><span class="thumb"><i data-g-icon="sliders"></i></span>Drive</button>
+    </div>
+    <div class="mk-scroll fields">
+      <div id="cars" role="tabpanel" aria-labelledby="tab-cars"><div class="mk-tiles" id="styles" role="group" aria-label="Which car"></div></div>
+      <div id="style" role="tabpanel" aria-labelledby="tab-style" class="mk-stack" hidden>
+        <div class="mk-tiles" id="finishes" role="group" aria-label="Paint sets"></div>
+        <div class="mk-dots" id="swatches"></div>
+        <div><span class="mk-name">Markings</span><div class="mk-tiles" id="patterns" role="group" aria-label="Markings"></div></div>
+        <div id="racingNumber"></div>
+        <div class="door"><canvas id="decal" width="16" height="8" aria-label="Your door picture" hidden></canvas><button class="mk-btn" type="button" id="chooseImg" title="A PNG, WebP or JPEG you own. It stays on this device and becomes a small block picture on both doors."><i data-g-icon="image"></i><span>Your picture on the doors</span></button><button class="mk-round" type="button" id="clearImg" aria-label="Take the picture off" title="Take the picture off" hidden><i data-g-icon="trash_can"></i></button></div>
+        <p id="doorSays" class="note bad" role="alert" hidden></p>
       </div>
-      <div id="picker">
-        <div class="picker-head"><h2>Body style</h2><a href="/asset-studio/?mode=roblox#search-vehicles" id="browse">More builds <i data-g-icon="arrow_up_right"></i></a></div>
-        <div class="styles" id="styles" role="group" aria-label="Body style"></div>
-      </div>
-    </section>
-    <section id="editor" aria-label="Customize">
-      <div id="tabs" role="tablist" aria-label="Customize your car">
-        <button role="tab" id="tab-style" aria-controls="style" aria-selected="true">Style</button>
-        <button role="tab" id="tab-art" aria-controls="art" aria-selected="false" tabindex="-1">Graphics</button>
-        <button role="tab" id="tab-drive" aria-controls="drive" aria-selected="false" tabindex="-1">Driving</button>
-        <button role="tab" id="tab-lights" aria-controls="lights" aria-selected="false" tabindex="-1">Effects</button>
-      </div>
-      <div class="fields">
-        <div id="style" role="tabpanel" aria-labelledby="tab-style">
-          <section><h2>Paint <small id="finishName"></small></h2>
-            <div id="finishes" role="group" aria-label="Paint combinations"></div>
-            <div id="swatches" class="swatches"></div>
-          </section>
-          <section><h2>Body &amp; wheels</h2>
-            <div id="bodyOptions"></div>
-          </section>
-        </div>
-        <div id="art" role="tabpanel" aria-labelledby="tab-art" hidden>
-          <section><h2>Markings</h2><div id="patterns" class="seg" role="group" aria-label="Markings"></div>
-            <div id="racingNumber"></div><div class="swatches" id="stripe"></div>
-          </section>
-          <section><h2>Door decal</h2>
-            <p>Use a PNG, WebP or JPEG you own. The image stays on this device. Both doors use a 16 × 8 grid of your paint colors.</p>
-            <div id="decalPreview" hidden><canvas id="decal" width="16" height="8" aria-label="Door decal preview"></canvas></div>
-            <div class="decal-actions">
-              <button class="g-btn" id="chooseImg"><i data-g-icon="image"></i>Choose image</button>
-              <button class="icon" id="clearImg" aria-label="Remove door image" hidden><i data-g-icon="trash_can"></i></button>
-            </div>
-            <p class="note">Transparent pixels leave the paint visible. The model uses colored Parts, so no Roblox image ID or upload is needed. A door image replaces the racing number.</p>
-          </section>
-        </div>
-        <div id="drive" role="tabpanel" aria-labelledby="tab-drive" hidden>
-          <section><h2>Power &amp; handling</h2><div id="power"></div></section>
-          <section><h2>Suspension</h2><div id="suspension"></div>
-            <p class="note">Higher spring rates feel firmer. More damping settles body movement faster. Test handling on a flat baseplate in Studio.</p>
-          </section>
-        </div>
-        <div id="lights" role="tabpanel" aria-labelledby="tab-lights" hidden>
-          <section><h2>Lights</h2><div id="illumination"></div></section>
-          <section><h2>Nitro boost</h2><div id="nitro"></div>
-            <p class="note">Preview boost shows the block effect from behind. Drive in Studio to test speed and suspension.</p>
-          </section>
-        </div>
-      </div>
-      <div class="outputs" role="group" aria-label="File actions">
-        <output id="message" role="status" hidden></output>
-        <button class="g-btn" data-dialog="files" aria-label="Design files" title="Design files"><i data-g-icon="folder_open"></i><span>Files</span></button>
-        <button class="g-btn g-btn--primary" id="download" disabled><i data-g-icon="arrow_down_to_bracket"></i><span>Download .rbxmx</span></button>
-      </div>
-    </section>
-  </main>
-</div>
+      <div id="parts" role="tabpanel" aria-labelledby="tab-parts" class="mk-stack" hidden></div>
+      <div id="lights" role="tabpanel" aria-labelledby="tab-lights" class="mk-stack" hidden><div id="nitro" class="mk-stack"></div><div id="illumination" class="mk-stack"></div></div>
+      <div id="drive" role="tabpanel" aria-labelledby="tab-drive" class="mk-stack" hidden><div id="power" class="mk-stack"></div><div id="suspension" class="mk-stack"></div></div>
+    </div>
+  </section>
+</main>
+<div hidden><span id="finishName"></span><button id="redoFile"></button><button id="zoomIn"></button><button id="zoomOut"></button><p id="fileTitleDetails"></p><div id="files"></div></div>
 <input id="imgFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
 <input id="recipeFile" type="file" accept=".json,application/json" hidden>
-<dialog id="guide" aria-labelledby="guideTitle">
-  <button class="icon close" aria-label="Close"><i data-g-icon="cross"></i></button>
-  <h2 id="guideTitle">Drive in Roblox Studio</h2>
-  <p>Experimental · Test the car in a new, private Baseplate first. This version hasn’t been play-tested in Studio.</p>
+<dialog id="guide" class="mk-sheet" aria-labelledby="guideTitle">
+  <div class="dialog-head"><h2 id="guideTitle">Drive it in your game</h2><button class="mk-round close" type="button" aria-label="Close"><i data-g-icon="cross"></i></button></div>
   <ol>
-    <li>Choose <strong>Download .rbxmx</strong>. The file includes an unanchored chassis, four rolling cylinder tires with motorized hinges and independent springs, a VehicleSeat and two readable scripts. Native panels use fewer Parts; voxel detail is still available for the original six body styles.</li>
-    <li>In Studio’s Explorer, right-click <strong>Workspace</strong> and choose <strong>Insert from File…</strong>. Select the .rbxmx file. If that command is missing, use <strong>File → Import Roblox Model</strong> instead.</li>
-    <li>Move the whole model above a flat ground surface. Leave its Parts unanchored. Press <strong>Play</strong>, walk up to the seat and use <strong>Drive</strong>.</li>
+    <li>In Studio’s Explorer, right-click <strong>Workspace</strong> and choose <strong>Insert from File…</strong>, then pick the .rbxmx you downloaded. No such command? Use <strong>File → Import Roblox Model</strong>.</li>
+    <li>Move the whole car just above flat ground. Leave its Parts unanchored.</li>
+    <li>Press <strong>Play</strong>, walk up to the seat and choose <strong>Drive</strong>. Boost is Left Shift, or Y on a gamepad. Jump to get out.</li>
   </ol>
-  <p>Steer and accelerate with the standard Roblox movement controls. Tap Boost, press Left Shift or press Y on a gamepad. Jump to exit.</p>
-  <p>The car uses the standard PlayerModule. It adds a temporary driver interface while you’re seated. No StarterPlayer edits or uploaded assets are required. Custom character controllers can change how input works.</p>
-  <button class="g-btn g-btn--primary" data-close>Got it</button>
+  <div class="guide-end"><button class="mk-btn" id="glb" type="button" disabled><i data-g-icon="cube"></i>3D model (.glb)</button><button class="mk-btn go" type="button" data-close>Got it</button></div>
+  <details class="mk-more"><summary>What is in the file</summary><p>A chassis, four rolling tires with motors and springs, a VehicleSeat and two scripts you can read. It uses Roblox’s own controls and puts nothing in StarterPlayer. A game with its own character controls may need changes. The .glb is a still model, with no driving or lights.</p></details>
+  <p class="note">New maker: not driven in Roblox Studio yet, so try it in a private place first. <a href="/terms.html#tools">Terms</a> · <a href="/asset-studio/?mode=roblox#search-vehicles" id="browse">More cars</a></p>
 </dialog>
-<dialog id="files" aria-labelledby="fileTitle">
-  <button class="icon close" aria-label="Close"><i data-g-icon="cross"></i></button>
-  <h2 id="fileTitle">Design files</h2>
-  <p id="fileTitleDetails"></p>
-  <div class="file-list">
-    <button id="save" class="g-btn"><i data-g-icon="floppy_disk"></i>Save design .json</button>
-    <button id="load" class="g-btn"><i data-g-icon="folder_open"></i>Open design .json</button>
-    <button id="glb" class="g-btn" disabled><i data-g-icon="cube"></i>Static model .glb</button>
-    <button id="redoFile" class="g-btn"><i data-g-icon="recover"></i>Redo last change</button>
-    <button id="startOver" class="g-btn"><i data-g-icon="arrows_clockwise"></i>Reset this body</button>
-  </div>
-  <p>Save a design to edit it again. Files stay on your device. GLB is a static 3D preview. Choose .rbxmx for driving, lights and boost.</p>
-  <p><a href="/asset-studio/?mode=roblox#search-vehicles">More builds in Roblox Marketplace</a></p>
-  <a href="/terms.html#tools">Grug Digital terms</a>
-</dialog>
-<noscript>JavaScript is required for this 3D editor.</noscript>
 </body>
 </html>
