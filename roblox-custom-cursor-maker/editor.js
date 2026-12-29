@@ -607,57 +607,9 @@ function download(name,blob){
 
 
 // scene.js
-function landscape(){
-    const ctx=$('landscape').getContext('2d'),W=144,H=88;
-    const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
-    const sky='#303D9D',far='#4B5DCA',near='#252968';
-    rect(0,0,W,H,sky);
-    rect(0,34,W,54,'#4658BF');rect(0,46,W,42,'#6E82D7');rect(0,59,W,29,'#9CA7ED');
-    function star(x,y,r,c){
-        rect(x-r,y,r*2+1,1,c);rect(x,y-r,1,2*r+1,c);
-    }
-    for(const [x,y,r] of [[8,17,0],[17,9,1],[33,18,0],[9,34,1],[27,31,0],[74,17,0],[81,7,1],[99,11,0],[94,22,1],[112,7,0],[130,8,0],[137,20,1],[119,29,0],[109,21,0],[49,6,0],[60,11,1],[42,26,1],[86,29,0],[106,34,0],[112,41,1],[64,24,0],[51,31,0]])star(x,y,r,r?'#FFF6C2':'#A2BCF7');
-    const disk=(x,y,r,c)=>{for(let d=-r;d<=r;d++){const a=Math.floor(Math.sqrt(r*r-d*d));rect(x-a,y+d,2*a+1,1,c);}};
-    disk(121,16,8,'#FFC833');disk(122,15,7,'#FFF1B2');disk(125,13,7,sky);
-    star(126,15,1,'#FFFFFF');
-    function cloud(x,y,c){
-        rect(x,y,25,2,c);rect(x+3,y-2,17,3,c);rect(x+7,y-4,8,2,c);rect(x+10,y-6,3,2,c);
-    }
-    cloud(-4,26,'#5067C6');cloud(25,43,'#778EDE');cloud(112,43,'#778EDE');cloud(49,56,'#899DE2');
-    function peak(x,y,height,c,shade,snow){
-        for(let j=0;j<height;j++){
-            const side=Math.floor(j*.87);
-            rect(x-side,y+j,side+1,1,c);rect(x+1,y+j,side,1,shade);
-            if(snow&&j<5)rect(x-side,y+j,side*2+1,1,snow);
-        }
-    }
-    peak(9,40,40,far,'#3944A3','#A7BCF9');
-    peak(36,52,33,far,'#3B4DAB');peak(111,52,40,far,'#3B4DAB');peak(139,32,55,far,'#3944A3','#A7BCF9');
-    peak(2,52,35,near,'#1C2152');peak(24,59,36,near,'#1F2150');
-    peak(118,66,34,near,'#1C2152');peak(144,52,40,near,'#1C2152');
-    for(let y=70;y<88;y++)rect(0,y,W,1,y%3?'#475DBC':'#5977DA');
-    for(let i=0;i<17;i++)rect(47+(i*13%52),72+i%16,2+i%7,1,'#93BAFE');
-    function tree(x,y,s){
-        rect(x-1,y-13*s,2,13*s,'#1C173D');
-        for(let a=0;a<3;a++)for(let b=0;b<4+a;b++){
-            const z=Math.floor(b*.77)+1;
-            rect(x-z*s,y-17*s+(a*4+b)*s,z*s+1,s,'#287F74');
-            rect(x+1,y-17*s+(a*4+b)*s,z*s,s,'#135063');
-        }
-    }
-    function island(x,y,w){
-        rect(x+3,y+3,w-6,25,'#241936');rect(x,y+2,w,8,'#433150');
-        for(let j=0;j<w-3;j+=5)rect(x+j,y+6,3,4+(j*3)%5,'#62435A');
-        rect(x-1,y,w+2,3,'#9BE338');rect(x-1,y+3,w+2,2,'#2C7D46');
-        for(let j=1;j<w-2;j+=6){rect(x+j,y+3,2+j%3,3,'#2C7D46');rect(x+j,y,3,1,'#E3F8C8');}
-        for(let j=0;j<w-9;j+=12){rect(x+j+2,y-3,1,3,'#9BE338');rect(x+j+1,y-4,3,2,j%5?'#FF8FC2':'#FFC833');}
-    }
-    tree(12,69,2);tree(30,69,1);tree(115,75,1);tree(135,75,2);
-    island(-4,68,44);island(37,76,18);island(103,74,48);
-}
 function tester(){
     const scene=$('scene'),ptr=$('pointer'),btn=$('target'),motion=$('motion'),badge=$('previewState');
-    let inside=false,held=false,hover=false,keyHeld=false,bg=0,last=null,start=0,stateKey=-1;
+    let inside=false,held=false,hover=false,keyHeld=false,last=null,start=0,stateKey=-1;
     let moving=!matchMedia('(prefers-reduced-motion: reduce)').matches;
     let px=0,py=0,trackId=-1;
     function showMotion(){
@@ -715,10 +667,6 @@ function tester(){
     btn.addEventListener('keyup',()=>{keyHeld=false;update();});
     btn.addEventListener('blur',()=>{keyHeld=false;update();});
     scene.addEventListener('contextmenu',e=>e.preventDefault());
-    $('background').onclick=()=>{
-        bg=(bg+1)%3;scene.dataset.bg=bg;$('landscape').hidden=bg!==0;
-        $('background').textContent='Scene';
-    };
     motion.onclick=()=>{moving=!moving;start=performance.now();showMotion();update();};
     new ResizeObserver(position).observe(scene);
     const touch=matchMedia('(hover: none) and (pointer: coarse)');
@@ -726,7 +674,7 @@ function tester(){
         $('testTip').textContent=touch.matches?'Hold Play to test a press.':'Hover over Play, then hold.';
     }
     touch.addEventListener?.('change',updateTip);
-    updateTip();landscape();showMotion();update();
+    updateTip();showMotion();update();
     return {update,reset:()=>{last=null;stateKey=-1;update();},refresh:()=>{last=null;update();},
         get animate(){return moving&&track(model,stateKey<0?0:stateKey).frames.length>1;}};
 }
