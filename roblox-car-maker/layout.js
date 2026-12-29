@@ -1,7 +1,9 @@
 import {bodies,keyOf,UNIT as u} from './recipe.js';
-export const slot=[-1,0,1,2,3,4,5,6,7,3,6,7,5];
+export const slot=[-1,0,1,2,3,4,5,6,7,3,6,7,5,4,5,3,1,5];
 export const visualNames=['','Body','Trim','Graphic','Insert','Rubber','Accent','Accent','Accent',
-  'Glass','Headlamp','Tail lamp','Rim'];
+  'Glass','Headlamp','Tail lamp','Rim','Tire','Wheel rim','Inset','Hubcap','Spoke'];
+export const cylinder=id=>id>=13&&id<=16;
+export const metallic=id=>id===12||id===14||id===17;
 export const isLit=(id,c)=>id===10?c.headlights&&c.beam>0:id===11;
 export const scaled=row=>row.slice(0,6).map(x=>x*u);
 export function makeLayout(c,m) {
@@ -10,7 +12,7 @@ export function makeLayout(c,m) {
     r=m.radius*u, w=b.width*u/2, l=b.length*u/2, y=(m.body.base+1.65)*u+delta;
   const axles=[-1,1].flatMap(end=>[-1,1].map(side=>({
     id:(end<0?'Front':'Rear')+(side<0?'Left':'Right'),front:end<0,
-    p:[side*(w-2*u),r,end*b.axle*u],steer:end<0,
+    p:[side*(w-(m.wheel.width/2-1)*u),r,end*b.axle*u],steer:end<0,
     motor:c.drive==='All'||(c.drive==='Front')===(end<0)
   })));
   const head=[-1,1].map(s=>[s*m.body.lampX*u,delta+m.body.lamps*u,-l-u*1.2]);
@@ -25,7 +27,7 @@ export function makeLayout(c,m) {
 export function assemblies(c,m){
   const layout=makeLayout(c,m);
   return [{id:'Body',p:[0,layout.delta,0],rows:m.body.rows},
-    ...layout.axles.map(a=>({...a,rows:m.wheel.rows}))];
+    ...layout.axles.map(a=>({...a,rows:a.p[0]<0?m.wheel.left:m.wheel.rows}))];
 }
 export function rgb(c,id){return parseInt(c.paint[slot[id]].slice(1),16)}
 export function trailPose(c,i,t) {

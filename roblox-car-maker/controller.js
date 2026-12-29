@@ -1,6 +1,6 @@
 // Constant Luau source. All user tuning is typed data in the model.
 export const controller=String.raw`-- Grug Digital • Experimental car. The server owns physics and boost timing.
--- Four sprung tire contacts drive a single low center-of-mass assembly.
+-- Four sprung cylinders roll on physical hinges. No scripted chassis velocity.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local car = script.Parent
@@ -17,7 +17,6 @@ local radius = tune("TireRadius", 1, 4)
 local travel = tune("Travel", 0.45, 1.4)
 local omega = 2 * math.pi * tune("SpringHz", 2.2, 4.8)
 local damping = tune("Damping", 0.5, 1.3)
-local grip = tune("Grip", 3, 14)
 local steering = math.rad(tune("SteerAngle", 16, 40))
 local maximum = tune("TopSpeed", 38, 180)
 local accel = tune("Acceleration", 14, 72)
@@ -28,20 +27,35 @@ local duration = tune("BurnSeconds", 1, 5)
 local cooldown = tune("RechargeSeconds", 3, 16)
 local length = tune("PlumeLength", 2, 10)
 local drive = settings.Drive.Value
-local ray = RaycastParams.new()
-ray.FilterType = Enum.RaycastFilterType.Exclude
-ray.FilterDescendantsInstances = {car}
-ray.IgnoreWater = true
-ray.RespectCanCollide = true
-ray.CollisionGroup = root.CollisionGroup
 local wheels = {}
+local owners = {root}
 for i, name in ipairs({"FrontLeft","FrontRight","RearLeft","RearRight"}) do
-    local motor = car[name].Hub.Axle
+    local unit = car[name]
     local front = i <= 2
+    local joint = if front then unit.Yoke.Steer else unit.Yoke.Mount
+    table.insert(owners, unit.Hub)
+    table.insert(owners, unit.Tire)
     wheels[i] = {
-        motor = motor, p = motor.C0.Position, roll = 0, steer = front, lift = 0,
+        spring = unit.Hub.Suspension, axle = unit.Hub.Axle,
+        tire = unit.Tire, hub = unit.Hub, origin = joint.C0,
+        steer = if front then joint else nil,
         drive = drive == "All" or ((drive == "Front") == front),
     }
+end
+local wheelbase = math.max(1, math.abs(wheels[1].origin.Position.Z - wheels[3].origin.Position.Z))
+local lastMass, lastGravity = 0, -1
+local function suspension(mass, gravity)
+    if mass == lastMass and gravity == lastGravity then return end
+    lastMass, lastGravity = mass, gravity
+    -- Set the equilibrium at the chosen ride height even with a seated driver.
+    local quarter = mass * 0.25
+    for _, wheel in ipairs(wheels) do
+        local spring = wheel.spring
+        spring.Stiffness = quarter * omega * omega
+        spring.Damping = 2 * damping * quarter * omega
+        spring.MaxForce = quarter * math.max(40, gravity) * 6
+        spring.FreeLength = travel + 1.25 + gravity / (omega * omega)
+    end
 end
 local exhaust = {}
 if boostEnabled then
@@ -54,7 +68,9 @@ local driver, panel
 local serial, gas, turn, wantBoost, lastPacket = 0, 0, 0, false, -10
 local burnUntil, readyAt, steeringInput = 0, 0, 0
 local function secure()
-    if root.Parent and root:CanSetNetworkOwnership() then root:SetNetworkOwner(nil) end
+    for _, part in ipairs(owners) do
+        if part.Parent and part:CanSetNetworkOwnership() then part:SetNetworkOwner(nil) end
+    end
 end
 local function releaseDriver()
     gas, turn, wantBoost, burnUntil, lastPacket = 0, 0, false, 0, -10
@@ -71,7 +87,6 @@ local function driverChanged()
     serial += 1
     local human = seat.Occupant
     prompt.Enabled = not human
-    ray.FilterDescendantsInstances = if human and human.Parent then {car, human.Parent} else {car}
     secure()
     if not human or not human.Parent then return end
     local player = Players:GetPlayerFromCharacter(human.Parent)
@@ -150,14 +165,17 @@ local function driveStep(step)
     local now = os.clock()
     if driver and now - lastOwner > 2 then
         lastOwner = now
-        if root:GetNetworkOwner() ~= nil then secure() end
+        for _, part in ipairs(owners) do
+            if part.Parent and not part.Anchored and part:GetNetworkOwner() ~= nil then secure(); break end
+        end
     end
     local human = seat.Occupant
     local live = driver and human and driver.Character == human.Parent and human.Health > 0 and now - lastPacket < 0.55
     if not live then gas, turn, burnUntil = 0, 0, 0 end
     if gas < -0.05 then burnUntil = 0 end
     local cf, velocity = root.CFrame, root.AssemblyLinearVelocity
-    local up, gravity = cf.UpVector, workspace.Gravity
+    local up = cf.UpVector
+    suspension(mass, workspace.Gravity)
     local speed = velocity:Dot(cf.LookVector)
     local burning = now < burnUntil and up.Y > 0.2
     animateExhaust(now, burning)
@@ -166,57 +184,42 @@ local function driveStep(step)
         else maximum * (if burning then 1 + boost else 1))
     local active = math.abs(demand) > 0.04
     local braking = active and speed * demand < -0.25
-    local power = if braking then brakes else accel * (if burning then 1 + boost * 1.8 else 1)
-    local push = if active then clamp((target - speed) * 2.25, -power, power)
-        else clamp(-speed * (if live then 0.75 else 7), -brakes, brakes)
+    local powered = active and not braking
+    local slowing = powered and math.abs(speed) > math.abs(target) + 2
+    local force = if braking or not live or slowing then brakes
+        elseif not active then math.min(brakes, math.max(12, math.abs(speed) * 0.75))
+        else accel * (if burning then 1 + boost * 1.8 else 1)
+    if not powered then target = 0 end
+    local totalMass = mass
+    for _, wheel in ipairs(wheels) do
+        totalMass += wheel.tire.AssemblyMass + wheel.hub.AssemblyMass
+    end
+    if totalMass == math.huge then return end
+    local driven = if not powered or slowing or drive == "All" then 4 else 2
+    local torque = totalMass * force * radius / driven
     steeringInput += (turn - steeringInput) * math.min(1, 9 * dt)
     local yaw = -steeringInput * steering / (1 + math.abs(speed) * 0.018)
-    local margin = travel + 0.7
-    local lengthRay = radius + margin + travel
-    local rate = 2 * damping * omega + dt * omega * omega
-    local quarterImpulse = mass * dt * 0.25
-    -- Evaluate all tire velocities before applying any impulses, so right and
-    -- left tires see exactly the same assembly state within a simulation step.
+    local curve = math.tan(yaw)
     for _, wheel in ipairs(wheels) do
-        local anchor = cf:PointToWorldSpace(wheel.p)
-        local steer = if wheel.steer then yaw else 0
-        local hit = if up.Y > 0.15 then workspace:Raycast(anchor + up * margin, -up * lengthRay, ray) else nil
-        wheel.impulse = nil
-        local compression = -travel
-        local rollSpeed = speed
-        if hit and hit.Normal:Dot(up) > 0.4 and hit.Normal.Y > 0.15 then
-            local n = hit.Normal
-            compression = clamp(radius + margin - hit.Distance, -travel, travel)
-            local v = root:GetVelocityAtPosition(anchor)
-            if hit.Instance:IsA("BasePart") and not hit.Instance.Anchored then
-                v -= hit.Instance:GetVelocityAtPosition(hit.Position)
+        -- Ackermann geometry and separate wheel speeds reduce tire scrub.
+        local path = math.max(0.4, 1 + wheel.origin.Position.X * curve / wheelbase)
+        if wheel.steer then
+            local angle = math.atan(curve / path)
+            if not wheel.angle or math.abs(wheel.angle - angle) > 0.0005 then
+                wheel.steer.C0 = wheel.origin * CFrame.Angles(0, angle, 0)
+                wheel.angle = angle
             end
-            -- Implicit damped spring with static weight support at neutral ride.
-            local support = clamp(gravity * n.Y + (compression * omega * omega - rate * v:Dot(n)) /
-                (1 + dt * rate), 0, 3.5 * math.max(gravity, 40))
-            local heading = (cf * CFrame.Angles(0, steer, 0)).LookVector
-            local forward = (heading - n * heading:Dot(n)).Unit
-            local side = forward:Cross(n)
-            local thrust = if not active or braking or drive == "All" then push elseif wheel.drive then push * 2 else 0
-            rollSpeed = v:Dot(forward)
-            local force = forward * thrust - side * v:Dot(side) * grip
-            local cap = support * 1.12
-            if force.Magnitude > cap then force = force.Unit * cap end
-            wheel.impulse = (force + n * support) * quarterImpulse
-            wheel.point = anchor
+            path /= math.cos(angle)
         end
-        wheel.roll = (wheel.roll - rollSpeed * dt / radius) % (math.pi * 2)
-        wheel.lift += (compression - wheel.lift) * math.min(1, 22 * dt)
-        local p = wheel.p + Vector3.new(0, wheel.lift, 0)
-        -- C0 replicates to observers. Motor6D.Transform is local only.
-        if math.abs(rollSpeed) > 0.02 or math.abs(wheel.lift - (wheel.shown or 10)) > 0.002
-            or math.abs(steer - (wheel.angle or 10)) > 0.001 then
-            wheel.motor.C0 = CFrame.new(p) * CFrame.Angles(0, steer, 0) * CFrame.Angles(wheel.roll, 0, 0)
-            wheel.shown, wheel.angle = wheel.lift, steer
+        -- The axle is local +X. A negative rate rolls toward local -Z.
+        -- A torque of zero leaves an unpowered wheel free to coast.
+        local limit = if powered and not slowing and not wheel.drive then 0 else torque
+        local rate = -target * path / radius
+        if wheel.limit ~= limit then wheel.axle.MotorMaxTorque = limit; wheel.limit = limit end
+        if not wheel.rate or math.abs(wheel.rate - rate) > 0.005 or (rate == 0 and wheel.rate ~= 0) then
+            wheel.axle.AngularVelocity = rate
+            wheel.rate = rate
         end
-    end
-    for _, wheel in ipairs(wheels) do
-        if wheel.impulse then root:ApplyImpulseAtPosition(wheel.impulse, wheel.point) end
     end
 end
 local connection = RunService.PreSimulation:Connect(driveStep)

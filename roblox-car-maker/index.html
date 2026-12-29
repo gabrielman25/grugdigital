@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f5f5f4">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self'; font-src 'self' data:; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-BbUIxZ1Jwj0M5qlVgWemu/wsQwY6nF66gKrRFe8ILj0='; style-src 'self' 'unsafe-inline'; worker-src 'self'; font-src 'self' data:; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Roblox Car Maker · Experimental · Grug Digital</title>
 <meta name="description" content="Customize a voxel car for Roblox Studio with body styles, paint, wheels, suspension, driving settings, lights and block nitro effects. Download a native .rbxmx model.">
 <link rel="canonical" href="https://grugdigital.com/roblox-car-maker/">
@@ -98,11 +98,11 @@
           </section>
         </div>
       </div>
-      <footer>
+      <div class="outputs" role="group" aria-label="File actions">
         <output id="message" role="status" hidden></output>
         <button class="g-btn" data-dialog="files" aria-label="Design files" title="Design files"><i data-g-icon="folder_open"></i><span>Files</span></button>
         <button class="g-btn g-btn--primary" id="download" disabled><i data-g-icon="arrow_down_to_bracket"></i><span>Download .rbxmx</span></button>
-      </footer>
+      </div>
     </section>
   </main>
 </div>
@@ -113,7 +113,7 @@
   <h2 id="guideTitle">Drive in Roblox Studio</h2>
   <p>Experimental · Test the car in a new, private Baseplate first. This version hasn’t been play-tested in Studio.</p>
   <ol>
-    <li>Choose <strong>Download .rbxmx</strong>. The file includes an unanchored chassis, four wheel assemblies, a VehicleSeat and two readable scripts.</li>
+    <li>Choose <strong>Download .rbxmx</strong>. The file includes an unanchored chassis, four rolling cylinder tires with motorized hinges and independent springs, a VehicleSeat and two readable scripts.</li>
     <li>In Studio’s Explorer, right-click <strong>Workspace</strong> and choose <strong>Insert from File…</strong>. Select the .rbxmx file. If that command is missing, use <strong>File → Import Roblox Model</strong> instead.</li>
     <li>Move the whole model above a flat ground surface. Leave its Parts unanchored. Press <strong>Play</strong>, walk up to the seat and use <strong>Drive</strong>.</li>
   </ol>

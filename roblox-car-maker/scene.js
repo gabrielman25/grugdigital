@@ -1,10 +1,12 @@
 import * as T from '../character/stylized/vendor/three/build/three.module.js';
-import {assemblies,scaled,makeLayout,rgb,isLit,trailPose} from './layout.js';
+import {assemblies,scaled,makeLayout,rgb,isLit,trailPose,cylinder,metallic} from './layout.js';
 
 const clamp=(n,l,h)=>Math.max(l,Math.min(h,n));
 const defaults={az:-.76,el:.355,zoom:1};
 const vector=new T.Vector3(),q=new T.Quaternion(),s=new T.Vector3(),mat=new T.Matrix4();
-function instance(mesh,index,x,y,z,w,h,d){
+const axle=new T.Vector3(1,0,0);
+function instance(mesh,index,x,y,z,w,h,d,angle=0){
+  q.setFromAxisAngle(axle,angle);
   mesh.setMatrixAt(index,mat.compose(vector.set(x,y,z),q,s.set(w,h,d)));
 }
 export class Stage {
@@ -15,6 +17,7 @@ export class Stage {
     const r=this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'});
     r.setClearColor(0,0);r.shadowMap.enabled=!mini;r.shadowMap.type=T.PCFSoftShadowMap;
     this.box=new T.BoxGeometry(1,1,1);
+    this.round=new T.CylinderGeometry(.5,.5,1,48).rotateZ(-Math.PI/2);
     this.materials=new Map();
     const key=new T.DirectionalLight(0xfff7ee,2.1);
     key.position.set(-10,19,-12);key.castShadow=!mini;
@@ -97,7 +100,7 @@ export class Stage {
   getMaterial(id){
     if(!this.materials.has(id)){
       const m=new T.MeshStandardMaterial({roughness:id===9?.22:.71,
-        metalness:id===12?.32:0,transparent:id===9,opacity:id===9?.77:1,depthWrite:id!==9});
+        metalness:metallic(id)?.32:0,transparent:id===9,opacity:id===9?.77:1,depthWrite:id!==9});
       this.materials.set(id,m);
     }
     return this.materials.get(id);
@@ -124,9 +127,9 @@ export class Stage {
           bins.get(id).push(row);
         }
         for(const [id,rows]of bins){
-          const mesh=new T.InstancedMesh(this.box,this.getMaterial(id),rows.length);
+          const mesh=new T.InstancedMesh(cylinder(id)?this.round:this.box,this.getMaterial(id),rows.length);
           mesh.castShadow=!this.mini;mesh.receiveShadow=!this.mini;
-          rows.forEach((r,i)=>instance(mesh,i,...scaled(r)));
+          rows.forEach((r,i)=>instance(mesh,i,...scaled(r),r[7]));
           mesh.instanceMatrix.needsUpdate=true;group.add(mesh);
         }
         this.groups.push({id:shape.id,group});
@@ -188,7 +191,7 @@ export class Stage {
     this.events?.abort();this.observer?.disconnect();this.clear();
     for(const m of this.materials.values())m.dispose();
     this.ground?.geometry.dispose();this.ground?.material.dispose();
-    this.boost?.dispose();this.boost?.material.dispose();this.box.dispose();
+    this.boost?.dispose();this.boost?.material.dispose();this.box.dispose();this.round.dispose();
     this.key.shadow.dispose();this.renderer.dispose();
   }
 }

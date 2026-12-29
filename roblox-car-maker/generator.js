@@ -1,7 +1,7 @@
 // Pocket Racer, extended from Asset Studio's shelf generator. Units are its
 // original 74-step profile, with a full-size vehicle using Studio's cell pitch.
 // Forward is Roblox -Z. We keep the wheels in their own rotating local frames.
-import {roundedProfile,extrudeProfile,lathe,smoothstep,Seeded} from './grug-geometry.js';
+import {roundedProfile,extrudeProfile,smoothstep,Seeded} from './grug-geometry.js';
 import {raster,merge} from '../asset-studio/voxel/raster.js';
 import {RECORD, WARN_PARTS} from '../asset-studio/voxel/blocks.js';
 import {bodies,keyOf,readRecipe} from './recipe.js';
@@ -31,27 +31,27 @@ function pack(raw,origin) {
   }
   return {rows,cells:v.count};
 }
+// Unit cylinders run along X in both Roblox and Three. The tire, not a
+// second hidden collider, rolls on the road. The outward face has a small
+// set of massless trim pieces sharing the real tire's physical rotation.
 function makeWheel(c,r) {
-  const t=6;
-  const tire=lathe([[0,0,1],[r-.75,0],[r,1],[r,t-1],[r-1,t],[r*.55,t-.25,1],[0,t-.2]],20);
-  const raw=sample(tire,[t,2*r,2*r],(x,y,z)=>[y,x+r,z+r]);
-  const rim=r*(c.wheel==='Trail'?.56:.69);
-  for(let z=0;z<2*r;z++)for(let y=0;y<2*r;y++) {
-    const u=y-r+.5,v=z-r+.5,dist=Math.hypot(u,v);
-    for(let x=0;x<t;x++){
-      const i=x+t*(y+2*r*z);
-      if(!raw.materials[i])continue;
-      let id=TIRE;
-      if((x===0||x===t-1)&&dist<rim) {
-        const ring=dist>rim-.92, spoke=c.wheel==='Disc'?dist<rim-1.6
-          :c.wheel==='Cross'?Math.min(Math.abs(u),Math.abs(v))<1
-          :Math.cos(Math.atan2(v,u)*(c.wheel==='Trail'?6:5))>.05;
-        id=dist<1.3?TRIM:ring||spoke?ALLOY:TINT;
-      }
-      raw.materials[i]=id;
+  const width=bodies[c.kind].r===9?7:6, face=width/2, d=2*r;
+  const disc=c.wheel==='Disc',trail=c.wheel==='Trail';
+  const rim=r*(trail?.55:disc?.73:.68), ring=trail?.86:.64;
+  const rows=[[0,0,0,width,d,d,13],[face+.09,0,0,.18,rim*2,rim*2,14]];
+  if(!disc){
+    const inner=rim-ring;
+    rows.push([face+.21,0,0,.13,inner*2,inner*2,15]);
+    const n=trail?6:c.wheel==='Cross'?4:5;
+    for(let j=0;j<n;j++){
+      const a=j*Math.PI*2/n,center=(inner+.6)/2;
+      rows.push([face+.32,center*Math.cos(a),center*Math.sin(a),
+        .17,inner-.5,trail?1.25:.92,17,a]);
     }
   }
-  return pack(raw,[t/2,r,r]);
+  const cap=r*(disc?.49:.32);
+  rows.push([face+(disc?.23:.43),0,0,.21,cap,cap,16]);
+  return {width,rows,left:rows.map(([x,...rest])=>[-x,...rest]),cells:0};
 }
 const digits=[
   '7555557','2622227','7117447','7117117','5557111',
@@ -222,6 +222,6 @@ export function generate(input) {
   const c=readRecipe(input),b=bodies[c.kind],radius=b.r+c.wheelSize;
   const body=coachwork(c,b),wheel=makeWheel(c,radius);
   const count=body.rows.length+4*wheel.rows.length;
-  if(count+32>WARN_PARTS)throw Error('This design exceeds the vehicle Part budget. Try a simpler graphic.');
-  return {key:keyOf(c),body,wheel,radius,count,cells:body.cells+4*wheel.cells};
+  if(count+22>WARN_PARTS)throw Error('This design exceeds the vehicle Part budget. Try a simpler graphic.');
+  return {key:keyOf(c),body,wheel,radius,count,cells:body.cells};
 }

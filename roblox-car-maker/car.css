@@ -19,7 +19,7 @@ input[type=range],input[type=checkbox]{accent-color:var(--g-lime-deep)}
 #garage .wordmark{display:flex;align-items:center;color:inherit;flex:none}
 #garage .wordmark .g-logo{height:28px}
 #garage .wordmark [data-g-logo=tile]{display:none}
-.identity,.actions,.picker-head,footer,.orbit,.decal-actions{display:flex;align-items:center;gap:9px}
+.identity,.actions,.picker-head,.outputs,.orbit,.decal-actions{display:flex;align-items:center;gap:9px}
 .identity{border-left:1px solid var(--g-line);padding-left:18px;white-space:nowrap}
 .flag{background:#f1f3ed;font-size:11px;line-height:1.2;color:#4a5441;border-radius:8px;padding:5px 8px;font-weight:750}
 .actions{margin-left:auto;gap:5px}
@@ -104,8 +104,8 @@ input[type=range],input[type=checkbox]{accent-color:var(--g-lime-deep)}
 .seg button:nth-child(5) i:after{content:attr(data-n);color:var(--accent);font-size:13px;font-weight:900;line-height:18px}
 #decalPreview{display:grid;place-items:center;background:repeating-conic-gradient(#efefef 0 25%,#fff 0 50%) 0/20px 20px;border:1px solid var(--g-line-soft);border-radius:12px;padding:10px}
 #decal{width:min(100%,210px);height:auto;image-rendering:pixelated}
-footer{display:grid;grid-template-columns:auto minmax(0,1fr);border-top:1px solid var(--g-line-soft);padding:16px;gap:10px}
-#garage footer .g-btn{height:46px;font-size:14px;padding:9px 14px}
+.outputs{display:grid;grid-template-columns:auto minmax(0,1fr);border-top:1px solid var(--g-line-soft);padding:16px;gap:10px}
+#garage .outputs .g-btn{height:46px;font-size:14px;padding:9px 14px}
 #download{flex:1}
 dialog{border:0;border-radius:20px;box-shadow:0 18px 65px #171a2233;color:inherit;padding:26px;width:min(460px,94vw);max-height:89dvh;overscroll-behavior:contain}
 dialog::backdrop{background:#11161a65;backdrop-filter:blur(3px)}
@@ -167,8 +167,8 @@ dialog li+li{margin-top:9px}
   #tabs{padding-top:1px}
   #tabs button{padding:11px 1px 12px;font-size:13px}
   .fields section{padding:15px 17px 19px;gap:12px}
-  footer{padding:10px 13px calc(10px + env(safe-area-inset-bottom))}
-  #garage footer .g-btn{font-size:14px;height:44px}
+  .outputs{padding:10px 13px calc(10px + env(safe-area-inset-bottom))}
+  #garage .outputs .g-btn{font-size:14px;height:44px}
   #workbench,#editor{min-height:0}
 }
 @media (max-width:490px){.platform{display:none}}
@@ -179,7 +179,7 @@ dialog li+li{margin-top:9px}
   .identity h1{font-size:16px}
   .stage-title h2{font-size:18px}
   #metric{font-size:10.5px}
-  #garage footer .g-btn{padding:8px 12px;font-size:13px}
+  #garage .outputs .g-btn{padding:8px 12px;font-size:13px}
 }
 @media (max-height:640px) and (min-width:671px) {
   #garage .g-nav{padding:4px 12px}
@@ -190,13 +190,13 @@ dialog li+li{margin-top:9px}
   .bodyChoice{padding:2px}
   .stage-title h2{font-size:18px}
   #garage #boost,#garage #roll{min-height:32px;font-size:11px}
-  #garage footer{padding:7px}
+  #garage .outputs{padding:7px}
 }
 @media (max-height:600px) and (max-width:670px){
   #garage{height:auto;overflow:visible}
   #garage main{display:block}
   .fields{overflow:visible}
   #tabs{position:sticky;top:51px;background:white;z-index:3}
-  footer{position:fixed;left:0;bottom:0;right:0;background:white;z-index:4}
+  .outputs{position:fixed;left:0;bottom:0;right:0;background:white;z-index:4}
   #editor{overflow:visible;display:block;padding-bottom:75px}
 }
