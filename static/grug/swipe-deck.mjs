@@ -2,6 +2,7 @@
 const clean=row=>JSON.parse(JSON.stringify(row,(k,v)=>k==='preview'||k==='__savedState'||k==='index'?undefined:v));
 const copy=v=>JSON.parse(JSON.stringify(v));
 const assetKey=(row,state)=>JSON.stringify([row.slot||row.kind||'skin',row.key||row.seed,row.pack||false,state.size||'']);
+const feel=n=>window.GrugPhone?.feel?.(n);   // haptics, phones only (phone-app.js)
 export function createSaved(key){
  let list=[];try{const raw=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(raw))list=raw.filter(x=>x?.id&&x?.row&&x?.state).slice(0,300)}catch{}
  const PICS=key+'.pics';let pics={};try{pics=JSON.parse(localStorage.getItem(PICS)||'{}')||{}}catch{}
@@ -101,7 +102,7 @@ export function createDeck({api,host,saved,onCount,onError}){
  function decide(like,from=0){
   const v=current();if(!active||!v)return;
   let result;if(like){result=saved.put(v.row,state);if(result.full){onError?.('Saved collection is full (300 designs). Remove one before saving another.');return}}
-  leave(like,from);const id=result?.id;if(id)saved.setPic(id,picture(v));
+  if(from)feel(like?'double':'leave');leave(like,from);const id=result?.id;if(id)saved.setPic(id,picture(v));
   history.push({index,like,prior:result?.prior,id:result?.id});if(history.length>1)history.shift();index++;failed=false;finished=index>=end;const floor=index-1;Promise.resolve(src).then(s=>s.prune?.(floor));
   for(const [i,old] of cache)if(i<index-1||i>index+4){close(old);cache.delete(i)}
   onCount();shelf(like);show()
@@ -111,7 +112,7 @@ export function createDeck({api,host,saved,onCount,onError}){
  $('[data-detail]').onclick=async()=>{const v=current();if(v)try{await api.detail(v.row,{...state})}catch(e){onError?.(e.message)}};
  $('[data-download]').onclick=async e=>{const v=current(),b=e.currentTarget;if(!v)return;b.disabled=true;try{await api.download(v.row,{...state})}catch(e){onError?.(e.message)}finally{if(current()===v)b.disabled=false}};
  loading.onclick=()=>{failed=false;show()};card.onpointerdown=e=>{if(!current()||e.button!==0||e.target.closest('button'))return;card.getAnimations().forEach(a=>a.finish());drag={id:e.pointerId,x:e.clientX,y:e.clientY};card.setPointerCapture(e.pointerId)};
- card.onpointermove=e=>{if(drag?.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dy)>Math.abs(dx)*1.2&&Math.abs(dy)>12){drag=null;rest();return}drag.dx=dx;drag.speed=(e.clientX-(drag.lx??drag.x))/Math.max(1,e.timeStamp-(drag.lt??e.timeStamp-16));drag.lx=e.clientX;drag.lt=e.timeStamp;
+ card.onpointermove=e=>{if(drag?.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dy)>Math.abs(dx)*1.2&&Math.abs(dy)>12){drag=null;rest();return}drag.dx=dx;drag.speed=(e.clientX-(drag.lx??drag.x))/Math.max(1,e.timeStamp-(drag.lt??e.timeStamp-16));drag.lx=e.clientX;drag.lt=e.timeStamp;const past=Math.abs(dx)>=80;if(past!==!!drag.past){drag.past=past;feel(past?'edge':'tick')}
   card.style.transform='translateX('+dx+'px) rotate('+turn(dx)+'deg)';const pull=Math.min(1,Math.abs(dx)/110);pile.style.setProperty('--gc-pull',pull);host.style.setProperty('--gc-pull',pull);card.toggleAttribute('data-drag-feedback',Math.abs(dx)>8);card.dataset.decision=host.dataset.pull=dx>0?'like':'skip'};
  card.onpointerup=e=>{if(drag?.id!==e.pointerId)return;const dx=e.clientX-drag.x,flick=Math.abs(drag.speed||0)>.55&&Math.abs(dx)>24&&Math.sign(drag.speed)===Math.sign(dx),still=Math.abs(dx)<5&&Math.abs(e.clientY-drag.y)<5;drag=null;
   if(Math.abs(dx)>=80||flick){decide(dx>0,dx);if(calm.matches)rest();return}

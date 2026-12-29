@@ -20,7 +20,12 @@
       add it by hand. Games fill the screen and have no bar. The Avatar Maker and the skin converter are apps of their own
       (OWN): they open outside the frame, with their own manifests and no bar.
 
-   window.GrugPhone: go(url), back(), full() */
+   5. HAPTICS (the owner's call): the phone answers a finger with a very short vibration. FEEL has the few feels, kind() picks one
+      for whatever is touched, so a page needs no code. data-haptic="roll" (or any other name) on an element picks its feel,
+      data-haptic="off" keeps it still, and a script may call GrugPhone.feel('edge'). Android only: iPhone has none for websites.
+      It is off for people who ask for less motion, and there is a switch at the end of the menu.
+
+   window.GrugPhone: go(url), back(), full(), feel(name) */
 (function () {
   if (window.GrugPhone) return;
   var W = window, D = document, H = D.documentElement, framed = W.top !== W, path = location.pathname;
@@ -45,6 +50,31 @@
   var OWN = /^\/(avatar-maker|roblox-to-minecraft\/convert)\//;               // apps with their own manifest
   var BARE = /^\/(arcade\/.|living-wallpaper\/play\/|sketch\/)/;             // full-screen games: no install bar
   function store(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+
+  /* ---------- haptics ---------- */
+  // milliseconds: on, off, on… Short and quiet on purpose: over about 40 in one go it is a buzz, like a message coming in
+  var FEEL = {
+    notch: [5],                    // a slider passing a step
+    tick: [9],                     // a tab, a chip, a colour, a tile
+    tap: [14],                     // a button, a link to another page
+    edge: [18],                    // a swiped card is far enough to count
+    leave: [12],                   // a card is skipped
+    firm: [22],                    // the round buttons
+    roll: [8, 34, 9, 30, 11, 26, 16],   // Shuffle, Random
+    double: [13, 55, 22]           // Like, a download that is ready, installed
+  };
+  var RANK = { notch: 0, tick: 1, leave: 1, tap: 1, edge: 2, firm: 2, roll: 3, double: 3 }, HKEY = 'grug.phone.haptics';
+  var motor = 'vibrate' in navigator && !/iPhone|iPod/.test(navigator.userAgent), until = 0, strong = 0;
+  function haptics(v) {   // on or off; with a value, sets it
+    try { if (v !== undefined) localStorage.setItem(HKEY, v ? 'on' : 'off'); var s = localStorage.getItem(HKEY); return motor && (s ? s === 'on' : !calm.matches); } catch (e) { return motor && !calm.matches; }
+  }
+  // this window makes every vibration, also for the page in the frame: it is the one that was tapped first
+  function feel(n) {
+    var f = FEEL[n], now = performance.now(); if (!f || !haptics()) return;
+    if (now < until && RANK[n] <= strong) return;   // one press, one feel; nothing cuts a longer one short
+    strong = RANK[n]; until = now + Math.max(n === 'notch' ? 38 : 70, f.reduce(function (a, b) { return a + b; }, 0));
+    try { navigator.vibrate(f); } catch (e) {}
+  }
 
   /* ---------- the window that stays: the box, full screen, the frames ---------- */
   function Shell() {
@@ -86,7 +116,7 @@
       gate.setAttribute('role', 'dialog'); gate.setAttribute('aria-modal', 'true'); gate.setAttribute('aria-label', 'Full screen');
       var wide = innerWidth / Math.min(screen.width, screen.height, innerWidth);   // a page drawn 1000 wide is shown small
       if (wide > 1.3) r.querySelector('button').style.zoom = wide;
-      gate.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); enter(); });
+      gate.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); feel('firm'); enter(); });
       gate.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
       H.appendChild(gate); hush(true);
       gate.tabIndex = -1; try { gate.focus({ preventScroll: true }); } catch (e) {}
@@ -280,7 +310,7 @@
     function kept(v) { try { if (v === undefined) return localStorage.getItem('pa.installed') === '1'; if (v) localStorage.setItem('pa.installed', '1'); else localStorage.removeItem('pa.installed'); } catch (e) { return false; } }
     if (!own) {
       W.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; kept(false); bottom(path); });
-      W.addEventListener('appinstalled', function () { offer = null; kept(true); bottom(); });
+      W.addEventListener('appinstalled', function () { offer = null; kept(true); bottom(); feel('double'); });
       if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(function (a) { if (a.length) { kept(true); bottom(); } }, function () {});
     }
     // p: the page on show
@@ -326,7 +356,7 @@
     bottom(path);
     if (can && !installed && !full()) box();
     return {
-      go: go, full: full, adopt: adopt, sync: sync, active: active, installed: installed,
+      feel: feel, haptics: haptics, go: go, full: full, adopt: adopt, sync: sync, active: active, installed: installed,
       ready: function (w) { if (view && view.win() === w) view.ready(); },
       back: function () {
         if (idx > 0) history.back();
@@ -336,8 +366,54 @@
     };
   }
 
-  var app = W.GrugPhone = framed && shell ? shell : framed ? { go: function (u) { location.href = u; }, back: function () { history.back(); }, full: function () { return true; }, ready: function () {}, sync: function () {}, adopt: function () {} } : Shell();
+  var app = W.GrugPhone = framed && shell ? shell : framed ? { go: function (u) { location.href = u; }, back: function () { history.back(); }, full: function () { return true; }, feel: function () {}, haptics: function () { return false; }, ready: function () {}, sync: function () {}, adopt: function () {} } : Shell();
   if (framed) app.adopt(W);
+
+  /* ---------- what is touched, and how it feels ---------- */
+  var PRESS = 'button,a[href],summary,select,label,input[type=checkbox],input[type=radio],input[type=color],input[type=file],[role=button],[role=tab],[role=switch],[role=option],[role=radio],[data-haptic]';
+  function kind(b) {
+    var h = b.closest('[data-haptic]'); if (h) return h.dataset.haptic;
+    if (b.disabled || b.getAttribute('aria-disabled') === 'true') return 'off';
+    var words = (b.getAttribute('aria-label') || b.dataset.name || b.textContent || '').trim();
+    if (/^(shuffle|random|surprise)/i.test(words) || b.matches('.mk-act.hot')) return 'roll';
+    if (b.matches('.gc-deck-like')) return 'double';
+    if (b.matches('.mk-act,.gc-act') || /^(download|get my|install|export|save)\b/i.test(words)) return 'firm';
+    if (b.matches('label') && !b.querySelector('input:not([type=range]):not([type=text]):not([type=number]):not([type=search])') && !(b.control && /^(checkbox|radio|file|color)$/.test(b.control.type))) return 'off';
+    if (b.matches('[role=tab],[role=option],[role=radio],[aria-pressed],[aria-selected],summary,select,input,label,.tile,[data-t]')) return 'tick';
+    return 'tap';
+  }
+  // in something that scrolls a finger may be about to scroll: wait until it lifts
+  function scrolls(path) {
+    return path.some(function (n) {
+      if (n === D.documentElement) return n.scrollHeight > innerHeight + 2 && !/hidden|clip/.test(getComputedStyle(n).overflowY + getComputedStyle(D.body).overflowY);
+      if (n.nodeType !== 1 || n === D.body) return false;
+      var c = getComputedStyle(n); if (c.position === 'fixed') fixed = true;
+      return !fixed && (/auto|scroll/.test(c.overflowY) && n.scrollHeight > n.clientHeight + 2 || /auto|scroll/.test(c.overflowX) && n.scrollWidth > n.clientWidth + 2);
+    }) && !fixed;
+  }
+  var fixed = false, wait = null, slide = null;
+  W.addEventListener('pointerdown', function (e) {
+    wait = slide = null; if (e.pointerType === 'mouse' || !e.isPrimary || !app.haptics()) return;
+    var path = e.composedPath(), t = path[0]; if (!t.closest) return;
+    if (t.matches('input[type=range]')) { slide = { el: t, at: null }; return; }
+    var b = path.find(function (n) { return n.matches && n.matches(PRESS); }); if (!b) return;
+    var k = kind(b); if (!FEEL[k] || path.some(function (n) { return n.id === 'pa-gate'; })) return;
+    fixed = false;
+    if (scrolls(path)) wait = { k: k, x: e.clientX, y: e.clientY }; else app.feel(k);
+  }, true);
+  W.addEventListener('pointerup', function (e) { if (wait && Math.hypot(e.clientX - wait.x, e.clientY - wait.y) < 12) app.feel(wait.k); wait = slide = null; }, true);
+  W.addEventListener('pointercancel', function () { wait = null; }, true);
+  W.addEventListener('input', function (e) {
+    var t = e.composedPath()[0]; if (!slide || slide.el !== t || !e.isTrusted) return;
+    var lo = +t.min || 0, hi = t.max === '' ? 100 : +t.max, steps = (hi - lo) / (+t.step || 1), n = steps > 20 || !(steps > 0) ? 20 : steps, at = Math.round((t.value - lo) / (hi - lo) * n);
+    if (at === slide.at) return;
+    var first = slide.at === null; slide.at = at; app.feel(!first && (+t.value === lo || +t.value === hi) ? 'tick' : 'notch');
+  }, true);
+  // a download that is ready says so
+  (function () {
+    var c = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () { if (this.hasAttribute('download')) W.setTimeout(function () { app.feel('double'); }, 180); return c.apply(this, arguments); };
+  })();
 
   /* ---------- the look ---------- */
   var TABS = /^\/($|index\.html|packs\/|asset-studio\/(index\.html)?$|pack-shack\/|toolbox\/|gold\/|wallet\/|mcskins\/|research\/|studio\/$|minecraft-skins\/|roblox-classic-clothing\/|roblox-skyboxes\/|roblox-to-minecraft\/$)/;
@@ -420,7 +496,13 @@
         if (k === 'menu') {
           W.GRUG_MENU.open(ui.querySelector('[data-t=menu]'));
           var end = D.querySelector('.gm .gm-body');   // what the footer has on a computer
-          if (end) end.insertAdjacentHTML('beforeend', '<div class="pa-about">' + [['Help', '/support.html'], ['Privacy', '/privacy.html'], ['Terms', '/terms.html'], ['All pages', '/directory/'], ['Site history', '/history/']].map(function (l) { return '<a href="' + l[1] + '">' + l[0] + '</a>'; }).join('') + '</div>');
+          if (end) end.insertAdjacentHTML('beforeend', '<div class="pa-about">' + [['Help', '/support.html'], ['Privacy', '/privacy.html'], ['Terms', '/terms.html'], ['All pages', '/directory/'], ['Site history', '/history/']].map(function (l) { return '<a href="' + l[1] + '">' + l[0] + '</a>'; }).join('') + (motor ? '<button type="button" class="pa-buzz" role="switch"><i data-g-icon="mobile_phone"></i>Vibration<span></span></button>' : '') + '</div>');
+          var buzz = D.querySelector('.gm .pa-buzz');
+          if (buzz) {
+            if (W.GRUG && GRUG.hydrate) GRUG.hydrate(buzz);
+            var paint = function () { buzz.setAttribute('aria-checked', String(app.haptics())); }; paint();
+            buzz.addEventListener('click', function () { var v = !app.haptics(); app.haptics(v); paint(); if (v) app.feel('double'); });
+          }
         }
         else { makers(sheet); sheet.hidden = false; sheet.scrollTop = 0; H.classList.add('pa-lock'); sheet.querySelector('.head button').onclick = function () { close(); }; }
         if (sheet.animate && !calm.matches && k === 'make') sheet.animate([{ transform: 'translate3d(0,2.5rem,0)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.22,.8,.26,1)' });

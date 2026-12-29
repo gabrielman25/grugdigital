@@ -22,7 +22,7 @@ looking good and working properly and using the same great format".
 | File | What it does |
 | --- | --- |
 | `functions/_middleware.js`, `PHONE` | puts a few lines first in every page's `<body>`; only a phone (touch, short side under 600) loads the two files below |
-| `static/grug/phone-app.js` | the box, full screen, the frame that pages open in, the app bar, the tabs, the Make sheet, the install bar, the phone home page. Read the comment at its top |
+| `static/grug/phone-app.js` | the box, full screen, the frame that pages open in, the app bar, the tabs, the Make sheet, the install bar, the haptics, the phone home page. Read the comment at its top |
 | `static/grug/phone-app.css` | all of the phone look |
 | `static/grug/app.webmanifest`, `static/grug/app/` | the installed app: name and icons |
 | `static/grug/maker.css`, `maker.js` | the look of maker pages, phone and computer |
@@ -53,6 +53,26 @@ After a change to a phone-app file, a maker page or the kit: `python3 src/brand/
 - **Movement** is short and smooth, never flashing, and off for `prefers-reduced-motion`.
 - **Fixed pieces** at the bottom of a page go above the bars: use `var(--pa-in)` (install bar) and `var(--pa-tab)` (tabs), and `env(safe-area-inset-bottom)`.
 
+## Haptics (the owner: "so that it really feels interactive and super premium")
+
+Every press gives a very short vibration on Android. It is done for you: `phone-app.js` sees what is touched and picks one of the feels in `FEEL`. **Never call
+`navigator.vibrate` yourself**: from inside the frame it can stay silent, and it would double up.
+
+| Feel | For |
+| --- | --- |
+| `notch` | a slider passing a step |
+| `tick` | a tab, a chip, a colour, a pictured choice, a switch |
+| `tap` | any other button, a link to another page |
+| `edge`, `leave` | a swiped card is far enough to count; a card is skipped |
+| `firm` | the round buttons (`.mk-act`), Download, Export, Install |
+| `roll` | Shuffle, Random (a button with that word, or `.mk-act.hot`) |
+| `double` | Like, a download that is ready, installed |
+
+- To choose: `data-haptic="roll"` on the button, or `data-haptic="off"`. For something drawn by hand, like a drag: `window.GrugPhone?.feel('edge')`.
+- One press, one feel. Never on load, on scroll, on a timer, or again and again. Nothing longer than `roll`. When in doubt, leave it out.
+- It is off for `prefers-reduced-motion`, and people can switch it off at the end of the menu. iPhone gives websites no vibration: it stays silent there.
+- `cd src/phone && node feel.mjs` prints every vibration for a set of presses. How it feels, only a real phone shows.
+
 ## Full screen and the frame: what breaks it
 
 A browser leaves full screen at every page load. So from the first tap the outer window stays, and pages open in a frame (`#pa-frame`) inside it.
@@ -76,6 +96,7 @@ A browser leaves full screen at every page load. So from the first tap the outer
 - Change `PHONE`, the frame or the box for the sake of one page. Fix the page.
 - Hide content from Google under the box: the page's real text stays in its HTML.
 - Put the box or the install bar on computers or tablets, or anything that loads there because of phones.
+- Call `navigator.vibrate` in a page.
 - Add a second bottom bar, a floating button over a maker's buttons, or a pop-up on arrival.
 
 ## The check, before every push that touches a page
