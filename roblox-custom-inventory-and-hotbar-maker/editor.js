@@ -49,9 +49,9 @@ function setFont(node, key) {
 // One clip per interaction. Everything in a saved style is primitive and allowlisted.
 const clips=['open','close','toggle'];
 const clipTitles={open:'Open',close:'Close',toggle:'Toggle'};
-const panelKinds={Slide:'Slide + fade',Zoom:'Zoom + fade',Glide:'Glide',Fade:'Fade',None:'None'};
+const panelKinds={Glide:'Glide',Slide:'Slide',Zoom:'Zoom',Fade:'Fade',None:'None'};
 const toggleKinds={Pulse:'Pulse',Press:'Press',Nudge:'Nudge',Tilt:'Tilt',None:'None'};
-const toggleTargets={Both:'Tools & bag',Tools:'Tools only',Bag:'Bag only'};
+const toggleTargets={Both:'Items and bag',Tools:'Items',Bag:'Bag'};
 const sides={Down:'Below',Up:'Above',Left:'Left',Right:'Right'};
 const eases={
   Linear:['Linear','Out','Linear'],
@@ -60,7 +60,7 @@ const eases={
   SineOut:['Sine','Out','Sine out'], SineIn:['Sine','In','Sine in'], SineInOut:['Sine','InOut','Sine in-out']
 };
 const motionLimits={
-  Time:['Duration',60,1600,'ms'],Power:['Strength',1,100,'%'],Peak:['Peak at',15,85,'%']
+  Time:['Time',60,1600,'ms'],Power:['Strength',1,100,'%'],Peak:['Turns back at',15,85,'%']
 };
 const motionDefaults={
   openType:'Glide',openTime:320,openEase:'CubicOut',openPower:50,openSide:'Down',
@@ -138,18 +138,18 @@ const emojiChoices=new Map([["","None"],["⭐","Star"],["❤️","Heart"],["💎
 const $ = id => document.getElementById(id);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const clamp = (n,lo,hi) => Math.min(hi,Math.max(lo,n));
-const roles = {panel:'Backpack',slot:'Slot',border:'Border',selected:'Selected',text:'Text',key:'Key numbers'};
+const roles = {panel:'Bag',slot:'Slot',border:'Border',selected:'In hand',text:'Text',key:'Numbers'};
 const limits = {
-  slots:['Hotbar slots',1,9,''], size:['Slot size',48,88,'px'], gap:['Spacing',2,16,'px'],
-  radius:['Roundness',0,32,'px'], stroke:['Border width',0,4,'px'], fontSize:['Text size',11,18,'px'],
+  slots:['Slots',1,9,''], size:['Slot size',48,88,'px'], gap:['Spacing',2,16,'px'],
+  radius:['Round corners',0,32,'px'], stroke:['Border',0,4,'px'], fontSize:['Text size',11,18,'px'],
   opacity:['Opacity',20,100,'%']
 };
 const switches = {
-  artwork:['Tool artwork','Use the supplied Tool’s TextureId when loaded. The sample has no textures.'],
-  names:['Item names','Show names under artwork or emoji. A name always appears if no other content is available.'],
-  keys:['Key hints','Keep 1–9 and B active even when hidden.'],
+  artwork:['Pictures','Use the supplied Tool’s TextureId when loaded. The sample has no textures.'],
+  names:['Names','Show names under artwork or emoji. A name always appears if no other content is available.'],
+  keys:['Numbers','Keep 1–9 and B active even when hidden.'],
   empty:['Empty slots','Show unused hotbar positions.'],
-  reorder:['Move tools','Drag on the hotbar or use Move in the bag.']
+  reorder:['Players can move items','Drag on the hotbar or use Move in the bag.']
 };
 const colors = {};
 function bindFamily(i, values) {
@@ -167,13 +167,13 @@ bindFamily(2,'0D2B45 203C56 544E68 FFAA5E FFECD6 FFD4A3');
 bindFamily(3,'1F0E1C 3E2137 584563 7EC4C1 F5EDBA D79B7D');
 bindFamily(4,'C0CBDC FFFFFF 8B9BB4 265C42 181425 193C3E');
 const layouts={
-  Adventure:{slots:5,size:66,gap:8,radius:12,stroke:2,fontSize:13,artwork:false,names:true,keys:true,empty:true},
-  Arena:{slots:4,size:60,gap:5,radius:5,stroke:2,fontSize:12,artwork:false,names:true,keys:true,empty:false},
-  Survival:{slots:9,size:54,gap:4,radius:2,stroke:1,fontSize:12,artwork:false,names:true,keys:true,empty:true},
-  Cozy:{slots:4,size:78,gap:11,radius:22,stroke:2,fontSize:15,artwork:false,names:true,keys:false,empty:true},
-  Classic:{slots:6,size:60,gap:5,radius:0,stroke:1,fontSize:14,artwork:false,names:true,keys:true,empty:true}
+  Adventure:{slots:5,size:66,gap:8,radius:12,stroke:2,fontSize:13,names:true,keys:true,empty:true},
+  Arena:{slots:4,size:60,gap:5,radius:5,stroke:2,fontSize:12,names:true,keys:true,empty:false},
+  Survival:{slots:9,size:54,gap:4,radius:2,stroke:1,fontSize:12,names:true,keys:true,empty:true},
+  Cozy:{slots:4,size:78,gap:11,radius:22,stroke:2,fontSize:15,names:true,keys:false,empty:true},
+  Classic:{slots:6,size:60,gap:5,radius:0,stroke:1,fontSize:14,names:true,keys:true,empty:true}
 };
-const baseDefaults={palette:'apollo',...colors.apollo,...layouts.Adventure,opacity:100,font:'BuilderSansBold',bagEmoji:'',itemEmoji:'',reorder:true};
+const baseDefaults={palette:'apollo',...colors.apollo,...layouts.Adventure,opacity:100,font:'BuilderSansBold',bagEmoji:'🎒',itemEmoji:'',artwork:true,reorder:true};
 const defaults={...baseDefaults,...motionDefaults};
 const allKeys=Object.keys(defaults);
 const swatch=value=>typeof value==='string' && /^#[0-9A-F]{6}$/.test(value);
@@ -336,6 +336,7 @@ const rgba=(value,opacity)=>'rgba('+rgb(value).join(',')+','+opacity/100+')';
 function populate(which) {
   endInspection(false);clearLive();cancelDrag();
   demo.set=which;
+  for(const b of all('[data-kit]'))pressed(b,b.dataset.kit===which);
   const ids=which==='none'?[]:which==='pair'?[0,14,3,4,6,5,2]:
       Array.from({length:which==='plain'?9:which==='small'?3:samples.length},(_,i)=>i);
   demo.order=ids.map(i=>({id:i,name:samples[i],plain:which==='plain'}));
@@ -405,7 +406,7 @@ function makeSlot(index) {
   slotViews.set(index,b);
   return b;
 }
-function styleSlot(b,size,emoji,title,key,active=false){
+function styleSlot(b,size,emoji,title,key,active=false,image=''){
   const s=style;
   const radius=Math.min(s.radius,Math.floor(size/2));
   const textSize=Math.min(s.fontSize,Math.max(11,Math.floor(size*.24)));
@@ -424,12 +425,18 @@ function styleSlot(b,size,emoji,title,key,active=false){
   hint.hidden=!key;hint.textContent=key;
   label.hidden=!title;label.textContent=title;
   pic.hidden=!emoji;
-  pic.textContent=emoji;
+  if(image){
+    if(pic.dataset.image!==image){pic.dataset.image=image;const img=new Image();img.src='./pics/'+image+'.webp';img.alt='';pic.replaceChildren(img)}
+  }else{delete pic.dataset.image;pic.textContent=emoji}
   pic.style.fontSize=px(Math.floor(imageSize*.83));
 }
 function paint(){
   const s=style, touch=demo.device==='touch', pad=demo.device==='gamepad';
-  preview.style.width=touch?'min(100%, 366px)':'100%';
+  const room=$('stage').clientWidth,tall=$('stage').clientHeight;
+  const fit=clamp(Math.min(room/(touch?390:560),tall/(room<500?300:touch?430:345)),room<500?.7:1,1.8);
+  preview.style.width=px(Math.floor(touch?Math.min(366,room/fit):room/fit));
+  preview.style.height=px(Math.floor(tall/fit));
+  varSet(preview,'fit',fit);
   const w=preview.clientWidth,h=preview.clientHeight;
   if(!w || !h)return;
   const first=geometry(w,h,s,touch);
@@ -440,6 +447,7 @@ function paint(){
     }else if(demo.order[i])spares.push(i);
   }
   const g=demo.geom=geometry(w,h,s,touch,spares.length,hot.length);
+  varSet(preview,'lift',px(touch&&room>=500?0:-Math.round(Math.max(0,h-g.above-g.panelHeight-g.bottom)/2*fit)));
   const active=document.activeElement;
   const oldScroll=grid.scrollTop;
   const ink=selectedInk(s);
@@ -472,10 +480,10 @@ function paint(){
     const parent=isHot?bar:grid;
     const target=parent.children[isHot?hotPosition++:sparePosition++];
     if(target!==b)parent.insertBefore(b,target||null);
-    const active=!!tool && tool===demo.equipped, emoji=tool&&!tool.plain?s.itemEmoji:'';
+    const active=!!tool && tool===demo.equipped, image=tool&&!tool.plain&&s.artwork?tool.name.toLowerCase():'', emoji=image||(tool&&!tool.plain?s.itemEmoji:'');
     const title=tool && (s.names || !emoji)?tool.name:'';
     const key=s.keys && isHot && !touch && !pad ? String(i+1):'';
-    styleSlot(b,isHot?g.size:g.cell,emoji,title,key,active);
+    styleSlot(b,isHot?g.size:g.cell,emoji,title,key,active,image);
     b.disabled=!tool && !(demo.moving && demo.from!==null);
     b.dataset.empty=String(!tool);
     b.dataset.picked=String(demo.moving && demo.from===i);
@@ -491,11 +499,12 @@ function paint(){
   const feedback=demo.moving ? (demo.from===null?'Choose a tool':demo.order[demo.from].name+' selected'):
     demo.equipped?demo.equipped.name+' equipped':'Nothing equipped';
   if($('feedback').textContent!==feedback)$('feedback').textContent=feedback;
+  $('bagAct').dataset.name=demo.open?'Close bag':'Open bag';
   $('hint').textContent=demo.moving ? (demo.from===null?'Then choose a destination':'Tap a destination'):
     touch?(s.reorder?'Tap to equip · Drag to swap':'Tap a tool to equip'):
     pad?'Y bag · Arrows + Enter':(g.count===1?'1':'1–'+g.count)+' equip · B backpack';
   $('fitNote').textContent=(g.count<s.slots ? g.count+' of '+s.slots+' slots fit. ' : 'Up to '+s.slots+(s.slots===1?' slot. ':' slots. '))+
-    'Extra tools go into the backpack.';
+    'The rest go in the bag.';
   if(active!==document.activeElement && preview.contains(active) && !active.disabled && active.offsetParent)active.focus({preventScroll:true});
 }
 function cancelDrag(){
@@ -653,17 +662,10 @@ function controls(){
     button.dataset.preset=p.id;
     button.title=p.name+' by '+p.author;
     button.setAttribute('aria-label',p.name);
-    const tile=field('span','tile');
-    tile.style.setProperty('--tile',s.slot);
-    tile.style.setProperty('--tile-line',s.border);
-    tile.style.color=s.selected;
-    tile.textContent='Bag';
-    const strip=field('span','tile-strip');
-    for(const v of [s.border,s.selected,s.key,s.text]){
-      const mark=field('i');mark.style.backgroundColor=v;strip.append(mark);
-    }
-    tile.append(strip);
-    button.append(tile,field('span','tile-name',p.name));
+    const tile=field('span','preset-card');
+    tile.style.background=s.panel;
+    for(const n of [0,1,2,3]){const slot=field('i');slot.style.background=n===1?s.selected:s.slot;slot.style.boxShadow='inset 0 0 0 2px '+(n===1?s.selected:s.border);tile.append(slot)}
+    button.append(tile,field('span','',p.name.replace('ENDESGA 32','Endesga')));
     button.addEventListener('click',()=>apply({...style,...s,palette:p.id}));
     $('presets').append(button);
     const li=field('li'),a=field('a','g-link',p.name+' by '+p.author);
@@ -675,8 +677,22 @@ function controls(){
     group.label=heading;
     for(const [key,[label]] of Object.entries(values))group.append(new Option(label,key));
     $('font').append(group);
+    for(const [key,[label]] of Object.entries(values)){const b=field('button','',label);b.type='button';b.dataset.font=key;b.title=label;setFont(b,key);b.addEventListener('click',()=>change('font',key));$('fonts').append(b)}
   }
   for(const key of Object.keys(layouts))$('layoutPreset').append(new Option(key,key));
+  for(const [key,l] of Object.entries(layouts)){
+    const b=field('button','tile'),thumb=field('span','thumb'),bar=field('span','mini-bar');b.type='button';b.dataset.layout=key;
+    const n=Math.min(l.slots,6),one=Math.min(24,(92-(n-1)*3)/n);
+    for(let i=0;i<n;i++){const slot=field('i',i===1||n===1?'on':'');slot.style.width=slot.style.height=px(one);slot.style.borderRadius=px(Math.round(l.radius*one/l.size));bar.append(slot)}
+    bar.style.gap=px(Math.max(1.5,l.gap*one/l.size));thumb.append(bar);b.append(thumb,field('span','caption',key));
+    b.addEventListener('click',()=>{$('layoutPreset').value=key;$('layoutPreset').dispatchEvent(new Event('change'))});$('layoutTiles').append(b);
+  }
+  for(const [value,label,shown] of [['full','All 15',['sword','bow','gem','potion']],['small','Three',['sword','pick','potion']],['plain','No pictures',[]],['none','Empty',[]]]){
+    const b=field('button','tile'),thumb=field('span','thumb kit');b.type='button';b.dataset.kit=value;
+    for(const name of shown){const img=new Image();img.src='./pics/'+name+'.webp';img.alt='';thumb.append(img)}
+    if(value==='plain')thumb.append(field('b','','Aa'));if(value==='none')thumb.append(field('i','hole'));
+    b.append(thumb,field('span','caption',label));b.addEventListener('click',()=>{$('demoSet').value=value;$('demoSet').dispatchEvent(new Event('change'))});$('kits').append(b);
+  }
   const custom=new Option('Custom','custom');custom.disabled=true;$('layoutPreset').append(custom);
   for(const [name,label] of Object.entries(roles)){
     const wrap=field('div'),title=field('label','g-field-label',label);
@@ -713,9 +729,10 @@ function controls(){
     });
     box.append(color,hex);wrap.append(title,box);$('wells').append(wrap);
     $('swatchTarget').append(new Option(label,name));
+    const pick=field('button','',label);pick.type='button';pick.dataset.swatchFor=name;pick.addEventListener('click',()=>{$('swatchTarget').value=name;markSwatch()});$('swatchFor').append(pick);
   }
   for(const [key,[label,lo,hi,unit]] of Object.entries(limits)){
-    const row=field('div','range-line'),title=field('label','g-field-label',label);
+    const row=field('div','mk-slide'),title=field('label','',label);
     const range=field('input','g-range'),number=field('input','g-input');
     range.type='range';range.id=key;title.htmlFor=key;
     number.type='number';number.inputMode='numeric';number.step=1;number.id=key+'Number';
@@ -734,16 +751,17 @@ function controls(){
       control.addEventListener('blur',()=>{control.value=style[key];group=null});
     }
     number.addEventListener('keydown',e=>{if(e.key==='Enter')number.blur()});
-    row.append(title,range,number);
+    const box=field('span','mk-unit');box.append(number);if(unit)box.append(field('span','',unit));
+    row.append(title,range,box);
     $(key==='opacity'?'opacityLine':'ranges').append(row);
   }
   for(const key of ['bagEmoji','itemEmoji']){
-    for(const [value,name] of emojiChoices)$(key).add(new Option(value?value+' '+name:name,value));
+    for(const [value,name] of emojiChoices){const o=new Option(value?value+' '+name:name,value);o.dataset.short=value||'None';$(key).add(o)}
     $(key).onchange=()=>change(key,$(key).value);
   }
   for(const [key,[title,copy]] of Object.entries(switches)){
-    const label=field('label','toggle'),text=field('span'),input=field('input','g-switch');
-    text.append(field('span','g-field-label',title),field('span','note',copy));
+    const label=field('label','mk-switch'),text=field('span','',title),input=field('input','g-switch');
+    label.title=copy;
     input.type='checkbox';input.setAttribute('role','switch');input.id=key;
     input.setAttribute('aria-label',title);
     input.addEventListener('change',()=>change(key,input.checked));
@@ -753,6 +771,7 @@ function controls(){
 function markSwatch(){
   const color=style[$('swatchTarget').value];
   for(const b of all('#swatches button'))pressed(b,b.dataset.hex===color);
+  for(const b of all('[data-swatch-for]'))pressed(b,b.dataset.swatchFor===$('swatchTarget').value);
 }
 function paintSwatches(){
   const tray=$('swatches'),p=family(style);
@@ -775,10 +794,12 @@ function render(){
   $('redo').disabled=redo.length===0;
   $('font').value=style.font;
   $('layoutPreset').value=Object.keys(layouts).find(k=>same(style,layouts[k]))||'custom';
+  for(const b of all('[data-layout]'))pressed(b,b.dataset.layout===$('layoutPreset').value);
+  for(const b of all('[data-font]'))pressed(b,b.dataset.font===style.font);
   const p=family(style),exact=same(style,colors[p.id]);
   for(const button of all('[data-preset]'))pressed(button,exact && button.dataset.preset===p.id);
   $('paletteLink').href=p.url;
-  $('paletteLink').querySelector('span').textContent=p.author;
+  $('paletteLink').querySelector('span').textContent='Palette: '+p.name+' by '+p.author;
   $('paletteLink').title='View '+p.name+' on Lospec';
   $('swatchTitle').textContent=p.name+' swatches'+(exact?'':' · Custom colors');
   for(const key of Object.keys(roles)){
@@ -798,7 +819,7 @@ function render(){
   $('score').textContent='Text '+c.text.toFixed(1)+':1   ·   Keys '+c.key.toFixed(1)+':1   ·   Selected '+c.active.toFixed(1)+':1';
   $('score').title='Minimum fill contrast over dark and light scenes. Selected text '+c.selectedText.toFixed(1)+':1.';
   $('fix').hidden=c.ok;
-  note('warning',c.ok?'':'Low contrast in some scenes. Fix restores solid fills and uses palette colors.');
+  note('warning',c.ok?'':'Some words are hard to read.');
   paint();
   renderMotion();
   if(keepFrame!==null && !$('motionPlayer').hidden)inspect(keepFrame);
@@ -888,7 +909,8 @@ function playLabel(){
   const paused=inspection && !inspection.playing;
   const word=inspection?(paused?'Resume':'Pause'):'Play '+clipTitles[clipId].toLowerCase();
   const b=$('playClip');
-  b.querySelector('span').textContent=word;
+  b.querySelector('span').textContent=word;b.setAttribute('aria-label',word);
+  const icon=inspection&&!paused?'pause':'play';if(b.dataset.icon!==icon){b.dataset.icon=icon;const i=b.querySelector('[data-g-icon]');i.dataset.gIcon=icon;i.innerHTML=GRUG.icon(icon)}
   b.title=inspection?(paused?'Continue this preview':'Pause at this frame'):'Play from the start';
   $('finishClip').disabled=!inspection;
 }
@@ -979,13 +1001,13 @@ function motionControls(){
   for(const [value,[,,name]] of Object.entries(eases))ease.append(new Option(name,value));
   for(const [k,v] of Object.entries(toggleTargets))$('clipTarget').append(new Option(v,k));
   for(const [suffix,[label,lo,hi,unit]] of Object.entries(motionLimits)){
-    const row=field('div','range-line'),title=field('label','g-field-label',label);
+    const row=field('div','mk-slide'),title=field('label','',label);
     row.id='row'+suffix;
     const slider=field('input','g-range'),number=field('input','g-input');
     slider.type='range';slider.id='clip'+suffix;title.htmlFor=slider.id;
     number.type='number';number.inputMode='numeric';number.id=slider.id+'Number';
     number.setAttribute('aria-label',label+' in '+(unit==='%'?'percent':'milliseconds'));
-    const box=field('span','measurement');box.append(number,field('span','note',unit));
+    const box=field('span','mk-unit');box.append(number,field('span','',unit));
     const update=(input,commit)=>{
       const k=clipId+suffix;
       let v=input.valueAsNumber;
@@ -1082,7 +1104,7 @@ function renderMotion(){
     motionPreference.matches?'Device setting active. Preview skips effects.':'Player preferences are always respected.';
   $('motionNote').textContent=describe(c);
   $('previewOptions').hidden=off || empty;
-  $('motionPlayer').hidden=$('motion').hidden || off || empty;
+  $('motionPlayer').hidden=off || empty;
   $('scrub').max=c.ms;
   $('scrub').setAttribute('aria-label','Scrub '+clipTitles[id].toLowerCase()+' animation');
   drawCurve(c);
@@ -1148,6 +1170,18 @@ $('copy').addEventListener('click',async()=>{
   }
   if(copied)textFeedback('Copied',{at:$('copy')});
   else note('copyError','Copy the selected text with your browser’s Copy command.');
+});
+$('bagAct').addEventListener('click',()=>toggleBag());
+$('shuffle').addEventListener('click',()=>{
+  const any=MK.any,roll=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const hsl=(h,s,l)=>{const f=n=>{const k=(n+h/30)%12,a=s/100*Math.min(l/100,1-l/100);return Math.round(255*(l/100-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return('#'+f(0)+f(8)+f(4)).toUpperCase()};
+  const h=roll(0,359),h2=(h+any([0,40,150,180,210,320]))%360,light=Math.random()<.35;
+  const look=light?{panel:hsl(h,55,82),slot:hsl(h,70,95),border:hsl(h,45,62),selected:hsl(h2,70,32),text:hsl(h,45,12),key:hsl(h,50,24)}
+    :{panel:hsl(h,38,11),slot:hsl(h,36,21),border:hsl(h,40,42),selected:hsl(h2,88,66),text:'#FFFFFF',key:hsl(h2,85,82)};
+  let next={...style,...look,...layouts[any(Object.keys(layouts))],radius:any([0,4,10,16,24,32]),gap:roll(4,12),stroke:roll(1,4),keys:true,
+    font:any(['FredokaOne','LuckiestGuy','Bangers','BuilderSansBold','DenkOne','Nunito','Oswald','Ubuntu','Sarpanch','TitilliumWeb','JosefinSans','PatrickHand'])};
+  if(!contrast(next).ok)next={...next,text:light?'#000000':'#FFFFFF',key:light?'#000000':'#FFFFFF'};
+  demo.open=true;apply(next);
 });
 $('undo').addEventListener('click',()=>historyStep(undo,redo));
 $('redo').addEventListener('click',()=>historyStep(redo,undo));

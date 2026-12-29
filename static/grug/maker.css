@@ -120,6 +120,27 @@ body.mk:has(.mk-wait:not([hidden])) .mk-scroll{visibility:hidden}
 @media(hover:hover){.mk-tiles .tile:hover .thumb{transform:translateY(-3px)}}
 .mk-tiles .tile:active .thumb{transform:scale(.96)}
 
+/* Fields: colours as circles, a slider with its number, fonts and emoji to pick by sight */
+.mk-stack{display:grid;gap:20px;align-content:start}
+.mk .mk-name{display:block;margin:0 0 10px;font:800 16px/1.15 var(--g-font);letter-spacing:-.025em}
+.mk-dots{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:14px 6px}
+.mk-dots>*{display:grid;justify-items:center;gap:8px;text-align:center;min-width:0}
+.mk-dots label{order:2;margin:0;font:700 12.5px/1.1 var(--g-font);letter-spacing:-.01em;white-space:nowrap}
+.mk-dots .hex{display:none}
+.mk-dots input[type=color]{appearance:none;-webkit-appearance:none;display:block;width:48px;height:48px;border:0;padding:0;background:none;border-radius:50%;cursor:pointer;overflow:hidden;box-shadow:0 0 0 3px var(--g-surface);transition:transform .16s}.mk-dots input:hover{transform:scale(1.08)}
+.mk-dots input::-webkit-color-swatch-wrapper{padding:0}.mk-dots input::-webkit-color-swatch{border:0;border-radius:50%}.mk-dots input::-moz-color-swatch{border:0;border-radius:50%}
+.mk-slide{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.mk-slide>label{font:800 16px/1.15 var(--g-font);letter-spacing:-.025em;margin:0}.mk-slide>input[type=range]{grid-column:1/-1;grid-row:2}
+.mk-slide input[type=number]{width:58px;height:34px;border:0;border-radius:11px;background:var(--g-surface);padding:0 6px;text-align:center;font:750 14px/1 var(--g-font);appearance:textfield;-moz-appearance:textfield}.mk-slide input[type=number]::-webkit-inner-spin-button{appearance:none}
+.mk-unit{display:flex;align-items:center;gap:6px;font:700 14px/1 var(--g-font);color:var(--g-muted)}.mk-unit input{color:var(--g-text)}
+.mk .mk-switch{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--g-surface);border-radius:18px;padding:15px 16px;font:800 16px/1.15 var(--g-font);letter-spacing:-.025em;cursor:pointer}
+.mk-seg.fill{display:flex}.mk-seg.fill button{padding-inline:6px}
+.mk-seg.threes{display:grid;grid-template-columns:repeat(3,1fr)}.mk-seg.threes button{padding-inline:4px}
+.mk-seg.emojis{display:grid;grid-template-columns:repeat(6,1fr);background:none;padding:0;gap:8px;border-radius:14px;max-height:var(--tall,160px);overflow:hidden auto;scrollbar-width:none}.mk-seg.emojis::-webkit-scrollbar{display:none}
+.mk-seg.emojis button{background:var(--g-surface);padding:0;height:48px;border-radius:14px;font-size:22px}.mk-seg.emojis button:first-child{font-size:13px}.mk-seg.emojis button[aria-pressed=true]{background:var(--g-ink)}
+.mk-fonts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mk-fonts button{border:0;border-radius:15px;background:var(--g-surface);height:56px;padding:0 10px;font-size:18px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mk-fonts button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--g-ink)}
+
 /* Dialogs */
 .mk-sheet{border:0;border-radius:var(--r);padding:22px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;scrollbar-width:none;background:var(--g-surface);color:var(--g-text);font:600 15px/1.45 var(--g-font)}
 .mk-sheet::backdrop{background:rgba(31,26,23,.5)}
@@ -148,7 +169,7 @@ body.mk:has(.mk-wait:not([hidden])) .mk-scroll{visibility:hidden}
  .mk-top{top:10px;left:10px;right:10px}.mk-round{width:40px;height:40px}
  .mk-seg button{padding:9px 12px;font-size:13px}
  .mk-acts{gap:15px;padding:10px 10px 14px}.mk-act{width:46px;height:46px}.mk-act.big{width:60px;height:60px}.mk-act.big :is(.g-icon,svg){font-size:29px}.mk-act :is(.g-icon,svg){font-size:21px}.mk-act::after{display:none}
- .mk-tabs{padding:8px 8px 2px;gap:4px}.mk-tabs>button{padding:5px 3px 8px;gap:5px;border-radius:15px;font-size:12px}.mk-tabs .thumb{width:54px;border-radius:11px}
+ .mk-tabs{padding:8px 8px 2px;gap:4px}.mk-tabs>button{padding:5px 3px 8px;gap:5px;border-radius:15px;font-size:12px}.mk-tabs .thumb{width:54px;border-radius:11px}.mk-dots input[type=color]{width:42px;height:42px}
  .mk-tab{padding:5px 3px 8px;gap:5px;border-radius:15px}.mk-tab>button{font-size:12px}.mk-round.word{padding:0 13px}.mk-rail{left:10px;gap:8px;top:46%}.mk-rail button{width:30px;height:30px}
  .mk-scroll{padding:10px 14px 16px}.mk .field+.field{margin-top:16px}
  .mk-sheet{width:100vw;max-width:none;margin:auto 0 0;border-radius:24px 24px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom));max-height:92dvh}
