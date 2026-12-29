@@ -167,7 +167,8 @@ wide card (the Roblox skyboxes, the owner's call). `/roblox-skyboxes/` has its s
 
 **The look of the maker pages** is `static/grug/maker.css` (December 2026, the owner's call: a new tool gets its base built first, then this look).
 `<body class="g-root mk">`, then `.mk-bar`, `.mk-main` with `.mk-stage` and `.mk-panel`, round `.mk-act` buttons, pictured `.tile` choices, `.mk-sheet`
-dialogs: one screen, no page scroll, hardly any words. The comment at its top lists the pieces. First page: `/roblox-custom-chain-maker/`.
+dialogs: one screen, no page scroll, hardly any words. The comment at its top lists the pieces; `maker.js` beside it has the pills and tabs. After a change
+to a maker page or the kit run `python3 src/brand/stamp.py` (it gives the css and js a new `?v=`). First page: `/roblox-custom-chain-maker/`.
 
 **The level editor** (`/level-editor/`, December 2026) is in **Experimental** too. It is built
 elsewhere and copied in: change nothing in that folder but the lines between `<!-- site: … -->` and `<!-- /site -->`, the `.home` rules and
