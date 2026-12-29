@@ -8,6 +8,8 @@ Every page on the site, in one list: [Site directory](https://grugdigital.com/di
 
 ## For game developers and their AI agents
 
+- [Talk to Megan](https://grugdigital.com/asset-studio/#ask): local, rule-based browser assistant for native Grug objects, wearables and Minecraft skins. Ask for a Classic shirt or pants, 3D wearable, illustrated face, a 64×64 / 128×128 Minecraft skin or a coordinated four-skin pack. Previews use the actual catalogs; open the exact design for editing. Catalog file downloads require an active Grug commercial license. No remote language model processes these requests.
+
 - [Avatar Studio for agents](https://grugdigital.com/agents/studio/): a browser app (WebGL) that makes a blocky Roblox
   R6 character: hair, a face, a custom shirt and pants painted with an AI image editor (Gemini / Nano Banana), and a
   rigged `.glb` download. This version has no pickers or sliders: the page shows the three steps and what to do next, and

@@ -1,4 +1,5 @@
 import {createDeck,createSaved} from './swipe-deck.mjs';
+import {readRecipe,firstRecipe} from './catalog-handoff.mjs';
 /* Virtualized, lazy catalog shell. A small rolling window keeps infinite
    generation bounded; assets/rendering/exports come from original engines. */
 export const $ = (s,r=document)=>r.querySelector(s);
@@ -27,10 +28,14 @@ export function orbit(target,draw,initial=-.45){let yaw=initial,drag=null,frame=
 export function mountCatalog(api){
  const grid=$('#gcGrid'),status=$('#gcStatus'),sentinel=$('#gcMore'),search=$('#gcSearch'),seed=$('#gcSeed'),filters=$('#gcFilters');
  const param=new URL(location.href);const mobile=$('#gcMobileFilters'),sidebar=$('.gc-sidebar');mobile.onclick=()=>{const on=!sidebar.hasAttribute('data-mobile-open');sidebar.toggleAttribute('data-mobile-open',on);mobile.setAttribute('aria-expanded',String(on));mobile.textContent=on?'Hide filters':'Filters';schedule()};
+ let handoff=readRecipe(param),firstReset=true;
  let state={...api.defaults,seed:param.searchParams.get('seed')?.slice(0,48)||'grug-2027'};
  for(const group of api.groups)if(group.items.some(([v])=>v===param.searchParams.get(group.key)))state[group.key]=param.searchParams.get(group.key);
- state.q=param.searchParams.get('q')?.slice(0,80)||'';if(seed)seed.value=state.seed;search.value=state.q;
- let view=['browse','saved'].includes(param.searchParams.get('view'))?param.searchParams.get('view'):'discover';
+ state.q=param.searchParams.get('q')?.slice(0,80)||'';
+ if(handoff){for(const group of api.groups)if(group.items.some(([v])=>v===handoff.state[group.key]))state[group.key]=handoff.state[group.key];state.seed=String(handoff.state.seed||state.seed).slice(0,48);state.q=String(handoff.state.q||'').slice(0,80)}
+ if(document.body.dataset.catalog==='skins')state.slim=handoff?.state.slim===true||param.searchParams.get('slim')==='1';
+ if(seed)seed.value=state.seed;search.value=state.q;
+ let view=!handoff&&['browse','saved'].includes(param.searchParams.get('view'))?param.searchParams.get('view'):'discover';
  const saved=createSaved(api.storageKey||'grug.minecraft.saved.v1'),viewbar=document.createElement('div');viewbar.className='gc-viewbar';viewbar.innerHTML='<div class="gc-viewtabs" role="group" aria-label="Catalog view"><button data-view="discover" type="button">Discover</button><button data-view="browse" type="button">Browse All</button><button data-view="saved" type="button">Saved <span>0</span></button></div>';
  const host=document.createElement('div');host.id='gcDeck';grid.before(viewbar,host);
  const updateCount=()=>text(viewbar.querySelector('[data-view=saved] span'),saved.count);
@@ -57,15 +62,15 @@ export function mountCatalog(api){
   }
  }
 
- function updateURL(){const url=new URL(location.href);for(const g of api.groups)url.searchParams.set(g.key,state[g.key]);url.searchParams.set('seed',state.seed);if(view==='discover')url.searchParams.delete('view');else url.searchParams.set('view',view);if(state.q)url.searchParams.set('q',state.q);else url.searchParams.delete('q');history.replaceState(history.state,'',url)}
+ function updateURL(){const url=new URL(location.href);if(!firstReset||!handoff)url.searchParams.delete('recipe');if(document.body.dataset.catalog==='skins'){if(state.slim)url.searchParams.set('slim','1');else url.searchParams.delete('slim')}for(const g of api.groups)url.searchParams.set(g.key,state[g.key]);url.searchParams.set('seed',state.seed);if(view==='discover')url.searchParams.delete('view');else url.searchParams.set('view',view);if(state.q)url.searchParams.set('q',state.q);else url.searchParams.delete('q');history.replaceState(history.state,'',url)}
  function reset(){
   life++;deck.stop();for(const c of items.values())lazy.unobserve(c);items.clear();pending.clear();visible.clear();grid.replaceChildren();grid.style.paddingBlock='0';total=36;drawn.clear();lastStart=lastEnd=-1;exhausted=false;status.textContent='';
   // Saved rows carry their original resolution and recipe, never the currently selected filter seed.
   const savedRows=view==='saved'?saved.rows().filter(r=>!state.q||r.title.toLowerCase().includes(state.q.toLowerCase())||(r.terms||'').includes(state.q.toLowerCase())):null;
   series=view==='saved'?Promise.resolve({length:savedRows.length,item:i=>savedRows[i]||null}):null;
-  controls();label();updateCount();updateURL();for(const b of viewbar.querySelectorAll('button'))b.setAttribute('aria-pressed',String(view===b.dataset.view));
+  controls();label();updateCount();updateURL();const initial=firstReset?handoff:null;firstReset=false;handoff=null;for(const b of viewbar.querySelectorAll('button'))b.setAttribute('aria-pressed',String(view===b.dataset.view));
   grid.hidden=view==='discover';sentinel.parentElement.hidden=view==='discover'||view==='saved';host.hidden=view!=='discover';document.body.dataset.catalogView=view;
-  if(view==='discover'){const ticket=life;series=Promise.resolve(api.series({...state}));if(pumping){setTimeout(function start(){if(ticket!==life)return;if(pumping){setTimeout(start,25);return}deck.start(state,series)},25)}else deck.start(state,series);return}
+  if(view==='discover'){const ticket=life;series=Promise.resolve(firstRecipe(api.series({...state}),initial));if(pumping){setTimeout(function start(){if(ticket!==life)return;if(pumping){setTimeout(start,25);return}deck.start(state,series)},25)}else deck.start(state,series);return}
   if(view==='saved'){total=savedRows.length;exhausted=true;if(!total){grid.innerHTML='<div class="gc-empty">No saved designs. Like a design in Discover to save it here.</div>';return}}
   else series=Promise.resolve(api.series({...state}));
   if(window.scrollY>grid.getBoundingClientRect().top+window.scrollY-180)window.scrollTo({top:0});layout()

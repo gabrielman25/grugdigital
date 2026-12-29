@@ -1,0 +1,16 @@
+/* The native canonical catalog dialog is outside Studio's shadow root.
+   Scope presentation to the existing .gc-license dialog on this page. */
+dialog.gc-dialog:has(.gc-license){box-sizing:border-box;width:min(520px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 26px);overflow:auto;padding:0;border:2px solid #1f1a17;border-radius:16px;color:#1f1a17;background:#fffbf3;font:15px/1.45 system-ui,sans-serif;box-shadow:0 4px 0 #1f1a1720}
+dialog.gc-dialog:has(.gc-license)::backdrop{background:#17171aa6}
+dialog.gc-dialog:has(.gc-license) .gc-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border-bottom:1px solid #1f1a1733}
+dialog.gc-dialog:has(.gc-license) h2{font-size:18px;line-height:1.2;margin:0}
+dialog.gc-dialog:has(.gc-license) .gc-close{width:36px;height:36px;flex:none;border:1px solid #1f1a1740;border-radius:50%;font-size:22px;color:inherit;background:none;cursor:pointer}
+dialog.gc-dialog:has(.gc-license) .gc-license{padding:16px}
+dialog.gc-dialog:has(.gc-license) .gc-license p{margin:0 0 14px}
+dialog.gc-dialog:has(.gc-license) form{display:flex;gap:8px;flex-wrap:wrap}
+dialog.gc-dialog:has(.gc-license) form[hidden]{display:none}
+dialog.gc-dialog:has(.gc-license) input{flex:1 1 190px;min-width:0;border:1px solid #1f1a1770;border-radius:9px;padding:10px;font:inherit;background:white;color:#1f1a17}
+dialog.gc-dialog:has(.gc-license) .g-btn{background:#9be338;color:#1f1a17;border:1px solid #78b823;border-radius:999px;padding:10px 16px;font:700 15px/1.2 system-ui,sans-serif;cursor:pointer}
+dialog.gc-dialog:has(.gc-license) .gc-feedback{margin:10px 0;color:#325000;min-height:0;font-size:13px}
+dialog.gc-dialog:has(.gc-license) .gc-feedback:empty{display:none}
+dialog.gc-dialog:has(.gc-license) a{color:#365e0a;text-decoration:underline}

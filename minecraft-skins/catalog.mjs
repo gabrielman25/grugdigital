@@ -29,7 +29,7 @@ async function packDownload(row,size=64,slim=false){
 }
 const sizeOf=s=>String(s?.size)==='128'?128:64;
 async function skinDownload(o,size,slim,name){if(!await requireCatalogLicense())return;const blob=await exact(o,size,slim);if(!await requireCatalogLicense())return;saveBlob(blob,name)}
-async function download(row,state){const n=sizeOf(state);if(row.pack)return packDownload(row,n);return skinDownload(row.o,n,false,'grug-'+safe(row.title)+'-'+row.seed+'-'+n+'.png')}
+async function download(row,state){const n=sizeOf(state),slim=!!state?.slim;if(row.pack)return packDownload(row,n,slim);return skinDownload(row.o,n,slim,'grug-'+safe(row.title)+'-'+row.seed+'-'+n+(slim?'-slim':'')+'.png')}
 async function detail(row,state){
  if(row.pack)return detailPack(row,state);
  const {d,body}=dialog(row.title);body.innerHTML='<div class="gc-view"><canvas width="360" height="360"></canvas><small>Drag to rotate · Arrow keys</small></div><section class="gc-info"><p></p><div class="gc-fields"></div><canvas class="gc-atlas" width="64" height="64" aria-label="Exact Minecraft PNG template"></canvas><div class="gc-detail-actions"><button class="g-btn" data-head>Random head</button><button class="g-btn g-btn--primary" data-download>Download PNG</button></div></section>';
@@ -65,9 +65,10 @@ async function detailPack(row,state){
  sz.onchange=arms.onchange=showPack;showPack();d.addEventListener('close',()=>version++,{once:true});
  const b=$('[data-zip]',body);b.onclick=async()=>{b.disabled=true;try{await packDownload(row,Number(sz.value),arms.value==='slim')}finally{b.disabled=false}};
 }
-mountCatalog({name:'Minecraft skins',defaults:{mode:'all',style:'all',size:'64'},groups:[
+export const skinAPI={name:'Minecraft skins',defaults:{mode:'all',style:'all',size:'64'},groups:[
  {key:'size',name:'Skin resolution',toolbar:'#gcResolution',items:[['64','X8'],['128','X16']]},
  {key:'mode',name:'Marketplace',items:[['all','All skins & packs'],['singles','Individual skins'],['packs','Skin packs']]},
  {key:'style',name:'Collections',items:[['all','All collections'],['street','Streetwear','#f986a9'],['medieval','Fantasy','#b18bee'],['military','Military','#91ab79']]}
- ],series,preview:(row,state)=>ask({action:'preview',row,size:sizeOf(state)}),detail,download,buttonLabel:row=>row.pack?'Download ZIP':'Download PNG'});
+ ],series,preview:(row,state)=>ask({action:'preview',row,size:sizeOf(state),slim:!!state?.slim}),detail,download,buttonLabel:row=>row.pack?'Download ZIP':'Download PNG'};
+if(document.body.dataset.catalog==='skins'&&document.querySelector('#gcGrid'))mountCatalog(skinAPI);
 addEventListener('pagehide',()=>worker?.terminate());
