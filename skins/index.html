@@ -378,6 +378,7 @@ body[data-step=look]:not(.busy) #hero,body[data-step=get] #hero{pointer-events:a
 @media (prefers-reduced-motion:reduce){.strip,.part,.stage,.more,.bar .g-btn{transition:none!important}#hero.is-av #av,#hero.pop #skin,.arms button *,.ask input.bad{animation:none!important}#hero.glide,.scr{transition-duration:.01s!important}.go,.try button,.ask button{transition:none}}
 </style>
 <link rel="stylesheet" href="/skins/kit/catalog.css">
+<link rel="stylesheet" href="/skins/outfit-carousel.css">
 </head>
 <body class="g-root" data-step="start">
 <div id="land" aria-hidden="true"></div>
@@ -550,7 +551,7 @@ function engine(){
     f.onload=function(){var w=f.contentWindow;if(!w.grugRtm)return no(new Error('engine'));Promise.resolve(w.grugRtmReady).then(function(){ok(w);});};f.onerror=no;B.appendChild(f);});
   return eng;
 }
-function convert(d){var p=queue.then(engine).then(function(w){return w.grugRtm({items:d.items||[],body:d.body||null});});queue=p.catch(function(){});return p;}
+function convert(d,withOutfits){var p=queue.then(engine).then(function(w){return w.grugRtm({items:d.items||[],body:d.body||null},withOutfits);});queue=p.catch(function(){});return p;}
 function loadImg(src){return new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i);};i.onerror=no;i.src=src;});}
 /* a player: the avatar picture first (it shows while the skin is being made), then the skin */
 function ask(q){
@@ -558,11 +559,17 @@ function ask(q){
   var c=new AbortController(),t=setTimeout(function(){c.abort();},20000);   // no answer at all: say so, and don't ask twice
   return fetch(API+'?user='+encodeURIComponent(q),{signal:c.signal}).then(function(r){return r.json();}).catch(function(){return{error:c.signal.aborted?'slow':'roblox'};}).then(function(d){clearTimeout(t);return d;});
 }
-function player(q){
+function player(q,withOutfits){
+  if(withOutfits)loadOutfits();
   return ask(q).then(function(d){return d.error==='roblox'?wait(1200).then(function(){return ask(q);}):d;}).then(function(d){   // busy: once more
     if(d.error)throw Object.assign(new Error(d.error),{say:d.error==='notfound'?'Player not found':d.error==='name'?'Check the name':'Roblox is busy'});
     var pic=fetch(d.user.avatar||d.user.headshot,{mode:'cors',credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){var u=URL.createObjectURL(b);return loadImg(u).then(function(i){return trim(i);});}).catch(function(){return null;});
-    var out=convert(d).then(function(o){return sheets(o).then(function(b){return{base:b,clothes:o.clothes,tone:function(color){var p=queue.then(function(){return o.tone(color);}).then(sheets);queue=p.catch(function(){});return p;}};});});
+    var out=convert(d,withOutfits).then(function(o){return sheets(o).then(function(b){
+      function rawTone(color){var p=queue.then(function(){return o.tone(color);});queue=p.catch(function(){});return p;}
+      var result={base:b,clothes:o.clothes,tone:function(color){return rawTone(color).then(sheets);}};
+      if(withOutfits&&o.capture){result.captureRaw=o;result.rawTone=rawTone;}
+      return result;
+    });});
     out.catch(function(){});
     return{name:d.user.name,id:d.user.id,face:d.user.avatar||d.user.headshot||'',near:d.user.headshot||'',pic:pic,out:out};
   });
@@ -593,7 +600,7 @@ var HEADS=Promise.all([import(HERE+'heads/heads.js'),import('/skins/kit/catalog.
 }).catch(function(e){console.error(e);});   // without it the page is the live one: a plain head
 // what is worn: the converter's skin with the head on it. .skin: the exact pixels, for the file
 function skinNow(r){
-  var c=now.base[r||res][arms];if(!KIT||!now.head)return c;
+  var c=(now.reportingOriginal||now.base)[r||res][arms];if(!KIT||!now.head)return c;
   var s=KIT.put(c,arms==='slim',now.head),o=cnv(s.size,s.size);o.getContext('2d').putImageData(new ImageData(s.rgba,s.size,s.size),0,0);o.skin=s;return o;
 }
 // the panel changed the head. Another skin tone: the hands and all other bare skin follow, the clothes stay
@@ -731,6 +738,39 @@ function magic(mine){
     });
   });
 }
+/* Username-only optional outfit carousel, kept apart from the existing catalog and extension flows. */
+var OUTFIT=null,OUTFIT_LOAD=null;
+function loadOutfits(){return OUTFIT_LOAD||(OUTFIT_LOAD=import('/skins/outfit-carousel.mjs').catch(function(){OUTFIT_LOAD=null;return null;}));}
+function cancelOutfits(){if(OUTFIT)OUTFIT.cancel();}
+async function tryOutfits(prepared,mine){
+  if(!prepared.captureRaw||mine!==run)return;
+  var current=now;
+  try{
+    var M=await Promise.race([loadOutfits(),wait(6500).then(function(){return null;})]);if(!M||mine!==run||now!==current)return;OUTFIT=M;
+    var capture=await Promise.race([M.readCapture(prepared.captureRaw,prepared.base),wait(1200).then(function(){return null;})]);if(mine!==run||now!==current)return;
+    // This WebGL canvas is hidden under the carousel. Do not queue frames for it while choosing.
+    var held=view&&(!view.renderPaused||more.on)?view:null;
+    if(held)held.renderPaused=true;
+    try{
+      var chosen=await M.show({capture:capture,base:prepared.base,arms:arms,size:res,onRes:setRes,
+        put:function(c,thin){return KIT&&current.head?KIT.put(c,thin,current.head):null;},
+        stillCurrent:function(){return mine===run&&now===current&&B.dataset.step==='look'&&part==='skin';},
+        back:home});
+    }finally{
+      if(held&&held===view&&!more.on&&part==='skin'&&!$('outfit-carousel'))held.renderPaused=false;
+    }
+    if(mine!==run||now!==current||!chosen||!chosen.generated)return;
+    var next=M.selectedBase(capture,chosen);if(!next)return;
+    current.originalBase=prepared.base;current.base=next;
+    current.tone=function(color){
+      return prepared.rawTone(color).then(function(raw){return sheets(raw).then(async function(b){
+        var c=await M.readCapture(raw,b);if(!c)throw new Error('Outfit tone unavailable');
+        var selected=M.selectedBase(c,chosen);if(!selected)throw new Error('Outfit tone unavailable');return selected;
+      });});
+    };
+    if(edit&&current.head)edit.start(current.base,current.head);
+  }catch(e){if(mine===run&&now===current){cancelOutfits();current.base=prepared.base;current.tone=prepared.tone;current.originalBase=null;if(edit&&current.head)edit.start(current.base,current.head);console.warn('Optional outfit choices unavailable');}}
+}
 /* one player on the stage: the picture, then the magic. mine: this run (a newer one stops it) */
 function perform(p,mine){
   return p.pic.then(function(pic){
@@ -741,7 +781,7 @@ function perform(p,mine){
       return Promise.all([p.out,wait(pic?1000:0),HEADS]);}).then(function(r){
         if(mine!==run||!r)return;now.base=r[0].base;now.clothes=r[0].clothes;now.tone=r[0].tone;
         if(KIT)try{now.head=r[0].head||KIT.match(now.base[128]['default']);now.own=now.on=now.head.skin;if(B.dataset.step==='look')edit.start(now.base,now.head);}catch(e){console.error(e);now.head=null;}
-        return magic(mine);});
+        return tryOutfits(r[0],mine).then(function(){if(mine===run)return magic(mine);});});
   });
 }
 
@@ -771,9 +811,9 @@ else fetch(API+'?thumbs='+EX.join(',')).then(function(r){return r.json();}).then
 
 /* ---------- a name → the big moment ---------- */
 function make(p){
-  var mine=++run;setRes(128);if(document.activeElement)document.activeElement.blur();
+  cancelOutfits();var mine=++run;setRes(128);if(document.activeElement)document.activeElement.blur();
   $('bare').hidden=true;hero.classList.remove('is-skin','is-av','magic');B.classList.add('busy');step('look');hero.classList.add('magic');
-  p.then(function(q){return perform(q,mine);}).then(function(){if(mine!==run)return;B.classList.remove('busy');$('bare').hidden=!!now.clothes;made();now.yours=1;$('got').classList.remove('done');avatar=now;keep();},function(e){
+  p.then(function(q){return perform(q,mine);}).then(function(){if(mine!==run)return;B.classList.remove('busy');$('bare').hidden=!!now.clothes;var originalReport=now.originalBase;try{if(originalReport)now.reportingOriginal=originalReport;made();}finally{delete now.reportingOriginal;}now.yours=1;$('got').classList.remove('done');avatar=now;keep();},function(e){
     if(mine!==run)return;console.error(e);B.classList.remove('busy');hero.classList.remove('magic');home();if(!e.quiet)bad($('ask').u,e.say||'Roblox is busy');});
 }
 /* a skin the visitor asked for: counted in the visit note (the turns the examples take by themselves aren't), and, for a username, sent to the
@@ -788,9 +828,9 @@ function made(){
     return fetch('/api/hello',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({made:{user:name,id:String(id||''),res:64,avatar:face,from:'user'},skin:png}),keepalive:true});}).catch(function(){});
 }
 window.GrugSkins={make:make,trim:trim,rest:rest,put:function(c,h){return KIT.put(c,arms==='slim',h);},arms:function(){return arms;}};   // for the feed of freshly generated skins (feed/feed.js), at the bottom left
-function home(){B.classList.remove('busy');step('start');demo();if(!TOUCH&&!GrugSurvey.on&&!more.on&&part==='skin')$('ask').u.focus({preventScroll:true});}
+function home(){cancelOutfits();B.classList.remove('busy');step('start');demo();if(!TOUCH&&!GrugSurvey.on&&!more.on&&part==='skin')$('ask').u.focus({preventScroll:true});}
 var CATALOG=/roblox\.com\/(?:[a-z-]+\/)?(?:catalog|library)\/\d+/i;   // a piece of clothing, not a player: the page before this one does those
-$('ask').onsubmit=function(e){e.preventDefault();var q=this.u.value.trim();if(!q||this.u.readOnly)return;if(CATALOG.test(q))location.assign('/skins/classic/?u='+encodeURIComponent(q));else make(player(q));};
+$('ask').onsubmit=function(e){e.preventDefault();var q=this.u.value.trim();if(!q||this.u.readOnly)return;if(CATALOG.test(q))location.assign('/skins/classic/?u='+encodeURIComponent(q));else make(player(q,true));};
 // the pill: stretches out thin towards the other side, squashes tall against the wall, wobbles, rests
 function slide(right){
   var i=document.querySelector('.arms .pill i');if(CALM||!i.animate)return;i.getAnimations().forEach(function(a){if(!a.transitionProperty)a.cancel();});
@@ -866,7 +906,7 @@ function more(on,now){
   if(!now)$(on?'back':'open').focus({preventScroll:true});
 }
 var land=function(){return window.GrugLand||{go:function(){},rest:function(){}};};   // it comes late, or never
-function rest(y){land().rest(y);if(view)view.renderPaused=y;}
+function rest(y){land().rest(y);if(view)view.renderPaused=y||!!$('outfit-carousel');}
 $('open').onclick=function(){history.pushState({at:AT.indexOf(B.dataset.step),more:true},'');more(true);};
 $('back').onclick=function(){history.back();setTimeout(function(){if(more.on){history.replaceState({at:AT.indexOf(B.dataset.step)},'');more(false);}},500);};   // nothing to go back to: just up
 
@@ -911,7 +951,7 @@ function go(p){
   show(p);
 }
 function show(p,quick){
-  if(p===part)return;var to=PARTS.indexOf(p),side=to>PARTS.indexOf(part)?-1:1,D=document.querySelector('.deck'),S=$('strip'),was=part,here;if(was!=='skin'&&window.GrugKit)GrugKit.leave(was);part=p;B.dataset.part=p;pick('step',STEP[p]);clearTimeout(show.t);if(view&&p==='skin')view.renderPaused=false;
+  if(p===part)return;if(p!=='skin')cancelOutfits();var to=PARTS.indexOf(p),side=to>PARTS.indexOf(part)?-1:1,D=document.querySelector('.deck'),S=$('strip'),was=part,here;if(was!=='skin'&&window.GrugKit)GrugKit.leave(was);part=p;B.dataset.part=p;pick('step',STEP[p]);clearTimeout(show.t);if(view&&p==='skin')view.renderPaused=false;
   if(!quick)land().go(was,p,p==='skin'?null:new Promise(function(ok,no){here=[ok,no];}),-side);   // the character stays where it stands and the land is seen from the new place; the panels swipe
   if(more.on)more(false,true);if(quick)D.classList.add('now');S.classList.add('sw');S.inert=p!=='skin';B.classList.toggle('is-off',p!=='skin');
   PARTS.slice(1).forEach(function(n){var x=$('p-'+n);x.inert=n!==p;x.classList.toggle('is-on',n===p);x.classList.toggle('is-past',PARTS.indexOf(n)<to);});
@@ -927,7 +967,7 @@ $('go').addEventListener('click',function(e){
 place(false);
 var u=(new URLSearchParams(location.search).get('u')||'').trim().slice(0,200),O=history.state||{},there=!u&&!!O.more,   // there: back from a page they opened down there
     first=new URLSearchParams(location.search).get('step'),begun=false;first=PARTS.filter(function(p){return p!=='skin'&&STEP[p]===first;})[0];
-function begin(){if(begun)return;begun=true;if(u){$('ask').u.value=u;make(player(u));}else if(window.GrugMade)back(GrugMade);else home();}
+function begin(){if(begun)return;begun=true;if(u){$('ask').u.value=u;make(player(u,true));}else if(window.GrugMade)back(GrugMade);else home();}
 // a skin made with the Chrome extension, opened here from it: straight to the catalog, as it was. One that can't be read: just the converter
 function back(m){
   var seen=function(){setTimeout(function(){document.documentElement.classList.remove('is-back');},400);};
