@@ -78,7 +78,11 @@ export async function onRequest(ctx) {
   // note at /build/. build/core.js stays: the Grug Studio game uses it.
   if (path.startsWith('/build/') && path !== '/build/' && path !== '/build/index.html' && path !== '/build/core.js') return Response.redirect(url.origin + '/build/', 302);
 
-  const res = await next();
+  // Pages retains deleted files for one week. Use a fresh internal lookup for
+  // the retired path without redirecting visitors or blocking a future replacement.
+  const lookup = path.startsWith('/house-studio/') ? new URL(url) : null;
+  if (lookup) lookup.searchParams.set('_grug_release', '3f134e2');
+  const res = lookup ? await next(new Request(lookup, request)) : await next();
   if (res.status !== 404) return request.method === 'GET' && !DIR.test(path) ? withDirLink(res) : res;
   return fromLegacy(ctx, legacy, path, url, res);
 }
