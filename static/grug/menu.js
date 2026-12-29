@@ -90,6 +90,7 @@
       ['Roblox Lanyard Maker', '/roblox-custom-lanyard-maker/', '/roblox-custom-lanyard-maker/menu-preview.webp'],
       ['Roblox Screen Transition & Teleporter Maker', '/roblox-screen-transition-maker/', '/roblox-screen-transition-maker/menu-preview.webp'],
       ['Roblox Car Maker', '/roblox-car-maker/', '/roblox-car-maker/menu-preview.webp'],
+      ['Grug Home Studio · WIP', '/house-studio/', '/house-studio/menu-preview.webp'],
       ['Grug Glass Kit', '/grug-glass-kit/', '/grug-glass-kit/menu-preview.webp']
     ]) },
     { name: 'Legacy', icon: 'clock', accent: 'ink', links: [
