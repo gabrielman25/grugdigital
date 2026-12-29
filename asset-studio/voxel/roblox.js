@@ -52,11 +52,20 @@ function properties(collision, robloxMode = false) {
     '</bool>' +
     physics +
     '<token name="shape">1</token>' +
-    '<token name="Material">272</token>' +
+    // Roblox Enum.Material.Plaster = 2310. Preserve the existing
+    // smooth baseplate, invisible physics boxes and standalone converter.
+    '<token name="Material">' + (robloxMode && !collision ? 2310 : 272) + '</token>' +
     faces
   );
 }
-function part(id, name, common, { rgb, alpha }, size, center) {
+function part(id, name, common, { rgb, alpha, robloxMaterial }, size, center) {
+  // Source mesh material IDs index textures. Only an explicit Roblox enum
+  // overrides this default. Preserve translucent layers and exact opacity.
+  if (common.includes('name="Material">2310<')) {
+    const material = Number.isInteger(robloxMaterial) && robloxMaterial > 0 && robloxMaterial < 65536
+      ? robloxMaterial : alpha < 255 ? 272 : 2310;
+    if (material !== 2310) common = common.replace('name="Material">2310<', 'name="Material">' + material + '<');
+  }
   return (
     '<Item class="Part" referent="RBX' +
     id +

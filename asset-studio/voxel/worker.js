@@ -46,6 +46,11 @@ self.onmessage = ({ data }) => {
     return;
   }
   try {
+    if (action === 'cardFile') {
+      if (!data.result?.density || !settings?.readme) throw Error('Open the item to download.');
+      self.postMessage({ file: modelFile(data.result,settings) });
+      return;
+    }
     if (action === 'save' || action === 'stage') {
       if (!result) throw Error('Refresh the preview before exporting.');
       self.postMessage({

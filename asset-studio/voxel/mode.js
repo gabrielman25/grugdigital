@@ -1,3 +1,4 @@
+export { mountRoblox } from './startup.js';
 import { collisionMode, collisionLabel } from './collision.js';
 import { checkout } from './cart.js';
 import { welcome, shouldGuide } from './guide.js';
@@ -365,6 +366,8 @@ export function activate(app, tools, goStandard, remember) {
         previewData: grid.previewData,
         voxels: grid.voxels,
         snapshot: grid.snapshot,
+        grant: grid.grant,
+        show,
         keepPose: initial === app.cur,
       });
     }

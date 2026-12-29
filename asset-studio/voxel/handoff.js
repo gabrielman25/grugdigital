@@ -1,22 +1,18 @@
-// Experimental Chrome/Edge file handoff. This does not open Studio or
-// assume the receiving OS/app accepts virtual files. No path, clipboard,
-// third-party URL or script payload is produced here.
-const safe = /^[-A-Za-z0-9]{1,128}\.rbxmx$/;
-const grace = 120000;
-export function studioDrag(stage, download, current) {
+import { dragFile } from './desktop.js';
+export function studioDrag(stage, download, current, grant) {
   const handle = document.createElement('button');
   handle.className = 'mx-drag';
   handle.type = 'button';
   handle.hidden = true;
   handle.draggable = false;
   handle.title =
-    'Experimental on Windows Chrome and Edge. Drag to Roblox Studio, or click to download the file.';
+    'Drag to your Windows desktop or click to download. Import the file separately into Studio.';
   handle.setAttribute(
     'aria-label',
-    'Drag into Studio, experimental. Click or press Enter to download the same model.'
+    'Drag to desktop. Click or press Enter to download the same model.'
   );
   handle.innerHTML =
-    '<canvas width="152" height="152" aria-hidden="true"></canvas><span>Drag into Studio<small>Experimental</small></span>';
+    '<canvas width="152" height="152" aria-hidden="true"></canvas><span>Drag to desktop<small>.rbxmx</small></span>';
   const art = handle.querySelector('canvas');
   stage.append(handle);
   let active,
@@ -30,39 +26,15 @@ export function studioDrag(stage, download, current) {
   handle.onclick = () => {
     if (active && current(active.key)) download.click();
   };
-  handle.ondragstart = (e) => {
-    e.stopPropagation();
-    const bundle = active;
-    if (!bundle || !current(bundle.key) || !e.dataTransfer || !safe.test(bundle.name)) {
-      e.preventDefault();
-      return;
-    }
-    const url = URL.createObjectURL(bundle.file);
-    try {
-      e.dataTransfer.effectAllowed = 'copy';
-      e.dataTransfer.setData('DownloadURL', 'application/octet-stream:' + bundle.name + ':' + url);
-    } catch {
-      URL.revokeObjectURL(url);
-      e.preventDefault();
-      return;
-    }
-    // The receiving application can read the stream after dragend. Give
-    // its copy time to finish even when the selection has since changed.
-    handle.addEventListener(
-      'dragend',
-      () => {
-        setTimeout(() => URL.revokeObjectURL(url), grace);
-      },
-      { once: true }
-    );
-  };
+  handle.onpointerenter = handle.onpointerdown = handle.onfocus = () => grant.verify();
+  handle.ondragstart = (e) => dragFile(e, active && current(active.key) ? active : null);
   return {
     clear,
     get(key) {
       return active?.key === key && current(key) ? active : null;
     },
     ready(key, file, name, image) {
-      if (!current(key) || !safe.test(name) || !(file instanceof Blob) || !file.size) return;
+      if (!current(key) || !(file instanceof Blob) || !file.size) return;
       const ctx = art.getContext('2d');
       ctx.clearRect(0, 0, art.width, art.height);
       ctx.imageSmoothingEnabled = true;

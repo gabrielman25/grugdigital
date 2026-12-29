@@ -1050,3 +1050,142 @@
   .mx-on .mx-reference:has(~.mx-drag:not([hidden])){max-width:none}
   .mx-on .view:has(.moves:not([hidden])) .mx-drag{bottom:58px}
 }
+
+/* Native add and collection controls remain in the same sticky action row. */
+.mx-on main.fit .mx-acts .mx-buttons .keep {
+  display:flex;align-items:center;justify-content:center;
+  width:48px;min-width:48px;height:48px;border-radius:50%;margin:0;padding:0;
+  background:var(--card);color:var(--text);box-shadow:inset 0 0 0 1.5px var(--line);flex:none;
+}
+.mx-on main.fit .mx-acts .mx-buttons .keep span {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+}
+.mx-on main.fit .mx-acts .mx-buttons .keep .ic {width:19px;height:19px}
+.mx-on main.fit .mx-acts .mx-buttons .keep[aria-pressed=true]{background:var(--lime);color:var(--ink)}
+.mx-on main.fit .mx-acts .mx-buttons .btn[data-act=add]{flex:1 0 72px}
+.mx-on main.fit .mx-acts .mx-buttons .btn:not([data-act=add]){flex:2 1 136px}
+.mx-on .mx-palette {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:18px;
+  padding:4px 10px;background:var(--card);color:var(--text);box-shadow:inset 0 0 0 1px var(--line);
+  font:650 14px/1 'Grug Studio Sans',sans-serif;min-height:34px;flex:none
+}
+.mx-on .mx-palette span{display:flex;border-radius:4px;overflow:hidden;outline:1px solid #1f28371c}
+.mx-on .mx-palette span:empty{display:none}
+.mx-on .mx-palette i{width:6px;height:16px}
+.mx-on .mx-palette:disabled{opacity:.48}
+.mx-on .mx-palette:enabled:hover{outline:2px solid var(--lime)}
+.mx-on .mx-palette-dialog {
+  width:min(512px,calc(100% - 24px));max-width:calc(100% - 24px);padding:20px;
+  max-height:calc(100dvh - 28px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+}
+.mx-palette-dialog :is(button,input,select):not(.mx-close,.mx-link,.btn){
+  display:flex;align-items:center;justify-content:center;font:600 14px/1.1 'Grug Studio Sans',sans-serif;
+  border:1px solid var(--line);border-radius:8px;min-height:36px;background:var(--card);color:var(--text);padding:7px 10px;min-width:0
+}
+.mx-palette-dialog :is([hidden],.mp-feedback[hidden]){display:none!important}
+.mx-palette-dialog :is(button,select,input[type=color]):enabled{cursor:pointer}
+.mx-palette-dialog button:disabled{opacity:.45}
+.mx-palette-dialog .mp-current{display:flex;align-items:center;gap:16px;margin:8px 0 14px}
+.mx-palette-dialog .mp-current strong{font-size:18px}
+.mx-palette-dialog .mp-current canvas{position:static;flex-shrink:0;display:block;width:96px;height:96px;background:#e9ebee;border-radius:12px;flex:none}
+.mx-palette-dialog .mp-current .mp-caption{font-size:14px;margin:3px 0;color:var(--mut)}
+.mx-palette-dialog .mp-current .mx-link{font-size:14px;min-height:29px}
+.mx-palette-dialog .mp-swatches{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:4px 3px 12px}
+.mx-palette-dialog .mp-swatches button:not(.btn,.mx-close,.mx-link){height:38px;min-height:26px;border:none;box-shadow:inset 0 0 0 1px #18203025;border-radius:7px;padding:0}
+.mx-palette-dialog .mp-swatches button[aria-pressed=true]{outline:2px solid var(--text);outline-offset:2px}
+.mx-palette-dialog :is(.mp-edit,.mp-save,.mp-library,.mp-actions){display:flex;align-items:center;gap:8px;margin:10px 0}
+.mx-palette-dialog .mp-edit input[type=color]{width:45px;height:38px;flex:none;padding:1px 3px}
+.mx-palette-dialog .mp-edit input.mp-hex{font:600 15px/1 monospace;min-width:65px;width:95px;flex:1;text-transform:uppercase}
+.mx-palette-dialog .mp-edit .mp-hex[aria-invalid=true]{outline:2px solid #e83f4c}
+.mx-palette-dialog .mp-edit button:is(.mp-add,.mp-sub){font-size:21px;min-width:36px;padding:0}
+.mx-palette-dialog .mp-library select,.mx-palette-dialog .mp-save input{flex:1}
+.mx-palette-dialog .mp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.mx-palette-dialog .mp-grid>div{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.mx-palette-dialog .mp-grid button:not(.btn,.mx-close,.mx-link){width:100%;display:block;text-align:left;line-height:1.2;padding:8px 9px;border-radius:9px}
+.mx-palette-dialog .mp-grid button[aria-pressed=true]{outline:2px solid var(--deep);outline-offset:-2px}
+.mx-palette-dialog .mp-grid button:hover{box-shadow:0 0 0 2px var(--lime)}
+.mx-palette-dialog .mp-grid span{margin-top:6px;display:flex;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px #15243814}
+.mx-palette-dialog .mp-grid i{flex:1;height:19px}
+.mx-palette-dialog .mp-grid a{font-size:12px;line-height:1.25;margin-top:4px;padding:0 3px;color:var(--mut);overflow-wrap:anywhere}
+.mx-palette-dialog .mp-grid a:hover{text-decoration:underline}
+.mx-palette-dialog h3{font-size:17px;margin:14px 0 8px}
+.mx-palette-dialog p:is(.mp-tip,.mp-feedback){font-size:14px;line-height:1.3;margin:10px 0 4px;color:var(--mut)}
+.mx-palette-dialog .mp-actions{margin-bottom:0;position:sticky;bottom:-20px;background:var(--card);padding:10px 0 14px}
+.mx-palette-dialog .mp-actions .btn{min-height:42px;flex:1;justify-content:center;min-width:0;padding:0 10px;font-size:15px}
+.mx-palette-dialog .mp-actions .mp-cancel{flex:.6}
+@container (max-width:760px){
+  .mx-on main.fit .mx-acts .mx-buttons{gap:7px}
+  .mx-on main.fit .mx-acts .mx-buttons .btn{padding-inline:8px;font-size:15px}
+  .mx-on main.fit .mx-acts .mx-buttons .keep{width:44px;height:44px;min-width:44px}
+  .mx-on main.fit .mx-acts .mx-buttons .btn[data-act=add]{flex:1 0 64px}
+}
+@container (max-width:405px){
+  .mx-on .mx-palette{font-size:13px;padding:4px 9px;min-height:32px}
+  .mx-on main.fit .mx-acts .mx-buttons{gap:5px}
+  .mx-on main.fit .mx-acts .mx-buttons .btn{padding-inline:5px;font-size:13px;gap:4px}
+  .mx-on main.fit .mx-acts .mx-buttons .btn[data-act=add]{min-width:54px;padding-inline:5px;flex-basis:55px}
+  .mx-on main.fit .mx-acts .mx-buttons .keep{width:40px;height:40px;min-width:40px}
+  .mx-on .mx-palette-dialog{padding:13px;width:calc(100% - 12px);max-width:calc(100% - 12px)}
+  .mx-on .mx-palette-dialog .mp-actions{bottom:-13px}
+  .mx-palette-dialog .mp-edit{gap:5px}
+  .mx-palette-dialog .mp-edit input[type=color]{width:34px}
+  .mx-palette-dialog .mp-edit input.mp-hex{font-size:14px;padding:4px 5px}
+  .mx-palette-dialog .mp-edit button.mp-store{padding:5px 7px}
+  .mx-palette-dialog .mp-grid{gap:8px}
+  .mx-palette-dialog .mp-grid button:not(.btn,.mx-close,.mx-link){font-size:13px;padding-inline:6px}
+  .mx-palette-dialog .mp-swatches{gap:5px}
+  .mx-palette-dialog .mp-swatches button:not(.btn,.mx-close,.mx-link){height:32px}
+  .mx-palette-dialog .mp-current canvas{width:74px;height:74px}
+  .mx-palette-dialog .mp-grid i{height:14px}
+}
+
+.mx-palette-dialog .mp-grid a::after{content:'↗';font:13px/1 Arial,sans-serif;margin-left:3px}
+@container (max-width:760px) and (min-height:440px){
+  .gs.mx-on:not(.gm-open)>main.fit:has(.item) {--barh:112px;height:calc(100cqb - 112px)}
+  .gs.mx-on:not(.gm-open):has(>main.fit .item) .bar>.wrap {height:auto;min-height:0}
+  .mx-on main.fit .item:has(.mx-acts) .mx-acts {flex:none}
+  .mx-on main.fit .item:has(.mx-acts) .near {min-height:0}
+  .mx-on main.fit .item:has(.mx-acts) .mx-secondary .mx-link {min-height:28px}
+  .mx-on main.fit .item:has(.mx-acts) .mx-controls{max-height:none}
+  .mx-on main.fit .item .acts .mx-buttons .keep,.mx-on main.fit .item .acts .mx-buttons .btn{flex-shrink:1}
+}
+@container (max-width:410px) {
+  .mx-on main.fit .item .make {gap:6px}
+  .mx-on main.fit .item .make .btn {min-width:0;font-size:13px;padding-inline:7px;line-height:1.12}
+  .mx-on main.fit .item .make .btn[data-act=rand]{flex:1.35;white-space:normal}
+  .mx-on main.fit .item .make .btn[data-act=custom]{flex:1}
+  .mx-on main.fit .item .make .btn[data-act=undo]{flex:none;width:36px}
+  .mx-on main.fit .item .make .btn[data-act=undo] .ic{width:17px;height:17px}
+  .mx-on main.fit .item .costs {gap:5px}
+  .mx-on main.fit .item .cost {font-size:13px;gap:5px}
+  .mx-on main.fit .item .cost b {font-size:13px}
+}
+@container (max-width:349px) {
+  .mx-on main.fit .item .mx-palette span{display:none}
+  .mx-on main.fit .item .make .btn[data-act=rand]{font-size:12px;padding-inline:3px}
+}
+@container (max-width:760px) and (min-height:440px) and (max-height:700px){
+  .gs.mx-on:not(.gm-open):has(>main.fit .item) .bar .gm-search{display:none}
+  .gs.mx-on:not(.gm-open)>main.fit:has(.item){--barh:60px;height:calc(100cqb - 60px)}
+  .mx-on main.fit .item:has(.mx-acts) .near{display:none}
+}
+@container (max-width:760px) and (min-height:440px) and (max-height:575px){
+  .mx-on main.fit .item .pan {max-height:calc(100cqb - 209px)}
+  .mx-on main.fit .item .pan .acts {position:sticky;bottom:0;background:var(--bg);z-index:5;padding-block:4px}
+}
+
+.mx-on.mx-desktop .item .pan .costs .cost{
+  font-size:0;line-height:1;display:flex;min-height:28px;align-items:center
+}
+.mx-on.mx-desktop .item .pan .costs .cost>*{display:none}
+.mx-on.mx-desktop .item .pan .costs .cost::before{
+  content:'Licensed';font:680 13px/1.2 'Grug Studio Sans',sans-serif;
+  padding:4px 8px;border-radius:6px;background:var(--lime);color:var(--ink)
+}
+
+/* An outgoing native page is painted over the interactive viewer for a
+   full transition. Release it as soon as this route has a voxel stage. */
+.gs.mx-on:has(>main.fit .mx-stage) .stage .old {display:none}
+/* The native suggestion row can be a few pixels wider during the handover
+   from the standard editor. Keep the page in its docked column. */
+.gs.mx-on:has(>main.fit .item) {overflow-x:hidden}

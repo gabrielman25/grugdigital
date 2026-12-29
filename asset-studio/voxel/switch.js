@@ -3,6 +3,27 @@ import { MODE, SETTINGS, remember, resume } from './preferences.js';
 // switch and the existing Voxelize entry are installed on an ordinary visit.
 export const loadMode = () => import('./mode.js');
 const skin = `
+/* This guard is synchronous. An item can be inserted a frame before sync(),
+   and CSS modules, old thumbnail promises and the outgoing view can arrive
+   even later. Native canvases retain their layout for pose capture. */
+.gs:is(.mx-start,.mx-on) :is(.item,.scene)>.view>canvas,
+.gs:is(.mx-start,.mx-on) .card .pic>canvas:not([data-voxel]),
+.gs:is(.mx-start,.mx-on) .card .pic:not([data-mx=ready])>canvas,
+.gs:is(.mx-start,.mx-on) .view>.ring,
+.gs:is(.mx-start,.mx-on) .peek{
+ visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:none!important
+}
+.gs:is(.mx-start,.mx-on) :is(.item,.scene)>.view,
+.gs:is(.mx-start,.mx-on) .card .pic{background:#e9ebee!important}
+.gs:is(.mx-start,.mx-on) .view>.mx-stage{position:absolute;inset:0;background:#e9ebee;overflow:hidden}
+.gs:is(.mx-start,.mx-on) .mx-stage [hidden]{display:none!important}
+.gs:is(.mx-start,.mx-on) .card .pic>canvas[data-voxel]{pointer-events:none}
+.gs:is(.mx-start,.mx-on) .card .pic>canvas:not([data-voxel]){display:none!important}
+.gs:is(.mx-start,.mx-on) .item>.view:not(.mx-view)::before{
+ content:"Preparing voxels…";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+ font:600 14px/1.4 'Grug Studio Sans',sans-serif;color:#555b63;white-space:nowrap
+}
+
 .mx-switch{display:flex;align-items:stretch;border-radius:999px;padding:3px;background:var(--bg);color:var(--text);flex:none;box-shadow:inset 0 0 0 1px var(--edge);gap:1px}
 .mx-switch button,.mx-tools{font:700 15px/1.15 'Grug Studio Sans',sans-serif;border:0;border-radius:999px;cursor:pointer;min-height:38px;white-space:nowrap}
 .mx-switch button{padding:0 14px;background:transparent;color:inherit}
@@ -175,7 +196,7 @@ export function install(app, eager) {
       }
     }
   }
-  const update = () => reflect(!!active);
+  const update = () => reflect(!!active || app.root.classList.contains('mx-start'));
   window.addEventListener('hashchange', update);
   window.addEventListener('resize', update);
   function normalURL() {
@@ -197,6 +218,7 @@ export function install(app, eager) {
   }
   function goStandard(focus = true) {
     ++generation;
+    app.root.classList.remove('mx-start');
     holder.removeAttribute('aria-busy');
     if (requested()) history.pushState(history.state, '', normalURL());
     const prior = active;
@@ -209,6 +231,7 @@ export function install(app, eager) {
   async function enable(push = false) {
     if (active) return;
     const id = ++generation;
+    app.root.classList.add('mx-start');
     holder.setAttribute('aria-busy', 'true');
     try {
       const module = eager || (await loadMode());
@@ -232,7 +255,10 @@ export function install(app, eager) {
       reflect(false);
       app.tell?.('Roblox mode could not load. Choose Roblox to retry.');
     } finally {
-      if (id === generation) holder.removeAttribute('aria-busy');
+      if (id === generation) {
+        app.root.classList.remove('mx-start');
+        holder.removeAttribute('aria-busy');
+      }
     }
   }
   std.onclick = () => goStandard();

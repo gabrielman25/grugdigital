@@ -1,3 +1,6 @@
+import { stockModels } from './stock-model.js';
+import { desktopGrant } from './desktop.js';
+import { cardDrag } from './card-drag.js';
 import { marketplace, discoverable } from './market.js';
 import { convertedModels } from './converted-cache.js';
 import { generatedModels } from './model-cache.js';
@@ -178,11 +181,27 @@ export function cards(app, getOptions, dialogs) {
     },
   });
   // Roblox finishes travel with the cart recipe, never through the geometry generator.
-  const memo = generatedModels(app, app.work, mobile);
+  const memo = generatedModels(app, stockModels(app, app.work), mobile);
   const voxels = convertedModels(mobile);
+  const grant = desktopGrant(app);
+  const handoff = cardDrag(app, grant, getOptions, (card) =>
+    cache.get(cacheKey(card.item)), (card) => {
+      const row = rows.get(card);
+      if (!row || !row.visible) return;
+      const task = row.task;
+      if (task && waiting.get(task.key) === task) {
+        waiting.delete(task.key);
+        const others = [...waiting];
+        waiting.clear();
+        waiting.set(task.key, task);
+        for (const [key, pending] of others) waiting.set(key,pending);
+      }
+      schedule();
+    });
   hook('work', function (it, op, options) {
-    // The native two-pass routine already accepts a null draft when it
-    // has a finished mesh. A matching orbitable card serves the same role.
+    // Native direct opens normally bake twice. Only the full bake can
+    // support export. Use an existing orbitable voxel card when available
+    // and let the native loop advance straight to the full-quality job.
     if (
       op === 'make' &&
       options?.wide &&
@@ -191,8 +210,7 @@ export function cards(app, getOptions, dialogs) {
       !options.q.file &&
       app.cur?.it === it &&
       !app.o?.onPick &&
-      !it.edited &&
-      (cache.get(cacheKey(it))?.preview || memo.hasFull(sourceItem(it)))
+      !app.S.by[it.k]?.scene && !app.o?.files && !options.step
     )
       return { done: Promise.resolve(null), stop() {} };
     return memo.work.call(this, op === 'make' ? sourceItem(it) : it, op, options);
@@ -235,10 +253,19 @@ export function cards(app, getOptions, dialogs) {
 
   function watch(card) {
     if (closed || !canConvert(app.S.by[card.item?.k])) return;
-    if (rows.has(card)) return rows.get(card);
-    const pic = card.querySelector('.pic'),
-      canvas = pic?.querySelector('canvas');
-    if (!canvas) return;
+    if (rows.has(card)) {
+      handoff.watch(card);
+      return rows.get(card);
+    }
+    const pic = card.querySelector('.pic');
+    if (!pic?.querySelector('canvas')) return;
+    // Never share a drawing surface with late Standard artwork, animated
+    // thumbnails, or the native transition. Keep that canvas first in DOM.
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.dataset.voxel = '';
+    canvas.width = canvas.height = 1;
+    pic.append(canvas);
     if (card.turn) original.near.call(app, card, null);
     const badge = document.createElement('span');
     badge.className = 'mx-tag';
@@ -247,6 +274,7 @@ export function cards(app, getOptions, dialogs) {
     for (const event of peekEvents) card.addEventListener(event, stopPeek);
     (card.querySelector('.gm-meta') || pic).append(badge);
     pic.dataset.mx = 'idle';
+    handoff.watch(card);
     observer.observe(pic);
     return state;
   }
@@ -260,7 +288,8 @@ export function cards(app, getOptions, dialogs) {
         detachPeek(card);
         s.badge.remove();
         delete s.pic.dataset.mx;
-        s.canvas.width = s.canvas.height = 1;
+        handoff.clear(card);
+        s.canvas.remove();
       }
     for (const card of app.main.querySelectorAll('.card')) watch(card);
     market.sync();
@@ -280,6 +309,7 @@ export function cards(app, getOptions, dialogs) {
         else {
           unqueue(row);
           row.canvas.width = row.canvas.height = 1;
+          handoff.clear(row.card);
           row.pic.dataset.mx = 'idle';
           row.badge.textContent = '';
           row.key = row.frame = null;
@@ -361,6 +391,7 @@ export function cards(app, getOptions, dialogs) {
     canvas.getContext('2d').drawImage(entry.image, 0, 0);
     pic.dataset.mx = 'ready';
     row.frame = entry.frame;
+    handoff.shown(row.card);
     reframe();
   }
   const sourceKey = (it) => JSON.stringify([app.same(it), it.q || '', it.locks]);
@@ -404,6 +435,7 @@ export function cards(app, getOptions, dialogs) {
       show(s, key, hit);
       return;
     }
+    handoff.clear(s.card);
     s.pic.dataset.mx = 'wait';
     s.badge.textContent = '';
     s.frame = null;
@@ -566,6 +598,7 @@ export function cards(app, getOptions, dialogs) {
     scan,
     pause,
     snapshot,
+    grant,
     voxels,
     placeholder(it) {
       return cache.get(cacheKey(it))?.image;
@@ -574,6 +607,7 @@ export function cards(app, getOptions, dialogs) {
       return cache.get(cacheKey(it))?.preview;
     },
     refresh(rebuild = true) {
+      handoff.update();
       if (rebuild) for (const row of rows.values()) if (row.visible) queue(row);
       reframe();
     },
@@ -591,6 +625,8 @@ export function cards(app, getOptions, dialogs) {
       for (const e of cache.values()) destroy(e);
       cache.clear();
       sources.clear();
+      handoff.dispose();
+      grant.dispose();
       memo.dispose();
       voxels.dispose();
       market.dispose();
@@ -599,15 +635,17 @@ export function cards(app, getOptions, dialogs) {
         const { card, canvas, badge, pic } = row;
         detachPeek(card);
         delete pic.dataset.mx;
-        canvas.style.removeProperty('--mx-zoom');
+        canvas.remove();
+        const native = pic.querySelector('canvas');
         badge.remove();
         if (!app.main.contains(card) || app.page === 'store' || app.page?.startsWith('search-'))
           continue;
-        canvas.width = canvas.height = 1;
+        if (!native) continue;
+        native.width = native.height = 1;
         const it = card.item;
         const p =
           it.pic || it.kept || it.ready != null
-            ? app.paint(canvas, it)
+            ? app.paint(native, it)
             : app.build(card, row.tint || ((x) => app.warm(x)));
         p.catch(() => {});
       }

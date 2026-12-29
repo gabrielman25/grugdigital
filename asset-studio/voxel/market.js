@@ -385,8 +385,7 @@ export function marketplace(app, dialogs) {
       'Free models are for non-commercial use. The $15 commercial license covers the whole studio.'
     );
     side.querySelector('.fh').after(licence);
-    // Keep the filter shortcut reachable at narrow widths. The other
-    // choices can scroll horizontally without cutting off the page.
+    // Native select options retain every full label, even in the docked view.
     quick.append(button, filters);
     if (shuffle) quick.append(shuffle);
     const toolsLink = el('button', 'gm-config');
@@ -429,6 +428,7 @@ export function marketplace(app, dialogs) {
     meta.append(price);
     if (badge) meta.append(badge);
     link.title = label.textContent;
+    link.draggable = false;
     link.append(author, meta);
     const save = c.querySelector('.co');
     save.title = 'Save to collection';

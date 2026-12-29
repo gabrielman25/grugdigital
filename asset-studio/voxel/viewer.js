@@ -81,7 +81,7 @@ const blockFragment = `
 precision highp sampler3D;
 uniform sampler3D occupancy;
 uniform vec3 dims;
-uniform bool seams;
+uniform bool seams,plaster;
 in vec3 grid,local,box,N;
 in vec4 rgba;
 float occ(vec3 p){
@@ -96,6 +96,14 @@ void main(){
   if(seams){
     vec3 dist=min(local,box-local)/max(vec3(.00001),fwidth(local))+n*100.;
     light*=mix(.55,1.,smoothstep(.1,1.2,min(dist.x,min(dist.y,dist.z))));
+  }
+  // Matte, lightly stippled finish only on opaque Roblox-mode blocks.
+  // Keep the noise tied to the model and fade below its screen footprint.
+  if(plaster && rgba.a>=.999){
+    vec3 p3=fract(floor(grid*6.+N*.5)*vec3(.1031,.1030,.0973));
+    p3+=dot(p3,p3.yzx+33.33);
+    float grain=fract((p3.x+p3.y)*p3.z)-.5;
+    light=(light*.97+.025)*(1.+grain*.081*(1.-smoothstep(.08,.26,length(fwidth(grid)))));
   }
   color=vec4(rgba.rgb*light,rgba.a);
 }`;
@@ -462,6 +470,7 @@ export function viewer(canvas, source, onError) {
     gl.uniform3fv(block.loc.gridOrigin, pair ? pair.origin : dims.map((n) => n / 2));
     gl.uniform1f(block.loc.cells, pair ? pair.cells : resolution);
     gl.uniform1i(block.loc.seams, seams);
+    gl.uniform1i(block.loc.plaster, !!source.blocksOnly && result.density != null);
     if (translucent.length) {
       const depth = (i) =>
         eye[0] * (parts[i] + parts[i + 3] / 2) +

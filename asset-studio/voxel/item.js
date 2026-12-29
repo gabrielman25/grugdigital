@@ -1,3 +1,4 @@
+import { paletteDialog } from './palette.js';
 import { studioDrag } from './handoff.js';
 import { exportInfo, SIZE_ERROR } from './collision.js';
 import { quickTools } from './quick.js';
@@ -71,6 +72,19 @@ export function mountItem(app, view, options) {
   // The native Add button, selection and cart keep their own event handlers.
   const add = acts.querySelector('[data-act=add]');
   if (add) query('.mx-buttons').append(add);
+  const keep = app.main.querySelector('.item .costs .keep');
+  const keepPlace = keep?.parentElement;
+  if (keep) {
+    keep.title = 'Save to collection';
+    query('.mx-buttons').append(keep);
+  }
+  const paletteButton = document.createElement('button');
+  paletteButton.type = 'button';
+  paletteButton.className = 'mx-palette';
+  paletteButton.setAttribute('aria-haspopup','dialog');
+  paletteButton.innerHTML = '<span aria-hidden="true"></span>Palette';
+  paletteButton.disabled = true;
+  (keepPlace || query('.mx-secondary')).append(paletteButton);
   const stop = (e) => e.stopPropagation();
   for (const event of [
     'pointerdown',
@@ -141,7 +155,7 @@ export function mountItem(app, view, options) {
   }
   const valid = () => ready() && model === cur.m && token === signature();
   const adapter = access(app, cur, valid);
-  const quick = quickTools(app, cur, options, (finish) => {
+  const onPaint = (finish) => {
     if (!valid() || !result || saving || busy) return;
     const it = sourceItem(cur.it);
     if (finish && !originalStyles) return;
@@ -155,7 +169,17 @@ export function mountItem(app, view, options) {
     preview.repaint(styles);
     controlsState();
     check();
-  });
+  };
+  const quick = quickTools(app,cur,options,onPaint);
+  paletteButton.onclick = () => {
+    if (!valid() || !result || !originalStyles || busy || saving) return;
+    const id = generation;
+    paletteDialog(options,paletteButton,{
+      result,source,styles:originalStyles,finish:cur.it.p.robloxPaint,
+      current:()=>valid() && id===generation && !saving && !busy,
+      apply:onPaint,commercial:tier==='commercial',
+    });
+  };
   function note(text = '', warn = false) {
     status.hidden = !text;
     status.classList.toggle('mx-warn', warn);
@@ -218,13 +242,14 @@ export function mountItem(app, view, options) {
     stageTicket = 0,
     stageTimer;
   function dragKey() {
-    if (!result || !worker || !tier || busy || failed || result.limited || !valid()) return null;
+    if (!result || !worker || tier !== 'commercial' || !options.grant.current() || busy || failed || result.limited || !valid()) return null;
     const cfg = options.get(),
       info = exportInfo(result, cfg);
     if (info.invalid || info.total > MAX_PARTS) return null;
     return JSON.stringify([generation, token, tier, cfg.scale, cfg.collision]);
   }
-  const drag = studioDrag(stage, download, (key) => key === dragKey() && key === stagedKey);
+  const drag = studioDrag(stage, download, (key) =>
+    !!key && key === stagedKey && key === dragKey(), options.grant);
   function invalidateDrag() {
     clearTimeout(stageTimer);
     stagedKey = null;
@@ -298,6 +323,21 @@ export function mountItem(app, view, options) {
       result.limited ||
       !valid()
     );
+    paletteButton.disabled = saving || busy || !result || !originalStyles || !valid();
+    if (!paletteButton.disabled) {
+      const swatches = [...new Set(result.styles.slice(1).map(s => s.rgb))].slice(0,5);
+      const bar = paletteButton.firstElementChild;
+      const colors = swatches.map(c=>'#'+c.toString(16).padStart(6,'0'));
+      const key = colors.join(',');
+      if (key !== bar.dataset.colors) {
+        bar.dataset.colors = key;
+        bar.replaceChildren(...colors.map(value=>{
+          const dot = document.createElement('i');
+          dot.style.backgroundColor = value;
+          return dot;
+        }));
+      }
+    }
     lower.disabled = saving;
     download.textContent = saving
       ? 'Preparing file…'
@@ -350,8 +390,8 @@ export function mountItem(app, view, options) {
       ' · ' +
       +unit.toFixed(5) +
       ' studs per cell · ' +
-      result.colorCount +
-      ' colors · ' +
+      new Set(result.styles.slice(1).map((style) => style.rgb)).size +
+      ' colors · Plaster · ' +
       boxLabel +
       (result.adaptive ? ' · Fine grid for small props' : '') +
       '. Change Roblox settings';
@@ -379,7 +419,7 @@ export function mountItem(app, view, options) {
     stage.dataset.limited = String(result.limited);
     stage.dataset.parts = String(info.total);
     stage.dataset.visibleParts = String(result.partCount);
-    stage.dataset.colors = String(result.colorCount);
+    stage.dataset.colors = String(new Set(result.styles.slice(1).map((s) => s.rgb)).size);
     stage.dataset.unit = String(unit);
     stage.dataset.colliders = String(info.boxes.length);
     stage.dataset.cells = String(result.resolution);
@@ -387,6 +427,7 @@ export function mountItem(app, view, options) {
   async function check() {
     const id = ++checkId;
     const accessTier = await adapter().catch(() => null);
+    if (accessTier === 'commercial') await options.grant.verify();
     if (!valid() || id !== checkId) return null;
     tier = accessTier;
     controlsState();
@@ -788,7 +829,7 @@ export function mountItem(app, view, options) {
     invalidateDrag();
     if (valid()) check();
   };
-  window.addEventListener('storage', accessChanged);
+  const offGrant = options.grant.listen(accessChanged);
   retry.onclick = () => plan();
   lower.onclick = () => {
     if (result && !lower.hidden && !saving)
@@ -897,7 +938,7 @@ export function mountItem(app, view, options) {
     dispose() {
       disposed = true;
       observer.disconnect();
-      window.removeEventListener('storage', accessChanged);
+      offGrant();
       view.removeEventListener('click', beforeStyle, true);
       view.removeEventListener('click', pose);
       app.main.removeEventListener('input', onInput);
@@ -907,6 +948,8 @@ export function mountItem(app, view, options) {
       if (app.cur === cur) restoreMotion();
       quick?.dispose();
       if (add) acts.append(add);
+      if (keep) { keep.removeAttribute('title'); keepPlace.append(keep); }
+      paletteButton.remove();
       if (file) file.textContent = originalFile;
       if (tri) tri.textContent = originalLabel;
       controls.remove();

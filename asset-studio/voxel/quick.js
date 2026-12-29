@@ -103,7 +103,10 @@ export function quickTools(app, cur, options, onPaint) {
       size();
       const finish = cur.it.p.robloxPaint;
       rand.classList.toggle('mx-finished', !!finish);
-      if (finish) rand.style.setProperty('--paint', '#' + finish.to.toString(16).padStart(6, '0'));
+      if (finish) {
+        const color = finish.palette?.[Math.floor(finish.palette.length / 2)] ?? finish.to;
+        rand.style.setProperty('--paint', '#' + color.toString(16).padStart(6, '0'));
+      }
       rand.disabled = busy || !palette?.options.length;
       q('.mx-roll').disabled = busy;
       q('.mx-plain').disabled = !finish || busy;

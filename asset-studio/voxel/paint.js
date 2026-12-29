@@ -30,10 +30,35 @@ function distance(a, b) {
     Math.abs(a.value - b.value) / 1100
   );
 }
+// A palette is an ordered ramp. Assign the exact post-merge source colors
+// in brightness order, so user edits affect a known set of blocks. No change
+// to source materials, transparency, occupancy, grouping or Part budget.
+export function brightness(v) {
+  const [r,g,b] = channels(v);
+  return r * .2126 + g * .7152 + b * .0722;
+}
+export function ramp(styles) {
+  return [...new Set(styles.slice(1).map(s => s.rgb))].sort((a,b) => brightness(a)-brightness(b) || a-b);
+}
+export function remap(styles, palette) {
+  if (!Array.isArray(palette) || palette.length < 1 || palette.length > 32 || !palette.every(valid))
+    throw Error('Choose 1 to 32 valid palette colors.');
+  const shades = ramp(styles);
+  const colors = new Map();
+  if (shades.length === 1) {
+    const lum = brightness(shades[0]);
+    colors.set(shades[0],palette.reduce((a,b) => Math.abs(brightness(a)-lum) <= Math.abs(brightness(b)-lum) ? a : b));
+  } else {
+    for (const [i,key] of shades.entries())
+      colors.set(key, palette[Math.round(i*(palette.length-1)/(shades.length-1))]);
+  }
+  return styles.map((s,i)=>i ? {...s,rgb:colors.get(s.rgb)} : s);
+}
 // Match related shades, leaving differently colored details alone. Use the
 // sampled brightness ramp around the selected shade to keep texture contrast.
 export function painted(styles, finish) {
   if (finish == null) return styles;
+  if (finish.palette != null) return remap(styles,finish.palette);
   const { from, to } = finish;
   if (!valid(from) || !valid(to) || from === to)
     throw Error('Invalid Roblox colors. Choose Original or another swatch.');

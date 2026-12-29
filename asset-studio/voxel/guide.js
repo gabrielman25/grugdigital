@@ -50,19 +50,19 @@ function steps(app) {
       </div>${arrow}`,
     },
     {
-      name: 'Drag from Downloads',
-      copy: "Try <strong>Drag into Studio</strong> on a model in Windows Chrome or Edge. If the drop fails, choose <strong>Download .rbxmx</strong> and drag from the browser’s Downloads tray.",
-      note: 'Direct drops are experimental. Use Insert From File if Studio ignores the drag.',
+      name: 'Drag to desktop',
+      copy: 'With a <strong>commercial license</strong>, hover over a model until <strong>Drag to desktop</strong> appears. Drag the thumbnail to your Windows desktop to save the file.',
+      note: 'Direct drops from the page into Studio failed on Windows. Use Download .rbxmx if your browser can’t drag files.',
       scene: 'drag',
       art: `<div class="mg-source mg-white">
         <div class="mg-chrome"><i></i><i></i><i></i><span>${icon('arrow_down_to_line')}</span></div>
-        <b>Downloads</b>
+        <b>Marketplace</b>
         <div class="mg-complete"><span class="mg-file">${icon('cube')}</span>
           <div><b>.rbxmx</b><span>${icon('checkmark')} Done</span></div>
         </div>
       </div>
-      <div class="mg-destination mg-white"><b>Roblox Studio</b>
-        <div class="mg-viewport"><div class="mg-floor"></div><div class="mg-target"></div></div>
+      <div class="mg-destination mg-white"><b>Desktop</b>
+        <div class="mg-viewport"><div class="mg-target"></div></div>
       </div>
       <svg class="mg-route" viewBox="0 0 240 130" fill="none" stroke="#275066" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
         <path d="M82 73 Q128 10 174 70" stroke-dasharray="4 5"/>
@@ -73,7 +73,7 @@ function steps(app) {
     {
       name: 'Insert into Roblox Studio',
       copy: 'Open a place. In <strong>Explorer</strong>, right-click <strong>Workspace</strong>, choose <strong>Insert From File…</strong> and open the downloaded <strong>.rbxmx</strong>.',
-      note: 'If your model is already in Workspace, skip this step.',
+      note: 'Choose the file you saved in Downloads or on your desktop.',
       scene: 'insert',
       art: `<div class="mg-studio mg-white"><b>Explorer</b>
         <div class="mg-workspace"><span>⌄</span>${icon('cube')} Workspace</div>
@@ -84,7 +84,7 @@ function steps(app) {
     {
       name: 'Edit the Parts',
       copy: 'Select the model and press <strong>F</strong> to frame it. Expand the collection in Explorer to move each model or edit its individual blocks.',
-      note: 'Models are anchored with shadows off. Each has one invisible collision box by default. The R6 guide stays in the preview.',
+      note: 'Solid blocks use Plaster. Models are anchored with shadows off. Each has one invisible collision box by default.',
       scene: 'done',
       art: `<div class="mg-floor"></div>${block('plate')}
         <span class="mg-key mg-white">F</span><b class="mg-total mg-white">1,261 Parts</b>`,

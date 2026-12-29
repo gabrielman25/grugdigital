@@ -18,10 +18,15 @@
 <script src="studio.js"></script>
 <script>
 (async () => {
-  const requested = new URL(location.href).searchParams.get('mode') === 'roblox';
+  const mode = new URL(location.href).searchParams.get('mode');
+  let requested = mode === 'roblox';
+  if (mode === null) {
+    try { requested = localStorage.getItem('grug.studio.mode.v1') === 'roblox'; } catch {}
+  }
   const controls = import('./voxel/switch.js').catch(console.error);
   const eager = requested ? await controls.then(m => m?.loadMode()).catch(console.error) : null;
-  const studio = GrugStudio.mount(document.getElementById('studio'), { base: document.baseURI, hash: true, license: '/static/pack-shack/', home: 'https://grugdigital.com/' });
+  const mount = eager?.mountRoblox || GrugStudio.mount.bind(GrugStudio);
+  const studio = mount(document.getElementById('studio'), { base: document.baseURI, hash: true, license: '/static/pack-shack/', home: 'https://grugdigital.com/' });
   import('./voxel/entry.js').then(({ attach }) => attach(studio)).catch(console.error);
   controls.then(m => m?.install(studio, eager)).catch(console.error);
 })();

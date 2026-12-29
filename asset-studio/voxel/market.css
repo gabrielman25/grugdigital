@@ -1167,3 +1167,99 @@
     transition: none;
   }
 }
+
+
+/* A card owns its bottom actions. The picture stays free for dragging. */
+.mx-on .gm-browse .grid .card:not(.wait) .sv,
+.mx-on .gm-browse .grid .card:not(.wait) .co {
+  align-self:end;margin:7px;min-height:36px;height:36px;border-radius:8px;
+}
+.mx-on .gm-browse .grid .card:not(.wait) .co {
+  width:36px;justify-self:end;background:#fff;box-shadow:0 1px 5px #15223123;color:#252830;
+}
+.mx-on .gm-browse .grid .card:not(.wait) .co[aria-pressed=true] {
+  color:#163300;background:var(--lime);
+}
+.mx-on .gm-browse .grid .card:not(.wait) .sv {
+  margin-right:49px;width:auto;justify-self:stretch;color:#fff;background:#252830;
+}
+.mx-on .gm-browse .grid .card:not(.wait) .sv:hover{background:#3c424c}
+.mx-on .gm-browse .grid .card:not(.wait) .sv::after{content:'Add'}
+.mx-on .gm-browse .grid .card:not(.wait) .sv[aria-pressed=true] {color:#152705;background:var(--lime)}
+.mx-on .gm-browse .grid .card:not(.wait) .sv[aria-pressed=true]::after{content:'Added'}
+.gm-browse .pic .gm-drop {
+  display:none;position:absolute;top:7px;left:7px;z-index:2;pointer-events:none;
+  border-radius:6px;padding:5px 8px;color:#303541;background:#ffffffee;box-shadow:0 1px 5px #17242f16;
+  font:660 12px/1.15 'Grug Studio Sans',sans-serif;max-width:calc(100% - 14px);white-space:normal;
+}
+.gm-browse .pic[data-drag=ready]{cursor:grab;-webkit-user-drag:element;user-select:none}
+.gm-browse .pic[data-drag=ready]:active{cursor:grabbing}
+.gm-browse .pic[data-drag=ready] .gm-drop{background:var(--lime);color:#173305}
+.gm-browse .pic[data-drag=locked] .gm-drop{color:#494e57}
+.gm-browse .card:focus-within .pic .gm-drop{display:block}
+@media (hover:hover) {
+  .gm-browse .card:hover .pic .gm-drop{display:block}
+}
+@container (max-width:1020px) {
+  .gm-filters,.gm-active{flex-wrap:wrap;overflow:visible;max-width:100%}
+  .gm-filters .gm-active:has(>.gm-link:only-child){display:none}
+  .gm-filters .gm-active:has(.chip){flex-basis:100%}
+  .gm-browse .gm-bar {flex-wrap:wrap}
+  .gm-bar .gm-filters{min-width:0;gap:5px}
+  .gm-bar .gm-choice{min-width:0;max-width:100%;padding-inline:6px}
+}
+@container (max-width:610px) {
+  .gm-browse .gm-bar{display:flex;align-items:start;column-gap:6px;row-gap:3px;margin:7px 0 9px}
+  .gm-browse .gm-bar .filt{flex:none;margin:0;padding-inline:3px 7px;min-height:35px;order:0;font-size:14px}
+  .gm-browse .gm-bar .gm-filters{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 3px}
+  .gm-browse .gm-bar .gm-filters .gm-choice{min-width:0;min-height:35px;font-size:14px;padding-inline:4px;gap:2px;max-width:100%}
+  .gm-browse .gm-bar .gm-filters .gm-choice>span{max-width:100%;white-space:normal;overflow:visible;text-overflow:clip}
+  .gm-browse .gm-bar .shuf{flex:none}
+  .gm-active .chip.on{font-size:13px;max-width:100%}
+}
+@container (max-width:467px) {
+  .gm-browse .gm-bar .gm-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+  .gm-browse .gm-bar .gm-active {grid-column:1/-1}
+  .gm-browse .gm-bar .gm-filters .gm-choice{line-height:1.12;font-size:13px;padding-inline:4px;justify-content:center;text-align:center}
+  .gm-browse .gm-bar .gm-filters .gm-choice .gm-ico{width:14px;height:14px;flex:none}
+  .gm-browse .gm-bar .filt{align-self:center;border:none;background:var(--bg);padding:0 5px}
+  .gm-browse .gm-bar .filt>span{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px}
+  .gm-browse .rest .grid .card .pic{border-radius:8px}
+  .gm-browse .pic .gm-drop{font-size:11px;top:5px;left:5px;padding:4px 6px}
+  .mx-on .gm-browse .grid .card:not(.wait) .sv{font-size:13px}
+}
+@container (max-width:355px) {
+  .mx-on .gm-browse .rest .grid{gap:16px 9px}
+  .gm-browse .gm-bar .gm-filters .gm-choice{font-size:12px;gap:1px}
+  .gm-browse .gm-bar .gm-filters .gm-choice .gm-ico{width:11px}
+  .gm-browse .grid .card .gm-meta{flex-wrap:wrap}
+}
+@media (hover:none),(pointer:coarse){
+  .mx-on .gm-browse .grid .card:not(.wait) .sv,
+  .mx-on .gm-browse .grid .card:not(.wait) .co {min-height:40px;height:40px}
+  .mx-on .gm-browse .grid .card:not(.wait) .co{width:40px}
+  .mx-on .gm-browse .grid .card:not(.wait) .sv{margin-right:53px}
+  .gm-browse .grid .card .pic canvas[data-voxel] {transform:translateY(-9%) scale(calc(.76 * var(--mx-zoom,1)))}
+}
+
+@container (max-width:380px) {
+ .mx-on .gm-choice.gm-type:not(.gm-selected)>span {font-size:0}
+ .mx-on .gm-choice.gm-type:not(.gm-selected)>span::before {content:'Category';font-size:13px}
+ .mx-on .gm-choice.gm-type{max-width:36cqi}
+ .mx-on .gm-choice.gm-type>span {white-space:normal;text-overflow:clip;overflow-wrap:anywhere;line-height:1.08}
+}
+@container (max-width:480px) {
+  .gm-browse .grid .pic[data-drag=locked] .gm-drop {font-size:0;text-align:center}
+  .gm-browse .grid .pic[data-drag=locked] .gm-drop::before {content:'Drag locked';font-size:11px}
+}
+
+/* Keep the native item link keyboard-focusable. display:contents may
+   suppress the link's keyboard target even though pointer clicks work. */
+@supports (grid-template-rows:subgrid) {
+ .gm-browse .rest .grid .card {grid-template-rows:auto auto auto auto}
+ .gm-browse .rest .grid .card > a {
+   display:grid;grid-row:1/span 4;grid-column:1;grid-template-columns:minmax(0,1fr);
+   grid-template-rows:subgrid;min-width:0;row-gap:0;border-radius:9px;
+ }
+ .gm-browse .rest .grid .card > a:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+}
