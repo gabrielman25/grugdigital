@@ -255,7 +255,7 @@
     function leave() {
       try { W.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false })); } catch (e) {}
       BLOCK.forEach(function (n) { stop[n] = 1; });
-      var look = D.createElement('link'); look.rel = 'stylesheet'; look.href = '/static/grug/phone-app.css'; D.head.appendChild(look);   // the first one goes with the page
+      var was = D.querySelector('link[href*="phone-app.css"]'), look = D.createElement('link'); look.rel = 'stylesheet'; look.href = was ? was.href : '/static/grug/phone-app.css'; D.head.appendChild(look);   // the first one goes with the page
       W.requestAnimationFrame = function () { return 0; };
       var last = setTimeout(function () {}, 0), i; for (i = 1; i < last && i < 200000; i++) if (!keep[i]) { clearTimeout(i); clearInterval(i); }
       warm.work.forEach(function (w) { try { w.terminate(); } catch (e) {} });
@@ -445,7 +445,7 @@
     if (W.GRUG_MENU) return f();
     ['/static/grug/grug.css', '/static/grug/menu.css'].forEach(function (h) { if (!D.querySelector('link[href^="' + h + '"]')) { var l = D.createElement('link'); l.rel = 'stylesheet'; l.href = h; D.head.appendChild(l); } });
     var add = function (s, g) { var e = D.createElement('script'); e.src = s; e.onload = g; D.head.appendChild(e); };
-    var menu = function () { add('/static/grug/menu.js', f); };
+    var menu = function () { add('/static/grug/menu.js?app', f); };
     if (W.GRUG) menu(); else add('/static/grug/grug.js', menu);
   }
   function makers(sheet) {

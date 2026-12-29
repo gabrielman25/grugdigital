@@ -7,3 +7,7 @@ __pycache__/
 src/n64/*/build/
 src/n64/*/*.z64
 !src/n64/boot/*.z64
+
+# The phone check (docs/MOBILE.md)
+src/phone/out/
+src/phone/package-lock.json

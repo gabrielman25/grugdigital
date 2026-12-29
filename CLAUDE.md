@@ -4,6 +4,15 @@
 The **old** site is on the `legacy` branch, unchanged, with its own long CLAUDE.md: read that one only when working on
 the legacy branch. See `README.md` for how the two fit together.
 
+**Must read before you change any page: [docs/MOBILE.md](docs/MOBILE.md).** On a phone this site is an app: full screen, an app bar, tabs, an install bar.
+Shared files do that (`static/grug/phone-app.*`, put in by `functions/_middleware.js`), so:
+
+1. Phones get the app, computers get the website. Never change one for the other.
+2. No page makes its own bottom bar, Back button, full screen box, install button or toast.
+3. A maker is one screen with no page scroll. Every choice has a picture. Brand kit colours and icons only.
+4. Never break out of the frame (`target="_top"`, `window.top.location`), never use `alert` or `confirm`.
+5. Before a push: `python3 src/brand/stamp.py`, then `cd src/phone && node check.mjs /the-page/`, and **look at the picture it makes**.
+
 ## The storefront (live on `main` since December 8, 2026)
 
 The site's front, in the brand kit v3 catalog look (`src/brand/GrugDigital-BrandKit-v3.html`: read the brief in the
@@ -149,19 +158,10 @@ unasked.
 - `/history/` shows every earlier home page. The blank "under construction" home (December 4 to 8, 2026) is the last
   commit before this one on `main` if it ever needs a place there.
 
-## On a phone the site is an app (`static/grug/phone-app.js`, December 2026)
+## On a phone the site is an app (December 2026)
 
-The owner's call: on a phone every page looks like an app, needs full screen (a box in the middle, everything behind it blurred, one tap) and has an
-**install bar at the very bottom**. `functions/_middleware.js` (`PHONE`) puts a few lines first in every page's `<body>`; only a phone (touch and a short
-side under 600) then loads `static/grug/phone-app.js` and `.css`. **A computer and a tablet load nothing and must never change.** Read the comment at the top of the
-script first. What to know when making a page:
-
-- The first tap keeps one window in full screen and later pages open in a frame inside it (`GrugPhone.go(url)`), so a page must not break out of a frame.
-- `TABS` lists the pages with the tabs at the bottom, `NAMES` the short names in the app bar. A maker needs neither: Back takes the logo's place in its bar.
-- One-screen pages size themselves with `100dvh`; the script makes them shorter by the install bar.
-- `static/grug/app.webmanifest` is the whole site's app. The Avatar Maker and the skin converter keep their own (`OWN`) and open outside the frame.
-- No service worker on purpose: nothing old is ever served.
-- The installed site counts as full screen, so it shows neither the box nor the bar. iPhone has no full screen for pages: no box there, the bar shows how to add it by hand.
+The owner's call, and all of it is in [docs/MOBILE.md](docs/MOBILE.md): what a visitor sees, the files that own it, how a new page joins, the look, what breaks full
+screen, and the check to run. Keep that page true when you change `static/grug/phone-app.js` or `.css`.
 
 ## Every public page is reachable from the home page (the owner's rule, December 2026)
 

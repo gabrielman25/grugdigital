@@ -1,5 +1,6 @@
 """Give the maker pages' css and js a ?v= made from what is in the file, so a browser never pairs a new page with an old copy.
-Run after any change to a maker page or to the brand kit: python3 src/brand/stamp.py"""
+The phone app's two files (static/grug/phone-app.*) get theirs in functions/_middleware.js.
+Run after any change to a maker page, to the brand kit or to the phone app: python3 src/brand/stamp.py"""
 import glob, hashlib, os, re
 
 for page in sorted(glob.glob('*/index.html')):
@@ -19,3 +20,11 @@ for page in sorted(glob.glob('*/index.html')):
     if new != text:
         open(page, 'w').write(new)
         print('stamped', page)
+
+mid = 'functions/_middleware.js'
+text = open(mid).read()
+new = re.sub(r'/static/grug/(phone-app\.(?:css|js))(?:\?v=\w+)?"',
+             lambda m: f'/static/grug/{m[1]}?v={hashlib.sha256(open("static/grug/" + m[1], "rb").read()).hexdigest()[:10]}"', text)
+if new != text:
+    open(mid, 'w').write(new)
+    print('stamped', mid)

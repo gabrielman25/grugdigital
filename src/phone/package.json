@@ -1,0 +1,13 @@
+{
+  "name": "grug-phone-check",
+  "private": true,
+  "type": "module",
+  "description": "Looks at the site on a phone, on a small phone and on a computer. See docs/MOBILE.md",
+  "scripts": {
+    "check": "node check.mjs"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "158.0.1",
+    "playwright-core": "1.66.1"
+  }
+}
