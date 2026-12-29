@@ -133,3 +133,6 @@ minus_in_circle
 plus_in_circle
 arrow_shuffle
 click
+text
+font
+eye_closed
