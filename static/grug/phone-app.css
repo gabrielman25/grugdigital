@@ -133,3 +133,5 @@ html.pa-tabs:has(body>main>.s-top>.g-grid:first-child .g-cover-word) body:not(:h
 html.pa-packs [data-packs]{grid-template-columns:1fr 1fr;gap:1.25rem .75rem}
 @media (max-height:640px){html.pa .mk-rail{top:52px;transform:none;gap:6px}html.pa .mk-rail button{width:20px;height:20px;box-shadow:0 0 0 2px var(--g-surface)}}
 @media (max-height:680px){html.pa body[data-catalog] .gc-deck-stage{padding:14px 12px 6px;gap:8px}html.pa body[data-catalog] .gc-toolbar,html.pa body[data-catalog] .gc-viewbar,html.pa body[data-catalog] .gc-chips{margin-bottom:7px}}
+html.pa-home :is([data-packs],.s-exp){padding-top:.9rem;margin-top:-.9rem}   /* room for the price stickers */
+html.pa-home .s-exp .g-title{display:none}
