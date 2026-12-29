@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en" data-g-theme="light" data-g-accent="lime">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Shoebox Habitat Studio · WIP · Grug Digital</title>
+<meta name="description" content="Fit a printable habitat diorama to your shoebox. Arrange Grug creatures in 3D, then download a measured A4 or US Letter PDF with scenery, fold tabs and a scale check.">
+<link rel="icon" type="image/svg+xml" href="/static/grug/logo-tile.svg">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="/shoebox-habitat-studio/studio.f55f8bb66500.css">
+<link rel="modulepreload" href="/shoebox-habitat-studio/js/chunk-J76RDTV5.js">
+<script defer src="/static/grug/menu.js"></script>
+</head>
+<body class="g-root">
+<header class="sitehead">
+ <div class="wrap navrow">
+  <a href="/" aria-label="Grug Digital home" class="brand"><span class="logo-full" data-g-logo="lockup" aria-label="Grug Digital"></span><span class="logo-small" data-g-logo="tile" aria-label="Grug Digital"></span></a>
+  <h1>Shoebox Habitat Studio<span class="wip">WIP</span></h1>
+  <nav aria-label="Project">
+   <button class="g-btn g-btn--ghost" id="guide"><i data-g-icon="book_open"></i>Guide</button>
+   <button class="g-btn g-btn--ghost" id="open"><i data-g-icon="folder_open"></i>Open</button>
+   <button class="g-btn g-btn--ghost" id="save"><i data-g-icon="floppy_disk"></i>Save</button>
+  </nav>
+  <button class="g-btn g-btn--brand" id="print"><i data-g-icon="printer"></i>Print kit</button>
+  <div class="g-nav-links"><button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button></div>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+ </div>
+</header>
+<main class="wrap">
+ <p id="error" class="error" role="alert" hidden></p>
+ <div class="workspace" id="workspace" aria-busy="true">
+  <section class="stage-card pane" aria-label="Habitat preview">
+   <span class="g-pattern" data-g-pattern="dust" aria-hidden="true"></span>
+   <div class="stage-tools">
+    <div class="g-seg views" role="group" aria-label="View">
+     <button data-view="3d" aria-pressed="true"><i data-g-icon="cube"></i>3D</button>
+     <button data-view="front" aria-pressed="false">Front</button>
+     <button data-view="top" aria-pressed="false">Top</button>
+    </div>
+    <div class="history">
+     <button class="g-btn g-btn--icon g-btn--ghost" id="undo" title="Undo" aria-label="Undo" disabled><i data-g-icon="arrow_uturn_up_left"></i></button>
+     <button class="g-btn g-btn--icon g-btn--ghost" id="redo" title="Redo" aria-label="Redo" disabled><i data-g-icon="arrow_uturn_up_right"></i></button>
+     <button class="g-btn g-btn--icon" id="home" title="Reset view" aria-label="Reset view"><i data-g-icon="center"></i></button>
+    </div>
+   </div>
+   <div class="viewport" id="frame" tabindex="0" role="group" aria-describedby="hint">
+    <canvas class="orbit" aria-hidden="true"></canvas>
+    <canvas class="plan" aria-hidden="true" hidden></canvas>
+    <p class="loading" id="loading">Setting up the box…</p>
+    <noscript>Open the file in a browser with JavaScript enabled to make your habitat.</noscript>
+   </div>
+   <div class="stage-notes">
+    <p><i data-g-icon="hand"></i><span id="hint">Drag a piece to move it. Drag the background to turn the box.</span></p>
+    <button class="g-btn" id="layers"><i data-g-icon="layers"></i><span id="piece-count">6 pieces</span></button>
+   </div>
+  </section>
+  <aside class="settings pane" aria-label="Box and piece controls">
+   <section id="box-controls">
+    <div class="row">
+     <h2>Your shoebox</h2>
+     <div class="g-seg units" role="group" aria-label="Units">
+      <button data-unit="cm" aria-pressed="true">cm</button>
+      <button data-unit="in" aria-pressed="false">in</button>
+     </div>
+    </div>
+    <p class="note">Measure inside with the opening facing you.</p>
+    <div class="measurements">
+     <label><span class="g-field-label">Width</span><input id="w" type="text" inputmode="decimal" maxlength="9" class="g-input" autocomplete="off"></label>
+     <label><span class="g-field-label">Height</span><input id="h" type="text" inputmode="decimal" maxlength="9" class="g-input" autocomplete="off"></label>
+     <label><span class="g-field-label">Depth</span><input id="d" type="text" inputmode="decimal" maxlength="9" class="g-input" autocomplete="off"></label>
+    </div>
+    <p id="size-error" class="error" role="alert" hidden></p>
+    <div class="row theme-heading"><h2>Habitat</h2></div>
+    <div class="themes" role="group" id="themes" aria-label="Habitat"></div>
+   </section>
+   <section id="edit-controls" hidden>
+    <div class="row">
+     <button class="g-btn g-btn--ghost back" id="done"><i data-g-icon="arrow_left"></i>Box settings</button>
+     <button class="g-btn g-btn--ink" id="finish">Done</button>
+    </div>
+    <div class="identity">
+     <div class="sample"><img id="selected-image" alt="" draggable="false"></div>
+     <div><p id="selected-id"></p><h2 id="selected-name">Piece</h2><p class="note" id="selected-size"></p><button id="remake" class="g-btn g-btn--ghost"><i data-g-icon="dice"></i>Change look</button></div>
+    </div>
+    <div class="sizer">
+     <label class="g-field-label" for="longest">Longest side</label>
+     <div class="stepper">
+      <button class="g-btn g-btn--icon" id="smaller" title="Make smaller" aria-label="Make smaller"><i data-g-icon="minus_in_circle"></i></button>
+      <input type="text" inputmode="decimal" class="g-input" id="longest" maxlength="9" autocomplete="off">
+      <button class="g-btn g-btn--icon" id="bigger" title="Make larger" aria-label="Make larger"><i data-g-icon="plus_in_circle"></i></button>
+     </div>
+    </div>
+    <div class="measurements position">
+     <label><span class="g-field-label" id="left-label">From left</span><input id="left" class="g-input" inputmode="decimal" maxlength="9" autocomplete="off"></label>
+     <label><span class="g-field-label" id="back-label">From back</span><input id="back" class="g-input" inputmode="decimal" maxlength="9" autocomplete="off"></label>
+    </div>
+    <p class="note">Positions use the centre of the paper fold.</p>
+    <p id="edit-error" class="error" role="alert" hidden></p>
+    <div class="edit-actions">
+     <button class="g-btn" id="flip"><i data-g-icon="arrow_right_arrow_left"></i>Flip</button>
+     <button class="g-btn" id="copy"><i data-g-icon="duplicate"></i>Copy</button>
+     <button class="g-btn" id="remove" aria-label="Remove piece"><i data-g-icon="trash_can"></i>Remove</button>
+    </div>
+   </section>
+  </aside>
+  <section class="rack pane" aria-label="Add pieces">
+   <div class="row">
+    <div class="rack-title"><h2>Add a piece</h2><button id="make" class="g-btn g-btn--ink"><i data-g-icon="paw_print"></i>Make a creature</button></div>
+    <div class="rack-buttons">
+     <button class="g-btn g-btn--ghost" id="clear"><i data-g-icon="trash_can"></i>Clear<span> pieces</span></button>
+     <button class="g-btn g-btn--ghost" id="restore"><i data-g-icon="recover"></i>Reset<span> layout</span></button>
+    </div>
+   </div>
+   <p class="error" role="alert" id="full" hidden></p>
+   <div class="tray" id="tray"></div>
+  </section>
+ </div>
+ <footer>
+  <button class="g-btn g-btn--ghost" id="credits"><i data-g-icon="info"></i>Credits</button>
+  <span>3D models by Grug Digital (grugdigital.com)</span>
+  <a class="studio-directory" href="/directory/">Site directory</a>
+  <p id="autosave"></p>
+ </footer>
+</main>
+<div id="status" class="sr" aria-live="polite" role="status"></div>
+<dialog id="maker" aria-labelledby="maker-title">
+ <div class="dialog-head">
+  <h2 id="maker-title">Make a creature</h2>
+  <button class="g-btn g-btn--icon g-btn--ghost" data-close aria-label="Close creature maker"><i data-g-icon="cross"></i></button>
+ </div>
+ <div class="maker-body">
+  <section class="library" aria-label="Creature catalog">
+   <div class="search-row">
+    <input class="g-input" type="search" id="find" autocomplete="off" maxlength="60" placeholder="Find a creature" aria-label="Search all creature styles">
+    <span id="result-count" role="status"></span>
+   </div>
+   <div id="kinds" class="filters" role="group" aria-label="Creature style">
+    <button data-style="ps">PS1</button>
+    <button data-style="aq">Freshwater</button>
+    <button data-style="block">Block</button>
+    <button data-style="cube">Cube pets</button>
+    <button data-style="originals">Originals</button>
+   </div>
+   <div id="catalog" role="group" aria-label="Choose a creature"></div>
+  </section>
+  <section class="studio-proof" aria-label="Your cutout">
+   <div class="creature-title"><span id="design-style"></span><h3 id="design-name"></h3></div>
+   <div id="preview-field">
+    <div id="standee"></div>
+    <p role="status" id="making" hidden>Making the model…</p>
+   </div>
+   <div class="recipe">
+    <div class="row">
+     <label id="seed-wrap"><span class="g-field-label">Seed</span><input id="seed" class="g-input" type="text" inputmode="numeric" maxlength="9" spellcheck="false" autocomplete="off"></label>
+     <button id="reroll" class="g-btn g-btn--ink"><i data-g-icon="dice"></i>New look</button>
+    </div>
+    <label id="variation"><span class="g-field-label">Mix with</span><select class="g-input" id="mix"></select></label>
+    <p id="preset-note" class="note" hidden></p>
+   </div>
+   <div class="accept">
+    <p class="note" id="fit-note" role="status"></p>
+    <p class="error" role="alert" hidden id="maker-error"></p>
+    <button id="make-add" class="g-btn g-btn--brand" disabled><i data-g-icon="plus"></i><span>Add to box</span></button>
+   </div>
+  </section>
+ </div>
+</dialog>
+<dialog id="rebuilding" aria-labelledby="rebuild-title">
+ <div class="dialog-body prose">
+  <h2 id="rebuild-title">Opening your habitat</h2>
+  <p id="rebuild-info" role="status"></p>
+  <progress id="rebuild-progress"></progress>
+  <button class="g-btn" id="cancel-open">Cancel</button>
+ </div>
+</dialog>
+<dialog id="piece-list" aria-labelledby="list-title">
+ <div class="dialog-head">
+  <h2 id="list-title">Pieces in your box</h2>
+  <button class="g-btn g-btn--icon g-btn--ghost" data-close aria-label="Close"><i data-g-icon="cross"></i></button>
+ </div>
+ <div class="dialog-body" id="layer-list"></div>
+</dialog>
+<dialog id="kit" aria-labelledby="print-title">
+ <div class="dialog-head">
+  <h2 id="print-title">Your print kit</h2>
+  <button class="g-btn g-btn--icon g-btn--ghost" data-close aria-label="Close"><i data-g-icon="cross"></i></button>
+ </div>
+ <div class="print-grid">
+  <section id="paper-area" aria-label="Print preview">
+   <div class="preview-wrap">
+    <button id="zoom-page" aria-label="Enlarge page"><span class="sr">Enlarge page</span></button>
+    <p id="no-pages" hidden>Choose a section to preview.</p>
+   </div>
+   <div class="page-arrows">
+    <button class="g-btn g-btn--icon" id="prev" aria-label="Previous page"><i data-g-icon="arrow_left"></i></button>
+    <span id="page-now" aria-live="polite"></span>
+    <button class="g-btn g-btn--icon" id="next" aria-label="Next page"><i data-g-icon="arrow_right"></i></button>
+   </div>
+  </section>
+  <section id="print-settings" aria-label="Print settings">
+   <div class="row paper">
+    <h3>Paper</h3><div class="g-seg" role="group" aria-label="Paper">
+     <button title="8.5 × 11 in" data-format="letter" aria-pressed="true">US Letter</button>
+     <button title="210 × 297 mm" data-format="a4" aria-pressed="false">A4</button>
+    </div>
+   </div>
+   <h3>Include</h3>
+   <div class="include" id="sections">
+    <label><input type="checkbox" data-section="guide" checked>Build guide<span></span></label>
+    <label><input type="checkbox" data-section="wall" checked>Back and sides<span></span></label>
+    <label><input type="checkbox" data-section="floor" checked>Floor<span></span></label>
+    <label><input type="checkbox" data-section="pieces" checked>Standing pieces<span></span></label>
+   </div>
+   <details id="choose-pieces"><summary>Choose individual pieces</summary><p class="note">The floor keeps your full layout.</p><div class="include" id="part-filters"></div></details>
+   <div class="print-switch">
+    <label><input type="checkbox" class="g-switch" id="plain"><span>Save ink<small>Blank walls and floor. Colour pieces.</small></span></label>
+    <label><input type="checkbox" class="g-switch" id="placement" checked>Numbered floor marks</label>
+   </div>
+   <p id="print-help">Print at <b>100% actual size</b> with Fit off. Check the 50 mm bar with a ruler.</p>
+   <p id="print-error" class="error" role="alert" hidden></p>
+   <div class="downloads"><button class="g-btn g-btn--brand" id="pdf"><i data-g-icon="arrow_down_to_line"></i><span>Download PDF</span></button>
+   <button class="g-btn g-btn--ghost" id="test-page"><i data-g-icon="ruler"></i>Get just the test page</button></div>
+  </section>
+ </div>
+</dialog>
+<dialog id="enlarged" aria-labelledby="zoom-title">
+ <div class="dialog-head">
+  <h2 id="zoom-title">Page preview</h2>
+  <button class="g-btn g-btn--icon g-btn--ghost" data-close aria-label="Close enlarged page"><i data-g-icon="cross"></i></button>
+ </div>
+ <div class="zoom-content"></div>
+</dialog>
+<dialog id="help" aria-labelledby="guide-title">
+ <div class="dialog-head"><h2 id="guide-title">Make a shoebox habitat</h2><button class="g-btn g-btn--icon g-btn--ghost" data-close aria-label="Close"><i data-g-icon="cross"></i></button></div>
+ <div class="dialog-body prose">
+  <h3>1 &nbsp; Measure the inside</h3>
+  <p>Stand the shoebox on its long side with the opening facing you. Measure left to right for width, bottom to top for height, and back to front for depth. Choose centimetres or inches, then enter those measurements.</p>
+  <p class="note" id="ranges"></p>
+  <h3>2 &nbsp; Make it yours</h3>
+  <p>Start with any habitat. You can switch between them and keep each layout. Choose <b>Clear pieces</b> to start with just the scenery. What would you put in the foreground? Where could an animal find shelter?</p>
+  <p>Choose <b>Make a creature</b> to explore four Grug styles. Use <b>New look</b> to roll a new seed, or type a seed from 1 to 999999999. Save your project to keep the seed, style and cutout size together. <b>Originals</b> holds the earlier block designs. The PS1 creatures are imaginary. Choose what belongs in your scene.</p>
+  <p>Select a piece to change its size or flip it. The numbered <b>Top</b> view helps you space the feet. Each piece size includes the white paper border above the fold. Pieces snap to a free spot so the paper fits. Animal sizes are for the craft and can be changed.</p>
+  <details><summary>Keyboard and saving</summary><p>Open the piece count to select any piece. Use the arrow keys to move it 1 mm, or hold Shift for 5 mm. Escape returns to box settings. Use Ctrl or Command with Z to undo and Shift with Z to redo.</p><p><b>Save</b> downloads a project file. Return here and use <b>Open</b> to resume. Your project stays in your browser. You need a connection to load new art and generators.</p></details>
+  <h3>3 &nbsp; Test and build</h3>
+  <p>Open <b>Print kit</b> to choose A4 or US Letter. Try the test page first. Print at 100% actual size, turn Fit off and check both measurements with a ruler. Allow for printer margins and the thickness of your box. The fit has yet to be checked on a physical printer.</p>
+  <p>Ask an adult for help with scissors. Turn any sheets marked <b>Turn left</b> a quarter turn to the left. Trim the liners at the corner marks and cover each 8 mm overlap with the next sheet. Tape the backs. Test the folds between the blue marks before gluing. Use light card for the pieces and fold the striped feet away from you, under the pieces.</p>
+  <button class="g-btn g-btn--brand" data-close>Back to the studio</button>
+ </div>
+</dialog>
+<dialog id="about" aria-labelledby="about-title">
+ <div class="dialog-head"><h2 id="about-title">Credits</h2><button class="g-btn g-btn--icon g-btn--ghost" data-close aria-label="Close"><i data-g-icon="cross"></i></button></div>
+ <div class="dialog-body prose">
+  <p><b>3D models by Grug Digital (grugdigital.com)</b></p>
+  <p>Grug Digital’s Skybox Maker provides the wall and floor art. The standing pieces use renders from Asset Studio, Pack Shack and Roblox Pet Maker. Grug’s Roblox Pet Maker uses Cube Pets 2.0 by Kenney (CC0). The studio uses Grug Digital’s brand kit, type and icons.</p>
+  <p>Three.js powers the 3D view. The PDF writer uses fflate. The embedded typefaces are Schibsted Grotesk and Fredoka.</p>
+  <details><summary>Software and font licences</summary><pre id="licences"></pre></details>
+ </div>
+</dialog>
+<script src="/static/grug/grug.js"></script>
+<script type="module" src="/shoebox-habitat-studio/js/app-HL6IRPWT.js"></script>
+</body>
+</html>
+
