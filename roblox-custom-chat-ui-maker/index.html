@@ -19,207 +19,147 @@
 <meta property="og:image" content="https://grugdigital.com/roblox-custom-chat-ui-maker/menu-preview.webp">
 <meta property="og:image:alt" content="Roblox Custom Chat UI Maker preview">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="/static/grug/grug.css">
-<link rel="stylesheet" href="/static/grug/menu.css">
-<link rel="stylesheet" href="/static/grug/roblox-ui/fonts.css">
-<link rel="stylesheet" href="./editor.css">
-<link rel="stylesheet" href="/static/grug/roblox-ui/site.css">
-<script src="/static/grug/grug.js" defer></script>
-<script src="/static/grug/menu.js" defer></script>
-<script src="/static/grug/roblox-ui/site.js" defer></script>
-<script src="/static/grug/roblox-ui/notices.js" defer></script>
-<script src="./editor.js" defer></script>
+<link rel="stylesheet" href="/static/grug/grug.css?v=b6716381dd">
+<link rel="stylesheet" href="/static/grug/menu.css?v=665080db03">
+<link rel="stylesheet" href="/static/grug/roblox-ui/fonts.css?v=86bc8c0b1a">
+<link rel="stylesheet" href="/static/grug/maker.css?v=a19646f127">
+<link rel="stylesheet" href="./editor.css?v=578af87584">
+<script src="/static/grug/grug.js?v=d5f09c0105" defer></script>
+<script src="/static/grug/maker.js?v=21d769b71f" defer></script>
+<script src="/static/grug/menu.js?v=a33a87fef6" defer></script>
+<script src="/static/grug/roblox-ui/site.js?v=e5f0163457" defer></script>
+<script src="/static/grug/roblox-ui/notices.js?v=aaa27787bf" defer></script>
+<script src="./editor.js?v=8ceadfcd5b" defer></script>
 </head>
-<body class="g-root" data-maker="chat">
-<div class="shell">
-  <header class="top between">
-    <a class="brand" href="/" aria-label="Grug Digital home">
-      <span data-g-logo="lockup" aria-hidden="true"></span><span data-g-logo="tile" aria-hidden="true"></span>
-    </a>
-    <div class="actions row">
-      <button id="open" class="g-btn g-btn--ghost" aria-label="Open style" title="Open an original .rbxmx from this maker"><span>Open<span class="long"> style</span></span></button>
-      <input id="openFile" type="file" accept=".rbxmx" hidden>
-      <button id="setup" class="g-btn g-btn--ghost" aria-label="Studio setup" title="Studio setup"><span><span class="long">Studio </span><span class="setupWord">setup</span></span></button>
-      <button id="export" class="g-btn g-btn--brand" aria-label="Export .rbxmx" title="Download GrugChatStyleV2.rbxmx"><span>Export<span class="long"> .rbxmx</span></span></button>
-      <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
-    </div>
-  </header>
-  <main>
-    <p class="lab-status"><b>Experimental</b><span>Not yet tested in Roblox Studio.</span></p>
-    <div class="heading between">
-      <h1 class="g-h1">Roblox Custom Chat UI Maker</h1>
-      <div class="history row" role="group" aria-label="Style history">
-        <button id="undo" class="g-btn g-btn--ghost maker-word" title="Undo" aria-label="Undo" disabled>Undo</button>
-        <button id="redo" class="g-btn g-btn--ghost maker-word" title="Redo" aria-label="Redo" disabled>Redo</button>
-        <button id="reset" class="g-btn g-btn--ghost" title="Reset style" aria-label="Reset style"><span>Reset</span></button>
+<body class="g-root mk" data-maker="chat">
+<header class="mk-bar">
+  <a class="mk-home" href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span><span data-g-logo="tile"></span></a>
+  <h1 aria-label="Roblox Chat Maker"><span class="mk-long">Roblox </span>Chat Maker<span class="mk-beta">Experimental</span></h1>
+  <p id="fileError" class="mk-say bad" role="alert" hidden></p>
+  <button id="open" class="mk-tool" type="button" title="Open a chat you saved" aria-label="Open a chat you saved"><i data-g-icon="folder_open"></i><span>Open</span></button>
+  <input id="openFile" type="file" accept=".rbxmx" hidden>
+  <button id="setup" class="mk-tool" type="button" title="Help and credits" aria-label="Help and credits"><i data-g-icon="book"></i><span>Help</span></button>
+  <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+</header>
+<noscript>Turn on JavaScript to use this maker.</noscript>
+<main class="mk-main">
+  <section class="mk-stage" aria-label="Your chat">
+    <div class="mk-top">
+      <div class="mk-seg device" role="group" aria-label="View">
+        <button type="button" data-view="close" aria-pressed="true" title="Close up"><i data-g-icon="magnifying_glass"></i><span>Close up</span></button>
+        <button type="button" data-view="desktop" aria-pressed="false" title="On a computer"><i data-g-icon="desktop"></i><span>Computer</span></button>
+        <button type="button" data-view="phone" aria-pressed="false" title="On a phone"><i data-g-icon="mobile_phone"></i><span>Phone</span></button>
+      </div>
+      <div class="mk-row">
+        <button id="undo" class="mk-round" type="button" title="Undo" aria-label="Undo" disabled><i data-g-icon="arrow_uturn_up_left"></i></button>
+        <button id="redo" class="mk-round" type="button" title="Redo" aria-label="Redo" disabled><i data-g-icon="arrow_uturn_up_right"></i></button>
+        <button id="reset" class="mk-round" type="button" title="Start over" aria-label="Start over"><i data-g-icon="recover"></i></button>
       </div>
     </div>
-    <noscript>Turn on JavaScript to use this editor.</noscript>
-    <p id="fileError" class="issue" role="alert" hidden></p>
-    <div id="workspace">
-      <section class="g-card live" aria-label="Local chat preview">
-        <div class="g-seg modes" role="group" aria-label="Preview view">
-          <button data-view="close" aria-pressed="true" title="Centered detail">Close-up</button>
-          <button data-view="desktop" aria-pressed="false" title="Illustrative desktop placement">Desktop</button>
-          <button data-view="phone" aria-pressed="false" title="Illustrative phone placement">Phone</button>
+    <div id="stage" role="group" aria-label="A pretend chat. Nothing here is sent.">
+      <div id="scene">
+        <div id="player" aria-hidden="true"><div id="bubble">Over here!</div><img src="./pics/player.webp" alt=""></div>
+        <div id="frameLayer" aria-hidden="true"></div>
+        <div id="chat">
+          <div id="tabsDemo" hidden><span>General</span><span>Team</span></div>
+          <div id="messages" tabindex="0" role="region" aria-label="Sample messages"></div>
+          <div id="bar"><span id="draft"></span><span id="caret" aria-hidden="true"></span></div>
         </div>
-        <div id="stage" role="group" aria-label="Fictional messages only. No live chat.">
-          <div id="scene">
-            <div id="frameLayer" aria-hidden="true"></div>
-            <div id="chat">
-              <div id="tabsDemo" hidden><span>General</span><span>Team</span></div>
-              <div id="messages" tabindex="0" role="region" aria-label="Sample messages"></div>
-              <div id="bar"><span id="draft"></span><span id="caret" aria-hidden="true"></span></div>
-            </div>
-          </div>
-          <div id="closedSample" class="note" hidden>Sample closed</div>
-        </div>
-        <div class="motion-actions" id="motionActions" hidden>
-          <button id="playMotion" class="g-btn g-btn--sm" type="button">
-            <span>Play</span>
-          </button>
-          <input id="timeline" class="g-range" type="range" min="0" max="760" value="0" step="1" aria-label="Frame preview timeline">
-          <output id="timeRead" for="timeline" class="note" aria-live="off"></output>
-          <button id="toggleSample" class="g-btn g-btn--sm g-btn--ghost" type="button">Close sample</button>
-        </div>
-        <div class="demo-actions between" id="demoActions">
-          <button id="next" class="g-btn g-btn--ghost g-btn--sm" title="Cycle through local samples">Next sample</button>
-          <label class="toggle" title="Show a fixed, unsent example"><input type="checkbox" id="typing" class="g-switch">Show typing</label>
-        </div>
-        <p id="caption" class="note">Samples only. Names and fonts are illustrative.</p>
-      </section>
-      <section class="g-card editor" aria-labelledby="paletteTitle">
-        <div class="between palette-heading">
-          <h2 id="paletteTitle" class="g-h4">Lospec palettes</h2>
-          <a id="paletteSource" class="source-link" href="https://lospec.com/palette-list/slso8" target="_blank" rel="noopener noreferrer"><span></span></a>
-        </div>
-        <div id="presets" role="group" aria-label="Color themes"></div>
-        <div class="g-seg sections" role="group" aria-label="Style controls">
-          <button data-panel="window" aria-pressed="true" aria-controls="windowPanel">Window</button>
-          <button data-panel="input" aria-pressed="false" aria-controls="inputPanel">Input bar</button>
-          <button data-panel="motion" aria-pressed="false" aria-controls="motionPanel">Motion</button>
-          <button data-panel="extras" aria-pressed="false" aria-controls="extrasPanel">Extras</button>
-        </div>
-        <div id="windowPanel">
-          <div class="type-grid" id="windowType"></div>
-          <div class="color-grid" id="windowColors"></div>
-          <div id="windowOpacity"></div>
-          <details id="windowBorder" class="stroke"><summary>Text outline</summary><div id="windowLine"></div></details>
-        </div>
-        <div id="inputPanel" hidden>
-          <p class="note">Players can type emoji in Roblox chat. Appearance varies by device. Roblox handles filtering and the chat controls.</p>
-          <label class="toggle link-type"><input type="checkbox" class="g-switch" id="linkType">Match window font and size</label>
-          <div id="inputType" class="type-grid"></div>
-          <div class="color-grid" id="inputColors"></div>
-          <div id="inputOpacity"></div>
-          <details id="inputBorder" class="stroke"><summary>Text outline</summary><div id="inputLine"></div></details>
-        </div>
-        <div id="motionPanel" hidden>
-          <label class="toggle" for="motion"><input type="checkbox" id="motion" class="g-switch" aria-describedby="motionIntro">Animate the outer frame</label>
-          <p class="note" id="motionIntro">Only the frame animates when the chat icon changes state. Roblox controls the chat window.</p>
-          <p class="note motion-off" id="motionOff">Turn it on to design opening, closing and toggle effects. Player settings can reduce motion.</p>
-          <div id="motionOptions" hidden>
-            <div class="g-seg" id="phasePicker" role="group" aria-label="Frame effect">
-              <button data-phase="open" aria-pressed="true">Open</button>
-              <button data-phase="close" aria-pressed="false">Close</button>
-              <button data-phase="toggle" aria-pressed="false">Toggle</button>
-            </div>
-            <p class="note" id="phaseNote">Toggle runs alongside Open and Close. The longer effect sets the total time.</p>
-            <div id="tracks"></div>
-            <div class="color-grid" id="frameColors"></div>
-            <div id="thickControl"></div>
-          </div>
-        </div>
-        <div id="extrasPanel" hidden>
-          <p class="note">Style features already enabled in Studio. Both use the window font and size on opaque backgrounds.</p>
-          <label class="toggle option"><input type="checkbox" id="styleTabs" class="g-switch">Style channel tabs</label>
-          <div id="tabsOptions" hidden>
-            <div class="color-grid" id="tabsColors"></div>
-            <p class="note">General and Team are examples. Roblox chooses the available channels. Tabs are off by default in Studio.</p>
-          </div>
-          <label class="toggle option"><input type="checkbox" id="styleBubbles" class="g-switch">Style avatar bubbles</label>
-          <div id="bubbleOptions" hidden>
-            <div id="bubbleStage"><div id="bubble">Over here!</div></div>
-            <div class="color-grid" id="bubbleColors"></div>
-            <p class="note">Roblox draws the bubble above the avatar. Shape and spacing are illustrative.</p>
-          </div>
-        </div>
-        <p class="issue" id="colorError" role="alert" hidden></p>
-        <div class="help-note note" id="colorHelp">Pick a tile for more swatches or enter a hex code.</div>
-        <div class="contrast-row between">
-          <details id="contrast">
-            <summary><span id="contrastSummary">Text contrast</span></summary>
-            <table><thead><tr><th scope="col">Text</th><th scope="col">Preview</th><th scope="col">Lowest</th></tr></thead><tbody id="scores"></tbody></table>
-            <p class="note">Target 4.5 to 1. Lowest estimates a conservative minimum over a range of backgrounds. Name colors, outlines, platform controls and player settings can change readability.</p>
-          </details>
-          <button hidden class="g-btn g-btn--sm" id="fix">Fix contrast</button>
-        </div>
-      </section>
-      <section class="g-card layout" aria-labelledby="layoutTitle">
-        <div class="between"><h2 class="g-h4" id="layoutTitle">Window layout</h2><output id="placement" class="note"></output></div>
-        <div class="layout-body">
-          <div id="align" role="group" aria-label="Window alignment"></div>
-          <div id="scale"></div>
-        </div>
-        <p class="note">Scale is relative to Roblox’s default size on each device.</p>
-      </section>
+      </div>
+      <div id="closedSample" class="mk-say" hidden>Closed</div>
     </div>
-    <p class="foot note">Local preview. Export to keep your style.</p>
-    <span id="liveStatus" class="sr-only" role="status"></span>
-  <footer class="lab-footer"><a class="lab-directory" href="/directory/">Site directory</a></footer>
-  </main>
-</div>
-<dialog id="swatches" aria-labelledby="shadeTitle" class="g-card">
-  <div class="between"><h2 id="shadeTitle" class="g-h4">Choose a color</h2><button id="closeColor" class="g-btn maker-word g-btn--ghost" aria-label="Close colors">Close</button></div>
-  <div id="paletteOptions" class="g-seg" role="group" aria-label="Browse swatches"></div>
-  <div class="between"><span id="swatchName"></span><a class="source-link" id="swatchSource" href="https://lospec.com/palette-list/slso8" target="_blank" rel="noopener noreferrer"><span></span></a></div>
-  <div id="swatchList" role="group" aria-label="Palette swatches"></div>
-  <div class="between custom-color">
-    <label class="row"><input type="color" id="nativeColor" aria-label="Custom color">Custom color</label>
-    <output id="colorValue" class="g-num"></output>
-    <button class="g-btn g-btn--brand g-btn--sm" id="applyColor">Apply</button>
-  </div>
-</dialog>
-<dialog id="guide" class="g-card" aria-labelledby="guideTitle">
-  <div class="between dialog-top">
-    <h2 class="g-h3" id="guideTitle">Studio setup</h2>
-    <button class="g-btn maker-word g-btn--ghost" id="closeGuide" aria-label="Close setup" autofocus>Close</button>
-  </div>
-  <p class="notice" id="downloadStatus" role="status" hidden></p>
-  <p class="issue" id="guideWarning" hidden>Some text has low contrast. Check the text contrast panel before installing.</p>
+    <div class="mk-acts">
+      <button id="next" class="mk-act " type="button" data-name="Next chat" aria-label="Show another chat" title="Show another chat"><i data-g-icon="arrows_clockwise"></i></button>
+      <button id="shuffle" class="mk-act big hot" type="button" data-name="Shuffle" aria-label="Shuffle the look" title="Shuffle the look"><i data-g-icon="dice"></i></button>
+      <button id="export" class="mk-act big go" type="button" data-name="Download" aria-label="Download for Studio" title="Download for Studio"><i data-g-icon="arrow_down_to_bracket"></i></button>
+      <button id="typeAct" class="mk-act " type="button" data-name="Type" aria-label="Show someone typing" title="Show someone typing"><i data-g-icon="pencil"></i></button>
+    </div>
+  </section>
+  <section class="mk-panel" aria-label="Design your chat">
+    <nav class="mk-tabs" aria-label="Settings">
+      <button type="button" data-side="colors" aria-pressed="true" aria-controls="colorsPanel"><span class="thumb"><i data-g-icon="palette"></i></span>Colors</button><button type="button" data-side="text" aria-pressed="false" aria-controls="textPanel"><span class="thumb"><i data-g-icon="font"></i></span>Text</button><button type="button" data-side="place" aria-pressed="false" aria-controls="placePanel"><span class="thumb"><i data-g-icon="move"></i></span>Place</button><button type="button" data-side="motion" aria-pressed="false" aria-controls="motionPanel"><span class="thumb"><i data-g-icon="play"></i></span>Motion</button><button type="button" data-side="extras" aria-pressed="false" aria-controls="extrasPanel"><span class="thumb"><i data-g-icon="person_body"></i></span>Extras</button>
+    </nav>
+    <div class="mk-scroll">
+      <section id="colorsPanel" class="mk-stack" aria-label="Colors">
+        <div id="presets" class="presets" role="group" aria-label="Color sets"></div>
+        <div class="mk-dots" id="windowColors"></div>
+        <div id="contrast"><p class="note" id="contrastSummary"></p><button class="mk-btn" id="fix" type="button" hidden><i data-g-icon="eye"></i>Make it readable</button></div>
+        <div id="windowOpacity"></div>
+        <div id="inputOpacity"></div>
+        <a id="paletteSource" class="link small" href="https://lospec.com/palette-list/slso8" target="_blank" rel="noopener noreferrer"><span></span></a>
+      </section>
+      <section id="textPanel" class="mk-stack" aria-label="Text" hidden>
+        <label class="mk-switch">Same font for typing<input type="checkbox" class="g-switch" id="linkType"></label>
+        <div class="mk-seg fill" id="textPick" role="group" aria-label="Text to change"><button type="button" data-text="window" aria-pressed="true">Messages</button><button type="button" data-text="input" aria-pressed="false">Typing</button></div>
+        <div id="windowText_" class="mk-stack"><div id="windowType"></div><div id="windowLine" class="line"></div><div id="windowFonts" class="mk-fonts" role="group" aria-label="Message font"></div></div>
+        <div id="inputText_" class="mk-stack" hidden><div id="inputType"></div><div id="inputLine" class="line"></div><div id="inputFonts" class="mk-fonts" role="group" aria-label="Typing font"></div></div>
+      </section>
+      <section id="placePanel" class="mk-stack" aria-label="Place" hidden>
+        <div id="align" role="group" aria-label="Where the chat sits"></div>
+        <div id="scale" class="mk-stack"></div>
+      </section>
+      <section id="motionPanel" class="mk-stack" aria-label="Motion" hidden>
+        <label class="mk-switch" for="motion">A frame that moves<input type="checkbox" id="motion" class="g-switch"></label>
+        <div id="motionOptions" class="mk-stack" hidden>
+          <div class="mk-seg fill" id="phasePicker" role="group" aria-label="When it moves">
+            <button type="button" data-phase="open" aria-pressed="true">Open</button><button type="button" data-phase="close" aria-pressed="false">Close</button><button type="button" data-phase="toggle" aria-pressed="false">Both</button>
+          </div>
+          <div id="motionActions" hidden>
+            <button id="playMotion" class="mk-round" type="button"><i data-g-icon="play"></i><span hidden></span></button>
+            <input id="timeline" type="range" min="0" max="760" value="0" step="1" aria-label="Look at one moment"><output id="timeRead" for="timeline" aria-live="off" hidden></output>
+            <button id="toggleSample" type="button" hidden></button>
+          </div>
+          <div id="tracks"></div>
+          <div class="mk-dots" style="--cols:2" id="frameColors"></div>
+          <div id="thickControl"></div>
+        </div>
+      </section>
+      <section id="extrasPanel" class="mk-stack" aria-label="Extras" hidden>
+        <label class="mk-switch">Speech bubbles<input type="checkbox" id="styleBubbles" class="g-switch"></label>
+        <div id="bubbleOptions" hidden><div class="mk-dots" style="--cols:2" id="bubbleColors"></div></div>
+        <label class="mk-switch">Channel tabs<input type="checkbox" id="styleTabs" class="g-switch"></label>
+        <div id="tabsOptions" hidden><div class="mk-dots" style="--cols:4" id="tabsColors"></div></div>
+      </section>
+      <p id="colorError" role="alert" hidden></p>
+    </div>
+  </section>
+</main>
+<div hidden><div id="demoActions"></div><input type="checkbox" id="typing"><p id="caption"></p><p id="motionOff"></p><p id="phaseNote"></p><p id="colorHelp"></p><output id="placement"></output><table><tbody id="scores"></tbody></table></div>
+<span id="liveStatus" class="sr" role="status"></span>
+<dialog id="guide" class="mk-sheet" aria-labelledby="guideTitle">
+  <div class="dialog-head"><h2 id="guideTitle">Put it in your game</h2><button class="mk-round close" id="closeGuide" type="button" aria-label="Close" autofocus><i data-g-icon="cross"></i></button></div>
+  <p id="downloadStatus" role="status" hidden></p>
+  <p id="guideWarning" hidden>Some words are hard to read. You can fix that under Colors first.</p>
   <ol>
     <li>Open a private test copy. In <b>Explorer</b>, select <b>TextChatService</b>. In <b>Properties</b>, set <b>PlatformIntegratedChat</b> to <b>Enabled</b>. Review existing chat scripts first. Roblox requires this mode starting in May 2027. <a href="https://create.roblox.com/docs/chat/platform-integrated-chat" target="_blank" rel="noopener noreferrer">Migration guide</a></li>
     <li>Expand <b>StarterPlayer</b>. Right-click <b>StarterPlayerScripts</b> and choose <b>Insert → Import Roblox Model</b>. Pick <b>GrugChatStyleV2.rbxmx</b>. Keep just one <b>GrugChatStyle</b> LocalScript there.</li>
     <li>Press <b>F5</b> to test. Check the native window, input and safety controls. Use <b>Shift + F5</b> to stop. If importing is unavailable, use the LocalScript below.</li>
   </ol>
   <p class="note" id="optionalGuide" hidden></p>
-  <div class="inset" id="motionGuide" hidden>
-    <b>Test the optional frame</b>
+  <div class="guide-end"><button class="mk-btn go lip" id="exportAgain" type="button"><i data-g-icon="arrow_down_to_bracket"></i>Download</button></div>
+  <details class="mk-more" id="motionGuide" hidden>
+    <summary>The moving frame</summary>
     <p id="frameSummary"></p>
     <p>In Play mode, close and reopen chat with Roblox’s topbar icon. The brief outline follows changes to the icon. An idle fade does not trigger the frame. When enabled, the toggle accent plays in both directions. Roblox handles the window itself.</p>
     <p>Reduce Motion, unavailable controls or missing bounds skip the effect. An edge at the screen boundary can be clipped. Fast taps between checks may be missed. <a href="https://create.roblox.com/docs/reference/engine/classes/StarterGui#GetCore" target="_blank" rel="noopener noreferrer">Chat icon state</a></p>
-  </div>
-  <div class="inset"><b>Change or remove</b><p>Reopen an original V1 or V2 .rbxmx with <b>Open style</b>. V1 opens with motion off. With Play stopped, replace the previous script or remove it to restore the place’s own styling. Start a fresh test. The Studio chat mode is separate.</p></div>
-  <details id="limits"><summary>How the preview translates to Roblox</summary>
+  </details>
+  <details class="mk-more"><summary>Change it or take it out</summary><p>Open the same file here to change it. With Play stopped, replace the old script, or remove it to bring back the place’s own look. Then start a fresh test. The Studio chat mode is separate.</p></details>
+  <details class="mk-more" id="limits"><summary>What Roblox decides</summary>
     <p>Roblox draws the default chat window. Font previews, names, wrapping, scale, padding, controls and player transparency preferences can differ. Desktop and Phone show approximate placement. The maker offers text sizes from 12 to 30. The browser examples never enter the model.</p>
     <p>The script changes appearance only. It leaves channels, roles, permissions, reporting, muting, blocking, parental controls, filtering and Quick Words with Roblox. It never reads or sends messages.</p>
     <p>This style targets the existing default window and input bar. A separate TextChannelWindow uses its own settings. Hidden features stay hidden. The optional frame uses non-interactive strips outside the combined chat bounds. The preview switches samples instantly to isolate the effect. Roblox decides when the native UI appears and disappears. If a configuration or font is missing, check Output. Update Studio if the platform setting is unavailable.</p>
     <p>Test in a copy first. Enabling the platform mode affects older chat code. While Studio permits, restore the copy’s previous mode in Properties if needed. Removing this script does not migrate older code.</p>
     <p><a href="https://create.roblox.com/docs/chat/chat-window" target="_blank" rel="noopener noreferrer">Native chat settings</a> · <a href="https://create.roblox.com/docs/chat/guidelines" target="_blank" rel="noopener noreferrer">Chat guidelines</a></p>
   </details>
-  <details id="viewScript"><summary>View LocalScript</summary>
-    <p class="note">As an alternative, paste this into one new LocalScript in StarterPlayerScripts. Name it GrugChatStyle.</p>
+  <details class="mk-more" id="viewScript"><summary>The script</summary>
+    <p>If importing doesn’t work, paste this into one LocalScript named GrugChatStyle in StarterPlayerScripts.</p>
     <textarea id="source" spellcheck="false" readonly aria-label="LocalScript source"></textarea>
-    <div class="between"><button class="g-btn g-btn--sm" id="copy">Copy source</button><button id="saveCode" class="g-btn g-btn--sm g-btn--ghost">Save .luau</button></div>
-    <p class="issue" id="copyError" hidden role="alert"></p>
+    <div class="btns"><button class="mk-btn" id="copy" type="button">Copy</button><button id="saveCode" class="mk-btn" type="button">Save .luau</button></div>
+    <p id="copyError" hidden role="alert"></p>
   </details>
-  <details id="properties"><summary>Studio property values</summary><p class="note">These are the requested values under TextChatService. You can also enter them directly in Properties.</p><div id="propertyRows"></div></details>
-  <details id="credits"><summary>Palette and font credits</summary>
-    <ul id="creditList"></ul>
-    <p>All 45 font choices use Roblox’s built-in faces in Studio. The browser uses local approximations, including Schibsted Grotesk for Builder Sans.</p>
-    <details><summary>Preview font licenses</summary><pre id="notices"></pre></details>
-  </details>
-  <div class="end"><button class="g-btn g-btn--brand" id="exportAgain">Export .rbxmx</button></div>
+  <details class="mk-more" id="properties"><summary>The settings it uses</summary><div id="propertyRows"></div></details>
+  <details class="mk-more" id="credits"><summary>Credits</summary><ul id="creditList"></ul><p>Palettes from Lospec. Studio uses Roblox’s own fonts, so they can look a little different there.</p><details class="mk-more"><summary>Font licenses</summary><pre id="notices"></pre></details></details>
+  <p class="note">New maker: not tried in Roblox Studio yet.</p>
 </dialog>
 <script type="text/plain" id="fontLicenses"></script>
 </body>
