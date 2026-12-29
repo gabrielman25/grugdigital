@@ -10,8 +10,8 @@ function ask(msg){
 }
 const sets=['street','medieval','military'],BG=['#a9b3c5','#c7b6c8','#c6baa5','#b1c0b1'];
 async function series(s){
- let n=0,ended=false,rows=[];const queries=s.q.toLowerCase().split(/\s+/).filter(Boolean),base=seedNumber(s.seed),use=s.style==='all'?sets:[s.style];
- return {get length(){return ended?rows.length:undefined},async item(i){
+ let n=0,ended=false,rows=[],pruned=0;const queries=s.q.toLowerCase().split(/\s+/).filter(Boolean),base=seedNumber(s.seed),use=s.style==='all'?sets:[s.style];
+ return {get length(){return ended?rows.length:undefined},prune(i){while(pruned<Math.min(i,rows.length))delete rows[pruned++]},async item(i){
   if(rows[i])return rows[i];if(ended)return null;
   let tries=0;while(rows.length<=i&&tries++<120){
    const x=n++,pack=s.mode==='packs'||(s.mode==='all'&&x%3===0),serial=s.mode==='all'?Math.floor(x/3):x,set=use[(pack?serial:x)%use.length],seed=String((base+Math.imul(x+1,2719))>>>0),theme=pack&&set==='street'?['pastel','winter','city'][Math.floor(serial/use.length)%3]:'city';

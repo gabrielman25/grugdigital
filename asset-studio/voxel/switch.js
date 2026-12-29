@@ -1,4 +1,5 @@
 import { MODE, SETTINGS, remember, resume } from './preferences.js';
+import { createStudioSwitcher } from '/static/grug/studio-switcher.mjs';
 // Standard mode keeps the original Studio and all its exports. Only the small
 // switch and the existing Voxelize entry are installed on an ordinary visit.
 export const loadMode = () => import('./mode.js');
@@ -23,6 +24,15 @@ const skin = `
  content:"Preparing voxels…";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
  font:600 14px/1.4 'Grug Studio Sans',sans-serif;color:#555b63;white-space:nowrap
 }
+
+/* The native crossfade keeps an inert copy after the market styles are released. */
+.gs:not(.mx-on) .stage .old .gm-browse{display:none!important}
+/* Same compact Studio selector as the other catalogs. Native mode buttons
+   retain their original handlers but are represented by the single dropdown. */
+.mx-switch .grug-studio-select{font:650 14px/1.2 'Grug Studio Sans',Arial,sans-serif;background:var(--bg);color:var(--text);border:0;border-radius:8px;min-height:36px;max-width:172px;padding:0 8px;cursor:pointer}
+.mx-switch .grug-studio-select:focus-visible{outline:3px solid var(--deep);outline-offset:2px}.mx-switch button[hidden]{display:none!important}
+@container(max-width:545px){.mx-switch .grug-studio-select{min-height:34px;max-width:126px;font-size:13px;padding:0 5px}}
+@container(max-width:355px){.mx-switch .grug-studio-select{max-width:105px;font-size:12px;padding:0 3px}}
 
 .mx-switch{display:flex;align-items:stretch;border-radius:999px;padding:3px;background:var(--bg);color:var(--text);flex:none;box-shadow:inset 0 0 0 1px var(--edge);gap:1px}
 .mx-switch button,.mx-tools{font:700 15px/1.15 'Grug Studio Sans',sans-serif;border:0;border-radius:999px;cursor:pointer;min-height:38px;white-space:nowrap}
@@ -167,6 +177,15 @@ export function install(app, eager) {
   bar.querySelector('.brand').after(holder, tools);
   const std = holder.firstElementChild,
     roblox = holder.lastElementChild;
+  // Route only cross-studio selections. Standard/Roblox go through the exact
+  // existing activation handlers; all state and URL logic stays native.
+  const switcher = createStudioSwitcher(requested() ? 'roblox' : 'standard', {navigate(key, url){
+    if (key === 'standard') std.click();
+    else if (key === 'roblox') roblox.click();
+    else location.assign(url);
+  }});
+  std.hidden = roblox.hidden = true;
+  holder.append(switcher);
   const brand = bar.querySelector('.brand .logo'),
     brandURL = brand?.getAttribute('href');
   const title = document.title;
@@ -178,6 +197,7 @@ export function install(app, eager) {
     document.title = enabled ? 'Roblox Mode · Grug Asset Studio' : title;
     std.setAttribute('aria-pressed', String(!enabled));
     roblox.setAttribute('aria-pressed', String(enabled));
+    switcher.value = enabled ? 'roblox' : 'standard';
     tools.hidden = !enabled;
     if (brand) {
       // On narrow screens the logo doubles as the way back to the asset list.
@@ -226,7 +246,7 @@ export function install(app, eager) {
     reflect(false);
     if(!remember(MODE,'standard')&&focus)app.tell('Standard is on for this visit. Site storage is unavailable.');
     prior?.dispose();
-    if (focus) std.focus({ preventScroll: true });
+    if (focus) switcher.focus({ preventScroll: true });
   }
   async function enable(push = false) {
     if (active) return;

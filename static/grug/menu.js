@@ -13,7 +13,7 @@
       ['Characters', '/asset-studio/#search-everything&type=people', '/static/grug/menu-previews/featured-people.webp'],
       ['Monsters', '/asset-studio/#search-everything&type=monsters', '/static/grug/menu-previews/featured-monsters.webp'],
       ['Landscapes', '/asset-studio/#search-everything&type=landscapes', '/static/grug/menu-previews/featured-landscapes.webp'],
-      ['Roblox Classic Clothing', '/roblox-classic-clothing/', '/avatar-maker/engines/classic-shirt.webp']] },
+      ['Roblox Wearables', '/roblox-classic-clothing/', '/avatar-maker/engines/classic-shirt.webp']] },
     { name: 'Characters', icon: 'people', accent: 'pink', links: [
       ['GrugSapiens™', '/asset-studio/characters/', '/static/grug/menu-previews/grugsapiens.webp'],
       ['Stylized Character Creator', '/character/stylized/', '/static/grug/menu-previews/stylized-creator.webp'],

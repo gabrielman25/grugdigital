@@ -28,9 +28,9 @@ async function series(s){
  if(s.seed!=='grug-2027'){const shift=base%ordered.length;ordered=ordered.slice(shift).concat(ordered.slice(0,shift))}
  const known=ordered.filter(d=>s.line==='all'||d.line===s.line).map(d=>label(d,s.slot)).filter(d=>d&&okay(d,s.q));
  const rows=s.source==='generated'?[]:s.source==='studio'||s.q?known.slice():known.slice(0,16);
- let knownAt=s.source==='generated'?known.length:rows.length,next=0,ended=s.source==='studio';
+ let knownAt=s.source==='generated'?known.length:rows.length,next=0,ended=s.source==='studio',pruned=0;
  const ids=Object.keys(lines),wanted=s.line==='all'?ids:[s.line];
- return {get length(){return ended?rows.length:undefined},async item(i){
+ return {get length(){return ended?rows.length:undefined},prune(i){while(pruned<Math.min(i,rows.length))delete rows[pruned++]},async item(i){
    if(rows[i])return rows[i];if(ended)return null;
    const m=await engine();
    // Recipe metadata is fast; avoid painting a thousand unmatched assets.
@@ -136,9 +136,9 @@ async function detail(row){
  const o=orbit(cvs,update,defaultYaw(row.slot));o.draw();$('[data-reset]',body).onclick=o.reset;const b=$('[data-export]',body);b.onclick=async()=>{b.disabled=true;try{await download(row)}finally{b.disabled=false}};
  d.addEventListener('close',()=>{URL.revokeObjectURL(url);o.dispose()},{once:true});
 }
-mountCatalog({name:'Classic clothing',defaults:{slot:'shirt',line:'all',source:'all'},groups:[
+export const clothingAPI={name:'Classic clothing',defaults:{slot:'shirt',line:'all',source:'all'},groups:[
  {key:'slot',name:'Clothing',items:[['shirt','Classic shirts'],['pants','Classic pants']]},
  {key:'line',name:'Collections',items:[['all','All collections'],['street','Streetwear','#4fd8c4'],['grug','Grug','#9be338'],['kimiland','Kimiland','#ff8fc2'],['mil','Military','#7b8551'],['med','Medieval','#d8ad54']]},
  {key:'source',name:'Browse',items:[['all','Studio + generated'],['studio','Studio designs'],['generated','Generated only']]}
- ],series,preview:async row=>{const [a,f]=await Promise.all([art(row),faceAtlas(row)]);return renderGarment(a.c,f,row.slot,defaultYaw(row.slot),300,row.key)},detail,download});
+ ],series,preview:async (row,state)=>{const [a,f]=await Promise.all([art(row),faceAtlas(row)]);return renderGarment(a.c,f,row.slot,defaultYaw(row.slot),state?.previewSize||300,row.key)},detail,download};
 addEventListener('pagehide',()=>{enginePromise?.then(m=>m.dispose()).catch(()=>{});painter?.renderer.dispose()});
