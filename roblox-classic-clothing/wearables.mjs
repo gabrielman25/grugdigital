@@ -21,8 +21,8 @@ async function series(state){
 }
 const url=new URL(location.href);
 if(!url.searchParams.has('kind')&&['shirt','pants'].includes(url.searchParams.get('slot'))){url.searchParams.set('kind',url.searchParams.get('slot'));history.replaceState(history.state,'',url)}
-mountCatalog({name:'Roblox wearables',storageKey:'grug.wearables.saved.v1',defaults:{kind:'all',line:'all',source:'all',color:'all'},groups:[
- {key:'kind',name:'Categories',items:[['all','All wearables'],['shirt','Classic shirts'],['pants','Classic pants'],['accessories','All accessories'],...ACCESSORY_GROUPS]},
+mountCatalog({name:'Roblox wearables',pictures:'/roblox-classic-clothing/pics/',storageKey:'grug.wearables.saved.v1',defaults:{kind:'all',line:'all',source:'all',color:'all'},groups:[
+ {key:'kind',pictures:true,name:'Categories',items:[['all','All wearables'],['shirt','Classic shirts'],['pants','Classic pants'],['accessories','All accessories'],...ACCESSORY_GROUPS]},
  {...clothingAPI.groups[1],when:s=>garment(s.kind)},
  {...clothingAPI.groups[2],when:s=>garment(s.kind)},
  {key:'color',name:'Colors',when:s=>s.kind!=='all'&&!garment(s.kind),items:[['all','All colors'],...['black','white','gray','red','orange','yellow','brown','green','teal','blue','purple','pink'].map(c=>[c,c[0].toUpperCase()+c.slice(1)])]}

@@ -65,10 +65,10 @@ async function detailPack(row,state){
  sz.onchange=arms.onchange=showPack;showPack();d.addEventListener('close',()=>version++,{once:true});
  const b=$('[data-zip]',body);b.onclick=async()=>{b.disabled=true;try{await packDownload(row,Number(sz.value),arms.value==='slim')}finally{b.disabled=false}};
 }
-export const skinAPI={name:'Minecraft skins',defaults:{mode:'all',style:'all',size:'64'},groups:[
+export const skinAPI={name:'Minecraft skins',pictures:'/minecraft-skins/pics/',defaults:{mode:'all',style:'all',size:'64'},groups:[
  {key:'size',name:'Skin resolution',toolbar:'#gcResolution',items:[['64','X8'],['128','X16']]},
- {key:'mode',name:'Marketplace',items:[['all','All skins & packs'],['singles','Individual skins'],['packs','Skin packs']]},
- {key:'style',name:'Collections',items:[['all','All collections'],['street','Streetwear','#f986a9'],['medieval','Fantasy','#b18bee'],['military','Military','#91ab79']]}
+ {key:'mode',pictures:true,name:'Marketplace',items:[['all','All skins & packs'],['singles','Individual skins'],['packs','Skin packs']]},
+ {key:'style',pictures:true,name:'Collections',items:[['all','All collections'],['street','Streetwear','#f986a9'],['medieval','Fantasy','#b18bee'],['military','Military','#91ab79']]}
  ],series,preview:(row,state)=>ask({action:'preview',row,size:sizeOf(state),slim:!!state?.slim}),detail,download,buttonLabel:row=>row.pack?'Download ZIP':'Download PNG'};
 if(document.body.dataset.catalog==='skins'&&document.querySelector('#gcGrid'))mountCatalog(skinAPI);
 addEventListener('pagehide',()=>worker?.terminate());
