@@ -360,9 +360,9 @@ function starter(id){
     const series=cursorLoops.get(id)||[id];
     project.states[0]=state(series.map(tile=>frame(cursorPixels(tile))),id===10?3:6);
     if(id===168){
-        // All three native shapes share the same tip. No outlines or recolouring added.
-        project.states[1]=state([frame(cursorPixels(86))]);
-        project.states[2]=state([frame(cursorPixels(87))]);
+        // Classic uses the original Open hand and Grab tiles with the shared project hotspot.
+        project.states[1]=state([frame(cursorPixels(138))]);
+        project.states[2]=state([frame(cursorPixels(139))]);
     }
     return project;
 }
