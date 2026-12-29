@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#EFEFEF">
 <meta name="robots" content="noindex">
-<title>Roblox Custom Cursor Maker · Experimental · Grug Digital</title>
+<title>Roblox Cursor Maker · Grug Digital</title>
 <meta name="description" content="Draw a cursor or import an image. Animate idle, hover and press states, then export a cursor model for Roblox Studio.">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://grugdigital.com/roblox-custom-cursor-maker/">
@@ -19,280 +19,196 @@
 <meta property="og:image" content="https://grugdigital.com/roblox-custom-cursor-maker/menu-preview.webp">
 <meta property="og:image:alt" content="Roblox Custom Cursor Maker preview">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="/static/grug/grug.css">
-<link rel="stylesheet" href="/static/grug/menu.css">
-<link rel="stylesheet" href="./editor.css?v=67ac122884f3">
-<link rel="stylesheet" href="/static/grug/roblox-ui/site.css">
-<script src="/static/grug/menu.js" defer></script>
-<script src="/static/grug/roblox-ui/site.js" defer></script>
+<link rel="stylesheet" href="/static/grug/grug.css?v=b6716381dd">
+<link rel="stylesheet" href="/static/grug/menu.css?v=665080db03">
+<link rel="stylesheet" href="/static/grug/maker.css?v=a19646f127">
+<link rel="stylesheet" href="./editor.css?v=ecc1419972">
+<script src="/static/grug/menu.js?v=a33a87fef6" defer></script>
+<script src="/static/grug/roblox-ui/site.js?v=e5f0163457" defer></script>
 </head>
-<body class="g-root" data-maker="cursor">
-<nav class="g-nav" aria-label="Cursor maker">
-  <div class="shell navbar">
-    <a class="wordmark" href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span><span data-g-logo="tile"></span></a>
-    <div class="cursor-links">
-      <button id="project" class="g-btn g-btn--ghost" aria-label="Project" title="Open or save a project and export PNG"><span>Project</span></button>
-      <button id="guide" class="g-btn g-btn--ghost" aria-label="Studio guide" title="Roblox Studio instructions"><span><span class="wideText">Studio </span>Guide</span></button>
-      <button id="export" class="g-btn g-btn--primary" aria-label="Export model"><span>Export<span class="wideText"> model</span></span></button>
-      <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+<body class="g-root mk" data-maker="cursor">
+<header class="mk-bar">
+  <a class="mk-home" href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span><span data-g-logo="tile"></span></a>
+  <h1 aria-label="Roblox Cursor Maker"><span class="mk-long">Roblox </span>Cursor Maker<span class="mk-beta">Experimental</span></h1>
+  <button id="import" class="mk-tool" type="button" title="Use a picture" aria-label="Use a picture"><i data-g-icon="image"></i><span>Picture</span></button>
+  <button id="project" class="mk-tool" type="button" title="Your files" aria-label="Your files"><i data-g-icon="folder_open"></i><span>Files</span></button>
+  <button id="help" class="mk-tool" type="button" title="Help and credits" aria-label="Help and credits"><i data-g-icon="book"></i><span>Help</span></button>
+  <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+</header>
+<noscript>Turn on JavaScript to use this editor.</noscript>
+<main class="mk-main">
+  <section class="mk-stage" aria-label="Your cursor">
+    <div class="mk-top">
+      <div id="states" class="mk-seg states" role="group" aria-label="When it shows">
+        <button type="button" data-state="0" aria-pressed="true"><canvas aria-hidden="true"></canvas>Idle</button>
+        <button type="button" data-state="1" aria-pressed="false"><canvas aria-hidden="true"></canvas>Hover</button>
+        <button type="button" data-state="2" aria-pressed="false"><canvas aria-hidden="true"></canvas>Press</button>
+      </div>
+      <div class="mk-row">
+        <button id="undo" class="mk-round" type="button" disabled title="Undo" aria-label="Undo"><i data-g-icon="arrow_uturn_up_left"></i></button>
+        <button id="redo" class="mk-round" type="button" disabled title="Redo" aria-label="Redo"><i data-g-icon="arrow_uturn_up_right"></i></button>
+      </div>
     </div>
-  </div>
-</nav>
-<main class="shell">
-  <p class="lab-status"><b>Experimental</b><span>Not yet tested in Roblox Studio.</span></p>
-  <header class="intro">
-    <h1 class="g-h1">Roblox Custom Cursor Maker</h1>
-    <div class="row actions">
-      <button id="starters" class="g-btn" aria-haspopup="dialog" aria-controls="starterDialog">Presets</button>
-      <button id="import" class="g-btn g-btn--ink">Import image</button>
+    <div class="mk-rail tools" role="group" aria-label="Drawing tools">
+      <button data-tool="pencil" class="mk-round" type="button" aria-label="Pencil" title="Pencil" aria-pressed="true"><i data-g-icon="pencil"></i></button><button data-tool="erase" class="mk-round" type="button" aria-label="Eraser" title="Eraser" aria-pressed="false"><i data-g-icon="eraser"></i></button><button data-tool="fill" class="mk-round" type="button" aria-label="Fill" title="Fill" aria-pressed="false"><i data-g-icon="bucket_fill"></i></button><button data-tool="pick" class="mk-round" type="button" aria-label="Pick a color" title="Pick a color" aria-pressed="false"><i data-g-icon="pipette"></i></button><button data-tool="move" class="mk-round" type="button" aria-label="Move" title="Move" aria-pressed="false"><i data-g-icon="move"></i></button><button data-tool="hotspot" class="mk-round" type="button" aria-label="Click point" title="Click point" aria-pressed="false"><i data-g-icon="reticle"></i></button>
     </div>
-  </header>
-  <noscript>Turn on JavaScript to use this editor.</noscript>
-  <div class="workspace">
-    <section class="g-card paletteCard" aria-label="Drawing tools and colors">
-      <div class="toolset">
-        <h2 class="g-h4">Tools</h2>
-        <div class="tools" role="group" aria-label="Drawing tool">
-          <button data-tool="pencil" class="g-btn g-btn--sm" aria-label="Pencil" aria-pressed="true" title="Pencil (B)"><span>Pencil</span></button>
-          <button data-tool="erase" class="g-btn g-btn--sm" aria-label="Eraser" aria-pressed="false" title="Eraser (E)"><span>Eraser</span></button>
-          <button data-tool="fill" class="g-btn g-btn--sm" aria-label="Fill" aria-pressed="false" title="Fill a connected area (F)"><span>Fill</span></button>
-          <button data-tool="pick" class="g-btn g-btn--sm" aria-label="Pick color" aria-pressed="false" title="Pick a color (I)"><span>Pick</span></button>
-          <button data-tool="move" class="g-btn g-btn--sm" aria-label="Move pixels" aria-pressed="false" title="Move this drawing (M)"><span>Move</span></button>
-          <button data-tool="hotspot" class="g-btn g-btn--sm" aria-label="Set hotspot" aria-pressed="false" title="Set the click point on the grid (H)"><span>Hotspot</span></button>
-        </div>
-        <div class="brush row between">
-          <span class="smallLabel">Brush</span>
-          <div class="g-seg" role="group" aria-label="Brush size in pixels">
-            <button data-brush="1" aria-label="1 pixel brush" aria-pressed="true">1</button>
-            <button data-brush="2" aria-label="2 pixel brush" aria-pressed="false">2</button>
-            <button data-brush="3" aria-label="3 pixel brush" aria-pressed="false">3</button>
-            <button data-brush="5" aria-label="5 pixel brush" aria-pressed="false">5</button>
-          </div>
-        </div>
-      </div>
-      <div class="colorBlock divided">
-        <div class="row between colorHeading">
-          <h2 class="g-h4">Color</h2>
-          <select id="palette" aria-label="Palette" class="plainSelect"><option>Grug</option><option>Pastel</option><option>In use</option></select>
-        </div>
-        <div id="colors" class="swatches" aria-label="Color swatches" role="group"></div>
-        <div class="row colorChoice">
-          <label id="colorWell" title="Choose any color"><input id="color" type="color" aria-label="Custom color" value="#9be338"></label>
-          <input class="g-input" id="hex" maxlength="7" aria-label="Hex color" value="#9BE338" autocomplete="off" spellcheck="false">
-        </div>
-        <label class="opacity row between" for="opacity"><span class="smallLabel">Opacity</span><output id="opacityPct">100%</output></label>
-        <input type="range" id="opacity" class="g-range" min="1" max="255" value="255" aria-label="Brush opacity">
-      </div>
-      <div class="transform divided">
-        <button class="g-btn g-btn--sm maker-word" id="mirror" aria-label="Mirror horizontally" title="Mirror horizontally">Mirror</button>
-        <button class="g-btn g-btn--sm maker-word" id="flip" aria-label="Flip vertically" title="Flip vertically">Flip</button>
-        <button class="g-btn g-btn--sm maker-word" id="rotate" aria-label="Rotate clockwise" title="Rotate clockwise">Rotate</button>
-        <button class="g-btn g-btn--sm maker-word" id="clear" aria-label="Clear drawing" title="Clear this frame">Clear</button>
-      </div>
-    </section>
-    <section class="g-card workspaceCard" aria-label="Cursor canvas">
-      <div class="row between statebar">
-        <div id="states" class="g-seg" role="group" aria-label="Edit a cursor state">
-          <button data-state="0" aria-pressed="true">Idle</button>
-          <button data-state="1" aria-pressed="false">Hover</button>
-          <button data-state="2" aria-pressed="false">Press</button>
-        </div>
-        <div class="row smallgap">
-          <button id="undo" class="g-btn g-btn--sm maker-word" disabled title="Undo (Ctrl or ⌘ Z)" aria-label="Undo">Undo</button>
-          <button id="redo" class="g-btn g-btn--sm maker-word" disabled title="Redo (Ctrl or ⌘ Shift Z)" aria-label="Redo">Redo</button>
-        </div>
-      </div>
-      <div class="pad" id="pad">
-        <canvas id="board" width="512" height="512" tabindex="0" role="group" aria-label="Pixel canvas" aria-describedby="canvasHelp"></canvas>
-        <span id="canvasHelp" class="sr">Drag to draw. Right-click to erase. Use arrow keys to move your brush and Space to apply it. Pinch to zoom.</span>
-      </div>
-      <div class="row between viewbar">
-        <button id="grid" class="g-btn g-btn--ghost g-btn--sm" aria-pressed="true" aria-label="Show grid" title="Toggle grid lines (G)"><span>Grid</span></button>
-        <span id="position" class="subtle">16 × 16</span>
-        <div class="row smallgap">
-          <button id="pan" class="g-btn maker-word g-btn--sm g-btn--ghost" aria-pressed="false" aria-label="Pan zoomed canvas" title="Pan a zoomed canvas">Pan</button>
-          <button id="out" class="g-btn maker-word g-btn--sm g-btn--ghost" disabled aria-label="Zoom out" title="Zoom out (−)">Zoom out</button>
-          <button id="zoom" class="g-btn g-btn--ghost g-btn--sm" aria-label="Fit canvas" title="Reset zoom">1×</button>
-          <button id="in" class="g-btn maker-word g-btn--sm g-btn--ghost" aria-label="Zoom in" title="Zoom in (+)">Zoom in</button>
-        </div>
-      </div>
-    </section>
-    <section class="g-card frameCard" aria-label="Animation frames">
-      <div class="row between frameHead">
-        <div class="row smallgap">
-          <button id="play" class="g-btn g-btn--ink maker-word g-btn--sm" title="Play on canvas (Space)" aria-label="Play animation" aria-pressed="false">Play</button>
-          <h2 class="g-h4">Frames</h2><span id="frameCount" class="subtle"></span>
-        </div>
-        <div class="row frameActions">
-          <button id="left" class="g-btn g-btn--sm maker-word" aria-label="Move frame left" title="Move frame left">Left</button>
-          <button id="right" class="g-btn g-btn--sm maker-word" aria-label="Move frame right" title="Move frame right">Right</button>
-          <button id="duplicate" class="g-btn g-btn--sm maker-word" aria-label="Duplicate frame" title="Duplicate frame (D)">Copy</button>
-          <button id="delete" class="g-btn g-btn--sm maker-word" aria-label="Delete frame" title="Delete this frame">Delete</button>
-        </div>
-      </div>
-      <div class="strip">
-        <div id="frames" role="group" aria-label="Select frame"></div>
-        <button id="add" class="maker-word g-btn" aria-label="Add blank frame" title="Add blank frame after selection">Add</button>
-      </div>
-      <p class="fine linkNote" hidden id="inherited">Following Idle. Editing makes a separate animation.</p>
-    </section>
-    <aside class="previewCard g-card" aria-label="Live test and cursor settings">
-      <section class="tester">
-        <div class="row between">
-          <h2 class="g-h4">Live test</h2>
-          <div class="row smallgap">
-            <span id="previewState" class="g-pill g-pill--soft g-pill--sm">Idle</span>
-            <button class="g-btn g-btn--sm g-btn--ghost maker-word" id="expandTest" aria-label="Expand live test" title="Expand live test">Expand</button>
-          </div>
-        </div>
-        <div id="scene" class="scene">
-          <button id="target" class="g-btn g-btn--primary" aria-label="Test button"><span>Play</span></button>
-          <canvas aria-hidden="true" id="pointer" width="32" height="32"></canvas>
-        </div>
-        <div class="row between testHint"><p class="fine" id="testTip">Hover over Play, then hold.</p><button id="motion" aria-label="Pause live preview" title="Pause live preview" class="g-btn g-btn--sm g-btn--ghost maker-word" aria-pressed="true">Pause</button></div>
-      </section>
-      <section class="divided settings">
-        <div class="row between"><h2 class="g-h4">Cursor</h2><span id="outputSize" class="subtle"></span></div>
-        <div class="two">
-          <label>Grid size<select id="size" class="g-input" aria-label="Grid size"><option value="16" selected>16 × 16</option><option value="24">24 × 24</option><option value="32">32 × 32</option><option value="48">48 × 48</option><option value="64">64 × 64</option></select></label>
-          <label>Pixel size<select id="scale" class="g-input" aria-label="Pixel size"><option value="1">1 px</option><option value="2" selected>2 px</option><option value="3">3 px</option><option value="4">4 px</option></select></label>
-        </div>
-        <div class="hotHeader row between"><span>Hotspot</span><button id="setHot" class="textBtn" aria-pressed="false" title="Pick the click point for all states">Pick on grid</button></div>
-        <div class="two">
-          <label class="axis"><span>X</span><input type="number" id="hotX" class="g-input" inputmode="numeric" value="2" min="0" max="31" aria-label="Hotspot X"></label>
-          <label class="axis"><span>Y</span><input type="number" id="hotY" class="g-input" inputmode="numeric" value="2" min="0" max="31" aria-label="Hotspot Y"></label>
+    <div class="mk-rail right" role="group" aria-label="View">
+      <button id="in" class="mk-round" type="button" aria-label="Zoom in" title="Zoom in"><i data-g-icon="plus"></i></button>
+      <button id="out" class="mk-round" type="button" disabled aria-label="Zoom out" title="Zoom out"><i data-g-icon="minus_in_circle"></i></button>
+      <button id="pan" class="mk-round" type="button" aria-pressed="false" aria-label="Move around" title="Move around"><i data-g-icon="hand"></i></button>
+      <button id="zoom" type="button" hidden></button>
+      <button id="grid" class="mk-round" type="button" aria-pressed="true" aria-label="Grid lines" title="Grid lines"><i data-g-icon="grid_fine"></i></button>
+    </div>
+    <div class="pad" id="pad">
+      <canvas id="board" width="512" height="512" tabindex="0" role="group" aria-label="Pixel canvas" aria-describedby="canvasHelp"></canvas>
+      <span id="canvasHelp" class="sr">Drag to draw. Right-click to erase. Use arrow keys to move your brush and Space to apply it. Pinch to zoom.</span>
+    </div>
+    <p id="message" class="mk-say" role="status" aria-live="polite"></p><span id="position" hidden></span>
+    <div class="mk-acts">
+      <button id="play" class="mk-act" type="button" data-name="Play" aria-label="Play animation" aria-pressed="false"><i data-g-icon="play"></i></button>
+      <button id="shuffle" class="mk-act big hot" type="button" data-name="Shuffle" aria-label="Surprise cursor" title="Surprise cursor"><i data-g-icon="dice"></i></button>
+      <button id="export" class="mk-act big go" type="button" data-name="Download" aria-label="Download your cursor" title="Download your cursor"><i data-g-icon="arrow_down_to_bracket"></i></button>
+      <button id="expandTest" class="mk-act" type="button" data-name="Try it" aria-label="Try your cursor"><i data-g-icon="cursor"></i></button>
+    </div>
+  </section>
+  <section class="mk-panel" aria-label="Colors, presets and settings">
+    <div class="dockTest"><section class="tester" aria-label="Try your cursor">
+      <div id="scene" class="scene">
+        <button id="target" type="button" aria-label="Test button"><span>Play</span></button>
+        <canvas aria-hidden="true" id="pointer" width="32" height="32"></canvas>
+        <span id="previewState" class="live">Idle</span>
+        <button id="motion" type="button" hidden></button>
+      </div><p id="testTip" hidden></p>
+    </section></div>
+    <nav class="mk-tabs" aria-label="Settings">
+      <button type="button" data-panel="p-color" aria-pressed="true"><span class="thumb"><i data-g-icon="palette"></i></span>Color</button><button type="button" data-panel="p-preset" aria-pressed="false"><span class="thumb"><canvas id="tabCursor" aria-hidden="true"></canvas></span>Cursors</button><button type="button" data-panel="p-frames" aria-pressed="false"><span class="thumb"><i data-g-icon="film"></i></span>Animate</button><button type="button" data-panel="p-size" aria-pressed="false"><span class="thumb"><i data-g-icon="resize"></i></span>Size</button>
+    </nav>
+    <div class="mk-scroll">
+      <section id="p-color">
+        <select id="palette" aria-label="Palette" data-seg="full"><option>Grug</option><option>Pastel</option><option data-short="Yours">In use</option></select>
+        <div id="colors" class="swatches" aria-label="Colors" role="group"></div>
+        <div class="well"><label id="colorWell" title="Any color"><input id="color" type="color" aria-label="Any color" value="#9be338"></label><input class="g-input" id="hex" maxlength="7" aria-label="Hex color" value="#9BE338" autocomplete="off" spellcheck="false"></div>
+        <div class="line"><h3>Brush</h3><div class="mk-seg brushes" role="group" aria-label="Brush size">
+          <button type="button" data-brush="1" aria-label="1 pixel" aria-pressed="true"><b></b></button><button type="button" data-brush="2" aria-label="2 pixels" aria-pressed="false"><b></b></button><button type="button" data-brush="3" aria-label="3 pixels" aria-pressed="false"><b></b></button><button type="button" data-brush="5" aria-label="5 pixels" aria-pressed="false"><b></b></button>
+        </div></div>
+        <div><div class="fieldhead"><label for="opacity">Opacity</label><output id="opacityPct">100%</output></div><input type="range" id="opacity" min="1" max="255" value="255" aria-label="Brush opacity"></div>
+        <div class="four">
+          <button class="mk-btn" type="button" id="mirror" aria-label="Mirror" title="Mirror"><i data-g-icon="mirror_horizontally"></i></button><button class="mk-btn" type="button" id="flip" aria-label="Flip" title="Flip"><i data-g-icon="mirror_vertically"></i></button><button class="mk-btn" type="button" id="rotate" aria-label="Rotate" title="Rotate"><i data-g-icon="rotate"></i></button><button class="mk-btn" type="button" id="clear" aria-label="Clear" title="Clear"><i data-g-icon="trash_can"></i></button>
         </div>
       </section>
-      <section class="divided timing">
-        <div class="row between">
-          <h2 class="g-h4">Animation</h2>
-          <span id="duration" class="subtle"></span>
-        </div>
-        <div class="two">
-          <label title="Frames per second for this state"><span>Speed <span class="unit">(fps)</span></span><input class="g-input" type="number" aria-label="Frames per second" min="1" max="24" id="fps" inputmode="numeric" value="4"></label>
-          <label title="Hold the selected frame for this many animation ticks">Frame hold<select class="g-input" id="hold" aria-label="Frame hold"></select></label>
-        </div>
-        <button class="g-btn g-btn--sm" id="copyState">Copy state</button>
+      <section id="p-preset" hidden>
+        <button id="starters" type="button" hidden></button>
+        <div class="find"><i data-g-icon="magnifying_glass"></i><input type="search" id="presetSearch" class="g-input" placeholder="Search" aria-label="Search cursors" maxlength="64" autocomplete="off" spellcheck="false"></div>
+        <select id="presetTarget" aria-label="Use it as" data-seg="full"><option value="new" data-short="New">New cursor</option><option value="replace" data-short="This frame">Replace this frame</option><option value="insert" data-short="Next frame">Add as the next frame</option></select>
+        <select id="presetGroup" aria-label="Category" data-seg="wrap"><option value="">All</option></select>
+        <div id="starterGrid" role="group" aria-label="Pick a cursor"></div>
+        <span id="presetCount" role="status" hidden></span><p id="presetHint" hidden></p>
       </section>
-    </aside>
-  </div>
-  <p id="message" class="message" role="status" aria-live="polite"></p>
-  <footer>
-    <a class="lab-directory" href="/directory/">Site directory</a>
-    <span>Your images stay on this device.</span>
-    <button id="help" class="textBtn">Shortcuts &amp; help</button>
-  </footer>
+      <section id="p-frames" hidden>
+        <div class="strip"><div id="frames" role="group" aria-label="Frames"></div><button id="add" type="button" aria-label="Add a frame" title="Add a frame"><i data-g-icon="plus"></i></button></div><span id="frameCount" hidden></span>
+        <p class="note" hidden id="inherited">Same as Idle until you draw here.</p>
+        <div class="four">
+          <button id="left" class="mk-btn" type="button" aria-label="Move frame left" title="Move left"><i data-g-icon="arrow_left"></i></button><button id="right" class="mk-btn" type="button" aria-label="Move frame right" title="Move right"><i data-g-icon="arrow_right"></i></button><button id="duplicate" class="mk-btn" type="button" aria-label="Copy frame" title="Copy frame"><i data-g-icon="duplicate"></i></button><button id="delete" class="mk-btn" type="button" aria-label="Delete frame" title="Delete frame"><i data-g-icon="trash_can"></i></button>
+        </div>
+        <div><div class="fieldhead"><label for="speed">Speed</label><output id="duration"></output></div><input type="range" id="speed" min="1" max="24" value="6"><input type="number" aria-label="Frames per second" min="1" max="24" id="fps" value="4" hidden></div>
+        <div><div class="fieldhead"><label for="hold">Hold this frame</label></div><select id="hold" aria-label="Hold this frame" class="plain"></select></div>
+        <button class="mk-btn wide" type="button" id="copyState"><i data-g-icon="duplicate"></i>Copy to Hover or Press</button>
+      </section>
+      <section id="p-size" hidden>
+        <div><div class="fieldhead"><h3>Grid</h3></div><select id="size" aria-label="Grid size" data-seg="full"><option value="16" selected data-short="16">16 × 16</option><option value="24" data-short="24">24 × 24</option><option value="32" data-short="32">32 × 32</option><option value="48" data-short="48">48 × 48</option><option value="64" data-short="64">64 × 64</option></select></div>
+        <div><div class="fieldhead"><h3>Size in your game</h3><output id="outputSize"></output></div><select id="scale" aria-label="Size in your game" data-seg="full"><option value="1" data-short="1×">1 px</option><option value="2" selected data-short="2×">2 px</option><option value="3" data-short="3×">3 px</option><option value="4" data-short="4×">4 px</option></select></div>
+        <div><div class="fieldhead"><h3>Click point</h3><button id="setHot" class="mk-btn" type="button" aria-pressed="false"><i data-g-icon="reticle"></i>Pick it</button></div>
+        <div class="two"><label class="axis">X<input type="number" id="hotX" class="g-input" inputmode="numeric" value="2" min="0" max="31" aria-label="Click point X"></label><label class="axis">Y<input type="number" id="hotY" class="g-input" inputmode="numeric" value="2" min="0" max="31" aria-label="Click point Y"></label></div></div>
+      </section>
+    </div>
+  </section>
 </main>
 <input type="file" id="imageFiles" accept="image/png,image/jpeg,image/webp" multiple hidden>
 <input type="file" id="projectFile" accept=".json,application/json" hidden>
 
-<dialog id="filesDialog" aria-labelledby="filesTitle">
-  <div class="row between"><h2 class="g-h3" id="filesTitle">Project</h2><button class="g-btn maker-word g-btn--sm" data-close aria-label="Close">Close</button></div>
+<dialog class="mk-sheet" id="filesDialog" aria-labelledby="filesTitle">
+  <div class="dialog-head"><h2 id="filesTitle">Your files</h2><button class="mk-round close" type="button" data-close aria-label="Close"><i data-g-icon="cross"></i></button></div>
   <div class="fileGrid">
-    <button class="g-btn g-btn--primary" id="save">Save project</button>
-    <button class="g-btn" id="open">Open project</button>
-    <button class="g-btn" id="new">New blank</button>
-    <button class="g-btn" id="png">Save PNG</button>
+    <button class="mk-btn go" id="save">Save</button>
+    <button class="mk-btn" id="open">Open</button>
+    <button class="mk-btn" id="new">New</button>
+    <button class="mk-btn" id="png">Picture</button>
   </div>
-  <p>Save a JSON project to keep all three states and their settings. Reopen it here to keep editing.</p>
-  <p id="pngCaption" class="fine"></p>
-  <p class="fine">Changes stay in this tab until you save. Closing or refreshing clears them.</p>
+  <p id="pngCaption" hidden></p>
+  <p class="fine">Save before you close the tab, or your cursor is gone.</p>
   <p class="warning" id="filesError" role="alert"></p>
 </dialog>
-<dialog id="starterDialog" aria-labelledby="starterTitle" aria-describedby="presetCredit">
-  <div class="row between presetTop">
-    <div>
-      <h2 class="g-h3" id="starterTitle">Cursor presets</h2>
-      <p class="fine" id="presetCredit">Cursor Pixel Pack by Kenney · CC0</p>
-    </div>
-    <button class="g-btn maker-word g-btn--sm" data-close aria-label="Close">Close</button>
-  </div>
-  <div class="presetFilters">
-    <input type="search" id="presetSearch" class="g-input" placeholder="Search cursors" aria-label="Search cursors" maxlength="64" autocomplete="off" spellcheck="false">
-    <select id="presetGroup" class="g-input" aria-label="Cursor category"><option value="">All categories</option></select>
-  </div>
-  <div class="presetInfo row between">
-    <span id="presetCount" role="status"></span>
-    <span>16 × 16</span>
-  </div>
-  <div id="starterGrid" role="group" aria-label="Choose a preset"></div>
-  <div class="presetActions">
-    <label class="presetTargetLabel">Use as<select id="presetTarget" class="g-input"><option value="new">New cursor</option><option value="replace">Replace frame</option><option value="insert">Insert frame</option></select></label>
-    <button id="startBlank" class="g-btn g-btn--sm">Start blank</button>
-    <p class="fine" id="presetHint"></p>
-  </div>
+<dialog class="mk-sheet" id="stateDialog" aria-labelledby="stateTitle">
+  <div class="dialog-head"><h2 id="stateTitle">Copy</h2><button class="mk-round close" type="button" data-close aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <label class="modalField">Copy to<select data-seg="full" id="copyTo" aria-label="Copy to"></select></label>
+  <p id="copyDesc" hidden></p>
+  <button class="mk-btn go" id="applyCopy">Copy</button>
+  <button class="mk-btn" id="linkIdle">Same as Idle</button>
+  <p id="linkDesc" hidden></p>
 </dialog>
-<dialog id="stateDialog" aria-labelledby="stateTitle">
-  <div class="row between"><h2 class="g-h3" id="stateTitle">Copy state</h2><button class="g-btn maker-word g-btn--sm" data-close aria-label="Close">Close</button></div>
-  <label class="modalField">Copy to<select class="g-input" id="copyTo"></select></label>
-  <p id="copyDesc" class="fine"></p>
-  <button class="g-btn g-btn--primary" id="applyCopy">Copy frames</button>
-  <button class="g-btn" id="linkIdle">Follow Idle</button>
-  <p class="fine" id="linkDesc">Follow Idle to keep using the Idle animation until you edit this state.</p>
-</dialog>
-<dialog id="importDialog" aria-labelledby="importTitle">
-  <div class="row between"><h2 class="g-h3" id="importTitle">Import image</h2><button class="g-btn maker-word g-btn--sm" data-close aria-label="Close">Close</button></div>
-  <button id="browse" class="g-btn g-btn--ink">Choose images</button>
-  <p id="importTip" class="fine">Use PNG, JPEG or WebP. Drop up to 24 still images here, or choose a sprite sheet. For animated files, only the first image is read.</p>
+<dialog class="mk-sheet" id="importDialog" aria-labelledby="importTitle">
+  <div class="dialog-head"><h2 id="importTitle">Use a picture</h2><button class="mk-round close" type="button" data-close aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <button id="browse" class="mk-btn ink">Choose images</button>
+  <p id="importTip" class="fine">PNG, JPG or WebP. Pick several for an animation.</p>
   <div id="importDetails" hidden>
     <div class="importPreview">
       <canvas id="sample" width="32" height="32" aria-label="Image preview"></canvas>
       <div><p id="sampleText"></p><p class="fine" id="sampleInfo"></p></div>
     </div>
-    <label class="modalField">Destination<select id="importMode" class="g-input"><option value="new">New cursor</option><option value="replace">Replace the selected frame</option><option value="insert">Add after the selected frame</option><option value="state">Replace this state only</option></select></label>
+    <label class="modalField">Use it as<select id="importMode" class="g-input"><option value="new">New cursor</option><option value="replace">Replace the selected frame</option><option value="insert">Add after the selected frame</option><option value="state">Replace this state only</option></select></label>
     <div class="two" id="newImportOptions">
       <label>Grid size<select class="g-input" id="importSize" aria-label="New cursor grid size"></select></label>
       <label>Hotspot<select class="g-input" id="importHot"><option value="first">First pixel</option><option value="corner">Top left</option><option value="center">Center</option></select></label>
     </div>
     <div class="two">
-      <label>Fit<select class="g-input" id="fit"><option value="contain">Fit inside</option><option value="cover">Crop to fill</option><option value="stretch">Stretch</option></select></label>
+      <label>Fit<select class="g-input" id="fit" aria-label="Fit"><option value="contain">Fit inside</option><option value="cover">Crop to fill</option><option value="stretch">Stretch</option></select></label>
       <label>Scaling<select class="g-input" id="scaling"><option value="smooth">Smooth</option><option value="sharp">Pixel art</option></select></label>
     </div>
-    <details id="slicing"><summary>Split a sprite sheet</summary>
+    <details class="mk-more" id="slicing"><summary>Split a sprite sheet</summary>
     <div class="two">
       <label>Sheet columns<input id="cols" class="g-input" type="number" min="1" max="24" value="1" inputmode="numeric"></label>
       <label>Sheet rows<input id="rows" class="g-input" type="number" min="1" max="24" value="1" inputmode="numeric"></label>
     </div></details>
     <p class="fine" id="importAction"></p>
-    <button id="applyImport" class="g-btn g-btn--primary">Import</button>
+    <button id="applyImport" class="mk-btn go">Import</button>
   </div>
   <p class="warning" id="importError" role="alert"></p>
 </dialog>
-<dialog id="exportDialog" aria-labelledby="exportTitle">
-  <div class="row between"><h2 id="exportTitle" class="g-h3">Export model</h2><button class="g-btn maker-word g-btn--sm" data-close aria-label="Close">Close</button></div>
+<dialog class="mk-sheet" id="exportDialog" aria-labelledby="exportTitle">
+  <div class="dialog-head"><h2 id="exportTitle">Your cursor</h2><button class="mk-round close" type="button" data-close aria-label="Close"><i data-g-icon="cross"></i></button></div>
   <div id="exportData">
     <div class="exportOverview">
       <canvas id="exportArt" width="32" height="32" aria-label="Idle drawing"></canvas>
-      <div><b>GrugCustomCursor.rbxmx</b><p id="summary" class="fine"></p></div>
+      <p id="summary" class="fine"></p>
     </div>
     <p class="warning" id="exportError" role="alert"></p>
-    <button class="g-btn" id="fix">Go to empty frame</button>
+    <button class="mk-btn" id="fix">Go to empty frame</button>
     <p class="fine" id="cost"></p>
-    <button id="download" class="g-btn g-btn--primary">Download .rbxmx</button>
+    <button id="download" class="mk-btn go lip"><i data-g-icon="arrow_down_to_line"></i>Save for Studio</button>
     <p class="fine" id="downloadStatus" role="status"></p>
   </div>
-  <div class="guideBody">
-    <h3 class="g-h4">Install in Roblox Studio</h3>
-    <ol>
+  <details class="mk-more" id="guideBox"><summary>Put it in your game</summary><div>
+        <ol>
       <li>Download the <b>.rbxmx</b> file. Open a private test place in Studio and show <b>Explorer</b>.</li>
       <li>Right-click <b>StarterGui</b> and choose <b>Insert → Import Roblox Model</b>. Select the file.</li>
       <li>Check that <b>GrugCustomCursor</b> is directly inside <b>StarterGui</b>. If it landed elsewhere, move the entire ScreenGui there. Keep just one copy.</li>
       <li>Start <b>Play</b> with a free mouse. Move over a visible TextButton or ImageButton and hold the left button. No scripts to paste or images to upload.</li>
     </ol>
     <p class="fine">This export has not been tested in Studio. Try it in a private place first.</p>
-    <details><summary>What runs in my game?</summary>
+    </div></details>
+  <details class="mk-more"><summary>What runs in my game?</summary>
       <p>One LocalScript reads the palette and pixel rows inside PixelData. It draws one borderless Frame per used cell on a transparent Frame. Only that parent moves with the mouse.</p>
       <p>During Play the local controller moves to PlayerScripts so it can restore the normal cursor if its ScreenGui is removed. It disconnects and removes itself with the GUI.</p>
       <p>The cursor pauses during mouse lock, text entry, menus, lost focus, VR, touch or gamepad play. Hover responds to visible buttons in PlayerGui. Existing cursor scripts can conflict.</p>
       <p>To turn it off, disable the ScreenGui. To uninstall, stop Play and remove GrugCustomCursor from StarterGui.</p>
     </details>
-  </div>
 </dialog>
-<dialog id="largeDialog" aria-label="Expanded live test"></dialog>
-<dialog id="helpDialog" aria-labelledby="helpTitle">
-  <div class="row between"><h2 id="helpTitle" class="g-h3">Shortcuts &amp; help</h2><button class="g-btn maker-word g-btn--sm" data-close aria-label="Close">Close</button></div>
+<button id="startBlank" type="button" hidden></button>
+<dialog class="mk-sheet" id="largeDialog" aria-label="Try your cursor"><button class="mk-round close" type="button" data-close aria-label="Close"><i data-g-icon="cross"></i></button></dialog>
+<dialog class="mk-sheet" id="helpDialog" aria-labelledby="helpTitle">
+  <div class="dialog-head"><h2 id="helpTitle">Help and credits</h2><button class="mk-round close" type="button" data-close aria-label="Close"><i data-g-icon="cross"></i></button></div>
   <p>Draw on the grid or drop a PNG, JPEG or WebP onto it. Choose Hover or Press to edit a different state. The hotspot is the pixel that clicks, counted from zero at the top left.</p>
-  <p>Speed sets ticks per second for the current state. A frame held for 2× lasts two ticks. The live test uses your exported size. Press Play on the timeline to animate the large canvas.</p>
+  <p>Speed sets ticks per second for the current state. A frame held for 2× lasts two ticks. The live test uses your exported size. Press Play to animate the large canvas.</p>
   <dl class="keys">
     <dt>B · E · F · I</dt><dd>Pencil, eraser, fill, pick color</dd>
     <dt>M · H · G</dt><dd>Move pixels, hotspot, grid</dd>
@@ -305,10 +221,11 @@
     <dt>Ctrl / ⌘ Z</dt><dd>Undo, add Shift to redo</dd>
     <dt>Ctrl / ⌘ S</dt><dd>Save the editable project</dd>
   </dl>
-  <details><summary>Cursor presets</summary><p>Start with a 16 × 16 design from Kenney’s Cursor Pixel Pack (CC0). Classic starts with an arrow for Idle, an open hand for Hover and a closed hand for Press. Clock and Hourglass animate. Other presets follow Idle until you edit Hover or Press.</p><p>Choose Replace frame or Insert frame to keep your current project. The preset scales to your grid, and the hotspot stays in place.</p></details>
-  <details><summary>Import and performance</summary><p>Use up to 24 frames per state, 24 MB and 16 megapixels per import. Sprite sheets read left to right, then down. Grid changes resize every frame using nearest pixels. Save your project before shrinking detailed art.</p>
+  <details class="mk-more"><summary>Cursors by Kenney (CC0)</summary><p>Start with a 16 × 16 design from Kenney’s Cursor Pixel Pack (CC0). Classic starts with an arrow for Idle, an open hand for Hover and a closed hand for Press. Clock and Hourglass animate. Other presets follow Idle until you edit Hover or Press.</p><p>Choose This frame or Next frame to keep your current project. The preset scales to your grid, and the hotspot stays in place.</p></details>
+  <button id="guide" class="mk-btn" type="button">Put it in your game</button> <a class="mk-btn" href="/directory/">Site directory</a>
+  <details class="mk-more"><summary>Import and performance</summary><p>Use up to 24 frames per state, 24 MB and 16 megapixels per import. Sprite sheets read left to right, then down. Grid changes resize every frame using nearest pixels. Save your project before shrinking detailed art.</p>
   <p>Small, mostly transparent cursors use fewer Roblox GUI objects. A full 64 × 64 design can use 4,096 Frames per player. Start with 16 or 32 and test on the devices you support.</p></details>
-  <details><summary>Font licenses</summary><pre>Copyright 2023 The Schibsted Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)
+  <details class="mk-more"><summary>Font licenses</summary><pre>Copyright 2023 The Schibsted Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)
 Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -404,7 +321,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 </pre></details>
 </dialog>
-<script src="/static/grug/grug.js"></script>
-<script src="./editor.js?v=455b373c8ad7"></script>
+<script src="/static/grug/grug.js?v=d5f09c0105"></script>
+<script src="/static/grug/maker.js?v=21d769b71f"></script>
+<script src="./editor.js?v=3b3d96886c"></script>
 </body>
 </html>

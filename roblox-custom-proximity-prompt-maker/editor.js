@@ -333,11 +333,13 @@ function step(history,future) {
   style=history.pop();
   render();
 }
+const PANELS=['colors','words','fonts','layout','motion'];
 function choosePanel(name) {
-  for(const id of ['colors','layout','motion']){
+  for(const id of PANELS){
     setPressed($(id+'Tab'),id===name);
     $(id).hidden=id!==name;
   }
+  document.querySelector('.mk-scroll').scrollTop=0;
   if(name!=='motion'&&later) {
     cancelRehearsal();
     if(!expanded)setVisible(true);
@@ -387,6 +389,12 @@ function buildControls() {
       group.append(opt);
     }
     $('font').append(group);
+  }
+  for (const list of Object.values(FONTS)) for (const [value,[title]] of Object.entries(list)) {
+    const btn=newNode('button','',title);
+    btn.type='button'; btn.dataset.font=value; btn.title=title; setFont(btn,value);
+    btn.addEventListener('click',()=>change('font',value));
+    $('fontGrid').append(btn);
   }
   $('font').addEventListener('change',e=>change('font',e.target.value));
 
@@ -580,7 +588,7 @@ function fit() {
     }
   }
   const padW=2*Math.min(24,dx),padH=2*Math.min(24,dy),scale=1+Math.min(.12,zoom);
-  const ratio=Math.min(1,(w-18)/(dims.width*scale+padW),(h-18)/(dims.height*scale+padH));
+  const ratio=Math.min(2,.56*w/(dims.width*scale+padW)*(w<520?1.35:1),.34*h/(dims.height*scale+padH));
   demo.style.setProperty('--fit',Math.max(.25,ratio));
 }
 function renderDemo() {
@@ -639,6 +647,7 @@ function render() {
     range.setAttribute('aria-valuetext',style[key]+' pixels');
   }
   $('font').value=style.font;
+  for(const b of all('[data-font]'))setPressed(b,b.dataset.font===style.font);
   $('font').title='Enum.Font.'+style.font;
   setPressed($('leftKey'),!style.keyRight);
   setPressed($('rightKey'),style.keyRight);
@@ -777,7 +786,7 @@ function visibilityStatus(phase){
   demo.disabled=!expanded;
   const label=expanded?'Hide':'Show';
   const btn=$('showHide');
-  btn.querySelector('span').textContent=label;
+  btn.innerHTML=GRUG.icon(expanded?'eye':'eye_closed')+'<span hidden></span>';btn.dataset.name=label;
   btn.title=label+' prompt';
   btn.setAttribute('aria-label',btn.title);
   const hint=expanded?(press?.complete?'Activated':hintText()):'Prompt hidden';
@@ -1037,7 +1046,7 @@ $('undo').addEventListener('click',()=>step(undo,redo));
 $('redo').addEventListener('click',()=>step(redo,undo));
 $('reset').addEventListener('click',()=>apply({...defaults}));
 $('fix').addEventListener('click',()=>apply(fixedContrast(style)));
-for(const id of ['colors','layout','motion'])$(id+'Tab').addEventListener('click',()=>choosePanel(id));
+for(const id of PANELS)$(id+'Tab').addEventListener('click',()=>choosePanel(id));
 $('leftKey').addEventListener('click',()=>change('keyRight',false));
 $('rightKey').addEventListener('click',()=>change('keyRight',true));
 all('[data-device]').forEach(button=>button.addEventListener('click',()=>{
@@ -1063,6 +1072,22 @@ function sampleWords(){
 }
 for(const key of ['object','action']) $(key+'Field').addEventListener('input',sampleWords);
 $('actionEmoji').addEventListener('change',sampleWords);
+all('[data-prop]').forEach(b=>b.addEventListener('click',()=>{
+  all('[data-prop]').forEach(o=>setPressed(o,o===b));
+  $('prop').src='./pics/'+b.dataset.prop+'.webp';
+  $('objectField').value=b.dataset.object;$('actionField').value=b.dataset.action;
+  sampleWords();
+}));
+// Shuffle rolls the look in one step, so one Undo brings the old one back. The words stay.
+$('shuffle').addEventListener('click',()=>{
+  const any=MK.any,int=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const fonts=Object.values(FONTS).flatMap(o=>Object.keys(o)),next={...style,...any(Object.values(presets))};
+  next.font=any(fonts);next.keyRight=Math.random()<.35;next.keySize=int(38,58);next.textSize=int(16,23);
+  next.radius=any([0,8,16,28,64]);next.thickness=any([0,2,3,4]);next.padding=int(9,18);
+  next.openType=any(['Zoom','Slide','Fade']);next.openDir=any(Object.keys(directions));
+  if(next.openType!=='Fade')next.openAmount=clamp(int(10,24),1,maxAmount('open'));
+  endGroup();apply(next);replayPair();
+});
 
 demo.addEventListener('contextmenu',event=>event.preventDefault());
 demo.addEventListener('pointerdown',event=>{

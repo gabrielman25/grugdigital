@@ -50,11 +50,11 @@ const presets = {"Peach":{"palette":"slso8","windowBg":"#0D2B45","windowText":"#
 const family = s => families.find(p=>p.id===s.palette);
 const presetFor = s => Object.keys(presets).find(key=>presets[key].palette===s.palette);
 const shadeLabels = Object.freeze({
-  windowBg:'Window background', windowText:'Message text', windowStroke:'Message outline',
-  inputBg:'Input background', inputText:'Typed text', hintText:'Placeholder', inputStroke:'Input outline',
-  tabsBg:'Tab background', tabsText:'Other tabs', tabsSelected:'Selected tab', tabsHover:'Hover background',
-  bubbleBg:'Bubble background', bubbleText:'Bubble text',
-  frameColor:'Frame color', accentColor:'Toggle color'
+  windowBg:'Chat', windowText:'Words', windowStroke:'Outline',
+  inputBg:'Box', inputText:'Typing', hintText:'Hint', inputStroke:'Outline',
+  tabsBg:'Tabs', tabsText:'Words', tabsSelected:'Picked', tabsHover:'Pointed at',
+  bubbleBg:'Bubble', bubbleText:'Words',
+  frameColor:'Frame', accentColor:'Sparkle'
 });
 const ranges = Object.freeze({
   windowSize:[12,30], inputSize:[12,30],
@@ -320,7 +320,7 @@ function importStyle(text) {
 const $=id=>document.getElementById(id);
 const all=selector=>Array.from(document.querySelectorAll(selector));
 const pressed=(element,state)=>element.setAttribute('aria-pressed',String(!!state));
-let style={...defaults}, panel='window';
+let style={...defaults}, panel='colors', textSide='window';
 const undoStack=[], redoStack=[];
 const announce=t=>{$('liveStatus').textContent=t;};
 const create=(tag,attrs={},text='')=>{
@@ -331,13 +331,13 @@ const create=(tag,attrs={},text='')=>{
 };
 function numberBox(key,unit='%',label='') {
   const [lo,hi]=ranges[key];
-  return '<div class="number"><input id="'+key+'" type="number" inputmode="numeric" min="'+lo+'" max="'+hi+
+  return '<div class="mk-unit"><input id="'+key+'" type="number" inputmode="numeric" min="'+lo+'" max="'+hi+
     '" step="1" aria-label="'+label+'" data-numeric="'+key+'"><span aria-hidden="true">'+unit+'</span></div>';
 }
 function slider(key,title,context=title,unit='%') {
   const [lo,hi]=ranges[key];
-  return '<div class="range-line"><label class="g-field-label" for="'+key+'Range">'+title+
-    '</label><input id="'+key+'Range" class="g-range" type="range" step="1" min="'+lo+'" max="'+hi+
+  return '<div class="mk-slide"><label for="'+key+'Range">'+title+
+    '</label><input id="'+key+'Range" type="range" step="1" min="'+lo+'" max="'+hi+
     '" aria-label="'+context+'" data-slider="'+key+'">'+numberBox(key,unit,context+(unit==='%'?' percent':unit==='ms'?' milliseconds':' pixels'))+'</div>';
 }
 function fontField(key,name) {
@@ -347,15 +347,15 @@ function fontField(key,name) {
     const og=create('optgroup',{label:familyName});
     for(const [value,[caption]] of Object.entries(group)) og.append(new Option(caption,value));
     select.append(og);
+    for(const [value,[caption]] of Object.entries(group)){
+      const b=create('button',{type:'button','data-font':value,title:caption},caption);setFont(b,value);
+      b.onclick=()=>update({[key]:value});$(key+'s').append(b);
+    }
   }
 }
 function colorBox(key) {
   const label=shadeLabels[key];
-  return '<div><label class="g-field-label" for="'+key+'">'+label+'</label><div class="color-box">'+
-    '<button type="button" aria-label="Choose '+label.toLowerCase()+'" aria-haspopup="dialog" data-shade="'+key+
-    '" title="Palette and custom colors"></button><input class="hex" id="'+key+'" data-hex="'+key+
-    '" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="9" aria-label="'+
-    label+' hex" aria-describedby="colorHelp"></div></div>';
+  return '<div><label for="'+key+'">'+label+'</label><input type="color" id="'+key+'" data-hex="'+key+'" aria-label="'+label+' color"></div>';
 }
 function makeControls() {
   for(const [name,s] of Object.entries(presets)) {
@@ -367,21 +367,18 @@ function makeControls() {
       mini.style.setProperty('--'+varName,s[key]);
     mini.append(create('i'),create('i'),create('i'),create('b'));
     button.append(mini,create('span',{},name));$('presets').append(button);
-    $('paletteOptions').append(create('button',{'data-browse':name,title:p.name},name));
     const li=create('li');
     li.append(create('a',{href:p.url,rel:'noreferrer noopener',target:'_blank'},p.name),' by '+p.author+' · '+p.colors.length+' colors');
     $('creditList').append(li);
   }
   for(const k of ['window','input']) {
     const name=k==='window'?'Window':'Input';
-    $(k+'Type').innerHTML='<label><span class="g-field-label">Roblox font</span><select class="g-input" id="'+k+
-      'Font"></select></label><div><label class="g-field-label" for="'+k+'Size">Text size</label>'+
-      numberBox(k+'Size','px',name+' text size')+'</div>';
+    $(k+'Type').innerHTML='<select id="'+k+'Font" hidden></select>'+slider(k+'Size','Size',name+' text size','px');
     fontField(k+'Font',name+' font');
-    $(k+'Colors').innerHTML=colorBox(k+'Bg')+colorBox(k+'Text')+(k==='input'?colorBox('hintText'):'');
-    $(k+'Opacity').innerHTML=slider(k+'Fade','Transparency',name+' transparency');
-    $(k+'Line').innerHTML=colorBox(k+'Stroke')+slider(k+'StrokeFade','Transparency',name+' outline transparency')+'<p class="note">Set transparency below 100% to show an outline.</p>';
+    $(k+'Opacity').innerHTML=slider(k+'Fade',k==='window'?'See through the chat':'See through the box',name+' transparency');
+    $(k+'Line').innerHTML='<div class="mk-dots">'+colorBox(k+'Stroke')+'</div>'+slider(k+'StrokeFade','Fade the outline',name+' outline transparency');
   }
+  $('windowColors').innerHTML=['windowBg','windowText','inputBg','inputText','hintText'].map(colorBox).join('');
   makeMotionControls();
   $('tabsColors').innerHTML=['tabsBg','tabsSelected','tabsText','tabsHover'].map(colorBox).join('');
   $('bubbleColors').innerHTML=['bubbleBg','bubbleText'].map(colorBox).join('');
@@ -395,9 +392,8 @@ const scoreString=n=>(Math.floor(n*100)/100).toFixed(2);
 function redrawContrast() {
   const list=checks(style), low=list.filter(row=>row.score<limit);
   const minimum=Math.min(...list.map(row=>row.score));
-  $('contrast').classList.toggle('warning',!!low.length);
-  $('contrastSummary').textContent=low.length?'Low contrast · '+low.length+' '+(low.length===1?'pair':'pairs'):
-    'Text contrast · '+scoreString(minimum)+':1 or higher';
+  $('contrast').hidden=!low.length;
+  $('contrastSummary').textContent=low.length?'Some words are hard to read.':'';
   $('scores').replaceChildren();
   for(const item of list) {
     const tr=create('tr');
@@ -409,25 +405,27 @@ function redrawContrast() {
   $('guideWarning').hidden=!low.length;
 }
 function updatePanel(){
-  for(const button of all('[data-panel]')){
-    const on=button.dataset.panel===panel;
-    pressed(button,on);$(button.dataset.panel+'Panel').hidden=!on;
+  for(const button of all('[data-side]')){
+    const on=button.dataset.side===panel;
+    pressed(button,on);$(button.dataset.side+'Panel').hidden=!on;
   }
-  $('inputType').hidden=style.linkType;
+  if(style.linkType)textSide='window';
+  $('textPick').hidden=style.linkType;
+  $('windowText_').hidden=textSide!=='window';$('inputText_').hidden=textSide!=='input';
+  for(const b of all('[data-text]'))pressed(b,b.dataset.text===textSide);
   $('tabsOptions').hidden=!style.styleTabs;
   $('bubbleOptions').hidden=!style.styleBubbles;
-  $('colorHelp').hidden=panel==='motion'||(panel==='extras'&&!style.styleTabs&&!style.styleBubbles);
+  $('colorHelp').hidden=panel==='motion'||false;
   refreshMotion();
 }
 function redraw(skip) {
   for(const button of all('[data-theme]')) pressed(button,same(presets[button.dataset.theme],style));
   for(const b of all('#align button')) pressed(b,b.dataset.x===style.x&&b.dataset.y===style.y);
   const p=family(style), a=$('paletteSource');
-  a.href=p.url;a.children[0].textContent=p.name+' · '+p.author;
+  a.href=p.url;a.children[0].textContent='Palette: '+p.name+' by '+p.author;
   a.title='View '+p.name+' by '+p.author+' on Lospec';
-  for(const k of ['windowFont','inputFont']) { $(k).value=style[k]; $(k).title=faces.get(style[k])[0]; }
+  for(const k of ['windowFont','inputFont']) { $(k).value=style[k]; for(const b of $(k+'s').children)pressed(b,b.dataset.font===style[k]); }
   for(const k of ['styleTabs','styleBubbles','linkType','motion']) $(k).checked=style[k];
-  for(const b of all('[data-shade]')) b.style.backgroundColor=style[b.dataset.shade];
   for(const field of all('[data-hex],[data-numeric],[data-slider]')){
     const key=field.dataset.hex||field.dataset.numeric||field.dataset.slider;
     if (field!==skip) field.value=style[key];
@@ -524,6 +522,7 @@ function drawPreview() {
   demoText(bar,inputFont(s),inputSize(s),fg,s.inputStroke,s.inputStrokeFade);
   bar.style.backgroundColor=rgba(s.inputBg,s.inputFade);
   $('draft').textContent=typing?samples[sample].draft:(view==='phone'?'Tap here to chat':'To chat click here or press / key');
+  $('typeAct').setAttribute('aria-pressed',String(typing));
   $('caret').hidden=!typing;
   tab.hidden=!s.styleTabs;
   if(s.styleTabs) {
@@ -532,6 +531,7 @@ function drawPreview() {
     tab.style.setProperty('--hover-color',s.tabsHover);
     tab.children[0].style.color=s.tabsSelected;
   }
+  $('bubble').hidden=!s.styleBubbles;
   if(s.styleBubbles) {
     demoText($('bubble'),s.windowFont,s.windowSize,s.bubbleText,s.bubbleText,100);
     $('bubble').style.backgroundColor=s.bubbleBg;
@@ -546,18 +546,21 @@ function drawPreview() {
 function fitPreview(){
   const s=style, stage=$('stage'), scene=$('scene'), chat=$('chat'), close=view==='close', mobile=view==='phone';
   // Nominal browser measurements only. Roblox chooses actual base dimensions, safe insets and wrapping.
-  const screenW=mobile?390:1100, screenH=mobile?740:620, pad=mobile?13:17;
+  const solo=close&&panel==='extras'&&s.styleBubbles;
+  const screenW=mobile?390:940, screenH=mobile?640:530, pad=mobile?13:17;
   const edgeY=mobile?54:29;
   let w=(mobile?333:368)*s.width/100, h=(mobile?151:165)*s.height/100;
   const inputH=Math.max(42,Math.ceil(inputSize(s)*2.8));
   const tabsH=s.styleTabs?Math.ceil(s.windowSize*2.42):0;
   h+=inputH+tabsH+10;
   if(!close){ w=Math.min(screenW-2*pad,w);h=Math.min(screenH-2*edgeY,h); }
-  const baseW=close?w:screenW, baseH=close?h:screenH;
+  const baseW=solo?380:close?w:screenW, baseH=solo?400:close?h:screenH;
   const gap=close?(motionVisible()?34:Math.min(32,stage.clientHeight*.1)):16;
-  const scale=Math.max(.05,Math.min(1,(stage.clientWidth-gap)/baseW,(stage.clientHeight-gap)/baseH));
+  const scale=Math.max(.05,Math.min(close?1.75:1.2,(stage.clientWidth-gap)/baseW,(stage.clientHeight-gap)/baseH));
   scene.style.setProperty('--fit',scale);
-  scene.classList.toggle('device',!close);
+  scene.classList.toggle('device',!close);scene.classList.toggle('phone',mobile);
+  $('player').hidden=close&&!solo;$('chat').hidden=solo;
+  $('player').style.left=close||mobile?'':s.x==='Right'?'32%':s.x==='Center'?'84%':'64%';$('player').style.bottom=mobile?(s.y==='Bottom'?'330px':s.y==='Center'?'30px':''):'';
   scene.style.width=baseW+'px';
   scene.style.height=baseH+'px';
   const horizontal={Left:pad,Center:(baseW-w)/2,Right:baseW-w-pad};
@@ -581,27 +584,28 @@ function makeMotionControls(){
   $('frameColors').innerHTML=colorBox('frameColor')+colorBox('accentColor');
   $('thickControl').innerHTML=slider('thickness','Line width','Frame line width','px');
   for(const p of phases){
-    const section=create('div',{id:p+'Track'});
-    const fields=create('div',{class:'track-fields'});
-    for(const [key,text,options] of [['Effect','Effect',effects[p]],['Ease','Easing',easing]]){
-      const label=create('label');
-      const select=create('select',{class:'g-input',id:p+key,'aria-label':trackTitle(p)+' '+text.toLowerCase()});
+    const section=create('div',{id:p+'Track',class:'mk-stack'});
+    const fields=create('div',{class:'mk-stack'});
+    for(const [key,text,options] of [['Effect','Effect',effects[p]],['Ease','Feel',easing]]){
+      const label=create('div');
+      const select=create('select',{class:key==='Ease'?'plain':'',...(key==='Effect'?{'data-seg':'threes'}:{}),id:p+key,'aria-label':trackTitle(p)+' '+text.toLowerCase()});
       for(const [k,title] of Object.entries(options))select.append(new Option(title,k));
-      label.append(create('span',{class:'g-field-label'},text),select);
-      fields.append(label);
+      label.append(create('span',{class:'mk-name'},text),select);
+      fields.append(label);if(key==='Effect')MK.seg(select);
     }
     section.append(fields);
     const line=create('div');
-    line.innerHTML=slider(p+'Ms','Duration',trackTitle(p)+' duration','ms');
+    line.innerHTML=slider(p+'Ms','Time',trackTitle(p)+' duration','ms');
     section.append(line);$('tracks').append(section);
   }
   for(let i=0;i<16;i++) $('frameLayer').append(create('span'));
 }
+function playIcon(b,icon,word){const i=b.querySelector('[data-g-icon]');if(b.dataset.icon!==icon){b.dataset.icon=icon;i.innerHTML=GRUG.icon(icon);}b.setAttribute('aria-label',word);}
 function pauseMotion(){
   if(frame)cancelAnimationFrame(frame);
   frame=0;
   const button=$('playMotion');
-  button.firstElementChild.textContent='Play';
+  playIcon(button,'play','Play');
 }
 function refreshMotion(){
   const on=motionVisible();
@@ -680,7 +684,7 @@ function startMotion(next,resume=false){
   if(!resume||previous!==opening||elapsed>=total)elapsed=0;
   const origin=performance.now()-elapsed;
   const button=$('playMotion');
-  button.firstElementChild.textContent='Pause';
+  playIcon(button,'pause','Pause');
   function tick(now){
     elapsed=clamp(now-origin,0,total);
     paintMotion();
@@ -720,7 +724,7 @@ function hookControls(){
     clearColorError();announce(b.dataset.theme+' colors applied.');
   };
   for(const b of all('[data-view]')) b.onclick=()=>{view=b.dataset.view;drawPreview();};
-  for(const b of all('[data-panel]')) b.onclick=()=>setPanel(b.dataset.panel);
+  for(const b of all('[data-side]')) b.onclick=()=>setPanel(b.dataset.side);
   for(const b of all('#align button')) b.onclick=()=>{
     if(view==='close') view='desktop';
     update({x:b.dataset.x,y:b.dataset.y});
@@ -787,63 +791,32 @@ function hookControls(){
   }
   $('next').onclick=()=>{sample=(sample+1)%samples.length;drawPreview();announce('Showing sample '+(sample+1)+' of '+samples.length+'.');};
   $('typing').onchange=drawPreview;
-  $('fix').onclick=()=>{update(repairContrast(style));$('contrastSummary').parentElement.focus();announce('Updated colors or transparency to improve contrast. Undo is available.');};
+  $('typeAct').onclick=()=>{$('typing').checked=!$('typing').checked;drawPreview();};
+  for(const b of all('[data-text]'))b.onclick=()=>{textSide=b.dataset.text;updatePanel();};
+  $('shuffle').onclick=()=>{
+    const any=MK.any,roll=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+    const hsl=(h,s,l)=>{const f=n=>{const k=(n+h/30)%12,a=s/100*Math.min(l/100,1-l/100);return Math.round(255*(l/100-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0');};return('#'+f(0)+f(8)+f(4)).toUpperCase();};
+    const h=roll(0,359),h2=(h+any([0,35,150,180,210,325]))%360,light=Math.random()<.4,font=any(['FredokaOne','LuckiestGuy','BuilderSansBold','BuilderSansMedium','Nunito','Ubuntu','PatrickHand','Cartoon','DenkOne','JosefinSans','TitilliumWeb','Kalam','Merriweather','RobotoMono']);
+    const look=light?{windowBg:hsl(h,75,90),windowText:hsl(h,50,14),inputBg:hsl(h2,68,34),inputText:'#FFFFFF',hintText:hsl(h2,80,92),bubbleBg:hsl(h2,68,34),bubbleText:'#FFFFFF',tabsBg:hsl(h,65,82),tabsText:hsl(h,45,24),tabsSelected:hsl(h2,75,24),tabsHover:hsl(h,65,74)}
+      :{windowBg:hsl(h,48,15),windowText:'#FFFFFF',inputBg:hsl(h2,85,72),inputText:hsl(h2,60,10),hintText:hsl(h2,60,18),bubbleBg:hsl(h2,85,72),bubbleText:hsl(h2,60,10),tabsBg:hsl(h,48,10),tabsText:hsl(h,35,80),tabsSelected:hsl(h2,85,72),tabsHover:hsl(h,45,24)};
+    let next={...style,...look,windowStroke:look.windowBg,inputStroke:look.inputBg,frameColor:look.inputBg,accentColor:hsl((h2+60)%360,88,62),windowFont:font,inputFont:font,windowSize:roll(15,19),inputSize:roll(15,18),windowFade:any([0,6,12]),inputFade:0};
+    if(checks(next).some(row=>row.score<limit))next=repairContrast(next);
+    update(next);
+  };
+  $('fix').onclick=()=>{update(repairContrast(style));announce('Updated colors or transparency to improve contrast. Undo is available.');};
   $('undo').onclick=()=>travel(undoStack,redoStack);
   $('redo').onclick=()=>travel(redoStack,undoStack);
   $('reset').onclick=()=>{
-    view='close';sample=0;$('typing').checked=false;phase='open';setPanel('window');update(defaults);announce('Default style restored.');
+    view='close';sample=0;$('typing').checked=false;phase='open';setPanel('colors');update(defaults);announce('Default style restored.');
   };
   document.addEventListener('keydown',e=>{
-    if($('swatches').open||$('guide').open||e.altKey||!(e.metaKey||e.ctrlKey))return;
+    if($('guide').open||e.altKey||!(e.metaKey||e.ctrlKey))return;
     if(e.target.matches('input:not([type=range]),textarea,select'))return;
     const k=e.key.toLowerCase();
     if(k==='z'||k==='y'){e.preventDefault();if(k==='y'||e.shiftKey)$('redo').click();else $('undo').click();}
   });
   if('ResizeObserver' in window) new ResizeObserver(fitPreview).observe($('stage'));
   window.addEventListener('resize',fitPreview);
-}
-let shadeKey='windowBg', browse='Peach', pending='';
-function pick(color) {
-  pending=color;
-  $('nativeColor').value=color;
-  $('colorValue').textContent=color;
-  for(const b of all('[data-swatch]')) pressed(b,b.dataset.swatch===color);
-}
-function listColors(name) {
-  browse=name;
-  const p=family(presets[name]);
-  $('swatchName').textContent=p.name+' · '+p.colors.length;
-  $('swatchSource').href=p.url;$('swatchSource').children[0].textContent=p.author;
-  for(const b of all('[data-browse]'))pressed(b,b.dataset.browse===name);
-  const list=$('swatchList');
-  list.replaceChildren();
-  for(const c of p.colors) {
-    const b=create('button',{'data-swatch':c,'aria-label':c,title:c});
-    b.style.backgroundColor=c;
-    b.onclick=()=>pick(c);
-    list.append(b);
-  }
-  pick(pending);
-}
-function hookSwatches(){
-  for(const button of all('[data-shade]')) button.onclick=()=>{
-    shadeKey=button.dataset.shade;
-    $('shadeTitle').textContent=shadeLabels[shadeKey];
-    pending=style[shadeKey];
-    listColors(presetFor(style));
-    pauseMotion();
-    $('swatches').showModal();
-    $('swatches').scrollTop=0;
-  };
-  for(const b of all('[data-browse]')) b.onclick=()=>listColors(b.dataset.browse);
-  $('nativeColor').oninput=e=>pick(e.target.value.toUpperCase());
-  $('applyColor').onclick=()=>{
-    if(shadeKey==='inputText'||shadeKey==='inputStroke')$('typing').checked=true;
-    if(shadeKey==='hintText')$('typing').checked=false;
-    update({[shadeKey]:pending});clearColorError();$('swatches').close();
-    if(motionVisible())previewTrack();
-  };
-  $('closeColor').onclick=()=>$('swatches').close();
 }
 function showSetup(exported=false) {
   pauseMotion();
@@ -908,14 +881,13 @@ function hookFiles(){
       $('fileError').hidden=false;return;
     }
     clearColorError();$('fileError').hidden=true;
-    view='close';sample=0;$('typing').checked=false;phase='open';setPanel('window');update(loaded);if(loaded.motion)setPanel('motion');
+    view='close';sample=0;$('typing').checked=false;phase='open';setPanel('colors');update(loaded);if(loaded.motion)setPanel('motion');
     textFeedback('Opened',{at:$('open')});announce('Opened chat style.');
   };
 }
 makeControls();
 hookMotion();
 hookControls();
-hookSwatches();
 hookFiles();
 GRUG.hydrate(document);
 GRUG.favicon('light');

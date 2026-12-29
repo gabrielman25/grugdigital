@@ -116,3 +116,23 @@ bow_and_arrow
 # The maker pages (static/grug/maker.css)
 scissors
 target
+cursor
+eraser
+bucket_fill
+move
+reticle
+mirror_horizontally
+mirror_vertically
+arrow_uturn_up_right
+duplicate
+palette
+film
+resize
+sliders
+minus_in_circle
+plus_in_circle
+arrow_shuffle
+click
+text
+font
+eye_closed
