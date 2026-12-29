@@ -1,21 +1,23 @@
 (function(){
   'use strict';
   const C=window.GlassCore,L=window.GlassLocal,P=window.GlassPaper;
+  Object.assign(window.GRUG_DATA.icons,{"ruler": ["<g> <path fill=\"currentColor\" d=\"M4.293 1.207a1 1 0 0 1 1.414 0L6.75 2.25 5 4l1 1 1.75-1.75 2 2L8 7l1 1 1.75-1.75 2 2L11 10l1 1 1.75-1.75 1.043 1.043a1 1 0 0 1 0 1.414l-3.086 3.086a1 1 0 0 1-1.414 0L1.207 5.707a1 1 0 0 1 0-1.414z\"></path> </g>", "measure distance straight level"], "printer": ["<path fill=\"currentColor\" d=\"M12 14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4h8zm-7 0h6v-1H5zm0-2h3v-1H5zm4-1v1h2v-1z\"></path> <path fill=\"currentColor\" d=\"M13 5a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2v-3a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2M11 1a1 1 0 0 1 1 1v2H4V2a1 1 0 0 1 1-1z\"></path>", "device paper document sheet technology"]});for(const n of ['ruler','printer'])for(const e of document.querySelectorAll('[data-g-icon='+n+']')){const box=document.createElement('i');box.innerHTML=GRUG.icon(n);e.replaceWith(box.firstElementChild);}
   const $=id=>document.getElementById(id), $$=(sel,root=document)=>[...root.querySelectorAll(sel)];
   const by=(key,val)=>document.querySelector('[data-'+key+'="'+val+'"]');
   const action=key=>by('action',key);
-  let store,book,job,tab='count',zoom=1,picture=null,pictureKey='',photoToken=0,doc=null,releasePaper=null;
+  let store,book,job,tab='count',zoom=1,noPrices=false,stripKey='',picture=null,pictureKey='',photoToken=0,doc=null,releasePaper=null;
   let oldScroll=0,oldFocus=null,loadBusy=false,history=new Map(),padDirty=false;
   const dialog=$('dialog'),body=$('dialogBody'),foot=$('dialogActions');
   const escape=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const icon=n=>GRUG.icon(n);
-  const field=(label,id,v='',limit=80,extra='')=>'<label class="field"><span class="g-field-label">'+escape(label)+'</span><input class="g-input" id="'+id+'" autocomplete="off" maxlength="'+limit+'" value="'+escape(v)+'" '+extra+'></label>';
+  const field=(label,id,v='',limit=80,extra='')=>'<label class="field"><span class="mk-name">'+escape(label)+'</span><input class="g-input" id="'+id+'" autocomplete="off" maxlength="'+limit+'" value="'+escape(v)+'" '+extra+'></label>';
   const options=(obj,v)=>Object.entries(obj).map(([k,n])=>'<option value="'+escape(k)+'"'+(k===v?' selected':'')+'>'+escape(n)+'</option>').join('');
-  const select=(label,id,obj,v)=>'<label class="field"><span class="g-field-label">'+escape(label)+'</span><select class="g-input" id="'+id+'">'+options(obj,v)+'</select></label>';
-  const notes=(id,val,label='Notes')=>'<label class="field"><span class="g-field-label">'+escape(label)+'</span><textarea id="'+id+'" class="g-input" autocomplete="off" maxlength="1200" rows="3">'+escape(val)+'</textarea></label>';
-  const caption=s=>'<p class="quiet">'+escape(s)+'</p>';
-  const check=(id,label,on)=>'<label class="check-line"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'>'+escape(label)+'</label>';
-  const iconButton=(type,label,data)=>'<button class="plain" aria-label="'+escape(label)+'" title="'+escape(label)+'" '+data+'>'+icon(type)+'</button>';
+  const select=(label,id,obj,v)=>'<label class="field"><span class="mk-name">'+escape(label)+'</span><select id="'+id+'">'+options(obj,v)+'</select></label>';
+  const notes=(id,val,label='Notes')=>'<label class="field"><span class="mk-name">'+escape(label)+'</span><textarea id="'+id+'" class="g-input" autocomplete="off" maxlength="1200" rows="3">'+escape(val)+'</textarea></label>';
+  const chips=(obj,v,key)=>Object.entries(obj).map(([k,n])=>'<button type="button" class="chip" data-'+key+'="'+escape(k)+'" aria-pressed="'+(k===v)+'">'+escape(n)+'</button>').join('');
+  const caption=s=>'<p class="note">'+escape(s)+'</p>';
+  const check=(id,label,on)=>'<label class="toggle">'+escape(label)+'<input class="g-switch" type="checkbox" role="switch" id="'+id+'"'+(on?' checked':'')+'></label>';
+  const iconButton=(type,label,data)=>'<button type="button" class="mini" aria-label="'+escape(label)+'" title="'+escape(label)+'" '+data+'>'+icon(type)+'</button>';
   const two=(a,b)=>'<div class="two-col">'+a+b+'</div>';
   const val=id=>$(id).value.trim();
   const choose=(key,v,root=document)=>$$('[data-'+key+']',root).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===v)));
@@ -28,7 +30,7 @@
   }
   function problem(e,id='pageError'){
     const msg=e instanceof Error?e.message:String(e);
-    const dest=dialog.open?'dialogError':!$('paper').hidden?'printError':id;
+    const dest=dialog.open?'dialogError':id;
     message(dest,msg);
     if(dest==='pageError')$(dest).scrollIntoView({block:'nearest'});
   }
@@ -49,13 +51,13 @@
     setText('dialogTitle',title);
     message('dialogError');body.innerHTML=html;foot.replaceChildren();
     for(const [name,fn,kind='g-btn--primary',id]of actions){
-      const b=document.createElement('button');b.className='g-btn '+kind;
+      const b=document.createElement('button');b.className='mk-btn'+(kind.includes('primary')?' go':'')+(kind.includes('warn')?' warn':'');
       b.type='button';b.textContent=name;if(id)b.id=id;
       b.addEventListener('click',guard(fn));foot.append(b);
     }
     if(!dialog.open)dialog.showModal();
-    body.scrollTop=0;
-    if(focus)$(focus)?.focus();else $('closeDialog').focus({preventScroll:true});
+    dialog.scrollTop=0;
+    if(focus)$(focus)?.focus();else $('dialogTitle').focus?.({preventScroll:true});
   }
   function confirmDialog(title,detail,label,fn,back=close){
     modal(title,'<p>'+escape(detail)+'</p>',[['Cancel',back,''],[label,()=>{close();return fn();},'g-btn--primary','confirm']]);
@@ -65,7 +67,7 @@
   }
   function renderJob(){
     setText('jobName',C.name(job));
-    $('jobTitle').title=C.name(job)+' · Edit details';
+    $('jobTitle').title=C.name(job);
   }
   function switchJob(id){
     activeBook(id);save();close();history.clear();padDirty=!!(job.pad.a||job.pad.b||job.pad.label);
@@ -77,17 +79,14 @@
   }
   function go(next,toTop=true){
     tab=next;
-    for(const v of ['count','measure','quote']){
-      $(v).hidden=v!==tab;
-      if(v===tab)by('tab',v).setAttribute('aria-current','page');
-      else by('tab',v).removeAttribute('aria-current');
-    }
+    document.body.dataset.now=tab;
+    for(const v of ['count','measure','quote']){$(v).hidden=v!==tab;by('tab',v).setAttribute('aria-pressed',String(v===tab));}
+    for(const el of $$('[data-for]'))el.classList.toggle('off',el.dataset.for!==tab);
     message('pageError');
-    $('scopeLink').hidden=tab==='quote';
-    if(tab==='count')renderCount();
+        if(tab==='count')renderCount();
     if(tab==='measure')renderMeasure();
     if(tab==='quote')renderQuote();
-    if(toTop)window.scrollTo({top:0,left:0,behavior:'instant'});
+    if(toTop)document.querySelector('.mk-scroll').scrollTop=0;
   }
   const resetTab=()=>go(tab,false);
   function jobDetails(){
@@ -97,7 +96,7 @@
       field('Service address','addressEdit',job.address,180)+
       two(field('Date','dateEdit',job.date,10,'type="date"'),field('Reference','refEdit',job.reference,26))+
       notes('noteEdit',job.notes,'Notes for the customer')+
-      caption('These details appear on the estimate and scope sheet.'),
+      '',
       [['Cancel',close,''],['Save details',()=>{
         if(!val('dateEdit')||!$('dateEdit').validity.valid)return error('Choose a date.','dateEdit');
         Object.assign(job,{name:val('nameEdit'),customer:val('customerEdit'),address:val('addressEdit'),date:val('dateEdit'),reference:val('refEdit'),notes:val('noteEdit')});
@@ -106,16 +105,16 @@
   }
   function showJobs(){
     modal('Jobs',
-      '<button id="makeJob" class="g-btn g-btn--primary new-job">'+icon('plus')+'New job</button>'+
+      '<button id="makeJob" type="button" class="mk-btn go wide">'+icon('plus')+'New job</button>'+
       '<div class="list">'+book.jobs.map((j,i)=>
-        '<div class="entry"><button class="plain job" data-job="'+i+'"><strong>'+escape(C.name(j))+(j===job?' · Current':'')+'</strong>'+
-        '<span class="quiet">'+escape(j.date)+' · '+countText(C.tally(C.photos(j)).total,'pane')+' · '+countText(j.measures.length,'measurement')+'</span></button>'+
+        '<div class="entry"><button type="button" class="job" data-job="'+i+'"><strong>'+escape(C.name(j))+(j===job?' (open now)':'')+'</strong>'+
+        '<span>'+escape(j.date)+', '+countText(C.tally(C.photos(j)).total,'pane')+', '+countText(j.measures.length,'measurement')+'</span></button>'+
         iconButton('trash_can','Delete '+C.name(j),'data-delete-job="'+i+'"')+'</div>').join('')+'</div>'+
-        caption('Drafts are saved only in this browser. Clearing its site data removes them. Download your scope or estimate before leaving a shared device.'),
-      [['Edit current job',jobDetails,'']]);
+        caption('Jobs are saved in this browser only.'),
+      []);
     $('makeJob').onclick=()=>{
       modal('New job',field('Job name','newJobName','',72,'placeholder="Untitled job"')+
-        caption('Starts empty with your saved rates and categories. Your other jobs stay here.'),
+        '',
         [['Back',showJobs,''],['Create job',()=>{
           const next=C.newJob(book.prefs,val('newJobName'));book.jobs.unshift(next);switchJob(next.id);
         },'g-btn--primary','createJob']],'newJobName');
@@ -133,14 +132,13 @@
     });
   }
   function help(){
-    modal('Using Glass Kit',
-      '<h3>Count by hand</h3><p>Choose a photo and tap each pane. Set the side and extras for the next tap. Both sides count as one pane and two service sides. Exclude keeps a visible mark with no charge or extras. When views overlap, leave panes you already counted unmarked. Tap a number to edit it, or choose Undo.</p>'+
-      '<p>Use the zoom buttons to reach small panes. Drag the zoomed photo to move around. With a keyboard, focus the photo, aim with the arrow keys and press Enter.</p>'+
-      '<h3>Measure on site</h3><p>Use your tape or measuring wheel. Enter actual lengths or dimensions in feet or meters. No measurements come from the photo.</p>'+
-      '<h3>Make a quote</h3><p>Give each item your own rate. Enter 0 for included work. Minimum charge applies once to the whole job. The estimate preview offers print and PDF. A scope sheet leaves out prices.</p>'+
-      '<h3>Local drafts</h3><p>Open Jobs to switch or delete drafts. Photos and details stay in this browser on this device. Anyone with access to this browser profile can open them. Copies are resized to 2,048 pixels on the longest side. Originals stay on your device.</p>'+
-      caption('Choose JPEG, PNG or WebP up to 25 MB and 52 megapixels. Up to 12 photos per job. Download a copy before clearing site data.')+
-      '<p class="quiet">The practice photo is <a href="https://commons.wikimedia.org/wiki/File:Window_shutters_-_Arlington,_MA_-_60.jpg" target="_blank" rel="noreferrer noopener">Window shutters in Arlington</a> by Daderot, CC0 1.0.</p>');
+    modal('Help',
+      '<ol class="steps"><li><b>Count</b>Add a photo and tap each pane. Tap a number to change it. Both sides count as one pane.</li>'+
+      '<li><b>Measure</b>Type the sizes from your tape. Nothing is measured from the photo.</li>'+
+      '<li><b>Quote</b>Type your own rates. Use 0 for work you include for free.</li>'+
+      '<li><b>Send</b>Download the PDF, with or without prices.</li></ol>'+
+      caption('Jobs and photos stay in this browser on this device. Up to 12 photos a job: JPEG, PNG or WebP, 25 MB and 52 megapixels each. Copies are resized to 2,048 pixels.')+
+      '<p class="note">Example photo: <a href="https://commons.wikimedia.org/wiki/File:Window_shutters_-_Arlington,_MA_-_60.jpg" target="_blank" rel="noreferrer noopener">Window shutters in Arlington</a> by Daderot, CC0 1.0.</p>',[]);
   }
 
   // The sample is a separate practice photo. The first user image replaces it only after confirmation.
@@ -182,28 +180,41 @@
   function renderTally(){
     const t=C.tally(C.photos(job)),p=activePhoto(),h=changes();
     setText('paneTotal',countText(t.total,'pane'));
-    setText('extraTotal',countText(t.screen,'screen')+' · '+countText(t.track,'track'));
+    setText('extraTotal',[t.screen&&countText(t.screen,'screen'),t.track&&countText(t.track,'track')].filter(Boolean).join(', '));
     for(const k of ['exterior','interior','both','excluded'])setText(k+'Total',t[k]);
-    $('faceCount').hidden=!t.total;
-    setText('faceCount',countText(t.included,'pane')+' to clean · '+countText(t.faces,'side'));
     const exclude=job.selection.side==='excluded';
     $('screen').disabled=$('track').disabled=exclude;
-    setText('nextTip',exclude?'Excluded panes stay marked and do not add a charge.':'Each tap adds one pane and any checked extras.');
     action('undo').disabled=!h.undo.length;action('redo').disabled=!h.redo.length;
     action('annotate').disabled=!picture||!p.marks.length;
     action('count-list').disabled=!t.total;
-    setText('photoTip',p.id==='sample'&&p.marks.length?'Your first photo replaces these practice marks.':
-      p.id==='sample'?'Tap a mark to edit it. Zoom in for small panes.':
-      countText(p.marks.length,'pane')+' in this view. Tap a mark to edit it.');
-    $('sampleLabel').hidden=p.id!=='sample';$('photoChooser').hidden=p.id==='sample';
-    if(p.id!=='sample'){
-      const pos=job.photos.indexOf(p);
-      setText('photoName',(pos+1)+' / '+job.photos.length+' · '+p.name);
-      action('prev-photo').disabled=pos<=0;action('next-photo').disabled=pos>=job.photos.length-1;
-    }
-    $('paneKind').innerHTML=options(cats(),job.selection.cat);
+    setText('photoTip','');$('photoTip').hidden=true;$('photoEdit').hidden=p.id==='sample';photoStrip();
+    $('paneKind').innerHTML=chips(cats(),job.selection.cat,'kind');
     choose('side',job.selection.side);
     $('screen').checked=job.selection.screen;$('track').checked=job.selection.track;
+  }
+  const thumbs=new Map();
+  async function photoStrip(){
+    const list=C.photos(job),mine=job.id;
+    const key=mine+list.map(p=>p.id+p.name).join();
+    const mark=()=>$$('[data-photo]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.photo===activePhoto().id)));
+    if(key!==stripKey){
+      stripKey=key;
+      $('photoStrip').innerHTML=list.map(p=>'<button type="button" class="tile" data-photo="'+escape(p.id)+'"><span class="thumb"><img alt=""></span><span class="caption">'+escape(p.id==='sample'?'Example':p.name)+'</span></button>').join('')+
+        '<button type="button" class="tile" data-action="files"><span class="thumb add">'+icon('plus')+'</span><span class="caption">Add</span></button>';
+    }
+    mark();
+    for(const p of list){
+      try{
+        if(!thumbs.has(p.id)){
+          const im=await L.imageFor(store,p),c=document.createElement('canvas');c.width=240;c.height=200;
+          const k=Math.max(240/p.w,200/p.h);c.getContext('2d').drawImage(im,(240-p.w*k)/2,(200-p.h*k)/2,p.w*k,p.h*k);
+          thumbs.set(p.id,c.toDataURL('image/jpeg',.8));
+        }
+        if(job.id!==mine)return;
+        const el=$$('[data-photo]').find(b=>b.dataset.photo===p.id)?.querySelector('img');
+        if(el&&!el.src)el.src=thumbs.get(p.id);
+      }catch(_){}
+    }
   }
   function drawMarks(){
     const nodes=document.createDocumentFragment();
@@ -215,7 +226,7 @@
       el.style.left='clamp(var(--radius), '+(100*m.x)+'%, 100% - var(--radius))';
       el.style.top='clamp(var(--radius), '+(100*m.y)+'%, 100% - var(--radius))';
       el.textContent=offset+i+1;
-      const label='Pane '+(offset+i+1)+' · '+P.description(job,m);
+      const label='Pane '+(offset+i+1)+', '+P.description(job,m);
       el.title=label;el.setAttribute('aria-label',label);el.onclick=()=>editMark(i);
       nodes.append(el);
     });
@@ -223,20 +234,19 @@
   }
   const viewport=$('viewport'),stage=$('stage'),surface=$('surface');
   function layoutPhoto(next=zoom){
-    if(tab!=='count'||!viewport.clientWidth)return;
+    if(tab!=='count')return;
     const p=activePhoto(),ratio=p.w/p.h;
     const x=stage.offsetWidth?(viewport.scrollLeft+viewport.clientWidth/2)/stage.offsetWidth:.5;
     const y=stage.offsetHeight?(viewport.scrollTop+viewport.clientHeight/2)/stage.offsetHeight:.5;
-    const maxH=Math.max(255,Math.min(490,window.innerHeight*.56));
-    const width=Math.min(viewport.clientWidth,maxH*ratio),height=width/ratio;
+    const box=$('photoBox'),k=Math.min(box.clientWidth/ratio,box.clientHeight),width=k*ratio,height=k;
+    if(!k)return;
     zoom=Math.min(5,Math.max(1,next));
     viewport.style.overscrollBehavior=zoom===1?'auto':'contain';
-    viewport.style.height=Math.max(48,Math.round(height))+'px';
+    viewport.style.width=Math.round(Math.min(box.clientWidth,width*zoom))+'px';viewport.style.height=Math.round(Math.min(box.clientHeight,height*zoom))+'px';
     stage.style.width=Math.round(width*zoom)+'px';stage.style.height=Math.round(height*zoom)+'px';
     viewport.scrollLeft=zoom===1?0:Math.min(1,x)*stage.offsetWidth-viewport.clientWidth/2;
     viewport.scrollTop=zoom===1?0:Math.min(1,y)*stage.offsetHeight-viewport.clientHeight/2;
-    action('zoom-out').disabled=zoom<=1;action('zoom-in').disabled=zoom>=5;
-    setText('zoomText',zoom+'×');
+    action('fit').disabled=zoom<=1;action('zoom-in').disabled=zoom>=5;
   }
   async function showPhoto(){
     const p=activePhoto(),key=job.id+'/'+p.id;
@@ -254,7 +264,6 @@
   }
   function renderCount(){renderTally();showPhoto();}
   function pickPhoto(id){job.current=id;save();renderCount();}
-  function nextPhoto(d){const next=job.photos[job.photos.indexOf(activePhoto())+d];if(next)pickPhoto(next.id);}
   function metaPhoto(){
     const p=activePhoto();
     if(p.id==='sample')return;
@@ -270,7 +279,7 @@
     const receiving=job;
     loadBusy=true;
     action('files').disabled=action('camera').disabled=true;
-    message('photoError');setText('photoTip','Preparing photos on this device…');
+    message('photoError');setText('photoTip','Opening your photos…');$('photoTip').hidden=false;
     try{
       const prepared=[],used=new Set(job.photos.map(p=>p.name));let next=1;
       for(const f of files){
@@ -296,7 +305,7 @@
     const entries=[];
     const html=C.photos(job).map(p=>{
       if(!p.marks.length)return '';
-      return '<h3>'+escape(p.name)+'</h3><div class="list">'+p.marks.map((m,i)=>{
+      return '<h3>'+escape(p.id==='sample'?'Example':p.name)+'</h3><div class="list">'+p.marks.map((m,i)=>{
         const pos=entries.push({p,i})-1,markNo=C.offset(job,p)+i+1;
         return '<div class="entry"><span>'+escape(markNo+'. '+P.description(job,m))+'</span>'+iconButton('pencil','Edit pane '+markNo,'data-index="'+pos+'"')+'</div>';
       }).join('')+'</div>';
@@ -307,13 +316,12 @@
   function categories(){
     const draft=C.copy(job.cats);
     const used=new Set(C.photos(job).flatMap(p=>p.marks.map(m=>m.cat)));
-    modal('Pane categories','<div id="catRows" class="stack"></div><button id="newCat" class="g-btn">'+icon('plus')+'Add category</button>'+
-      caption('Renaming a category keeps its rates and marks. You can remove unused categories. Future jobs start with this list.'),
-      [['Cancel',close,''],['Save categories',()=>{
+    modal('Pane types','<div id="catRows" class="list"></div><button id="newCat" type="button" class="mk-btn wide">'+icon('plus')+'Add a type</button>',
+      [['Cancel',close,''],['Save',()=>{
         pull();
         const names=new Set();
         for(const [i,c]of draft.entries()){
-          if(!c.name||names.has(c.name.toLowerCase()))return error('Give each category a different name.','cat'+i);
+          if(!c.name||names.has(c.name.toLowerCase()))return error('Give each type a different name.','cat'+i);
           names.add(c.name.toLowerCase());
         }
         job.cats=draft;book.prefs.cats=C.copy(draft);
@@ -323,8 +331,8 @@
       },'g-btn--primary','saveCats']]);
     function pull(){draft.forEach((c,i)=>c.name=val('cat'+i));}
     function draw(){
-      $('catRows').innerHTML=draft.map((c,i)=>'<div class="category"><input class="g-input" autocomplete="off" id="cat'+i+'" aria-label="Category '+(i+1)+'" maxlength="36" value="'+escape(c.name)+'">'+
-        iconButton('trash_can','Remove category '+(i+1),'data-remove-cat="'+i+'"'+(used.has(c.id)||draft.length===1?' disabled':''))+'</div>').join('');
+      $('catRows').innerHTML=draft.map((c,i)=>'<div class="category"><input class="g-input" autocomplete="off" id="cat'+i+'" aria-label="Type '+(i+1)+'" maxlength="36" value="'+escape(c.name)+'">'+
+        iconButton('trash_can','Remove type '+(i+1),'data-remove-cat="'+i+'"'+(used.has(c.id)||draft.length===1?' disabled':''))+'</div>').join('');
       $('newCat').disabled=draft.length>=24;
       $$('[data-remove-cat]',body).forEach(b=>b.onclick=()=>{pull();draft.splice(+b.dataset.removeCat,1);draw();});
     }
@@ -334,34 +342,33 @@
 
   function renderMeasure(){
     const p=job.pad;
-    $('service').innerHTML=options(C.SERVICES,p.service);
+    $('service').innerHTML=chips(C.SERVICES,p.service,'service');
     choose('unit',p.unit);choose('shape',p.shape);choose('circle',p.circle);
     $('circleMode').hidden=p.shape!=='circle';
     $('dimB').hidden=!['triangle','rect'].includes(p.shape);
     const first=p.shape==='circle'?(p.circle==='diameter'?'Diameter':'Radius'):p.shape==='triangle'?'Base':'Length';
-    setText('dimLabelA',first+' ('+p.unit+')');
-    setText('dimLabelB',(p.shape==='triangle'?'Height':'Width')+' ('+p.unit+')');
-    setText('sectionLabel',p.service==='other'?'Service name':'Section name (optional)');
-    $('sectionName').placeholder=p.service==='other'?'Service to quote':'Front of house';
-    $('sectionName').value=p.label;
+    setText('dimLabelA',first);
+    setText('dimLabelB',p.shape==='triangle'?'Height':'Width');
+    setText('sectionLabel',p.service==='other'?'Name for the quote':'Name');
+        $('sectionName').value=p.label;
     for(const k of ['a','b','repeat'])$(k).value=p[k];
-    $('cancelMeasure').hidden=!p.editId;
-    $('saveMeasure').innerHTML=p.editId?'Save changes':icon('plus')+'Add to job';
-    setText('measureTitle',p.editId?'Edit section':'Area & length');
+    action('cancel-measure').hidden=!p.editId;
+    {const b=action('save-measure'),word=p.editId?'Save':'Add';b.dataset.name=word;b.title=b.ariaLabel=p.editId?'Save the change':'Add it to the job';}
     message('measureError');calcLive();
     const sum=C.totals(job);
     setText('areaTotal',displayMeasure(sum.area)+' '+p.unit+'²');
     setText('lengthTotal',displayMeasure(sum.length)+' '+p.unit);
+    $('measureJob').hidden=!job.measures.length;
     $('pieces').innerHTML=job.measures.length?job.measures.map((m,i)=>{
       const r=C.measure(m);
-      return '<div class="entry"><div><strong>'+escape(C.measureTitle(m))+' · '+displayMeasure(r.value)+' '+r.unit+'</strong>'+
-        '<span class="quiet">'+escape((m.label&&m.service!=='other'?m.label+' · ':'')+C.formula(m))+'</span></div><div>'+
+      return '<div class="entry"><div><strong>'+escape(C.measureTitle(m))+', '+displayMeasure(r.value)+' '+r.unit+'</strong>'+
+        '<span>'+escape((m.label&&m.service!=='other'?m.label+', ':'')+C.formula(m))+'</span></div><div>'+
         iconButton('pencil','Edit section '+(i+1),'data-edit-piece="'+i+'"')+
         iconButton('trash_can','Remove section '+(i+1),'data-drop-piece="'+i+'"')+'</div></div>';
-    }).join(''):'<p class="empty">Add a section to include it in your totals and quote.</p>';
+    }).join(''):'';
     $$('[data-edit-piece]').forEach(b=>b.onclick=()=>{
       const item=job.measures[b.dataset.editPiece];
-      function edit(){job.pad={...C.copy(item),editId:item.id};padDirty=false;save();renderMeasure();$('measureTitle').scrollIntoView({block:'start'});$('a').focus({preventScroll:true});}
+      function edit(){job.pad={...C.copy(item),editId:item.id};padDirty=false;save();renderMeasure();document.querySelector('.mk-scroll').scrollTop=0;$('a').focus({preventScroll:true});}
       if(padDirty)confirmDialog('Replace entered dimensions?','Unsaved dimensions in the calculator will be cleared.','Edit section',edit);
       else edit();
     });
@@ -380,7 +387,26 @@
     setText('equation',p.shape==='rect'?'Length × width':p.shape==='triangle'?'Base × height ÷ 2':
       p.shape==='circle'?(p.circle==='diameter'?'π × (diameter ÷ 2)²':'π × radius²'):'Measured length');
     if(+p.repeat>1)$('equation').textContent+=' × '+p.repeat;
+    drawShape(p);
     setText('calculated',(r.error?'—':displayMeasure(r.value))+' '+C.unitLabel(p.unit,C.dimension(p.shape)));
+  }
+  // The shape on the stage, in the proportions that were typed.
+  function drawShape(p){
+    const n=k=>{const v=C.number(p[k],6,1000000);return v>0?v:0;},a=n('a'),b=n('b'),W=640,H=440,say=v=>(v?displayMeasure(v):'?')+' '+p.unit;
+    const label=(x,y,t,turn)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle"'+(turn?' transform="rotate(-90 '+x+' '+y+')"':'')+'>'+escape(t)+'</text>';
+    const line=(x1,y1,x2,y2)=>'<path class="dim" d="M'+x1+' '+y1+'L'+x2+' '+y2+'"/>';
+    let s='';
+    if(p.shape==='length')s='<rect x="50" y="196" width="540" height="44" rx="22"/>'+line(50,276,590,276)+line(50,264,50,288)+line(590,264,590,288)+label(320,320,say(a));
+    else if(p.shape==='circle'){
+      const half=p.circle==='radius';
+      s='<circle cx="320" cy="215" r="180"/>'+line(half?320:140,215,500,215)+(half?'<circle class="dot" cx="320" cy="215" r="7"/>':'')+label(half?410:320,198,say(a));
+    }else{
+      const q=Math.min(5,Math.max(.25,a&&b?a/b:1.5)),w=Math.min(500,340*q),h=w/q,x=(W-w)/2+24,y=(H-60-h)/2+10;
+      s=(p.shape==='rect'?'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10"/>':'<path d="M'+(x+w/2)+' '+y+'L'+(x+w)+' '+(y+h)+'H'+x+'Z"/>')+
+        line(x,y+h+22,x+w,y+h+22)+line(x,y+h+12,x,y+h+32)+line(x+w,y+h+12,x+w,y+h+32)+label(x+w/2,y+h+60,say(a))+
+        line(x-22,y,x-22,y+h)+line(x-32,y,x-12,y)+line(x-32,y+h,x-12,y+h)+label(x-38,y+h/2,say(b),1);
+    }
+    $('drawing').innerHTML='<svg viewBox="0 0 '+W+' '+H+'">'+s+'</svg>';
   }
   function resetPad(){
     const {unit,service,shape,circle}=job.pad;
@@ -396,7 +422,6 @@
     if(p.editId)job.measures=job.measures.map(v=>v.id===row.id?row:v);
     else job.measures.push(row);
     resetPad();save();renderMeasure();
-    GRUG.said(p.editId?'Saved':'Added',{at:$('saveMeasure')});
   }
   function editPad(key,value){
     const pad=job.pad;
@@ -416,11 +441,11 @@
 
   function quoteStatus(){
     const q=C.quote(job),fmt=v=>C.money(v,job.currency);
-    const reason=!q.lines.length?'Add work to prepare an estimate.':q.overflow?'A quantity or total is too large. Reduce it before exporting.':
+    const reason=!q.lines.length?'Count panes, measure a surface or add an item.':q.overflow?'A quantity or total is too large. Reduce it before exporting.':
       q.minimum===null?'Use a minimum with up to two decimals.':
       q.lines.some(l=>l.rate.trim()&&C.cents(l.rate)===null)?'Use rates from 0 to 9,999,999.99 with up to two decimals.':
       q.missing?'Enter '+countText(q.missing,'rate')+' to finish this estimate.':'';
-    setText('rateStatus',reason);$('estimate').disabled=!q.ready;
+    message('rateStatus',reason);liveDocument();
     $('minimum').setAttribute('aria-invalid',String(q.minimum===null));
     setText('subtotal',fmt(q.subtotal));setText('grandTotal',fmt(q.total));
     $('minRow').hidden=!q.adjustment;setText('adjustment',fmt(q.adjustment));
@@ -451,33 +476,28 @@
   }
   function renderQuote(){
     const q=C.quote(job),t=C.tally(C.photos(job));
-    $('quotePanes').hidden=!t.total;
-    setText('quotePanes',C.summary(t)+'\n'+C.work(t));
     setText('currency',job.currency);
-    setText('clientName',job.customer||job.name||'Add customer details');
-    setText('clientAddress',job.address||job.date);
+    setText('clientName',job.customer||job.name||'Job details');
     $('minimum').value=job.minimum;$('attach').checked=job.includePhotos;
-    $('lineItems').innerHTML=q.lines.length?'<div class="quote-line column-head"><span>Work</span><span>Rate</span><span>Amount</span></div>'+
-      q.lines.map((l,i)=>{
+    $('lineItems').innerHTML=q.lines.length?q.lines.map((l,i)=>{
         const title=escape(l.label);
-        const nm=l.type==='manual'?'<button class="plain link" data-edit-item="'+i+'" aria-label="Edit '+title+'">'+title+icon('pencil')+'</button>':'<strong>'+title+'</strong>';
+        const nm=l.type==='manual'?'<button type="button" class="linkish" data-edit-item="'+i+'" aria-label="Edit '+title+'">'+title+icon('pencil')+'</button>':'<strong>'+title+'</strong>';
         return '<div class="quote-line"><div class="line-name">'+nm+
           '<span class="line-unit">'+escape(C.quantity(l))+'</span></div>'+
           '<input '+rateAttrs+' id="price'+i+'" aria-label="Rate for '+title+' per '+escape(l.unit)+'" class="g-input" value="'+escape(l.rate)+'">'+
           '<span id="amount'+i+'" class="line-sum">—</span></div>';
       }).join(''):
-      '<p class="empty"><button data-go="count" class="plain link">Count panes</button>, <button data-go="measure" class="plain link">measure a surface</button> or add a line item below.</p>';
+      '';
     q.lines.forEach((l,i)=>$('price'+i).oninput=e=>changePrice(l,e.target.value.trim()));
     $$('[data-edit-item]').forEach(b=>b.onclick=()=>manual(job.manual.find(m=>m.id===q.lines[+b.dataset.editItem].id)));
-    $('priceTip').textContent=q.lines.length?'Enter your own rates. Use 0 for included work. Changes apply here and to future jobs.':'Save your usual prices in My rates, or enter them as you go.';
     quoteStatus();
   }
   function manual(item){
     const edit=!!item;
     const x=item||{label:'',qty:'1',rate:'',unit:'each',remember:true};
     const saved=book.prefs.templates;
-    const list=Object.fromEntries([['','Choose an item'],...saved.map((t,i)=>[String(i),t.label+' · '+t.unit])]);
-    const actions=edit?[['Remove',()=>confirmDialog('Remove line item?',item.label+' will be removed from this job.','Remove',()=>{
+    const list=Object.fromEntries([['','Choose an item'],...saved.map((t,i)=>[String(i),t.label+', '+t.unit])]);
+    const actions=edit?[['Remove',()=>confirmDialog('Remove this item?',item.label+' will be removed from this job.','Remove',()=>{
       job.manual=job.manual.filter(m=>m!==item);save();renderQuote();
     },()=>manual(item)),'g-btn--ghost warn','removeItem']]:[['Cancel',close,'']];
     actions.push([edit?'Save item':'Add item',()=>{
@@ -490,7 +510,7 @@
       if(next.remember&&next.rate)remember(next);
       save();close();renderQuote();
     },'g-btn--primary','saveItem']);
-    modal(edit?'Edit line item':'Add line item',
+    modal(edit?'Change this item':'Add an item',
       (!edit&&saved.length?select('Saved items','savedItem',list,''):'')+
       field('Item name','itemName',x.label,72,'placeholder="Service or material"')+
       two(field('Quantity','itemQty',x.qty,12,'inputmode="decimal"'),select('Unit','itemUnit',C.EACH,x.unit))+
@@ -515,23 +535,21 @@
     const saved=C.copy(book.prefs.templates);
     function drawSaved(){
       const list=$('savedRates');if(!list)return;
-      list.innerHTML=saved.map((t,i)=>'<div class="entry"><strong>'+escape(t.label)+' · '+escape(t.unit)+'</strong><div>'+
-        '<span>'+escape(C.money(C.cents(t.rate),job.currency))+'</span>'+iconButton('trash_can','Forget '+t.label,'data-forget="'+i+'"')+'</div></div>').join('');
+      list.innerHTML=saved.map((t,i)=>'<div class="entry"><strong>'+escape(t.label)+', '+escape(t.unit)+'</strong><div><span>'+escape(C.money(C.cents(t.rate),job.currency))+'</span>'+iconButton('trash_can','Forget '+t.label,'data-forget="'+i+'"')+'</div></div>').join('');
       $$('[data-forget]',list).forEach(b=>b.onclick=()=>{saved.splice(+b.dataset.forget,1);drawSaved();});
     }
     modal('My rates',
-      caption('Set your own prices here or on each quote. These changes apply to this job and future jobs. Other saved jobs keep their prices.')+
       field('Your business','business',job.business,80)+field('Phone or email','contact',job.contact,120)+
       two(select('Currency','cur',Object.fromEntries(C.CURRENCIES.map(c=>[c,c])),job.currency),field('Minimum charge','rateMin',job.minimum,12,'inputmode="decimal" placeholder="None"'))+
-      caption('Changing currency changes the label only. Enter rates in that currency.')+
+      
       '<h3>Per pane</h3>'+paneRates+'<h3>Extras</h3>'+two(price('screen','Per screen'),price('track','Per track'))+
-      '<details id="measureRates"><summary>Area &amp; length rates</summary><div class="stack">'+surfaceRates+'</div></details>'+
-      (saved.length?'<details><summary>Saved line items</summary><div id="savedRates" class="list"></div></details>':''),
+      '<details class="mk-more" id="measureRates"><summary>Area &amp; length rates</summary><div class="stack">'+surfaceRates+'</div></details>'+
+      (saved.length?'<details class="mk-more"><summary>Saved items</summary><div id="savedRates" class="list"></div></details>':''),
       [['Cancel',close,''],['Save rates',()=>{
         const values=keys.map((k,i)=>val('rate'+i));
         for(const [i,v] of values.entries())if(v&&C.cents(v)===null){
           const el=$('rate'+i);if(el.closest('details'))el.closest('details').open=true;
-          return error('Use nonnegative rates with up to two decimals.','rate'+i);
+          return error('Use rates of 0 or more with up to two decimals.','rate'+i);
         }
         const minimum=val('rateMin');
         if(minimum&&C.cents(minimum)===null)return error('Check your minimum charge.','rateMin');
@@ -544,45 +562,29 @@
     drawSaved();
   }
 
-  async function showDocument(price,button){
-    if(!price&&!C.rows(job).length&&!C.counted(job).length&&!job.notes){
-      modal('Scope sheet','<p>Add a photo, count panes, measure a section or enter a line item to make a scope sheet.</p>');return;
-    }
-    const snap=C.copy(job);
-    if(price&&!C.quote(snap).ready)return;
-    const previous=button.textContent,old=document.activeElement;
-    button.disabled=true;button.textContent='Preparing…';
-    try{
-      const result=await P.compose(snap,price,store);
-      if(job.id!==snap.id||dialog.open||doc||!result.pages.length)return;
-      doc={...result,filename:safeName(C.name(snap))+'-'+(price?'estimate':'scope')+'.pdf'};
-      releasePaper=P.preview(doc,$('pages'));
-      oldScroll=window.scrollY;oldFocus=old;
-      $('app').hidden=true;$('paper').hidden=false;message('printError');
-      window.scrollTo(0,0);$('downloadPDF').focus({preventScroll:true});
-      // On a busy phone, allow photo decoding to finish before opening the system print panel.
-      const active=doc, print=action('print');
-      print.disabled=true;
-      try{
-        await Promise.all($('#pages image').map(img=>img.decode?img.decode():Promise.resolve()));
-      }catch(_){
-        if(doc===active)message('printError','A photo could not load for printing. Download the PDF to keep all photos.');
-      }finally{if(doc===active)print.disabled=false;}
-    }finally{
-      button.disabled=price&&!C.quote(job).ready;
-      button.innerHTML=button===action('estimate')?icon('file_plus')+'Preview estimate':button===$('scopeLink')?icon('file_plus')+'Scope sheet':escape(previous);
-    }
+  const hasWork=()=>C.rows(job).length>0||C.counted(job).length>0||!!job.notes;
+  let liveTimer,liveToken=0;
+  function liveDocument(){clearTimeout(liveTimer);const t=++liveToken;$('pages').classList.add('busy');action('pdf').disabled=action('print').disabled=true;liveTimer=setTimeout(guard(()=>composeLive(t)),180);}
+  // The page on the stage is the real document: the same layout the PDF and the printer get.
+  async function composeLive(t){
+    if(tab!=='quote')return;
+    const snap=C.copy(job),ready=C.quote(snap).ready,price=!noPrices&&ready;
+    const result=await P.compose(snap,price,store);
+    if(t!==liveToken||tab!=='quote')return;
+    releasePaper?.();
+    doc={...result,filename:safeName(C.name(snap))+'-'+(price?'estimate':'scope')+'.pdf'};
+    releasePaper=P.preview(doc,$('pages'));
+    $('print-root').replaceChildren(...$$('#pages>svg').map(s=>s.cloneNode(true)));
+    $('pages').classList.remove('busy');
+    action('pdf').disabled=action('print').disabled=noPrices?!hasWork():!ready;
   }
-  function closePaper(){
-    if(!doc)return;
-    releasePaper?.();releasePaper=doc=null;
-    $('paper').hidden=true;$('app').hidden=false;
-    if(tab==='count')layoutPhoto();
-    window.scrollTo(0,oldScroll);
-    oldFocus?.focus({preventScroll:true});
+  async function printDocument(){
+    try{await Promise.all($$('#print-root image').map(img=>img.decode?img.decode():Promise.resolve()));}
+    catch(_){message('pageError','A photo could not load for printing. Download the PDF to keep all photos.');return;}
+    window.print();
   }
   async function downloadPDF(){
-    const d=doc,b=$('downloadPDF');
+    const d=doc,b=action('pdf');
     if(!d)return;
     b.disabled=true;
     try{
@@ -600,28 +602,28 @@
   const actions={
     help,jobs:showJobs,details:jobDetails,
     files:()=>$('photoFile').click(), camera:()=>$('cameraFile').click(),
-    'photo-info':metaPhoto,'prev-photo':()=>nextPhoto(-1),'next-photo':()=>nextPhoto(1),
+    'photo-info':metaPhoto,
     undo:()=>undo('undo','redo'),redo:()=>undo('redo','undo'),
-    'zoom-in':()=>layoutPhoto(zoom+1),'zoom-out':()=>layoutPhoto(zoom-1),fit:()=>layoutPhoto(1),
+    'zoom-in':()=>layoutPhoto(zoom+1),fit:()=>layoutPhoto(1),
     annotate,categories,'count-list':markList,
     'cancel-measure':()=>{resetPad();save();renderMeasure();},'save-measure':addPiece,
-    rates,manual:()=>manual(),estimate:b=>showDocument(true,b),scope:b=>showDocument(false,b),
-    'close-paper':closePaper,print:()=>window.print(),pdf:downloadPDF
+    rates,manual:()=>manual(),print:printDocument,pdf:downloadPDF,
+    plain:b=>{noPrices=!noPrices;b.setAttribute('aria-pressed',String(noPrices));liveDocument();}
   };
   function wire(){
     $('closeDialog').onclick=close;
-    for(const parent of [$('app'),$('paper')])parent.addEventListener('click',guard(async e=>{
-      const b=e.target.closest('button');if(!b||b.disabled)return;
+    document.body.addEventListener('click',guard(async e=>{
+      const b=e.target.closest('button');if(!b||b.disabled||b.closest('dialog,.gm-panel,#gmenu'))return;
       const d=b.dataset;
       if(d.tab||d.go){go(d.tab||d.go);return;}
       if(d.action&&actions[d.action]){message('pageError');return await actions[d.action](b);}
       if(d.side){job.selection.side=d.side;if(d.side==='excluded')job.selection.screen=job.selection.track=false;renderTally();save();return;}
-      for(const k of ['unit','circle','shape'])if(d[k]&&d[k]!==job.pad[k])editPad(k,d[k]);
+      if(d.kind){job.selection.cat=d.kind;renderTally();save();return;}
+      if(d.photo){if(d.photo!==activePhoto().id)pickPhoto(d.photo);return;}
+      for(const k of ['unit','circle','shape','service'])if(d[k]&&d[k]!==job.pad[k])editPad(k,d[k]);
     }));
     $('photoFile').onchange=e=>addPhotos(e.target);$('cameraFile').onchange=e=>addPhotos(e.target);
-    $('paneKind').onchange=e=>{job.selection.cat=e.target.value;save();};
     for(const k of ['screen','track'])$(k).onchange=e=>{job.selection[k]=e.target.checked;save();};
-    $('service').onchange=e=>editPad('service',e.target.value);
     for(const k of ['a','b','repeat','sectionName'])$(k).oninput=e=>{
       job.pad[k==='sectionName'?'label':k]=e.target.value;
       delete job.pad[k+'Original'];padDirty=true;message('measureError');save();calcLive();
@@ -655,6 +657,7 @@
       const b=stage.getBoundingClientRect();
       if(b.width&&b.height)addMark((e.clientX-b.x)/b.width,(e.clientY-b.y)/b.height);
     };
+    $('photoBox').addEventListener('wheel',e=>{e.preventDefault();layoutPhoto(zoom*Math.exp(-Math.max(-120,Math.min(120,e.deltaY))*.002));},{passive:false});
     let aimX=.5,aimY=.5;
     const aim=$('aim');
     surface.onblur=()=>{aim.hidden=true;};
@@ -671,7 +674,6 @@
     };
     document.addEventListener('keydown',e=>{
       if(dialog.open||document.documentElement.classList.contains('gm-lock'))return;
-      if(doc){if(e.key==='Escape')closePaper();return;}
       if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
       if(tab==='count'&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
         e.preventDefault();action(e.shiftKey?'redo':'undo').click();
@@ -679,9 +681,7 @@
     });
     let raf;
     window.addEventListener('resize',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>layoutPhoto());});
-    const favicon=GRUG.logo('tile','light',{cls:false}).replace(/#9BE338/gi,'#A5E2FF');
-    document.querySelector('link[rel="icon"]').href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(favicon);
-  }
+    }
   async function init(){
     store=await L.start(saved);
     book=store.book;activeBook(book.active);padDirty=!!(job.pad.a||job.pad.b||job.pad.label);
