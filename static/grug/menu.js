@@ -301,7 +301,7 @@
       import('/roblox-custom-chain-maker/experimental.js');
     }
     var btns = [].slice.call(document.querySelectorAll('.gm-open'));
-    if (!btns.length) return;
+    if (!btns.length && !window.GrugPhone) return;
     var d = null, from = null, near = null;
     function loadPicture(im) { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); }
     var close = function () {
@@ -343,6 +343,7 @@
       d.querySelector('.gm-close').focus();
     };
     btns.forEach(function (b) { b.addEventListener('click', function () { open(b); }); });
+    window.GRUG_MENU = { sections: MENU, open: open };   // the tabs on phones (phone-app.js) open the same sheet
     document.addEventListener('keydown', function (e) {
       if (!d || d.hidden) return;
       if (e.key === 'Escape') return close();

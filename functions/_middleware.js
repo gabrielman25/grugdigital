@@ -83,7 +83,7 @@ export async function onRequest(ctx) {
   const lookup = path.startsWith('/house-studio/') ? new URL(url) : null;
   if (lookup) lookup.searchParams.set('_grug_release', '3f134e2');
   const res = lookup ? await next(new Request(lookup, request)) : await next();
-  if (res.status !== 404) return request.method === 'GET' && !DIR.test(path) ? withDirLink(res) : res;
+  if (res.status !== 404) return request.method === 'GET' ? withPhone(DIR.test(path) ? res : withDirLink(res), path) : res;
   return fromLegacy(ctx, legacy, path, url, res);
 }
 
@@ -119,6 +119,14 @@ async function fromLegacy(ctx, legacy, path, url, fallback) {
 // A page whose footer already links /directory/ (the storefront's) is left alone. Otherwise the link joins the page's
 // own footer, or, with no footer, sits in a small grey bar at the end of the page. Full-screen pages (the games, the
 // studios: a page that doesn't scroll, or one a canvas fills) get no bar, so nothing covers or shifts a game.
+const PHONE = `<script data-grug-phone>(function(w,d){try{
+  if (w.top !== w && !(w.frameElement && w.frameElement.id === 'pa-frame')) return;
+  if (!(navigator.maxTouchPoints > 0 && w.matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600)) return;
+  d.documentElement.classList.add('pa');
+  var own = d.querySelector('link[rel=manifest]');
+  d.write((own ? '' : '<link rel="manifest" href="/static/grug/app.webmanifest"><link rel="apple-touch-icon" href="/static/grug/app/icon-192.png"><meta name="apple-mobile-web-app-title" content="Grug Digital"><meta name="apple-mobile-web-app-capable" content="yes">')
+    + '<link rel="stylesheet" href="/static/grug/phone-app.css"><script src="/static/grug/phone-app.js"><\\/script>');
+} catch (e) {}})(window, document)</script>`;
 const DIR = /^\/directory(\/|\/index\.html)?$/;
 const DIRLINK = `<script data-grug-dirlink>(function(){
   if (window.top !== window.self) return;
@@ -165,6 +173,15 @@ const DIRLINK = `<script data-grug-dirlink>(function(){
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', early); else early();
   if (document.readyState === 'complete') setTimeout(late, 300); else addEventListener('load', function () { setTimeout(late, 300); });
 })();</script>`;
+
+// A phone gets the site as an app (static/grug/phone-app.js, the owner's call, December 2026): these few lines go at the
+// end of every page's <head>. On a computer or a tablet they do nothing. The restaurants' section is left as it is.
+function withPhone(res, path) {
+  const type = res.headers.get('content-type') || '';
+  if (res.status !== 200 || !/text\/html/i.test(type) || path.startsWith('/restaurants/')) return res;
+  let done = false;
+  return new HTMLRewriter().on('head', { element(el) { if (!done) { done = true; el.append(PHONE, { html: true }); } } }).transform(res);
+}
 
 function withDirLink(res) {
   const type = res.headers.get('content-type') || '';

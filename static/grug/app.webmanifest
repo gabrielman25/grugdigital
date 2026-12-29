@@ -1,0 +1,20 @@
+{
+  "id": "/grug-digital-app",
+  "name": "Grug Digital",
+  "short_name": "Grug Digital",
+  "description": "3D models, characters and makers for Roblox, Minecraft and your own game.",
+  "start_url": "/?app=1",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#EFEFEF",
+  "theme_color": "#EFEFEF",
+  "icons": [
+    { "src": "/static/grug/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/static/grug/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/static/grug/app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "related_applications": [
+    { "platform": "webapp", "url": "https://grugdigital.com/static/grug/app.webmanifest" }
+  ]
+}

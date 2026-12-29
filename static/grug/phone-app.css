@@ -1,0 +1,131 @@
+/* The site as an app, on phones only: phone-app.js explains it. Every rule starts at html.pa, which only a phone gets.
+   html.pa-tabs  the page has the tabs at the bottom     html.pa-root  it is one of the tabs     html.pa-home  the home page
+   html.pa-strip the install bar shows (first page only: later pages stand above it, in the frame)
+   html.pa-shell the window that stays, once the first page is left */
+@import url("/static/grug/fonts.css");
+@view-transition{navigation:auto}
+html.pa{--pa-tab:3.75rem;--pa-in:0px;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;scrollbar-width:none}
+html.pa.pa-strip{--pa-in:3rem}
+html.pa body{overscroll-behavior:none}
+html.pa ::-webkit-scrollbar{display:none}
+html.pa :is(button,a,summary,label,nav,[role=button],[role=tab],.g-item,canvas){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.pa :is(a,button) img{-webkit-user-drag:none}
+html.pa-lock,html.pa-lock body{overflow:hidden}
+#pa-tabs{display:block!important}
+
+/* the window that stays, and the page in it */
+html.pa-shell,html.pa-shell body{overflow:hidden;height:100%;margin:0;background:#EFEFEF}
+.pa-view{position:fixed!important;z-index:1;inset:0 0 calc(var(--pa-in,0px) + 0px) 0;overflow:hidden;background:#EFEFEF;contain:strict;backface-visibility:hidden}
+html.pa-strip .pa-view{bottom:calc(var(--pa-in) + env(safe-area-inset-bottom,0px))}
+.pa-view>iframe{display:block!important;position:static!important;width:100%;height:100%;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;transform-origin:0 0}
+@keyframes pa-fade{from{opacity:0}}
+::view-transition-old(root){animation:none}
+::view-transition-new(root){animation:pa-fade .22s ease-out}
+@media (prefers-reduced-motion:reduce){::view-transition-new(root){animation:none}}
+
+/* the tabs and the install bar stand below the page */
+html.pa #pa-tabs{--pa-low:0px;--pa-safe:env(safe-area-inset-bottom,0px)}
+html.pa-strip #pa-tabs{--pa-low:calc(var(--pa-in) + env(safe-area-inset-bottom,0px));--pa-safe:0px}
+html.pa-tabs body{padding-bottom:calc(var(--pa-tab) + var(--pa-in) + env(safe-area-inset-bottom,0px) + .75rem)!important}
+html.pa:not(.pa-shell) body.pa-short{height:calc(100dvh - var(--pa-in) - env(safe-area-inset-bottom,0px))!important;min-height:0!important;contain:layout}   /* fixed pieces stay inside the shorter page */
+/* the 3D model store scrolls inside itself */
+html.pa-tabs body:has(>#studio){padding-bottom:0!important}
+html.pa-tabs #studio{height:calc(100dvh - var(--pa-tab) - var(--pa-in) - env(safe-area-inset-bottom,0px))!important;min-height:0!important}
+/* a maker inside a page with tabs takes the whole screen */
+html.pa.ps-making #pa-tabs,html.pa:has(body.making) #pa-tabs{display:none!important}
+html.pa.ps-making body,html.pa:has(body.making) body{padding-bottom:0!important}
+html.pa.pa-strip.ps-making body.g-root,html.pa.pa-strip body.making{height:calc(100dvh - var(--pa-in) - env(safe-area-inset-bottom,0px))!important}
+
+/* the app bar */
+html.pa .pa-bar .pa-logo{display:none!important}
+html.pa .pa-back{flex:none;display:grid;place-items:center;width:2.75rem;height:2.75rem;margin:0 0 0 -.35rem;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+html.pa .pa-back svg{width:1.3rem;height:1.3rem}
+html.pa .pa-back:active{background:color-mix(in srgb,currentColor 12%,transparent)}
+html.pa .pa-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 1.3rem/1.15 var(--g-font);letter-spacing:-.045em}
+html.pa .g-nav.pa-bar{min-height:3.5rem;padding-block:.35rem;gap:.5rem;box-shadow:none}
+html.pa .g-nav.pa-bar .g-nav-links{gap:.4rem;flex:none}
+html.pa .g-nav.pa-bar .gm-social{display:none}
+html.pa-tabs .pa-bar .gm-open{display:none}
+html.pa:not(.pa-home) .pa-bar .g-nav-links>a[href="/gold/"]{display:none}
+html.pa .pa-bar .g-nav-links>.gm-chat{width:2.5rem;height:2.5rem;margin:0;padding:0}
+html.pa .pa-bar .gm-chat img{width:2.1rem;height:2.1rem;margin:0}
+html.pa .mk-bar .pa-back{margin:0 -.1rem 0 -.15rem}
+html.pa .mk-bar h1{margin-left:4px}
+
+/* what a website has and an app doesn't: the footer (its links are at the end of the menu) and the floating suggestions bar */
+html.pa-tabs :is(.g-footer,#grug-dirlink){display:none!important}
+html.pa-tabs .gj:not(.is-open){position:relative;left:0;bottom:0;transform:none;width:calc(100% - 2rem);margin:1.25rem auto 0;box-shadow:none}
+html.pa-tabs .gj.is-open{bottom:calc(var(--pa-tab) + var(--pa-in) + .5rem)}
+
+/* the menu, as a sheet */
+html.pa .gm{animation:pa-up .26s cubic-bezier(.22,.8,.26,1);scrollbar-width:none;padding-bottom:calc(var(--pa-tab) + var(--pa-in) + env(safe-area-inset-bottom,0px));bottom:0}
+@keyframes pa-up{from{opacity:0;transform:translateY(2.5rem)}}
+html.pa .gm-body{padding-bottom:1rem;gap:1rem}
+html.pa .gm-sec{box-shadow:none;border-radius:1.4rem}
+html.pa .gm-tile{transition:transform .15s}html.pa .gm-tile:active{transform:scale(.96)}
+.pa-about{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;padding:.25rem 0 .5rem}
+.pa-about a{padding:.7rem .95rem;border-radius:2rem;background:var(--g-surface);color:var(--g-text);font:750 .9rem/1 var(--g-font);text-decoration:none}
+
+/* covers and buttons answer a finger */
+html.pa a.g-item .g-cover{transition:transform .18s cubic-bezier(.3,1.4,.5,1)}
+html.pa a.g-item:active .g-cover{transform:scale(.97)}
+html.pa .g-item:hover .g-cover{box-shadow:none}
+html.pa .g-item:not(:active):hover .g-cover{transform:none}
+
+/* ---- the home page ---- */
+html.pa-home .s-top{padding-top:.35rem}
+html.pa-home .s-banner{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html.pa-home:not(.pa-home-ready) main{visibility:hidden}
+html.pa-home .s-col>.s-gap{margin-top:1.75rem}
+html.pa-home .s-sec{margin-top:2rem}
+html.pa-home .s-head{margin-bottom:.8rem}
+html.pa-home .g-title .g-by{display:none}
+.pa-feature,.pa-shelf{display:flex;gap:.75rem;margin:0 -1.25rem;padding:0 1.25rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 1.25rem;scrollbar-width:none;overscroll-behavior-x:contain}
+.pa-feature>.g-item{flex:0 0 86%;scroll-snap-align:start;margin:0;min-width:0}
+.pa-feature .g-title{display:none}
+.pa-feature.pa-feature .g-cover{aspect-ratio:1/.8;display:block;padding:0;border-radius:1.6rem;overflow:hidden;background:var(--g-accent)}
+.pa-feature.pa-feature .g-cover :is(picture,.pa-pic){position:absolute;inset:0 0 3.6rem!important;mask-image:none!important}
+.pa-feature.pa-feature .g-cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:80% 50%}
+.pa-feature .g-pattern{display:none}
+/* the name stands on the card's own colour, like the cards in the swipe stores */
+.pa-feature.pa-feature .g-cover-word{position:absolute;z-index:1;inset:auto 0 0;display:flex;align-items:center;height:3.6rem;max-width:none;padding:0 1.15rem;font-size:1.45rem!important;line-height:1;color:var(--g-on-accent);text-align:left;white-space:nowrap}
+.pa-feature .g-cover-word br{display:none}
+.pa-h{margin:1.9rem 0 0;font-size:1.35rem}
+html.pa-home .g-h2{font-size:1.35rem}
+.pa-apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.1rem .85rem;margin-top:1.6rem}
+.pa-apps a{display:flex;flex-direction:column;gap:.45rem;color:var(--g-text);text-decoration:none;text-align:center;font:750 .78rem/1.1 var(--g-font);letter-spacing:-.02em;white-space:nowrap;transition:transform .15s}
+.pa-apps a:active{transform:scale(.93)}
+.pa-apps img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:1.25rem;background:var(--g-surface-3)}
+/* rows that slide sideways: the Minecraft makers, the newest packs, Experimental */
+html.pa-home .s-makers.s-makers.s-makers{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:.7rem;margin:.8rem -1.25rem 0;padding:0 1.25rem;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 1.25rem;scrollbar-width:none}
+html.pa-home .s-makers.s-makers.s-makers a{flex:0 0 6.4rem;scroll-snap-align:start;color:var(--g-text)}
+html.pa-home .s-makers img{border-radius:1.25rem}
+html.pa-home :is([data-packs],.s-exp){display:flex;gap:.75rem;margin:0 -1.25rem;padding:0 1.25rem;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 1.25rem;scrollbar-width:none}
+html.pa-home [data-packs]>.g-item{flex:0 0 62%;scroll-snap-align:start}
+html.pa-home .s-exp>.g-item{flex:0 0 78%;scroll-snap-align:start}
+html.pa-home .s-exp .g-cover{aspect-ratio:16/9}
+html.pa-home .s-exp .g-cover-word{font-size:1.5rem}
+html.pa-home .s-doors{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+html.pa-home .s-doors .g-title{display:none}
+html.pa-home .s-doors .g-cover{border-radius:1.4rem}
+html.pa-home .s-join{display:none}   /* the Discord and Follow tiles say it already */
+
+/* ---- packs, Pack Shack's front page, tools ---- */
+html.pa-packs .s-top>.g-grid:first-child{display:none}
+html.pa-tabs .s-top{padding-top:.5rem}
+html.pa-tabs .s-col{padding-inline:1rem}
+html.pa-home .s-col{padding-inline:1.25rem}
+html.pa-packs .s-gap:first-of-type{margin-top:0}
+
+/* ---- the swipe stores: exactly one screen, over the tabs ---- */
+html.pa body[data-catalog-view=discover]{padding-bottom:0!important}
+html.pa body[data-catalog] .gc-deck{height:max(330px,calc(100dvh - var(--gc-top,210px) - var(--pa-tab) - var(--pa-in) - env(safe-area-inset-bottom,0px) - 10px))}
+html.pa body[data-catalog] .gc-main{padding-top:4px}
+html.pa body[data-catalog] .pa-bar .g-nav-links>a[href="/asset-studio/"]{display:none}
+#pa-gate{outline:none}
+
+/* ---- pages that need a little more ---- */
+html.pa .pa-bar .ext{display:none}   /* the Chrome extension: computers only */
+html.pa .pa-bar .pc-name{display:block;flex:1 1 auto;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 1.3rem/1.15 var(--g-font);letter-spacing:-.045em}
+html.pa-tabs:has(body>main>.s-top>.g-grid:first-child .g-cover-word) body:not(:has(.ps-hero)) main>.s-top>.g-grid:first-child:has(h1){display:none}   /* a cover that only says the page's name: the app bar does */
+html.pa-packs [data-packs]{grid-template-columns:1fr 1fr;gap:1.25rem .75rem}
