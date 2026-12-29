@@ -71,6 +71,7 @@ html.pa .gm-tile{transition:transform .15s}html.pa .gm-tile:active{transform:sca
 .pa-buzz span{position:relative;width:2.7rem;height:1.6rem;border-radius:1rem;background:var(--g-surface-3);transition:background-color .2s}
 .pa-buzz span::after{content:"";position:absolute;left:.2rem;top:.2rem;width:1.2rem;height:1.2rem;border-radius:50%;background:var(--g-ink);transition:transform .2s}
 .pa-buzz[aria-checked=true] span{background:var(--g-lime)}.pa-buzz[aria-checked=true] span::after{transform:translateX(1.1rem)}
+.pa-still{flex-basis:100%;margin:.15rem 1rem 0;text-align:center;color:var(--g-muted);font:600 .85rem/1.35 var(--g-font)}
 .pa-about a{padding:.7rem .95rem;border-radius:2rem;background:var(--g-surface);color:var(--g-text);font:750 .9rem/1 var(--g-font);text-decoration:none}
 
 /* covers and buttons answer a finger */
