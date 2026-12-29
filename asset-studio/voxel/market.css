@@ -1263,3 +1263,27 @@
  }
  .gm-browse .rest .grid .card > a:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 }
+
+/* Studio fills --c from this same recipe. Keep the card background
+   separate from its transparent WebGL capture and native export. */
+.gs.mx-on .gm-browse .grid .card .pic,
+.gs.mx-on .item .near .card .pic {
+  background:var(--c,#e9ebee)!important;
+  background:color-mix(in srgb,var(--c,#e9ebee) 70%,white)!important;
+}
+.gs.mx-on .gm-browse .grid .card:is(:hover,:focus-within) .pic {
+  box-shadow:inset 0 0 0 2px #1c242632;
+}
+.gs.mx-on .card .pic[data-mx='saved']::after {
+  content:'Open to preview';
+  position:absolute;inset:0;
+  display:grid;place-items:center;
+  padding:4px;
+  color:var(--mut);
+  font-size:12px;
+  line-height:1.25;
+  text-align:center;
+}
+
+.gs.mx-on .tagpage .chip[hidden], .gs.mx-on .item .facts a[hidden],
+.gs.mx-on .item .near[hidden]{display:none!important}

@@ -1189,3 +1189,52 @@
 /* The native suggestion row can be a few pixels wider during the handover
    from the standard editor. Keep the page in its docked column. */
 .gs.mx-on:has(>main.fit .item) {overflow-x:hidden}
+
+/* Roblox preview only. Canvas pixels stay transparent for handoff. */
+.gs.mx-on .mx-view .mx-stage {
+  background:var(--c,#e9ebee);
+  background:color-mix(in srgb,var(--c,#e9ebee) 70%,white);
+}
+.gs.mx-on .mx-view .mx-stage[data-background='gray'] {background:#e9ebee}
+.gs.mx-on .mx-view .mx-stage[data-background='color'] {background:var(--mx-solid)}
+.gs.mx-on .mx-view .mx-stage[data-background='terrain'] {background:#c7e2f4}
+.gs.mx-on .mx-stage .mx-back {
+  position:absolute;top:65px;right:15px;z-index:2;
+  width:42px;height:42px;border:0;border-radius:50%;padding:0;
+  display:grid;place-items:center;background:var(--card);color:var(--text);
+  box-shadow:0 2px 7px #17100b12;cursor:pointer;
+}
+.gs.mx-on .mx-stage .mx-back svg {
+  width:21px;height:21px;stroke:currentColor;stroke-width:1.85;
+  fill:none;stroke-linecap:round;stroke-linejoin:round;
+}
+.gs.mx-on .mx-stage .mx-back:is(:hover,:focus-visible){box-shadow:0 0 0 2px var(--lime)}
+.gs.mx-on .mx-stage:not([data-interactive]) .mx-back,
+.gs.mx-on .mx-stage:has(.mx-caption:not([hidden])) .mx-back{display:none}
+.gs.mx-on .mx-stage .mx-scenery {
+  position:absolute;z-index:2;right:66px;top:70px;
+  max-width:calc(100% - 78px);padding:6px 10px;border-radius:10px;
+  background:var(--card);color:var(--text);font-weight:650;font-size:13px;
+}
+.mx-on .mx-backdrop-dialog {max-width:min(94%,405px)}
+.mx-on .mx-backdrop-dialog .mx-backdrops {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:18px 0 12px;
+}
+.mx-on .mx-backdrops :is(button,label) {
+  border:1px solid var(--line);border-radius:13px;background:var(--card);
+  color:var(--text);padding:13px 5px;display:grid;place-items:center;
+  gap:9px;font:650 14px/1.2 'Grug Studio Sans',sans-serif;cursor:pointer;
+}
+.mx-on .mx-backdrops :is(i,input) {
+  display:block;width:50px;height:32px;border:1px solid #2222;
+  border-radius:7px;padding:0;cursor:pointer;overflow:hidden;
+}
+.mx-on .mx-backdrops i{background:#e9ebee}
+.mx-on .mx-backdrops [data-bg='studio'] i{background:color-mix(in srgb,var(--mx-example) 70%,white)}
+.mx-on .mx-backdrops [data-bg='terrain'] i{background:#8fa650}
+.mx-on .mx-backdrops :is([aria-pressed=true],.chosen){border-color:var(--lime);box-shadow:0 0 0 2px var(--lime)}
+.mx-on .mx-backdrops :is(button,label):hover{border-color:var(--text)}
+@container (max-width:760px) {
+  .gs.mx-on .mx-stage .mx-back {top:55px;right:10px;width:38px;height:38px}
+  .gs.mx-on .mx-stage .mx-scenery {top:60px;right:55px}
+}

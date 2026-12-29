@@ -381,8 +381,10 @@ export function activate(app, tools, goStandard, remember) {
     if (target && !target.querySelector('.mx-note')) {
       const note = document.createElement('div');
       note.className = 'mx-note';
-      note.innerHTML = `<p>Roblox Mode supports single assets. Open Standard for full scenes, packs and other formats.</p><button class="mx-link">More download options</button>`;
-      note.querySelector('button').onclick = (e) => more(e.currentTarget);
+      note.innerHTML = unsupported
+        ? '<p>Roblox Mode supports single assets. Open Standard for full scenes, packs and other formats.</p><button class="mx-link">More download options</button>'
+        : '<p>Roblox Mode focuses on lighter models. Try Standard for trees, large models and full scenes.</p><button class="mx-link">Show in Standard</button>';
+      note.querySelector('button').onclick = (e) => unsupported ? more(e.currentTarget) : goStandard();
       target.prepend(note);
     }
   }

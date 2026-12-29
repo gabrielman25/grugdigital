@@ -1,5 +1,6 @@
 // Presentation layer for Roblox browsing only. The Studio still owns
 // generation, stock, search ranking, pricing, recipes, history and checkout.
+import { compactKind, compactRecipe } from './compact.js';
 const hiddenGroups = new Set([
   'Humans',
   'Fantasy people',
@@ -9,7 +10,7 @@ const hiddenGroups = new Set([
   'Cartoony characters',
 ]);
 export const discoverable = (kind) =>
-  !!kind && !kind.scene && !hiddenGroups.has(kind.group) && kind.pack !== 'cartoony';
+  compactKind(kind) && !hiddenGroups.has(kind.group) && kind.pack !== 'cartoony';
 const onlyPeople =
   /^(?:humans?|people|fantasy[ -]people|cartoon(?:y)?(?:[ -](?:characters?|m[ae]n|wom[ae]n|orc))?|characters?|humanoids?|elves|elf|goblins?|orcs?|devils?)$/i;
 const slug = (s) =>
@@ -218,11 +219,37 @@ export function marketplace(app, dialogs) {
   css.href = new URL('./market.css', import.meta.url);
   app.host.append(css);
   let current, subset;
+  // Only remember identities of stock seeds whose full measured output was
+  // too big. Never put model data in storage or mutate Studio's shelf.
+  const skipped = new Set();
+  const links = new WeakMap();
+  const keyOf = (it) => it.k + ':' + it.seed;
+  const visible = (it) => it && compactRecipe(app.S.by[it.k], it) &&
+    !(it.ready!=null && skipped.has(keyOf(it)));
+  async function library(id) {
+    if (!discoverable(app.S.by[id])) return [];
+    return (await app.library(id)).filter(visible);
+  }
+  function omit(card) {
+    if (!card.isConnected || !card.closest('.gm-browse,.near')) return;
+    const it=card.item;
+    if (it.ready!=null && !skipped.has(keyOf(it))) {
+      skipped.add(keyOf(it));
+      const counter=card.closest('.gm-browse')?.querySelector('.count');
+      if (counter && counter.dataset.stockCount) {
+        const n=Math.max(0,Number(counter.dataset.stockCount)-1);
+        counter.dataset.stockCount=String(n);
+        counter.textContent='('+n.toLocaleString('en-US')+' result'+(n===1?'':'s')+')';
+      }
+    }
+    card.remove();
+  }
   function index() {
     if (current === app.S && subset) return subset;
     current = app.S;
     const kinds = current.kinds.filter(discoverable);
     const groups = [...new Set(kinds.map((k) => k.group))];
+    const absent=new Set(current.groups.filter(g=>!groups.includes(g)).map(slug));
     subset = Object.create(current);
     Object.assign(subset, {
       kinds,
@@ -230,7 +257,11 @@ export function marketplace(app, dialogs) {
       types: null,
       parse(text, ...rest) {
         const parsed = current.parse(text, ...rest);
-        const matches = parsed.kinds.filter((m) => discoverable(m.k));
+        // An old group URL should not turn into an unrelated full shelf.
+        const type = new URLSearchParams(app.page.split('&').slice(1).join('&')).get('type');
+        const trees = /^(?:(?:fruit|maple|oak|birch|willow|palm|pine|spruce|apple|orange|cherry|peach|banana|olive|lemon|blossom|bamboo) )?trees?$/i;
+        const matches = absent.has(type) || trees.test(String(text).trim()) ? [] :
+          parsed.kinds.filter((m) => discoverable(m.k));
         return { ...parsed, kinds: matches, none: parsed.none || !matches.length };
       },
     });
@@ -243,13 +274,20 @@ export function marketplace(app, dialogs) {
       // exact seed ordering and the Studio's deduplication on shuffle.
       const shelf = grid.closest('.shelf');
       const picks = gifts.get(grid) || Array.from(shelf.querySelectorAll('.gifts .row>.card'));
+      const counter=shelf.querySelector('.count');
+      if (counter) {
+        const n=counter.textContent.replace(/[^0-9]/g,'');
+        if(n)counter.dataset.stockCount=n;
+      }
       gifts.set(grid, picks);
-      grid.append(...picks);
+      grid.append(...picks.filter(c=>visible(c.item)));
       const source = stream;
       stream = (async function* () {
-        for await (const it of source) if (discoverable(app.S.by[it.k])) yield it;
+        for await (const it of source) if (visible(it)) yield it;
       })();
     }
+    // Use Studio's own color choice. Its native fill() stores the swatch
+    // in --c and on the item, so opening a tile keeps its backdrop.
     return app.feed(grid, stream, tint, ...args);
   }
   const header = app.root.querySelector('.bar>.wrap');
@@ -405,7 +443,7 @@ export function marketplace(app, dialogs) {
     const it = c.item;
     const label = c.querySelector('.t');
     if (!it?.p || !label || c.dataset.market || !c.closest('.gm-browse .grid')) return;
-    if (!discoverable(app.S.by[it.k])) {
+    if (!visible(it)) {
       c.remove();
       return;
     }
@@ -435,6 +473,24 @@ export function marketplace(app, dialogs) {
     const add = c.querySelector('.sv');
     add.title = add.getAttribute('aria-label');
   }
+  // The native All tags route is inserted directly, outside front/results.
+  // Filter it before paint, including on a cold deep link. Restore exactly
+  // the original nodes on exit so Standard keeps its own navigation.
+  function filterLinks() {
+    if (!app.S) return;
+    for (const a of app.main.querySelectorAll('.tagpage .chip,.item .facts a')) {
+      if (links.has(a)) continue;
+      const txt = a.textContent.trim();
+      links.set(a, {hidden:a.hidden, contents:Array.from(a.childNodes)});
+      const group=new URLSearchParams((a.dataset.go||'').split('&').slice(1).join('&')).get('type');
+      if (onlyPeople.test(txt) || /^(rooms|landscapes|trees|fruit trees|terrain|rocks and ores|doors)$/i.test(txt) ||
+          (group && !index().groups.some(g=>slug(g)===group) && !index().types?.has(group))) a.hidden = true;
+      if (txt === 'Monsters') a.textContent = 'Creatures';
+      if (txt === 'Roblox Pets') a.textContent = 'Pets';
+    }
+  }
+  const tagObserver=new MutationObserver(filterLinks);
+  tagObserver.observe(app.main,{childList:true});
   function sync() {
     if (!app.S) return;
     const browsing = !!app.main.querySelector('.gm-browse');
@@ -445,25 +501,31 @@ export function marketplace(app, dialogs) {
     else collections.removeAttribute('aria-current');
     if (!browsing && moreSearch !== app.host.activeElement?.form)
       moreSearch.querySelector('input').value = app.q.value;
-    for (const a of app.main.querySelectorAll('.tagpage .chip,.item .facts a')) {
-      const txt = a.textContent.trim();
-      if (onlyPeople.test(txt) || /^(rooms|landscapes)$/i.test(txt)) a.hidden = true;
-      if (txt === 'Monsters') a.textContent = 'Creatures';
-      if (txt === 'Roblox Pets') a.textContent = 'Pets';
-    }
+    filterLinks();
     for (const c of app.main.querySelectorAll(
       '.near .card,.gm-browse .grid>.card:not([data-market])'
     )) {
-      if (c.item && !discoverable(app.S.by[c.item.k])) c.remove();
+      if (c.closest('.near[hidden]')) continue;
+      if (c.item && !visible(c.item)) c.remove();
       else styleCard(c);
     }
   }
   return {
     index,
+    visible,
+    omit,
+    library,
     feed,
     enhance,
     sync,
     dispose() {
+      tagObserver.disconnect();
+      for (const a of app.main.querySelectorAll('.tagpage .chip,.item .facts a')) {
+        const previous=links.get(a);
+        if (!previous) continue;
+        a.hidden=previous.hidden;
+        a.replaceChildren(...previous.contents);
+      }
       nav.remove();
       moreSearch.remove();
       css.remove();

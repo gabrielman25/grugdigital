@@ -1,3 +1,4 @@
+import { compactBounds, compactRecipe, compactResult } from './compact.js';
 import { stockModels } from './stock-model.js';
 import { desktopGrant } from './desktop.js';
 import { cardDrag } from './card-drag.js';
@@ -175,8 +176,7 @@ export function cards(app, getOptions, dialogs) {
       if (prop === 'feed') return market.feed;
       if (prop === 'sets') return undefined;
       if (prop === 'kits') return [];
-      if (prop === 'library')
-        return (id) => (discoverable(app.S.by[id]) ? app.library(id) : Promise.resolve([]));
+      if (prop === 'library') return market.library;
       return target[prop];
     },
   });
@@ -230,6 +230,28 @@ export function cards(app, getOptions, dialogs) {
       market.sync();
       return result;
     });
+  // Direct old links still open the requested model. Never expand an
+  // excluded model into twelve expensive "More like this" jobs.
+  const heldRows=new WeakMap();
+  function hold(section) {
+    if (!heldRows.has(section)) heldRows.set(section,{hidden:section.hidden});
+    section.hidden=true;
+    return heldRows.get(section);
+  }
+  hook('feed', function (grid, stream, tint, ...args) {
+    const near=grid.closest('.near');
+    if (near && app.cur?.it && !market.visible(app.cur.it)) {
+      hold(near).feed=[grid,stream,tint,...args];
+      return () => {};
+    }
+    if (near) {
+      const source=stream;
+      stream=(async function*(){
+        for await (const it of source) if (market.visible(it)) yield it;
+      })();
+    }
+    return original.feed.call(app,grid,stream,tint,...args);
+  });
   hook('near', function (card, x, y) {
     if (x == null) return original.near.call(app, card, x, y);
   });
@@ -291,7 +313,10 @@ export function cards(app, getOptions, dialogs) {
         handoff.clear(card);
         s.canvas.remove();
       }
-    for (const card of app.main.querySelectorAll('.card')) watch(card);
+    if (app.cur?.it && !market.visible(app.cur.it))
+      for (const section of app.main.querySelectorAll('.near')) hold(section);
+    for (const card of app.main.querySelectorAll('.card'))
+      if (!heldRows.has(card.closest('.near'))) watch(card);
     market.sync();
   }
   const observer = new IntersectionObserver(
@@ -424,6 +449,17 @@ export function cards(app, getOptions, dialogs) {
   }
   function queue(s) {
     if (!s.visible || closed || !app.main.contains(s.card)) return;
+    const it=s.card.item;
+    if (!market.visible(it)) {
+      if (s.card.closest('.gm-browse,.near')) market.omit(s.card);
+      else {
+        // A saved cart or collection can still open the original recipe.
+        // No unbounded preview is created just by visiting the saved list.
+        s.pic.dataset.mx='saved';
+        s.badge.textContent='Open to preview';
+      }
+      return;
+    }
     const key = cacheKey(s.card.item);
     if (key === s.key && (s.task || s.pic.dataset.mx === 'ready')) return;
     unqueue(s);
@@ -495,9 +531,13 @@ export function cards(app, getOptions, dialogs) {
           app.fill(row.card, row.tint || ((x) => app.warm(x)));
         }
       }
+      const browsing=()=>[...task.rows].every((row)=>row.card.closest('.gm-browse,.near'));
+      const omit=()=>{for(const row of task.rows)market.omit(row.card);};
+      if (!compactRecipe(app.S.by[it.k],it) && browsing()) return omit();
       const name = cacheKey(it);
       const { source, buffers } = await input(it, task);
       if (task.dead || closed) throw stopped();
+      if (browsing() && !compactBounds(app.S.by[it.k],source)) return omit();
       const proof =
         discoverable(app.S.by[it.k]) && voxels.probe(app.same(sourceItem(it)), source, task.opts);
       const result = proof?.result
@@ -505,6 +545,7 @@ export function cards(app, getOptions, dialogs) {
         : await convert(slot, task, source, task.opts, proof ? [] : buffers);
       task.reject = null;
       if (task.dead || closed) throw stopped();
+      if (browsing() && !compactResult(result,task.opts)) return omit();
       proof?.save?.(result);
       result.styles = painted(result.styles, it.p.robloxPaint);
       const { canvas: snap, pixelsPerMeter } = snapshot(result, source);
@@ -650,6 +691,14 @@ export function cards(app, getOptions, dialogs) {
         p.catch(() => {});
       }
       rows.clear();
+      // Restore the normal native stream if the user switched modes
+      // without leaving a large item's page. Detached pages stay idle.
+      for (const section of app.main.querySelectorAll('.near')) {
+        const saved=heldRows.get(section);
+        if (!saved) continue;
+        section.hidden=saved.hidden;
+        if (saved.feed) app.feed(...saved.feed);
+      }
     },
   };
 }

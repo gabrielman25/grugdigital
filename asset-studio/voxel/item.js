@@ -39,6 +39,10 @@ export function mountItem(app, view, options) {
       <button class="mx-r6" type="button" aria-pressed="false" title="Compare with Ben, a standard R6 player. Preview only.">R6 size <i aria-hidden="true"></i></button>
       <span role="status"></span>
     </div>
+    <button class="mx-back" type="button" aria-haspopup="dialog" aria-label="Preview background" title="Preview background">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM3 16l5-5 5 5m-2-2 4-4 6 6"/><circle cx="12.5" cy="8" r="1"/></svg>
+    </button>
+    <div class="mx-scenery" role="status" hidden></div>
     <button class="mx-reset" aria-label="Reset 3D view" title="Reset 3D view">${app.iconOf('arrow_counterclockwise') || 'Reset'}</button>`;
   const backdrop = document.createElement('canvas');
   backdrop.className = 'mx-draft';
@@ -134,6 +138,84 @@ export function mountItem(app, view, options) {
   const matches = (v) =>
     !disposed && app.cur === cur && v === view && app.main.contains(view) && view.contains(stage);
   const live = () => matches(view);
+  // Preview decoration has a separate lifetime and never enters the
+  // selected scene, palette, physics, license check, cart, or file worker.
+  const back = query('.mx-back'), notice = query('.mx-scenery');
+  let scene, job, requestId = 0, noticeTimer, custom = '#c1d6ec';
+  stage.dataset.background = 'studio';
+  back.hidden = person;
+  const notify = (text,delay=0) => {
+    clearTimeout(noticeTimer);
+    notice.textContent = text;
+    notice.hidden = !text;
+    if (delay) noticeTimer = setTimeout(() => {notice.hidden=true;},delay);
+  };
+  const releaseJob = () => {
+    ++requestId;
+    job?.stop();
+    job = null;
+    back.removeAttribute('aria-busy');
+    notify('');
+  };
+  async function decorate(kind) {
+    releaseJob();
+    const ticket = requestId;
+    stage.dataset.background = kind;
+    stage.style.setProperty('--mx-solid', custom);
+    preview?.setGround(kind==='terrain' ? scene : null);
+    if (kind!=='terrain' || scene) return;
+    const active = () => live() && ticket===requestId;
+    back.setAttribute('aria-busy','true');
+    notify('Generating meadow…');
+    try {
+      // Real Grug plateau recipe. Ask for Studio’s own visual preview
+      // only on a deliberate click, never as part of rendering the grid.
+      const it = (await app.library('trplateau')).find(it => it.seed==='r4');
+      if (!active()) return;
+      if (!it || app.S.by[it.k]?.pack!=='terrain') throw Error('Terrain unavailable');
+      job = app.work(it,'make',{prio:1,wide:true,q:{quick:true,file:false}});
+      const data = await job.done;
+      if (!active()) return;
+      const g = app.draw.load(data);
+      try { scene = draft(g,it,data); }
+      finally { app.draw.drop(g); }
+      if (!active()) return;
+      preview?.setGround(scene);
+      notify('');
+    } catch {
+      if (!active()) return;
+      scene = null;
+      stage.dataset.background = 'studio';
+      notify('Meadow unavailable. Try again.',4200);
+    } finally {
+      if (active()) { job = null; back.removeAttribute('aria-busy'); }
+    }
+  }
+  back.onclick = () => {
+    const d = options.show('Preview background',
+      '<div class="mx-backdrops"><button type="button" data-bg="studio"><i></i>Studio color</button>' +
+      '<button type="button" data-bg="gray"><i></i>Light gray</button>' +
+      '<label><input type="color" aria-label="Choose solid color">Custom color</label>' +
+      '<button type="button" data-bg="terrain"><i></i>Grug meadow</button></div>' +
+      '<p class="mx-hint">Only changes this view. The meadow is generated on demand and stays out of your model. R6 comparison uses a plain grid.</p>',
+      '[data-bg="studio"]',back);
+    d.classList.add('mx-backdrop-dialog');
+    d.style.setProperty('--mx-example',getComputedStyle(view).getPropertyValue('--c').trim()||'#c1d6ec');
+    for(const b of d.querySelectorAll('[data-bg]')){
+      b.setAttribute('aria-pressed',String(stage.dataset.background===b.dataset.bg));
+      b.onclick=()=>{d.close();decorate(b.dataset.bg);};
+    }
+    const color = d.querySelector('input[type=color]');
+    color.value=custom;
+    color.closest('label').classList.toggle('chosen',stage.dataset.background==='color');
+    color.oninput=()=>{
+      custom=color.value;
+      decorate('color');
+      d.querySelectorAll('[data-bg]').forEach(b=>b.setAttribute('aria-pressed','false'));
+      color.closest('label').classList.add('chosen');
+    };
+    color.onchange=()=>{color.oninput();d.close();};
+  };
   const signature = () =>
     JSON.stringify([
       app.same(cur.it),
@@ -611,6 +693,7 @@ export function mountItem(app, view, options) {
       });
     canvas.hidden = false;
     preview.setResult(blocks, orient);
+    if (scene && stage.dataset.background==='terrain') preview.setGround(scene);
     preview.update('parts', false, worldSize(blocks, options.get().scale).unit * blocks.resolution);
     stage.dataset.interactive = blocks === result ? 'final' : 'draft';
   }
@@ -944,6 +1027,8 @@ export function mountItem(app, view, options) {
       app.main.removeEventListener('input', onInput);
       detach();
       options.prioritize(false);
+      releaseJob();
+      scene=null;
       preview?.dispose();
       if (app.cur === cur) restoreMotion();
       quick?.dispose();

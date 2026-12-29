@@ -116,7 +116,7 @@ void main(){
 }`;
 const planeFragment = `
 uniform sampler2D shadow;
-uniform float spacing;
+uniform float spacing, gridStrength;
 uniform vec3 shadowMap,feet;
 uniform vec3 ink;
 in vec2 axis;
@@ -126,7 +126,7 @@ void main(){
   float line=(1.-smoothstep(.1,.95,min(d.x,d.y)))*(1.-smoothstep(.2,.7,max(dx.x,dx.y)));
   float shade=texture(shadow,(axis-shadowMap.xy)*shadowMap.z/1.4+.5).r;
   if(feet.z>0.) shade=max(shade,1.-smoothstep(.25,1.,length((axis-feet.xy)*feet.z*vec2(.76,1.4))));
-  color=vec4(ink,(.11*line+.24*shade)*(1.-smoothstep(.54,1.7,length(axis))));
+  color=vec4(ink,(.11*gridStrength*line+.24*shade)*(1.-smoothstep(.54,1.7,length(axis))));
 }`;
 
 function program(gl, vs, fs) {
@@ -341,6 +341,15 @@ export function viewer(canvas, source, onError) {
     return objects;
   }
   const objects = upload(source);
+  // One optional Studio scenery upload per open item, outside the voxel
+  // buffers and fit calculations. Losing the item context releases it.
+  let ground, groundObjects;
+  function setGround(scene) {
+    if (disposed || !source.blocksOnly || source.thumbnail || scene===ground) return;
+    if (scene) groundObjects ??= upload(scene);
+    ground = scene || null;
+    request();
+  }
   const shadow = texture(gl.TEXTURE_2D, true);
   function updateFootprint() {
     gl.bindTexture(gl.TEXTURE_2D, shadow);
@@ -577,6 +586,19 @@ export function viewer(canvas, source, onError) {
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     for (let i = 0; i < (split ? 2 : 1); i++) {
       gl.viewport(i * (width - w), 0, w, height);
+      const terrain = ground && result && !pair && pitch > 0 && !source.thumbnail;
+      if (terrain) {
+        // The same camera orbits the procedural plateau. Draw it behind the
+        // selected geometry and clear its depth so no tool detail is hidden.
+        const {min,max}=ground;
+        const level=(result.bounds.min[1]-result.dims[1]/2)/result.resolution;
+        const extent=Math.max(max[0]-min[0],max[2]-min[2]) / 3.45;
+        const midpoint=[(min[0]+max[0])/2,max[1]-level*extent,(min[2]+max[2])/2];
+        gl.enable(gl.DEPTH_TEST);
+        use(model);
+        drawModel(groundObjects,midpoint,extent);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+      }
       if (pitch > 0 && !source.thumbnail) {
         gl.disable(gl.DEPTH_TEST);
         gl.disable(gl.CULL_FACE);
@@ -591,6 +613,7 @@ export function viewer(canvas, source, onError) {
         gl.uniform3fv(plane.loc.shadowMap, pair ? pair.shadow : [0, 0, 1]);
         gl.uniform3fv(plane.loc.feet, pair ? pair.feet : [0, 0, 0]);
         gl.uniform1f(plane.loc.spacing, spacing);
+        gl.uniform1f(plane.loc.gridStrength,terrain ? 0 : 1);
         gl.uniform1f(plane.loc.bottom, y - 0.001);
         gl.uniform3fv(plane.loc.ink, [0.12, 0.1, 0.09]);
         gl.bindTexture(gl.TEXTURE_2D, shadow);
@@ -684,6 +707,7 @@ export function viewer(canvas, source, onError) {
   reset();
   return {
     setResult,
+    setGround,
     // Palette edits keep the existing instance positions and occupancy texture.
     repaint(styles) {
       if (!result || disposed || !fixed) return;
