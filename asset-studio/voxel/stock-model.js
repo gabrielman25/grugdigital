@@ -47,7 +47,9 @@ function restore(nodes) {
 async function read(entry,signal) {
   const url = new URL('./stock/'+entry.payload.slice(0,20)+'.bin',import.meta.url);
   if (url.origin !== location.origin) throw Error('Unknown stock location.');
-  const response = await fetch(url,{credentials:'omit',redirect:'error',signal});
+  // A separate anonymous connection can outlast the stock timeout. Use
+  // the same first-party connection as the native generator and catalog.
+  const response = await fetch(url,{mode:'same-origin',redirect:'error',signal});
   if (!response.ok) throw Error('Missing stock geometry.');
   const bytes = await response.arrayBuffer();
   if (bytes.byteLength !== entry.bytes || bytes.byteLength > 220000 ||
