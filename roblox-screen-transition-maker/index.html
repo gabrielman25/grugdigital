@@ -19,208 +19,126 @@
 <meta property="og:image" content="https://grugdigital.com/roblox-screen-transition-maker/menu-preview.webp">
 <meta property="og:image:alt" content="Two teleport pads and a Grug Digital character in the 3D editor">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="/static/grug/grug.css">
-<link rel="stylesheet" href="/static/grug/menu.css">
-<link rel="stylesheet" href="/static/grug/roblox-ui/fonts.css">
-<link rel="stylesheet" href="./editor.css">
-<link rel="stylesheet" href="/static/grug/roblox-ui/site.css">
-<script defer src="/static/grug/grug.js"></script>
-<script defer src="/static/grug/menu.js"></script>
-<script defer src="/static/grug/roblox-ui/site.js"></script>
-<script defer src="./editor.js"></script>
+<link rel="stylesheet" href="/static/grug/grug.css?v=b6716381dd">
+<link rel="stylesheet" href="/static/grug/menu.css?v=665080db03">
+<link rel="stylesheet" href="/static/grug/roblox-ui/fonts.css?v=86bc8c0b1a">
+<link rel="stylesheet" href="/static/grug/maker.css?v=a19646f127">
+<link rel="stylesheet" href="./editor.css?v=1f2bee26df">
+<script defer src="/static/grug/grug.js?v=d5f09c0105"></script>
+<script defer src="/static/grug/maker.js?v=21d769b71f"></script>
+<script defer src="/static/grug/menu.js?v=a33a87fef6"></script>
+<script defer src="/static/grug/roblox-ui/site.js?v=e5f0163457"></script>
+<script defer src="./editor.js?v=fcebfb5ecb"></script>
 </head>
-<body class="g-root" data-maker="transition">
-<div id="maker">
-<header class="top apart">
-  <a href="/" class="brand" aria-label="Grug Digital home"><span data-g-logo="lockup" aria-hidden="true"></span><span data-g-logo="tile" aria-hidden="true"></span></a>
-  <div class="row actions">
-    <button id="open" class="g-btn g-btn--ghost" aria-label="Open model" title="Reopen this maker's original .rbxmx export">Open<span class="wide"> model</span></button>
-    <input id="file" type="file" accept=".rbxmx" hidden>
-    <button id="setup" class="g-btn g-btn--ghost" aria-label="Studio setup"><span class="wide">Studio </span><span class="caps">setup</span></button>
-    <button id="save" class="g-btn g-btn--brand" aria-label="Export .rbxmx">Export<span class="wide"> .rbxmx</span></button>
-    <button class="gm-open" type="button" aria-label="Menu" aria-controls="gmenu" aria-expanded="false"><span></span><span></span><span></span></button>
-  </div>
+<body class="g-root mk" data-maker="transition" id="maker">
+<header class="mk-bar">
+  <a class="mk-home" href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span><span data-g-logo="tile"></span></a>
+  <h1 aria-label="Roblox Teleport Maker"><span class="mk-long">Roblox </span>Teleport Maker<span class="mk-beta">Experimental</span></h1>
+  <p id="notice" class="mk-say bad" role="alert" hidden></p>
+  <button id="open" class="mk-tool" type="button" title="Open one you saved" aria-label="Open one you saved"><i data-g-icon="folder_open"></i><span>Open</span></button>
+  <input id="file" type="file" accept=".rbxmx" hidden>
+  <button id="setup" class="mk-tool" type="button" title="Help and credits" aria-label="Help and credits"><i data-g-icon="book"></i><span>Help</span></button>
+  <button class="gm-open" type="button" aria-label="Menu" aria-controls="gmenu" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
-<main>
-  <p class="lab-status"><b>Experimental</b><span>Studio playtest pending</span></p>
-  <div class="heading apart">
-    <div>
-      <h1 class="g-h1">Screen Transition &amp; Teleporter Maker</h1>
-      <p>Link two areas in Roblox Studio with one drop-in model.</p>
+<noscript>Turn on JavaScript to use this maker.</noscript>
+<main class="mk-main">
+  <section class="mk-stage" aria-label="Your two pads">
+    <div id="stage" tabindex="0" role="group" aria-label="Two pads and a player, in 3D">
+      <canvas id="ground" aria-hidden="true"></canvas>
+      <canvas id="character" aria-hidden="true"></canvas>
+      <div id="tags">
+        <button type="button" class="tag" data-pad="a" tabindex="0"><b>A</b><span>Lobby</span></button>
+        <button type="button" class="tag" data-pad="b" tabindex="0"><b>B</b><span>Garden</span></button>
+      </div>
+      <div id="overlay" class="visual" aria-hidden="true" hidden></div>
     </div>
-    <div class="row history" role="group" aria-label="Design history">
-      <button class="g-btn g-btn--ghost g-btn--sm" id="undo" disabled>Undo</button>
-      <button class="g-btn g-btn--ghost g-btn--sm" id="redo" disabled>Redo</button>
-      <button class="g-btn g-btn--ghost g-btn--sm" id="reset">Reset</button>
+    <p id="previewError" class="mk-say bad" role="alert" hidden></p>
+    <div class="mk-top">
+      <div class="mk-seg mode" role="group" aria-label="Mode">
+        <button type="button" data-mode="arrange" aria-pressed="true"><i data-g-icon="move"></i><span>Move pads</span></button>
+        <button type="button" data-mode="walk" aria-pressed="false"><i data-g-icon="footsteps"></i><span>Walk</span></button>
+      </div>
+      <div class="mk-row">
+        <button id="turn" class="mk-round" type="button" title="Look from another side" aria-label="Look from another side"><i data-g-icon="eye"></i></button>
+        <button id="undo" class="mk-round" type="button" title="Undo" aria-label="Undo" disabled><i data-g-icon="arrow_uturn_up_left"></i></button>
+        <button id="redo" class="mk-round" type="button" title="Redo" aria-label="Redo" disabled><i data-g-icon="arrow_uturn_up_right"></i></button>
+        <button id="reset" class="mk-round" type="button" title="Start over" aria-label="Start over"><i data-g-icon="recover"></i></button>
+      </div>
     </div>
-  </div>
-  <noscript>Open this file in a browser with JavaScript enabled to use the maker.</noscript>
-  <div id="notice" role="alert" hidden></div>
-  <div class="workspace">
-    <div class="left">
-      <section class="g-card stage" aria-label="Interactive pad preview">
-        <div class="stage-tools apart">
-          <div class="g-seg" role="group" aria-label="Stage mode">
-            <button data-mode="arrange" aria-pressed="true">Arrange</button>
-            <button data-mode="walk" aria-pressed="false">Walk</button>
-          </div>
-          <div class="row stage-picks">
-            <select id="actor" aria-label="Preview character" class="g-input g-input--pill" title="Preview character only">
-              <option value="0">Mira</option><option value="1">Ben</option><option value="2">Cleo</option>
-            </select>
-            <select id="view" aria-label="Camera view" class="g-input g-input--pill">
-              <option value="angle">Angle</option><option value="front">Front</option><option value="high">Top</option>
-            </select>
-          </div>
-        </div>
-        <div id="stage" tabindex="0" role="group" aria-label="Three-dimensional teleport preview" aria-describedby="hint">
-          <canvas id="ground" aria-hidden="true"></canvas>
-          <canvas id="character" aria-hidden="true"></canvas>
-          <div id="tags">
-            <button type="button" class="tag" data-pad="a" tabindex="0"><b>A</b><span>Lobby</span></button>
-            <button type="button" class="tag" data-pad="b" tabindex="0"><b>B</b><span>Garden</span></button>
-          </div>
-          <div id="overlay" class="visual" aria-hidden="true" hidden></div>
-        </div>
-        <div id="previewError" class="problem" role="alert" hidden></div>
-        <div class="steps row">
-          <button id="goA" class="g-btn step-btn">Step on A</button>
-          <button id="goB" class="g-btn step-btn">Step on B</button>
-          <button id="home" class="g-btn g-btn--ghost">Reset player</button>
-        </div>
-        <p id="hint" class="help" aria-live="polite">Drag a pad to move it, or choose Walk to try the pair.</p>
-      </section>
-      <section class="g-card timeline" aria-labelledby="timeline-title">
-        <div class="apart time-head">
-          <h2 id="timeline-title">Timeline</h2>
-          <div class="row transport">
-            <span class="clock" id="clock">0.00 / 1.70 s</span>
-            <button id="play" class="g-btn g-btn--ink g-btn--sm">Play</button>
-            <button id="stop" class="g-btn g-btn--ghost g-btn--sm" disabled>Stop</button>
-          </div>
-        </div>
-        <div class="track">
-          <div class="clips" aria-hidden="true">
-            <div id="inClip"></div><div id="midClip"></div><div id="outClip"></div>
-          </div>
-          <div class="marker" aria-hidden="true"></div>
-          <input type="range" id="seek" aria-label="Scrub transition in milliseconds" min="0" max="1700" value="0" step="5">
-        </div>
-        <div class="legend apart">
-          <span>Cover <b id="t1">0.45 s</b></span>
-          <span>Teleport <b id="t2">0.85 s</b></span>
-          <span>Reveal <b id="t3">0.45 s</b></span>
-        </div>
-        <div class="apart tester">
-          <label class="row check"><input type="checkbox" id="blocked">Simulate blocked exit</label>
-          <span id="readout" class="help" role="status">Ready</span>
-        </div>
-      </section>
+    <div class="mk-rail" role="group" aria-label="Who is walking"><button type="button" data-who="0" aria-pressed="true" aria-label="Mira" title="Mira"><img src="./pics/0.webp" alt=""></button><button type="button" data-who="1" aria-pressed="false" aria-label="Ben" title="Ben"><img src="./pics/1.webp" alt=""></button><button type="button" data-who="2" aria-pressed="false" aria-label="Cleo" title="Cleo"><img src="./pics/2.webp" alt=""></button></div>
+    <div class="mk-acts">
+      <button id="goA" class="mk-act pad" type="button" data-name="Go to A" aria-label="Walk onto pad A" title="Walk onto pad A">A</button>
+      <button id="goB" class="mk-act pad" type="button" data-name="Go to B" aria-label="Walk onto pad B" title="Walk onto pad B">B</button>
+      <button id="shuffle" class="mk-act big hot" type="button" data-name="Shuffle" aria-label="Shuffle the look" title="Shuffle the look"><i data-g-icon="dice"></i></button>
+      <button id="save" class="mk-act big go" type="button" data-name="Download" aria-label="Download for Studio" title="Download for Studio"><i data-g-icon="arrow_down_to_bracket"></i></button>
     </div>
-    <section class="g-card inspector" aria-label="Design controls">
-      <div class="g-seg tabs" role="group" aria-label="Design tools">
-        <button data-tab="motion" aria-pressed="true" aria-controls="motion">Transition</button>
-        <button data-tab="screen" aria-pressed="false" aria-controls="screen">Screen</button>
-        <button data-tab="pads" aria-pressed="false" aria-controls="pads">Pads</button>
-      </div>
-      <div id="mini" class="visual" role="img" aria-label="Transition screen preview"></div>
-      <button id="tryScreen" class="g-btn g-btn--ghost g-btn--sm">Test from A</button>
-      <div id="motion" class="pane">
-        <div class="field">
-          <span class="label">Effect</span>
-          <div class="g-seg long" data-choice="effect" role="group" aria-label="Screen effect"></div>
-        </div>
-        <div id="directionRow" class="field" hidden><label for="direction">Direction</label><select class="g-input" id="direction" data-key="direction"></select></div>
-        <div class="pair">
-          <div class="field"><label for="ease">Easing</label><select class="g-input" id="ease" data-key="ease"></select></div>
-          <div class="field"><label for="loader">Loader</label><select class="g-input" id="loader" data-key="loader"></select></div>
-        </div>
-        <div class="divider"></div>
-        <div class="apart"><h2>Timing</h2><span id="duration" class="sum"></span></div>
-        <div class="timings" id="durations"></div>
-        <p class="help">The player moves halfway through the hold. Loaders show the animation only.</p>
-      </div>
-      <div id="screen" class="pane" hidden>
-        <div class="field">
-          <label for="caption">Message</label>
-          <input id="caption" class="g-input" data-key="caption" maxlength="54" placeholder="Leave blank for no message" autocomplete="off">
-          <p class="help">Use <strong>{area}</strong> for the destination name.</p>
-        </div>
-        <div class="pair types">
-          <div class="field"><label for="font">Roblox font</label><select class="g-input" id="font" data-key="font"></select></div>
-          <div class="field"><label for="sizeText">Size</label><input type="number" id="sizeText" class="g-input" min="18" max="64" data-key="textSize"></div>
-        </div>
-        <div class="field">
-          <label for="emoji">Emoji <span class="help">Optional</span></label>
-          <div class="row emoji-field">
-            <input id="emoji" class="g-input" data-key="emoji" maxlength="32" placeholder="None" autocomplete="off" aria-describedby="emojiHint">
-            <select class="g-input" id="emojiSource" aria-label="Choose an emoji">
-              <option value="">Choose</option><option value="🚪">🚪 Door</option><option value="🌿">🌿 Leaf</option><option value="✨">✨ Stars</option><option value="🌀">🌀 Portal</option><option value="🏰">🏰 Castle</option><option value="🏡">🏡 Home</option><option value="🔑">🔑 Key</option><option value="🌙">🌙 Moon</option><option value="☀️">☀️ Sun</option><option value="🚀">🚀 Rocket</option><option value="🏝️">🏝️ Island</option><option value="🌊">🌊 Wave</option>
-            </select>
-            <button id="noEmoji" class="g-btn g-btn--ghost g-btn--sm">None</button>
-          </div>
-          <p class="help" id="emojiHint">Choose one or paste your own. Appearance varies by device.</p>
-        </div>
-        <div class="colors" id="screenColors"></div>
-        <p id="contrast" class="problem" hidden></p>
-        <details id="loaderOptions"><summary>Loader size and speed</summary>
-          <div id="loaderSliders" class="timings"></div>
-        </details>
-      </div>
-      <div id="pads" class="pane" hidden>
-        <div class="field">
-          <span class="label">Travel</span>
-          <div class="g-seg long" data-choice="mode" role="group" aria-label="Travel mode"></div>
-        </div>
-        <div class="pair">
-          <div class="field"><label for="surface">Pad appearance</label><select class="g-input" id="surface" data-key="surface"></select></div>
-          <div class="field"><label for="padSize">Width in studs</label><select class="g-input" id="padSize" data-key="size">
-            <option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option>
-          </select></div>
-        </div>
-        <div class="divider"></div>
-        <div class="apart">
-          <h2>Edit a pad</h2>
-          <div class="g-seg" role="group" aria-label="Selected pad"><button data-select="a" aria-pressed="true">Pad A</button><button data-select="b" aria-pressed="false">Pad B</button></div>
-        </div>
-        <div id="padFields"></div>
-        <p class="help">Offsets use studs from the pair’s starting point. After import, move and turn each Part separately in Studio.</p>
-        <button type="button" class="g-btn g-btn--ghost g-btn--sm" id="restorePads">Reset positions</button>
-      </div>
-      <div class="problem" role="alert" id="issue" hidden></div>
-      <section class="palette" aria-labelledby="palette-title">
-        <div class="apart">
-          <h2 id="palette-title">Lospec palettes</h2><a id="credit" class="minor" target="_blank" rel="noopener noreferrer"></a>
-        </div>
-        <div id="palettes"></div>
+  </section>
+  <section class="mk-panel" aria-label="Make it yours">
+    <nav class="mk-tabs" aria-label="Settings">
+      <button type="button" data-tab="motion" aria-controls="motion" aria-pressed="true"><span class="thumb"><i data-g-icon="film"></i></span>Effect</button><button type="button" data-tab="timing" aria-controls="timing" aria-pressed="false"><span class="thumb"><i data-g-icon="clock"></i></span>Timing</button><button type="button" data-tab="screen" aria-controls="screen" aria-pressed="false"><span class="thumb"><i data-g-icon="font"></i></span>Words</button><button type="button" data-tab="colors" aria-controls="colors" aria-pressed="false"><span class="thumb"><i data-g-icon="palette"></i></span>Colors</button><button type="button" data-tab="pads" aria-controls="pads" aria-pressed="false"><span class="thumb"><i data-g-icon="target"></i></span>Pads</button>
+    </nav>
+    <div id="mini" class="visual" role="img" aria-label="The screen the player sees"></div>
+    <div class="mk-scroll">
+      <section id="motion" class="mk-stack" aria-label="Effect">
+        <div class="mk-tiles" style="--cols:4" data-choice="effect" role="group" aria-label="How the screen closes"></div>
+        <div id="directionRow" hidden><div class="mk-tiles" style="--cols:4" data-choice="direction" role="group" aria-label="Which way"></div></div>
+        <div><span class="mk-name">While they wait</span><div class="mk-tiles" data-choice="loader" role="group" aria-label="While they wait"></div></div>
+        <div id="loaderOptions" class="mk-stack"></div>
       </section>
-    </section>
-  </div>
+      <section id="timing" class="mk-stack" aria-label="Timing" hidden>
+        <div class="line">
+          <button id="play" class="mk-round" type="button" aria-label="Play" title="Play"><i data-g-icon="play"></i></button>
+          <div class="track"><div class="clips" aria-hidden="true"><div id="inClip"></div><div id="midClip"></div><div id="outClip"></div></div><input type="range" id="seek" aria-label="Look at one moment" min="0" max="1700" value="0" step="5"></div>
+          <button id="stop" class="mk-round" type="button" aria-label="Stop" title="Stop" disabled><i data-g-icon="cross"></i></button>
+        </div>
+        <div id="durations" class="mk-stack"></div>
+        <div><label class="mk-name" for="ease">Feel</label><select id="ease" data-key="ease" data-seg="threes" aria-label="Feel"></select></div>
+      </section>
+      <section id="screen" class="mk-stack" aria-label="Words" hidden>
+        <div class="says"><input id="caption" class="g-input" data-key="caption" maxlength="54" placeholder="No words" autocomplete="off" aria-label="Words on the screen"><button id="addArea" class="mk-btn" type="button" title="Adds the name of the place they are going to"><i data-g-icon="plus"></i>Place</button></div>
+        <div><span class="mk-name">Picture</span><div class="mk-seg emojis" role="group" aria-label="Picture"><button id="noEmoji" type="button">None</button><button type="button" data-emoji="🚪">🚪</button><button type="button" data-emoji="🌿">🌿</button><button type="button" data-emoji="✨">✨</button><button type="button" data-emoji="🌀">🌀</button><button type="button" data-emoji="🏰">🏰</button><button type="button" data-emoji="🏡">🏡</button><button type="button" data-emoji="🔑">🔑</button><button type="button" data-emoji="🌙">🌙</button><button type="button" data-emoji="☀️">☀️</button><button type="button" data-emoji="🚀">🚀</button><button type="button" data-emoji="🏝️">🏝️</button><button type="button" data-emoji="🌊">🌊</button></div><input id="emoji" class="g-input own" data-key="emoji" maxlength="32" placeholder="Or paste an emoji" autocomplete="off" aria-label="Your own emoji"></div>
+        <div id="textSizeRow"></div>
+        <div><span class="mk-name">Font</span><select id="font" data-key="font" hidden></select><div id="fonts" class="mk-fonts" role="group" aria-label="Font"></div></div>
+      </section>
+      <section id="colors" class="mk-stack" aria-label="Colors" hidden>
+        <div id="palettes" class="presets" role="group" aria-label="Color sets"></div>
+        <div id="screenColors" class="mk-dots"></div>
+        <p id="contrast" class="note bad" hidden></p>
+        <a id="credit" class="link small" target="_blank" rel="noopener noreferrer"></a>
+      </section>
+      <section id="pads" class="mk-stack" aria-label="Pads" hidden>
+        <div class="mk-seg fill" role="group" aria-label="Pad to change"><button type="button" data-select="a" aria-pressed="true">Pad A</button><button type="button" data-select="b" aria-pressed="false">Pad B</button></div>
+        <div id="padFields" class="mk-stack"></div>
+        <div class="mk-tiles" data-choice="surface" role="group" aria-label="How pads look"></div>
+        <div id="sizeRow"></div>
+        <div><span class="mk-name">Where it goes</span><div class="mk-seg fill" data-choice="mode" role="group" aria-label="Where it goes"></div></div>
+        <label class="mk-switch">Pretend the way is blocked<input type="checkbox" class="g-switch" id="blocked"></label>
+        <button type="button" class="mk-btn" id="restorePads"><i data-g-icon="recover"></i>Put the pads back</button>
+      </section>
+      <p class="mk-say bad" role="alert" id="issue" hidden></p>
+    </div>
+  </section>
 </main>
-<footer class="apart">
-  <span>Experimental · Studio playtest pending</span>
-  <div class="row"><button class="plain minor" id="credits">Credits</button><a class="minor" href="/directory/">Site directory</a></div>
-</footer>
+<div hidden><select id="actor"><option value="0"></option><option value="1"></option><option value="2"></option></select><select id="view"><option value="angle"></option><option value="front"></option><option value="high"></option></select><button id="tryScreen"></button><button id="home"></button><p id="hint"></p><span id="clock"></span><span id="duration"></span><b id="t1"></b><b id="t2"></b><b id="t3"></b><select id="emojiSource"></select></div>
+<span id="readout" class="sr" role="status"></span>
 
-<dialog id="guide" aria-labelledby="guide-title" class="g-card">
-  <div class="apart"><h2 id="guide-title">Studio setup</h2><button class="g-btn g-btn--ghost g-btn--sm" data-close>Close</button></div>
-  <p class="file-label"><strong>GrugTeleporter.rbxmx</strong> includes both pads and the transition.</p>
+<dialog id="guide" class="mk-sheet" aria-labelledby="guide-title">
+  <div class="dialog-head"><h2 id="guide-title">Put it in your game</h2><button class="mk-round close" type="button" aria-label="Close" data-close><i data-g-icon="cross"></i></button></div>
   <ol>
     <li>Open a test place. In <strong>Explorer</strong>, right-click <strong>Workspace</strong> and choose <strong>Insert From File</strong>. Some versions use <strong>Insert → Import Roblox Model</strong>. Choose your export.</li>
     <li>Expand <strong>GrugTeleporter</strong>. Click <strong>Pad A</strong> in Explorer and move it by your first door. Repeat with <strong>Pad B</strong> at the other door. Keep their names and parent.</li>
     <li>Rest both pads on solid ground. Keep them level, apart and clear of walls, low ceilings and spawns. Rotating a pad around its vertical axis sets the arrival direction.</li>
     <li>Press <strong>F5</strong> and walk onto A. Step fully off B before walking back on. In one-way mode only A starts a trip. If an exit is occupied, clear it and try again.</li>
   </ol>
-  <p class="help">Use one copy in a Workspace. Stop testing before removing or replacing the model. The editor reopens the original download, including its saved offsets. Studio moves stay in Studio.</p>
-  <div class="guide-end apart"><button class="g-btn g-btn--ghost" id="saveGuide">Save steps</button><button class="g-btn g-btn--brand" data-close>Got it</button></div>
+  <div class="guide-end"><button class="mk-btn" id="saveGuide" type="button">Save the steps</button><button class="mk-btn go" type="button" data-close>Got it</button></div>
+  <details class="mk-more"><summary>Change it later</summary><p>Use one copy in a Workspace. Stop testing before you swap or remove it. Open the file you downloaded here to change it; moves you make in Studio stay in Studio.</p></details>
+  <p class="note">New maker: not tried in Roblox Studio yet. <button class="link" type="button" id="credits">Credits</button></p>
 </dialog>
-<dialog id="about" aria-labelledby="credits-title" class="g-card">
-  <div class="apart"><h2 id="credits-title">Credits</h2><button class="g-btn g-btn--ghost g-btn--sm" data-close>Close</button></div>
-  <p>Characters and v3 brand kit by Grug Digital. The 3D actors appear only in the browser. Walk and idle animation adapted by Grug from Quaternius, Universal Animation Library, CC0.</p>
-  <h3>Palettes from Lospec</h3><ul id="sources"></ul>
-  <h3>Fonts and software</h3>
-  <p>The preview uses bundled Latin fonts and local fallbacks. Roblox uses the selected native font. Text, emoji and lighting may look different on each device.</p>
-  <details><summary>Type and software notices</summary><pre id="licenses">amatic-sc
+<dialog id="about" class="mk-sheet" aria-labelledby="credits-title">
+  <div class="dialog-head"><h2 id="credits-title">Credits</h2><button class="mk-round close" type="button" aria-label="Close" data-close><i data-g-icon="cross"></i></button></div>
+  <p>Characters by Grug Digital, shown only here in the browser. Their walk comes from Quaternius, Universal Animation Library, CC0.</p>
+  <details class="mk-more" open><summary>Palettes from Lospec</summary><ul id="sources"></ul></details>
+  <details class="mk-more"><summary>Font and software notices</summary><p>Studio uses Roblox’s own fonts, so words can look a little different there.</p><pre id="licenses">amatic-sc
 Copyright 2015 The Amatic SC Project Authors (https://github.com/googlefonts/AmaticSC) AmaticSC-Bold.ttf: Copyright 2015 The Amatic SC Project Authors (https://github.com/googlefonts/AmaticSC)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -4058,7 +3976,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 </pre></details>
 </dialog>
-</div>
+
+
 
 </body>
 </html>
