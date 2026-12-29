@@ -81,6 +81,7 @@
       ['Diecast Diorama Studio', '/diecast-diorama/', '/diecast-diorama/menu-preview.webp'],
       ['Tabletop Map Studio · WIP', '/tabletop-map-studio/', '/tabletop-map-studio/menu-preview.webp'],
       ['Shoebox Habitat Studio · WIP', '/shoebox-habitat-studio/', '/shoebox-habitat-studio/menu-preview.webp'],
+      ['Grug Décor Studio for The Sims 4 · WIP', '/sims-4-grug-decor-studio/', '/static/grug/experimental/sims-4-grug-decor-studio.webp'],
       ['Miniature horse tack', '/miniature-horse-tack/', '/miniature-horse-tack/menu-preview.webp'],
       ['Roblox Cursor Maker', '/roblox-custom-cursor-maker/', '/roblox-custom-cursor-maker/menu-preview.webp'],
       ['Roblox Chat UI Maker', '/roblox-custom-chat-ui-maker/', '/roblox-custom-chat-ui-maker/menu-preview.webp'],
