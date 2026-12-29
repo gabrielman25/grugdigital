@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="referrer" content="no-referrer">
 <title>Roblox Custom Lanyard Maker</title>
-<meta name="description" content="A Roblox lanyard maker for custom ribbon prints, game badges and double-sided ID cards.">
+<meta name="description" content="A Roblox lanyard maker for custom ribbon prints, hip keychains and double-sided chest badges.">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://grugdigital.com/roblox-custom-lanyard-maker/">
 <meta property="og:site_name" content="Grug Digital">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Roblox Custom Lanyard Maker">
-<meta property="og:description" content="Design a ribbon and two-sided game pass in 3D. Export your custom Roblox lanyard as GLB or OBJ.">
+<meta property="og:description" content="Design a neck lanyard, hip keychain or chest badge in 3D. Export your custom Roblox lanyard as GLB or OBJ.">
 <meta property="og:url" content="https://grugdigital.com/roblox-custom-lanyard-maker/">
 <meta property="og:image" content="https://grugdigital.com/roblox-custom-lanyard-maker/menu-preview.webp">
 <meta property="og:image:alt" content="Orange woven lanyard with a custom game pass">
@@ -70,12 +70,35 @@
       </div>
     </section>
     <section class="cast" aria-label="Design your lanyard">
+      <div class="segment" id="placement" role="group" aria-label="Wear position">
+        <button data-choice="mount" data-value="neck" aria-pressed="true">Neck</button>
+        <button data-choice="mount" data-value="hip" aria-pressed="false">Hip keychain</button>
+        <button data-choice="mount" data-value="chest" aria-pressed="false">Chest badge</button>
+      </div>
       <div class="tabs" role="group" aria-label="Customize">
+        <button data-tab="position" aria-pressed="false" hidden>Position</button>
         <button data-tab="ribbon" aria-pressed="true">Ribbon</button>
         <button data-tab="badge" aria-pressed="false">ID card</button>
         <button data-tab="hardware" aria-pressed="false">Fit &amp; clip</button>
       </div>
       <div id="controls" tabindex="0" role="region" aria-label="Design controls">
+        <section id="position" class="panel" hidden>
+          <div class="pair"><h2 id="side-title">Wearer’s side</h2><button class="link" id="reset-position">Reset position</button></div>
+          <div class="segment" role="group" aria-labelledby="side-title">
+            <button data-side="left" aria-pressed="true">Left</button>
+            <button data-side="right" aria-pressed="false">Right</button>
+          </div>
+          <div class="pose-field"><div class="pair"><label class="g-field-label" for="pose-x">X position</label><output for="pose-x" id="read-x"></output></div>
+            <input type="range" class="g-range" id="pose-x" data-pose="x" step="1"></div>
+          <div class="pose-field"><div class="pair"><label class="g-field-label" for="pose-y">Y position</label><output for="pose-y" id="read-y"></output></div>
+            <input type="range" class="g-range" id="pose-y" data-pose="y" step="1"></div>
+          <div class="pose-field"><div class="pair"><label class="g-field-label" for="pose-turn">Rotation</label><output for="pose-turn" id="read-turn"></output></div>
+            <input type="range" class="g-range" id="pose-turn" data-pose="turn" step="1"></div>
+          <div class="pose-field"><div class="pair"><label class="g-field-label" for="pose-gap">Clearance</label><output for="pose-gap" id="read-gap"></output></div>
+            <input type="range" class="g-range" id="pose-gap" data-pose="gap" step="1"></div>
+          <p class="note" id="pose-note"></p>
+          <button class="link" id="pose-fit">Adjust size and clip</button>
+        </section>
         <section id="ribbon" class="panel">
           <div class="pair"><h2>Ribbon print</h2><button class="link" id="download-template" title="Download the full ribbon UV template PNG">Template PNG</button></div>
           <div class="segment" role="group" aria-label="Print mode">
@@ -150,17 +173,21 @@
           <p class="note">The same artwork reads upright on both sides. Use fictional game details and artwork you can share.</p>
         </section>
         <section class="panel" id="hardware" hidden>
+          <div class="stack" id="clip-settings">
           <div class="pair"><h2>Metal clip</h2><button class="link" id="view-lanyard">View lanyard</button></div>
           <div class="metals" id="finishes" role="group" aria-label="Metal finish"></div>
           <div class="two"><div data-input="angle">Clip turn</div><div data-input="tilt">Card tilt</div></div>
           <div class="rule"></div>
+          </div>
+          <div class="stack" id="ribbon-fit">
           <h2>Ribbon fit</h2>
           <div class="two"><div data-input="width">Width</div><div data-input="drop">Drop</div></div>
           <div class="rule"></div>
+          </div>
           <h2>Card size</h2>
           <div class="shapes" id="shapes" role="group" aria-label="Card proportions"></div>
           <div class="two"><div data-input="cardWidth">Width</div><div data-input="cardHeight">Height</div></div>
-          <div class="small-box">
+          <div class="small-box" id="bounds">
             <div class="pair"><strong>Classic Neck</strong><button class="link" data-fit>Fit to bounds</button></div>
             <p class="note" id="fitNote"></p>
           </div>
@@ -212,16 +239,19 @@
     <ol>
       <li>Use the GLB to keep textures together. For OBJ, extract the ZIP and leave the MTL and PNGs beside the OBJ.</li>
       <li>Open Studio’s 3D Importer. Choose Studs for Scale Unit and Default for Classic rig scale. Check the printed face and size before importing.</li>
-      <li>Align the model origin to the rig’s NeckAttachment. The model faces −Z with Y up. For a wearable, use the Accessory Fitting Tool with Rigid, Neck and Classic. Check it on the intended rig.</li>
+      <li id="neck-import">Align the model origin to the rig’s NeckAttachment. The model faces −Z with Y up. For a wearable, use the Accessory Fitting Tool with Rigid, Neck and Classic. Check it on the intended rig.</li>
+      <li id="body-import" hidden>Keep the file origin and align it with the center of the R6 Torso. The model faces −Z with Y up. If Studio recenters it, use the point above to position it. Weld all pieces to the torso and test movement.</li>
     </ol>
-    <p>These files include the lanyard only. Studio still needs to create the attachment and validate the accessory. Marketplace approval is separate.</p>
+    <p id="body-disclaimer" hidden>These are models for manual setup. They contain no character or attachment. Test on your own rig before use. Marketplace validation is separate.</p>
+    <p id="neck-disclaimer">These files include the lanyard only. Studio still needs to create the attachment and validate the accessory. Marketplace approval is separate.</p>
   </details>
   <p id="export-status" role="status" hidden></p>
 </dialog>
 <dialog id="credits" aria-labelledby="help-heading">
   <div class="pair"><h2 class="g-h3" id="help-heading">Using the maker</h2><button class="g-tray-btn close" aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <p>Choose Neck, Hip keychain or Chest badge. Left and right refer to the character’s own sides. Each side remembers its position. X increases to the wearer’s right, Y goes up and clearance moves the model forward. Reset position restores only the current side.</p>
   <p>Try a pattern, repeat a logo or choose Full ribbon. Set your width and drop before you download Template PNG. Paint over every guide. The strip runs from the left clip up the shoulder, around the neck and down to the right clip when viewed from the front. The top edge of the strip faces outward on the chest. Rotate text in the back section by 180° to read it from behind.</p>
-  <p>Choose Full art on the ID card for a print without labels. Both sides show the same readable picture. Keep important details clear of the clip slot and rounded corners. Fit &amp; clip adjusts the hardware and dimensions in studs.</p>
+  <p>Choose Full art on the ID card for a print without labels. Both sides show the same readable picture. Keep important details clear of the rounded corners and the slot on hanging cards. Fit &amp; clip adjusts the hardware and dimensions in studs.</p>
   <p>Drag to orbit. Pinch or scroll to zoom. Pan with two fingers or Shift and drag. Double-click to reset. Keyboard controls include the arrows, +, − and Home.</p>
   <p>Save design creates a local JSON recipe with your text, colors and settings. Choose Include images for a complete copy, or Settings only to reattach the pictures later. Models and PNGs contain the artwork visible in the preview.</p>
   <p>Randomize changes the display character only. Characters by Grug Digital. All example passes are fictional.</p>

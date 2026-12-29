@@ -294,4 +294,24 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.72rem}
  .three .picker{padding:.25rem;font-size:.66rem}
  .three .picker input{width:1.4rem;min-width:1.3rem}
 }
+/* Placement is always in reach, including when the settings pane scrolls. */
+#placement{display:grid;grid-template-columns:.74fr 1.13fr 1.13fr;gap:.2rem;margin:var(--inner) var(--inner) 0;padding:.24rem;background:var(--g-surface-2);border-radius:var(--g-r-pill)}
+#placement button{font-size:clamp(.83rem,1.25vw,1rem);min-height:2.44rem}
+#placement button:not([aria-pressed=true]):hover{background:var(--g-surface-3)}
+.cast .tabs{padding-top:.78rem}
+.pose-field{display:grid;gap:.4rem}
+.pose-field output{font-size:.92rem;font-weight:730;font-variant-numeric:tabular-nums}
+.pose-field input{width:100%;margin:0}
+#clip-settings .two:has([hidden]){grid-template-columns:1fr}
+@media(max-width:740px),(max-height:540px){
+ #placement{padding:.18rem;margin-top:.57rem}
+ #placement button{min-height:2.19rem;font-size:.84rem}
+ .cast .tabs{padding-top:.43rem}
+ #position{gap:.7rem}
+}
+@media(max-width:365px),(max-height:540px){
+ #placement button{font-size:.8rem;min-height:2rem;padding:.4rem .06rem}
+ #placement{margin-top:.33rem;padding:.14rem;gap:.09rem}
+ .cast .tabs{padding-block:.3rem .22rem}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
