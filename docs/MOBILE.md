@@ -69,11 +69,12 @@ Every press gives a very short vibration on Android. It is done for you: `phone-
 | `double` | Like, a download that is ready, installed |
 
 - To choose: `data-haptic="roll"` on the button, or `data-haptic="off"`. For something drawn by hand, like a drag: `window.GrugPhone?.feel('edge')`.
-- One press, one feel. Never on load, on scroll, on a timer, or again and again. Nothing longer than `roll` (`test` is the menu switch's alone). When in doubt, leave it out.
-- Keep every pulse at 16 ms or more, 25 for a press: the first version (5 to 22) could not be felt on the owner's phone. A motor needs time to start.
-- It is on for everyone with an Android phone; Vibration at the end of the menu switches it off. Switching it on plays one long pulse, so anyone can tell the site from
-  the phone: silent mode, Do Not Disturb, battery saver and a phone with touch vibration off keep a website still, and the browser says "true" all the same.
-  iPhone gives websites no vibration.
+- One press, one feel. Never on load, on scroll, on a timer, or again and again. Nothing longer than `roll`. When in doubt, leave it out.
+- Three strengths, picked at the end of the menu (Off, Light, Medium, Strong), and Strong is what everyone starts with: the owner could not feel 5 to 22 ms at all and
+  wanted 16 to 48 "the same length, super short, but stronger". A browser has no strength setting. A longer hit is a harder one, because the motor needs about 50 ms
+  to reach full speed; past about 90 ms it is a buzz. Keep new feels inside that.
+- Silent mode, Do Not Disturb, battery saver and a phone with touch vibration off keep a website still, and the browser says "true" all the same. iPhone gives
+  websites no vibration.
 - `cd src/phone && node feel.mjs` prints every vibration for a set of presses. How it feels, only a real phone shows.
 
 ## Full screen and the frame: what breaks it

@@ -23,7 +23,7 @@
    5. HAPTICS (the owner's call): the phone answers a finger with a very short vibration. FEEL has the few feels, kind() picks one
       for whatever is touched, so a page needs no code. data-haptic="roll" (or any other name) on an element picks its feel,
       data-haptic="off" keeps it still, and a script may call GrugPhone.feel('edge'). Android only: iPhone has none for websites.
-      There is a switch at the end of the menu; switching it on plays one long pulse.
+      At the end of the menu people pick Off, Light, Medium or Strong; Strong is the default.
 
    window.GrugPhone: go(url), back(), full(), feel(name) */
 (function () {
@@ -52,32 +52,33 @@
   function store(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
 
   /* ---------- haptics ---------- */
-  // milliseconds: on, off, on… A phone's motor needs time to start: under about 20 many people feel nothing at all (the first
-  // version was 5 to 22 and the owner felt none of it). Over about 60 in one go it is a buzz, like a message coming in
+  // milliseconds: on, off, on… A browser has no strength setting, only time: a motor needs about 50 to reach full speed, so a longer
+  // hit is a harder one. 5 to 22 could not be felt at all on the owner's phone, 16 to 48 was too weak ("same length, but stronger").
+  // Three strengths, light, medium, strong: people pick one at the end of the menu. Over about 90 in one go it is a buzz, not a hit
   var FEEL = {
-    notch: [16],                   // a slider passing a step
-    tick: [25],                    // a tab, a chip, a colour, a tile
-    tap: [32],                     // a button, a link to another page
-    edge: [40],                    // a swiped card is far enough to count
-    leave: [28],                   // a card is skipped
-    firm: [48],                    // the round buttons
-    roll: [20, 32, 24, 30, 28, 28, 45],   // Shuffle, Random
-    double: [28, 60, 50],          // Like, a download that is ready, installed
-    test: [1200]                   // Vibration switched on in the menu: nobody can miss it, so it tells the site from the phone
+    notch: [[12], [18], [26]],     // a slider passing a step
+    tick: [[25], [36], [48]],      // a tab, a chip, a colour, a tile
+    tap: [[32], [45], [60]],       // a button, a link to another page
+    edge: [[40], [55], [70]],      // a swiped card is far enough to count
+    leave: [[28], [40], [52]],     // a card is skipped
+    firm: [[48], [64], [84]],      // the round buttons
+    roll: [[20, 32, 24, 30, 28, 28, 45], [30, 32, 36, 30, 42, 28, 64], [40, 34, 48, 32, 56, 30, 84]],   // Shuffle, Random
+    double: [[28, 60, 50], [40, 58, 66], [54, 56, 86]]   // Like, a download that is ready, installed
   };
-  var RANK = { notch: 0, tick: 1, leave: 1, tap: 1, edge: 2, firm: 2, roll: 3, double: 3, test: 4 }, HKEY = 'grug.phone.haptics';
+  var RANK = { notch: 0, tick: 1, leave: 1, tap: 1, edge: 2, firm: 2, roll: 3, double: 3 }, HKEY = 'grug.phone.haptics', LEVELS = ['off', 'light', 'medium', 'strong'];
   var motor = 'vibrate' in navigator && !/iPhone|iPod/.test(navigator.userAgent), until = 0, strong = 0, refused = '';
-  function haptics(v) {   // on or off; with a value, sets it. On unless switched off: a phone set to less motion still answers a finger
-    try { if (v !== undefined) localStorage.setItem(HKEY, v ? 'on' : 'off'); return motor && localStorage.getItem(HKEY) !== 'off'; } catch (e) { return motor; }
+  function haptics(v) {   // 0 off, 1 light, 2 medium, 3 strong; with a value, sets it. Strong unless picked: a phone set to less motion still answers a finger
+    var n = -1; try { if (v !== undefined) localStorage.setItem(HKEY, LEVELS[v]); n = LEVELS.indexOf(localStorage.getItem(HKEY)); } catch (e) {}
+    return motor ? n < 0 ? 3 : n : 0;
   }
   // this window makes every vibration, also for the page in the frame: it is the one that was tapped first.
   // true only means the browser took it: a phone on silent, in battery saver or with touch feedback off stays still and says nothing
   function feel(n) {
-    var f = FEEL[n], now = performance.now(), ok = false; if (!f || !haptics()) return false;
+    var at = haptics(), f = FEEL[n] && at && FEEL[n][at - 1], now = performance.now(), ok = false; if (!f) return false;
     if (now < until && RANK[n] <= strong) return true;   // one press, one feel; nothing cuts a longer one short
     try { ok = navigator.vibrate(f); } catch (e) {}
     refused = ok ? '' : n;   // before the first finger has lifted a browser says no: again() asks once more when it has
-    if (ok) { strong = RANK[n]; until = now + Math.max(n === 'notch' ? 45 : 70, f.reduce(function (a, b) { return a + b; }, 0)); }
+    if (ok) { strong = RANK[n]; until = now + Math.max(n === 'notch' ? 62 : 80, f.reduce(function (a, b) { return a + b; }, 0) + (n === 'notch' ? 34 : 0)); }
     return ok;
   }
   function again() { if (refused) { var n = refused; refused = ''; feel(n); refused = ''; } }
@@ -372,7 +373,7 @@
     };
   }
 
-  var app = W.GrugPhone = framed && shell ? shell : framed ? { go: function (u) { location.href = u; }, back: function () { history.back(); }, full: function () { return true; }, feel: function () {}, again: function () {}, haptics: function () { return false; }, ready: function () {}, sync: function () {}, adopt: function () {} } : Shell();
+  var app = W.GrugPhone = framed && shell ? shell : framed ? { go: function (u) { location.href = u; }, back: function () { history.back(); }, full: function () { return true; }, feel: function () {}, again: function () {}, haptics: function () { return 0; }, ready: function () {}, sync: function () {}, adopt: function () {} } : Shell();
   if (framed) app.adopt(W);
 
   /* ---------- what is touched, and how it feels ---------- */
@@ -502,12 +503,12 @@
         if (k === 'menu') {
           W.GRUG_MENU.open(ui.querySelector('[data-t=menu]'));
           var end = D.querySelector('.gm .gm-body');   // what the footer has on a computer
-          if (end) end.insertAdjacentHTML('beforeend', '<div class="pa-about">' + [['Help', '/support.html'], ['Privacy', '/privacy.html'], ['Terms', '/terms.html'], ['All pages', '/directory/'], ['Site history', '/history/']].map(function (l) { return '<a href="' + l[1] + '">' + l[0] + '</a>'; }).join('') + (motor ? '<button type="button" class="pa-buzz" role="switch"><i data-g-icon="mobile_phone"></i>Vibration<span></span></button>' : '') + '</div>');
+          if (end) end.insertAdjacentHTML('beforeend', '<div class="pa-about">' + [['Help', '/support.html'], ['Privacy', '/privacy.html'], ['Terms', '/terms.html'], ['All pages', '/directory/'], ['Site history', '/history/']].map(function (l) { return '<a href="' + l[1] + '">' + l[0] + '</a>'; }).join('') + (motor ? '<div class="pa-buzz" role="radiogroup" aria-label="Vibration"><i data-g-icon="mobile_phone"></i>Vibration<span>' + ['Off', 'Light', 'Medium', 'Strong'].map(function (n, i) { return '<button type="button" role="radio" data-haptic="off" data-n="' + i + '">' + n + '</button>'; }).join('') + '</span></div>' : '') + '</div>');
           var buzz = D.querySelector('.gm .pa-buzz');
           if (buzz) {
             if (W.GRUG && GRUG.hydrate) GRUG.hydrate(buzz);
-            var paint = function () { buzz.setAttribute('aria-checked', String(app.haptics())); }; paint();
-            buzz.addEventListener('click', function () { var v = !app.haptics(); app.haptics(v); paint(); var n = buzz.nextElementSibling; if (n) n.remove(); if (v) buzz.insertAdjacentHTML('afterend', '<p class="pa-still">' + (app.feel('test') ? 'Felt nothing? Check silent mode, battery saver and touch vibration in your phone\u2019s settings.' : 'This browser can\u2019t vibrate your phone.') + '</p>'); for (n = buzz; n; n = n.parentElement) n.scrollTop = 1e6; });
+            var paint = function () { [].forEach.call(buzz.querySelectorAll('button'), function (n) { n.setAttribute('aria-checked', String(+n.dataset.n === app.haptics())); }); }; paint();
+            buzz.addEventListener('click', function (e) { var n = e.target.closest('button'); if (!n) return; app.haptics(+n.dataset.n); paint(); app.feel('firm'); });   // each one plays itself
           }
         }
         else { makers(sheet); sheet.hidden = false; sheet.scrollTop = 0; H.classList.add('pa-lock'); sheet.querySelector('.head button').onclick = function () { close(); }; }
