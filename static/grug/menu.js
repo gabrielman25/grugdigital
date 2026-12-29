@@ -87,7 +87,8 @@
       ['Roblox Health Bar & Nametag Maker', '/roblox-health-bar-and-nametag-maker/', '/roblox-health-bar-and-nametag-maker/menu-preview.webp'],
       ['Roblox Chain Maker', '/roblox-custom-chain-maker/', '/roblox-custom-chain-maker/menu-preview.webp'],
       ['Roblox Lanyard Maker', '/roblox-custom-lanyard-maker/', '/roblox-custom-lanyard-maker/menu-preview.webp'],
-      ['Roblox Screen Transition & Teleporter Maker', '/roblox-screen-transition-maker/', '/roblox-screen-transition-maker/menu-preview.webp']
+      ['Roblox Screen Transition & Teleporter Maker', '/roblox-screen-transition-maker/', '/roblox-screen-transition-maker/menu-preview.webp'],
+      ['Grug Glass Kit', '/grug-glass-kit/', '/grug-glass-kit/menu-preview.webp']
     ]) },
     { name: 'Legacy', icon: 'clock', accent: 'ink', links: [
       ['Character editor', '/roblox-to-minecraft/convert/', '/static/grug/menu-previews/legacy.webp'],

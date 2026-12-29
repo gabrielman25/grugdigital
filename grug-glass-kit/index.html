@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en" data-g-theme="light" data-glass-kit>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#BCEAFF">
+<meta name="robots" content="noindex">
+<title>Grug Glass Kit · Experimental · Grug Digital</title>
+<meta name="description" content="Count window panes on a photo, calculate area and length, and make a PDF estimate with your own rates. Job details and photos stay in your browser.">
+<link rel="canonical" href="https://grugdigital.com/grug-glass-kit/">
+<link rel="icon" type="image/svg+xml" href="data:,">
+<meta property="og:site_name" content="Grug Digital">
+<meta property="og:title" content="Grug Glass Kit · Experimental">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://grugdigital.com/grug-glass-kit/">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="./kit.css?v=148987acf6cd">
+<script defer src="/static/grug/grug.js"></script>
+<script defer src="/static/grug/menu.js"></script>
+<script defer src="./core.js?v=9bb45ac4eb34"></script>
+<script defer src="./local.js?v=d4eeefa60fbb"></script>
+<script defer src="./paper.js?v=89d52e0c3ec5"></script>
+<script defer src="./kit.js?v=747fc7f18455"></script>
+</head>
+<body class="g-root" spellcheck="false">
+<div id="app">
+  <nav class="g-nav" aria-label="Grug Digital">
+    <div class="shell bar">
+      <a href="/" class="wordmark" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
+      <div class="bar-actions">
+        <button class="g-btn g-btn--ghost" data-action="help" aria-label="Help"><i data-g-icon="book"></i><span class="wide">Help</span></button>
+        <button class="g-btn g-btn--ghost" data-action="jobs"><i data-g-icon="folder_open"></i>Jobs</button>
+        <button type="button" class="gm-open" aria-label="Menu" aria-controls="gmenu" aria-expanded="false"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+  <header class="mast">
+    <div class="shell">
+      <div class="job-row">
+        <div class="brand">
+          <div class="experimental"><i data-g-icon="beaker"></i>Experimental</div>
+          <h1 class="g-h1">Grug Glass Kit</h1>
+        </div>
+        <div class="current-job">
+          <button id="jobTitle" class="plain" data-action="details" aria-label="Edit job details"><span id="jobName">Untitled job</span><i data-g-icon="pencil"></i></button>
+          <div class="save-line" id="saveLine" role="status">Opening drafts…</div>
+        </div>
+      </div>
+      <nav class="switcher" aria-label="Tools">
+        <button data-tab="count" aria-current="page"><i data-g-icon="grid_fine"></i><span class="wide">Pane counter</span><span class="narrow">Count</span></button>
+        <button data-tab="measure"><i data-g-icon="expand"></i><span class="wide">Area &amp; length</span><span class="narrow">Measure</span></button>
+        <button data-tab="quote"><i data-g-icon="coins"></i><span class="wide">Quick quote</span><span class="narrow">Quote</span></button>
+      </nav>
+    </div>
+  </header>
+  <main id="tools" class="shell" inert>
+    <noscript>Turn on JavaScript to use this tool in your browser.</noscript>
+    <p class="alert" role="alert" id="storageWarning" hidden></p>
+    <p class="alert" role="alert" id="pageError" hidden></p>
+    <section id="count" class="workspace" aria-label="Pane counter">
+      <div class="g-card work-card">
+        <div class="row photo-top">
+          <div class="total-title" aria-live="polite"><h2 id="paneTotal">0 panes</h2><p id="extraTotal" class="quiet">0 screens · 0 tracks</p></div>
+          <div class="row tight">
+            <button class="g-btn camera" data-action="camera" aria-label="Use camera" title="Use camera"><i data-g-icon="image"></i></button>
+            <button class="g-btn g-btn--primary" id="addPhoto" data-action="files"><i data-g-icon="plus"></i>Add photos</button>
+          </div>
+        </div>
+        <input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" multiple hidden>
+        <input type="file" id="cameraFile" accept="image/*" capture="environment" hidden>
+        <p id="photoError" class="error" role="alert" hidden></p>
+        <div class="row photo-label">
+          <div id="sampleLabel"><strong>Example photo</strong><span> · Tap each pane to count it.</span></div>
+          <div class="row photo-chooser" id="photoChooser" hidden>
+            <button class="plain arrow" data-action="prev-photo" aria-label="Previous photo"><i data-g-icon="arrow_left"></i></button>
+            <button class="plain" data-action="photo-info" aria-label="Edit photo details"><span id="photoName"></span><i data-g-icon="pencil"></i></button>
+            <button class="plain arrow" data-action="next-photo" aria-label="Next photo"><i data-g-icon="arrow_right"></i></button>
+          </div>
+        </div>
+        <div id="viewport">
+          <div id="stage">
+            <img id="photo" alt="Example with multiple panes" draggable="false">
+            <div id="surface" role="button" tabindex="0" aria-label="Count a pane. Tap the glass or use arrow keys to aim, then press Enter."></div>
+            <div id="marks"></div><div id="aim" hidden aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="row photo-buttons">
+          <div class="row tight">
+            <button class="plain" data-action="undo" disabled aria-label="Undo" title="Undo"><i data-g-icon="arrow_uturn_up_left"></i>Undo</button>
+            <button class="plain" data-action="redo" disabled aria-label="Redo" title="Redo"><i class="reverse" data-g-icon="arrow_uturn_up_left"></i><span class="wide">Redo</span></button>
+          </div>
+          <div class="row zoom">
+            <button class="plain" data-action="zoom-out" aria-label="Zoom out">−</button>
+            <button class="plain" data-action="fit" id="zoomText" aria-label="Fit photo">1×</button>
+            <button class="plain" data-action="zoom-in" aria-label="Zoom in">+</button>
+          </div>
+          <button class="plain" data-action="annotate" aria-label="Download marked photo" title="Download marked photo"><i data-g-icon="arrow_down_to_bracket"></i><span class="wide">Photo</span></button>
+        </div>
+        <p class="quiet photo-tip" id="photoTip">Tap a mark to edit it. Zoom in for small panes.</p>
+      </div>
+      <div class="stack">
+        <section id="nextPane" class="g-card">
+          <div class="row"><h2>Next pane</h2><button class="plain link" data-action="categories" title="Edit categories" aria-label="Edit categories"><i data-g-icon="pencil"></i><span class="wide">Categories</span></button></div>
+          <label class="field"><span class="g-field-label">Pane type</span><select class="g-input" id="paneKind"></select></label>
+          <fieldset>
+            <legend>Clean</legend>
+            <div class="choices" id="side" aria-label="Sides to clean">
+              <button data-side="exterior">Exterior</button><button data-side="interior">Interior</button><button data-side="both">Both</button><button data-side="excluded">Exclude</button>
+            </div>
+          </fieldset>
+          <div class="checks">
+            <label><input type="checkbox" id="screen">Screen</label>
+            <label><input type="checkbox" id="track">Track</label>
+          </div>
+          <p class="quiet" id="nextTip">Each tap adds one pane and any checked extras.</p>
+        </section>
+        <section class="g-card tally">
+          <div class="row"><h3>Job count</h3><button class="plain link" data-action="count-list">View marks</button></div>
+          <dl class="stats">
+            <div><dt>Exterior</dt><dd id="exteriorTotal">0</dd></div>
+            <div><dt>Interior</dt><dd id="interiorTotal">0</dd></div>
+            <div><dt>Both</dt><dd id="bothTotal">0</dd></div>
+            <div><dt>Excluded</dt><dd id="excludedTotal">0</dd></div>
+          </dl>
+          <p class="quiet" id="faceCount" hidden></p>
+          <button class="g-btn g-btn--primary full" data-go="quote">Review quote<i data-g-icon="arrow_right"></i></button>
+        </section>
+      </div>
+    </section>
+    <section id="measure" class="workspace" aria-label="Area and length" hidden>
+      <div class="g-card">
+        <div class="row"><h2 id="measureTitle">Area &amp; length</h2><div class="choices compact"><button data-unit="ft">Feet</button><button data-unit="m">Meters</button></div></div>
+        <label class="field"><span class="g-field-label">Surface</span><select class="g-input" id="service"></select></label>
+        <fieldset><legend>Shape</legend>
+          <div class="choices shapes" id="shapes">
+            <button data-shape="rect">Rectangle</button><button data-shape="triangle">Triangle</button><button data-shape="circle">Circle</button><button data-shape="length">Length</button>
+          </div>
+        </fieldset>
+        <div class="choices compact" id="circleMode" hidden><button data-circle="diameter">Diameter</button><button data-circle="radius">Radius</button></div>
+        <div class="dims">
+          <label><span class="g-field-label" id="dimLabelA">Length</span><input class="g-input" type="text" id="a" inputmode="decimal" autocomplete="off" maxlength="16" placeholder="0"></label>
+          <label id="dimB"><span class="g-field-label" id="dimLabelB">Width</span><input class="g-input" type="text" id="b" inputmode="decimal" autocomplete="off" maxlength="16" placeholder="0"></label>
+          <label><span class="g-field-label">Sections</span><input class="g-input" type="text" id="repeat" inputmode="numeric" autocomplete="off" maxlength="3"></label>
+        </div>
+        <label class="field"><span class="g-field-label" id="sectionLabel">Section name (optional)</span><input class="g-input" id="sectionName" maxlength="48" autocomplete="off" placeholder="Front of house"></label>
+        <div class="result" aria-live="polite"><span id="equation"></span><strong id="calculated">—</strong></div>
+        <p class="error" id="measureError" role="alert" hidden></p>
+        <div class="row inside">
+          <button class="g-btn" id="cancelMeasure" data-action="cancel-measure" hidden>Cancel</button>
+          <button class="g-btn g-btn--primary full" id="saveMeasure" data-action="save-measure"><i data-g-icon="plus"></i>Add to job</button>
+        </div>
+      </div>
+      <section class="g-card">
+        <h2>Job measurements</h2>
+        <dl class="stats measure-stats"><div><dt>Total area</dt><dd id="areaTotal"></dd></div><div><dt>Total length</dt><dd id="lengthTotal"></dd></div></dl>
+        <div id="pieces" class="list"></div>
+        <p class="quiet">Enter dimensions you measured. Switching units converts the totals. Each quote keeps the original units and rates.</p>
+        <button class="g-btn g-btn--primary full" data-go="quote">Review quote<i data-g-icon="arrow_right"></i></button>
+      </section>
+    </section>
+    <section id="quote" class="workspace" aria-label="Quick quote" hidden>
+      <div class="g-card">
+        <div class="row"><h2>Quick quote</h2><button class="g-btn" data-action="rates"><i data-g-icon="wrench"></i>My rates</button></div>
+        <div class="row customer">
+          <div><strong id="clientName"></strong><span id="clientAddress" class="quiet"></span></div>
+          <button class="plain link" data-action="details">Job details<i data-g-icon="pencil"></i></button>
+        </div>
+        <p id="quotePanes" class="quiet" hidden></p>
+        <div id="lineItems"></div>
+        <button class="g-btn full" data-action="manual"><i data-g-icon="plus"></i>Add line item</button>
+        <p class="quiet" id="priceTip">Enter your own rates. Use 0 for work included at no charge.</p>
+      </div>
+      <section class="g-card">
+        <div class="row"><h2>Estimate</h2><b class="currency" id="currency">USD</b></div>
+        <div class="row minimum"><label for="minimum">Minimum charge</label><input type="text" class="g-input" inputmode="decimal" autocomplete="off" maxlength="12" placeholder="None" id="minimum"></div>
+        <div class="bill">
+          <div class="row"><span>Subtotal</span><strong id="subtotal">—</strong></div>
+          <div class="row" id="minRow" hidden><span>Minimum adjustment</span><strong id="adjustment"></strong></div>
+          <div class="row bill-total"><strong>Total</strong><strong id="grandTotal">—</strong></div>
+        </div>
+        <p id="rateStatus" role="status" class="quiet"></p>
+        <label class="include"><input type="checkbox" id="attach">Include photos &amp; measurement details</label>
+        <button class="g-btn g-btn--primary full" id="estimate" data-action="estimate"><i data-g-icon="file_plus"></i>Preview estimate</button>
+        <button class="g-btn full" data-action="scope">View scope without prices</button>
+        <p class="quiet">Download a PDF or print from the preview.</p>
+      </section>
+    </section>
+    <footer class="foot">
+      <span><i data-g-icon="lock"></i>Job details and photos stay in this browser.</span>
+      <button class="plain link" data-action="scope" id="scopeLink"><i data-g-icon="file_plus"></i>Scope sheet</button>
+    </footer>
+  </main>
+</div>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <div class="dialog-head row"><h2 id="dialogTitle"></h2><button aria-label="Close" type="button" class="plain" id="closeDialog"><i data-g-icon="cross"></i></button></div>
+  <div id="dialogBody"></div>
+  <div id="dialogFoot">
+    <p class="error" id="dialogError" role="alert" hidden></p>
+    <div id="dialogActions" class="row"></div>
+  </div>
+</dialog>
+<section id="paper" aria-label="Document preview" hidden>
+  <nav class="page-tools" aria-label="Document controls">
+    <div class="shell row">
+      <button class="plain" data-action="close-paper"><i data-g-icon="arrow_left"></i>Back</button>
+      <div class="row tight">
+        <button class="g-btn" data-action="print">Print</button>
+        <button class="g-btn g-btn--primary" id="downloadPDF" data-action="pdf"><i data-g-icon="arrow_down_to_bracket"></i>Download PDF</button>
+      </div>
+    </div>
+    <p class="error shell" id="printError" role="alert" hidden></p>
+  </nav>
+  <div id="pages"></div>
+</section>
+</body>
+</html>
