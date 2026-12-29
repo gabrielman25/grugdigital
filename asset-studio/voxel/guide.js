@@ -14,7 +14,7 @@ function steps(app) {
   return [
     {
       name: 'Add your models',
-      copy: 'Choose a model and tap <strong>Add</strong>. Repeat for each one, then open the <strong>bag</strong> at the top to see your cart.',
+      copy: 'Hover over a model and choose <strong>Add</strong>, or tap <strong>+</strong> on a phone. Open the <strong>bag</strong> at the top to see your cart.',
       note: 'Use Save cart to keep a collection in this browser.',
       scene: 'pick',
       art: `<div class="mg-asset mg-white">
@@ -51,8 +51,8 @@ function steps(app) {
     },
     {
       name: 'Drag from Downloads',
-      copy: "Try dragging the downloaded model into <strong>Studio</strong>. If it doesn't insert, use <strong>Insert From File</strong>.",
-      note: 'Open a place first. Direct dragging hasn’t been verified in Studio.',
+      copy: "Try <strong>Drag into Studio</strong> on a model in Windows Chrome or Edge. If the drop fails, choose <strong>Download .rbxmx</strong> and drag from the browser’s Downloads tray.",
+      note: 'Direct drops are experimental. Use Insert From File if Studio ignores the drag.',
       scene: 'drag',
       art: `<div class="mg-source mg-white">
         <div class="mg-chrome"><i></i><i></i><i></i><span>${icon('arrow_down_to_line')}</span></div>
@@ -84,7 +84,7 @@ function steps(app) {
     {
       name: 'Edit the Parts',
       copy: 'Select the model and press <strong>F</strong> to frame it. Expand the collection in Explorer to move each model or edit its individual blocks.',
-      note: 'Models are static, anchored Parts. The R6 size guide stays in the preview.',
+      note: 'Models are anchored with shadows off. Each has one invisible collision box by default. The R6 guide stays in the preview.',
       scene: 'done',
       art: `<div class="mg-floor"></div>${block('plate')}
         <span class="mg-key mg-white">F</span><b class="mg-total mg-white">1,261 Parts</b>`,

@@ -2,6 +2,7 @@ import { canConvert, draft, portrait, transfer } from './cards.js';
 import { fileActions } from './entry.js';
 import { MAX_MODELS } from './plate.js';
 import { MAX_PARTS } from './blocks.js';
+import { collisionLabel } from './collision.js';
 import { densityLabel } from './world.js';
 
 // Inspect the native checkout decision in an isolated, detached cost widget.
@@ -116,7 +117,7 @@ export function startCart(app, opts, trigger, plan) {
     paused = false;
   const current = () => !ticket.dead && d.open && opts.current();
   const count = (n) => n.toLocaleString('en-US');
-  const hint = densityLabel(settings.density) + ' · ' + settings.scale + '% world scale';
+  const hint = densityLabel(settings.density) + ' · ' + settings.scale + '% world scale · ' + collisionLabel(settings.collision);
   caption.textContent = hint + ' · ' + count(MAX_PARTS) + ' Part limit';
   function requireCurrent() {
     if (!current())
@@ -289,7 +290,9 @@ export function startCart(app, opts, trigger, plan) {
         row.className = 'mc-file';
         row.append(label);
         files.append(row);
-        label.textContent = meta.name + ' · ' + count(meta.count) + ' Parts';
+        label.textContent = meta.name + ' · ' + count(meta.count) + (meta.count===1?' Part':' Parts') +
+          (meta.boxes ? ' including ' + meta.boxes + (meta.boxes===1?' collision box':' collision boxes') : '') +
+          (meta.thin ? ' · Physics uses at least 0.05 studs.' : '');
         if (separate) {
           const b = document.createElement('button');
           b.className = 'mx-link';

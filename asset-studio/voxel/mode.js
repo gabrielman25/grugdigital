@@ -1,9 +1,11 @@
+import { collisionMode, collisionLabel } from './collision.js';
 import { checkout } from './cart.js';
 import { welcome, shouldGuide } from './guide.js';
 import { cards, canConvert } from './cards.js';
 import { mountItem } from './item.js';
 import {
   DEFAULT_DENSITY,
+  minimumCells,
   MIN_DENSITY,
   MAX_DENSITY,
   DEFAULT_SCALE,
@@ -18,10 +20,10 @@ import {
 
 const defaults = {
   density: DEFAULT_DENSITY,
-  limit: 16,
+  limit: 8,
   scale: DEFAULT_SCALE,
   solid: true,
-  collision: false,
+  collision: 'box',
   compare: false,
   r6: false,
 };
@@ -58,7 +60,7 @@ export function readSettings(url) {
     limit: palettes.includes(limit) ? limit : defaults.limit,
     scale: number('scale', MIN_SCALE, MAX_SCALE, true),
     solid: p.get('shell') !== '1',
-    collision: p.get('collision') === '1',
+    collision: collisionMode(p.get('collision')),
     compare: p.get('compare') === '1',
     r6: p.get('r6') === '1',
   };
@@ -68,8 +70,9 @@ export function writeSettings(url, options) {
   url.searchParams.delete('cells');
   url.searchParams.delete('studs');
   for (const [name, key] of Object.entries(fields)) {
-    const v = options[name] ?? defaults[name];
+    const v = name === 'collision' ? collisionMode(options.collision) : options[name] ?? defaults[name];
     if (v === defaults[name]) url.searchParams.delete(key);
+    else if (name === 'collision') url.searchParams.set(key, v === 'areas' ? '2' : '0');
     else url.searchParams.set(key, typeof v === 'boolean' ? '1' : String(v));
   }
   return url;
@@ -132,7 +135,7 @@ export function activate(app, tools, goStandard, remember) {
   app.host.append(css,checkoutCSS);
   const get = () => options;
   let initial = app.cur;
-  const grid = cards(app, get);
+  const grid = cards(app, get, {settings, guide});
   let intro = shouldGuide();
   const cart=checkout(app,{get,apply,settings,show,guide,more,prioritize:grid.pause,
     normalize: value=>readSettings(writeSettings(new URL(location.origin),value))});
@@ -143,8 +146,8 @@ export function activate(app, tools, goStandard, remember) {
       decimal(options.density) +
       ' cells per meter, ' +
       decimal(cellStuds(options.density, options.scale)) +
-      ' studs per cell, ' +
-      options.scale +
+      ' studs per base cell, ' + minimumCells(options.density) + ' cells for small props, ' +
+      collisionLabel(options.collision) + ', ' + options.scale +
       '% world scale, ' +
       (options.limit ? options.limit + ' colors' : 'exact colors');
     tools.title = details;
@@ -202,12 +205,12 @@ export function activate(app, tools, goStandard, remember) {
     const d = show(
       'Roblox settings',
       `
-      <p class="mx-explain">Resolution sets detail for all models. World scale changes their size together. The R6 player always stays the same size.</p>
+      <p class="mx-explain">Resolution changes detail. World scale changes the size of every model together.</p>
       <form class="mx-form">
         <label class="mx-line" for="mx-res">Resolution <output for="mx-res"></output></label>
         <input id="mx-res" type="range" min="${MIN_DENSITY}" max="${MAX_DENSITY}" step="0.01" value="${decimal(options.density)}">
         <div class="mx-choices" role="group" aria-label="Cells per meter">${[5, 10, decimal(DEFAULT_DENSITY), 40].map((v) => `<button type="button" data-mx-cells="${v}">${v === decimal(DEFAULT_DENSITY) ? 'Default' : v + '/m'}</button>`).join('')}</div>
-        <p class="mx-hint">Use fewer cells per meter for large trees or more for tiny props. Downloads allow up to 12,000 Parts.</p>
+        <p class="mx-hint"><span class="mx-floor"></span> Larger models use the shared grid. The 12,000 Part limit includes collision boxes and the baseplate.</p>
         <label class="mx-line">World scale <span><input id="mx-size" type="number" min="${MIN_SCALE}" max="${MAX_SCALE}" step="1" inputmode="numeric" required value="${options.scale}"> %</span></label>
         <input id="mx-scale" aria-label="World scale in percent" type="range" min="${MIN_SCALE}" max="${MAX_SCALE}" step="1" value="${options.scale}">
         <p class="mx-hint mx-pitch" aria-live="polite"></p>
@@ -218,8 +221,8 @@ export function activate(app, tools, goStandard, remember) {
         <label class="mx-line">Palette <select id="mx-colors">${palettes.map((v) => `<option value="${v}">${v ? v + ' colors' : 'Exact colors'}</option>`).join('')}</select></label>
         <label class="mx-line">Fill <select id="mx-fill"><option value="auto">Auto</option><option value="shell">Shell only</option></select></label>
         <p class="mx-hint">Auto fills closed opaque meshes. Open, cutout or transparent pieces stay hollow.</p>
-        <label class="mx-line" for="mx-collision">Collision <input type="checkbox" id="mx-collision"></label>
-        <p class="mx-hint mx-size-warning" hidden>Collision may be thicker than the visible blocks below 0.05 studs.</p>
+        <label class="mx-line" for="mx-collision">Collision <select id="mx-collision"><option value="box">One box</option><option value="areas">Fitted boxes</option><option value="off">Off</option></select></label>
+        <p class="mx-hint mx-hit" aria-live="polite"></p>
         <div class="mx-buttons"><button type="button" class="btn" data-mx-cancel>Cancel</button><button type="submit" class="btn go">Apply settings</button></div>
       </form>
       <div class="mx-share"><button class="mx-link" data-mx-copy>Copy current Roblox link</button><button class="mx-link" data-mx-help>Help &amp; import</button></div>
@@ -238,7 +241,7 @@ export function activate(app, tools, goStandard, remember) {
     compare.checked = options.compare;
     q('#mx-r6').checked = options.r6;
     palette.value = String(options.limit);
-    collision.checked = options.collision;
+    collision.value = collisionMode(options.collision);
     fill.value = options.solid ? 'auto' : 'shell';
     const choices = Array.from(d.querySelectorAll('[data-mx-cells]'));
     function sync(event) {
@@ -256,10 +259,17 @@ export function activate(app, tools, goStandard, remember) {
           decimal(studsPerMeter(+size.value)) +
           ' studs · ' +
           +cellStuds(n, +size.value).toFixed(4) +
-          ' studs per cell'
+          ' studs per base cell'
         : 'Choose a whole percentage from ' + MIN_SCALE + ' to ' + MAX_SCALE + '.';
       for (const c of choices) c.setAttribute('aria-pressed', String(c.dataset.mxCells === range.value));
-      q('.mx-size-warning').hidden = !collision.checked || !valid || cellStuds(n, +size.value) >= 0.05;
+      const floor = minimumCells(n);
+      q('.mx-floor').textContent = 'Props smaller than the treasure chest get ' + floor +
+        (floor === 1 ? ' cell' : ' cells') + ' along their longest side. They keep their size.';
+      q('.mx-hit').textContent = ({
+        box:'One invisible box fits each model. Openings are covered.',
+        areas:'Up to six invisible boxes per model leave larger openings clear where possible.',
+        off:'Models are decorative. The baseplate stays solid.'
+      })[collision.value] + ' Visible blocks have no collision. All Part shadows are off.';
     }
     for (const c of choices)
       c.onclick = () => {
@@ -277,7 +287,7 @@ export function activate(app, tools, goStandard, remember) {
         limit: +palette.value,
         scale: +size.value,
         solid: fill.value === 'auto',
-        collision: collision.checked,
+        collision: collision.value,
         compare: compare.checked,
         r6: q('#mx-r6').checked,
       });
@@ -352,6 +362,9 @@ export function activate(app, tools, goStandard, remember) {
         guide,
         prioritize: grid.pause,
         placeholder: grid.placeholder,
+        previewData: grid.previewData,
+        voxels: grid.voxels,
+        snapshot: grid.snapshot,
         keepPose: initial === app.cur,
       });
     }

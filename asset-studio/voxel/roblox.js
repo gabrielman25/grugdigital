@@ -1,3 +1,4 @@
+import { exportInfo, SIZE_ERROR } from './collision.js';
 import { worldSize } from './world.js';
 import { MAX_PARTS, RECORD, measure } from './blocks.js';
 
@@ -34,11 +35,23 @@ function model(id, name, position) {
   );
 }
 
-function properties(collision) {
+function properties(collision, robloxMode = false) {
+  // The traditional standalone converter keeps its existing user choice.
+  // In Roblox Mode only the invisible boxes and the plate participate
+  // in physics, queries and touch events. Nobody casts shadows.
+  const physics = robloxMode
+    ? '<bool name="CanQuery">' +
+      !!collision +
+      '</bool><bool name="CanTouch">' +
+      !!collision +
+      '</bool><bool name="CastShadow">false</bool>'
+    : '<bool name="CanTouch">false</bool>';
   return (
     '<bool name="Anchored">true</bool><bool name="CanCollide">' +
     !!collision +
-    '</bool><bool name="CanTouch">false</bool><token name="shape">1</token>' +
+    '</bool>' +
+    physics +
+    '<token name="shape">1</token>' +
     '<token name="Material">272</token>' +
     faces
   );
@@ -75,13 +88,20 @@ export function plateFile(rows, plate, options) {
     throw Error('The baseplate layout is incomplete.');
   return documentFile(rows, options, plate);
 }
-function documentFile(rows, { name, studs, scale, collision = false, readme = '' }, plate) {
+function documentFile(rows, { name, studs, scale, collision, readme = '' }, plate) {
   let total = plate ? 1 : 0;
+  const plans = [];
   for (const { result } of rows) {
+    const plan =
+      result.density != null
+        ? exportInfo(result, { scale, collision })
+        : { total: result.partCount, boxes: [] };
+    if (plan.invalid) throw Error(SIZE_ERROR);
+    plans.push(plan);
     if (
       !result.partCount ||
       result.parts.length !== result.partCount * RECORD ||
-      (total += result.partCount) > MAX_PARTS
+      (total += plan.total) > MAX_PARTS
     )
       throw Error('Reduce the Part count before saving.');
     if (result.limited) throw Error('Choose a coarser grid before downloading.');
@@ -98,19 +118,22 @@ function documentFile(rows, { name, studs, scale, collision = false, readme = ''
       part(
         id++,
         'Baseplate',
-        properties(true),
+        properties(true, true),
         { rgb: 0x899689, alpha: 255 },
         xyz(plate.width, 1, plate.depth),
         xyz(0, 0.5, 0)
       )
     );
   }
-  const common = properties(collision);
+  const visible = properties(false, true),
+    solid = properties(true, true);
   for (const [index, row] of rows.entries()) {
     const { result } = row;
     const { parts, styles } = result;
+    const common = result.density == null ? properties(collision) : visible;
     const offset = plate ? plate.positions[index] : [0, 0, 0];
-    const { unit, pivot } = result.density == null ? measure(result, studs) : worldSize(result, scale);
+    const { unit, pivot } =
+      result.density == null ? measure(result, studs) : worldSize(result, scale);
     chunks.push(model(id++, row.name, offset));
     let batch = '';
     for (let i = 0, n = 1; i < parts.length; i += RECORD, n++) {
@@ -129,6 +152,15 @@ function documentFile(rows, { name, studs, scale, collision = false, readme = ''
         chunks.push(batch);
         batch = '';
       }
+    }
+    // Read the same tight bottom-centered grid coordinates as the visible
+    // writer. The display rig, camera, and plate are never part of this fit.
+    for (const [n, box] of plans[index].boxes.entries()) {
+      const size = xyz(...pivot.map((_, a) => (box[3 + a] - box[a]) * unit));
+      const center = xyz(
+        ...pivot.map((p, a) => ((box[a] + box[3 + a]) / 2 - p) * unit + offset[a])
+      );
+      batch += part(id++, 'Collision ' + (n + 1), solid, { rgb: 0, alpha: 0 }, size, center);
     }
     chunks.push(batch, '</Item>\n');
   }

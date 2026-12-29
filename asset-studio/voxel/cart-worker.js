@@ -1,3 +1,4 @@
+import { exportInfo, SIZE_ERROR } from './collision.js';
 import { painted } from './paint.js';
 import { merge, rasterWorld } from './raster.js';
 import { MAX_PARTS } from './blocks.js';
@@ -41,8 +42,14 @@ self.onmessage = ({ data }) => {
         return;
       }
       report('Merging matching blocks');
-      const { parts, styles, bounds, density, partCount, resolution } = merge(raw, settings.limit);
-      total += partCount;
+      const { parts, styles, bounds, density, pitch, partCount, resolution } = merge(raw, settings.limit);
+      const result = {parts, styles: painted(styles, data.finish), bounds, density, pitch, partCount, resolution};
+      const info = exportInfo(result, settings);
+      if (info.invalid) {
+        self.postMessage({error: names[index] + ' · ' + SIZE_ERROR, limit:true});
+        return;
+      }
+      total += info.total;
       if (total > MAX_PARTS) {
         const prefix = index + 1 === names.length ? '' : 'At least ';
         self.postMessage({
@@ -61,27 +68,19 @@ self.onmessage = ({ data }) => {
         });
         return;
       }
-      const result = {
-        parts,
-        styles: painted(styles, data.finish),
-        bounds,
-        density,
-        partCount,
-        resolution,
-      };
       const { size } = worldSize(result, settings.scale);
-      rows.push({ result, size, name: names[index] });
-      self.postMessage({ completed: index + 1, partCount, total, size });
+      rows.push({ result, size, name: names[index], count: info.total, boxes:info.boxes.length, thin:info.thin });
+      self.postMessage({ completed: index + 1, partCount:info.total, total, size });
       return;
     }
     if (data.action !== 'save' || rows.length !== names.length || !data.readme?.length)
       throw Error('The cart is incomplete.');
-    const meta = rows.map(({ name, size, result }) => ({ name, size, count: result.partCount }));
+    const meta = rows.map(({ name, size, count, boxes, thin }) => ({name,size,count,boxes,thin}));
     if (plan.separate) {
-      const files = rows.map(({ result, name }, i) => ({
+      const files = rows.map(({ result, name, count }, i) => ({
         name,
         filename:
-          String(i + 1).padStart(2, '0') + '-' + filename(name, result.resolution, result.partCount),
+          String(i + 1).padStart(2, '0') + '-' + filename(name, result.resolution, count),
         blob: modelFile(result, {
           name,
           scale: settings.scale,

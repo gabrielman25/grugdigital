@@ -1,3 +1,6 @@
+import { marketplace, discoverable } from './market.js';
+import { convertedModels } from './converted-cache.js';
+import { generatedModels } from './model-cache.js';
 import { painted, sourceItem } from './paint.js';
 import { worldSize, labelSize, decimal } from './world.js';
 import { capture } from './capture.js';
@@ -45,7 +48,15 @@ export async function portrait(app, it, task) {
       return k === 'r' ? renderer : o[k];
     },
   });
-  const copy = { ...it, uid: null, p: { ...it.p }, pic: null, ready: null, kept: null, live: false };
+  const copy = {
+    ...it,
+    uid: null,
+    p: { ...it.p },
+    pic: null,
+    ready: null,
+    kept: null,
+    live: false,
+  };
   await ctx.small(copy, { size: [96, 112] });
   if (!result) throw Error('No posed character frame');
   return result;
@@ -71,17 +82,17 @@ export function draft(g, it, data = {}) {
 async function make(app, it, task) {
   const kind = app.S.by[it.k];
   if (kind.scene === 'people') return portrait(app, it, task);
-  // Use Studio's own lightweight texture bake for browse cards. Actual
-  // download counts are displayed only after the full item bake.
-  const job = app.work(it, 'make', { prio: 0.15, q: { quick: true } });
+  // Use exactly the native item's full recipe and worker width. A ready
+  // card can be reopened without a second texture bake. Downloads still
+  // require the selected item, its actual pose and the native license check.
+  const job = app.work(it, 'make', { prio: 0.15, wide: true, q: { quick: false, file: false } });
   task.job = job;
   const data = await job.done;
   task.job = null;
   if (task.dead || !app.draw) throw stopped();
   const g = app.draw.load(data);
   try {
-    // draw.load already applies the character generator's starting pose and
-    // expression. Quick rigs omit other clips needed by the full pose picker.
+    // draw.load applies the generator's starting pose and expression.
     return draft(g, it, data);
   } finally {
     app.draw.drop(g);
@@ -115,21 +126,23 @@ function convert(slot, task, source, options, buffers) {
   });
 }
 
-export function cards(app, getOptions) {
+export function cards(app, getOptions, dialogs) {
   const rows = new Map(),
     waiting = new Map(),
     running = new Map(),
     sources = new Map(),
     cache = new Map();
   const mobile = app.phone || matchMedia('(pointer:coarse)').matches;
-  const slots = Array.from({ length: mobile ? 1 : 2 }, () => ({
+  // A full-width native task fans out across the generator pool. Keep one
+  // active card at a time so separate families do not starve one another.
+  const slots = Array.from({ length: 1 }, () => ({
     worker: null,
     task: null,
   }));
   const budget = mobile ? 6 * 1024 * 1024 : 16 * 1024 * 1024;
   // A separate small RAM budget keeps the recent, generated card inputs
   // reusable across setting changes. Never write them to disk, never put
-  // these quick bakes in the Studio's full-quality mesh cache.
+  // interim voxel data in the Studio's own mesh cache.
   const sourceBudget = (mobile ? 4 : 10) * 1024 * 1024;
   let sourceBytes = 0;
   let used = 0,
@@ -152,18 +165,37 @@ export function cards(app, getOptions) {
   }
   // Scope the catalog to single models while the native store builds its
   // results. Keep the original library, collections, seeds and cost() intact.
+  const market = marketplace(app, dialogs);
   const browse = new Proxy(app, {
     get(target, prop) {
+      if (prop === 'S') return market.index();
+      if (prop === 'feed') return market.feed;
       if (prop === 'sets') return undefined;
       if (prop === 'kits') return [];
       if (prop === 'library')
-        return (id) => (canConvert(app.S.by[id]) ? app.library(id) : Promise.resolve([]));
+        return (id) => (discoverable(app.S.by[id]) ? app.library(id) : Promise.resolve([]));
       return target[prop];
     },
   });
   // Roblox finishes travel with the cart recipe, never through the geometry generator.
+  const memo = generatedModels(app, app.work, mobile);
+  const voxels = convertedModels(mobile);
   hook('work', function (it, op, options) {
-    return original.work.call(this, op === 'make' ? sourceItem(it) : it, op, options);
+    // The native two-pass routine already accepts a null draft when it
+    // has a finished mesh. A matching orbitable card serves the same role.
+    if (
+      op === 'make' &&
+      options?.wide &&
+      options.prio === 10 &&
+      options.q?.quick &&
+      !options.q.file &&
+      app.cur?.it === it &&
+      !app.o?.onPick &&
+      !it.edited &&
+      (cache.get(cacheKey(it))?.preview || memo.hasFull(sourceItem(it)))
+    )
+      return { done: Promise.resolve(null), stop() {} };
+    return memo.work.call(this, op === 'make' ? sourceItem(it) : it, op, options);
   });
   hook('prepare', () => {});
   // The native cart also asks for a mesh thumbnail when a saved recipe has
@@ -175,7 +207,10 @@ export function cards(app, getOptions) {
   });
   for (const name of ['front', 'results'])
     hook(name, function (...args) {
-      return original[name].apply(browse, args);
+      const result = original[name].apply(browse, args);
+      market.enhance();
+      market.sync();
+      return result;
     });
   hook('near', function (card, x, y) {
     if (x == null) return original.near.call(app, card, x, y);
@@ -210,7 +245,7 @@ export function cards(app, getOptions) {
     const state = { card, canvas, pic, badge, visible: false, key: null, task: null };
     rows.set(card, state);
     for (const event of peekEvents) card.addEventListener(event, stopPeek);
-    pic.append(badge);
+    (card.querySelector('.gm-meta') || pic).append(badge);
     pic.dataset.mx = 'idle';
     observer.observe(pic);
     return state;
@@ -228,6 +263,7 @@ export function cards(app, getOptions) {
         s.canvas.width = s.canvas.height = 1;
       }
     for (const card of app.main.querySelectorAll('.card')) watch(card);
+    market.sync();
   }
   const observer = new IntersectionObserver(
     (entries) => {
@@ -235,7 +271,9 @@ export function cards(app, getOptions) {
         const row = rows.get(entry.target.closest('.card'));
         if (!row) continue;
         const visible =
-          entry.isIntersecting && entry.intersectionRect.width > 6 && entry.intersectionRect.height > 6;
+          entry.isIntersecting &&
+          entry.intersectionRect.width > 6 &&
+          entry.intersectionRect.height > 6;
         if (visible === row.visible) continue;
         row.visible = visible;
         if (visible) queue(row);
@@ -304,6 +342,9 @@ export function cards(app, getOptions) {
           decimal(longest) +
           ' studs ' +
           axis +
+          ' · ' +
+          frame.resolution +
+          ' cells across the longest edge' +
           (frame.limited ? ' · coarser preview at ' + frame.density + ' cells/m' : '');
         badge.setAttribute('aria-label', badge.title);
         badge.classList.toggle('mx-limited', frame.limited);
@@ -392,6 +433,22 @@ export function cards(app, getOptions) {
     if (waiting.get(task.key) === task) waiting.delete(task.key);
     if (running.get(task.key) === task) running.delete(task.key);
   }
+  // Share one offscreen viewer. Item handoff art is drawn from the full
+  // approved block result, never the live camera, R6 rig or a quick bake.
+  function snapshot(result, source) {
+    if (!renderer) {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = mobile ? 320 : 384;
+      renderer = blockViewer(
+        canvas,
+        () => {
+          renderer = null;
+        },
+        true
+      );
+    }
+    return renderer.thumbnail(result, source);
+  }
   async function run(slot, task) {
     try {
       const sample = task.rows.values().next().value,
@@ -409,32 +466,38 @@ export function cards(app, getOptions) {
       const name = cacheKey(it);
       const { source, buffers } = await input(it, task);
       if (task.dead || closed) throw stopped();
-      const result = await convert(slot, task, source, task.opts, buffers);
+      const proof =
+        discoverable(app.S.by[it.k]) && voxels.probe(app.same(sourceItem(it)), source, task.opts);
+      const result = proof?.result
+        ? { ...proof.result }
+        : await convert(slot, task, source, task.opts, proof ? [] : buffers);
       task.reject = null;
       if (task.dead || closed) throw stopped();
-      if (!renderer) {
-        const canvas = document.createElement('canvas');
-        canvas.width = mobile ? 240 : 320;
-        canvas.height = mobile ? 192 : 256;
-        renderer = blockViewer(
-          canvas,
-          () => {
-            renderer = null;
-          },
-          true
-        );
-      }
+      proof?.save?.(result);
       result.styles = painted(result.styles, it.p.robloxPaint);
-      const { canvas: snap, pixelsPerMeter } = renderer.thumbnail(result, source);
+      const { canvas: snap, pixelsPerMeter } = snapshot(result, source);
       const image = document.createElement('canvas');
       image.width = snap.width;
       image.height = snap.height;
       image.getContext('2d').drawImage(snap, 0, 0);
-      const { density, limited, bounds } = result;
+      const { density, limited, bounds, pitch, resolution, adaptive } = result;
+      const bitmapBytes = image.width * image.height * 4;
+      const meshBytes =
+        result.parts.byteLength +
+        result.grid.byteLength +
+        (result.indices?.byteLength || 0) +
+        result.styles.length * 80 +
+        1024;
+      // Never substitute a card for the selected model's authority to save.
+      const preview =
+        meshBytes + bitmapBytes <= budget / 2
+          ? { result, orientation: { az: source.az, el: source.el } }
+          : null;
       const entry = {
         image,
-        bytes: image.width * image.height * 4,
-        frame: { pixelsPerMeter, density, limited, bounds },
+        preview,
+        bytes: bitmapBytes + (preview ? meshBytes : 0),
+        frame: { pixelsPerMeter, density, limited, bounds, pitch, resolution, adaptive },
       };
       remember(name, entry);
       for (const row of task.rows) show(row, task.key, entry);
@@ -473,10 +536,20 @@ export function cards(app, getOptions) {
       }
     });
   }
+  let resumeTimer;
   function pause(paused) {
-    blocked = paused;
+    clearTimeout(resumeTimer);
+    blocked = true;
     if (!paused) {
-      schedule();
+      // Give the selected preview a chance to paint and stage its drag
+      // payload before scheduling unrelated cards in More like this.
+      resumeTimer = setTimeout(
+        () => {
+          blocked = false;
+          schedule();
+        },
+        app.page.startsWith('item-') ? 380 : 0
+      );
       return;
     }
     for (const task of [...running.values()]) {
@@ -492,8 +565,13 @@ export function cards(app, getOptions) {
   return {
     scan,
     pause,
+    snapshot,
+    voxels,
     placeholder(it) {
       return cache.get(cacheKey(it))?.image;
+    },
+    previewData(it) {
+      return cache.get(cacheKey(it))?.preview;
     },
     refresh(rebuild = true) {
       if (rebuild) for (const row of rows.values()) if (row.visible) queue(row);
@@ -503,6 +581,7 @@ export function cards(app, getOptions) {
       closed = true;
       document.removeEventListener('visibilitychange', visibility);
       observer.disconnect();
+      clearTimeout(resumeTimer);
       resize.disconnect();
       cancelAnimationFrame(layout);
       cancelAnimationFrame(scheduled);
@@ -512,6 +591,9 @@ export function cards(app, getOptions) {
       for (const e of cache.values()) destroy(e);
       cache.clear();
       sources.clear();
+      memo.dispose();
+      voxels.dispose();
+      market.dispose();
       Object.assign(app, original);
       for (const row of rows.values()) {
         const { card, canvas, badge, pic } = row;

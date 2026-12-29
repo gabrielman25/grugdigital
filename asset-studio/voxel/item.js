@@ -1,10 +1,12 @@
+import { studioDrag } from './handoff.js';
+import { exportInfo, SIZE_ERROR } from './collision.js';
 import { quickTools } from './quick.js';
 import { painted, sourceItem } from './paint.js';
 import { selected } from './capture.js';
 import { blockViewer } from './viewer.js';
 import { fileActions, access } from './entry.js';
 import { MAX_PARTS, WARN_PARTS } from './blocks.js';
-import { MAX_DENSITY, labelSize, worldSize, densityLabel } from './world.js';
+import { CHEST_WIDTH_M, MAX_DENSITY, labelSize, worldSize, densityLabel } from './world.js';
 import { filename } from './roblox.js';
 import { transfer, draft } from './cards.js';
 
@@ -90,6 +92,7 @@ export function mountItem(app, view, options) {
     worker,
     result,
     originalStyles,
+    pendingCache,
     source,
     token,
     model,
@@ -110,6 +113,9 @@ export function mountItem(app, view, options) {
     toggling = false,
     draftWorker,
     draftSeen,
+    cachedDraftShown = false,
+    firstPlan = true,
+    allowCachedDraft = false,
     defaultMotion = !options.keepPose;
   const matches = (v) =>
     !disposed && app.cur === cur && v === view && app.main.contains(view) && view.contains(stage);
@@ -185,7 +191,15 @@ export function mountItem(app, view, options) {
           const rect = canvas.getBoundingClientRect();
           const reserve = (px) => Math.max(0, Math.min(0.38, (px + 6) / rect.height));
           return [
-            reserve(meter.getBoundingClientRect().bottom - rect.top + (app.phone && app.main.querySelector('.own:not([hidden])') ? 0 : app.phone ? 32 : 40)),
+            reserve(
+              meter.getBoundingClientRect().bottom -
+                rect.top +
+                (app.phone && app.main.querySelector('.own:not([hidden])')
+                  ? 0
+                  : app.phone
+                    ? 32
+                    : 40)
+            ),
             reserve(rect.bottom - reference.getBoundingClientRect().top),
           ];
         });
@@ -198,11 +212,78 @@ export function mountItem(app, view, options) {
         referenceNote.textContent = 'Ben unavailable. Try again.';
       });
   }
+  // Only an approved, fully merged model may supply drag data. The key
+  // follows geometry revision, customization, export settings and license.
+  let stagedKey,
+    stageTicket = 0,
+    stageTimer;
+  function dragKey() {
+    if (!result || !worker || !tier || busy || failed || result.limited || !valid()) return null;
+    const cfg = options.get(),
+      info = exportInfo(result, cfg);
+    if (info.invalid || info.total > MAX_PARTS) return null;
+    return JSON.stringify([generation, token, tier, cfg.scale, cfg.collision]);
+  }
+  const drag = studioDrag(stage, download, (key) => key === dragKey() && key === stagedKey);
+  function invalidateDrag() {
+    clearTimeout(stageTimer);
+    stagedKey = null;
+    stageTicket++;
+    drag.clear();
+  }
+  function prepareDrag() {
+    const key = dragKey();
+    if (key === stagedKey) return;
+    invalidateDrag();
+    if (!key) return;
+    stagedKey = key;
+    const ticket = stageTicket;
+    const cfg = options.get(),
+      grant = tier;
+    stageTimer = setTimeout(async () => {
+      try {
+        const readme = await fileActions(app, valid, source).readme(grant);
+        if (ticket !== stageTicket || key !== dragKey() || (await adapter()) !== grant) return;
+        if (ticket !== stageTicket || key !== dragKey()) return;
+        worker.postMessage({
+          action: 'stage',
+          dragId: ticket,
+          revision: generation,
+          settings: { name: source.name, scale: cfg.scale, collision: cfg.collision, readme },
+          finish: cur.it.p.robloxPaint,
+        });
+      } catch {
+        // A staging failure must never remove the regular download path.
+        if (ticket === stageTicket) drag.clear();
+      }
+    }, 70);
+  }
+  function receiveDrag(data) {
+    if (data.dragId !== stageTicket || !data.file || !stagedKey || stagedKey !== dragKey()) return;
+    try {
+      const name = filename(
+        source.name,
+        result.resolution,
+        exportInfo(result, options.get()).total
+      );
+      const image = options.snapshot(result, source).canvas;
+      drag.ready(stagedKey, data.file, name, image);
+    } catch {
+      drag.clear();
+    }
+  }
   function controlsState() {
+    prepareDrag();
     syncReference();
     quick?.refresh(result, originalStyles, saving || busy || !result || !valid());
     const locked = tier === null && !busy && !failed;
-    const tooLarge = !!(result && !locked && !busy && (result.partCount > MAX_PARTS || result.limited));
+    const info = result && exportInfo(result, options.get());
+    const tooLarge = !!(
+      result &&
+      !locked &&
+      !busy &&
+      (info.invalid || info.total > MAX_PARTS || result.limited)
+    );
     download.hidden = (!failed && locked) || tooLarge;
     query('.mx-limit').hidden = !tooLarge;
     license.hidden = !locked;
@@ -212,7 +293,8 @@ export function mountItem(app, view, options) {
       !result ||
       !tier ||
       failed ||
-      result.partCount > MAX_PARTS ||
+      info.invalid ||
+      info.total > MAX_PARTS ||
       result.limited ||
       !valid()
     );
@@ -229,17 +311,26 @@ export function mountItem(app, view, options) {
     const warnings = [];
     if (result.limited)
       warnings.push(
-        'Grid limit. Preview at ' + densityLabel(result.density) + '. Choose fewer cells to download.'
+        'Grid limit. Preview at ' +
+          densityLabel(result.density) +
+          '. Choose fewer cells to download.'
       );
-    if (result.partCount > MAX_PARTS)
-      warnings.push(result.limited
-        ? 'Over 12,000 Parts.'
-        : 'Over 12,000 Parts. Choose a lower resolution to download.');
-    else if (!result.limited && result.partCount > WARN_PARTS)
+    if (info.invalid) warnings.push(SIZE_ERROR);
+    if (info.total > MAX_PARTS)
+      warnings.push(
+        result.limited
+          ? 'Over 12,000 Parts.'
+          : 'Over 12,000 Parts. Choose a lower resolution to download.'
+      );
+    else if (!result.limited && info.total > WARN_PARTS)
       warnings.push('Large model. Try fewer cells per meter for repeated props.');
-    if (cfg.collision && unit < 0.05) warnings.push('Collision may extend beyond thin blocks.');
-    if (locked && !cur.it.p.robloxPaint) warnings.push('Preview only. A license is needed for this selection.');
-    const headline = count(result.partCount) + (result.partCount === 1 ? ' Part' : ' Parts');
+    if (info.thin) warnings.push('Roblox simulates collision below 0.05 studs at 0.05 studs.');
+    if (locked && !cur.it.p.robloxPaint)
+      warnings.push('Preview only. A license is needed for this selection.');
+    const headline = count(info.total) + (info.total === 1 ? ' Part' : ' Parts');
+    const boxLabel = info.boxes.length
+      ? info.boxes.length + (info.boxes.length === 1 ? ' collision box' : ' collision boxes')
+      : 'Collision off';
     const detail = [
       count(result.count) + (result.count === 1 ? ' voxel' : ' voxels'),
       label,
@@ -257,17 +348,25 @@ export function mountItem(app, view, options) {
       ' cells · ' +
       label +
       ' · ' +
-      +unit.toFixed(4) +
-      ' studs per cell. Change Roblox settings';
-    meter.setAttribute('aria-label', headline + '. ' + detail + '. Change Roblox settings');
+      +unit.toFixed(5) +
+      ' studs per cell · ' +
+      result.colorCount +
+      ' colors · ' +
+      boxLabel +
+      (result.adaptive ? ' · Fine grid for small props' : '') +
+      '. Change Roblox settings';
+    meter.setAttribute('aria-label', headline + '. ' + detail + '. ' + meter.title);
     if (!saveTimer)
       note(
         warnings.join(' '),
-        result.limited || result.partCount > WARN_PARTS || (cfg.collision && unit < 0.05)
+        result.limited || info.total > WARN_PARTS || info.thin || info.invalid
       );
     stats.hidden = false;
-    const finer = result.resolution <= 4 && cfg.density < MAX_DENSITY && !result.limited;
-    const suggestion = finer ? Math.min(MAX_DENSITY, Math.ceil(10 / source.span)) : choice?.density;
+    const finer =
+      result.resolution <= 4 && cfg.density < MAX_DENSITY && !result.limited && !info.invalid;
+    const suggestion = finer
+      ? Math.min(MAX_DENSITY, Math.ceil(10 / Math.max(CHEST_WIDTH_M, source.span)))
+      : choice?.density;
     lower.hidden = !suggestion;
     if (suggestion) {
       lower.dataset.density = String(suggestion);
@@ -278,7 +377,11 @@ export function mountItem(app, view, options) {
     }
     stage.dataset.density = String(result.density);
     stage.dataset.limited = String(result.limited);
-    stage.dataset.parts = String(result.partCount);
+    stage.dataset.parts = String(info.total);
+    stage.dataset.visibleParts = String(result.partCount);
+    stage.dataset.colors = String(result.colorCount);
+    stage.dataset.unit = String(unit);
+    stage.dataset.colliders = String(info.boxes.length);
     stage.dataset.cells = String(result.resolution);
   }
   async function check() {
@@ -301,7 +404,7 @@ export function mountItem(app, view, options) {
       cur.m ||
       !cur.g?.root ||
       cur.g === draftSeen ||
-      !backdrop.hidden ||
+      cachedDraftShown ||
       draftWorker ||
       !view.dataset.shown
     )
@@ -319,6 +422,7 @@ export function mountItem(app, view, options) {
         if (data.result && options.get() === draftSettings) {
           try {
             updateImage(mesh, data.result);
+            backdrop.hidden = true;
             caption.querySelector('span').textContent = 'Finishing textures…';
           } catch {} // The full preview has its own visible retry path.
         }
@@ -347,7 +451,10 @@ export function mountItem(app, view, options) {
     bar.hidden = false;
   }
   function detach() {
+    invalidateDrag();
     stopDraft();
+    cachedDraftShown = false;
+    delete stage.dataset.interactive;
     clearTimeout(captureTimer);
     clearTimeout(compareTimer);
     clearTimeout(saveTimer);
@@ -356,7 +463,7 @@ export function mountItem(app, view, options) {
     worker = null;
     ++generation;
     ++checkId;
-    choice = result = originalStyles = source = token = null;
+    choice = result = originalStyles = source = token = pendingCache = null;
     tier = undefined;
     failed = saving = false;
     delete stage.dataset.parts;
@@ -370,6 +477,23 @@ export function mountItem(app, view, options) {
     canvas.hidden = true;
     stats.hidden = true;
     note();
+    // Orbit the actual generated card geometry while the native item's
+    // pose, materials and license are checked. Never unlock export here.
+    const draft =
+      allowCachedDraft && !cur.it.edited && !person ? options.previewData(cur.it) : null;
+    if (cachedDraftShown || draft) {
+      try {
+        if (!cachedDraftShown) updateImage(draft.orientation, { ...draft.result });
+        cachedDraftShown = true;
+        canvas.hidden = false;
+        backdrop.hidden = true;
+        caption.querySelector('span').textContent = 'Interactive preview · finishing model…';
+        controlsState();
+        return;
+      } catch {
+        cachedDraftShown = false;
+      }
+    }
     const cached = options.placeholder(cur.it);
     if (cached && !cur.it.edited) {
       backdrop.width = cached.width;
@@ -447,6 +571,25 @@ export function mountItem(app, view, options) {
     canvas.hidden = false;
     preview.setResult(blocks, orient);
     preview.update('parts', false, worldSize(blocks, options.get().scale).unit * blocks.resolution);
+    stage.dataset.interactive = blocks === result ? 'final' : 'draft';
+  }
+  const comparisonKey = () => options.get().collision + '/' + options.get().scale;
+  let lastComparison;
+  function scheduleComparison(job, revision) {
+    clearTimeout(compareTimer);
+    choice = null;
+    lastComparison = comparisonKey();
+    if (
+      !result ||
+      (!result.limited &&
+        exportInfo(result, options.get()).total <= WARN_PARTS &&
+        !exportInfo(result, options.get()).invalid)
+    )
+      return;
+    compareTimer = setTimeout(() => {
+      if (job === worker && valid() && revision === generation)
+        job.postMessage({ action: 'compare', revision, ...options.get() });
+    }, 180);
   }
   function build(fresh) {
     const job = worker;
@@ -463,9 +606,19 @@ export function mountItem(app, view, options) {
     delete stage.dataset.cells;
     loading('Building Roblox Parts…');
     options.prioritize(true);
+    pendingCache =
+      fresh && !person
+        ? options.voxels.probe(app.same(sourceItem(cur.it)), source, settings)
+        : null;
     job.postMessage(
-      { action: 'build', revision, ...settings, ...(fresh ? { source } : {}) },
-      fresh ? transfer(source) : []
+      {
+        action: 'build',
+        revision,
+        ...settings,
+        ...(fresh ? { source } : {}),
+        cached: pendingCache?.result,
+      },
+      fresh && !pendingCache?.save ? transfer(source) : []
     );
   }
   async function start() {
@@ -487,9 +640,12 @@ export function mountItem(app, view, options) {
       };
       job.onmessage = ({ data }) => {
         if (job !== worker || !valid() || data.revision !== generation) return;
+        if (data.dragId != null) return receiveDrag(data);
         if (data.error) return fail(data.error);
         if (data.stage) caption.querySelector('span').textContent = data.stage + '…';
         if ('alternative' in data) {
+          if (data.collision !== options.get().collision || data.scale !== options.get().scale)
+            return;
           choice = data.alternative;
           controlsState();
           return;
@@ -501,7 +657,10 @@ export function mountItem(app, view, options) {
         if (data.result) {
           const first = !result && !preview;
           result = data.result;
+          pendingCache?.save?.(result);
+          pendingCache = null;
           busy = false;
+          cachedDraftShown = allowCachedDraft = false;
           options.prioritize(false);
           try {
             originalStyles = result.styles;
@@ -514,10 +673,7 @@ export function mountItem(app, view, options) {
           caption.hidden = true;
           backdrop.hidden = true;
           controlsState();
-          compareTimer = setTimeout(() => {
-            if (job === worker && valid() && data.revision === generation)
-              job.postMessage({ action: 'compare', revision: generation, ...options.get() });
-          }, 180);
+          scheduleComparison(job, data.revision);
         }
       };
       build(true);
@@ -529,6 +685,8 @@ export function mountItem(app, view, options) {
   function plan(wait = 0, sampleMove = false) {
     if (!live()) return;
     detach();
+    allowCachedDraft = firstPlan;
+    firstPlan = false;
     if (!app.draw || view.querySelector('.flat')) {
       fail('This model needs a browser with WebGL 2.');
       return;
@@ -584,7 +742,23 @@ export function mountItem(app, view, options) {
     if (!ready() && !token) return;
     if (token && !valid()) plan(50);
   }
-  const observer = new MutationObserver(changed);
+  // The native generator announces its ready pose through data-done.
+  // Start capture promptly instead of waiting for the next 150 ms poll.
+  const observer = new MutationObserver((records) => {
+    if (
+      !person &&
+      !token &&
+      busy &&
+      ready() &&
+      records.some((r) => r.attributeName === 'data-done')
+    ) {
+      clearTimeout(captureTimer);
+      if (cur.motion?.to != null && cur.motion.clip) plan(50);
+      else start();
+      return;
+    }
+    changed();
+  });
   observer.observe(view, {
     attributes: true,
     subtree: true,
@@ -600,7 +774,8 @@ export function mountItem(app, view, options) {
   // the stock move if playback is paused. Give it the selected move before it
   // starts the new style, then capture and pause that new actor as usual.
   function beforeStyle(e) {
-    if (person && !toggling && e.target.closest('[data-style][aria-pressed=false]')) restoreMotion();
+    if (person && !toggling && e.target.closest('[data-style][aria-pressed=false]'))
+      restoreMotion();
   }
   view.addEventListener('click', beforeStyle, true);
   view.addEventListener('click', pose);
@@ -610,6 +785,7 @@ export function mountItem(app, view, options) {
   }
   app.main.addEventListener('input', onInput);
   const accessChanged = () => {
+    invalidateDrag();
     if (valid()) check();
   };
   window.addEventListener('storage', accessChanged);
@@ -631,7 +807,7 @@ export function mountItem(app, view, options) {
         return;
       await fileActions(app, valid, source).save(
         file,
-        filename(source.name, result.resolution, result.partCount)
+        filename(source.name, result.resolution, exportInfo(result, options.get()).total)
       );
       if (!valid() || revision !== generation) return;
       // A brief button confirmation avoids resizing the preview during an orbit.
@@ -655,7 +831,7 @@ export function mountItem(app, view, options) {
       !result ||
       result.limited ||
       saving ||
-      result.partCount > MAX_PARTS
+      exportInfo(result, options.get()).total > MAX_PARTS
     )
       return;
     clearTimeout(saveTimer);
@@ -669,6 +845,12 @@ export function mountItem(app, view, options) {
     try {
       saveTier = await check();
       if (!saveTier || !valid() || revision !== generation) return;
+      const cached = drag.get(dragKey());
+      if (cached && config === options.get()) {
+        sent = true;
+        await received(cached.file, revision);
+        return;
+      }
       const readme = await fileActions(app, valid, source).readme(saveTier);
       if (!valid() || revision !== generation || options.get() !== config) return;
       worker.postMessage({
@@ -700,6 +882,9 @@ export function mountItem(app, view, options) {
       }
       if (rebuild) build(false);
       else {
+        if (result && lastComparison !== comparisonKey()) {
+          scheduleComparison(worker, generation);
+        }
         if (result)
           preview?.update(
             'parts',
@@ -725,6 +910,7 @@ export function mountItem(app, view, options) {
       if (file) file.textContent = originalFile;
       if (tri) tri.textContent = originalLabel;
       controls.remove();
+      drag.dispose();
       stage.remove();
       view.classList.remove('mx-view');
       acts.classList.remove('mx-acts');

@@ -87,7 +87,7 @@
 }
 .mx-on .mx-view {
   isolation: isolate;
-  background: var(--c);
+  background: #e9ebee;
 }
 .mx-on .mx-view > .moves,
 .mx-on .mx-view > .faces,
@@ -110,7 +110,7 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(150deg, #ffffff0f, #ffffff26);
+  background: #e9ebee;
   cursor: default;
   touch-action: none;
 }
@@ -1019,3 +1019,34 @@
   .mx-on main.fit .item:has(.own:not([hidden])) .mx-reference span{display:none;}
 }
 .mx-on main.fit .own:has(.mx-quick) .tabs {min-height:44px;}
+
+/* A real checkout file is ready before this control becomes visible. */
+.mx-on .mx-stage .mx-drag {
+  position:absolute;z-index:5;bottom:14px;right:14px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:6px 9px 9px;gap:2px;border-radius:13px;border:1px solid var(--edge);
+  color:var(--text);background:var(--card);box-shadow:0 2px 8px #20242d1f;
+  cursor:grab;touch-action:manipulation;user-select:none;-webkit-user-drag:element;
+  font:680 13px/1.15 'Grug Studio Sans',sans-serif;letter-spacing:-.01em;
+  transform-origin:50% 85%;
+}
+.mx-on .mx-stage .mx-drag:hover{box-shadow:0 0 0 2px var(--lime),0 3px 9px #20242d26}
+.mx-on .mx-stage .mx-drag:active{cursor:grabbing}
+.mx-on .view .mx-stage .mx-drag canvas{
+  display:block;position:static;inset:auto;width:57px;height:57px;object-fit:contain;
+  pointer-events:none;border-radius:0;min-width:0;max-width:100%;transform:none;
+}
+.mx-on .mx-stage .mx-drag span {pointer-events:none;text-align:center}
+.mx-on .mx-stage .mx-drag small {display:block;color:var(--mut);font:550 11px/1.18 'Grug Studio Sans',sans-serif;margin-top:2px}
+.mx-on .mx-reference:has(~.mx-drag:not([hidden])){max-width:calc(100% - 166px)}
+@container (max-width:760px) or (max-height:660px) {
+  .mx-on .mx-stage .mx-drag {bottom:9px;right:9px;padding:4px 7px 6px;border-radius:10px;font-size:12px}
+  .mx-on .view .mx-stage .mx-drag canvas{width:44px;height:44px}
+  .mx-on .mx-reference:has(~.mx-drag:not([hidden])) span{display:none}
+}
+@container (max-width:530px) or (max-height:460px) {
+  .mx-on .mx-stage .mx-drag {flex-direction:row;gap:5px;padding:4px 7px}
+  .mx-on .view .mx-stage .mx-drag canvas{width:34px;height:34px}
+  .mx-on .mx-reference:has(~.mx-drag:not([hidden])){max-width:none}
+  .mx-on .view:has(.moves:not([hidden])) .mx-drag{bottom:58px}
+}

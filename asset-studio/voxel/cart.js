@@ -9,6 +9,7 @@ import {
   version,
 } from './collections.js';
 import { MODE, PLATE, SETTINGS, preference, remember } from './preferences.js';
+import { collisionLabel, collisionMode } from './collision.js';
 import { densityLabel } from './world.js';
 import { MAX_MODELS, MAX_EDGE } from './plate.js';
 
@@ -97,8 +98,11 @@ export function checkout(app, opts) {
     paint();
   }
   function validate(c) {
-    const normalized = opts.normalize(c.settings);
-    if (Object.entries(normalized).some(([k, v]) => c.settings[k] !== v))
+    const previous = { ...c.settings };
+    if (typeof previous.collision === 'boolean' || previous.collision == null)
+      previous.collision = collisionMode(previous.collision);
+    const normalized = opts.normalize(previous);
+    if (Object.entries(normalized).some(([k, v]) => previous[k] !== v))
       throw Error('These settings are not supported in this version. The active cart is unchanged.');
     return { plate: plateOptions(c.plate), settings: normalized };
   }
@@ -145,7 +149,7 @@ export function checkout(app, opts) {
       ' · ' +
       cfg.scale +
       '% · ' +
-      (cfg.limit ? cfg.limit + ' colors' : 'Exact colors');
+      (cfg.limit ? cfg.limit + ' colors' : 'Exact colors') + ' · ' + collisionLabel(cfg.collision);
     const start = q('.mc-download'),
       info = q('.mc-info'),
       action = q('.mc-scope'),
