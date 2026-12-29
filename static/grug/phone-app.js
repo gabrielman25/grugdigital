@@ -11,9 +11,12 @@
       left behind is really gone (its 3D, timers and workers are stopped). Other sites open in a new tab. A phone
       without full screen opens pages the usual way, with a soft fade (@view-transition in the CSS).
    3. THE LOOK. The page's own top bar becomes an app bar (Back, the name), and pages that scroll get the tabs at the
-      bottom. A maker's page has no tabs: Back is in its bar. TABS lists the pages with tabs, NAMES the short names.
+      bottom: Home, Swipe, Ask Megan, Packs, Menu (tabBar). A maker's page has no tabs: Back is in its bar. TABS lists the pages with tabs, NAMES the short names.
 
-   4. THE INSTALL BAR, at the very bottom of every page (the owner's call), under the tabs, until the site is installed. It
+   4. ASK MEGAN (phone-ask.js, loaded when first wanted) opens over the page. A finger moves from tab to tab (swipeStart, swipeMove, swipeEnd; the
+      page listens, see "from tab to tab with a finger"): the next page comes along with it, and the tabs stand still meanwhile (#pa-dock).
+
+   5. THE INSTALL BAR, at the very bottom of every page (the owner's call), under the tabs, until the site is installed. It
       belongs to the window that stays, so it holds still while pages slide. Under it is a safe zone (--pa-zone) in the bar's own colour:
       Android writes its "to exit full screen" message over the bottom edge for a few seconds, and would cover the bar. It opens the browser's own install dialog
       (static/grug/app.webmanifest; no service worker, Chrome doesn't need one, so nothing old is ever served). Chrome
@@ -21,12 +24,16 @@
       add it by hand. Games fill the screen and have no bar. The Avatar Maker and the skin converter are apps of their own
       (OWN): they open outside the frame, with their own manifests and no bar.
 
-   5. HAPTICS (the owner's call): the phone answers a finger with a very short vibration. FEEL has the few feels, kind() picks one
+      Its other button is EXIT: full screen ends and the box stays away for that visit (sessionStorage pa.left), so nobody is
+      trapped; the same button then says Full screen. Leaving with the phone's own gesture still brings the box back.
+
+   6. HAPTICS (the owner's call): the phone answers a finger with a very short vibration. FEEL has the few feels, kind() picks one
       for whatever is touched, so a page needs no code. data-haptic="roll" (or any other name) on an element picks its feel,
       data-haptic="off" keeps it still, and a script may call GrugPhone.feel('edge'). Android only: iPhone has none for websites.
       At the end of the menu people pick Off, Light, Medium or Strong; Strong is the default.
 
-   window.GrugPhone: go(url), back(), full(), feel(name) */
+   A page with steps of its own (the store) sets window.GRUG_STEP(url, y): Back and links inside it stay in the page.
+   window.GrugPhone: go(url), back(), full(), feel(name), ask(text) */
 (function () {
   if (window.GrugPhone) return;
   var W = window, D = document, H = D.documentElement, framed = W.top !== W, path = location.pathname;
@@ -35,6 +42,10 @@
   var raf = W.requestAnimationFrame.bind(W);
 
   var ICON = {   // the brand kit's own icons
+    arrow_right_from_bracket: 'M4 1a1 1 0 0 1 0 2H3v10h1a1 1 0 1 1 0 2H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z M9.293 3.293a1 1 0 0 1 1.414 0l4 4a1 1 0 0 1 0 1.414l-4 4a1 1 0 1 1-1.414-1.414L11.586 9H6a1 1 0 0 1 0-2h5.586L9.293 4.707a1 1 0 0 1 0-1.414',
+    arrow_up: 'M8 1a1 1 0 0 1 .707.293l6 6a1 1 0 1 1-1.414 1.414L9 4.414V14a1 1 0 0 1-2 0V4.414L2.707 8.707a1 1 0 1 1-1.414-1.414l6-6 .073-.066A1 1 0 0 1 8 1',
+    dice: 'M13.5 5A1.5 1.5 0 0 1 15 6.5v7a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 5 13.5V12h4.5A2.5 2.5 0 0 0 12 9.5V5z M9.5 1A1.5 1.5 0 0 1 11 2.5v7A1.5 1.5 0 0 1 9.5 11h-7A1.5 1.5 0 0 1 1 9.5v-7A1.5 1.5 0 0 1 2.5 1zM3 8a1 1 0 1 0 0 2 1 1 0 0 0 0-2m3-3a1 1 0 1 0 0 2 1 1 0 0 0 0-2m3-3a1 1 0 1 0 0 2 1 1 0 0 0 0-2',
+    magnifying_glass: 'M6.5 1a5.5 5.5 0 0 1 4.437 8.749l3.556 2.846a1.351 1.351 0 1 1-1.898 1.898l-2.846-3.556A5.5 5.5 0 1 1 6.5 1m0 2a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7',
     house: 'M7.316 1.14a1 1 0 0 1 1.368 0l6.394 5.995a.5.5 0 0 1-.342.865H13v7h-3v-3a2 2 0 0 0-4 0v3H3V8H1.264a.5.5 0 0 1-.341-.865z',
     magic_wand: 'M11.647 6.354 3 15l-2-2 8.646-8.646zM13.269 10.308 15 11l-1.731.691L12.5 14l-.77-2.309L10 11l1.73-.692L12.5 8zM4 5h1v1H4v1H3V6H2V5h1V4h1zM15 3l-2.646 2.646-2-2L13 1zM7 2h1v1H7v1H6V3H5V2h1V1h1z',
     heart: 'M11.623 2A3.377 3.377 0 0 1 15 5.377v.258c0 .88-.32 1.73-.9 2.392L8 15 1.9 8.027A3.63 3.63 0 0 1 1 5.635v-.258a3.377 3.377 0 0 1 6.014-2.11L8 4.5l.986-1.232A3.38 3.38 0 0 1 11.623 2',
@@ -50,7 +61,7 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var OWN = /^\/(avatar-maker|roblox-to-minecraft\/convert)\//;               // apps with their own manifest
   var BARE = /^\/(arcade\/.|living-wallpaper\/play\/|sketch\/)/;             // full-screen games: no install bar
-  function store(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  function store(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
 
   /* ---------- haptics ---------- */
   // milliseconds: on, off, on… A browser has no strength setting, only time: a motor needs about 50 to reach full speed, so a longer
@@ -84,19 +95,39 @@
   }
   function again() { if (refused) { var n = refused; refused = ''; feel(n); refused = ''; } }
 
+  /* ---------- the tabs: Home, Swipe, Megan's chat box, Packs, Menu. A page draws them; the window that stays draws the same ones while pages move ---------- */
+  var ORDER = ['home', 'swipe', 'ask', 'packs', 'menu'], URLS = { home: '/', swipe: '/roblox-classic-clothing/', packs: '/packs/' };
+  var FONT = "'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif";
+  function tabBar(here) {
+    return '<style>:host{all:initial}*{box-sizing:border-box}a,button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}' +
+      '.tabs{position:fixed;z-index:2147483000;left:0;right:0;bottom:var(--pa-low,0px);display:flex;align-items:center;height:calc(var(--pa-tab) + var(--pa-safe,0px));padding:0 .2rem var(--pa-safe,0px);background:var(--g-surface,#fff);color:var(--g-muted,#5F5B55);box-shadow:0 -6px 20px rgba(31,26,23,.07);font:750 .72rem/1 ' + FONT + ';letter-spacing:-.01em;-webkit-user-select:none;user-select:none}' +
+      '.tabs>*{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;height:var(--pa-tab);transition:color .2s}' +
+      '.tabs i{display:grid;place-items:center;width:3.1rem;height:1.95rem;border-radius:1rem;transition:background-color .25s,transform .2s cubic-bezier(.3,1.6,.5,1)}svg{width:1.35rem;height:1.35rem;display:block}' +
+      '.tabs .on{color:var(--g-text,#1F1A17)}.tabs .on i{background:#9BE338;color:#1F1A17}.tabs>*:active i{transform:scale(.88)}:focus-visible{outline:3px solid var(--g-text,#1F1A17);outline-offset:-3px;border-radius:.8rem}' +
+      '.tabs .ask{flex:0 0 8.1rem;height:2.9rem;flex-direction:row;justify-content:flex-start;gap:.45rem;padding:0 .4rem;margin:0 .15rem;border-radius:2rem;background:var(--g-surface-3,#E9E9E5);color:var(--g-text,#1F1A17);font-size:.88rem;font-weight:800;letter-spacing:-.03em;white-space:nowrap;transition:background-color .25s,transform .2s cubic-bezier(.3,1.6,.5,1)}' +
+      '.tabs .ask img{width:2.15rem;height:2.15rem;border-radius:50%;background:#D8C6A2;object-fit:cover}.tabs .ask.on{background:#9BE338;color:#1F1A17}.tabs .ask:active{transform:scale(.95)}' +
+      '@media (max-width:370px){.tabs .ask{flex-basis:7.1rem;font-size:.8rem;gap:.35rem}}@media (prefers-reduced-motion:reduce){*{transition:none!important}}</style><nav class="tabs" aria-label="App">' +
+      [['Home', 'home', 'house'], ['Swipe', 'swipe', 'heart'], ['Ask Megan', 'ask'], ['Packs', 'packs', 'box'], ['Menu', 'menu', 'grid_fine']].map(function (t) {
+        var at = ' data-t="' + t[1] + '" class="' + (t[1] === 'ask' ? 'ask' : '') + (t[1] === here ? ' on" aria-current="page"' : '"');
+        return URLS[t[1]] ? '<a href="' + URLS[t[1]] + '"' + at + '><i>' + icon(t[2]) + '</i>' + t[0] + '</a>' : '<button type="button" aria-haspopup="dialog"' + at + '>' + (t[2] ? '<i>' + icon(t[2]) + '</i>' : '<img src="/static/grug/tools/megan-head-128.webp" alt="" width="34" height="34">') + t[0] + '</button>';
+      }).join('') + '</nav>';
+  }
+  function light(r, k) { [].forEach.call(r.querySelectorAll('.tabs>*'), function (a) { a.classList.toggle('on', a.dataset.t === k); }); }
+
   /* ---------- the window that stays: the box, full screen, the frames ---------- */
   function Shell() {
-    var ask = H.requestFullscreen || H.webkitRequestFullscreen;
-    var can = !!ask && !!(D.fullscreenEnabled || D.webkitFullscreenEnabled) && store('pa.nofs') !== '1';
+    var wide = H.requestFullscreen || H.webkitRequestFullscreen;
+    var can = !!wide && !!(D.fullscreenEnabled || D.webkitFullscreenEnabled) && store('pa.nofs') !== '1';
     var installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches ||
       (matchMedia('(display-mode: fullscreen)').matches && !D.fullscreenElement);
+    var left = store('pa.left') === '1';   // full screen was left with the Exit button: the box stays away for this visit
     var idx = 0, on = false, view = null, seq = 0, gate = null, timer = 0, picking = 0, warm = { gl: [], work: [], audio: [] };
     var BLOCK = ['resize', 'scroll', 'keydown', 'keyup', 'pointerdown', 'pointermove', 'pointerup', 'mousemove', 'touchstart', 'touchmove', 'touchend', 'wheel', 'click', 'message', 'hashchange', 'storage', 'blur', 'focus', 'visibilitychange', 'beforeunload', 'error', 'unhandledrejection'];
 
     function full() { return installed || !!(D.fullscreenElement || D.webkitFullscreenElement); }
 
     // what the first page starts is noted, so it can be stopped when that page is left
-    if (can && !installed) {
+    if (!OWN.test(path)) {
       try {
         var get = HTMLCanvasElement.prototype.getContext;
         HTMLCanvasElement.prototype.getContext = function (t) { var c = get.apply(this, arguments); if (c && /webgl/.test(t) && warm.gl.indexOf(c) < 0) warm.gl.push(c); return c; };
@@ -141,15 +172,18 @@
     function hush(v) {
       if (D.body) D.body.inert = v;
       if (view) view.box.inert = v;
-      if (strip) strip.inert = v;
+      [strip, dock, chat && chat.host].forEach(function (n) { if (n) n.inert = v; });
       if (v && gate && gate.showPopover) try { gate.popover = 'manual'; gate.style.cssText = 'margin:0;border:0;padding:0;width:100%;height:100%'; gate.showPopover(); } catch (e) {}
     }
     function enter() {
-      var p, left = function () { can = false; store('pa.nofs', '1'); unbox(); };   // it said no: never lock anyone out
-      try { p = ask.call(H, { navigationUI: 'hide' }); } catch (e) { return left(); }
-      if (p && p.then) p.then(unbox, left);
-      setTimeout(function () { if (gate && !full()) left(); }, 1800);
+      var p, no = function () { can = false; store('pa.nofs', '1'); unbox(); paint(); };   // it said no: never lock anyone out
+      try { p = wide.call(H, { navigationUI: 'hide' }); } catch (e) { return no(); }
+      left = false; store('pa.left', null);
+      if (p && p.then) p.then(unbox, no);
+      setTimeout(function () { if (gate && !full()) no(); }, 1800);
     }
+    // the Exit button: the browser comes back and the box doesn't, until Full screen is pressed or the next visit
+    function exit() { left = true; store('pa.left', '1'); try { (D.exitFullscreen || D.webkitExitFullscreen).call(D); } catch (e) {} }
     function typing() {
       try {
         for (var a = D.activeElement; a;) {
@@ -163,11 +197,11 @@
     function check() {
       clearTimeout(timer);
       if (full() || !can) return full() && unbox();
-      if (gate) return;
+      if (gate || left) return;
       if (D.hidden || typing() || picking > Date.now() || (strip && strip.busy())) { timer = setTimeout(check, 700); return; }
       box();
     }
-    function changed() { clearTimeout(timer); if (full()) unbox(); else timer = setTimeout(check, 900); }
+    function changed() { clearTimeout(timer); paint(); if (full()) unbox(); else timer = setTimeout(check, 900); }
     D.addEventListener('fullscreenchange', changed); D.addEventListener('webkitfullscreenchange', changed);
 
     // a file picker is another screen: it can end full screen for a moment
@@ -182,7 +216,7 @@
     }
 
     /* pages in the frame */
-    var quiet = false, active = function () { return !quiet && can && !installed && (on || full()); };
+    var quiet = false, active = function () { return !quiet && (on || full() || left && can); };
     function sameSite(u) { return u.origin === location.origin; }
     function follow(u, w, replace) {   // true: this window takes it from here
       if (!/^https?:$/.test(u.protocol)) return false;
@@ -227,67 +261,179 @@
     function go(url, o) {
       o = o || {};
       var u = new URL(url, location.href);
+      if (step(u)) { mind(); if (o.replace) history.replaceState({ pa: idx }, '', u.href); else history.pushState({ pa: ++idx }, '', u.href); cur().GRUG_STEP(u.href); return; }
       if (!active()) { if (o.replace) location.replace(u.href); else location.href = u.href; return; }
-      try { history.replaceState(Object.assign({}, history.state, { pa: idx, y: (view ? view.win() : W).scrollY }), ''); } catch (e) {}
+      mind();
       if (o.replace) history.replaceState({ pa: idx }, '', u.href);
       else history.pushState({ pa: ++idx }, '', u.href);
       show(u.href, o.how || 'push');
     }
+    function mind() { try { history.replaceState(Object.assign({}, history.state, { pa: idx, y: cur().scrollY }), ''); } catch (e) {} }
+    // the page on show has steps of its own (GRUG_STEP: the store's tools) and this is one of them: it draws it, no new frame
+    function step(u) { try { return !!cur().GRUG_STEP && u.pathname === cur().location.pathname; } catch (e) { return false; } }
+    function cur() { return view ? view.win() : W; }
+    function page() { try { return cur().__paPage || {}; } catch (e) { return {}; } }
     W.addEventListener('popstate', function (e) {
+      var s = e.state || {}, n = s.pa || 0, how = n < idx ? 'back' : 'push';
+      if (step(location)) { idx = n; e.stopImmediatePropagation(); if (asking) hush2('back'); return cur().GRUG_STEP(location.href, s.y || 0); }
       if (!on) return;
       e.stopImmediatePropagation();
-      var s = e.state || {}, n = s.pa || 0, how = n < idx ? 'back' : 'push';
       idx = n; show(location.href, how, s.y);
     });
 
-    function show(url, how, y) {
-      var my = ++seq, old = view, box = D.createElement('div'), f = D.createElement('iframe'), done = false;
+    // a page in its frame. done(): it is drawn and can be shown
+    function mount(url, y, done) {
+      var box = D.createElement('div'), f = D.createElement('iframe'), me = { box: box, f: f, win: function () { return f.contentWindow; } };
       box.className = 'pa-view'; f.id = 'pa-frame'; f.title = 'Grug Digital';
       f.setAttribute('allow', 'fullscreen; autoplay; clipboard-read; clipboard-write; camera; microphone; gamepad; accelerometer; gyroscope; screen-wake-lock; web-share');
-      f.setAttribute('allowfullscreen', '');
-      box.appendChild(f); box.style.visibility = 'hidden';
-      var me = { box: box, f: f, win: function () { return f.contentWindow; }, y: y };
-      if (old) old.f.id = 'pa-old';
-      if (!on) { on = true; setTimeout(leave, 0); }
-      view = me; f.src = url; H.appendChild(box);
-      function fit() {   // a page made for a fixed width (the 90s pages) is shown whole
+      f.setAttribute('allowfullscreen', ''); box.appendChild(f);
+      me.fit = function () {   // a page made for a fixed width (the 90s pages) is shown whole
         var m, n = 0;
         try { m = f.contentDocument.querySelector('meta[name=viewport]'); n = m && +(/width\s*=\s*(\d+)/.exec(m.content) || [])[1]; } catch (e) {}
         var s = n > innerWidth ? innerWidth / n : 1;
         f.style.width = 100 / s + '%'; f.style.height = 100 / s + '%'; f.style.transform = s < 1 ? 'scale(' + s + ')' : '';
-      }
-      me.fit = fit;
+      };
       me.ready = function () {
-        if (done || my !== seq) return; done = true;
-        adopt(f.contentWindow); if (strip) strip.close(); try { bottom(f.contentWindow.location.pathname); } catch (e) {} fit(); sync(f.contentWindow);
+        if (me.done || me.dead) return; me.done = true;
+        adopt(f.contentWindow); me.fit(); if (view === me) settle(me);
         if (y) { var t0 = Date.now(), again = function () { try { var w = f.contentWindow; if (Math.abs(w.scrollY - y) > 2) w.scrollTo(0, y); if (w.scrollY < y - 2 && Date.now() - t0 < 2500) setTimeout(again, 120); } catch (e) {} }; again(); }
+        done(me);
+      };
+      f.addEventListener('load', function () {
+        try { if (f.contentWindow.location.href === 'about:blank') return; } catch (e) {}
+        me.ready(); if (!me.dead) { adopt(f.contentWindow); me.fit(); sync(f.contentWindow); }
+      });
+      f.src = url; H.appendChild(box); setTimeout(me.ready, 1600);
+      return me;
+    }
+    function settle(me) { if (strip) strip.close(); try { bottom(me.win().location.pathname); } catch (e) {} sync(me.win()); if (gate) me.box.inert = true; }
+    function begin() { if (!on) { on = true; setTimeout(leave, 0); } }
+    function tidy(me) {   // only the page on show is left
+      me.box.style.zIndex = '';
+      [].forEach.call(D.querySelectorAll('.pa-view'), function (b) { if (b !== me.box && (!view || b !== view.box)) b.remove(); });
+      if (D.body) D.body.style.display = 'none';
+      try { if (!asking) me.win().focus(); } catch (e) {}
+    }
+    var EASE = 'cubic-bezier(.22,.8,.26,1)';
+    function show(url, how, y) {
+      var old = view, ask = asking; if (old) { old.dead = !old.done; old.f.id = 'pa-old'; }
+      begin();
+      var me = mount(url, y, function () {
+        var box = me.box, end = function () { tidy(me); }, a; if (view !== me) return;
         box.style.visibility = '';
-        if (gate) box.inert = true;
-        var end = function () {
-          box.style.zIndex = '';
-          [].forEach.call(D.querySelectorAll('.pa-view'), function (b) { if (b !== box && (!view || b !== view.box)) b.remove(); });
-          if (D.body) D.body.style.display = 'none';
-          try { f.contentWindow.focus(); } catch (e) {}
-        };
+        if (ask && asking) { end(); return hush2(how); }   // Megan's chat slides away over the new page
         if (!box.animate || calm.matches) return end();
-        var ease = { duration: 300, easing: 'cubic-bezier(.22,.8,.26,1)', fill: 'both' }, a;
+        var ease = { duration: 300, easing: EASE, fill: 'both' };
         if (how === 'back') {
           if (old) { old.box.style.zIndex = 2; old.box.animate([{ transform: 'none' }, { transform: 'translate3d(100%,0,0)' }], ease); }
           a = box.animate([{ transform: 'translate3d(-24%,0,0)' }, { transform: 'none' }], ease);
-        } else if (how === 'tab') {
-          box.style.zIndex = 2; a = box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out', fill: 'both' });
         } else {
           box.style.zIndex = 2;
           if (old) old.box.animate([{ transform: 'none' }, { transform: 'translate3d(-24%,0,0)' }], ease);
           a = box.animate([{ transform: 'translate3d(100%,0,0)' }, { transform: 'none' }], ease);
         }
         a.onfinish = function () { a.cancel(); end(); };
-      };
-      f.addEventListener('load', function () {
-        try { if (f.contentWindow.location.href === 'about:blank') return; } catch (e) {}
-        if (view === me) { me.ready(); adopt(f.contentWindow); fit(); sync(f.contentWindow); }
       });
-      setTimeout(me.ready, 1600);
+      me.box.style.visibility = 'hidden'; view = me;
+    }
+
+    /* Megan's chat (phone-ask.js, loaded when it is first wanted), and the tabs that stand still while things move */
+    var chat = null, dock = null, asking = false, watch = null, busy = false, drag = null;
+    function chatbox() {
+      if (chat) return chat;
+      chat = { host: D.createElement('div'), waiting: [] }; chat.host.id = 'pa-ask'; chat.host.hidden = true; H.appendChild(chat.host);
+      var s = D.createElement('script'); s.src = '/static/grug/phone-ask.js?v=b38e3ad5a0';
+      s.onload = function () {
+        chat.box = W.GrugPhoneAsk({ host: chat.host, icon: icon, esc: esc, font: FONT, feel: feel, later: setTimeout, calm: calm, raf: raf, go: function (u) { go(u); }, load: function (u) { return cur().fetch(u).then(function (r) { return r.json(); }); },
+          menu: function (f) { var w = cur(); if (w.GRUG_MENU) f(w.GRUG_MENU.sections); else page().menu.need(function () { f(w.GRUG_MENU.sections); }); },
+          typing: function (v) { H.classList.toggle('pa-typing', v); }, hide: function () { hush2('back'); } });
+        chat.waiting.forEach(function (f) { f(); }); chat.waiting = [];
+      };
+      D.head.appendChild(s); return chat;
+    }
+    function bar2(v, k) {   // the tabs that stay: over everything while the chat is open or a page follows the finger
+      if (!dock) { if (!v) return; dock = D.createElement('div'); dock.id = 'pa-dock'; dock.attachShadow({ mode: 'open' }).innerHTML = tabBar(k); H.appendChild(dock);
+        dock.shadowRoot.addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b) { e.preventDefault(); e.stopPropagation(); tab(b.dataset.t); } }); }
+      dock.hidden = !v; if (k !== undefined) light(dock.shadowRoot, k);
+    }
+    function key() { return asking ? 'ask' : page().menu && page().menu.up() ? 'menu' : page().root || ''; }
+    function opened() {
+      asking = true; bar2(true, 'ask'); H.classList.add('pa-asking');
+      if (W.CloseWatcher) try { watch = new CloseWatcher(); watch.onclose = function () { watch = null; hush2('back'); }; } catch (e) {}   // the phone's own Back closes it
+    }
+    function ask(text) {
+      if (busy) return; chatbox();
+      if (text) { var say = function () { chat.box.send(text); }; if (chat.box) say(); else chat.waiting.push(say); }
+      if (asking) return;
+      var from = ORDER.indexOf(key()) > 2 ? -1 : 1, h = chat.host; h.hidden = false; opened();
+      if (h.animate && !calm.matches) h.animate([{ transform: 'translate3d(' + from * 30 + '%,0,0)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: EASE });
+    }
+    function gone() { asking = false; if (watch) { try { watch.destroy(); } catch (e) {} watch = null; } if (chat) { chat.host.hidden = true; chat.host.style.cssText = ''; } H.classList.remove('pa-asking', 'pa-typing'); }
+    function hush2(how) {   // the chat goes away, to the side the next thing doesn't come from
+      if (!asking) return; var h = chat.host, end = function () { gone(); bar2(false); }, a;
+      light(dock.shadowRoot, page().root || ''); try { D.activeElement && D.activeElement.blur(); } catch (e) {}
+      if (!h.animate || calm.matches) return end();
+      a = h.animate([{ transform: 'none' }, { transform: 'translate3d(' + (how === 'push' ? -100 : 100) + '%,0,0)' }], { duration: 260, easing: EASE, fill: 'both' }); a.onfinish = function () { a.cancel(); end(); };
+    }
+    // a tab is pressed, on the page's bar or on the one that stays
+    function tab(k) {
+      if (busy) return; var f = key(), p = page();
+      if (k === 'ask') return asking ? hush2('back') : (p.menu && p.menu.up() && p.menu.close(), ask());
+      if (k === 'menu') { if (asking) hush2('push'); if (p.menu) p.menu.up() ? p.menu.close() : p.menu.open(); return; }
+      var how = ORDER.indexOf(k) < ORDER.indexOf(f) ? 'back' : 'push';
+      if (p.path === URLS[k]) { if (asking) return hush2(how); if (f === 'menu') return p.menu.close(); return cur().scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); }
+      if (f === 'menu') p.menu.close();
+      if (dock) light(dock.shadowRoot, k);
+      go(URLS[k], { how: how });
+    }
+
+    /* a finger moves from tab to tab: the next one comes along with it. dir 1 is the tab to the right */
+    var SKIN = { home: 'Grug Digital', swipe: 'Roblox wearables', packs: 'Packs' };
+    function swipeStart(dir) {
+      if (busy || drag || gate || (strip && strip.busy())) return false;
+      var f = key(), at = ORDER.indexOf(f), to = ORDER[at + dir]; if (at < 0 || !to) return false;
+      var p = page(), d = { dir: dir, from: f, to: to, w: innerWidth, x: 0 };
+      if (to === 'ask') { d.into = chatbox().host; d.into.hidden = false; }
+      else if (to === 'menu') { d.into = p.menu && p.menu.open(true); if (!d.into) return false; }
+      else if (f !== p.root && p.root === to) { d.out = f === 'ask' ? chat.host : p.menu.el(); d.bare = true; }   // it is still there, underneath
+      else {
+        d.view = mount(URLS[to], 0, function (me) { me.f.style.opacity = ''; if (me.cover) { var c = me.cover; me.cover = null; if (c.animate && !calm.matches) c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'both' }).onfinish = function () { c.remove(); }; else c.remove(); } if (me.landed) me.landed(); });
+        var c = d.view.cover = D.createElement('div'); c.className = 'pa-cover'; c.innerHTML = '<b>' + SKIN[to] + '</b><i></i><i></i><i></i><i></i><i></i><i></i>'; d.view.box.appendChild(c);
+        d.into = d.view.box; d.into.classList.add('pa-moving'); d.out = f === 'ask' ? null : view && view.box;
+      }
+      bar2(true, f); drag = d; swipeMove(0); return true;
+    }
+    function place(d, x) {
+      if (d.into) d.into.style.transform = 'translate3d(' + d.dir * (d.w - x) + 'px,0,0)';
+      if (d.out) d.out.style.transform = 'translate3d(' + -d.dir * x * (d.bare ? 1 : .24) + 'px,0,0)';
+    }
+    function swipeMove(dx) {
+      var d = drag; if (!d) return; d.x = Math.max(0, Math.min(d.w, -dx * d.dir)); place(d, d.x);
+      var far = d.x > d.w * .34; if (far !== !!d.far) { d.far = far; light(dock.shadowRoot, far ? d.to : d.from); if (far) feel('edge'); }
+    }
+    function swipeEnd(v) {   // v: how fast, in pixels a millisecond, towards the next tab
+      var d = drag; if (!d) return; drag = null; busy = true;
+      var yes = v < -.25 ? false : d.far || v > .45 && d.x > 20, to = yes ? d.w : 0, from = d.x, t0 = performance.now(), ms = calm.matches ? 0 : Math.max(110, 260 * Math.abs(to - from) / d.w);
+      light(dock.shadowRoot, yes ? d.to : d.from); if (yes && !d.far) feel('edge');
+      (function step() {
+        var n = ms ? Math.min(1, (performance.now() - t0) / ms) : 1; place(d, from + (to - from) * (1 - Math.pow(1 - n, 3)));
+        if (n < 1) return raf(step); swipeDone(d, yes);
+      })();
+    }
+    function swipeDone(d, yes) {
+      var p = page(), clean = function () { [d.into, d.out].forEach(function (e) { if (e) e.style.transform = ''; }); busy = false; };
+      if (d.view) {
+        if (!yes) { d.view.dead = true; clean(); d.view.box.remove(); return bar2(asking, d.from); }
+        mind();
+        history.pushState({ pa: ++idx }, '', URLS[d.to]);
+        if (view) view.f.id = 'pa-old'; view = d.view; begin(); if (asking) gone();
+        view.landed = function () { settle(view); tidy(view); bar2(false); }; clean(); view.box.classList.remove('pa-moving');
+        [].forEach.call(D.querySelectorAll('.pa-view'), function (b) { if (b !== view.box) b.remove(); }); if (D.body) D.body.style.display = 'none';
+        if (view.done) view.landed(); return;
+      }
+      if (d.bare) { if (yes) { if (d.from === 'ask') gone(); else p.menu.close(); } clean(); return bar2(!yes && d.from === 'ask', d.from); }
+      if (d.to === 'ask') { if (yes) opened(); else chat.host.hidden = true; clean(); return bar2(yes, yes ? 'ask' : d.from); }
+      if (yes) p.menu.landed(); else p.menu.close(); clean(); bar2(false);
     }
     // the first page is left for good: it saves what it saves when a page closes, then everything it runs is stopped
     function leave() {
@@ -304,13 +450,14 @@
         D.querySelectorAll('video,audio').forEach(function (m) { try { m.pause(); } catch (e) {} });
         if (D.body) { D.body.replaceChildren(); D.body.style.display = 'none'; }
         var v = D.querySelector('meta[name=viewport]'); if (v) v.content = 'width=device-width,initial-scale=1';
-        H.className = 'pa pa-shell' + (strip && !strip.hidden ? ' pa-strip' : '') + (can && !installed ? ' pa-full' : ''); H.removeAttribute('style'); dispatchFit();
+        H.className = 'pa pa-shell' + (strip && !strip.hidden ? ' pa-strip' : '') + (asking ? ' pa-asking' : ''); paint(); H.removeAttribute('style'); dispatchFit();
       }, 1950);
     }
     var keep = {}, stop = {}, realTimeout = W.setTimeout;
     var setTimeout = function (f, ms) { var id = realTimeout.call(W, function () { delete keep[id]; f(); }, ms || 0); keep[id] = 1; return id; };
     var clearTimeout = function (id) { W.clearTimeout(id); delete keep[id]; };
-    BLOCK.forEach(function (n) { W.addEventListener(n, function (e) { if (stop[n]) { if (n === 'resize') dispatchFit(); if (e.composedPath && (e.composedPath().indexOf(gate || D) >= 0 && gate || e.composedPath().indexOf(strip || D) >= 0 && strip)) return; e.stopImmediatePropagation(); if (/error|reject/.test(n)) e.preventDefault(); } }, true); });
+    BLOCK.forEach(function (n) { W.addEventListener(n, function (e) { if (stop[n]) { if (n === 'resize') dispatchFit(); if (mine(e)) return; e.stopImmediatePropagation(); if (/error|reject/.test(n)) e.preventDefault(); } }, true); });
+    function mine(e) { var p = e.composedPath ? e.composedPath() : []; return [gate, strip, dock, chat && chat.host].some(function (n) { return n && p.indexOf(n) >= 0; }); }
     function dispatchFit() { if (view) try { view.fit(); } catch (e) {} }
 
     /* the install bar */
@@ -323,12 +470,18 @@
     }
     // p: the page on show
     function bottom(p) {
-      var want = !own && !installed && !kept() && !(p && BARE.test(p));
+      var want = !own && !installed && (!kept() || can) && !(p && BARE.test(p));
       if (p === undefined && !strip) want = false;
       H.classList.toggle('pa-strip', want);
       if (!strip && want) make();
       if (strip) strip.hidden = !want;
-      dispatchFit();
+      paint(); dispatchFit();
+    }
+    function paint() {   // the bar's two buttons, and the safe zone under it: only where full screen can still begin or is on
+      H.classList.toggle('pa-full', can && !installed && (full() || !left));
+      if (!strip) return; var r = strip.shadowRoot, b = r.querySelector('.fs'), v = full();
+      b.hidden = !can; b.innerHTML = icon(v ? 'arrow_right_from_bracket' : 'expand') + (v ? 'Exit' : 'Full screen'); b.setAttribute('aria-label', v ? 'Exit full screen' : 'Full screen');
+      r.querySelector('.get').hidden = kept();
     }
     function make() {
       strip = D.createElement('div'); strip.id = 'pa-install';
@@ -336,14 +489,15 @@
       r.innerHTML = '<style>:host{all:initial;position:fixed;z-index:2147483100;left:0;right:0;bottom:0;color:#1F1A17;' + "font:800 .95rem/1.2 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;letter-spacing:-.025em;-webkit-user-select:none;user-select:none}:host([hidden]){display:none}" +
         '*{box-sizing:border-box}button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}' +
         '.bar{display:flex;align-items:center;gap:.65rem;width:100%;height:calc(var(--pa-in) + env(safe-area-inset-bottom,0px));padding:0 .5rem calc(var(--pa-zone,0px) + env(safe-area-inset-bottom,0px)) .75rem;background:#1F1A17;color:#fff}' +
-        '.bar img{width:1.75rem;height:1.75rem;border-radius:.45rem}.bar b{flex:1;font-weight:800}.bar i{font-style:normal;padding:.5rem 1.05rem;border-radius:2rem;background:#9BE338;color:#1F1A17;transition:transform .15s}.bar:active i{transform:scale(.95)}' +
+        '.bar img{width:1.75rem;height:1.75rem;border-radius:.45rem}.bar b{flex:1;font-weight:800}button[hidden]{display:none}.bar button{display:flex;align-items:center;gap:.45rem;min-height:2.25rem;padding:0 1.05rem;border-radius:2rem;white-space:nowrap;transition:transform .15s}.bar button:active{transform:scale(.95)}.fs{background:#3A332E}.fs svg{width:.95rem;height:.95rem}.get{background:#9BE338;color:#1F1A17}' +
         'button:focus-visible{outline:3px solid #9BE338;outline-offset:-3px}' +
         '.how{position:absolute;left:0;right:0;bottom:100%;padding:1.35rem 1.25rem;border-radius:1.5rem 1.5rem 0 0;background:#fff;box-shadow:0 -14px 40px rgba(31,26,23,.2)}.how[hidden]{display:none}' +
         'p{display:flex;align-items:center;gap:.9rem;margin:0;font-size:1.1rem}p+p{margin-top:.85rem}p span{flex:none;display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:.9rem;background:#EFEFEF;font-size:1.5rem;font-weight:900}p svg{width:1.35rem;height:1.35rem}</style>' +
         '<div class="how" role="status" hidden><p><span>' + (ios ? icon('share') : '\u22ee') + '</span>' + (ios ? 'Tap Share' : 'Open your browser\u2019s menu') + '</p><p><span>' + icon('add') + '</span>' + (ios ? 'Add to Home Screen' : 'Add to Home screen') + '</p></div>' +
-        '<button class="bar" type="button" aria-label="Install Grug Store"><img src="/static/grug/app/grug-192.png" alt="" width="28" height="28"><b>Grug Store</b><i>Install</i></button>';
+        '<div class="bar"><img src="/static/grug/app/grug-192.png" alt="" width="28" height="28"><b>Grug Store</b><button type="button" class="fs"></button><button type="button" class="get" aria-label="Install Grug Store">Install</button></div>';
       var how = r.querySelector('.how');
-      r.querySelector('.bar').addEventListener('click', function () {
+      r.querySelector('.fs').addEventListener('click', function () { if (full()) exit(); else enter(); });
+      r.querySelector('.get').addEventListener('click', function () {
         if (!offer) {   // by hand, from the browser's own menu: that needs the browser back, so the box waits
           how.hidden = !how.hidden;
           if (!how.hidden && full()) try { (D.exitFullscreen || D.webkitExitFullscreen).call(D); } catch (e) {}
@@ -360,13 +514,13 @@
     // the Avatar Maker opens only inside an app: this one counts (its pwa-guard.js reads the note)
     if (installed) store('pwa-app', '1');
 
-    if (can && !installed) H.classList.add('pa-full');
     adopt(W);
     bottom(path);
-    if (can && !installed && !full()) box();
+    if (can && !installed && !left && !full()) box();
     return {
       feel: feel, again: again, haptics: haptics, go: go, full: full, adopt: adopt, sync: sync, active: active, installed: installed,
-      ready: function (w) { if (view && view.win() === w) view.ready(); },
+      ask: ask, tab: tab, swipeStart: swipeStart, swipeMove: swipeMove, swipeEnd: swipeEnd,
+      ready: function (w) { [view, drag && drag.view].forEach(function (v) { if (v && v.win() === w) v.ready(); }); },
       back: function () {
         if (idx > 0) history.back();
         else if (!on && D.referrer.indexOf(location.origin + '/') === 0 && history.length > 1) history.back();
@@ -375,7 +529,7 @@
     };
   }
 
-  var app = W.GrugPhone = framed && shell ? shell : framed ? { go: function (u) { location.href = u; }, back: function () { history.back(); }, full: function () { return true; }, feel: function () {}, again: function () {}, haptics: function () { return 0; }, ready: function () {}, sync: function () {}, adopt: function () {} } : Shell();
+  var app = W.GrugPhone = framed && shell ? shell : framed ? { go: function (u) { location.href = u; }, back: function () { history.back(); }, full: function () { return true; }, ask: function () {}, tab: function (k) { location.href = URLS[k] || '/'; }, swipeStart: function () { return false; }, feel: function () {}, again: function () {}, haptics: function () { return 0; }, ready: function () {}, sync: function () {}, adopt: function () {} } : Shell();
   if (framed) app.adopt(W);
 
   /* ---------- what is touched, and how it feels ---------- */
@@ -425,10 +579,10 @@
   })();
 
   /* ---------- the look ---------- */
-  var TABS = /^\/($|index\.html|packs\/|asset-studio\/(index\.html)?$|pack-shack\/|toolbox\/|gold\/|wallet\/|mcskins\/|research\/|studio\/$|minecraft-skins\/|roblox-classic-clothing\/|roblox-skyboxes\/|roblox-to-minecraft\/$)/;
+  var TABS = /^\/($|index\.html|packs\/|asset-studio\/(index\.html)?$|pack-shack\/|toolbox\/|gold\/|wallet\/|mcskins\/|research\/|studio\/$|store\/|minecraft-skins\/|roblox-classic-clothing\/|roblox-skyboxes\/|roblox-to-minecraft\/$)/;
   var ROOTS = { '/': 'home', '/packs/': 'packs', '/roblox-classic-clothing/': 'swipe', '/minecraft-skins/': 'swipe' };
   var NAMES = {
-    '/': '', '/packs/': 'Packs', '/pack-shack/': 'Pack Shack', '/toolbox/': 'Tools', '/gold/': 'Grug Gold', '/wallet/': 'Wallet', '/mcskins/': 'Minecraft', '/skins/': 'Roblox to Minecraft',
+    '/': '', '/store/': 'Store', '/packs/': 'Packs', '/pack-shack/': 'Pack Shack', '/toolbox/': 'Tools', '/gold/': 'Grug Gold', '/wallet/': 'Wallet', '/mcskins/': 'Minecraft', '/skins/': 'Roblox to Minecraft',
     '/minecraft-skins/': 'Minecraft skins', '/roblox-classic-clothing/': 'Roblox wearables', '/roblox-skyboxes/': 'Skyboxes', '/roblox-faces/': 'Face Maker', '/research/': 'Research', '/roblox-to-minecraft/': 'Skin converter',
     '/roblox-pet-maker/': 'Pet Maker', '/living-wallpaper/': 'Living wallpaper', '/aquarium-studio/': 'Aquarium', '/avatar-maker/': 'Avatar Maker', '/miniature-horse-tack/': 'Horse tack', '/grug-glass-kit/': 'Glass Kit',
     '/pack-shack/animals/': 'Animals', '/pack-shack/clocks/': 'Totems and clocks', '/pack-shack/home/': 'Home', '/pack-shack/finish/': 'Finish', '/pack-shack/done/': 'Your pack',
@@ -464,72 +618,41 @@
     }
   }
 
-  /* the tabs, and the sheet of makers */
+  /* the tabs, and the menu as a sheet over the page */
   var ui = null;
-  function css() {
-    return ':host{all:initial}*{box-sizing:border-box}a,button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}' +
-      ".tabs{position:fixed;z-index:2147483000;left:0;right:0;bottom:var(--pa-low,0px);display:flex;height:calc(var(--pa-tab) + var(--pa-safe,0px));padding:0 .25rem var(--pa-safe,0px);background:var(--g-surface,#fff);color:var(--g-muted,#5F5B55);box-shadow:0 -6px 20px rgba(31,26,23,.07);font:750 .72rem/1 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;letter-spacing:-.01em;-webkit-user-select:none;user-select:none}" +
-      '.tabs>*{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;transition:color .2s}' +
-      '.tabs i{display:grid;place-items:center;width:3.4rem;height:1.95rem;border-radius:1rem;transition:background-color .25s,transform .2s cubic-bezier(.3,1.6,.5,1)}svg{width:1.35rem;height:1.35rem;display:block}' +
-      '.tabs .on{color:var(--g-text,#1F1A17)}.tabs .on i{background:#9BE338;color:#1F1A17}.tabs>*:active i{transform:scale(.88)}:focus-visible{outline:3px solid var(--g-text,#1F1A17);outline-offset:-3px;border-radius:.8rem}' +
-      ".sheet{position:fixed;z-index:2147482000;inset:0 0 var(--pa-low,0px);overflow-y:auto;overscroll-behavior:contain;background:var(--g-bg,#EFEFEF);color:var(--g-text,#1F1A17);padding:0 1rem calc(var(--pa-tab) + 1.5rem + env(safe-area-inset-bottom,0px));font:800 .82rem/1.12 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;letter-spacing:-.02em;scrollbar-width:none;-webkit-user-select:none;user-select:none}" +
-      '.sheet[hidden]{display:none}.head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;height:3.75rem;margin:0 -1rem;padding:0 .75rem 0 1rem;background:var(--g-bg,#EFEFEF);font-weight:900;font-size:1.4rem;letter-spacing:-.045em}.head button{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;background:var(--g-surface,#fff)}.head svg{width:1rem;height:1rem}' +
-      'h2{margin:1.35rem 0 .7rem;font:900 1.1rem/1 inherit;font-size:1.1rem;font-weight:900;letter-spacing:-.035em}.head+h2{margin-top:.25rem}' +
-      '.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem .7rem}.grid a{display:flex;flex-direction:column;gap:.45rem;text-align:center;transition:transform .15s}.grid a:active{transform:scale(.95)}' +
-      '.grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:1.15rem;background:var(--g-surface-3,#E9E9E5)}' +
-      '@media (prefers-reduced-motion:reduce){*{transition:none!important}}';
-  }
   function build() {
     if (!tabs || !D.body || ui) return;
     var host = D.createElement('div'); host.id = 'pa-tabs'; D.body.appendChild(host);
-    ui = host.attachShadow({ mode: 'open' });
-    var T = [['Home', '/', 'house', 'home'], ['Make', '', 'magic_wand', 'make'], ['Swipe', '/roblox-classic-clothing/', 'heart', 'swipe'], ['Packs', '/packs/', 'box', 'packs'], ['Menu', '', 'grid_fine', 'menu']];
-    var here = root || (/^\/(pack-shack|toolbox|studio|roblox-skyboxes)\//.test(path) ? 'make' : '');
-    ui.innerHTML = '<style>' + css() + '</style><nav class="tabs" aria-label="App">' + T.map(function (t) {
-      var at = ' data-t="' + t[3] + '"' + (t[3] === here ? ' class="on" aria-current="page"' : '');
-      return t[1] ? '<a href="' + t[1] + '"' + at + '><i>' + icon(t[2]) + '</i>' + t[0] + '</a>' : '<button type="button" aria-haspopup="dialog"' + at + '><i>' + icon(t[2]) + '</i>' + t[0] + '</button>';
-    }).join('') + '</nav><div class="sheet" role="dialog" aria-modal="true" aria-label="Make" hidden></div>';
-    var all = ui.querySelectorAll('.tabs>*'), sheet = ui.querySelector('.sheet'), up = '', watch = null;
-    function mark(k) { [].forEach.call(all, function (a) { a.classList.toggle('on', a.dataset.t === (k || here)); }); }
+    ui = host.attachShadow({ mode: 'open' }); ui.innerHTML = tabBar(root);
+    var up = false, watch = null;
     function close(quiet) {
-      var was = up; up = ''; if (watch) { try { watch.destroy(); } catch (e) {} watch = null; }
-      if (was === 'make') { sheet.hidden = true; H.classList.remove('pa-lock'); }
-      if (was === 'menu' && !quiet) { var x = D.querySelector('.gm:not([hidden]) .gm-close'); if (x) x.click(); }
-      mark();
+      if (!up) return; up = false; if (watch) { try { watch.destroy(); } catch (e) {} watch = null; }
+      if (!quiet) { var x = D.querySelector('.gm:not([hidden]) .gm-close'); if (x) x.click(); }
+      H.classList.remove('pa-pulled'); light(ui, root);
     }
-    function open(k) {
-      if (up === k) return close();
-      if (up) close();
-      need(function () {
-        up = k; mark(k);
-        if (k === 'menu') {
-          W.GRUG_MENU.open(ui.querySelector('[data-t=menu]'));
-          var end = D.querySelector('.gm .gm-body');   // what the footer has on a computer
-          if (end) end.insertAdjacentHTML('beforeend', '<div class="pa-about">' + [['Help', '/support.html'], ['Privacy', '/privacy.html'], ['Terms', '/terms.html'], ['All pages', '/directory/'], ['Site history', '/history/']].map(function (l) { return '<a href="' + l[1] + '">' + l[0] + '</a>'; }).join('') + (motor ? '<div class="pa-buzz" role="radiogroup" aria-label="Vibration"><i data-g-icon="mobile_phone"></i>Vibration<span>' + ['Off', 'Light', 'Medium', 'Strong'].map(function (n, i) { return '<button type="button" role="radio" data-haptic="off" data-n="' + i + '">' + n + '</button>'; }).join('') + '</span></div>' : '') + '</div>');
-          var buzz = D.querySelector('.gm .pa-buzz');
-          if (buzz) {
-            if (W.GRUG && GRUG.hydrate) GRUG.hydrate(buzz);
-            var paint = function () { [].forEach.call(buzz.querySelectorAll('button'), function (n) { n.setAttribute('aria-checked', String(+n.dataset.n === app.haptics())); }); }; paint();
-            buzz.addEventListener('click', function (e) { var n = e.target.closest('button'); if (!n) return; app.haptics(+n.dataset.n); paint(); app.feel('firm'); });   // each one plays itself
-          }
-        }
-        else { makers(sheet); sheet.hidden = false; sheet.scrollTop = 0; H.classList.add('pa-lock'); sheet.querySelector('.head button').onclick = function () { close(); }; }
-        if (sheet.animate && !calm.matches && k === 'make') sheet.animate([{ transform: 'translate3d(0,2.5rem,0)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.22,.8,.26,1)' });
-        if (W.CloseWatcher) try { watch = new CloseWatcher(); watch.onclose = function () { watch = null; close(); }; } catch (e) {}   // the phone's own Back closes it
-      });
+    function sheet() { return D.querySelector('.gm:not([hidden])'); }
+    function fill() {
+      up = true; light(ui, 'menu'); W.GRUG_MENU.open(ui.querySelector('[data-t=menu]'));
+      var end = D.querySelector('.gm .gm-body'); if (!end) return;
+      // the store first; at the end what the footer has on a computer, and the vibration
+      end.insertAdjacentHTML('afterbegin', '<a class="pa-store" href="/store/"><img src="/static/grug/app/grug-192.png" alt="" width="56" height="56"><span><b>Store</b>Every tool, with pictures</span><i>Open</i></a>');
+      end.insertAdjacentHTML('beforeend', '<div class="pa-about">' + [['Help', '/support.html'], ['Privacy', '/privacy.html'], ['Terms', '/terms.html'], ['All pages', '/directory/'], ['Site history', '/history/']].map(function (l) { return '<a href="' + l[1] + '">' + l[0] + '</a>'; }).join('') + (motor ? '<div class="pa-buzz" role="radiogroup" aria-label="Vibration"><i data-g-icon="mobile_phone"></i>Vibration<span>' + ['Off', 'Light', 'Medium', 'Strong'].map(function (n, i) { return '<button type="button" role="radio" data-haptic="off" data-n="' + i + '">' + n + '</button>'; }).join('') + '</span></div>' : '') + '</div>');
+      var buzz = D.querySelector('.gm .pa-buzz'); if (!buzz) return;
+      if (W.GRUG && GRUG.hydrate) GRUG.hydrate(buzz);
+      var paint = function () { [].forEach.call(buzz.querySelectorAll('button'), function (n) { n.setAttribute('aria-checked', String(+n.dataset.n === app.haptics())); }); }; paint();
+      buzz.addEventListener('click', function (e) { var n = e.target.closest('button'); if (!n) return; app.haptics(+n.dataset.n); paint(); app.feel('firm'); });   // each one plays itself
     }
-    ui.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-t]'), a = e.target.closest('.sheet a');
-      if (a) return void setTimeout(function () { close(); }, 400);
-      if (!b) return;
-      if (b.dataset.t === 'make' || b.dataset.t === 'menu') return open(b.dataset.t);
-      if (up) close();
-      e.preventDefault(); e.stopPropagation();
-      if (b.getAttribute('href') === path) { W.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; }
-      app.go(b.getAttribute('href'), { how: 'tab' });
-    });
-    D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && up === 'make') close(); });
-    new MutationObserver(function () { if (up === 'menu' && !H.classList.contains('gm-lock')) close(true); }).observe(H, { attributes: true, attributeFilter: ['class'] });
+    function landed() { if (W.CloseWatcher) try { watch = new CloseWatcher(); watch.onclose = function () { watch = null; close(); }; } catch (e) {} }   // the phone's own Back closes it
+    W.__paPage = { root: root, path: path.replace(/index\.html$/, ''), menu: {
+      need: need, up: function () { return up; }, el: sheet, close: function () { close(); }, landed: landed,
+      open: function (pulled) {   // pulled: it comes in under a finger, and is there at once or not at all
+        if (pulled) { if (!W.GRUG_MENU) { need(function () {}); return null; } H.classList.add('pa-pulled'); fill(); return sheet(); }
+        need(function () { fill(); landed(); });
+      }
+    } };
+    ui.addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (!b) return; e.preventDefault(); e.stopPropagation(); app.tab(b.dataset.t); });
+    new MutationObserver(function () { if (up && !H.classList.contains('gm-lock')) close(true); }).observe(H, { attributes: true, attributeFilter: ['class'] });
+    if (root === 'packs' && !W.GRUG_MENU) W.setTimeout(function () { need(function () {}); }, 1500);
   }
   // a page without the storefront's menu gets it when it is first asked for
   function need(f) {
@@ -539,22 +662,45 @@
     var menu = function () { add('/static/grug/menu.js?app', f); };
     if (W.GRUG) menu(); else add('/static/grug/grug.js', menu);
   }
-  function makers(sheet) {
-    var g = { Characters: [], Minecraft: [], Roblox: [], More: [] };
-    W.GRUG_MENU.sections.forEach(function (s) {
-      var skip = /^(Asset studio|Asset packs|Grug Research|More|Games|Legacy|Archive)$/.test(s.name); if (skip || !s.links) return;
-      if (s.name === 'Pack Shack') g.Minecraft.push(['Roblox to Minecraft', '/skins/', '/static/grug/tools/roblox-import-demo-result.webp']);
-      s.links.forEach(function (l) {
-        if (l[1] === '/minecraft-skins/') return;
-        g[s.name === 'Characters' ? 'Characters' : s.name === 'Pack Shack' ? 'Minecraft' : /roblox|^Hair|^Accessory/i.test(l[0]) ? 'Roblox' : 'More'].push(l);
+  /* from tab to tab with a finger: on the background and everything that has no sideways use of its own. A deck, a slider, a 3D stage, a row that slides, a
+     field, a dialog and the edges of the screen (the phone's own Back) are left alone. data-no-swipe on an element keeps it out too */
+  (function () {
+    var s = null;
+    function still(path) {
+      return path.some(function (n) {
+        if (n.nodeType !== 1 || n === H || n === D.body) return false;
+        if (n.matches('input,textarea,select,canvas,video,iframe,dialog,[contenteditable],[data-no-swipe],.gc-deck,[role=slider]') || (n.matches('[role=dialog],[aria-modal=true]') && !n.matches('.gm') && n.id !== 'pa-ask')) return true;
+        var c = getComputedStyle(n);
+        return /none|pan-y|pan-x/.test(c.touchAction) || (/auto|scroll/.test(c.overflowX) && n.scrollWidth > n.clientWidth + 2);
       });
+    }
+    W.addEventListener('touchstart', function (e) {
+      if (s && s.on) { s.on = false; app.swipeEnd(-9); } s = null;
+      var t = e.touches[0]; if (e.touches.length > 1 || t.clientX < 28 || t.clientX > innerWidth - 28) return;
+      var path = e.composedPath(); if (path[0].nodeType !== 1 && path[0].nodeType !== 3 || still(path)) return;
+      s = { x: t.clientX, y: t.clientY, id: t.identifier, at: [] };
+    }, { capture: true, passive: true });
+    W.addEventListener('touchmove', function (e) {
+      if (!s) return; var t = [].find.call(e.touches, function (n) { return n.identifier === s.id; }); if (!t) return;
+      if (e.touches.length > 1) { if (s.on) app.swipeEnd(-9); s = null; return; }
+      var dx = t.clientX - s.x, dy = t.clientY - s.y;
+      if (!s.on) {
+        if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
+        if (!e.cancelable || Math.abs(dx) < Math.abs(dy) * 1.4 || !app.swipeStart(dx < 0 ? 1 : -1)) { s = null; return; }
+        s.on = true; s.dir = dx < 0 ? 1 : -1; s.x = t.clientX - (dx < 0 ? -8 : 8); dx = t.clientX - s.x; wait = null;
+      }
+      if (e.cancelable) e.preventDefault(); e.stopPropagation();
+      s.at.push([e.timeStamp, t.clientX]); while (s.at.length > 2 && e.timeStamp - s.at[0][0] > 90) s.at.shift();
+      app.swipeMove(dx);
+    }, { capture: true, passive: false });
+    ['touchend', 'touchcancel'].forEach(function (n) {
+      W.addEventListener(n, function (e) {
+        if (!s) return; var g = s; s = null; if (!g.on) return;
+        var a = g.at[0], b = g.at[g.at.length - 1], v = a && b && b[0] > a[0] && e.timeStamp - b[0] < 60 ? (a[1] - b[1]) / (b[0] - a[0]) * g.dir : 0;
+        app.swipeEnd(n === 'touchend' ? v : -9);
+      }, true);
     });
-    sheet.innerHTML = '<div class="head">Make<button type="button" aria-label="Close">' + icon('cross') + '</button></div>' + Object.keys(g).filter(function (k) { return g[k].length; }).map(function (k) {
-      return '<h2>' + k + '</h2><div class="grid">' + g[k].map(function (l) {
-        return '<a href="' + esc(l[1]) + '"><img loading="lazy" decoding="async" src="' + esc(l[2]) + '"' + (l[1] === '/character/stylized/' ? ' style="object-position:14% 50%"' : '') + ' alt="">' + esc(l[0].replace(/^Roblox (?=.*(Maker|faces|skyboxes))/i, '').replace(/ · WIP$/, '').replace(/^./, function (c) { return c.toUpperCase(); })) + '</a>';
-      }).join('') + '</div>';
-    }).join('');
-  }
+  })();
 
   /* the home page: its own cards, laid out like an app's first screen */
   function home() {
@@ -572,10 +718,12 @@
     var g = D.createElement('nav'); g.className = 'pa-apps'; g.setAttribute('aria-label', 'Apps');
     g.innerHTML = [
       ['Avatar Maker', '/avatar-maker/', '/avatar-maker/icons/icon-192.png'], ['Skins', '/minecraft-skins/', '/static/grug/menu-previews/skins.webp'], ['Skin converter', '/skins/', '/static/grug/tools/roblox-import-demo-result.webp'],
-      ['Faces', '/roblox-faces/', '/static/grug/experimental/roblox-faces.webp'], ['People', '/asset-studio/characters/', '/static/grug/menu-previews/grugsapiens.webp'], ['Chains', '/roblox-custom-chain-maker/', '/roblox-custom-chain-maker/menu-preview.webp'],
-      ['Skies', '/roblox-skyboxes/', '/static/grug/experimental/roblox-skyboxes.webp'], ['Cars', '/roblox-car-maker/', '/roblox-car-maker/menu-preview.webp']
+      ['Faces', '/roblox-faces/', '/static/grug/experimental/roblox-faces.webp'], ['People', '/asset-studio/characters/', '/static/grug/menu-previews/grugsapiens.webp'], ['Swords', '/pack-shack/held-items/swords-and-tools/', '/static/pack-shack/pics/makers/swords-and-tools.webp'],
+      ['Skies', '/roblox-skyboxes/', '/static/grug/experimental/roblox-skyboxes.webp'], ['Papercraft', '/papercraft/', '/static/pack-shack/pics/makers/papercraft.webp']
     ].map(function (l) { return '<a href="' + l[1] + '"><img src="' + l[2] + '" alt="" width="192" height="192" decoding="async">' + l[0] + '</a>'; }).join('');
-    col.prepend(f, g);
+    var q = D.createElement('a'); q.className = 'pa-search'; q.href = '/store/'; q.innerHTML = icon('magnifying_glass') + 'What do you want to make?';
+    col.prepend(q, f, g);
+    g.insertAdjacentHTML('afterend', '<a class="pa-more" href="/store/">Open the store</a>');
     [].forEach.call(col.querySelectorAll(':scope > .g-grid'), function (x) { if (!x.children.length) x.remove(); });
     var m = col.querySelector('.s-makers'); if (m) m.insertAdjacentHTML('beforebegin', '<h2 class="g-h2 pa-h">Minecraft</h2>');
     H.classList.add('pa-home-ready');

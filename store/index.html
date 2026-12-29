@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" data-g-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Store · Grug Digital</title>
+<meta name="description" content="Every Grug Digital tool in one place: search, look at the pictures and open it.">
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="/favicon.png">
+<meta name="theme-color" content="#EFEFEF">
+<!-- The app store of all the tools, for phones (docs/MOBILE.md). A computer keeps the Tools page. The tools are in the menu and static/grug/store.mjs. -->
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="store.css">
+<script src="/static/grug/grug.js" defer></script>
+<script src="/static/grug/menu.js" defer></script>
+</head>
+<body class="g-root" data-g-accent="lime">
+<nav class="g-nav" aria-label="Grug Digital">
+  <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
+  <div class="g-nav-links">
+    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<main id="store"></main>
+<script>if (!document.documentElement.classList.contains('pa')) location.replace('/toolbox/');</script>
+<script type="module" src="store.js"></script>
+</body>
+</html>

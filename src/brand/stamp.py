@@ -21,6 +21,14 @@ for page in sorted(glob.glob('*/index.html')):
         open(page, 'w').write(new)
         print('stamped', page)
 
+# Megan's chat on phones is loaded by phone-app.js, so its stamp comes first
+app = 'static/grug/phone-app.js'
+text = open(app).read()
+new = re.sub(r'/static/grug/phone-ask\.js\?v=\w+', lambda m: '/static/grug/phone-ask.js?v=' + hashlib.sha256(open('static/grug/phone-ask.js', 'rb').read()).hexdigest()[:10], text)
+if new != text:
+    open(app, 'w').write(new)
+    print('stamped', app)
+
 mid = 'functions/_middleware.js'
 text = open(mid).read()
 new = re.sub(r'/static/grug/(phone-app\.(?:css|js))(?:\?v=\w+)?"',
