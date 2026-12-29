@@ -10,6 +10,13 @@ function instance(mesh,index,x,y,z,w,h,d,angle=0,wedge=0){
   q.setFromAxisAngle(wedge===2?new T.Vector3(0,1,0):axle,wedge===2?Math.PI:angle);
   mesh.setMatrixAt(index,mat.compose(vector.set(x,y,z),q,s.set(w,h,d)));
 }
+// The page's own stage colour, however the style sheet spells it.
+function stageTint(canvas){
+  const ctx=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d');
+  ctx.fillStyle=getComputedStyle(canvas.closest('.mk-stage')||document.body).backgroundColor;ctx.fillRect(0,0,1,1);
+  const [r,g,b]=ctx.getImageData(0,0,1,1).data;
+  return new T.Color().setRGB(r/255,g/255,b/255,T.SRGBColorSpace);
+}
 export class Stage {
   constructor(canvas,mini=false) {
     this.canvas=canvas;this.mini=mini;
@@ -28,10 +35,11 @@ export class Stage {
     const fill=new T.DirectionalLight(0xf0f5ff,1); fill.position.set(10,8,8);
     this.scene.add(key,fill,new T.HemisphereLight(0xffffff,0xc4cdde,1.79));
     this.key=key;
-    if(!mini)this.scene.background=new T.Color(0xd7dce1);
+    const stageColor=mini?null:stageTint(canvas);
     if(!mini) {
+      this.scene.background=stageColor;
       const ground=this.ground=new T.Mesh(new T.PlaneGeometry(2500,2500),
-        new T.MeshStandardMaterial({color:0xc2c7cd,roughness:1}));
+        new T.MeshStandardMaterial({color:stageColor.clone().multiplyScalar(.74),roughness:1}));
       ground.rotation.x=-Math.PI/2;ground.position.y=-.035;ground.receiveShadow=true;
       this.scene.add(ground);
       this.lamps=[-1,1].map(()=>{
@@ -91,7 +99,17 @@ export class Stage {
       if(f){e.preventDefault();f()}
     });
   }
-  reset(){this.orbit={...defaults};this.ask()}
+  spin(a){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){this.turn(a,0);return}
+    const from=this.orbit.az,start=performance.now(),id=this.spinning=(this.spinning||0)+1;
+    const step=now=>{
+      if(this.dead||id!==this.spinning)return;
+      const t=Math.min(1,(now-start)/480);this.orbit.az=from+a*(1-(1-t)**3);this.ask();
+      if(t<1)requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  reset(){this.spinning=0;this.orbit={...defaults};this.ask()}
   rear(){this.orbit={...this.orbit,az:Math.PI-.74,el:.29};this.ask()}
   turn(dx,dy){this.orbit.az+=dx;this.orbit.el=clamp(this.orbit.el+dy,.07,1.35);this.ask()}
   zoom(f){this.orbit.zoom=clamp(this.orbit.zoom*f,.57,2.3);this.ask()}
@@ -146,7 +164,7 @@ export class Stage {
     if(!this.mini){
       this.lamps.forEach((lamp,i)=>{
         lamp.position.set(...layout.head[i]);lamp.target.position.copy(lamp.position).add(vector.set(0,-2.5,-10));
-        lamp.color.set(c.paint[6]);lamp.intensity=c.headlights?c.beam*12:0;
+        lamp.color.set(c.paint[6]);lamp.intensity=c.headlights?c.beam*5:0;
         const point=this.glow[i];
         point.position.set((i?1:-1)*(layout.w-.55),Math.max(.5,layout.glow[1]),0);
         point.intensity=c.underglow?c.glow*5:0;point.color.set(c.glowColor);
@@ -182,11 +200,16 @@ export class Stage {
     if(!this.model||this.dead)return;
     const {camera:cam,orbit:o}=this, {az,el,zoom}=o;
     const factor=Math.max(1,this.layout.l/10.8,this.layout.top/8.7);
-    const fit=Math.max(this.mini?10.7:10.5,(this.mini?14.4:14.6)/cam.aspect)*factor;
+    // the buttons take a strip at the top and the bottom of the big picture
+    const bars=this.mini?[0,0]:this.w<520?[48,78]:[56,122],room=Math.max(.3,(this.h-bars[0]-bars[1])/this.h);
+    const fit=Math.max((this.mini?10.7:8.4)/room,(this.mini?14.4:14.6)/cam.aspect)*factor;
     const distance=fit/Math.tan(cam.fov*Math.PI/360)/zoom;
     const cy=this.mini?this.layout.top*.34:2.85;
     cam.position.set(distance*Math.cos(el)*Math.sin(az),cy+distance*Math.sin(el),-distance*Math.cos(el)*Math.cos(az));
-    cam.lookAt(0,cy,0);cam.updateProjectionMatrix();
+    cam.lookAt(0,cy,0);
+    if(this.focus){const f=this.focus;cam.position.x+=f[0];cam.position.y+=f[1]-cy;cam.position.z+=f[2]}
+    if(!this.mini)cam.setViewOffset(this.w,this.h,0,(bars[1]-bars[0])/2,this.w,this.h);
+    cam.updateProjectionMatrix();
     this.renderer.render(this.scene,cam);
   }
   dispose(){
@@ -205,7 +228,9 @@ export function thumbnails(w=300,h=186) {
   buffer.width=w;buffer.height=h;
   const stage=new Stage(buffer,true);
   return {
-    draw(c,m,target) {
+    draw(c,m,target,look) {
+      stage.orbit=look?{az:look.az,el:look.el,zoom:look.zoom}:{...defaults};
+      const wheel=look?.wheel&&makeLayout(c,m).axles[0].p;stage.focus=wheel||null;
       stage.show(c,m);
       target.width=w;target.height=h;
       target.getContext('2d').drawImage(buffer,0,0);

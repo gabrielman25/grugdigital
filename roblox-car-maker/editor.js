@@ -11,9 +11,10 @@ const garage=workshop(18),past=[],future=[],kept=new Map();
 let state=variantFromURL(location.href),model=null,viewer,thumbs,previewError,token=0,editGroup='',boostView;
 let messageTimer,paintFrame,thumbFrame,bake,holdTimer;
 const panel=$('.fields'), exportBtn=$('#download');
-const note=(s,time=3800)=>{
-  const el=$('#message');el.textContent=s;el.hidden=false;
-  clearTimeout(messageTimer);messageTimer=setTimeout(()=>el.hidden=true,time);
+const said=(s,at)=>GRUG.said(s,{at});
+const note=(s,where='#message')=>{
+  const el=$(where);el.textContent=s;el.hidden=!s;
+  clearTimeout(messageTimer);messageTimer=setTimeout(()=>el.hidden=true,9000);
 };
 const read=k=>k.startsWith('p:')?state.paint[+k.slice(2)]:state[k];
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -37,12 +38,13 @@ function drawing() {
   $('#waiting').hidden=true;
   $('#failure').hidden=!previewError;
   if(previewError)$('#failure').textContent=previewError;
-  status(partCount(state,model).toLocaleString('en-US')+' Parts · '+bodies[state.kind].name+' · '+state.assembly);
+  status(partCount(state,model).toLocaleString('en-US')+' parts');
+  pictures();
   const target=$('[data-body="'+state.kind+'"] canvas');
   if(thumbs&&target) {
     cancelAnimationFrame(thumbFrame);
     thumbFrame=requestAnimationFrame(()=>{
-      if(ready()&&target.closest('button').dataset.body===state.kind)
+      if(ready()&&target.closest('button').dataset.body===state.kind&&$('#cars').hidden===false)
         thumbs.draw(state,model,target);
     });
   }
@@ -70,12 +72,12 @@ async function build() {
     bake=null;clearTimeout(holdTimer);
     $('#waiting').hidden=true;$('#failure').hidden=false;
     $('#failure').textContent='Couldn’t build this design. '+e.message;
-    status('Try another style');gating();
+    status('');gating();
   }
 }
 function gatePending(){
   $('#stage').dataset.ready='false';$('#failure').hidden=true;
-  status('Building vehicle…');gating();
+  status('');gating();
   clearTimeout(holdTimer);holdTimer=setTimeout(()=>{if(!ready())$('#waiting').hidden=false},150);
 }
 function record(next,group=''){
@@ -105,50 +107,72 @@ function field(key,val,group=''){
 }
 
 function swatch(k,label) {
-  return '<label class="color">'+label+'<em></em><input type="color" data-key="'+k+'" aria-label="'+label+'"></label>';
+  return '<div><label for="k-'+k+'">'+label+'</label><input id="k-'+k+'" type="color" data-key="'+k+'" aria-label="'+label+' color"></div>';
 }
-function choose(k,label,values) {
-  return '<label class="select">'+label+'<select data-key="'+k+'">'+values.map(x=>
-    '<option>'+x+'</option>').join('')+'</select></label>';
+function choose(k,label,values,names=values,kind='fill') {
+  return '<div><span class="mk-name">'+label+'</span><select data-seg="'+kind+'" data-key="'+k+'" aria-label="'+label+'">'+values.map((x,i)=>
+    '<option value="'+x+'" data-short="'+names[i]+'">'+x+'</option>').join('')+'</select></div>';
+}
+function tiles(k,values,names=values) {
+  return values.map((x,i)=>'<button type="button" class="tile" data-pick="'+k+'" data-value="'+x+'"><span class="thumb"><canvas aria-hidden="true"></canvas></span><span class="caption">'+names[i]+'</span></button>').join('');
 }
 function slider(k,label,unit='') {
   const [lo,hi,step]=ranges[k];
-  return '<label class="slider">'+label+'<output aria-hidden="true"></output><input type="range" min="'+lo+'" max="'+hi+
-    '" step="'+step+'" data-key="'+k+'" data-unit="'+unit+'" aria-label="'+label+'"></label>';
+  return '<div class="mk-slide"><label for="k-'+k+'">'+label+'</label><output aria-hidden="true"></output><input id="k-'+k+'" type="range" min="'+lo+'" max="'+hi+
+    '" step="'+step+'" data-key="'+k+'" data-unit="'+unit+'"></div>';
 }
 function toggle(k,label) {
-  return '<label class="toggle">'+label+'<input role="switch" type="checkbox" data-key="'+k+'"></label>';
+  return '<label class="mk-switch">'+label+'<input role="switch" class="g-switch" type="checkbox" data-key="'+k+'"></label>';
+}
+// The small pictures are this very car with one thing changed, drawn by the same renderer as the big one.
+const looks={kit:{az:Math.PI-.8,el:.42,zoom:.9},wheel:{az:-1.35,el:.12,zoom:2.7,wheel:true},graphic:{az:-.8,el:.62,zoom:1.08}};
+let picturing=0;
+async function pictures(){
+  if(!thumbs||!ready())return;
+  const id=++picturing;
+  await new Promise(done=>setTimeout(done,140));
+  if(id!==picturing||!ready())return;
+  if(!$('#style').hidden)for(const b of $all('[data-finish]')){
+    const c={...state,paint:colors(+b.dataset.finish)},key=JSON.stringify([keyOf(c),c.headlights]),el=b.querySelector('canvas');
+    if(el.dataset.key!==key){thumbs.draw(c,model,el);el.dataset.key=key;}
+  }
+  for(const b of $all('[data-pick]')){
+    if(b.closest('[role=tabpanel]').hidden)continue;
+    const k=b.dataset.pick,c={...state,[k]:b.dataset.value},el=b.querySelector('canvas');
+    if(k==='graphic')c.decal=null;
+    const key=JSON.stringify([keyOf(c),c.paint]);
+    if(el.dataset.key===key)continue;
+    try{const m=await garage.build(c,false);if(id!==picturing)return;thumbs.draw(c,m,el,looks[k]);el.dataset.key=key;}catch{}
+    await new Promise(requestAnimationFrame);
+    if(id!==picturing)return;
+  }
 }
 function display(k,v,unit){
   if(k==='wheelSize')return ['Small','Standard','Large'][v+1];
-  if(k==='ride')return v===0?'Stock':(v>0?'+':'')+v+' blocks';
+  if(k==='ride')return v===0?'Stock':v>0?'+'+v:'−'+-v;
   if(k==='number')return String(v).padStart(2,'0');
   return String(v)+unit;
 }
 function controls(){
-  $('#finishes').innerHTML=finishes.map(([label,hex],i)=>'<button title="'+label+'" aria-label="'+label+
-    ' paint set" data-finish="'+i+'" style="--paint:#'+hex+'"></button>').join('');
-  $('#swatches').innerHTML=[0,1,2,3,4,5].map(i=>swatch('p:'+i,slots[i])).join('');
-  $('#bodyOptions').innerHTML=choose('assembly','Geometry',assemblies)+choose('kit','Body kit',kits)+choose('wheel','Rim style',wheels)+
-    slider('wheelSize','Wheel size')+toggle('scoop','Hood scoop');
-  $('#patterns').innerHTML=graphics.map(g=>'<button data-graphic="'+g+'"><i aria-hidden="true"></i>'+g+'</button>').join('');
-  $('#racingNumber').innerHTML=slider('number','Racing number');
-  $('#stripe').innerHTML=swatch('p:2','Stripe')+swatch('p:0','Body');
-  $('#power').innerHTML=choose('drive','Drive wheels',driveModes)+slider('top','Top speed',' studs/s')+
-    slider('accel','Acceleration',' studs/s²')+slider('braking','Braking',' studs/s²')+
-    slider('steer','Steering angle','°')+slider('grip','Tire grip');
-  $('#suspension').innerHTML=slider('ride','Ride height')+slider('travel','Wheel travel',' studs')+
-    slider('spring','Spring rate',' Hz')+slider('damping','Damping ratio');
-  $('#illumination').innerHTML=toggle('headlights','Headlights')+
-    '<div class="swatches">'+swatch('p:6','Headlamps')+swatch('p:7','Tail lamps')+'</div>'+
-    slider('beam','Spotlight brightness')+toggle('underglow','Underglow')+
-    swatch('glowColor','Underbody color')+slider('glow','Point light brightness');
-  $('#nitro').innerHTML=toggle('nitro','Enable boost')+
-    choose('trail','Block effect',exhausts)+swatch('boostColor','Exhaust color')+
-    slider('plume','Trail length')+slider('power','Speed increase','%')+
-    slider('duration','Burn time',' s')+slider('cooldown','Recharge',' s');
-  $('#styles').innerHTML=Object.entries(bodies).map(([k,b])=>'<button class="bodyChoice" data-body="'+k+
-    '"><canvas aria-hidden="true" width="300" height="186"></canvas>'+b.name+'</button>').join('');
+  $('#finishes').innerHTML=finishes.map(([label],i)=>'<button type="button" class="tile" title="'+label+'" aria-label="'+label+
+    ' paint" data-finish="'+i+'"><span class="thumb"><canvas aria-hidden="true"></canvas></span></button>').join('');
+  $('#swatches').innerHTML=['Body','Trim','Stripe','Windows','Tires','Rims'].map((x,i)=>swatch('p:'+i,x)).join('');
+  $('#patterns').innerHTML=tiles('graphic',graphics,['None','Stripes','Sweep','Checkers','Number']);
+  $('#racingNumber').innerHTML=slider('number','Number');
+  $('#parts').innerHTML='<div><span class="mk-name">Body kit</span><div class="mk-tiles two">'+tiles('kit',kits,['Plain','Lip','Wing','Roof rails'])+
+    '</div></div><div><span class="mk-name">Wheels</span><div class="mk-tiles four">'+tiles('wheel',wheels,['Spokes','Cross','Disc','Trail'])+'</div></div>'+
+    slider('wheelSize','Wheel size')+slider('ride','How high it sits')+toggle('scoop','Hood scoop')+choose('assembly','Built from',assemblies,['Smooth panels','Blocks']);
+  $('#power').innerHTML=slider('top','Top speed')+slider('accel','Speeds up')+slider('braking','Brakes')+
+    slider('steer','Turning','°')+slider('grip','Grip')+choose('drive','Powered wheels',driveModes);
+  $('#suspension').innerHTML=slider('travel','Wheel bounce')+slider('spring','Spring strength')+slider('damping','Settles');
+  $('#illumination').innerHTML=toggle('headlights','Headlights')+slider('beam','Headlight brightness')+
+    toggle('underglow','Underglow')+slider('glow','Glow brightness')+
+    '<div class="mk-dots three">'+swatch('p:6','Headlights')+swatch('p:7','Tail lights')+swatch('glowColor','Underglow')+'</div>';
+  $('#nitro').innerHTML=toggle('nitro','Boost')+'<div class="boostRow">'+swatch('boostColor','Color')+choose('trail','Trail',exhausts)+'</div>'+
+    slider('plume','Trail length')+slider('power','Extra speed','%')+slider('duration','Lasts',' s')+slider('cooldown','Recharges',' s');
+  $('#styles').innerHTML=Object.entries(bodies).map(([k,b])=>'<button type="button" class="tile bodyChoice" data-body="'+k+
+    '"><span class="thumb"><canvas aria-hidden="true" width="300" height="200"></canvas></span><span class="caption">'+b.name+'</span></button>').join('');
+  for(const el of panel.querySelectorAll('select[data-seg]'))MK.seg(el);
   panel.addEventListener('input',e=>{
     const el=e.target,k=el.dataset.key;
     if(!k)return;
@@ -160,13 +184,12 @@ function controls(){
   panel.addEventListener('click',e=>{
     const b=e.target.closest('button');
     if(b?.dataset.finish)record({...state,paint:colors(+b.dataset.finish)});
-    if(b?.dataset.graphic)field('graphic',b.dataset.graphic);
+    if(b?.dataset.pick)field(b.dataset.pick,b.dataset.value);
   });
   $('#styles').addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     const k=b.dataset.body;
     if(k!==state.kind){const n=kept.get(k)||{...start(k),assembly:bodies[k].nativeOnly?'Native panels':state.assembly};record(n);}
-    b.scrollIntoView({behavior:'instant',block:'nearest',inline:'nearest'});
   });
 }
 function sync() {
@@ -174,12 +197,7 @@ function sync() {
   $('#finishName').textContent=f<0?'Custom':finishes[f][0];
   for(const el of $all('[data-finish]'))el.setAttribute('aria-pressed',+el.dataset.finish===f);
   for(const el of $all('[data-body]'))el.setAttribute('aria-pressed',el.dataset.body===state.kind);
-  $('#patterns').style.setProperty('--paint',state.paint[0]);
-  $('#patterns').style.setProperty('--accent',state.paint[2]);
-  for(const el of $all('[data-graphic]')){
-    el.setAttribute('aria-pressed',el.dataset.graphic===state.graphic);
-    el.firstChild.dataset.n=String(state.number).padStart(2,'0');
-  }
+  for(const el of $all('[data-pick]'))el.setAttribute('aria-pressed',el.dataset.value===state[el.dataset.pick]);
   for(const el of $all('[data-key]')){
     const k=el.dataset.key,v=read(k);
     if(el.type==='checkbox')el.checked=v;
@@ -188,15 +206,16 @@ function sync() {
       const label=display(k,v,el.dataset.unit);
       el.previousElementSibling.textContent=label;el.setAttribute('aria-valuetext',label);
     }else if(el.type==='color')el.parentNode.style.setProperty('--paint',v);
-    if(el.closest('#nitro')&&k!=='nitro')el.parentNode.hidden=!state.nitro;
-    if(k==='glow'||k==='glowColor')el.parentNode.hidden=!state.underglow;
+    if(el.closest('#nitro')&&k!=='nitro')el.closest('.boostRow,.mk-slide').hidden=!state.nitro;
+    if(k==='glow')el.parentNode.hidden=!state.underglow;
     if(k==='beam')el.parentNode.hidden=!state.headlights;
   }
-  const mode=$('[data-key=assembly]');if(mode){mode.disabled=!!bodies[state.kind].nativeOnly;mode.title=mode.disabled?'This body is designed for native panels.':'Switch between low-Part native panels and voxel detail.';}
+  const mode=$('[data-key=assembly]');if(mode){mode.disabled=!!bodies[state.kind].nativeOnly;mode.parentNode.hidden=mode.disabled;}
   $('#racingNumber').hidden=state.graphic!=='Number';
   $('#modelName').textContent=title(state);
   $('#fileTitleDetails').textContent=title(state)+' · '+bodies[state.kind].name+' · Seed '+state.seed;
-  $('#clearImg').hidden=$('#decalPreview').hidden=!state.decal;
+  $('#clearImg').hidden=$('#decal').hidden=!state.decal;
+  $('#chooseImg span').textContent=state.decal?'Change it':'Your picture on the doors';
   if(state.decal){
     const ctx=$('#decal').getContext('2d');ctx.clearRect(0,0,16,8);
     Array.from(state.decal).forEach((n,i)=>{
@@ -213,6 +232,7 @@ function tab(button,focus=false) {
   }
   if(focus)button.focus();
   panel.scrollTop=0;
+  pictures();
 }
 function connect(){
   const tabs=$all('[role=tab]');
@@ -232,20 +252,20 @@ function connect(){
   };
   $('#undo').onclick=()=>undo();
   $('#redo').onclick=()=>undo(false);
-  $('#redoFile').onclick=()=>{$('#files').close();undo(false)};
-  $('#startOver').onclick=()=>{$('#files').close();record({...start(state.kind),assembly:state.assembly})};
+  $('#startOver').onclick=()=>{record({...start(state.kind),assembly:state.assembly})};
   document.addEventListener('keydown',e=>{
     if(e.defaultPrevented||$('dialog[open]')||e.target.matches('input,select,[contenteditable]'))return;
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo(!e.shiftKey)}
   });
   $('#reset').onclick=()=>viewer?.reset();
+  $('#around').onclick=()=>viewer?.spin(Math.PI/2);
   $('#zoomIn').onclick=()=>viewer?.zoom(1.13);
   $('#zoomOut').onclick=()=>viewer?.zoom(1/1.13);
   $('#boost').onclick=()=>{
     if(!ready()||!viewer)return;
     if(viewer.animating){viewer.previewBoost(false);return}
     boostView={...viewer.orbit};viewer.rear();viewer.zoom(.82);
-    viewer.previewBoost(true);$('#boost>span').textContent='Stop boost';$('#boost').setAttribute('aria-pressed','true');
+    viewer.previewBoost(true);$('#boost').setAttribute('aria-pressed','true');
   };
   for(const b of $all('[data-dialog]'))b.onclick=()=>document.getElementById(b.dataset.dialog).showModal();
   for(const b of $all('dialog .close,dialog [data-close]'))b.onclick=()=>b.closest('dialog').close();
@@ -266,27 +286,26 @@ function files(){
     try{
       const xml=modelXML(state,model);
       save(xml,'rbxmx','application/xml');
-      note('Download requested. See How to use for Studio import and driving.');
+      $('#guide').showModal();
     }catch(e){note(e.message)}
   };
   $('#glb').onclick=async()=>{
     if(!ready())return;
-    $('#files').close();
     try{
       const {glb}=await import('./glb.js');
       if(!ready())return;
       save(glb(state,model),'glb','model/gltf-binary');
-      note('Static preview requested. Use .rbxmx for driving.');
-    }catch(e){note('Could not export the static preview.')}
+      said('Saved',$('#glb'));
+    }catch(e){note('That model could not be made. Try again.')}
   };
-  $('#save').onclick=()=>{save(JSON.stringify(state,null,2),'json','application/json');$('#files').close()};
-  $('#load').onclick=()=>{$('#files').close();$('#recipeFile').click()};
+  $('#save').onclick=()=>{save(JSON.stringify(state,null,2),'json','application/json');said('Saved',$('#save'))};
+  $('#load').onclick=()=>$('#recipeFile').click();
   $('#recipeFile').onchange=async e=>{
     const f=e.target.files[0];e.target.value='';if(!f)return;
     try{
       if(f.size>48000)throw Error();
-      record(readRecipe(JSON.parse(await f.text())));note('Design opened.');
-    }catch{note('Choose a valid Grug Car Maker v1 JSON design.')}
+      record(readRecipe(JSON.parse(await f.text())));note('');
+    }catch{note('Choose a car you saved here.')}
   };
   $('#clearImg').onclick=()=>field('decal',null);
   $('#chooseImg').onclick=()=>$('#imgFile').click();
@@ -313,8 +332,8 @@ function files(){
       }
       if(!/[1-8]/.test(decal))throw Error('The decal is transparent at this scale. Try a bolder image.');
       record({...state,decal,graphic:state.graphic==='Number'?'None':state.graphic});
-      note('Door image mapped to your paint colors.');
-    }catch(e){note(e instanceof DOMException?'This image could not be opened. Try a standard PNG.':e.message)}
+      note('','#doorSays');
+    }catch(e){note(e instanceof DOMException?'That picture could not be opened. Try a PNG.':e.message,'#doorSays')}
     finally{bitmap?.close()}
   };
 }
@@ -323,7 +342,7 @@ function previews(){
   const host=$('#styles'), wait=new Set(), observer=new IntersectionObserver(entries=>{
     for(const e of entries)if(e.isIntersecting&&!e.target.dataset.preview){wait.add(e.target);observer.unobserve(e.target);}
     pump();
-  },{root:host,rootMargin:'0px 100px'});
+  },{root:panel,rootMargin:'120px 0px'});
   let drawingThumbs=false;
   async function pump(){
     if(drawingThumbs)return;drawingThumbs=true;
@@ -333,7 +352,7 @@ function previews(){
       if(kind===state.kind){button.dataset.preview='1';continue;}
       try{
         const m=await garage.build(c,false);
-        if(kind!==state.kind&&(!kept.has(kind)||equal(kept.get(kind),c))){thumbs.draw(c,m,button.firstChild);button.dataset.preview='1';}
+        if(kind!==state.kind&&(!kept.has(kind)||equal(kept.get(kind),c))){thumbs.draw(c,m,button.querySelector('canvas'));button.dataset.preview='1';}
       }catch{button.title='Select to build this vehicle.';}
       await new Promise(requestAnimationFrame);
     }
@@ -349,16 +368,16 @@ async function boot(){
     const mod=await scene;
     viewer=new mod.Stage($('#view'));
     viewer.onEnd=()=>{
-      $('#boost>span').textContent='Preview boost';$('#boost').setAttribute('aria-pressed','false');
+      $('#boost').setAttribute('aria-pressed','false');
       if(boostView){viewer.orbit=boostView;boostView=null;viewer.ask()}
     };
     thumbs=mod.thumbnails();
     await first;
     if(ready()&&viewer.model!==model)drawing();
-    previews();
+    previews();pictures();
   }catch{
-    previewError='3D preview requires WebGL 2. Your design can still be edited and downloaded.';
-    $('#view').hidden=true;for(const el of $all('.orbit,.bodyChoice canvas'))el.hidden=true;
+    previewError='The picture needs WebGL 2. You can still change and download your car.';
+    $('#view').hidden=true;for(const el of $all('.tile canvas'))el.hidden=true;
     $('#failure').hidden=false;$('#failure').textContent=previewError;
     await first;gating();
   }
