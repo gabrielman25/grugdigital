@@ -107,6 +107,8 @@ body.mk:has(.mk-wait:not([hidden])) .mk-scroll{visibility:hidden}
 .mk input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-8px;border-radius:50%;background:var(--g-surface);border:7px solid var(--g-ink)}
 .mk input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--g-surface);border:7px solid var(--g-ink)}
 
+.mk :where(select.plain,.mk-sheet select){appearance:none;-webkit-appearance:none;width:100%;height:48px;border:0;border-radius:15px;padding:0 38px 0 16px;font:750 15px/1.2 var(--g-font);background:var(--g-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M2 2l5 5 5-5' fill='none' stroke='%231F1A17' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 15px center;text-overflow:ellipsis}
+
 /* Pictured choices */
 .mk-tiles{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:12px 10px}
 .mk .tile{border:0;background:none;padding:0;min-width:0;display:block;text-align:center;color:var(--g-text)}

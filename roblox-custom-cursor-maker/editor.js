@@ -1013,7 +1013,7 @@ function syncPlay(){
     pressed(btn,playing);btn.disabled=current().frames.length<2;
     btn.title=playing?'Pause on this frame':'Play on canvas (Space)';
     btn.setAttribute('aria-label',playing?'Pause animation':'Play animation');
-    btn.textContent=playing?'Pause':'Play';
+    btn.innerHTML=GRUG.icon(playing?'pause':'play');btn.dataset.name=playing?'Pause':'Play';
     if(!playing)all('.frameChoice.running').forEach(b=>b.classList.remove('running'));
 }
 function syncInk(){
@@ -1109,7 +1109,8 @@ function render(){
     $('size').value=n;$('scale').value=model.scale;
     $('hotX').max=$('hotY').max=n-1;
     $('hotX').value=model.x;$('hotY').value=model.y;
-    $('fps').value=s.fps;
+    $('fps').value=s.fps;$('speed').value=s.fps;
+    all('[data-state] canvas').forEach((c,i)=>{const st=model.states[i]||model.states[0];paintCanvas(c,st.frames[0].pixels,n);});paintCanvas($('tabCursor'),model.states[0].frames[0].pixels,n);
     $('duration').textContent=Number(duration(s).toFixed(2))+' s loop';
     $('outputSize').textContent=(model.scale*n)+' × '+(model.scale*n)+' px';
     $('undo').disabled=past.length===0;$('redo').disabled=future.length===0;
@@ -1156,6 +1157,7 @@ function numberField(id,getter,write){
 numberField('hotX',()=>model.x,v=>model.x=v);
 numberField('hotY',()=>model.y,v=>model.y=v);
 numberField('fps',()=>current().fps,v=>detach().fps=v);
+$('speed').onchange=()=>{$('fps').value=$('speed').value;$('fps').onchange();};
 $('palette').onchange=updatePalette;
 $('opacity').oninput=()=>setInk(((ink&0xffffff00)|Number($('opacity').value))>>>0,false);
 $('color').oninput=e=>setInk(parseColor(e.target.value)*256+(ink&255));
@@ -1170,17 +1172,16 @@ $('help').onclick=()=>showDialog('helpDialog');
 const testerPanel=document.querySelector('.tester'),testDock=testerPanel.parentElement;
 const expansion=$('largeDialog'),expand=$('expandTest');
 function setTestSize(enlarged){
-    expand.title=enlarged?'Close live test':'Expand live test';
+    expand.title=enlarged?'Close live test':'Try your cursor';
     expand.setAttribute('aria-label',expand.title);
-    expand.textContent=enlarged?'Exit':'Expand';
+    testerPanel.dataset.large=enlarged;
     if(enlarged)expansion.append(testerPanel);else testDock.prepend(testerPanel);
     live.reset();
 }
 expand.onclick=()=>{
     if(board.busy)return;
     if(expansion.open){expansion.close();return;}
-    setTestSize(true);showDialog('largeDialog');expand.focus({preventScroll:true});
-};
+    setTestSize(true);showDialog('largeDialog');};
 expansion.addEventListener('close',()=>{setTestSize(false);expand.focus({preventScroll:true});});
 $('copyState').onclick=()=>{
     $('stateTitle').textContent='Copy '+STATES[active];
@@ -1207,7 +1208,6 @@ for(const group of new Set(CURSOR_CELLS.map(c=>c.group)))presetGroup.add(new Opt
 function choosePreset(id){
     const mode=presetTarget.value;
     if(mode==='insert'&&current().frames.length>=MAX_FRAMES)return;
-    $('starterDialog').close();
     if(mode==='new'){newDesign(starter(id));return;}
     // The existing project keeps its scale, global hotspot, frame timings and other states.
     change(()=>{
@@ -1242,12 +1242,12 @@ function listPresets(){
     $('presetCount').textContent=rows.length+' cursor'+(rows.length===1?'':'s');
     if(rows.length)presetGrid.replaceChildren(...rows.map(presetCard));
     else{
-        const empty=make('div','presetEmpty'),reset=make('button','g-btn g-btn--sm','Show all cursors');
+        const empty=make('div','presetEmpty'),reset=make('button','mk-btn','Show all');
         reset.onclick=()=>{presetSearch.value='';presetGroup.value='';listPresets();presetSearch.focus();};
         empty.append(make('p',null,'No cursors match this search.'),reset);
         presetGrid.replaceChildren(empty);
     }
-    presetGrid.scrollTop=0;
+
 }
 function describePresetMode(){
     const next=presetTarget.value==='insert',create=presetTarget.value==='new';
@@ -1257,19 +1257,16 @@ function describePresetMode(){
 }
 presetSearch.oninput=presetGroup.onchange=listPresets;
 presetTarget.onchange=describePresetMode;
-$('starters').onclick=()=>{
+listPresets();describePresetMode();
+// A surprise: one of the cursors, its white parts in a new color.
+$('shuffle').onclick=()=>{
     if(board.busy)return;
-    pauseForEdit();
-    presetSearch.value='';presetGroup.value='';
-    presetTarget.querySelector('[value=insert]').disabled=current().frames.length>=MAX_FRAMES;
-    const untouched=model.example&&model.n===16&&model.scale===2&&model.x===model.example.x&&model.y===model.example.y;
-    presetTarget.value=(active||selected||!untouched)?'replace':'new';
-    describePresetMode();listPresets();
-    showDialog('starterDialog');
-    if(matchMedia('(pointer: fine)').matches)presetSearch.focus({preventScroll:true});
+    const p=starter(MK.any(displayCursors).id),paint=(parseColor(MK.any(PALETTES[0].slice(4,15)))*256+255)>>>0;
+    p.states.forEach(st=>st?.frames.forEach(f=>f.pixels.forEach((v,i)=>{if(v===0xffffffff)f.pixels[i]=paint;})));
+    newDesign(p);
 };
 $('new').onclick=$('startBlank').onclick=()=>{
-    dialogOpen().close();
+    dialogOpen()?.close();
     newDesign(newProject(model.n));
 };
 function saveProject(){
@@ -1298,7 +1295,7 @@ $('png').onclick=()=>{
     textFeedback('Saved',{at:$('png')});
 };
 function openExport(guide){
-    $('exportData').hidden=guide;$('exportTitle').textContent=guide?'Studio guide':'Export model';
+    $('exportData').hidden=guide;$('exportTitle').textContent=guide?'Put it in your game':'Your cursor';
     $('downloadStatus').textContent='';$('exportError').textContent='';
     if(!guide){
         const {total,count,empty,maxRate}=measureProject(model);
@@ -1311,8 +1308,9 @@ function openExport(guide){
         }
         $('cost').textContent=total>1024||maxRate>10000?
             'Dense cursor. Thousands of pixel updates can slow a game. Try a smaller grid or a slower animation and check Play on your target devices.':
-            'One borderless Frame per used pixel. The model includes your drawings and the LocalScript.';
+            '';
     }
+    $('guideBox').open=guide;
     showDialog('exportDialog');
 }
 $('guide').onclick=()=>openExport(true);
