@@ -14,7 +14,8 @@
       bottom. A maker's page has no tabs: Back is in its bar. TABS lists the pages with tabs, NAMES the short names.
 
    4. THE INSTALL BAR, at the very bottom of every page (the owner's call), under the tabs, until the site is installed. It
-      belongs to the window that stays, so it holds still while pages slide. It opens the browser's own install dialog
+      belongs to the window that stays, so it holds still while pages slide. Under it is a safe zone (--pa-zone) in the bar's own colour:
+      Android writes its "to exit full screen" message over the bottom edge for a few seconds, and would cover the bar. It opens the browser's own install dialog
       (static/grug/app.webmanifest; no service worker, Chrome doesn't need one, so nothing old is ever served). Chrome
       only offers that dialog after a tap and half a minute on the site; before that, and on iPhone, the bar shows how to
       add it by hand. Games fill the screen and have no bar. The Avatar Maker and the skin converter are apps of their own
@@ -303,7 +304,7 @@
         D.querySelectorAll('video,audio').forEach(function (m) { try { m.pause(); } catch (e) {} });
         if (D.body) { D.body.replaceChildren(); D.body.style.display = 'none'; }
         var v = D.querySelector('meta[name=viewport]'); if (v) v.content = 'width=device-width,initial-scale=1';
-        H.className = 'pa pa-shell' + (strip && !strip.hidden ? ' pa-strip' : ''); H.removeAttribute('style'); dispatchFit();
+        H.className = 'pa pa-shell' + (strip && !strip.hidden ? ' pa-strip' : '') + (can && !installed ? ' pa-full' : ''); H.removeAttribute('style'); dispatchFit();
       }, 1950);
     }
     var keep = {}, stop = {}, realTimeout = W.setTimeout;
@@ -334,13 +335,13 @@
       var r = strip.attachShadow({ mode: 'open' }), ios = /iPhone|iPod/.test(navigator.userAgent);
       r.innerHTML = '<style>:host{all:initial;position:fixed;z-index:2147483100;left:0;right:0;bottom:0;color:#1F1A17;' + "font:800 .95rem/1.2 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;letter-spacing:-.025em;-webkit-user-select:none;user-select:none}:host([hidden]){display:none}" +
         '*{box-sizing:border-box}button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}' +
-        '.bar{display:flex;align-items:center;gap:.65rem;width:100%;height:calc(var(--pa-in) + env(safe-area-inset-bottom,0px));padding:0 .5rem env(safe-area-inset-bottom,0px) .75rem;background:#1F1A17;color:#fff}' +
+        '.bar{display:flex;align-items:center;gap:.65rem;width:100%;height:calc(var(--pa-in) + env(safe-area-inset-bottom,0px));padding:0 .5rem calc(var(--pa-zone,0px) + env(safe-area-inset-bottom,0px)) .75rem;background:#1F1A17;color:#fff}' +
         '.bar img{width:1.75rem;height:1.75rem;border-radius:.45rem}.bar b{flex:1;font-weight:800}.bar i{font-style:normal;padding:.5rem 1.05rem;border-radius:2rem;background:#9BE338;color:#1F1A17;transition:transform .15s}.bar:active i{transform:scale(.95)}' +
         'button:focus-visible{outline:3px solid #9BE338;outline-offset:-3px}' +
         '.how{position:absolute;left:0;right:0;bottom:100%;padding:1.35rem 1.25rem;border-radius:1.5rem 1.5rem 0 0;background:#fff;box-shadow:0 -14px 40px rgba(31,26,23,.2)}.how[hidden]{display:none}' +
         'p{display:flex;align-items:center;gap:.9rem;margin:0;font-size:1.1rem}p+p{margin-top:.85rem}p span{flex:none;display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:.9rem;background:#EFEFEF;font-size:1.5rem;font-weight:900}p svg{width:1.35rem;height:1.35rem}</style>' +
         '<div class="how" role="status" hidden><p><span>' + (ios ? icon('share') : '\u22ee') + '</span>' + (ios ? 'Tap Share' : 'Open your browser\u2019s menu') + '</p><p><span>' + icon('add') + '</span>' + (ios ? 'Add to Home Screen' : 'Add to Home screen') + '</p></div>' +
-        '<button class="bar" type="button" aria-label="Install the Grug Digital app"><img src="/static/grug/app/icon-192.png" alt="" width="28" height="28"><b>Grug Digital app</b><i>Install</i></button>';
+        '<button class="bar" type="button" aria-label="Install Grug Store"><img src="/static/grug/app/grug-192.png" alt="" width="28" height="28"><b>Grug Store</b><i>Install</i></button>';
       var how = r.querySelector('.how');
       r.querySelector('.bar').addEventListener('click', function () {
         if (!offer) {   // by hand, from the browser's own menu: that needs the browser back, so the box waits
@@ -359,6 +360,7 @@
     // the Avatar Maker opens only inside an app: this one counts (its pwa-guard.js reads the note)
     if (installed) store('pwa-app', '1');
 
+    if (can && !installed) H.classList.add('pa-full');
     adopt(W);
     bottom(path);
     if (can && !installed && !full()) box();

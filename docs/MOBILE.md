@@ -24,7 +24,7 @@ looking good and working properly and using the same great format".
 | `functions/_middleware.js`, `PHONE` | puts a few lines first in every page's `<body>`; only a phone (touch, short side under 600) loads the two files below |
 | `static/grug/phone-app.js` | the box, full screen, the frame that pages open in, the app bar, the tabs, the Make sheet, the install bar, the haptics, the phone home page. Read the comment at its top |
 | `static/grug/phone-app.css` | all of the phone look |
-| `static/grug/app.webmanifest`, `static/grug/app/` | the installed app: name and icons |
+| `static/grug/app.webmanifest`, `static/grug/app/` | the installed app: its name, **Grug Store** (the owner's call; the website stays Grug Digital), and icons. Keep `id` as it is, so installed copies update. A changed icon gets a new file name |
 | `static/grug/maker.css`, `maker.js` | the look of maker pages, phone and computer |
 | `static/grug/menu.js` | the menu. The Make sheet on phones is made from the same list |
 | `src/phone/` | the check |
@@ -51,7 +51,7 @@ After a change to a phone-app file, a maker page or the kit: `python3 src/brand/
 - **Brand kit only:** its colours, its icons, Schibsted Grotesk. Flat colour. No gradients, no thin accent lines, no stickers, no coloured dots.
 - **No toasts, no pills, no tutorials, no explaining.** The button that was pressed says what happened (`GRUG.said`).
 - **Movement** is short and smooth, never flashing, and off for `prefers-reduced-motion`.
-- **Fixed pieces** at the bottom of a page go above the bars: use `var(--pa-in)` (install bar) and `var(--pa-tab)` (tabs), and `env(safe-area-inset-bottom)`.
+- **Fixed pieces** at the bottom of a page go above the bars: use `var(--pa-in)` (install bar and the safe zone under it, where Android writes its "exit full screen" message) and `var(--pa-tab)` (tabs), and `env(safe-area-inset-bottom)`.
 
 ## Haptics (the owner: "so that it really feels interactive and super premium")
 

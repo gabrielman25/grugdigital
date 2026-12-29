@@ -178,11 +178,11 @@ const PHONE = `<script data-grug-phone>(function(w,d){try{
   var add = function (t, o) { var e = d.createElement(t), k; for (k in o) e.setAttribute(k, o[k]); d.head.appendChild(e); };
   if (!d.querySelector('link[rel=manifest]')) {
     add('link', { rel: 'manifest', href: '/static/grug/app.webmanifest' });
-    add('link', { rel: 'apple-touch-icon', href: '/static/grug/app/icon-192.png' });
-    add('meta', { name: 'apple-mobile-web-app-title', content: 'Grug Digital' });
+    add('link', { rel: 'apple-touch-icon', href: '/static/grug/app/grug-192.png' });
+    add('meta', { name: 'apple-mobile-web-app-title', content: 'Grug Store' });
     add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
   }
-  d.write('<link rel="stylesheet" href="/static/grug/phone-app.css?v=83357dab24"><script src="/static/grug/phone-app.js?v=3e5a54c971"><\\/script>');
+  d.write('<link rel="stylesheet" href="/static/grug/phone-app.css?v=97366efe99"><script src="/static/grug/phone-app.js?v=9cf387b84a"><\\/script>');
 } catch (e) {}})(window, document)</script>`;
 let phoneHash = null;
 function phonePolicy(csp, hash) {

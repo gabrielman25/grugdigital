@@ -6,6 +6,10 @@
 @view-transition{navigation:auto}
 html.pa{--pa-tab:3.75rem;--pa-in:0px;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;scrollbar-width:none}
 html.pa.pa-strip{--pa-in:3rem}
+/* Android's own "to exit full screen" message stands on the bottom edge, about two lines high (Chrome shows it with Gravity.BOTTOM, 0, 0, for LENGTH_LONG): the
+   install bar reaches that much lower, so the bar and the tabs stay in view over it. Not on iPhone or in the installed app: no such message there */
+html.pa.pa-strip.pa-full{--pa-zone:4.25rem;--pa-in:calc(3rem + var(--pa-zone))}
+@media (max-height:700px){html.pa.pa-strip.pa-full{--pa-zone:.75rem}}   /* a very small phone needs the room for its buttons */
 html.pa body{overscroll-behavior:none}
 html.pa ::-webkit-scrollbar{display:none}
 html.pa :is(button,a,summary,label,nav,[role=button],[role=tab],.g-item,canvas){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
