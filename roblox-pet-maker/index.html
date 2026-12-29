@@ -2,11 +2,10 @@
 <html lang="en" data-g-theme="light" data-g-accent="teal">
 <head>
   <meta charset="utf-8">
-  <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#EFEFEF">
-  <title>Roblox Pet Maker · Grug Digital</title>
-  <meta name="description" content="Mix ears, eyes and patterns on a 3D cube pet or a PS1 creature. Make it on your phone, then save the model and texture.">
+  <title>Roblox Pet Maker – Custom 3D Pets | Grug Digital</title>
+  <meta name="description" content="Create a custom 3D pet with shape, ears, eyes, colors and patterns. Preview cube pets or PS1-style creatures, then save the model and texture.">
   <link rel="icon" href="/favicon.png">
   <link rel="canonical" href="https://grugdigital.com/roblox-pet-maker/">
   <link rel="stylesheet" href="/static/grug/grug.css">
@@ -91,7 +90,12 @@
         </nav>
         <div id="subhead"></div>
         <p id="status" class="g-small" role="status" hidden></p>
-        <div id="panel" tabindex="-1"><p class="g-small">Loading pets…</p></div>
+        <div style="min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain">
+          <details class="mk-more grug-maker-guide" style="padding:0 .7rem;font-size:.92rem;line-height:1.45"><summary style="cursor:pointer;font-weight:750;min-height:2.75rem;padding:.5rem 0">How to make a custom 3D pet</summary><p>Choose a cube pet or creature style, adjust its parts, color and pattern, and inspect the design in 3D. Save the model and texture using the download controls.</p><h2 style="font-size:1.04rem;margin:.5rem 0 .15rem">Using your export</h2><p>These are generated art assets. Add your own pet movement, following or gameplay behavior in Studio or your game engine.</p><p style="margin:.5rem 0"><a class="g-link" href="/asset-studio/">Asset Studio</a> · <a class="g-link" href="/toolbox/">More creator tools</a></p></details>
+          <div style="display:flex;flex-direction:column;height:calc(100% - 2.75rem);min-height:4rem">
+            <div id="panel" tabindex="-1"><p class="g-small">Loading pets…</p></div>
+          </div>
+        </div>
       </section>
     </div>
     <footer class="foot">
