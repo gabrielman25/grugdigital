@@ -19,223 +19,174 @@
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="/static/grug/grug.css">
 <link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="/static/grug/maker.css">
 <link rel="stylesheet" href="./tool.css">
 <script src="/static/grug/grug.js" defer></script>
 <script src="/static/grug/menu.js" defer></script>
 <script type="importmap">{"imports":{"three":"/character/stylized/vendor/three/build/three.module.js","three/addons/":"/character/stylized/vendor/three/examples/jsm/"}}</script>
 </head>
-<body class="g-root" data-build="site">
-<div class="book">
-  <header class="g-nav">
-    <a class="home" href="https://grugdigital.com/" target="_blank" rel="noopener noreferrer" aria-label="Grug Digital home">
-      <span data-g-logo="lockup" class="wide-logo"></span><span data-g-logo="tile" class="tiny-logo"></span>
-    </a>
-    <h1 class="g-h3" aria-label="Roblox Custom Lanyard Maker"><span class="wide-title">Roblox Custom </span>Lanyard Maker</h1>
-    
-    <button id="png" class="g-btn g-btn--ink" type="button" aria-label="Save lanyard PNG" title="Save a transparent PNG of the lanyard" disabled><i data-g-icon="image"></i><span>Save PNG</span></button>
-    <button id="export" class="g-btn g-btn--brand" type="button" disabled><i data-g-icon="arrow_down_to_bracket"></i>Export</button>
-    
-    
-    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
-  </header>
-  <main>
-    <section class="player" aria-label="Interactive 3D lanyard">
-      <div id="studio" class="studio g-has-pattern">
-        <div class="g-pattern" data-g-pattern="diamond"></div>
-        <div class="tools">
-          <button type="button" id="randomize" class="g-btn" title="Randomize the display character" disabled><i data-g-icon="dice"></i>Randomize</button>
-          <div class="view-tools">
-            <button class="g-tray-btn" id="spin" type="button" aria-label="Spin" title="Spin" aria-pressed="false"><i data-g-icon="rotate"></i></button>
-            <button class="g-tray-btn" id="zoom" type="button" aria-label="Zoom in" title="Zoom in" aria-pressed="false"><i data-g-icon="magnifying_glass"></i></button>
-            <button class="g-tray-btn" id="reset" type="button" aria-label="Reset view" title="Reset view"><i data-g-icon="arrow_uturn_up_left"></i></button>
-          </div>
+<body class="g-root mk" data-build="site">
+<header class="mk-bar">
+  <a class="mk-home" href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span><span data-g-logo="tile"></span></a>
+  <h1 aria-label="Roblox Lanyard Maker"><span class="mk-long">Roblox </span>Lanyard Maker<span class="mk-beta">Experimental</span></h1>
+  <span role="status" id="status" class="mk-say" hidden></span>
+  <button id="save-design" class="mk-tool" type="button" title="Save your design" aria-label="Save your design"><i data-g-icon="floppy_disk"></i><span>Save</span></button>
+  <button id="load-btn" class="mk-tool" type="button" title="Open a design" aria-label="Open a design"><i data-g-icon="folder_open"></i><span>Open</span></button>
+  <button id="about" class="mk-tool" type="button" title="Help and credits" aria-label="Help and credits"><i data-g-icon="book"></i><span>Help</span></button>
+  <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+</header>
+<main class="mk-main">
+  <section id="studio" class="mk-stage" aria-label="Your lanyard in 3D">
+    <div class="mk-top">
+      <div class="mk-seg" role="group" aria-label="View">
+        <button id="wear" type="button" aria-pressed="true">Try on</button>
+        <button id="alone" type="button" aria-pressed="false">Lanyard</button>
+        <button id="card" type="button" aria-pressed="false">Card</button>
+      </div>
+      <div class="mk-row">
+        <button id="reverse" class="mk-round word" type="button" aria-pressed="false" title="See the back">Flip</button>
+        <button class="mk-round" id="spin" type="button" aria-label="Spin" title="Spin" aria-pressed="false"><i data-g-icon="rotate"></i></button>
+        <button class="mk-round" id="zoom" type="button" aria-label="Zoom in" title="Zoom in" aria-pressed="false"><i data-g-icon="magnifying_glass"></i></button>
+        <button class="mk-round" id="reset" type="button" aria-label="Reset view" title="Reset view"><i data-g-icon="arrow_uturn_up_left"></i></button>
+      </div>
+    </div>
+    <div class="model" id="model" role="group" tabindex="0" aria-label="3D preview. Drag or use the arrow keys to turn. Pinch, scroll or press plus and minus to zoom.">
+      <canvas id="live" aria-hidden="true"></canvas>
+    </div>
+    <div id="palette" class="mk-rail" role="group" aria-label="Colors"></div><span id="themeName" hidden></span>
+    <div class="mk-acts legend">
+      <button id="randomize" class="mk-act" type="button" data-name="Model" aria-label="Change who wears it" title="Change who wears it" disabled><i data-g-icon="person"></i></button>
+      <button id="shuffle" class="mk-act big hot" type="button" data-name="Shuffle" aria-label="Shuffle the lanyard" title="Shuffle the lanyard"><i data-g-icon="dice"></i></button>
+      <button id="export" class="mk-act big go" type="button" data-name="Download" aria-label="Download your lanyard" title="Download your lanyard" disabled><i data-g-icon="arrow_down_to_bracket"></i></button>
+      <button id="png" class="mk-act" type="button" data-name="Picture" title="Save a picture" disabled><i data-g-icon="image"></i></button>
+    </div>
+    <div class="mk-wait" id="loading" role="status"><span>Loading</span></div>
+    <noscript>Turn on JavaScript to run the 3D maker.</noscript>
+  </section>
+  <section class="mk-panel" aria-label="Design your lanyard">
+    <div class="mk-tabs" role="group" aria-label="Customize">
+      <div class="mk-tab"><span class="thumb"><canvas id="tab-ribbon" aria-hidden="true"></canvas></span><button type="button" data-tab="ribbon" aria-pressed="true">Ribbon</button></div>
+      <div class="mk-tab"><span class="thumb"><canvas id="tab-badge" aria-hidden="true"></canvas></span><button type="button" data-tab="badge" aria-pressed="false">ID card</button></div>
+      <div class="mk-tab"><span class="thumb"><img src="./pics/clip.webp" alt=""></span><button type="button" data-tab="hardware" aria-pressed="false">Fit &amp; clip</button></div>
+      <div class="mk-tab"><span class="thumb"><img id="tab-spot" src="./pics/neck.webp" alt=""></span><button type="button" data-tab="spot" aria-pressed="false">Wear it</button></div>
+      <div class="mk-tab"><span class="thumb"><i data-g-icon="target"></i></span><button type="button" data-tab="position" aria-pressed="false" hidden>Position</button></div>
+    </div>
+    <div id="controls" class="mk-scroll" tabindex="0" role="region" aria-label="Design controls">
+      <section id="ribbon">
+        <div class="segment" role="group" aria-label="Print">
+          <button id="tiled" type="button" aria-pressed="true">Patterns</button>
+          <button data-choice="pattern" data-value="wrap" id="whole-ribbon" type="button" aria-pressed="false">Paint your own</button>
         </div>
-        <div class="model" id="model" role="group" tabindex="0" aria-label="3D preview. Drag or use the arrow keys to turn. Pinch, scroll or press plus and minus to zoom.">
-          <canvas id="live" aria-hidden="true"></canvas>
+        <div id="wrapPanel" class="box" hidden>
+          <canvas id="strip" width="4032" height="124" aria-label="Flat ribbon, left clip to right clip"></canvas>
+          <div class="fieldhead"><span id="wrap-size"></span><button class="link" id="clear-wrap" type="button" hidden>Remove</button></div>
+          <div class="btns"><button class="mk-btn" id="download-template" type="button" title="A flat picture of the whole ribbon to paint on"><i data-g-icon="arrow_down_to_line"></i>Template</button><button class="mk-btn ink" id="pick-wrap" type="button"><i data-g-icon="folder_open"></i>Upload</button></div>
+          <p id="wrap-note" class="note" hidden></p>
+          <div class="notice" id="wrap-status" role="status"></div>
         </div>
-        <div class="legend">
-          <div class="g-seg" role="group" aria-label="View">
-            <button id="wear" type="button" aria-pressed="true">Try on</button>
-            <button id="alone" type="button" aria-pressed="false">Lanyard</button>
-            <button id="card" type="button" aria-pressed="false">Card</button>
-          </div>
-          <button id="reverse" class="g-btn" type="button" aria-pressed="false" title="Turn the lanyard to see the back">Flip</button>
+        <div id="patterns" class="pics" role="group" aria-label="Ribbon pattern"></div>
+        <div id="webText" data-input="ribbonText">Your words</div>
+        <div id="webImage" class="box" hidden>
+          <div class="btns"><button class="mk-btn ink" id="pick-ribbon" type="button"><i data-g-icon="folder_open"></i>Upload a logo</button><button class="link" id="clear-ribbon" type="button">Remove</button></div>
+          <div id="ribbon-status" class="notice" role="status"></div>
         </div>
-        <div class="loading" id="loading" role="status"><span>Loading 3D…</span></div>
-        <noscript>Turn on JavaScript to run the 3D maker.</noscript>
-      </div>
-
-      <div class="dock"><div class="swatch-title"><strong>Palette</strong><span id="themeName">Ember</span></div>
-        <div id="palette" role="group" aria-label="Ribbon and card color sets"></div>
-      </div>
-    </section>
-    <section class="cast" aria-label="Design your lanyard">
-      <div class="segment" id="placement" role="group" aria-label="Wear position">
-        <button data-choice="mount" data-value="neck" aria-pressed="true">Neck</button>
-        <button data-choice="mount" data-value="hip" aria-pressed="false">Hip keychain</button>
-        <button data-choice="mount" data-value="chest" aria-pressed="false">Chest badge</button>
-      </div>
-      <div class="tabs" role="group" aria-label="Customize">
-        <button data-tab="position" aria-pressed="false" hidden>Position</button>
-        <button data-tab="ribbon" aria-pressed="true">Ribbon</button>
-        <button data-tab="badge" aria-pressed="false">ID card</button>
-        <button data-tab="hardware" aria-pressed="false">Fit &amp; clip</button>
-      </div>
-      <div id="controls" tabindex="0" role="region" aria-label="Design controls">
-        <section id="position" class="panel" hidden>
-          <div class="pair"><h2 id="side-title">Wearer’s side</h2><button class="link" id="reset-position">Reset position</button></div>
-          <div class="segment" role="group" aria-labelledby="side-title">
-            <button data-side="left" aria-pressed="true">Left</button>
-            <button data-side="right" aria-pressed="false">Right</button>
+        <div class="two"><div data-input="web">Ribbon</div><div data-input="ink">Print</div></div>
+        <div id="repeatField" data-input="repeat">Repeats</div>
+        <div id="stitchField" data-input="stitch">Stitched edges</div>
+        <div class="two"><div data-input="width">Width</div><div data-input="drop">Length</div></div>
+        <button id="edit-fit" type="button" hidden></button>
+      </section>
+      <section id="badge" hidden>
+        <div class="pics four" id="layouts" role="group" aria-label="Card layout"></div>
+        <button id="flip-card" type="button" hidden></button><button id="photo-jump" type="button" hidden></button>
+        <div id="full-info" class="box" hidden>
+          <div id="bleed-pick" class="btns"></div>
+          <div class="option" data-input="bleed">Fit</div>
+          <p id="card-size" class="note"></p><p class="note" id="bleed-note" hidden></p><button id="full-size" type="button" hidden></button>
+        </div>
+        <div id="showTextField" data-input="showText" hidden>Words on top</div>
+        <div id="badgeCopy" class="stack">
+          <div class="two"><div data-input="name">Name</div><div data-input="role">Role</div></div>
+          <div class="two"><div data-input="event">Team</div><div data-input="number">Pass</div></div>
+          <div class="option" data-input="face">Lettering</div>
+        </div>
+        <div id="card-colors" class="three"><div data-input="paper">Card</div><div data-input="accent">Accent</div><div data-input="type">Text</div></div>
+        <div class="box">
+          <div class="fieldhead"><h3 id="image-label">Picture or logo</h3><button class="link" id="clear-card" type="button">Remove</button></div>
+          <div class="btns" id="normal-pick">
+            <button class="mk-btn ink" id="pick-card" type="button"><i data-g-icon="folder_open"></i>Upload</button>
+            <button class="mk-btn" id="to-card" type="button">Use ribbon logo</button>
           </div>
-          <div class="pose-field"><div class="pair"><label class="g-field-label" for="pose-x">X position</label><output for="pose-x" id="read-x"></output></div>
-            <input type="range" class="g-range" id="pose-x" data-pose="x" step="1"></div>
-          <div class="pose-field"><div class="pair"><label class="g-field-label" for="pose-y">Y position</label><output for="pose-y" id="read-y"></output></div>
-            <input type="range" class="g-range" id="pose-y" data-pose="y" step="1"></div>
-          <div class="pose-field"><div class="pair"><label class="g-field-label" for="pose-turn">Rotation</label><output for="pose-turn" id="read-turn"></output></div>
-            <input type="range" class="g-range" id="pose-turn" data-pose="turn" step="1"></div>
-          <div class="pose-field"><div class="pair"><label class="g-field-label" for="pose-gap">Clearance</label><output for="pose-gap" id="read-gap"></output></div>
-            <input type="range" class="g-range" id="pose-gap" data-pose="gap" step="1"></div>
-          <p class="note" id="pose-note"></p>
-          <button class="link" id="pose-fit">Adjust size and clip</button>
-        </section>
-        <section id="ribbon" class="panel">
-          <div class="pair"><h2>Ribbon print</h2><button class="link" id="download-template" title="Download the full ribbon UV template PNG">Template PNG</button></div>
-          <div class="segment" role="group" aria-label="Print mode">
-            <button id="tiled" aria-pressed="true">Repeat pattern</button>
-            <button data-choice="pattern" data-value="wrap" id="whole-ribbon" aria-pressed="false">Full ribbon</button>
-          </div>
-          <div id="wrapPanel" class="small-box" hidden>
-            <div class="pair"><strong id="wrap-size"></strong><button class="link" id="clear-wrap" hidden>Remove</button></div>
-            <canvas id="strip" width="4032" height="124" aria-label="Flat ribbon, left clip to right clip"></canvas>
-            <div class="strip-key" aria-hidden="true"><span>Left clip</span><span>→</span><span>Back</span><span>→</span><span>Right clip</span></div>
-            <button class="g-btn g-btn--ink upload" id="pick-wrap">Choose full ribbon</button>
-            <p id="wrap-note" class="note"></p>
-            <p class="note">Set width and drop first. Paint over the template guides, then upload or paste a PNG, JPG or WebP here. The print runs once from left to right as seen from the front. Rotate back lettering 180° on the template.</p>
-            <div class="notice" id="wrap-status" role="status"></div>
-          </div>
-          <div id="patterns" class="tiles" role="group" aria-label="Ribbon pattern"></div>
-          <div id="webText" data-input="ribbonText">Ribbon text</div>
-          <div id="webImage" class="small-box" hidden>
-            <div class="pair"><strong>Repeating logo</strong><button class="link" id="clear-ribbon">Remove</button></div>
-            <button class="g-btn g-btn--ink upload" id="pick-ribbon">Choose logo</button>
-            <div class="note">Upload or paste a PNG, JPG or WebP. Transparent areas show the ribbon color.</div>
-            <div id="ribbon-status" class="notice" role="status"></div>
-          </div>
-          <div class="two"><div data-input="web">Ribbon</div><div data-input="ink">Print</div></div>
-          <div id="repeatField" data-input="repeat">Repeats per side</div>
-          <div id="stitchField" data-input="stitch">Stitched edges</div>
-          <div class="rule"></div>
-          <div class="two"><div data-input="width">Width</div><div data-input="drop">Drop</div></div>
-          <button class="link" id="edit-fit">Adjust clip and fit</button>
-        </section>
-        <section id="badge" class="panel" hidden>
-          <div class="pair"><h2>Card layout</h2><button id="flip-card" class="link">See back</button></div>
-          <div class="layouts" id="layouts" role="group" aria-label="Card layout"></div>
-          <button class="link" id="photo-jump">Picture or logo</button>
-          <div id="full-info" class="small-box" hidden>
-            <div class="pair"><strong>Full artwork / no text</strong><button id="full-size" class="link">Set size</button></div>
-            <div id="bleed-pick" class="pair"></div>
-            <p id="card-size" class="note"></p>
-            <div class="option" data-input="bleed">Image fit</div>
-            <p class="note" id="bleed-note"></p>
-          </div>
-          <div id="showTextField" data-input="showText" hidden>Show labels on artwork</div>
-          <div id="badgeCopy" class="stack">
-            <div class="two"><div data-input="event">Event or team</div><div data-input="role">Role</div></div>
-            <div class="two"><div data-input="name">Name</div><div data-input="number">Pass label</div></div>
-            <div class="option" data-input="face">Lettering</div>
-          </div>
-          <div id="card-colors" class="three"><div data-input="paper">Card</div><div data-input="accent">Accent</div><div data-input="type">Text</div></div>
-          <div class="small-box">
-            <div class="pair"><strong id="image-label">Picture or logo</strong><button class="link" id="clear-card">Remove</button></div>
-            <div class="pair" id="normal-pick">
-              <button class="g-btn g-btn--ink upload" id="pick-card">Choose image</button>
-              <button class="g-btn cross-use" id="to-card">Use ribbon logo</button>
+          <div class="note" id="file-note"></div>
+          <div class="btns name"><input class="g-input" id="username" aria-label="Roblox username" title="Looks up the public headshot on Roblox" placeholder="@username" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="20"><button class="mk-btn" id="portrait" type="button">Use avatar</button></div>
+          <div class="notice" role="status" id="card-status"></div>
+          <div id="image-options" class="stack" hidden>
+            <div id="frameField" class="option" data-input="frame">Frame</div>
+            <div id="crop" class="stack"><div class="option" data-input="fit">Fit</div>
+              <div data-input="scale">Size</div>
+              <div class="two"><div data-input="panX">Side to side</div><div data-input="panY">Up and down</div></div>
             </div>
-            <div class="note">Or paste a PNG, JPG or WebP in this tab. Your pictures stay on this device.</div>
-            <div class="note" id="file-note"></div>
-            <details class="username"><summary>Use a Roblox portrait</summary>
-              <p class="note">Sends a username to Grug and Roblox for a public headshot. The username stays out of links and recipes.</p>
-              <div class="pair"><input class="g-input" id="username" aria-label="Roblox username" placeholder="Username" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="20"><button class="g-btn" id="portrait">Find</button></div>
-            </details>
-            <div class="notice" role="status" id="card-status"></div>
-            <div id="image-options" class="stack" hidden>
-              <div id="frameField" class="option" data-input="frame">Frame</div>
-              <div id="crop" class="stack"><div class="option" data-input="fit">Image fit</div>
-              <div data-input="scale">Image scale</div>
-              <div class="two"><div data-input="panX">Move X</div><div data-input="panY">Move Y</div></div>
-              </div>
-              <div class="pair"><button class="link" id="center">Reset crop</button><button class="link" id="to-web">Repeat on ribbon</button></div>
-            </div>
+            <div class="btns"><button class="mk-btn" id="center" type="button">Reset</button><button class="mk-btn" id="to-web" type="button">Repeat on ribbon</button></div>
           </div>
-          <button class="link" id="edit-card-fit">Adjust card size and tilt</button>
-          <p class="note">The same artwork reads upright on both sides. Use fictional game details and artwork you can share.</p>
-        </section>
-        <section class="panel" id="hardware" hidden>
-          <div class="stack" id="clip-settings">
-          <div class="pair"><h2>Metal clip</h2><button class="link" id="view-lanyard">View lanyard</button></div>
-          <div class="metals" id="finishes" role="group" aria-label="Metal finish"></div>
+        </div>
+        <button id="edit-card-fit" type="button" hidden></button>
+      </section>
+      <section id="hardware" hidden>
+        <div class="stack" id="clip-settings">
+          <button id="view-lanyard" type="button" hidden></button>
+          <div class="pics four" id="finishes" role="group" aria-label="Metal"></div>
           <div class="two"><div data-input="angle">Clip turn</div><div data-input="tilt">Card tilt</div></div>
-          <div class="rule"></div>
-          </div>
-          <div class="stack" id="ribbon-fit">
-          <h2>Ribbon fit</h2>
-          <div class="two"><div data-input="width">Width</div><div data-input="drop">Drop</div></div>
-          <div class="rule"></div>
-          </div>
-          <h2>Card size</h2>
-          <div class="shapes" id="shapes" role="group" aria-label="Card proportions"></div>
-          <div class="two"><div data-input="cardWidth">Width</div><div data-input="cardHeight">Height</div></div>
-          <div class="small-box" id="bounds">
-            <div class="pair"><strong>Classic Neck</strong><button class="link" data-fit>Fit to bounds</button></div>
-            <p class="note" id="fitNote"></p>
-          </div>
-        </section>
-      </div>
-    </section>
-  </main>
-  <footer>
-    <span class="edition">Experimental · <a href="/directory/">Site directory</a></span>
-    <span class="wide-footer">Drag to orbit · Scroll to zoom</span>
-    <button id="save-design">Save design</button>
-    <button id="load-btn">Load design</button>
-    <button id="about" aria-label="Help and example, including credits">Help &amp; example</button>
-  </footer>
-</div>
+        </div>
+        <div class="stack" id="ribbon-fit"><div class="two"><div data-input="width">Ribbon width</div><div data-input="drop">Ribbon length</div></div></div>
+        <div class="pics four" id="shapes" role="group" aria-label="Card shape"></div>
+        <div class="two"><div data-input="cardWidth">Card width</div><div data-input="cardHeight">Card height</div></div>
+        <div class="box" id="bounds"><div class="fieldhead"><h3>Neck accessory</h3><button class="mk-btn ink" type="button" data-fit>Make it fit</button></div><p class="note" id="fitNote"></p></div>
+      </section>
+      <section id="spot" hidden>
+        <div class="pics" id="placement" role="group" aria-label="Where you wear it">
+          <button type="button" data-choice="mount" data-value="neck" aria-pressed="true"><div class="tile"><img src="./pics/neck.webp" alt=""></div><span>Neck</span></button>
+          <button type="button" data-choice="mount" data-value="hip" aria-pressed="false"><div class="tile"><img src="./pics/hip.webp" alt=""></div><span>Hip keychain</span></button>
+          <button type="button" data-choice="mount" data-value="chest" aria-pressed="false"><div class="tile"><img src="./pics/chest.webp" alt=""></div><span>Chest badge</span></button>
+        </div>
+      </section>
+      <section id="position" hidden>
+        <span id="side-title" hidden>Side</span>
+        <div class="segment" role="group" aria-label="Side"><button type="button" data-side="left" aria-pressed="true">Left</button><button type="button" data-side="right" aria-pressed="false">Right</button></div>
+        <div class="pose-field"><div class="fieldhead"><label for="pose-x">Side to side</label><output for="pose-x" id="read-x"></output></div><input type="range" id="pose-x" data-pose="x" step="1"></div><div class="pose-field"><div class="fieldhead"><label for="pose-y">Up and down</label><output for="pose-y" id="read-y"></output></div><input type="range" id="pose-y" data-pose="y" step="1"></div><div class="pose-field"><div class="fieldhead"><label for="pose-turn">Turn</label><output for="pose-turn" id="read-turn"></output></div><input type="range" id="pose-turn" data-pose="turn" step="1"></div><div class="pose-field"><div class="fieldhead"><label for="pose-gap">Off the body</label><output for="pose-gap" id="read-gap"></output></div><input type="range" id="pose-gap" data-pose="gap" step="1"></div>
+        <p class="note" id="pose-note" hidden></p>
+        <button class="mk-btn" id="reset-position" type="button"><i data-g-icon="arrow_uturn_up_left"></i>Reset</button><button id="pose-fit" type="button" hidden></button>
+      </section>
+    </div>
+  </section>
+</main>
 <input type="file" id="file-wrap" accept="image/png,image/jpeg,image/webp" hidden>
 <input type="file" id="file-ribbon" accept="image/png,image/jpeg,image/webp" hidden>
 <input type="file" id="file-card" accept="image/png,image/jpeg,image/webp" hidden>
 <input type="file" id="load" accept=".json,application/json" hidden>
-<div role="status" id="status" hidden></div>
-<dialog id="recipe-options" aria-labelledby="recipe-heading">
-  <div class="pair"><h2 id="recipe-heading" class="g-h3">Save design</h2><button class="g-tray-btn close" aria-label="Close"><i data-g-icon="cross"></i></button></div>
-  <p>Include all loaded pictures to reopen the complete design. Anyone with the file can see those pictures. The file stays on your device.</p>
-  <div class="pair downloads"><button id="settings-only" class="g-btn">Settings only</button><button id="include-art" class="g-btn g-btn--brand">Include images</button></div>
+<dialog id="recipe-options" class="mk-sheet" aria-labelledby="recipe-heading">
+  <div class="dialog-head"><h2 id="recipe-heading">Save your design</h2><button class="mk-round close" type="button" aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <div class="btns"><button id="include-art" class="mk-btn go lip" type="button">With pictures</button><button id="settings-only" class="mk-btn ink lip" type="button">Without</button></div>
+  <p class="note">Anyone you give the file to can see the pictures in it.</p>
   <div id="recipe-status" class="notice" role="status"></div>
 </dialog>
-<dialog id="downloads" aria-labelledby="export-heading">
-  <div class="pair"><h2 class="g-h3" id="export-heading">Export lanyard</h2><button class="g-tray-btn close" aria-label="Close"><i data-g-icon="cross"></i></button></div>
-  <div class="g-seg" role="group" aria-label="Model export">
-    <button data-mode="studio" aria-pressed="true">Roblox Studio</button>
-    <button data-mode="full" aria-pressed="false">Full detail</button>
+<dialog id="downloads" class="mk-sheet" aria-labelledby="export-heading">
+  <div class="dialog-head"><h2 id="export-heading">Your lanyard</h2><button class="mk-round close" type="button" aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <div class="mk-seg" role="group" aria-label="Model">
+    <button type="button" data-mode="studio" aria-pressed="true">Roblox Studio</button>
+    <button type="button" data-mode="full" aria-pressed="false">Full detail</button>
   </div>
-  <p class="note" id="mode-note"></p>
-  <div id="audit" class="small-box" role="status" aria-live="polite">
-    <strong id="progress"></strong>
+  <div class="btns saves"><button class="mk-btn go lip" type="button" data-file="glb" disabled><i data-g-icon="arrow_down_to_line"></i>Save GLB</button><button class="mk-btn ink lip" type="button" data-file="zip" disabled><i data-g-icon="box"></i>Save OBJ</button></div>
+  <p id="audit" class="mk-say" role="status" aria-live="polite"><span id="progress"></span></p>
+  <p id="export-status" class="mk-say" role="status" hidden></p>
+  <div class="btns three-up"><button class="mk-btn" type="button" id="save-png"><i data-g-icon="image"></i><span hidden>3D PNG</span>Picture</button><button class="mk-btn" type="button" id="save-art"><i data-g-icon="image"></i>Card</button><button class="mk-btn" type="button" id="save-web">Ribbon</button></div>
+  <details class="mk-more"><summary>Size and triangles</summary>
     <div class="digits" hidden></div>
-    <div class="note" id="counts"></div>
-    <div class="note" id="caps"></div>
-  </div>
-  <div class="pair downloads">
-    <button class="g-btn g-btn--brand" data-file="glb" disabled>GLB</button>
-    <button class="g-btn g-btn--ink" data-file="zip" disabled>OBJ + textures</button>
-  </div>
-  <div class="pair exports"><button class="link" id="save-art">Card PNG</button><button class="link" id="save-web">Ribbon tile PNG</button><button class="link" id="save-png">3D PNG</button></div>
-  <div class="rule"></div>
-  <div class="pair"><strong id="neck-title">Classic Neck</strong><button class="link" data-fit disabled>Fit to bounds</button></div>
-  <p class="note" id="neck-note"></p>
-  <details><summary>How to import into Studio</summary>
+    <p class="note" id="mode-note"></p><p class="note" id="counts"></p><p class="note" id="caps"></p>
+    <div class="fieldhead"><h3 id="neck-title">Neck accessory</h3><button class="mk-btn ink" type="button" data-fit disabled>Make it fit</button></div>
+    <p class="note" id="neck-note"></p>
+  </details>
+  <details class="mk-more"><summary>Import in Roblox Studio</summary>
+    <p>Experimental: not yet tested in Roblox Studio.</p>
     <ol>
       <li>Use the GLB to keep textures together. For OBJ, extract the ZIP and leave the MTL and PNGs beside the OBJ.</li>
       <li>Open Studio’s 3D Importer. Choose Studs for Scale Unit and Default for Classic rig scale. Check the printed face and size before importing.</li>
@@ -247,19 +198,20 @@
   </details>
   <p id="export-status" role="status" hidden></p>
 </dialog>
-<dialog id="credits" aria-labelledby="help-heading">
-  <div class="pair"><h2 class="g-h3" id="help-heading">Using the maker</h2><button class="g-tray-btn close" aria-label="Close"><i data-g-icon="cross"></i></button></div>
+<dialog id="credits" class="mk-sheet" aria-labelledby="help-heading">
+  <div class="dialog-head"><h2 id="help-heading">Help and credits</h2><button class="mk-round close" type="button" aria-label="Close"><i data-g-icon="cross"></i></button></div>
   <figure style="margin:1.1rem auto 1.3rem;text-align:center">
     <img src="./menu-preview.webp" width="480" height="480" loading="lazy" alt="Red and white lanyard with a matching black and red VIP pass" style="width:min(100%,17rem);height:auto;border-radius:var(--g-r-lg)">
     <figcaption style="margin-top:.5rem;font-size:.9rem"><strong>Imola 2027</strong> · Custom commission example</figcaption>
   </figure>
-  <p>Choose Neck, Hip keychain or Chest badge. Left and right refer to the character’s own sides. Each side remembers its position. X increases to the wearer’s right, Y goes up and clearance moves the model forward. Reset position restores only the current side.</p>
-  <p>Try a pattern, repeat a logo or choose Full ribbon. Set your width and drop before you download Template PNG. Paint over every guide. The strip runs from the left clip up the shoulder, around the neck and down to the right clip when viewed from the front. The top edge of the strip faces outward on the chest. Rotate text in the back section by 180° to read it from behind.</p>
+  <p>Under Wear it, choose Neck, Hip keychain or Chest badge. Left and right refer to the character’s own sides. Each side remembers its position. X increases to the wearer’s right, Y goes up and clearance moves the model forward. Reset position restores only the current side.</p>
+  <p>Try a pattern, repeat a logo or choose Paint your own. Set your width and drop before you download the Template. Paint over every guide. The strip runs from the left clip up the shoulder, around the neck and down to the right clip when viewed from the front. The top edge of the strip faces outward on the chest. Rotate text in the back section by 180° to read it from behind.</p>
   <p>Choose Full art on the ID card for a print without labels. Both sides show the same readable picture. Keep important details clear of the rounded corners and the slot on hanging cards. Fit &amp; clip adjusts the hardware and dimensions in studs.</p>
   <p>Drag to orbit. Pinch or scroll to zoom. Pan with two fingers or Shift and drag. Double-click to reset. Keyboard controls include the arrows, +, − and Home.</p>
-  <p>Save design creates a local JSON recipe with your text, colors and settings. Choose Include images for a complete copy, or Settings only to reattach the pictures later. Models and PNGs contain the artwork visible in the preview.</p>
-  <p>Randomize changes the display character only. Characters by Grug Digital. The editor’s sample passes are fictional.</p>
-  <details><summary>Credits and licenses</summary><pre>License
+  <p>Save design creates a local JSON recipe with your text, colors and settings. Choose With pictures for a complete copy, or Without to reattach the pictures later. Models and PNGs contain the artwork visible in the preview.</p>
+  <p>Model changes who wears it. Shuffle keeps your words and pictures and rolls the rest. Characters by Grug Digital. The editor’s sample passes are fictional.</p>
+  <p><a href="/directory/">Site directory</a></p>
+  <details class="mk-more"><summary>Credits and licenses</summary><pre>License
 =======
 
 You may use these characters, their textures and animations in any number of personal or commercial projects:
@@ -508,6 +460,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </pre></details>
 </dialog>
 <script type="application/json" id="payload">{"cast":[{"name":"Dain","bytes":373627,"colour":"lime"},{"name":"Lola","bytes":378621,"colour":"teal"},{"name":"Bram","bytes":371805,"colour":"orange"},{"name":"Tilly","bytes":368961,"colour":"pink"}]}</script>
+<script type="module" src="./look.js"></script>
 <script type="module" src="./tool.js"></script>
 </body>
 </html>

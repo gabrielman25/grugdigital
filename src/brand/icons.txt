@@ -115,3 +115,4 @@ smiley_face
 bow_and_arrow
 # The maker pages (static/grug/maker.css)
 scissors
+target

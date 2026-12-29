@@ -42,6 +42,12 @@ body.mk{--gap:16px;--soft:var(--g-bg);--stage:var(--g-lime);--r:26px;margin:0;he
 .mk-seg button:hover{color:var(--g-text)}
 .mk-seg button:is([aria-pressed=true],[aria-selected=true],.is-on){background:var(--g-ink);color:var(--g-white)}
 
+.mk-round.word{width:auto;padding:0 16px;border-radius:22px;font:750 14px/1 var(--g-font)}
+/* Colours, standing down the left of the stage */
+.mk-rail{position:absolute;z-index:3;left:16px;top:50%;transform:translateY(-50%);display:grid;gap:10px}
+.mk-rail button{width:42px;height:42px;border-radius:50%;border:0;padding:0;overflow:hidden;box-shadow:0 0 0 3px var(--g-surface);transition:transform .16s}
+.mk-rail button:hover{transform:scale(1.1)}.mk-rail button[aria-pressed=true]{box-shadow:0 0 0 3px var(--g-surface),0 0 0 6px var(--g-ink)}
+
 /* The round buttons */
 .mk-acts{position:absolute;z-index:3;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:center;gap:22px;padding:14px 12px 38px;isolation:isolate;background-color:inherit;pointer-events:none}
 .mk-acts::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--g-white);opacity:.52}
@@ -62,8 +68,16 @@ body.mk{--gap:16px;--soft:var(--g-bg);--stage:var(--g-lime);--r:26px;margin:0;he
 .mk-tabs>button>.g-icon{font-size:22px;margin-top:4px}
 .mk-tabs .tile{pointer-events:none;width:100%}
 .mk-tabs .thumb{width:min(100%,74px);margin:auto;aspect-ratio:1.3;border-radius:13px}
+.mk-tab{position:relative;border-radius:18px;padding:7px 4px 10px;display:grid;justify-items:center;gap:7px;transition:background-color .2s}
+.mk-tab:has(>button[hidden]){display:none}
+.mk-tab>button{border:0;background:none;padding:0;font:750 13px/1 var(--g-font);color:var(--g-muted);white-space:nowrap}.mk-tab>button::after{content:"";position:absolute;inset:0;border-radius:18px}
+.mk-tab:hover>button{color:var(--g-text)}.mk-tab:has(>button[aria-pressed=true]){background:var(--g-surface)}.mk-tab>button[aria-pressed=true]{color:var(--g-text)}
+.mk-tab>button:focus-visible{outline:0}.mk-tab>button:focus-visible::after{outline:3px solid var(--g-ink)}
+.mk .mk-tab>.thumb{display:grid;place-items:center;font-size:24px}
 .mk-scroll{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;padding:14px 18px 20px}
 .mk-scroll::-webkit-scrollbar{display:none}
+
+body.mk:has(.mk-wait:not([hidden])) .mk-scroll{visibility:hidden}
 
 /* What goes in a panel */
 .mk .field+.field{margin-top:20px}
@@ -133,6 +147,7 @@ body.mk{--gap:16px;--soft:var(--g-bg);--stage:var(--g-lime);--r:26px;margin:0;he
  .mk-seg button{padding:9px 12px;font-size:13px}
  .mk-acts{gap:15px;padding:10px 10px 14px}.mk-act{width:46px;height:46px}.mk-act.big{width:60px;height:60px}.mk-act.big :is(.g-icon,svg){font-size:29px}.mk-act :is(.g-icon,svg){font-size:21px}.mk-act::after{display:none}
  .mk-tabs{padding:8px 8px 2px;gap:4px}.mk-tabs>button{padding:5px 3px 8px;gap:5px;border-radius:15px;font-size:12px}.mk-tabs .thumb{width:54px;border-radius:11px}
+ .mk-tab{padding:5px 3px 8px;gap:5px;border-radius:15px}.mk-tab>button{font-size:12px}.mk-round.word{padding:0 13px}.mk-rail{left:10px;gap:8px;top:46%}.mk-rail button{width:30px;height:30px}
  .mk-scroll{padding:10px 14px 16px}.mk .field+.field{margin-top:16px}
  .mk-sheet{width:100vw;max-width:none;margin:auto 0 0;border-radius:24px 24px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom));max-height:92dvh}
 }
