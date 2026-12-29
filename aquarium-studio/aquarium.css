@@ -1,0 +1,19 @@
+/* The aquarium maker's own pieces, over the shared look in /static/grug/maker.css */
+body.mk{--stage:color-mix(in srgb,var(--g-teal) 42%,var(--g-white))}
+[hidden]{display:none!important}
+#stage{background:var(--stage)}#stage::before{content:none}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#view:active{cursor:grabbing}
+.plate{display:flex;align-items:baseline;gap:10px;white-space:nowrap;background:var(--g-surface);border-radius:15px;padding:13px 17px;font:850 17px/1 var(--g-font);letter-spacing:-.03em}.plate span{font:700 13px/1 var(--g-font);letter-spacing:0;color:var(--g-muted)}.plate span:empty{display:none}
+#webglError{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);text-align:center;width:min(320px,80%)}
+.mk-acts,.mk-acts::before{background:none}
+.mk-tabs>button .thumb{display:grid!important;place-items:center;font-size:24px}.mk-tabs>button .g-icon{color:var(--g-ink)}
+.mk-tabs>button:nth-child(1) .thumb{--bg:var(--g-blue-glow)}.mk-tabs>button:nth-child(2) .thumb{--bg:var(--g-orange-glow)}.mk-tabs>button:nth-child(3) .thumb{--bg:var(--g-lime)}
+#tank .thumb{display:grid;place-items:center;--bg:var(--g-teal)}#tank .thumb i{display:block;border-radius:5px;background:var(--g-teal-deep);border-bottom:7px solid #c6ab81;box-sizing:content-box}
+.mk .mk-tiles.wide .thumb{aspect-ratio:1.667}.mk .mk-tiles.wide .thumb img{object-fit:cover}
+#inside .thumb{--bg:var(--g-teal)}#inside .thumb img{object-fit:contain}#inside [data-for=rockKind] .thumb img{object-fit:cover;width:100%;height:100%}
+.mk-slide output{font:750 14px/1 var(--g-font);color:var(--g-muted);font-variant-numeric:tabular-nums}.mk-unit{display:flex;align-items:center;gap:6px;font:700 13px/1 var(--g-font);color:var(--g-muted)}
+.mk-btn{min-height:48px;width:100%}.mk-btn .g-icon{font-size:17px}
+.sands button{width:48px;height:48px;border:0;padding:0;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--g-surface);transition:transform .16s;justify-self:center}.sands button:hover{transform:scale(1.08)}.sands button[aria-pressed=true]{box-shadow:0 0 0 3px var(--g-surface),0 0 0 6px var(--g-ink)}.sands input{justify-self:center}
+#paper{display:block;width:100%;border-radius:18px;margin-bottom:14px}.guide-end{display:flex;gap:8px;margin:16px 0 8px}.guide-end .mk-btn{flex:1;min-height:54px;background:var(--soft)}.guide-end .go{background:var(--g-lime)}
+@media(max-width:760px){.plate{padding:11px 13px;font-size:14px}.plate span{display:none}}
+.tile .thumb{position:relative}.tile[aria-pressed=true] .thumb::after{content:"";position:absolute;inset:0;border:3px solid var(--g-ink);border-radius:inherit}
