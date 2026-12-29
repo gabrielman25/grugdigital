@@ -1,5 +1,5 @@
 import * as S from './studio.mjs';
-import { fitPair } from './outfit.mjs';
+import { fitPair, kimilandFitPair } from './outfit.mjs';
 import { THEMES } from '../engines/roblox-face.mjs';
 export const types={classic:['shirt','Classic','#2f4be0'],wear:['clothes_hanger','3D wear','#4fd8c4'],hair:['hair','Hair','#ef5023'],face:['smiley_face','Faces','#9be338'],body:['person_body','Body','#6c00ff'],gear:['glasses','Gear','#ff8fc2'],pose:['person_jump','Pose','#ffc833']};
 export const slots={classic:['Sets','Shirts','Pants'],wear:['Tops','Bottoms'],hair:['Styles','Fringe','Extras'],face:['Classic','Drawn','Custom']};
@@ -31,6 +31,7 @@ const look=(id,rig='R6')=>{
     hair:S.makeHair(10,'#492d20','#ff8fc2','tips')};
 };
 export function match(d){
+  const themed=kimilandFitPair(d);if(themed)return themed;
   const a=special.find(a=>a[0]===d?.id);if(!a)return;
   const [id,top,bottom]=a;
   return {top:{...S.matchPiece(top,d,'top'),ready:id+'-top'},bottom:{...S.matchPiece(bottom,d,'bottom'),ready:id+'-bottom'}};

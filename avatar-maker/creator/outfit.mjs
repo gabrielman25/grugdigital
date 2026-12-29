@@ -27,6 +27,16 @@ function period({drole:r}){
   if(['blacksmith','villager','squire','jester'].includes(r))return ['LongSleeveTee','Chinos','plain'];
   return ['BikerJacket','LeatherPants','plain'];
 }
+// Native fitted wardrobe has no plate-armor or tactical-vest mesh. These are
+// explicitly role-inspired matching jacket/trouser (or skirt) pairs, never
+// advertised as 3D armor. Classic keeps the genuine native painted armor.
+export function kimilandFitPair(d){
+  if(!d?.kimilandTheme)return null;
+  const [top,bottom,pattern]=d.kimilandTheme==='military'?uniform(d.p):period(d.p);
+  const a=S.matchPiece(top,d,'top'),b=S.matchPiece(bottom,d,'bottom');
+  Object.assign(a.p,{pat:pattern});Object.assign(b.p,{bpat:pattern});
+  return {top:a,bottom:b};
+}
 // Military and Medieval store 'auto' on the template and have unrelated fallback
 // t1/b1 values. Read the actual painted fabric on the front panels, skipping
 // transparent pixels. Retain a second distinct swatch for trim and camo.
@@ -66,6 +76,7 @@ function nativePiece(d,slot){
   return item;
 }
 async function fitted(d,slot){
+  const themed=kimilandFitPair(d);if(themed)return themed[slot];
   if(d.line==='kimiland'){
     const name=kimiland[d.p[slot]]||(slot==='top'?'TShirt':'Jeans');
     return S.matchPiece(name,d,slot);

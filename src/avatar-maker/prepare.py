@@ -30,6 +30,9 @@ def cloth(path):
     scripts=re.findall(r'<script([^>]*)>(.*?)</script>',read(path,C),re.S)
     assert len(scripts)==5
     (packs,art,worker,main,notice)=[d for attr,d in scripts]
+    # Native Kimiland swatches for the existing military camo painter. No
+    # original worker palette, geometry, pattern or UV construction is replaced.
+    worker=once(worker,'k3={forest:["#6f7a4a"','k3={kimilandRose:["#f986a9","#ee5f8c","#fffaf0","#d3c2f8","#5b8fcb"],kimilandSky:["#92c8f8","#5b8fcb","#fffaf0","#d3c2f8","#74b4ea"],kimilandLilac:["#d3c2f8","#5b8fcb","#ffa3bd","#fffaf0","#ee5f8c"],forest:["#6f7a4a"')
     for fn,v in [('collections.json',packs),('kimi.json',art),('classic-worker.js',worker),('clothing-notices.txt',notice)]:write(fn,v)
     # Keep the generator's own worker, palette, print layers, folds, join, PS1 pass and PNG encoder.
     # Only remove its page UI, standalone storage and download actions.

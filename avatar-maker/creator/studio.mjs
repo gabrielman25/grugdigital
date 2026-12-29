@@ -8,7 +8,8 @@ import { normals } from './binary.mjs';
 export { Hair, HairMesh, HairGen, Kit3D, randomFace, CLASSIC, DECAL };
 export const clone=x=>structuredClone(x);
 export const lines={street:'Street',grug:'Grug',kimiland:'Kimiland',mil:'Military',med:'Medieval'};
-export const palette={cream:'#fffaf0',pink:'#f986a9',soft:'#ffa3bd',blue:'#74b4ea',sky:'#92c8f8',butter:'#ffeea0',lilac:'#d3c2f8',rasp:'#ee5f8c',denim:'#5b8fcb'};
+import {palette,rollKimiland} from './kimiland-variants.mjs';
+export {palette};
 export const nextSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]>>>1;
 export function dice(seed){
   let a=seed|0;
@@ -60,7 +61,7 @@ async function classic(){
     .then(([m,a,b])=>m.classic(a,b)).catch(e=>{maker=null;throw e});
   return maker;
 }
-export async function roll(line,seed){return (await classic()).roll(line,String(seed))}
+export async function roll(line,seed){const engine=await classic();return line==='kimiland'?rollKimiland(engine,seed):engine.roll(line,String(seed))}
 const cachePair=lru(8),cacheModel=lru(8),cacheClothes=lru(7),cacheFace=lru(2);
 export async function classicPair(d){
   await loaded;

@@ -1,6 +1,7 @@
 import {$,canvas,cn,safe,seedNumber,saveBlob,png,fromPixels,text,dialog,orbit,mountCatalog} from '/static/grug/generated-catalog.mjs';
 import {requireCatalogLicense,installCatalogLicense} from '/static/grug/catalog-license.mjs';
 import * as T from '/avatar-maker/engines/tools.mjs';
+import {rollKimiland} from '/avatar-maker/creator/kimiland-variants.mjs';
 
 const BASE='/avatar-maker/',ROOT=BASE+'engines/',W=585,H=559;
 const lines={street:'Streetwear',grug:'Grug',kimiland:'Kimiland',mil:'Military',med:'Medieval'};
@@ -15,7 +16,7 @@ function label(d,slot){
  if(!what||what==='none')return null;
  const title=cn(what).replace(/^Kimi /,'');
  const name=d.name?cn(d.name):title;
- return {title:d.name?name+' · '+title:title,sub:lines[d.line]+' · '+(slot==='shirt'?'Classic shirt':'Classic pants'),tag:d.id?'Studio design':'Generated',terms:[name,title,what,d.line,lines[d.line],d.p?.pat,d.p?.bpat,d.p?.t1,d.p?.b1,slot].filter(Boolean).join(' ').toLowerCase(),background:BACKGROUND,d,slot,key:d.id||d.line+'-'+d.seed};
+ return {title:d.name?name+' · '+title:title,sub:lines[d.line]+(d.kimilandTheme?' · '+cn(d.kimilandTheme):'')+' · '+(slot==='shirt'?'Classic shirt':'Classic pants'),tag:d.id?'Studio design':'Generated',terms:[name,title,what,d.line,lines[d.line],d.kimilandTheme,d.p?.pat,d.p?.bpat,d.p?.t1,d.p?.b1,slot].filter(Boolean).join(' ').toLowerCase(),background:BACKGROUND,d,slot,key:d.id||d.line+'-'+d.seed};
 }
 function okay(row,q){return !q||q.toLowerCase().split(/\s+/).every(x=>row.terms.includes(x))}
 const first=['kimi-sky-rush','grug-works-in-my-cave','kimi-velour-set','street-mix-1','kimi-letterman','grug-bomber','med-knight','street-mix-7','grug-keyboard','mil-medic','kimi-argyle','street-mix-6','kimi-track-star','grug-layers','mil-infantry','med-archer'];
@@ -36,7 +37,7 @@ async function series(s){
    // Recipe metadata is fast; avoid painting a thousand unmatched assets.
    let attempts=0;while(rows.length<=i&&attempts++<1200){
     if(s.source==='all'&&knownAt<known.length&&rows.length%3===0){rows.push(known[knownAt++]);continue}
-    const n=next++,line=wanted[n%wanted.length],d=m.roll(line,String((base+Math.imul(n+1,2719))>>>0)),r=label(d,s.slot);
+    const n=next++,line=wanted[n%wanted.length],seed=String((base+Math.imul(n+1,2719))>>>0),d=line==='kimiland'?rollKimiland(m,seed):m.roll(line,seed),r=label(d,s.slot);
     if(r&&okay(r,s.q))rows.push(r);
    }
    if(rows[i])return rows[i];ended=true;return null;

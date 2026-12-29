@@ -30,7 +30,8 @@ def main(only):
             const source=sew.collections.filter(e=>e.line===s.line).flatMap(e=>e.outfits).find(e=>e.name===s.name&&e.seed===s.seed);
             if(source)Object.assign(s,source);
           }
-          return catalog;
+          const {expandKimilandCatalog}=await import('/src/avatar-maker/generator/kimiland-variants.mjs');
+          return expandKimilandCatalog(catalog);
         }""")
         styles={d['id']:d for d in styles}
         assert len(styles)>85
