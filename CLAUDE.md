@@ -149,6 +149,20 @@ unasked.
 - `/history/` shows every earlier home page. The blank "under construction" home (December 4 to 8, 2026) is the last
   commit before this one on `main` if it ever needs a place there.
 
+## On a phone the site is an app (`static/grug/phone-app.js`, December 2026)
+
+The owner's call: on a phone every page looks like an app, needs full screen (a box in the middle, everything behind it blurred, one tap) and has an
+**install bar at the very bottom**. `functions/_middleware.js` (`PHONE`) puts a few lines first in every page's `<body>`; only a phone (touch and a short
+side under 600) then loads `static/grug/phone-app.js` and `.css`. **A computer and a tablet load nothing and must never change.** Read the comment at the top of the
+script first. What to know when making a page:
+
+- The first tap keeps one window in full screen and later pages open in a frame inside it (`GrugPhone.go(url)`), so a page must not break out of a frame.
+- `TABS` lists the pages with the tabs at the bottom, `NAMES` the short names in the app bar. A maker needs neither: Back takes the logo's place in its bar.
+- One-screen pages size themselves with `100dvh`; the script makes them shorter by the install bar.
+- `static/grug/app.webmanifest` is the whole site's app. The Avatar Maker and the skin converter keep their own (`OWN`) and open outside the frame.
+- No service worker on purpose: nothing old is ever served.
+- The installed site counts as full screen, so it shows neither the box nor the bar. iPhone has no full screen for pages: no box there, the bar shows how to add it by hand.
+
 ## Every public page is reachable from the home page (the owner's rule, December 2026)
 
 A page that goes public gets its link in the same push: a tile in the menu (`MENU` in `static/grug/menu.js`, shared by
