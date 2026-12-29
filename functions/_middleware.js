@@ -119,14 +119,6 @@ async function fromLegacy(ctx, legacy, path, url, fallback) {
 // A page whose footer already links /directory/ (the storefront's) is left alone. Otherwise the link joins the page's
 // own footer, or, with no footer, sits in a small grey bar at the end of the page. Full-screen pages (the games, the
 // studios: a page that doesn't scroll, or one a canvas fills) get no bar, so nothing covers or shifts a game.
-const PHONE = `<script data-grug-phone>(function(w,d){try{
-  if (w.top !== w && !(w.frameElement && w.frameElement.id === 'pa-frame')) return;
-  if (!(navigator.maxTouchPoints > 0 && w.matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600)) return;
-  d.documentElement.classList.add('pa');
-  var own = d.querySelector('link[rel=manifest]');
-  d.write((own ? '' : '<link rel="manifest" href="/static/grug/app.webmanifest"><link rel="apple-touch-icon" href="/static/grug/app/icon-192.png"><meta name="apple-mobile-web-app-title" content="Grug Digital"><meta name="apple-mobile-web-app-capable" content="yes">')
-    + '<link rel="stylesheet" href="/static/grug/phone-app.css"><script src="/static/grug/phone-app.js"><\\/script>');
-} catch (e) {}})(window, document)</script>`;
 const DIR = /^\/directory(\/|\/index\.html)?$/;
 const DIRLINK = `<script data-grug-dirlink>(function(){
   if (window.top !== window.self) return;
@@ -174,13 +166,42 @@ const DIRLINK = `<script data-grug-dirlink>(function(){
   if (document.readyState === 'complete') setTimeout(late, 300); else addEventListener('load', function () { setTimeout(late, 300); });
 })();</script>`;
 
-// A phone gets the site as an app (static/grug/phone-app.js, the owner's call, December 2026): these few lines go at the
-// end of every page's <head>. On a computer or a tablet they do nothing. The restaurants' section is left as it is.
-function withPhone(res, path) {
+/* ---------- the site as an app, on phones ---------- */
+// A phone gets the site as an app (static/grug/phone-app.js, the owner's call, December 2026): these few lines go first in
+// every page's <body>. On a computer or a tablet they do nothing. The restaurants' section is left as it is.
+// Some makers carry a strict security policy of their own in a <meta>: it is told about these lines, and that this site's
+// own pages may open in a frame.
+const PHONE = `<script data-grug-phone>(function(w,d){try{
+  if (w.top !== w && !(w.frameElement && w.frameElement.id === 'pa-frame')) return;
+  if (!(navigator.maxTouchPoints > 0 && w.matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600)) return;
+  d.documentElement.classList.add('pa');
+  var add = function (t, o) { var e = d.createElement(t), k; for (k in o) e.setAttribute(k, o[k]); d.head.appendChild(e); };
+  if (!d.querySelector('link[rel=manifest]')) {
+    add('link', { rel: 'manifest', href: '/static/grug/app.webmanifest' });
+    add('link', { rel: 'apple-touch-icon', href: '/static/grug/app/icon-192.png' });
+    add('meta', { name: 'apple-mobile-web-app-title', content: 'Grug Digital' });
+    add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
+  }
+  d.write('<link rel="stylesheet" href="/static/grug/phone-app.css"><script src="/static/grug/phone-app.js"><\\/script>');
+} catch (e) {}})(window, document)</script>`;
+let phoneHash = null;
+function phonePolicy(csp, hash) {
+  const p = csp.split(';').map(x => x.trim()).filter(Boolean), has = n => p.findIndex(x => x.split(/\s+/)[0] === n);
+  let i = has('script-src');
+  if (i >= 0 && !p[i].includes("'unsafe-inline'")) p[i] += " 'sha256-" + hash + "'";
+  for (const n of ['script-src', 'style-src']) { i = has(n); if (i >= 0 && !p[i].includes("'self'")) p[i] += " 'self'"; }
+  for (const n of ['frame-src', 'manifest-src']) { i = has(n); if (i < 0) p.push(n + " 'self'"); else if (/'none'/.test(p[i])) p[i] = n + " 'self'"; }
+  return p.join('; ');
+}
+async function withPhone(res, path) {
   const type = res.headers.get('content-type') || '';
   if (res.status !== 200 || !/text\/html/i.test(type) || path.startsWith('/restaurants/')) return res;
+  if (!phoneHash) {
+    const js = PHONE.slice(PHONE.indexOf('>') + 1, PHONE.lastIndexOf('</script>'));
+    phoneHash = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(js)))));
+  }
   let done = false;
-  return new HTMLRewriter().on('head', { element(el) { if (!done) { done = true; el.append(PHONE, { html: true }); } } }).transform(res);
+  return new HTMLRewriter().on('meta[http-equiv="Content-Security-Policy"]', { element(el) { el.setAttribute('content', phonePolicy(el.getAttribute('content') || '', phoneHash)); } }).on('body', { element(el) { if (!done) { done = true; el.prepend(PHONE, { html: true }); } } }).transform(res);
 }
 
 function withDirLink(res) {

@@ -1,5 +1,5 @@
 /* The site as an app, on phones only (the owner's call, December 2026).
-   functions/_middleware.js puts a few lines in every page's <head> (PHONE there): a phone loads this file and
+   functions/_middleware.js puts a few lines first in every page's <body> (PHONE there): a phone loads this file and
    phone-app.css, a computer or a tablet loads neither. What it does:
 
    1. THE BOX. A phone that isn't in full screen sees one box in the middle, with the page blurred behind it, until it is
@@ -255,6 +255,7 @@
     function leave() {
       try { W.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false })); } catch (e) {}
       BLOCK.forEach(function (n) { stop[n] = 1; });
+      var look = D.createElement('link'); look.rel = 'stylesheet'; look.href = '/static/grug/phone-app.css'; D.head.appendChild(look);   // the first one goes with the page
       W.requestAnimationFrame = function () { return 0; };
       var last = setTimeout(function () {}, 0), i; for (i = 1; i < last && i < 200000; i++) if (!keep[i]) { clearTimeout(i); clearInterval(i); }
       warm.work.forEach(function (w) { try { w.terminate(); } catch (e) {} });
@@ -339,7 +340,7 @@
   if (framed) app.adopt(W);
 
   /* ---------- the look ---------- */
-  var TABS = /^\/($|index\.html|packs\/|asset-studio\/(index\.html)?$|pack-shack\/|toolbox\/|gold\/|wallet\/|mcskins\/|research\/|studio\/$|minecraft-skins\/|roblox-classic-clothing\/|roblox-skyboxes\/|roblox-to-minecraft\/$|support|privacy|terms)/;
+  var TABS = /^\/($|index\.html|packs\/|asset-studio\/(index\.html)?$|pack-shack\/|toolbox\/|gold\/|wallet\/|mcskins\/|research\/|studio\/$|minecraft-skins\/|roblox-classic-clothing\/|roblox-skyboxes\/|roblox-to-minecraft\/$)/;
   var ROOTS = { '/': 'home', '/packs/': 'packs', '/roblox-classic-clothing/': 'swipe', '/minecraft-skins/': 'swipe' };
   var NAMES = {
     '/': '', '/packs/': 'Packs', '/pack-shack/': 'Pack Shack', '/toolbox/': 'Tools', '/gold/': 'Grug Gold', '/wallet/': 'Wallet', '/mcskins/': 'Minecraft', '/skins/': 'Roblox to Minecraft',
@@ -360,8 +361,9 @@
 
   function button(cls, label, ic) { var b = D.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('aria-label', label); b.innerHTML = icon(ic); return b; }
   function bar() {
-    var nav = D.querySelector('.mk-bar') || D.querySelector('.g-nav'); if (!nav || nav.querySelector('.pa-back')) return;
-    var logo = nav.querySelector('a[href="/"]') || nav.querySelector(':scope > .g-logo');
+    var mark = [].filter.call(D.querySelectorAll('a[href="/"]'), function (a) { return a.querySelector('[data-g-logo],.g-logo,svg') && !a.closest('footer,#pa-tabs,.gm') && !/^Back/.test(a.getAttribute('aria-label') || ''); })[0];
+    var nav = D.querySelector('.mk-bar') || D.querySelector('.g-nav') || (mark && mark.closest('header,nav')); if (!nav || nav.querySelector('.pa-back')) return;
+    var logo = mark && nav.contains(mark) ? mark : nav.querySelector(':scope > .g-logo');
     nav.classList.add('pa-bar');
     if (root !== 'home') {
       if (logo) logo.classList.add('pa-logo');
@@ -369,7 +371,7 @@
         var b = button('pa-back', 'Back', 'arrow_left'); b.addEventListener('click', function () { app.back(); });
         if (logo) logo.before(b); else nav.prepend(b);
       }
-      if (!nav.querySelector('h1,.app-title,form')) {
+      if (nav.matches('.g-nav') && ![].some.call(nav.querySelectorAll('h1,h2,[class*=title],[class*=name],form'), function (n) { return n.offsetWidth > 1; })) {
         var t = D.createElement('span'); t.className = 'pa-name'; t.textContent = name();
         if (logo) logo.after(t); else nav.prepend(t);
         var here = nav.querySelector('.ps-here'); if (here) here.classList.add('pa-logo');
@@ -458,7 +460,7 @@
     });
     sheet.innerHTML = '<div class="head">Make<button type="button" aria-label="Close">' + icon('cross') + '</button></div>' + Object.keys(g).filter(function (k) { return g[k].length; }).map(function (k) {
       return '<h2>' + k + '</h2><div class="grid">' + g[k].map(function (l) {
-        return '<a href="' + esc(l[1]) + '"><img loading="lazy" decoding="async" src="' + esc(l[2]) + '" alt="">' + esc(l[0].replace(/^Roblox (?=.*(Maker|faces|skyboxes))/i, '').replace(/ · WIP$/, '').replace(/^./, function (c) { return c.toUpperCase(); })) + '</a>';
+        return '<a href="' + esc(l[1]) + '"><img loading="lazy" decoding="async" src="' + esc(l[2]) + '"' + (l[1] === '/character/stylized/' ? ' style="object-position:14% 50%"' : '') + ' alt="">' + esc(l[0].replace(/^Roblox (?=.*(Maker|faces|skyboxes))/i, '').replace(/ · WIP$/, '').replace(/^./, function (c) { return c.toUpperCase(); })) + '</a>';
       }).join('') + '</div>';
     }).join('');
   }
@@ -492,6 +494,7 @@
     if (start.done || !D.body) return; start.done = 1;
     try { home(); } catch (e) { console.error(e); }
     try { bar(); build(); } catch (e) { console.error(e); }
+    [500, 1500, 4000].forEach(function (ms) { W.setTimeout(function () { if (!D.querySelector('.pa-bar')) try { bar(); } catch (e) {} }, ms); });   // a page that draws its own bar
     if (!framed) { var short = function () { if (H.classList.contains('pa-strip') && !H.classList.contains('pa-shell') && !D.body.classList.contains('pa-short') && Math.abs(D.body.offsetHeight - innerHeight) < 2 && !tabs) D.body.classList.add('pa-short'); }; short(); setTimeout(short, 600); }
     if (framed) {
       var t = D.querySelector('title'); if (t) new MutationObserver(function () { app.sync(W); }).observe(t, { childList: true });
