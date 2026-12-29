@@ -12,14 +12,15 @@
       ['Find a 3D model', '/asset-studio/', '/static/grug/menu-previews/find.webp'],
       ['Characters', '/asset-studio/#search-everything&type=people', '/static/grug/menu-previews/featured-people.webp'],
       ['Monsters', '/asset-studio/#search-everything&type=monsters', '/static/grug/menu-previews/featured-monsters.webp'],
-      ['Landscapes', '/asset-studio/#search-everything&type=landscapes', '/static/grug/menu-previews/featured-landscapes.webp']] },
+      ['Landscapes', '/asset-studio/#search-everything&type=landscapes', '/static/grug/menu-previews/featured-landscapes.webp'],
+      ['Roblox Classic Clothing', '/roblox-classic-clothing/', '/avatar-maker/engines/classic-shirt.webp']] },
     { name: 'Characters', icon: 'people', accent: 'pink', links: [
       ['GrugSapiens™', '/asset-studio/characters/', '/static/grug/menu-previews/grugsapiens.webp'],
       ['Stylized Character Creator', '/character/stylized/', '/static/grug/menu-previews/stylized-creator.webp'],
-      ['Avatar Maker R6/R15', '/avatar-maker/', '/static/grug/menu-previews/avatar-maker.webp']] },
+      ['Avatar Maker R6/R15', '/avatar-maker/', '/static/grug/menu-previews/avatar-maker.webp'],
+      ['Minecraft Skins', '/minecraft-skins/', '/static/grug/menu-previews/skins.webp']] },
     { name: 'Pack Shack', icon: 'shop', accent: 'orange', small: true, all: '/pack-shack/', services: [
       ['Roblox to Minecraft', '/skins/', '/static/grug/menu-previews/roblox-minecraft.webp'],
-      ['Skins', '/mcskins/', '/static/grug/menu-previews/skins.webp'],
       ['Servers', '/mcskins/#/servers', '/static/grug/menu-previews/servers.webp'],
       ['Capes', '/mcskins/#/capes', '/static/grug/menu-previews/capes.webp'],
       ['Questions', '/mcskins/#/faq', '/static/grug/menu-previews/questions.webp']
