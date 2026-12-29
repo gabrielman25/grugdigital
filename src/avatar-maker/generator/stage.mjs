@@ -171,7 +171,8 @@ export function front({shirt,pants},slot){
 let flat;
 async function flatPreview(d,slot){
   const n=d.id&&!starters.includes(d.id)?catalog.findIndex(p=>p.id===d.id):-1;
-  if(n<0)return front(await classicPair(d),slot);
+  // The ten Kimiland additions have no cells in the original preview sheet.
+  if(n<0||d.kimilandTheme)return front(await classicPair(d),slot);
   if(flat?.slot!==slot){
     flat?.image?.close();
     const res=await fetch(new URL('../engines/classic-'+slot+'.webp',import.meta.url));
