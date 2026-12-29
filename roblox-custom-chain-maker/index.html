@@ -21,70 +21,58 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Roblox Custom Chain Maker","description":"A Roblox chain maker and 3D necklace maker for custom name pendants.","url":"https://grugdigital.com/roblox-custom-chain-maker/","applicationCategory":"DesignApplication","browserRequirements":"Requires WebGL 2 and JavaScript","publisher":{"@type":"Organization","name":"Grug Digital","url":"https://grugdigital.com/"}}</script>
 <link rel="stylesheet" href="/static/grug/grug.css">
 <link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="/static/grug/maker.css">
 <link rel="stylesheet" href="./tool.css">
 <script src="/static/grug/grug.js" defer></script>
 <script src="/static/grug/menu.js" defer></script>
 <script type="importmap">{"imports":{"three":"/character/stylized/vendor/three/build/three.module.js","three/addons/":"/character/stylized/vendor/three/examples/jsm/"}}</script>
 </head>
-<body class="g-root" data-build="site">
-<div class="book">
-  <header class="g-nav">
-    <a class="home" href="https://grugdigital.com/" target="_blank" rel="noopener noreferrer" aria-label="Grug Digital home">
-      <span data-g-logo="lockup" class="wide-logo"></span><span data-g-logo="tile" class="tiny-logo"></span>
-    </a>
-    <h1 class="g-h3" aria-label="Roblox Custom Chain Maker"><span class="wide-title">Roblox Custom </span>Chain Maker</h1>
-    
-    <button id="png" class="g-btn g-btn--ink" type="button" aria-label="Save chain PNG" title="Save a transparent PNG of the chain" disabled><i data-g-icon="image"></i><span>Save PNG</span></button>
-    <button id="export" class="g-btn g-btn--brand" type="button" disabled><i data-g-icon="arrow_down_to_bracket"></i>Export</button>
-    
-    
-    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
-  </header>
-  <main>
-    <section class="player" aria-label="Interactive 3D chain">
-      <div id="studio" class="studio g-has-pattern">
-        <div class="g-pattern" data-g-pattern="diamond"></div>
-        <div class="tools">
-          <button type="button" id="randomize" class="g-btn" title="Randomize the display character" disabled><i data-g-icon="dice"></i>Randomize</button>
-          <div class="view-tools">
-            <button class="g-tray-btn" id="spin" type="button" aria-label="Spin" title="Spin" aria-pressed="false"><i data-g-icon="rotate"></i></button>
-            <button class="g-tray-btn" id="zoom" type="button" aria-label="Zoom in" title="Zoom in" aria-pressed="false"><i data-g-icon="magnifying_glass"></i></button>
-            <button class="g-tray-btn" id="reset" type="button" aria-label="Reset view" title="Reset view"><i data-g-icon="arrow_uturn_up_left"></i></button>
-          </div>
-        </div>
-        <div class="model" id="model" role="group" tabindex="0" aria-label="3D preview. Drag or use the arrow keys to turn. Pinch, scroll or press plus and minus to zoom.">
-          <canvas id="live" aria-hidden="true"></canvas>
-        </div>
-        <div class="legend">
-          <div class="g-seg" role="group" aria-label="View">
-            <button id="wear" type="button" aria-pressed="true">Try on</button>
-            <button id="alone" type="button" aria-pressed="false">Chain only</button>
-          </div>
-          <div class="hint"><i data-g-icon="hand"></i><span>Drag · <span class="mouse">Scroll</span><span class="touch">Pinch</span> to zoom</span></div>
-        </div>
-        <div class="loading" id="loading" role="status"><span>Loading 3D…</span></div>
-        <noscript>Turn on JavaScript to run the 3D maker.</noscript>
+<body class="g-root mk" data-build="site">
+<header class="mk-bar">
+  <a class="mk-home" href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span><span data-g-logo="tile"></span></a>
+  <h1 aria-label="Roblox Chain Maker"><span class="mk-long">Roblox </span>Chain Maker<span class="mk-beta">Experimental</span></h1>
+  <span id="status" class="mk-say" role="status"></span>
+  <button id="load-btn" class="mk-tool" type="button" title="Open a design" aria-label="Open a design"><i data-g-icon="folder_open"></i><span>Open</span></button>
+  <input id="load" type="file" accept=".json,application/json" hidden>
+  <button id="about" class="mk-tool" type="button" title="Help and credits" aria-label="Help and credits"><i data-g-icon="book"></i><span>Help</span></button>
+  <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+</header>
+<main class="mk-main">
+  <section id="studio" class="mk-stage" aria-label="Your chain in 3D">
+    <div class="mk-top">
+      <div class="mk-seg" role="group" aria-label="View">
+        <button id="wear" type="button" aria-pressed="true">Try on</button>
+        <button id="alone" type="button" aria-pressed="false">Chain only</button>
       </div>
-      
-      <div class="dock">
-        <div class="fieldhead"><h2 class="g-h2">Metal</h2><span id="metal-title">Gold</span></div>
-        <div class="choices" id="metals" aria-label="Metal finish" role="group"></div>
+      <div class="mk-row">
+        <button class="mk-round" id="spin" type="button" aria-label="Spin" title="Spin" aria-pressed="false"><i data-g-icon="rotate"></i></button>
+        <button class="mk-round" id="zoom" type="button" aria-label="Zoom in" title="Zoom in" aria-pressed="false"><i data-g-icon="magnifying_glass"></i></button>
+        <button class="mk-round" id="reset" type="button" aria-label="Reset view" title="Reset view"><i data-g-icon="arrow_uturn_up_left"></i></button>
       </div>
-      
-      
-    </section>
-    
-    <section class="cast" aria-label="Build your chain">
-      <nav class="tabs" aria-label="Design controls">
-        <button type="button" aria-pressed="true" data-tab="pendant" aria-controls="pendant"><i data-g-icon="tag"></i>Pendant</button>
-        <button type="button" aria-pressed="false" data-tab="links" aria-controls="links"><i data-g-icon="link"></i>Chain</button>
-        <button type="button" aria-pressed="false" data-tab="stones" aria-controls="stones"><i data-g-icon="gem"></i>Gems</button>
-      </nav>
-      <div id="controls" class="scroll">
+    </div>
+    <div class="model" id="model" role="group" tabindex="0" aria-label="3D preview. Drag or use the arrow keys to turn. Pinch, scroll or press plus and minus to zoom.">
+      <canvas id="live" aria-hidden="true"></canvas>
+    </div>
+    <div class="mk-acts legend">
+      <button id="randomize" class="mk-act" type="button" data-name="Model" aria-label="Change who wears it" title="Change who wears it" disabled><i data-g-icon="person"></i></button>
+      <button id="shuffle" class="mk-act big hot" type="button" data-name="Shuffle" aria-label="Shuffle the chain" title="Shuffle the chain"><i data-g-icon="dice"></i></button>
+      <button id="export" class="mk-act big go" type="button" data-name="Download" aria-label="Download your chain" title="Download your chain" disabled><i data-g-icon="arrow_down_to_bracket"></i></button>
+      <button id="png" class="mk-act" type="button" data-name="Picture" aria-label="Save a picture" title="Save a picture" disabled><i data-g-icon="image"></i></button>
+    </div>
+    <div class="mk-wait" id="loading" role="status"><span>Loading</span></div>
+    <noscript>Turn on JavaScript to run the 3D maker.</noscript>
+  </section>
+  <section class="mk-panel" aria-label="Build your chain">
+    <nav class="mk-tabs" aria-label="Design controls">
+      <button type="button" aria-pressed="true" data-tab="pendant" aria-controls="pendant"><span class="tile" data-kind="type" data-key=""><span class="thumb"><canvas width="1" height="1" aria-hidden="true"></canvas></span></span>Pendant</button>
+      <button type="button" aria-pressed="false" data-tab="links" aria-controls="links"><span class="tile" data-kind="link" data-key=""><span class="thumb"><canvas width="1" height="1" aria-hidden="true"></canvas></span></span>Links</button>
+      <button type="button" aria-pressed="false" data-tab="finish" aria-controls="finish"><span class="tile" data-kind="metal" data-key=""><span class="thumb"><canvas width="1" height="1" aria-hidden="true"></canvas></span></span>Metal</button>
+      <button type="button" aria-pressed="false" data-tab="stones" aria-controls="stones"><span class="tile" data-kind="jewel" data-key=""><span class="thumb"><canvas width="1" height="1" aria-hidden="true"></canvas></span></span>Gems</button>
+    </nav>
+    <div id="controls" class="mk-scroll">
         <section id="pendant" aria-label="Pendant">
           <div class="field">
-            <div class="fieldhead"><h2 class="g-h2">Pendant</h2><button id="try-logo" class="link" type="button"><i data-g-icon="image"></i><span>Try a logo</span></button></div>
-            <div class="choices" id="kinds" role="group" aria-label="Pendant type"></div>
+            <div class="mk-tiles" id="kinds" role="group" aria-label="Pendant type"></div>
           </div>
           <div class="field" data-for="name both">
             <div class="fieldhead"><label for="lettering">Your text</label><output id="counter" for="lettering"></output></div>
@@ -95,31 +83,28 @@
             <p id="letter-help" class="notice" role="status"></p>
           </div>
           <div class="field" data-for="photo both">
-            <div class="fieldhead"><h3>Picture or logo</h3><span id="picture-kind">Example portrait</span></div>
+            <div class="fieldhead"><h3>Picture or logo</h3><span id="picture-kind" hidden>Example portrait</span><button id="try-logo" class="link" type="button"><i data-g-icon="scissors"></i><span>Try a logo</span></button></div>
             <div class="photo-box" id="dropzone">
               <div class="mini-photo"><canvas id="crop" aria-label="Photo crop" width="512" height="512"></canvas></div>
               <div class="photo-actions">
-                <button type="button" class="g-btn g-btn--ink" id="upload"><i data-g-icon="folder_open"></i>Upload</button>
-                <button type="button" class="g-btn" id="paste">Paste</button>
-                <button type="button" class="g-btn g-btn--icon" id="remove" aria-label="Remove picture" title="Remove picture" hidden><i data-g-icon="trash_can"></i></button>
+                <button type="button" class="mk-btn ink" id="upload"><i data-g-icon="folder_open"></i>Upload</button>
+                <button type="button" class="mk-btn" id="paste">Paste</button>
+                <button type="button" class="mk-btn" id="remove" aria-label="Remove picture" title="Remove picture" hidden><i data-g-icon="trash_can"></i></button>
               </div>
               <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
             </div>
-            <p class="note">Drop a PNG, JPG or WebP here. Use a transparent PNG for a kiss cut. Your picture stays on this device.</p>
             <div class="online">
-              <label class="g-field-label" for="username">Roblox username</label>
               <div class="row">
-                <input type="text" id="username" class="g-input" spellcheck="false" autocapitalize="none" maxlength="21" autocomplete="off" placeholder="@username">
-                <button id="use-avatar" class="g-btn g-btn--ink" type="button">Use avatar</button>
+                <input type="text" id="username" class="g-input" spellcheck="false" autocapitalize="none" maxlength="21" autocomplete="off" placeholder="@username" aria-label="Roblox username" title="Looks up the public headshot on Roblox">
+                <button id="use-avatar" class="mk-btn ink" type="button">Use avatar</button>
               </div>
-              <p class="note">This asks Roblox for the public headshot through Grug.</p>
             </div>
-            <p class="note offline">Username lookup needs the online service. Use a local image here.</p>
+            <p class="note offline">Username lookup works online only.</p>
             <p class="notice" id="picture-status" role="status"></p>
           </div>
           <div class="field" data-for="photo both" id="shape-field">
             <div class="fieldhead"><h3>Photo shape</h3><button type="button" class="link" id="match-image">Match image <i data-g-icon="arrow_right"></i></button></div>
-            <div class="choices" id="shapes" role="group" aria-label="Photo shape"></div>
+            <div class="mk-tiles" id="shapes" role="group" aria-label="Photo shape"></div>
             <div id="cut-message" class="cut-message" role="status" hidden></div>
           </div>
           <div class="field" data-for="photo both" id="dimension-field">
@@ -127,7 +112,7 @@
             <div class="dimension-row"><div data-range="photoWidth"></div><div data-range="photoHeight"></div></div>
             <div data-range="photoDepth"></div>
             <p id="actual-size" class="note"></p>
-            <details id="cut-options" class="options" open hidden>
+            <details id="cut-options" class="mk-more" open hidden>
               <summary>Kiss cut</summary>
               <div class="cut-grid">
                 <div class="diagram"><canvas id="cut-preview" width="760" height="600" tabindex="0" aria-label="Cut preview. Drag or use the arrow keys to move the image within the cut. Press Home to center it."></canvas><span>Drag to position</span></div>
@@ -135,27 +120,26 @@
               </div>
               <p class="note" id="cut-hint"></p>
             </details>
-            <details id="crop-options" class="options">
+            <details id="crop-options" class="mk-more">
               <summary>Image scale &amp; position</summary>
-              <div class="g-seg fits" role="group" aria-label="Image fit">
+              <div class="mk-seg fits" role="group" aria-label="Image fit">
                 <button type="button" data-fit="fit">Fit</button><button type="button" data-fit="crop">Crop</button><button type="button" data-fit="stretch">Stretch</button>
               </div>
               <div data-range="photoZoom"></div><div data-range="photoX"></div><div data-range="photoY"></div>
-              <button id="reset-crop" type="button" class="g-btn g-btn--sm">Center picture</button>
-              <p class="note">Moves the image inside the frame. Match image resets the size and position.</p>
+              <button id="reset-crop" type="button" class="mk-btn">Center picture</button>
             </details>
           </div>
           <div class="field" data-for="gem">
             <div class="fieldhead"><h3>Gem cut</h3><button class="link" type="button" data-go="stones">Change stone <i data-g-icon="arrow_right"></i></button></div>
-            <div class="choices" id="cuts" role="group" aria-label="Gem cut"></div>
+            <div class="mk-tiles" id="cuts" role="group" aria-label="Gem cut"></div>
           </div>
           <div class="field" data-for="name both">
             <div class="fieldhead"><h3>Lettering</h3><label class="toggle">Iced <input type="checkbox" class="g-switch" data-check="icedText" aria-label="Iced letters"></label></div>
-            <div class="choices" id="fonts" role="group" aria-label="3D lettering"></div>
+            <div class="mk-tiles" id="fonts" role="group" aria-label="3D lettering"></div>
           </div>
           <div class="field compact" data-for="name both">
             <h3>Backing</h3>
-            <div class="g-seg" role="group" aria-label="Backing">
+            <div class="mk-seg" role="group" aria-label="Backing">
               <button class="back" type="button" data-back="contour">Contour</button>
               <button class="back" type="button" data-back="plate">Plate</button>
             </div>
@@ -163,117 +147,104 @@
           <div class="field" data-for="name photo both gem" data-range="scale"></div>
           <div class="field" data-for="name photo both gem">
             <div class="fieldhead"><h3>Charm</h3></div>
-            <div class="choices" id="charms" role="group" aria-label="Add a charm"></div>
+            <div class="mk-tiles" id="charms" role="group" aria-label="Add a charm"></div>
           </div>
           <div class="field" data-for="none">
-            <button class="g-btn g-btn--ink" type="button" data-go="links">Choose links <i data-g-icon="arrow_right"></i></button>
+            <button class="mk-btn ink" type="button" data-go="links">Choose links <i data-g-icon="arrow_right"></i></button>
           </div>
         </section>
         <section id="links" aria-label="Chain" hidden>
           <div class="field">
-            <div class="fieldhead"><h2 class="g-h2">Links</h2><output id="link-count"></output></div>
-            <div class="choices" id="styles" role="group" aria-label="Link style"></div>
+            <div class="mk-tiles" id="styles" role="group" aria-label="Link style"></div>
           </div>
           <div class="field" data-range="width"></div>
           <div class="field" data-range="drop"></div>
           <div class="field compact">
             <label class="toggle wide">Iced links <input type="checkbox" class="g-switch" data-check="icedLinks"></label>
-            <button class="link" type="button" data-go="stones">Choose gems <i data-g-icon="arrow_right"></i></button>
+            <output id="link-count" hidden></output>
           </div>
+        </section>
+        <section id="finish" aria-label="Metal" hidden>
+          <span id="metal-title" hidden></span>
+          <div class="mk-tiles" id="metals" role="group" aria-label="Metal finish"></div>
         </section>
         <section id="stones" aria-label="Gems" hidden>
-          <div class="field">
-            <div class="fieldhead"><h2 class="g-h2">Gems</h2><span id="stone-title"></span></div>
-            <div class="choices" id="jewels" role="group" aria-label="Gemstone"></div>
-          </div>
-          <div class="field">
-            <div class="fieldhead"><h3>Iced details</h3></div>
-            <label class="checkline">Chain links<input type="checkbox" class="g-switch" data-check="icedLinks"></label>
-            <label class="checkline" data-for="name both">Letters<input type="checkbox" class="g-switch" data-check="icedText"></label>
-            <label class="checkline" data-for="name both photo gem">Bail, frame &amp; charm<input type="checkbox" class="g-switch" data-check="icedFrame"></label>
+          <span id="stone-title" hidden></span>
+          <div class="field"><div class="mk-tiles" id="jewels" role="group" aria-label="Gemstone"></div></div>
+          <div class="field iced">
+            <h3>Iced out</h3>
+            <label class="toggle">Links<input type="checkbox" class="g-switch" data-check="icedLinks"></label>
+            <label class="toggle" data-for="name both">Letters<input type="checkbox" class="g-switch" data-check="icedText"></label>
+            <label class="toggle" data-for="name both photo gem">Frame and charm<input type="checkbox" class="g-switch" data-check="icedFrame"></label>
             <p id="stone-help" class="notice"></p>
           </div>
-          <div class="field"><button class="g-btn g-btn--ink" type="button" id="set-gem"><i data-g-icon="gem"></i>Use as pendant</button></div>
+          <div class="field"><button class="mk-btn wide" type="button" id="set-gem"><i data-g-icon="gem"></i>Use as pendant</button></div>
         </section>
-      </div>
-    </section>
-    
-  </main>
-  <footer>
-    <span class="edition"><span class="wide-footer">Roblox Custom Chain Maker · </span><span class="wip">Experimental</span><span class="wide-footer"> · </span><a href="/directory/">Site directory</a></span>
-    <span id="status" role="status"></span>
-    <button id="load-btn" type="button"><i data-g-icon="folder_open"></i>Load design</button>
-    <input id="load" type="file" accept=".json,application/json" hidden>
-    <button id="about" type="button">Help &amp; credits</button>
-  </footer>
-</div>
+    </div>
+  </section>
+</main>
 
-<dialog id="downloads" aria-labelledby="export-title">
-  <div class="dialog-head"><h2 class="g-h2" id="export-title">Export your chain</h2><button class="g-tray-btn close" aria-label="Close export"><i data-g-icon="cross"></i></button></div>
-
-  <p id="spec" class="export-caption"></p>
+<dialog id="downloads" class="mk-sheet" aria-labelledby="export-title">
+  <div class="dialog-head"><h2 id="export-title">Your chain</h2><button class="mk-round close" type="button" aria-label="Close"><i data-g-icon="cross"></i></button></div>
   <div class="export-grid">
     <div id="budget-view">
-      <div class="g-pattern" data-g-pattern="diamond"></div>
-      <canvas id="budget-canvas" width="680" height="680" aria-label="Chain geometry prepared for the selected export"></canvas>
-      <button type="button" id="budget-detail" class="g-tray-btn" aria-label="Toggle pendant close-up" aria-pressed="false" title="Toggle close-up"><i data-g-icon="magnifying_glass"></i></button>
-      <div class="export-view-caption" id="budget-caption">Export preview</div>
+      <canvas id="budget-canvas" width="680" height="680" aria-label="Your chain, as it will be saved"></canvas>
+      <button type="button" id="budget-detail" class="mk-round" aria-label="Look closer" aria-pressed="false" title="Look closer"><i data-g-icon="magnifying_glass"></i></button>
+      <div id="budget-caption" hidden></div>
     </div>
     <div class="budget-panel">
-      <div class="budget-tabs" role="group" aria-label="Roblox export">
+      <div class="mk-seg" role="group" aria-label="What it is for">
         <button type="button" data-target="studio" aria-pressed="true">Studio model</button>
-        <button type="button" data-target="neck" aria-pressed="false">Neck draft</button>
+        <button type="button" data-target="neck" aria-pressed="false">Neck accessory</button>
       </div>
-      <label id="budget-select" for="budget">Triangles per mesh
-        <select id="budget">
-          <option value="18000" selected>18,000</option>
-          <option value="10000">10,000</option>
-          <option value="4000">4,000</option>
-        </select>
-      </label>
-      <p id="neck-note" hidden>One mesh · 4,000 triangles · Classic 3 × 3 × 2 studs</p>
-      <div class="budget-table" id="budget-table" aria-live="polite">
-        <div><b id="budget-kind">Checking GLB…</b><span>Triangles</span><span>Vertices</span></div>
-        <div><span>Total</span><b id="tri-total">—</b><b id="vert-total">—</b></div>
-        <div><span>Max per mesh</span><b id="tri-max">—</b><b id="vert-max">—</b></div>
-        <div><span>Budget</span><span id="tri-limit">18,000</span><span id="vert-limit">54,000</span></div>
+      <button type="button" class="mk-btn go lip" data-optimized="glb" disabled><i data-g-icon="arrow_down_to_line"></i>Save GLB</button>
+      <button type="button" class="mk-btn ink lip" data-optimized="obj" disabled><i data-g-icon="box"></i>Save OBJ</button>
+      <p id="export-status" class="mk-say" role="status"></p>
+      <div class="full-options" role="group" aria-label="Other files">
+        <button type="button" class="mk-btn" data-save="png" title="A see-through picture from this angle"><i data-g-icon="image"></i>Picture</button>
+        <button type="button" class="mk-btn" data-save="json" title="Open it here again later. Your picture isn't in it."><i data-g-icon="floppy_disk"></i>Design</button>
+        <button type="button" class="mk-btn" data-save="glb" title="Every detail. May be over Studio's limits."><i data-g-icon="cube"></i>Full GLB</button>
+        <button type="button" class="mk-btn" data-save="obj" title="Every detail. May be over Studio's limits."><i data-g-icon="box"></i>Full OBJ</button>
       </div>
-      <p id="budget-copy"></p>
-      <div class="budget-actions">
-        <button type="button" class="g-btn g-btn--brand" data-optimized="glb" disabled><i data-g-icon="arrow_down_to_line"></i>Save GLB</button>
-        <button type="button" class="g-btn g-btn--ink" data-optimized="obj" disabled><i data-g-icon="box"></i>OBJ + MTL</button>
-      </div>
-      <p id="export-status" role="status"></p>
     </div>
   </div>
-  <div class="extra-title"><h3>Original downloads</h3><span>Full detail may exceed Studio limits.</span></div>
-  <div class="full-options">
-    <button type="button" class="out" data-save="glb" title="Original GLB with materials and picture"><i data-g-icon="cube"></i>Full GLB</button>
-    <button type="button" class="out" data-save="obj" title="Original OBJ, MTL and texture in a ZIP"><i data-g-icon="box"></i>Full OBJ</button>
-    <button type="button" class="out" data-save="png" title="Transparent PNG from the current angle"><i data-g-icon="image"></i>PNG</button>
-    <button type="button" class="out" data-save="json" title="Settings without the image. Reattach it after loading."><i data-g-icon="floppy_disk"></i>Settings</button>
-  </div>
-  <details id="studio-help"><summary>Import in Roblox Studio</summary>
+  <details class="mk-more"><summary>Triangles</summary>
+    <label id="budget-select" for="budget">Most per mesh
+      <select id="budget"><option value="18000" selected>18,000</option><option value="10000">10,000</option><option value="4000">4,000</option></select>
+    </label>
+    <p id="neck-note" hidden>One mesh, 4,000 triangles, Classic 3 × 3 × 2 studs</p>
+    <div class="budget-table" id="budget-table" aria-live="polite">
+      <div><b id="budget-kind">Checking GLB…</b><span>Triangles</span><span>Vertices</span></div>
+      <div><span>Total</span><b id="tri-total">—</b><b id="vert-total">—</b></div>
+      <div><span>Max per mesh</span><b id="tri-max">—</b><b id="vert-max">—</b></div>
+      <div><span>Limit</span><span id="tri-limit">18,000</span><span id="vert-limit">54,000</span></div>
+    </div>
+    <p id="budget-copy"></p>
+    <p id="spec" class="note"></p>
+  </details>
+  <details id="studio-help" class="mk-more"><summary>Import in Roblox Studio</summary>
+    <p>Experimental: not yet tested in Roblox Studio.</p>
     <p>Unzip OBJ files first. Keep the MTL and any PNG beside the OBJ. In Studio choose File → Import, set Scale Unit to Studs and leave Merge Meshes off. One GLB may contain several MeshParts. Check the materials, size and fit after import.</p>
-    <p>For a rigid neck accessory, choose <b>Neck draft</b>. Use Rig Scale → Default for Classic. In the Accessory Fitting Tool choose Accessory → Neck and align NeckAttachment to the file origin. Confirm the bounds and attachment on the mannequin. This file needs Studio setup and Marketplace validation.</p>
-    <p>Studio models use the torso center as the origin. The neck draft uses the neck center. Both are Y up, with the front facing −Z. Vertex counts include UV and normal seams. Roblox allows up to 20,000 triangles per model mesh. The Studio export leaves room with a maximum of 18,000 triangles and 54,000 vertices per mesh. The neck budget covers the whole accessory. Roblox may process geometry differently.</p>
+    <p>For a rigid neck accessory, choose <b>Neck accessory</b>. Use Rig Scale → Default for Classic. In the Accessory Fitting Tool choose Accessory → Neck and align NeckAttachment to the file origin. Confirm the bounds and attachment on the mannequin. This file needs Studio setup and Marketplace validation.</p>
+    <p>Studio models use the torso center as the origin. The neck accessory uses the neck center. Both are Y up, with the front facing −Z. Vertex counts include UV and normal seams. Roblox allows up to 20,000 triangles per model mesh. The Studio export leaves room with a maximum of 18,000 triangles and 54,000 vertices per mesh. The neck budget covers the whole accessory. Roblox may process geometry differently.</p>
     <p><a class="g-link" href="https://create.roblox.com/docs/art/modeling/specifications" target="_blank" rel="noopener noreferrer">Model limits</a> · <a class="g-link" href="https://create.roblox.com/docs/avatar/rigid-accessories/specifications" target="_blank" rel="noopener noreferrer">Accessory limits</a></p>
   </details>
 </dialog>
 
-<dialog id="credits" aria-labelledby="about-title">
-  <div class="dialog-head"><h2 class="g-h2" id="about-title">Help &amp; credits</h2><button class="g-tray-btn close" aria-label="Close help"><i data-g-icon="cross"></i></button></div>
+<dialog id="credits" class="mk-sheet" aria-labelledby="about-title">
+  <div class="dialog-head"><h2 class="" id="about-title">Help &amp; credits</h2><button class="mk-round close" type="button" aria-label="Close help"><i data-g-icon="cross"></i></button></div>
   <p>Drag or use the arrow keys to turn. Pinch, scroll or use + and − to zoom. Shift-drag to pan while zoomed in. Double-tap or press Home to reset the view.</p>
   
   <p>Use up to 20 Latin letters, numbers, spaces or common symbols. Long names split across two lines. Pick <b>Both</b> to hang a photo above the name.</p>
   <p>Choose <b>Photo</b> or <b>Both</b> and upload or paste a picture. Use <b>Kiss cut</b> to trace its transparent edge. Metal joins connect separate areas to the bail. The checkerboard shows open space. Opaque or very detailed artwork uses a rectangular backing.</p>
   <p><b>Frame size</b> sets the outer dimensions in studs. Turn off <b>Lock ratio</b> to change them separately. <b>Image scale &amp; position</b> adjusts the artwork within that cut. Fit scales to the frame bounds, Crop fills them and Stretch changes the image proportions. A shaped frame may still hide corners. Drag the cut preview or use its arrow keys to position your image. Press Home to center it. Pendant size scales the assembled design.</p>
-  <p>The Studio model download reduces geometry and checks the finished file against a per-mesh budget. The separate Classic Neck draft adjusts fit and bakes lettering, photos and small stones into one texture. Fit and validate accessories in Studio. Original downloads keep the full geometry.</p>
+  <p>The Studio model download reduces geometry and checks the finished file against a per-mesh budget. The separate Neck accessory adjusts fit and bakes lettering, photos and small stones into one texture. Fit and validate accessories in Studio. Original downloads keep the full geometry.</p>
   <p>Only use images you have permission to share. Local pictures stay in this tab until you remove them or close it. Photo exports contain the visible crop. Design settings include the pendant text.</p>
   
   
   <p>Characters by Grug Digital from <a class="g-link" href="https://polysw.itch.io/grug-characters-general-1" target="_blank" rel="noopener noreferrer">Rigged R6 Characters</a>. Classic clothing and the original Grug Treasure cuts are shown in 3D.</p>
-  <details><summary>Software and font notices</summary><pre>License
+  <p><a href="/directory/">Site directory</a></p>
+  <details class="mk-more"><summary>Software and font notices</summary><pre>License
 =======
 
 You may use these characters, their textures and animations in any number of personal or commercial projects:
@@ -780,6 +751,7 @@ Address all questions regarding this license to:
 </pre></details>
 </dialog>
 <script type="application/json" id="payload">{}</script>
+<script type="module" src="./look.js"></script>
 <script type="module" src="./tool.js"></script>
 </body>
 </html>

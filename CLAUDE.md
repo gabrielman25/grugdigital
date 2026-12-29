@@ -165,6 +165,10 @@ marks by hand. Finished makers only, no placeholders. "Flint and steel" keeps it
 (1840 x 552, up to about 200 KB) in `static/grug/experimental/`, then `python3 src/brand/makers.py`. The first line gets the
 wide card (the Roblox skyboxes, the owner's call). `/roblox-skyboxes/` has its source in `src/roblox/skybox-maker/`.
 
+**The look of the maker pages** is `static/grug/maker.css` (December 2026, the owner's call: a new tool gets its base built first, then this look).
+`<body class="g-root mk">`, then `.mk-bar`, `.mk-main` with `.mk-stage` and `.mk-panel`, round `.mk-act` buttons, pictured `.tile` choices, `.mk-sheet`
+dialogs: one screen, no page scroll, hardly any words. The comment at its top lists the pieces. First page: `/roblox-custom-chain-maker/`.
+
 **The level editor** (`/level-editor/`, December 2026) is in **Experimental** too. It is built
 elsewhere and copied in: change nothing in that folder but the lines between `<!-- site: … -->` and `<!-- /site -->`, the `.home` rules and
 the mark's link home, and put those back when a new build comes. `CREDITS.txt` has to stay beside the page (the palette's licence).

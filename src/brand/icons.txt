@@ -113,3 +113,5 @@ smiley_face
 
 # Pack Shack: guns and bows
 bow_and_arrow
+# The maker pages (static/grug/maker.css)
+scissors
