@@ -16,193 +16,139 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://grugdigital.com/roblox-health-bar-and-nametag-maker/menu-preview.webp">
 <meta property="og:image:alt" content="Cleo below a segmented health bar and nametag">
-<link rel="stylesheet" href="/static/grug/grug.css">
-<link rel="stylesheet" href="/static/grug/menu.css">
-<link rel="stylesheet" href="/static/grug/roblox-ui/fonts.css">
-<link rel="stylesheet" href="/static/grug/roblox-ui/site.css">
-<link rel="stylesheet" href="./editor.css">
-<script src="/static/grug/grug.js" defer></script>
-<script src="/static/grug/menu.js" defer></script>
-<script src="/static/grug/roblox-ui/site.js" defer></script>
-<script src="/static/grug/roblox-ui/notices.js" defer></script>
-<script src="./editor.js" defer></script>
-<link rel="modulepreload" href="./actor-2.js">
+<link rel="stylesheet" href="/static/grug/grug.css?v=b6716381dd">
+<link rel="stylesheet" href="/static/grug/menu.css?v=665080db03">
+<link rel="stylesheet" href="/static/grug/roblox-ui/fonts.css?v=86bc8c0b1a">
+<link rel="stylesheet" href="/static/grug/maker.css?v=b4d340ff10">
+<link rel="stylesheet" href="./editor.css?v=84d9e6e8af">
+<script src="/static/grug/grug.js?v=d5f09c0105" defer></script>
+<script src="/static/grug/maker.js?v=21d769b71f" defer></script>
+<script src="/static/grug/menu.js?v=a33a87fef6" defer></script>
+<script src="/static/grug/roblox-ui/site.js?v=e5f0163457" defer></script>
+<script src="/static/grug/roblox-ui/notices.js?v=aaa27787bf" defer></script>
+<script src="./editor.js?v=c3f671df4e" defer></script>
+<link rel="modulepreload" href="./actor-2.js?v=2b4dd2bfc3">
 </head>
-<body class="g-root" data-maker="health">
-<div class="shell">
-<header class="top split">
-  <a class="brand" href="/" aria-label="Grug Digital home"><span data-g-logo="lockup" aria-hidden="true"></span><span data-g-logo="tile" aria-hidden="true"></span></a>
-  <nav aria-label="Project" class="actions row">
-    <button class="g-btn g-btn--ghost" id="open" aria-label="Open model" title="Reopen a model exported by this maker">Open<span class="wide"> model</span></button>
-    <input type="file" id="file" accept=".rbxmx" hidden>
-    <button class="g-btn g-btn--ghost" id="setup" aria-label="Studio setup"><span class="wide">Studio </span>setup</button>
-    <button class="g-btn g-btn--brand" id="export" aria-label="Export .rbxmx">Export<span class="wide"> .rbxmx</span></button>
-    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
-  </nav>
+<body class="g-root mk" data-maker="health">
+<header class="mk-bar">
+  <a class="mk-home" href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span><span data-g-logo="tile"></span></a>
+  <h1 aria-label="Roblox Health Bar and Nametag Maker"><span class="mk-long">Roblox </span>Health Bar<span class="mk-long"> &amp; Nametag</span> Maker<span class="mk-beta">Experimental</span></h1>
+  <p id="error" class="mk-say bad" role="alert" hidden></p>
+  <button id="open" class="mk-tool" type="button" title="Open a health bar you saved" aria-label="Open a health bar you saved"><i data-g-icon="folder_open"></i><span>Open</span></button>
+  <input type="file" id="file" accept=".rbxmx" hidden>
+  <button id="setup" class="mk-tool" type="button" title="Help and credits" aria-label="Help and credits"><i data-g-icon="book"></i><span>Help</span></button>
+  <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
 </header>
-<main>
-  <p class="lab-status"><b>Experimental</b><span>Roblox Studio testing is pending.</span></p>
-  <div class="heading split">
-    <h1 class="g-h1">Roblox Health Bar &amp; Nametag Maker</h1>
-    <div class="row history" role="group" aria-label="Edit history">
-      <button class="g-btn g-btn--ghost g-btn--sm" id="undo" disabled>Undo</button>
-      <button class="g-btn g-btn--ghost g-btn--sm" id="redo" disabled>Redo</button>
-      <button class="g-btn g-btn--ghost g-btn--sm" id="reset">Reset</button>
+<noscript>Turn on JavaScript to use this maker.</noscript>
+<main class="mk-main" id="layout">
+  <section class="mk-stage" id="live" aria-label="Your health bar">
+    <div class="mk-top">
+      <div class="mk-seg" role="group" aria-label="Where it shows">
+        <button type="button" data-mode="Tag" aria-pressed="true">Overhead</button>
+        <button type="button" data-mode="HUD" aria-pressed="false">On screen</button>
+      </div>
+      <div class="mk-row">
+        <button id="undo" class="mk-round" type="button" title="Undo" aria-label="Undo" disabled><i data-g-icon="arrow_uturn_up_left"></i></button>
+        <button id="redo" class="mk-round" type="button" title="Redo" aria-label="Redo" disabled><i data-g-icon="arrow_uturn_up_right"></i></button>
+        <button id="reset" class="mk-round" type="button" title="Start over" aria-label="Start over"><i data-g-icon="recover"></i></button>
+      </div>
     </div>
-  </div>
-  <p id="error" class="warning" role="alert" hidden></p>
-  <noscript>This maker needs JavaScript. Open the HTML in a web browser.</noscript>
-  <div id="layout">
-    <section class="g-card" id="live" aria-label="Live preview">
-      <div class="split toolbar">
-        <div class="g-seg" role="group" aria-label="Export type">
-          <button data-mode="Tag" aria-pressed="true">Overhead</button>
-          <button data-mode="HUD" aria-pressed="false">My HUD</button>
+    <div id="scene" data-ready="loading" tabindex="0" role="group" aria-label="3D character. Drag or use the left and right arrows to turn. Home resets the angle.">
+      <canvas id="floor" aria-hidden="true"></canvas>
+      <canvas id="world" aria-hidden="true"></canvas>
+      <div id="wall" hidden></div>
+      <div id="plate" hidden aria-hidden="true">
+        <div id="Title" class="line"></div>
+        <div id="NameLabel" class="line"></div>
+        <div id="track"><div id="cells" hidden></div><div id="loss"></div><div id="liveFill"></div><div id="Value" class="line"></div></div>
+      </div>
+      <p id="assetNote" class="mk-say">Loading…</p>
+      <p id="sceneNote" class="mk-say" hidden></p>
+    </div>
+    <div class="mk-rail who" role="group" aria-label="Character">
+      <button type="button" data-actor="2" aria-pressed="true" title="Cleo" aria-label="Cleo"><img src="./pics/2.webp" alt=""></button>
+      <button type="button" data-actor="1" aria-pressed="false" title="Ben" aria-label="Ben"><img src="./pics/1.webp" alt=""></button>
+      <button type="button" data-actor="0" aria-pressed="false" title="Mira" aria-label="Mira"><img src="./pics/0.webp" alt=""></button>
+    </div>
+    <button id="idle" class="mk-round" type="button"><i data-g-icon="pause"></i></button>
+    <div class="life" role="group" aria-label="Try the health">
+      <i data-g-icon="heart"></i>
+      <input type="range" min="0" max="100" value="75" id="health" aria-label="Health">
+      <span class="nums"><input type="number" id="hp" value="75" inputmode="numeric" min="0" max="100" step="1" aria-label="Health now"><b>/</b><input type="number" id="max" inputmode="numeric" min="1" max="9999" step="1" value="100" aria-label="Most health"></span>
+    </div>
+    <div class="mk-acts">
+      <button id="hit" class="mk-act " type="button" data-name="Hit" aria-label="Take 25 damage" title="Take 25 damage"><i data-g-icon="sword"></i></button>
+      <button id="shuffle" class="mk-act big hot" type="button" data-name="Shuffle" aria-label="Shuffle the look" title="Shuffle the look"><i data-g-icon="dice"></i></button>
+      <button id="export" class="mk-act big go" type="button" data-name="Download" aria-label="Download for Studio" title="Download for Studio"><i data-g-icon="arrow_down_to_bracket"></i></button>
+      <button id="heal" class="mk-act " type="button" data-name="Heal" aria-label="Heal 25" title="Heal 25"><i data-g-icon="heart"></i></button>
+      <button id="respawn" class="mk-act " type="button" data-name="Respawn" aria-label="Respawn" title="Respawn"><i data-g-icon="recover"></i></button>
+    </div>
+    <p class="sr" id="voice" role="status"></p>
+  </section>
+  <section class="mk-panel" id="controls" aria-label="Design your health bar">
+    <nav class="mk-tabs" id="tabs" aria-label="Settings">
+      <button type="button" data-tab="colors" aria-pressed="true" aria-controls="colors"><span class="thumb"><i data-g-icon="palette"></i></span>Colors</button><button type="button" data-tab="bar" aria-pressed="false" aria-controls="bar"><span class="thumb"><i data-g-icon="heart"></i></span>Bar</button><button type="button" data-tab="type" aria-pressed="false" aria-controls="type"><span class="thumb"><i data-g-icon="text"></i></span>Name</button><button type="button" data-tab="motion" aria-pressed="false" aria-controls="motion"><span class="thumb"><i data-g-icon="play"></i></span>Motion</button><button type="button" data-tab="place" aria-pressed="false" aria-controls="place"><span class="thumb"><i data-g-icon="move"></i></span>Place</button>
+    </nav>
+    <div class="mk-scroll">
+      <section id="colors" aria-label="Colors">
+        <div id="palettes" role="group" aria-label="Color sets"></div>
+        <div class="dots" data-fields="fill low trail empty edge headline subtitle digits ink"></div>
+        <a id="credit" class="link small" rel="noopener noreferrer" target="_blank"></a>
+      </section>
+      <section id="bar" aria-label="Bar" hidden>
+        <div id="barKinds" class="mk-tiles" style="--cols:2" role="group" aria-label="Kind of bar">
+          <button type="button" class="tile" data-kind="Continuous" aria-pressed="true"><span class="thumb"><span class="mini"><i></i></span></span><span class="caption">Solid</span></button>
+          <button type="button" class="tile" data-kind="Segmented" aria-pressed="false"><span class="thumb"><span class="mini cut"><i></i><i></i><i></i><i></i><i></i></span></span><span class="caption">Blocks</span></button>
         </div>
-        <button id="view" class="g-btn g-btn--ghost g-btn--sm" aria-controls="testing" aria-expanded="false">Test view</button>
-      </div>
-      <div id="testing" class="stack" hidden>
-        <div id="cameraDistance" class="slider">
-          <label class="micro" for="camera">Distance</label>
-          <input id="camera" type="range" min="12" max="130" step="1" value="12" class="g-range">
-          <output id="away" for="camera">12 studs</output>
+        <div data-fields="shape" id="continuousShape"></div>
+        <div id="segmentControls" hidden><div data-fields="count spacing roundness" class="sliders"></div><p id="fitNotice" class="note" role="status" hidden></p></div>
+        <div class="sliders" data-fields="width height border"></div>
+        <div data-fields="amount"></div>
+        <div class="sliders" data-fields="threshold"></div>
+        <button type="button" class="mk-btn wide" id="tryLow"><i data-g-icon="eye"></i>See it low</button>
+      </section>
+      <section id="type" aria-label="Name" hidden>
+        <div data-fields="identity"></div>
+        <div class="two" data-fields="label title"></div>
+        <div data-fields="badge"></div>
+        <div class="mk-seg full" role="group" aria-label="Text to style">
+          <button type="button" data-part="name" aria-pressed="true">Name</button><button type="button" data-part="title" aria-pressed="false">Title</button><button type="button" data-part="value" aria-pressed="false">Health</button>
         </div>
-        <div class="split">
-          <label class="row micro"><input class="g-check" type="checkbox" id="block">Block view</label>
-          <button class="link" id="resetView">Reset view</button>
-        </div>
-        <p id="visibilityHint" class="note"></p>
-      </div>
-      <div id="scene" data-ready="loading" tabindex="0" role="group" aria-label="3D character preview. Drag or use the left and right arrows to turn. Home resets the angle.">
-        <canvas id="floor" aria-hidden="true"></canvas>
-        <canvas id="world" aria-hidden="true"></canvas>
-        <div id="wall" hidden></div>
-        <div id="plate" hidden aria-hidden="true">
-          <div id="Title" class="line"></div>
-          <div id="NameLabel" class="line"></div>
-          <div id="track"><div id="cells" hidden></div><div id="loss"></div><div id="liveFill"></div><div id="Value" class="line"></div></div>
-        </div>
-        <p id="assetNote">Loading the Grug R6 character…</p>
-        <p id="sceneNote" hidden></p>
-        <div id="sceneControls">
-          <select id="actor" aria-label="Preview character">
-            <option value="2">Cleo</option>
-            <option value="1">Ben</option>
-            <option value="0">Mira</option>
-          </select>
-          <span class="tip">Drag to turn</span>
-          <button id="idle" aria-label="Pause idle animation">Pause</button>
-        </div>
-      </div>
-      <div class="row sim" role="group" aria-label="Preview health">
-        <label for="hp" class="micro">Health</label>
-        <input class="g-range" type="range" min="0" max="100" value="75" id="health" aria-label="Preview health slider">
-        <input class="g-input" type="number" id="hp" value="75" inputmode="numeric" min="0" max="100" step="1">
-        <label for="max" class="micro muted">Max</label>
-        <input class="g-input" type="number" id="max" inputmode="numeric" min="1" max="9999" step="1" value="100">
-      </div>
-      <div class="commands" role="group" aria-label="Simulate health changes">
-        <button id="hit" class="g-btn g-btn--ink">Hit −25</button>
-        <button id="heal" class="g-btn g-btn--brand">Heal +25</button>
-        <button id="defeat" class="g-btn">Defeat</button>
-        <button id="respawn" class="g-btn">Respawn</button>
-      </div>
-      <p class="sr" id="voice" role="status"></p>
-      <p class="note simNote" id="simNote">Preview only. The export reads health from the Humanoid.</p>
-    </section>
-    <section class="g-card" id="controls" aria-label="Design">
-      <div id="dock" class="row" hidden>
-        <div id="mini"><span id="miniState" class="note"></span></div>
-        <button id="backToScene" class="g-btn g-btn--sm">View 3D</button>
-      </div>
-      <div id="tabs" class="g-seg" role="group" aria-label="Design settings">
-        <button data-tab="bar" aria-pressed="true" aria-controls="bar">Bar</button>
-        <button data-tab="type" aria-pressed="false" aria-controls="type">Nametag</button>
-        <button data-tab="motion" aria-pressed="false" aria-controls="motion">Motion</button>
-        <button data-tab="place" aria-pressed="false" aria-controls="place">Position</button>
-      </div>
-      <section id="bar" class="panel" aria-label="Bar">
-        <div class="split palettesHead"><h2 class="g-h4">Lospec palettes</h2><a id="credit" class="link" rel="noopener noreferrer" target="_blank"></a></div>
-        <div id="palettes" role="group" aria-label="Color presets"></div>
-        <div class="split divider"><h2 class="g-h4">Health bar</h2><button class="link" id="tryLow">Try low health</button></div>
-        <div id="barKinds" class="g-seg" role="group" aria-label="Health bar type">
-          <button data-kind="Continuous" aria-pressed="true">Continuous</button>
-          <button data-kind="Segmented" aria-pressed="false">Segmented</button>
-        </div>
-        <div class="pair" id="barOptions">
-          <div data-fields="amount"></div>
-          <div data-fields="shape" id="continuousShape"></div>
-          <div id="fastCounts" class="field" hidden>
-            <span class="micro">Quick count</span>
-            <div role="group" class="typeOptions" aria-label="Segment count presets">
-              <button data-count="5" aria-label="5 segments" aria-pressed="false">5</button>
-              <button data-count="10" aria-label="10 segments" aria-pressed="true">10</button>
-            </div>
+        <div class="sliders" data-layer="name" data-fields="nameSize nameFont"></div>
+        <div class="sliders" data-layer="title" data-fields="titleSize titleFont" hidden></div>
+        <div class="sliders" data-layer="value" data-fields="valueSize valueFont" hidden></div>
+        <button type="button" class="mk-btn wide" id="match"><i data-g-icon="font"></i>Use this font for all</button>
+        <div class="sliders" data-fields="stroke"></div>
+      </section>
+      <section id="motion" aria-label="Motion" hidden>
+        <button type="button" class="mk-btn wide" id="tryHit"><i data-g-icon="play"></i>Play a hit</button>
+        <div class="sliders" data-fields="smooth"></div>
+        <div data-fields="delayed"></div>
+        <div id="trailFields" class="sliders" data-fields="delay catchup"></div>
+      </section>
+      <section id="place" aria-label="Place" hidden>
+        <div id="overhead">
+          <div class="sliders" data-fields="lift distance"></div>
+          <div id="testing">
+            <div class="slider"><label for="camera">Step back</label><input id="camera" type="range" min="12" max="130" step="1" value="12"><output id="away" for="camera">12 studs</output></div>
+            <label class="toggle">Stand behind a wall<input class="g-switch" type="checkbox" id="block"></label>
           </div>
+          <div data-fields="suppress"></div>
         </div>
-        <div id="segmentControls" class="stack" hidden>
-          <div data-fields="count spacing roundness" class="stack"></div>
-          <p id="fitNotice" class="note" role="status" hidden></p>
-        </div>
-        <div class="stack" data-fields="width height border"></div>
-        <div class="pair" data-fields="fill low empty edge"></div>
-        <div data-fields="threshold"></div>
+        <div id="hud" hidden><div data-fields="anchor"></div><div class="sliders" data-fields="margin"></div></div>
       </section>
-      <section id="type" class="panel" aria-label="Nametag and text" hidden>
-        <h2 class="g-h4">Nametag</h2>
-        <div class="pair" data-fields="identity badge"></div>
-        <div class="pair" data-fields="label title"></div>
-        <p class="note" id="identityHint"></p>
-        <div class="split divider"><h2 class="g-h4">Text style</h2><button class="link" id="match">Match fonts</button></div>
-        <div class="typeOptions" role="group" aria-label="Text layer">
-          <button data-part="name" aria-pressed="true">Name</button><button data-part="title" aria-pressed="false">Title</button><button data-part="value" aria-pressed="false">Health</button>
-        </div>
-        <div class="stack" data-layer="name" data-fields="nameFont nameSize headline"></div>
-        <div class="stack" data-layer="title" data-fields="titleFont titleSize subtitle" hidden></div>
-        <div class="stack" data-layer="value" data-fields="valueFont valueSize digits" hidden></div>
-        <div class="stack" data-fields="ink stroke"></div>
-        <p class="note" id="fontHint">Browser fonts approximate Roblox. Emoji vary by device.</p>
-      </section>
-      <section id="motion" class="panel" aria-label="Motion" hidden>
-        <div class="split"><h2 class="g-h4">Health changes</h2><button class="link" id="tryHit">Replay hit</button></div>
-        <p class="note">Numbers change right away. Set the fill time to zero for an instant bar.</p>
-        <div data-fields="smooth"></div>
-        <div class="divider" data-fields="delayed"></div>
-        <p class="note">After a hit, leave a band of color where the lost health was. Let it shrink back to the new value.</p>
-        <div id="trailFields" class="stack" data-fields="delay catchup trail"></div>
-        <p class="note">Healing cancels the trail. Changing max health resets the bar immediately.</p>
-        <p class="note" id="reduce">Reduced motion is respected in the browser and in Roblox.</p>
-      </section>
-      <section id="place" class="panel" aria-label="Position" hidden>
-        <h2 class="g-h4" id="placeTitle">Above the head</h2>
-        <div id="overhead" class="stack">
-          <div class="stack" data-fields="lift distance"></div>
-          <p class="note">The tag sits above the Head part. Increase the gap for tall hats. The camera and your character both need a clear view.</p>
-          <button id="testDistance" class="link">Test distance and walls</button>
-          <div class="divider" data-fields="suppress"></div>
-          <p class="note">If two names overlap, turn this on to hide Roblox’s original overhead display on this character while your tag is visible.</p>
-        </div>
-        <div id="hud" class="stack" hidden>
-          <div class="stack" data-fields="anchor margin"></div>
-          <p class="note">My HUD follows the local player inside the screen’s safe area. The meter scales down on small displays. Roblox’s built-in HUD stays in place.</p>
-        </div>
-        <div class="stack divider">
-          <h2 class="g-h4">In Roblox Studio</h2>
-          <p id="installHere" class="note"></p>
-          <button id="help" class="link">View setup steps</button>
-        </div>
-      </section>
-    </section>
-  </div>
+    </div>
+  </section>
 </main>
-<footer class="lower split">
-  <div class="row"><button id="guide" class="link">Installation guide</button><button id="scripts" class="link">View scripts</button></div>
-  <button id="credits" class="link">Credits &amp; licenses</button>
-</footer>
-<footer class="lab-footer"><a class="lab-directory" href="/directory/">Site directory</a></footer>
+<div hidden>
+  <select id="actor" aria-label="Character"><option value="2">Cleo</option><option value="1">Ben</option><option value="0">Mira</option></select>
+  <button id="view" aria-controls="testing"></button><button id="testDistance"></button><button id="resetView"></button><button id="defeat"></button>
+  <button id="guide"></button><button id="help"></button><button id="scripts"></button><button id="credits"></button>
+  <p id="visibilityHint"></p><p id="simNote"></p><p id="identityHint"></p><p id="fontHint"></p><p id="installHere"></p><p id="reduce"></p><p id="placeTitle"></p><p id="fastCounts"></p>
+  <div id="dock"><div id="mini"><span id="miniState"></span></div><button id="backToScene"></button></div>
 </div>
-<dialog id="sheet" aria-labelledby="heading">
-  <div class="split sheetHeading"><h2 class="g-h3" id="heading"></h2><button id="close" class="g-btn g-btn--sm" autofocus>Close</button></div>
+<dialog id="sheet" class="mk-sheet" aria-labelledby="heading">
+  <div class="dialog-head"><h2 id="heading"></h2><button id="close" class="mk-round close" type="button" aria-label="Close" title="Close"><i data-g-icon="cross"></i></button></div>
   <div id="body"></div>
 </dialog>
 <script id="actors" type="application/json">[{"name":"Mira","module":"./actor-0.js"},{"name":"Ben","module":"./actor-1.js"},{"name":"Cleo","module":"./actor-2.js"}]</script>
