@@ -738,7 +738,7 @@ function magic(mine){
     });
   });
 }
-/* Username-only optional outfit carousel, kept apart from the existing catalog and extension flows. */
+/* Explicit username and real Try-example outfit carousel; autoplay, catalog and extension flows remain unchanged. */
 var OUTFIT=null,OUTFIT_LOAD=null;
 function loadOutfits(){return OUTFIT_LOAD||(OUTFIT_LOAD=import('/skins/outfit-carousel.mjs').catch(function(){OUTFIT_LOAD=null;return null;}));}
 function cancelOutfits(){if(OUTFIT)OUTFIT.cancel();}
@@ -787,11 +787,16 @@ function perform(p,mine){
 
 /* ---------- start: the examples (members of the Grug Digital Roblox group who opted in; never named) take turns ---------- */
 var EX=[3178843566,189466385,3200999956,1503347827,3597445370,1198723945,1427659174,3421592963],got={},at=-1;
-/* made-up avatars, in place of the examples when Roblox can't be reached (or with ?samples): their shirts and pants are the Clothing Maker's */
+/* Synthetic examples for explicit ?samples development mode only; never replace the real public Try examples. */
 var SAMPLES=[['full-stack','#c68a56'],['varsity','#f0c3a0'],['wizard','#e2ab7c'],['archer','#7b4b2c'],['street','#f4cfb2'],['king','#a8703f']].map(function(s){
   var f=function(n){return '/skins/samples/'+s[0]+'-'+n+'.webp';},b={};['head','torso','rightArm','leftArm','rightLeg','leftLeg'].forEach(function(k){b[k]=s[1];});
   return{id:s[0],shirt:1,face:f('avatar'),user:{name:'example',avatar:f('avatar')},items:[{type:'Shirt',thumb:f('shirt')},{type:'Pants',thumb:f('pants')}],body:b};});
-function example(x){var id=x.id||x;if(!got[id]){got[id]=player(x).then(function(p){p.name='example';return p;});got[id].catch(function(){delete got[id];});}return got[id];}
+function example(x,withOutfits){
+  // An explicit Try click prepares the optional outfit carousel; the idle demo remains the original lightweight flow.
+  var id=(withOutfits?'choose:':'')+(x.id||x);
+  if(!got[id]){got[id]=player(x,withOutfits).then(function(p){p.name='example';return p;});got[id].catch(function(){delete got[id];});}
+  return got[id];
+}
 function demo(){
   var mine=++run;res=128;
   (function next(fails){
@@ -803,11 +808,29 @@ function demo(){
 }
 function tiles(d){
   var box=$('try');box.textContent='';var l=document.createElement('span');l.textContent='Try';box.appendChild(l);
-  EX.forEach(function(x){var u=x.face||d[x];if(!u)return;var b=document.createElement('button'),i=new Image();b.type='button';b.setAttribute('aria-label','Example player');i.alt='';i.crossOrigin='anonymous';i.referrerPolicy='no-referrer';i.src=u;b.appendChild(i);b.onclick=function(){make(example(x));};box.appendChild(b);});
+  EX.forEach(function(x,n){
+    var real=typeof x==='number',u=x.face||d[x],b=document.createElement('button'),i=new Image();
+    b.type='button';b.setAttribute('aria-label','Example player '+(n+1));
+    // These are the eight original real thumbnails from the owner's supplied screenshot, at their native 48px size.
+    // They are a visual fallback only if Roblox's thumbnail request or this particular picture is unavailable.
+    function cached(){
+      if(!real||n>=8)return;
+      i.remove();b.style.width='3rem';b.style.backgroundImage='url(/skins/samples/roblox-examples.png)';
+      b.style.backgroundSize='800% 100%';b.style.backgroundPosition=(n*100/7)+'% 50%';
+      b.style.backgroundRepeat='no-repeat';b.title='Example player (saved thumbnail; click to load current Roblox avatar)';
+    }
+    if(u){i.alt='';i.crossOrigin='anonymous';i.referrerPolicy='no-referrer';i.onerror=cached;i.src=u;b.appendChild(i);}else cached();
+    b.onclick=function(){make(example(x,real));};box.appendChild(b);
+  });
 }
 function samples(){EX=SAMPLES;at=-1;tiles({});}
 if(/[?&]samples\b/.test(location.search))samples();
-else fetch(API+'?thumbs='+EX.join(',')).then(function(r){return r.json();}).then(function(d){if(!d.thumbs||!Object.keys(d.thumbs).length)throw 0;tiles(d.thumbs);}).catch(samples);
+else {
+  // Retain the original opted-in players and order even when the thumbnail API is slow, empty, or offline.
+  var thumbsAbort=new AbortController(),thumbsTimer=setTimeout(function(){thumbsAbort.abort();},8000);
+  fetch(API+'?thumbs='+EX.join(','),{signal:thumbsAbort.signal}).then(function(r){if(!r.ok)throw 0;return r.json();})
+    .then(function(d){tiles(d&&d.thumbs||{});},function(){tiles({});}).finally(function(){clearTimeout(thumbsTimer);});
+}
 
 /* ---------- a name → the big moment ---------- */
 function make(p){
