@@ -1,0 +1,56 @@
+Gacha Club to avatar | Grug Digital Experimental
+
+Use a character you have permission to convert. The page reads a single
+445-field Gacha Club offline export locally. It ignores the first ten
+profile fields and clears the paste box after conversion. Code and history
+are not sent to the server or saved by the tool. The page fetches site
+assets, including the Grug R6 model when needed. Reset clears the session.
+
+The code describes settings, not pictures. The preview uses original Grug
+designs. Shape matches, fit, haircuts, garment lengths, patterns and
+accessories are interpretations. IDs help choose the starting design from
+available styles. Regenerate varies that design within the same palette.
+The top swatch uses the outer jacket when present. The pants swatch uses
+the first leg. Inactive or hidden layers, props, poses, proportions, animal
+features and some accessories may be omitted or simplified. A default
+outfit or face can appear where the original uses an empty slot.
+
+Minecraft exports a Classic or Slim 64 x 64 skin, or 128 x 128 for
+compatible Bedrock imports. Roblox exports separate Classic shirt and
+pants PNGs. Hair, body and face are preview only. No publishing or
+equipping is performed. Roblox fees and moderation may apply.
+
+Independent of Lunime, Mojang, Microsoft and Roblox.
+No Gacha artwork, game files or third-party character codes are included.
+The example is a synthetic input for this page, not a game import.
+
+Format evidence
+https://lunime.itch.io/gacha-club
+https://dorimmmi.wordpress.com/2021/01/05/outfit-no-1-10/
+https://dorimmmi.wordpress.com/2021/02/28/gacha-club-outfits-30-40/
+https://dorimmmi.wordpress.com/2021/01/20/outfit-41-50/
+Community field reference, not an official specification
+https://github.com/Gachadev-Aria/Convertisseur-Gacha-Repo/blob/ae04de26bd3869a7c4dac7dc3550d24a92c2a6f9/app/services/__init__.py
+The parser and recipes are written for Grug. The reference's notice follows.
+
+MIT License
+
+Copyright (c) 2026 Aria
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -13,3 +13,4 @@ GRÜG FLATPACK · Experimental | /grug-flatpack/ | grug-flatpack.webp | Explore 
 Shardwild | /shardwild/ | shardwild.webp | Ride a reed toad | into towering keeps and bring your camp along | An armored explorer faces Bellgate between two giant rooted trees
 AI agents | /agents/asset-studio/ | asset-agents.webp | Connect your coding agent | to find and download Grug models for your game | Three models from Asset Studio rendered in Three.js, a sea treasure chest, the violet toast toad and an Emberwake potion
 Image to avatar | /photo-to-minecraft/ | image-to-avatar.webp | Match colors from a photo | to make a Minecraft skin or a Roblox outfit | Two Minecraft skins and two Roblox outfits in matching orange and teal shirts
+Gacha Club to avatar | /gacha-to-minecraft/ | gacha-to-minecraft.webp | Use a Gacha Club offline code | to make a Minecraft skin or Roblox outfit | Two Minecraft skins and two Roblox outfits in red jackets and blue pants

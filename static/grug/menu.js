@@ -82,7 +82,8 @@
       ['GRÜG FLATPACK · Experimental', '/grug-flatpack/', '/static/grug/experimental/grug-flatpack.webp'],
       ['Shardwild', '/shardwild/', '/static/grug/experimental/shardwild.webp'],
       ['AI agents', '/agents/asset-studio/', '/static/grug/experimental/asset-agents.webp'],
-      ['Image to avatar', '/photo-to-minecraft/', '/static/grug/experimental/image-to-avatar.webp']
+      ['Image to avatar', '/photo-to-minecraft/', '/static/grug/experimental/image-to-avatar.webp'],
+      ['Gacha Club to avatar', '/gacha-to-minecraft/', '/static/grug/experimental/gacha-to-minecraft.webp']
       // /experimental
     ].concat([
       ['Roblox Pet Maker', '/roblox-pet-maker/', '/static/grug/experimental/roblox-pet-maker.webp'],

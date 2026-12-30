@@ -40,6 +40,7 @@
     ['Lanyard and ID card', '/roblox-custom-lanyard-maker/', '/roblox-custom-lanyard-maker/menu-preview.webp', 'roblox', 'GLB or OBJ', 'badge ugc keychain', 1],
     ['Belt', '/roblox-custom-belt-maker/', X + 'roblox-custom-belt-maker.webp', 'roblox', 'GLB or OBJ', 'buckle ugc', 1],
     ['Colors from a photo', '/photo-to-minecraft/', X + 'image-to-avatar.webp', 'minecraft roblox', 'Skin or outfit PNG', 'image to avatar selfie picture match skin outfit', 1],
+    ['Gacha Club to avatar', '/gacha-to-minecraft/', X + 'gacha-to-minecraft.webp', 'minecraft roblox', 'Skin or Classic outfit PNG', 'offline code character export shirt pants', 1],
     ['Level', '/level-editor/', X + 'level-editor.webp', 'engine', 'Build it and walk through it', 'map dungeon editor world', 1],
     ['AI agent connection', '/agents/asset-studio/', X + 'asset-agents.webp', 'engine', 'Your coding agent finds models', 'mcp claude chatgpt api codex', 1],
     ['Living wallpaper', '/living-wallpaper/', X + 'living-wallpaper.webp', '', 'A landscape with creatures', 'background desktop', 1],
