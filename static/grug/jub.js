@@ -26,7 +26,7 @@
     var took = why.length > 0, open = took && !seen.shown;
     if (!bar) { bar = document.createElement('aside'); bar.className = 'gj'; bar.setAttribute('aria-label', 'Suggestions'); (document.querySelector('[data-gj-host]') || document.body).appendChild(bar); document.documentElement.classList.add('gj-on'); }
     var floats = !bar.closest('[data-gj-host]');
-    bar.innerHTML = (floats ? '<button class="gj-dot" type="button" aria-expanded="false" aria-label="Suggestions? DM me on Discord"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + ICON + '"/></svg></button>' : '') +
+    bar.innerHTML = (floats ? '<button class="gj-dot" type="button" style="display:none" aria-expanded="false" aria-label="Suggestions? DM me on Discord"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + ICON + '"/></svg></button>' : '') +
       '<button class="gj-x" type="button" aria-controls="gjBody"><span></span><span></span><i data-g-icon="arrow_right"></i></button>' +
       '<div class="gj-bar"><button class="gj-toggle" type="button" aria-expanded="' + open + '" aria-controls="gjBody"><span class="gj-av" aria-hidden="true">J</span><b>Suggestions?<span> DM me on Discord</span></b></button>' +
       '<button class="gj-name" type="button" aria-label="Copy the Discord username ' + NAME + '"><i data-g-icon="speech_bubble"></i>' + NAME + '<span>Copy</span></button></div>' +
