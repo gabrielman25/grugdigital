@@ -1,6 +1,6 @@
 /* The finder: "What do you want to make?" on the home page and on /toolbox/. THINGS is every tool in plain words: what you make, the address, a picture,
-   what it is for, what you get, other words people type. x: 1 is a page from the menu's Experimental section: it shows on /toolbox/ only, marked, never on the
-   home page (only the owner moves a page out of Experimental). Pack Shack's makers come from the menu's list (src/brand/makers.txt), so a new one is here by itself.
+   what it is for, what you get, other words people type. x: 1 is a page from the menu's Experimental section: it stays marked on /toolbox/. On the home page the two extra
+   converters share a disclosure beside /skins/ and keep their Experimental label. Pack Shack's makers come from the menu's list (src/brand/makers.txt), so a new one is here by itself.
    <div data-finder="home"> shows the few best tiles for a platform; <div data-finder="all"> shows everything, with the search box, and packs to buy among the results.
    The address keeps the choice: /toolbox/?for=minecraft&q=horse. What people pick is remembered in this browser only (GrugOffers.choose), for the offers. */
 (function () {
@@ -82,6 +82,49 @@
     var input = document.querySelector('[data-finder-q]'), pills = box.querySelector('.fi-for'), grid = box.querySelector('.fi-out');
     pills.innerHTML = FOR.map(function (f) { return '<button type="button" data-for="' + f[0] + '">' + esc(f[1]) + '</button>'; }).join('');
     if (input && q) input.value = q;
+    // Reuse the generated Experimental links. Leave them in their original places
+    // without JavaScript or when a different platform has filtered out /skins/.
+    var related = home && ['/photo-to-minecraft/', '/gacha-to-minecraft/'].map(function (url) {
+      var a = document.querySelector('.s-exp a[href="' + url + '"]');
+      if (!a) return null;
+      var slot = document.createComment('converter');
+      a.before(slot);
+      return { link: a, slot: slot };
+    }).filter(Boolean);
+    function converters() {
+      var src = related[0].link.querySelector('img').getAttribute('src');
+      return '<button type="button" class="fi fi-switch" aria-expanded="false" aria-controls="fi-converters">' +
+        '<span class="fi-pic"><img src="' + esc(src) + '" alt=""><span class="fi-arrow"><i data-g-icon="arrow_right"></i></span></span>' +
+        '<b>More Converters</b><small>Photo or Gacha Club code</small></button>' +
+        '<nav id="fi-converters" class="fi-converters" aria-label="More Converters" hidden>' +
+        '<p><b>Minecraft skin or Roblox outfit</b><small>Experimental</small></p></nav>';
+    }
+    function homeTiles(list) {
+      var primary = list.find(function (t) { return t.url === '/skins/'; });
+      var pair = primary && related.length === 2;
+      var links = list.slice(0, 7), more = { name: 'See all tools', url: '/toolbox/' + (who ? '?for=' + who : ''), pic: '/static/pack-shack/pics/tools.webp', out: 'Everything you can make' };
+      if (pair) links = [primary].concat(links.filter(function (t) { return t !== primary; }));
+      var full = pair && links.length === 7;
+      if (!full && (who || list.length > 7)) links.push(more);
+      grid.innerHTML = '<div class="fi-grid">' + links.map(function (t) {
+        return tile(t) + (pair && t === primary ? converters() : '');
+      }).join('') + '</div>' + (full ? '<div class="fi-more"><a class="g-btn" href="' + more.url + '">See all tools<i data-g-icon="arrow_right"></i></a></div>' : '');
+      var panel = grid.querySelector('.fi-converters'), button = grid.querySelector('.fi-switch');
+      related.forEach(function (item) {
+        if (panel) panel.appendChild(item.link);
+        else item.slot.after(item.link);
+      });
+      if (!panel) return;
+      function toggle(open) {
+        panel.hidden = !open;
+        button.setAttribute('aria-expanded', String(open));
+        if (open) panel.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      }
+      button.onclick = function () { toggle(panel.hidden); };
+      panel.onkeydown = button.onkeydown = function (e) {
+        if (e.key === 'Escape' && !panel.hidden) { toggle(false); button.focus(); }
+      };
+    }
     function draw() {
       pills.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.for === who)); });
       var list = all.filter(function (t) { return !who || t.who.indexOf(who) >= 0; });
@@ -89,7 +132,7 @@
         list = list.filter(function (t) { return t.home; });
         if (!who) list = list.slice(0, 8);
         else list.sort(function (a, b) { return a.who.indexOf(who) - b.who.indexOf(who); });
-        grid.innerHTML = '<div class="fi-grid">' + list.slice(0, 7).map(tile).join('') + (who && list.length < 8 || list.length > 7 ? tile({ name: 'See all tools', url: '/toolbox/' + (who ? '?for=' + who : ''), pic: '/static/pack-shack/pics/tools.webp', out: 'Everything you can make', x: 0 }) : '') + '</div>';
+        homeTiles(list);
       } else {
         var found = hits(list, q), main = found.filter(function (t) { return !t.x; }), exp = found.filter(function (t) { return t.x; }), packs = [];
         if (O && who !== 'business') {

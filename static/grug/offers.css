@@ -38,6 +38,29 @@
 .fi-none{grid-column:1/-1;margin:1rem 0;text-align:center}
 .fi-h{margin:2rem 0 1rem}
 .fi-more{margin:1.25rem 0 0;text-align:center}
+/* Home only. The extra converters open below the first row without moving either control. */
+.fi-switch{background:none;border:0;text-align:left;font:inherit;padding:0;cursor:pointer;border-radius:.85rem}
+.fi-switch .fi-pic{width:100%}
+.fi-switch .fi-arrow{position:absolute;bottom:.4rem;right:.4rem;display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;color:var(--g-ink);background:var(--g-white);transform:rotate(90deg)}
+.fi-switch[aria-expanded=true] .fi-arrow{background:var(--g-lime);transform:rotate(-90deg)}
+.fi-switch:focus-visible,.fi-converters a:focus-visible{outline:.18rem solid var(--g-text);outline-offset:.2rem}
+.fi-converters{scroll-margin-bottom:calc(var(--pa-in,0px) + var(--pa-tab,0px) + env(safe-area-inset-bottom,0px) + 1rem)}
+.fi-converters:not([hidden]){grid-area:2/1/3/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem 1rem;background:var(--g-surface);padding:1rem;border-radius:var(--g-r-xl)}
+.fi-converters p{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.3rem;margin:0;font:700 1rem/1.15 var(--g-font)}
+.fi-converters p small{font-size:.8rem;color:var(--g-muted)}
+.fi-converters .g-item{display:grid;grid-template-columns:31% 1fr;grid-template-rows:auto auto;align-items:center;gap:.12rem .75rem;border-radius:.7rem}
+.fi-converters .g-item .g-cover{display:contents}
+.fi-converters .g-cover>img.s-art{position:static;grid-row:1/3;height:auto;aspect-ratio:1.8;border-radius:.65rem}
+.fi-converters .g-cover-word{align-self:end;text-align:left;padding:0;text-transform:none;font:800 1.0625rem/1.15 var(--g-font);color:var(--g-text)}
+.fi-converters .g-title{align-self:start;text-align:left;font:400 var(--g-fs-sm)/1.25 var(--g-font)}
+.fi-converters .g-title b{font-weight:400;color:inherit}
+.st .fi-converters .g-item .g-title .g-by{display:none}
+.fi-converters a:hover .g-cover-word{text-decoration:underline;text-underline-offset:.16em}
+@media(max-width:700px){
+  .fi-converters:not([hidden]){grid-template-columns:minmax(0,1fr);padding:.85rem;gap:.85rem}
+  .fi-converters .g-item{grid-template-columns:29% 1fr}
+  .fi-converters .g-cover>img.s-art{aspect-ratio:1.55}
+}
 @media (prefers-reduced-motion:reduce){.fi-pic img,.of{transition:none}.fi:hover .fi-pic img,.of:hover{transform:none}}
 
 /* the home page's start: the owner's valley behind the question */
