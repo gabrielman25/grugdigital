@@ -42,7 +42,7 @@ window.GrugPhoneAsk = function (o) {
   });
   function pic(t) { return '<img src="' + o.esc(t.pic) + '" alt="" decoding="async"' + (t.pos ? ' style="object-position:' + t.pos + '"' : '') + '>'; }
   function hello() {
-    log.innerHTML = '<div class="hi"><img src="' + FACE + 'hello.webp" alt="Megan" width="136" height="136"><h2>What are you making?</h2><div class="ideas"></div></div>'; fresh.hidden = true; last = '';
+    log.innerHTML = '<div class="hi"><img src="' + FACE + 'hello.webp" alt="Megan" width="136" height="136"><h2>What are you making?</h2><div class="ideas"></div></div>'; fresh.hidden = true; last = ''; lastMeaning = null;
     ready.then(function () { var d = $('.ideas'); if (d) d.innerHTML = IDEAS.filter(function (i) { return byId[i[1]]; }).map(function (i) { return '<button type="button" data-say="' + i[0] + '">' + pic(byId[i[1]]) + i[0] + '</button>'; }).join(''); });
   }
 
@@ -99,8 +99,8 @@ window.GrugPhoneAsk = function (o) {
       add('<div class="it"><img src="' + FACE + 'cheerful.webp" alt="Megan" width="35" height="35"><div><div class="say">Nice one! These go well with it.</div><div class="row">' + h + '</div></div></div>');
     }, function () {});
   }
-  function model(m, color) {
-    var s = Math.floor(m.i / 48), k = m.i % 48; return '<a class="mo" href="/asset-studio/#search-' + encodeURIComponent((color ? color + '-' : '') + m.name.replace(/\s+/g, '-')) + '"><i style="background-image:url(/static/grug/store/models-' + s + '.webp);background-position:' + -(k % 8) * 8.2 + 'rem ' + -Math.floor(k / 8) * 6.56 + 'rem"></i><span>' + o.esc(m.name.charAt(0).toUpperCase() + m.name.slice(1)) + '</span></a>';
+  function model(m, color, hint) {
+    var s = Math.floor(m.i / 48), k = m.i % 48; return '<a class="mo" href="' + (hint ? o.esc(hint.href) : '/asset-studio/#search-' + encodeURIComponent((color ? color + '-' : '') + m.name.replace(/\s+/g, '-'))) + '"><i style="background-image:url(/static/grug/store/models-' + s + '.webp);background-position:' + -(k % 8) * 8.2 + 'rem ' + -Math.floor(k / 8) * 6.56 + 'rem"></i><span>' + o.esc(hint ? hint.name : m.name.charAt(0).toUpperCase() + m.name.slice(1)) + '</span></a>';
   }
   function catalog(q) {   // clothes, accessories and skins, by the same ear Megan has in the asset studio
     var c = M && M.recognize(q); if (!c) return '';
@@ -109,6 +109,57 @@ window.GrugPhoneAsk = function (o) {
     var worn = /^(shirt|pants|tops|bottoms)$/.test(c.kind);
     set('kind', c.kind); if (worn) set('line', c.line); else set('color', /^#/.test(c.color || '') ? '' : c.color); set('q', c.q || (worn && c.color && !/^#/.test(c.color) ? c.color : ''));
     var name = (c.color && !/^#/.test(c.color) ? c.color + ' ' : '') + c.label; return card('/roblox-classic-clothing/?' + u, pic(byId.wearables), name.charAt(0).toUpperCase() + name.slice(1), 'Swipe through them', 'Swipe');
+  }
+  // Share the Studio's same-origin sense and category index. This overlay
+  // stays a finder: a tap opens a real page, recipe or native Studio search.
+  // No query is stored. Loading errors preserve the original shop finder.
+  var words, lastMeaning;
+  async function meaning(q) {
+    try {
+      var w = await (words || (words = import('/asset-studio/megan/intent.mjs')));
+      var prior = lastMeaning ? [{catalog:{meaning:lastMeaning}}] : [];
+      var plan = w.classify(q,prior);
+      if (!plan) return;
+      // Keep native mode, color, pack and garment handling.
+      if (M && M.recognize(q) && plan.kind === 'word' && !plan.define && !plan.omit.length && plan.key !== 'object:satchel') return;
+      var c = await w.resolve(plan), record = w.response(c).catalog.meaning;
+      var result = '', src, title = c.say;
+      if (c.kind === 'wear') {
+        if (c.wear !== 'satchel') return;
+        title = 'Use the satchel shape in Roblox bags.';
+        result = card('/roblox-classic-clothing/?kind=purses&q=satchel',pic(byId.wearables),'Satchel','Roblox bags','Open');
+        src = about(byId.wearables,'bag satchel');
+      } else if (c.kind === 'model') {
+        if (!c.key && !c.omit.length) return;
+        var hint = w.phoneRecipe(c);
+        if (!hint) return;
+        if (c.omit.length) return ['The quick finder can’t guarantee exclusions. Choose a specific finish in Asset Studio.',line(byId.find)];
+        title = c.closest ? 'The closest model here is a ' + hint.name + '.' :
+          c.key === 'object:watch' ? 'I can find a wristwatch prop. There’s no dedicated watch maker here.' : 'I matched that to ' + hint.name + '.';
+        result = '<div class="row">' + model(models[hint.index],hint.color, hint) + '</div>';
+        src = {group:'models',id:'find',words:S.split(hint.name)};
+      } else {
+        if (c.kind === 'missing' && !plan.define) return;
+        if (c.suggest) {
+          var stock = w.phoneRecipe({asset:c.suggest},true);
+          if (stock) result += '<div class="row">' + model(models[stock.index],null,stock) + '</div>';
+        }
+        (c.links || []).forEach(function (href) {
+          var p = w.pages.get(href); if (!p) return;
+          result += card(href,pic(p),p.name,href === '/aquarium-studio/' ? 'Design a tank and print its background' : p.out,'Open');
+          if (!src && p.store && byId[p.store]) src=about(byId[p.store],p.name);
+        });
+      }
+      if (c.definition || c.offline) {
+        var def = c.definition;
+        var wordsLine = def ? o.esc(def.word) + ' (' + w.posName(def.pos) + ') · ' + o.esc(def.gloss) : 'The local dictionary didn’t load.';
+        result = '<div class="say">' + wordsLine + ' <a style="text-decoration:underline" href="/asset-studio/megan/WordNet-LICENSE.txt">WordNet 3.0</a></div>' + result;
+      }
+      var labels = Array.from(new Set((c.tags || []).filter(function (k) { return k.indexOf('action:') !== 0; }).map(w.describeTag).filter(Boolean)));
+      if (labels.length) result = '<div class="with">' + o.esc(labels.slice(0,6).join(' · ')) + '</div>' + result;
+      if (c.kind === 'clarify') result = c.chips.map(function (s) { return '<button type="button" class="li" data-say="' + o.esc(s) + '"><b>' + o.esc(s) + '</b><i>Choose</i></button>'; }).join('');
+      return [title,result,src,record];
+    } catch (_) { words=null; }
   }
   function answer(q) {
     var low = q.toLowerCase().replace(/[^\p{L}\p{N}\s']/gu, ' ').replace(/\s+/g, ' ').trim(), color = (low.match(/\b(black|white|gray|grey|red|orange|yellow|gold|brown|green|teal|blue|purple|pink|cream)\b/) || [])[1];
@@ -145,8 +196,13 @@ window.GrugPhoneAsk = function (o) {
     q = String(q || '').trim(); if (!q) return; var id = ++n; if ($('.hi')) log.textContent = '';
     ta.value = ''; typed(); ta.blur(); fresh.hidden = false; add('<div class="me">' + o.esc(q) + '</div>');
     var it = add('<div class="it"><img src="' + FACE + 'thinking.webp" alt="Megan" width="35" height="35"><div><div class="say dots" aria-label="Thinking"><i></i><i></i><i></i></div></div></div>');
-    Promise.all([ready, new Promise(function (f) { o.later(f, o.calm.matches ? 0 : 520); })]).then(function () {
-      if (id !== n && !it.isConnected) return; var a = answer(q), face = it.querySelector('img'), d = it.querySelector('div');
+    Promise.all([ready, new Promise(function (f) { o.later(f, o.calm.matches ? 0 : 520); })]).then(async function () {
+      if (!it.isConnected) return;
+      var a = await meaning(q);
+      if (!it.isConnected) return;
+      if (id === n) { lastMeaning = a && a[3]; if (a) last = q.toLowerCase(); }
+      if (!a) a = answer(q);
+      var face = it.querySelector('img'), d = it.querySelector('div');
       face.src = FACE + 'cheerful.webp'; d.innerHTML = '<div class="say">' + o.esc(a[0]) + '</div>' + a[1]; var w = a[2] && goes(a[2], a[1], 3); if (w) d.insertAdjacentHTML('beforeend', '<div class="with">Goes well with it</div><div class="row">' + w + '</div>'); o.feel('tick');
       if (d.animate && !o.calm.matches) [].forEach.call(d.children, function (x, i) { x.animate([{ transform: 'translateY(.8rem)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: i * 55, easing: 'cubic-bezier(.22,.8,.26,1)', fill: 'backwards' }); });
       var y = it.previousElementSibling; log.scrollTo({ top: Math.min(log.scrollHeight, (y || it).offsetTop - log.offsetTop - 8), behavior: o.calm.matches ? 'auto' : 'smooth' });

@@ -8,7 +8,7 @@ const kinds=[
  ['earrings',/\b(?:earring|earrings)\b/,'earrings'],
  ['necklaces',/\b(?:necklace|necklaces|pendant|choker|chain necklace)\b/,'necklace'],
  ['sound',/\b(?:headphones?|earbuds?|earmuffs?|headset)\b/,'headphones'],
- ['purses',/\b(?:handbag|handbags|purse|purses|shoulder bag|backpack|satchel|bag accessory)\b/,'bag'],
+ ['purses',/\b(?:handbag|handbags|purse|purses|shoulder bag|backpack|satchels?|bag accessory)\b/,'bag'],
  ['back',/\b(?:back sword|hip sword|wearable sword|sword accessory)\b/,'sword accessory'],
  ['fringe',/\b(?:hair fringe|fringes?|bangs)\b/,'hair fringe'],
  ['extras',/\b(?:hair extra|hair extras|hair add-on|hair extension)\b/,'hair extra'],
@@ -147,7 +147,9 @@ async function resolveNative(record){
   // Native accessory catalog uses its exact generator's color taxonomy.
   if(r.color&&!r.color.startsWith('#'))state.color=r.color==='cream'?'white':r.color;
   let source=await api.series(state);row=await source.item(offset)||await source.item(0);
-  if(!row&&state.q){state.q='';source=await api.series(state);row=await source.item(0)}
+  if(r.kind==='purses'&&r.shape==='satchel'){
+    if(row?.design?.shape!=='satchel')throw Error('No satchel in this palette. Try a different color.');
+  }else if(!row&&state.q){state.q='';source=await api.series(state);row=await source.item(0)}
   if(row&&r.color?.startsWith('#')){
     const E=await import('/roblox-accessories/engine.mjs'),fields=E.colorFields(row.kind,row.design);
     if(fields.length){row=structuredClone(row);E.setColor(row.design,fields[0].path,r.color);row.key+='-color-'+r.color.slice(1);row.colors=E.colorFields(row.kind,row.design).map(f=>f.value)}
@@ -189,6 +191,7 @@ function mountOne(host,record,persist,resolver=resolve){
  observer.observe(card);
 }
 export function mount(host,record,persist){
+ if(record?.meaning)loadWords().then(m=>m?.mount(host,record,studio));
  if(!record||record.version!==1||!record.request||host.querySelector('.mg-catalog-card'))return;
  mountOne(host,record,persist);
  if(record.request.pair){
@@ -202,4 +205,33 @@ export function mount(host,record,persist){
   });
  }
 }
-window.GrugCatalogMegan={reply,mount,recognize,suggestions};
+// The Studio bundle owns conversation, 3D, cards and checkout. Its synchronous
+// router accepts null (pass through) or an answer/promise. Start the extension
+// only when the chat opens. A failed import leaves the original router intact.
+let studio, words, loading;
+function loadWords(){
+ return loading??=import('./megan/studio.mjs').then(m=>words=m).catch(()=>{loading=null;return null});
+}
+export function connect(instance){
+ studio=instance;
+ if(/^#ask(?:-|$)/.test(location.hash))loadWords();
+ studio?.host?.addEventListener('focusin',event=>{
+   if(!words&&event.target.matches('.chat textarea'))loadWords();
+ });
+}
+function route(text,log){
+ const legacy=recognize(text,log);
+ return words?.plan(studio,text,log,legacy);
+}
+window.GrugCatalogMegan={
+ reply(text,log){
+   const start=route(text,log);
+   return start?words.answer(studio,start,log,reply):reply(text,log);
+ },
+ mount,
+ recognize(text,log){return recognize(text,log)||route(text,log)},
+ get suggestions(){
+   loadWords();
+   return [...suggestions,'Make a medieval wooden throne','Define a satchel','Find Sims 4 décor'];
+ }
+};
