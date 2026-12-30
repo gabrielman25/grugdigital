@@ -36,3 +36,13 @@
 [data-gj-host] .gj:not(.is-open) .gj-bar{padding:.15rem .8rem .15rem .2rem}
 [data-gj-host] .gj:not(.is-open) .gj-toggle{padding:0;gap:.45rem;font-size:var(--g-fs-sm)}
 [data-gj-host] .gj:not(.is-open) .gj-av{width:1.75rem;height:1.75rem;font-size:.9rem}
+/* on a computer: a small round Discord button in the corner until it is pressed. Phones (html.pa) keep the bar */
+html:not(.pa) .gj.is-small{left:auto;right:.75rem;width:auto;transform:none;background:none;border-radius:50%;overflow:visible}
+html:not(.pa) .gj.is-small>:not(.gj-dot){display:none}
+html:not(.pa) .gj.is-small .gj-dot{display:grid!important;place-items:center;width:3rem;height:3rem;padding:0;border:0;border-radius:50%;background:var(--g-blue,#2E50E6);color:#fff;cursor:pointer}
+.gj-dot svg{width:1.6rem;height:1.6rem}
+html:not(.pa) .gj:has(.gj-dot):not(.is-small){left:auto;right:.75rem;transform:none;width:min(34rem,calc(100% - 1.5rem))}
+html:not(.pa) .gj:has(.gj-dot) .gj-x{background:var(--g-red,#EF5023)}
+html:not(.pa) .gj:has(.gj-dot) .gj-x span{display:block}
+html:not(.pa) .gj:has(.gj-dot) .gj-x .g-icon{display:none}
+@media (min-width:1200px){html.gj-on:not(.pa) body:has(>.gj .gj-dot){padding-bottom:0}}
