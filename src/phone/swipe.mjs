@@ -29,5 +29,5 @@ await step('prev', '/store/#all=experimental', true, true); await step('prev', '
 await page().locator('#pa-tabs [data-t=ask]').tap(); await g.waitForTimeout(900); await step('prev', '/store/cars/', true, false);
 for (const want of ['/store/#all=experimental', '/store/', CLOTHES]) { await page().locator('.pa-back').tap(); await g.waitForTimeout(2500); await now('Back', want); }
 await g.evaluate(() => document.exitFullscreen()); await g.waitForTimeout(1800); await now('left the phone\'s own way', CLOTHES + ' browser');
-await g.reload(); await g.waitForTimeout(2500); await step('prev', '/ browser', true, true); await step('next', CLOTHES + ' browser', true, true);
+await g.reload(); await g.waitForTimeout(2500); await step('prev', '/packs/ browser', true, true); await step('next', CLOTHES + ' browser', true, true);
 await b.close(); server.close(); console.log(wrong ? `\n${wrong} wrong` : '\nAll as meant.'); process.exit(wrong ? 1 : 0);

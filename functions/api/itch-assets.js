@@ -10,7 +10,7 @@ import { loadAssets } from '../../src/itch/itch.js';
 
 const FRESH = 300;            // seconds a copy counts as current
 const KEEP = 7 * 24 * 3600;   // how long a copy is kept to fall back on
-const KEY = 'https://grugdigital.com/__cache/itch-assets/v1';
+const KEY = 'https://grugdigital.com/__cache/itch-assets/v2';
 
 const json = (body, extra = {}) => new Response(typeof body === 'string' ? body : JSON.stringify(body), {
   headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60', 'access-control-allow-origin': '*', ...extra },

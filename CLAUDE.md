@@ -24,11 +24,11 @@ unasked.
 
 | Page | What it is | Colour it owns |
 | --- | --- | --- |
-| `/` (`index.html`) | billboard, two doors (Packs, Tools), two follow covers (Discord, itch.io), the Gold card, newest packs, the follow card | lime |
-| `/packs/` | every itch.io pack: a tray of categories, sort pills, cover cards with price stickers that open the itch.io page | teal |
+| `/` (`index.html`) | "What do you want to make?" (a search box, six platform pills, pictured choices), then "Ready-made to buy" (four offers for that platform), the wide tool cards, the makers, Discord and itch.io, the Gold card, new packs, Experimental, the follow card | lime |
+| `/packs/` | every itch.io pack: pictured categories that really filter, a search box, sort pills, cards with what is inside, the file types, the price and what is free | teal |
 | `/gold/` | Grug Gold: the offer, Join on Gumroad, and the box where a member types their licence key | purple |
 | `/wallet/` | the name, the PIN, the Pearls and Gold status, all in this browser | yellow |
-| `/toolbox/` | the tools, each with a picture, in two sections: **Character Studio** (blocky avatar, Minecraft skin, Import from Roblox: three doors into the one editor) and **Game engines** (Grug 3D 4 and Grug 3D Chroma, on itch.io). The owner left Icon Studio and Liminal out. (`tools/` is a legacy address, so the page is `toolbox/`) | blue |
+| `/toolbox/` | **All tools**: the same finder as the home page with every tool, Experimental ones in their own part, and offers underneath. `?for=roblox` and `?q=chat` open it filtered. (`tools/` is a legacy address, so the page is `toolbox/`) | blue |
 | `/pack-shack/` | **Pack Shack**: make a resource pack for Minecraft (a front page with nine doors, **Animals**, **Swords and tools**, **Guns and bows**, **Shields**, **Flint and steel** (`fire-wands/`, `wand-maker/` in the code), **Totems and clocks** (the visitor's own character as their totem of undying, compasses and clocks: two doors on a page of its own), **Armor**, **Headpieces** and **Home**, then the makers and the finish page). The makers are `src/minecraft/tool-maker/`, `src/minecraft/shield-maker/`, `src/minecraft/wand-maker/` (they replace flint and steel), `src/minecraft/totem-maker/`, `src/minecraft/compass-maker/` (a compass and a clock that turn in 3D), `src/minecraft/armor-maker/` (armor and trims), `src/minecraft/headpiece-maker/` (3D headpieces, worn as the carved pumpkin), `src/minecraft/weapon-maker/` (guns, bows and crossbows that replace the bow and the crossbow), `src/minecraft/painting-maker/`, `src/minecraft/bed-maker/` and `src/minecraft/shulker-maker/` (paintings, 3D beds and shulker boxes, the three doors on the Home page), `src/minecraft/pet-maker/` (pets, cats, wolf armor), `src/minecraft/horse-maker/` (horses) and `src/minecraft/horse-armor-maker/` (horse armor), doors on the Animals page. The ones that aren't made yet are hidden everywhere by one switch (the owner's call): read `src/minecraft/PACK-SHACK.md` | orange |
 | `/studio/` | the Character Studio's start page: "What do you want to make?" and the three makers | (none) |
 
@@ -158,6 +158,24 @@ unasked.
   converter), tagged through `images.json`.
 - `/history/` shows every earlier home page. The blank "under construction" home (December 4 to 8, 2026) is the last
   commit before this one on `main` if it ever needs a place there.
+
+## Offers and the finder (December 30, 2026)
+
+The site's goal, in the owner's words: visitors get a clear start, and end at something they can buy. Two shared files carry it.
+
+- **`static/grug/offers.json` is the only list of what is for sale.** Every product, its price, what is inside, what it is for and what is free, read from its
+  itch.io listing. Never type a price or a pack's contents into a page. A new product is one entry here, only once its listing is public. `price` is null
+  where the usual price could not be read: the card then has no price. `sale` prices stop showing by themselves at `saleEnds`.
+- **`static/grug/offers.js`** draws them: `<div data-offers="roblox" data-n="4"></div>` (`wear`, `engine`, `minecraft`, `print`, or `auto` for what the visitor
+  picked). `src/packs/storefront.py` writes the same cards into the HTML of `/packs/` and the home page for search engines: run it after a change to the list.
+- **An offer comes after the free thing, beside it, and never in its way** (the owner's yes, December 30): no pop-up, no timer, no wait before a free download.
+  Both skin converters show theirs under the finished skin.
+- **"Watch ad and download"** (the owner's call, December 30): the skin file comes at once, and `skins/after.js` opens one of the owner's Roblox and Minecraft
+  tool pages on itch.io in a new tab, at random. **A newly public tool page is one line in `PAGES` there.** Tools only, never an asset pack or a draft.
+- Only say that a file works in Roblox, Minecraft or an engine if its listing or a real test says so. No made-up urgency, reviews or counts.
+- **`static/grug/finder.js`** is the list of tools (`THINGS`: name, address, picture, platforms, what you get, other words, experimental). A new tool gets one
+  line here besides its menu tile. An experimental one is marked with the 1 and shows on `/toolbox/` only, never on the home page.
+- **`/api/itch-assets` may make about 50 requests a call** (Cloudflare's limit). It froze the pack list for five days in December: keep the caps in `src/itch/itch.js`.
 
 ## On a phone the site is an app (December 2026)
 

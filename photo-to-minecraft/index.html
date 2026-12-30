@@ -4,12 +4,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; font-src 'self' data:; script-src 'self' 'wasm-unsafe-eval' 'sha256-BbUIxZ1Jwj0M5qlVgWemu/wsQwY6nF66gKrRFe8ILj0='; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: data:; img-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Image to Minecraft Skin &amp; Roblox Outfit Converter · Grug Digital</title>
 <meta name="description" content="Free photo to Minecraft skin and image to Roblox outfit converter. Match colors from photos, illustrations and game screenshots on your device.">
-<link rel="stylesheet" href="/static/grug/grug.css?v=b6716381dd"><link rel="stylesheet" href="/static/grug/menu.css?v=665080db03"><link rel="stylesheet" href="/static/grug/maker.css?v=a19646f127"><link rel="stylesheet" href="./page.css?v=2be836e43a"><script defer src="/static/grug/grug.js?v=d5f09c0105"></script><script defer src="/static/grug/menu.js?v=6788128c45"></script></head>
+<link rel="stylesheet" href="/static/grug/grug.css?v=b6716381dd"><link rel="stylesheet" href="/static/grug/menu.css?v=665080db03"><link rel="stylesheet" href="/static/grug/maker.css?v=a19646f127"><link rel="stylesheet" href="./page.css?v=ae6471a511"><script defer src="/static/grug/grug.js?v=d5f09c0105"></script><script defer src="/static/grug/menu.js?v=83bc1902df"></script></head>
 <body class="g-root mk"><header class="mk-bar"><a href="/" class="mk-home" aria-label="Grug Digital"><span data-g-logo="lockup"></span><span data-g-logo="tile"></span></a><h1>Image to avatar <span class="mk-beta">Experimental</span></h1><button class="mk-tool" id="reset">Reset</button><button class="gm-open" aria-label="Menu"><span></span><span></span><span></span></button></header>
 <main>
-<ol aria-label="Progress"><li>1 &nbsp; Image</li><li>2 &nbsp; Subject</li><li>3 &nbsp; Results</li></ol>
+<ol aria-label="Progress"><li>1 &nbsp; Image</li><li>2 &nbsp; Subject</li><li>3 &nbsp; Platform</li><li>4 &nbsp; Look</li></ol>
 <section id="start">
-<h2>One image, three looks.</h2>
+<h2>Image to avatar</h2>
 <p>Turn a photo, game screenshot or illustration into a Minecraft skin or Roblox outfit.</p>
 <div id="drop"><button id="open" class="go">Choose an image</button>
 <input hidden id="file" type="file" accept="image/png,image/jpeg,image/webp">
@@ -27,12 +27,32 @@ For your own Sims 4, GTA Online or FFXIV character, try a front view with the en
 <div id="frame"><canvas id="src"></canvas><div id="boxes"></div></div>
 <div class="actions"><button id="crop">Crop image</button><button id="retry">Detect again</button><button id="manual">Pick colors</button><button id="skip" hidden>Skip</button><button id="undo" hidden>Start selection over</button></div>
 </section>
-<section id="results" hidden>
-<div class="top"><h2>Choose your look</h2><div class="modes"><button id="mc">Minecraft Skin</button><button id="rb">Roblox Outfit</button></div></div>
+<section id="platform" hidden>
+<h2>Where will you wear it?</h2>
+<div id="choices">
+<button id="mc"><span><i data-g-icon="cube"></i></span><strong>Minecraft</strong><small>Skin · 64 × 64 or 128 × 128</small></button>
+<button id="rb"><span><i data-g-icon="shirt"></i></span><strong>Roblox</strong><small>Classic shirt &amp; pants · 585 × 559</small></button>
+</div>
 <div class="summary"><canvas id="small"></canvas><div><div id="evidence"></div><p id="estimate"></p></div><button id="back">Change subject</button></div>
-<div id="cards"></div>
-<div class="bottom"><label id="armLabel">Arms <select id="arms"><option>Classic</option><option>Slim</option></select></label><small id="note"></small></div>
+</section>
+<section id="results" hidden>
+<div id="resultHead"><h2 id="title"></h2><button id="return">Change platform</button></div>
+<div id="studio">
+<div class="stage">
+<canvas id="avatar" width="360" height="360" role="button" aria-label="Turn avatar with the arrow keys or drag" tabindex="0"></canvas>
+<canvas id="px" width="360" height="360" aria-hidden="true"></canvas>
+<small>Drag to turn</small>
+</div>
+<div id="panel">
+<div class="history"><button id="prev" aria-label="Previous look"><i data-g-icon="arrow_left"></i></button><strong id="counter" aria-live="polite"></strong><button id="next" aria-label="Next look"><i data-g-icon="arrow_right"></i></button></div>
+<button id="again" class="go"><i data-g-icon="dice"></i> Regenerate</button>
+<h3 id="style"></h3><div id="swatches"></div>
+<label id="armLabel">Arms <select id="arms"><option>Classic</option><option>Slim</option></select></label>
+<div class="buttons"><button id="first"></button><button id="second"></button></div>
+<small id="note"></small>
+</div>
+</div>
 </section>
 <p id="status" role="status"></p>
 </main>
-<script type="module" src="./app.js?v=28a56a112e"></script></body></html>
+<script type="module" src="./app.js?v=1070fe98de"></script></body></html>

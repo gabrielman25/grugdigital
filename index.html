@@ -39,17 +39,20 @@
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="/static/grug/grug.css">
-<link rel="stylesheet" href="/static/grug/menu.css">
-<link rel="stylesheet" href="/static/grug/jub.css">
-<link rel="stylesheet" href="/static/grug/site.css?v=1225c">
-<script src="/static/grug/grug.js" defer></script>
-<script src="/static/grug/menu.js" defer></script>
-<script src="/static/grug/jub.js" defer></script>
-<script src="/static/grug/profile.js" defer></script>
-<script src="/static/grug/site.js" defer></script>
-<link rel="stylesheet" href="/static/grug/examples/gallery.css">
-<script src="/static/grug/examples/gallery.js" defer></script>
+<link rel="stylesheet" href="/static/grug/grug.css?v=b6716381dd">
+<link rel="stylesheet" href="/static/grug/menu.css?v=665080db03">
+<link rel="stylesheet" href="/static/grug/jub.css?v=882d6b6ed1">
+<link rel="stylesheet" href="/static/grug/site.css?v=2e6462184a">
+<script src="/static/grug/grug.js?v=d5f09c0105" defer></script>
+<script src="/static/grug/menu.js?v=83bc1902df" defer></script>
+<script src="/static/grug/jub.js?v=503733285d" defer></script>
+<script src="/static/grug/profile.js?v=440975effa" defer></script>
+<link rel="stylesheet" href="/static/grug/offers.css?v=e86a8c33d8">
+<script src="/static/grug/offers.js?v=9710a5824c" defer></script>
+<script src="/static/grug/finder.js?v=d25fc126fd" defer></script>
+<script src="/static/grug/site.js?v=e3d536e2eb" defer></script>
+<link rel="stylesheet" href="/static/grug/examples/gallery.css?v=9631d1cae4">
+<script src="/static/grug/examples/gallery.js?v=4353802911" defer></script>
 </head>
 <body class="g-root">
 <nav class="g-nav" aria-label="Grug Digital">
@@ -61,24 +64,37 @@
 </nav>
 
 <main>
-  <div class="s-col s-top">
+  <div class="s-col s-top st-top">
 
-    <div class="g-grid">
-      <div class="g-item is-wide s-banner s-land" data-g-accent="lime">
-        <div class="g-cover">
-          <picture><source media="(max-width: 520px)" srcset="/static/grug/tools/banner-valley-phone.webp" width="1050" height="315"><img fetchpriority="high" src="/static/grug/tools/banner-valley.webp" alt="A campfire and a pile of cut wood in a green valley" width="1840" height="552"></picture>
-          <picture class="ember" aria-hidden="true"><source media="(max-width: 520px)" srcset="/static/grug/tools/banner-valley-ember-phone.webp" width="1050" height="315"><img src="/static/grug/tools/banner-valley-ember.webp" alt="" loading="lazy" fetchpriority="low" width="1840" height="552"></picture>
-          <div class="s-banner-words"><span data-g-logo="lockup" data-g-scheme="white"></span><h1>You got the fire, we got the wood</h1></div>
-          <div class="s-banner-go">
-            <a class="g-btn g-btn--ink" href="/packs/"><i data-g-icon="cube"></i>Get packs</a>
-            <a class="g-btn" href="/toolbox/"><i data-g-icon="wrench"></i>Make things</a>
-          </div>
-        </div>
-        <p class="g-title"><b>Characters, pets and hats</b> <span class="g-by">for Roblox, Godot and Unity</span></p>
+    <!-- the start (December 30, 2026): what do you want to make, for what, then what is ready-made for that. static/grug/finder.js and offers.js -->
+    <section class="st" data-finder="home" aria-labelledby="st-h">
+      <div class="g-cover">
+        <picture><source media="(max-width: 520px)" srcset="/static/grug/tools/banner-valley-phone.webp" width="1050" height="315"><img fetchpriority="high" src="/static/grug/tools/banner-valley.webp" alt="A campfire and a pile of cut wood in a green valley" width="1840" height="552"></picture>
+        <form class="st-words" action="/toolbox/" role="search">
+          <h1 id="st-h">What do you want to make?</h1>
+          <label class="fi-ask"><i data-g-icon="magnifying_glass"></i><input type="search" name="q" data-finder-q placeholder="Minecraft skin, pet, sword" aria-label="What do you want to make?" autocomplete="off" enterkeyhint="search"></label>
+        </form>
       </div>
-    </div>
+      <div class="fi-for" role="group" aria-label="What is it for?"></div>
+      <div class="fi-out"><!-- finder.js draws these; the links stand here for readers without scripts -->
+        <div class="fi-grid">
+          <a class="fi" href="/skins/"><b>Minecraft skin from Roblox</b></a>
+          <a class="fi" href="/avatar-maker/"><b>Roblox avatar</b></a>
+          <a class="fi" href="/roblox-classic-clothing/"><b>Roblox clothes and faces</b></a>
+          <a class="fi" href="/ugc/"><b>Hair and accessories</b></a>
+          <a class="fi" href="/asset-studio/"><b>3D models</b></a>
+          <a class="fi" href="/asset-studio/characters/"><b>A person</b></a>
+          <a class="fi" href="/packs/"><b>Asset packs</b></a>
+          <a class="fi" href="/toolbox/"><b>See all tools</b></a>
+        </div>
+      </div>
+    </section>
+    <section class="st-offers s-sec" data-offers-box aria-labelledby="h-buy">
+      <div class="s-head"><h2 class="g-h2" id="h-buy">Ready-made to buy</h2><a class="g-btn g-btn--sm" href="/packs/">All packs<i data-g-icon="arrow_right"></i></a></div>
+      <div data-offers="auto" data-or="roblox" data-n="4"></div>
+    </section>
 
-    <div class="g-grid s-gap">
+    <div class="g-grid s-sec">
       <a class="g-item is-wide s-land" data-g-accent="blue" href="https://polysw.itch.io/roblox-to-minecraft" rel="noopener">
         <div class="g-cover" style="background-color:var(--g-accent-lo)">
           <div class="g-pattern" data-g-pattern="grid"></div>
@@ -136,17 +152,6 @@
     </nav>
 
     <div class="g-grid s-doors s-gap">
-      <a class="g-item" data-g-accent="teal" href="/packs/">
-        <div class="g-cover"><div class="g-pattern" data-g-pattern="voronoi"></div><span class="g-cover-icon"><i data-g-icon="cube"></i></span><span class="g-cover-word">Packs</span></div>
-        <h2 class="g-title"><b>Get packs</b> <span class="g-by">3D models for your game</span></h2>
-      </a>
-      <a class="g-item" data-g-accent="blue" href="/toolbox/">
-        <div class="g-cover"><div class="g-pattern" data-g-pattern="grid"></div><span class="g-cover-icon"><i data-g-icon="wrench"></i></span><span class="g-cover-word">Tools</span></div>
-        <h2 class="g-title"><b>Make things</b> <span class="g-by">free character makers and game engines</span></h2>
-      </a>
-    </div>
-
-    <div class="g-grid s-doors s-gap">
       <a class="g-item" data-g-accent="purple" href="https://discord.gg/3ENePvNGJy" rel="noopener">
         <div class="g-cover"><div class="g-pattern" data-g-pattern="wave"></div><span class="g-cover-icon"><i data-g-icon="speech_bubble"></i></span><span class="g-cover-word">Discord</span></div>
         <h2 class="g-title"><b>Join the Discord</b> <span class="g-by">help and sneak peeks</span></h2>
@@ -159,15 +164,14 @@
 
     <div class="g-grid s-gap">
       <a class="g-item is-wide s-gold" data-g-accent="purple" href="/gold/">
-        <div class="g-sticker g-sticker--fun" data-g-accent="lime"><span>$3</span><b>a month</b></div>
         <div class="g-cover"><div class="g-pattern" data-g-pattern="spiral"></div><span class="g-cover-icon"><i data-g-icon="gem"></i></span><span class="g-cover-word">Grug Gold</span></div>
-        <h2 class="g-title"><b>Join the club</b> <span class="g-by">the only way to get Pearls</span></h2>
+        <h2 class="g-title"><b>Join the club</b> <span class="g-by">$3 a month, 200 Pearls every month</span></h2>
       </a>
     </div>
 
     <section class="s-sec" aria-labelledby="h-new">
       <div class="s-head"><h2 class="g-h2" id="h-new">New packs</h2><a class="g-btn g-btn--sm" href="/packs/">All packs<i data-g-icon="arrow_right"></i></a></div>
-      <div class="g-grid" data-packs="4"><!-- packs: written by src/packs/storefront.py from static/itch-assets.json; site.js replaces them with the live list --><a class="g-item" data-g-accent="blue" href="https://polysw.itch.io/horror-materials" rel="noopener"><div class="g-sticker" data-g-accent="purple"><span>$12.99</span><b>New</b></div><div class="g-cover"><img class="s-art" src="https://img.itch.zone/aW1nLzMzNDkzMjgwLnBuZw==/315x250%23c/CkZDWe.png" alt="Horror Materials: PBR + PS1/N64: 48 seamless horror materials as full PBR sets up to 4K, plus PS1 and N64 retro versions. CC0." loading="lazy"></div><h3 class="g-title"><b>Horror Materials: PBR + PS1/N64</b> <span class="g-by">asset pack</span></h3></a><a class="g-item" data-g-accent="blue" href="https://polysw.itch.io/retro-handheld-3d-model" rel="noopener"><div class="g-sticker g-sticker--fun" data-g-accent="lime"><span>Free</span><b>More</b></div><div class="g-cover"><img class="s-art" src="https://img.itch.zone/aW1nLzMzMzI2MjUyLnBuZw==/315x250%23c/dU8OHE.png" alt="Retro Handheld Console - Free 3D Model: Free CC0 retro handheld + cartridge in GLB, 8 colourways. Press any key to swap palette." loading="lazy"></div><h3 class="g-title"><b>Retro Handheld Console - Free 3D Model</b> <span class="g-by">asset pack</span></h3></a><a class="g-item" data-g-accent="blue" href="https://polysw.itch.io/blocky-cats" rel="noopener"><div class="g-sticker" data-g-accent="purple"><span>$3.99</span><b>New</b></div><div class="g-cover"><img class="s-art" src="https://img.itch.zone/aW1nLzMzMjEzMzc0LmdpZg==/315x250%23c/ZMju1F.gif" alt="Blocky Cats: Kittens &amp; Wild Cats: 16 animated house cats and wild cats for a blocky 8x8 head, with walk and idle animations." loading="lazy"></div><h3 class="g-title"><b>Blocky Cats: Kittens &amp; Wild Cats</b> <span class="g-by">asset pack</span></h3></a><a class="g-item" data-g-accent="blue" href="https://polysw.itch.io/blocky-pets" rel="noopener"><div class="g-sticker" data-g-accent="blue"><span>$4.99</span><b>More</b></div><div class="g-cover"><img class="s-art" src="https://img.itch.zone/aW1nLzMzMjEyMjg2LmdpZg==/315x250%23c/Mc2LQb.gif" alt="Blocky Pets: Animated Pets &amp; Critters: 20 animated pets and critters for a blocky 8x8 head, with walk and idle animations." loading="lazy"></div><h3 class="g-title"><b>Blocky Pets: Animated Pets &amp; Critters</b> <span class="g-by">asset pack</span></h3></a><!-- /packs --></div>
+      <div class="of-row" data-packs="4"><!-- packs: written by src/packs/storefront.py from static/grug/offers.json; site.js replaces them with the live list --><a class="g-item of" data-g-accent="teal" href="https://polysw.itch.io/50-roblox-style-pet-models" target="_blank" rel="noopener"><div class="g-cover"><img class="s-art of-art" src="https://img.itch.zone/aW1nLzM1MDk2OTY5LnBuZw==/315x250%23c/u561Z%2F.png" alt="50 Roblox-Style Pets: 50 pets that blink" loading="lazy" decoding="async"></div><div class="of-words"><h3 class="of-name">50 Roblox-Style Pets</h3><p class="of-what">50 pets that blink</p><p class="of-more">GLB, PNG textures</p><p class="of-go"><span class="g-btn g-btn--ink g-btn--sm of-buy">Buy $5</span></p></div></a><a class="g-item of" data-g-accent="orange" href="https://polysw.itch.io/jetta-20-electronics-repair-models" target="_blank" rel="noopener"><div class="g-cover"><img class="s-art of-art" src="https://img.itch.zone/aW1nLzM1MDA4MDM1LnBuZw==/315x250%23c/f2aCaP.png" alt="Electronics Repair: 20 models" loading="lazy" decoding="async"></div><div class="of-words"><h3 class="of-name">Electronics Repair</h3><p class="of-what">20 models</p><p class="of-more"></p><p class="of-go"><span class="g-btn g-btn--ink g-btn--sm of-buy">Buy $1.99</span></p></div></a><a class="g-item of" data-g-accent="orange" href="https://polysw.itch.io/18-pottery-studio-models" target="_blank" rel="noopener"><div class="g-cover"><img class="s-art of-art" src="https://img.itch.zone/aW1nLzM1MDA1NzUyLnBuZw==/315x250%23c/WLrXpL.png" alt="Pottery Studio: 18 models" loading="lazy" decoding="async"></div><div class="of-words"><h3 class="of-name">Pottery Studio</h3><p class="of-what">18 models</p><p class="of-more"></p><p class="of-go"><span class="g-btn g-btn--ink g-btn--sm of-buy">Buy $1</span></p></div></a><a class="g-item of" data-g-accent="orange" href="https://polysw.itch.io/jetta-last-wash" target="_blank" rel="noopener"><div class="g-cover"><img class="s-art of-art" src="https://img.itch.zone/aW1nLzM1MDAzMTU1LnBuZw==/315x250%23c/O21sPP.png" alt="Retro Laundromat: 24 props" loading="lazy" decoding="async"></div><div class="of-words"><h3 class="of-name">Retro Laundromat</h3><p class="of-what">24 props</p><p class="of-more"></p><p class="of-go"><span class="g-btn g-btn--ink g-btn--sm of-buy">Buy $2.99</span></p></div></a><!-- /packs --></div>
     </section>
 
     <section class="s-sec" aria-labelledby="h-exp">

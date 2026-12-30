@@ -25,15 +25,21 @@
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://grugdigital.com/toolbox/">
 <meta name="theme-color" content="#EFEFEF">
-<link rel="stylesheet" href="/static/grug/grug.css">
-<link rel="stylesheet" href="/static/grug/menu.css">
-<link rel="stylesheet" href="/static/grug/jub.css">
-<link rel="stylesheet" href="/static/grug/site.css">
-<script src="/static/grug/grug.js" defer></script>
-<script src="/static/grug/menu.js" defer></script>
-<script src="/static/grug/jub.js" defer></script>
-<script src="/static/grug/profile.js" defer></script>
-<script src="/static/grug/site.js" defer></script>
+<link rel="stylesheet" href="/static/grug/grug.css?v=b6716381dd">
+<link rel="stylesheet" href="/static/grug/menu.css?v=665080db03">
+<link rel="stylesheet" href="/static/grug/jub.css?v=882d6b6ed1">
+<link rel="stylesheet" href="/static/grug/site.css?v=2e6462184a">
+<script src="/static/grug/grug.js?v=d5f09c0105" defer></script>
+<script src="/static/grug/menu.js?v=83bc1902df" defer></script>
+<script src="/static/grug/jub.js?v=503733285d" defer></script>
+<script src="/static/grug/profile.js?v=440975effa" defer></script>
+<link rel="stylesheet" href="/static/grug/offers.css?v=e86a8c33d8">
+<script src="/static/grug/offers.js?v=9710a5824c" defer></script>
+<script src="/static/grug/finder.js?v=d25fc126fd" defer></script>
+<script src="/static/grug/site.js?v=e3d536e2eb" defer></script>
+<link rel="stylesheet" href="/static/grug/offers.css?v=e86a8c33d8">
+<script src="/static/grug/offers.js?v=9710a5824c" defer></script>
+<script src="/static/grug/finder.js?v=d25fc126fd" defer></script>
 </head>
 <body class="g-root">
 <nav class="g-nav" aria-label="Grug Digital">
@@ -45,68 +51,46 @@
 </nav>
 
 <main>
-  <div class="s-col s-top">
+  <div class="s-col s-top st-top">
 
-    <div class="g-grid" data-g-accent="blue">
-      <div class="g-item is-wide">
-        <div class="g-cover" style="display:flex;gap:4cqi;align-items:center;justify-content:center"><div class="g-pattern" data-g-pattern="grid"></div><span class="g-cover-icon" style="font-size:clamp(2rem,9cqi,5rem)"><i data-g-icon="wrench"></i></span><h1 class="g-cover-word" style="padding:0">Tools</h1></div>
-        <p class="g-title"><b>Make things</b> <span class="g-by">free, in your browser</span></p>
+    <section class="st" data-finder="all" aria-labelledby="st-h">
+      <div class="g-cover">
+        <picture><source media="(max-width: 520px)" srcset="/static/grug/tools/banner-valley-phone.webp" width="1050" height="315"><img src="/static/grug/tools/banner-valley.webp" alt="" width="1840" height="552"></picture>
+        <form class="st-words" action="/toolbox/" role="search">
+          <h1 id="st-h">What do you want to make?</h1>
+          <label class="fi-ask"><i data-g-icon="magnifying_glass"></i><input type="search" name="q" data-finder-q placeholder="Search tools and packs" aria-label="Search tools and packs" autocomplete="off" enterkeyhint="search"></label>
+        </form>
       </div>
-    </div>
-
-    <section class="s-sec" aria-labelledby="h-char" style="margin-top:2.5rem">
-      <div class="s-head"><h2 class="g-h2" id="h-char">Character Studio</h2><a class="g-btn g-btn--sm" href="/roblox-to-minecraft/convert/">Open<i data-g-icon="arrow_right"></i></a></div>
-      <!-- one door (the owner's call, December 14, 2026): the three cards (Blocky avatar, Minecraft skin, Import from
-           Roblox) all opened the same editor, so they are one wide card now -->
-      <div class="g-grid">
-      <a class="g-item is-wide" data-g-accent="pink" href="/roblox-to-minecraft/convert/">
-        <div class="g-cover" style="aspect-ratio:5/2"><img class="s-art" src="/static/grug/tools/grug-character-studio-roblox-to-minecraft-editor.webp" alt="The Grug character editor: a blocky character in a red sweater on a grassy island, beside example Roblox avatars to start from" loading="lazy" width="1600" height="640"></div>
-        <h3 class="g-title"><b>Make your character</b> <span class="g-by">blocky avatar, Minecraft skin, or import from Roblox</span></h3>
-      </a>
+      <div class="fi-for" role="group" aria-label="What is it for?"></div>
+      <div class="fi-out"><!-- finder.js draws these with pictures; the links stand here for readers without scripts -->
+        <ul>
+          <li><a class="g-link" href="/skins/">Roblox to Minecraft skin converter</a></li>
+          <li><a class="g-link" href="/pack-shack/">Minecraft texture pack maker</a></li>
+          <li><a class="g-link" href="/ugc/">Roblox hair and accessory maker</a></li>
+          <li><a class="g-link" href="/papercraft/">Papercraft maker</a></li>
+          <li><a class="g-link" href="https://polysw.itch.io/grug-3d-4" rel="noopener">Grug 3D 4, a 3D game engine with blocks</a></li>
+          <li><a class="g-link" href="https://polysw.itch.io/grug-3d-chroma" rel="noopener">CHROMA, tiny 3D games for retro handhelds</a></li>
+          <li><a class="g-link" href="/roblox-custom-chain-maker/">Roblox Custom Chain Maker</a></li>
+          <li><a class="g-link" href="/roblox-custom-lanyard-maker/">Roblox ID Card &amp; Lanyard Maker</a></li>
+          <li><a class="g-link" href="/roblox-custom-cursor-maker/">Roblox Custom Cursor Maker</a></li>
+          <li><a class="g-link" href="/roblox-custom-chat-ui-maker/">Roblox Custom Chat UI Maker</a></li>
+          <li><a class="g-link" href="/roblox-custom-inventory-and-hotbar-maker/">Roblox Custom Inventory &amp; Hotbar GUI Maker</a></li>
+          <li><a class="g-link" href="/roblox-custom-proximity-prompt-maker/">Roblox Custom Proximity Prompt UI Maker</a></li>
+          <li><a class="g-link" href="/roblox-studio-dialogue-maker/">Roblox NPC Dialogue Maker</a></li>
+          <li><a class="g-link" href="/roblox-health-bar-and-nametag-maker/">Roblox Health Bar &amp; Nametag Maker</a></li>
+          <li><a class="g-link" href="/roblox-screen-transition-maker/">Roblox Screen Transition &amp; Teleporter Maker</a></li>
+          <li><a class="g-link" href="/roblox-car-maker/">Roblox Car Maker</a></li>
+          <li><a class="g-link" href="/roblox-pet-maker/">Roblox Pet Maker</a></li>
+          <li><a class="g-link" href="/asset-studio/">Asset Studio – 3D props and Roblox Parts</a></li>
+          <li><a class="g-link" href="/avatar-maker/">R6/R15 Avatar Maker</a></li>
+          <li><a class="g-link" href="/roblox-classic-clothing/">Roblox Clothing &amp; Accessories Catalog</a></li>
+          <li><a class="g-link" href="/minecraft-skins/">Minecraft Skins and Packs</a></li>
+          <li><a class="g-link" href="/level-editor/">3D Level Editor</a></li>
+          <li><a class="g-link" href="/living-wallpaper/">Living Wallpaper</a></li>
+          <li><a class="g-link" href="/roblox-faces/">Roblox Face Maker</a></li>
+          <li><a class="g-link" href="/roblox-skyboxes/">Roblox Skybox Maker</a></li>
+        </ul>
       </div>
-    </section>
-
-    <section class="s-sec" aria-labelledby="h-eng">
-      <div class="s-head"><h2 class="g-h2" id="h-eng">Game engines</h2></div>
-      <div class="g-grid">
-      <a class="g-item" data-g-accent="yellow" href="https://polysw.itch.io/grug-3d-4" rel="noopener">
-        <div class="g-cover"><img class="s-art" src="/static/grug/tools/grug-3d-4-block-coding-3d-game-engine.webp" alt="Grug 3D 4: code blocks on the left and a 3D pizzeria tycoon game on the right" loading="lazy" width="960" height="576"></div>
-        <h3 class="g-title"><b>Grug 3D 4</b> <span class="g-by">make 3D games with blocks</span></h3>
-      </a>
-      <a class="g-item" data-g-accent="teal" href="https://polysw.itch.io/grug-3d-chroma" rel="noopener">
-        <div class="g-cover"><img class="s-art" src="/static/grug/tools/grug-3d-chroma-retro-handheld-game-engine.webp" alt="Grug 3D Chroma: one game running on six retro handhelds" loading="lazy" width="960" height="576"></div>
-        <h3 class="g-title"><b>Grug 3D Chroma</b> <span class="g-by">tiny 3D games for retro handhelds</span></h3>
-      </a>
-      </div>
-    </section>
-
-    <section class="s-sec" aria-label="Roblox Studio creator tools">
-      <div class="s-head"><h2 class="g-h2">Roblox Studio creator tools</h2></div>
-      <p>Customize assets and interfaces in your browser. Open each maker for its supported export and Studio setup instructions; test experimental outputs in a private place.</p>
-      <ul>
-        <li><a class="g-link" href="/roblox-custom-chain-maker/">Roblox Custom Chain Maker</a></li>
-        <li><a class="g-link" href="/roblox-custom-lanyard-maker/">Roblox ID Card &amp; Lanyard Maker</a></li>
-        <li><a class="g-link" href="/roblox-custom-cursor-maker/">Roblox Custom Cursor Maker</a></li>
-        <li><a class="g-link" href="/roblox-custom-chat-ui-maker/">Roblox Custom Chat UI Maker</a></li>
-        <li><a class="g-link" href="/roblox-custom-inventory-and-hotbar-maker/">Roblox Custom Inventory &amp; Hotbar GUI Maker</a></li>
-        <li><a class="g-link" href="/roblox-custom-proximity-prompt-maker/">Roblox Custom Proximity Prompt UI Maker</a></li>
-        <li><a class="g-link" href="/roblox-studio-dialogue-maker/">Roblox NPC Dialogue Maker</a></li>
-        <li><a class="g-link" href="/roblox-health-bar-and-nametag-maker/">Roblox Health Bar &amp; Nametag Maker</a></li>
-        <li><a class="g-link" href="/roblox-screen-transition-maker/">Roblox Screen Transition &amp; Teleporter Maker</a></li>
-        <li><a class="g-link" href="/roblox-car-maker/">Roblox Car Maker</a></li>
-        <li><a class="g-link" href="/roblox-pet-maker/">Roblox Pet Maker</a></li>
-      </ul>
-      <div class="s-head"><h2 class="g-h2">Asset catalogs and other editors</h2></div>
-      <ul>
-        <li><a class="g-link" href="/asset-studio/">Asset Studio – 3D props and Roblox Parts</a></li>
-        <li><a class="g-link" href="/avatar-maker/">R6/R15 Avatar Maker</a></li>
-        <li><a class="g-link" href="/roblox-classic-clothing/">Roblox Clothing &amp; Accessories Catalog</a></li>
-        <li><a class="g-link" href="/minecraft-skins/">Minecraft Skins and Packs</a></li>
-        <li><a class="g-link" href="/level-editor/">3D Level Editor</a></li>
-        <li><a class="g-link" href="/living-wallpaper/">Living Wallpaper</a></li>
-        <li><a class="g-link" href="/roblox-faces/">Roblox Face Maker</a></li>
-        <li><a class="g-link" href="/roblox-skyboxes/">Roblox Skybox Maker</a></li>
-      </ul>
     </section>
 
     <section class="s-sec g-card s-join">

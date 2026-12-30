@@ -43,7 +43,7 @@
 const WEBHOOK = 'https://discord.com/api/webhooks/1581713891434700923/0hbQ4mOveECVk_V-d1HDsisd4_9C3SMCTD-2mA0RztGHHVgVxP6k-N9ZyXDj25KaDQSQ';
 const SEND_USERNAMES = true;   // false: the line leaves the usernames out
 const PLAYS = { roblox: 'Roblox player', minecraft: 'Minecraft player', both: 'Plays both' };
-const WHY = { skin: 'wants a skin', dress: 'wants to dress up', play: 'wants to play', look: 'looking around' };
+const WHY = { skin: 'wants a skin', dress: 'wants to dress up', play: 'wants to play', look: 'looking around', game: 'makes a game', wear: 'makes clothes' };
 const FROM = { itch: 'itch.io', youtube: 'YouTube', google: 'Google', bing: 'Bing', discord: 'Discord', roblox: 'Roblox', tiktok: 'TikTok', reddit: 'Reddit', grug: 'grugdigital.com', app: 'the app', direct: 'direct', other: 'another site' };
 const PICK = { username: 'typed a username', example: 'picked an example', item: 'used catalog pieces', extension: 'brought a skin from the extension' };
 const PATHS = { skins: 'Skins', editor: 'Editor', servers: 'Servers', capes: 'Capes', faq: 'FAQ' };

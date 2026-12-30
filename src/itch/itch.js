@@ -21,6 +21,7 @@ export const ITCH = {
     8550309, // Characters & Avatars https://itch.io/c/8550309/characters-avatars
     8550318, // Pets & Creatures     https://itch.io/c/8550318/pets-creatures
     8550322, // Game Kits & Props    https://itch.io/c/8550322/game-kits-props
+    8607148, // Pixel Art & UI       https://itch.io/c/8607148/pixel-art-ui
   ],
   newest: 3, // the newest few packs get a "New" badge
 };
@@ -60,7 +61,7 @@ export function parseCells(html) {
       kind: priceTag ? attr(priceTag[0], 'title') : '',   // "Pay $3.99 or more for this asset pack"
       text: text ? decode(text[1]) : '',
       genre: decode((c.match(/class="game_genre">([^<]*)</) || [])[1]),
-      web: /class="web_flag"/.test(c),
+      web: /class="web_flag"|(Run|Play) in browser/.test(c),
     });
   }
   return out;
@@ -101,6 +102,13 @@ async function isAssetPage(url, fetcher) {
   try { return /"name":"Game assets"/.test(await get(url, fetcher)); } catch (e) { return false; }
 }
 
+/* The profile page lists a collection's packs without a price tag, and "no price tag" also means free. So a pack that looks
+   free is looked up in itch's own data file for it (<pack>/data.json), which has a price only when it costs something. */
+async function realPrice(it, fetcher) {
+  try { const d = JSON.parse(await (await fetchOk(it.url + '/data.json', fetcher, 'application/json')).text()); return typeof d.price === 'string' && /[1-9]/.test(d.price) ? d.price : 'Free'; }
+  catch (e) { return ''; }   // unknown: the site then shows no price at all
+}
+
 /* Everything the home page needs, as plain JSON. fetcher defaults to fetch (Workers, Node 18+). */
 export async function loadAssets(fetcher = fetch) {
   const profileHtml = await get(ITCH.profile, fetcher);
@@ -111,7 +119,9 @@ export async function loadAssets(fetcher = fetch) {
   const inCol = new Map();
   for (const c of cols) for (const it of c.items) if (!inCol.has(it.id)) inCol.set(it.id, it);
 
-  const unsure = profile.filter(p => !/asset/i.test(p.kind) && !inCol.has(p.id));
+  // Each check reads a page, and Cloudflare stops a function after about 50 requests: with a page for every free tool on the profile this
+  // list stopped updating on December 25, 2026. So whatever runs in the browser counts as a tool, and at most 12 pages are read.
+  const unsure = profile.filter(p => !/asset/i.test(p.kind) && !inCol.has(p.id) && !p.web && !p.kind).slice(0, 12);
   const checked = [];
   for (const p of unsure) checked.push(await isAssetPage(p.url, fetcher));
   const assetIds = new Set(profile.filter(p => /asset/i.test(p.kind) || inCol.has(p.id)).map(p => p.id));
@@ -123,6 +133,9 @@ export async function loadAssets(fetcher = fetch) {
   const priced = p => { const c = inCol.get(p.id); return p.price === 'Free' && c && c.price !== 'Free' ? { ...p, price: c.price } : p; };
   for (const p of profile) if (assetIds.has(p.id)) byId.set(p.id, priced(p));
   for (const [id, it] of inCol) if (!byId.has(id)) byId.set(id, it);
+
+  let looks = 0;
+  for (const [id, it] of byId) if (it.price === 'Free' && ++looks <= 12) byId.set(id, { ...it, price: await realPrice(it, fetcher) });
 
   const items = [...byId.values()].sort((a, b) => b.id - a.id).map(({ kind, genre, web, ...it }, i) => ({
     ...it, cats: cols.filter(c => c.items.some(x => x.id === it.id)).map(c => c.id), new: i < ITCH.newest,

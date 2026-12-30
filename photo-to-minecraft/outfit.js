@@ -7,6 +7,7 @@ const left={F:[308,355,64,128],B:[440,355,64,128],R:[506,355,64,128],L:[374,355,
 export async function make(colors,styles){
  const pair=await layer({})
  for(const [kind,c] of Object.entries(pair)){
+ const variant=styles.variant||0
  const g=c.getContext('2d'),top=kind==='shirt',style=top?styles.Shirt:styles.Pants
  for(const part of top?[torso,right,left]:[right,left]){
  for(const [f,[x,y,w,h]] of Object.entries(part)){
@@ -25,6 +26,17 @@ export async function make(colors,styles){
  for(let i=0;i<end;i+=3)rect('#ffffff0b',0,i,w,1)
  if(top){
  if(style==='Stripes')for(let j=21;j<end-12;j+=20)rect(ivory,0,j,w,7)
+ if(variant){
+  const accent=variant%2?colors.pants:ivory
+  const line=3+variant%6
+  if(Math.floor(variant/2)%2){
+   rect(accent,0,17+variant%12,w,line)
+   rect(accent,0,22+variant%12+line,w,2)
+  }else{
+   rect(accent,0,end-17,w,line)
+   if(front&&!arm)rect(accent,23,30,10+variant%14,6)
+  }
+ }
  if(front&&!arm){
  if(style==='Varsity'){
  rect(dark,61,0,6,h);rect(light,61,0,2,h)
@@ -37,6 +49,10 @@ export async function make(colors,styles){
  if(style==='Varsity')rect(ivory,0,end-6,w,2)
  }else{
  rect(dark,0,0,w,9);rect(light,0,8,w,2)
+ if(variant){
+  if(f==='R'||f==='L')rect(colors.shirt,16+variant%22,9,4+variant%7,89)
+  if(front)rect(variant%2?ivory:colors.shirt,8,22+variant%18,12+variant%10,4)
+ }
  rect('#00000022',0,87,w,8)
  if(f==='B'||(style==='Cargo'&&(f==='L'||f==='R'))){
  const y=f==='B'?15:38;rect(dark,11,y,42,33);rect(light,11,y,42,5)

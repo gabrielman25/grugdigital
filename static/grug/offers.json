@@ -1,0 +1,623 @@
+{
+ "about": "Everything on polysw.itch.io that the site offers to buy, read there on the day in \"checked\". static/grug/offers.js reads it for every page; see \"Offers\" in CLAUDE.md. US dollars. A sale price shows only until saleEnds; price null: the usual price was not read, so nothing shows once the sale is over.",
+ "store": "https://polysw.itch.io/",
+ "checked": "2026-12-30",
+ "saleEnds": "2027-01-05T18:00:00Z",
+ "items": [
+  {
+   "slug": "grug-characters-general-1",
+   "name": "Rigged R6 Characters",
+   "what": "40 characters, 27 moves each",
+   "cat": "characters",
+   "for": [
+    "roblox",
+    "engine"
+   ],
+   "price": 5,
+   "get": "GLB, Roblox shirt and pants PNGs",
+   "free": "2 free",
+   "use": "Personal and commercial projects",
+   "pic": "https://img.itch.zone/aW1nLzM1MDc3NzQ3LmdpZg==/315x250%23c/%2FuAohX.gif",
+   "id": 5481459
+  },
+  {
+   "slug": "50-roblox-style-pet-models",
+   "name": "50 Roblox-Style Pets",
+   "what": "50 pets that blink",
+   "cat": "pets",
+   "for": [
+    "roblox",
+    "engine"
+   ],
+   "price": 5,
+   "get": "GLB, PNG textures",
+   "pic": "https://img.itch.zone/aW1nLzM1MDk2OTY5LnBuZw==/315x250%23c/u561Z%2F.png",
+   "id": 5792284
+  },
+  {
+   "slug": "pack-shack-license",
+   "name": "Commercial License",
+   "what": "Use and sell what you make",
+   "cat": "license",
+   "for": [
+    "roblox",
+    "wear",
+    "engine",
+    "minecraft"
+   ],
+   "price": 15,
+   "get": "Swords and tools from Pack Shack, and every Asset Studio model. One payment, future ones too",
+   "use": "Games, videos and your own packs, with credit to Grug Digital",
+   "pic": "/static/pack-shack/pics/tools.webp"
+  },
+  {
+   "slug": "grug-icon-studio",
+   "name": "Icon Studio",
+   "what": "87 animated icons and an editor",
+   "cat": "textures",
+   "for": [
+    "roblox"
+   ],
+   "price": 1.99,
+   "sale": 0.27,
+   "get": "Luau, SVG, GIF",
+   "free": "5 free",
+   "use": "Your own games, free or paid",
+   "pic": "https://img.itch.zone/aW1nLzMyNDUxMzcyLmdpZg==/315x250%23c/JbTXm4.gif",
+   "id": 5390379
+  },
+  {
+   "slug": "tycoon-obby-kit",
+   "name": "Tycoon & Obby Kit",
+   "what": "Droppers, conveyors, checkpoints and more",
+   "cat": "kits",
+   "for": [
+    "roblox"
+   ],
+   "price": 3.99,
+   "sale": 0.55,
+   "pic": "https://img.itch.zone/aW1nLzMyMjg3NjE1LnBuZw==/315x250%23c/EusP%2F8.png",
+   "id": 5233515
+  },
+  {
+   "slug": "loot-and-hatch",
+   "name": "Loot & Hatch",
+   "what": "7 eggs, 4 lucky blocks and pickups",
+   "cat": "kits",
+   "for": [
+    "roblox"
+   ],
+   "price": 4.99,
+   "sale": 0.69,
+   "pic": "https://img.itch.zone/aW1nLzMyMjg3NTk5LnBuZw==/315x250%23c/z5yHMr.png",
+   "id": 5233511
+  },
+  {
+   "slug": "grug-accessories-haunted-hollow",
+   "name": "Haunted Hollow Accessories",
+   "what": "30 goggles, headphones, swords and bags",
+   "cat": "accessories",
+   "for": [
+    "wear",
+    "roblox"
+   ],
+   "price": 4.99,
+   "sale": 0.69,
+   "get": "GLB, sized for classic R6",
+   "free": "3 free",
+   "use": "Personal and commercial projects",
+   "pic": "https://img.itch.zone/aW1nLzMzNjA2MzE1LmdpZg==/315x250%23c/iHCRxR.gif",
+   "id": 5566394
+  },
+  {
+   "slug": "roblox-hair-maker",
+   "name": "Hair & Accessory Maker, offline",
+   "what": "The free maker as an app of your own",
+   "cat": "apps",
+   "for": [
+    "wear"
+   ],
+   "price": null,
+   "sale": 0.14,
+   "get": "3D models for Roblox Studio",
+   "free": "Free in your browser",
+   "pic": "/static/grug/menu-previews/make-hair.webp"
+  },
+  {
+   "slug": "bows-buns-blooms",
+   "name": "Bows, Buns & Blooms",
+   "what": "13 hairstyles, 30 hair accessories",
+   "cat": "accessories",
+   "for": [
+    "wear"
+   ],
+   "price": 5.99,
+   "sale": 0.83,
+   "get": "OBJ for 8×8 heads",
+   "free": "14 free",
+   "pic": "https://img.itch.zone/aW1nLzMyNDEwNjczLnBuZw==/315x250%23c/%2BzXG2g.png",
+   "id": 5384475
+  },
+  {
+   "slug": "hats-headgear",
+   "name": "Hats & Headgear",
+   "what": "67 hats, crowns, helmets and glasses",
+   "cat": "accessories",
+   "for": [
+    "wear",
+    "roblox"
+   ],
+   "price": 7.99,
+   "sale": 1.11,
+   "get": "OBJ for 8×8 heads",
+   "free": "20 free",
+   "pic": "https://img.itch.zone/aW1nLzMyMjg3NjM4LnBuZw==/315x250%23c/m6vedb.png",
+   "id": 5233502
+  },
+  {
+   "slug": "blockwear-blocky-hats",
+   "name": "Party Pack",
+   "what": "23 hats and 10 outfits",
+   "cat": "accessories",
+   "for": [
+    "wear"
+   ],
+   "price": 4.99,
+   "sale": 0.69,
+   "get": "Roblox clothing templates",
+   "free": "4 hats, 2 outfits free",
+   "pic": "https://img.itch.zone/aW1nLzMzMjAxNjgzLmdpZg==/315x250%23c/7Q%2Fnls.gif",
+   "id": 5504257
+  },
+  {
+   "slug": "wings-capes-pet-gear",
+   "name": "Wings, Capes & Pet Gear",
+   "what": "Wings, capes, jetpack and pet hats",
+   "cat": "accessories",
+   "for": [
+    "wear"
+   ],
+   "price": 4.99,
+   "sale": 0.69,
+   "pic": "https://img.itch.zone/aW1nLzMyMjg3NjY2LnBuZw==/315x250%23c/b0PqVE.png",
+   "id": 5233506
+  },
+  {
+   "slug": "blockwear-cute-blocky-hats",
+   "name": "Cute Blocky Hats",
+   "what": "10 hats, bows, ears and crowns",
+   "cat": "accessories",
+   "for": [
+    "wear"
+   ],
+   "price": 2.99,
+   "sale": 0.41,
+   "get": "For R6 and 8×8 heads, Blockbench files",
+   "free": "2 free",
+   "pic": "https://img.itch.zone/aW1nLzMzMjAzNzczLmdpZg==/315x250%23c/aLlrqz.gif",
+   "id": 5504463
+  },
+  {
+   "slug": "kawaii-critter-hats",
+   "name": "Kawaii Critter Hats",
+   "what": "12 critter hats",
+   "cat": "accessories",
+   "for": [
+    "wear"
+   ],
+   "price": 3.99,
+   "sale": 0.55,
+   "get": "OBJ for 8×8 heads",
+   "free": "2 free",
+   "pic": "https://img.itch.zone/aW1nLzMyNDA4NTA1LnBuZw==/315x250%23c/fgUEov.png",
+   "id": 5384553
+  },
+  {
+   "slug": "winter-wonderland-hats",
+   "name": "Winter Wonderland Hats",
+   "what": "12 winter hats",
+   "cat": "accessories",
+   "for": [
+    "wear"
+   ],
+   "price": 3.99,
+   "sale": 0.55,
+   "get": "OBJ for 8×8 heads",
+   "free": "2 free",
+   "pic": "https://img.itch.zone/aW1nLzMyNDA4Mjc1LnBuZw==/315x250%23c/PWO%2Fxm.png",
+   "id": 5384515
+  },
+  {
+   "slug": "y2k-pastel-goth-headwear",
+   "name": "Y2K & Pastel Goth",
+   "what": "12 headbands, hoods and halos",
+   "cat": "accessories",
+   "for": [
+    "wear"
+   ],
+   "price": 3.99,
+   "sale": 0.55,
+   "get": "OBJ for 8×8 heads",
+   "free": "2 free",
+   "pic": "https://img.itch.zone/aW1nLzMyNDA4ODkxLnBuZw==/315x250%23c/I4Ix0%2F.png",
+   "id": 5384596
+  },
+  {
+   "slug": "cozy-christmas-accessories",
+   "name": "Cozy Christmas",
+   "what": "24 hair, glasses and jewelry pieces",
+   "cat": "accessories",
+   "for": [
+    "wear"
+   ],
+   "price": 3.99,
+   "sale": 0.55,
+   "get": "GLB, FBX, OBJ",
+   "free": "3 free",
+   "pic": "https://img.itch.zone/aW1nLzMyNjAzODYyLnBuZw==/315x250%23c/7MWURM.png",
+   "id": 5412501
+  },
+  {
+   "slug": "shred-season-goggles",
+   "name": "Shred Season Goggles",
+   "what": "20 ski and snowboard goggles",
+   "cat": "accessories",
+   "for": [
+    "wear"
+   ],
+   "price": 3.99,
+   "sale": 0.55,
+   "get": "GLB, FBX, OBJ",
+   "free": "3 free",
+   "pic": "https://img.itch.zone/aW1nLzMyNjE1OTcyLnBuZw==/315x250%23c/T%2BAF1G.png",
+   "id": 5414387
+  },
+  {
+   "slug": "summer-festival-avatars",
+   "name": "Summer Festival Avatars",
+   "what": "4 rigged avatars, 16 head accessories",
+   "cat": "characters",
+   "for": [
+    "roblox"
+   ],
+   "price": 5.99,
+   "sale": 0.83,
+   "pic": "https://img.itch.zone/aW1nLzMyNTYxMjcyLnBuZw==/315x250%23c/S1B12Q.png",
+   "id": 5406127
+  },
+  {
+   "slug": "brainrot-squad",
+   "name": "Brainrot Squad",
+   "what": "A brainrot character maker, 20 ready to use",
+   "cat": "characters",
+   "for": [
+    "roblox"
+   ],
+   "price": 9.99,
+   "sale": 1.39,
+   "free": "5 free",
+   "pic": "https://img.itch.zone/aW1nLzM0OTA1NTMyLnBuZw==/315x250%23c/LCBBu3.png",
+   "id": 5233374
+  },
+  {
+   "slug": "brainrot-mutations",
+   "name": "Brainrot Mutations",
+   "what": "80 models in 5 styles",
+   "cat": "characters",
+   "for": [
+    "roblox"
+   ],
+   "price": 6.99,
+   "sale": 0.97,
+   "free": "25 free",
+   "pic": "https://img.itch.zone/aW1nLzMyMjg3NjkyLnBuZw==/315x250%23c/1Ch0RC.png",
+   "id": 5233408
+  },
+  {
+   "slug": "psx-fantasy-assets-loot-pack",
+   "name": "274 Fantasy Models",
+   "what": "Terrain, trees, weapons, potions and chests",
+   "cat": "kits",
+   "for": [
+    "engine"
+   ],
+   "price": 5.99,
+   "get": "GLB, PS1 style",
+   "pic": "https://img.itch.zone/aW1nLzM0NTczNTE4LmdpZg==/315x250%23c/s%2Baemx.gif",
+   "id": 5715779
+  },
+  {
+   "slug": "psx-dungeon-assets-crystal-cave-pack",
+   "name": "222 Crystal Cave Pieces",
+   "what": "Walls, halls, platforms and gems",
+   "cat": "kits",
+   "for": [
+    "engine"
+   ],
+   "price": 5.99,
+   "get": "GLB, PS1 style",
+   "pic": "https://img.itch.zone/aW1nLzM0NTc1NDg2LmdpZg==/315x250%23c/v%2BjpR%2F.gif",
+   "id": 5716381
+  },
+  {
+   "slug": "village-nature-props",
+   "name": "Village & Nature Props",
+   "what": "Trees, camp gear, a market and more",
+   "cat": "kits",
+   "for": [
+    "engine"
+   ],
+   "price": 6.99,
+   "sale": 0.97,
+   "pic": "https://img.itch.zone/aW1nLzMyMjg3NzAzLnBuZw==/315x250%23c/h3XMnt.png",
+   "id": 5233517
+  },
+  {
+   "slug": "pixel-armory",
+   "name": "Pixel Armory",
+   "what": "35 swords, bows, shields and potions",
+   "cat": "kits",
+   "for": [
+    "engine",
+    "minecraft"
+   ],
+   "price": 4.99,
+   "sale": 0.69,
+   "note": "3D models, not a Minecraft pack",
+   "pic": "https://img.itch.zone/aW1nLzMyNTA2MzM3LnBuZw==/315x250%23c/xiM0IW.png",
+   "id": 5397868
+  },
+  {
+   "slug": "jetta-last-wash",
+   "name": "Retro Laundromat",
+   "what": "24 props",
+   "cat": "kits",
+   "for": [
+    "engine"
+   ],
+   "price": 2.99,
+   "pic": "https://img.itch.zone/aW1nLzM1MDAzMTU1LnBuZw==/315x250%23c/O21sPP.png",
+   "id": 5778115
+  },
+  {
+   "slug": "jetta-20-electronics-repair-models",
+   "name": "Electronics Repair",
+   "what": "20 models",
+   "cat": "kits",
+   "for": [
+    "engine"
+   ],
+   "price": 1.99,
+   "pic": "https://img.itch.zone/aW1nLzM1MDA4MDM1LnBuZw==/315x250%23c/f2aCaP.png",
+   "id": 5778865
+  },
+  {
+   "slug": "jetta-rust-canyon",
+   "name": "Desert Terrain",
+   "what": "16 sandstone walls, arches and stones",
+   "cat": "kits",
+   "for": [
+    "engine"
+   ],
+   "price": 1.99,
+   "pic": "https://img.itch.zone/aW1nLzM1MDAwNDQ5LnBuZw==/315x250%23c/n0lvD5.png",
+   "id": 5777722
+  },
+  {
+   "slug": "18-pottery-studio-models",
+   "name": "Pottery Studio",
+   "what": "18 models",
+   "cat": "kits",
+   "for": [
+    "engine"
+   ],
+   "price": 1,
+   "pic": "https://img.itch.zone/aW1nLzM1MDA1NzUyLnBuZw==/315x250%23c/WLrXpL.png",
+   "id": 5778483
+  },
+  {
+   "slug": "jetta-sapphire-vault",
+   "name": "Dungeon Treasure",
+   "what": "12 chests, coins and gems",
+   "cat": "kits",
+   "for": [
+    "engine"
+   ],
+   "price": 1,
+   "get": "GLB",
+   "pic": "https://img.itch.zone/aW1nLzM0OTk3ODk5LnBuZw==/315x250%23c/CzJbMs.png",
+   "id": 5777318
+  },
+  {
+   "slug": "pet-pals",
+   "name": "Pet Pals",
+   "what": "35 animated pets, 10 pet-care props",
+   "cat": "pets",
+   "for": [
+    "roblox"
+   ],
+   "price": 9.99,
+   "sale": 1.39,
+   "pic": "https://img.itch.zone/aW1nLzMyMjg3NTExLnBuZw==/315x250%23c/FvPvDH.png",
+   "id": 5233430
+  },
+  {
+   "slug": "mythic-pets",
+   "name": "Mythic Pets",
+   "what": "12 unicorns, dragons and more",
+   "cat": "pets",
+   "for": [
+    "roblox"
+   ],
+   "price": 6.99,
+   "sale": 0.97,
+   "pic": "https://img.itch.zone/aW1nLzMyMjg3NjUxLnBuZw==/315x250%23c/VtRPb8.png",
+   "id": 5233454
+  },
+  {
+   "slug": "pond-pals",
+   "name": "Pond Pals",
+   "what": "14 animated frogs and axolotls",
+   "cat": "pets",
+   "for": [
+    "engine"
+   ],
+   "price": 5.99,
+   "sale": 0.83,
+   "pic": "https://img.itch.zone/aW1nLzMyMjg3NTg0LnBuZw==/315x250%23c/EcgVNk.png",
+   "id": 5233470
+  },
+  {
+   "slug": "blocky-pets",
+   "name": "Blocky Pets",
+   "what": "20 animated pets and critters",
+   "cat": "pets",
+   "for": [
+    "engine",
+    "minecraft"
+   ],
+   "price": 4.99,
+   "sale": 0.69,
+   "get": "Walk and idle moves",
+   "note": "3D models, not a Minecraft pack",
+   "pic": "https://img.itch.zone/aW1nLzMzMjEyMjg2LmdpZg==/315x250%23c/Mc2LQb.gif",
+   "id": 5506009
+  },
+  {
+   "slug": "blocky-cats",
+   "name": "Blocky Cats",
+   "what": "16 animated cats",
+   "cat": "pets",
+   "for": [
+    "engine",
+    "minecraft"
+   ],
+   "price": 3.99,
+   "sale": 0.55,
+   "get": "Walk and idle moves",
+   "note": "3D models, not a Minecraft pack",
+   "pic": "https://img.itch.zone/aW1nLzMzMjEzMzc0LmdpZg==/315x250%23c/ZMju1F.gif",
+   "id": 5506181
+  },
+  {
+   "slug": "horror-materials",
+   "name": "Horror Materials",
+   "what": "48 seamless materials",
+   "cat": "textures",
+   "for": [
+    "engine"
+   ],
+   "price": 12.99,
+   "sale": 1.81,
+   "get": "PBR up to 4K, PS1 and N64 versions",
+   "use": "CC0",
+   "pic": "https://img.itch.zone/aW1nLzMzNDkzMjgwLnBuZw==/315x250%23c/CkZDWe.png",
+   "id": 5548554
+  },
+  {
+   "slug": "super-boomer-pack",
+   "name": "Super Boomer Pack",
+   "what": "49 seamless FPS textures",
+   "cat": "textures",
+   "for": [
+    "engine"
+   ],
+   "price": null,
+   "sale": 0.69,
+   "get": "With height maps",
+   "pic": "https://img.itch.zone/aW1nLzMzNDkzNjcwLmdpZg==/315x250%23c/odUN%2FW.gif",
+   "id": 5548525
+  },
+  {
+   "slug": "storybook-fantasy-psx-textures",
+   "name": "Fantasy PSX Textures",
+   "what": "Seamless 16×16 pixel art tiles",
+   "cat": "textures",
+   "for": [
+    "engine"
+   ],
+   "price": 4.99,
+   "get": "With normal maps",
+   "pic": "https://img.itch.zone/aW1nLzM0Mjg4ODA0LmdpZg==/315x250%23c/XqW%2Bqu.gif",
+   "id": 5673621
+  },
+  {
+   "slug": "boomer-shooter-blasters",
+   "name": "Boomer Shooter Blasters",
+   "what": "18 animated guns in 8 skins",
+   "cat": "textures",
+   "for": [
+    "engine"
+   ],
+   "price": null,
+   "sale": 1.11,
+   "get": "FPS sprites",
+   "pic": "https://img.itch.zone/aW1nLzMzNTYzMzcwLmdpZg==/315x250%23c/pxdWTG.gif",
+   "id": 5559846
+  },
+  {
+   "slug": "glyphworks-8x8",
+   "name": "8×8 Fonts & UI Kit",
+   "what": "8×8 and 16×16 fonts",
+   "cat": "textures",
+   "for": [
+    "engine"
+   ],
+   "price": null,
+   "sale": 0.55,
+   "pic": "https://img.itch.zone/aW1nLzMzMDUxMjUwLmdpZg==/315x250%23c/Qqo7LZ.gif",
+   "id": 5481601
+  },
+  {
+   "slug": "castle8x8",
+   "name": "8×8 Castle",
+   "what": "A pixel art tileset",
+   "cat": "textures",
+   "for": [
+    "engine"
+   ],
+   "price": null,
+   "sale": 0.69,
+   "pic": "https://img.itch.zone/aW1nLzMzMDUwOTIxLmdpZg==/315x250%23c/uHY%2FmK.gif",
+   "id": 5481544
+  },
+  {
+   "slug": "retro-handheld-3d-model",
+   "name": "Retro Handheld",
+   "what": "A handheld and cartridge in 8 colors",
+   "cat": "kits",
+   "for": [
+    "engine"
+   ],
+   "price": 0,
+   "get": "GLB",
+   "use": "CC0",
+   "pic": "https://img.itch.zone/aW1nLzMzMzI2MjUyLnBuZw==/315x250%23c/dU8OHE.png",
+   "id": 5522828
+  },
+  {
+   "slug": "needlepoint-belt-pattern-maker",
+   "name": "Needlepoint Belt Maker",
+   "what": "Charts with a DMC thread list",
+   "cat": "craft",
+   "for": [
+    "print"
+   ],
+   "price": 3,
+   "free": "Free to try",
+   "pic": ""
+  },
+  {
+   "slug": "dog-needlepoint-patterns",
+   "name": "Dog Needlepoint Patterns",
+   "what": "48 dogs, ornaments and pillows",
+   "cat": "craft",
+   "for": [
+    "print"
+   ],
+   "price": 3,
+   "free": "6 free",
+   "pic": ""
+  }
+ ]
+}
