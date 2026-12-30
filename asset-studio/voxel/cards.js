@@ -143,6 +143,17 @@ export function cards(app, getOptions, dialogs) {
     worker: null,
     task: null,
   }));
+  // Retain the nearest previously seen canvases as the viewport moves.
+  // This is a separate, bounded display buffer (at most 4.7 / 13.5 MiB).
+  // No hidden cards run generators or keep drag permissions alive.
+  const resting = new Set(), keep = mobile ? 12 : 24;
+  function releaseCanvas(row) {
+    resting.delete(row);
+    row.canvas.width = row.canvas.height = 1;
+    row.pic.dataset.mx = 'idle';
+    row.badge.textContent = '';
+    row.key = row.frame = null;
+  }
   const budget = mobile ? 6 * 1024 * 1024 : 16 * 1024 * 1024;
   // A separate small RAM budget keeps the recent, generated card inputs
   // reusable across setting changes. Never write them to disk, never put
@@ -307,6 +318,7 @@ export function cards(app, getOptions, dialogs) {
       if (!app.main.contains(card)) {
         unqueue(s);
         observer.unobserve(s.pic);
+        resting.delete(s);
         rows.delete(card);
         detachPeek(card);
         s.badge.remove();
@@ -331,14 +343,17 @@ export function cards(app, getOptions, dialogs) {
           entry.intersectionRect.height > 6;
         if (visible === row.visible) continue;
         row.visible = visible;
-        if (visible) queue(row);
-        else {
+        if (visible) {
+          const warm = resting.delete(row);
+          queue(row);
+          if (warm) reframe();
+        } else {
           unqueue(row);
-          row.canvas.width = row.canvas.height = 1;
           handoff.clear(row.card);
-          row.pic.dataset.mx = 'idle';
-          row.badge.textContent = '';
-          row.key = row.frame = null;
+          if (row.pic.dataset.mx === 'ready') {
+            resting.add(row);
+            if (resting.size > keep) releaseCanvas(resting.values().next().value);
+          } else releaseCanvas(row);
           reframe();
         }
       }
@@ -650,7 +665,10 @@ export function cards(app, getOptions, dialogs) {
     },
     refresh(rebuild = true) {
       handoff.update();
-      if (rebuild) for (const row of rows.values()) if (row.visible) queue(row);
+      if (rebuild) {
+        for (const row of resting) if (row.key !== cacheKey(row.card.item)) releaseCanvas(row);
+        for (const row of rows.values()) if (row.visible) queue(row);
+      }
       reframe();
     },
     dispose() {
@@ -691,6 +709,7 @@ export function cards(app, getOptions, dialogs) {
             : app.build(card, row.tint || ((x) => app.warm(x)));
         p.catch(() => {});
       }
+      resting.clear();
       rows.clear();
       // Restore the normal native stream if the user switched modes
       // without leaving a large item's page. Detached pages stay idle.

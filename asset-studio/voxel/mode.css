@@ -8,6 +8,7 @@
   height: 100%;
 }
 .mx-on .pic[data-mx='ready'] canvas {
+  transition: none;
   transform: scale(var(--mx-zoom, 1));
   transform-origin: center center;
 }
@@ -17,27 +18,14 @@
   visibility: hidden;
 }
 .mx-on .pic[data-mx='wait']::before {
-  content: '';
+  content: 'Preparing…';
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 21px;
-  height: 21px;
-  margin: -11px 0 0 -11px;
-  border: 3px solid #1f1a1726;
-  border-top-color: #1f1a1799;
-  border-radius: 50%;
-  animation: mx-spin 0.8s linear infinite;
-}
-@keyframes mx-spin {
-  to {
-    transform: rotate(1turn);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mx-on .pic[data-mx='wait']::before {
-    animation: none;
-  }
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: #454a53;
+  pointer-events: none;
 }
 .mx-tag {
   position: absolute;

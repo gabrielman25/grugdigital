@@ -83,7 +83,13 @@ export function mountCatalog(api){
   c.querySelector('.gc-tile').onclick=()=>open(c);c.querySelector('.gc-open').onclick=()=>open(c);
   c.querySelector('.gc-download').onclick=()=>download(c);
   if(view==='saved'){const b=document.createElement('button');b.className='g-btn gc-remove';b.type='button';b.textContent='Remove';b.disabled=true;b.onclick=()=>{if(c.row?.__savedId){saved.remove(c.row.__savedId);reset()}};$('.gc-card-actions',c).append(b)}
-  items.set(index,c);lazy.observe(c);return c;
+  items.set(index,c);
+  // Rehydrate a returning thumbnail before it can paint a placeholder. Touch
+  // the existing bounded LRU so nearby, frequently seen rows stay available.
+  const key=cacheKey(index),hit=pageCache.get(key);
+  if(hit){pageCache.delete(key);pageCache.set(key,hit);show(c,hit)}
+  else lazy.observe(c);
+  return c;
  }
  async function open(c){if(c.retry){c.retry=false;pending.add(c);pump();return}if(c.row)try{await api.detail(c.row,{...(c.row.__savedState||state)})}catch(e){text(status,e.message||'Could not show this asset.')}}
  async function download(c){if(!c.row)return;const b=$('.gc-download',c);b.disabled=true;try{await api.download(c.row,{...(c.row.__savedState||state)});text(status,'')}catch(e){text(status,e.message||'Could not download this PNG.')}finally{if(c.isConnected)b.disabled=false}}
@@ -98,9 +104,13 @@ export function mountCatalog(api){
       let data=pageCache.get(key);
       if(!data){const src=await series,row=await src.item(c.index);if(ticket!==life||!c.isConnected)continue;
        if(!row){exhausted=true;sentinel.hidden=true;const end=src.length??c.index;total=Math.max(0,Math.min(total,end));if(end===0){grid.innerHTML='<div class="gc-empty"><b>No matching designs.</b><br>Try a collection, garment, hairstyle or shorter keyword.</div>';grid.style.paddingBlock='0';items.clear();text(status,'No matching designs');return}layout();continue}
-       row.index=c.index;const preview=await api.preview(row,{...(row.__savedState||state)});if(ticket!==life||!c.isConnected){preview.close?.();continue}data={row,preview};remember(key,data);
+       row.index=c.index;const preview=await api.preview(row,{...(row.__savedState||state)});if(ticket!==life){preview.close?.();continue}data={row,preview};remember(key,data);
       }
-      if(ticket!==life||!c.isConnected)continue;show(c,data);
+      // A fast round trip can replace the edge node while generation is
+      // in flight. Commit once to the current tile, or leave it in cache.
+      const target=items.get(c.index);
+      if(ticket!==life||!target?.isConnected||target.done)continue;
+      pending.delete(target);show(target,data);
     }catch(e){if(ticket!==life||!c.isConnected)continue;console.warn('Catalog generation:',e);c.retry=true;delete c.dataset.loading;text($('.gc-title',c),'Retry preview');text($('.gc-sub',c),'Tap to try again');text($('.gc-placeholder',c),'Retry');}
     await new Promise(r=>setTimeout(r,0));
    }
@@ -113,8 +123,17 @@ export function mountCatalog(api){
   else{const width=(grid.clientWidth-(cols-1)*(parseFloat(spec.columnGap)||0))/cols;rowHeight=Math.max(180,width+89+(parseFloat(spec.rowGap)||0))}
   const top=grid.getBoundingClientRect().top,first=Math.max(0,Math.floor(-top/rowHeight)-3),last=Math.min(Math.ceil(total/cols),Math.max(first+6,Math.ceil((innerHeight-top)/rowHeight)+4)),start=first*cols,end=Math.min(total,last*cols);
   for(const [i,c] of items)if(i<start||i>=end){lazy.unobserve(c);visible.delete(c);pending.delete(c);c.remove();items.delete(i)}
-  for(let i=start;i<end;i++)if(!items.has(i))card(i);
-  if(lastStart!==start||lastEnd!==end){const frag=document.createDocumentFragment();for(let i=start;i<end;i++)frag.append(items.get(i));grid.replaceChildren(frag);lastStart=start;lastEnd=end;}
+  if(lastStart!==start||lastEnd!==end){
+   // Keep every overlapping canvas (and focus) attached to its original
+   // parent. Only the new leading/trailing rows enter the DOM on scroll.
+   let next=null;
+   for(let i=end-1;i>=start;i--){
+    let c=items.get(i);
+    if(!c){c=card(i);grid.insertBefore(c,next)}
+    next=c;
+   }
+   lastStart=start;lastEnd=end;
+  }
   grid.style.paddingTop=(first*rowHeight)+'px';grid.style.paddingBottom=(Math.max(0,Math.ceil(total/cols)-last)*rowHeight)+'px';
  }
  function schedule(){if(!scheduled)scheduled=requestAnimationFrame(layout)}
