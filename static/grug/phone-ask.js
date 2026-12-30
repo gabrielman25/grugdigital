@@ -82,9 +82,10 @@ window.GrugPhoneAsk = function (o) {
     if (p) { l = l.slice(0, most - 1); sold = true; }
     return l.map(function (t) { return small(to(t), pic(t), t.name, t.line); }).join('') + (p ? small('https://polysw.itch.io/' + p.slug, '<img src="' + o.esc(p.pic) + '" alt="" decoding="async">', p.name, 'Pack on itch.io') : '');
   }
-  function pack(src) {   // the one that shares most words with it
-    var who = /^(wearables|hair|accessories|chains|lanyards)$/.test(src.id) ? 'wear' : { roblox: 'roblox', minecraft: 'minecraft', crafts: 'print' }[src.group] || 'engine', best = null, top = -1;
-    packs.forEach(function (p) { if (p['for'].indexOf(who) < 0 || !p.pic || /^(license|apps)$/.test(p.cat)) return; var w = S.split(p.name + ' ' + p.what), c = (src.words || []).filter(function (x) { return w.indexOf(x) >= 0; }).length - p['for'].indexOf(who) * .1; if (c > top) { top = c; best = p; } });
+  var PLAIN = /^(and|with|for|the|your|skin|\d+|minecraft|roblox|3d|model|maker|make|made|studio|tool|custom|free|ready|use|pack|kit|piece|style|character|avatar|game|new|own|more|color|prop|asset|low|poly|ps1|psx|texture)$/;   // says nothing about what a pack holds
+  function pack(src) {   // the one that shares most words with it. None is better than one that doesn't fit
+    var who = /^(wearables|hair|accessories|chains|lanyards)$/.test(src.id) ? 'wear' : { roblox: 'roblox', minecraft: 'minecraft', crafts: 'print' }[src.group] || 'engine', best = null, top = .5;
+    packs.forEach(function (p) { if (p['for'].indexOf(who) < 0 || !p.pic || /^(license|apps)$/.test(p.cat)) return; var w = S.split(p.name + ' ' + p.what), c = (src.words || []).filter(function (x, k, l) { return l.indexOf(x) === k && !PLAIN.test(x) && w.indexOf(x) >= 0; }).length - p['for'].indexOf(who) * .1; if (c > top) { top = c; best = p; } });
     return best;
   }
   function about(t, q) { return { id: t.id, group: t.group, words: S.split((q || '') + ' ' + t.name + ' ' + t.tags.join(' ')) }; }
@@ -136,6 +137,7 @@ window.GrugPhoneAsk = function (o) {
     last = ''; return ['I don\u2019t have that yet. Try one of these.', ['find', 'people', 'skins'].map(function (i) { return byId[i] ? line(byId[i]) : ''; }).join('')];
   }
 
+  r.addEventListener('error', function (e) { var c = e.target.tagName === 'IMG' && e.target.closest('.mo[target]'); if (c) c.remove(); }, true);   // a pack whose picture doesn't come stays away
   /* the chat */
   function add(html) { var d = document.createElement('div'); d.innerHTML = html; d = d.firstChild; log.appendChild(d); if (d.animate && !o.calm.matches) d.animate([{ transform: 'translateY(.9rem)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.22,.8,.26,1)' }); down(); return d; }
   function down() { log.scrollTo({ top: log.scrollHeight, behavior: o.calm.matches ? 'auto' : 'smooth' }); }

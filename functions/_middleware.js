@@ -200,7 +200,7 @@ const PHONE = `<script data-grug-phone>(function(w,d){try{
     add('meta', { name: 'apple-mobile-web-app-title', content: 'Grug Store' });
     add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
   }
-  d.write('<link rel="stylesheet" href="/static/grug/phone-app.css?v=9ecdb19a93"><script src="/static/grug/phone-app.js?v=7d5a2cc3ba"><\\/script>');
+  d.write('<link rel="stylesheet" href="/static/grug/phone-app.css?v=9ecdb19a93"><script src="/static/grug/phone-app.js?v=b7e987255c"><\\/script>');
 } catch (e) {}})(window, document)</script>`;
 let phoneHash = null;
 function phonePolicy(csp, hash) {
@@ -208,6 +208,7 @@ function phonePolicy(csp, hash) {
   let i = has('script-src');
   if (i >= 0 && !p[i].includes("'unsafe-inline'")) p[i] += " 'sha256-" + hash + "'";
   for (const n of ['script-src', 'style-src']) { i = has(n); if (i >= 0 && !p[i].includes("'self'")) p[i] += " 'self'"; }
+  i = has('img-src'); if (i >= 0 && !p[i].includes('img.itch.zone')) p[i] += ' https://img.itch.zone';   // the pack Megan suggests
   for (const n of ['frame-src', 'manifest-src']) { i = has(n); if (i < 0) p.push(n + " 'self'"); else if (/'none'/.test(p[i])) p[i] = n + " 'self'"; }
   return p.join('; ');
 }
