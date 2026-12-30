@@ -250,7 +250,7 @@ html.in-fp{overflow:hidden;overscroll-behavior:none}
 }
 @media(max-width:46.5rem){
  .fp .utility{grid-template-columns:minmax(0,1fr) auto;gap:.82rem;padding:.95rem 0}
- .fp .utility h1{max-width:11.4rem}
+ .fp .utility h1{max-width:none}
  .fp .sign{height:3.15rem;gap:.35rem}
  .fp .sign strong{font-size:1.48rem;padding:.32rem .66rem .22rem .56rem}
  .fp .sign span{font-size:.73rem}
@@ -353,21 +353,12 @@ html.in-fp{overflow:hidden;overscroll-behavior:none}
 .fp .edition .proof{display:block;width:100%;aspect-ratio:4/3;position:relative;overflow:hidden;border-radius:var(--round);isolation:isolate;background:var(--paper)}
 .fp .edition .unit .proof{aspect-ratio:5/4;border-radius:.9rem}
 .fp .proof .snapshot{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.fp .stock-view{position:absolute;inset:0;display:grid;background:var(--soft);align-items:center;justify-items:center}
-.fp .stock-view.rack{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:.18rem;padding:3% 9% 7%;background:linear-gradient(132deg,#ffffffbc,#ffffff6e),var(--paper)}
-.fp .stock-view:has(>:only-child){grid-template-columns:minmax(0,1fr)}
-.fp .fp-main .stock-view .thumb,.fp #still .stock-view .thumb{border-radius:0;display:block;position:static;width:100%!important;height:auto!important;max-height:none;aspect-ratio:5/4;mix-blend-mode:multiply}
-.fp .fp-main .stock-view.rack .thumb,.fp #still .stock-view.rack .thumb{width:90%!important}
-.fp .stock-view.solo{background:#efefef}
 .fp .proof .progress-label{display:flex;align-items:center;gap:.42rem;position:absolute;bottom:.63rem;left:.66rem;background:#fff;color:var(--blue);font-size:.72rem;font-weight:800;letter-spacing:.01em;padding:.34rem .53rem;border-radius:.47rem}
-.fp .progress-label::before{display:block;content:"";width:.58em;height:.58em;border-radius:1rem;background:#91b3de}
-.fp .edition[data-state=working] .progress-label::before{background:var(--blue)}
 .fp .edition .retry{position:absolute;top:.54rem;right:.56rem;display:inline-flex;align-items:center;gap:.3rem;background:var(--yellow);color:var(--ink);font-size:.84rem;font-weight:800;border-radius:.55rem;min-height:2.55rem;padding:0 .8rem}
 .fp .edition .set .tile-copy{padding-right:0}
 .fp .samples{display:flex;align-items:center;margin:0;position:absolute;top:.95rem;right:.13rem}
 .fp .samples i{display:block;width:.91rem;height:.91rem;border-radius:50%;margin-left:-.13rem;box-shadow:inset 0 0 0 1px #0b26451c,0 0 0 1.5px white}
 .fp .draw-top .number.long{letter-spacing:-.03em;font-size:1.03rem;font-variant-numeric:tabular-nums;padding-inline:.5rem}
-.fp .model-progress{width:min(23rem,65%);aspect-ratio:4/3;position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);--paper:#eaf0f8;background:white;border-radius:1.2rem;overflow:hidden}
 .fp .model-progress>span:last-child{position:absolute;bottom:0;left:0;right:0;text-align:center;background:var(--blue);color:white;padding:.52rem;font-size:.83rem;font-weight:750}
 .fp .loader{display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap}
 .fp #more .page-mode{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.22em;font-weight:720;font-size:.87rem;color:var(--blue);min-height:2.75rem;padding:.2rem .45rem}
@@ -381,7 +372,6 @@ html.in-fp{overflow:hidden;overscroll-behavior:none}
  .fp .proof .progress-label{font-size:.64rem;padding:.24rem .38rem;left:.42rem;bottom:.45rem}
  .fp .samples{top:.6rem;right:.11rem}
  .fp .samples i{width:.73rem;height:.73rem}
- .fp .model-progress{width:min(13rem,56%);max-height:92%}
  .fp .model-progress>span:last-child{font-size:.71rem;padding:.29rem;line-height:1.12}
  .fp .loader{gap:.3rem .61rem}
  .fp #more .page-mode{font-size:.8rem;padding:0 .18rem}
@@ -389,7 +379,6 @@ html.in-fp{overflow:hidden;overscroll-behavior:none}
 @media(max-width:24rem){.fp .samples{display:none}}
 @media(prefers-reduced-motion:reduce){.fp :is(.fp-main,dialog) *{transition:none!important;animation:none!important}}
 .fp .fp-main .hero .feature-art{margin:1rem;border-radius:1.08rem}
-.fp .stock-view.rack .thumb{filter:brightness(1.075)}
 .fp .toolbar{position:sticky;top:var(--bar-height,4rem);z-index:4;background:white;padding-block:.55rem;flex-wrap:nowrap}
 .fp .toolbar h2{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.22}
 .fp .toolbar #jump{color:var(--blue);border-radius:50%;width:2.35rem;height:2.35rem;min-height:2.35rem;min-width:2.35rem}
@@ -414,4 +403,61 @@ html.in-fp{overflow:hidden;overscroll-behavior:none}
 @media(min-width:60.01rem){
  .fp .layout>.rail{position:sticky;top:calc(var(--bar-height,4rem) + .6rem);max-height:calc(100dvh - var(--bar-height,4rem) - 1rem);overflow:auto;scrollbar-width:thin;scrollbar-color:#ccdbed transparent;padding:0 .34rem .5rem 0}
  .fp .shelves .toolbar:has(#jump:not([hidden])) .mobile-filter{display:none}
+}
+
+/* A visible game name persists across the featured set, search and categories. */
+.fp .utility{grid-template-columns:14rem auto minmax(12rem,1fr) auto;column-gap:2rem}
+.fp .utility .identity h1{color:var(--ink);font-weight:900;font-size:clamp(1.48rem,2.16vw,2.13rem);line-height:1.08;letter-spacing:-.047em}
+.fp .identity h1 span{color:var(--blue);white-space:nowrap}
+.fp .identity p{margin:.33rem 0 0;font-size:clamp(.84rem,1.02vw,1rem);color:var(--quiet);font-weight:580;letter-spacing:-.018em}
+.fp .rail .design-card img{object-fit:cover}
+@media(max-width:76rem){
+ .fp .utility{grid-template-columns:12rem auto minmax(9rem,1fr) auto;column-gap:1.35rem}
+ .fp .utility .identity h1{font-size:1.52rem}
+ .fp .identity p{font-size:.83rem}
+}
+@media(max-width:64rem){
+ .fp .utility{grid-template-columns:11.4rem minmax(0,1fr) auto;gap:.85rem 1.2rem}
+ .fp .utility .find{grid-column:1/-1;grid-row:2}
+ .fp .utility .identity h1{font-size:clamp(1.32rem,3vw,1.7rem)}
+ .fp .utility .identity p{font-size:.88rem}
+}
+@media(max-width:46.5rem){
+ .fp .utility{grid-template-columns:minmax(0,1fr) auto;gap:.76rem;padding:.83rem 0}
+ .fp .utility .sign{max-width:11.4rem}
+ .fp .utility .identity{grid-column:1/-1;grid-row:2}
+ .fp .utility .identity h1{font-size:clamp(1.27rem,6.18vw,1.98rem);letter-spacing:-.053em}
+ .fp .utility .identity p{margin-top:.21rem;font-size:clamp(.76rem,3.56vw,.95rem);line-height:1.32}
+ .fp .utility .find{grid-row:3}
+ .fp .fp-main .hero .feature-art{aspect-ratio:1.56;margin-bottom:.25rem}
+ .fp .hero .feature-art img{height:100%;object-position:50% 66%}
+ .fp .hero .info .eyebrow{display:none}
+ .fp .hero .info h2{grid-row:1}
+ .fp .hero .info{gap:.54rem;padding:.45rem .94rem .85rem}
+ .fp .strap{margin-top:.62rem;gap:.28rem .76rem}
+}
+@media(max-height:700px) and (max-width:46.5rem){
+ .fp .utility{padding:.58rem 0;gap:.55rem}
+ .fp .fp-main .hero .feature-art{aspect-ratio:1.77}
+ .fp .hero .info h2{font-size:1.43rem}
+}
+
+/* The scene plan holds the card's exact final dimensions. The decoded frame
+   replaces it in one paint. No fade, redraw on scroll or new WebGL canvas. */
+.fp .room-guide,.fp .guide-item .paper-art{
+ background-image:url(./media/room-guides-v05.webp);
+ background-repeat:no-repeat;background-size:800% 400%
+}
+.fp .room-guide{position:absolute;inset:0;display:block;overflow:hidden;isolation:isolate}
+.fp .guide-item{display:block;position:absolute;aspect-ratio:5/4;transform:translate(-50%,-50%);pointer-events:none}
+.fp .guide-item i{position:absolute;inset:0;display:block}
+.fp .guide-item .paper-art{aspect-ratio:4/3;inset:auto 0 0}
+.fp .guide-item .family-art{background-repeat:no-repeat;background-size:1000% 1000%}
+.fp .proof .progress-label{bottom:.42rem;left:.45rem;background:#fff;color:var(--ink);font-size:.66rem;padding:.24rem .45rem;letter-spacing:0}
+.fp .model-progress{position:relative;aspect-ratio:4/3;width:min(100%,44rem);height:auto;max-height:100%;overflow:hidden}
+.fp #still:has(.model-progress){display:flex;align-items:center;justify-content:center}
+.fp .model-progress>span:last-child{font-weight:700;letter-spacing:0}
+@media(max-width:46.5rem){
+ .fp .proof .progress-label{font-size:.6rem;padding:.21rem .31rem;bottom:.28rem;left:.31rem}
+ .fp .model-progress{height:100%;max-width:100%;width:auto}
 }
