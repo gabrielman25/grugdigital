@@ -1,0 +1,158 @@
+/* A tool's page in the store (/store/<id>/): the Avatar Maker's store page, line for line (avatar-maker/index.html, the owner's call: "that exact same page and
+   layout"). When that page changes, bring the change here. The pages are written by src/phone/tools.py, the behaviour is in tool.js. */
+html, body { margin: 0; }
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+[hidden] { display: none !important; }
+
+/* top bar: the app's colour (kit band), logo left */
+.topbar { padding-top: env(safe-area-inset-top); --g-pattern: url(/avatar-maker/pwa-assets/patterns/mosaic.png); }
+.topbar .g-nav { position: relative; background: transparent; box-shadow: none; padding-top: .7rem; padding-bottom: .7rem; }
+.topbar .g-nav .g-logo { height: 1.5rem; }
+
+main { width: 100%; max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 0; box-sizing: border-box; flex: 1; }
+
+/* app header: icon, name, developer, small meta line */
+.app-head { display: flex; gap: 1.1rem; align-items: center; }
+.app-icon { width: 4.75rem; height: 4.75rem; border-radius: 28.5%; flex: none; display: block; }
+.app-name { margin: 0; font: 800 clamp(1.6rem, 6vw, 2.1rem)/1.05 var(--g-font); letter-spacing: -.025em; }
+.app-name.fun { font: 700 clamp(1.8rem, 7vw, 2.4rem)/1 var(--g-font-fun); letter-spacing: 0; }
+.app-dev { margin: .3rem 0 0; font-weight: 700; color: var(--g-accent-text); }
+.app-meta { margin: .1rem 0 0; font-size: var(--g-fs-sm); color: var(--g-muted); }
+
+/* stats row: value over label, like a store listing (only true facts go in store.json) */
+.stats { list-style: none; margin: 1.4rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: .5rem; text-align: center; max-width: 30rem; }
+.stats li { display: flex; flex-direction: column; align-items: center; gap: .15rem; min-width: 0; }
+.stats b { font-size: var(--g-fs-md); font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+.stats span { font-size: var(--g-fs-xs); color: var(--g-muted); line-height: 1.25; }
+
+/* install area */
+.actions { margin-top: 1.4rem; display: grid; gap: .8rem; max-width: 28rem; }
+.actions .actions { margin-top: 0; }
+.wide { width: 100%; box-sizing: border-box; }
+.lead { margin: 0; font-weight: 700; font-size: var(--g-fs-lg); letter-spacing: -.01em; }
+.note { margin: 0; font-size: var(--g-fs-sm); color: var(--g-muted); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; counter-reset: s; }
+.steps li { display: flex; align-items: center; gap: .85rem; counter-increment: s; line-height: 1.35; }
+.steps li::before { content: counter(s); flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--g-accent); color: var(--g-on-accent); font: 900 1.05rem/1 var(--g-font); }
+.steps .g-icon { font-size: 1.1em; }
+.toggle { justify-self: start; border: 0; background: none; padding: .4rem 0; font: inherit; font-size: var(--g-fs-md); cursor: pointer; }
+
+/* screenshot cards: swipe sideways */
+.shots-wrap { position: relative; margin: 2rem -1.25rem 0; }
+.shots { display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1.25rem; padding: .2rem 1.25rem .6rem; scrollbar-width: none; overscroll-behavior-x: contain; }
+.shots::-webkit-scrollbar { display: none; }
+@media (max-width: 640px) { .shots > .shot { --h: calc((100vw - 2.5rem) / 1.22 * 16 / 9); } }
+/* big enough to read: on a computer two cards and a sliver of the third fill the column, on a phone one card and a
+   peek of the next (the headline and sub scale with the card) */
+.shots { --col: min(46rem, 100vw); }
+.shot { --h: calc((var(--col) - 2.5rem - .75rem) / 2.18 * 16 / 9); position: relative; flex: none; height: var(--h); aspect-ratio: 9 / 16; margin: 0; scroll-snap-align: start;
+  border-radius: var(--g-r-cover); overflow: hidden; background: var(--g-accent); color: var(--g-on-accent);
+  --g-pattern: url(/avatar-maker/pwa-assets/patterns/diamond.png); --g-pattern-color: var(--g-on-accent); --g-pattern-alpha: .05; cursor: zoom-in; }
+.shot:focus-visible { outline: .2rem solid var(--g-ink); outline-offset: .2rem; }
+.shot { display: flex; flex-direction: column; }
+.shot .cap { position: relative; z-index: 1; padding: 1.1rem .95rem 0; text-align: center; }
+.shot h3 { margin: 0; font: 900 calc(var(--h) * .068)/.95 var(--g-font); letter-spacing: -.01em; text-transform: uppercase; }
+.shot p { margin: .45rem 0 0; font: 600 calc(var(--h) * .041)/1.25 var(--g-font); }
+/* the phone takes whatever height the caption leaves, so any headline length fits */
+.shot .phone-wrap { position: relative; z-index: 1; flex: 1; min-height: 40%; margin: calc(var(--h) * .045) 12% -1rem; transition: transform var(--g-dur-4) var(--g-ease); }
+.shot .phone { position: absolute; inset: 0; border: .4rem solid var(--g-ink); border-bottom: 0; border-radius: 1.4rem 1.4rem 0 0; background: var(--g-ink); overflow: hidden; }
+.shot .phone img, .shot .phone video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; border-radius: 1rem 1rem 0 0; }
+/* stickers sit on the phone's top corner, clear of the headline */
+.shot .g-sticker { position: absolute; z-index: 2; top: -1.1rem; right: -7%; left: auto; font-size: calc(var(--h) * .05); transform: rotate(4deg); }
+.shot .g-sticker.is-left { right: auto; left: -7%; transform: rotate(-4deg); }
+/* cheap motion: the phone rises a little the first time a card scrolls into view */
+.shot:not(.is-in) .phone-wrap { transform: translateY(1.2rem); }
+@media (prefers-reduced-motion: reduce) { .shot .phone-wrap { transition: none; transform: none !important; } }
+.shots-btn { position: absolute; top: calc(50% - 1.3rem); z-index: 3; transform: none; transition: transform .12s var(--g-ease), opacity .15s; }
+.shots-btn:active { transform: scale(.94); }
+.shots-btn[disabled] { opacity: 0; pointer-events: none; }
+.shots-btn.prev { left: .25rem; } .shots-btn.next { right: .25rem; }
+@media (hover: none), (max-width: 640px) { .shots-btn { display: none; } }
+
+/* a card, enlarged: the page dims and blurs behind it, swipe or use the arrows for the others, Close at the bottom */
+.viewer { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 1rem;
+  padding: calc(env(safe-area-inset-top) + 1rem) 0 calc(env(safe-area-inset-bottom) + 1.1rem); background: rgba(16,14,13,.62);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1); }
+.viewer[hidden] { display: none !important; }
+.viewer .v-row { display: flex; gap: 1.2rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 calc(50vw - var(--vw) / 2); align-items: center; flex: none; }
+.viewer .v-row::-webkit-scrollbar { display: none; }
+.viewer { --vh: min(86vh, calc(100dvh - 8.5rem)); --vw: calc(var(--vh) * 9 / 16); }
+@media (max-aspect-ratio: 10/16) { .viewer { --vw: min(82vw, calc((100dvh - 9rem) * 9 / 16)); --vh: calc(var(--vw) * 16 / 9); } }
+.viewer .shot { --h: var(--vh); height: var(--vh); scroll-snap-align: center; cursor: default; border-radius: 1.1rem; opacity: .45; transform: scale(.94); transition: opacity .2s, transform .2s var(--g-ease); }
+.viewer .shot.on { opacity: 1; transform: none; }
+.viewer .shot:not(.on) { cursor: pointer; }
+.viewer .shot:not(.on):hover { opacity: .7; }
+.viewer .v-row { cursor: grab; user-select: none; -webkit-user-select: none; }
+.viewer .v-row.dragging { cursor: grabbing; scroll-snap-type: none; }
+.viewer .v-row img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
+.viewer .shot .phone-wrap { transform: none !important; }
+.viewer .v-bar { display: flex; align-items: center; justify-content: center; gap: .8rem; }
+.viewer .v-close { min-width: 9rem; }
+.viewer .v-arrow { background: var(--g-white); }
+.viewer .v-arrow:active { transform: scale(.94); }
+.viewer .v-arrow[disabled] { opacity: .35; pointer-events: none; }
+.viewer .v-dots { display: flex; gap: .4rem; }
+.viewer .v-dots i { width: .5rem; height: .5rem; border-radius: 50%; background: rgba(255,255,255,.4); }
+.viewer .v-dots i.on { background: var(--g-white); }
+@media (hover: none), (max-width: 640px) { .viewer .v-arrow { display: none; } }
+@keyframes v-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes v-pop { from { transform: scale(.92); opacity: .4; } to { transform: none; opacity: 1; } }
+.viewer:not([hidden]) { animation: v-in .18s var(--g-ease); }
+.viewer:not([hidden]) .v-row { animation: v-pop .24s var(--g-ease); }
+@media (prefers-reduced-motion: reduce) { .viewer, .viewer .v-row { animation: none !important; } }
+html.v-open, html.v-open body { overflow: hidden; }
+
+/* about */
+.about { margin-top: 1.8rem; }
+.about h2 { margin: 0 0 .6rem; display: flex; align-items: center; justify-content: space-between; font: 800 var(--g-fs-xl)/1.2 var(--g-font); letter-spacing: -.02em; }
+.about h2 .g-icon { color: var(--g-accent-text); }
+.about p { margin: 0; color: var(--g-text-2); line-height: 1.5; white-space: pre-line; }
+.about .g-pills { justify-content: flex-start; margin-top: 1rem; }
+.about .updated { margin-top: 1rem; font-size: var(--g-fs-sm); color: var(--g-muted); }
+
+/* "Tap Share" pointer: iPhone/iPad only, sits under (or above) Chrome's Share button */
+.callout { position: fixed; z-index: 50; display: none; pointer-events: none; }
+html[data-ios] .callout { display: block; }
+html[data-bar=top] .callout { top: .45rem; right: .55rem; }
+html[data-bar=top][data-pad] .callout { right: 8.6rem; }
+html[data-bar=bottom] .callout { bottom: calc(env(safe-area-inset-bottom) + .45rem); right: .55rem; }
+.callout .g-pill { gap: .4em; font-weight: 800; padding: .45em .95em; }
+html[data-bar=top] .callout .g-pill { background: var(--g-on-accent); color: var(--g-accent); }
+html[data-bar=bottom] .callout .g-pill { background: var(--g-ink); color: var(--g-white); }
+html[data-bar=top] .callout .down, html[data-bar=bottom] .callout .up { display: none; }
+@keyframes bob-up { from { transform: translateY(.35rem); } to { transform: none; } }
+@keyframes bob-down { from { transform: translateY(-.35rem); } to { transform: none; } }
+html[data-bar=top] .callout .g-pill { animation: bob-up .8s var(--g-ease) infinite alternate; }
+html[data-bar=bottom] .callout .g-pill { animation: bob-down .8s var(--g-ease) infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .callout .g-pill { animation: none !important; } }
+
+dialog { border: 0; padding: 0; border-radius: var(--g-r-xl); background: var(--g-surface); color: var(--g-text); width: min(21rem, calc(100vw - 2.5rem)); box-shadow: inset 0 0 0 var(--g-bw) var(--g-line-soft); }
+dialog::backdrop { background: rgba(31,26,23,.55); }
+.pop { padding: 1.6rem 1.4rem 1.4rem; display: grid; gap: .8rem; justify-items: center; text-align: center; }
+.pop img { width: 4rem; height: 4rem; border-radius: 28.5%; }
+.pop p { margin: 0; color: var(--g-text-2); }
+
+.g-footer { padding: 3rem 1.25rem calc(2rem + env(safe-area-inset-bottom)); }
+.g-footer .g-brandmark { width: 1.9rem; height: 2.4rem; }
+.g-footer-small { margin: .6rem 0 0; }
+html[data-bar=bottom] .g-footer { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+
+/* ?shot=N shows one card full-window: used to make the manifest's screenshot images */
+html.solo body > *:not(.solo-stage) { display: none !important; }
+.solo-stage { position: fixed; inset: 0; display: grid; place-items: center; background: var(--g-bg); }
+.solo-stage .shot { --h: 100vh; border-radius: 0; }
+/* what a tool page has that the Avatar Maker's doesn't: the steps after the download, and a place for one matching offer */
+.about .steps { margin-top: .9rem; }
+.about .steps li { align-items: flex-start; color: var(--g-text-2); }
+.about .steps li::before { width: 1.9rem; height: 1.9rem; font-size: .95rem; margin-top: -.15rem; }
+.about .updated { margin-bottom: 0; }
+[data-offer]:empty { display: none; }
+a.g-btn { text-decoration: none; }
+/* on a phone the app bar and the bar at the bottom come from phone-app.js; the pages behind a maker keep their distance from the last line */
+html.pa .g-footer { padding-bottom: calc(2rem + var(--pa-in, 0px) + env(safe-area-inset-bottom)); }
+html.pa .topbar .g-nav.pa-bar { min-height: 3.5rem; background: transparent; }
+html.pa-tabs body .g-footer { display: block !important; padding-bottom: 1.5rem; }
+/* the enlarged pictures have the whole screen */
+html.v-open #pa-tabs { display: none !important; }
+html.pa .viewer { bottom: var(--pa-in, 0px); --vw: min(82vw, calc((100dvh - var(--pa-in, 0px) - 9rem) * 9 / 16)); --vh: calc(var(--vw) * 16 / 9); }

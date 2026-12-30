@@ -17,6 +17,8 @@
    below). Those pages get a "Grug for restaurants" bar instead of the legacy one, and the pages a shop's own guests open
    (GUEST: the shop's website and its stamp card) get no bar at all. */
 
+import APPS from '../static/grug/store/apps.mjs';
+
 const LEGACY_ORIGIN = 'https://legacy.grugdigital.pages.dev';
 
 // images renamed to descriptive names (for Google Images, src/seo/README.md): the old addresses still work (old embeds,
@@ -198,11 +200,7 @@ const PHONE = `<script data-grug-phone>(function(w,d){try{
     add('meta', { name: 'apple-mobile-web-app-title', content: 'Grug Store' });
     add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
   }
-<<<<<<< HEAD
-  d.write('<link rel="stylesheet" href="/static/grug/phone-app.css?v=141868586f"><script src="/static/grug/phone-app.js?v=407d333c2b"><\\/script>');
-=======
-  d.write('<link rel="stylesheet" href="/static/grug/phone-app.css?v=141868586f"><script src="/static/grug/phone-app.js?v=407d333c2b"><\\/script>');
->>>>>>> origin/main
+  d.write('<link rel="stylesheet" href="/static/grug/phone-app.css?v=141868586f"><script src="/static/grug/phone-app.js?v=89a131a0eb"><\\/script>');
 } catch (e) {}})(window, document)</script>`;
 let phoneHash = null;
 function phonePolicy(csp, hash) {
@@ -213,6 +211,8 @@ function phonePolicy(csp, hash) {
   for (const n of ['frame-src', 'manifest-src']) { i = has(n); if (i < 0) p.push(n + " 'self'"); else if (/'none'/.test(p[i])) p[i] = n + " 'self'"; }
   return p.join('; ');
 }
+// Each tool in the store is an app of its own, on phones and computers: static/grug/app-install.js goes first in the <head> of the tool and of its store page
+const APP = (path) => { const page = APPS.find(a => a.page === path), t = page || APPS.find(a => path.startsWith(a.path)); return t ? `<script src="/static/grug/app-install.js?v=4baa2599f4" data-app='${JSON.stringify(t).replace(/'/g, '&#39;')}'${page ? ' data-page="1"' : ''}></script>` : ''; };
 async function withPhone(res, path) {
   const type = res.headers.get('content-type') || '';
   if (res.status !== 200 || !/text\/html/i.test(type) || path.startsWith('/restaurants/')) return res;
@@ -220,8 +220,8 @@ async function withPhone(res, path) {
     const js = PHONE.slice(PHONE.indexOf('>') + 1, PHONE.lastIndexOf('</script>'));
     phoneHash = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(js)))));
   }
-  let done = false;
-  return new HTMLRewriter().on('meta[http-equiv="Content-Security-Policy"]', { element(el) { el.setAttribute('content', phonePolicy(el.getAttribute('content') || '', phoneHash)); } }).on('body', { element(el) { if (!done) { done = true; el.prepend(PHONE, { html: true }); } } }).transform(res);
+  let done = false, first = false; const app = APP(path);
+  return new HTMLRewriter().on('head', { element(el) { if (app && !first) { first = true; el.prepend(app, { html: true }); } } }).on('meta[http-equiv="Content-Security-Policy"]', { element(el) { el.setAttribute('content', phonePolicy(el.getAttribute('content') || '', phoneHash)); } }).on('body', { element(el) { if (!done) { done = true; el.prepend(PHONE, { html: true }); } } }).transform(res);
 }
 
 function withDirLink(res) {

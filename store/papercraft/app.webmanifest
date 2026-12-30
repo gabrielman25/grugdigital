@@ -1,0 +1,42 @@
+{
+ "id": "/app/papercraft",
+ "name": "Papercraft",
+ "short_name": "Papercraft",
+ "description": "Open a Minecraft skin, or start from one of ours, and get a paper figure you print, cut out and fold.",
+ "start_url": "/papercraft/?app=papercraft",
+ "scope": "/papercraft/",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#EFEFEF",
+ "theme_color": "#EFEFEF",
+ "icons": [
+  {
+   "src": "/store/papercraft/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/store/papercraft/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/store/papercraft/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "related_applications": [
+  {
+   "platform": "webapp",
+   "url": "https://grugdigital.com/store/papercraft/app.webmanifest"
+  },
+  {
+   "platform": "webapp",
+   "url": "https://grugdigital.com/static/grug/app.webmanifest"
+  }
+ ]
+}

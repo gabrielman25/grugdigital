@@ -11,7 +11,8 @@ Shared files do that (`static/grug/phone-app.*`, put in by `functions/_middlewar
 2. No page makes its own bottom bar, Back button, full screen box, install button or toast.
 3. A maker is one screen with no page scroll. Every choice has a picture. Brand kit colours and icons only.
 4. Never break out of the frame (`target="_top"`, `window.top.location`), never use `alert` or `confirm`.
-5. Before a push: `python3 src/brand/stamp.py`, then `cd src/phone && node check.mjs /the-page/`, and **look at the picture it makes**.
+5. A new tool also gets its place in the phone store: a line in `static/grug/store.mjs` and `store-pages.mjs`, then `python3 src/phone/tools.py` (docs/MOBILE.md, "The store").
+6. Before a push: `python3 src/brand/stamp.py`, then `cd src/phone && node check.mjs /the-page/`, and **look at the picture it makes**.
 
 ## The storefront (live on `main` since December 8, 2026)
 

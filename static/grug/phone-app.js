@@ -3,7 +3,7 @@
    phone-app.css, a computer or a tablet loads neither. What it does:
 
    1. THE BOX. A phone that isn't in full screen sees one box in the middle, with the page blurred behind it, until it is
-      tapped. A phone whose browser can't do full screen (iPhone) never sees it, nor does the installed app. If full
+      tapped or put away with "Not now" (the owner's call: nobody has to). A phone whose browser can't do full screen (iPhone) never sees it, nor does the installed app. If full
       screen ends later the box comes back; it only covers the page, nothing is reloaded or lost. A field being typed in
       and an open file picker are left alone.
    2. ONE WINDOW. A browser drops full screen on every page load, so from the first tap on, links open in a frame that
@@ -24,8 +24,8 @@
       add it by hand. Games fill the screen and have no bar. The Avatar Maker and the skin converter are apps of their own
       (OWN): they open outside the frame, with their own manifests and no bar.
 
-      Its other button is EXIT: full screen ends and the box stays away for that visit (sessionStorage pa.left), so nobody is
-      trapped; the same button then says Full screen. Leaving with the phone's own gesture still brings the box back.
+      Its other button is EXIT: full screen ends and the box stays away (localStorage pa.windowed), as it does after "Not now" in the box, so
+      nobody is trapped; the same button then says Full screen. Leaving with the phone's own gesture still brings the box back.
 
    6. HAPTICS (the owner's call): the phone answers a finger with a very short vibration. FEEL has the few feels, kind() picks one
       for whatever is touched, so a page needs no code. data-haptic="roll" (or any other name) on an element picks its feel,
@@ -120,7 +120,8 @@
     var can = !!wide && !!(D.fullscreenEnabled || D.webkitFullscreenEnabled) && store('pa.nofs') !== '1';
     var installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches ||
       (matchMedia('(display-mode: fullscreen)').matches && !D.fullscreenElement);
-    var left = store('pa.left') === '1';   // full screen was left with the Exit button: the box stays away for this visit
+    function skip(v) { try { if (v === undefined) return localStorage.getItem('pa.windowed') === '1'; if (v) localStorage.setItem('pa.windowed', '1'); else localStorage.removeItem('pa.windowed'); } catch (e) { return false; } }
+    var left = skip();   // "Not now" in the box, or the Exit button: no box on any page after that, until Full screen is pressed
     var idx = 0, on = false, view = null, seq = 0, gate = null, timer = 0, picking = 0, warm = { gl: [], work: [], audio: [] };
     var BLOCK = ['resize', 'scroll', 'keydown', 'keyup', 'pointerdown', 'pointermove', 'pointerup', 'mousemove', 'touchstart', 'touchmove', 'touchend', 'wheel', 'click', 'message', 'hashchange', 'storage', 'blur', 'focus', 'visibilitychange', 'beforeunload', 'error', 'unhandledrejection'];
 
@@ -145,17 +146,18 @@
       var r = gate.attachShadow({ mode: 'open' });
       r.innerHTML = '<style>:host{all:initial;position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;' +
         'background:rgba(239,239,239,.22);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}' +
-        'button{all:unset;box-sizing:border-box;width:15.5rem;padding:1.75rem 1.25rem 1.5rem;border-radius:1.75rem;background:#fff;color:#1F1A17;display:grid;justify-items:center;gap:1.1rem;cursor:pointer;' +
-        "font:900 1.3rem/1.1 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;letter-spacing:-.03em;text-align:center;box-shadow:0 18px 50px rgba(31,26,23,.2)}" +
+        '.in{display:grid;justify-items:center;width:15.5rem;border-radius:1.75rem;background:#fff;box-shadow:0 18px 50px rgba(31,26,23,.2)}.not{all:unset;box-sizing:border-box;width:100%;min-height:3.25rem;padding-bottom:.6rem;display:grid;place-items:center;cursor:pointer;color:#5F5B55;font:750 1rem/1 \'Schibsted Grotesk\',Arial,sans-serif;letter-spacing:-.02em}' +
+        '.yes{all:unset;box-sizing:border-box;width:100%;padding:1.75rem 1.25rem .9rem;border-radius:1.75rem;color:#1F1A17;display:grid;justify-items:center;gap:1.1rem;cursor:pointer;' +
+        "font:900 1.3rem/1.1 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;letter-spacing:-.03em;text-align:center}" +
         'button:focus-visible{outline:3px solid #1F1A17;outline-offset:4px}' +
         'span{display:grid;place-items:center;width:5.25rem;height:5.25rem;border-radius:1.5rem;background:#9BE338}svg{width:2.6rem;height:2.6rem}' +
-        ':host(:active) button{transform:scale(.97)}button{transition:transform .15s}' +
+        'button:active{transform:scale(.97)}button{transition:transform .15s}' +
         '@media (prefers-reduced-motion:no-preference){svg{animation:b 2.6s ease-in-out infinite}@keyframes b{50%{transform:scale(1.14)}}}</style>' +
-        '<button type="button">' + '<span>' + icon('expand') + '</span>Tap for full screen</button>';
+        '<div class="in"><button type="button" class="yes"><span>' + icon('expand') + '</span>Tap for full screen</button><button type="button" class="not">Not now</button></div>';
       gate.setAttribute('role', 'dialog'); gate.setAttribute('aria-modal', 'true'); gate.setAttribute('aria-label', 'Full screen');
       var wide = innerWidth / Math.min(screen.width, screen.height, innerWidth);   // a page drawn 1000 wide is shown small
-      if (wide > 1.3) r.querySelector('button').style.zoom = wide;
-      gate.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); feel('firm'); enter(); });
+      if (wide > 1.3) r.querySelector('.in').style.zoom = wide;
+      gate.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); var no = e.composedPath().some(function (n) { return n.className === 'not'; }); feel(no ? 'tick' : 'firm'); if (no) { left = true; skip(true); unbox(); paint(); } else enter(); });
       gate.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
       H.appendChild(gate); hush(true);
       gate.tabIndex = -1; try { gate.focus({ preventScroll: true }); } catch (e) {}
@@ -178,12 +180,12 @@
     function enter() {
       var p, no = function () { can = false; store('pa.nofs', '1'); unbox(); paint(); };   // it said no: never lock anyone out
       try { p = wide.call(H, { navigationUI: 'hide' }); } catch (e) { return no(); }
-      left = false; store('pa.left', null);
+      left = false; skip(false);
       if (p && p.then) p.then(unbox, no);
       setTimeout(function () { if (gate && !full()) no(); }, 1800);
     }
-    // the Exit button: the browser comes back and the box doesn't, until Full screen is pressed or the next visit
-    function exit() { left = true; store('pa.left', '1'); try { (D.exitFullscreen || D.webkitExitFullscreen).call(D); } catch (e) {} }
+    // the Exit button: the browser comes back and the box doesn't, until Full screen is pressed
+    function exit() { left = true; skip(true); try { (D.exitFullscreen || D.webkitExitFullscreen).call(D); } catch (e) {} }
     function typing() {
       try {
         for (var a = D.activeElement; a;) {
@@ -306,7 +308,7 @@
       f.src = url; H.appendChild(box); setTimeout(me.ready, 1600);
       return me;
     }
-    function settle(me) { if (strip) strip.close(); try { bottom(me.win().location.pathname); } catch (e) {} sync(me.win()); if (gate) me.box.inert = true; }
+    function settle(me) { if (strip) strip.close(); try { bottom(me.win().location.pathname); } catch (e) {} sync(me.win()); appNow(); if (gate) me.box.inert = true; }
     function begin() { if (!on) { on = true; setTimeout(leave, 0); } }
     function tidy(me) {   // only the page on show is left
       me.box.style.zIndex = '';
@@ -462,11 +464,24 @@
 
     /* the install bar */
     var strip = null, offer = null, own = OWN.test(path);
-    function kept(v) { try { if (v === undefined) return localStorage.getItem('pa.installed') === '1'; if (v) localStorage.setItem('pa.installed', '1'); else localStorage.removeItem('pa.installed'); } catch (e) { return false; } }
+    var now = null, APPS = 'grug.apps.v1', STORE = '/static/grug/app.webmanifest';   // now: the tool on show, when it is an app of its own (app-install.js)
+    function mark(id, v) { try { var a = JSON.parse(localStorage.getItem(APPS)) || {}; if (v) a[id] = 1; else delete a[id]; localStorage.setItem(APPS, JSON.stringify(a)); } catch (e) { if (v) try { localStorage.setItem(APPS, '{"' + id + '":1}'); } catch (x) {} } }
+    function has(id) { try { var a = JSON.parse(localStorage.getItem(APPS)) || {}; return !!(a[id] || a.store); } catch (e) { return false; } }
+    // the window that stays offers to install what is on show: a tool, or else Grug Store. Chrome looks again when the manifest's address changes
+    function appNow() {
+      if (own) return; var g = null; try { g = cur().GrugApp; } catch (e) {} g = g ? g.tool : null;
+      if ((g && g.id) !== (now && now.id)) { now = g; var l = D.querySelector('link[rel=manifest]'), want = g ? g.manifest : STORE;
+        if (!l || l.getAttribute('href') !== want) { offer = null; if (l) l.remove(); l = D.createElement('link'); l.rel = 'manifest'; l.href = want; D.head.appendChild(l); } }
+      paint();
+    }
+    function tellApp() { try { cur().GrugApp && cur().GrugApp.changed(); } catch (e) {} }
+    function install() { if (!offer) return byHand(); var o = offer; offer = null; o.prompt(); return true; }
+    function kept(v) { mark2(v); try { if (v === undefined) return localStorage.getItem('pa.installed') === '1'; if (v) localStorage.setItem('pa.installed', '1'); else localStorage.removeItem('pa.installed'); } catch (e) { return false; } }
+    function mark2(v) { if (v !== undefined) mark('store', v); }
     if (!own) {
-      W.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; kept(false); bottom(path); });
-      W.addEventListener('appinstalled', function () { offer = null; kept(true); bottom(); feel('double'); });
-      if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(function (a) { if (a.length) { kept(true); bottom(); } }, function () {});
+      W.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; if (now) mark(now.id, false); else kept(false); if (strip) paint(); else bottom(path); tellApp(); });
+      W.addEventListener('appinstalled', function () { offer = null; if (now) mark(now.id, true); else kept(true); if (strip) strip.close(); paint(); tellApp(); feel('double'); });
+      if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(function (a) { if (a.some(function (n) { return n.url && n.url.indexOf(STORE) > 0; })) { kept(true); bottom(); tellApp(); } }, function () {});
     }
     // p: the page on show
     function bottom(p) {
@@ -481,15 +496,18 @@
       H.classList.toggle('pa-full', can && !installed && (full() || !left));
       if (!strip) return; var r = strip.shadowRoot, b = r.querySelector('.fs'), v = full();
       b.hidden = !can; b.innerHTML = icon(v ? 'arrow_right_from_bracket' : 'expand') + (v ? 'Exit' : 'Full screen'); b.setAttribute('aria-label', v ? 'Exit full screen' : 'Full screen');
-      r.querySelector('.get').hidden = kept();
+      r.querySelector('.get').hidden = now ? has(now.id) : kept(); r.querySelector('.get').setAttribute('aria-label', 'Install ' + (now ? now.name : 'Grug Store'));
+      r.querySelector('.bar b').textContent = now ? now.name : 'Grug Store'; var im = r.querySelector('.bar img'), src = now ? now.icon : '/static/grug/app/grug-192.png'; if (im.getAttribute('src') !== src) im.src = src;
     }
+    // from the browser's own menu: that needs the browser back, so the box waits
+    function byHand() { if (!strip || strip.hidden) return false; strip.shadowRoot.querySelector('.how').hidden = false; if (full() && !installed) try { (D.exitFullscreen || D.webkitExitFullscreen).call(D); } catch (e) {} return 'hand'; }
     function make() {
       strip = D.createElement('div'); strip.id = 'pa-install';
       var r = strip.attachShadow({ mode: 'open' }), ios = /iPhone|iPod/.test(navigator.userAgent);
       r.innerHTML = '<style>:host{all:initial;position:fixed;z-index:2147483100;left:0;right:0;bottom:0;color:#1F1A17;' + "font:800 .95rem/1.2 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;letter-spacing:-.025em;-webkit-user-select:none;user-select:none}:host([hidden]){display:none}" +
         '*{box-sizing:border-box}button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}' +
         '.bar{display:flex;align-items:center;gap:.65rem;width:100%;height:calc(var(--pa-in) + env(safe-area-inset-bottom,0px));padding:0 .5rem calc(var(--pa-zone,0px) + env(safe-area-inset-bottom,0px)) .75rem;background:#1F1A17;color:#fff}' +
-        '.bar img{width:1.75rem;height:1.75rem;border-radius:.45rem}.bar b{flex:1;font-weight:800}button[hidden]{display:none}.bar button{display:flex;align-items:center;gap:.45rem;min-height:2.25rem;padding:0 1.05rem;border-radius:2rem;white-space:nowrap;transition:transform .15s}.bar button:active{transform:scale(.95)}.fs{background:#3A332E}.fs svg{width:.95rem;height:.95rem}.get{background:#9BE338;color:#1F1A17}' +
+        '.bar img{width:1.75rem;height:1.75rem;border-radius:.45rem}.bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}button[hidden]{display:none}.bar button{display:flex;align-items:center;gap:.45rem;min-height:2.25rem;padding:0 1.05rem;border-radius:2rem;white-space:nowrap;transition:transform .15s}.bar button:active{transform:scale(.95)}.fs{background:#3A332E}.fs svg{width:.95rem;height:.95rem}.get{background:#9BE338;color:#1F1A17}' +
         'button:focus-visible{outline:3px solid #9BE338;outline-offset:-3px}' +
         '.how{position:absolute;left:0;right:0;bottom:100%;padding:1.35rem 1.25rem;border-radius:1.5rem 1.5rem 0 0;background:#fff;box-shadow:0 -14px 40px rgba(31,26,23,.2)}.how[hidden]{display:none}' +
         'p{display:flex;align-items:center;gap:.9rem;margin:0;font-size:1.1rem}p+p{margin-top:.85rem}p span{flex:none;display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:.9rem;background:#EFEFEF;font-size:1.5rem;font-weight:900}p svg{width:1.35rem;height:1.35rem}</style>' +
@@ -498,27 +516,26 @@
       var how = r.querySelector('.how');
       r.querySelector('.fs').addEventListener('click', function () { if (full()) exit(); else enter(); });
       r.querySelector('.get').addEventListener('click', function () {
-        if (!offer) {   // by hand, from the browser's own menu: that needs the browser back, so the box waits
-          how.hidden = !how.hidden;
-          if (!how.hidden && full()) try { (D.exitFullscreen || D.webkitExitFullscreen).call(D); } catch (e) {}
-          if (how.hidden) check();
-          return;
-        }
-        how.hidden = true; var o = offer; offer = null;
-        o.prompt(); if (o.userChoice) o.userChoice.then(function (c) { if (c.outcome === 'accepted') { kept(true); bottom(); } }, function () {});
+        if (!offer && !how.hidden) { how.hidden = true; return check(); }
+        how.hidden = true; install();
       });
       strip.close = function () { how.hidden = true; };
       strip.busy = function () { return !how.hidden; };
       H.appendChild(strip);
     }
     // the Avatar Maker opens only inside an app: this one counts (its pwa-guard.js reads the note)
-    if (installed) store('pwa-app', '1');
+    if (installed) {
+      store('pwa-app', '1');
+      if (!store('pa.app')) { var ran = (/[?&]app=([\w-]+)/.exec(location.search) || [])[1] || 'store'; store('pa.app', ran === '1' ? 'store' : ran); }
+      mark(store('pa.app') || 'store', true);
+    }
 
     adopt(W);
+    try { now = W.GrugApp ? W.GrugApp.tool : null; } catch (e) {}
     bottom(path);
     if (can && !installed && !left && !full()) box();
     return {
-      feel: feel, again: again, haptics: haptics, go: go, full: full, adopt: adopt, sync: sync, active: active, installed: installed,
+      feel: feel, again: again, haptics: haptics, go: go, full: full, adopt: adopt, sync: sync, active: active, installed: installed, install: install, offered: function () { return !!offer; },
       ask: ask, tab: tab, swipeStart: swipeStart, swipeMove: swipeMove, swipeEnd: swipeEnd,
       ready: function (w) { [view, drag && drag.view].forEach(function (v) { if (v && v.win() === w) v.ready(); }); },
       back: function () {
@@ -575,7 +592,7 @@
   // a download that is ready says so
   (function () {
     var c = HTMLAnchorElement.prototype.click;
-    HTMLAnchorElement.prototype.click = function () { if (this.hasAttribute('download')) W.setTimeout(function () { app.feel('double'); }, 180); return c.apply(this, arguments); };
+    HTMLAnchorElement.prototype.click = function () { if (this.hasAttribute('download') && !(W.GrugApp && !W.GrugApp.full())) W.setTimeout(function () { app.feel('double'); }, 180); return c.apply(this, arguments); };
   })();
 
   /* ---------- the look ---------- */

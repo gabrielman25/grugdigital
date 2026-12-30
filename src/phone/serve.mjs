@@ -1,6 +1,6 @@
 // The site on this computer, with what functions/_middleware.js adds for phones. No legacy pages and no /api.
 //   node src/phone/serve.mjs 8123
-import http from 'http'; import fs from 'fs'; import path from 'path'; import crypto from 'crypto'; import { fileURLToPath } from 'url';
+import http from 'http'; import fs from 'fs'; import path from 'path'; import crypto from 'crypto'; import { fileURLToPath } from 'url'; import APPS from '../../static/grug/store/apps.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/manifest+json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', woff2: 'font/woff2', wasm: 'application/wasm', mp3: 'audio/mpeg', mp4: 'video/mp4' };
 function phone(html, url) {   // the same two changes as withPhone() in the middleware
@@ -9,7 +9,8 @@ function phone(html, url) {   // the same two changes as withPhone() in the midd
   const policy = (0, eval)('(' + /function phonePolicy[\s\S]*?\n}/.exec(src)[0] + ')');
   if (/^\/restaurants\//.test(url)) return html;
   const hash = crypto.createHash('sha256').update(tag.slice(tag.indexOf('>') + 1, tag.lastIndexOf('</script>'))).digest('base64');
-  return html.replace(/(http-equiv="Content-Security-Policy" content=")([^"]*)"/, (_, a, csp) => a + policy(csp, hash) + '"')
+  const app = (0, eval)('(APPS => ' + /const APP = ([\s\S]*?\n?.*};)\n/.exec(src)[1].replace(/;$/, '') + ')')(APPS)(url.replace(/index\.html$/, ''));
+  return html.replace(/<head[^>]*>/i, t => t + app).replace(/(http-equiv="Content-Security-Policy" content=")([^"]*)"/, (_, a, csp) => a + policy(csp, hash) + '"')
     .replace(/(<\/head>[\s\S]*?<body[^>]*>)/i, t => t + tag);
 }
 export function serve(port) {

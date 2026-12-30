@@ -12,8 +12,14 @@ looking good and working properly and using the same great format".
 
 ## What a visitor on a phone sees
 
-- One white box in the middle, everything behind it blurred: "Tap for full screen". One tap, and the site stays in full screen from page to page.
-- An app bar on top: Back and the page's short name. The tabs at the bottom: Home, Make, Swipe, Packs, Menu. The install bar under them.
+- One white box in the middle, everything behind it blurred: "Tap for full screen", and "Not now" under it (the owner's call, December 30, 2026: full screen is offered, never
+  required). One tap, and the site stays in full screen from page to page. "Not now" is remembered: no box on any page after it.
+- An app bar on top: Back and the page's short name. The tabs at the bottom: Home, Swipe, Ask Megan, Packs, Menu. The install bar under them, with an **Exit** button; out of
+  full screen it says **Full screen**.
+- **A finger moves from tab to tab**, on the background and everything that has no sideways use of its own. A deck, a slider, a 3D stage, a sideways row, a field, a dialog and
+  the 28px at each edge (the phone's own Back) are left alone. `data-no-swipe` keeps an element out of it.
+- **Ask Megan** is a chat box: people say what they want to make and get the maker or the 3D model. All of it runs in the browser: nothing is sent, nothing is kept.
+- **The Store** (`/store/`, a big search box on Home and the first tile in the Menu): every tool, with a picture and a few words. See "The store" below.
 - A maker page has no tabs. It is one screen: the stage on top, the panel under it, nothing scrolls but the panel.
 - iPhone can't put a web page in full screen, so it never sees the box. The installed app never sees the box or the install bar.
 
@@ -22,11 +28,13 @@ looking good and working properly and using the same great format".
 | File | What it does |
 | --- | --- |
 | `functions/_middleware.js`, `PHONE` | puts a few lines first in every page's `<body>`; only a phone (touch, short side under 600) loads the two files below |
-| `static/grug/phone-app.js` | the box, full screen, the frame that pages open in, the app bar, the tabs, the Make sheet, the install bar, the haptics, the phone home page. Read the comment at its top |
+| `static/grug/phone-app.js` | the box, full screen, the frame that pages open in, the app bar, the tabs, swiping, the install bar, the haptics, the phone home page. Read the comment at its top |
+| `static/grug/phone-ask.js` | Megan's chat box, loaded when it is first opened |
+| `store/`, `static/grug/store.mjs`, `store-pages.mjs`, `app-install.js` | the store, the tools' pages, their installing and the demo |
 | `static/grug/phone-app.css` | all of the phone look |
 | `static/grug/app.webmanifest`, `static/grug/app/` | the installed app: its name, **Grug Store** (the owner's call; the website stays Grug Digital), and icons. Keep `id` as it is, so installed copies update. A changed icon gets a new file name |
 | `static/grug/maker.css`, `maker.js` | the look of maker pages, phone and computer |
-| `static/grug/menu.js` | the menu. The Make sheet on phones is made from the same list |
+| `static/grug/menu.js` | the menu. The store and Megan read the same list |
 | `src/phone/` | the check |
 
 After a change to a phone-app file, a maker page or the kit: `python3 src/brand/stamp.py`. Without it, visitors keep an old copy for hours.
@@ -39,7 +47,31 @@ After a change to a phone-app file, a maker page or the kit: `python3 src/brand/
 3. **`<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">`** and a real `<title>`.
 4. **Its name.** Two words at most in the bar: from the menu's list, or a line in `NAMES` in `phone-app.js`.
 5. **Tabs or not.** A page people browse and scroll gets them: add its address to `TABS`. A maker or a game doesn't.
-6. **Links to it, with a picture:** a line in the menu (it is then in the Make sheet too), the home page and `/directory/`. CLAUDE.md says how.
+6. **Links to it, with a picture:** a line in the menu (it is then in the store and Megan finds it), the home page and `/directory/`. CLAUDE.md says how.
+7. **A tool gets its store entry and its own page:** the next section.
+
+## The store: how a new tool gets in
+
+A tool in the menu is in the store at once, with the menu's name and picture. The makers in the menu's **Experimental** section stand in the store's Experimental row and in no other row
+(the owner's call). To make it easy to find, and an app of its own:
+
+1. **Its line** in `static/grug/store.mjs` (`T`): group, a few words, a sentence, tags people see, and search words they don't: other names, parts, slang. Say in plain words what comes
+   out and where it is used. `find()` forgives typing mistakes by itself.
+2. **Its three pictures:** `cd src/phone && node slides.mjs <id>`, then look at `out/slides.png`. `STEPS` in that file says what to press first.
+3. **Its words** in `static/grug/store-pages.mjs`: three headlines, up to four facts, the about text, and the steps with the file (what comes out, where it goes). **Only what is true**: look
+   in the tool. If nobody has tried its file in Studio or Minecraft, say so there.
+4. `python3 src/phone/tools.py` writes `/store/<id>/` (the page, the manifest, the icons) and the list of apps. `python3 src/brand/stamp.py`. Never edit `store/<id>/` by hand.
+5. `cd src/phone && node demo.mjs <id>` presses Download in the demo and in the installed app, on a phone and on a computer. Add a line to `PRESS` if it needs other buttons.
+
+**The page is the Avatar Maker's store page, exactly** (`/avatar-maker/`): one template, `src/phone/tool-page.html`, with `store/tool.css` and `store/tool.js`. Compare with it after a change.
+
+**The demo** (the owner's call: "if they're in the demo mode, they're not able to download anything", on computers too): in a browser a tool works in full, but a download, a print or a save opens
+one dialog that installs the app. `static/grug/app-install.js` does it in one place, at the browser's own ways out, so **a tool needs no code for it and must not add any**. The finished file is kept
+in the browser and handed over once the app is there. The full version is: the tool's own app, or Grug Store, installed; or an active commercial license. When in doubt it lets people through.
+Never in the demo limit: **the Roblox to Minecraft converter** (`/skins/`, `/roblox-to-minecraft/`; the owner's call, for good) and tools without a page in the store.
+
+**Installing.** Each tool has its own manifest. On phones the outer window changes its manifest to the tool on show, so the bar at the bottom offers that tool. Once Grug Store itself is installed Chrome
+offers no other app of this site (its scope is the whole site), and none is needed: everything is open in it.
 
 ## The look (what keeps it from falling apart)
 
@@ -98,6 +130,7 @@ A browser leaves full screen at every page load. So from the first tap the outer
 ## Never
 
 - Change `PHONE`, the frame or the box for the sake of one page. Fix the page.
+- Take "Not now" out of the box, or bring the box back after it.
 - Hide content from Google under the box: the page's real text stays in its HTML.
 - Put the box or the install bar on computers or tablets, or anything that loads there because of phones.
 - Call `navigator.vibrate` in a page.
@@ -110,6 +143,8 @@ cd src/phone
 npm install                                  # once
 node check.mjs /your-page/ /another-page/    # with no pages: the most important ones
 ```
+
+After a change to the tabs, the frame, the chat or the store: `node swipe.mjs`. After a change to a tool's download or to `app-install.js`: `node demo.mjs`.
 
 It opens each page at 390 x 844 (from another page, in the frame), at 360 x 640 (first page) and at 1440 x 810, and prints what is wrong. Then **open
 `src/phone/out/look.png` and look at it**: is every button in view, does any text run into another, is there a picture for every choice, does it match the maker

@@ -13,16 +13,17 @@ const now = async (what, want) => {
   const ok = got === want && top.views < 2 && top.dock === top.ask; if (!ok) wrong++; console.log(ok ? 'ok   ' : 'WRONG', what, '|', got, ok ? '' : `(should be ${want}; ${top.views} pages, tabs ${top.dock ? 'still' : 'gone'})`);
 };
 const LEFT = y => finger(300, y, 60, y), RIGHT = y => finger(60, y, 300, y), CLOTHES = '/roblox-classic-clothing/';
-await g.goto(HOME + '/'); await g.waitForTimeout(1500); await now('the first look', '/ browser box'); await g.tap('#pa-gate button'); await g.waitForTimeout(900); await now('tapped the box', '/');
+await g.goto(HOME + '/'); await g.waitForTimeout(1500); await now('the first look', '/ browser box'); await g.tap('#pa-gate .yes'); await g.waitForTimeout(900); await now('tapped the box', '/');
 await finger(300, 600, 270, 602); await now('a small pull goes back', '/'); await finger(330, 250, 90, 250); await now('the slideshow on Home keeps its own swipe', '/');
 await finger(10, 560, 260, 560); await now('the edge belongs to the phone', '/'); await finger(200, 600, 230, 300); await now('scrolling only scrolls', '/');
-await LEFT(500); await now('left', CLOTHES); await finger(200, 450, 60, 450); await now('the deck keeps its cards', CLOTHES);
+await g.evaluate(() => scrollTo(0, 0)); await g.waitForTimeout(400); await LEFT(500); await now('left', CLOTHES); await finger(200, 450, 60, 450); await now('the deck keeps its cards', CLOTHES);
 await LEFT(30); await now('left', 'ask'); await LEFT(130); await now('left', '/packs/'); await LEFT(640); await now('left', 'menu'); await RIGHT(500); await now('right', '/packs/'); await RIGHT(640); await now('right', 'ask'); await RIGHT(130); await now('right', CLOTHES); await RIGHT(30); await now('right', '/');
 await g.goBack(); await g.waitForTimeout(1800); await now('Back', CLOTHES);
 await g.locator('#pa-install .fs').tap(); await g.waitForTimeout(1800); await now('Exit: no box', CLOTHES + ' browser');
 await page().locator('#pa-tabs [data-t=ask]').tap(); await g.waitForTimeout(900); await now('the tabs still work', 'ask browser'); await g.locator('#pa-dock [data-t=ask]').tap(); await g.waitForTimeout(700); await now('pressed again, the chat closes', CLOTHES + ' browser');
 await g.locator('#pa-install .fs').tap(); await g.waitForTimeout(1200); await now('Full screen', CLOTHES);
-await g.evaluate(() => GrugPhone.go('/store/')); await g.waitForTimeout(2500); await page().locator('.st-look').first().tap(); await g.waitForTimeout(900); await now('a tool in the store', '/store/#' + await page().evaluate(() => location.hash.slice(1)));
-await finger(300, 400, 60, 400); await now('its slideshow keeps its own swipe', '/store/' + await page().evaluate(() => location.hash)); await page().locator('.pa-back').tap(); await g.waitForTimeout(700); await now('Back', '/store/'); await page().locator('.pa-back').tap(); await g.waitForTimeout(2000); await now('Back', CLOTHES);
+await g.evaluate(() => GrugPhone.go('/store/')); await g.waitForTimeout(2500); await page().locator('.st-chips [data-g=experimental]').tap(); await g.waitForTimeout(700); await now('a group in the store', '/store/#all=experimental');
+await page().locator('.st-hits a[href="/store/cars/"]').first().tap(); await g.waitForTimeout(3000); await now('a tool in the store', '/store/cars/'); await finger(300, 640, 60, 640); await now('its pictures keep their own swipe', '/store/cars/');
+for (const want of ['/store/#all=experimental', '/store/', CLOTHES]) { await page().locator('.pa-back').tap(); await g.waitForTimeout(2500); await now('Back', want); }
 await g.evaluate(() => document.exitFullscreen()); await g.waitForTimeout(1800); await now('left the phone\'s own way: the box', CLOTHES + ' browser box');
 await b.close(); server.close(); console.log(wrong ? `\n${wrong} wrong` : '\nAll as meant.'); process.exit(wrong ? 1 : 0);

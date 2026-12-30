@@ -8,7 +8,7 @@ let wrong = 0;
 const open = async (p, framed, o = {}) => {
   const x = await b.newContext({ viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, hasTouch: true, isMobile: true, acceptDownloads: true, ...o }), g = await x.newPage();
   await g.addInitScript(() => { window.buzz = []; Navigator.prototype.vibrate = v => { buzz.push([].concat(v).join('-')); return true; }; });
-  await g.goto(HOME + (framed ? '/wallet/' : p), { waitUntil: 'domcontentloaded' }); await g.waitForTimeout(2500); await g.tap('#pa-gate button'); await g.waitForTimeout(700);
+  await g.goto(HOME + (framed ? '/wallet/' : p), { waitUntil: 'domcontentloaded' }); await g.waitForTimeout(2500); await g.tap('#pa-gate .yes'); await g.waitForTimeout(700);
   if (framed) { await g.evaluate(u => GrugPhone.go(u), p); await g.waitForTimeout(6000); } else await g.waitForTimeout(3500);
   g.F = framed ? g.frames().find(f => f.parentFrame() === g.mainFrame()) : g.mainFrame(); g.cdp = await x.newCDPSession(g);
   g.drag = async (x1, y1, x2, y2, n = 14) => { await g.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x1, y: y1 }] }); for (let i = 1; i <= n; i++) { await g.cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x1 + (x2 - x1) * i / n, y: y1 + (y2 - y1) * i / n }] }); await g.waitForTimeout(30); } await g.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };

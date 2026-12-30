@@ -1,0 +1,42 @@
+{
+ "id": "/app/skyboxes",
+ "name": "Skyboxes",
+ "short_name": "Skyboxes",
+ "description": "Look around inside a sky, change it until it fits your game, or let Surprise me pick one.",
+ "start_url": "/roblox-skyboxes/?app=skyboxes",
+ "scope": "/roblox-skyboxes/",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#EFEFEF",
+ "theme_color": "#EFEFEF",
+ "icons": [
+  {
+   "src": "/store/skyboxes/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/store/skyboxes/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/store/skyboxes/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "related_applications": [
+  {
+   "platform": "webapp",
+   "url": "https://grugdigital.com/store/skyboxes/app.webmanifest"
+  },
+  {
+   "platform": "webapp",
+   "url": "https://grugdigital.com/static/grug/app.webmanifest"
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "id": "/app/cars",
+ "name": "Car Maker",
+ "short_name": "Car Maker",
+ "description": "Pick a body, paint it, add parts and take it for a drive right here. Shuffle gives you a new car every time.",
+ "start_url": "/roblox-car-maker/?app=cars",
+ "scope": "/roblox-car-maker/",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#EFEFEF",
+ "theme_color": "#EFEFEF",
+ "icons": [
+  {
+   "src": "/store/cars/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/store/cars/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/store/cars/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "related_applications": [
+  {
+   "platform": "webapp",
+   "url": "https://grugdigital.com/store/cars/app.webmanifest"
+  },
+  {
+   "platform": "webapp",
+   "url": "https://grugdigital.com/static/grug/app.webmanifest"
+  }
+ ]
+}

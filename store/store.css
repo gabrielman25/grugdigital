@@ -18,7 +18,7 @@ html.pa .g-nav.pa-bar{min-height:3.5rem;padding:.35rem 1rem;margin:0;background:
 .st-chips{display:flex;gap:.45rem;margin:0 -1rem .85rem;padding:0 1rem;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .st-chips button{flex:none;min-height:2.4rem;padding:0 1rem;border:0;border-radius:2rem;background:var(--g-surface);color:var(--g-text);font:750 .92rem/1 var(--g-font);letter-spacing:-.025em;transition:transform .15s}.st-chips button:active{transform:scale(.95)}
 /* the big cards */
-.st-big,.st-row,.st-shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin:0 -1rem;padding:0 1rem;scroll-padding:0 1rem}
+.st-big,.st-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin:0 -1rem;padding:0 1rem;scroll-padding:0 1rem}
 .st-big{gap:.75rem}
 .st-big a{flex:0 0 82%;scroll-snap-align:start;display:flex;flex-direction:column;border-radius:1.6rem;overflow:hidden;background:var(--g-accent);color:var(--g-on-accent)!important;transition:transform .18s}
 .st-big a:active{transform:scale(.97)}
@@ -45,21 +45,3 @@ html.pa .g-nav.pa-bar{min-height:3.5rem;padding:.35rem 1rem;margin:0;background:
 .st-none{display:grid;justify-items:center;gap:1rem;padding:2.2rem 1rem 1rem;text-align:center}
 .st-none b{font:900 1.35rem/1.1 var(--g-font);letter-spacing:-.045em}
 .st-ask{min-height:2.9rem;padding:0 1.5rem;border:0;border-radius:2rem;background:var(--g-ink);color:#fff;font:850 1rem/1 var(--g-font)}
-/* one tool: one screen, the button always in view */
-body.st-one .st-find,body.st-one .st-front,body.st-one .st-hits{display:none!important}
-html.pa body.st-one{padding-bottom:0!important}
-.st-view:not([hidden]){display:flex;flex-direction:column;gap:.85rem;height:calc(100dvh - var(--st-top,3.6rem) - var(--pa-tab) - var(--pa-in) - env(safe-area-inset-bottom,0px) - .75rem);min-height:22rem;padding-top:.35rem}
-.st-head{display:flex;align-items:center;gap:1rem}
-.st-head img{flex:none;width:5.2rem;height:5.2rem;border-radius:1.35rem;object-fit:cover;background:var(--g-surface-3)}
-.st-head h1{margin:0;font:900 1.7rem/1 var(--g-font);letter-spacing:-.05em}
-.st-head p{margin:.45rem 0 0;color:var(--g-muted);font:650 .95rem/1 var(--g-font)}
-.st-shots{flex:1;min-height:0;gap:.7rem;outline:0}
-.st-shots img{flex:none;height:100%;width:auto;aspect-ratio:390/700;object-fit:cover;border-radius:1.35rem;scroll-snap-align:start;background:color-mix(in srgb,var(--g-accent) 35%,var(--g-surface))}
-.st-shots.is-one{padding:0 1rem}
-.st-shots.is-one img{width:100%;aspect-ratio:auto}
-.st-about{margin:0;font:550 1rem/1.38 var(--g-font);letter-spacing:-.01em}
-.st-tags{display:flex;gap:.45rem;margin:0 -1rem;padding:0 1rem;overflow-x:auto;scrollbar-width:none}
-.st-tags a{flex:none;display:grid;place-items:center;min-height:2.2rem;padding:0 .9rem;border-radius:2rem;background:var(--g-surface);font:700 .86rem/1 var(--g-font)}
-.st-go{flex:none;display:grid;place-items:center;min-height:3.5rem;border-radius:2rem;background:var(--g-lime);color:var(--g-ink)!important;font:900 1.25rem/1 var(--g-font);letter-spacing:-.035em;transition:transform .15s}
-.st-go:active{transform:scale(.97)}
-@media (max-height:700px){.st-head img{width:3.6rem;height:3.6rem}.st-head h1{font-size:1.4rem}.st-tags{display:none}.st-view:not([hidden]){gap:.6rem}}

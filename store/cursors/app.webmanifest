@@ -1,0 +1,42 @@
+{
+ "id": "/app/cursors",
+ "name": "Cursor Maker",
+ "short_name": "Cursor Maker",
+ "description": "Draw a cursor on a grid or drop in a picture. Give it a look for idle, for hover and for a press, and try it as you go.",
+ "start_url": "/roblox-custom-cursor-maker/?app=cursors",
+ "scope": "/roblox-custom-cursor-maker/",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#EFEFEF",
+ "theme_color": "#EFEFEF",
+ "icons": [
+  {
+   "src": "/store/cursors/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/store/cursors/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/store/cursors/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "related_applications": [
+  {
+   "platform": "webapp",
+   "url": "https://grugdigital.com/store/cursors/app.webmanifest"
+  },
+  {
+   "platform": "webapp",
+   "url": "https://grugdigital.com/static/grug/app.webmanifest"
+  }
+ ]
+}

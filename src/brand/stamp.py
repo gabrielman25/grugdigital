@@ -31,7 +31,7 @@ if new != text:
 
 mid = 'functions/_middleware.js'
 text = open(mid).read()
-new = re.sub(r'/static/grug/(phone-app\.(?:css|js))(?:\?v=\w+)?"',
+new = re.sub(r'/static/grug/((?:phone-app|app-install)\.(?:css|js))(?:\?v=\w+)?"',
              lambda m: f'/static/grug/{m[1]}?v={hashlib.sha256(open("static/grug/" + m[1], "rb").read()).hexdigest()[:10]}"', text)
 if new != text:
     open(mid, 'w').write(new)
