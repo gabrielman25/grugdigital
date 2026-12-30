@@ -1,0 +1,38 @@
+GRUG DIGITAL | IMAGE TO AVATAR
+
+Generated synthetic photo example. Grug Digital owns the Grug character example and native artwork.
+R6 preview uses the free Grug Characters General 1 Ben GLB for display only.
+See ../packs/grug-characters-general-1/files/LICENSE.txt
+The PNG clothing designs are generated independently using the Classic UV coordinates from Grug Avatar Maker.
+No model or pack textures are included in the clothing exports.
+The preview uses the site's existing Three.js bundle. See ../avatar-maker/engines/three-LICENSE.txt
+
+MediaPipe copyright The MediaPipe Authors / Google LLC.
+Unmodified MediaPipe Tasks Vision browser code and WASM, Apache License 2.0, see vendor/LICENSE.txt
+https://registry.npmjs.org/@mediapipe/tasks-vision/-/tasks-vision-0.10.22-rc.20250304.tgz
+Archive SHA256 22394f64b4ad92d1e97a586ea08002d73735a390b726af40beac9bb3b0cc6563
+
+Unmodified Google MediaPipe models. Apache License 2.0, see vendor/LICENSE.txt.
+The license records and file hashes are from the LiteRT model cards linked by
+https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker
+https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter
+https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker
+
+https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+https://huggingface.co/litert-community/MediaPipe-FaceLandmarker/tree/cfb66f449dc5cb9f8dada3d52174d4cdae1c9ef1
+64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff  face_landmarker.task
+
+https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite
+https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Multiclass/tree/c7b7e9e0f1e73c10a12114379077b5257e60c25c
+c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0  selfie_multiclass_256x256.tflite
+
+https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
+https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Lite/tree/105f65fd3484e46a25fe517a3722932d4392083c
+59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a  pose_landmarker_lite.task
+
+Transport note for selfie_multiclass_256x256.tflite
+The original 16,371,837-byte file is distributed in two parts to fit a transfer limit.
+Append the Base64-decoded SEGMENTER_TAIL constant in detect.js to the 12,400,000 bytes
+at vendor/selfie_multiclass_256x256.tflite to obtain the original file. The local
+detector does this in memory and checks the SHA-256 above before use. Neither the
+model weights nor the MediaPipe runtime have been modified.
