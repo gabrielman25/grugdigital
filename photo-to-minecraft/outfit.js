@@ -12,7 +12,7 @@ export async function make(colors,styles){
  for(const [f,[x,y,w,h]] of Object.entries(part)){
  const arm=part!==torso,side=h===128,front=f==='F'
  if(top&&arm&&f==='D')continue
- const end=top&&arm&&side?(style==='Crew'?49:111):h
+ const end=top&&arm&&side?(styles.long?111:49):h
  g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,end);g.clip()
  function rect(color,a,b,width,height){g.fillStyle=color;g.fillRect(a,b,width,height)}
  const light='#ffffff44',dark='#00000036',ivory='#fff9ea'
@@ -47,6 +47,7 @@ export async function make(colors,styles){
  rect('#231f22',0,99,w,29);rect(ivory,0,120,w,8)
  if(front)for(let i=0;i<3;i++)rect(ivory,19,102+i*5,26,2)
  }
+  if(!top&&styles.shorts){g.clearRect(0,52,w,47);rect(dark,0,46,w,6);rect(light,0,45,w,1)}
  }else if(!top&&f==='D')rect('#29272a',0,0,w,h)
  g.restore()
  }
@@ -59,7 +60,7 @@ const surface=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,hei
 async function setup(c){
  const {T,sceneKit,loadBytes}=await import('../avatar-maker/creator/scene.mjs')
  const model=await loadBytes(await (await fetch('../packs/grug-characters-general-1/files/main/01-ben/Ben.glb')).arrayBuffer())
- kit=sceneKit(c,{exporting:true,shadow:false});kit.size(480,480);kit.show(model)
+ kit=sceneKit(c,{exporting:true,shadow:false});kit.size(360,360);kit.show(model)
  const maps=new Map()
  model.scene.traverse(o=>{
  if(!o.isMesh||!o.material.map||maps.has(o.material))return

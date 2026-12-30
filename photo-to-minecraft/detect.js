@@ -34,8 +34,46 @@ export function dispose(){for(const m of cache.values())m.close(); cache.clear()
 const mid=(a,b,t=.5)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t})
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export async function find(c){
- const pose=await model(PoseLandmarker,'pose_landmarker_lite.task',{numPoses:6,minPoseDetectionConfidence:.42})
- return pose.detect(c).landmarks.map(l=>l.map(p=>({x:p.x*c.width,y:p.y*c.height,v:p.visibility}))).filter(p=>p[11].v>.45&&p[12].v>.45).sort((a,b)=>a[0].x-b[0].x)
+ const pose=await model(PoseLandmarker,'pose_landmarker_lite.task',{outputSegmentationMasks:true,numPoses:6,minPoseDetectionConfidence:.42})
+ // Store only a small occupancy mask per candidate until a subject is chosen.
+ const result=pose.detect(c)
+ try{
+  return result.landmarks.map((l,i)=>{
+   const p=l.map(v=>({x:v.x*c.width,y:v.y*c.height,v:v.visibility}))
+   const mask=result.segmentationMasks?.[i]
+   if(mask){
+    const a=mask.getAsFloat32Array(),grid=new Uint8Array(256*256)
+    for(let y=0;y<256;y++)for(let x=0;x<256;x++)
+     grid[y*256+x]=Math.round(255*a[Math.floor(y*mask.height/256)*mask.width+Math.floor(x*mask.width/256)])
+    p.mask=grid
+   }
+   return p
+  }).filter(p=>p[11].v>.45&&p[12].v>.45).sort((a,b)=>a[0].x-b[0].x)
+ }finally{result.close()}
+}
+export function bounds(c,p){
+ const pts=p.filter(v=>v.v>.48),w=Math.max(dist(p[11],p[12]),dist(p[7],p[8])*1.75)
+ const x=Math.max(0,Math.min(...pts.map(v=>v.x))-w*.18),y=Math.max(0,Math.min(...pts.map(v=>v.y))-w*.42)
+ return {x,y,w:Math.max(1,Math.min(c.width,Math.max(...pts.map(v=>v.x))+w*.18)-x),h:Math.max(1,Math.min(c.height,Math.max(...pts.map(v=>v.y))+w*.15)-y)}
+}
+const channels=v=>[1,3,5].map(i=>parseInt(v.slice(i,i+2),16))
+function similar(a,b){
+ if(!a||!b)return false
+ const x=channels(a),y=channels(b),sum=v=>v.reduce((a,b)=>a+b),ratio=sum(x)/sum(y)
+ return ratio>.46&&ratio<1.95&&x.every((v,i)=>Math.abs(v/sum(x)-y[i]/sum(y))<.084)
+}
+// Evaluate the central sections of both forearms or both shins. Require agreement,
+// adequate coverage and a reference color. Do not use luminance to label skin.
+function coverage(bins,cloth,face,body){
+ if(!cloth)return
+ const votes=bins.map(({bare,covered,total})=>{
+  const n=bare.length+covered.length
+  if(n<30||n<total*.54)return
+  if(covered.length/n>.74&&similar(robust(covered),cloth))return 'covered'
+  const patch=robust(bare)
+  if(bare.length/n>.76&&(similar(patch,face)||similar(patch,body)))return 'bare'
+ })
+ if(votes[0]&&votes[0]===votes[1])return votes[0]
 }
 export const hex=a=>'#'+a.map(i=>Math.round(i).toString(16).padStart(2,'0')).join('')
 function median(a){return a.sort((x,y)=>x-y)[a.length>>1]}
@@ -58,7 +96,7 @@ export async function sample(c,P,others,active){
  const S=mid(P[11],P[12]), H=mid(P[23],P[24]), N=P[0], w=Math.max(dist(P[11],P[12]),dist(P[7],P[8])*1.7), r=dist(P[2],P[5])
  const conf=(...ids)=>ids.every(i=>P[i].v>.58)
  const xmin=Math.max(0,Math.floor(Math.min(N.x,S.x,H.x)-w)), ymin=Math.max(0,Math.floor(N.y-w))
- const width=Math.min(c.width-xmin,Math.ceil(Math.max(N.x,S.x,H.x)+w)-xmin),height=Math.min(c.height-ymin,Math.ceil(H.y+w*1.6)-ymin)
+ const width=Math.min(c.width-xmin,Math.ceil(Math.max(N.x,S.x,H.x)+w)-xmin),height=Math.min(c.height-ymin,Math.ceil(H.y+w*2.85)-ymin)
  const small=document.createElement('canvas'),scale=Math.min(1,640/Math.max(width,height))
  small.width=width*scale; small.height=height*scale
  const ctx=small.getContext('2d',{willReadFrequently:true})
@@ -67,11 +105,37 @@ export async function sample(c,P,others,active){
  const out={skin:[],hair:[],shirt:[],pants:[]}
  const torso=Array.from({length:8},(_,i)=>mid(S,H,.04+i*.095))
  const legs=[23,24].flatMap(k=>conf(k,k+2)?Array.from({length:7},(_,i)=>mid(P[k],P[k+2],.19+i*.09)):[])
+ const bins=[13,14,25,26].map(i=>({i,bare:[],covered:[],total:0,points:
+  conf(i,i+2)&&dist(P[i],P[i+2])>w*.28&&[i,i+2].every(k=>P[k].x>0&&P[k].y>0&&P[k].x<c.width&&P[k].y<c.height)
+  ?Array.from({length:6},(_,k)=>mid(P[i],P[i+2],.16+k*.094)):[]}))
+ const exposed=[],frames=[[],[]]
+ const blocked=others.map(q=>bounds(c,q))
+ const owns=(x,y)=>{
+  const idx=Math.floor(y*256/c.height)*256+Math.floor(x*256/c.width)
+  return (!P.mask||P.mask[idx]>147)&&!others.some((q,i)=>{
+   const b=blocked[i]
+   return q.mask?.[idx]>60||(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h)
+  })
+ }
  seg.segment(small,result=>{
   const masks=result.confidenceMasks.map(m=>m.getAsFloat32Array())
   for(let j=0;j<data.length/4;j++){
    if(data[4*j+3]<235)continue
    const p={x:xmin+(j%small.width)/scale,y:ymin+Math.floor(j/small.width)/scale}
+   if(!owns(p.x,p.y))continue
+   const pixel=[data[j*4],data[j*4+1],data[j*4+2]]
+   if(masks[2][j]>.86)exposed.push(pixel)
+   if(masks[5][j]>.78&&conf(2,5)){
+    if(dist(p,P[2])<r*.35)frames[0].push(pixel)
+    if(dist(p,P[5])<r*.35)frames[1].push(pixel)
+   }
+   for(const b of bins){
+    if(!b.points.length||!b.points.some(t=>Math.abs(t.x-p.x)<w*.078&&dist(p,t)<w*.078))continue
+    b.total++
+    if(b.i<20&&torso.some(t=>dist(t,p)<w*.31))continue
+    if(masks[2][j]>.79)b.bare.push(pixel)
+    if(masks[4][j]>.82)b.covered.push(pixel)
+   }
    let key
    if(conf(0)&&dist(p,N)<w*.64){
     if(masks[1][j]>.78)key='hair'
@@ -87,7 +151,16 @@ export async function sample(c,P,others,active){
  })
  small.width=0
  const answer=Object.fromEntries(Object.entries(out).map(([k,a])=>[k,robust(a)]))
- if(conf(2,5)&&r>88&&active()){
+ const bodyColor=robust(exposed)
+ answer.sleeves=coverage(bins.slice(0,2),answer.shirt,answer.skin,bodyColor)
+ answer.legs=coverage(bins.slice(2),answer.pants,answer.skin,bodyColor)
+ // A decorative glasses option requires bilateral accessory evidence, or a
+ // saturated green/blue/purple face contrasting with visible body pixels.
+ const [red,green,blue]=channels(answer.skin||'#000000')
+ const effect=Math.max(blue,green)>red+65&&Math.max(blue,green)>122&&Math.max(red,green,blue)-Math.min(red,green,blue)>95
+ answer.frames=frames.every(points=>points.length>Math.max(16,r*r*scale*scale*.10))||
+  !!(effect&&bodyColor&&!similar(answer.skin,bodyColor)&&Math.max(...channels(bodyColor))-Math.min(...channels(bodyColor))<90)
+ if(conf(2,5)&&r>88&&active()&&[2,5].every(i=>owns(P[i].x,P[i].y))&&!others.length){
   try{const face=await model(FaceLandmarker,'face_landmarker.task',{numFaces:2,minFaceDetectionConfidence:.7,minFacePresenceConfidence:.8})
   if(active())answer.eyes=iris(c,face,N,r)}catch{answer.eyeError=true}
  }
