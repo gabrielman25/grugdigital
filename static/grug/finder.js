@@ -11,7 +11,7 @@
     // name, address, picture, for, what you get, other words, experimental
     ['Minecraft skin from Roblox', '/skins/', M + 'roblox-minecraft.webp', 'minecraft roblox', 'Free PNG, Java and Bedrock', 'convert converter avatar username 64x64 128x128', 0, 1],
     ['Roblox avatar', '/avatar-maker/', M + 'avatar-maker.webp', 'roblox', 'R6 and R15 characters', 'dress up character outfit creator rig', 0, 1],
-    ['Roblox clothes and faces', '/roblox-classic-clothing/', '/avatar-maker/engines/classic-shirt.webp', 'roblox', 'Shirts, pants, faces, accessories', 'ugc wearables shirt pants template classic decal id catalog face', 0, 1],
+    ['Roblox clothes and faces', '/roblox-classic-clothing/', '/roblox-classic-clothing/pics/kind-shirt.webp', 'roblox', 'Shirts, pants, faces, accessories', 'ugc wearables shirt pants template classic decal id catalog face', 0, 1],
     ['Hair and accessories', '/ugc/', M + 'make-hair.webp', 'roblox engine', '3D model for Roblox Studio, Blender, Unity', 'ugc glasses headphones bag jewellery barbershop hat', 0, 1],
     ['3D models', '/asset-studio/', M + 'find.webp', 'engine roblox', 'GLB props, and Roblox Parts', 'asset props furniture food weapon tree scene room low poly ps1 psx studio', 0, 1],
     ['A person', '/asset-studio/characters/', M + 'grugsapiens.webp', 'engine', 'Rigged, animated GLB', 'character human npc grugsapiens people creator', 0, 1],
@@ -56,7 +56,7 @@
   var norm = function (s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); };
   function tile(t) {
     var out = /^https:/.test(t.url);
-    return '<a class="fi" href="' + esc(t.url) + '"' + (out ? ' target="_blank" rel="noopener"' : '') + '><span class="fi-pic"><img src="' + esc(t.pic) + '" alt="" loading="lazy" decoding="async"></span><b>' + esc(t.name) + '</b><small>' + esc(t.out) + (t.x ? ' · Experimental' : '') + '</small></a>';
+    return '<a class="fi" href="' + esc(t.url) + '"' + (out ? ' target="_blank" rel="noopener"' : '') + '><span class="fi-pic"><img src="' + esc(t.pic) + '" alt="" loading="lazy" decoding="async"></span><b>' + esc(t.name) + '</b><small>' + esc(t.out) + '</small></a>';
   }
   function packShack() {
     var s = window.GRUG_MENU && GRUG_MENU.sections.filter(function (x) { return x.name === 'Pack Shack'; })[0];
@@ -87,15 +87,17 @@
         list = list.filter(function (t) { return t.home; });
         if (!who) list = list.slice(0, 8);
         else list.sort(function (a, b) { return a.who.indexOf(who) - b.who.indexOf(who); });
-        grid.innerHTML = '<div class="fi-grid">' + list.slice(0, 7).map(tile).join('') + (who && list.length < 8 || list.length > 7 ? tile({ name: 'See all tools', url: '/toolbox/' + (who ? '?for=' + who : ''), pic: M + 'tools.webp', out: 'Everything you can make', x: 0 }) : '') + '</div>';
+        grid.innerHTML = '<div class="fi-grid">' + list.slice(0, 7).map(tile).join('') + (who && list.length < 8 || list.length > 7 ? tile({ name: 'See all tools', url: '/toolbox/' + (who ? '?for=' + who : ''), pic: '/static/pack-shack/pics/tools.webp', out: 'Everything you can make', x: 0 }) : '') + '</div>';
       } else {
         var found = hits(list, q), main = found.filter(function (t) { return !t.x; }), exp = found.filter(function (t) { return t.x; }), packs = [];
-        if (O) packs = q ? hits(O.all.map(function (it) { return { it: it, name: it.name, out: it.what, words: (it.get || '') + ' ' + it.cat, who: it['for'] }; }).filter(function (t) { return !who || t.who.indexOf(who) >= 0; }), q).map(function (t) { return t.it; }).slice(0, 4) : O.pick(who || 'roblox', 4);
-        if (who === 'business') packs = [];
-        grid.innerHTML = (main.length ? '<div class="fi-grid">' + main.map(tile).join('') + '</div>' : '') +
-          (packs.length ? '<h2 class="g-h2 fi-h">Ready-made to buy</h2><div class="of-row">' + packs.map(function (it) { return O.card(it); }).join('') + '</div>' : '') +
-          (exp.length ? '<h2 class="g-h2 fi-h">Experimental</h2><div class="fi-grid">' + exp.map(tile).join('') + '</div>' : '') +
-          (!found.length && !packs.length ? '<p class="fi-none">Nothing called that yet. <a class="g-link" href="/asset-studio/#search-everything&amp;q=' + encodeURIComponent(q) + '">Look in the 3D models</a></p>' : '');
+        if (O && who !== 'business') {
+          if (q) packs = hits(O.all.map(function (it) { return { it: it, name: it.name, out: it.what, words: (it.get || '') + ' ' + it.cat, who: it['for'] }; }).filter(function (t) { return !who || t.who.indexOf(who) >= 0; }), q).map(function (t) { return t.it; }).slice(0, 4);
+          if (!packs.length) packs = O.pick(who || 'roblox', 4);
+        }
+        var sale = packs.length ? '<h2 class="g-h2 fi-h">Ready-made to buy</h2><div class="of-row">' + packs.map(function (it) { return O.card(it); }).join('') + '</div>' : '';
+        var tests = exp.length ? '<h2 class="g-h2 fi-h">Experimental</h2><div class="fi-grid">' + exp.map(tile).join('') + '</div>' : '';
+        grid.innerHTML = (found.length ? '' : '<p class="fi-none">No tool called that yet. <a class="g-link" href="/asset-studio/#search-everything&amp;q=' + encodeURIComponent(q) + '">Look in the 3D models</a></p>') +
+          (main.length ? '<div class="fi-grid">' + main.map(tile).join('') + '</div>' + sale + tests : tests + sale);
       }
       if (window.GRUG && GRUG.hydrate) GRUG.hydrate(grid);
     }
