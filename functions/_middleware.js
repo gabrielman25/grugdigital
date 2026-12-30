@@ -200,7 +200,7 @@ const PHONE = `<script data-grug-phone>(function(w,d){try{
     add('meta', { name: 'apple-mobile-web-app-title', content: 'Grug Store' });
     add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
   }
-  d.write('<link rel="stylesheet" href="/static/grug/phone-app.css?v=9ecdb19a93"><script src="/static/grug/phone-app.js?v=61fa0ee382"><\\/script>');
+  d.write('<link rel="stylesheet" href="/static/grug/phone-app.css?v=9ecdb19a93"><script src="/static/grug/phone-app.js?v=7d5a2cc3ba"><\\/script>');
 } catch (e) {}})(window, document)</script>`;
 let phoneHash = null;
 function phonePolicy(csp, hash) {

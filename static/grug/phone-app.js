@@ -595,7 +595,7 @@
     if (!tabs) W.__paPage = { root: '', path: path, need: function (f) { need(f, true); } };   // a maker: no tabs, no menu, but Megan still asks for the list
     if (!tabs || !D.body || ui) return;
     var host = D.createElement('div'); host.id = 'pa-tabs'; D.body.appendChild(host);
-    ui = host.attachShadow({ mode: 'open' }); ui.innerHTML = tabBar(root);
+    ui = host.attachShadow({ mode: 'open' }); ui.innerHTML = tabBar(root); app.moved();   // she is on the tabs here, not on the bar
     var up = false, watch = null;
     function close(quiet) {
       if (!up) return; up = false; if (watch) { try { watch.destroy(); } catch (e) {} watch = null; }
