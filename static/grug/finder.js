@@ -11,7 +11,7 @@
     // name, address, picture, for, what you get, other words, experimental
     ['Minecraft skin from Roblox', '/skins/', M + 'roblox-minecraft.webp', 'minecraft roblox', 'Free PNG, Java and Bedrock', 'convert converter avatar username 64x64 128x128', 0, 1],
     ['Roblox avatar', '/avatar-maker/', M + 'avatar-maker.webp', 'roblox', 'R6 and R15 characters', 'dress up character outfit creator rig', 0, 1],
-    ['Roblox clothes and faces', '/roblox-classic-clothing/', '/roblox-classic-clothing/pics/kind-shirt.webp', 'roblox', 'Shirts, pants, faces, accessories', 'ugc wearables shirt pants template classic decal id catalog face', 0, 1],
+    ['Roblox clothes and faces', '/roblox-classic-clothing/', M + 'pack-characters.webp', 'roblox', 'Shirts, pants, faces, accessories', 'ugc wearables shirt pants template classic decal id catalog face', 0, 1],
     ['Hair and accessories', '/ugc/', M + 'make-hair.webp', 'roblox engine', '3D model for Roblox Studio, Blender, Unity', 'ugc glasses headphones bag jewellery barbershop hat', 0, 1],
     ['3D models', '/asset-studio/', M + 'find.webp', 'engine roblox', 'GLB props, and Roblox Parts', 'asset props furniture food weapon tree scene room low poly ps1 psx studio', 0, 1],
     ['A person', '/asset-studio/characters/', M + 'grugsapiens.webp', 'engine', 'Rigged, animated GLB', 'character human npc grugsapiens people creator', 0, 1],
@@ -39,6 +39,7 @@
     ['Chain', '/roblox-custom-chain-maker/', '/roblox-custom-chain-maker/menu-preview.webp', 'roblox', 'GLB or OBJ', 'necklace ugc jewelry pendant', 1],
     ['Lanyard and ID card', '/roblox-custom-lanyard-maker/', '/roblox-custom-lanyard-maker/menu-preview.webp', 'roblox', 'GLB or OBJ', 'badge ugc keychain', 1],
     ['Belt', '/roblox-custom-belt-maker/', X + 'roblox-custom-belt-maker.webp', 'roblox', 'GLB or OBJ', 'buckle ugc', 1],
+    ['Colors from a photo', '/photo-to-minecraft/', X + 'image-to-avatar.webp', 'minecraft roblox', 'Skin or outfit PNG', 'image to avatar selfie picture match skin outfit', 1],
     ['Level', '/level-editor/', X + 'level-editor.webp', 'engine', 'Build it and walk through it', 'map dungeon editor world', 1],
     ['AI agent connection', '/agents/asset-studio/', X + 'asset-agents.webp', 'engine', 'Your coding agent finds models', 'mcp claude chatgpt api codex', 1],
     ['Living wallpaper', '/living-wallpaper/', X + 'living-wallpaper.webp', '', 'A landscape with creatures', 'background desktop', 1],
