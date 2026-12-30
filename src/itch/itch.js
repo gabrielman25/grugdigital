@@ -61,7 +61,7 @@ export function parseCells(html) {
       kind: priceTag ? attr(priceTag[0], 'title') : '',   // "Pay $3.99 or more for this asset pack"
       text: text ? decode(text[1]) : '',
       genre: decode((c.match(/class="game_genre">([^<]*)</) || [])[1]),
-      web: /class="web_flag"/.test(c),
+      web: /class="web_flag"|(Run|Play) in browser/.test(c),
     });
   }
   return out;
@@ -119,7 +119,9 @@ export async function loadAssets(fetcher = fetch) {
   const inCol = new Map();
   for (const c of cols) for (const it of c.items) if (!inCol.has(it.id)) inCol.set(it.id, it);
 
-  const unsure = profile.filter(p => !/asset/i.test(p.kind) && !inCol.has(p.id));
+  // Each check reads a page, and Cloudflare stops a function after about 50 requests: with a page for every free tool on the profile this
+  // list stopped updating on December 25, 2026. So whatever runs in the browser counts as a tool, and at most 12 pages are read.
+  const unsure = profile.filter(p => !/asset/i.test(p.kind) && !inCol.has(p.id) && !p.web && !p.kind).slice(0, 12);
   const checked = [];
   for (const p of unsure) checked.push(await isAssetPage(p.url, fetcher));
   const assetIds = new Set(profile.filter(p => /asset/i.test(p.kind) || inCol.has(p.id)).map(p => p.id));
@@ -132,7 +134,8 @@ export async function loadAssets(fetcher = fetch) {
   for (const p of profile) if (assetIds.has(p.id)) byId.set(p.id, priced(p));
   for (const [id, it] of inCol) if (!byId.has(id)) byId.set(id, it);
 
-  for (const [id, it] of byId) if (it.price === 'Free') byId.set(id, { ...it, price: await realPrice(it, fetcher) });
+  let looks = 0;
+  for (const [id, it] of byId) if (it.price === 'Free' && ++looks <= 12) byId.set(id, { ...it, price: await realPrice(it, fetcher) });
 
   const items = [...byId.values()].sort((a, b) => b.id - a.id).map(({ kind, genre, web, ...it }, i) => ({
     ...it, cats: cols.filter(c => c.items.some(x => x.id === it.id)).map(c => c.id), new: i < ITCH.newest,
