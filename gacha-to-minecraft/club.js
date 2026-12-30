@@ -51,7 +51,7 @@ export function palette(d){
 // Shape matches are Grug design choices, not a catalog of Lunime art.
 export function design(d,i){
  const colors=palette(d),j=d.jacket.id,seed=j||d.shirt.id
- const pick=(list,start=0)=>list[(start+i)%list.length]
+ const pick=(list,start=0)=>list[start%list.length]
  const [front,rear,back,pony]=d.hair
  const hair=pony.id?pick(['bun','braids','waves']):back.id?pick(['violet04','long','violet01','waves'],back.id%4):
   front.id||rear.id?pick(['short','curls','crop','fade','spikes'],front.id+rear.id):'bald'
@@ -59,21 +59,16 @@ export function design(d,i){
  const head={skin:d.skin,hair,hairC:colors.hair,hair2:rear.base,iris:d.eye,iris2:d.eye2,eyes:pick(['tall','classic','round','big','almond']),hseed:front.id+rear.id+1,
    hat,hatC:d.hat.base,hatC2:d.hat.trim,hatC3:d.hat.line,glasses:d.frames.id?pick(['round','square','thin']):'none',frameC:d.frames.base}
  const neck=d.scarf.id?{neck:pick(['scarf','bowtie','ribbon'],d.scarf.id),clothC:d.scarf.base,clothC2:d.scarf.trim,neckC:d.scarf.base}:{}
- const sides=d.sides.map(({arm,leg,sock,shoe,glove})=>{
-  const short=[22,25].includes(leg.id),skirt=short&&[53,43,92,48,67].includes(d.waist.id)
-  const len=!arm.id?0:[21,26,58,62,95].includes(arm.id)?4:10
-  const top=j?pick(['varsity','blazer','bomber','denim'],({46:0,24:1,43:2,59:0}[j]??j)):
-    !len?'tank':len===4?pick(['tee','polo','raglan'],seed):pick(['sweater','longtee','hoodie','turtle'],seed)
-  const bottom=skirt?'skirt':short?'shorts':pick(['jeans','track','cargo','joggers','slacks'],leg.id)
-  const pat=i===0?'plain':pick(['plain','stripes','pin','check','dots','plaid','band'],seed)
-  const sleeve=arm.id?arm.base:d.skin
-  const native={top:{kind:top,open:!!j,sleeve:len||1,pat,seed:seed+i,psize:1+i%2,
-    C:{body:colors.shirt,tee:colors.inner,sleeve,rib:colors.trim,tie:colors.scarf||colors.trim,p2:colors.trim,p3:colors.inner}},
-   bottom:{kind:bottom,stripe:i%2===1,len:short?5:0,C:{pants:skirt?colors.waist:leg.base,side:colors.waist||leg.trim,stitch:leg.line}},
-   shoes:{kind:pick(['sneaker','hightop','low'],shoe.id),sock:sock.id?'crew':'none',C:{shoe:shoe.base,sole:shoe.trim,sock:sock.base,lace:shoe.trim}},
-   extra:{gloves:glove.id?'short':'none',gloveC:glove.base},head,neck}
-  return {native,len,short,sleeve,leg:leg.base,shoe:shoe.base,sock:sock.id?sock.base:null}
- })
- const classic={sides,variant:Math.floor(i/3),Shirt:pick(['Crew','Stripes','Varsity'],j?2:seed),Pants:pick(['Denim','Track','Cargo'],d.sides[0].leg.id)}
- return {colors,classic,sides}
+ // Choose only from the shared Studio wardrobe. Both platforms use
+ // exactly these IDs. No procedural clothing pattern, cut or trim settings.
+ const short=d.sides.some(({arm})=>!arm.id||[21,26,58,62,95].includes(arm.id))
+ const shorts=d.sides.some(({leg})=>[22,25].includes(leg.id))
+ const jackets=['velvet-blazer','business','linen-suit','techwear','hiker','tuxedo','aerobics']
+ const tees=['football','tie-dye','builder']
+ const shirts=['breton-stripe','festive','camo-hoodie','mechanic','hiker']
+ const trousers=['mechanic','business','breton-stripe','techwear','linen-suit','hiker','tuxedo','camo-hoodie']
+ const garment=(list,n)=>list[(n+i)%list.length]
+ const top=j?garment(jackets,({46:0,24:1,43:3,59:4}[j]??j)):garment(short?tees:shirts,seed)
+ const bottom=shorts?'tie-dye':garment(trousers,d.sides[0].leg.id)
+ return {colors,top,bottom,head,neck,d}
 }

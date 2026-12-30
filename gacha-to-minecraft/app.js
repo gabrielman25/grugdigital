@@ -1,7 +1,7 @@
 import {magic} from './magic.js?v=3'
-import {makeSkin,TOPS,BOTTOMS} from '../skins/feed/outfit.js'
+import {minecraft,classic} from './wardrobe.js'
 import {render,body} from '../skins/experimental/heads/render3d.js'
-import {read,demo,palette,design} from './club.js'
+import {read,demo,palette,design} from './club.js?v=wardrobe1'
 const $=id=>document.getElementById(id)
 const main=document.querySelector('main'),renderer=document.createElement('canvas')
 const keys=['shirt','pants','skin','hair','eyes'],names=['Top','Pants','Skin','Hair','Eyes']
@@ -59,45 +59,33 @@ function stop(){
  g.clearRect(0,0,360,360);px.getContext('2d').clearRect(0,0,360,360)
 }
 
+const namesByID={'velvet-blazer':'Velvet Blazer','breton-stripe':'Breton Stripe','linen-suit':'Summer Linen',
+ 'camo-hoodie':'Orange Camo','tie-dye':'Tie-Dye Summer',football:'Gridiron',aerobics:'80s Aerobics',builder:'Construction',
+ mechanic:'Mechanic',business:'Business Suit',techwear:'Techwear',hiker:'Hiker',tuxedo:'Tuxedo',festive:'Festive Sweater'}
 function recipe(i){
- const {colors,classic,sides}=design(book.d,i),n=sides[0].native
- const title=mode==='mc'?TOPS[n.top.kind].name+' · '+BOTTOMS[n.bottom.kind].name:classic.Shirt+' · '+classic.Pants+(sides[0].short?' shorts':' pants')
- return {i,colors,classic,sides,title,angle:clampAngle,slim:current()?.slim||false,cache:{}}
-}
-// Keep the generator's shading, clothing and gloves on each limb, including its overlay.
-function skinData(r,size,slim){
- const draw=o=>new Uint8ClampedArray(makeSkin(o,{size,slim}).rgba())
- const data=draw(r.sides[0].native),s=size/64
- function copy(src,x,y){
-  for(let j=y*s;j<(y+16)*s;j++){
-   const start=(j*size+x*s)*4
-   data.set(src.subarray(start,start+16*s*4),start)
-  }
- }
- r.sides.forEach(({native,len,sleeve},i)=>{
-  const arm=draw({...native,top:{...native.top,kind:len?'longtee':'tank',C:{...native.top.C,body:sleeve}}})
-  if(i){copy(arm,40,16);copy(arm,40,32);const leg=draw(native);copy(leg,0,16);copy(leg,0,32)}
-  else{copy(arm,32,48);copy(arm,48,48)}
- })
- return data
+ const r=design(book.d,i)
+ return {...r,i,angle:clampAngle,slim:current()?.slim||false,cache:{}}
 }
 async function generate(r,slim,n){
  const key=mode==='mc'?(slim?'slim':'classic'):'r6'
  if(r.cache[key])return r.cache[key]
  const preview=canvas()
  let files,flat=false
+ const load=async()=>mode==='mc'?Promise.all([minecraft(r,64,slim),minecraft(r,128,slim)]):classic(r)
+ let pair
+ try{pair=await load()}catch(e){
+  if(n!==revision||r.output||r.fallback)throw e
+  r.top=r.bottom='breton-stripe';r.fallback=true
+  pair=await load()
+ }
+ if(n!==revision)return
+ r.title=namesByID[r.top]+' · '+namesByID[r.bottom]
  if(mode==='mc'){
-  const skin=size=>{
-   const c=canvas(size),data=skinData(r,size,slim)
-   c.getContext('2d').putImageData(new ImageData(data,size,size),0,0)
-   if(size===64)render(preview,body(data,1,slim),{yaw:clampAngle,pitch:.14,at:[0,-8,0],zoom:.36,dist:90,size:360})
-   return c
-  }
-  files=[skin(64),skin(128)]
+  files=pair
+  const data=files[0].getContext('2d').getImageData(0,0,64,64).data
+  render(preview,body(data,1,slim),{yaw:clampAngle,pitch:.14,at:[0,-8,0],zoom:.36,dist:90,size:360})
  }else{
-  rb=await import('./outfit.js?v=3')
-  if(n!==revision)return
-  const pair=await rb.make(r.colors,r.classic)
+  rb=await import('./outfit.js?v=wardrobe1')
   if(n!==revision)return
   files=[pair.shirt,pair.pants]
   flat=!await rb.show(renderer,r.colors,pair,clampAngle)
@@ -161,7 +149,7 @@ async function present(at,slim){
   r.output=data;r.slim=width;r.angle=clampAngle
   if(fresh)h.items.push(r)
   h.at=at
-  status(data.flat?'3D unavailable. Showing the downloadable templates.':'')
+  status([r.fallback?'Match unavailable. Using Breton Stripe.':'',data.flat?'3D unavailable. Showing the downloadable templates.':''].filter(Boolean).join(' '))
  }catch{
   if(active())status('Could not open this look. Try again or change platform.')
  }finally{

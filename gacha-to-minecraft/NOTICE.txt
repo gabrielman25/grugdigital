@@ -6,7 +6,14 @@ profile fields and clears the paste box after conversion. Code and history
 are not sent to the server or saved by the tool. The page fetches site
 assets, including the Grug R6 model when needed. Reset clears the session.
 
-The code describes settings, not pictures. The preview uses original Grug
+Each look pairs a top and bottom from the Grug Character Studio wardrobe.
+The same IDs select the native Classic and Minecraft clothing layers.
+The original cuts and artwork are fixed. Colors are approximated using
+the stored shading, with separate palettes for left and right limbs.
+Some short, sleeveless or skirt looks use the closest available cut.
+Regenerate selects another wardrobe match. The two names below the
+preview identify the original top and bottom, in that order.
+The preview uses original Grug
 designs. Shape matches, fit, haircuts, garment lengths, patterns and
 accessories are interpretations. IDs help choose the starting design from
 available styles. Regenerate varies that design within the same palette.
