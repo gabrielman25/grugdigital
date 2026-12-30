@@ -35,11 +35,12 @@
   if (!A) { $('s-full').hidden = false; $('demo').hidden = true; return; }
   function popup(title, body) { $('pop-title').textContent = title; $('pop-body').innerHTML = body; $('pop').showModal(); }
   $('pop-ok').addEventListener('click', function () { $('pop').close(); }); $('pop').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+  if (!A.android && !A.ios) { document.querySelector('#s-install .note').textContent = 'Already installed? Open ' + T.name + ' from your apps.'; }
   function draw() {
     var s = A.full() ? 's-full' : A.ios ? 's-ios' : A.can ? 's-install' : 's-blocked';
     ['s-full', 's-ios', 's-install', 's-blocked'].forEach(function (id) { $(id).hidden = id !== s; }); $('demo').hidden = s === 's-full';
   }
-  $('install').addEventListener('click', function () { if (!A.install()) popup('Install ' + T.name, 'Open your browser’s menu <b>&#8942;</b>, then choose <b>Install app</b>. Already installed? Open it from your home screen.'); });
+  $('install').addEventListener('click', function () { if (!A.install()) popup('Install ' + T.name, 'Open your browser’s menu <b>&#8942;</b>, then choose <b>Install app</b>. Already installed? Open it from your ' + (A.android ? 'home screen.' : 'apps.')); });
   if (A.android) { $('open-chrome').hidden = false; $('open-chrome').href = 'intent://' + location.href.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end'; $('get-chrome').classList.remove('g-btn--primary'); }
   $('copy').addEventListener('click', function () { var l = this.querySelector('span'); navigator.clipboard.writeText(location.href).then(function () { l.textContent = 'Copied'; }, function () {}); });
   addEventListener('grugapp', draw); draw();
