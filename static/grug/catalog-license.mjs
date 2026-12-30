@@ -73,7 +73,7 @@ export async function licenseDialog(){
   <div class="gci-art" aria-hidden="true"></div>
   <div class="gci-main">
    <h2 id="gcInviteTitle">Unlock the Grug library</h2>
-   <p id="gcInviteIntro">Pay once for unlimited catalog downloads.</p>
+   <p id="gcInviteIntro">Pay once for unlimited catalog downloads. Use them in games and videos, free or paid. You can’t resell or share the files.</p>
    <form novalidate>
     <label for="gcInviteCode">Already have a commercial license?</label>
     <div class="gci-field">
@@ -94,7 +94,7 @@ export async function licenseDialog(){
   d.dataset.active='true';
   form.hidden=true;$('a',d).hidden=true;
   text($('h2',d),'Your library is unlocked');
-  text($('#gcInviteIntro',d),'Your commercial license is active on this browser.');
+  text($('#gcInviteIntro',d),'Your commercial license is active on this browser. Use the files in games and videos, free or paid. You can’t resell or share them.');
   text(status,'');text($('#gcInviteHelp',d),'When access expires, use a fresh code from your key file. There’s no extra charge.');
   if(d.open)browse.focus({preventScroll:true});
  }
